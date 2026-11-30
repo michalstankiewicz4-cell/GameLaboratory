@@ -100,6 +100,11 @@ picked — a spine dragged into shape, parts attached anywhere, and it
 moves. Stage 1: the spine, the legs, the walk. (In the docs and the code
 it's "the creature editor" — no game names.)
 
+- **The background follows the page theme** (sample, the owner's call, 2026-11-30): a dome around the camera and the fog
+  in the page colour (`--bg` — light paper by day, navy by night) from `js/labs/shared/backdrop.js` (`themeBackdrop`);
+  the floor's grid is redrawn with the theme (orange on paper, blue on navy). The Camera window: FLAT BACKGROUND /
+  GRADIENT (`creatorLab.backdrop` in this browser).
+
 - **A design is data** (`LifeKit.design.clean` keeps it in range): the
   spine's points (height, along; a half-width and a height-to-width per
   point; tail tip first, the head's tip last), pairs of legs (where along

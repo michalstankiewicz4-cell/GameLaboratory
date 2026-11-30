@@ -1,3 +1,4 @@
+import { themeBackdrop } from "../shared/backdrop.js";
 // The creature editor's own script (labs/creator.html): a design (LifeKit
 // design.js) built into a creature, handles to shape it, and its walk.
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -14,8 +15,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 scene.environment = ShipKit.makeEnvironment(renderer);
-const BG = new THREE.Color(0x10141d);
-scene.background = BG; scene.fog = new THREE.Fog(BG, 16, 70);
+scene.fog = new THREE.Fog(0x10141d, 16, 70);   // kolor mgły i tła — z motywu strony (themeBackdrop niżej)
 const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 400);
 const controls = new THREE.OrbitControls(camera, view);
 controls.enableDamping = true; controls.maxPolarAngle = 1.62; controls.minDistance = 0.4; controls.maxDistance = 30;
@@ -25,14 +25,24 @@ Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -1, near:
 key.position.set(3, 5, 3);
 const rim = new THREE.DirectionalLight(0x9fb8ff, 1.2 * THREE.LIGHT_SCALE); rim.position.set(-2, 3, -4);
 scene.add(key, key.target, rim, new THREE.HemisphereLight(0xc9d4ff, 0x3a3128, 0.55 * THREE.LIGHT_SCALE));
+// podłoga z kratą w barwach motywu: Noc — granat z niebieską kratą, Dzień — jasny papier z pomarańczową (przerysowana przy zmianie)
+const floorCanvas = document.createElement("canvas"); floorCanvas.width = floorCanvas.height = 512;
+function drawFloor(day) {
+  const S = 512, x = floorCanvas.getContext("2d"), ln = day ? "244,125,80" : "143,164,255";
+  const [a0, a1] = day ? [0.95, 0.55] : [0.55, 0.22];   // na jasnym tle krata mocniejsza (inaczej ginie)
+  x.fillStyle = day ? "#b8ab99" : "#2a2f3a"; x.fillRect(0, 0, S, S);
+  for (let k = 0; k <= 5; k++) { x.strokeStyle = k === 0 || k === 5 ? `rgba(${ln},${a0})` : `rgba(${ln},${a1})`; x.lineWidth = k === 0 || k === 5 ? 3 : 1.5; const p = k * S / 5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, S); x.moveTo(0, p); x.lineTo(S, p); x.stroke(); }
+}
+drawFloor(document.documentElement.dataset.theme === "day");
 const floorTex = (() => {
-  const S = 512, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
-  x.fillStyle = "#2a2f3a"; x.fillRect(0, 0, S, S);
-  for (let k = 0; k <= 5; k++) { x.strokeStyle = k === 0 || k === 5 ? "rgba(143,164,255,0.55)" : "rgba(143,164,255,0.22)"; x.lineWidth = k === 0 || k === 5 ? 3 : 1.5; const p = k * S / 5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, S); x.moveTo(0, p); x.lineTo(S, p); x.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(40, 40); return t;
+  const t = new THREE.CanvasTexture(floorCanvas); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(40, 40); return t;
 })();
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+// tło za motywem (Dzień / Noc), płaskie albo gradient — okno Kamera (próbka, właściciel 2026-11-30)
+const BG_KEY = "creatorLab.backdrop";
+let bgStyle = "flat"; try { if (localStorage.getItem(BG_KEY) === "gradient") bgStyle = "gradient"; } catch (e) { /* tryb prywatny */ }
+const backdrop = themeBackdrop(THREE, scene, { renderer, style: bgStyle, onTheme: (day) => { drawFloor(day); floorTex.needsUpdate = true; } });
 
 // ---------- the design, kept in this browser ----------
 const KEY = "creatorLab.design";
@@ -189,6 +199,10 @@ $("mPlay").addEventListener("click", () => setMode("play"));
 const setView = (v) => { state.view = v; $("vSide").classList.toggle("on", v === "side"); $("vFree").classList.toggle("on", v === "free"); if (v === "side") frameCamera(); };
 $("vSide").addEventListener("click", () => setView("side"));
 $("vFree").addEventListener("click", () => { setView("free"); camera.position.add(new THREE.Vector3(-1.5, 0.6, 1.5)); });
+const setBg = (v) => { backdrop.setStyle(v); $("bgFlat").classList.toggle("on", v === "flat"); $("bgGrad").classList.toggle("on", v === "gradient"); try { localStorage.setItem(BG_KEY, v); } catch (e) { /* tryb prywatny */ } };
+$("bgFlat").addEventListener("click", () => setBg("flat"));
+$("bgGrad").addEventListener("click", () => setBg("gradient"));
+setBg(backdrop.style);
 $("fCopy").addEventListener("click", () => {
   const text = JSON.stringify(design);
   (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject())
@@ -228,5 +242,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 resize(); rebuild(); showSel(); frameCamera(); frame();
-window.creatorLab = { state, get design() { return design; }, get creature() { return cre; }, camera, controls, setMode, rebuild: () => { dirty = true; } };
+window.creatorLab = { state, backdrop, get design() { return design; }, get creature() { return cre; }, camera, controls, setMode, rebuild: () => { dirty = true; } };
 })();

@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.132.3 — 2026-11-30 (tło za motywem — próbka w edytorze stworów)
+
+### Nowe
+- `js/labs/shared/backdrop.js` — `themeBackdrop(THREE, scene, { renderer, style, onTheme })`: kopuła wokół kamery
+  i mgła w kolorze tła strony (`--bg`: jasny papier w trybie Dzień, granat w trybie Noc), zmiana od razu po kliknięciu
+  przycisku wyglądu. Przy mapowaniu tonów ACES kolor jest odwrócony przez ACES, żeby po mapowaniu był tym samym kolorem
+  co strona. Styl: płaski albo gradient (wyżej jaśniej w dzień, ciemniej w nocy).
+- Edytor stworów 1.5.0 (próbka, właściciel 2026-11-30): tło, mgła i podłoga z kratą idą za motywem; w oknie Kamera
+  wybór TŁO PŁASKIE / GRADIENT (zapamiętany w przeglądarce).
+
 ## Program 0.132.2 — 2026-11-30 (rozbiór Warsztatu laboratorium mechaniki)
 
 ### Zmienione
