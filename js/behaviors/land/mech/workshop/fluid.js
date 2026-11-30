@@ -7,7 +7,8 @@
 //   n — obroty silnika pompy: z zasilania (falownik: 60·f, bezpośrednio 50 Hz) z poślizgiem 3,5 % i rozruchem τ = 0,3 s.
 // Pompa odśrodkowa nie zasysa: napływ tylko, gdy lustro wody w zbiorniku jest nad osią wlotu i nad króćcem wylotu zbiornika.
 // Woda ubywa ze zbiornika, przybywa w wiadrze (nadmiar się przelewa), strumień rysuje LiquidKit.createJet.
-// createFluids({ group, TOP, name }) → { build(parts, links), tick(dt, supply), link(s, t, links), stats(), warn, … }
+// createFluids({ group, TOP, name, fx }) → { build(parts, links), tick(dt, supply), link(s, t, links), stats(), warn, … }
+//   TOP — wysokość blatu w świecie; fx — grupa na strumień (rysowany we współrzędnych świata; domyślnie group)
 import * as THREE from '../../../../../vendor/three/three.module.js';
 import { T } from '../../../../models/mech/common.js';
 import { FLUID_KINDS, HOSE_DI as DI, portWorld as wp, layHose, fitPour } from '../../../../models/mech/workshop/links.js';
@@ -18,7 +19,7 @@ export { FLUID_KINDS };   // rodzaje połączeń płynu — z modelu (węże)
 const ORDER = { tank: 0, pump: 1, valve: 2, nozzle: 3 }, RHO = 998;
 const num = (v, d = 1) => v.toFixed(d).replace('.', T(',', '.'));
 
-export function createFluids({ group, TOP, name }) {
+export function createFluids({ group, TOP, name, fx = group }) {
   const hoses = new Map(), jets = new Map(), st = new Map();   // st: część → stan (poziom, obroty, przepływ)
   let path = null, warn = [], flow = { Q: 0, H: 0, n: 0, P: 0, v: 0, why: '' }, spilled = 0;
   const S = (pt) => { if (!st.has(pt)) st.set(pt, pt.b.fl === 'tank' ? { V: pt.b.A * pt.b.Hin * pt.b.fill } : pt.b.fl === 'pump' ? { n: 0, th: 0 } : pt.b.fl === 'bucket' ? { V: 0 } : {}); return st.get(pt); };
@@ -46,15 +47,16 @@ export function createFluids({ group, TOP, name }) {
     return { kind: 'hose', a: u, b: d, up: [u, up], dn: [d, dn] };
   }
   function lay(l) {   // wąż (model: js/models/mech/workshop/links.js)
+    if (!hoses.has(l) && l.visual && l.visual.parent === group) { hoses.set(l, l.visual); return l.visual; }   // ułożony już z modelem (maszyna w scenie, buildMachine)
     const old = hoses.get(l); if (old) group.remove(old);
     const h = layHose(l, { group }); hoses.set(l, h); return h;
   }
   function build(parts, links) {
     for (const [l, h] of hoses) if (!links.includes(l)) { group.remove(h); hoses.delete(l); }
-    for (const [pt, j] of jets) if (!parts.includes(pt)) { group.remove(j.group); jets.delete(pt); }
+    for (const [pt, j] of jets) if (!parts.includes(pt)) { fx.remove(j.group); jets.delete(pt); }
     for (const pt of [...st.keys()]) if (!parts.includes(pt)) st.delete(pt);
     links.filter((l) => l.kind === 'hose').forEach(lay);
-    for (const pt of parts) if (pt.b.fl === 'nozzle' && !jets.has(pt)) { const j = createJet({ d: pt.b.d, kind: 'water', drops: 120 }); group.add(j.group); jets.set(pt, j); }
+    for (const pt of parts) if (pt.b.fl === 'nozzle' && !jets.has(pt)) { const j = createJet({ d: pt.b.d, kind: 'water', drops: 120 }); fx.add(j.group); jets.set(pt, j); }
     for (const pt of parts) if (['tank', 'bucket', 'pump'].includes(pt.b.fl)) S(pt);
     // droga: od zbiornika wężami w dół instalacji
     warn = []; path = null;
@@ -135,5 +137,5 @@ export function createFluids({ group, TOP, name }) {
   function refill(pt) { const s = S(pt); s.V = Math.max(s.V, pt.b.A * pt.b.Hin * 0.9); }
   function pourBack(bk, tanks) { const s = S(bk), tk = tanks[0]; if (!tk) return false; const t = S(tk), room = tk.b.A * tk.b.Hin * 0.95 - t.V, m = Math.min(room, s.V); t.V += m; s.V -= m; return m; }
   return { link, build, tick, stats, fitPour, refill, pourBack, get warn() { return warn; }, get flow() { return flow; }, state: S,
-    clear() { for (const h of hoses.values()) group.remove(h); hoses.clear(); for (const j of jets.values()) group.remove(j.group); jets.clear(); st.clear(); path = null; spilled = 0; } };
+    clear() { for (const h of hoses.values()) group.remove(h); hoses.clear(); for (const j of jets.values()) fx.remove(j.group); jets.clear(); st.clear(); path = null; spilled = 0; } };
 }

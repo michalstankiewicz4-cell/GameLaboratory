@@ -10,12 +10,11 @@
 // Zapis w przeglądarce (localStorage), przykład do obejrzenia. createWorkshop(ctx) → { group, setActive, step, onPointer, onKey, api }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import * as MK from '../../../models/mech/mechkit.js';
-import { createDrive } from '../../../behaviors/land/mech/drive.js';
 import { WS_PARTS, partDef } from '../../../models/mech/workshop/catalog.js';
-import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual, poseCrank } from '../../../models/mech/workshop/parts.js';   // części i maszyna bez interfejsu (też w scenie)
-import { createElectrics, cableKind, ELEC_KINDS } from '../../../behaviors/land/mech/workshop/electric.js';   // obwód Warsztatu
-import { createFluids, FLUID_KINDS } from '../../../behaviors/land/mech/workshop/fluid.js';   // przepływ wody
-import { createOptics } from '../../../behaviors/land/mech/workshop/optics.js';   // promienie światła
+import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual } from '../../../models/mech/workshop/parts.js';   // części i maszyna bez interfejsu (też w scenie)
+import { cableKind, ELEC_KINDS } from '../../../behaviors/land/mech/workshop/electric.js';   // rodzaje kabli
+import { FLUID_KINDS } from '../../../behaviors/land/mech/workshop/fluid.js';   // rodzaje połączeń płynu
+import { createWorkshopSim } from '../../../behaviors/land/mech/workshop/machine.js';   // maszyna w ruchu: napęd, prąd, płyn, światło (też w scenie)
 import { T, tr } from '../lang.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../../scene/assets.js';   // maszyna pod nazwą (zasób „machine”)
 
@@ -29,7 +28,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   group.add(buildTable(M));
   { const L = new THREE.SpotLight(0xffe2b8, 16, 8, 0.8, 0.6, 1.6); L.position.set(C0.x, 3.2, C0.z + 1.2); L.target.position.set(C0.x, TOP, C0.z); group.add(L, L.target); }
   const parts = [], links = [];
-  let nextId = 1, sel = null, place = null, linkFrom = null, dragging = null, msg = '', drive = null, solved = null, running = false, rpm = 1000, brake = 5, theta = 0, dirty = true;
+  let nextId = 1, sel = null, place = null, linkFrom = null, dragging = null, msg = '', drive = null, solved = null, running = false, rpm = 1000, brake = 5, dirty = true;
   const selBox = new THREE.BoxHelper(new THREE.Object3D(), 0xf0c040); selBox.visible = false; group.add(selBox);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP), hit = new THREE.Vector3();
 
@@ -49,7 +48,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   const isSoft = (l) => isElec(l) || l.kind === 'hose';   // kable i węże idą za częściami
   const mechLinked = (pt) => links.some((l) => (l.a === pt || l.b === pt) && !isSoft(l));
   const name = (pt) => `${tr(pt.def.name)} #${pt.n}`;
-  const ELC = createElectrics({ group, TOP, name }), FLU = createFluids({ group, TOP, name }), OPT = createOptics({ group, TOP, C0, name });
+  const SIM = createWorkshopSim({ group, TOP, C0, parts, links, name }), { ELC, FLU, OPT } = SIM;
   const setYawPt = (pt, rad) => { pt.params.yaw = Math.round(rad * 1800 / Math.PI) / 10; pt.b.setYaw(pt.params.yaw * Math.PI / 180); };   // kąt na stole (°, co 0,1°)
   // przebudowa części z nowym parametrem (wysokość oprawy, wspornika suwaka, wózka nakrętki) — spód zostaje na blacie
   function rebuild(pt, key, v) {
@@ -186,62 +185,12 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   }
 
   /* ---------------- napęd z grafu połączeń ---------------- */
-  function rebuildDrive() {
-    dirty = false; drive = createDrive(); solved = null;
-    const els = new Map();
-    const ew = ELC.build(parts, links);
-    const fw = FLU.build(parts, links); ew.push(...fw, ...OPT.build(parts));
-    for (const pt of parts) if (role(pt) !== 'support' && role(pt) !== 'elec' && role(pt) !== 'fluid' && role(pt) !== 'optic') els.set(pt, drive.add({ id: pt.id, name: name(pt), type: pt.type, J: pt.b.J || 0, spin: pt.b.spin, slide: pt.b.slide, slideAxis: pt.b.slideAxis, dof: pt.b.dof || 'rot', group: pt.b.group, frame: { o: role(pt) === 'lin' ? sliderPin(pt) : axisPt(pt), axis: axisDir(pt), ref: Y.clone() } }));
-    const motor = parts.find((p) => role(p) === 'motor'), warn = [];
-    if (!motor) { solved = { warn: [...(els.size ? [T('Wstaw silnik — od niego liczy się ruch.', 'Insert a motor — motion is computed from it.')] : []), ...ew] }; return; }   // bez części napędu (sam prąd, sam płyn) — bez tej uwagi
-    const adj = new Map(); for (const pt of els.keys()) adj.set(pt, []);
-    for (const l of links) if (l.kind !== 'support' && els.has(l.a) && els.has(l.b)) { adj.get(l.a).push([l.b, l]); adj.get(l.b).push([l.a, l]); }
-    const seen = new Set([motor]), q = [motor];
-    while (q.length) {
-      const a = q.shift();
-      for (const [b, l] of adj.get(a)) {
-        if (seen.has(b)) { if (!l.done) { l.done = true; edge(a, b, l); } continue; }
-        seen.add(b); q.push(b); l.done = true; edge(a, b, l);
-      }
-    }
-    links.forEach((l) => { delete l.done; });
-    function edge(a, b, l) {
-      const type = ['mesh', 'chain', 'belt', 'rack', 'screw', 'crank'].includes(l.kind) ? l.kind : a.b.coupling || b.b.coupling ? 'coupling' : 'shaft';
-      const G = a.b.dof === 'lin' ? b : a, L = a.b.dof === 'lin' ? a : b;
-      const o = type === 'mesh' || type === 'chain' ? { za: a.b.z, zb: b.b.z } : type === 'belt' ? { za: a.b.d, zb: b.b.d } : type === 'rack' ? { m: L.b.m, z: G.b.z, y0: L.b.rack.y0, origin: axisPt(L) } : type === 'screw' ? { lead: L.b.lead } : type === 'crank' ? { r: G.b.r, l: G.b.l, a0: 0 } : {};
-      drive.connect(a.id, 'a', b.id, 'b', type, o);
-    }
-    const brakeP = parts.find((p) => p.b.brake), r = drive.solve(motor.id, brakeP ? brakeP.id : undefined);
-    for (const pt of els.keys()) if (!seen.has(pt)) warn.push(T(`${name(pt)} — niepołączone z silnikiem (stoi).`, `${name(pt)} — not connected to the motor (stands still).`));
-    if (!r.ok) warn.push(T('Mechanizm zakleszczony: ta sama część napędzana dwiema drogami o różnych przełożeniach.', 'Mechanism jammed: the same part is driven by two paths with different ratios.'));
-    for (const pt of parts) if (role(pt) === 'shaft') {
-      const sup = links.filter((l) => (l.a === pt || l.b === pt) && (l.kind === 'support' || (l.kind === 'mount' && ((l.a === pt ? l.b : l.a).b.coupling)))).length;
-      if (sup < 2) warn.push(T(`${name(pt)} ma ${sup} ${sup === 1 ? 'podporę' : 'podpór'} — potrzebne co najmniej 2 (łożyska albo sprzęgło przy silniku i łożysko).`, `${name(pt)} has ${sup} support${sup === 1 ? '' : 's'} — at least 2 needed (bearings, or a coupling at the motor plus a bearing).`));
-    }
-    for (const pt of parts) if (role(pt) === 'hub') { const r = pt.b.rp ? pt.b.rp + pt.b.m : pt.b.R ? pt.b.R + 0.006 : pt.b.d ? pt.b.d / 2 + 0.004 : 0.04; if (axisPt(pt).y - TOP < r + 0.002) warn.push(T(`${name(pt)} zahacza o blat (promień ${Math.round(r * 1000)} mm, oś ${Math.round((axisPt(pt).y - TOP) * 1000)} mm nad blatem) — użyj mniejszego koła albo wyżej osadzonego wału.`, `${name(pt)} hits the table top (radius ${Math.round(r * 1000)} mm, axis ${Math.round((axisPt(pt).y - TOP) * 1000)} mm above it) — use a smaller wheel or a higher shaft.`)); }
-    for (const pt of parts) if (role(pt) === 'hub' && !pt.b.coupling && !links.some((l) => l.kind === 'mount' && (l.a === pt || l.b === pt))) warn.push(T(`${name(pt)} nie siedzi na wale — w prawdziwej maszynie by spadło.`, `${name(pt)} is not on a shaft — in a real machine it would fall off.`));
-    if (!brakeP) warn.push(T('Bez hamulca maszyna kręci się bez obciążenia (tylko bezwładność i opory łożysk).', 'Without a brake the machine runs unloaded (only inertia and bearing friction).'));
-    solved = { ...r, warn: [...warn, ...ew], motor, brakeP };
-  }
+  function rebuildDrive() { dirty = false; SIM.rebuild(); drive = SIM.drive; solved = SIM.solved; }   // js/behaviors/land/mech/workshop/machine.js
   function step(dt) {
     if (!group.visible) return;
     if (dirty) rebuildDrive();
-    const E = ELC.tick(dt, { running, rpm });   // obwód: styczniki, falowniki, zasilanie silnika (także bez silnika)
-    if (E.stop) { running = false; msg = E.msg; buildUI(); }
-    FLU.tick(dt, ELC.supply);   // pompy z zasilania, punkt pracy, poziomy, strumień
-    OPT.tick(dt);   // promienie ze źródeł przez elementy, fotodiody
-    if (drive && solved && solved.motor) {
-      const m = solved.motor.b;
-      const th0 = drive.state.theta;
-      if (E.wired || running) {
-        drive.step(dt, E.wired ? { rpm: E.rpm, brake: solved.brakeP ? brake : 0, Tmax: E.on ? 2.5 * m.Trated : 0, rated: m.rated } : { rpm, brake: solved.brakeP ? brake : 0, Tmax: 2.5 * m.Trated, rated: m.rated });
-        // krańcówki części przesuwnych: wyjście poza skok — silnik stop (umownie: „Uruchom” zwolnione; z obwodu: stycznik odpada, falownik STOP)
-        for (const pt of parts) if (role(pt) === 'lin' && pt.b.travel) { const e = drive.els.get(pt.id); if (e && Math.abs(e.theta) > pt.b.travel / 2) { drive.pose(th0); drive.state.omega = 0; running = false; if (E.wired) ELC.trip(); msg = T(`${name(pt)} na krańcówce (± ${Math.round(pt.b.travel * 500)} mm) — silnik zatrzymany. Zmień kierunek falownika.`, `${name(pt)} hit its limit switch (± ${Math.round(pt.b.travel * 500)} mm) — motor stopped. Reverse the inverter.`); buildUI(); break; } }
-      } else { drive.state.omega *= Math.max(0, 1 - dt * 3); theta += drive.state.omega * dt; drive.pose(drive.state.theta + drive.state.omega * dt); }
-      for (const e of drive.els.values()) if (e.dof === 'lin' && e.slide) e.slide.position[e.slideAxis] = e.theta; else if (e.spin) e.spin.rotation.x = e.theta;
-      for (const l of links) if (l.rod) { const c = drive.els.get(l.a.id), sl = drive.els.get(l.b.id); if (c && sl) poseCrank(l, c.theta, sl.theta); }
-      for (const l of links) if (l.visual && l.phaseK) { const e = drive.els.get(l.a.id); if (e) l.visual.children[0].userData.update(e.theta * l.phaseK); }
-    }
+    const ctl = { running, rpm, brake }, m = SIM.step(dt, ctl);   // obwód, płyn, światło, napęd (machine.js)
+    if (m || ctl.running !== running) { running = ctl.running; msg = m; buildUI(); }   // obwód albo krańcówka zatrzymały silnik
     if (sel) { selBox.setFromObject(sel.pivot); selBox.visible = true; } else selBox.visible = false;
     if ((uiT += dt) > 0.25) { uiT = 0; renderStats(); }
   }
@@ -389,12 +338,11 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   }
   // obsługa urządzenia: przycisk — wciśnięty, dopóki trzymany; grzybek — zatrzask / odblokowanie; zasilanie — wyłącznik WŁ / WYŁ
   let pressing = null;
-  function pressDev(pt, down) {
-    if (pt.b.fl === 'valve') { if (down) { pt.params.open = pt.params.open > 0.5 ? 0 : 1; pt.b.set(pt.params.open); save(); } return true; }   // dźwignia: otwarty ↔ zamknięty
-    const a = pt.b.api; if (!a) return false;
-    if (pt.b.el === 'btn') { if (down) { a.press(pt.b.ctrl); pressing = pt; } else { a.release(pt.b.ctrl); pressing = null; } return true; }
-    if (pt.b.el === 'src') { if (down) a.press('power'); return true; }
-    return false;
+  function pressDev(pt, down) {   // machine.js; tu — zapis zaworu i trzymany przycisk
+    if (!SIM.press(pt, down)) return false;
+    if (pt.b.fl === 'valve' && down) save();
+    if (pt.b.el === 'btn') pressing = down ? pt : null;
+    return true;
   }
   function rotateSel() { if (!sel) return; if (mechLinked(sel)) { msg = T('Połączonej części nie da się obrócić — najpierw ją rozłącz.', 'A connected part cannot be rotated — disconnect it first.'); } else { setRot(sel, sel.rot + 1); dirty = true; save(); } buildUI(); }
   function startLink() { if (!sel) return; linkFrom = sel; msg = T(`Kliknij część, do której dopasować ${name(sel)}.`, `Click the part to fit ${name(sel)} to.`); buildUI(); }

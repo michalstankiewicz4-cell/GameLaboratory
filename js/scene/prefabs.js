@@ -230,7 +230,7 @@ addStreetPrefabs(add);
 // układ silnika z laboratorium mechaniki (maszyna, instalacja, regulator; zachowanie „mechanics”)
 add('mech/machine', 'Engine layout (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', () => buildEngineLayout());
 // maszyna z Warsztatu laboratorium mechaniki: stół z częściami i połączeniami — zasób „machine” (pole „asset”); bez zasobu —
-// pusty stół; model (stoi; napęd w grze — później)
+// pusty stół; w ▶ Graj działa (zachowanie „workshop”, js/scene/workshop.js)
 add('mech/workshop', 'Workshop machine (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', (o) => {
   const m = buildWorkshopScene(o && o.asset);
   const root = new THREE.Group(); root.add(m.group);

@@ -449,7 +449,7 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
 - Łączenie dopasowuje położenie z fizyki połączenia: piasta na wał (w zasięgu wału), wał w wolną piastę sprzęgła, łożysko pod wał
   (wysokość oprawy z osi), koło do koła (odległość osi m·(z₁ + z₂)/2, tylko ten sam moduł), łańcuch (parzysta liczba ogniw 08A),
   pas (SPA, długość z obrysu). Przesuwana jest część klikana jako pierwsza razem z tym, co na niej osadzone.
-- Ruch liczy napęd Maszyny (`behaviors/land/mech/drive.js`): graf od silnika, przełożenia, bezwładność zredukowana, moment silnika
+- Ruch liczy napęd Maszyny (`behaviors/land/mech/drive.js`, maszyna w ruchu — `behaviors/land/mech/workshop/machine.js`, też w scenie): graf od silnika, przełożenia, bezwładność zredukowana, moment silnika
   z poślizgu, hamulec na wyjściu. Ostrzeżenia: część niepołączona, zakleszczenie, wał bez podpór, koło bez wału, koło zahacza o blat.
 - Zapis w przeglądarce, przykład (silnik → sprzęgło → koła 18 : 40 → łańcuch 15 : 30 → hamulec). API: `MechanicsApi.ws`.
 - Przesuw ✅: listwa zębata na prowadnicy (zębnik dopasowuje się nad linię podziałową), śruba kulowa z nakrętką na wózku
@@ -497,7 +497,8 @@ Okno Warsztat → **Zapis**: maszyna ze stołu (części z parametrami i położ
 kable, węże) zapisuje się pod nazwą jako zasób `machine` (`{ parts, links, rpm, brake }` — ten sam zapis co
 w przeglądarce); wybór z listy ją wczytuje; `MechanicsApi.ws.saved / saveAs / load / data`. W edytorze sceny model
 **Maszyna z Warsztatu** (rodzina Maszyny, prefabrykat `mech/workshop`) stawia stół z tą maszyną — bez zasobu pusty stół;
-na razie jako model (stoi; napęd, obwód i płyny w grze — później). Budowa z zapisu bez interfejsu laboratorium:
+w ▶ Graj działa (zachowanie `workshop`, 2026-11-30: napęd, obwód, płyn i światło — `js/behaviors/land/mech/workshop/machine.js`,
+ten sam kod co w Warsztacie; [`../scene/README.md`](../scene/README.md)). Budowa z zapisu bez interfejsu laboratorium:
 `js/models/mech/workshop/parts.js` (`WS`, `buildTable`, `makePart`, osie, `linkVisual`, `poseCrank`,
 `buildMachine`; kable i węże — `links.js`) — ten sam kod w Warsztacie i w scenie (`js/scene/workshop.js`).
 

@@ -4,7 +4,8 @@
 // Łączenie („Połącz z…”) nie tworzy połączenia — ustawia część na wiązce wychodzącej z drugiej części (promień środkowy):
 //   soczewka, fotodioda, ekran — środkiem na wiązce, prostopadle do niej, w odległości z obecnego położenia (60–500 mm);
 //   lustro — na wiązce, skręca ją o 90° w stronę środka stołu; pryzmat — na wiązce, obrócony na najmniejsze odchylenie.
-// createOptics({ group, TOP, C0, name }) → { build(parts), tick(dt), align(s, t), toggle(pt), stats(), warn }
+// createOptics({ group, TOP, C0, name, fx }) → { build(parts), tick(dt), align(s, t), toggle(pt), stats(), warn }
+//   fx — grupa na wiązki (rysowane we współrzędnych świata; domyślnie group)
 import * as THREE from '../../../../../vendor/three/three.module.js';
 import * as OK from '../../../../models/mech/optics/index.js';
 import { T } from '../../../../models/mech/common.js';
@@ -14,8 +15,8 @@ import { createBeams } from '../../../../render/optics/beams.js';
 const SRC = ['laser', 'led'], num = (v, d = 1) => v.toFixed(d).replace('.', T(',', '.'));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function createOptics({ group, TOP, C0, name }) {
-  const beams = createBeams({ max: 1400 }); group.add(beams.group);
+export function createOptics({ group, TOP, C0, name, fx = group }) {
+  const beams = createBeams({ max: 1400 }); fx.add(beams.group);
   const on = new Map(), read = new Map();   // źródło → włączone; fotodioda → { P, I }
   let ops = [], warn = [];
   const isSrc = (pt) => SRC.includes(pt.b.op);

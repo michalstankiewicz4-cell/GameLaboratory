@@ -36,6 +36,7 @@ export function createElectrics({ group, TOP, name }) {
   let c = null, devs = [], ks = [], vfds = [], srcs = [], motor = null, feed = null, warn = [], last = { on: false, rpm: 0 }, stopMsg = '';
   const feeds = new Map(), sup = new Map();   // odbiornik (silnik, pompa) → zasilanie { mode, vfd | via }; stan zasilania w klatce { on, f, U }
   function lay(l) {   // kabel po blacie (model: js/models/mech/workshop/links.js)
+    if (!cables.has(l) && l.visual && l.visual.parent === group) { cables.set(l, l.visual); return l.visual; }   // ułożony już z modelem (maszyna w scenie, buildMachine)
     const old = cables.get(l); if (old) group.remove(old);
     const g = layCable(l, { group, TOP }); cables.set(l, g); return g;
   }

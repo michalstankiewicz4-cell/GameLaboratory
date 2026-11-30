@@ -22,6 +22,7 @@ import { createMachine, connect, MACHINE_IDS } from '../behaviors/land/machines/
 import { addModelStatics } from '../behaviors/land/machines/statics.js';
 import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
+import { workshopBehavior } from './workshop.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // złomowisko: przedmioty, maszyny i przeładowarka dzielą jeden świat przedmiotów gry (world.items — land/items.js;
@@ -401,6 +402,8 @@ export const BEHAVIORS = {
   destruct: destructBehavior,
   // układ silnika: fizyka i obwód z laboratorium mechaniki, obsługa myszą (js/scene/mechanics.js)
   mechanics: mechanicsBehavior,
+  // maszyna z Warsztatu: napęd, obwód, płyn i światło jak w Warsztacie laboratorium mechaniki (js/scene/workshop.js)
+  workshop: workshopBehavior,
 };
 export const ORBIT_PERIOD = 60;
 // obrys modelu w jego układzie (bez położenia i obrotu, ze skalą) — podpory i przekrój lądującego statku

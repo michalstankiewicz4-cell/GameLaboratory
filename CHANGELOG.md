@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.133.0 — 2026-11-30 (maszyna z Warsztatu działa w ▶ Graj)
+
+### Nowe
+- Zachowanie sceny **workshop** (`js/scene/workshop.js`, prefabrykat `mech/workshop`): maszyna zapisana w Warsztacie
+  laboratorium mechaniki działa w grze tak jak na stole Warsztatu — napęd od silnika (przełożenia, hamulec, krańcówki),
+  obwód (zasilanie, przyciski, stycznik, falownik), pompa, zawory, poziomy wody i strumień z dyszy, promienie światła
+  i fotodiody. Myszą: wyłącznik zasilania, przyciski, dźwignie zaworów; akcja Uruchom (klawisz 1). Linia stanu: obroty
+  silnika i wyjścia, pompa, komunikat obwodu. Stół może stać w dowolnym miejscu i obrocie sceny.
+- `js/behaviors/land/mech/workshop/machine.js` — `createWorkshopSim`: maszyna w ruchu (dotąd w środku Warsztatu
+  laboratorium), wspólna dla laboratorium i sceny.
+
+### Zmienione
+- Obwód i przepływ Warsztatu biorą kable i węże ułożone już z modelem (maszyna z zapisu w scenie), zamiast układać je
+  drugi raz; strumień i wiązki mogą iść do osobnej grupy (`fx` — rysowane we współrzędnych świata).
+- Laboratorium mechaniki 1.3.2: Warsztat liczy maszynę przez `createWorkshopSim`; wyniki bez zmian (pięć przykładów —
+  obroty, prąd, płyn, światło, przesuw — te same liczby co przed zmianą).
+
 ## Program 0.132.5 — 2026-11-30 (tło za motywem w kolejnych laboratoriach)
 
 ### Nowe

@@ -152,6 +152,14 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   Obsługa myszą: zachowanie z `pointer(type, origin, dir, dy)` łapie klik przed kamerą (gra edytora: `js/engine/play.js`),
   `hover()` — kursor nad urządzeniem. Uruchomienie: START (S2), po rozruchu falownika (0,5 s) przełącznik S3 przez 0 na
   I, prędkość pokrętłem potencjometru R1.
+- **Maszyna z Warsztatu** (`workshop`, `js/scene/workshop.js`; prefabrykat `mech/workshop`, zasób `machine`, rodzina
+  Maszyny): stół z maszyną zapisaną w Warsztacie laboratorium mechaniki. W ▶ Graj działa jak w Warsztacie — ten sam kod
+  (`js/behaviors/land/mech/workshop/machine.js`: napęd od silnika, obwód, pompa, zawory i strumień z dyszy, promienie
+  światła). Myszą: klik — wyłącznik zasilania, przycisk (wciśnięty, dopóki trzymany), dźwignia zaworu; akcja **Uruchom**
+  (klawisz 1) — jak przycisk „Uruchom” Warsztatu (falownik RUN; silnik bez kabla zasilany umownie). Obroty zadane
+  i hamulec — z zapisu maszyny. Wiązki i strumień rysowane we współrzędnych świata leżą w grupie, która cofa położenie
+  obiektu (stół może stać w dowolnym miejscu i obrocie); poziom wody liczony od blatu w świecie. Bez zasobu — pusty stół
+  bez zachowania.
 - Nowe zachowanie: plik w `js/behaviors/<środowisko>/` (fizyka, bez sceny) i adapter tutaj.
 
 ## API sceny (`api.js`)
