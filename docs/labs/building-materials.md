@@ -1,7 +1,8 @@
 # Laboratorium materiałów budowlanych
 
-`labs/building.html` · skrypty `js/labs/building/` · modele BuildKit `js/models/building/` · schnięcie
-`js/behaviors/land/building/curing.js`. Z Tornado.io (przeniesione 2026-11-30, laboratorium 0.2.0), kategoria **Materiały
+`labs/building-materials.html` · skrypty `js/labs/building-materials/` · modele BuildKit `js/models/building/` · schnięcie
+`js/behaviors/land/building/curing.js`. W Tornado.io strona nazywa się `labs/building.html` (skrypty `js/labs/building/`,
+`building.js`) — u nas `building-materials`, żeby nie myliła się z laboratorium budynków `labs/buildings.html` (BaseKit). Z Tornado.io (przeniesione 2026-11-30, laboratorium 0.2.0), kategoria **Materiały
 i grafika** (w Tornado.io — Zniszczenia: materiały, z których budynki potem pękają). Scena: wspólna scena bazowa przez
 `js/labs/shared/lab-stage.js` (płaski grunt 15 cm pod wierzchem płyty zamiast trawy z Tornado.io). Strona po polsku
 z tekstami angielskimi w `data-en`. Zapis w przeglądarce: `gameLab.building.v1`.
@@ -50,7 +51,7 @@ Katalog Cegły → Wzór wiązania: wozówkowe (½ cegły, przesunięcie o ½), 
 przemian, w wozówkowej docinka ¾), kowadłowe (główka i dwie wozówki), polskie (główka i wozówka na przemian) — mur
 grubości 1 cegły. „Wskaż początek ściany” i klik na płycie albo na wierzchu cegły ustawia początek; długość, warstwy
 i kierunek (oś x / z) w katalogu. Złote obrysy — bieżąca warstwa, blade — następna, czerwone — gniazdo zajęte inną
-cegłą. Klik w obrys stawia cegłę dokładnie w gnieździe z formatem i obrotem z wzoru (`js/labs/building/bonds.js`).
+cegłą. Klik w obrys stawia cegłę dokładnie w gnieździe z formatem i obrotem z wzoru (`js/labs/building-materials/bonds.js`).
 
 ## API
 

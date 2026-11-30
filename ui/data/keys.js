@@ -111,7 +111,7 @@ export const PAGES = {
     ['Del / Backspace', 'Take the selected vessel away', 'Zabierz wybrane naczynie'],
     H,
   ] }],
-  'labs/building.html': [{ title: ['Building materials lab', 'Laboratorium materiałów budowlanych'], keys: [
+  'labs/building-materials.html': [{ title: ['Building materials lab', 'Laboratorium materiałów budowlanych'], keys: [
     ['W / A / S / D', 'Move the camera', 'Przesuwanie kamery'],
     ['R', 'Rotate the element 90°', 'Obrót elementu o 90°'],
     ['F', 'Board on edge / flat', 'Deska na sztorc / płasko'],

@@ -6,7 +6,7 @@ a obraz — z jego stanu.
 
 Z Tornado.io (przeniesione 2026-11-30, laboratorium 0.3.0), kategoria **Materiały i grafika**. Scena: wspólna scena bazowa
 laboratoriów przez `js/labs/shared/lab-stage.js` (niebo, światło z pogodą; bez gruntu — podłoga z modelu stołu). Strona
-po polsku z tekstami angielskimi w `data-en` (jak w Tornado.io; `translateDom` z `js/labs/building/lang.js`). Zapis
+po polsku z tekstami angielskimi w `data-en` (jak w Tornado.io; `translateDom` z `js/labs/building-materials/lang.js`). Zapis
 w przeglądarce: `gameLab.chemistry.v1`.
 
 ## Części

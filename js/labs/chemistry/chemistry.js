@@ -25,7 +25,7 @@ import { createRigs } from './rigs.js';
 import { spatula as makeSpatula, stirrer as makeStirrer, stirBar, STIRRER } from '../../models/chem/instruments.js';
 import { ATTACH } from '../../models/chem/stand.js';
 import { corkRing, buildDistill, filterPaper, splint as makeSplint } from '../../models/chem/distill.js';
-import { T, num, translateDom } from '../building/lang.js';
+import { T, num, translateDom } from '../building-materials/lang.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };

@@ -624,11 +624,11 @@ window.GameLabCatalog =
       }
     },
     {
-      "file": "labs/building.html",
+      "file": "labs/building-materials.html",
       "cat": "matter",
       "name": "Building materials lab",
       "namePl": "Laboratorium materiałów budowlanych",
-      "doc": "docs/labs/building.md",
+      "doc": "docs/labs/building-materials.md",
       "desc": "Brick by brick on mortar: solid, perforated, clinker, calcium silicate and reclaimed bricks in four sizes snap to the masonry grid (65 mm in plan, 75 mm courses) and rotate; mortar fills the bed and head joints. Boards of four woods, floors (porcelain, terracotta, oak floorboards, laminate, parquet). Gypsum plaster applied with a trowel, smoothed while workable, sanded when dry, painted with a roller; drying over time and material quantities.",
       "descPl": "Cegła po cegle na zaprawie: pełna, dziurawka, kratówka, klinkier, silikatowa i rozbiórkowa w czterech formatach przyciągają się do siatki murarskiej (65 mm w planie, warstwy co 75 mm) i obracają; zaprawa wypełnia spoiny wsporne i czołowe. Deski z czterech gatunków drewna, posadzki (gres, terakota, deski dębowe, panele, parkiet). Tynk gipsowy nakładany pacą, wygładzany, póki jest plastyczny, szlifowany suchy, malowany wałkiem; schnięcie w czasie i zużycie materiałów.",
       "kind": "lab",

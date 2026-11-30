@@ -14,6 +14,837 @@
    "triangles": 19735
   }
  },
+ "building/board-larch": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    2,
+    0.03,
+    0.15
+   ],
+   "triangles": 28
+  }
+ },
+ "building/board-oak": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    2,
+    0.03,
+    0.15
+   ],
+   "triangles": 28
+  }
+ },
+ "building/board-pine": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    2,
+    0.03,
+    0.15
+   ],
+   "triangles": 28
+  }
+ },
+ "building/board-spruce": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    2,
+    0.03,
+    0.15
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-clinker-0.25": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-clinker-0.5": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.12,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-clinker-0.75": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.19,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-clinker-1": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.25,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-full-0.25": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-full-0.5": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.12,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-full-0.75": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.19,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-full-1": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.25,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-grid-0.25": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.07,
+    0.12
+   ],
+   "triangles": 368
+  }
+ },
+ "building/brick-grid-0.5": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.12,
+    0.07,
+    0.12
+   ],
+   "triangles": 848
+  }
+ },
+ "building/brick-grid-0.75": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.19,
+    0.07,
+    0.12
+   ],
+   "triangles": 1168
+  }
+ },
+ "building/brick-grid-1": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.25,
+    0.07,
+    0.12
+   ],
+   "triangles": 1648
+  }
+ },
+ "building/brick-perforated-0.25": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.07,
+    0.12
+   ],
+   "triangles": 712
+  }
+ },
+ "building/brick-perforated-0.5": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.12,
+    0.07,
+    0.12
+   ],
+   "triangles": 2080
+  }
+ },
+ "building/brick-perforated-0.75": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.19,
+    0.07,
+    0.12
+   ],
+   "triangles": 2764
+  }
+ },
+ "building/brick-perforated-1": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.25,
+    0.07,
+    0.12
+   ],
+   "triangles": 4132
+  }
+ },
+ "building/brick-salvage-0.25": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-salvage-0.5": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.12,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-salvage-0.75": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.19,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-salvage-1": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.25,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-silicate-0.25": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-silicate-0.5": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.12,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-silicate-0.75": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.19,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/brick-silicate-1": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.25,
+    0.07,
+    0.12
+   ],
+   "triangles": 28
+  }
+ },
+ "building/floor-gres60": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.6,
+    0.01,
+    0.6
+   ],
+   "triangles": 24
+  }
+ },
+ "building/floor-laminate": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    1.28,
+    0.01,
+    0.19
+   ],
+   "triangles": 12
+  }
+ },
+ "building/floor-oakBoard": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    1.2,
+    0.02,
+    0.14
+   ],
+   "triangles": 12
+  }
+ },
+ "building/floor-parquet": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.4,
+    0.02,
+    0.07
+   ],
+   "triangles": 12
+  }
+ },
+ "building/floor-terracotta": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.31,
+    0.01,
+    0.31
+   ],
+   "triangles": 24
+  }
+ },
+ "chem/attach-burette": {
+  "counts": {
+   "floating": 1,
+   "hidden": 1
+  },
+  "fingerprint": {
+   "drawCalls": 15,
+   "materials": 4,
+   "size": [
+    0.11,
+    0.05,
+    0.09
+   ],
+   "triangles": 816
+  }
+ },
+ "chem/attach-clamp": {
+  "counts": {
+   "seethrough": 2,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 15,
+   "materials": 4,
+   "size": [
+    0.17,
+    0.05,
+    0.07
+   ],
+   "triangles": 2216
+  }
+ },
+ "chem/attach-ring": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 9,
+   "materials": 6,
+   "size": [
+    0.19,
+    0.05,
+    0.12
+   ],
+   "triangles": 1312
+  }
+ },
+ "chem/beaker100": {
+  "counts": {
+   "facing": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.05,
+    0.07,
+    0.05
+   ],
+   "triangles": 9216
+  }
+ },
+ "chem/beaker250": {
+  "counts": {
+   "facing": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.1,
+    0.07
+   ],
+   "triangles": 9216
+  }
+ },
+ "chem/beaker600": {
+  "counts": {
+   "facing": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.1,
+    0.13,
+    0.09
+   ],
+   "triangles": 9216
+  }
+ },
+ "chem/bench": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 30,
+   "materials": 10,
+   "size": [
+    10,
+    3.2,
+    8
+   ],
+   "triangles": 608
+  }
+ },
+ "chem/bottle": {
+  "counts": {
+   "sliver": 1,
+   "zfight": 2
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.07,
+    0.17,
+    0.07
+   ],
+   "triangles": 16416
+  }
+ },
+ "chem/burette": {
+  "counts": {
+   "sliver": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.01,
+    0.62,
+    0.01
+   ],
+   "triangles": 6336
+  }
+ },
+ "chem/burner": {
+  "counts": {
+   "floating": 1,
+   "seethrough": 1,
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 16,
+   "materials": 9,
+   "size": [
+    0.16,
+    0.25,
+    0.15
+   ],
+   "triangles": 4762
+  }
+ },
+ "chem/cylinder100": {
+  "counts": {
+   "facing": 1,
+   "zfight": 3
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 3,
+   "size": [
+    0.07,
+    0.23,
+    0.08
+   ],
+   "triangles": 9352
+  }
+ },
+ "chem/dropper": {
+  "counts": {
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 4,
+   "size": [
+    0.04,
+    0.12,
+    0.04
+   ],
+   "triangles": 15888
+  }
+ },
+ "chem/flask250": {
+  "counts": {
+   "facing": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.15,
+    0.08
+   ],
+   "triangles": 17280
+  }
+ },
+ "chem/flask500": {
+  "counts": {
+   "facing": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.1,
+    0.18,
+    0.1
+   ],
+   "triangles": 17280
+  }
+ },
+ "chem/funnel": {
+  "counts": {
+   "facing": 1,
+   "sliver": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.1,
+    0.16,
+    0.1
+   ],
+   "triangles": 5472
+  }
+ },
+ "chem/jar": {
+  "counts": {
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.07,
+    0.1,
+    0.07
+   ],
+   "triangles": 15136
+  }
+ },
+ "chem/rbf250": {
+  "counts": {
+   "facing": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.13,
+    0.08
+   ],
+   "triangles": 14112
+  }
+ },
+ "chem/rubber-stopper": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.04,
+    0.03,
+    0.04
+   ],
+   "triangles": 272
+  }
+ },
+ "chem/spatula": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 1,
+   "size": [
+    0.01,
+    0.19,
+    0
+   ],
+   "triangles": 680
+  }
+ },
+ "chem/splint": {
+  "counts": {
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 392
+  }
+ },
+ "chem/stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 2,
+   "size": [
+    0.13,
+    0.61,
+    0.2
+   ],
+   "triangles": 740
+  }
+ },
+ "chem/stir-bar": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0.03,
+    0.01,
+    0.01
+   ],
+   "triangles": 556
+  }
+ },
+ "chem/stirrer": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 8,
+   "size": [
+    0.16,
+    0.1,
+    0.28
+   ],
+   "triangles": 572
+  }
+ },
+ "chem/stopcock": {
+  "counts": {
+   "floating": 1,
+   "hidden": 1,
+   "zfight": 3
+  },
+  "fingerprint": {
+   "drawCalls": 9,
+   "materials": 4,
+   "size": [
+    0.04,
+    0.11,
+    0.01
+   ],
+   "triangles": 556
+  }
+ },
+ "chem/thermometer": {
+  "counts": {
+   "hidden": 1,
+   "zfight": 2
+  },
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 4,
+   "size": [
+    0.01,
+    0.3,
+    0.01
+   ],
+   "triangles": 1370
+  }
+ },
+ "chem/tube": {
+  "counts": {
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.02,
+    0.16,
+    0.02
+   ],
+   "triangles": 8640
+  }
+ },
  "city/block": {
   "counts": {},
   "fingerprint": {

@@ -71,7 +71,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Generator zombie *(grupa postaci SDF)* | `labs/zombies.html` | [labs/zombies.md](labs/zombies.md) |
 | Materiały i grafika | Materiały (MatKit: PBR, starzenie) | `labs/materials.html`, `js/render/materials/` | [labs/materials.md](labs/materials.md) |
 | | Chemia (ChemKit: szkło, palnik, statywy, destylacja; chemia roztworów, ciecz z załamaniem) | `labs/chemistry.html`, `js/models/chem/`, `js/render/chem/` | [labs/chemistry.md](labs/chemistry.md) |
-| | Materiały budowlane (BuildKit: cegły, zaprawa, deski, posadzki, tynk, malowanie) | `labs/building.html`, `js/models/building/` | [labs/building.md](labs/building.md) |
+| | Materiały budowlane (BuildKit: cegły, zaprawa, deski, posadzki, tynk, malowanie) | `labs/building-materials.html`, `js/models/building/` | [labs/building-materials.md](labs/building-materials.md) |
 | | Sztuka (obrazy 2D, ekspertyza) | `labs/art.html`, `js/render/art/` | [labs/art.md](labs/art.md) (obiekty: [labs/art/](labs/art/)) |
 | | Pixel Studio | `labs/pixel.html` | [labs/pixel/README.md](labs/pixel/README.md) |
 | Woksele | Bloki (BlockKit: bryły z wokseli, ciecze i gaz) | `labs/blocks.html`, `js/models/blocks/` | [labs/blocks.md](labs/blocks.md) |

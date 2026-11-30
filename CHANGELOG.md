@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.119.1 — 2026-11-30 (laboratorium materiałów budowlanych pod nową nazwą, zegar, doktor dla chemii i BuildKit)
+
+### Zmienione
+- Laboratorium materiałów budowlanych 0.2.1: plik `labs/building-materials.html` (było `labs/building.html` — myliło się
+  z laboratorium budynków `labs/buildings.html`), skrypty `js/labs/building-materials/`, arkusz
+  `ui/pages/building-materials.css`, dokument `docs/labs/building-materials.md`. W Tornado.io nazwa zostaje `building`.
+- Tamże: zegar nie cofa się po otwarciu strony (pierwsza klatka miała ujemny krok czasu — przy przyspieszeniu × 86 400
+  zegar pokazywał „-1 d -1 h”). Ta sama poprawka w Tornado.io (0.47.1).
+
+### Nowe
+- Doktor modeli 1.13.0: modele laboratorium chemicznego (`tools/doctor/sources/chem.js`: 13 naczyń, palnik, statyw,
+  3 uchwyty, przyrządy, łuczywko, stół) i materiałów budowlanych (`building-materials.js`: 24 cegły, 4 deski,
+  5 posadzek); wzorzec uzupełniony. BuildKit czysty (jedna informacja „sliver”); ChemKit ma zgłoszenia do przejrzenia.
+
 ## Program 0.119.0 — 2026-11-30 (z Tornado.io: laboratorium chemiczne, laboratorium materiałów budowlanych, Warsztat w mechanice)
 
 Przeniesione z Tornado.io (zmiany od ostatniego przeniesienia: Tornado.io 0.35.0–0.47.0); liczby w laboratoriach te same

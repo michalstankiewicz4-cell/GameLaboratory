@@ -28,6 +28,8 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/rocks.js` | skały z RockKit: każdy rodzaj w każdym kształcie (ziarno 1) jako jedna siatka |
 | `tools/doctor/sources/streets.js` | ulice StreetKit: przekroje, skrzyżowania, sygnalizatory, latarnie, znaki, słupki, barierki, ekrany, pikietaż, parkingi, wiadukty, tunele, rampa, kładki, przejście podziemne |
 | `tools/doctor/sources/mech.js` | przedmioty laboratorium mechaniki (MechKit, ControlKit, ClockKit, FluidKit, OptiKit i reszta `js/models/mech/`): ustawienia domyślne i warianty skrajne (`MECH_VARIANTS`); planeEps 0,2 mm |
+| `tools/doctor/sources/chem.js` | laboratorium chemiczne (ChemKit `js/models/chem/`): każde naczynie z `GLASS` z zamknięciem jak na półce, palnik, statyw i uchwyty, przyrządy, łuczywko, stół; planeEps 0,2 mm |
+| `tools/doctor/sources/building-materials.js` | laboratorium materiałów budowlanych (BuildKit `js/models/building/`): cegły każdego rodzaju w każdym formacie, deski, posadzki; planeEps 0,2 mm |
 | `tools/doctor/sources/houses.js` | budynki z części HouseKit (każda część osobną siatką, jak przed zniszczeniem; `ground: 0`) |
 | `tools/doctor/sources/test-bench.js` | stanowisko testowe: model z jednym błędem na każdy test (i przypadkami, których test nie może zgłosić); `test/ground` — grunt w `zfight` |
 | `tools/doctor/sources/common.js` | wspólne: koszt rysowania (trójkąty, wywołania, materiały) |
