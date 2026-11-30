@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Laboratorium chemiczne 0.4.2 — 2026-11-30 (listy w oknie Naczynie)
+
+### Poprawione
+- Lista „Dolej z półki” (i każda inna lista w oknie Naczynie) nadal potrafiła się zamknąć zaraz po otwarciu: okno
+  odświeżało liczby i wykres nad nią co 0,4 s, a zmiana układu pod otwartą listą ją zamyka. Teraz, dopóki lista ma
+  fokus, okno stoi w miejscu; po wyborze lista oddaje fokus i liczby wracają do odświeżania.
+
 ## Program 0.132.0 — 2026-11-30 (okna laboratoriów po polsku, część 6: narzędzia; chemia — listy)
 
 ### Nowe

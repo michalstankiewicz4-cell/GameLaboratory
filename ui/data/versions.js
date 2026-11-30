@@ -36,7 +36,7 @@
     "labs/items.html": "1.2.5",
     "labs/materials.html": "1.2.1",
     "labs/interiors.html": "0.1.0",
-    "labs/chemistry.html": "0.4.1",
+    "labs/chemistry.html": "0.4.2",
     "labs/building-materials.html": "0.3.0",
     "labs/blocks.html": "1.2.2",
     "labs/effects.html": "1.4.4",

@@ -457,8 +457,11 @@ function vesselUI(full = true, into = null) {
   }
   box.replaceChildren(...kids);
 }
-// gdy użytkownik pracuje w oknie Naczynie (lista otwarta, suwak w ruchu): odświeżane tylko liczby i wykres — kontrolki
-// zostają (przebudowa zamykała otwartą listę, np. chłodnicy)
+// gdy użytkownik pracuje w oknie Naczynie (suwak w ruchu, przycisk z fokusem): odświeżane tylko liczby i wykres —
+// kontrolki zostają (przebudowa zamykała otwartą listę, np. chłodnicy)
+// lista (select) w oknie: dopóki ma fokus, okno stoi w miejscu — każda zmiana układu pod otwartą listą ją zamyka;
+// po wyborze lista oddaje fokus, więc liczby wracają do odświeżania
+$('vessel').addEventListener('change', (e) => { if (e.target.tagName === 'SELECT') e.target.blur(); });
 function vesselNumbers() {
   const tmp = document.createElement('div'); vesselUI(true, tmp);
   const now = $('vessel').querySelectorAll('.stats, canvas.chemChart'), fresh = tmp.querySelectorAll('.stats, canvas.chemChart');
@@ -844,7 +847,7 @@ function loopFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   simStep(dt);
   if ((saveT += dt) > 3) { saveT = 0; persist(); }
-  if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected) { if (document.activeElement && document.activeElement.closest('#vessel')) vesselNumbers(); else vesselUI(); } if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
+  if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected) { const a = document.activeElement; if (!a || !a.closest('#vessel')) vesselUI(); else if (a.tagName !== 'SELECT') vesselNumbers(); } if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
   moveKeys(dt);
   const c = Math.cos(orbit.pitch);
   camera.position.set(orbit.target.x + Math.sin(orbit.yaw) * c * orbit.dist, orbit.target.y + Math.sin(orbit.pitch) * orbit.dist, orbit.target.z + Math.cos(orbit.yaw) * c * orbit.dist);
