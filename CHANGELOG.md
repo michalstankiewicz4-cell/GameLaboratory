@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Laboratoria: porządek w nazwach i sekcjach — 2026-11-30
+
+### Zmienione
+- Okna z opisem jako danymi mają wszędzie jedną nazwę **JSON** (było „Opis (JSON)” — myliło się z oknem Opis —
+  i „Definicja (JSON)”): miasto 1.3.9, materiały 1.1.5, efekty dźwiękowe 1.3.1, mowa 1.0.2, UI gry 1.7.4.
+- Sekcja **Widok** (szkielet, siatka, miarka; morze, woda, wymiary, siatka 10 m, siatka modelu) w oknie **Kamera**, nie
+  w głównym oknie laboratorium: człowiek 1.3.4, życie 1.5.4, pojazdy — woda 1.6.4.
+- Budynki 1.4.2: sekcja ze stanem modułu (zbudowany, hologram, zablokowany, postęp budowy) nazywa się **State**
+  (było „View” — to stan modelu, nie widok kamery).
+
 ## Program 0.121.2 — 2026-11-30 (okna nie bledną po kilku sekundach)
 
 ### Usunięte

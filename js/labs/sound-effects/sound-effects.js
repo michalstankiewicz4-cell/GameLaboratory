@@ -1,7 +1,7 @@
 // Laboratorium efektów i otoczenia (labs/sound-effects.html): SfxKit (js/audio/sfx/sfxkit.js) przez mikser silnika
 // (js/audio/mixer.js). Okna: Dźwięk (lista, parametry, głośność, zagraj / start, zapis — zasób „sound”), Tło miejsca
 // (gotowe i zapisane, warstwy z poziomami, zapis — zasób „ambience”), W przestrzeni (źródło wokół słuchacza), Mikser,
-// Opis (JSON). Obraz dźwięku w środku. Dla AI: SfxApi.
+// JSON. Obraz dźwięku w środku. Dla AI: SfxApi.
 import { mixer } from '../../audio/mixer.js';
 import { SOUNDS, SOUND_IDS, CATS, defaults, normalizeSound, play, start, stopAll, AMBIENCES, ambience, normalizeAmbience } from '../../audio/sfx/sfxkit.js';
 import { mixerWindow } from '../shared/mixer-window.js';
@@ -129,7 +129,7 @@ $('pad').addEventListener('pointerup', () => { padDrag = false; if (loopH) { loo
 $('spatial').onchange = () => { L.spatial = $('spatial').checked; save(); showPad(); if (loopH) { loopH.stop(0.2); loopH = start(def, { at: atPos(), bus: 'ambience' }); } restartAmb(); };
 // słuchacz w środku, patrzy na −z (w górę podkładki) — tak stoi domyślnie słuchacz Web Audio
 
-/* ---------------- Opis (JSON) ---------------- */
+/* ---------------- JSON ---------------- */
 function json() { $('jsonText').value = JSON.stringify({ sound: def, ambience: ambDef }, null, 1); }
 $('jsonApply').onclick = () => {
   try { const j = JSON.parse($('jsonText').value); if (j.sound) choose(j.sound); if (j.ambience) { ambDef = normalizeAmbience(j.ambience); restartAmb(); showAmb(); } $('jsonMsg').textContent = 'Applied.'; }

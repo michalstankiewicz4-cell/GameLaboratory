@@ -52,7 +52,7 @@ wiatr). Poziomy warstw, usuwanie, „+ Add the chosen sound”; zapis — zasób
 
 **Dźwięk** (lista w kategoriach, parametry, głośność, zapis — zasób **sound**), **Tło miejsca**, **W przestrzeni**
 (źródło przeciągane wokół słuchacza — dźwięk przestrzenny miksera, jak obiekty w scenie), **Mikser** (głośności gracza
-i poziomy szyn), **Opis (JSON)**. W środku spektrogram i fala z wyjścia miksera.
+i poziomy szyn), **JSON**. W środku spektrogram i fala z wyjścia miksera.
 
 ## API dla AI
 

@@ -1,6 +1,6 @@
 // Laboratorium UI gry (labs/gameui.html): UI gry z danych (js/gameui/gameui.js) nad sceną bazową — morze i niebo
 // (js/labs/shared/stage.js), kamera krąży powoli. Okna: Interfejs (nazwa, ekrany, HUD, okna; zapis jako zasób „ui”),
-// Skórka (tokeny; zasób „uiskin”), Stan gry (suwaki, symulacja, zdarzenia), Dialog, Definicja (JSON). Dla AI: GameUIApi.
+// Skórka (tokeny; zasób „uiskin”), Stan gry (suwaki, symulacja, zdarzenia), Dialog, JSON. Dla AI: GameUIApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
@@ -205,7 +205,7 @@ function fillVoices() {
 }
 fillVoices();
 
-/* ---------------- Definicja (JSON) ---------------- */
+/* ---------------- JSON ---------------- */
 $('jsonApply').onclick = () => { try { apply(JSON.parse($('jsonText').value), 'Definition applied.'); $('jsonMsg').textContent = 'Applied.'; } catch (e) { $('jsonMsg').textContent = 'Not applied: ' + e.message; } };
 $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(ui.def, null, 1)); $('jsonMsg').textContent = 'Copied.'; } catch { $('jsonMsg').textContent = 'Copy it from the box.'; } };
 onAssetsChange(() => { fillDefSel(); fillSkinSel(); fillVoices(); });

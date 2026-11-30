@@ -98,7 +98,7 @@ pod nazwą jako zasób **uiskin**; całe UI — zasób **ui** (`js/scene/assets.
 - Pasek: definicja (przykłady i zapisane), skórka, **Menu** (ekran startowy), **Game** (gra z HUD).
 - Okna: **Interface** (nazwa i zapis, ekran startowy i pauzy, przyciski ekranów, lista HUD z usuwaniem i dodawaniem,
   okna gry), **Skin** (podstawa, tokeny z próbnikiem barw, zapis), **Game state** (suwaki stanu, symulacja radaru
-  i energii, wpisy dziennika, baner), **Dialogue** (postać, tekst, wybory; linia narratora), **Definition (JSON)**
+  i energii, wpisy dziennika, baner), **Dialogue** (postać, tekst, wybory; linia narratora), **JSON**
   (cała definicja — ekrany i okna edytuje się tu), Opis, Wydajność.
 - Przykłady: dowództwo kosmiczne (skórka Space), bitwa morska (Battle: kadłub, telegraf, ster, celownik), gra
   w scenie (do ▶ Graj edytora, stan `player.*`), prosta gra (skórka silnika).

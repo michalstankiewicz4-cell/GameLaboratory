@@ -36,7 +36,7 @@ Osobne laboratorium — **Laboratorium budynków** (`labs/buildings.html`, BaseK
 - **Wypalona fasada:** rozdzielczość (32 / 64 / 128 px na metr; jakość tekstur silnika „niska” — połowa), paralaksa
   włącz / wyłącz (porównanie z samą mapą normalnych), odległość przełączania, liczby (kafelki, czas wypalania,
   pamięć tekstur), podgląd map wybranego kafelka (klik — PNG).
-- **Opis (JSON)**, **Kamera** (front, narożnik, bok, z góry, daleko), **Światło i pogoda** (pogoda, pora dnia,
+- **JSON**, **Kamera** (front, narożnik, bok, z góry, daleko), **Światło i pogoda** (pogoda, pora dnia,
   świecące okna), **Wydajność**.
 
 ## Obrys

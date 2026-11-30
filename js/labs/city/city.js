@@ -1,7 +1,7 @@
 // Laboratorium miasta (labs/city.html): kreator budynków CityKit (js/models/city/) w scenie bazowej
 // (js/labs/shared/stage.js: niebo, grunt, słońce z cieniem, pora dnia). Okna: Budynek (obrys, kondygnacje, front,
 // ziarno, zapis — zasób „building”), Fasada (mur z MatKit, przęsła, okna, balkony), Parter i gzymsy, Dach, Wypalona
-// fasada (rozdzielczość, paralaksa, odległość przełączania, podgląd map), Opis (JSON), Kamera, Światło, Wydajność.
+// fasada (rozdzielczość, paralaksa, odległość przełączania, podgląd map), JSON, Kamera, Światło, Wydajność.
 // Wersja: blisko (siatka), daleko (płaskie ściany z wypalonymi teksturami i paralaksą) albo z odległości jak w grze.
 // Obrys: gotowy kształt albo narysowany na gruncie (Draw outline). Tryb Zniszczenie (destruct/destruct.js, z Tornado.io):
 // budynek z części (HouseKit albo budynek Warszawy) w świecie DestructKit — uderzenie, rzut, trąba. Dla AI: CityApi.

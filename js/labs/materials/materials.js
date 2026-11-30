@@ -1,7 +1,7 @@
 // Laboratorium materiałów (labs/materials.html): MatKit (js/render/materials/matkit.js) na bryłach podglądu w scenie
 // bazowej (js/labs/shared/stage.js: niebo, grunt, słońce z cieniem, odbicia z nieba). Okna: Materiał (rodzaj, barwy,
 // ziarno, pola rodzaju, zapis — zasób „material”), Powierzchnia i starzenie, Mapy (podglądy, PNG, kafelki 3 × 3),
-// Opis (JSON), Światło (słońce), Wydajność. Dla AI: MaterialApi.
+// JSON, Światło (słońce), Wydajność. Dla AI: MaterialApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage, LIGHTS } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';

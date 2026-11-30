@@ -1,7 +1,7 @@
 // Laboratorium mowy (labs/sound-speech.html): VoiceKit (js/audio/voice/voicekit.js) przez mikser silnika (szyna mowy,
 // js/audio/mixer.js). Okna: Tekst (tekst i gotowe kwestie), Głos (rodzaj: mowa przeglądarki, głos syntetyczny, szept;
 // język, głos, tempo, wysokość; wysokość głosu, krtań, tempo, intonacja, oddech; zapis — zasób „voice”), Efekty głosu
-// (radio, robot, echo, odległość; nagranie), Mikser, Opis (JSON). Obraz dźwięku w środku. Dla AI: VoiceApi.
+// (radio, robot, echo, odległość; nagranie), Mikser, JSON. Obraz dźwięku w środku. Dla AI: VoiceApi.
 import { mixer } from '../../audio/mixer.js';
 import { say, silence, voices, normalizeVoice, VOICE_PRESETS } from '../../audio/voice/voicekit.js';
 import { mixerWindow } from '../shared/mixer-window.js';
