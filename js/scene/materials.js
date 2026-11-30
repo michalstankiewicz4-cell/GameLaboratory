@@ -3,8 +3,8 @@
 // (pierwsza rodzina — budowle, js/models/structures/materials.js; kolejne rodziny przechodzą na MatKit stopniowo).
 // Wybór: 'preset:<id>' — gotowy materiał MatKit (js/render/materials/matkit.js, PRESETS) albo nazwa zasobu „material”
 // z laboratorium materiałów (js/scene/assets.js). Po podmianie UV w metrach liczą się od nowa (kafelek nowego
-// materiału, js/render/materials/metric-uv.js). Nakładki shadera modelu (porost pod wodą, barwa nóg od wysokości)
-// przechodzą na nowy materiał. Materiały wspólne dla wszystkich obiektów (generowanie map trwa).
+// materiału, js/render/materials/metric-uv.js). Podmiana czysta: nakładki shadera modelu (porost pod wodą, barwa nóg od
+// wysokości) nie przechodzą na nowy materiał. Materiały wspólne dla wszystkich obiektów (generowanie map trwa).
 import { PRESETS, makeMaterial } from '../render/materials/matkit.js';
 import { metricUV } from '../render/materials/metric-uv.js';
 import { getAsset, listAssets } from './assets.js';
@@ -36,24 +36,20 @@ export function materialDef(choice) {
   return getAsset('material', choice) || null;
 }
 
-const BASE = new Map(), PATCHED = new Map();
+const BASE = new Map(), SIDED = new Map();
 function baseMaterial(def) {
   const k = JSON.stringify(def);
   if (!BASE.has(k)) BASE.set(k, makeMaterial(def, { res: 512 }).material);
   return BASE.get(k);
 }
-// materiał dla gniazda: nowy opis + to, co gniazdo miało poza wyglądem (strona, nakładka shadera)
+// materiał dla gniazda: czysta podmiana — sam nowy materiał (bez nakładek shadera modelu, np. porostu pod wodą;
+// właściciel, 2026-11-30); z gniazda zostaje tylko strona rysowania (dwustronne płyty kadłuba i pokładu)
 function slotMaterial(def, old) {
-  const base = baseMaterial(def), key = old.customProgramCacheKey ? old.customProgramCacheKey() : '';
-  const hasPatch = Object.prototype.hasOwnProperty.call(old, 'onBeforeCompile');
-  if (!hasPatch && old.side === base.side) return base;
-  const k = JSON.stringify(def) + '|' + old.side + '|' + (hasPatch ? key : '');
-  if (!PATCHED.has(k)) {
-    const m = base.clone(); m.side = old.side;   // clone: te same tekstury
-    if (hasPatch) { m.onBeforeCompile = old.onBeforeCompile; m.customProgramCacheKey = old.customProgramCacheKey; }
-    PATCHED.set(k, m);
-  }
-  return PATCHED.get(k);
+  const base = baseMaterial(def);
+  if (old.side === base.side) return base;
+  const k = JSON.stringify(def) + '|' + old.side;
+  if (!SIDED.has(k)) { const m = base.clone(); m.side = old.side; SIDED.set(k, m); }   // clone: te same tekstury
+  return SIDED.get(k);
 }
 
 // podmienia materiały gniazd w zbudowanym modelu (root — korzeń modelu, kit — to, co zwrócił kit); zwraca liczbę zmian

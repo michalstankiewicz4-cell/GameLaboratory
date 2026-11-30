@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.120.1 — 2026-11-30 (czysta podmiana materiału w scenie)
+
+### Zmienione
+- Pole `materials` obiektu (`js/scene/materials.js`): podmiana czysta — nowy materiał bez nakładek shadera modelu
+  (porostu pod wodą, barwy nóg platformy od wysokości; w 0.120.0 przechodziły na nowy materiał). Z gniazda zostaje tylko
+  strona rysowania (dwustronne płyty kadłuba i pokładu).
+
 ## Program 0.120.0 — 2026-11-30 (silnik bez laboratoriów, jednostki w jednym miejscu, budowle na MatKit)
 
 ### Nowe

@@ -46,7 +46,8 @@ Zasada: **dane są jedynym źródłem prawdy.** Okna edytora, uchwyt, API i plik
   `preset:<id>` — gotowy materiał MatKit (`preset:rusty`, `preset:concrete`…) albo nazwa zasobu `material`
   z laboratorium materiałów. Gniazda: materiały MatKit, które kit zwraca w `materials` i których model używa (pierwsza
   rodzina — budowle: `hull`, `deck`, `white`, `yellow`, `silo`, `leg`, `concrete`, `armour`, `rock`, `steelPile`,
-  `paving`); po podmianie UV w metrach liczą się od nowa, nakładki shadera modelu (porost pod wodą) zostają. W API:
+  `paving`); po podmianie UV w metrach liczą się od nowa; podmiana czysta — nakładki shadera modelu (porost pod wodą, barwa
+  nóg od wysokości) nie przechodzą na nowy materiał. W API:
   `set` z `materials`, lista gniazd i wyborów — polecenie `materials`; w edytorze — okno Właściwości.
 - Zmiana formatu podnosi `VERSION`, a `normalize` przenosi starsze sceny. Nowe nieobowiązkowe pole (jak `behavior`,
   `env.sea`) wersji nie zmienia.
