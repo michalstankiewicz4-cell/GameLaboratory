@@ -72,7 +72,6 @@ $("vBad").addEventListener("click", () => { state.view = "bad"; applyView(); });
 $("pSlider").addEventListener("input", () => { state.progress = +$("pSlider").value; state.view = "built"; state.anim = false; $("btnAnim").classList.remove("on"); applyView(); });
 $("btnRotate").addEventListener("click", () => { controls.autoRotate = !controls.autoRotate; $("btnRotate").classList.toggle("on", controls.autoRotate); });
 $("btnAnim").addEventListener("click", () => { state.anim = true; state.view = "built"; state.progress = 0; $("btnAnim").classList.add("on"); });
-LabKit.autoHideWindows();   // every window of the page fades when idle
 renderer.info.autoReset = false;
 function resize() {
   renderer.setSize(VS().w, VS().h, false);

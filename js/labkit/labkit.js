@@ -47,30 +47,5 @@ function imageEffects({ renderer, scene, camera, panel }) {
   return window.LabLook.battleImageEffects({ renderer, scene, camera, panel });
 }
 
-// Every window of the page (data-window, ui/shell/windows.js) fades out after `seconds` without a mouse move, click,
-// scroll or key, and comes back at the next one (like the game's Setup -> Mouse option). Not while the pointer rests
-// on a window or a field in it has the focus (a reader, a typist). Styles: ui/style/space.css .labIdle.
-function autoHideWindows(seconds = 5) {
-  const panels = [...document.querySelectorAll("[data-window]")];
-  let last = performance.now(), hidden = false, over = 0;
-  const show = () => {
-    last = performance.now();
-    if (hidden) { hidden = false; panels.forEach((p) => p.classList.remove("labIdle")); }
-  };
-  ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"].forEach((ev) =>
-    window.addEventListener(ev, show, { capture: true, passive: true }));
-  panels.forEach((p) => {
-    p.addEventListener("pointerenter", () => { over++; });
-    p.addEventListener("pointerleave", () => { over = Math.max(0, over - 1); });
-  });
-  setInterval(() => {
-    if (hidden || over > 0 || performance.now() - last < seconds * 1000) return;
-    const a = document.activeElement;
-    if (a && panels.some((p) => p.contains(a)) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
-    hidden = true;
-    panels.forEach((p) => p.classList.add("labIdle"));
-  }, 250);
-}
-
-return { paintSlider, toggle, makeGlow, imageEffects, autoHideWindows, render };
+return { paintSlider, toggle, makeGlow, imageEffects, render };
 })();

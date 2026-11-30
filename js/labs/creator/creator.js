@@ -209,7 +209,6 @@ function frameCamera() {
 }
 
 // ---------- the loop ----------
-LabKit.autoHideWindows();   // every window of the page fades when idle
 renderer.info.autoReset = false;
 function resize() { renderer.setSize(VS().w, VS().h, false); camera.aspect = VS().w / VS().h; camera.updateProjectionMatrix(); }
 window.addEventListener("resize", resize);

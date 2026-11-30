@@ -23,7 +23,7 @@ repository, then `http://localhost:8000/labs/vehicles-space.html`.
 | Script | What it is |
 |---|---|
 | 1. `js/core/three-global.js` | Three.js r186 (`vendor/three/`) as the global `THREE`, with OrbitControls and the post-processing passes, in the graphics of the labs from Battle (CLAUDE.md, "Grafika") |
-| 3. `js/labkit/labkit.js` | What the Space labs share around the model (`window.LabKit`): slider fills, toggles, the IMAGE EFFECTS render, the camera look panel and the windows fading out after 5 idle seconds (`autoHideWindows`). Styles: `ui/style/space.css` + `ui/pages/vehicles-space.css` |
+| 3. `js/labkit/labkit.js` | What the Space labs share around the model (`window.LabKit`): slider fills, toggles, the IMAGE EFFECTS render, and the camera look panel. Styles: `ui/style/space.css` + `ui/pages/vehicles-space.css` |
 | 4. `js/models/ships-space/shipkit.js` + `shipkit/` | **ShipKit** (ES module, also `window.ShipKit`): the ship definitions, the model build and the public API in `shipkit.js`; its parts in `shipkit/` — `util.js` (rng, noise), `plating.js` (hull plating), `shared.js` (materials, glow textures), `effects.js` (shots, scan, damage), `blocks.js` (solar cells, struts, engines, exhaust, nav lights, shot queue, fader), `shaping.js` (rounding, sealed joints). It imports THREE from `three-global.js` itself |
 | 4b. `js/models/ships-space/ships/codewing.js`, `scribe.js`, `swarmer.js`, `haven.js` | **One file per ship**. Each pushes its definition into `ShipKit.SHIP_DEFS` and takes what it uses from `ShipKit._`; they load after the core, in the lab's order |
 | 5. `js/labs/vehicles-space/vehicles-space.js` | The lab: sky, lights, renderer, camera, the windows' wiring, sliders. Uses only the kits' public APIs |

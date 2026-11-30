@@ -308,7 +308,6 @@ function fillShipSelect() {
 }
 shipSelect.addEventListener("change", () => { state.shipIndex = +shipSelect.value; loadShip(state.shipIndex, false); });
 
-LabKit.autoHideWindows();   // every window of the page fades when idle
 // PART NAMES: the ship's named part under the pointer (ShipKit partsOf) lights
 // up and its name shows by the pointer, with how many pieces and triangles it
 // has. Not in GAME BUILD: the parts are merged there, so they have no names.

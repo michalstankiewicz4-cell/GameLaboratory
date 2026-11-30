@@ -37,7 +37,6 @@ button,select,input{font:inherit;color:inherit}
 .stats span{color:var(--dim)}
 #dims{position:fixed;inset:0;z-index:3;pointer-events:none}
 .dim{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:1px 6px;border-radius:4px;background:var(--chip);border:1px solid var(--lab);color:var(--lab);font:12px var(--mono);white-space:nowrap}
-.panel.idle{opacity:.18}
 @media (max-width:900px){.panel{width:calc(50vw - 18px)}.panel.right{width:calc(50vw - 18px)}}
 @media (max-width:640px){.panel.left{display:none}.panel.right{width:calc(100vw - 24px)}}
 /* ---- model doctor ---- */

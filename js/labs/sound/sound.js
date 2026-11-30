@@ -209,7 +209,6 @@ $("musSaved").addEventListener("change", () => {
 });
 onAssetsChange(() => fillSaved($("musSaved").value)); fillSaved();
 
-LabKit.autoHideWindows();   // every window of the page fades when idle
 showAll(); markPreset("station");
 try { if (localStorage.getItem("soundLab.tab") === "music") showTab(true); } catch (e) { /* blocked */ }
 requestAnimationFrame(draw);

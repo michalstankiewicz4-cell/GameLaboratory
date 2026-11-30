@@ -255,7 +255,6 @@ window.addEventListener("keyup", (e) => { state.keys[e.code] = false; });
 // =====================================================================
 // the loop
 // =====================================================================
-LabKit.autoHideWindows();   // every window of the page fades when idle
 renderer.info.autoReset = false;
 let quality = 2;
 $("qSlider").addEventListener("input", () => { quality = +$("qSlider").value; LabKit.paintSlider($("qSlider")); resize(); });

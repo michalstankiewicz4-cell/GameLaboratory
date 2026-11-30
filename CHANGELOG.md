@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.121.2 — 2026-11-30 (okna nie bledną po kilku sekundach)
+
+### Usunięte
+- Przygaszanie okien po kilku sekundach bez ruchu myszy (pozostałość po laboratoriach Space, `LabKit.autoHideWindows`,
+  i własna kopia w laboratorium pojazdów wodnych): zawartość paneli zostaje widoczna. Wersje laboratoriów, które to
+  miały: pojazdy — woda 1.6.3, kosmos 1.11.2, ląd 1.25.2; układy 1.5.3, ciała niebieskie 1.5.4, budynki 1.4.1,
+  edytor stworów 1.4.2, muzyka 1.4.1, powierzchnia 1.4.2, życie 1.5.3, człowiek 1.3.3. Klawisz H nadal chowa okna.
+
 ## Program 0.121.1 — 2026-11-30 (ikonki sekcji, obraz w laboratorium sztuki od razu dopasowany)
 
 ### Zmienione

@@ -104,7 +104,7 @@ function applyCamera() {
   camera.lookAt(orbit.target);
 }
 let drag = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button, shift: e.shiftKey }; renderer.domElement.setPointerCapture(e.pointerId); orbit.want = null; idle(); });
+renderer.domElement.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button, shift: e.shiftKey }; renderer.domElement.setPointerCapture(e.pointerId); orbit.want = null; });
 renderer.domElement.addEventListener('pointerup', () => { drag = null; });
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (!drag) return;
@@ -258,11 +258,8 @@ $('spin').onchange = () => {};
 function applyWire() { if (cur()) cur().traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { m.wireframe = $('wire').checked; }); }); }
 $('wire').onchange = applyWire;
 
-// panels fade after a few idle seconds (not while the pointer rests on them); H hides them
-let idleT = 0;
+// H hides the panels
 const panels = [...document.querySelectorAll('[data-window]')];   // every window of the page
-function idle() { idleT = 0; panels.forEach((p) => p.classList.remove('idle')); }
-addEventListener('pointermove', idle);
 addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if (e.code === 'KeyH') panels.forEach((p) => { p.hidden = !p.hidden; });
@@ -406,7 +403,6 @@ let last = performance.now(), frames = 0, fpsT = last;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   stage.tick(dt);   // waves and clouds
-  idleT += dt; if (idleT > 5 && !panels.some((p) => p.matches(':hover'))) panels.forEach((p) => p.classList.add('idle'));
   if ($('spin').checked && !drag) orbit.yaw += dt * 0.12;
   if (orbit.want) {
     const k = 1 - Math.exp(-dt * 4), w = orbit.want;

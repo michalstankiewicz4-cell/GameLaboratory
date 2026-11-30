@@ -295,7 +295,6 @@ dSlider.addEventListener("input", () => {
   }
 });
 
-LabKit.autoHideWindows();   // every window of the page fades when idle
 
 // =====================================================================
 // HUD scaling: all panels share one scale factor (--ui) so they follow

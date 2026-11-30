@@ -515,7 +515,6 @@ function systemFx(o) {
     lens: o.lens && hole ? { object: hole.body.group, position: hole.body.group.getWorldPosition(new THREE.Vector3()), radius: hole.size } : null,
   };
 }
-LabKit.autoHideWindows();   // every window of the page fades when idle
 
 // ---------- the loop ----------
 const clock = new THREE.Timer();

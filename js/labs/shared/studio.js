@@ -225,7 +225,6 @@ const flip = (id, key) => $(id).addEventListener("click", () => { state[key] = !
 flip("btnBones", "bones"); flip("btnWire", "wire"); flip("btnScale", "scale");
 
 // ---------- the loop ----------
-LabKit.autoHideWindows();   // every window of the page fades when idle
 renderer.info.autoReset = false;
 function resize() {
   renderer.setSize(VS().w, VS().h, false);

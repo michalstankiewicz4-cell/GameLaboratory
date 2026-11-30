@@ -38,9 +38,6 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 :is(select, input, textarea).lab, #hud input[type=number], #opt input[type=number]{min-width:0;height:28px;padding:0 6px;border:1px solid var(--line);
   border-radius:6px;background:var(--field);color:var(--text);font:13px var(--font)}
 
-/* hidden after a few idle seconds (LabKit.autoHideWindows) */
-.labIdle{opacity:0}
-.labIdle, .labIdle *{pointer-events:none !important}
 /* the camera look panel (js/labkit/look-panel.js) */
 .pkNote{margin:2px 0 6px;font-size:11.5px;color:var(--dim)}
 .pkRow{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
