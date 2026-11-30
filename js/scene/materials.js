@@ -1,6 +1,7 @@
 // Materiały obiektu w scenie (pole „materials” obiektu, js/scene/scene-data.js): { gniazdo: wybór } podmienia materiał
 // gniazda modelu — np. kadłub platformy na zardzewiałą stal. Gniazda: materiały MatKit, które kit zwraca w `materials`
-// (pierwsza rodzina — budowle, js/models/structures/materials.js; kolejne rodziny przechodzą na MatKit stopniowo).
+// (pierwsza rodzina — budowle, js/models/structures/materials.js; druga — moduły bazy, js/models/base/basekit.js;
+// kolejne rodziny przechodzą na MatKit stopniowo).
 // Wybór: 'preset:<id>' — gotowy materiał MatKit (js/render/materials/matkit.js, PRESETS) albo nazwa zasobu „material”
 // z laboratorium materiałów (js/scene/assets.js). Po podmianie UV w metrach liczą się od nowa (kafelek nowego
 // materiału, js/render/materials/metric-uv.js). Podmiana czysta: nakładki shadera modelu (porost pod wodą, barwa nóg od

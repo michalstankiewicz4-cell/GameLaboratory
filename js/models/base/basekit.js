@@ -5,6 +5,11 @@
    (buildings.html) and the surface lab (surface.html) use it; the game can
    later. Built from ShipKit's generators (plating, solar cells, struts) —
    needs THREE and window.ShipKit. Not in the game yet (docs/labs/surface.md).
+   The plating (hull, dark) comes from MatKit (js/render/materials/matkit.js,
+   BASE_MATKIT — the materials lab can show and save it; 2026-11-30, before:
+   ShipKit's plating texture stretched over each face), with metre UVs
+   (js/render/materials/metric-uv.js); a module's `materials` are its slots —
+   the scene can swap one (js/scene/materials.js).
 
    Units are metres, origin at the module's base centre, up +Y, "front"
    +Z. Every module stands on its own footprint (a circle, `footprint`).
@@ -29,6 +34,14 @@
    ======================================================================= */
 import { THREE } from '../../core/three-global.js';
 import '../ships-space/shipkit.js';   // ShipKit
+import { makeMaterial } from '../../render/materials/matkit.js';
+import { metricUV } from '../../render/materials/metric-uv.js';
+
+// MatKit descriptions of the plating: light panels with rivets (walls, tanks), dark (doors, plinths, frames of the pad)
+export const BASE_MATKIT = {
+  hull: { kind: 'plate', color: '#a8acb4', color2: '#62666e', tile: 2, roughness: 0.6, metalness: 0.55, panels: 2, rivets: 1, wear: 0.15, dirt: 0.2, rust: 0, seed: 61 },
+  dark: { kind: 'plate', color: '#565c68', color2: '#2f333a', tile: 2, roughness: 0.55, metalness: 0.7, panels: 2, rivets: 1, wear: 0.2, dirt: 0.25, rust: 0, seed: 62 },
+};
 window.BaseKit = (function () {
 "use strict";
 const SK = window.ShipKit;
@@ -37,16 +50,13 @@ const SK = window.ShipKit;
 let M = null;
 function mats() {
   if (M) return M;
-  const plate = SK.makePlating({ seed: 61, size: 512, base: [168, 172, 180], minPanel: 40, maxPanel: 150,
-    stripes: [{ y: 0.86, h: 0.03, color: "#f8bb56" }] });
-  const dark = SK.makePlating({ seed: 62, size: 512, base: [86, 92, 104], minPanel: 30, maxPanel: 120 });
   const padTex = padTexture();
   const solar = SK.makeSolarCells({ seed: 63, cols: 6, rows: 3 });
-  for (const t of [...Object.values(plate), ...Object.values(dark), padTex, solar]) SK.allTextures.add(t);
-  const std = (o) => new THREE.MeshStandardMaterial(o);
+  for (const t of [padTex, solar]) SK.allTextures.add(t);
+  const std = (o) => new THREE.MeshStandardMaterial(o), kit = (def) => makeMaterial(def, { res: 512 }).material;
   M = {
-    hull: std({ map: plate.map, roughnessMap: plate.roughnessMap, bumpMap: plate.bumpMap, bumpScale: 0.03, metalness: 0.55, roughness: 0.6 }),
-    dark: std({ map: dark.map, roughnessMap: dark.roughnessMap, bumpMap: dark.bumpMap, bumpScale: 0.03, metalness: 0.7, roughness: 0.55 }),
+    hull: kit(BASE_MATKIT.hull),
+    dark: kit(BASE_MATKIT.dark),
     frame: std({ color: 0x8c929e, metalness: 0.9, roughness: 0.4 }),
     gold: std({ color: 0xf8bb56, metalness: 1, roughness: 0.32 }),
     pad: std({ map: padTex, metalness: 0.4, roughness: 0.75 }),
@@ -241,6 +251,7 @@ function buildModule(id, { detail = 1 } = {}) {
   // on flat ground it stays buried. Built first (it's under the work's front).
   const depth = def.maxSlope * def.footprint + 0.6, fr = def.footprint * 0.9;
   solid.add(mesh(new THREE.CylinderGeometry(fr, fr + depth * 0.7, depth, seg(24, 8)), m.dark, 0, 0.05 - depth / 2, 0));   // flared: an earthwork, not a disc
+  metricUV(solid);   // the plating's UVs in metres (one MatKit tile = BASE_MATKIT.tile m)
   const lights = solid.userData.lights || [];
   const ghost = new THREE.Group(), holo = holoMaterial();
   solid.updateMatrixWorld(true);
@@ -299,6 +310,8 @@ function buildModule(id, { detail = 1 } = {}) {
       if (progress >= 1) spinners.forEach((o) => { o.rotation.y += o.userData.spin * dt; });
       if (ring.visible) ring.material.opacity = 0.55 + 0.35 * Math.sin(t * 6);
     },
+    // slots the scene can swap (js/scene/materials.js): the module's own copies (clipping plane) of the MatKit plating
+    materials: Object.fromEntries(["hull", "dark"].filter((k) => cloned.has(m[k])).map((k) => [k, cloned.get(m[k])])),
     _owned: { holo, cloned: [...cloned.values()], ring },
   };
   mod.setProgress(1);

@@ -55,3 +55,10 @@ mają UV 0…1 na ścianę, a kafelek MatKit ma `tile` metrów — `metricUV(roo
 w metrach rzutem pudełkowym (budowa w `buildStructure`). Doktor modeli i porównanie zrzutów z trzech ujęć każdej
 budowli — wygląd jak przedtem. W scenie pole `materials` obiektu podmienia materiał gniazda (`js/scene/materials.js`,
 [opis](../scene/README.md)).
+
+**Zrobione (0.135.0):** druga rodzina — moduły bazy BaseKit (`js/models/base/basekit.js`, laboratorium budynków
+i powierzchni): blacha `hull` i `dark` z MatKit (`BASE_MATKIT`: blacha z panelami i nitami, 2 m na kafelek) zamiast
+tekstury blachy ShipKit rozciągniętej na każdą ścianę; UV w metrach (`metricUV` w `buildModule`). Lądowisko (oznakowanie
+na teksturze), ogniwa słoneczne, szkło i światła bez zmian — `metricUV` zostawia UV grup bez MatKit w siatce z kilkoma
+materiałami. Żółty pasek z tekstury blachy ShipKit zniknął (złote pierścienie z geometrii zostały). Gniazda dla sceny:
+`hull`, `dark` (kopie z płaszczyzną cięcia budowy — podmieniony materiał jej nie ma, w scenie moduł stoi gotowy).

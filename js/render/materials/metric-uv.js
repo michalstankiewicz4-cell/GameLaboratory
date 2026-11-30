@@ -3,7 +3,8 @@
 // ścianę — metricUV przelicza je rzutem pudełkowym: każdy wierzchołek dostaje dwie współrzędne położenia (w metrach,
 // ze skalą siatki w świecie) prostopadłe do najbardziej pionowej / poziomej osi swojej normalnej, podzielone przez
 // `tile` materiału. Tylko siatki z materiałem MatKit (material.userData.matDef); geometria wspólna dla kilku siatek —
-// raz. Wołane po zbudowaniu modelu (przed dodaniem do sceny albo po — liczy z matrixWorld korzenia).
+// raz. Siatka z kilkoma materiałami (grupy geometrii): wierzchołki grup bez MatKit zachowują swoje UV (np. wierzch
+// lądowiska z oznakowaniem na teksturze 0…1, boki z blachy MatKit). Wołane po zbudowaniu modelu (przed dodaniem do sceny albo po — liczy z matrixWorld korzenia).
 import * as THREE from '../../../vendor/three/three.module.js';
 
 const isMatKit = (m) => !!(m && m.userData && m.userData.matDef);
@@ -22,8 +23,14 @@ export function metricUV(root) {
     const n = g.attributes.normal, tile = m.userData.tile || 1;
     // skala siatki względem korzenia modelu (części przeskalowane w modelu: metry z tej skali)
     new THREE.Matrix4().multiplyMatrices(rootInv, o.matrixWorld).decompose(pos, quat, scl);
-    const uv = new Float32Array(p.count * 2);
+    const old = g.attributes.uv, uv = new Float32Array(p.count * 2);
+    let keep = null;   // wierzchołki tylko z grup bez MatKit — UV bez zmian
+    if (old && Array.isArray(o.material) && g.groups.length) {
+      keep = new Uint8Array(p.count).fill(1); const ix = g.index;
+      for (const gr of g.groups) if (isMatKit(o.material[gr.materialIndex])) for (let k = gr.start; k < gr.start + gr.count; k++) keep[ix ? ix.getX(k) : k] = 0;
+    }
     for (let i = 0; i < p.count; i++) {
+      if (keep && keep[i]) { uv[i * 2] = old.getX(i); uv[i * 2 + 1] = old.getY(i); continue; }
       const x = p.getX(i) * scl.x, y = p.getY(i) * scl.y, z = p.getZ(i) * scl.z;
       const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
       let u, v;

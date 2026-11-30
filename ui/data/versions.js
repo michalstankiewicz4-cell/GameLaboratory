@@ -5,14 +5,14 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.134.1",
+  app: "0.135.0",
   labs: {
     "labs/vehicles-space.html": "1.11.3",
     "labs/bodies.html": "1.5.6",
     "labs/systems.html": "1.5.4",
     "labs/scale.html": "1.1.11",
-    "labs/surface.html": "1.4.4",
-    "labs/buildings.html": "1.5.0",
+    "labs/surface.html": "1.4.5",
+    "labs/buildings.html": "1.5.1",
     "labs/vehicles-land.html": "1.25.4",
     "labs/sound.html": "1.4.2",
     "labs/sound-effects.html": "1.3.2",

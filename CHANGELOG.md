@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.135.0 — 2026-11-30 (moduły bazy na MatKit)
+
+### Zmienione
+- Druga rodzina modeli na MatKit — moduły bazy BaseKit (`js/models/base/basekit.js`): blacha `hull` i `dark` to materiały
+  MatKit (`BASE_MATKIT`: panele z nitami, zużycie, brud; 2 m na kafelek) z UV w metrach, zamiast tekstury blachy ShipKit
+  rozciągniętej na każdą ścianę — panele mają jedną wielkość na każdym module. Lądowisko, ogniwa, szkło i światła bez
+  zmian; żółty pasek z tekstury blachy zniknął (złote pierścienie z geometrii zostały). Budowa (płaszczyzna cięcia)
+  działa jak przedtem. Laboratorium budynków 1.5.1, powierzchni 1.4.5.
+- Moduł w scenie ma gniazda `hull` i `dark` (pole `materials` obiektu — podmiana na gotowy materiał MatKit albo zasób
+  z laboratorium materiałów).
+- `metricUV` (`js/render/materials/metric-uv.js`): w siatce z kilkoma materiałami wierzchołki grup bez MatKit zachowują
+  swoje UV (np. wierzch lądowiska z oznakowaniem 0…1 obok boków z blachy MatKit).
+
 ## Program 0.134.1 — 2026-11-30 (bez ujemnego kroku czasu w pierwszej klatce)
 
 ### Poprawione
