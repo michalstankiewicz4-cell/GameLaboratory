@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.130.0 — 2026-11-30 (okna laboratoriów po polsku, część 4: materiały, grafika, bloki, efekty)
+
+### Nowe
+- Słowniki polskie: materiałów 1.2.1, sztuki 1.3.2, Pixel Studio 1.2.2, bloków 1.2.2, efektów (kosmos) 1.4.4, efektów (ląd) 1.0.7. Nazwy parametrów EffectKit (speed, color, glowSize…) to klucze danych — zostają.
+
 ## Program 0.129.0 — 2026-11-30 (okna laboratoriów po polsku, część 3: życie i postacie)
 
 ### Nowe

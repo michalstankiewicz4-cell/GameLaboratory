@@ -21,7 +21,8 @@
   // pages with their own dictionary (path from the site root, without .html)
   const PAGES = new Set(["labs/vehicles-space", "labs/vehicles-water", "labs/vehicles-land", "labs/bodies", "labs/systems", "labs/scale", "labs/buildings",
     "labs/water", "labs/land", "labs/caves", "labs/surface", "labs/look", "labs/filters", "labs/structures", "labs/city", "labs/streets", "labs/plants", "labs/rocks", "labs/items",
-    "labs/life", "labs/creator", "labs/human", "labs/gear", "labs/morgue", "labs/zombies", "labs/walkers"]);
+    "labs/life", "labs/creator", "labs/human", "labs/gear", "labs/morgue", "labs/zombies", "labs/walkers",
+    "labs/materials", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land"]);
   const exact = new Map(), frags = new Map(), cache = new Map(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
   let fragRx = null;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

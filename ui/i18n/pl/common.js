@@ -94,7 +94,7 @@ window.LabPL.add({
   "Altitude": "Wysokość", "Ground tiles loaded": "Wczytane kafle gruntu", "Camera": "Kamera",
   // loading, the Space labs' statistics (LabKit)
   "generating…": "generowanie…", "building…": "budowanie…", "Building the scene…": "Budowanie sceny…", "Generating the cave…": "Generowanie jaskini…", "Carving the passages and chambers": "Drążenie korytarzy i komór",
-  "Generating the planet…": "Generowanie planety…",
+  "Generating the planet…": "Generowanie planety…", "Painting the picture…": "Malowanie obrazu…", "painting…": "malowanie…", "rendering…": "renderowanie…", "Building the body…": "Budowanie bryły…",
   "Ready": "Gotowe", "Pause": "Pauza", "Play": "Odtwórz", "Build time": "Czas budowy", "Building the vessel…": "Budowanie jednostki…", "Building the vehicles…": "Budowanie pojazdów…",
   "Building the row of objects…": "Budowanie rzędu obiektów…", "Building the module…": "Budowanie modułu…", "pts": "pkt", "copies": "kopii", "Drawing the first frame": "Rysowanie pierwszej klatki", "Building the system…": "Budowanie układu…", "Generating the hull…": "Generowanie kadłuba…",
   "QUALITY": "JAKOŚĆ", "LOW": "NISKA", "MED": "ŚREDNIA", "HIGH": "WYSOKA", "ULTRA": "ULTRA", "MAX": "MAKS.", "Render quality": "Jakość renderowania",
