@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.121.4 — 2026-11-30 (bez migania surowych okien przy wczytywaniu)
+
+### Poprawione
+- Przy wejściu do laboratorium przez chwilę widać było w rogu surową zawartość okna (np. podpisy Wydajności bez liczb),
+  zanim `ui/shell/windows.js` przeniósł je do panelu: okno jest niewidoczne, dopóki skrypt okien go nie przejmie
+  (`ui/shell/windows.css`).
+
 ## Program 0.121.3 — 2026-11-30 (okno z menu wychodzi spod zakładki)
 
 ### Poprawione
