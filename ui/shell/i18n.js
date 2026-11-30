@@ -7,7 +7,7 @@
    written in Polish).
 
    How a text is found (tr): the whole text (also with the first letter in the other case, without a trailing ":" or
-   "…"); a list "a · b · c" or "a → b" — part by part; a label with a value ("Speed 12 km/h", "Seed: 42") — the label; then
+   "…"); a list "a · b · c", "a → b" or "a — b" — part by part; a label with a value ("Speed 12 km/h", "Seed: 42") — the label; then
    fragments — only from entries added as fragments (add(dict, { frag: true })), longest first, at word boundaries.
    Leading and trailing spaces stay. Texts the lab writes later (status lines, rebuilt windows) are translated as they
    appear (MutationObserver). Left alone: the menu bar and its dialogs, the console, a game's own UI (.gui), text fields, code, canvas, SVG,
@@ -24,7 +24,8 @@
     "labs/water", "labs/land", "labs/caves", "labs/surface", "labs/look", "labs/filters", "labs/structures", "labs/city", "labs/streets", "labs/plants", "labs/rocks", "labs/items",
     "labs/life", "labs/creator", "labs/human", "labs/gear", "labs/morgue", "labs/zombies", "labs/walkers",
     "labs/materials", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land",
-    "labs/gameui", "labs/trees", "labs/sound", "labs/sound-effects", "labs/sound-speech"]);
+    "labs/gameui", "labs/trees", "labs/sound", "labs/sound-effects", "labs/sound-speech",
+    "labs/transform", "tools/doctor", "tools/kitcheck"]);
   const exact = new Map(), frags = new Map(), cache = new Map(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
   let fragRx = null;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -43,7 +44,7 @@
     let r = cache.get(s);
     if (r === undefined) {
       r = word(s);
-      for (const sep of [" · ", " → "]) if (r === undefined && s.includes(sep)) r = s.split(sep).map((p) => tr(p, true)).join(sep);
+      for (const sep of [" · ", " → ", " — "]) if (r === undefined && s.includes(sep)) r = s.split(sep).map((p) => tr(p, true)).join(sep);
       if (r === undefined) { const m = /^(\D*?[\p{L})])(\s*[:=]?\s*[-+−±~≈×(#]?\s*\d[\s\S]*)$/u.exec(s); if (m) { const h = word(m[1]); if (h !== undefined) r = h + m[2]; } }
       if (r === undefined && fragRx) { const f = s.replace(fragRx, (x) => caseAs(x, frags.get(x) ?? frags.get(flip(x)))); if (f !== s) r = f; }
       if (r === undefined) { r = s; if (!part && !polish.has(s) && !/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(s) && /\p{L}{3}/u.test(s.replace(/\b(fps|ms|px|km|kn|MB|GPU)\b/g, ""))) missing.add(s); }   // already Polish or only numbers and units — not missing

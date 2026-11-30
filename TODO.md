@@ -153,7 +153,7 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   CSS (zasada w `CLAUDE.md`, „Wygląd (UI)”). Do zrobienia wtedy: wybór kierunku w Opcjach laboratoriów i w Opcjach UI gry
   (automatycznie z języka albo ręcznie), przejście starych arkuszy (`left`/`right` → odpowiedniki logiczne), miejsca, gdzie
   kierunek ma znaczenie (paski postępu, strzałki, suwaki, kolejność przycisków), sprawdzenie zrzutów w obu kierunkach.
-- [ ] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`). Zrobione (2026-11-30): pojazdy i kosmos, świat, życie i postacie, materiały i grafika, woksele, efekty, UI i dźwięk (AI — język i obrazy — są po polsku). Dalej: narzędzia (doktor, przekształcenia). Dane modeli (opisy, dane techniczne, źródła) — osobno, w danych modelu.
+- [x] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`), zrobione 2026-11-30 (wszystkie laboratoria i narzędzia pisane po angielsku). Zostaje: dane modeli (opisy, dane techniczne, źródła) — po polsku w danych modelu; teksty widoczne dopiero w innych trybach i modelach — uzupełniać z `LabPL.missing()`.
 
 ## Modele — błędy znalezione przez doktora (po stronie gry, chyba że doktor nauczy się je naprawiać)
 - [ ] Dziury: talerz anteny (haven), kadłuby (skimmer, barka, amfibia), półkula (scout). (Kadłub swarmera to był fałszywy alarm — nierówna skala, doktor 1.5.1.)

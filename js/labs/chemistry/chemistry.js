@@ -349,8 +349,9 @@ function standUI() {
 const fmtC = (c) => (c >= 0.1 ? `${num(c, 2)} M` : c >= 1e-3 ? `${num(c * 1000, 1)} mM` : `${num(c * 1e6, 0)} µM`);
 const swatch = (rgb) => { const s = el('span', { className: 'chemSwatch' }); s.style.background = `rgb(${rgb.map((v) => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(',')})`; return s; };
 let uiT = 0;
-function vesselUI(full = true) {
-  const box = $('vessel'), v = selected;
+// okno Naczynie; full: z kontrolkami (listy, suwaki, przyciski); into: zbuduj w podanym elemencie zamiast w oknie
+function vesselUI(full = true, into = null) {
+  const box = into || $('vessel'), v = selected;
   if (!v) { box.replaceChildren(el('p', { className: 'note', textContent: T('Kliknij naczynie na stole albo dodaj nowe w oknie Szkło.', 'Click a vessel on the bench or add one in the Glassware window.') })); return; }
   const rep = v.mix.report(), ml = rep.V * 1000, look = v.mix.look(v.mix.main);
   const kids = [el('h3', { className: 'chemH', textContent: v.name })];
@@ -455,6 +456,13 @@ function vesselUI(full = true) {
     kids.push(el('div', { className: 'btns' }, bb, sb, sp, eb, rb));
   }
   box.replaceChildren(...kids);
+}
+// gdy użytkownik pracuje w oknie Naczynie (lista otwarta, suwak w ruchu): odświeżane tylko liczby i wykres — kontrolki
+// zostają (przebudowa zamykała otwartą listę, np. chłodnicy)
+function vesselNumbers() {
+  const tmp = document.createElement('div'); vesselUI(true, tmp);
+  const now = $('vessel').querySelectorAll('.stats, canvas.chemChart'), fresh = tmp.querySelectorAll('.stats, canvas.chemChart');
+  if (now.length === fresh.length) now.forEach((e, i) => e.replaceWith(fresh[i]));
 }
 function drawChart(cvs, v) {
   const g = cvs.getContext('2d'), W = cvs.width, H = cvs.height, css = getComputedStyle(document.documentElement), col = (n, d) => (css.getPropertyValue(n).trim() || d);
@@ -836,7 +844,7 @@ function loopFrame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   simStep(dt);
   if ((saveT += dt) > 3) { saveT = 0; persist(); }
-  if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected) vesselUI(!document.activeElement || !document.activeElement.closest('#vessel')); if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
+  if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected) { if (document.activeElement && document.activeElement.closest('#vessel')) vesselNumbers(); else vesselUI(); } if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }
   moveKeys(dt);
   const c = Math.cos(orbit.pitch);
   camera.position.set(orbit.target.x + Math.sin(orbit.yaw) * c * orbit.dist, orbit.target.y + Math.sin(orbit.pitch) * orbit.dist, orbit.target.z + Math.cos(orbit.yaw) * c * orbit.dist);

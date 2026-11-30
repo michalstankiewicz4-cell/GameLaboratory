@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.132.0 — 2026-11-30 (okna laboratoriów po polsku, część 6: narzędzia; chemia — listy)
+
+### Nowe
+- Słowniki polskie: doktor modeli 1.14.2 (sprawdzenia i ich opisy, okna, znaleziska), przekształcenia
+  1.3.3, sprawdzenie kitów 1.0.9. Nazwy modeli zostają. Tłumaczenie okien zakończone: wszystkie
+  laboratoria i narzędzia pisane po angielsku mają słowniki.
+- `ui/shell/i18n.js`: listy „a — b” część po części.
+
+### Poprawione
+- Laboratorium chemiczne 0.4.1: lista rozwijana w oknie Naczynie (chłodnica, Dolej z półki, statyw, korek…)
+  zamykała się zaraz po otwarciu — okno przebudowywało się co 0,4 s bez kontrolek, gdy użytkownik w nim pracował; teraz
+  odświeżają się wtedy tylko liczby i wykres, a kontrolki zostają.
+
 ## Program 0.131.0 — 2026-11-30 (okna laboratoriów po polsku, część 5: UI i dźwięk)
 
 ### Nowe
