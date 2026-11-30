@@ -23,6 +23,7 @@
   'scenes.harbour': 'Harbour (test)',
   'scenes.tornadoTown': 'Tornado and the town',
   'scenes.engine': 'Engine layout',
+  'scenes.workshop': 'Workshop',
   'scenes.tiledRoom': 'Tiled room with water',
   'tree.placeOne': 'Build {name}: a hologram under the pointer, click to place it',
   'place.aim': 'Building {name}: aim at the ground · R: turn 45° · Esc or right-click: done',

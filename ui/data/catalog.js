@@ -96,6 +96,14 @@ window.GameLabCatalog =
       "img": "assets/scenes/engine.jpg"
     },
     {
+      "id": "workshop",
+      "name": "Workshop",
+      "namePl": "Warsztat",
+      "desc": "Three workbench machines: a motor with wiring, a water pump with a nozzle, lasers and a prism — they work like in the mechanics lab.",
+      "descPl": "Trzy maszyny na stołach: silnik z obwodem, pompa wody z dyszą, laser i pryzmat — działają jak w laboratorium mechaniki.",
+      "img": "assets/scenes/workshop.jpg"
+    },
+    {
       "id": "tiledRoom",
       "name": "Tiled room with water",
       "namePl": "Pokój z kafelkami i wodą",

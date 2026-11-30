@@ -22,6 +22,7 @@
   'scenes.harbour': 'Port (testowa)',
   'scenes.tornadoTown': 'Tornado z miastem',
   'scenes.engine': 'Układ silnika',
+  'scenes.workshop': 'Warsztat',
   'scenes.tiledRoom': 'Pokój z kafelkami i wodą',
   'tree.placeOne': 'Zbuduj: {name} — hologram pod kursorem, kliknięcie stawia',
   'place.aim': 'Budowa: {name} — wskaż grunt · R: obrót o 45° · Esc albo prawy przycisk: koniec',

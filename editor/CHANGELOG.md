@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.63.0 — 2026-11-30
+
+### Nowe
+- Gotowa scena **Warsztat** (Sceny…, menu SCENY, karta na stronie startowej): trzy stoły z maszynami z Warsztatu
+  laboratorium mechaniki — silnik z obwodem, pompa wody z dyszą nad wiadrem, laser i LED z soczewką, lustrem
+  i pryzmatem. W ▶ Graj działają jak w Warsztacie: myszą wyłączniki, przyciski i zawory, klawisz 1 „Uruchom”.
+  Maszyny przychodzą ze sceną jako zasoby `machine` (zapisane przy wczytaniu, gdy ich nie ma).
+
 ## 0.62.0 — 2026-11-30
 
 ### Nowe

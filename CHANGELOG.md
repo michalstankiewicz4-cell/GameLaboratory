@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.134.0 · edytor sceny 0.63.0 — 2026-11-30 (scena „Warsztat”)
+
+### Nowe
+- Gotowa scena **Warsztat** (`editor/js/scenes/workshop.js`; menu SCENY, karta na stronie startowej z obrazkiem
+  `assets/scenes/workshop.jpg`): trzy stoły z przykładami Warsztatu laboratorium mechaniki — silnik z obwodem, woda,
+  światło — działające w ▶ Graj. Szczegóły: `editor/CHANGELOG.md`.
+
 ## Program 0.133.0 — 2026-11-30 (maszyna z Warsztatu działa w ▶ Graj)
 
 ### Nowe
