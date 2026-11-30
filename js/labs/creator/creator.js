@@ -40,9 +40,7 @@ const floorTex = (() => {
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 // tło za motywem (Dzień / Noc), płaskie albo gradient — okno Kamera (próbka, właściciel 2026-11-30)
-const BG_KEY = "creatorLab.backdrop";
-let bgStyle = "flat"; try { if (localStorage.getItem(BG_KEY) === "gradient") bgStyle = "gradient"; } catch (e) { /* tryb prywatny */ }
-const backdrop = themeBackdrop(THREE, scene, { renderer, style: bgStyle, onTheme: (day) => { drawFloor(day); floorTex.needsUpdate = true; } });
+const backdrop = themeBackdrop(THREE, scene, { renderer, style: "gradient", onTheme: (day) => { drawFloor(day); floorTex.needsUpdate = true; } });
 
 // ---------- the design, kept in this browser ----------
 const KEY = "creatorLab.design";
@@ -199,10 +197,6 @@ $("mPlay").addEventListener("click", () => setMode("play"));
 const setView = (v) => { state.view = v; $("vSide").classList.toggle("on", v === "side"); $("vFree").classList.toggle("on", v === "free"); if (v === "side") frameCamera(); };
 $("vSide").addEventListener("click", () => setView("side"));
 $("vFree").addEventListener("click", () => { setView("free"); camera.position.add(new THREE.Vector3(-1.5, 0.6, 1.5)); });
-const setBg = (v) => { backdrop.setStyle(v); $("bgFlat").classList.toggle("on", v === "flat"); $("bgGrad").classList.toggle("on", v === "gradient"); try { localStorage.setItem(BG_KEY, v); } catch (e) { /* tryb prywatny */ } };
-$("bgFlat").addEventListener("click", () => setBg("flat"));
-$("bgGrad").addEventListener("click", () => setBg("gradient"));
-setBg(backdrop.style);
 $("fCopy").addEventListener("click", () => {
   const text = JSON.stringify(design);
   (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject())

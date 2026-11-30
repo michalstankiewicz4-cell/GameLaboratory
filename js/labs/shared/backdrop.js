@@ -5,8 +5,8 @@
 // Z mapowaniem tonów ACES (renderer podany w opcjach) kolor kopuły i mgły jest odwrotnością ACES koloru strony — po
 // mapowaniu tonów scena przy horyzoncie ma ten sam kolor co strona (jasny papier w dzień, granat w nocy), nie szary.
 //   themeBackdrop(THREE, scene, { renderer, style, radius, onTheme }) → { day, style, setStyle('flat' | 'gradient'), dispose() }
-//     style   'flat' — jeden kolor; 'gradient' — od koloru tła przy horyzoncie do jaśniejszego (Dzień) albo ciemniejszego
-//             (Noc) nieba u góry, jak tło studia fotograficznego
+//     style   'gradient' (domyślny, właściciel 2026-11-30) — od koloru tła przy horyzoncie do jaśniejszego (Dzień) albo ciemniejszego
+//             (Noc) nieba u góry, jak tło studia fotograficznego; 'flat' — jeden kolor
 //     radius  promień kopuły (między końcem mgły a dalekim cięciem kamery)
 //     onTheme(day) — laboratorium przerysowuje swoje (np. podłogę) przy zmianie motywu
 const isDay = () => document.documentElement.dataset.theme === 'day';
@@ -24,7 +24,7 @@ function unAces(t, exp) {
   return x;
 }
 
-export function themeBackdrop(THREE, scene, { renderer = null, style = 'flat', radius = 150, onTheme = null } = {}) {
+export function themeBackdrop(THREE, scene, { renderer = null, style = 'gradient', radius = 150, onTheme = null } = {}) {
   const geo = new THREE.SphereGeometry(radius, 48, 24), n = geo.attributes.position.count;
   geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });

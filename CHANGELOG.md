@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.132.4 — 2026-11-30 (tło za motywem — gradient)
+
+### Zmienione
+- `themeBackdrop` (`js/labs/shared/backdrop.js`): domyślny styl — gradient (właściciel 2026-11-30); płaski zostaje
+  w API (`style: 'flat'`).
+- Edytor stworów 1.5.1: tło zawsze gradientem; przyciski TŁO PŁASKIE / GRADIENT z okna Kamera usunięte.
+
 ## Program 0.132.3 — 2026-11-30 (tło za motywem — próbka w edytorze stworów)
 
 ### Nowe
