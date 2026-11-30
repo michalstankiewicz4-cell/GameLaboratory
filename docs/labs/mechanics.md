@@ -490,6 +490,16 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
   lustro — skręt o 90° w stronę środka stołu, pryzmat — obrót na najmniejsze odchylenie. Piąty przykład: laser → soczewka →
   lustro → fotodioda; białe LED → pryzmat → ekran z widmem.
 
+### Zapis pod nazwą i scena (2026-11-30)
+
+Okno Warsztat → **Zapis**: maszyna ze stołu (części z parametrami i położeniem, połączenia: zęby, łańcuchy, pasy, korby,
+kable, węże) zapisuje się pod nazwą jako zasób `machine` (`{ parts, links, rpm, brake }` — ten sam zapis co
+w przeglądarce); wybór z listy ją wczytuje; `MechanicsApi.ws.saved / saveAs / load / data`. W edytorze sceny model
+**Maszyna z Warsztatu** (rodzina Maszyny, prefabrykat `mech/workshop`) stawia stół z tą maszyną — bez zasobu pusty stół;
+na razie jako model (stoi; napęd, obwód i płyny w grze — później). Budowa z zapisu bez interfejsu laboratorium:
+`js/labs/mechanics/workshop/parts.js` (`WS`, `buildTable`, `makePart`, osie, `linkVisual`, `poseCrank`,
+`buildMachine`) — ten sam kod w Warsztacie i w scenie (`js/scene/workshop.js`).
+
 ## Kamera i monitor (tryby Przedmioty, Maszyna, Fizyka)
 
 - Modele VideoKit (`js/models/mech/video/`): kamera przemysłowa na statywie (`camera.js` — przetwornik 1/2,9" 5,37 × 3,02 mm,

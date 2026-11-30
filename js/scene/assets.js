@@ -29,6 +29,8 @@
 //   blocks — bryła z bloków z laboratorium bloków: opis BlockKit (kształt, rozmiar, blok, ziarno, napis, warstwy,
 //         mats — materiały bloków stałych jako opisy MatKit, matRefs — co było wybrane w laboratorium);
 //         w scenie: pole „asset” obiektu z prefabrykatem bloków (js/models/blocks/blockkit.js)
+//   machine — maszyna z Warsztatu laboratorium mechaniki: { parts, links, rpm, brake } — części z katalogu Warsztatu z położeniem
+//         i parametrami, połączenia (zęby, łańcuchy, pasy, korby, kable, węże); w scenie: pole „asset” obiektu mech/workshop
 //   chemistry — stanowisko z laboratorium chemicznego: { v, st, th, stir } — naczynia z zawartością, statywy, termometry,
 //         mieszadła (zapis laboratorium; js/scene/chemistry.js); w scenie: pole „asset” obiektu chem/setup
 //   masonry — mur z laboratorium materiałów budowlanych: { els } — lista elementów BuildKit (cegły, deski, posadzki;
@@ -79,6 +81,7 @@ export const ASSET_KINDS = {
   ambience: { label: 'Ambience', labelPl: 'Tło dźwiękowe', lab: 'labs/sound-effects.html', keys: ['label', 'layers'] },
   music: { label: 'Music', labelPl: 'Muzyka', lab: 'labs/sound.html', keys: ['label', 'params'] },
   voice: { label: 'Voice', labelPl: 'Głos', lab: 'labs/sound-speech.html', keys: ['label', 'mode', 'lang', 'voice', 'rate', 'pitch', 'hz', 'size', 'speed', 'melody', 'breath', 'fx'] },
+  machine: { label: 'Workshop machine', labelPl: 'Maszyna z Warsztatu', lab: 'labs/mechanics.html', keys: ['parts', 'links', 'rpm', 'brake'] },   // zapis Warsztatu (js/labs/mechanics/workshop/parts.js)
   chemistry: { label: 'Chemistry bench', labelPl: 'Stanowisko chemiczne', lab: 'labs/chemistry.html', keys: ['v', 'st', 'th', 'stir'] },   // zapis laboratorium chemicznego (js/scene/chemistry.js)
   masonry: { label: 'Masonry', labelPl: 'Mur', lab: 'labs/building-materials.html', keys: ['els'] },   // lista elementów BuildKit (js/models/building/builder.js)
   blocks: { label: 'Block body', labelPl: 'Bryła z bloków', lab: 'labs/blocks.html', keys: ['shape', 'radius', 'voxel', 'seed', 'text', 'layers', 'mats', 'matRefs'] },

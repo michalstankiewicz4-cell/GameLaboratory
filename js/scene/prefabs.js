@@ -28,6 +28,7 @@ import { addStreetPrefabs } from './prefabs-streets.js';
 import { buildEngineLayout } from './mechanics.js';
 import { buildMasonry } from '../models/building/builder.js';
 import { buildChemSetup } from './chemistry.js';
+import { buildWorkshopScene } from './workshop.js';
 import { SPACE as SPACE_UNITS } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // family: grupa na liście; surface: gdzie stoi ('sea' — na wodzie, 'land' — na gruncie, 'air' — w powietrzu)
@@ -225,6 +226,13 @@ addHousePrefabs(add);
 addStreetPrefabs(add);
 // układ silnika z laboratorium mechaniki (maszyna, instalacja, regulator; zachowanie „mechanics”)
 add('mech/machine', 'Engine layout (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', () => buildEngineLayout());
+// maszyna z Warsztatu laboratorium mechaniki: stół z częściami i połączeniami — zasób „machine” (pole „asset”); bez zasobu —
+// pusty stół; model (stoi; napęd w grze — później)
+add('mech/workshop', 'Workshop machine (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', (o) => {
+  const m = buildWorkshopScene(o && o.asset);
+  const root = new THREE.Group(); root.add(m.group);
+  return { root, kit: m, dispose: null };
+}, { assetKind: 'machine' });
 // mur z laboratorium materiałów budowlanych (BuildKit): cegły na zaprawie, deski, posadzki — zasób „masonry” (pole „asset”);
 // bez zasobu — ściana przykładowa; stoi na gruncie (wierzch płyty laboratorium = punkt obiektu), jako model (bez schnięcia)
 add('building/masonry', 'Masonry (building materials lab)', 'building', 'land', 'labs/building-materials.html', (o) => {

@@ -12,23 +12,22 @@ import * as THREE from '../../../../vendor/three/three.module.js';
 import * as MK from '../../../models/mech/mechkit.js';
 import { createDrive } from '../../../behaviors/land/mech/drive.js';
 import { WS_PARTS, partDef } from './catalog.js';
+import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual, poseCrank } from './parts.js';   // części i maszyna bez interfejsu (też w scenie)
 import { createElectrics, cableKind, ELEC_KINDS } from './electric.js';
 import { createFluids, FLUID_KINDS } from './fluid.js';
 import { createOptics } from './optics.js';
 import { T, tr } from '../lang.js';
+import { listAssets, getAsset, saveAsset, removeAsset } from '../../../scene/assets.js';   // maszyna pod nazwą (zasób „machine”)
 
 const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), KEY = 'gameLab.mechanics.workshop', GRID = 0.01;
 const snap = (v) => Math.round(v / GRID) * GRID;
 
 export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   const group = new THREE.Group(); group.visible = false; scene.add(group);
-  // stół warsztatowy: blat z rowkami teowymi, nogi
-  const C0 = new THREE.Vector3(0, 0, 3.4), BW = 2.4, BD = 1.0, TOP = 0.75;
-  { const bg = new THREE.BoxGeometry(BW, 0.06, BD), uv = bg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * BW / 1.2, uv.getY(i) * BD / 1.2);
-    const b = new THREE.Mesh(bg, M.bed); b.position.set(C0.x, TOP - 0.03, C0.z); b.castShadow = b.receiveShadow = true; group.add(b);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.08, TOP - 0.06, 0.08), M.iron); l.position.set(C0.x + sx * (BW / 2 - 0.1), (TOP - 0.06) / 2, C0.z + sz * (BD / 2 - 0.1)); l.castShadow = l.receiveShadow = true; group.add(l); }
-    for (const z of [-0.3, 0, 0.3]) { const s = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.1, 0.0002, 0.018), M.black); s.position.set(C0.x, TOP + 0.0001, C0.z + z); group.add(s); }
-    const L = new THREE.SpotLight(0xffe2b8, 16, 8, 0.8, 0.6, 1.6); L.position.set(C0.x, 3.2, C0.z + 1.2); L.target.position.set(C0.x, TOP, C0.z); group.add(L, L.target); }
+  // stół warsztatowy: blat z rowkami teowymi, nogi (parts.js), lampa nad stołem
+  const { C0, BW, BD, TOP } = WS;
+  group.add(buildTable(M));
+  { const L = new THREE.SpotLight(0xffe2b8, 16, 8, 0.8, 0.6, 1.6); L.position.set(C0.x, 3.2, C0.z + 1.2); L.target.position.set(C0.x, TOP, C0.z); group.add(L, L.target); }
   const parts = [], links = [];
   let nextId = 1, sel = null, place = null, linkFrom = null, dragging = null, msg = '', drive = null, solved = null, running = false, rpm = 1000, brake = 5, theta = 0, dirty = true;
   const selBox = new THREE.BoxHelper(new THREE.Object3D(), 0xf0c040); selBox.visible = false; group.add(selBox);
@@ -36,18 +35,11 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
 
   /* ---------------- części ---------------- */
   function make(type, params, id = nextId++) {
-    const def = partDef(type), p = {}; for (const q of def.params) p[q.key] = params[q.key] ?? q.def;
-    const b = def.build(p), pivot = new THREE.Group(); pivot.add(b.group); group.add(pivot);
-    const part = { id: `w${id}`, n: id, type, def, params: p, b, pivot, rot: 0 };
+    const part = makePart(type, params, id); group.add(part.pivot);
     nextId = Math.max(nextId, id + 1);
-    pivot.traverse((o) => { o.userData.wsPart = part; });
     return part;
   }
   const role = (pt) => pt.def.role;
-  const axisDir = (pt) => X.clone().applyAxisAngle(Y, pt.rot * Math.PI / 2);
-  const axisLocal = (pt) => (pt.b.refLocal ? pt.b.refLocal.clone() : role(pt) === 'motor' || role(pt) === 'support' ? new THREE.Vector3(0, pt.b.axisY, 0) : new THREE.Vector3());   // przesuwne: punkt odniesienia ruchu
-  const axisPt = (pt) => axisLocal(pt).applyAxisAngle(Y, pt.rot * Math.PI / 2).add(pt.pivot.position);
-  const setAxisPt = (pt, P) => { pt.pivot.position.copy(P).sub(axisLocal(pt).applyAxisAngle(Y, pt.rot * Math.PI / 2)); };
   const setRot = (pt, r) => { const P = axisPt(pt); pt.rot = ((r % 4) + 4) % 4; pt.pivot.rotation.y = pt.rot * Math.PI / 2; setAxisPt(pt, P); };
   // zasięg wzdłuż osi (od punktu osi) w świecie: [s0, s1] po kierunku axisDir
   const span = (pt) => (pt.b.ext ? pt.b.ext : role(pt) === 'motor' ? [-0.3, pt.b.shaftEnd] : [-0.02, 0.02]);
@@ -56,8 +48,6 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   const isElec = (l) => ELEC_KINDS.includes(l.kind);
   const isSoft = (l) => isElec(l) || l.kind === 'hose';   // kable i węże idą za częściami
   const mechLinked = (pt) => links.some((l) => (l.a === pt || l.b === pt) && !isSoft(l));
-  // sworzeń suwaka (przy położeniu 0) — punkt odniesienia mechanizmu korbowego; dla innych części przesuwnych punkt osi
-  const sliderPin = (pt) => (pt.b.pinLat ? axisPt(pt).addScaledVector(new THREE.Vector3(0, 0, 1).applyAxisAngle(Y, pt.rot * Math.PI / 2), pt.b.pinLat) : axisPt(pt));
   const name = (pt) => `${tr(pt.def.name)} #${pt.n}`;
   const ELC = createElectrics({ group, TOP, name }), FLU = createFluids({ group, TOP, name }), OPT = createOptics({ group, TOP, C0, name });
   const setYawPt = (pt, rad) => { pt.params.yaw = Math.round(rad * 1800 / Math.PI) / 10; pt.b.setYaw(pt.params.yaw * Math.PI / 180); };   // kąt na stole (°, co 0,1°)
@@ -188,21 +178,11 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     const l = { a: t, b: s, kind }; links.push(l); buildVisual(l); dirty = true;
     return note || T('Połączono.', 'Connected.');
   }
-  // łańcuch i pas: obrys w płaszczyźnie prostopadłej do osi (układ lokalny części t — oś x)
+  // obrys połączenia (łańcuch, pas, korbowód — parts.js); kable elektryczne układa electric.js przy przeliczeniu
   function buildVisual(l) {
-    if (l.kind === 'crank') { if (l.visual) group.remove(l.visual); const w = new THREE.Group(), rod = MK.conRod({ l: l.a.b.l }); w.add(rod); l.visual = w; l.rod = rod; group.add(w); return; }
-    if (l.kind !== 'chain' && l.kind !== 'belt') return;   // kable elektryczne układa electric.js przy przeliczeniu
+    if (l.kind !== 'crank' && l.kind !== 'chain' && l.kind !== 'belt') return;
     if (l.visual) group.remove(l.visual);
-    const t = l.a, s = l.b, w = new THREE.Group(); w.rotation.y = t.rot * Math.PI / 2; w.updateMatrixWorld(true);
-    const inv = w.matrixWorld.clone().invert(), Pt = axisPt(t).applyMatrix4(inv), Ps = axisPt(s).applyMatrix4(inv);
-    if (l.kind === 'chain') {
-      const path = MK.loopPath({ y: Pt.y, z: Pt.z, r: t.b.R, k: t.b.z / TAU }, { y: Ps.y, z: Ps.z, r: s.b.R, k: s.b.z / TAU }, 0.0127), N = Math.round(path.L);
-      w.add(MK.chainLoop(path, N, { x: Pt.x })); l.phaseK = t.b.z / TAU;
-    } else {
-      const path = MK.loopPath({ y: Pt.y, z: Pt.z, r: t.b.d / 2, k: t.b.d / 2 }, { y: Ps.y, z: Ps.z, r: s.b.d / 2, k: s.b.d / 2 }, 1);
-      w.add(MK.beltLoop(path, { x: Pt.x, label: `SPA ${Math.round(path.L * 1000)} Lw` })); l.phaseK = t.b.d / 2;
-    }
-    l.visual = w; group.add(w);
+    const v = linkVisual(l); l.visual = v.visual; l.rod = v.rod; l.phaseK = v.phaseK; if (v.visual) group.add(v.visual);
   }
 
   /* ---------------- napęd z grafu połączeń ---------------- */
@@ -259,7 +239,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
         for (const pt of parts) if (role(pt) === 'lin' && pt.b.travel) { const e = drive.els.get(pt.id); if (e && Math.abs(e.theta) > pt.b.travel / 2) { drive.pose(th0); drive.state.omega = 0; running = false; if (E.wired) ELC.trip(); msg = T(`${name(pt)} na krańcówce (± ${Math.round(pt.b.travel * 500)} mm) — silnik zatrzymany. Zmień kierunek falownika.`, `${name(pt)} hit its limit switch (± ${Math.round(pt.b.travel * 500)} mm) — motor stopped. Reverse the inverter.`); buildUI(); break; } }
       } else { drive.state.omega *= Math.max(0, 1 - dt * 3); theta += drive.state.omega * dt; drive.pose(drive.state.theta + drive.state.omega * dt); }
       for (const e of drive.els.values()) if (e.dof === 'lin' && e.slide) e.slide.position[e.slideAxis] = e.theta; else if (e.spin) e.spin.rotation.x = e.theta;
-      for (const l of links) if (l.rod) { const c = drive.els.get(l.a.id), sl = drive.els.get(l.b.id); if (c && sl) { const C = axisPt(l.a), ax = axisDir(l.a), a = c.theta, zz = ax.clone().cross(Y); const P = C.addScaledVector(ax, l.a.b.pinX).addScaledVector(Y, l.a.b.r * Math.cos(a)).addScaledVector(zz, l.a.b.r * Math.sin(a)); l.rod.userData.pose(P, sliderPin(l.b).addScaledVector(axisDir(l.b), sl.theta), ax); } }
+      for (const l of links) if (l.rod) { const c = drive.els.get(l.a.id), sl = drive.els.get(l.b.id); if (c && sl) poseCrank(l, c.theta, sl.theta); }
       for (const l of links) if (l.visual && l.phaseK) { const e = drive.els.get(l.a.id); if (e) l.visual.children[0].userData.update(e.theta * l.phaseK); }
     }
     if (sel) { selBox.setFromObject(sel.pivot); selBox.visible = true; } else selBox.visible = false;
@@ -268,7 +248,21 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   let uiT = 0;
 
   /* ---------------- zapis ---------------- */
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ parts: parts.map((p) => ({ n: p.n, type: p.type, params: p.params, pos: p.pivot.position.toArray(), rot: p.rot })), links: links.map((l) => ({ a: l.a.n, b: l.b.n, kind: l.kind, ...(l.up ? { up: [l.up[0].n, l.up[1]], dn: [l.dn[0].n, l.dn[1]] } : {}) })), rpm, brake })); } catch (e) { /* bez zapisu */ } }
+  // maszyna jako dane (zapis w przeglądarce i zasób „machine” — parts.js buildMachine buduje z nich model w scenie)
+  const dataOf = () => ({ parts: parts.map((p) => ({ n: p.n, type: p.type, params: p.params, pos: p.pivot.position.toArray(), rot: p.rot })), links: links.map((l) => ({ a: l.a.n, b: l.b.n, kind: l.kind, ...(l.up ? { up: [l.up[0].n, l.up[1]], dn: [l.dn[0].n, l.dn[1]] } : {}) })), rpm, brake });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(dataOf())); } catch (e) { /* bez zapisu */ } }
+  // pod nazwą: zasób „machine” (prefabrykat mech/workshop w edytorze sceny)
+  function saveAs(n) {
+    n = String(n || '').trim(); if (!n) throw new Error(T('podaj nazwę maszyny', 'give the machine a name'));
+    if (!parts.length) throw new Error(T('na stole nic nie ma', 'there is nothing on the table'));
+    if (!saveAsset('machine', n, dataOf())) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save'));
+    savedName = n; return n;
+  }
+  function loadAs(n) {
+    const a = getAsset('machine', n); if (!a) throw new Error(T(`nie ma zapisanej maszyny „${n}”`, `no saved machine "${n}"`));
+    load(a); save(); savedName = n; return parts.length;
+  }
+  let savedName = '';
   function load(data) {
     clear(false);
     for (const q of data.parts || []) { const p = make(q.type, q.params, q.n); p.rot = q.rot || 0; p.pivot.rotation.y = p.rot * Math.PI / 2; p.pivot.position.fromArray(q.pos); parts.push(p); }
@@ -481,6 +475,18 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
       kids.push(el('ul', { className: 'ports list' }, ...parts.map((p) => { const li = el('li', { textContent: name(p), className: p === sel ? 'cur' : '' }), x = el('button', { type: 'button', textContent: '✕', title: 'Usuń (Del)' }); li.onclick = () => { sel = p; buildUI(); }; x.onclick = (e) => { e.stopPropagation(); remove(p); save(); buildUI(); }; li.append(x); return li; })));
     }
     kids.push(el('p', { className: 'note', textContent: 'Obsługa: wybierz część w katalogu → Wstaw → kliknij na stole. Kliknij część → „Połącz z…” → kliknij drugą: pierwsza dopasuje się do drugiej (piasta na wał, wał w sprzęgło, łożysko pod wał, koło do koła, łańcuch, pas). Niepołączoną część można przeciągać. R — obrót, Del — usunięcie, Esc — anulowanie. Prąd: połącz urządzenia kablami (zasilanie → przyciski → stycznik, zasilanie → stycznik → falownik → silnik); kliknięcie podłączonego przycisku albo zasilania obsługuje je. Płyn: zbiornik → pompa → zawór → dysza wężami, dysza z wiadrem (staje nad nim); pompę zasila się jak silnik, kliknięcie zaworu go otwiera i zamyka. Światło: „Połącz z…” ustawia element optyczny na wiązce wychodzącej z drugiego (źródła, soczewki, lustra, pryzmatu); kąt na stole — parametr „Obrót na stole”. Parametry wybranej części można zmieniać.' }));
+    // zapis pod nazwą
+    kids.push(el('h3', { textContent: T('Zapis', 'Save') }));
+    const names = listAssets('machine'), sv = el('select', { title: T('Maszyny zapisane pod nazwą: wybór wczytuje', 'Machines saved under a name: pick one to load it') });
+    sv.append(el('option', { value: '', textContent: names.length ? '—' : T('jeszcze brak', 'none yet') }), ...names.map((n) => el('option', { value: n, textContent: n }))); sv.value = names.includes(savedName) ? savedName : '';
+    sv.onchange = () => { if (!sv.value) return; try { loadAs(sv.value); msg = T(`Wczytano „${sv.value}”.`, `Loaded "${sv.value}".`); } catch (e) { msg = e.message; } buildUI(); };
+    const nm = el('input', { type: 'text', maxLength: 40, value: savedName });
+    const bs = el('button', { type: 'button', textContent: T('Zapisz pod tą nazwą', 'Save under this name') });
+    bs.onclick = () => { try { const n = saveAs(nm.value); msg = T(`Zapisano „${n}”.`, `Saved "${n}".`); } catch (e) { msg = e.message; } buildUI(); };
+    const bd = el('button', { type: 'button', textContent: T('Usuń zapisaną', 'Delete saved') });
+    bd.onclick = () => { const n = sv.value || nm.value.trim(); if (!n) return; removeAsset('machine', n); if (savedName === n) savedName = ''; msg = T(`Usunięto „${n}”.`, `Deleted "${n}".`); buildUI(); };
+    kids.push(el('div', { className: 'row' }, el('span', { textContent: T('Zapisane', 'Saved') }), sv), el('div', { className: 'row' }, el('span', { textContent: T('Nazwa', 'Name') }), nm), el('div', { className: 'btns' }, bs, bd),
+      el('p', { className: 'note', textContent: T('Zapisana maszyna (części, połączenia, kable, węże) to zasób z nazwą: w edytorze sceny wybierz ją dla modelu Maszyna z Warsztatu (Maszyny). W scenie stoi jako model.', 'A saved machine (parts, links, cables, hoses) is a named asset: in the scene editor pick it for a Workshop machine model (Machines). In the scene it stands as a model.') }));
     box.replaceChildren(...kids);
     renderStats();
   }
@@ -506,6 +512,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     if (on) { if (!parts.length) { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.parts && d.parts.length) load(d); } catch (e) { /* pusty stół */ } } buildUI(); view([C0.x, TOP + 0.1, C0.z], 2.6, 0.0, 0.55); }
   }
   return { group, setActive, step, onPointer, onKey,
-    api: { part: (id) => parts.find((q) => q.id === id), press: (id, down = true) => { const p = parts.find((q) => q.id === id); return p ? pressDev(p, down) : false; }, edit: (id, key, v) => { const p = parts.find((q) => q.id === id); if (p) editPart(p, key, v); return msg; }, remove: (id) => { const p = parts.find((q) => q.id === id); if (p) { remove(p); save(); buildUI(); } }, exampleElec, exampleFluid, exampleLight, optics: () => { if (dirty) rebuildDrive(); OPT.tick(0); return { rows: OPT.stats(), warn: OPT.warn }; }, fluid: () => { if (dirty) rebuildDrive(); return { flow: FLU.flow, rows: FLU.stats(), warn: FLU.warn }; }, elec: () => { if (dirty) rebuildDrive(); return { feed: ELC.feed && ELC.feed.mode, rows: ELC.stats(drive ? drive.state : {}, solved && solved.motor ? solved.motor.b : null), warn: ELC.warn }; }, drive: () => drive, tick: (dt = 0.05, n = 20) => { const out = []; for (let i = 0; i < n; i++) { step(dt); out.push(Math.round(drive.state.omega * 60 / TAU)); } return out; }, example, exampleLin, clear: () => clear(true), add: (type, params, x = 0, z = 0) => { const p = make(type, params); p.pivot.position.set(C0.x + x, TOP, C0.z + z); if (!dist(p)) p.pivot.position.y = TOP + 0.09; parts.push(p); dirty = true; return p.id; }, link: (a, b) => { const A = parts.find((p) => p.id === a), B = parts.find((p) => p.id === b); return A && B ? link(A, B) : 'brak'; }, run: (on = true) => { running = on; buildUI(); },
+    api: { saved: () => listAssets('machine'), saveAs: (n) => { const r = saveAs(n); buildUI(); return r; }, load: (n) => { const r = loadAs(n); buildUI(); return r; }, data: () => dataOf(),
+      part: (id) => parts.find((q) => q.id === id), press: (id, down = true) => { const p = parts.find((q) => q.id === id); return p ? pressDev(p, down) : false; }, edit: (id, key, v) => { const p = parts.find((q) => q.id === id); if (p) editPart(p, key, v); return msg; }, remove: (id) => { const p = parts.find((q) => q.id === id); if (p) { remove(p); save(); buildUI(); } }, exampleElec, exampleFluid, exampleLight, optics: () => { if (dirty) rebuildDrive(); OPT.tick(0); return { rows: OPT.stats(), warn: OPT.warn }; }, fluid: () => { if (dirty) rebuildDrive(); return { flow: FLU.flow, rows: FLU.stats(), warn: FLU.warn }; }, elec: () => { if (dirty) rebuildDrive(); return { feed: ELC.feed && ELC.feed.mode, rows: ELC.stats(drive ? drive.state : {}, solved && solved.motor ? solved.motor.b : null), warn: ELC.warn }; }, drive: () => drive, tick: (dt = 0.05, n = 20) => { const out = []; for (let i = 0; i < n; i++) { step(dt); out.push(Math.round(drive.state.omega * 60 / TAU)); } return out; }, example, exampleLin, clear: () => clear(true), add: (type, params, x = 0, z = 0) => { const p = make(type, params); p.pivot.position.set(C0.x + x, TOP, C0.z + z); if (!dist(p)) p.pivot.position.y = TOP + 0.09; parts.push(p); dirty = true; return p.id; }, link: (a, b) => { const A = parts.find((p) => p.id === a), B = parts.find((p) => p.id === b); return A && B ? link(A, B) : 'brak'; }, run: (on = true) => { running = on; buildUI(); },
       state: () => { if (dirty) rebuildDrive(); return { parts: parts.map((p) => p.id + ':' + p.type), links: links.map((l) => `${l.b.id}→${l.a.id}:${l.kind}`), warn: solved ? solved.warn : [], motorRpm: drive ? drive.state.omega * 60 / TAU : 0, Tm: drive ? drive.state.Tm : 0, Jeff: drive ? drive.state.Jeff : 0, msg, lin: drive ? parts.filter((p) => role(p) === 'lin').map((p) => { const e = drive.els.get(p.id); return e ? `${p.id} x=${(e.theta * 1000).toFixed(1)}mm` : p.id; }) : [], out: solved && solved.brakeP && drive ? drive.els.get(solved.brakeP.id).omega * 60 / TAU : null }; } } };
 }

@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.124.0 — 2026-11-30 (maszyna z Warsztatu w scenie)
+
+### Nowe
+- Laboratorium mechaniki 1.3.0: Warsztat → **Zapis** — maszyna ze stołu (części, połączenia, kable, węże) zapisuje się
+  pod nazwą jako zasób `machine`; wybór z listy ją wczytuje; `MechanicsApi.ws.saved / saveAs / load / data`.
+- Edytor sceny i gra: model **Maszyna z Warsztatu** (rodzina Maszyny, prefabrykat `mech/workshop`) — stół warsztatowy
+  z zapisaną maszyną z pola zasobu (bez niego pusty stół); na razie model (stoi). Sprawdzone na czterech przykładach
+  Warsztatu (obrót, przesuw, prąd, płyn) — tak samo jak w laboratorium.
+
+### Zmienione
+- Warsztat: stół, części, osie i obrysy połączeń (łańcuch, pas, korbowód) w jednym miejscu bez interfejsu
+  (`js/labs/mechanics/workshop/parts.js`, z budową całej maszyny z zapisu) — ten sam kod w laboratorium i w scenie.
+
 ## Program 0.123.0 — 2026-11-30 (stanowisko chemiczne w scenie)
 
 ### Nowe
