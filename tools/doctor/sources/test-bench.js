@@ -83,5 +83,21 @@ export function testGround() {
   return { root, measured: { triangles: 1500, drawCalls: 6, materials: 6 }, opts: { ground: 0 } };
 }
 
+// see-through pieces drawn without writing depth (glass, as ChemKit draws it: transparent, full opacity, depthWrite off):
+// two glass panes in one plane do not fight (not found), a glass pane on an opaque block's face does (found); a box
+// inside a closed glass box shows through (not found), a box inside an opaque box is hidden (found)
+export function testGlass() {
+  const root = new THREE.Group(), M = (c) => new THREE.MeshStandardMaterial({ color: c });
+  const G = () => new THREE.MeshStandardMaterial({ color: 0x0b0f0e, transparent: true, opacity: 1, depthWrite: false, roughness: 0.05 });
+  const put = (name, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x, y, z); root.add(m); return m; };
+  put('glass block A', new THREE.BoxGeometry(1, 0.5, 1), G(), 0, 0.25, 0); put('glass block B', new THREE.BoxGeometry(0.6, 0.5, 0.6), G(), 0.6, 0.25, 0);
+  put('opaque block', new THREE.BoxGeometry(1, 0.5, 1), M(0xb04030), 2, 0.25, 0); put('glass on the block', new THREE.BoxGeometry(0.6, 0.5, 0.6), G(), 2.6, 0.25, 0);
+  put('glass case', new THREE.BoxGeometry(0.8, 0.8, 0.8), G(), 0, 0.4, 2); put('box in the glass case', new THREE.BoxGeometry(0.3, 0.3, 0.3), M(0x3060a0), 0, 0.4, 2);
+  put('opaque case', new THREE.BoxGeometry(0.8, 0.8, 0.8), M(0x8a949c), 2, 0.4, 2); put('box in the opaque case', new THREE.BoxGeometry(0.3, 0.3, 0.3), M(0x3060a0), 2, 0.4, 2);
+  root.updateMatrixWorld(true);
+  return { root, measured: { triangles: 96, drawCalls: 8, materials: 8 }, opts: { ground: 0, checks: ['zfight', 'hidden'] } };
+}
+
 export const models = [{ id: 'test/bench', label: 'Test bench', sub: 'one mistake per check', family: 'test', kind: 'test', build: testBench },
-  { id: 'test/ground', label: 'Test bench: the ground', sub: 'undersides on the ground are not z-fighting', family: 'test', kind: 'test', build: testGround }];
+  { id: 'test/ground', label: 'Test bench: the ground', sub: 'undersides on the ground are not z-fighting', family: 'test', kind: 'test', build: testGround },
+  { id: 'test/glass', label: 'Test bench: glass', sub: 'glass drawn without depth: no z-fighting, hides nothing', family: 'test', kind: 'test', build: testGlass }];

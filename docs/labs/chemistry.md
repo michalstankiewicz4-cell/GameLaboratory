@@ -8,6 +8,8 @@ Z Tornado.io (przeniesione 2026-11-30, laboratorium 0.3.0), kategoria **Materia�
 laboratoriów przez `js/labs/shared/lab-stage.js` (niebo, światło z pogodą; bez gruntu — podłoga z modelu stołu). Strona
 po polsku z tekstami angielskimi w `data-en` (jak w Tornado.io; `translateDom` z `js/labs/building-materials/lang.js`). Zapis
 w przeglądarce: `gameLab.chemistry.v1`.
+Modele sprawdza doktor (`tools/doctor/sources/chem.js`); poprawki po przeglądzie 2026-11-30 (szkło, łapy statywu, kranik,
+szpatułka, palnik, łuczywko) — w `CHANGELOG.md` (0.119.2), a dla Tornado.io — w jego pliku `gamelaboratory-fixes.md` (folder dokumentacji).
 
 ## Części
 

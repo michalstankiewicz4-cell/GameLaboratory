@@ -446,35 +446,29 @@
   }
  },
  "chem/attach-burette": {
-  "counts": {
-   "floating": 1,
-   "hidden": 1
-  },
+  "counts": {},
   "fingerprint": {
-   "drawCalls": 15,
+   "drawCalls": 17,
    "materials": 4,
    "size": [
     0.11,
     0.05,
     0.09
    ],
-   "triangles": 816
+   "triangles": 840
   }
  },
  "chem/attach-clamp": {
-  "counts": {
-   "seethrough": 2,
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
-   "drawCalls": 15,
+   "drawCalls": 21,
    "materials": 4,
    "size": [
     0.17,
     0.05,
     0.07
    ],
-   "triangles": 2216
+   "triangles": 2816
   }
  },
  "chem/attach-ring": {
@@ -491,10 +485,7 @@
   }
  },
  "chem/beaker100": {
-  "counts": {
-   "facing": 1,
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 3,
    "materials": 3,
@@ -507,10 +498,7 @@
   }
  },
  "chem/beaker250": {
-  "counts": {
-   "facing": 1,
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 3,
    "materials": 3,
@@ -523,10 +511,7 @@
   }
  },
  "chem/beaker600": {
-  "counts": {
-   "facing": 1,
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 3,
    "materials": 3,
@@ -539,9 +524,7 @@
   }
  },
  "chem/bench": {
-  "counts": {
-   "seethrough": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 30,
    "materials": 10,
@@ -555,8 +538,7 @@
  },
  "chem/bottle": {
   "counts": {
-   "sliver": 1,
-   "zfight": 2
+   "sliver": 1
   },
   "fingerprint": {
    "drawCalls": 4,
@@ -571,8 +553,7 @@
  },
  "chem/burette": {
   "counts": {
-   "sliver": 1,
-   "zfight": 1
+   "sliver": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -587,13 +568,11 @@
  },
  "chem/burner": {
   "counts": {
-   "floating": 1,
-   "seethrough": 1,
    "sliver": 1
   },
   "fingerprint": {
    "drawCalls": 16,
-   "materials": 9,
+   "materials": 10,
    "size": [
     0.16,
     0.25,
@@ -603,10 +582,7 @@
   }
  },
  "chem/cylinder100": {
-  "counts": {
-   "facing": 1,
-   "zfight": 3
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 5,
    "materials": 3,
@@ -619,9 +595,7 @@
   }
  },
  "chem/dropper": {
-  "counts": {
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 5,
    "materials": 4,
@@ -634,10 +608,7 @@
   }
  },
  "chem/flask250": {
-  "counts": {
-   "facing": 1,
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 3,
    "materials": 3,
@@ -650,10 +621,7 @@
   }
  },
  "chem/flask500": {
-  "counts": {
-   "facing": 1,
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 3,
    "materials": 3,
@@ -667,9 +635,7 @@
  },
  "chem/funnel": {
   "counts": {
-   "facing": 1,
-   "sliver": 1,
-   "zfight": 1
+   "sliver": 1
   },
   "fingerprint": {
    "drawCalls": 4,
@@ -683,9 +649,7 @@
   }
  },
  "chem/jar": {
-  "counts": {
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 3,
    "materials": 3,
@@ -698,10 +662,7 @@
   }
  },
  "chem/rbf250": {
-  "counts": {
-   "facing": 1,
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 3,
    "materials": 3,
@@ -729,12 +690,10 @@
   }
  },
  "chem/spatula": {
-  "counts": {
-   "seethrough": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 4,
-   "materials": 1,
+   "materials": 2,
    "size": [
     0.01,
     0.19,
@@ -744,16 +703,14 @@
   }
  },
  "chem/splint": {
-  "counts": {
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 4,
    "materials": 4,
    "size": [
-    2,
-    2,
-    2
+    0.01,
+    0.16,
+    0.01
    ],
    "triangles": 392
   }
@@ -798,11 +755,7 @@
   }
  },
  "chem/stopcock": {
-  "counts": {
-   "floating": 1,
-   "hidden": 1,
-   "zfight": 3
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 9,
    "materials": 4,
@@ -815,10 +768,7 @@
   }
  },
  "chem/thermometer": {
-  "counts": {
-   "hidden": 1,
-   "zfight": 2
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 7,
    "materials": 4,
@@ -831,9 +781,7 @@
   }
  },
  "chem/tube": {
-  "counts": {
-   "zfight": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 2,
    "materials": 2,
@@ -2178,9 +2126,7 @@
   }
  },
  "mech/floatGauge": {
-  "counts": {
-   "hidden": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 25,
    "materials": 7,
@@ -2193,9 +2139,7 @@
   }
  },
  "mech/floatGauge-1": {
-  "counts": {
-   "hidden": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 25,
    "materials": 7,
@@ -3444,9 +3388,7 @@
   }
  },
  "mech/rotameter": {
-  "counts": {
-   "hidden": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 18,
    "materials": 5,
@@ -3459,9 +3401,7 @@
   }
  },
  "mech/rotameter-1": {
-  "counts": {
-   "hidden": 1
-  },
+  "counts": {},
   "fingerprint": {
    "drawCalls": 18,
    "materials": 5,
@@ -5539,6 +5479,22 @@
     20
    ],
    "triangles": 999999
+  }
+ },
+ "test/glass": {
+  "counts": {
+   "hidden": 1,
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 8,
+   "size": [
+    3.4,
+    0.8,
+    2.9
+   ],
+   "triangles": 96
   }
  },
  "test/ground": {

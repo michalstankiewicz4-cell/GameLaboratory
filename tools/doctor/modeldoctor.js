@@ -14,7 +14,7 @@
 //   seethrough a hole or gap: rays from viewpoints all around the model whose first hit is the BACK of a one-sided  error
 //              face (you look into the model — a missing cap, a gap between surfaces)
 //   arc        a gun's line of fire hits its own ship inside the mount's training arc         warning (AA: info)
-//   zfight     two pieces' faces in one plane, overlapping — they flicker                     warning
+//   zfight     two pieces' faces in one plane, overlapping — they flicker (not when neither writes depth)  warning
 //   floating   a piece that touches nothing of the rest of the model (see-through solids hold too)      warning
 //   dangling   a slanted rod (a brace, a strut) held at one end only, the other, lower end hanging in the air      warning
 //              (a brace coming out of the joint instead of supporting it from below)
@@ -26,7 +26,7 @@
 //   clash      in an assembly (opts.components): a piece of one model enters a closed piece of ANOTHER model    warning
 //              deeper than opts.clashDepth (bolt head in a stand, part through a housing) — models must not
 //              interpenetrate; touching and fits (shaft in its bore) are fine
-//   hidden     a piece entirely inside another one — drawn for nothing                        info
+//   hidden     a piece entirely inside another one — drawn for nothing (a see-through one hides nothing)  info
 //   speck      a piece too small to ever be seen — a draw call (or triangles) for nothing     info
 //   sliver     long, thin triangles that shade badly (needles)                                info
 //
@@ -78,6 +78,12 @@ const SOLID_MATS = ['isMeshStandardMaterial', 'isMeshPhysicalMaterial', 'isMeshL
 
 const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
 const matsOf = (o) => (Array.isArray(o.material) ? o.material : [o.material]);
+// drawn without writing depth (glass drawn in two passes, see-through covers): such a piece never fights another one
+// in depth — the drawing order decides what is on top
+const noDepth = (o) => matsOf(o).every((x) => x && x.depthWrite === false);
+// see-through: what is inside it can be seen (glass, a clear cover) — transparent and not writing depth, faint, or
+// transmitting light
+const clearPiece = (o) => matsOf(o).some((x) => x && (x.transmission > 0 || (x.transparent && (x.opacity < 0.95 || x.depthWrite === false))));
 
 function visibleInTree(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
 // a mesh with several materials is examined only when all of them are solid: one transparent group drops the whole mesh
@@ -471,6 +477,7 @@ export function examine(root, opts = {}) {
         if (p.mi === qq.mi) continue;
         const ma = meshes[p.mi].o.material, mb = meshes[qq.mi].o.material;
         if (ma === mb && !ma.map) continue;              // same untextured material: identical pixels, the fight is invisible
+        if (noDepth(meshes[p.mi].o) && noDepth(meshes[qq.mi].o)) continue;   // neither writes depth: no depth fight, the drawing order decides
         const key = Math.min(p.mi, qq.mi) + ':' + Math.max(p.mi, qq.mi);
         if ((pairs.get(key) || 0) > 50) continue;
         nn.set(p.nx, p.ny, p.nz);
@@ -746,7 +753,8 @@ export function examine(root, opts = {}) {
   t = performance.now();
   if (run.has('hidden')) {
     const ray = new THREE.Raycaster(), dir = new THREE.Vector3(0.3113, 0.8271, 0.4679).normalize(), p = new THREE.Vector3();   // an odd direction: rays through a shared edge are rare
-    const closed = meshes.filter((m) => closedShape(m.g) && !m.nan);
+    // a see-through piece hides nothing: what is inside it shows through (a scale inside a thermometer's glass)
+    const closed = meshes.filter((m) => closedShape(m.g) && !m.nan && !clearPiece(m.o));
     const inside = (pt, other) => {
       const mats = matsOf(other.o), sides = mats.map((x) => x.side);
       mats.forEach((x) => { x.side = THREE.DoubleSide; });

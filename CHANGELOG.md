@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.119.2 — 2026-11-30 (chemia po przeglądzie doktorem, dwie reguły doktora dla szkła)
+
+### Zmienione
+- Laboratorium chemiczne 0.3.1 — poprawki modeli ChemKit (`js/models/chem/`; te same w Tornado.io 0.47.2):
+  - szkło: ścianki zwrócone na zewnątrz (przekrój naczynia był odwrócony — tylna warstwa rysowała bliższe ścianki,
+    a słabsze odbicia padały na przednie);
+  - łapa do biuret: belka za szczękami (biureta przechodziła przez nią), zewnętrzna szczęka trzyma się belki bokiem
+    (była w powietrzu 2 cm od niej, wewnętrzna — schowana w belce);
+  - łapa uniwersalna: ramię kończy się w widełkach (było na ich ściance), okładziny z zaokrąglonymi końcami (były otwarte);
+  - kranik biurety: nakrętka kluczyka na końcu trzpienia (była w środku kurka), uchwyt przy trzpieniu (4 mm od niego);
+  - łyżeczka szpatułki i rura palnika widoczne z obu stron;
+  - łuczywko: żar bez wspólnej ścianki z drewienkiem, kula rozbłysku (2 m) ukryta, dopóki nie „pyknie”;
+  - trójnóg (osobny przedmiot obok palnika) i ściana pomieszczenia (tło) oznaczone dla doktora.
+- Doktor modeli 1.14.0: `zfight` pomija pary części, z których żadna nie zapisuje głębi (szkło w dwóch warstwach nie
+  migocze — decyduje kolejność rysowania), `hidden` — części wewnątrz przezroczystej bryły (widać je przez nią). Nowe
+  stanowisko testowe `test/glass`. Wzorzec: chemia bez ostrzeżeń i błędów (zostały informacje „sliver”); pływak
+  wskaźnika poziomu i rotametru nie jest już „schowany” w szklanej rurce (fałszywa informacja); reszta modeli bez zmian.
+
 ## Program 0.119.1 — 2026-11-30 (laboratorium materiałów budowlanych pod nową nazwą, zegar, doktor dla chemii i BuildKit)
 
 ### Zmienione

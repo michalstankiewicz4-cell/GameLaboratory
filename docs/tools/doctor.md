@@ -31,7 +31,7 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/chem.js` | laboratorium chemiczne (ChemKit `js/models/chem/`): każde naczynie z `GLASS` z zamknięciem jak na półce, palnik, statyw i uchwyty, przyrządy, łuczywko, stół; planeEps 0,2 mm |
 | `tools/doctor/sources/building-materials.js` | laboratorium materiałów budowlanych (BuildKit `js/models/building/`): cegły każdego rodzaju w każdym formacie, deski, posadzki; planeEps 0,2 mm |
 | `tools/doctor/sources/houses.js` | budynki z części HouseKit (każda część osobną siatką, jak przed zniszczeniem; `ground: 0`) |
-| `tools/doctor/sources/test-bench.js` | stanowisko testowe: model z jednym błędem na każdy test (i przypadkami, których test nie może zgłosić); `test/ground` — grunt w `zfight` |
+| `tools/doctor/sources/test-bench.js` | stanowisko testowe: model z jednym błędem na każdy test (i przypadkami, których test nie może zgłosić); `test/ground` — grunt w `zfight`; `test/glass` — szkło bez zapisu głębi w `zfight` i `hidden` |
 | `tools/doctor/sources/common.js` | wspólne: koszt rysowania (trójkąty, wywołania, materiały) |
 | `tools/doctor.py` | doktor bez okna (Playwright): porównuje z `tools/doctor.golden.json` |
 
@@ -55,7 +55,7 @@ wskazywał jedną część.
 | `facing` | błąd | otwarta powierzchnia ze ścianami do środka (z zewnątrz prześwituje) |
 | `seethrough` | błąd | dziura: patrząc z zewnątrz widać tył jednostronnej ściany |
 | `arc` | ostrzeżenie | linia ognia działa trafia we własny model w zakresie obrotu (`opts.mounts`) |
-| `zfight` | ostrzeżenie | ściany dwóch części w jednej płaszczyźnie — migoczą; tylko tam, gdzie widać (nie wewnątrz trzeciej zamkniętej bryły) |
+| `zfight` | ostrzeżenie | ściany dwóch części w jednej płaszczyźnie — migoczą; tylko tam, gdzie widać (nie wewnątrz trzeciej zamkniętej bryły) i nie wtedy, gdy żadna z dwóch nie zapisuje głębi |
 | `floating` | ostrzeżenie | część niczego nie dotyka |
 | `dangling` | ostrzeżenie | ukośny pręt (zastrzał, podpora; walec co najmniej 8× dłuższy niż gruby, 10°–80° od pionu) trzymany tylko przy jednym końcu, a dolny koniec wisi w powietrzu — np. zastrzał wychodzący ze złącza słupa i wysięgnika zamiast podpierać wysięgnik od słupa; szczegóły niżej |
 | `waterline` | ostrzeżenie | część nad kadłubem sięga pod linię wody (`opts.waterline`) |
@@ -63,7 +63,7 @@ wskazywał jedną część.
 | `budget` | ostrzeżenie | model przekracza budżet gry (`opts.budget`) |
 | `pierce` | ostrzeżenie | zderzacz przechodzi na wylot przez cienki zderzacz — np. zsyp przez ściankę kosza: to, co się zsuwa, staje na ściance (`opts.colliders`) |
 | `clash` | ostrzeżenie | w złożeniu (`opts.components` — osobne modele sceny) część jednego modelu wchodzi w zamkniętą bryłę innego głębiej niż `opts.clashDepth` (domyślnie 0,3 mm) — np. łeb śruby w podporze, część przez obudowę; szczegóły niżej |
-| `hidden` | info | część w całości wewnątrz innej |
+| `hidden` | info | część w całości wewnątrz innej (nieprzezroczystej — przez przezroczystą ją widać) |
 | `speck` | info | część za mała, by ją zobaczyć |
 | `sliver` | info | trójkąty-igły, które źle się cieniują |
 
@@ -111,6 +111,14 @@ oznaczona jako osobna, klocek wiszący nad blokiem — zgłoszony).
 ich nie widać. Stanowisko testowe `test/ground`: dwa klocki ze stropami w jednej płaszczyźnie — zgłoszone; dwa klocki
 różnej wysokości, których spody leżą na gruncie — nie zgłoszone (bez gruntu byłyby).
 
+Szkło (2026-11-30, v1.14.0): części rysowane bez zapisu głębi (`depthWrite: false` na wszystkich materiałach — szkło
+w dwóch warstwach, tylnej i przedniej, z tej samej geometrii) nie walczą ze sobą o głębię: o tym, co jest na wierzchu,
+decyduje kolejność rysowania, więc `zfight` pomija parę, w której żadna nie zapisuje głębi (para szkła z częścią
+nieprzezroczystą dalej jest zgłaszana — tam migotanie jest możliwe). `hidden` nie liczy części wewnątrz przezroczystej
+bryły (przezroczysta i bez zapisu głębi, krycie poniżej 0,95 albo `transmission`) — widać ją przez nią (skala w szkle
+termometru). Stanowisko testowe `test/glass`: dwie szyby w jednej płaszczyźnie — nie zgłoszone, szyba na ścianie
+nieprzezroczystego klocka — zgłoszona; pudełko w szklanej skrzynce — nie zgłoszone, w nieprzezroczystej — zgłoszone.
+
 Wyjątki dla zamierzonych przypadków: `userData.doctorOk = 'floating'` (albo tablica testów) na części lub jej przodku.
 
 Badane są widoczne siatki (bez instancjonowanych i szkieletowych) z materiałami, które coś rysują i nie są
@@ -129,6 +137,11 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
 
 ## Zmiany
 
+- **2026-11-30 (v1.14.0)** — `zfight` pomija pary części bez zapisu głębi, `hidden` — przezroczyste bryły (szkło; stanowisko
+  `test/glass`). Po przeglądzie ChemKit: fałszywe były wszystkie zgłoszenia nakładania szkła (13 naczyń, termometr, kranik)
+  i schowania w szkle; prawdziwe — odwrócone ścianki szkła, łapy statywu, kranik, szpatułka, rura palnika, łuczywko
+  (poprawione w modelach, także w Tornado.io). W pozostałych modelach bez zmian (pełny przebieg doktora).
+- **2026-11-30 (v1.13.0)** — modele laboratorium chemicznego (`chem.js`) i materiałów budowlanych (`building-materials.js`).
 - **2026-11-27 (v1.9.0)** — przedmioty laboratorium mechaniki (`tools/doctor/sources/mech.js`, `mech/…`, 64 modele:
   ustawienia domyślne i warianty skrajne, planeEps 0,2 mm, stojące na blacie z gruntem pod spodem). Ostrzeżenia
   `zfight`: hamulec tarczowy i falownik 7,5 kW (w `TODO.md`).
