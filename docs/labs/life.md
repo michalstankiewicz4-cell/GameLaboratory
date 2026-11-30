@@ -103,7 +103,8 @@ it's "the creature editor" — no game names.)
 - **The background follows the page theme** (the owner's call, 2026-11-30: a gradient): a dome around the camera and
   the fog in the page colour (`--bg` — light paper by day, navy by night) from `js/labs/shared/backdrop.js`
   (`themeBackdrop`), lighter (day) or darker (night) higher up, like a photo studio; the floor's grid is redrawn with the
-  theme (orange on paper, blue on navy).
+  theme (orange on paper, blue on navy; `drawStudioFloor`, the same file). The same background in the studio of the
+  life lab and the human lab (`js/labs/shared/studio.js`, 2026-11-30), where the scale bar's labels turn dark by day.
 
 - **A design is data** (`LifeKit.design.clean` keeps it in range): the
   spine's points (height, along; a half-width and a height-to-width per

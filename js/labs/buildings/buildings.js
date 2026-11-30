@@ -1,5 +1,6 @@
 // The buildings lab's own script (buildings.html): its scene and panels, wired to the kits'
 // public APIs. Moved out of the page (2026-10-03) so the page is markup and styles.
+import { themeBackdrop } from "../shared/backdrop.js";
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight, x: 0, y: 0 });
 (() => {
@@ -14,7 +15,7 @@ renderer.localClippingEnabled = true;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 scene.environment = ShipKit.makeEnvironment(renderer);
-scene.background = new THREE.Color(0x05070d);
+scene.fog = new THREE.Fog(0x05070d, 60, 170);   // beyond the largest module's camera distance; the colour follows the theme (below)
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 2000);
 camera.position.set(22, 14, 26);
 const controls = new THREE.OrbitControls(camera, view);
@@ -30,10 +31,13 @@ const groundTex = (() => {
   for (let i = 0; i < 6000; i++) { ctx.fillStyle = `rgba(${r() < 0.5 ? "255,240,220" : "0,0,0"},${0.04 + r() * 0.06})`; ctx.fillRect(r() * S, r() * S, 1 + r() * 4, 1 + r() * 4); }
   ctx.strokeStyle = "rgba(79,227,198,0.12)"; ctx.lineWidth = 2;
   for (let k = 0; k <= 8; k++) { ctx.beginPath(); ctx.moveTo(k * S / 8, 0); ctx.lineTo(k * S / 8, S); ctx.moveTo(0, k * S / 8); ctx.lineTo(S, k * S / 8); ctx.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(20, 20); t.colorSpace = THREE.SRGBColorSpace; return t;   // one tile every 20 m
 })();
-const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
+const ground = new THREE.Mesh(new THREE.CircleGeometry(200, 96), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));   // its edge lies in the fog
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// the background follows the page theme (Day / Night, the look button on the menu bar): a gradient dome and the fog
+// in the page colour (js/labs/shared/backdrop.js; the owner's call, 2026-11-30)
+const backdrop = themeBackdrop(THREE, scene, { renderer, radius: 250 });
 
 const state = { index: 0, view: "built", progress: 1, anim: false };
 let mod = null;
@@ -95,5 +99,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 resize(); load(); frame();
-window.buildingLab = { state, load, applyView, get mod() { return mod; }, camera, controls };
+window.buildingLab = { state, backdrop, load, applyView, get mod() { return mod; }, camera, controls };
 })();

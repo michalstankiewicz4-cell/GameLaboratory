@@ -9,6 +9,8 @@
 //             (Noc) nieba u góry, jak tło studia fotograficznego; 'flat' — jeden kolor
 //     radius  promień kopuły (między końcem mgły a dalekim cięciem kamery)
 //     onTheme(day) — laboratorium przerysowuje swoje (np. podłogę) przy zmianie motywu
+//   drawStudioFloor(canvas, day, { speckle }) — podłoga studia z kratą w barwach motywu (edytor stworów, studio życia
+//     i człowieka): Noc — granat z niebieską kratą, Dzień — beż z pomarańczową; speckle — drobny pył na podłodze
 const isDay = () => document.documentElement.dataset.theme === 'day';
 const token = (name, fb) => (getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb);
 // ACES jak w three.js r186 (tonemapping_pars_fragment): macierze kolumnami, ekspozycja / 0,6
@@ -58,4 +60,16 @@ export function themeBackdrop(THREE, scene, { renderer = null, style = 'gradient
   api.dispose = () => { window.removeEventListener('gamelab-theme', follow); scene.remove(dome); geo.dispose(); mat.dispose(); };
   paint();
   return api;
+}
+
+// podłoga studia: kafel 5 × 5 linii (co piąta mocniejsza), przerysowywany przy zmianie motywu
+export function drawStudioFloor(canvas, day, { speckle = false } = {}) {
+  const S = canvas.width, x = canvas.getContext('2d'), ln = day ? '244,125,80' : '143,164,255';
+  const [a0, a1] = day ? [0.95, 0.55] : [0.55, 0.22];   // na jasnym tle krata mocniejsza (inaczej ginie)
+  x.fillStyle = day ? '#b8ab99' : '#2a2f3a'; x.fillRect(0, 0, S, S);
+  if (speckle) for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${day ? '0,0,0' : '255,255,255'},${Math.random() * 0.025})`; x.fillRect(Math.random() * S, Math.random() * S, 2, 2); }
+  for (let k = 0; k <= 5; k++) {
+    x.strokeStyle = `rgba(${ln},${k === 0 || k === 5 ? a0 : a1})`; x.lineWidth = k === 0 || k === 5 ? 3 : 1.5;
+    const p = k * S / 5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, S); x.moveTo(0, p); x.lineTo(S, p); x.stroke();
+  }
 }

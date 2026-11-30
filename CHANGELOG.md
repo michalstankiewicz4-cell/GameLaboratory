@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.132.5 — 2026-11-30 (tło za motywem w kolejnych laboratoriach)
+
+### Nowe
+- Tło za motywem Dzień / Noc (gradient, `themeBackdrop`, właściciel 2026-11-30) w laboratorium życia 1.6.0, człowieka
+  1.4.0 (wspólne studio `js/labs/shared/studio.js`) i budynków 1.5.0. Studio: podłoga z kratą w barwach motywu
+  (beż z pomarańczową w dzień, granat z niebieską w nocy), napisy na miarce 2 m ciemne w dzień. Budynki: mgła w kolorze
+  tła (od 60 m — dalej niż kamera przy największym module), grunt do 200 m, jego krawędź ginie we mgle.
+- `drawStudioFloor(canvas, day, { speckle })` w `js/labs/shared/backdrop.js` — podłoga studia wspólna dla edytora stworów
+  (1.5.2, bez zmian w wyglądzie) i studia życia i człowieka.
+- Laboratorium przedmiotów bohatera bez zmian: jaskinia jest zamknięta, tła sceny w niej nie widać.
+
 ## Program 0.132.4 — 2026-11-30 (tło za motywem — gradient)
 
 ### Zmienione

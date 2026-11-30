@@ -1,4 +1,4 @@
-import { themeBackdrop } from "../shared/backdrop.js";
+import { themeBackdrop, drawStudioFloor } from "../shared/backdrop.js";
 // The creature editor's own script (labs/creator.html): a design (LifeKit
 // design.js) built into a creature, handles to shape it, and its walk.
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -25,21 +25,16 @@ Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -1, near:
 key.position.set(3, 5, 3);
 const rim = new THREE.DirectionalLight(0x9fb8ff, 1.2 * THREE.LIGHT_SCALE); rim.position.set(-2, 3, -4);
 scene.add(key, key.target, rim, new THREE.HemisphereLight(0xc9d4ff, 0x3a3128, 0.55 * THREE.LIGHT_SCALE));
-// podłoga z kratą w barwach motywu: Noc — granat z niebieską kratą, Dzień — jasny papier z pomarańczową (przerysowana przy zmianie)
+// podłoga z kratą w barwach motywu (drawStudioFloor, js/labs/shared/backdrop.js; przerysowana przy zmianie)
 const floorCanvas = document.createElement("canvas"); floorCanvas.width = floorCanvas.height = 512;
-function drawFloor(day) {
-  const S = 512, x = floorCanvas.getContext("2d"), ln = day ? "244,125,80" : "143,164,255";
-  const [a0, a1] = day ? [0.95, 0.55] : [0.55, 0.22];   // na jasnym tle krata mocniejsza (inaczej ginie)
-  x.fillStyle = day ? "#b8ab99" : "#2a2f3a"; x.fillRect(0, 0, S, S);
-  for (let k = 0; k <= 5; k++) { x.strokeStyle = k === 0 || k === 5 ? `rgba(${ln},${a0})` : `rgba(${ln},${a1})`; x.lineWidth = k === 0 || k === 5 ? 3 : 1.5; const p = k * S / 5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, S); x.moveTo(0, p); x.lineTo(S, p); x.stroke(); }
-}
+const drawFloor = (day) => drawStudioFloor(floorCanvas, day);
 drawFloor(document.documentElement.dataset.theme === "day");
 const floorTex = (() => {
   const t = new THREE.CanvasTexture(floorCanvas); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(40, 40); return t;
 })();
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-// tło za motywem (Dzień / Noc), płaskie albo gradient — okno Kamera (próbka, właściciel 2026-11-30)
+// tło za motywem (Dzień / Noc), gradientem (właściciel 2026-11-30)
 const backdrop = themeBackdrop(THREE, scene, { renderer, style: "gradient", onTheme: (day) => { drawFloor(day); floorTex.needsUpdate = true; } });
 
 // ---------- the design, kept in this browser ----------

@@ -2,6 +2,7 @@
 // metres, a 2 m scale bar, three lights, the camera — and the creature from LifeKit on it, with its body's
 // parameters, face and gaits. Which creatures there are depends on the models the page loads (js/models/life/ or
 // js/models/human/); each lab's own script (js/labs/life/life.js, js/labs/human/human.js) starts the studio.
+import { themeBackdrop, drawStudioFloor } from "./backdrop.js";
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight, x: 0, y: 0 });
 window.LifeStudio = function () {
@@ -16,8 +17,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 scene.environment = ShipKit.makeEnvironment(renderer);
-const BG = new THREE.Color(0x10141d);
-scene.background = BG; scene.fog = new THREE.Fog(BG, 14, 60);
+scene.fog = new THREE.Fog(0x10141d, 14, 60);   // the fog's and the background's colour follow the page theme (themeBackdrop below)
 const camera = new THREE.PerspectiveCamera(36, 1, 0.02, 400);
 camera.position.set(2.6, 1.55, 3.4);
 const controls = new THREE.OrbitControls(camera, view);
@@ -32,15 +32,10 @@ const fill = new THREE.HemisphereLight(0xc9d4ff, 0x3a3128, 0.55 * THREE.LIGHT_SC
 scene.add(key, key.target, rim, rim.target, fill);
 
 // ---------- the floor: a grid of metres (every fifth line stronger) ----------
+const floorCanvas = document.createElement("canvas"); floorCanvas.width = floorCanvas.height = 512;
+drawStudioFloor(floorCanvas, document.documentElement.dataset.theme === "day", { speckle: true });   // barwy motywu (js/labs/shared/backdrop.js)
 const floorTex = (() => {
-  const S = 512, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d");
-  x.fillStyle = "#2a2f3a"; x.fillRect(0, 0, S, S);
-  for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.025})`; x.fillRect(Math.random() * S, Math.random() * S, 2, 2); }
-  for (let k = 0; k <= 5; k++) {
-    x.strokeStyle = k === 0 || k === 5 ? "rgba(143,164,255,0.55)" : "rgba(143,164,255,0.22)"; x.lineWidth = k === 0 || k === 5 ? 3 : 1.5;
-    const p = k * S / 5; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, S); x.moveTo(0, p); x.lineTo(S, p); x.stroke();
-  }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(floorCanvas); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   t.repeat.set(40, 40); return t;   // 200 m / 40 = one tile every 5 m: lines every metre
 })();
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85, metalness: 0 }));
@@ -55,14 +50,19 @@ const scaleBar = (() => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2, 0.03), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
   bar.position.y = 1; bar.castShadow = true; g.add(bar);
+  g.userData.labels = [];   // redrawn with the page theme: light text on the night background, dark on the day one
   [0.5, 1, 1.5, 2].forEach((h) => {
     const lc = document.createElement("canvas"); lc.width = 128; lc.height = 48; const lx = lc.getContext("2d");
-    lx.fillStyle = "#e9edf7"; lx.font = "600 30px sans-serif"; lx.fillText(h.toFixed(1) + " m", 6, 34);
     const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace;
+    const draw = (day) => { lx.clearRect(0, 0, 128, 48); lx.fillStyle = day ? "#273247" : "#e9edf7"; lx.font = "600 30px sans-serif"; lx.fillText(h.toFixed(1) + " m", 6, 34); lt.needsUpdate = true; };
+    draw(document.documentElement.dataset.theme === "day"); g.userData.labels.push(draw);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: lt, depthWrite: false })); sp.scale.set(0.2, 0.075, 1); sp.position.set(0.14, h, 0); g.add(sp);
   });
   g.position.set(-0.75, 0, 0); scene.add(g); return g;
 })();
+// the background follows the page theme (Day / Night, the look button on the menu bar): a gradient dome and the fog in
+// the page colour; the floor is redrawn in the theme's colours (the owner's call, 2026-11-30)
+const backdrop = themeBackdrop(THREE, scene, { renderer, onTheme: (day) => { drawStudioFloor(floorCanvas, day, { speckle: true }); floorTex.needsUpdate = true; scaleBar.userData.labels.forEach((d) => d(day)); } });
 
 // ---------- the creature ----------
 const state = { id: LK.CREATURES[0].id, params: {}, gait: "idle", speed: 1.4, path: "inplace", bones: false, wire: false, scale: true,
@@ -261,5 +261,5 @@ function frame() {
 }
 buildParams(); resize(); load(); showSpeed();
 frame();
-window.lifeLab = { state, get creature() { return cre; }, camera, controls, load, setPath, scene };
+window.lifeLab = { state, backdrop, get creature() { return cre; }, camera, controls, load, setPath, scene };
 };
