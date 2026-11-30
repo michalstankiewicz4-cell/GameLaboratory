@@ -51,7 +51,7 @@ export function attachWeatherCycle({ select, apply, every = 0.25, opts = {} }) {
   };
   box.addEventListener('change', () => api.setOn(box.checked));
   select.addEventListener('change', (e) => { if (e.isTrusted && on) { on = false; box.checked = false; remember(); } });
-  const loop = (now) => { const dt = Math.min(0.1, (now - last) / 1000); last = now; api.step(dt); requestAnimationFrame(loop); };
+  const loop = (now) => { const dt = Math.min(0.1, Math.max(0, now - last) / 1000); last = now; api.step(dt); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
   if (mine.on) api.setOn(true);
   return api;

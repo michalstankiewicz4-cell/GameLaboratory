@@ -91,7 +91,7 @@ function draw() {
 }
 let playT = 0, playing = true, last = performance.now();
 function loop(now) {
-  const dt = now - last; last = now;
+  const dt = Math.max(0, now - last); last = now;
   if (playing && frames.length > 1 && !(S.mode === 'draw' && painting)) { playT += dt; if (playT > 1000 / S.fps) { playT = 0; shown = (shown + 1) % frames.length; draw(); } }
   requestAnimationFrame(loop);
 }

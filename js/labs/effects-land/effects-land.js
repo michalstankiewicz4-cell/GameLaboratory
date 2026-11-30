@@ -157,7 +157,7 @@ function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
 let last = performance.now(), statT = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.position.y = Math.max(0.1, camera.position.y); camera.lookAt(orbit.target);

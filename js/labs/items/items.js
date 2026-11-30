@@ -155,7 +155,7 @@ function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.1, ((now || performance.now()) - last) / 1000); last = now || performance.now();
+  const dt = Math.min(0.1, Math.max(0, (now || performance.now()) - last) / 1000); last = now || performance.now();
   if (S.mode === 'deform') { deform.frame(dt); orbit.moveKeys(dt, 1); }
   const c = Math.cos(orbit.pitch);
   orbit.position(camera);

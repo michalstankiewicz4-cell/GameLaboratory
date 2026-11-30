@@ -90,7 +90,7 @@ export function cycloneWindow({ get, set, apply, stopOthers }) {
   // pętla: czas cyklonu (× podgląd), liczby pogody do nieba co 0,25 s, okno co 0,5 s
   let showAcc = 0;
   const loop = (now) => {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = Math.min(0.1, Math.max(0, now - last) / 1000); last = now;
     if (on) {
       cy.step(dt * speed); acc += dt; showAcc += dt;
       if (acc >= 0.25) { acc = 0; apply(cy.params); }

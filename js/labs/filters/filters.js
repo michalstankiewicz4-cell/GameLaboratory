@@ -161,7 +161,7 @@ function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
 let last = performance.now(), frames = 0, fpsT = last;
 function frame(now) {
-  const dtMs = now - last, dt = Math.min(0.05, dtMs / 1000); last = now; frameLog.push(dtMs); if (frameLog.length > 2000) frameLog.splice(0, 1000);
+  const dtMs = Math.max(0, now - last), dt = Math.min(0.05, dtMs / 1000); last = now; frameLog.push(dtMs); if (frameLog.length > 2000) frameLog.splice(0, 1000);
   stage.update(dt, camera);
   if (model && model.update) model.update(dt);
   const c = Math.cos(orbit.pitch);

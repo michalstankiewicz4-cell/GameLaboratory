@@ -94,7 +94,7 @@ function simStep(dt) {
   else items.frame(dt);
 }
 function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   simStep(dt);
   orbit.moveKeys(dt, 0.6);
   if ((statT += dt) > 0.2) { statT = 0; stats(); }

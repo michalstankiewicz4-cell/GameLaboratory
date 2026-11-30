@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.134.1 — 2026-11-30 (bez ujemnego kroku czasu w pierwszej klatce)
+
+### Poprawione
+- Pierwsza klatka nie ma już ujemnego kroku czasu (znacznik czasu klatki z `requestAnimationFrame` bywa wcześniejszy niż
+  `performance.now()` z ładowania strony) — ta sama poprawka co w laboratorium materiałów budowlanych (0.119.1), teraz
+  w pętli gry silnika (`js/engine/world.js`), w oknie cyklu pogody (`js/labs/shared/weather-cycle-ui.js`) i w laboratoriach:
+  miasto 1.3.12, pojazdy · woda 1.6.7, efekty 1.4.6, materiały 1.2.2, chemia 0.4.4, Pixel Studio 1.2.3, budowle 1.7.3,
+  transformator 1.3.4, przedmioty bohatera 1.2.3, przedmioty 1.2.6, wygląd 1.8.5, filtry 0.6.4, rośliny 1.8.4,
+  ląd 1.10.4, skały 1.1.5, bloki 1.2.4, generator zombie 1.2.4, woda 1.5.4, mechanika 1.3.3, ulice 1.0.5, UI gry 1.7.6,
+  jaskinie 1.3.4, efekty · ląd 1.0.8. Pętle na `THREE.Timer` (krok zawsze ≥ 0) bez zmian.
+
 ## Program 0.134.0 · edytor sceny 0.63.0 — 2026-11-30 (scena „Warsztat”)
 
 ### Nowe

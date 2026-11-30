@@ -248,7 +248,7 @@ function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
 let last = performance.now(), yaw = 0.6, simT = 0, fpsN = 0, fpsT = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   yaw += dt * 0.03;
   camera.position.set(Math.sin(yaw) * 160, 26, Math.cos(yaw) * 160); camera.lookAt(0, 6, 0);
   stage.update(dt, camera);

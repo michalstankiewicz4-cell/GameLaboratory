@@ -325,7 +325,7 @@ addEventListener('resize', resize);
 let last = performance.now(), simT = 0, shift = 0, frames = 0, fpsT = last;
 const motion = { h: 0, p: 0, r: 0, vh: 0, vp: 0, vr: 0 };
 function frame(now) {
-  const dtMs = now - last, dt = Math.min(0.05, dtMs / 1000); last = now; frameLog.push(dtMs); if (frameLog.length > 2000) frameLog.splice(0, 1000);
+  const dtMs = Math.max(0, now - last), dt = Math.min(0.05, dtMs / 1000); last = now; frameLog.push(dtMs); if (frameLog.length > 2000) frameLog.splice(0, 1000);
   stage.wind = S.sky.wind; simT = stage.tick(dt); shift = stage.shift;   // waves, clouds drifting with the wind
   rainFrame(simT);
   // lightning and gun flashes: light the sky, the sea and the ship for a moment

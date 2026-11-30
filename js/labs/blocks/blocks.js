@@ -229,7 +229,7 @@ function resize() { fitTo(renderer, camera, look); if (gases) gases.setView(VS()
 addEventListener('resize', resize);
 let last = performance.now(), acc = 0, t = 0, cntT = 0;
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+  const dt = Math.min(0.1, Math.max(0, now - last) / 1000); last = now; t += dt;
   acc += dt; let n = 0;
   while (acc >= STEP && n < 6) { liquids.step(body); gases.step(body); fx.step(camera); acc -= STEP; n++; }
   if (n === 6) acc = 0;

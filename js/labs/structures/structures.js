@@ -279,7 +279,7 @@ addEventListener('resize', resize);
 let last = performance.now(), simT = 0, frames = 0, fpsT = last;
 const tmp = new THREE.Vector3();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; simT += dt;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; simT += dt;
   WU.uTime.value = simT; skyU.uCloudOff.value.x += dt * 0.006;
   stepJack(dt);
   work.frame(dt);

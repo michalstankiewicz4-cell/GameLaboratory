@@ -366,7 +366,7 @@ function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   orbit.position(camera);
   camera.lookAt(orbit.target);
   if (L.labMode === 'destruct') destruct.frame(dt);

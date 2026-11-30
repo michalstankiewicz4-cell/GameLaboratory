@@ -376,7 +376,7 @@ function placeCamera(dt) {
   camera.lookAt(ship.x, ship.h + 8, ship.z);
 }
 function frame(now) {
-  const dtMs = now - last, dt = Math.min(0.05, dtMs / 1000); last = now; simT += dt;
+  const dtMs = Math.max(0, now - last), dt = Math.min(0.05, dtMs / 1000); last = now; simT += dt;
   stage.tick(dt);
   sailStep(dt); placeCamera(dt);
   if (spaceSky && spaceSky.group.visible) spaceSky.update(simT, dt, { center: camera.position, renderer });

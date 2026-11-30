@@ -400,7 +400,7 @@ function resize() { fitTo(renderer, camera, post); }
 addEventListener('resize', resize);
 let last = performance.now(), frames = 0, fpsT = last;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   stage.tick(dt);   // waves and clouds
   if ($('spin').checked && !drag) orbit.yaw += dt * 0.12;
   if (orbit.want) {

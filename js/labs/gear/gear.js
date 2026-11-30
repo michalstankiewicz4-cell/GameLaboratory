@@ -98,7 +98,7 @@ function resize() { fitTo(renderer, camera, look, vision); }
 addEventListener('resize', resize);
 let last = performance.now(), frames = 0, fpsT = last;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   free.update(dt); item.update(dt);
   window.LabPerf.begin(renderer);
   look.render(scene, camera, vision.input);

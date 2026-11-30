@@ -232,7 +232,7 @@ export function createWorld(container, store, onWarn) {
     kit.onShot = (s) => { const cur = store.scene.objects.find((q) => q.id === o.id); try { fxLib.shot((cur && cur.shot) || 'shot', s); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Shot effect: ' + err.message); } if (world.onShot) world.onShot(cur || o, s); };   // world.onShot — dźwięk strzału
   }
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
     const t = stage.update(dt, camera); if (before) before(dt, t);
     // kosmos: słońce w scenie (ciało „Sol”) jest źródłem światła — ciała niebieskie oświetla jego położenie, statki
     // światło sceny z jego kierunku (od środka kadru); czarna dziura w scenie — soczewkowanie, słońce — flara i promienie

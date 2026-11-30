@@ -844,7 +844,7 @@ function simStep(dt) {
 /* ---------------- pętla ---------------- */
 let last = performance.now(), statT = 0;
 function loopFrame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   simStep(dt);
   if ((saveT += dt) > 3) { saveT = 0; persist(); }
   if ((statT += dt) > 0.4) { statT = 0; $('clock').textContent = `${Math.floor(simT / 60)}:${String(Math.floor(simT % 60)).padStart(2, '0')}`; if (selected) { const a = document.activeElement; if (!a || !a.closest('#vessel')) vesselUI(); else if (a.tagName !== 'SELECT') vesselNumbers(); } if (window.LabPerf) window.LabPerf.modelRows([[T('Naczynia', 'Vessels'), String(glassOf().length)], [T('Kulki piany', 'Foam blobs'), String(foam.count)]]); }

@@ -177,7 +177,7 @@ function resize() { fitTo(renderer, camera, post); }
 addEventListener('resize', resize); resize();
 let last = performance.now(), frames = 0, fpsT = last, frameMs = [];
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); frameMs.push(now - last); last = now;
+  const dms = Math.max(0, now - last), dt = Math.min(0.05, dms / 1000); frameMs.push(dms); last = now;
   if (orbit.want) {
     const k = 1 - Math.exp(-dt * 4), w = orbit.want;
     orbit.target.lerp(w.target, k); orbit.dist += (w.dist - orbit.dist) * k;

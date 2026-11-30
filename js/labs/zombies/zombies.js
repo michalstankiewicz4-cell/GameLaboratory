@@ -78,7 +78,7 @@ function draw() {
 }
 function drawSheet() { if (!frames.length) return; const sh = sheet(frames, S.cols); toCanvas(sh, 1, $('sheetView')); }
 let playing = true, acc = 0, last = performance.now();
-(function loop(now) { const dt = now - last; last = now; if (playing && frames.length > 1) { acc += dt; if (acc > 1000 / S.fps) { acc = 0; shown = (shown + 1) % frames.length; draw(); } } requestAnimationFrame(loop); })(last);
+(function loop(now) { const dt = Math.max(0, now - last); last = now; if (playing && frames.length > 1) { acc += dt; if (acc > 1000 / S.fps) { acc = 0; shown = (shown + 1) % frames.length; draw(); } } requestAnimationFrame(loop); })(last);
 
 /* ---------------- export ---------------- */
 const tag = (dir, anim) => `${dir}deg_Zombie_${Z.seed}_${anim}`;

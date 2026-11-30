@@ -500,7 +500,7 @@ function drawPass(v, x0, w, H, others) {
   sceneCalls += renderer.info.render.calls;
 }
 function frame(now) {
-  const dtR = Math.min(0.05, (now - clock.last) / 1000); clock.last = now;
+  const dtR = Math.min(0.05, Math.max(0, now - clock.last) / 1000); clock.last = now;
   const dt = dtR * +$('tscale').value; clock.t += dt;
   fpsLog.push(dtR);
   window.LabPerf.begin(renderer);   // every pass of the frame counted together (ui/shell/labwin.js)
