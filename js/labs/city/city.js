@@ -367,7 +367,6 @@ addEventListener('resize', resize);
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.lookAt(orbit.target);
   if (L.labMode === 'destruct') destruct.frame(dt);
@@ -409,6 +408,8 @@ $('mode').value = L.mode; $('ppm').value = String(L.ppm); $('pom').checked = L.p
 $('weather').value = L.weather; $('time').value = L.time;
 attachWeatherCycle({ select: $('weather'), apply: (p) => { wxNow = p; light(); }, every: 0.5 });
 light(); resize();
-rebuild().then(() => { if (L.labMode === 'destruct') setLabMode('destruct'); else { setLabMode('building'); aimCam('corner'); } });
+// start in Destruction: it at once (its house is its own); the creator's building is built meanwhile, hidden (rebuild)
+if (L.labMode === 'destruct') { setLabMode('destruct'); rebuild(); }
+else rebuild().then(() => { setLabMode('building'); aimCam('corner'); });
 window.__city = { stage, scene, camera, orbit, get spec() { return spec; }, get near() { return near; }, get far() { return far; }, get shown() { return shown; } };
 requestAnimationFrame(frame);

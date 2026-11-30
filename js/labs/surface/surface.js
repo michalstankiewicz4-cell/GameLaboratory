@@ -88,7 +88,7 @@ function refreshBase() {
     ["Built", base.modules.filter((m) => Date.now() - m.start >= m.dur).length]] : [["", "none on this planet yet"]];
   rows.forEach(([k, v]) => $("bRows").appendChild(row(k, v)));
 }
-setInterval(refreshBase, 1000);                    // "Built" counts up as construction finishes
+setInterval(() => { if (state.mode === "orbit") refreshBase(); }, 1000);   // "Built" counts up; on the ground the panel is hidden (back to orbit refreshes it)
 function row(k, v) { const r = document.createElement("div"); r.className = "row"; const s = document.createElement("span"); s.textContent = k; const b = document.createElement("b"); b.textContent = v; r.append(s, b); return r; }
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 let downAt = null;

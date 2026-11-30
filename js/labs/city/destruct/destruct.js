@@ -83,7 +83,7 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
       it.obj.position.copy(from); scene.add(it.obj);
       const b = world.addObject(it.obj, { ...it, sleep: false });
       // a ballistic path: aimed a little higher so that it lands on the point despite gravity
-      const d = p.clone().sub(from), tFlight = d.length() / L.speed;
+      const d = p.clone().sub(from), tFlight = Math.max(0.05, d.length() / Math.max(1, L.speed));   // a point right at the throw: no division by 0
       b.v.copy(d).divideScalar(tFlight); b.v.y += 0.5 * 9.81 * tFlight;
       b.w.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(6);
       status(`${it.name}: ${it.m < 1 ? it.m.toFixed(2) : Math.round(it.m)} kg × ${L.speed} m/s = ${Math.round(it.m * L.speed)} N·s`);

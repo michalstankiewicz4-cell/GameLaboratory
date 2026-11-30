@@ -99,7 +99,6 @@ grid.material.transparent = true; grid.material.opacity = 0.45; scene.add(grid);
 /* ---------------- orbit camera ---------------- */
 const orbit = createOrbit({ target: new THREE.Vector3(0, 4, 0), dist: 125, yaw: 0.85, pitch: 0.22, want: null , pitchMin: -0.6, pitchMax: 1.5, distMin: 3, distMax: 900, rot: 0.005, tilt: 0.004, zoom: 0.0011 });
 function applyCamera() {
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.lookAt(orbit.target);
 }
@@ -430,7 +429,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-fillInfo(); setCams(); rebuild(); SHIP_DIMS[shipId] = { L: model.length, B: model.beam }; buildDimLines(); setSun(); resize();
+fillInfo(); setCams(); rebuild(); buildDimLines(); setSun(); resize();   // rebuild() sets SHIP_DIMS
 if (robotId) setRobot(robotId);
 if (shipId !== SHIP_IDS[0]) { const c = shipView(shipId).cams; if (c) { orbit.target.set(...c[0][1]); orbit.dist = c[0][2]; orbit.yaw = c[0][3]; orbit.pitch = c[0][4]; } }
 window.__lab = { scene, camera, orbit, get model() { return model; }, get robot() { return robot; }, get signal() { return signal; }, rebuild, setDive, dive, setRobot, rs, drv };

@@ -45,13 +45,14 @@ function load() {
   $("hudTitle").textContent = def.name;
   [...$("modTabs").children].forEach((b, i) => b.classList.toggle("on", i === state.index));
   applyView();
-  const st = BaseKit.modelStats(mod.solid);
   const rows = [["Footprint (radius)", def.footprint + " m"], ["Height", def.height + " m"], ["Max slope", Math.round(Math.atan(def.maxSlope) * 180 / Math.PI) + "°"],
     ["Build time", def.build + " s"]];
   window.LabPerf.model(mod.group);   // the Performance window's Model section (ui/shell/labwin.js)
   $("modRows").textContent = ""; rows.forEach(([k, v]) => $("modRows").appendChild(row(k, v)));
   $("costList").textContent = ""; def.cost.forEach(([k, v]) => $("costList").appendChild(row(k, "×" + v)));
+  const off = camera.position.clone().sub(controls.target);   // the same direction, the distance by the module's size
   controls.target.set(0, def.height * 0.45, 0);
+  camera.position.copy(controls.target).add(off.setLength(Math.max(def.footprint * 2.6, def.height * 2.4, 14)));
 }
 function row(k, v) { const r = document.createElement("div"); r.className = "row"; const s = document.createElement("span"); s.textContent = k; const b = document.createElement("b"); b.textContent = v; r.append(s, b); return r; }
 function applyView() {

@@ -9,6 +9,7 @@ import { applyTextures, setAnisotropy } from "../../models/junkyard/textures.js"
 import { createGrapple } from "../../behaviors/land/grapple.js";
 const THREE = window.THREE;
 
+const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 // przedmioty do chwytania: [id, x, z, obrót] przed przeładowarką (przód +z)
 const PILE = [["tire-car", -1.4, 8.2, 0], ["tire-car", 1.6, 9.6, 0.4], ["barrel", 0.2, 9.0, 0], ["barrel", -2.6, 10.4, 0.9], ["newspapers", 2.8, 7.6, 0.3],
@@ -88,7 +89,7 @@ function start(lab) {
       const dx = g.drive.state.x - s0x, dz = g.drive.state.z - s0z;
       if (lab.controls) { lab.controls.target.x += dx; lab.controls.target.z += dz; lab.camera.position.x += dx; lab.camera.position.z += dz; }
       if (lab.sun) { lab.sun.position.set(g.drive.state.x + 30, 40, g.drive.state.z + 20); lab.sun.target.position.set(g.drive.state.x, 0, g.drive.state.z); lab.sun.target.updateMatrixWorld(); }
-      const $ = (id) => document.getElementById(id), kmh = (g.drive.state.u * 3.6).toFixed(1) + " km/h";
+      const kmh = (g.drive.state.u * 3.6).toFixed(1) + " km/h";
       const tilt = (g.susp.th * 57.2958).toFixed(1) + "° / " + (g.susp.ph * 57.2958).toFixed(1) + "°";
       $("nowSpeed").textContent = kmh; $("nowTilt").textContent = tilt;
       ui.tilt.textContent = tilt;

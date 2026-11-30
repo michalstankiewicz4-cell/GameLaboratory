@@ -93,7 +93,7 @@ function setLandMode(on) {
   for (const id of ['depth']) $(id).closest('.row').hidden = on;
 }
 // a junkyard machine or surrounding (JunkKit): built at real scale, standing on dry ground
-let junkSeq = 0;
+let junkSeq = 0, murk = false;   // murk: the fog has the underwater colour
 async function rebuildJunk() {
   const seq = ++junkSeq, e = junkEntry(S.id.slice(5)); if (!e) return;
   const t0 = performance.now(), mod = await e.load(); if (seq !== junkSeq) return;
@@ -129,6 +129,7 @@ async function rebuildJunk() {
 let junkCams = null;
 function rebuild() {
   if (isJunk(S.id)) { rebuildJunk(); return; }
+  junkSeq++;   // a junkyard machine still loading must not replace this structure when it arrives
   setLandMode(false); junkCams = null; work.stop();
   if (st) { scene.remove(st.group); st.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
   const t0 = performance.now();
@@ -291,15 +292,14 @@ function frame(now) {
     orbit.yaw += Math.atan2(Math.sin(w.yaw - orbit.yaw), Math.cos(w.yaw - orbit.yaw)) * k; orbit.pitch += (w.pitch - orbit.pitch) * k;
     if (orbit.target.distanceTo(w.target) < 0.05 && Math.abs(w.dist - orbit.dist) < 0.05) orbit.want = null;
   }
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.position.y = Math.max(camera.position.y, onLand ? 0.3 : -S.depth + 2);
   camera.lookAt(orbit.target);
   // under the surface: blue-green murk instead of the sky's haze
   const under = !onLand && camera.position.y < heightAt(waves, camera.position.x, camera.position.z, simT) - 0.2;
   sky.visible = !under;
-  if (under) { scene.fog.color.setRGB(0.04 * (0.2 + dayNow), 0.16 * (0.2 + dayNow), 0.2 * (0.2 + dayNow)); scene.fog.density = 0.02; scene.background = scene.fog.color; }
-  else { scene.background = null; const fk = fogBase / (1 + Math.max(0, camera.position.y - 40) / 300); scene.fog.density = fk; WU.uFogDen.value = fk; if (envDirty === false) scene.fog.color.copy(WU.uFogCol.value); }
+  if (under) { scene.fog.color.setRGB(0.04 * (0.2 + dayNow), 0.16 * (0.2 + dayNow), 0.2 * (0.2 + dayNow)); scene.fog.density = 0.02; scene.background = scene.fog.color; murk = true; }
+  else { scene.background = null; const fk = fogBase / (1 + Math.max(0, camera.position.y - 40) / 300); scene.fog.density = fk; WU.uFogDen.value = fk; if (murk && envDirty === false) { scene.fog.color.copy(WU.uFogCol.value); murk = false; } }   // the haze's colour back after the murk
   sky.position.copy(camera.position);
   water.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
   const sd = sun.userData.dir || tmp.set(0, 1, 0);

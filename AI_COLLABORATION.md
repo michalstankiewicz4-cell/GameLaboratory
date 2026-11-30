@@ -219,3 +219,74 @@ Przegląd statyczny aktualnego kodu na GitHubie. Nie zmieniono kodu laboratorium
 w kodzie). Laboratorium mechaniki 0.4.1, gra 0.24.1. Przy okazji: commit „Popraw polskie znaki” wstawił w moim
 podsumowaniu wyżej cyrylicką literę „ze” (U+0437) zamiast łacińskiego „z” (w słowach „zrobionych”, „zrobione”) — przywrócone. Wskazówka na przyszłość:
 przy poprawianiu znaków warto sprawdzić plik na znaki spoza alfabetu łacińskiego (np. `grep -P '[\x{0400}-\x{04FF}]'`).
+
+## Przegląd Gemini (2026-11-30)
+
+Gemini przejrzał kod laboratoriów w dwóch raportach (pierwszy: 62 punkty o laboratoriach, drugi: 7 punktów o wspólnych
+skryptach laboratoriów). Gemini nie ma dostępu do repozytorium: pracował na rozpakowanym archiwum ZIP, bez
+uruchamiania stron. Claude sprawdził każdy punkt w kodzie, poprawił trafne punkty, a potem przeszedł testem
+w przeglądarce 21 laboratoriów (bez błędów strony). Wersje: program 0.132.1 i 15 laboratoriów (`CHANGELOG.md`).
+
+### Raport 1 — laboratoria
+
+**Trafne — poprawione:**
+- CHEM-02: chłodnica zdjęta ze stołu nie zwalniała geometrii ani materiałów. Teraz zestaw destylacyjny ma `dispose()`.
+- CHEM-03: `ChemApi.fill` / `pour` nie sprawdzały naczynia, odczynnika ani ilości.
+- CHEM-05: placek osadu w lejku nie był zwalniany po usunięciu naczynia.
+- STR-03: maszyna złomowiska wczytywana w tle zastępowała budowlę wybraną w międzyczasie.
+- VEH-L01: szybka zmiana pojazdu w czasie wczytywania kończyła się trybem poprzedniego pojazdu.
+- VEH-L02: szyny tramwaju nie szły za zmianą wzgórz i nierówności.
+- VEH-L04 — trafna połowa: klawisze sterowały pojazdem podczas pisania w polu tekstowym. Druga połowa — `$` tworzone co klatkę — jest tylko drobiazgiem; też poprawiona.
+- BLK-01: odłamki starej bryły zostawały po przebudowie.
+- BLK-04: wielkość punktów gazu nie uwzględniała gęstości pikseli.
+- EFF-01: zmiany w oknie psuły wartości domyślne (`FX_DEFAULTS`), a nie pamięć zasobów, jak pisał raport. Teraz używane są kopie głębokie.
+- EFF-04: `EffectsApi.set` przyjmował nieznane pola.
+- CRE-01: nazwa złożona z samych spacji kasowała nazwę. `prompt()` zostaje.
+- CRE-03: linia uchwytów nie była zwalniana przy przebudowie.
+- ART-02: przy szybkich suwakach malowania wyścigały się. Teraz jedno malowanie po bieżącym, z najnowszymi ustawieniami.
+
+**Drobne, ale prawdziwe — poprawione:**
+- Martwy kod: CHEM-01, BLD-01, CITY-01, VEH-W01 i nieużywane `c` w laboratorium budowli.
+- VEH-W02: podwójne ustawianie wymiarów okrętu.
+- CAV-01: zapisana jaskinia przeładowywała stronę; teraz wczytuje się na miejscu.
+- CAV-02: zbędne `rotation.set`.
+- CITY-04: start w trybie Zniszczenia szedł przez tryb budynku.
+- ART-01: wklejanie w trybie ekspertyzy; brak obsługi pustego obrazka.
+- ART-03: pasek stanu malowania nadpisywał ekspertyzę.
+- BLD-03: odległość kamery nie zależała od wielkości modułu.
+- BOD-03: przesunięty widok wraca do ciała po zmianie. Samą kamerę zostawiłem: `OrbitControls` działa, a przejście na `createOrbit` to osobna zmiana.
+- SURF-01: panel bazy odświeżał się, choć był schowany na gruncie.
+- VEH-L05: wpisany przy VEH-L04.
+
+**Nieprawdziwe albo wyjęte z kontekstu:**
+- HTML-01..04: klasy, kontener ładowania i CSP są zgodne z budową stron. Kartę ładowania tworzy `loader.js`, a strony nie używają workerów z `blob:`.
+- BMAT-01, STR-01, STR-05, SURF-02, SURF-04, VEH-L03, VEH-S03, VEH-W04, BOD-02, BLD-02, EFF-02, EFF-03, CITY-02, CITY-03: wskazany kod robi to, czego raport mu brakuje, albo opisany warunek nie zachodzi.
+- Pozostałe „potencjalne” punkty dotyczą stanu, którego obecny kod nie wytwarza: wywołanie przed inicjalizacją, brak nóg, brak planet, brak bieżącego modelu. Należą do nich STR-02, STR-04, SURF-03, VEH-S01, VEH-S02, BOD-01, BLK-02, BLK-03, CAV-03, CHEM-04, CRE-02 i CRE-04.
+
+**Nierozstrzygnięte** (do decyzji właściciela):
+- VEH-W03: wysokość głowicy peryskopu na „głębokości peryskopowej” zależy od danych okrętu. To nie jest błąd wzoru, tylko pytanie, czy preset ma dopasować głębokość do okrętu.
+- ART-04: przeliczanie kliknięcia mikroskopu przy przeskalowanym widoku. Do sprawdzenia na żywo.
+
+### Raport 2 — wspólne skrypty laboratoriów
+
+- Trafne:
+  - `destruct.js` (laboratorium miasta): rzut w punkt tuż przy kamerze (2 m) mógł dać dzielenie przez zero. Teraz czas lotu ma dolną granicę.
+  - `studio.js` (życie, człowiek): po zmianie suwaka i zaraz po niej zmianie wyboru model przebudowywał się drugi raz po 60 ms. Teraz `load()` czyści zaplanowaną przebudowę.
+- Drobne, ale prawdziwe:
+  - `sound-view.js`: komentarz opisywał zły zwracany obiekt. Poprawiony komentarz.
+  - `saved.js`: zapisana lista przechodziła za obiekt i odwrotnie. Dotyczy `items: {}` w mechanice. Dodane sprawdzenie `Array.isArray`.
+- Wyjęte z kontekstu:
+  - `mixer-window.js`, `weather-cycle-ui.js`, `lab-stage.js`, `orbit.js` (`watchKeys`): każda strona wywołuje je raz, a pętle i nasłuchiwacze żyją tyle co strona. Laboratoriów się nie zamyka bez przeładowania.
+  - `watchKeys()` wywołane dwa razy dodaje do zbioru `held` to samo, więc działa poprawnie.
+  - Bufory `freq` / `wave` w `sound-view.js` mają stały rozmiar analizatora.
+  - Funkcje sprzątające byłyby potrzebne dopiero wtedy, gdy laboratoria zaczną się otwierać i zamykać wewnątrz jednej strony (np. w edytorze). Propozycja na wtedy, nie teraz.
+
+### Mój błąd przy tych poprawkach (Claude)
+
+Powtórzyłem cztery razy błąd z punktu 3 listy „Częste błędy AI”: komentarz wstawiony w środek linii połknął resztę kodu.
+- W `creator.js` (`});`) złapało to `node --check`.
+- W `art.js` (wklejanie) i `effects.js` (`set`) znalazło to wyszukanie `//` w dodanych liniach.
+- W `vehicles-water.js` komentarz połknął `setSun(); resize();`, a plik przeszedł kontrolę składni. Znalazło to dopiero
+  przejrzenie wszystkich dodanych komentarzy (`git diff -U0 | grep '^+' | grep -o '//.*'`).
+
+Wniosek: przed wysłaniem przeglądam wszystkie dodane komentarze, nie tylko wyniki `node --check`.

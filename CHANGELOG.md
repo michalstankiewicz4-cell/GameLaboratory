@@ -3,6 +3,39 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.132.1 — 2026-11-30 (poprawki z przeglądu Gemini)
+
+Przegląd kodu laboratoriów od Gemini (dwa raporty), zweryfikowany w kodzie; poprawione trafne błędy i drobne uwagi
+(opis i werdykty: `AI_COLLABORATION.md`, „Przegląd Gemini”).
+
+### Poprawione
+- ChemKit: zestaw destylacyjny (`js/models/chem/distill.js`) ma `dispose()` — geometrie i własne materiały; wspólne
+  szkło zostaje.
+- Laboratorium chemiczne 0.4.3: chłodnica zdjęta ze stołu zwalnia pamięć karty; placek osadu w lejku też;
+  `ChemApi.fill` / `pour` — złe naczynie, odczynnik lub ilość → `null` / `false` zamiast błędu; martwy kod w `flight()`.
+- Laboratorium budowli 1.7.2: maszyna złomowiska wczytywana w tle nie zastępuje już budowli wybranej w międzyczasie;
+  mgła po wynurzeniu spod wody wraca do swojej barwy.
+- Laboratorium pojazdów · ląd 1.25.4: szyny tramwaju kładą się na nowo po zmianie wzgórz i nierówności (tramwaj nie
+  jedzie nad torem ani pod nim); szybka zmiana pojazdu w trakcie wczytywania zostaje przy ostatnim wyborze; pisanie
+  w polu tekstowym nie steruje pojazdem.
+- Laboratorium bloków 1.2.3: wielkość punktów gazu liczona z gęstością pikseli ekranu; odłamki starej bryły znikają
+  przy przebudowie.
+- Laboratorium efektów 1.4.5: zmiany barw i rozmiarów w oknie nie psują wartości domyślnych (kopie głębokie);
+  `EffectsApi.set` przyjmuje tylko znane pola efektu.
+- Edytor stworów 1.4.4: linia uchwytów zwalniana przy przebudowie; nazwa z samych spacji nie kasuje nazwy.
+- Laboratorium życia 1.5.6 i człowieka 1.3.6 (`js/labs/shared/studio.js`): suwak, a zaraz po nim zmiana wyboru —
+  bez drugiej przebudowy 60 ms później.
+- Laboratorium sztuki 1.3.4: szybkie ruchy suwakami — jedno malowanie po bieżącym, z najnowszymi ustawieniami (bez
+  wyścigu obrazów); wklejony obrazek w trybie ekspertyzy nie jest brany; pasek stanu malowania nie nadpisuje
+  ekspertyzy.
+- Laboratorium jaskiń 1.3.3: zapisana jaskinia wczytuje się na miejscu (bez przeładowania strony; kamera zostaje).
+- Laboratorium miasta 1.3.11: start w trybie Zniszczenia od razu w nim; rzut przedmiotem w punkt tuż przy kamerze
+  bez dzielenia przez zero.
+- Laboratorium pojazdów · woda 1.6.6, budynków 1.4.4, ciał niebieskich 1.5.6, powierzchni 1.4.4: martwy kod;
+  budynki — odległość kamery według wielkości modułu; ciała niebieskie — przesunięty widok wraca do ciała po zmianie
+  grupy lub ciała; powierzchnia — panel bazy nie odświeża się co sekundę, gdy jest schowany (na gruncie).
+- `js/labs/shared/saved.js`: zapisana lista nie przechodzi za obiekt (i odwrotnie).
+
 ## Laboratorium chemiczne 0.4.2 — 2026-11-30 (listy w oknie Naczynie)
 
 ### Poprawione

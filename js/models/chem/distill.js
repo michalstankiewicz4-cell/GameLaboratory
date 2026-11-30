@@ -5,7 +5,8 @@
 //   w dół nad odbieralnik; tryb zwrotny — chłodnica pionowo na szyjce;
 // - sączek z bibuły (stożek złożony na ćwiartkę: z jednej strony trzy warstwy) do lejka;
 // - łuczywko (drewienko sosnowe 150 × 3 × 3 mm, zwęglony koniec).
-// buildDistill({ neck, dir, mode, water }) → { group, end (punkt skapywania), inner: [punkty rury wewnętrznej] }
+// buildDistill({ neck, dir, mode, water }) → { group, end (punkt skapywania), inner: [punkty rury wewnętrznej], dispose() }
+//   dispose() zwalnia geometrie i własne materiały zestawu (szkło glassMat jest wspólne — zostaje)
 import * as THREE from '../../../vendor/three/three.module.js';
 import { glassMat } from './glassware.js';
 
@@ -48,7 +49,12 @@ export function buildDistill({ neck, dir, mode = 'distill', water = true }) {
     const floorY = Math.min(neck.y, end.y) - 0.15, c = new THREE.CatmullRomCurve3([n1, n1.clone().addScaledVector(side, 0.04).add(new THREE.Vector3(0, -0.02, 0)), n1.clone().addScaledVector(side, 0.08).setY(floorY + 0.05), n1.clone().addScaledVector(side, 0.1 + out * 0.03).setY(floorY)]);
     const h = new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.0045, 10), hoseM); h.castShadow = true; g.add(h);
   }
-  return { group: g, end, inner, axis };
+  const shared = new Set([glassMat('clear', THREE.BackSide), glassMat('clear', THREE.FrontSide)]), own = new Set();
+  g.traverse((o) => { if (o.isMesh && !shared.has(o.material)) own.add(o.material); });
+  return {
+    group: g, end, inner, axis,
+    dispose() { g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const m of own) m.dispose(); },
+  };
 }
 
 // sączek: stożek 60° z bibuły w lejku (r — promień górny, h — wysokość)

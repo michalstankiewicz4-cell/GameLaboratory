@@ -4,7 +4,7 @@
 //   loadState(KEY, DEFAULTS, { klucz: [wartości] | (v) => bool }) → stan
 //   pick(stan, DEFAULTS, zmiany, choices) — to samo dla zmian z API (StreetsApi.set…): tylko poprawne pola
 export function valid(d, v, c) {
-  let ok = typeof d === 'number' ? typeof v === 'number' && Number.isFinite(v) : typeof d === typeof v && v !== null;
+  let ok = typeof d === 'number' ? typeof v === 'number' && Number.isFinite(v) : typeof d === typeof v && v !== null && Array.isArray(d) === Array.isArray(v);   // a list stays a list, an object an object
   if (ok && c) ok = typeof c === 'function' ? c(v) : c.includes(v);
   return ok;
 }

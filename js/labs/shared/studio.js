@@ -71,6 +71,7 @@ let cre = null, helper = null;
 const stage = new THREE.Group(); scene.add(stage);
 const travel = { a: 0, R: 4 };
 function load() {
+  clearTimeout(rebuildTimer);   // a rebuild planned by a slider is done now (not once more 60 ms later)
   if (cre) cre.dispose();
   if (helper) { scene.remove(helper); helper = null; }
   const def = LK.CREATURES.find((d) => d.id === state.id);

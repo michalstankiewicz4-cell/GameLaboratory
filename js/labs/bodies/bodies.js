@@ -204,12 +204,14 @@ function fillBodies() {
 $("group").addEventListener("change", () => {
   state.groupIndex = +$("group").value; state.bodyIndex = 0;
   const g = currentGroup();
+  controls.target.set(0, 0, 0);   // a panned view comes back to the body
   camera.position.setLength((g.bodies[0] && g.bodies[0].view) || g.view || 4.4);    // frame the group's bodies (a comet's tail is long)
   loadBody(false);
 });
 $("body").addEventListener("change", () => {
   state.bodyIndex = +$("body").value; loadBody(false);
   const g = currentGroup();
+  controls.target.set(0, 0, 0);   // a panned view comes back to the body
   camera.position.setLength(g.bodies[state.bodyIndex].view || g.view || 4.4);   // a body may need more room (rings)
 });
 

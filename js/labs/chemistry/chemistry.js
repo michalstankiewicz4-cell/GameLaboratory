@@ -88,7 +88,7 @@ function refill(v) {
 }
 const glassOf = () => vessels.filter((v) => !v.reagent);
 const byId = (id) => vessels.find((v) => v.id === id);
-function removeVessel(v) { rigs.release(v); setCondenser(v, null); for (const o of vessels) { if (o.onV === v.id) o.onV = null; if (o.cond && o.cond.to === v.id) o.cond.to = null; } for (const th of rigs.thermos) if (th.in === v.id) rigs.lay(th); rigs.setStopper(v, null); for (const o of vessels) if (o.stopper && o.stopper.to === v.id) o.stopper.to = null; world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); if (selected === v) select(null); vesselUI(); }
+function removeVessel(v) { rigs.release(v); setCondenser(v, null); for (const o of vessels) { if (o.onV === v.id) o.onV = null; if (o.cond && o.cond.to === v.id) o.cond.to = null; } for (const th of rigs.thermos) if (th.in === v.id) rigs.lay(th); rigs.setStopper(v, null); for (const o of vessels) if (o.stopper && o.stopper.to === v.id) o.stopper.to = null; if (v.cakeMesh) { v.cakeMesh.geometry.dispose(); v.cakeMesh.material.dispose(); } world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); if (selected === v) select(null); vesselUI(); }
 
 // półki: butelki (dolna), wkraplacze i słoiki (górna)
 const shelfV = [];
@@ -114,7 +114,7 @@ function flight(v, to, toQuat, dur = 1.1, then) {
   const from = v.pos.clone(), fq = v.quat.clone(), lift = Math.max(from.y, to.y) + 0.12 + (v.reagent ? 0.05 : 0);
   v.anim = { kind: 'fly', t: 0, dur, step(dt) {
     this.t += dt; const f = Math.min(1, this.t / this.dur), e = ease(f);
-    v.pos.lerpVectors(from, to, e); v.pos.y = from.y + (to.y - from.y) * e + Math.sin(Math.PI * e) * (lift - Math.max(from.y, to.y)) * 1.0 + 0 * f;
+    v.pos.lerpVectors(from, to, e); v.pos.y = from.y + (to.y - from.y) * e + Math.sin(Math.PI * e) * (lift - Math.max(from.y, to.y));
     v.quat.slerpQuaternions(fq, toQuat || fq, e);
     if (f >= 1) { v.anim = null; if (then) then(); }
   } };
@@ -692,7 +692,7 @@ function stepFunnel(v, dt, cdt) {
 // destylacja: para z wrzącej cieczy skrapla się w chłodnicy i skapuje do odbieralnika (czysta woda — sole i barwniki
 // zostają w kolbie); chłodnica zwrotna: skropliny wracają do kolby; bez wody chłodzącej para uchodzi
 function setCondenser(v, mode, to = null) {
-  if (v.cond) { scene.remove(v.cond.obj.group); v.cond = null; }
+  if (v.cond) { if (v.cond.obj) { scene.remove(v.cond.obj.group); v.cond.obj.dispose(); } v.cond = null; }
   if (!mode) return;
   if (v.stopper) rigs.setStopper(v, null);
   v.cond = { mode, to, water: true, obj: null, key: '' };
@@ -704,7 +704,7 @@ function condFrame(v) {
 }
 function stepCondenser(v, dt, cdt) {
   const c = v.cond, f = condFrame(v), key = `${f.neck.toArray().map((x) => x.toFixed(3))}|${f.dir.x.toFixed(2)},${f.dir.z.toFixed(2)}|${c.mode}|${c.water}`;
-  if (key !== c.key) { c.key = key; if (c.obj) scene.remove(c.obj.group); c.obj = buildDistill({ neck: f.neck, dir: f.dir, mode: c.mode, water: c.water }); scene.add(c.obj.group); }
+  if (key !== c.key) { c.key = key; if (c.obj) { scene.remove(c.obj.group); c.obj.dispose(); } c.obj = buildDistill({ neck: f.neck, dir: f.dir, mode: c.mode, water: c.water }); scene.add(c.obj.group); }
   const vap = (v.ev && v.ev.vapor) || 0; c.rate = vap;   // kg/s
   if (vap <= 0) return;
   const kg = vap * cdt;
@@ -866,8 +866,8 @@ const api = window.ChemApi = {
   list: () => vessels.filter((v) => !v.reagent).map((v) => ({ id: v.id, name: v.name, ml: +(v.mix.V * 1000).toFixed(2), T: +v.mix.T.toFixed(1), pH: v.mix.pH(), onBurner: v.onBurner })),
   select: (id) => { select(byId(id)); return !!selected; },
   reagent: (id, key, amount) => { addReagent(byId(id), key, amount); return true; },
-  fill: (id, key, ml) => { byId(id).mix.add(key, ml / 1000); return byId(id).mix.V * 1000; },
-  pour: (a, b, ml = Infinity) => { pour(byId(a), byId(b), ml); return true; },
+  fill: (id, key, ml) => { const v = byId(id); if (!v || !REAGENTS[key] || !(+ml > 0)) return null; v.mix.add(key, ml / 1000); return v.mix.V * 1000; },   // złe naczynie, odczynnik, ilość → null
+  pour: (a, b, ml = Infinity) => { const va = byId(a), vb = byId(b); if (!va || !vb || va === vb) return false; pour(va, vb, ml); return true; },
   heat: (id, on = true) => { toBurner(byId(id), on); return true; },
   burner: (o = {}) => { if ('on' in o) burnerOn = o.on; if ('gas' in o) S.gas = o.gas; if ('air' in o) S.air = o.air; burnerUI(); return { on: burnerOn, W: heatW() }; },
   flameTest: (k) => { doFlameTest(k); return true; },

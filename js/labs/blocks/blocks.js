@@ -59,7 +59,7 @@ function makeFx() {
   if (liquids) { liquids.meshes.forEach((m) => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); }
   if (gases) { scene.remove(gases.points); gases.points.geometry.dispose(); gases.points.material.dispose(); }
   liquids = new Liquids(scene, L.liquids, 6000);
-  gases = new Gases(scene, L.gas, 4000); gases.setView(VS().h, camera.fov);
+  gases = new Gases(scene, L.gas, 4000); gases.setView(VS().h * renderer.getPixelRatio(), camera.fov);
 }
 async function rebuild() {
   const t0 = performance.now(), work = async () => buildBody({ ...L.body, mats: matsNow() });
@@ -69,7 +69,7 @@ async function rebuild() {
   stage.fitShadow(new THREE.Vector3(), body.bound);
   const k = stage.sun; k.position.copy(stage.sunDir).multiplyScalar(body.bound * 3); k.target.position.set(0, 0, 0);
   Object.assign(k.shadow.camera, { left: -body.bound, right: body.bound, top: body.bound, bottom: -body.bound, near: 0.5, far: body.bound * 6 }); k.shadow.camera.updateProjectionMatrix();
-  liquids.clear(); gases.clear();
+  liquids.clear(); gases.clear(); if (fx) fx.clear();   // odłamki starej bryły znikają razem z nią
   status(`${Object.values(body.counts()).reduce((a, b2) => a + b2, 0)} blocks · ${body.drawn()} drawn · ${Math.round(performance.now() - t0)} ms`);
   showCounts();
 }
@@ -224,7 +224,8 @@ function apiTab() {
 if (window.LabConsole) apiTab(); else addEventListener('load', apiTab);
 
 /* ---------------- pętla: zachowania stałym krokiem 1/60 s ---------------- */
-function resize() { fitTo(renderer, camera, look); if (gases) gases.setView(VS().h, camera.fov); }
+// gaz: wielkość punktu w pikselach ekranu (gl_PointSize) — wysokość widoku × gęstość pikseli
+function resize() { fitTo(renderer, camera, look); if (gases) gases.setView(VS().h * renderer.getPixelRatio(), camera.fov); }
 addEventListener('resize', resize);
 let last = performance.now(), acc = 0, t = 0, cntT = 0;
 function frame(now) {

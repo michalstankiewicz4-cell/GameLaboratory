@@ -10,6 +10,7 @@ import { createRailSounds } from "../../audio/rail-sounds.js";
 import { createRailFx } from "../../render/effects/rail-fx.js";
 const THREE = window.THREE;
 
+const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
 function start(lab) {
@@ -133,7 +134,6 @@ function start(lab) {
       }
       // światło słońca (cień) idzie za lokomotywą
       if (lab.sun) { lab.sun.position.set(b.p[0] + 30, 40, b.p[2] + 20); lab.sun.target.position.set(b.p[0], 0, b.p[2]); lab.sun.target.updateMatrixWorld(); }
-      const $ = (id) => document.getElementById(id);
       $("nowSpeed").textContent = sim.broken ? "—" : (sim.st.speed * 3.6).toFixed(1) + " km/h";
       const R = b.R; $("nowTilt").textContent = Math.round(Math.asin(Math.max(-1, Math.min(1, R[3]))) * 57.3) + "° / " + Math.round(Math.asin(Math.max(-1, Math.min(1, R[5]))) * 57.3) + "°";
       ui.rForce.textContent = (sim.st.F / 1000).toFixed(1) + " kN";

@@ -18,7 +18,8 @@ const KEY = 'gameLab.effects.v1';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
 const L = { kind: 'orb', scale: 1, values: clone(FX_DEFAULTS), auto: false, savedAs: '', ...(saved || {}) };
-for (const k of Object.keys(FX_DEFAULTS)) L.values[k] = { ...FX_DEFAULTS[k], ...(L.values[k] || {}) };
+// kopie głębokie: tablice wartości domyślnych (barwy pola, rozmiary smugi) zmieniane w oknie w miejscu nie mogą zmieniać FX_DEFAULTS
+for (const k of Object.keys(FX_DEFAULTS)) L.values[k] = clone({ ...FX_DEFAULTS[k], ...(L.values[k] || {}) });
 if (!FX_KINDS[L.kind]) L.kind = 'orb';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
@@ -145,7 +146,7 @@ function saveFx(n) {
 }
 function loadFx(n) {
   const a = getAsset('effect', n); if (!a || !FX_KINDS[a.kind]) throw new Error(`no saved effect "${n}"`);
-  L.kind = a.kind; L.scale = +a.scale || 1; L.values[a.kind] = { ...FX_DEFAULTS[a.kind], ...(a.values || {}) }; L.savedAs = n; $('saveName').value = n;
+  L.kind = a.kind; L.scale = +a.scale || 1; L.values[a.kind] = clone({ ...FX_DEFAULTS[a.kind], ...(a.values || {}) }); L.savedAs = n; $('saveName').value = n;
   save(); showAll(); remake(); demo(L.kind); return a;
 }
 $('saveFx').onclick = () => { try { status(`Saved: ${saveFx($('saveName').value)} (asset "effect").`); } catch { status('Give the effect a name first.'); } };
@@ -160,7 +161,7 @@ window.EffectsApi = {
   find: (...badges) => Object.keys(FX_KINDS).filter((k) => badges.every((b) => FX_KINDS[k].badges.includes(b))),   // efekty z tymi odznakami
   play: (kind, opts) => (opts ? fx.play(kind, opts) : demo(kind)),
   get: (kind = L.kind) => clone(L.values[kind]),
-  set: (kind, values) => { if (!FX_KINDS[kind]) throw new Error(`unknown effect "${kind}"`); Object.assign(L.values[kind], values); L.kind = kind; save(); showAll(); remake(); return clone(L.values[kind]); },
+  set: (kind, values) => { if (!FX_KINDS[kind]) throw new Error(`unknown effect "${kind}"`); for (const [k, v] of Object.entries(values || {})) if (k in FX_DEFAULTS[kind] && v !== undefined) L.values[kind][k] = clone(v); L.kind = kind; save(); showAll(); remake(); return clone(L.values[kind]); },   // tylko znane pola efektu
   scale: (s) => { if (s != null) { L.scale = Math.max(0.05, +s || 1); save(); showAll(); remake(); } return L.scale; },
   save: (name) => ({ saved: saveFx(name) }), load: (name) => loadFx(name), saved: () => listAssets('effect'),
   counts: () => fx.counts(), clear: () => fx.clear(),

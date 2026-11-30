@@ -118,6 +118,15 @@ let sim = null;
 // the tram's track: a loop (two 160 m straights, two 60 m curves, ~700 m) laid on the ground; built once, shown with the tram.
 // Too fast into a curve and it derails (the physics: about 45 km/h on 60 m) — AUTO drives at most 30 km/h
 let tramTrack = null, tramRails = null;
+// the tram's rails on the ground as it is now (heights along the loop); the physics runs flat (the plan of the loop does
+// not change with the ground), the poses take the ground's height — so after a change of the ground only the rails are laid again
+function layTramRails() {
+  if (tramRails) { scene.remove(tramRails); tramRails.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  tramTrack = pathTrack(TRAM_LOOP.map(([x, z]) => [x, z, groundAt(x, z)]), { step: 2, smooth: 2 });
+  tramRails = buildPathTrack(tramTrack, { sleepers: true }); scene.add(tramRails);
+}
+let railsT = 0;
+const relayTramRails = () => { clearTimeout(railsT); railsT = setTimeout(() => { if (veh && veh.kit === "tram") layTramRails(); }, 150); };
 const TRAM_LOOP = (() => { const pts = [], R = 60, Lh = 80, n = 32;
   for (let i = 0; i <= 10; i++) pts.push([-R, -Lh + 2 * Lh * i / 10]);
   for (let i = 1; i <= n; i++) { const a = Math.PI * i / n; pts.push([-R * Math.cos(a), Lh + R * Math.sin(a)]); }
@@ -164,9 +173,7 @@ function load() {
     : kit === "mk" ? createCraft(craftDef(def), { x: drv.x, z: drv.z, yaw: drv.yaw, y: groundAt(drv.x, drv.z) + 1.5 }) : null;
   if (kit === "tram") {
     // the track follows the ground as it is now (heights along the loop); the physics runs flat, the poses get the height
-    if (tramRails) { scene.remove(tramRails); tramRails.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
-    tramTrack = pathTrack(TRAM_LOOP.map(([x, z]) => [x, z, groundAt(x, z)]), { step: 2, smooth: 2 });
-    tramRails = buildPathTrack(tramTrack, { sleepers: true }); scene.add(tramRails);
+    layTramRails();
     sim = createTramSim(tramTrack, def, 40); sim.ctrl.target = 0; tramAcc = 0;
   }
   if (tramRails) tramRails.visible = kit === "tram";
@@ -209,7 +216,8 @@ LIST.forEach(({ def: d }, i) => $("vehicle").appendChild(new Option(d.name, "v:"
 $("vehicle").addEventListener("change", () => {
   const [k, i] = $("vehicle").value.split(":");
   const m = k === "m" ? modes[+i] : null;   // a family built the first time it is shown (the train: a few seconds) gets the loading card
-  if (m && !m.group) LabLoad.run(`Building the ${(m.tabName || m.name).toLowerCase()}…`, async (step) => { await step("Model and track", 0.3); if (m.prepare) await m.prepare(); setMode(m); });
+  const pick = $("vehicle").value;
+  if (m && !m.group) LabLoad.run(`Building the ${(m.tabName || m.name).toLowerCase()}…`, async (step) => { await step("Model and track", 0.3); if (m.prepare) await m.prepare(); if ($("vehicle").value === pick) setMode(m); });   // chosen something else meanwhile: stay with it
   else if (m) setMode(m); else { state.index = +i; load(); }
 });
 
@@ -219,13 +227,14 @@ $("dAuto").addEventListener("click", () => { state.auto = true; $("dAuto").class
 $("dKeys").addEventListener("click", () => { state.auto = false; $("dKeys").classList.add("on"); $("dAuto").classList.remove("on"); });
 const slider = (id, valId, set) => { const el = $(id); el.addEventListener("input", () => { set(+el.value); $(valId).textContent = Math.round(el.value * 100) + "%"; LabKit.paintSlider(el); }); LabKit.paintSlider(el); };
 slider("sSlider", "sVal", (v) => { state.autoSpeed = v; });
-slider("hSlider", "hVal", (v) => { G.hills = v; rebuildGround(); });
-slider("bSlider", "bVal", (v) => { G.bumps = v; rebuildGround(); });
+slider("hSlider", "hVal", (v) => { G.hills = v; rebuildGround(); relayTramRails(); });
+slider("bSlider", "bVal", (v) => { G.bumps = v; rebuildGround(); relayTramRails(); });
 toggle("btnNight", "night", applyLight);
 toggle("btnDust", "dust");
 toggle("btnWork", "work");
 $("paint").addEventListener("change", () => { if (veh && (veh.kit === "rk" || veh.kit === "tram")) veh.setPaint(veh.def.paints[+$("paint").value][1]); });
 window.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input, select, textarea")) return;   // typing in a field: not driving
   state.keys[e.code] = true;
   if (["KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code) && state.auto) $("dKeys").click();
 });

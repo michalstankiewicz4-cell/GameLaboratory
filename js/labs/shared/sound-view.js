@@ -1,5 +1,6 @@
 // Obraz dźwięku w laboratoriach efektów i mowy: spektrogram przesuwający się w lewo (niskie na dole, głośniej —
-// jaśniej) i fala na wierzchu, z wyjścia miksera (js/audio/mixer.js). soundView(kontener, { hint }) → { hint(tak/nie) }.
+// jaśniej) i fala na wierzchu, z wyjścia miksera (js/audio/mixer.js). soundView(kontener, { hint, bus }) → { canvas, resize }
+// (hint — podpowiedź na obrazie, gdy cicho; bus — szyna miksera, domyślnie master).
 import { mixer } from '../../audio/mixer.js';
 
 export function soundView(box, { hint = '', bus = 'master' } = {}) {

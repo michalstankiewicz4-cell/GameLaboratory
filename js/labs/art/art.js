@@ -80,19 +80,24 @@ $('cvAdd').onclick = () => { const kind = $('cvKind').value, P = CV_PARAM[kind],
 $('cvClear').onclick = () => { spec.convert = []; showConversions(); paintSoon(0); };
 
 // own image: a file or a paste
-async function takeImage(blob) { try { image = await createImageBitmap(blob); spec.subject = 'image'; show(); paintSoon(0); } catch (e) { $('status').textContent = 'That image cannot be read: ' + e.message; } }
+async function takeImage(blob) { if (!blob) { $('status').textContent = 'That image cannot be read'; return; } try { image = await createImageBitmap(blob); spec.subject = 'image'; show(); paintSoon(0); } catch (e) { $('status').textContent = 'That image cannot be read: ' + e.message; } }
 $('file').onchange = () => { const f = $('file').files[0]; if (f) takeImage(f); };
-addEventListener('paste', (e) => { if (e.target.closest && e.target.closest('textarea, input')) return; const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/')); if (it) { e.preventDefault(); takeImage(it.getAsFile()); } });
+// a picture pasted in the examination is not taken
+addEventListener('paste', (e) => { if (mode !== 'paint' || (e.target.closest && e.target.closest('textarea, input'))) return; const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/')); if (it) { e.preventDefault(); takeImage(it.getAsFile()); } });
 
 /* ---------------- painting ---------------- */
-let timer = 0, painting = null;
+let timer = 0, painting = null, again = null;
 function paintSoon(ms) { clearTimeout(timer); timer = setTimeout(paint, ms); }
+// the status line belongs to the paint mode (in the examination it shows the examination's own)
+const say = (t) => { if (mode === 'paint') $('status').textContent = t; };
+// a call while a picture is being painted: one more painting after it, with the newest spec — every call that comes in
+// meanwhile waits for that one (not one painting per call)
 async function paint() {
-  if (painting) { await painting; }
+  if (painting) { if (!again) again = painting.catch(() => {}).then(() => { again = null; return paint(); }); return again; }
   painting = (async () => {
-    let s; try { s = normalize(spec); } catch (e) { $('status').textContent = e.message; return; }
-    if (s.subject === 'image' && !image) { $('status').textContent = 'Choose or paste an image first'; return; }
-    $('status').textContent = 'painting…';
+    let s; try { s = normalize(spec); } catch (e) { say(e.message); return; }
+    if (s.subject === 'image' && !image) { say('Choose or paste an image first'); return; }
+    say('painting…');
     const t0 = performance.now(), work = async () => render(s, { image });
     const out = window.LabLoad && s.size >= 2048 ? await window.LabLoad.run('Painting the picture…', work) : await work();
     pic = out.canvas; spec = out.spec; save();
@@ -100,7 +105,7 @@ async function paint() {
     if (mode !== 'paint') return;
     showCanvas(pic, `${pic.width} × ${pic.height} px · painted in ${((performance.now() - t0) / 1000).toFixed(2)} s`);
   })();
-  try { await painting; } catch (e) { $('status').textContent = 'Error: ' + e.message; if (window.LabLog) window.LabLog.add('error', e.stack || e.message); } finally { painting = null; }
+  try { await painting; } catch (e) { say('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); } finally { painting = null; }
 }
 
 function showCanvas(src, status) {

@@ -60,6 +60,7 @@ function rebuild() {
   dirty = false; lastBuild = performance.now();
 }
 function drawHandles() {
+  handles.traverse((o) => { if (o.isLine) o.geometry.dispose(); });   // the spine line is new on every rebuild (the handle spheres share hGeo)
   handles.clear();
   if (state.mode !== "edit") return;
   const H = cre.handles, sz = Math.max(0.018, cre.dims.H * 0.022);
@@ -149,7 +150,7 @@ $("lFoot").addEventListener("change", () => { leg().foot = $("lFoot").value; dir
 $("sColor").addEventListener("change", () => { design.skin.color = +$("sColor").value; dirty = true; });
 $("sPattern").addEventListener("change", () => { design.skin.pattern = +$("sPattern").value; dirty = true; });
 $("sSeed").addEventListener("click", () => { design.skin.seed = Math.floor(Math.random() * 9999) + 1; dirty = true; });
-$("dName").addEventListener("click", () => { const n = prompt("Name this creature", design.name); if (n) { design.name = n.slice(0, 40); dirty = true; } });
+$("dName").addEventListener("click", () => { const n = (prompt("Name this creature", design.name) || "").trim(); if (n) { design.name = n.slice(0, 40); dirty = true; } });   // only spaces: the name stays
 function showSel() {
   shows.forEach((f) => f());
   const L = leg();

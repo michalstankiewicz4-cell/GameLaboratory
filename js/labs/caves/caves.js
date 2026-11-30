@@ -71,7 +71,7 @@ function applyView(fresh) {
   }
   if (!inside && cave) {
     const c = cave.bounds.getCenter(new THREE.Vector3()), r = cave.bounds.getSize(new THREE.Vector3()).length();
-    orbit.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(0.6, 0.7, 0.8).multiplyScalar(r * 0.8)); camera.rotation.set(0, 0, 0); orbit.update();
+    orbit.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(0.6, 0.7, 0.8).multiplyScalar(r * 0.8)); orbit.update();
   }
   applyLight();
 }
@@ -109,10 +109,19 @@ function saveCave(n) {
   n = String(n || '').trim(); if (!n) throw new Error('give the cave a name');
   saveAsset('cave', n, Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]]))); S.savedAs = n; save(); fillSaved(); return n;
 }
+// the controls from the state (after loading a saved cave): sliders, the rock, the seed, the lights
+function showControls() {
+  for (const [k, [fmt]] of Object.entries({ ...SHAPE, ...LIGHT })) { $(k).value = S[k]; $(k + 'V').textContent = fmt($(k).value); }
+  $('rock').value = S.rock; $('rockNote').textContent = ROCKS[S.rock].note; $('seed').value = S.seed;
+  $('caveSub').textContent = `seed ${S.seed} · ${ROCKS[S.rock].name}`;
+  for (const k of ['torch', 'lamp']) $(k).checked = S[k];
+}
+// a saved cave in place: the controls, the cave and the light from the loaded values (the camera stays)
 function loadCave(n) {
   const a = getAsset('cave', n); if (!a) throw new Error(`no saved cave "${n}"`);
   for (const k of CAVE_KEYS) if (a[k] != null) S[k] = a[k];
-  S.savedAs = n; save(); location.reload();   // every slider and the rock from the loaded values
+  if (!ROCKS[S.rock]) S.rock = CAVE_DEFAULTS.rock;
+  S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; rebuild(); applyLight();
 }
 $('saveName').value = S.savedAs || '';
 $('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCave($('saveName').value)} (asset "cave").`; } catch { $('status').textContent = 'Give the cave a name first.'; } };
