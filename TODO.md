@@ -153,7 +153,7 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   CSS (zasada w `CLAUDE.md`, „Wygląd (UI)”). Do zrobienia wtedy: wybór kierunku w Opcjach laboratoriów i w Opcjach UI gry
   (automatycznie z języka albo ręcznie), przejście starych arkuszy (`left`/`right` → odpowiedniki logiczne), miejsca, gdzie
   kierunek ma znaczenie (paski postępu, strzałki, suwaki, kolejność przycisków), sprawdzenie zrzutów w obu kierunkach.
-- [ ] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`). Zrobione (2026-11-30): pojazdy i kosmos, świat. Dalej: życie i postacie, materiały i grafika, woksele, efekty, UI i dźwięk, AI (język, obrazy), narzędzia (doktor, przekształcenia). Dane modeli (opisy, dane techniczne, źródła) — osobno, w danych modelu.
+- [ ] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`). Zrobione (2026-11-30): pojazdy i kosmos, świat, życie i postacie. Dalej: materiały i grafika, woksele, efekty, UI i dźwięk, AI (język, obrazy), narzędzia (doktor, przekształcenia). Dane modeli (opisy, dane techniczne, źródła) — osobno, w danych modelu.
 
 ## Modele — błędy znalezione przez doktora (po stronie gry, chyba że doktor nauczy się je naprawiać)
 - [ ] Dziury: talerz anteny (haven), kadłuby (skimmer, barka, amfibia), półkula (scout). (Kadłub swarmera to był fałszywy alarm — nierówna skala, doktor 1.5.1.)
@@ -179,6 +179,11 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   `blackTile`…) jako materiały MatKit, światło wypalone w kolorach wierzchołków.
 
 ## Do głębszej analizy (właściciel, 2026-11-30)
+- [ ] **Na potem — do schematu silnika (właściciel, 2026-11-30, z przeglądu silników JS):**
+  1. Kilka zachowań i komponentów na jednym obiekcie zamiast jednego.
+  2. Warstwa „Zasady” w stylu arkuszy zdarzeń GDevelop: warunek → akcja, jako dane sceny.
+  3. Import i eksport glTF w warstwie zasobów — wymiana modeli z Blenderem i innymi silnikami.
+  4. Zapis i wczytanie stanu gry (save/load) jako osobny klocek.
 - [ ] Silniki gier w JavaScript z kolekcji GitHuba (https://github.com/collections/javascript-game-engines): czego się
   nauczyć i co dodać do schematu silnika (mapa silnika w Pomocy). Pierwszy przegląd: GDevelop — zasady jako arkusze
   zdarzeń warunek → akcja w danych (pod pkt „Zasady”, `docs/guides/lab-breakdown.md`); PlayCanvas i Babylon.js — kilka

@@ -20,7 +20,8 @@
   const ROOT = (document.currentScript && document.currentScript.src || "").replace(/ui\/shell\/i18n\.js.*$/, "");
   // pages with their own dictionary (path from the site root, without .html)
   const PAGES = new Set(["labs/vehicles-space", "labs/vehicles-water", "labs/vehicles-land", "labs/bodies", "labs/systems", "labs/scale", "labs/buildings",
-    "labs/water", "labs/land", "labs/caves", "labs/surface", "labs/look", "labs/filters", "labs/structures", "labs/city", "labs/streets", "labs/plants", "labs/rocks", "labs/items"]);
+    "labs/water", "labs/land", "labs/caves", "labs/surface", "labs/look", "labs/filters", "labs/structures", "labs/city", "labs/streets", "labs/plants", "labs/rocks", "labs/items",
+    "labs/life", "labs/creator", "labs/human", "labs/gear", "labs/morgue", "labs/zombies", "labs/walkers"]);
   const exact = new Map(), frags = new Map(), cache = new Map(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
   let fragRx = null;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -40,7 +41,7 @@
     if (r === undefined) {
       r = word(s);
       for (const sep of [" · ", " → "]) if (r === undefined && s.includes(sep)) r = s.split(sep).map((p) => tr(p, true)).join(sep);
-      if (r === undefined) { const m = /^(\D*?[\p{L})])(\s*[:=]?\s*[-+−±~≈×(]?\s*\d[\s\S]*)$/u.exec(s); if (m) { const h = word(m[1]); if (h !== undefined) r = h + m[2]; } }
+      if (r === undefined) { const m = /^(\D*?[\p{L})])(\s*[:=]?\s*[-+−±~≈×(#]?\s*\d[\s\S]*)$/u.exec(s); if (m) { const h = word(m[1]); if (h !== undefined) r = h + m[2]; } }
       if (r === undefined && fragRx) { const f = s.replace(fragRx, (x) => caseAs(x, frags.get(x) ?? frags.get(flip(x)))); if (f !== s) r = f; }
       if (r === undefined) { r = s; if (!part && !polish.has(s) && !/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(s) && /\p{L}{3}/u.test(s.replace(/\b(fps|ms|px|km|kn|MB|GPU)\b/g, ""))) missing.add(s); }   // already Polish or only numbers and units — not missing
       if (cache.size > 5000) cache.clear();

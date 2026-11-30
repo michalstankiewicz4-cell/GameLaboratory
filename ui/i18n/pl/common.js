@@ -89,13 +89,13 @@ window.LabPL.add({
   "Buyback point": "Skup", "Reconstruction": "Rekonstrukcja",
   // quality and cost (look, filters, water)
   "Quality": "Jakość", "Shadows": "Cienie", "Anti-aliasing (MSAA)": "Wygładzanie krawędzi (MSAA)", "Render scale": "Skala renderowania", "Automatic resolution (keeps ~60 fps)": "Samoczynna rozdzielczość (trzyma ok. 60 kl./s)",
-  "Measure the cost of each effect": "Zmierz koszt każdego efektu", "Cost of each effect": "Koszt każdego efektu", "Measure": "Zmierz", "Medium": "Średnio", "clean": "czysty",
+  "Measure the cost of each effect": "Zmierz koszt każdego efektu", "Cost of each effect": "Koszt każdego efektu", "Measure": "Zmierz", "Medium": "Średnio", "Ultra": "Ultra", "clean": "czysty",
   "Per-pixel wave normals": "Normalne fal na piksel", "Ship shadows": "Cienie okrętu", "Water mesh": "Siatka wody", "Water triangles": "Trójkąty wody", "Waves": "Fale", "Terrain grid": "Siatka terenu",
   "Altitude": "Wysokość", "Ground tiles loaded": "Wczytane kafle gruntu", "Camera": "Kamera",
   // loading, the Space labs' statistics (LabKit)
   "generating…": "generowanie…", "building…": "budowanie…", "Building the scene…": "Budowanie sceny…", "Generating the cave…": "Generowanie jaskini…", "Carving the passages and chambers": "Drążenie korytarzy i komór",
   "Generating the planet…": "Generowanie planety…",
-  "Ready": "Gotowe", "Build time": "Czas budowy", "Building the vessel…": "Budowanie jednostki…", "Building the vehicles…": "Budowanie pojazdów…",
+  "Ready": "Gotowe", "Pause": "Pauza", "Play": "Odtwórz", "Build time": "Czas budowy", "Building the vessel…": "Budowanie jednostki…", "Building the vehicles…": "Budowanie pojazdów…",
   "Building the row of objects…": "Budowanie rzędu obiektów…", "Building the module…": "Budowanie modułu…", "pts": "pkt", "copies": "kopii", "Drawing the first frame": "Rysowanie pierwszej klatki", "Building the system…": "Budowanie układu…", "Generating the hull…": "Generowanie kadłuba…",
   "QUALITY": "JAKOŚĆ", "LOW": "NISKA", "MED": "ŚREDNIA", "HIGH": "WYSOKA", "ULTRA": "ULTRA", "MAX": "MAKS.", "Render quality": "Jakość renderowania",
   "3D objects": "Obiekty 3D", "Geometry detail (triangles)": "Szczegółowość geometrii (trójkąty)", "Vertices": "Wierzchołki", "Textures": "Tekstury", "Meshes": "Siatki",

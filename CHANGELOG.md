@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.129.0 — 2026-11-30 (okna laboratoriów po polsku, część 3: życie i postacie)
+
+### Nowe
+- Słowniki polskie: życia 1.5.5, edytor stworów 1.4.3, człowieka 1.3.5, przedmiotów bohatera 1.2.2, Kostnica SDF 1.1.3, generator zombie 1.2.3, SDF Walkers 0.23.10. Cechy zombie w SDF Walkers składane przez stronę („Clothing: overalls”) — z fragmentów.
+- `ui/shell/i18n.js`: etykieta z numerem po „#” („SPECIMEN #4417”); wspólne: Pauza, Odtwórz, Ultra.
+
+### Inne
+- TODO: na potem do schematu silnika — kilka zachowań na obiekcie, warstwa Zasady (warunek → akcja), glTF, zapis
+  i wczytanie stanu gry.
+
 ## Program 0.128.1 — 2026-11-30 (tłumaczenie okien: poprawka)
 
 ### Poprawione
