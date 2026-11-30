@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   RZEŹBA Z MARMURU – wariant silnika rzeźb 3D (js/modes/sculpture3d.js)
+   RZEŹBA Z MARMURU – wariant silnika rzeźb 3D (js/render/art/exam/sculpture3d.js)
    Aleksander Królikowski (1835–1898), „Popiersie Zofii”, 1879, marmur karraryjski, wys. 54 cm (fikcyjne)
    ===================================================================== */
 const MPROF={

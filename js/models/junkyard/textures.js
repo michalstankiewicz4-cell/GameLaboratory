@@ -1,4 +1,4 @@
-// Tekstury proceduralne (canvas 2D) dla materiałów z js/models/materials.js — tylko w przeglądarce.
+// Tekstury proceduralne (canvas 2D) dla materiałów z js/models/junkyard/materials.js — tylko w przeglądarce.
 // applyTextures() dokłada mapy wszystkim utworzonym materiałom wg pola `tex` ich opisu (raz na materiał).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { allMaterials } from './materials.js';

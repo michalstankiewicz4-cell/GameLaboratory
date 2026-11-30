@@ -14,7 +14,7 @@ export const STEP = 1 / 60;   // s — jedna klatka gry, z którą liczy step()
  * (`damping`), pull at their neighbours within `reach` (`cohesion`, like surface tension) so they
  * gather into floating blobs, and push apart closer than `rest` so the blobs don't collapse into a
  * point. Lava is thicker: it slows down faster and holds together harder. Droplets bounce softly off
- * solid voxels. Ordinary ships can't take them in — only siphons can (Player.updateSiphons, which
+ * solid voxels. Ordinary ships can't take them in — only siphons can (in Hive Hunger: Player.updateSiphons, which
  * calls `pull` and `take`).
  *
  * Drawn as small spheres, one instanced mesh per kind (water see-through blue, lava glowing), each

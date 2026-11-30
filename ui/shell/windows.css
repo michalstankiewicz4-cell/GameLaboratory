@@ -1,5 +1,6 @@
 /* Floating windows (ui/shell/windows.js): a lab's options, opened and closed from OPTIONS → Windows.
-   Dark glass, a thin line, a gold title; what is inside: ui/style/controls.css. */
+   Glass in the theme's colours (Day / Night), a thin line, a title in the accent colour; what is inside:
+   ui/style/controls.css. In a panel (docked) a window is a section of the panel's card. */
 .labWin{position:fixed;z-index:20;display:flex;flex-direction:column;width:330px;max-width:calc(100vw - 16px);max-height:calc(100vh - 132px);
   background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(6px);box-shadow:var(--shadow);
   transition:opacity .4s;animation:labWinIn .2s cubic-bezier(.2,.7,.3,1)}

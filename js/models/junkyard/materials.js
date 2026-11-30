@@ -1,5 +1,5 @@
 // Materiały modeli jako dane (bez DOM). mat(id) zwraca wspólny MeshStandardMaterial (jeden na rodzaj — mało przełączeń
-// stanu na GPU). Tekstury proceduralne dokłada przeglądarka: js/render/textures.js (applyTextures) według pola `tex`.
+// stanu na GPU). Tekstury proceduralne dokłada przeglądarka: js/models/junkyard/textures.js (applyTextures) według pola `tex`.
 // W Node (doktor modeli) materiały zostają bez tekstur — doktor ich nie potrzebuje.
 import * as THREE from '../../../vendor/three/three.module.js';
 
@@ -23,7 +23,7 @@ export const DEFS = {
   cardboard: { color: '#ffffff', roughness: 0.95, metalness: 0, tex: 'cardboard' },
   cardboardPlain: { color: '#ffffff', roughness: 0.95, metalness: 0, tex: 'cardboardPlain' },
   cardboardEdge: { color: '#b78f5c', roughness: 0.95, metalness: 0, tex: 'corrugated' },
-  // otoczenie i maszyny (MatKit z GameLaboratory: js/render/matkit.js; UV w metrach, tile — metry na kafelek)
+  // otoczenie i maszyny (MatKit z GameLaboratory: js/render/materials/matkit.js; UV w metrach, tile — metry na kafelek)
   concrete: { color: '#ffffff', roughness: 1, metalness: 0, tex: 'matkit', kit: { kind: 'concrete', color: '#a6a39a', color2: '#77746c', tile: 2, roughness: 0.9, metalness: 0, pores: 0.5, wear: 0.15, dirt: 0.45, seed: 3 } },
   concreteDark: { color: '#ffffff', roughness: 1, metalness: 0, tex: 'matkit', kit: { kind: 'concrete', color: '#7d7a72', color2: '#56534d', tile: 2, roughness: 0.92, metalness: 0, pores: 0.6, wear: 0.2, dirt: 0.6, seed: 4 } },
   hazard: { color: '#ffffff', roughness: 0.6, metalness: 0.3, tex: 'hazard' },
@@ -72,5 +72,5 @@ export function mat(id) {
   return m;
 }
 
-/** Wszystkie utworzone dotąd materiały (dla js/render/textures.js). */
+/** Wszystkie utworzone dotąd materiały (dla js/models/junkyard/textures.js). */
 export function allMaterials() { return [...cache.values()]; }

@@ -63,7 +63,7 @@ export const SHIP_LIGHT_RANGE = 2.2;
 export const SHIP_BODY_LIGHT_INTENSITY = 1.5;
 export const SHIP_BODY_LIGHT_RANGE = 7;
 
-// The programmable drone (js/drone/): no swarm upgrades, its own stats.
+// The programmable drone (the Space game's js/drone/): no swarm upgrades, its own stats.
 export const DRONE_MAX_FUEL = 100;
 export const DRONE_FUEL_PER_MOVE_UNIT = 1; // fuel spent per unit of move() distance
 export const DRONE_MOVE_SPEED = 4; // units/second while a move() is in progress
@@ -81,7 +81,7 @@ export const DRONE_PRINT_COOLDOWN_S = 1.5; // min seconds between print() calls 
 export const BLACKHOLE_GRAVITY_RADIUS_MULT = 7.5;
 export const BLACKHOLE_KILL_RADIUS_MULT = 1.35;
 
-// The player's space station (js/station/, ShipKit's ST-04 HAVEN — the same
+// The player's space station (the Space game's js/station/, ShipKit's ST-04 HAVEN — the same
 // model for the local and every remote station): its length along the
 // solar truss in world units (the habitat ring is ~0.28 of it), and the
 // radius of its pick sphere / selection ring — around the ring, not the

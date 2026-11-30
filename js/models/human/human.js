@@ -1,4 +1,4 @@
-/* LifeKit — the human (js/models/life/creatures/human.js). Loaded after
+/* LifeKit — the human (js/models/human/human.js). Loaded after
    lifekit.js and move/walk.js. docs/labs/life.md.
 
    Lore: there are no living humans in the game's world — this model is

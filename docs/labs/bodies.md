@@ -15,7 +15,7 @@ The page needs a local server (ES modules): `python3 -m http.server`, then
 | Part | What it is |
 |---|---|
 | 1. `js/core/three-global.js` | Three.js r186 (`vendor/three/`) as the global `THREE`, in the graphics of the labs from Battle |
-| 2. `js/labkit/labkit.js` + `ui/style/space.css` | Shared with the ship lab: sliders, toggles, performance counters, the IMAGE EFFECTS render (see docs/labs/vehicles-space.md) |
+| 2. `js/labkit/labkit.js` + `ui/style/space.css` | Shared with the ship lab: sliders, toggles, the IMAGE EFFECTS render (see docs/labs/vehicles-space.md); the performance numbers — LabPerf (`ui/shell/perf.js`) |
 | 3. `js/models/bodies/bodykit.js` | **BodyKit's core**: the shared GLSL (noise, the body uniforms), the shared blocks, the groups and their parameter schemas, the public API (`window.BodyKit`; its header repeats it), and `BodyKit._`: the internals the kind files build with (not a public API) |
 | 3b. `js/models/bodies/kinds/planets.js`, `giants.js`, `pulsars.js`, `suns.js`, `rocks.js`, `holes.js`, `sky.js` | **One file per kind of body**. Each holds its shaders and builder(s) and registers them in `KINDS`. A group's `build` names its kind: `"planet"`, `"giant"`, `"rings"`, `"pulsar"`, `"sun"`, `"rock"`, `"comet"`, `"hole"` or `"sky"`.<br>Their public parts (`planetTerrain`, `GLSL_PLANET`, `GLSL_PLANET_SURFACE`, `GLSL_SUN`, `GLSL_ROCK`, `GLSL_HOLE`, `GLSL_SKY`) are added to `window.BodyKit` by these files.<br>Load order matters: `planets.js` before `giants.js`, because the giants use the planets' atmosphere |
 | 4. `js/labs/bodies/bodies.js` | The lab: sky, camera, the windows, sliders generated from the schemas, statistics, counters |

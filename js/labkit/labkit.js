@@ -1,16 +1,17 @@
 /* =======================================================================
    LabKit — what the labs from Space share around their models: slider
-   fills, toggle buttons, the performance counters, the IMAGE EFFECTS
-   render (LookPipeline with the space effects), the windows fading out when idle and the camera look
-   panel (look-panel.js). window.LabKit, loaded as a module after
-   js/core/three-global.js. Styles: ui/style/space.css.
+   fills (paintSlider), toggle buttons (toggle), a glow texture (makeGlow),
+   the IMAGE EFFECTS render (imageEffects: LookPipeline with the space
+   effects; render) and the camera look panel (look-panel.js). The
+   performance numbers are LabPerf's (ui/shell/perf.js). window.LabKit,
+   loaded as a module after js/core/three-global.js. Styles: ui/style/space.css.
    ======================================================================= */
 import "./look-panel.js";   // grafika Battle: panel kamery z laboratoriów wodnych (window.LabLook)
 window.LabKit = (function () {
 "use strict";
 const $ = (id) => document.getElementById(id);
 
-// A range input's gold fill up to its value (ui/style/space.css reads --fill).
+// A range input's fill in the accent colour up to its value (ui/style/space.css reads --fill).
 function paintSlider(s) {
   s.style.setProperty("--fill", ((s.value - s.min) / (s.max - s.min) * 100) + "%");
 }

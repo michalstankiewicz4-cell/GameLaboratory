@@ -12,7 +12,7 @@ export const STEP = 1 / 60;   // s — jedna klatka gry, z którą liczy step()
  * cloud. There is no gravity: puffs drift off slowly, are stirred about (`stir`, a slow swirl that
  * changes from place to place and over time), push each other apart within `reach` so the cloud
  * spreads, slow down (`damping`), never drift faster than `maxSpeed` (unless a scoop draws them in), swell from `size` to `maxSize`, and stay out of solid voxels. Only
- * scoops can take them in (Player.updateScoops: `pull`, `take`, `nearest`).
+ * scoops can take them in (in Hive Hunger: Player.updateScoops; here `pull`, `take`, `nearest`).
  *
  * Drawn as soft wisps — points with their own noise pattern, size and colour mix (CONFIG.gas.colors),
  * so the cloud is patchy and uneven, never one flat blob; the wisps churn slowly with LIQUID_TIME.

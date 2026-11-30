@@ -1,4 +1,4 @@
-/* LifeKit — a humanoid head with a face that moves (js/models/life/parts/face.js).
+/* LifeKit — a humanoid head with a face that moves (js/models/human/face.js).
    Loaded after lifekit.js; used by creatures/human.js (and, later, androids
    and other humanoids). docs/labs/life.md, "The face".
 

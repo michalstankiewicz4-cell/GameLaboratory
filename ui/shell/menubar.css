@@ -29,7 +29,8 @@
 #labMenu .lmItem { display: flex; align-items: center; gap: 10px; width: 100%; height: 28px; padding: 0 10px; box-sizing: border-box; border: 0;
   border-radius: 6px; background: none; color: var(--text); font: inherit; font-weight: 400; text-align: left; text-decoration: none; cursor: pointer; }
 #labMenu .lmItem:hover { background: var(--field); color: var(--head); }
-/* labs that belong together (catalog "group"): the vehicles gold, the space labs (bodies, systems, scale) plum */
+/* labs that belong together (catalog "group"): each group glows in its colour — the vehicles the accent, space plum, terrain,
+   sound, effects, life, SDF characters their tokens */
 #labMenu .lmItem.lmGlow { --glow: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 16px color-mix(in srgb, var(--glow) 35%, transparent); }
 #labMenu .lmItem.lmGlow[data-group="space"] { --glow: var(--plum); }
 #labMenu .lmItem.lmGlow[data-group="terrain"] { --glow: var(--terrain); }

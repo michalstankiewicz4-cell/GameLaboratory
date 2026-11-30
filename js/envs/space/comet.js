@@ -1,4 +1,4 @@
-// Comet generation parameters (see js/content.js).
+// Comet generation parameters (in the Space game: js/content.js).
 export const COMET = {
   kind: "comet",
   spawnWeight: 0.10,

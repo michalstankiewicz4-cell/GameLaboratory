@@ -1,4 +1,4 @@
-/* LifeKit — moving on land (js/models/life/move/walk.js): a biped's gaits.
+/* LifeKit — moving on land (js/models/human/walk.js): a biped's gaits.
    Loaded after lifekit.js. docs/labs/life.md.
 
    A creature using it gives a rig: { pelvis, spine, chest, neck, head,

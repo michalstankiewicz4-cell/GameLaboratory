@@ -1,8 +1,8 @@
 "use strict";
 /* =====================================================================
    REJESTR OBIEKTÓW 2D („sklasyfikuj każdy”: banknot, moneta, znaczek, rękopis…)
-   Każdy rodzaj to osobny plik w js/kinds/, który woła registerKind({...}).
-   Kontrakt rodzaju – patrz docs/ARCHITEKTURA.md, sekcja „Rejestr obiektów 2D”.
+   Każdy rodzaj to osobny plik w js/render/art/exam/kinds/, który woła registerKind({...}).
+   Kontrakt rodzaju – patrz docs/history/artchecker.md, sekcja o rodzajach obiektów 2D (z gry artchecker).
    ===================================================================== */
 const KINDS={};let KIND=null;
 function registerKind(k){KINDS[k.id]=k}

@@ -179,7 +179,7 @@ function bronzeProv(q){return !q.t.prov?`<ul class="tl"><li><b>1888</b> – odle
 function bronzeCert(q){const bad=q.t.cert,iss=bad&&q.m.cert==='issuer';const rows=[['Artysta','Stanisław Rudnicki (1840–1905)'],['Tytuł','Popiersie Heleny'],['Materiał',iss?'—':'brąz patynowany'],['Wysokość',bad&&q.m.cert==='dims'?'49,5 cm':'52,0 cm'],['Masa','8,4 kg'],['Odlewnia','J. Bracławski, Warszawa'],['Data',iss?'—':'1888']];
   return`<div class="doc"><h4>CERTYFIKAT AUTENTYCZNOŚCI</h4>${rows.map(r=>`<div class="row"><b>${r[0]}:</b><span>${r[1]}</span></div>`).join('')}<div class="stamp">${iss?'Wystawił: Art-Expert24 s.c. (brak na liście rzeczoznawców)<br>Podpis: nadruk':'Wystawił: dr hab. Jan Orlicz, rzeczoznawca<br>Podpis: odręczny atrament, pieczęć tłoczona'}</div></div>`}
 /* =====================================================================
-   WARIANTY RZEŹB – każdy materiał rejestruje się w SCULPT_VARIANTS (brąz tutaj, marmur w js/modes/marble.js)
+   WARIANTY RZEŹB – każdy materiał rejestruje się w SCULPT_VARIANTS (brąz tutaj, marmur w js/render/art/exam/marble.js)
    ===================================================================== */
 const SCULPT_VARIANTS={};let SV=null;
 SCULPT_VARIANTS.sculpt={id:'sculpt',label:'Znajdź oryginał – rzeźby z brązu',noun:'rzeźba',profiles:SPROF,defs:DEF3,sets:SET3,obs:obs3,why:why3,initQ:bronzeInitQ,

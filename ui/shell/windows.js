@@ -11,7 +11,7 @@
    Which windows are open and where they stand is kept in this browser
    (gamelab.windows:<page>); the first visit opens them where the panels
    stood (data-side="left" | "right"). Styles: ui/shell/windows.css and
-   ui/style/controls.css (sliders fill gold up to their value: --fill, set here). No inline style attributes — only the CSSOM,
+   ui/style/controls.css (sliders fill in the accent colour up to their value: --fill, set here). No inline style attributes — only the CSSOM,
    so pages with a strict CSP work.
    Window or panel: the pin on a title bar docks that window in the panel on its side, and back (the toolbar switch
    Windows | Panels was removed, owner 2026-11-30). Docked or not is kept with the window's place; by default every
@@ -359,7 +359,7 @@ function stack() {
     }
   }
 }
-// a slider's gold fill up to its value (ui/style/controls.css reads --fill)
+// a slider's fill in the accent colour up to its value (ui/style/controls.css reads --fill)
 const fill = (s) => { const lo = +s.min || 0, hi = s.max === "" ? 100 : +s.max; if (hi > lo) s.style.setProperty("--fill", ((s.value - lo) / (hi - lo) * 100) + "%"); };
 const fillAll = () => document.querySelectorAll(".labWin input[type=range], .labUi input[type=range]").forEach(fill);
 function init() {

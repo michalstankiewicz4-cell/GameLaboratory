@@ -1,6 +1,6 @@
 // Akumulator: AGM — bloki 12 V w obudowie z ABS (151 × 65 × 94 mm na 7 Ah, skala z pojemności), klemy z osłonami
 // (czerwona +, czarna −), łącznik szeregowy; Li-ion / LiFePO4 — pakiet w koszulce termokurczliwej z BMS i złączem.
-// Spód w y = 0. setSoc(soc) — wskaźnik naładowania na etykiecie (kolor paska).
+// Spód w y = 0. Pasek naładowania na etykiecie jest stały (zmiany z poziomu naładowania — jeszcze nie ma).
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { DOMAIN } from '../mechkit.js';
 import { EN, mesh, port, materials, plastic, canvasTex, decal } from '../common.js';
