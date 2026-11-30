@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.121.0 — 2026-11-30 (panele jako karty, zwijane sekcje i zakładki, scena jako karta)
+
+### Zmienione
+- Panele laboratoriów (`ui/shell/windows.js`, `windows.css`; właściciel, 2026-11-30): lewy i prawy panel to karty od paska
+  narzędzi do paska informacji, z odstępem od krawędzi (`--gap`), zaokrąglonymi rogami (`--rp`) i cieniem, jak boczne
+  menu strony startowej; to, co się nie mieści, przewija się w karcie.
+- Okno w panelu to sekcja zwijana do tytułu (▴ / ▾ albo kliknięcie tytułu; zapamiętane w przeglądarce).
+- Zakładki u góry panelu, gdy po jednej stronie są 4 okna lub więcej — jedna grupa naraz: Kamera, Światło i Wydajność to
+  „Widok”, okna z tym samym `data-tab` — jedna grupa, reszta — każde okno osobno (np. edytor sceny: Właściwości · Lekarz
+  sceny · Widok; laboratorium mechaniki: Opis · Warsztat · Przedmioty · Ustawienia · Element).
+- Scena (strony z `body.viewFits` — edytor i laboratoria 3D) to karta w tym samym stylu: między panelami, a bez paneli
+  (okna pływające) — na całą szerokość. Przypięta konsola — też karta, między panelami.
+- Przełączniki **Środek | Całość** i **Okna | Panele** usunięte: środek dopasowuje się do paneli, a pojedyncze okno
+  odpina i przypina pinezka na jego pasku. Okna, które stary przełącznik zostawił pływające, wracają raz do paneli.
+- Telefon w pionie bez zmian (podgląd na całą szerokość, szuflada okien).
+- Doktor modeli 1.14.1: scena w karcie między panelami jak w laboratoriach (`body.viewFits`, rozmiar z `LabView.size()`;
+  wcześniej rysował na całym oknie, a w odstępach przy panelach było widać jego tło).
+
 ## Program 0.120.1 — 2026-11-30 (czysta podmiana materiału w scenie)
 
 ### Zmienione

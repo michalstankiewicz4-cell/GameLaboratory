@@ -245,7 +245,8 @@ async function runAll(keep) {
 }
 
 /* ---------------- loop ---------------- */
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+// the scene is a card in the free middle between the panels (body.viewFits, ui/shell/windows.js — LabView.size())
+function resize() { const v = window.LabView ? window.LabView.size() : { w: innerWidth, h: innerHeight }; renderer.setSize(v.w, v.h, false); camera.aspect = v.w / v.h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 function frame() {
   const c = Math.cos(orbit.pitch);

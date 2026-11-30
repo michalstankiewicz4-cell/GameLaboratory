@@ -62,6 +62,8 @@
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;   /* numbers */
   --r:14px;                /* windows, cards */
   --r2:9px;                /* buttons, fields */
+  --rp:16px;               /* the side panels and the scene's card (ui/shell/windows.css) */
+  --gap:10px;              /* between the side panels, the scene's card and the bars */
   --menuH:32px;            /* the menu bar (ui/shell/menubar.js) */
   --barH:44px;             /* the bar under it (ui/shell/bars.css) */
   --footH:34px;            /* the bottom bar */

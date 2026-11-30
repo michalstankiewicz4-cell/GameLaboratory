@@ -20,28 +20,49 @@
 .labWinPin{width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--dim);font:14px var(--font);cursor:pointer}
 .labWinPin:hover{background:var(--field);color:var(--accent)}
 .labWin.docked .labWinPin{color:var(--accent)}
-/* the side panels (window or panel: ui/shell/windows.js): real panels flush with the edges, between the bars;
-   a docked window is a section of the panel (its title a heading, a thin line under it), the panel scrolls */
-.labDock{position:fixed;z-index:19;top:calc(var(--menuH) + var(--barH));bottom:var(--footH);width:var(--dockL,330px);
-  display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;background:var(--menuBg)}
-.labDock.left{left:0;border-right:1px solid var(--line);animation:labDockInL .22s cubic-bezier(.2,.7,.3,1)}
-.labDock.right{right:0;width:var(--dockR,300px);border-left:1px solid var(--line);animation:labDockInR .22s cubic-bezier(.2,.7,.3,1)}
-body.lmNoBar .labDock{top:var(--menuH)}
+/* fold (▴ / ▾): only in a panel, where a window is a section that folds to its title */
+.labWinFold{display:none;width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--dim);font:12px var(--font);cursor:pointer}
+.labWinFold:hover{background:var(--field);color:var(--accent)}
+.labWin.docked .labWinFold{display:block}
+.labWin.docked.folded > .labWinBody{display:none}
+.labWin.docked .labWinHead{cursor:pointer}
+.labWin.docked .labWinHead:hover .labWinTitle{color:var(--head)}
+/* the side panels (window or panel: ui/shell/windows.js; owner, 2026-11-30): two cards from the toolbar to the info bar,
+   a gap from the edges (--gap), rounded corners (--rp), a soft shadow; a docked window is a section of the card (its
+   title a heading that folds it, a thin line under it), the card scrolls; tabs at its top when the side has many windows */
+.labDock{position:fixed;z-index:19;top:calc(var(--menuH) + var(--barH) + var(--gap));bottom:calc(var(--footH) + var(--gap));width:var(--dockL,330px);
+  box-sizing:border-box;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--rp);box-shadow:var(--shadow)}
+.labDock::-webkit-scrollbar-track{margin-block:14px}
+.labDock.left{left:var(--gap);animation:labDockInL .22s cubic-bezier(.2,.7,.3,1)}
+.labDock.right{right:var(--gap);width:var(--dockR,300px);animation:labDockInR .22s cubic-bezier(.2,.7,.3,1)}
+body.lmNoBar .labDock{top:calc(var(--menuH) + var(--gap))}
+/* tabs at the top of a panel (one group of windows at a time), staying in place while the panel scrolls */
+.labDockTabs{position:sticky;top:0;z-index:2;flex:none;display:flex;flex-wrap:wrap;gap:4px;padding:8px 8px 7px;background:var(--card);
+  border-bottom:1px solid var(--line)}
+.labDockTabs[hidden]{display:none}
+.labDockTabs > button{flex:none;height:28px;padding:0 11px;border:1px solid transparent;border-radius:var(--r2);background:none;color:var(--dim);
+  font:600 12px var(--font);white-space:nowrap;cursor:pointer}
+.labDockTabs > button:hover{color:var(--head)}
+.labDockTabs > button.on{border-color:var(--line);background:var(--field);color:var(--accent)}
+.labDock .labWin.tabOff{display:none}
 /* the grip on a panel's inner edge: drag to resize (ui/shell/windows.js), a thin accent line under the pointer */
-.labDockGrip{position:fixed;z-index:22;top:calc(var(--menuH) + var(--barH));bottom:var(--footH);width:7px;cursor:ew-resize;touch-action:none}
+.labDockGrip{position:fixed;z-index:22;top:calc(var(--menuH) + var(--barH) + var(--gap) + var(--rp));bottom:calc(var(--footH) + var(--gap) + var(--rp));width:7px;
+  cursor:ew-resize;touch-action:none}
 .labDockGrip.left{left:calc(var(--viewL,0px) - 4px)}
 .labDockGrip.right{right:calc(var(--viewR,0px) - 4px)}
 .labDockGrip[hidden]{display:none}
 .labDockGrip::after{content:"";position:absolute;top:0;bottom:0;inset-inline-start:3px;width:1px;background:transparent;transition:background .15s}
 .labDockGrip:hover::after,.labDockGrip.on::after{background:var(--accent)}
-body.lmNoBar .labDockGrip{top:var(--menuH)}
-body.lmNoFoot .labDockGrip{bottom:0}
+body.lmNoBar .labDockGrip{top:calc(var(--menuH) + var(--gap) + var(--rp))}
+body.lmNoFoot .labDockGrip{bottom:calc(var(--gap) + var(--rp))}
 body.lmResizing{cursor:ew-resize;user-select:none}
 body.lmResizing :is(#view, .labDock){pointer-events:none}
-body.lmNoFoot .labDock{bottom:0}
+body.lmNoFoot .labDock{bottom:var(--gap)}
 .labDock:not(:has(> .labWin:not([hidden]))),.labDock.noWins{display:none}
 .labWin.docked{position:static;flex:none;width:auto;max-width:none;max-height:none;background:none;border:0;border-bottom:1px solid var(--line);
   border-radius:0;box-shadow:none;backdrop-filter:none;transform:none;animation:none}
+.labDock > .labWin.docked:last-child{border-bottom:0}
 .labWin.docked .labWinHead{cursor:default;border-bottom:0;height:32px}
 .labWin.docked > .labWinBody{overflow:visible;padding-top:4px}
 /* the lab's panel inside: no longer placed on its own */
@@ -56,16 +77,17 @@ body.lmNoFoot .labDock{bottom:0}
 .labWin:has(> :is(.idle, .labIdle)){opacity:.18}
 .labWin > :is(.idle, .labIdle){opacity:1}
 .labWin > .labIdle, .labWin > .labIdle *{pointer-events:auto !important}
-/* a page that fits its 3D view into the free middle (body.viewFits: the scene editor) */
-/* Full: the whole space between the toolbar and the info bar; Middle (default): also between the panels and the console */
+/* a page that fits its 3D view into the free middle (body.viewFits; owner, 2026-11-30): the scene is a card like the
+   panels — a gap from the bars, the panels and the console, rounded corners; across the whole width when no panel is
+   docked (floating windows). .viewLayer: a page's overlay drawn over the view (labels, dimension lines) — the same box */
 body.viewFits #view > canvas{display:block;width:100%;height:100%}
-/* .viewLayer: a page's overlay drawn over the view (labels, dimension lines) — the same box as #view */
-body.viewFits :is(#view, .viewLayer){top:calc(var(--menuH) + var(--barH));bottom:var(--footH);left:0;right:0;width:auto;height:auto}
-body.viewFits .viewLayer{overflow:hidden}
-body.viewFits.lmNoBar :is(#view, .viewLayer){top:var(--menuH)}
-body.viewFits.lmNoFoot :is(#view, .viewLayer){bottom:0}
-body.viewFits:not(.vfFull) :is(#view, .viewLayer){left:var(--viewL,0px);right:var(--viewR,0px);bottom:calc(var(--footH) + var(--viewB,0px))}
-body.viewFits.lmNoFoot:not(.vfFull) :is(#view, .viewLayer){bottom:var(--viewB,0px)}
+body.viewFits :is(#view, .viewLayer){top:calc(var(--menuH) + var(--barH) + var(--gap));bottom:calc(var(--footH) + var(--gap) + var(--viewB,0px));
+  left:calc(var(--viewL,0px) + var(--gap));right:calc(var(--viewR,0px) + var(--gap));width:auto;height:auto;border-radius:var(--rp);overflow:hidden}
+body.viewFits #view{box-shadow:var(--shadow)}
+body.viewFits.lmNoBar :is(#view, .viewLayer){top:calc(var(--menuH) + var(--gap))}
+body.viewFits.lmNoFoot :is(#view, .viewLayer){bottom:calc(var(--gap) + var(--viewB,0px))}
+/* a narrow screen: the view across the whole width, flush with the bars and the drawer (no card) */
+body.lmNarrow{--gap:0px;--rp:0px}
 /* a narrow screen (a phone upright, body.lmNarrow — ui/shell/windows.js): the view on top across the whole width, every
    window in one drawer at the bottom — a row of tabs (one window at a time) and a button sliding it up and down */
 .labDrawer{display:none}
@@ -88,5 +110,5 @@ body.lmNarrow .labDrawer.open{height:min(52vh, calc(100vh - var(--menuH) - var(-
 .labDrawer:not(.open) .labDrawerBody{display:none}
 .labDrawer .labWin:not(.drSel){display:none}
 .labDrawer .labWin .labWinHead{display:none}
-body.lmNarrow :is(.labDock, .labDockGrip, .winSeg, .fitSeg){display:none !important}
+body.lmNarrow :is(.labDock, .labDockGrip){display:none !important}
 body.lmNarrow .labWin:not(.docked){width:calc(100vw - 16px)}

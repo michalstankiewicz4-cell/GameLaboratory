@@ -13,16 +13,21 @@
    stood (data-side="left" | "right"). Styles: ui/shell/windows.css and
    ui/style/controls.css (sliders fill gold up to their value: --fill, set here). No inline style attributes — only the CSSOM,
    so pages with a strict CSP work.
-   Window or panel: the pin on a title bar docks that window in the panel on its side (a column between the bars,
-   one window under another, scrolled), and back; the toolbar switch Windows | Panels does it for all of them.
-   Docked or not is kept with the window's place; by default every window is docked (Panels) until it is undocked. Panels (all docked): real panels flush with the edges, the console
-   (ui/shell/console.js) docked at the bottom between them, body.lmPanels; the free middle is published as --viewL,
-   --viewR, --viewB on <html> and through window.LabView (a page with body.viewFits puts its #view there and sizes its
-   renderer from it — the scene editor; other pages keep the view full size, under the panels). Such a page also gets
-   a second toolbar switch, Middle | Full: the view in the free middle, or the whole space between the toolbar and the
-   info bar, under the panels (body.vfFull; gamelab.viewfit, the same on every page). LabView.size() gives the view's
-   box ({ w, h, x, y }); when #view changes size the page gets a "resize" event, so a lab sizes its renderer from
-   LabView.size() in its usual resize handler and turns pointer coordinates into the view's (x, y).
+   Window or panel: the pin on a title bar docks that window in the panel on its side, and back (the toolbar switch
+   Windows | Panels was removed, owner 2026-11-30). Docked or not is kept with the window's place; by default every
+   window is docked (Panels) until it is undocked.
+   Panels (owner, 2026-11-30): two cards, left and right, from the toolbar to the info bar with a gap (--gap) and
+   rounded corners (--rp); what does not fit scrolls inside the card. A docked window is a section of its panel that
+   folds to its title (▴ / ▾, a click on the title too; kept in this browser). When a side has TAB_MIN windows or more,
+   tabs at the top of its panel show one group at a time: windows with the same data-tab (Polish data-tab-pl) make one
+   group, Camera, Light and Performance one group "View", every other window a group of its own. The console
+   (ui/shell/console.js) docks at the bottom between the panels, body.lmPanels; the free middle is published as
+   --viewL, --viewR, --viewB on <html> (the panels' outer edges with their gap; the console with its gap) and through
+   window.LabView. A page with body.viewFits puts its #view there as a card of the same style — between the panels,
+   or across the whole width when there are none (floating windows) — and sizes its renderer from it; other pages keep
+   the view full size, under the panels. LabView.size() gives the view's box ({ w, h, x, y }); when #view changes size
+   the page gets a "resize" event, so a lab sizes its renderer from LabView.size() in its usual resize handler and turns
+   pointer coordinates into the view's (x, y).
    A narrow screen (a phone upright, up to 640 px wide; body.lmNarrow): the view stays on top across the whole width,
    every window goes into one drawer at the bottom — a row of tabs (one window at a time) and a button that slides the
    drawer up (about half the screen) and down (only the tabs); the windows' own docking and places are kept for wider
@@ -35,12 +40,19 @@ const lang = () => (window.LabMenu && window.LabMenu.LANG) || "en";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked: lasts this visit */ } };
 const state = load(), wins = [];
+// the switch Windows | Panels is gone (2026-11-30): windows it left floating go back into the panels once
+if (state.__v !== 2) { for (const k in state) if (state[k] && typeof state[k] === "object") delete state[k].docked; state.__v = 2; save(); }
 let zTop = 20;
 const PL = () => lang() === "pl";
 // the two panels windows dock into (created on the first docking)
-const docks = {}, grips = {};
+const docks = {}, grips = {}, tabBars = {}, tabKeys = {};
+const GAP = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 0;
 function dock(side) {
-  if (!docks[side]) { const d = document.createElement("div"); d.className = "labDock " + side; document.body.appendChild(d); docks[side] = d; grip(side); }
+  if (!docks[side]) {
+    const d = document.createElement("div"); d.className = "labDock " + side;
+    const t = document.createElement("div"); t.className = "labDockTabs"; t.setAttribute("role", "tablist"); t.hidden = true;
+    d.appendChild(t); document.body.appendChild(d); docks[side] = d; tabBars[side] = t; grip(side);
+  }
   return docks[side];
 }
 
@@ -65,16 +77,20 @@ function make(body) {
   const title = document.createElement("span"); title.className = "labWinTitle";
   const close = document.createElement("button"); close.type = "button"; close.className = "labWinClose"; close.textContent = "✕";
   const pin = document.createElement("button"); pin.type = "button"; pin.className = "labWinPin"; pin.textContent = side === "right" ? "⇥" : "⇤";
-  head.append(title, pin, close);
+  const fold = document.createElement("button"); fold.type = "button"; fold.className = "labWinFold";
+  head.append(title, fold, pin, close);
   body.classList.add("labWinBody");
   body.parentNode.insertBefore(el, body);
   el.append(head, body);
   const heading = () => { const h = body.querySelector("h3, .secHd"); return h && h.textContent.trim(); };
-  const w = { id, el, body, side, pin, open: true, docked: false, title: () => (lang() === "pl" && body.dataset.titlePl) || body.dataset.title || heading() || id };
+  const w = { id, el, body, side, pin, fold, open: true, docked: false, title: () => (lang() === "pl" && body.dataset.titlePl) || body.dataset.title || heading() || id };
   title.textContent = w.title();
   close.title = lang() === "pl" ? "Zamknij (OPCJE → Okna otwiera je znowu)" : "Close (OPTIONS → Windows opens it again)";
   close.addEventListener("click", () => show(w, false));
   pin.addEventListener("click", () => { setDocked(w, !w.docked); syncSwitch(); });
+  fold.addEventListener("click", () => setFolded(w, !w.folded));
+  // a section of a panel: a click on its title folds it too
+  head.addEventListener("click", (e) => { if (w.docked && e.target !== close && e.target !== pin && e.target !== fold) setFolded(w, !w.folded); });
   el.addEventListener("pointerdown", () => front(w));
   // drag by the title bar
   head.addEventListener("pointerdown", (e) => {
@@ -95,11 +111,20 @@ function make(body) {
   if (s.x != null) place(w, s.x, s.y);
   else { w.fresh = side; el.style.top = TOP + "px"; if (side === "right") { el.style.right = "12px"; el.style.left = "auto"; } else el.style.left = "12px"; }
   w.open = s.open !== false; el.hidden = !w.open;
+  setFolded(w, !!s.folded, true);
   w.home = { parent: el.parentNode, next: el.nextSibling };      // where it goes back when it floats again
   wins.push(w);
   if (s.docked !== false) setDocked(w, true, true);   // domyślnie panele: okno pływa, tylko gdy je odpięto (docked: false)
   pinTitle(w);
   return w;
+}
+// a section folded to its title (only in a panel; a floating window always shows its body)
+function setFolded(w, on, quiet) {
+  w.folded = on; w.el.classList.toggle("folded", on);
+  w.fold.textContent = on ? "▾" : "▴";
+  w.fold.title = on ? (PL() ? "Rozwiń" : "Unfold") : (PL() ? "Zwiń" : "Fold");
+  w.fold.setAttribute("aria-expanded", on ? "false" : "true");
+  if (!quiet) { (state[w.id] = state[w.id] || {}).folded = on; save(); }
 }
 function pinTitle(w) {
   w.pin.title = w.docked ? (PL() ? "Odepnij: okno pływające" : "Undock: a floating window")
@@ -138,7 +163,7 @@ function grip(side) {
   g.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add("on"); document.body.classList.add("lmResizing");
-    const move = (ev) => { setDockW(side, side === "left" ? ev.clientX : innerWidth - ev.clientX); layoutView(); };
+    const move = (ev) => { setDockW(side, (side === "left" ? ev.clientX : innerWidth - ev.clientX) - GAP()); layoutView(); };
     const end = () => {
       g.classList.remove("on"); document.body.classList.remove("lmResizing");
       g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", end); g.removeEventListener("pointercancel", end);
@@ -206,20 +231,53 @@ function applyNarrow() {
   drKey = ""; syncSwitch();
 }
 
+// tabs at the top of a panel: when a side has TAB_MIN windows or more, one group at a time (the chosen one kept in this
+// browser); rebuilt only on a change — the classes set here would wake the MutationObserver (init) again
+const TAB_MIN = 4, VIEW_STD = ["camera", "light", "perf"];
+function groupOf(w) {
+  const b = w.body.dataset;
+  if (b.tab) return { key: "t:" + b.tab, label: (PL() && b.tabPl) || b.tab };
+  if (VIEW_STD.includes(b.std)) return { key: "view", label: PL() ? "Widok" : "View" };
+  return { key: "w:" + w.id, label: w.title() };
+}
+function dockTabs(side) {
+  const d = docks[side], bar = tabBars[side]; if (!d) return;
+  const vis = wins.filter((w) => w.docked && w.el.parentNode === d && shown(w));
+  const groups = [];
+  for (const w of vis) { const g = groupOf(w); let x = groups.find((q) => q.key === g.key); if (!x) groups.push(x = { ...g, wins: [] }); x.wins.push(w); }
+  const on = vis.length >= TAB_MIN && groups.length > 1, sk = "__tab:" + side;
+  let sel = (state[sk] || {}).key;
+  if (!groups.some((g) => g.key === sel)) sel = groups.length ? groups[0].key : null;
+  const key = on + "#" + groups.map((g) => g.key + "=" + g.label + ":" + g.wins.map((w) => w.id).join(",")).join("|") + "#" + sel;
+  if (key === tabKeys[side]) return; tabKeys[side] = key;
+  if (bar.hidden === on) bar.hidden = !on;
+  d.classList.toggle("tabbed", on);
+  for (const w of wins) if (w.el.parentNode === d) w.el.classList.toggle("tabOff", on && !groups.find((g) => g.key === sel).wins.includes(w));
+  bar.replaceChildren(...(on ? groups.map((g) => {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = g.label;
+    b.className = g.key === sel ? "on" : ""; b.setAttribute("aria-selected", g.key === sel ? "true" : "false");
+    b.addEventListener("click", () => { state[sk] = { key: g.key }; save(); tabKeys[side] = ""; dockTabs(side); d.scrollTop = 0; });
+    return b;
+  }) : []));
+}
+
 // the free middle between the panels (and the console under it): CSS variables and LabView for the pages that fit their view
-const viewSubs = new Set();
+const viewSubs = new Set(), watched = new WeakSet();
 let viewKey = "";
 function layoutView() {
   // a dock whose windows are all hidden (H — .hidden-panel on the panel inside, or a panel the page hid itself; CSS :has
   // cannot nest) goes away, so the
   // view takes its place
   for (const d of Object.values(docks)) d.classList.toggle("noWins", ![...d.children].some((w) => w.classList.contains("labWin") && !w.hidden && !w.querySelector(":scope > .hidden-panel, :scope > .panel[hidden]")));
-  const vis = (side) => { const d = docks[side]; return d && getComputedStyle(d).display !== "none" ? d.getBoundingClientRect().width : 0; };
+  for (const side in docks) dockTabs(side);
+  // a panel takes its width and the gap before it (the panels float with a gap from the window's edge)
+  const G = GAP(), vis = (side) => { const d = docks[side]; return d && getComputedStyle(d).display !== "none" ? d.getBoundingClientRect().width + G : 0; };
   const con = document.querySelector(".labConsole.lcDocked:not([hidden])");
+  if (con && window.ResizeObserver && !watched.has(con)) { watched.add(con); new ResizeObserver(() => layoutView()).observe(con); }   // the console settles its height after docking
   const nar = narrow() && drawer;
   if (nar) drawerTabs();
   const DH = nar ? Math.round(drawer.getBoundingClientRect().height) : 0;
-  const L = nar ? 0 : Math.round(vis("left")), R = nar ? 0 : Math.round(vis("right")), B = (con ? Math.round(con.getBoundingClientRect().height) : 0) + DH;
+  const L = nar ? 0 : Math.round(vis("left")), R = nar ? 0 : Math.round(vis("right")), B = (con ? con.offsetHeight + (nar ? 0 : G) : 0) + DH;   // offsetHeight: without the opening animation's scale
   document.documentElement.style.setProperty("--drawerH", DH + "px");
   // only on a change: setting hidden again is still a mutation, and the MutationObserver (init) would call this again
   for (const side in grips) { const h = !(side === "left" ? L : R); if (grips[side].hidden !== h) grips[side].hidden = h; }
@@ -240,7 +298,7 @@ window.LabView = {
     return { w: innerWidth, h: innerHeight, x: 0, y: 0 };
   },
 };
-// a viewFits page: when its #view changes size (panels docked, console, Middle | Full, bars) the page hears "resize",
+// a viewFits page: when its #view changes size (panels docked, console, bars) the page hears "resize",
 // the same event as a window resize, so every lab's own resize code follows the view
 let viewSeen = "";
 function watchView() {
@@ -254,49 +312,12 @@ function watchView() {
   // once everything has loaded (the labs' modules too), every page sizes itself to the view
   addEventListener("load", () => requestAnimationFrame(() => dispatchEvent(new Event("resize"))));
 }
-// the toolbar switch: Windows | Panels (all at once); neither lit when they are mixed
-let sw = null;
+// body.lmPanels: every window docked (the console docks too, unless its own pin says otherwise)
 function syncSwitch() {
   const n = wins.filter((w) => w.docked).length;
   document.body.classList.toggle("lmPanels", wins.length > 0 && n === wins.length);
   layoutView();
-  if (!sw) return;
-  sw.querySelector('[data-v="win"]').classList.toggle("on", n === 0);
-  sw.querySelector('[data-v="dock"]').classList.toggle("on", n === wins.length);
 }
-function toolbarSwitch() {
-  const bar = document.querySelector("body > .bar"); if (!bar || !wins.length || bar.querySelector(".winSeg")) return;
-  sw = document.createElement("div"); sw.className = "seg winSeg"; sw.setAttribute("role", "group");
-  sw.setAttribute("aria-label", PL() ? "Okna albo panele" : "Windows or panels");
-  [["win", PL() ? "Okna" : "Windows", PL() ? "Wszystkie okna pływające" : "All windows floating"],
-   ["dock", PL() ? "Panele" : "Panels", PL() ? "Wszystkie okna w panelach po bokach" : "All windows docked in the side panels"]].forEach(([v, label, tip]) => {
-    const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = label; b.title = tip;
-    b.addEventListener("click", () => { wins.forEach((w) => { if (w.docked !== (v === "dock")) setDocked(w, v === "dock"); }); syncSwitch(); dispatchEvent(new Event("labwindows:layout")); });
-    sw.appendChild(b);
-  });
-  const sp = bar.querySelector(":scope > .sp"); bar.insertBefore(sw, sp ? sp.nextSibling : null);
-  syncSwitch();
-  if (document.body.classList.contains("viewFits")) fitSwitch(bar, sw);
-}
-// the view: in the free middle between the panels, or the whole space between the bars (pages with body.viewFits)
-const FIT_KEY = "gamelab.viewfit";
-function fitSwitch(bar, before) {
-  let full = false; try { full = localStorage.getItem(FIT_KEY) === "full"; } catch (e) { /* storage blocked */ }
-  const seg = document.createElement("div"); seg.className = "seg fitSeg"; seg.setAttribute("role", "group");
-  seg.setAttribute("aria-label", PL() ? "Widok sceny" : "Scene view");
-  const set = (f) => {
-    full = f; document.body.classList.toggle("vfFull", full);
-    seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", (b.dataset.v === "full") === full));
-    try { localStorage.setItem(FIT_KEY, full ? "full" : "middle"); } catch (e) { /* storage blocked */ }
-  };
-  [["middle", PL() ? "Środek" : "Middle", PL() ? "Scena w wolnym środku, między panelami i konsolą" : "The scene in the free middle, between the panels and the console"],
-   ["full", PL() ? "Całość" : "Full", PL() ? "Scena na całej przestrzeni od paska narzędzi do paska informacji, pod panelami" : "The scene on the whole space from the toolbar to the info bar, under the panels"]].forEach(([v, label, tip]) => {
-    const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = label; b.title = tip;
-    b.addEventListener("click", () => set(v === "full")); seg.appendChild(b);
-  });
-  bar.insertBefore(seg, before); set(full);
-}
-
 // windows with no remembered place: one under another on their side (the page's order); when a column is full, the
 // next ones start a new column beside it (towards the middle), so they do not cover each other
 function stack() {
@@ -320,7 +341,6 @@ const fill = (s) => { const lo = +s.min || 0, hi = s.max === "" ? 100 : +s.max; 
 const fillAll = () => document.querySelectorAll(".labWin input[type=range], .labUi input[type=range]").forEach(fill);
 function init() {
   document.querySelectorAll("[data-window]").forEach(make);
-  toolbarSwitch();
   syncSwitch();
   if (narrow()) applyNarrow();
   NARROW.addEventListener("change", applyNarrow);

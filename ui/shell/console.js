@@ -168,10 +168,8 @@ function build() {
   };
   const show = (on) => { st.open = on; win.hidden = !on; btn.classList.toggle("on", on); save(); dispatchEvent(new CustomEvent("labconsole:show", { detail: on })); if (on) { place(); if (st.tab === "log") render(); else if (onShow[st.tab]) onShow[st.tab](); } if (window.LabView) window.LabView.update(); };
   // window or panel: docked at the bottom between the side panels, or floating. Its own pin (st.dock: true / false);
-  // without a choice it follows the toolbar switch Windows | Panels (ui/shell/windows.js, body.lmPanels); a click on that
-  // switch (event "labwindows:layout") clears the choice
+  // without a choice it docks when the lab's windows are in the panels (ui/shell/windows.js, body.lmPanels)
   const docked = () => (st.dock == null ? document.body.classList.contains("lmPanels") : st.dock);
-  addEventListener("labwindows:layout", () => { st.dock = null; save(); dockState(); });
   const dockState = () => {
     const d = docked(); win.classList.toggle("lcDocked", d);
     pin.textContent = d ? "⤒" : "⤓";
