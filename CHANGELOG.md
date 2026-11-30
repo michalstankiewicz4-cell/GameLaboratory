@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.131.0 — 2026-11-30 (okna laboratoriów po polsku, część 5: UI i dźwięk)
+
+### Nowe
+- Słowniki polskie: UI gry 1.7.5, drzewek 1.1.2, muzyki 1.4.2, efektów dźwiękowych 1.3.2, mowy 1.0.3. Tytuły nastrojów i piosenek, przykładowe kwestie głosów i nazwy czcionek zostają.
+- `ui/shell/i18n.js` nie tłumaczy UI gry (`.gui`, `js/gameui/`): jego teksty są w definicji UI, w jej własnych językach.
+- Laboratoria języka i obrazów są pisane po polsku — `<html data-own-pl>` (tłumacz się nie ładuje).
+
 ## Program 0.130.1 — 2026-11-30 (laboratorium sztuki po polsku: poprawka)
 
 ### Poprawione

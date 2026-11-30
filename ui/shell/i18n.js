@@ -3,13 +3,14 @@
    the info bar, overlays — from dictionaries: ui/i18n/pl/common.js (words shared by the labs) and
    ui/i18n/pl/<page path>.js (the page's own, e.g. ui/i18n/pl/labs/look.js; listed in PAGES below).
    Loaded by the menu bar (ui/shell/menubar.js) only in Polish, on pages without their own Polish (<html data-own-pl>:
-   mechanics, chemistry, building materials, interiors, the scene editor — they translate themselves).
+   mechanics, chemistry, building materials, interiors, the scene editor, the game page; the language and image labs are
+   written in Polish).
 
    How a text is found (tr): the whole text (also with the first letter in the other case, without a trailing ":" or
    "…"); a list "a · b · c" or "a → b" — part by part; a label with a value ("Speed 12 km/h", "Seed: 42") — the label; then
    fragments — only from entries added as fragments (add(dict, { frag: true })), longest first, at word boundaries.
    Leading and trailing spaces stay. Texts the lab writes later (status lines, rebuilt windows) are translated as they
-   appear (MutationObserver). Left alone: the menu bar and its dialogs, the console, text fields, code, canvas, SVG,
+   appear (MutationObserver). Left alone: the menu bar and its dialogs, the console, a game's own UI (.gui), text fields, code, canvas, SVG,
    anything inside [translate="no"] or [data-no-pl].
 
    window.LabPL: add(dict, { frag }), tr(text) — for scripts that draw text themselves (canvas labels…),
@@ -22,7 +23,8 @@
   const PAGES = new Set(["labs/vehicles-space", "labs/vehicles-water", "labs/vehicles-land", "labs/bodies", "labs/systems", "labs/scale", "labs/buildings",
     "labs/water", "labs/land", "labs/caves", "labs/surface", "labs/look", "labs/filters", "labs/structures", "labs/city", "labs/streets", "labs/plants", "labs/rocks", "labs/items",
     "labs/life", "labs/creator", "labs/human", "labs/gear", "labs/morgue", "labs/zombies", "labs/walkers",
-    "labs/materials", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land"]);
+    "labs/materials", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land",
+    "labs/gameui", "labs/trees", "labs/sound", "labs/sound-effects", "labs/sound-speech"]);
   const exact = new Map(), frags = new Map(), cache = new Map(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
   let fragRx = null;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -54,7 +56,8 @@
 
   /* ---------------- the page ---------------- */
   // areas left alone; text nodes also skip what is not shown as text
-  const AREA = "#labMenu, #lmDialog, #labConsole, .labConsole, code, pre, .mono, canvas, svg, [translate='no'], [data-no-pl]";
+  // .gui — a game's own UI (js/gameui/: its texts are the UI definition's, in its own languages)
+  const AREA = "#labMenu, #lmDialog, #labConsole, .labConsole, .gui, code, pre, .mono, canvas, svg, [translate='no'], [data-no-pl]";
   const NOTEXT = AREA + ", script, style, textarea";
   const ATTRS = ["title", "placeholder", "aria-label"];
   // node → { src, out, gen }: the text the page wrote (src), what this script put there (out) and the dictionaries it
