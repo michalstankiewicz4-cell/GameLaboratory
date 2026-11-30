@@ -65,6 +65,7 @@ function place(w, x, y) { w.el.style.left = x + "px"; w.el.style.top = y + "px";
 function front(w) { w.el.style.zIndex = ++zTop; }
 function show(w, open) {
   w.open = open; w.el.hidden = !open;
+  if (open) reveal(w);
   if (narrow() && open) { drSel = w.id; drawerOpen(true); }
   if (open && !w.docked) { front(w); requestAnimationFrame(() => clamp(w)); }
   (state[w.id] = state[w.id] || {}).open = open; save();
@@ -255,6 +256,13 @@ function groupOf(w) {
   if (VIEW_STD.includes(b.std)) return { key: "view", label: PL() ? "Widok" : "View" };
   return { key: "w:" + w.id, label: w.title() };
 }
+// a docked window opened from OPTIONS → Windows (or the API) comes into sight: its panel switches to its tab, unfolded
+function reveal(w) {
+  if (!w.docked || !w.el.parentNode || !w.el.parentNode.classList.contains("labDock")) return;
+  const side = w.side; state["__tab:" + side] = { key: groupOf(w).key }; save(); tabKeys[side] = "";
+  if (w.folded) setFolded(w, false);
+  dockTabs(side); requestAnimationFrame(() => w.el.scrollIntoView({ block: "nearest" }));
+}
 function dockTabs(side) {
   const d = docks[side], bar = tabBars[side]; if (!d) return;
   const vis = wins.filter((w) => w.docked && w.el.parentNode === d && shown(w));
@@ -378,7 +386,8 @@ function init() {
 }
 window.LabWindows = {
   list: () => wins.map((w) => ({ id: w.id, title: w.title, open: w.open })),
-  toggle: (id) => { const w = wins.find((x) => x.id === id); if (w) show(w, !w.open); },
+  // open but behind another tab: brought into sight, not closed
+  toggle: (id) => { const w = wins.find((x) => x.id === id); if (!w) return; if (w.open && w.el.classList.contains("tabOff")) reveal(w); else show(w, !w.open); },
   show: (id, open = true) => { const w = wins.find((x) => x.id === id); if (w) show(w, open); },
   dock: (id, on = true) => { const w = wins.find((x) => x.id === id); if (w) { setDocked(w, on); syncSwitch(); } },
 };

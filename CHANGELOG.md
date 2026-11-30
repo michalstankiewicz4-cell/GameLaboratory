@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.121.3 — 2026-11-30 (okno z menu wychodzi spod zakładki)
+
+### Poprawione
+- OPCJE → Okna: okno otwarte, ale schowane w innej zakładce panelu, po kliknięciu wychodzi na wierzch (panel przełącza się
+  na jego zakładkę, rozwija je i przewija do niego); wcześniej kliknięcie je zamykało. Tak samo `LabWindows.show` i
+  `LabWindows.toggle`.
+
 ## Laboratoria: porządek w nazwach i sekcjach — 2026-11-30
 
 ### Zmienione
