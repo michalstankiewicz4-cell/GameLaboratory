@@ -9,7 +9,7 @@
   labs: {
     "labs/vehicles-space.html": "1.11.3",
     "labs/bodies.html": "1.5.6",
-    "labs/systems.html": "1.5.4",
+    "labs/systems.html": "1.5.5",
     "labs/scale.html": "1.1.11",
     "labs/surface.html": "1.4.5",
     "labs/buildings.html": "1.5.1",

@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Laboratorium układów 1.5.5 — 2026-12-01
+
+### Poprawione
+- Uchwyty odległości (pomarańczowe romby) stały z boku zamiast na linijce: warstwa uchwytów (`#handles`) nie miała
+  klasy `.viewLayer`, więc liczyła się od rogu okna, a nie od widoku między panelami. Teraz leży w tym samym pudełku co
+  widok i napisy.
+
 ## Program 0.135.0 — 2026-11-30 (moduły bazy na MatKit)
 
 ### Zmienione
