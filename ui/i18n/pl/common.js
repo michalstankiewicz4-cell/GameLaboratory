@@ -87,7 +87,14 @@ window.LabPL.add({
   "Aluminium can": "Puszka aluminiowa", "Small ingot": "Mała sztabka", "Ingot": "Sztabka", "Fence with a gate": "Płot z bramą", "Casting line": "Linia odlewnicza",
   "Paper furnace": "Piec na papier", "Can crusher": "Zgniatarka puszek", "Induction furnace": "Piec indukcyjny", "Platform": "Plac", "Metal crusher": "Zgniatarka metalu",
   "Buyback point": "Skup", "Reconstruction": "Rekonstrukcja",
+  // quality and cost (look, filters, water)
+  "Quality": "Jakość", "Shadows": "Cienie", "Anti-aliasing (MSAA)": "Wygładzanie krawędzi (MSAA)", "Render scale": "Skala renderowania", "Automatic resolution (keeps ~60 fps)": "Samoczynna rozdzielczość (trzyma ok. 60 kl./s)",
+  "Measure the cost of each effect": "Zmierz koszt każdego efektu", "Cost of each effect": "Koszt każdego efektu", "Measure": "Zmierz", "Medium": "Średnio", "clean": "czysty",
+  "Per-pixel wave normals": "Normalne fal na piksel", "Ship shadows": "Cienie okrętu", "Water mesh": "Siatka wody", "Water triangles": "Trójkąty wody", "Waves": "Fale", "Terrain grid": "Siatka terenu",
+  "Altitude": "Wysokość", "Ground tiles loaded": "Wczytane kafle gruntu", "Camera": "Kamera",
   // loading, the Space labs' statistics (LabKit)
+  "generating…": "generowanie…", "building…": "budowanie…", "Building the scene…": "Budowanie sceny…", "Generating the cave…": "Generowanie jaskini…", "Carving the passages and chambers": "Drążenie korytarzy i komór",
+  "Generating the planet…": "Generowanie planety…",
   "Ready": "Gotowe", "Build time": "Czas budowy", "Building the vessel…": "Budowanie jednostki…", "Building the vehicles…": "Budowanie pojazdów…",
   "Building the row of objects…": "Budowanie rzędu obiektów…", "Building the module…": "Budowanie modułu…", "pts": "pkt", "copies": "kopii", "Drawing the first frame": "Rysowanie pierwszej klatki", "Building the system…": "Budowanie układu…", "Generating the hull…": "Generowanie kadłuba…",
   "QUALITY": "JAKOŚĆ", "LOW": "NISKA", "MED": "ŚREDNIA", "HIGH": "WYSOKA", "ULTRA": "ULTRA", "MAX": "MAKS.", "Render quality": "Jakość renderowania",

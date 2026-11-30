@@ -153,7 +153,7 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   CSS (zasada w `CLAUDE.md`, „Wygląd (UI)”). Do zrobienia wtedy: wybór kierunku w Opcjach laboratoriów i w Opcjach UI gry
   (automatycznie z języka albo ręcznie), przejście starych arkuszy (`left`/`right` → odpowiedniki logiczne), miejsca, gdzie
   kierunek ma znaczenie (paski postępu, strzałki, suwaki, kolejność przycisków), sprawdzenie zrzutów w obu kierunkach.
-- [ ] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`). Zrobione (2026-11-30): pojazdy i kosmos. Dalej: świat (woda, ląd, jaskinie, powierzchnia, wygląd, filtry, budowle, miasto, ulice, rośliny, skały, przedmioty), życie i postacie, materiały i grafika, woksele, efekty, UI i dźwięk, AI (język, obrazy), narzędzia (doktor, przekształcenia). Dane modeli (opisy, dane techniczne, źródła) — osobno, w danych modelu.
+- [ ] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`). Zrobione (2026-11-30): pojazdy i kosmos, świat. Dalej: życie i postacie, materiały i grafika, woksele, efekty, UI i dźwięk, AI (język, obrazy), narzędzia (doktor, przekształcenia). Dane modeli (opisy, dane techniczne, źródła) — osobno, w danych modelu.
 
 ## Modele — błędy znalezione przez doktora (po stronie gry, chyba że doktor nauczy się je naprawiać)
 - [ ] Dziury: talerz anteny (haven), kadłuby (skimmer, barka, amfibia), półkula (scout). (Kadłub swarmera to był fałszywy alarm — nierówna skala, doktor 1.5.1.)
@@ -177,6 +177,15 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   głowy) obok zachowania `walk`, silnik komórek ze strefami (biura, korytarze hotelowe, parkingi, hale z basenami —
   `liminalspaces/js/story/`, `liminalspaces/js/endless/`) jako generator wnętrz w laboratorium wnętrz, tekstury z jego generatora (`poolTile`,
   `blackTile`…) jako materiały MatKit, światło wypalone w kolorach wierzchołków.
+
+## Do głębszej analizy (właściciel, 2026-11-30)
+- [ ] Silniki gier w JavaScript z kolekcji GitHuba (https://github.com/collections/javascript-game-engines): czego się
+  nauczyć i co dodać do schematu silnika (mapa silnika w Pomocy). Pierwszy przegląd: GDevelop — zasady jako arkusze
+  zdarzeń warunek → akcja w danych (pod pkt „Zasady”, `docs/guides/lab-breakdown.md`); PlayCanvas i Babylon.js — kilka
+  komponentów i skryptów na obiekcie, rejestr zasobów, glTF; taro i whs.js — silniki na Three.js (obiekty, komponenty,
+  pętla); matter-js i planck.js — fizyka 2D (u nas 3D; do brył sztywnych raczej Rapier, jak w Złomowisku); Phaser,
+  PixiJS i reszta — 2D (Pixi: ewentualnie gry 2D i HUD). Propozycje do schematu: kilka zachowań na obiekcie, warstwa
+  zasad, import i eksport glTF, zapis i wczytanie stanu gry. Przed użyciem kodu — licencja projektu.
 
 ## Z remanentu (listopad 2026, do decyzji)
 - [ ] D6: wspólne pomocnicze `$()` / `el()` (np. nowy plik w `js/labkit/`).

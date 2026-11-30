@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.128.0 — 2026-11-30 (okna laboratoriów po polsku, część 2: świat)
+
+### Nowe
+- Słowniki polskie dla laboratoriów świata: wody 1.5.3, lądu 1.10.3, jaskiń 1.3.2, powierzchni 1.4.3, wyglądu 1.8.4, filtrów 0.6.3, budowli 1.7.1, miasta 1.3.10, ulic 1.0.4, roślin 1.8.3, skał 1.1.4, przedmiotów 1.2.5. Ulice: nazwy próbek i opisy — polskie oryginały z Tornado.io,
+  nazwy StreetKit — odwrócone `js/labs/streets/en.js`. Dane modeli (karta danych platformy Super 300, źródła) zostają
+  po angielsku.
+- `ui/shell/i18n.js`: listy „a → b” część po części (przejścia pogody), części list nie liczą się jako braki;
+  wspólne słowa jakości i kosztu obrazu (wygładzanie, cienie, skala renderowania) i etapy ładowania.
+
+### Inne
+- TODO: kolekcja silników gier w JavaScript (GitHub) — do głębszej analizy.
+
 ## Program 0.127.0 — 2026-11-30 (okna laboratoriów po polsku, część 1)
 
 ### Nowe

@@ -6,7 +6,7 @@
    mechanics, chemistry, building materials, interiors, the scene editor — they translate themselves).
 
    How a text is found (tr): the whole text (also with the first letter in the other case, without a trailing ":" or
-   "…"); a list "a · b · c" — part by part; a label with a value ("Speed 12 km/h", "Seed: 42") — the label; then
+   "…"); a list "a · b · c" or "a → b" — part by part; a label with a value ("Speed 12 km/h", "Seed: 42") — the label; then
    fragments — only from entries added as fragments (add(dict, { frag: true })), longest first, at word boundaries.
    Leading and trailing spaces stay. Texts the lab writes later (status lines, rebuilt windows) are translated as they
    appear (MutationObserver). Left alone: the menu bar and its dialogs, the console, text fields, code, canvas, SVG,
@@ -19,7 +19,8 @@
   if (window.LabPL) return;
   const ROOT = (document.currentScript && document.currentScript.src || "").replace(/ui\/shell\/i18n\.js.*$/, "");
   // pages with their own dictionary (path from the site root, without .html)
-  const PAGES = new Set(["labs/vehicles-space", "labs/vehicles-water", "labs/vehicles-land", "labs/bodies", "labs/systems", "labs/scale", "labs/buildings"]);
+  const PAGES = new Set(["labs/vehicles-space", "labs/vehicles-water", "labs/vehicles-land", "labs/bodies", "labs/systems", "labs/scale", "labs/buildings",
+    "labs/water", "labs/land", "labs/caves", "labs/surface", "labs/look", "labs/filters", "labs/structures", "labs/city", "labs/streets", "labs/plants", "labs/rocks", "labs/items"]);
   const exact = new Map(), frags = new Map(), cache = new Map(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
   let fragRx = null;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -32,16 +33,16 @@
     if (m && m[1]) { const h = word(m[1]); if (h !== undefined) return h + m[2]; }
     return undefined;
   }
-  function tr(src) {
+  function tr(src, part = false) {   // part: a piece of a list — not counted as missing
     if (typeof src !== "string") return src;
     const s = src.trim(); if (!s || !/\p{L}{2}/u.test(s)) return src;
     let r = cache.get(s);
     if (r === undefined) {
       r = word(s);
-      if (r === undefined && s.includes(" · ")) r = s.split(" · ").map((p) => tr(p)).join(" · ");
+      for (const sep of [" · ", " → "]) if (r === undefined && s.includes(sep)) r = s.split(sep).map((p) => tr(p, true)).join(sep);
       if (r === undefined) { const m = /^(\D*?[\p{L})])(\s*[:=]?\s*[-+−±~≈×(]?\s*\d[\s\S]*)$/u.exec(s); if (m) { const h = word(m[1]); if (h !== undefined) r = h + m[2]; } }
       if (r === undefined && fragRx) { const f = s.replace(fragRx, (x) => caseAs(x, frags.get(x) ?? frags.get(flip(x)))); if (f !== s) r = f; }
-      if (r === undefined) { r = s; if (!polish.has(s) && !/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(s) && /\p{L}{3}/u.test(s.replace(/\b(fps|ms|px|km|kn|MB|GPU)\b/g, ""))) missing.add(s); }   // already Polish or only numbers and units — not missing
+      if (r === undefined) { r = s; if (!part && !polish.has(s) && !/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(s) && /\p{L}{3}/u.test(s.replace(/\b(fps|ms|px|km|kn|MB|GPU)\b/g, ""))) missing.add(s); }   // already Polish or only numbers and units — not missing
       if (cache.size > 5000) cache.clear();
       cache.set(s, r);
     }
