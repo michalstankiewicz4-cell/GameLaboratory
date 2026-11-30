@@ -5,12 +5,12 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.119.2",
+  app: "0.120.0",
   labs: {
     "labs/vehicles-space.html": "1.11.1",
     "labs/bodies.html": "1.5.3",
     "labs/systems.html": "1.5.2",
-    "labs/scale.html": "1.1.9",
+    "labs/scale.html": "1.1.10",
     "labs/surface.html": "1.4.1",
     "labs/buildings.html": "1.4.0",
     "labs/vehicles-land.html": "1.25.1",
@@ -20,7 +20,7 @@
     "labs/creator.html": "1.4.1",
     "labs/life.html": "1.5.2",
     "labs/human.html": "1.3.2",
-    "labs/structures.html": "1.6.2",
+    "labs/structures.html": "1.7.0",
     "labs/city.html": "1.3.8",
     "labs/streets.html": "1.0.3",
     "labs/mechanics.html": "1.2.0",
@@ -45,7 +45,8 @@
     "labs/transform.html": "1.3.2",
     "tools/kitcheck.html": "1.0.8",
     "labs/filters.html": "0.6.2",
-    "editor/index.html": "0.60.4",
+    "editor/index.html": "0.61.0",
+    "play.html": "0.1.0",
     "editor/index.html?doctor": "0.33.1",
     "labs/vehicles-water.html": "1.6.2",
     "labs/morgue.html": "1.1.2",

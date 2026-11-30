@@ -11,6 +11,7 @@ import { createRockField } from '../../models/rocks/rockfield.js';
 import { createTornado, tornadoWind } from '../../envs/sky/tornado.js';
 import { cycloneAt, cycloneWind, relOf } from '../../envs/sky/cyclone.js';
 import { createCycloneSky } from '../../envs/sky/cyclone-sky.js';
+import { G, AIR } from '../../core/units.js';   // stałe fizyczne i skala silnika
 
 // oświetlenie do sprawdzania filtrów: pogoda z SkyKit + pora dnia (55° N, koniec października, jak w laboratorium wyglądu)
 export const LIGHTS = {
@@ -53,7 +54,7 @@ export function createStage(renderer, scene, opts = {}) {
       for (const w of waves) {
         let kx = Math.round(w.k * w.dx / K) * K, kz = Math.round(w.k * w.dz / K) * K;
         if (kx === 0 && kz === 0) kz = K;
-        w.k = Math.hypot(kx, kz); w.dx = kx / w.k; w.dz = kz / w.k; w.w = Math.sqrt(9.81 * w.k); w.L = 2 * Math.PI / w.k;
+        w.k = Math.hypot(kx, kz); w.dx = kx / w.k; w.dz = kz / w.k; w.w = Math.sqrt(G * w.k); w.L = 2 * Math.PI / w.k;
       }
     }
     setWaves(WU, waves);
@@ -209,11 +210,11 @@ export function createStage(renderer, scene, opts = {}) {
     get land() { return land ? land.T : null; },
     get terrain() { return land ? land.tm : null; },
     // prawa lądu: grawitacja [m/s²] i gęstość powietrza [kg/m³] — z planety (ląd z planety) albo ziemskie
-    get gravity() { return land && land.T.gravity != null ? land.T.gravity : 9.81; },
+    get gravity() { return land && land.T.gravity != null ? land.T.gravity : G; },
     // słońce sceny z kierunku (kosmos: ciało „słońce” w scenie): światło kierunkowe, blask na wodzie
     aimSun(dir) { sunDir.copy(dir); sun.position.copy(dir).multiplyScalar(220); WU.uSun.value.copy(dir); },
     get lava() { return WU.uLava.value > 0; },   // morze lawy (planeta lawowa)
-    get airDensity() { return land && land.T.air != null ? land.T.air : 1.225; },
+    get airDensity() { return land && land.T.air != null ? land.T.air : AIR; },
     get airless() { return !!(land && land.T.atmo && land.T.atmo.airless); },   // ląd z planety bez atmosfery: strona daje niebo kosmosu   // siatki terenu LandKit (trójkąty, update)
     // wysokość gruntu albo poziomu morza (samolot: koła, zderzenie z ziemią)
     groundAt: (x, z) => (land && surfaceKind === 'land' ? Math.max(0, sampleHeight(land.T, x, z)) : ground.visible ? ground.position.y : 0),

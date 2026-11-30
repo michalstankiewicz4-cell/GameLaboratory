@@ -26,7 +26,7 @@
 // Układ pojazdu: +z przód, +x lewa strona, +y góra (jak modele w laboratoriach).
 export const ENVIRONMENTS = ['land'];
 
-const G = 9.81, RHO = 1.225, RHO_W = 1000;
+import { G, AIR as RHO, WATER as RHO_W } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // liczby pojazdu z danych modelu: brakujące wyprowadzone (moc z przyspieszenia, masa z wielkości) — zob. docs/behaviors

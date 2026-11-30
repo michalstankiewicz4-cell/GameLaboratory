@@ -26,6 +26,7 @@ import { TYPES as CITY_TYPES, TYPE_IDS as CITY_IDS, build as buildCity } from '.
 import { addHousePrefabs } from './prefabs-houses.js';
 import { addStreetPrefabs } from './prefabs-streets.js';
 import { buildEngineLayout } from './mechanics.js';
+import { SPACE as SPACE_UNITS } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // family: grupa na liście; surface: gdzie stoi ('sea' — na wodzie, 'land' — na gruncie, 'air' — w powietrzu)
 export const FAMILIES = {
@@ -100,7 +101,7 @@ Object.keys(ROCK_KINDS).forEach((id) => add('rocks/' + id, ROCK_KINDS[id].name, 
 // jaskinia (CaveKit) z ustawień domyślnych laboratorium jaskiń (CAVE_DEFAULTS): korytarze, komory, nacieki, jeziorka;
 // budowa trwa (pole odległości, ok. sekundy)
 // jaskinia jako obiekt: domyślna albo zapisana w laboratorium jaskiń (zasób „cave”, pole „asset”); jaskinia jako teren
-// całej planszy — powierzchnia „podziemie” (env.cave, editor/js/world/world.js)
+// całej planszy — powierzchnia „podziemie” (env.cave, js/engine/world.js)
 add('caves/cave', 'Cave', 'caves', 'land', 'labs/caves.html', (opts) => { const c = buildCave((opts && opts.asset) || {}); return { root: c.group, kit: c, dispose: () => c.dispose() }; }, { assetKind: 'cave' });
 
 // statki kosmiczne, dron i stacja (ShipKit); nazwy jak w ShipKit (SHIP_DEFS), żeby lista była bez ładowania kitu
@@ -150,15 +151,15 @@ const BODY_LIST = [['lava', 'cinder', 'Cinder'], ['lava', 'magma', 'Magma'], ['e
   ['rocks', 'ferrum', 'Ferrum (asteroid)'], ['blackholes', 'abyss', 'Abyss (black hole)']];
 function buildBody(groupId, bodyId, d = 1) {
   const BK = window.BodyKit; if (!BK) throw new Error('BodyKit is not loaded (js/scene/space.js loadSpace())');
-  const b = BK.buildBody(groupId, bodyId, { detail: d }); b.setRadius(50);
+  const b = BK.buildBody(groupId, bodyId, { detail: d }); b.setRadius(SPACE_UNITS.bodyRadius);
   return { root: b.group, kit: b, dispose: () => BK.disposeBody(b), tick: (t, dt, at = {}) => b.update(t, dt, at.sunPos ? { sunPosition: at.sunPos, center: at.center } : { sunDir: at.sunDir, center: at.center }) };
 }
 BODY_LIST.forEach(([g, id, name]) => add('bodies/' + id, name, 'bodies', 'space', 'labs/bodies.html', (o) => buildBody(g, id, det(o)), { needs: 'space', ...LOD }));
 // układ planetarny (SystemKit ze Space): cały układ z laboratorium układów — środki, planety, księżyce, pasy i pierścienie
 // na orbitach, które krążą same (zegar układu); zasób „system” (pole asset; bez zasobu — układ gotowy z laboratorium).
 // Jednostki SystemKit (gwiazda ~4, Ziemia ~1) × SYSTEM_SCALE m: gwiazda jak słońce sceny (ok. 50 m); wielkość — skalą
-// obiektu. Światło sceny w kosmosie pada od jego gwiazdy (editor/js/world/world.js, kit.lightPosition).
-export const SYSTEM_SCALE = 12.5;
+// obiektu. Światło sceny w kosmosie pada od jego gwiazdy (js/engine/world.js, kit.lightPosition).
+export const SYSTEM_SCALE = SPACE_UNITS.systemScale;
 function buildSystem(asset, d = 1) {
   const SK = window.SystemKit; if (!SK) throw new Error('SystemKit is not loaded (js/scene/space.js loadSpace())');
   const sys = asset && Array.isArray(asset.centers) ? JSON.parse(JSON.stringify(asset)) : SK.PRESETS[1].make();

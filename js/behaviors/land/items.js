@@ -30,7 +30,8 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 
 export const ENVIRONMENTS = ['land'];
-const G = 9.81, STEP = 1 / 240, ITER = 8, SLOP = 0.002, BETA = 0.2, REST = 0.1;
+import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+const STEP = 1 / 240, ITER = 8, SLOP = 0.002, BETA = 0.2, REST = 0.1;
 const WV = [0, 0, 0];   // wiatr w punkcie (bez alokacji)
 const V = () => new THREE.Vector3();
 

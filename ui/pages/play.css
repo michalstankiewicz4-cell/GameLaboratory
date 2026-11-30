@@ -1,0 +1,29 @@
+/* Strona gry (play.html): widok na cały ekran, karta startu na środku, linia stanu na dole. Kolory z tokenów. */
+body.game { margin: 0; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); }
+body.game #view { position: fixed; inset: 0; }
+body.game #view canvas { display: block; inline-size: 100%; block-size: 100%; }
+.gameCard {
+  position: fixed; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%);
+  min-inline-size: min(360px, calc(100vw - 32px)); max-inline-size: calc(100vw - 32px); box-sizing: border-box;
+  padding: 22px 26px; border-radius: var(--r2); background: var(--glass); border: 1px solid var(--line);
+  box-shadow: var(--shadow, 0 8px 30px rgba(0, 0, 0, .25)); text-align: center; z-index: 5;
+}
+.gameCard[hidden] { display: none; }
+.gameCard h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; color: var(--head); }
+.gameCard p { margin: 0 0 14px; font-size: 13px; color: var(--dim); line-height: 1.45; }
+.gameCard #go {
+  font: 600 15px/1 var(--font); padding: 12px 22px; border-radius: var(--r); border: 0; cursor: pointer;
+  background: var(--accent); color: var(--onAccent, #fff);
+}
+.gameCard #go[hidden] { display: none; }
+.gameLinks { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-block-start: 14px; font-size: 12px; }
+.gameLinks a, .gameOpen { color: var(--accent); cursor: pointer; text-decoration: none; }
+.gameLinks a[hidden] { display: none; }
+.gameOpen input { display: none; }
+.gameStatus {
+  position: fixed; inset-inline: 0; inset-block-end: 0; padding: 6px 14px; font: 400 12px/1.4 var(--mono);
+  color: var(--text); background: var(--glass); border-block-start: 1px solid var(--line); z-index: 4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gameStatus:empty { display: none; }
+body.game.drop #view { outline: 3px dashed var(--accent); outline-offset: -6px; }

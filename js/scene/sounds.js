@@ -18,7 +18,7 @@
 //    polecenie API „sound” — dowolny dźwięk w miejscu.
 //
 // createSceneSounds({ positionOf(id) → [x, y, z] | null }) → { start(objects, runs), frame(runs), stop(), shot(s),
-//   damage(e), effect(e), model(e), play(nazwa, at) }; runs — zachowania gry ({ obj, id, run, input }) z editor/js/play/play.js.
+//   damage(e), effect(e), model(e), play(nazwa, at) }; runs — zachowania gry ({ obj, id, run, input }) z js/engine/play.js.
 import { SOUNDS, SOUND_IDS, AMBIENCES, refOf, play as playSound, start as startSound, ambience as startAmbience } from '../audio/sfx/sfxkit.js';
 import { getAsset, listAssets } from './assets.js';
 

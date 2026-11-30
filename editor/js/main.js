@@ -1,12 +1,12 @@
-// Edytor sceny · start: dane (core/store.js) → świat 3D (world/world.js) → kamera i uchwyt (world/controls.js)
-// → gra (play/play.js) → API (js/scene/api.js, zakładka w konsoli) → okna (ui/panels.js) i pasek narzędzi (ui/toolbar.js). Opis: editor/README.md.
+// Edytor sceny · start: dane (core/store.js) → świat 3D (js/engine/world.js — silnik) → kamera i uchwyt (world/controls.js)
+// → gra (js/engine/play.js — silnik) → API (js/scene/api.js, zakładka w konsoli) → okna (ui/panels.js) i pasek narzędzi (ui/toolbar.js). Opis: editor/README.md.
 import { createStore } from './core/store.js';
-import { createWorld, LIGHTS } from './world/world.js';
+import { createWorld, LIGHTS } from '../../js/engine/world.js';
 import { createControls } from './world/controls.js';
 import { createPlacer } from './world/placer.js';
 import { createPanels } from './ui/panels.js';
 import { createToolbar } from './ui/toolbar.js';
-import { createPlay } from './play/play.js';
+import { createPlay } from '../../js/engine/play.js';
 import { createEvents } from '../../js/core/events.js';
 import { FX_KINDS } from '../../js/render/effects/effects.js';
 import { createApiConsole } from './ui/api-console.js';
@@ -18,6 +18,7 @@ import { musicNames } from '../../js/scene/music.js';
 import { createSoundRange } from './world/sound-range.js';
 import { createDoctorPanel } from './ui/doctor-panel.js';
 import { onAssetsChange, listAssets, ASSET_KINDS } from '../../js/scene/assets.js';
+import { materialChoices } from '../../js/scene/materials.js';
 import { prefab, PREFABS } from '../../js/scene/prefabs.js';
 import { loadSpace, spaceReady, skyPresets } from '../../js/scene/space.js';
 import { harbour } from './scenes/harbour.js';
@@ -45,12 +46,13 @@ function build(fn) {
   const space = need.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady();
   return window.LabLoad.run(t('load.building', { names: need.map((o) => o.name).join(', ') }), async (st) => {
     if (space) { await st(t('load.space'), 0.1); await loadSpace(); }
-    await st(t('load.models'), 0.2); world.syncObjects(); world.syncEnv(); controls.attach(); await st(t('load.done'), 1);
+    await st(t('load.models'), 0.2); world.syncObjects(); world.syncEnv(); controls.attach(); panels.renderProps(); await st(t('load.done'), 1);
   });
 }
 const actions = {
   status, build,
   groundAt: (x, z) => world.stage.groundAt(x, z),
+  materialSlots: (id) => world.materialSlots(id), materialChoices,   // pole „materials” obiektu (js/scene/materials.js)
   // budowa bazy: moduł bazy jako hologram pod kursorem (editor/js/world/placer.js); najpierw kity ze Space
   place(id) {
     const p = prefab(id); if (!p) return;
@@ -101,7 +103,7 @@ const api = createSceneApi({
       const r = (v) => v.toArray().map((n) => +n.toFixed(2));
       return { pos: r(cam.position), target: r(orbit.target), fov: cam.fov };
     },
-    effectKinds: Object.keys(FX_KINDS), effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n) },
+    effectKinds: Object.keys(FX_KINDS), effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.materialSlots(o.id), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n) },
 });
 createApiConsole(api);
 const doctor = createDoctorPanel(store, api, actions);

@@ -19,6 +19,7 @@
 //   env: { g, rho, ground(x, z) → wysokość gruntu }
 //   state: p, v, q ([w, x, y, z]), w, speed, vs (prędkość pionowa), alt (nad gruntem pod środkiem), onGround, crashed
 import { qRot } from '../space/thrust.js';
+import { G, AIR } from '../../core/units.js';   // stałe fizyczne i skala silnika
 
 export const ENVIRONMENTS = ['land'];
 
@@ -36,7 +37,7 @@ export function landerDef(n = {}, box = { min: [-2, -1, -5], max: [2, 1, 5] }) {
   const contacts = [[cx - W * 0.3, y0, cz - L * 0.3], [cx + W * 0.3, y0, cz - L * 0.3], [cx - W * 0.3, y0, cz + L * 0.3], [cx + W * 0.3, y0, cz + L * 0.3]];
   return {
     mass, thrust: n.thrust || 4e5, reverse: n.reverse || 1e5, torque: n.torque || 1.2e5, inertia: n.inertia || 4e5,
-    lift: n.lift || 1.5 * mass * 9.81, cda: n.cda || 0.6 * (W * H + L * W) / 2, mu: n.mu ?? 0.6, crashSpeed: n.crashSpeed ?? 5,
+    lift: n.lift || 1.5 * mass * G, cda: n.cda || 0.6 * (W * H + L * W) / 2, mu: n.mu ?? 0.6, crashSpeed: n.crashSpeed ?? 5,
     contacts,
   };
 }
@@ -46,10 +47,10 @@ export function createLander(def, { p = [0, 0, 0], yaw = 0, pitch = 0 } = {}) {
   const s = { p: [...p], v: [0, 0, 0], w: [0, 0, 0], q: qNorm(qMul(qAxis([0, 1, 0], yaw), qAxis([1, 0, 0], -pitch))),
     speed: 0, vs: 0, alt: 0, onGround: false, crashed: false, impact: 0 };
   // podpora: sprężyna ugina się ok. 0,15 m pod ciężarem na Ziemi (cztery podpory), tłumienie bliskie krytycznego
-  const k = D.mass * 9.81 / (D.contacts.length * 0.15), cd = 2 * 0.8 * Math.sqrt(k * D.mass / D.contacts.length);
+  const k = D.mass * G / (D.contacts.length * 0.15), cd = 2 * 0.8 * Math.sqrt(k * D.mass / D.contacts.length);
   let touching = false;
   function sub(h, c, env) {
-    const g = env.g ?? 9.81, rho = env.rho ?? 1.225, ground = env.ground || (() => 0);
+    const g = env.g ?? G, rho = env.rho ?? AIR, ground = env.ground || (() => 0);
     const F = [0, -D.mass * g, 0], M = [0, 0, 0];
     // silniki: główny wzdłuż +z statku, podnośne wzdłuż +y statku
     const thr = clamp(c.throttle || 0, -1, 1), Fm = thr >= 0 ? thr * D.thrust : thr * D.reverse, Fl = clamp(c.lift || 0, 0, 1) * D.lift;

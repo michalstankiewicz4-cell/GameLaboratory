@@ -7,7 +7,9 @@
 //   zawory:  relief (ciśnienie otwarcia, gradient), check (ciśnienie otwarcia), ball (pole przelotu od kąta), needle (dławik)
 //   siłownik, dysza (prędkość strumienia, ciąg, wysokość), zbiornik, akumulator pęcherzowy (p·V^n = const)
 export const ENV = ['land', 'water'];
-export const G = 9.81, BAR = 1e5, PATM = 101325;
+import { G, P_ATM as PATM } from '../../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+export { G, PATM };
+export const BAR = 1e5;
 
 // ν(T) oleju z wykresu ASTM (Walther) między 40 °C a 100 °C; woda — wzór Vogla
 export const FLUIDS = {

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Game — a scene played by the engine, without the editor | GameLaboratory</title>
+<meta name="description" content="GameLaboratory game page: the engine plays a scene made in the scene editor — models, behaviours, physics, sound and the game UI — with no editor and no labs.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/play.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GameLaboratory — a scene played as a game">
+<meta property="og:description" content="The engine plays a scene from the scene editor without the editor: models, behaviours, physics, sound, the game UI.">
+<meta property="og:url" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/play.html">
+<meta property="og:image" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="js/gameui/css/gameui.css">
+<link rel="stylesheet" href="ui/pages/play.css">
+</head>
+<!-- Strona gry: silnik GameLaboratory gra scenę bez edytora i bez laboratoriów (js/engine/game.js — świat, gra, UI gry
+     ze sceny). Scena: ?scene=<id> (gotowe sceny edytora), ?saved (scena z edytora w tej przeglądarce), plik .json.
+     Opis API: docs/guides/engine-api.md. -->
+<body class="game">
+<script src="ui/data/versions.js"></script>
+<script src="ui/data/catalog.js"></script>
+<div id="view"></div>
+<div class="gameCard" id="card">
+  <h1 id="title"></h1>
+  <p id="msg"></p>
+  <button type="button" id="go" hidden></button>
+  <div class="gameLinks">
+    <label class="gameOpen"><span id="openTxt"></span><input type="file" id="file" accept=".json,application/json"></label>
+    <a id="edit" href="editor/index.html"></a>
+  </div>
+</div>
+<div class="gameStatus" id="status"></div>
+<script type="module" src="js/engine/play-page.js"></script>
+</body>
+</html>

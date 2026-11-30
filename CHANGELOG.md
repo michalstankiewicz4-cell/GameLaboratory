@@ -3,6 +3,30 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.120.0 — 2026-11-30 (silnik bez laboratoriów, jednostki w jednym miejscu, budowle na MatKit)
+
+### Nowe
+- **Silnik bez laboratoriów:** świat 3D i pętla gry wyjęte z edytora do `js/engine/` (`world.js`, `play.js`,
+  `input.js`, `play-ui.js`; teksty gry `i18n.js`) — edytor używa tego samego kodu. Jedno wejście dla gier
+  `js/engine/game.js` (`createGame`: `load`, `start`, `stop`, `act`, `control`, `frame`). **Strona gry `play.html` 0.1.0**
+  (`?scene=<id>` — gotowa scena, `?saved` — scena z edytora, plik `.json` wybrany albo upuszczony; kliknięcie — start,
+  Esc — stop; `window.game`). API silnika w jednym miejscu: `docs/guides/engine-api.md`.
+- **Jednostki i skala:** `js/core/units.js` — 1 jednostka = 1 m na lądzie i wodzie, skala kosmosu w scenie (promień ciała,
+  skala układu, metry planety) i stałe fizyczne (g, gęstość powietrza, wody słodkiej i morskiej, ciśnienie). Kity,
+  zachowania, scena bazowa, prefabrykaty i laboratorium skali biorą je stąd (wartości bez zmian, sceny bez zmian).
+- **Materiały w scenie:** pole `materials` obiektu (`{ gniazdo: 'preset:rusty' | zasób „material” }`,
+  `js/scene/materials.js`) podmienia materiał gniazda modelu; w API (`set` z `materials`, polecenie `materials`)
+  i w oknie Właściwości edytora.
+
+### Zmienione
+- Budowle 1.7.0 — pierwsza rodzina na MatKit: duże powierzchnie (kadłub, pokład, nadbudówki, dźwigi, silosy, nogi, beton,
+  bloki falochronu, kamień, pale, nawierzchnia) z generatora laboratorium materiałów (było: jedna tekstura brudu), UV
+  w metrach `js/render/materials/metric-uv.js`; drobne części bez zmian. Porównanie zrzutów (platforma, nabrzeże,
+  falochron, po trzy ujęcia) — wygląd jak przedtem; wzorzec doktora odświeżony.
+- Laboratorium skali 1.1.10: podpowiedź o skali sceny z `js/core/units.js`.
+- Edytor sceny 0.61.0: przycisk **Graj jako gra** (strona gry w nowej karcie), materiały gniazd modelu w oknie
+  Właściwości; gra z `js/engine/` (szczegóły: `editor/CHANGELOG.md`).
+
 ## Program 0.119.2 — 2026-11-30 (chemia po przeglądzie doktorem, dwie reguły doktora dla szkła)
 
 ### Zmienione

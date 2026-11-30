@@ -3,6 +3,19 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.61.0 — 2026-11-30
+
+### Nowe
+- Przycisk **Graj jako gra** na pasku: scena zapisana w przeglądarce otwiera się na stronie gry `play.html?saved`
+  (silnik bez edytora) w nowej karcie.
+- Okno Właściwości: **Materiały modelu (MatKit)** — dla każdego gniazda modelu (np. kadłub, nogi platformy) gotowy
+  materiał MatKit, zasób z laboratorium materiałów albo materiał modelu (pole `materials` obiektu; budowle — pierwsza
+  rodzina). API: `set` z `materials`, polecenie `materials`.
+
+### Zmienione
+- Świat 3D i gra przeniesione do silnika `js/engine/` (było `editor/js/world/world.js`, `editor/js/play/`); teksty linii
+  stanu gry w `js/engine/i18n.js`.
+
 ## 0.60.4 — 2026-11-28
 
 ### Poprawione

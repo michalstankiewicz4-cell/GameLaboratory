@@ -10,7 +10,7 @@ import { RAIL_HALF, BTB, SLEEPER_TOP, BUF_EXT, BUF_Y, BUF_Z, HOOK_EXT, SLACK, SP
 
 export const ENVIRONMENTS = ["land"];
 // ===== Fizyka pociągu: bryły sztywne, kontakt koło–szyna, zawieszenie, sprzęgi, zderzaki =====
-const G = 9.81;
+import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 const H = 1 / 2400;                 // krok fizyki [s]
 const R_CURVE = 50;                 // promień łuku osi toru [m]
 const MU_RAIL = 0.33, MU_GROUND = 0.5, MU_BUFFER = 0.15;

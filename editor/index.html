@@ -23,6 +23,7 @@
 <div id="view"></div>
 <div class="bar">
   <button type="button" id="play" data-i18n="bar.play" data-i18n-tip="bar.play.tip">▶ Play</button>
+  <button type="button" id="playGame" data-i18n="bar.game" data-i18n-tip="bar.game.tip">Play as a game</button>
   <div class="seg" id="history" role="group" aria-label="History">
     <button type="button" id="undo" data-i18n="bar.undo" data-i18n-tip="bar.undo.tip" disabled>Undo</button><button type="button" id="redo" data-i18n="bar.redo" data-i18n-tip="bar.redo.tip" disabled>Redo</button>
   </div>
@@ -90,6 +91,7 @@
     <div class="row"><span data-i18n="obj.behavior">Behaviour</span><select id="oBehavior"></select><output></output></div>
     <div class="row" id="oShotRow" hidden><span data-i18n="obj.shot">Shot effect</span><select id="oShot"></select><output></output></div>
     <div class="row" id="oAssetRow" hidden><span id="oAssetLabel">Asset</span><select id="oAsset"></select><output></output></div>
+    <div id="oMats" hidden></div>
     <div class="row"><span data-i18n="obj.sound">Sound</span><select id="oSound"></select><output></output></div>
     <div class="row" id="oSoundRangeRow" hidden><span data-i18n="obj.soundRange">Sound range</span><input type="range" id="oSoundRange" min="0" max="200" step="1"><output id="oSoundRangeOut"></output></div>
     <p class="note" id="oSoundRangeNote" hidden data-i18n="obj.soundRangeNote">Full volume inside the inner sphere, fading to 10% at the outer one. At 0 — the default of the sound.</p>

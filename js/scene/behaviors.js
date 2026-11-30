@@ -21,6 +21,7 @@ import { createMachine, connect, MACHINE_IDS } from '../behaviors/land/machines/
 import { addModelStatics } from '../behaviors/land/machines/statics.js';
 import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
+import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // złomowisko: przedmioty, maszyny i przeładowarka dzielą jeden świat przedmiotów gry (world.items — land/items.js;
 // liczy go gra raz na klatkę po zachowaniach); moduły przedmiotów (do zgniatania i odlewania sztabek) ładowane raz
@@ -213,7 +214,7 @@ export const BEHAVIORS = {
     create(obj, built, world) {
       const k = built.kit || {}, root = built.root, def = landerDef(SPACE_NUMBERS[obj.prefab], localBox(root));
       const sim = createLander(def, { p: [...obj.pos], yaw: obj.rot[1] * D2R, pitch: -obj.rot[0] * D2R }), s = sim.state;
-      const env = { get g() { return world.gravity ?? 9.81; }, get rho() { return world.airDensity ?? 1.225; }, ground: (x, z) => (world.terrainAt ? world.terrainAt(x, z) ?? 0 : 0) };
+      const env = { get g() { return world.gravity ?? G; }, get rho() { return world.airDensity ?? AIR; }, ground: (x, z) => (world.terrainAt ? world.terrainAt(x, z) ?? 0 : 0) };
       let tAcc = 0, lever = 0;
       return {
         state: s,

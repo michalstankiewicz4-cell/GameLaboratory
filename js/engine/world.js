@@ -1,20 +1,22 @@
-// Świat 3D edytora: renderer, scena bazowa (niebo, morze, grunt — js/labs/shared/stage.js), potok obrazu z laboratoriów
+// Silnik GameLaboratory · świat 3D sceny (edytor sceny i strona gry play.html): renderer, scena bazowa (niebo, morze, grunt — js/labs/shared/stage.js), potok obrazu z laboratoriów
 // wodnych (js/render/sea/look.js) i modele sceny zbudowane z prefabrykatów. Odbija dane ze store: buduje brakujące
 // i zmienione modele, usuwa nieobecne, ustawia położenie, środowisko i wygląd kamery.
-import { worldBox } from '../../../js/scene/doctor.js';
-import * as THREE from '../../../vendor/three/three.module.js';
-import { LookPipeline, LOOK_DEFAULTS } from '../../../js/render/sea/look.js';
-import { lookParams } from '../../../js/render/game-graphics.js';
-import { QUALITY } from '../../../js/render/quality.js';
-import { createStage, LIGHTS } from '../../../js/labs/shared/stage.js';
-import { prefab } from '../../../js/scene/prefabs.js';
-import { getAsset, listAssets } from '../../../js/scene/assets.js';
-import { planetAirless } from '../../../js/envs/land/planet.js';
-import { spaceReady, loadSpace, SKY_PRESET, SKY_DAY } from '../../../js/scene/space.js';
-import { createEffectLibrary, STEP as FX_STEP } from '../../../js/render/effects/effects.js';
-import { DamageFx, shipDamage } from '../../../js/render/effects/damage.js';
-import { buildCave } from '../../../js/models/caves/cavekit.js';
-import { setNight } from '../../../js/models/city/citykit.js';
+// store: { scene } (dane sceny); onWarn(id) — brak zasobu albo prefabrykatu ('sea:<nazwa>', 'land:…', 'light:…', prefabrykat).
+import { worldBox } from '../scene/doctor.js';
+import * as THREE from '../../vendor/three/three.module.js';
+import { LookPipeline, LOOK_DEFAULTS } from '../render/sea/look.js';
+import { lookParams } from '../render/game-graphics.js';
+import { QUALITY } from '../render/quality.js';
+import { createStage, LIGHTS } from '../labs/shared/stage.js';
+import { prefab } from '../scene/prefabs.js';
+import { getAsset, listAssets } from '../scene/assets.js';
+import { applyMaterials, materialsKey, materialSlots } from '../scene/materials.js';
+import { planetAirless } from '../envs/land/planet.js';
+import { spaceReady, loadSpace, SKY_PRESET, SKY_DAY } from '../scene/space.js';
+import { createEffectLibrary, STEP as FX_STEP } from '../render/effects/effects.js';
+import { DamageFx, shipDamage } from '../render/effects/damage.js';
+import { buildCave } from '../models/caves/cavekit.js';
+import { setNight } from '../models/city/citykit.js';
 
 export { LIGHTS };
 const D2R = Math.PI / 180;
@@ -41,10 +43,10 @@ export function createWorld(container, store, onWarn) {
     const p = prefab(o.prefab);
     if (!p) { onWarn && onWarn(o.prefab); return; }
     if (p.needs === 'space' && !spaceReady()) { later(); return; }
-    const b = p.build({ asset: assetData(o) }), g = new THREE.Group(); g.userData.sceneId = o.id; g.add(b.root);
+    const b = p.build({ asset: assetData(o) }), g = new THREE.Group(), slots = materialSlots(b.kit, b.root); applyMaterials(b.root, b.kit, o.materials); g.userData.sceneId = o.id; g.add(b.root);
     const lb = new THREE.Box3().setFromObject(g);   // obrys w układzie obiektu (g jeszcze bez położenia) — lekarz sceny
     g.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
-    built.set(o.id, { prefab: o.prefab, key: keyOf(o), root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
+    built.set(o.id, { prefab: o.prefab, key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
       near: b.root, far: null, farB: null, lod: !!p.lod, showFar: false,
       local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, cost: costOf(g) });
     root.add(g);
@@ -76,7 +78,7 @@ export function createWorld(container, store, onWarn) {
       if (want && !r.far) {
         if (!builds) return; builds--;
         const o = store.scene.objects.find((x) => x.id === id), p = o && prefab(o.prefab); if (!p) { r.lod = false; return; }
-        try { r.farB = p.build({ asset: assetData(o), detail: 0.5 }); } catch { r.lod = false; return; }
+        try { r.farB = p.build({ asset: assetData(o), detail: 0.5 }); applyMaterials(r.farB.root, r.farB.kit, o.materials); } catch { r.lod = false; return; }
         r.far = r.farB.root; r.far.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
         r.root.add(r.far);
       }
@@ -97,8 +99,8 @@ export function createWorld(container, store, onWarn) {
   }
   // zasób obiektu (pole „asset”, rodzaj z prefabrykatu, np. bryła z bloków): dane albo null — model domyślny
   function assetData(o) { const p = prefab(o.prefab); return p && p.assetKind && o.asset ? getAsset(p.assetKind, o.asset) : null; }
-  // co wyznacza zbudowany model: prefabrykat i dane zasobu (zapis zasobu w laboratorium przebudowuje model)
-  const keyOf = (o) => o.prefab + (o.asset ? '|' + o.asset + '|' + JSON.stringify(assetData(o)) : '');
+  // co wyznacza zbudowany model: prefabrykat, dane zasobu i materiały gniazd (zapis zasobu w laboratorium przebudowuje model)
+  const keyOf = (o) => o.prefab + (o.asset ? '|' + o.asset + '|' + JSON.stringify(assetData(o)) : '') + (o.materials ? '|m:' + materialsKey(o.materials) : '');
   // modele, które trzeba zbudować (nowe, z innym prefabrykatem albo zasobem)
   const pending = () => store.scene.objects.filter((o) => { const r = built.get(o.id); return !r || r.key !== keyOf(o); });
   function syncObjects() {
@@ -253,9 +255,9 @@ export function createWorld(container, store, onWarn) {
     fxAcc += dt; let fxN = 0;
     while (fxAcc >= FX_STEP && fxN < 6) { fxLib.step(camera); built.forEach((r) => r.dmg && r.dmg.step()); dmgFx.step(); fxAcc -= FX_STEP; fxN++; }
     if (fxN === 6) fxAcc = 0;
-    window.LabPerf.begin(renderer);   // okno Wydajność i dolny pasek
+    if (window.LabPerf) window.LabPerf.begin(renderer);   // okno Wydajność i dolny pasek (edytor)
     if (fxLib.lensing) fxLib.render(renderer, scene, camera, (target) => look.render(scene, camera, target)); else look.render(scene, camera);
-    window.LabPerf.end(renderer);
+    if (window.LabPerf) window.LabPerf.end(renderer);
     requestAnimationFrame(frame);
   }
   const world = {
@@ -268,10 +270,11 @@ export function createWorld(container, store, onWarn) {
       if (!a || env.surface === 'underground') return;
       applyLight(a); look.sunVisible = stage.sunSeen;
     },
-    onShot: null, onDamage: null, onSound: null,   // (obiekt, strzał | uszkodzenie statku | dźwięk modelu) → dźwięk (editor/js/play/play.js)
+    onShot: null, onDamage: null, onSound: null,   // (obiekt, strzał | uszkodzenie statku | dźwięk modelu) → dźwięk (js/engine/play.js)
     gameGfx: null,   // ▶ Graj: settings.gfx gracza (js/core/settings.js) — potok kamery z nimi; null — wygląd edytora
     clearEffects: () => fxLib.dispose(), forgetEffect: (n) => fxLib.forget(n),
     objectRoot: (id) => (built.get(id) || {}).root || null,
+    materialSlots: (id) => (built.get(id) || {}).slots || [],   // gniazda materiałów zbudowanego modelu (pole „materials”)
     // lekarz sceny (js/scene/doctor.js): obrys w świecie z danych obiektu i koszt zbudowanego modelu; null — niezbudowany
     boxOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.local ? worldBox(r.local, o) : null; },
     costOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab ? r.cost : null; },

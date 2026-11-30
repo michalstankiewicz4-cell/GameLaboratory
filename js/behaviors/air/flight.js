@@ -7,7 +7,7 @@
 // start, lot i lądowanie to wyłącznie skutek sił.
 // Układ ciała: +z przód, +x lewe skrzydło, +y w górę (jak modele AirKit). Liczby samolotu: def.flight (np. spitfire.js).
 export const ENVIRONMENTS = ["land"];
-const G = 9.81, RHO0 = 1.225;
+import { G, AIR as RHO0 } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 
 // --- małe działania na wektorach i kwaternionach ([w, x, y, z]) ---
 const qRot = (q, v) => { const [w, x, y, z] = q, [a, b, c] = v;

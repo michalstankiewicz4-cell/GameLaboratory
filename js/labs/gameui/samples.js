@@ -109,7 +109,7 @@ export function sampleState() {
     cargo: [{ name: 'Iron ore', n: 40 }, { name: 'Ice', n: 12 }, { name: 'Drone parts', n: 3 }],
     radar: [{ x: 0, y: 0, kind: 'me' }, { x: 400, y: -300, kind: 'enemy' }, { x: -600, y: 250, kind: 'ally' }, { x: 900, y: 700, kind: 'enemy' }],
 
-    // jak w ▶ Graj edytora (editor/js/play/gameui-play.js): gracz z zachowania, scena, czas
+    // jak w ▶ Graj edytora (js/engine/play-ui.js): gracz z zachowania, scena, czas
     player: { name: 'SP-01 Codewing', speed: 42.5, unit: 'm/s', throttle: 0.6, throttlePct: 60, alt: 120 },
     scene: { name: 'Sample scene', surface: 'space', objects: 4 }, time: 63,
   };

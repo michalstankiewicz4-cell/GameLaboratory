@@ -15,7 +15,8 @@
 //   hooks        — { build(fn) — zmiana, po której trzeba zbudować modele; group(fn) — lista poleceń jako jeden krok
 //                  historii (cofnij / ponów); play(), stop(), playing(); check(opts) — lekarz sceny, js/scene/doctor.js;
 //                  groundAt(x, z) → wysokość gruntu (m; na morzu linia wody 0; null — tu nie ma gruntu: kosmos, jaskinia);
-//                  camera({ pos, target, fov }) → { pos, target, fov } — kamera widoku }
+//                  camera({ pos, target, fov }) → { pos, target, fov } — kamera widoku; materialSlots(obiekt) → gniazda
+//                  materiałów zbudowanego modelu, materialChoices() → wybory materiałów (js/scene/materials.js) }
 //                  (nieobowiązkowe)
 import { normalize, clone } from './scene-data.js';
 
@@ -24,7 +25,8 @@ const COMMANDS = {
   describe: { args: '', does: 'the whole scene as data (format gamelab-scene) and a short summary' },
   prefabs: { args: '[family]', does: 'the models that can be added: id, name, family, where it stands, behaviours, and the kind of asset it takes (asset)' },
   add: { args: 'prefab, [name], [pos [x,y,z] m], [ground] (true — stands on the terrain: y is the ground height under pos, pos y is then the height above it; on the sea — the waterline), [rot [pitch,heading,roll] °], [scale], [behavior], [asset], [shot], [sound]', does: 'adds a model; returns its id (asset — a named asset of the kind the model takes, e.g. a block body from the blocks lab)' },
-  set: { args: 'id | name, then any of: newName (with id also name), prefab, pos, rot, scale, behavior, orbit { around: id | name ("" — the nearest heavier body), period: s } (the orbit behaviour), asset (a named asset of the kind the model takes; "" — the default model), shot (a ship that shoots: the look of its shots — an effect id or a saved effect from the effects lab; "" — the shot), sound (a sound at the object during play: a ready sound — fire, engine, bird…, a ready place ambience — forest, park, seaside, storm, night, campfire, or a sound / ambience asset from the sound effects lab; "" — none), soundRange (m: full volume up to it, then it fades — about 8.5× further it is at 10%; 0 — the default of the sound)', does: 'changes an object' },
+  set: { args: 'id | name, then any of: newName (with id also name), prefab, pos, rot, scale, behavior, orbit { around: id | name ("" — the nearest heavier body), period: s } (the orbit behaviour), asset (a named asset of the kind the model takes; "" — the default model), materials ({ slot: material } — swap a material of the model: a ready MatKit material "preset:rusty", "preset:concrete"… or a material asset from the materials lab; "" — the model’s own; the slots: "materials" command), shot (a ship that shoots: the look of its shots — an effect id or a saved effect from the effects lab; "" — the shot), sound (a sound at the object during play: a ready sound — fire, engine, bird…, a ready place ambience — forest, park, seaside, storm, night, campfire, or a sound / ambience asset from the sound effects lab; "" — none), soundRange (m: full volume up to it, then it fades — about 8.5× further it is at 10%; 0 — the default of the sound)', does: 'changes an object' },
+  materials: { args: 'id | name', does: 'the material slots of the object (swap with set materials), what each has now, and the materials to choose from' },
   move: { args: 'id | name, by [dx,dy,dz] m', does: 'moves an object by an offset' },
   remove: { args: 'id | name', does: 'removes an object' },
   env: { args: 'any of: music, musicAction ("mood:<id>", "song:<id>" or a music asset from the music lab; the action music plays after explosions and shots, 20 s; "" — none), vegetation (on a land terrain: a vegetation asset from the plants lab — forests, copses and grass by biome; "" — none), rocks (on a land terrain: a rocks asset from the rocks lab — boulders and scree by biome and slope; "" — none), surface (sea | land | space | underground — inside a cave), cave (underground: a cave asset name from the cave lab, "" — the default cave), caveGlow (underground: true — a faint glow to see the cave, false — true darkness), light (a ready light or a weather asset name), look, ui (a game UI asset name, "" — none), land (a land asset name, "" — the plain ground), sea (a sea asset name, "" — the default sea), sky (any surface: "" — the default for the surface, "day" — the day sky, "preset:<id>" — a ready space sky, or a sky asset name)', does: 'changes the environment' },
@@ -82,6 +84,16 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       else { const all = assets.list(kind); if (n !== '' && !all.includes(n)) fail(`no ${kind} asset "${n}" (saved: ${all.join(', ') || 'none yet — save one in ' + (pf.lab || 'its lab')}; "" — the default model)`); }
       p.asset = n;
     }
+    if (c.materials != null) {   // materiały gniazd modelu: { gniazdo: 'preset:<id>' albo zasób „material”; "" — materiał modelu }
+      const m = c.materials, ok = hooks.materialChoices ? hooks.materialChoices() : null;
+      if (!m || typeof m !== 'object' || Array.isArray(m)) fail('materials: { slot: material } — e.g. { "hull": "preset:rusty" }');
+      p.materials = {};
+      for (const k of Object.keys(m)) {
+        const n = String(m[k] ?? '').slice(0, 48);
+        if (n !== '' && ok && !ok.includes(n)) fail(`materials.${k}: no material "${n}" (ready: ${ok.filter((v) => v.startsWith('preset:')).join(', ')}; saved: ${ok.filter((v) => !v.startsWith('preset:')).join(', ') || 'none yet — save one in the materials lab'}; "" — the model's own)`);
+        p.materials[k] = n;
+      }
+    }
     if (c.shot != null) {   // efekt strzału statku (prefab.shoots): rodzaj efektu albo zapisany efekt; "" — strzał
       const pf = prefabs.find((q) => q.id === prefabId), n = String(c.shot), kinds = hooks.effectKinds || [], saved = assets.list('effect');
       if (!(pf && pf.shoots)) { if (n !== '') fail(`${prefabId} does not shoot`); }
@@ -106,7 +118,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   }
   // punkt: [x, y, z] m albo obiekt (id albo nazwa) — jego położenie teraz (w grze: tam, gdzie go niesie zachowanie)
   const place = (p, f) => (Array.isArray(p) ? vec3(p, f) : (() => { const o = target(store.scene.objects.some((q) => q.id === p) ? { id: p } : { name: p }); return hooks.objectPos ? hooks.objectPos(o) : o.pos; })());
-  const summary = (o) => ({ id: o.id, name: o.name, prefab: o.prefab, pos: o.pos, rot: o.rot, scale: o.scale, ...(o.behavior != null ? { behavior: o.behavior } : {}), ...(o.orbit ? { orbit: o.orbit } : {}), ...(o.asset ? { asset: o.asset } : {}), ...(o.shot ? { shot: o.shot } : {}), ...(o.sound ? { sound: o.sound } : {}), ...(o.soundRange ? { soundRange: o.soundRange } : {}) });
+  const summary = (o) => ({ id: o.id, name: o.name, prefab: o.prefab, pos: o.pos, rot: o.rot, scale: o.scale, ...(o.behavior != null ? { behavior: o.behavior } : {}), ...(o.orbit ? { orbit: o.orbit } : {}), ...(o.asset ? { asset: o.asset } : {}), ...(o.materials ? { materials: o.materials } : {}), ...(o.shot ? { shot: o.shot } : {}), ...(o.sound ? { sound: o.sound } : {}), ...(o.soundRange ? { soundRange: o.soundRange } : {}) });
 
   const run1 = {
     help: () => ({ commands: COMMANDS, notes: 'Units: metres, degrees. Y is up; heading 0 looks along +Z. An object is named by "id" or "name". A list of commands runs in order.' }),
@@ -131,9 +143,18 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const x = patch({ ...c, newName: c.newName ?? (c.id != null ? c.name : undefined) }, pf);   // z id: "name" to nowa nazwa
       if (pf !== o.prefab) x.prefab = pf;
       if (x.orbit) x.orbit = { ...(o.orbit || {}), ...x.orbit };
+      if (x.materials) {   // gniazda tego modelu (zbudowanego); pozostałe gniazda zostają
+        const slots = hooks.materialSlots ? hooks.materialSlots(o) : null, bad = slots && Object.keys(x.materials).filter((k) => !slots.includes(k));
+        if (bad && bad.length) fail(`materials: ${o.name} has no slot ${bad.join(', ')} (slots: ${slots.join(', ') || 'none — its model has no MatKit materials yet'})`);
+        const m = { ...(o.materials || {}), ...x.materials }; Object.keys(m).forEach((k) => { if (!m[k]) delete m[k]; }); x.materials = m;
+      }
       if (!Object.keys(x).length) fail('nothing to change');
       build(() => store.update(o.id, x));
       return { object: summary(o) };
+    },
+    materials: (c) => {
+      const o = target(c), ok = hooks.materialChoices ? hooks.materialChoices() : [];
+      return { object: o.id, slots: hooks.materialSlots ? hooks.materialSlots(o) : [], now: o.materials || {}, ready: ok.filter((v) => v.startsWith('preset:')), saved: ok.filter((v) => !v.startsWith('preset:')) };
     },
     move: (c) => { const o = target(c), d = vec3(c.by, 'by'); store.update(o.id, { pos: o.pos.map((v, i) => +(v + d[i]).toFixed(3)) }); return { object: summary(o) }; },
     remove: (c) => { const o = target(c); store.remove(o.id); return { removed: o.id }; },

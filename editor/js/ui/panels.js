@@ -1,7 +1,7 @@
 // Okna edytora: Scena (dodawanie modelu, hierarchia) i Właściwości (środowisko albo wybrany obiekt, z zachowaniem).
 // Czytają dane ze store, zmiany wysyłają do store; świat 3D odbija je sam.
 import { PREFABS, FAMILIES, prefab } from '../../../js/scene/prefabs.js';
-import { LIGHTS, readProfiles } from '../world/world.js';
+import { LIGHTS, readProfiles } from '../../../js/engine/world.js';
 import { listAssets, ASSET_KINDS } from '../../../js/scene/assets.js';
 import { FX_KINDS, FX_BADGES } from '../../../js/render/effects/effects.js';
 import { SOUNDS, AMBIENCES, CATS } from '../../../js/audio/sfx/sfxkit.js';
@@ -216,6 +216,24 @@ export function createPanels(store, actions) {
         ...(cur && !names.includes(cur) ? [el('option', { value: cur, textContent: t('env.seaMissing', { name: cur }) })] : []));
       $('oAsset').value = cur; $('oAsset').disabled = document.body.classList.contains('playing');
     }
+    // materiały gniazd modelu (pole „materials”, js/scene/materials.js): gotowy materiał MatKit, zasób z laboratorium
+    // materiałów albo materiał modelu; gniazda — z modelu zbudowanego w świecie
+    const slots = actions.materialSlots ? actions.materialSlots(o.id) : [], choices = actions.materialChoices ? actions.materialChoices() : [];
+    $('oMats').hidden = !slots.length;
+    $('oMats').replaceChildren(...(slots.length ? [el('div', { className: 'note', textContent: t('obj.materials') })] : []), ...slots.map((slot) => {
+      const cur = (o.materials || {})[slot] || '', ready = choices.filter((c) => !c.asset), saved = choices.filter((c) => c.asset);
+      const sel = el('select', {}, el('option', { value: '', textContent: t('obj.matOwn') }),
+        el('optgroup', { label: t('obj.matReady') }, ...ready.map((c) => el('option', { value: c.value, textContent: c.label }))),
+        ...(saved.length ? [el('optgroup', { label: t('obj.matSaved') }, ...saved.map((c) => el('option', { value: c.value, textContent: c.label })))] : []),
+        ...(cur && !choices.some((c) => c.value === cur) ? [el('option', { value: cur, textContent: t('env.seaMissing', { name: cur }) })] : []));
+      sel.value = cur; sel.disabled = document.body.classList.contains('playing');
+      sel.addEventListener('change', () => {
+        const m = { ...(o.materials || {}) }; if (sel.value) m[slot] = sel.value; else delete m[slot];
+        actions.build(() => store.update(o.id, { materials: m }));
+      });
+      const key = 'obj.slot.' + slot, name = t(key);
+      return el('div', { className: 'row' }, el('span', { textContent: name === key ? slot : name }), sel, el('output'));
+    }));
     // orbita: wokół czego (samo — najbliższe cięższe ciało) i okres
     const orb = behaviorOf(o) === 'orbit'; $('orbitAroundRow').hidden = $('orbitPeriodRow').hidden = !orb;
     if (orb) {

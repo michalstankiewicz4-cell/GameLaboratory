@@ -40,11 +40,12 @@
      makeMarker(color, size)            a constant-size diamond sprite (globe markers)
    ======================================================================= */
 import { THREE } from '../../../core/three-global.js';
+import { SPACE } from '../../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 import '../../../models/bodies/bodykit.js';   // BodyKit
 window.SurfaceKit = (function () {
 "use strict";
 const BK = window.BodyKit;
-const M_PER_SIZE = 8000, TILE_TARGET = 1100, GRID = 65;
+const M_PER_SIZE = SPACE.planetMetres, TILE_TARGET = 1100, GRID = 65;
 const DETAIL_WAVE = 140;                        // metres: the fine roughness' wavelength
 const FACES = [
   { axis: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0] }, { axis: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },

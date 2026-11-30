@@ -42,6 +42,12 @@ Zasada: **dane są jedynym źródłem prawdy.** Okna edytora, uchwyt, API i plik
   `ambience`; `soundRange` — zasięg w metrach (odległość pełnej głośności; bez pola — domyślny dźwięku).
 - `asset` (nieobowiązkowe): nazwa zasobu rodzaju, który bierze prefabrykat (`assetKind`, np. `blocks` — bryła z laboratorium
   bloków); bez pola — model domyślny prefabrykatu.
+- `materials` (nieobowiązkowe): `{ gniazdo: wybór }` — podmiana materiału gniazda modelu (`js/scene/materials.js`):
+  `preset:<id>` — gotowy materiał MatKit (`preset:rusty`, `preset:concrete`…) albo nazwa zasobu `material`
+  z laboratorium materiałów. Gniazda: materiały MatKit, które kit zwraca w `materials` i których model używa (pierwsza
+  rodzina — budowle: `hull`, `deck`, `white`, `yellow`, `silo`, `leg`, `concrete`, `armour`, `rock`, `steelPile`,
+  `paving`); po podmianie UV w metrach liczą się od nowa, nakładki shadera modelu (porost pod wodą) zostają. W API:
+  `set` z `materials`, lista gniazd i wyborów — polecenie `materials`; w edytorze — okno Właściwości.
 - Zmiana formatu podnosi `VERSION`, a `normalize` przenosi starsze sceny. Nowe nieobowiązkowe pole (jak `behavior`,
   `env.sea`) wersji nie zmienia.
 
@@ -67,11 +73,11 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
   laboratorium roślin (pole `asset`, zasób `plant`: gatunek, ziarno, wielkość, szczegółowość, pora roku), `tick` przesuwa czas
   wiatru; jaskinia: `caves/cave` (CaveKit, `CAVE_DEFAULTS` albo zapisana jaskinia — pole `asset`, zasób `cave`; budowa ok.
   sekundy; ściany patrzą do środka — z zewnątrz widać wnętrze). Jaskinia jako teren całej planszy — powierzchnia
-  `underground` i `env.cave` (świat edytora, `editor/js/world/world.js`).
+  `underground` i `env.cave` (świat edytora, `js/engine/world.js`).
 - Układ planetarny: `systems/system` (SystemKit) — cały układ z laboratorium układów (pole `asset`, zasób `system`; bez
   zasobu — gotowy układ z laboratorium): środki, planety, księżyce, pasy i pierścienie na orbitach, które krążą same
   (`tick`, zegar układu); jednostki SystemKit × `SYSTEM_SCALE` (12,5 m — gwiazda jak słońce sceny). W kosmosie bez
-  słońca w scenie światło pada od jego gwiazdy (`kit.lightPosition`, `editor/js/world/world.js`).
+  słońca w scenie światło pada od jego gwiazdy (`kit.lightPosition`, `js/engine/world.js`).
 - Przedmioty bohatera: `gear/<id>` (GearKit: latarka, lampa naftowa, światło chemiczne, zapalniczka, ekran telefonu) —
   model w miejscu obiektu (bez ręki; latarka świeci wzdłuż −Z obiektu) ze swoim światłem i migotaniem (`tick`).
 - Statki ShipKit: strzał, skan i uszkodzenia rysuje laboratorium efektów — `model.onShot` (pole `shot` obiektu: efekt
@@ -137,7 +143,7 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 - **Układ silnika** (`mechanics`, `js/scene/mechanics.js`; prefabrykat `mech/machine`, rodzina Maszyny): maszyna
   z laboratorium mechaniki z instalacją i regulatorem (model `js/models/mech/assemblies/engine-layout/` bez posadzki
   i lamp hali, fizyka układu `js/behaviors/land/mech/engine-layout.js`, tworzona raz przy pierwszym ▶ Graj). W ▶ Graj ta sama fizyka i obwód co w trybie Fizyka laboratorium (hamulec 20 N·m).
-  Obsługa myszą: zachowanie z `pointer(type, origin, dir, dy)` łapie klik przed kamerą (gra edytora: `editor/js/play/play.js`),
+  Obsługa myszą: zachowanie z `pointer(type, origin, dir, dy)` łapie klik przed kamerą (gra edytora: `js/engine/play.js`),
   `hover()` — kursor nad urządzeniem. Uruchomienie: START (S2), po rozruchu falownika (0,5 s) przełącznik S3 przez 0 na
   I, prędkość pokrętłem potencjometru R1.
 - Nowe zachowanie: plik w `js/behaviors/<środowisko>/` (fizyka, bez sceny) i adapter tutaj.

@@ -8,7 +8,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { GLSL_FOAMMAP } from './foamkit.js';
 
 export const MAXW = 16;
-const G = 9.81;
+import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 
 /* ---------------- sea states and looks ---------------- */
 // Hs: significant wave height (m), Lp: peak wavelength (m), chop: steepness 0..1, spread: directional spread (deg)

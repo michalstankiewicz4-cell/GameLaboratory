@@ -1,4 +1,4 @@
-// UI gry w ▶ Graj edytora: definicja z laboratorium UI gry (zasób „ui”, wybrana w środowisku sceny: env.ui) jako
+// UI gry w grze (▶ Graj edytora, strona gry play.html): definicja z laboratorium UI gry (zasób „ui”, wybrana w środowisku sceny: env.ui) jako
 // nakładka nad widokiem (js/gameui/gameui.js). Stan gry dla HUD — z zachowań (linia stanu gracza: hud()) i ze sceny;
 // zdarzenia szyny (akcje statków) — do dziennika; akcje UI: „quit” zatrzymuje grę, „event:<nazwa>” i wybory
 // w dialogu — zdarzenie „ui” na szynie (js/core/events.js). Opis stanu: docs/labs/gameui.md, „UI gry w scenie”.
@@ -6,8 +6,8 @@
 // stan gry (bind w definicji UI):
 //   player: { name, speed, unit, throttle (−1…1), throttlePct, alt, vs, landed, crashed, stall, aground, progress }
 //   scene: { name, surface, objects }, time (s gry), radar: [{ x, y, kind: 'me' | 'body' | 'other', name }] (metry od gracza)
-import { createGameUI, normalizeUI } from '../../../js/gameui/gameui.js';
-import { getAsset } from '../../../js/scene/assets.js';
+import { createGameUI, normalizeUI } from '../gameui/gameui.js';
+import { getAsset } from '../scene/assets.js';
 
 export function createPlayUI(store, world, events, settings = null) {
   let ui = null, offs = [], tAcc = 0, time = 0;
@@ -19,7 +19,7 @@ export function createPlayUI(store, world, events, settings = null) {
     if (!a) { if (window.LabLog) window.LabLog.add('warn', `Game UI "${name}" is not saved in this browser (the game UI lab)`); return null; }
     let def; try { def = normalizeUI(a); } catch (e) { if (window.LabLog) window.LabLog.add('error', 'Game UI: ' + e.message); return null; }
     time = 0; Object.assign(S, { player: { name: meName }, scene: { name: store.scene.name, surface: store.scene.env.surface, objects: store.scene.objects.length }, time: 0, radar: [], settings: {} });
-    ui = createGameUI(document.getElementById('view'), def, { state: S, settings });   // Opcje: grafika i sterowanie gracza
+    ui = createGameUI(world.renderer.domElement.parentElement || document.getElementById('view'), def, { state: S, settings });   // Opcje: grafika i sterowanie gracza
     ui.on((act, arg) => {
       if (act === 'quit') { if (api.onQuit) api.onQuit(); }
       else if (act === 'event' || act === 'choice') events && events.emit('ui', act === 'event' ? { name: arg } : { choice: arg });

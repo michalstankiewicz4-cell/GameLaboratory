@@ -5,7 +5,9 @@
 //   state 'active' | 'sleep' | 'held' | 'static', onLand(body, speed) }
 import * as THREE from '../../../../vendor/three/three.module.js';
 
-export const G = 9.81, RHO = 1.2;
+import { G } from '../../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+export { G };
+export const RHO = 1.2;
 const _c = new THREE.Vector3(), _rc = new THREE.Vector3(), _vc = new THREE.Vector3(), _t = new THREE.Vector3(), _tmp = new THREE.Vector3(), _dq = new THREE.Quaternion(), _wind = [0, 0, 0];
 
 export function makeBody({ p, q, v, w, m, pts, r, A, restitution = 0.25, friction = 0.6 }) {

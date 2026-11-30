@@ -6,6 +6,10 @@ import { SOLAR_BODY_BY_SLOT } from "../../envs/space/solar-system.js";
 import { SHIP_MODEL_LENGTH, DRONE_MODEL_LENGTH, STATION_MODEL_LENGTH, STATION_PICK_RADIUS, STATION_FIELD_RADIUS,
   STATION_START_DAMAGE, EAT_ORBIT_GAP, DRONE_DOCK_GAP, BLACKHOLE_GRAVITY_RADIUS_MULT, BLACKHOLE_KILL_RADIUS_MULT } from "../../envs/space/config.js";
 import { COMET } from "../../envs/space/comet.js";
+import { SPACE } from "../../core/units.js";   // engine units: the scene's scale of space (js/core/units.js)
+
+// the hint names both scales: the game Space's world units (this row) and the scene's metres (the editor, games)
+{ const h = document.getElementById("hint"); if (h) h.textContent += " · in the scene editor and games: 1 unit = 1 m, a celestial body " + SPACE.bodyRadius + " m in radius, a star system " + SPACE.systemScale + " m per SystemKit unit, a planet's ground " + SPACE.planetMetres + " m per BodyKit size"; }
 
 const COLORS = { drawn: 0xffffff, game: 0xf8bb56, eat: 0x4fe3c6, dock: 0xb48cf0, kill: 0xff5a5f, pull: 0xff9a45, field: 0x7ee081, ruler: 0x3c55d8 };
 // The bar's legend: [colour key, dashed?, text] — the same colours the rings use.

@@ -36,10 +36,11 @@
 import { THREE } from '../../core/three-global.js';
 import '../ships-space/shipkit.js';   // ShipKit
 import '../vehicles/vehiclekit.js';   // VehicleKit
+import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 window.MarineKit = (function () {
 "use strict";
 const SK = window.ShipKit, VK = window.VehicleKit;
-const TAU = Math.PI * 2, G = 9.81;
+const TAU = Math.PI * 2;
 
 // ---------- materials ----------
 let M = null;

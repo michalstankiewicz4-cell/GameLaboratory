@@ -68,7 +68,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | Scene (środowiska) | `js/envs/` (niebo, woda, ląd, prawa) |
 | Scripts | zachowania: `js/behaviors/` (koło na szynie, okręt na wodzie, lot) — [opis](../behaviors/README.md) |
 | Graphics + FX | `js/render/` (wygląd kamery, filtry, widzenie; poziom jakości `quality.js`, ustawienia grafiki gracza `game-graphics.js`) |
-| Input | `editor/js/play/input.js` — czynności z klawiszami z ustawień gracza (`js/core/settings.js`, `settings.keys`) |
+| Input | `js/engine/input.js` — czynności z klawiszami z ustawień gracza (`js/core/settings.js`, `settings.keys`) |
 | Physics | prawa środowisk w zachowaniach (`js/behaviors/`): bryły sztywne na lądzie (przedmioty `land/items.js`, odłamki budynków `land/destruct/` — połączone `land/bodies-link.js`), deformacja blachy `land/deform/`, fizyka maszyn i obwody `land/mech/` |
 | Audio | `js/audio/` (mikser, MusicKit, SfxKit, VoiceKit, słuchanie modeli), dźwięk w scenie `js/scene/sounds.js`, dźwięki UI `js/gameui/sounds.js` |
 | UI i Debug | `ui/shell/` (okna, `LabPerf`, konsola, `LabLog`, karta ładowania) |
@@ -78,20 +78,23 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | API dla AI | `js/scene/api.js` — polecenia JSON na scenie (zakładka API w konsoli edytora, `window.sceneApi`) |
 | Scripts w scenie | `js/scene/behaviors.js` — zachowania podpięte do prefabrykatów (okręt, lot), pole `behavior` obiektu |
 | Debug + Editor | edytor sceny `editor/` (hierarchia, właściwości, uchwyt, zapis do pliku, ▶ Graj, gotowe sceny) — [opis](../../editor/README.md) |
+| Engine (gra) | `js/engine/` (0.120.0): świat 3D `world.js`, pętla gry `play.js`, wejście `input.js`, UI gry `play-ui.js` — wspólne dla edytora i gier; jedno wejście `game.js` (`createGame`), strona gry `play.html` — [API](engine-api.md) |
+| Jednostki | `js/core/units.js` (0.120.0): metr jako jednostka sceny, skala kosmosu w scenie, stałe fizyczne |
+| Materiały w scenie | `js/scene/materials.js` (0.120.0): pole `materials` obiektu — podmiana materiału gniazda modelu (gotowy MatKit albo zasób z laboratorium materiałów); pierwsza rodzina — budowle |
 
-Brakuje: jednego silnika brył sztywnych na lądzie (dziś dwa połączone — `TODO.md`), jednej pętli silnika dla gier (edytor ma swoją, z trybem gry), laboratoriów na wspólnej scenie (dziś każde buduje własną
+Brakuje: jednego silnika brył sztywnych na lądzie (dziś dwa połączone — `TODO.md`), laboratoriów na wspólnej scenie (dziś każde buduje własną
 scenę Three.js; widok w wolnym środku mają już wszystkie, 0.35.0), pada i dotyku w warstwie Input, sieci, zapisu stanu gry.
 
 ## Kolejność (propozycja, do decyzji właściciela)
 
 1. Scena jako dane (JSON: obiekty, składniki, środowisko) i jedna wspólna pętla. *(scena jako dane: zrobione w 0.29.0,
-   `js/scene/`; wspólna pętla dla gier — jeszcze nie)*
+   `js/scene/`; wspólna pętla dla gier — 0.120.0, `js/engine/`: edytor i strona gry `play.html` na tym samym kodzie)*
 2. Edytor sceny („Warsztat”): drzewo obiektów, właściwości, podgląd; wstawianie modeli z kitów, środowisk
    i zachowań z laboratoriów. *(pierwsza wersja: `editor/`, 0.1.0; zachowania i ▶ Graj — 0.32.0; cofnij / ponów —
    edytor 0.5.0; morze z laboratorium wody jako zasób — 0.34.0)*
 3. API dla AI na scenie jako danych. *(pierwsza wersja: `js/scene/api.js`, 0.33.0)*
 4. Input z akcjami, szyna zdarzeń, zapis. *(zapis zasobów z nazwą: `js/scene/assets.js`, 0.34.0; klawiatura gracza
-   jest na razie w edytorze, `editor/js/play/input.js`)*
+   — `js/engine/input.js`, wspólna dla edytora i gier)*
 5. Sieć.
 
 Spis laboratoriów i tego, co z każdego idzie dokąd: [`lab-breakdown.md`](lab-breakdown.md).

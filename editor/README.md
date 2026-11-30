@@ -58,18 +58,21 @@ editor/
   css/editor.css        hierarchia i odnośnik do laboratorium (reszta z ui/ui.css i ui/style/sea.css)
   js/main.js            start: dane → świat → kamera i uchwyt → okna i pasek; budowa modeli z kartą ładowania
   js/core/store.js      stan: scena jako dane i wybór; jedyne źródło prawdy, słuchacze, zapis w przeglądarce, cofnij / ponów
-  js/world/world.js     świat 3D: renderer, scena bazowa, potok obrazu, modele z prefabrykatów, pętla
   js/world/controls.js  kamera (orbita, kadrowanie), uchwyt (TransformControls), wybór kliknięciem
   js/ui/panels.js       okna Scena i Właściwości
   js/ui/toolbar.js      pasek narzędzi i klawisze
   js/ui/api-console.js  zakładka API w konsoli
   js/ui/doctor-panel.js okno Lekarz sceny (js/scene/doctor.js przez polecenie API check)
-  js/play/play.js       gra: zachowania w ruchu, gracz, kamera za graczem, linia stanu
-  js/play/gameui-play.js UI gry sceny (env.ui) w ▶ Graj: nakładka, stan gracza, zdarzenia, Esc
-  js/play/input.js      klawiatura gracza → sterowanie (dźwignia maszyn / gazu, stery, podwozie, klapy)
   js/scenes/            gotowe sceny (lista Sceny… na pasku): scenes.js — rejestr (id, funkcja budująca dane sceny), harbour.js — Port, tornado-town.js — Tornado z miastem (z zasobem pogody), engine.js — Układ silnika;
                         nowa scena = plik + wpis w scenes.js + tekst scenes.<id> w en.js i pl.js
   js/i18n/              en.js, pl.js, i18n.js (klasyczne skrypty przed ui/shell/windows.js)
+
+js/engine/              silnik (wspólny z grą bez edytora, play.html — docs/guides/engine-api.md):
+  world.js              świat 3D: renderer, scena bazowa, potok obrazu, modele z prefabrykatów, pętla
+  play.js               gra: zachowania w ruchu, gracz, kamera za graczem, linia stanu
+  play-ui.js            UI gry sceny (env.ui) w grze: nakładka, stan gracza, zdarzenia, Esc
+  input.js              klawiatura gracza → sterowanie (dźwignia maszyn / gazu, stery, podwozie, klapy)
+  i18n.js               teksty gry (linia stanu) po angielsku i polsku
   README.md, CHANGELOG.md
 ```
 

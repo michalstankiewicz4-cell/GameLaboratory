@@ -5,7 +5,7 @@
 // G podwozie, F klapy, R / F ramię przeładowarki.
 // Maszyny / gaz to dźwignia: zostaje, gdzie ją ustawić (pojazd lądowy: pedał — działa, póki wciśnięty); stery wracają
 // na środek po puszczeniu klawisza; podwozie i klapy przełączają. Zakres dźwigni podaje zachowanie (throttle: [min, max]).
-import { DEFAULTS } from '../../../js/core/settings.js';
+import { DEFAULTS } from '../core/settings.js';
 
 export function createInput(getKeys = () => DEFAULTS.keys) {
   const down = new Set();   // wciśnięte kody

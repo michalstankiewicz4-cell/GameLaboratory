@@ -1,0 +1,64 @@
+// Silnik GameLaboratory · gra bez edytora: scena (dane, js/scene/scene-data.js) → świat 3D (js/engine/world.js) →
+// gra (js/engine/play.js) w jednym wejściu. Strona gry play.html, a później każda gra na silniku. Opis API:
+// docs/guides/engine-api.md.
+//
+//   const game = createGame(container, { status, onPlay })
+//   await game.load(scene)       — scena: obiekt gamelab-scene (sprawdzony przez normalize) albo tekst JSON
+//   game.start() / game.stop()   — zachowania w ruchu, gracz steruje obiektem z game.control(id) albo pierwszym
+//   game.act(id, akcja, on)      — akcja modelu (statki: ogień, skan…), jak polecenie API „act”
+//   game.scene, game.world, game.play, game.orbit, game.playing
+// status(tekst) — linia stanu gry (sterowanie, prędkość…); onPlay(gra) — zmiana gra / stop.
+import * as THREE from '../../vendor/three/three.module.js';
+import { OrbitControls } from '../../vendor/three/addons/controls/OrbitControls.js';
+import { normalize, emptyScene } from '../scene/scene-data.js';
+import { prefab } from '../scene/prefabs.js';
+import { loadSpace, spaceReady } from '../scene/space.js';
+import { createEvents } from '../core/events.js';
+import { createWorld } from './world.js';
+import { createPlay } from './play.js';
+
+const D2R = Math.PI / 180;
+
+export function createGame(container, { status = () => {}, onPlay = () => {}, onWarn = null } = {}) {
+  const store = { scene: emptyScene('Scene'), selectedId: null };   // to, co play.js i world.js czytają ze stanu edytora
+  const warn = onWarn || ((id) => { if (window.LabLog) window.LabLog.add('warn', 'Scene: missing ' + id); else console.warn('Scene: missing', id); });
+  const world = createWorld(container, store, warn);
+  const orbit = new OrbitControls(world.camera, world.renderer.domElement);
+  orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI * 0.495; orbit.target.set(0, 3, 0);
+  const controls = { orbit, setPlaying() {}, attach() {} };   // bez uchwytu i wyboru kliknięciem (to ma edytor)
+  const events = createEvents();
+  const play = createPlay(store, world, controls, { status }, events);
+  play.onChange((on) => onPlay(on));
+
+  // kadr: cała scena (jak „Pokaż wszystko” w edytorze) albo jeden obiekt
+  function frame(id = null) {
+    const box = world.bounds(id);
+    if (box.isEmpty()) box.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(60, 10, 60));
+    const c = box.getCenter(new THREE.Vector3()), rad = Math.max(4, box.getSize(new THREE.Vector3()).length() * 0.6);
+    const dir = world.camera.position.clone().sub(orbit.target).normalize();
+    orbit.target.copy(c); world.camera.position.copy(c).addScaledVector(dir, rad / Math.tan(world.camera.fov * D2R / 2) * 0.9);
+    world.camera.position.y = Math.max(world.camera.position.y, c.y + 2);
+  }
+  // wczytanie sceny: kity ze Space (statki, ciała niebieskie) ładowane najpierw, gdy scena ich potrzebuje
+  async function load(data) {
+    play.stop();
+    const s = normalize(typeof data === 'string' ? JSON.parse(data) : data);   // rzuca błąd, gdy to nie scena
+    store.scene = s; store.selectedId = null;
+    if (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady()) await loadSpace();
+    world.syncObjects(); world.syncEnv(); frame();
+    return s;
+  }
+  world.afterAsync = () => frame();
+  world.start((dt, time) => { play.frame(dt, time); orbit.update(); });
+
+  return {
+    load, frame,
+    start: () => play.start(), stop: () => play.stop(), toggle: () => play.toggle(),
+    act: (id, action, on) => play.act(id, action, on),
+    control(id) { store.selectedId = id && store.scene.objects.some((o) => o.id === id) ? id : null; },   // kim gra gracz (przed start)
+    takesEscape: () => play.takesEscape(),
+    get playing() { return play.playing; },
+    get scene() { return store.scene; },
+    world, play, orbit, events,
+  };
+}

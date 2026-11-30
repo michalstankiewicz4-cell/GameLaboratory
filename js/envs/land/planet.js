@@ -14,7 +14,8 @@
 import { generateWorld } from './regionkit.js';
 
 export const PLANET_GROUPS = ['earthlike', 'icy', 'desert', 'clouded', 'lava', 'moons', 'airless'];
-const M_PER_SIZE = 8000, DETAIL_WAVE = 140;   // jak w SurfaceKit (js/envs/land/surfacekit/surfacekit.js)
+import { G, AIR, SPACE } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+const M_PER_SIZE = SPACE.planetMetres, DETAIL_WAVE = 140;   // jak w SurfaceKit (js/envs/land/surfacekit/surfacekit.js)
 
 // planety i księżyce z gruntem (BodyKit.GROUPS, grupy PLANET_GROUPS) — lista bez ładowania kitu
 export const PLANETS = [['lava/cinder', 'Cinder'], ['lava/magma', 'Magma'], ['earthlike/terra', 'Terra-1'], ['earthlike/pelagia', 'Pelagia'],
@@ -51,7 +52,7 @@ function planetHeights(renderer, ref, values, size, res) {
   }
   // grawitacja z wielkości (gęstość jak Ziemi: g ∝ R), gęstość powietrza z atmosfery (Ziemia: atmosphere 0,6 → 1,225 kg/m³)
   const airless = (v.airless || 0) >= 0.5 || (v.atmosphere || 0) < 0.02;
-  return { h, ice: s.ice, R, gravity: 9.81 * R / M_PER_SIZE, air: airless ? 0 : 1.225 * (v.atmosphere || 0) / 0.6, noSea: !seaWorld, lavaSea: seaWorld && (v.lava || 0) >= 0.5, ground: groundOf(ref, v), atmo: { airless: (v.airless || 0) >= 0.5 || (v.atmosphere || 0) < 0.02, density: v.atmosphere || 0, hue: v.atmoHue ?? 205 } };
+  return { h, ice: s.ice, R, gravity: G * R / M_PER_SIZE, air: airless ? 0 : AIR * (v.atmosphere || 0) / 0.6, noSea: !seaWorld, lavaSea: seaWorld && (v.lava || 0) >= 0.5, ground: groundOf(ref, v), atmo: { airless: (v.airless || 0) >= 0.5 || (v.atmosphere || 0) < 0.02, density: v.atmosphere || 0, hue: v.atmoHue ?? 205 } };
 }
 
 export function worldFor(renderer, map = {}, water = {}) {

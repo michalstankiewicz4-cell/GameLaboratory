@@ -40,7 +40,8 @@ import { createItems, obbFrom, newObb } from './items.js';
 import { bowMaterial } from '../../models/junkyard/vehicle/bow.js';
 
 export const ENVIRONMENTS = ['land'];
-const G = 9.81, JAW_I = 25 * 0.6 * 0.6, MU = 0.7, ANG_DAMP = 3;
+import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+const JAW_I = 25 * 0.6 * 0.6, MU = 0.7, ANG_DAMP = 3;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // liczby jazdy z gry (truck.js): siła 26 kN, prędkość graniczna 14 m/s, skręt 0,55 rad

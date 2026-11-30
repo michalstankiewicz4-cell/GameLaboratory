@@ -878,6 +878,23 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "play.html",
+      "cat": "tools",
+      "name": "Game",
+      "namePl": "Gra",
+      "doc": "docs/guides/engine-api.md",
+      "desc": "The engine without the labs: a scene from the scene editor (or a ready scene, or a .json file) played as a game — models, behaviours, physics, sound and the scene's game UI, no editor.",
+      "descPl": "Silnik bez laboratoriów: scena z edytora sceny (albo gotowa scena, albo plik .json) grana jako gra — modele, zachowania, fizyka, dźwięk i UI gry sceny, bez edytora.",
+      "kind": "tool",
+      "kit": "Engine · game",
+      "phrases": ["gra", "silnik", "scena"],
+      "saved": [],
+      "art": {
+        "bg": ["#1d2430", "#0d1118"],
+        "svg": "<rect x=\"58\" y=\"30\" width=\"84\" height=\"56\" rx=\"8\" fill=\"none\" stroke=\"#f47d50\" stroke-width=\"4\"/><path d=\"M90 46 L114 58 L90 70 Z\" fill=\"#f47d50\"/><path d=\"M70 98 h60\" stroke=\"#8a91a0\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+      }
+    },
+    {
       "file": "editor/index.html?doctor",
       "cat": "tools",
       "name": "Scene doctor",
@@ -1115,6 +1132,7 @@ window.GameLabCatalog =
     "reakcje": "reactions",
     "zlewki": "beakers",
     "palnik": "burner",
-    "osady": "precipitates"
+    "osady": "precipitates",
+    "silnik": "engine"
   }
 }/*END*/;

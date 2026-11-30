@@ -8,7 +8,8 @@
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { touchAttr } from '../../../render/partial-upload.js';
 
-const K = 1.6, G = 9.81;   // opór (1/s) i grawitacja: prędkość graniczna G / K ≈ 6 m/s — lekki okruch
+import { G } from '../../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+const K = 1.6;   // opór (1/s) i grawitacja: prędkość graniczna G / K ≈ 6 m/s — lekki okruch
 
 export function createChips(scene, { max = 24000, ground = () => 0, life = [5, 9] } = {}) {
   // okruch: nieregularny czworościan (cztery losowe punkty) — różne kształty z jednej siatki dzięki skali osi

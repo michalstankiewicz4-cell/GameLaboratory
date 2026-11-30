@@ -1,4 +1,4 @@
-// Kamera (orbita, kadrowanie; w grze jedzie za graczem — play/play.js), uchwyt (przesuń / obróć / skaluj) i wybór kliknięciem. Uchwyt zmienia model na żywo,
+// Kamera (orbita, kadrowanie; w grze jedzie za graczem — js/engine/play.js), uchwyt (przesuń / obróć / skaluj) i wybór kliknięciem. Uchwyt zmienia model na żywo,
 // a po puszczeniu (i w trakcie) zapisuje położenie z powrotem do danych sceny.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitControls.js';

@@ -40,10 +40,12 @@ export function createToolbar(store, controls, actions) {
   // Graj / Stop: w grze edycja (pasek, okna Scena i Właściwości) jest wyłączona
   const playBtn = $('play');
   playBtn.addEventListener('click', () => { playBtn.blur(); actions.play.toggle(); });
+  // Graj jako gra: scena z tej przeglądarki na stronie gry (play.html?saved — silnik bez edytora, js/engine/game.js)
+  $('playGame').addEventListener('click', () => { try { localStorage.setItem('gameLab.scene.v1', JSON.stringify(store.scene)); } catch { /* zablokowane */ } open('../play.html?saved', '_blank'); });
   actions.play.onChange((on) => {
     playBtn.textContent = t(on ? 'bar.stop' : 'bar.play'); playBtn.title = t(on ? 'bar.stop.tip' : 'bar.play.tip'); playBtn.classList.toggle('on', on);
     histState();
-    document.querySelectorAll('#mode button, #newScene, #saveFile, #loadFile, #sceneList, #treeWin :is(input, select, button), #propsWin :is(input, select, button)').forEach((b) => { b.disabled = on; });
+    document.querySelectorAll('#mode button, #playGame, #newScene, #saveFile, #loadFile, #sceneList, #treeWin :is(input, select, button), #propsWin :is(input, select, button)').forEach((b) => { b.disabled = on; });
   });
   $('fileIn').addEventListener('change', async () => {
     const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
@@ -54,7 +56,7 @@ export function createToolbar(store, controls, actions) {
   addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, select, textarea')) return;
     const k = e.key.toLowerCase();
-    // w grze klawisze ma gracz (play/input.js); Esc zatrzymuje grę, chyba że weźmie go UI gry (pauza, okno, dialog)
+    // w grze klawisze ma gracz (js/engine/input.js); Esc zatrzymuje grę, chyba że weźmie go UI gry (pauza, okno, dialog)
     if (actions.play.playing) { if (k === 'escape' && !actions.play.takesEscape()) actions.play.stop(); return; }
     const mod = e.ctrlKey || e.metaKey;
     if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); actions.undo(); return; }

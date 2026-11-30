@@ -41,9 +41,16 @@ Czas: kafelek 512 px ok. 0,5 s; 1024 i 2048 px — z kartą ładowania.
 
 ## Dalej (plan)
 
-Materiały dziś powstają w wielu miejscach: ok. 30 plików modeli tworzy własne, budowle mają
-`js/models/structures/materials.js`, okręty `js/render/sea/materials.js` (z Battle: brud, pokład), teren — barwy
+Materiały dziś powstają w wielu miejscach: ok. 30 plików modeli tworzy własne, okręty `js/render/sea/materials.js` (z Battle: brud, pokład), teren — barwy
 skał LandKit, laboratorium sztuki — powierzchnie 2D (płótno, papier, drewno, pergamin, metal). Przenoszenie na MatKit
 **stopniowo**, rodzina po rodzinie, z doktorem modeli i porównaniem obrazów (podmiana zmienia wygląd). Potem: bloki
 laboratorium bloków (Hive Hunger) z materiałów, tryb 3D laboratorium sztuki (faktura farby jako mapa nierówności),
 złocenie ramy (złoto płatkowe na bolusie), wybór poziomu starzenia dla gier (`TODO.md`).
+
+**Zrobione (0.120.0):** pierwsza rodzina — budowle (`js/models/structures/materials.js`): duże powierzchnie (kadłub,
+pokład, nadbudówki, dźwigi, silosy, nogi, beton, bloki falochronu, kamień, pale, nawierzchnia) to materiały MatKit
+(`STRUCT_MATKIT` — opisy, które laboratorium może pokazać i zapisać), drobne części zostają barwami. Modele z prymitywów
+mają UV 0…1 na ścianę, a kafelek MatKit ma `tile` metrów — `metricUV(root)` (`js/render/materials/metric-uv.js`) liczy UV
+w metrach rzutem pudełkowym (budowa w `buildStructure`). Doktor modeli i porównanie zrzutów z trzech ujęć każdej
+budowli — wygląd jak przedtem. W scenie pole `materials` obiektu podmienia materiał gniazda (`js/scene/materials.js`,
+[opis](../scene/README.md)).

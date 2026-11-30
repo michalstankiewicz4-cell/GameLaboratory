@@ -1,23 +1,25 @@
-// Gra w edytorze („Graj” / „Stop”): zachowania z js/scene/behaviors.js ruszają modele sceny, gracz steruje jednym z nich
-// klawiaturą (play/input.js), kamera jedzie za nim (orbita zostaje: można się obracać wokół). Dane sceny się nie
+// Silnik GameLaboratory · gra na scenie („Graj” / „Stop” w edytorze, strona gry play.html): zachowania z js/scene/behaviors.js
+// ruszają modele sceny, gracz steruje jednym z nich klawiaturą (js/engine/input.js), kamera jedzie za nim (orbita zostaje: można się obracać wokół). Dane sceny się nie
 // zmieniają — zachowania ustawiają tylko modele w świecie 3D; po „Stop” modele wracają na miejsca z danych.
-import * as THREE from '../../../vendor/three/three.module.js';
-import { BEHAVIORS, behaviorOf, bodyRank, JUNK_KIT } from '../../../js/scene/behaviors.js';
-import { createItems } from '../../../js/behaviors/land/items.js';
-import { LIQUID_TIME } from '../../../js/render/liquid.js';
+import * as THREE from '../../vendor/three/three.module.js';
+import { BEHAVIORS, behaviorOf, bodyRank, JUNK_KIT } from '../scene/behaviors.js';
+import { createItems } from '../behaviors/land/items.js';
+import { LIQUID_TIME } from '../render/liquid.js';
 import { createInput } from './input.js';
-import { createPlayUI } from './gameui-play.js';
-import { createSettings } from '../../../js/core/settings.js';
-import { mixer } from '../../../js/audio/mixer.js';
-import { createSceneSounds } from '../../../js/scene/sounds.js';
-import { createSceneMusic } from '../../../js/scene/music.js';
-import { createSceneWeather } from '../../../js/scene/weather.js';
-import { createSceneDestruct } from '../../../js/scene/destruct.js';
-import { linkBodies } from '../../../js/behaviors/land/bodies-link.js';
-import { applyGraphics, refresh } from '../../../js/render/game-graphics.js';
+import { createPlayUI } from './play-ui.js';
+import { t, lang } from './i18n.js';
+import { createSettings } from '../core/settings.js';
+import { mixer } from '../audio/mixer.js';
+import { createSceneSounds } from '../scene/sounds.js';
+import { createSceneMusic } from '../scene/music.js';
+import { createSceneWeather } from '../scene/weather.js';
+import { createSceneDestruct } from '../scene/destruct.js';
+import { linkBodies } from '../behaviors/land/bodies-link.js';
+import { applyGraphics, refresh } from '../render/game-graphics.js';
 
-const { t, lang } = window.EditorI18n;
-
+// store: { scene, selectedId } — scena (dane, js/scene/scene-data.js) i wybrany obiekt (nim steruje gracz; brak — pierwszy
+// z zachowaniem); world: js/engine/world.js; controls: { orbit (OrbitControls), setPlaying(on), attach() };
+// actions: { status(tekst) } — linia stanu; events: szyna zdarzeń (js/core/events.js) albo null
 export function createPlay(store, world, controls, actions, events) {
   // ustawienia gry gracza (js/core/settings.js; te same co w laboratorium UI gry): grafika i mysz w czasie gry,
   // klawisze czynności dla sterowania; menu Opcje UI gry zmienia je w biegu

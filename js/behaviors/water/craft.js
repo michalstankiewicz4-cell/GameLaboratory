@@ -25,7 +25,7 @@
 // Układ jednostki: +z dziób, +x lewa burta, y = 0 linia wodna kadłuba (jak modele MarineKit).
 export const ENVIRONMENTS = ['water', 'land'];
 
-const G = 9.81, RHO = 1025;
+import { G, SEA_WATER as RHO } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export function craftDef(info = {}, extra = {}) {

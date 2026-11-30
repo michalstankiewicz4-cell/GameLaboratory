@@ -16,11 +16,12 @@
 //          cave: '' | nazwa zasobu „cave” (podziemie: jaskinia z laboratorium jaskiń jako teren planszy; '' — domyślna),
 //          caveGlow: true | false (podziemie: słaba poświata, żeby było widać jaskinię; false — prawdziwa ciemność:
 //          światło dają tylko lawa i to, co przyniesie gracz) },
-//   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, shot?, sound?, soundRange? }]
+//   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, materials?, shot?, sound?, soundRange? }]
 // }
 // prefab: id z js/scene/prefabs.js; behavior: id z js/scene/behaviors.js, '' = bez zachowania, brak pola = domyślne
 // dla prefabrykatu; asset: nazwa zasobu rodzaju prefabrykatu (prefab.assetKind, np. bryła z bloków z laboratorium
-// bloków; brak — model domyślny prefabrykatu); shot: efekt strzału statku (prefab.shoots) — rodzaj efektu albo nazwa
+// bloków; brak — model domyślny prefabrykatu); materials: { gniazdo: wybór } — podmiana materiału gniazda modelu
+// ('preset:<id>' — gotowy materiał MatKit albo nazwa zasobu „material” z laboratorium materiałów; js/scene/materials.js); shot: efekt strzału statku (prefab.shoots) — rodzaj efektu albo nazwa
 // zasobu „effect” z laboratorium efektów (brak — strzał); sound: dźwięk przy obiekcie w grze (js/scene/sounds.js) — gotowy
 // dźwięk lub tło miejsca SfxKit albo nazwa zasobu „sound” / „ambience” z laboratorium efektów dźwiękowych; soundRange:
 // zasięg dźwięku [m] — odległość pełnej głośności (brak — domyślny rodzaju dźwięku); look: wygląd kamery — zasób „look” z laboratorium filtrów (js/scene/assets.js), '' = zwykły obraz.
@@ -49,12 +50,21 @@ export function normalize(d) {
     pos: num3(o.pos, [0, 0, 0]), rot: num3(o.rot, [0, 0, 0]), scale: Number.isFinite(+o.scale) && +o.scale > 0 ? +o.scale : 1,
     ...(typeof o.behavior === 'string' ? { behavior: o.behavior } : {}),
     ...(typeof o.asset === 'string' && o.asset ? { asset: o.asset.slice(0, 40) } : {}),
+    ...(materialsOf(o.materials) ? { materials: materialsOf(o.materials) } : {}),
     ...(typeof o.shot === 'string' && o.shot ? { shot: o.shot.slice(0, 40) } : {}),
     ...(typeof o.sound === 'string' && o.sound ? { sound: o.sound.slice(0, 40) } : {}),
     ...(+o.soundRange > 0 ? { soundRange: Math.min(2000, +o.soundRange) } : {}),
     ...(o.orbit && typeof o.orbit === 'object' ? { orbit: { ...(typeof o.orbit.around === 'string' ? { around: o.orbit.around } : {}), ...(+o.orbit.period > 0 ? { period: +o.orbit.period } : {}) } } : {}),
   }));
   return s;
+}
+
+// materiały obiektu: { gniazdo: wybór } — tylko teksty, najwyżej 24 gniazda; pusty — brak pola
+export function materialsOf(m) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+  const out = {};
+  Object.keys(m).slice(0, 24).forEach((k) => { if (typeof m[k] === 'string' && m[k]) out[String(k).slice(0, 24)] = m[k].slice(0, 48); });
+  return Object.keys(out).length ? out : null;
 }
 
 export const clone = (s) => JSON.parse(JSON.stringify(s));

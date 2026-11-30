@@ -147,7 +147,7 @@ klawisze i czułość myszy), po Stop edytor wraca do swojego wyglądu.
 
 Scena wskazuje UI polem **`env.ui`** — nazwą UI zapisanego tutaj (zasób `ui`): w edytorze lista **UI gry** w oknie
 Właściwości środowiska, w API `{"cmd": "env", "ui": "<nazwa>"}`. W ▶ Graj UI przykrywa widok
-(`editor/js/play/gameui-play.js`):
+(`js/engine/play-ui.js`):
 
 - **Stan gry** (co 0,1 s): `player` — `name`, `speed`, `unit`, `throttle` (−1…1), `throttlePct`, `alt`, `vs`,
   `landed`, `crashed`, `stall`, `aground`, `progress` (z linii stanu zachowania gracza); `scene` — `name`, `surface`,

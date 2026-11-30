@@ -10,6 +10,7 @@ import * as THREE from '../../../../vendor/three/three.module.js';
 import * as MK from '../../../models/mech/mechkit.js';
 import { createPhysics } from './physics.js';
 import { meshZone, planeMap } from './contact.js';
+import { G } from '../../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 
 const TAU = Math.PI * 2;
 export const ENVIRONMENTS = ['land'];
@@ -81,7 +82,6 @@ const ROLE = {
 };
 for (const f of FIXT) if (f.phys && ROLE[f.phys.role]) Object.assign(f.phys, ROLE[f.phys.role]);
 const X = new THREE.Vector3(1, 0, 0);
-const G = 9.81;
 
 /* ---------------- siły promieniowe w łożyskach i luźne oprawy ---------------- */
 // Siły na kołach z fizyki napędu (moment w połączeniu c.T): zazębienie — obwodowa F_t = T / r_p i rozpór F_r = F_t·tg 20°

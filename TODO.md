@@ -101,7 +101,9 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   - przez zasoby z nazwą — morze (woda), ląd (ląd), pogoda i światło (wygląd), wygląd kamery (filtry), niebo kosmosu
     (ciała niebieskie), UI gry (UI gry), materiał (materiały), roślinność (rośliny, 0.94.0); układ planetarny (układy) i przedmioty bohatera jako modele (0.95.0).
 - [ ] **Materiały → modele i scena:** modele biorą materiały z MatKit (rodzina po rodzinie, doktor modeli, porównanie
-  obrazów); w scenie i w API pole materiału obiektu (podmiana np. kadłuba na zardzewiałą stal).
+  obrazów); w scenie i w API pole materiału obiektu (podmiana np. kadłuba na zardzewiałą stal). *(0.120.0: pierwsza
+  rodzina — budowle; pole `materials` obiektu w scenie, w API i w oknie Właściwości edytora — `js/scene/materials.js`;
+  kolejne rodziny — niżej, „Materiały”)*
 - [ ] **Materiały ↔ sztuka:** powierzchnie 2D laboratorium sztuki z generatora MatKit (ten sam papier, drewno, metal
   w 2D i 3D).
 - [ ] **Sztuka → scena:** obraz z laboratorium sztuki jako zasób (zrobione w 0.74.0: zasób `image`) i obiekt sceny (płaszczyzna z fakturą farby, rama 3D
@@ -122,13 +124,17 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 - [ ] **Edytor stworów (creator), transformator (transform):** wynik jako prefabrykat sceny.
 - [ ] **Postacie SDF i pixel art** (generator zombie, Kostnica SDF, SDF Walkers, Pixel Studio): postacie i sprite'y jako
   zasoby (np. dla gier 2D i HUD); laboratoria języka i obrazów — rozstrzygnąć, czy należą do silnika.
-- [ ] **Skala (scale):** jednostki i skala sceny (kosmos: prawdziwe odległości a model) — wspólne ustawienie silnika.
-- [ ] **Silnik bez laboratoriów:** jedno wejście dla gier (scena + zasoby + zachowania + UI gry + zdarzenia) — gra
-  ładuje scenę i gra, bez edytora; opis API silnika w jednym miejscu (`docs/guides/engine-architecture.md`).
+- [x] **Skala (scale):** jednostki i skala sceny w jednym miejscu — `js/core/units.js` (0.120.0): 1 jednostka = 1 m na
+  lądzie i wodzie, skala kosmosu w scenie jako stałe silnika, stałe fizyczne (g, gęstości, ciśnienie); kity, zachowania
+  i laboratorium skali biorą stąd, sceny bez zmian.
+- [x] **Silnik bez laboratoriów:** jedno wejście dla gier `js/engine/game.js` (0.120.0): świat i pętla gry wyjęte
+  z edytora do `js/engine/` (edytor używa tego samego kodu), strona gry `play.html?scene=…` gra scenę bez edytora,
+  API w jednym miejscu — [`docs/guides/engine-api.md`](docs/guides/engine-api.md).
 
 ## Materiały (laboratorium materiałów, 0.63.0)
 - [ ] Przenieść materiały modeli na MatKit stopniowo, rodzina po rodzinie (doktor modeli, porównanie obrazów):
-  budowle (`js/models/structures/materials.js`), okręty (`js/render/sea/materials.js`, `js/models/ships-sea/materials.js`),
+  ✔ budowle (`js/models/structures/materials.js`, 0.120.0: duże powierzchnie z MatKit, UV w metrach
+  `js/render/materials/metric-uv.js`), okręty (`js/render/sea/materials.js`, `js/models/ships-sea/materials.js`),
   pojazdy, statki kosmiczne; potem teren i powierzchnie 2D laboratorium sztuki.
 - [ ] Złocenie ramy; faktura farby jako mapa nierówności.
 

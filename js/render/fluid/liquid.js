@@ -7,7 +7,8 @@
 //   createRipples(material?)             — kręgi na powierzchni: r.add(x, y, z, siła); r.update(dt)
 import * as THREE from '../../../vendor/three/three.module.js';
 
-const G0 = 9.81, TEX = [];
+import { G as G0 } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+const TEX = [];
 // mapa normalnych z sumy fal o całkowitych częstotliwościach (kafel bez szwów)
 function rippleNormalTex(seed = 1, size = 256, waves = 18) {
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), img = x.createImageData(size, size), h = new Float32Array(size * size);
