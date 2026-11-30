@@ -107,7 +107,7 @@ function make(body) {
   fold.addEventListener("click", () => setFolded(w, !w.folded));
   // a section of a panel: a click on its title folds it too
   head.addEventListener("click", (e) => { if (w.docked && e.target !== close && e.target !== pin && e.target !== fold) setFolded(w, !w.folded); });
-  el.addEventListener("pointerdown", () => front(w));
+  el.addEventListener("pointerdown", () => { if (!w.docked) front(w); });   // a section of a panel stays in its place
   // drag by the title bar
   head.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || e.target === close || e.target === pin || w.docked) return;

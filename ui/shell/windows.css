@@ -52,6 +52,9 @@ body.lmNoBar .labDock{top:calc(var(--menuH) + var(--gap))}
 .labDockTabs > button:hover{color:var(--head)}
 .labDockTabs > button.on{border-color:var(--line);background:var(--field);color:var(--accent)}
 .labDock .labWin.tabOff{display:none}
+/* a docked window is a flex item of the panel, and a flex item's z-index counts even without position: z-index 0 keeps
+   it and everything in it (e.g. .panel's z-index 4 from sea.css) under the sticky tabs while the panel scrolls */
+.labDock > .labWin.docked{z-index:0 !important}
 /* the grip on a panel's inner edge: drag to resize (ui/shell/windows.js), a thin accent line under the pointer */
 .labDockGrip{position:fixed;z-index:22;top:calc(var(--menuH) + var(--barH) + var(--gap) + var(--rp));bottom:calc(var(--footH) + var(--gap) + var(--rp));width:7px;
   cursor:ew-resize;touch-action:none}

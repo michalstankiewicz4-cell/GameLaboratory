@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.135.1 — 2026-12-01 (zakładki paneli nad treścią)
+
+### Poprawione
+- Przy przewijaniu panelu z zakładkami treść okna (tytuł, suwaki, napisy) wjeżdżała na zakładki u góry karty — np.
+  w laboratorium chemicznym, i w każdym laboratorium, w którym po jednej stronie są 4 okna lub więcej. Okno w panelu
+  to element flex, a jemu z-index działa nawet bez `position`: klik w okno podnosił je ponad zakładki (z-index jak dla
+  okna pływającego), a `.panel` z `sea.css` ma z-index 4. Teraz okno w panelu ma z-index 0 (`ui/shell/windows.css`)
+  i klik go nie podnosi (`ui/shell/windows.js`) — zakładki zostają na wierzchu.
+
 ## Laboratorium układów 1.5.5 — 2026-12-01
 
 ### Poprawione
