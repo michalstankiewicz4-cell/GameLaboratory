@@ -93,6 +93,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Kontrola kitów | `tools/kitcheck.html` | sprawdza modele kitów Space z wzorcem `tools/kitcheck.golden.json` |
 | Budynki z OpenStreetMap (laboratorium miasta) | `tools/city-osm.mjs`, `.github/workflows/city-osm.yml` | [models/city.md](models/city.md), „Budynki z mapy” |
 | Sprawdzenia (przy każdym wypchnięciu) | `tools/paths.py`, `tools/sitemap.py` | [../CLAUDE.md](../CLAUDE.md), „Strona startowa” |
+| Inwentaryzacja komentarzy (co jakiś czas, z przeglądem sensu) | `tools/comments.py` | [tools/comments.md](tools/comments.md) |
 | Sprawdzenia bez okna (Playwright) | `tools/doctor.py` (doktor modeli z wzorcem), `tools/lab-check.py` (laboratoria modeli, zrzuty do `tools/out/`), `tools/pixel-check.py` (Pixel Studio) | opis w nagłówku każdego skryptu |
 | Dane laboratoriów obrazów i języka | `tools/img/build-*.py` (→ `data/img/`, `data/img-color/`), `tools/lang/build-wasm.js` + `matmul.wat` (→ `js/labs/lang/wasm.js`) | opis w nagłówku każdego skryptu |
 

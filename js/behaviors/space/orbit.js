@@ -4,7 +4,7 @@
 // (prędkość Verleta, krok 1/240 s) we współrzędnych względem środka — środek sam może się ruszać (księżyc wokół
 // planety, która krąży wokół słońca). Nic nie jest przyklejone do toru: elipsa wynika z prędkości i grawitacji.
 //
-// orbitDef({ r, period }) — μ dobrane tak, żeby orbita kołowa o promieniu r miała dany okres: μ = 4π²·r³ / T²
+// orbitMu(r, period) — μ dobrane tak, żeby orbita kołowa o promieniu r miała dany okres: μ = 4π²·r³ / T²
 // (model, nie prawdziwa skala: okres w sekundach gry).
 // createOrbit({ mu }, { rel: [x, y, z], vel: [x, y, z] }) → { state, step(dt) }
 //   rel — położenie względem środka; vel — prędkość względem środka (orbita kołowa: circularVelocity)
