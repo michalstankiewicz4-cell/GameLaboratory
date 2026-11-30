@@ -37,11 +37,13 @@ oprawy łożysk i silnik — miejsca śrub (`userData.mounts`).
 | `sensors/` | `inductive.js` czujnik indukcyjny, `encoder.js` enkoder, `optical.js` bariera optyczna |
 | `fluid/` | FluidKit (`index.js`): `pipes.js` rury i węże (także przezroczysty), `supply.js` źródła, `pumps.js` pompy (zębata, tłokowa, odśrodkowa), `valves.js` zawory i rozdzielacz, `cylinder.js` siłownik, `tanks.js` zbiorniki, `instruments.js` przyrządy, `conveyor.js` przenośnik, `util.js` materiały cieczy i pomocniki |
 | `optics.js`, `optics/` | OptiKit: `optics.js` lustro; `optics/` (`index.js`): `lens.js` soczewki, `prism.js` pryzmaty, `mount.js` słupek z podstawą i materiały optyczne, `sources.js` laser i LED, `receivers.js` fotodioda i ekran, `standing-mirror.js` lustro stojące obrotowe 1,5 m z odbiciem na żywo (`Reflector` z `vendor/three/addons/objects/`) |
+| `workshop/` | Warsztat (rozbiór laboratorium mechaniki, 2026-11-30): `catalog.js` katalog części stołu (napęd, przesuw, prąd, płyn, światło — `build(params)`), `parts.js` stół, część z katalogu, osie, łańcuchy, pasy i korbowody, `buildMachine(zapis)` — maszyna z zapisu (prefabrykat `mech/workshop` w scenie), `links.js` kable i węże po blacie; `common.js` ma też `T(pl, en)` — tekst w języku strony |
 | `video/` | (z Tornado.io, 2026-11-30, `index.js`) `camera.js` kamera na statywie, `monitor.js` monitor; obraz z kamery na żywo — `js/render/video/feed.js` |
 
 Zachowania tych kitów: `js/behaviors/land/mech/` (`escapement.js`, `sensors.js`, `signal.js`, `timer-relay.js`, `pid.js`,
 `governor.js`, `relay.js`, `latch.js`, `battery.js`, `fluid.js`, `hydraulics.js`, `hydraulic-axis.js`, `conveyor.js`,
-`fountain.js`, `optics.js`, `raytrace.js`). Wygląd: LiquidKit `js/render/fluid/liquid.js` (ciecze, struga, krople),
+`fountain.js`, `optics.js`, `raytrace.js`; Warsztat: `workshop/electric.js` obwód, `workshop/fluid.js` przepływ,
+`workshop/optics.js` promienie na stole). Wygląd: LiquidKit `js/render/fluid/liquid.js` (ciecze, struga, krople),
 wiązki światła `js/render/optics/beams.js`.
 
 ## ControlKit (`controls.js`)

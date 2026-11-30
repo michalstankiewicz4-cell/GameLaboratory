@@ -1,5 +1,5 @@
-// Warsztat — części, połączenia i maszyna z zapisu bez interfejsu laboratorium: wspólne dla Warsztatu
-// (workshop.js) i maszyny w scenie (prefabrykat mech/workshop — js/scene/workshop.js, zasób „machine”).
+// Warsztat — części, połączenia i maszyna z zapisu (model, bez interfejsu): wspólne dla Warsztatu laboratorium mechaniki
+// (js/labs/mechanics/workshop/workshop.js) i maszyny w scenie (prefabrykat mech/workshop — js/scene/workshop.js, zasób „machine”).
 //   WS                                  stół warsztatowy: środek C0, wymiary BW × BD, wysokość blatu TOP
 //   buildTable(M)                       blat z rowkami teowymi i nogi (MechKit: materials())
 //   makePart(type, params, n)           część z katalogu (catalog.js): { id, n, type, def, params, b, pivot, rot }
@@ -7,12 +7,11 @@
 //   linkVisual(l)                       obrys połączenia: łańcuch, pas (MechKit loopPath), korbowód — { visual, rod, phaseK }
 //   poseCrank(l, a, sl)                 korbowód przy kącie korby a i przesunięciu suwaka sl (zerowe: korba w górze)
 //   buildMachine(data, { table })       cała maszyna z zapisu Warsztatu ({ parts, links, rpm, brake }): części, łańcuchy,
-//                                       pasy, korbowody, kable (electric.js) i węże (fluid.js) — model, stoi
+//                                       pasy, korbowody, kable i węże (links.js) — model, stoi
 import * as THREE from '../../../../vendor/three/three.module.js';
-import * as MK from '../../../models/mech/mechkit.js';
+import * as MK from '../mechkit.js';
 import { partDef } from './catalog.js';
-import { createElectrics } from './electric.js';
-import { createFluids } from './fluid.js';
+import { layLinks } from './links.js';
 
 const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 export const WS = { C0: new THREE.Vector3(0, 0, 3.4), BW: 2.4, BD: 1.0, TOP: 0.75 };
@@ -65,8 +64,8 @@ export function poseCrank(l, a = 0, sl = 0) {
   l.rod.userData.pose(P, sliderPin(l.b).addScaledVector(axisDir(l.b), sl), ax);
 }
 
-// maszyna z zapisu Warsztatu jako model; table: z blatem i nogami stołu; name — nazwa części w ostrzeżeniach obwodu
-export function buildMachine(data, { table = true, name = (pt) => pt.def.name } = {}) {
+// maszyna z zapisu Warsztatu jako model; table: z blatem i nogami stołu
+export function buildMachine(data, { table = true } = {}) {
   const group = new THREE.Group(), M = MK.materials(), parts = [], links = [];
   if (table) group.add(buildTable(M));
   for (const q of (data && data.parts) || []) {
@@ -83,9 +82,9 @@ export function buildMachine(data, { table = true, name = (pt) => pt.def.name } 
     const v = linkVisual(l); if (v.visual) { l.visual = v.visual; l.rod = v.rod; l.phaseK = v.phaseK; group.add(v.visual); }
   }
   for (const l of links) poseCrank(l);
-  // kable i węże: te same układy co w Warsztacie (po blacie, od dławika do dławika, wąż od przyłącza do przyłącza)
-  createElectrics({ group, TOP: WS.TOP, name }).build(parts, links);
-  createFluids({ group, TOP: WS.TOP, name }).build(parts, links);
+  // kable i węże: te same układy co w Warsztacie (po blacie, od dławika do dławika, wąż od przyłącza do przyłącza);
+  // obwód, przepływ i strumień z dyszy — zachowania (js/behaviors/land/mech/workshop/), gdy maszyna działa
+  layLinks(parts, links, { group, TOP: WS.TOP });
   group.traverse((o) => { if (o.isMesh && !(o.material && o.material.transparent)) { o.castShadow = true; o.receiveShadow = true; } });
   return { group, parts, links };
 }

@@ -28,7 +28,7 @@ Przy usuwaniu czegoś (funkcji, przełącznika, pliku) jego nazwa idzie do `REMO
 komentarze, które wciąż o nim mówią. Ścieżki tworzone dopiero przy uruchomieniu (`tools/out/…`) i przykłady są
 w `ALLOW`.
 
-Znane zgłoszenia, które są w porządku: `H_pompy(…)` (wzór w komentarzu, `js/labs/mechanics/workshop/fluid.js`)
+Znane zgłoszenia, które są w porządku: `H_pompy(…)` (wzór w komentarzu, `js/behaviors/land/mech/workshop/fluid.js`)
 i `getComponent(…)` (uwaga, że r128 jej nie ma, `js/models/ships-space/shipkit/effects.js`).
 
 ## Część ręczna: sens komentarzy

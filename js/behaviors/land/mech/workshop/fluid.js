@@ -8,20 +8,19 @@
 // Pompa odśrodkowa nie zasysa: napływ tylko, gdy lustro wody w zbiorniku jest nad osią wlotu i nad króćcem wylotu zbiornika.
 // Woda ubywa ze zbiornika, przybywa w wiadrze (nadmiar się przelewa), strumień rysuje LiquidKit.createJet.
 // createFluids({ group, TOP, name }) → { build(parts, links), tick(dt, supply), link(s, t, links), stats(), warn, … }
-import * as THREE from '../../../../vendor/three/three.module.js';
-import * as FK from '../../../models/mech/fluid/index.js';
-import { FLUIDS, G, pipe, ballArea } from '../../../behaviors/land/mech/fluid.js';
-import { createJet } from '../../../render/fluid/liquid.js';
-import { T } from '../lang.js';
+import * as THREE from '../../../../../vendor/three/three.module.js';
+import { T } from '../../../../models/mech/common.js';
+import { FLUID_KINDS, HOSE_DI as DI, portWorld as wp, layHose, fitPour } from '../../../../models/mech/workshop/links.js';
+import { FLUIDS, G, pipe, ballArea } from '../fluid.js';
+import { createJet } from '../../../../render/fluid/liquid.js';
 
-export const FLUID_KINDS = ['hose', 'pour'];
-const ORDER = { tank: 0, pump: 1, valve: 2, nozzle: 3 }, DI = 0.012, RHO = 998;
+export { FLUID_KINDS };   // rodzaje połączeń płynu — z modelu (węże)
+const ORDER = { tank: 0, pump: 1, valve: 2, nozzle: 3 }, RHO = 998;
 const num = (v, d = 1) => v.toFixed(d).replace('.', T(',', '.'));
 
 export function createFluids({ group, TOP, name }) {
   const hoses = new Map(), jets = new Map(), st = new Map();   // st: część → stan (poziom, obroty, przepływ)
   let path = null, warn = [], flow = { Q: 0, H: 0, n: 0, P: 0, v: 0, why: '' }, spilled = 0;
-  const wp = (pt, k) => { const q = pt.b.ports[k]; pt.b.group.updateWorldMatrix(true, false); return { p: pt.b.group.localToWorld(q.p.clone()), n: q.n.clone().transformDirection(pt.b.group.matrixWorld) }; };
   const S = (pt) => { if (!st.has(pt)) st.set(pt, pt.b.fl === 'tank' ? { V: pt.b.A * pt.b.Hin * pt.b.fill } : pt.b.fl === 'pump' ? { n: 0, th: 0 } : pt.b.fl === 'bucket' ? { V: 0 } : {}); return st.get(pt); };
   // przyłącza użyte przez węże: wąż ma { up: [część, port], dn: [część, port] }
   const used = (links, pt, port) => links.some((l) => l.kind === 'hose' && ((l.up && l.up[0] === pt && l.up[1] === port) || (l.dn && l.dn[0] === pt && l.dn[1] === port)));
@@ -46,17 +45,9 @@ export function createFluids({ group, TOP, name }) {
     if (used(links, d, dn)) return T(`${name(d)} — wlot już zajęty.`, `${name(d)} — the inlet is already taken.`);
     return { kind: 'hose', a: u, b: d, up: [u, up], dn: [d, dn] };
   }
-  // wąż od przyłącza do przyłącza (długość z łuku), dysza nad wiadrem — przesunięcie stojaka dyszy
-  function lay(l) {
+  function lay(l) {   // wąż (model: js/models/mech/workshop/links.js)
     const old = hoses.get(l); if (old) group.remove(old);
-    const A = wp(l.up[0], l.up[1]), B = wp(l.dn[0], l.dn[1]);
-    const h = FK.clearHose({ a: A.p, da: A.n, b: B.p, db: B.n.clone().negate(), di: DI, wall: 0.003, fluid: 'water', reach: Math.max(0.08, A.p.distanceTo(B.p) * 0.45) });
-    group.add(h); hoses.set(l, h); l.visual = h; return h;
-  }
-  function fitPour(l, setPos) {
-    const bk = l.a, nz = l.b; bk.pivot.updateWorldMatrix(true, true); nz.pivot.updateWorldMatrix(true, true);
-    const C = new THREE.Vector3(); bk.b.group.getWorldPosition(C); const tip = nz.b.group.localToWorld(nz.b.tip.clone());
-    setPos(nz, nz.pivot.position.clone().add(new THREE.Vector3(C.x - tip.x, 0, C.z - tip.z)));
+    const h = layHose(l, { group }); hoses.set(l, h); return h;
   }
   function build(parts, links) {
     for (const [l, h] of hoses) if (!links.includes(l)) { group.remove(h); hoses.delete(l); }

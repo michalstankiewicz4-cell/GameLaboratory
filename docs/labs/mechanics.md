@@ -442,7 +442,8 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
 
 ## Etap 6 — warsztat (czwarty tryb: Warsztat)
 
-- Pusty stół przed łożem (`js/labs/mechanics/workshop/`): katalog części napędu obrotowego (`catalog.js`: silnik, wał, koło
+- Pusty stół przed łożem (interfejs `js/labs/mechanics/workshop/workshop.js`; modele `js/models/mech/workshop/`, zachowania
+  `js/behaviors/land/mech/workshop/`): katalog części napędu obrotowego (`catalog.js`: silnik, wał, koło
   zębate, sprzęgło kłowe, koło łańcuchowe, koło pasowe, hamulec, łożysko UCP), wstawianie kliknięciem na stole, przeciąganie,
   obrót o 90°, łączenie portami („Połącz z…”, potem druga część).
 - Łączenie dopasowuje położenie z fizyki połączenia: piasta na wał (w zasięgu wału), wał w wolną piastę sprzęgła, łożysko pod wał
@@ -455,7 +456,7 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
   (wysokość wózka z osi, ten sam skok gwintu), tarcza korbowa z korbowodem i suwakiem (wspornik suwaka na wysokości osi korby,
   płaszczyzna sworzni). Krańcówki: wózek na końcu skoku zatrzymuje silnik; falownik ma kierunek (−1500 … 1500 obr/min).
   Silnik ma podkładkę pod łapy — połączenie silnika ze sprzęgłem dobiera ją z wysokości osi.
-- Prąd ✅ (`workshop/electric.js`): zasilanie 3 × 400 V z wyłącznikiem, przycisk w kasecie (START NO, STOP NC, grzybek
+- Prąd ✅ (`behaviors/land/mech/workshop/electric.js`, kable — `models/mech/workshop/links.js`): zasilanie 3 × 400 V z wyłącznikiem, przycisk w kasecie (START NO, STOP NC, grzybek
   awaryjny), stycznik na płycie montażowej (cewka 230 V AC, podtrzymanie 13-14), falownik (0,37–2,2 kW, rampa). „Połącz z…”
   między urządzeniami kładzie kabel po blacie; jego żyły wynikają z rodzajów urządzeń: przewód sterowniczy 3 × 1 mm² (zasilanie →
   przyciski → cewka; podtrzymanie równolegle do najbliższego START), przewód zasilający 5G2,5 (zasilanie → stycznik → falownik),
@@ -471,7 +472,7 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
   wózka, wspornika suwaka, podkładka silnika) są zablokowane, gdy część jest połączona. Lista „Na stole”: wybór i usuwanie.
 - Napęd (`drive.js`): tarcie spoczynkowe — prędkość przechodząca przez zero, gdy moment silnika nie pokonuje obciążenia
   i oporów, zatrzymuje się na zerze (wybieg z hamulcem bez drgań wokół zera).
-- Płyn ✅ (`workshop/fluid.js`): zbiornik wody z króćcem przy dnie, pompa odśrodkowa blokowa (wirnik Ø 40–60 mm, silnik
+- Płyn ✅ (`behaviors/land/mech/workshop/fluid.js`, węże — `models/mech/workshop/links.js`): zbiornik wody z króćcem przy dnie, pompa odśrodkowa blokowa (wirnik Ø 40–60 mm, silnik
   0,18 kW 2-biegunowy — zasilana kablem silnikowym jak silnik: wprost, przez stycznik albo z falownika, wtedy n = 60·f),
   zawór kulowy DN 15 na podstawce (otwarcie z parametru albo kliknięciem dźwigni), dysza na wysięgniku (Ø 4–10 mm, wysokość),
   wiadro ocynkowane. Węże przezroczyste 12 × 3 między przyłączami (kierunek: zbiornik → pompa → zawory → dysza, każde
@@ -481,7 +482,7 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
   w wiadrze (nadmiar się przelewa, bez wiadra — na blat); zbiornik „Dolej do 90 %”, wiadro „Wylej do zbiornika”.
   Czwarty przykład: zasilanie → STOP → START → stycznik → pompa; zbiornik → pompa → zawór → dysza nad wiadrem.
 - Obwód: stan styczników przetrwa przebudowę (przesunięcie części, nowy kabel), kilka odbiorników naraz (silnik i pompy).
-- Światło ✅ (`workshop/optics.js`): laser modułowy (405 / 532 / 650 nm, 1 / 5 mW), źródło LED ze szczeliną (białe albo
+- Światło ✅ (`behaviors/land/mech/workshop/optics.js`): laser modułowy (405 / 532 / 650 nm, 1 / 5 mW), źródło LED ze szczeliną (białe albo
   barwne), soczewka na słupku (4 rodzaje, f 50–200 mm, 5 szkieł), lustro w uchwycie kinematycznym (płaskie, wklęsłe, wypukłe;
   Al, Ag, Au), pryzmat (równoboczny, prostokątny), fotodioda z miernikiem, ekran. Każda część ma parametr „Obrót na stole”
   (dowolny kąt). Co klatkę promienie ze wszystkich włączonych źródeł śledzone przez wszystkie elementy (raytrace.js — Snell,
@@ -497,8 +498,8 @@ kable, węże) zapisuje się pod nazwą jako zasób `machine` (`{ parts, links, 
 w przeglądarce); wybór z listy ją wczytuje; `MechanicsApi.ws.saved / saveAs / load / data`. W edytorze sceny model
 **Maszyna z Warsztatu** (rodzina Maszyny, prefabrykat `mech/workshop`) stawia stół z tą maszyną — bez zasobu pusty stół;
 na razie jako model (stoi; napęd, obwód i płyny w grze — później). Budowa z zapisu bez interfejsu laboratorium:
-`js/labs/mechanics/workshop/parts.js` (`WS`, `buildTable`, `makePart`, osie, `linkVisual`, `poseCrank`,
-`buildMachine`) — ten sam kod w Warsztacie i w scenie (`js/scene/workshop.js`).
+`js/models/mech/workshop/parts.js` (`WS`, `buildTable`, `makePart`, osie, `linkVisual`, `poseCrank`,
+`buildMachine`; kable i węże — `links.js`) — ten sam kod w Warsztacie i w scenie (`js/scene/workshop.js`).
 
 ## Kamera i monitor (tryby Przedmioty, Maszyna, Fizyka)
 

@@ -5,11 +5,11 @@
 //   soczewka, fotodioda, ekran — środkiem na wiązce, prostopadle do niej, w odległości z obecnego położenia (60–500 mm);
 //   lustro — na wiązce, skręca ją o 90° w stronę środka stołu; pryzmat — na wiązce, obrócony na najmniejsze odchylenie.
 // createOptics({ group, TOP, C0, name }) → { build(parts), tick(dt), align(s, t), toggle(pt), stats(), warn }
-import * as THREE from '../../../../vendor/three/three.module.js';
-import * as OK from '../../../models/mech/optics/index.js';
-import * as RT from '../../../behaviors/land/mech/raytrace.js';
-import { createBeams } from '../../../render/optics/beams.js';
-import { T } from '../lang.js';
+import * as THREE from '../../../../../vendor/three/three.module.js';
+import * as OK from '../../../../models/mech/optics/index.js';
+import { T } from '../../../../models/mech/common.js';
+import * as RT from '../raytrace.js';
+import { createBeams } from '../../../../render/optics/beams.js';
 
 const SRC = ['laser', 'led'], num = (v, d = 1) => v.toFixed(d).replace('.', T(',', '.'));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));

@@ -1,21 +1,21 @@
 // Warsztat (etap 6, czwarty tryb laboratorium mechaniki): pusty stół, na który wstawia się części napędu obrotowego z katalogu
-// (workshop/catalog.js), ustawia je i łączy portami klikając. Łączenie dopasowuje położenie części do fizyki połączenia:
+// (js/models/mech/workshop/catalog.js), ustawia je i łączy portami klikając. Łączenie dopasowuje położenie części do fizyki połączenia:
 //   piasta na wale (koło, sprzęgło, tarcza) — współosiowo, w zasięgu wału; wał w sprzęgle — w wolnej piaście; łożysko pod wałem —
 //   wysokość oprawy z osi; koło do koła — odległość osi m·(z₁ + z₂)/2; łańcuch — odległość z parzystej liczby ogniw; pas — w jednej
 //   płaszczyźnie. Przesuwana jest część klikana jako pierwsza razem ze wszystkim, co jest na niej osadzone.
 // Ruch liczy ten sam silnik napędu co Maszyna (behaviors/mech/drive.js): graf od silnika, przełożenia z połączeń, bezwładność
 // zredukowana, moment silnika z poślizgu, hamulec na wyjściu. Ostrzeżenia: część niepołączona, zakleszczenie, wał bez podparcia.
-// Prąd (electric.js): kable między urządzeniami, obwód co klatkę, zasilanie silnika z falownika albo przez stycznik.
+// Prąd (js/behaviors/land/mech/workshop/electric.js; kable — js/models/mech/workshop/links.js): kable między urządzeniami, obwód co klatkę, zasilanie silnika z falownika albo przez stycznik.
 // Edycja: parametry wybranej części (przebudowa, połączenia dopasowane na nowo), lista części na stole z usuwaniem.
 // Zapis w przeglądarce (localStorage), przykład do obejrzenia. createWorkshop(ctx) → { group, setActive, step, onPointer, onKey, api }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import * as MK from '../../../models/mech/mechkit.js';
 import { createDrive } from '../../../behaviors/land/mech/drive.js';
-import { WS_PARTS, partDef } from './catalog.js';
-import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual, poseCrank } from './parts.js';   // części i maszyna bez interfejsu (też w scenie)
-import { createElectrics, cableKind, ELEC_KINDS } from './electric.js';
-import { createFluids, FLUID_KINDS } from './fluid.js';
-import { createOptics } from './optics.js';
+import { WS_PARTS, partDef } from '../../../models/mech/workshop/catalog.js';
+import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual, poseCrank } from '../../../models/mech/workshop/parts.js';   // części i maszyna bez interfejsu (też w scenie)
+import { createElectrics, cableKind, ELEC_KINDS } from '../../../behaviors/land/mech/workshop/electric.js';   // obwód Warsztatu
+import { createFluids, FLUID_KINDS } from '../../../behaviors/land/mech/workshop/fluid.js';   // przepływ wody
+import { createOptics } from '../../../behaviors/land/mech/workshop/optics.js';   // promienie światła
 import { T, tr } from '../lang.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../../scene/assets.js';   // maszyna pod nazwą (zasób „machine”)
 

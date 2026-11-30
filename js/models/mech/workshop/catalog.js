@@ -3,13 +3,13 @@
 //   koło zębate, łańcuchowe, pasowe, sprzęgło, tarcza hamulca — oś przez początek), 'support' (oprawa łożyska — oś na wysokości h).
 //   build(p) → { group, spin, J, ext: [x0, x1] (zasięg wzdłuż osi), axisY (oś nad spodem), props: [[nazwa, wartość]] }
 import * as THREE from '../../../../vendor/three/three.module.js';
-import * as MK from '../../../models/mech/mechkit.js';
-import * as CK from '../../../models/mech/controls.js';
-import * as FK from '../../../models/mech/fluid/index.js';
+import * as MK from '../mechkit.js';
+import * as CK from '../controls.js';
+import * as FK from '../fluid/index.js';
+import * as OK from '../optics/index.js';
+import { T } from '../common.js';
 import * as FL from '../../../behaviors/land/mech/fluid.js';
-import * as OK from '../../../models/mech/optics/index.js';
 import * as RT from '../../../behaviors/land/mech/raytrace.js';
-import { T } from '../lang.js';
 
 // część przesuwna: model ruchu wzdłuż lokalnego y, góra +z (MechKit: listwa, suwak) → ruch wzdłuż +x, góra +y
 const yUp = (g) => { const w = new THREE.Group(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0))); w.add(g); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); g.position.y = -b.min.y; return w; };

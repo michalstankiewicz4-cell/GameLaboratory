@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.132.2 — 2026-11-30 (rozbiór Warsztatu laboratorium mechaniki)
+
+### Zmienione
+- Warsztat bez interfejsu wyszedł z folderu laboratorium do szuflad silnika (rozbiór, jak w `docs/guides/lab-breakdown.md`):
+  modele `js/models/mech/workshop/` — `catalog.js` (katalog części), `parts.js` (stół, części, łańcuchy, pasy,
+  korbowody, maszyna z zapisu), nowy `links.js` (kable i węże po blacie, dotąd w środku obwodu i przepływu);
+  zachowania `js/behaviors/land/mech/workshop/` — `electric.js` (obwód), `fluid.js` (przepływ), `optics.js` (promienie).
+  Scena (`js/scene/workshop.js`, prefabrykat `mech/workshop`) nie importuje już nic z `js/labs/`.
+- Teksty części i ostrzeżeń: `T(pl, en)` z `js/models/mech/common.js` (język z paska menu, bez niego po polsku — jak
+  dotąd) zamiast `lang.js` laboratorium.
+- Maszyna w scenie to sam model: kable i węże bez obwodu i przepływu; strumienia z dyszy (niewidocznego, dopóki płyn nie
+  płynie) już w niej nie ma — doda go zachowanie przepływu, gdy maszyna zacznie działać w grze.
+- Laboratorium mechaniki 1.3.1: Warsztat importuje części z nowych miejsc; wygląd i działanie bez zmian.
+
 ## Program 0.132.1 — 2026-11-30 (poprawki z przeglądu Gemini)
 
 Przegląd kodu laboratoriów od Gemini (dwa raporty), zweryfikowany w kodzie; poprawione trafne błędy i drobne uwagi

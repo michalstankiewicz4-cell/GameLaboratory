@@ -6,6 +6,7 @@ import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
 
 export const TAU = Math.PI * 2;
 export const EN = typeof window !== 'undefined' && !!window.LabMenu && !!window.LabMenu.LANG && window.LabMenu.LANG !== 'pl';
+export const T = (pl, en) => (EN ? en : pl);   // tekst w języku strony (bez paska menu — po polsku, jak w laboratorium mechaniki)
 export const mesh = (g, m, shadow = true) => { const o = new THREE.Mesh(g, m); o.castShadow = shadow; o.receiveShadow = true; return o; };
 export const port = (name, domain, iface) => ({ name, domain, iface });
 export const circle = (r, n = 48, x = 0, y = 0, cw = true) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, TAU, cw); return p; };

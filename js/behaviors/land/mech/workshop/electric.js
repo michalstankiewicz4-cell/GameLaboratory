@@ -9,14 +9,13 @@
 // (ControlKit.ELEC), falownik pracuje od 85 % napięcia wejścia. Silnik dostaje: z falownika — prędkość synchroniczną 30·f
 // (2 pary biegunów), z rozruchu bezpośredniego — 1500 obr/min; bez napięcia — moment zero (wybieg na oporach i hamulcu).
 // createElectrics({ group, TOP, name }) → { build(parts, links), tick(dt, { running, rpm }), trip(), cableKind, stats, warn }
-import * as THREE from '../../../../vendor/three/three.module.js';
-import * as CK from '../../../models/mech/controls.js';
-import { createCircuit } from '../../../behaviors/land/mech/circuit.js';
-import { T } from '../lang.js';
+import * as CK from '../../../../models/mech/controls.js';
+import { T } from '../../../../models/mech/common.js';
+import { ELEC_KINDS, elOf, specOf, layCable } from '../../../../models/mech/workshop/links.js';
+import { createCircuit } from '../circuit.js';
 
-export const ELEC_KINDS = ['ctl', 'pwr', 'mot'];
+export { ELEC_KINDS, specOf };   // rodzaje kabli i ich opis — z modelu (kable po blacie)
 const PAIR = { 'btn|src': 'ctl', 'btn|btn': 'ctl', 'btn|k': 'ctl', 'k|src': 'pwr', 'src|vfd': 'pwr', 'k|vfd': 'pwr', 'motor|vfd': 'mot', 'k|motor': 'mot', 'motor|src': 'mot' };
-const elOf = (pt) => (pt.def.role === 'motor' || pt.b.el === 'pump' ? 'motor' : pt.b.el);   // pompa blokowa ma własny silnik — zasilana jak silnik
 // rodzaj kabla dla pary urządzeń (albo komunikat, czemu się nie da)
 export function cableKind(s, t, links) {
   const a = elOf(s), b = elOf(t); if (!a || !b) return null;
@@ -32,36 +31,13 @@ export function cableKind(s, t, links) {
   if (kind === 'mot' && [a, b].includes('k') && links.some((l) => l.kind === 'pwr' && [l.a, l.b].includes(a === 'k' ? s : t) && [l.a, l.b].some((p) => elOf(p) === 'vfd'))) return T('Wyjście stycznika zasila już falownik.', 'The contactor output already feeds an inverter.');
   return { kind };
 }
-const SPEC = {
-  ctl: { cores: 3, mm2: 1, color: 'grey', name: 'przewód sterowniczy 3 × 1 mm²' },
-  pwr: { cores: 5, mm2: 2.5, color: 'black', name: 'przewód zasilający 5G2,5' },
-  motV: { cores: 4, mm2: 1.5, color: 'orange', name: 'przewód silnikowy 4G1,5 (ekranowany)' },
-  motD: { cores: 4, mm2: 2.5, color: 'black', name: 'przewód silnikowy 4G2,5' },
-};
-export const specOf = (l) => SPEC[l.kind === 'mot' ? ([l.a, l.b].some((p) => elOf(p) === 'vfd') ? 'motV' : 'motD') : l.kind];
-
 export function createElectrics({ group, TOP, name }) {
   const cables = new Map(), E = CK.ELEC;
   let c = null, devs = [], ks = [], vfds = [], srcs = [], motor = null, feed = null, warn = [], last = { on: false, rpm: 0 }, stopMsg = '';
   const feeds = new Map(), sup = new Map();   // odbiornik (silnik, pompa) → zasilanie { mode, vfd | via }; stan zasilania w klatce { on, f, U }
-  // kabel po blacie: dławik na ściance urządzenia zwróconej do drugiego, zejście na blat, środek leży na blacie
-  function port(pt, toward) {
-    if (pt.def.role === 'motor' && !pt.b.portAt) {   // silnik: dławik skrzynki zaciskowej (bok skrzynki, jak w Fizyce), wymiary skalowane wzrostem osi
-      const m = pt.b.group.children[0], k = m.userData.H / 0.09; m.updateWorldMatrix(true, false);
-      return { p: m.localToWorld(new THREE.Vector3(-0.15 * k, m.userData.H + 0.11 * k, 0.052 * k)), n: new THREE.Vector3(0, 0, 1).applyQuaternion(pt.pivot.quaternion), out: 0.16 * k };   // zejście na blat za łapami silnika
-    }
-    const b = new THREE.Box3().setFromObject(pt.pivot), C = b.getCenter(new THREE.Vector3()), d = toward.clone().sub(C);
-    const n = Math.abs(d.x) > Math.abs(d.z) ? new THREE.Vector3(Math.sign(d.x) || 1, 0, 0) : new THREE.Vector3(0, 0, Math.sign(d.z) || 1);
-    const p = new THREE.Vector3(n.x ? (n.x > 0 ? b.max.x : b.min.x) + n.x * 0.002 : C.x, Math.min(b.max.y - 0.01, TOP + 0.03), n.z ? (n.z > 0 ? b.max.z : b.min.z) + n.z * 0.002 : C.z);
-    return { p, n, out: 0.05 };
-  }
-  function lay(l) {
+  function lay(l) {   // kabel po blacie (model: js/models/mech/workshop/links.js)
     const old = cables.get(l); if (old) group.remove(old);
-    const s = specOf(l), Ca = new THREE.Box3().setFromObject(l.a.pivot).getCenter(new THREE.Vector3()), Cb = new THREE.Box3().setFromObject(l.b.pivot).getCenter(new THREE.Vector3());
-    const A = port(l.a, Cb), B = port(l.b, Ca), D0 = 0.012, a1 = A.p.clone().addScaledVector(A.n, A.out), b1 = B.p.clone().addScaledVector(B.n, B.out);
-    a1.y = b1.y = TOP + D0 / 2; const mid = a1.clone().lerp(b1, 0.5);
-    const pts = [A.p, A.p.clone().addScaledVector(A.n, A.out * 0.6).setY(A.p.y * 0.4 + a1.y * 0.6), a1, mid, b1, B.p.clone().addScaledVector(B.n, B.out * 0.6).setY(B.p.y * 0.4 + b1.y * 0.6), B.p];
-    const g = CK.cable({ points: pts, cores: s.cores, mm2: s.mm2, color: s.color, name: s.name }); group.add(g); cables.set(l, g); l.visual = g; return g;
+    const g = layCable(l, { group, TOP }); cables.set(l, g); return g;
   }
   // lista połączeń z grafu części
   function build(parts, links) {
