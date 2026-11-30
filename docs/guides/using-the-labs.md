@@ -26,7 +26,7 @@ It covers the labs that came from Battle; every other lab (and the scene editor)
 | Zoom | mouse wheel |
 | Camera presets | the buttons in the **Camera** window |
 | Windows | OPTIONS → Windows opens and closes them; every lab has **Description** (left), its own windows, **Camera**, **Light and weather** and **Performance** (right). They stand in two **panels** — cards at the sides (the view a card in the free middle); a window in a panel folds to its title (▴ / ▾), a side with many windows gets tabs, the pin on a title bar undocks one; drag a panel's inner edge to make it wider or narrower (double-click: the default) |
-| Day / night | OPTIONS → **Look** (Automatic — the system's, Day, Night) or the sun / moon at the right end of the menu bar: the light canvas or the dark one, on every page |
+| Day / night | the sun / moon at the right end of the menu bar (Automatic — the system's → Day → Night): the light canvas or the dark one, on every page |
 | Forget everything | OPTIONS → **Reset saved settings** clears all GameLaboratory keeps in this browser (settings, windows, assets, scenes) |
 | Hide the windows (clean view, screenshots) | **H** |
 | The log | **Console** on the right of the top bar: errors, warnings, loading steps, newest first; the kinds as tabs with icons and counts (a kind with no entries has no tab), a text filter (OPTIONS → Console hides it); docked at the bottom, drag its top edge to change its height |

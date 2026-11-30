@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.121.5 — 2026-11-30 (menu OPCJE bez Wyglądu)
+
+### Usunięte
+- Sekcja **Wygląd** (Automatycznie / Dzień / Noc) z menu OPCJE (`ui/shell/menubar.js`): motyw zmienia przycisk słońce /
+  księżyc na prawym końcu paska menu (bez zmian).
+
 ## Program 0.121.4 — 2026-11-30 (bez migania surowych okien przy wczytywaniu)
 
 ### Poprawione

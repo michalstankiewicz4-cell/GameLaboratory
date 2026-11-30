@@ -53,7 +53,7 @@ function reloadLang() {
 const t = (en, pl) => (PL ? pl : en);   // the bar's own words
 
 // THEME — day (the light canvas) or night (dark glass): ui/style/tokens.css, <html data-theme="day|night">. Chosen in
-// OPTIONS → Look or with the sun / moon on the bar (kept in this browser, gamelab.theme: "auto" | "day" | "night");
+// with the sun / moon on the bar (OPTIONS → Look removed, owner 2026-11-30) (kept in this browser, gamelab.theme: "auto" | "day" | "night");
 // "auto" follows the system's light / dark setting, live. Set here, before the page draws. A page that draws its
 // own colours (a canvas) listens to the "gamelab-theme" event on window (detail: "day" | "night").
 const THEME_KEY = "gamelab.theme";
@@ -263,10 +263,6 @@ function options() {
     // this page's windows (ui/shell/windows.js): its options, each in a window you open and close here
     ...windowItems(),
     el("div", "lmSep"),
-    el("div", "lmLabel", t("Look", "Wygląd")),
-    ...[["auto", t("Automatic (system)", "Automatycznie (system)")], ["day", t("Day (light)", "Dzień (jasny)")], ["night", t("Night (dark)", "Noc (ciemny)")]].map(([k, label]) =>
-      action(label, () => setTheme(k), { on: themeChoice() === k })),
-    el("div", "lmSep"),
     action(t("Reset saved settings…", "Wyczyść zapisane ustawienia…"), () => {
       if (!confirm(t("Forget everything GameLaboratory keeps in this browser — the settings of every lab and tool, window layouts, the bars, the language, assets saved under a name, scenes, the start screen's order — and reload? This cannot be undone.",
         "Zapomnieć wszystko, co GameLaboratory trzyma w tej przeglądarce — ustawienia wszystkich laboratoriów i narzędzi, układ okien, paski, język, zasoby zapisane pod nazwą, sceny, kolejność na stronie startowej — i odświeżyć? Tego nie da się cofnąć."))) return;
@@ -379,8 +375,7 @@ const ver = el("a", "lmVer", "v" + APP_VERSION + (me && V.labs[me.file] ? " · "
 ver.title = t("Program version · this page's version — what's new", "Wersja programu · wersja tej strony — co nowego");
 bar.appendChild(ver);
 // the right end of the bar, on every page (as on the start page, in this order): Help, the look, the language — round
-// icon buttons with tooltips. The look: three modes, one click each — automatic (the system's) → day → night (also in
-// OPTIONS → Look); the language: automatic (the browser's) → Polski → English, the chip on the globe shows the mode
+// icon buttons with tooltips. The look: three modes, one click each — automatic (the system's) → day → night; the language: automatic (the browser's) → Polski → English, the chip on the globe shows the mode
 const SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 themeBtn = el("button", "lmTheme lmIcon"); themeBtn.type = "button";
