@@ -153,7 +153,7 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   CSS (zasada w `CLAUDE.md`, „Wygląd (UI)”). Do zrobienia wtedy: wybór kierunku w Opcjach laboratoriów i w Opcjach UI gry
   (automatycznie z języka albo ręcznie), przejście starych arkuszy (`left`/`right` → odpowiedniki logiczne), miejsca, gdzie
   kierunek ma znaczenie (paski postępu, strzałki, suwaki, kolejność przycisków), sprawdzenie zrzutów w obu kierunkach.
-- [ ] Przetłumaczyć okna laboratoriów na polski (teraz po polsku są pasek menu, strona startowa, tytuły okien standardowych, konsola i okno Wydajność).
+- [ ] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`). Zrobione (2026-11-30): pojazdy i kosmos. Dalej: świat (woda, ląd, jaskinie, powierzchnia, wygląd, filtry, budowle, miasto, ulice, rośliny, skały, przedmioty), życie i postacie, materiały i grafika, woksele, efekty, UI i dźwięk, AI (język, obrazy), narzędzia (doktor, przekształcenia). Dane modeli (opisy, dane techniczne, źródła) — osobno, w danych modelu.
 
 ## Modele — błędy znalezione przez doktora (po stronie gry, chyba że doktor nauczy się je naprawiać)
 - [ ] Dziury: talerz anteny (haven), kadłuby (skimmer, barka, amfibia), półkula (scout). (Kadłub swarmera to był fałszywy alarm — nierówna skala, doktor 1.5.1.)
@@ -171,6 +171,12 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 
 ## Do przeniesienia
 - [ ] SDF Walkers, laboratorium języka i obrazów (z NeuroLabPA): przenieść na okna z opcjami (w tym okna standardowe) — dziś to przewijane strony (`pageFlow`) we własnym układzie (kolory już z tokenów — motywy Dzień i Noc).
+
+- [ ] Z liminalspaces (gra FPS, repozytorium `liminalspaces`; właściciel, 2026-11-30: „na inny raz”) — nic jeszcze nie
+  przeniesione; do wyboru: chodzik (`liminalspaces/js/story/walker.js`: bieg, skok, schodki, kucanie i czołganie, drabiny, kołysanie
+  głowy) obok zachowania `walk`, silnik komórek ze strefami (biura, korytarze hotelowe, parkingi, hale z basenami —
+  `liminalspaces/js/story/`, `liminalspaces/js/endless/`) jako generator wnętrz w laboratorium wnętrz, tekstury z jego generatora (`poolTile`,
+  `blackTile`…) jako materiały MatKit, światło wypalone w kolorach wierzchołków.
 
 ## Z remanentu (listopad 2026, do decyzji)
 - [ ] D6: wspólne pomocnicze `$()` / `el()` (np. nowy plik w `js/labkit/`).

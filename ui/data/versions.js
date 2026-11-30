@@ -5,15 +5,15 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.126.0",
+  app: "0.127.0",
   labs: {
-    "labs/vehicles-space.html": "1.11.2",
-    "labs/bodies.html": "1.5.4",
-    "labs/systems.html": "1.5.3",
-    "labs/scale.html": "1.1.10",
+    "labs/vehicles-space.html": "1.11.3",
+    "labs/bodies.html": "1.5.5",
+    "labs/systems.html": "1.5.4",
+    "labs/scale.html": "1.1.11",
     "labs/surface.html": "1.4.2",
-    "labs/buildings.html": "1.4.2",
-    "labs/vehicles-land.html": "1.25.2",
+    "labs/buildings.html": "1.4.3",
+    "labs/vehicles-land.html": "1.25.3",
     "labs/sound.html": "1.4.1",
     "labs/sound-effects.html": "1.3.1",
     "labs/sound-speech.html": "1.0.2",
@@ -49,7 +49,7 @@
     "editor/index.html": "0.62.0",
     "play.html": "0.1.0",
     "editor/index.html?doctor": "0.33.1",
-    "labs/vehicles-water.html": "1.6.4",
+    "labs/vehicles-water.html": "1.6.5",
     "labs/morgue.html": "1.1.2",
     "labs/walkers.html": "0.23.9",
     "labs/lang.html": "0.24.3",

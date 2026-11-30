@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.127.0 — 2026-11-30 (okna laboratoriów po polsku, część 1)
+
+### Nowe
+- **Polskie okna laboratoriów:** strona laboratorium albo narzędzia pisana po angielsku tłumaczy się po wybraniu języka
+  polskiego (przycisk języka na pasku menu) ze słowników — `ui/shell/i18n.js` (`LabPL`, ładuje go pasek menu tylko po
+  polsku) i `ui/i18n/pl/` (`common.js` — słowa wspólne, `labs/<strona>.js` — teksty strony). Tłumaczy okna, paski,
+  podpisy w widoku i podpowiedzi, także teksty dopisywane w trakcie (stan, przebudowane okna); `LabPL.missing()` —
+  teksty bez tłumaczenia. Strony z własnym polskim (mechanika, chemia, materiały budowlane, wnętrza, edytor sceny, strona
+  gry) mają `<html data-own-pl>`.
+- Część 1 — pojazdy i kosmos: laboratoria pojazdów (kosmos 1.11.3, woda 1.6.5, ląd 1.25.3), ciał niebieskich 1.5.5,
+  układów 1.5.4, skali 1.1.11 i budynków 1.4.3. Dane modeli (opisy okrętów, ich liczby i źródła) zostają po angielsku.
+
 ## Program 0.126.0 — 2026-11-30 (laboratorium wnętrz)
 
 ### Nowe

@@ -110,6 +110,9 @@ const me = all.find((x) => x.file === PAGE) || null;
   if (!START) { const cj = document.createElement("script"); cj.src = ROOT + "ui/shell/console.js"; document.head.appendChild(cj); }
   // back / forward at the start of the toolbar (ui/shell/nav.js), on every page
   const nj = document.createElement("script"); nj.src = ROOT + "ui/shell/nav.js"; document.head.appendChild(nj);
+  // Polish for the windows of a lab or tool page written in English (ui/shell/i18n.js with ui/i18n/pl/ dictionaries);
+  // a page with its own Polish says so with <html data-own-pl>
+  if (!START && PL && !document.documentElement.hasAttribute("data-own-pl")) { const ij = document.createElement("script"); ij.src = ROOT + "ui/shell/i18n.js"; ij.async = false; document.head.appendChild(ij); }
 }
 if (!START) document.body.classList.add("lmLab");
 // the lab's two bars (ui/shell/bars.css), shown or hidden for every page (OPTIONS → Bars); both on by default
