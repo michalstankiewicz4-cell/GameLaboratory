@@ -39,7 +39,13 @@
   <p class="stdText" data-en="Lay bricks one by one on mortar — they snap to the masonry grid (65 mm in plan, 75 mm courses); boards and floors too. Then plaster the wall with a trowel, smooth it while the plaster is workable, sand it when dry and paint it with a roller.">Układaj cegły jedna po drugiej na zaprawie — przyciągają się do siatki murarskiej (65 mm w planie, warstwy co 75 mm); tak samo deski i posadzki. Potem otynkuj ścianę pacą, wygładź, póki gips jest plastyczny, przeszlifuj suchy i pomaluj wałkiem.</p>
   <div class="stats" id="qty"></div>
 </aside>
-<aside class="panel" data-window="catalog" data-title="Catalogue" data-title-pl="Katalog" data-side="left"><div id="cat"></div></aside>
+<aside class="panel" data-window="catalog" data-title="Catalogue" data-title-pl="Katalog" data-side="left"><div id="cat"></div>
+  <h3 data-en="Save">Zapis</h3>
+  <div class="row"><span data-en="Saved">Zapisane</span><select id="savedSel" title="Mury zapisane pod nazwą: wybór wczytuje" data-title-en="Masonry saved under a name: pick one to load it"></select><output></output></div>
+  <div class="row"><span data-en="Name">Nazwa</span><input type="text" id="saveName" maxlength="40"><output></output></div>
+  <div class="btns"><button type="button" id="saveMasonry" data-en="Save under this name">Zapisz pod tą nazwą</button><button type="button" id="delMasonry" data-en="Delete saved">Usuń zapisany</button></div>
+  <p class="note" data-en="A saved masonry (bricks on mortar, boards, floors) is a named asset: in the scene editor pick it for a Masonry model (Building materials). Plaster and paint are not saved.">Zapisany mur (cegły na zaprawie, deski, posadzki) to zasób z nazwą: w edytorze sceny wybierz go dla modelu Mur (Materiały budowlane). Tynk i farba się nie zapisują.</p>
+</aside>
 <aside class="panel" data-std="camera">
   <div class="btns" id="cams"></div>
   <p class="note" data-en="Drag — orbit (in Finishing: drag on a wall works with the tool, right-drag orbits), wheel — distance, W A S D — move. R — rotate, F — board on edge, right click / Del — remove, Esc — stop placing.">Przeciągnij — obrót (w Wykończeniu przeciąganie po ścianie pracuje narzędziem, prawym przyciskiem — obrót), kółko — odległość, W A S D — przesuwanie. R — obrót elementu, F — deska na sztorc, prawy klik / Del — usuń, Esc — przerwij układanie.</p>

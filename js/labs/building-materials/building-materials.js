@@ -1,6 +1,6 @@
 // Laboratorium materiałów budowlanych. Dwa tryby:
 //   Budowanie — katalog (cegły sześciu rodzajów w czterech formatach, deski czterech gatunków, posadzki), element na
-//     kursorze przyciąga się do siatki (place.js), R — obrót o 90°, F — deska na sztorc, klik — postaw, prawy klik / Del —
+//     kursorze przyciąga się do siatki (js/models/building/builder.js), R — obrót o 90°, F — deska na sztorc, klik — postaw, prawy klik / Del —
 //     usuń; cegły leżą na zaprawie (spoiny wsporne i czołowe), zestawienie materiałów w oknie Opis;
 //   Wykończenie — narzędzia na licu muru (BuildKit finish.js): paca (nakładanie tynku gipsowego do zadanej grubości),
 //     paca do wygładzania (tylko póki gips nie związał), papier ścierny (tylko suchy tynk), wałek z farbą (nie na mokrym);
@@ -10,9 +10,10 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { createLabStage as createStage, WEATHER } from '../shared/lab-stage.js';   // wspólna scena bazowa (js/labs/shared/)
 import * as BK from '../../models/building/index.js';
 import { GYPSUM, PAINT } from '../../behaviors/land/building/curing.js';
-import { createBuilder } from './place.js';
+const { createBuilder, encodeElements, placeElements, exampleWall } = BK;   // układanie i mur z listy (js/models/building/builder.js)
 import { BONDS, slots as bondSlots } from './bonds.js';
 import { loadState } from '../shared/saved.js';
+import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
 import { T, num, translateDom } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
@@ -276,6 +277,28 @@ for (const b of document.querySelectorAll('#modes button')) b.onclick = () => se
 $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('speed').value; save(); };
 $('clear').onclick = () => { B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear(); qty(); persist(); drawHint(); };
 $('example').onclick = () => example();
+
+/* ---------------- mur pod nazwą: zasób „masonry” (prefabrykat building/masonry w edytorze sceny) ---------------- */
+function fillSaved(cur = '') {
+  const names = listAssets('masonry');
+  $('savedSel').replaceChildren(el('option', { value: '', textContent: names.length ? '—' : T('jeszcze brak', 'none yet') }), ...names.map((n) => el('option', { value: n, textContent: n })));
+  $('savedSel').value = names.includes(cur) ? cur : '';
+}
+function saveMasonry(n) {
+  n = String(n || '').trim(); if (!n) throw new Error(T('podaj nazwę muru', 'give the masonry a name'));
+  if (!B.els.length) throw new Error(T('na płycie nic nie ma', 'there is nothing on the slab'));
+  if (!saveAsset('masonry', n, { els: encodeElements(B.els) })) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save'));
+  fillSaved(n); return n;
+}
+function loadMasonry(n) {
+  const a = getAsset('masonry', n); if (!a) throw new Error(T(`nie ma zapisanego muru „${n}”`, `no saved masonry "${n}"`));
+  B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear();
+  placeElements(B, a.els); qty(); persist(); drawHint(); $('saveName').value = n; return B.els.length;
+}
+fillSaved();
+$('saveMasonry').onclick = () => { try { const n = saveMasonry($('saveName').value); status(T(`Zapisano „${n}”.`, `Saved "${n}".`)); } catch (e) { status(e.message); } };
+$('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; try { loadMasonry(n); status(T(`Wczytano „${n}”.`, `Loaded "${n}".`)); } catch (e) { status(e.message); } };
+$('delMasonry').onclick = () => { const n = $('savedSel').value || $('saveName').value.trim(); if (!n) return; removeAsset('masonry', n); fillSaved(); status(T(`Usunięto „${n}”.`, `Deleted "${n}".`)); };
 $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: w.label || k })));
 $('weather').value = S.weather; $('weather').onchange = () => { S.weather = $('weather').value; sky(); save(); };
 for (const k of ['sunEl', 'sunAz']) { $(k).value = S[k]; $(k + 'V').textContent = S[k] + '°'; $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = S[k] + '°'; sky(); save(); }; }
@@ -285,22 +308,14 @@ function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sun
 // ściana 1,3 m z cegły pełnej w wiązaniu wozówkowym (pół cegły grubości), co druga warstwa przesunięta o połowę — połówki na końcach
 function example() {
   B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear();
-  const courses = 12, n = 5;
-  for (let k = 0; k < courses; k++) {
-    const odd = k % 2, list = odd ? [[0.5, 0], ...Array.from({ length: n - 1 }, (_, q) => [1, 2 + q * 4]), [0.5, 2 + (n - 1) * 4]] : Array.from({ length: n }, (_, q) => [1, q * 4]);
-    for (const [fmt, i] of list) { const [nx, nz] = B.footprint(fmt, 0), c = { kind: 'brick', type: 'full', fmt, rot: 0, i: i - 10, j: -1, k, nx, nz, ok: true }; c.box = B.brickBox(c); B.place(c); }
-  }
+  placeElements(B, exampleWall());
   qty(); persist(); drawHint(); setCam(CAMS[Object.keys(CAMS)[1]]);
 }
-function persist() { try { localStorage.setItem(KEY + '.els', JSON.stringify(B.els.map((e) => (e.kind === 'brick' ? { k: 'b', type: e.type, fmt: e.fmt, rot: e.rot, i: e.i, j: e.j, c: e.k } : e.kind === 'board' ? { k: 'd', species: e.species, t: e.t, w: e.w, L: e.L, rot: e.rot, edge: e.edge, p: e.pos.toArray() } : { k: 'f', type: e.type, rot: e.rot, p: e.pos.toArray() })))); } catch { /* bez zapisu */ } }
+function persist() { try { localStorage.setItem(KEY + '.els', JSON.stringify(encodeElements(B.els))); } catch { /* bez zapisu */ } }
 function restore() {
   let L = null; try { L = JSON.parse(localStorage.getItem(KEY + '.els') || 'null'); } catch { L = null; }
   if (!Array.isArray(L)) return false;
-  for (const q of L) {
-    if (q.k === 'b' && BK.BRICKS[q.type] && BK.FORMATS[q.fmt]) { const [nx, nz] = B.footprint(q.fmt, q.rot), c = { kind: 'brick', type: q.type, fmt: q.fmt, rot: q.rot, i: q.i, j: q.j, k: q.c, nx, nz, ok: true }; c.box = B.brickBox(c); B.place(c); }
-    else if (q.k === 'd' && BK.WOODS[q.species]) { const dims = q.edge ? [q.L, q.w, q.t] : [q.L, q.t, q.w], sx = q.rot % 2 ? dims[2] : dims[0], sz = q.rot % 2 ? dims[0] : dims[2], p = new THREE.Vector3().fromArray(q.p); B.place({ kind: 'board', species: q.species, t: q.t, w: q.w, L: q.L, rot: q.rot, edge: q.edge, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, p.y - dims[1] / 2, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, p.y + dims[1] / 2, p.z + sz / 2)) }); }
-    else if (q.k === 'f' && BK.FLOORS[q.type]) { const F = BK.FLOORS[q.type], p = new THREE.Vector3().fromArray(q.p), sx = q.rot % 2 ? F.W : F.L, sz = q.rot % 2 ? F.L : F.W; B.place({ kind: 'floor', type: q.type, rot: q.rot, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, 0, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, F.t, p.z + sz / 2)) }); }
-  }
+  placeElements(B, L);
   return true;
 }
 
@@ -341,6 +356,7 @@ function loop(now) {
 // state(), view(target, dist, yaw, pitch)
 const api = window.BuildingApi = {
   mode: (m) => { setMode(m); return S.mode; },
+  saved: () => listAssets('masonry'), saveAs: (n) => saveMasonry(n), load: (n) => loadMasonry(n),   // mur pod nazwą (zasób „masonry”)
   select(o = {}) { Object.assign(S, o); save(); catUI(); makeGhost(); return sel(); },
   rot(n = 1) { rot = (rot + n) % 4; return rot; },
   edge(v = true) { edge = v; makeGhost(); return edge; },

@@ -1,4 +1,5 @@
-// Laboratorium materiałów budowlanych — układanie elementów i przyciąganie (snapowanie):
+// BuildKit — układanie elementów i przyciąganie (snapowanie); używa go laboratorium materiałów budowlanych
+// (labs/building-materials.html) i scena (prefabrykat building/masonry, js/scene/prefabs.js):
 //   cegły: siatka murarska 65 mm w planie (cegła NF zajmuje 4 × 2 pola: 250 + spoina 10 = 260 = 4 × 65, 120 + 10 = 2 × 65),
 //     warstwy co 75 mm (65 + spoina wsporna 10); kursor na wierzchu cegły — warstwa wyżej, na boku — ta sama warstwa obok,
 //     na płycie — warstwa 0; cegła musi stać choć jednym polem na cegle niżej. Zaprawa: spoina wsporna pod każdą cegłą
@@ -7,8 +8,13 @@
 //   deski: siatka 10 mm, leżą na tym, w co celuje kursor (płyta, cegła, inna deska), płasko albo na sztorc;
 //   posadzki: na płycie, siatka modułu (element + fuga), deski i panele z przesunięciem o 1/3 długości.
 // Kolizje: prostopadłościany obrysów (bez stykających się ścian). createBuilder({ group }) → { candidate, place, remove, … }
+// Zapis jako dane (lista elementów, zasób „masonry” — mur pod nazwą): encodeElements(els) → lista, placeElements(B, lista),
+// exampleWall() → lista ściany przykładowej, buildMasonry(lista) → { group, builder } — model bez laboratorium.
 import * as THREE from '../../../vendor/three/three.module.js';
-import * as BK from '../../models/building/index.js';
+import * as MAT from './materials.js';
+import * as ELS from './elements.js';
+
+const BK = { ...MAT, ...ELS };   // dane i bryły BuildKit (bez index.js — on eksportuje ten plik)
 
 const { MODULE: M, COURSE, JOINT } = BK;
 const key = (i, j, k) => `${i},${j},${k}`;
@@ -143,4 +149,48 @@ export function createBuilder({ group }) {
     return q;
   }
   return { candidate, validate, place, remove, clear, quantities, rebuildMortar, els, cells, mortarMesh, brickBox, footprint };
+}
+
+/* ---------------- dane: lista elementów (zapis w laboratorium, zasób „masonry”, prefabrykat sceny) ---------------- */
+// element jako dane: cegła { k:'b', type, fmt, rot, i, j, c (warstwa) }, deska { k:'d', species, t, w, L, rot, edge, p },
+// posadzka { k:'f', type, rot, p } (p — środek w metrach względem płyty, wierzch płyty na y = 0)
+export function encodeElements(els) {
+  return els.map((e) => (e.kind === 'brick' ? { k: 'b', type: e.type, fmt: e.fmt, rot: e.rot, i: e.i, j: e.j, c: e.k }
+    : e.kind === 'board' ? { k: 'd', species: e.species, t: e.t, w: e.w, L: e.L, rot: e.rot, edge: e.edge, p: e.pos.toArray() }
+      : { k: 'f', type: e.type, rot: e.rot, p: e.pos.toArray() }));
+}
+// stawia elementy z listy (nieznane rodzaje pomija); zwraca liczbę postawionych
+export function placeElements(B, list) {
+  let n = 0;
+  for (const q of Array.isArray(list) ? list : []) {
+    if (!q || typeof q !== 'object') continue;
+    if (q.k === 'b' && BK.BRICKS[q.type] && BK.FORMATS[q.fmt]) {
+      const [nx, nz] = B.footprint(q.fmt, q.rot), c = { kind: 'brick', type: q.type, fmt: q.fmt, rot: q.rot, i: q.i, j: q.j, k: q.c, nx, nz, ok: true };
+      c.box = B.brickBox(c); if (B.place(c)) n++;
+    } else if (q.k === 'd' && BK.WOODS[q.species] && Array.isArray(q.p)) {
+      const dims = q.edge ? [q.L, q.w, q.t] : [q.L, q.t, q.w], sx = q.rot % 2 ? dims[2] : dims[0], sz = q.rot % 2 ? dims[0] : dims[2], p = new THREE.Vector3().fromArray(q.p);
+      if (B.place({ kind: 'board', species: q.species, t: q.t, w: q.w, L: q.L, rot: q.rot, edge: q.edge, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, p.y - dims[1] / 2, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, p.y + dims[1] / 2, p.z + sz / 2)) })) n++;
+    } else if (q.k === 'f' && BK.FLOORS[q.type] && Array.isArray(q.p)) {
+      const F = BK.FLOORS[q.type], p = new THREE.Vector3().fromArray(q.p), sx = q.rot % 2 ? F.W : F.L, sz = q.rot % 2 ? F.L : F.W;
+      if (B.place({ kind: 'floor', type: q.type, rot: q.rot, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, 0, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, F.t, p.z + sz / 2)) })) n++;
+    }
+  }
+  return n;
+}
+// ściana 1,3 m z cegły pełnej w wiązaniu wozówkowym (pół cegły grubości), co druga warstwa przesunięta o połowę — połówki
+// na końcach (przykład laboratorium i mur domyślny w scenie)
+export function exampleWall() {
+  const list = [], courses = 12, n = 5;
+  for (let k = 0; k < courses; k++) {
+    const odd = k % 2, row = odd ? [[0.5, 0], ...Array.from({ length: n - 1 }, (_, q) => [1, 2 + q * 4]), [0.5, 2 + (n - 1) * 4]] : Array.from({ length: n }, (_, q) => [1, q * 4]);
+    for (const [fmt, i] of row) list.push({ k: 'b', type: 'full', fmt, rot: 0, i: i - 10, j: -1, c: k });
+  }
+  return list;
+}
+// mur jako model (bez laboratorium): elementy z listy na zaprawie; bez listy — ściana przykładowa
+export function buildMasonry(list) {
+  const group = new THREE.Group(), builder = createBuilder({ group });
+  placeElements(builder, list && list.length ? list : exampleWall());
+  group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return { group, builder, quantities: () => builder.quantities() };
 }

@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.122.0 — 2026-11-30 (mur z laboratorium materiałów budowlanych w scenie)
+
+### Nowe
+- Laboratorium materiałów budowlanych 0.3.0: **Katalog → Zapis** — to, co stoi na płycie (cegły na zaprawie, deski,
+  posadzki), zapisuje się pod nazwą jako zasób `masonry`; wybór z listy wczytuje mur; `BuildingApi.saved / saveAs / load`.
+- Edytor sceny i gra: model **Mur** (rodzina Materiały budowlane, prefabrykat `building/masonry`, nowa ikona w „Dodaj
+  model”) — zapisany mur z pola zasobu, bez niego ściana przykładowa; na razie model (bez schnięcia tynku w grze).
+
+### Zmienione
+- Układanie elementów z przyciąganiem przeniesione z laboratorium do BuildKit (`js/models/building/builder.js`, było
+  `js/labs/building-materials/place.js`), z budową z listy (`encodeElements`, `placeElements`, `exampleWall`,
+  `buildMasonry`) — wspólne dla laboratorium i sceny.
+
 ## Program 0.121.6 — 2026-11-30 (scena nie skacze przy wczytywaniu)
 
 ### Poprawione

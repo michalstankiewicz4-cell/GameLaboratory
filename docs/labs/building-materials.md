@@ -13,7 +13,7 @@ z tekstami angielskimi w `data-en`. Zapis w przeglądarce: `gameLab.building.v1`
 - **Cegły** (format NF 250 × 120 × 65 mm; formaty: cała, ¾, ½, ¼): pełna ceramiczna, dziurawka (18 otworów okrągłych —
   prawdziwe otwory przelotowe), kratówka (siatka otworów kwadratowych), klinkierowa, silikatowa, rozbiórkowa. Dane:
   gęstość, masa, wytrzymałość na ściskanie, λ, nasiąkliwość. Wygląd z MatKit (ceramika porowata), 3–5 odcieni na rodzaj.
-- **Przyciąganie** (`place.js`): siatka murarska 65 mm w planie (cegła zajmuje 4 × 2 pola: 250 + 10 = 4 × 65,
+- **Przyciąganie** (`js/models/building/builder.js`, BuildKit — wspólne z prefabrykatem sceny): siatka murarska 65 mm w planie (cegła zajmuje 4 × 2 pola: 250 + 10 = 4 × 65,
   120 + 10 = 2 × 65), warstwy co 75 mm (65 + spoina 10). Kursor na wierzchu cegły — warstwa wyżej, na boku — ta sama
   warstwa obok (cegła przylega przez spoinę), na płycie — warstwa 0. Cegła musi mieć podparcie choć na jednym polu.
   R — obrót o 90° (główka / wozówka), zielony duch — można, czerwony — nie (powód na pasku).
@@ -45,6 +45,14 @@ z tekstami angielskimi w `data-en`. Zapis w przeglądarce: `gameLab.building.v1`
 - Zestawienie (okno Opis): cegły w sztukach (w przeliczeniu na całe), masa, zaprawa (l, kg, worki), deski (m³, kg),
   posadzki (m², kg), tynk (m², kg, mokre m²), farba (m² kryte, l).
 
+## Zapis pod nazwą i scena
+
+Okno **Katalog → Zapis**: to, co stoi na płycie (cegły na zaprawie, deski, posadzki), zapisuje się pod nazwą jako zasób
+`masonry` (`{ els }` — lista elementów; `js/scene/assets.js`). W edytorze sceny model **Mur** (rodzina Materiały
+budowlane, prefabrykat `building/masonry`) z polem zasobu stawia ten mur — bez zasobu ścianę przykładową. Budowa z listy
+jest w BuildKit (`js/models/building/builder.js`: `encodeElements`, `placeElements`, `exampleWall`, `buildMasonry`) —
+ta sama w laboratorium i w scenie. W scenie mur jest modelem (stoi; tynk, farba i schnięcie zostają w laboratorium).
+
 ## Wzory wiązania (podpowiedź)
 
 Katalog Cegły → Wzór wiązania: wozówkowe (½ cegły, przesunięcie o ½), pospolite (warstwy główkowe i wozówkowe na
@@ -58,7 +66,7 @@ cegłą. Klik w obrys stawia cegłę dokładnie w gnieździe z formatem i obrote
 `BuildingApi`: `mode('build' | 'finish')`, `select({ cat, type, fmt, species, bt, bw, bL, floor })`, `rot(n)`, `edge(v)`,
 `at(x, y, z, nx, ny, nz)` (trafienie jak kursorem), `place(x, y, z, nx, ny, nz)`, `brick(i, j, k, { type, fmt, rot })`,
 `example()`, `clear()`, `tool(nazwa, { thick, color })`, `stroke(punkty, nx, ny, nz, dt)`, `wait(sekundy)`,
-`sample(x, y, z)`, `state()`, `list()`, `bond(nazwa, { wallN, wallK, wallDir, anchor: [i, j, k] })`, `hint()`, `fillHint()`, `view(target, dist, yaw, pitch)`.
+`sample(x, y, z)`, `state()`, `list()`, `saved()`, `saveAs(nazwa)`, `load(nazwa)` (mur pod nazwą — zasób `masonry`), `bond(nazwa, { wallN, wallK, wallDir, anchor: [i, j, k] })`, `hint()`, `fillHint()`, `view(target, dist, yaw, pitch)`.
 
 ## Do zrobienia (propozycje)
 

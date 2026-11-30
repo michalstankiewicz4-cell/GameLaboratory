@@ -26,6 +26,7 @@ import { TYPES as CITY_TYPES, TYPE_IDS as CITY_IDS, build as buildCity } from '.
 import { addHousePrefabs } from './prefabs-houses.js';
 import { addStreetPrefabs } from './prefabs-streets.js';
 import { buildEngineLayout } from './mechanics.js';
+import { buildMasonry } from '../models/building/builder.js';
 import { SPACE as SPACE_UNITS } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // family: grupa na liście; surface: gdzie stoi ('sea' — na wodzie, 'land' — na gruncie, 'air' — w powietrzu)
@@ -52,6 +53,7 @@ export const FAMILIES = {
   houses: { label: 'Buildings of parts (destruction)', labelPl: 'Budynki z części (zniszczenie)' },
   streets: { label: 'Streets', labelPl: 'Ulice' },
   mech: { label: 'Machines', labelPl: 'Maszyny' },
+  building: { label: 'Building materials', labelPl: 'Materiały budowlane' },
   gear: { label: 'Hero items (light)', labelPl: 'Przedmioty bohatera (światło)' },
 };
 
@@ -221,6 +223,12 @@ addHousePrefabs(add);
 addStreetPrefabs(add);
 // układ silnika z laboratorium mechaniki (maszyna, instalacja, regulator; zachowanie „mechanics”)
 add('mech/machine', 'Engine layout (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', () => buildEngineLayout());
+// mur z laboratorium materiałów budowlanych (BuildKit): cegły na zaprawie, deski, posadzki — zasób „masonry” (pole „asset”);
+// bez zasobu — ściana przykładowa; stoi na gruncie (wierzch płyty laboratorium = punkt obiektu), jako model (bez schnięcia)
+add('building/masonry', 'Masonry (building materials lab)', 'building', 'land', 'labs/building-materials.html', (o) => {
+  const m = buildMasonry(o && o.asset && o.asset.els);
+  return { root: m.group, kit: m, dispose: null };
+}, { assetKind: 'masonry' });
 
 export const PREFABS = P;
 export const prefab = (id) => P.find((p) => p.id === id) || null;

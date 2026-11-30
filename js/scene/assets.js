@@ -29,6 +29,8 @@
 //   blocks — bryła z bloków z laboratorium bloków: opis BlockKit (kształt, rozmiar, blok, ziarno, napis, warstwy,
 //         mats — materiały bloków stałych jako opisy MatKit, matRefs — co było wybrane w laboratorium);
 //         w scenie: pole „asset” obiektu z prefabrykatem bloków (js/models/blocks/blockkit.js)
+//   masonry — mur z laboratorium materiałów budowlanych: { els } — lista elementów BuildKit (cegły, deski, posadzki;
+//         js/models/building/builder.js); w scenie: pole „asset” obiektu building/masonry
 //   cave — jaskinia z laboratorium jaskiń: ustawienia CaveKit (ziarno, długość, odnogi, szerokość, kręcenie, komory,
 //         chropowatość, siatka, nacieki, gruz, jeziorka, lawa, skała, wilgoć, rzeźba; js/models/caves/cavekit.js); w scenie
 //         jako obiekt (pole „asset” prefabrykatu caves/cave) albo teren planszy (env.cave przy powierzchni „podziemie”)
@@ -75,6 +77,7 @@ export const ASSET_KINDS = {
   ambience: { label: 'Ambience', labelPl: 'Tło dźwiękowe', lab: 'labs/sound-effects.html', keys: ['label', 'layers'] },
   music: { label: 'Music', labelPl: 'Muzyka', lab: 'labs/sound.html', keys: ['label', 'params'] },
   voice: { label: 'Voice', labelPl: 'Głos', lab: 'labs/sound-speech.html', keys: ['label', 'mode', 'lang', 'voice', 'rate', 'pitch', 'hz', 'size', 'speed', 'melody', 'breath', 'fx'] },
+  masonry: { label: 'Masonry', labelPl: 'Mur', lab: 'labs/building-materials.html', keys: ['els'] },   // lista elementów BuildKit (js/models/building/builder.js)
   blocks: { label: 'Block body', labelPl: 'Bryła z bloków', lab: 'labs/blocks.html', keys: ['shape', 'radius', 'voxel', 'seed', 'text', 'layers', 'mats', 'matRefs'] },
 };
 
