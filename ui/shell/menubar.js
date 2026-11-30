@@ -73,6 +73,12 @@ function setTheme(v) {
 applyTheme();
 if (sysLight && sysLight.addEventListener) sysLight.addEventListener("change", () => { if (themeChoice() === "auto") { applyTheme(); if (themeBtn) themeIcon(); } });
 window.addEventListener("storage", (e) => { if (e.key === THEME_KEY) { applyTheme(); if (themeBtn) themeIcon(); } });   // another tab chose
+// the side panels' widths, early: the scene keeps room for the panels from the first frame (ui/shell/windows.css, before
+// ui/shell/windows.js runs at the end of the page) — the same widths windows.js keeps (gamelab.dockw; 240 px … 45 %)
+try {
+  const dw = JSON.parse(localStorage.getItem("gamelab.dockw") || "{}") || {}, max = Math.max(240, Math.round(innerWidth * 0.45));
+  for (const [side, v] of [["left", "--dockL"], ["right", "--dockR"]]) if (dw[side] > 0) document.documentElement.style.setProperty(v, Math.round(Math.min(max, Math.max(240, dw[side]))) + "px");
+} catch (e) { /* storage blocked: the default widths */ }
 
 // The labs and tools: ui/data/catalog.js (loaded before this script), shared with the start screen (window.LabMenu.ITEMS).
 // The names follow the language; nameEn keeps the English one.

@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.121.6 — 2026-11-30 (scena nie skacze przy wczytywaniu)
+
+### Poprawione
+- Przy wczytywaniu laboratorium scena od razu zostawia miejsce na oba panele (w szerokościach zapamiętanych
+  w przeglądarce — `ui/shell/menubar.js` ustawia `--dockL`, `--dockR` na początku strony), zamiast zajmować całą szerokość
+  i zwężać się, gdy pojawią się panele (`ui/shell/windows.css`, `body.lmWinReady` od `ui/shell/windows.js`). Na telefonie
+  scena od pierwszej klatki bez odstępów.
+
 ## Program 0.121.5 — 2026-11-30 (menu OPCJE bez Wyglądu)
 
 ### Usunięte

@@ -366,6 +366,7 @@ function init() {
   document.querySelectorAll("[data-window]").forEach(make);
   syncSwitch();
   if (narrow()) applyNarrow();
+  document.body.classList.add("lmWinReady");   // the panels stand: the view follows them (no more room kept ahead, windows.css)
   NARROW.addEventListener("change", applyNarrow);
   addEventListener("resize", layoutView);
   watchView();
