@@ -24,11 +24,12 @@ window.LabPL.add({
   "Original or forgery": "Oryginał czy falsyfikat", "Made as": "Wykonany jako", "Views": "Widoki", "Microscope: click the painting": "Mikroskop: kliknij obraz",
   "The objects, their forgery methods and views come from the art examination game (artchecker, moved here with its history). Forgeries give themselves away only in some views — the tells listed above.":
     "Obiekty, sposoby fałszowania i widoki pochodzą z gry o ekspertyzie sztuki (artchecker, przeniesionej tu z historią). Falsyfikaty zdradzają się tylko w niektórych widokach — znaki wypisane wyżej.",
-  "Format and export": "Oprawa i eksport", "Format": "Oprawa", "Postage stamp (perforations, value)": "Znaczek pocztowy (perforacja, nominał)", "Gilded frame": "Złocona rama", "Paper mount": "Passe-partout",
+  "Format and export": "Format i eksport", "Format": "Format", "Postage stamp (perforations, value)": "Znaczek pocztowy (perforacja, nominał)", "Gilded frame": "Złocona rama", "Paper mount": "Passe-partout",
   "Export": "Eksport", "Save PNG": "Zapisz PNG", "Paint again": "Namaluj od nowa",
   "A saved image is its spec (a named asset: image), painted again where it is used — e.g. a tech tree's background. An uploaded picture is not saved.":
     "Zapisany obraz to jego opis (zasób z nazwą: image), malowany od nowa tam, gdzie jest użyty — np. tło drzewka technologii. Wczytany obraz się nie zapisuje.",
   "Spec (JSON)": "Opis (JSON)", "Copy spec": "Kopiuj opis", "Apply pasted spec": "Zastosuj wklejony opis", "The same spec and seed give the same picture. For an AI: ArtApi.render(spec) in the console.":
     "Ten sam opis i ziarno dają ten sam obraz. Dla AI: ArtApi.render(spec) w konsoli.", "value on a stamp, e.g. 50": "nominał na znaczku, np. 50", "Images saved under a name: pick one to load it": "Obrazy zapisane pod nazwą: wybór wczytuje",
+  "Paint": "Malowanie",
 });
 window.LabPL.add({ "painted in": "namalowany w", "(landscape)": "(poziomo)", "(portrait)": "(pionowo)" }, { frag: true });

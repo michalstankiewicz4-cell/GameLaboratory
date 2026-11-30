@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.130.1 — 2026-11-30 (laboratorium sztuki po polsku: poprawka)
+
+### Poprawione
+- Laboratorium sztuki 1.3.3: tryb „Paint” po polsku to „Malowanie” (nie „Farba”); okno i sekcja jednakowo „Format i eksport” / „Format”.
+
 ## Program 0.130.0 — 2026-11-30 (okna laboratoriów po polsku, część 4: materiały, grafika, bloki, efekty)
 
 ### Nowe
