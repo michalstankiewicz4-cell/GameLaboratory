@@ -15,6 +15,8 @@
   user-select:none;touch-action:none}
 .labWinTitle{flex:1;font:600 11px var(--font);letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis}
+/* the window's icon before its title (ui/shell/windows.js: the standard windows, or data-icon) */
+.labWinIcon{flex:none;width:16px;height:16px;margin-inline-end:-2px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .labWinClose{width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--dim);font:13px var(--font);cursor:pointer}
 .labWinClose:hover{background:var(--field);color:var(--head)}
 .labWinPin{width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--dim);font:14px var(--font);cursor:pointer}

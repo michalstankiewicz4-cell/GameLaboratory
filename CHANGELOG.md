@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.121.1 — 2026-11-30 (ikonki sekcji, obraz w laboratorium sztuki od razu dopasowany)
+
+### Zmienione
+- Ikonki przed tytułami okien standardowych (`ui/shell/windows.js`): Opis, Kamera, Światło i pogoda, Wydajność — rysunki
+  liniowe w kolorze tytułu; okno laboratorium może wskazać jedną z nich przez `data-icon`.
+
+### Poprawione
+- Laboratorium sztuki 1.3.1: obraz po wczytaniu mieści się w scenie (dopasowywał się, zanim panele ustawiły scenę, i
+  wychodził poza nią do kliknięcia „Fit”); dopóki obrazu nie przybliżono ani nie przesunięto ręcznie, zmiana rozmiaru
+  sceny dopasowuje go od nowa.
+
 ## Program 0.121.0 — 2026-11-30 (panele jako karty, zwijane sekcje i zakładki, scena jako karta)
 
 ### Zmienione

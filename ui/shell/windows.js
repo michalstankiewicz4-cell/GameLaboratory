@@ -70,6 +70,20 @@ function show(w, open) {
   (state[w.id] = state[w.id] || {}).open = open; save();
 }
 
+// icons before a window's title (owner, 2026-11-30): the standard windows have theirs; a lab's window may name one with
+// data-icon (one of these); line drawings in the title's colour
+const ICONS = {
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
+  camera: '<path d="M4 8.5h3.2L9 6h6l1.8 2.5H20V18H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  light: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>',
+  perf: '<path d="M4 19.5h16"/><path d="M7 16.5v-4M11 16.5V8M15 16.5v-6M19 16.5V5"/>',
+};
+function icon(name) {
+  const d = ICONS[name]; if (!d) return null;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "labWinIcon");
+  svg.innerHTML = d; return svg;
+}
 function make(body) {
   const id = body.dataset.window, side = body.dataset.side || (body.classList.contains("right") ? "right" : "left");
   const el = document.createElement("section"); el.className = "labWin " + side;
@@ -78,7 +92,8 @@ function make(body) {
   const close = document.createElement("button"); close.type = "button"; close.className = "labWinClose"; close.textContent = "✕";
   const pin = document.createElement("button"); pin.type = "button"; pin.className = "labWinPin"; pin.textContent = side === "right" ? "⇥" : "⇤";
   const fold = document.createElement("button"); fold.type = "button"; fold.className = "labWinFold";
-  head.append(title, fold, pin, close);
+  const ic = icon(body.dataset.icon || body.dataset.std);
+  head.append(...(ic ? [ic] : []), title, fold, pin, close);
   body.classList.add("labWinBody");
   body.parentNode.insertBefore(el, body);
   el.append(head, body);

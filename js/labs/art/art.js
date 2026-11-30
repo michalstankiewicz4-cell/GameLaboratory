@@ -111,22 +111,22 @@ function showCanvas(src, status) {
 
 /* ---------------- viewer: zoom and pan ---------------- */
 const view = $('view'), cv = $('pic'), MAXZ = 32;
-let zoom = 1, ox = 0, oy = 0, fitted = false;
+let zoom = 1, ox = 0, oy = 0, fitted = false, autoFit = true;   // autoFit: fitted and not zoomed or moved by hand since — the view's new size fits it again
 function place() {
   cv.style.transform = `translate(${ox}px, ${oy}px) scale(${zoom})`;
   cv.classList.toggle('px', $('sharp').checked && zoom >= 3);
   $('zoomV').textContent = `zoom ${zoom >= 10 ? zoom.toFixed(0) : zoom.toFixed(2)}×`;
 }
-function zoomAt(z, px, py) { z = Math.max(0.05, Math.min(MAXZ, z)); ox = px - (px - ox) * z / zoom; oy = py - (py - oy) * z / zoom; zoom = z; place(); }
+function zoomAt(z, px, py) { autoFit = false; z = Math.max(0.05, Math.min(MAXZ, z)); ox = px - (px - ox) * z / zoom; oy = py - (py - oy) * z / zoom; zoom = z; place(); }
 function fit() {
   const r = view.getBoundingClientRect(); if (!cv.width) return;
-  zoom = Math.min((r.width - 24) / cv.width, (r.height - 24) / cv.height); ox = (r.width - cv.width * zoom) / 2; oy = (r.height - cv.height * zoom) / 2; place();
+  zoom = Math.min((r.width - 24) / cv.width, (r.height - 24) / cv.height); ox = (r.width - cv.width * zoom) / 2; oy = (r.height - cv.height * zoom) / 2; autoFit = true; place();
 }
 view.addEventListener('wheel', (e) => { e.preventDefault(); if (is3d()) { window.ArtExam.orbit(0, 0, Math.exp(e.deltaY * 0.0012)); exShow(); return; } const r = view.getBoundingClientRect(); zoomAt(zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 let drag = null;
 let down = null;
 view.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; down = [e.clientX, e.clientY]; drag = [e.clientX - ox, e.clientY - oy]; view.setPointerCapture(e.pointerId); view.classList.add('grab'); });
-view.addEventListener('pointermove', (e) => { if (!drag) return; if (is3d()) { const dx = e.clientX - ox - drag[0], dy = e.clientY - oy - drag[1]; drag = [e.clientX - ox, e.clientY - oy]; window.ArtExam.orbit(-dx * 0.008, dy * 0.006, 1); show3dSoon(); return; } ox = e.clientX - drag[0]; oy = e.clientY - drag[1]; place(); });
+view.addEventListener('pointermove', (e) => { if (!drag) return; if (is3d()) { const dx = e.clientX - ox - drag[0], dy = e.clientY - oy - drag[1]; drag = [e.clientX - ox, e.clientY - oy]; window.ArtExam.orbit(-dx * 0.008, dy * 0.006, 1); show3dSoon(); return; } ox = e.clientX - drag[0]; oy = e.clientY - drag[1]; autoFit = false; place(); });
 view.addEventListener('pointerup', (e) => {
   drag = null; view.classList.remove('grab');
   if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4) { const r = view.getBoundingClientRect(); clickAt((e.clientX - r.left - ox) / zoom, (e.clientY - r.top - oy) / zoom); }
@@ -139,7 +139,7 @@ $('zooms').addEventListener('click', (e) => {
   const r = view.getBoundingClientRect(); zoomAt(+z, r.width / 2, r.height / 2);
 });
 $('sharp').onchange = place;
-addEventListener('resize', () => { if (fitted) place(); });
+addEventListener('resize', () => { if (fitted) { if (autoFit) fit(); else place(); } });
 
 /* ---------------- export and spec ---------------- */
 $('png').onclick = () => {
