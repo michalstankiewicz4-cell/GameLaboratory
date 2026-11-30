@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.125.0 — 2026-11-30 (pokój z kafelkami, chodzenie w pierwszej osobie)
+
+### Nowe
+- Gotowa scena **Pokój z kafelkami i wodą** (`tiledRoom`: strona startowa, menu SCENY, `play.html?scene=tiledRoom`):
+  zamknięte pomieszczenie 8,1 × 8,1 × 3 m z białej, błyszczącej glazury, ciepłe panele świetlne pod sufitem, płytka
+  woda (3 cm) na całej podłodze odbijająca pokój; ciepły wygląd kamery dołączony do sceny (zasób „Warm tiled room”).
+- Model **Pokój z kafelkami** (rodzina Wnętrza, prefabrykat `interiors/tiled-room`, `js/models/interiors/tiled-room.js`):
+  glazura MatKit, sufit tynkowany, panele 1,2 × 1,2 m z lampami; odbicia na kaflach z mapy otoczenia pokoju (liczona
+  raz), woda — lustro z odbiciem sceny, zmarszczkami i Fresnelem; gniazda materiałów `tiles` i `ceiling`.
+- Zachowanie **chodzenie w pierwszej osobie** (`walk`, `js/behaviors/land/walk.js`) i model **Gracz (pierwsza osoba)**
+  (`humans/player`): W / S naprzód i wstecz, A / D w bok, mysz rozgląda się (kliknięcie widoku łapie wskaźnik, Esc go
+  zwalnia; bez niego przeciąganie); chód 1,4 m/s, ściany i podłogi z modeli sceny (ślizg wzdłuż ściany), grawitacja.
+  Gra: zachowanie z `firstPerson` stawia kamerę w oczach gracza (po Stop kamera wraca).
+- MatKit: rodzaj **tiles** (glazura: liczba kafli, szerokość fugi, falistość powierzchni — kafle równo ułożone, tylko
+  powierzchnia lekko falista) i gotowy materiał „Ceramic tiles (white, glazed)” — laboratorium materiałów 1.2.0.
+- Podziemie bez jaskini: `env.cave: "none"` (edytor: Jaskinia → Bez jaskini; API `env`) — wnętrze, pomieszczenia stoją
+  w scenie. Edytor sceny 0.62.0.
+
 ## Program 0.124.0 — 2026-11-30 (maszyna z Warsztatu w scenie)
 
 ### Nowe

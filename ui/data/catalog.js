@@ -94,6 +94,14 @@ window.GameLabCatalog =
       "desc": "A motor, an inverter and controls, with real physics and wiring.",
       "descPl": "Silnik, falownik i sterowanie, z prawdziwą fizyką i obwodem.",
       "img": "assets/scenes/engine.jpg"
+    },
+    {
+      "id": "tiledRoom",
+      "name": "Tiled room with water",
+      "namePl": "Pokój z kafelkami i wodą",
+      "desc": "A closed room of glossy white tiles, warm lights and water on the floor; walk in first person.",
+      "descPl": "Zamknięty pokój z białych, błyszczących kafli, ciepłe światło i woda na podłodze; chodzenie w pierwszej osobie.",
+      "img": "assets/scenes/tiled-room.jpg"
     }
   ],
   "labs": [

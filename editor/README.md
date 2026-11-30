@@ -66,7 +66,7 @@ editor/
   js/ui/toolbar.js      pasek narzędzi i klawisze
   js/ui/api-console.js  zakładka API w konsoli
   js/ui/doctor-panel.js okno Lekarz sceny (js/scene/doctor.js przez polecenie API check)
-  js/scenes/            gotowe sceny (lista Sceny… na pasku): scenes.js — rejestr (id, funkcja budująca dane sceny), harbour.js — Port, tornado-town.js — Tornado z miastem (z zasobem pogody), engine.js — Układ silnika;
+  js/scenes/            gotowe sceny (lista Sceny… na pasku): scenes.js — rejestr (id, funkcja budująca dane sceny), harbour.js — Port, tornado-town.js — Tornado z miastem (z zasobem pogody), engine.js — Układ silnika, tiled-room.js — Pokój z kafelkami i wodą (z zasobem wyglądu kamery);
                         nowa scena = plik + wpis w scenes.js + tekst scenes.<id> w en.js i pl.js
   js/i18n/              en.js, pl.js, i18n.js (klasyczne skrypty przed ui/shell/windows.js)
 
@@ -110,14 +110,14 @@ Zasada: **dane są jedynym źródłem prawdy**. Okna, uchwyt i pliki zmieniają 
 
 - `env.land` (ląd): `""` — płaski grunt albo nazwa terenu z laboratorium lądu; `env.light`: gotowe (`afternoon`,
   `noon`, `dusk`, `overcast`) albo nazwa pogody z laboratorium wyglądu; `env.look`: nazwa wyglądu kamery (laboratorium filtrów).
-- `env.surface`: `sea` | `land` | `space` | `underground` (jaskinia: `env.cave`, `env.caveGlow`); `env.ui`: UI gry z laboratorium UI gry; `env.sky` (każda powierzchnia): `""` — domyślne (morze i ląd — dzienne, kosmos — Deep field),
+- `env.surface`: `sea` | `land` | `space` | `underground` (jaskinia: `env.cave` — `"none"`: bez jaskini, wnętrze — `env.caveGlow`); `env.ui`: UI gry z laboratorium UI gry; `env.sky` (każda powierzchnia): `""` — domyślne (morze i ląd — dzienne, kosmos — Deep field),
   `"day"` — dzienne, `"preset:<id>"` — gotowe tło kosmosu (`deep`, `quiet`, `crimson`, `emerald`, `core`, `black`),
   albo nazwa nieba zapisanego w laboratorium ciał niebieskich.
 - `env.sea`: nazwa zasobu „morze” z laboratorium wody (`js/scene/assets.js`) albo `""` — morze domyślne.
 - `pos` w metrach (Y w górę), `rot` w stopniach (kolejność YXZ: kurs, pochylenie, przechył), `scale` — mnożnik.
 - `prefab`: id z `js/scene/prefabs.js` (`sea/…`, `road/…`, `tram/…`, `train/…`, `air/…`, `structures/…`, `weapons/…`,
   `space/…`, `marine/…`, `rovers/…`, `plants/…`, `caves/…`, `base/…`, `bodies/…`, `humans/…`, `creatures/…`, `blocks/…`, `junkyard/…`, `city/…`).
-- `behavior` (nieobowiązkowe): id z `js/scene/behaviors.js` (`ship`, `flight`, `drive`, `craft`, `thrust`, `lander`, `construct`, `orbit`, `grapple`, `item`, `machine`, `solid`); bez pola — domyślne dla modelu, `""` — stoi w miejscu.
+- `behavior` (nieobowiązkowe): id z `js/scene/behaviors.js` (`ship`, `flight`, `drive`, `walk`, `craft`, `thrust`, `lander`, `construct`, `orbit`, `grapple`, `item`, `machine`, `solid`); bez pola — domyślne dla modelu, `""` — stoi w miejscu.
 - `shot` (nieobowiązkowe, statki, które strzelają): efekt strzału z laboratorium efektów (id albo zapisany efekt);
   w oknie Obiekt „Efekt strzału”.
 - `sound` (nieobowiązkowe): dźwięk przy obiekcie w grze — gotowy dźwięk SfxKit (`fire`, `engine`, `bird`…), tło miejsca

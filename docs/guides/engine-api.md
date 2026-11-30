@@ -19,7 +19,7 @@ game.stop();                     // modele wracają na miejsca z danych
 | Pole / funkcja | Co to |
 |---|---|
 | `load(data)` | wczytuje scenę (sprawdzoną przez `normalize`, rzuca błąd, gdy to nie scena), buduje modele i otoczenie, kadruje kamerę |
-| `start()`, `stop()`, `toggle()`, `playing` | gra: zachowania z `js/scene/behaviors.js` ruszają modele; gracz steruje klawiszami czynności (`js/engine/input.js`) |
+| `start()`, `stop()`, `toggle()`, `playing` | gra: zachowania z `js/scene/behaviors.js` ruszają modele; gracz steruje klawiszami czynności (`js/engine/input.js`); kamera jedzie za graczem, a przy zachowaniu z `firstPerson` (chodzenie) jest w jego oczach — mysz rozgląda się (kliknięcie widoku łapie wskaźnik) |
 | `control(id)` | obiekt, którym steruje gracz (przed `start`) |
 | `act(id, akcja, on)` | akcja modelu w grze → zdarzenie `action` na szynie |
 | `frame(id?)` | kadr kamery: cała scena albo jeden obiekt |
@@ -41,7 +41,7 @@ plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window
 | Scena (dane) | `js/scene/scene-data.js` | format `gamelab-scene`: `{ format, version, name, env, objects }`; `emptyScene`, `makeObject`, `normalize` — [opis](../scene/README.md) |
 | Prefabrykaty | `js/scene/prefabs.js` | `prefab(id)` → `build({ asset, detail })` → `{ root, kit, tick, dispose }`; `PREFABS` — lista (rodzina, powierzchnia, wersja daleka `lod`) |
 | Zasoby z nazwą | `js/scene/assets.js` | `getAsset(rodzaj, nazwa)`, `saveAsset`, `listAssets`, `ASSET_KINDS` (morze, ląd, pogoda, wygląd kamery, niebo kosmosu, UI gry, materiał, roślina, skała, układ…) — zapisane w laboratoriach |
-| Zachowania | `js/scene/behaviors.js` | `BEHAVIORS` (okręt, lot, jazda, ciąg, lądownik, orbita, przeładowarka, przedmiot, maszyna, bryła, zniszczenie, mechanika…), `behaviorOf(obiekt, powierzchnia)`; zachowanie: `create(obiekt, model, env)` → `{ step(dt, input, t), hud(), reset(), actions?(), act?(), pointer?() }` — [opis](../behaviors/README.md) |
+| Zachowania | `js/scene/behaviors.js` | `BEHAVIORS` (okręt, lot, jazda, chodzenie, ciąg, lądownik, orbita, przeładowarka, przedmiot, maszyna, bryła, zniszczenie, mechanika…), `behaviorOf(obiekt, powierzchnia)`; zachowanie: `create(obiekt, model, env)` → `{ step(dt, input, t), hud(), reset(), actions?(), act?(), pointer?(), camera?(cam, target) }` (`camera` — kamera w oczach, gdy zachowanie ma `firstPerson`) — [opis](../behaviors/README.md) |
 | Świat 3D | `js/engine/world.js` | renderer, scena bazowa (`js/labs/shared/stage.js`: niebo, światło i pogoda, morze, ląd, jaskinia, kosmos), potok kamery (`js/render/sea/look.js`), modele z prefabrykatów z wersją daleką (LOD), efekty |
 | Gra | `js/engine/play.js` | pętla zachowań, gracz i kamera za nim, linia stanu, dźwięk sceny, muzyka, zmienna pogoda, bryły i zniszczenia, UI gry |
 | Wejście | `js/engine/input.js` | klawisze czynności z ustawień gracza (`js/core/settings.js`, `settings.keys`) → sterowanie |

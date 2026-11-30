@@ -29,6 +29,8 @@ import { buildEngineLayout } from './mechanics.js';
 import { buildMasonry } from '../models/building/builder.js';
 import { buildChemSetup } from './chemistry.js';
 import { buildWorkshopScene } from './workshop.js';
+import { buildTiledRoom } from '../models/interiors/tiled-room.js';
+import { buildPlayer } from '../models/human/player.js';
 import { SPACE as SPACE_UNITS } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // family: grupa na liście; surface: gdzie stoi ('sea' — na wodzie, 'land' — na gruncie, 'air' — w powietrzu)
@@ -58,6 +60,7 @@ export const FAMILIES = {
   building: { label: 'Building materials', labelPl: 'Materiały budowlane' },
   chem: { label: 'Chemistry', labelPl: 'Chemia' },
   gear: { label: 'Hero items (light)', labelPl: 'Przedmioty bohatera (światło)' },
+  interiors: { label: 'Interiors', labelPl: 'Wnętrza' },
 };
 
 const P = [];
@@ -245,6 +248,15 @@ add('chem/setup', 'Chemistry bench (chemistry lab)', 'chem', 'land', 'labs/chemi
   const m = buildChemSetup(o && o.asset);
   return { root: m.group, kit: m, dispose: null };
 }, { assetKind: 'chemistry' });
+
+// pokój z kafelkami (wnętrze): glazura MatKit, panele świetlne, płytka woda z odbiciem (Reflector); tick — zmarszczki wody
+// i mapa odbić przy pierwszym rysowaniu; gniazda materiałów: kafle i sufit
+add('interiors/tiled-room', 'Tiled room', 'interiors', 'land', 'labs/materials.html', () => {
+  const r = buildTiledRoom();
+  return { root: r.group, kit: r, dispose: () => r.dispose(), tick: (t) => r.tick(t) };
+});
+// gracz w pierwszej osobie: znacznik startu (zachowanie „chodzenie” — kamera w oczach, W A S D i mysz)
+add('humans/player', 'Player (first person)', 'humans', 'land', 'labs/human.html', () => g(buildPlayer()));
 
 export const PREFABS = P;
 export const prefab = (id) => P.find((p) => p.id === id) || null;

@@ -1,5 +1,6 @@
 // Silnik GameLaboratory · gra na scenie („Graj” / „Stop” w edytorze, strona gry play.html): zachowania z js/scene/behaviors.js
-// ruszają modele sceny, gracz steruje jednym z nich klawiaturą (js/engine/input.js), kamera jedzie za nim (orbita zostaje: można się obracać wokół). Dane sceny się nie
+// ruszają modele sceny, gracz steruje jednym z nich klawiaturą (js/engine/input.js), kamera jedzie za nim (orbita zostaje: można się obracać wokół;
+// zachowanie z firstPerson — kamera w oczach gracza, mysz obraca głowę). Dane sceny się nie
 // zmieniają — zachowania ustawiają tylko modele w świecie 3D; po „Stop” modele wracają na miejsca z danych.
 import * as THREE from '../../vendor/three/three.module.js';
 import { BEHAVIORS, behaviorOf, bodyRank, JUNK_KIT } from '../scene/behaviors.js';
@@ -82,6 +83,15 @@ export function createPlay(store, world, controls, actions, events) {
     if (grabbed) { grabbed.run.pointer('move', null, null, e.clientY - py); py = e.clientY; e.stopImmediatePropagation(); return; }
     if (runs.length) { const r = rayOf(e); cv.classList.toggle('grab', runs.some((x) => x.run.hover && x.run.hover(r.origin, r.direction))); }
   }, { capture: true });
+  // pierwsza osoba (zachowanie z firstPerson, np. chodzenie): kliknięcie widoku łapie wskaźnik (Esc go zwalnia), ruch myszy
+  // obraca głowę; bez złapanego wskaźnika — przeciąganie
+  let look = null, lookX = 0, lookY = 0;
+  cv.addEventListener('pointerdown', (e) => { if (look && e.button === 0 && !grabbed && document.pointerLockElement !== cv && cv.requestPointerLock) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* bez blokady: przeciąganie */ } } });
+  cv.addEventListener('pointermove', (e) => {
+    if (!look || grabbed || (document.pointerLockElement !== cv && !(e.buttons & 1))) return;
+    if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;   // skok wskaźnika przy łapaniu (przeglądarka) — nie ruch ręki
+    const k = 0.0022 * settings.data.mouse.rotSens; lookX += e.movementX * k; lookY += e.movementY * k;
+  });
   const letGo = (e) => { if (!grabbed) return; grabbed.run.pointer('up'); grabbed = null; controls.orbit.enabled = true; if (e) e.stopImmediatePropagation(); };
   cv.addEventListener('pointerup', letGo, { capture: true }); cv.addEventListener('pointercancel', letGo, { capture: true });
 
@@ -111,6 +121,10 @@ export function createPlay(store, world, controls, actions, events) {
     me = runs.find((r) => r.obj.id === store.selectedId) || runs[0];
     input.reset(BEHAVIORS[me.id], me.run.hud().throttle);
     gameGraphics(true);
+    if (BEHAVIORS[me.id].firstPerson && me.run.camera) {   // kamera w oczach: orbita stoi, jej cel tuż przed oczami
+      const o = controls.orbit; look = { pos: world.camera.position.clone(), target: o.target.clone(), maxPolar: o.maxPolarAngle, minDist: o.minDistance, damping: o.enableDamping };
+      o.enabled = false; o.enableDamping = false; o.maxPolarAngle = Math.PI; o.minDistance = 0; lookX = lookY = 0;
+    }
     last = me.b.root.position.clone(); hudT = 4;   // przez pierwsze sekundy linia stanu pokazuje klawisze
     controls.setPlaying(true); document.body.classList.add('playing');
     const acts = me.run.actions ? me.run.actions().map((a, i) => `${i + 1}: ${a.label.toLowerCase()}`).join(' · ') : '';
@@ -134,6 +148,11 @@ export function createPlay(store, world, controls, actions, events) {
     if (bodiesLink) { bodiesLink.unlink(); bodiesLink = null; }
     if (destruct) { destruct.stop(); destruct = null; }
     letGo(); cv.classList.remove('grab');
+    if (look) {   // kamera wraca tam, gdzie była przed grą
+      const o = controls.orbit; o.enabled = true; o.enableDamping = look.damping; o.maxPolarAngle = look.maxPolar; o.minDistance = look.minDist;
+      world.camera.position.copy(look.pos); o.target.copy(look.target); look = null;
+      if (document.pointerLockElement === cv) document.exitPointerLock();
+    }
     runs = []; me = null; input.release(); playUI.stop();
     gameGraphics(false);   // wygląd edytora
     controls.setPlaying(false); document.body.classList.remove('playing');
@@ -146,13 +165,14 @@ export function createPlay(store, world, controls, actions, events) {
     if (!runs.length) return;
     weather.frame(dt);   // pogoda niezależna od reszty klatki
     const c = input.read(dt);
+    if (look) { c.lookX = lookX; c.lookY = lookY; lookX = lookY = 0; }   // obrót głowy od ostatniej klatki
     runs.forEach((r) => { r.input = r === me ? c : {}; r.run.step(dt, r.input, time); });
     if (items) { items.step(dt); items.sync(); JUNK_KIT.glow(items); if (machines.length) LIQUID_TIME.value += dt; }
     if (destruct) destruct.frame(dt);
     // odłamki budynków i przedmioty złomowiska w jednej scenie: zderzają się (js/behaviors/land/bodies-link.js)
     if (items && destruct) { if (!bodiesLink) bodiesLink = linkBodies(items, destruct.world); bodiesLink.frame(); }
-    const p = me.b.root.position, d = p.clone().sub(last); last.copy(p);
-    controls.orbit.target.add(d); world.camera.position.add(d);
+    if (look) me.run.camera(world.camera, controls.orbit.target);
+    else { const p = me.b.root.position, d = p.clone().sub(last); last.copy(p); controls.orbit.target.add(d); world.camera.position.add(d); }
     if ((hudT -= dt) <= 0) { hudT = 0.2; actions.status(hudText(me.run.hud())); }
     playUI.frame(dt, me, runs);
     if ((lightT += dt) > 0.5) { lightT = 0; refresh(world.scene, settings.data.gfx, world.renderer.capabilities.getMaxAnisotropy()); }   // to, co pojawiło się w grze (ogień, lampy, wersje dalekie modeli)
@@ -163,7 +183,7 @@ export function createPlay(store, world, controls, actions, events) {
   function hudText(h) {
     if (h.machine) return [me.obj.name, ...h.machine.map(([k, v]) => `${k} ${v}`)].join(' · ');
     const parts = h.progress != null ? [me.obj.name, `${t('play.build')} ${Math.round(h.progress * 100)}%`]
-      : [me.obj.name, `${t('play.speed')} ${h.speed.toFixed(h.unit === 'kn' ? 1 : 0)} ${h.unit}`, `${t('play.throttle')} ${Math.round(h.throttle * 100)}%`];
+      : [me.obj.name, `${t('play.speed')} ${h.speed.toFixed(h.unit === 'kn' ? 1 : 0)} ${h.unit}`, ...(h.throttle != null ? [`${t('play.throttle')} ${Math.round(h.throttle * 100)}%`] : [])];
     if (h.alt != null) parts.push(`${t('play.alt')} ${h.alt.toFixed(0)} m`);
     if (h.vs != null) parts.push(`${t('play.vs')} ${h.vs.toFixed(1)} m/s`);
     if (h.landed) parts.push(t('play.landed'));

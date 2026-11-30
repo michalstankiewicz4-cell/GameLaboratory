@@ -27,12 +27,14 @@ export const KINDS = {
   fabric: { label: 'Fabric (weave)', fields: ['threads'] },
   plaster: { label: 'Plaster (trowel marks)', fields: ['trowel'] },
   ice: { label: 'Ice (cracks, bubbles)', fields: ['cracks'] },
+  tiles: { label: 'Ceramic tiles (glaze, grout)', fields: ['tiles', 'grout', 'wave'] },   // równo ułożone, powierzchnia szkliwa lekko falista
 };
 export const FIELDS = {   // pola rodzajów: [opis, min, max, krok, domyślnie]
   brushed: ['Brushed (streaks)', 0, 1, 0.05, 0], panels: ['Panels per tile', 1, 6, 1, 2], rivets: ['Rivets', 0, 1, 1, 1],
   planks: ['Planks per tile', 1, 10, 1, 4], grain: ['Grain', 0, 1, 0.05, 0.6], cracks: ['Cracks', 0, 1, 0.05, 0.4],
   grains: ['Grains', 0, 1, 0.05, 0.5], pores: ['Pores', 0, 1, 0.05, 0.4], bricks: ['Brick rows per tile', 2, 16, 1, 8],
   fibres: ['Fibres', 0, 1, 0.05, 0.5], threads: ['Threads per tile', 8, 96, 4, 48], trowel: ['Trowel marks', 0, 1, 0.05, 0.5],
+  tiles: ['Tiles per tile', 1, 12, 1, 4], grout: ['Grout width', 0.005, 0.08, 0.005, 0.025], wave: ['Surface waviness', 0, 1, 0.05, 0.4],
 };
 export const DEFAULTS = {
   kind: 'plate', color: '#7c8388', color2: '#3d4246', tile: 2, seed: 1,
@@ -57,6 +59,7 @@ export const PRESETS = {
   paper: { label: 'Paper', kind: 'paper', color: '#ece6d6', color2: '#cbbfa3', tile: 0.5, roughness: 0.9, metalness: 0, fibres: 0.6, wear: 0, dirt: 0.1 },
   canvas: { label: 'Fabric (canvas)', kind: 'fabric', color: '#cdbf9e', color2: '#9f9273', tile: 0.25, roughness: 0.95, metalness: 0, threads: 40, dirt: 0.1 },
   plaster: { label: 'Plaster', kind: 'plaster', color: '#d9d3c7', color2: '#b8b0a2', tile: 2, roughness: 0.9, metalness: 0, trowel: 0.6, dirt: 0.2 },
+  tiles: { label: 'Ceramic tiles (white, glazed)', kind: 'tiles', color: '#efefeb', color2: '#bdbab2', tile: 0.6, roughness: 0.05, metalness: 0, bump: 1, tiles: 4, grout: 0.025, wave: 0.45, wear: 0, dirt: 0.04, rust: 0 },
   ice: { label: 'Ice', kind: 'ice', color: '#bcd7e6', color2: '#7aa3bd', tile: 3, roughness: 0.12, metalness: 0, cracks: 0.5, dirt: 0 },
 };
 
@@ -114,6 +117,7 @@ export function generate(def0, res = 512) {
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const cells = d.kind === 'rock' || d.kind === 'ice' ? makeCells(S + 77, d.kind === 'ice' ? 5 : 4) : null;
+  const waves = d.kind === 'tiles' ? makeFbm(S + 97, Math.max(2, d.tiles * 2), 2) : null;   // fale szkliwa: ok. 2 garby na płytkę
   for (let y = 0, i = 0; y < res; y++) for (let x = 0; x < res; x++, i++) {
     const u = x / res, v = y / res, n = fbm(u, v), f = fine(u, v);
     switch (d.kind) {
@@ -175,6 +179,16 @@ export function generate(def0, res = 512) {
       case 'plaster': {
         const tr = fbm(u * 0.5 + fine(u, v, 2) * 0.3, v * 0.5, 3) * d.trowel;
         put(i, shade(mix(c1, c2, tr * 0.6 + n * 0.2), 0.95 + f * 0.08), 0.5 + tr * 0.3 + (f - 0.5) * 0.08, d.roughness * (0.9 + tr * 0.2), d.metalness);
+        break;
+      }
+      case 'tiles': {   // płytki ceramiczne: równa siatka z fugą; szkliwo gładkie i błyszczące, jego powierzchnia lekko falista
+        // (każda płytka inaczej — fale z szumu o kilku garbach na płytkę), brzegi płytki lekko zaokrąglone ku fudze
+        const P = d.tiles, pu = (u * P) % 1, pv = (v * P) % 1, e = Math.min(pu, 1 - pu, pv, 1 - pv), g = d.grout / 2;
+        const id = Math.floor(u * P) + Math.floor(v * P) * 31, tint = 0.975 + ((id * 0.6180339) % 1) * 0.04;
+        if (e < g) { put(i, shade(c2, 0.92 + f * 0.12), 0.18 + (f - 0.5) * 0.06, 0.92, 0); break; }
+        const edge = clamp((e - g) / 0.03), round = Math.sin(edge * Math.PI / 2);   // zaokrąglenie brzegu (3 % płytki)
+        const wave = (waves(u, v) - 0.5) * 0.09 * d.wave;
+        put(i, shade(mix(c1, c2, (1 - round) * 0.15 + n * 0.04), tint), 0.42 + round * 0.2 + wave * round, d.roughness * (0.9 + (n - 0.5) * 0.2) + (1 - round) * 0.1, d.metalness);
         break;
       }
       case 'ice': {

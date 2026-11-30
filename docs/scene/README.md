@@ -31,7 +31,7 @@ Zasada: **dane są jedynym źródłem prawdy.** Okna edytora, uchwyt, API i plik
 ```
 
 - `env.surface`: `sea` | `land` | `space` | `underground` (podziemie: cała plansza to jaskinia z `env.cave` — zasób
-  „cave” z laboratorium jaskiń, `""` — domyślna; bez nieba, morza, gruntu i słońca; `env.caveGlow` — słaba poświata, domyślnie `true`, `false` — prawdziwa ciemność; prawa lądu); `env.sky` (każda powierzchnia): `""` (domyślne) | `"day"` | `"preset:<id>"` | nazwa zasobu „niebo”; `env.light`: `afternoon` | `noon` | `dusk` | `overcast` (oświetlenia sceny bazowej
+  „cave” z laboratorium jaskiń, `""` — domyślna, `"none"` — bez jaskini: wnętrze, pomieszczenia stoją w scenie, np. pokój z kafelkami; bez nieba, morza, gruntu i słońca; `env.caveGlow` — słaba poświata, domyślnie `true`, `false` — prawdziwa ciemność; prawa lądu); `env.sky` (każda powierzchnia): `""` (domyślne) | `"day"` | `"preset:<id>"` | nazwa zasobu „niebo”; `env.light`: `afternoon` | `noon` | `dusk` | `overcast` (oświetlenia sceny bazowej
   `js/labs/shared/stage.js`); `env.look`: profil z laboratorium filtrów albo `""`; `env.sea`: zasób „morze” albo `""`.
 - `pos` w metrach (Y w górę), `rot` w stopniach (kolejność YXZ: kurs, pochylenie, przechył), `scale` — mnożnik.
 - `behavior` (nieobowiązkowe): id zachowania; bez pola — domyślne dla modelu, `""` — stoi w miejscu.
@@ -65,7 +65,9 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
   Warszawy z części) i ulice `streets/…` (`prefabs-streets.js`: ulica miejska, aleja, droga wiejska po 60 m, skrzyżowanie
   z 4 wlotami i skrzyżowanie T); układ silnika `mech/machine` (`mechanics.js`); mur z laboratorium materiałów budowlanych
   `building/masonry` (BuildKit `js/models/building/builder.js`, zasób `masonry` w polu `asset`); stanowisko chemiczne
-  `chem/setup` (`chemistry.js`, zasób `chemistry`); maszyna z Warsztatu `mech/workshop` (`workshop.js`, zasób `machine`).
+  `chem/setup` (`chemistry.js`, zasób `chemistry`); maszyna z Warsztatu `mech/workshop` (`workshop.js`, zasób `machine`); pokój z kafelkami `interiors/tiled-room`
+  (`js/models/interiors/tiled-room.js`: glazura MatKit, panele świetlne, płytka woda z odbiciem; gniazda `tiles`, `ceiling`)
+  i gracz w pierwszej osobie `humans/player` (`js/models/human/player.js`: znacznik startu, zachowanie `walk`).
 - `build({ asset, detail })`: `root` — grupa Three.js; `kit` — obiekt zwrócony przez kit (wymiary, linie kadłuba,
   `update` ruchomych części), z niego korzystają zachowania; `dispose` — zwolnienie geometrii. `lod: true` — model ma
   wersję daleką (`detail: 0.5`: mniej odcinków w kitach z `detail`, LOD 1 w JunkKit): świat edytora przełącza ją
@@ -113,6 +115,7 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 | `ship` | `sea/*` | „okręt na wodzie” (`js/behaviors/water/ship.js`) na falach sceny bazowej (`world.waves`) | `throttle` −0,4…1, `rudder` −1…1 |
 | `craft` | `marine/*` | „mała jednostka na wodzie” (`js/behaviors/water/craft.js`), woda z falami i dno ze sceny bazowej | `throttle` (dźwignia), `rudder` (ster), `elevator` (głębokość nurka) |
 | `drive` | `road/*`, `rovers/*` | „jazda po lądzie” (`js/behaviors/land/drive.js`), grunt i woda ze sceny bazowej | `throttle` −1…1 (pedał), `rudder` (skręt) |
+| `walk` | `humans/player` | „chodzenie w pierwszej osobie” (`js/behaviors/land/walk.js`): 1,4 m/s, ciało — walec 0,3 × 1,8 m, oczy na 1,65 m; ściany i podłogi z promieni na modelach sceny (`userData.noCollide` — przepuszcza, np. woda), grawitacja ze sceny bazowej; `firstPerson` — kamera w oczach (`run.camera(cam, target)`), orbita stoi; mysz: kliknięcie widoku łapie wskaźnik (`lookX`, `lookY`), bez niego przeciąganie | `throttle` −1…1 (W / S), `rudder` (A / D w bok), `lookX`, `lookY` |
 | `thrust` | `space/codewing`, `space/scribe`, `space/swarmer` | „ciąg w próżni” (`js/behaviors/space/thrust.js`) | `throttle` −1…1, `elevator` (pochylenie), `aileron` (kurs), `rudder` (przechył) |
 | `lander` | `space/codewing`, `space/scribe`, `space/swarmer` | „lądowanie” (`js/behaviors/land/lander.js`): grawitacja i powietrze ze sceny bazowej (`gravity`, `airDensity` — z planety) | `lift` (spacja), `throttle`, `elevator`, `aileron`, `rudder` |
 | `construct` | `base/*` | „budowa”: moduł rośnie od gruntu przez czas budowy BaseKit (`MODULES[].build`, `setProgress`) | — |

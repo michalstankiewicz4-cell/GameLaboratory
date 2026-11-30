@@ -21,6 +21,7 @@ import { setNight } from '../models/city/citykit.js';
 export { LIGHTS };
 const D2R = Math.PI / 180;
 // wygląd kamery: zasoby „look” z laboratorium filtrów (js/scene/assets.js)
+export const CAVE_NONE = 'none';   // podziemie bez jaskini (env.cave)
 export function readProfiles() { return Object.fromEntries(listAssets('look').map((n) => [n, getAsset('look', n)])); }
 
 export function createWorld(container, store, onWarn) {
@@ -128,9 +129,10 @@ export function createWorld(container, store, onWarn) {
   const skyIsSpace = (env) => (env.sky ? env.sky !== SKY_DAY : env.surface === 'space' || airlessLand(env));
   // podziemie: jaskinia z laboratorium jaskiń (zasób „cave”, env.cave; '' — domyślna) jako teren całej planszy — bez
   // nieba, morza i gruntu; światło: bez słońca, tylko słaba poświata (widać jaskinię w edytorze), lawa świeci sama
+  // env.cave 'none' (CAVE_NONE) — podziemie bez jaskini: wnętrze (pomieszczenie stawia scena, np. pokój z kafelkami)
   let caveTerrain = null, lastCave = 'null';
   function syncCave(env) {
-    const on = env.surface === 'underground', def = on && env.cave ? getAsset('cave', env.cave) : null;
+    const on = env.surface === 'underground' && env.cave !== CAVE_NONE, def = on && env.cave ? getAsset('cave', env.cave) : null;
     if (on && env.cave && !def && onWarn) onWarn('cave:' + env.cave);
     const key = on ? JSON.stringify(def || {}) : 'null';
     if (key === lastCave) return; lastCave = key;

@@ -15,6 +15,7 @@ import { createCraft, craftDef } from '../behaviors/water/craft.js';
 import { createOrbit, orbitMu, circularVelocity } from '../behaviors/space/orbit.js';
 import { createLander, landerDef } from '../behaviors/land/lander.js';
 import { createGrapple } from '../behaviors/land/grapple.js';
+import { createWalk } from '../behaviors/land/walk.js';
 import { halfExtents, shapeOf, propsOf } from '../models/junkyard/properties.js';
 import { itemKit } from '../behaviors/land/junk-items.js';
 import { createMachine, connect, MACHINE_IDS } from '../behaviors/land/machines/machines.js';
@@ -118,6 +119,29 @@ export const BEHAVIORS = {
         actions: work.actions, act: work.act,
         reset() { if (k.update) for (let i = 0; i < 200; i++) k.update(0, 0.05, { throttle: 0, gear: true, flaps: 0 }); },
         hud: () => ({ speed: s.ias * 3.6, unit: 'km/h', alt: s.p[1], throttle: thr, stall: s.stall, crashed: s.crashed, onGround: s.onGround }),
+      };
+    },
+  },
+  // chodzenie w pierwszej osobie (js/behaviors/land/walk.js): kamera w oczach gracza (firstPerson — gra wyłącza orbitę
+  // i woła camera()), mysz obraca głowę (look — gra łapie wskaźnik po kliknięciu widoku); model gracza w grze niewidoczny
+  walk: {
+    label: 'Walking (first person)', labelPl: 'Chodzenie (pierwsza osoba)', env: 'land', throttle: [-1, 1], lever: false, firstPerson: true,
+    fits: (prefabId) => prefabId === 'humans/player',
+    keys: 'W / S: forward / back · A / D: sideways · mouse: look around (click the view; Esc frees the mouse)',
+    keysPl: 'W / S: naprzód / wstecz · A / D: w bok · mysz: rozglądanie (kliknij widok; Esc zwalnia mysz)',
+    create(obj, built, world) {
+      const root = built.root;
+      const sim = createWalk({ x: obj.pos[0], y: obj.pos[1], z: obj.pos[2], yaw: obj.rot[1] * D2R }, {
+        scene: world.scene, ignore: root, gravity: () => world.gravity || G,
+        ground: (x, z) => (world.terrainAt ? world.terrainAt(x, z) ?? 0 : 0),   // pod tym, co stoi w scenie: teren albo grunt w zerze
+      });
+      const s = sim.state; root.visible = false;
+      return {
+        state: s,
+        step(dt, c) { sim.step(dt, { forward: c.throttle || 0, side: c.rudder || 0, lookX: c.lookX || 0, lookY: c.lookY || 0 }); root.position.set(s.x, s.y, s.z); root.rotation.set(0, s.yaw, 0); },
+        camera: (cam, target) => sim.camera(cam, target),
+        hud: () => ({ speed: s.speed * 3.6, unit: 'km/h' }),
+        reset() { root.visible = true; },
       };
     },
   },

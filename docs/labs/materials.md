@@ -14,7 +14,8 @@ przesuwania (okno Światło) — nierówności widać w świetle bocznym.
 
 - `kind` — rodzaj powierzchni: `metal` (gładki albo szczotkowany: `brushed`), `plate` (blacha: `panels`, `rivets`),
   `paint` (malowany metal: odpryski do metalu), `wood` (`planks`, `grain`), `rock` (`cracks`, `grains`), `concrete`
-  (`pores`), `brick` (`bricks`), `paper` (`fibres`), `fabric` (`threads`), `plaster` (`trowel`), `ice` (`cracks`).
+  (`pores`), `brick` (`bricks`), `paper` (`fibres`), `fabric` (`threads`), `plaster` (`trowel`), `tiles` (glazura: `tiles` — kafli w kafelku, `grout` — szerokość fugi, `wave` — falistość
+  powierzchni kafli; kafle równo ułożone, zaokrąglone brzegi, gotowy „Ceramic tiles (white, glazed)”), `ice` (`cracks`).
 - `color`, `color2` — barwa główna i druga (fugi, słoje, zaprawa, metal pod farbą…); `tile` — ile metrów ma jeden
   kafelek (powtórzenia na modelu); `roughness`, `metalness`, `bump` (siła nierówności).
 - **Starzenie:** `wear` — rysy, a na farbie odpryski do gołego metalu; `dirt` — brud w zagłębieniach i plamami;

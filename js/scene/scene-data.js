@@ -13,7 +13,8 @@
 //          music, musicAction: '' | 'mood:<id>' | 'song:<id>' | nazwa zasobu „music” (muzyka w ▶ Graj i muzyka akcji po
 //          głośnych zdarzeniach; js/scene/music.js),
 //          ui: '' | nazwa zasobu „ui” (UI gry z laboratorium UI gry — nakładka w ▶ Graj; '' — bez UI),
-//          cave: '' | nazwa zasobu „cave” (podziemie: jaskinia z laboratorium jaskiń jako teren planszy; '' — domyślna),
+//          cave: '' | 'none' | nazwa zasobu „cave” (podziemie: jaskinia z laboratorium jaskiń jako teren planszy; '' — domyślna;
+//          'none' — bez jaskini: wnętrze, pomieszczenia stoją w scenie, np. pokój z kafelkami),
 //          caveGlow: true | false (podziemie: słaba poświata, żeby było widać jaskinię; false — prawdziwa ciemność:
 //          światło dają tylko lawa i to, co przyniesie gracz) },
 //   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, materials?, shot?, sound?, soundRange? }]

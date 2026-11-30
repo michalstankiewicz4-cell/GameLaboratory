@@ -44,6 +44,7 @@ const ICONS = {
   mech: 'M9 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6M9 5v2M9 17v2M3 12h2M13 12h2M18 20a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5M11 13l5 3',
   building: 'M3 20h18M3 20v-4h8v4M13 20v-4h8v4M7 16v-4h10v4M3 12h4M17 12h4M11 12V8h6v4',   // mur z cegieł (materiały budowlane)
   chem: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9',   // kolba stożkowa (chemia)
+  interiors: 'M3 21V5l9-2l9 2v16zM3 12h18M9 5v16M15 5v16',   // ściana z kafelkami (wnętrza)
 };
 function familyIcon(f) {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
@@ -136,10 +137,11 @@ export function createPanels(store, actions) {
       $('seaRow').hidden = $('seaNote').hidden = S.env.surface === 'space' || S.env.surface === 'underground' || (S.env.surface === 'land' && !S.env.land);
       // podziemie: jaskinia z laboratorium jaskiń jako teren planszy (domyślna albo zapisana)
       const caves = listAssets('cave'), curCave = S.env.cave || '';
-      $('caveAsset').replaceChildren(el('option', { value: '', textContent: t('env.caveDefault') }), ...caves.map((n) => el('option', { value: n, textContent: n })),
-        ...(curCave && !caves.includes(curCave) ? [el('option', { value: curCave, textContent: t('env.seaMissing', { name: curCave }) })] : []));
+      $('caveAsset').replaceChildren(el('option', { value: '', textContent: t('env.caveDefault') }), el('option', { value: 'none', textContent: t('env.caveNone') }), ...caves.map((n) => el('option', { value: n, textContent: n })),
+        ...(curCave && curCave !== 'none' && !caves.includes(curCave) ? [el('option', { value: curCave, textContent: t('env.seaMissing', { name: curCave }) })] : []));
       $('caveAsset').value = curCave;
-      $('caveRow').hidden = $('caveNote').hidden = $('caveGlowRow').hidden = S.env.surface !== 'underground';
+      $('caveRow').hidden = $('caveGlowRow').hidden = S.env.surface !== 'underground';
+      $('caveNote').hidden = S.env.surface !== 'underground' || curCave === 'none';   // bez jaskini: opis jaskini nie pasuje
       $('caveGlow').checked = S.env.caveGlow !== false;
       $('skyRow').hidden = $('skyNote').hidden = S.env.surface === 'underground';   // w jaskini nie ma nieba   // morze: też wokół terenu
       // ląd: płaski grunt albo teren z laboratorium lądu

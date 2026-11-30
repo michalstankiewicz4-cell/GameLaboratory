@@ -12,6 +12,7 @@ Zasada (CLAUDE.md): fizyka jest prawdziwa — start, ruch, skręt i zatrzymanie 
 | jazda po lądzie | `land/drive.js` | ląd | laboratorium pojazdów — ląd (łaziki, pojazdy drogowe), edytor sceny (pojazdy drogowe, łaziki) |
 | ciąg w próżni | `space/thrust.js` | kosmos | edytor sceny (statki kosmiczne, dron) |
 | orbita | `space/orbit.js` | kosmos | edytor sceny (ciała niebieskie) |
+| chodzenie w pierwszej osobie | `land/walk.js` | ląd (także podziemie) | edytor sceny (`walk`: gracz `humans/player`, scena „Pokój z kafelkami i wodą”) |
 | lądowanie | `land/lander.js` | ląd | laboratorium pojazdów — ląd (statki kosmiczne), edytor sceny (statki kosmiczne nad lądem) |
 | lot w atmosferze | `air/flight.js` | ląd (powietrze nad lądem) | edytor sceny (Spitfire) |
 | koło na szynie — skład | `rail/physics.js`, `rail/rail.js` | ląd | laboratorium pojazdów — ląd (pociąg) |
@@ -100,6 +101,19 @@ długość styku), `gauge`, wymiary; brakujące wyprowadzone (moc z `accel` i `m
   siła, nie zatrzymanie w kodzie; `stabilize: false` ją wyłącza.
 - Stan: `p`, `v`, `q` ([w, x, y, z]), `w` (prędkość kątowa w układzie statku), `speed`, `thrust`.
 - Układ statku: +z dziób, +y góra, +x lewa burta.
+
+## Chodzenie w pierwszej osobie (`land/walk.js`)
+
+`createWalk({ x, y, z, yaw }, { scene, ground(x, z), gravity(), ignore })` → `{ state, step(dt, c), camera(cam, target) }`;
+`c`: `forward`, `side` (−1…1), `lookX`, `lookY` (obrót głowy w radianach od ostatniej klatki).
+
+- Ciało: walec R 0,3 m, wzrost 1,8 m, oczy na 1,65 m (`WALK`); chód 1,4 m/s, prędkość dochodzi do zadanej ze stałą
+  10 1/s (tarcie stóp), w powietrzu się nie zmienia; pochylenie głowy do ±83°.
+- Ściany: promienie poziome na trzech wysokościach (nad schodkiem, biodra, głowa) w kierunku ruchu — do ściany zostaje R
+  w poprzek niej, reszta ruchu wzdłuż jej powierzchni; po ruchu osiem promieni na wysokości bioder odsuwa od bliższych
+  niż R. Podłoga: promień w dół od wysokości schodka (0,3 m) — najwyższa powierzchnia, inaczej teren sceny (`ground`).
+  Spadanie z grawitacją środowiska.
+- Pomija: model gracza (`ignore`), niewidoczne i `userData.noCollide` (woda pokoju z kafelkami).
 
 ## Lądowanie (`land/lander.js`)
 

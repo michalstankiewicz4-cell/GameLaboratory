@@ -5,9 +5,11 @@
 import { harbour } from './harbour.js';
 import { tornadoTown, tornadoTownAssets } from './tornado-town.js';
 import { engine } from './engine.js';
+import { tiledRoom, tiledRoomAssets } from './tiled-room.js';
 
 export const SCENES = [
   { id: 'harbour', build: harbour },
   { id: 'tornadoTown', build: tornadoTown, assets: tornadoTownAssets },
   { id: 'engine', build: engine },
+  { id: 'tiledRoom', build: tiledRoom, assets: tiledRoomAssets },
 ];

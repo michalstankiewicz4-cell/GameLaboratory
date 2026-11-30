@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.62.0 — 2026-11-30
+
+### Nowe
+- Gotowa scena **Pokój z kafelkami i wodą** (Sceny…): pokój z glazury, woda na podłodze, gracz w pierwszej osobie
+  (▶ Graj — W A S D, mysz rozgląda się).
+- Środowisko, Jaskinia: **Bez jaskini (wnętrze)** — podziemie bez terenu jaskini (`env.cave: "none"`); rodzina modeli
+  **Wnętrza** (ikona ściany z kafli) i gracz w rodzinie Ludzie.
+
 ## 0.61.0 — 2026-11-30
 
 ### Nowe
