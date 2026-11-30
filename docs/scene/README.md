@@ -152,7 +152,7 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 ## API sceny (`api.js`)
 
 `createSceneApi({ store, prefabs, behaviorsFor, lights, assets, hooks })` → `{ run(polecenie | lista | tekst JSON), commands }`.
-Polecenia (`help`, `describe`, `prefabs`, `assets`, `add`, `set`, `move`, `remove`, `env`, `select`, `new`, `load`,
+Polecenia (`help`, `describe`, `prefabs`, `assets`, `add`, `set`, `materials`, `move`, `remove`, `env`, `select`, `new`, `load`,
 `check` — lekarz sceny, [doctor.md](doctor.md), `effect` — efekt z laboratorium efektów ([`../labs/effects.md`](../labs/effects.md)), `ui` — UI gry w czasie gry, `play`, `stop`, `act`, `actions`, `events`) i przykłady: [`../../editor/README.md`](../../editor/README.md), „API dla AI”.
 
 - Wynik: `{ ok: true, cmd, … }` albo `{ ok: false, cmd, error }` (błąd mówi, co jest dozwolone).

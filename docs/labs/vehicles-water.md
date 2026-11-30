@@ -17,11 +17,12 @@ The amphibian (MarineKit too) is on the land page: it drives on the ground and f
 
 - **Vessel**, **Now**, **Specifications**, **Reconstruction**, **Sources** — the vessel's data from its model (`info`).
 - **Controls**: *Drive* (the robot vessels: Auto or W/A/S/D, speed, the diver's depth with Q/E; Night, Wake, Work — the
-  vessel's work part), *View* (sea or dry dock, the water: plain or the water lab's sea on the shared base stage
-  `js/labs/shared/stage.js`, dimensions, 10 m grid, wireframe), *Parts* (switch the ship's parts), *Armament* (train,
+  vessel's work part), *Parts* (switch the ship's parts), *Armament* (train,
   elevation, action stations / stow), *Signal lamp* (a message in Morse with the searchlight), *Diving* (Orzeł:
-  periscopes, the 40 mm gun out of its well, bow hydroplanes, fast dive), *Model* (detail, auto-rotate, exposure).
-- The standard windows: Description, Camera (presets per ship), Light and weather, Performance.
+  periscopes, the 40 mm gun out of its well, bow hydroplanes, fast dive), *Model* (detail).
+- The standard windows: Description, Camera (presets per ship, auto-rotate, exposure; *View*: sea or dry dock, the water —
+  plain or the water lab's sea on the shared base stage `js/labs/shared/stage.js`, dimensions, 10 m grid, wireframe),
+  Light and weather, Performance.
 
 ## Movement
 

@@ -21,7 +21,7 @@ the game yet. The plan and its reasons: IDEAS.md, "Life forms".
 | `js/models/life/creatures/strider.js` | The plains strider, an invented grazer — the first land animal. |
 | `js/models/life/design.js` + `js/models/life/move/legs.js` | The creature editor's builder (a creature from a design, JSON) and its walker (any number of legs). |
 | `labs/creator.html` + `js/labs/creator/creator.js` | The creature editor. |
-| `labs/life.html` + `js/labs/life/life.js` | The lab: the creatures, MOVEMENT (gait, speed, in place / around), VIEW (skeleton, wireframe, scale bar), BODY (the creature's own parameters, generated from `params`); the model's numbers in the standard Performance window. |
+| `labs/life.html` + `js/labs/life/life.js` | The lab: the creatures, MOVEMENT (gait, speed, in place / around), BODY (the creature's own parameters, generated from `params`); the Camera window: VIEW (skeleton, wireframe, scale bar); the model's numbers in the standard Performance window. |
 
 Load order on a page: THREE → `lifekit.js` → the `move/` files → `parts/` →
 the creature files. The lab also loads ShipKit's core (`makeEnvironment`,

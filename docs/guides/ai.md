@@ -57,13 +57,17 @@ Najważniejsze polecenia (pełna tabela: [`../../editor/README.md`](../../editor
 |---|---|
 | `help`, `describe`, `prefabs [family]`, `assets [kind]` | co można: polecenia, scena jako dane, modele do dodania, zasoby z nazwą |
 | `env { surface, light, look, sea, land, vegetation, rocks, sky, ui, cave, music, musicAction }` | środowisko: `sea` / `land` / `space` / `underground`; zasoby środowiska |
-| `add { prefab, name, pos, ground, rot, scale, behavior, asset, shot, sound }` | dodaje model (`prefab` z `prefabs`; `ground: true` — stawia go na terenie pod `pos`) |
+| `add { prefab, name, pos, ground, rot, scale, behavior, asset, materials, shot, sound }` | dodaje model (`prefab` z `prefabs`; `ground: true` — stawia go na terenie pod `pos`) |
 | `camera { pos, target, fov }` | kamera widoku (`target` — punkt albo obiekt); bez pól — odczyt |
-| `set { id \| name, … , sound, soundRange, orbit }`, `move`, `remove` | zmienia obiekt |
+| `set { id \| name, … , materials, sound, soundRange, orbit }`, `move`, `remove` | zmienia obiekt; `materials: { gniazdo: "preset:rusty" \| zasób material }` — podmiana materiału części modelu |
+| `materials { id \| name }` | gniazda materiałów obiektu, co mają teraz i z czego wybierać (gotowe MatKit, zapisane w laboratorium materiałów) |
 | `play`, `stop`, `act { name, action }`, `actions` | gra: zachowania, akcje obiektu (`fire`, `scan`, `destroy`, `work` — drzwi, właz…) |
 | `effect { effect, from, to \| at, path }`, `sound { sound, at }`, `music { play \| action }` | efekt z laboratorium efektów, dźwięk w miejscu, muzyka w grze |
 | `ui { say: { who, text, choices, voice } \| log \| banner \| show \| open … }` | UI gry sceny (w grze) |
 | `check` | lekarz sceny: problemy i proponowane poprawki (niczego nie zmienia) |
+
+Scena złożona przez API gra się też bez edytora: przycisk **Graj jako gra** albo `play.html?saved` (silnik `js/engine/game.js`,
+[engine-api.md](engine-api.md)).
 | `events [n]` | ostatnie zdarzenia szyny (akcje, efekty, wybory w dialogu) |
 
 Rodziny prefabrykatów: `sea/`, `road/`, `tram/`, `train/`, `air/`, `structures/`, `weapons/`, `space/`, `marine/`,
