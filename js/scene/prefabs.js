@@ -27,6 +27,7 @@ import { addHousePrefabs } from './prefabs-houses.js';
 import { addStreetPrefabs } from './prefabs-streets.js';
 import { buildEngineLayout } from './mechanics.js';
 import { buildMasonry } from '../models/building/builder.js';
+import { buildChemSetup } from './chemistry.js';
 import { SPACE as SPACE_UNITS } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // family: grupa na liście; surface: gdzie stoi ('sea' — na wodzie, 'land' — na gruncie, 'air' — w powietrzu)
@@ -54,6 +55,7 @@ export const FAMILIES = {
   streets: { label: 'Streets', labelPl: 'Ulice' },
   mech: { label: 'Machines', labelPl: 'Maszyny' },
   building: { label: 'Building materials', labelPl: 'Materiały budowlane' },
+  chem: { label: 'Chemistry', labelPl: 'Chemia' },
   gear: { label: 'Hero items (light)', labelPl: 'Przedmioty bohatera (światło)' },
 };
 
@@ -229,6 +231,12 @@ add('building/masonry', 'Masonry (building materials lab)', 'building', 'land', 
   const m = buildMasonry(o && o.asset && o.asset.els);
   return { root: m.group, kit: m, dispose: null };
 }, { assetKind: 'masonry' });
+// stanowisko z laboratorium chemicznego (ChemKit): stół z półkami odczynników, palnik i zapisane szkło z zawartością,
+// statywy, termometry, korki, chłodnice, mieszadła — zasób „chemistry” (pole „asset”); bez zasobu — sam stół; model (stoi)
+add('chem/setup', 'Chemistry bench (chemistry lab)', 'chem', 'land', 'labs/chemistry.html', (o) => {
+  const m = buildChemSetup(o && o.asset);
+  return { root: m.group, kit: m, dispose: null };
+}, { assetKind: 'chemistry' });
 
 export const PREFABS = P;
 export const prefab = (id) => P.find((p) => p.id === id) || null;

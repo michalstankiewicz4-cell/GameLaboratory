@@ -29,7 +29,7 @@ szpatułka, palnik, łuczywko) — w `CHANGELOG.md` (0.119.2), a dla Tornado.io 
 | Statyw i uchwyty | `js/models/chem/stand.js` | podstawa, pręt, łącznik krzyżowy, łapa uniwersalna, łapa do biuret, pierścień z siatką |
 | Przyrządy | `js/models/chem/instruments.js` | termometr (słupek z odczytu), kurek i wylot biurety, korki gumowe, rurka odprowadzająca, szpatułka, mieszadło magnetyczne z grzaniem i mieszadełko |
 | Destylacja i drobny sprzęt | `js/models/chem/distill.js` | podstawka korkowa, nasadka i chłodnica Liebiga (destylacja, chłodnica zwrotna), sączek, łuczywko |
-| Układy | `js/labs/chemistry/rigs.js` | trzymanie naczyń w uchwytach, termometry w naczyniach, ciśnienie pod korkiem i wystrzał, gaz przez rurkę do drugiego naczynia, wypływ z biurety (krople/struga), odczyty |
+| Układy | `js/behaviors/land/chem/rigs.js` (zachowanie; też stanowisko w scenie) | trzymanie naczyń w uchwytach, termometry w naczyniach, ciśnienie pod korkiem i wystrzał, gaz przez rurkę do drugiego naczynia, wypływ z biurety (krople/struga), odczyty |
 
 Własny układ: Sprzęt → statyw (sam pręt, z łapą, z pierścieniem, z biuretą); w oknie Statyw dodaje się uchwyty,
 ustawia ich wysokość na pręcie i obrót, wybiera, co trzymają. Naczynie przeciągnięte nad wolny uchwyt zostaje
@@ -80,9 +80,21 @@ krew z żelaza i tiocyjanianu, miareczkowanie z fenoloftaleiną, magnez w kwasie
 tęcza wskaźnika uniwersalnego, drożdże i woda utleniona, korek wystrzeli (MnO₂), CO₂ w wodzie wapiennej,
 miareczkowanie z biuretą, destylacja barwnego roztworu, sączenie osadu, łuczywko (tlen, wodór, CO₂).
 
+## Zapis pod nazwą i scena
+
+Okno **Sprzęt → Zapis**: stanowisko (szkło z zawartością, statywy z łapami, termometry, korki z rurkami, chłodnice,
+mieszadła) zapisuje się pod nazwą jako zasób `chemistry` (`{ v, st, th, stir }` — ten sam zapis co w przeglądarce;
+`js/scene/assets.js`); wybór z listy je wczytuje. W edytorze sceny model **Stanowisko chemiczne** (rodzina Chemia,
+prefabrykat `chem/setup`) z polem zasobu stawia stół z półkami odczynników, palnik i to stanowisko — bez zasobu sam stół.
+W scenie stoi jako model: ciecz w spoczynku z barwą i osadem z zawartości, bez reakcji, grzania i przelewania.
+Budowa naczyń (szkło, obraz cieczy, korek i etykieta odczynnika, półki) jest wspólna dla laboratorium i sceny
+(`js/scene/chemistry.js`: `vesselShell`, `newMixture`, `restoreMix`, `restingLook`, `shelfReagents`, `buildChemSetup`);
+sprzęt (statywy, termometry, korki, biureta) — `js/behaviors/land/chem/rigs.js`; stół bez pomieszczenia —
+`createBench({ room: false })`.
+
 ## API
 
-`ChemApi`: `demo(id)`, `step(i)`, `add(glassId, x, z)`, `list()`, `select(id)`, `reagent(id, klucz, ilość)`,
+`ChemApi`: `saved()`, `saveAs(nazwa)`, `load(nazwa)` (stanowisko pod nazwą — zasób `chemistry`), `demo(id)`, `step(i)`, `add(glassId, x, z)`, `list()`, `select(id)`, `reagent(id, klucz, ilość)`,
 `fill(id, klucz, ml)` (bez animacji), `pour(z, do, ml)`, `heat(id, on)`, `burner({ on, gas, air })`,
 `flameTest(sól)`, `stir(id)`, `speed(x)`, `busy()`, `wait(sekundy)`, `state(id)`, `view(target, dist, yaw, pitch)`,
 `stand(x, z, [{ kind, h, yaw }])`, `burette(x, z)`, `hold(stand, i, id)`, `att(stand, i, { h, yaw })`, `thermo(id)`,

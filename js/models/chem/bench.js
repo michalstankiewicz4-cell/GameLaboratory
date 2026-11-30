@@ -2,17 +2,17 @@
 // szafki z malowanej blachy z uchwytami, nadstawka z dwiema półkami na odczynniki (szkło hartowane na aluminiowych
 // słupkach), zawór gazowy na blacie; podłoga z płytek i ściana z tynku. Wysokości i głębokości jak w meblach
 // laboratoryjnych (DIN EN 13150).
-// createBench() → { group, top (y blatu), size: [x, z], shelves: [y półki…], shelfZ, tap (punkt wylotu zaworu) }
+// createBench({ room }) → { group, top (y blatu), size: [x, z], shelves: [y półki…], shelfZ, tap (punkt wylotu zaworu) }
 import * as THREE from '../../../vendor/three/three.module.js';
 import { makeMaterial } from '../../render/materials/matkit.js';
 
-export function createBench({ W = 3.0, D = 0.9, H = 0.9 } = {}) {
+export function createBench({ W = 3.0, D = 0.9, H = 0.9, room = true } = {}) {   // room: false — bez podłogi i ściany (stanowisko w scenie)
   const group = new THREE.Group(), top = H;
   const scaled = (def, sx, sy) => { const m = makeMaterial(def).material; for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap]) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(sx, sy); } return m; };
   const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
   // podłoga i ściana
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 8).rotateX(-Math.PI / 2), scaled({ kind: 'concrete', color: '#8f938f', color2: '#80847f', tile: 2, roughness: 0.55, metalness: 0, pores: 0.1, wear: 0, dirt: 0.08 }, 5, 4)); floor.receiveShadow = true; group.add(floor);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.2), new THREE.MeshStandardMaterial({ color: 0xe7e3db, roughness: 0.92 })); wall.position.set(0, 1.6, -D / 2 - 0.12); wall.userData.doctorOk = 'seethrough';   /* tło pomieszczenia — jednostronne */ wall.receiveShadow = true; group.add(wall);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 8).rotateX(-Math.PI / 2), scaled({ kind: 'concrete', color: '#8f938f', color2: '#80847f', tile: 2, roughness: 0.55, metalness: 0, pores: 0.1, wear: 0, dirt: 0.08 }, 5, 4)); floor.receiveShadow = true; if (room) group.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.2), new THREE.MeshStandardMaterial({ color: 0xe7e3db, roughness: 0.92 })); wall.position.set(0, 1.6, -D / 2 - 0.12); wall.userData.doctorOk = 'seethrough';   /* tło pomieszczenia — jednostronne */ wall.receiveShadow = true; if (room) group.add(wall);
   // blat
   const topMat = scaled({ kind: 'concrete', color: '#2a2e31', color2: '#24282b', tile: 0.5, roughness: 0.42, metalness: 0, pores: 0.04, wear: 0, dirt: 0.04 }, W * 2, D * 2);
   box(W, 0.03, D, topMat, 0, top - 0.015, 0);

@@ -39,7 +39,13 @@
   <p class="stdText" data-en="Glassware on a lab bench, reagents on the shelves, a Bunsen burner. Pour, mix, heat: the pH follows from the charge balance, precipitates form from the solubility products, gases bubble out, detergent makes foam. Colour from light absorption (Beer–Lambert law).">Szkło na stole laboratoryjnym, odczynniki na półkach, palnik Bunsena. Przelewaj, mieszaj, ogrzewaj: pH wynika z bilansu ładunków, osady strącają się z iloczynów rozpuszczalności, gazy uchodzą bąblami, detergent robi pianę. Barwa z pochłaniania światła (prawo Lamberta–Beera).</p>
   <div id="demoBox"></div>
 </aside>
-<aside class="panel" data-window="glass" data-title="Equipment" data-title-pl="Sprzęt" data-side="left"><div id="glassCat"></div></aside>
+<aside class="panel" data-window="glass" data-title="Equipment" data-title-pl="Sprzęt" data-side="left"><div id="glassCat"></div>
+  <h3 data-en="Save">Zapis</h3>
+  <div class="row"><span data-en="Saved">Zapisane</span><select id="savedSel" title="Stanowiska zapisane pod nazwą: wybór wczytuje" data-title-en="Setups saved under a name: pick one to load it"></select><output></output></div>
+  <div class="row"><span data-en="Name">Nazwa</span><input type="text" id="saveName" maxlength="40"><output></output></div>
+  <div class="btns"><button type="button" id="saveSetup" data-en="Save under this name">Zapisz pod tą nazwą</button><button type="button" id="delSetup" data-en="Delete saved">Usuń zapisane</button></div>
+  <p class="note" data-en="A saved setup (the glassware with what is in it, stands and clamps, thermometers, stoppers, condensers, stirrers) is a named asset: in the scene editor pick it for a Chemistry bench model (Chemistry). In the scene it stands as a model — reactions and heating stay in the lab.">Zapisane stanowisko (szkło z zawartością, statywy z łapami, termometry, korki, chłodnice, mieszadła) to zasób z nazwą: w edytorze sceny wybierz go dla modelu Stanowisko chemiczne (Chemia). W scenie stoi jako model — reakcje i grzanie zostają w laboratorium.</p>
+</aside>
 <aside class="panel" data-window="stand" data-title="Stand" data-title-pl="Statyw" data-side="right"><div id="standBox"></div></aside>
 <aside class="panel" data-window="vessel" data-title="Vessel" data-title-pl="Naczynie" data-side="left"><div id="vessel"></div></aside>
 <aside class="panel" data-window="burner" data-title="Bunsen burner" data-title-pl="Palnik Bunsena" data-side="right"><div id="burnerBox"></div></aside>

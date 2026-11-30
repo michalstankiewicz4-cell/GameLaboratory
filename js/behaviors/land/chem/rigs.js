@@ -1,4 +1,5 @@
-// Sprzęt laboratorium chemicznego poza samymi naczyniami:
+// Sprzęt laboratorium chemicznego poza samymi naczyniami (zachowanie środowiska ląd; laboratorium chemiczne i stanowisko
+// chemiczne w scenie — js/scene/chemistry.js):
 // - statywy z uchwytami (stand.js): łącznik przesuwany po pręcie (wysokość) i obracany wokół niego; łapa trzyma
 //   naczynie za szyjkę albo ściankę (rozwarcie dopasowane do średnicy), łapa do biuret — biuretę, pierścień z siatką —
 //   naczynie stoi na nim (nad palnikiem grzeje jak trójnóg);
@@ -9,11 +10,11 @@
 //   rozpuszcza, w zasadzie prawie całkowicie);
 // - biureta: kurek otwierany od kropli do strugi; wydatek z wysokości słupa, krople po 0,05 ml spadają do naczynia
 //   pod wylotem; odczyt od zera na górze.
-import * as THREE from '../../../vendor/three/three.module.js';
-import { createStand, attachment, ATTACH, ROD } from '../../models/chem/stand.js';
-import { thermometer, stopcock, rubberStopper, bentTube } from '../../models/chem/instruments.js';
-import { buretteZero } from '../../models/chem/glassware.js';
-import { gasVolume } from '../../behaviors/land/chem/chem.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
+import { createStand, attachment, ATTACH, ROD } from '../../../models/chem/stand.js';
+import { thermometer, stopcock, rubberStopper, bentTube } from '../../../models/chem/instruments.js';
+import { buretteZero } from '../../../models/chem/glassware.js';
+import { gasVolume } from './chem.js';
 
 const RG = 8.314, P0 = 101325;
 export function createRigs(ctx) {

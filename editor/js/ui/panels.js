@@ -43,6 +43,7 @@ const ICONS = {
   streets: 'M8 3L5 21M16 3l3 18M12 4v3M12 10v4M12 17v3',
   mech: 'M9 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6M9 5v2M9 17v2M3 12h2M13 12h2M18 20a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5M11 13l5 3',
   building: 'M3 20h18M3 20v-4h8v4M13 20v-4h8v4M7 16v-4h10v4M3 12h4M17 12h4M11 12V8h6v4',   // mur z cegieł (materiały budowlane)
+  chem: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9',   // kolba stożkowa (chemia)
 };
 function familyIcon(f) {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');

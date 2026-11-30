@@ -3,6 +3,22 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.123.0 — 2026-11-30 (stanowisko chemiczne w scenie)
+
+### Nowe
+- Laboratorium chemiczne 0.4.0: **Sprzęt → Zapis** — stanowisko (szkło z zawartością, statywy z łapami, termometry, korki
+  z rurkami, chłodnice, mieszadła) zapisuje się pod nazwą jako zasób `chemistry`; wybór z listy je wczytuje;
+  `ChemApi.saved / saveAs / load`.
+- Edytor sceny i gra: model **Stanowisko chemiczne** (rodzina Chemia, prefabrykat `chem/setup`, ikona kolby w „Dodaj
+  model”) — stół z półkami odczynników, palnik i zapisane stanowisko z pola zasobu (bez niego sam stół); ciecz
+  w spoczynku z barwą z zawartości (równowaga liczona raz), palnik zgaszony; na razie model — bez reakcji w grze.
+
+### Zmienione
+- Budowa naczyń (szkło, obraz cieczy, korek i etykieta odczynnika, półki, zawartość z zapisu) wspólna dla laboratorium
+  i sceny: `js/scene/chemistry.js`; sprzęt (statywy, termometry, korki, biureta) przeniesiony do zachowań chemii
+  `js/behaviors/land/chem/rigs.js` (było `js/labs/chemistry/rigs.js`); stół ChemKit bez pomieszczenia:
+  `createBench({ room: false })`.
+
 ## Program 0.122.0 — 2026-11-30 (mur z laboratorium materiałów budowlanych w scenie)
 
 ### Nowe
