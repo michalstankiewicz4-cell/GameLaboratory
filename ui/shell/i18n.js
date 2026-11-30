@@ -55,16 +55,26 @@
   const AREA = "#labMenu, #lmDialog, #labConsole, .labConsole, code, pre, .mono, canvas, svg, [translate='no'], [data-no-pl]";
   const NOTEXT = AREA + ", script, style, textarea";
   const ATTRS = ["title", "placeholder", "aria-label"];
-  let done = new WeakMap(), doneA = new WeakMap();   // node → the text this script put there (a changed text is translated again)
+  // node → { src, out, gen }: the text the page wrote (src), what this script put there (out) and the dictionaries it
+  // was translated with (gen). A text the page changes is translated anew; after a new dictionary the page's own text
+  // (src) is translated again — never the translation (a half-translated text matches nothing).
+  let gen = 0;
+  const done = new WeakMap(), doneA = new WeakMap();
   function textNode(n) {
-    const v = n.nodeValue; if (done.get(n) === v) return;
+    const v = n.nodeValue, d = done.get(n);
+    if (d && v === d.out && d.gen === gen) return;
     const p = n.parentElement; if (!p || p.closest(NOTEXT)) return;
-    const out = tr(v); done.set(n, out); if (out !== v) n.nodeValue = out;
+    const src = d && v === d.out ? d.src : v, out = tr(src);
+    done.set(n, { src, out, gen }); if (out !== v) n.nodeValue = out;
   }
   function attrs(e) {
     if (!e.hasAttribute || !ATTRS.some((a) => e.hasAttribute(a)) || e.closest(AREA)) return;
-    let d = doneA.get(e); if (!d) doneA.set(e, (d = {}));
-    for (const a of ATTRS) { const v = e.getAttribute(a); if (!v || d[a] === v) continue; const out = tr(v); d[a] = out; if (out !== v) e.setAttribute(a, out); }
+    let m = doneA.get(e); if (!m) doneA.set(e, (m = {}));
+    for (const a of ATTRS) {
+      const v = e.getAttribute(a), d = m[a]; if (!v || (d && v === d.out && d.gen === gen)) continue;
+      const src = d && v === d.out ? d.src : v, out = tr(src);
+      m[a] = { src, out, gen }; if (out !== v) e.setAttribute(a, out);
+    }
   }
   function walk(root) {
     if (root.nodeType === 3) { textNode(root); return; }
@@ -90,7 +100,7 @@
     add(dict, { frag = false } = {}) {
       for (const [k, v] of Object.entries(dict)) { exact.set(k, v); polish.add(v); if (frag) frags.set(k, v); }
       if (frag) fragRx = new RegExp([...frags.keys()].sort((a, b) => b.length - a.length).map((k) => `(?<![\\p{L}])${esc(k)}(?![\\p{L}])`).join("|"), "gu");
-      cache.clear(); missing.clear(); done = new WeakMap(); doneA = new WeakMap();   // texts seen before this dictionary: again
+      cache.clear(); missing.clear(); gen++;   // texts seen before this dictionary: again, from the page's own text
       if (document.body) start();
     },
     tr,

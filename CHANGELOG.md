@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.128.1 — 2026-11-30 (tłumaczenie okien: poprawka)
+
+### Poprawione
+- `ui/shell/i18n.js`: tekst przetłumaczony słownikiem wspólnym, zanim doszedł słownik strony (częściowo — np. długi opis
+  z „·”), zostawał w połowie po angielsku; teraz każdy tekst pamięta swój oryginał i po nowym słowniku tłumaczy się
+  od nowa z oryginału. Miasto: liczby trójkątów i wywołań rysowania po polsku.
+
 ## Program 0.128.0 — 2026-11-30 (okna laboratoriów po polsku, część 2: świat)
 
 ### Nowe

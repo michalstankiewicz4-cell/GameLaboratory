@@ -42,4 +42,4 @@ window.LabPL.add({
   "save as PNG": "zapisz jako PNG", "The same description and seed give the same building.": "Ten sam opis i ziarno dają ten sam budynek.", "Corner": "Narożnik", "Lit windows": "Świecące okna",
   "After dusk the windows light up — the same ones near and far.": "Po zmroku okna się zapalają — te same blisko i daleko.",
 });
-window.LabPL.add({ "near": "blisko", "far": "daleko", "mesh": "siatka", "baked": "wypalona", "triangles": "trójkątów", "draw calls": "wywołań rysowania", "high": "wysokości", "walls": "ściany", "save as PNG": "zapisz jako PNG", "Warsaw": "Warszawa", "Colour": "Kolor", "Normals": "Normalne", "Height": "Wysokość", "Windows": "Okna", "Tenement": "Kamienica" }, { frag: true });
+window.LabPL.add({ "tri": "tr.", "calls": "wywołań", "near": "blisko", "far": "daleko", "mesh": "siatka", "baked": "wypalona", "triangles": "trójkątów", "draw calls": "wywołań rysowania", "high": "wysokości", "walls": "ściany", "save as PNG": "zapisz jako PNG", "Warsaw": "Warszawa", "Colour": "Kolor", "Normals": "Normalne", "Height": "Wysokość", "Windows": "Okna", "Tenement": "Kamienica" }, { frag: true });
