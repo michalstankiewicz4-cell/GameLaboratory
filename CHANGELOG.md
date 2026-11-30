@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.126.0 — 2026-11-30 (laboratorium wnętrz)
+
+### Nowe
+- **Laboratorium wnętrz** 0.1.0 (`labs/interiors.html`, kategoria Świat): pokój z kafelkami bez nieba i słońca —
+  światło tylko z paneli; okno **Pokój** (szerokość, głębokość, wysokość co 15 cm, głębokość wody, paneli w rzędzie,
+  Domyślne), Kamera (Z zewnątrz, W środku), Wydajność z liczbą kafli i litrami wody; po angielsku i po polsku;
+  `InteriorsApi`. Wygląd kamery wspólny z gotową sceną (`js/labs/interiors/look.js`).
+- Edytor sceny: „Otwórz w laboratorium” dla Pokoju z kafelkami prowadzi do laboratorium wnętrz.
+
+### Zmienione
+- Pokój z kafelkami: panele równo wzdłuż szerokości i głębokości (pokój prostokątny), `DEFAULTS` i `PARAMS` modelu;
+  po usunięciu pokoju wspólne materiały nie trzymają zwolnionej mapy odbić.
+
 ## Program 0.125.0 — 2026-11-30 (pokój z kafelkami, chodzenie w pierwszej osobie)
 
 ### Nowe

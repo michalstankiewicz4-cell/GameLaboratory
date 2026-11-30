@@ -251,7 +251,7 @@ add('chem/setup', 'Chemistry bench (chemistry lab)', 'chem', 'land', 'labs/chemi
 
 // pokój z kafelkami (wnętrze): glazura MatKit, panele świetlne, płytka woda z odbiciem (Reflector); tick — zmarszczki wody
 // i mapa odbić przy pierwszym rysowaniu; gniazda materiałów: kafle i sufit
-add('interiors/tiled-room', 'Tiled room', 'interiors', 'land', 'labs/materials.html', () => {
+add('interiors/tiled-room', 'Tiled room', 'interiors', 'land', 'labs/interiors.html', () => {
   const r = buildTiledRoom();
   return { root: r.group, kit: r, dispose: () => r.dispose(), tick: (t) => r.tick(t) };
 });

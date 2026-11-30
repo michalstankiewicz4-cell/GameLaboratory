@@ -397,6 +397,23 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/interiors.html",
+      "cat": "world",
+      "name": "Interiors Lab",
+      "namePl": "Laboratorium wnętrz",
+      "doc": "docs/labs/interiors.md",
+      "desc": "A closed room of glossy white ceramic tiles: evenly laid tiles with grout and a slightly wavy surface, warm light panels under a plaster ceiling and shallow water over the floor reflecting the room; size, height, water depth and panels set with sliders.",
+      "descPl": "Zamknięty pokój z białej, błyszczącej glazury: kafle ułożone równo, z fugą, o lekko falistej powierzchni, ciepłe panele świetlne pod tynkowanym sufitem i płytka woda na podłodze, odbijająca pokój; wymiary, wysokość, głębokość wody i panele — suwakami.",
+      "kind": "lab",
+      "kit": "tiled-room",
+      "phrases": ["wnętrza", "pokój", "kafelki", "glazura", "woda", "światło"],
+      "saved": ["gameLab.interiors."],
+      "art": {
+        "bg": ["#3a332b", "#15120f"],
+        "svg": "<path d=\"M30 20 H170 V96 H30 Z\" fill=\"#e9e3d8\"/><g stroke=\"#b9b0a2\" stroke-width=\"1\"><path d=\"M30 33 H170 M30 46 H170 M30 59 H170 M30 72 H170 M30 85 H170\"/><path d=\"M43 20 V96 M56 20 V96 M69 20 V96 M82 20 V96 M95 20 V96 M108 20 V96 M121 20 V96 M134 20 V96 M147 20 V96 M160 20 V96\"/></g><rect x=\"60\" y=\"8\" width=\"30\" height=\"6\" fill=\"#ffe2b0\"/><rect x=\"110\" y=\"8\" width=\"30\" height=\"6\" fill=\"#ffe2b0\"/><path d=\"M30 88 H170 V96 H30 Z\" fill=\"#9fc3cf\" opacity=\".45\"/><ellipse cx=\"75\" cy=\"92\" rx=\"14\" ry=\"2\" fill=\"#fff3d6\" opacity=\".8\"/><ellipse cx=\"125\" cy=\"92\" rx=\"14\" ry=\"2\" fill=\"#fff3d6\" opacity=\".8\"/>"
+      }
+    },
+    {
       "file": "labs/plants.html",
       "cat": "world",
       "name": "Plants lab",
@@ -967,6 +984,10 @@ window.GameLabCatalog =
   ],
   "phraseEn": {
     "2D": "2D",
+    "wnętrza": "interiors",
+    "pokój": "room",
+    "kafelki": "tiles",
+    "glazura": "glaze",
     "ciecze": "liquids",
     "bloki": "blocks",
     "skała": "rock",

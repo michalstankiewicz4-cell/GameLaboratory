@@ -6,7 +6,8 @@
 //   buildTiledRoom({ w, d, h, water, panels }) → { group, materials: { tiles, ceiling } (gniazda — js/scene/materials.js),
 //     info, tick(t), dispose() }
 //   w, d, h — wymiary wnętrza (domyślnie 8,1 × 8,1 × 3 m: całe kafle 15 cm), water — głębokość wody [m] (0 — sucho),
-//   panels — panele w rzędzie (n × n na suficie)
+//   panels — paneli w rzędzie (n × n na suficie, równo wzdłuż szerokości i głębokości)
+// PARAMS — ustawienia dla laboratorium wnętrz (labs/interiors.html): suwaki [klucz, opis EN, opis PL, min, max, krok]
 // Odbicia na glazurze: mapa otoczenia z uproszczonego pokoju (PMREM: ściany i świecące panele) — liczona raz. Model
 // nie ma renderera: bierze go przy pierwszym rysowaniu (onBeforeRender podłogi) i liczy mapę w następnym tick.
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -18,6 +19,12 @@ export const info = { id: 'tiled-room', name: 'Tiled room', namePl: 'Pokój z ka
 // ciepłe światło (ok. 3000 K) i panel: rozpraszacz 1,2 × 1,2 m
 const WARM = new THREE.Color(1.0, 0.78, 0.52), PANEL = 1.2;
 const LAMP_CD = 9;   // światłość lampy pod panelem (silnik: moce świateł w skali sceny bazowej, jak słońce)
+
+export const DEFAULTS = { w: 8.1, d: 8.1, h: 3.0, water: 0.03, panels: 2 };
+export const PARAMS = [
+  ['w', 'Width', 'Szerokość', 2.1, 15, 0.15], ['d', 'Depth', 'Głębokość', 2.1, 15, 0.15], ['h', 'Height', 'Wysokość', 2.4, 4.5, 0.15],
+  ['water', 'Water depth', 'Głębokość wody', 0, 0.2, 0.005], ['panels', 'Light panels in a row', 'Paneli świetlnych w rzędzie', 1, 4, 1],
+];   // wymiary co 15 cm — całe kafle
 
 let MATS = null;   // materiały wspólne dla wszystkich pokoi (generowanie map trwa)
 function materials() {
@@ -95,7 +102,7 @@ function proxyScene(W, D, H, spots) {
   return { scene: s, dispose() { s.traverse((o) => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); } };
 }
 
-export function buildTiledRoom({ w = 8.1, d = 8.1, h = 3.0, water = 0.03, panels = 2 } = {}) {
+export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h, water = DEFAULTS.water, panels = DEFAULTS.panels } = {}) {
   const M = materials(), group = new THREE.Group(), W = w / 2, D = d / 2, own = [];
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const mesh = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.receiveShadow = true; group.add(m); own.push(geo); return m; };
@@ -107,8 +114,8 @@ export function buildTiledRoom({ w = 8.1, d = 8.1, h = 3.0, water = 0.03, panels
   mesh(quad(V(W, h / 2, 0), V(0, 0, D), V(0, h / 2, 0)), M.tiles, 'wall E');
   mesh(quad(V(0, h, 0), V(W, 0, 0), V(0, 0, D)), M.ceiling, 'ceiling');
   // panele świetlne: rama i rozpraszacz tuż pod sufitem, lampa (światło punktowe) pod każdym
-  const spots = [], step = Math.min(w, d) / panels;
-  for (let i = 0; i < panels; i++) for (let j = 0; j < panels; j++) spots.push([-Math.min(w, d) / 2 + step * (i + 0.5), -Math.min(w, d) / 2 + step * (j + 0.5)]);
+  const spots = [];   // siatka n × n: środki równych pól wzdłuż szerokości i głębokości
+  for (let i = 0; i < panels; i++) for (let j = 0; j < panels; j++) spots.push([-W + w / panels * (i + 0.5), -D + d / panels * (j + 0.5)]);
   const frameGeo = new THREE.BoxGeometry(PANEL + 0.06, 0.05, PANEL + 0.06), diffGeo = new THREE.PlaneGeometry(PANEL, PANEL); own.push(frameGeo, diffGeo);
   for (const [x, z] of spots) {
     const f = new THREE.Mesh(frameGeo, M.frame); f.position.set(x, h - 0.025, z); f.name = 'panel frame'; group.add(f);
@@ -139,6 +146,9 @@ export function buildTiledRoom({ w = 8.1, d = 8.1, h = 3.0, water = 0.03, panels
     group, info: { ...info, size: [w, h, d], water },
     materials: { tiles: M.tiles, ceiling: M.ceiling },
     tick(t) { if (renderer && !envRT) makeEnv(); if (mirror) mirror.material.uniforms.uTime.value = t; },
-    dispose() { own.forEach((g) => g.dispose()); if (mirror) mirror.dispose(); if (envRT) envRT.dispose(); },
+    dispose() {
+      own.forEach((g) => g.dispose()); if (mirror) mirror.dispose();
+      if (envRT) { for (const m of [M.tiles, M.ceiling, M.frame]) if (m.envMap === envRT.texture) { m.envMap = null; m.needsUpdate = true; } envRT.dispose(); }   // materiały wspólne: bez zwolnionej mapy
+    },
   };
 }
