@@ -3,6 +3,38 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.119.0 — 2026-11-30 (z Tornado.io: laboratorium chemiczne, laboratorium materiałów budowlanych, Warsztat w mechanice)
+
+Przeniesione z Tornado.io (zmiany od ostatniego przeniesienia: Tornado.io 0.35.0–0.47.0); liczby w laboratoriach te same
+co w Tornado.io (pokaz pasty do zębów dla słonia, przykładowa ściana, przykład w Warsztacie, kamera przy zegarze).
+
+### Nowe
+- **Laboratorium chemiczne** 0.3.0 (`labs/chemistry.html`, kategoria Materiały i grafika): szkło (zlewki, kolby, kolba
+  okrągłodenna z chłodnicą, menzurka, biureta, probówka, lejek z sączkiem), palnik Bunsena z trójnogiem, statywy
+  z uchwytami, termometr, korki, mieszadło magnetyczne z grzaniem; chemia roztworów (pH z bilansu ładunków, osady,
+  gazy, piana, ciepło, destylacja, łuczywko), ciecz z załamaniem i pochłanianiem, przelewanie strugą; pokazy.
+  ChemKit `js/models/chem/`, chemia `js/behaviors/land/chem/chem.js`, wygląd `js/render/chem/`. `ChemApi`.
+- **Laboratorium materiałów budowlanych** 0.2.0 (`labs/building.html`, Materiały i grafika): cegła po cegle na zaprawie
+  (siatka murarska, obracanie, wzory wiązania jako podpowiedź), deski, posadzki, tynk pacą, wygładzanie, szlifowanie,
+  malowanie wałkiem, schnięcie w czasie, zużycie materiałów. BuildKit `js/models/building/`, schnięcie
+  `js/behaviors/land/building/curing.js`. `BuildingApi`.
+- Mechanika 1.2.0: tryb **Warsztat** (pusty stół: części z katalogu łączone portami — napęd obrotowy, przesuw, prąd,
+  płyn, światło; edycja i usuwanie części, zapis w przeglądarce; `MechanicsApi.ws`), stanowisko **kamera i monitor**
+  (obraz z kamery filmującej zegar, `MechanicsApi.video()`), lustro stojące obrotowe 1,5 m z odbiciem na żywo,
+  przedmiot **śruba z nakrętką** (gwint ISO, dokręcanie z napięciem wstępnym, kategoria Połączenia). Nowe skróty
+  Warsztatu (L, R, Del, Esc) w Pomoc → Klawiszologia.
+- Wspólne: `js/labs/shared/lab-stage.js` — scena bazowa dla laboratorium z własnym rendererem (laboratoria z Tornado.io);
+  `vendor/three/addons/objects/Reflector.js` (r186); pasek narzędzi: opisana kontrolka `.ctl` (etykieta, lista,
+  odczyt) w `ui/shell/bars.css`.
+- Doktor modeli 1.12.1: warianty kamery, monitora, lustra stojącego i śruby z nakrętką (wzorzec uzupełniony; śruba
+  z nakrętką — tylko informacja „sliver” w podkładce z otworem).
+
+### Zmienione
+- Napęd (`drive.js`): tarcie spoczynkowe — przy wybiegu z hamulcem prędkość zatrzymuje się na zerze zamiast drgać.
+- MatKit: deski bez łączeń czołowych (`butt: 0`).
+- Słownik mechaniki: nowe części `lang-en/workshop.js`, `video.js`, `fasteners.js`; „Wysokość osi” → Axis height,
+  „Skok” → Lead. Złącza gwintowe dopisane do `js/models/mech/fasteners.js` (obok śrub mocujących).
+
 ## Program 0.118.2 — 2026-11-28 (grupy laboratoriów: teren z powierzchnią, efekty, życie, postacie SDF)
 
 ### Zmienione

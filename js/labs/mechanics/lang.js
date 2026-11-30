@@ -35,7 +35,7 @@ export function translateDom(root = document) {
     for (const e of root.querySelectorAll('[data-pl]')) if (e.tagName !== 'TITLE') e.textContent = e.dataset.pl;
     for (const e of root.querySelectorAll('[data-tip-pl]')) e.title = e.dataset.tipPl;
     for (const e of root.querySelectorAll('[data-aria-pl]')) e.setAttribute('aria-label', e.dataset.ariaPl);
-    for (const e of root.querySelectorAll('[data-items-pl]')) for (const k of ['items', 'machine', 'physics']) if (e.dataset[k + 'Pl']) e.dataset[k] = e.dataset[k + 'Pl'];
+    for (const e of root.querySelectorAll('[data-items-pl]')) for (const k of ['items', 'machine', 'physics', 'workshop']) if (e.dataset[k + 'Pl']) e.dataset[k] = e.dataset[k + 'Pl'];
     const tp = document.querySelector('title[data-pl]'); if (tp) document.title = tp.dataset.pl;
     return;
   }
@@ -43,6 +43,6 @@ export function translateDom(root = document) {
   for (const e of root.querySelectorAll('[data-en]')) e.textContent = e.dataset.en;
   for (const e of root.querySelectorAll('[data-title-en]')) e.title = e.dataset.titleEn;
   for (const e of root.querySelectorAll('[data-aria-en]')) e.setAttribute('aria-label', e.dataset.ariaEn);
-  for (const e of root.querySelectorAll('[data-items-en]')) for (const k of ['items', 'machine', 'physics']) if (e.dataset[k + 'En']) e.dataset[k] = e.dataset[k + 'En'];
+  for (const e of root.querySelectorAll('[data-items-en]')) for (const k of ['items', 'machine', 'physics', 'workshop']) if (e.dataset[k + 'En']) e.dataset[k] = e.dataset[k + 'En'];
   const t = document.querySelector('title[data-en]'); if (t) document.title = t.dataset.en;
 }

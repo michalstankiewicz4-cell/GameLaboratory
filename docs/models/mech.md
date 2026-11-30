@@ -17,7 +17,7 @@ Każdy element obrotowy jest budowany wzdłuż lokalnej osi +x: część stała 
 | `shafts.js` | `shaft`, `pillowBlock`, `jawCoupling`, `flangeCoupling`, `yoke`, `cross` |
 | `units.js` | `motor` (`MOTORS`), `housing` (otwory na łożyska `bores`), `tubeHousing` (otwór w deklach `hole`), `planetary`, `discBrake` |
 | `motion.js` | zamiana ruchu: `rack` (listwa zębata), `slider` (suwak w prowadnicy, opcjonalnie z listwą), `conRod` (korbowód, `pose(A, B)`), `leadScrew` (śruba kulowa / trapezowa), `screwNut` (nakrętka z wózkiem); części przesuwne w `userData.slide`, oś w `slideAxis` |
-| `fasteners.js` | `bolt` — śruba ISO 4017 z podkładką, klasa 8.8 (napięcie wstępne `Fp`, tarcie złącza `mu`; trzpień `doctorOk = 'clash'`) |
+| `fasteners.js` | `bolt` — śruba ISO 4017 z podkładką, klasa 8.8 (napięcie wstępne `Fp`, tarcie złącza `mu`; trzpień `doctorOk = 'clash'`); złącza gwintowe (z Tornado.io, 2026-11-30): `METRIC` i `BOLT_CLASSES` (ISO 261, 4014, 4017, 4032, 7089), `threadGeometry` gwint metryczny, `hexGeometry`, `hexBolt`, `hexNut`, `washer`, `finishes`; dokręcanie z napięciem wstępnym — zachowanie `land/mech/bolted-joint.js` |
 | `bearings.js` | `rollingBearing` — kulkowe, walcowe, stożkowe, wzdłużne, igiełkowe, tuleja ślizgowa (`BEARINGS`: nośności, prędkość graniczna, tarcie, trwałość L10, koszyk) |
 
 Porty w danych części (`userData.ports`: nazwa, dziedzina `DOMAIN` — obrót, przesuw, prąd, sygnał, płyn, światło — i złącze);
@@ -36,7 +36,8 @@ oprawy łożysk i silnik — miejsca śrub (`userData.mounts`).
 | `regulators/` | `pid.js` regulator PID, `governor.js` regulator odśrodkowy Watta |
 | `sensors/` | `inductive.js` czujnik indukcyjny, `encoder.js` enkoder, `optical.js` bariera optyczna |
 | `fluid/` | FluidKit (`index.js`): `pipes.js` rury i węże (także przezroczysty), `supply.js` źródła, `pumps.js` pompy (zębata, tłokowa, odśrodkowa), `valves.js` zawory i rozdzielacz, `cylinder.js` siłownik, `tanks.js` zbiorniki, `instruments.js` przyrządy, `conveyor.js` przenośnik, `util.js` materiały cieczy i pomocniki |
-| `optics.js`, `optics/` | OptiKit: `optics.js` lustro; `optics/` (`index.js`): `lens.js` soczewki, `prism.js` pryzmaty, `mount.js` słupek z podstawą i materiały optyczne, `sources.js` laser i LED, `receivers.js` fotodioda i ekran |
+| `optics.js`, `optics/` | OptiKit: `optics.js` lustro; `optics/` (`index.js`): `lens.js` soczewki, `prism.js` pryzmaty, `mount.js` słupek z podstawą i materiały optyczne, `sources.js` laser i LED, `receivers.js` fotodioda i ekran, `standing-mirror.js` lustro stojące obrotowe 1,5 m z odbiciem na żywo (`Reflector` z `vendor/three/addons/objects/`) |
+| `video/` | (z Tornado.io, 2026-11-30, `index.js`) `camera.js` kamera na statywie, `monitor.js` monitor; obraz z kamery na żywo — `js/render/video/feed.js` |
 
 Zachowania tych kitów: `js/behaviors/land/mech/` (`escapement.js`, `sensors.js`, `signal.js`, `timer-relay.js`, `pid.js`,
 `governor.js`, `relay.js`, `latch.js`, `battery.js`, `fluid.js`, `hydraulics.js`, `hydraulic-axis.js`, `conveyor.js`,

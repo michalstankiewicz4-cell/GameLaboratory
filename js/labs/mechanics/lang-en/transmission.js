@@ -99,7 +99,7 @@ export const TRANSMISSION = {
 "Średnica zasadnicza": "Base diameter",
 "Trwałość L10": "Life L10",
 "Uzębienie wewnętrzne": "Internal teeth",
-"Wysokość osi": "Shaft height",
+"Wysokość osi": "Axis height",
 "Zęby listwy": "Rack teeth",
 "Zęby zębnika": "Pinion teeth",
 "Zęby — koło": "Teeth — wheel",

@@ -50,6 +50,8 @@ body > .bar .seg button:first-child{border-radius:var(--r2) 0 0 var(--r2)}
 body > .bar .seg button:last-child{border-radius:0 var(--r2) var(--r2) 0}
 body > .bar .seg button.on{position:relative;z-index:1}
 /* a status or a label */
+body > .bar .ctl{display:inline-flex;align-items:center;gap:8px;font:400 12px/1.4 var(--font);color:var(--dim);white-space:nowrap}
+body > .bar .ctl output{font-family:var(--mono);min-inline-size:76px;color:var(--text)}
 body > .bar .dimtxt{color:var(--dim);font:400 12.5px/1.4 var(--font);white-space:nowrap}
 
 /* at the bottom: plain text, numbers in the mono font */

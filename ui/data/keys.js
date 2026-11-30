@@ -99,7 +99,26 @@ export const PAGES = {
     ['W / A / S / D', 'Move the camera', 'Przesuwanie kamery'],
   ] }],
   'labs/streets.html': [{ title: ['Streets lab', 'Laboratorium ulic'], keys: [H] }],
-  'labs/mechanics.html': [{ title: ['Mechanics lab', 'Laboratorium mechaniki'], keys: [['W / A / S / D', 'Move the camera', 'Przesuwanie kamery'], H] }],
+  'labs/mechanics.html': [{ title: ['Mechanics lab', 'Laboratorium mechaniki'], keys: [['W / A / S / D', 'Move the camera', 'Przesuwanie kamery'], H] },
+    { title: ['Mechanics lab · Workshop', 'Laboratorium mechaniki · Warsztat'], keys: [
+      ['L', 'Connect the selected part to… (then click the other part)', 'Połącz wybraną część z… (potem kliknij drugą)'],
+      ['R', 'Rotate the selected part 90°', 'Obróć wybraną część o 90°'],
+      ['Del / Backspace', 'Delete the selected part', 'Usuń wybraną część'],
+      ['Esc', 'Cancel connecting / inserting', 'Przerwij łączenie / wstawianie'],
+    ] }],
+  'labs/chemistry.html': [{ title: ['Chemistry lab', 'Laboratorium chemiczne'], keys: [
+    ['W / A / S / D', 'Move the camera', 'Przesuwanie kamery'],
+    ['Del / Backspace', 'Take the selected vessel away', 'Zabierz wybrane naczynie'],
+    H,
+  ] }],
+  'labs/building.html': [{ title: ['Building materials lab', 'Laboratorium materiałów budowlanych'], keys: [
+    ['W / A / S / D', 'Move the camera', 'Przesuwanie kamery'],
+    ['R', 'Rotate the element 90°', 'Obrót elementu o 90°'],
+    ['F', 'Board on edge / flat', 'Deska na sztorc / płasko'],
+    ['Del / Backspace', 'Remove', 'Usuń'],
+    ['Esc', 'Pause / resume placing', 'Przerwij / wznów układanie'],
+    H,
+  ] }],
   'labs/blocks.html': [{ title: ['Blocks lab', 'Laboratorium bloków'], keys: [['Shift', 'While biting: the left button orbits (held)', 'Przy gryzieniu: lewy przycisk obraca widok (przytrzymany)']] }],
   'labs/city.html': [{ title: ['Drawing a footprint', 'Rysowanie obrysu'], keys: [
     ['Enter', 'Finish the footprint', 'Zakończ obrys'],

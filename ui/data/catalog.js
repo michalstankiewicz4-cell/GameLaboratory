@@ -607,6 +607,40 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/chemistry.html",
+      "cat": "matter",
+      "name": "Chemistry lab",
+      "namePl": "Laboratorium chemiczne",
+      "doc": "docs/labs/chemistry.md",
+      "desc": "Glassware on a lab bench (beakers, Erlenmeyer flasks, a measuring cylinder), reagents on the shelves, a Bunsen burner with a tripod and gauze. Pour along a real stream, mix, heat: pH from the charge balance, precipitates from solubility products, gas bubbles, foam, boiling, flame tests; elephant toothpaste, a volcano, golden rain.",
+      "descPl": "Szkło na stole laboratoryjnym (zlewki, kolby stożkowe, menzurka), odczynniki na półkach, palnik Bunsena z trójnogiem i siatką. Przelewanie po prawdziwym torze strugi, mieszanie, ogrzewanie: pH z bilansu ładunków, osady z iloczynów rozpuszczalności, bąble gazu, piana, wrzenie, próba płomieniowa; pasta do zębów dla słonia, wulkan, złoty deszcz.",
+      "kind": "lab",
+      "kit": "ChemKit",
+      "phrases": ["chemia", "reakcje", "zlewki", "palnik", "piana", "osady"],
+      "saved": ["gameLab.chemistry."],
+      "art": {
+        "bg": ["#1f2a33", "#0e1216"],
+        "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#d0402c\"/><circle cx=\"96\" cy=\"78\" r=\"3\" fill=\"#f0d0c0\"/><circle cx=\"106\" cy=\"70\" r=\"2\" fill=\"#f0d0c0\"/>"
+      }
+    },
+    {
+      "file": "labs/building.html",
+      "cat": "matter",
+      "name": "Building materials lab",
+      "namePl": "Laboratorium materiałów budowlanych",
+      "doc": "docs/labs/building.md",
+      "desc": "Brick by brick on mortar: solid, perforated, clinker, calcium silicate and reclaimed bricks in four sizes snap to the masonry grid (65 mm in plan, 75 mm courses) and rotate; mortar fills the bed and head joints. Boards of four woods, floors (porcelain, terracotta, oak floorboards, laminate, parquet). Gypsum plaster applied with a trowel, smoothed while workable, sanded when dry, painted with a roller; drying over time and material quantities.",
+      "descPl": "Cegła po cegle na zaprawie: pełna, dziurawka, kratówka, klinkier, silikatowa i rozbiórkowa w czterech formatach przyciągają się do siatki murarskiej (65 mm w planie, warstwy co 75 mm) i obracają; zaprawa wypełnia spoiny wsporne i czołowe. Deski z czterech gatunków drewna, posadzki (gres, terakota, deski dębowe, panele, parkiet). Tynk gipsowy nakładany pacą, wygładzany, póki jest plastyczny, szlifowany suchy, malowany wałkiem; schnięcie w czasie i zużycie materiałów.",
+      "kind": "lab",
+      "kit": "BuildKit",
+      "phrases": ["cegły", "zaprawa", "tynk", "malowanie", "posadzki"],
+      "saved": ["gameLab.building."],
+      "art": {
+        "bg": ["#3a2f2a", "#16120f"],
+        "svg": "<path d=\"M40 40H96V56H40ZM100 40H156V56H100ZM70 60H126V76H70ZM40 60H66V76H40ZM130 60H156V76H130ZM40 80H96V96H40ZM100 80H156V96H100Z\" fill=\"#9b4a33\"/><path d=\"M156 40H170V96H156Z\" fill=\"#e9e6de\"/>"
+      }
+    },
+    {
       "file": "labs/art.html",
       "cat": "matter",
       "name": "Art Lab",
@@ -1060,6 +1094,27 @@ window.GameLabCatalog =
     "błyskawice": "lightning",
     "ogień": "fire",
     "pożar": "blaze",
-    "dym": "smoke"
+    "dym": "smoke",
+    "zniszczenia": "destruction",
+    "pękanie": "fracture",
+    "gruz": "rubble",
+    "chodniki": "sidewalks",
+    "zgniatanie": "crushing",
+    "blacha": "sheet metal",
+    "beczki": "drums",
+    "przekładnie": "gearboxes",
+    "łańcuch": "chain",
+    "pas": "belt",
+    "sprzęgła": "couplings",
+    "cegły": "bricks",
+    "zaprawa": "mortar",
+    "tynk": "plaster",
+    "malowanie": "painting",
+    "posadzki": "floors",
+    "chemia": "chemistry",
+    "reakcje": "reactions",
+    "zlewki": "beakers",
+    "palnik": "burner",
+    "osady": "precipitates"
   }
 }/*END*/;

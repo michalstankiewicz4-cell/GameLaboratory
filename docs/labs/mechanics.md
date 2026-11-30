@@ -8,7 +8,9 @@ Pliki laboratorium (`js/labs/mechanics/`): `mechanics.js` (scena, tryby, wybór,
 `optics-station.js`; języki `lang.js`, `lang-en.js`. Scena: wspólna scena bazowa laboratoriów `js/labs/shared/stage.js` (niebo, światło z pogodą, mgła, płaski grunt), hala (posadzka i lampy) z modelu układu silnika. Strona po
 angielsku z tekstami polskimi w `data-pl`; dane przedmiotów i maszyny po polsku — w języku angielskim tłumaczone
 słownikiem (sekcja „Języki”). Uzupełnione z Tornado.io 2026-11-28 (mechanika 0.12.0–0.20.0: zamiana ruchu, łożyska,
-śruby, zegar, czujniki i PID, płyny, optyka; doktor — `clash`).
+śruby, zegar, czujniki i PID, płyny, optyka; doktor — `clash`) i 2026-11-30 (mechanika 0.21.0–0.28.0: Warsztat,
+kamera i monitor, lustro stojące, śruba z nakrętką; słownik — nowe części `lang-en/workshop.js`, `video.js`,
+`fasteners.js`; śruby mocujące i złącza gwintowe w jednym pliku `js/models/mech/fasteners.js`).
 Suwaki Silnik, Hamulec, Obudowy, Reset mocowań i Hitboksy — w oknie **Machine** (w Tornado.io były na pasku).
 
 `labs/mechanics.html`, skrypt `js/labs/mechanics/mechanics.js`, modele MechKit `js/models/mech/mechkit.js`, napęd
@@ -320,7 +322,7 @@ straty (sprawność), magazyn energii (jeśli ma), ograniczenia (zakres ruchu, p
 4. ✅ Płyn: rury, węże, źródła, pompy, zawory, rozdzielacz, siłownik, zbiorniki, dysza, przenośnik — stanowisko
    hydrauliczne z podajnikiem i fontanna z dolewaniem, przelewem i wiadrem.
 5. ✅ Optyka: promienie (Snell, Fresnel, Sellmeier), soczewki, lustra, pryzmaty, emitery i odbiorniki — stół optyczny.
-6. Warsztat: składanie maszyn z katalogu w laboratorium.
+6. 🟡 Warsztat: składanie maszyn z katalogu w laboratorium — ✅ napęd obrotowy, ✅ przesuw, ✅ prąd, ✅ płyn, ✅ światło, ✅ edycja i usuwanie części.
 7. Parowóz (w planach).
 
 
@@ -437,6 +439,86 @@ Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
   z widmem. S8 — laser, S9 — LED. Fontanna ma rotametr na pionie tłocznym.
 - Fizyka promieni: `js/behaviors/land/mech/raytrace.js` (szkła — wzór Sellmeiera, załamanie Snella w wektorach, Fresnel, całkowite
   wewnętrzne odbicie, czułość krzemu), wiązki — `js/render/optics/beams.js`; modele OptiKit `js/models/mech/optics/`.
+
+## Etap 6 — warsztat (czwarty tryb: Warsztat)
+
+- Pusty stół przed łożem (`js/labs/mechanics/workshop/`): katalog części napędu obrotowego (`catalog.js`: silnik, wał, koło
+  zębate, sprzęgło kłowe, koło łańcuchowe, koło pasowe, hamulec, łożysko UCP), wstawianie kliknięciem na stole, przeciąganie,
+  obrót o 90°, łączenie portami („Połącz z…”, potem druga część).
+- Łączenie dopasowuje położenie z fizyki połączenia: piasta na wał (w zasięgu wału), wał w wolną piastę sprzęgła, łożysko pod wał
+  (wysokość oprawy z osi), koło do koła (odległość osi m·(z₁ + z₂)/2, tylko ten sam moduł), łańcuch (parzysta liczba ogniw 08A),
+  pas (SPA, długość z obrysu). Przesuwana jest część klikana jako pierwsza razem z tym, co na niej osadzone.
+- Ruch liczy napęd Maszyny (`behaviors/land/mech/drive.js`): graf od silnika, przełożenia, bezwładność zredukowana, moment silnika
+  z poślizgu, hamulec na wyjściu. Ostrzeżenia: część niepołączona, zakleszczenie, wał bez podpór, koło bez wału, koło zahacza o blat.
+- Zapis w przeglądarce, przykład (silnik → sprzęgło → koła 18 : 40 → łańcuch 15 : 30 → hamulec). API: `MechanicsApi.ws`.
+- Przesuw ✅: listwa zębata na prowadnicy (zębnik dopasowuje się nad linię podziałową), śruba kulowa z nakrętką na wózku
+  (wysokość wózka z osi, ten sam skok gwintu), tarcza korbowa z korbowodem i suwakiem (wspornik suwaka na wysokości osi korby,
+  płaszczyzna sworzni). Krańcówki: wózek na końcu skoku zatrzymuje silnik; falownik ma kierunek (−1500 … 1500 obr/min).
+  Silnik ma podkładkę pod łapy — połączenie silnika ze sprzęgłem dobiera ją z wysokości osi.
+- Prąd ✅ (`workshop/electric.js`): zasilanie 3 × 400 V z wyłącznikiem, przycisk w kasecie (START NO, STOP NC, grzybek
+  awaryjny), stycznik na płycie montażowej (cewka 230 V AC, podtrzymanie 13-14), falownik (0,37–2,2 kW, rampa). „Połącz z…”
+  między urządzeniami kładzie kabel po blacie; jego żyły wynikają z rodzajów urządzeń: przewód sterowniczy 3 × 1 mm² (zasilanie →
+  przyciski → cewka; podtrzymanie równolegle do najbliższego START), przewód zasilający 5G2,5 (zasilanie → stycznik → falownik),
+  przewód silnikowy (falownik → silnik 4G1,5 ekranowany; stycznik albo zasilanie → silnik 4G2,5 — rozruch bezpośredni).
+  Obwód liczy `createCircuit` co klatkę: cewka zadziała ≥ 85 % Un po 20 ms, odpada < 60 %, falownik pracuje od 85 % napięcia
+  wejścia. Silnik z falownika — prędkość synchroniczna 30·f (zadawanie z suwaka „Falownik”, RUN / STOP przyciskiem „Uruchom”);
+  z rozruchu bezpośredniego — 1500 obr/min (START / STOP na przyciskach); bez napięcia — moment zero, wybieg. Krańcówka:
+  stycznik odpada, falownik STOP. Kliknięcie podłączonego przycisku albo zasilania obsługuje je (przycisk — dopóki trzymany).
+  Silnik bez przewodu silnikowego — zasilany umownie jak dotąd. Trzeci przykład: zasilanie → STOP → START → stycznik →
+  falownik → silnik → wał z hamulcem.
+- Edycja ✅: wybrana część pokazuje swoje parametry z katalogu; zmiana przebudowuje część i dopasowuje na nowo jej połączenia
+  mechaniczne (te, które już nie pasują, są rozłączane z komunikatem); parametry ustawiane przez połączenie (wysokość oprawy,
+  wózka, wspornika suwaka, podkładka silnika) są zablokowane, gdy część jest połączona. Lista „Na stole”: wybór i usuwanie.
+- Napęd (`drive.js`): tarcie spoczynkowe — prędkość przechodząca przez zero, gdy moment silnika nie pokonuje obciążenia
+  i oporów, zatrzymuje się na zerze (wybieg z hamulcem bez drgań wokół zera).
+- Płyn ✅ (`workshop/fluid.js`): zbiornik wody z króćcem przy dnie, pompa odśrodkowa blokowa (wirnik Ø 40–60 mm, silnik
+  0,18 kW 2-biegunowy — zasilana kablem silnikowym jak silnik: wprost, przez stycznik albo z falownika, wtedy n = 60·f),
+  zawór kulowy DN 15 na podstawce (otwarcie z parametru albo kliknięciem dźwigni), dysza na wysięgniku (Ø 4–10 mm, wysokość),
+  wiadro ocynkowane. Węże przezroczyste 12 × 3 między przyłączami (kierunek: zbiornik → pompa → zawory → dysza, każde
+  przyłącze jeden wąż); dysza połączona z wiadrem staje wylotem nad jego środkiem. Co klatkę punkt pracy pompy:
+  H(Q, n) = H_stat + straty węży (Darcy–Weisbach) + zawór (pole przelotu kuli) + dysza; rozruch pompy τ = 0,3 s, poślizg 3,5 %.
+  Pompa nie zasysa: lustro wody poniżej osi wlotu albo króćca zbiornika — przepływ zero. Woda ubywa ze zbiornika, przybywa
+  w wiadrze (nadmiar się przelewa, bez wiadra — na blat); zbiornik „Dolej do 90 %”, wiadro „Wylej do zbiornika”.
+  Czwarty przykład: zasilanie → STOP → START → stycznik → pompa; zbiornik → pompa → zawór → dysza nad wiadrem.
+- Obwód: stan styczników przetrwa przebudowę (przesunięcie części, nowy kabel), kilka odbiorników naraz (silnik i pompy).
+- Światło ✅ (`workshop/optics.js`): laser modułowy (405 / 532 / 650 nm, 1 / 5 mW), źródło LED ze szczeliną (białe albo
+  barwne), soczewka na słupku (4 rodzaje, f 50–200 mm, 5 szkieł), lustro w uchwycie kinematycznym (płaskie, wklęsłe, wypukłe;
+  Al, Ag, Au), pryzmat (równoboczny, prostokątny), fotodioda z miernikiem, ekran. Każda część ma parametr „Obrót na stole”
+  (dowolny kąt). Co klatkę promienie ze wszystkich włączonych źródeł śledzone przez wszystkie elementy (raytrace.js — Snell,
+  Fresnel, Sellmeier), fotodioda: moc na okienku i fotoprąd z czułości krzemu. „Połącz z…” nie tworzy połączenia, tylko
+  ustawia element na wiązce wychodzącej z drugiej części (promień środkowy): soczewka, fotodioda, ekran — prostopadle,
+  lustro — skręt o 90° w stronę środka stołu, pryzmat — obrót na najmniejsze odchylenie. Piąty przykład: laser → soczewka →
+  lustro → fotodioda; białe LED → pryzmat → ekran z widmem.
+
+## Kamera i monitor (tryby Przedmioty, Maszyna, Fizyka)
+
+- Modele VideoKit (`js/models/mech/video/`): kamera przemysłowa na statywie (`camera.js` — przetwornik 1/2,9" 5,37 × 3,02 mm,
+  ogniskowa 4–25 mm → kąt widzenia, głowica panoramiczno-uchylna `aim(P)`, `lens()` / `dir()` — źrenica i oś w świecie),
+  monitor LCD 24" (`monitor.js` — obszar aktywny 531 × 299 mm, stojak podłogowy albo nóżka, ekran błyszczący z obrazem jako
+  świeceniem, „Brak sygnału” bez wejścia, przycisk zasilania).
+- Obraz: `js/render/video/feed.js` — kamera wirtualna w źrenicy obiektywu (kąt z przetwornika i ogniskowej) renderuje scenę do
+  tekstury 640 × 360 (half float, kolor liniowy) 25 razy na sekundę; na czas renderu ekran monitora jest chowany.
+- Maszyna i Fizyka (`video-station.js`): kamera f = 12 mm przed zegarem (z boku, nie zasłania widoku „Zegar”), wycelowana
+  w środek tarczy; monitor na stojaku obok pokazuje obraz na żywo (wahadło, wskazówki). Fizyka: klik w monitor — zasilanie.
+  Widok „Kamera i monitor” w oknie Kamera. Przedmioty: kamera (ogniskowa, wysokość statywu) i monitor (podstawa),
+  kategoria „Elektronika i sprzęt” → Wideo.
+- Lustro stojące obrotowe (OptiKit `standing-mirror.js`): tafla 500 × 1500 mm w ramie aluminiowej, kolumna na osi obrotu
+  w łożysku żeliwnej podstawy (tafla 50 mm przed osią). Odbicie na żywo: Reflector (`vendor/three/addons/objects/Reflector.js`,
+  three.js r186) — działa dla każdej kamery, także kamery wideo. Maszyna i Fizyka: obok zegara; Fizyka — przeciągnięcie
+  lustra w bok obraca je w poziomie (sterowanie dostaje teraz też ruch poziomy myszy). Przedmioty: grupa Optyka.
+
+## Śruba z nakrętką (Przedmioty, kategoria Połączenia)
+
+- Modele (`js/models/mech/fasteners.js`): gwint metryczny ISO (zarys 60°, wierzchołek P/8, dno P/4, linia śrubowa prawoskrętna,
+  wybieg pod częścią gładką, faza na końcu), śruba z łbem sześciokątnym ISO 4014 / 4017 (gwint b = 2d + 6 mm, klasa
+  wybita na łbie, podtoczenie oporowe), nakrętka ISO 4032 (fazy 30° z łukami na ściankach, gwint wewnętrzny), podkładka
+  ISO 7089; dane M6–M24 (`METRIC`) i klasy 4.6–12.9, A2-70 (`BOLT_CLASSES`); powłoka z klasy (ocynk, czernienie, A2).
+- Zachowanie (`js/behaviors/land/mech/bolted-joint.js`, VDI 2230 w uproszczeniu): obrót nakrętki przesuwa ją o skok; po oporze
+  napięcie F = δ·k_s·k_p/(k_s + k_p) (podatność śruby z odcinków, blachy — stożek zastępczy), moment z tarcia w gwincie
+  i pod nakrętką, σ_red = √(σ² + 3τ²); przy R_e siła przestaje rosnąć (wydłużenie trwałe), potem zerwanie.
+- Przedmiot: dwie blachy na zakładkę, śruba z dwiema podkładkami i nakrętką; przeciąganie nakrętki — klucz.
+  Ostrzeżenia: śruba za krótka, gwint nie sięga w zacisk. Przykład M10 8.8, blachy 2 × 12 mm: zalecane 27,4 kN
+  (44,8 N·m), granica plastyczności przy ok. 36° za oporem, zerwanie przy ok. 140°.
 
 ## Doktor — złożenie (czy modele nie wchodzą jeden w drugi)
 
