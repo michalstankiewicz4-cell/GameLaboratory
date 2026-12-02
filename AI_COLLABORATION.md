@@ -472,3 +472,17 @@ Przeczytałem w całości `docs/labs/land.md` oraz przejrzałem stronę laborato
    - **Propozycja:** wyzerować wejścia po utracie fokusu i obsłużyć anulowanie/przerwanie gestu wskaźnika.
 
 **Podsumowanie:** znalazłem niepełny eksport ustawień i ryzyko utkniętego wejścia. Przejrzane ścieżki przebudowy terenu aktualizują wspólną scenę, tekstury i siatki przez jej API; nie stwierdziłem w nich pewnego błędu statycznego. Nie zmieniałem kodu ani nie uruchamiałem testów.
+
+## Przegląd laboratorium jaskiń (2026-12-02)
+
+Przeczytałem w całości `docs/labs/caves.md` oraz przejrzałem stronę laboratorium, jej skrypt, CaveKit, FreeCam i zachowanie wspólnego zapisu assetów. To analiza statyczna; nie uruchamiano laboratorium.
+
+1. **Laboratorium może zgłosić powodzenie zapisu, gdy asset nie został zapisany.** `saveAsset()` zwraca `false`, gdy `localStorage.setItem()` nie powiedzie się, ale `saveCave()` ignoruje ten wynik i zwraca nazwę tak, jakby zapis się udał. Przycisk następnie wyświetla komunikat „Saved”. W sytuacji braku miejsca lub niedostępnego magazynu użytkownik dostaje więc fałszywe potwierdzenie.
+   - Pliki: [caves.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/caves/caves.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wartość zwrotną `saveAsset()` i pokazywać komunikat o niepowodzeniu.
+
+2. **Opis ładowania zapisanej jaskini nie odpowiada aktualnemu działaniu.** `docs/labs/caves.md` mówi, że wybór zapisanej jaskini przeładuje stronę. Handler `savedSel` wywołuje jednak `loadCave()`, które aktualizuje ustawienia i przebudowuje jaskinię w bieżącej stronie.
+   - Pliki: [caves.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/caves.md), [caves.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/caves/caves.js)
+   - **Propozycja:** poprawić opis dokumentacji albo przywrócić opisane przeładowanie, zależnie od zamierzonego przepływu.
+
+**Podsumowanie:** znalazłem fałszywy komunikat sukcesu przy nieudanym zapisie oraz nieaktualny opis sposobu wczytywania. Przebudowa zwalnia geometrię i materiały modelu; tekstura reliefu i mapy lawy są współdzielonymi zasobami statycznymi. Nie zmieniałem kodu.
