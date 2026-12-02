@@ -1044,3 +1044,14 @@ Przeczytałem `docs/behaviors/deform.md` i `docs/behaviors/destruct.md`; porówn
 **DestructKit:** sprawdziłem kontrakt świata, adapter zachowania sceny, wyłączanie symulacji i przywracanie widoczności modeli. Nie potwierdziłem nowego problemu w tym adapterze. Wcześniejsze uwagi do laboratoriów zniszczeń i sceny są zapisane wyżej.
 
 **Zakres:** kontrola statyczna dokumentacji i wspólnych adapterów. Nie oceniam stabilności symulacji deformacji w praktyce ani wyników fizycznych.
+
+
+## Przegląd szyny zdarzeń silnika (2026-12-02)
+
+Przeczytałem opis modułu Events w `docs/guides/engine-architecture.md` oraz przejrzałem implementację `createEvents()` i użycie zdarzeń przez pętlę gry i reguły. To analiza statyczna; nie uruchamiałem gry ani testów.
+
+1. **Wyjątek jednego odbiorcy przerywa dostarczanie zdarzenia do pozostałych.** `emit()` wywołuje subskrybentów bez `try/catch`. Jeśli handler akcji albo sygnału zachowania rzuci błąd, następni odbiorcy (np. reguły gry lub dziennik/API) nie dostaną zdarzenia. Zdarzenie sygnału emitowane w `play.frame()` może dodatkowo przerwać tę klatkę; ponieważ pętla renderująca planuje kolejne `requestAnimationFrame` dopiero po jej zakończeniu, wyjątek może zatrzymać renderowanie gry.
+   - Pliki: [events.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/core/events.js), [play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/play.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js)
+   - **Propozycja:** obsługiwać błąd każdego handlera osobno (logować go i kontynuować dispatch); dodatkowo zabezpieczyć pętlę klatek, aby błąd jednego modułu nie kończył renderowania.
+
+**Podsumowanie:** szyna ma ograniczoną historię zdarzeń i poprawne odpinanie subskrypcji; potwierdziłem, że nieizolowany wyjątek odbiorcy może przerwać dystrybucję i wyjść poza sam moduł, aż do pętli renderowania.
