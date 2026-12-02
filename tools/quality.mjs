@@ -10,7 +10,9 @@
 // bez błędów; 1 — błędy; 2 — kontrola niepełna (reguła nie przeszła własnych próbek, brak Playwright, żadnych stron,
 // strona się nie otworzyła albo nie skończyła ładowania). Zielony wynik nigdy nie znaczy „nic nie sprawdzono”.
 //   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json] [--jobs=4]
-//                          [--settle=2500] [--out=tools/out/quality]
+//                          [--settle=2500] [--timeout=60000] [--shard=1/4] [--out=tools/out/quality]
+//   --shard=i/n — tylko co n-ta strona katalogu, od i-tej (CI dzieli przeglądarkę na n równoległych zadań);
+//   --timeout — limit ładowania strony [ms] (wolniejsza maszyna, np. GitHub Actions — dłuższy)
 // Wyjątki ze znanym powodem: tools/quality/allow.json. Opis: docs/tools/quality.md.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -76,12 +78,14 @@ if (doStatic) {
 }
 if (doBrowser) {
   const want = arg('pages', '').split(',').filter(Boolean);
-  const pages = pagesFromCatalog(CAT).filter((p) => !want.length || want.some((w) => p.url.includes(w)));
+  const shard = /^(\d+)\/(\d+)$/.exec(arg('shard', '1/1')) || [0, 1, 1], si = +shard[1] - 1, sn = Math.max(1, +shard[2]);
+  const pages = pagesFromCatalog(CAT).filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
   if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
   else {
     const modes = arg('modes', 'clean,values,json').split(',');
     say(`browser: ${pages.length} pages × ${modes.length} modes (${modes.join(', ')})`);
-    const b = await runBrowser({ root: ROOT, pages, modes, jobs: +arg('jobs', 4), settle: +arg('settle', 2500), log: say });
+    if (sn > 1) say(`shard ${si + 1}/${sn}`);
+    const b = await runBrowser({ root: ROOT, pages, modes, jobs: +arg('jobs', 4), settle: +arg('settle', 2500), timeout: +arg('timeout', 60000), log: say });
     if (b.error) incomplete.push({ rule: 'browser/unavailable', msg: b.error });
     for (const f of b.findings) (f.level === 'incomplete' ? incomplete : findings).push(f);
     report.browser = { pages: pages.length, modes, runs: b.runs, skipped: b.skipped, slow: b.slow || [] };

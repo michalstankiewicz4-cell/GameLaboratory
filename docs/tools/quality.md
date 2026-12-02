@@ -9,8 +9,13 @@ każdej strony, także z zepsutym zapisem w pamięci przeglądarki.
 node tools/quality.mjs                    # całość: statyczna + przeglądarka
 node tools/quality.mjs --static           # tylko statyczna (kilka sekund, bez Playwright)
 node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, tylko strony z tym fragmentem adresu
-  --modes=clean,values,json   --jobs=4   --settle=2500   --out=tools/out/quality
+  --modes=clean,values,json   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --out=tools/out/quality
 ```
+
+`--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
+podzielona na 4 równoległe zadania (`matrix.shard`), po 2 strony naraz, z limitem 150 s — programowa karta graficzna
+runnera GitHub jest kilka razy wolniejsza niż lokalna (cały przebieg w jednym zadaniu: ok. 43 min i przekroczone limity
+na zwykłych stronach). Lokalnie całość trwa ok. 11 min.
 
 Raport: `tools/out/quality/report.md` (do czytania) i `report.json` (dla automatyzacji); na ekranie — podsumowanie
 i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport jest artefaktem `quality-report`.

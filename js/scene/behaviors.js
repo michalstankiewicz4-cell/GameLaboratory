@@ -382,6 +382,7 @@ export const BEHAVIORS = {
   },
   item: {
     label: 'Loose item (physics)', labelPl: 'Luźny przedmiot (fizyka)', env: 'land', throttle: [0, 0], lodFree: true, signals: ['moving', 'gone'],   // rusza całym modelem, nie jego częściami
+    settles: true,   // leży tam, gdzie położy go fizyka — lekarz sceny nie zgłasza sterty (js/scene/doctor.js, ctx.settles)
     fits: (prefabId) => isJunk(prefabId, 'items'),
     keys: 'falls, rolls over, stacks; machines and the grapple loader work it', keysPl: 'spada, przewraca się, układa; obrabiają go maszyny i przeładowarka',
     // bryła sztywna w świecie przedmiotów (land/items.js): półwymiary zderzacza gry, masa z modelu (× skala³)

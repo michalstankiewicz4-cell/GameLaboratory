@@ -71,7 +71,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   }
   const seenKeys = new Map();   // strona → klucze, które zapisała w czystym przebiegu
   async function one(job) {
-    const limit = SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout;
+    const limit = SLOW_PAGES[job.url] ? Math.max(SLOW_PAGES[job.url][0], timeout * 2) : timeout;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const keys = job.mode === 'clean' ? [] : [...new Set([...keysOf(root, job.lab), ...(seenKeys.get(job.url) || [])])];
     if (keys.length) {
@@ -88,7 +88,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     page.on('requestfailed', (r) => { if (r.url().startsWith(base)) add('browser/http', `failed ${r.url().slice(base.length)}: ${r.failure() && r.failure().errorText}`); });
     const t0 = Date.now(); let status = 'ok';
     try {
-      await page.goto(base + job.url, { waitUntil: 'load', timeout: limit });
+      await page.goto(base + job.url, { waitUntil: 'domcontentloaded', timeout: limit });   // dalej czeka karta ładowania
       // karta ładowania laboratorium znika po starcie (ui/shell/loader.js); bez niej — chwila na pierwsze klatki
       await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout: limit }).catch(() => { status = 'load-timeout'; });
       await page.waitForTimeout(settle);

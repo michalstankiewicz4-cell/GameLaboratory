@@ -68,7 +68,7 @@ editor/
   js/ui/api-console.js  zakładka API w konsoli
   js/ui/doctor-panel.js okno Lekarz sceny (js/scene/doctor.js przez polecenie API check)
   js/ui/rules-panel.js  okno Reguły: reguły gry sceny (js/scene/rules.js przez polecenie API rules; docs/scene/rules.md)
-  js/scenes/            gotowe sceny (lista Sceny… na pasku): scenes.js — rejestr (id, funkcja budująca dane sceny), harbour.js — Port, tornado-warsaw.js — Tornado nad Warszawą (z zasobem pogody), engine.js — Układ silnika, workshop.js — Warsztat (z zasobami maszyn), tiled-room.js — Pokój z kafelkami i wodą (z zasobem wyglądu kamery);
+  js/scenes/            gotowe sceny (lista Sceny… na pasku): scenes.js — rejestr (id, funkcja budująca dane sceny), harbour.js — Port, tornado-warsaw.js — Tornado nad Warszawą (z zasobem pogody), engine.js — Układ silnika, workshop.js — Warsztat (z zasobami maszyn), tiled-room.js — Pokój z kafelkami i wodą (z zasobem wyglądu kamery); junkyard.js — Złomowisko z gry Trash (układ placu `junkyard-layout.js`, sterty ułożone fizyką `junkyard-piles.js` z `tools/junkyard-piles.mjs`);
                         nowa scena = plik + wpis w scenes.js + tekst scenes.<id> w en.js i pl.js
   js/i18n/              en.js, pl.js, i18n.js (klasyczne skrypty przed ui/shell/windows.js)
 

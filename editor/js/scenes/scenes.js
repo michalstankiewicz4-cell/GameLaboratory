@@ -7,6 +7,7 @@ import { tornadoWarsaw, tornadoWarsawAssets } from './tornado-warsaw.js';
 import { engine } from './engine.js';
 import { tiledRoom, tiledRoomAssets } from './tiled-room.js';
 import { workshop, workshopAssets } from './workshop.js';
+import { junkyard } from './junkyard.js';
 
 export const SCENES = [
   { id: 'harbour', build: harbour },
@@ -14,4 +15,5 @@ export const SCENES = [
   { id: 'engine', build: engine },
   { id: 'workshop', build: workshop, assets: workshopAssets },
   { id: 'tiledRoom', build: tiledRoom, assets: tiledRoomAssets },
+  { id: 'junkyard', build: junkyard },
 ];

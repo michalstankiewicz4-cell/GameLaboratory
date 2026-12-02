@@ -91,7 +91,7 @@ const api = createSceneApi({
     check: ({ budget } = {}) => checkScene(store.scene, {   // lekarz sceny: dane sceny + pomiary świata (obrysy, koszt, grunt)
       prefab, behaviorsFor, behaviorOf, behaviorEnv: (id) => (BEHAVIORS[id] || {}).env, bodyRank,
       assets: { list: listAssets }, soundNames: allSoundNames(), musicNames: musicNames(), lights: Object.keys(LIGHTS), skyPresets: skyPresets().map((p) => p.id),
-      probe: world.stage, boxOf: world.boxOf, costOf: world.costOf, budget, signals: (b) => (BEHAVIORS[b] || {}).signals || [], scenes: SCENES.map((s) => s.id) }),
+      probe: world.stage, boxOf: world.boxOf, partsOf: world.partsOf, costOf: world.costOf, budget, settles: (b) => !!(BEHAVIORS[b] || {}).settles, signals: (b) => (BEHAVIORS[b] || {}).signals || [], scenes: SCENES.map((s) => s.id) }),
     act: (o, action, on) => actions.play.act(o.id, action, on),
     // grunt pod punktem: teren lądu (zasób „land” albo płaski grunt), na morzu linia wody; kosmos i jaskinia — brak
     groundAt: (x, z) => { const s = store.scene.env.surface; if (s !== 'land' && s !== 'sea') return null; world.syncEnv(); return s === 'sea' ? 0 : world.stage.groundAt(x, z); },

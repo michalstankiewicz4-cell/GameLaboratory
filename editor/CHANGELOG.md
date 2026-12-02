@@ -3,6 +3,16 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.69.0 — 2026-12-02
+
+### Nowe
+- Gotowa scena „Złomowisko” (z gry Trash): plac z maszynami, punkt skupu, przeładowarka, gracz pieszo i 360 przedmiotów
+  w stertach ułożonych fizyką (`editor/js/scenes/junkyard.js`).
+
+### Poprawki
+- Lekarz sceny: sterty luźnych przedmiotów i modele z częściami (ogrodzenie, platforma) bez fałszywych zgłoszeń
+  „wchodzi w” i „wisi nad gruntem”.
+
 ## 0.68.0 — 2026-12-02
 
 ### Nowe

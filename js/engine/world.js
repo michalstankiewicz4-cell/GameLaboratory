@@ -18,6 +18,7 @@ import { DamageFx, shipDamage } from '../render/effects/damage.js';
 import { buildCave } from '../models/caves/cavekit.js';
 import { setNight } from '../models/city/citykit.js';
 import { disposeObject } from '../render/dispose.js';
+import { colliderBoxes } from '../behaviors/land/machines/statics.js';
 
 export { LIGHTS };
 const D2R = Math.PI / 180;
@@ -41,16 +42,36 @@ export function createWorld(container, store, onWarn) {
   // kity ze Space ładują się dopiero, gdy są potrzebne: model czeka, a po załadowaniu świat dobudowuje brakujące
   const later = () => loadSpace().then(() => { syncObjects(); syncEnv(); if (world.afterAsync) world.afterAsync(); })
     .catch((e) => { if (window.LabLog) window.LabLog.add('error', 'Space kits: ' + e.message); });
+  // części bryły modelu z jego zderzaczy (colliders() — modele złomowiska): prostopadłościany zderzaczy przeniesione do
+  // układu obiektu (model w prefabrykacie bywa przesunięty: spód na gruncie) i ujęte w obrysy osiowe; bez opisu — null.
+  // Ogrodzenie wokół placu albo platforma z masztami mają obrys całości obejmujący wszystko obok — części nie.
+  function solidParts(kit, g) {
+    if (!kit || !kit.mod || typeof kit.mod.colliders !== 'function' || !kit.model) return null;
+    let list; try { list = colliderBoxes(kit.mod.colliders()); } catch { return null; }
+    if (!list.length) return null;
+    g.updateMatrixWorld(true);
+    const M = kit.model.matrixWorld, q = new THREE.Quaternion(), v = new THREE.Vector3();
+    return list.map((c) => {
+      if (c.rot) q.setFromEuler(new THREE.Euler(...c.rot)); else q.identity();
+      const bx = new THREE.Box3();
+      for (let i = 0; i < 8; i++) {
+        v.set(i & 1 ? c.half[0] : -c.half[0], i & 2 ? c.half[1] : -c.half[1], i & 4 ? c.half[2] : -c.half[2]).applyQuaternion(q).add(new THREE.Vector3(...c.at)).applyMatrix4(M);
+        bx.expandByPoint(v);
+      }
+      return { min: bx.min.toArray(), max: bx.max.toArray() };
+    });
+  }
   function build(o) {
     const p = prefab(o.prefab);
     if (!p) { onWarn && onWarn(o.prefab); return; }
     if (p.needs === 'space' && !spaceReady()) { later(); return; }
     const b = p.build({ asset: assetData(o) }), g = new THREE.Group(), slots = materialSlots(b.kit, b.root); applyMaterials(b.root, b.kit, o.materials); g.userData.sceneId = o.id; g.add(b.root);
     const lb = new THREE.Box3().setFromObject(g);   // obrys w układzie obiektu (g jeszcze bez położenia) — lekarz sceny
+    const parts = solidParts(b.kit, g);              // części bryły z zderzaczy modelu (ogrodzenie, platforma…) — lekarz sceny
     g.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
     built.set(o.id, { prefab: o.prefab, key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
       near: b.root, far: null, farB: null, lod: !!p.lod, showFar: false,
-      local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, cost: costOf(g) });
+      local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, parts, cost: costOf(g) });
     root.add(g);
     wireShots(o, b.kit);
     if (b.kit && 'onSound' in b.kit) b.kit.onSound = (e) => { if (world.onSound) world.onSound(o, e); };   // dźwięki modelu (drzwi, podwozie…)
@@ -285,6 +306,8 @@ export function createWorld(container, store, onWarn) {
     materialSlots: (id) => (built.get(id) || {}).slots || [],   // gniazda materiałów zbudowanego modelu (pole „materials”)
     // lekarz sceny (js/scene/doctor.js): obrys w świecie z danych obiektu i koszt zbudowanego modelu; null — niezbudowany
     boxOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.local ? worldBox(r.local, o) : null; },
+    // obrysy części bryły (model z opisem zderzaczy) w świecie | null — model bez opisu porównuje się całym obrysem
+    partsOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.parts ? r.parts.map((l) => worldBox(l, o)) : null; },
     costOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab ? r.cost : null; },
     size: (id) => (built.get(id) || {}).size || 10,
     start(beforeFrame) { before = beforeFrame; raf = requestAnimationFrame((t) => { last = t; frame(t); }); },

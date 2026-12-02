@@ -13,10 +13,15 @@
 //   assets: { list(kind) → nazwy }, soundNames: [nazwy dźwięków obiektu — js/scene/sounds.js], musicNames: [nazwy muzyki — js/scene/music.js], lights: [nazwy], skyPresets: [id]                 (js/scene/assets.js, space.js)
 //   probe (nieobowiązkowe, świat): { groundAt(x, z), isWater(x, z, depth), waterLevel(x, z) }   (scena bazowa)
 //   boxOf(obj) → { min: [x, y, z], max: [x, y, z] } | null — obrys w świecie z danych obiektu (pos, rot, scale)
+//   partsOf(obj) → [{ min, max }] | null — obrysy części bryły (model z opisem zderzaczy, np. ogrodzenie wokół placu,
+//     platforma z masztami): zachodzenie liczone częściami, nie obrysem całości, który obejmuje wszystko obok
 //   costOf(obj) → { tris, draws } | null — koszt zbudowanego modelu
 //   budget: { tris, draws } — budżet sceny (domyślnie BUDGET)
 //   signals(id zachowania) → [nazwy sygnałów] — reguły gry wskazujące sygnał, którego zachowanie obiektu nie zgłasza
 //   scenes: [id gotowych scen] — skutek reguły „next” (następna scena)
+//   settles(id zachowania) → true — luźna bryła (np. przedmiot złomowiska): w grze leży tam, gdzie ją położy fizyka.
+//     Takie obiekty mogą leżeć na sobie i na innych: zachodzenie obrysów dwóch luźnych brył nie jest zgłaszane, a luźna
+//     bryła nad gruntem — tylko gdy nic pod nią nie ma (i wtedy jako „info”: spadnie w grze)
 // Reguły gry (scene.rules): checkRules z js/scene/rules.js — kod „rule-…”, w tekście nazwa reguły.
 import { checkRules } from './rules.js';
 
@@ -36,6 +41,13 @@ export function checkScene(scene, ctx) {
   const water = surf === 'underground' ? () => false : ctx.probe ? (x, z, d = 0.5) => ctx.probe.isWater(x, z, d) : () => surf === 'sea';
   const boxes = new Map();
   for (const o of S.objects) { const b = ctx.boxOf ? ctx.boxOf(o) : null; if (b) boxes.set(o.id, b); else if (ctx.boxOf) skipped.add('box'); }
+  // luźne bryły (ctx.settles): podparcie — obrys innego obiektu pod spodem (wierzch najwyżej GROUND_TOL niżej, zachodzą w poziomie)
+  const loose = (bid) => !!(bid && ctx.settles && ctx.settles(bid));
+  const looseObj = (o) => loose(ctx.behaviorOf(o, S.env.surface));
+  const supported = (o, box) => !box || S.objects.some((q) => {
+    if (q === o) return false; const b = boxes.get(q.id); if (!b) return false;
+    return b.max[1] >= box.min[1] - GROUND_TOL && b.min[1] < box.min[1] && b.min[0] < box.max[0] && b.max[0] > box.min[0] && b.min[2] < box.max[2] && b.max[2] > box.min[2];
+  });
 
   /* ---- dane sceny: powierzchnia, powtórzone id ---- */
   if (!['sea', 'land', 'space', 'underground'].includes(surf)) add('error', 'unknown-surface', null, `Unknown surface "${surf}" (sea | land | space | underground)`, { cmd: 'env', surface: 'land' });
@@ -113,7 +125,10 @@ export function checkScene(scene, ctx) {
     if (ground && p.surface === 'land' && !water(x, z, 0.5)) {
       const g = ground(x, z), fix = { cmd: 'set', id: o.id, pos: [x, fmt(g), z] };
       if (y < g - GROUND_TOL) add('warn', 'under-ground', o, `${p.label} is ${fmt(g - y)} m under the ground ${at}`, fix);
-      else if (y > g + GROUND_TOL && p.family !== 'caves') add('warn', 'floating', o, `${p.label} hangs ${fmt(y - g)} m above the ground ${at}`, fix);
+      else if (y > g + GROUND_TOL && p.family !== 'caves') {
+        if (!loose(bid)) add('warn', 'floating', o, `${p.label} hangs ${fmt(y - g)} m above the ground ${at}`, fix);
+        else if (!supported(o, box)) add('info', 'floating', o, `${p.label} is ${fmt(y - g)} m above the ground with nothing under it ${at}: in play it falls`, fix);
+      }
     }
     if (p.surface === 'sea' && surf !== 'space' && water(x, z, 0.5) && Math.abs(y) > WATER_TOL)
       add('warn', y > 0 ? 'floating' : 'under-ground', o, `${p.label} is ${fmt(Math.abs(y))} m ${y > 0 ? 'above' : 'below'} the waterline (its origin is the waterline)`, { cmd: 'set', id: o.id, pos: [x, 0, z] });
@@ -138,10 +153,20 @@ export function checkScene(scene, ctx) {
   const list = S.objects.filter((o) => boxes.has(o.id) && P(o));
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
     const a = list[i], b = list[j], A1 = boxes.get(a.id), B1 = boxes.get(b.id);
+    if (looseObj(a) && looseObj(b)) continue;   // dwie luźne bryły: leżą na sobie, w grze układa je fizyka
     const ov = [0, 1, 2].map((k) => Math.min(A1.max[k], B1.max[k]) - Math.max(A1.min[k], B1.min[k]));
     if (ov.some((v) => v <= 0)) continue;
     const vol = (q) => (q.max[0] - q.min[0]) * (q.max[1] - q.min[1]) * (q.max[2] - q.min[2]) || 1e-9;
-    const frac = (ov[0] * ov[1] * ov[2]) / Math.min(vol(A1), vol(B1));
+    let frac = (ov[0] * ov[1] * ov[2]) / Math.min(vol(A1), vol(B1));
+    // model z częściami (ctx.partsOf): największe zachodzenie części jednego z częściami drugiego (względem mniejszej)
+    const partsA = ctx.partsOf ? ctx.partsOf(a) : null, partsB = ctx.partsOf ? ctx.partsOf(b) : null;
+    if (partsA || partsB) {
+      frac = 0;
+      for (const x of partsA || [A1]) for (const y of partsB || [B1]) {
+        const o3 = [0, 1, 2].map((k) => Math.min(x.max[k], y.max[k]) - Math.max(x.min[k], y.min[k]));
+        if (o3.every((v) => v > 0)) frac = Math.max(frac, (o3[0] * o3[1] * o3[2]) / Math.min(vol(x), vol(y)));
+      }
+    }
     if (frac < 0.15) continue;   // obrysy osiowe obróconych modeli są większe niż modele — małe zachodzenie pomijamy
     const pa = P(a), pb = P(b), cave = pa.family === 'caves' || pb.family === 'caves';
     // odsuń mniejszy wzdłuż osi najmniejszego zachodzenia (w poziomie)

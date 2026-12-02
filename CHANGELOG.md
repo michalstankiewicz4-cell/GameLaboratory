@@ -3,6 +3,26 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.145.0 · edytor 0.69.0 — 2026-12-02 (scena „Złomowisko”)
+
+### Nowe
+- **Gotowa scena „Złomowisko”** — plac z gry Złomowisko (repo Trash, `js/world/yard.js` i `stacks.js`): ogrodzenie
+  z bramą, platforma z maszynami (piec na papier, zgniatarka do puszek, zgniatarka do metalu, piec indukcyjny z linią
+  odlewniczą), punkt skupu, przeładowarka z chwytakiem (nią steruje ▶ Graj), gracz pieszo przy bramie i sterty śmieci
+  jak w grze — po 20 sztuk każdego rodzaju i stos mieszany (360 przedmiotów). Sterty ułożyła raz fizyka silnika
+  (`tools/junkyard-piles.mjs` → `editor/js/scenes/junkyard-piles.js`), układ placu: `junkyard-layout.js`. Zasady gry
+  (skup, pieniądze) zostają w grze. Karta na stronie startowej i w menu SCENY.
+
+### Poprawki
+- Lekarz sceny: luźne bryły (zachowanie „Luźny przedmiot”, `settles: true`) mogą leżeć na sobie — zachodzenie ich
+  obrysów nie jest zgłaszane, a bryła nad gruntem tylko wtedy, gdy nic pod nią nie ma (jako uwaga: spadnie w grze).
+- Lekarz sceny: model z opisem zderzaczy (ogrodzenie wokół placu, platforma z masztami) porównywany częściami
+  (`world.partsOf`, `ctx.partsOf`), nie obrysem całości, który obejmował wszystko obok — wcześniej każdy przedmiot na
+  placu „wchodził w ogrodzenie”.
+- Kontrola jakości w CI: przeglądarka podzielona na 4 równoległe zadania (`--shard`), po 2 strony naraz, limit
+  ładowania 150 s (`--timeout`) — w jednym zadaniu runner GitHub przekraczał limity na zwykłych stronach (bez błędów
+  stron); strona czeka na `domcontentloaded`, potem na kartę ładowania.
+
 ## Program 0.144.0 · edytor 0.68.0 · laboratoria i narzędzia +0.0.1 — 2026-12-02 (kontrola jakości, gesty, API, dispose)
 
 Wersje +0.0.1: wszystkie laboratoria i narzędzia z katalogu (każda strona ma teraz `log.js` jako pierwszy skrypt;

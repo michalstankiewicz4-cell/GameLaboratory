@@ -110,6 +110,14 @@ window.GameLabCatalog =
       "desc": "A closed room of glossy white tiles, warm lights and water on the floor; walk in first person.",
       "descPl": "Zamknięty pokój z białych, błyszczących kafli, ciepłe światło i woda na podłodze; chodzenie w pierwszej osobie.",
       "img": "assets/scenes/tiled-room.jpg"
+    },
+    {
+      "id": "junkyard",
+      "name": "Junkyard",
+      "namePl": "Złomowisko",
+      "desc": "The junkyard from the Trash game: machines on a platform, piles of tyres, cans, barrels and boxes, and a grapple loader to feed the machines.",
+      "descPl": "Złomowisko z gry Trash: maszyny na platformie, sterty opon, puszek, beczek i kartonów oraz przeładowarka z chwytakiem, którą karmi się maszyny.",
+      "img": "assets/scenes/junkyard.jpg"
     }
   ],
   "labs": [
