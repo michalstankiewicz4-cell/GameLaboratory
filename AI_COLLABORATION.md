@@ -653,3 +653,21 @@ Po aktualizacji raportu ponownie porównałem wcześniejsze uwagi z bieżącym k
 - API nadal przekształca `caveGlow` przez `!!`, więc tekst `"false"` wciąż daje `true`, mimo że dokumentacja określa to pole jako boolean — [api.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js), [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js).
 
 To kontrola statyczna kodu źródłowego; nie uruchamiałem edytora ani lekarza sceny. Nie zmieniałem kodu aplikacji.
+
+## Przegląd laboratorium życia i edytora stworów (2026-12-02)
+
+Przeczytałem `docs/labs/life.md` oraz przejrzałem LifeKit, wspólne studio laboratorium życia i człowieka, laboratorium życia oraz edytor stworów. To analiza statyczna; nie uruchamiałem stron ani testów.
+
+1. **Edytor może przerwać uruchamianie, gdy przeglądarka blokuje pamięć lokalną.** Pierwszy odczyt `localStorage` jest w bloku `try/catch`, ale zaraz potem drugi `getItem()` jest wykonywany poza nim. W środowisku, w którym magazyn jest niedostępny, ten wyjątek zatrzyma skrypt mimo wartości domyślnej ustawionej w `catch`.
+   - Plik: [creator.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/creator/creator.js)
+   - **Propozycja:** wykonać odczyt raz i całą obsługę niedostępnego magazynu objąć tym samym zabezpieczeniem.
+
+2. **Część błędnych liczb z wklejonego JSON projektu nie jest odrzucana i może zatruć geometrię wartością NaN.** `LifeKit.design.clean()` ogranicza zakresy, ale dla pól takich jak `legs[].spread`, `eyes.size` i `eyes.at` nie sprawdza, czy konwersja wartości tekstowej dała skończoną liczbę. Na przykład `{"spread":"abc"}` przechodzi przez `clamp()` jako NaN; generator używa później tej wartości do położenia części. Edytor przyjmuje wklejony projekt przez `DK.clean(JSON.parse(...))`.
+   - Pliki: [design.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/life/design.js), [creator.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/creator/creator.js)
+   - **Propozycja:** normalizować każde pole liczbowe z bezpieczną wartością domyślną albo odrzucać niepoprawny projekt z komunikatem przed budową modelu.
+
+3. **Przeciąganie punktu projektu nie czyści stanu po anulowaniu wskaźnika.** Edytor rozpoczyna przeciąganie na `pointerdown`, wyłącza wtedy orbitę i kończy gest tylko przy `pointerup`. Brak `pointercancel` i `lostpointercapture` może zostawić `drag` ustawione i sterowanie kamerą wyłączone po przerwanym geście.
+   - Plik: [creator.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/creator/creator.js)
+   - **Propozycja:** wspólną funkcją kończyć gest przy zwolnieniu, anulowaniu i utracie przechwycenia.
+
+**Podsumowanie:** znalazłem trzy konkretne ryzyka w odczycie pamięci przeglądarki, walidacji danych projektu i obsłudze gestu. Wspólne studio zwalnia poprzednią istotę oraz pomocnicze geometrie przy przebudowie, a edytor również usuwa geometrię linii uchwytów. Nie zmieniałem kodu aplikacji.
