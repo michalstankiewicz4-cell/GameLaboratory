@@ -624,3 +624,21 @@ Przeczytałem w całości `docs/labs/items.md` oraz przejrzałem stronę laborat
    - **Propozycja:** czyścić gest także przy anulowaniu i utracie przechwycenia.
 
 **Podsumowanie:** znalazłem ryzyko wycieku geometrii przy przebudowie, wyścigu asynchronicznego ładowania i niepełnego zakończenia gestu. Tryb deformacji ma osobne sprzątanie geometrii, usuwa preview i kończy workery shelli przy wyjściu; kroki w pętli czekają, aż wszystkie aktywne obliczenia workerów dobiegną końca. Nie stwierdziłem tam pewnego błędu statycznego w opisanym cyklu. Nie zmieniałem kodu.
+
+## Przegląd laboratorium mechaniki — uzupełnienie (2026-12-02)
+
+Przeczytałem w całości `docs/labs/mechanics.md` oraz `docs/models/mech.md`, a następnie przejrzałem główny kontroler mechaniki, zapis stanu, tryb Warsztatu i katalog jego części. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+1. **Wybrany tryb Warsztat nie jest przywracany po odświeżeniu strony.** `setMode('workshop')` zapisuje tryb, ale walidator `loadState()` dopuszcza dla `mode` tylko `items`, `machine` i `physics`. Po ponownym wejściu nieprawidłowa według tej listy wartość zostaje zastąpiona domyślnym trybem Przedmioty, mimo że interfejs i kontroler obsługują Warsztat.
+   - Pliki: [mechanics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/mechanics.js), [saved.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/shared/saved.js)
+   - **Propozycja:** dodać `workshop` do dopuszczalnych wartości `mode` albo jasno wyłączyć zapamiętywanie tego trybu.
+
+2. **Gest Warsztatu nie jest kończony przy anulowaniu wskaźnika.** Główny kontroler obsługuje `pointercancel` i `lostpointercapture`, lecz jego procedura kończąca nie przekazuje zdarzenia zakończenia do `WS.onPointer()`. Warsztat zeruje własny stan przeciągania i zwalnia trzymany przycisk dopiero przy `pointerup`. Po anulowaniu `dragging` lub `pressing` może pozostać ustawiony; późniejsze ruchy mogą przesuwać poprzednio wybraną część albo pozostawić urządzenie wciśnięte.
+   - Pliki: [mechanics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/mechanics.js), [workshop.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/workshop/workshop.js)
+   - **Propozycja:** przekazać anulowanie/utratę przechwycenia do Warsztatu i wspólnie czyścić jego stan przeciągania oraz nacisku.
+
+3. **Usuwanie i przebudowa części Warsztatu nie zwalniają ich geometrii.** `remove()`, `clear()` i `rebuild()` odpinają grupy od sceny, ale nie zwalniają geometrii z modeli budowanych ponownie przez katalog; usunięcie wizualizacji połączeń także nie zwalnia ich geometrii. Wielokrotne wstawianie, usuwanie lub edytowanie części może więc kumulować zasoby GPU. Materiały MechKit mogą być współdzielone, więc ich zwalnianie wymaga osobnego rozpoznania własności.
+   - Pliki: [workshop.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/workshop/workshop.js), [parts.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/workshop/parts.js), [catalog.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/workshop/catalog.js)
+   - **Propozycja:** dodać kontrolowane zwalnianie geometrii własnych części i wizualizacji przy usuwaniu/przebudowie, z zachowaniem współdzielonych materiałów.
+
+**Podsumowanie:** uzupełniłem wcześniejszy, historyczny wpis o mechanice o problemy dotyczące przywracania trybu Warsztat, anulowania gestów w Warsztacie i zwalniania geometrii. Nie zmieniałem kodu laboratorium.
