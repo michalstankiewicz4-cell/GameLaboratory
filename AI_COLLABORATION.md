@@ -691,3 +691,9 @@ Przeczytałem `docs/labs/gear.md` oraz przejrzałem stronę laboratorium, GearKi
    - **Propozycja:** wczytywać tylko znane klucze i wartości z dozwolonych zakresów, np. przez wspólny helper `loadState()` z laboratorium współdzielonego.
 
 **Podsumowanie:** znalazłem ryzyko awarii po nieprawidłowym/starym stanie przeglądarki. Zmiana przedmiotu zwalnia model, materiały i mapy cieni, przebudowa jaskini wywołuje jej `dispose()`, a resize wizji zwalnia poprzedni render target. Nie zmieniałem kodu aplikacji.
+
+## Przegląd laboratorium Kostnica SDF (2026-12-02)
+
+Przeczytałem `docs/labs/morgue.md` oraz przejrzałem stronę laboratorium, moduł obsługi i model/shadery SDF. To analiza statyczna; nie uruchamiałem shaderów ani testów.
+
+Nie znalazłem pewnego błędu statycznego w sprawdzonych ścieżkach. Strona wykrywa brak WebGL2 i pokazuje błąd kompilacji shaderów; kontrolki zmieniają rozdzielczość, kontur, obrót i ziarno okazu w obrębie obsługiwanych wartości. Nie zmieniałem kodu aplikacji.
