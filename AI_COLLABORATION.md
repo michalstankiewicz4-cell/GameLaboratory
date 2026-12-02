@@ -1009,3 +1009,14 @@ Przeczytałem `docs/audio/README.md` oraz przejrzałem mikser, dźwięk sceny, m
 Nie potwierdziłem nowego błędu w przepływie wspólnego miksera, źródeł przestrzennych, silników zachowań ani muzyki sceny. Pętle dźwiękowe maszyn i przeładowarki zwracają wpisy z poziomem `0` w stanie ciszy, a `createSceneSounds.frame()` aktualizuje ich poziom i pozycję; ich wyciszanie jest więc jawne. Laboratoria dźwięku mają osobne uwagi zapisane wyżej.
 
 **Zakres:** to kontrola statyczna integracji silnika. Nie oceniam jakości brzmienia, zgodności przeglądarek ani zachowania urządzeń audio w praktyce.
+
+
+## Przegląd jakości renderowania i wspólnego potoku kamery (2026-12-02)
+
+Przeczytałem sekcję „Poziom jakości silnika” w `docs/guides/rendering.md` oraz przejrzałem `quality.js`, `game-graphics.js` i LookPipeline. To analiza statyczna; nie uruchamiałem renderera ani testów.
+
+1. **Ocena małych cieni pomija skalę nadrzędnego obiektu.** `refresh()` klasyfikuje rozmiar siatki jako `geometry.boundingSphere.radius * max(mesh.scale)`, ale nie uwzględnia skali rodzica. W scenie rozmiar modelu jest często ustawiany na grupie obiektu (`world.js`), więc duża siatka w przeskalowanym modelu może zostać zaklasyfikowana jako mała i stracić cień przy niskiej jakości; odwrotnie, mały model powiększony skalą rodzica może nadal rzucać drobny cień.
+   - Pliki: [game-graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/game-graphics.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js)
+   - **Propozycja:** klasyfikować rozmiar w skali świata (np. po uwzględnieniu macierzy świata) i ponownie oceniać go po zmianie skali.
+
+**Podsumowanie:** obsługa wspólnej jakości (LOD, tekstury, efekty, woda, zasięg i cienie) jest w większości zgodna z opisem. Potwierdziłem, że próg dla drobnych cieni nie uwzględnia skali obiektu sceny. Nie zmieniałem kodu aplikacji.
