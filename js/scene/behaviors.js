@@ -24,6 +24,7 @@ import { addModelStatics } from '../behaviors/land/machines/statics.js';
 import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
 import { workshopBehavior } from './workshop.js';
+import { tornadoBehavior } from './tornado.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 import { plain, put } from './save.js';
 
@@ -444,6 +445,8 @@ export const BEHAVIORS = {
   mechanics: mechanicsBehavior,
   // maszyna z Warsztatu: napęd, obwód, płyn i światło jak w Warsztacie laboratorium mechaniki (js/scene/workshop.js)
   workshop: workshopBehavior,
+  // trąba gracza z gry Tornado.io: rośnie od zjadania, nosi i rzuca, wiatr kruszy budynki (js/scene/tornado.js)
+  tornado: tornadoBehavior,
 };
 export const ORBIT_PERIOD = 60;
 // obrys modelu w jego układzie (bez położenia i obrotu, ze skalą) — podpory i przekrój lądującego statku

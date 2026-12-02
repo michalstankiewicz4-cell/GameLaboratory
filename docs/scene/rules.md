@@ -107,6 +107,7 @@ się zmienia (wyzwalacz `signal` — zbocze z „nie” na „tak”). Lista w A
 | maszyna złomowiska | `working` (włączona któraś z przełączanych czynności) |
 | bryła złomowiska | — (stoi, nie ma stanu) |
 | zniszczenie budynku | `damaged` (pękła pierwsza część), `collapsed` (zniszczona co najmniej połowa) |
+| trąba gracza | `moving`, `holding` (niesie coś w wirze) |
 | układ silnika | `powered`, `running` (ponad 30 obr/min, gaśnie poniżej 15) |
 | maszyna z Warsztatu | `powered`, `running`, `pumping`, `full` (wiadro w 95 %), `lit` (fotodioda), `limit` (krańcówka) |
 

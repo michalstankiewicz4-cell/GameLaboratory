@@ -37,6 +37,10 @@ export const PAGES = {
       ['F5', 'Quick save (unless the scene turned the keys off)', 'Szybki zapis (chyba że scena wyłączyła klawisze)'],
       ['F9', 'Quick load', 'Szybkie wczytanie'],
     ] },
+    { title: ['▶ Play — the tornado you steer', '▶ Graj — trąba gracza'], player: true, keys: [
+      ['W A S D', 'Move the tornado (relative to the camera)', 'Ruch trąby (względem kamery)'],
+      [['Left mouse button', 'Lewy przycisk myszy'], 'Throw the heaviest carried thing at the target under the cursor', 'Rzut najcięższą niesioną rzeczą w cel pod kursorem'],
+    ] },
   ],
   'labs/look.html': [{ title: ['Look lab', 'Laboratorium wyglądu'], keys: [['F', 'Fire a salvo', 'Salwa'], H] }],
   'labs/water.html': [{ title: ['Water lab', 'Laboratorium wody'], keys: [H] }],

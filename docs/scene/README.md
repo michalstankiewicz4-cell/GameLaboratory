@@ -67,7 +67,8 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
   `building/masonry` (BuildKit `js/models/building/builder.js`, zasób `masonry` w polu `asset`); stanowisko chemiczne
   `chem/setup` (`chemistry.js`, zasób `chemistry`); maszyna z Warsztatu `mech/workshop` (`workshop.js`, zasób `machine`); pokój z kafelkami `interiors/tiled-room`
   (`js/models/interiors/tiled-room.js`: glazura MatKit, panele świetlne, płytka woda z odbiciem; gniazda `tiles`, `ceiling`)
-  i gracz w pierwszej osobie `humans/player` (`js/models/human/player.js`: znacznik startu, zachowanie `walk`).
+  i gracz w pierwszej osobie `humans/player` (`js/models/human/player.js`: znacznik startu, zachowanie `walk`); trąba
+  gracza `weather/tornado` (`tornado.js`: znacznik startu, zachowanie `tornado`).
 - `build({ asset, detail })`: `root` — grupa Three.js; `kit` — obiekt zwrócony przez kit (wymiary, linie kadłuba,
   `update` ruchomych części), z niego korzystają zachowania; `dispose` — zwolnienie geometrii. `lod: true` — model ma
   wersję daleką (`detail: 0.5`: mniej odcinków w kitach z `detail`, LOD 1 w JunkKit): świat edytora przełącza ją
@@ -125,6 +126,7 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 | `item` | `junkyard/<przedmiot>` | „luźny przedmiot”: bryła sztywna świata przedmiotów (`js/behaviors/land/items.js`), półwymiary zderzacza gry, masa × skala³ | — |
 | `machine` | `junkyard/<maszyna>` | „maszyna złomowiska w działaniu” (`js/behaviors/land/machines/`): zgniatarki, piec na papier, piec indukcyjny (wylewa do linii odlewniczej ze sceny), linia odlewnicza; akcje `run`, `power`, `pour`, `diverter` | — (akcje 1…9) |
 | `solid` | `junkyard/platform`, `fence`, `buyback` | „bryła”: zderzacze modelu (`colliders()`) — przedmioty na niej leżą | — |
+| `tornado` | `weather/tornado` | „trąba gracza” (`js/behaviors/land/tornado-player.js`, adapter `js/scene/tornado.js`; z Tornado.io): rośnie od zjadania, nosi i rzuca, wiatr kruszy budynki, wyrywa drzewa; mysz — `pointer()` (rzut w cel pod kursorem); `view` — kamera za trąbą na starcie | `throttle` (W / S od kamery i do niej), `rudder` (A / D w bok) |
 
 - Okręty: liczby ruchu z `SHIP_NUMBERS` (masa, moc, prędkość maksymalna), reszta z modelu (`shipDef`: długość,
   szerokość, dziób i rufa).
@@ -145,7 +147,8 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   spada. Do pierwszego uszkodzenia widać model prefabrykatu (HouseKit: części scalone po materiale `houseModel`,
   Warszawa: budynek CityKit), potem części świata. Po „Stop” świat znika, a budynki wracają całe; tornado zaczyna od
   miejsca startu przy ▶ Graj i przy Stop (`stage.resetTornado()`). Linia stanu: części stojące i odsetek zniszczenia.
-  Gdy w scenie są też przedmioty złomowiska, odłamki i przedmioty zderzają się (`js/behaviors/land/bodies-link.js`).
+  Gdy w scenie są też przedmioty złomowiska, odłamki i przedmioty zderzają się, a szybki przedmiot uderza w części
+  budynków (`js/behaviors/land/bodies-link.js`).
 - **Układ silnika** (`mechanics`, `js/scene/mechanics.js`; prefabrykat `mech/machine`, rodzina Maszyny): maszyna
   z laboratorium mechaniki z instalacją i regulatorem (model `js/models/mech/assemblies/engine-layout/` bez posadzki
   i lamp hali, fizyka układu `js/behaviors/land/mech/engine-layout.js`, tworzona raz przy pierwszym ▶ Graj). W ▶ Graj ta sama fizyka i obwód co w trybie Fizyka laboratorium (hamulec 20 N·m).
@@ -160,6 +163,19 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   i hamulec — z zapisu maszyny. Wiązki i strumień rysowane we współrzędnych świata leżą w grupie, która cofa położenie
   obiektu (stół może stać w dowolnym miejscu i obrocie); poziom wody liczony od blatu w świecie. Bez zasobu — pusty stół
   bez zachowania.
+- **Trąba gracza** (`tornado`, `js/scene/tornado.js`; prefabrykat `weather/tornado`, rodzina Pogoda; z gry Tornado.io):
+  gracz jest małą trąbą powietrzną (`js/behaviors/land/tornado-player.js`). Rośnie od tego, co zje: R = 1,2 m +
+  ∛(zjedzona objętość w m³); zjada rzeczy mniejsze niż 0,6 R i lżejsze niż 30 R³ kg (przedmioty złomowiska, odłamki,
+  drzewa), nosi w wirze większe — do 1,8 R i 150 R³ kg, najwyżej 3 + 1,5 R naraz — a lewym przyciskiem myszy rzuca
+  najcięższą z nich w cel pod kursorem (pierwsza część budynku na promieniu albo grunt; prędkość 20 + 2 R m/s).
+  Wyrywa drzewa sceny (obiekty `plants/*`), gdy R ≥ 0,22 ich wysokości (drzewo staje się bryłą świata zniszczeń).
+  Trąba to trąba sceny bazowej sterowana przez zachowanie (`stage.tornadoControl` — wir na miarę: rdzeń R, wiatr
+  22 + 4,5 R m/s), więc jej wiatr dostają światy brył sceny: zniszczenie kruszy części budynków (szyby od ~28 m/s, mur
+  ~85 m/s), wiatr niesie przedmioty i gruz. W edytorze widać znacznik miejsca startu, w grze — trąbę. Po „Stop”
+  drzewa i przedmioty wracają. Linia stanu: promień, wiatr, ile zjadła, ile niesie. Gra udostępnia zachowaniom
+  `world.tornadoControl`, `world.camera` i `world.builtOf(id)` (model obiektu — drzewa); zachowanie z `view: { dist,
+  height }` ustawia kamerę za graczem na starcie (`js/engine/play.js`). Szybki przedmiot (od 7 m/s — rzucony, niesiony
+  wiatrem) uderza w części budynków (`bodies-link.js` → DestructKit `collide`). Gotowa scena: **Tornado nad Warszawą**.
 - Nowe zachowanie: plik w `js/behaviors/<środowisko>/` (fizyka, bez sceny) i adapter tutaj.
 
 ## API sceny (`api.js`)

@@ -234,7 +234,7 @@ function engineMap() {
     ["Network", t("scene state, events (WebRTC, Supabase…)", "stan sceny, zdarzenia (WebRTC, Supabase…)"), "plan"],
     ["Save/Load", t("scene as JSON: file and the browser; player's settings (graphics, controls); game state: slots, autosave, F5 / F9", "scena jako JSON: plik i przeglądarka; ustawienia gracza (grafika, sterowanie); stan gry: sloty, zapis automatyczny, F5 / F9"), "on"],
     ["Jobs/Workers", t("physics in its own thread: debris of buildings, sheet-metal deformation; AI and terrain generation: planned", "fizyka we własnym wątku: odłamki budynków, deformacja blachy; AI i generowanie terenu: w planie"), "part"],
-    [t("Editor + API for AI", "Edytor + API dla AI"), t("hierarchy, properties, ▶ Play, console, ready scenes (Harbour, Tornado and the town, Engine layout); AI builds and plays the scene through the API", "hierarchia, właściwości, ▶ Graj, konsola, gotowe sceny (Port, Tornado z miastem, Układ silnika); AI buduje i gra scenę przez API")],
+    [t("Editor + API for AI", "Edytor + API dla AI"), t("hierarchy, properties, ▶ Play, console, ready scenes (Harbour, Tornado over Warsaw, Engine layout); AI builds and plays the scene through the API", "hierarchia, właściwości, ▶ Graj, konsola, gotowe sceny (Port, Tornado nad Warszawą, Układ silnika); AI buduje i gra scenę przez API")],
     [t("Doctors", "Lekarze"), t("model doctor (one model), scene doctor (the whole scene)", "doktor modeli (jeden model), lekarz sceny (cała scena)")]]
     .forEach(([a, b, st]) => mods.appendChild(node("emMod", a, b, st)));
   m.appendChild(mods);

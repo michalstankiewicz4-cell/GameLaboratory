@@ -3,6 +3,25 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.141.0 · edytor sceny 0.67.0 — 2026-12-02 (trąba gracza, Tornado nad Warszawą)
+
+### Nowe
+- **Trąba gracza** z gry Tornado.io jako zachowanie silnika (`js/behaviors/land/tornado-player.js`, w scenie
+  `js/scene/tornado.js`, prefabrykat `weather/tornado`, nowa rodzina Pogoda): rośnie od zjadania (R = 1,2 m +
+  ∛objętości), zjada drobiazgi, nosi cięższe rzeczy w wirze, lewym przyciskiem myszy rzuca najcięższą w cel pod
+  kursorem, wyrywa drzewa sceny; wiatr trąby (trąba sceny bazowej, `stage.tornadoControl`) kruszy budynki z części.
+  Ruch W A S D względem kamery; zapis gry zapisuje jej stan. Sygnały dla reguł: `moving`, `holding`.
+- Gotowa scena **Tornado nad Warszawą** (zastępuje „Tornado z miastem”): wioska z domami z części, drzewami i śmieciami,
+  Pałac Kultury i wieżowce z laboratorium miasta w układzie z Tornado.io; trąba gracza startuje na zachód od wioski.
+- Zderzenia: szybki przedmiot złomowiska (od 7 m/s — rzucony, niesiony wiatrem) uderza w części budynków i je niszczy
+  albo się odbija (`bodies-link.js` → DestructKit `collide`, nowe w API świata zniszczeń).
+- Gra: zachowania dostają `world.tornadoControl`, `world.camera`, `world.builtOf(id)`; zachowanie z `view` ustawia
+  kamerę za graczem na starcie. Klawiszologia: ▶ Graj — trąba gracza.
+
+### Poprawki
+- `bodies-link.js`: prostopadłościan odłamka liczony z narożników `Float32Array` (wcześniej czytał je jak wektory —
+  wymiary wychodziły NaN i odłamki nie zderzały się z przedmiotami).
+
 ## Program 0.140.0 · edytor sceny 0.66.0 · laboratorium UI gry 1.9.0 — 2026-12-02 (zapis stanu gry)
 
 ### Nowe

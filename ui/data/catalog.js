@@ -80,12 +80,12 @@ window.GameLabCatalog =
       "img": "assets/scenes/harbour.jpg"
     },
     {
-      "id": "tornadoTown",
-      "name": "Tornado over the town",
-      "namePl": "Tornado z miastem",
-      "desc": "A tornado over a town: the houses break the way they are built.",
-      "descPl": "Tornado nad miastem: domy pękają tak, jak są zbudowane.",
-      "img": "assets/scenes/tornado-town.jpg"
+      "id": "tornadoWarsaw",
+      "name": "Tornado over Warsaw",
+      "namePl": "Tornado nad Warszawą",
+      "desc": "You are a small tornado: eat litter to grow, carry barrels and tyres, throw them at houses, tear out trees — and when you are big, bring down the Palace of Culture and the skyscrapers.",
+      "descPl": "Jesteś małą trąbą: zjadasz śmieci i rośniesz, nosisz beczki i opony, rzucasz nimi w domy, wyrywasz drzewa — a gdy urośniesz, kruszysz Pałac Kultury i wieżowce.",
+      "img": "assets/scenes/tornado-warsaw.jpg"
     },
     {
       "id": "engine",

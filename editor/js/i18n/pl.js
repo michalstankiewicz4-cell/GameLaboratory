@@ -20,7 +20,7 @@
   'bar.open': 'Otwórz plik', 'bar.open.tip': 'Otwórz scenę z pliku JSON',
   'bar.scenes': 'Sceny…', 'bar.scenes.tip': 'Otwórz gotową scenę (zastępuje obecną, jak otwarcie pliku)',
   'scenes.harbour': 'Port (testowa)',
-  'scenes.tornadoTown': 'Tornado z miastem',
+  'scenes.tornadoWarsaw': 'Tornado nad Warszawą',
   'scenes.engine': 'Układ silnika',
   'scenes.workshop': 'Warsztat',
   'scenes.tiledRoom': 'Pokój z kafelkami i wodą',

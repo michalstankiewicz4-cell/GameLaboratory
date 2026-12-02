@@ -261,6 +261,8 @@ export function createPlay(store, world, controls, actions, events) {
       get gravity() { return world.stage.gravity; }, get airDensity() { return world.stage.airDensity; },   // lądowanie: prawa planety
       get sunDir() { return world.stage.sunDir; }, get cameraPos() { return world.camera.position; },
       windAt: (x, y, z, out) => world.stage.windAt(x, y, z, out),   // wiatr trąby powietrznej / tornada (pogoda sceny)
+      // trąba gracza (js/scene/tornado.js): trąba sceny bazowej sterowana przez zachowanie; kamera; modele obiektów (drzewa)
+      get tornadoControl() { return world.stage.tornadoControl; }, get camera() { return world.camera; }, builtOf: (id) => world.built.get(id),
       // złomowisko: wspólny świat przedmiotów (land/items.js) — przedmioty, maszyny, przeładowarka; liczony w frame()
       get items() { return items || (items = createItems({ ground: { height: (x, z) => { const h = world.stage.terrainAt(x, z); return h == null ? 0 : h; } }, wind: (x, y, z, out) => world.stage.windAt(x, y, z, out) })); },
       // budynki z części: wspólny świat zniszczeń sceny (js/scene/destruct.js) — tornado z pogody je niszczy; liczony w frame()
@@ -281,6 +283,12 @@ export function createPlay(store, world, controls, actions, events) {
     if (BEHAVIORS[me.id].firstPerson && me.run.camera) {   // kamera w oczach: orbita stoi, jej cel tuż przed oczami
       const o = controls.orbit; look = { pos: world.camera.position.clone(), target: o.target.clone(), maxPolar: o.maxPolarAngle, minDist: o.minDistance, damping: o.enableDamping };
       o.enabled = false; o.enableDamping = false; o.maxPolarAngle = Math.PI; o.minDistance = 0; lookX = lookY = 0;
+    }
+    const view = BEHAVIORS[me.id].view;   // kamera na starcie: za graczem (zachowanie z view: { dist, height }, np. trąba gracza)
+    if (view && !look) {
+      const o = controls.orbit, p = me.b.root.position, d = world.camera.position.clone().sub(o.target); d.y = 0;
+      if (d.lengthSq() < 1e-6) d.set(0, 0, 1);
+      d.normalize().multiplyScalar(view.dist); o.target.copy(p); world.camera.position.copy(p).add(d); world.camera.position.y += view.height;
     }
     last = me.b.root.position.clone(); hudT = 4;   // przez pierwsze sekundy linia stanu pokazuje klawisze
     controls.setPlaying(true); document.body.classList.add('playing');

@@ -10,6 +10,7 @@
 //   hit(point, J, { radius })                           uderzenie: punkt [Vector3], impuls [Vector3, N·s]
 //   windDamage(x, z, R, speedAt(x, y, z), dt)           wiatr niszczy części w promieniu R (szyby pierwsze)
 //   tornadoDamage(T, windAt(x, y, z, out), dt)         trąba T { x, z, rc }: windDamage w promieniu 3 rdzeni i budzenie gruzu
+//   collide(bryła { p, v, m, r, kind })                szybka bryła spoza świata (przedmiot) uderza w część: niszczy albo odbija się
 //   update(dt, { sync })                                fizyka, zderzenia, statyka, rysowanie
 //   opts.physicsWorker: adres modułu środowiska (ground, wind) — krok brył w osobnym wątku (physics-link.js,
 //     physics-worker.js), wyniki w następnej klatce; env.windState — stan wiatru wysyłany do wątku (same liczby). Bez
@@ -310,7 +311,7 @@ export function createWorld(scene, opts = {}) {
   }
 
   return {
-    save, load, addHouse, addObject, hit: I.hit, windDamage: I.windDamage, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
+    save, load, addHouse, addObject, hit: I.hit, windDamage: I.windDamage, collide: I.collide, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
     bodies, buildings, env, batches, wake,
     set maxFragments(n) { maxFrag = n; },
     onBreak(f) { listeners.break.push(f); }, onReveal(f) { listeners.reveal.push(f); }, reveal, setChar, onFragment(f) { listeners.frag.push(f); },

@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.67.0 — 2026-12-02
+
+### Nowe
+- Gotowa scena **Tornado nad Warszawą** (lista Sceny…, zastępuje „Tornado z miastem”): gracz jest trąbą (obiekt
+  `weather/tornado`, zachowanie `tornado` — rośnie od zjadania, nosi i rzuca, kruszy domy i wieżowce); na liście
+  prefabrykatów nowa rodzina **Pogoda** (trąba gracza).
+
 ## 0.66.0 — 2026-12-02
 
 ### Nowe

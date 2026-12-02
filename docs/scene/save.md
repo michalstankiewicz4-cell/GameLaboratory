@@ -61,6 +61,7 @@ i odtwarza go w miejscu. Fizyka zostaje prawdziwa: wczytanie ustawia stan symula
 | przedmiot | — (w `worlds.items`) |
 | maszyna złomowiska | zgniatarki: stan prasy i drzwi, licznik; piec na papier: liczniki; piec indukcyjny: zasilanie, przechył, kąpiel (objętość, skład); linia odlewnicza: metal w formach, położenie form, krople w rynnie, rozdzielacz |
 | zniszczenie | — (w `worlds.destruct`) |
+| trąba gracza | położenie i prędkość, zjedzona objętość (promień), liczniki, przedmioty w wirze (indeksy świata przedmiotów), zjedzone drzewa; odłamki i drzewa w wirze po wczytaniu spadają (drzewa wyrwane, ale niezjedzone — stoją) |
 | mechanika (układ silnika) | fizyka napędu (kąty i prędkości elementów, faza i poślizg połączeń), urządzenia instalacji (wyłączniki, przyciski, grzybek, przełącznik, potencjometr, falownik), stycznik i napięcia obwodu |
 | maszyna Warsztatu | napęd (kąt i prędkość silnika), styczniki, urządzenia (`api.save()`), poziomy w zbiornikach i wiadrach, obroty pomp, źródła światła, zawory, „Uruchom” |
 
@@ -135,6 +136,7 @@ zapisu — część stanu pominięta”, dziennik — co pominięto.
 - `js/engine/play.js` — `save(slot)`, `restore(slot | zapis)`, `saves()`, zapis automatyczny, F5 / F9, akcje UI gry;
   `js/engine/game.js` — to samo w `window.game`.
 - Zachowania — `save()` / `load()` w `js/scene/behaviors.js`, `js/scene/mechanics.js`, `js/scene/workshop.js`,
-  `js/behaviors/land/grapple.js`, `machines/machines.js`, `mech/physics.js`, `mech/workshop/*.js`, `destruct/world.js`.
+  `js/behaviors/land/grapple.js`, `machines/machines.js`, `mech/physics.js`, `mech/workshop/*.js`, `destruct/world.js`,
+  `tornado-player.js`.
 - `js/gameui/` — akcje `save:` / `load:` / `continue`, gotowy ekran `saves` (`STD_SCREENS`, `screens.js`).
 - Edytor — okno Reguły, sekcja „Zapis gry” (`editor/js/ui/rules-panel.js`); API — `js/scene/api.js`.

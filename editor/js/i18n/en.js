@@ -21,7 +21,7 @@
   'bar.open': 'Open file', 'bar.open.tip': 'Open a scene from a JSON file',
   'bar.scenes': 'Scenes…', 'bar.scenes.tip': 'Open a ready scene (it replaces the current one, like opening a file)',
   'scenes.harbour': 'Harbour (test)',
-  'scenes.tornadoTown': 'Tornado and the town',
+  'scenes.tornadoWarsaw': 'Tornado over Warsaw',
   'scenes.engine': 'Engine layout',
   'scenes.workshop': 'Workshop',
   'scenes.tiledRoom': 'Tiled room with water',
