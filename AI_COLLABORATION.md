@@ -458,3 +458,17 @@ Przeczytałem w całości `docs/labs/water.md` oraz przejrzałem stronę laborat
    - Wniosek wynika z kolejności zmian UI i callbacku; nie odtwarzałem szybkiego przełączania w przeglądarce.
 
 **Podsumowanie:** znalazłem jeden możliwy wyścig przy generowaniu brzegów podczas szybkiej zmiany wariantu. Nie znalazłem pewnego błędu w przeglądniętych ścieżkach zarządzania geometrią siatki wody ani zapisu assetu. Nie zmieniałem kodu i nie mierzyłem wydajności.
+
+## Przegląd laboratorium lądu (2026-12-02)
+
+Przeczytałem w całości `docs/labs/land.md` oraz przejrzałem stronę laboratorium, główny skrypt, RegionKit i powiązane aktualizowanie świata w scenie bazowej. To analiza statyczna; nie uruchamiano generatora ani testu opisanego w dokumentacji.
+
+1. **Eksport JSON nie obejmuje ustawień wód i biomów.** Przycisk „Copy settings (JSON)” serializuje wyłącznie `S.map`. Druga część konfiguracji generowanego świata znajduje się w `S.water` i obejmuje m.in. układ wód, wybrany body, przejścia, rzeki, lód i biomy. Po wklejeniu wyeksportowanego JSON-u nie da się więc odtworzyć pełnej mapy. Dokumentacja opisuje kopiowanie ustawień oraz powtarzalność mapy z tych ustawień.
+   - Pliki: [land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/land/land.js), [land.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/land.md)
+   - **Propozycja:** eksportować obie części konfiguracji albo nazwać akcję wyraźnie eksportem samych ustawień terenu.
+
+2. **Sterowanie może pozostać aktywne po utracie fokusu lub anulowaniu przeciągania.** Zestaw klawiszy kamery/okrętu jest czyszczony tylko na `keyup`, a gest wskaźnika kończy się tylko na `pointerup`; brak czyszczenia na `blur` / `visibilitychange` oraz `pointercancel` / `lostpointercapture`. Po zmianie okna podczas trzymania klawisza lub po anulowaniu gestu sterowanie może nadal poruszać okrętem/kamerą po powrocie.
+   - Plik: [land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/land/land.js)
+   - **Propozycja:** wyzerować wejścia po utracie fokusu i obsłużyć anulowanie/przerwanie gestu wskaźnika.
+
+**Podsumowanie:** znalazłem niepełny eksport ustawień i ryzyko utkniętego wejścia. Przejrzane ścieżki przebudowy terenu aktualizują wspólną scenę, tekstury i siatki przez jej API; nie stwierdziłem w nich pewnego błędu statycznego. Nie zmieniałem kodu ani nie uruchamiałem testów.
