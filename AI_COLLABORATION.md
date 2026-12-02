@@ -542,3 +542,17 @@ Przeczytałem w całości `docs/labs/city.md` oraz przejrzałem stronę laborato
    - **Propozycja:** użyć wspólnego czyszczenia gestu dla zwolnienia, anulowania i utraty przechwycenia.
 
 **Podsumowanie:** znalazłem fałszywe potwierdzenie zapisu, przedwczesne rozwiązanie Promise w API budowania przy nakładających się przebudowach oraz niepełne sprzątanie gestu kamery. Przejrzany kod trybu zniszczeń buduje świat od nowa i czyści go przy wyjściu z trybu; nie stwierdziłem tam pewnego błędu statycznego w podstawowym cyklu życia. Nie zmieniałem kodu.
+
+## Przegląd laboratorium ulic (2026-12-02)
+
+Przeczytałem w całości `docs/labs/streets.md` oraz przejrzałem stronę laboratorium, główny skrypt, walidację zapisywanych ustawień, moduł składania próbek, grunt i katalog nawierzchni. To analiza statyczna; nie uruchamiałem opisanej kontroli ani laboratorium.
+
+1. **API dopuszcza nawierzchnie chodnikowe jako nawierzchnię jezdni.** Walidacja pola `road` korzysta ze wszystkich `SURFACES`, w tym wpisów oznaczonych `slab`. Lista w interfejsie celowo je odfiltrowuje. Zatem `StreetsApi.set({ road: 'slabs' })` zostanie zaakceptowane, mimo że wartość nie jest dostępna w kontrolce i nie należy do oferowanego wyboru jezdni.
+   - Pliki: [streets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/streets/streets.js), [surfaces.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/streets/surfaces.js)
+   - **Propozycja:** walidować `road` według tej samej listy co menu (bez `slab`) i zachować pełną listę dla `walk`.
+
+2. **Przeciąganie kamery nie kończy się po anulowaniu wskaźnika.** Stan przeciągania jest czyszczony tylko na `pointerup`; brak `pointercancel` i `lostpointercapture` może zostawić orbitę aktywną po przerwanym geście.
+   - Plik: [streets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/streets/streets.js)
+   - **Propozycja:** użyć wspólnego zakończenia gestu także dla anulowania i utraty przechwycenia.
+
+**Podsumowanie:** znalazłem rozbieżność między walidacją API a wyborem nawierzchni jezdni oraz brak obsługi anulowania gestu kamery. Wczytywanie ustawień jest ograniczone do znanych kluczy, typów i dopuszczalnych zakresów; składanie próbek usuwa poprzednie geometrie i czyści otwory gruntu przed zmianą trasy. Nie zmieniałem kodu.
