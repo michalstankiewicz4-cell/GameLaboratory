@@ -775,3 +775,21 @@ Przeczytałem `docs/labs/caves.md` oraz przejrzałem stronę, CaveKit, zapis/wcz
    - **Propozycja:** ładować znane pola przez normalizator sprawdzający skończoność i zakres według kontrolek, a resztę zastąpić wartościami domyślnymi.
 
 **Podsumowanie:** CaveKit ogranicza liczbę próbek siatki dla poprawnych parametrów, a kamera FreeCam czyści klawisze przy utracie fokusu i kończy gest także na `pointercancel`. Potwierdziłem fałszywe potwierdzenie zapisu i brak walidacji stanu przeglądarki. Nie zmieniałem kodu aplikacji.
+
+## Przegląd laboratorium chemii (2026-12-02)
+
+Przeczytałem `docs/labs/chemistry.md` oraz przejrzałem stronę laboratorium, zapis stanowiska, odtwarzanie mieszanin, sprzęt i publiczne API ChemApi. To analiza statyczna; nie uruchamiałem symulacji ani testów.
+
+1. **Odtwarzanie zapisu stanowiska nie sprawdza jego struktury i liczb.** `restore()` przyjmuje dowolne `D.v`, pozycje i parametry naczyń, a `restoreMix()` kopiuje strefy i ich skład bez walidacji. Uszkodzony lub nieaktualny zapis z brakującymi polami, NaN albo nieznanym gatunkiem może przerwać wczytywanie lub wprowadzić niepoprawne wartości do modelu chemicznego. Dotyczy to zarówno stanu z localStorage, jak i zasobu stanowiska.
+   - Pliki: [chemistry.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/chemistry/chemistry.js), [chemistry.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/chemistry.js)
+   - **Propozycja:** przed odtworzeniem sprawdzać tablice, długości wektorów, identyfikatory, skończoność i zakres wartości; odrzucić wadliwy element albo cały zapis z komunikatem.
+
+2. **Przeciąganie stołu nie sprząta stanu po anulowaniu wskaźnika.** Laboratorium ustawia przechwycenie w `pointerdown` i zeruje `drag` wyłącznie w obsłudze `pointerup`. Nie ma obsługi `pointercancel` ani `lostpointercapture`; przerwany gest może zostawić aktywny stan przeciągania i sprawić, że kolejne ruchy myszy nadal zmieniają pozycję obiektu lub kamerę.
+   - Plik: [chemistry.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/chemistry/chemistry.js)
+   - **Propozycja:** zakończyć gest i zwolnić przechwycenie wspólną funkcją obsługi `pointerup`, `pointercancel` oraz `lostpointercapture`.
+
+**Podsumowanie:** zapis nazwany poprawnie sprawdza wynik `saveAsset()`, a dokumentacja zgadza się z udokumentowanym przepływem laboratorium. Potwierdziłem dwa ryzyka w odtwarzaniu niezaufanych danych i sprzątaniu przerwanego gestu. Nie zmieniałem kodu aplikacji.
+
+## Korekta oszacowania pamięci laboratorium bloków (2026-12-02)
+
+W poprzednim wpisie błędnie opisałem rozmiary tablic i zawyżyłem sumę. Dla siatki 800³ komórek wymienione bufory zajmują około 16 bajtów na komórkę: `Float32Array` pola (4 B), `Int32Array` indeksów (4 B), `Int16Array` głębokości (2 B), kolejka `Int32Array` (4 B) oraz dwie tablice `Uint8Array` (łącznie 2 B). To około 8,2 GB przed dodatkowymi tablicami JavaScript i geometrią, a nie ponad 17 GB. Ryzyko wyczerpania pamięci pozostaje, ale poprawne oszacowanie jest niższe.
