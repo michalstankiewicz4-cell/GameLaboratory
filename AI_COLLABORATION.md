@@ -403,3 +403,18 @@ Przeczytałem w całości `docs/labs/systems.md` oraz przejrzałem kod laborator
    - **Propozycja:** walidować format, zakresy, liczbę środków (1–3), referencje do BodyKit i pola orbit/księżyców przed przypisaniem `state.system`; błąd powinien być pokazany użytkownikowi bez usuwania poprzedniego, poprawnego układu.
 
 **Podsumowanie:** znalazłem jeden konkretny brak walidacji na granicy API/wczytywania, który może przerwać budowę dla niepoprawnego JSON-u. Pozostałe przejrzane ścieżki przebudowy i zasobów mają jawne sprzątanie (`handle.dispose()`, `disposeBody()`). Nie wprowadzałem zmian w kodzie ani nie testowałem dynamicznie.
+
+## Przegląd laboratorium skali (2026-12-02)
+
+Przeczytałem w całości `docs/labs/scale.md` oraz przejrzałem stronę laboratorium, skrypt, źródła danych i funkcje zwalniania modeli BodyKit/ShipKit. To przegląd statyczny; nie uruchamiano strony ani nie wykonywano pomiarów.
+
+1. **Przerwany gest przeciągania może zostawić aktywny stan kamery.** Skrypt ustawia `drag` i przechwytuje wskaźnik na `pointerdown`, ale czyści `drag` wyłącznie na `pointerup`. Nie obsługuje `pointercancel` ani `lostpointercapture`; po anulowaniu gestu kolejne zdarzenie `pointermove` może nadal przesuwać widok według starego punktu początkowego.
+   - Plik: [scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/scale/scale.js)
+   - **Propozycja:** kończyć gest w jednym handlerze podpiętym do `pointerup`, `pointercancel` i `lostpointercapture`.
+   - Wniosek wynika z obsługi zdarzeń w kodzie; nie odtwarzałem anulowania wskaźnika w przeglądarce.
+
+2. **Dokumentacja skali zawiera nieaktualne ścieżki do danych.** `docs/labs/scale.md` opisuje dane ciał jako pochodzące z `world/solarSystem.js` i wskazuje m.in. `config.js` oraz `bodies/comet.js`. Laboratorium importuje obecnie `js/envs/space/solar-system.js`, `js/envs/space/config.js` i `js/envs/space/comet.js`. Same dane nadal pochodzą ze źródeł projektu, ale odnośniki utrudniają znalezienie aktualnych plików.
+   - Pliki: [scale.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/scale.md), [scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/scale/scale.js), [solar-system.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/envs/space/solar-system.js)
+   - **Propozycja:** zaktualizować ścieżki w dokumencie i sprawdzić przy okazji pozostałe odnośniki do przeniesionych plików.
+
+**Podsumowanie:** jeden możliwy problem z kończeniem gestu wskaźnika oraz nieaktualne ścieżki w dokumentacji. Nie znalazłem błędu w zwalnianiu modeli przy zmianie detalu: `BodyKit.disposeBody()` usuwa grupę z rodzica i zwalnia geometrie, materiały oraz dodatkowy zasób ciała. Nie zmieniałem kodu laboratorium.
