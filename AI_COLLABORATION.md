@@ -1000,3 +1000,12 @@ Przeczytałem `docs/guides/engine-api.md`, `docs/scene/README.md` i `docs/behavi
    - **Propozycja:** zwracać kopię/niemutowalny widok albo udostępnić kontrolowane metody zmiany sceny, które utrzymują dane i świat w zgodzie.
 
 **Podsumowanie:** podstawowy przepływ `load → start/stop`, prefabrykaty i zachowania są zgodne z dokumentacją. Znalazłem dwa ograniczenia granicy publicznego API: brak metody zwalniania instancji oraz możliwość mutowania sceny przez getter opisany jako tylko do odczytu. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd wspólnego audio sceny (2026-12-02)
+
+Przeczytałem `docs/audio/README.md` oraz przejrzałem mikser, dźwięk sceny, muzykę sceny i adaptery dźwięków zachowań. To analiza statyczna; nie odsłuchiwałem efektów ani nie uruchamiałem gry lub testów.
+
+Nie potwierdziłem nowego błędu w przepływie wspólnego miksera, źródeł przestrzennych, silników zachowań ani muzyki sceny. Pętle dźwiękowe maszyn i przeładowarki zwracają wpisy z poziomem `0` w stanie ciszy, a `createSceneSounds.frame()` aktualizuje ich poziom i pozycję; ich wyciszanie jest więc jawne. Laboratoria dźwięku mają osobne uwagi zapisane wyżej.
+
+**Zakres:** to kontrola statyczna integracji silnika. Nie oceniam jakości brzmienia, zgodności przeglądarek ani zachowania urządzeń audio w praktyce.
