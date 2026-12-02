@@ -152,7 +152,7 @@ view.addEventListener('pointermove', (e) => {
   else { f.data.set(preStroke.data); if (tool === 'line') lineTo(f, startPx[0], startPx[1], x, y, false); else { const [x0, y0] = startPx; for (let xx = Math.min(x0, x); xx <= Math.max(x0, x); xx++) { plot(f, xx, y0); plot(f, xx, y); } for (let yy = Math.min(y0, y); yy <= Math.max(y0, y); yy++) { plot(f, x0, yy); plot(f, x, yy); } } }
   draw();
 });
-view.addEventListener('pointerup', () => { if (painting) { painting = false; afterEdit(); } });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) view.addEventListener(ev, () => { if (painting) { painting = false; afterEdit(); } });
 view.addEventListener('contextmenu', (e) => { if (S.mode === 'draw') e.preventDefault(); });
 function afterEdit() { doc.frames = frames; saveDoc(); drawStatus(); doctor(); draw(); }
 function saveDoc() { try { localStorage.setItem(KEY + '.doc', JSON.stringify(toText())); } catch { /* full or private */ } }

@@ -383,7 +383,7 @@ window.addEventListener("pointermove", (e) => {
   }
 });
 function endDrag() { if (!drag) return; drag = null; controls.enabled = true; document.body.classList.remove("dragging"); }
-window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointerup", endDrag); window.addEventListener("pointercancel", endDrag); window.addEventListener("blur", endDrag);
 window.addEventListener("pointercancel", endDrag);
 
 // ---------- the centre: the distance between two or three bodies ----------

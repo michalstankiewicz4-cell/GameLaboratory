@@ -122,7 +122,7 @@ function attachEdit(v) {
       if (v instanceof PcbView) v.layout(); else v.pos[n.id] = v.place(depth, angle);   // płytka rysuje się od nowa, piksele — co klatkę
     }
   });
-  c.addEventListener('pointerup', () => { if (drag && drag.moved) changed(); drag = null; });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(ev, () => { if (drag && drag.moved) changed(); drag = null; });
 }
 
 function addNode({ depth, angle }) {

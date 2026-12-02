@@ -134,6 +134,7 @@ cv.addEventListener('pointermove', (e) => {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true;
   if (drag.moved) { orbit.rotate(dx, dy); } });
+for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // gest przerwany: bez kliknięcia
 cv.addEventListener('pointerup', (e) => { const click = drag && !drag.moved; drag = null; if (click && e.button === 0 && S.mode === 'deform') deform.click(e); });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY); }, { passive: false });
 

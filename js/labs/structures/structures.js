@@ -263,7 +263,7 @@ function setCams() {
 }
 let drag = null; const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button }; cv.setPointerCapture(e.pointerId); orbit.want = null; });
-cv.addEventListener('pointerup', () => { drag = null; });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;

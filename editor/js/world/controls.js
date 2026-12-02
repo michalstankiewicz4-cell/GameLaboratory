@@ -26,6 +26,7 @@ export function createControls(world, store) {
   // wybór kliknięciem (nie przeciągnięciem)
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null, playing = false;
   renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointercancel', () => { down = null; });   // gest przerwany: bez wyboru
   renderer.domElement.addEventListener('pointerup', (e) => {
     const click = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4 && !gizmo.dragging; down = null;
     if (!click || playing) return;

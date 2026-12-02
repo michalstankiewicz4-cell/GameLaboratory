@@ -75,7 +75,7 @@ export function createJunkWork(scene) {
       for (const [label, cmd] of [['Tilt to pour (R)', 1], ['Tilt back (F)', -1]]) {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
         const off = () => { tilt.tilt(0); b.blur(); };
-        b.addEventListener('pointerdown', () => tilt.tilt(cmd)); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off);
+        b.addEventListener('pointerdown', () => tilt.tilt(cmd)); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
         acts.append(b);
       }
     }

@@ -190,8 +190,8 @@ function build() {
     const r = win.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
     head.setPointerCapture(e.pointerId); win.classList.add("dragging");
     const move = (ev) => { st.x = ev.clientX - dx; st.y = ev.clientY - dy; place(); };
-    const up = () => { head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); win.classList.remove("dragging"); save(); };
-    head.addEventListener("pointermove", move); head.addEventListener("pointerup", up);
+    const up = () => { head.removeEventListener("pointermove", move); for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) head.removeEventListener(ev, up); win.classList.remove("dragging"); save(); };
+    head.addEventListener("pointermove", move); for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) head.addEventListener(ev, up);   // koniec też przy anulowaniu
   });
   addEventListener("resize", () => { if (!win.hidden) place(); });
 }

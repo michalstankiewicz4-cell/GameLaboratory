@@ -171,9 +171,10 @@ function camButtons() { $('cams').replaceChildren(...CAMS[S.mode].map((n) => el(
 const keys = new Set();
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input,select')) return; keys.add(e.code); if (e.code === 'KeyH') document.querySelectorAll('[data-window]').forEach((p) => p.classList.toggle('hidden-panel')); });
 addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear()); document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });   // okno w tle (blur, karta ukryta): klawisze puszczone — keyup mógł nie przyjść
 let drag = null; const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointerup', () => { drag = null; });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if (S.mode === 'landscape') { free.yaw -= dx * 0.004; free.pitch = Math.max(-1.45, Math.min(1.2, free.pitch - dy * 0.004)); }

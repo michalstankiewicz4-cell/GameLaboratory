@@ -120,6 +120,8 @@ cv.addEventListener('pointermove', (e) => {
   }
   if (S.mode === 'build') { hover = pick(); cand = placing && hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); if (cand && !cand.ok) status(T(cand.why, WHYB_EN[cand.why] || cand.why)); else status(''); }
 });
+// gest przerwany: bez stawiania; praca narzędziem kończy się jak po puszczeniu
+for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { const d = drag; drag = null; site.endStroke(); if (d && d.tool) { save(); qty(); } });
 cv.addEventListener('pointerup', (e) => {
   const d = drag; drag = null; site.endStroke(); if (!d || d.tool) { if (d && d.tool) { save(); qty(); } return; }
   if (d.moved) return;

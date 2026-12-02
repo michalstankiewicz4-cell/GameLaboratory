@@ -78,6 +78,7 @@ async function rebuild() {
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.shiftKey && $('biteOn').checked) down = [e.clientX, e.clientY]; });
+for (const ev of ['pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(ev, () => { down = null; });   // gest przerwany: bez gryzienia
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down) return; const click = Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5; down = null; if (!click || !body) return;
   const r = renderer.domElement.getBoundingClientRect();

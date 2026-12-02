@@ -333,7 +333,7 @@ shipSelect.addEventListener("change", () => { state.shipIndex = +shipSelect.valu
   const solid = (o) => o.isMesh && o.visible && !(o.material && (o.material.blending === THREE.AdditiveBlending || Array.isArray(o.material)));
   const label = (name) => name.charAt(0).toUpperCase() + name.slice(1);
   view.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
-  window.addEventListener("pointerup", () => { down = null; });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(ev, () => { down = null; });   // koniec gestu także przy anulowaniu
   view.addEventListener("pointerleave", clear);
   view.addEventListener("pointermove", (e) => {
     if (!state.inspect || state.merge || down || !current) { clear(); return; }   // not while dragging the view

@@ -272,6 +272,7 @@ cv.addEventListener('pointermove', (e) => {
   }
   orbit.yaw -= dx * 0.005; orbit.pitch = Math.max(0.02, Math.min(1.45, orbit.pitch + dy * 0.004));
 });
+for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // gest przerwany: naczynie zostaje, gdzie jest
 cv.addEventListener('pointerup', () => {
   // naczynie upuszczone przy wolnym uchwycie statywu — chwyta je
   const d = drag; drag = null;

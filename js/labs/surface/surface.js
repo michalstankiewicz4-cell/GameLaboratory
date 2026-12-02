@@ -93,6 +93,7 @@ function row(k, v) { const r = document.createElement("div"); r.className = "row
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 let downAt = null;
 view.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; });
+for (const ev of ["pointercancel", "lostpointercapture"]) view.addEventListener(ev, () => { downAt = null; });   // gest przerwany: bez kliknięcia
 view.addEventListener("pointerup", (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   setMouse(e);
@@ -239,7 +240,7 @@ function removeUnderPointer() { const name = G.removeUnderPointer(); if (name) {
 let drag = null;
 view.addEventListener("pointermove", (e) => { setMouse(e); tipAt = [e.clientX, e.clientY]; if (drag) { G.drag(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY]; } });
 view.addEventListener("pointerdown", (e) => { if (state.mode === "ground" && e.button === 2) drag = [e.clientX, e.clientY]; });
-window.addEventListener("pointerup", () => { drag = null; });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
 view.addEventListener("contextmenu", (e) => e.preventDefault());
 view.addEventListener("wheel", (e) => { if (state.mode === "ground") G.zoom(e.deltaY); }, { passive: true });
 window.addEventListener("keydown", (e) => {
@@ -251,6 +252,8 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "Delete") removeUnderPointer();
 });
 window.addEventListener("keyup", (e) => { state.keys[e.code] = false; });
+const releaseKeys = () => { for (const k in state.keys) state.keys[k] = false; };   // okno w tle (blur, karta ukryta): klawisze puszczone — keyup mógł nie przyjść
+window.addEventListener("blur", releaseKeys); document.addEventListener("visibilitychange", () => { if (document.hidden) releaseKeys(); });
 
 // =====================================================================
 // the loop

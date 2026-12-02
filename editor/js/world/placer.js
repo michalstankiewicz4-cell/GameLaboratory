@@ -85,6 +85,7 @@ export function createPlacer(world, store, actions, { t }) {
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerdown', pdown, true);
   el.addEventListener('pointerup', pup, true);
+  el.addEventListener('pointercancel', () => { down = null; }, true);   // gest przerwany: bez stawiania
   el.addEventListener('contextmenu', (e) => { if (cur) e.preventDefault(); });
   addEventListener('keydown', key, true);
   let tAcc = 0;

@@ -239,6 +239,8 @@ window.addEventListener("keydown", (e) => {
   if (["KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code) && state.auto) $("dKeys").click();
 });
 window.addEventListener("keyup", (e) => { state.keys[e.code] = false; });
+const releaseKeys = () => { for (const k in state.keys) state.keys[k] = false; };   // okno w tle (blur, karta ukryta): klawisze puszczone — keyup mógł nie przyjść
+window.addEventListener("blur", releaseKeys); document.addEventListener("visibilitychange", () => { if (document.hidden) releaseKeys(); });
 // the stage's light: the land lab's weather with its world, otherwise the stage's default (afternoon); NIGHT — the
 // sun below the horizon (night sky), the vehicle's lamps on
 function applyLight() {

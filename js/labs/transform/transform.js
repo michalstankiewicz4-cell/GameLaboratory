@@ -154,6 +154,7 @@ for (const [label, t, dist, yaw] of CAMS) $('cams').append(el('button', { type: 
 let drag = null, moved = 0;
 const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button }; moved = 0; cv.setPointerCapture(e.pointerId); orbit.want = null; });
+for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // gest przerwany: bez trafienia
 cv.addEventListener('pointerup', (e) => {
   if (drag && moved < 4 && drag.b === 0) { const r = T.raycast(rayAt(e.clientX, e.clientY)); if (r && ship.visible) hit(r.box, +$('power').value); }
   drag = null;

@@ -112,7 +112,7 @@ window.addEventListener("pointermove", (e) => {
   }
   dirty = true; showSel();
 });
-window.addEventListener("pointerup", () => { if (drag) { drag = null; controls.enabled = true; dirty = true; } });
+for (const ev of ["pointerup", "pointercancel", "blur"]) window.addEventListener(ev, () => { if (drag) { drag = null; controls.enabled = true; dirty = true; } });
 view.addEventListener("wheel", (e) => {
   if (state.mode !== "edit") return;
   const h = pick(e); if (!h || h.kind !== "spine") return;

@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.143.1 · laboratoria · edytor 0.67.1 — 2026-12-02 (przegląd GPT: przerwane gesty i klawisze)
+
+Wersje laboratoriów +0.0.1: sztuka, bloki, materiały budowlane, chemia, miasto, edytor stworów, efekty lądowe, filtry,
+wnętrza, przedmioty, ląd, wygląd, materiały, mechanika, Pixel Studio, rośliny, skały, skala, efekty dźwiękowe, ulice,
+budowle, powierzchnia, układy, transformator, drzewka, pojazdy (ląd, kosmos, woda), woda; doktor modeli 1.14.4.
+
+### Poprawki
+- Gest myszą / dotykiem kończy się także przy `pointercancel` i utracie przechwycenia (`lostpointercapture`): kamera
+  nie jedzie dalej, przeciągany element puszcza się, bez przypadkowego kliknięcia (stawianie cegły, gryzienie bryły,
+  trafienie w transformatorze, wybór w edytorze). Konsola: przeciąganie okna też kończy się przy anulowaniu.
+- Mechanika, Warsztat: przerwany gest puszcza trzymany przycisk i kończy przeciąganie części (`cancelPointer`).
+- Budowle (złomowisko): przycisk przechyłu tygla puszcza się przy anulowaniu.
+- Klawisze sterowania puszczone, gdy okno traci fokus albo karta się chowa (pojazdy wodne i lądowe, powierzchnia,
+  ląd, rośliny); układy i edytor stworów kończą przeciąganie także przy `blur`.
+
 ## Laboratoria — 2026-12-02 (przegląd GPT: zapis zgłaszał sukces mimo błędu)
 
 Jaskinie 1.3.6, rośliny 1.8.6, efekty 1.4.8, drzewka 1.1.4, bloki 1.2.6, układy 1.5.7, sztuka 1.3.6, miasto 1.3.14,

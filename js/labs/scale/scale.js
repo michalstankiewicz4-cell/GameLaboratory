@@ -288,7 +288,7 @@ canvas.addEventListener("pointermove", function(e){
   view.cy = drag.cy + (e.clientY - drag.y) * view.unitsPerPx;
   applyView();
 });
-canvas.addEventListener("pointerup", function(){ drag = null; });
+for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(ev, function(){ drag = null; });
 canvas.addEventListener("dblclick", function(e){
   const wx = camera.left + e.clientX * view.unitsPerPx;
   const it = items.find(function(i){ return Math.abs(wx - i.x) <= i.extent; });

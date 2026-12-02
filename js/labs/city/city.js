@@ -277,6 +277,7 @@ cv.addEventListener('pointermove', (e) => {
     orbit.target.x += (-dx * c - dy * s) * k; orbit.target.z += (dx * s - dy * c) * k;
   } else { orbit.rotate(dx, dy); }
 });
+for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // gest przerwany: bez kliknięcia
 cv.addEventListener('pointerup', (e) => {
   const click = drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5 && drag.b === 0;
   drag = null;

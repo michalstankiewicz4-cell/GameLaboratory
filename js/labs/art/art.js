@@ -132,6 +132,7 @@ let drag = null;
 let down = null;
 view.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; down = [e.clientX, e.clientY]; drag = [e.clientX - ox, e.clientY - oy]; view.setPointerCapture(e.pointerId); view.classList.add('grab'); });
 view.addEventListener('pointermove', (e) => { if (!drag) return; if (is3d()) { const dx = e.clientX - ox - drag[0], dy = e.clientY - oy - drag[1]; drag = [e.clientX - ox, e.clientY - oy]; window.ArtExam.orbit(-dx * 0.008, dy * 0.006, 1); show3dSoon(); return; } ox = e.clientX - drag[0]; oy = e.clientY - drag[1]; autoFit = false; place(); });
+for (const ev of ['pointercancel', 'lostpointercapture']) view.addEventListener(ev, () => { drag = null; down = null; view.classList.remove('grab'); });   // gest przerwany: bez kliknięcia
 view.addEventListener('pointerup', (e) => {
   drag = null; view.classList.remove('grab');
   if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4) { const r = view.getBoundingClientRect(); clickAt((e.clientX - r.left - ox) / zoom, (e.clientY - r.top - oy) / zoom); }

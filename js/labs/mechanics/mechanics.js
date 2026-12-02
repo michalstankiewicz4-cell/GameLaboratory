@@ -186,8 +186,8 @@ cv.addEventListener('pointermove', (e) => {
   if (ctl) { ctl.api.drag(ctl.name, e.clientY - ctl.y, e.clientX - ctl.x); ctl.y = e.clientY; ctl.x = e.clientX; return; }   // trzeci argument: ruch w poziomie (np. obrót lustra)
   if (!drag) { cv.classList.toggle('grab', !!controlAt(e)); return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true; if (drag.moved) { orbit.rotate(dx, dy); } });
 // przerwany gest (pointercancel — np. dotyk, utrata przechwycenia, okno w tle): sterowanie zawsze puszczone
-function endPointer() { if (ctl) { ctl.api.release(ctl.name); ctl = null; stats(); } drag = null; }
-cv.addEventListener('pointercancel', endPointer); cv.addEventListener('lostpointercapture', () => { if (ctl) endPointer(); }); addEventListener('blur', endPointer);
+function endPointer() { if (ctl) { ctl.api.release(ctl.name); ctl = null; stats(); } drag = null; if (WS && WS.cancelPointer) WS.cancelPointer(); }
+cv.addEventListener('pointercancel', endPointer); cv.addEventListener('lostpointercapture', () => { if (ctl || S.mode === 'workshop') endPointer(); }); addEventListener('blur', endPointer);
 cv.addEventListener('pointerup', (e) => { if (S.mode === 'workshop' && WS.onPointer('up', e)) { drag = null; return; } if (ctl) { ctl.api.release(ctl.name); ctl = null; stats(); return; } const click = drag && !drag.moved; drag = null; if (click && e.button === 0 && S.mode !== 'items') pick(e); });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY); }, { passive: false });
 orbit.watchKeys();   // W A S D (js/labs/shared/orbit.js)

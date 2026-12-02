@@ -76,7 +76,7 @@ const orbit = { target: new THREE.Vector3(), dist: 100, yaw: 0.9, pitch: 0.35 };
 let drag = null;
 const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button }; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointerup', () => { drag = null; });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return;

@@ -3,6 +3,11 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.67.1 — 2026-12-02
+
+### Poprawki
+- Wybór kliknięciem i stawianie modułu (placer) nie zadziałają po przerwanym geście (`pointercancel`).
+
 ## 0.67.0 — 2026-12-02
 
 ### Nowe

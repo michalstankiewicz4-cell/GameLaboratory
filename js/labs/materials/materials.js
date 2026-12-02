@@ -169,7 +169,7 @@ const orbit = createOrbit({ yaw: 0.7, pitch: 0.22, dist: 5.2, target: new THREE.
 let drag = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; renderer.domElement.setPointerCapture(e.pointerId); });
 renderer.domElement.addEventListener('pointermove', (e) => { if (!drag) return; orbit.rotate((e.clientX - drag[0]), (e.clientY - drag[1])); drag = [e.clientX, e.clientY]; });
-renderer.domElement.addEventListener('pointerup', () => { drag = null; });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
 renderer.domElement.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY); }, { passive: false });
 
 /* ---------------- dla AI ---------------- */
