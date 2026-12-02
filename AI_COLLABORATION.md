@@ -727,3 +727,20 @@ Przeczytałem w całości `docs/labs/zombies.md` i przejrzałem stronę, zapis s
    - **Propozycja:** połączyć tylko znane pola ze sprawdzonymi wartościami i zakresami, a pozostałe zastąpić domyślnymi.
 
 **Podsumowanie:** dokumentacja opisuje przepływ renderowania i format Unity, a kod renderuje klatki asynchronicznie i anuluje starsze zadania w podglądzie. Potwierdziłem rozjazd JSON z nieaktualnymi klatkami, brak sprzątania stanu przy błędzie ZIP-a oraz brak walidacji zapisanego stanu. Nie zmieniałem kodu aplikacji.
+## Przegląd Laboratorium sztuki (2026-12-02)
+
+Przeczytałem `docs/labs/art.md` oraz powiązane dokumenty banknotów, monet, rękopisów, marmuru i znaczków. Przejrzałem także ArtKit, stronę laboratorium i wspólny silnik ekspertyzy rzeźb. To analiza statyczna; nie uruchamiałem obrazów ani testów.
+
+1. **Rzeźby z poprzedniej ekspertyzy są odłączane bez zwalniania zasobów.** `build3Scene()` usuwa poprzednie popiersia, postumenty i etykiety ze sceny, po czym tworzy nowe geometrie, materiały i tekstury. Poprzednie zasoby nie są zwalniane; kolejne zmiany egzemplarza, profilu lub zdrad mogą kumulować zasoby WebGL.
+   - Pliki: [sculpture3d.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/exam/sculpture3d.js), [marble.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/exam/marble.js)
+   - **Propozycja:** dodać kontrolowane `dispose()` dla zasobów należących do poprzedniego zestawu popiersi, z osobnym uwzględnieniem tekstur i współdzielonych materiałów.
+
+2. **Przeciąganie płótna nie kończy się po anulowaniu wskaźnika.** Podgląd ustawia przechwycenie wskaźnika, ale czyści `drag` i `down` tylko przy `pointerup`. Brak `pointercancel` i `lostpointercapture` może pozostawić stan przeciągania po przerwanym geście; w trybie 3D może to też utrudnić dalszą obsługę obrotu.
+   - Plik: [art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/art/art.js)
+   - **Propozycja:** wspólną funkcją kończyć gest na `pointerup`, `pointercancel` i `lostpointercapture`.
+
+3. **Normalizacja specyfikacji nie sprawdza części wartości liczbowych.** `normalize()` ogranicza rozmiar, proporcje, ziarno, rozmiar pociągnięcia i detal, ale bez kontroli pozostawia m.in. `relief`, `light`, `varnish`, `cracks` i `age`; nie waliduje też zakresów parametrów konwersji. API, wklejony JSON i zapis przeglądarki mogą więc dostarczyć nieliczbowe lub skrajne wartości. Na przykład nieliczbowe `light` daje NaN przy wyliczaniu oświetlenia, a wartości spoza zakresu prowadzą do nieprzewidywalnego efektu.
+   - Plik: [artkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/artkit.js)
+   - **Propozycja:** walidować typ, skończoność i zakres tych pól oraz parametrów konwersji, zanim rozpocznie się render.
+
+**Podsumowanie:** podstawowy potok ArtKit i przełączanie trybów są spójne z dokumentacją; moduły ekspertyzy ładowane są dopiero przy wejściu do Examine. Potwierdziłem ryzyko kumulowania zasobów 3D, brak sprzątania gestu po anulowaniu oraz lukę walidacji specyfikacji. Nie zmieniałem kodu aplikacji.
