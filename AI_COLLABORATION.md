@@ -1066,3 +1066,14 @@ Przeczytałem `docs/scene/save.md` oraz przejrzałem normalizator zapisu, odtwar
    - **Propozycja:** wymagać dla obu wektorów dokładnie trzech skończonych liczb; jeśli zapis ich nie spełnia, pominąć kamerę lub odrzucić zapis czytelnym błędem.
 
 **Podsumowanie:** zapis sceny, reguł, zachowań i slotów jest opisany w dokumentacji i ma wspólny format JSON. Potwierdziłem, że wektor kamery importowanego zapisu nie przechodzi pełnej walidacji przed odtworzeniem. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd formatu sceny i API sceny (2026-12-02)
+
+Przeczytałem opis formatu w `docs/scene/README.md` oraz przejrzałem normalizator scen i polecenie API `load`. To analiza statyczna; nie uruchamiałem edytora ani testów.
+
+1. **Normalizator scen pomija numer wersji.** Format sceny zawiera `version`, a dokumentacja mówi, że zmiana formatu podnosi `VERSION` i że `normalize()` przenosi starsze sceny. Obecna implementacja sprawdza jedynie `format`, po czym buduje wynik z bieżącym numerem wersji. Scena z przyszłą wersją zostanie więc przyjęta bez ostrzeżenia, a pola, których obecny normalizator nie zna, zostaną pominięte. Dotyczy to zarówno wczytywania sceny, jak i polecenia API `load`, które wywołuje `normalize()`.
+   - Pliki: [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js), [api.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js), [dokumentacja sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/scene/README.md)
+   - **Propozycja:** odrzucać wersje nowsze niż obsługiwana, a dla starszych wersji jawnie utrzymywać migracje; jeśli kompatybilność wsteczna opiera się wyłącznie na polach opcjonalnych, opisać ten kontrakt i nadal chronić przed wersją przyszłą.
+
+**Podsumowanie:** podstawowe polecenia API sceny przekazują modyfikacje do magazynu danych i sprawdzają typy większości argumentów. Potwierdziłem, że numer wersji formatu nie jest używany przy normalizacji ani wczytywaniu sceny. Nie zmieniałem kodu aplikacji.
