@@ -447,3 +447,14 @@ Przeczytałem w całości `docs/labs/surface.md` oraz przejrzałem stronę labor
    - **Propozycja:** czyścić klawisze po utracie fokusu/ukryciu strony i kończyć gest w handlerze obsługującym także anulowanie oraz utratę przechwycenia.
 
 **Podsumowanie:** znalazłem ryzyko nieanulowanego przejścia między orbitą a powierzchnią, nieaktualny stan przycisku lądowania po zmianie planety oraz brak resetu części wejść po ich przerwaniu. Nie zmieniałem kodu. Wspólny dokument obejmuje również osobne laboratorium budynków BaseKit, które zostało już opisane w poprzedniej sekcji.
+
+## Przegląd laboratorium wody (2026-12-02)
+
+Przeczytałem w całości `docs/labs/water.md` oraz przejrzałem stronę laboratorium, główny skrypt i powiązane funkcje WaterKit, FoamKit oraz budowy brzegów w LandKit. To analiza statyczna; nie uruchamiano laboratorium ani pomiarów.
+
+1. **Opóźniona przebudowa brzegu może nadpisać późniejszy wybór „otwarty ocean”.** Przy wyborze body z brzegami `shore()` ustawia timer i po opóźnieniu generuje kanał. Gdy w tym czasie użytkownik przełączy wariant na body bez brzegu, gałąź bez brzegów ukrywa aktualny teren i ustawia otwartą wodę, ale nie czyści `v.bankTimer`. Oczekujący callback nadal może utworzyć teren i ustawić go jako widoczny, mimo że wybrane body nie ma brzegu. Podobny brak unieważnienia może dotyczyć już rozpoczętego asynchronicznego generowania.
+   - Pliki: [water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/water/water.js), [landkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/envs/land/landkit.js)
+   - **Propozycja:** czyścić timer w ścieżce bez brzegu i sprawdzać klucz/generację żądania po każdym `await`, zanim wynik zostanie zastosowany.
+   - Wniosek wynika z kolejności zmian UI i callbacku; nie odtwarzałem szybkiego przełączania w przeglądarce.
+
+**Podsumowanie:** znalazłem jeden możliwy wyścig przy generowaniu brzegów podczas szybkiej zmiany wariantu. Nie znalazłem pewnego błędu w przeglądniętych ścieżkach zarządzania geometrią siatki wody ani zapisu assetu. Nie zmieniałem kodu i nie mierzyłem wydajności.
