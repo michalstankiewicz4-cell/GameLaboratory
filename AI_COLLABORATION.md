@@ -915,3 +915,20 @@ Przeczytałem `docs/labs/sound.md`, `sound-effects.md`, `sound-speech.md` oraz `
    - **Propozycja:** przed ograniczaniem zakresu sprawdzać `Number.isFinite()` i podstawiać wartość domyślną; zastosować to też do interwałów i poziomów warstw.
 
 **Podsumowanie:** grupowe laboratoria korzystają ze wspólnego miksera i osobnych MusicKit/SfxKit/VoiceKit zgodnie z dokumentacją; mowa przeglądarki działa poza grafem Web Audio i nie trafia do nagrania, co jest opisanym ograniczeniem. Potwierdziłem fałszywe potwierdzenia zapisu w laboratoriach oraz brak obsługi niefinitywnych wartości w normalizatorach SfxKit. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd laboratoriów AI: język i obrazy (2026-12-02)
+
+Przeczytałem wspólny opis w `docs/labs/walkers/README.md`, strony obu laboratoriów oraz przejrzałem ich skrypty JS, workerów, tokenizer BPE i import modeli. To analiza statyczna; nie uruchamiałem treningu ani testów.
+
+1. **BPE usuwa znaki spoza słownika z tekstu podpowiedzi.** `bpeTokenizer.word()` mapuje znaki na ID, a potem filtruje nieznane wartości. Pole początku tekstu i czat przyjmują dowolny tekst, więc emoji, symbole lub litery nieobecne w korpusie znikną bez komunikatu przed generowaniem. Wynik może wyglądać tak, jakby model zignorował część promptu.
+   - Pliki: [bpe.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/lang/bpe.js), [lang.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/lang/lang.js)
+   - **Propozycja:** wykrywać nieznane znaki i uprzedzać użytkownika albo zachować je przez token zastępczy, zamiast usuwać je po cichu.
+
+2. **Import modelu językowego alokuje sieć na podstawie niezweryfikowanych parametrów pliku.** `importModel()` sprawdza jedynie znacznik formatu, dekoduje wszystkie tensory i buduje model według `hp` z JSON-a; zgodność tensorów sprawdza dopiero po utworzeniu modelu. Plik może zawierać skrajne wymiary, niepoprawne hiperparametry lub bardzo duże tensory, przez co import może zużyć nadmierną pamięć albo przerwać pracę workera.
+   - Plik: [worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/lang/worker.js)
+   - **Propozycja:** sprawdzać dozwolone rodzaje, wymiary, słownik i łączny rozmiar pliku przed dekodowaniem i alokacją; dopiero potem tworzyć model i wczytywać wagi.
+
+**Laboratorium obrazów:** przejrzałem ładowanie obu zestawów, podział trening/sprawdzanie, wybór konstrukcji, trening w workerze, generowanie i maskę regionów. Nie potwierdziłem błędu w tych ścieżkach w statycznym przeglądzie. Dane 16×16 i kolorowe 64×40 są wczytywane z manifestów i przetwarzane przez wspólny silnik JS opisany w dokumentacji. Nie uruchamiałem treningu, więc nie oceniam jakości wyników ani kompatybilności GPU w praktyce.
+
+**Podsumowanie:** oba laboratoria używają JS w przeglądarce, a ciężkie obliczenia są kierowane do workerów; wersja transformera może korzystać z WASM SIMD lub WebGPU. Potwierdziłem ciche pomijanie nieznanych znaków w promptach BPE oraz brak limitów/pełnej walidacji przy imporcie modelu językowego. Nie zmieniałem kodu aplikacji.
