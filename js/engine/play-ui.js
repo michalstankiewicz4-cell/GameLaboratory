@@ -7,6 +7,8 @@
 //   player: { name, speed, unit, throttle (−1…1), throttlePct, alt, vs, landed, crashed, stall, aground, progress }
 //   scene: { name, surface, objects }, time (s gry), radar: [{ x, y, kind: 'me' | 'body' | 'other', name }] (metry od gracza)
 //   rules: liczby gry z reguł sceny ({ score, …, time }; js/scene/rules.js) — gdy scena ma reguły
+//   saves: sloty zapisu gry [{ slot, name, info, has, canSave }] (gotowy ekran „saves”; ustawia gra — js/engine/play.js)
+// akcje zapisu gry: „save:<slot>”, „load:<slot>”, „continue” (najnowszy zapis sceny) → api.onSaveAction(akcja, slot)
 import { createGameUI, normalizeUI } from '../gameui/gameui.js';
 import { getAsset } from '../scene/assets.js';
 
@@ -24,6 +26,7 @@ export function createPlayUI(store, world, events, settings = null) {
     ui.on((act, arg) => {
       if (act === 'quit') { if (api.onQuit) api.onQuit(); }
       else if (act === 'restart') { if (api.onRestart) api.onRestart(); }   // ekran końca: zagraj jeszcze raz
+      else if (act === 'save' || act === 'load' || act === 'continue') { if (api.onSaveAction) api.onSaveAction(act, arg); }   // zapis gry (docs/scene/save.md)
       else if (act === 'event' || act === 'choice') events && events.emit('ui', act === 'event' ? { name: arg } : { choice: arg });
     });
     if (events) offs.push(events.on('action', (e) => ui && ui.log(`${e.name || e.object}: ${e.action}${e.on != null ? (e.on ? ' on' : ' off') : ''}`, e.action === 'destroy' ? 'alert' : 'info')));
@@ -61,6 +64,6 @@ export function createPlayUI(store, world, events, settings = null) {
     ui.set(S); return ui.show(id);
   }
   function stop() { offs.forEach((f) => f()); offs = []; if (ui) { ui.destroy(); ui = null; } }
-  const api = { start, frame, stop, takesEscape, showEnd, get ui() { return ui; }, onQuit: null, onRestart: null };
+  const api = { start, frame, stop, takesEscape, showEnd, get ui() { return ui; }, onQuit: null, onRestart: null, onSaveAction: null };
   return api;
 }

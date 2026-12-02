@@ -15,17 +15,19 @@
 //   IF — warunki (wszystkie): var · near · far · signal (trwa; value: false — nie trwa) · time [od, do] albo od
 //   THEN — skutki po kolei: win · lose · add · set · enable · disable · wait (s) · cmd (polecenie API w grze: ui,
 //     effect, sound, music, act, camera — js/scene/api.js) · next (następna scena — id gotowej sceny; keep: [liczby gry
-//     przeniesione do jej reguł], np. punkty między poziomami)
+//     przeniesione do jej reguł], np. punkty między poziomami) · save (zapis automatyczny — punkt kontrolny z napisem;
+//     js/scene/save.js, docs/scene/save.md)
 //
 //   normalizeRules(dane) → reguły poprawione albo null (pusta scena bez reguł)
 //   checkRules(scene, { signalsOf(obj) → [nazwy sygnałów] | null, scenes: [id gotowych scen] }) → [{ level, code, rule, text, object? }]
-//   createRuleRun(rules, hooks) → { start(), frame(dt), stop(), vars, time, ended, hudText(), state() }
+//   createRuleRun(rules, hooks) → { start({ restore }), frame(dt), stop(), vars, time, ended, hudText(), state(), save(), load(stan) }
+//     start({ restore: true }) — bez reguł „start” (zapis gry: potem load); save() / load() — stan reguł do zapisu gry
 //     hooks: { events (szyna js/core/events.js), objects () → obiekty sceny, positionOf(id) → [x,y,z] | null,
-//              signal(id, nazwa) → bool, run(polecenie) → wynik API, onEnd({ kind, text }), onNext({ scene, keep }),
+//              signal(id, nazwa) → bool, run(polecenie) → wynik API, onEnd({ kind, text }), onNext({ scene, keep }), onSave(napis),
 //              log(rodzaj, tekst) }
 export const TRIGGERS = ['start', 'time', 'every', 'action', 'choice', 'effect', 'near', 'far', 'signal', 'var'];
 export const CONDITIONS = ['var', 'near', 'far', 'signal', 'time'];
-export const EFFECTS = ['win', 'lose', 'add', 'set', 'enable', 'disable', 'wait', 'cmd', 'next'];
+export const EFFECTS = ['win', 'lose', 'add', 'set', 'enable', 'disable', 'wait', 'cmd', 'next', 'save'];
 export const PLAY_CMDS = ['ui', 'effect', 'sound', 'music', 'act', 'camera'];
 export const OPS = ['==', '!=', '<', '<=', '>', '>='];
 const NAME = /^[A-Za-z_][A-Za-z0-9_]{0,30}$/;
@@ -66,6 +68,7 @@ function cleanEffect(o) {
     case 'enable': case 'disable': return { [k]: str(o[k]) };
     case 'wait': return +o.wait > 0 ? { wait: Math.min(3600, +o.wait) } : null;
     case 'cmd': return PLAY_CMDS.includes(o.cmd) ? JSON.parse(JSON.stringify(o)) : null;
+    case 'save': return { save: str(o.save === true ? '' : o.save, 60) };
     case 'next': { const keep = (Array.isArray(o.keep) ? o.keep : []).map((x) => str(x, 31)).filter((x) => NAME.test(x)); return { next: str(o.next, 40), ...(keep.length ? { keep } : {}) }; }
     default: return null;
   }
@@ -179,6 +182,8 @@ export function createRuleRun(rules, hooks) {
       log('info', `Next scene: ${e.next}`);
       if (H.events) H.events.emit('next', { scene: e.next, keep, rule: r.name });
       if (H.onNext) H.onNext({ scene: e.next, keep });
+    } else if (e.save != null) {
+      if (H.onSave) H.onSave(e.save || r.name);
     } else if (e.cmd) {
       const res = H.run ? H.run(e) : { ok: false, error: 'no API here' };
       if (res && !res.ok) log('warn', `Rule "${r.name}": ${e.cmd} — ${res.error}`);
@@ -201,7 +206,7 @@ export function createRuleRun(rules, hooks) {
   }
   function on(name, fn) { if (H.events) offs.push(H.events.on(name, fn)); }
   return {
-    start() {
+    start({ restore = false } = {}) {
       vars = { ...R.vars }; time = 0; ended = null; queue = []; fired = new Set(); edge = new Map(); everyAt = new Map();
       off = new Set(R.list.filter((r) => r.off));
       for (const r of R.list) if (r.when.every) everyAt.set(r, r.when.every);
@@ -210,8 +215,26 @@ export function createRuleRun(rules, hooks) {
       on('ui', (ev) => { if (ev.choice == null) return; for (const r of R.list) if (r.when.choice != null && r.when.choice === ev.choice) fire(r, 'choice'); });
       on('effect', (ev) => { const k = ev.kind || ev.asset; for (const r of R.list) if (r.when.effect != null && r.when.effect === k) fire(r, 'effect ' + k); });
       on('signal', (ev) => { if (!ev.on) return; for (const r of R.list) if (r.when.signal === ev.signal && same(r.when.object, ev)) fire(r, 'signal ' + ev.signal); });
+      if (restore) return;   // zapis gry: stan przyjdzie z load()
       for (const r of R.list) if (r.when.start) fire(r, 'start');
       testEdges();
+    },
+    // zapis gry: liczby, czas, koniec, reguły już wykonane i wyłączone (po nazwach), zbocza, zegary „every”, skutki czekające po „wait”
+    save() {
+      const nm = (r) => r.name;
+      return { vars: { ...vars }, time, ended, fired: [...fired].map(nm), off: [...off].map(nm), edge: [...edge].filter(([, v]) => v).map(([r]) => r.name),
+        every: Object.fromEntries([...everyAt].map(([r, t]) => [r.name, t])), queue: queue.map((q) => ({ rule: q.r.name, at: q.r.then.length - q.steps.length, wait: q.wait })) };
+    },
+    // reguły po nazwach (scena mogła się zmienić od zapisu — nieznane nazwy są pomijane); liczby — tylko te z rules.vars
+    load(d) {
+      if (!d) return;
+      const by = (n) => R.list.find((r) => r.name === n), set = (a) => new Set((a || []).map(by).filter(Boolean));
+      for (const [k, v] of Object.entries(d.vars || {})) if (k in R.vars && Number.isFinite(+v)) vars[k] = +v;
+      time = +d.time || 0; ended = d.ended || null;
+      fired = set(d.fired); off = set(d.off);
+      edge = new Map(R.list.map((r) => [r, (d.edge || []).includes(r.name)]));
+      for (const [n, t] of Object.entries(d.every || {})) { const r = by(n); if (r && r.when.every) everyAt.set(r, +t); }
+      queue = (d.queue || []).map((q) => { const r = by(q.rule); return r ? { r, steps: r.then.slice(q.at), wait: +q.wait || 0 } : null; }).filter((q) => q && q.steps.length);
     },
     frame(dt) {
       if (ended && R.end === 'stop') return;

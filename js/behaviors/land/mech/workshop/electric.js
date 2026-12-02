@@ -139,5 +139,11 @@ export function createElectrics({ group, TOP, name }) {
     }
     return rows;
   }
-  return { build, tick, trip, stats, supply: (pt) => sup.get(pt) || null, fed: (pt) => feeds.has(pt), get warn() { return warn; }, get feed() { return feed; }, clear() { for (const g of cables.values()) group.remove(g); cables.clear(); c = null; feed = null; feeds.clear(); sup.clear(); devs = []; ks = []; vfds = []; srcs = []; } };
+  // zapis gry (js/scene/save.js): kotwice styczników i stan urządzeń (api.save) po id części
+  function save() { return { ks: Object.fromEntries(ks.map((k) => [k.pt.id, { on: k.on, t: k.t, u: k.u }])), dev: Object.fromEntries(devs.filter((p) => p.b.api && p.b.api.save).map((p) => [p.id, p.b.api.save()])) }; }
+  function load(d) {
+    for (const p of devs) { const v = d.dev && d.dev[p.id]; if (v && p.b.api && p.b.api.load) p.b.api.load(v); }
+    for (const k of ks) { const v = d.ks && d.ks[k.pt.id]; if (v) { k.on = !!v.on; k.t = +v.t || 0; k.u = +v.u || 0; } }
+  }
+  return { save, load, build, tick, trip, stats, supply: (pt) => sup.get(pt) || null, fed: (pt) => feeds.has(pt), get warn() { return warn; }, get feed() { return feed; }, clear() { for (const g of cables.values()) group.remove(g); cables.clear(); c = null; feed = null; feeds.clear(); sup.clear(); devs = []; ks = []; vfds = []; srcs = []; } };
 }

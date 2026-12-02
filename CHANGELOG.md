@@ -3,6 +3,25 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.140.0 · edytor sceny 0.66.0 · laboratorium UI gry 1.9.0 — 2026-12-02 (zapis stanu gry)
+
+### Nowe
+- **Zapis stanu gry (Save/Load)** według zaakceptowanej propozycji (`docs/scene/save.md`): format `gamelab-save`,
+  sloty w przeglądarce (`gameLab.save.<scena>.<slot>`: zapis automatyczny, szybki zapis, sloty gracza), `js/scene/save.js`
+  (format, ustawienia, magazyn), `js/engine/game-save.js` (zbieranie i odtwarzanie), `play.save()` / `restore()` /
+  `saves()`, `game.save()` / `game.restore()` / `game.saves()`, zdarzenia `save`, `load`.
+- Zapisuje się wszystko: czas gry, gracz, kamera, reguły (liczby, wykonane i wyłączone reguły, zbocza, zegary, skutki
+  po `wait`), zmienna pogoda, drzewka UI gry, stan każdego zachowania (`save()` / `load()` — ruch, dźwignie, części
+  robocze, budowa, przeładowarka z trzymanym ładunkiem, maszyny złomowiska, układ silnika z instalacją, maszyny
+  Warsztatu z obwodem, wodą i światłem), świat przedmiotów złomowiska (także sztabki i zgniecione puszki powstałe w grze)
+  i świat zniszczeń (stan części budynków i odłamki). Urządzenia ControlKit mają `api.save()` / `api.load()`.
+- Ustawienia zapisu w scenie (pole `save`, do wyboru): liczba slotów gracza, zapis automatyczny (przy pauzie, skutkiem
+  reguły, co n s), klawisze F5 / F9. Nowy skutek reguły `save` (punkt kontrolny); API: `save`, `restore`, `saves`,
+  `saveSettings`. Scena zmieniona od zapisu — wczytuje się to, co pasuje, z ostrzeżeniem.
+- UI gry: akcje `save:<slot>`, `load:<slot>`, `continue` i gotowy ekran `"saves": "standard"` (sloty z datą i czasem gry,
+  Zapisz / Wczytaj); przykłady „Space command” (Continue, Save / Load w pauzie) i „Scene play” go mają (laboratorium UI
+  gry 1.9.0). Klawiszologia: F5, F9. Okno Reguły edytora — `editor/CHANGELOG.md`.
+
 ## Program 0.139.0 · edytor sceny 0.65.0 — 2026-12-02 (następna scena)
 
 ### Nowe

@@ -8,8 +8,10 @@
 //   albo { type: 'presets', label, bind, presets? } (zestawy wartości naraz, np. grafika: wysoka / lekka — domyślnie
 //   GFX_PRESETS z js/core/settings.js) albo { type: 'keys', bind } (klawisze czynności: klik i wciśnięcie klawisza,
 //   Esc — bez zmiany; czynności — KEY_ACTIONS z js/core/settings.js)
+//   albo { type: 'saves', mode?: 'save' | 'load' } (sloty zapisu gry ze stanu „saves”: Zapisz / Wczytaj; bez mode — oba)
 // do: 'screen:<id>' (następny ekran), 'back', 'resume' (zamyka menu — gra), 'window:<id>' (okno gry), 'event:<nazwa>'
-//     (zdarzenie dla gry), 'quit' (zdarzenie quit), 'reset:<część>' (ustawienia domyślne: gfx, mouse, keys, audio)
+//     (zdarzenie dla gry), 'quit' (zdarzenie quit), 'reset:<część>' (ustawienia domyślne: gfx, mouse, keys, audio),
+//     'save:<slot>', 'load:<slot>', 'continue' (zapis gry: slot 1…9, quick, auto; continue — najnowszy zapis sceny)
 import { h, btn, pick } from './dom.js';
 import { GFX_PRESETS, KEY_ACTIONS, keyName } from '../core/settings.js';
 
@@ -61,6 +63,16 @@ export function createScreens(root, { onAction, getState, setState }) {
       return h('div', { class: 'gKeys' }, acts.map((a) => {
         const b = btn(keyName(map[a.id]), () => listen(b, it.bind + '.' + a.id), 'gKey' + (used[map[a.id]] > 1 ? ' dup' : ''));
         return h('div', { class: 'gKeyRow' }, h('span', {}, (pl() && a.labelPl) || a.label), b);
+      }));
+    }
+    if (it.type === 'saves') {   // sloty zapisu gry (stan „saves” — ustawia gra, js/engine/play.js): nazwa, data i czas gry, Zapisz / Wczytaj
+      const list = pick(getState(), it.bind || 'saves') || [];
+      if (!list.length) return h('p', { class: 'gSavesNone' }, pl() ? 'Zapis działa w czasie gry.' : 'Saving works during the game.');
+      return h('div', { class: 'gSaves' }, list.map((s) => {
+        const load = it.mode !== 'save' ? btn(pl() ? 'Wczytaj' : 'Load', () => act('load:' + s.slot), 'ld') : null;
+        if (load) load.disabled = !s.has;
+        return h('div', { class: 'gSave' + (s.has ? '' : ' empty') }, h('div', { class: 't' }, h('span', { class: 'n' }, s.name), h('span', { class: 'i' }, s.info || (pl() ? 'pusty' : 'empty'))),
+          s.canSave && it.mode !== 'load' ? btn(pl() ? 'Zapisz' : 'Save', () => act('save:' + s.slot), 'sv') : null, load);
       }));
     }
     return btn(it.label, () => act(it.do), it.sub ? 'sub' : '');

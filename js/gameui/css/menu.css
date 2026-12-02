@@ -31,3 +31,15 @@
 .gui .gKeys button.gKey.wait{border-color:var(--g-accent);color:var(--g-accent)}
 .gui .gKeys button.gKey.dup{color:var(--g-err)}
 .gui .gMenu[data-layout=center] .stack .gKeys button.gKey:hover:not(:disabled){padding-left:.6em}
+/* zapis gry: sloty (gotowy ekran „saves”) — nazwa i data z czasem gry, Zapisz / Wczytaj w stałych kolumnach */
+.gui .gSaves{display:flex;flex-direction:column;gap:.35em;margin:.3em 0;text-align:start}
+.gui .gSave{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:.5em;align-items:center;padding:.35em .5em;border:1px solid var(--g-line);border-radius:var(--g-radius)}
+.gui .gSave .t{display:flex;flex-direction:column;min-width:0}
+.gui .gSave .n{color:var(--g-head)}
+.gui .gSave.empty .n{color:var(--g-dim)}
+.gui .gSave .i{font-size:.82em;color:var(--g-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gui .stack .gSave button{padding:.3em .7em;font-size:.88em;text-align:center}
+.gui .stack .gSave button.sv{grid-column:2}
+.gui .stack .gSave button.ld{grid-column:3}
+.gui .stack .gSave button:hover:not(:disabled),.gui .gMenu[data-layout=center] .stack .gSave button:hover:not(:disabled){padding-inline-start:.7em}
+.gui .gSavesNone{text-align:center}

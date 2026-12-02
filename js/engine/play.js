@@ -24,6 +24,8 @@ import { musicNames } from '../scene/music.js';
 import { listAssets } from '../scene/assets.js';
 import { FX_KINDS } from '../render/effects/effects.js';
 import { createEndScreen } from './end-screen.js';
+import { collectSave, applySave } from './game-save.js';
+import { createSaveStore, normalizeSave, saveSettingsOf, sceneKey } from '../scene/save.js';
 
 // store: { scene, selectedId } — scena (dane, js/scene/scene-data.js) i wybrany obiekt (nim steruje gracz; brak — pierwszy
 // z zachowaniem); world: js/engine/world.js; controls: { orbit (OrbitControls), setPlaying(on), attach() };
@@ -58,6 +60,12 @@ export function createPlay(store, world, controls, actions, events) {
   let lightT = 0, fpsN = 0, fpsT = 0;
   playUI.onQuit = () => stop();
   playUI.onRestart = () => { stop(); start(); };
+  // UI gry: akcje „save:<slot>”, „load:<slot>”, „continue” (najnowszy zapis) — po klatce (UI przebudowuje się przy wczytaniu)
+  playUI.onSaveAction = (act, arg) => setTimeout(() => {
+    if (act === 'save') tell(save(arg || 'quick'));
+    else if (act === 'load') tell(restore(arg || 'quick'), 'load');
+    else if (act === 'continue') { const l = saveStore().latest(); tell(l ? restore(l.slot) : { ok: false, error: t('save.none', { slot: '—' }), none: true }, 'load'); }
+  }, 0);
   // akcje modelu (statki kosmiczne: ogień, skan, druk, wyłączenie, zniszczenie) — zdarzenie „action” na szynie; słucha
   // go zachowanie obiektu (run.act), dziennik i później dźwięk, interfejs, sieć
   if (events) events.on('action', (e) => { const r = runs.find((x) => x.obj.id === e.object); if (r && r.run.act) r.run.act(e.action, e.on); });
@@ -80,6 +88,11 @@ export function createPlay(store, world, controls, actions, events) {
   // reguły gry sceny (js/scene/rules.js): wykonanie w grze, polecenia API w grze (ui, effect, sound, music, act, camera —
   // to samo API co w edytorze, js/scene/api.js), ekran końca; frozen — po końcu z rules.end 'stop' zachowania stoją
   let rules = null, frozen = false;
+  // zapis gry (js/scene/save.js, js/engine/game-save.js): sloty sceny w tej przeglądarce; gameT — czas gry (zachowania
+  // w ruchu), autoT — do zapisu „co n s”, restoring — start na potrzeby wczytania (bez reguł „start”), lastT — czas fal
+  let gameT = 0, autoT = 0, restoring = false, lastT = 0;
+  const saveStore = () => createSaveStore(sceneKey(store.scene));
+  const slotName = (slot) => (slot === 'auto' ? t('save.auto') : slot === 'quick' ? t('save.quick') : t('save.slot', { n: slot }));
   // stan gry: 'menu' (ekran startowy UI gry — gra jeszcze nie ruszyła), 'playing', 'paused' (menu UI gry otwarte w trakcie:
   // pauza pod Esc, opcje), 'ended' (reguły: wygrana / przegrana); zmiana — zdarzenie „phase” na szynie. Zachowania i zegar
   // reguł idą tylko w 'playing' (i w 'ended', gdy scena żyje dalej); reguły startują przy pierwszym wejściu w 'playing'
@@ -87,8 +100,9 @@ export function createPlay(store, world, controls, actions, events) {
   function setPhase(p) {
     if (p === phase) return;
     const was = phase; phase = p;
-    if (p === 'playing' && !rules && was !== 'ended') startRules();
+    if (p === 'playing' && !rules && was !== 'ended') startRules(restoring);
     if (events) events.emit('phase', { phase: p, from: was });
+    if (p === 'paused' && was === 'playing' && saveSettingsOf(store.scene).auto.includes('pause')) save('auto', t('save.pause'));   // zapis automatyczny przy pauzie
     if (window.LabLog) window.LabLog.add('info', 'Game: ' + p);
   }
   const end = createEndScreen(world.renderer.domElement.parentElement || document.body, { again: () => { stop(); start(); }, stop: () => stop() });
@@ -102,6 +116,9 @@ export function createPlay(store, world, controls, actions, events) {
         const r = (v) => v.toArray().map((n) => +n.toFixed(2)); return { pos: r(cam.position), target: r(o.target), fov: cam.fov };
       },
       events: (n) => (events ? events.history(n) : []) } });
+  // stan gry dla zapisu (js/engine/game-save.js)
+  const gameState = () => ({ scene: store.scene, runs, me, rules, items, destruct, weather, ui: playUI.ui, camera: world.camera, orbit: controls.orbit,
+    time: gameT, phase, kit: JUNK_KIT, root: world.root });
   // sygnały zachowań: signals() co klatkę; zmiana — zdarzenie „signal” { object, name, signal, on } (reguły, dziennik, API)
   function readSignals() {
     for (const r of runs) {
@@ -114,9 +131,11 @@ export function createPlay(store, world, controls, actions, events) {
     }
   }
   const signalOf = (id, k) => { const r = runs.find((x) => x.obj.id === id); return !!(r && r.sig && r.sig[k]); };
-  function startRules() {
+  function startRules(restore = false) {
     const R = store.scene.rules; if (!R) return;
     rules = createRuleRun(R, { events, objects: () => store.scene.objects, positionOf, signal: signalOf, run: (c) => playApi.run(c),
+      // skutek „save”: punkt kontrolny — zapis automatyczny z napisem (gdy scena go chce: save.auto 'rule')
+      onSave(label) { if (saveSettingsOf(store.scene).auto.includes('rule')) setTimeout(() => save('auto', label), 0); },
       log: (k, m) => window.LabLog && window.LabLog.add(k, m),
       // następna scena (skutek „next”): strona gry ją wczytuje i gra dalej (actions.next), edytor zatrzymuje grę i mówi,
       // dokąd prowadzi — po klatce, nie w środku jej liczenia
@@ -132,8 +151,79 @@ export function createPlay(store, world, controls, actions, events) {
         const rows = R.hud.map((k) => [k === 'time' ? t('end.time') : k, k === 'time' ? fmtTime(rules.time) : String(+(rules.vars[k] ?? 0).toFixed(2))]);
         end.show({ kind: e.kind, text: e.text, rows, live: R.end === 'live' });
       } });
-    rules.start();
+    rules.start({ restore });
   }
+
+  /* ---------------- zapis gry ---------------- */
+  // save(slot, napis, dane?) → { ok, slot, label, bytes, data? } | { ok: false, error }
+  function save(slot = 'quick', label = '', withData = false) {
+    slot = String(slot);
+    if (!runs.length) return { ok: false, error: 'not playing' };
+    if (phase === 'ended' && store.scene.rules && store.scene.rules.end === 'stop') return { ok: false, error: t('save.ended') };
+    const cfg = saveSettingsOf(store.scene);
+    if (/^\d+$/.test(slot) && !(+slot >= 1 && +slot <= cfg.slots)) return { ok: false, error: t('save.noSlot', { n: cfg.slots }) };
+    if (!/^(\d+|auto|quick)$/.test(slot)) return { ok: false, error: 'slot: "1"…"9", "quick" or "auto"' };
+    const S = collectSave(gameState(), { slot, label: label || slotName(slot) });
+    let bytes = 0;
+    try { saveStore().write(slot, S); bytes = JSON.stringify(S).length; }
+    catch (e) { return { ok: false, error: e && e.name === 'QuotaExceededError' ? t('save.full') : String(e.message || e) }; }
+    if (events) events.emit('save', { slot, label: S.label });
+    if (window.LabLog) window.LabLog.add('info', `Saved: ${slot} (${Math.round(bytes / 1024)} kB)`);
+    savesToUI();
+    return { ok: true, slot, label: S.label, bytes, ...(withData ? { data: S } : {}) };
+  }
+  // restore(slot | zapis) → { ok, slot, warnings } | { ok: false, error } — gra startuje od nowa i dostaje stan z zapisu
+  function restore(src) {
+    let S = null;
+    try { S = src && typeof src === 'object' ? normalizeSave(src) : saveStore().read(String(src)); } catch (e) { return { ok: false, error: e.message }; }
+    if (!S) return { ok: false, error: t('save.none', { slot: slotName(String(src)) }), none: true };
+    const player = S.player && store.scene.objects.some((o) => o.id === S.player) ? S.player : null;
+    if (runs.length) stop();
+    restoring = true;
+    try {
+      start({ player });
+      if (!runs.length) return { ok: false, error: t('play.none') };
+      if (playUI.ui && playUI.ui.menuOpen) playUI.ui.hide();
+      setPhase('playing');
+      if (!rules) startRules(true);
+    } finally { restoring = false; }
+    const warnings = applySave(S, gameState());
+    gameT = S.time; autoT = 0;
+    // jedna bardzo krótka klatka: zachowania ustawiają modele ze stanu z zapisu (położenie, części), światy rysują bryły
+    runs.forEach((r) => r.run.step(1e-4, {}, lastT));
+    if (items) items.sync();
+    input.reset(BEHAVIORS[me.id], me.run.hud().throttle);
+    last.copy(me.b.root.position);
+    readSignals();
+    if (S.phase === 'ended' && rules && rules.ended) setPhase('ended');
+    for (const w of warnings) if (window.LabLog) window.LabLog.add('warn', 'Load: ' + w);
+    if (events) events.emit('load', { slot: S.slot, label: S.label, warnings });
+    savesToUI();
+    return { ok: true, slot: S.slot, label: S.label, warnings };
+  }
+  // sloty dla UI gry (stan „saves” — gotowy ekran „saves”): zapis automatyczny, szybki i sloty gracza ze sceny
+  function savesToUI() {
+    if (!playUI.ui) return;
+    const cfg = saveSettingsOf(store.scene), have = new Map(saveStore().list().map((x) => [x.slot, x]));
+    const slots = ['auto', 'quick', ...Array.from({ length: cfg.slots }, (_, i) => String(i + 1))];
+    const when = (x) => (x ? `${new Date(x.savedAt).toLocaleString(lang === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })} · ${fmtTime(x.time)}${x.label && x.label !== slotName(x.slot) ? ' · ' + x.label : ''}` : '');
+    playUI.ui.set({ saves: slots.map((slot) => ({ slot, name: slotName(slot), info: when(have.get(slot)), has: have.has(slot), canSave: /^\d+$/.test(slot) || slot === 'quick' })) });
+  }
+  // wynik zapisu / wczytania dla gracza: napis w UI gry (pasek) albo w linii stanu
+  function tell(r, what = r.warnings ? 'load' : 'save') {
+    const msg = r.ok ? (what === 'load' ? (r.warnings.length ? t('save.changed') : t('save.loaded', { slot: slotName(r.slot) })) : t('save.done', { slot: slotName(r.slot) }))
+      : r.none ? r.error : t(what === 'load' ? 'save.loadFail' : 'save.fail', { error: r.error });
+    if (playUI.ui) playUI.ui.banner(msg, '', 2.5);
+    actions.status(msg); hudT = 2.5;
+    return r;
+  }
+  // F5 — szybki zapis, F9 — szybkie wczytanie (gdy scena ich nie wyłączyła: save.keys)
+  addEventListener('keydown', (e) => {
+    if (!runs.length || (e.code !== 'F5' && e.code !== 'F9') || !saveSettingsOf(store.scene).keys) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (e.code === 'F5') tell(save('quick')); else setTimeout(() => tell(restore('quick'), 'load'), 0);
+  });
   // mysz w grze: zachowania z pointer() (układ silnika: wyłączniki, przyciski, pokrętła) łapią klik przed kamerą
   const cv = world.renderer.domElement, pray = new THREE.Raycaster(), pndc = new THREE.Vector2();
   let grabbed = null, py = 0;
@@ -160,8 +250,10 @@ export function createPlay(store, world, controls, actions, events) {
   const letGo = (e) => { if (!grabbed) return; grabbed.run.pointer('up'); grabbed = null; controls.orbit.enabled = true; if (e) e.stopImmediatePropagation(); };
   cv.addEventListener('pointerup', letGo, { capture: true }); cv.addEventListener('pointercancel', letGo, { capture: true });
 
-  function start() {
+  // opts.player — kim gra gracz (wczytanie zapisu); bez niego — wybrany obiekt albo pierwszy z zachowaniem
+  function start({ player = null } = {}) {
     if (runs.length) return;
+    gameT = 0; autoT = 0;
     const env = { get surface() { return store.scene.env.surface; }, get waves() { return world.stage.waves; }, isWater: (x, z) => world.stage.isWater(x, z), groundAt: (x, z) => world.stage.groundAt(x, z),
       terrainAt: (x, z) => world.stage.terrainAt(x, z), waterLevel: (x, z) => world.stage.waterLevel(x, z), waterAt: (x, z) => world.stage.waterAt(x, z),   // pojazdy lądowe: grunt i dno, poziom wody
       // orbita: inne obiekty sceny i ich bieżące położenie, kierunek słońca, kamera
@@ -183,7 +275,7 @@ export function createPlay(store, world, controls, actions, events) {
     runs.sort((a, b) => bodyRank(b.obj.prefab) - bodyRank(a.obj.prefab));   // środki orbit przed ciałami, które wokół nich krążą
     if (!runs.length) { actions.status(t('play.none')); return; }
     // gracz steruje wybranym (gdy ma zachowanie), inaczej pierwszym
-    me = runs.find((r) => r.obj.id === store.selectedId) || runs[0];
+    me = runs.find((r) => r.obj.id === (player || store.selectedId)) || runs[0];
     input.reset(BEHAVIORS[me.id], me.run.hud().throttle);
     gameGraphics(true);
     if (BEHAVIORS[me.id].firstPerson && me.run.camera) {   // kamera w oczach: orbita stoi, jej cel tuż przed oczami
@@ -201,6 +293,7 @@ export function createPlay(store, world, controls, actions, events) {
     if (world.stage.resetTornado) world.stage.resetTornado();   // tornado z pogody sceny — od miejsca startu
     if (window.LabLog) window.LabLog.add('info', 'Play: ' + runs.length + ' object(s), controlling ' + me.obj.name);
     // menu startowe UI gry (definicja: „start”) — gra czeka, aż gracz ją zacznie (np. „Nowa gra” → resume)
+    savesToUI();
     setPhase(playUI.ui && playUI.ui.menuOpen ? 'menu' : 'playing');
     changed();
   }
@@ -231,6 +324,7 @@ export function createPlay(store, world, controls, actions, events) {
   // klatka: zachowania, kamera za graczem, linia stanu
   function frame(dt, time) {
     if (!runs.length) return;
+    lastT = time;
     weather.frame(dt);   // pogoda niezależna od reszty klatki
     const c = input.read(dt);
     if (look) { c.lookX = lookX; c.lookY = lookY; lookX = lookY = 0; }   // obrót głowy od ostatniej klatki
@@ -244,6 +338,9 @@ export function createPlay(store, world, controls, actions, events) {
       if (items && destruct) { if (!bodiesLink) bodiesLink = linkBodies(items, destruct.world); bodiesLink.frame(); }
       readSignals();
       if (rules) rules.frame(dt);   // po zachowaniach: fizyka już policzona
+      gameT += dt;
+      const cfg = saveSettingsOf(store.scene);   // zapis automatyczny co n s gry
+      if (phase === 'playing' && cfg.auto.includes('every') && (autoT += dt) >= cfg.every) { autoT = 0; save('auto', t('save.every', { s: cfg.every })); }
     }
     if (look) me.run.camera(world.camera, controls.orbit.target);
     else { const p = me.b.root.position, d = p.clone().sub(last); last.copy(p); controls.orbit.target.add(d); world.camera.position.add(d); }
@@ -275,7 +372,11 @@ export function createPlay(store, world, controls, actions, events) {
     get controlled() { return me ? me.obj.id : null; },
     get ui() { return playUI.ui; }, takesEscape: () => playUI.takesEscape(), settings,
     get rules() { return rules ? rules.state() : null; },
-    get phase() { return phase; },   // 'off' | 'menu' | 'playing' | 'paused' | 'ended'   // stan gry z reguł (liczby, koniec, reguły wyłączone i już wykonane)
+    get phase() { return phase; },   // 'off' | 'menu' | 'playing' | 'paused' | 'ended'
+    get time() { return gameT; },   // czas gry (s; zachowania w ruchu)
+    // zapis gry (docs/scene/save.md): save(slot, napis, dane?), restore(slot | zapis), saves() — sloty tej sceny
+    save, restore, saves: () => saveStore().list(), tell,
+    get worlds() { return { items, destruct: destruct ? destruct.world : null }; },   // światy brył gry (przedmioty złomowiska, zniszczenia) — testy, AI
     signalsOf: (id) => { const r = runs.find((x) => x.obj.id === id); return r ? { ...(r.sig || {}) } : null; },
     onChange: (f) => subs.add(f),
   };

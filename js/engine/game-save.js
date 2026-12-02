@@ -1,0 +1,107 @@
+// Silnik GameLaboratory · zbieranie i odtwarzanie stanu gry (moduł Save/Load; format i magazyn: js/scene/save.js, opis:
+// docs/scene/save.md). Woła go gra (js/engine/play.js): collectSave(g) → zapis, applySave(zapis, g) → ostrzeżenia.
+// Odtwarzanie idzie na świeżo uruchomionej grze (start bez reguł „start”): zachowania mają stan ze sceny i dostają swój
+// z zapisu — fizyka zostaje prawdziwa (ustawiany jest stan symulacji, nie warunki).
+//   g: { scene, runs, me, rules, items, destruct, weather, ui, camera, orbit, time, phase, kit (JUNK_KIT), root (scena 3D
+//        na przedmioty powstałe w grze) }
+//   Kolejność odtwarzania: świat przedmiotów (indeksy dla trzymanych przedmiotów), świat zniszczeń, zachowania, reguły,
+//   pogoda, drzewka UI gry, kamera.
+import * as THREE from '../../vendor/three/three.module.js';
+import { FORMAT, VERSION, plain, assignInto, sceneHash, sceneKey } from '../scene/save.js';
+import { pick as pickPath, place } from '../gameui/dom.js';
+
+const arr = (v) => plain(v);
+
+/* ---------------- świat przedmiotów złomowiska (land/items.js) ---------------- */
+// przedmioty ze sceny (po id obiektu) i powstałe w grze (rodzaj, wariant, masa) — położenie, obrót, prędkości, zgniecenie,
+// ciepło, sen, trzymanie przez chwytak (układ względem chwytaka)
+function itemsSave(items, runs) {
+  const objOf = new Map(runs.filter((r) => r.id === 'item').map((r) => [r.run.state, r.obj.id]));
+  const list = [], index = new Map();
+  for (const it of items.list) {
+    const o = objOf.get(it) || null; if (!o && !it.spawned) continue;
+    index.set(it, list.length);
+    list.push({ o, ...(o ? {} : { kind: it.kind, variant: it.variant || 0, mass: it.mass }), p: arr(it.p), q: arr(it.q), v: arr(it.v), w: arr(it.w),
+      ...(it.scale ? { scale: it.scale.slice() } : {}), heat: +(it.heat || 0).toFixed(4), temp: +(it.temp || 20).toFixed(2), ...(it.sleep2 ? { sleep: 1 } : {}),
+      ...(it.held && it.local ? { local: arr(it.local), qRel: arr(it.qRel) } : {}) });
+  }
+  const gone = [...objOf].filter(([it]) => it.removed).map(([, id]) => id);
+  return { data: { list, gone }, index };
+}
+function itemsLoad(d, items, runs, kit, root, warn) {
+  const byObj = new Map(runs.filter((r) => r.id === 'item').map((r) => [r.obj.id, r.run.state]));
+  for (const id of d.gone || []) { const it = byObj.get(id); if (it && !it.removed) items.remove(it); }
+  const map = [];
+  (d.list || []).forEach((s, i) => {
+    let it = s.o ? byObj.get(s.o) : null;
+    if (s.o && !it) { warn.push(`item ${s.o}: not in the scene any more`); return; }
+    if (!it) {
+      if (!kit || !kit.mods[s.kind]) { warn.push(`item "${s.kind}": unknown kind`); return; }
+      it = kit.spawn(items, s.kind, { at: s.p, q: new THREE.Quaternion().fromArray(s.q), variant: s.variant || 0, mass: s.mass, parent: root, scale: s.scale || [1, 1, 1] });
+    } else if (s.scale) items.setScale(it, s.scale);
+    it.p.fromArray(s.p); it.q.fromArray(s.q); it.v.fromArray(s.v); it.w.fromArray(s.w);
+    it.heat = +s.heat || 0; it.temp = Number.isFinite(+s.temp) ? +s.temp : 20; it.sleep2 = !!s.sleep; it.sleep = 0;
+    if (s.local) { it.local = new THREE.Vector3().fromArray(s.local); it.qRel = new THREE.Quaternion().fromArray(s.qRel); }
+    map[i] = it;
+  });
+  items.sync();
+  return map;
+}
+
+/* ---------------- zbieranie ---------------- */
+export function collectSave(g, { slot = '', label = '' } = {}) {
+  const S = { format: FORMAT, version: VERSION, scene: { name: g.scene.name, key: sceneKey(g.scene), hash: sceneHash(g.scene) },
+    slot: String(slot), label, savedAt: new Date().toISOString(), phase: g.phase === 'ended' ? 'ended' : 'playing', time: +g.time.toFixed(3),
+    player: g.me ? g.me.obj.id : null, camera: { pos: arr(g.camera.position), target: arr(g.orbit.target) }, objects: {}, worlds: {}, ui: {} };
+  let ctx = { indexOf: () => -1 };
+  if (g.items) { const r = itemsSave(g.items, g.runs); S.worlds.items = r.data; ctx = { indexOf: (it) => (r.index.has(it) ? r.index.get(it) : -1) }; }
+  if (g.destruct) S.worlds.destruct = g.destruct.world.save();
+  for (const r of g.runs) {
+    let st = null;
+    try { st = r.run.save ? r.run.save(ctx) : r.run.state && Object.keys(r.run.state).length ? { state: plain(r.run.state) } : null; }
+    catch (e) { if (window.LabLog) window.LabLog.add('warn', `Save: ${r.obj.name} — ${e.message}`); }
+    if (st != null) S.objects[r.obj.id] = { behavior: r.id, state: st };
+  }
+  if (g.rules) S.rules = g.rules.save();
+  if (g.weather && g.weather.on) S.weather = { elapsed: +g.weather.elapsed.toFixed(3) };
+  if (g.ui) {
+    const trees = {}, points = {};
+    for (const b of g.ui.def.windows.flatMap((w) => w.body || [])) {
+      if (b.type !== 'tree' || trees[b.tree]) continue;
+      const t = g.ui.tree(b.tree); if (t) trees[b.tree] = t.toJSON();
+      if (b.points) points[b.points] = pickPath(g.ui.state, b.points);
+    }
+    if (Object.keys(trees).length) S.ui = { trees, points };
+  }
+  return S;
+}
+
+/* ---------------- odtwarzanie ---------------- */
+// zapis już sprawdzony (normalizeSave); gra świeżo uruchomiona. → [ostrzeżenia] (scena zmieniona od zapisu, pominięte części)
+export function applySave(S, g) {
+  const warn = [];
+  if (S.scene.hash && S.scene.hash !== sceneHash(g.scene)) warn.push('the scene changed since the save — what no longer matches is skipped');
+  let ctx = { item: () => null };
+  if (S.worlds.items) {
+    if (g.items) { const map = itemsLoad(S.worlds.items, g.items, g.runs, g.kit, g.root, warn); ctx = { item: (i) => map[i] || null }; }
+    else warn.push('the junkyard items: no items world in this scene');
+  }
+  if (S.worlds.destruct) {
+    if (!g.destruct || !g.destruct.world.load(S.worlds.destruct)) warn.push('the destruction: the buildings differ from the save');
+  }
+  for (const [id, o] of Object.entries(S.objects)) {
+    const r = g.runs.find((x) => x.obj.id === id);
+    if (!r) { warn.push(`object ${id}: not in the game any more`); continue; }
+    if (r.id !== o.behavior) { warn.push(`${r.obj.name}: the behaviour changed (${o.behavior} → ${r.id})`); continue; }
+    try { if (r.run.load) r.run.load(o.state, ctx); else if (o.state && o.state.state && r.run.state) assignInto(r.run.state, o.state.state); }
+    catch (e) { warn.push(`${r.obj.name}: ${e.message}`); }
+  }
+  if (S.rules && g.rules) g.rules.load(S.rules);
+  if (S.weather && g.weather) g.weather.advance(S.weather.elapsed);
+  if (S.ui.trees && g.ui) {
+    for (const [name, t] of Object.entries(S.ui.trees)) { const ts = g.ui.tree(name); if (ts) ts.load(t); else warn.push(`game UI tree "${name}": not in the game UI`); }
+    for (const [path, v] of Object.entries(S.ui.points || {})) if (v != null) g.ui.set((s) => place(s, path, v));
+  }
+  if (S.camera) { g.camera.position.fromArray(S.camera.pos); g.orbit.target.fromArray(S.camera.target); }
+  return warn;
+}

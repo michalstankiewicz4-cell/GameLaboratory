@@ -18,6 +18,7 @@
 //   opts.chips (domyślnie tak): drobny gruz tylko na karcie (chips.js) przy pękaniu części i rozbiciu spadającej —
 //     do oglądania, poza fizyką.
 //   bodies (Set), buildings, removeBody(b), stats(), clear(), dispose() (clear i gruz ze sceny), onBreak(fn), onFragment(fn), onReveal(fn)
+//   save() → stan budynków i brył (zapis gry, js/scene/save.js), load(stan) → true / false (inne budynki)
 // Body: { p, q, v, w, m, r, A, size, state 'active' | 'sleep' | 'held', kind 'frag' | 'part' | 'item', mat }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { extrude } from '../../../models/houses/extrude.js';
@@ -162,7 +163,7 @@ export function createWorld(scene, opts = {}) {
     const [x0, y0, x1, y1] = bounds(poly), size = Math.max(x1 - x0, y1 - y0, part.t);
     const b = makeBody({ p: _p, q: _q, v: vel, m, pts: g.userData.pts, r: g.userData.r, A: Math.max(a * 0.6, part.t * size) });
     b.w.set((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4).multiplyScalar(opts2.spin ?? 1);
-    Object.assign(b, { kind: 'frag', mat: part.mat, size, vol: a * part.t, handle: batches.add(g, part.mat, M, tintOf(part)), from: part, born: C.simT, char: part.char || 0 });
+    Object.assign(b, { kind: 'frag', mat: part.mat, size, vol: a * part.t, handle: batches.add(g, part.mat, M, tintOf(part)), from: part, poly, born: C.simT, char: part.char || 0 });   // poly — zapis gry
     bodies.add(b); fragCount++;
     part.bld.volGone += a * part.t;
     for (const f of listeners.frag) f(b);
@@ -256,8 +257,60 @@ export function createWorld(scene, opts = {}) {
   }
   function dispose() { clear(); if (chips) { scene.remove(chips.mesh); chips.mesh.geometry.dispose(); } }
 
+  /* ---------------- zapis gry (js/scene/save.js) ---------------- */
+  // stan budynków (części: stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków
+  // i spadających części (położenie, obrót, prędkości); drobny gruz (chips) — tylko do oglądania, bez zapisu
+  const r4 = (x) => Math.round(x * 1e4) / 1e4, arr = (v) => v.toArray().map(r4), poly4 = (pl) => pl.map((q) => [r4(q[0]), r4(q[1])]);
+  function save({ maxBodies = 3000 } = {}) {
+    const bi = new Map(buildings.map((b, i) => [b, i])), pi = new Map();
+    for (const bl of buildings) bl.parts.forEach((p, i) => pi.set(p, i));
+    const ref = (part) => (part && bi.has(part.bld) ? [bi.get(part.bld), pi.get(part)] : null);
+    const b = buildings.map((bl) => ({ h: !!bl.hidden && !revealing.has(bl), g: r4(bl.volGone), p: bl.parts.map((p) => (p.state === 'intact' && !p.char && p.hp >= p.hpMax ? 0
+      : { s: p.state, hp: r4(p.hp), ...(p.char ? { ch: r4(p.char) } : {}), ...(p.state === 'broken' ? { c: p.cells.map((c) => ({ poly: poly4(c.poly), c: c.c.map(r4), a: r4(c.a), hp: r4(c.hp), on: c.on })) } : {}) })) }));
+    const f = [];
+    for (const bd of bodies) {
+      if (f.length >= maxBodies) break;
+      if (bd.kind !== 'frag' && bd.kind !== 'part') continue;
+      const r = ref(bd.kind === 'frag' ? bd.from : bd.part); if (!r) continue;
+      f.push({ k: bd.kind, r, ...(bd.kind === 'frag' ? { poly: poly4(bd.poly) } : {}), p: arr(bd.p), q: arr(bd.q), v: arr(bd.v), w: arr(bd.w), s: bd.state === 'sleep' ? 1 : 0, age: r4(bd.age || 0), ...(bd.char ? { ch: bd.char } : {}) });
+    }
+    return { t: r4(C.simT), b, f };
+  }
+  // odtworzenie w świecie świeżo zbudowanym z tych samych budynków (gra: start, potem load); false — inne budynki
+  function load(d) {
+    if (!d || !Array.isArray(d.b) || d.b.length !== buildings.length) return false;
+    C.simT = +d.t || 0;
+    const falling = [];
+    d.b.forEach((sb, i) => {
+      const bl = buildings[i]; if (!sb || !Array.isArray(sb.p) || sb.p.length !== bl.parts.length) return;
+      sb.p.forEach((sp, j) => {
+        if (!sp) return;
+        const part = bl.parts[j];
+        part.hp = Number.isFinite(sp.hp) ? sp.hp : part.hp; if (sp.ch) part.char = sp.ch;
+        if (sp.s === 'intact') { if (part.handle && sp.ch) batches.color(part.handle, tintOf(part)); return; }
+        if (sp.s === 'falling') { falling.push(part); return; }
+        if (part.handle) { batches.remove(part.handle); part.handle = null; }
+        part.state = sp.s === 'broken' ? 'broken' : 'gone';
+        if (part.state === 'broken') part.cells = (sp.c || []).map((c) => ({ poly: c.poly, c: c.c, a: c.a, hp: c.hp, on: !!c.on, h: c.on ? addPartMesh(part, c.poly, tintOf(part)).h : null }));
+      });
+    });
+    for (const part of falling) { if (!part.handle) part.handle = addPartMesh(part, part.poly, tintOf(part)).h; S.drop(part); }
+    for (const sb of d.f || []) {
+      const bl = buildings[sb.r[0]], part = bl && bl.parts[sb.r[1]]; if (!part) continue;
+      let bd = null;
+      if (sb.k === 'frag' && Array.isArray(sb.poly)) bd = spawnFragment(part, sb.poly, new THREE.Vector3());
+      else if (sb.k === 'part') bd = [...bodies].find((x) => x.part === part && x.kind === 'part') || null;
+      if (!bd) continue;
+      bd.p.fromArray(sb.p); bd.q.fromArray(sb.q); bd.v.fromArray(sb.v); bd.w.fromArray(sb.w);
+      bd.state = sb.s ? 'sleep' : 'active'; bd.age = sb.age || 0; bd.sleepT = 0; bd.moved = true; if (sb.ch) bd.char = sb.ch;
+    }
+    d.b.forEach((sb, i) => { const bl = buildings[i]; if (!sb) return; bl.volGone = +sb.g || 0; if (!sb.h) reveal(bl); });
+    sync();
+    return true;
+  }
+
   return {
-    addHouse, addObject, hit: I.hit, windDamage: I.windDamage, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
+    save, load, addHouse, addObject, hit: I.hit, windDamage: I.windDamage, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
     bodies, buildings, env, batches, wake,
     set maxFragments(n) { maxFrag = n; },
     onBreak(f) { listeners.break.push(f); }, onReveal(f) { listeners.reveal.push(f); }, reveal, setChar, onFragment(f) { listeners.frag.push(f); },

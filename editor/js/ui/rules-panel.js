@@ -5,6 +5,7 @@
 import { TRIGGERS, CONDITIONS, EFFECTS, OPS, PLAY_CMDS } from '../../../js/scene/rules.js';
 import { BEHAVIORS, behaviorOf } from '../../../js/scene/behaviors.js';
 import { SCENES } from '../scenes/scenes.js';
+import { saveSettingsOf } from '../../../js/scene/save.js';
 
 const { t } = window.EditorI18n;
 const $ = (id) => document.getElementById(id);
@@ -68,7 +69,7 @@ export function createRulesPanel(store, api, actions) {
     row.append(sel(EFFECTS.map((x) => [x, t('rules.e.' + x)]), k, (v) => {
       for (const x of Object.keys(e)) delete e[x];
       Object.assign(e, { win: { win: '' }, lose: { lose: '' }, add: { add: Object.keys(r.vars)[0] || '', value: 1 }, set: { set: Object.keys(r.vars)[0] || '', value: 0 },
-        enable: { enable: '' }, disable: { disable: '' }, wait: { wait: 2 }, cmd: { cmd: 'ui', banner: '' }, next: { next: SCENES[0] ? SCENES[0].id : '' } }[v]);
+        enable: { enable: '' }, disable: { disable: '' }, wait: { wait: 2 }, cmd: { cmd: 'ui', banner: '' }, next: { next: SCENES[0] ? SCENES[0].id : '' }, save: { save: '' } }[v]);
       done();
     }, 'kind'));
     const set = (f) => (v) => { e[f] = v; done(); };
@@ -77,6 +78,7 @@ export function createRulesPanel(store, api, actions) {
       case 'add': case 'set': row.append(varSel(r, e[k], set(k), false), num(e.value, set('value'))); break;
       case 'enable': case 'disable': row.append(sel([['', t('rules.pickRule')], ...r.list.map((x) => x.name)], e[k], set(k))); break;
       case 'wait': row.append(num(e.wait, set('wait'), 0.5), el('span', { textContent: 's' })); break;
+      case 'save': row.append(txt(e.save, set('save'), t('rules.ph.saveLabel'), 'wide')); break;   // punkt kontrolny: zapis automatyczny z napisem
       case 'next': {   // następna scena (gotowa scena) i liczby gry, które do niej przechodzą
         const nm = (id) => { const c = window.GameLabCatalog && window.GameLabCatalog.scenes.find((x) => x.id === id); return c ? (window.EditorI18n.lang === 'pl' ? c.namePl || c.name : c.name) : id; };
         row.append(sel(SCENES.map((x) => [x.id, nm(x.id)]), e.next, set('next')),
@@ -141,6 +143,16 @@ export function createRulesPanel(store, api, actions) {
       btn(t('rules.tpl.points'), () => add({ name: t('rules.tpl.pointsName'), when: { action: 'fire', object: first }, then: [{ add: 'score', value: 1 }] }, { score: 0 }), t('rules.tpl.points.tip')),
       btn(t('rules.tpl.reach'), () => add({ name: t('rules.tpl.reachName'), when: { near: first, to: objects()[1] ? objects()[1].name : first, dist: 20 }, then: [{ win: t('rules.tpl.reachText') }] }), t('rules.tpl.reach.tip')),
       btn(t('rules.tpl.empty'), () => add({ name: t('rules.tpl.emptyName'), when: { start: true }, then: [{ cmd: 'ui', banner: '' }] }))));
+    // zapis gry w scenie (js/scene/save.js, docs/scene/save.md): sloty gracza, kiedy zapis automatyczny, F5 / F9 — przez API (saveSettings)
+    const sv = saveSettingsOf(store.scene), setSv = (patch) => { const res = api.run({ cmd: 'saveSettings', ...patch }); if (!res.ok) actions.status(res.error); };
+    box.append(el('h3', { textContent: t('save.title') }));
+    const slots = num(sv.slots, (v) => setSv({ slots: v })); slots.min = 0; slots.max = 9; slots.title = t('save.slots.tip');
+    box.append(el('div', { className: 'row' }, el('span', { textContent: t('save.slots') }), slots, el('output')));
+    const autoBox = (k) => { const c = el('input', { type: 'checkbox', checked: sv.auto.includes(k) }); c.addEventListener('change', () => setSv({ auto: c.checked ? [...sv.auto, k] : sv.auto.filter((x) => x !== k) })); return el('label', { className: 'ruleFlag' }, c, t('save.auto.' + k)); };
+    const every = num(sv.every, (v) => setSv({ every: v }), 30); every.min = 30;
+    box.append(el('div', { className: 'ruleSave', title: t('save.auto.tip') }, el('span', { textContent: t('save.auto') }), autoBox('pause'), autoBox('rule'), autoBox('every'), every, el('span', { textContent: 's' })));
+    const keys = el('input', { type: 'checkbox', checked: sv.keys }); keys.addEventListener('change', () => setSv({ keys: keys.checked }));
+    box.append(el('label', { className: 'ruleFlag', title: t('save.keys.tip') }, keys, t('save.keys')), el('p', { className: 'note', textContent: t('save.note') }));
     // JSON
     const ta = el('textarea', { className: 'ruleJson', spellcheck: false, value: store.scene.rules ? JSON.stringify(store.scene.rules, null, 1) : '' });
     box.append(el('details', { className: 'ruleJsonBox' }, el('summary', { textContent: t('rules.json') }), ta,

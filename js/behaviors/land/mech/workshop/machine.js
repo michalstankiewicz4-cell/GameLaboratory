@@ -14,6 +14,7 @@
 //   step(dt, ctl)   ctl = { running, rpm, brake } (umowne „Uruchom”, obroty zadane, moment hamulca [N·m]); obwód może
 //                   zatrzymać silnik (ctl.running = false) — zwraca komunikat albo ''
 //   press(pt, down) obsługa części: przycisk (wciśnięty, dopóki trzymany), wyłącznik zasilania, dźwignia zaworu → true / false
+//   save() / load(stan)  zapis gry: napęd, obwód, płyn, światło, zawory
 //   signals()       stan dla reguł gry: powered (silnik pod napięciem), running (napęd się kręci), pumping (pompa tłoczy),
 //                   full (wiadro pełne w 95 %), lit (fotodioda oświetlona), limit (część przesuwna na krańcówce)
 import * as THREE from '../../../../../vendor/three/three.module.js';
@@ -104,7 +105,18 @@ export function createWorkshopSim({ group, TOP, C0, parts, links, name, fx = gro
     return false;
   }
 
+  // zapis gry (js/scene/save.js): napęd (kąt i prędkość silnika — reszta z przełożeń), obwód, płyn, światło, zawory
+  function save() {
+    return { drive: drive && solved && solved.motor ? { theta: drive.state.theta, omega: drive.state.omega } : null, limit: onLimit,
+      E: ELC.save(), F: FLU.save(), O: OPT.save(), valves: Object.fromEntries(parts.filter((p) => p.b.fl === 'valve').map((p) => [p.id, p.params.open])) };
+  }
+  function load(d) {
+    ELC.load(d.E || {}); FLU.load(d.F || {}, parts); OPT.load(d.O || {});
+    for (const p of parts) if (p.b.fl === 'valve' && d.valves && d.valves[p.id] != null) { p.params.open = +d.valves[p.id]; p.b.set(p.params.open); }
+    if (drive && solved && solved.motor && d.drive) { drive.pose(+d.drive.theta || 0); drive.state.omega = +d.drive.omega || 0; }
+    onLimit = !!d.limit;
+  }
   const signals = () => ({ powered: !!(lastE && lastE.on), running: !!(drive && solved && solved.motor && Math.abs(drive.state.omega) > 1),
     pumping: !!(FLU.flow && FLU.flow.Q > 1e-7), full: FLU.fill() >= 0.95, lit: OPT.lit(), limit: onLimit });
-  return { ELC, FLU, OPT, rebuild, step, press, signals, get drive() { return drive; }, get solved() { return solved; } };
+  return { ELC, FLU, OPT, rebuild, step, press, signals, save, load, get drive() { return drive; }, get solved() { return solved; } };
 }

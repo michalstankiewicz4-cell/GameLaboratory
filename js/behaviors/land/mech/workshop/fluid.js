@@ -138,6 +138,9 @@ export function createFluids({ group, TOP, name, fx = group }) {
   function pourBack(bk, tanks) { const s = S(bk), tk = tanks[0]; if (!tk) return false; const t = S(tk), room = tk.b.A * tk.b.Hin * 0.95 - t.V, m = Math.min(room, s.V); t.V += m; s.V -= m; return m; }
   // najpełniejsze wiadro: ułamek pojemności (0…1; bez wiader — 0)
   const fill = () => { let f = 0; for (const [pt, s] of st) if (pt.b.fl === 'bucket') f = Math.max(f, s.V / pt.b.model.Vfull); return f; };
-  return { link, build, tick, stats, fitPour, refill, pourBack, fill, get warn() { return warn; }, get flow() { return flow; }, state: S,
+  // zapis gry: poziomy w zbiornikach i wiadrach, obroty pomp (po id części), rozlana woda
+  function save() { return { st: Object.fromEntries([...st].map(([pt, s]) => [pt.id, { ...s }])), spilled }; }
+  function load(d, parts) { for (const pt of parts) { const v = d.st && d.st[pt.id]; if (v) Object.assign(S(pt), v); } spilled = +d.spilled || 0; }
+  return { save, load, link, build, tick, stats, fitPour, refill, pourBack, fill, get warn() { return warn; }, get flow() { return flow; }, state: S,
     clear() { for (const h of hoses.values()) group.remove(h); hoses.clear(); for (const j of jets.values()) fx.remove(j.group); jets.clear(); st.clear(); path = null; spilled = 0; } };
 }

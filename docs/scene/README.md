@@ -212,6 +212,7 @@ Szyna zdarzeń silnika: `createEvents({ log })` → `on(name, fn)` (zwraca wypis
 | `action` | `{ object, name, action, on? }` | gra w edytorze (klawisze 1…9), API `act` | zachowanie obiektu (`run.act`: model ShipKit `act`), dziennik konsoli |
 | `phase` | `{ phase: 'menu' \| 'playing' \| 'paused' \| 'ended' \| 'off', from }` | gra (`js/engine/play.js`: menu startowe UI gry, pauza, koniec z reguł, Stop) | dziennik konsoli |
 | `signal`, `rule`, `var`, `win`, `lose` | sygnał zachowania `{ object, name, signal, on }`; reguła `{ name, why }`; liczba gry `{ var, value }`; koniec `{ text, rule, vars }` | gra, reguły gry ([rules.md](rules.md)) | reguły, dziennik konsoli, API `events` |
+| `save`, `load` | zapis `{ slot, label }`; wczytanie `{ slot, label, warnings }` | gra (`js/engine/play.js`: UI gry, F5 / F9, reguła `save`, zapis automatyczny, API) — [save.md](save.md) | dziennik konsoli, API `events` |
 | `effect` | `{ kind \| asset, from?, to?, at?, dir?, path? }` (punkty w metrach) | API `effect` | świat edytora rysuje efekt (EffectKit, [`../labs/effects.md`](../labs/effects.md)), dźwięk efektu (`sounds.js`), dziennik konsoli |
 
 Zachowanie z akcjami podaje `actions()` → `[{ id, label, kind: 'trigger' | 'toggle', on }]` i `act(id, on)`; dziś

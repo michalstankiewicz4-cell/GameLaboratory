@@ -34,6 +34,8 @@ export const PAGES = {
     { title: ['▶ Play', '▶ Graj'], player: true, keys: [
       ['1 … 9', 'The player\'s actions in order (listed in the status line)', 'Akcje gracza po kolei (lista w linii stanu)'],
       ['Esc', 'Stop (unless the game UI takes it: pause, a window, a dialogue)', 'Zatrzymaj (chyba że weźmie go UI gry: pauza, okno, dialog)'],
+      ['F5', 'Quick save (unless the scene turned the keys off)', 'Szybki zapis (chyba że scena wyłączyła klawisze)'],
+      ['F9', 'Quick load', 'Szybkie wczytanie'],
     ] },
   ],
   'labs/look.html': [{ title: ['Look lab', 'Laboratorium wyglądu'], keys: [['F', 'Fire a salvo', 'Salwa'], H] }],

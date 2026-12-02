@@ -77,5 +77,7 @@ export function createStore(firstScene) {
     setEnv(patch) { record('env:' + Object.keys(patch).sort().join()); Object.assign(S.env, patch); emit('env'); },
     // reguły gry (js/scene/rules.js; już sprawdzone przez normalizeRules) — null: bez reguł
     setRules(r) { record('rules'); if (r) S.rules = r; else delete S.rules; emit('rules'); },
+    // zapis gry w scenie (js/scene/save.js; już sprawdzony przez normalizeSaveSettings) — null: domyślne
+    setSave(v) { record('save'); if (v) S.save = v; else delete S.save; emit('rules'); },
   };
 }

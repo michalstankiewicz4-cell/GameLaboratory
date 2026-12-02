@@ -1,6 +1,7 @@
 // MechKit — sterowanie: wyłączniki, potencjometr, przycisk, falownik z pokrętłem. Elementy obsługiwane na modelu:
 // części do kliknięcia albo przeciągnięcia mają userData.control = nazwa; model zwraca stan i metody:
 //   press(nazwa) / release(nazwa) / drag(nazwa, dy) — dy: przesunięcie myszy w pikselach (w górę ujemne), tick(dt) — animacje
+//   save() → stan urządzenia (zapis gry, js/scene/save.js), load(stan) — odtworzenie
 // Przód obudowy patrzy w +z, montaż na płycie y = 0. Wymiary prawdziwe (otwór 22,5 mm na przyciski i lampki itd.).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { materials } from './mechkit.js';
@@ -88,6 +89,7 @@ export function switchUnit({ kind = 'cam', poles = 3, amps = 16 } = {}) {
     get on() { return on; },
     press(c) { if (c === 'toggle') on = !on; }, release() {}, drag() {},
     tick(dt) { const t = target(); ang += (t - ang) * Math.min(1, dt * 18); g.userData.anim(ang); },
+    save: () => ({ on }), load(d) { on = !!d.on; },
   };
   Object.assign(g.userData, { elec: { poles, In: amps, contacts: Object.fromEntries([['1-2', 'I'], ['3-4', 'I'], ['5-6', 'I'], ['7-8', 'I']].slice(0, poles)) }, kind, poles, amps, mass: main ? 0.62 : 0.35, api });
   return g;
@@ -120,7 +122,8 @@ export function potentiometer({ ohms = 10000, taper = 'lin', knob = 'black' } = 
   const apply = () => { kn.rotation.z = -(-135 + 270 * pos) * Math.PI / 180; };
   apply();
   const ratio = () => (taper === 'log' ? (Math.pow(10, 2 * pos) - 1) / 99 : pos);   // log: ok. 10 % przy połowie (krzywa A)
-  const api = { get pos() { return pos; }, set pos(v) { pos = Math.max(0, Math.min(1, v)); apply(); }, ratio, press() {}, release() {}, drag(c, dy) { if (c === 'knob') { pos = Math.max(0, Math.min(1, pos - dy / 300)); apply(); } }, tick() {} };
+  const api = { get pos() { return pos; }, set pos(v) { pos = Math.max(0, Math.min(1, v)); apply(); }, ratio, press() {}, release() {}, drag(c, dy) { if (c === 'knob') { pos = Math.max(0, Math.min(1, pos - dy / 300)); apply(); } }, tick() {},
+    save: () => ({ pos }), load(d) { if (Number.isFinite(+d.pos)) { pos = Math.max(0, Math.min(1, +d.pos)); apply(); } } };
   Object.assign(g.userData, { elec: { R: ohms, taper, terminals: ['1', '2 (suwak)', '3'] }, ohms, taper, mass: 0.22, api });
   return g;
 }
@@ -150,6 +153,7 @@ export function pushButton({ color = 'green', mode = 'momentary', contact = 'NO'
     press(c) { if (c !== 'button') return; down = true; if (mode === 'latch') latched = !latched; },
     release() { down = false; }, drag() {},
     tick(dt) { const t = down ? 0.0035 : mode === 'latch' && latched ? 0.002 : 0; depth += (t - depth) * Math.min(1, dt * 30); cap.position.z = -depth; if (lit) capMat.emissiveIntensity = closed() ? 1.6 : 0; },
+    save: () => ({ latched }), load(d) { latched = !!d.latched; down = false; },
   };
   Object.assign(g.userData, { elec: { contacts: contact === 'NC' ? { '11-12': 'NC' } : { '13-14': 'NO' } }, color, mode, contact, lit, mass: 0.12, api });
   return g;
@@ -224,6 +228,9 @@ export function inverter({ kW = 1.1, fmax = 50, ramp = 5 } = {}) {
       f = Math.abs(target - f) <= step ? target : f + Math.sign(target - f) * step;
       const s = f.toFixed(1) + run + dir + ref + ctrl + armed + di1 + di2; if (s !== last) { last = s; draw(); }
     },
+    // zapis gry (js/scene/save.js): zadana, częstotliwość, praca, kierunek, zasilanie, zadawanie, sterowanie, wejścia
+    save: () => ({ set, f, run, dir, powered, ref, ain, ctrl, di1, di2, armed, boot }),
+    load(d) { ({ set = set, f = f, run = run, dir = dir, powered = powered, ref = ref, ain = ain, ctrl = ctrl, di1 = di1, di2 = di2, armed = armed, boot = boot } = d); last = ''; apply(); draw(); },
   };
   Object.assign(g.userData, { elec: { ...ELEC.inverter, kW, fmax }, kW, fmax, ramp, mass: 1.4 * k * k * k, api });
   return g;
@@ -250,6 +257,7 @@ export function eStop({ contacts = '1NC' } = {}) {
     press(c) { if (c !== 'estop') return; if (latched) { latched = false; twist = 0.6; } else latched = true; },
     release() {}, drag() {},
     tick(dt) { const t = latched ? 0.005 : 0; depth += (t - depth) * Math.min(1, dt * 25); cap.position.z = -depth; twist = Math.max(0, twist - dt * 1.5); cap.rotation.z = -Math.sin(twist * Math.PI / 0.6) * 0.5; },
+    save: () => ({ latched }), load(d) { latched = !!d.latched; },
   };
   Object.assign(g.userData, { elec: { contacts: contacts === '2NC' ? { '11-12': 'NC', '21-22': 'NC' } : contacts === '1NC1NO' ? { '11-12': 'NC', '23-24': 'NO' } : { '11-12': 'NC' } }, contacts, mass: 0.2, api });
   return g;
@@ -269,6 +277,7 @@ export function pilotLamp({ color = 'green', volts = '24DC' } = {}) {
   // power(v) — napięcie z obwodu (0…1 względem znamionowego); klik w soczewkę — test lampki (bez obwodu)
   let pw = 0;
   const api = { get on() { return on || pw > 0.5; }, power(v) { pw = v; }, press(c) { if (c === 'lamp') on = !on; }, release() {}, drag() {},
+    save: () => ({ on, pw }), load(d) { on = !!d.on; pw = +d.pw || 0; },
     tick(dt) { glow += ((on ? 1 : Math.min(1, pw * pw)) - glow) * Math.min(1, dt * 20); lm.emissiveIntensity = 2.2 * glow; light.intensity = 0.25 * glow; } };
   Object.assign(g.userData, { elec: { ...ELEC.lamp, ...parseVolts(volts) }, color, volts, mass: 0.06, api });
   return g;
@@ -300,6 +309,7 @@ export function selector({ positions = 'I-0-II', spring = false, handle = 'short
     press(c) { if (c !== 'selector') return; down = true; if (!three) idx = 1 - idx; else if (idx !== 1) { side = idx; idx = 1; } else idx = side === 0 ? 2 : 0; },
     release() { down = false; if (spring) idx = three ? 1 : 0; }, drag() {},
     tick(dt) { ang += (P[idx][1] - ang) * Math.min(1, dt * 18); kn.rotation.z = ang; },
+    save: () => ({ idx, side }), load(d) { if (P[d.idx]) idx = d.idx; if (d.side != null) side = d.side; },
   };
   Object.assign(g.userData, { elec: { contacts: three ? { '13-14': 'I', '23-24': 'II' } : { '13-14': 'I' } }, positions, spring, mass: 0.08, api });
   return g;
@@ -326,6 +336,7 @@ export function limitSwitch({ actuator = 'roller' } = {}) {
   for (const o of parts) o.userData.control = 'actuator';
   let down = false, a = 0;
   const api = { get actuated() { return down; }, press(c) { if (c === 'actuator') down = true; }, release() { down = false; }, drag() {},
+    save: () => ({ down }), load(d) { down = !!d.down; },
     tick(dt) { a += ((down ? 1 : 0) - a) * Math.min(1, dt * 25); if (actuator === 'roller') arm.rotation.z = -0.5 * a; else arm.position.y = 0.083 - 0.004 * a; } };
   Object.assign(g.userData, { actuator, mass: 0.16, api });
   return g;
@@ -348,6 +359,7 @@ export function contactor({ amps = 12, coil = '230AC', aux = '1NO' } = {}) {
   let coilOn = false, test = false, a = 0;
   // coil(v) — stan kotwicy z obwodu (cewka zasilona); klik w okienko — ręczne wciśnięcie kotwicy (test)
   const api = { get on() { return coilOn || test; }, get test() { return test; }, coil(v) { coilOn = !!v; }, press(c) { if (c === 'test') test = !test; }, release() {}, drag() {},
+    save: () => ({ coilOn, test }), load(d) { coilOn = !!d.coilOn; test = !!d.test; },
     tick(dt) { a += ((coilOn || test ? 1 : 0) - a) * Math.min(1, dt * 30); ind.position.y = 0.058 - 0.006 * a; } };
   Object.assign(g.userData, { elec: { ...ELEC.contactor, coilU: parseVolts(coil).U, coilKind: parseVolts(coil).kind, In: amps, contacts: { '1-2': 'NO', '3-4': 'NO', '5-6': 'NO', ...(aux === '1NC' ? { '21-22': 'NC' } : { '13-14': 'NO' }) } }, amps, coil, aux, mass: amps > 18 ? 0.55 : 0.36, api });
   return g;
@@ -443,6 +455,7 @@ export function powerSource({ kind = 'AC', volts = 230, phases = 1, hz = 50, amp
   };
   draw();
   const api = { get on() { return on; }, press(c) { if (c === 'power') { on = !on; draw(); } }, release() {}, drag() {},
+    save: () => ({ on }), load(d) { on = !!d.on; draw(); },
     tick(dt) { t += dt; rocker.rotation.x = on ? -0.25 : 0.25; if (ac && on && Math.floor(t * 15) !== last) { last = Math.floor(t * 15); draw(); } } };
   Object.assign(g.userData, { elec: { U: volts, f: kind === 'AC' ? hz : 0, phases, In: amps, system: kind === 'AC' && phases === 3 ? 'TN-S' : kind, Uph: kind === 'AC' && phases === 3 ? volts / Math.sqrt(3) : volts }, kind, volts, phases, hz, amps, mass: 2.5, api });
   return g;

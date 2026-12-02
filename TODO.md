@@ -87,7 +87,7 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   i przeciwników) i matematyka gry (wzory, modyfikatory — np. z drzewek i przedmiotów), połączone z zapisem stanu gry
   (statystyki, położenie obiektów i ich zmiany w czasie). Na schemacie silnika: moduły Rules i Save/Load. Pierwszy krok
   jest (0.136.0): reguły gry w scenie z liczbami gry (`vars`) — `docs/scene/rules.md`; dalej: zestawy reguł z zasobów,
-  zmiany obiektów w czasie gry, role graczy, zapis stanu.
+  zmiany obiektów w czasie gry, role graczy. Zapis stanu gry jest (0.140.0): `docs/scene/save.md`.
 - [ ] **Laboratorium animacji** (do rozważenia): chód ludzi i stworów jako zachowanie, animacje modeli.
 - [ ] **Grawitacja statków w kosmosie** (propozycja do decyzji): statki w scenie przyciągane przez ciała niebieskie,
   jak orbity.

@@ -9,7 +9,7 @@
 //   win, lose: '<id ekranu>' — ekrany końca gry z reguł sceny (js/scene/rules.js; '' — ekran „win” / „lose”, jeśli jest,
 //   inaczej ekran końca silnika); w tytule i tekście ekranu {ścieżka} ze stanu gry, np. {end.text}, {rules.score};
 //   akcja „restart” — zagraj jeszcze raz,
-//   screens: { id: ekran (screens.js) albo 'standard' — gotowy ekran ustawień: graphics, controls, audio }, hud: [element (hud.js)],
+//   screens: { id: ekran (screens.js) albo 'standard' — gotowy ekran: graphics, controls, audio, saves (zapis gry) }, hud: [element (hud.js)],
 //   voices: { postać: głos } — głosy postaci w dialogu (gotowy głos VoiceKit albo zasób „voice” z laboratorium mowy),
 //   windows: [{ id, title, key?, at?: 'c' | 'l' | 'r', body: [{ type: 'text', text } | { type: 'value', label, bind, unit? }
 //             | { type: 'stats', bind } (obiekt → wiersze) | { type: 'list', bind } (lista napisów albo { name, n })
@@ -49,6 +49,8 @@ import { SETTINGS_SCREENS } from '../core/settings.js';
 import { uiSounds } from './sounds.js';
 
 export const FORMAT = 'gamelab-ui', VERSION = 1;
+// gotowy ekran zapisu gry (docs/scene/save.md): sloty z datą i czasem gry, Zapisz / Wczytaj
+export const STD_SCREENS = { saves: { title: 'Save / Load', items: [{ type: 'saves' }, { label: 'Back', do: 'back', sub: true }] } };
 
 export function emptyUI(name = 'Game UI') {
   return { format: FORMAT, version: VERSION, name, skin: 'space', start: '', pause: '', win: '', lose: '', screens: {}, hud: [], windows: [] };
@@ -59,8 +61,8 @@ export function normalizeUI(d) {
   const u = emptyUI(String(d.name || 'Game UI'));
   u.skin = d.skin || 'space'; u.start = String(d.start || ''); u.pause = String(d.pause || ''); u.win = String(d.win || ''); u.lose = String(d.lose || '');
   u.screens = d.screens && typeof d.screens === 'object' ? { ...d.screens } : {};
-  // gotowe ekrany ustawień gry: { graphics: 'standard', controls: 'standard' } (js/core/settings.js)
-  for (const [id, v] of Object.entries(u.screens)) if (v === 'standard') { if (SETTINGS_SCREENS[id]) u.screens[id] = JSON.parse(JSON.stringify(SETTINGS_SCREENS[id])); else delete u.screens[id]; }
+  // gotowe ekrany: ustawienia gry { graphics: 'standard', controls: 'standard', audio } (js/core/settings.js) i zapis gry { saves: 'standard' }
+  for (const [id, v] of Object.entries(u.screens)) if (v === 'standard') { const std = SETTINGS_SCREENS[id] || STD_SCREENS[id]; if (std) u.screens[id] = JSON.parse(JSON.stringify(std)); else delete u.screens[id]; }
   u.hud = Array.isArray(d.hud) ? d.hud.filter((x) => x && typeof x.type === 'string') : [];
   u.windows = Array.isArray(d.windows) ? d.windows.filter((x) => x && x.id) : [];
   if (d.voices && typeof d.voices === 'object') u.voices = { ...d.voices };
@@ -228,7 +230,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     },
     skin(s) { def.skin = s; applySkin(root, s); },
     // z magazynem ustawień `settings` w stanie gry pochodzi zawsze z niego (zmienia je menu albo store.update)
-    set(s) { S = typeof s === 'function' ? s(S) : { ...S, ...s }; if (settings) S.settings = copy(settings.data); refresh(); },
+    set(s) { S = typeof s === 'function' ? s(S) : { ...S, ...s }; if (settings) S.settings = copy(settings.data); refresh(); if (screens.open && s && s.saves) screens.refresh(); },   // sloty zapisu — ekran „saves” od razu
     show: (id) => { const ok = screens.show(id); hud.visible = !screens.open; return ok; },
     back: () => screens.back(), hide: () => screens.hide(),
     open(id) { const w = wins.get(id); if (!w) return false; if (w.el.hidden) snd.play('open'); w.el.hidden = false; drawWin(id); emit('window', id); return true; },

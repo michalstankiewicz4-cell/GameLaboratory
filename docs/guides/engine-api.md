@@ -14,6 +14,7 @@ await game.load(sceneData);      // obiekt gamelab-scene albo tekst JSON; kity z
 game.control('o123');            // kim gra gracz (obiekt z zachowaniem); bez tego — pierwszy z zachowaniem
 game.start();                    // zachowania w ruchu (najlepiej z kliknięcia: przeglądarka wymaga gestu do dźwięku)
 game.act('o123', 'fire');        // akcja modelu (statki kosmiczne: fire, scan, print, offline, destroy)
+game.save('1', 'Before the gate');   // zapis gry w slocie (docs/scene/save.md); game.restore('1') — wczytanie
 game.stop();                     // modele wracają na miejsca z danych
 ```
 
@@ -52,12 +53,13 @@ plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window
 | Jednostki | `js/core/units.js` | metr jako jednostka sceny, skala kosmosu, stałe fizyczne — jedno miejsce |
 | Materiały w scenie | `js/scene/materials.js` | pole `materials` obiektu: `{ gniazdo: 'preset:rusty' \| zasób „material” }` — podmiana materiału gniazda modelu (MatKit; pierwsza rodzina — budowle); `materialSlots`, `materialChoices`, `applyMaterials` |
 | Reguły gry | `js/scene/rules.js`, `js/engine/end-screen.js` | pole `rules` sceny: liczby gry (`vars`, `hud`), koniec (`end`), reguły gdy → jeśli → wtedy; w grze po zachowaniach, zdarzenia `signal`, `rule`, `var`, `win`, `lose`; `game.play.rules` — stan gry, `game.play.signalsOf(id)` — sygnały obiektu — [opis](../scene/rules.md) |
+| Zapis gry | `js/scene/save.js`, `js/engine/game-save.js` | pole `save` sceny (sloty, zapis automatyczny, F5 / F9); `game.save(slot, napis)`, `game.restore(slot \| zapis)`, `game.saves()`; zachowania z `save()` / `load()`; zdarzenia `save`, `load` — [opis](../scene/save.md) |
 | Teksty gry | `js/engine/i18n.js` | linia stanu po angielsku i polsku (język paska menu albo `?lang=`, `gamelab.lang`) |
 
 ## API sceny dla AI (edytor)
 
 Polecenia JSON na scenie (`js/scene/api.js`, w edytorze: zakładka **API** w konsoli i `window.sceneApi`): `help`,
 `describe`, `prefabs`, `add`, `set` (także `materials`), `materials`, `move`, `remove`, `env`, `assets`, `camera`, `load`, `play`, `stop`, `act`,
-`actions`, `events`, `ui`, `effect`, `check` (lekarz sceny), `rules`, `rule`, `signals`, `vars` (reguły gry)… Pełna lista: `{ "cmd": "help" }`. Przewodnik dla AI:
+`actions`, `events`, `ui`, `effect`, `check` (lekarz sceny), `rules`, `rule`, `signals`, `vars` (reguły gry), `save`, `restore`, `saves`, `saveSettings` (zapis gry)… Pełna lista: `{ "cmd": "help" }`. Przewodnik dla AI:
 [ai.md](ai.md). Scena złożona przez API zapisuje się w przeglądarce — **Graj jako gra** (albo `play.html?saved`) gra ją
 bez edytora.

@@ -77,6 +77,10 @@
 #rulesBody .btn.x{flex:none;padding:0 6px;height:22px;line-height:20px}
 #rulesBody .btn.small{margin-top:2px;padding:0 8px;height:22px;font-size:11px}
 .ruleTpl{flex-wrap:wrap}
+/* zapis gry w scenie: kiedy zapis automatyczny (przy pauzie, z reguły, co n s) */
+.ruleSave{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0;font-size:12px}
+.ruleSave > span{color:var(--dim)}
+#rulesBody .ruleSave input.num{width:64px}
 .ruleJsonBox{margin-top:8px;font-size:12px}
 .ruleJsonBox summary{cursor:pointer;color:var(--dim)}
 #rulesBody textarea.ruleJson{width:100%;height:160px;margin-top:4px;font-family:var(--mono);font-size:11px;resize:vertical}

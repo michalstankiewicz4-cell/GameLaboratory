@@ -25,9 +25,9 @@ i edytor ją pokazują, AI ją zmienia.
                          │   środowisko: powierzchnia, niebo, morze, ląd, światło i pogoda, kamera, UI gry │
                          └──────────────────────────────┬───────────────────────────────────────────────┘
    ┌──────────────┬──────────────┬─────────────┬────────┼─────────┬──────────────┬─────────────────────┐
- [Assets]      [Events]      [Network …]  [Save/Load ~]  [Jobs/Workers …]  [Edytor + API dla AI]  [Lekarze]
- kity,         jedna szyna:  stan sceny,   scena jako    fizyka, AI,       hierarchia, ▶ Graj,    doktor modeli,
- prefabrykaty, akcje,        zdarzenia     JSON: plik    generowanie       konsola; AI buduje     lekarz sceny
+ [Assets]      [Events]      [Network …]  [Save/Load]    [Jobs/Workers …]  [Edytor + API dla AI]  [Lekarze]
+ kity,         jedna szyna:  stan sceny,   scena, stan   fizyka, AI,       hierarchia, ▶ Graj,    doktor modeli,
+ prefabrykaty, akcje,        zdarzenia     gry: plik     generowanie       konsola; AI buduje     lekarz sceny
  zasoby, mat.  UI gry                      i przeglądarka; terenu          i gra przez API
                                            ustawienia gracza
 ```
@@ -56,7 +56,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | **Assets** | ładowanie, pamięć podręczna, postęp; prefabrykaty (gotowe obiekty z kitów) | |
 | **Events** | szyna wiadomości („trafienie” → audio + UI + sieć) | moduły nie wołają się nawzajem; jest: `js/core/events.js` (zdarzenie „action” — akcje statków) |
 | **Network** | synchronizacja stanu sceny i zdarzeń; kto liczy (gospodarz czy każdy), wygładzanie ruchu innych graczy | WebRTC (dane), Supabase / Firebase (lobby, łączenie), Cloudflare (pośrednik) |
-| **Save/Load** | scena zapisana jako dane → IndexedDB / LocalStorage | nie jest częścią Workers |
+| **Save/Load** | scena zapisana jako dane → IndexedDB / LocalStorage | nie jest częścią Workers; jest (0.140.0): zapis stanu gry — sloty, zapis automatyczny, F5 / F9, stan zachowań i światów brył, reguły, drzewka UI gry (`js/scene/save.js`, [opis](../scene/save.md)) |
 | **Jobs/Workers** | ciężkie zadania w tle: fizyka, generowanie terenu, ścieżki, nauka sieci | |
 | **Debug + Editor + API dla AI** | hierarchia, atrybuty, statystyki, konsola; edytor sceny; API: AI dodaje obiekt, zmienia parametr, podgląd od razu | to jest „Warsztat” |
 

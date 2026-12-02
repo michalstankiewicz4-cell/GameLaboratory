@@ -34,7 +34,8 @@ export function monitor({ stand = 'floor', Hc = 1.25, name } = {}) {
   let on = true, img = null;
   const apply = () => { scrM.emissiveMap = on ? (img || noSig.t) : null; scrM.emissiveIntensity = on ? 1 : 0; ledM.emissive.set(on ? 0xffffff : 0xff8a20); ledM.emissiveIntensity = on ? 1.2 : 0.6; scrM.needsUpdate = true; };
   apply();
-  const api = { get on() { return on; }, press(c) { if (c === 'power') { on = !on; apply(); } }, release() {}, drag() {}, tick() {} };
+  const api = { get on() { return on; }, press(c) { if (c === 'power') { on = !on; apply(); } }, release() {}, drag() {}, tick() {},
+    save: () => ({ on }), load(d) { on = !!d.on; apply(); } };
   g.userData = { W, H, yc, stand, screen, api, mass: stand === 'floor' ? 4.6 + 14 : 4.6 + 1.8, hidden: [screen],
     setImage: (t) => { if (t !== img) { img = t; apply(); } }, center: () => head.localToWorld(new THREE.Vector3()),
     ports: { video: port(EN ? 'Video input (HDMI / Ethernet)' : 'Wejście obrazu (HDMI / Ethernet)', DOMAIN.sig, 'HDMI'), power: port(EN ? 'Supply 230 V' : 'Zasilanie 230 V', DOMAIN.el, 'IEC C13') } };

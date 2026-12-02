@@ -9,6 +9,7 @@
 //   m.hud() → [[etykieta, wartość]], m.frame(dt) — wygląd (ogień, strumień), m.dispose()
 //   m.sound() → { loops: [{ key, sound, params, level }], shots: [{ sound, params }] } — dźwięk maszyny teraz (dźwięki
 //   ciągłe po kluczu, jednorazowe od ostatniego wywołania); gra go dźwięk sceny (js/scene/sounds.js) w miejscu maszyny
+//   m.save() → stan maszyny (zapis gry, js/scene/save.js: prasa, kąpiel, formy, metal w rynnie), m.load(stan)
 // connect(induction, casting) — piec indukcyjny wylewa do rynny linii odlewniczej (jak w grze: linia 0,62 m przed piecem)
 import { Crusher } from './crusher.js';
 import { PaperFurnace } from './furnace.js';
@@ -16,6 +17,7 @@ import { InductionFurnace } from './induction.js';
 import { Casting, INGOT_SMALL } from './casting.js';
 import { MetalFlow } from './metal-flow.js';
 import { addModelStatics } from './statics.js';
+import { pick, put } from '../../../scene/save.js';
 
 export const ENVIRONMENTS = ['land'];
 export const MACHINE_IDS = ['can-crusher', 'metal-crusher', 'furnace-paper', 'induction-furnace', 'casting-line'];
@@ -44,6 +46,7 @@ export function createMachine(id, root, { W, kit, scene, mod }) {
         return { loops: [{ key: 'pump', sound: 'pump', params: { load: st === 'press' || st === 'hold' ? 0.9 : 0.35 }, level: c.busy ? 1 : 0 }], shots: out };
       }),
       frame() {},
+      save: () => pick(c, CRUSHER_KEYS), load(d) { put(c, d); },
       dispose() { c.dispose(); },
     };
   } else if (id === 'furnace-paper') {
@@ -55,6 +58,7 @@ export function createMachine(id, root, { W, kit, scene, mod }) {
       hud: (pl) => [[pl ? 'Płonie' : 'Burning', String(f.burning)], [pl ? 'Spalone' : 'Burnt', String(f.burned)], [pl ? 'Ogień' : 'Fire', Math.round(f.fire.power * 100) + '%']],
       sound: () => ({ loops: [{ key: 'fire', sound: 'fire', params: { size: 0.2 + f.fire.power * 0.7 }, level: f.fire.power > 0.03 ? Math.min(1, 0.3 + f.fire.power) : 0 }], shots: [] }),
       frame(dt) { f.frame(dt); },
+      save: () => pick(f, ['burned', 'burning']), load(d) { put(f, d); },
       dispose() { f.dispose(); },
     };
   } else if (id === 'induction-furnace') {
@@ -82,6 +86,7 @@ export function createMachine(id, root, { W, kit, scene, mod }) {
           [pl ? 'Kąpiel' : 'Melt', (f.melt.volume * 1000).toFixed(1) + ' l · ' + tot.toFixed(1) + ' kg'], [pl ? 'Aluminium / stal' : 'Aluminium / steel', mm.aluminium.toFixed(1) + ' / ' + mm.steel.toFixed(1) + ' kg']];
       },
       frame() {},
+      save: () => pick(f, ['tilt', 'tiltCmd', 'power', 'melt', 'pourAcc']), load(d) { put(f, d); },
       dispose() { f.dispose(); },
     };
   } else if (id === 'casting-line') {
@@ -108,6 +113,14 @@ export function createMachine(id, root, { W, kit, scene, mod }) {
         [pl ? 'Metal w rynnie' : 'Metal in the trough', (flow.n * flow.dV * 1000).toFixed(2) + ' l'], [pl ? 'Sztabki' : 'Ingots', big.made + ' + ' + small.made],
         [pl ? 'Rozlany' : 'Spilt', (flow.wasted * 1000).toFixed(2) + ' l']],
       frame() { flow.draw(); },
+      // formy: metal w każdej i położenie na przenośniku; strumień: krople w rynnie (położenia, prędkości), rozlany metal
+      save: () => ({ flow: { ...pick(flow, ['n', 'wasted', 'held', 'small']), p: Array.from(flow.p.subarray(0, flow.n * 3)), v: Array.from(flow.v.subarray(0, flow.n * 3)), al: Array.from(flow.al.subarray(0, flow.n)), dens: Array.from(flow.dens.subarray(0, flow.n)) },
+        big: castSave(big), small: castSave(small) }),
+      load(d) {
+        const F = d.flow || {}; put(flow, { wasted: F.wasted, held: F.held }); setDiverter(!!F.small);
+        flow.n = Math.min(F.n | 0, flow.al.length); for (const k of ['p', 'v', 'al', 'dens']) if (Array.isArray(F[k])) flow[k].set(F[k].slice(0, flow[k].length));
+        castLoad(big, d.big); castLoad(small, d.small);
+      },
       dispose() { unFlow(); big.dispose(); small.dispose(); flow.dispose(); },
     };
   }
@@ -116,6 +129,14 @@ export function createMachine(id, root, { W, kit, scene, mod }) {
   m.id = id; m.root = root;
   m.dispose = () => { dispose(); unStatic(); };
   return m;
+}
+
+const CRUSHER_KEYS = ['state', 't', 'stall', 'crushed', 'u', 'doorY', 'opened'];
+// linia form (Casting): licznik sztabek, ruch przenośnika, metal w formach i ich położenie
+const castSave = (c) => ({ ...pick(c, ['made', 'shift', 'anim']), molds: c.molds.map((m) => ({ ...pick(m, ['vol', 'mass', 'alMass', 'temp']), x: m.mesh.position.x })) });
+function castLoad(c, d) {
+  if (!d) return; put(c, { made: d.made, shift: d.shift, anim: d.anim });
+  (d.molds || []).forEach((s, i) => { const m = c.molds[i]; if (!m) return; put(m, { vol: s.vol, mass: s.mass, alMass: s.alMass, temp: s.temp }); if (Number.isFinite(s.x)) m.mesh.position.x = s.x; });
 }
 
 /** Piec indukcyjny wylewa do rynny linii odlewniczej. */

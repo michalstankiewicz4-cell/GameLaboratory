@@ -10,6 +10,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { buildEngineLayout as buildModel } from '../models/mech/assemblies/engine-layout/engine-layout.js';
 import { createEngineLayoutPhysics } from '../behaviors/land/mech/engine-layout.js';
+import { pick, put } from './save.js';
 
 const TAU = Math.PI * 2, BRAKE = 20;   // N·m na wale wyjściowym (jak domyślnie w laboratorium)
 
@@ -57,6 +58,14 @@ export const mechanicsBehavior = {
       hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [['motor', `${Math.round(phys.state.omega * 60 / TAU)} rpm`], ['inverter', `${reg.api.f.toFixed(1)} Hz`], ['power', reg.api.powered ? 'on' : 'off']] }),
       signals: () => { const rpm = Math.abs(phys.state.omega) * 60 / TAU; spin = rpm > (spin ? 15 : 30); return { powered: !!reg.api.powered, running: spin }; },   // próg z histerezą: drgania przy rozruchu nie migają
       reset() { if (ctl) { ctl.api.release(ctl.name); ctl = null; } },
+      // zapis gry: fizyka napędu, stan urządzeń instalacji (wyłączniki, przyciski, falownik…), stycznik i napięcia obwodu
+      save: () => ({ phys: phys.save(), dev: ELEC.devices.map((d) => (d.api.save ? d.api.save() : null)), st: pick(ELEC.st, ['kOn', 'kT', 'uK', 'uH', 'uV', 'uKT']), spin }),
+      load(d) {
+        (d.dev || []).forEach((v, i) => { const dv = ELEC.devices[i]; if (v && dv && dv.api.load) dv.api.load(v); });
+        if (d.st) put(ELEC.st, d.st);
+        if (d.phys) phys.load(d.phys);
+        spin = !!d.spin;
+      },
     };
   },
 };

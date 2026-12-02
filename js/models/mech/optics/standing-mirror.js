@@ -33,7 +33,8 @@ export function standingMirror({ H = 1.5, W = 0.5, res = 512, name } = {}) {
   [back, glass, edge, ...frame].forEach((o) => { o.userData.control = 'mirror'; });
   let angle = 0;
   const setAngle = (a) => { angle = Math.atan2(Math.sin(a), Math.cos(a)); turn.rotation.y = angle; };
-  const api = { get angle() { return angle; }, press() {}, release() {}, drag(c, dy, dx = 0) { if (c === 'mirror') setAngle(angle + (dx || dy) * 0.006); }, tick() {} };
+  const api = { get angle() { return angle; }, press() {}, release() {}, drag(c, dy, dx = 0) { if (c === 'mirror') setAngle(angle + (dx || dy) * 0.006); }, tick() {},
+    save: () => ({ angle }), load(d) { if (Number.isFinite(+d.angle)) setAngle(+d.angle); } };
   g.userData = { H, W, setAngle, api, get angle() { return angle; }, glass, mass: W * H * 0.004 * 2500 + 9.5 + 3.2,
     normal: () => new THREE.Vector3(0, 0, 1).transformDirection(turn.matrixWorld),
     ports: { pivot: port(EN ? 'Vertical pivot (rotate by hand)' : 'Oś pionowa (obrót ręczny)', DOMAIN.rot, EN ? 'bearing' : 'łożysko'), face: port(EN ? 'Mirror face' : 'Tafla lustra', DOMAIN.light, EN ? 'reflection' : 'odbicie') } };

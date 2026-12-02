@@ -127,6 +127,7 @@ Te same rodzaje co wyzwalacze, które da się sprawdzić w danej chwili: `var`, 
 | reguła | `{ "enable": "Etap 2" }`, `{ "disable": "Koniec czasu" }` |
 | opóźnienie | `{ "wait": 2 }` — następne skutki po 2 s |
 | polecenie API w grze | `{ "cmd": "ui", "banner": "…" }`, `{ "cmd": "effect", … }`, `{ "cmd": "sound", … }`, `{ "cmd": "music", … }`, `{ "cmd": "act", … }`, `{ "cmd": "camera", … }` — te same polecenia co w API dla AI (`js/scene/api.js`), tylko te, które działają w czasie gry |
+| zapis (punkt kontrolny) | `{ "save": "After stage 1" }` — zapis automatyczny z napisem, gdy scena chce go przy regule (`save.auto`: `rule`; [save.md](save.md)) |
 | następna scena | `{ "next": "engine", "keep": ["score"] }` — gotowa scena (id jak w `editor/js/scenes/scenes.js`); `keep` — liczby gry, które przechodzą do jej reguł (punkty między poziomami). Strona gry wczytuje ją i gra dalej; edytor zatrzymuje grę i mówi, dokąd reguła prowadzi (2026-12-02) |
 
 Wygrana i przegrana: zdarzenie `win` / `lose` na szynie, ekran końca (UI gry sceny albo prosty ekran silnika: napis,
@@ -180,8 +181,8 @@ podpięcie w pętli gry `js/engine/play.js`; strona gry `play.html` działa z re
 - Zmiany obiektów w czasie gry (pojawienie się, zniknięcie, przesunięcie) — dziś polecenia zmieniające scenę są w grze
   zablokowane; osobna decyzja.
 - Role graczy i sieć (patogen i lekarz) — moduł Network.
-- Zapis stanu gry (Save/Load) i statystyki obiektów (HP, modyfikatory) — „System statystyk i stanu gry” w `TODO.md`;
-  `vars` są pierwszym krokiem w tę stronę.
+- Statystyki obiektów (HP, modyfikatory) — „System statystyk i stanu gry” w `TODO.md`; `vars` są pierwszym krokiem
+  w tę stronę. Zapis stanu gry jest (0.140.0): [save.md](save.md).
 - Zestawy reguł z zasobów (możliwość C).
 
 ## ❓ Do decyzji — zebrane

@@ -35,6 +35,9 @@ Zachowanie w scenie (`js/scene/behaviors.js`) deklaruje `signals` — stany, kt�
 `landed`, `holding`, `lit`), a jego przebieg w grze zwraca `signals()` → `{ nazwa: tak / nie }`. Gra wysyła zdarzenie
 `signal`, gdy któryś się zmienia. Lista wszystkich: [`../scene/rules.md`](../scene/rules.md).
 
+Zapis gry: przebieg zachowania może mieć `save()` → zwykły JSON i `load(stan)` (bez nich gra zapisuje jego `state`) —
+co które zapisuje: [`../scene/save.md`](../scene/save.md).
+
 ## Wiatr w scenie (trąba powietrzna, tornado, cyklon)
 
 Wiatr środowiska — `world.windAt(x, y, z, out)` w ▶ Graj (scena bazowa: `stage.windAt`, wir z pogody,

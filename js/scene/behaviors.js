@@ -1,6 +1,7 @@
 // Zachowania w scenie: podpięcie zachowań z js/behaviors/ do obiektów sceny (prefabrykatów). Silnik, wspólny dla edytora
 // i gier. Obiekt sceny wybiera zachowanie polem `behavior` (id stąd); bez niego stoi w miejscu.
-// Adapter: create(obj, built, world) → { step(dt, input, t), state, hud(), reset(), actions?(), act?(), sound?() };
+// Adapter: create(obj, built, world) → { step(dt, input, t), state, hud(), reset(), actions?(), act?(), sound?(), save?(), load?(stan) };
+// save() → zwykły JSON stanu (zapis gry, js/scene/save.js), load(stan) — odtworzenie; bez nich gra zapisuje `state`;
 // sound() → { loops: [{ key, sound, params, level }], shots: [{ sound, params }] } — dźwięk zachowania (js/scene/sounds.js); built — model w scenie ({ root, kit }:
 // root — grupa obiektu, kit — to, co zwrócił kit), world — { surface, waves } ze sceny bazowej, t — czas fal. Adapter ustawia root (położenie, obrót)
 // i ruchome części modelu; dane sceny (pos, rot) zostają nietknięte — po „Stop” obiekt wraca na swoje miejsce.
@@ -24,6 +25,7 @@ import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
 import { workshopBehavior } from './workshop.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
+import { plain, put } from './save.js';
 
 // złomowisko: przedmioty, maszyny i przeładowarka dzielą jeden świat przedmiotów gry (world.items — land/items.js;
 // liczy go gra raz na klatkę po zachowaniach); moduły przedmiotów (do zgniatania i odlewania sztabek) ładowane raz
@@ -51,6 +53,9 @@ function workPart(k) {
     act(id, v) { if (id === 'work' && label) on = v == null ? !on : !!v; },
   };
 }
+// zapis gry (js/scene/save.js): stan symulacji `s` i liczby zachowania spoza niego (dźwignia, czas animacji, część robocza)
+const saveOf = (s, extra = {}, work = null) => ({ s: plain(s), ...extra, ...(work && work.on ? { work: true } : {}) });
+function loadInto(s, d, work = null) { if (d && d.s) put(s, d.s); if (work && d && d.work != null) work.act('work', !!d.work); }
 const quatOf = (q, o = new THREE.Quaternion()) => o.set(q[1], q[2], q[3], q[0]);   // [w, x, y, z] → THREE
 
 // liczby ruchu okrętów (gdy model ich nie podaje): masa [kg], moc na śrubach [W], prędkość maksymalna [m/s]
@@ -126,6 +131,8 @@ export const BEHAVIORS = {
         reset() { if (k.update) for (let i = 0; i < 200; i++) k.update(0, 0.05, { throttle: 0, gear: true, flaps: 0 }); },
         hud: () => ({ speed: s.ias * 3.6, unit: 'km/h', alt: s.p[1], throttle: thr, stall: s.stall, crashed: s.crashed, onGround: s.onGround }),
         signals: () => ({ moving: s.V > MOVING, airborne: !s.onGround && !s.crashed, stall: !!s.stall, crashed: !!s.crashed }),
+        save: () => saveOf(s, { thr, t: tAcc }, work),
+        load(d) { loadInto(s, d, work); if (d.thr != null) thr = +d.thr; if (d.t != null) tAcc = +d.t; },
       };
     },
   },
@@ -179,6 +186,8 @@ export const BEHAVIORS = {
         },
         hud: () => ({ speed: s.speed * 3.6, unit: 'km/h', throttle: pedal, aground: s.depth > 0.5 }),   // aground: w wodzie
         signals: () => ({ moving: Math.abs(s.speed) > MOVING, inWater: s.depth > 0.5 }),
+        save: () => saveOf(s, { pedal, t: tAcc }, work),
+        load(d) { loadInto(s, d, work); if (d.pedal != null) pedal = +d.pedal; if (d.t != null) tAcc = +d.t; },
         actions: work.actions, act: work.act,   // drzwi kierowcy, właz
         reset() { if (k.update) for (let i = 0; i < 100; i++) k.update(0, 0.05, { speed: 0, steer: 0, turn: 0 }); },
       };
@@ -210,6 +219,8 @@ export const BEHAVIORS = {
         },
         hud: () => ({ speed: s.speed * 1.94384, unit: 'kn', throttle: lever, alt: def.maxDepth ? -s.depth : undefined, aground: s.onLand > 0.5 }),   // nurek: wysokość = −głębokość
         signals: () => ({ moving: Math.abs(s.speed) > MOVING, aground: s.onLand > 0.5, submerged: !!def.maxDepth && s.depth > 0.5 }),   // submerged: nurek pod wodą
+        save: () => saveOf(s, { dive, lever, t: tAcc }, work),
+        load(d) { loadInto(s, d, work); if (d.dive != null) dive = +d.dive; if (d.lever != null) lever = +d.lever; if (d.t != null) tAcc = +d.t; },
         actions: work.actions, act: work.act,   // rampa, próbnik
         reset() { if (k.update) for (let i = 0; i < 100; i++) k.update(0, 0.05, {}); },
       };
@@ -234,6 +245,9 @@ export const BEHAVIORS = {
         },
         hud: () => ({ speed: s.speed, unit: 'm/s', throttle: s.thrust >= 0 ? s.thrust / sim.def.thrust : s.thrust / sim.def.reverse }),
         signals: () => ({ moving: s.speed > MOVING, thrusting: Math.abs(s.thrust) > 1 }),
+        // zapis: przełączane akcje modelu (np. wyłączenie) wracają przez k.act — model pokazuje je jak w chwili zapisu
+        save: () => saveOf(s, { t: tAcc, toggles: { ...toggles } }),
+        load(d) { loadInto(s, d); if (d.t != null) tAcc = +d.t; for (const [id, on] of Object.entries(d.toggles || {})) if (!!toggles[id] !== !!on && k.act) { toggles[id] = !!on; k.act(id, !!on); } },
         // akcje modelu ShipKit (ogień, skan, druk, wyłączenie, zniszczenie i własne statku): zdarzenie „action” → k.act
         actions: () => (k.actions || []).filter((a) => a.enabled).map((a) => ({ id: a.id, label: a.label, kind: a.kind, on: !!toggles[a.id] })),
         act(id, on) { if (!k.act) return; const a = (k.actions || []).find((x) => x.id === id); if (!a) return; if (a.kind === 'toggle') { toggles[id] = on != null ? !!on : !toggles[id]; k.act(id, toggles[id]); } else k.act(id); },
@@ -261,6 +275,8 @@ export const BEHAVIORS = {
         },
         hud: () => ({ speed: s.speed, unit: 'm/s', throttle: lever, alt: s.alt, vs: s.vs, crashed: s.crashed, landed: s.onGround && !s.crashed }),
         signals: () => ({ moving: s.speed > MOVING, landed: !!s.onGround && !s.crashed, crashed: !!s.crashed }),
+        save: () => saveOf(s, { lever, t: tAcc }),
+        load(d) { loadInto(s, d); if (d.lever != null) lever = +d.lever; if (d.t != null) tAcc = +d.t; },
         reset() { if (k.update) k.update(0, 0.05, { power: 0 }); },
       };
     },
@@ -280,6 +296,8 @@ export const BEHAVIORS = {
         step(dt) { p = Math.min(1, p + dt / T); m.setProgress(p); tAcc += dt; m.update(tAcc, dt); },
         hud: () => ({ speed: 0, unit: '', throttle: 0, progress: p }),
         signals: () => ({ built: p >= 1 }),
+        save: () => ({ p, t: tAcc }),
+        load(d) { p = Math.max(0, Math.min(1, +d.p || 0)); tAcc = +d.t || 0; m.setProgress(p); },
         reset() { m.setProgress(1); },
       };
     },
@@ -352,6 +370,9 @@ export const BEHAVIORS = {
         act(id, on) { if (id === 'grab') g.setJaws(on == null ? !g.closed : on); },
         hud: () => ({ speed: g.drive.state.u * 3.6, unit: 'km/h', throttle: pedal, load: g.payload }),
         signals: () => ({ moving: Math.abs(g.drive.state.u) > MOVING, closed: !!g.closed, holding: g.payload > 0 }),
+        // zapis: jazda, hydraulika, wahadło, szczęki, zawieszenie i trzymane przedmioty (indeksy świata przedmiotów — ctx)
+        save: (ctx) => ({ ...g.save(ctx), space, pedal }),
+        load(d, ctx) { g.load(d, ctx); space = !!d.space; pedal = +d.pedal || 0; jaws = g.closed; load = g.payload; },
         reset() { g.dispose(); },
       };
     },
@@ -374,6 +395,7 @@ export const BEHAVIORS = {
         step() {},
         hud: () => ({ speed: it.v.length(), unit: 'm/s', throttle: 0 }),
         signals: () => ({ moving: !gone && it.v.length() > 0.2, gone }),
+        save: () => null,   // położenie, prędkość, zgniecenie, ciepło — w zapisie świata przedmiotów (play.js)
         reset() { root.visible = true; if (it.glowMats) for (const m of it.glowMats) { m.m.emissive.copy(m.e); m.m.color.copy(m.c); } },
       };
     },
@@ -400,6 +422,7 @@ export const BEHAVIORS = {
         sound: () => (m.sound ? m.sound() : null),   // dźwięk maszyny (js/scene/sounds.js)
         hud: () => ({ speed: 0, unit: '', throttle: 0, machine: m.hud(false) }),
         signals: () => ({ working: m.actions().some((a) => a.kind === 'toggle' && a.on) }),   // włączona któraś z przełączanych czynności (start, zasilanie)
+        save: () => m.save(), load: (d) => m.load(d),
         reset() { m.dispose(); const i = list.indexOf(m); if (i >= 0) list.splice(i, 1); },
       };
     },

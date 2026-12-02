@@ -91,7 +91,10 @@ export function createOptics({ group, TOP, C0, name, fx = group }) {
     }
     return rows;
   }
-  return { build, tick, align, toggle, isOn, stats, get warn() { return warn; }, reading: (pt) => read.get(pt) || null,
+  // zapis gry: źródła światła włączone / wyłączone (po id części)
+  const save = () => ({ on: Object.fromEntries(ops.filter(isSrc).map((p) => [p.id, isOn(p)])) });
+  function load(d) { for (const p of ops) if (isSrc(p) && d.on && d.on[p.id] != null) on.set(p.b.model, !!d.on[p.id]); }
+  return { save, load, build, tick, align, toggle, isOn, stats, get warn() { return warn; }, reading: (pt) => read.get(pt) || null,
     lit: (min = 1e-5) => ops.some((p) => p.b.op === 'pd' && (read.get(p) || { P: 0 }).P > min),   // któraś fotodioda oświetlona (> 10 µW)
     clear() { ops = []; on.clear(); read.clear(); beams.set([], []); } };
 }

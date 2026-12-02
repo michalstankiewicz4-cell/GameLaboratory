@@ -107,7 +107,8 @@ const api = createSceneApi({
     },
     effectKinds: Object.keys(FX_KINDS), effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.materialSlots(o.id), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n),
     // reguły gry: sygnały zachowania obiektu, ich stan w grze, stan gry z reguł
-    signalsOf: (o) => { const b = behaviorOf(o, store.scene.env.surface); return b ? (BEHAVIORS[b].signals || []) : null; }, signalStates: (o) => actions.play.signalsOf(o.id), rulesState: () => actions.play.rules },
+    signalsOf: (o) => { const b = behaviorOf(o, store.scene.env.surface); return b ? (BEHAVIORS[b].signals || []) : null; }, signalStates: (o) => actions.play.signalsOf(o.id), rulesState: () => actions.play.rules,
+    save: (slot, label, data) => actions.play.tell(actions.play.save(slot, label, data)), restore: (src) => actions.play.tell(actions.play.restore(src), 'load'), saves: () => actions.play.saves() },
 });
 createApiConsole(api);
 const doctor = createDoctorPanel(store, api, actions);

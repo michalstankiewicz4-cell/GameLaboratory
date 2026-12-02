@@ -23,6 +23,7 @@
 //                                     modify: (edge) => nowa relacja kątów (ta, tb) => θb | null,
 //                                     belt: (edge) => ({ Tmax, kinetic, creep }) | null — pas z poślizgiem })
 //   ph.step(dt, { w0, brake, Tmax, slip, rated, on }) → stan;  ph.state, ph.edges (stan każdego połączenia)
+//   ph.save() → stan (zapis gry), ph.load(stan) → true / false (inny układ)
 export const ENV = ['land'];
 const TAU = Math.PI * 2;
 
@@ -156,5 +157,15 @@ export function createPhysics(drive, { motorId, brakeId, backlash = () => 0, sti
       c.broken = !!v;
     }
   }
-  return { setBroken, step, sync, state: st, edges: E, nodes };
+  // zapis gry (js/scene/save.js): kąty i prędkości elementów, stan połączeń (faza, poślizg pasa, rozłączenie), stan napędu
+  const EK = ['off', 'slip', 'slipping', 'broken', 'twist', 'C', 'T', 'Tl'];
+  function save() { return { th: Array.from(th), om: Array.from(om), st: { ...st }, E: E.map((c) => Object.fromEntries(EK.map((k) => [k, c[k] ?? null]))) }; }
+  function load(d) {
+    if (!d || !Array.isArray(d.th) || d.th.length !== N) return false;   // inny układ — zostaje stan ze startu
+    th.set(d.th); om.set(d.om || []); prev.set(d.th); Object.assign(st, d.st || {});
+    (d.E || []).forEach((x, i) => { const c = E[i]; if (c) for (const k of EK) if (x[k] != null) c[k] = x[k]; });
+    nodes.forEach((nd, i) => { nd.theta = th[i]; nd.omega = om[i]; });
+    return true;
+  }
+  return { setBroken, step, sync, save, load, state: st, edges: E, nodes };
 }

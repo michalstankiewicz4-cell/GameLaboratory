@@ -18,10 +18,12 @@
 //                  camera({ pos, target, fov }) → { pos, target, fov } — kamera widoku; materialSlots(obiekt) → gniazda
 //                  materiałów zbudowanego modelu, materialChoices() → wybory materiałów (js/scene/materials.js);
 //                  signalsOf(obiekt) → nazwy sygnałów jego zachowania, signalStates(obiekt) → { sygnał: tak / nie } w grze,
-//                  rulesState() → stan gry z reguł w grze (js/scene/rules.js) }
+//                  rulesState() → stan gry z reguł w grze (js/scene/rules.js);
+//                  save(slot, napis, dane?), restore(slot | zapis), saves() — zapis gry w grze (js/scene/save.js) }
 //                  (nieobowiązkowe)
 import { normalize, clone } from './scene-data.js';
 import { normalizeRules, TRIGGERS, CONDITIONS, EFFECTS, PLAY_CMDS } from './rules.js';
+import { normalizeSaveSettings, saveSettingsOf, AUTO_KINDS } from './save.js';
 
 const COMMANDS = {
   help: { args: '', does: 'this list' },
@@ -46,14 +48,18 @@ const COMMANDS = {
   sound: { args: 'sound (a ready sound — explosion, gunshot, thunder, splash, impact, hit, bird, ui… — or a sound asset from the sound effects lab), at [x,y,z] m | object id | name', does: 'plays a sound once at a place (a continuous sound: 4 s); behaviours, shots and effects sound by themselves during play' },
   music: { args: 'during play: play (a music name like env.music; "" — silence) | action (true — the action music now)', does: 'changes the music while playing' },
   check: { args: '[budget { tris, draws }]', does: 'the scene doctor: problems in the scene (wrong environment, under the ground or in the air, overlapping, missing assets, unfitting behaviours, cost over the budget), each with a proposed fix (commands) — nothing is changed' },
-  rules: { args: 'nothing — read; set { vars, hud, end, list } — replace all the game rules (null — none); or any of: vars, hud, end ("stop" — the game stands under the end screen, "live" — the scene goes on)', does: 'the game rules of the scene (docs/scene/rules.md): when (start | time s | every s | action + object | choice | effect | near + to + dist | far + from + dist | signal + object | var + op + value) → if [conditions: var, near, far, signal, time] → then [win, lose, add + value, set + value, enable, disable, wait s, cmd (ui, effect, sound, music, act, camera), next (a ready scene id) + keep [numbers carried over]]; vars — the game\'s numbers (time is always there), hud — which numbers the player sees' },
+  rules: { args: 'nothing — read; set { vars, hud, end, list } — replace all the game rules (null — none); or any of: vars, hud, end ("stop" — the game stands under the end screen, "live" — the scene goes on)', does: 'the game rules of the scene (docs/scene/rules.md): when (start | time s | every s | action + object | choice | effect | near + to + dist | far + from + dist | signal + object | var + op + value) → if [conditions: var, near, far, signal, time] → then [win, lose, add + value, set + value, enable, disable, wait s, cmd (ui, effect, sound, music, act, camera), next (a ready scene id) + keep [numbers carried over], save (an autosave — a checkpoint with a label)]; vars — the game\'s numbers (time is always there), hud — which numbers the player sees' },
   rule: { args: 'add { name, when, if, then, once, off } | remove "name" | set "name" + any of when, if, then, once, off', does: 'one game rule' },
   signals: { args: 'id | name', does: 'the signals the object\'s behaviour reports for the rules (during play: on / off now)' },
   vars: { args: '', does: 'during play: the game\'s numbers from the rules, whether the game has ended, the rules that are off and those already run' },
+  saveSettings: { args: 'nothing — read; any of: slots (0…9 — the player\'s save slots), auto (["pause", "rule", "every"] — when the game saves itself: on pause, on a rule\'s save effect, every n s), every (s, ≥ 30), keys (true — F5 quick save, F9 quick load); set: null — the defaults', does: 'how the game saves in this scene (docs/scene/save.md)' },
+  save: { args: 'during play: [slot] ("1"…"9", "quick", "auto"; default "quick"), [label], [data] (true — also return the save itself, format gamelab-save)', does: 'saves the game state: objects and their behaviours, the junkyard items, the destruction, the rules, the game UI trees' },
+  restore: { args: 'during play: slot | data (a save, format gamelab-save)', does: 'loads a saved game state (a save from another version of the scene loads what matches, with warnings)' },
+  saves: { args: '', does: 'the saves of this scene in this browser: slot, label, date, game time' },
   play: { args: '', does: 'runs the behaviours (like ▶ Play)' },
   stop: { args: '', does: 'back to editing' },
 };
-const MUTATING = new Set(['add', 'set', 'move', 'remove', 'env', 'new', 'load', 'rule']);
+const MUTATING = new Set(['add', 'set', 'move', 'remove', 'env', 'new', 'load', 'rule', 'saveSettings']);
 
 export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights = [], assets = { kinds: [], list: () => [] }, hooks = {} }) {
   const build = hooks.build || ((fn) => fn());
@@ -286,6 +292,24 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       return s;
     },
     events: (c) => ({ events: hooks.events ? hooks.events(c.n > 0 ? Math.min(200, +c.n) : 20) : [] }),
+    // zapis gry (js/scene/save.js): ustawienia sceny; zapis, wczytanie i lista slotów w grze
+    saveSettings: (c) => {
+      const keys = ['slots', 'auto', 'every', 'keys'].filter((k) => c[k] !== undefined);
+      if (c.set === null) { store.setSave(null); return { save: saveSettingsOf(store.scene), defaults: true }; }
+      if (!keys.length) return { save: saveSettingsOf(store.scene), auto: AUTO_KINDS };
+      const v = normalizeSaveSettings({ ...saveSettingsOf(store.scene), ...Object.fromEntries(keys.map((k) => [k, c[k]])) });
+      store.setSave(v); return { save: v };
+    },
+    save: (c) => {
+      if (!hooks.save || !(hooks.playing && hooks.playing())) fail('during play only: {"cmd":"play"} first');
+      return hooks.save(c.slot != null ? String(c.slot) : 'quick', c.label != null ? String(c.label) : '', !!c.data);
+    },
+    restore: (c) => {
+      if (!hooks.restore || !(hooks.playing && hooks.playing())) fail('during play only: {"cmd":"play"} first');
+      if (c.slot == null && !c.data) fail('slot or data (a save)');
+      return hooks.restore(c.data || String(c.slot));
+    },
+    saves: () => { if (!hooks.saves) fail('saves are not available here'); return { saves: hooks.saves() }; },
   };
 
   function exec(c) {

@@ -6,6 +6,7 @@
 //   await game.load(scene)       — scena: obiekt gamelab-scene (sprawdzony przez normalize) albo tekst JSON
 //   game.start() / game.stop()   — zachowania w ruchu, gracz steruje obiektem z game.control(id) albo pierwszym
 //   game.act(id, akcja, on)      — akcja modelu (statki: ogień, skan…), jak polecenie API „act”
+//   game.save(slot, napis), game.restore(slot | zapis), game.saves() — zapis gry (docs/scene/save.md; F5 / F9 w grze)
 //   game.scene, game.world, game.play, game.orbit, game.playing
 // status(tekst) — linia stanu gry (sterowanie, prędkość…); onPlay(gra) — zmiana gra / stop; onNext({ scene, keep }) —
 // reguły gry prowadzą do następnej sceny (id gotowej sceny, liczby gry do przeniesienia).
@@ -58,6 +59,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     load, frame,
     start: () => play.start(), stop: () => play.stop(), toggle: () => play.toggle(),
     act: (id, action, on) => play.act(id, action, on),
+    save: (slot, label, data) => play.save(slot, label, data), restore: (src) => play.restore(src), saves: () => play.saves(),
     control(id) { store.selectedId = id && store.scene.objects.some((o) => o.id === id) ? id : null; },   // kim gra gracz (przed start)
     takesEscape: () => play.takesEscape(),
     get playing() { return play.playing; },

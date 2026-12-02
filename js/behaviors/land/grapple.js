@@ -33,11 +33,13 @@
 //   g.sync() — model i przedmioty, g.items — świat przedmiotów (g.items.list), g.dispose() — odpięcie od świata
 //   g.drive (land/drive.js), g.arm { slew, boom, stick, sagB, sagS }, g.payload [kg], g.held — trzymane przedmioty,
 //   g.susp { y, th (pochylenie, przód w górę +), ph (przechył, lewa strona w górę +), F: [siła na koło, N] }
+//   g.save(ctx?) → stan (zapis gry), g.load(stan, ctx?) — ctx: { indexOf(przedmiot), item(indeks) } dla trzymanych przedmiotów
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createDrive, driveDef } from './drive.js';
 import { LAYOUT } from '../../models/junkyard/vehicle/grapple-truck.js';
 import { createItems, obbFrom, newObb } from './items.js';
 import { bowMaterial } from '../../models/junkyard/vehicle/bow.js';
+import { plain, put } from '../../scene/save.js';
 
 export const ENVIRONMENTS = ['land'];
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
@@ -304,6 +306,20 @@ export function createGrapple(model, { x = 0, z = 0, yaw = 0, ground = null, sce
     setJaws, toggleJaws() { setJaws(!closed); },
     addItem({ mesh, mass, half, shape, name, kind, at, rubber }) { return W.add({ mesh, mass, half, shape, name, kind, at: [at[0], null, at[2]], rubber }); },
     step(dt, c = {}) { ctl = c; if (own) W.step(dt); },
+    // zapis gry (js/scene/save.js): stan jazdy, hydrauliki, wahadła, szczęk i zawieszenia; trzymane przedmioty jako indeksy
+    // świata przedmiotów (ctx.indexOf / ctx.item — gra liczy je raz dla całego zapisu)
+    save(ctx = null) {
+      return { drive: plain(drive.state), arm: plain(arm), jaws: plain(jaws), closed, susp: plain(susp), spin, wheelSpin,
+        pend: [pivot, pivotPrev, bob, bobPrev, bobV, bobA].map((v) => plain(v)), held: ctx ? [...held].map((it) => ctx.indexOf(it)).filter((i) => i >= 0) : [] };
+    },
+    load(d, ctx = null) {
+      put(drive.state, d.drive); put(arm, d.arm); put(jaws, d.jaws); put(susp, d.susp);
+      closed = !!d.closed; spin = +d.spin || 0; wheelSpin = +d.wheelSpin || 0;
+      (d.pend || []).forEach((v, i) => { const t = [pivot, pivotPrev, bob, bobPrev, bobV, bobA][i]; if (t && Array.isArray(v)) t.fromArray(v); });
+      for (const it of held) it.held = false; held.clear();
+      if (ctx) for (const i of d.held || []) { const it = ctx.item(i); if (it) { it.held = true; held.add(it); } }
+      poseArm(); g.sync();
+    },
     dispose() {
       unHook(); unKin(); for (const it of held) it.held = false; held.clear();
       if (grParent && gr.parent !== grParent) grParent.add(gr);

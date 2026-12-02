@@ -75,6 +75,8 @@ export const workshopBehavior = {
         return { speed: 0, unit: '', throttle: 0, machine: rows };
       },
       signals: () => sim.signals(),
+      save: () => ({ ...sim.save(), running: ctl.running }),
+      load(d) { sim.load(d); ctl.running = !!d.running; },
       reset() { if (held) { sim.press(held, false); held = null; } group.remove(fx); },
     };
   },

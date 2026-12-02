@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.66.0 — 2026-12-02
+
+### Nowe
+- Okno Reguły: sekcja **Zapis gry** — sloty gracza (0–9), zapis automatyczny (przy pauzie, przy zapisie z reguły, co n s)
+  i klawisze F5 / F9; skutek reguły **zapis (punkt kontrolny)**. W ▶ Graj zapis i wczytanie działają jak na stronie gry
+  (te same sloty sceny); API: `save`, `restore`, `saves`, `saveSettings` (`docs/scene/save.md`).
+
 ## 0.65.0 — 2026-12-02
 
 ### Nowe

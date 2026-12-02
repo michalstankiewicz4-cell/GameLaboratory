@@ -8,9 +8,9 @@ export const SAMPLES = {
       format: 'gamelab-ui', version: 1, name: 'Space command', skin: 'space', start: 'main', pause: 'pause',
       screens: {
         main: { title: 'SWARM COMMAND', text: 'Humanity is gone. The robots keep the station running.', items: [
-          { label: 'New game', do: 'resume' }, { label: 'Continue', do: 'event:continue' }, { label: 'Options', do: 'screen:options' },
+          { label: 'New game', do: 'resume' }, { label: 'Continue', do: 'continue' }, { label: 'Options', do: 'screen:options' },
           { label: 'About', do: 'screen:about', sub: true }] },
-        pause: { title: 'Paused', items: [{ label: 'Resume', do: 'resume' }, { label: 'Options', do: 'screen:options' }, { label: 'Main menu', do: 'screen:main' }, { label: 'Quit', do: 'quit', sub: true }] },
+        pause: { title: 'Paused', items: [{ label: 'Resume', do: 'resume' }, { label: 'Save / Load', do: 'screen:saves' }, { label: 'Options', do: 'screen:options' }, { label: 'Main menu', do: 'screen:main' }, { label: 'Quit', do: 'quit', sub: true }] },
         // ekrany końca gry z reguł sceny (docs/scene/rules.md): {end.text} — napis reguły, {rules.score} — liczba gry
         win: { title: 'MISSION COMPLETE', text: '{end.text}', items: [{ label: 'Play again', do: 'restart' }, { label: 'Quit', do: 'quit', sub: true }] },
         lose: { title: 'MISSION FAILED', text: '{end.text}', items: [{ label: 'Try again', do: 'restart' }, { label: 'Quit', do: 'quit', sub: true }] },
@@ -20,7 +20,7 @@ export const SAMPLES = {
           { label: 'Graphics', do: 'screen:graphics' }, { label: 'Controls', do: 'screen:controls' }, { label: 'Sound', do: 'screen:audio' },
           { type: 'toggle', label: 'Show the minimap', bind: 'settings.minimap' },
           { label: 'Back', do: 'back', sub: true }] },
-        graphics: 'standard', controls: 'standard', audio: 'standard',
+        graphics: 'standard', controls: 'standard', audio: 'standard', saves: 'standard',   // saves — gotowy ekran zapisu gry (docs/scene/save.md)
         about: { title: 'About', text: 'A sample made in the GameLaboratory UI lab.', items: [{ label: 'Back', do: 'back' }] },
       },
       hud: [
@@ -70,9 +70,9 @@ export const SAMPLES = {
     def: {
       format: 'gamelab-ui', version: 1, name: 'Scene play', skin: 'space', start: '', pause: 'pause',
       screens: {
-        pause: { title: 'Paused', text: 'The game stands while the menu is open.', items: [{ label: 'Resume', do: 'resume' }, { label: 'Graphics', do: 'screen:graphics' }, { label: 'Controls', do: 'screen:controls' }, { label: 'Sound', do: 'screen:audio' },
+        pause: { title: 'Paused', text: 'The game stands while the menu is open.', items: [{ label: 'Resume', do: 'resume' }, { label: 'Save / Load', do: 'screen:saves' }, { label: 'Graphics', do: 'screen:graphics' }, { label: 'Controls', do: 'screen:controls' }, { label: 'Sound', do: 'screen:audio' },
           { label: 'Help', do: 'window:help' }, { label: 'Back to the editor', do: 'quit', sub: true }] },
-        graphics: 'standard', controls: 'standard', audio: 'standard',
+        graphics: 'standard', controls: 'standard', audio: 'standard', saves: 'standard',
       },
       hud: [
         { id: 'name', type: 'text', at: 'tl', label: 'You fly', bind: 'player.name' },
@@ -115,5 +115,8 @@ export function sampleState() {
     // jak w ▶ Graj edytora (js/engine/play-ui.js): gracz z zachowania, scena, czas
     player: { name: 'SP-01 Codewing', speed: 42.5, unit: 'm/s', throttle: 0.6, throttlePct: 60, alt: 120 },
     scene: { name: 'Sample scene', surface: 'space', objects: 4 }, time: 63,
+    // jak w grze (js/engine/play.js): sloty zapisu dla gotowego ekranu „saves”
+    saves: [{ slot: 'auto', name: 'Autosave', info: '02/12/2026 09:12 · 4:05 · Pause', has: true, canSave: false }, { slot: 'quick', name: 'Quick save', info: '', has: false, canSave: true },
+      { slot: '1', name: 'Slot 1', info: '01/12/2026 21:40 · 12:31 · Before the gate', has: true, canSave: true }, { slot: '2', name: 'Slot 2', info: '', has: false, canSave: true }, { slot: '3', name: 'Slot 3', info: '', has: false, canSave: true }],
   };
 }

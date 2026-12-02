@@ -14,7 +14,7 @@ dostosowywać (zasoby z nazwą, wspólne zachowania).
 ## Obsługa
 
 - Okna: **Opis**, **Scena** (dodaj model, hierarchia), **Reguły** (przycisk **Reguły** na pasku: reguły gry sceny — liczby
-  gry i HUD, koniec gry, reguły gdy → jeśli → wtedy, gotowe wzory, JSON; `docs/scene/rules.md`), **Właściwości** (środowisko albo wybrany obiekt), **Lekarz sceny**
+  gry i HUD, koniec gry, reguły gdy → jeśli → wtedy, gotowe wzory, JSON; zapis gry w scenie — sloty, zapis automatyczny, F5 / F9; `docs/scene/rules.md`, `docs/scene/save.md`), **Właściwości** (środowisko albo wybrany obiekt), **Lekarz sceny**
   (przycisk **Badaj** na pasku; kafelek „Lekarz sceny” na stronie startowej otwiera edytor z tym oknem, `editor/index.html?doctor`: problemy w scenie i poprawki, `docs/scene/doctor.md`), **Kamera**,
   **Wydajność**; OPCJE → Okna. Okna stoją w panelach-kartach po bokach (zwijane sekcje, zakładki przy wielu oknach; pinezka odpina jedno okno), konsola
   na dole pośrodku, a widok 3D to karta w wolnym środku (`body.viewFits`). Szerokość paneli — przeciągnięciem ich wewnętrznej krawędzi,

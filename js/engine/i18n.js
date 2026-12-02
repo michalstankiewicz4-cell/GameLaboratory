@@ -16,6 +16,9 @@ const TEXT = {
     'play.next': 'The rules lead to the next scene "{scene}" — on the game page it opens and goes on; here the game stopped',
     'play.menu': 'Menu: the game starts when you leave the menu', 'play.paused': 'Paused (the game menu is open)',
     'end.win': 'You win!', 'end.lose': 'Game over', 'end.again': 'Play again', 'end.keep': 'Keep playing', 'end.stop': 'Stop', 'end.time': 'time',
+    'save.done': 'Saved: {slot}', 'save.loaded': 'Loaded: {slot}', 'save.none': 'No save: {slot}', 'save.fail': 'Not saved: {error}', 'save.loadFail': 'Not loaded: {error}',
+    'save.changed': 'The scene changed since the save — part of the state was skipped', 'save.auto': 'Autosave', 'save.quick': 'Quick save', 'save.slot': 'Slot {n}',
+    'save.pause': 'Pause', 'save.every': 'Every {s} s', 'save.ended': 'the game has ended', 'save.noSlot': 'this scene has {n} save slot(s)', 'save.full': 'the browser storage is full',
   },
   pl: {
     'play.none': 'Nie ma czym grać: żaden model w scenie nie ma zachowania.',
@@ -30,6 +33,9 @@ const TEXT = {
     'play.next': 'Reguły prowadzą do następnej sceny „{scene}” — na stronie gry otwiera się i gra trwa; tu gra się zatrzymała',
     'play.menu': 'Menu: gra ruszy, gdy wyjdziesz z menu', 'play.paused': 'Pauza (otwarte menu gry)',
     'end.win': 'Wygrana!', 'end.lose': 'Koniec gry', 'end.again': 'Zagraj jeszcze raz', 'end.keep': 'Graj dalej', 'end.stop': 'Stop', 'end.time': 'czas',
+    'save.done': 'Zapisano: {slot}', 'save.loaded': 'Wczytano: {slot}', 'save.none': 'Brak zapisu: {slot}', 'save.fail': 'Nie zapisano: {error}', 'save.loadFail': 'Nie wczytano: {error}',
+    'save.changed': 'Scena zmieniła się od zapisu — część stanu pominięta', 'save.auto': 'Zapis automatyczny', 'save.quick': 'Szybki zapis', 'save.slot': 'Slot {n}',
+    'save.pause': 'Pauza', 'save.every': 'Co {s} s', 'save.ended': 'gra się skończyła', 'save.noSlot': 'ta scena ma {n} slot(y) zapisu', 'save.full': 'pamięć przeglądarki jest pełna',
   },
 };
 function pickLang() {
