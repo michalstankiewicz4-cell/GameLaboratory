@@ -61,6 +61,7 @@ i odtwarza go w miejscu. Fizyka zostaje prawdziwa: wczytanie ustawia stan symula
 | przedmiot | — (w `worlds.items`) |
 | maszyna złomowiska | zgniatarki: stan prasy i drzwi, licznik; piec na papier: liczniki; piec indukcyjny: zasilanie, przechył, kąpiel (objętość, skład); linia odlewnicza: metal w formach, położenie form, krople w rynnie, rozdzielacz |
 | zniszczenie | — (w `worlds.destruct`) |
+| plac budowy | elementy na płycie (jak zasób `masonry`), narzędzie, obrót; tynk i farba — bez zapisu (jak w laboratorium) |
 | trąba gracza | położenie i prędkość, zjedzona objętość (promień), liczniki, przedmioty w wirze (indeksy świata przedmiotów), zjedzone drzewa; odłamki i drzewa w wirze po wczytaniu spadają (drzewa wyrwane, ale niezjedzone — stoją) |
 | mechanika (układ silnika) | fizyka napędu (kąty i prędkości elementów, faza i poślizg połączeń), urządzenia instalacji (wyłączniki, przyciski, grzybek, przełącznik, potencjometr, falownik), stycznik i napięcia obwodu |
 | maszyna Warsztatu | napęd (kąt i prędkość silnika), styczniki, urządzenia (`api.save()`), poziomy w zbiornikach i wiadrach, obroty pomp, źródła światła, zawory, „Uruchom” |

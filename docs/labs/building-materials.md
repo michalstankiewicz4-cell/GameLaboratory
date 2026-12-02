@@ -51,7 +51,10 @@ Okno **Katalog → Zapis**: to, co stoi na płycie (cegły na zaprawie, deski, p
 `masonry` (`{ els }` — lista elementów; `js/scene/assets.js`). W edytorze sceny model **Mur** (rodzina Materiały
 budowlane, prefabrykat `building/masonry`) z polem zasobu stawia ten mur — bez zasobu ścianę przykładową. Budowa z listy
 jest w BuildKit (`js/models/building/builder.js`: `encodeElements`, `placeElements`, `exampleWall`, `buildMasonry`) —
-ta sama w laboratorium i w scenie. W scenie mur jest modelem (stoi; tynk, farba i schnięcie zostają w laboratorium).
+ta sama w laboratorium i w scenie. Model **Mur** w scenie stoi (jest modelem). Model **Plac budowy** (prefabrykat
+`building/site`, zachowanie „budowanie”) to płyta fundamentowa z tym murem, na której w ▶ Graj buduje się dalej tymi
+samymi narzędziami co tu: wskazywanie, duch elementu, lica z tynkiem i narzędzia są wspólne — plac budowy
+`js/behaviors/land/building/site.js` (opis: `docs/scene/README.md`, „Plac budowy”).
 
 ## Wzory wiązania (podpowiedź)
 

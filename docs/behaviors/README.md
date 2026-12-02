@@ -28,6 +28,7 @@ Zasada (CLAUDE.md): fizyka jest prawdziwa — start, ruch, skręt i zatrzymanie 
 | chemia roztworów (z Tornado.io) | `land/chem/chem.js` (jony w molach, pH z bilansu ładunków, osady z iloczynów rozpuszczalności, gazy, piana, ciepło, reakcje) | ląd | laboratorium chemiczne |
 | schnięcie tynku i farby (z Tornado.io) | `land/building/curing.js` (`GYPSUM`, `PAINT`) | ląd | laboratorium materiałów budowlanych |
 | połączenie światów brył: odłamki budynków a przedmioty (beczki, opony…) | `land/bodies-link.js` (`linkBodies(items, destruct)`: odłamki bliskie przedmiotom jako bryły ruchome w świecie przedmiotów, odrzut wraca do odłamków co krok 1/240 s; szybki przedmiot — od 7 m/s — uderza w części budynków, DestructKit `collide`; każdy świat liczy się jak dotąd) | ląd | scena (▶ Graj, gdy są budynki z części i przedmioty) |
+| plac budowy (z laboratorium materiałów budowlanych) | `land/building/site.js` (`createSite`: wskazywanie elementu, lica i płyty, duch elementu, lica z tynkiem i farbą, narzędzia, schnięcie — `curing.js`) | ląd | laboratorium materiałów budowlanych, edytor sceny (`build`, prefabrykat `building/site`) |
 | trąba gracza (z Tornado.io, `js/game/player.js`) | `land/tornado-player.js` (`createTornadoPlayer`: rośnie od zjadania, nosi i rzuca przedmioty świata przedmiotów i bryły świata zniszczeń, wyrywa drzewa; wygląd i wiatr — trąba sceny bazowej `stage.tornadoControl`) | ląd | edytor sceny (`tornado`, scena „Tornado nad Warszawą”) |
 
 ## Sygnały dla reguł gry

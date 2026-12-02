@@ -25,6 +25,7 @@ import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
 import { workshopBehavior } from './workshop.js';
 import { tornadoBehavior } from './tornado.js';
+import { buildingBehavior } from './building.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 import { plain, put } from './save.js';
 
@@ -447,6 +448,8 @@ export const BEHAVIORS = {
   workshop: workshopBehavior,
   // trąba gracza z gry Tornado.io: rośnie od zjadania, nosi i rzuca, wiatr kruszy budynki (js/scene/tornado.js)
   tornado: tornadoBehavior,
+  // plac budowy z laboratorium materiałów budowlanych: cegły, deski, posadzki, tynk, farba, schnięcie (js/scene/building.js)
+  build: buildingBehavior,
 };
 export const ORBIT_PERIOD = 60;
 // obrys modelu w jego układzie (bez położenia i obrotu, ze skalą) — podpory i przekrój lądującego statku

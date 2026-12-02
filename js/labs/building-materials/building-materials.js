@@ -10,6 +10,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { createLabStage as createStage, WEATHER } from '../shared/lab-stage.js';   // wspólna scena bazowa (js/labs/shared/)
 import * as BK from '../../models/building/index.js';
 import { GYPSUM, PAINT } from '../../behaviors/land/building/curing.js';
+import { createSite } from '../../behaviors/land/building/site.js';
 const { createBuilder, encodeElements, placeElements, exampleWall } = BK;   // układanie i mur z listy (js/models/building/builder.js)
 import { BONDS, slots as bondSlots } from './bonds.js';
 import { loadState } from '../shared/saved.js';
@@ -30,27 +31,13 @@ const { scene, camera, renderer } = stage;
 // płyta fundamentowa 8 × 8 m (beton, wierzch na y = 0) — na niej murujemy i układamy posadzki
 const SLAB = 8, slab = new THREE.Mesh(BK.boxesGeometry([[0, -0.075, 0, SLAB, 0.15, SLAB]]), BK.slabMat()); slab.receiveShadow = slab.castShadow = true; slab.userData.slab = true; scene.add(slab);
 const world = new THREE.Group(); scene.add(world);
-const B = createBuilder({ group: world });
-let rot = 0, edge = false, placing = true, ghost = null, cand = null, hover = null;
+const B = createBuilder({ group: world }), site = createSite({ group: world, slab, builder: B });   // plac budowy: wskazywanie, duch, lica i narzędzia
+let rot = 0, edge = false, placing = true, cand = null, hover = null;
 
-/* ---------------- duch elementu na kursorze ---------------- */
-const ghostMat = new THREE.MeshStandardMaterial({ color: 0x55dd77, transparent: true, opacity: 0.45, depthWrite: false, emissive: 0x113311 });
-function makeGhost() {
-  if (ghost) { world.remove(ghost); ghost = null; }
-  if (S.mode !== 'build' || !placing) return;
-  const g = S.cat === 'brick' ? new THREE.Mesh(BK.brickGeometry(S.type, S.fmt), ghostMat) : S.cat === 'board' ? new THREE.Mesh(BK.board(S.species, S.bt, S.bw, S.bL).geometry, ghostMat) : BK.floorTile(S.floor);
-  g.traverse((o) => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; o.raycast = () => {}; } });
-  g.visible = false; ghost = g; world.add(g);
-}
+/* ---------------- duch elementu na kursorze (plac budowy: js/behaviors/land/building/site.js) ---------------- */
+const makeGhost = () => site.ghost(S.mode === 'build' && placing ? sel() : null);
 const sel = () => (S.cat === 'brick' ? { kind: 'brick', type: S.type, fmt: S.fmt, rot } : S.cat === 'board' ? { kind: 'board', species: S.species, t: S.bt, w: S.bw, L: S.bL, rot, edge } : { kind: 'floor', type: S.floor, rot });
-function showGhost(c) {
-  if (!ghost) return;
-  if (!c || !c.box) { ghost.visible = false; return; }
-  ghost.visible = true; ghostMat.color.set(c.ok ? 0x55dd77 : 0xdd5544); ghostMat.emissive.set(c.ok ? 0x113311 : 0x331111);
-  if (c.kind === 'brick') { const g = BK.brickGeometry(c.type, c.fmt); if (ghost.geometry !== g) ghost.geometry = g; ghost.position.copy(c.box.getCenter(new THREE.Vector3())); ghost.rotation.set(0, c.rot % 2 ? Math.PI / 2 : 0, 0); }   // podpowiedź może zmienić format
-  else if (c.kind === 'board') { ghost.rotation.order = 'YXZ'; ghost.rotation.set(c.edge ? Math.PI / 2 : 0, c.rot % 2 ? Math.PI / 2 : 0, 0); ghost.position.copy(c.pos); }
-  else { ghost.position.copy(c.pos); ghost.rotation.set(0, c.rot % 2 ? Math.PI / 2 : 0, 0); }
-}
+const showGhost = (c) => site.showGhost(c);
 
 /* ---------------- podpowiedź: wzór wiązania ---------------- */
 // gniazda wzoru w polach świata (kierunek ściany x albo z, początek S.anchor = [i, j, k]); stan: puste, zajęte zgodnie, zajęte inaczej
@@ -91,60 +78,17 @@ function hinted(c) {
 /* ---------------- wskazywanie ---------------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), cv = renderer.domElement;
 function pointer(e) { const r = cv.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
-// trafienie: element (cegła, deska, posadzka), lico z tynkiem albo płyta; normalna w świecie
-function pick(withFinish = false) {
-  const objs = [...B.els.map((e) => e.mesh), slab, ...(withFinish ? [...SURF.values()].map((s) => s.f.mesh) : [])];
-  const hits = ray.intersectObjects([...objs, B.mortarMesh], true);
-  let h = hits[0];
-  if (h && h.object === B.mortarMesh) {   // spoina: przy licu (cofnięta 3 mm) — to lico muru; inaczej — co jest za nią
-    const n = h.face.normal.clone(), N = axisN(n);
-    if (withFinish && Math.abs(n.y) < 0.5) { const c = N.x ? h.point.x : h.point.z, e = B.els.find((q) => q.kind === 'brick' && Math.abs(faceOf(q, N) - c) < 0.0045 * 1.01 + 0.0001); if (e) return { point: h.point.clone().addScaledVector(N, Math.abs(faceOf(e, N) - c)), normal: N, el: e, fin: null }; }
-    h = hits.find((q) => q.object !== B.mortarMesh);
-  }
-  if (!h) return null;
-  const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
-  let el2 = null; for (let o = h.object; o && !el2; o = o.parent) el2 = o.userData && o.userData.el ? o.userData.el : null;
-  let fin = null; for (let o = h.object; o && !fin; o = o.parent) if (o.userData && o.userData.finish) fin = [...SURF.values()].find((s) => s.f.mesh === o);
-  return { point: h.point.clone(), normal: n, el: el2, fin };
-}
+// trafienie: element (cegła, deska, posadzka), lico z tynkiem albo płyta (plac budowy — site.pick; grupa placu w zerze sceny)
+const pick = (withFinish = false) => site.pick(ray.ray, withFinish);
 
-/* ---------------- wykończenie: lica muru ---------------- */
-// lico = płaszczyzna pionowa (oś x albo z, zwrot, położenie) — prostokąty podkładu z cegieł, których ściana na niej leży
-const SURF = new Map();
-const axisN = (n) => (Math.abs(n.x) > Math.abs(n.z) ? new THREE.Vector3(Math.sign(n.x), 0, 0) : new THREE.Vector3(0, 0, Math.sign(n.z)));
-function faceOf(e, N) { const b = e.box; return N.x > 0.5 ? b.max.x : N.x < -0.5 ? b.min.x : N.z > 0.5 ? b.max.z : b.min.z; }
-function surfaceFor(e, N) {
-  const c = faceOf(e, N), key = `${N.x}:${N.z}:${c.toFixed(3)}`;
-  const on = B.els.filter((q) => q.kind === 'brick' && Math.abs(faceOf(q, N) - c) < 0.002);
-  const V = new THREE.Vector3(0, 1, 0), U = new THREE.Vector3().crossVectors(V, N);   // U × V = N: U w prawo, patrząc na lico
-  const uOf = (p) => p.clone().dot(U), j = 0.005;
-  const rects = on.map((q) => { const a = uOf(q.box.min), b = uOf(q.box.max); return [Math.min(a, b) - j, q.box.min.y - j, Math.max(a, b) + j, q.box.max.y + j]; });
-  const u0 = Math.min(...rects.map((r) => r[0])), u1 = Math.max(...rects.map((r) => r[2])), v0 = Math.max(0, Math.min(...rects.map((r) => r[1]))), v1 = Math.max(...rects.map((r) => r[3]));
-  const sig = `${u0.toFixed(3)}:${u1.toFixed(3)}:${v1.toFixed(3)}:${on.length}`;
-  const old = SURF.get(key); if (old && old.sig === sig) return old;
-  const origin = U.clone().multiplyScalar(u0).add(new THREE.Vector3(0, v0, 0)).setComponent(N.x ? 0 : 2, c);   // róg lica: u0, v0 na płaszczyźnie
-  const f = BK.createFinish({ origin, U, V, N, W: u1 - u0, H: v1 - v0, rects: rects.map((r) => [r[0] - u0, r[1] - v0, r[2] - u0, r[3] - v0]) });
-  if (old) {   // ściana urosła: przepisz tynk i farbę ze starego lica (po położeniu w świecie)
-    const o = old.f, F = f.fields, O = o.fields, du = old.u0 - u0, dv = old.v0 - v0;
-    for (let jj = 0; jj < f.nv; jj++) for (let ii = 0; ii < f.nu; ii++) { const ui = Math.round(ii - du / 0.005), vj = Math.round(jj - dv / 0.005); if (ui < 0 || vj < 0 || ui >= o.nu || vj >= o.nv) continue; const k = jj * f.nu + ii, ko = vj * o.nu + ui; for (const a of ['t', 'rh', 'w', 'age', 'c', 'pr', 'pg', 'pb', 'pw']) F[a][k] = O[a][ko]; }
-    world.remove(o.mesh); f.refresh(); if (o.wet) f.wake();
-  }
-  world.add(f.mesh);
-  const s = { key, sig, f, u0, v0, U, V, N, used: { kg: 0, l: 0 } }; if (old) s.used = old.used; SURF.set(key, s); return s;
-}
-let stroke = null, lastMsg = '';
+/* ---------------- wykończenie: lica muru (site.surfaces, site.tool) ---------------- */
+const SURF = site.surfaces;
+let lastMsg = '';
 function toolAt(h, dt) {
-  if (!h) return;
-  let s = h.fin;
-  if (!s) { if (!h.el || h.el.kind !== 'brick' || Math.abs(h.normal.y) > 0.5) { status(T('Narzędzia działają na licu muru z cegieł.', 'The tools work on the face of a brick wall.')); return; } s = surfaceFor(h.el, axisN(h.normal)); }
-  const rel = h.point.clone().sub(s.f.origin), u = rel.dot(s.U), v = rel.dot(s.V);
-  const du = stroke && stroke.s === s ? u - stroke.u : 0, dv = stroke && stroke.s === s ? v - stroke.v : 0;
-  const hex = parseInt(S.color.slice(1), 16), r = s.f.brush(S.tool, u, v, du || 0.001, dv, dt, { thick: S.thick, rgb: [hex >> 16 & 255, hex >> 8 & 255, hex & 255] });
-  s.used.kg += r.kg; s.used.l += r.l; stroke = { s, u, v };
+  const hex = parseInt(S.color.slice(1), 16), r = site.tool(h, dt, S.tool, { thick: S.thick, rgb: [hex >> 16 & 255, hex >> 8 & 255, hex & 255] });
   const msg = r.why ? T(r.why, WHY_EN[r.why] || r.why) : ''; if (msg !== lastMsg) { lastMsg = msg; status(msg); }
-  s.f.refresh();
 }
-const WHY_EN = { 'gips już związał — wygładzi go tylko papier ścierny': 'the plaster has set — only sandpaper will smooth it now', 'tynk jeszcze mokry — papier się zatyka': 'the plaster is still wet — the sandpaper clogs', 'tynk jeszcze mokry — farba nie zwiąże, poczekaj aż wyschnie': 'the plaster is still wet — the paint will not bond, wait until it dries' };
+const WHY_EN = { 'Narzędzia działają na licu muru z cegieł.': 'The tools work on the face of a brick wall.', 'gips już związał — wygładzi go tylko papier ścierny': 'the plaster has set — only sandpaper will smooth it now', 'tynk jeszcze mokry — papier się zatyka': 'the plaster is still wet — the sandpaper clogs', 'tynk jeszcze mokry — farba nie zwiąże, poczekaj aż wyschnie': 'the plaster is still wet — the paint will not bond, wait until it dries' };
 
 /* ---------------- początek ściany wzoru ---------------- */
 let anchoring = false;
@@ -162,7 +106,7 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointerdown', (e) => {
   cv.setPointerCapture(e.pointerId);
   pointer(e);
-  if (S.mode === 'finish' && e.button === 0) { const h = pick(true); if (h && (h.fin || (h.el && h.el.kind === 'brick' && Math.abs(h.normal.y) < 0.5))) { stroke = null; drag = { tool: true, t: performance.now() }; toolAt(h, 0.05); return; } }
+  if (S.mode === 'finish' && e.button === 0) { const h = pick(true); if (h && (h.fin || (h.el && h.el.kind === 'brick' && Math.abs(h.normal.y) < 0.5))) { site.endStroke(); drag = { tool: true, t: performance.now() }; toolAt(h, 0.05); return; } }
   drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, button: e.button };
 });
 cv.addEventListener('pointermove', (e) => {
@@ -177,7 +121,7 @@ cv.addEventListener('pointermove', (e) => {
   if (S.mode === 'build') { hover = pick(); cand = placing && hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); if (cand && !cand.ok) status(T(cand.why, WHYB_EN[cand.why] || cand.why)); else status(''); }
 });
 cv.addEventListener('pointerup', (e) => {
-  const d = drag; drag = null; stroke = null; if (!d || d.tool) { if (d && d.tool) { save(); qty(); } return; }
+  const d = drag; drag = null; site.endStroke(); if (!d || d.tool) { if (d && d.tool) { save(); qty(); } return; }
   if (d.moved) return;
   pointer(e);
   if (S.mode !== 'build') return;
@@ -275,7 +219,7 @@ function setMode(m) {
 }
 for (const b of document.querySelectorAll('#modes button')) b.onclick = () => setMode(b.dataset.mode);
 $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('speed').value; save(); };
-$('clear').onclick = () => { B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear(); qty(); persist(); drawHint(); };
+$('clear').onclick = () => { B.clear(); site.clearFinish(); qty(); persist(); drawHint(); };
 $('example').onclick = () => example();
 
 /* ---------------- mur pod nazwą: zasób „masonry” (prefabrykat building/masonry w edytorze sceny) ---------------- */
@@ -292,7 +236,7 @@ function saveMasonry(n) {
 }
 function loadMasonry(n) {
   const a = getAsset('masonry', n); if (!a) throw new Error(T(`nie ma zapisanego muru „${n}”`, `no saved masonry "${n}"`));
-  B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear();
+  B.clear(); site.clearFinish();
   placeElements(B, a.els); qty(); persist(); drawHint(); $('saveName').value = n; return B.els.length;
 }
 fillSaved();
@@ -307,7 +251,7 @@ function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sun
 /* ---------------- przykład, zapis ---------------- */
 // ściana 1,3 m z cegły pełnej w wiązaniu wozówkowym (pół cegły grubości), co druga warstwa przesunięta o połowę — połówki na końcach
 function example() {
-  B.clear(); for (const s of SURF.values()) world.remove(s.f.mesh); SURF.clear();
+  B.clear(); site.clearFinish();
   placeElements(B, exampleWall());
   qty(); persist(); drawHint(); setCam(CAMS[Object.keys(CAMS)[1]]);
 }
@@ -327,7 +271,7 @@ function qty() {
   if (q.boards) rows.push([T('Deski', 'Boards'), `${q.boards} ${T('szt.', 'pcs')} · ${num(q.boardM3, 3)} m³ · ${num(q.boardMass, 1)} kg`]);
   for (const [t, n] of Object.entries(q.floors)) rows.push([T(BK.FLOORS[t].name, BK.FLOORS[t].nameEn), `${n} ${T('szt.', 'pcs')}`]);
   if (q.floorM2) rows.push([T('Posadzka', 'Flooring'), `${num(q.floorM2, 2)} m² · ${num(q.floorMass, 1)} kg`]);
-  let pl = 0, pa = 0, wet = 0, kg = 0, l = 0; for (const s of SURF.values()) { const a = s.f.area(); pl += a.plaster; pa += a.paint; wet += a.wet; kg += s.used.kg; l += s.used.l; }
+  const fa = site.finishArea(), pl = fa.plaster, pa = fa.paint, wet = fa.wet, kg = fa.kg, l = fa.l;
   if (pl || pa) rows.push([T('Tynk gipsowy', 'Gypsum plaster'), `${num(pl, 2)} m² · ${num(kg, 1)} kg ${T('suchej mieszanki', 'dry mix')}${wet > 0.001 ? T(` · mokre ${num(wet, 2)} m²`, ` · wet ${num(wet, 2)} m²`) : ''}`], [T('Farba', 'Paint'), `${num(pa, 2)} m² ${T('kryte', 'covered')} · ${num(l, 2)} l`]);
   if (!rows.length) rows.push([T('Na płycie', 'On the slab'), T('pusto — wybierz element w Katalogu albo „Przykładowa ściana”', 'empty — choose an element in the Catalogue or “Example wall”')]);
   $('qty').replaceChildren(...rows.flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: b })]));
@@ -339,7 +283,7 @@ function loop(now) {
   // kroku (przy przyspieszeniu czasu cofałby zegar schnięcia)
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
   const sdt = dt * S.speed; simT += sdt;
-  for (const s of SURF.values()) if (s.f.wet) { s.f.tick(sdt); s.f.refresh(); }
+  site.tick(sdt);
   if ((statT += dt) > 0.5) { statT = 0; $('clock').textContent = clockTxt(simT); if ([...SURF.values()].some((s) => s.f.wet)) qty(); if (window.LabPerf) window.LabPerf.modelRows([[T('Elementy', 'Elements'), String(B.els.length)], [T('Lica z tynkiem', 'Plastered faces'), String(SURF.size)]]); }
   moveKeys(dt);
   const c = Math.cos(orbit.pitch);
@@ -370,7 +314,7 @@ const api = window.BuildingApi = {
   fillHint() { let n = 0; for (const q of hintSlots().sort((a, b) => a.k - b.k)) { if (q.st) continue; const v = B.validate({ ...q }); if (v.ok) { B.place(v); n++; } } qty(); persist(); drawHint(); return n; },
   clear: () => { $('clear').onclick(); return 0; },
   tool(name, o = {}) { S.tool = name; Object.assign(S, o); catUI(); return S.tool; },
-  stroke(pts, nx, ny, nz, dt = 0.05) { stroke = null; let out = null; for (const p of pts) { const h = this.at(p[0], p[1], p[2], nx, ny, nz); toolAt(h, dt); out = h && (h.fin || h.el) ? true : out; } stroke = null; qty(); return { msg: $('status').textContent, hit: !!out }; },
+  stroke(pts, nx, ny, nz, dt = 0.05) { site.endStroke(); let out = null; for (const p of pts) { const h = this.at(p[0], p[1], p[2], nx, ny, nz); toolAt(h, dt); out = h && (h.fin || h.el) ? true : out; } site.endStroke(); qty(); return { msg: $('status').textContent, hit: !!out }; },
   wait(sec) { const n = Math.ceil(sec / 600); for (let i = 0; i < n; i++) for (const s of SURF.values()) s.f.tick(sec / n); for (const s of SURF.values()) s.f.refresh(); simT += sec; qty(); return clockTxt(simT); },
   sample(x, y, z) { for (const s of SURF.values()) { const r = new THREE.Vector3(x, y, z).sub(s.f.origin), u = r.dot(s.U), v = r.dot(s.V), d = r.dot(s.N); if (Math.abs(d) < 0.03 && u >= 0 && v >= 0 && u <= s.f.W && v <= s.f.H) return s.f.sample(u, v); } return null; },
   state: () => ({ els: B.els.length, bricks: B.els.filter((e) => e.kind === 'brick').length, qty: B.quantities(), surfaces: [...SURF.values()].map((s) => ({ key: s.key, ...s.f.area(), kg: +s.used.kg.toFixed(3), l: +s.used.l.toFixed(4) })), status: $('status').textContent, clock: clockTxt(simT) }),

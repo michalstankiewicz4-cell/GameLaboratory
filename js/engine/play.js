@@ -235,7 +235,7 @@ export function createPlay(store, world, controls, actions, events) {
     grabbed = hit; py = e.clientY; controls.orbit.enabled = false; cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); e.preventDefault();
   }, { capture: true });
   cv.addEventListener('pointermove', (e) => {
-    if (grabbed) { grabbed.run.pointer('move', null, null, e.clientY - py); py = e.clientY; e.stopImmediatePropagation(); return; }
+    if (grabbed) { const r = rayOf(e); grabbed.run.pointer('move', r.origin, r.direction, e.clientY - py); py = e.clientY; e.stopImmediatePropagation(); return; }
     if (runs.length) { const r = rayOf(e); cv.classList.toggle('grab', runs.some((x) => x.run.hover && x.run.hover(r.origin, r.direction))); }
   }, { capture: true });
   // pierwsza osoba (zachowanie z firstPerson, np. chodzenie): kliknięcie widoku łapie wskaźnik (Esc go zwalnia), ruch myszy

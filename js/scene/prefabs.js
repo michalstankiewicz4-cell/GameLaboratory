@@ -32,6 +32,7 @@ import { buildWorkshopScene } from './workshop.js';
 import { buildTiledRoom } from '../models/interiors/tiled-room.js';
 import { buildPlayer } from '../models/human/player.js';
 import { buildTornadoMarker } from './tornado.js';
+import { buildSite } from './building.js';
 import { SPACE as SPACE_UNITS } from '../core/units.js';   // stałe fizyczne i skala silnika
 
 // family: grupa na liście; surface: gdzie stoi ('sea' — na wodzie, 'land' — na gruncie, 'air' — w powietrzu)
@@ -243,6 +244,12 @@ add('mech/workshop', 'Workshop machine (mechanics lab)', 'mech', 'land', 'labs/m
 add('building/masonry', 'Masonry (building materials lab)', 'building', 'land', 'labs/building-materials.html', (o) => {
   const m = buildMasonry(o && o.asset && o.asset.els);
   return { root: m.group, kit: m, dispose: null };
+}, { assetKind: 'masonry' });
+// plac budowy (zachowanie „budowanie”, js/scene/building.js): płyta fundamentowa 8 × 8 m, na niej mur z zasobu „masonry”
+// (bez zasobu — pusta płyta); w ▶ Graj gracz buduje dalej tymi samymi narzędziami co w laboratorium
+add('building/site', 'Building site (foundation slab, building materials lab)', 'building', 'land', 'labs/building-materials.html', (o) => {
+  const m = buildSite(o && o.asset);
+  return { root: m.root, kit: m.kit, dispose: null };
 }, { assetKind: 'masonry' });
 // stanowisko z laboratorium chemicznego (ChemKit): stół z półkami odczynników, palnik i zapisane szkło z zawartością,
 // statywy, termometry, korki, chłodnice, mieszadła — zasób „chemistry” (pole „asset”); bez zasobu — sam stół; model (stoi)

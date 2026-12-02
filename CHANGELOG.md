@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.142.0 · materiały budowlane 0.3.2 — 2026-12-02 (plac budowy w scenie)
+
+### Nowe
+- **Plac budowy** w scenie (prefabrykat `building/site`, zachowanie „budowanie”, `js/scene/building.js`): płyta
+  fundamentowa 8 × 8 m z murem z zasobu `masonry`; w ▶ Graj gracz buduje dalej jak w laboratorium materiałów
+  budowlanych — cegły na zaprawie, deski, posadzki, tynk gipsowy, wygładzanie, papier ścierny, farba (akcje 1…8),
+  R — obrót, F — deska na sztorc, klik — postaw, przeciąganie po murze — narzędzie; tynk schnie w czasie gry ×600.
+  Zapis gry zapisuje elementy na płycie; po Stop płyta wraca do muru ze sceny. Sygnał dla reguł: `wet`.
+- Plac budowy jako wspólny moduł (`js/behaviors/land/building/site.js`): wskazywanie, duch elementu, lica z tynkiem
+  i narzędzia — ten sam kod w laboratorium i w scenie (laboratorium bez zmian w działaniu).
+- Gra: zachowanie z `pointer()` dostaje promień także przy przeciąganiu (`'move'`) — praca narzędziem po murze.
+
 ## Program 0.141.0 · edytor sceny 0.67.0 — 2026-12-02 (trąba gracza, Tornado nad Warszawą)
 
 ### Nowe

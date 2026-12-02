@@ -68,7 +68,8 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
   `chem/setup` (`chemistry.js`, zasób `chemistry`); maszyna z Warsztatu `mech/workshop` (`workshop.js`, zasób `machine`); pokój z kafelkami `interiors/tiled-room`
   (`js/models/interiors/tiled-room.js`: glazura MatKit, panele świetlne, płytka woda z odbiciem; gniazda `tiles`, `ceiling`)
   i gracz w pierwszej osobie `humans/player` (`js/models/human/player.js`: znacznik startu, zachowanie `walk`); trąba
-  gracza `weather/tornado` (`tornado.js`: znacznik startu, zachowanie `tornado`).
+  gracza `weather/tornado` (`tornado.js`: znacznik startu, zachowanie `tornado`); plac budowy `building/site` (`building.js`:
+  płyta fundamentowa z murem z zasobu `masonry`, zachowanie `build`).
 - `build({ asset, detail })`: `root` — grupa Three.js; `kit` — obiekt zwrócony przez kit (wymiary, linie kadłuba,
   `update` ruchomych części), z niego korzystają zachowania; `dispose` — zwolnienie geometrii. `lod: true` — model ma
   wersję daleką (`detail: 0.5`: mniej odcinków w kitach z `detail`, LOD 1 w JunkKit): świat edytora przełącza ją
@@ -127,6 +128,7 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 | `machine` | `junkyard/<maszyna>` | „maszyna złomowiska w działaniu” (`js/behaviors/land/machines/`): zgniatarki, piec na papier, piec indukcyjny (wylewa do linii odlewniczej ze sceny), linia odlewnicza; akcje `run`, `power`, `pour`, `diverter` | — (akcje 1…9) |
 | `solid` | `junkyard/platform`, `fence`, `buyback` | „bryła”: zderzacze modelu (`colliders()`) — przedmioty na niej leżą | — |
 | `tornado` | `weather/tornado` | „trąba gracza” (`js/behaviors/land/tornado-player.js`, adapter `js/scene/tornado.js`; z Tornado.io): rośnie od zjadania, nosi i rzuca, wiatr kruszy budynki, wyrywa drzewa; mysz — `pointer()` (rzut w cel pod kursorem); `view` — kamera za trąbą na starcie | `throttle` (W / S od kamery i do niej), `rudder` (A / D w bok) |
+| `build` | `building/site` | „budowanie” (plac budowy `js/behaviors/land/building/site.js` — ten sam co w laboratorium materiałów budowlanych; adapter `js/scene/building.js`): cegły na zaprawie, deski, posadzki, tynk, wygładzanie, papier ścierny, farba; schnięcie ×600; mysz — `pointer()` / `hover()` (duch elementu, przeciąganie narzędziem) | akcje 1…8 (narzędzie), `stick` (R — obrót o 90°, F — deska na sztorc) |
 
 - Okręty: liczby ruchu z `SHIP_NUMBERS` (masa, moc, prędkość maksymalna), reszta z modelu (`shipDef`: długość,
   szerokość, dziób i rufa).
@@ -176,6 +178,15 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   `world.tornadoControl`, `world.camera` i `world.builtOf(id)` (model obiektu — drzewa); zachowanie z `view: { dist,
   height }` ustawia kamerę za graczem na starcie (`js/engine/play.js`). Szybki przedmiot (od 7 m/s — rzucony, niesiony
   wiatrem) uderza w części budynków (`bodies-link.js` → DestructKit `collide`). Gotowa scena: **Tornado nad Warszawą**.
+- **Plac budowy** (`build`, `js/scene/building.js`; prefabrykat `building/site`, rodzina Materiały budowlane; z laboratorium
+  materiałów budowlanych): płyta fundamentowa 8 × 8 m (15 cm nad gruntem), na niej mur z zasobu `masonry` (bez zasobu —
+  pusta płyta). W ▶ Graj gracz buduje dalej tym samym kodem co laboratorium (plac budowy
+  `js/behaviors/land/building/site.js`: wskazywanie, duch elementu, lica z tynkiem, narzędzia): akcje 1…8 — cegła (pełna,
+  cała), deska (sosna 25 × 150 mm, 2 m), posadzka (gres 60 × 60), tynk (paca, 10 mm), wygładzanie, papier ścierny, farba
+  (#efe9dc), usuń; R — obrót o 90°, F — deska na sztorc; klik — postaw (zielony duch — można, czerwony — nie, powód
+  w linii stanu), przeciąganie po licu muru — praca narzędziem. Tynk wiąże i schnie w czasie gry przyspieszonym 600 razy
+  (domyślne przyspieszenie laboratorium: 1 s = 10 min). Po „Stop” płyta wraca do muru ze sceny. Linia stanu: narzędzie,
+  elementy, cegły, m² tynku i farby. Sygnał dla reguł: `wet` (mokry tynk albo farba).
 - Nowe zachowanie: plik w `js/behaviors/<środowisko>/` (fizyka, bez sceny) i adapter tutaj.
 
 ## API sceny (`api.js`)
