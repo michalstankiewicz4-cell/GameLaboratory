@@ -697,3 +697,16 @@ Przeczytałem `docs/labs/gear.md` oraz przejrzałem stronę laboratorium, GearKi
 Przeczytałem `docs/labs/morgue.md` oraz przejrzałem stronę laboratorium, moduł obsługi i model/shadery SDF. To analiza statyczna; nie uruchamiałem shaderów ani testów.
 
 Nie znalazłem pewnego błędu statycznego w sprawdzonych ścieżkach. Strona wykrywa brak WebGL2 i pokazuje błąd kompilacji shaderów; kontrolki zmieniają rozdzielczość, kontur, obrót i ziarno okazu w obrębie obsługiwanych wartości. Nie zmieniałem kodu aplikacji.
+## Przegląd laboratorium SDF Walkers (2026-12-02)
+
+Przeczytałem dokumentację laboratorium i sprawdziłem stronę, generator cech, renderowanie, magazyn ocen, sieć oceniającą oraz import/eksport modeli. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+1. **Import modelu nie sprawdza kształtu ani poprawności wag.** `loadModelData()` porównuje listę wejść i wyjść, po czym bez walidacji przypisuje `hidden`, `W1`, `b1`, `W2` i `b2` do sieci. Nie sprawdza wersji formatu, wymiarów macierzy, skończoności liczb ani rozsądnego limitu warstwy ukrytej. Uszkodzony lub ręcznie zmieniony plik może więc wywołać błąd podczas predykcji, wprowadzić NaN albo zażądać bardzo dużej alokacji.
+   - Plik: [io.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/walkers/io.js)
+   - **Propozycja:** przed podmianą aktywnej sieci sprawdzić wersję, rozmiary każdej tablicy, skończoność wag i limit `hidden`; przy niezgodności odrzucić import z komunikatem.
+
+2. **Ponowne uczenie może zamrozić interfejs.** `retrain()` synchronicznie wykonuje pięć treningów walidacji krzyżowej po 400 epok, a następnie pełne 400 epok, gdy panel sieci jest zamknięty lub włączono ograniczenie animacji. Walidacja jest powtarzana po każdych pięciu nowych ocenach. Te pętle działają w głównym wątku przeglądarki, więc przy większym zbiorze ocen głosowanie lub otwieranie strony może na pewien czas zablokować UI.
+   - Plik: [network.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/walkers/network.js)
+   - **Propozycja:** przenieść trening do Web Workera albo porcjować obliczenia niezależnie od widoczności panelu; ponownie ocenić koszt i częstotliwość walidacji.
+
+**Podsumowanie:** skrypty są podłączone w kolejności zgodnej z zależnościami, a renderer obsługuje anulowanie nieaktualnych zadań. Potwierdziłem dwa ryzyka dotyczące importu modelu i responsywności uczenia. Nie zmieniałem kodu aplikacji.
