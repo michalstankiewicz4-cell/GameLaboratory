@@ -1093,3 +1093,13 @@ Przejrzałem `index.html`, wspólny opis UI w `ui/README.md` oraz kolejność in
 
 **Podsumowanie:** strona startowa korzysta ze wspólnego katalogu laboratoriów i paska menu, ale jej kolejność skryptów pomija zasadę wczesnego uruchomienia dziennika, a wygenerowane kafelki zawierają styl inline niezgodny z zasadą CSP w repozytorium. Nie zmieniałem kodu aplikacji.
 
+## Ponowna kontrola wcześniejszych przeglądów (2026-12-02)
+
+Porównałem ponownie wcześniejsze uwagi z bieżącym kodem `main`. Najnowszy commit zmieniający kod to `35c6216` (zapis/wczytywanie gry); późniejsze commity w sprawdzonej historii aktualizowały dokumentację, więc od poprzedniego przeglądu nie widać nowych poprawek kodu. To kontrola statyczna — bez uruchamiania laboratoriów i doktora.
+
+- **Poprawki nadal obecne:** doktor modeli używa macierzy normalnej dla `seethrough`; DeformKit ma pełne wyszukiwanie awaryjne trójkąta; laboratorium ulic używa walidacji zapisanych ustawień i odrzuca błędne pola w `StreetsApi.set()`; pusty filtr `doctor.py` kończy się błędem.
+- **Ograniczenie doktora nadal opisane:** siatka z materiałami nieprzezroczystymi i przezroczystymi jest pomijana w całości. Dokumentacja wskazuje, że nie znaleziono takiej siatki w ówczesnej liście modeli; nie uruchamiałem ponownie pełnego przebiegu, by to niezależnie potwierdzić.
+- **Wcześniejsze uwagi o scenie i mechanice nadal aktualne:** raportowana ponowna kontrola sceny pozostaje bez zmian; tryb Warsztat nie jest dopuszczony przez walidator zapisu, a anulowanie wskaźnika w głównym kontrolerze nie czyści stanu przeciągania/nacisku Warsztatu. Wcześniejszy przegląd wskazuje też brak zwalniania geometrii jego części przy usuwaniu i przebudowie.
+- **Nowa uwaga — status doktora przy filtrowaniu.** Strona `tools/doctor/page.js` liczy komunikat `N of M models examined` względem całej listy także przy `?only=`; dopisek „Examine all for the rest” może wtedy mylić, bo pozostałe rodziny są celowo poza filtrem. To dotyczy strony GameLaboratory. Dawna poprawka `run.js` z raportu Tornado.io nie jest tym samym plikiem ani ścieżką w tym repozytorium.
+
+Ten wpis podsumowuje ponowną kontrolę; kodu aplikacji nie zmieniałem.
