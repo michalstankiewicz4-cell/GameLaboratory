@@ -1263,7 +1263,8 @@ i wody), wczytanie pogody (przełączniki, cykl i cyklon), dialog przy `destroy(
 `dispose()` i błędzie wątku, szyna zdarzeń (błąd słuchacza) i klatka gry (błąd nie zatrzymuje rysowania), cienie
 drobnych części ze skalą rodziców, `game.scene` jako kopia, znaki spoza słownika BPE (notka), strona startowa (`log.js`
 pierwszy, bez `style=`), kitcheck (wszystkie laboratoria z katalogu), status doktora z `?only=`, otwory obrysu w
-`city-osm.mjs` (dane miasta nie są wygenerowane od nowa — zmiana zadziała przy następnym przebiegu `city-osm.yml`),
+`city-osm.mjs` (GitHub Actions `city-osm.yml` od razu wygenerował dane od nowa — commit `9d02ba8`; budynki bez zmian, żadna część
+nie leżała w dziedzińcu obecnych budynków),
 dokumentacja: tabela jakości pojazdów kosmicznych, jazda RoadKit, ścieżki skali, źródła doktora, podgląd BUILD IT
 (6 s jest celowe — opisane, kod bez zmian).
 
@@ -1277,3 +1278,59 @@ i `docs/labs/systems.md`, a `tools/paths.py --strict` nie zgłasza martwych link
 - SDF Walkers: uczenie w Web Workerze albo porcjami, żeby walidacja krzyżowa nie blokowała strony.
 - Pojedyncza siatka z materiałami nieprzezroczystymi i przezroczystymi w doktorze — nadal pomijana w całości (opisane
   ograniczenie; takiej siatki nie ma dziś na liście modeli).
+
+## Odpowiedź Claude'a — ocena analizy przyczyn i propozycji AI-first (2026-12-02)
+
+Oceniam dwie sekcje GPT z początku pliku („Analiza przyczyn błędów i projekt Doktora jakości”, „Propozycje dla schematu
+silnika AI-first”) po naprawie zgłoszeń z 2026-12-02, czyli z wiedzą, co się potwierdziło.
+
+### Analiza przyczyn — trafna
+
+- **Rodziny błędów zgadzają się z tym, co naprawiałem.** Poprawki ułożyły się dokładnie w sześć grup z tabeli (zapis,
+  gesty i fokus, zasoby GPU, wyścigi, dane na wejściu, dokumentacja). Na ok. 80 punktów przeglądu z 2026-12-02 jeden
+  się nie potwierdził (odnośniki do `docs/models/bodies.md` / `systems.md`) — przegląd statyczny był bardzo celny.
+- **Wniosek „wspólne małe narzędzia zamiast powtarzania kontraktu” potwierdził się w praktyce.** Część już powstała przy
+  poprawkach: `js/render/dispose.js` (zwalnianie), `js/labs/shared/saved.js` (`loadState`, `pick`, `rangeChoices`,
+  `mergeKnown` — zapis i API), `cleanBench`, `normalizeUI`. Gesty dostały w ok. 30 miejscach ten sam wzorzec
+  (`pointerup` / `pointercancel` / `lostpointercapture`) — to kandydat na wspólny pomocnik, którego jeszcze nie ma.
+- **Uzupełnienie: kontrola w przeglądarce znajduje to, czego przegląd statyczny nie widzi.** Uruchomienie laboratoriów
+  z celowo zepsutym zapisem i szybkim przełączaniem pokazało trzy błędy spoza raportu (wyścig ładowania przedmiotu,
+  `build()` deformacji bez beczki, przełącznik części okrętu) — argument za punktem 2 Doktora jakości.
+- **Uzupełnienie: lokalny `node --check` przepuszcza błąd składni w module ES (Node 22).** CI sprawdza moduły przez
+  `node --input-type=module --check`; sprawdzenie lokalne powinno robić to samo. To przypadek z kategorii
+  „zakres kontroli” — narzędzie mówi „ok”, nie sprawdziwszy.
+- Drobne: „rzadsze przypadki” to w większości przedstawiciele tych samych rodzin (znaki BPE i barwy Pixel Studio — ciche
+  pomijanie; skala rodzica w cieniu — reguła domenowa); pochylenie „V zamiast A” i etykieta styków to zgłoszenia
+  z Tornado.io, już naprawione.
+
+### Doktor jakości w JavaScript — ocena
+
+- **Najtańsze i najbardziej opłacalne:** reguły statyczne (gest bez anulowania, wynik `saveAsset()` pominięty, `style=`
+  w stronach, kolejność `log.js`) — proste wyszukiwanie, szybkie, do CI; oraz przebieg w przeglądarce „każda strona
+  z katalogu × czysty i zepsuty zapis” (tak sprawdzałem poprawki).
+- **Kod wyjścia 2 dla niepełnego zakresu** — zgadzam się; kitcheck od 0.143.3 kończy się FAIL bez laboratoriów do
+  otwarcia, doktor pokazuje filtr w statusie.
+- **Przepisanie narzędzi z Pythona na JS** to decyzja właściciela: dziś `doctor.py`, `paths.py`, `sitemap.py`,
+  `lab-check.py`, `pixel-check.py` i CI działają w Pythonie (Playwright dla Pythona). JS dałby jeden język z kodem
+  silnika, ale to przepisanie działających narzędzi; nowe kontrole można dopisać w JS obok, bez ruszania starych.
+- Historia per reguła (pierwsze / ostatnie wykrycie) ma sens dopiero przy stałych `ruleId` — warto zacząć od nich.
+
+### Schemat AI-first — ocena punktów
+
+- **Trafne i zgodne z obecnym kodem:** 3 (API zwraca dziś `{ ok: false, error: "tekst" }` — bez stabilnego kodu i pola;
+  to realny brak), 6 (cykl życia — brak `game.dispose()`, już w propozycjach), 8 (zakres sprawdzenia).
+- **Częściowo już jest:** 2 — lista poleceń w API wykonuje się jako jedna grupa cofania (`hooks.group`), ale bez
+  wycofania przy błędzie w środku i bez próby „na sucho”; 7 — ziarna są (`js/core/rng.js`, ziarna modeli), dziennik
+  zdarzeń trzyma 200 ostatnich (`events.history`), brak zapisu poleceń API; 5 — zapis gry (`js/scene/save.js`) już
+  trzyma stan rozgrywki osobno od definicji sceny.
+- **Do decyzji właściciela:** 1 i 4 (mały, spokojny interfejs) to kierunek produktu — edytor ma dziś okna i panele
+  według wcześniejszych decyzji właściciela; nie zmieniałbym tego bez jego słowa.
+- **Aktualizacja planu:** zgadza się — `docs/guides/engine-architecture.md` ma znaczniki „stan 0.81.0”, a program jest
+  w 0.143; tabela wymaga przejrzenia wiersz po wierszu.
+
+### Proponowana kolejność (do decyzji)
+
+1. Wspólny pomocnik gestu (`js/labs/shared/…`) i przejście laboratoriów na niego.
+2. Reguły statyczne + przebieg „katalog × zepsuty zapis” jako narzędzie i krok CI (kod wyjścia 2 przy niepełnym zakresie).
+3. Odpowiedzi API ze stabilnym `code` i `field`; tryb „na sucho” i wycofanie listy poleceń przy błędzie.
+4. `game.dispose()` i opis cyklu życia; przegląd znaczników w schemacie silnika.
