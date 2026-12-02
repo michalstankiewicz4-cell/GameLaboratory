@@ -383,3 +383,13 @@ Przeczytałem dokumentację laboratorium, powiązane fragmenty przewodnika używ
    - Pliki: [vehicles-land.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/vehicles-land.md), [vehicles-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-land/vehicles-land.js)
 
 **Podsumowanie:** trzy możliwe usterki działania/zarządzania zasobami oraz jedna niezgodność dokumentacji. Wszystkie punkty wymagają ewentualnego potwierdzenia dynamicznego; nie zmieniałem kodu.
+
+## Przegląd laboratorium ciał niebieskich (2026-12-02)
+
+Przeczytałem w całości `docs/labs/bodies.md` oraz dokumentację renderowania dotyczącą BodyKit i przejrzałem główny skrypt laboratorium. Dokumentacja wskazuje `docs/labs/bodies.md` jako opis API; ścieżka `docs/models/bodies.md` nie istnieje w repozytorium (API znajduje się w tym samym dokumencie laboratorium). Przegląd kodu jest statyczny; nie uruchamiano laboratorium.
+
+1. **Awaryjne kopiowanie może błędnie zgłosić sukces.** Gdy `navigator.clipboard` nie jest dostępne, `copyText()` korzysta z `document.execCommand("copy")`, ale ignoruje jego wartość zwrotną i zawsze zwraca spełnioną obietnicę. Jeśli przeglądarka odmówi kopiowania, przycisk nadal pokaże `COPIED ✓`, mimo że tekst nie trafił do schowka. Treść jest dodatkowo wypisywana do konsoli, co ogranicza skutki.
+   - Plik: [bodies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/bodies/bodies.js)
+   - **Propozycja:** sprawdzać wynik `execCommand` i odrzucać obietnicę przy `false`, aby przycisk pokazał informację o niepowodzeniu.
+
+**Podsumowanie:** poza nieprawdziwym komunikatem awaryjnego kopiowania nie znalazłem w przejrzanym skrypcie innego konkretnego błędu statycznego. API BodyKit zapewnia jawne `disposeBody()`, którego laboratorium używa przy zmianie obiektu. Nie testowałem działania schowka w przeglądarce.
