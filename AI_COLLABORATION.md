@@ -290,3 +290,27 @@ Powtórzyłem cztery razy błąd z punktu 3 listy „Częste błędy AI”: kome
   przejrzenie wszystkich dodanych komentarzy (`git diff -U0 | grep '^+' | grep -o '//.*'`).
 
 Wniosek: przed wysłaniem przeglądam wszystkie dodane komentarze, nie tylko wyniki `node --check`.
+
+## Przegląd laboratorium sceny / Warsztatu (2026-12-02)
+
+Przegląd statyczny aktualnego kodu na GitHubie. Nie zmieniano kodu aplikacji ani nie uruchamiano scen w przeglądarce. Warsztat korzysta ze wspólnego formatu `js/scene/scene-data.js`, świata `js/engine/world.js` i tych samych danych w edytorze oraz stronie gry `play.html`.
+
+1. **Powtórzone identyfikatory obiektów mogą zlać kilka wpisów w jeden model.** `normalize()` zachowuje podane identyfikatory i nie sprawdza ich unikalności. Świat przechowuje zbudowane modele w `Map` indeksowanej przez ID. Dwa obiekty o tym samym ID korzystają więc z jednego wpisu; przy synchronizacji jest on ustawiany kolejno według obu wpisów. Zaznaczanie, modyfikacja przez API i pomiary doktora również opierają się na ID. Doktor zgłasza powtórzone nazwy, ale nie duplikaty ID.
+   - Pliki: [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js), [doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/doctor.js)
+   - **Propozycja:** podczas normalizacji wymuszać unikalne ID albo odrzucać scenę z czytelnym komunikatem; doktor powinien zgłaszać taki przypadek.
+
+2. **Nieznana powierzchnia sceny jest po cichu zamieniana na morze.** `normalize()` kopiuje `env` bez walidacji `surface`. W `world.js` nieobsługiwana wartość trafia do gałęzi domyślnej sceny morskiej, a doktor sceny nie zgłasza błędnej wartości. Wadliwy lub nowszy plik może więc wyglądać inaczej niż dane, bez informacji o przyczynie.
+   - Pliki: [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js), [doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/doctor.js)
+   - **Propozycja:** walidować wartość względem `sea | land | space | underground` i wyświetlać błąd lub ostrzeżenie zamiast cichej zmiany środowiska.
+
+3. **Uchwyt skali pozwala na nierównomierne skalowanie, ale scena zapisuje skalę równomierną.** `TransformControls` pracuje na wektorze skali, natomiast `fromGizmo()` zapisuje wyłącznie `g.scale.x`; silnik później ustawia wszystkie osie przez `setScalar(o.scale)`. Zmiana uchwytem osi Y lub Z nie zostanie zachowana zgodnie z tym, co pokazuje edytor.
+   - Pliki: [controls.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/world/controls.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js), [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js)
+   - **Propozycja:** ograniczyć uchwyt do skalowania równomiernego albo rozszerzyć format sceny i silnik na skalę per oś.
+   - To wniosek ze statycznego porównania kodu; nie sprawdzano interakcji w przeglądarce.
+
+4. **API traktuje tekst `"false"` jako włączoną poświatę jaskini.** W `js/scene/api.js` wartość `caveGlow` jest zamieniana przez `!!c.caveGlow`; dla wejścia JSON `"false"` wynik to `true`. Dokumentacja opisuje to pole jako logiczne. Przy poprawnym wejściu boolean działa zgodnie z opisem, ale błędny typ nie jest odrzucany.
+   - Pliki: [api.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js), [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js)
+   - **Propozycja:** akceptować wyłącznie wartości boolean albo jawnie odrzucać inne typy.
+
+**Zakres i pewność:** punkty 1, 2 i 4 wynikają bezpośrednio ze statycznego przepływu danych; punkt 3 jest statycznie widoczną niezgodnością uchwytu z formatem skali. Nie uruchamiałem testów ani nie potwierdzałem zachowania ręcznie. To uwagi do rozważenia, nie zmiany w kodzie.
+
