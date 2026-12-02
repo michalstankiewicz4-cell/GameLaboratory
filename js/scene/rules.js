@@ -78,11 +78,15 @@ export function normalizeRules(d) {
   const vars = {};
   for (const [k, v] of Object.entries(d.vars || {})) if (NAME.test(k) && k !== 'time' && fin(v)) vars[k] = +v;
   const hud = (Array.isArray(d.hud) ? d.hud : []).map((x) => str(x, 31)).filter((x) => x === 'time' || x in vars);
+  const taken = new Set();
   const list = (Array.isArray(d.list) ? d.list : []).filter((r) => r && typeof r === 'object').slice(0, 200).map((r, i) => {
     const when = cleanTest(r.when, TRIGGERS) || { start: true };
     const iff = (Array.isArray(r.if) ? r.if : r.if ? [r.if] : []).map((x) => cleanTest(x, CONDITIONS)).filter(Boolean);
     const then = (Array.isArray(r.then) ? r.then : r.then ? [r.then] : []).map(cleanEffect).filter(Boolean);
-    return { name: str(r.name, 60) || 'Rule ' + (i + 1), when, ...(iff.length ? { if: iff } : {}), then, ...(r.once ? { once: true } : {}), ...(r.off ? { off: true } : {}) };
+    // nazwa jedna na regułę (włącz / wyłącz, API i zapis gry szukają reguły po nazwie): powtórzona dostaje „(2)”, „(3)”…
+    let name = str(r.name, 56) || 'Rule ' + (i + 1); for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${str(r.name, 56) || 'Rule ' + (i + 1)} (${k})`;
+    taken.add(name.toLowerCase());
+    return { name, when, ...(iff.length ? { if: iff } : {}), then, ...(r.once ? { once: true } : {}), ...(r.off ? { off: true } : {}) };
   });
   const use = (Array.isArray(d.use) ? d.use : []).map((x) => str(x, 40)).filter(Boolean);
   if (!list.length && !Object.keys(vars).length && !use.length) return null;

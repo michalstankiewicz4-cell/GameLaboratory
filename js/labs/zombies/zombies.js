@@ -6,14 +6,32 @@ import { OUTFITS, ANIMS, DIRS, randomZombie, renderZombieAsync } from '../../mod
 import { PixelImage, autoPalette, quantize, outline, removeOrphans, modeDownsample, toCanvas, sheet } from '../../render/pixel/core.js';
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { zip } from '../../render/pixel/zip.js';
+import { pick, rangeChoices } from '../shared/saved.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.zombies.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { style: 'pixel', engine: 'gpu', frame: 512, frames: 12, cols: 6, anim: 'shamble', dir: 0, pitch: 6, lightAz: -35, lightEl: 40, foot: 9, ppu: 100, px: 96, colours: 24, outline: 'selout', zoom: 1, fps: 10, ...(saved && saved.S) };
+// zapisane ustawienia i postać: tylko znane pola, swojego typu i w zakresach okna (js/labs/shared/saved.js)
+const S_DEF = { style: 'pixel', engine: 'gpu', frame: 512, frames: 12, cols: 6, anim: 'shamble', dir: 0, pitch: 6, lightAz: -35, lightEl: 40, foot: 9, ppu: 100, px: 96, colours: 24, outline: 'selout', zoom: 1, fps: 10 };
+const S = { ...S_DEF };
+pick(S, S_DEF, saved && saved.S, { ...rangeChoices(Object.keys(S_DEF)), style: ['pixel', 'real'], engine: ['gpu', 'cpu'], frame: [256, 512, 1024], outline: ['selout', 'dark', 'none'],
+  anim: Object.keys(ANIMS), dir: DIRS, zoom: (v) => v > 0 && v <= 16 });
 if (saved && saved.S && !saved.S.engine) { S.style = 'pixel'; S.engine = 'gpu'; }   // settings from before the renderer menu: the new defaults
-let Z = (saved && saved.Z) || randomZombie(17);
+// postać z zapisu: pola i typy z postaci wzorcowej, liczby skończone w rozsądnym zakresie, kolory #rrggbb, wybory z list
+function cleanZombie(z) {
+  const T = randomZombie(17), out = { ...T };
+  if (!z || typeof z !== 'object') return out;
+  const LISTS = { outfit: Object.keys(OUTFITS), hair: ['none', 'short', 'sparse', 'long'], eyes: ['milky', 'yellow', 'red'], armLost: ['none', 'left', 'right'] };
+  for (const [k, d] of Object.entries(T)) {
+    const v = z[k];
+    if (LISTS[k]) { if (LISTS[k].includes(v)) out[k] = v; }
+    else if (typeof d === 'number') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = k === 'seed' ? Math.max(1, Math.round(v)) : k === 'height' ? Math.min(2.2, Math.max(1.3, v)) : k === 'tilt' ? Math.min(1, Math.max(-1, v)) : Math.min(1, Math.max(0, v)); }
+    else if (typeof d === 'string' && /^#[0-9a-f]{6}$/i.test(d)) { if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) out[k] = v; }
+  }
+  return out;
+}
+let Z = saved && saved.Z ? cleanZombie(saved.Z) : randomZombie(17);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ S, Z })); } catch { /* private mode */ } };
 
 /* ---------------- making frames ---------------- */
@@ -94,23 +112,30 @@ const pngBytes = (img) => new Promise((res) => toCanvas(img, 1).toBlob(async (b)
 function download(data, name, type) { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type })), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 const fresh = () => { if (dirty || !frames.length) { $('status').textContent = 'Press Start render first — the frames are out of date.'; return false; } return true; };
 async function exportSheet() { if (!fresh()) return; const name = tag(S.dir, S.anim); download(await pngBytes(sheet(frames, S.cols)), name + '.png', 'image/png'); }
-function exportJSON() { const name = tag(S.dir, S.anim); download(JSON.stringify(meta(name, frames.length, S.dir, S.anim), null, 1), name + '.json', 'application/json'); }
+function exportJSON() { if (!fresh()) return; const name = tag(S.dir, S.anim);   // opis tylko do świeżych klatek (jak PNG i GIF)
+  download(JSON.stringify(meta(name, frames.length, S.dir, S.anim), null, 1), name + '.json', 'application/json'); }
 function exportGIF() { if (!fresh()) return; download(encodeGIF(frames.map((f) => (S.style === 'real' ? half(f) : f)), { delay: 1000 / S.fps }), tag(S.dir, S.anim) + '.gif', 'image/gif'); }
 function half(f) { const g = new PixelImage(f.w / 2, f.h / 2); for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const i = ((y * 2) * f.w + x * 2) * 4, o = (y * g.w + x) * 4; for (let c = 0; c < 4; c++) g.data[o + c] = f.data[i + c]; } return g; }
 async function exportAll() {
   const btn = $('all'); btn.disabled = true; const files = []; exporting = true; job++;
-  const anims = $('allAnims').checked ? Object.keys(ANIMS) : [S.anim];
-  let k = 0;
-  for (const anim of anims) for (const dir of DIRS) {
-    const sheetNo = ++k, sheets = anims.length * DIRS.length;
-    const fr = await make(dir, anim, (d, n) => { loader(true, `ZIP: sheet ${sheetNo} of ${sheets} (${ANIMS[anim].replace(/ \(.*/, '')}, ${dir}°) · frame ${Math.min(n, Math.floor(d) + 1)} of ${n}`, (sheetNo - 1) * n + d, sheets * n); $('status').textContent = `ZIP ${sheetNo} / ${sheets}…`; }), name = tag(dir, anim);
-    files.push({ name: `Zombie_${Z.seed}/${name}.png`, data: await pngBytes(sheet(fr, S.cols)) });
-    files.push({ name: `Zombie_${Z.seed}/${name}.json`, data: JSON.stringify(meta(name, fr.length, dir, anim), null, 1) });
-  }
-  files.push({ name: `Zombie_${Z.seed}/Editor/ZombieSheetSlicer.cs`, data: SLICER }, { name: `Zombie_${Z.seed}/README.txt`, data: README() });
-  download(zip(files), `Zombie_${Z.seed}.zip`, 'application/zip');
-  loader(false); exporting = false;
-  $('status').textContent = `${files.length} files in Zombie_${Z.seed}.zip`; btn.disabled = false; if (dirty) changed();
+  // błąd w trakcie (render, PNG, pakowanie): przycisk, stan eksportu i karta ładowania i tak wracają
+  let ok = false;
+  try {
+    const anims = $('allAnims').checked ? Object.keys(ANIMS) : [S.anim];
+    let k = 0;
+    for (const anim of anims) for (const dir of DIRS) {
+      const sheetNo = ++k, sheets = anims.length * DIRS.length;
+      const fr = await make(dir, anim, (d, n) => { loader(true, `ZIP: sheet ${sheetNo} of ${sheets} (${ANIMS[anim].replace(/ \(.*/, '')}, ${dir}°) · frame ${Math.min(n, Math.floor(d) + 1)} of ${n}`, (sheetNo - 1) * n + d, sheets * n); $('status').textContent = `ZIP ${sheetNo} / ${sheets}…`; }), name = tag(dir, anim);
+      files.push({ name: `Zombie_${Z.seed}/${name}.png`, data: await pngBytes(sheet(fr, S.cols)) });
+      files.push({ name: `Zombie_${Z.seed}/${name}.json`, data: JSON.stringify(meta(name, fr.length, dir, anim), null, 1) });
+    }
+    files.push({ name: `Zombie_${Z.seed}/Editor/ZombieSheetSlicer.cs`, data: SLICER }, { name: `Zombie_${Z.seed}/README.txt`, data: README() });
+    download(zip(files), `Zombie_${Z.seed}.zip`, 'application/zip');
+    ok = true;
+  } catch (e) { $('status').textContent = 'ZIP export failed: ' + e.message; if (window.LabLog) window.LabLog.add('error', e.stack || e.message); }
+  finally { loader(false); exporting = false; btn.disabled = false; }
+  if (ok) $('status').textContent = `${files.length} files in Zombie_${Z.seed}.zip`;
+  if (dirty) changed();
 }
 const README = () => `Zombie ${Z.seed} — sprite sheets from the Zombie Generator (Pixel Studio).
 Each sheet: ${S.frames} frames of ${S.frame}x${S.frame} px in a ${S.cols}-column grid, frame 0 top-left, transparent

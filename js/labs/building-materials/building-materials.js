@@ -308,7 +308,8 @@ const api = window.BuildingApi = {
   edge(v = true) { edge = v; makeGhost(); return edge; },
   at(x, y, z, nx = 0, ny = 1, nz = 0) { const o = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(nx, ny, nz), 0.3); ray.set(o, new THREE.Vector3(-nx, -ny, -nz)); const h = pick(true); return h; },
   place(x, y, z, nx, ny, nz) { const h = this.at(x, y, z, nx, ny, nz), c = h ? hinted(B.candidate(h, sel())) : null; if (c && c.ok) { B.place(c); qty(); persist(); drawHint(); return { ok: true, hint: !!c.hint, fmt: c.fmt, rot: c.rot }; } return { ok: false, why: c ? c.why : 'brak trafienia' }; },
-  brick(i, j, k, o = {}) { const fmt = o.fmt || 1, r = o.rot || 0, [nx, nz] = B.footprint(fmt, r), c = { kind: 'brick', type: o.type || 'full', fmt, rot: r, i, j, k, nx, nz, ok: true }; c.box = B.brickBox(c); B.place(c); qty(); return B.els.length; },
+  // cegła w polu siatki — ta sama kontrola co myszą (wolne pola, podparcie, kolizje): odmowa → { ok: false, why }
+  brick(i, j, k, o = {}) { if (![i, j, k].every(Number.isInteger)) return { ok: false, why: 'i, j, k must be whole numbers' }; const fmt = BK.FORMATS[o.fmt] ? +o.fmt : 1, r = ((o.rot | 0) % 4 + 4) % 4, [nx, nz] = B.footprint(fmt, r), c = B.validate({ kind: 'brick', type: BK.BRICKS[o.type] ? o.type : 'full', fmt, rot: r, i, j, k, nx, nz }); if (!c.ok) return { ok: false, why: c.why }; B.place(c); qty(); return B.els.length; },
   example: () => { example(); return B.els.length; },
   bond(name, o = {}) { S.bond = name; Object.assign(S, o); save(); catUI(); drawHint(); return hintSlots().length; },
   list: () => B.els.filter((e) => e.kind === 'brick').map((e) => ({ i: e.i, j: e.j, k: e.k, nx: e.nx, nz: e.nz, fmt: e.fmt })),

@@ -10,14 +10,17 @@ import { VisionPass } from '../../render/vision.js';
 import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { loadState } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 const KEY = 'gameLab.gear.v1';
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { item: 'flashlight', mode: 'eye', show: true, drain: false, tune: {}, gain: 10, grain: 0.35, phosphor: 'green', ir: true, zoom: 7, reticle: true,
-  seed: 11, rock: 'limestone', ambient: 0.02, ...(saved || {}) };
+// zapisane ustawienia: tylko znane klucze, swojego typu i w zakresach okna (js/labs/shared/saved.js)
+const S = loadState(KEY, { item: 'flashlight', mode: 'eye', show: true, drain: false, tune: {}, gain: 10, grain: 0.35, phosphor: 'green', ir: true, zoom: 7, reticle: true,
+  seed: 11, rock: 'limestone', ambient: 0.02 }, { item: Object.keys(ITEMS), mode: ['eye', 'night', 'binoculars'], gain: (v) => v >= 2 && v <= 60, grain: (v) => v >= 0 && v <= 1,
+  zoom: (v) => v >= 2 && v <= 16, seed: (v) => Number.isInteger(v) && v >= 1 && v <= 99999, rock: Object.keys(ROCKS), ambient: (v) => v >= 0 && v <= 0.5, phosphor: ['green', 'white'],
+  tune: (v) => Object.values(v).every((t) => t && typeof t === 'object' && Object.values(t).every((x) => typeof x === 'number' && Number.isFinite(x))) });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 const FOV = 70, EXPOSURE = 1.15;
 

@@ -3,8 +3,10 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 // ?labs=a.html,b.html checks only those (e.g. to try the checker itself)
-const LABS = new URLSearchParams(location.search).get("labs") ? new URLSearchParams(location.search).get("labs").split(",") :
-  ["labs/vehicles-space.html", "labs/bodies.html", "labs/systems.html", "labs/scale.html", "labs/surface.html", "labs/buildings.html", "labs/vehicles-land.html", "labs/sound.html", "labs/life.html", "labs/human.html", "labs/creator.html"];
+// the labs to open: ?labs=a.html,b.html — or every lab page in the catalog (ui/data/catalog.js), so a green result covers
+// all of them
+const CATALOG_LABS = ((window.GameLabCatalog && window.GameLabCatalog.labs) || []).map((l) => l.file).filter((f) => typeof f === "string" && f.startsWith("labs/"));
+const LABS = new URLSearchParams(location.search).get("labs") ? new URLSearchParams(location.search).get("labs").split(",") : [...new Set(CATALOG_LABS)];
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
 // a model's fingerprint: what a refactor must not change
@@ -76,11 +78,12 @@ async function run() {
   const labs = [];
   for (const url of LABS) labs.push(await checkLab(url));
   const labFails = labs.filter((l) => l.errors.length);
-  const pass = golden && !fails.length && !labFails.length;
+  const pass = golden && labs.length && !fails.length && !labFails.length;
   $("sum").innerHTML = "";
   const s = document.createElement("span");
   s.className = pass ? "ok" : "bad";
   s.textContent = !golden ? "NO GOLDEN FILE — copy the new JSON into tools/kitcheck.golden.json" :
+    !labs.length ? "FAIL — no labs to open (catalog not loaded?)" :
     pass ? `PASS — ${rows.length} models match, ${labs.length} labs without errors` :
     `FAIL — ${fails.length} model(s) differ, ${labFails.length} lab(s) with errors`;
   $("sum").appendChild(s);

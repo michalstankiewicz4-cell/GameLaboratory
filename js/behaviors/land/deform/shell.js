@@ -19,7 +19,8 @@
 //   shell.wake(), shell.awake, shell.bounds() → [ymin, ymax], shell.box() → [xmin, ymin, zmin, xmax, ymax, zmax],
 //   shell.stats() → { particles, constraints, crush }, shell.particles, shell.triangles, shell.radius
 //   opts.worker: true — obliczenia w osobnym wątku (shell-worker.js): krok wraca w następnej klatce, wiele powłok liczy
-//     się równolegle; shell.pending — krok jeszcze się liczy; shell.settled() → Promise (po wysłanych krokach)
+//     się równolegle; shell.pending — krok jeszcze się liczy; shell.settled() → Promise (po wysłanych krokach;
+//     dispose() i błąd wątku też ją rozwiązują)
 import { buildShell, stepShell } from './shell-core.js';
 import { colliders } from './box.js';
 import { createEmbedder } from './embed.js';
@@ -45,8 +46,16 @@ export function createShell(simGeometries, opts = {}) {
         waiters = waiters.filter(([n, f]) => (n <= done ? (f(), false) : true));   // kroki zlecone do tej chwili gotowe
         if (queue.length) send();
       };
+      // błąd wątku: dalej liczy główny wątek (od ostatnich położeń z wątku; prędkości od zera), czekający dostają koniec
+      worker.onerror = (e) => { console.error('DeformKit: worker failed — stepping on the main thread', e.message || e); stop(); S.PREV.set(X); S.V.fill(0); };
       worker.postMessage({ init: { geoms, opts } });
     } catch { worker = null; }
+  }
+  // koniec wątku (dispose, błąd): obietnice settled() się rozwiązują — nikt nie czeka bez końca
+  function stop() {
+    if (worker) worker.terminate();
+    worker = null; busy = false; queue = []; done = asked;
+    const w = waiters; waiters = []; w.forEach(([, f]) => f());
   }
   function send() {
     // każdy krok ze swoimi zderzaczami (położenie prasy i sąsiadów z chwili zlecenia) — bez przeskoku prasy o kilka kroków
@@ -72,6 +81,6 @@ export function createShell(simGeometries, opts = {}) {
     bounds: yr,
     box() { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (let i = 0; i < N * 3; i += 3) for (let k = 0; k < 3; k++) { const v = X[i + k]; if (v < b[k]) b[k] = v; if (v > b[k + 3]) b[k + 3] = v; } return b; },
     stats() { const [lo, hi] = yr(); return { particles: N, constraints: S.sA.length + S.bA.length, crush: Math.max(0, 1 - (hi - lo) / h0) }; },
-    dispose() { E.dispose(); if (worker) worker.terminate(); },
+    dispose() { E.dispose(); stop(); },
   };
 }

@@ -26,7 +26,7 @@ game.stop();                     // modele wracają na miejsca z danych
 | `act(id, akcja, on)` | akcja modelu w grze → zdarzenie `action` na szynie |
 | `frame(id?)` | kadr kamery: cała scena albo jeden obiekt |
 | `takesEscape()` | czy Esc weźmie UI gry sceny (pauza, okno, dialog) — wtedy gra się nie zatrzymuje |
-| `scene` | dane sceny (tylko do czytania; zmiany — przez `load`) |
+| `scene` | dane sceny — kopia przy każdym odczycie (zmiana kopii nie rusza gry; zmiany — przez `load`) |
 | `world` | świat 3D (`js/engine/world.js`): `renderer`, `scene`, `camera`, `stage` (scena bazowa), `built` (modele), `bounds(id)` |
 | `play` | gra (`js/engine/play.js`): `sounds`, `music`, `weather`, `settings` (ustawienia gracza), `ui` (UI gry sceny) |
 | `orbit` | kamera (OrbitControls); w grze jedzie za graczem |

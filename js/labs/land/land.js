@@ -270,7 +270,8 @@ $('landLoad').onclick = () => {
 };
 $('landDel').onclick = () => { const n = $('landList').value; if (!n) return; removeAsset('land', n); fillLand(); $('landNote').textContent = `Deleted "${n}".`; };
 fillLand(); onAssetsChange(() => fillLand($('landList').value));
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S.map, null, 1)); $('copied').textContent = 'Copied. Paste it into the chat to keep this map.'; } catch { $('copied').textContent = 'Clipboard blocked by the browser.'; } };
+// cała mapa: teren i wody z rzekami, lodem i biomami
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ map: S.map, water: S.water }, null, 1)); $('copied').textContent = 'Copied. Paste it into the chat to keep this map.'; } catch { $('copied').textContent = 'Clipboard blocked by the browser.'; } };
 
 /* ---------------- cameras ---------------- */
 const orbit = createOrbit({ yaw: 2.6, pitch: 0.16, dist: 190 , pitchMin: -0.05, pitchMax: 1.45, distMin: 30, distMax: 9000, rot: 0.005, tilt: 0.004, zoom: 0.0011 });

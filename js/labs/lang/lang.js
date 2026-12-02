@@ -190,6 +190,8 @@ function renderHP() {
   });
   updateParamNote();
 }
+// dopuszczalna budowa sieci z importowanego pliku: te same wartości co w oknie (worker sprawdza plik przed budową sieci)
+const HP_ALLOW = Object.fromEntries(Object.entries(HP).map(([k, list]) => [k, Object.fromEntries(list.map((h) => [h.id, h.opts.map((o) => (Array.isArray(o) ? o[0] : o))]))]));
 function hpValues(kind = cur) { const o = {}; (HP[kind] || []).forEach(h => o[h.id] = h.val); o.batch = kind === 'rnn' || kind === 'transformer' ? 16 : 64; return o; }
 function paramCount(kind, V, h) {
   if (kind === 'chat') return paramCount(h.base, V, hpValues(h.base));
@@ -266,7 +268,7 @@ $('gen').addEventListener('click', () => worker.postMessage({ cmd: 'sample', kin
 $('saveModel').addEventListener('click', () => worker.postMessage({ cmd: 'export', kind: cur }));
 $('loadModel').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { worker.postMessage({ cmd: 'import', json: JSON.parse(await f.text()) }); }
+  try { worker.postMessage({ cmd: 'import', json: JSON.parse(await f.text()), allow: HP_ALLOW }); }
   catch (err) { showErr('To nie jest poprawny plik JSON.'); }
 });
 function showErr(msg) { $('err').textContent = 'Błąd: ' + msg; $('err').hidden = false; }
@@ -288,7 +290,7 @@ worker.onmessage = e => {
     if (!m.ok) { const h = HP.transformer.find(x => x.id === 'device'); h.val = 'cpu'; if ($('hp-device')) $('hp-device').value = 'cpu'; }
     updateParamNote(); gpuNote(); return;
   }
-  if (m.type === 'sample') { if (m.text != null) $('sample').textContent = (isBPE() ? $('prompt').value.replace(/[^\S\n]+$/, '') : $('prompt').value) + m.text; return; }
+  if (m.type === 'sample') { unknownNote($('gen').parentElement, m.unknown); if (m.text != null) $('sample').textContent = (isBPE() ? $('prompt').value.replace(/[^\S\n]+$/, '') : $('prompt').value) + m.text; return; }
   if (m.type === 'export') {
     const blob = new Blob([JSON.stringify(m.json)], { type: 'application/json' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `neurolab-lang-${m.kind}${m.json.hp && m.json.hp.cell ? '-' + m.json.hp.cell : ''}-${new Date().toISOString().slice(0, 10)}.json`;
@@ -560,7 +562,14 @@ function sendChat() {
   renderChat(); chatBusy(true);
   worker.postMessage({ cmd: 'chat', slot, history: hist, temp: +$('temp').value, id: chatId });
 }
+// znaki spoza słownika modelu: tokenizer je pomija — notka pod polem, żeby nie wyglądało, że sieć zignorowała tekst
+function unknownNote(after, list) {
+  let n = after.nextElementSibling; if (!n || !n.classList.contains('unkNote')) { n = document.createElement('p'); n.className = 'note unkNote'; after.after(n); }
+  n.hidden = !(list && list.length);
+  n.textContent = list && list.length ? `Model nie zna znaków: ${list.map(c => c === ' ' ? '␣' : c === '\n' ? '⏎' : c).join(' ')} — pominął je w podanym tekście.` : '';
+}
 function chatAnswer(m) {
+  unknownNote($('chatMsg').parentElement, m.unknown);
   const t = chatHist.find(x => x.id === m.id); if (t) t.text = m.text || '(nic)';
   chatBusy(false); renderChat(); $('chatMsg').focus();
 }

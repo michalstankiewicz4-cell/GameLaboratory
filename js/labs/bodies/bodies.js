@@ -255,8 +255,8 @@ function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
   const ta = document.createElement("textarea");   // fallback (older browsers)
   ta.value = text; document.body.appendChild(ta); ta.select();
-  document.execCommand("copy"); ta.remove();
-  return Promise.resolve();
+  let ok = false; try { ok = document.execCommand("copy"); } catch { ok = false; } ta.remove();
+  return ok ? Promise.resolve() : Promise.reject(new Error("copy refused"));   // the button shows the failure, not COPIED ✓
 }
 $("btnCopy").addEventListener("click", () => {
   if (!current) return;

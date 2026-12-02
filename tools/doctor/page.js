@@ -214,8 +214,9 @@ function examineSafe(m) {
 function summary() {
   const ids = Object.keys(report.models).filter((id) => !id.startsWith('test/')), tot = { error: 0, warning: 0, info: 0 };
   ids.forEach((id) => report.models[id].findings.forEach((f) => tot[f.severity]++));
-  const all = MODELS.filter((m) => !m.id.startsWith('test/')).length;
-  $('status').textContent = `${ids.length} of ${all} models examined · ${tot.error} errors · ${tot.warning} warnings · ${tot.info} info` + (ids.length < all ? ' · “Examine all” for the rest' : '');
+  // z ?only= mianownik to modele tego filtra (pozostałe rodziny są celowo pominięte), a filtr jest w komunikacie
+  const all = MODELS.filter((m) => !m.id.startsWith('test/') && (!ONLY || m.id.startsWith(ONLY))).length;
+  $('status').textContent = `${ids.length} of ${all} models examined` + (ONLY ? ` (filter “${ONLY}”)` : '') + ` · ${tot.error} errors · ${tot.warning} warnings · ${tot.info} info` + (ids.length < all ? ' · “Examine all” for the rest' : '');
 }
 async function open(id, again) {
   const m = MODELS.find((x) => x.id === id) || MODELS[0];

@@ -11,17 +11,27 @@ import { SUBJECTS, SUBJECT_IDS, render3d, innerLines } from '../../render/pixel/
 import { examine } from '../../render/pixel/doctor.js';
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { SPRITES } from '../../render/pixel/sprites.js';
+import { loadState, pick, rangeChoices } from '../shared/saved.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.pixel.v1';
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = {
+// saved and pasted settings: only known keys, of the default's type, numbers inside the page's own slider and field
+// ranges, choices from their lists (js/labs/shared/saved.js) — a broken value stays the default
+const S_DEF = {
   mode: '3d', w: 48, h: 48, palette: 'auto', autoN: 14, dither: 'none', ditherK: 0.5, outline: 'selout', corners: false, orphans: true, perfect: true, zoom: 8, fps: 8,
   sub: 'adventurer', option: '', seed: 1, frames: 8, anim: 'walk', yaw: 35, pitch: 20, zoom3d: 1, lightAz: -45, lightEl: 45, steps: 4, contrast: 1, hueShift: 0.7, ambient: 0.25, ss: 3, inner: 0.015,
   gen: 'planet', gSeed: 3, gFrames: 16, gp: {},
-  ...(saved || {}),
 };
+const INT = ['w', 'h', 'autoN', 'zoom', 'fps', 'seed', 'frames', 'steps', 'ss', 'gSeed', 'gFrames'];
+const CHOICES = {
+  ...rangeChoices(['w', 'h', 'autoN', 'ditherK', 'zoom', 'fps', 'seed', 'frames', 'yaw', 'pitch', 'zoom3d', 'lightAz', 'lightEl', 'steps', 'contrast', 'hueShift', 'ambient', 'ss', 'inner', 'gSeed', 'gFrames']),
+  mode: ['3d', 'gen', 'draw'], palette: (v) => !!PALETTES[v], dither: ['none', 'bayer2', 'bayer4'], outline: ['none', 'dark', 'selout'],
+  sub: (v) => SUBJECT_IDS.includes(v), gen: (v) => GENERATOR_IDS.includes(v),
+  gp: (v) => Object.values(v).every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 6.29),
+};
+for (const k of INT) { const c = CHOICES[k]; CHOICES[k] = (v) => Number.isInteger(v) && (!c || c(v)); }
+const S = loadState(KEY, S_DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 let frames = [new PixelImage(S.w, S.h)], shown = 0, raw = null, doctorView = null;
@@ -155,15 +165,45 @@ view.addEventListener('pointermove', (e) => {
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) view.addEventListener(ev, () => { if (painting) { painting = false; afterEdit(); } });
 view.addEventListener('contextmenu', (e) => { if (S.mode === 'draw') e.preventDefault(); });
 function afterEdit() { doc.frames = frames; saveDoc(); drawStatus(); doctor(); draw(); }
-function saveDoc() { try { localStorage.setItem(KEY + '.doc', JSON.stringify(toText())); } catch { /* full or private */ } }
+// a drawing with more colours than the text format holds is not saved over the last good one (a warning in the console)
+function saveDoc() {
+  let t; try { t = toText(); } catch (e) { if (window.LabLog) LabLog.warn('Drawing not saved: ' + e.message); return; }
+  try { localStorage.setItem(KEY + '.doc', JSON.stringify(t)); } catch { /* full or private */ }
+}
 // text format: { w, h, palette: { char: '#hex' }, frames: [[row strings]] } — '.' is empty
+// one character per colour: at most CHARS.length colours — more is an error, not pixels silently left empty
+const TEXT_FRAMES = 64;
+const CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=?!';
 function toText() {
-  const cols = colorsOf(doc.frames).map(toHex), chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=?!';
-  const pal = {}, idx = new Map(); cols.slice(0, chars.length).forEach((c, i) => { pal[chars[i]] = c; idx.set(c, chars[i]); });
+  const cols = colorsOf(doc.frames).map(toHex), chars = CHARS;
+  if (cols.length > chars.length) throw new Error(`${cols.length} colours — sprite text holds at most ${chars.length}; reduce the palette first`);
+  if (doc.frames.length > TEXT_FRAMES) throw new Error(`${doc.frames.length} frames — sprite text holds at most ${TEXT_FRAMES}`);
+  const pal = {}, idx = new Map(); cols.forEach((c, i) => { pal[chars[i]] = c; idx.set(c, chars[i]); });
   return { w: doc.frames[0].w, h: doc.frames[0].h, palette: pal, frames: doc.frames.map((f) => Array.from({ length: f.h }, (_, y) => Array.from({ length: f.w }, (_, x) => { const c = f.get(x, y); return c[3] < 128 ? '.' : idx.get(toHex(c)) || '.'; }).join(''))) };
 }
+// the sprite text is checked whole before anything changes: 4–256 px a side, 1–64 frames, each frame h rows of w
+// characters, a palette of at most CHARS.length '#rrggbb' colours under single characters
+function checkText(t) {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) throw new Error('not an object');
+  if (!Number.isInteger(t.w) || !Number.isInteger(t.h) || t.w < 4 || t.h < 4 || t.w > 256 || t.h > 256) throw new Error('w and h must be whole numbers from 4 to 256');
+  if (!t.palette || typeof t.palette !== 'object' || Array.isArray(t.palette)) throw new Error('no palette');
+  const pal = Object.entries(t.palette);
+  if (pal.length > CHARS.length) throw new Error(`more than ${CHARS.length} colours`);
+  for (const [ch, c] of pal) if ([...ch].length !== 1 || ch === '.' || typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) throw new Error(`bad palette entry "${ch}"`);
+  if (!Array.isArray(t.frames) || !t.frames.length || t.frames.length > TEXT_FRAMES) throw new Error(`frames must be a list of 1–${TEXT_FRAMES} frames`);
+  t.frames.forEach((rows, i) => {
+    if (!Array.isArray(rows) || rows.length !== t.h) throw new Error(`frame ${i + 1}: needs ${t.h} rows`);
+    rows.forEach((row, y) => { if (typeof row !== 'string' || [...row].length !== t.w) throw new Error(`frame ${i + 1}, row ${y + 1}: needs ${t.w} characters`); });
+  });
+  return t;
+}
+function framesOf(t) {
+  checkText(t);
+  return t.frames.map((rows) => { const f = new PixelImage(t.w, t.h); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.' && t.palette[ch]) f.set(x, y, [...hex(t.palette[ch]), 255]); })); return f; });
+}
 function fromText(t) {
-  const fr = t.frames.map((rows) => { const f = new PixelImage(t.w, t.h); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.' && t.palette[ch]) f.set(x, y, [...hex(t.palette[ch]), 255]); })); return f; });
+  const fr = framesOf(t);
+  pushUndo();
   doc.frames = fr; for (const c of Object.values(t.palette)) if (!doc.palette.includes(c.toLowerCase())) doc.palette.push(c.toLowerCase());
   S.w = t.w; S.h = t.h; syncRes(); frames = doc.frames; shown = 0; swatches(); afterFrames();
 }
@@ -245,9 +285,9 @@ $('clear').onclick = () => { pushUndo(); frames[shown] = new PixelImage(S.w, S.h
 $('undo').onclick = () => { if (!undo.length) return; redo.push(doc.frames.map((f) => f.clone())); doc.frames = undo.pop(); frames = doc.frames; shown = Math.min(shown, frames.length - 1); afterEdit(); };
 $('redo').onclick = () => { if (!redo.length) return; undo.push(doc.frames.map((f) => f.clone())); doc.frames = redo.pop(); frames = doc.frames; afterEdit(); };
 $('onion').onchange = draw;
-$('loadSample').onclick = () => { pushUndo(); fromText(SPRITES[$('sample').value]); };
-$('textOut').onclick = () => { $('text').value = JSON.stringify(toText(), null, 1); };
-$('textIn').onclick = () => { try { pushUndo(); fromText(JSON.parse($('text').value)); $('textMsg').textContent = 'Loaded.'; } catch (e) { $('textMsg').textContent = 'Not valid sprite text: ' + e.message; } };
+$('loadSample').onclick = () => { fromText(SPRITES[$('sample').value]); };
+$('textOut').onclick = () => { try { $('text').value = JSON.stringify(toText(), null, 1); $('textMsg').textContent = ''; } catch (e) { $('textMsg').textContent = 'Not exported: ' + e.message; } };
+$('textIn').onclick = () => { try { fromText(JSON.parse($('text').value)); $('textMsg').textContent = 'Loaded.'; } catch (e) { $('textMsg').textContent = 'Not valid sprite text: ' + e.message; } };
 addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input,select,textarea')) return;
   if (S.mode === 'draw') {
@@ -264,13 +304,13 @@ $('setCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(t); $('setMsg').textContent = 'Copied to the clipboard.'; } catch { $('setMsg').textContent = 'Selected — copy it with Ctrl+C.'; }
 };
 $('setApply').onclick = () => {
-  try { const v = JSON.parse($('setText').value); if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('not an object'); Object.assign(S, v); save(); location.reload(); }
+  try { const v = JSON.parse($('setText').value); if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('not an object'); const bad = pick(S, S_DEF, v, CHOICES); save(); if (bad.length) { $('setMsg').textContent = 'Applied; left out (unknown or out of range): ' + bad.join(', '); setTimeout(() => location.reload(), 1500); } else location.reload(); }
   catch (e) { $('setMsg').textContent = 'Not valid settings: ' + e.message; }
 };
 $('setReset').onclick = () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } location.reload(); };
 
 // start
-try { const t = JSON.parse(localStorage.getItem(KEY + '.doc') || 'null'); if (t) { const fr = t.frames.map((rows) => { const f = new PixelImage(t.w, t.h); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.' && t.palette[ch]) f.set(x, y, [...hex(t.palette[ch]), 255]); })); return f; }); doc.frames = fr; } } catch { /* nothing saved */ }
+try { const t = JSON.parse(localStorage.getItem(KEY + '.doc') || 'null'); if (t) doc.frames = framesOf(t); } catch { /* nothing saved, or a broken save — an empty drawing */ }
 syncRes(); subjectUI(); genUI(); swatches(); $('gFrames').value = S.gFrames;
 setMode(S.mode);
 requestAnimationFrame(loop);

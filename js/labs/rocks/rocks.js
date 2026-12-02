@@ -231,11 +231,20 @@ function frame(now = performance.now()) {
 // RocksApi.make(spec) → the rock's data (size, volume, mass…); field({ density, max, scree, seed }); kinds, shapes;
 // save(name) → the "rock" asset, load(name), saved(), get(); saveField(name) → the "rocks" asset (rocks on a scene's
 // terrain), loadField(name), fields()
+// wartość z API w zakresie suwaka strony (ten sam zakres co w oknie); rodzaj i kształt — ze słowników; inaczej błąd
+function apiValue(k, v, slider = k) {
+  if (k === 'kind') { if (!ROCK_KINDS[v]) throw new Error(`kind: one of ${Object.keys(ROCK_KINDS).join(', ')}`); return v; }
+  if (k === 'shape') { if (!ROCK_SHAPES[v]) throw new Error(`shape: one of ${Object.keys(ROCK_SHAPES).join(', ')}`); return v; }
+  const x = +v; if (!Number.isFinite(x)) throw new Error(`${k}: a number`);
+  if (k === 'seed' || k === 'fSeed') return Math.max(1, Math.round(x));
+  const e = $(slider); if (e && e.type === 'range' && (x < +e.min || x > +e.max)) throw new Error(`${k}: ${e.min} … ${e.max}`);
+  return x;
+}
 window.RocksApi = {
   kinds: Object.fromEntries(Object.entries(ROCK_KINDS).map(([k, v]) => [k, v.name])),
   shapes: Object.fromEntries(Object.entries(ROCK_SHAPES).map(([k, v]) => [k, v.name])),
-  make(o = {}) { for (const k of ROCK_KEYS) if (o[k] != null) S[k] = o[k]; $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed; for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); } if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true); return window.RocksApi.info(); },
-  field(o = {}) { const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', seed: 'fSeed' }; for (const [a, b] of Object.entries(map)) if (o[a] != null) S[b] = +o[a]; setMode('field'); return window.RocksApi.info(); },
+  make(o = {}) { const v = {}; for (const k of ROCK_KEYS) if (o[k] != null) v[k] = typeof ROCK_DEFAULTS[k] === 'boolean' ? !!o[k] : apiValue(k, o[k]); Object.assign(S, v); $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed; for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); } if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true); return window.RocksApi.info(); },
+  field(o = {}) { const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', seed: 'fSeed' }, v = {}; for (const [a, b] of Object.entries(map)) if (o[a] != null) v[b] = apiValue(b, o[a]); Object.assign(S, v); setMode('field'); return window.RocksApi.info(); },
   info: () => ({ mode: S.mode, spec: spec(), tris: Math.round(shown.tris), stones: shown.count, ...(shown.info ? { size: shown.info.size, volume: +shown.info.volume.toFixed(4), mass: Math.round(shown.info.mass) } : {}) }),
   get: spec,
   save: (n) => ({ saved: saveRock(n) }), load: (n) => loadRock(n), saved: () => listAssets('rock'),

@@ -180,11 +180,13 @@ one row, at its in-game size, to see precisely what should grow and what
 should shrink. `scale.html` + `js/labs/scale/scale.js`.
 
 - **Numbers from the game, never copied**: it imports
-  `world/solarSystem.js` (drawn `radius` and gameplay `size` per slot),
-  `config.js` (unit lengths, `EAT_ORBIT_GAP`, `DRONE_DOCK_GAP`, station
+  `js/envs/space/solar-system.js` (the game's `world/solarSystem.js`: drawn
+  `radius` and gameplay `size` per slot), `js/envs/space/config.js` (the
+  game's `config.js`: unit lengths, `EAT_ORBIT_GAP`, `DRONE_DOCK_GAP`, station
   pick/field radius, `BLACKHOLE_*_RADIUS_MULT` — moved there from
-  `world/blackholes.js` for this, same values) and `bodies/comet.js`
-  (comet radius range). Change a constant and the lab shows it. Like every
+  `world/blackholes.js` for this, same values) and `js/envs/space/comet.js`
+  (the game's `bodies/comet.js`: comet radius range). Paths like
+  `world/…` elsewhere on this page are the Space game's files. Change a constant and the lab shows it. Like every
   lab it needs a local server (ES modules).
 - **Row**: Sun, planets by size, black hole, meteoroid, comet (largest;
   the smallest as a dashed ring), station, drone, ship — each spaced by

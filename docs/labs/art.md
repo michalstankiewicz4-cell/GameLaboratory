@@ -91,6 +91,12 @@ Każdy obraz to spec — ten sam spec z tym samym ziarnem daje ten sam obraz:
   "varnish": 0.15, "cracks": 0, "age": 0, "view": "normal", "convert": [{ "kind": "halftone", "size": 8 }], "format": "none", "text": "" }
 ```
 
+Spec przechodzi przez `normalize` (API, wklejony JSON, zapis przeglądarki): wybory spoza list — błąd; liczby — przycięte
+do zakresów suwaków (`relief` 0–2, `light` 0–360°, `varnish`, `cracks`, `age` 0–1), nieliczba — wartość domyślna; `text` do
+24 znaków. Parametry przemian (`CONVERT_RANGES`): liczby jak suwak przemiany (np. `levels` 2–12, `radius` 0,5–16), barwy
+`dark` / `light` / `ink` / `paper` — `#rrggbb`, `dither` — `floyd` | `bayer` | `none`, `paletteName` z palet albo `palette` —
+do 64 barw.
+
 - W kodzie: `import { render } from 'js/render/art/artkit.js'` → `render(spec, { image })` → `{ canvas, spec }`.
 - Na stronie: `window.ArtApi.render(spec)` → PNG (data URL), `ArtApi.spec()`, `ArtApi.lists` (tematy, techniki,
   powierzchnie, konwersje, formaty, palety), zakładka **API** w konsoli.

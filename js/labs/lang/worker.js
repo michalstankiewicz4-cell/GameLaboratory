@@ -53,6 +53,12 @@ function softmaxRow(lg) { let mx = -Infinity; for (const v of lg) mx = Math.max(
 // Każdy model ma własny słownik (chars), bo wczytany z pliku mógł powstać na innym tekście.
 // stepper() zwraca funkcję: podaj cały dotychczasowy tekst (numery liter), dostaniesz rozkład następnej litery.
 // Przy tokenach końcowa spacja początku tekstu zostaje odcięta: w nauce spacja należy do następnego słowa.
+// znaki początku tekstu spoza słownika modelu (tokenizer je pomija) — strona o nich mówi
+function unknownChars(m, text) {
+  const tk = m.tok || charTokenizer(m.chars), known = new Set(tk.vocab.slice(0, tk.nBase)), out = new Set();
+  for (const ch of String(text || '')) if (!known.has(ch)) out.add(ch);
+  return [...out].slice(0, 20);
+}
 function sampleText(m, prompt, temp, len, stop) {
   const tk = m.tok || charTokenizer(m.chars), bpe = tk.merges.length > 0;
   const ctx = tk.encode(bpe ? prompt.replace(/[^\S\n]+$/, '') : prompt), out = [], next = m.stepper();
@@ -482,13 +488,41 @@ function exportModel(kind) {
   return { format: 'neurolab-lang-model', version: 1, kind: m.kind, hp: m.hp, chars: m.chars, tok: m.tok && m.tok.merges.length ? { merges: m.tok.merges, nBase: m.tok.nBase } : null, trainedOn: m.label || '',
     val: m.val ?? null, step: m.step ?? null, params: m.count, savedAt: new Date().toISOString(), tensors: tensors.map(b64) };
 }
-function importModel(j) {
+// plik modelu sprawdzony przed dekodowaniem i budową sieci: rodzaj, słownik (najwyżej 2048 tokenów, 1024 sklejenia BPE),
+// budowa sieci tylko z wartości, które daje okno laboratorium (allow — z HP strony: { rodzaj: { klucz: [wartości] } }),
+// długość każdego tensora (base64) taka, jaką ma zbudowana sieć; wagi skończone
+const ARCH = { mlp: ['ctx', 'emb', 'hidden'], rnn: ['cell', 'emb', 'hidden'], transformer: ['layers', 'dim', 'heads', 'ctx'] };
+const b64Len = (floats) => 4 * Math.ceil(floats * 4 / 3);
+function checkModelFile(j, allow) {
+  const bad = (why) => { throw new Error('Plik modelu jest uszkodzony albo z innej wersji: ' + why + '.'); };
+  if (j.kind !== 'bigram' && !ARCH[j.kind]) bad('nieznany rodzaj sieci');
+  if (!Array.isArray(j.chars) || !j.chars.length || j.chars.length > 2048 || j.chars.some((c) => typeof c !== 'string' || !c.length || c.length > 64)) bad('słownik');
+  if (j.tok != null) {
+    const t = j.tok, n = j.chars.length;
+    if (!Array.isArray(t.merges) || t.merges.length > 1024 || !Number.isInteger(t.nBase) || t.nBase < 1 || t.nBase + t.merges.length !== n) bad('tokeny BPE');
+    if (t.merges.some((q, r) => !Array.isArray(q) || q.length !== 2 || !q.every((x) => Number.isInteger(x) && x >= 0 && x < t.nBase + r))) bad('sklejenia BPE');
+  }
+  if (ARCH[j.kind]) {
+    if (!j.hp || typeof j.hp !== 'object') bad('brak budowy sieci');
+    const ok = allow && allow[j.kind];
+    for (const k of ARCH[j.kind]) if (!ok || !ok[k] || !ok[k].includes(j.hp[k])) bad(`${k} = ${JSON.stringify(j.hp[k])}`);
+  }
+  if (!Array.isArray(j.tensors) || j.tensors.some((x) => typeof x !== 'string')) bad('tensory');
+}
+function importModel(j, allow) {
   if (!j || j.format !== 'neurolab-lang-model') throw new Error('To nie jest plik modelu z Laboratorium języka.');
-  const t = j.tensors.map(unb64); let m;
-  if (j.kind === 'bigram') m = bigramModel(t[0], j.chars);
-  else {
+  checkModelFile(j, allow);
+  const fin = (a) => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false; return true; };
+  const broken = () => { throw new Error('Plik modelu jest niekompletny albo z innej wersji.'); };
+  let m;
+  if (j.kind === 'bigram') {
+    const V = j.chars.length; if (j.tensors.length !== 1 || j.tensors[0].length !== b64Len(V * V)) broken();
+    const P = unb64(j.tensors[0]); if (!fin(P)) broken(); m = bigramModel(P, j.chars);
+  } else {
     m = j.kind === 'mlp' ? buildMLP(j.hp, j.chars) : j.kind === 'transformer' ? buildTransformer(j.hp, j.chars) : buildRNN(j.hp, j.chars);
-    if (t.length !== m.params.length || t.some((a, i) => a.length !== m.params[i].size)) throw new Error('Plik modelu jest niekompletny albo z innej wersji.');
+    if (j.tensors.length !== m.params.length || j.tensors.some((x, i) => x.length !== b64Len(m.params[i].size))) broken();
+    const t = j.tensors.map(unb64);
+    if (t.some((a, i) => a.length !== m.params[i].size || !fin(a))) broken();
     m.params.forEach((p, i) => p.d.set(t[i]));
   }
   m.label = j.trainedOn; m.step = j.step;
@@ -511,7 +545,7 @@ self.onmessage = e => {
   try {
     if (m.cmd === 'data') { if (running) running.stop = true; ftSaved = null; tmask = null; post({ type: 'ready', ...setData(m.text, m.chars, m.label, m.unit) }); }
     else if (m.cmd === 'finetune') { if (running) running.stop = true; setTimeout(() => { try { finetune(m.base, m.hp, m.dialog); } catch (err) { restoreData(); post({ type: 'error', msg: String(err.message || err) }); } }, 0); }
-    else if (m.cmd === 'chat') post({ type: 'chat', id: m.id, text: chatReply(m.slot, m.history, m.temp) });
+    else if (m.cmd === 'chat') post({ type: 'chat', id: m.id, text: chatReply(m.slot, m.history, m.temp), unknown: models[m.slot] ? unknownChars(models[m.slot], m.history) : [] });
     else if (m.cmd === 'train') {
       if (running) running.stop = true;
       restoreData();
@@ -520,10 +554,10 @@ self.onmessage = e => {
     else if (m.cmd === 'stop') { if (running) running.stop = true; }
     else if (m.cmd === 'sample') {
       const model = models[m.kind];
-      post({ type: 'sample', id: m.id, kind: m.kind, text: model ? sampleText(model, m.prompt, m.temp, m.len) : null });
+      post({ type: 'sample', id: m.id, kind: m.kind, text: model ? sampleText(model, m.prompt, m.temp, m.len) : null, unknown: model ? unknownChars(model, m.prompt) : [] });
     }
     else if (m.cmd === 'gputest') gpuSelfTest().then(r => post({ type: 'gputest', ok: true, ...r }), err => post({ type: 'gputest', ok: false, msg: String(err && err.message || err) }));
     else if (m.cmd === 'export') post({ type: 'export', kind: m.kind, json: exportModel(m.kind) });
-    else if (m.cmd === 'import') post({ type: 'imported', ...importModel(m.json) });
+    else if (m.cmd === 'import') post({ type: 'imported', ...importModel(m.json, m.allow) });
   } catch (err) { post({ type: 'error', msg: String(err && err.message || err) }); }
 };

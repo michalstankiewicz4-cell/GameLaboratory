@@ -52,10 +52,12 @@ export const REF = { explosion: 40, thunder: 60, gunshot: 25, hit: 12, impact: 8
 export const refOf = (id) => REF[id] || 6;
 export const defaults = (id) => Object.fromEntries(Object.entries((SOUNDS[id] || {}).params || {}).map(([k, v]) => [k, v[4]]));
 export function normalizeSound(d = {}) {
-  const id = SOUNDS[d.sound] ? d.sound : 'explosion', P0 = SOUNDS[id].params, p = { ...defaults(id), ...(d.params || {}) };
-  for (const [k, [, lo, hi]] of Object.entries(P0)) p[k] = Math.max(lo, Math.min(hi, +p[k]));
+  // każdy parametr — skończona liczba w zakresie (NaN, tekst → wartość domyślna dźwięku)
+  const id = SOUNDS[d.sound] ? d.sound : 'explosion', P0 = SOUNDS[id].params, def = defaults(id), p = { ...def, ...(d.params || {}) };
+  for (const [k, [, lo, hi]] of Object.entries(P0)) { const v = +p[k]; p[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def[k]; }
   for (const k of Object.keys(p)) if (!P0[k]) delete p[k];
-  return { sound: id, params: p, gain: Math.max(0, Math.min(2, +(d.gain ?? 1))) };
+  const g = +(d.gain ?? 1);
+  return { sound: id, params: p, gain: Number.isFinite(g) ? Math.max(0, Math.min(2, g)) : 1 };
 }
 
 /* ---------------- pomocnicze ---------------- */
@@ -455,8 +457,9 @@ export const AMBIENCES = {
 export function normalizeAmbience(a = {}) {
   const layers = (Array.isArray(a.layers) ? a.layers : []).filter((l) => SOUNDS[l.sound]).slice(0, 12).map((l) => {
     const s = normalizeSound({ sound: l.sound, params: l.params });
-    const out = { sound: s.sound, params: s.params, level: Math.max(0, Math.min(1.5, +(l.level ?? 1))) };
-    if (!SOUNDS[l.sound].loop) { const e = Array.isArray(l.every) ? l.every : [4, 12]; out.every = [Math.max(0.5, +e[0] || 4), Math.max(1, +e[1] || 12)]; out.spread = Math.max(0, Math.min(1, +(l.spread ?? 0.7))); }
+    const fin = (v, d) => (Number.isFinite(+v) ? +v : d);   // NaN, tekst → wartość domyślna
+    const out = { sound: s.sound, params: s.params, level: Math.max(0, Math.min(1.5, fin(l.level ?? 1, 1))) };
+    if (!SOUNDS[l.sound].loop) { const e = Array.isArray(l.every) ? l.every : [4, 12]; out.every = [Math.min(600, Math.max(0.5, fin(e[0], 4) || 4)), Math.min(600, Math.max(1, fin(e[1], 12) || 12))]; out.spread = Math.max(0, Math.min(1, fin(l.spread ?? 0.7, 0.7))); }
     return out;
   });
   return { layers };

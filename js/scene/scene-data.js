@@ -45,13 +45,23 @@ export function makeObject(prefab, name, pos = [0, 0, 0]) {
 }
 
 // sprawdza i uzupełnia dane z pliku lub z pamięci przeglądarki; zwraca poprawną scenę albo rzuca błąd
+export const SURFACES = ['sea', 'land', 'space', 'underground'];
 export function normalize(d) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory scene (format: ' + FORMAT + ').');
+  if (+d.version > VERSION) throw new Error(`The scene is from a newer version of GameLaboratory (scene format ${d.version}, this one reads up to ${VERSION}).`);
   const s = emptyScene(String(d.name || 'Scene'));
-  Object.assign(s.env, d.env || {});
+  // środowisko: tylko znane pola, każde swojego typu (tekst albo prawda / fałsz); powierzchnia — jedna ze znanych
+  const env = d.env && typeof d.env === 'object' ? d.env : {};
+  for (const [k, def] of Object.entries(s.env)) {
+    const v = env[k]; if (v == null) continue;
+    if (typeof def === 'boolean') { if (typeof v === 'boolean') s.env[k] = v; else throw new Error(`env.${k} must be true or false (got ${JSON.stringify(v)}).`); }
+    else if (typeof v === 'string') s.env[k] = v.slice(0, 80);
+  }
+  if (!SURFACES.includes(s.env.surface)) throw new Error(`Unknown surface "${s.env.surface}" (${SURFACES.join(' | ')}).`);
+  const ids = new Set();   // powtórzone id: następne obiekty dostają nowe (świat i zapis gry rozróżniają obiekty po id)
   const num3 = (a, def) => (Array.isArray(a) && a.length === 3 && a.every((v) => Number.isFinite(+v)) ? a.map(Number) : def.slice());
   s.objects = (Array.isArray(d.objects) ? d.objects : []).filter((o) => o && typeof o.prefab === 'string').map((o) => ({
-    id: String(o.id || newId()), name: String(o.name || o.prefab), prefab: o.prefab,
+    id: (() => { let id = String(o.id || newId()); while (ids.has(id)) id = newId(); ids.add(id); return id; })(), name: String(o.name || o.prefab), prefab: o.prefab,
     pos: num3(o.pos, [0, 0, 0]), rot: num3(o.rot, [0, 0, 0]), scale: Number.isFinite(+o.scale) && +o.scale > 0 ? +o.scale : 1,
     ...(typeof o.behavior === 'string' ? { behavior: o.behavior } : {}),
     ...(typeof o.asset === 'string' && o.asset ? { asset: o.asset.slice(0, 40) } : {}),

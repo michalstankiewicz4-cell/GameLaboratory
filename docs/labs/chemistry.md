@@ -46,7 +46,11 @@ powierzchni), płyta grzeje do zadanej temperatury (ciepło przez dno z różnic
 ze słoika i miesza ręcznie.
 
 Stół (naczynia z zawartością, statywy, termometry, korki, palnik) zapisuje się w przeglądarce co kilka sekund
-i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” zastępują zapis.
+i odtwarza przy następnym otwarciu; „Przygotuj” i „Wyczyść stół” zastępują zapis. Zapis (z przeglądarki, z zasobu i w scenie)
+przechodzi przed odtworzeniem przez `cleanBench` (`js/scene/chemistry.js`): naczynie z nieznanym szkłem albo bez
+położenia (trzy liczby) jest pominięte, ilości muszą być skończone i nieujemne, gatunki i ciała stałe — z list chemii,
+przyrządy statywu — z `ATTACH`, chłodnica — `distill` albo `reflux`; najwyżej 64 naczynia (po 64 strefy), 32 statywy
+(po 8 przyrządów), 32 termometry i 32 mieszadła.
 
 ## Chemia
 

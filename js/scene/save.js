@@ -50,13 +50,15 @@ export function normalizeSave(d) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory save (format: ' + FORMAT + ').');
   if (+d.version > VERSION) throw new Error('The save is from a newer version of GameLaboratory (version ' + d.version + ').');
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const v3 = (a) => (Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === 'number' && Number.isFinite(x)) ? a.slice() : null);   // trzy skończone liczby albo nic
+  const cam = d.camera && v3(d.camera.pos) ? { pos: v3(d.camera.pos), target: v3(d.camera.target) || v3(d.camera.pos) } : null;
   return {
     format: FORMAT, version: VERSION,
     scene: { name: String(obj(d.scene).name || ''), key: String(obj(d.scene).key || ''), hash: String(obj(d.scene).hash || '') },
     slot: String(d.slot || ''), label: String(d.label || '').slice(0, 60), savedAt: String(d.savedAt || ''),
     phase: d.phase === 'ended' ? 'ended' : 'playing', time: Number.isFinite(+d.time) ? +d.time : 0,
     player: typeof d.player === 'string' ? d.player : null,
-    ...(d.camera && Array.isArray(d.camera.pos) ? { camera: { pos: d.camera.pos.map(Number), target: (d.camera.target || d.camera.pos).map(Number) } } : {}),
+    ...(cam ? { camera: cam } : {}),   // zła kamera w zapisie: wczytanie zostawia kamerę gry
     ...(d.rules ? { rules: obj(d.rules) } : {}),
     ...(d.weather ? { weather: obj(d.weather) } : {}),
     objects: obj(d.objects), worlds: obj(d.worlds), ui: obj(d.ui),

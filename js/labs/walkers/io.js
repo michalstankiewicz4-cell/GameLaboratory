@@ -45,7 +45,12 @@ function loadModelData(d,from){
   if(!Array.isArray(d.inputs)||d.inputs.length!==want.length||d.inputs.some((n,i)=>n!==want[i])||JSON.stringify(d.outputs)!==JSON.stringify(outs)){
     ioNote.textContent=`This model was made for a different version of the generator (${(d.inputs||[]).length} inputs, this page uses ${want.length}). Train it again from ratings instead.`;return;
   }
-  const m=createNet(want.length,d.hidden,1);
+  // the weights are checked whole before the network is replaced: format version 1, 1-64 hidden units, every matrix
+  // of the right shape (W1 hidden x inputs, b1 hidden, W2 outputs x hidden, b2 outputs), every number finite
+  const h=d.hidden,K=outs.length,row=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite),mat=(a,r,c)=>Array.isArray(a)&&a.length===r&&a.every(x=>row(x,c));
+  const bad=d.version!==1?'format version '+d.version:!Number.isInteger(h)||h<1||h>64?'hidden layer '+h+' (1-64)':!mat(d.W1,h,want.length)?'W1':!row(d.b1,h)?'b1':!mat(d.W2,K,h)?'W2':!row(d.b2,K)?'b2':'';
+  if(bad){ioNote.textContent=`That model file is damaged or from another version (${bad}). Nothing was changed.`;return;}
+  const m=createNet(want.length,h,1);
   Object.assign(m,{W1:d.W1,b1:d.b1,W2:d.W2,b2:d.b2,epoch:EPOCHS,loss:[]});
   trainToken++;training=null;net=m;
   netStats={...(netStats||{}),imported:true,importedFrom:d.trainedOn,cv:null};

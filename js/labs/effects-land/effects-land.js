@@ -18,11 +18,11 @@ import { applyTextures } from '../../models/junkyard/textures.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { loadState, pick, rangeChoices } from '../shared/saved.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.effectsLand.v1';
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
 
 // sceny: paliwo, wysokość płomieni, źródła (położenie i rozmiar obszaru ognia w metrach), rekwizyty
 export const SCENES = {
@@ -33,8 +33,11 @@ export const SCENES = {
   paper: { label: 'Paper and boxes', fuel: 'paper', height: 1.4, power: 0.9, note: 'Bundles of newspapers and cardboard boxes: bright, quick flames, little smoke, floating sparks.', src: [[0, 0.2, 0, 1.0, 0.8]] },
   blaze: { label: 'Big blaze', fuel: 'wood', height: 9, power: 1, note: 'A large wood fire, about the size of a burning barn: tall flames, a column of smoke, strong light.', src: [[-2.5, 0.1, 0, 3, 3], [2.5, 0.1, 0.5, 3, 3], [0, 0.1, -2.5, 3, 3]] },
 };
-const S = { scene: 'campfire', fuel: 'wood', power: 0.9, height: 1.5, width: 1, wind: 3, windDir: 250, smoke: 1, sparks: 1, glow: 1, weather: 'fair', sunEl: 12, sunAz: 230, lit: true, ...(saved || {}) };
-if (!SCENES[S.scene]) S.scene = 'campfire'; if (!FUELS[S.fuel]) S.fuel = 'wood';
+// zapisane ustawienia i FireApi.set: tylko znane pola, liczby w granicach suwaków strony, wybory z list
+// (js/labs/shared/saved.js) — zła wartość zostaje domyślna (zapis) albo całe wywołanie API kończy się błędem bez zmian
+const S_DEF = { scene: 'campfire', fuel: 'wood', power: 0.9, height: 1.5, width: 1, wind: 3, windDir: 250, smoke: 1, sparks: 1, glow: 1, weather: 'fair', sunEl: 12, sunAz: 230, lit: true };
+const CHOICES = { ...rangeChoices(['power', 'height', 'width', 'wind', 'windDir', 'smoke', 'sparks', 'glow', 'sunEl', 'sunAz']), scene: (v) => !!SCENES[v], fuel: (v) => !!FUELS[v], weather: (v) => !!WEATHER[v] };
+const S = loadState(KEY, S_DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 
 /* ---------------- scena ---------------- */
@@ -186,7 +189,10 @@ function stats() {
 window.FireApi = {
   scenes: Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.label])), fuels: Object.fromEntries(Object.entries(FUELS).map(([k, v]) => [k, v.label])),
   scene(id) { setScene(id); return { ...S }; },
-  set(o = {}) { for (const k of Object.keys(o)) if (k in S) S[k] = o[k]; showAll(); retune(); fire.set({ smokeScale: S.smoke, emberScale: S.sparks, glow: S.glow }); save(); return { ...S }; },
+  set(o = {}) {
+    const bad = pick({ ...S }, S_DEF, o, CHOICES);
+    if (bad.length) throw new Error(`FireApi.set: unknown or out of range — ${bad.join(', ')} (ranges as the sliders)`);
+    pick(S, S_DEF, o, CHOICES); showAll(); retune(); fire.set({ smokeScale: S.smoke, emberScale: S.sparks, glow: S.glow }); save(); return { ...S }; },
   light() { $('ignite').onclick(); }, douse() { $('douse').onclick(); },
   add(src) { const s = fire.add(src); sources.push(s); return true; },
   counts: () => fire.counts(), fire,

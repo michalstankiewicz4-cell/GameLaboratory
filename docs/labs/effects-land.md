@@ -35,4 +35,5 @@ trawy (front ognia, wypalony pas), papier i kartony (JunkKit), duży pożar. Suw
 wiatr (siła, kierunek), dym, iskry, jasność; pora dnia i pogoda w oknie Światło. Spacja — rozpal ponownie.
 
 Dla AI: `FireApi.scene(id)`, `set({ fuel, power, height, width, wind, windDir, smoke, sparks, glow })`, `light()`,
-`douse()`, `add(source)`, `counts()`.
+`douse()`, `add(source)`, `counts()`. `set` przyjmuje tylko znane pola w granicach suwaków (paliwo, scena i pogoda —
+z list); inaczej błąd i bez zmian. Zapisane ustawienia wczytują się tak samo: zła wartość zostaje domyślna.

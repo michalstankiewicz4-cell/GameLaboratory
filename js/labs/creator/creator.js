@@ -40,8 +40,8 @@ const backdrop = themeBackdrop(THREE, scene, { renderer, style: "gradient", onTh
 // ---------- the design, kept in this browser ----------
 const KEY = "creatorLab.design";
 let design;
-try { design = DK.clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { design = DK.clean(DK.PRESETS.grazer); }
-if (!localStorage.getItem(KEY)) design = DK.clean(DK.PRESETS.grazer);
+// zapisany projekt — jeden odczyt pod osłoną (zablokowana pamięć przeglądarki, uszkodzony zapis): inaczej przykład
+try { const t = localStorage.getItem(KEY); design = DK.clean(t ? JSON.parse(t) : DK.PRESETS.grazer); } catch (e) { design = DK.clean(DK.PRESETS.grazer); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(design)); } catch (e) { /* storage blocked */ } };
 const state = { mode: "edit", gait: "walk", speed: 1, look: 0, low: 0, sel: Math.floor(design.spine.length / 2), leg: 0, view: "side" };
 

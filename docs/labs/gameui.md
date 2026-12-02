@@ -61,6 +61,10 @@ Strona z UI gry linkuje `js/gameui/css/gameui.css` (CSP: style tylko z `'self'`;
   'nazwa', points: 'ścieżka' }` — zasób `tree` albo przykład o tej nazwie, widok z pola drzewka `view`; kliknięcie kupuje
   za punkty ze stanu gry i odejmuje je, akcja `buy` z `{ tree, id, level, cost, effects }`; okno z drzewkiem jest
   szersze; `ui.tree(nazwa)` — stan gracza, `ui.buy(nazwa, węzeł)`; opis: [trees.md](trees.md)). Esc zamyka okna.
+- **Sprawdzanie** (`normalizeUI` — edytor, zasób, API, scena): ekran musi być obiektem, `items` — listą (inaczej pusta),
+  pozycja — obiektem; liczby suwaka skończone, `options` / `actions` — listy, `presets` — obiekt; HUD — tylko rodzaje
+  z `HUD_TYPES`, `steps` — lista; okno potrzebuje `id`, `body` — lista bloków `text` / `value` / `stats` / `list` / `tree`.
+  Zła pozycja odpada, pole złego typu — jak brak pola; wartości ze stanu gry dla `list` / `stats` innego typu — puste.
 - **Okno dialogowe:** `ui.say({ who, text, choices, side })` → wybór (indeks) albo −1; bez `who` — narrator (kursywą,
   na środku). Tekst pisany po literze; klik, Enter albo spacja — dalej; wybory klikiem albo 1–9.
 

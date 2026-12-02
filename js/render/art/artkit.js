@@ -468,13 +468,37 @@ function format(pic, spec) {
 }
 
 /* ---------------- render ---------------- */
+// parametry przemian: [najmniej, najwięcej, domyślnie] (te same zakresy co suwak w laboratorium — js/labs/art/art.js),
+// barwy — '#rrggbb', rozproszenie — floyd | bayer | none, paleta — nazwa z PALETTES albo lista do 64 barw
+export const CONVERT_RANGES = {
+  levels: [2, 12, 5], size: { halftone: [3, 32, 8], pixelate: [2, 64, 8] }, radius: [0.5, 16, 2], amount: [0, 2, 0.6], contrast: [0.3, 2.5, 1.2],
+  brightness: [-1, 1, 0], strength: [0.5, 4, 1.5], angle: [0, 360, 45],
+};
+const HEX = /^#[0-9a-f]{6}$/i;
+// liczba skończona w zakresie (przycięta), inaczej domyślna
+const inRange = (v, [a, b, d]) => (Number.isFinite(+v) && v !== null && v !== '' ? clamp(+v, a, b) : d);
+function normConvert(c) {
+  const o = typeof c === 'string' ? { kind: c } : c && typeof c === 'object' ? { ...c } : {};
+  if (!CONVERSIONS[o.kind]) throw new Error(`convert: one of ${Object.keys(CONVERSIONS).join(', ')}`);
+  for (const k of Object.keys(CONVERT_RANGES)) if (k in o) { const r = CONVERT_RANGES[k]; o[k] = inRange(o[k], Array.isArray(r) ? r : r[o.kind] || r.halftone); }
+  for (const k of ['dark', 'light', 'ink', 'paper']) if (k in o && !(typeof o[k] === 'string' && HEX.test(o[k]))) throw new Error(`convert.${k}: a colour '#rrggbb'`);
+  if ('dither' in o && !['floyd', 'bayer', 'none'].includes(o.dither)) throw new Error('convert.dither: floyd, bayer or none');
+  if ('paletteName' in o && !PALETTES[o.paletteName]) throw new Error(`convert.paletteName: one of ${Object.keys(PALETTES).join(', ')}`);
+  if ('palette' in o && !(Array.isArray(o.palette) && o.palette.length <= 64 && o.palette.every((x) => typeof x === 'string' && HEX.test(x)))) throw new Error("convert.palette: up to 64 colours '#rrggbb'");
+  return o;
+}
 export function normalize(spec = {}) {
   const s = { ...DEFAULTS, ...spec };
   s.size = clamp(Math.round(+s.size || 1024), 128, 4096); s.aspect = clamp(+s.aspect || 1, 0.25, 4);
   s.seed = Math.max(1, Math.round(+s.seed || 1)); s.stroke = clamp(+s.stroke || 1, 0.3, 4); s.detail = clamp(+s.detail || 1, 0.2, 3);
+  // powierzchnia i wiek (zakresy suwaków laboratorium); nieliczba — wartość domyślna
+  s.relief = inRange(s.relief, [0, 2, DEFAULTS.relief]); s.light = inRange(s.light, [0, 360, DEFAULTS.light]);
+  s.varnish = inRange(s.varnish, [0, 1, DEFAULTS.varnish]); s.cracks = inRange(s.cracks, [0, 1, DEFAULTS.cracks]); s.age = inRange(s.age, [0, 1, DEFAULTS.age]);
+  s.text = typeof s.text === 'string' ? s.text.slice(0, 24) : '';   // jak pole w laboratorium
   for (const [k, list] of [['subject', SUBJECTS], ['technique', TECHNIQUES], ['surface', SURFACES], ['view', VIEWS], ['format', FORMATS]]) if (!list[s[k]]) throw new Error(`${k}: one of ${Object.keys(list).join(', ')}`);
   if (!PALETTES[s.palette]) throw new Error(`palette: one of ${Object.keys(PALETTES).join(', ')}`);
-  s.convert = (s.convert || []).map((c) => { const o = typeof c === 'string' ? { kind: c } : { ...c }; if (!CONVERSIONS[o.kind]) throw new Error(`convert: one of ${Object.keys(CONVERSIONS).join(', ')}`); return o; });
+  if (s.convert != null && !Array.isArray(s.convert)) throw new Error('convert: a list');
+  s.convert = (s.convert || []).map(normConvert);
   return s;
 }
 export function render(spec0, { image } = {}) {

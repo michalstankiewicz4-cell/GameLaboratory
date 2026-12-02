@@ -21,7 +21,7 @@ import { createFoam, createSteam, createFalling } from '../../render/chem/effect
 import { Mixture, REAGENTS, SOLIDS, SPECIES, FLAME_SALTS, EQUATIONS, FESCN, gasVolume } from '../../behaviors/land/chem/chem.js';
 import { loadState } from '../shared/saved.js';
 import { createRigs } from '../../behaviors/land/chem/rigs.js';
-import { vesselShell, newMixture, restoreMix, refillMix, shelfReagents, solidsOf, BURNER_AT } from '../../scene/chemistry.js';   // naczynia wspólne ze sceną   // statywy, termometry, korki, biureta
+import { vesselShell, newMixture, restoreMix, cleanBench, refillMix, shelfReagents, solidsOf, BURNER_AT } from '../../scene/chemistry.js';   // naczynia wspólne ze sceną   // statywy, termometry, korki, biureta
 import { spatula as makeSpatula, stirrer as makeStirrer, stirBar, STIRRER } from '../../models/chem/instruments.js';
 import { ATTACH } from '../../models/chem/stand.js';
 import { corkRing, buildDistill, filterPaper, splint as makeSplint } from '../../models/chem/distill.js';
@@ -605,20 +605,20 @@ let saveT = 0;
 function persist(force) { if (!force && (busy() || falling.busy)) return; try { localStorage.setItem(SAVE, JSON.stringify(snapshot())); } catch { /* bez zapisu */ } }
 function restore(D0) {   // D0: stanowisko (zasób „chemistry”); bez niego — ostatni stan z przeglądarki
   let D = D0 || null; if (!D) { try { D = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch { D = null; } }
-  if (!D || !Array.isArray(D.v)) return false;
+  D = cleanBench(D); if (!D) return false;   // zapis sprawdzony (js/scene/chemistry.js): zła pozycja pominięta, liczby poprawne
   const V = [];
   for (const q of D.v) {
-    if (!GLASS[q.gid] || !Array.isArray(q.pos)) { V.push(null); continue; }
+    if (!q) { V.push(null); continue; }
     const v = makeVessel(q.gid, { pos: new THREE.Vector3(...q.pos) }); V.push(v);
-    restoreMix(v.mix, q); v.foamV = q.foamV || 0; v.onBurner = !!q.onBurner;
-    if (v.burette) v.burette.open = +q.open || 0;
+    restoreMix(v.mix, q); v.foamV = q.foamV; v.onBurner = q.onBurner;
+    if (v.burette) v.burette.open = q.open;
   }
   D.v.forEach((q, i) => { const v = V[i]; if (!v) return; if (q.cake && v.cake) v.cake = { ...q.cake }; if (q.onV >= 0 && V[q.onV]) v.onV = V[q.onV].id; if (q.cond) { setCondenser(v, q.cond.mode, q.cond.to >= 0 && V[q.cond.to] ? V[q.cond.to].id : null); v.cond.water = q.cond.water !== false; } if (q.head) v.head = { ...q.head }; });
   D.v.forEach((q, i) => { const v = V[i]; if (v && q.stopper) { rigs.setStopper(v, q.stopper.kind, q.stopper.to >= 0 && V[q.stopper.to] ? V[q.stopper.to].id : null); if (q.stopper.n) v.stopper.nHead = q.stopper.n; } });
   for (const s0 of D.st || []) { const st = rigs.addStand(new THREE.Vector3(...s0.pos), s0.yaw || 0); for (const a0 of s0.atts || []) { const a = rigs.addAtt(st, a0.kind, { h: a0.h, yaw: a0.yaw }); if (a0.holds >= 0 && V[a0.holds]) rigs.hold(st, a, V[a0.holds]); } }
-  for (const t0 of D.th || []) { const th = rigs.addThermo(new THREE.Vector3(...t0.pos)); th.T = t0.T || 20; if (t0.in >= 0 && V[t0.in]) rigs.insert(th, V[t0.in]); }
-  for (const m0 of D.stir || []) { const m = addStirrer(new THREE.Vector3(...m0.pos)); m.speed = +m0.speed || 0; m.heat = +m0.heat || 0; } stirUI();
-  burnerOn = !!D.burner; burnerUI(); if (D.demo && DEMOS[D.demo]) { S.demo = D.demo; $('demo').value = D.demo; }
+  for (const t0 of D.th || []) { const th = rigs.addThermo(new THREE.Vector3(...t0.pos)); th.T = t0.T; if (t0.in >= 0 && V[t0.in]) rigs.insert(th, V[t0.in]); }
+  for (const m0 of D.stir || []) { const m = addStirrer(new THREE.Vector3(...m0.pos)); m.speed = m0.speed; m.heat = m0.heat; } stirUI();
+  burnerOn = D.burner; burnerUI(); if (D.demo && DEMOS[D.demo]) { S.demo = D.demo; $('demo').value = D.demo; }
   demoObj = null; demoUI(); select(V.find(Boolean) || null);
   return true;
 }

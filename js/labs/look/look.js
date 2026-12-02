@@ -203,8 +203,13 @@ $('wxLoad').onclick = () => {
   const n = $('wxList').value, a = n && getAsset('weather', n); if (!a) return;
   Object.assign(S.sky, a); $('weather').value = WEATHER[S.sky.weather] ? S.sky.weather : 'custom';
   for (const k of WX_KEYS) if ($(k) && k !== 'weather') { $(k).value = S.sky[k]; const o = $(k + 'V'); if (o) o.textContent = k === 'time' ? fmtTime(S.sky[k]) : fmtSky[k] ? fmtSky[k](S.sky[k]) : S.sky[k]; }
-  if (a.cycle) { const { on, ...o } = a.cycle; wc.cycle.set(o); wc.setOn(!!on); wcWin.fill(); }
+  // przełączniki i lista świateł nawigacyjnych z zapisu (S.sky); brak cyklu albo cyklonu w zapisie — tryb wyłączony
+  for (const k of ['squalls', 'rainLens', 'thunder', 'windSea']) if (k in a) $(k).checked = !!S.sky[k];
+  if ('navLights' in a) $('navLights').value = S.sky.navLights;
+  if (a.cycle) { const { on, ...o } = a.cycle; wc.cycle.set(o); wc.setOn(!!on); wcWin.fill(); } else if (wc.on) { wc.setOn(false); wcWin.fill(); }
   if (a.cyclone) { cyWin.cyclone.set(a.cyclone); cyWin.setOn(!!a.cyclone.on); cyWin.fill(); }
+  else { if (S.sky.cyclone) S.sky.cyclone = { ...S.sky.cyclone, on: false }; if (cyWin.on) cyWin.setOn(false); cyWin.fill(); }
+  if ('windSea' in a) seaFromWind(); applyLook();
   bolts.S.rate = S.sky.lightning; $('wxName').value = n; showTw(); updateSky(); save();
   $('wxNote').textContent = `Loaded "${n}".`;
 };

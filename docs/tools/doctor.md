@@ -23,6 +23,9 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/train.js` | tabor: lokomotywa i wagony z TrainKit |
 | `tools/doctor/sources/road.js` | pojazdy drogowe z RoadKit (FSO Polonez, M1A2 Abrams, Solaris Urbino 18) |
 | `tools/doctor/sources/tram.js` | tramwaje z TramKit (PESA Swing 120Na) |
+| `tools/doctor/sources/air.js` | statki powietrzne z AirKit (`js/models/air/`), budowane bez scalania, każda część z nazwą |
+| `tools/doctor/sources/weapons.js` | broń ręczna z WeaponKit (`js/models/weapons/`), budowana bez scalania, każda część z nazwą |
+| `tools/doctor/sources/junkyard.js` | złomowisko JunkKit (`js/models/junkyard/`): przedmioty, maszyny, otoczenie i przeładowarka, LOD 0, ustawienia z `info.doctor` modelu; zderzacze maszyn i otoczenia do testu `pierce` |
 | `tools/doctor/sources/city.js` | budynki miasta z CityKit (wszystkie rodzaje i budynki Warszawy z mapy, wersja bliska; jedna płaszczyzna do 1 cm) |
 | `tools/doctor/sources/plants.js` | rośliny z PlantKit: każdy gatunek (ziarno 1) jako kora i liście |
 | `tools/doctor/sources/rocks.js` | skały z RockKit: każdy rodzaj w każdym kształcie (ziarno 1) jako jedna siatka |

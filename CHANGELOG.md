@@ -3,6 +3,47 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.143.3 · laboratoria · edytor 0.67.2 — 2026-12-02 (przegląd GPT: sprawdzanie danych na wejściu i reszta zgłoszeń)
+
+Wersje laboratoriów +0.0.1: bloki, Pixel Studio, efekty, efekty lądowe, chemia, sztuka, UI gry, SDF Walkers, język,
+mechanika, ulice, skały, sprzęt, jaskinie, układy, edytor stworów, zombie, materiały budowlane, efekty dźwiękowe, drzewka,
+ciała niebieskie, przedmioty, wnętrza, wygląd, ląd; doktor modeli 1.14.5, kontrola kitów 1.0.11.
+
+### Poprawki
+- Scena (`scene-data.js`, API, doktor sceny): zapis z nowszej wersji, nieznana powierzchnia i powtórzone id są wykrywane;
+  `env` przyjmuje tylko znane pola (`caveGlow` — prawda/fałsz); reguły dostają niepowtarzalne nazwy; zapis gry sprawdza
+  położenie kamery. Edytor: gizmo skaluje obiekt jednakowo we wszystkich osiach.
+- Wspólne: `js/labs/shared/saved.js` — `rangeChoices` (zakresy z suwaków strony) i `mergeKnown` (zapis zagnieżdżony
+  z kształtem wartości domyślnych); SfxKit, drzewka (poziomy, wydane punkty, powtórzone węzły), BlockKit (budżet 16 mln
+  komórek siatki, napis do 12 znaków), ArtKit (`relief`, `light`, `varnish`, `cracks`, `age`, parametry przemian),
+  UI gry (`normalizeUI` sprawdza wnętrze ekranów, HUD i okien), chemia (`cleanBench` — zapis stanowiska przed
+  odtworzeniem w laboratorium i w scenie).
+- Zapisane ustawienia i API tylko z poprawnymi wartościami: bloki, Pixel Studio (też wklejone ustawienia), efekty
+  (`EffectsApi.set` i zasób efektu), efekty lądowe (`FireApi.set`), mechanika, ulice, skały (`RocksApi`), sprzęt,
+  jaskinie, układy (sprawdzany układ), edytor stworów, zombie, materiały budowlane (`BuildingApi.brick` — te same
+  kontrole co myszą).
+- Pixel Studio: tekst sprite'a sprawdzany w całości przed wczytaniem (4–256 px, 1–64 klatki, wiersze, paleta); eksport
+  z więcej niż 72 barwami kończy się komunikatem zamiast znikających pikseli.
+- SDF Walkers: import modelu sprawdza wersję, warstwę ukrytą (1–64), wymiary macierzy i skończoność wag.
+- Laboratorium języka: plik modelu sprawdzany przed dekodowaniem i budową sieci (rodzaj, słownik, budowa sieci z wartości
+  okna, długość tensorów, skończone wagi); znaki początku tekstu i rozmowy spoza słownika modelu — notka pod polem
+  (tokenizer je pomija).
+- Silnik: błąd jednego słuchacza zdarzenia nie zatrzymuje pozostałych (szyna `js/core/events.js`), a błąd w klatce gry —
+  rysowania świata (błąd raz w konsoli); `game.scene` zwraca kopię danych. Cienie drobnych części liczą rozmiar ze skalą
+  rodziców (obiekt sceny skaluje grupę modelu).
+- UI gry: `destroy()` kończy rozmowę — czekające `ui.say()` dostaje −1.
+- DeformKit: `settled()` kończy się także po `dispose()` i po błędzie wątku (powłoka liczy się wtedy dalej w głównym wątku).
+- Wygląd: wczytanie zapisanej pogody ustawia też przełączniki (porywy, deszcz na obiektywie, grzmot, wiatr a morze)
+  i światła nawigacyjne; zapis bez zmiennej pogody albo bez cyklonu wyłącza ten tryb, zamiast zostawić poprzedni.
+- Ląd: „Copy settings (JSON)” kopiuje całą mapę — teren i wody z rzekami, lodem i biomami (`{ map, water }`).
+- Wnętrza: przeciąganie suwaka przebudowuje pokój najwyżej co 150 ms. Ciała niebieskie: „COPY VALUES” nie pokazuje
+  „COPIED ✓”, gdy przeglądarka odmówi kopiowania.
+- Strona startowa: dziennik (`log.js`) ładuje się pierwszy, tło kafelków przez CSSOM (bez `style=`).
+- Narzędzia: kontrola kitów otwiera każde laboratorium z katalogu; doktor modeli z `?only=` liczy postęp względem filtra
+  i go podaje; `tools/city-osm.mjs` nie przypisuje budynkowi części ze środkiem w dziedzińcu (otworze obrysu).
+- Dokumentacja: tabela jakości pojazdów kosmicznych, jazda RoadKit siłami, ścieżki danych w skali, źródła doktora
+  (statki powietrzne, broń, złomowisko), podgląd BUILD IT (6 s) w budynkach.
+
 ## Laboratoria — 2026-12-02 (przegląd GPT: wyścigi i opóźnione zadania)
 
 Pojazdy lądowe 1.25.8, powierzchnia 1.4.8, woda 1.5.7, budowle 1.7.6, miasto 1.3.16.

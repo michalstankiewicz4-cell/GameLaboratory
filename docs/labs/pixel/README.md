@@ -29,7 +29,9 @@ Every result has a **transparent background**, any size from 4 to 256 pixels eac
 ## Settings
 
 *Copy settings* puts every slider (mode, size, palette, subject, camera, light, generator…) as JSON in the box and on the
-clipboard; *Apply pasted settings* loads such JSON and redraws exactly the same picture; *Reset* returns to the defaults.
+clipboard; *Apply pasted settings* loads such JSON and redraws exactly the same picture; *Reset* returns to the defaults. Saved and
+pasted settings take only known keys with values inside the page's own ranges and lists; the rest is listed and left at
+its default.
 The drawing itself is not part of it — share that with *Drawing → text*.
 
 ## Pixel Doctor
@@ -54,7 +56,10 @@ The rules of pixel art as checks on the frame shown, with a score (100 minus 18 
 ```
 
 One character per pixel, `.` is empty, `palette` maps characters to colours, `frames` is a list of row lists. *Drawing →
-text* writes it, *Text → drawing* reads it — sprites can be written, read and corrected as text.
+text* writes it, *Text → drawing* reads it — sprites can be written, read and corrected as text. Limits, checked whole
+before anything changes (an error message, the drawing stays): 4–256 px a side, 1–64 frames, every frame `h` rows of
+`w` characters, at most 72 colours (one character each, `#rrggbb`). A drawing with more colours (or frames) is not
+exported — reduce the palette first; it is not saved over the last good save either (a console warning).
 
 ## Files
 

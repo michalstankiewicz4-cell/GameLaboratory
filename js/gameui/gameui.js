@@ -42,7 +42,7 @@ import { PcbView } from './tree/pcb.js';
 import { backgroundWatcher } from './tree/background.js';
 import { TREE_SAMPLES } from './tree/samples/index.js';
 import { getAsset } from '../scene/assets.js';
-import { createHud } from './hud.js';
+import { createHud, HUD_TYPES } from './hud.js';
 import { createScreens } from './screens.js';
 import { applySkin } from './skins.js';
 import { SETTINGS_SCREENS } from '../core/settings.js';
@@ -63,10 +63,42 @@ export function normalizeUI(d) {
   u.screens = d.screens && typeof d.screens === 'object' ? { ...d.screens } : {};
   // gotowe ekrany: ustawienia gry { graphics: 'standard', controls: 'standard', audio } (js/core/settings.js) i zapis gry { saves: 'standard' }
   for (const [id, v] of Object.entries(u.screens)) if (v === 'standard') { const std = SETTINGS_SCREENS[id] || STD_SCREENS[id]; if (std) u.screens[id] = JSON.parse(JSON.stringify(std)); else delete u.screens[id]; }
-  u.hud = Array.isArray(d.hud) ? d.hud.filter((x) => x && typeof x.type === 'string') : [];
-  u.windows = Array.isArray(d.windows) ? d.windows.filter((x) => x && x.id) : [];
-  if (d.voices && typeof d.voices === 'object') u.voices = { ...d.voices };
+  // wnętrze: ekran — obiekt z listą pozycji (items), pozycja — obiekt (nieznany rodzaj — przycisk), liczby suwaka
+  // skończone, listy wyborów — tablice; HUD — rodzaj z HUD_TYPES, etykiety telegrafu — lista; okno — id, treść (body) — lista
+  // bloków ze znanym rodzajem. Zła pozycja odpada, pole złego typu — jak brak pola (rysowanie nic nie zakłada)
+  for (const [id, v] of Object.entries(u.screens)) { const sc = cleanScreen(v); if (sc) u.screens[id] = sc; else delete u.screens[id]; }
+  u.hud = Array.isArray(d.hud) ? d.hud.filter((x) => obj(x) && HUD_TYPES.includes(x.type)).map((x) => {
+    const o = textFields({ ...x }, ['id', 'at', 'label', 'bind', 'color', 'unit']);
+    if ('steps' in o && !Array.isArray(o.steps)) delete o.steps; else if (o.steps) o.steps = o.steps.map(String);
+    for (const k of ['low', 'fade']) if (k in o && !Number.isFinite(o[k])) delete o[k];
+    if ('max' in o && !Number.isFinite(o.max) && typeof o.max !== 'string') delete o.max;
+    return o;
+  }) : [];
+  u.windows = Array.isArray(d.windows) ? d.windows.filter((x) => obj(x) && (typeof x.id === 'string' || typeof x.id === 'number') && String(x.id)).map((x) => {
+    const o = textFields({ ...x, id: String(x.id) }, ['title', 'key', 'at']);
+    o.body = Array.isArray(x.body) ? x.body.filter((b) => obj(b) && BODY_TYPES.includes(b.type)).map((b) => textFields({ ...b }, ['text', 'label', 'bind', 'unit', 'tree', 'points'])) : [];
+    return o;
+  }) : [];
+  if (obj(d.voices)) u.voices = { ...d.voices };
   return u;
+}
+const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const BODY_TYPES = ['text', 'value', 'stats', 'list', 'tree'];
+// pola tekstowe: napis zostaje, liczba — napisem, inne — znikają
+function textFields(o, keys) { for (const k of keys) if (k in o) { if (typeof o[k] === 'number') o[k] = String(o[k]); else if (typeof o[k] !== 'string') delete o[k]; } return o; }
+function cleanScreen(v) {
+  if (!obj(v)) return null;
+  const sc = textFields({ ...v }, ['title', 'text']);
+  sc.items = Array.isArray(v.items) ? v.items.filter(obj).map((it0) => {
+    const it = textFields({ ...it0 }, ['type', 'label', 'bind', 'do']);
+    for (const k of ['min', 'max', 'step']) if (k in it && !Number.isFinite(it[k])) delete it[k];
+    if ('options' in it && !Array.isArray(it.options)) delete it.options;
+    if ('actions' in it && !Array.isArray(it.actions)) delete it.actions;
+    if ('presets' in it && !obj(it.presets)) delete it.presets;
+    else if (it.presets) it.presets = Object.fromEntries(Object.entries(it.presets).filter(([, p]) => obj(p)));
+    return it;
+  }) : [];
+  return sc;
 }
 
 export function createGameUI(parent, def0, { state = {}, keys = true, settings = null } = {}) {
@@ -148,8 +180,8 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
       if (b.type === 'tree') { if (!keep[i]) keep[i] = treeBlock(b); keep[i].update(); return keep[i]; }
       if (b.type === 'text') return h('p', {}, b.text || '');
       if (b.type === 'value') { const x = pick(S, b.bind); return h('div', { class: 'st' }, h('span', {}, b.label || b.bind), h('b', {}, (typeof x === 'number' ? +x.toFixed(2) : x ?? '—') + (b.unit ? ' ' + b.unit : ''))); }
-      if (b.type === 'stats') { const o = pick(S, b.bind) || {}; return h('div', { class: 'gStats' }, Object.entries(o).map(([k, v]) => h('div', { class: 'st' }, h('span', {}, k), h('b', {}, String(v))))); }
-      if (b.type === 'list') { const a = pick(S, b.bind) || []; return h('ul', { class: 'gList' }, a.map((x) => h('li', {}, typeof x === 'object' ? [h('span', {}, x.name), x.n != null ? h('b', {}, '×' + x.n) : null] : String(x)))); }
+      if (b.type === 'stats') { const o0 = pick(S, b.bind), o = o0 && typeof o0 === 'object' ? o0 : {}; return h('div', { class: 'gStats' }, Object.entries(o).map(([k, v]) => h('div', { class: 'st' }, h('span', {}, k), h('b', {}, String(v))))); }
+      if (b.type === 'list') { const a0 = pick(S, b.bind), a = Array.isArray(a0) ? a0 : []; return h('ul', { class: 'gList' }, a.map((x) => h('li', {}, typeof x === 'object' ? [h('span', {}, x.name), x.n != null ? h('b', {}, '×' + x.n) : null] : String(x)))); }
       return null;
     });
   }
@@ -243,7 +275,8 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     fps(n) { const on = !!pick(S, 'settings.gfx.showFps'); fpsEl.hidden = !on; if (on) fpsEl.textContent = Math.round(n) + ' fps'; },
     get settings() { return settings; },
     get menuOpen() { return screens.open; }, get screen() { return screens.current; },
-    destroy() { snd.stopVoice(); if (keys) removeEventListener('keydown', onKey); if (offSettings) offSettings(); ro.disconnect(); for (const w of wins.values()) w.keep.forEach((k) => k && k.dispose && k.dispose()); root.remove(); listeners.clear(); },
+    // koniec UI kończy też rozmowę: czekający ui.say() dostaje −1 (anulowanie), pisanie i głos stają
+    destroy() { finishTyping(); if (dlgDone) dlgDone(-1); snd.stopVoice(); if (keys) removeEventListener('keydown', onKey); if (offSettings) offSettings(); ro.disconnect(); for (const w of wins.values()) w.keep.forEach((k) => k && k.dispose && k.dispose()); root.remove(); listeners.clear(); },
   };
   ui.load(def);
   return ui;

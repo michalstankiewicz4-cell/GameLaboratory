@@ -32,6 +32,8 @@ import './lifekit.js';   // LifeKit
 "use strict";
 const LK = window.LifeKit, U = LK.util;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// liczba z projektu: tekst albo brak → wartość domyślna, potem zakres (NaN nie przechodzi do budowy)
+const num = (v, def, a, b) => { const x = +v; return clamp(v != null && v !== "" && Number.isFinite(x) ? x : def, a, b); };
 const COLORS = ["#b48a5c", "#9a5434", "#8a7a5c", "#5e6266", "#4e3828", "#6b6a3a", "#3a4a52"];
 
 const PRESETS = {
@@ -65,12 +67,14 @@ const PRESETS = {
 
 function clean(d) {
   const o = JSON.parse(JSON.stringify(d || PRESETS.grazer));
-  o.spine = (o.spine || []).slice(0, 14).map((q) => ({ p: [clamp(+q.p[0] || 0, 0.02, 4), clamp(+q.p[1] || 0, -4, 4)], r: clamp(+q.r || 0.05, 0.01, 1), sq: clamp(+q.sq || 1, 0.3, 3) }));
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  o.spine = arr(o.spine).filter((q) => q && typeof q === "object").slice(0, 14).map((q) => { const p = arr(q.p); return { p: [num(p[0], 0, 0.02, 4), num(p[1], 0, -4, 4)], r: num(q.r, 0.05, 0.01, 1), sq: num(q.sq, 1, 0.3, 3) }; });
   while (o.spine.length < 3) o.spine.push({ p: [0.5, o.spine.length * 0.3], r: 0.1, sq: 1 });
-  o.legs = (o.legs || []).slice(0, 5).map((l) => ({ t: clamp(+l.t || 0.5, 0.02, 0.98), len: clamp(+l.len || 0.5, 0.1, 3), thick: clamp(+l.thick || 0.08, 0.02, 0.3),
-    spread: clamp(l.spread == null ? 0.6 : +l.spread, 0, 3), knee: l.knee === -1 ? -1 : 1, foot: ["hoof", "paw", "claw"].includes(l.foot) ? l.foot : "paw" }));
-  o.eyes = { at: clamp(o.eyes && o.eyes.at != null ? +o.eyes.at : 0.1, 0.02, 0.5), size: clamp(o.eyes && o.eyes.size ? +o.eyes.size : 0.2, 0.05, 0.6) };
-  o.skin = { color: clamp(Math.round(o.skin && o.skin.color != null ? +o.skin.color : 0), 0, COLORS.length - 1), pattern: clamp(Math.round(o.skin && o.skin.pattern != null ? +o.skin.pattern : 0), 0, 3), seed: Math.max(1, Math.round(o.skin && o.skin.seed ? +o.skin.seed : 1)) };
+  o.legs = arr(o.legs).filter((l) => l && typeof l === "object").slice(0, 5).map((l) => ({ t: num(l.t, 0.5, 0.02, 0.98), len: num(l.len, 0.5, 0.1, 3), thick: num(l.thick, 0.08, 0.02, 0.3),
+    spread: num(l.spread, 0.6, 0, 3), knee: l.knee === -1 ? -1 : 1, foot: ["hoof", "paw", "claw"].includes(l.foot) ? l.foot : "paw" }));
+  const E = o.eyes && typeof o.eyes === "object" ? o.eyes : {}, K = o.skin && typeof o.skin === "object" ? o.skin : {};
+  o.eyes = { at: num(E.at, 0.1, 0.02, 0.5), size: num(E.size, 0.2, 0.05, 0.6) };
+  o.skin = { color: Math.round(num(K.color, 0, 0, COLORS.length - 1)), pattern: Math.round(num(K.pattern, 0, 0, 3)), seed: Math.max(1, Math.round(num(K.seed, 1, 1, 1e6))) };
   o.name = String(o.name || "Creature").slice(0, 40);
   return o;
 }

@@ -174,7 +174,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     env: (c) => {
       const e = {};
       if (c.surface != null) e.surface = ['sea', 'land', 'space', 'underground'].includes(c.surface) ? c.surface : fail('surface: sea | land | space | underground');
-      if (c.caveGlow != null) e.caveGlow = !!c.caveGlow;   // podziemie: poświata (false — ciemność)
+      if (c.caveGlow != null) e.caveGlow = typeof c.caveGlow === 'boolean' ? c.caveGlow : fail('caveGlow: true | false');   // podziemie: poświata (false — ciemność)
       if (c.cave != null) { const n = String(c.cave), all = assets.list('cave'); e.cave = n === '' || n === 'none' || all.includes(n) ? n : fail(`no cave "${n}" (caves: ${all.join(', ') || 'none yet — save one in the cave lab'}; "" — the default cave, "none" — no cave)`); }
       if (c.light != null) { const n = String(c.light), wx = assets.list('weather'); e.light = lights.includes(n) || wx.includes(n) ? n : fail(`light: ${lights.join(' | ')}${wx.length ? ' or a saved weather: ' + wx.join(', ') : ''}`); }
       if (c.look != null) { const n = String(c.look), all = assets.list('look'); e.look = n === '' || all.includes(n) ? n : fail(`no camera look "${n}" (looks: ${all.join(', ') || 'none yet — save one in the filters lab'})`); }

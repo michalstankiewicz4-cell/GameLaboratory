@@ -17,10 +17,27 @@ const $ = (id) => document.getElementById(id);
 const KEY = 'gameLab.effects.v1';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const L = { kind: 'orb', scale: 1, values: clone(FX_DEFAULTS), auto: false, savedAs: '', ...(saved || {}) };
-// kopie głębokie: tablice wartości domyślnych (barwy pola, rozmiary smugi) zmieniane w oknie w miejscu nie mogą zmieniać FX_DEFAULTS
-for (const k of Object.keys(FX_DEFAULTS)) L.values[k] = clone({ ...FX_DEFAULTS[k], ...(L.values[k] || {}) });
-if (!FX_KINDS[L.kind]) L.kind = 'orb';
+// liczba efektu jest poprawna w granicach jej suwaka w oknie Efekt (0 … 4 × wartość domyślna, co najmniej 1), barwa —
+// liczba całkowita 0 … 0xffffff, lista — tej samej długości i z poprawnych pozycji (barwy CSS pasa — napisy)
+const isColor = (key) => /color|Color|ringColor/.test(key) || key === 'shotColor' || key === 'shockCore';
+const capOf = (d) => (Number.isInteger(d) ? Math.max(1, Math.round(d > 0 ? d * 4 : 1)) : d > 0 ? d * 4 : 1);
+function fxOk(key, d, v) {
+  if (Array.isArray(d)) return Array.isArray(v) && v.length === d.length && v.every((x, i) => fxOk(key, d[i], x));
+  if (typeof d === 'string') return typeof v === 'string' && v.length <= 40;
+  if (typeof v !== 'number' || !Number.isFinite(v)) return false;
+  if (isColor(key)) return Number.isInteger(v) && v >= 0 && v <= 0xffffff;
+  return v >= 0 && v <= capOf(d) + 1e-9;
+}
+// zapisane ustawienia: tylko znane efekty i pola z poprawnymi wartościami (reszta — domyślna); skala 0,05 … 8 m; kopie
+// głębokie: tablice wartości domyślnych (barwy pola, rozmiary smugi) zmieniane w oknie w miejscu nie mogą zmieniać FX_DEFAULTS
+const SCALE_MIN = 0.05, SCALE_MAX = 8;
+const L = { kind: 'orb', scale: 1, values: clone(FX_DEFAULTS), auto: false, savedAs: '' };
+if (saved && FX_KINDS[saved.kind]) L.kind = saved.kind;
+if (saved && Number.isFinite(saved.scale) && saved.scale >= SCALE_MIN && saved.scale <= SCALE_MAX) L.scale = saved.scale;
+if (saved && typeof saved.auto === 'boolean') L.auto = saved.auto;
+if (saved && typeof saved.savedAs === 'string') L.savedAs = saved.savedAs;
+const sv = saved && saved.values && typeof saved.values === 'object' ? saved.values : {};
+for (const k of Object.keys(FX_DEFAULTS)) { const o = sv[k] && typeof sv[k] === 'object' ? sv[k] : {}; for (const f of Object.keys(FX_DEFAULTS[k])) if (f in o && fxOk(f, FX_DEFAULTS[k][f], o[f])) L.values[k][f] = clone(o[f]); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
 
@@ -68,7 +85,6 @@ function demo(kind) {
 
 /* ---------------- okno Efekt: liczby wybranego efektu ---------------- */
 Object.entries(FX_KINDS).forEach(([id, k]) => $('kind').append(new Option(k.label, id)));
-const isColor = (key) => /color|Color|ringColor/.test(key) || key === 'shotColor' || key === 'shockCore';
 const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
 const stepOf = (v) => { const a = Math.abs(v) || 1; const p = Math.pow(10, Math.floor(Math.log10(a)) - 1); return p >= 1 ? 1 : +p.toPrecision(1); };
 const fmt = (v) => (Math.abs(v) >= 100 || Number.isInteger(v) ? String(v) : (+v).toPrecision(3));
@@ -91,8 +107,8 @@ function showFields() {
       ctl = document.createElement('input'); ctl.type = 'color'; ctl.value = hex(vals[key]); out.textContent = '';
       ctl.oninput = () => { vals[key] = parseInt(ctl.value.slice(1), 16); changed(); };
     } else {
-      const d = def[key], hi = d > 0 ? d * 4 : 1, st = stepOf(d) / (Number.isInteger(d) ? 1 : 2);
-      ctl = document.createElement('input'); ctl.type = 'range'; ctl.min = '0'; ctl.max = String(Number.isInteger(d) ? Math.max(1, Math.round(hi)) : hi); ctl.step = String(Number.isInteger(d) ? 1 : st);
+      const d = def[key], hi = capOf(d), st = stepOf(d) / (Number.isInteger(d) ? 1 : 2);
+      ctl = document.createElement('input'); ctl.type = 'range'; ctl.min = '0'; ctl.max = String(hi); ctl.step = String(Number.isInteger(d) ? 1 : st);
       ctl.value = vals[key]; out.textContent = fmt(vals[key]);
       ctl.oninput = () => { vals[key] = +ctl.value; out.textContent = fmt(vals[key]); changed(); };
     }
@@ -146,7 +162,10 @@ function saveFx(n) {
 }
 function loadFx(n) {
   const a = getAsset('effect', n); if (!a || !FX_KINDS[a.kind]) throw new Error(`no saved effect "${n}"`);
-  L.kind = a.kind; L.scale = +a.scale || 1; L.values[a.kind] = clone({ ...FX_DEFAULTS[a.kind], ...(a.values || {}) }); L.savedAs = n; $('saveName').value = n;
+  const v = a.values && typeof a.values === 'object' ? a.values : {}, D = FX_DEFAULTS[a.kind];   // zasób: jak zapis strony — zła wartość zostaje domyślna
+  L.kind = a.kind; L.scale = Number.isFinite(+a.scale) ? Math.max(SCALE_MIN, Math.min(SCALE_MAX, +a.scale)) : 1;
+  L.values[a.kind] = clone(D); for (const f of Object.keys(D)) if (f in v && fxOk(f, D[f], v[f])) L.values[a.kind][f] = clone(v[f]);
+  L.savedAs = n; $('saveName').value = n;
   save(); showAll(); remake(); demo(L.kind); return a;
 }
 $('saveFx').onclick = () => { try { status(`Saved: ${saveFx($('saveName').value)} (asset "effect").`); } catch (e) { status(e.message); } };
@@ -161,8 +180,10 @@ window.EffectsApi = {
   find: (...badges) => Object.keys(FX_KINDS).filter((k) => badges.every((b) => FX_KINDS[k].badges.includes(b))),   // efekty z tymi odznakami
   play: (kind, opts) => (opts ? fx.play(kind, opts) : demo(kind)),
   get: (kind = L.kind) => clone(L.values[kind]),
-  set: (kind, values) => { if (!FX_KINDS[kind]) throw new Error(`unknown effect "${kind}"`); for (const [k, v] of Object.entries(values || {})) if (k in FX_DEFAULTS[kind] && v !== undefined) L.values[kind][k] = clone(v); L.kind = kind; save(); showAll(); remake(); return clone(L.values[kind]); },   // tylko znane pola efektu
-  scale: (s) => { if (s != null) { L.scale = Math.max(0.05, +s || 1); save(); showAll(); remake(); } return L.scale; },
+  set: (kind, values) => { if (!FX_KINDS[kind]) throw new Error(`unknown effect "${kind}"`); const bad = Object.entries(values || {}).filter(([k, v]) => !(k in FX_DEFAULTS[kind]) || !fxOk(k, FX_DEFAULTS[kind][k], v)).map(([k]) => k);
+    if (bad.length) throw new Error(`effect "${kind}": unknown or out of range — ${bad.join(', ')} (numbers 0 … 4 × default, colours 0 … 0xffffff)`);   // nic nie zmienia
+    for (const [k, v] of Object.entries(values || {})) L.values[kind][k] = clone(v); L.kind = kind; save(); showAll(); remake(); return clone(L.values[kind]); },   // tylko znane pola efektu, w granicach suwaków (inaczej błąd i bez zmian)
+  scale: (s) => { if (s != null) { L.scale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Number.isFinite(+s) ? +s : 1)); save(); showAll(); remake(); } return L.scale; },
   save: (name) => ({ saved: saveFx(name) }), load: (name) => loadFx(name), saved: () => listAssets('effect'),
   counts: () => fx.counts(), clear: () => fx.clear(),
 };

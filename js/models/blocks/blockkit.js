@@ -51,11 +51,16 @@ export const BODY_DEFAULTS = {
 };
 export const SHAPES = { sphere: 'Sphere (planetoid)', cube: 'Cube', pair: 'Two spheres', boxes: 'Boxes', belt: 'Belt of rocks', balls: 'Test balls (one per kind)', text: 'Text' };
 
+export const MAX_CELLS = 16e6;
 export function normalizeBody(d = {}) {
   const b = { ...BODY_DEFAULTS, ...d };
   if (!SHAPES[b.shape]) b.shape = 'sphere';
   b.radius = Math.max(1, Math.min(40, +b.radius || 8)); b.voxel = Math.max(0.1, Math.min(2, +b.voxel || 0.5)); b.seed = Math.max(1, Math.round(+b.seed || 1));
-  b.layers = (Array.isArray(b.layers) ? b.layers : BODY_DEFAULTS.layers).filter((l) => KINDS[l.kind] && WHERE[l.where]).map((l) => ({ kind: l.kind, where: l.where, amount: Math.max(0, Math.min(100, +l.amount || 0)) }));
+  b.text = typeof b.text === 'string' ? b.text.slice(0, 12) : BODY_DEFAULTS.text;
+  // budżet pamięci: siatka najwyżej MAX_CELLS komórek (ok. 9 B na komórkę: rodzaj, znacznik, głębokość, kolejka — ok. 150 MB); większa — grubszy woksel
+  const side = 2 * b.radius / b.voxel;
+  if (side ** 3 > MAX_CELLS) b.voxel = Math.ceil(2 * b.radius / Math.cbrt(MAX_CELLS) * 100) / 100;
+  b.layers = (Array.isArray(b.layers) ? b.layers : BODY_DEFAULTS.layers).filter((l) => l && KINDS[l.kind] && WHERE[l.where]).map((l) => ({ kind: l.kind, where: l.where, amount: Math.max(0, Math.min(100, +l.amount || 0)) }));
   // materiały bloków stałych tej bryły (opisy MatKit; brak — materiał domyślny rodzaju, KINDS[].mat)
   b.mats = Object.fromEntries(Object.entries(b.mats && typeof b.mats === 'object' ? b.mats : {})
     .filter(([k, v]) => KINDS[k] && KINDS[k].state === 'solid' && v && typeof v === 'object'));

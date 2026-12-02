@@ -231,9 +231,13 @@ export function createWorld(container, store, onWarn) {
     kit.onScan = (s) => { try { fxLib.play('scan', { at: s.at.toArray(), radius: s.radius, color: s.color }); } catch { /* bez fali */ } };   // fala skanu: laboratorium efektów
     kit.onShot = (s) => { const cur = store.scene.objects.find((q) => q.id === o.id); try { fxLib.shot((cur && cur.shot) || 'shot', s); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Shot effect: ' + err.message); } if (world.onShot) world.onShot(cur || o, s); };   // world.onShot — dźwięk strzału
   }
+  // błąd w grze (zachowanie, reguła, UI) nie zatrzymuje rysowania: klatka gry odpada, świat rysuje się dalej; ten sam
+  // błąd w konsoli raz (nie co klatkę)
+  const failed = new Set();
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
-    const t = stage.update(dt, camera); if (before) before(dt, t);
+    const t = stage.update(dt, camera);
+    if (before) try { before(dt, t); } catch (e) { const k = String(e && e.stack || e); if (!failed.has(k) && failed.size < 50) { failed.add(k); console.error('game frame failed', e); } }
     // kosmos: słońce w scenie (ciało „Sol”) jest źródłem światła — ciała niebieskie oświetla jego położenie, statki
     // światło sceny z jego kierunku (od środka kadru); czarna dziura w scenie — soczewkowanie, słońce — flara i promienie
     // (efekty kosmosu potoku kamery, js/render/space-fx.js)

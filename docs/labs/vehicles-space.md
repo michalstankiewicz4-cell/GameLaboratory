@@ -307,9 +307,9 @@ top bar goes between them). The top bar: the ship list and the environment switc
     | Preset | Pixel ratio | Shadow map | Anisotropy | Particles |
     |---|---|---|---|---|
     | LOW | 0.5 | off | 1 | off |
-    | MEDIUM | 0.75 | 1024 | 2 | on |
+    | MEDIUM | 0.75 | 1024 | 1 | on |
     | HIGH | 1 | 2048 | 4 | on |
-    | ULTRA (default) | device pixel ratio, clamped to 1–2 | 2048 | 8 | on |
+    | ULTRA (default) | device pixel ratio, clamped to 1–2 | 2048 | 4 | on |
     | MAX | 1.5 × device pixel ratio, up to 3 | 4096 | 16 | on |
 
     Toggling shadows sets `material.needsUpdate` on every material so the shaders recompile.

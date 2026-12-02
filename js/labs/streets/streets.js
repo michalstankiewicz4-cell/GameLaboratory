@@ -24,7 +24,8 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const KEY = 'gameLab.streets.v1';
 const DEFAULTS = { bollards: false, bollardType: 'steel', rails: false, railType: 'u12a', noise: false, noiseType: 'metal', noiseH: 4, mileposts: false, parking: 'none', parkDisabled: true, lamps: true, lampType: 'modern', lampEvery: 30, signs: true, lampsOn: 'auto', signal: 'cycle', scene: 'straight', profile: 'city', lanes: 2, laneW: 3.25, road: 'asphalt', marks: true, walkW: 2.5, curbH: 0.14, walk: 'slabs', corner: 6, weather: 'fair', sunEl: 32, sunAz: 215 };
 // allowed values (saved settings and StreetsApi.set — a value removed from the program does not break the page)
-const CHOICES = { scene: Object.keys(SCENES), profile: Object.keys(PROFILES), road: Object.keys(SURFACES), walk: Object.keys(SURFACES), lampType: Object.keys(LAMPS), lampsOn: ['auto', 'on', 'off'],
+const CHOICES = { scene: Object.keys(SCENES), profile: Object.keys(PROFILES), road: Object.keys(SURFACES).filter((k) => !SURFACES[k].slab), walk: Object.keys(SURFACES),   // jezdnia: bez płyt chodnikowych (jak lista w oknie)
+  lampType: Object.keys(LAMPS), lampsOn: ['auto', 'on', 'off'],
   parking: ['none', ...Object.keys(PARKING)], bollardType: Object.keys(BOLLARDS), railType: Object.keys(RAILS), noiseType: Object.keys(NOISE), signal: ['cycle', ...Object.keys(SIGNAL_STATES)], weather: Object.keys(WEATHER),
   lanes: (v) => v >= 1 && v <= 6, laneW: (v) => v >= 2 && v <= 5, walkW: (v) => v >= 0 && v <= 10, curbH: (v) => v >= 0 && v <= 0.4, corner: (v) => v >= 0 && v <= 30, noiseH: (v) => v >= 1 && v <= 10, lampEvery: (v) => v >= 5 && v <= 100 };
 const S = loadState(KEY, DEFAULTS, CHOICES);

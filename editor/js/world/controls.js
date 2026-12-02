@@ -17,7 +17,11 @@ export function createControls(world, store) {
   const fromGizmo = () => {
     const id = store.selectedId, g = gizmo.object; if (!id || !g) return;
     const e = new THREE.Euler().setFromQuaternion(g.quaternion, 'YXZ');
-    store.update(id, { pos: g.position.toArray().map((v) => +v.toFixed(3)), rot: [e.x, e.y, e.z].map((v) => +(v / D2R).toFixed(2)), scale: +Math.max(0.01, g.scale.x).toFixed(4) });
+    // skala w scenie jest jedna na trzy osie: uchwyt osi skaluje cały model (oś, która zmieniła się najbardziej)
+    const o = store.scene.objects.find((x) => x.id === id), was = o ? o.scale : g.scale.x;
+    const sc = [g.scale.x, g.scale.y, g.scale.z].reduce((a, b) => (Math.abs(b - was) > Math.abs(a - was) ? b : a));
+    g.scale.setScalar(Math.max(0.01, sc));
+    store.update(id, { pos: g.position.toArray().map((v) => +v.toFixed(3)), rot: [e.x, e.y, e.z].map((v) => +(v / D2R).toFixed(2)), scale: +Math.max(0.01, sc).toFixed(4) });
   };
   gizmo.addEventListener('objectChange', fromGizmo);
   gizmo.addEventListener('dragging-changed', (e) => { orbit.enabled = !e.value; if (e.value) store.seal(); });   // każde przeciągnięcie to osobny krok cofania

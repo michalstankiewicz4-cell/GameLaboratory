@@ -44,8 +44,14 @@ function build() {
   $('status').textContent = `${num(S.w, 2)} × ${num(S.d, 2)} × ${num(S.h, 2)} m · ${T('water', 'woda')} ${Math.round(S.water * 100)} cm`;
   if (window.LabPerf) window.LabPerf.modelRows([[T('Floor', 'Podłoga'), `${num(S.w * S.d, 1)} m²`], [T('Tiles', 'Kafle'), num(tiles, 0)], [T('Water', 'Woda'), `${num(S.w * S.d * S.water * 1000, 0)} l`], [T('Light panels', 'Panele świetlne'), String(S.panels * S.panels)]]);
 }
-let pending = false;
-const rebuild = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; build(); }); };
+// przebudowa najwyżej co 150 ms (przeciąganie suwaka nie odtwarza pokoju i odbicia wody w każdej klatce); ostatnia
+// wartość zawsze trafia do pokoju — zaplanowana przebudowa czyta stan w chwili budowy
+const REBUILD_MS = 150;
+let pending = false, lastBuild = -Infinity;
+const rebuild = () => {
+  if (pending) return; pending = true;
+  setTimeout(() => requestAnimationFrame(() => { pending = false; lastBuild = performance.now(); build(); }), Math.max(0, REBUILD_MS - (performance.now() - lastBuild)));
+};
 
 // okno Pokój: suwaki z PARAMS modelu
 const outs = {};

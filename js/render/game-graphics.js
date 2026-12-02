@@ -30,7 +30,9 @@ export function refresh(scene, gfx, maxAniso = 8) {
     // cienie drobnych części: małe siatki nie rzucają cienia (wraca, gdy jakość pozwala)
     if (o.userData.gfxCast === undefined && o.castShadow) {
       const g = o.geometry; if (g && !g.boundingSphere) g.computeBoundingSphere();
-      const r = g && g.boundingSphere ? g.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) : 1;
+      // rozmiar w świecie: skala siatki razem ze skalą rodziców (obiekt sceny skaluje grupę modelu)
+      if (g && g.boundingSphere) o.updateWorldMatrix(true, false);
+      const r = g && g.boundingSphere ? g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() : 1;
       o.userData.gfxCast = r < SMALL ? 'small' : 'big';
     }
     if (o.userData.gfxCast === 'small') o.castShadow = QUALITY.smallShadows;

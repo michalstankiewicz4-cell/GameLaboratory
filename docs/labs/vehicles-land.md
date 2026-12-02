@@ -16,8 +16,8 @@ with MarineKit's amphibian on its list ([marine.md](../models/marine.md)).
 ## Road vehicles (RoadKit)
 
 Since lab 1.7.0 the list also has **real-world road vehicles** from RoadKit (`js/models/road/`, [docs](../models/road/README.md)),
-built for the game CityExplorer (Warsaw 3D): the FSO Polonez 1500 first. They drive on the same ground with the same
-simple driving model; their own `update` does the wheels (Ackermann steering), the suspension on the ground, body roll
+built for the game CityExplorer (Warsaw 3D): the FSO Polonez 1500 first. They drive on the same ground, by forces like
+the rovers (the land behaviour `js/behaviors/land/drive.js` — see “Driving by forces” below); their own `update` does the wheels (Ackermann steering), the suspension on the ground, body roll
 and squat, the lamps (NIGHT) and the driver's door (WORK). A **Paint** list shows their colours.
 
 ## The vehicles

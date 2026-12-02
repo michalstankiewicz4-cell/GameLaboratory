@@ -37,6 +37,11 @@ export function checkScene(scene, ctx) {
   const boxes = new Map();
   for (const o of S.objects) { const b = ctx.boxOf ? ctx.boxOf(o) : null; if (b) boxes.set(o.id, b); else if (ctx.boxOf) skipped.add('box'); }
 
+  /* ---- dane sceny: powierzchnia, powtórzone id ---- */
+  if (!['sea', 'land', 'space', 'underground'].includes(surf)) add('error', 'unknown-surface', null, `Unknown surface "${surf}" (sea | land | space | underground)`, { cmd: 'env', surface: 'land' });
+  const idSeen = new Map(); for (const o of S.objects) idSeen.set(o.id, (idSeen.get(o.id) || 0) + 1);
+  for (const [id, k] of idSeen) if (k > 1) add('error', 'duplicate-id', null, `${k} objects share the id "${id}": the world builds one of them`);
+
   /* ---- środowisko: zasoby z nazwą ---- */
   const A = ctx.assets || { list: () => [] };
   const asset = (field, kind, lab, ok = () => false) => {

@@ -15,13 +15,19 @@ import { PRESETS } from '../../render/materials/matkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { createEffects } from '../../render/effects/effects.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { mergeKnown } from '../shared/saved.js';
 
 const $ = (id) => document.getElementById(id);
 
 const KEY = 'gameLab.blocks.v1';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const L = { body: clone(BODY_DEFAULTS), biteR: 2, mats: {}, liquids: clone(LIQUIDS), gas: clone(GAS), ...(saved || {}) };
+// zapisane ustawienia: bryła przez normalizeBody, ciecze i gaz — kształt i typy z wartości domyślnych, liczby skończone
+// i nieujemne (js/labs/shared/saved.js), materiały — tylko wybory „preset:” / „asset:”
+const L = { body: normalizeBody((saved && saved.body) || {}), biteR: 2, mats: {}, liquids: mergeKnown(LIQUIDS, saved && saved.liquids, (k, v) => typeof v !== 'number' || v >= 0), gas: mergeKnown(GAS, saved && saved.gas, (k, v) => typeof v !== 'number' || v >= 0), savedAs: '' };
+if (saved && Number.isFinite(saved.biteR) && saved.biteR >= 0.5 && saved.biteR <= 6) L.biteR = saved.biteR;
+if (saved && saved.mats && typeof saved.mats === 'object') for (const [k, v] of Object.entries(saved.mats)) if (KINDS[k] && typeof v === 'string' && /^(preset|asset):/.test(v)) L.mats[k] = v;
+if (saved && typeof saved.savedAs === 'string') L.savedAs = saved.savedAs;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
 // materiał rodzaju: zapisany w laboratorium materiałów (zasób „material”), gotowy MatKit albo domyślny rodzaju

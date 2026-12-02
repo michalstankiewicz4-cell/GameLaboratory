@@ -3,6 +3,9 @@
 //   vesselShell(gid, { reagent, T })  szkło ChemKit z obrazem cieczy; odczynnik z półki: korek i etykieta
 //   newMixture(g)                      zawartość naczynia (js/behaviors/land/chem/chem.js) dla danego szkła
 //   restoreMix(mix, q)                 zawartość z zapisu laboratorium (strefy, temperatura, sumy)
+//   cleanBench(D) → zapis | null       zapis stanowiska sprawdzony przed odtworzeniem (localStorage, zasób, scena): znane
+//                                      szkło, położenia z trzech liczb, ilości skończone i nieujemne, gatunki i ciała
+//                                      stałe z listy chemii, odnośniki — liczby całkowite (zła pozycja — pominięta)
 //   restingLook(v)                     obraz cieczy w spoczynku (równowaga jednym krótkim krokiem, barwa z pochłaniania,
 //                                      osad, zawiesina) — raz
 //   shelfReagents(bench)               butelki i wkraplacze na półkach: [[szkło, odczynnik, położenie]]
@@ -17,7 +20,8 @@ import { createBench } from '../models/chem/bench.js';
 import { stirrer as makeStirrer } from '../models/chem/instruments.js';
 import { corkRing, buildDistill, filterPaper } from '../models/chem/distill.js';
 import { createVesselVisual } from '../render/chem/liquid.js';
-import { Mixture, REAGENTS, SOLIDS } from '../behaviors/land/chem/chem.js';
+import { Mixture, REAGENTS, SOLIDS, SPECIES } from '../behaviors/land/chem/chem.js';
+import { ATTACH } from '../models/chem/stand.js';
 import { createRigs } from '../behaviors/land/chem/rigs.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -42,12 +46,47 @@ export function vesselShell(gid, { reagent = null, T = defaultT } = {}) {
   return { g, gkind, R, group, vis, cap };
 }
 export const newMixture = (g) => new Mixture({ glassKg: g.glassKg, area: Math.PI * (g.def.D / 2) * (g.def.D / 2) + Math.PI * g.def.D * g.def.H, path: (g.def.D - 2 * g.def.t) * 100 });
-// zawartość z zapisu laboratorium (snapshot.v[i])
+// sprawdzanie zapisu: ilości (mol, ml, kg) skończone i ≥ 0, słowniki tylko ze znanymi kluczami, położenie — trzy liczby
+const amt = (v, d = 0) => (Number.isFinite(v) && v >= 0 ? v : d);
+const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
+const ref = (v) => (Number.isInteger(v) && v >= 0 ? v : -1);
+const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : null);
+const amounts = (o, known) => { const out = {}; if (obj(o)) for (const [k, v] of Object.entries(o)) if (known[k] && Number.isFinite(v) && v > 0) out[k] = v; return out; };
+const vec3 = (a) => (Array.isArray(a) && a.length === 3 && a.every(Number.isFinite) ? a.slice() : null);
+const list = (a, max) => (Array.isArray(a) ? a.slice(0, max) : []);
+const GASES = { O2: 1, H2: 1, CO2: 1 }, TOTALS = { CO2: 1, O2: 1, H2: 1, vapor: 1 }, COND = ['distill', 'reflux'];
+// najwyżej: 64 naczynia, 64 strefy w naczyniu, 32 statywy po 8 przyrządów, 32 termometry, 32 mieszadła
+export function cleanBench(D) {
+  if (!obj(D) || !Array.isArray(D.v)) return null;
+  const v = list(D.v, 64).map((q) => {
+    if (!obj(q) || !GLASS[q.gid] || !vec3(q.pos)) return null;
+    const st = obj(q.stopper), cond = obj(q.cond), head = obj(q.head);
+    return {
+      gid: q.gid, pos: vec3(q.pos), onBurner: q.onBurner === true, T: Number.isFinite(q.T) && q.T > -273.15 ? q.T : 20,
+      zones: list(q.zones, 64).filter(obj).map((z) => ({ V: amt(z.V), n: amounts(z.n, SPECIES), s: amounts(z.s, SOLIDS), sed: amounts(z.sed, SOLIDS) })),
+      total: Object.fromEntries(Object.keys(TOTALS).map((k) => [k, amt(obj(q.total) ? q.total[k] : 0)])), mgN0: amt(q.mgN0), foamV: amt(q.foamV),
+      stopper: st && typeof st.kind === 'string' ? { kind: st.kind, to: ref(st.to), n: amt(st.n) } : null,
+      open: Number.isFinite(q.open) ? Math.max(0, Math.min(1, q.open)) : 0,
+      cake: obj(q.cake) ? amounts(q.cake, SOLIDS) : null, onV: ref(q.onV),
+      cond: cond && COND.includes(cond.mode) ? { mode: cond.mode, to: ref(cond.to), water: cond.water !== false } : null,
+      head: head ? Object.fromEntries(Object.keys(GASES).map((k) => [k, Math.max(0, Math.min(1, amt(head[k])))])) : null,
+    };
+  });
+  return {
+    v,
+    st: list(D.st, 32).filter((s0) => obj(s0) && vec3(s0.pos)).map((s0) => ({ pos: vec3(s0.pos), yaw: num(s0.yaw),
+      atts: list(s0.atts, 8).filter((a) => obj(a) && ATTACH[a.kind]).map((a) => ({ kind: a.kind, h: Number.isFinite(a.h) ? a.h : 0.3, yaw: num(a.yaw), holds: ref(a.holds) })) })),
+    th: list(D.th, 32).filter((t) => obj(t) && vec3(t.pos)).map((t) => ({ pos: vec3(t.pos), T: Number.isFinite(t.T) && t.T > -273.15 ? t.T : 20, in: ref(t.in) })),
+    stir: list(D.stir, 32).filter((m) => obj(m) && vec3(m.pos)).map((m) => ({ pos: vec3(m.pos), speed: Math.min(1, amt(m.speed)), heat: Math.min(1, amt(m.heat)) })),
+    burner: D.burner === true, demo: typeof D.demo === 'string' ? D.demo : '',
+  };
+}
+// zawartość z zapisu laboratorium (snapshot.v[i], po cleanBench)
 export function restoreMix(mix, q) {
-  mix.T = +q.T || 20;
-  mix.zones = (q.zones || []).map((z) => ({ V: +z.V || 0, n: { ...z.n }, s: { ...z.s }, sed: { ...z.sed }, h: 1e-7, oh: 1e-7, pH: 7, a0: 0, a2: 0, hac: 0 }));
+  mix.T = Number.isFinite(q.T) ? q.T : 20;
+  mix.zones = (q.zones || []).map((z) => ({ V: amt(z.V), n: amounts(z.n, SPECIES), s: amounts(z.s, SOLIDS), sed: amounts(z.sed, SOLIDS), h: 1e-7, oh: 1e-7, pH: 7, a0: 0, a2: 0, hac: 0 }));
   if (!mix.zones.length) mix.empty();
-  Object.assign(mix.total, q.total || {}); mix.mgN0 = q.mgN0 || 0;
+  for (const k of Object.keys(TOTALS)) mix.total[k] = amt(obj(q.total) ? q.total[k] : 0); mix.mgN0 = amt(q.mgN0);
 }
 // ciała stałe w naczyniu do obrazu cieczy (zawiesina i osad)
 export function solidsOf(mix) {
@@ -88,7 +127,7 @@ export function buildChemSetup(D, { T = defaultT } = {}) {
     sh.group.position.copy(pos); group.add(sh.group); vessels.push(v); return v;
   };
   for (const [gid, reagent, pos] of shelfReagents(bench)) { const v = vessel(gid, pos, reagent); refillMix(v.mix, reagent); }
-  const data = D && Array.isArray(D.v) ? D : { v: [] }, V = [];
+  const data = cleanBench(D) || { v: [], st: [], th: [], stir: [] }, V = [];
   for (const q of data.v) {
     if (!q || !GLASS[q.gid] || !Array.isArray(q.pos)) { V.push(null); continue; }
     const v = vessel(q.gid, new THREE.Vector3(...q.pos)); restoreMix(v.mix, q); V.push(v);

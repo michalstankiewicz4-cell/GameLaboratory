@@ -62,9 +62,9 @@
 <link rel="stylesheet" href="ui/pages/start.css">
 </head>
 <body>
+<script src="ui/shell/log.js"></script>
 <script src="ui/data/versions.js"></script>
 <script src="ui/data/catalog.js"></script>
-<script src="ui/shell/log.js"></script>
 <script src="ui/shell/menubar.js"></script>
 <aside class="side">
   <a class="brand" href="#top"><span class="mark"></span><span><b>GameLaboratory</b><small data-lab-version="app"></small></span></a>
@@ -183,13 +183,14 @@ function tile(item) {
   if (item.cat) a.dataset.cat = item.cat;          // the category (catalog "cat"): a coloured edge and a dot (below)
   const id = "g" + item.file.replace(/\W/g, "");
   const pic = art.img ? `<div class="art"><img src="${window.LabMenu.ROOT + art.img}" alt="" loading="lazy"></div>`
-    : `<div class="art" style="background:linear-gradient(135deg, ${art.bg[0]}, ${art.bg[1]})">
+    : `<div class="art">
       <svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fb4ff"/></linearGradient></defs>${art.svg.replace(/url\(#g\)/g, "url(#" + id + ")")}</svg></div>`;
   a.innerHTML = `${pic}
     <div class="body"><div class="name"><span></span><span class="file"></span></div><div class="desc"></div>
       <div class="tags">${STATUS[info[1]] ? `<span class="tag ${info[1]}">${STATUS[info[1]]}</span>` : ""}<span class="tag"></span></div>
       <div class="phrases"></div></div>`;
+  if (!art.img) a.querySelector(".art").style.background = `linear-gradient(135deg, ${art.bg[0]}, ${art.bg[1]})`;   // CSSOM — no style= in markup
   a.querySelector(".name span").textContent = item.name;
   a.querySelector(".file").textContent = item.file.replace(/^(tools|labs)\//, "");
   const v = window.LabMenu.VERSIONS.labs[item.file]; if (v) a.querySelector(".file").textContent += " · v" + v;

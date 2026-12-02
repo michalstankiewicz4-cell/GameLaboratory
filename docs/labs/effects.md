@@ -109,7 +109,7 @@ Ugryzione bloki stałe sypią odłamki (`debris`) w barwie swojego rodzaju.
 ## Dla AI — `EffectsApi`
 
 - `EffectsApi.play(kind, { from, to | at, dir | path })` — punkty `[x, y, z]`; bez opcji — jak w laboratorium (A → B).
-- `EffectsApi.get(kind)`, `EffectsApi.set(kind, liczby)`, `EffectsApi.scale(s)`.
+- `EffectsApi.get(kind)`, `EffectsApi.set(kind, liczby)` — tylko znane pola w granicach suwaków (liczby 0 … 4 × domyślna, barwy 0 … 0xffffff; inaczej błąd i bez zmian), `EffectsApi.scale(s)` — 0,05 … 8 m. Zapisane ustawienia wczytują się tak samo: zła wartość zostaje domyślna.
 - `EffectsApi.save(nazwa)`, `load(nazwa)`, `saved()` — zasób `effect`; `counts()`, `clear()`.
 
 ## Na później

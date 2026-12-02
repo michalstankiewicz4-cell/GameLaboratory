@@ -75,7 +75,26 @@ function frameSystem() {
   controls.target.set(0, 0, 0);
   camera.position.set(0, far * 0.75, far * 1.9);
 }
-function load(sys) { state.system = sys; state.focus = -1; state.sel = -1; rebuild(); renderEditor(); setView("free", true); }
+// sprawdzenie układu przed budową (API, zapisany układ): 1–3 środki z ciałem, orbity z ciałem i odległością, księżyce —
+// błąd zostawia poprzedni, dobry układ
+function checkSystem(sys) {
+  const fin = (v) => typeof v === "number" && Number.isFinite(v);
+  const body = (b, where) => { if (!b || typeof b !== "object" || typeof b.ref !== "string" || !b.ref.includes("/")) throw new Error(`${where}: needs ref "group/body"`); if (b.size != null && !(fin(b.size) && b.size > 0 && b.size < 1e4)) throw new Error(`${where}: size must be a positive number`); };
+  if (!sys || typeof sys !== "object") throw new Error("the system must be an object");
+  if (!Array.isArray(sys.centers) || sys.centers.length < 1 || sys.centers.length > 3) throw new Error("centers: 1 to 3 bodies");
+  sys.centers.forEach((c, i) => body(c, `centers[${i}]`));
+  if (sys.orbits == null) sys.orbits = [];
+  if (!Array.isArray(sys.orbits) || sys.orbits.length > 64) throw new Error("orbits: a list (up to 64)");
+  sys.orbits.forEach((o, i) => {
+    body(o, `orbits[${i}]`);
+    if (!(fin(o.distance) && o.distance > 0 && o.distance < 1e6)) throw new Error(`orbits[${i}]: distance must be a positive number`);
+    if (o.moons == null) o.moons = [];
+    if (!Array.isArray(o.moons) || o.moons.length > 16) throw new Error(`orbits[${i}].moons: a list (up to 16)`);
+    o.moons.forEach((m, j) => body(m, `orbits[${i}].moons[${j}]`));
+  });
+  return sys;
+}
+function load(sys) { checkSystem(sys); state.system = sys; state.focus = -1; state.sel = -1; rebuild(); renderEditor(); setView("free", true); }
 
 // ---------- the editor (left panel) ----------
 const centerOpts = SK.options("center"), orbitOpts = SK.options("orbit"), moonOpts = SK.options("moon");
@@ -565,7 +584,7 @@ function loadSystem(n) {
   preset.value = ""; $("sysSaveName").value = n; load(JSON.parse(JSON.stringify(a))); return a;
 }
 $("sysSave").addEventListener("click", () => { try { const n = saveSystem($("sysSaveName").value); $("sysSaveNote").textContent = `Saved "${n}": in the scene editor, a Star system object (Celestial bodies) picks it.`; } catch (e) { $("sysSaveNote").textContent = e.message; } });
-$("sysSaved").addEventListener("change", () => { const n = $("sysSaved").value; if (n) loadSystem(n); });
+$("sysSaved").addEventListener("change", () => { const n = $("sysSaved").value; if (!n) return; try { loadSystem(n); } catch (e) { $("sysSaveNote").textContent = e.message; } });
 $("sysDel").addEventListener("click", () => { const n = $("sysSaved").value; if (!n) return; removeAsset("system", n); fillSaved(); $("sysSaveNote").textContent = `Deleted "${n}".`; });
 onAssetsChange(fillSaved); fillSaved();
 // for AI: SystemsApi — the system as data, save / load the "system" asset

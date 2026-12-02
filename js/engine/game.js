@@ -63,7 +63,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     control(id) { store.selectedId = id && store.scene.objects.some((o) => o.id === id) ? id : null; },   // kim gra gracz (przed start)
     takesEscape: () => play.takesEscape(),
     get playing() { return play.playing; },
-    get scene() { return store.scene; },
+    get scene() { return JSON.parse(JSON.stringify(store.scene)); },   // kopia: zmiana nie omija load() (normalizacji i świata 3D)
     world, play, orbit, events,
   };
 }

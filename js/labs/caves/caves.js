@@ -9,13 +9,15 @@ import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { loadState, rangeChoices } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 const KEY = 'gameLab.caves.v1';
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { ...CAVE_DEFAULTS, view: 'inside', torch: true, torchPow: 1.4, torchAng: 26, lamp: false, lampPow: 1, ambient: 0.06, exposure: 1.2, ...(saved || {}) };
+// zapisane ustawienia: tylko znane klucze, swojego typu i w zakresach suwaków (js/labs/shared/saved.js)
+const DEF = { ...CAVE_DEFAULTS, view: 'inside', torch: true, torchPow: 1.4, torchAng: 26, lamp: false, lampPow: 1, ambient: 0.06, exposure: 1.2, savedAs: '' };
+const S = loadState(KEY, DEF, { ...rangeChoices(Object.keys(DEF)), rock: Object.keys(ROCKS), seed: (v) => Number.isInteger(v) && v >= 1, view: ['inside', 'overview'] });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 /* ---------------- renderer, camera, light ---------------- */
@@ -128,7 +130,7 @@ $('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCa
 $('delCave').onclick = () => { const n = $('savedSel').value; if (!n) { $('status').textContent = 'Pick a saved cave first.'; return; } removeAsset('cave', n); if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); $('status').textContent = `Deleted: ${n}.`; };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadCave(n); };
 onAssetsChange(fillSaved); fillSaved();
-// for AI: CaveApi.save(name) — the "cave" asset; load(name) (reloads the page with it), saved(), get()
+// for AI: CaveApi.save(name) — the "cave" asset; load(name) (rebuilds the cave in place), saved(), get()
 window.CaveApi = { save: (n) => ({ saved: saveCave(n) }), load: (n) => loadCave(n), saved: () => listAssets('cave'), get: () => Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])) };
 
 /* ---------------- loop ---------------- */

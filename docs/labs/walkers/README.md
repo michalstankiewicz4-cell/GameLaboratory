@@ -40,7 +40,7 @@ W VS Code działa też rozszerzenie *Live Server*.
 | artefakt na claude.ai, oglądany przez właściciela | baza danych artefaktu (kolekcja `ratings`) | okno zapisu claude.ai |
 | GitHub Pages / serwer lokalny | `localStorage` przeglądarki (`sdf-walkers-ratings-v2`) | zwykłe pobieranie pliku |
 
-Sieć neuronowa nie jest nigdzie zapisywana: przy każdym otwarciu uczy się od nowa z ocen (trwa to ułamek sekundy). Wytrenowany model można wyeksportować (**Export model**) i wczytać (**Import model**). Plik modelu zawiera listę wejść, więc model z innej wersji generatora zostanie odrzucony, a nie błędnie wczytany.
+Sieć neuronowa nie jest nigdzie zapisywana: przy każdym otwarciu uczy się od nowa z ocen (trwa to ułamek sekundy). Wytrenowany model można wyeksportować (**Export model**) i wczytać (**Import model**). Plik modelu zawiera listę wejść, więc model z innej wersji generatora zostanie odrzucony, a nie błędnie wczytany. Przed podmianą sieci import sprawdza też wersję formatu (1), warstwę ukrytą (1–64 neurony), wymiary każdej macierzy i to, czy wszystkie wagi są skończonymi liczbami — uszkodzony plik nic nie zmienia.
 
 ## Laboratorium języka
 
@@ -59,6 +59,8 @@ js/labs/lang/lang.js        strona: dane, wykres, wizualizacje, porównanie
 tools/lang/                 matmul.wat (źródło WASM) i build-wasm.js (kompilacja: npm install wabt@1.0.36, potem node tools/lang/build-wasm.js)
 data/lang/                  zestawy przykładowe: grabinski/, wikipedia/, rozmowy/ (manifest.json, opis i licencje w README)
 ```
+
+Wczytanie modelu z pliku sprawdza go przed dekodowaniem wag i budową sieci (`checkModelFile`, `worker.js`): znany rodzaj, słownik do 2048 tokenów (do 1024 sklejeń BPE), budowa sieci tylko z wartości dostępnych w oknie laboratorium, długość każdego tensora zgodna z siecią i skończone wagi — inaczej komunikat i nic się nie zmienia.
 
 Uwaga: Web Worker nie działa z pliku otwartego bezpośrednio (`file://`), laboratorium trzeba uruchomić przez serwer lub GitHub Pages.
 

@@ -75,12 +75,14 @@ async function landmark(L) {
   // obrys budynku: największy (relacja może mieć kilka)
   let mainShape = null, best = 0;
   for (const s of shapeOf(main, L.lat, L.lon)) { const a = Math.abs(area(s.outer)); if (a > best) { best = a; mainShape = s; } }
-  // części: building:part ze środkiem w obrysie (i nie większe od budynku)
+  // części: building:part ze środkiem w obrysie — w zewnętrznym pierścieniu i poza otworami (dziedzińcami) — i nie większe
+  // od budynku
+  const inMain = (p) => inside(p, mainShape.outer) && !mainShape.holes.some((h) => inside(p, h));
   const parts = [];
   for (const e of els) {
     if (!e.tags || !e.tags['building:part'] || e.tags['building:part'] === 'no') continue;
     for (const s of shapeOf(e, L.lat, L.lon)) {
-      if (Math.abs(area(s.outer)) > best * 1.05 || !inside(centroid(s.outer), mainShape.outer)) continue;
+      if (Math.abs(area(s.outer)) > best * 1.05 || !inMain(centroid(s.outer))) continue;
       parts.push({ osm: `${e.type}/${e.id}`, tags: tagsOf(e.tags), ...s });
     }
   }

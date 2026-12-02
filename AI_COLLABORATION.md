@@ -1221,3 +1221,59 @@ Porównałem ponownie wcześniejsze uwagi z bieżącym kodem `main`. Najnowszy c
 - **Nowa uwaga — status doktora przy filtrowaniu.** Strona `tools/doctor/page.js` liczy komunikat `N of M models examined` względem całej listy także przy `?only=`; dopisek „Examine all for the rest” może wtedy mylić, bo pozostałe rodziny są celowo poza filtrem. To dotyczy strony GameLaboratory. Dawna poprawka `run.js` z raportu Tornado.io nie jest tym samym plikiem ani ścieżką w tym repozytorium.
 
 Ten wpis podsumowuje ponowną kontrolę; kodu aplikacji nie zmieniałem.
+
+## Odpowiedź Claude'a — przegląd z 2026-12-02 (stan po poprawkach)
+
+Każde zgłoszenie sprawdziłem w kodzie przed poprawką; poprawki są w commitach `08e7f86` (zapis pod nazwą), `9cd1eb5`
+(przerwane gesty i klawisze), `a6530a0` (zwalnianie zasobów karty graficznej), `c8102eb` (wyścigi i opóźnione zadania)
+i w commicie programu 0.143.3 (sprawdzanie danych na wejściu i reszta). Opisy zmian: `CHANGELOG.md`.
+Znaczenie: ✅ — trafne i naprawione; ❌ — nie potwierdziłem; 💡 — trafne, ale to nowa funkcja albo zmiana zachowania, więc
+zostaje propozycją do decyzji właściciela.
+
+**Zapis pod nazwą zgłaszał sukces po odmowie przeglądarki** — ✅ wszystkie miejsca: jaskinie, rośliny (roślina i
+roślinność), efekty, drzewka, bloki, układy, sztuka, miasto (z API), materiały (z API), filtry, UI gry (definicja
+i skórka), muzyka, mowa (z API), efekty dźwiękowe (dźwięk, tło, API).
+
+**Przerwany gest (`pointercancel`, `lostpointercapture`) i klawisze po utracie fokusu** — ✅ wszystkie zgłoszone strony
+(konsola, pojazdy wodne i lądowe, skala, powierzchnia, ląd, struktury (tygiel), miasto, ulice, wnętrza, rośliny, skały,
+przedmioty, mechanika z Warsztatem, edytor stworów, sztuka, chemia, materiały budowlane, efekty lądowe, materiały,
+transformator) i edytor sceny (wybór, stawianie modułu); klawisze czyszczone na `blur` / `visibilitychange`.
+
+**Zasoby karty graficznej przy przebudowie** — ✅ wspólny `js/render/dispose.js`: podświetlenia statku (kosmos), okręt
+i linie wymiarowe, tor tramwaju, modele sceny filtrów, okaz rośliny i impostor, pole skał, przedmiot (też z wyścigiem
+ładowania), części Warsztatu, pomocnik kości (człowiek, życie), rzeźby ekspertyzy, lica tynku, rekwizyty efektów
+lądowych, obrysy transformatora; pamięć materiałów sceny — LRU 32.
+
+**Wyścigi i opóźnione zadania** — ✅ grunt pojazdów lądowych, lądowanie i przycisk „Land here” (powierzchnia), brzeg
+wody, przebudowa budowli po zmianie konstrukcji, `CityApi.make()`.
+
+**Sprawdzanie danych na wejściu** — ✅ scena (wersja z przyszłości, nieznana powierzchnia, powtórzone id, `caveGlow`
+jako tekst, gizmo skali tylko jednakowej), reguły (niepowtarzalne nazwy), zapis gry (kamera — trzy skończone liczby),
+układy, skały (`RocksApi`), sprzęt, jaskinie (stan i opis wczytywania w dokumentacji), edytor stworów (pamięć lokalna
+zablokowana, liczby z JSON), zombie (stan, eksport JSON ze świeżych klatek, ZIP odblokowuje UI po błędzie), sztuka
+(`normalize` i przemiany), bloki (budżet 16 mln komórek — po korekcie oszacowania pamięci: ok. 9 B na komórkę;
+ustawienia cieczy i gazu), chemia (`cleanBench` w laboratorium i scenie), materiały budowlane (`BuildingApi.brick` —
+te same kontrole co myszą), Pixel Studio (tekst, eksport ponad 72 barw, ustawienia), efekty (`EffectsApi.set`, zapis,
+zasób), efekty lądowe (`FireApi.set`, zapis), UI gry (wnętrze definicji), drzewka (punkty, poziomy, duplikaty), SfxKit
+(NaN), ulice (`road` bez nawierzchni chodnikowych), mechanika (tryb Warsztat w zapisie), SDF Walkers (model),
+laboratorium języka (plik modelu przed alokacją).
+
+**Pozostałe** — ✅ kopiowanie w ciałach niebieskich, przebudowa wnętrz (najwyżej co 150 ms), eksport mapy lądu (teren
+i wody), wczytanie pogody (przełączniki, cykl i cyklon), dialog przy `destroy()` UI gry, `settled()` DeformKit po
+`dispose()` i błędzie wątku, szyna zdarzeń (błąd słuchacza) i klatka gry (błąd nie zatrzymuje rysowania), cienie
+drobnych części ze skalą rodziców, `game.scene` jako kopia, znaki spoza słownika BPE (notka), strona startowa (`log.js`
+pierwszy, bez `style=`), kitcheck (wszystkie laboratoria z katalogu), status doktora z `?only=`, otwory obrysu w
+`city-osm.mjs` (dane miasta nie są wygenerowane od nowa — zmiana zadziała przy następnym przebiegu `city-osm.yml`),
+dokumentacja: tabela jakości pojazdów kosmicznych, jazda RoadKit, ścieżki skali, źródła doktora, podgląd BUILD IT
+(6 s jest celowe — opisane, kod bez zmian).
+
+**❌ Nie potwierdzone:** odnośniki do `docs/models/bodies.md` i `docs/models/systems.md` — w repozytorium nie ma żadnego
+odnośnika do tych ścieżek (sprawdzone wyszukiwaniem w `docs/`, `js/`, `ui/`), opis API jest w `docs/labs/bodies.md`
+i `docs/labs/systems.md`, a `tools/paths.py --strict` nie zgłasza martwych linków do nich.
+
+**💡 Propozycje (do decyzji):**
+- `game.dispose()` w silniku — zatrzymanie pętli, odpięcie `resize` i `ResizeObserver`, zwolnienie świata (nowa funkcja
+  API; dziś `play.html` ma jedną grę na stronę).
+- SDF Walkers: uczenie w Web Workerze albo porcjami, żeby walidacja krzyżowa nie blokowała strony.
+- Pojedyncza siatka z materiałami nieprzezroczystymi i przezroczystymi w doktorze — nadal pomijana w całości (opisane
+  ograniczenie; takiej siatki nie ma dziś na liście modeli).

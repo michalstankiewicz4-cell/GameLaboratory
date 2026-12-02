@@ -42,7 +42,8 @@ export function normalizeTree(d) {
   for (const [k, b] of Object.entries(d.branches || {})) t.branches[k] = { label: String(b.label || k), labelPl: String(b.labelPl || ''), color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#888888' };
   if (!t.branches.core) t.branches.core = emptyTree().branches.core;
   const num = (v, def, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def);
-  t.nodes = d.nodes.filter((n) => n && typeof n.id === 'string' && n.id).map((n) => ({
+  const seen = new Set();   // powtórzone id: zostaje pierwszy węzeł (TreeState szuka węzłów po id)
+  t.nodes = d.nodes.filter((n) => n && typeof n.id === 'string' && n.id && !seen.has(n.id) && seen.add(n.id)).map((n) => ({
     id: n.id, name: String(n.name || n.id), namePl: String(n.namePl || ''), kind: KINDS[n.kind] ? n.kind : 'trait',
     branch: t.branches[n.branch] ? n.branch : 'core', parents: Array.isArray(n.parents) ? n.parents.map(String) : [], all: !!n.all,
     depth: num(n.depth, 1, 0, 8), angle: num(n.angle, 0, -110, 110), cost: num(n.cost, 0, 0, 1e9),
@@ -132,9 +133,12 @@ export class TreeState {
   // { levels, spent } albo dawne { owned: [id], spent } (każdy kupiony raz)
   load({ levels, owned, spent }) {
     this.levels = {};
-    if (levels) for (const [id, l] of Object.entries(levels)) { if (this.byId[id] && l > 0) this.levels[id] = Math.min(l, this.byId[id].levels || 1); }
-    else for (const id of owned || []) if (this.byId[id]) this.levels[id] = 1;
-    this.spent = Number.isFinite(spent) ? spent : this.spentFor();
+    // poziomy: liczby całkowite 1…poziomy węzła; wydane punkty — nie mniej niż koszt tych poziomów (zapis z ujemnym
+    // „spent” nie dodaje punktów)
+    if (levels && typeof levels === 'object') for (const [id, l] of Object.entries(levels)) { const n = Math.floor(+l); if (this.byId[id] && n > 0) this.levels[id] = Math.min(n, this.byId[id].levels || 1); }
+    else for (const id of Array.isArray(owned) ? owned : []) if (this.byId[id]) this.levels[id] = 1;
+    const cost = this.spentFor();
+    this.spent = Number.isFinite(+spent) && +spent >= cost ? +spent : cost;
     this.grow();
   }
 

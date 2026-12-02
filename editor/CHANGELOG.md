@@ -3,6 +3,15 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.67.2 — 2026-12-02
+
+### Poprawki
+- Gizmo skali zmienia skalę obiektu jednakowo we wszystkich osiach (scena ma jedną skalę obiektu).
+- Scena z nowszej wersji, z nieznaną powierzchnią albo powtórzonym id jest wykrywana przy wczytaniu (doktor sceny:
+  `unknown-surface`, `duplicate-id`); reguły mają niepowtarzalne nazwy.
+- ▶ Graj: błąd zachowania, reguły albo UI gry nie zatrzymuje rysowania sceny (błąd raz w konsoli); błąd słuchacza
+  zdarzenia nie odcina pozostałych.
+
 ## 0.67.1 — 2026-12-02
 
 ### Poprawki
