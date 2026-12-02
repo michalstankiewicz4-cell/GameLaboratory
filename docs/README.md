@@ -33,7 +33,8 @@ Układ folderów jest taki sam jak w kodzie:
 | Gotowe sceny edytora (Port, Tornado z miastem, Układ silnika; `editor/js/scenes/`) | [../editor/README.md](../editor/README.md) („Obsługa”, „Budowa”) |
 | Wspólne warstwy laboratoriów i silnika: scena bazowa `js/labs/shared/stage.js` (z `tornadoControl`), kamera orbitalna `js/labs/shared/orbit.js`, generatory z ziarnem `js/core/rng.js` | [scene/README.md](scene/README.md) („Scena bazowa laboratoriów”) |
 | Lekarz sceny (`js/scene/doctor.js`) | [scene/doctor.md](scene/doctor.md) |
-| Reguły gry jako dane — **propozycja do akceptacji** (moduł Rules, jeszcze nie zbudowany) | [scene/rules.md](scene/rules.md) |
+| Reguły gry jako dane (moduł Rules: `js/scene/rules.js`, okno Reguły w edytorze) | [scene/rules.md](scene/rules.md) |
+| Zapis stanu gry (Save/Load) — **propozycja do akceptacji**, jeszcze nie zbudowany | [scene/save.md](scene/save.md) |
 | Zachowania (`js/behaviors/`): okręt i mała jednostka na wodzie, jazda po lądzie, lądowanie, lot, koło na szynie, ciąg w próżni, orbita, ciecze i gaz w kosmosie, przeładowarka, przedmioty na lądzie (bryły sztywne), maszyny złomowiska, deformacja blachy, zniszczenie budynków | [behaviors/README.md](behaviors/README.md), [behaviors/deform.md](behaviors/deform.md), [behaviors/destruct.md](behaviors/destruct.md) |
 | Dźwięk silnika (`js/audio/`: mikser, MusicKit, SfxKit, VoiceKit; dźwięk w scenie `js/scene/sounds.js`, dźwięki modeli `onSound`, dźwięki UI gry) | [audio/README.md](audio/README.md) |
 | Ustawienia gracza (`js/core/settings.js`: grafika, mysz, klawisze, dźwięk) i ich menu w UI gry | [labs/gameui.md](labs/gameui.md), „Ustawienia gry” |

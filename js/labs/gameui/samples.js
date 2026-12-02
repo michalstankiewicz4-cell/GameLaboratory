@@ -11,6 +11,9 @@ export const SAMPLES = {
           { label: 'New game', do: 'resume' }, { label: 'Continue', do: 'event:continue' }, { label: 'Options', do: 'screen:options' },
           { label: 'About', do: 'screen:about', sub: true }] },
         pause: { title: 'Paused', items: [{ label: 'Resume', do: 'resume' }, { label: 'Options', do: 'screen:options' }, { label: 'Main menu', do: 'screen:main' }, { label: 'Quit', do: 'quit', sub: true }] },
+        // ekrany końca gry z reguł sceny (docs/scene/rules.md): {end.text} — napis reguły, {rules.score} — liczba gry
+        win: { title: 'MISSION COMPLETE', text: '{end.text}', items: [{ label: 'Play again', do: 'restart' }, { label: 'Quit', do: 'quit', sub: true }] },
+        lose: { title: 'MISSION FAILED', text: '{end.text}', items: [{ label: 'Try again', do: 'restart' }, { label: 'Quit', do: 'quit', sub: true }] },
         options: { title: 'Options', items: [
           { type: 'slider', label: 'Music', bind: 'settings.music', min: 0, max: 1, step: 0.05 },
           { type: 'slider', label: 'Sound', bind: 'settings.sound', min: 0, max: 1, step: 0.05 },
@@ -67,7 +70,7 @@ export const SAMPLES = {
     def: {
       format: 'gamelab-ui', version: 1, name: 'Scene play', skin: 'space', start: '', pause: 'pause',
       screens: {
-        pause: { title: 'Paused', text: 'The scene keeps running behind the menu.', items: [{ label: 'Resume', do: 'resume' }, { label: 'Graphics', do: 'screen:graphics' }, { label: 'Controls', do: 'screen:controls' }, { label: 'Sound', do: 'screen:audio' },
+        pause: { title: 'Paused', text: 'The game stands while the menu is open.', items: [{ label: 'Resume', do: 'resume' }, { label: 'Graphics', do: 'screen:graphics' }, { label: 'Controls', do: 'screen:controls' }, { label: 'Sound', do: 'screen:audio' },
           { label: 'Help', do: 'window:help' }, { label: 'Back to the editor', do: 'quit', sub: true }] },
         graphics: 'standard', controls: 'standard', audio: 'standard',
       },

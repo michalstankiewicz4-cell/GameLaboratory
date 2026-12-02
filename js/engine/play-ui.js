@@ -23,6 +23,7 @@ export function createPlayUI(store, world, events, settings = null) {
     ui = createGameUI(world.renderer.domElement.parentElement || document.getElementById('view'), def, { state: S, settings });   // Opcje: grafika i sterowanie gracza
     ui.on((act, arg) => {
       if (act === 'quit') { if (api.onQuit) api.onQuit(); }
+      else if (act === 'restart') { if (api.onRestart) api.onRestart(); }   // ekran końca: zagraj jeszcze raz
       else if (act === 'event' || act === 'choice') events && events.emit('ui', act === 'event' ? { name: arg } : { choice: arg });
     });
     if (events) offs.push(events.on('action', (e) => ui && ui.log(`${e.name || e.object}: ${e.action}${e.on != null ? (e.on ? ' on' : ' off') : ''}`, e.action === 'destroy' ? 'alert' : 'info')));
@@ -50,7 +51,16 @@ export function createPlayUI(store, world, events, settings = null) {
     const el = ui.el;
     return !!(el.querySelector('.gDialog:not([hidden])') || el.querySelector('.gWin:not([hidden])') || ui.menuOpen || (ui.def.pause && ui.def.screens[ui.def.pause]));
   }
+  // koniec gry z reguł sceny: ekran win / lose z definicji UI (def.win, def.lose albo ekran o tej nazwie) — stan `end`
+  // ({ kind, text, rule }) i `rules` do {ścieżek} w tekście; false — UI nie ma takiego ekranu (gra pokaże ekran silnika)
+  function showEnd(e, vars) {
+    if (!ui) return false;
+    const id = (e.kind === 'win' ? ui.def.win : ui.def.lose) || e.kind;
+    if (!ui.def.screens[id]) return false;
+    S.end = { kind: e.kind, text: e.text || '', rule: e.rule }; if (vars) S.rules = vars;
+    ui.set(S); return ui.show(id);
+  }
   function stop() { offs.forEach((f) => f()); offs = []; if (ui) { ui.destroy(); ui = null; } }
-  const api = { start, frame, stop, takesEscape, get ui() { return ui; }, onQuit: null };
+  const api = { start, frame, stop, takesEscape, showEnd, get ui() { return ui; }, onQuit: null, onRestart: null };
   return api;
 }

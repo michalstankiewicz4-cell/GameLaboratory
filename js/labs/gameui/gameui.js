@@ -76,9 +76,9 @@ function fillSkinSel() {
 }
 function fillScreens() {
   const ids = Object.keys(ui.def.screens);
-  for (const [sel, field] of [['startSel', 'start'], ['pauseSel', 'pause']]) {
+  for (const [sel, field] of [['startSel', 'start'], ['pauseSel', 'pause'], ['winSel', 'win'], ['loseSel', 'lose']]) {
     const s = $(sel); s.replaceChildren(new Option(field === 'start' ? '— the game at once —' : '— none —', ''));
-    ids.forEach((id) => s.append(new Option(ui.def.screens[id].title || id, id))); s.value = ui.def[field];
+    ids.forEach((id) => s.append(new Option(ui.def.screens[id].title || id, id))); s.value = ui.def[field] || '';
   }
   $('screenBtns').replaceChildren(...ids.map((id) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ui.def.screens[id].title || id; b.classList.toggle('on', ui.screen === id); b.onclick = () => ui.show(id); return b; }));
   $('winBtns').replaceChildren(...ui.def.windows.map((w) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${w.title || w.id}${w.key ? ' (' + w.key + ')' : ''}`; b.onclick = () => ui.toggle(w.id); return b; }));
@@ -101,6 +101,8 @@ function apply(def, msg) {
 $('defSel').onchange = () => { L.src = $('defSel').value; save(); state = sampleState(); syncSliders(); ui.load(startDef()); ui.set(state); fillScreens(); fillSkinSel(); showTokens(); };
 $('startSel').onchange = () => { const d = clone(ui.def); d.start = $('startSel').value; apply(d); };
 $('pauseSel').onchange = () => { const d = clone(ui.def); d.pause = $('pauseSel').value; apply(d); };
+$('winSel').onchange = () => { const d = clone(ui.def); d.win = $('winSel').value; apply(d); };   // koniec gry z reguł sceny
+$('loseSel').onchange = () => { const d = clone(ui.def); d.lose = $('loseSel').value; apply(d); };
 $('defSave').onclick = () => {
   const n = $('defName').value.trim(); if (!n) { status('Give the UI a name first.'); return; }
   const d = clone(ui.def); d.name = n; saveAsset('ui', n, d); L.src = 'asset:' + n; save(); fillDefSel(); status(`Saved: ${n} (asset "ui").`);

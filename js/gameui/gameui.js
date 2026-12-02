@@ -6,6 +6,9 @@
 // definicja (format 'gamelab-ui'):
 // { format: 'gamelab-ui', version: 1, name, skin: 'space' | 'battle' | 'engine' | { base, tokens },
 //   start: '<id ekranu>' | '' (od razu gra), pause: '<id ekranu>' (Esc w grze),
+//   win, lose: '<id ekranu>' — ekrany końca gry z reguł sceny (js/scene/rules.js; '' — ekran „win” / „lose”, jeśli jest,
+//   inaczej ekran końca silnika); w tytule i tekście ekranu {ścieżka} ze stanu gry, np. {end.text}, {rules.score};
+//   akcja „restart” — zagraj jeszcze raz,
 //   screens: { id: ekran (screens.js) albo 'standard' — gotowy ekran ustawień: graphics, controls, audio }, hud: [element (hud.js)],
 //   voices: { postać: głos } — głosy postaci w dialogu (gotowy głos VoiceKit albo zasób „voice” z laboratorium mowy),
 //   windows: [{ id, title, key?, at?: 'c' | 'l' | 'r', body: [{ type: 'text', text } | { type: 'value', label, bind, unit? }
@@ -48,13 +51,13 @@ import { uiSounds } from './sounds.js';
 export const FORMAT = 'gamelab-ui', VERSION = 1;
 
 export function emptyUI(name = 'Game UI') {
-  return { format: FORMAT, version: VERSION, name, skin: 'space', start: '', pause: '', screens: {}, hud: [], windows: [] };
+  return { format: FORMAT, version: VERSION, name, skin: 'space', start: '', pause: '', win: '', lose: '', screens: {}, hud: [], windows: [] };
 }
 // sprawdza i uzupełnia definicję z pliku, zasobu albo od AI
 export function normalizeUI(d) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory UI (format: ' + FORMAT + ').');
   const u = emptyUI(String(d.name || 'Game UI'));
-  u.skin = d.skin || 'space'; u.start = String(d.start || ''); u.pause = String(d.pause || '');
+  u.skin = d.skin || 'space'; u.start = String(d.start || ''); u.pause = String(d.pause || ''); u.win = String(d.win || ''); u.lose = String(d.lose || '');
   u.screens = d.screens && typeof d.screens === 'object' ? { ...d.screens } : {};
   // gotowe ekrany ustawień gry: { graphics: 'standard', controls: 'standard' } (js/core/settings.js)
   for (const [id, v] of Object.entries(u.screens)) if (v === 'standard') { if (SETTINGS_SCREENS[id]) u.screens[id] = JSON.parse(JSON.stringify(SETTINGS_SCREENS[id])); else delete u.screens[id]; }

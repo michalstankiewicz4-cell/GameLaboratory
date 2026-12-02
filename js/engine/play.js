@@ -57,6 +57,7 @@ export function createPlay(store, world, controls, actions, events) {
   world.onSound = (o, e) => sounds.model(e);   // dźwięk modelu (onSound: drzwi, właz, podwozie, klapy)
   let lightT = 0, fpsN = 0, fpsT = 0;
   playUI.onQuit = () => stop();
+  playUI.onRestart = () => { stop(); start(); };
   // akcje modelu (statki kosmiczne: ogień, skan, druk, wyłączenie, zniszczenie) — zdarzenie „action” na szynie; słucha
   // go zachowanie obiektu (run.act), dziennik i później dźwięk, interfejs, sieć
   if (events) events.on('action', (e) => { const r = runs.find((x) => x.obj.id === e.object); if (r && r.run.act) r.run.act(e.action, e.on); });
@@ -120,6 +121,8 @@ export function createPlay(store, world, controls, actions, events) {
       onEnd(e) {
         if (R.end === 'stop') frozen = true;
         setPhase('ended');
+        // ekran końca ze skórki UI gry sceny (ekran win / lose), a bez niego — ekran silnika
+        if (playUI.showEnd(e, rules.vars)) return;
         const rows = R.hud.map((k) => [k === 'time' ? t('end.time') : k, k === 'time' ? fmtTime(rules.time) : String(+(rules.vars[k] ?? 0).toFixed(2))]);
         end.show({ kind: e.kind, text: e.text, rows, live: R.end === 'live' });
       } });

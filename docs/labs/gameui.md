@@ -48,7 +48,9 @@ Strona z UI gry linkuje `js/gameui/css/gameui.css` (CSP: style tylko z `'self'`;
 ```
 
 - **Ekrany:** `do` — `screen:<id>`, `back`, `resume` (zamyka menu — gra), `window:<id>`, `event:<nazwa>` (dla gry),
-  `quit`. Ustawienia piszą do stanu gry (`bind`). `start` — ekran na starcie (`""` — od razu gra); `pause` — ekran pod
+  `quit`, `restart` (zagraj jeszcze raz). **Koniec gry** z reguł sceny: ekran z pola `win` / `lose` definicji, a bez
+  nich ekran o nazwie `win` / `lose` (jak w przykładzie „Space command”); bez takiego ekranu — ekran końca silnika.
+  W tytule i tekście ekranu `{ścieżka}` ze stanu gry: `{end.text}` (napis reguły), `{rules.score}`, `{rules.time}`. Ustawienia piszą do stanu gry (`bind`). `start` — ekran na starcie (`""` — od razu gra); `pause` — ekran pod
   Esc w grze. Pierwszy ekran stoi po lewej na przyciemnionym tle, następne na środku w ramce (jak w Battle).
 - **HUD:** `at` — `tl`, `t`, `tr`, `l`, `c`, `r`, `bl`, `b`, `br` (elementy z tą samą kotwicą jeden pod drugim); `bind`
   — ścieżka w stanie gry; `max` — liczba albo ścieżka; `color` — `ok`, `accent`, `warn`, `err`; `low` — próg barwy

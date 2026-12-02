@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.138.0 · laboratorium UI gry 1.8.0 — 2026-12-02 (ekran końca w skórce UI gry; propozycja zapisu gry)
+
+### Nowe
+- Koniec gry z reguł sceny pokazuje ekran ze skórki UI gry sceny: pole `win` / `lose` definicji UI (w laboratorium UI
+  gry: „Ekran wygranej”, „Ekran przegranej”), a bez nich ekran o nazwie `win` / `lose`; bez takiego ekranu — ekran końca
+  silnika jak dotąd. W tytule i tekście ekranów `{ścieżka}` ze stanu gry (`{end.text}` — napis reguły, `{rules.score}`…),
+  nowa akcja przycisku `restart` — zagraj jeszcze raz (od menu startowego). Przykład „Space command” ma ekrany
+  „MISSION COMPLETE” i „MISSION FAILED”; tekst pauzy w przykładzie gry poprawiony (menu wstrzymuje grę).
+- Propozycja zapisu stanu gry (Save/Load) do akceptacji: `docs/scene/save.md` — nic jeszcze nie zbudowane.
+
 ## Program 0.137.0 — 2026-12-02 (stany gry: menu → gra ⇄ pauza → koniec)
 
 ### Nowe

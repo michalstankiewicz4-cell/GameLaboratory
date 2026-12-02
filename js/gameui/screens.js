@@ -1,7 +1,8 @@
 // UI gry · ekrany menu (z Battle, js/ui/menu.js — tam stałe ekrany jednej gry: menu główne z wyborem okrętu, pauza,
 // wyniki, opcje). Tu ekrany z danych: stos ekranów z cofaniem jak w Battle, pozycje i ustawienia z definicji UI.
 //
-// ekran: { title, text?, layout?: 'side' | 'center', items: [pozycja] }
+// ekran: { title, text?, layout?: 'side' | 'center', items: [pozycja] } — w tytule i tekście {ścieżka} ze stanu gry
+// (np. {end.text}, {rules.score}; brak wartości — puste)
 // pozycja: przycisk { label, do, sub? } albo ustawienie { type: 'slider' | 'toggle' | 'choice', label, bind, min?, max?,
 //   step?, options? } (wartość w stanie gry, bind np. 'settings.gfx.scale'; opcja wyboru: napis albo { value, label })
 //   albo { type: 'presets', label, bind, presets? } (zestawy wartości naraz, np. grafika: wysoka / lekka — domyślnie
@@ -78,13 +79,14 @@ export function createScreens(root, { onAction, getState, setState }) {
     waiting = () => { stop(); if (current) draw(current); };
     addEventListener('keydown', onKey, true);
   }
+  const fill = (s) => String(s).replace(/\{([\w.]+)\}/g, (m, path) => { const v = pick(getState(), path); return v == null ? '' : typeof v === 'number' ? String(+v.toFixed(2)) : String(v); });
   function draw(id) {
     const d = defs[id]; if (!d) return false;
     el.dataset.screen = id; el.dataset.layout = d.layout || (history.length ? 'center' : 'side');
     const items = (d.items || []).map(row);
     el.replaceChildren(h('section', { class: 'screen' },
-      d.title ? h(history.length ? 'h2' : 'h1', { class: history.length ? '' : 'logo' }, d.title) : null,
-      d.text ? h('p', {}, d.text) : null,
+      d.title ? h(history.length ? 'h2' : 'h1', { class: history.length ? '' : 'logo' }, fill(d.title)) : null,
+      d.text ? h('p', {}, fill(d.text)) : null,
       h('div', { class: 'stack' }, items)));
     return true;
   }
