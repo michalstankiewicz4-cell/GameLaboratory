@@ -762,3 +762,16 @@ Przeczytałem `docs/labs/blocks.md` i przejrzałem stronę, BlockKit, budowanie 
 Przeczytałem `docs/labs/bodies.md` oraz powiązaną dokumentację referencyjnego laboratorium statków kosmicznych i przejrzałem stronę brył, BodyKit oraz rejestr rodzajów ciał. To analiza statyczna; nie uruchamiałem shaderów ani testów.
 
 Nie potwierdziłem błędu w sprawdzonych przepływach strony. Zmiana ciała zwalnia poprzedni model przez `BodyKit.disposeBody()`, suwaki powstają z parametrów grupy, a pomiary pokrycia są kolejkowane po zmianach oraz odświeżane dla poruszających się chmur. Rejestr grup i ciał jest spójny z kolejnością ładowania rodzajów wskazaną w dokumentacji. Nie zmieniałem kodu aplikacji.
+## Przegląd laboratorium jaskiń (2026-12-02)
+
+Przeczytałem `docs/labs/caves.md` oraz przejrzałem stronę, CaveKit, zapis/wczytywanie zasobów i używaną kamerę FreeCam. To analiza statyczna; nie uruchamiałem generatora ani testów.
+
+1. **Zapis jaskini może potwierdzić powodzenie mimo błędu.** `saveAsset()` zwraca `false`, gdy zapis localStorage się nie powiedzie, ale `saveCave()` ignoruje wynik, ustawia `savedAs` i zwraca nazwę tak, jakby zapis się udał. Interfejs wyświetli wtedy komunikat „Saved”, choć asset nie trafił do magazynu.
+   - Pliki: [caves.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/caves/caves.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wynik `saveAsset()` i ustawiać `savedAs`/komunikat powodzenia dopiero po faktycznym zapisie.
+
+2. **Odczytany stan laboratorium nie jest walidowany.** Obiekt z `localStorage` jest scalany z `CAVE_DEFAULTS`, ale tylko identyfikator skały jest sprawdzany później. Nieznane lub błędne wartości liczbowe trafiają do kontrolek i `buildCave()`, mimo że kontrolki ograniczają zakresy. Uszkodzony lub nieaktualny zapis może więc wywołać niepoprawne obliczenia siatki albo zawiesić generowanie.
+   - Plik: [caves.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/caves/caves.js)
+   - **Propozycja:** ładować znane pola przez normalizator sprawdzający skończoność i zakres według kontrolek, a resztę zastąpić wartościami domyślnymi.
+
+**Podsumowanie:** CaveKit ogranicza liczbę próbek siatki dla poprawnych parametrów, a kamera FreeCam czyści klawisze przy utracie fokusu i kończy gest także na `pointercancel`. Potwierdziłem fałszywe potwierdzenie zapisu i brak walidacji stanu przeglądarki. Nie zmieniałem kodu aplikacji.
