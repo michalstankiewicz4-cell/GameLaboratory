@@ -418,3 +418,13 @@ Przeczytałem w całości `docs/labs/scale.md` oraz przejrzałem stronę laborat
    - **Propozycja:** zaktualizować ścieżki w dokumencie i sprawdzić przy okazji pozostałe odnośniki do przeniesionych plików.
 
 **Podsumowanie:** jeden możliwy problem z kończeniem gestu wskaźnika oraz nieaktualne ścieżki w dokumentacji. Nie znalazłem błędu w zwalnianiu modeli przy zmianie detalu: `BodyKit.disposeBody()` usuwa grupę z rodzica i zwalnia geometrie, materiały oraz dodatkowy zasób ciała. Nie zmieniałem kodu laboratorium.
+
+## Przegląd laboratorium budynków (BaseKit) (2026-12-02)
+
+Przeczytałem dokumentację `docs/labs/surface.md` oraz przejrzałem stronę `labs/buildings.html`, jej skrypt i BaseKit. To przegląd statyczny; nie uruchamiano laboratorium.
+
+1. **Pokazywany czas budowy nie odpowiada demonstracji „BUILD IT”.** Panel pokazuje dla każdego modułu jego `def.build` (np. 40–150 s), a dokumentacja mówi, że postęp budowy korzysta z czasu modułu. Tymczasem animacja przycisku w `buildings.js` zwiększa postęp stałym tempem `dt / 6`, więc każdy moduł kończy demonstrację po 6 sekundach. Jeśli przycisk ma pokazywać rzeczywisty czas, to zachowanie jest niespójne; jeśli animacja jest celowo przyspieszonym podglądem, interfejs lub dokumentacja powinny to wyjaśnić.
+   - Pliki: [buildings.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/buildings/buildings.js), [surface.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/surface.md)
+   - Rozbieżność wynika bezpośrednio z kodu i dokumentacji; nie wykonywałem pomiaru czasu w przeglądarce.
+
+**Podsumowanie:** poza rozbieżnością czasu demonstracji nie znalazłem w przejrzanym kodzie laboratorium pewnego błędu statycznego. Zmiana modułu zwalnia poprzedni model przez `BaseKit.disposeModule()`; rozmiar renderera jest aktualizowany przez zdarzenie `resize`, także po zmianach paneli. Nie zmieniałem kodu.
