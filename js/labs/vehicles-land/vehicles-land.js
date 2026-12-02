@@ -20,6 +20,7 @@ import { hearModel } from "../../audio/model-sounds.js";
 import { mixer } from "../../audio/mixer.js";
 import { createRailSounds } from "../../audio/rail-sounds.js";
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { disposeObject } from '../../render/dispose.js';
 const tramSounds = createRailSounds();   // the tram's wheels on rails: the physics' acoustic events (aTrain)
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
@@ -121,7 +122,7 @@ let tramTrack = null, tramRails = null;
 // the tram's rails on the ground as it is now (heights along the loop); the physics runs flat (the plan of the loop does
 // not change with the ground), the poses take the ground's height — so after a change of the ground only the rails are laid again
 function layTramRails() {
-  if (tramRails) { scene.remove(tramRails); tramRails.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  if (tramRails) { scene.remove(tramRails); disposeObject(tramRails); }   // geometrie i materiały toru (buildPathTrack tworzy je za każdym razem)
   tramTrack = pathTrack(TRAM_LOOP.map(([x, z]) => [x, z, groundAt(x, z)]), { step: 2, smooth: 2 });
   tramRails = buildPathTrack(tramTrack, { sleepers: true }); scene.add(tramRails);
 }

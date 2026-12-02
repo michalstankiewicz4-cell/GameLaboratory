@@ -80,7 +80,7 @@ export function createSite({ group, slab, builder: B }) {
     if (old) {   // ściana urosła: przepisz tynk i farbę ze starego lica (po położeniu w świecie)
       const o = old.f, F = f.fields, O = o.fields, du = old.u0 - u0, dv = old.v0 - v0;
       for (let jj = 0; jj < f.nv; jj++) for (let ii = 0; ii < f.nu; ii++) { const ui = Math.round(ii - du / 0.005), vj = Math.round(jj - dv / 0.005); if (ui < 0 || vj < 0 || ui >= o.nu || vj >= o.nv) continue; const k = jj * f.nu + ii, ko = vj * o.nu + ui; for (const a of ['t', 'rh', 'w', 'age', 'c', 'pr', 'pg', 'pb', 'pw']) F[a][k] = O[a][ko]; }
-      group.remove(o.mesh); f.refresh(); if (o.wet) f.wake();
+      group.remove(o.mesh); o.dispose(); f.refresh(); if (o.wet) f.wake();
     }
     group.add(f.mesh);
     const s = { key, sig, f, u0, v0, U, V, N, used: { kg: 0, l: 0 } }; if (old) s.used = old.used; SURF.set(key, s); return s;
@@ -104,6 +104,6 @@ export function createSite({ group, slab, builder: B }) {
     for (const s of SURF.values()) { const a = s.f.area(); plaster += a.plaster; paint += a.paint; wet += a.wet; kg += s.used.kg; l += s.used.l; }
     return { plaster, paint, wet, kg, l };
   }
-  function clearFinish() { for (const s of SURF.values()) group.remove(s.f.mesh); SURF.clear(); }
+  function clearFinish() { for (const s of SURF.values()) { group.remove(s.f.mesh); s.f.dispose(); } SURF.clear(); }
   return { pick, ghost, showGhost, surfaces: SURF, surfaceFor, tool, endStroke: () => { stroke = null; }, tick, finishArea, clearFinish, axisN, faceOf };
 }

@@ -13,6 +13,7 @@ import { createStage } from '../shared/stage.js';
 import { createCraft, craftDef } from '../../behaviors/water/craft.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { disposeObject } from '../../render/dispose.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -156,7 +157,7 @@ function fillInfo() {
 
 function rebuild() {
   if (robot) return;
-  if (model) { scene.remove(model.group); model.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
+  if (model) { scene.remove(model.group); disposeObject(model.group); }   // geometrie i materiały okrętu (tekstury brudu i pokładu — wspólne)
   const t0 = performance.now();
   model = buildShip(shipId, { detail: +$('detail').value, interior: true });
   buildMs = performance.now() - t0;
@@ -166,7 +167,7 @@ function rebuild() {
   signal = signalLamp(model); if (was) signal.send(was);
   $('parts').replaceChildren(...Object.keys(model.parts).map((k) => {
     const c = el('input', { type: 'checkbox', checked: partChecks[k] ?? true });
-    c.onchange = () => { partChecks[k] = c.checked; model.parts[k].visible = c.checked; };
+    c.onchange = () => { partChecks[k] = c.checked; if (model && model.parts[k]) model.parts[k].visible = c.checked; };   // robot na liście: okrętu nie ma
     model.parts[k].visible = c.checked;
     return el('label', { className: 'chk' }, c, (shipView(shipId).partNames || {})[k] || k);
   }));
@@ -359,7 +360,7 @@ function dimLabels() {
 const V = new THREE.Vector3();
 const dimLines = new THREE.Group(); scene.add(dimLines);
 function buildDimLines() {
-  dimLines.clear();
+  disposeObject(dimLines); dimLines.clear();
   const mat = new THREE.LineBasicMaterial({ color: 0xf2b84b, depthTest: false, transparent: true, opacity: 0.85 });
   const seg = (a, b) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]); const l = new THREE.Line(g, mat); l.renderOrder = 10; dimLines.add(l); };
   const v = shipView(shipId).dims, inf = SHIP_DIMS[shipId];

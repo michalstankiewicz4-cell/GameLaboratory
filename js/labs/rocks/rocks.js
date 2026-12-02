@@ -48,7 +48,8 @@ function updateSky() {
 /* ---------------- one rock, or a field ---------------- */
 const holder = new THREE.Group(); scene.add(holder);
 let shown = { tris: 0, size: [1, 1, 1], info: null, ms: 0, count: 0 };
-function clearHolder() { holder.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); holder.clear(); }
+// geometrie i bufory instancji pola (materiały RockKit — wspólne, zostają)
+function clearHolder() { holder.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); holder.clear(); }
 function wire(m) { m.wireframe = S.wire; return m; }
 function buildSpecimen() {
   const t0 = performance.now(), g = rockGeometry(spec()), mesh = new THREE.Mesh(g, wire(rockMaterial(S.kind)));

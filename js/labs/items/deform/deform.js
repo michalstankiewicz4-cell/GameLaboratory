@@ -47,6 +47,7 @@ export function createDeformMode({ scene, camera, canvas, orbit, ui }) {
     holder.clear(); set = { rigs: [], presses: [], walls: [] }; lifting = false; grab.release();
   }
   function build() {
+    if (!barrel) return;   // beczka ładuje się przy wejściu w tryb (zmiana planszy wcześniej — bez budowy)
     dispose();
     set = buildRigs(S.dScene, { holder, barrel, mats });
     for (const r of set.rigs) r.model.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });

@@ -80,7 +80,9 @@ const mats = {};
 const mat = (k, f) => mats[k] || (mats[k] = f());
 const charred = (m, k) => { const c = m.clone(); c.color = new THREE.Color(k, k * 0.95, k * 0.9); return c; };
 function buildProps() {
-  props.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.shared) o.geometry.dispose(); });
+  // geometrie i materiały rekwizytów (zwęglone klony, pas spalenizny, sucha trawa); materiały z pamięci `mats` — wspólne
+  const keep = new Set(Object.values(mats));
+  props.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.shared) o.geometry.dispose(); if (o.isMesh && o.material && !keep.has(o.material)) o.material.dispose(); });
   props.clear();
   const add = (m) => { m.castShadow = m.receiveShadow = true; props.add(m); return m; };
   if (S.scene === 'campfire') {

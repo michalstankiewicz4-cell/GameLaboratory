@@ -87,7 +87,7 @@ function boxLines(list) {
 }
 const overlays = [];
 function drawBoxes() {
-  overlays.forEach((o) => { o.parent.remove(o); o.geometry.dispose(); }); overlays.length = 0;
+  overlays.forEach((o) => { o.parent.remove(o); o.geometry.dispose(); o.material.dispose(); }); overlays.length = 0;
   if (!$('boxes').checked) return;
   const shipBoxes = T.hitboxes.filter((h) => h.node === 'ship'), o = boxLines(shipBoxes); ship.add(o); overlays.push(o);
   for (const h of T.hitboxes.filter((x) => x.kind === 'gun')) T.mounts[h.mount].guns.forEach((lv) => { const g = lv[h.gun]; if (g) { const l = boxLines([h]); g.add(l); overlays.push(l); } });

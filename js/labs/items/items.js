@@ -15,6 +15,7 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createDeformMode } from './deform/deform.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { disposeObject } from '../../render/dispose.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -67,20 +68,27 @@ function colliderOf(info) {
     let geo;
     if (p.kind === 'box') geo = new THREE.BoxGeometry(p.half[0] * 2, p.half[1] * 2, p.half[2] * 2).translate(...p.at);
     else { const pts = []; for (let i = 0; i < p.points.length; i += 3) pts.push(new THREE.Vector3(p.points[i], p.points[i + 1], p.points[i + 2])); geo = new ConvexGeometry(pts); }
-    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), new THREE.LineBasicMaterial({ color: 0x4fe3c6 })));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), new THREE.LineBasicMaterial({ color: 0x4fe3c6 }))); geo.dispose();   // bryła tylko do krawędzi
   }
   return g;
 }
 function count(o) { let t = 0, n = 0; o.traverse((m) => { if (m.isMesh) { n++; t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; } }); return { tris: Math.round(t), meshes: n }; }
+// ładowanie modułu przedmiotu: wynik starszego żądania (szybka zmiana, kilka ItemsApi.show naraz) jest pomijany
+let loadSeq = 0;
 async function load(id) {
   const e = junkEntry(id); if (!e) throw new Error(`no item "${id}"`);
-  S.id = id; mod = await e.load();
+  const my = ++loadSeq; S.id = id; const m = await e.load();
+  if (my !== loadSeq) return;
+  mod = m;
   const n = mod.info.variants || 1; S.variant = Math.min(S.variant, n - 1);
   const vs = $('variant'); vs.replaceChildren(...Array.from({ length: n }, (_, i) => el('option', { value: String(i), textContent: mod.VARIANTS && mod.VARIANTS[i] ? en(mod.VARIANTS[i].name) : `variant ${i + 1}` })));
   vs.value = String(S.variant); vs.hidden = n < 2; $('item').value = id;
   rebuild(true);
 }
 function rebuild(reframe) {
+  if (!mod) return;   // moduł jeszcze się ładuje
+  // poprzedni model, druga wersja LOD i obrys zderzacza: geometrie (materiały JunkKit — wspólne), obrys — także materiały
+  for (const c of holder.children) disposeObject(c, { materials: !!c.userData.collider });
   holder.clear();
   const t0 = performance.now();
   // the main model (LOD as chosen) and, beside it, the other LOD — what the game draws near and far
@@ -90,7 +98,7 @@ function rebuild(reframe) {
   const b = onGround(main); size = b.getSize(new THREE.Vector3());
   main.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.wireframe = S.wire; } });
   holder.add(main);
-  if (S.coll && mod.info.collider) { const c = colliderOf(mod.info); c.position.copy(main.position); holder.add(c); }
+  if (S.coll && mod.info.collider) { const c = colliderOf(mod.info); c.userData.collider = true; c.position.copy(main.position); holder.add(c); }
   if (other) {
     onGround(other); other.position.x = Math.max(size.x, size.z) * 1.4 + 0.05;
     other.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.wireframe = S.wire; } });
@@ -103,6 +111,7 @@ function rebuild(reframe) {
   save();
 }
 function info() {
+  if (!mod) return;   // moduł jeszcze się ładuje
   const I = mod.info, e = junkEntry(S.id), mm = (v) => `${Math.round(v * 1000)} mm`, kg = (v) => (v < 1 ? `${+(v * 1000).toFixed(1)} g` : `${+v.toFixed(2)} kg`);
   const mass = I.id === 'ingot' && mod.VARIANTS ? mod.VARIANTS[S.variant].density * (I.mass / 2700) : I.mass;
   $('itName').textContent = e.name;

@@ -37,10 +37,19 @@ export function materialDef(choice) {
   return getAsset('material', choice) || null;
 }
 
-const BASE = new Map(), SIDED = new Map();
+// pamięć materiałów: najwyżej CACHE_MAX różnych definicji; najstarsza odpada razem z klonami stron i teksturami
+// (gdyby jeszcze była na modelu, renderer przygotuje ją od nowa przy następnym rysowaniu)
+const BASE = new Map(), SIDED = new Map(), CACHE_MAX = 32;
 function baseMaterial(def) {
   const k = JSON.stringify(def);
-  if (!BASE.has(k)) BASE.set(k, makeMaterial(def, { res: 512 }).material);
+  if (BASE.has(k)) { const m = BASE.get(k); BASE.delete(k); BASE.set(k, m); return m; }   // ostatnio użyty na koniec kolejki
+  BASE.set(k, makeMaterial(def, { res: 512 }).material);
+  while (BASE.size > CACHE_MAX) {
+    const [old, m] = BASE.entries().next().value; BASE.delete(old);
+    for (const [sk, sm] of [...SIDED]) if (sk.startsWith(old + '|')) { sm.dispose(); SIDED.delete(sk); }
+    for (const t of Object.values(m)) if (t && t.isTexture) t.dispose();
+    m.dispose();
+  }
   return BASE.get(k);
 }
 // materiał dla gniazda: czysta podmiana — sam nowy materiał (bez nakładek shadera modelu, np. porostu pod wodą;

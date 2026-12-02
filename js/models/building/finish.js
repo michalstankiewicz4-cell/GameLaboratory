@@ -6,6 +6,7 @@
 //   createFinish({ origin, U, V, N, W, H, rects }) — rects: prostokąty podkładu w (u, v) (cegły z połową spoiny)
 //   .brush(tool, u, v, du, dv, dt, opt) → { done, why, kg, l } — narzędzie w punkcie (u, v), kierunek ruchu (du, dv)
 //   .tick(dtSim) — schnięcie; .refresh() — mapy i bryła po zmianach; .sample(u, v) — stan pola; .area() — m² tynku / farby
+//   .dispose() — zwalnia siatkę, materiał i mapy
 import * as THREE from '../../../vendor/three/three.module.js';
 import { GYPSUM, PAINT, dryStep, workable, paintDry } from '../../behaviors/land/building/curing.js';
 
@@ -131,5 +132,7 @@ export function createFinish({ origin, U, V, N, W, H, rects }) {
   refresh();
   const sample = (u, v) => { const k = at(Math.floor(u / RES), Math.floor(v / RES)); return { t: F.t[k], rh: F.rh[k], w: F.w[k], age: F.age[k], c: F.c[k], pw: F.pw[k], back: !!F.back[k] }; };
   function area() { let p = 0, c = 0, wetN = 0; for (let k = 0; k < n; k++) { if (F.t[k] > 0.0002) { p++; if (F.w[k] > GYPSUM.paintable) wetN++; } if (F.c[k] > 0.5) c++; } return { plaster: p * RES * RES, paint: c * RES * RES, wet: wetN * RES * RES }; }
-  return { mesh, brush, tick, refresh, wake: () => { wet = true; mark(0, 0, nu - 1, nv - 1); }, sample, area, fields: F, nu, nv, W, H, origin, U, V, N, get wet() { return wet; } };
+  // zwolnienie: siatka, materiał i trzy mapy (barwa, szorstkość, normalne) — lico zastąpione albo usunięte
+  const dispose = () => { mesh.geometry.dispose(); mat.dispose(); for (const m of [col, rough, nrm]) m.t.dispose(); };
+  return { mesh, brush, tick, refresh, dispose, wake: () => { wet = true; mark(0, 0, nu - 1, nv - 1); }, sample, area, fields: F, nu, nv, W, H, origin, U, V, N, get wet() { return wet; } };
 }

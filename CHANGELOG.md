@@ -3,6 +3,25 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.143.2 · laboratoria — 2026-12-02 (przegląd GPT: zwalnianie zasobów karty graficznej)
+
+Wersje laboratoriów +0.0.1: pojazdy (kosmos, woda, ląd), filtry, rośliny, skały, przedmioty, mechanika, człowiek, życie,
+efekty lądowe, transformator, materiały budowlane, sztuka.
+
+### Poprawki
+- Wspólny pomocnik `js/render/dispose.js` (`disposeObject`, `disposeMaterial`): geometrie, materiały, bufory
+  InstancedMesh, tekstury na życzenie.
+- Przebudowa zwalnia to, co budowała: okręt i linie wymiarowe (woda), tor tramwaju (ląd), model sceny filtrów, okaz
+  rośliny z materiałami cienia i impostor, bufory instancji pola skał, przedmiot z drugą wersją LOD i obrysem
+  zderzacza, części i połączenia Warsztatu (geometrie), pomocnik kości (życie, człowiek), rekwizyty efektów lądowych
+  (zwęglone klony, pas spalenizny, trawa), obrysy zderzaczy transformatora, popiersia ekspertyzy (geometrie, materiały,
+  tekstury; też zdjęcie wzorca), podświetlone kopie materiałów statku (kosmos).
+- BuildKit: lico z tynkiem ma `dispose()` — plac budowy (laboratorium i scena) zwalnia stare lico, gdy ściana rośnie,
+  i wszystkie przy czyszczeniu.
+- Podmiana materiałów w scenie (`js/scene/materials.js`): pamięć najwyżej 32 definicji, najstarsza zwalniana.
+- Przy okazji (próba przełączania list): przedmioty — wynik starszego ładowania nie nadpisuje nowszego, zmiana planszy
+  deformacji przed wejściem w tryb nie rzuca błędu; pojazdy wodne — przełącznik części przy robocie nie rzuca błędu.
+
 ## Program 0.143.1 · laboratoria · edytor 0.67.1 — 2026-12-02 (przegląd GPT: przerwane gesty i klawisze)
 
 Wersje laboratoriów +0.0.1: sztuka, bloki, materiały budowlane, chemia, miasto, edytor stworów, efekty lądowe, filtry,

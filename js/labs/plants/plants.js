@@ -48,9 +48,10 @@ const groundMat = new THREE.MeshStandardMaterial({ color: 0x4a5236, roughness: 1
 const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64).rotateX(-Math.PI / 2), groundMat); ground.receiveShadow = true; spec.add(ground);
 let plant = null, plantMeshes = [], impMesh = null, imp = null, specInfo = {};
 function buildSpecimen() {
-  for (const m of plantMeshes) { spec.remove(m); m.geometry.dispose(); }
+  // poprzedni okaz: geometria, materiały i materiały cienia (plantMaterials tworzy nowe za każdym razem; tekstury gatunku — wspólne)
+  for (const m of plantMeshes) { spec.remove(m); m.geometry.dispose(); m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
   plantMeshes = [];
-  if (impMesh) { spec.remove(impMesh); impMesh.material.dispose(); impMesh = null; }
+  if (impMesh) { spec.remove(impMesh); impMesh.material.dispose(); impMesh.geometry.dispose(); impMesh.dispose(); impMesh = null; }
   if (imp) { imp.targets.forEach((t) => t.dispose()); imp = null; }
   const t0 = performance.now();
   plant = growPlant(S.species, { seed: S.seed, size: S.size, detail: S.detail });

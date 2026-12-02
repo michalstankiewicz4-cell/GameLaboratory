@@ -17,6 +17,7 @@ import { FLUID_KINDS } from '../../../behaviors/land/mech/workshop/fluid.js';   
 import { createWorkshopSim } from '../../../behaviors/land/mech/workshop/machine.js';   // maszyna w ruchu: napęd, prąd, płyn, światło (też w scenie)
 import { T, tr } from '../lang.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../../scene/assets.js';   // maszyna pod nazwą (zasób „machine”)
+import { disposeObject } from '../../../render/dispose.js';
 
 const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), KEY = 'gameLab.mechanics.workshop', GRID = 0.01;
 const snap = (v) => Math.round(v / GRID) * GRID;
@@ -53,7 +54,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   // przebudowa części z nowym parametrem (wysokość oprawy, wspornika suwaka, wózka nakrętki) — spód zostaje na blacie
   function rebuild(pt, key, v) {
     if (Math.abs(v - pt.params[key]) < 1e-4) return;
-    const P = axisPt(pt); pt.pivot.remove(pt.b.group); pt.params[key] = v; pt.b = pt.def.build(pt.params); pt.pivot.add(pt.b.group); pt.pivot.traverse((o) => { o.userData.wsPart = pt; });
+    const P = axisPt(pt); pt.pivot.remove(pt.b.group); disposeObject(pt.b.group, { materials: false }); pt.params[key] = v; pt.b = pt.def.build(pt.params); pt.pivot.add(pt.b.group); pt.pivot.traverse((o) => { o.userData.wsPart = pt; });
     setAxisPt(pt, P); if (dist(pt)) pt.pivot.position.y = TOP;   // stojące — spód na blacie; wały i piasty — oś zostaje
     dirty = true;
   }
@@ -71,8 +72,8 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     broken.forEach(dropLink);
     return broken.length ? T(`Rozłączono ${broken.length} połączeń zębatych / łańcuchowych z innymi częściami.`, `Disconnected ${broken.length} gear / chain links to other parts.`) : '';
   }
-  function dropLink(l) { const i = links.indexOf(l); if (i >= 0) links.splice(i, 1); if (l.visual) { group.remove(l.visual); l.visual = null; } dirty = true; }
-  function remove(pt) { links.filter((l) => l.a === pt || l.b === pt).forEach(dropLink); group.remove(pt.pivot); parts.splice(parts.indexOf(pt), 1); if (sel === pt) sel = null; dirty = true; }
+  function dropLink(l) { const i = links.indexOf(l); if (i >= 0) links.splice(i, 1); if (l.visual) { group.remove(l.visual); disposeObject(l.visual, { materials: false }); l.visual = null; } dirty = true; }
+  function remove(pt) { links.filter((l) => l.a === pt || l.b === pt).forEach(dropLink); group.remove(pt.pivot); disposeObject(pt.pivot, { materials: false }); parts.splice(parts.indexOf(pt), 1); if (sel === pt) sel = null; dirty = true; }
 
   /* ---------------- łączenie (część s dopasowana do t) ---------------- */
   const parallel = (a, b) => a.rot % 2 === b.rot % 2;
@@ -218,7 +219,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     for (const q of data.links || []) { const a = parts.find((p) => p.n === q.a), b = parts.find((p) => p.n === q.b); if (a && b) { const l = { a, b, kind: q.kind }; if (q.up) { const P = (r) => [parts.find((p) => p.n === r[0]), r[1]]; l.up = P(q.up); l.dn = P(q.dn); } links.push(l); buildVisual(l); } }
     rpm = data.rpm ?? rpm; brake = data.brake ?? brake; dirty = true; buildUI();
   }
-  function clear(doSave = true) { for (const l of [...links]) dropLink(l); ELC.clear(); FLU.clear(); OPT.clear(); for (const p of [...parts]) group.remove(p.pivot); parts.length = 0; sel = null; nextId = 1; running = false; dirty = true; if (doSave) { save(); buildUI(); } }
+  function clear(doSave = true) { for (const l of [...links]) dropLink(l); ELC.clear(); FLU.clear(); OPT.clear(); for (const p of [...parts]) { group.remove(p.pivot); disposeObject(p.pivot, { materials: false }); } parts.length = 0; sel = null; nextId = 1; running = false; dirty = true; if (doSave) { save(); buildUI(); } }
   // przykład przesuwu: silnik → sprzęgło → wał na łożyskach → tarcza korbowa → korbowód → suwak; obok zębnik z listwą na drugim wale (pas 1 : 2)
   function exampleLin() {
     clear(false);

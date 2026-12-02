@@ -161,10 +161,12 @@ function apply3View(){if(!T3)return;const v=curView();T3.busts.forEach(b=>{b.out
  T3.busts.forEach(b=>updateLabel(b));mark3Dirty()}
 function updateLabel(b){if(b.label){T3.scene.remove(b.label)}const q=b.q,col=q.umark==='excl'?'#e0584f':q.umark==='susp'?'#f0a030':'#cbb894';
  const s=spriteText([[q.letter,'bold 64px Georgia',sel===q?'#ffd27a':col,72],[q.umark==='excl'?'wykluczona':q.umark==='susp'?'podejrzana':'','24px system-ui',col,108]],160,124,'rgba(0,0,0,.55)');s.scale.set(0.16,0.124,1);s.position.set(b.center.x,1.72,0);T3.scene.add(s);b.label=s;mark3Dirty()}
-function build3Scene(){T3.busts.forEach(b=>{T3.scene.remove(b.root,b.plinth,b.markers);if(b.label)T3.scene.remove(b.label)});T3.busts=P.map((q,i)=>{const b=buildBust(q,i);T3.scene.add(b.root,b.plinth,b.markers);return b});
+// poprzedni zestaw popiersi odpada: geometrie, materiały i tekstury (znaki, mapy powierzchni — robione dla każdego popiersia)
+function free3(o){if(!o)return;o.traverse(m=>{if(m.geometry)m.geometry.dispose();const L=m.material?(Array.isArray(m.material)?m.material:[m.material]):[];for(const x of L){for(const k in x){const t=x[k];if(t&&t.isTexture)t.dispose()}x.dispose()}})}
+function build3Scene(){T3.busts.forEach(b=>{T3.scene.remove(b.root,b.plinth,b.markers);if(b.label)T3.scene.remove(b.label);[b.root,b.plinth,b.markers,b.label].forEach(free3)});T3.busts=P.map((q,i)=>{const b=buildBust(q,i);T3.scene.add(b.root,b.plinth,b.markers);return b});
  const ref=SV.refQ(P[0].seed+7),s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.01,10);
  s.add(new THREE.HemisphereLight(0xffffff,0x222222,0.9));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(1,1.5,2);s.add(dl);s.background=new THREE.Color(0xdcd4c4);
- const r=buildBust(ref,0,true);s.add(r);cam.position.set(0,0.3,1.25);cam.lookAt(0,0.27,0);const R=T3.renderer,sz=R.getSize(new THREE.Vector2());R.setSize(400,460,false);cam.aspect=400/460;cam.updateProjectionMatrix();R.render(s,cam);T3.photo=R.domElement.toDataURL('image/jpeg',0.85);R.setSize(sz.x,sz.y,false);
+ const r=buildBust(ref,0,true);s.add(r);cam.position.set(0,0.3,1.25);cam.lookAt(0,0.27,0);const R=T3.renderer,sz=R.getSize(new THREE.Vector2());R.setSize(400,460,false);cam.aspect=400/460;cam.updateProjectionMatrix();R.render(s,cam);T3.photo=R.domElement.toDataURL('image/jpeg',0.85);R.setSize(sz.x,sz.y,false);free3(r);
  T3.cam={t:new THREE.Vector3(0,1.15,0),dist:5.6,az:0,el:0.16};apply3View()}
 function panel3(q){let h='';if(tool==='xrf'){const v=q.notes.xrf;h+=v?`<div class="obs">${v.map(s=>`<div>${s}</div>`).join('')}</div>`:''}
  else if(tool==='weight')h+=`<button class="btn" id="weigh">Połóż na wadze</button>`;

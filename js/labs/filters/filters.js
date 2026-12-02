@@ -11,6 +11,7 @@ import { rigScene } from './scenes/rig.js';
 import { trainScene } from './scenes/train.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { disposeObject } from '../../render/dispose.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const SCENES = [shipScene('blyskawica'), shipScene('orzel'), rigScene, trainScene];
@@ -48,7 +49,7 @@ let current = null, model = null;
 
 function loadScene(id) {
   const sc = SCENES.find((s) => s.id === id) || SCENES[0];
-  if (model) { scene.remove(model.root); if (model.dispose) model.dispose(); }
+  if (model) { scene.remove(model.root); if (model.dispose) model.dispose(); disposeObject(model.root); }   // geometrie i materiały modelu sceny (tekstury — wspólne)
   stage.setSurface(sc.surface);
   model = sc.build(stage); current = sc; S.scene = sc.id;
   scene.add(model.root);

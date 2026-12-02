@@ -73,7 +73,7 @@ const travel = { a: 0, R: 4 };
 function load() {
   clearTimeout(rebuildTimer);   // a rebuild planned by a slider is done now (not once more 60 ms later)
   if (cre) cre.dispose();
-  if (helper) { scene.remove(helper); helper = null; }
+  if (helper) { scene.remove(helper); helper.dispose(); helper = null; }   // geometria i materiał pomocnika kości
   const def = LK.CREATURES.find((d) => d.id === state.id);
   cre = LK.build(state.id, state.params, { detail: 1 });
   stage.add(cre.group);

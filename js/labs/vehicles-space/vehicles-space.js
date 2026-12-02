@@ -362,7 +362,8 @@ shipSelect.addEventListener("change", () => { state.shipIndex = +shipSelect.valu
     tip.style.left = (e.clientX + 16) + "px"; tip.style.top = (e.clientY + 14) + "px";
   });
   toggle("btnInspect", "inspect", (on) => { if (!on) clear(); });
-  partTipClear = clear;                   // loadShip calls it: a rebuilt model's meshes are new
+  // loadShip calls it: a rebuilt model's meshes and materials are new — the lit copies of the old ones are freed
+  partTipClear = () => { clear(); for (const c of glow.values()) c.dispose(); glow.clear(); };
 }
 // Per-viewer conveniences, in this browser only (storage may be unavailable)
 const store = {
