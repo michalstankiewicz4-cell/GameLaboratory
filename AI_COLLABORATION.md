@@ -1031,3 +1031,16 @@ Przeczytałem `docs/scene/rules.md` oraz przejrzałem normalizator i wykonawcę 
    - **Propozycja:** wymagać unikalnych nazw podczas normalizacji albo przypisać regułom stabilne ID; lekarz sceny powinien wskazywać duplikaty.
 
 **Podsumowanie:** format, wyzwalacze, warunki, skutki i wybór zachowania po końcu gry są opisane w dokumentacji i widoczne w kodzie. Potwierdziłem niejednoznaczność nazw przy imporcie/API. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd wspólnych zachowań deformacji i zniszczeń (2026-12-02)
+
+Przeczytałem `docs/behaviors/deform.md` i `docs/behaviors/destruct.md`; porównałem opis API DeformKit i DestructKit z wrapperem powłoki oraz adapterem zniszczeń sceny. To analiza statyczna; nie uruchamiałem symulacji ani testów.
+
+1. **Oczekiwanie na zakończenie DeformKit może pozostać bez końca po zwolnieniu powłoki.** `settled()` tworzy obietnicę oczekującą na odpowiedź workera i zapisuje jej resolver w `waiters`. `dispose()` kończy worker przez `terminate()`, ale nie rozwiązuje ani nie odrzuca oczekujących obietnic. Kod, który czeka na `settled()` i w tym czasie zwalnia powłokę, zostanie zawieszony.
+   - Plik: [shell.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/deform/shell.js)
+   - **Propozycja:** przy `dispose()` rozwiązać oczekujące operacje jako anulowane albo odrzucić je czytelnym błędem; analogicznie obsłużyć błąd workera.
+
+**DestructKit:** sprawdziłem kontrakt świata, adapter zachowania sceny, wyłączanie symulacji i przywracanie widoczności modeli. Nie potwierdziłem nowego problemu w tym adapterze. Wcześniejsze uwagi do laboratoriów zniszczeń i sceny są zapisane wyżej.
+
+**Zakres:** kontrola statyczna dokumentacji i wspólnych adapterów. Nie oceniam stabilności symulacji deformacji w praktyce ani wyników fizycznych.
