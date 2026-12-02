@@ -570,3 +570,21 @@ Przeczytałem w całości `docs/labs/interiors.md` oraz przejrzałem stronę lab
    - **Propozycja:** czyścić stan gestu także na anulowaniu i utracie przechwycenia.
 
 **Podsumowanie:** znalazłem potencjalne przycięcia i zbędne alokacje przy regulowaniu parametrów pokoju oraz brak obsługi anulowania gestu kamery. Model pokoju udostępnia `dispose()`, a sterowanie WASD korzysta ze wspólnej orbity czyszczącej klawisze przy utracie fokusu. Nie stwierdziłem w tych ścieżkach innego pewnego błędu statycznego. Nie zmieniałem kodu.
+
+## Przegląd laboratorium roślin (2026-12-02)
+
+Przeczytałem w całości `docs/labs/plants.md` oraz przejrzałem stronę laboratorium, obsługę okazów i krajobrazu, PlantKit, ForestKit i reguły rozsiewania. To analiza statyczna; nie uruchamiałem opisanych w dokumentacji generatorów.
+
+1. **Materiały okazu nie są zwalniane przy ponownej budowie.** `buildSpecimen()` usuwa poprzednie meshe i zwalnia ich geometrię, ale przy tworzeniu okazu `plantMaterials()` za każdym razem buduje nowe materiały główne i materiały cieniowania. Nie są one zwalniane przed usunięciem referencji do meshów. Wielokrotna zmiana gatunku, ziarna lub detalu może więc kumulować zasoby materiałów po stronie GPU. Geometria płaszczyzny porównawczego impostora także nie jest zwalniana razem z jego materiałem.
+   - Pliki: [plants.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/plants/plants.js), [plantkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/plants/plantkit.js)
+   - **Propozycja:** przy przebudowie zwalniać materiały okazu i cieniowania oraz geometrię impostora, z uwzględnieniem współdzielonych tekstur gatunków.
+
+2. **Zapisy roślin i roślinności mogą zgłosić powodzenie po nieudanym zapisie.** `savePlant()` i `saveVeg()` ignorują wynik `saveAsset()`, ustawiają nazwę jako zapisaną i zwracają sukces; przy błędzie localStorage użytkownik/API dostaje fałszywe potwierdzenie.
+   - Pliki: [plants.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/plants/plants.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wynik zapisu i aktualizować nazwę/komunikat dopiero po powodzeniu.
+
+3. **Sterowanie krajobrazem może utknąć po utracie fokusu lub anulowaniu gestu.** Własny zestaw klawiszy WASD/QE/Shift usuwa klawisz tylko na `keyup`, bez czyszczenia na `blur`/ukryciu strony. Przeciąganie kamery kończy się tylko na `pointerup`; brak `pointercancel` i `lostpointercapture` może pozostawić kamerę w stanie przeciągania.
+   - Plik: [plants.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/plants/plants.js)
+   - **Propozycja:** czyścić zestaw klawiszy przy utracie fokusu i kończyć gest także przy anulowaniu oraz utracie przechwycenia.
+
+**Podsumowanie:** znalazłem ryzyko kumulowania materiałów GPU, fałszywego sukcesu zapisu assetów i utkniętego sterowania po przerwaniu wejścia. Przebudowa terenu zwalnia poprzednie tekstury terenu/biomów/lasu i zastępuje trawę, a ForestKit obsługuje przebudowę listy instancji; nie stwierdziłem tam pewnego błędu statycznego w sprawdzonych ścieżkach. Nie zmieniałem kodu.
