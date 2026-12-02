@@ -681,3 +681,13 @@ Przeczytałem w całości `docs/labs/human.md` oraz przejrzałem skrypt laborato
    - **Propozycja:** przed odłączeniem pomocnika zwolnić jego geometrię i materiał (lub materiały), tak jak w innych podglądach zarządzających własnymi obiektami.
 
 **Podsumowanie:** znalazłem jeden konkretny problem cyklu życia podglądu szkieletu. Zwykła przebudowa modelu człowieka wywołuje jego `dispose()`, a główna geometria twarzy i pomocnicza geometria podczas jej budowy są sprzątane. Nie zmieniałem kodu aplikacji.
+
+## Przegląd laboratorium przedmiotów bohatera (2026-12-02)
+
+Przeczytałem `docs/labs/gear.md` oraz przejrzałem stronę laboratorium, GearKit, VisionPass i używaną kamerę FreeCam. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+1. **Zapisane ustawienia nie są walidowane przed użyciem.** Stan jest tworzony przez zwykłe połączenie wartości domyślnych z całym obiektem z `localStorage`. Uszkodzony lub nieaktualny zapis z nieznanym `item` może doprowadzić do błędu podczas `tuneOf()` albo `makeItem()` i przerwać start laboratorium. Błędne wartości `mode`, `zoom`, `seed` lub `tune` również trafiają bez kontroli do sterowania i generowania jaskini.
+   - Plik: [gear.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/gear/gear.js)
+   - **Propozycja:** wczytywać tylko znane klucze i wartości z dozwolonych zakresów, np. przez wspólny helper `loadState()` z laboratorium współdzielonego.
+
+**Podsumowanie:** znalazłem ryzyko awarii po nieprawidłowym/starym stanie przeglądarki. Zmiana przedmiotu zwalnia model, materiały i mapy cieni, przebudowa jaskini wywołuje jej `dispose()`, a resize wizji zwalnia poprzedni render target. Nie zmieniałem kodu aplikacji.
