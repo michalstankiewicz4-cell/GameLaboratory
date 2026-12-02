@@ -951,3 +951,18 @@ Przeczytałem `docs/labs/transform.md` i `docs/tools/doctor.md`; przejrzałem st
    - **Propozycja:** uzupełnić listę źródeł w dokumentacji, aby odpowiadała temu, co doktor faktycznie bada.
 
 **Podsumowanie:** opis Transformatora zgadza się z głównymi przepływami LOD, zderzaczy, obrażeń i testu floty. Potwierdziłem brak zwalniania materiałów przy przebudowie obrysów i brak sprzątania gestu kamery po anulowaniu. Strona Doktora importuje więcej rodzin modeli niż wymienia dokumentacja. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd Kitcheck i importu danych OSM (2026-12-02)
+
+Przejrzałem opis narzędzi w `tools/kitcheck.html`, jego skrypt JS, generator `tools/city-osm.mjs` i wygenerowany moduł landmarków. Dokumentację kontroli komentarzy również odczytałem. To analiza statyczna; nie uruchamiałem generatora ani testów.
+
+1. **Kitcheck deklaruje kontrolę wszystkich laboratoriów, ale jego lista obejmuje tylko 11 stron.** Domyślna tablica `LABS` w `tools/kitcheck.js` zawiera pojazdy kosmiczne, ciała, układy, skalę, powierzchnię, budynki, pojazdy lądowe, muzykę, życie, człowieka i kreator. Pozostałe laboratoria z katalogu nie są ładowane, mimo że opis narzędzia mówi o sprawdzeniu „every lab”. Zielony wynik nie oznacza zatem, że wszystkie laboratoria nie zgłosiły błędów.
+   - Pliki: [kitcheck.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/kitcheck.js), [kitcheck.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/kitcheck.html)
+   - **Propozycja:** budować listę z katalogu laboratoriów albo jasno wyświetlać i opisać zakres sprawdzonych stron.
+
+2. **Generator OSM nie uwzględnia otworów obrysu przy wyborze części budynku.** `shapeOf()` zapisuje wewnętrzne pierścienie w `holes`, lecz filtr części sprawdza środek wyłącznie względem `mainShape.outer`. Część, której środek wypada w dziedzińcu będącym otworem obrysu, może zostać błędnie przypisana do głównego budynku.
+   - Plik: [city-osm.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/city-osm.mjs)
+   - **Propozycja:** uznawać punkt za należący do budynku tylko wtedy, gdy jest wewnątrz zewnętrznego pierścienia i poza wszystkimi otworami.
+
+**Podsumowanie:** Kitcheck porównuje modele z wzorcem i ładuje laboratoria z ukrytych ramek; zauważyłem, że lista tych stron nie pokrywa całego katalogu. Generator OSM zapisuje dane jako moduł JS bez pobierania w czasie gry, zgodnie z opisem, ale selekcja części pomija otwory obrysów. Nie zmieniałem kodu aplikacji.
