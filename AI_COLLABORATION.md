@@ -11,6 +11,87 @@ Nad problemami w projekcie Tornado.io pracują wspólnie Claude i ChatGPT.
 Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinny wynikać z decyzji użytkownika.
 
 
+# Spis treści
+
+- [Analiza przyczyn błędów i projekt Doktora jakości](#analiza-przyczyn-błędów-i-projekt-doktora-jakości)
+  - [Zakres i sposób czytania statystyk](#zakres-i-sposób-czytania-statystyk)
+  - [Powtarzające się rodziny błędów](#powtarzające-się-rodziny-błędów)
+  - [Rzadsze, konkretne przypadki](#rzadsze-konkretne-przypadki)
+  - [Propozycja Doktora jakości w JavaScript](#propozycja-doktora-jakości-w-javascript)
+  - [Zapobieganie w codziennym rozwoju](#zapobieganie-w-codziennym-rozwoju)
+  - [Etapy budowy](#etapy-budowy)
+
+## Analiza przyczyn błędów i projekt Doktora jakości
+
+Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawek już opisanych w tym pliku. Nie wykonywałem ponownego przeglądu kodu. Celem jest wskazanie wspólnych przyczyn, zapobiegania i zakresu przyszłego skryptu, który mógłby szukać regresji.
+
+### Zakres i sposób czytania statystyk
+
+W zapisanych przeglądach jest 123 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+
+Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
+
+| Rodzina wzmianek | Wpisy w obecnym raporcie (w przybliżeniu) | Wspólny wzorzec |
+|---|---:|---|
+| Przerwane gesty, klawisze i utrata fokusu | 23 | Stan wejścia jest czyszczony tylko przy zwykłym `pointerup` / `keyup` |
+| Walidacja wejścia, importu, zapisu stanu i API | 22 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
+| Geometria, materiały i inne zasoby renderera | 21 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
+| Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 20 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
+| Zapis zgłasza sukces mimo niepowodzenia | 14 | Wynik `saveAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
+| Rozjazd dokumentacji, raportu lub zakresu narzędzia | 8 | Opis, licznik albo lista kontroli nie odpowiada faktycznemu zakresowi |
+
+To kategoryzacja po treści punktów; grupy nakładają się. Przykładowo brak obsługi anulowania gestu w kilku stronach to wiele miejsc do naprawy, ale jeden powtarzalny rodzaj błędu. Statystykę warto prowadzić oddzielnie dla **liczby wystąpień**, **liczby różnych reguł** i **liczby laboratoriów, których dotyczyły**.
+
+### Powtarzające się rodziny błędów
+
+| Przyczyna | Przykłady już opisane | Jak zapobiegać | Co powinien sprawdzać doktor |
+|---|---|---|---|
+| **Niepełne zakończenie wejścia** | Gest kamery lub przeciąganie pozostaje aktywne po anulowaniu; wciśnięty klawisz zostaje po utracie fokusu; Warsztat nie dostaje sygnału anulowania. | Wspólny pomocnik gestu z jedną ścieżką kończenia dla `pointerup`, `pointercancel`, `lostpointercapture`; zerowanie klawiszy po `blur` i ukryciu strony. Każda nowa interakcja powinna deklarować sprzątanie. | Statycznie wykrywać gest rozpoczęty na `pointerdown` bez obsługi anulowania; w przeglądarce zasymulować anulowanie i utratę fokusu, a potem sprawdzić, czy stan i sterowanie wróciły do spoczynku. |
+| **Brak walidacji na granicy danych** | Niepoprawny `localStorage`, JSON, parametry API, brakujące ID, powtórzone ID/nazwy, nieobsługiwana wersja sceny, `NaN` i zbyt duże wymiary. | Jeden normalizator/schemat dla każdej domeny, używany przy imporcie, odczycie, API i przed budową. Sprawdzać typ, zakres, skończoność liczb, liczbę elementów, limity pamięci, unikalność i wersję. Odrzucać wadliwy nowy stan przed zastąpieniem poprawnego. | Generować przypadki: złe typy, granice, `NaN`/nieskończoność, puste i nadmierne tablice, powtórzone ID, starszą i przyszłą wersję. Oczekiwać czytelnego błędu albo bezpiecznej wartości domyślnej, nigdy częściowo uszkodzonej sceny. |
+| **Brak reakcji na wynik zapisu** | UI zasobów, dźwięku, roślin, jaskiń, budynków i drzewek pokazuje „Saved”, choć magazyn może odmówić zapisu; analogicznie awaryjne kopiowanie może potwierdzić niepowodzenie. | Ujednolicić kontrakt: zapis zwraca jednoznaczny wynik; stan aktywnego zasobu i komunikat „zapisano” zmieniają się dopiero po sukcesie. Obsłużyć pełny lub niedostępny magazyn. | Wstrzyknąć magazyn, który zwraca `false` albo rzuca wyjątek. Sprawdzić wynik API, treść komunikatu i to, że poprzedni aktywny zasób pozostaje wybrany. Wyszukiwać miejsca, które ignorują wynik zapisu. |
+| **Nieokreślona własność zasobów GPU** | Geometrie, materiały, tekstury, klony podświetleń, linie wymiarowe i cache pozostają po przebudowie, usunięciu lub zmianie modelu. | Każdy właściciel powinien wiedzieć, które zasoby utworzył, które współdzieli i kto je zwalnia. Stosować jawne `dispose()` dla obiektu/instancji i wywoływać je przed zastąpieniem; nie zwalniać zasobów współdzielonych. Ograniczać lub czyścić cache. | W cyklu „utwórz → przebuduj → usuń” śledzić własne zasoby, liczbę obiektów renderera i czy po sprzątaniu spada do poziomu bazowego. Dla materiałów i tekstur sprawdzać również ścieżki współdzielenia. |
+| **Praca asynchroniczna nie ma właściciela ani anulowania** | Starsze ładowanie terenu/przedmiotu/świata nadpisuje nowszy wybór; timer brzegu przebudowuje wybrany już ocean; lądowanie działa dalej po zmianie świata; worker lub dialog czeka bez końca po zamknięciu. | Nadać każdemu żądaniu identyfikator generacji albo `AbortController`; po każdym `await` sprawdzać, czy wynik nadal należy do aktualnego wyboru. `dispose()`/zamknięcie powinno kończyć obietnice, timery, listenery i pętle. | Uruchomić dwa żądania w odwrotnej kolejności zakończenia; zmienić wybór, zamknąć widok albo usunąć obiekt podczas oczekiwania. Sprawdzić, że wynik starego zadania nie zmienia stanu, a wszystkie obietnice kończą się sukcesem, anulowaniem albo błędem. |
+| **Brak jednego kontraktu źródła prawdy** | Uchwyt skali pokazuje zmianę, której format sceny nie zapisuje; zapisane ustawienia nie odtwarzają Warsztatu; import albo API pomijają dane; UI pogody nie odzwierciedla całego wczytanego stanu. | Opisać jeden schemat i kierunek synchronizacji: dane → walidacja → stan → UI/świat. Wczytanie powinno aktualizować wszystkie kontrolki, a UI nie powinno pozwalać na operację, której format nie potrafi zapisać. | Test round-trip: stan → zapis/eksport → wczytanie → porównanie pól i UI. Dodać sprawdzenia dla każdej publicznej metody API oraz pól sceny. |
+| **Ciche pomijanie albo zbyt wąski zakres kontroli** | Nieznane znaki promptu znikają; nadmiarowe kolory pikseli stają się przezroczyste; otwory OSM są ignorowane; mieszana siatka materiałów i część laboratoriów wypadają z kontroli; filtr lub licznik doktora daje mylący wynik. | Przy utracie danych przerwać operację z komunikatem lub jawnie wskazać utracone elementy. Narzędzia powinny pokazywać, co sprawdziły, co pominęły i dlaczego. | Wprowadzać dane tuż poza limitem/zakresem, sprawdzać liczbę wejścia i wyjścia, raportować `checked/skipped/failed` oraz przyczynę pominięcia. Sprawdzać, czy wszystkie strony z katalogu są ujęte. |
+| **Błąd logiki lub geometrii specyficzny dla domeny** | Skala osiowa i normalne ścian, pochylenie „V zamiast A”, podpora niełącząca elementów, niewłaściwe otwory OSM, koszt/poziomy niezgodne z postępem. | Dla każdej reguły opisać niezmiennik i dodać mały, kontrolowany przypadek wzorcowy z oczekiwanym wynikiem. Nie polegać wyłącznie na tym, że scenę da się zbudować lub że nie ma wyjątku. | Uruchamiać istniejące testy domenowe na fixtures o znanej geometrii i danych granicznych. Dla wyglądu raportować podejrzane przypadki i generować zrzut do przeglądu człowieka, zamiast uznawać sam brak wyjątku za dowód poprawności. |
+| **Rozjazd dokumentacji, skryptów i zakresu** | Nieaktualne ścieżki i wartości jakości, lista źródeł doktora niepełna, niezgodność zasad CSP/kolejności skryptów, deklaracja „wszystkie laboratoria” przy częściowej liście. | Tam, gdzie to możliwe, generować dokumentację z rejestrów i stałych. Pozostałe wartości/ścieżki utrzymywać w jednym miejscu i poddawać automatycznej kontroli. | Sprawdzać istnienie linkowanych plików, porównywać listy katalogów z listami narzędzi, kontrolować kolejność skryptów i reguły stylów, porównywać opisane presety z eksportowanymi wartościami. |
+
+### Rzadsze, konkretne przypadki
+
+Raport zawiera też błędy jednostkowe, których nie warto wciskać na siłę do ogólnej reguły: brak wycięcia otworu w generatorze OSM, znikające znaki spoza słownika BPE, limit znaków w eksporcie Pixel Studio, błędny czas demonstracji budynku, fałszywe potwierdzenie kopiowania, niezgodność sposobu pochylenia modelu, pominięcie skali rodzica w ocenie cienia oraz konkretny błąd etykiety styków. Dla takich przypadków doktor potrzebuje małego testu regresyjnego dla danego kontraktu. „Jednorazowy” oznacza tu, że w tym raporcie wystąpił w jednym miejscu; nie dowodzi, że nie może powtórzyć się gdzie indziej.
+
+### Propozycja Doktora jakości w JavaScript
+
+Proponuję narzędzie `tools/doctor/` napisane w JavaScript, z jednym uruchamiaczem ESM i regułami podzielonymi na moduły. Docelowo może zastąpić lub przenieść potrzebne zadania obecnego uruchamiacza Pythona, tak by cały doktor i jego automatyzacja pozostały w JS.
+
+1. **Kontrola statyczna:** składnia modułów JS; odnośniki do nieistniejących plików; zgodność list laboratoriów i źródeł; podejrzane zapisy zasobów bez obsługi wyniku; brak pary sprzątającej dla rozpoczętych gestów; kontrola schematów i duplikatów danych.
+2. **Kontrola w przeglądarce:** uruchomienie każdej strony z katalogu, zbieranie wyjątków, błędów konsoli i nieudanych żądań; kontrolowane przełączanie trybów, importów, zapisów i przebudów; raportowanie stron, których nie udało się uruchomić.
+3. **Reguły domenowe:** użycie istniejącego doktora modeli i lekarza sceny jako reguł, a następnie testy dla dźwięku, zasobów, API, UI i eksportów. Każda reguła powinna mieć osobną próbkę poprawną i wadliwą, żeby potwierdzić, że umie wykryć błąd oraz nie zgłasza go w poprawnym przypadku.
+4. **Raport:** zapisywać JSON dla automatyzacji i czytelne podsumowanie Markdown. Każdy wpis ma: stabilne `ruleId`, kategorię, poziom, plik/obszar, laboratorium, dowód, status `error/warning/info/skipped`, powód pominięcia oraz identyfikator przypadku testowego.
+5. **Statystyka historii:** dla każdej reguły zapisywać pierwsze wykrycie, ostatnie wykrycie, liczbę powtórzeń, liczbę laboratoriów i status po kolejnym przebiegu. Grupować duplikaty po `ruleId` i znormalizowanym miejscu; osobno liczyć wiele wystąpień jednego wzorca i różne przyczyny.
+6. **Kody zakończenia:** `0` — zakres sprawdzony i brak błędów; `1` — potwierdzone błędy; `2` — kontrola niepełna, filtr pusty albo część stron pominięta. Zielony wynik nie może oznaczać „nic nie sprawdzono”.
+
+Zrzut ekranu ani statyczne sprawdzenie tekstu nie potwierdzi poprawności każdego modelu 3D, fizyki czy wyglądu. Doktor powinien jawnie rozdzielać automatycznie potwierdzone błędy, ostrzeżenia heurystyczne i obszary wymagające oceny człowieka.
+
+### Zapobieganie w codziennym rozwoju
+
+- Współdzielone małe narzędzia dla walidacji stanu, zapisu zasobów, kończenia gestów, anulowania zadań asynchronicznych i sprzątania zasobów — tak, by laboratoria nie implementowały tych samych kontraktów na różne sposoby.
+- Każdy zgłoszony błąd dostaje trwały identyfikator reguły lub testu, przypadek, który wcześniej zawodził, i kryterium naprawy. Po poprawce przypadek zostaje w doktorze jako test regresyjny.
+- Dane z importu, API i magazynu lokalnego są traktowane jako nieufne. Walidacja musi się odbyć przed zmianą aktywnego stanu, a błąd powinien wyjaśniać, które pole odrzucono.
+- Każdy komponent, który tworzy geometrię, materiał, teksturę, timer, listener, worker lub pętlę, dokumentuje właściciela i sposób zakończenia. Cykl utwórz/przebuduj/usuń ma wracać do poziomu bazowego zasobów.
+- Komunikaty powodzenia pojawiają się dopiero po potwierdzonym powodzeniu operacji. Ta sama reguła dotyczy zapisu, eksportu, kopiowania, importu i budowania.
+- Dokumentacja opisująca wartości, ścieżki lub zakres narzędzi powinna być porównywana automatycznie z jednym źródłem danych albo generowana z niego.
+
+### Etapy budowy
+
+1. Uzgodnić słownik kategorii i identyfikatory reguł; przepisać istniejące punkty raportu jako rekordy: `powtarzalny wzorzec`, `jednostkowy przypadek`, `naprawiony`, `otwarty`, `propozycja` lub `ograniczenie`.
+2. Dodać JavaScriptowy zbieracz raportu, kontrolę pustego zakresu, wykrywanie błędów przeglądarki i statystyki per reguła/laboratorium.
+3. Dodać testowe przypadki regresji dla najczęstszych rodzin: przerwane wejście, wadliwe dane, nieudany zapis, wyścig asynchroniczny i sprzątanie zasobów.
+4. Stopniowo dopisywać testy domenowe i kontrole dokumentacji; nie uznawać strony za sprawdzoną, jeśli jej uruchomienie albo część kontroli została pominięta.
+5. Po każdym przebiegu porównywać historię: nowe, powracające, nieobecne w pełnym sprawdzonym zakresie i nieweryfikowalne. „Nieobecne” nie oznacza automatycznie „naprawione”, jeśli dana reguła nie została uruchomiona.
+
+Ten plan jest analizą raportu i propozycją kolejnych prac, a nie wdrożeniem Doktora ani ponowną kontrolą kodu.
+
 ## Przegląd doktora modeli (2026-11-25)
 
 Przegląd statyczny `tools/doctor/modeldoctor.js`, strony doktora, skryptu bez okna i aktualnego pliku wzorcowego. Nie uruchamiano doktora ponownie. Dokumentacja opisuje jeden wspólny doktor, a stanowisko testowe ma sprawdzać wszystkie 14 rodzajów kontroli; `doctor.py` porównuje też wyniki 85 modeli z `doctor.golden.json`.
