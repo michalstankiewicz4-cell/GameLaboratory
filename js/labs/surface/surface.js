@@ -39,6 +39,7 @@ function loadSystem(id) {
 }
 function loadWorld(i) {
   const w = state.worlds[i];
+  landSeq++;   // rozpoczęte lądowanie na poprzednim świecie przestaje się liczyć
   if (state.mode !== "orbit") backToOrbit(true);
   state.ref = w.ref; state.values = w.values || {}; state.key = state.sysId + ":" + i;
   state.sky = SK.skyOf(state.sys || loneSystem(w.ref), w.path);
@@ -72,7 +73,7 @@ function loadGlobe() {
   orbit.scene.add(globe.group);
   globe.surfaceRoot.add(pin, baseMark);
   pin.visible = false;
-  state.pick = null;
+  state.pick = null; $("btnLand").disabled = true;   // nowa planeta: miejsce lądowania jeszcze niewybrane
   const R = state.groundR = G.groundRadiusM();
   $("pRows").textContent = "";
   [["Radius on the ground", (R / 1000).toFixed(1) + " km"], ["Around it", (2 * Math.PI * R / 1000).toFixed(0) + " km"]].forEach(([k, v]) => $("pRows").appendChild(row(k, v)));
@@ -163,18 +164,22 @@ function enterGround(dir, from) {
 // transitions: land, take off, hop
 // =====================================================================
 const fade = (on) => { $("fade").style.background = G.sky.air > 0.2 && lightNow.day > 0.5 ? "#e9eefa" : "#000"; $("fade").style.opacity = on ? 1 : 0; };
+// numer przejścia: zmiana świata w trakcie lądowania (loadWorld) unieważnia rozpoczęte przejście
+let landSeq = 0;
 function land(dir) {
+  const my = ++landSeq;
   state.mode = "transit";
   const targ = globe.surfaceRoot.localToWorld(dir.clone().multiplyScalar(1.3));
   const start = orbit.camera.position.clone(), t0 = performance.now();
   oc.enabled = false;
   (function step() {
+    if (my !== landSeq) return;
     const k = Math.min(1, (performance.now() - t0) / 1600), e = k * k * (3 - 2 * k);
     orbit.camera.position.lerpVectors(start, targ, e);
     orbit.camera.lookAt(globe.surfaceRoot.localToWorld(dir.clone()));
     if (k < 1) return requestAnimationFrame(step);
     $("fade").style.background = "#000"; $("fade").style.opacity = 1;
-    setTimeout(() => { enterGround(dir, "air"); setTimeout(() => fade(false), 120); }, 480);
+    setTimeout(() => { if (my !== landSeq) { fade(false); return; } enterGround(dir, "air"); setTimeout(() => fade(false), 120); }, 480);
   })();
 }
 function backToOrbit(now) {

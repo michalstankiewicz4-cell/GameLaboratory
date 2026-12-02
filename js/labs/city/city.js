@@ -46,13 +46,15 @@ stage.setSurface('land', 0);
 
 /* ---------------- budynek ---------------- */
 let near = null, far = null, shown = null, lastFacade = '', radius = 20, center = new THREE.Vector3();
-let busy = false, again = false;
+// przebudowa w toku: kolejne żądanie czeka (again), a jego obietnica kończy się dopiero po przebudowie najnowszej
+// specyfikacji (CityApi.make czyta wtedy statystyki tego, o co prosił)
+let busy = false, again = false, waiting = [];
 function dropBuilds() {
   for (const b of [near, far]) if (b) { scene.remove(b.group); b.dispose(); }
   near = far = shown = null;
 }
 async function rebuild() {
-  if (busy) { again = true; return; }
+  if (busy) { again = true; return new Promise((r) => waiting.push(r)); }
   busy = true;
   try {
     const fk = facadeKey(spec) + '|' + L.ppm;
@@ -74,7 +76,9 @@ async function rebuild() {
     $('jsonText').value = JSON.stringify(spec, null, 1);
     L.spec = spec; save();
   } catch (e) { status('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); }
-  busy = false; if (again) { again = false; rebuild(); }
+  busy = false;
+  if (again) { again = false; return rebuild(); }
+  const done = waiting; waiting = []; done.forEach((r) => r());
 }
 let timer = 0; const soon = (ms = 220) => { clearTimeout(timer); timer = setTimeout(rebuild, ms); };
 

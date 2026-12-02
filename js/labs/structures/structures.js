@@ -212,7 +212,7 @@ function fillParams(P, own) {
 for (const id of STRUCTURE_IDS) $('structure').append(el('option', { value: id, textContent: structureInfo(id).name }));
 for (const t of ['Piers and jetties (soon)', 'Harbours (soon)', 'Lighthouses (soon)']) $('structure').append(el('option', { textContent: t, disabled: true }));
 { const og = el('optgroup', { label: 'Junkyard (on land)' }); JUNK_STRUCT.forEach((m) => og.append(el('option', { value: 'junk:' + m.id, textContent: m.name }))); $('structure').append(og); }
-$('structure').value = S.id; $('structure').onchange = () => { S.id = $('structure').value; rebuild(); save(); };
+$('structure').value = S.id; $('structure').onchange = () => { clearTimeout(paramTimer); S.id = $('structure').value; rebuild(); save(); };   // czekająca przebudowa po suwaku odpada
 for (const [k, w] of Object.entries(WEATHER)) $('weather').append(el('option', { value: k, textContent: w.label }));
 $('weather').value = S.weather; $('weather').onchange = () => { wxNow = null; S.weather = $('weather').value; updateSky(); save(); };
 attachWeatherCycle({ select: $('weather'), apply: (p) => { wxNow = p; updateSky(); }, every: 0.5 });

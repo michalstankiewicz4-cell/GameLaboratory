@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Laboratoria — 2026-12-02 (przegląd GPT: wyścigi i opóźnione zadania)
+
+Pojazdy lądowe 1.25.8, powierzchnia 1.4.8, woda 1.5.7, budowle 1.7.6, miasto 1.3.16.
+
+### Poprawki
+- Pojazdy lądowe: szybka zmiana gruntu (teren z laboratorium lądu ↔ zwykły) — starsze ładowanie odpada po każdym etapie,
+  nie nadpisuje nowszego wyboru i nie sięga do świata, którego już nie ma.
+- Powierzchnia: zmiana świata w trakcie lądowania unieważnia przejście (bez wejścia na powierzchnię starego celu);
+  po zmianie planety przycisk „Land here” znów jest wyłączony.
+- Woda: wybór akwenu bez brzegów odwołuje czekającą budowę kanału; budowa sprawdza, czy jej kanał jest nadal wybrany.
+- Budowle: zmiana konstrukcji odwołuje czekającą przebudowę po suwaku.
+- Miasto: `CityApi.make()` (i każda przebudowa w kolejce) kończy się po zbudowaniu najnowszej specyfikacji.
+
 ## Program 0.143.2 · laboratoria — 2026-12-02 (przegląd GPT: zwalnianie zasobów karty graficznej)
 
 Wersje laboratoriów +0.0.1: pojazdy (kosmos, woda, ląd), filtry, rośliny, skały, przedmioty, mechanika, człowiek, życie,

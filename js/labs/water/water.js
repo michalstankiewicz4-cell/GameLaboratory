@@ -113,14 +113,16 @@ function applyVariant(id) {
 function shore(v, p) {
   const body = WATER_BODIES[p.body] || WATER_BODIES.ocean;
   if (!body.banks) {
+    clearTimeout(v.bankTimer); v.bankWant = '';   // otwarty ocean: czekająca budowa brzegów odpada
     if (v.terrain) { v.terrain.group.visible = false; v.bankKey = ''; }
     setLand(v.u, OPEN, openTex); return;
   }
   const opt = { width: p.width, wall: p.wall, steep: p.steep, depth: p.depth, meander: p.meander, seed: 7 }, key = JSON.stringify(opt);
   if (key === v.bankKey) { if (v.terrain) v.terrain.group.visible = true; return; }
-  clearTimeout(v.bankTimer);
+  clearTimeout(v.bankTimer); v.bankWant = key;
   v.bankTimer = setTimeout(() => window.LabLoad.run('Shaping the banks…', async (step) => {   // a second or so: the loading card
     await step('The channel and its banks', 0.2);
+    if (v.bankWant !== key) return;   // w czasie czekania wybrano inny kanał albo otwarty ocean
     const T = generateWaterway(opt), tex = heightTexture(T);
     if (v.tex) v.tex.dispose();
     v.T = T; v.tex = tex; v.bankKey = key;

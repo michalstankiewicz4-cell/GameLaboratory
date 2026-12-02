@@ -389,18 +389,21 @@ function startSpot(T) {
   }
   return [T.size / 2, T.size / 2];
 }
+// numer żądania: po każdym await sprawdzane, czy użytkownik nie wybrał już innego gruntu (starsze żądanie odpada)
+let groundSeq = 0;
 async function setGround(src, step = async () => {}) {
+  const my = ++groundSeq, stale = () => my !== groundSeq;
   if (src === "lab") {
     const S = landLabSaved();
-    await step("Heightmap, rivers, water regions and biomes", 0.05);
+    await step("Heightmap, rivers, water regions and biomes", 0.05); if (stale()) return;
     stage.setLand({ map: S.map, water: S.water });
-    await step("The sea and the weather", 0.85);
+    await step("The sea and the weather", 0.85); if (stale()) return;
     // the sea from the weather's wind, as in the land lab (land.js seaFor)
     const U = Math.max(2, (WEATHER[S.sky.weather] || WEATHER.fair).wind ?? 6), lk = LOOKS.atlantic;
     stage.setSea({ Hs: Math.min(5, 0.0246 * U * U), Lp: Math.min(160, Math.max(12, 0.83 * U * U)), chop: 0.45, spread: 35, n: 12, dir: 50, ...lk, crest: Math.min(1, lk.crest + U * 0.012) });
     stage.WU.uWetOn.value = 0;
     world = { T: stage.land, sky: S.sky };
-    await step("A place to start, by the water", 0.92);
+    await step("A place to start, by the water", 0.92); if (stale() || !world) return;
     [home.x, home.z] = startSpot(world.T);
   } else {
     world = null; stage.setLand(null); home.x = home.z = 0;
