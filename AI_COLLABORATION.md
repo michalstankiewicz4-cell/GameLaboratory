@@ -811,3 +811,23 @@ Przeczytałem `docs/labs/building-materials.md` oraz przejrzałem stronę labora
    - **Propozycja:** wspólnym sprzątaniem kończyć gest także po anulowaniu lub utracie przechwycenia.
 
 **Podsumowanie:** normalna obsługa przez interfejs sprawdza warunki ustawiania cegieł, a BuildKit wspólnie obsługuje laboratorium i prefabrykat sceny. Potwierdziłem lukę walidacji API, brak zwalniania zasobów przy rozroście tynkowanego lica oraz brak obsługi anulowania gestu. Nie zmieniałem kodu aplikacji.
+
+## Przegląd Pixel Studio (2026-12-02)
+
+Przeczytałem `docs/labs/pixel/README.md` oraz przejrzałem stronę, edytor, format tekstowy sprite’ów, ustawienia, Pixel Doctor i eksport GIF. To analiza statyczna; nie uruchamiałem opisanych w README kontroli ani testów.
+
+1. **Import tekstowy nie sprawdza wymiarów ani układu klatek.** `fromText()` od razu tworzy `PixelImage(t.w, t.h)` i iteruje po `t.frames` oraz wierszach bez kontroli limitu 4–256 px, liczby klatek, długości wierszy i palety. Wklejony JSON może więc zażądać bardzo dużej alokacji, a niepoprawne dane przejdą jako niepełny obraz albo przerwą import.
+   - Plik: [pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/pixel/pixel.js)
+   - **Propozycja:** sprawdzić strukturę i limity przed tworzeniem obrazów oraz pokazać błąd bez zmiany bieżącego rysunku.
+
+2. **Eksport rysunku do tekstu po cichu usuwa piksele przy zbyt dużej liczbie kolorów.** `toText()` ma skończony alfabet znaków i buduje mapę tylko dla pierwszych kolorów. Piksele w pozostałych barwach dostają znak `.`, czyli stają się przezroczyste. Edytor pozwala dodawać kolory bez limitu, a dokumentacja nie opisuje ograniczenia formatu.
+   - Plik: [pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/pixel/pixel.js)
+   - **Propozycja:** wykryć przekroczenie limitu i przerwać eksport z komunikatem albo rozszerzyć format zapisu.
+
+3. **Zapisane i wklejane ustawienia trafiają do stanu bez walidacji.** Stan z localStorage jest scalany z domyślnym obiektem wprost, a „Apply pasted settings” przypisuje cały JSON do `S` i przeładowuje stronę. Nieprawidłowe `w`, `h`, tryb, generator lub parametry mogą dać wyjątek podczas renderowania albo nieoczekiwany rozmiar alokacji.
+   - Plik: [pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/pixel/pixel.js)
+   - **Propozycja:** użyć schematu znanych kluczy i dozwolonych wartości przed zapisem oraz przed ponownym uruchomieniem.
+
+**Podsumowanie:** README opisuje cztery tryby, wspólny potok, lekarza obrazu i format wymiany; ich główne wejścia i ścieżki eksportu są podłączone. Potwierdziłem utratę danych przy eksporcie tekstowym o zbyt wielu barwach oraz brak walidacji importu i ustawień. Nie zmieniałem kodu aplikacji.
+
+**Uwaga po weryfikacji:** wstępne podejrzenie, że naprawy Pixel Doctor psują cofanie, nie potwierdziło się. Funkcje naprawy zwracają kopie obrazów, więc poprzednia klatka pozostaje dostępna w historii.
