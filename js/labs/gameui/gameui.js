@@ -105,7 +105,7 @@ $('winSel').onchange = () => { const d = clone(ui.def); d.win = $('winSel').valu
 $('loseSel').onchange = () => { const d = clone(ui.def); d.lose = $('loseSel').value; apply(d); };
 $('defSave').onclick = () => {
   const n = $('defName').value.trim(); if (!n) { status('Give the UI a name first.'); return; }
-  const d = clone(ui.def); d.name = n; saveAsset('ui', n, d); L.src = 'asset:' + n; save(); fillDefSel(); status(`Saved: ${n} (asset "ui").`);
+  const d = clone(ui.def); d.name = n; if (!saveAsset('ui', n, d)) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.src = 'asset:' + n; save(); fillDefSel(); status(`Saved: ${n} (asset "ui").`);
 };
 $('defDel').onclick = () => { if (!L.src.startsWith('asset:')) { status('A sample cannot be deleted.'); return; } removeAsset('ui', L.src.slice(6)); L.src = 'sample:command'; save(); fillDefSel(); $('defSel').onchange(); };
 HUD_TYPES.forEach((t) => $('hudType').append(new Option(t, t)));
@@ -177,7 +177,7 @@ $('ctlPreview').onchange = () => ctl.show($('ctlPreview').checked);
 if (L.controls) ctl.show(true);
 $('skinSave').onclick = () => {
   const n = $('skinName').value.trim(); if (!n) { status('Give the skin a name first.'); return; }
-  const s = curSkin(), r = resolveSkin(s); saveAsset('uiskin', n, { base: s.base, tokens: r.tokens, sounds: r.sounds }); ui.skin({ base: s.base, tokens: r.tokens, sounds: r.sounds, name: n });
+  const s = curSkin(), r = resolveSkin(s); if (!saveAsset('uiskin', n, { base: s.base, tokens: r.tokens, sounds: r.sounds })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } ui.skin({ base: s.base, tokens: r.tokens, sounds: r.sounds, name: n });
   fillSkinSel(); status(`Skin saved: ${n} (asset "uiskin").`);
 };
 

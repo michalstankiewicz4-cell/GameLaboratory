@@ -201,7 +201,7 @@ function fillSaved(cur) {
 }
 $("btnSaveMus").addEventListener("click", () => {
   const n = $("musName").value.trim(); if (!n) { $("musMsg").textContent = "Give it a name first."; return; }
-  saveAsset("music", n, { label: n, params: JSON.parse(JSON.stringify(P)) }); fillSaved(n); $("musMsg").textContent = `Saved: ${n} (asset "music").`;
+  if (!saveAsset("music", n, { label: n, params: JSON.parse(JSON.stringify(P)) })) { $("musMsg").textContent = "Not saved: the browser did not let me save (storage full or blocked)."; return; } fillSaved(n); $("musMsg").textContent = `Saved: ${n} (asset "music").`;
 });
 $("musSaved").addEventListener("change", () => {
   const a = getAsset("music", $("musSaved").value); if (!a) return;

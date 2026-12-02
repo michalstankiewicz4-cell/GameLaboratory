@@ -101,7 +101,9 @@ $('profile').onchange = () => { if ($('profile').value) useProfile($('profile').
 $('profSave').onclick = () => {
   const name = $('profName').value.trim();
   if (!name) { $('profNote').textContent = 'Give the profile a name first.'; $('profName').focus(); return; }
-  const had = !!profiles[name]; saveAsset('look', name, S.look); readLooks();
+  const had = !!profiles[name];
+  if (!saveAsset('look', name, S.look)) { $('profNote').textContent = 'Not saved: the browser did not let me save (storage full or blocked).'; return; }
+  readLooks();
   S.preset = 'profile'; S.profile = name; save(); fillProfiles(); markPreset();
   $('profNote').textContent = had ? `Profile “${name}” updated.` : `Profile “${name}” saved — pick it in the bar.`;
 };

@@ -558,13 +558,13 @@ function fillSaved() {
 }
 function saveSystem(n) {
   n = String(n || "").trim(); if (!n) throw new Error("give the system a name");
-  saveAsset("system", n, JSON.parse(JSON.stringify(state.system))); fillSaved(); $("sysSaved").value = n; return n;
+  if (!saveAsset("system", n, JSON.parse(JSON.stringify(state.system)))) throw new Error("the browser did not let me save"); fillSaved(); $("sysSaved").value = n; return n;
 }
 function loadSystem(n) {
   const a = getAsset("system", n); if (!a || !Array.isArray(a.centers)) throw new Error(`no saved system "${n}"`);
   preset.value = ""; $("sysSaveName").value = n; load(JSON.parse(JSON.stringify(a))); return a;
 }
-$("sysSave").addEventListener("click", () => { try { const n = saveSystem($("sysSaveName").value); $("sysSaveNote").textContent = `Saved "${n}": in the scene editor, a Star system object (Celestial bodies) picks it.`; } catch (e) { $("sysSaveNote").textContent = "Give the system a name first."; } });
+$("sysSave").addEventListener("click", () => { try { const n = saveSystem($("sysSaveName").value); $("sysSaveNote").textContent = `Saved "${n}": in the scene editor, a Star system object (Celestial bodies) picks it.`; } catch (e) { $("sysSaveNote").textContent = e.message; } });
 $("sysSaved").addEventListener("change", () => { const n = $("sysSaved").value; if (n) loadSystem(n); });
 $("sysDel").addEventListener("click", () => { const n = $("sysSaved").value; if (!n) return; removeAsset("system", n); fillSaved(); $("sysSaveNote").textContent = `Deleted "${n}".`; });
 onAssetsChange(fillSaved); fillSaved();

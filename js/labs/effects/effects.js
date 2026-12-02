@@ -142,14 +142,14 @@ function fillSaved() {
 }
 function saveFx(n) {
   n = String(n || '').trim(); if (!n) throw new Error('give the effect a name');
-  saveAsset('effect', n, { kind: L.kind, scale: L.scale, values: clone(L.values[L.kind]) }); L.savedAs = n; save(); fillSaved(); return n;
+  if (!saveAsset('effect', n, { kind: L.kind, scale: L.scale, values: clone(L.values[L.kind]) })) throw new Error('the browser did not let me save'); L.savedAs = n; save(); fillSaved(); return n;
 }
 function loadFx(n) {
   const a = getAsset('effect', n); if (!a || !FX_KINDS[a.kind]) throw new Error(`no saved effect "${n}"`);
   L.kind = a.kind; L.scale = +a.scale || 1; L.values[a.kind] = clone({ ...FX_DEFAULTS[a.kind], ...(a.values || {}) }); L.savedAs = n; $('saveName').value = n;
   save(); showAll(); remake(); demo(L.kind); return a;
 }
-$('saveFx').onclick = () => { try { status(`Saved: ${saveFx($('saveName').value)} (asset "effect").`); } catch { status('Give the effect a name first.'); } };
+$('saveFx').onclick = () => { try { status(`Saved: ${saveFx($('saveName').value)} (asset "effect").`); } catch (e) { status(e.message); } };
 $('delFx').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved effect first.'); return; } removeAsset('effect', n); if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) { loadFx(n); status(`Loaded: ${n}.`); } };
 onAssetsChange(fillSaved);

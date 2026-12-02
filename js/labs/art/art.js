@@ -165,7 +165,7 @@ function fillSaved(sel) {
 function saveImage(name) {
   const n = String(name || '').trim(); if (!n) throw new Error('give the image a name');
   if (spec.subject === 'image') throw new Error('an uploaded picture is not saved: pick a painted subject');
-  const s = normalize(spec); saveAsset('image', n, JSON.parse(JSON.stringify(Object.fromEntries(IMAGE_KEYS.map((k) => [k, s[k]]))))); fillSaved(n); $('saveName').value = n; return n;
+  const s = normalize(spec); if (!saveAsset('image', n, JSON.parse(JSON.stringify(Object.fromEntries(IMAGE_KEYS.map((k) => [k, s[k]])))))) throw new Error('the browser did not let me save'); fillSaved(n); $('saveName').value = n; return n;
 }
 function loadImage(n) { const d = getAsset('image', n); if (!d) throw new Error(`no image "${n}"`); setMode('paint'); spec = normalize({ ...DEFAULTS, ...d }); show(); paintSoon(0); $('saveName').value = n; return n; }
 $('saveImg').onclick = () => { try { $('saveMsg').textContent = `Saved: ${saveImage($('saveName').value)}.`; } catch (e) { $('saveMsg').textContent = e.message; } };

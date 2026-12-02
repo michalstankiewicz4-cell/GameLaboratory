@@ -174,7 +174,7 @@ $('notes').oninput = () => { L.tree.notes = $('notes').value; save(); };
 function saveTree(name) {
   const n = String(name || L.tree.name || '').trim(); if (!n) throw new Error('a tree needs a name');
   L.tree.name = n; const d = cloneTree(L.tree);
-  saveAsset('tree', n, Object.fromEntries(TREE_KEYS.map((k) => [k, d[k]]))); L.source = `asset:${n}`; save(); fillTreeSel(); showTreeForm(); return n;
+  if (!saveAsset('tree', n, Object.fromEntries(TREE_KEYS.map((k) => [k, d[k]])))) throw new Error('the browser did not let me save'); L.source = `asset:${n}`; save(); fillTreeSel(); showTreeForm(); return n;
 }
 $('treeSave').onclick = () => { try { status(`Saved: ${saveTree($('treeName').value)}.`); } catch (e) { status(e.message); } };
 $('treeDel').onclick = () => {

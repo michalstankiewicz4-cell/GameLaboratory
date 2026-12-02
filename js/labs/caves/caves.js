@@ -107,7 +107,7 @@ function fillSaved() {
 }
 function saveCave(n) {
   n = String(n || '').trim(); if (!n) throw new Error('give the cave a name');
-  saveAsset('cave', n, Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]]))); S.savedAs = n; save(); fillSaved(); return n;
+  if (!saveAsset('cave', n, Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])))) throw new Error('the browser did not let me save'); S.savedAs = n; save(); fillSaved(); return n;
 }
 // the controls from the state (after loading a saved cave): sliders, the rock, the seed, the lights
 function showControls() {
@@ -124,7 +124,7 @@ function loadCave(n) {
   S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; rebuild(); applyLight();
 }
 $('saveName').value = S.savedAs || '';
-$('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCave($('saveName').value)} (asset "cave").`; } catch { $('status').textContent = 'Give the cave a name first.'; } };
+$('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCave($('saveName').value)} (asset "cave").`; } catch (e) { $('status').textContent = e.message; } };
 $('delCave').onclick = () => { const n = $('savedSel').value; if (!n) { $('status').textContent = 'Pick a saved cave first.'; return; } removeAsset('cave', n); if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); $('status').textContent = `Deleted: ${n}.`; };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadCave(n); };
 onAssetsChange(fillSaved); fillSaved();

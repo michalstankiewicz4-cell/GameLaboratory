@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Laboratoria — 2026-12-02 (przegląd GPT: zapis zgłaszał sukces mimo błędu)
+
+Jaskinie 1.3.6, rośliny 1.8.6, efekty 1.4.8, drzewka 1.1.4, bloki 1.2.6, układy 1.5.7, sztuka 1.3.6, miasto 1.3.14,
+materiały 1.2.4, filtry 0.6.6, UI gry 1.9.1, muzyka 1.4.4, mowa 1.0.5, efekty dźwiękowe 1.3.4.
+
+### Poprawki
+- Zapis pod nazwą sprawdza wynik `saveAsset()`: gdy przeglądarka nie zapisze (pełna albo zablokowana pamięć), okno
+  pokazuje „Not saved…” zamiast „Saved”, a zapisany wybór się nie zmienia; API (`CityApi.save`, `MaterialApi.save`,
+  `SfxApi.save`, `VoiceApi.save`, `…Api.save` jaskiń, roślin, efektów, drzewek, bloków, układów, obrazów) zwraca błąd
+  albo `false`. Ten sam błąd był też w układach, blokach i sztuce (poza przeglądem).
+
 ## Program 0.143.0 — 2026-12-02 (zgniecenia jak blacha w scenie)
 
 ### Nowe

@@ -183,14 +183,14 @@ function fillSaved() {
 }
 function saveBody(n) {
   n = String(n || '').trim(); if (!n) throw new Error('give the body a name');
-  saveAsset('blocks', n, { ...clone(L.body), mats: matsNow(), matRefs: { ...L.mats } }); L.savedAs = n; save(); fillSaved(); return n;
+  if (!saveAsset('blocks', n, { ...clone(L.body), mats: matsNow(), matRefs: { ...L.mats } })) throw new Error('the browser did not let me save'); L.savedAs = n; save(); fillSaved(); return n;
 }
 function loadBody(n) {
   const a = getAsset('blocks', n); if (!a) throw new Error(`no saved body "${n}"`);
   const { mats, matRefs, ...b } = a; L.body = normalizeBody(b); L.mats = { ...(matRefs || {}) }; L.savedAs = n; $('saveName').value = n;
   save(); showBody(); showKinds(); fillSaved(); return rebuild();
 }
-$('saveBody').onclick = () => { try { const n = saveBody($('saveName').value); status(`Saved: ${n} (asset "blocks").`); } catch (e) { status('Give the body a name first.'); } };
+$('saveBody').onclick = () => { try { const n = saveBody($('saveName').value); status(`Saved: ${n} (asset "blocks").`); } catch (e) { status(e.message); } };
 $('delBody').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved body first.'); return; } removeAsset('blocks', n); if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadBody(n).then(() => status(`Loaded: ${n}.`)); };
 onAssetsChange(fillSaved);

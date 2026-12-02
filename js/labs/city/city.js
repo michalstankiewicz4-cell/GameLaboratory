@@ -234,7 +234,7 @@ $('pom').onchange = () => { L.pom = $('pom').checked; setPom(L.pom); save(); };
 $('lodAt').oninput = () => { L.lodAt = +$('lodAt').value; $('lodAtV').textContent = L.lodAt + ' m'; save(); pickShown(); };
 $('save').onclick = () => {
   const n = $('name').value.trim(); if (!n) { status('Give the building a name first.'); return; }
-  saveAsset('building', n, { ...spec, label: n }); L.src = 'asset:' + n; save(); fill(); $('type').value = L.src; status(`Saved: ${n} (asset "building").`);
+  if (!saveAsset('building', n, { ...spec, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.src = 'asset:' + n; save(); fill(); $('type').value = L.src; status(`Saved: ${n} (asset "building").`);
 };
 $('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready building cannot be deleted.'); return; } removeAsset('building', L.src.slice(6)); L.src = 'type:' + spec.type; fill(); $('type').value = L.src; };
 $('jsonApply').onclick = () => { try { spec = normalizeSpec(JSON.parse($('jsonText').value)); show(); rebuild(); $('jsonMsg').textContent = 'Applied.'; } catch (e) { $('jsonMsg').textContent = 'Not applied: ' + e.message; } };
@@ -341,7 +341,7 @@ window.CityApi = {
   landmarks: Object.fromEntries(LANDMARK_IDS.map((k) => [k, landmarkInfo(k).name])),
   footprints: Object.fromEntries(Object.entries(FOOTPRINTS).map(([k, f]) => [k, f.label])),
   get info() { const b = near || far; return b ? { ...b.info, near: near && near.stats, far: far && far.stats } : null; },
-  save: (n) => { saveAsset('building', String(n), { ...spec, label: String(n) }); fill(); return true; },
+  save: (n) => { const ok = saveAsset('building', String(n), { ...spec, label: String(n) }); fill(); return ok; },
   night: (k) => { L.time = k > 0.5 ? 22 : 13; light(); return k; },
   // mode('building' | 'destruct'); destruct — the destruction mode: build(type, seed), village(), hit([x, y, z], [jx, jy, jz], r),
   // sweep(), stop(), tornadoAt(x, z), simulate(seconds), stats(), types

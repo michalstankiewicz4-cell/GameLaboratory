@@ -235,7 +235,7 @@ function fillSaved() {
 }
 function savePlant(n) {
   n = String(n || '').trim(); if (!n) throw new Error('give the plant a name');
-  saveAsset('plant', n, Object.fromEntries(PLANT_KEYS.map((k) => [k, S[k]]))); S.savedAs = n; save(); fillSaved(); return n;
+  if (!saveAsset('plant', n, Object.fromEntries(PLANT_KEYS.map((k) => [k, S[k]])))) throw new Error('the browser did not let me save'); S.savedAs = n; save(); fillSaved(); return n;
 }
 function loadPlant(n) {
   const a = getAsset('plant', n); if (!a || !SPECIES[a.species]) throw new Error(`no saved plant "${n}"`);
@@ -245,7 +245,7 @@ function loadPlant(n) {
   wind.uSeason.value = S.season; save(); fillSaved(); if (S.mode !== 'specimen') setMode('specimen'); buildSpecimen(); return a;
 }
 $('saveName').value = S.savedAs || '';
-$('savePlant').onclick = () => { try { const n = savePlant($('saveName').value); window.LabLog && window.LabLog.add('info', `Saved: ${n} (asset "plant")`); } catch { $('saveName').focus(); } };
+$('savePlant').onclick = () => { try { const n = savePlant($('saveName').value); window.LabLog && window.LabLog.add('info', `Saved: ${n} (asset "plant")`); } catch (e) { if (window.LabLog) window.LabLog.add('warn', e.message); $('saveName').focus(); } };
 $('delPlant').onclick = () => { const n = $('savedSel').value; if (!n) return; removeAsset('plant', n); if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadPlant(n); };
 onAssetsChange(fillSaved); fillSaved();
@@ -258,7 +258,7 @@ function fillVeg() {
 }
 function saveVeg(n) {
   n = String(n || '').trim(); if (!n) throw new Error('give the vegetation a name');
-  saveAsset('vegetation', n, vegOf()); S.vegAs = n; save(); fillVeg(); return n;
+  if (!saveAsset('vegetation', n, vegOf())) throw new Error('the browser did not let me save'); S.vegAs = n; save(); fillVeg(); return n;
 }
 function loadVeg(n) {
   const a = getAsset('vegetation', n); if (!a) throw new Error(`no saved vegetation "${n}"`);
@@ -269,7 +269,7 @@ function loadVeg(n) {
   wind.uSeason.value = S.season; save(); fillVeg(); if (S.mode !== 'landscape') setMode('landscape'); else buildLand(); return a;
 }
 $('vegName').value = S.vegAs || '';
-$('saveVeg').onclick = () => { try { const n = saveVeg($('vegName').value); window.LabLog && window.LabLog.add('info', `Saved: ${n} (asset "vegetation")`); } catch { $('vegName').focus(); } };
+$('saveVeg').onclick = () => { try { const n = saveVeg($('vegName').value); window.LabLog && window.LabLog.add('info', `Saved: ${n} (asset "vegetation")`); } catch (e) { if (window.LabLog) window.LabLog.add('warn', e.message); $('vegName').focus(); } };
 $('delVeg').onclick = () => { const n = $('vegSel').value; if (!n) return; removeAsset('vegetation', n); if (S.vegAs === n) S.vegAs = ''; save(); fillVeg(); };
 $('vegSel').onchange = () => { const n = $('vegSel').value; if (n) loadVeg(n); };
 onAssetsChange(fillVeg); fillVeg();

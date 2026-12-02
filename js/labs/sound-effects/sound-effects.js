@@ -82,7 +82,7 @@ function fillSaved() {
   a.value = L.amb; if (a.value !== L.amb) a.value = 'forest';
 }
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; const a = getAsset('sound', n); if (a) { choose(a); $('name').value = n; } };
-$('save').onclick = () => { const n = $('name').value.trim(); if (!n) { status('Give the sound a name first.'); return; } saveAsset('sound', n, { ...def, label: n }); fillSaved(); $('savedSel').value = n; status(`Saved: ${n} (asset "sound").`); };
+$('save').onclick = () => { const n = $('name').value.trim(); if (!n) { status('Give the sound a name first.'); return; } if (!saveAsset('sound', n, { ...def, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } fillSaved(); $('savedSel').value = n; status(`Saved: ${n} (asset "sound").`); };
 $('del').onclick = () => { const n = $('savedSel').value; if (!n) { status('Choose a saved sound.'); return; } removeAsset('sound', n); fillSaved(); };
 
 /* ---------------- Tło miejsca ---------------- */
@@ -109,7 +109,7 @@ $('ambAdd').onclick = () => {
   const s = SOUNDS[def.sound]; ambDef.layers.push({ sound: def.sound, params: { ...def.params }, level: 0.8, ...(s.loop ? {} : { every: [4, 12], spread: 0.7 }) });
   ambDef = normalizeAmbience(ambDef); restartAmb(); showAmb();
 };
-$('ambSave').onclick = () => { const n = $('ambName').value.trim(); if (!n) { status('Give the ambience a name first.'); return; } saveAsset('ambience', n, { ...ambDef, label: n }); L.amb = 'asset:' + n; save(); fillSaved(); status(`Saved: ${n} (asset "ambience").`); };
+$('ambSave').onclick = () => { const n = $('ambName').value.trim(); if (!n) { status('Give the ambience a name first.'); return; } if (!saveAsset('ambience', n, { ...ambDef, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.amb = 'asset:' + n; save(); fillSaved(); status(`Saved: ${n} (asset "ambience").`); };
 $('ambDel').onclick = () => { if (!L.amb.startsWith('asset:')) { status('A ready ambience cannot be deleted.'); return; } removeAsset('ambience', L.amb.slice(6)); L.amb = 'forest'; save(); fillSaved(); $('ambSel').onchange(); };
 onAssetsChange(fillSaved);
 
@@ -146,7 +146,7 @@ window.SfxApi = {
   sounds: Object.fromEntries(SOUND_IDS.map((id) => [id, { label: SOUNDS[id].label, loop: !!SOUNDS[id].loop, params: defaults(id) }])),
   ambiences: Object.fromEntries(Object.entries(AMBIENCES).map(([k, a]) => [k, a.label])),
   stop: () => $('stopAll').onclick(),
-  save: (n, d) => { saveAsset('sound', String(n), { ...normalizeSound(d || def), label: String(n) }); fillSaved(); return true; },
+  save: (n, d) => { const ok = saveAsset('sound', String(n), { ...normalizeSound(d || def), label: String(n) }); fillSaved(); return ok; },
 };
 function apiTab() {
   if (!window.LabConsole) return;

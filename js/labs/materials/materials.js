@@ -124,7 +124,7 @@ for (const f of NUM) $(f).oninput = () => {
 };
 $('save').onclick = () => {
   const n = $('name').value.trim(); if (!n) { status('Give the material a name first.'); return; }
-  saveAsset('material', n, { ...def, label: n }); L.src = 'asset:' + n; save(); fillPresets(); status(`Saved: ${n} (asset "material").`);
+  if (!saveAsset('material', n, { ...def, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.src = 'asset:' + n; save(); fillPresets(); status(`Saved: ${n} (asset "material").`);
 };
 $('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready material cannot be deleted.'); return; } removeAsset('material', L.src.slice(6)); L.src = 'preset:plate'; fillPresets(); $('preset').onchange(); };
 $('shape').onchange = () => { L.shape = $('shape').value; save(); buildShapes(); };
@@ -181,7 +181,7 @@ window.MaterialApi = {
   presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])),
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, x]) => [k, { label: x.label, fields: x.fields }])),
   maps: () => Object.fromEntries(Object.entries(lastCanvases || {}).map(([k, c]) => [k, c.toDataURL('image/png')])),
-  save: (n) => { saveAsset('material', String(n), { ...def, label: String(n) }); fillPresets(); return true; },
+  save: (n) => { const ok = saveAsset('material', String(n), { ...def, label: String(n) }); fillPresets(); return ok; },
 };
 function apiTab() {
   if (!window.LabConsole) return;
