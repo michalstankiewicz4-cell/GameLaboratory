@@ -744,3 +744,16 @@ Przeczytałem `docs/labs/art.md` oraz powiązane dokumenty banknotów, monet, r�
    - **Propozycja:** walidować typ, skończoność i zakres tych pól oraz parametrów konwersji, zanim rozpocznie się render.
 
 **Podsumowanie:** podstawowy potok ArtKit i przełączanie trybów są spójne z dokumentacją; moduły ekspertyzy ładowane są dopiero przy wejściu do Examine. Potwierdziłem ryzyko kumulowania zasobów 3D, brak sprzątania gestu po anulowaniu oraz lukę walidacji specyfikacji. Nie zmieniałem kodu aplikacji.
+## Przegląd laboratorium bloków (2026-12-02)
+
+Przeczytałem `docs/labs/blocks.md` i przejrzałem stronę, BlockKit, budowanie siatki wokseli oraz obsługę zachowań cieczy i gazu. To analiza statyczna; nie uruchamiałem symulacji ani testów.
+
+1. **Dozwolone parametry bryły mogą żądać kilku gigabajtów pamięci.** `normalizeBody()` dopuszcza promień do 40 m i bok woksela 0,1 m. Dla średnicy 80 m oznacza to siatkę 800 × 800 × 800, czyli 512 mln komórek. `buildBody()` tworzy dla niej kilka tablic typowanych, w tym dwie tablice po bajcie na komórkę, dwie tablice po 16 bajtów oraz kolejkę indeksów po 4 bajty — już ponad 17 GB łącznie, zanim powstaną meshe. `BlocksApi.build()` udostępnia te zakresy bez dodatkowego limitu; takie poprawne według normalizatora żądanie może zawiesić lub zamknąć kartę.
+   - Pliki: [blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/blocks/blockkit.js), [blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/blocks/blocks.js)
+   - **Propozycja:** przed alokacją wyznaczać liczbę komórek i odrzucać konfiguracje przekraczające ustalony budżet pamięci/czasu; można też ograniczyć dozwoloną kombinację promienia i rozmiaru woksela.
+
+2. **Ustawienia symulacji z localStorage są przyjmowane bez normalizacji.** Cały obiekt `saved` jest scalany z wartościami domyślnymi; normalizowane jest później tylko `L.body`. Zapisane `liquids`, `gas`, `biteR` lub `mats` trafiają bez kontroli do kontrolek i konstruktorów. Nieaktualna albo uszkodzona wartość może więc przerwać inicjalizację `Liquids`/`Gases` lub dać niefizyczne obliczenia. Pola numeryczne cieczy/gazu pozwalają też ustawić dowolną liczbę bez zakresu.
+   - Plik: [blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/blocks/blocks.js)
+   - **Propozycja:** wczytywać tylko znane pola, sprawdzać skończoność i zakres wartości oraz w razie błędu wrócić do ustawień domyślnych.
+
+**Podsumowanie:** `buildBody()` ma metodę `dispose()`, a przebudowa laboratorium zwalnia poprzednią bryłę i odtwarza płyny/gaz; krok symulacji jest ograniczony do sześciu kroków na klatkę zgodnie z dokumentacją. Znalazłem ryzyko nieograniczonej alokacji przez API oraz brak walidacji zapisanego stanu symulacji. Nie zmieniałem kodu aplikacji.
