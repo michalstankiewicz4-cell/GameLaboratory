@@ -556,3 +556,17 @@ Przeczytałem w całości `docs/labs/streets.md` oraz przejrzałem stronę labor
    - **Propozycja:** użyć wspólnego zakończenia gestu także dla anulowania i utraty przechwycenia.
 
 **Podsumowanie:** znalazłem rozbieżność między walidacją API a wyborem nawierzchni jezdni oraz brak obsługi anulowania gestu kamery. Wczytywanie ustawień jest ograniczone do znanych kluczy, typów i dopuszczalnych zakresów; składanie próbek usuwa poprzednie geometrie i czyści otwory gruntu przed zmianą trasy. Nie zmieniałem kodu.
+
+## Przegląd laboratorium wnętrz (2026-12-02)
+
+Przeczytałem w całości `docs/labs/interiors.md` oraz przejrzałem stronę laboratorium, skrypt, scenę bazową, obsługę orbity i model pokoju z odbiciem wody. To analiza statyczna; nie uruchamiałem laboratorium.
+
+1. **Przesuwanie suwaka może przebudowywać cały pokój w każdej klatce.** Każde zdarzenie `input` planuje przebudowę na następną klatkę animacji, a podczas przeciągania suwak może emitować zdarzenia w każdej klatce. Przebudowa usuwa i odtwarza geometrię, a dla wody tworzy nowy `Reflector` z celem renderowania 1024 × 1024. Na wolniejszym sprzęcie regulacja może więc przycinać interfejs i powodować niepotrzebne alokacje GPU.
+   - Pliki: [interiors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/interiors/interiors.js), [tiled-room.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/interiors/tiled-room.js)
+   - **Propozycja:** ograniczyć częstotliwość przebudowy w trakcie przeciągania (debounce/throttle) albo przebudowywać po zmianie wartości, a podczas regulacji aktualizować tylko elementy, które można zmienić bez tworzenia całego modelu.
+
+2. **Przeciąganie kamery nie obsługuje anulowania gestu.** Stan przeciągania jest czyszczony tylko na `pointerup`; po `pointercancel` lub utracie przechwycenia dalszy ruch może nadal obracać kamerę.
+   - Plik: [interiors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/interiors/interiors.js)
+   - **Propozycja:** czyścić stan gestu także na anulowaniu i utracie przechwycenia.
+
+**Podsumowanie:** znalazłem potencjalne przycięcia i zbędne alokacje przy regulowaniu parametrów pokoju oraz brak obsługi anulowania gestu kamery. Model pokoju udostępnia `dispose()`, a sterowanie WASD korzysta ze wspólnej orbity czyszczącej klawisze przy utracie fokusu. Nie stwierdziłem w tych ścieżkach innego pewnego błędu statycznego. Nie zmieniałem kodu.
