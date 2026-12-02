@@ -393,3 +393,13 @@ Przeczytałem w całości `docs/labs/bodies.md` oraz dokumentację renderowania 
    - **Propozycja:** sprawdzać wynik `execCommand` i odrzucać obietnicę przy `false`, aby przycisk pokazał informację o niepowodzeniu.
 
 **Podsumowanie:** poza nieprawdziwym komunikatem awaryjnego kopiowania nie znalazłem w przejrzanym skrypcie innego konkretnego błędu statycznego. API BodyKit zapewnia jawne `disposeBody()`, którego laboratorium używa przy zmianie obiektu. Nie testowałem działania schowka w przeglądarce.
+
+## Przegląd laboratorium układów planetarnych (2026-12-02)
+
+Przeczytałem w całości `docs/labs/systems.md` oraz przejrzałem kod laboratorium i główny `SystemKit`. Wskazany w dokumentacji plik `docs/models/systems.md` nie istnieje; opis układu i API jest w `docs/labs/systems.md`. Przegląd jest statyczny; nie uruchamiano laboratorium.
+
+1. **Dane układu nie są walidowane przed budowaniem.** `SystemsApi.set()` kopiuje dowolny obiekt i przekazuje go do `load()`; `loadSystem()` sprawdza jedynie, czy `centers` jest tablicą. `SystemKit.build()` zakłada, że ma co najmniej jeden poprawny środek i tablicę `orbits`: przykładowo pusty `centers` prowadzi do odwołania do `centers[0].holder` w `handle.update()`, a brak `orbits` kończy się błędem przy `sys.orbits.forEach`. Błędne dane zapisane przez API mogą więc wyłączyć edytor układu przy wczytywaniu.
+   - Pliki: [systems.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/systems/systems.js), [systemkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/envs/space/systemkit/systemkit.js)
+   - **Propozycja:** walidować format, zakresy, liczbę środków (1–3), referencje do BodyKit i pola orbit/księżyców przed przypisaniem `state.system`; błąd powinien być pokazany użytkownikowi bez usuwania poprzedniego, poprawnego układu.
+
+**Podsumowanie:** znalazłem jeden konkretny brak walidacji na granicy API/wczytywania, który może przerwać budowę dla niepoprawnego JSON-u. Pozostałe przejrzane ścieżki przebudowy i zasobów mają jawne sprzątanie (`handle.dispose()`, `disposeBody()`). Nie wprowadzałem zmian w kodzie ani nie testowałem dynamicznie.
