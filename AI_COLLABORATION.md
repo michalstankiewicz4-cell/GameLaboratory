@@ -1077,3 +1077,14 @@ Przeczytałem opis formatu w `docs/scene/README.md` oraz przejrzałem normalizat
    - **Propozycja:** odrzucać wersje nowsze niż obsługiwana, a dla starszych wersji jawnie utrzymywać migracje; jeśli kompatybilność wsteczna opiera się wyłącznie na polach opcjonalnych, opisać ten kontrakt i nadal chronić przed wersją przyszłą.
 
 **Podsumowanie:** podstawowe polecenia API sceny przekazują modyfikacje do magazynu danych i sprawdzają typy większości argumentów. Potwierdziłem, że numer wersji formatu nie jest używany przy normalizacji ani wczytywaniu sceny. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd identyfikatorów obiektów sceny (2026-12-02)
+
+Przejrzałem normalizację danych sceny, lekarza sceny i synchronizację modeli w świecie 3D. To analiza statyczna; nie uruchamiałem edytora ani testów.
+
+1. **Powtarzające się identyfikatory obiektów nie są wykrywane i psują synchronizację sceny.** `normalize()` zachowuje podane `id` bez sprawdzania ich unikalności. Lekarz sceny wykrywa powtarzające się nazwy, ale nie identyfikatory. Tymczasem `world.js` przechowuje zbudowane modele w `Map` indeksowanej przez `id`: dwa obiekty o tym samym identyfikatorze mogą nadpisać wpis w mapie, pozostawić model poza rejestrem i sprawić, że operacje API wskazujące ten identyfikator trafią w pierwszy pasujący obiekt. Problem dotyczy scen wczytanych z pliku lub przekazanych przez API; `newId()` nadaje nowe identyfikatory tylko obiektom tworzonym lokalnie.
+   - Pliki: [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js), [doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/doctor.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js), [api.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js)
+   - **Propozycja:** wymagać unikalnych identyfikatorów przy normalizacji i/lub zgłaszać duplikaty przez lekarza sceny. Przy naprawie trzeba nadać konfliktującym obiektom nowe ID i odpowiednio przepiąć odwołania, np. `orbit.around`.
+
+**Podsumowanie:** lekarz sceny wykrywa duplikaty nazw, a normalizator i świat opierają operacje na identyfikatorach. Potwierdziłem, że duplikaty ID nie są obsługiwane, choć mogą wystąpić w zewnętrznych danych sceny. Nie zmieniałem kodu aplikacji.
