@@ -7,6 +7,7 @@ import { SOUNDS, SOUND_IDS, CATS, defaults, normalizeSound, play, start, stopAll
 import { mixerWindow } from '../shared/mixer-window.js';
 import { soundView } from '../shared/sound-view.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -125,7 +126,7 @@ let padDrag = false;
 const padAt = (e) => { const r = $('pad').getBoundingClientRect(), x = ((e.clientX - r.left) / r.width * 2 - 1) * R, z = ((e.clientY - r.top) / r.height * 2 - 1) * R; L.pos = [Math.round(x * 10) / 10, 0, Math.round(z * 10) / 10]; save(); showPad(); };
 $('pad').addEventListener('pointerdown', (e) => { padDrag = true; $('pad').setPointerCapture(e.pointerId); padAt(e); });
 $('pad').addEventListener('pointermove', (e) => { if (padDrag) padAt(e); });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('pad').addEventListener(ev, () => { if (!padDrag) return; padDrag = false; if (loopH) { loopH.stop(0.2); loopH = start(def, { at: atPos(), bus: 'ambience' }); } restartAmb(); });
+onGestureEnd($('pad'), () => { if (!padDrag) return; padDrag = false; if (loopH) { loopH.stop(0.2); loopH = start(def, { at: atPos(), bus: 'ambience' }); } restartAmb(); });
 $('spatial').onchange = () => { L.spatial = $('spatial').checked; save(); showPad(); if (loopH) { loopH.stop(0.2); loopH = start(def, { at: atPos(), bus: 'ambience' }); } restartAmb(); };
 // słuchacz w środku, patrzy na −z (w górę podkładki) — tak stoi domyślnie słuchacz Web Audio
 

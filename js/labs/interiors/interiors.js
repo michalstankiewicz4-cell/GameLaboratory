@@ -9,6 +9,7 @@ import { loadState } from '../shared/saved.js';
 import { LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { buildTiledRoom, DEFAULTS, PARAMS } from '../../models/interiors/tiled-room.js';
 import { ROOM_LOOK } from './look.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const PL = ((window.LabMenu && window.LabMenu.LANG) || 'en') === 'pl';
@@ -78,7 +79,7 @@ const cv = stage.renderer.domElement;
 let drag = null;
 cv.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; orbit.rotate(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY]; });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
+onGestureEnd(cv, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY); }, { passive: false });
 
 /* ---------------- pętla ---------------- */

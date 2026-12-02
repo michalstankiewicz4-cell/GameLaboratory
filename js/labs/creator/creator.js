@@ -1,4 +1,5 @@
 import { themeBackdrop, drawStudioFloor } from "../shared/backdrop.js";
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 // The creature editor's own script (labs/creator.html): a design (LifeKit
 // design.js) built into a creature, handles to shape it, and its walk.
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -112,7 +113,8 @@ window.addEventListener("pointermove", (e) => {
   }
   dirty = true; showSel();
 });
-for (const ev of ["pointerup", "pointercancel", "blur"]) window.addEventListener(ev, () => { if (drag) { drag = null; controls.enabled = true; dirty = true; } });
+const endDrag = () => { if (drag) { drag = null; controls.enabled = true; dirty = true; } };
+onGestureEnd(window, endDrag); onFocusLoss(endDrag);
 view.addEventListener("wheel", (e) => {
   if (state.mode !== "edit") return;
   const h = pick(e); if (!h || h.kind !== "spine") return;

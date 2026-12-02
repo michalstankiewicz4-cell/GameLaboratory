@@ -9,6 +9,7 @@ import { PcbView, ICONS as PCB_ICONS } from '../../gameui/tree/pcb.js';
 import { backgroundWatcher } from '../../gameui/tree/background.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { TREE_SAMPLES as SAMPLES } from '../../gameui/tree/samples/index.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -122,7 +123,7 @@ function attachEdit(v) {
       if (v instanceof PcbView) v.layout(); else v.pos[n.id] = v.place(depth, angle);   // płytka rysuje się od nowa, piksele — co klatkę
     }
   });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(ev, () => { if (drag && drag.moved) changed(); drag = null; });
+  onGestureEnd(c, () => { if (drag && drag.moved) changed(); drag = null; });
 }
 
 function addNode({ depth, angle }) {

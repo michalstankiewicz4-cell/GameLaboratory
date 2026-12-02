@@ -3,6 +3,7 @@
 // prefer keys. No collisions: it flies through walls.
 //   const cam = new FreeCam(camera, canvas, { speed: 4 }); cam.place(pos, yaw, pitch); each frame: cam.update(dt)
 import * as THREE from '../../vendor/three/three.module.js';
+import { onGestureEnd, onFocusLoss } from '../core/gesture.js';
 
 export class FreeCam {
   constructor(camera, el, { speed = 4 } = {}) {
@@ -18,11 +19,11 @@ export class FreeCam {
       else { const r = this.right(), s = this.speed * 0.01; this.pos.addScaledVector(r, -dx * s); this.pos.y += dy * s; }
     });
     const up = () => { drag = null; };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    onGestureEnd(el, up);
     el.addEventListener('wheel', (e) => { if (!this.enabled) return; e.preventDefault(); this.push += -Math.sign(e.deltaY) * this.speed * 0.35; }, { passive: false });
     addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input, select, textarea')) return; this.keys.add(e.code); });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => this.keys.clear());
+    onFocusLoss(() => this.keys.clear());
   }
   forward() { return new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch)); }
   right() { return new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); }

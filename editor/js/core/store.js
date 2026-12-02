@@ -7,6 +7,9 @@
 // Cofnij / ponów: przed każdą zmianą danych zapamiętany stan sceny (do 100 kroków, tylko w pamięci karty). Kolejne
 // zmiany tego samego pola tego samego obiektu w krótkim czasie (pisanie w polu, ciągnięcie uchwytu) to jeden krok;
 // seal() zamyka krok (początek przeciągania uchwytu), group(fn) — kilka zmian jako jeden krok (lista poleceń API).
+// trial(fn) — próba na sucho (API: paczka z "dry"): zmiany w fn nikogo nie powiadamiają, nie zapisują się i nie trafiają
+// do historii, a po fn scena i wybór wracają do stanu sprzed próby. atomic(fn) — wszystko albo nic: fn() → false
+// przywraca scenę, wybór i historię sprzed fn i odświeża widok (zmiany z fn mogły już dojść do świata 3D).
 import { emptyScene, makeObject, normalize, clone, newId } from '../../../js/scene/scene-data.js';
 
 const KEY = 'gameLab.scene.v1';
@@ -16,14 +19,15 @@ export function createStore(firstScene) {
   try { S = normalize(JSON.parse(localStorage.getItem(KEY))); } catch { S = null; }
   if (!S) S = firstScene();
   const subs = new Set();
-  const emit = (what) => { subs.forEach((f) => f(what)); if (what !== 'select') persist(); };
+  let muted = 0;   // próba na sucho trwa: bez słuchaczy i zapisu
+  const emit = (what) => { if (muted) return; subs.forEach((f) => f(what)); if (what !== 'select') persist(); };
   const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* pełne albo zablokowane */ } }, 300); };
   const find = (id) => S.objects.find((o) => o.id === id) || null;
   // historia: stany sceny (JSON) przed zmianą
   const past = [], future = [], MAX = 100, MERGE_MS = 800;
   let lastKey = null, lastT = 0, inGroup = 0;
   function record(key) {
-    if (inGroup) return;
+    if (inGroup || muted) return;
     const now = performance.now();
     if (key && key === lastKey && now - lastT < MERGE_MS) { lastT = now; return; }
     past.push(JSON.stringify(S)); if (past.length > MAX) past.shift();
@@ -47,6 +51,18 @@ export function createStore(firstScene) {
     get canRedo() { return future.length > 0; },
     seal() { lastKey = null; },
     group(fn) { record(null); inGroup++; try { return fn(); } finally { inGroup--; lastKey = null; } },
+    trial(fn) {
+      const snap = JSON.stringify(S), selWas = sel; muted++;
+      try { return fn(); } finally { muted--; S = JSON.parse(snap); sel = selWas; }
+    },
+    atomic(fn) {
+      const snap = JSON.stringify(S), selWas = sel, pastWas = past.slice(), futureWas = future.slice();
+      let ok = false;
+      try { ok = this.group(fn) !== false; } catch (e) { ok = false; throw e; } finally {
+        if (!ok) { S = JSON.parse(snap); sel = selWas; past.length = 0; past.push(...pastWas); future.length = 0; future.push(...futureWas); lastKey = null; emit('scene'); }
+      }
+      return ok;
+    },
     on(f) { subs.add(f); return () => subs.delete(f); },
     // cała scena (nowa albo z pliku): sprawdzona przez normalize
     load(data) { const n = normalize(data); record(null); S = n; sel = null; emit('scene'); },

@@ -134,3 +134,24 @@ eclipse lighting):
   built with its part already moving reports the first change, not a phantom one.
 - **After ■ Stop the parts go back to rest** (behaviour `reset`), which would report doors slamming: the scene's sounds
   play model events only while the game runs (`sounds.model` checks `live`).
+
+## Input: gestures and focus (2026-12)
+
+- **A gesture does not always end with `pointerup`.** The browser can cancel it (`pointercancel` — touch taken over by
+  scrolling, a system dialog) or take away pointer capture (`lostpointercapture`). A drag, an orbit or a brush stroke
+  that waits only for `pointerup` stays "held" and the next move rotates the camera or paints by itself. Use
+  `onGestureEnd(el, fn, { up, capture })` from `js/core/gesture.js`: `fn(e, { cancelled })` runs once per gesture —
+  `lostpointercapture` after a normal release does not run it again. `up: false` when the page's own `pointerup`
+  handles the release (a click) and `fn` is only for the cancel.
+- **A key held while the window loses focus never gets its `keyup`.** Clear held keys (and end drags) with
+  `onFocusLoss(fn)` — the window's `blur` or the tab hidden (`visibilitychange`).
+- Classic (non-module) scripts — `ui/shell/*.js`, the image lab, SDF Walkers' HUD, the sculpture exam — cannot import
+  the helper; they listen to `pointerup` and `pointercancel` themselves.
+- `tools/quality.mjs` flags a module that starts a gesture (`pointerdown` with `pointermove` or capture) without
+  `onGestureEnd` or `pointercancel` (rule `input/gesture-cancel`).
+
+## Tooling: syntax checks of ES modules
+
+- **`node --check file.js` lets a module with a syntax error pass** (Node 22 reads a `.js` file without
+  `"type": "module"` as a classic script and the check is not a full module parse). Check modules through stdin:
+  `node --input-type=module --check < file.js` — as `check.yml` does and `tools/quality.mjs` (rule `js/syntax`).

@@ -16,6 +16,7 @@ import { BONDS, slots as bondSlots } from './bonds.js';
 import { loadState } from '../shared/saved.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
 import { T, num, translateDom } from './lang.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -121,7 +122,7 @@ cv.addEventListener('pointermove', (e) => {
   if (S.mode === 'build') { hover = pick(); cand = placing && hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); if (cand && !cand.ok) status(T(cand.why, WHYB_EN[cand.why] || cand.why)); else status(''); }
 });
 // gest przerwany: bez stawiania; praca narzędziem kończy się jak po puszczeniu
-for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { const d = drag; drag = null; site.endStroke(); if (d && d.tool) { save(); qty(); } });
+onGestureEnd(cv, () => { const d = drag; drag = null; site.endStroke(); if (d && d.tool) { save(); qty(); } }, { up: false });
 cv.addEventListener('pointerup', (e) => {
   const d = drag; drag = null; site.endStroke(); if (!d || d.tool) { if (d && d.tool) { save(); qty(); } return; }
   if (d.moved) return;
@@ -135,7 +136,7 @@ cv.addEventListener('pointerup', (e) => {
 const WHYB_EN = { 'Cegły układa się na płycie fundamentowej albo na cegłach.': 'Bricks are laid on the foundation slab or on bricks.', 'Pod płytą nie da się murować.': 'You cannot lay bricks below the slab.', 'Tu już leży cegła.': 'There is a brick here already.', 'Cegła nie ma podparcia — pod nią musi być cegła niższej warstwy.': 'The brick has no support — a brick of the course below must be under it.', 'Koliduje z innym elementem.': 'Collides with another element.', 'Deskę kładzie się na poziomej powierzchni (wierzch płyty, cegły, deski).': 'A board is laid on a horizontal surface (the top of the slab, a brick, a board).', 'Posadzkę układa się na płycie.': 'Floors are laid on the slab.', 'Koliduje z innym elementem (z fugą).': 'Collides with another element (with the joint).' };
 const held = new Set();
 addEventListener('keyup', (e) => held.delete(e.code));
-addEventListener('blur', () => held.clear());
+onFocusLoss(() => held.clear());
 addEventListener('keydown', (e) => {
   if (e.target.closest('input,select,textarea')) return;
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) held.add(e.code);

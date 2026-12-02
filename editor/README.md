@@ -132,7 +132,10 @@ Zasada: **dane są jedynym źródłem prawdy**. Okna, uchwyt i pliki zmieniają 
 
 Polecenia JSON na scenie jako danych — te same zmiany, które robią okna i uchwyt (wszystko widać od razu). Wpisuje się
 je w zakładce **API** konsoli albo wywołuje `window.sceneApi.run(…)` (AI sterująca przeglądarką). Jedno polecenie
-albo lista (po kolei); wynik `{ "ok": true, … }` albo `{ "ok": false, "error": "…" }`.
+albo lista (po kolei); wynik `{ "ok": true, … }` albo `{ "ok": false, "code": "…", "field": "…", "error": "…" }`
+(`code` — stały kod błędu, lista: `help` → `codes`). Paczka `{ "commands": [ … ], "dry": true }` — próba na sucho
+(co by się zmieniło i co powie lekarz sceny, scena bez zmian); `"atomic": true` — wszystko albo nic (pierwszy błąd
+cofa paczkę).
 
 | Polecenie | Argumenty | Co robi |
 |---|---|---|

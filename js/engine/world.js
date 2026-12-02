@@ -17,6 +17,7 @@ import { createEffectLibrary, STEP as FX_STEP } from '../render/effects/effects.
 import { DamageFx, shipDamage } from '../render/effects/damage.js';
 import { buildCave } from '../models/caves/cavekit.js';
 import { setNight } from '../models/city/citykit.js';
+import { disposeObject } from '../render/dispose.js';
 
 export { LIGHTS };
 const D2R = Math.PI / 180;
@@ -217,9 +218,9 @@ export function createWorld(container, store, onWarn) {
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); look.resize(w, h);
   }
   addEventListener('resize', resize); resize();
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(container);
+  const ro = window.ResizeObserver ? new ResizeObserver(resize) : null; if (ro) ro.observe(container);
 
-  let last = performance.now(), before = null;
+  let last = performance.now(), before = null, raf = 0, alive = true;
   // efekty sceny: jeden EffectKit na zapisany efekt (zasób „effect”: rodzaj, skala, liczby) albo na gotowy rodzaj
   const fxLib = createEffectLibrary(scene, getAsset), dmgFx = new DamageFx(scene); let fxAcc = 0;
   const effect = (e) => fxLib.play(e.asset || e.kind, e);
@@ -235,6 +236,7 @@ export function createWorld(container, store, onWarn) {
   // błąd w konsoli raz (nie co klatkę)
   const failed = new Set();
   function frame(now) {
+    if (!alive) return;
     const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
     const t = stage.update(dt, camera);
     if (before) try { before(dt, t); } catch (e) { const k = String(e && e.stack || e); if (!failed.has(k) && failed.size < 50) { failed.add(k); console.error('game frame failed', e); } }
@@ -264,7 +266,7 @@ export function createWorld(container, store, onWarn) {
     if (window.LabPerf) window.LabPerf.begin(renderer);   // okno Wydajność i dolny pasek (edytor)
     if (fxLib.lensing) fxLib.render(renderer, scene, camera, (target) => look.render(scene, camera, target)); else look.render(scene, camera);
     if (window.LabPerf) window.LabPerf.end(renderer);
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
   const world = {
     renderer, scene, camera, root, built, stage, look, pending, syncObjects, syncPlaces, syncEnv, bounds, effect,
@@ -285,7 +287,20 @@ export function createWorld(container, store, onWarn) {
     boxOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.local ? worldBox(r.local, o) : null; },
     costOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab ? r.cost : null; },
     size: (id) => (built.get(id) || {}).size || 10,
-    start(beforeFrame) { before = beforeFrame; requestAnimationFrame((t) => { last = t; frame(t); }); },
+    start(beforeFrame) { before = beforeFrame; raf = requestAnimationFrame((t) => { last = t; frame(t); }); },
+    // koniec świata na stronie (game.dispose()): pętla klatek staje, słuchacze rozmiaru odpięte, modele, otoczenie
+    // i efekty zwolnione z karty graficznej, kontekst WebGL oddany, płótno zdjęte ze strony
+    dispose() {
+      if (!alive) return; alive = false;
+      cancelAnimationFrame(raf); before = null;
+      removeEventListener('resize', resize); if (ro) ro.disconnect();
+      for (const id of [...built.keys()]) drop(id);
+      if (caveTerrain) { scene.remove(caveTerrain.group); caveTerrain.dispose(); caveTerrain = null; }
+      if (skyBody) { scene.remove(skyBody.group); window.BodyKit.disposeBody(skyBody); skyBody = null; }
+      fxLib.dispose();
+      disposeObject(scene, { textures: true });   // otoczenie sceny bazowej: niebo, morze, teren, roślinność
+      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
+    },
     afterAsync: null,   // po dobudowaniu modeli, które czekały na kity (edytor: uchwyt, okna)
   };
   return world;

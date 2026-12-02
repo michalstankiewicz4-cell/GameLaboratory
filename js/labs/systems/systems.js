@@ -3,6 +3,7 @@
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 (() => {
 "use strict";
@@ -402,8 +403,7 @@ window.addEventListener("pointermove", (e) => {
   }
 });
 function endDrag() { if (!drag) return; drag = null; controls.enabled = true; document.body.classList.remove("dragging"); }
-window.addEventListener("pointerup", endDrag); window.addEventListener("pointercancel", endDrag); window.addEventListener("blur", endDrag);
-window.addEventListener("pointercancel", endDrag);
+onGestureEnd(window, endDrag); onFocusLoss(endDrag);
 
 // ---------- the centre: the distance between two or three bodies ----------
 // A slider (CENTRE), and in the view a line between the bodies with the

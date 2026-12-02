@@ -1,4 +1,5 @@
-// SDF Walkers v0.17.0 · The rating network: features, multi-output MLP, training, cross-validation, insights, model panel.
+// SDF Walkers v0.17.0 · The rating network: features, training (in train-worker.js; the network itself — net-core.js),
+// cross-validation, insights, model panel.
 // ---------- ratings: the network ----------
 // Input: the specimen's own traits plus two colour relations. Output: chance you rate it Good.
 const FEAT_N=56;
@@ -12,41 +13,6 @@ function feats(t){
   return v;
 }
 const EPOCHS=400,HIDDEN=12,OUTS=1+TAGS.length;   // output 0: Good; outputs 1..6: "this part is wrong"
-function createNet(n,h,seed){
-  const K=OUTS,r=mulberry(seed),rn=()=>(r()-.5)*.6;
-  const m={n,h,K,W1:Array.from({length:h},()=>Array.from({length:n},rn)),b1:new Array(h).fill(0),
-    W2:Array.from({length:K},()=>Array.from({length:h},rn)),b2:new Array(K).fill(0),epoch:0,loss:[]};
-  m.act=x=>{
-    const a=new Array(h);
-    for(let j=0;j<h;j++){let z=m.b1[j];for(let k=0;k<n;k++)z+=m.W1[j][k]*x[k];a[j]=Math.tanh(z);}
-    const p=new Array(K);
-    for(let o=0;o<K;o++){let z=m.b2[o];for(let j=0;j<h;j++)z+=m.W2[o][j]*a[j];p[o]=1/(1+Math.exp(-z));}
-    return{a,p};
-  };
-  m.predict=x=>m.act(x).p[0];
-  // Y: targets per output, M: 1 where that target is known (a Bad with no tags says nothing about parts)
-  m.step=(X,Y,M,E,Wt)=>{
-    const lr=.15,l2=.002,N=X.length;
-    for(let e=0;e<E;e++){
-      const gW1=m.W1.map(row=>row.map(()=>0)),gb1=new Array(h).fill(0),gW2=m.W2.map(row=>row.map(()=>0)),gb2=new Array(K).fill(0);let L=0;
-      for(let s=0;s<N;s++){
-        const {a,p}=m.act(X[s]),x=X[s],da=new Array(h).fill(0),w=Wt?Wt[s]:1;
-        for(let o=0;o<K;o++){
-          if(!M[s][o])continue;
-          const d=(p[o]-Y[s][o])*w;
-          L-=w*(Y[s][o]?Math.log(p[o]+1e-9):Math.log(1-p[o]+1e-9));
-          gb2[o]+=d;
-          for(let j=0;j<h;j++){gW2[o][j]+=d*a[j];da[j]+=d*m.W2[o][j];}
-        }
-        for(let j=0;j<h;j++){const dz=da[j]*(1-a[j]*a[j]);gb1[j]+=dz;for(let k=0;k<n;k++)gW1[j][k]+=dz*x[k];}
-      }
-      for(let j=0;j<h;j++){m.b1[j]-=lr*gb1[j]/N;for(let k=0;k<n;k++)m.W1[j][k]-=lr*(gW1[j][k]/N+l2*m.W1[j][k]);}
-      for(let o=0;o<K;o++){m.b2[o]-=lr*gb2[o]/N;for(let j=0;j<h;j++)m.W2[o][j]-=lr*(gW2[o][j]/N+l2*m.W2[o][j]);}
-      m.epoch++;m.loss.push(L/N);
-    }
-  };
-  return m;
-}
 function trainNet(X,Y,M,seed=1,Wt){const m=createNet(X[0].length,HIDDEN,seed);m.step(X,Y,M,EPOCHS,Wt);return m;}
 // Ratings carry who made them. Claude's count less than yours when both are used.
 const CLAUDE_WEIGHT=.6;
@@ -73,27 +39,56 @@ function retrain(){
   const idx=X.map((_,i)=>i),r=mulberry(99);
   for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
   // re-measured every 5 new ratings so a click never waits on 5 extra trainings
-  if(!cvCache||rated.length-cvCache.n>=5){
-    let hit=0;
-    for(let f=0;f<5;f++){
-      const test=idx.filter((_,i)=>i%5===f),train=idx.filter((_,i)=>i%5!==f);
-      const m=trainNet(train.map(i=>X[i]),train.map(i=>Y[i]),train.map(i=>M[i]),f+2,train.map(i=>Wt[i]));
-      test.forEach(i=>{if((m.predict(X[i])>.5)===(y[i]===1))hit++;});
-    }
-    cvCache={n:rated.length,cv:hit/X.length};
-  }
-  const stats={n:rated.length,pos,neg,cv:cvCache.cv,base:Math.max(pos,neg)/X.length};
-  const tok=++trainToken,m=createNet(FEAT_N,HIDDEN,1);
-  const finish=()=>{
+  const needCV=!cvCache||rated.length-cvCache.n>=5;
+  const tok=++trainToken,m=createNet(FEAT_N,HIDDEN,1),anim=hudOpen()&&!reduced;
+  const finish=(cv)=>{
     if(tok!==trainToken)return;
+    if(cv!=null)cvCache={n:rated.length,cv};
+    const stats={n:rated.length,pos,neg,cv:cvCache.cv,base:Math.max(pos,neg)/X.length};
     training=null;net=m;netStats=stats;netStats.insights=insights(rated);
     renderModel();refreshScores();drawHud();
   };
-  if(hudOpen()&&!reduced){
+  // the training thread (train-worker.js): the page keeps answering; the learning view plays the epochs it sends, one
+  // step a frame, as before. Without workers (a file opened from disk) the page trains here.
+  const w=trainWorker();
+  if(w){
+    if(anim)training=m;
+    const q=[];let cv=null,done=null,playing=false;
+    const play=()=>{if(tok!==trainToken)return;const s=q.shift();if(s){setNetWeights(m,s);drawHud();}
+      if(q.length)requestAnimationFrame(play);else if(done){setNetWeights(m,done);playing=false;finish(cv);}else playing=false;};
+    trainJobs.set(tok,(d)=>{
+      if(tok!==trainToken){trainJobs.delete(tok);return;}
+      if(d.type==='cv')cv=d.cv;
+      else if(d.type==='step'){q.push(d.w);if(!playing){playing=true;requestAnimationFrame(play);}}
+      else if(d.type==='done'){trainJobs.delete(tok);done=d.w;if(!playing){setNetWeights(m,done);finish(cv);}}
+    });
+    w.postMessage({id:tok,X,Y,M,Wt,y,n:FEAT_N,h:HIDDEN,K:OUTS,epochs:EPOCHS,cv:needCV?idx:null,chunk:anim?6:0});
+    return;
+  }
+  let cv=null;
+  if(needCV){
+    let hit=0;
+    for(let f=0;f<5;f++){
+      const test=idx.filter((_,i)=>i%5===f),train=idx.filter((_,i)=>i%5!==f);
+      const mm=trainNet(train.map(i=>X[i]),train.map(i=>Y[i]),train.map(i=>M[i]),f+2,train.map(i=>Wt[i]));
+      test.forEach(i=>{if((mm.predict(X[i])>.5)===(y[i]===1))hit++;});
+    }
+    cv=hit/X.length;
+  }
+  if(anim){
     training=m;
-    const stepF=()=>{if(tok!==trainToken)return;m.step(X,Y,M,Math.min(6,EPOCHS-m.epoch),Wt);drawHud();if(m.epoch<EPOCHS)requestAnimationFrame(stepF);else finish();};
+    const stepF=()=>{if(tok!==trainToken)return;m.step(X,Y,M,Math.min(6,EPOCHS-m.epoch),Wt);drawHud();if(m.epoch<EPOCHS)requestAnimationFrame(stepF);else finish(cv);};
     requestAnimationFrame(stepF);
-  }else{m.step(X,Y,M,EPOCHS,Wt);finish();}
+  }else{m.step(X,Y,M,EPOCHS,Wt);finish(cv);}
+}
+// one training thread for the page; a job per training (trainToken), so a newer training makes the older results moot
+const trainJobs=new Map();let trainW;
+function trainWorker(){
+  if(trainW!==undefined)return trainW;
+  try{trainW=new Worker('../js/labs/walkers/train-worker.js');trainW.onmessage=e=>{const f=trainJobs.get(e.data.id);if(f)f(e.data);};
+    trainW.onerror=()=>{trainW=null;trainJobs.clear();cvCache=null;retrain();};   // the thread failed to start: train on the page
+  }catch{trainW=null;}
+  return trainW;
 }
 function effects(rated,o){
   const T=rated.length>=10?rated.map(r=>r.traits):Array.from({length:150},(_,i)=>ser(makeZombie(900001+i)));

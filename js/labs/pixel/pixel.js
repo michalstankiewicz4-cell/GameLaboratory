@@ -12,6 +12,7 @@ import { examine } from '../../render/pixel/doctor.js';
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { SPRITES } from '../../render/pixel/sprites.js';
 import { loadState, pick, rangeChoices } from '../shared/saved.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -162,7 +163,7 @@ view.addEventListener('pointermove', (e) => {
   else { f.data.set(preStroke.data); if (tool === 'line') lineTo(f, startPx[0], startPx[1], x, y, false); else { const [x0, y0] = startPx; for (let xx = Math.min(x0, x); xx <= Math.max(x0, x); xx++) { plot(f, xx, y0); plot(f, xx, y); } for (let yy = Math.min(y0, y); yy <= Math.max(y0, y); yy++) { plot(f, x0, yy); plot(f, x, yy); } } }
   draw();
 });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) view.addEventListener(ev, () => { if (painting) { painting = false; afterEdit(); } });
+onGestureEnd(view, () => { if (painting) { painting = false; afterEdit(); } });
 view.addEventListener('contextmenu', (e) => { if (S.mode === 'draw') e.preventDefault(); });
 function afterEdit() { doc.frames = frames; saveDoc(); drawStatus(); doctor(); draw(); }
 // a drawing with more colours than the text format holds is not saved over the last good one (a warning in the console)

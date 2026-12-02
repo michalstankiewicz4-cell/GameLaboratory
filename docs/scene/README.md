@@ -195,7 +195,10 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 Polecenia (`help`, `describe`, `prefabs`, `assets`, `add`, `set`, `materials`, `move`, `remove`, `env`, `select`, `new`, `load`,
 `check` — lekarz sceny, [doctor.md](doctor.md), `effect` — efekt z laboratorium efektów ([`../labs/effects.md`](../labs/effects.md)), `ui` — UI gry w czasie gry, `play`, `stop`, `act`, `actions`, `events`, reguły gry — `rules`, `rule`, `signals`, `vars`, [rules.md](rules.md)) i przykłady: [`../../editor/README.md`](../../editor/README.md), „API dla AI”.
 
-- Wynik: `{ ok: true, cmd, … }` albo `{ ok: false, cmd, error }` (błąd mówi, co jest dozwolone).
+- Wynik: `{ ok: true, cmd, … }` albo `{ ok: false, cmd, code, field?, error }` — `code` ze stałej listy `CODES`
+  (`help` → `codes`), `field` — pole polecenia; `error` mówi, co jest dozwolone.
+- Paczka `{ commands, dry, atomic }`: `dry` — na kopii sceny (`store.trial`), wynik z `changes` i `check`; `atomic` —
+  wszystko albo nic (`store.atomic`: stan, wybór i historia sprzed paczki). Bez tych metod magazynu — `not-available`.
 - Sprawdza: model istnieje, zachowanie pasuje do modelu, liczby, oświetlenie, nazwa zasobu; obiekt po `id` albo
   jednoznacznej `name`.
 - Lista poleceń to jeden krok cofania (`hooks.group`); w czasie gry polecenia zmieniające scenę są odrzucane.

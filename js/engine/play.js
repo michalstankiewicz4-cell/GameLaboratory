@@ -26,6 +26,7 @@ import { FX_KINDS } from '../render/effects/effects.js';
 import { createEndScreen } from './end-screen.js';
 import { collectSave, applySave } from './game-save.js';
 import { createSaveStore, normalizeSave, saveSettingsOf, sceneKey } from '../scene/save.js';
+import { onGestureEnd } from '../core/gesture.js';
 
 // store: { scene, selectedId } — scena (dane, js/scene/scene-data.js) i wybrany obiekt (nim steruje gracz; brak — pierwszy
 // z zachowaniem); world: js/engine/world.js; controls: { orbit (OrbitControls), setPlaying(on), attach() };
@@ -36,6 +37,7 @@ export function createPlay(store, world, controls, actions, events) {
   const settings = createSettings();
   mixer().bindSettings(settings);   // głośności gracza (Opcje → Dźwięk) na szynach miksera
   const input = createInput(() => settings.data.keys);
+  const life = new AbortController(), L = { signal: life.signal };   // dispose(): słuchacze strony i widoku odpinają się razem
   const playUI = createPlayUI(store, world, events, settings);   // UI gry ze sceny (env.ui) jako nakładka w czasie gry
   const orbit0 = { rot: controls.orbit.rotateSpeed, zoom: controls.orbit.zoomSpeed };
   const gfxTarget = () => ({ renderer: world.renderer, look: world.look, scene: world.scene, sun: world.stage.sun, stage: world.stage, camera: world.camera });
@@ -83,7 +85,7 @@ export function createPlay(store, world, controls, actions, events) {
     const n = +e.key; if (!(n >= 1 && n <= 9)) return;
     const a = me.run.actions()[n - 1]; if (!a) return;
     e.preventDefault(); act(me.obj.id, a.id);
-  });
+  }, L);
   let runs = [], me = null, last = null, hudT = 0, items = null, machines = [], destruct = null, bodiesLink = null;
   // reguły gry sceny (js/scene/rules.js): wykonanie w grze, polecenia API w grze (ui, effect, sound, music, act, camera —
   // to samo API co w edytorze, js/scene/api.js), ekran końca; frozen — po końcu z rules.end 'stop' zachowania stoją
@@ -223,7 +225,7 @@ export function createPlay(store, world, controls, actions, events) {
     e.preventDefault();
     if (e.repeat) return;
     if (e.code === 'F5') tell(save('quick')); else setTimeout(() => tell(restore('quick'), 'load'), 0);
-  });
+  }, L);
   // mysz w grze: zachowania z pointer() (układ silnika: wyłączniki, przyciski, pokrętła) łapią klik przed kamerą
   const cv = world.renderer.domElement, pray = new THREE.Raycaster(), pndc = new THREE.Vector2();
   let grabbed = null, py = 0;
@@ -233,22 +235,22 @@ export function createPlay(store, world, controls, actions, events) {
     const r = rayOf(e), hit = runs.find((x) => x.run.pointer && x.run.pointer('down', r.origin, r.direction, 0));
     if (!hit) return;
     grabbed = hit; py = e.clientY; controls.orbit.enabled = false; cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); e.preventDefault();
-  }, { capture: true });
+  }, { capture: true, ...L });
   cv.addEventListener('pointermove', (e) => {
     if (grabbed) { const r = rayOf(e); grabbed.run.pointer('move', r.origin, r.direction, e.clientY - py); py = e.clientY; e.stopImmediatePropagation(); return; }
     if (runs.length) { const r = rayOf(e); cv.classList.toggle('grab', runs.some((x) => x.run.hover && x.run.hover(r.origin, r.direction))); }
-  }, { capture: true });
+  }, { capture: true, ...L });
   // pierwsza osoba (zachowanie z firstPerson, np. chodzenie): kliknięcie widoku łapie wskaźnik (Esc go zwalnia), ruch myszy
   // obraca głowę; bez złapanego wskaźnika — przeciąganie
   let look = null, lookX = 0, lookY = 0;
-  cv.addEventListener('pointerdown', (e) => { if (look && e.button === 0 && !grabbed && document.pointerLockElement !== cv && cv.requestPointerLock) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* bez blokady: przeciąganie */ } } });
+  cv.addEventListener('pointerdown', (e) => { if (look && e.button === 0 && !grabbed && document.pointerLockElement !== cv && cv.requestPointerLock) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* bez blokady: przeciąganie */ } } }, L);
   cv.addEventListener('pointermove', (e) => {
     if (!look || grabbed || (document.pointerLockElement !== cv && !(e.buttons & 1))) return;
     if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;   // skok wskaźnika przy łapaniu (przeglądarka) — nie ruch ręki
     const k = 0.0022 * settings.data.mouse.rotSens; lookX += e.movementX * k; lookY += e.movementY * k;
-  });
+  }, L);
   const letGo = (e) => { if (!grabbed) return; grabbed.run.pointer('up'); grabbed = null; controls.orbit.enabled = true; if (e) e.stopImmediatePropagation(); };
-  cv.addEventListener('pointerup', letGo, { capture: true }); cv.addEventListener('pointercancel', letGo, { capture: true });
+  const offGesture = onGestureEnd(cv, letGo, { capture: true });
 
   // opts.player — kim gra gracz (wczytanie zapisu); bez niego — wybrany obiekt albo pierwszy z zachowaniem
   function start({ player = null } = {}) {
@@ -387,5 +389,12 @@ export function createPlay(store, world, controls, actions, events) {
     get worlds() { return { items, destruct: destruct ? destruct.world : null }; },   // światy brył gry (przedmioty złomowiska, zniszczenia) — testy, AI
     signalsOf: (id) => { const r = runs.find((x) => x.obj.id === id); return r ? { ...(r.sig || {}) } : null; },
     onChange: (f) => subs.add(f),
+    // koniec tej gry na stronie (game.dispose()): gra staje, słuchacze klawiatury i myszy odpięte, UI gry i ekran końca
+    // zdjęte, dźwięk i muzyka cicho; po dispose nic tu nie działa
+    dispose() {
+      stop(); playUI.stop(); end.hide(); sounds.stop(); music.stop(); weather.stop();
+      life.abort(); offGesture(); input.dispose(); subs.clear();
+      world.onShot = world.onDamage = world.onSound = null;
+    },
   };
 }

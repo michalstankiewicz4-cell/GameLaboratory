@@ -7,6 +7,7 @@ import { SHIP_MODEL_LENGTH, DRONE_MODEL_LENGTH, STATION_MODEL_LENGTH, STATION_PI
   STATION_START_DAMAGE, EAT_ORBIT_GAP, DRONE_DOCK_GAP, BLACKHOLE_GRAVITY_RADIUS_MULT, BLACKHOLE_KILL_RADIUS_MULT } from "../../envs/space/config.js";
 import { COMET } from "../../envs/space/comet.js";
 import { SPACE } from "../../core/units.js";   // engine units: the scene's scale of space (js/core/units.js)
+import { onGestureEnd } from '../../core/gesture.js';
 
 // the hint names both scales: the game Space's world units (this row) and the scene's metres (the editor, games)
 { const h = document.getElementById("hint"); if (h) h.textContent += " · in the scene editor and games: 1 unit = 1 m, a celestial body " + SPACE.bodyRadius + " m in radius, a star system " + SPACE.systemScale + " m per SystemKit unit, a planet's ground " + SPACE.planetMetres + " m per BodyKit size"; }
@@ -288,7 +289,7 @@ canvas.addEventListener("pointermove", function(e){
   view.cy = drag.cy + (e.clientY - drag.y) * view.unitsPerPx;
   applyView();
 });
-for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(ev, function(){ drag = null; });
+onGestureEnd(canvas, function(){ drag = null; });
 canvas.addEventListener("dblclick", function(e){
   const wx = camera.left + e.clientX * view.unitsPerPx;
   const it = items.find(function(i){ return Math.abs(wx - i.x) <= i.extent; });

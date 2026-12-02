@@ -17,6 +17,7 @@ import { CATEGORIES } from '../../envs/sky/cyclone.js';
 import { LookPipeline, AutoResolution, LOOK_PRESETS, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { onGestureEnd } from '../../core/gesture.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -291,7 +292,7 @@ for (const [label, t, d, yaw, pitch, fov] of CAMS) $('cams').append(el('button',
 let drag = null;
 const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button }; cv.setPointerCapture(e.pointerId); orbit.want = null; });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
+onGestureEnd(cv, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return;

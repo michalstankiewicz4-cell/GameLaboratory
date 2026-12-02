@@ -50,7 +50,19 @@ Opis każdego — w jego dokumencie (`docs/labs/<laboratorium>.md`, mapa: [`../R
 
 ## 3. Edytor sceny — `window.sceneApi`
 
-`sceneApi.run(polecenie | lista | tekst JSON)` → `{ ok, … }` albo `{ ok: false, error }`; lista to jeden krok cofania.
+`sceneApi.run(polecenie | lista | paczka | tekst JSON)` → `{ ok, … }` albo `{ ok: false, code, field, error }`; lista to
+jeden krok cofania.
+
+- **Błąd ze stałym kodem:** `code` (np. `unknown-prefab`, `bad-type`, `out-of-range`, `unknown-choice`, `unknown-object`,
+  `not-fitting`, `scene-playing` — pełna lista: `help` → `codes`) i `field` — pole polecenia, którego dotyczy. Poprawiaj
+  polecenie po kodzie i polu; `error` to opis dla człowieka (z listą dozwolonych wartości).
+- **Najpierw na sucho:** `{ "commands": [ … ], "dry": true }` wykonuje polecenia na kopii sceny — scena, widok
+  i historia bez zmian — i mówi, co by się zmieniło (`changes`: `added`, `removed`, `changed` z polami `from` / `to`,
+  `env`, `rules`, `save`) oraz co zgłosiłby lekarz sceny (`check`; po zmianie środowiska — po zastosowaniu). Polecenia
+  gry i widoku (`play`, `camera`, `effect`…) na sucho kończą się kodem `not-in-dry-run`.
+- **Wszystko albo nic:** `{ "commands": [ … ], "atomic": true }` — pierwszy błąd cofa całą paczkę (bez kroku
+  w historii), reszta poleceń dostaje `skipped`, wynik ma `rolledBack: true`. Razem z `"dry": true` — próba „czy cała
+  paczka przejdzie”.
 Najważniejsze polecenia (pełna tabela: [`../../editor/README.md`](../../editor/README.md), „API dla AI”):
 
 | Polecenie | Co robi |

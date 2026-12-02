@@ -208,7 +208,7 @@ function engineMap() {
   const top = el("div", "emTop");
   top.append(node("emInput", t("Input", "Wejście"), t("actions, not keys: keyboard (keys set in the game's Controls), mouse sensitivity (pad, touch: planned)", "czynności, nie klawisze: klawiatura (klawisze z menu Sterowanie gry), czułość myszy (pad, dotyk: w planie)"), "part"), arrow(t("events ▶", "zdarzenia ▶")));
   const eng = el("div", "emEngine");
-  eng.appendChild(el("div", "emTitle", t("ENGINE: loop, time, life cycle", "ENGINE: pętla, czas, cykl życia")));
+  eng.appendChild(el("div", "emTitle", t("ENGINE: loop, time, life cycle (load, start, pause, stop, dispose)", "ENGINE: pętla, czas, cykl życia (wczytaj, start, pauza, stop, zwolnij)")));
   const pipe = el("div", "emPipe");
   [["Rules", t("game rules in the scene: when → if → then, numbers, win and lose, behaviour signals (player roles: planned)", "reguły gry w scenie: gdy → jeśli → wtedy, liczby, wygrana i przegrana, sygnały zachowań (role graczy: w planie)"), "part"], [t("Behaviours", "Zachowania"), t("drive, sail, fly, thrust, orbit, land, build, grapple loader, junkyard machines, destruction of buildings (the weather's tornado), the engine layout (drive, physics, circuit; mouse on the models)", "jazda, pływanie, lot, ciąg, orbita, lądowanie, budowa, przeładowarka, maszyny złomowiska, zniszczenie budynków (tornado z pogody), układ silnika (napęd, fizyka, obwód; mysz na modelach)")],
     [t("Physics", "Fizyka"), t("of the environment: vacuum, water, land; rail; rigid bodies on land (items: tumbling, rolling, stacking; debris of buildings); sheet-metal deformation; machine physics (backlash, elasticity, belt slip) and electric circuits", "środowiska: próżnia, woda, ląd; szyny; bryły sztywne na lądzie (przedmioty: przewracanie, toczenie, stosy; odłamki budynków); deformacja blachy; fizyka maszyn (luz, sprężystość, poślizg pasa) i obwody elektryczne"), "part"], [t("Animation", "Animacje"), t("idle; bending in a shader", "postój; wyginanie w shaderze"), "part"],
@@ -217,11 +217,11 @@ function engineMap() {
   eng.appendChild(pipe);
   const over = el("div", "emOver");
   over.append(node("emUi", t("Game UI", "UI gry"), t("menu, HUD, windows, dialogue, tech trees, Options: graphics, controls and sound — over the screen, from the game state and events", "menu, HUD, okna, dialogi, drzewka, Opcje: grafika, sterowanie i dźwięk — nad ekranem, ze stanu gry i zdarzeń")),
-    node("", "Audio", t("mixer: music, ambience, effects, speech buses with the player's volumes, 3D sound; music, effects and voices made live (labs) — sound sources in the scene: planned", "mikser: szyny muzyki, otoczenia, efektów i mowy z głośnościami gracza, dźwięk przestrzenny; muzyka, efekty i głosy tworzone na żywo (laboratoria) — źródła dźwięku w scenie: w planie"), "part"));
+    node("", "Audio", t("mixer: music, ambience, effects, speech buses with the player's volumes, 3D sound; music, effects and voices made live (labs); in the scene: sound sources at objects, engines, shots, model sounds, the scene's music and action music", "mikser: szyny muzyki, otoczenia, efektów i mowy z głośnościami gracza, dźwięk przestrzenny; muzyka, efekty i głosy tworzone na żywo (laboratoria); w scenie: źródła dźwięku przy obiektach, silniki, strzały, dźwięki modeli, muzyka sceny i muzyka akcji")));
   eng.appendChild(over);
   eng.appendChild(el("div", "emFlow", t("▼ behaviours and physics change the scene · render draws it ▲", "▼ zachowania i fizyka zmieniają scenę · render ją rysuje ▲")));
   const scene = node("emScene", t("SCENE (data, JSON)", "SCENA (dane, JSON)"));
-  scene.append(el("span", null, t("objects: prefab, position, behaviour (collision, particles, sound source: planned)", "obiekty: prefabrykat, położenie, zachowanie (kolizja, cząsteczki, źródło dźwięku: w planie)")),
+  scene.append(el("span", null, t("objects: prefab, position, behaviour, sound source, materials (collision and particles: partly — rigid bodies on land, effects)", "obiekty: prefabrykat, położenie, zachowanie, źródło dźwięku, materiały (kolizja i cząsteczki: częściowo — bryły na lądzie, efekty)")),
     el("span", null, t("environment: surface, sky, sea, land, light and weather, camera look, game UI", "środowisko: powierzchnia, niebo, morze, ląd, światło i pogoda, wygląd kamery, UI gry")));
   eng.appendChild(scene);
   top.appendChild(eng);
@@ -230,10 +230,10 @@ function engineMap() {
   m.appendChild(el("div", "emBus"));
   const mods = el("div", "emMods");
   [["Assets", t("kits, prefabs, named assets, materials, loading progress", "kity, prefabrykaty, zasoby z nazwą, materiały, postęp ładowania")],
-    ["Events", t("one bus: actions of ships, the game UI", "jedna szyna: akcje statków, UI gry")],
+    ["Events", t("one bus: model actions, effects, behaviour signals, rules, game phase, game UI, save and load", "jedna szyna: akcje modeli, efekty, sygnały zachowań, reguły, stan gry, UI gry, zapis i wczytanie")],
     ["Network", t("scene state, events (WebRTC, Supabase…)", "stan sceny, zdarzenia (WebRTC, Supabase…)"), "plan"],
     ["Save/Load", t("scene as JSON: file and the browser; player's settings (graphics, controls); game state: slots, autosave, F5 / F9", "scena jako JSON: plik i przeglądarka; ustawienia gracza (grafika, sterowanie); stan gry: sloty, zapis automatyczny, F5 / F9"), "on"],
-    ["Jobs/Workers", t("physics in its own thread: debris of buildings, sheet-metal deformation; AI and terrain generation: planned", "fizyka we własnym wątku: odłamki budynków, deformacja blachy; AI i generowanie terenu: w planie"), "part"],
+    ["Jobs/Workers", t("own threads: physics of building debris and sheet-metal deformation, training networks (language, images, SDF Walkers); AI and terrain generation: planned", "własne wątki: fizyka odłamków budynków i deformacji blachy, nauka sieci (język, obrazy, SDF Walkers); AI i generowanie terenu: w planie"), "part"],
     [t("Editor + API for AI", "Edytor + API dla AI"), t("hierarchy, properties, ▶ Play, console, ready scenes (Harbour, Tornado over Warsaw, Engine layout); AI builds and plays the scene through the API", "hierarchia, właściwości, ▶ Graj, konsola, gotowe sceny (Port, Tornado nad Warszawą, Układ silnika); AI buduje i gra scenę przez API")],
     [t("Doctors", "Lekarze"), t("model doctor (one model), scene doctor (the whole scene)", "doktor modeli (jeden model), lekarz sceny (cała scena)")]]
     .forEach(([a, b, st]) => mods.appendChild(node("emMod", a, b, st)));

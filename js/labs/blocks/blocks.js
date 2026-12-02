@@ -16,6 +16,7 @@ import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '..
 import { createEffects } from '../../render/effects/effects.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { mergeKnown } from '../shared/saved.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -84,7 +85,7 @@ async function rebuild() {
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.shiftKey && $('biteOn').checked) down = [e.clientX, e.clientY]; });
-for (const ev of ['pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(ev, () => { down = null; });   // gest przerwany: bez gryzienia
+onGestureEnd(renderer.domElement, () => { down = null; }, { up: false });   // gest przerwany: bez gryzienia
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down) return; const click = Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5; down = null; if (!click || !body) return;
   const r = renderer.domElement.getBoundingClientRect();
@@ -94,6 +95,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 });
 addEventListener('keydown', (e) => { if (e.key === 'Shift') controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE; });
 addEventListener('keyup', (e) => { if (e.key === 'Shift') setButtons(); });
+onFocusLoss(setButtons);   // Shift puszczony poza oknem: bez keyup — przyciski myszy wracają same
 const tmp = new THREE.Vector3();
 function bite(at, r) {
   const out = body.bite(at, r), got = {};

@@ -27,6 +27,7 @@ import { ATTACH } from '../../models/chem/stand.js';
 import { corkRing, buildDistill, filterPaper, splint as makeSplint } from '../../models/chem/distill.js';
 import { T, num, translateDom } from '../building-materials/lang.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -272,7 +273,7 @@ cv.addEventListener('pointermove', (e) => {
   }
   orbit.yaw -= dx * 0.005; orbit.pitch = Math.max(0.02, Math.min(1.45, orbit.pitch + dy * 0.004));
 });
-for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // gest przerwany: naczynie zostaje, gdzie jest
+onGestureEnd(cv, () => { drag = null; }, { up: false });   // gest przerwany: naczynie zostaje, gdzie jest
 cv.addEventListener('pointerup', () => {
   // naczynie upuszczone przy wolnym uchwycie statywu — chwyta je
   const d = drag; drag = null;
@@ -281,7 +282,7 @@ cv.addEventListener('pointerup', () => {
 });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(6, Math.max(0.12, orbit.dist * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
 const held = new Set();
-addEventListener('keyup', (e) => held.delete(e.code)); addEventListener('blur', () => held.clear());
+addEventListener('keyup', (e) => held.delete(e.code)); onFocusLoss(() => held.clear());
 addEventListener('keydown', (e) => {
   if (e.target.closest('input,select,textarea')) return;
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) held.add(e.code);

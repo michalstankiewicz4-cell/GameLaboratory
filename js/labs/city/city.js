@@ -17,6 +17,7 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createDestructMode } from './destruct/destruct.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -281,7 +282,7 @@ cv.addEventListener('pointermove', (e) => {
     orbit.target.x += (-dx * c - dy * s) * k; orbit.target.z += (dx * s - dy * c) * k;
   } else { orbit.rotate(dx, dy); }
 });
-for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // gest przerwany: bez kliknięcia
+onGestureEnd(cv, () => { drag = null; }, { up: false });   // gest przerwany: bez kliknięcia
 cv.addEventListener('pointerup', (e) => {
   const click = drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5 && drag.b === 0;
   drag = null;

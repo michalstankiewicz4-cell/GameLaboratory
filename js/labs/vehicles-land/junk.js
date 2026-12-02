@@ -7,6 +7,7 @@ import { build as buildTruck, LAYOUT } from "../../models/junkyard/vehicle/grapp
 import { itemKit } from "../../behaviors/land/junk-items.js";
 import { applyTextures, setAnisotropy } from "../../models/junkyard/textures.js";
 import { createGrapple } from "../../behaviors/land/grapple.js";
+import { onFocusLoss } from '../../core/gesture.js';
 const THREE = window.THREE;
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +39,7 @@ function start(lab) {
     keys[e.code] = true;
   });
   addEventListener("keyup", (e) => { keys[e.code] = false; });
-  addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+  onFocusLoss(() => { for (const k in keys) keys[k] = false; });
   const axis = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0);
 
   // przedmioty JunkKit jako bryły świata przedmiotów (półwymiary zderzacza gry — js/models/junkyard/properties.js)

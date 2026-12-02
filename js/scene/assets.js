@@ -95,6 +95,13 @@ function readAll() {
     const old = localStorage.getItem(OLD_LOOK_KEY);
     if (old) { all.look = { ...(JSON.parse(old) || {}), ...(all.look || {}) }; localStorage.setItem(KEY, JSON.stringify(all)); localStorage.removeItem(OLD_LOOK_KEY); }
   } catch { /* zostaje stary klucz */ }
+  // magazyn zepsuty z zewnątrz (inna wersja, ręczna edycja): tylko { rodzaj: { nazwa: { … } } } — reszta odpada
+  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (!obj(all)) return {};
+  for (const k of Object.keys(all)) {
+    if (!obj(all[k])) { delete all[k]; continue; }
+    for (const n of Object.keys(all[k])) if (!obj(all[k][n])) delete all[k][n];
+  }
   return all;
 }
 function writeAll(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch { return false; } }
@@ -110,6 +117,14 @@ export function saveAsset(kind, name, data) {
   if (k.keys) k.keys.forEach((f) => { if (data[f] != null) clean[f] = data[f]; });
   else Object.keys(data).forEach((f) => { if (Number.isFinite(data[f])) clean[f] = data[f]; });
   const all = readAll(); (all[kind] = all[kind] || {})[n] = clean; return writeAll(all);
+}
+// zasoby gotowej sceny (pogoda z tornadem…): wpisane, gdy ich jeszcze nie ma. Przeglądarka może odmówić zapisu (pełna
+// albo zablokowana pamięć) — wtedy scena dostaje wartości domyślne; nazwy, których nie zapisano, idą do konsoli i wyniku
+export function installAssets(list) {
+  const lost = [];
+  for (const a of list || []) if (!getAsset(a.kind, a.name) && !saveAsset(a.kind, a.name, a.data)) lost.push(`${a.kind} "${a.name}"`);
+  if (lost.length) console.warn(`Scene assets not saved (browser storage full or blocked) — the scene uses the defaults for: ${lost.join(', ')}`);
+  return lost;
 }
 export function removeAsset(kind, name) { const all = readAll(); if (all[kind]) { delete all[kind][name]; writeAll(all); } }
 // zmiana zasobów w innej karcie (np. zapis w laboratorium wody przy otwartym edytorze)

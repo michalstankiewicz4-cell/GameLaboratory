@@ -6,6 +6,7 @@ import { PostPipeline } from '../../render/sea/post.js';
 import { transformShip, KINDS } from '../../models/ships-sea/transform.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { onGestureEnd } from '../../core/gesture.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -154,7 +155,7 @@ for (const [label, t, dist, yaw] of CAMS) $('cams').append(el('button', { type: 
 let drag = null, moved = 0;
 const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button }; moved = 0; cv.setPointerCapture(e.pointerId); orbit.want = null; });
-for (const ev of ['pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // gest przerwany: bez trafienia
+onGestureEnd(cv, () => { drag = null; }, { up: false });   // gest przerwany: bez trafienia
 cv.addEventListener('pointerup', (e) => {
   if (drag && moved < 4 && drag.b === 0) { const r = T.raycast(rayAt(e.clientX, e.clientY)); if (r && ship.visible) hit(r.box, +$('power').value); }
   drag = null;

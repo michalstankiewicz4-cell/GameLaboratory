@@ -10,6 +10,7 @@ import { createEffectLibrary, FX_KINDS, FX_BADGES, STEP as FX_STEP } from "../..
 import { DamageFx, shipDamage } from "../../render/effects/damage.js";
 import { listAssets, getAsset, onAssetsChange } from "../../scene/assets.js";
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { onGestureEnd } from '../../core/gesture.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 (() => {
@@ -333,7 +334,7 @@ shipSelect.addEventListener("change", () => { state.shipIndex = +shipSelect.valu
   const solid = (o) => o.isMesh && o.visible && !(o.material && (o.material.blending === THREE.AdditiveBlending || Array.isArray(o.material)));
   const label = (name) => name.charAt(0).toUpperCase() + name.slice(1);
   view.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(ev, () => { down = null; });   // koniec gestu także przy anulowaniu
+  onGestureEnd(window, () => { down = null; });   // koniec gestu także przy anulowaniu
   view.addEventListener("pointerleave", clear);
   view.addEventListener("pointermove", (e) => {
     if (!state.inspect || state.merge || down || !current) { clear(); return; }   // not while dragging the view

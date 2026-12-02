@@ -3,6 +3,7 @@
 // an ordered list of conversions, PNG export and the spec as JSON. For an AI: window.ArtApi and a console tab.
 import { SUBJECTS, TECHNIQUES, SURFACES, CONVERSIONS, FORMATS, PALETTES, VIEWS, DEFAULTS, normalize, render } from '../../render/art/artkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
+import { onGestureEnd } from '../../core/gesture.js';
 // Examine: objects from the art examination engine (js/render/art/exam/, classic scripts, loaded on first use) —
 // a painting by a fictional artist or a stamp, coin, banknote, manuscript; original or forgery; views under the lamps
 
@@ -132,7 +133,7 @@ let drag = null;
 let down = null;
 view.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; down = [e.clientX, e.clientY]; drag = [e.clientX - ox, e.clientY - oy]; view.setPointerCapture(e.pointerId); view.classList.add('grab'); });
 view.addEventListener('pointermove', (e) => { if (!drag) return; if (is3d()) { const dx = e.clientX - ox - drag[0], dy = e.clientY - oy - drag[1]; drag = [e.clientX - ox, e.clientY - oy]; window.ArtExam.orbit(-dx * 0.008, dy * 0.006, 1); show3dSoon(); return; } ox = e.clientX - drag[0]; oy = e.clientY - drag[1]; autoFit = false; place(); });
-for (const ev of ['pointercancel', 'lostpointercapture']) view.addEventListener(ev, () => { drag = null; down = null; view.classList.remove('grab'); });   // gest przerwany: bez kliknięcia
+onGestureEnd(view, () => { drag = null; down = null; view.classList.remove('grab'); }, { up: false });   // gest przerwany: bez kliknięcia
 view.addEventListener('pointerup', (e) => {
   drag = null; view.classList.remove('grab');
   if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4) { const r = view.getBoundingClientRect(); clickAt((e.clientX - r.left - ox) / zoom, (e.clientY - r.top - oy) / zoom); }

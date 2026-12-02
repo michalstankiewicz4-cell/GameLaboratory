@@ -4,6 +4,7 @@
 // „wet” może stać na płyciźnie do 1,5 m), nie za blisko innego modułu (obrysy footprint się nie zachodzą).
 // Moduły w scenie stoją gotowe; budowanie w czasie gry — zachowanie „budowa” (js/scene/behaviors.js).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { onGestureEnd } from '../../../js/core/gesture.js';
 
 const D2R = Math.PI / 180;
 
@@ -85,7 +86,7 @@ export function createPlacer(world, store, actions, { t }) {
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerdown', pdown, true);
   el.addEventListener('pointerup', pup, true);
-  el.addEventListener('pointercancel', () => { down = null; }, true);   // gest przerwany: bez stawiania
+  onGestureEnd(el, () => { down = null; }, { up: false, capture: true });   // gest przerwany: bez stawiania
   el.addEventListener('contextmenu', (e) => { if (cur) e.preventDefault(); });
   addEventListener('keydown', key, true);
   let tAcc = 0;

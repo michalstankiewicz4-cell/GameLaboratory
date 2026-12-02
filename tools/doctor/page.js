@@ -21,6 +21,7 @@ import { models as mechModels } from './sources/mech.js';
 import { models as chemModels } from './sources/chem.js';
 import { models as buildingModels } from './sources/building-materials.js';
 import { models as testModels } from './sources/test-bench.js';
+import { onGestureEnd } from '../../js/core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -76,7 +77,7 @@ const orbit = { target: new THREE.Vector3(), dist: 100, yaw: 0.9, pitch: 0.35 };
 let drag = null;
 const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button }; cv.setPointerCapture(e.pointerId); });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
+onGestureEnd(cv, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return;

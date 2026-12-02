@@ -1,4 +1,5 @@
-# Quick checks on every push: JavaScript syntax and the files the pages load (tools/paths.py).
+# Checks on every push: JavaScript syntax and the files the pages load (tools/paths.py) — quick; the quality check
+# (tools/quality.mjs: rules from past bugs, every catalog page in Chromium with clean and broken saved state) — its own job.
 name: Check
 
 on:
@@ -31,3 +32,27 @@ jobs:
         run: python3 tools/paths.py --strict
       - name: Sitemap
         run: python3 tools/sitemap.py --check
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Playwright only for this run (no package.json in the repository); Chromium with its system libraries
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      # exit 1 — errors, 2 — the check could not cover its whole range (both fail the job)
+      - name: Quality check
+        run: node tools/quality.mjs --jobs=4
+      - name: Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-report
+          path: tools/out/quality/
+          if-no-files-found: ignore

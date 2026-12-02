@@ -15,14 +15,20 @@ import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '..
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { loadState, pick, rangeChoices } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.plants.v1';
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { mode: 'specimen', species: 'oak', seed: 1, size: 1, detail: 1, compare: true, season: 0, biome: 'temperate', mapSeed: 7, density: 1, grass: 0.8, grassR: 45, lod: 110, impostors: true,
-  wind: 0.5, windDir: 225, weather: 'fair', sunEl: 32, sunAz: 200, ...(saved || {}) };
+// zapisane ustawienia i zapisana roślina: tylko znane pola, liczby w granicach pól strony, wybory z list
+// (js/labs/shared/saved.js) — zła wartość zostaje domyślna
+const S_DEF = { mode: 'specimen', species: 'oak', seed: 1, size: 1, detail: 1, compare: true, season: 0, biome: 'temperate', mapSeed: 7, density: 1, grass: 0.8, grassR: 45, lod: 110, impostors: true,
+  wind: 0.5, windDir: 225, weather: 'fair', sunEl: 32, sunAz: 200, savedAs: '', vegAs: '' };
+const CHOICES = { ...rangeChoices(['seed', 'size', 'detail', 'season', 'mapSeed', 'density', 'grass', 'grassR', 'lod', 'wind', 'windDir', 'sunEl', 'sunAz']),
+  mode: ['specimen', 'landscape'], species: (v) => !!SPECIES[v], biome: (v) => !!BIOMES[v], weather: (v) => !!WEATHER[v] };
+const S = loadState(KEY, S_DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 /* ---------------- renderer, sky, light ---------------- */
@@ -172,10 +178,10 @@ function camButtons() { $('cams').replaceChildren(...CAMS[S.mode].map((n) => el(
 const keys = new Set();
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input,select')) return; keys.add(e.code); if (e.code === 'KeyH') document.querySelectorAll('[data-window]').forEach((p) => p.classList.toggle('hidden-panel')); });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear()); document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });   // okno w tle (blur, karta ukryta): klawisze puszczone — keyup mógł nie przyjść
+onFocusLoss(() => keys.clear());   // okno w tle (blur, karta ukryta): klawisze puszczone — keyup mógł nie przyjść
 let drag = null; const cv = renderer.domElement;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
+onGestureEnd(cv, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if (S.mode === 'landscape') { free.yaw -= dx * 0.004; free.pitch = Math.max(-1.45, Math.min(1.2, free.pitch - dy * 0.004)); }
@@ -241,7 +247,7 @@ function savePlant(n) {
 }
 function loadPlant(n) {
   const a = getAsset('plant', n); if (!a || !SPECIES[a.species]) throw new Error(`no saved plant "${n}"`);
-  for (const k of PLANT_KEYS) if (a[k] != null) S[k] = a[k];
+  pick(S, S_DEF, Object.fromEntries(PLANT_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
   S.savedAs = n; $('saveName').value = n; $('species').value = S.species; $('seed').value = S.seed;
   for (const k of ['size', 'detail', 'season']) { $(k).value = S[k]; $(k + 'V').textContent = RANGES[k][0](+S[k]); }
   wind.uSeason.value = S.season; save(); fillSaved(); if (S.mode !== 'specimen') setMode('specimen'); buildSpecimen(); return a;

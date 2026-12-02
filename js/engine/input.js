@@ -6,11 +6,13 @@
 // Maszyny / gaz to dźwignia: zostaje, gdzie ją ustawić (pojazd lądowy: pedał — działa, póki wciśnięty); stery wracają
 // na środek po puszczeniu klawisza; podwozie i klapy przełączają. Zakres dźwigni podaje zachowanie (throttle: [min, max]).
 import { DEFAULTS } from '../core/settings.js';
+import { onFocusLoss } from '../core/gesture.js';
 
 export function createInput(getKeys = () => DEFAULTS.keys) {
   const down = new Set();   // wciśnięte kody
   let range = [0, 1], thr = 0, gear = true, flaps = false, on = false, lever = true;   // lever: false — pedał (samochód)
   const keys = () => ({ ...DEFAULTS.keys, ...(getKeys() || {}) });
+  const life = new AbortController();   // dispose(): słuchacze odpinają się razem
 
   addEventListener('keydown', (e) => {
     if (!on || (e.target.closest && e.target.closest('input, select, textarea'))) return;
@@ -18,14 +20,15 @@ export function createInput(getKeys = () => DEFAULTS.keys) {
     e.preventDefault(); e.stopImmediatePropagation();
     if (!e.repeat) { if (acts.includes('gear')) gear = !gear; if (acts.includes('flaps')) flaps = !flaps; }
     down.add(e.code);
-  }, true);
-  addEventListener('keyup', (e) => { down.delete(e.code); });
-  addEventListener('blur', () => down.clear());
+  }, { capture: true, signal: life.signal });
+  addEventListener('keyup', (e) => { down.delete(e.code); }, { signal: life.signal });
+  const offFocus = onFocusLoss(() => down.clear());
 
   return {
     // nowy gracz: dźwignia tam, gdzie stoi w modelu (na postoju zero), podwozie wypuszczone, klapy schowane
     reset(b, thr0 = 0) { range = (b && b.throttle) || [0, 1]; lever = !b || b.lever !== false; thr = Math.max(range[0], Math.min(range[1], thr0)); gear = true; flaps = false; down.clear(); on = true; },
     release() { on = false; down.clear(); },
+    dispose() { on = false; down.clear(); life.abort(); offFocus(); },
     read(dt) {
       const k = keys(), has = (a) => down.has(k[a]), axis = (plus, minus) => (has(plus) ? 1 : 0) - (has(minus) ? 1 : 0);
       thr = lever ? Math.max(range[0], Math.min(range[1], thr + axis('forward', 'back') * 0.5 * dt)) : axis('forward', 'back');   // dźwignia zostaje, pedał wraca

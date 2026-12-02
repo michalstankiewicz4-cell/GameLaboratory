@@ -25,6 +25,7 @@ game.stop();                     // modele wracają na miejsca z danych
 | `control(id)` | obiekt, którym steruje gracz (przed `start`) |
 | `act(id, akcja, on)` | akcja modelu w grze → zdarzenie `action` na szynie |
 | `frame(id?)` | kadr kamery: cała scena albo jeden obiekt |
+| `dispose()`, `disposed` | koniec gry na stronie: gra staje, pętla klatek i słuchacze (klawiatura, mysz, rozmiar okna) odpięte, dźwięk i UI gry wyłączone, modele i otoczenie zwolnione z karty graficznej, kontekst WebGL oddany, płótno zdjęte. Potem `load()` i `start()` rzucają błąd — nowa gra to nowe `createGame` (np. ponowne wczytanie podglądu, kilka gier po kolei na jednej stronie) |
 | `takesEscape()` | czy Esc weźmie UI gry sceny (pauza, okno, dialog) — wtedy gra się nie zatrzymuje |
 | `scene` | dane sceny — kopia przy każdym odczycie (zmiana kopii nie rusza gry; zmiany — przez `load`) |
 | `world` | świat 3D (`js/engine/world.js`): `renderer`, `scene`, `camera`, `stage` (scena bazowa), `built` (modele), `bounds(id)` |

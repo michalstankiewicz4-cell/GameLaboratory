@@ -8,6 +8,9 @@
 //   game.act(id, akcja, on)      — akcja modelu (statki: ogień, skan…), jak polecenie API „act”
 //   game.save(slot, napis), game.restore(slot | zapis), game.saves() — zapis gry (docs/scene/save.md; F5 / F9 w grze)
 //   game.scene, game.world, game.play, game.orbit, game.playing
+//   game.dispose()               — koniec gry na stronie: pętla klatek, słuchacze (klawiatura, mysz, rozmiar okna),
+//                                  dźwięk, UI gry i zasoby karty graficznej zwolnione, płótno zdjęte; potem load()
+//                                  i start() rzucają błąd (nowa gra — nowe createGame)
 // status(tekst) — linia stanu gry (sterowanie, prędkość…); onPlay(gra) — zmiana gra / stop; onNext({ scene, keep }) —
 // reguły gry prowadzą do następnej sceny (id gotowej sceny, liczby gry do przeniesienia).
 import * as THREE from '../../vendor/three/three.module.js';
@@ -44,8 +47,10 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     world.camera.position.y = Math.max(world.camera.position.y, c.y + 2);
   }
   // wczytanie sceny: kity ze Space (statki, ciała niebieskie) ładowane najpierw, gdy scena ich potrzebuje
+  let disposed = false;
+  const alive = () => { if (disposed) throw new Error('this game was disposed — create a new one with createGame()'); };
   async function load(data) {
-    play.stop();
+    alive(); play.stop();
     const s = normalize(typeof data === 'string' ? JSON.parse(data) : data);   // rzuca błąd, gdy to nie scena
     store.scene = s; store.selectedId = null;
     if (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady()) await loadSpace();
@@ -57,7 +62,12 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
 
   return {
     load, frame,
-    start: () => play.start(), stop: () => play.stop(), toggle: () => play.toggle(),
+    start: () => { alive(); play.start(); }, stop: () => play.stop(), toggle: () => { alive(); play.toggle(); },
+    dispose() {
+      if (disposed) return; disposed = true;
+      play.dispose(); orbit.dispose(); world.dispose();
+    },
+    get disposed() { return disposed; },
     act: (id, action, on) => play.act(id, action, on),
     save: (slot, label, data) => play.save(slot, label, data), restore: (src) => play.restore(src), saves: () => play.saves(),
     control(id) { store.selectedId = id && store.scene.objects.some((o) => o.id === id) ? id : null; },   // kim gra gracz (przed start)

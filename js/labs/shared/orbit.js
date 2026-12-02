@@ -10,6 +10,7 @@
 //       pan(forward, side, v) przesunięcie celu w płaszczyźnie (W A S D) o v w kierunku patrzenia
 //       watchKeys()           słuchanie W A S D (raz), moveKeys(dt, near) — w klatce: przesuwanie o max(near, dist)·0,8·dt
 import * as THREE from '../../../vendor/three/three.module.js';
+import { onFocusLoss } from '../../core/gesture.js';
 
 export function createOrbit(o = {}) {
   const { pitchMin = -0.05, pitchMax = 1.5, distMin = 0.1, distMax = 4000, rot = 0.005, tilt = 0.004, zoom = 0.0011, ...rest } = o;
@@ -31,7 +32,7 @@ export function createOrbit(o = {}) {
   const held = new Set();
   orbit.watchKeys = () => {
     addEventListener('keydown', (e) => { if (!(e.target.closest && e.target.closest('input,select,textarea')) && ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) held.add(e.code); });
-    addEventListener('keyup', (e) => held.delete(e.code)); addEventListener('blur', () => held.clear());
+    addEventListener('keyup', (e) => held.delete(e.code)); onFocusLoss(() => held.clear());
     return orbit;
   };
   orbit.moveKeys = (dt, near = 0.6) => {

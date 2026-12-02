@@ -14,6 +14,7 @@ import { createCraft, craftDef } from '../../behaviors/water/craft.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { disposeObject } from '../../render/dispose.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -105,7 +106,7 @@ function applyCamera() {
 }
 let drag = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, b: e.button, shift: e.shiftKey }; renderer.domElement.setPointerCapture(e.pointerId); orbit.want = null; });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
+onGestureEnd(renderer.domElement, () => { drag = null; });   // koniec gestu także przy anulowaniu
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
@@ -349,7 +350,7 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { rs.keys[e.code] = false; });
 const releaseKeys = () => { for (const k in rs.keys) rs.keys[k] = false; };   // okno w tle (blur, karta ukryta): klawisze puszczone — keyup mógł nie przyjść
-addEventListener('blur', releaseKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) releaseKeys(); });
+onFocusLoss(releaseKeys);
 
 /* ---------------- dimension labels ---------------- */
 const dimEls = [];

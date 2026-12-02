@@ -10,16 +10,20 @@ import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { onGestureEnd } from '../../core/gesture.js';
+import { loadState, pick, rangeChoices } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.rocks.v1';
 const ROCK_KEYS = Object.keys(ROCK_DEFAULTS);
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { mode: 'specimen', ...ROCK_DEFAULTS, wire: false, fDensity: 1, fMax: 3, fScree: 1, fSeed: 5, weather: 'fair', sunEl: 32, sunAz: 210, ...(saved || {}) };
-if (!ROCK_KINDS[S.kind]) S.kind = ROCK_DEFAULTS.kind;
-if (!ROCK_SHAPES[S.shape]) S.shape = ROCK_DEFAULTS.shape;
+// zapisane ustawienia i zapisana skała: tylko znane pola, liczby w granicach pól strony, wybory z list
+// (js/labs/shared/saved.js) — zła wartość zostaje domyślna (zła liczba dawała bryłę z NaN)
+const S_DEF = { mode: 'specimen', ...ROCK_DEFAULTS, wire: false, fDensity: 1, fMax: 3, fScree: 1, fSeed: 5, weather: 'fair', sunEl: 32, sunAz: 210 };
+const CHOICES = { ...rangeChoices(['seed', 'size', 'detail', 'moss', 'lichen', 'fDensity', 'fMax', 'fScree', 'fSeed', 'sunEl', 'sunAz']),
+  mode: ['specimen', 'field'], kind: (v) => !!ROCK_KINDS[v], shape: (v) => !!ROCK_SHAPES[v], weather: (v) => !!WEATHER[v] };
+const S = loadState(KEY, S_DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 const status = (t) => { $('status').textContent = t || ''; };
 const spec = () => Object.fromEntries(ROCK_KEYS.map((k) => [k, S[k]]));
@@ -132,7 +136,7 @@ const cv = renderer.domElement; let drag = null;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
   orbit.rotate(dx, dy); });
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => { drag = null; });   // koniec gestu także przy anulowaniu
+onGestureEnd(cv, () => { drag = null; });   // koniec gestu także przy anulowaniu
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY); }, { passive: false });
 
 /* ---------------- panels ---------------- */
@@ -176,8 +180,7 @@ function fillSaved() {
 function saveRock(n) { n = String(n || '').trim(); if (!n) throw new Error('give the rock a name'); if (!saveAsset('rock', n, spec())) throw new Error('the browser did not let me save'); fillSaved(); $('savedSel').value = n; return n; }
 function loadRock(n) {
   const a = getAsset('rock', n); if (!a) throw new Error(`no saved rock "${n}"`);
-  for (const k of ROCK_KEYS) if (a[k] != null) S[k] = a[k];
-  if (!ROCK_KINDS[S.kind]) S.kind = ROCK_DEFAULTS.kind; if (!ROCK_SHAPES[S.shape]) S.shape = ROCK_DEFAULTS.shape;
+  pick(S, S_DEF, Object.fromEntries(ROCK_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
   $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed;
   for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
   if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true);
@@ -198,7 +201,7 @@ function saveField(n) { n = String(n || '').trim(); if (!n) throw new Error('giv
 function loadField(n) {
   const a = getAsset('rocks', n); if (!a) throw new Error(`no saved rocks "${n}"`);
   const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', moss: 'moss', lichen: 'lichen', seed: 'fSeed' };
-  for (const [k, sk] of Object.entries(map)) if (a[k] != null) S[sk] = +a[k];
+  pick(S, S_DEF, Object.fromEntries(Object.entries(map).filter(([k]) => a[k] != null).map(([k, sk]) => [sk, +a[k]])), CHOICES);
   for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
   $('fSeed').value = S.fSeed;
   if (S.mode !== 'field') setMode('field'); else rebuild(true);

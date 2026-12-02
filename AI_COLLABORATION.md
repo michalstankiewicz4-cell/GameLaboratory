@@ -1334,3 +1334,10 @@ silnika AI-first”) po naprawie zgłoszeń z 2026-12-02, czyli z wiedzą, co si
 2. Reguły statyczne + przebieg „katalog × zepsuty zapis” jako narzędzie i krok CI (kod wyjścia 2 przy niepełnym zakresie).
 3. Odpowiedzi API ze stabilnym `code` i `field`; tryb „na sucho” i wycofanie listy poleceń przy błędzie.
 4. `game.dispose()` i opis cyklu życia; przegląd znaczników w schemacie silnika.
+
+**Stan (0.144.0, 2026-12-02):** wszystkie cztery punkty zrobione na prośbę właściciela — wspólny pomocnik
+`js/core/gesture.js` (`onGestureEnd`, `onFocusLoss`) w laboratoriach, edytorze i silniku; kontrola jakości
+`tools/quality.mjs` (reguły z próbkami, każda strona katalogu × czysty / zły / uszkodzony zapis, kody 0 / 1 / 2, CI —
+`docs/tools/quality.md`; pierwszy przebieg znalazł trzy nowe błędy: magazyn zasobów, skały, rośliny); API sceny
+z `code` / `field`, próbą na sucho i paczką „wszystko albo nic”; `game.dispose()`, schemat silnika zgodny z kodem,
+uczenie SDF Walkers w wątku. Pozostaje decyzja o przepisaniu starszych narzędzi Pythona na JS.

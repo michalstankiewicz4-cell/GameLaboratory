@@ -8,7 +8,7 @@
 import { createGame } from './game.js';
 import { t, lang } from './i18n.js';
 import { SCENES } from '../../editor/js/scenes/scenes.js';
-import { getAsset, saveAsset } from '../scene/assets.js';
+import { installAssets } from '../scene/assets.js';
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
@@ -28,7 +28,7 @@ const game = createGame($('view'), {
   async onNext({ scene, keep }) {
     const sc = SCENES.find((x) => x.id === scene);
     if (!sc) { status(t('game.noNext', { scene })); return; }
-    for (const a of sc.assets || []) if (!getAsset(a.kind, a.name)) saveAsset(a.kind, a.name, a.data);
+    installAssets(sc.assets);
     const s = sc.build(catalogName(sc.id));
     if (s.rules && keep) for (const [k, v] of Object.entries(keep)) if (k in s.rules.vars) s.rules.vars[k] = v;
     await open(s, { editorHref: 'editor/index.html?scene=' + sc.id });
@@ -69,7 +69,7 @@ addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.re
 const q = new URLSearchParams(location.search), id = q.get('scene'), sc = SCENES.find((x) => x.id === id);
 let saved = null; try { saved = localStorage.getItem('gameLab.scene.v1'); } catch { /* zablokowane */ }
 if (sc) {
-  for (const a of sc.assets || []) if (!getAsset(a.kind, a.name)) saveAsset(a.kind, a.name, a.data);   // zasoby sceny (pogoda z tornadem…)
+  installAssets(sc.assets);   // zasoby sceny (pogoda z tornadem…)
   open(sc.build(catalogName(sc.id)), { editorHref: 'editor/index.html?scene=' + sc.id });
 } else if (saved && (q.has('saved') || !id)) open(saved);
 else { title.textContent = 'GameLaboratory'; msg.textContent = t('game.noScene'); edit.hidden = false; }

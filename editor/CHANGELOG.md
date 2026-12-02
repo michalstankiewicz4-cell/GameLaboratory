@@ -3,6 +3,17 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.68.0 — 2026-12-02
+
+### Nowe
+- API: błędy ze stałym kodem i polem; paczka `{ "commands": [ … ], "dry": true }` — próba na sucho (scena, widok
+  i historia bez zmian; wynik: co by się zmieniło i co powie lekarz sceny); `"atomic": true` — wszystko albo nic.
+- Magazyn sceny: `trial(fn)` i `atomic(fn)`.
+
+### Poprawki
+- Wybór i stawianie modułu kończą gest także po utracie przechwycenia wskaźnika (wspólny `js/core/gesture.js`).
+- Zasoby gotowej sceny, których przeglądarka nie zapisała, są wymienione w konsoli.
+
 ## 0.67.2 — 2026-12-02
 
 ### Poprawki

@@ -3,6 +3,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitControls.js';
 import { TransformControls } from '../../../vendor/three/addons/controls/TransformControls.js';
+import { onGestureEnd } from '../../../js/core/gesture.js';
 
 const D2R = Math.PI / 180;
 
@@ -30,7 +31,7 @@ export function createControls(world, store) {
   // wybór kliknięciem (nie przeciągnięciem)
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null, playing = false;
   renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
-  renderer.domElement.addEventListener('pointercancel', () => { down = null; });   // gest przerwany: bez wyboru
+  onGestureEnd(renderer.domElement, () => { down = null; }, { up: false });   // gest przerwany: bez wyboru
   renderer.domElement.addEventListener('pointerup', (e) => {
     const click = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4 && !gizmo.dragging; down = null;
     if (!click || playing) return;

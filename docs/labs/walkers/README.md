@@ -40,7 +40,7 @@ W VS Code działa też rozszerzenie *Live Server*.
 | artefakt na claude.ai, oglądany przez właściciela | baza danych artefaktu (kolekcja `ratings`) | okno zapisu claude.ai |
 | GitHub Pages / serwer lokalny | `localStorage` przeglądarki (`sdf-walkers-ratings-v2`) | zwykłe pobieranie pliku |
 
-Sieć neuronowa nie jest nigdzie zapisywana: przy każdym otwarciu uczy się od nowa z ocen (trwa to ułamek sekundy). Wytrenowany model można wyeksportować (**Export model**) i wczytać (**Import model**). Plik modelu zawiera listę wejść, więc model z innej wersji generatora zostanie odrzucony, a nie błędnie wczytany. Przed podmianą sieci import sprawdza też wersję formatu (1), warstwę ukrytą (1–64 neurony), wymiary każdej macierzy i to, czy wszystkie wagi są skończonymi liczbami — uszkodzony plik nic nie zmienia.
+Sieć neuronowa nie jest nigdzie zapisywana: przy każdym otwarciu uczy się od nowa z ocen. Uczenie i walidacja krzyżowa (5 przebiegów) idą we własnym wątku (`train-worker.js`), więc strona odpowiada w trakcie; *Network view* odtwarza kolejne epoki, jak wcześniej. Strona otwarta z dysku (`file://`, bez wątków) uczy się sama, jak dawniej. Wytrenowany model można wyeksportować (**Export model**) i wczytać (**Import model**). Plik modelu zawiera listę wejść, więc model z innej wersji generatora zostanie odrzucony, a nie błędnie wczytany. Przed podmianą sieci import sprawdza też wersję formatu (1), warstwę ukrytą (1–64 neurony), wymiary każdej macierzy i to, czy wszystkie wagi są skończonymi liczbami — uszkodzony plik nic nie zmienia.
 
 ## Laboratorium języka
 
@@ -101,7 +101,9 @@ js/models/human/zombie/walkers/render.js   WebGL, renderowanie klatek, sprite sh
 js/labs/walkers/editor.js                edytor cech
 js/labs/walkers/preview.js               animowany podgląd 4 kierunków
 js/labs/walkers/storage.js               zapis ocen (localStorage)
-js/labs/walkers/network.js               sieć: cechy wejściowe, MLP z 7 wyjściami, trening, walidacja, wnioski
+js/labs/walkers/net-core.js              sieć: MLP z 7 wyjściami i jej uczenie (wspólne dla strony i wątku)
+js/labs/walkers/train-worker.js          wątek uczenia: walidacja krzyżowa i trening, epoki do podglądu
+js/labs/walkers/network.js               cechy wejściowe, uruchamianie treningu, wnioski, panel modelu
 js/labs/walkers/io.js                    eksport / import ocen i modelu
 js/labs/walkers/grid.js                  siatka oceniania
 js/labs/walkers/roll.js                  losowanie (zwykłe i sterowane siecią)

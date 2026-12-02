@@ -9,6 +9,7 @@ import { createMachine, connect, MACHINE_IDS, CASTING_FROM_INDUCTION } from '../
 import { junkEntry } from '../../models/junkyard/registry.js';
 import { applyTextures } from '../../models/junkyard/textures.js';
 import { LIQUID_TIME } from '../../render/liquid.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const rnd = (a) => (Math.random() - 0.5) * 2 * a;
@@ -35,7 +36,7 @@ export function createJunkWork(scene) {
   const keys = {};
   addEventListener('keydown', (e) => { if (!e.target.closest || !e.target.closest('input, select, textarea')) keys[e.code] = true; });
   addEventListener('keyup', (e) => { keys[e.code] = false; });
-  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  onFocusLoss(() => { for (const k in keys) keys[k] = false; });
 
   function clear() {
     machines.forEach((m) => m.dispose()); machines = [];
@@ -75,7 +76,7 @@ export function createJunkWork(scene) {
       for (const [label, cmd] of [['Tilt to pour (R)', 1], ['Tilt back (F)', -1]]) {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
         const off = () => { tilt.tilt(0); b.blur(); };
-        b.addEventListener('pointerdown', () => tilt.tilt(cmd)); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+        b.addEventListener('pointerdown', () => tilt.tilt(cmd)); onGestureEnd(b, off); b.addEventListener('pointerleave', off);
         acts.append(b);
       }
     }

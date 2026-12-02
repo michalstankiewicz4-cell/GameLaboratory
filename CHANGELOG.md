@@ -3,6 +3,47 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.144.0 · edytor 0.68.0 · laboratoria i narzędzia +0.0.1 — 2026-12-02 (kontrola jakości, gesty, API, dispose)
+
+Wersje +0.0.1: wszystkie laboratoria i narzędzia z katalogu (każda strona ma teraz `log.js` jako pierwszy skrypt;
+gesty i klawisze przez wspólny pomocnik), strona gry 0.1.1.
+
+### Nowe
+- **Kontrola jakości** `tools/quality.mjs` (JavaScript): reguły z dawnych błędów — składnia każdego pliku (moduł ES
+  naprawdę jako moduł), gest bez anulowania, klawisze bez utraty fokusu, pominięty wynik `saveAsset()`, `style=`
+  w stronach, `log.js` jako pierwszy skrypt, strony spoza katalogu — każda reguła z próbkami złą i dobrą
+  (samosprawdzenie); w Chromium każda strona katalogu (laboratoria, narzędzia, gotowe sceny w edytorze, strona
+  startowa) trzy razy: czysta pamięć, zapis ze złymi wartościami, uszkodzony JSON. Raport `tools/out/quality/`,
+  kod 0 / 1 / 2 (2 — sprawdzenie niepełne, zielony nie znaczy „nic nie sprawdzono”). W CI osobne zadanie `quality`
+  z raportem jako artefaktem. Opis: `docs/tools/quality.md`.
+- **Wspólny pomocnik wejścia** `js/core/gesture.js`: `onGestureEnd(el, fn)` — koniec gestu raz na gest (puszczenie,
+  przerwanie, utrata przechwycenia), `onFocusLoss(fn)` — okno w tle. Przeszły na niego laboratoria, edytor (wybór,
+  stawianie), silnik (mysz i klawiatura gry), doktor modeli i FreeCam.
+- **API sceny:** błędy ze stałym kodem i polem (`{ ok: false, code, field, error }`, lista kodów w `help`), paczka
+  `{ commands, dry: true }` — próba na sucho na kopii sceny (co by się zmieniło i co powie lekarz sceny; scena, widok
+  i historia bez zmian), `atomic: true` — wszystko albo nic (pierwszy błąd cofa paczkę bez kroku w historii). Magazyn
+  edytora: `trial(fn)`, `atomic(fn)`.
+- **Silnik:** `game.dispose()` — pętla klatek, słuchacze (klawiatura, mysz, rozmiar okna), dźwięk, UI gry i zasoby
+  karty graficznej zwolnione, kontekst WebGL oddany, płótno zdjęte; potem `load()` / `start()` rzucają błąd.
+- **SDF Walkers:** uczenie sieci i walidacja krzyżowa we własnym wątku (`train-worker.js`, sieć we wspólnym
+  `net-core.js`) — strona odpowiada w trakcie; podgląd sieci odtwarza epoki jak wcześniej.
+
+### Poprawki
+- Znalezione przy pierwszym przebiegu kontroli jakości (zepsuty zapis w pamięci przeglądarki):
+  - magazyn zasobów z nazwą (`js/scene/assets.js`) przyjmował dowolną strukturę — zepsuty wpis wywracał wczytanie
+    gotowej sceny w edytorze („Tornado nad Warszawą”, „Pokój z kafelkami”); teraz zostaje tylko
+    `{ rodzaj: { nazwa: { … } } }`;
+  - skały: zła liczba w zapisanych ustawieniach dawała bryłę z NaN; rośliny: zły zapis wywracał stronę — oba
+    laboratoria i ich zapisane zasoby (skała, pole skał, roślina) przez `loadState` / `pick` z zakresami pól strony.
+- Zasoby gotowych scen (`installAssets`, gra i edytor): odmowa zapisu przeglądarki trafia do konsoli z nazwami
+  zasobów, zamiast przejść po cichu.
+- Bloki: Shift puszczony poza oknem — przyciski myszy wracają do zwykłych.
+- Mechanika: zwykłe puszczenie w Warsztacie nie woła już po nim „przerwania” (utrata przechwycenia po puszczeniu).
+- Schemat silnika (`docs/guides/engine-architecture.md` i Pomoc → Schemat silnika) zgodny z kodem: stan 0.144.0
+  (dźwięk w scenie i muzyka sceny działają, wątki, szyna zdarzeń, cykl życia, Input, reguły, zapis gry).
+- Dokumentacja: pułapki „Input: gestures and focus” i „syntax checks of ES modules” (`docs/guides/gotchas.md`), API
+  (`docs/guides/ai.md`, `engine-api.md`, `docs/scene/README.md`, `editor/README.md`).
+
 ## Program 0.143.3 · laboratoria · edytor 0.67.2 — 2026-12-02 (przegląd GPT: sprawdzanie danych na wejściu i reszta zgłoszeń)
 
 Wersje laboratoriów +0.0.1: bloki, Pixel Studio, efekty, efekty lądowe, chemia, sztuka, UI gry, SDF Walkers, język,
