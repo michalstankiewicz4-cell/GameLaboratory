@@ -20,6 +20,7 @@ Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinn
   - [Propozycja Doktora jakości w JavaScript](#propozycja-doktora-jakości-w-javascript)
   - [Zapobieganie w codziennym rozwoju](#zapobieganie-w-codziennym-rozwoju)
   - [Etapy budowy](#etapy-budowy)
+- [Propozycje dla schematu silnika AI-first](#propozycje-dla-schematu-silnika-ai-first)
 
 ## Analiza przyczyn błędów i projekt Doktora jakości
 
@@ -91,6 +92,42 @@ Zrzut ekranu ani statyczne sprawdzenie tekstu nie potwierdzi poprawności każde
 5. Po każdym przebiegu porównywać historię: nowe, powracające, nieobecne w pełnym sprawdzonym zakresie i nieweryfikowalne. „Nieobecne” nie oznacza automatycznie „naprawione”, jeśli dana reguła nie została uruchomiona.
 
 Ten plan jest analizą raportu i propozycją kolejnych prac, a nie wdrożeniem Doktora ani ponowną kontrolą kodu.
+
+## Propozycje dla schematu silnika AI-first
+
+Przegląd dokumentacji schematu silnika, API i przewodnika dla AI. To analiza architektury opisanej w dokumentach; kodu silnika nie sprawdzałem ponownie ani nie zmieniałem.
+
+Materiały: [schemat silnika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/guides/engine-architecture.md), [API silnika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/guides/engine-api.md), [przewodnik dla AI](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/guides/ai.md), [silnik sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/scene/README.md).
+
+### Co w schemacie już dobrze pasuje do celu
+
+- Scena jako dane jest wspólnym źródłem prawdy; API, edytor, zapis i gra odnoszą się do tej samej definicji.
+- Laboratoria pełnią rolę warsztatów do tworzenia modeli, środowisk i zasobów, które AI może później użyć w scenie.
+- API przyjmuje polecenia JSON, więc AI może pracować bez klikania po rozbudowanym interfejsie.
+- Podgląd na żywo pozwala człowiekowi ocenić rezultat bez przejmowania całego procesu budowania gry.
+
+### Kierunek: AI ma używać silnika, ale nie być przez niego ograniczona 🤖
+
+Silnik powinien być jednym z narzędzi AI, a nie listą jedynych dozwolonych rozwiązań. AI ma najpierw sprawdzić dostępne prefabrykaty, API i zasoby. Jeśli lepsze rozwiązanie nie mieści się w obecnych możliwościach, powinna móc zaproponować rozszerzenie albo inne podejście zgodne z zasadami projektu, w tym JavaScriptem. Warto rozdzielać w jej odpowiedzi: „możliwe obecnym API” od „wymaga nowego modułu lub zmiany architektury”.
+
+Przy większym zadaniu AI powinna móc przedstawić krótkie porównanie: obecne narzędzia silnika, rozszerzenie wielokrotnego użytku oraz rozwiązanie dopasowane do konkretnej gry. Przy każdym wariancie opisuje korzyści, koszty, ograniczenia i wpływ na dalszy rozwój. Nie zakłada z góry, że gotowy prefabrykat albo istniejąca komenda jest najlepszym wyborem.
+
+### Propozycje ulepszeń schematu
+
+1. **Rozdzielić silnik, sterowanie AI i podgląd człowieka.** Silnik uruchamia scenę i symulację; API przyjmuje polecenia AI; interfejs człowieka pokazuje wynik i stan. Dzięki temu UI może pozostać minimalistyczne, a API rozwijać się bez dokładania kolejnych paneli.
+2. **Dodać etap planowania zmian.** Udostępnić AI możliwość sprawdzenia dostępnych funkcji i stanu sceny, przygotowania planu, walidacji oraz podglądu różnic przed zastosowaniem. Zmiany grupowe powinny być atomowe i możliwe do cofnięcia jako jedna operacja.
+3. **Ujednolicić odpowiedzi API.** Oprócz sukcesu lub błędu zwracać stabilny kod błędu, wskazanie pola, ostrzeżenia, zmienione identyfikatory oraz wersję sceny. Dzięki temu AI może poprawić polecenie albo wyjaśnić, dlaczego proponuje inne podejście.
+4. **Zachować mały, spokojny interfejs 🖥️.** Podstawą jest widok grafiki. Wystarczy niewielki pasek: nazwa sceny, Graj/Pauza/Stop, stan ładowania i najważniejsze ostrzeżenia. Statystyki mogą pokazywać liczbę obiektów, FPS/czas klatki, trójkąty, wywołania rysowania i stan lekarza sceny. Drzewo, szczegóły zaznaczenia i dziennik zdarzeń mogą być zwijane. Człowiek może wybierać obiekt, poruszać kamerą i zatrzymać grę, ale nie musi ręcznie konfigurować każdego szczegółu.
+5. **Oddzielić definicję sceny od stanu gry.** Utrzymać jasną granicę między danymi opisującymi, co ma być w scenie, a stanem symulacji i postępem gracza. Ułatwia to AI zmianę projektu bez pomieszania jej z bieżącą rozgrywką.
+6. **Opisać pełny cykl życia silnika.** Schemat powinien uwzględniać tworzenie, ładowanie, start, pauzę, stop i zamknięcie instancji, wraz ze sprzątaniem pętli, zdarzeń i zasobów. To ważne przy ponownym ładowaniu podglądu albo osadzaniu gry.
+7. **Zapewnić powtarzalność pracy AI.** Dla generowanych scen i błędów przydatne są jawne ziarna losowości, zapis poleceń, wersja sceny i możliwość odtworzenia kolejnych kroków. Ułatwia to porównywanie wariantów i znalezienie przyczyny problemu.
+8. **Pokazywać zakres sprawdzenia.** Lekarz sceny, doktor modeli i przyszłe kontrole powinny raportować, co sprawdziły, co pominęły i dlaczego. Zielony status powinien oznaczać, że wymagany zakres rzeczywiście został wykonany.
+
+### Aktualizacja opisu planu
+
+Schemat architektury jest oznaczony jako plan ze stanem 0.81.0, podczas gdy dokumentacja silnika opisuje późniejsze elementy i Save/Load. Warto aktualizować znaczniki „działa / częściowo / w planie” przy większych zmianach, żeby AI nie traktowała dawnych planów jako aktualnej listy braków.
+
+**Podsumowanie:** zachować scenę jako wspólną podstawę i API jako główny sposób pracy AI; rozwijać wokół nich walidację, planowanie, diagnostykę i powtarzalność. Interfejs człowieka pozostawić lekkim podglądem z kilkoma podstawowymi działaniami. AI ma znać granice silnika, ale móc zaproponować lepsze rozwiązanie także poza jego aktualnym API. Żadnych zmian w kodzie nie wprowadzono.
 
 ## Przegląd doktora modeli (2026-11-25)
 
