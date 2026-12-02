@@ -757,3 +757,8 @@ Przeczytałem `docs/labs/blocks.md` i przejrzałem stronę, BlockKit, budowanie 
    - **Propozycja:** wczytywać tylko znane pola, sprawdzać skończoność i zakres wartości oraz w razie błędu wrócić do ustawień domyślnych.
 
 **Podsumowanie:** `buildBody()` ma metodę `dispose()`, a przebudowa laboratorium zwalnia poprzednią bryłę i odtwarza płyny/gaz; krok symulacji jest ograniczony do sześciu kroków na klatkę zgodnie z dokumentacją. Znalazłem ryzyko nieograniczonej alokacji przez API oraz brak walidacji zapisanego stanu symulacji. Nie zmieniałem kodu aplikacji.
+## Przegląd laboratorium brył — BodyKit (2026-12-02)
+
+Przeczytałem `docs/labs/bodies.md` oraz powiązaną dokumentację referencyjnego laboratorium statków kosmicznych i przejrzałem stronę brył, BodyKit oraz rejestr rodzajów ciał. To analiza statyczna; nie uruchamiałem shaderów ani testów.
+
+Nie potwierdziłem błędu w sprawdzonych przepływach strony. Zmiana ciała zwalnia poprzedni model przez `BodyKit.disposeBody()`, suwaki powstają z parametrów grupy, a pomiary pokrycia są kolejkowane po zmianach oraz odświeżane dla poruszających się chmur. Rejestr grup i ciał jest spójny z kolejnością ładowania rodzajów wskazaną w dokumentacji. Nie zmieniałem kodu aplikacji.
