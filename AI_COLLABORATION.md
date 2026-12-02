@@ -985,3 +985,18 @@ Przeczytałem `docs/labs/materials.md` oraz przejrzałem MatKit, laboratorium ma
    - **Propozycja:** czyścić stan przeciągania również po anulowaniu i utracie przechwycenia.
 
 **Podsumowanie:** MatKit udostępnia opisane w dokumentacji rodzaje powierzchni, presety, normalizację, generowanie map i tworzenie materiałów Three.js. Potwierdziłem problem nieograniczonego cache’u w podmianie materiałów sceny, fałszywe potwierdzenie zapisu oraz brak obsługi anulowania gestu kamery. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd wspólnego API silnika (2026-12-02)
+
+Przeczytałem `docs/guides/engine-api.md`, `docs/scene/README.md` i `docs/behaviors/README.md`; porównałem opis API z wejściem `createGame()`, światem, pętlą gry i stroną `play.html`. To analiza statyczna; nie uruchamiałem gry ani testów.
+
+1. **Brak publicznego sposobu zamknięcia instancji gry.** `createGame()` uruchamia w `createWorld()` stałą pętlę `requestAnimationFrame`, a świat dodaje globalny listener `resize` i `ResizeObserver`. Zwrócone API nie ma `dispose()` ani odpowiednika, który zatrzymałby pętlę, odpiął obserwatory i zwolnił renderer oraz zasoby. Strona `play.html` tworzy jedną instancję na czas życia strony, więc problem dotyczy głównie osadzania silnika w aplikacji, która usuwa lub wymienia widok gry.
+   - Pliki: [game.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/game.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js), [engine-api.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/guides/engine-api.md)
+   - **Propozycja:** dodać jawne `dispose()` zatrzymujące pętlę i grę, odpinające listenery/obserwatory oraz zwalniające zasoby świata; dokumentacja API powinna określać cykl życia instancji.
+
+2. **Pole `game.scene` jest opisane jako tylko do odczytu, ale zwraca bezpośrednią referencję do danych.** Getter w `createGame()` zwraca `store.scene`, więc wywołujący może zmienić np. pozycję obiektu bez `load()`. Taka zmiana omija normalizację i synchronizację świata 3D, przez co dane i widok mogą się rozjechać.
+   - Pliki: [game.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/game.js), [engine-api.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/guides/engine-api.md)
+   - **Propozycja:** zwracać kopię/niemutowalny widok albo udostępnić kontrolowane metody zmiany sceny, które utrzymują dane i świat w zgodzie.
+
+**Podsumowanie:** podstawowy przepływ `load → start/stop`, prefabrykaty i zachowania są zgodne z dokumentacją. Znalazłem dwa ograniczenia granicy publicznego API: brak metody zwalniania instancji oraz możliwość mutowania sceny przez getter opisany jako tylko do odczytu. Nie zmieniałem kodu aplikacji.
