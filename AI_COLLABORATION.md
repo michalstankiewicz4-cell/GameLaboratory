@@ -428,3 +428,22 @@ Przeczytałem dokumentację `docs/labs/surface.md` oraz przejrzałem stronę `la
    - Rozbieżność wynika bezpośrednio z kodu i dokumentacji; nie wykonywałem pomiaru czasu w przeglądarce.
 
 **Podsumowanie:** poza rozbieżnością czasu demonstracji nie znalazłem w przejrzanym kodzie laboratorium pewnego błędu statycznego. Zmiana modułu zwalnia poprzedni model przez `BaseKit.disposeModule()`; rozmiar renderera jest aktualizowany przez zdarzenie `resize`, także po zmianach paneli. Nie zmieniałem kodu.
+
+## Przegląd laboratorium powierzchni planety (2026-12-02)
+
+Przeczytałem w całości `docs/labs/surface.md` oraz przejrzałem stronę laboratorium, jej skrypt, SurfaceKit i przebieg świata w `ground.js`. To analiza statyczna; nie uruchamiano scenariuszy w przeglądarce.
+
+1. **Zmiana świata w trakcie lądowania nie anuluje rozpoczętej animacji.** `land()` uruchamia pętlę `requestAnimationFrame` i późniejszy `setTimeout`, ale nie przechowuje uchwytów ani identyfikatora przejścia. W tym czasie selektory układu/planety nadal działają: `loadWorld()` może wrócić do orbity, zmienić świat i przebudować globus, podczas gdy poprzednia animacja nadal wykonuje się i w końcu wywołuje `G.enter(dir, "air")`. Może to wprowadzić widok na powierzchni dla nieaktualnego celu lub już wybranego innego świata.
+   - Plik: [surface.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/surface/surface.js)
+   - **Propozycja:** zablokować wybór świata na czas przejścia albo unieważniać poprzednie przejście przy zmianie świata i sprawdzać jego identyfikator przed kolejnymi krokami oraz wejściem na powierzchnię.
+   - Wniosek wynika z asynchronicznej sekwencji animacji i aktywnych selektorów; nie odtwarzałem jej w przeglądarce.
+
+2. **Przycisk „LAND HERE” nie jest ponownie blokowany po zmianie planety.** `loadGlobe()` ustawia `state.pick = null`, ale nie ustawia `btnLand.disabled = true`. Jeśli miejsce lądowania zostało wcześniej wybrane, po zmianie planety przycisk pozostaje aktywny, chociaż handler nic nie zrobi, bo `state.pick` jest puste.
+   - Plik: [surface.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/surface/surface.js)
+   - **Propozycja:** przy ładowaniu świata wyzerować stan wyboru także w UI i zaktualizować opis miejsca.
+
+3. **Sterowanie może pozostać aktywne po utracie fokusu.** Stan klawiszy jest ustawiany na `keydown` i zerowany tylko na `keyup`; nie ma obsługi `blur` / `visibilitychange`. Podobnie prawy gest kamery kończy się tylko na `pointerup`, bez `pointercancel` / `lostpointercapture`. Po utracie fokusu lub anulowaniu wskaźnika stan wejścia może zostać aktywny.
+   - Plik: [surface.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/surface/surface.js)
+   - **Propozycja:** czyścić klawisze po utracie fokusu/ukryciu strony i kończyć gest w handlerze obsługującym także anulowanie oraz utratę przechwycenia.
+
+**Podsumowanie:** znalazłem ryzyko nieanulowanego przejścia między orbitą a powierzchnią, nieaktualny stan przycisku lądowania po zmianie planety oraz brak resetu części wejść po ich przerwaniu. Nie zmieniałem kodu. Wspólny dokument obejmuje również osobne laboratorium budynków BaseKit, które zostało już opisane w poprzedniej sekcji.
