@@ -3,6 +3,26 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.135.2 — 2026-12-02 (karta ładowania na każdej stronie)
+
+### Poprawione
+- 31 stron nie miało karty ładowania przy starcie (część miała skrypt `loader.js`, ale tylko dla długich operacji —
+  laboratoria mechaniki, wnętrz i efektów zgłaszały etapy, których nie było gdzie pokazać). Teraz każda strona
+  laboratorium i narzędzia ma kartę `.labLoad` (`data-auto` — znika sama po załadowaniu strony), wstawioną zaraz za
+  paskiem menu, tak jak w laboratorium lądu: „Ładowanie laboratorium…” / „Ładowanie narzędzia…”. Nowe wersje:
+  bloki 1.2.5, materiały budowlane 0.3.1, chemia 0.4.5, miasto 1.3.13, edytor stworów 1.5.3, efekty · ląd 1.0.9,
+  efekty 1.4.7, filtry 0.6.5, UI gry 1.7.7, obrazy 0.29.4, wnętrza 0.1.1, przedmioty 1.2.7, język 0.24.4, życie 1.6.1,
+  materiały 1.2.3, mechanika 1.3.4, Kostnica SDF 1.1.4, Pixel Studio 1.2.4, rośliny 1.8.5, skały 1.1.6, efekty dźwiękowe
+  1.3.3, mowa 1.0.4, muzyka 1.4.3, ulice 1.0.6, budowle 1.7.4, drzewka 1.1.3, SDF Walkers 0.23.11, woda 1.5.5,
+  generator zombie 1.2.5, doktor modeli 1.14.3, kitcheck 1.0.10.
+- Tytuł karty po polsku z atrybutu `data-pl` (`ui/shell/loader.js`) — także na stronach z własnym polskim, bez
+  słownika; dotąd np. „Generating the land…” wychodziło jako „Generating the lądu…”. Polskie tytuły dostały też karty,
+  które już były: ludzie 1.4.1, sztuka 1.3.5, układy 1.5.6, budynki 1.5.2, pojazdy · kosmos 1.11.4, przedmioty bohatera
+  1.2.4, ląd 1.10.5, skala 1.1.12, pojazdy · woda 1.6.8, transformator 1.3.5, wygląd 1.8.6, pojazdy · ląd 1.25.5,
+  ciała niebieskie 1.5.7, jaskinie 1.3.5, powierzchnia 1.4.6.
+- Etapy na karcie („Ładowanie strony”, „Budowanie sceny”, „Rysowanie pierwszej klatki”, „Gotowe”) po polsku także na
+  stronach z własnym polskim (chemia, mechanika, wnętrza, edytor sceny…).
+
 ## Program 0.135.1 — 2026-12-01 (zakładki paneli nad treścią)
 
 ### Poprawione
