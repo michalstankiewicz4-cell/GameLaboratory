@@ -339,3 +339,25 @@ Przeczytałem w całości `docs/labs/vehicles-space.md` oraz przejrzałem stron�
    - **Propozycja:** uzgodnić wartości w dokumencie z zamierzonymi ustawieniami i kodem.
 
 **Podsumowanie:** znalazłem jeden możliwy problem zarządzania zasobami przy długiej pracy z podświetlaniem części oraz jedną niezgodność dokumentacji. Nie potwierdzałem wpływu na pamięć ani poprawności presetów pomiarem w przeglądarce.
+
+## Przegląd laboratorium pojazdów wodnych (2026-12-02)
+
+Przeczytałem dokumentację laboratorium, przewodnik użytkownika dla tej strony oraz dokumenty modeli Błyskawicy, Orła i MarineKit. Przegląd kodu jest statyczny; nie uruchamiano laboratorium ani nie wykonywano pomiarów.
+
+1. **Przebudowa okrętu nie zwalnia jego materiałów.** `rebuild()` usuwa starą geometrię, ale pomija materiały modelu. Tymczasem `buildShip()` tworzy nowy zestaw `MeshStandardMaterial` przez `shipMaterials()` przy każdym przebudowaniu. Przebudowa występuje przy zmianie okrętu i każdej zmianie suwaka szczegółowości, więc materiały mogą pozostawać zasobami renderera.
+   - Pliki: [vehicles-water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-water/vehicles-water.js), [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/ships-sea/materials.js), [index.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/ships-sea/index.js)
+   - **Propozycja:** dodać kontrolowane sprzątanie materiałów konkretnej instancji przy przebudowie, z uwzględnieniem tekstur współdzielonych przez `grimeTex()` / `deckTex()`.
+
+2. **Linie wymiarowe są czyszczone bez zwolnienia geometrii.** `buildDimLines()` wywołuje `dimLines.clear()`, a następnie tworzy nowe geometrie linii i materiał. Jest uruchamiana przy zmianie okrętu; poprzednie geometrie i materiał nie mają jawnego `dispose()`.
+   - Plik: [vehicles-water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-water/vehicles-water.js)
+   - **Propozycja:** przed `clear()` zwolnić geometrię usuwanych linii i ich materiał albo wykorzystać geometrię/materiał ponownie.
+
+3. **Sterowanie robotem może zostać zablokowane po utracie fokusu strony.** Laboratorium ustawia `rs.keys[code] = true` na `keydown` i czyści klawisz dopiero przy `keyup`. Nie ma czyszczenia stanu na `blur` / `visibilitychange`; gdy strona straci fokus między tymi zdarzeniami, robot może nadal otrzymywać wejście po powrocie.
+   - Plik: [vehicles-water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-water/vehicles-water.js)
+   - **Propozycja:** zerować stan wciśniętych klawiszy, gdy strona traci fokus lub staje się ukryta.
+
+4. **Przerwanie gestu kamery nie kończy stanu przeciągania.** Widok przechwytuje wskaźnik na `pointerdown`, ale `drag` jest zerowane tylko na `pointerup`; brakuje `pointercancel` i obsługi utraty przechwycenia.
+   - Plik: [vehicles-water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-water/vehicles-water.js)
+   - **Propozycja:** użyć wspólnego zakończenia gestu dla `pointerup`, `pointercancel` i `lostpointercapture`.
+
+**Podsumowanie:** znalazłem dwa punkty sprzątania zasobów i dwa przypadki przerwania wejścia. To analiza statyczna przepływu kodu; wpływu na pamięć ani przypadków utraty fokusu/wskaźnika nie sprawdzałem ręcznie.
