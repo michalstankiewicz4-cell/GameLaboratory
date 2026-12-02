@@ -710,3 +710,20 @@ Przeczytałem dokumentację laboratorium i sprawdziłem stronę, generator cech,
    - **Propozycja:** przenieść trening do Web Workera albo porcjować obliczenia niezależnie od widoczności panelu; ponownie ocenić koszt i częstotliwość walidacji.
 
 **Podsumowanie:** skrypty są podłączone w kolejności zgodnej z zależnościami, a renderer obsługuje anulowanie nieaktualnych zadań. Potwierdziłem dwa ryzyka dotyczące importu modelu i responsywności uczenia. Nie zmieniałem kodu aplikacji.
+## Przegląd Generatora zombie (2026-12-02)
+
+Przeczytałem w całości `docs/labs/zombies.md` i przejrzałem stronę, zapis stanu, eksport arkusza, ZIP, renderer CPU/GPU oraz generator modelu. To analiza statyczna; nie uruchamiałem opisanych w dokumentacji kontroli ani testów.
+
+1. **Eksport JSON może opisywać inne klatki niż arkusz widoczny na stronie.** Eksport PNG i GIF odmawia pracy, gdy klatki są nieaktualne, ale `exportJSON()` tego nie sprawdza. Po zmianie rozmiaru klatki, liczby kolumn, pivota, FPS lub parametrów zombie JSON pobiera bieżące ustawienia, lecz liczbę sprite’ów z poprzedniego renderu. Może więc wyeksportować metadane niezgodne z arkuszem PNG.
+   - Plik: [zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/zombies/zombies.js)
+   - **Propozycja:** wymagać świeżego renderu również dla JSON albo zapisywać zestaw ustawień i klatek razem, a metadane tworzyć z tego zestawu.
+
+2. **Błąd w trakcie eksportu ZIP zostawia UI zablokowanym.** `exportAll()` wyłącza przycisk i ustawia `exporting=true`, ale przy wyjątku w renderowaniu, konwersji PNG lub pakowaniu nie ma `finally`, które przywróci przycisk i stan eksportu. Kolejne próby eksportu mogą być wtedy niemożliwe; `changed()` również nie pokaże właściwego komunikatu.
+   - Plik: [zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/zombies/zombies.js)
+   - **Propozycja:** obsłużyć błąd eksportu i zawsze w `finally` przywracać stan przycisku, flagi oraz loadera.
+
+3. **Zapis ustawień i okazu z localStorage jest nakładany bez walidacji.** Obiekty `saved.S` i `saved.Z` są dołączane do stanu wprost. Nieaktualne lub uszkodzone dane mogą wprowadzić nieznane wartości animacji/stylu/rozmiaru albo niepoprawne cechy zombie, co może prowadzić do błędnego renderu i niespójnego eksportu. Ograniczenia kontrolek HTML nie walidują danych już odczytanych z magazynu.
+   - Plik: [zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/zombies/zombies.js)
+   - **Propozycja:** połączyć tylko znane pola ze sprawdzonymi wartościami i zakresami, a pozostałe zastąpić domyślnymi.
+
+**Podsumowanie:** dokumentacja opisuje przepływ renderowania i format Unity, a kod renderuje klatki asynchronicznie i anuluje starsze zadania w podglądzie. Potwierdziłem rozjazd JSON z nieaktualnymi klatkami, brak sprzątania stanu przy błędzie ZIP-a oraz brak walidacji zapisanego stanu. Nie zmieniałem kodu aplikacji.
