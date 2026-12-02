@@ -1088,3 +1088,14 @@ Przejrzałem normalizację danych sceny, lekarza sceny i synchronizację modeli 
    - **Propozycja:** wymagać unikalnych identyfikatorów przy normalizacji i/lub zgłaszać duplikaty przez lekarza sceny. Przy naprawie trzeba nadać konfliktującym obiektom nowe ID i odpowiednio przepiąć odwołania, np. `orbit.around`.
 
 **Podsumowanie:** lekarz sceny wykrywa duplikaty nazw, a normalizator i świat opierają operacje na identyfikatorach. Potwierdziłem, że duplikaty ID nie są obsługiwane, choć mogą wystąpić w zewnętrznych danych sceny. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd strony startowej — kolejność skryptów (2026-12-02)
+
+Przejrzałem `index.html`, wspólny opis UI w `ui/README.md` oraz kolejność inicjalizacji strony startowej. To analiza statyczna; nie uruchamiałem strony ani testów.
+
+1. **Dziennik błędów nie jest pierwszym skryptem strony startowej.** `ui/README.md` wymaga, aby `ui/shell/log.js` był pierwszym skryptem na każdej stronie i przechwytywał błędy skryptów oraz ładowania plików. W `index.html` przed nim uruchamiają się `ui/data/versions.js` i `ui/data/catalog.js`. Jeżeli któryś z tych skryptów zawiedzie podczas inicjalizacji, dziennik nie zdąży jeszcze zarejestrować obsługi błędów.
+   - Pliki: [index.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/index.html), [ui/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/README.md), [log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/log.js)
+   - **Propozycja:** załadować `log.js` przed skryptami wersji i katalogu, zgodnie ze wspólną konwencją.
+
+**Podsumowanie:** strona startowa korzysta ze wspólnego katalogu laboratoriów i paska menu, ale jej początkowa kolejność skryptów odstaje od opisanej zasady inicjalizacji dziennika. Nie zmieniałem kodu aplikacji.
