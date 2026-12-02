@@ -642,3 +642,14 @@ Przeczytałem w całości `docs/labs/mechanics.md` oraz `docs/models/mech.md`, a
    - **Propozycja:** dodać kontrolowane zwalnianie geometrii własnych części i wizualizacji przy usuwaniu/przebudowie, z zachowaniem współdzielonych materiałów.
 
 **Podsumowanie:** uzupełniłem wcześniejszy, historyczny wpis o mechanice o problemy dotyczące przywracania trybu Warsztat, anulowania gestów w Warsztacie i zwalniania geometrii. Nie zmieniałem kodu laboratorium.
+
+## Ponowna kontrola laboratorium sceny (2026-12-02)
+
+Po aktualizacji raportu ponownie porównałem wcześniejsze uwagi z bieżącym kodem na `main`, czytając dokumentację AI, edytora, silnika sceny i lekarza sceny. **Wszystkie cztery punkty nadal występują** w sprawdzonych plikach; nie znalazłem poprawki w tych ścieżkach:
+
+- `normalize()` nadal zachowuje powtórzone ID, a lekarz sceny nie zgłasza duplikatów ID — [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js), [doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/doctor.js).
+- Wartość `env.surface` z wczytywanej sceny nadal nie jest walidowana; nieznana wartość trafia w silniku do domyślnej powierzchni morza, a lekarz nie ma kontroli nieznanej powierzchni — [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js), [doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/doctor.js). API osobno odrzuca złą wartość podaną poleceniem `env`, ale nie rozwiązuje to wczytywania danych sceny.
+- Uchwyt wciąż zapisuje tylko `g.scale.x`, a świat stosuje zapisany mnożnik jednolicie do trzech osi — [controls.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/world/controls.js), [world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js).
+- API nadal przekształca `caveGlow` przez `!!`, więc tekst `"false"` wciąż daje `true`, mimo że dokumentacja określa to pole jako boolean — [api.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js), [scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js).
+
+To kontrola statyczna kodu źródłowego; nie uruchamiałem edytora ani lekarza sceny. Nie zmieniałem kodu aplikacji.
