@@ -17,6 +17,7 @@ import { allSoundNames } from '../../js/scene/sounds.js';
 import { musicNames } from '../../js/scene/music.js';
 import { createSoundRange } from './world/sound-range.js';
 import { createDoctorPanel } from './ui/doctor-panel.js';
+import { createRulesPanel } from './ui/rules-panel.js';
 import { onAssetsChange, listAssets, ASSET_KINDS } from '../../js/scene/assets.js';
 import { materialChoices } from '../../js/scene/materials.js';
 import { prefab, PREFABS } from '../../js/scene/prefabs.js';
@@ -75,7 +76,7 @@ const actions = {
   redo() { if (store.canRedo) build(() => store.redo()); },
 };
 // szyna zdarzeń (js/core/events.js): akcje statków w grze i z API; każde zdarzenie także do dziennika konsoli
-const events = createEvents({ log: (name, d) => window.LabLog && window.LabLog.add('info', `Event ${name}: ${d.name || d.object || ''}${d.action ? ' — ' + d.action + (d.on != null ? (d.on ? ' on' : ' off') : '') : ''}`) });
+const events = createEvents({ log: (name, d) => window.LabLog && window.LabLog.add('info', `Event ${name}: ${d.name || d.object || ''}${d.action ? ' — ' + d.action + (d.on != null ? (d.on ? ' on' : ' off') : '') : ''}${d.signal ? ' — ' + d.signal + (d.on ? ' on' : ' off') : ''}${d.var ? d.var + ' = ' + d.value : ''}${d.text != null && d.rule ? d.text || d.rule : ''}`) });
 const placer = createPlacer(world, store, actions, { t });
 actions.play = createPlay(store, world, controls, actions, events);
 events.on('effect', (e) => { try { world.effect(e); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Effect: ' + err.message); } actions.play.sounds.effect(e); });   // efekty z laboratorium efektów i ich dźwięk
@@ -89,7 +90,7 @@ const api = createSceneApi({
     check: ({ budget } = {}) => checkScene(store.scene, {   // lekarz sceny: dane sceny + pomiary świata (obrysy, koszt, grunt)
       prefab, behaviorsFor, behaviorOf, behaviorEnv: (id) => (BEHAVIORS[id] || {}).env, bodyRank,
       assets: { list: listAssets }, soundNames: allSoundNames(), musicNames: musicNames(), lights: Object.keys(LIGHTS), skyPresets: skyPresets().map((p) => p.id),
-      probe: world.stage, boxOf: world.boxOf, costOf: world.costOf, budget }),
+      probe: world.stage, boxOf: world.boxOf, costOf: world.costOf, budget, signals: (b) => (BEHAVIORS[b] || {}).signals || [] }),
     act: (o, action, on) => actions.play.act(o.id, action, on),
     // grunt pod punktem: teren lądu (zasób „land” albo płaski grunt), na morzu linia wody; kosmos i jaskinia — brak
     groundAt: (x, z) => { const s = store.scene.env.surface; if (s !== 'land' && s !== 'sea') return null; world.syncEnv(); return s === 'sea' ? 0 : world.stage.groundAt(x, z); },
@@ -103,10 +104,13 @@ const api = createSceneApi({
       const r = (v) => v.toArray().map((n) => +n.toFixed(2));
       return { pos: r(cam.position), target: r(orbit.target), fov: cam.fov };
     },
-    effectKinds: Object.keys(FX_KINDS), effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.materialSlots(o.id), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n) },
+    effectKinds: Object.keys(FX_KINDS), effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.materialSlots(o.id), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n),
+    // reguły gry: sygnały zachowania obiektu, ich stan w grze, stan gry z reguł
+    signalsOf: (o) => { const b = behaviorOf(o, store.scene.env.surface); return b ? (BEHAVIORS[b].signals || []) : null; }, signalStates: (o) => actions.play.signalsOf(o.id), rulesState: () => actions.play.rules },
 });
 createApiConsole(api);
 const doctor = createDoctorPanel(store, api, actions);
+const rulesPanel = createRulesPanel(store, api, actions);   // okno Reguły: reguły gry sceny (js/scene/rules.js)
 // kafelek „Lekarz sceny” (editor/index.html?doctor): od razu okno lekarza i badanie sceny
 if (new URLSearchParams(location.search).has('doctor')) addEventListener('load', () => { if (window.LabWindows) window.LabWindows.show('doctor', true); doctor.check(); });
 createToolbar(store, controls, actions);
@@ -132,6 +136,6 @@ requestAnimationFrame(() => window.LabLoad && window.LabLoad.done());
 // gotowe tła kosmosu na liście Niebo (też nad morzem i lądem): kity ze Space w tle, chwilę po starcie
 setTimeout(() => { if (!spaceReady()) loadSpace().then(() => panels.renderProps()).catch(() => {}); }, 2500);
 // do sprawdzania z konsoli i testów
-window.sceneEditor = { store, world, controls, play: actions.play, doctor };
+window.sceneEditor = { store, world, controls, play: actions.play, doctor, rules: rulesPanel };
 window.sceneApi = api;   // dla AI sterującej przeglądarką: window.sceneApi.run({ cmd: 'help' })
 window.__editor = { world, play: actions.play };   // (testy)

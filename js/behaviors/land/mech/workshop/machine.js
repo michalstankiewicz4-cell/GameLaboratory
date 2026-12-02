@@ -14,6 +14,8 @@
 //   step(dt, ctl)   ctl = { running, rpm, brake } (umowne „Uruchom”, obroty zadane, moment hamulca [N·m]); obwód może
 //                   zatrzymać silnik (ctl.running = false) — zwraca komunikat albo ''
 //   press(pt, down) obsługa części: przycisk (wciśnięty, dopóki trzymany), wyłącznik zasilania, dźwignia zaworu → true / false
+//   signals()       stan dla reguł gry: powered (silnik pod napięciem), running (napęd się kręci), pumping (pompa tłoczy),
+//                   full (wiadro pełne w 95 %), lit (fotodioda oświetlona), limit (część przesuwna na krańcówce)
 import * as THREE from '../../../../../vendor/three/three.module.js';
 import { T } from '../../../../models/mech/common.js';
 import { axisDir, axisPt, sliderPin, poseCrank } from '../../../../models/mech/workshop/parts.js';
@@ -27,7 +29,7 @@ const role = (pt) => pt.def.role;
 
 export function createWorkshopSim({ group, TOP, C0, parts, links, name, fx = group, topWorld = TOP }) {
   const ELC = createElectrics({ group, TOP, name }), FLU = createFluids({ group, TOP: topWorld, name, fx }), OPT = createOptics({ group, TOP, C0, name, fx });
-  let drive = null, solved = null;
+  let drive = null, solved = null, lastE = null, onLimit = false;
 
   /* ---------------- napęd z grafu połączeń ---------------- */
   function rebuild() {
@@ -72,7 +74,7 @@ export function createWorkshopSim({ group, TOP, C0, parts, links, name, fx = gro
   /* ---------------- klatka ---------------- */
   function step(dt, ctl) {
     let msg = '';
-    const E = ELC.tick(dt, { running: ctl.running, rpm: ctl.rpm });   // obwód: styczniki, falowniki, zasilanie silnika (także bez silnika)
+    const E = lastE = ELC.tick(dt, { running: ctl.running, rpm: ctl.rpm });   // obwód: styczniki, falowniki, zasilanie silnika (także bez silnika)
     if (E.stop) { ctl.running = false; msg = E.msg; }
     FLU.tick(dt, ELC.supply);   // pompy z zasilania, punkt pracy, poziomy, strumień
     OPT.tick(dt);   // promienie ze źródeł przez elementy, fotodiody
@@ -80,9 +82,10 @@ export function createWorkshopSim({ group, TOP, C0, parts, links, name, fx = gro
       const m = solved.motor.b, brake = solved.brakeP ? ctl.brake : 0;
       const th0 = drive.state.theta;
       if (E.wired || ctl.running) {
+        if (Math.abs(drive.state.omega) > 0.5) onLimit = false;   // znowu w ruchu — zszedł z krańcówki
         drive.step(dt, E.wired ? { rpm: E.rpm, brake, Tmax: E.on ? 2.5 * m.Trated : 0, rated: m.rated } : { rpm: ctl.rpm, brake, Tmax: 2.5 * m.Trated, rated: m.rated });
         // krańcówki części przesuwnych: wyjście poza skok — silnik stop (umownie: „Uruchom” zwolnione; z obwodu: stycznik odpada, falownik STOP)
-        for (const pt of parts) if (role(pt) === 'lin' && pt.b.travel) { const e = drive.els.get(pt.id); if (e && Math.abs(e.theta) > pt.b.travel / 2) { drive.pose(th0); drive.state.omega = 0; ctl.running = false; if (E.wired) ELC.trip(); msg = T(`${name(pt)} na krańcówce (± ${Math.round(pt.b.travel * 500)} mm) — silnik zatrzymany. Zmień kierunek falownika.`, `${name(pt)} hit its limit switch (± ${Math.round(pt.b.travel * 500)} mm) — motor stopped. Reverse the inverter.`); break; } }
+        for (const pt of parts) if (role(pt) === 'lin' && pt.b.travel) { const e = drive.els.get(pt.id); if (e && Math.abs(e.theta) > pt.b.travel / 2) { onLimit = true; drive.pose(th0); drive.state.omega = 0; ctl.running = false; if (E.wired) ELC.trip(); msg = T(`${name(pt)} na krańcówce (± ${Math.round(pt.b.travel * 500)} mm) — silnik zatrzymany. Zmień kierunek falownika.`, `${name(pt)} hit its limit switch (± ${Math.round(pt.b.travel * 500)} mm) — motor stopped. Reverse the inverter.`); break; } }
       } else { drive.state.omega *= Math.max(0, 1 - dt * 3); drive.pose(drive.state.theta + drive.state.omega * dt); }
       for (const e of drive.els.values()) if (e.dof === 'lin' && e.slide) e.slide.position[e.slideAxis] = e.theta; else if (e.spin) e.spin.rotation.x = e.theta;
       for (const l of links) if (l.rod) { const c = drive.els.get(l.a.id), sl = drive.els.get(l.b.id); if (c && sl) poseCrank(l, c.theta, sl.theta); }
@@ -101,5 +104,7 @@ export function createWorkshopSim({ group, TOP, C0, parts, links, name, fx = gro
     return false;
   }
 
-  return { ELC, FLU, OPT, rebuild, step, press, get drive() { return drive; }, get solved() { return solved; } };
+  const signals = () => ({ powered: !!(lastE && lastE.on), running: !!(drive && solved && solved.motor && Math.abs(drive.state.omega) > 1),
+    pumping: !!(FLU.flow && FLU.flow.Q > 1e-7), full: FLU.fill() >= 0.95, lit: OPT.lit(), limit: onLimit });
+  return { ELC, FLU, OPT, rebuild, step, press, signals, get drive() { return drive; }, get solved() { return solved; } };
 }

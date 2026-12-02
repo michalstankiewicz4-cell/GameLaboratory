@@ -1,0 +1,18 @@
+/* ekran końca gry silnika (js/engine/end-screen.js: reguły gry — wygrana / przegrana): karta na środku widoku, nad UI gry;
+   barwy z tokenów stron (ui/style/tokens.css) — działa także bez UI gry sceny */
+.gameEnd{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
+  background:color-mix(in srgb, var(--bg) 35%, transparent);animation:gameEndIn .35s ease-out}
+.gameEndCard{min-width:min(320px,100%);max-width:440px;padding:22px 26px;box-sizing:border-box;text-align:center;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--rp,14px);box-shadow:var(--shadow);font-family:var(--font);color:var(--text)}
+.gameEndHead{display:block;font-size:28px;letter-spacing:.02em;color:var(--accent)}
+.gameEnd.lose .gameEndHead{color:var(--head)}
+.gameEndText{margin:10px 0 0;font-size:15px;line-height:1.4}
+.gameEndVars{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 14px;margin:14px 0 0;font-size:14px}
+.gameEndVars dt{color:var(--dim);text-align:end}
+.gameEndVars dd{margin:0;text-align:start;font-family:var(--mono,monospace)}
+.gameEndBtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.gameEndBtns button{height:34px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r2,8px);background:var(--field);color:var(--text);
+  font:600 13px var(--font);cursor:pointer}
+.gameEndBtns button:hover{color:var(--head)}
+.gameEndBtns button.main{border-color:var(--accent);color:var(--accent)}
+@keyframes gameEndIn{from{opacity:0}to{opacity:1}}

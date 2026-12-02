@@ -68,9 +68,13 @@ export const SPACE_NUMBERS = {
 };
 
 const WF = [0, 0, 0], ZERO3 = [0, 0, 0];   // wiatr w punkcie (lot), bez alokacji
+// sygnały zachowań dla reguł gry (js/scene/rules.js, docs/scene/rules.md): każde zachowanie deklaruje listę `signals`,
+// a jego przebieg w grze zwraca signals() → { nazwa: tak / nie }; gra (js/engine/play.js) wysyła zdarzenie „signal”,
+// gdy któryś się zmienia. moving — powyżej MOVING m/s.
+const MOVING = 0.5;
 export const BEHAVIORS = {
   ship: {
-    label: 'Ship on water', labelPl: 'Okręt na wodzie', env: 'water', throttle: [-0.4, 1],
+    label: 'Ship on water', labelPl: 'Okręt na wodzie', env: 'water', throttle: [-0.4, 1], signals: ['moving', 'aground'],
     fits: (prefabId) => prefabId.startsWith('sea/'),
     keys: 'W / S: throttle · A / D: rudder',
     keysPl: 'W / S: maszyny · A / D: ster',
@@ -86,12 +90,13 @@ export const BEHAVIORS = {
           root.rotation.set(-s.pitch, s.th, s.roll, 'YXZ');
         },
         hud: () => ({ speed: s.vf * 1.94384, unit: 'kn', throttle: s.throttle, aground: s.aground }),
+        signals: () => ({ moving: Math.abs(s.vf) > MOVING, aground: !!s.aground }),
         reset() {},
       };
     },
   },
   flight: {
-    label: 'Flight in the atmosphere', labelPl: 'Lot w atmosferze', env: 'land', throttle: [0, 1],
+    label: 'Flight in the atmosphere', labelPl: 'Lot w atmosferze', env: 'land', throttle: [0, 1], signals: ['moving', 'airborne', 'stall', 'crashed'],
     fits: (prefabId) => prefabId.startsWith('air/'),
     keys: 'W / S: throttle · ↑ ↓: elevator (take-off: hold ↓ on the roll) · ← →: ailerons · Q / E: rudder · B: brakes · G: gear · F: flaps',
     keysPl: 'W / S: gaz · ↑ ↓: ster wysokości (start: na rozbiegu trzymaj ↓) · ← →: lotki · Q / E: ster kierunku · B: hamulce · G: podwozie · F: klapy',
@@ -120,13 +125,14 @@ export const BEHAVIORS = {
         actions: work.actions, act: work.act,
         reset() { if (k.update) for (let i = 0; i < 200; i++) k.update(0, 0.05, { throttle: 0, gear: true, flaps: 0 }); },
         hud: () => ({ speed: s.ias * 3.6, unit: 'km/h', alt: s.p[1], throttle: thr, stall: s.stall, crashed: s.crashed, onGround: s.onGround }),
+        signals: () => ({ moving: s.V > MOVING, airborne: !s.onGround && !s.crashed, stall: !!s.stall, crashed: !!s.crashed }),
       };
     },
   },
   // chodzenie w pierwszej osobie (js/behaviors/land/walk.js): kamera w oczach gracza (firstPerson — gra wyłącza orbitę
   // i woła camera()), mysz obraca głowę (look — gra łapie wskaźnik po kliknięciu widoku); model gracza w grze niewidoczny
   walk: {
-    label: 'Walking (first person)', labelPl: 'Chodzenie (pierwsza osoba)', env: 'land', throttle: [-1, 1], lever: false, firstPerson: true,
+    label: 'Walking (first person)', labelPl: 'Chodzenie (pierwsza osoba)', env: 'land', throttle: [-1, 1], lever: false, firstPerson: true, signals: ['moving'],
     fits: (prefabId) => prefabId === 'humans/player',
     keys: 'W / S: forward / back · A / D: sideways · mouse: look around (click the view; Esc frees the mouse)',
     keysPl: 'W / S: naprzód / wstecz · A / D: w bok · mysz: rozglądanie (kliknij widok; Esc zwalnia mysz)',
@@ -142,12 +148,13 @@ export const BEHAVIORS = {
         step(dt, c) { sim.step(dt, { forward: c.throttle || 0, side: c.rudder || 0, lookX: c.lookX || 0, lookY: c.lookY || 0 }); root.position.set(s.x, s.y, s.z); root.rotation.set(0, s.yaw, 0); },
         camera: (cam, target) => sim.camera(cam, target),
         hud: () => ({ speed: s.speed * 3.6, unit: 'km/h' }),
+        signals: () => ({ moving: s.speed > 0.3 }),
         reset() { root.visible = true; },
       };
     },
   },
   drive: {
-    label: 'Driving on land', labelPl: 'Jazda po lądzie', env: 'land', throttle: [-1, 1], lever: false,
+    label: 'Driving on land', labelPl: 'Jazda po lądzie', env: 'land', throttle: [-1, 1], lever: false, signals: ['moving', 'inWater'],
     fits: (prefabId) => prefabId.startsWith('road/') || prefabId.startsWith('rovers/'),
     keys: 'W / S: accelerate / brake and reverse · A / D: steer',
     keysPl: 'W / S: gaz / hamulec i wsteczny · A / D: skręt',
@@ -171,13 +178,14 @@ export const BEHAVIORS = {
             contact: (x, z) => ground.height(s.x + x * cy + z * sy, s.z - x * sy + z * cy) - gy });   // koła, zawieszenie, światła hamowania
         },
         hud: () => ({ speed: s.speed * 3.6, unit: 'km/h', throttle: pedal, aground: s.depth > 0.5 }),   // aground: w wodzie
+        signals: () => ({ moving: Math.abs(s.speed) > MOVING, inWater: s.depth > 0.5 }),
         actions: work.actions, act: work.act,   // drzwi kierowcy, właz
         reset() { if (k.update) for (let i = 0; i < 100; i++) k.update(0, 0.05, { speed: 0, steer: 0, turn: 0 }); },
       };
     },
   },
   craft: {
-    label: 'Small craft on water', labelPl: 'Mała jednostka na wodzie', env: 'water', throttle: [-1, 1],
+    label: 'Small craft on water', labelPl: 'Mała jednostka na wodzie', env: 'water', throttle: [-1, 1], signals: ['moving', 'aground', 'submerged'],
     fits: (prefabId) => prefabId.startsWith('marine/'),
     keys: 'W / S: throttle (lever) · A / D: rudder · ↓ ↑: dive deeper / shallower (the diver)',
     keysPl: 'W / S: maszyny (dźwignia) · A / D: ster · ↓ ↑: głębiej / płycej (nurek)',
@@ -201,13 +209,14 @@ export const BEHAVIORS = {
             speed: s.speed, steer: input.steer, dive, work: work.on ? 1 : 0 });
         },
         hud: () => ({ speed: s.speed * 1.94384, unit: 'kn', throttle: lever, alt: def.maxDepth ? -s.depth : undefined, aground: s.onLand > 0.5 }),   // nurek: wysokość = −głębokość
+        signals: () => ({ moving: Math.abs(s.speed) > MOVING, aground: s.onLand > 0.5, submerged: !!def.maxDepth && s.depth > 0.5 }),   // submerged: nurek pod wodą
         actions: work.actions, act: work.act,   // rampa, próbnik
         reset() { if (k.update) for (let i = 0; i < 100; i++) k.update(0, 0.05, {}); },
       };
     },
   },
   thrust: {
-    label: 'Thrust in vacuum', labelPl: 'Ciąg w próżni', env: 'space', throttle: [-1, 1],
+    label: 'Thrust in vacuum', labelPl: 'Ciąg w próżni', env: 'space', throttle: [-1, 1], signals: ['moving', 'thrusting'],
     fits: (prefabId) => !!SPACE_NUMBERS[prefabId],
     keys: 'W / S: main engine / reverse (lever) · ↑ ↓: pitch · ← →: yaw · Q / E: roll · nothing pressed: thrusters stop the rotation',
     keysPl: 'W / S: silnik główny / wsteczny (dźwignia) · ↑ ↓: pochylenie · ← →: kurs · Q / E: przechył · bez klawiszy: silniczki zatrzymują obrót',
@@ -224,6 +233,7 @@ export const BEHAVIORS = {
           tAcc += dt; if (k.update) k.update(tAcc, dt, { power: Math.max(0, thr) });   // płomienie silników
         },
         hud: () => ({ speed: s.speed, unit: 'm/s', throttle: s.thrust >= 0 ? s.thrust / sim.def.thrust : s.thrust / sim.def.reverse }),
+        signals: () => ({ moving: s.speed > MOVING, thrusting: Math.abs(s.thrust) > 1 }),
         // akcje modelu ShipKit (ogień, skan, druk, wyłączenie, zniszczenie i własne statku): zdarzenie „action” → k.act
         actions: () => (k.actions || []).filter((a) => a.enabled).map((a) => ({ id: a.id, label: a.label, kind: a.kind, on: !!toggles[a.id] })),
         act(id, on) { if (!k.act) return; const a = (k.actions || []).find((x) => x.id === id); if (!a) return; if (a.kind === 'toggle') { toggles[id] = on != null ? !!on : !toggles[id]; k.act(id, toggles[id]); } else k.act(id); },
@@ -232,7 +242,7 @@ export const BEHAVIORS = {
     },
   },
   lander: {
-    label: 'Landing', labelPl: 'Lądowanie', env: 'land', throttle: [-1, 1],
+    label: 'Landing', labelPl: 'Lądowanie', env: 'land', throttle: [-1, 1], signals: ['moving', 'landed', 'crashed'],
     fits: (prefabId) => !!SPACE_NUMBERS[prefabId],
     keys: 'Space: lift thrusters (hold) · W / S: main engine / reverse (lever) · ↑ ↓: pitch · ← →: yaw · Q / E: roll · touch down under 5 m/s',
     keysPl: 'spacja: silniki podnośne (trzymaj) · W / S: silnik główny / wsteczny (dźwignia) · ↑ ↓: pochylenie · ← →: kurs · Q / E: przechył · przyziemienie poniżej 5 m/s',
@@ -250,12 +260,13 @@ export const BEHAVIORS = {
           tAcc += dt; if (k.update) k.update(tAcc, dt, { power: Math.max(0, thr, c.lift || 0) });
         },
         hud: () => ({ speed: s.speed, unit: 'm/s', throttle: lever, alt: s.alt, vs: s.vs, crashed: s.crashed, landed: s.onGround && !s.crashed }),
+        signals: () => ({ moving: s.speed > MOVING, landed: !!s.onGround && !s.crashed, crashed: !!s.crashed }),
         reset() { if (k.update) k.update(0, 0.05, { power: 0 }); },
       };
     },
   },
   construct: {
-    label: 'Construction', labelPl: 'Budowa', env: 'land', throttle: [0, 0],
+    label: 'Construction', labelPl: 'Budowa', env: 'land', throttle: [0, 0], signals: ['built'],
     fits: (prefabId) => prefabId.startsWith('base/'),
     keys: 'the module builds itself (BaseKit build time)', keysPl: 'moduł buduje się sam (czas budowy z BaseKit)',
     // moduł bazy rośnie od gruntu przez czas budowy (BaseKit MODULES[].build, s): bryła odcięta płaszczyzną, hologram
@@ -268,12 +279,13 @@ export const BEHAVIORS = {
         state: {},
         step(dt) { p = Math.min(1, p + dt / T); m.setProgress(p); tAcc += dt; m.update(tAcc, dt); },
         hud: () => ({ speed: 0, unit: '', throttle: 0, progress: p }),
+        signals: () => ({ built: p >= 1 }),
         reset() { m.setProgress(1); },
       };
     },
   },
   orbit: {
-    label: 'Orbit', labelPl: 'Orbita', env: 'space', throttle: [0, 0],
+    label: 'Orbit', labelPl: 'Orbita', env: 'space', throttle: [0, 0], signals: ['moving'],
     fits: (prefabId) => prefabId.startsWith('bodies/'),
     keys: 'the body orbits by itself (gravity); the camera follows it',
     keysPl: 'ciało krąży samo (grawitacja); kamera za nim',
@@ -301,12 +313,13 @@ export const BEHAVIORS = {
           tAcc += dt; if (built.tick) built.tick(tAcc, dt, { sunDir: world.sunDir, center: world.cameraPos });   // obrót i światło ciała
         },
         hud: () => ({ speed: s.speed, unit: 'm/s', throttle: 0 }),
+        signals: () => ({ moving: s.speed > 0 }),
         reset() {},
       };
     },
   },
   grapple: {
-    label: 'Grapple loader', labelPl: 'Przeładowarka z chwytakiem', env: 'land', throttle: [-1, 1], lever: false,
+    label: 'Grapple loader', labelPl: 'Przeładowarka z chwytakiem', env: 'land', throttle: [-1, 1], lever: false, signals: ['moving', 'closed', 'holding'],
     fits: (prefabId) => prefabId === 'junkyard/grapple-truck',
     keys: 'W / S: drive · A / D: steer · ← / →: slew · ↑ / ↓: boom · R / F: stick · Space: grapple',
     keysPl: 'W / S: jazda · A / D: skręt · ← / →: obrót · ↑ / ↓: wysięgnik · R / F: ramię · Spacja: chwytak',
@@ -338,12 +351,13 @@ export const BEHAVIORS = {
         },
         act(id, on) { if (id === 'grab') g.setJaws(on == null ? !g.closed : on); },
         hud: () => ({ speed: g.drive.state.u * 3.6, unit: 'km/h', throttle: pedal, load: g.payload }),
+        signals: () => ({ moving: Math.abs(g.drive.state.u) > MOVING, closed: !!g.closed, holding: g.payload > 0 }),
         reset() { g.dispose(); },
       };
     },
   },
   item: {
-    label: 'Loose item (physics)', labelPl: 'Luźny przedmiot (fizyka)', env: 'land', throttle: [0, 0], lodFree: true,   // rusza całym modelem, nie jego częściami
+    label: 'Loose item (physics)', labelPl: 'Luźny przedmiot (fizyka)', env: 'land', throttle: [0, 0], lodFree: true, signals: ['moving', 'gone'],   // rusza całym modelem, nie jego częściami
     fits: (prefabId) => isJunk(prefabId, 'items'),
     keys: 'falls, rolls over, stacks; machines and the grapple loader work it', keysPl: 'spada, przewraca się, układa; obrabiają go maszyny i przeładowarka',
     // bryła sztywna w świecie przedmiotów (land/items.js): półwymiary zderzacza gry, masa z modelu (× skala³)
@@ -352,18 +366,20 @@ export const BEHAVIORS = {
       const s = obj.scale || 1, half = halfExtents(k.info, [s, s, s]), root = built.root;
       root.updateMatrixWorld(true);
       const q = root.quaternion.clone(), at = root.position.clone().add(new THREE.Vector3(0, half[1], 0).applyQuaternion(q));
+      let gone = false;   // zabrany ze świata (przetopiony, sprzedany, zgnieciony na nowy przedmiot)
       const it = world.items.add({ mesh: root, mass: k.info.mass * s * s * s, half, shape: shapeOf(k.info), kind: k.id, name: obj.name, at: at.toArray(), q, rubber: !!propsOf(k.id).rubber,
-        anchor: [0, -1, 0], meshScale: s, onRemove: () => { root.visible = false; } });
+        anchor: [0, -1, 0], meshScale: s, onRemove: () => { root.visible = false; gone = true; } });
       return {
         state: it,
         step() {},
         hud: () => ({ speed: it.v.length(), unit: 'm/s', throttle: 0 }),
+        signals: () => ({ moving: !gone && it.v.length() > 0.2, gone }),
         reset() { root.visible = true; if (it.glowMats) for (const m of it.glowMats) { m.m.emissive.copy(m.e); m.m.color.copy(m.c); } },
       };
     },
   },
   machine: {
-    label: 'Junkyard machine at work', labelPl: 'Maszyna złomowiska w działaniu', env: 'land', throttle: [0, 0],
+    label: 'Junkyard machine at work', labelPl: 'Maszyna złomowiska w działaniu', env: 'land', throttle: [0, 0], signals: ['working'],
     fits: (prefabId) => isJunk(prefabId, 'machines'),
     keys: 'actions 1…9: start / stop, power, tilt to pour, diverter', keysPl: 'akcje 1…9: start / stop, zasilanie, przechył do wylewu, rozdzielacz',
     // zachowania maszyn z gry Złomowisko (land/machines/): zgniatarki, piece, linia odlewnicza; piec indukcyjny wylewa
@@ -383,12 +399,13 @@ export const BEHAVIORS = {
         act(id, on) { m.act(id, on); },
         sound: () => (m.sound ? m.sound() : null),   // dźwięk maszyny (js/scene/sounds.js)
         hud: () => ({ speed: 0, unit: '', throttle: 0, machine: m.hud(false) }),
+        signals: () => ({ working: m.actions().some((a) => a.kind === 'toggle' && a.on) }),   // włączona któraś z przełączanych czynności (start, zasilanie)
         reset() { m.dispose(); const i = list.indexOf(m); if (i >= 0) list.splice(i, 1); },
       };
     },
   },
   solid: {
-    label: 'Solid (items collide)', labelPl: 'Bryła (przedmioty się zderzają)', env: 'land', throttle: [0, 0], lodFree: true,
+    label: 'Solid (items collide)', labelPl: 'Bryła (przedmioty się zderzają)', env: 'land', throttle: [0, 0], lodFree: true, signals: [],   // stoi: nie ma stanu, który by się zmieniał
     fits: (prefabId) => isJunk(prefabId, 'world'),
     keys: 'items lie on it and bump into it', keysPl: 'przedmioty na nim leżą i się o nie zderzają',
     // zderzacze nieruchome modelu (colliders() — jak w grze): platforma, ogrodzenie, punkt skupu

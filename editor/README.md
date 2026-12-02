@@ -13,7 +13,8 @@ dostosowywać (zasoby z nazwą, wspólne zachowania).
 
 ## Obsługa
 
-- Okna: **Opis**, **Scena** (dodaj model, hierarchia), **Właściwości** (środowisko albo wybrany obiekt), **Lekarz sceny**
+- Okna: **Opis**, **Scena** (dodaj model, hierarchia), **Reguły** (przycisk **Reguły** na pasku: reguły gry sceny — liczby
+  gry i HUD, koniec gry, reguły gdy → jeśli → wtedy, gotowe wzory, JSON; `docs/scene/rules.md`), **Właściwości** (środowisko albo wybrany obiekt), **Lekarz sceny**
   (przycisk **Badaj** na pasku; kafelek „Lekarz sceny” na stronie startowej otwiera edytor z tym oknem, `editor/index.html?doctor`: problemy w scenie i poprawki, `docs/scene/doctor.md`), **Kamera**,
   **Wydajność**; OPCJE → Okna. Okna stoją w panelach-kartach po bokach (zwijane sekcje, zakładki przy wielu oknach; pinezka odpina jedno okno), konsola
   na dole pośrodku, a widok 3D to karta w wolnym środku (`body.viewFits`). Szerokość paneli — przeciągnięciem ich wewnętrznej krawędzi,
@@ -66,6 +67,7 @@ editor/
   js/ui/toolbar.js      pasek narzędzi i klawisze
   js/ui/api-console.js  zakładka API w konsoli
   js/ui/doctor-panel.js okno Lekarz sceny (js/scene/doctor.js przez polecenie API check)
+  js/ui/rules-panel.js  okno Reguły: reguły gry sceny (js/scene/rules.js przez polecenie API rules; docs/scene/rules.md)
   js/scenes/            gotowe sceny (lista Sceny… na pasku): scenes.js — rejestr (id, funkcja budująca dane sceny), harbour.js — Port, tornado-town.js — Tornado z miastem (z zasobem pogody), engine.js — Układ silnika, workshop.js — Warsztat (z zasobami maszyn), tiled-room.js — Pokój z kafelkami i wodą (z zasobem wyglądu kamery);
                         nowa scena = plik + wpis w scenes.js + tekst scenes.<id> w en.js i pl.js
   js/i18n/              en.js, pl.js, i18n.js (klasyczne skrypty przed ui/shell/windows.js)

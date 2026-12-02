@@ -33,12 +33,14 @@ export function createSceneDestruct({ scene, groundAt, windAt, tornado }) {
 
 export const destructBehavior = {
   label: 'Destruction (breaks as it is built)', labelPl: 'Zniszczenie (pęka tak, jak jest zbudowany)', env: 'land', throttle: [0, 0], lodFree: true,
+  signals: ['damaged', 'collapsed'],   // reguły gry: pękła pierwsza część; zniszczona co najmniej połowa budynku
   fits: (prefabId) => prefabId.startsWith('houses/'),
   keys: 'the tornado from the scene\'s weather breaks it', keysPl: 'niszczy go tornado z pogody sceny',
   // world.destruct — wspólny świat zniszczeń sceny (createSceneDestruct; tworzy go gra przy pierwszym budynku)
   create(obj, built, world) {
     const k = built.kit || {}, D = world.destruct; if (!k.house || !D) return null;
     const bld = D.addHouse(k.house, built, { x: obj.pos[0], z: obj.pos[2], rot: ((obj.rot && obj.rot[1]) || 0) * D2R });
-    return { state: {}, step() {}, hud: () => ({ speed: 0, unit: '', throttle: 0, machine: D.hud(bld) }), reset() {} };
+    return { state: {}, step() {}, hud: () => ({ speed: 0, unit: '', throttle: 0, machine: D.hud(bld) }), reset() {},
+      signals: () => ({ damaged: bld.parts.some((p) => p.state !== 'intact'), collapsed: !!bld.vol0 && bld.volGone / bld.vol0 >= 0.5 }) };
   },
 };

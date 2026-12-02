@@ -29,6 +29,12 @@ Zasada (CLAUDE.md): fizyka jest prawdziwa — start, ruch, skręt i zatrzymanie 
 | schnięcie tynku i farby (z Tornado.io) | `land/building/curing.js` (`GYPSUM`, `PAINT`) | ląd | laboratorium materiałów budowlanych |
 | połączenie światów brył: odłamki budynków a przedmioty (beczki, opony…) | `land/bodies-link.js` (`linkBodies(items, destruct)`: odłamki bliskie przedmiotom jako bryły ruchome w świecie przedmiotów, odrzut wraca do odłamków co krok 1/240 s; każdy świat liczy się jak dotąd) | ląd | scena (▶ Graj, gdy są budynki z części i przedmioty) |
 
+## Sygnały dla reguł gry
+
+Zachowanie w scenie (`js/scene/behaviors.js`) deklaruje `signals` — stany, które widzą reguły gry (np. `moving`,
+`landed`, `holding`, `lit`), a jego przebieg w grze zwraca `signals()` → `{ nazwa: tak / nie }`. Gra wysyła zdarzenie
+`signal`, gdy któryś się zmienia. Lista wszystkich: [`../scene/rules.md`](../scene/rules.md).
+
 ## Wiatr w scenie (trąba powietrzna, tornado, cyklon)
 
 Wiatr środowiska — `world.windAt(x, y, z, out)` w ▶ Graj (scena bazowa: `stage.windAt`, wir z pogody,

@@ -3,6 +3,17 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.64.0 — 2026-12-02
+
+### Nowe
+- Okno **Reguły** (przycisk **Reguły** na pasku): reguły gry sceny — liczby gry i które widzi gracz (HUD), koniec gry
+  (gra stoi albo scena żyje dalej), lista reguł gdy → jeśli → wtedy z listami do wyboru (obiekty sceny, sygnały ich
+  zachowań, liczby, reguły), raz / wyłączona na start, kolejność, gotowe wzory (limit czasu, punkty za akcję, dotrzyj
+  do obiektu, pusta reguła), JSON do podglądu i wklejenia. Zmiany przez API (`rules`) — Cofnij działa. Opis:
+  `docs/scene/rules.md`.
+- ▶ Graj z regułami: liczby z HUD w linii stanu, ekran końca (wygrana / przegrana) z przyciskami „Zagraj jeszcze raz”,
+  „Stop” i — gdy scena żyje dalej — „Graj dalej”; w dzienniku konsoli zdarzenia `signal`, `rule`, `var`, `win`, `lose`.
+
 ## 0.63.0 — 2026-11-30
 
 ### Nowe

@@ -136,6 +136,8 @@ export function createFluids({ group, TOP, name, fx = group }) {
   // obsługa: dolanie zbiornika do 90 %, wylanie wiadra do zbiornika
   function refill(pt) { const s = S(pt); s.V = Math.max(s.V, pt.b.A * pt.b.Hin * 0.9); }
   function pourBack(bk, tanks) { const s = S(bk), tk = tanks[0]; if (!tk) return false; const t = S(tk), room = tk.b.A * tk.b.Hin * 0.95 - t.V, m = Math.min(room, s.V); t.V += m; s.V -= m; return m; }
-  return { link, build, tick, stats, fitPour, refill, pourBack, get warn() { return warn; }, get flow() { return flow; }, state: S,
+  // najpełniejsze wiadro: ułamek pojemności (0…1; bez wiader — 0)
+  const fill = () => { let f = 0; for (const [pt, s] of st) if (pt.b.fl === 'bucket') f = Math.max(f, s.V / pt.b.model.Vfull); return f; };
+  return { link, build, tick, stats, fitPour, refill, pourBack, fill, get warn() { return warn; }, get flow() { return flow; }, state: S,
     clear() { for (const h of hoses.values()) group.remove(h); hoses.clear(); for (const j of jets.values()) fx.remove(j.group); jets.clear(); st.clear(); path = null; spilled = 0; } };
 }

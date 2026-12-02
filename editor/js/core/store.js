@@ -2,6 +2,7 @@
 // i uchwyt tylko czytają stąd i zmieniają przez te funkcje. Każda zmiana woła słuchaczy z rodzajem zmiany:
 //   'scene'  — cała scena nowa (nowa, z pliku)     'objects' — dodano / usunięto / zmieniono model
 //   'place'  — położenie, obrót, skala, nazwa      'env'     — środowisko      'select' — wybór
+//   'rules'  — reguły gry
 // Scena zapisuje się sama w tej przeglądarce (gameLab.scene.v1) chwilę po każdej zmianie.
 // Cofnij / ponów: przed każdą zmianą danych zapamiętany stan sceny (do 100 kroków, tylko w pamięci karty). Kolejne
 // zmiany tego samego pola tego samego obiektu w krótkim czasie (pisanie w polu, ciągnięcie uchwytu) to jeden krok;
@@ -74,5 +75,7 @@ export function createStore(firstScene) {
       emit(rebuild ? 'objects' : 'place');
     },
     setEnv(patch) { record('env:' + Object.keys(patch).sort().join()); Object.assign(S.env, patch); emit('env'); },
+    // reguły gry (js/scene/rules.js; już sprawdzone przez normalizeRules) — null: bez reguł
+    setRules(r) { record('rules'); if (r) S.rules = r; else delete S.rules; emit('rules'); },
   };
 }

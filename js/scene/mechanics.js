@@ -24,12 +24,13 @@ export function buildEngineLayout() {
 
 export const mechanicsBehavior = {
   label: 'Machine: physics and wiring', labelPl: 'Maszyna: fizyka i obwód', env: 'land', throttle: [0, 0], lodFree: true,
+  signals: ['powered', 'running'],   // reguły gry: obwód pod napięciem; silnik się kręci (ponad 30 obr/min, gaśnie poniżej 15)
   fits: (prefabId) => prefabId === 'mech/machine',
   keys: 'mouse: click switches and buttons, drag the knobs up / down', keysPl: 'myszą: klik — wyłączniki i przyciski, przeciąganie w górę / w dół — pokrętła',
   create(obj, built) {
     const k = built.kit || {}; if (!k.mc || !k.ELEC) return null;
     const { reg, ELEC } = k, P = k.physics, phys = P.phys, ray = new THREE.Raycaster();
-    let ctl = null;
+    let ctl = null, spin = false;
     // urządzenie pod promieniem: część z userData.control w jednym z urządzeń instalacji (jak w laboratorium)
     function controlAt(origin, dir) {
       ray.set(origin, dir);
@@ -54,6 +55,7 @@ export const mechanicsBehavior = {
       },
       hover: (origin, dir) => !!controlAt(origin, dir),
       hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [['motor', `${Math.round(phys.state.omega * 60 / TAU)} rpm`], ['inverter', `${reg.api.f.toFixed(1)} Hz`], ['power', reg.api.powered ? 'on' : 'off']] }),
+      signals: () => { const rpm = Math.abs(phys.state.omega) * 60 / TAU; spin = rpm > (spin ? 15 : 30); return { powered: !!reg.api.powered, running: spin }; },   // próg z histerezą: drgania przy rozruchu nie migają
       reset() { if (ctl) { ctl.api.release(ctl.name); ctl = null; } },
     };
   },

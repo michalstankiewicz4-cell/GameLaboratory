@@ -1,7 +1,12 @@
 # Reguły gry jako dane — propozycja do akceptacji
 
-> **Stan: propozycja (2026-12-02), nic z tego nie jest zbudowane.** Właściciel czyta, poprawia i akceptuje; budowa
-> (punkt 6 listy) — dopiero według zaakceptowanej wersji. Miejsca do decyzji są oznaczone **❓**.
+> **Stan: zaakceptowane i zbudowane (2026-12-02, program 0.136.0).** Decyzje właściciela (2026-12-02): 1 — reguły
+> w scenie, zapis gotowy na zestawy z zasobów (A teraz, C później); 2 — koniec gry do wyboru (`rules.end`: gra stoi albo
+> scena żyje dalej; na ekranie końca gracz ma też „Graj dalej”, gdy scena żyje); 3 — okno „Reguły” w edytorze od razu;
+> 4 — sygnały wszystkich zachowań; 5 — wyzwalacze, warunki i skutki bez zmian. Kod: `js/scene/rules.js` (dane,
+> sprawdzanie, wykonanie), gra `js/engine/play.js` (sygnały, reguły po zachowaniach, ekran końca `js/engine/end-screen.js`),
+> okno `editor/js/ui/rules-panel.js`, API `rules` · `rule` · `signals` · `vars`, lekarz sceny (kody `rule-…`).
+> Miejsca oznaczone **❓** to pytania z propozycji — odpowiedzi wyżej.
 
 ## Po co
 
@@ -25,7 +30,7 @@ fizyki — fizyka musi zostać prawdziwa, reguła tylko patrzy na jej wynik.
 | **B** | **Zasób z nazwą** (jak morze z laboratorium wody) — scena wskazuje go w `env.rules` | jeden zestaw dla wielu scen | reguły wskazują obiekty, których w innej scenie może nie być; potrzebne miejsce, gdzie się je tworzy |
 | **C** | **Oba** — własne reguły sceny + podpinane zestawy z zasobów (`rules.use: ["Wyścig na czas"]`) | elastyczne | najwięcej pracy |
 
-Propozycja: **A teraz**, a zapis od razu taki, żeby **C** dało się dodać później bez zmiany formatu (pole `use`
+Decyzja: **A teraz**, a zapis od razu taki, żeby **C** dało się dodać później bez zmiany formatu (pole `use`
 zarezerwowane, zestaw z zasobu wskazuje obiekty przez rolę albo prefabrykat, nie przez nazwę).
 
 ## Format (w scenie)
@@ -82,11 +87,30 @@ Nazwy pól po angielsku, jak reszta formatu sceny (`env`, `objects`, `prefab`); 
 | sygnał zachowania | `{ "signal": "lit", "object": "Light" }` | **nowe**: zachowanie zgłasza sygnał (niżej) |
 | liczba gry | `{ "var": "score", "op": ">=", "value": 100 }` | stan gry |
 
-**Sygnały zachowań (nowe)** — żeby reguła wiedziała, co robi maszyna albo pojazd, zachowanie zgłasza zdarzenie
-`signal` na szynie: `{ object, signal, value }`. Każde zachowanie deklaruje swoje sygnały (jak dziś akcje), np.
-Warsztat: `running` (silnik się kręci), `lit` (fotodioda oświetlona), `full` (wiadro pełne), `limit` (krańcówka);
-układ silnika: `running`, `overload`; przeładowarka: `holding`; zniszczenie budynku: `collapsed`. Lista sygnałów —
-w opisie zachowania i w API (`{"cmd":"signals","name":"Light"}`).
+**Sygnały zachowań** — żeby reguła wiedziała, co robi maszyna albo pojazd: każde zachowanie deklaruje listę `signals`,
+a w grze `signals()` → `{ nazwa: tak / nie }`; gra wysyła zdarzenie `signal` `{ object, name, signal, on }`, gdy któryś
+się zmienia (wyzwalacz `signal` — zbocze z „nie” na „tak”). Lista w API: `{"cmd":"signals","name":"Light"}`.
+
+| Zachowanie | Sygnały |
+|---|---|
+| okręt na wodzie | `moving`, `aground` |
+| lot w atmosferze | `moving`, `airborne`, `stall`, `crashed` |
+| chodzenie | `moving` |
+| jazda po lądzie | `moving`, `inWater` |
+| mała jednostka na wodzie | `moving`, `aground`, `submerged` (nurek pod wodą) |
+| ciąg w próżni | `moving`, `thrusting` |
+| lądowanie | `moving`, `landed`, `crashed` |
+| budowa (moduł bazy) | `built` |
+| orbita | `moving` |
+| przeładowarka | `moving`, `closed` (chwytak zamknięty), `holding` (trzyma ładunek) |
+| luźny przedmiot | `moving`, `gone` (zabrany ze świata: przetopiony, zgnieciony na nowy) |
+| maszyna złomowiska | `working` (włączona któraś z przełączanych czynności) |
+| bryła złomowiska | — (stoi, nie ma stanu) |
+| zniszczenie budynku | `damaged` (pękła pierwsza część), `collapsed` (zniszczona co najmniej połowa) |
+| układ silnika | `powered`, `running` (ponad 30 obr/min, gaśnie poniżej 15) |
+| maszyna z Warsztatu | `powered`, `running`, `pumping`, `full` (wiadro w 95 %), `lit` (fotodioda), `limit` (krańcówka) |
+
+`moving` — powyżej 0,5 m/s (chodzenie 0,3 m/s, przedmiot 0,2 m/s).
 
 ### Warunki — `if`
 
@@ -106,7 +130,8 @@ Te same rodzaje co wyzwalacze, które da się sprawdzić w danej chwili: `var`, 
 
 Wygrana i przegrana: zdarzenie `win` / `lose` na szynie, ekran końca (UI gry sceny albo prosty ekran silnika: napis,
 liczby z `hud`, „Zagraj jeszcze raz”). ❓ Czy po końcu zachowania się zatrzymują (gra stoi), czy scena żyje dalej pod
-ekranem końca?
+ekranem końca? **Decyzja: do wyboru** — pole `end`: `'stop'` (domyślnie: gra stoi pod ekranem końca) albo `'live'`
+(scena żyje dalej; na ekranie końca także „Graj dalej”). Przyciski ekranu końca: „Zagraj jeszcze raz”, „Stop”.
 
 ## Przebieg w grze
 

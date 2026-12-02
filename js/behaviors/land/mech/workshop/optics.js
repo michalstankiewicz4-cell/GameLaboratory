@@ -91,5 +91,7 @@ export function createOptics({ group, TOP, C0, name, fx = group }) {
     }
     return rows;
   }
-  return { build, tick, align, toggle, isOn, stats, get warn() { return warn; }, reading: (pt) => read.get(pt) || null, clear() { ops = []; on.clear(); read.clear(); beams.set([], []); } };
+  return { build, tick, align, toggle, isOn, stats, get warn() { return warn; }, reading: (pt) => read.get(pt) || null,
+    lit: (min = 1e-5) => ops.some((p) => p.b.op === 'pd' && (read.get(p) || { P: 0 }).P > min),   // któraś fotodioda oświetlona (> 10 µW)
+    clear() { ops = []; on.clear(); read.clear(); beams.set([], []); } };
 }

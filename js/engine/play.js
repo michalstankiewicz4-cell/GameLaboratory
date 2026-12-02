@@ -17,6 +17,13 @@ import { createSceneWeather } from '../scene/weather.js';
 import { createSceneDestruct } from '../scene/destruct.js';
 import { linkBodies } from '../behaviors/land/bodies-link.js';
 import { applyGraphics, refresh } from '../render/game-graphics.js';
+import { createRuleRun, fmtTime } from '../scene/rules.js';
+import { createSceneApi } from '../scene/api.js';
+import { allSoundNames } from '../scene/sounds.js';
+import { musicNames } from '../scene/music.js';
+import { listAssets } from '../scene/assets.js';
+import { FX_KINDS } from '../render/effects/effects.js';
+import { createEndScreen } from './end-screen.js';
 
 // store: { scene, selectedId } — scena (dane, js/scene/scene-data.js) i wybrany obiekt (nim steruje gracz; brak — pierwszy
 // z zachowaniem); world: js/engine/world.js; controls: { orbit (OrbitControls), setPlaying(on), attach() };
@@ -69,6 +76,43 @@ export function createPlay(store, world, controls, actions, events) {
     e.preventDefault(); act(me.obj.id, a.id);
   });
   let runs = [], me = null, last = null, hudT = 0, items = null, machines = [], destruct = null, bodiesLink = null;
+  // reguły gry sceny (js/scene/rules.js): wykonanie w grze, polecenia API w grze (ui, effect, sound, music, act, camera —
+  // to samo API co w edytorze, js/scene/api.js), ekran końca; frozen — po końcu z rules.end 'stop' zachowania stoją
+  let rules = null, frozen = false;
+  const end = createEndScreen(world.renderer.domElement.parentElement || document.body, { again: () => { stop(); start(); }, stop: () => stop() });
+  const playApi = createSceneApi({ store, prefabs: [], assets: { kinds: [], list: listAssets },
+    hooks: { playing: () => runs.length > 0, act: (o, action, on) => act(o.id, action, on), actionsOf: (o) => { const r = runs.find((x) => x.obj.id === o.id); return r && r.run.actions ? r.run.actions() : []; },
+      gameUI: () => playUI.ui, effectKinds: Object.keys(FX_KINDS), effect: (e) => events && events.emit('effect', e), objectPos: (o) => positionOf(o.id) || o.pos,
+      sound: (n, at) => sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => music.play(n), action: () => music.action() }, musicNames: () => musicNames(),
+      camera: ({ pos, target, fov } = {}) => {
+        const cam = world.camera, o = controls.orbit;
+        if (pos) cam.position.set(...pos); if (target) o.target.set(...target); if (fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+        const r = (v) => v.toArray().map((n) => +n.toFixed(2)); return { pos: r(cam.position), target: r(o.target), fov: cam.fov };
+      },
+      events: (n) => (events ? events.history(n) : []) } });
+  // sygnały zachowań: signals() co klatkę; zmiana — zdarzenie „signal” { object, name, signal, on } (reguły, dziennik, API)
+  function readSignals() {
+    for (const r of runs) {
+      if (!r.run.signals) continue;
+      const cur = r.run.signals(), was = r.sig || (r.sig = {});
+      for (const k of BEHAVIORS[r.id].signals || Object.keys(cur)) {
+        const on = !!cur[k]; if (on === !!was[k]) continue;
+        was[k] = on; if (events) events.emit('signal', { object: r.obj.id, name: r.obj.name, signal: k, on });
+      }
+    }
+  }
+  const signalOf = (id, k) => { const r = runs.find((x) => x.obj.id === id); return !!(r && r.sig && r.sig[k]); };
+  function startRules() {
+    const R = store.scene.rules; if (!R) return;
+    rules = createRuleRun(R, { events, objects: () => store.scene.objects, positionOf, signal: signalOf, run: (c) => playApi.run(c),
+      log: (k, m) => window.LabLog && window.LabLog.add(k, m),
+      onEnd(e) {
+        if (R.end === 'stop') frozen = true;
+        const rows = R.hud.map((k) => [k === 'time' ? t('end.time') : k, k === 'time' ? fmtTime(rules.time) : String(+(rules.vars[k] ?? 0).toFixed(2))]);
+        end.show({ kind: e.kind, text: e.text, rows, live: R.end === 'live' });
+      } });
+    rules.start();
+  }
   // mysz w grze: zachowania z pointer() (układ silnika: wyłączniki, przyciski, pokrętła) łapią klik przed kamerą
   const cv = world.renderer.domElement, pray = new THREE.Raycaster(), pndc = new THREE.Vector2();
   let grabbed = null, py = 0;
@@ -135,11 +179,13 @@ export function createPlay(store, world, controls, actions, events) {
     weather.start(store.scene.env);
     if (world.stage.resetTornado) world.stage.resetTornado();   // tornado z pogody sceny — od miejsca startu
     if (window.LabLog) window.LabLog.add('info', 'Play: ' + runs.length + ' object(s), controlling ' + me.obj.name);
+    startRules();
     changed();
   }
   function stop() {
     if (!runs.length) return;
     sounds.stop(); music.stop(); weather.stop();
+    if (rules) { rules.stop(); rules = null; } frozen = false; end.hide();
     if (world.stage.resetTornado) world.stage.resetTornado();
     runs.forEach((r) => { if (r.run.reset) r.run.reset(); r.b.driven = false; r.b.lodFree = false; });
     // przedmioty powstałe w grze (sztabki, puszki zgniecione) znikają ze świata
@@ -166,15 +212,19 @@ export function createPlay(store, world, controls, actions, events) {
     weather.frame(dt);   // pogoda niezależna od reszty klatki
     const c = input.read(dt);
     if (look) { c.lookX = lookX; c.lookY = lookY; lookX = lookY = 0; }   // obrót głowy od ostatniej klatki
-    runs.forEach((r) => { r.input = r === me ? c : {}; r.run.step(dt, r.input, time); });
-    if (items) { items.step(dt); items.sync(); JUNK_KIT.glow(items); if (machines.length) LIQUID_TIME.value += dt; }
-    if (destruct) destruct.frame(dt);
-    // odłamki budynków i przedmioty złomowiska w jednej scenie: zderzają się (js/behaviors/land/bodies-link.js)
-    if (items && destruct) { if (!bodiesLink) bodiesLink = linkBodies(items, destruct.world); bodiesLink.frame(); }
+    if (!frozen) {   // po końcu gry (reguły, rules.end 'stop') zachowania stoją pod ekranem końca
+      runs.forEach((r) => { r.input = r === me ? c : {}; r.run.step(dt, r.input, time); });
+      if (items) { items.step(dt); items.sync(); JUNK_KIT.glow(items); if (machines.length) LIQUID_TIME.value += dt; }
+      if (destruct) destruct.frame(dt);
+      // odłamki budynków i przedmioty złomowiska w jednej scenie: zderzają się (js/behaviors/land/bodies-link.js)
+      if (items && destruct) { if (!bodiesLink) bodiesLink = linkBodies(items, destruct.world); bodiesLink.frame(); }
+      readSignals();
+      if (rules) rules.frame(dt);   // po zachowaniach: fizyka już policzona
+    }
     if (look) me.run.camera(world.camera, controls.orbit.target);
     else { const p = me.b.root.position, d = p.clone().sub(last); last.copy(p); controls.orbit.target.add(d); world.camera.position.add(d); }
-    if ((hudT -= dt) <= 0) { hudT = 0.2; actions.status(hudText(me.run.hud())); }
-    playUI.frame(dt, me, runs);
+    if ((hudT -= dt) <= 0) { hudT = 0.2; const rh = rules ? rules.hudText() : ''; actions.status(hudText(me.run.hud()) + (rh ? ' · ' + rh : '')); }
+    playUI.frame(dt, me, runs, rules ? rules.vars : null);
     if ((lightT += dt) > 0.5) { lightT = 0; refresh(world.scene, settings.data.gfx, world.renderer.capabilities.getMaxAnisotropy()); }   // to, co pojawiło się w grze (ogień, lampy, wersje dalekie modeli)
     sounds.frame(); music.frame();
     if (mixer().started) { const c2 = world.camera, f = c2.getWorldDirection(c2.position.clone()), u = c2.up; mixer().listen(c2.position.toArray(), f.toArray(), u.toArray()); }   // słuchacz — kamera
@@ -200,6 +250,8 @@ export function createPlay(store, world, controls, actions, events) {
     get playing() { return runs.length > 0; },
     get controlled() { return me ? me.obj.id : null; },
     get ui() { return playUI.ui; }, takesEscape: () => playUI.takesEscape(), settings,
+    get rules() { return rules ? rules.state() : null; },   // stan gry z reguł (liczby, koniec, reguły wyłączone i już wykonane)
+    signalsOf: (id) => { const r = runs.find((x) => x.obj.id === id); return r ? { ...(r.sig || {}) } : null; },
     onChange: (f) => subs.add(f),
   };
 }

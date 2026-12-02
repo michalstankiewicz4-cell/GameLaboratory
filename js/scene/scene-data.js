@@ -17,7 +17,8 @@
 //          'none' — bez jaskini: wnętrze, pomieszczenia stoją w scenie, np. pokój z kafelkami),
 //          caveGlow: true | false (podziemie: słaba poświata, żeby było widać jaskinię; false — prawdziwa ciemność:
 //          światło dają tylko lawa i to, co przyniesie gracz) },
-//   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, materials?, shot?, sound?, soundRange? }]
+//   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, materials?, shot?, sound?, soundRange? }],
+//   rules?: { vars, hud, end, list } — reguły gry (js/scene/rules.js, docs/scene/rules.md); brak — scena bez reguł
 // }
 // prefab: id z js/scene/prefabs.js; behavior: id z js/scene/behaviors.js, '' = bez zachowania, brak pola = domyślne
 // dla prefabrykatu; asset: nazwa zasobu rodzaju prefabrykatu (prefab.assetKind, np. bryła z bloków z laboratorium
@@ -27,6 +28,7 @@
 // dźwięk lub tło miejsca SfxKit albo nazwa zasobu „sound” / „ambience” z laboratorium efektów dźwiękowych; soundRange:
 // zasięg dźwięku [m] — odległość pełnej głośności (brak — domyślny rodzaju dźwięku); look: wygląd kamery — zasób „look” z laboratorium filtrów (js/scene/assets.js), '' = zwykły obraz.
 
+import { normalizeRules } from './rules.js';
 export const FORMAT = 'gamelab-scene', VERSION = 1;
 
 export function emptyScene(name = 'New scene') {
@@ -57,6 +59,7 @@ export function normalize(d) {
     ...(+o.soundRange > 0 ? { soundRange: Math.min(2000, +o.soundRange) } : {}),
     ...(o.orbit && typeof o.orbit === 'object' ? { orbit: { ...(typeof o.orbit.around === 'string' ? { around: o.orbit.around } : {}), ...(+o.orbit.period > 0 ? { period: +o.orbit.period } : {}) } } : {}),
   }));
+  const rules = normalizeRules(d.rules); if (rules) s.rules = rules;
   return s;
 }
 

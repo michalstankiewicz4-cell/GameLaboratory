@@ -16,7 +16,7 @@ i edytor ją pokazują, AI ją zmienia.
             │ Modele ▶ prefabrykaty (z LOD) │ Ustawienia ▶ zasoby z nazwą │ Materiały ~ │ niepołączone … │
             └────────────────────────────── ▼ do sceny ────────────────────────────────────────┘
                          ┌────────────────────── ENGINE: pętla, czas, cykl życia ───────────────────────┐
- [Input ~] ──► zdarzenia ►│  Rules … ─► Zachowania ─► Fizyka ~ ─► Animacje ~ ─► Render ─► Wygląd kamery ─► ekran │
+ [Input ~] ──► zdarzenia ►│  Rules ~ ─► Zachowania ─► Fizyka ~ ─► Animacje ~ ─► Render ─► Wygląd kamery ─► ekran │
  czynności, nie klawisze: │                                         (poziom jakości: LOD, tekstury,         │
  klawiatura, mysz         │                                          efekty, woda, zasięg, cienie)          │
  (pad, dotyk …)           │  [UI gry: menu, HUD, okna, dialogi, drzewka, Opcje — nad ekranem]  [Audio …]   │
@@ -48,7 +48,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | **Scene** | drzewo obiektów; obiekt = położenie + składniki (siatka, światło, kamera, kolizja, zachowanie, źródło dźwięku, cząsteczki, sprite); środowisko (niebo, woda, ląd, pogoda, prawa fizyki) | scena jako dane (JSON): z niej zapis, edytor, sieć i API dla AI |
 | **Graphics** | rysuje scenę: 3D (Three.js r186, WebGL; później renderer WebGPU z Three), 2D (Canvas), post-FX (wygląd kamery, filtry) | efekty, cząsteczki i sprite'y są obiektami sceny, nie wyjściem grafiki |
 | **Physics** | stały krok, prawa środowiska: próżnia, woda, ląd | osobno od skryptów |
-| **Rules** | reguły gry: stan rozgrywki (lobby, misja, wygrana, przegrana), cele, punkty, role graczy (np. patogen i lekarz), warunki końca rundy | dotyczą całej gry, nie jednego obiektu; słuchają zdarzeń i zmieniają scenę |
+| **Rules** | reguły gry: stan rozgrywki (lobby, misja, wygrana, przegrana), cele, punkty, role graczy (np. patogen i lekarz), warunki końca rundy | dotyczą całej gry, nie jednego obiektu; słuchają zdarzeń i zmieniają scenę; jest (0.136.0): reguły w scenie — gdy / jeśli / wtedy, liczby gry, wygrana i przegrana, sygnały zachowań (`js/scene/rules.js`, [opis](../scene/rules.md)); role graczy i sieć — w planie |
 | **Scripts** | zachowania podpinane do obiektów (strzelanie, sterowanie, AI przeciwników) | korzystają z fizyki i zdarzeń |
 | **Audio** | Web Audio: muzyka, efekty, dźwięk przestrzenny ze źródeł w scenie | słuchacz = kamera; jest (0.84.0): mikser `js/audio/mixer.js` (szyny muzyki, otoczenia, efektów i mowy, głośności gracza z Opcji → Dźwięk, dźwięk przestrzenny), MusicKit, SfxKit, VoiceKit ([`../audio/README.md`](../audio/README.md)); 0.85.0–0.87.0: źródła dźwięku w scenie (`js/scene/sounds.js`: dźwięk przy obiekcie z zasięgiem, silniki z zachowań, strzały, wybuchy, efekty), dźwięki modeli (`onSound`), dźwięki UI gry i głosy postaci (szyna interfejsu); muzyka w scenie — w planie |
 | **UI** | menu, HUD, pasek postępu, okna | czyta stan sceny i zdarzenia |
@@ -77,6 +77,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | Zasoby z nazwą | `js/scene/assets.js` — ustawienia zapisane w laboratoriach pod nazwą (morze z laboratorium wody), scena trzyma nazwę |
 | API dla AI | `js/scene/api.js` — polecenia JSON na scenie (zakładka API w konsoli edytora, `window.sceneApi`) |
 | Scripts w scenie | `js/scene/behaviors.js` — zachowania podpięte do prefabrykatów (okręt, lot), pole `behavior` obiektu |
+| Rules | reguły gry w scenie (`js/scene/rules.js`: wyzwalacze, warunki, skutki, liczby gry; w grze `js/engine/play.js`, ekran końca `js/engine/end-screen.js`; okno Reguły w edytorze) — [opis](../scene/rules.md) |
 | Debug + Editor | edytor sceny `editor/` (hierarchia, właściwości, uchwyt, zapis do pliku, ▶ Graj, gotowe sceny) — [opis](../../editor/README.md) |
 | Engine (gra) | `js/engine/` (0.120.0): świat 3D `world.js`, pętla gry `play.js`, wejście `input.js`, UI gry `play-ui.js` — wspólne dla edytora i gier; jedno wejście `game.js` (`createGame`), strona gry `play.html` — [API](engine-api.md) |
 | Jednostki | `js/core/units.js` (0.120.0): metr jako jednostka sceny, skala kosmosu w scenie, stałe fizyczne |

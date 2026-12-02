@@ -1,0 +1,225 @@
+// Reguły gry jako dane (moduł Rules na schemacie silnika; opis i decyzje: docs/scene/rules.md). Bez Three.js i DOM:
+// dane, sprawdzanie i wykonanie. Reguły leżą w scenie (pole „rules”), działają tylko w grze (▶ Graj, strona gry) —
+// słuchają zdarzeń i stanu gry, sprawdzają warunki, wykonują skutki; danych sceny nie zmieniają.
+//
+//   rules: { vars: { score: 0 }, hud: ['score', 'time'], end: 'stop' | 'live', list: [ reguła… ], use: [] }
+//     vars  liczby gry z wartością na start (wracają na każde ▶ Graj); „time” — czas gry (s), zawsze jest
+//     hud   które liczby pokazać graczowi (linia stanu, UI gry sceny: stan „rules”)
+//     end   po wygranej / przegranej: 'stop' — gra stoi pod ekranem końca, 'live' — scena żyje dalej (wybór w oknie Reguły)
+//     use   zarezerwowane: zestawy reguł z zasobów (możliwość C z opisu — później)
+//   reguła: { name, when: wyzwalacz, if: [warunek…], then: [skutek…], once, off }
+//
+//   WHEN — wyzwalacze: start · time (s, raz) · every (s) · action (+ object) · choice (wybór w dialogu UI gry) ·
+//     effect (rodzaj albo zasób efektu) · near / far (+ to | from, dist m) · signal (+ object, sygnał zachowania:
+//     zbocze — z „nie” na „tak”) · var (+ op, value: zbocze — warunek staje się prawdą)
+//   IF — warunki (wszystkie): var · near · far · signal (trwa; value: false — nie trwa) · time [od, do] albo od
+//   THEN — skutki po kolei: win · lose · add · set · enable · disable · wait (s) · cmd (polecenie API w grze: ui,
+//     effect, sound, music, act, camera — js/scene/api.js)
+//
+//   normalizeRules(dane) → reguły poprawione albo null (pusta scena bez reguł)
+//   checkRules(scene, { signalsOf(obj) → [nazwy sygnałów] | null }) → [{ level, code, rule, text, object? }]
+//   createRuleRun(rules, hooks) → { start(), frame(dt), stop(), vars, time, ended, hudText(), state() }
+//     hooks: { events (szyna js/core/events.js), objects () → obiekty sceny, positionOf(id) → [x,y,z] | null,
+//              signal(id, nazwa) → bool, run(polecenie) → wynik API, onEnd({ kind, text }), log(rodzaj, tekst) }
+export const TRIGGERS = ['start', 'time', 'every', 'action', 'choice', 'effect', 'near', 'far', 'signal', 'var'];
+export const CONDITIONS = ['var', 'near', 'far', 'signal', 'time'];
+export const EFFECTS = ['win', 'lose', 'add', 'set', 'enable', 'disable', 'wait', 'cmd'];
+export const PLAY_CMDS = ['ui', 'effect', 'sound', 'music', 'act', 'camera'];
+export const OPS = ['==', '!=', '<', '<=', '>', '>='];
+const NAME = /^[A-Za-z_][A-Za-z0-9_]{0,30}$/;
+
+const str = (v, n = 80) => (typeof v === 'string' ? v.slice(0, n) : v == null ? '' : String(v).slice(0, n));
+const fin = (v) => Number.isFinite(+v);
+const kindOf = (o, list) => list.find((k) => o && o[k] !== undefined && o[k] !== null && o[k] !== false);
+
+// jeden wyzwalacz albo warunek: tylko znane pola, liczby jako liczby
+function cleanTest(o, list) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const k = kindOf(o, list); if (!k) return null;
+  const c = {};
+  switch (k) {
+    case 'start': c.start = true; break;
+    case 'time': if (Array.isArray(o.time) && o.time.length === 2 && o.time.every(fin)) c.time = o.time.map(Number); else if (fin(o.time)) c.time = +o.time; else return null; break;
+    case 'every': if (!(+o.every > 0)) return null; c.every = +o.every; break;
+    case 'action': c.action = str(o.action, 40); if (o.object) c.object = str(o.object); break;
+    case 'choice': c.choice = str(o.choice, 120); break;
+    case 'effect': c.effect = str(o.effect, 40); break;
+    case 'near': case 'far': {
+      c[k] = str(o[k]); const ref = k === 'near' ? 'to' : 'from', r = o[ref] ?? o.to ?? o.from;
+      c[ref] = Array.isArray(r) && r.length === 3 && r.every(fin) ? r.map(Number) : str(r);
+      c.dist = fin(o.dist) && +o.dist > 0 ? +o.dist : 10; break;
+    }
+    case 'signal': c.signal = str(o.signal, 40); c.object = str(o.object); if (o.value === false) c.value = false; break;
+    case 'var': c.var = str(o.var, 31); c.op = OPS.includes(o.op) ? o.op : '>='; c.value = fin(o.value) ? +o.value : 0; break;
+    default: return null;
+  }
+  return c;
+}
+function cleanEffect(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const k = kindOf(o, EFFECTS); if (!k) return null;
+  switch (k) {
+    case 'win': case 'lose': return { [k]: str(o[k] === true ? '' : o[k], 200) };
+    case 'add': case 'set': return { [k]: str(o[k], 31), value: fin(o.value) ? +o.value : k === 'add' ? 1 : 0 };
+    case 'enable': case 'disable': return { [k]: str(o[k]) };
+    case 'wait': return +o.wait > 0 ? { wait: Math.min(3600, +o.wait) } : null;
+    case 'cmd': return PLAY_CMDS.includes(o.cmd) ? JSON.parse(JSON.stringify(o)) : null;
+    default: return null;
+  }
+}
+export function normalizeRules(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  const vars = {};
+  for (const [k, v] of Object.entries(d.vars || {})) if (NAME.test(k) && k !== 'time' && fin(v)) vars[k] = +v;
+  const hud = (Array.isArray(d.hud) ? d.hud : []).map((x) => str(x, 31)).filter((x) => x === 'time' || x in vars);
+  const list = (Array.isArray(d.list) ? d.list : []).filter((r) => r && typeof r === 'object').slice(0, 200).map((r, i) => {
+    const when = cleanTest(r.when, TRIGGERS) || { start: true };
+    const iff = (Array.isArray(r.if) ? r.if : r.if ? [r.if] : []).map((x) => cleanTest(x, CONDITIONS)).filter(Boolean);
+    const then = (Array.isArray(r.then) ? r.then : r.then ? [r.then] : []).map(cleanEffect).filter(Boolean);
+    return { name: str(r.name, 60) || 'Rule ' + (i + 1), when, ...(iff.length ? { if: iff } : {}), then, ...(r.once ? { once: true } : {}), ...(r.off ? { off: true } : {}) };
+  });
+  const use = (Array.isArray(d.use) ? d.use : []).map((x) => str(x, 40)).filter(Boolean);
+  if (!list.length && !Object.keys(vars).length && !use.length) return null;
+  return { vars, hud, end: d.end === 'live' ? 'live' : 'stop', list, ...(use.length ? { use } : {}) };
+}
+
+/* ---------------- lekarz: reguły, które nie zadziałają ---------------- */
+export function checkRules(scene, { signalsOf = () => null } = {}) {
+  const R = scene.rules, out = []; if (!R) return out;
+  const objs = scene.objects, names = new Set(R.list.map((r) => r.name.toLowerCase()));
+  const find = (ref) => { if (typeof ref !== 'string') return null; const n = ref.toLowerCase(); return objs.find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
+  const add = (level, code, r, text, o) => out.push({ level, code, rule: r.name, text, ...(o ? { object: o.id, name: o.name } : {}) });
+  const refObj = (r, ref, what) => { if (Array.isArray(ref)) return null; const o = find(ref); if (!o) add('error', 'rule-object', r, `Rule "${r.name}": ${what} "${ref}" — no such object in the scene`); return o; };
+  const varOk = (r, v) => { if (v !== 'time' && !(v in R.vars)) add('error', 'rule-var', r, `Rule "${r.name}": the number "${v}" is not in rules.vars`); };
+  const test = (r, c) => {
+    if (c.object != null && c.object !== '') { const o = refObj(r, c.object, 'object');
+      if (o && c.signal) { const s = signalsOf(o); if (s && !s.includes(c.signal)) add('error', 'rule-signal', r, `Rule "${r.name}": ${o.name} has no signal "${c.signal}" (its signals: ${s.join(', ') || 'none'})`, o); } }
+    for (const k of ['near', 'far']) if (c[k] != null) { refObj(r, c[k], 'object'); refObj(r, k === 'near' ? c.to : c.from, 'object'); }
+    if (c.var != null) varOk(r, c.var);
+  };
+  const enabledBy = new Set();
+  for (const r of R.list) for (const e of r.then) if (e.enable) enabledBy.add(e.enable.toLowerCase());
+  for (const r of R.list) {
+    test(r, r.when); (r.if || []).forEach((c) => test(r, c));
+    for (const e of r.then) {
+      if (e.add != null) varOk(r, e.add); if (e.set != null) varOk(r, e.set);
+      for (const k of ['enable', 'disable']) if (e[k] != null && !names.has(e[k].toLowerCase())) add('error', 'rule-ref', r, `Rule "${r.name}": ${k} "${e[k]}" — no rule of that name`);
+      if (e.cmd && (e.id != null || e.name != null)) refObj(r, e.name ?? e.id, 'command object');
+    }
+    if (!r.then.length) add('warn', 'rule-empty', r, `Rule "${r.name}" does nothing (no effects in "then")`);
+    if (r.off && !enabledBy.has(r.name.toLowerCase())) add('warn', 'rule-never', r, `Rule "${r.name}" is off at the start and no rule enables it: it never runs`);
+  }
+  for (const h of R.hud) if (h !== 'time' && !(h in R.vars)) add('warn', 'rule-var', { name: 'hud' }, `rules.hud: "${h}" is not in rules.vars`);
+  return out;
+}
+
+/* ---------------- wykonanie w grze ---------------- */
+export function createRuleRun(rules, hooks) {
+  const R = rules, H = hooks, log = H.log || (() => {});
+  let vars = {}, time = 0, ended = null, offs = [], queue = [], fired = new Set(), off = new Set(), edge = new Map(), everyAt = new Map();
+  const objects = () => (H.objects ? H.objects() : []);
+  const find = (ref) => { if (typeof ref !== 'string' || !ref) return null; const n = ref.toLowerCase(); return objects().find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
+  const pos = (ref) => { if (Array.isArray(ref)) return ref; const o = find(ref); return o ? H.positionOf(o.id) : null; };
+  const dist = (a, b) => { const p = pos(a), q = pos(b); return p && q ? Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) : Infinity; };
+  const cmp = (a, op, b) => (op === '==' ? a === b : op === '!=' ? a !== b : op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : a >= b);
+  const val = (v) => (v === 'time' ? time : vars[v] ?? 0);
+  const same = (ref, ev) => { if (!ref) return true; const o = find(ref); return !!o && (ev.object === o.id); };
+  // warunek w tej chwili (także wyzwalacze ze stanem: near, far, signal, var — ich zbocze liczy edge)
+  function holds(c) {
+    if (c.var != null) return cmp(val(c.var), c.op, c.value);
+    if (c.near != null) return dist(c.near, c.to) <= c.dist;
+    if (c.far != null) return dist(c.far, c.from) > c.dist;
+    if (c.signal != null) { const o = find(c.object); const on = !!(o && H.signal(o.id, c.signal)); return c.value === false ? !on : on; }
+    if (c.time != null) return Array.isArray(c.time) ? time >= c.time[0] && time <= c.time[1] : time >= c.time;
+    return true;
+  }
+  const active = (r) => !off.has(r) && !(r.once && fired.has(r)) && !ended;
+  function fire(r, why) {
+    if (!active(r)) return;
+    if (r.if && !r.if.every(holds)) return;
+    fired.add(r);
+    log('info', `Rule "${r.name}" (${why})`);
+    if (H.events) H.events.emit('rule', { name: r.name, why });
+    queue.push({ r, steps: r.then.slice(), wait: 0 });
+    drain(0);
+  }
+  // skutki po kolei; „wait” odkłada resztę o podany czas
+  function drain(dt) {
+    for (const q of queue) {
+      if (q.wait > 0) { q.wait -= dt; if (q.wait > 0) continue; }
+      while (q.steps.length && !(q.wait > 0)) {
+        const e = q.steps.shift();
+        if (e.wait) { q.wait = e.wait; break; }
+        effect(e, q.r);
+        if (ended && R.end === 'stop') { q.steps.length = 0; break; }
+      }
+    }
+    queue = queue.filter((q) => q.steps.length);
+  }
+  function effect(e, r) {
+    if (e.win != null || e.lose != null) {
+      if (ended) return;
+      ended = { kind: e.win != null ? 'win' : 'lose', text: e.win ?? e.lose, rule: r.name, time };
+      log(ended.kind === 'win' ? 'info' : 'warn', `${ended.kind === 'win' ? 'Win' : 'Lose'}: ${ended.text || r.name}`);
+      if (H.events) H.events.emit(ended.kind, { text: ended.text, rule: r.name, vars: { ...vars, time } });
+      if (H.onEnd) H.onEnd(ended);
+    } else if (e.add != null) setVar(e.add, val(e.add) + e.value);
+    else if (e.set != null) setVar(e.set, e.value);
+    else if (e.enable != null || e.disable != null) {
+      const n = (e.enable ?? e.disable).toLowerCase(), t = R.list.find((x) => x.name.toLowerCase() === n); if (!t) return;
+      if (e.enable != null) { off.delete(t); if (t.when.start) fire(t, 'enabled'); } else off.add(t);
+    } else if (e.cmd) {
+      const res = H.run ? H.run(e) : { ok: false, error: 'no API here' };
+      if (res && !res.ok) log('warn', `Rule "${r.name}": ${e.cmd} — ${res.error}`);
+    }
+  }
+  function setVar(k, v) {
+    if (k === 'time') return;
+    vars[k] = v;
+    if (H.events) H.events.emit('var', { var: k, value: v });
+    testEdges();   // liczba gry zmieniona: reguły „var” od razu, nie dopiero w następnej klatce
+  }
+  // wyzwalacze ze stanem: zbocze — reguła rusza, gdy warunek staje się prawdą
+  function testEdges() {
+    for (const r of R.list) {
+      const w = r.when; if (w.near == null && w.far == null && w.var == null && w.signal == null) continue;
+      if (w.signal != null) continue;   // sygnały: zdarzenie „signal” (zbocze liczy gra)
+      const now = holds(w), was = edge.get(r) || false; edge.set(r, now);
+      if (now && !was) fire(r, w.var != null ? `${w.var} ${w.op} ${w.value}` : w.near != null ? 'near' : 'far');
+    }
+  }
+  function on(name, fn) { if (H.events) offs.push(H.events.on(name, fn)); }
+  return {
+    start() {
+      vars = { ...R.vars }; time = 0; ended = null; queue = []; fired = new Set(); edge = new Map(); everyAt = new Map();
+      off = new Set(R.list.filter((r) => r.off));
+      for (const r of R.list) if (r.when.every) everyAt.set(r, r.when.every);
+      // zdarzenia szyny: akcje obiektów, wybory w dialogu, efekty, sygnały zachowań
+      on('action', (ev) => { for (const r of R.list) if (r.when.action != null && (r.when.action === ev.action) && same(r.when.object, ev)) fire(r, 'action ' + ev.action); });
+      on('ui', (ev) => { if (ev.choice == null) return; for (const r of R.list) if (r.when.choice != null && r.when.choice === ev.choice) fire(r, 'choice'); });
+      on('effect', (ev) => { const k = ev.kind || ev.asset; for (const r of R.list) if (r.when.effect != null && r.when.effect === k) fire(r, 'effect ' + k); });
+      on('signal', (ev) => { if (!ev.on) return; for (const r of R.list) if (r.when.signal === ev.signal && same(r.when.object, ev)) fire(r, 'signal ' + ev.signal); });
+      for (const r of R.list) if (r.when.start) fire(r, 'start');
+      testEdges();
+    },
+    frame(dt) {
+      if (ended && R.end === 'stop') return;
+      const t0 = time; time += dt;
+      for (const r of R.list) {
+        const w = r.when;
+        if (w.time != null && !Array.isArray(w.time) && t0 < w.time && time >= w.time) fire(r, `time ${w.time} s`);
+        if (w.every && time >= everyAt.get(r)) { everyAt.set(r, everyAt.get(r) + w.every); fire(r, `every ${w.every} s`); }
+      }
+      testEdges();
+      drain(dt);
+    },
+    stop() { offs.forEach((f) => f()); offs = []; queue = []; },
+    get vars() { return { ...vars, time }; },
+    get time() { return time; },
+    get ended() { return ended; },
+    // linia stanu: liczby z rules.hud
+    hudText() { return R.hud.map((k) => (k === 'time' ? `time ${fmtTime(time)}` : `${k} ${+val(k).toFixed(2)}`)).join(' · '); },
+    state: () => ({ vars: { ...vars, time }, ended, off: [...off].map((r) => r.name), fired: [...fired].map((r) => r.name) }),
+  };
+}
+export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

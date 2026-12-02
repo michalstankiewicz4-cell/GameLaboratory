@@ -22,6 +22,7 @@ export function buildWorkshopScene(data) {
 
 export const workshopBehavior = {
   label: 'Machine: drive, wiring, water and light', labelPl: 'Maszyna: napęd, obwód, woda i światło', env: 'land', throttle: [0, 0], lodFree: true,
+  signals: ['powered', 'running', 'pumping', 'full', 'lit', 'limit'],   // reguły gry (js/behaviors/land/mech/workshop/machine.js: signals())
   fits: (prefabId) => prefabId === 'mech/workshop',
   keys: 'mouse: click the supply switch, the buttons (held while pressed) and the valve levers · action: Run', keysPl: 'myszą: klik — wyłącznik zasilania, przyciski (wciśnięte, dopóki trzymane), dźwignie zaworów · akcja: Uruchom',
   create(obj, built) {
@@ -73,6 +74,7 @@ export const workshopBehavior = {
         if (note) rows.push(['note', note]);
         return { speed: 0, unit: '', throttle: 0, machine: rows };
       },
+      signals: () => sim.signals(),
       reset() { if (held) { sim.press(held, false); held = null; } group.remove(fx); },
     };
   },

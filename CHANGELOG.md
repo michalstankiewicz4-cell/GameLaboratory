@@ -3,6 +3,26 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.136.0 · edytor sceny 0.64.0 — 2026-12-02 (reguły gry)
+
+### Nowe
+- **Reguły gry jako dane** (moduł Rules ze schematu silnika; propozycja zaakceptowana 2026-12-02 — `docs/scene/rules.md`):
+  pole `rules` sceny — liczby gry (`vars`, czas zawsze), które widzi gracz (`hud`), koniec gry do wyboru (`end`: gra stoi
+  albo scena żyje dalej), reguły gdy → jeśli → wtedy. Wyzwalacze: start, czas, co ile sekund, akcja obiektu, wybór
+  w dialogu, efekt, zbliżenie, oddalenie, sygnał zachowania, liczba gry; warunki: liczba, zbliżenie, oddalenie, sygnał,
+  przedział czasu; skutki: wygrana, przegrana, dodaj, ustaw, włącz / wyłącz regułę, czekaj, polecenie API w grze (ui,
+  effect, sound, music, act, camera). `js/scene/rules.js` (dane, sprawdzanie, wykonanie; bez Three.js i DOM).
+- Gra (`js/engine/play.js`): reguły co klatkę po zachowaniach (fizyka bez zmian — reguły tylko patrzą), polecenia gry
+  przez to samo API co w edytorze, liczby z HUD w linii stanu i w UI gry (stan `rules`), ekran końca
+  `js/engine/end-screen.js` (wygląd `js/gameui/css/end.css`); strona gry `play.html` gra reguły bez edytora i rysuje
+  efekty (polecenie `effect`).
+- **Sygnały wszystkich zachowań** (`signals` w `js/scene/behaviors.js`, `destruct.js`, `mechanics.js`, `workshop.js`):
+  np. `moving`, `landed`, `crashed`, `holding`, `built`, `collapsed`, `powered`, `running`, `lit`, `full`; zdarzenie
+  `signal` przy zmianie. Warsztat: `signals()` w `js/behaviors/land/mech/workshop/machine.js` (fotodioda — `OPT.lit()`,
+  wiadro — `FLU.fill()`).
+- API sceny: `rules`, `rule`, `signals`, `vars`; lekarz sceny sprawdza reguły (`rule-object`, `rule-signal`, `rule-var`,
+  `rule-ref`, `rule-empty`, `rule-never`). Okno **Reguły** w edytorze — `editor/CHANGELOG.md`.
+
 ## Program 0.135.2 — 2026-12-02 (karta ładowania na każdej stronie)
 
 ### Poprawione

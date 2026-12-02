@@ -41,7 +41,7 @@ plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window
 | Scena (dane) | `js/scene/scene-data.js` | format `gamelab-scene`: `{ format, version, name, env, objects }`; `emptyScene`, `makeObject`, `normalize` — [opis](../scene/README.md) |
 | Prefabrykaty | `js/scene/prefabs.js` | `prefab(id)` → `build({ asset, detail })` → `{ root, kit, tick, dispose }`; `PREFABS` — lista (rodzina, powierzchnia, wersja daleka `lod`) |
 | Zasoby z nazwą | `js/scene/assets.js` | `getAsset(rodzaj, nazwa)`, `saveAsset`, `listAssets`, `ASSET_KINDS` (morze, ląd, pogoda, wygląd kamery, niebo kosmosu, UI gry, materiał, roślina, skała, układ…) — zapisane w laboratoriach |
-| Zachowania | `js/scene/behaviors.js` | `BEHAVIORS` (okręt, lot, jazda, chodzenie, ciąg, lądownik, orbita, przeładowarka, przedmiot, maszyna, bryła, zniszczenie, mechanika…), `behaviorOf(obiekt, powierzchnia)`; zachowanie: `create(obiekt, model, env)` → `{ step(dt, input, t), hud(), reset(), actions?(), act?(), pointer?(), camera?(cam, target) }` (`camera` — kamera w oczach, gdy zachowanie ma `firstPerson`) — [opis](../behaviors/README.md) |
+| Zachowania | `js/scene/behaviors.js` | `BEHAVIORS` (okręt, lot, jazda, chodzenie, ciąg, lądownik, orbita, przeładowarka, przedmiot, maszyna, bryła, zniszczenie, mechanika…), `behaviorOf(obiekt, powierzchnia)`; zachowanie (`signals` — lista sygnałów dla reguł gry): `create(obiekt, model, env)` → `{ step(dt, input, t), hud(), reset(), signals?(), actions?(), act?(), pointer?(), camera?(cam, target) }` (`camera` — kamera w oczach, gdy zachowanie ma `firstPerson`) — [opis](../behaviors/README.md) |
 | Świat 3D | `js/engine/world.js` | renderer, scena bazowa (`js/labs/shared/stage.js`: niebo, światło i pogoda, morze, ląd, jaskinia, kosmos), potok kamery (`js/render/sea/look.js`), modele z prefabrykatów z wersją daleką (LOD), efekty |
 | Gra | `js/engine/play.js` | pętla zachowań, gracz i kamera za nim, linia stanu, dźwięk sceny, muzyka, zmienna pogoda, bryły i zniszczenia, UI gry |
 | Wejście | `js/engine/input.js` | klawisze czynności z ustawień gracza (`js/core/settings.js`, `settings.keys`) → sterowanie |
@@ -50,12 +50,13 @@ plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window
 | Grafika gracza | `js/render/game-graphics.js`, `js/render/quality.js` | ustawienia grafiki z Opcji UI gry, poziom jakości silnika (LOD, tekstury, efekty, woda, cienie) |
 | Jednostki | `js/core/units.js` | metr jako jednostka sceny, skala kosmosu, stałe fizyczne — jedno miejsce |
 | Materiały w scenie | `js/scene/materials.js` | pole `materials` obiektu: `{ gniazdo: 'preset:rusty' \| zasób „material” }` — podmiana materiału gniazda modelu (MatKit; pierwsza rodzina — budowle); `materialSlots`, `materialChoices`, `applyMaterials` |
+| Reguły gry | `js/scene/rules.js`, `js/engine/end-screen.js` | pole `rules` sceny: liczby gry (`vars`, `hud`), koniec (`end`), reguły gdy → jeśli → wtedy; w grze po zachowaniach, zdarzenia `signal`, `rule`, `var`, `win`, `lose`; `game.play.rules` — stan gry, `game.play.signalsOf(id)` — sygnały obiektu — [opis](../scene/rules.md) |
 | Teksty gry | `js/engine/i18n.js` | linia stanu po angielsku i polsku (język paska menu albo `?lang=`, `gamelab.lang`) |
 
 ## API sceny dla AI (edytor)
 
 Polecenia JSON na scenie (`js/scene/api.js`, w edytorze: zakładka **API** w konsoli i `window.sceneApi`): `help`,
 `describe`, `prefabs`, `add`, `set` (także `materials`), `materials`, `move`, `remove`, `env`, `assets`, `camera`, `load`, `play`, `stop`, `act`,
-`actions`, `events`, `ui`, `effect`, `check` (lekarz sceny)… Pełna lista: `{ "cmd": "help" }`. Przewodnik dla AI:
+`actions`, `events`, `ui`, `effect`, `check` (lekarz sceny), `rules`, `rule`, `signals`, `vars` (reguły gry)… Pełna lista: `{ "cmd": "help" }`. Przewodnik dla AI:
 [ai.md](ai.md). Scena złożona przez API zapisuje się w przeglądarce — **Graj jako gra** (albo `play.html?saved`) gra ją
 bez edytora.

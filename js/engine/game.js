@@ -29,6 +29,8 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
   const events = createEvents();
   const play = createPlay(store, world, controls, { status }, events);
   play.onChange((on) => onPlay(on));
+  // efekty (polecenie „effect” reguł gry i API) — narysowane w świecie, z dźwiękiem, jak w edytorze
+  events.on('effect', (e) => { try { world.effect(e); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Effect: ' + err.message); } play.sounds.effect(e); });
 
   // kadr: cała scena (jak „Pokaż wszystko” w edytorze) albo jeden obiekt
   function frame(id = null) {

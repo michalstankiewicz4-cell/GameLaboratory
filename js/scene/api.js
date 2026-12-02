@@ -16,9 +16,12 @@
 //                  historii (cofnij / ponów); play(), stop(), playing(); check(opts) — lekarz sceny, js/scene/doctor.js;
 //                  groundAt(x, z) → wysokość gruntu (m; na morzu linia wody 0; null — tu nie ma gruntu: kosmos, jaskinia);
 //                  camera({ pos, target, fov }) → { pos, target, fov } — kamera widoku; materialSlots(obiekt) → gniazda
-//                  materiałów zbudowanego modelu, materialChoices() → wybory materiałów (js/scene/materials.js) }
+//                  materiałów zbudowanego modelu, materialChoices() → wybory materiałów (js/scene/materials.js);
+//                  signalsOf(obiekt) → nazwy sygnałów jego zachowania, signalStates(obiekt) → { sygnał: tak / nie } w grze,
+//                  rulesState() → stan gry z reguł w grze (js/scene/rules.js) }
 //                  (nieobowiązkowe)
 import { normalize, clone } from './scene-data.js';
+import { normalizeRules, TRIGGERS, CONDITIONS, EFFECTS, PLAY_CMDS } from './rules.js';
 
 const COMMANDS = {
   help: { args: '', does: 'this list' },
@@ -43,10 +46,14 @@ const COMMANDS = {
   sound: { args: 'sound (a ready sound — explosion, gunshot, thunder, splash, impact, hit, bird, ui… — or a sound asset from the sound effects lab), at [x,y,z] m | object id | name', does: 'plays a sound once at a place (a continuous sound: 4 s); behaviours, shots and effects sound by themselves during play' },
   music: { args: 'during play: play (a music name like env.music; "" — silence) | action (true — the action music now)', does: 'changes the music while playing' },
   check: { args: '[budget { tris, draws }]', does: 'the scene doctor: problems in the scene (wrong environment, under the ground or in the air, overlapping, missing assets, unfitting behaviours, cost over the budget), each with a proposed fix (commands) — nothing is changed' },
+  rules: { args: 'nothing — read; set { vars, hud, end, list } — replace all the game rules (null — none); or any of: vars, hud, end ("stop" — the game stands under the end screen, "live" — the scene goes on)', does: 'the game rules of the scene (docs/scene/rules.md): when (start | time s | every s | action + object | choice | effect | near + to + dist | far + from + dist | signal + object | var + op + value) → if [conditions: var, near, far, signal, time] → then [win, lose, add + value, set + value, enable, disable, wait s, cmd (ui, effect, sound, music, act, camera)]; vars — the game\'s numbers (time is always there), hud — which numbers the player sees' },
+  rule: { args: 'add { name, when, if, then, once, off } | remove "name" | set "name" + any of when, if, then, once, off', does: 'one game rule' },
+  signals: { args: 'id | name', does: 'the signals the object\'s behaviour reports for the rules (during play: on / off now)' },
+  vars: { args: '', does: 'during play: the game\'s numbers from the rules, whether the game has ended, the rules that are off and those already run' },
   play: { args: '', does: 'runs the behaviours (like ▶ Play)' },
   stop: { args: '', does: 'back to editing' },
 };
-const MUTATING = new Set(['add', 'set', 'move', 'remove', 'env', 'new', 'load']);
+const MUTATING = new Set(['add', 'set', 'move', 'remove', 'env', 'new', 'load', 'rule']);
 
 export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights = [], assets = { kinds: [], list: () => [] }, hooks = {} }) {
   const build = hooks.build || ((fn) => fn());
@@ -246,6 +253,38 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       return { music: String(c.play) };
     },
     check: (c) => { if (!hooks.check) fail('the scene doctor is not available here'); return hooks.check({ budget: c.budget }); },
+    // reguły gry (js/scene/rules.js): odczyt, całość, części; jedna reguła; sygnały obiektu; stan gry w grze
+    rules: (c) => {
+      const keys = ['set', 'vars', 'hud', 'end', 'list'].filter((k) => c[k] !== undefined);
+      if (!keys.length) return { rules: store.scene.rules || null, kinds: { when: TRIGGERS, if: CONDITIONS, then: EFFECTS, cmd: PLAY_CMDS } };
+      if (hooks.playing && hooks.playing()) fail('the scene is playing: {"cmd":"stop"} first');
+      const cur = store.scene.rules || { vars: {}, hud: [], end: 'stop', list: [] };
+      const next = c.set !== undefined ? c.set : { ...cur, ...Object.fromEntries(keys.map((k) => [k, c[k]])) };
+      const r = next == null ? null : normalizeRules(next);
+      if (next != null && c.set !== undefined && !r && (next.list || []).length) fail('no valid rule in set.list (see {"cmd":"help"} — rules)');
+      store.setRules(r); return { rules: r };
+    },
+    rule: (c) => {
+      const cur = store.scene.rules || { vars: {}, hud: [], end: 'stop', list: [] }, list = cur.list.slice();
+      const byName = (n) => { const i = list.findIndex((r) => r.name.toLowerCase() === String(n).toLowerCase()); if (i < 0) fail(`no rule "${n}" (rules: ${list.map((r) => r.name).join(', ') || 'none'})`); return i; };
+      if (c.add) { if (!c.add.then) fail('add: { name, when, then: [ … ] }'); list.push(c.add); }
+      else if (c.remove != null) list.splice(byName(c.remove), 1);
+      else if (c.set != null) { const i = byName(c.set); const patch = {}; for (const k of ['when', 'if', 'then', 'once', 'off', 'newName']) if (c[k] !== undefined) patch[k === 'newName' ? 'name' : k] = c[k]; list[i] = { ...list[i], ...patch }; }
+      else fail('one of: add, remove, set');
+      const r = normalizeRules({ ...cur, list }); store.setRules(r);
+      return { rules: r ? r.list.map((x) => x.name) : [], ...(c.add && r ? { rule: r.list[r.list.length - 1] } : {}) };
+    },
+    signals: (c) => {
+      const o = target(c), names = hooks.signalsOf ? hooks.signalsOf(o) : null;
+      if (names == null) fail(`${o.name} has no behaviour (no signals)`);
+      const now = hooks.playing && hooks.playing() && hooks.signalStates ? hooks.signalStates(o) : null;
+      return { object: o.id, signals: names, ...(now ? { now } : {}) };
+    },
+    vars: () => {
+      if (!(hooks.playing && hooks.playing())) fail('not playing: {"cmd":"play"} first');
+      const s = hooks.rulesState ? hooks.rulesState() : null; if (!s) fail('the scene has no game rules ({"cmd":"rules"})');
+      return s;
+    },
     events: (c) => ({ events: hooks.events ? hooks.events(c.n > 0 ? Math.min(200, +c.n) : 20) : [] }),
   };
 

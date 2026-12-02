@@ -6,6 +6,7 @@
 // stan gry (bind w definicji UI):
 //   player: { name, speed, unit, throttle (−1…1), throttlePct, alt, vs, landed, crashed, stall, aground, progress }
 //   scene: { name, surface, objects }, time (s gry), radar: [{ x, y, kind: 'me' | 'body' | 'other', name }] (metry od gracza)
+//   rules: liczby gry z reguł sceny ({ score, …, time }; js/scene/rules.js) — gdy scena ma reguły
 import { createGameUI, normalizeUI } from '../gameui/gameui.js';
 import { getAsset } from '../scene/assets.js';
 
@@ -28,14 +29,14 @@ export function createPlayUI(store, world, events, settings = null) {
     return ui;
   }
   // co klatkę: stan gracza i radar (co 0,1 s)
-  function frame(dt, me, runs) {
+  function frame(dt, me, runs, vars = null) {
     if (!ui) return;
     time += dt; ui.tick(dt);
     if ((tAcc += dt) < 0.1) return; tAcc = 0;
     const h = me.run.hud(), p = me.b.root.position;
     S.player = { name: me.obj.name, speed: +(h.speed || 0), unit: h.unit || '', throttle: +(h.throttle || 0), throttlePct: Math.round((h.throttle || 0) * 100),
       alt: h.alt, vs: h.vs, landed: !!h.landed, crashed: !!h.crashed, stall: !!h.stall, aground: !!h.aground, progress: h.progress };
-    S.time = time;
+    S.time = time; if (vars) S.rules = vars;
     S.radar = store.scene.objects.map((o) => {
       const b = world.built.get(o.id); if (!b) return null;
       const q = b.root.position;
