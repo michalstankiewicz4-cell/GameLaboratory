@@ -496,3 +496,17 @@ Przeczytałem w całości `docs/labs/look.md` oraz przejrzałem stronę laborato
    - **Propozycja:** po wczytaniu synchronizować wszystkie kontrolki, a brak cyklu lub cyklonu w zapisanym zasobie traktować jako wyłączony tryb.
 
 **Podsumowanie:** znalazłem ryzyko niepełnego wczytania i niespójnego stanu kontrolek przy zmianie zasobu pogody. Nie stwierdziłem pewnego błędu w samym potoku renderowania ani shaderowym starzeniu materiałów w sprawdzonych ścieżkach. Nie zmieniałem kodu.
+
+## Przegląd laboratorium filtrów (2026-12-02)
+
+Przeczytałem w całości `docs/labs/filters.md` oraz przejrzałem stronę laboratorium, skrypt, LookPipeline, sceny okrętu/platformy/pociągu, wspólną scenę bazową i zapis profili. To analiza statyczna; nie uruchamiałem laboratorium ani pomiarów.
+
+1. **Zapis profilu może pokazać sukces mimo nieudanego zapisu.** Handler „Save profile” ignoruje wartość `false` zwracaną przez `saveAsset()`, a następnie wyświetla „saved/updated” i ustawia profil jako aktywny. Gdy przeglądarka odrzuci zapis (np. brak miejsca w localStorage), użytkownik dostaje mylące potwierdzenie.
+   - Pliki: [filters.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/filters.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wynik `saveAsset()` i komunikat o sukcesie pokazywać wyłącznie po udanym zapisie.
+
+2. **Przełączanie scen może nie zwalniać zasobów GPU modeli.** `loadScene()` usuwa poprzedni korzeń modelu ze sceny, ale jego `dispose()` wywołuje tylko wtedy, gdy builder dostarczył tę metodę. Sceny platformy i pociągu nie zwracają `dispose`; scena okrętu zwraca metodę czyszczącą statek ze wspólnej tafli, ale nie zwalnia geometrii i materiałów modelu. Przy wielokrotnym przełączaniu scen i ponownym budowaniu modeli zasoby GPU mogą pozostawać zaalokowane.
+   - Pliki: [filters.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/filters.js), [ship.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/scenes/ship.js), [rig.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/scenes/rig.js), [train.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/scenes/train.js)
+   - **Propozycja:** ustalić własność zasobów w kontrakcie scen i dodać bezpieczne sprzątanie geometrii/materiałów przy zmianie sceny, z uwzględnieniem zasobów współdzielonych.
+
+**Podsumowanie:** znalazłem fałszywe potwierdzenie zapisu profilu przy błędzie magazynu oraz ryzyko wycieku zasobów GPU przy wielokrotnym przełączaniu scen. Nie znalazłem pewnego błędu w samym renderowaniu LookPipeline w przejrzanym zakresie. Nie zmieniałem kodu.
