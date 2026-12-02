@@ -67,6 +67,10 @@ inflow at the ground, an updraft in the core weakening with height): `stage.wind
 ▶ Play it pushes and heels ships, pushes small craft and vehicles (tyres hold up to their grip), drags aircraft and
 picks up light items (air drag on each). Saved with the weather (`tornado` in the "weather" asset).
 
+The player can also be the tornado: the prefab **Tornado (player)** (`weather/tornado`, behaviour `tornado`,
+`js/scene/tornado.js`) steers this same whirl (`stage.tornadoControl`) and makes it grow by eating — ready scene
+**Tornado over Warsaw** ([../scene/README.md](../scene/README.md), "Trąba gracza").
+
 With the variable weather a storm can bring one: **Tornado in a storm** (the chance per storm) and **Its strength**
 (from … to) in the Variable weather window; it fades when the storm ends.
 

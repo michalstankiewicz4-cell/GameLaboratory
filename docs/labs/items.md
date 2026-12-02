@@ -44,6 +44,9 @@ Pliki: `js/labs/items/deform/` — `deform.js` (tryb: krok, okno, API), `rigs.js
 
 Ciśnienie powietrza w beczce nie jest liczone.
 
+W scenie (▶ Graj) ta sama blacha gniecie beczkę w zgniatarce złomowiska — powłoka powstaje przy pierwszym zgnieceniu
+(`js/behaviors/land/deform/item-deform.js`, opis: [`../behaviors/deform.md`](../behaviors/deform.md), „W scenie”).
+
 ## Dla AI
 
 `window.ItemsApi`: `list()`, `await show(id, { variant, lod1, wire, coll, pair })` → dane przedmiotu, `info()`,

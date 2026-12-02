@@ -102,6 +102,16 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   - przez zasoby modelu (pole `asset` obiektu) — bryła z bloków (0.66.0);
   - przez zasoby z nazwą — morze (woda), ląd (ląd), pogoda i światło (wygląd), wygląd kamery (filtry), niebo kosmosu
     (ciała niebieskie), UI gry (UI gry), materiał (materiały), roślinność (rośliny, 0.94.0); układ planetarny (układy) i przedmioty bohatera jako modele (0.95.0).
+  - przez zachowania (2026-12-02): trąba gracza z Tornado.io (0.141.0, `weather/tornado`, scena Tornado nad Warszawą),
+    plac budowy z laboratorium materiałów budowlanych (0.142.0, `building/site` — budowanie w ▶ Graj), zgniecenia
+    beczek jak blacha z trybu Deformation laboratorium przedmiotów (0.143.0).
+- [ ] **Propozycje po 0.141–0.143 (do decyzji właściciela):**
+  - szczegółowość obiektu sceny („zawsze wersja daleka”) — wieżowce Warszawy mają razem ok. 5,7 mln trójkątów
+    (lekarz sceny: budżet 2 mln), wersja daleka prawie się nie włącza, bo próg rośnie z rozmiarem budynku;
+  - plac budowy: wybór cegły, deski, posadzki i koloru farby w grze (dziś domyślne z laboratorium); tynk i farba
+    w zapisie gry;
+  - zgniecenia: wgniecenia od uderzeń (rzut, upadek), opisy powłoki dla innych przedmiotów z blachy;
+  - trąba gracza: kamienie do rzucania (w Tornado.io głazy z RockKit), pożary z `destruct/burn.js` i FireKit.
 - [ ] **Materiały → modele i scena:** modele biorą materiały z MatKit (rodzina po rodzinie, doktor modeli, porównanie
   obrazów); w scenie i w API pole materiału obiektu (podmiana np. kadłuba na zardzewiałą stal). *(0.120.0: pierwsza
   rodzina — budowle; pole `materials` obiektu w scenie, w API i w oknie Właściwości edytora — `js/scene/materials.js`;

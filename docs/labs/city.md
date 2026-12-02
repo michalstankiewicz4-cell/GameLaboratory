@@ -86,3 +86,6 @@ okna, trójkąty i wywołania obu wersji), `save(nazwa)` → zasób `building`, 
 rysowania, krokami 1/30 s), `stats()`, `types`, `world`. Zakładka **API** w konsoli.
 Adres `labs/city.html?type=<rodzaj>` otwiera rodzaj (edytor sceny: „Otwórz w laboratorium”), `?landmark=<id>` —
 budynek Warszawy; `CityApi.make({ landmark: 'defilad-1', … })` (identyfikator — adres), `CityApi.landmarks` — lista.
+
+W scenie budynki Warszawy z części są prefabrykatami `houses/lm-<id>` (wygląd CityKit, części ukryte do pierwszego
+uszkodzenia); gotowa scena **Tornado nad Warszawą** stawia Pałac Kultury i osiem wieżowców w układzie z Tornado.io.

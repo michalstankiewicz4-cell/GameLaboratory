@@ -72,7 +72,8 @@ Scena złożona przez API gra się też bez edytora: przycisk **Graj jako gra** 
 
 Rodziny prefabrykatów: `sea/`, `road/`, `tram/`, `train/`, `air/`, `structures/`, `weapons/`, `space/`, `marine/`,
 `rovers/`, `plants/`, `rocks/`, `caves/`, `base/`, `bodies/`, `humans/`, `creatures/`, `blocks/`, `junkyard/`, `city/`, `houses/`
-(budynki z części — zniszczenie), `streets/` (ulice i skrzyżowania), `mech/` (układ silnika).
+(budynki z części — zniszczenie; `houses/lm-…` — Pałac Kultury i wieżowce Warszawy), `streets/` (ulice i skrzyżowania), `mech/` (układ silnika),
+`building/` (mur i plac budowy z laboratorium materiałów budowlanych), `weather/` (trąba gracza).
 Zachowania (fizyka): okręt i mała jednostka na wodzie, jazda po lądzie, lot, ciąg w próżni, lądowanie, orbita, budowa,
 przeładowarka, przedmioty i maszyny złomowiska, zniszczenie budynków (tornado z pogody sceny), układ silnika (fizyka i obwód,
 obsługa myszą) — [`../behaviors/README.md`](../behaviors/README.md). Gotowe sceny do nauki: edytor → Sceny… (Port, Tornado
