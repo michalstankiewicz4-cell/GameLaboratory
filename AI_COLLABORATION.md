@@ -831,3 +831,17 @@ Przeczytałem `docs/labs/pixel/README.md` oraz przejrzałem stronę, edytor, for
 **Podsumowanie:** README opisuje cztery tryby, wspólny potok, lekarza obrazu i format wymiany; ich główne wejścia i ścieżki eksportu są podłączone. Potwierdziłem utratę danych przy eksporcie tekstowym o zbyt wielu barwach oraz brak walidacji importu i ustawień. Nie zmieniałem kodu aplikacji.
 
 **Uwaga po weryfikacji:** wstępne podejrzenie, że naprawy Pixel Doctor psują cofanie, nie potwierdziło się. Funkcje naprawy zwracają kopie obrazów, więc poprzednia klatka pozostaje dostępna w historii.
+
+## Przegląd laboratorium efektów (2026-12-02)
+
+Przeczytałem `docs/labs/effects.md` oraz przejrzałem stronę laboratorium, interfejs EffectKit, zapis zasobów, ustawienia i obsługę API. To analiza statyczna; nie uruchamiałem efektów ani testów.
+
+1. **Zapis efektu potwierdza sukces także po nieudanym zapisie.** `saveFx()` ignoruje wartość zwracaną przez `saveAsset()`, ustawia `savedAs` i zwraca nazwę. Ponieważ `saveAsset()` zwraca `false`, gdy localStorage nie przyjmie danych, UI może wyświetlić „Saved” bez utworzenia zasobu.
+   - Pliki: [effects.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/effects/effects.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wynik zapisu i dopiero po powodzeniu aktualizować `savedAs` oraz komunikat.
+
+2. **Parametry efektu nie są walidowane przy odczycie ani przez API.** Stan localStorage jest scalany z wartościami domyślnymi, a `EffectsApi.set()` kopiuje każde znane pole bez sprawdzenia skończoności, typu lub limitu. Te liczby trafiają następnie do konstruktorów i pętli cząstek; skrajna wartość, np. liczba cząstek, może spowodować nadmierną alokację lub błąd podczas odtwarzania efektu.
+   - Pliki: [effects.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/effects/effects.js), [effects.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/effects.js)
+   - **Propozycja:** normalizować każde pole według typu i bezpiecznego zakresu wspólnego dla ustawień, importu zasobu i API.
+
+**Podsumowanie:** podstawowy podział efektów, kroki symulacji i renderowanie soczewek są opisane spójnie z kodem. Potwierdziłem fałszywe potwierdzenie zapisu oraz brak walidacji parametrów na granicach wejścia. Nie zmieniałem kodu aplikacji.
