@@ -588,3 +588,21 @@ Przeczytałem w całości `docs/labs/plants.md` oraz przejrzałem stronę labora
    - **Propozycja:** czyścić zestaw klawiszy przy utracie fokusu i kończyć gest także przy anulowaniu oraz utracie przechwycenia.
 
 **Podsumowanie:** znalazłem ryzyko kumulowania materiałów GPU, fałszywego sukcesu zapisu assetów i utkniętego sterowania po przerwaniu wejścia. Przebudowa terenu zwalnia poprzednie tekstury terenu/biomów/lasu i zastępuje trawę, a ForestKit obsługuje przebudowę listy instancji; nie stwierdziłem tam pewnego błędu statycznego w sprawdzonych ścieżkach. Nie zmieniałem kodu.
+
+## Przegląd laboratorium skał (2026-12-02)
+
+Przeczytałem w całości `docs/labs/rocks.md` oraz przejrzałem stronę laboratorium, RockKit i generator pola. To analiza statyczna; nie uruchamiałem generatora.
+
+1. **Pole skał nie zwalnia zasobów własnych `InstancedMesh` przy przebudowie.** `clearHolder()` zwalnia geometrię każdego mesha, ale nie wywołuje `dispose()` na samych instancjach. W trybie pola każdy wariant używa `InstancedMesh` z własnymi buforami transformacji i kolorów; po wielokrotnym przełączaniu trybu/przebudowie bufory GPU mogą pozostać niezwrócone. Geometrie wariantów są osobne i ich zwalnianie jest już obsłużone; materiały RockKit są współdzielone i nie należy ich bezwarunkowo zwalniać.
+   - Plik: [rocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/rocks/rocks.js)
+   - **Propozycja:** podczas czyszczenia wywołać metodę `dispose()` dla obiektów, które ją udostępniają, zachowując istniejące zarządzanie współdzielonymi geometriami i materiałami. Three.js opisuje własną metodę zwalniania `InstancedMesh` w [dokumentacji API](https://threejs.org/docs/pages/InstancedMesh.html).
+
+2. **Publiczne API skał przyjmuje wartości spoza zakresów laboratorium bez walidacji.** `RocksApi.make()` kopiuje do stanu dowolne wartości znanych pól, a `RocksApi.field()` bez ograniczeń ustawia m.in. gęstość i piarg. Menu ogranicza te liczby (np. gęstość 0,1–2, największy rozmiar 0,5–8 m, mech/porost 0–1), ale API nie. Przykładowo bardzo duża gęstość pola może zainicjować miliony elementów i zawiesić kartę; rozmiar 0 powoduje dzielenie przez zero przy liczeniu barw wierzchołków.
+   - Plik: [rocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/rocks/rocks.js)
+   - **Propozycja:** stosować te same zakresy dla API co w UI, odrzucić błędne wartości i zwrócić czytelną listę odrzuconych pól.
+
+3. **Przeciąganie kamery nie kończy się po anulowaniu wskaźnika.** Stan przeciągania jest czyszczony tylko na `pointerup`; po `pointercancel` lub utracie przechwycenia dalszy ruch może nadal obracać kamerę.
+   - Plik: [rocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/rocks/rocks.js)
+   - **Propozycja:** kończyć gest także przy anulowaniu i utracie przechwycenia.
+
+**Podsumowanie:** zapis i wczytywanie assetów sprawdzają błąd zapisu oraz weryfikują podstawowe typy skały; znalazłem osobno brak sprzątania buforów instancji, brak walidacji wartości w publicznym API i niepełną obsługę gestu. Nie zmieniałem kodu.
