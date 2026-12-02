@@ -510,3 +510,17 @@ Przeczytałem w całości `docs/labs/filters.md` oraz przejrzałem stronę labor
    - **Propozycja:** ustalić własność zasobów w kontrakcie scen i dodać bezpieczne sprzątanie geometrii/materiałów przy zmianie sceny, z uwzględnieniem zasobów współdzielonych.
 
 **Podsumowanie:** znalazłem fałszywe potwierdzenie zapisu profilu przy błędzie magazynu oraz ryzyko wycieku zasobów GPU przy wielokrotnym przełączaniu scen. Nie znalazłem pewnego błędu w samym renderowaniu LookPipeline w przejrzanym zakresie. Nie zmieniałem kodu.
+
+## Przegląd laboratorium struktur nadwodnych i złomowiska (2026-12-02)
+
+Przeczytałem w całości `docs/labs/structures.md` oraz przejrzałem stronę, główny skrypt laboratorium, kod sterowania maszynami na złomowisku i wspólne elementy sceny. Nie uruchamiałem opisanej w dokumentacji kontroli ani laboratorium.
+
+1. **Gest przechyłu tygla może nie zostać zakończony po anulowaniu wskaźnika.** Przyciski „Tilt to pour” / „Tilt back” resetują sterowanie na `pointerup` i `pointerleave`, ale nie obsługują `pointercancel` ani utraty przechwycenia. Ponieważ kod ustawia polecenie przechyłu, a pętla maszyny je utrzymuje, anulowany gest może zostawić tygiel w ruchu aż do następnego polecenia. Podobnie przeciąganie kamery kończy się wyłącznie na `pointerup`, więc może pozostać aktywne po anulowaniu gestu.
+   - Pliki: [junk-work.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/structures/junk-work.js), [structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/structures/structures.js), [machines.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/machines/machines.js)
+   - **Propozycja:** przy anulowaniu gestu i utracie przechwycenia wskaźnika wykonać tę samą procedurę kończącą co przy zwolnieniu przycisku.
+
+2. **Opóźniona przebudowa może uruchomić się już po zmianie konstrukcji.** Zmiana parametrów zapisuje timer `paramTimer`, a zmiana głównej konstrukcji go nie anuluje. Po przełączeniu konstrukcji może więc nadejść opóźniona przebudowa już wybranego nowego obiektu. Przy szybkości zmian albo przełączeniu na złomowisko może to powodować zbędne powtórne budowanie i dodatkowe ładowanie modeli.
+   - Plik: [structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/structures/structures.js)
+   - **Propozycja:** anulować oczekujące timery przy zmianie konstrukcji albo powiązać przebudowę z identyfikatorem obiektu, dla którego timer powstał.
+
+**Podsumowanie:** znalazłem ryzyko niezwolnienia polecenia przechyłu po anulowaniu gestu oraz wyścig opóźnionego timera przebudowy przy szybkiej zmianie wyboru. W przejrzanym kodzie ładowanie modeli złomowiska unieważnia starsze żądanie przez licznik sekwencji; nie stwierdziłem tam błędu tego mechanizmu. Nie zmieniałem kodu.
