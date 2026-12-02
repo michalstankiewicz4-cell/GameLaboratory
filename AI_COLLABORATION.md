@@ -1055,3 +1055,14 @@ Przeczytałem opis modułu Events w `docs/guides/engine-architecture.md` oraz pr
    - **Propozycja:** obsługiwać błąd każdego handlera osobno (logować go i kontynuować dispatch); dodatkowo zabezpieczyć pętlę klatek, aby błąd jednego modułu nie kończył renderowania.
 
 **Podsumowanie:** szyna ma ograniczoną historię zdarzeń i poprawne odpinanie subskrypcji; potwierdziłem, że nieizolowany wyjątek odbiorcy może przerwać dystrybucję i wyjść poza sam moduł, aż do pętli renderowania.
+
+
+## Przegląd zapisu i wczytywania stanu gry (2026-12-02)
+
+Przeczytałem `docs/scene/save.md` oraz przejrzałem normalizator zapisu, odtwarzanie stanu i obsługę importowanego zapisu. To analiza statyczna; nie uruchamiałem gry ani testów.
+
+1. **Nieprawidłowe współrzędne kamery z importowanego zapisu mogą uszkodzić jej położenie.** `normalizeSave()` sprawdza jedynie, czy `camera.pos` jest tablicą. Następnie bez walidacji długości i wartości konwertuje jej elementy przez `Number`; dla celu kamery używa `target` albo pozycji i również konwertuje wartości. Zapis z krótką tablicą, tekstem nieliczbowym lub `null` może więc przekazać do `Vector3.fromArray()` wartości `undefined` albo `NaN`. Przywracanie zapisów z danych JSON jest publicznie dostępne przez `game.restore(zapis)` i API gry.
+   - Pliki: [save.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/save.js), [game-save.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/game-save.js), [play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/play.js)
+   - **Propozycja:** wymagać dla obu wektorów dokładnie trzech skończonych liczb; jeśli zapis ich nie spełnia, pominąć kamerę lub odrzucić zapis czytelnym błędem.
+
+**Podsumowanie:** zapis sceny, reguł, zachowań i slotów jest opisany w dokumentacji i ma wspólny format JSON. Potwierdziłem, że wektor kamery importowanego zapisu nie przechodzi pełnej walidacji przed odtworzeniem. Nie zmieniałem kodu aplikacji.
