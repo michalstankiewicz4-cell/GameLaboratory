@@ -900,3 +900,18 @@ Przeczytałem `docs/labs/trees.md` oraz przejrzałem TreeKit, edytor, oba widoki
    - **Propozycja:** sprawdzać wynik `saveAsset()` i aktualizować źródło oraz komunikat dopiero po powodzeniu.
 
 **Podsumowanie:** edytor udostępnia opisane w dokumentacji tryby i narzędzia; checker wykrywa duplikaty, cykle, brakujących rodziców i nieosiągalne węzły. Wykrycie duplikatu nie blokuje jednak użycia takiego drzewa. Potwierdziłem też ryzyko manipulacji budżetem przez wadliwy stan postępu i fałszywy komunikat zapisu. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd laboratoriów dźwięku (2026-12-02)
+
+Przeczytałem `docs/labs/sound.md`, `sound-effects.md`, `sound-speech.md` oraz `docs/audio/README.md`; przejrzałem MusicKit, SfxKit, VoiceKit, mikser i skrypty trzech laboratoriów. To analiza statyczna; nie odsłuchiwałem dźwięków ani nie uruchamiałem testów.
+
+1. **Zapisy dźwięku mogą potwierdzić sukces mimo nieudanego zapisu.** Przyciski w laboratoriach muzyki, efektów (dźwięk i ambience) oraz mowy ignorują wynik `saveAsset()` i pokazują komunikat „Saved”. Także `SfxApi.save()` i `VoiceApi.save()` zwracają `true` bez sprawdzenia wyniku magazynu. Gdy localStorage jest pełny, interfejs/API zgłosi zasób, którego faktycznie nie zapisano.
+   - Pliki: [sound.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/sound/sound.js), [sound-effects.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/sound-effects/sound-effects.js), [sound-speech.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/sound-speech/sound-speech.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wynik każdego zapisu, zwracać go z API i pokazywać powodzenie dopiero po zapisie.
+
+2. **Normalizacja parametrów SfxKit nie odrzuca wartości niefinitywnych.** `normalizeSound()` ogranicza parametry przez `Math.min/Math.max`, ale dla `NaN` wynik nadal jest `NaN`; `normalizeAmbience()` ma analogiczny problem przy poziomie warstwy, interwale i rozrzucie. Następnie wartości trafiają do automatyzacji Web Audio. Przykładowo `SfxApi.play({sound:'explosion', params:{size:NaN}})` może przerwać tworzenie efektu zamiast zwrócić czytelny błąd lub użyć wartości domyślnej.
+   - Plik: [sfxkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/audio/sfx/sfxkit.js)
+   - **Propozycja:** przed ograniczaniem zakresu sprawdzać `Number.isFinite()` i podstawiać wartość domyślną; zastosować to też do interwałów i poziomów warstw.
+
+**Podsumowanie:** grupowe laboratoria korzystają ze wspólnego miksera i osobnych MusicKit/SfxKit/VoiceKit zgodnie z dokumentacją; mowa przeglądarki działa poza grafem Web Audio i nie trafia do nagrania, co jest opisanym ograniczeniem. Potwierdziłem fałszywe potwierdzenia zapisu w laboratoriach oraz brak obsługi niefinitywnych wartości w normalizatorach SfxKit. Nie zmieniałem kodu aplikacji.
