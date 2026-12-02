@@ -845,3 +845,21 @@ Przeczytałem `docs/labs/effects.md` oraz przejrzałem stronę laboratorium, int
    - **Propozycja:** normalizować każde pole według typu i bezpiecznego zakresu wspólnego dla ustawień, importu zasobu i API.
 
 **Podsumowanie:** podstawowy podział efektów, kroki symulacji i renderowanie soczewek są opisane spójnie z kodem. Potwierdziłem fałszywe potwierdzenie zapisu oraz brak walidacji parametrów na granicach wejścia. Nie zmieniałem kodu aplikacji.
+
+## Przegląd laboratorium efektów lądowych (2026-12-02)
+
+Przeczytałem `docs/labs/effects-land.md` oraz przejrzałem stronę, wybór scen, rekwizyty, FireApi i FireKit. To analiza statyczna; nie uruchamiałem symulacji ognia ani testów.
+
+1. **Przebudowa rekwizytów nie zwalnia sklonowanych materiałów.** `charred()` tworzy klony materiałów dla palących się elementów, a `buildProps()` przy przełączaniu sceny zwalnia geometrię, lecz nie materiały. Powtarzane przełączanie scen może zostawić nieużywane zasoby WebGL; dotyczy to też materiałów tworzonych bezpośrednio dla spalonego pasa i suchej trawy.
+   - Plik: [effects-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/effects-land/effects-land.js)
+   - **Propozycja:** zebrać materiały należące do rekwizytów i zwalniać ich klony przed wyczyszczeniem grupy, zachowując współdzielone materiały bazowe.
+
+2. **Stan i API przyjmują dowolne wartości liczbowe bez normalizacji.** Obiekt localStorage jest nakładany na wartości domyślne; jedynie identyfikator sceny i paliwa są korygowane. `FireApi.set()` przypisuje pola bez zakresu i typu. Błędne wartości mocy, rozmiaru, wysokości lub ustawień środowiska mogą dać niefizyczne obliczenia, NaN w emisji albo niepoprawne ustawienie rekwizytów.
+   - Plik: [effects-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/effects-land/effects-land.js)
+   - **Propozycja:** walidować znane pola według zakresów kontrolek zarówno po odczycie, jak i w API.
+
+3. **Przeciąganie kamery nie sprząta gestu po anulowaniu wskaźnika.** Kod ustawia przechwycenie w `pointerdown` i zeruje `drag` jedynie w `pointerup`; nie obsługuje `pointercancel` ani `lostpointercapture`. Po przerwanym geście stan może pozostać aktywny aż do kolejnego zdarzenia kończącego.
+   - Plik: [effects-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/effects-land/effects-land.js)
+   - **Propozycja:** czyścić stan gestu także po anulowaniu i utracie przechwycenia.
+
+**Podsumowanie:** FireKit używa stałych pul GPU zgodnie z opisem, a suwaki ograniczają wartości przy zwykłym sterowaniu. Potwierdziłem wyciek materiałów przy przebudowie rekwizytów, brak walidacji stanu/API i brak sprzątania gestu po anulowaniu. Nie zmieniałem kodu aplikacji.
