@@ -314,3 +314,13 @@ Przegląd statyczny aktualnego kodu na GitHubie. Nie zmieniano kodu aplikacji an
 
 **Zakres i pewność:** punkty 1, 2 i 4 wynikają bezpośrednio ze statycznego przepływu danych; punkt 3 jest statycznie widoczną niezgodnością uchwytu z formatem skali. Nie uruchamiałem testów ani nie potwierdzałem zachowania ręcznie. To uwagi do rozważenia, nie zmiany w kodzie.
 
+## Przegląd wspólnego UI projektu (2026-12-02)
+
+Przegląd statyczny głównej warstwy `ui/shell/` oraz jej dokumentacji `ui/README.md`. Nie zmieniano kodu UI ani nie uruchamiano testów. Dokumentacja dobrze opisuje obecny podział na menu, paski, panele/okna, konsolę, tłumaczenia, wydajność i kartę ładowania. Przejrzane skrypty korzystają z CSSOM i tworzenia węzłów tekstowych, zgodnie z opisaną zasadą CSP; stany przeglądarkowe są w większości osłonięte przed niedostępnym magazynem.
+
+1. **Przerwanie przeciągania okna konsoli może zostawić je w stanie przeciągania.** W `console.js` nagłówek przechwytuje wskaźnik i kończy przeciąganie przez `pointerup`, ale nie ma obsługi `pointercancel` ani `lostpointercapture`. Przy anulowaniu ruchu nie jest wykonywane sprzątnięcie nasłuchiwaczy, usunięcie klasy `dragging` ani zapis końcowego położenia. Dla porównania uchwyt zmiany wysokości konsoli obsługuje `pointercancel`, a okna paneli obsługują `pointerup` i `pointercancel`.
+   - Pliki: [console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/console.js), [windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/windows.js)
+   - **Propozycja:** wspólną funkcją kończącą przeciąganie obsłużyć `pointerup`, `pointercancel` i utratę przechwycenia.
+   - Ocena statyczna — nie odtwarzano ręcznie na urządzeniu dotykowym.
+
+**Podsumowanie:** poza powyższą niezgodnością nie znalazłem w przejrzanym wspólnym kodzie UI kolejnego konkretnego błędu statycznego. Nie obejmuje to jeszcze przeglądu wszystkich arkuszy stron laboratoriów ani pełnej oceny wizualnej na różnych ekranach.
