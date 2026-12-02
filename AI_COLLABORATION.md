@@ -863,3 +863,21 @@ Przeczytałem `docs/labs/effects-land.md` oraz przejrzałem stronę, wybór scen
    - **Propozycja:** czyścić stan gestu także po anulowaniu i utracie przechwycenia.
 
 **Podsumowanie:** FireKit używa stałych pul GPU zgodnie z opisem, a suwaki ograniczają wartości przy zwykłym sterowaniu. Potwierdziłem wyciek materiałów przy przebudowie rekwizytów, brak walidacji stanu/API i brak sprzątania gestu po anulowaniu. Nie zmieniałem kodu aplikacji.
+
+## Przegląd laboratorium UI gry (2026-12-02)
+
+Przeczytałem `docs/labs/gameui.md` oraz przejrzałem stronę laboratorium, definicję `gamelab-ui`, silnik UI, ekrany, HUD, skórki, ustawienia gry i integrację UI z grą. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+1. **Zatrzymanie UI w trakcie dialogu nie kończy dialogu.** `say()` zwraca obietnicę i przechowuje jej rozwiązanie w `dlgDone`; `ui.destroy()` usuwa nakładkę i zatrzymuje głos, ale nie wywołuje `dlgDone(-1)` ani `finishTyping()`. Silnik wywołuje `ui.destroy()` przy zatrzymaniu gry. Jeśli dialog trwa w tej chwili, oczekujący kod gry nie dostanie wyniku, a timer pisania pozostanie aktywny.
+   - Pliki: [gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/gameui.js), [play-ui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/play-ui.js)
+   - **Propozycja:** podczas niszczenia UI zakończyć dialog wynikiem anulowania, zatrzymać timer i głos.
+
+2. **Zapisy definicji UI i skórki nie sprawdzają wyniku zapisu.** Przyciski wywołują `saveAsset()`, ale ignorują zwracane `false`; mimo braku zapisu aktualizują bieżące źródło albo pokazują komunikat powodzenia.
+   - Pliki: [gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/gameui/gameui.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać rezultat dla obu rodzajów zasobów przed zmianą stanu UI i pokazaniem sukcesu.
+
+3. **Walidacja definicji UI jest płytka.** `normalizeUI()` sprawdza głównie `format` i typy zewnętrznych tablic, ale pozostawia wnętrze ekranów i okien prawie bez sprawdzenia. Na przykład ekran z `items` ustawionym na obiekt zamiast tablicy przechodzi normalizację, a potem `createScreens.draw()` wywołuje na nim `map()`. Wadliwy JSON z edytora, zasobu albo API może więc przerwać ładowanie albo odświeżenie UI.
+   - Pliki: [gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/gameui.js), [screens.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/screens.js)
+   - **Propozycja:** sprawdzać pola i ich typy dla ekranów, pozycji menu, elementów HUD oraz okien przed podmianą działającej definicji.
+
+**Podsumowanie:** podział na definicję, stan gry, HUD, menu, okna, skórkę i ustawienia zgadza się z dokumentacją; ustawienia gracza korzystają ze wspólnego magazynu z normalizacją. Potwierdziłem problem cyklu życia dialogu, fałszywe komunikaty zapisu oraz niepełną walidację definicji. Nie zmieniałem kodu aplikacji.
