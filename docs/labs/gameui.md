@@ -156,6 +156,11 @@ Właściwości środowiska, w API `{"cmd": "env", "ui": "<nazwa>"}`. W ▶ Graj 
   w dialogu — zdarzenie **`ui`** na szynie (`{ name }` albo `{ choice }`), `quit` — koniec gry (powrót do edycji).
 - **Esc:** zamyka dialog i okna, cofa w menu, a w grze otwiera ekran pauzy; bez ekranu pauzy Esc kończy grę jak
   dotąd.
+- **Stan gry** (2026-12-02, `js/engine/play.js`): ekran startowy (`start`) to **menu** — zachowania, fizyka i zegar
+  reguł gry czekają, aż gracz wyjdzie z menu (np. „New game” — `resume`); otwarte menu w trakcie (pauza pod Esc,
+  opcje) to **pauza** — wszystko stoi; potem **gra**, a po wygranej / przegranej z reguł — **koniec**. Zmiana —
+  zdarzenie `phase` na szynie (`{ phase, from }`), `game.play.phase`. Liczby gry z reguł sceny — w stanie jako
+  `rules` (np. `rules.score`, `rules.time`) do HUD.
 - **API:** `{"cmd": "ui", "say": { "who", "text", "choices" }}` (wybór przychodzi jako zdarzenie `ui`), `log`, `banner`,
   `show`, `hide`, `open`, `close` — w czasie gry.
 - **Lekarz sceny:** brakujące UI (`env.ui` bez zapisanego zasobu) — błąd `missing-asset`.

@@ -79,6 +79,17 @@ export function createPlay(store, world, controls, actions, events) {
   // reguły gry sceny (js/scene/rules.js): wykonanie w grze, polecenia API w grze (ui, effect, sound, music, act, camera —
   // to samo API co w edytorze, js/scene/api.js), ekran końca; frozen — po końcu z rules.end 'stop' zachowania stoją
   let rules = null, frozen = false;
+  // stan gry: 'menu' (ekran startowy UI gry — gra jeszcze nie ruszyła), 'playing', 'paused' (menu UI gry otwarte w trakcie:
+  // pauza pod Esc, opcje), 'ended' (reguły: wygrana / przegrana); zmiana — zdarzenie „phase” na szynie. Zachowania i zegar
+  // reguł idą tylko w 'playing' (i w 'ended', gdy scena żyje dalej); reguły startują przy pierwszym wejściu w 'playing'
+  let phase = 'off';
+  function setPhase(p) {
+    if (p === phase) return;
+    const was = phase; phase = p;
+    if (p === 'playing' && !rules && was !== 'ended') startRules();
+    if (events) events.emit('phase', { phase: p, from: was });
+    if (window.LabLog) window.LabLog.add('info', 'Game: ' + p);
+  }
   const end = createEndScreen(world.renderer.domElement.parentElement || document.body, { again: () => { stop(); start(); }, stop: () => stop() });
   const playApi = createSceneApi({ store, prefabs: [], assets: { kinds: [], list: listAssets },
     hooks: { playing: () => runs.length > 0, act: (o, action, on) => act(o.id, action, on), actionsOf: (o) => { const r = runs.find((x) => x.obj.id === o.id); return r && r.run.actions ? r.run.actions() : []; },
@@ -108,6 +119,7 @@ export function createPlay(store, world, controls, actions, events) {
       log: (k, m) => window.LabLog && window.LabLog.add(k, m),
       onEnd(e) {
         if (R.end === 'stop') frozen = true;
+        setPhase('ended');
         const rows = R.hud.map((k) => [k === 'time' ? t('end.time') : k, k === 'time' ? fmtTime(rules.time) : String(+(rules.vars[k] ?? 0).toFixed(2))]);
         end.show({ kind: e.kind, text: e.text, rows, live: R.end === 'live' });
       } });
@@ -179,13 +191,14 @@ export function createPlay(store, world, controls, actions, events) {
     weather.start(store.scene.env);
     if (world.stage.resetTornado) world.stage.resetTornado();   // tornado z pogody sceny — od miejsca startu
     if (window.LabLog) window.LabLog.add('info', 'Play: ' + runs.length + ' object(s), controlling ' + me.obj.name);
-    startRules();
+    // menu startowe UI gry (definicja: „start”) — gra czeka, aż gracz ją zacznie (np. „Nowa gra” → resume)
+    setPhase(playUI.ui && playUI.ui.menuOpen ? 'menu' : 'playing');
     changed();
   }
   function stop() {
     if (!runs.length) return;
     sounds.stop(); music.stop(); weather.stop();
-    if (rules) { rules.stop(); rules = null; } frozen = false; end.hide();
+    if (rules) { rules.stop(); rules = null; } frozen = false; end.hide(); setPhase('off');
     if (world.stage.resetTornado) world.stage.resetTornado();
     runs.forEach((r) => { if (r.run.reset) r.run.reset(); r.b.driven = false; r.b.lodFree = false; });
     // przedmioty powstałe w grze (sztabki, puszki zgniecione) znikają ze świata
@@ -212,7 +225,9 @@ export function createPlay(store, world, controls, actions, events) {
     weather.frame(dt);   // pogoda niezależna od reszty klatki
     const c = input.read(dt);
     if (look) { c.lookX = lookX; c.lookY = lookY; lookX = lookY = 0; }   // obrót głowy od ostatniej klatki
-    if (!frozen) {   // po końcu gry (reguły, rules.end 'stop') zachowania stoją pod ekranem końca
+    // menu UI gry otwarte: na starcie — menu, w trakcie — pauza; zamknięte — gra (po końcu stan się nie zmienia)
+    if (phase !== 'ended') { const open = !!(playUI.ui && playUI.ui.menuOpen); setPhase(open ? (phase === 'menu' ? 'menu' : 'paused') : 'playing'); }
+    if (!frozen && (phase === 'playing' || phase === 'ended')) {   // menu i pauza: zachowania i reguły stoją; po końcu z rules.end 'stop' — też
       runs.forEach((r) => { r.input = r === me ? c : {}; r.run.step(dt, r.input, time); });
       if (items) { items.step(dt); items.sync(); JUNK_KIT.glow(items); if (machines.length) LIQUID_TIME.value += dt; }
       if (destruct) destruct.frame(dt);
@@ -223,7 +238,7 @@ export function createPlay(store, world, controls, actions, events) {
     }
     if (look) me.run.camera(world.camera, controls.orbit.target);
     else { const p = me.b.root.position, d = p.clone().sub(last); last.copy(p); controls.orbit.target.add(d); world.camera.position.add(d); }
-    if ((hudT -= dt) <= 0) { hudT = 0.2; const rh = rules ? rules.hudText() : ''; actions.status(hudText(me.run.hud()) + (rh ? ' · ' + rh : '')); }
+    if ((hudT -= dt) <= 0) { hudT = 0.2; const rh = rules ? rules.hudText() : ''; actions.status(phase === 'menu' || phase === 'paused' ? t('play.' + phase) : hudText(me.run.hud()) + (rh ? ' · ' + rh : '')); }
     playUI.frame(dt, me, runs, rules ? rules.vars : null);
     if ((lightT += dt) > 0.5) { lightT = 0; refresh(world.scene, settings.data.gfx, world.renderer.capabilities.getMaxAnisotropy()); }   // to, co pojawiło się w grze (ogień, lampy, wersje dalekie modeli)
     sounds.frame(); music.frame();
@@ -250,7 +265,8 @@ export function createPlay(store, world, controls, actions, events) {
     get playing() { return runs.length > 0; },
     get controlled() { return me ? me.obj.id : null; },
     get ui() { return playUI.ui; }, takesEscape: () => playUI.takesEscape(), settings,
-    get rules() { return rules ? rules.state() : null; },   // stan gry z reguł (liczby, koniec, reguły wyłączone i już wykonane)
+    get rules() { return rules ? rules.state() : null; },
+    get phase() { return phase; },   // 'off' | 'menu' | 'playing' | 'paused' | 'ended'   // stan gry z reguł (liczby, koniec, reguły wyłączone i już wykonane)
     signalsOf: (id) => { const r = runs.find((x) => x.obj.id === id); return r ? { ...(r.sig || {}) } : null; },
     onChange: (f) => subs.add(f),
   };

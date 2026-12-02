@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.137.0 — 2026-12-02 (stany gry: menu → gra ⇄ pauza → koniec)
+
+### Nowe
+- Pętla gry ze stanami (`js/engine/play.js`, `play.phase`, zdarzenie `phase`): ekran startowy UI gry sceny to **menu** —
+  zachowania, fizyka i zegar reguł czekają, aż gracz z niego wyjdzie („New game” — `resume`); reguły (wyzwalacz
+  `start`, czas) zaczynają się dopiero wtedy. Otwarte menu w trakcie (pauza pod Esc, opcje) to **pauza** — wszystko
+  stoi; po wygranej / przegranej — **koniec**. Linia stanu mówi „Menu” / „Pauza”. Scena bez UI gry startuje od razu
+  w grze, jak dotąd.
+
 ## Program 0.136.0 · edytor sceny 0.64.0 — 2026-12-02 (reguły gry)
 
 ### Nowe

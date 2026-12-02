@@ -12,6 +12,7 @@ const TEXT = {
     'game.start': 'Click to play', 'game.paused': 'Stopped — click to play again', 'game.loading': 'Building the scene…',
     'game.noScene': 'No scene: open one from the start page, the editor (▶ Play the game) or a scene file (.json).',
     'game.open': 'Open a scene file', 'game.editor': 'Open in the editor', 'game.bad': 'This is not a scene file: {error}',
+    'play.menu': 'Menu: the game starts when you leave the menu', 'play.paused': 'Paused (the game menu is open)',
     'end.win': 'You win!', 'end.lose': 'Game over', 'end.again': 'Play again', 'end.keep': 'Keep playing', 'end.stop': 'Stop', 'end.time': 'time',
   },
   pl: {
@@ -23,6 +24,7 @@ const TEXT = {
     'game.start': 'Kliknij, żeby grać', 'game.paused': 'Stop — kliknij, żeby grać znowu', 'game.loading': 'Buduję scenę…',
     'game.noScene': 'Brak sceny: otwórz ją ze strony startowej, z edytora (▶ Graj jako gra) albo z pliku sceny (.json).',
     'game.open': 'Otwórz plik sceny', 'game.editor': 'Otwórz w edytorze', 'game.bad': 'To nie jest plik sceny: {error}',
+    'play.menu': 'Menu: gra ruszy, gdy wyjdziesz z menu', 'play.paused': 'Pauza (otwarte menu gry)',
     'end.win': 'Wygrana!', 'end.lose': 'Koniec gry', 'end.again': 'Zagraj jeszcze raz', 'end.keep': 'Graj dalej', 'end.stop': 'Stop', 'end.time': 'czas',
   },
 };
