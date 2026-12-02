@@ -1020,3 +1020,14 @@ Przeczytałem sekcję „Poziom jakości silnika” w `docs/guides/rendering.md`
    - **Propozycja:** klasyfikować rozmiar w skali świata (np. po uwzględnieniu macierzy świata) i ponownie oceniać go po zmianie skali.
 
 **Podsumowanie:** obsługa wspólnej jakości (LOD, tekstury, efekty, woda, zasięg i cienie) jest w większości zgodna z opisem. Potwierdziłem, że próg dla drobnych cieni nie uwzględnia skali obiektu sceny. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd reguł gry (2026-12-02)
+
+Przeczytałem `docs/scene/rules.md` oraz przejrzałem normalizator i wykonawcę reguł, ekran końca gry i ich API w scenie. To analiza statyczna; nie uruchamiałem scen z regułami ani testów.
+
+1. **Powtarzające się nazwy reguł są akceptowane i mogą kierować polecenia do niewłaściwego wpisu.** `normalizeRules()` nie wymusza unikalności nazw, a `checkRules()` nie wykrywa duplikatów. API edycji reguły oraz wykonanie skutków `enable`/`disable` wyszukują nazwę przez `findIndex`/pierwszy `find`, więc przy duplikatach operacja trafi na pierwszą regułę, nawet jeśli użytkownik miał na myśli drugą.
+   - Pliki: [rules.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/rules.js), [api.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js)
+   - **Propozycja:** wymagać unikalnych nazw podczas normalizacji albo przypisać regułom stabilne ID; lekarz sceny powinien wskazywać duplikaty.
+
+**Podsumowanie:** format, wyzwalacze, warunki, skutki i wybór zachowania po końcu gry są opisane w dokumentacji i widoczne w kodzie. Potwierdziłem niejednoznaczność nazw przy imporcie/API. Nie zmieniałem kodu aplikacji.
