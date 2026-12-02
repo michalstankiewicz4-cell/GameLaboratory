@@ -881,3 +881,22 @@ Przeczytałem `docs/labs/gameui.md` oraz przejrzałem stronę laboratorium, defi
    - **Propozycja:** sprawdzać pola i ich typy dla ekranów, pozycji menu, elementów HUD oraz okien przed podmianą działającej definicji.
 
 **Podsumowanie:** podział na definicję, stan gry, HUD, menu, okna, skórkę i ustawienia zgadza się z dokumentacją; ustawienia gracza korzystają ze wspólnego magazynu z normalizacją. Potwierdziłem problem cyklu życia dialogu, fałszywe komunikaty zapisu oraz niepełną walidację definicji. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd laboratorium drzewek ulepszeń (2026-12-02)
+
+Przeczytałem `docs/labs/trees.md` oraz przejrzałem TreeKit, edytor, oba widoki, próbę zakupów, walidator i publiczne `TreeApi`. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+1. **Nieprawidłowy zapis postępu może dać graczowi dodatkowe punkty.** `TreeState.load()` przyjmuje każdą skończoną wartość `spent`, także ujemną, a laboratorium wylicza dostępne punkty jako `Math.max(0, budget - spent)`. Zapis z `spent: -100000` zwiększa zatem budżet o 100000. Poziomy są również przyjmowane jako liczby ułamkowe, a zapis nie odrzuca poprawnie typu/zakresu każdej wartości. Dane mogą pochodzić z localStorage lub zapisu gry.
+   - Plik: [tree.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/tree/tree.js)
+   - **Propozycja:** normalizować poziomy do dodatnich liczb całkowitych w granicach danego węzła, a `spent` odrzucać lub przeliczać, jeśli jest ujemne albo niezgodne z poziomami.
+
+2. **Duplikaty identyfikatorów przechodzą do działającego TreeState.** `normalizeTree()` zachowuje powtarzające się `id`; `TreeState` tworzy `byId` przez `Object.fromEntries`, więc jeden wpis nadpisuje drugi. Walidator zgłasza `duplicate-id`, ale import, API i wczytanie zasobu nadal przyjmują drzewko, co może pomieszać zakup, koszt i efekty węzłów o tym samym ID.
+   - Plik: [tree.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/tree/tree.js)
+   - **Propozycja:** odrzucać duplikaty w normalizatorze albo blokować użycie/zapis drzewka z błędami strukturalnymi.
+
+3. **Zapis drzewa może zgłosić powodzenie mimo pełnego magazynu.** `saveTree()` ignoruje wynik `saveAsset()`, zmienia źródło na zapisany zasób i zwraca nazwę niezależnie od tego, czy localStorage przyjął dane. Interfejs pokazuje wtedy „Saved”, mimo że zasób nie został zapisany.
+   - Pliki: [trees.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/trees/trees.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wynik `saveAsset()` i aktualizować źródło oraz komunikat dopiero po powodzeniu.
+
+**Podsumowanie:** edytor udostępnia opisane w dokumentacji tryby i narzędzia; checker wykrywa duplikaty, cykle, brakujących rodziców i nieosiągalne węzły. Wykrycie duplikatu nie blokuje jednak użycia takiego drzewa. Potwierdziłem też ryzyko manipulacji budżetem przez wadliwy stan postępu i fałszywy komunikat zapisu. Nie zmieniałem kodu aplikacji.
