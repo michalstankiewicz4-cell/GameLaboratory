@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.143.0 — 2026-12-02 (zgniecenia jak blacha w scenie)
+
+### Nowe
+- **Zgniecenia przedmiotów jak blacha** (DeformKit, `js/behaviors/land/deform/item-deform.js`): w ▶ Graj beczka
+  w zgniatarce gniecie się w fałdy zamiast ściskać skalą. Zgniatarka jak dotąd liczy, ile przedmiot ustąpi (opór,
+  utwardzanie), świat przedmiotów woła `it.deform(s)`, a powłoka (w swoim wątku, przy pierwszym zgnieceniu) dociskana
+  płytami na nowych ścianach zderzacza daje wygląd. Po Stop model wraca. Działa dla przedmiotów z opisem powłoki
+  (`info.shell` — dziś beczka).
+
 ## Program 0.142.0 · materiały budowlane 0.3.2 — 2026-12-02 (plac budowy w scenie)
 
 ### Nowe

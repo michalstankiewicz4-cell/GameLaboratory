@@ -25,6 +25,7 @@ import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
 import { workshopBehavior } from './workshop.js';
 import { tornadoBehavior } from './tornado.js';
+import { createItemDeform } from '../behaviors/land/deform/item-deform.js';
 import { buildingBehavior } from './building.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 import { plain, put } from './save.js';
@@ -392,13 +393,16 @@ export const BEHAVIORS = {
       let gone = false;   // zabrany ze świata (przetopiony, sprzedany, zgnieciony na nowy przedmiot)
       const it = world.items.add({ mesh: root, mass: k.info.mass * s * s * s, half, shape: shapeOf(k.info), kind: k.id, name: obj.name, at: at.toArray(), q, rubber: !!propsOf(k.id).rubber,
         anchor: [0, -1, 0], meshScale: s, onRemove: () => { root.visible = false; gone = true; } });
+      // zgniecenia jak blacha (DeformKit): przedmiot z opisem powłoki (info.shell — beczka) gniecie się w fałdy pod prasą
+      const D = k.info.shell && built.near ? createItemDeform({ it, near: built.near, info: k.info, meshScale: s }) : null;
+      if (D) it.deform = (sc) => D.scale(sc);
       return {
         state: it,
-        step() {},
+        step(dt) { if (D) D.step(dt); },
         hud: () => ({ speed: it.v.length(), unit: 'm/s', throttle: 0 }),
         signals: () => ({ moving: !gone && it.v.length() > 0.2, gone }),
         save: () => null,   // położenie, prędkość, zgniecenie, ciepło — w zapisie świata przedmiotów (play.js)
-        reset() { root.visible = true; if (it.glowMats) for (const m of it.glowMats) { m.m.emissive.copy(m.e); m.m.color.copy(m.c); } },
+        reset() { root.visible = true; if (D) D.dispose(); if (it.glowMats) for (const m of it.glowMats) { m.m.emissive.copy(m.e); m.m.color.copy(m.c); } },
       };
     },
   },

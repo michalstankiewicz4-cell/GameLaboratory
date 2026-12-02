@@ -24,6 +24,21 @@ zderzacz (`info.collider`): beczka — `{ type: 'drum', r, h, lid, lidY, rMax, s
 (ściana 32 × 16, dno i wieko wpuszczone; `rMax` — obręcze toczne, do podpór). `shellGeometry(opis, { inset })` — siatka
 cofnięta o promień styku (beczki stykające się cząstkami).
 
+## W scenie: zgniecenia przedmiotów (`item-deform.js`)
+
+W ▶ Graj przedmiot złomowiska z opisem powłoki (`info.shell` — dziś beczka) gniecie się jak blacha. Zgniatarka
+(`js/behaviors/land/machines/crusher.js`, z gry Złomowisko) jak dotąd liczy, ile przedmiot ustąpi (opór z `info.crush`,
+kN, utwardzanie do `info.minScale`) i zmniejsza jego zderzacz w świecie przedmiotów (`W.setScale`). Zamiast ściskać
+model skalą świat przedmiotów woła `it.deform(s)` (zachowanie `item`, `js/scene/behaviors.js`): przy pierwszym
+zgnieceniu powstaje powłoka (w swoim wątku, w układzie przedmiotu, bez grawitacji — przedmiot niesie świat przedmiotów),
+model bliski jest w niej osadzony, a dwie płyty `plastic` stają na nowych ścianach zderzacza wzdłuż zgniatanej osi —
+blacha składa się w fałdy i tak zostaje. Wcześniej przedmiot nic nie kosztuje. Po „Stop” model wraca (siatki i ułożenie
+sprzed osadzenia). Wczytanie zapisu gry ustawia zgniecenie (`scale`), a powłoka gniecie się na nowo do tych ścian
+(fałdy podobne, nie te same). Uderzenia (rzut, upadek) blachy nie gną — zderzacz przedmiotu jest sztywny; wersja daleka
+modelu się nie gniecie.
+
+`createItemDeform({ it, near, info, meshScale })` → `{ scale(s) → true, step(dt), dispose(), active, stats() }`.
+
 ## Pliki
 
 | Plik | Co robi |
@@ -33,6 +48,7 @@ cofnięta o promień styku (beczki stykające się cząstkami).
 | `embed.js` | osadzanie siatek modelu w siatce fizycznej (współrzędne barycentryczne najbliższego trójkąta i odsunięcie wzdłuż normalnej) |
 | `box.js` | `makeBox(half, matrix, friction)` — prostopadłościany zderzeń (prasa `plastic`, podpory, ściany); zderzacze kroku jako liczby |
 | `shell-worker.js` | wątek (`worker: true`): jedna powłoka na wątek |
+| `item-deform.js` | zgniecenia przedmiotu świata przedmiotów w scenie: powłoka przy pierwszym zgnieceniu, płyty na ścianach zderzacza |
 
 ## Metoda (`shell-core.js`)
 

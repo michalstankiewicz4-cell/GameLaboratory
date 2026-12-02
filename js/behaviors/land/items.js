@@ -20,7 +20,7 @@
 //     mass, mesh, held, heat, temp, … }; anchor — gdzie siatka ma początek (ułamek półwymiarów, np. [0, −1, 0] — spód),
 //     meshScale — skala siatki poza zgnieceniem, onRemove(it) — zamiast odpięcia siatki (np. edytor: ukrycie);
 //     shape: { type: 'box' } (domyślnie) albo { type: 'cyl', hollow: rWew/rZew } — oś walca to y przedmiotu
-//   W.remove(it), W.setScale(it, [sx, sy, sz]), W.statics(lista OBB) / W.addStatics(lista) → odpięcie,
+//   W.remove(it), W.setScale(it, [sx, sy, sz]) (przedmiot z it.deform(s) → true: zgniecenie rysuje deformacja blachy), W.statics(lista OBB) / W.addStatics(lista) → odpięcie,
 //   W.kinematic(lista OBB z prędkością v) / W.addKinematic(lista) → odpięcie
 //   W.step(dt), W.sync() — siatki z brył; W.list — przedmioty
 //   W.hook(f) — f(h) na początku każdego kroku 1/240 s (pojazdy i maszyny liczą się w tym samym rytmie); zwraca odpięcie
@@ -302,7 +302,8 @@ export function createItems({ ground = null, wind = null } = {}) {
     },
     setScale(it, s) {
       it.scale = s.slice(); it.half = it.half0.map((h, k) => h * s[k]); inertia(it); box(it); it.sleep2 = false; it.sleep = 0;
-      if (it.mesh) it.mesh.scale.set(s[0] * it.meshScale, s[1] * it.meshScale, s[2] * it.meshScale);
+      // przedmiot z deformacją blachy (it.deform — DeformKit, deform/item-deform.js): wygląd daje powłoka, model bez ściśnięcia
+      if (it.mesh) { if (it.deform && it.deform(s)) it.mesh.scale.setScalar(it.meshScale); else it.mesh.scale.set(s[0] * it.meshScale, s[1] * it.meshScale, s[2] * it.meshScale); }
     },
     wake(it) { it.sleep2 = false; it.sleep = 0; },
     hook(f) { hooks.push(f); return () => { const i = hooks.indexOf(f); if (i >= 0) hooks.splice(i, 1); }; },
