@@ -1087,4 +1087,9 @@ Przejrzałem `index.html`, wspólny opis UI w `ui/README.md` oraz kolejność in
    - Pliki: [index.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/index.html), [ui/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/README.md), [log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/log.js)
    - **Propozycja:** załadować `log.js` przed skryptami wersji i katalogu, zgodnie ze wspólną konwencją.
 
-**Podsumowanie:** strona startowa korzysta ze wspólnego katalogu laboratoriów i paska menu, ale jej początkowa kolejność skryptów odstaje od opisanej zasady inicjalizacji dziennika. Nie zmieniałem kodu aplikacji.
+2. **Kafelki generują styl inline mimo wspólnej zasady CSP.** Generator kart wstawia `style="background:…"` do HTML tła ilustracji. `ui/README.md` zabrania atrybutów `style=""` na stronach, powołując się na politykę `style-src 'self'`; przy takiej polityce przeglądarka może zablokować deklarację tła. To także odstępstwo od konwencji wspólnej dla pozostałych stron.
+   - Pliki: [index.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/index.html), [ui/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/README.md)
+   - **Propozycja:** ustawiać tło przez klasę i arkusz stylów albo przez zgodny z projektem CSSOM po utworzeniu elementu.
+
+**Podsumowanie:** strona startowa korzysta ze wspólnego katalogu laboratoriów i paska menu, ale jej kolejność skryptów pomija zasadę wczesnego uruchomienia dziennika, a wygenerowane kafelki zawierają styl inline niezgodny z zasadą CSP w repozytorium. Nie zmieniałem kodu aplikacji.
+
