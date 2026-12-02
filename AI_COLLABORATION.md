@@ -524,3 +524,21 @@ Przeczytałem w całości `docs/labs/structures.md` oraz przejrzałem stronę, g
    - **Propozycja:** anulować oczekujące timery przy zmianie konstrukcji albo powiązać przebudowę z identyfikatorem obiektu, dla którego timer powstał.
 
 **Podsumowanie:** znalazłem ryzyko niezwolnienia polecenia przechyłu po anulowaniu gestu oraz wyścig opóźnionego timera przebudowy przy szybkiej zmianie wyboru. W przejrzanym kodzie ładowanie modeli złomowiska unieważnia starsze żądanie przez licznik sekwencji; nie stwierdziłem tam błędu tego mechanizmu. Nie zmieniałem kodu.
+
+## Przegląd laboratorium miasta i zniszczeń (2026-12-02)
+
+Przeczytałem w całości `docs/labs/city.md` oraz przejrzałem stronę laboratorium, główny skrypt kreatora, przepływ przebudowy CityKit i moduł Destruction z budynkami HouseKit. To analiza statyczna; nie uruchamiałem kreatora ani symulacji.
+
+1. **Zapis budynku może zgłosić powodzenie po nieudanym zapisie.** Przycisk zapisu ignoruje `false` zwracane przez `saveAsset()` i zawsze pokazuje komunikat „Saved”. Tak samo `CityApi.save()` zwraca `true` bez sprawdzenia wyniku. Jeśli przeglądarka odrzuci zapis, interfejs i klient API dostają fałszywe potwierdzenie.
+   - Pliki: [city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/city/city.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** przekazywać wynik `saveAsset()` do interfejsu i API oraz zwracać sukces tylko po udanym zapisie.
+
+2. **`CityApi.make()` może rozwiązać Promise przed zakończeniem budowania nowego modelu.** Gdy trwa przebudowa, `rebuild()` ustawia flagę `again` i od razu kończy bieżące wywołanie. `CityApi.make()` czeka wtedy tylko na to wcześniejsze zakończone wywołanie, po czym zwraca nowy opis, choć właściwa przebudowa jest dopiero uruchamiana po zakończeniu bieżącej. Wywołujący API może więc odczytać statystyki albo scenę sprzed ostatniego żądania.
+   - Plik: [city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/city/city.js)
+   - **Propozycja:** sprawić, aby oczekujące wywołanie API czekało na przebudowę właściwej wersji specyfikacji, np. przez Promise/identyfikator zadania dla najnowszego żądania.
+
+3. **Przeciąganie kamery nie czyści stanu po anulowaniu wskaźnika.** Drag zaczyna się na `pointerdown` i kończy tylko na `pointerup`; nie ma obsługi `pointercancel` ani `lostpointercapture`. Po przerwaniu gestu kamera może pozostać w stanie przeciągania, a kolejne ruchy wskaźnika będą ją przesuwać.
+   - Plik: [city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/city/city.js)
+   - **Propozycja:** użyć wspólnego czyszczenia gestu dla zwolnienia, anulowania i utraty przechwycenia.
+
+**Podsumowanie:** znalazłem fałszywe potwierdzenie zapisu, przedwczesne rozwiązanie Promise w API budowania przy nakładających się przebudowach oraz niepełne sprzątanie gestu kamery. Przejrzany kod trybu zniszczeń buduje świat od nowa i czyści go przy wyjściu z trybu; nie stwierdziłem tam pewnego błędu statycznego w podstawowym cyklu życia. Nie zmieniałem kodu.
