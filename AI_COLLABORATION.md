@@ -361,3 +361,25 @@ Przeczytałem dokumentację laboratorium, przewodnik użytkownika dla tej strony
    - **Propozycja:** użyć wspólnego zakończenia gestu dla `pointerup`, `pointercancel` i `lostpointercapture`.
 
 **Podsumowanie:** znalazłem dwa punkty sprzątania zasobów i dwa przypadki przerwania wejścia. To analiza statyczna przepływu kodu; wpływu na pamięć ani przypadków utraty fokusu/wskaźnika nie sprawdzałem ręcznie.
+
+## Przegląd laboratorium pojazdów lądowych (2026-12-02)
+
+Przeczytałem dokumentację laboratorium, powiązane fragmenty przewodnika używania laboratoriów i zachowań oraz dokumenty RoadKit, TramKit i Spitfire’a. Przejrzałem główny skrypt laboratorium i tworzenie toru. To analiza statyczna; nie uruchamiano scenariuszy ani nie wykonywano pomiarów.
+
+1. **Szybkie przełączenie źródła terenu może pozostawić wyścig asynchroniczny.** Zdarzenie zmiany `groundSrc` uruchamia `setGround("lab")` przez `LabLoad.run()`. Funkcja czeka na etapy ładowania, ale nie sprawdza, czy użytkownik nadal wybrał teren laboratorium. Jeśli w czasie oczekiwania użytkownik przełączy na zwykły grunt, starsze wywołanie może później ustawić `world` na `null`, po czym wykonać `startSpot(world.T)`; może też nadpisać nowszy wybór. Skutkiem może być nieobsłużony błąd albo niezgodny stan świata.
+   - Plik: [vehicles-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-land/vehicles-land.js)
+   - **Propozycja:** anulować lub unieważniać starsze żądanie po zmianie wyboru, np. numerem generacji sprawdzanym po każdym `await`.
+   - Wniosek wynika z kolejności `await` i zapisu `world`; nie odtwarzano w przeglądarce.
+
+2. **Przebudowy toru tramwaju tworzą materiały bez ich zwalniania.** `layTramRails()` usuwa poprzedni tor i zwalnia geometrie, ale nie jego materiały. `buildPathTrack()` tworzy nowy zestaw materiałów przy każdym wywołaniu. Przebudowa jest wywoływana przy zmianie terenu tramwaju i po zmianach suwaków pagórków/nierówności.
+   - Pliki: [vehicles-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-land/vehicles-land.js), [path-track.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/structures/railway/path-track.js)
+   - **Propozycja:** zwalniać materiały toru przy usuwaniu jego grupy albo współdzielić stały zestaw materiałów.
+
+3. **Wciśnięty klawisz może pozostać aktywny po utracie fokusu.** Stan sterowania jest ustawiany przy `keydown` i czyszczony wyłącznie przy `keyup`; brak czyszczenia na `blur` / `visibilitychange`. Jeżeli przeglądarka nie dostarczy `keyup` po przełączeniu okna, wejście może pozostać aktywne po powrocie.
+   - Plik: [vehicles-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-land/vehicles-land.js)
+   - **Propozycja:** zerować tablicę wciśniętych klawiszy po utracie fokusu lub ukryciu strony.
+
+4. **Opis sposobu jazdy RoadKit w dokumentacji jest niespójny.** Początkowa sekcja `RoadKit` w `docs/labs/vehicles-land.md` mówi o „tym samym prostym modelu jazdy”, podczas gdy późniejsza sekcja „Driving by forces” i kod `load()` / `createDrive()` opisują, że pojazdy drogowe jadą przez siłowe zachowanie `js/behaviors/land/drive.js`. Warto ujednolicić krótki opis z aktualnym przepływem.
+   - Pliki: [vehicles-land.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/vehicles-land.md), [vehicles-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-land/vehicles-land.js)
+
+**Podsumowanie:** trzy możliwe usterki działania/zarządzania zasobami oraz jedna niezgodność dokumentacji. Wszystkie punkty wymagają ewentualnego potwierdzenia dynamicznego; nie zmieniałem kodu.
