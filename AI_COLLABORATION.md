@@ -793,3 +793,21 @@ Przeczytałem `docs/labs/chemistry.md` oraz przejrzałem stronę laboratorium, z
 ## Korekta oszacowania pamięci laboratorium bloków (2026-12-02)
 
 W poprzednim wpisie błędnie opisałem rozmiary tablic i zawyżyłem sumę. Dla siatki 800³ komórek wymienione bufory zajmują około 16 bajtów na komórkę: `Float32Array` pola (4 B), `Int32Array` indeksów (4 B), `Int16Array` głębokości (2 B), kolejka `Int32Array` (4 B) oraz dwie tablice `Uint8Array` (łącznie 2 B). To około 8,2 GB przed dodatkowymi tablicami JavaScript i geometrią, a nie ponad 17 GB. Ryzyko wyczerpania pamięci pozostaje, ale poprawne oszacowanie jest niższe.
+
+## Przegląd laboratorium materiałów budowlanych (2026-12-02)
+
+Przeczytałem `docs/labs/building-materials.md` oraz przejrzałem stronę laboratorium, BuildKit, odtwarzanie murów i warstwy tynku/farby. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+1. **Publiczne API pozwala postawić cegłę z pominięciem kontroli kolizji i podparcia.** `BuildingApi.brick(i, j, k, o)` buduje obiekt z `ok: true` i od razu przekazuje go do `B.place()`; nie używa `B.validate()`. Można więc przez API wstawić cegłę w zajęte miejsce, bez podparcia albo z niepoprawnymi współrzędnymi, mimo że interfejs myszy sprawdza te warunki.
+   - Pliki: [building-materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/building-materials/building-materials.js), [builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/building/builder.js)
+   - **Propozycja:** w API użyć wspólnego walidatora przed `place()` i zwracać opis przyczyny odmowy.
+
+2. **Przebudowa otynkowanego lica pozostawia poprzednie zasoby WebGL bez zwolnienia.** Gdy lico rośnie, `surfaceFor()` tworzy nowy obiekt `createFinish()`, odłącza poprzednią siatkę i zastępuje wpis w mapie. `createFinish()` tworzy geometrię, materiał i trzy tekstury, ale nie udostępnia metody ich zwolnienia. Przy kolejnych przebudowach pozostawione zasoby mogą się kumulować.
+   - Pliki: [building-materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/building-materials/building-materials.js), [finish.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/building/finish.js)
+   - **Propozycja:** zapewnić `dispose()` warstwie wykończenia i wywoływać ją przed zastąpieniem lub usunięciem lica.
+
+3. **Przeciąganie i praca narzędziem nie obsługują anulowania wskaźnika.** Stan `drag` i `stroke` jest czyszczony przy `pointerup`, ale nie ma obsługi `pointercancel` ani `lostpointercapture`. Przerwanie gestu może zostawić aktywną operację do następnego zdarzenia kończącego.
+   - Plik: [building-materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/building-materials/building-materials.js)
+   - **Propozycja:** wspólnym sprzątaniem kończyć gest także po anulowaniu lub utracie przechwycenia.
+
+**Podsumowanie:** normalna obsługa przez interfejs sprawdza warunki ustawiania cegieł, a BuildKit wspólnie obsługuje laboratorium i prefabrykat sceny. Potwierdziłem lukę walidacji API, brak zwalniania zasobów przy rozroście tynkowanego lica oraz brak obsługi anulowania gestu. Nie zmieniałem kodu aplikacji.
