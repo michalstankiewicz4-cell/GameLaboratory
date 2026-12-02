@@ -966,3 +966,22 @@ Przejrzałem opis narzędzi w `tools/kitcheck.html`, jego skrypt JS, generator `
    - **Propozycja:** uznawać punkt za należący do budynku tylko wtedy, gdy jest wewnątrz zewnętrznego pierścienia i poza wszystkimi otworami.
 
 **Podsumowanie:** Kitcheck porównuje modele z wzorcem i ładuje laboratoria z ukrytych ramek; zauważyłem, że lista tych stron nie pokrywa całego katalogu. Generator OSM zapisuje dane jako moduł JS bez pobierania w czasie gry, zgodnie z opisem, ale selekcja części pomija otwory obrysów. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd laboratorium materiałów (2026-12-02)
+
+Przeczytałem `docs/labs/materials.md` oraz przejrzałem MatKit, laboratorium materiałów i podmianę materiałów w scenie. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+1. **Cache materiałów sceny rośnie bez ograniczenia.** `baseMaterial()` zapisuje każdy wariant materiału pod osobnym kluczem z `JSON.stringify(def)`; materiały i ich tekstury pozostają w mapach `BASE` oraz `SIDED` na cały czas działania modułu. Przy wielu edytowanych/zapisanych materiałach albo częstych zmianach zasobów pamięć GPU może stale rosnąć.
+   - Plik: [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/materials.js)
+   - **Propozycja:** ograniczyć cache lub dodać jawne zwalnianie materiałów i tekstur, gdy nie są już używane; uwzględnić klony z różną stroną renderowania.
+
+2. **Laboratorium potwierdza zapis materiału bez sprawdzania wyniku.** Przycisk zapisu wywołuje `saveAsset()`, po czym ustawia źródło na zasób i pokazuje komunikat „Saved” niezależnie od zwróconej wartości. Przy pełnym lub niedostępnym localStorage użytkownik może dostać potwierdzenie, choć materiał nie został zapisany.
+   - Pliki: [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
+   - **Propozycja:** sprawdzać wynik `saveAsset()` i aktualizować źródło oraz komunikat dopiero po powodzeniu; tę samą zasadę zastosować w `MaterialApi.save()`, które obecnie również zawsze zwraca `true`.
+
+3. **Przeciąganie kamery nie kończy się poprawnie po anulowaniu wskaźnika.** Laboratorium przechwytuje wskaźnik po `pointerdown`, ale czyści `drag` tylko przy `pointerup`; brak obsługi `pointercancel` i `lostpointercapture` może zostawić aktywny gest po przerwaniu interakcji.
+   - Plik: [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js)
+   - **Propozycja:** czyścić stan przeciągania również po anulowaniu i utracie przechwycenia.
+
+**Podsumowanie:** MatKit udostępnia opisane w dokumentacji rodzaje powierzchni, presety, normalizację, generowanie map i tworzenie materiałów Three.js. Potwierdziłem problem nieograniczonego cache’u w podmianie materiałów sceny, fałszywe potwierdzenie zapisu oraz brak obsługi anulowania gestu kamery. Nie zmieniałem kodu aplikacji.
