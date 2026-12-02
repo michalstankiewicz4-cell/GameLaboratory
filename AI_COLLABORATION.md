@@ -932,3 +932,22 @@ Przeczytałem wspólny opis w `docs/labs/walkers/README.md`, strony obu laborato
 **Laboratorium obrazów:** przejrzałem ładowanie obu zestawów, podział trening/sprawdzanie, wybór konstrukcji, trening w workerze, generowanie i maskę regionów. Nie potwierdziłem błędu w tych ścieżkach w statycznym przeglądzie. Dane 16×16 i kolorowe 64×40 są wczytywane z manifestów i przetwarzane przez wspólny silnik JS opisany w dokumentacji. Nie uruchamiałem treningu, więc nie oceniam jakości wyników ani kompatybilności GPU w praktyce.
 
 **Podsumowanie:** oba laboratoria używają JS w przeglądarce, a ciężkie obliczenia są kierowane do workerów; wersja transformera może korzystać z WASM SIMD lub WebGPU. Potwierdziłem ciche pomijanie nieznanych znaków w promptach BPE oraz brak limitów/pełnej walidacji przy imporcie modelu językowego. Nie zmieniałem kodu aplikacji.
+
+
+## Przegląd Transformatora i dokumentacji Doktora modeli (2026-12-02)
+
+Przeczytałem `docs/labs/transform.md` i `docs/tools/doctor.md`; przejrzałem stronę Transformatora, jego JS, ShipKit transformer oraz stronę i rejestr modułów Doktora modeli. To analiza statyczna; nie uruchamiałem sceny ani testów.
+
+1. **Odświeżanie obrysów zderzaczy nie zwalnia materiału WebGL.** `drawBoxes()` usuwa poprzednie obiekty i zwalnia ich geometrię, ale pomija `o.material.dispose()`. Każde trafienie, naprawa lub zmiana filtrów tworzy nowy `LineBasicMaterial`; seria salwy i kolejne interakcje kumulują nieużywane materiały.
+   - Plik: [transform.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/transform/transform.js)
+   - **Propozycja:** zwalniać także materiał obrysu przy jego wymianie albo aktualizować istniejącą geometrię i materiał.
+
+2. **Gest kamery w Transformatorze kończy się tylko na `pointerup`.** Canvas przechwytuje wskaźnik przy `pointerdown`, ale nie obsługuje `pointercancel` ani `lostpointercapture`. Anulowanie gestu może pozostawić `drag` aktywne i błędnie potraktować późniejszy ruch jako obrót/przesuwanie kamery.
+   - Plik: [transform.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/transform/transform.js)
+   - **Propozycja:** wspólną funkcją sprzątać gest po zakończeniu, anulowaniu i utracie przechwycenia.
+
+3. **Lista plików źródeł Doktora modeli jest niepełna względem strony.** `docs/tools/doctor.md` wymienia źródła Space, morza, kolei, dróg, tramwaju, miasta, roślin, skał, domów, ulic, mechaniki, chemii, materiałów budowlanych i stanowiska testowego. `tools/doctor/page.js` importuje dodatkowo `sources/air.js`, `sources/weapons.js` i `sources/junkyard.js`, których w tabeli dokumentacji brakuje.
+   - Pliki: [doctor.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/tools/doctor.md), [page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/doctor/page.js)
+   - **Propozycja:** uzupełnić listę źródeł w dokumentacji, aby odpowiadała temu, co doktor faktycznie bada.
+
+**Podsumowanie:** opis Transformatora zgadza się z głównymi przepływami LOD, zderzaczy, obrażeń i testu floty. Potwierdziłem brak zwalniania materiałów przy przebudowie obrysów i brak sprzątania gestu kamery po anulowaniu. Strona Doktora importuje więcej rodzin modeli niż wymienia dokumentacja. Nie zmieniałem kodu aplikacji.
