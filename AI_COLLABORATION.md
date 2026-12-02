@@ -486,3 +486,13 @@ Przeczytałem w całości `docs/labs/caves.md` oraz przejrzałem stronę laborat
    - **Propozycja:** poprawić opis dokumentacji albo przywrócić opisane przeładowanie, zależnie od zamierzonego przepływu.
 
 **Podsumowanie:** znalazłem fałszywy komunikat sukcesu przy nieudanym zapisie oraz nieaktualny opis sposobu wczytywania. Przebudowa zwalnia geometrię i materiały modelu; tekstura reliefu i mapy lawy są współdzielonymi zasobami statycznymi. Nie zmieniałem kodu.
+
+## Przegląd laboratorium wyglądu (2026-12-02)
+
+Przeczytałem w całości `docs/labs/look.md` oraz przejrzałem stronę laboratorium, jej skrypt, LookPipeline, proceduralne starzenie materiałów, cykl pogody i zapis zasobów. To analiza statyczna; nie uruchamiałem laboratorium ani pomiaru wydajności.
+
+1. **Wczytanie zapisanej pogody może zostawić aktywne ustawienia z poprzedniego wariantu i rozjechać interfejs ze sceną.** Handler „Load” kopiuje właściwości do `S.sky`, ale nie synchronizuje wszystkich pól UI (m.in. `squalls`, `rainLens`, `thunder`, `windSea` i `navLights`). Dodatkowo cykl zmiennej pogody i cyklon są aktualizowane tylko wtedy, gdy zapis zawiera odpowiednio `cycle` lub `cyclone`; w przeciwnym razie tryb wcześniej włączony może nadal działać, mimo że właśnie wczytano zasób bez tego trybu. W efekcie po wczytaniu ustawień część kontrolek może pokazywać inne wartości niż działają w scenie, a poprzednia symulacja może nadpisywać wczytaną pogodę.
+   - Pliki: [look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/look/look.js), [weather-cycle-ui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/shared/weather-cycle-ui.js), [cyclone-window.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/look/cyclone-window.js)
+   - **Propozycja:** po wczytaniu synchronizować wszystkie kontrolki, a brak cyklu lub cyklonu w zapisanym zasobie traktować jako wyłączony tryb.
+
+**Podsumowanie:** znalazłem ryzyko niepełnego wczytania i niespójnego stanu kontrolek przy zmianie zasobu pogody. Nie stwierdziłem pewnego błędu w samym potoku renderowania ani shaderowym starzeniu materiałów w sprawdzonych ścieżkach. Nie zmieniałem kodu.
