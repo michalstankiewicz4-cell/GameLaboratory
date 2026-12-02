@@ -324,3 +324,18 @@ Przegląd statyczny głównej warstwy `ui/shell/` oraz jej dokumentacji `ui/READ
    - Ocena statyczna — nie odtwarzano ręcznie na urządzeniu dotykowym.
 
 **Podsumowanie:** poza powyższą niezgodnością nie znalazłem w przejrzanym wspólnym kodzie UI kolejnego konkretnego błędu statycznego. Nie obejmuje to jeszcze przeglądu wszystkich arkuszy stron laboratoriów ani pełnej oceny wizualnej na różnych ekranach.
+
+## Przegląd laboratorium pojazdów kosmicznych (2026-12-02)
+
+Przeczytałem w całości `docs/labs/vehicles-space.md` oraz przejrzałem stronę laboratorium i główny skrypt. To statyczna analiza kodu; laboratorium nie było uruchamiane ani testowane w tej sesji.
+
+1. **Mapa podświetlonych części zachowuje materiały między przebudowami statku.** W `vehicles-space.js` mapa `glow` przechowuje oryginalny materiał jako klucz i jego podświetloną kopię jako wartość. Po przebudowie `partTipClear()` przywraca oryginały w siatkach, a `ShipKit.disposeShipModel()` zwalnia materiały modelu, ale mapa nie jest czyszczona i kopie nie są zwalniane. Wpisy mogą więc gromadzić się w trakcie wielokrotnych przebudów i przełączania statków. 
+   - Pliki: [vehicles-space.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-space/vehicles-space.js), [shipkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/ships-space/shipkit.js)
+   - **Propozycja:** przy zmianie modelu zwalniać nieużywane kopie materiałów i usuwać odpowiadające im wpisy z mapy; sprawdzić, że współdzielone oryginały pozostają nietknięte.
+   - Wniosek statyczny: mapa żyje przez cały czas działania strony, a kopie nie mają widocznej ścieżki `dispose()`.
+
+2. **Tabela jakości renderowania w dokumentacji rozmija się z kodem.** W `docs/labs/vehicles-space.md` MEDIUM podaje anisotropy 2, a ULTRA 8; tablica `QUALITY` w `vehicles-space.js` ustawia odpowiednio 1 i 4. Pozostałe wartości z tej tabeli nie były w tym punkcie porównywane.
+   - Pliki: [vehicles-space.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/vehicles-space.md), [vehicles-space.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/vehicles-space/vehicles-space.js)
+   - **Propozycja:** uzgodnić wartości w dokumencie z zamierzonymi ustawieniami i kodem.
+
+**Podsumowanie:** znalazłem jeden możliwy problem zarządzania zasobami przy długiej pracy z podświetlaniem części oraz jedną niezgodność dokumentacji. Nie potwierdzałem wpływu na pamięć ani poprawności presetów pomiarem w przeglądarce.
