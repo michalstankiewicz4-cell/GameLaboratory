@@ -606,3 +606,21 @@ Przeczytałem w całości `docs/labs/rocks.md` oraz przejrzałem stronę laborat
    - **Propozycja:** kończyć gest także przy anulowaniu i utracie przechwycenia.
 
 **Podsumowanie:** zapis i wczytywanie assetów sprawdzają błąd zapisu oraz weryfikują podstawowe typy skały; znalazłem osobno brak sprzątania buforów instancji, brak walidacji wartości w publicznym API i niepełną obsługę gestu. Nie zmieniałem kodu.
+
+## Przegląd laboratorium przedmiotów i deformacji (2026-12-02)
+
+Przeczytałem w całości `docs/labs/items.md` oraz przejrzałem stronę laboratorium, ładowanie modeli JunkKit, podgląd zderzaczy, tryb deformacji, zestawy pras i chwytanie beczek. To analiza statyczna; nie uruchamiałem symulacji ani workerów.
+
+1. **Przebudowa przedmiotu nie zwalnia poprzednich geometrii.** `rebuild()` tylko czyści `holder`, po czym buduje nowy model, jego drugi LOD i — opcjonalnie — geometrie kształtu zderzenia. Geometrie poprzednich modeli i podglądu nie są zwalniane przed usunięciem obiektów ze sceny; wielokrotne przełączanie przedmiotów, wariantów, LOD i zderzaczy może kumulować zasoby GPU. Współdzielonych materiałów JunkKit nie należy zwalniać przy tej operacji.
+   - Plik: [items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/items/items.js)
+   - **Propozycja:** przed czyszczeniem grupy zwalniać geometrię modeli i zderzaczy oraz utrzymać jasny podział własności dla współdzielonych materiałów.
+
+2. **Szybkie przełączanie przedmiotów może pokazać wynik starszego ładowania.** `load(id)` ustawia identyfikator, a potem czeka na dynamiczne `e.load()`; nie sprawdza, czy w międzyczasie rozpoczęto nowsze żądanie. Jeśli użytkownik szybko wybierze inny przedmiot lub wywoła równolegle kilka `ItemsApi.show()`, wcześniejsze ładowanie może zakończyć się później i nadpisać model oraz wybór nowszego żądania.
+   - Plik: [items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/items/items.js)
+   - **Propozycja:** identyfikować żądania ładowania i ignorować wynik, jeśli nie jest już najnowszy.
+
+3. **Przeciąganie kamery nie kończy się po anulowaniu wskaźnika.** Stan przeciągania jest czyszczony wyłącznie w `pointerup`; po `pointercancel` lub utracie przechwycenia dalszy ruch może nadal obracać kamerę.
+   - Plik: [items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/items/items.js)
+   - **Propozycja:** czyścić gest także przy anulowaniu i utracie przechwycenia.
+
+**Podsumowanie:** znalazłem ryzyko wycieku geometrii przy przebudowie, wyścigu asynchronicznego ładowania i niepełnego zakończenia gestu. Tryb deformacji ma osobne sprzątanie geometrii, usuwa preview i kończy workery shelli przy wyjściu; kroki w pętli czekają, aż wszystkie aktywne obliczenia workerów dobiegną końca. Nie stwierdziłem tam pewnego błędu statycznego w opisanym cyklu. Nie zmieniałem kodu.
