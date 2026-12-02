@@ -671,3 +671,13 @@ Przeczytałem `docs/labs/life.md` oraz przejrzałem LifeKit, wspólne studio lab
    - **Propozycja:** wspólną funkcją kończyć gest przy zwolnieniu, anulowaniu i utracie przechwycenia.
 
 **Podsumowanie:** znalazłem trzy konkretne ryzyka w odczycie pamięci przeglądarki, walidacji danych projektu i obsłudze gestu. Wspólne studio zwalnia poprzednią istotę oraz pomocnicze geometrie przy przebudowie, a edytor również usuwa geometrię linii uchwytów. Nie zmieniałem kodu aplikacji.
+
+## Przegląd laboratorium człowieka (2026-12-02)
+
+Przeczytałem w całości `docs/labs/human.md` oraz przejrzałem skrypt laboratorium, wspólne studio, animację chodu, budowę modeli człowieka i moduł twarzy. To analiza statyczna; nie uruchamiałem modelu ani testów.
+
+1. **Pomocnik szkieletu nie zwalnia własnych zasobów przy przełączaniu podglądu kości.** `applyView()` usuwa poprzedni `SkeletonHelper` ze sceny i traci do niego referencję, ale nie zwalnia jego geometrii ani materiału. Kolejne włączanie/wyłączanie kości lub przebudowy modelu może pozostawiać nieużywane zasoby WebGL.
+   - Plik: [studio.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/shared/studio.js)
+   - **Propozycja:** przed odłączeniem pomocnika zwolnić jego geometrię i materiał (lub materiały), tak jak w innych podglądach zarządzających własnymi obiektami.
+
+**Podsumowanie:** znalazłem jeden konkretny problem cyklu życia podglądu szkieletu. Zwykła przebudowa modelu człowieka wywołuje jego `dispose()`, a główna geometria twarzy i pomocnicza geometria podczas jej budowy są sprzątane. Nie zmieniałem kodu aplikacji.
