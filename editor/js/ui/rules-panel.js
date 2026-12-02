@@ -4,6 +4,7 @@
 // a reguły są sprawdzone przez normalizeRules. Listy wyboru: obiekty sceny, sygnały ich zachowań, liczby gry, reguły.
 import { TRIGGERS, CONDITIONS, EFFECTS, OPS, PLAY_CMDS } from '../../../js/scene/rules.js';
 import { BEHAVIORS, behaviorOf } from '../../../js/scene/behaviors.js';
+import { SCENES } from '../scenes/scenes.js';
 
 const { t } = window.EditorI18n;
 const $ = (id) => document.getElementById(id);
@@ -67,7 +68,7 @@ export function createRulesPanel(store, api, actions) {
     row.append(sel(EFFECTS.map((x) => [x, t('rules.e.' + x)]), k, (v) => {
       for (const x of Object.keys(e)) delete e[x];
       Object.assign(e, { win: { win: '' }, lose: { lose: '' }, add: { add: Object.keys(r.vars)[0] || '', value: 1 }, set: { set: Object.keys(r.vars)[0] || '', value: 0 },
-        enable: { enable: '' }, disable: { disable: '' }, wait: { wait: 2 }, cmd: { cmd: 'ui', banner: '' } }[v]);
+        enable: { enable: '' }, disable: { disable: '' }, wait: { wait: 2 }, cmd: { cmd: 'ui', banner: '' }, next: { next: SCENES[0] ? SCENES[0].id : '' } }[v]);
       done();
     }, 'kind'));
     const set = (f) => (v) => { e[f] = v; done(); };
@@ -76,6 +77,12 @@ export function createRulesPanel(store, api, actions) {
       case 'add': case 'set': row.append(varSel(r, e[k], set(k), false), num(e.value, set('value'))); break;
       case 'enable': case 'disable': row.append(sel([['', t('rules.pickRule')], ...r.list.map((x) => x.name)], e[k], set(k))); break;
       case 'wait': row.append(num(e.wait, set('wait'), 0.5), el('span', { textContent: 's' })); break;
+      case 'next': {   // następna scena (gotowa scena) i liczby gry, które do niej przechodzą
+        const nm = (id) => { const c = window.GameLabCatalog && window.GameLabCatalog.scenes.find((x) => x.id === id); return c ? (window.EditorI18n.lang === 'pl' ? c.namePl || c.name : c.name) : id; };
+        row.append(sel(SCENES.map((x) => [x.id, nm(x.id)]), e.next, set('next')),
+          txt((e.keep || []).join(', '), (v) => { const k = v.split(/[,\s]+/).filter(Boolean); if (k.length) e.keep = k; else delete e.keep; done(); }, t('rules.ph.keep'), 'wide'));
+        break;
+      }
       case 'cmd': {
         const rest = { ...e }; delete rest.cmd;
         row.append(sel(PLAY_CMDS, e.cmd, (v) => { for (const x of Object.keys(e)) delete e[x]; Object.assign(e, { cmd: v }); done(); }, 'op'),

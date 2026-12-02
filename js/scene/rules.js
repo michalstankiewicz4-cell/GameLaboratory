@@ -14,16 +14,18 @@
 //     zbocze — z „nie” na „tak”) · var (+ op, value: zbocze — warunek staje się prawdą)
 //   IF — warunki (wszystkie): var · near · far · signal (trwa; value: false — nie trwa) · time [od, do] albo od
 //   THEN — skutki po kolei: win · lose · add · set · enable · disable · wait (s) · cmd (polecenie API w grze: ui,
-//     effect, sound, music, act, camera — js/scene/api.js)
+//     effect, sound, music, act, camera — js/scene/api.js) · next (następna scena — id gotowej sceny; keep: [liczby gry
+//     przeniesione do jej reguł], np. punkty między poziomami)
 //
 //   normalizeRules(dane) → reguły poprawione albo null (pusta scena bez reguł)
-//   checkRules(scene, { signalsOf(obj) → [nazwy sygnałów] | null }) → [{ level, code, rule, text, object? }]
+//   checkRules(scene, { signalsOf(obj) → [nazwy sygnałów] | null, scenes: [id gotowych scen] }) → [{ level, code, rule, text, object? }]
 //   createRuleRun(rules, hooks) → { start(), frame(dt), stop(), vars, time, ended, hudText(), state() }
 //     hooks: { events (szyna js/core/events.js), objects () → obiekty sceny, positionOf(id) → [x,y,z] | null,
-//              signal(id, nazwa) → bool, run(polecenie) → wynik API, onEnd({ kind, text }), log(rodzaj, tekst) }
+//              signal(id, nazwa) → bool, run(polecenie) → wynik API, onEnd({ kind, text }), onNext({ scene, keep }),
+//              log(rodzaj, tekst) }
 export const TRIGGERS = ['start', 'time', 'every', 'action', 'choice', 'effect', 'near', 'far', 'signal', 'var'];
 export const CONDITIONS = ['var', 'near', 'far', 'signal', 'time'];
-export const EFFECTS = ['win', 'lose', 'add', 'set', 'enable', 'disable', 'wait', 'cmd'];
+export const EFFECTS = ['win', 'lose', 'add', 'set', 'enable', 'disable', 'wait', 'cmd', 'next'];
 export const PLAY_CMDS = ['ui', 'effect', 'sound', 'music', 'act', 'camera'];
 export const OPS = ['==', '!=', '<', '<=', '>', '>='];
 const NAME = /^[A-Za-z_][A-Za-z0-9_]{0,30}$/;
@@ -64,6 +66,7 @@ function cleanEffect(o) {
     case 'enable': case 'disable': return { [k]: str(o[k]) };
     case 'wait': return +o.wait > 0 ? { wait: Math.min(3600, +o.wait) } : null;
     case 'cmd': return PLAY_CMDS.includes(o.cmd) ? JSON.parse(JSON.stringify(o)) : null;
+    case 'next': { const keep = (Array.isArray(o.keep) ? o.keep : []).map((x) => str(x, 31)).filter((x) => NAME.test(x)); return { next: str(o.next, 40), ...(keep.length ? { keep } : {}) }; }
     default: return null;
   }
 }
@@ -84,7 +87,7 @@ export function normalizeRules(d) {
 }
 
 /* ---------------- lekarz: reguły, które nie zadziałają ---------------- */
-export function checkRules(scene, { signalsOf = () => null } = {}) {
+export function checkRules(scene, { signalsOf = () => null, scenes = null } = {}) {
   const R = scene.rules, out = []; if (!R) return out;
   const objs = scene.objects, names = new Set(R.list.map((r) => r.name.toLowerCase()));
   const find = (ref) => { if (typeof ref !== 'string') return null; const n = ref.toLowerCase(); return objs.find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
@@ -105,6 +108,7 @@ export function checkRules(scene, { signalsOf = () => null } = {}) {
       if (e.add != null) varOk(r, e.add); if (e.set != null) varOk(r, e.set);
       for (const k of ['enable', 'disable']) if (e[k] != null && !names.has(e[k].toLowerCase())) add('error', 'rule-ref', r, `Rule "${r.name}": ${k} "${e[k]}" — no rule of that name`);
       if (e.cmd && (e.id != null || e.name != null)) refObj(r, e.name ?? e.id, 'command object');
+      if (e.next != null) { if (scenes && !scenes.includes(e.next)) add('error', 'rule-scene', r, `Rule "${r.name}": next scene "${e.next}" — no ready scene of that id (${scenes.join(', ')})`); (e.keep || []).forEach((v) => varOk(r, v)); }
     }
     if (!r.then.length) add('warn', 'rule-empty', r, `Rule "${r.name}" does nothing (no effects in "then")`);
     if (r.off && !enabledBy.has(r.name.toLowerCase())) add('warn', 'rule-never', r, `Rule "${r.name}" is off at the start and no rule enables it: it never runs`);
@@ -151,7 +155,7 @@ export function createRuleRun(rules, hooks) {
         const e = q.steps.shift();
         if (e.wait) { q.wait = e.wait; break; }
         effect(e, q.r);
-        if (ended && R.end === 'stop') { q.steps.length = 0; break; }
+        if (ended && (R.end === 'stop' || ended.kind === 'next')) { q.steps.length = 0; break; }
       }
     }
     queue = queue.filter((q) => q.steps.length);
@@ -168,6 +172,13 @@ export function createRuleRun(rules, hooks) {
     else if (e.enable != null || e.disable != null) {
       const n = (e.enable ?? e.disable).toLowerCase(), t = R.list.find((x) => x.name.toLowerCase() === n); if (!t) return;
       if (e.enable != null) { off.delete(t); if (t.when.start) fire(t, 'enabled'); } else off.add(t);
+    } else if (e.next != null) {
+      if (ended) return;
+      const keep = Object.fromEntries((e.keep || []).filter((k) => k in vars).map((k) => [k, vars[k]]));
+      ended = { kind: 'next', text: e.next, rule: r.name, time };   // ta scena się kończy: dalej żadna reguła
+      log('info', `Next scene: ${e.next}`);
+      if (H.events) H.events.emit('next', { scene: e.next, keep, rule: r.name });
+      if (H.onNext) H.onNext({ scene: e.next, keep });
     } else if (e.cmd) {
       const res = H.run ? H.run(e) : { ok: false, error: 'no API here' };
       if (res && !res.ok) log('warn', `Rule "${r.name}": ${e.cmd} — ${res.error}`);

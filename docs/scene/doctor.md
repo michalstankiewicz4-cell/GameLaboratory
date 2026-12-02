@@ -41,6 +41,7 @@ w edytorze, w API dla AI i w grach. Zrobiony w 0.60.0 (dawny punkt 7 planu rozbi
 | `rule-signal` | błąd | reguła czeka na sygnał, którego zachowanie obiektu nie zgłasza | — |
 | `rule-var` | błąd / ostrz. | liczba gry spoza `rules.vars` (w regule albo w `hud`) | — |
 | `rule-ref` | błąd | reguła włącza albo wyłącza regułę, której nie ma | — |
+| `rule-scene` | błąd | skutek „następna scena” wskazuje scenę, której nie ma wśród gotowych | — |
 | `rule-empty` / `rule-never` | ostrz. | reguła bez skutków; reguła wyłączona na start, której nic nie włącza | — |
 
 Grunt i powietrze liczone są po **punkcie zaczepienia** modelu (tak stawia go edytor), nie po obrysie — korzenie

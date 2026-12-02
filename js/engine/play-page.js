@@ -24,6 +24,17 @@ const status = (s) => { $('status').textContent = s || ''; };
 let ready = false;
 const game = createGame($('view'), {
   status,
+  // reguły gry: następna scena (gotowa scena edytora) — wczytana i od razu w grze; liczby z „keep” przechodzą do jej reguł
+  async onNext({ scene, keep }) {
+    const sc = SCENES.find((x) => x.id === scene);
+    if (!sc) { status(t('game.noNext', { scene })); return; }
+    for (const a of sc.assets || []) if (!getAsset(a.kind, a.name)) saveAsset(a.kind, a.name, a.data);
+    const s = sc.build(catalogName(sc.id));
+    if (s.rules && keep) for (const [k, v] of Object.entries(keep)) if (k in s.rules.vars) s.rules.vars[k] = v;
+    await open(s, { editorHref: 'editor/index.html?scene=' + sc.id });
+    history.replaceState(null, '', '?scene=' + sc.id);
+    if (ready) game.start();
+  },
   onPlay(on) {
     card.hidden = on;
     if (!on && ready) { msg.textContent = t('game.paused'); go.hidden = false; }

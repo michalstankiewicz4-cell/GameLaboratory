@@ -214,6 +214,8 @@
   "rules.e.disable": "wyłącz regułę",
   "rules.e.wait": "czekaj",
   "rules.e.cmd": "polecenie",
+  "rules.e.next": "następna scena",
+  "rules.ph.keep": "przeniesione liczby, np. score",
   "rules.sig.moving": "jedzie / porusza się",
   "rules.sig.aground": "na mieliźnie",
   "rules.sig.airborne": "w powietrzu",

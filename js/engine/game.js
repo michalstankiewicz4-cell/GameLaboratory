@@ -7,7 +7,8 @@
 //   game.start() / game.stop()   — zachowania w ruchu, gracz steruje obiektem z game.control(id) albo pierwszym
 //   game.act(id, akcja, on)      — akcja modelu (statki: ogień, skan…), jak polecenie API „act”
 //   game.scene, game.world, game.play, game.orbit, game.playing
-// status(tekst) — linia stanu gry (sterowanie, prędkość…); onPlay(gra) — zmiana gra / stop.
+// status(tekst) — linia stanu gry (sterowanie, prędkość…); onPlay(gra) — zmiana gra / stop; onNext({ scene, keep }) —
+// reguły gry prowadzą do następnej sceny (id gotowej sceny, liczby gry do przeniesienia).
 import * as THREE from '../../vendor/three/three.module.js';
 import { OrbitControls } from '../../vendor/three/addons/controls/OrbitControls.js';
 import { normalize, emptyScene } from '../scene/scene-data.js';
@@ -19,7 +20,7 @@ import { createPlay } from './play.js';
 
 const D2R = Math.PI / 180;
 
-export function createGame(container, { status = () => {}, onPlay = () => {}, onWarn = null } = {}) {
+export function createGame(container, { status = () => {}, onPlay = () => {}, onWarn = null, onNext = null } = {}) {
   const store = { scene: emptyScene('Scene'), selectedId: null };   // to, co play.js i world.js czytają ze stanu edytora
   const warn = onWarn || ((id) => { if (window.LabLog) window.LabLog.add('warn', 'Scene: missing ' + id); else console.warn('Scene: missing', id); });
   const world = createWorld(container, store, warn);
@@ -27,7 +28,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
   orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI * 0.495; orbit.target.set(0, 3, 0);
   const controls = { orbit, setPlaying() {}, attach() {} };   // bez uchwytu i wyboru kliknięciem (to ma edytor)
   const events = createEvents();
-  const play = createPlay(store, world, controls, { status }, events);
+  const play = createPlay(store, world, controls, { status, ...(onNext ? { next: onNext } : {}) }, events);   // onNext({ scene, keep }) — następna scena z reguł
   play.onChange((on) => onPlay(on));
   // efekty (polecenie „effect” reguł gry i API) — narysowane w świecie, z dźwiękiem, jak w edytorze
   events.on('effect', (e) => { try { world.effect(e); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Effect: ' + err.message); } play.sounds.effect(e); });

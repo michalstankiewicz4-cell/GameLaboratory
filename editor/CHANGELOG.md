@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.65.0 — 2026-12-02
+
+### Nowe
+- Okno Reguły: skutek **następna scena** (lista gotowych scen i liczby gry przeniesione dalej, np. `score`). W ▶ Graj
+  edytor zatrzymuje grę i mówi, dokąd reguła prowadzi; na stronie gry scena otwiera się i gra trwa.
+
 ## 0.64.0 — 2026-12-02
 
 ### Nowe

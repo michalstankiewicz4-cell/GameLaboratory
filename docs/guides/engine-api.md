@@ -8,7 +8,8 @@ składa scenę; strona gry `play.html` ją gra. Plan całości: [engine-architec
 
 ```js
 import { createGame } from './js/engine/game.js';
-const game = createGame(document.getElementById('view'), { status: (s) => …, onPlay: (on) => … });
+const game = createGame(document.getElementById('view'), { status: (s) => …, onPlay: (on) => …,
+  onNext: ({ scene, keep }) => … });   // onNext: reguły gry prowadzą do następnej sceny (docs/scene/rules.md)
 await game.load(sceneData);      // obiekt gamelab-scene albo tekst JSON; kity ze Space ładują się same, gdy trzeba
 game.control('o123');            // kim gra gracz (obiekt z zachowaniem); bez tego — pierwszy z zachowaniem
 game.start();                    // zachowania w ruchu (najlepiej z kliknięcia: przeglądarka wymaga gestu do dźwięku)

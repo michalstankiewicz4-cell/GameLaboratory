@@ -118,6 +118,12 @@ export function createPlay(store, world, controls, actions, events) {
     const R = store.scene.rules; if (!R) return;
     rules = createRuleRun(R, { events, objects: () => store.scene.objects, positionOf, signal: signalOf, run: (c) => playApi.run(c),
       log: (k, m) => window.LabLog && window.LabLog.add(k, m),
+      // następna scena (skutek „next”): strona gry ją wczytuje i gra dalej (actions.next), edytor zatrzymuje grę i mówi,
+      // dokąd prowadzi — po klatce, nie w środku jej liczenia
+      onNext(e) {
+        frozen = true;
+        setTimeout(() => { stop(); if (actions.next) actions.next(e); else actions.status(t('play.next', { scene: e.scene })); }, 0);
+      },
       onEnd(e) {
         if (R.end === 'stop') frozen = true;
         setPhase('ended');

@@ -127,6 +127,7 @@ Te same rodzaje co wyzwalacze, które da się sprawdzić w danej chwili: `var`, 
 | reguła | `{ "enable": "Etap 2" }`, `{ "disable": "Koniec czasu" }` |
 | opóźnienie | `{ "wait": 2 }` — następne skutki po 2 s |
 | polecenie API w grze | `{ "cmd": "ui", "banner": "…" }`, `{ "cmd": "effect", … }`, `{ "cmd": "sound", … }`, `{ "cmd": "music", … }`, `{ "cmd": "act", … }`, `{ "cmd": "camera", … }` — te same polecenia co w API dla AI (`js/scene/api.js`), tylko te, które działają w czasie gry |
+| następna scena | `{ "next": "engine", "keep": ["score"] }` — gotowa scena (id jak w `editor/js/scenes/scenes.js`); `keep` — liczby gry, które przechodzą do jej reguł (punkty między poziomami). Strona gry wczytuje ją i gra dalej; edytor zatrzymuje grę i mówi, dokąd reguła prowadzi (2026-12-02) |
 
 Wygrana i przegrana: zdarzenie `win` / `lose` na szynie, ekran końca (UI gry sceny albo prosty ekran silnika: napis,
 liczby z `hud`, „Zagraj jeszcze raz”). ❓ Czy po końcu zachowania się zatrzymują (gra stoi), czy scena żyje dalej pod

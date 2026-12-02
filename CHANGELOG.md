@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.139.0 · edytor sceny 0.65.0 — 2026-12-02 (następna scena)
+
+### Nowe
+- Skutek reguły gry **`next`** — następna scena (`{ "next": "<id gotowej sceny>", "keep": ["score"] }`): strona gry
+  (`js/engine/play-page.js`, `createGame({ onNext })`) wczytuje ją i od razu gra dalej, liczby z `keep` przechodzą do jej
+  reguł (punkty między poziomami); w edytorze gra się zatrzymuje z komunikatem. Zdarzenie `next` na szynie; lekarz
+  sceny — `rule-scene` (scena, której nie ma). Okno Reguły — `editor/CHANGELOG.md`.
+
 ## Program 0.138.0 · laboratorium UI gry 1.8.0 — 2026-12-02 (ekran końca w skórce UI gry; propozycja zapisu gry)
 
 ### Nowe

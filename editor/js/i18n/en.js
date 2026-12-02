@@ -215,6 +215,8 @@
   "rules.e.disable": "disable rule",
   "rules.e.wait": "wait",
   "rules.e.cmd": "command",
+  "rules.e.next": "next scene",
+  "rules.ph.keep": "numbers carried over, e.g. score",
   "rules.sig.moving": "moving",
   "rules.sig.aground": "aground",
   "rules.sig.airborne": "in the air",

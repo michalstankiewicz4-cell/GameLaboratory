@@ -16,6 +16,7 @@
 //   costOf(obj) → { tris, draws } | null — koszt zbudowanego modelu
 //   budget: { tris, draws } — budżet sceny (domyślnie BUDGET)
 //   signals(id zachowania) → [nazwy sygnałów] — reguły gry wskazujące sygnał, którego zachowanie obiektu nie zgłasza
+//   scenes: [id gotowych scen] — skutek reguły „next” (następna scena)
 // Reguły gry (scene.rules): checkRules z js/scene/rules.js — kod „rule-…”, w tekście nazwa reguły.
 import { checkRules } from './rules.js';
 
@@ -159,7 +160,7 @@ export function checkScene(scene, ctx) {
 
   /* ---- reguły gry ---- */
   const sigOf = (o) => { if (!ctx.signals || !ctx.behaviorOf) return null; const b = ctx.behaviorOf(o, surf); return b ? ctx.signals(b) : []; };
-  for (const q of checkRules(S, { signalsOf: sigOf })) issues.push({ code: q.code, level: q.level, ...(q.object ? { object: q.object, name: q.name } : {}), text: q.text });
+  for (const q of checkRules(S, { signalsOf: sigOf, scenes: ctx.scenes || null })) issues.push({ code: q.code, level: q.level, ...(q.object ? { object: q.object, name: q.name } : {}), text: q.text });
 
   const counts = { error: 0, warn: 0, info: 0 }; issues.forEach((q) => counts[q.level]++);
   const order = { error: 0, warn: 1, info: 2 }; issues.sort((a, b) => order[a.level] - order[b.level]);
