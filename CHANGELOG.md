@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.147.0 — 2026-12-03 (metryki kodu)
+
+### Nowe
+- **Metryki kodu** `tools/metrics.mjs` — narzędzie informacyjne dla GameLaboratory i dla gry zbudowanej na silniku
+  (`node tools/metrics.mjs ../moja-gra`; z kodu gry: `measure()` z `tools/metrics/measure.mjs`): złożoność
+  cyklomatyczna, długość, zagnieżdżenie i parametry funkcji, fan-in i fan-out plików, powtórzone fragmenty, zmiany
+  z gita i hotspoty (zmiany × złożoność). Własny skaner JS bez zależności z samosprawdzeniem na próbkach. Raport
+  `tools/out/metrics/report.md` i `report.json`. Opis: `docs/tools/metrics.md`.
+
 ## Program 0.146.1 · edytor 0.69.2 · strona gry 0.1.2 — 2026-12-03 (poprawki z przeglądu Copilota)
 
 ### Poprawki

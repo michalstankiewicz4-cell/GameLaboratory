@@ -22,7 +22,8 @@ repozytorium — [`../../CLAUDE.md`](../../CLAUDE.md); mapa wszystkich dokument�
    inna karta widzi zapis od razu.
 5. **Sprawdź wynik:** w scenie `{ "cmd": "check" }` (lekarz sceny: złe środowisko, zachodzenie, brakujące zasoby, koszt —
    z poleceniami poprawek); model z kodu — doktor modeli (`tools/doctor.html`, `node tools/doctor.mjs`); obraz — zrzut
-   ekranu (klawisz **H** chowa okna).
+   ekranu (klawisz **H** chowa okna); kod gry — metryki (`node tools/metrics.mjs <folder gry>`: najbardziej złożone
+   funkcje, powtórzenia, hotspoty — informacyjnie, [`../tools/metrics.md`](../tools/metrics.md)).
 6. **Zagraj:** `{ "cmd": "play" }` uruchamia zachowania (fizyka środowisk), dźwięk i UI gry; `{ "cmd": "stop" }` wraca do
    edycji (dane sceny się nie zmieniają).
 
