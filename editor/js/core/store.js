@@ -66,9 +66,9 @@ export function createStore(firstScene) {
     on(f) { subs.add(f); return () => subs.delete(f); },
     // cała scena (nowa albo z pliku): sprawdzona przez normalize
     load(data) { const n = normalize(data); record(null); S = n; sel = null; emit('scene'); },
-    reset(name) { record(null); S = { ...emptyScene(name), uid: newSceneUid() }; sel = null; emit('scene'); },   // nowa scena: własne zapisy gry (uid)
+    reset(name, uid) { record(null); S = { ...emptyScene(name), uid: uid || newSceneUid() }; sel = null; emit('scene'); },   // nowa scena: własne zapisy gry (uid; podany — odtwarzanie dziennika API)
     select(id) { sel = id && find(id) ? id : null; emit('select'); },
-    add(prefabId, name, pos) { record(null); const o = makeObject(prefabId, name, pos); S.objects.push(o); sel = o.id; emit('objects'); return o; },
+    add(prefabId, name, pos, id) { record(null); const o = makeObject(prefabId, name, pos); if (id) o.id = id; S.objects.push(o); sel = o.id; emit('objects'); return o; },   // id — podany (API, odtwarzanie dziennika)
     duplicate(id, name, offset) {
       const o = find(id); if (!o) return null;
       record(null); const c = clone(o); c.id = newId(); c.name = name; c.pos = [o.pos[0] + offset, o.pos[1], o.pos[2] + offset];

@@ -207,6 +207,11 @@ Polecenia (`help`, `describe`, `prefabs`, `assets`, `add`, `set`, `materials`, `
   (`help` → `codes`), `field` — pole polecenia; `error` mówi, co jest dozwolone.
 - Paczka `{ commands, dry, atomic }`: `dry` — na kopii sceny (`store.trial`), wynik z `changes` i `check`; `atomic` —
   wszystko albo nic (`store.atomic`: stan, wybór i historia sprzed paczki). Bez tych metod magazynu — `not-available`.
+- Dziennik: każde `run()` → wpis `{ n, at, before, after (sceneHash), input (z nadanym `id` / `uid`, `load` — ze sceną
+  po sprawdzeniu), result: { ok, failed? }, sync? (stan sceny przed wpisem: zmiana poza API albo punkt kontrolny co 100
+  wpisów), live?, opaque? }`; najwyżej 600 wpisów. Polecenia `journal` (`last`, `clear`) i `replay` (`data`, `dry`,
+  `from`) — tylko pojedynczo, nie w liście; w JS także `api.journal(opts)`, `api.replay(dane, opts)`. Odtwarzalność:
+  `add` przyjmuje własne `id` (kod `id-taken`, gdy zajęte), `new` — `uid`.
 - Sprawdza: model istnieje, zachowanie pasuje do modelu, liczby, oświetlenie, nazwa zasobu; obiekt po `id` albo
   jednoznacznej `name`.
 - Lista poleceń to jeden krok cofania (`hooks.group`); w czasie gry polecenia zmieniające scenę są odrzucane.

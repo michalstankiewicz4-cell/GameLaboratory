@@ -29,6 +29,22 @@ repozytorium — [`../../CLAUDE.md`](../../CLAUDE.md); mapa wszystkich dokument�
 
 Jednostki: metry, stopnie, sekundy; Y w górę; kurs 0 — wzdłuż +Z. Teksty interfejsu: angielski i polski.
 
+### Silnik to narzędzie, nie granica 🤖
+
+(Właściciel, 2026-12-03, z propozycji GPT w `AI_COLLABORATION.md`.) Silnik jest jednym z narzędzi AI, a nie listą
+jedynych dozwolonych rozwiązań.
+
+- **Najpierw sprawdź, co już jest:** prefabrykaty, polecenia API, zasoby z nazwą, laboratoria (`help`, `prefabs`,
+  `assets`, ten przewodnik). Nie buduj od zera tego, co silnik ma.
+- **Gdy lepsze rozwiązanie się nie mieści, powiedz to i zaproponuj je** — rozszerzenie silnika albo inne podejście
+  zgodne z zasadami projektu (JavaScript, moduły ES, bez budowania; [`../../CLAUDE.md`](../../CLAUDE.md)). Nie zakładaj
+  z góry, że gotowy prefabrykat albo istniejące polecenie to najlepszy wybór.
+- **Rozdzielaj w odpowiedzi:** „możliwe obecnym API” od „wymaga nowego modułu albo zmiany architektury”.
+- **Przy większym zadaniu porównaj warianty:** (1) obecne narzędzia silnika, (2) rozszerzenie wielokrotnego użytku
+  (nowy prefabrykat, zachowanie, polecenie API, laboratorium), (3) rozwiązanie tylko dla tej gry. Przy każdym:
+  korzyści, koszty, ograniczenia i wpływ na dalszy rozwój silnika.
+- Propozycja to nie zmiana: o rozszerzeniu silnika decyduje właściciel projektu.
+
 ## 2. Co jest — laboratoria i co tworzą
 
 | Grupa | Laboratorium (`labs/…`; ` · ` — jedna grupa z przełącznikiem) | Tworzy / pokazuje | Zasób | API |
@@ -64,6 +80,14 @@ jeden krok cofania.
 - **Wszystko albo nic:** `{ "commands": [ … ], "atomic": true }` — pierwszy błąd cofa całą paczkę (bez kroku
   w historii), reszta poleceń dostaje `skipped`, wynik ma `rolledBack: true`. Razem z `"dry": true` — próba „czy cała
   paczka przejdzie”.
+- **Dziennik kroków:** każde wywołanie `run()` trafia do dziennika — polecenie (z tym, co nadał silnik: `id` dodanego
+  obiektu, `uid` nowej sceny), wynik (ok, kody błędów) i skrót sceny przed i po. `{ "cmd": "journal" }` zwraca dziennik
+  (`"last": n` — ostatnie, `"clear": true` — od nowa); zapisz go do pliku razem z wynikiem pracy.
+  `{ "cmd": "replay", "data": dziennik, "dry": true }` odtwarza go krok po kroku na kopii sceny i porównuje każdy wynik
+  i skrót sceny z zapisem — pierwsza różnica to `divergence` (krok, polecenie, oczekiwane i otrzymane). Tak porównasz
+  warianty (ten sam początek, inne polecenia) i znajdziesz krok, od którego coś poszło inaczej. Bez `"dry"` — odtworzenie
+  na scenie (jeden krok cofania). Zmiany zrobione w oknach edytora dziennik zapisuje jako stan sceny przed następnym
+  poleceniem; polecenia gry i widoku (`play`, `camera`…) przy odtwarzaniu są pomijane.
 Najważniejsze polecenia (pełna tabela: [`../../editor/README.md`](../../editor/README.md), „API dla AI”):
 
 | Polecenie | Co robi |

@@ -10,6 +10,7 @@ node tools/quality.mjs                    # całość: statyczna + przeglądarka
 node tools/quality.mjs --static           # tylko statyczna (kilka sekund, bez Playwright)
 node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, tylko strony z tym fragmentem adresu
   --modes=clean,values,json   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --out=tools/out/quality
+  --history=tools/out/quality/history.json   --no-history
 ```
 
 `--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
@@ -69,6 +70,30 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
   `--settle` ms.
 - Wymaga Playwright: lokalnie z globalnych modułów albo `npm i --no-save playwright` (+ `npx playwright install
   chromium`); w CI instaluje go zadanie `quality`.
+
+## Historia wyników (`tools/quality/history.mjs`)
+
+Każdy błąd i ostrzeżenie dostaje klucz: reguła + miejsce (plik bez numeru wiersza albo strona z trybem) + komunikat bez
+liczb — przesunięty wiersz albo inna liczba w treści to ten sam wynik. Plik historii (domyślnie
+`tools/out/quality/history.json`, `--history=…`; `--no-history` — bez niej) pamięta przy każdym kluczu pierwsze i ostatnie
+wykrycie, liczbę przebiegów, w których był, i ile razy wracał. Raport (sekcja **History**) i linia na ekranie dzielą
+wyniki przebiegu na:
+
+| Grupa | Znaczy |
+|---|---|
+| nowe | klucza nie było nigdy |
+| powracające | był, zniknął i wrócił (regresja) |
+| trwałe | był też w poprzednim sprawdzeniu |
+| zniknięte | był, a teraz **jego miejsce zostało sprawdzone** i go nie ma |
+| niesprawdzone | był, ale tego miejsca tym razem nie sprawdzano (`--static`, `--pages`, inny shard, strona się nie otworzyła) — „nieobecny” to nie „naprawiony” |
+
+Do tego tabela reguł: pierwsze i ostatnie wykrycie, w ilu przebiegach reguła coś znalazła, ile wyników razem, w ilu
+miejscach. Zakres przebiegu: reguły statyczne liczą się jako sprawdzone, gdy przeszły swoje próbki; strony — te, które
+się otworzyły (`status: ok`). Historia ma własne samosprawdzenie (nowy → trwały → zniknięty → powracający; niesprawdzony
+nie znika) — gdy nie przejdzie, przebieg kończy się kodem 2. Zapamiętanych przebiegów — 100 ostatnich.
+
+W CI historia każdego z 4 zadań jest w pamięci podręcznej GitHub Actions (`quality-history-<n>-…`: odtworzenie
+najnowszej przed sprawdzeniem, zapis po nim — także po nieudanym) i w artefakcie `quality-report-<n>`.
 
 ## Znane wyjątki
 

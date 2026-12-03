@@ -144,7 +144,7 @@ cofa paczkę).
 | `help` | — | lista poleceń |
 | `describe` | — | cała scena (dane) i krótki opis |
 | `prefabs` | `[family]` | modele do dodania: id, nazwa, rodzina, gdzie stoi, zachowania |
-| `add` | `prefab`, `[name]`, `[pos]`, `[ground]` (`true` — na terenie: `y` to wysokość gruntu pod `pos`, a `y` z `pos` — wysokość nad nim; na morzu linia wody), `[rot]`, `[scale]`, `[behavior]`, `[asset]`, `[shot]`, `[sound]` | dodaje model, zwraca `id` (`asset` — zasób modelu, np. bryła z laboratorium bloków) |
+| `add` | `prefab`, `[name]`, `[pos]`, `[ground]` (`true` — na terenie: `y` to wysokość gruntu pod `pos`, a `y` z `pos` — wysokość nad nim; na morzu linia wody), `[rot]`, `[scale]`, `[behavior]`, `[asset]`, `[shot]`, `[sound]`, `[id]` (własne: litery, cyfry, `_`, `-`; zajęte — `id-taken`) | dodaje model, zwraca `id` (`asset` — zasób modelu, np. bryła z laboratorium bloków) |
 | `set` | `id` albo `name`, potem `newName` (z `id` także `name`), `prefab`, `pos`, `rot`, `scale`, `behavior`, `orbit` (`{ around, period }` — zachowanie „orbita”), `asset` (`""` — model domyślny), `shot` (efekt strzału statku, `""` — strzał), `sound` (dźwięk przy obiekcie, `""` — bez), `soundRange` (m, 0 — domyślny) | zmienia obiekt |
 | `materials` | `id` albo `name` | gniazda materiałów obiektu, co mają teraz, gotowe materiały MatKit i zapisane w laboratorium materiałów (`set` z `materials: { gniazdo: wybór }` — podmiana; `""` — materiał modelu) |
 | `move` | `id` albo `name`, `by: [dx, dy, dz]` | przesuwa o wektor |
@@ -153,7 +153,9 @@ cofa paczkę).
 | `assets` | `[kind]` | zasoby z nazwą (`sea` — woda, `land` — ląd, `weather` — wygląd, `look` — filtry, `sky` — ciała niebieskie) i gotowe tła kosmosu |
 | `select` | `id` / `name` albo nic | wybór w edytorze |
 | `camera` | `[pos]`, `[target]` (`[x, y, z]` albo obiekt `id` / `name`), `[fov]` (10…120°); bez nich — tylko odczyt | kamera widoku: położenie, na co patrzy, kąt widzenia; zwraca `pos`, `target`, `fov` takie, jakie są (kamera edytora nie schodzi poniżej wysokości celu — niższa zostaje podniesiona) |
-| `new` | `[name]` | pusta scena |
+| `new` | `[name]`, `[uid]` | pusta scena (`uid` — klucz zapisów gry; bez niego nowy) |
+| `journal` | `[last]`, `[clear]` | dziennik wywołań API: polecenie, wynik (kody błędów), skrót sceny przed i po — do odtworzenia |
+| `replay` | `data` (dziennik, wpisy albo polecenia), `[dry]`, `[from]` (`start` \| `current`) | odtwarza dziennik krok po kroku i porównuje wyniki i skróty sceny; pierwsza różnica — `divergence` |
 | `load` | `scene` | cała scena z danych |
 | `play`, `stop` | — | jak ▶ Graj / ■ Stop |
 | `act` | `id` albo `name`, `action`, `[on]` (przełącznik) | w czasie gry: akcja obiektu (statek kosmiczny: `fire`, `scan`, `print`, `offline`, `destroy`, własne; pojazdy: `work` — drzwi, właz, owiewka, rampa) — zdarzenie „action” |

@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.148.0 · edytor 0.70.0 — 2026-12-03 (dziennik API, historia kontroli jakości, zasada dla AI)
+
+### Nowe
+- **Dziennik poleceń API** (`js/scene/api.js`): każde wywołanie `run()` z wynikiem (ok, kody błędów) i skrótem sceny
+  przed i po; zapisane polecenia są odtwarzalne (`add` z nadanym `id`, `new` z `uid`, `load` ze sceną po sprawdzeniu;
+  zmiany w oknach edytora — stan sceny przed następnym wpisem; punkt kontrolny co 100 wpisów, najwyżej 600).
+  `{ "cmd": "journal" }` (`last`, `clear`) i `{ "cmd": "replay", "data", "dry", "from" }` — odtworzenie krok po kroku
+  z porównaniem wyników i skrótów sceny, pierwsza różnica w `divergence`. `add` przyjmuje własne `id` (kod `id-taken`),
+  `new` — `uid`.
+- **Historia kontroli jakości** (`tools/quality/history.mjs`): każdy wynik z pierwszym i ostatnim wykryciem, liczbą
+  przebiegów i powrotów; podział na nowe, powracające, trwałe, zniknięte (miejsce sprawdzone) i niesprawdzone;
+  statystyka reguł; sekcja History w raporcie, `--history`, `--no-history`; w CI — pamięć podręczna Actions dla każdego
+  zadania.
+- Przewodnik dla AI: zasada „silnik to narzędzie, nie granica” (`docs/guides/ai.md`) — najpierw to, co silnik ma; gdy
+  lepsze rozwiązanie się nie mieści — propozycja z rozdzieleniem „możliwe obecnym API” / „nowy moduł” i porównaniem
+  wariantów.
+
 ## Program 0.147.0 — 2026-12-03 (metryki kodu)
 
 ### Nowe

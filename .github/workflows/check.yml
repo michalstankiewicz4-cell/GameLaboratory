@@ -52,9 +52,23 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
+      # history of findings (tools/quality/history.mjs): first and last seen, new / returning / gone — kept per shard
+      # in the Actions cache between runs (restored from the newest entry, saved after every run, also a failed one)
+      - name: Restore quality history
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/out/quality/history.json
+          key: quality-history-${{ matrix.shard }}-${{ github.run_id }}
+          restore-keys: quality-history-${{ matrix.shard }}-
       # exit 1 — errors, 2 — the check could not cover its whole range (both fail the job)
       - name: Quality check
         run: node tools/quality.mjs --jobs=2 --timeout=150000 --shard=${{ matrix.shard }}/4
+      - name: Save quality history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: tools/out/quality/history.json
+          key: quality-history-${{ matrix.shard }}-${{ github.run_id }}
       - name: Report
         if: always()
         uses: actions/upload-artifact@v4

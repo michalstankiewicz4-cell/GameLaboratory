@@ -13,22 +13,27 @@
 //                          [--settle=2500] [--timeout=60000] [--shard=1/4] [--out=tools/out/quality]
 //   --shard=i/n — tylko co n-ta strona katalogu, od i-tej (CI dzieli przeglądarkę na n równoległych zadań);
 //   --timeout — limit ładowania strony [ms] (wolniejsza maszyna, np. GitHub Actions — dłuższy)
+//   --history=ścieżka — plik historii (domyślnie <out>/history.json); --no-history — bez historii
+// Historia (tools/quality/history.mjs): każdy błąd z pierwszym i ostatnim wykryciem i liczbą przebiegów; podział na nowe,
+// powracające, trwałe, zniknięte (miejsce sprawdzone) i niesprawdzone; statystyka reguł.
 // Wyjątki ze znanym powodem: tools/quality/allow.json. Opis: docs/tools/quality.md.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { RULES, runRules, selfTest, jsFiles, htmlPages, isModule, catalogFindings } from './quality/static.mjs';
 import { runBrowser, pagesFromCatalog } from './quality/browser.mjs';
+import { loadHistory, updateHistory, historySelfTest } from './quality/history.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const flag = (k) => process.argv.includes(`--${k}`);
 const onlyStatic = flag('static'), onlyBrowser = flag('browser');
 const doStatic = !onlyBrowser || onlyStatic, doBrowser = !onlyStatic || onlyBrowser;
-const OUT = join(ROOT, arg('out', 'tools/out/quality'));
+const OUT = resolve(ROOT, arg('out', 'tools/out/quality'));
+const shown = (p) => { const r = relative(ROOT, p); return r.startsWith('..') ? p : r; };   // ścieżka do wypisania: względna, gdy w repozytorium
 
 function catalog() {
   const ctx = { window: {} }; vm.createContext(ctx);
@@ -65,8 +70,8 @@ const t0 = Date.now(), findings = [], incomplete = [], report = { started: new D
 const say = (s) => process.stdout.write(s + '\n');
 
 // samosprawdzenie: reguła, która nie widzi własnej złej próbki albo zgłasza dobrą, nie może dać zielonego wyniku
-const self = [...selfTest(), ...(doStatic ? syntaxSelfTest() : [])];
-for (const f of self) incomplete.push({ rule: 'quality/self-test', msg: f });
+const self = [...selfTest(), ...(doStatic ? syntaxSelfTest() : [])], selfHist = historySelfTest();
+for (const f of [...self, ...selfHist]) incomplete.push({ rule: 'quality/self-test', msg: f });
 
 const CAT = catalog();
 if (doStatic) {
@@ -104,15 +109,38 @@ const code = incomplete.length ? 2 : errors.length ? 1 : 0;
 Object.assign(report, { seconds: Math.round((Date.now() - t0) / 1000), exit: code, errors, warnings, incomplete, allowed });
 
 mkdirSync(OUT, { recursive: true });
+// historia: co sprawdzono w tym przebiegu (reguły statyczne — całość, gdy przeszły próbki; strony — te, które się otworzyły)
+const HIST = flag('no-history') ? null : resolve(ROOT, arg('history', join(OUT, 'history.json')));
+let hist = null;
+if (HIST && !selfHist.length) {
+  const scope = { static: doStatic && !self.length, pages: new Set(((report.browser && report.browser.runs) || []).filter((r) => r.status === 'ok').map((r) => `${r.page} [${r.mode}]`)) };
+  const r = updateHistory(loadHistory(HIST), { findings: [...errors, ...warnings], scope, at: report.started, code });
+  writeFileSync(HIST, JSON.stringify(r.history, null, 1));
+  hist = r;
+  report.history = { file: HIST, ...Object.fromEntries(Object.entries(r.classes).map(([k, l]) => [k, l.map((x) => ({ rule: x.rule, where: x.where, msg: x.msg, first: x.first, last: x.last, runs: x.runs }))])), runs: r.history.runs.length };
+}
 writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 const where = (f) => f.page ? `${f.page} [${f.mode}]` : `${f.file}${f.line ? ':' + f.line : ''}`;
 const md = [`# Quality check — ${report.started}`, '',
   `Result: **${['PASS', 'FAIL', 'INCOMPLETE'][code]}** (exit ${code}) · ${report.seconds} s`, '',
   report.static ? `Static: ${report.static.js} JS files, ${report.static.html} pages, rules: ${report.static.rules.join(', ')}` : 'Static: not run',
   report.browser ? `Browser: ${report.browser.runs.length} runs (${report.browser.pages} pages × ${report.browser.modes.join(', ')}); skipped: ${report.browser.skipped.map((s) => `${s.page} — ${s.why}`).join('; ') || 'none'}; longer load limit: ${report.browser.slow.map((s) => `${s.page} ${s.ms / 1000} s — ${s.why}`).join('; ') || 'none'}` : 'Browser: not run', '',
-  ...[['Incomplete', incomplete], ['Errors', errors], ['Warnings', warnings], ['Allowed (known, with a reason)', allowed]].flatMap(([h, l]) => (l.length ? [`## ${h} (${l.length})`, '', ...l.map((f) => `- \`${f.rule}\` ${where(f)} — ${f.msg}${f.why ? ` (*${f.why}*)` : ''}`), ''] : []))];
+  ...[['Incomplete', incomplete], ['Errors', errors], ['Warnings', warnings], ['Allowed (known, with a reason)', allowed]].flatMap(([h, l]) => (l.length ? [`## ${h} (${l.length})`, '', ...l.map((f) => `- \`${f.rule}\` ${where(f)} — ${f.msg}${f.why ? ` (*${f.why}*)` : ''}`), ''] : [])),
+  ...(hist ? historyMd(hist) : [])];
 writeFileSync(join(OUT, 'report.md'), md.join('\n'));
 
+if (hist) { const c = hist.classes; say(`history: ${c.new.length} new, ${c.returning.length} returning, ${c.persisting.length} persisting, ${c.gone.length} gone, ${c.unchecked.length} not checked this time · ${hist.history.runs.length} run(s) in ${shown(HIST)}`); }
 for (const f of [...incomplete, ...errors]) say(`${f.level === 'error' ? 'ERROR' : 'INCOMPLETE'} ${f.rule} ${where(f)} — ${f.msg}`);
-say(`${['PASS', 'FAIL', 'INCOMPLETE'][code]} — ${errors.length} error(s), ${warnings.length} warning(s), ${incomplete.length} incomplete, ${allowed.length} allowed · report: ${OUT.slice(ROOT.length + 1)}/report.md`);
+say(`${['PASS', 'FAIL', 'INCOMPLETE'][code]} — ${errors.length} error(s), ${warnings.length} warning(s), ${incomplete.length} incomplete, ${allowed.length} allowed · report: ${shown(join(OUT, 'report.md'))}`);
 process.exit(code);
+
+// historia w raporcie: podział wyników tego przebiegu i statystyka reguł (od początku historii)
+function historyMd({ history: h, classes: c }) {
+  const line = (x) => `- \`${x.rule}\` ${x.where} — ${String(x.msg).slice(0, 160)} (first ${x.first.slice(0, 10)}, ${x.runs} run(s)${x.returns ? `, came back ${x.returns}×` : ''})`;
+  const part = (title, l, note) => (l.length ? [`### ${title} (${l.length})`, '', ...(note ? [note, ''] : []), ...l.slice(0, 50).map(line), ...(l.length > 50 ? [`- … ${l.length - 50} more (report.json)`] : []), ''] : []);
+  const rules = Object.entries(h.rules).sort((a, b) => b[1].total - a[1].total);
+  return ['## History', '', `${h.runs.length} run(s) recorded. New — never seen; returning — seen, gone and back; persisting — also in the previous check; gone — its place was checked this time and it is not there; not checked — its place was not checked this time (absent is not fixed).`, '',
+    ...part('New', c.new), ...part('Returning', c.returning), ...part('Persisting', c.persisting), ...part('Gone (checked)', c.gone), ...part('Not checked this time', c.unchecked),
+    ...(rules.length ? ['### Rules', '', '| Rule | First | Last | Runs with findings | Findings | Places |', '|---|---|---|---:|---:|---:|',
+      ...rules.map(([r, s]) => `| \`${r}\` | ${s.first.slice(0, 10)} | ${(s.last || '').slice(0, 10)} | ${s.runs} | ${s.total} | ${s.places} |`), ''] : [])];
+}

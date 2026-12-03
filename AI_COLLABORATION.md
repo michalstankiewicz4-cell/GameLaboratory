@@ -1347,6 +1347,19 @@ uczenie SDF Walkers w wątku. Pozostaje decyzja o przepisaniu starszych narzędz
 `tools/shared/headless.mjs`), CI bez Pythona. W Pythonie zostają tylko skrypty danych laboratorium obrazów
 (`tools/img/`; numpy i Pillow).
 
+**Stan (0.148.0, 2026-12-03) — reszta propozycji AI-first:**
+- **Kierunek „AI ma używać silnika, ale nie być przez niego ograniczona”** — zrobione: zasada w `docs/guides/ai.md`
+  („Silnik to narzędzie, nie granica”: najpierw to, co jest; „możliwe obecnym API” / „wymaga nowego modułu”; porównanie
+  trzech wariantów z kosztami; o rozszerzeniu decyduje właściciel).
+- **Punkt 7 (powtarzalność)** — zrobione: dziennik poleceń API z odtwarzaniem i porównaniem (`journal`, `replay`,
+  `divergence`; `add` z `id`, `new` z `uid`); ziarna losowości i dziennik zdarzeń były już wcześniej.
+- **Punkt 2 (planowanie, podgląd różnic, atomowość)** — zrobione w 0.144.0 (próba na sucho z `changes`, paczka atomowa).
+- **Historia per reguła (Doktor jakości, pkt 5)** — zrobione: `tools/quality/history.mjs` (pierwsze i ostatnie
+  wykrycie, liczba przebiegów, nowe / powracające / trwałe / zniknięte / niesprawdzone, statystyka reguł; w CI —
+  pamięć podręczna Actions).
+- **Punkty 1 i 4 (rozdzielenie silnika, API i podglądu; mały, spokojny interfejs)** — nie wybrane (właściciel,
+  2026-12-03): edytor zostaje z oknami i panelami według wcześniejszych decyzji.
+
 
 ## Przegląd Copilota (2026-12-03) — weryfikacja Claude'a
 

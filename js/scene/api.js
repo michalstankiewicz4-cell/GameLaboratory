@@ -14,6 +14,18 @@
 //   Pojedyncze polecenie z "dry": true — jak paczka z jednym poleceniem.
 // Obiekt wskazuje się przez "id" albo "name" (nazwa bez rozróżniania wielkości liter, musi być jednoznaczna).
 //
+// Dziennik poleceń (powtarzalność pracy AI): każde wywołanie run() — polecenie, lista albo paczka — trafia do dziennika
+// z wynikiem (ok, kody błędów), czasem i skrótem sceny przed i po (sceneHash). Zapisane polecenie jest odtwarzalne:
+// "add" dostaje id, które nadał, "new" — uid, "load" — scenę po sprawdzeniu. Zmiana sceny poza API (edytor, plik) —
+// następny wpis niesie stan sceny („sync”); co 100 wpisów punkt kontrolny ze stanem sceny; najwyżej 600 wpisów
+// (najstarsze odpadają do punktu kontrolnego, który staje się początkiem).
+//   { "cmd": "journal" } → { start, entries, count } ("last": n — tylko ostatnie; "clear": true — od nowa, od obecnej sceny)
+//   { "cmd": "replay", "data": dziennik | [wpisy] | [polecenia], "dry": true?, "from": "start" | "current" }
+//     → odtworzenie po kolei (od sceny początkowej dziennika, gdy jest, albo od obecnej) i porównanie każdego kroku
+//     z zapisem: wynik ok / kody i skrót sceny po; pierwsza rozbieżność w „divergence”. "dry" — na kopii sceny (scena
+//     i historia bez zmian; porównanie wariantów), bez "dry" — jeden krok cofania. Polecenia gry i widoku (play, stop,
+//     act, camera, effect, sound, music, ui, save, restore) nie są wykonywane przy odtwarzaniu (stan gry to nie dane sceny).
+//
 // createSceneApi({ store, prefabs, behaviorsFor, lights, hooks }):
 //   store        — stan sceny (editor/js/core/store.js: scene, add, update, remove, select, setEnv, load, reset)
 //   prefabs      — [{ id, label, family, surface }] (z js/scene/prefabs.js, bez budowania)
@@ -34,13 +46,13 @@
 //                  z dry / atomic kończy się błędem „not-available”
 import { normalize, clone } from './scene-data.js';
 import { normalizeRules, TRIGGERS, CONDITIONS, EFFECTS, PLAY_CMDS } from './rules.js';
-import { normalizeSaveSettings, saveSettingsOf, AUTO_KINDS } from './save.js';
+import { normalizeSaveSettings, saveSettingsOf, AUTO_KINDS, sceneHash } from './save.js';
 
 const COMMANDS = {
   help: { args: '', does: 'this list' },
   describe: { args: '', does: 'the whole scene as data (format gamelab-scene) and a short summary' },
   prefabs: { args: '[family]', does: 'the models that can be added: id, name, family, where it stands, behaviours, and the kind of asset it takes (asset)' },
-  add: { args: 'prefab, [name], [pos [x,y,z] m], [ground] (true — stands on the terrain: y is the ground height under pos, pos y is then the height above it; on the sea — the waterline), [rot [pitch,heading,roll] °], [scale], [behavior], [asset], [shot], [sound]', does: 'adds a model; returns its id (asset — a named asset of the kind the model takes, e.g. a block body from the blocks lab)' },
+  add: { args: 'prefab, [name], [pos [x,y,z] m], [ground] (true — stands on the terrain: y is the ground height under pos, pos y is then the height above it; on the sea — the waterline), [rot [pitch,heading,roll] °], [scale], [behavior], [asset], [shot], [sound], [id] (its own id: letters, digits, _ -; must be free)', does: 'adds a model; returns its id (asset — a named asset of the kind the model takes, e.g. a block body from the blocks lab)' },
   set: { args: 'id | name, then any of: newName (with id also name), prefab, pos, rot, scale, behavior, orbit { around: id | name ("" — the nearest heavier body), period: s } (the orbit behaviour), asset (a named asset of the kind the model takes; "" — the default model), materials ({ slot: material } — swap a material of the model: a ready MatKit material "preset:rusty", "preset:concrete"… or a material asset from the materials lab; "" — the model’s own; the slots: "materials" command), shot (a ship that shoots: the look of its shots — an effect id or a saved effect from the effects lab; "" — the shot), sound (a sound at the object during play: a ready sound — fire, engine, bird…, a ready place ambience — forest, park, seaside, storm, night, campfire, or a sound / ambience asset from the sound effects lab; "" — none), soundRange (m: full volume up to it, then it fades — about 8.5× further it is at 10%; 0 — the default of the sound)', does: 'changes an object' },
   materials: { args: 'id | name', does: 'the material slots of the object (swap with set materials), what each has now, and the materials to choose from' },
   move: { args: 'id | name, by [dx,dy,dz] m', does: 'moves an object by an offset' },
@@ -49,7 +61,7 @@ const COMMANDS = {
   assets: { args: '[kind]', does: 'named assets saved in the labs, by kind (sea — the water lab, sky — the celestial bodies lab, look — the filters lab, weather — the look lab, land — the land lab, vegetation — the plants lab, rock and rocks — the rocks lab, system — the systems lab, ui and uiskin — the game UI lab, material — the materials lab, blocks — the blocks lab) and the ready skies' },
   select: { args: 'id | name, or nothing', does: 'selects an object in the editor (nothing: the environment)' },
   camera: { args: 'any of: pos [x,y,z] m, target [x,y,z] m | object id | name (where it looks), fov (°, 10…120); nothing — only read', does: 'sets the view camera (in the editor and in play until the player moves it); returns pos, target, fov as they are — the editor keeps the camera at or above the height of its target, so a camera below its target is raised' },
-  new: { args: '[name]', does: 'an empty scene' },
+  new: { args: '[name], [uid] (the scene\'s save key; a new one by default)', does: 'an empty scene' },
   load: { args: 'scene (format gamelab-scene)', does: 'replaces the whole scene' },
   act: { args: 'id | name, action (from "actions"), [on] (a toggle: true / false; without — switches)', does: 'during play: the object does an action (a spaceship: fire, scan, print, offline, destroy) — an "action" event' },
   actions: { args: 'id | name', does: 'during play: the object\'s actions' },
@@ -69,6 +81,8 @@ const COMMANDS = {
   saves: { args: '', does: 'the saves of this scene in this browser: slot, label, date, game time' },
   play: { args: '', does: 'runs the behaviours (like ▶ Play)' },
   stop: { args: '', does: 'back to editing' },
+  journal: { args: 'last?, clear? (a single command, not in a list)', does: 'the log of API calls: each call with its result codes and the scene hash before and after — replayable' },
+  replay: { args: 'data (a journal, entries or commands), dry?, from? ("start" | "current")', does: 'runs a journal again step by step and compares each result and scene hash; the first difference is "divergence"' },
 };
 const MUTATING = new Set(['add', 'set', 'move', 'remove', 'env', 'new', 'load', 'rule', 'saveSettings']);
 // polecenia, które ruszają grę albo widok — poza próbą na sucho
@@ -83,6 +97,7 @@ export const CODES = {
   'scene-playing': 'the scene is playing — stop first', 'not-playing': 'during play only — play first', 'not-available': 'not available on this page',
   'action-failed': 'the behaviour refused the action', 'invalid': 'the data is not valid', 'not-in-dry-run': 'changes the game or the view — not in a dry run',
   'skipped': 'not run: an earlier command of an atomic batch failed', 'bad-batch': 'a batch is { "commands": [ … ], "dry", "atomic" }',
+  'id-taken': 'an object with that id already exists', 'bad-journal': 'replay data is a journal { start?, entries }, a list of entries or a list of commands',
 };
 
 export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights = [], assets = { kinds: [], list: () => [] }, hooks = {} }) {
@@ -174,7 +189,12 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
         if (g == null) fail(`ground: the scene has no ground here (surface ${store.scene.env.surface}); give pos with y`, 'no-ground', 'ground');
         pos = [pos[0], +(g + (x.pos ? pos[1] : p.surface === 'air' ? 30 : 0)).toFixed(3), pos[2]];
       }
-      let o; build(() => { o = store.add(p.id, c.name != null ? String(c.name).slice(0, 60) : p.label, pos); delete x.pos; if (Object.keys(x).length) store.update(o.id, x); });
+      let id = null;   // id podane (odtwarzanie dziennika, stałe id dla AI): litery, cyfry, _ i -, wolne
+      if (c.id != null) {
+        id = String(c.id); if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) fail('id: 1–40 letters, digits, _ or -', 'bad-type', 'id');
+        if (store.scene.objects.some((q) => q.id === id)) fail(`an object with id "${id}" already exists`, 'id-taken', 'id');
+      }
+      let o; build(() => { o = store.add(p.id, c.name != null ? String(c.name).slice(0, 60) : p.label, pos, id); delete x.pos; if (Object.keys(x).length) store.update(o.id, x); });
       return { id: o.id, object: summary(o) };
     },
     set: (c) => {
@@ -235,7 +255,10 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       if (c.fov != null) { want.fov = num(c.fov, 'fov'); if (!(want.fov >= 10 && want.fov <= 120)) fail('fov: 10…120 (degrees)', 'out-of-range', 'fov'); }
       return { camera: hooks.camera(want) };
     },
-    new: (c) => { store.reset(String(c.name || 'New scene')); return { scene: store.scene.name }; },
+    new: (c) => {
+      if (c.uid != null && !/^[a-z0-9]{1,16}$/.test(String(c.uid))) fail('uid: 1–16 letters a-z and digits', 'bad-type', 'uid');
+      store.reset(String(c.name || 'New scene'), c.uid != null ? String(c.uid) : undefined); return { scene: store.scene.name, uid: store.scene.uid };
+    },
     load: (c) => { const s = normalize(c.scene); build(() => store.load(s)); return { objects: s.objects.length }; },
     play: () => { if (!hooks.play) fail('play is not available here', 'not-available'); hooks.play(); return { playing: !!(hooks.playing && hooks.playing()) }; },
     stop: () => { if (hooks.stop) hooks.stop(); return { playing: false }; },
@@ -399,12 +422,107 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     return { ok: results.every((r) => r.ok), results };
   }
   // run(polecenie | lista | paczka | tekst JSON) → wynik | lista wyników | wynik paczki
-  function run(input) {
-    if (typeof input === 'string') { try { input = JSON.parse(input); } catch (e) { return { ok: false, code: 'bad-command', error: 'not JSON: ' + e.message }; } }
+  function dispatch(input) {
     if (Array.isArray(input)) return hooks.group ? hooks.group(() => input.map(exec)) : input.map(exec);
     if (input && typeof input === 'object' && input.cmd == null && 'commands' in input) return batch(input.commands, { dry: input.dry === true, atomic: input.atomic === true });
     if (input && typeof input === 'object' && input.dry === true) { const { dry: _d, ...c } = input; return batch([c], { dry: true }); }
     return exec(input);
   }
-  return { run, commands: COMMANDS, codes: CODES };
+  function run(input) {
+    if (typeof input === 'string') { try { input = JSON.parse(input); } catch (e) { return { ok: false, code: 'bad-command', error: 'not JSON: ' + e.message }; } }
+    if (input && typeof input === 'object' && !Array.isArray(input) && (input.cmd === 'journal' || input.cmd === 'replay')) {
+      try { return input.cmd === 'journal' ? { ok: true, cmd: 'journal', ...journalCmd(input) } : replayCmd(input); }
+      catch (e) { return { ok: false, cmd: input.cmd, code: e.code || 'invalid', ...(e.field != null ? { field: e.field } : {}), error: e.message }; }
+    }
+    if (replaying) return dispatch(input);
+    const before = sceneHash(store.scene), entry = { n: ++J.seq, at: new Date().toISOString(), before };
+    if (before !== J.last || J.entries.length % CHECKPOINT === CHECKPOINT - 1) entry.sync = clone(store.scene);   // zmiana poza API albo punkt kontrolny
+    const result = dispatch(input);
+    entry.input = recorded(input, result); entry.result = brief(result); entry.after = J.last = sceneHash(store.scene);
+    if (liveIn(input)) entry.live = true;
+    J.entries.push(entry); trim();
+    return result;
+  }
+
+  // ---------------- dziennik ----------------
+  const CHECKPOINT = 100, MAX = 600;
+  const J = { start: clone(store.scene), entries: [], seq: 0, last: sceneHash(store.scene) };
+  let replaying = false;
+  const cmdsOf = (input) => (Array.isArray(input) ? input : input && typeof input === 'object' && input.cmd == null && Array.isArray(input.commands) ? input.commands : [input]);
+  const liveIn = (input) => cmdsOf(input).some((c) => c && LIVE.has(c.cmd));
+  // polecenie do zapisu: kopia z tym, co nadał silnik (id dodanego obiektu, uid nowej sceny, scena po wczytaniu)
+  function recorded(input, result) {
+    let copy; try { copy = JSON.parse(JSON.stringify(input ?? null)); } catch { return { cmd: '(not JSON)' }; }
+    const list = cmdsOf(copy), res = Array.isArray(result) ? result : result && Array.isArray(result.results) ? result.results : [result];
+    const isDry = copy && typeof copy === 'object' && !Array.isArray(copy) && copy.dry === true;
+    if (!isDry) list.forEach((c, i) => {
+      const r = res[i]; if (!c || !r || !r.ok) return;
+      if (c.cmd === 'add' && r.id && c.id == null) c.id = r.id;
+      if (c.cmd === 'new' && r.uid && c.uid == null) c.uid = r.uid;
+      if (c.cmd === 'load' && list.length === 1) c.scene = clone(store.scene);   // ids nadane przy wczytaniu
+    });
+    return copy;
+  }
+  // wynik w skrócie: ok i błędy (kod, pole, tekst) — bez danych, które polecenie zwróciło
+  function brief(r) {
+    const one = (x, i) => (x && x.ok === false ? { i, cmd: x.cmd, code: x.code, ...(x.field != null ? { field: x.field } : {}), error: String(x.error || '').slice(0, 200) } : null);
+    const list = Array.isArray(r) ? r : r && Array.isArray(r.results) ? r.results : [r];
+    const failed = list.map(one).filter(Boolean);
+    return { ok: Array.isArray(r) ? r.every((x) => x && x.ok) : !!(r && r.ok), ...(failed.length ? { failed } : {}) };
+  }
+  // za długi: początek przesuwa się do pierwszego punktu kontrolnego, od którego zostaje najwyżej MAX wpisów
+  function trim() {
+    if (J.entries.length <= MAX) return;
+    const k = J.entries.findIndex((e, i) => i >= J.entries.length - MAX && e.sync);
+    const cut = k > 0 ? k : J.entries.length - MAX;
+    const first = J.entries[cut];
+    J.start = first.sync ? first.sync : null; J.entries = J.entries.slice(cut); J.truncated = true;
+  }
+  function journalCmd(c) {
+    if (c.clear === true) { J.start = clone(store.scene); J.entries = []; J.last = sceneHash(store.scene); delete J.truncated; return { cleared: true }; }
+    const last = c.last != null ? Math.max(0, Math.floor(num(c.last, 'last'))) : null;
+    const entries = last != null ? J.entries.slice(-last) : J.entries;
+    return { format: 'gamelab-journal', version: 1, start: last != null ? null : J.start, entries: clone(entries), count: J.entries.length, ...(J.truncated ? { truncated: true } : {}) };
+  }
+  // odtworzenie: wpisy po kolei; porównanie wyniku (ok, kody) i skrótu sceny po każdym kroku z zapisem
+  function replayCmd(c) {
+    const d = c.data;
+    const entries = Array.isArray(d) ? d : d && typeof d === 'object' && Array.isArray(d.entries) ? d.entries : fail('data: a journal { start?, entries }, a list of entries or a list of commands', 'bad-journal', 'data');
+    const steps = entries.map((e) => (e && typeof e === 'object' && 'input' in e ? e : { input: e }));
+    const fromStart = c.from !== 'current' && d && !Array.isArray(d) && d.start;
+    const go = () => {
+      const out = { steps: steps.length, ran: 0, skipped: 0, matched: 0, divergence: null };
+      replaying = true;
+      try {
+        if (fromStart) build(() => store.load(normalize(d.start)));
+        steps.forEach((e, i) => {
+          if (e.opaque) { if (e.sync) build(() => store.load(normalize(e.sync))); out.skipped++; out.matched++; return; }   // odtworzenie w dzienniku: jego wynik (stan sceny po)
+          if (e.sync) build(() => store.load(normalize(e.sync)));   // stan sceny przed wpisem: zmiana poza API albo punkt kontrolny
+          if (e.live && cmdsOf(e.input).every((x) => x && LIVE.has(x.cmd))) { out.skipped++; return; }
+          const list = cmdsOf(e.input).filter((x) => !(x && LIVE.has(x.cmd)));
+          const input = Array.isArray(e.input) ? list : e.input && e.input.cmd == null && Array.isArray(e.input.commands) ? { ...e.input, commands: list } : e.input;
+          const got = { ...brief(dispatch(input)), after: sceneHash(store.scene) };
+          out.ran++;
+          const want = e.result ? { ok: e.result.ok, codes: (e.result.failed || []).map((f) => f.code).join(',') } : null;
+          const same = (!want || (want.ok === got.ok && want.codes === (got.failed || []).map((f) => f.code).join(','))) && (!e.after || e.after === got.after);
+          if (same) out.matched++;
+          else if (!out.divergence) out.divergence = { step: i, n: e.n, cmd: cmdsOf(e.input).map((x) => x && x.cmd).join(','), expected: { ...(e.result || {}), after: e.after }, got };
+        });
+      } finally { replaying = false; }
+      out.after = sceneHash(store.scene);
+      return out;
+    };
+    let r;
+    if (c.dry === true) { if (!store.trial) fail('a dry run is not available here', 'not-available', 'dry'); r = store.trial(() => { dry = { env: JSON.stringify(store.scene.env) }; try { return go(); } finally { dry = null; } }); }
+    else r = hooks.group ? hooks.group(go) : go();
+    if (c.dry !== true) {   // odtworzenie zmieniło scenę: wpis z jej stanem (dziennik zostaje odtwarzalny bez danych odtworzenia)
+      const scene = clone(store.scene);
+      J.entries.push({ n: ++J.seq, at: new Date().toISOString(), before: J.last, input: { cmd: 'replay', steps: r.steps, from: fromStart ? 'start' : 'current' }, result: { ok: !r.divergence }, opaque: true, sync: scene, after: J.last = sceneHash(scene) });
+      trim();
+    }
+    return { ok: !r.divergence, cmd: 'replay', dry: c.dry === true, ...r };
+  }
+  const journal = (opts = {}) => run({ cmd: 'journal', ...opts });
+  const replay = (data, opts = {}) => run({ cmd: 'replay', data, ...opts });
+  return { run, journal, replay, commands: COMMANDS, codes: CODES };
 }

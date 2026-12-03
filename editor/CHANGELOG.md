@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.70.0 — 2026-12-03
+
+### Nowe
+- API: dziennik wywołań (`journal`) i odtwarzanie z porównaniem (`replay`, także na sucho); `add` z własnym `id`,
+  `new` z `uid`. Zmiany w oknach trafiają do dziennika jako stan sceny przed następnym poleceniem.
+
 ## 0.69.2 — 2026-12-03
 
 ### Poprawki
