@@ -5,12 +5,12 @@
 //   pagesFromCatalog(catalog) → [{ url, lab }]
 //   runBrowser({ root, pages, modes, jobs, settle, log }) → { findings, runs, skipped }
 //     modes: 'clean' — pusta pamięć; 'values' — pod każdym kluczem obiekt złych typów i zakresów; 'json' — uszkodzony JSON
-import http from 'node:http';
-import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
-import { join, extname } from 'node:path';
-import { createRequire } from 'node:module';
+// Serwer plików i Chromium: tools/shared/headless.mjs.
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { serve, loadPlaywright, GL_ARGS, PLAYWRIGHT_HINT } from '../shared/headless.mjs';
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+export { loadPlaywright };
 // strony celowo pominięte (z powodem — trafia do raportu)
 export const SKIP_PAGES = { 'tools/kitcheck.html': 'opens every lab itself in frames — the labs are opened here directly' };
 // strony, które na programowej karcie graficznej ładują się dłużej niż zwykłe 30 s (z powodem — trafia do raportu)
@@ -19,25 +19,6 @@ export const SLOW_PAGES = { 'editor/index.html?scene=tornadoWarsaw': [120000, 't
 const JUNK = { w: 1e9, h: 'x', mode: 'zzz', kind: 'zzz', scale: -1e9, size: 'x', seed: 'x', name: 5, values: { a: null }, body: null, v: [null, 5],
   items: 'x', layers: [null, 5], list: {}, els: 'x', screens: 5, hud: 'x', map: null, water: 7, sky: [], weather: 5, look: 'x', version: 1e9,
   objects: [null], camera: { pos: 'x' }, env: 7, rules: 'x', settings: [], audio: { music: 'x' }, keys: null, saved: 'x', cycle: 3, power: 'x' };
-
-function serve(root) {
-  const srv = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '');
-    if (!p || p.endsWith('/')) p += 'index.html';
-    const f = join(root, p);
-    if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    res.end(readFileSync(f));
-  });
-  return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv)));
-}
-
-// Playwright: z katalogu projektu albo z globalnych modułów (NODE_PATH) — require z createRequire widzi oba
-export function loadPlaywright() {
-  const req = createRequire(join(process.cwd(), 'noop.js'));
-  try { return req('playwright'); } catch { /* dalej */ }
-  try { return createRequire(import.meta.url)('playwright'); } catch { return null; }
-}
 
 export function pagesFromCatalog(catalog) {
   const out = [{ url: 'index.html', lab: null }];
@@ -59,9 +40,9 @@ function keysOf(root, lab) {
 
 export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
   const pw = loadPlaywright();
-  if (!pw) return { error: 'playwright not found — npm i --no-save playwright (and npx playwright install chromium)', findings: [], runs: [], skipped: [] };
-  const srv = await serve(root), base = `http://127.0.0.1:${srv.address().port}/`;
-  const browser = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  if (!pw) return { error: PLAYWRIGHT_HINT, findings: [], runs: [], skipped: [] };
+  const { srv, base } = await serve(root);
+  const browser = await pw.chromium.launch({ args: GL_ARGS });
   const findings = [], runs = [], skipped = [];
   const queue = [];
   for (const p of pages) {

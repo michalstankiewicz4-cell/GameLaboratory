@@ -534,7 +534,7 @@ ten sam kod co w Warsztacie; [`../scene/README.md`](../scene/README.md)). Budowa
 
 ## Doktor — złożenie (czy modele nie wchodzą jeden w drugi)
 
-- `python3 tools/doctor.py --scene labs/mechanics.html`: strona wystawia `window.LabScene` (`prepare`, `root`,
+- `node tools/doctor.mjs --scene labs/mechanics.html`: strona wystawia `window.LabScene` (`prepare`, `root`,
   `components` — osobne modele), doktor sprawdza „clash”: wierzchołki części jednego modelu głęboko (≥ 0,3 mm we
   wszystkich kierunkach) w zamkniętej bryle innego modelu. Pasowanie zgłoszone na części (`userData.doctorOk = 'clash'`,
   np. trzpień śruby w otworze gwintowanym) nie jest kolizją.

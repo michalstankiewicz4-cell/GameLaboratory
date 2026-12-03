@@ -181,6 +181,13 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 ## Edytor sceny i okna
 - [ ] Zakładki zamiast okien jedno pod drugim (pomysł właściciela, 2026-11-05) — raczej dla innych rzeczy niż okna paneli bocznych, np. dolny panel z zakładkami: Konsola · (później) konsola API dla AI · oś czasu. Do ustalenia, czego dokładnie dotyczy. Stan (2026-11-27): konsola ma zakładki (Dziennik i własne strony, np. API w edytorze) i rodzaje wpisów jako zakładki z ikonami. Stan (2026-11-30): panele boczne mają zakładki, gdy po jednej stronie są 4 okna lub więcej (`ui/shell/windows.js`).
 
+- [ ] **Na potem (właściciel, 2026-12-03):** ciężkie strony kontroli jakości rozdzielać między zadania CI osobno od
+  zwykłych (dziś `--shard` bierze co n-tą stronę katalogu; w 0.145.0 obie najcięższe sceny — „Tornado nad Warszawą”
+  i „Złomowisko” — trafiły do czwartego zadania: 36 min z limitu 45; `tools/quality.mjs`, `.github/workflows/check.yml`).
+- [ ] **Na potem (właściciel, 2026-12-03):** warianty przedmiotów w prefabrykatach złomowiska — w grze przedmiot ma kilka
+  wariantów wyglądu (`info.variants`, `build(lod, wariant)`), prefabrykat buduje tylko pierwszy (sterty sceny
+  „Złomowisko”: `tools/junkyard-piles.mjs` zużywa liczbę losową wariantu, żeby układ był jak w grze).
+
 ## Do przeniesienia
 - [ ] SDF Walkers, laboratorium języka i obrazów (z NeuroLabPA): przenieść na okna z opcjami (w tym okna standardowe) — dziś to przewijane strony (`pageFlow`) we własnym układzie (kolory już z tokenów — motywy Dzień i Noc).
 

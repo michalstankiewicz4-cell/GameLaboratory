@@ -1341,3 +1341,60 @@ silnika AI-first”) po naprawie zgłoszeń z 2026-12-02, czyli z wiedzą, co si
 `docs/tools/quality.md`; pierwszy przebieg znalazł trzy nowe błędy: magazyn zasobów, skały, rośliny); API sceny
 z `code` / `field`, próbą na sucho i paczką „wszystko albo nic”; `game.dispose()`, schemat silnika zgodny z kodem,
 uczenie SDF Walkers w wątku. Pozostaje decyzja o przepisaniu starszych narzędzi Pythona na JS.
+
+**Stan (0.146.0, 2026-12-03):** właściciel zdecydował — narzędzia przeniesione na JS: `tools/paths.mjs`,
+`sitemap.mjs`, `doctor.mjs`, `lab-check.mjs`, `pixel-check.mjs`, `comments.mjs` (wspólny serwer i Chromium:
+`tools/shared/headless.mjs`), CI bez Pythona. W Pythonie zostają tylko skrypty danych laboratorium obrazów
+(`tools/img/`; numpy i Pillow).
+
+
+## Przegląd Copilota (2026-12-03) — weryfikacja Claude'a
+
+Copilot przysłał analizę 7 możliwych błędów (statycznie, bez przeglądarki). Claude sprawdził każdy w kodzie; poniżej
+tylko te, które są prawdziwe (6 z 7). Żaden nie był wcześniej zgłoszony w tym pliku. Kodu jeszcze nie zmieniano —
+propozycje czekają na decyzję właściciela.
+
+1. **Dwa wczytania sceny naraz się mieszają** (`js/engine/game.js`, `load()`; `js/engine/play-page.js`, `open()`).
+   `load()` od razu ustawia `store.scene`, a potem czeka na kity Space (`await loadSpace()`). Drugie wczytanie w tym
+   czasie (upuszczony plik) podmienia scenę; pierwsze po powrocie buduje świat już z drugiej sceny, ale zwraca swoją
+   — strona gry pokazuje tytuł jednej sceny, a świat drugiej. Od 2026-11-20 (czekanie na kity w `load()`), w stronie
+   gry od 0.120.0.
+   - **Propozycja:** numer wczytania — po `await` kontynuuje tylko najnowsze, starsze kończy się bez zmian
+     (albo błędem „zastąpione”).
+2. **Wczytanie dokończone po `game.dispose()`** (`js/engine/game.js`, `load()`; `js/engine/world.js`, `later()`).
+   Po `await loadSpace()` nikt nie sprawdza, czy gra żyje; `later()` świata też nie. Zwolniony świat buduje wtedy
+   modele i kadruje kamerę (nic nie rysuje, ale tworzy geometrie i tekstury, których nikt nie zwolni). Luka powstała
+   z `game.dispose()` w 0.144.0.
+   - **Propozycja:** po każdym `await` w `load()` i w `later()` — wyjście, gdy gra albo świat są zwolnione.
+3. **Zablokowana pamięć przeglądarki przerywa start gry** (`js/scene/save.js`, `createSaveStore`; `js/engine/play.js`,
+   `savesToUI()`). Domyślny argument czyta `localStorage` poza `try` — przy zablokowanych ciasteczkach i danych
+   stron sam odczyt rzuca wyjątek (sprawdzone w Node z rzucającym getterem: `createSaveStore('x')` rzuca). `list()`
+   też czyta pamięć bez ochrony. Start gry woła `savesToUI()`, więc scena z UI gry nie wystartuje. Od 0.140.0.
+   - **Propozycja:** odczyt `localStorage` w `try` (brak pamięci = gra bez zapisów), `list()` odporne na wyjątki.
+4. **„Graj jako gra” otwiera poprzednią scenę, gdy zapis się nie uda** (`editor/js/ui/toolbar.js`, przycisk
+   `#playGame`). Błąd `localStorage.setItem()` (pełna pamięć, blokada) jest połykany, a strona gry i tak otwiera
+   `play.html?saved` — z tym, co zapisano wcześniej pod `gameLab.scene.v1`. Użytkownik nie dostaje komunikatu.
+   Od 0.120.0.
+   - **Propozycja:** przy nieudanym zapisie — komunikat w edytorze i bez otwierania strony gry (albo przekazanie
+     sceny inną drogą, np. `postMessage` do otwartego okna).
+5. **Zapisy gry dwóch scen o tej samej nazwie trafiają do tych samych slotów** (`js/scene/save.js`, `sceneKey`;
+   `js/engine/play.js`, `saveStore`). Klucz to sama nazwa sceny — celowo, żeby edytor i strona gry dzieliły sloty
+   (`docs/scene/save.md`), ale skutek jest taki, że różne sceny o tej samej nazwie widzą i nadpisują swoje zapisy;
+   wczytanie obcego zapisu daje tylko ostrzeżenie o zmienionej scenie (porównanie `sceneHash`). Od 0.140.0.
+   - **Propozycja (decyzja projektowa):** klucz z nazwy i stałego identyfikatora sceny (nowe pole w danych sceny
+     przy tworzeniu) albo pytanie przy wczytaniu zapisu z innym skrótem sceny.
+6. **Zapis z uszkodzonym światem przedmiotów przerywa wczytanie w połowie** (`js/scene/save.js`, `normalizeSave`;
+   `js/engine/game-save.js`, `itemsLoad`; `js/engine/play.js`, `restore()`). `normalizeSave()` przepuszcza
+   `worlds.items` bez sprawdzenia (sprawdzone: `list: {}` zostaje obiektem), `itemsLoad()` woła `.forEach` /
+   `for…of` na `list` i `gone`, a `applySave()` w `restore()` działa poza `try` — po `start()`, więc gra jest już
+   uruchomiona, gdy wczytanie się wysypuje. Od 0.140.0.
+   - **Propozycja:** `normalizeSave()` sprawdza `worlds.items.list` i `gone` (tablice, wpisy z liczbami w `p`, `q`,
+     `v`, `w`); złe wpisy — ostrzeżenia; `applySave()` w `try` z zatrzymaniem gry przy błędzie.
+
+**Odrzucone (1):** brak awaryjnej drogi bez `Worker` w laboratoriach języka i obrazów (`js/labs/lang/lang.js`,
+`js/labs/img/img.js`). Strony wymagają modułów ES i WebGL — każda przeglądarka, która je ma, ma też `Worker`; zły
+adres skryptu wątku nie rzuca w konstruktorze (zdarzenie `error`), a CSP stron pozwala na wątki z tej samej domeny.
+To nie jest błąd, który może wystąpić u użytkownika.
+
+**Uwaga do zakresu raportu Copilota:** jego sprawdzenie ścieżek w Pythonie (`paths.py`) nie uruchomiło się (Windows bez Pythona) — od
+0.146.0 te narzędzia są w JS (`node tools/paths.mjs --strict`).

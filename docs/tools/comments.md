@@ -1,4 +1,4 @@
-# Inwentaryzacja komentarzy (`tools/comments.py`)
+# Inwentaryzacja komentarzy (`tools/comments.mjs`)
 
 Czy komentarze i opisy w kodzie zgadzają się z kodem takim, jaki jest teraz. Robimy ją **co jakiś czas** — po
 większych przebudowach albo kilku dniach zmian — razem z przeglądem sensu komentarzy; **nie przy każdym wypchnięciu**
@@ -7,8 +7,8 @@ większych przebudowach albo kilku dniach zmian — razem z przeglądem sensu ko
 ## Część automatyczna
 
 ```
-python3 tools/comments.py            # raport: plik:linia i to, czego nie ma
-python3 tools/comments.py --origin   # do tego notki o pochodzeniu z innych gier
+node tools/comments.mjs            # raport: plik:linia i to, czego nie ma
+node tools/comments.mjs --origin   # do tego notki o pochodzeniu z innych gier
 ```
 
 Skrypt czyta same komentarze (`//` i `/* */` w JS i CSS, `<!-- -->` w HTML, `#` i docstringi w Pythonie; kolejne
@@ -44,7 +44,7 @@ inwentaryzacji czytamy:
    z tokenami i motywami (Dzień / Noc).
 4. **Liczby i jednostki w komentarzach** (wymiary, stałe fizyczne): z wartościami w kodzie i z `js/core/units.js`.
 5. **Dokumentacja** (`docs/`, README, `CLAUDE.md`): to samo co wyżej dla zmian od ostatniej inwentaryzacji
-   (`git log` od jej daty); martwe ścieżki w dokumentacji pokazuje `python3 tools/paths.py`.
+   (`git log` od jej daty); martwe ścieżki w dokumentacji pokazuje `node tools/paths.mjs`.
 
 Wynik: poprawki komentarzy w jednym zatwierdzeniu („Comments: inventory …”), bez zmiany wersji, gdy zmieniły się tylko
 komentarze i opisy; obietnica w komentarzu, której kod nie spełnia (np. funkcja, której nie ma), to poprawka opisu —

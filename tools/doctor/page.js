@@ -1,7 +1,7 @@
 // Model doctor page: one doctor for every model in the laboratory. The sources (sources/*.js) build each model
 // unmerged and say what to check; modeldoctor.js examines it and the page shows the findings: a finding lights its
 // pieces up (the rest fades) and, for gun arcs, trains the mount to the blocked bearing and draws the line of fire.
-// window.doctorReport holds every result as plain data (tools/doctor.py reads it).
+// window.doctorReport holds every result as plain data (tools/doctor.mjs reads it).
 import * as THREE from '../../vendor/three/three.module.js';
 import { examine, CHECKS, SEVERITY, ABOUT } from './modeldoctor.js';
 import { models as spaceModels } from './sources/space.js';
@@ -208,7 +208,7 @@ function listFindings() {
 }
 
 // One model at a time: the page examines the model it opens with (?model=… or the first) and every other one when
-// it is picked; "Examine all" (or ?all=1 — tools/doctor.py) goes through the whole list.
+// it is picked; "Examine all" (or ?all=1 — tools/doctor.mjs) goes through the whole list.
 function examineSafe(m) {
   try { return examineModel(m); } catch (e) { console.error(e); delete built[m.id]; report.models[m.id] = { label: m.label, family: m.family, error: String(e && e.stack || e), counts: {}, findings: [] }; return null; }
 }
@@ -233,7 +233,7 @@ async function open(id, again) {
 async function runAll(keep) {
   report.done = false; restoreMaterials(); selected = null;
   for (const m of MODELS) {
-    if (ONLY && !m.id.startsWith(ONLY)) continue;   // ?only=prefix: just those models (tools/doctor.py streets/)
+    if (ONLY && !m.id.startsWith(ONLY)) continue;   // ?only=prefix: just those models (tools/doctor.mjs streets/)
     $('status').textContent = `examining ${m.label}…`; listModels();
     await new Promise((r) => setTimeout(r, 30));
     examineSafe(m);

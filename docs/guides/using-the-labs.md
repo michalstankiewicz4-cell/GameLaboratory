@@ -183,7 +183,7 @@ the mistakes that keep coming back. Details: [`../tools/doctor.md`](../tools/doc
 - **Models**: pick a model (or its LOD levels, or the test bench).
 - **Checks**: the list of findings by severity; click one to light up the pieces (and the source line that added them).
 - **Options** and **Budget**: what is checked and the game's limits per model.
-- From the command line: `python3 tools/doctor.py` (compares with the golden file).
+- From the command line: `node tools/doctor.mjs` (compares with the golden file).
 
 ## Pixel Studio — `labs/pixel.html`
 Open `labs/pixel.html` (from the start page). Pick a mode at the top: **3D model**, **Generate** or **Draw**.

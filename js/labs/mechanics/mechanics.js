@@ -241,7 +241,7 @@ STATIONS.push(createTrigger({ root, S, fmt, BED_TOP }), createHydraulicStation({
 STATIONS.push(createVideoStation({ root, renderer, scene, S, fmt, dial: () => CLOCK.group.userData.mv.localToWorld(new THREE.Vector3(0, 0, 0.062)) }));   // kamera filmuje tarczę zegara
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RUN_MAX = 120;
-// scena dla doktora modeli (python3 tools/doctor.py --scene labs/mechanics.html): każdy model maszyny osobno — śruby,
+// scena dla doktora modeli (node tools/doctor.mjs --scene labs/mechanics.html): każdy model maszyny osobno — śruby,
 // stopy, urządzenia, kable pominięte (wchodzą w dławiki z założenia); doktor sprawdza, czy modele nie wchodzą jeden w drugi
 window.LabScene = {
   prepare: async () => { setMode('machine'); applyAngles(); elecG.visible = true; reg.group.visible = true; scene.updateMatrixWorld(true); },   // położenia z kinematyki (dokładne fazy zazębień)

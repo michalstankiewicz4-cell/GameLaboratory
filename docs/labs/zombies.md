@@ -55,7 +55,7 @@ and a README into one ZIP (`js/render/pixel/zip.js`, stored).
 
 ## Check
 
-`py tools/pixel-check.py` renders a zombie both ways at 256 px (hard alpha, feet on the line), checks the sheet
+`node tools/pixel-check.mjs` renders a zombie both ways at 256 px (hard alpha, feet on the line), checks the sheet
 layout against Unity's rects and the ZIP signature.
 
 ## Known limits / next

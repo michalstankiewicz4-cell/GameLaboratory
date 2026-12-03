@@ -97,11 +97,11 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
 | Kontrola kitów | `tools/kitcheck.html` | sprawdza modele kitów Space z wzorcem `tools/kitcheck.golden.json`, potem otwiera każde laboratorium z katalogu (`ui/data/catalog.js`; `?labs=a.html,b.html` — tylko te) i zbiera błędy; bez laboratoriów do otwarcia — FAIL |
 | Budynki z OpenStreetMap (laboratorium miasta) | `tools/city-osm.mjs`, `.github/workflows/city-osm.yml` | [models/city.md](models/city.md), „Budynki z mapy” |
-| Sprawdzenia (przy każdym wypchnięciu) | `tools/paths.py`, `tools/sitemap.py` | [../CLAUDE.md](../CLAUDE.md), „Strona startowa” |
+| Sprawdzenia (przy każdym wypchnięciu) | `tools/paths.mjs`, `tools/sitemap.mjs` | [../CLAUDE.md](../CLAUDE.md), „Strona startowa” |
 | Kontrola jakości (przy każdym wypchnięciu, CI) | `tools/quality.mjs` — reguły z dawnych błędów (składnia modułów, gesty, klawisze, wynik zapisu, style, kolejność dziennika, katalog) i każda strona katalogu w Chromium z czystym i zepsutym zapisem; kod 2 — sprawdzenie niepełne | [tools/quality.md](tools/quality.md) |
-| Inwentaryzacja komentarzy (co jakiś czas, z przeglądem sensu) | `tools/comments.py` | [tools/comments.md](tools/comments.md) |
-| Sprawdzenia bez okna (Playwright) | `tools/doctor.py` (doktor modeli z wzorcem), `tools/lab-check.py` (laboratoria modeli, zrzuty do `tools/out/`), `tools/pixel-check.py` (Pixel Studio) | opis w nagłówku każdego skryptu |
-| Dane laboratoriów obrazów i języka | `tools/img/build-*.py` (→ `data/img/`, `data/img-color/`), `tools/lang/build-wasm.js` + `matmul.wat` (→ `js/labs/lang/wasm.js`) | opis w nagłówku każdego skryptu |
+| Inwentaryzacja komentarzy (co jakiś czas, z przeglądem sensu) | `tools/comments.mjs` | [tools/comments.md](tools/comments.md) |
+| Sprawdzenia bez okna (Playwright dla Node; serwer plików i Chromium — `tools/shared/headless.mjs`) | `tools/doctor.mjs` (doktor modeli z wzorcem), `tools/lab-check.mjs` (laboratoria modeli, zrzuty do `tools/out/`), `tools/pixel-check.mjs` (Pixel Studio) | opis w nagłówku każdego skryptu |
+| Dane laboratoriów obrazów i języka | `tools/img/build-*.py` (→ `data/img/`, `data/img-color/`; zostają w Pythonie: dekodowanie JPEG, skalowanie i palety z numpy i Pillow — w JS potrzebne byłyby pakiety npm), `tools/lang/build-wasm.js` + `matmul.wat` (→ `js/labs/lang/wasm.js`) | opis w nagłówku każdego skryptu |
 
 ## Przewodniki
 

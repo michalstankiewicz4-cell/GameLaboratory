@@ -36,7 +36,7 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/houses.js` | budynki z części HouseKit (każda część osobną siatką, jak przed zniszczeniem; `ground: 0`) |
 | `tools/doctor/sources/test-bench.js` | stanowisko testowe: model z jednym błędem na każdy test (i przypadkami, których test nie może zgłosić); `test/ground` — grunt w `zfight`; `test/glass` — szkło bez zapisu głębi w `zfight` i `hidden` |
 | `tools/doctor/sources/common.js` | wspólne: koszt rysowania (trójkąty, wywołania, materiały) |
-| `tools/doctor.py` | doktor bez okna (Playwright): porównuje z `tools/doctor.golden.json` |
+| `tools/doctor.mjs` | doktor bez okna (Playwright): porównuje z `tools/doctor.golden.json` |
 
 **`pierce`** działa, gdy źródło poda zderzacze modelu: `opts.colliders` — prostopadłościany `{ at, half, rot?, name? }`
 w układzie modelu (złomowisko: `colliders()` maszyn i otoczenia, `colliderBoxes` z `js/behaviors/land/machines/statics.js`).
@@ -96,7 +96,7 @@ wierzchołkami w górze wyglądają dla testu jak maszty) — opis błędu: `AI_
 bryle innego modelu i zostaje w niej po przesunięciu o `clashDepth` w ±x, ±y, ±z — styk powierzchni i pasowanie (wał
 w otworze) nie są kolizją. Wynik podaje głębokość (≥ …) i miejsce. Pasowanie zamierzone: `userData.doctorOk = 'clash'`
 na części (trzpień śruby w otworze gwintowanym); para modeli zamierzona — `opts.clashOk(a, b)`. Strona z całą sceną:
-`python3 tools/doctor.py --scene <strona>` — strona wystawia `window.LabScene = { prepare?() (async), root(),
+`node tools/doctor.mjs --scene <strona>` — strona wystawia `window.LabScene = { prepare?() (async), root(),
 components() → [Object3D], clashOk?(a, b) }` (laboratorium mechaniki: wszystkie modele maszyny, śruby, krzyżaki,
 regulator i urządzenia instalacji). Przy okazji w MechKit: faza wyciągnięć do środka (`bevelOffset = −bevelSize` —
 obrys i otwory nominalne), faza ograniczona do 0,3 średniego odcinka obrysu (drobne zęby).
@@ -132,8 +132,8 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
 ## Użycie
 
 - Strona: `tools/doctor.html` bada jeden model naraz — ten, z którym się otwiera (`?model=sea/lab/blyskawica`, bez tego pierwszy z listy), a każdy następny, gdy się go wybierze; „Examine all” (albo `?all=1`) bada całą listę. `window.doctorReport` — wyniki jako dane.
-- Bez okna: `python3 tools/doctor.py` (porównanie z wzorcem), `--update` (nowy wzorzec), `--shots` (zrzuty).
-  Jedna rodzina: `python3 tools/doctor.py rocks/` (modele, których id zaczyna się od podanego; porównanie z ich częścią
+- Bez okna: `node tools/doctor.mjs` (porównanie z wzorcem), `--update` (nowy wzorzec), `--shots` (zrzuty).
+  Jedna rodzina: `node tools/doctor.mjs rocks/` (modele, których id zaczyna się od podanego; porównanie z ich częścią
   wzorca, `--update` przepisuje tylko ją; strona: `tools/doctor.html?only=rocks/`). Filtr bez żadnego modelu — błąd.
 - Strona ładuje kity Space przez `js/core/three-global.js` — w grafice Battle, jak laboratoria (od 0.12.0;
   wcześniej w trybie legacy r128). Na wyniki doktora nie ma to wpływu.
@@ -153,7 +153,7 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
 - **2026-11-26 (v1.6.0)** — z Tornado.io (doktor był tam kopią i dostał ogólne ulepszenia): `opts.ground` (grunt pod
   modelem w `seethrough` i `facing`), części powielane łączą w `floating`, `facing` zaczyna promienie najwyżej 1 cm od
   ściany (było 0,2 % modelu — na 40-metrowej ulicy 8 cm, więcej niż krawężnik); filtr rodziny
-  `python3 tools/doctor.py rocks/` (`?only=`).
+  `node tools/doctor.mjs rocks/` (`?only=`).
 - **2026-11-26 (v1.5.1)** — `seethrough` przelicza normalną ściany macierzą normalną (odwrotną transponowaną),
   a nie samą macierzą świata: przy nierównej skali osi macierz przechyla normalną z jej ściany, więc ściana widziana
   z przodu mogła wyjść jako widziana od tyłu (fałszywa dziura). Stanowisko testowe ma zamkniętą bryłę rozciągniętą

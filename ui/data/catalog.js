@@ -4,8 +4,8 @@
    A classic script, before ui/shell/menubar.js (and the start page). Read by the
    menu bar (lists, names, Help → this lab's notes, Options → reset saved
    settings), the start page (tiles: picture, description, phrases for the
-   filter) and tools/sitemap.py (sitemap.xml). A new lab: one entry here and
-   its version in ui/data/versions.js (then python3 tools/sitemap.py).
+   filter) and tools/sitemap.mjs (sitemap.xml). A new lab: one entry here and
+   its version in ui/data/versions.js (then node tools/sitemap.mjs).
    Fields: file, name / namePl, doc, page (another page of a lab — the lab's
    file: no entry of its own in the lists), desc / descPl, kind ("lab" | "tool"), kit,
    phrases (Polish; their English in phraseEn — a new phrase needs both),
@@ -17,7 +17,7 @@
    ui/style/tokens.css --cat-<id>). The labs are listed in category order (the menu and the start page follow it).
    "scenes" — the scene editor's ready scenes (editor/js/scenes/scenes.js, the same ids): the menu bar's SCENES and the
    start page's scene cards open editor/index.html?scene=<id>; img — the card's picture.
-   The JSON between the markers is read by tools/sitemap.py — keep it JSON.
+   The JSON between the markers is read by tools/sitemap.mjs — keep it JSON.
    ======================================================================= */
 window.GameLabCatalog =
 /*JSON*/{

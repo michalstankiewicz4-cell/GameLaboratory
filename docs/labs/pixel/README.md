@@ -68,7 +68,7 @@ exported — reduce the palette first; it is not saved over the last good save e
   pixel-perfect, majority downsampling, canvas helpers, sprite sheet.
 - `js/render/pixel/gif.js` — GIF89a encoder (LZW, global table with index 0 transparent, disposal 2, NETSCAPE loop).
 - `js/render/pixel/render3d.js`, `generators.js`, `doctor.js`, `sprites.js`, `app.js` — as above.
-- `tools/pixel-check.py` — headless check: every subject, generator, palette and sample at several sizes (opaque
+- `tools/pixel-check.mjs` — headless check: every subject, generator, palette and sample at several sizes (opaque
   pixels, no half-transparent ones, colour count, a Doctor report), GIF/PNG signatures and downloads, a pencil stroke,
   undo, the text round trip, Doctor fixes; screenshots `tools/out/pixel-*.png`.
 

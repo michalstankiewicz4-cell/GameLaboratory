@@ -147,7 +147,7 @@ stays the default.
 
 ## Check
 
-`py tools/lab-check.py` loads the page, goes through every weather (rain and fog included), every look preset, the split compare and every
+`node tools/lab-check.mjs` loads the page, goes through every weather (rain and fog included), every look preset, the split compare and every
 camera, and screenshots `tools/out/lab-look.png`. Performance on a real GPU has not been measured yet ("Measure the
 cost of each effect" in the lab does it on the user's machine).
 

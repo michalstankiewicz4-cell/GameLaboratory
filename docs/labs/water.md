@@ -64,7 +64,7 @@ ship, not to the water's history).
 whitecap coverage from Monahan & O'Muircheartaigh (1980): W = 3.84·10⁻⁶·U^3.41. The fold is close to normal with
 σ² = Σ(Q·k·A)²/2, so the threshold is set at the quantile that makes 42 % of W actively breaking (the rest is
 residual); the residual starts dense enough to stay over half opaque for 3.6 s, whatever its life, and then turns to
-lace. `tools/lab-check.py` measures the coverage (texels with foam over half opaque, after 40 s) and fails outside
+lace. `tools/lab-check.mjs` measures the coverage (texels with foam over half opaque, after 40 s) and fails outside
 ±35 % of Monahan.
 
 | Sea (Hs) | Wind U | Monahan | Measured | Actively breaking |

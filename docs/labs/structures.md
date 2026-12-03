@@ -61,6 +61,6 @@ furnace): the melt pours down the trough into the moulds and sets into ingots, w
 
 ## Check
 
-`py tools/lab-check.py` builds every quay and breakwater type (units placed, heights baked, Błyskawica moored),
+`node tools/lab-check.mjs` builds every quay and breakwater type (units placed, heights baked, Błyskawica moored),
 builds the rig, floats it and jacks it up again (legs on the seabed, hull at the air gap),
 skids the cantilever, goes through the cameras and screenshots `tools/out/lab-structures.png`.

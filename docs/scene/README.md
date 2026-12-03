@@ -75,7 +75,13 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
   wersję daleką (`detail: 0.5`: mniej odcinków w kitach z `detail`, LOD 1 w JunkKit): świat edytora przełącza ją
   z odległości (próg z wielkości modelu × jakość silnika, [`../guides/rendering.md`](../guides/rendering.md), „Poziom
   jakości silnika”). Mają ją okręty, budowle, rośliny, statki kosmiczne, roboty morskie, łaziki, moduły bazy, ciała
-  niebieskie, ludzie i stwory, złomowisko.
+  niebieskie, ludzie i stwory, złomowisko. `lodMin` — najmniejsza odległość przełączania [m] (domyślnie 40; przedmioty
+  złomowiska — 14 m, jak w grze Złomowisko). `instanced: true` — obiekty prefabrykatu są kopiami jednego modelu ze wspólną
+  geometrią i materiałami (prefabrykat buduje model raz na poziom szczegółów, `dispose` — brak), a świat rysuje każdą
+  parę (geometria, materiał) wszystkich obiektów jednym `InstancedMesh` (`js/engine/instancing.js`): siatki obiektu
+  zostają w drzewie, ukryte — zachowania, wskazywanie myszą i obrysy działają jak zwykle, a siatka z innym materiałem
+  (pole `materials`, żarzenie) albo inną geometrią (zgniecenie DeformKit) rysuje się sama. Mają to przedmioty złomowiska
+  (sterty sceny „Złomowisko”: 360 przedmiotów w kilkudziesięciu wywołaniach rysowania zamiast prawie dwóch tysięcy).
 - Rośliny: `plants/<gatunek>` (PlantKit, `SPECIES`) — jedna roślina gatunku (ziarno 1, wielkość 1) albo zapisana w
   laboratorium roślin (pole `asset`, zasób `plant`: gatunek, ziarno, wielkość, szczegółowość, pora roku), `tick` przesuwa czas
   wiatru; jaskinia: `caves/cave` (CaveKit, `CAVE_DEFAULTS` albo zapisana jaskinia — pole `asset`, zasób `cave`; budowa ok.

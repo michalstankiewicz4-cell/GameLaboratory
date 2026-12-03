@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.69.1 — 2026-12-03
+
+### Poprawki
+- Scena „Złomowisko” lżejsza: przedmioty rysowane instancjami (`js/engine/instancing.js`) i z wersją daleką od 14 m —
+  wywołania rysowania wg lekarza sceny 202 zamiast 2113.
+- `window.__editor.store` (testy).
+
 ## 0.69.0 — 2026-12-02
 
 ### Nowe

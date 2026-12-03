@@ -32,7 +32,7 @@ function probit(p) {
 }
 // The breaking threshold for a wave set: the fold Σ Q·k·A·sin θ is close to normal with σ² = Σ (Q·k·A)²/2, so the
 // share of the sea above a threshold of t·σ is known; t is chosen so the actively breaking share is ACTIVE of the
-// Monahan coverage (the rest is residual foam). BREAK_GAIN is calibrated by tools/lab-check.py (whitecap test).
+// Monahan coverage (the rest is residual foam). BREAK_GAIN is calibrated by tools/lab-check.mjs (whitecap test).
 export const ACTIVE = 0.42, BREAK_GAIN = 0.85, RESIDUAL_T = 3.6;
 export function breaking(waves, Hs, crest = 0.55) {
   const sig = Math.sqrt(waves.reduce((t, w) => t + (w.Q * w.k * w.A) ** 2 / 2, 0)) || 1e-6;

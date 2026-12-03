@@ -48,7 +48,7 @@ same in both themes.
 |---|---|
 | `versions.js` | the program's and every lab's version (`app`, `labs`); fills every `data-lab-version` |
 | `keys.js` | keyboard shortcuts of every page (sections of `[key, EN, PL]`; the scene editor's player keys from the player's settings, `js/core/settings.js`); HELP → Keyboard shortcuts — a new shortcut in a page's code is an entry here |
-| `catalog.js` | every lab and tool: names (EN/PL), docs, descriptions, phrases, saved settings, tile pictures, group (`group`: labs that belong together — one glow, one switch) and category (`cat`, names in `cats`: a coloured dot and heading in the Tools menu, a coloured edge, chip, tooltip and highlight on the tile); the labs stand in category order; read by the menu bar, the start page and `tools/sitemap.py` |
+| `catalog.js` | every lab and tool: names (EN/PL), docs, descriptions, phrases, saved settings, tile pictures, group (`group`: labs that belong together — one glow, one switch) and category (`cat`, names in `cats`: a coloured dot and heading in the Tools menu, a coloured edge, chip, tooltip and highlight on the tile); the labs stand in category order; read by the menu bar, the start page and `tools/sitemap.mjs` |
 
 ## A page
 

@@ -21,7 +21,7 @@ repozytorium — [`../../CLAUDE.md`](../../CLAUDE.md); mapa wszystkich dokument�
    (`asset`, `sound`, `env.sea`, `env.ui`…). Zasoby żyją w tej przeglądarce (`localStorage["gameLab.assets.v1"]`);
    inna karta widzi zapis od razu.
 5. **Sprawdź wynik:** w scenie `{ "cmd": "check" }` (lekarz sceny: złe środowisko, zachodzenie, brakujące zasoby, koszt —
-   z poleceniami poprawek); model z kodu — doktor modeli (`tools/doctor.html`, `python3 tools/doctor.py`); obraz — zrzut
+   z poleceniami poprawek); model z kodu — doktor modeli (`tools/doctor.html`, `node tools/doctor.mjs`); obraz — zrzut
    ekranu (klawisz **H** chowa okna).
 6. **Zagraj:** `{ "cmd": "play" }` uruchamia zachowania (fizyka środowisk), dźwięk i UI gry; `{ "cmd": "stop" }` wraca do
    edycji (dane sceny się nie zmieniają).

@@ -127,7 +127,7 @@ and stops at a barrier. Click the chart to move the ship (if the water there is 
 
 ## Check
 
-`py tools/lab-check.py` checks the land lab: plains stay below 80 m and still roll, the desert keeps its plateaus, zones
+`node tools/lab-check.mjs` checks the land lab: plains stay below 80 m and still roll, the desert keeps its plateaus, zones
 hold all three biomes; every water-body layout builds with its body present, weights summing to 1
 and changing by less than 0.12 per texel, the river carries a current with small waves, and the mixed map has rivers,
 lakes and ice; then the wrap seam is no rougher than the inside of the map, the land share

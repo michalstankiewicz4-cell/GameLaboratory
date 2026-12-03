@@ -19,6 +19,7 @@ import { buildCave } from '../models/caves/cavekit.js';
 import { setNight } from '../models/city/citykit.js';
 import { disposeObject } from '../render/dispose.js';
 import { colliderBoxes } from '../behaviors/land/machines/statics.js';
+import { createInstancing } from './instancing.js';
 
 export { LIGHTS };
 const D2R = Math.PI / 180;
@@ -38,6 +39,7 @@ export function createWorld(container, store, onWarn) {
   const stage = createStage(renderer, scene);
   const root = new THREE.Group(); root.name = 'scene objects'; scene.add(root);
   const built = new Map();                                   // id obiektu → { prefab, root, kit, dispose, size }
+  const inst = createInstancing(scene);                      // prefabrykaty z instanced: jednakowe modele instancjami
 
   // kity ze Space ładują się dopiero, gdy są potrzebne: model czeka, a po załadowaniu świat dobudowuje brakujące
   const later = () => loadSpace().then(() => { syncObjects(); syncEnv(); if (world.afterAsync) world.afterAsync(); })
@@ -70,8 +72,9 @@ export function createWorld(container, store, onWarn) {
     const parts = solidParts(b.kit, g);              // części bryły z zderzaczy modelu (ogrodzenie, platforma…) — lekarz sceny
     g.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
     built.set(o.id, { prefab: o.prefab, key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
-      near: b.root, far: null, farB: null, lod: !!p.lod, showFar: false,
+      near: b.root, far: null, farB: null, lod: !!p.lod, lodMin: p.lodMin || 40, inst: !!p.instanced, showFar: false,
       local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, parts, cost: costOf(g) });
+    if (p.instanced) inst.add(b.root);
     root.add(g);
     wireShots(o, b.kit);
     if (b.kit && 'onSound' in b.kit) b.kit.onSound = (e) => { if (world.onSound) world.onSound(o, e); };   // dźwięki modelu (drzwi, podwozie…)
@@ -95,15 +98,16 @@ export function createWorld(container, store, onWarn) {
     let builds = 1; camP.copy(camera.position);
     built.forEach((r, id) => {
       if (!r.lod) return;
-      const T = Math.max(40, r.size * 6) * QUALITY.lodBias, d = camP.distanceTo(r.root.position) / Math.max(1e-3, r.root.scale.x);
+      const T = Math.max(r.lodMin, r.size * 6) * QUALITY.lodBias, d = camP.distanceTo(r.root.position) / Math.max(1e-3, r.root.scale.x);
       const want = !(r.driven && !r.lodFree) && (r.showFar ? d > T * 0.9 : d > T * 1.1);   // lodFree: zachowanie nie rusza części modelu
       if (want === r.showFar) return;
       if (want && !r.far) {
-        if (!builds) return; builds--;
+        if (!builds && !r.inst) return; if (!r.inst) builds--;   // kopia wspólnego modelu (instancje) nic nie kosztuje
         const o = store.scene.objects.find((x) => x.id === id), p = o && prefab(o.prefab); if (!p) { r.lod = false; return; }
         try { r.farB = p.build({ asset: assetData(o), detail: 0.5 }); applyMaterials(r.farB.root, r.farB.kit, o.materials); } catch { r.lod = false; return; }
         r.far = r.farB.root; r.far.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
         r.root.add(r.far);
+        if (r.inst) inst.add(r.far);
       }
       r.showFar = want; r.near.visible = !want; if (r.far) r.far.visible = want;
     });
@@ -111,6 +115,7 @@ export function createWorld(container, store, onWarn) {
   function drop(id) {
     const r = built.get(id); if (!r) return;
     if (r.dmg) r.dmg.dispose();
+    if (r.inst) { inst.remove(r.near); if (r.far) inst.remove(r.far); }
     if (r.farB && r.farB.dispose) { try { r.farB.dispose(); } catch { /* bez zwalniania */ } }
     root.remove(r.root); if (r.dispose) { try { r.dispose(); } catch { /* bez zwalniania */ } }
     built.delete(id);
@@ -284,6 +289,7 @@ export function createWorld(container, store, onWarn) {
     fxAcc += dt; let fxN = 0;
     while (fxAcc >= FX_STEP && fxN < 6) { fxLib.step(camera); built.forEach((r) => r.dmg && r.dmg.step()); dmgFx.step(); fxAcc -= FX_STEP; fxN++; }
     if (fxN === 6) fxAcc = 0;
+    inst.update();   // macierze świata i instancje (po zachowaniach i LOD, przed rysowaniem)
     if (window.LabPerf) window.LabPerf.begin(renderer);   // okno Wydajność i dolny pasek (edytor)
     if (fxLib.lensing) fxLib.render(renderer, scene, camera, (target) => look.render(scene, camera, target)); else look.render(scene, camera);
     if (window.LabPerf) window.LabPerf.end(renderer);
@@ -308,7 +314,14 @@ export function createWorld(container, store, onWarn) {
     boxOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.local ? worldBox(r.local, o) : null; },
     // obrysy części bryły (model z opisem zderzaczy) w świecie | null — model bez opisu porównuje się całym obrysem
     partsOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.parts ? r.parts.map((l) => worldBox(l, o)) : null; },
-    costOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab ? r.cost : null; },
+    // model rysowany instancjami: trójkąty jak zawsze, wywołania rysowania — raz na model (liczy je pierwszy obiekt prefabrykatu)
+    costOf: (o) => {
+      const r = built.get(o.id); if (!r || r.prefab !== o.prefab) return null;
+      if (!r.inst) return r.cost;
+      let first = null; for (const x of built.values()) if (x.prefab === r.prefab) { first = x; break; }
+      return { tris: r.cost.tris, draws: first === r ? inst.keys(r.near).size : 0 };
+    },
+    instances: () => inst.stats(),   // { objects, draws, instances } — rysowanie instancjami (okno Wydajność, testy)
     size: (id) => (built.get(id) || {}).size || 10,
     start(beforeFrame) { before = beforeFrame; raf = requestAnimationFrame((t) => { last = t; frame(t); }); },
     // koniec świata na stronie (game.dispose()): pętla klatek staje, słuchacze rozmiaru odpięte, modele, otoczenie
@@ -320,7 +333,7 @@ export function createWorld(container, store, onWarn) {
       for (const id of [...built.keys()]) drop(id);
       if (caveTerrain) { scene.remove(caveTerrain.group); caveTerrain.dispose(); caveTerrain = null; }
       if (skyBody) { scene.remove(skyBody.group); window.BodyKit.disposeBody(skyBody); skyBody = null; }
-      fxLib.dispose();
+      fxLib.dispose(); inst.dispose();
       disposeObject(scene, { textures: true });   // otoczenie sceny bazowej: niebo, morze, teren, roślinność
       renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     },

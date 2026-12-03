@@ -68,7 +68,9 @@ export const FAMILIES = {
 
 const P = [];
 // extra: needs ('space' — kity ze Space), shoots (strzela: efekt strzału w polu „shot” obiektu), assetKind (rodzaj zasobu, który obiekt może wskazać polem „asset”; build({ asset })),
-//   lod (model ma wersję daleką: build({ detail: 0,5 }) — mniej odcinków, LOD 1 kitu; świat przełącza z odległości)
+//   lod (model ma wersję daleką: build({ detail: 0,5 }) — mniej odcinków, LOD 1 kitu; świat przełącza z odległości),
+//   lodMin (najmniejsza odległość przełączania [m], domyślnie 40), instanced (obiekty to kopie jednego modelu ze wspólną
+//   geometrią — świat rysuje je instancjami, js/engine/instancing.js)
 const add = (id, label, family, surface, lab, build, extra) => P.push({ id, label, family, surface, lab, build, ...extra });
 const det = (o) => (o && o.detail) || 1;   // szczegółowość: 1 — blisko, 0,5 — wersja daleka (LOD)
 const LOD = { lod: true };
@@ -211,13 +213,24 @@ function buildLife(id, d = 1) {
 const JUNK_MODS = await Promise.all(JUNK.map((m) => m.load()));
 let junkTex = null;
 const JUNK_LAB = { items: 'labs/items.html?item=', machines: 'labs/structures.html?structure=junk:', world: 'labs/structures.html?structure=junk:', vehicle: 'labs/vehicles-land.html' };
+// Przedmioty (sterty po kilkaset sztuk): model budowany raz na poziom szczegółów, obiekty dostają kopie ze wspólną
+// geometrią i materiałami, a świat rysuje je instancjami (instanced: js/engine/instancing.js); wersja daleka już od 14 m
+// (lodMin — jak w grze Złomowisko), geometrii wspólnej obiekt nie zwalnia
+const JUNK_TPL = new Map();
+function junkModel(i, lod) {
+  if (JUNK[i].group !== 'items') return JUNK_MODS[i].build(lod);
+  const k = i + '|' + lod; let t = JUNK_TPL.get(k);
+  if (!t) JUNK_TPL.set(k, t = JUNK_MODS[i].build(lod));
+  return t.clone();
+}
+const JUNK_ITEM = { ...LOD, instanced: true, lodMin: 14 };
 JUNK.forEach((m, i) => add('junkyard/' + m.id, m.name, 'junkyard', 'land', JUNK_LAB[m.group] + (m.group === 'vehicle' ? '' : m.id), (o) => {
-  const model = JUNK_MODS[i].build(det(o) < 0.75 ? 1 : 0), root = new THREE.Group();   // wersja daleka — LOD 1 modelu
+  const model = junkModel(i, det(o) < 0.75 ? 1 : 0), root = new THREE.Group();   // wersja daleka — LOD 1 modelu
   if (typeof document !== 'undefined') (junkTex || (junkTex = import('../models/junkyard/textures.js'))).then((t) => t.applyTextures());
   model.updateMatrixWorld(true); model.position.y -= new THREE.Box3().setFromObject(model).min.y; root.add(model);
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { root, kit: { info: JUNK_MODS[i].info, mod: JUNK_MODS[i], model, id: m.id, group: m.group }, dispose: () => model.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }) };
-}, LOD));
+  return { root, kit: { info: JUNK_MODS[i].info, mod: JUNK_MODS[i], model, id: m.id, group: m.group }, dispose: m.group === 'items' ? null : () => model.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }) };
+}, m.group === 'items' ? JUNK_ITEM : LOD));
 
 // budynki miasta (CityKit, laboratorium miasta): rodzaj z gotowym opisem albo budynek zapisany w laboratorium (zasób
 // „building”, pole „asset”); z bliska siatka, z daleka (detail 0,5) płaskie ściany z wypaloną fasadą i paralaksą;

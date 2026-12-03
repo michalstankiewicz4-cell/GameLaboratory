@@ -1,4 +1,4 @@
-# Checks on every push: JavaScript syntax and the files the pages load (tools/paths.py) — quick; the quality check
+# Checks on every push: JavaScript syntax and the files the pages load (tools/paths.mjs) — quick; the quality check
 # (tools/quality.mjs: rules from past bugs, every catalog page in Chromium with clean and broken saved state) — its own job.
 name: Check
 
@@ -29,9 +29,9 @@ jobs:
           done < <(git ls-files '*.js' '*.mjs' ':!vendor/**')
           exit $fail
       - name: Paths
-        run: python3 tools/paths.py --strict
+        run: node tools/paths.mjs --strict
       - name: Sitemap
-        run: python3 tools/sitemap.py --check
+        run: node tools/sitemap.mjs --check
 
   quality:
     runs-on: ubuntu-latest

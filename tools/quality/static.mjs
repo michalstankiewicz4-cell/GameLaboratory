@@ -127,7 +127,7 @@ export function runRules(root, files) {
   return out;
 }
 
-// (próbki z kodem stron i importami są sklejane z kawałków — tools/paths.py nie bierze ich za prawdziwe ścieżki)
+// (próbki z kodem stron i importami są sklejane z kawałków — tools/paths.mjs nie bierze ich za prawdziwe ścieżki)
 // samosprawdzenie reguł na próbkach → lista niepowodzeń (pusta — reguły działają)
 export function selfTest() {
   const fails = [];

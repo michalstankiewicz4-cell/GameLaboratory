@@ -3,6 +3,32 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.146.0 · edytor 0.69.1 — 2026-12-03 (instancje, narzędzia w JS)
+
+### Nowe
+- **Jednakowe modele sceny rysowane instancjami** (`js/engine/instancing.js`, jak przedmioty w grze Złomowisko):
+  prefabrykat z `instanced: true` daje obiektom kopie jednego modelu ze wspólną geometrią i materiałami, a świat rysuje
+  każdą parę (geometria, materiał) wszystkich obiektów jednym `InstancedMesh`, z cieniami. Obiekt zostaje sobą (jego
+  siatki są w drzewie, ukryte): zachowania, wskazywanie myszą i obrysy działają jak dotąd; siatka z innym materiałem
+  (pole `materials`, żarzenie w piecu) albo inną geometrią (zgniecenie) rysuje się sama, a po powrocie — znowu
+  instancją. Mają to przedmioty złomowiska: scena „Złomowisko” — wywołania rysowania wg lekarza sceny 202 zamiast
+  2113 (budżet 1500); sterty w kilkudziesięciu wywołaniach.
+- Prefabrykat może podać najmniejszą odległość wersji dalekiej (`lodMin`, domyślnie 40 m): przedmioty złomowiska —
+  14 m, jak w grze; trójkąty, które karta naprawdę rysuje w widoku startowym sceny „Złomowisko”: ok. 2,5 mln z cieniami
+  (lekarz sceny liczy nadal wszystko z bliska — 6,86 mln — i to zgłasza).
+- **Narzędzia z Pythona przeniesione na JavaScript** (decyzja właściciela z analizy przeglądu GPT): `tools/paths.mjs`,
+  `tools/sitemap.mjs`, `tools/doctor.mjs`, `tools/lab-check.mjs`, `tools/pixel-check.mjs`, `tools/comments.mjs`; wspólny
+  serwer plików i Chromium — `tools/shared/headless.mjs` (też kontrola jakości). CI bez Pythona. Te same wyniki co
+  dotąd (ścieżki, mapa strony i komentarze — porównane wiersz po wierszu; wzorzec doktora zapisuje się bajt w bajt
+  tak samo). W Pythonie zostają tylko `tools/img/build-*.py` (dane laboratorium obrazów: numpy i Pillow).
+
+### Poprawki
+- Sprawdzenie laboratoriów (`lab-check`) i Pixel Studio (`pixel-check`) nadążają za stroną: kafelek okrętów to
+  `vehicles-water`, transformator jest w sekcji Narzędzia, liczby modelu w oknie Wydajność, Three.js z
+  `vendor/three/three.module.js`, okna Pixel Studio w panelach i szufladzie (wcześniej oba skrypty kończyły się błędem
+  na nieaktualnych odwołaniach); przyciski klika przez DOM (bywają w zwiniętym oknie albo w innej zakładce panelu),
+  `lab-check --only=look,land,…` — tylko wybrane części.
+
 ## Program 0.145.0 · edytor 0.69.0 — 2026-12-02 (scena „Złomowisko”)
 
 ### Nowe
