@@ -42,7 +42,7 @@ export function createWorld(container, store, onWarn) {
   const inst = createInstancing(scene);                      // prefabrykaty z instanced: jednakowe modele instancjami
 
   // kity ze Space ładują się dopiero, gdy są potrzebne: model czeka, a po załadowaniu świat dobudowuje brakujące
-  const later = () => loadSpace().then(() => { syncObjects(); syncEnv(); if (world.afterAsync) world.afterAsync(); })
+  const later = () => loadSpace().then(() => { if (!alive) return; syncObjects(); syncEnv(); if (world.afterAsync) world.afterAsync(); })   // świat zwolniony w trakcie — nic
     .catch((e) => { if (window.LabLog) window.LabLog.add('error', 'Space kits: ' + e.message); });
   // części bryły modelu z jego zderzaczy (colliders() — modele złomowiska): prostopadłościany zderzaczy przeniesione do
   // układu obiektu (model w prefabrykacie bywa przesunięty: spód na gruncie) i ujęte w obrysy osiowe; bez opisu — null.

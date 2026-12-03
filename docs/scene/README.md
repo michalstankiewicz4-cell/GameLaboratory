@@ -30,6 +30,8 @@ Zasada: **dane są jedynym źródłem prawdy.** Okna edytora, uchwyt, API i plik
 }
 ```
 
+- `uid` (opcjonalne): identyfikator sceny nadany przy „Nowa scena” (8 znaków `a-z0-9`) — razem z nazwą wyznacza klucz
+  zapisów gry ([`save.md`](save.md)); bez niego klucz to sama nazwa.
 - `env.surface`: `sea` | `land` | `space` | `underground` (podziemie: cała plansza to jaskinia z `env.cave` — zasób
   „cave” z laboratorium jaskiń, `""` — domyślna, `"none"` — bez jaskini: wnętrze, pomieszczenia stoją w scenie, np. pokój z kafelkami; bez nieba, morza, gruntu i słońca; `env.caveGlow` — słaba poświata, domyślnie `true`, `false` — prawdziwa ciemność; prawa lądu); `env.sky` (każda powierzchnia): `""` (domyślne) | `"day"` | `"preset:<id>"` | nazwa zasobu „niebo”; `env.light`: `afternoon` | `noon` | `dusk` | `overcast` (oświetlenia sceny bazowej
   `js/labs/shared/stage.js`); `env.look`: profil z laboratorium filtrów albo `""`; `env.sea`: zasób „morze” albo `""`.

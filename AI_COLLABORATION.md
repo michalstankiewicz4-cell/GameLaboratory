@@ -1391,6 +1391,13 @@ propozycje czekają na decyzję właściciela.
    - **Propozycja:** `normalizeSave()` sprawdza `worlds.items.list` i `gone` (tablice, wpisy z liczbami w `p`, `q`,
      `v`, `w`); złe wpisy — ostrzeżenia; `applySave()` w `try` z zatrzymaniem gry przy błędzie.
 
+**Stan (0.146.1, 2026-12-03):** wszystkie sześć naprawione na prośbę właściciela, jak w propozycjach (punkt 5 —
+identyfikator `uid` sceny z „Nowa scena”, klucz zapisów `nazwa~uid`; sceny bez `uid` — sama nazwa, jak dotąd).
+Sprawdzone w przeglądarce: dwa wczytania naraz (pierwsze `superseded`, świat i scena z drugiego), `dispose()` w trakcie
+czekania na kity Space (świat pusty, bez błędów), zły zapis przedmiotów w scenie „Złomowisko” (wczytanie bez wyjątku),
+start gry z zablokowaną pamięcią (gra działa, zapis zwraca błąd), „Graj jako gra” przy pełnej pamięci (komunikat, bez
+nowej karty); w Node — `normalizeSave`, `createSaveStore` z rzucającą pamięcią, `sceneKey`, `normalize` z `uid`.
+
 **Odrzucone (1):** brak awaryjnej drogi bez `Worker` w laboratoriach języka i obrazów (`js/labs/lang/lang.js`,
 `js/labs/img/img.js`). Strony wymagają modułów ES i WebGL — każda przeglądarka, która je ma, ma też `Worker`; zły
 adres skryptu wątku nie rzuca w konstruktorze (zdarzenie `error`), a CSP stron pozwala na wątki z tej samej domeny.

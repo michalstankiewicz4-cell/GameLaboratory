@@ -10,7 +10,7 @@
 // trial(fn) — próba na sucho (API: paczka z "dry"): zmiany w fn nikogo nie powiadamiają, nie zapisują się i nie trafiają
 // do historii, a po fn scena i wybór wracają do stanu sprzed próby. atomic(fn) — wszystko albo nic: fn() → false
 // przywraca scenę, wybór i historię sprzed fn i odświeża widok (zmiany z fn mogły już dojść do świata 3D).
-import { emptyScene, makeObject, normalize, clone, newId } from '../../../js/scene/scene-data.js';
+import { emptyScene, makeObject, normalize, clone, newId, newSceneUid } from '../../../js/scene/scene-data.js';
 
 const KEY = 'gameLab.scene.v1';
 
@@ -66,7 +66,7 @@ export function createStore(firstScene) {
     on(f) { subs.add(f); return () => subs.delete(f); },
     // cała scena (nowa albo z pliku): sprawdzona przez normalize
     load(data) { const n = normalize(data); record(null); S = n; sel = null; emit('scene'); },
-    reset(name) { record(null); S = emptyScene(name); sel = null; emit('scene'); },
+    reset(name) { record(null); S = { ...emptyScene(name), uid: newSceneUid() }; sel = null; emit('scene'); },   // nowa scena: własne zapisy gry (uid)
     select(id) { sel = id && find(id) ? id : null; emit('select'); },
     add(prefabId, name, pos) { record(null); const o = makeObject(prefabId, name, pos); S.objects.push(o); sel = o.id; emit('objects'); return o; },
     duplicate(id, name, offset) {

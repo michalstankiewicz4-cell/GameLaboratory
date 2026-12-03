@@ -2,7 +2,8 @@
 // edytor sceny i (później) API dla AI. Bez Three.js: tylko format i operacje na nim.
 //
 // {
-//   format: 'gamelab-scene', version: 1, name,
+//   format: 'gamelab-scene', version: 1, name, uid? (stały identyfikator sceny nadany przy „Nowa scena” — klucz zapisów
+//   gry obok nazwy, js/scene/save.js; brak — klucz z samej nazwy),
 //   env: { surface: 'sea' | 'land' | 'space' | 'underground', light: 'afternoon' | 'noon' | 'dusk' | 'overcast' | nazwa zasobu „weather”, look: '' | nazwa profilu,
 //          land: '' | nazwa zasobu „ląd” (teren z laboratorium lądu; '' — płaski grunt),
 //          vegetation: '' | nazwa zasobu „vegetation” (roślinność z laboratorium roślin na terenie lądu; '' — bez roślin),
@@ -38,6 +39,8 @@ export function emptyScene(name = 'New scene') {
 }
 
 let seq = 0;
+// identyfikator sceny (pole uid): 8 znaków [a-z0-9] — dwie różne sceny o tej samej nazwie mają osobne zapisy gry
+export const newSceneUid = () => (Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6)).padEnd(8, '0');
 export const newId = () => 'o' + Date.now().toString(36) + (seq++).toString(36);
 
 export function makeObject(prefab, name, pos = [0, 0, 0]) {
@@ -50,6 +53,7 @@ export function normalize(d) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory scene (format: ' + FORMAT + ').');
   if (+d.version > VERSION) throw new Error(`The scene is from a newer version of GameLaboratory (scene format ${d.version}, this one reads up to ${VERSION}).`);
   const s = emptyScene(String(d.name || 'Scene'));
+  if (typeof d.uid === 'string' && /^[a-z0-9]{1,16}$/.test(d.uid)) s.uid = d.uid;
   // środowisko: tylko znane pola, każde swojego typu (tekst albo prawda / fałsz); powierzchnia — jedna ze znanych
   const env = d.env && typeof d.env === 'object' ? d.env : {};
   for (const [k, def] of Object.entries(s.env)) {

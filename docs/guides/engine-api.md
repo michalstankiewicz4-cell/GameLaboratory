@@ -20,7 +20,7 @@ game.stop();                     // modele wracają na miejsca z danych
 
 | Pole / funkcja | Co to |
 |---|---|
-| `load(data)` | wczytuje scenę (sprawdzoną przez `normalize`, rzuca błąd, gdy to nie scena), buduje modele i otoczenie, kadruje kamerę |
+| `load(data)` | wczytuje scenę (sprawdzoną przez `normalize`, rzuca błąd, gdy to nie scena), buduje modele i otoczenie, kadruje kamerę. Wczytania naraz: wygrywa ostatnie — wcześniejsze, które jeszcze czekało na kity Space, kończy się błędem z `superseded: true` i nie zmienia świata; po `dispose()` w trakcie — błąd i świat nietknięty |
 | `start()`, `stop()`, `toggle()`, `playing` | gra: zachowania z `js/scene/behaviors.js` ruszają modele; gracz steruje klawiszami czynności (`js/engine/input.js`); kamera jedzie za graczem, a przy zachowaniu z `firstPerson` (chodzenie) jest w jego oczach — mysz rozgląda się (kliknięcie widoku łapie wskaźnik) |
 | `control(id)` | obiekt, którym steruje gracz (przed `start`) |
 | `act(id, akcja, on)` | akcja modelu w grze → zdarzenie `action` na szynie |

@@ -189,11 +189,20 @@ export function createPlay(store, world, controls, actions, events) {
       setPhase('playing');
       if (!rules) startRules(true);
     } finally { restoring = false; }
-    const warnings = applySave(S, gameState());
+    // wczytanie stanu: gra już ruszyła od nowa — błąd w środku (zapis, którego część nie pasuje) zatrzymuje ją i wraca
+    // z komunikatem, zamiast zostawić grę wczytaną w połowie
+    let warnings;
+    try {
+      warnings = applySave(S, gameState());
+      // jedna bardzo krótka klatka: zachowania ustawiają modele ze stanu z zapisu (położenie, części), światy rysują bryły
+      runs.forEach((r) => r.run.step(1e-4, {}, lastT));
+      if (items) items.sync();
+    } catch (e) {
+      stop();
+      if (window.LabLog) window.LabLog.add('error', 'Load: ' + (e && e.message));
+      return { ok: false, error: String((e && e.message) || e) };
+    }
     gameT = S.time; autoT = 0;
-    // jedna bardzo krótka klatka: zachowania ustawiają modele ze stanu z zapisu (położenie, części), światy rysują bryły
-    runs.forEach((r) => r.run.step(1e-4, {}, lastT));
-    if (items) items.sync();
     input.reset(BEHAVIORS[me.id], me.run.hud().throttle);
     last.copy(me.b.root.position);
     readSignals();

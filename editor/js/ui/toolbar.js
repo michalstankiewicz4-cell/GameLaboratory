@@ -40,8 +40,12 @@ export function createToolbar(store, controls, actions) {
   // Graj / Stop: w grze edycja (pasek, okna Scena i Właściwości) jest wyłączona
   const playBtn = $('play');
   playBtn.addEventListener('click', () => { playBtn.blur(); actions.play.toggle(); });
-  // Graj jako gra: scena z tej przeglądarki na stronie gry (play.html?saved — silnik bez edytora, js/engine/game.js)
-  $('playGame').addEventListener('click', () => { try { localStorage.setItem('gameLab.scene.v1', JSON.stringify(store.scene)); } catch { /* zablokowane */ } open('../play.html?saved', '_blank'); });
+  // Graj jako gra: scena z tej przeglądarki na stronie gry (play.html?saved — silnik bez edytora, js/engine/game.js);
+  // nieudany zapis (pełna albo zablokowana pamięć) — komunikat i bez strony gry (otworzyłaby scenę zapisaną wcześniej)
+  $('playGame').addEventListener('click', () => {
+    try { localStorage.setItem('gameLab.scene.v1', JSON.stringify(store.scene)); } catch (e) { actions.status(t('status.playGameFail', { msg: (e && e.name) || String(e) })); return; }
+    open('../play.html?saved', '_blank');
+  });
   actions.play.onChange((on) => {
     playBtn.textContent = t(on ? 'bar.stop' : 'bar.play'); playBtn.title = t(on ? 'bar.stop.tip' : 'bar.play.tip'); playBtn.classList.toggle('on', on);
     histState();

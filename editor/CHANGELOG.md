@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.69.2 — 2026-12-03
+
+### Poprawki
+- „Graj jako gra” przy nieudanym zapisie sceny w pamięci przeglądarki: komunikat zamiast otwierania poprzedniej sceny.
+- „Nowa scena” (i polecenie API `new`) daje scenie identyfikator `uid` — osobne zapisy gry scen o tej samej nazwie.
+
 ## 0.69.1 — 2026-12-03
 
 ### Poprawki

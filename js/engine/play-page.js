@@ -51,6 +51,7 @@ async function open(data, { editorHref = 'editor/index.html' } = {}) {
     msg.textContent = ''; go.textContent = t('game.start'); go.hidden = false; ready = true;
     edit.hidden = !editorHref; if (editorHref) edit.href = editorHref;
   } catch (e) {
+    if (e && e.superseded) return;   // w trakcie przyszła następna scena — kartę ustawia jej wczytanie
     title.textContent = 'GameLaboratory'; msg.textContent = t('game.bad', { error: e.message });
   }
 }

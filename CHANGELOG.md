@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.146.1 · edytor 0.69.2 · strona gry 0.1.2 — 2026-12-03 (poprawki z przeglądu Copilota)
+
+### Poprawki
+- `game.load()`: wczytania naraz — wygrywa ostatnie; wcześniejsze, które czekało na kity Space, kończy się błędem
+  `superseded` i nie zmienia świata (wcześniej strona gry pokazywała tytuł jednej sceny, a świat drugiej). Po
+  `game.dispose()` w trakcie wczytania — błąd i świat nietknięty; świat nie dobudowuje modeli po zwolnieniu (`later()`).
+- Zapis gry przy zablokowanej pamięci przeglądarki: gra startuje bez zapisów (lista slotów pusta, zapis — błąd);
+  wcześniej odczyt `localStorage` w `createSaveStore` przerywał start gry.
+- „Graj jako gra”: gdy scena nie zapisze się w pamięci przeglądarki (pełna, zablokowana) — komunikat w edytorze i bez
+  strony gry (wcześniej otwierała scenę zapisaną poprzednio).
+- Zapisy gry dwóch różnych scen o tej samej nazwie są osobne: scena z „Nowa scena” dostaje identyfikator `uid`
+  (zostaje w pliku sceny), klucz zapisów to nazwa i `~uid`; gotowe sceny i starsze pliki — klucz z nazwy, jak dotąd.
+- Wczytanie zapisu: świat przedmiotów sprawdzany w `normalizeSave()` (zły wpis odpada); błąd w trakcie odtwarzania
+  zatrzymuje grę i zwraca `{ ok: false, error }` zamiast gry wczytanej w połowie.
+
 ## Program 0.146.0 · edytor 0.69.1 — 2026-12-03 (instancje, narzędzia w JS)
 
 ### Nowe

@@ -70,8 +70,15 @@ Urządzenia ControlKit (`js/models/mech/controls.js`, lustro, monitor) mają `ap
 
 ## Gdzie i ile
 
-- W tej przeglądarce: `localStorage`, klucz `gameLab.save.<scena>.<slot>` (scena — nazwa małymi literami z myślnikami;
-  edytor i strona gry dzielą sloty sceny o tej samej nazwie).
+- W tej przeglądarce: `localStorage`, klucz `gameLab.save.<scena>.<slot>` (scena — nazwa małymi literami z myślnikami,
+  a gdy scena ma identyfikator `uid` — także `~<uid>`; edytor i strona gry dzielą sloty tej samej sceny). `uid` dostaje
+  scena z „Nowa scena” (edytor, polecenie API `new`) i zostaje w pliku sceny — dwie różne sceny o tej samej nazwie nie
+  dzielą zapisów. Sceny bez `uid` (gotowe sceny, starsze pliki) — klucz z samej nazwy, jak dotąd.
+- Zablokowana pamięć przeglądarki (ciasteczka i dane stron wyłączone): gra działa bez zapisów — lista slotów pusta,
+  zapis zwraca błąd.
+- Wczytanie: świat przedmiotów z zapisu jest sprawdzany (`normalizeSave`: wpisy z liczbami położenia, obrotu
+  i prędkości; zły wpis odpada); błąd w trakcie odtwarzania zatrzymuje grę i zwraca `{ ok: false, error }` — gra nie
+  zostaje wczytana w połowie.
 - Sloty: `auto` (zapis automatyczny), `quick` (szybki zapis, F5) i `1`…`n` (gracz; n z ustawień sceny).
 - Plik: zapis z API (`{"cmd":"save","data":true}`, `game.save(slot, napis, true)`) to obiekt `gamelab-save` — można go
   zapisać do pliku i wczytać `{"cmd":"restore","data":…}` / `game.restore(zapis)`.

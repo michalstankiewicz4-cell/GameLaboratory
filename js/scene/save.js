@@ -11,7 +11,7 @@
 //
 //   normalizeSaveSettings(d) → ustawienia (z domyślnymi) albo null (domyślne — scena bez pola)
 //   saveSettingsOf(scene) → ustawienia sceny albo domyślne
-//   sceneKey(scene) → klucz sceny w magazynie (nazwa małymi literami, myślniki)
+//   sceneKey(scene) → klucz sceny w magazynie (nazwa małymi literami, myślniki; ~uid, gdy scena ma identyfikator)
 //   sceneHash(scene) → skrót danych sceny (FNV-1a, 8 znaków) — zapis z innej wersji sceny wczytuje się z ostrzeżeniem
 //   normalizeSave(d) → zapis albo błąd (to nie zapis GameLaboratory)
 //   createSaveStore(klucz, storage?) → { list(), read(slot), write(slot, zapis), remove(slot), latest() }
@@ -36,8 +36,10 @@ export function normalizeSaveSettings(d) {
 }
 export const saveSettingsOf = (scene) => (scene && scene.save) || { ...SAVE_DEFAULTS, auto: SAVE_DEFAULTS.auto.slice() };
 
-export const sceneKey = (scene) => String((scene && scene.name) || 'scene').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'scene';
+// klucz: nazwa (małe litery, myślniki) i — gdy scena go ma — jej identyfikator uid (scena z „Nowa scena”): dwie różne
+// sceny o tej samej nazwie nie dzielą slotów; scena bez uid (gotowe sceny, starsze pliki) — sama nazwa, jak dotąd
+export const sceneKey = (scene) => (String((scene && scene.name) || 'scene').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'scene') + (scene && /^[a-z0-9]{1,16}$/.test(scene.uid || '') ? '~' + scene.uid : '');
 
 export function sceneHash(scene) {
   const s = JSON.stringify(scene || {}); let h = 0x811c9dc5;
@@ -61,13 +63,31 @@ export function normalizeSave(d) {
     ...(cam ? { camera: cam } : {}),   // zła kamera w zapisie: wczytanie zostawia kamerę gry
     ...(d.rules ? { rules: obj(d.rules) } : {}),
     ...(d.weather ? { weather: obj(d.weather) } : {}),
-    objects: obj(d.objects), worlds: obj(d.worlds), ui: obj(d.ui),
+    objects: obj(d.objects), worlds: worldsOf(obj(d.worlds)), ui: obj(d.ui),
   };
+}
+// światy w zapisie: przedmioty — lista wpisów z rodzajem albo obiektem i z liczbami położenia, obrotu i prędkości
+// (zły wpis odpada), gone — teksty; reszta (zniszczenia) jak była — jej wczytanie sprawdza się samo
+function worldsOf(w) {
+  const out = { ...w };
+  if ('items' in w) {
+    const d = w.items && typeof w.items === 'object' && !Array.isArray(w.items) ? w.items : {};
+    const nums = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === 'number' && Number.isFinite(x));
+    out.items = {
+      list: (Array.isArray(d.list) ? d.list : []).filter((s) => s && typeof s === 'object' && (typeof s.o === 'string' || typeof s.kind === 'string')
+        && nums(s.p, 3) && nums(s.q, 4) && nums(s.v, 3) && nums(s.w, 3) && (s.scale == null || nums(s.scale, 3)) && (s.local == null || (nums(s.local, 3) && nums(s.qRel, 4)))),
+      gone: (Array.isArray(d.gone) ? d.gone : []).filter((x) => typeof x === 'string'),
+    };
+  }
+  return out;
 }
 
 /* ---------------- magazyn slotów ---------------- */
 const PREFIX = 'gameLab.save.';
-export function createSaveStore(key, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+// pamięć przeglądarki: zablokowana (ciasteczka i dane stron wyłączone) rzuca już przy odczycie localStorage — wtedy
+// gra działa bez zapisów (lista pusta, zapis — błąd z komunikatem)
+function browserStorage() { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } }
+export function createSaveStore(key, storage = browserStorage()) {
   const k = (slot) => PREFIX + key + '.' + slot;
   const read = (slot) => { try { const t = storage && storage.getItem(k(slot)); return t ? normalizeSave(t) : null; } catch { return null; } };
   return {
@@ -75,14 +95,17 @@ export function createSaveStore(key, storage = typeof localStorage !== 'undefine
     read,
     // zapis: true albo błąd (pełna pamięć przeglądarki — QuotaExceededError)
     write(slot, data) { if (!storage) throw new Error('no storage in this browser'); storage.setItem(k(slot), JSON.stringify({ ...data, slot: String(slot) })); return true; },
-    remove(slot) { if (storage) storage.removeItem(k(slot)); },
+    remove(slot) { try { if (storage) storage.removeItem(k(slot)); } catch { /* zablokowana pamięć */ } },
     // sloty tej sceny: [{ slot, label, savedAt, time, phase, bytes }]
     list() {
       const out = []; if (!storage) return out;
-      for (let i = 0; i < storage.length; i++) {
-        const n = storage.key(i); if (!n || !n.startsWith(PREFIX + key + '.')) continue;
-        const slot = n.slice((PREFIX + key + '.').length), t = storage.getItem(n);
-        try { const d = JSON.parse(t); out.push({ slot, label: d.label || '', savedAt: d.savedAt || '', time: +d.time || 0, phase: d.phase || 'playing', bytes: t.length }); } catch { /* uszkodzony — pomijany */ }
+      let n0 = 0; try { n0 = storage.length; } catch { return out; }
+      for (let i = 0; i < n0; i++) {
+        try {
+          const n = storage.key(i); if (!n || !n.startsWith(PREFIX + key + '.')) continue;
+          const slot = n.slice((PREFIX + key + '.').length), t = storage.getItem(n), d = JSON.parse(t);
+          if (d && typeof d === 'object') out.push({ slot, label: String(d.label || ''), savedAt: String(d.savedAt || ''), time: +d.time || 0, phase: d.phase === 'ended' ? 'ended' : 'playing', bytes: t.length });
+        } catch { /* uszkodzony albo niedostępny — pomijany */ }
       }
       return out.sort((a, b) => slotOrder(a.slot) - slotOrder(b.slot));
     },

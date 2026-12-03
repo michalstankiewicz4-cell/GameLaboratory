@@ -46,14 +46,21 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     orbit.target.copy(c); world.camera.position.copy(c).addScaledVector(dir, rad / Math.tan(world.camera.fov * D2R / 2) * 0.9);
     world.camera.position.y = Math.max(world.camera.position.y, c.y + 2);
   }
-  // wczytanie sceny: kity ze Space (statki, ciała niebieskie) ładowane najpierw, gdy scena ich potrzebuje
-  let disposed = false;
+  // wczytanie sceny: kity ze Space (statki, ciała niebieskie) ładowane najpierw, gdy scena ich potrzebuje. Wczytania
+  // mają numery: gdy w trakcie czekania na kity przyjdzie następne (upuszczony plik) albo gra zostanie zwolniona
+  // (dispose), starsze kończy się błędem „superseded” / „disposed” i nie dotyka świata — świat i tytuł są zawsze
+  // z najnowszej sceny
+  let disposed = false, loadNo = 0;
   const alive = () => { if (disposed) throw new Error('this game was disposed — create a new one with createGame()'); };
   async function load(data) {
-    alive(); play.stop();
+    alive();
     const s = normalize(typeof data === 'string' ? JSON.parse(data) : data);   // rzuca błąd, gdy to nie scena
-    store.scene = s; store.selectedId = null;
+    const no = ++loadNo;
+    play.stop();
     if (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady()) await loadSpace();
+    alive();
+    if (no !== loadNo) throw Object.assign(new Error('superseded by a newer load()'), { superseded: true });
+    store.scene = s; store.selectedId = null;
     world.syncObjects(); world.syncEnv(); frame();
     return s;
   }
@@ -64,7 +71,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     load, frame,
     start: () => { alive(); play.start(); }, stop: () => play.stop(), toggle: () => { alive(); play.toggle(); },
     dispose() {
-      if (disposed) return; disposed = true;
+      if (disposed) return; disposed = true; loadNo++;
       play.dispose(); orbit.dispose(); world.dispose();
     },
     get disposed() { return disposed; },
