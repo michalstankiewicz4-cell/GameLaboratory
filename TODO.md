@@ -107,7 +107,8 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
     beczek jak blacha z trybu Deformation laboratorium przedmiotów (0.143.0).
 - [ ] **Propozycje po 0.141–0.143 (do decyzji właściciela):**
   - szczegółowość obiektu sceny („zawsze wersja daleka”) — wieżowce Warszawy mają razem ok. 5,7 mln trójkątów
-    (lekarz sceny: budżet 2 mln), wersja daleka prawie się nie włącza, bo próg rośnie z rozmiarem budynku;
+    (lekarz sceny: budżet 2 mln), wersja daleka prawie się nie włącza, bo próg rośnie z rozmiarem budynku (od 0.146.0
+    prefabrykat może podać `lodMin` — dolny próg; wieżowcom potrzebny górny);
   - plac budowy: wybór cegły, deski, posadzki i koloru farby w grze (dziś domyślne z laboratorium); tynk i farba
     w zapisie gry;
   - zgniecenia: wgniecenia od uderzeń (rzut, upadek), opisy powłoki dla innych przedmiotów z blachy;

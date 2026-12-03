@@ -155,3 +155,28 @@ eclipse lighting):
 - **`node --check file.js` lets a module with a syntax error pass** (Node 22 reads a `.js` file without
   `"type": "module"` as a classic script and the check is not a full module parse). Check modules through stdin:
   `node --input-type=module --check < file.js` — as `check.yml` does and `tools/quality.mjs` (rule `js/syntax`).
+
+## Instancing scene models (2026-12)
+
+- **An instanced prefab's objects share one geometry and its materials** (`instanced: true`, `js/engine/instancing.js`).
+  Never change a shared geometry or material in place — every copy changes with it. Clone first and put the clone on
+  the mesh (DeformKit's `embed`, the furnace glow and the `materials` field already do): a mesh whose geometry or
+  material is no longer the shared one is drawn on its own, and joins the instances again when it gets them back.
+- **The object's own meshes stay in the scene, hidden** (`visible = false`): raycasting, bounds (`Box3.setFromObject`)
+  and behaviours work as before. Do not show them yourself — the instancing decides each frame. A part that the model
+  hides by itself (visible `false` when built) is left alone.
+- The instance matrix is the hidden mesh's world matrix, taken each frame before rendering (after behaviours and LOD).
+  The instanced meshes live outside the objects' root, so editor picking hits the objects, not the instances.
+- A prefab that caches its model must not dispose of the shared geometry when one object goes (`dispose: null`).
+
+## Tooling: Playwright from Node (2026-12)
+
+- **A function given as a string is not called by `page.evaluate` in Node** (the Python API detects one; Node evaluates
+  the string as an expression). The headless tools pass `(${fn})(${JSON.stringify(arg)})` as an expression — it goes
+  through the browser protocol, so the labs' strict CSP does not block it; `waitForFunction` with a string polls inside
+  the page instead. Wait for conditions from Node (`hold()` in `tools/shared/headless.mjs`).
+- **A button in a collapsed window or another panel tab is not "visible"**: `locator.click()` waits until its timeout.
+  Click through the DOM (`element.click()`) when the test is about what the button does.
+- **`assert.equal` from `node:assert/strict` uses `Object.is`**: `-0` is not `0` there (Python's `==` says it is).
+- On a software GPU an action can wait for a busy frame: give clicks a long timeout (`page.setDefaultTimeout`), not
+  only navigation.

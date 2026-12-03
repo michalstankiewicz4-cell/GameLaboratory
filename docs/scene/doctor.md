@@ -48,7 +48,10 @@ w edytorze, w API dla AI i w grach. Zrobiony w 0.60.0 (dawny punkt 7 planu rozbi
 Grunt i powietrze liczone są po **punkcie zaczepienia** modelu (tak stawia go edytor), nie po obrysie — korzenie
 roślin i fundamenty bywają poniżej. Obrys w świecie: obrys modelu w jego układzie (liczony raz przy budowie) obrócony
 i przesunięty danymi obiektu (`worldBox`), więc wynik nie zależy od tego, czy gra trwa. Koszt: trójkąty (instancje
-razem) i wywołania rysowania (siatka × grupy materiałów), liczone przy budowie modelu.
+razem) i wywołania rysowania (siatka × grupy materiałów), liczone przy budowie modelu. Model rysowany instancjami
+(prefabrykat z `instanced`, np. przedmioty złomowiska — `js/engine/instancing.js`): trójkąty każdego obiektu jak zawsze,
+wywołania rysowania raz na model — liczy je pierwszy obiekt prefabrykatu (`world.costOf`). Trójkąty to najgorszy
+przypadek — wszystkie modele z bliska; wersja daleka (LOD) rysuje w grze mniej.
 
 ## Przykład
 

@@ -18,7 +18,7 @@ runnera GitHub jest kilka razy wolniejsza niż lokalna (cały przebieg w jednym 
 na zwykłych stronach). Lokalnie całość trwa ok. 11 min.
 
 Raport: `tools/out/quality/report.md` (do czytania) i `report.json` (dla automatyzacji); na ekranie — podsumowanie
-i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport jest artefaktem `quality-report`.
+i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport każdego z 4 zadań jest artefaktem `quality-report-<n>`.
 
 ## Kod wyjścia — zielony znaczy „sprawdzone”
 
@@ -54,7 +54,8 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 
 - Strony z katalogu: strona startowa, każde laboratorium, narzędzia, gotowe sceny w edytorze
   (`editor/index.html?scene=<id>`). Własny serwer plików (`node:http`), Chromium z Playwright (programowa karta
-  graficzna SwiftShader, jak w testach).
+  graficzna SwiftShader, jak w testach) — wspólne z doktorem modeli i sprawdzeniami laboratoriów:
+  `tools/shared/headless.mjs`.
 - Trzy przebiegi na stronę, każdy w czystym kontekście przeglądarki:
   - `clean` — pusta pamięć; zapamiętuje klucze `gameLab.…`, które strona sama zapisała;
   - `values` — pod kluczami strony (literały `gameLab.…` w `js/labs/<lab>/`, klucze z przebiegu `clean` i wspólny
