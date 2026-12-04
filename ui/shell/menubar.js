@@ -347,7 +347,7 @@ function help() {
     action(t("Engine diagram", "Schemat silnika"), engineMap),
     action(t("About the labs", "O laboratoriach"), () => dialog("GameLaboratory", [[t("What", "Co to"), t("an engine for AI in the browser: laboratories of models and worlds — space, land and water", "silnik dla AI w przeglądarce: laboratoria modeli i światów — kosmos, ląd i woda")],
       [t("Program", "Program"), "v" + APP_VERSION], ...(me && V.labs[me.file] ? [[isTool ? t("This tool", "To narzędzie") : t("This lab", "To laboratorium"), "v" + V.labs[me.file]]] : []), [t("Code", "Kod"), "MIT, github.com/michalstankiewicz4-cell/GameLaboratory"],
-      [t("Made by", "Autorzy"), t("created entirely with vibe coding by Michał Stankiewicz and Claude Opus 5.5", "aplikacja stworzona w całości przy pomocy vibe codingu przez Michała Stankiewicza i Claude Opus 5.5")],
+      [t("Made by", "Autorzy"), t("created entirely with vibe coding by Michał Stankiewicz, Claude Opus 5.5 and GPT 6 Luna", "aplikacja stworzona w całości przy pomocy vibe codingu przez Michała Stankiewicza, Claude Opus 5.5 i GPT 6 Luna")],
       [t("Contact", "Kontakt"), "+48 797 486 355"],
       [t("Thanks", "Podziękowania"), thanks4p()]],
       t("Every lab has its own version; the program has one too.", "Każde laboratorium ma własną wersję; program też ma swoją."))),

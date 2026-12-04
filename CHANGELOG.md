@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.153.1 — 2026-12-04
+
+### Zmiany
+- Pomoc → O laboratoriach, „Autorzy”: dopisany GPT 6 Luna.
+
 ## Program 0.153.0 · edytor 0.71.0 — 2026-12-04 (cienie, część A)
 
 ### Nowe
