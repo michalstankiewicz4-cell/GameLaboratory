@@ -22,7 +22,7 @@ export function createPlayUI(store, world, events, settings = null) {
     const a = getAsset('ui', name);
     if (!a) { if (window.LabLog) window.LabLog.add('warn', `Game UI "${name}" is not saved in this browser (the game UI lab)`); return null; }
     // Opcje → Grafika: tylko opcje, które mają sens w tej scenie (kosmos, morze, cienie słońca)
-    const surface = store.scene.env.surface, has = sceneHas({ surface, space: !!world.stage.space, sea: !!(world.stage.water && world.stage.water.visible), shadows: surface !== 'underground' });
+    const surface = store.scene.env.surface, has = sceneHas({ surface, space: !!world.stage.space, sea: !!(world.stage.water && world.stage.water.visible), shadows: surface !== 'underground', cameraChoice: store.scene.env.cameraChoice === true });
     let def; try { def = normalizeUI(a, { has }); } catch (e) { if (window.LabLog) window.LabLog.add('error', 'Game UI: ' + e.message); return null; }
     time = 0; Object.assign(S, { player: { name: meName }, scene: { name: store.scene.name, surface: store.scene.env.surface, objects: store.scene.objects.length }, time: 0, radar: [], settings: {} });
     ui = createGameUI(world.renderer.domElement.parentElement || document.getElementById('view'), def, { state: S, settings });   // Opcje: grafika i sterowanie gracza

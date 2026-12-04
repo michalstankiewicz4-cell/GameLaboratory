@@ -144,7 +144,8 @@ Każda gra na silniku dostaje rozwinięte opcje optymalizacji z katalogu (`js/co
 `{ "cmd": "graphicsOptions" }`): preset AUTO / MIN / NORMAL / MAX, rozdzielczość automatyczna z docelowymi klatkami,
 limit klatek, MSAA, wyostrzanie, cienie, szczegóły, filtrowanie, efekty, woda, zasięg, poświata, efekty kamery
 i kosmosu. **Domyślnie** w UI gry `"graphics": "standard"` — silnik pokazuje tylko opcje, które mają sens w scenie.
-Ręczna lista (`{ "standard": true, "options": [...] }`) — tylko z powodu (np. gra 2D bez cieni, prosty ekran dla
+Kamera gry: `{ "cmd": "env", "camera": "iso" }` (`perspective` · `iso` · `top`), `"cameraChoice": true` — gracz może
+ją zmienić w Opcjach. Ręczna lista (`{ "standard": true, "options": [...] }`) — tylko z powodu (np. gra 2D bez cieni, prosty ekran dla
 dzieci); powód — w opisie gry.
 
 ## 5. Przepisy

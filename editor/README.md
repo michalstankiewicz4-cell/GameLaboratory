@@ -114,6 +114,7 @@ Zasada: **dane są jedynym źródłem prawdy**. Okna, uchwyt i pliki zmieniają 
 
 - `env.land` (ląd): `""` — płaski grunt albo nazwa terenu z laboratorium lądu; `env.light`: gotowe (`afternoon`,
   `noon`, `dusk`, `overcast`) albo nazwa pogody z laboratorium wyglądu; `env.look`: nazwa wyglądu kamery (laboratorium filtrów).
+- `env.camera`: `perspective` | `iso` | `top` — kamera w ▶ Graj i grze; `env.cameraChoice` — gracz może ją zmienić (Opcje → Grafika).
 - `env.surface`: `sea` | `land` | `space` | `underground` (jaskinia: `env.cave` — `"none"`: bez jaskini, wnętrze — `env.caveGlow`); `env.ui`: UI gry z laboratorium UI gry; `env.sky` (każda powierzchnia): `""` — domyślne (morze i ląd — dzienne, kosmos — Deep field),
   `"day"` — dzienne, `"preset:<id>"` — gotowe tło kosmosu (`deep`, `quiet`, `crimson`, `emerald`, `core`, `black`),
   albo nazwa nieba zapisanego w laboratorium ciał niebieskich.

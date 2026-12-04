@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.73.0 — 2026-12-04
+
+### Nowe
+- Środowisko → **Kamera w grze**: perspektywa, izometryczna (rzut ortograficzny pod 35,26°) albo z góry; „Gracz może
+  zmienić kamerę” — wybór w Opcje → Grafika → Widok gry. API: `env` z `camera` i `cameraChoice`.
+
 ## 0.72.0 — 2026-12-04
 
 ### Nowe

@@ -143,6 +143,7 @@ export function createPanels(store, actions) {
       $('caveRow').hidden = $('caveGlowRow').hidden = S.env.surface !== 'underground';
       $('caveNote').hidden = S.env.surface !== 'underground' || curCave === 'none';   // bez jaskini: opis jaskini nie pasuje
       $('caveGlow').checked = S.env.caveGlow !== false;
+      $('sceneCamera').value = S.env.camera || 'perspective'; $('cameraChoice').checked = S.env.cameraChoice === true;   // kamera w grze
       $('skyRow').hidden = $('skyNote').hidden = S.env.surface === 'underground';   // w jaskini nie ma nieba   // morze: też wokół terenu
       // ląd: płaski grunt albo teren z laboratorium lądu
       const lands = listAssets('land'), curLand = S.env.land || '';
@@ -280,6 +281,8 @@ export function createPanels(store, actions) {
   $('vegAsset').addEventListener('change', () => actions.build(() => store.setEnv({ vegetation: $('vegAsset').value })));
   $('rocksAsset').addEventListener('change', () => actions.build(() => store.setEnv({ rocks: $('rocksAsset').value })));
   $('caveGlow').addEventListener('change', () => store.setEnv({ caveGlow: $('caveGlow').checked }));
+  $('sceneCamera').addEventListener('change', () => store.setEnv({ camera: $('sceneCamera').value }));
+  $('cameraChoice').addEventListener('change', () => store.setEnv({ cameraChoice: $('cameraChoice').checked }));
   $('caveAsset').addEventListener('change', () => actions.build(() => store.setEnv({ cave: $('caveAsset').value })));
   $('skyAsset').addEventListener('change', () => store.setEnv({ sky: $('skyAsset').value }));
   $('seaAsset').addEventListener('change', () => store.setEnv({ sea: $('seaAsset').value }));

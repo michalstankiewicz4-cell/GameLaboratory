@@ -50,7 +50,7 @@ async function openScene(id) {
     await game.load(sc.build(sc.id));
   });
   const st = world.stage, surface = game.scene.env.surface;
-  has = sceneHas({ surface, space: !!st.space, sea: !!(st.water && st.water.visible), shadows: surface !== 'underground' });
+  has = sceneHas({ surface, space: !!st.space, sea: !!(st.water && st.water.visible), shadows: surface !== 'underground', cameraChoice: game.scene.env.cameraChoice === true });
   apply(); drawOptions(); drawCosts();
 }
 

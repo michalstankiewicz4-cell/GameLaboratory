@@ -8,7 +8,7 @@
 //   def (wartość domyślna), min/max/step (suwak), options [{ value, label, labelPl }] (wybór),
 //   tiers { min, normal, max } (wartości presetów; brak — preset tej opcji nie zmienia),
 //   cost: 'none' | 'low' | 'medium' | 'high' (koszt na karcie graficznej przy wyższej wartości),
-//   needs: 'space' | 'sea' | 'land' | 'shadows' (ma sens tylko w takiej scenie; brak — zawsze),
+//   needs: 'space' | 'sea' | 'land' | 'shadows' | 'cameraChoice' (ma sens tylko w takiej scenie; brak — zawsze),
 //   auto: false (preset AUTO nie zmienia jej w czasie gry — przebudowuje świat albo przelicza shadery) }
 // GRAPHICS_OPTIONS — lista; GRAPHICS_GROUPS — grupy ekranu; OPTION — po id
 // GFX_TIERS { min, normal, max } — wartości presetów z katalogu; GFX_RES — rozdzielczość presetów; AUTO_KEEP — opcje,
@@ -23,6 +23,7 @@ export const GRAPHICS_GROUPS = [
   { id: 'shadows', label: 'Shadows and light', labelPl: 'Cienie i światło' },
   { id: 'detail', label: 'Detail and distance', labelPl: 'Szczegóły i zasięg' },
   { id: 'image', label: 'Image', labelPl: 'Obraz' },
+  { id: 'view', label: 'View', labelPl: 'Widok' },
 ];
 
 const lv = (value, label, labelPl) => ({ value, label, labelPl: labelPl || label });
@@ -77,6 +78,9 @@ export const GRAPHICS_OPTIONS = [
     tiers: { min: false, normal: true, max: true } },
   { id: 'bright', group: 'image', kind: 'slider', label: 'Brightness', labelPl: 'Jasność', def: 1, min: 0.6, max: 2, step: 0.05, cost: 'none' },
   { id: 'sat', group: 'image', kind: 'slider', label: 'Saturation', labelPl: 'Nasycenie', def: 1, min: 0, max: 1.6, step: 0.05, cost: 'none' },
+  // widok: tylko gdy scena pozwala graczowi zmienić kamerę (env.cameraChoice; js/engine/play.js)
+  { id: 'camera', group: 'view', kind: 'choice', label: 'Camera', labelPl: 'Kamera', def: '', cost: 'none', needs: 'cameraChoice',
+    options: [lv('', 'As the game sets it', 'Jak w grze'), lv('perspective', 'Perspective', 'Perspektywa'), lv('iso', 'Isometric', 'Izometryczna'), lv('top', 'From above', 'Z góry')] },
   { id: 'showFps', group: 'image', kind: 'toggle', label: 'Show frames per second', labelPl: 'Pokaż klatki na sekundę', def: false, cost: 'none' },
 ];
 export const OPTION = Object.fromEntries(GRAPHICS_OPTIONS.map((o) => [o.id, o]));
@@ -95,9 +99,10 @@ export const GFX_PRESETS = {
   max: { label: 'Maximum', labelPl: 'Maksimum', ...GFX_TIERS.max, ...GFX_RES.max, preset: 'max' },
 };
 
-// co ma scena: powierzchnia ('sea' | 'land' | 'space' | …), kosmos, woda, cienie (słońce rzuca cień)
-export function sceneHas({ surface = 'sea', space = false, sea = surface === 'sea', shadows = true } = {}) {
+// co ma scena: powierzchnia ('sea' | 'land' | 'space' | …), kosmos, woda, cienie (słońce rzuca cień), wybór kamery
+export function sceneHas({ surface = 'sea', space = false, sea = surface === 'sea', shadows = true, cameraChoice = false } = {}) {
   const s = new Set([surface]);
+  if (cameraChoice) s.add('cameraChoice');   // scena pozwala graczowi zmienić kamerę
   if (space || surface === 'space') s.add('space');
   if (sea) s.add('sea');
   if (shadows) s.add('shadows');

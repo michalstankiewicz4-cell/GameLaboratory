@@ -67,6 +67,8 @@
   <div id="envProps">
     <h3 data-i18n="env.title">Environment</h3>
     <div class="row"><span data-i18n="env.surface">Surface</span><select id="surface"><option value="sea" data-i18n="env.sea">Sea</option><option value="land" data-i18n="env.land">Land</option><option value="space" data-i18n="env.space">Space</option><option value="underground" data-i18n="env.underground">Underground</option></select><output></output></div>
+    <div class="row"><span data-i18n="env.camera">Camera in play</span><select id="sceneCamera"><option value="perspective" data-i18n="env.camPersp">Perspective</option><option value="iso" data-i18n="env.camIso">Isometric</option><option value="top" data-i18n="env.camTop">From above</option></select><output></output></div>
+    <label class="chk"><input type="checkbox" id="cameraChoice"> <span data-i18n="env.cameraChoice">The player may switch the camera (Options → Graphics)</span></label>
     <div class="row" id="caveRow" hidden><span data-i18n="env.caveAsset">Cave</span><select id="caveAsset"></select><output></output></div>
     <label class="chk" id="caveGlowRow" hidden><input type="checkbox" id="caveGlow" checked> <span data-i18n="env.caveGlow">Glow in the cave (off: true darkness — only lava and the player's lights)</span></label>
     <p class="note" id="caveNote" hidden><a href="../labs/caves.html" data-i18n="env.caveNote">Inside a cave: the whole level is a cave saved in the cave lab — no sky, no sun.</a></p>

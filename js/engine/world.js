@@ -243,6 +243,20 @@ export function createWorld(container, store, onWarn) {
     const w = Math.max(1, container.clientWidth || innerWidth), h = Math.max(1, container.clientHeight || innerHeight);
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); look.resize(w, h);
   }
+  // kamera sceny (env.camera: 'perspective' | 'iso' | 'top'): orbita prowadzi kamerę perspektywiczną jak zawsze (kąt
+  // nachylenia ustawia gra — js/engine/play.js), a rysuje kamera ortograficzna z jej położenia i kierunku; wysokość kadru
+  // z odległości od celu (kółko przybliża jak zwykle). Bliska płaszczyzna ujemna: nic przed celem nie jest ucinane.
+  let viewMode = 'perspective', viewTarget = null, ortho = null, view = camera;
+  const tmpT = new THREE.Vector3();
+  function syncView() {
+    if (viewMode === 'perspective') { view = camera; return; }
+    if (!ortho) ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -1500, 6000);
+    const t = viewTarget ? viewTarget() : tmpT.set(0, 0, 0), d = Math.max(2, camera.position.distanceTo(t)), half = d * Math.tan(camera.fov * D2R / 2);
+    ortho.position.copy(camera.position); ortho.quaternion.copy(camera.quaternion);
+    ortho.top = half; ortho.bottom = -half; ortho.left = -half * camera.aspect; ortho.right = half * camera.aspect;
+    ortho.updateProjectionMatrix(); ortho.updateMatrixWorld();
+    view = ortho;
+  }
   addEventListener('resize', resize); resize();
   const ro = window.ResizeObserver ? new ResizeObserver(resize) : null; if (ro) ro.observe(container);
 
@@ -298,13 +312,18 @@ export function createWorld(container, store, onWarn) {
     if (fxN === 6) fxAcc = 0;
     inst.update();   // macierze świata i instancje (po zachowaniach i LOD, przed rysowaniem)
     if (window.LabPerf) window.LabPerf.begin(renderer);   // okno Wydajność i dolny pasek (edytor)
-    if (fxLib.lensing) fxLib.render(renderer, scene, camera, (target) => look.render(scene, camera, target)); else look.render(scene, camera);
+    syncView();   // kamera rysująca: perspektywa albo rzut ortograficzny (iso, z góry)
+    if (fxLib.lensing) fxLib.render(renderer, scene, view, (target) => look.render(scene, view, target)); else look.render(scene, view);
     if (window.LabPerf) window.LabPerf.end(renderer);
     raf = requestAnimationFrame(frame);
   }
   const world = {
     renderer, scene, camera, root, built, stage, look, pending, syncObjects, syncPlaces, syncEnv, bounds, effect,
     get weatherNow() { return weatherNow; },
+    // kamera sceny w grze: 'perspective' | 'iso' | 'top'; target() — punkt, na który patrzy orbita (wysokość kadru)
+    setView(mode, target = null) { viewMode = ['iso', 'top'].includes(mode) ? mode : 'perspective'; viewTarget = target; syncView(); },
+    get viewMode() { return viewMode; },
+    get viewCamera() { return view; },   // kamera, którą rysuje świat (wskazywanie myszą w grze)
     // zmienna pogoda w grze: same światło i niebo z liczbami pogody (bez przebudowy reszty otoczenia); null — z zasobu
     setWeather(p) {
       weatherNow = p || null;

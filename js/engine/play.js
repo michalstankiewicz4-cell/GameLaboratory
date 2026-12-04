@@ -240,7 +240,7 @@ export function createPlay(store, world, controls, actions, events) {
   // mysz w grze: zachowania z pointer() (układ silnika: wyłączniki, przyciski, pokrętła) łapią klik przed kamerą
   const cv = world.renderer.domElement, pray = new THREE.Raycaster(), pndc = new THREE.Vector2();
   let grabbed = null, py = 0;
-  const rayOf = (e) => { const r = cv.getBoundingClientRect(); pndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); pray.setFromCamera(pndc, world.camera); return pray.ray; };
+  const rayOf = (e) => { const r = cv.getBoundingClientRect(); pndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); pray.setFromCamera(pndc, world.viewCamera || world.camera); return pray.ray; };   // kamera rysująca (rzut iso i z góry — ortograficzna)
   cv.addEventListener('pointerdown', (e) => {
     if (!runs.length || e.button !== 0) return;
     const r = rayOf(e), hit = runs.find((x) => x.run.pointer && x.run.pointer('down', r.origin, r.direction, 0));
@@ -303,6 +303,7 @@ export function createPlay(store, world, controls, actions, events) {
       if (d.lengthSq() < 1e-6) d.set(0, 0, 1);
       d.normalize().multiplyScalar(view.dist); o.target.copy(p); world.camera.position.copy(p).add(d); world.camera.position.y += view.height;
     }
+    sceneCamera();   // kamera sceny: perspektywa, izometria albo z góry (env.camera; wybór gracza, gdy scena pozwala)
     last = me.b.root.position.clone(); hudT = 4;   // przez pierwsze sekundy linia stanu pokazuje klawisze
     controls.setPlaying(true); document.body.classList.add('playing');
     const acts = me.run.actions ? me.run.actions().map((a, i) => `${i + 1}: ${a.label.toLowerCase()}`).join(' · ') : '';
@@ -335,6 +336,8 @@ export function createPlay(store, world, controls, actions, events) {
       world.camera.position.copy(look.pos); o.target.copy(look.target); look = null;
       if (document.pointerLockElement === cv) document.exitPointerLock();
     }
+    if (camKeep) { const o = controls.orbit; o.minPolarAngle = camKeep.min; o.maxPolarAngle = camKeep.max; camKeep = null; }
+    world.setView('perspective');
     runs = []; me = null; input.release(); playUI.stop();
     gameGraphics(false);   // wygląd edytora
     controls.setPlaying(false); document.body.classList.remove('playing');
@@ -342,6 +345,30 @@ export function createPlay(store, world, controls, actions, events) {
     actions.status(t('play.off'));
     changed();
   }
+  // kamera sceny w grze: env.camera ('perspective' | 'iso' | 'top'); gdy env.cameraChoice — wybór gracza (Opcje → Grafika →
+  // Widok, gfx.camera; '' — jak scena). Izometria: stałe nachylenie 35,26° (obrót wokół pionu i kółko zostają), z góry —
+  // pionowo w dół; rysuje rzut ortograficzny (js/engine/world.js setView). Zachowanie z kamerą w oczach — zawsze perspektywa.
+  let camKeep = null;
+  const ISO = Math.PI / 2 - Math.atan(1 / Math.SQRT2), TOP = 0.0005;
+  function cameraMode() {
+    const env = store.scene.env, pick = env.cameraChoice && settings.data.gfx.camera;
+    return look ? 'perspective' : pick || env.camera || 'perspective';
+  }
+  function sceneCamera() {
+    const mode = cameraMode(), o = controls.orbit;
+    if (!camKeep) camKeep = { min: o.minPolarAngle, max: o.maxPolarAngle };
+    if (mode === 'perspective') { o.minPolarAngle = camKeep.min; o.maxPolarAngle = camKeep.max; }
+    else {
+      const a = mode === 'iso' ? ISO : TOP;
+      o.minPolarAngle = o.maxPolarAngle = a;
+      // ustaw od razu (orbita sama dociągnęłaby kąt dopiero przy ruchu): ta sama odległość i kierunek w poziomie
+      const d = world.camera.position.clone().sub(o.target), r = Math.max(8, d.length()), h = Math.atan2(d.x, d.z) + (mode === 'iso' && Math.abs(d.x) + Math.abs(d.z) < 1e-3 ? Math.PI / 4 : 0);
+      world.camera.position.copy(o.target).add(new THREE.Vector3(Math.sin(a) * Math.sin(h), Math.cos(a), Math.sin(a) * Math.cos(h)).multiplyScalar(r));
+      world.camera.lookAt(o.target); o.update();
+    }
+    world.setView(mode, () => o.target);
+  }
+  settings.onChange(() => { if (runs.length && store.scene.env.cameraChoice) sceneCamera(); });
   // klatka: zachowania, kamera za graczem, linia stanu
   function frame(dt, time) {
     if (!runs.length) return;

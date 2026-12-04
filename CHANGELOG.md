@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.157.0 · edytor 0.73.0 · strona gry 0.3.0 — 2026-12-04 (kamera sceny)
+
+### Nowe
+- **Kamera sceny** `env.camera`: `perspective` · `iso` · `top` (właściciel): izometria — rzut ortograficzny pod
+  35,26° (obrót wokół pionu i przybliżanie kółkiem zostają, kamera idzie za graczem), z góry — rzut pionowy. Orbita
+  prowadzi kamerę perspektywiczną, świat rysuje kamerą ortograficzną z tego samego miejsca (`world.setView`); wskazywanie
+  myszą w grze tą samą kamerą. Wybór w edytorze (Środowisko) i przez API (`env`).
+- **Wybór gracza**: `env.cameraChoice: true` — w Opcje → Grafika pojawia się grupa Widok z kamerą (jak w grze ·
+  perspektywa · izometryczna · z góry); bez tego opcji nie ma (katalog opcji: `needs: 'cameraChoice'`).
+
 ## Program 0.156.0 · tabela opcji grafiki 1.0.0 — 2026-12-04
 
 ### Nowe

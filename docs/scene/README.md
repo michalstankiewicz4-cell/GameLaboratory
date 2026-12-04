@@ -35,6 +35,12 @@ Zasada: **dane są jedynym źródłem prawdy.** Okna edytora, uchwyt, API i plik
 - `env.surface`: `sea` | `land` | `space` | `underground` (podziemie: cała plansza to jaskinia z `env.cave` — zasób
   „cave” z laboratorium jaskiń, `""` — domyślna, `"none"` — bez jaskini: wnętrze, pomieszczenia stoją w scenie, np. pokój z kafelkami; bez nieba, morza, gruntu i słońca; `env.caveGlow` — słaba poświata, domyślnie `true`, `false` — prawdziwa ciemność; prawa lądu); `env.sky` (każda powierzchnia): `""` (domyślne) | `"day"` | `"preset:<id>"` | nazwa zasobu „niebo”; `env.light`: `afternoon` | `noon` | `dusk` | `overcast` (oświetlenia sceny bazowej
   `js/labs/shared/stage.js`); `env.look`: profil z laboratorium filtrów albo `""`; `env.sea`: zasób „morze” albo `""`.
+- `env.camera` (0.157.0): kamera w grze — `"perspective"` (domyślna), `"iso"` (izometria: rzut ortograficzny pod
+  35,26°, obrót wokół pionu i kółko zostają) albo `"top"` (z góry, pionowo w dół); `env.cameraChoice: true` — gracz
+  może zmienić kamerę w Opcje → Grafika → Widok (`gfx.camera`, `""` — jak w scenie). Orbita prowadzi kamerę
+  perspektywiczną z zablokowanym nachyleniem, rysuje kamera ortograficzna z tego samego miejsca i kierunku, wysokość
+  kadru z odległości od celu (`js/engine/world.js` `setView`, `js/engine/play.js`); zachowanie z kamerą w oczach —
+  zawsze perspektywa. W edytorze poza grą — zawsze perspektywa.
 - `pos` w metrach (Y w górę), `rot` w stopniach (kolejność YXZ: kurs, pochylenie, przechył), `scale` — mnożnik.
 - `behavior` (nieobowiązkowe): id zachowania; bez pola — domyślne dla modelu, `""` — stoi w miejscu.
 - `orbit` (nieobowiązkowe, zachowanie „orbita”): `{ around: id obiektu, period: s }`.

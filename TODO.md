@@ -32,8 +32,8 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   - [x] Katalog `js/core/graphics-options.js`, nowe opcje, presety z AUTO, ekran z katalogu, API (0.154.0).
   - [x] Laboratorium opcji grafiki (0.155.0): scena gry, wszystkie opcje, wydajność, pomiar kosztu, zestaw jako zasób „graphics”.
   - [x] Narzędzie: tabela opcji grafiki (0.156.0) — katalog, koszt, JSON dla UI gry, zestaw.
-- [ ] **Kamera sceny** (właściciel, 2026-12-04): `env.camera: 'perspective' | 'iso' | 'top'` — ustawienie sceny w edytorze
-  i przez API; w Opcjach gracza przełącznik kamery, tylko gdy scena na to pozwala.
+- [x] **Kamera sceny** (właściciel, 2026-12-04; 0.157.0): `env.camera: 'perspective' | 'iso' | 'top'` w edytorze i przez API;
+  w Opcjach gracza wybór kamery, gdy scena pozwala (`env.cameraChoice`).
 - **Cienie** (właściciel, 2026-12-04: części A, B, C po kolei; ustawienia — Opcje → Grafika gry):
   - [x] A (0.153.0): kaskady słońca (ostre przy kamerze, zasięg daleko), miękki półcień rosnący z odległością od
     przeszkody (PCSS), jakość cieni (niska · średnia · wysoka · bardzo wysoka) i miękkie cienie w opcjach; prześwity

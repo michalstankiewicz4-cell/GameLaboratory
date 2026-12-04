@@ -135,6 +135,8 @@
   'env.caveDefault': 'The default cave',
   'env.caveNone': 'None (interior: rooms placed in the scene)',
   'env.caveGlow': "Glow in the cave (off: true darkness — only lava and the player's lights)",
+  'env.camera': 'Camera in play', 'env.camPersp': 'Perspective', 'env.camIso': 'Isometric', 'env.camTop': 'From above',
+  'env.cameraChoice': 'The player may switch the camera (Options → Graphics)',
   'env.caveNote': 'Inside a cave: the whole level is a cave saved in the cave lab — no sky, no sun.',
   'status.noCave': "Cave \"{name}\" is not saved in this browser: the default cave is shown.",
   'env.skyDefaultDay': "Default: day sky",

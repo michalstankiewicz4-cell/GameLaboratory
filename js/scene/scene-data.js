@@ -17,7 +17,9 @@
 //          cave: '' | 'none' | nazwa zasobu „cave” (podziemie: jaskinia z laboratorium jaskiń jako teren planszy; '' — domyślna;
 //          'none' — bez jaskini: wnętrze, pomieszczenia stoją w scenie, np. pokój z kafelkami),
 //          caveGlow: true | false (podziemie: słaba poświata, żeby było widać jaskinię; false — prawdziwa ciemność:
-//          światło dają tylko lawa i to, co przyniesie gracz) },
+//          światło dają tylko lawa i to, co przyniesie gracz),
+//          camera: 'perspective' | 'iso' | 'top' (kamera w grze: perspektywa, izometria — rzut ortograficzny pod 35,26°,
+//          z góry — rzut pionowy; js/engine/play.js), cameraChoice: true | false (gracz może zmienić kamerę w Opcjach) },
 //   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, materials?, shot?, sound?, soundRange? }],
 //   rules?: { vars, hud, end, list } — reguły gry (js/scene/rules.js, docs/scene/rules.md); brak — scena bez reguł
 //   save?: { slots, auto, every, keys } — zapis gry w tej scenie (js/scene/save.js, docs/scene/save.md); brak — domyślne
@@ -35,7 +37,7 @@ import { normalizeSaveSettings } from './save.js';
 export const FORMAT = 'gamelab-scene', VERSION = 1;
 
 export function emptyScene(name = 'New scene') {
-  return { format: FORMAT, version: VERSION, name, env: { surface: 'sea', light: 'afternoon', look: '', sea: '', sky: '', land: '', vegetation: '', rocks: '', ui: '', cave: '', caveGlow: true, music: '', musicAction: '' }, objects: [] };
+  return { format: FORMAT, version: VERSION, name, env: { surface: 'sea', light: 'afternoon', look: '', sea: '', sky: '', land: '', vegetation: '', rocks: '', ui: '', cave: '', caveGlow: true, music: '', musicAction: '', camera: 'perspective', cameraChoice: false }, objects: [] };
 }
 
 let seq = 0;
@@ -49,6 +51,7 @@ export function makeObject(prefab, name, pos = [0, 0, 0]) {
 
 // sprawdza i uzupełnia dane z pliku lub z pamięci przeglądarki; zwraca poprawną scenę albo rzuca błąd
 export const SURFACES = ['sea', 'land', 'space', 'underground'];
+export const CAMERAS = ['perspective', 'iso', 'top'];   // kamera sceny w grze (env.camera)
 export function normalize(d) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory scene (format: ' + FORMAT + ').');
   if (+d.version > VERSION) throw new Error(`The scene is from a newer version of GameLaboratory (scene format ${d.version}, this one reads up to ${VERSION}).`);
@@ -62,6 +65,7 @@ export function normalize(d) {
     else if (typeof v === 'string') s.env[k] = v.slice(0, 80);
   }
   if (!SURFACES.includes(s.env.surface)) throw new Error(`Unknown surface "${s.env.surface}" (${SURFACES.join(' | ')}).`);
+  if (!CAMERAS.includes(s.env.camera)) throw new Error(`Unknown camera "${s.env.camera}" (${CAMERAS.join(' | ')}).`);
   const ids = new Set();   // powtórzone id: następne obiekty dostają nowe (świat i zapis gry rozróżniają obiekty po id)
   const num3 = (a, def) => (Array.isArray(a) && a.length === 3 && a.every((v) => Number.isFinite(+v)) ? a.map(Number) : def.slice());
   s.objects = (Array.isArray(d.objects) ? d.objects : []).filter((o) => o && typeof o.prefab === 'string').map((o) => ({
