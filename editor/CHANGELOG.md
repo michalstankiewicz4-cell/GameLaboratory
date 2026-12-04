@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.74.0 — 2026-12-04
+
+### Nowe
+- Cień kontaktowy w widoku sceny i w ▶ Graj (przy styku przedmiotów z gruntem); w grze przełącznik w Opcje → Grafika.
+- Liście i papier przepuszczają światło słońca (opcja gry „Światło przez liście i papier”).
+
 ## 0.73.0 — 2026-12-04
 
 ### Nowe

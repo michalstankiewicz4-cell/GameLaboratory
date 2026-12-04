@@ -5,7 +5,9 @@
 //   bright light, sun glare (streak and ghosts, only when the sun is actually visible), vignette;
 //   light: exposure (manual or automatic from the scene's average brightness), bloom;
 //   colour: tone mapping (ACES, AgX, Hable), white balance (temperature, tint), contrast, saturation, vibrance (lifts muted colours, leaves strong ones);
-//   film: sharpening, grain (stronger in the shadows).
+//   film: sharpening, grain (stronger in the shadows);
+//   shadow: contact shadow — a short ray towards the sun through the depth of the picture darkens what touches or
+//   stands just next to something (gaps under objects, small parts the shadow map is too coarse for); setContact(k).
 // A second parameter set can be drawn on the left part of the screen to compare (split). AutoResolution lowers the
 // render scale in small steps when frames are slow and raises it again when they are fast, with hysteresis.
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -28,6 +30,7 @@ uniform sampler2D tColor; uniform vec2 texel, res; uniform float time;
 uniform float exposure, autoExposure, autoTarget, tone, contrast, saturation, vibrance, temperature, tint;
 uniform float bloom, vignette, grain, ca, distortion, droplets, dirt, glare, sharpen;
 uniform vec3 sunScreen;            // xy in 0..1, z = above the horizon and in front of the camera
+uniform sampler2D tDepth; uniform mat4 proj, projInv; uniform vec3 sunView; uniform float contact;   // contact shadow
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -62,6 +65,29 @@ vec3 drops(vec2 uv, float amount){
   }
   return o;
 }
+vec3 viewPos(vec2 s, float d){ vec4 v = projInv * vec4(s * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+// contact shadow: from the point seen in this pixel, 16 steps towards the sun (about 40 pixels long, at most 1.5 m);
+// a surface in front of the ray, but not further than the ray is long (not the far background), shades it. Faces turned
+// away from the sun are already in their own shadow. Fades out further away, where a pixel covers more than 5–10 cm.
+float contactShadow(vec2 s, vec3 P, vec3 N){
+  float ortho = proj[3][3], fp = (ortho > 0.5 ? 1.0 : max(-P.z, 1e-3)) * 2.0 / (proj[1][1] * res.y);   // metres per pixel
+  float fade = 1.0 - smoothstep(0.05, 0.1, fp);
+  if (fade <= 0.0 || dot(N, sunView) < 0.05) return 0.0;
+  float len = clamp(fp * 40.0, 0.08, 1.5), bias = fp * 1.5 + 0.002, thick = max(len * 0.6, fp * 4.0);
+  vec3 o = P + N * (fp * 2.0);
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));   // interleaved gradient noise: even, not flickering
+  for (int i = 0; i < 16; i++) {
+    float t = (float(i) + j) / 16.0;
+    vec3 Q = o + sunView * (len * t);
+    vec4 c = proj * vec4(Q, 1.0); vec2 u = c.xy / c.w * 0.5 + 0.5;
+    if (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) break;
+    float d = texture2D(tDepth, u).r;
+    if (d >= 1.0) continue;
+    float dz = viewPos(u, d).z - Q.z;   // > 0: the surface seen there is nearer the camera than the ray
+    if (dz > bias && dz < thick) return fade * (1.0 - t * t) * (1.0 - smoothstep(thick * 0.5, thick, dz));
+  }
+  return 0.0;
+}
 void main(){
   vec2 uv = vUv, q = uv - 0.5;
   float r2 = dot(q * vec2(res.x / res.y, 1.0), q * vec2(res.x / res.y, 1.0));
@@ -76,6 +102,11 @@ void main(){
     vec2 dir = (uv - 0.5) * ca * 0.012 * (0.3 + r2 * 2.5);
     col = vec3(tex(uv + dir).r, tex(uv).g, tex(uv - dir).b);
   } else col = tex(uv);
+  if (contact > 0.0) {                                       // in uniform control flow: derivatives of the position give the normal
+    float d = texture2D(tDepth, uv).r; vec3 P = viewPos(uv, d), N = normalize(cross(dFdx(P), dFdy(P)));
+    if (dot(N, P) > 0.0) N = -N;
+    if (d < 1.0) col *= 1.0 - contactShadow(uv, P, N) * contact;
+  }
   if (sharpen > 0.0) {
     vec3 n4 = tex(uv + vec2(texel.x, 0.0)) + tex(uv - vec2(texel.x, 0.0)) + tex(uv + vec2(0.0, texel.y)) + tex(uv - vec2(0.0, texel.y));
     col = max(col + (col - n4 * 0.25) * sharpen * 1.2, 0.0);
@@ -127,7 +158,8 @@ void main(){
 }`;
 
 function makeMaterial() {
-  const u = { tColor: { value: null }, texel: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2() }, time: { value: 0 }, sunScreen: { value: new THREE.Vector3() } };
+  const u = { tColor: { value: null }, texel: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2() }, time: { value: 0 }, sunScreen: { value: new THREE.Vector3() },
+    tDepth: { value: null }, proj: { value: new THREE.Matrix4() }, projInv: { value: new THREE.Matrix4() }, sunView: { value: new THREE.Vector3(0, 1, 0) }, contact: { value: 0 } };
   for (const [k, v] of Object.entries(LOOK_DEFAULTS)) u[k] = { value: v };
   return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false });
 }
@@ -135,6 +167,7 @@ function makeMaterial() {
 export class LookPipeline {
   constructor(renderer) {
     this.r = renderer; this.scale = 1; this.aa = true; this.samples = 4; this.rt = null;
+    this.contact = 0; this.sunDir = new THREE.Vector3(0, 1, 0);   // cień kontaktowy: siła (0 — wył., bez bufora głębi)
     this.mat = makeMaterial(); this.matB = makeMaterial();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -145,16 +178,20 @@ export class LookPipeline {
   setScale(s) { if (Math.abs(s - this.scale) > 1e-3) { this.scale = s; this.resize(this.w, this.h); } }
   // wygładzanie: tak / nie (4 próbki) albo liczba próbek MSAA 0 | 2 | 4 | 8
   setAA(on) { const n = on === true ? 4 : on === false ? 0 : Math.max(0, Math.min(8, on | 0)); if (n !== this.samples) { this.samples = n; this.aa = n > 0; this.resize(this.w, this.h); } }
+  // cień kontaktowy: k — jak mocno przyciemnia przy pełnym słońcu (0 — wyłączony; włączenie dokłada teksturę głębi)
+  setContact(k) { k = Math.max(0, Math.min(1, +k || 0)); const had = this.contact > 0; this.contact = k; if (had !== k > 0) this.resize(this.w, this.h); }
   resize(w, h) {
     this.w = w; this.h = h;
     if (this.rt) this.rt.dispose();
     const rw = Math.max(2, Math.round(w * this.scale * this.r.getPixelRatio())), rh = Math.max(2, Math.round(h * this.scale * this.r.getPixelRatio()));
     this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true });
+    if (this.contact > 0) { this.rt.depthTexture = new THREE.DepthTexture(rw, rh); this.rt.depthTexture.type = THREE.FloatType; }
     this.rt.texture.generateMipmaps = true; this.rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
-    for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }
+    for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.tDepth.value = this.rt.depthTexture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }
   }
   // sun: world direction; marks where the sun is on screen and whether it is in view
   sun(camera, dir) {
+    this.sunDir.copy(dir);
     const p = camera.position.clone().addScaledVector(dir, 1000).project(camera);
     const front = camera.getWorldDirection(new THREE.Vector3()).dot(dir) > 0.05;
     const vis = front && Math.abs(p.x) < 1.3 && Math.abs(p.y) < 1.3 && dir.y > -0.02 ? 1 - Math.max(0, Math.max(Math.abs(p.x), Math.abs(p.y)) - 1) / 0.3 : 0;
@@ -171,6 +208,13 @@ export class LookPipeline {
     this.r.setRenderTarget(this.rt); this.r.render(scene, camera);
     const tex = (sp && this.fx.render(scene, camera, this.rt, { lens: sp.lens, lensOn, flare: sp.flare })) || this.rt.texture;
     for (const m of [this.mat, this.matB]) m.uniforms.tColor.value = tex;
+    // cień kontaktowy: tylko przy słońcu nad horyzontem i niezasłoniętym chmurami (bez słońca nie ma czego zasłaniać)
+    const k = this.contact > 0 ? this.contact * Math.max(0, Math.min(1, (this.sunDir.y + 0.02) / 0.12)) * (this.sunVisible ?? 1) : 0;
+    if (k > 0) { this._sv = (this._sv || new THREE.Vector3()).copy(this.sunDir).transformDirection(camera.matrixWorldInverse); }
+    for (const m of [this.mat, this.matB]) {
+      const u = m.uniforms; u.contact.value = k;
+      if (k > 0) { u.proj.value.copy(camera.projectionMatrix); u.projInv.value.copy(camera.projectionMatrixInverse); u.sunView.value.copy(this._sv); }
+    }
     this.r.setRenderTarget(target);
     const sz = this.r.getSize(new THREE.Vector2()), W = sz.x, H = sz.y;            // CSS pixels, as setScissor expects
     if (this.split > 0) {

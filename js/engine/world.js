@@ -5,7 +5,7 @@
 import { worldBox } from '../scene/doctor.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../render/sea/look.js';
-import { lookParams } from '../render/game-graphics.js';
+import { lookParams, CONTACT } from '../render/game-graphics.js';
 import { QUALITY } from '../render/quality.js';
 import { createStage, LIGHTS } from '../labs/shared/stage.js';
 import { prefab } from '../scene/prefabs.js';
@@ -35,7 +35,7 @@ export function createWorld(container, store, onWarn) {
   container.append(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.3, 9000); camera.position.set(140, 60, 160);
-  const look = new LookPipeline(renderer); look.setAA(true);
+  const look = new LookPipeline(renderer); look.setAA(true); look.setContact(CONTACT);
   const stage = createStage(renderer, scene);
   const root = new THREE.Group(); root.name = 'scene objects'; scene.add(root);
   const built = new Map();                                   // id obiektu → { prefab, root, kit, dispose, size }

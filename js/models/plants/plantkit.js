@@ -10,6 +10,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 
 import { lcg as rng } from '../../core/rng.js';   // generator z ziarnem (js/core/rng.js)
+import { translucent } from '../../render/translucency.js';
 export { rng };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -955,6 +956,7 @@ export function plantMaterials(id, wu) {
   const bark = new THREE.MeshStandardMaterial({ map: bt, bumpMap: bt, bumpScale: 2.0, roughness: 0.92, metalness: 0 });
   const leaf = new THREE.MeshStandardMaterial({ map: lt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 1, metalness: 0, envMapIntensity: 0.7 });
   addWind(bark, wu, false); addWind(leaf, wu, true, S.deciduous ? AUTUMN[id] : '');
+  translucent(leaf, { amount: 0.5, tint: [1.1, 1.25, 0.55] });   // liść pod słońce: żółtozielony (js/render/translucency.js)
   const depth = (map, alphaTest) => { const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest }); addWind(dm, wu, false); return dm; };
   return { bark, leaf, barkDepth: depth(null, 0), leafDepth: depth(lt, 0.42) };
 }

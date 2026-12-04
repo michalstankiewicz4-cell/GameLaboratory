@@ -32,14 +32,17 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   - [x] Katalog `js/core/graphics-options.js`, nowe opcje, presety z AUTO, ekran z katalogu, API (0.154.0).
   - [x] Laboratorium opcji grafiki (0.155.0): scena gry, wszystkie opcje, wydajność, pomiar kosztu, zestaw jako zasób „graphics”.
   - [x] Narzędzie: tabela opcji grafiki (0.156.0) — katalog, koszt, JSON dla UI gry, zestaw.
+  - [ ] Laboratorium pomiarów grafiki (właściciel, 2026-12-04): różne rzeczy grafiki do włączania i wyłączania, pomiary
+    zapisywane w tabelce ze statystykami, żeby je porównywać (do ustalenia: osobne laboratorium czy rozbudowa pomiaru
+    w laboratorium opcji grafiki).
 - [x] **Kamera sceny** (właściciel, 2026-12-04; 0.157.0): `env.camera: 'perspective' | 'iso' | 'top'` w edytorze i przez API;
   w Opcjach gracza wybór kamery, gdy scena pozwala (`env.cameraChoice`).
 - **Cienie** (właściciel, 2026-12-04: części A, B, C po kolei; ustawienia — Opcje → Grafika gry):
   - [x] A (0.153.0): kaskady słońca (ostre przy kamerze, zasięg daleko), miękki półcień rosnący z odległością od
     przeszkody (PCSS), jakość cieni (niska · średnia · wysoka · bardzo wysoka) i miękkie cienie w opcjach; prześwity
     słońca przez korony — z liści w mapie cienia (wycięcia liści w kaskadzie bliskiej).
-  - [ ] B: cień kontaktowy (ekranowy, przy styku) — przełącznik w opcjach.
-  - [ ] C: przeświecanie liścia i kartki pod słońce — przełącznik w opcjach.
+  - [x] B (0.158.0): cień kontaktowy (ekranowy, przy styku) — `look.setContact`, opcja `contactShadows`.
+  - [x] C (0.158.0): przeświecanie liścia i kartki pod słońce — `js/render/translucency.js`, opcja `translucency`.
   - Laboratoria z własnym słońcem (budowle, przekształcenia, budynki, studio, stwory, jaskinie) — jeszcze jedna mapa
     cienia; przejście na `createSun` przy okazji zmian w nich.
 

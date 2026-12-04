@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.158.0 · edytor 0.74.0 · strona gry 0.4.0 — 2026-12-04 (cienie B i C)
+
+### Nowe
+- **Cień kontaktowy** (cienie, część B): potok kamery (`js/render/sea/look.js`, `setContact`) z głębi obrazu puszcza
+  z każdego piksela krótki promień do słońca (16 kroków, ok. 40 pikseli, najwyżej 1,5 m) — przyciemnia szczeliny pod
+  przedmiotami i tuż przy nich, gdzie mapa cieni jest za gruba (słupki, kamienie, krawędzie przy gruncie). Tylko przy
+  słońcu nad horyzontem i niezasłoniętym chmurami; zanika dalej, gdzie piksel ma ponad 5–10 cm. Działa w perspektywie
+  i w rzucie ortograficznym (iso, z góry). Edytor i gra; opcja **Cienie kontaktowe (przy styku)** w Opcje → Grafika.
+- **Światło przez liście i papier** (cienie, część C, `js/render/translucency.js`): liść pod słońce świeci
+  żółtozielono, kartka jaśnieje — światło z tyłu przechodzi przez cienką rzecz; niesie cień z mapy cieni, więc przez
+  grubą bryłę nie przejdzie. Liście roślin (PlantKit) i papier z MatKit. Opcja **Światło przez liście i papier**
+  (bez przeliczania shaderów).
+- Obie opcje w katalogu opcji grafiki (grupa Cienie i światło, mają sens tylko przy cieniach; MIN — wył.).
+
 ## Program 0.157.0 · edytor 0.73.0 · strona gry 0.3.0 — 2026-12-04 (kamera sceny)
 
 ### Nowe

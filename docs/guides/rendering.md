@@ -175,6 +175,27 @@ bazowej) i laboratorium roślin.
 albo niższa jakość oddaje najwięcej. Laboratoria z własnym słońcem (budowle, przekształcenia, budynki, studio) mają
 jeszcze jedną mapę cienia (`DirectionalLight`).
 
+### Cień kontaktowy (0.158.0)
+
+`js/render/sea/look.js` — `look.setContact(k)` (0 — wyłączony; włączenie dokłada do celu sceny teksturę głębi
+`FloatType`, rozwiązywaną z MSAA). W shaderze końcowym, przed naświetleniem: punkt widziany w pikselu (z głębi
+i `projectionMatrixInverse`), normalna z pochodnych położenia, promień w stronę słońca — 16 kroków z szumem gradientowym
+(stałym, nie migocze), długość ok. 40 pikseli (`clamp`: 8 cm – 1,5 m), grubość przeszkody najwyżej 0,6 długości (tło
+daleko za nią nie zasłania). Ściany odwrócone od słońca pomijane (już są w swoim cieniu); zanikanie, gdy piksel ma
+5–10 cm. Siła przy pełnym słońcu `CONTACT = 0,6` (`js/render/game-graphics.js`), mnożona przez wysokość słońca nad
+horyzontem i `look.sunVisible` (chmury). Kierunek słońca z `look.sun(camera, dir)`; macierze z kamery, którą potok
+rysuje (perspektywa albo ortograficzna). Ograniczenie: to przyciemnienie gotowego obrazu, nie samego światła słońca —
+w miejscu już zacienionym przyciemnia trochę dalej (jak cień otoczenia); bez wygładzania w czasie widać drobny szum.
+Włączony w świecie edytora i gry (`js/engine/world.js`), opcja gry `contactShadows`; laboratoria — bez niego.
+
+### Światło przez liście i papier (0.158.0)
+
+`js/render/translucency.js` — `translucent(material, { amount, tint })` dokłada w `RE_Direct_Physical` światło
+z tyłu powierzchni: `kolor × amount × tint × back × (0,6 + 1,4 × patrzenie pod światło) / π`. Światło bezpośrednie
+niesie już cień, więc gruba bryła nie świeci od tyłu (jej tylna ściana jest w cieniu przedniej); dlatego tylko przy
+mapie cieni i na siatkach z `receiveShadow`. Liście PlantKit (`amount 0,5`, barwa żółtozielona), papier MatKit
+(`0,35`). Przełącznik `TRANSLUCENCY.value` (opcja gry `translucency`) — jednolity, bez przeliczania shaderów.
+
 ## Efekty kosmosu w potoku kamery (0.54.0)
 
 `js/render/space-fx.js` — soczewkowanie grawitacyjne (czarna dziura: obiekt ukryty, obraz zagięty wokół niej,

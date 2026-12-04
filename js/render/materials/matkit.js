@@ -10,10 +10,12 @@
 //   DEFAULTS, normalize(def)   pola wspólne i sprawdzenie opisu
 //   generate(def, res) → { res, albedo: Uint8ClampedArray RGBA, height, rough, metal, ao: Float32Array }
 //   makeMaterial(def, { res, tile }) → { material: MeshStandardMaterial, textures, maps, dispose() }
-//     tile — ile metrów ma jeden kafelek (domyślnie def.tile); materiał.userData.tile — do ustawienia powtórzeń UV
+//     tile — ile metrów ma jeden kafelek (domyślnie def.tile); materiał.userData.tile — do ustawienia powtórzeń UV;
+//     papier prześwieca pod światło (js/render/translucency.js)
 //   canvases(maps) → { albedo, normal, rough, metal, ao } — podglądy map (canvas 2D)
 import * as THREE from '../../../vendor/three/three.module.js';
 import { textureRes, anisotropy } from '../quality.js';
+import { translucent } from '../translucency.js';
 
 export const KINDS = {
   metal: { label: 'Metal (smooth or brushed)', fields: ['brushed'] },
@@ -266,6 +268,7 @@ export function makeMaterial(def, { res: res0 = 512, tile } = {}) {
   const map = dataTex(new Uint8Array(maps.albedo.buffer.slice(0)), res, true), normalMap = dataTex(normalData(maps), res), orm = dataTex(ormData(maps), res);
   const material = new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap: orm, metalnessMap: orm, aoMap: orm, roughness: 1, metalness: 1, aoMapIntensity: 1 });
   material.userData.tile = tile || d.tile; material.userData.matDef = d;
+  if (d.kind === 'paper') translucent(material, { amount: 0.35, tint: [1, 0.97, 0.9] });   // kartka pod światło (js/render/translucency.js)
   const textures = { map, normalMap, orm };
   return { material, textures, maps, dispose() { material.dispose(); Object.values(textures).forEach((t) => t.dispose()); } };
 }

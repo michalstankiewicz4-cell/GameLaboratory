@@ -5,7 +5,7 @@
 //
 // applyGraphics({ renderer, look, scene, sun, stage, camera }, gfx | null) → zmienione pola jakości silnika:
 //   rozdzielczość obrazu (look.setScale), wygładzanie (look.setAA), cienie (renderer.shadowMap; przełączenie przelicza
-//   materiały), jakość i miękkość cieni (kaskady słońca sceny bazowej: stage.setShadows), poziom jakości silnika (setQuality: szczegóły modeli, tekstury, efekty,
+//   materiały), cień kontaktowy (look.setContact), przeświecanie liści i papieru (TRANSLUCENCY), jakość i miękkość cieni (kaskady słońca sceny bazowej: stage.setShadows), poziom jakości silnika (setQuality: szczegóły modeli, tekstury, efekty,
 //   woda, zasięg, cienie drobnych części), detal wody (stage.setWaterDetail), zasięg widzenia (camera.far), potem
 //   refresh(scene) — światła, cienie drobnych części, filtrowanie tekstur
 // refresh(scene, gfx, maxAniso) — to, co trzeba poprawić na obiektach, które pojawiły się później (ogień, lampy,
@@ -13,8 +13,10 @@
 // lookParams(L, gfx) → parametry potoku kamery z ustawieniami: poświata (× siła), wyostrzanie (+), efekty kamery (wył. —
 //   bez ziarna, winiety, aberracji, zniekształcenia, kropel, brudu, odblasku), jasność (× naświetlenie), nasycenie
 import { setQuality, QUALITY, anisotropy } from './quality.js';
+import { TRANSLUCENCY } from './translucency.js';
 
-const FULL = { resMode: 'manual', scale: 1, msaa: 4, shadows: true, shadowQuality: 'high', shadowSoft: true, lights: true, bloom: true, bloomStrength: 1, sharpen: 0, camFx: true, bright: 1, sat: 1 };
+export const CONTACT = 0.6;   // siła cienia kontaktowego przy pełnym słońcu (js/render/sea/look.js, setContact)
+const FULL = { resMode: 'manual', scale: 1, msaa: 4, shadows: true, shadowQuality: 'high', shadowSoft: true, contactShadows: true, translucency: true, lights: true, bloom: true, bloomStrength: 1, sharpen: 0, camFx: true, bright: 1, sat: 1 };
 const SMALL = 0.25;   // m — drobna część (promień kuli opisanej) bez cienia przy niższej jakości
 
 export function refresh(scene, gfx, maxAniso = 8) {
@@ -56,11 +58,13 @@ export function applyGraphics({ renderer, look, scene, sun, stage, camera }, gfx
   if (look) {   // rozdzielczość: ręczna — z ustawień; automatyczna — prowadzi ją js/render/auto-graphics.js (tu tylko granica)
     if (g.resMode === 'auto') { if (look.scale > g.maxRes) look.setScale(g.maxRes); } else look.setScale(g.scale);
     look.setAA(g.msaa ?? (g.aa === false ? 0 : 4));
+    if (look.setContact) look.setContact(g.shadows && g.contactShadows !== false ? CONTACT : 0);   // cień kontaktowy (ekranowy)
   }
   if (renderer && renderer.shadowMap.enabled !== g.shadows) {
     renderer.shadowMap.enabled = g.shadows;   // przełączenie cieni przelicza materiały oświetlone
     if (scene) scene.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); });
   }
+  TRANSLUCENCY.value = g.translucency !== false ? 1 : 0;   // liście i papier pod światło (bez przeliczania shaderów)
   if (stage && stage.setShadows) stage.setShadows({ level: g.shadowQuality, soft: g.shadowSoft });   // kaskady słońca (js/render/shadows.js)
   else if (sun && sun.shadow) {   // słońce bez kaskad: sama mapa
     const size = g.shadowQuality === 'low' ? 1024 : g.shadowQuality === 'ultra' ? 4096 : 2048;
