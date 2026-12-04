@@ -54,6 +54,8 @@
 //         env.music (muzyka w ▶ Graj) i env.musicAction (muzyka akcji po wybuchach i strzałach; js/scene/music.js)
 //   voice — głos z laboratorium mowy: opis VoiceKit (mode: speech | formant | whisper, lang, voice, rate, pitch, hz,
 //         size, speed, melody, breath, fx; js/audio/voice/voicekit.js)
+//   graphics — zestaw opcji grafiki z laboratorium grafiki: { options — id opcji (js/core/graphics-options.js), które gra
+//         pokazuje graczowi w Opcje → Grafika, costs — zmierzony koszt [ms] }; w UI gry screens.graphics = { standard: true, asset }
 //   image — obraz z laboratorium sztuki: opis ArtKit (temat, technika, ziarno…; js/render/art/artkit.js), malowany od nowa
 //         tam, gdzie potrzebny (ten sam opis i ziarno — ten sam obraz); temat „image” (wgrany obraz) się nie zapisuje
 export const KEY = 'gameLab.assets.v1';
@@ -84,6 +86,7 @@ export const ASSET_KINDS = {
   machine: { label: 'Workshop machine', labelPl: 'Maszyna z Warsztatu', lab: 'labs/mechanics.html', keys: ['parts', 'links', 'rpm', 'brake'] },   // zapis Warsztatu (js/labs/mechanics/workshop/parts.js)
   chemistry: { label: 'Chemistry bench', labelPl: 'Stanowisko chemiczne', lab: 'labs/chemistry.html', keys: ['v', 'st', 'th', 'stir'] },   // zapis laboratorium chemicznego (js/scene/chemistry.js)
   masonry: { label: 'Masonry', labelPl: 'Mur', lab: 'labs/building-materials.html', keys: ['els'] },   // lista elementów BuildKit (js/models/building/builder.js)
+  graphics: { label: 'Graphics options set', labelPl: 'Zestaw opcji grafiki', lab: 'labs/graphics.html', keys: ['options', 'costs'] },   // które opcje gra pokazuje graczowi (js/core/graphics-options.js)
   blocks: { label: 'Block body', labelPl: 'Bryła z bloków', lab: 'labs/blocks.html', keys: ['shape', 'radius', 'voxel', 'seed', 'text', 'layers', 'mats', 'matRefs'] },
 };
 

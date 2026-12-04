@@ -30,8 +30,10 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 - **Opcje grafiki gier** (właściciel, 2026-12-04: każda gra spod projektu ma rozwinięte opcje optymalizacji jak Space,
   tylko te, które mają sens; katalog, z którego AI wybiera; do tego laboratorium i narzędzie):
   - [x] Katalog `js/core/graphics-options.js`, nowe opcje, presety z AUTO, ekran z katalogu, API (0.154.0).
-  - [ ] Laboratorium grafiki: scena testowa, wszystkie opcje, wydajność na żywo, pomiar kosztu, zestaw jako zasób.
+  - [x] Laboratorium opcji grafiki (0.155.0): scena gry, wszystkie opcje, wydajność, pomiar kosztu, zestaw jako zasób „graphics”.
   - [ ] Narzędzie: tabela katalogu i generator listy opcji dla UI gry.
+- [ ] **Kamera sceny** (właściciel, 2026-12-04): `env.camera: 'perspective' | 'iso' | 'top'` — ustawienie sceny w edytorze
+  i przez API; w Opcjach gracza przełącznik kamery, tylko gdy scena na to pozwala.
 - **Cienie** (właściciel, 2026-12-04: części A, B, C po kolei; ustawienia — Opcje → Grafika gry):
   - [x] A (0.153.0): kaskady słońca (ostre przy kamerze, zasięg daleko), miękki półcień rosnący z odległością od
     przeszkody (PCSS), jakość cieni (niska · średnia · wysoka · bardzo wysoka) i miękkie cienie w opcjach; prześwity

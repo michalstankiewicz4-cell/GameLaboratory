@@ -791,6 +791,23 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/graphics.html",
+      "cat": "ui",
+      "name": "Graphics Options Lab",
+      "namePl": "Laboratorium opcji grafiki",
+      "doc": "docs/labs/graphics.md",
+      "desc": "Every graphics option a game on the engine gives its players, from one catalog — presets (AUTO steps down and back up while playing), automatic resolution, frame limiter, anti-aliasing, shadows, detail, effects — on a live game scene, with the cost of each option measured on this computer and the set a game shows saved under a name.",
+      "descPl": "Wszystkie opcje grafiki, które gra na silniku daje graczom, z jednego katalogu — presety (AUTO schodzi i wraca w czasie gry), rozdzielczość automatyczna, limit klatek, wygładzanie, cienie, szczegóły, efekty — na żywej scenie gry, z kosztem każdej opcji zmierzonym na tym komputerze i zestawem, który gra pokazuje, zapisanym pod nazwą.",
+      "kind": "lab",
+      "kit": "GraphicsOptions",
+      "phrases": ["grafika", "opcje", "wydajność", "optymalizacja", "cienie", "rozdzielczość"],
+      "saved": ["gameLab.graphics."],
+      "art": {
+        "bg": ["#1b2234", "#090c14"],
+        "svg": "<rect x=\"44\" y=\"16\" width=\"112\" height=\"68\" rx=\"6\" fill=\"#0d1424\" stroke=\"#f47d50\" stroke-width=\"2\"/><path d=\"M56 36h56M56 50h40M56 64h66\" stroke=\"#9fb4ff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"/><circle cx=\"118\" cy=\"36\" r=\"5\" fill=\"#f47d50\"/><circle cx=\"102\" cy=\"50\" r=\"5\" fill=\"#36d6b5\"/><circle cx=\"128\" cy=\"64\" r=\"5\" fill=\"#f2b84b\"/><path d=\"M134 26v18M140 32v12M146 22v22\" stroke=\"#36d6b5\" stroke-width=\"3\"/>"
+      }
+    },
+    {
       "file": "labs/trees.html",
       "cat": "ui",
       "name": "Tech Tree Lab",
@@ -999,6 +1016,10 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "opcje": "options",
+    "optymalizacja": "optimisation",
+    "cienie": "shadows",
+    "rozdzielczość": "resolution",
     "2D": "2D",
     "wnętrza": "interiors",
     "pokój": "room",

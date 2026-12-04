@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Graphics Options Lab | GameLaboratory</title>
+<meta name="description" content="GameLaboratory graphics options lab: every graphics option a game on the engine gives its players — presets, automatic resolution, frame limiter, anti-aliasing, shadows, detail, effects — on a live game scene, with the cost of each option measured on this computer and the set a game shows saved under a name.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/graphics.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/graphics.css">
+</head>
+<!-- Laboratorium grafiki (js/labs/graphics/): katalog opcji grafiki silnika (js/core/graphics-options.js) na scenie gry
+     (js/engine/game.js), pomiar kosztu, zestaw opcji dla gry (zasób „graphics”). Opis: docs/labs/graphics.md. -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-pl="Ładowanie laboratorium…">Loading the lab…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <select id="scene" aria-label="Scene" title="A ready scene from the scene editor, played by the engine"></select>
+  <span class="sp"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Graphics options</h2>
+  <p class="stdText">Every graphics option a game on the engine gives its players, from one catalog: presets (AUTO steps down and back up while playing), resolution and frame rate, anti-aliasing, shadows, detail and image. Change them on a live game scene, measure what each one costs on this computer and save the set a game shows.</p>
+  <p class="note">Ticked options are the ones the game shows its players; greyed ones make no sense in this scene (space, sea, sun shadows).</p>
+</aside>
+<aside class="panel" data-window="opts" data-title="Options" data-title-pl="Opcje" data-icon="perf">
+  <div id="options"></div>
+</aside>
+<aside class="panel" data-window="cost" data-side="right" data-title="Cost and the set" data-title-pl="Koszt i zestaw">
+  <h3>Cost on this computer</h3>
+  <div class="btns"><button type="button" id="measure">Measure</button></div>
+  <div id="costs"></div>
+  <p class="note">Frames drawn one after another, each waiting for the graphics card — the time the card and the processor spend, not the screen's 60 fps limit. + ms: what the dearer end of an option costs over the cheaper one.</p>
+  <h3>Set for a game</h3>
+  <div class="row"><span>Saved</span><select id="names"></select><output></output></div>
+  <div class="row"><span>Name</span><input type="text" id="setName" maxlength="40" placeholder="My game"><output></output></div>
+  <div class="btns"><button type="button" id="saveSet">Save the set</button><button type="button" id="pickAll">All that fit</button><button type="button" id="copyPick">Copy JSON</button></div>
+  <p class="note" id="saveNote"></p>
+  <pre class="gJson" id="pickJson"></pre>
+  <p class="note">In the game UI: "graphics": { "standard": true, "asset": "name" } shows a saved set; "standard" alone — every option that fits the scene.</p>
+</aside>
+<aside class="panel" data-std="perf"></aside>
+<div class="foot">
+  <span id="fps" data-auto></span>
+  <span class="sp"></span>
+  <span>GameLaboratory</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/graphics/graphics.js"></script>
+</body>
+</html>

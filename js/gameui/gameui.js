@@ -58,7 +58,8 @@ export function emptyUI(name = 'Game UI') {
 }
 // sprawdza i uzupełnia definicję z pliku, zasobu albo od AI
 // ctx.has — co ma scena (js/core/graphics-options.js sceneHas): gotowy ekran grafiki pokazuje tylko opcje, które mają
-// tam sens; screens.graphics = { standard: true, options: [id albo grupa…] } — gra wybiera opcje sama
+// tam sens; screens.graphics = { standard: true, options: [id albo grupa…] } — gra wybiera opcje sama, { standard: true,
+// asset: nazwa } — zestaw z laboratorium grafiki
 export function normalizeUI(d, ctx = {}) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory UI (format: ' + FORMAT + ').');
   const u = emptyUI(String(d.name || 'Game UI'));
@@ -66,7 +67,9 @@ export function normalizeUI(d, ctx = {}) {
   u.screens = d.screens && typeof d.screens === 'object' ? { ...d.screens } : {};
   // gotowe ekrany: ustawienia gry { graphics: 'standard', controls: 'standard', audio } (js/core/settings.js) i zapis gry { saves: 'standard' }
   if (u.screens.graphics === 'standard' || (obj(u.screens.graphics) && u.screens.graphics.standard === true)) {
-    const v = u.screens.graphics; u.screens.graphics = graphicsScreen(ctx.has || null, obj(v) && Array.isArray(v.options) ? v.options : null);
+    const v = u.screens.graphics, set = obj(v) && typeof v.asset === 'string' ? getAsset('graphics', v.asset) : null;
+    const list = set && Array.isArray(set.options) ? set.options : obj(v) && Array.isArray(v.options) ? v.options : null;
+    u.screens.graphics = graphicsScreen(ctx.has || null, list);
   }
   for (const [id, v] of Object.entries(u.screens)) if (v === 'standard') { const std = SETTINGS_SCREENS[id] || STD_SCREENS[id]; if (std) u.screens[id] = JSON.parse(JSON.stringify(std)); else delete u.screens[id]; }
   // wnętrze: ekran — obiekt z listą pozycji (items), pozycja — obiekt (nieznany rodzaj — przycisk), liczby suwaka

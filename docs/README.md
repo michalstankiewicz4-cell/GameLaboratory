@@ -40,6 +40,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Zachowania (`js/behaviors/`): okręt i mała jednostka na wodzie, jazda po lądzie, lądowanie, lot, koło na szynie, ciąg w próżni, orbita, ciecze i gaz w kosmosie, przeładowarka, przedmioty na lądzie (bryły sztywne), maszyny złomowiska, deformacja blachy, zniszczenie budynków | [behaviors/README.md](behaviors/README.md), [behaviors/deform.md](behaviors/deform.md), [behaviors/destruct.md](behaviors/destruct.md) |
 | Dźwięk silnika (`js/audio/`: mikser, MusicKit, SfxKit, VoiceKit; dźwięk w scenie `js/scene/sounds.js`, dźwięki modeli `onSound`, dźwięki UI gry) | [audio/README.md](audio/README.md) |
 | Ustawienia gracza (`js/core/settings.js`: grafika, mysz, klawisze, dźwięk) i ich menu w UI gry | [labs/gameui.md](labs/gameui.md), „Ustawienia gry” |
+| Katalog opcji grafiki gier (`js/core/graphics-options.js`), presety z AUTO, pomiar kosztu | [guides/rendering.md](guides/rendering.md), „Opcje grafiki gry”; [labs/graphics.md](labs/graphics.md) |
 | Poziom jakości silnika (`js/render/quality.js`: szczegóły modeli z odległości, tekstury, efekty, woda, zasięg, cienie) | [guides/rendering.md](guides/rendering.md), „Poziom jakości silnika” |
 
 ## Laboratoria
@@ -84,6 +85,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Efekty | Efekty *(grupa efektów)* (EffectKit: 22 efekty z odznakami — strzały, plazma, odłamki, błyskawice, czarne dziury, promienie, pola, skok, tunel, fala skanu, dym, iskry, wybuch, spalenizna, ognik) | `labs/effects.html`, `js/render/effects/` | [labs/effects.md](labs/effects.md) |
 | | Efekty · ląd *(grupa efektów)* (FireKit: realistyczny ogień — płomienie, dym, iskry, światło; paliwa: drewno, trawa, guma i papa, papier) | `labs/effects-land.html`, `js/render/effects/fire/` | [labs/effects-land.md](labs/effects-land.md) |
 | UI i dźwięk | UI gry (menu, HUD, okna, dialogi, skórki) | `labs/gameui.html`, `js/gameui/` | [labs/gameui.md](labs/gameui.md) |
+| UI i dźwięk | Opcje grafiki gier (katalog, pomiar kosztu, zestaw dla gry) | `labs/graphics.html`, `js/core/graphics-options.js` | [labs/graphics.md](labs/graphics.md) |
 | UI i dźwięk | drzewka ulepszeń i badań (format `gamelab-tree`, widok promienisty i płytka drukowana, poziomy, próba, sprawdzanie, okno w UI gry) | `labs/trees.html`, `js/gameui/tree/` | [labs/trees.md](labs/trees.md) |
 | | Dźwięk *(grupa dźwięku)*: muzyka · efekty i otoczenie · mowa | `labs/sound.html`, `labs/sound-effects.html`, `labs/sound-speech.html`, `js/audio/` | [labs/sound.md](labs/sound.md), [labs/sound-effects.md](labs/sound-effects.md), [labs/sound-speech.md](labs/sound-speech.md), [audio/README.md](audio/README.md) (mikser) |
 | AI | Laboratorium języka, laboratorium obrazów | `labs/lang.html`, `labs/img.html` | [labs/walkers/README.md](labs/walkers/README.md) (wspólny dokument z SDF Walkers) |

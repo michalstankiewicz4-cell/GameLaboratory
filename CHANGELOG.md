@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.155.0 · laboratorium opcji grafiki 1.0.0 — 2026-12-04
+
+### Nowe
+- **Laboratorium opcji grafiki** (`labs/graphics.html`): wszystkie opcje z katalogu na żywej scenie gry (gotowe sceny
+  edytora grane przez silnik), presety z zaznaczonym bieżącym i stopniem AUTO, opcje bez sensu w scenie wyszarzone;
+  **pomiar kosztu** każdej opcji i presetów na tym komputerze (klatki jedna za drugą, każda czeka na kartę); **zestaw
+  dla gry** — zaznaczone opcje zapisane jako zasób „graphics”, w UI gry `"graphics": { "standard": true, "asset": … }`.
+  API `GraphicsApi`. Opis: `docs/labs/graphics.md`.
+
 ## Program 0.154.0 · edytor 0.72.0 · strona gry 0.2.0 · UI gry 1.10.0 — 2026-12-04 (opcje grafiki gier)
 
 ### Nowe

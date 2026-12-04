@@ -1,0 +1,9 @@
+/* Laboratorium grafiki (labs/graphics.html): wiersze opcji z polem „pokaż w grze”, tabela kosztu, JSON zestawu */
+.gOpt{grid-template-columns:1.3em minmax(0,1fr) minmax(0,9em) 4.2em}
+.gOpt.gNo{opacity:.45}
+.gOpt select,.gOpt input[type=range]{inline-size:100%}
+.gCost{inline-size:100%;border-collapse:collapse;font-size:.86em}
+.gCost td{padding-block:.2em;border-block-end:1px solid var(--line)}
+.gCost td:last-child{text-align:end;font-family:var(--mono);white-space:nowrap}
+.gJson{white-space:pre-wrap;word-break:break-all;font-family:var(--mono);font-size:.78em;padding:.5em;border:1px solid var(--line);border-radius:var(--r)}
+#options .btns button.on{border-color:var(--accent);color:var(--accent)}
