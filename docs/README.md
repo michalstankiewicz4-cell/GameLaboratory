@@ -105,7 +105,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Metryki kodu (informacyjnie; także gra na silniku) | `tools/metrics.mjs` — złożoność, długość i zagnieżdżenie funkcji, fan-in i fan-out, powtórzenia, zmiany z gita i hotspoty | [tools/metrics.md](tools/metrics.md) |
 | Inwentaryzacja komentarzy (co jakiś czas, z przeglądem sensu) | `tools/comments.mjs` | [tools/comments.md](tools/comments.md) |
 | Sprawdzenia bez okna (Playwright dla Node; serwer plików i Chromium — `tools/shared/headless.mjs`) | `tools/doctor.mjs` (doktor modeli z wzorcem), `tools/lab-check.mjs` (laboratoria modeli, zrzuty do `tools/out/`), `tools/pixel-check.mjs` (Pixel Studio) | opis w nagłówku każdego skryptu |
-| Dane laboratoriów obrazów i języka | `tools/img/build-*.py` (→ `data/img/`, `data/img-color/`; zostają w Pythonie: dekodowanie JPEG, skalowanie i palety z numpy i Pillow — w JS potrzebne byłyby pakiety npm), `tools/lang/build-wasm.js` + `matmul.wat` (→ `js/labs/lang/wasm.js`) | opis w nagłówku każdego skryptu |
+| Dane laboratoriów obrazów i języka | `tools/img/build-*.mjs` + `image-tools.mjs` (→ `data/img/`, `data/img-color/`; Node bez pakietów npm, JPEG z CIFAR-10 dekoduje Chromium z Playwright), `tools/lang/build-wasm.js` + `matmul.wat` (→ `js/labs/lang/wasm.js`) | opis w nagłówku każdego skryptu |
 
 ## Przewodniki
 
