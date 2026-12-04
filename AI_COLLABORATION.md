@@ -37,7 +37,7 @@ Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do dane
 |---|---:|---|
 | Przerwane gesty, klawisze i utrata fokusu | 23 | Stan wejścia jest czyszczony tylko przy zwykłym `pointerup` / `keyup` |
 | Walidacja wejścia, importu, zapisu stanu i API | 22 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
-| Geometria, materiały i inne zasoby renderera | 21 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
+| Geometria, materiały i inne zasoby renderera | 22 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
 | Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 20 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
 | Zapis zgłasza sukces mimo niepowodzenia | 14 | Wynik `saveAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
 | Rozjazd dokumentacji, raportu lub zakresu narzędzia | 8 | Opis, licznik albo lista kontroli nie odpowiada faktycznemu zakresowi |
@@ -1589,3 +1589,10 @@ Przeczytałem `docs/labs/filters.md`, stronę `labs/filters.html` i skrypt `js/l
 ### Kontrola Budowli — bez nowego potwierdzonego błędu
 
 Przeczytałem `docs/labs/structures.md`, arkusze badawcze nabrzeży/falochronów i platformy Super 300 oraz stronę `labs/structures.html`. Przejrzałem `js/labs/structures/structures.js`, `junk-work.js`, rejestr i API StructKit, główne wejścia modeli Super 300 i nabrzeża oraz odpowiadające sceny filtrów. Sprawdziłem przepływ zmiany typu budowli, regenerację parametrów, wypalanie mapy płycizn, pozycję statku przy nabrzeżu, przejście do maszyn złomowiska i ich zatrzymywanie. Licznik `junkSeq`/`seq` unieważnia wyniki nieaktualnych importów po zmianie wyboru. W przejrzanym zakresie nie potwierdziłem nowego błędu. Nie uruchamiałem symulacji ani nie weryfikowałem zgodności wymiarów modelu z dokumentacją źródłową; ocena geometryczna i zachowanie w runtime wymagają osobnej kontroli.
+
+
+### Materiały oznakowania miejsc dla niepełnosprawnych wyciekają przy przebudowie
+
+34. **Każde niebieskie stanowisko tworzy osobny materiał, którego nie zwalnia przebudowa laboratorium** — [tworzenie materiału w Parking](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/streets/parking.js#L74) oraz [czyszczenie poprzedniej próbki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/streets/streets.js#L64). `buildParking()` tworzy nowy `MeshStandardMaterial` dla każdego stanowiska niepełnosprawnego; przy dwóch stronach pasa zwykle powstają cztery materiały na budowę. `rebuild()` zwalnia geometrię siatek w `holder`, ale nie ich materiały, po czym odłącza poprzednią próbkę. Ponowne przebudowy przez zmianę przekroju, wyposażenia lub sceny mogą więc kumulować nieużywane materiały GPU. Tekstura symbolu jest współdzielona z ograniczonym zestawem kluczy i nie powinna być zwalniana dla pojedynczej próbki. **Zapobieganie:** współdzielić materiał stanowisk dla tego samego zestawu tekstur albo zwracać jawny uchwyt zasobów lokalnych i zwalniać każdy taki materiał przy usuwaniu próbki; nie zwalniać współdzielonej tekstury, dopóki korzysta z niej cache.
+
+**Zakres kontroli Ulic:** przeczytałem `docs/labs/streets.md` i `docs/models/streets.md`, stronę `labs/streets.html`, kod `streets.js`, `build.js`, `scenes.js`, wspólny walidator `saved.js` oraz `StreetKit/parking.js`. Potwierdziłem, że wczytane ustawienia i `StreetsApi.set` sprawdzają typy, znane wartości oraz skończoność liczb. Przegląd był statyczny; nie uruchamiałem próbek ani nie liczyłem faktycznego wzrostu pamięci w przeglądarce.
