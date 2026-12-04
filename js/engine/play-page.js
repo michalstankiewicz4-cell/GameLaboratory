@@ -9,6 +9,7 @@ import { createGame } from './game.js';
 import { t, lang } from './i18n.js';
 import { SCENES } from '../../editor/js/scenes/scenes.js';
 import { installAssets } from '../scene/assets.js';
+import { texturesReady } from '../render/materials/matkit.js';
 
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
@@ -47,6 +48,7 @@ async function open(data, { editorHref = 'editor/index.html' } = {}) {
   ready = false; go.hidden = true; card.hidden = false; msg.textContent = t('game.loading');
   try {
     const s = await game.load(data);
+    await Promise.race([texturesReady(), new Promise((ok) => setTimeout(ok, 20000))]);   // tekstury MatKit z wątków (najwyżej 20 s)
     title.textContent = s.name; document.title = s.name + ' | GameLaboratory';
     msg.textContent = ''; go.textContent = t('game.start'); go.hidden = false; ready = true;
     edit.hidden = !editorHref; if (editorHref) edit.href = editorHref;

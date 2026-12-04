@@ -6,7 +6,7 @@
 // myszą i obrysy działają, a macierz instancji to macierz świata ukrytej siatki (położenie, obrót, skala, wersja bliska
 // i daleka — co klatkę). Siatka, która przestała być wspólna (inny materiał — pole „materials”, żarzenie; inna
 // geometria — zgniecenie DeformKit), rysuje się sama; gdy wróci do wspólnej, znowu jest instancją.
-//   createInstancing(scene) → { add(group), remove(group), update(), draws(group) → liczba par, stats(), dispose() }
+//   createInstancing(scene) → { add(group), remove(group), update(), has(group, mesh), keys(group), stats(), dispose() }
 //     add(group) — siatki grupy (model bliski albo daleki obiektu) do instancji; remove(group) — z powrotem
 //     update() — raz na klatkę przed rysowaniem: macierze świata obiektów i instancje
 import * as THREE from '../../vendor/three/three.module.js';
@@ -39,7 +39,7 @@ export function createInstancing(scene) {
     if (b && b.cap >= need) return b;
     const cap = Math.max(16, need * 2), im = new THREE.InstancedMesh(x.geo, x.mat, cap);
     im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; im.name = 'instances ' + (x.m.name || x.geo.type);
+    im.frustumCulled = true; im.castShadow = true; im.receiveShadow = true; im.name = 'instances ' + (x.m.name || x.geo.type);
     if (b) { holder.remove(b.im); b.im.dispose(); }
     holder.add(im);
     b = { im, cap, n: 0 }; buckets.set(x.key, b); return b;
@@ -68,11 +68,13 @@ export function createInstancing(scene) {
     }
     for (const b of buckets.values()) {
       b.im.count = b.n; b.im.visible = b.n > 0;
-      if (b.n) { b.im.instanceMatrix.clearUpdateRanges(); b.im.instanceMatrix.addUpdateRange(0, b.n * 16); b.im.instanceMatrix.needsUpdate = true; }
+      if (b.n) { b.im.instanceMatrix.clearUpdateRanges(); b.im.instanceMatrix.addUpdateRange(0, b.n * 16); b.im.instanceMatrix.needsUpdate = true; b.im.computeBoundingSphere(); }   // obrys wszystkich kopii: odrzucanie poza widokiem i kaskadą cienia
     }
   }
   return {
     add, remove, update,
+    // siatka grupy, którą rysuje instancja (ukryta przez instancje — kopia modelu ma ją pokazać)
+    has: (group, m) => (members.get(group) || []).some((x) => x.m === m),
     // liczba par (geometria, materiał) grupy — tyle wywołań rysowania dokłada pierwszy obiekt danego modelu
     keys: (group) => new Set((members.get(group) || []).map((x) => x.key)),
     stats: () => ({ objects: members.size, draws: [...buckets.values()].filter((b) => b.n).length, instances: [...buckets.values()].reduce((s, b) => s + b.n, 0) }),

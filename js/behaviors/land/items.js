@@ -90,7 +90,6 @@ function hullOfObb(o, H = newHull(8, 3, 3)) {
   H.r = Math.hypot(o.e[0], o.e[1], o.e[2]);
   return slabs(H);
 }
-const projMin = (H, L) => { let m = Infinity; for (let i = 0; i < H.n; i++) { const d = H.verts[i].dot(L); if (d < m) m = d; } return m; };
 const projMax = (H, L) => { let m = -Infinity; for (let i = 0; i < H.n; i++) { const d = H.verts[i].dot(L); if (d > m) m = d; } return m; };
 /** Najmniejsze wnikanie dwóch brył wypukłych (SAT): głębokość albo null; nOut — normalna od A do B. */
 function satHull(A, B, nOut) {
@@ -98,7 +97,9 @@ function satHull(A, B, nOut) {
   const test = (L) => {
     const len = L.length(); if (len < 1e-6) return true;
     L.multiplyScalar(1 / len);
-    const aMin = projMin(A, L), aMax = projMax(A, L), bMin = projMin(B, L), bMax = projMax(B, L);
+    let aMin = Infinity, aMax = -Infinity, bMin = Infinity, bMax = -Infinity;   // rzuty skrajne (jedno przejście na bryłę)
+    for (let i = 0; i < A.n; i++) { const d = A.verts[i].dot(L); if (d < aMin) aMin = d; if (d > aMax) aMax = d; }
+    for (let i = 0; i < B.n; i++) { const d = B.verts[i].dot(L); if (d < bMin) bMin = d; if (d > bMax) bMax = d; }
     const o1 = aMax - bMin, o2 = bMax - aMin;   // B po stronie +L / −L
     if (o1 < 0 || o2 < 0) return false;
     const o = Math.min(o1, o2);
@@ -136,7 +137,10 @@ export function createItems({ ground = null, wind = null } = {}) {
   const list = [], statics = [], moving = [], hooks = [];
   let acc = 0;
   const contacts = [];
-  const obbHulls = new WeakMap();   // bryła wypukła prostopadłościanu nieruchomego / ruchomego (przeliczana co krok)
+  const obbHulls = new WeakMap();   // bryła wypukła prostopadłościanu nieruchomego / ruchomego (przeliczana raz na krok)
+  let stamp = 0;                     // numer kroku: bryła prostopadłościanu liczona raz na krok, nie dla każdego przedmiotu
+  const pool = [];                   // kontakty wielokrotnego użytku (bez tworzenia obiektów w każdym kroku)
+  const order = [], active = [], pairs = [];   // szukanie par: przedmioty po osi x (sweep and prune)
 
   function inertia(it) {   // tensor bryły (w jej układzie, przekątny) — odwrotność
     const [hx, hy, hz] = it.half, m = it.mass;
@@ -164,7 +168,11 @@ export function createItems({ ground = null, wind = null } = {}) {
     slabs(H);
     return o;
   }
-  function hullOf(o) { let H = obbHulls.get(o); if (!H) { H = newHull(8, 3, 3); obbHulls.set(o, H); } return hullOfObb(o, H); }
+  function hullOf(o) {
+    let H = obbHulls.get(o); if (!H) { H = newHull(8, 3, 3); obbHulls.set(o, H); }
+    if (H.stamp !== stamp) { hullOfObb(o, H); H.stamp = stamp; }
+    return H;
+  }
   // odwrotność bezwładności w świecie razy wektor: R · I⁻¹ · Rᵀ · x
   const qi = new THREE.Quaternion(), tmpI = V();
   function invIw(it, x, out) {
@@ -177,7 +185,10 @@ export function createItems({ ground = null, wind = null } = {}) {
 
   function addContact(a, b, p, n, depth, vA, obb) {   // a: przedmiot albo null (nieruchome / ruchome obb), b: przedmiot; n od a do b
     const mu = Math.sqrt((a && a.rubber ? 0.9 : 0.55) * (b.rubber ? 0.9 : 0.55));
-    contacts.push({ a, b, p: p.clone(), n: n.clone(), depth, vA: vA ? vA.clone() : null, obb, mu, jn: 0, jt: [0, 0] });
+    let c = pool[contacts.length];
+    if (!c) { c = { p: V(), n: V(), vAv: V(), t1: V(), t2: V(), jt: [0, 0] }; pool.push(c); }
+    c.a = a; c.b = b; c.p.copy(p); c.n.copy(n); c.depth = depth; c.vA = vA ? c.vAv.copy(vA) : null; c.obb = obb; c.mu = mu; c.jn = 0; c.jt[0] = 0; c.jt[1] = 0;
+    contacts.push(c);
   }
   const nT = V(), nnT = V();
   // HA: bryła A (przedmiotu albo prostopadłościanu), Bit: przedmiot (jego it.hull już policzone)
@@ -201,7 +212,7 @@ export function createItems({ ground = null, wind = null } = {}) {
     if (c.a) { ra.copy(c.p).sub(c.a.p); va.copy(c.a.v).add(tmp.crossVectors(c.a.w, ra)); } else va.copy(c.vA || tmp.set(0, 0, 0));
     return vb.sub(va);
   }
-  const Jc = V();
+  const Jc = V(), kT = V(), fV = V(), qT = new THREE.Quaternion();
   function applyImpulse(c, J0) {
     const J = Jc.copy(J0);
     if (c.obb && c.obb.J) { c.obb.J.sub(J); c.obb.T.sub(tmp.copy(c.p).sub(c.obb.c).cross(J)); }   // odrzut bryły ruchomej
@@ -210,12 +221,37 @@ export function createItems({ ground = null, wind = null } = {}) {
   }
   function kEff(c, d) {   // masa efektywna w kierunku d
     let k = 0;
-    if (dyn(c.b)) { rb.copy(c.p).sub(c.b.p); k += 1 / c.b.mass + d.dot(tmp.crossVectors(invIw(c.b, tmp2.crossVectors(rb, d), V()), rb)); }
-    if (dyn(c.a)) { ra.copy(c.p).sub(c.a.p); k += 1 / c.a.mass + d.dot(tmp.crossVectors(invIw(c.a, tmp2.crossVectors(ra, d), V()), ra)); }
+    if (dyn(c.b)) { rb.copy(c.p).sub(c.b.p); k += 1 / c.b.mass + d.dot(tmp.crossVectors(invIw(c.b, tmp2.crossVectors(rb, d), kT), rb)); }
+    if (dyn(c.a)) { ra.copy(c.p).sub(c.a.p); k += 1 / c.a.mass + d.dot(tmp.crossVectors(invIw(c.a, tmp2.crossVectors(ra, d), kT), ra)); }
     return k;
   }
 
+  // tarcie wzdłuż stycznej t (s — która), najwyżej μ·jn
+  function friction(c, t, k, s) {
+    if (!(k > 0)) return;
+    const vt = relVel(c).dot(t); let djt = -vt / k; const jt0 = c.jt[s], max = c.mu * c.jn;
+    c.jt[s] = Math.max(-max, Math.min(max, jt0 + djt)); djt = c.jt[s] - jt0;
+    applyImpulse(c, fV.copy(t).multiplyScalar(djt));
+  }
+  // pary przedmiotów do sprawdzenia: przedziały [x − r, x + r] po osi x (kolejność z poprzedniego kroku, sortowanie
+  // przez wstawianie — prawie posortowane), potem w kolejności listy (i < j), jak przy sprawdzaniu każdej pary
+  function candidatePairs() {
+    if (order.length !== list.length || order.some((it) => it.removed)) { order.length = 0; order.push(...list); }
+    for (let i = 0; i < list.length; i++) { const it = list[i]; it._i = i; it._lo = it.p.x - it.hull.r; it._hi = it.p.x + it.hull.r + 1e-6; }
+    for (let i = 1; i < order.length; i++) { const x = order[i]; let j = i - 1; while (j >= 0 && order[j]._lo > x._lo) { order[j + 1] = order[j]; j--; } order[j + 1] = x; }
+    active.length = 0; pairs.length = 0;
+    for (const it of order) {
+      let w = 0; for (let k = 0; k < active.length; k++) if (active[k]._hi >= it._lo) active[w++] = active[k];
+      active.length = w;
+      for (const a of active) pairs.push(a._i < it._i ? a._i * list.length + it._i : it._i * list.length + a._i);
+      active.push(it);
+    }
+    pairs.sort((x, y) => x - y);
+    return pairs;
+  }
+
   function substep(h) {
+    stamp++;
     for (const f of hooks) f(h);
     for (const o of moving) if (o.J) { o.J.set(0, 0, 0); o.T.set(0, 0, 0); }
     // wiatr (trąba powietrzna, tornado — wind(x, y, z, out) m/s): opór powietrza 0,5·ρ·Cd·A·|v|·v na średnie pole ścian
@@ -242,37 +278,32 @@ export function createItems({ ground = null, wind = null } = {}) {
       for (const o of statics) collideObb(o, it, null);
       for (const o of moving) collideObb(o, it, o.v);
     }
-    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-      const A = list[i], B = list[j];
+    const n = list.length;
+    for (const key of candidatePairs()) {
+      const A = list[Math.floor(key / n)], B = list[key % n];
       if ((A.held || A.sleep2) && (B.held || B.sleep2)) continue;
       if (A.held && B.held) continue;
       // szybki test kul
-      const r = Math.hypot(...A.half) + Math.hypot(...B.half); if (A.p.distanceToSquared(B.p) > r * r) continue;
+      const r = A.hull.r + B.hull.r; if (A.p.distanceToSquared(B.p) > r * r) continue;
       if (B.held) collideHulls(B.hull, A, B, B.v); else collideHulls(A.hull, B, A, null);
     }
     // impulsy
     for (const c of contacts) { c.k = kEff(c, c.n); const vn = relVel(c).dot(c.n); c.bias = BETA / h * Math.max(0, c.depth - SLOP) - (vn < -0.5 ? REST * vn : 0);
-      t1.copy(Math.abs(c.n.y) < 0.9 ? up : tmp.set(1, 0, 0)).cross(c.n).normalize(); c.t1 = t1.clone(); c.t2 = t2.crossVectors(c.n, c.t1).clone();
+      t1.copy(Math.abs(c.n.y) < 0.9 ? up : tmp.set(1, 0, 0)).cross(c.n).normalize(); c.t1.copy(t1); c.t2.copy(t2.crossVectors(c.n, c.t1));
       c.k1 = kEff(c, c.t1); c.k2 = kEff(c, c.t2); }
     for (let it = 0; it < ITER; it++) for (const c of contacts) {
       if (!(c.k > 0)) continue;
       const vr = relVel(c), vn = vr.dot(c.n);
       let dj = (-vn + c.bias) / c.k; const j0 = c.jn; c.jn = Math.max(0, j0 + dj); dj = c.jn - j0;
       applyImpulse(c, tmp2.copy(c.n).multiplyScalar(dj));
-      // tarcie (dwie styczne), najwyżej μ·jn
-      for (const [t, k, s] of [[c.t1, c.k1, 0], [c.t2, c.k2, 1]]) {
-        if (!(k > 0)) continue;
-        const vt = relVel(c).dot(t); let djt = -vt / k; const jt0 = c.jt[s], max = c.mu * c.jn;
-        c.jt[s] = Math.max(-max, Math.min(max, jt0 + djt)); djt = c.jt[s] - jt0;
-        applyImpulse(c, V().copy(t).multiplyScalar(djt));
-      }
+      friction(c, c.t1, c.k1, 0); friction(c, c.t2, c.k2, 1);   // tarcie (dwie styczne), najwyżej μ·jn
     }
     // ruch i usypianie (bryła w spoczynku przez 0,5 s)
     for (const it of list) {
       if (!dyn(it)) continue;
       it.p.addScaledVector(it.v, h);
       const wl = it.w.length();
-      if (wl > 1e-9) it.q.premultiply(new THREE.Quaternion().setFromAxisAngle(tmp.copy(it.w).multiplyScalar(1 / wl), wl * h)).normalize();
+      if (wl > 1e-9) it.q.premultiply(qT.setFromAxisAngle(tmp.copy(it.w).multiplyScalar(1 / wl), wl * h)).normalize();
       it.w.multiplyScalar(Math.exp(-0.15 * h)); it.v.multiplyScalar(Math.exp(-0.05 * h));   // tłumienie jak w grze (Rapier: 0,15 / 0,05)
       if (it.v.lengthSq() < 0.0025 && it.w.lengthSq() < 0.01) { it.sleep += h; if (it.sleep > 0.5) { it.sleep2 = true; it.v.set(0, 0, 0); it.w.set(0, 0, 0); } } else it.sleep = 0;
     }

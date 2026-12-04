@@ -69,7 +69,7 @@ async function rebuild() {
   busy = true;
   try {
     const t0 = performance.now(), res = +L.res;
-    const work = async () => makeMaterial(def, { res });
+    const work = async () => makeMaterial(def, { res, sync: true });   // podgląd map od razu (okno Mapy)
     const m = res >= 1024 && window.LabLoad ? await window.LabLoad.run('Generating the material…', work) : await work();
     if (mat) mat.dispose();
     mat = m; meshes.forEach((x) => { x.material = mat.material; });

@@ -35,6 +35,13 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   - [ ] Pomiary w laboratorium opcji grafiki (właściciel, 2026-12-04: rozbudowa laboratorium, nie osobne): różne rzeczy
     grafiki do włączania i wyłączania, pomiary zapisywane w tabelce ze statystykami do porównywania; specjalne sceny do
     mierzenia konkretnych rzeczy albo mieszane, albo wczytanie własnej sceny.
+- [x] **Wydajność silnika** (właściciel, 2026-12-04; 0.159.0): sklejanie nieruchomych części według materiału, daleka
+  kaskada bez drobiazgów, instancje odrzucane poza widokiem i trzeci poziom szczegółów, szybsze przedmioty, macierze raz
+  na klatkę, tekstury MatKit w wątkach (opis: `docs/guides/rendering.md`, „Wydajność silnika”).
+  - [ ] Później, jeśli będzie warto (właściciel): przejście na WebGPU — łatki shaderów (miękkie cienie, wiatr,
+    przeświecanie) są tylko pod WebGL, więc to duży zwrot (x).
+  - [ ] Do rozważenia: fasady miasta (`city/bake.js`, ~2 s) i teren w wątku; dalsza kaskada odświeżana rzadziej
+    wymagałaby zmiany w rysowaniu cieni Three.
 - [x] **Kamera sceny** (właściciel, 2026-12-04; 0.157.0): `env.camera: 'perspective' | 'iso' | 'top'` w edytorze i przez API;
   w Opcjach gracza wybór kamery, gdy scena pozwala (`env.cameraChoice`).
 - **Cienie** (właściciel, 2026-12-04: części A, B, C po kolei; ustawienia — Opcje → Grafika gry):
@@ -83,6 +90,8 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   (przedmioty `land/items.js` — impulsy, SAT, krok 1/240 s; odłamki budynków `land/destruct/physics.js` — narożniki,
   wiatr; dziś łącznik `land/bodies-link.js`), z powłokami deformacji jako bryłami miękkimi. Wyniki laboratoriów
   (przedmioty, maszyny złomowiska, przeładowarka, zniszczenie, deformacja) porównane przed i po.
+  Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik
+  identyczny); osobny wątek — razem z maszynami, chwytakiem i pojazdem (liczą się w tym samym kroku), przy tym silniku.
 - [ ] **Laboratoria budowli i roślin na wspólnej scenie bazowej** (punkt 3 porządków, 2026-11-27; skały, przedmioty
   i efekty · ląd już przeszły): budowle mają własne morze z płyciznami i przyboją z wysokości budowli (potrzebna
   funkcja sceny bazowej „płycizny z wysokości modelu” bez rysowania terenu), rośliny — własny krajobraz (teren i las),

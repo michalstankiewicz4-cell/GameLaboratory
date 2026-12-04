@@ -196,6 +196,47 @@ niesie już cień, więc gruba bryła nie świeci od tyłu (jej tylna ściana je
 mapie cieni i na siatkach z `receiveShadow`. Liście PlantKit (`amount 0,5`, barwa żółtozielona), papier MatKit
 (`0,35`). Przełącznik `TRANSLUCENCY.value` (opcja gry `translucency`) — jednolity, bez przeliczania shaderów.
 
+## Wydajność silnika (0.159.0)
+
+Właściciel, 2026-12-04: przegląd „czy projekt jest optymalny” — pomiar gotowych scen (wywołania rysowania, trójkąty,
+czas głównego wątku), potem poprawki bez zmiany wyglądu i fizyki.
+
+| Scena (na klatkę) | Przed | Po |
+|---|---|---|
+| Warsztat — wywołania rysowania | 1511 | 450 |
+| Złomowisko — wywołania rysowania | 566 | 364 |
+| Złomowisko — trójkąty | 4,0 mln | 1,3 mln |
+| Przedmioty: 300 brył, 4 s ruchu (Node) | 7,5 s | 3,2 s |
+
+- **Sklejanie nieruchomych części** (`js/engine/merging.js`): części modelu o tym samym materiale (albo takim samym —
+  ten sam podpis zwykłego MeshStandardMaterial: barwy, liczby, tekstury) rysuje jedna siatka w układzie modelu.
+  Oryginały zostają w drzewie, na warstwie `LAYER` (31), której nie rysuje kamera ani cień; promień trafia w nie przez
+  sklejoną siatkę (`h.object` — oryginalna część), więc wskazywanie, chodzenie i kliknięcia działają jak dotąd. Część
+  wypada sama, gdy się rusza względem modelu, znika, zmienia materiał (także barwę), geometrię, wierzchołki albo cień;
+  wraca po 3 s bezruchu. Sklejanie od nowa — najwyżej ~150 tys. wierzchołków na klatkę, w międzyczasie części rysują
+  się same (obraz bez zmian). Bez sklejania: przezroczyste, wielomateriałowe, instancje, szkielet, morfy, własny
+  shader, `renderOrder`, `frustumCulled: false`, częściowy zakres, ponad 20 tys. wierzchołków, `userData.noMerge`.
+  `world.merge.enabled = false` — wszystko osobno (pomiary), `world.merge.stats()`.
+- **Daleka kaskada bez drobiazgów** (`js/render/shadows.js`): rzucający cień o promieniu poniżej ~2 tekseli dalekiej
+  kaskady (0,3–1,5 m, `sun.userData.farMinR`) rysuje się tylko w bliskiej. Odświeżanie dalekiej kaskady rzadziej niż
+  co klatkę — nie zrobione: Three czyści całą mapę kaskad naraz, a stara mapa z nowymi macierzami przesuwałaby cienie.
+- **Instancje odrzucane poza widokiem** (`js/engine/instancing.js`): obrys wszystkich kopii co klatkę
+  (`computeBoundingSphere`), więc kamera i każda kaskada pomijają paczkę, której nie widzą.
+- **Trzeci poziom szczegółów instancji** (`js/engine/world.js`, `js/render/simplify.js`): od 3 × progu wersji dalekiej
+  — wersja daleka z geometrią uproszczoną przez grupowanie wierzchołków (komórka ~1/16 przekątnej), wspólna dla kopii.
+- **Przedmioty na lądzie** (`js/behaviors/land/items.js`): pary tylko z nakładających się przedziałów na osi x (sweep
+  and prune) i w tej samej kolejności co wcześniej, prostopadłościany maszyn liczone raz na krok, kontakty i wektory
+  pomocnicze wielokrotnego użytku — wynik **identyczny co do bitu** (sprawdzone: te same bryły, 4 s ruchu).
+  Osobny wątek — nie: maszyny, chwytak i pojazd liczą się w tym samym kroku 1/240 s co przedmioty (odrzut, ruchome
+  prostopadłościany); w wątku dostawałyby położenia sprzed klatki. Do wspólnego silnika brył (`TODO.md`).
+- **Macierze sceny raz na klatkę** (`js/engine/world.js`): po `inst.update()` renderer nie przechodzi drzewa drugi raz
+  (`scene.matrixWorldAutoUpdate = false` na czas rysowania).
+- **Tekstury MatKit w wątkach** (`js/render/materials/matkit-worker.js`): przy 3 rdzeniach i więcej makeMaterial
+  oddaje materiał od razu (tekstury jednolite z barwy opisu), mapy liczą wątki (do 4) i podmieniają zawartość tych
+  samych tekstur; strona gry czeka na nie przed „Start” (`texturesReady()`, najwyżej 20 s). Przy 1–2 rdzeniach — od
+  razu, jak dotąd (wątek tylko odebrałby czas rysowaniu). Teren i fasady miasta liczą się dalej w głównym wątku
+  (w zmierzonych scenach: fasady ~2 s w „Tornado nad Warszawą”, teren — mało).
+
 ## Efekty kosmosu w potoku kamery (0.54.0)
 
 `js/render/space-fx.js` — soczewkowanie grawitacyjne (czarna dziura: obiekt ukryty, obraz zagięty wokół niej,

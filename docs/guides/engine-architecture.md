@@ -83,7 +83,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | Scripts w scenie | `js/scene/behaviors.js` — zachowania podpięte do prefabrykatów (okręt, lot), pole `behavior` obiektu |
 | Rules | reguły gry w scenie (`js/scene/rules.js`: wyzwalacze, warunki, skutki, liczby gry; w grze `js/engine/play.js`, ekran końca `js/engine/end-screen.js`; okno Reguły w edytorze) — [opis](../scene/rules.md) |
 | Debug + Editor | edytor sceny `editor/` (hierarchia, właściwości, uchwyt, zapis do pliku, ▶ Graj, gotowe sceny) — [opis](../../editor/README.md) |
-| Engine (gra) | `js/engine/` (0.120.0): świat 3D `world.js` (jednakowe modele instancjami — `instancing.js`), pętla gry `play.js`, wejście `input.js`, UI gry `play-ui.js` — wspólne dla edytora i gier; jedno wejście `game.js` (`createGame`), strona gry `play.html` — [API](engine-api.md) |
+| Engine (gra) | `js/engine/` (0.120.0): świat 3D `world.js` (jednakowe modele instancjami — `instancing.js`, nieruchome części modeli sklejone według materiału — `merging.js`), pętla gry `play.js`, wejście `input.js`, UI gry `play-ui.js` — wspólne dla edytora i gier; jedno wejście `game.js` (`createGame`), strona gry `play.html` — [API](engine-api.md) |
 | Jednostki | `js/core/units.js` (0.120.0): metr jako jednostka sceny, skala kosmosu w scenie, stałe fizyczne |
 | Materiały w scenie | `js/scene/materials.js` (0.120.0): pole `materials` obiektu — podmiana materiału gniazda modelu (gotowy MatKit albo zasób z laboratorium materiałów); pierwsza rodzina — budowle |
 

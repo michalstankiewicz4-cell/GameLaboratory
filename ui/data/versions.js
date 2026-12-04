@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.158.0",
+  app: "0.159.0",
   labs: {
     "labs/vehicles-space.html": "1.11.8",
     "labs/bodies.html": "1.5.9",
@@ -35,7 +35,7 @@
     "labs/graphics.html": "1.0.2",
     "labs/trees.html": "1.1.7",
     "labs/items.html": "1.2.12",
-    "labs/materials.html": "1.2.8",
+    "labs/materials.html": "1.2.9",
     "labs/interiors.html": "0.1.5",
     "labs/chemistry.html": "0.4.9",
     "labs/building-materials.html": "0.3.7",
@@ -48,8 +48,8 @@
     "tools/kitcheck.html": "1.0.12",
     "tools/graphics-options.html": "1.0.2",
     "labs/filters.html": "0.6.10",
-    "editor/index.html": "0.74.0",
-    "play.html": "0.4.0",
+    "editor/index.html": "0.75.0",
+    "play.html": "0.5.0",
     "editor/index.html?doctor": "0.33.1",
     "labs/vehicles-water.html": "1.6.12",
     "labs/morgue.html": "1.1.5",

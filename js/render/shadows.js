@@ -10,6 +10,7 @@
 // applyShadows({ renderer, scene, sun }, { level, soft }) — jakość i miękkie cienie (miękkie: renderer.shadowMap.type
 //   = BasicShadowMap — próbki głębi z mapy do PCSS; bez: PCFShadowMap — filtr stałej szerokości); przełączenie typu
 //   przelicza materiały oświetlone
+// Daleka kaskada rysuje tylko rzucających cień o promieniu od ~2 tekseli (userData.farMinR); drobne — tylko bliska.
 // Bias liczony w metrach z rozdzielczości każdej kaskady (shadow.bias z laboratorium nie jest tu potrzebny — kaskady
 // mają inną skalę głębi niż jedna mapa); normalBias — metry wzdłuż normalnej, jak dotąd.
 import * as THREE from '../../vendor/three/three.module.js';
@@ -149,13 +150,30 @@ function patch() {
 export const SOFT_SHADOWS_READY = patch();
 
 /* ---------------- słońce: SunLight z celem (target), jak DirectionalLight ---------------- */
-const _p = new THREE.Vector3(), _t = new THREE.Vector3();
+const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _s = new THREE.Sphere();
+// daleka kaskada bez drobiazgów: rzucający cień o promieniu poniżej minR [m] rysuje się tylko w bliskiej kaskadzie —
+// w dalekiej jego cień miałby kilka tekseli (minR = 2 teksele dalekiej kaskady, 0,3–1,5 m; applyShadows)
+function farOnlyBig(shadow, sun) {
+  const fr = shadow.getFrustum(1); if (!fr) return;
+  const base = fr.intersectsObject.bind(fr);
+  fr.intersectsObject = (o) => {
+    const minR = sun.userData.farMinR || 0;
+    if (minR > 0) {
+      if (o.boundingSphere !== undefined) { if (o.boundingSphere === null) o.computeBoundingSphere(); _s.copy(o.boundingSphere); }
+      else if (o.geometry) { if (o.geometry.boundingSphere === null) o.geometry.computeBoundingSphere(); _s.copy(o.geometry.boundingSphere); }
+      if (_s.radius * o.matrixWorld.getMaxScaleOnAxis() < minR) return false;
+    }
+    return base(o);
+  };
+}
 class StageSun extends SunLight {
   constructor(color, intensity) {
     super(color, intensity);
     this.target = new THREE.Object3D();
     this.shadow.bias = 0; this.shadow.normalBias = 0.05;
     this.shadow.camera.far = SHADOW_LEVELS.high.dist;
+    this.userData.farMinR = farMinR(SHADOW_LEVELS.high);
+    farOnlyBig(this.shadow, this);
   }
   // SunLight świeci od swojej pozycji ku początkowi układu: w macierzy świata zostaje kierunek (position − target)
   updateMatrixWorld(force) { super.updateMatrixWorld(force); this._aim(); }
@@ -167,13 +185,14 @@ class StageSun extends SunLight {
     this.matrixWorld.setPosition(_p);
   }
 }
+const farMinR = (L) => Math.min(1.5, Math.max(0.3, 2 * L.dist / (L.map / 2)));
 export function createSun(color = 0xffffff, intensity = 1) { return new StageSun(color, intensity); }
 
 export function applyShadows({ renderer, scene, sun }, { level = SHADOW_DEFAULT.level, soft = SHADOW_DEFAULT.soft } = {}) {
   const L = SHADOW_LEVELS[level] || SHADOW_LEVELS.high, useSoft = soft && SOFT_SHADOWS_READY;
   if (sun && sun.isSunLight) {
     if (sun.shadow.mapSize.x !== L.map) { sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-    sun.userData.shadowDist = L.dist;
+    sun.userData.shadowDist = L.dist; sun.userData.farMinR = farMinR(L);
     sun.shadow.camera.far = L.dist;
     sun.shadow.radius = useSoft ? MAX_TEXELS + 1 : 2;   // wcięcie kafelków kaskad w mapie: filtr nie czyta sąsiedniej kaskady
   }

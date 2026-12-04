@@ -1,0 +1,39 @@
+// Uproszczona geometria do oglądania z bardzo daleka (trzeci poziom szczegółów instancji — js/engine/world.js):
+// grupowanie wierzchołków w siatce sześcianów (vertex clustering) — wierzchołki w jednej komórce stają się jednym
+// (pierwszym z nich: jego normalna, uv i reszta atrybutów), trójkąty, które zapadły się do odcinka albo punktu, znikają.
+// Zarys bryły zostaje (komórka to ~1/16 przekątnej modelu — z tej odległości kilka pikseli), drobiazgi cieńsze niż
+// komórka mogą zniknąć. Ogólne dla każdej geometrii, bez wiedzy o modelu; wynik wspólny dla tej samej geometrii
+// (pamięć podręczna), więc kopie jednego modelu dalej rysują się jedną instancją.
+//   simplified(geometry, cells = 16) → BufferGeometry (indeksowana) albo ta sama, gdy uproszczenie nic nie daje
+import * as THREE from '../../vendor/three/three.module.js';
+
+const cache = new WeakMap();
+
+export function simplified(geo, cells = 16) {
+  const hit = cache.get(geo); if (hit) return hit;
+  const pos = geo.attributes.position; if (!pos || pos.count < 64) { cache.set(geo, geo); return geo; }
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  const bb = geo.boundingBox, size = bb.getSize(new THREE.Vector3()), cell = Math.max(size.length() / cells, 1e-4);
+  const n = pos.count, rep = new Int32Array(n), map = new Map(), keep = [];
+  for (let i = 0; i < n; i++) {
+    const k = Math.floor((pos.getX(i) - bb.min.x) / cell) + ',' + Math.floor((pos.getY(i) - bb.min.y) / cell) + ',' + Math.floor((pos.getZ(i) - bb.min.z) / cell);
+    let r = map.get(k); if (r === undefined) { r = keep.length; keep.push(i); map.set(k, r); }
+    rep[i] = r;
+  }
+  const ix = geo.index, tc = (ix ? ix.count : n) / 3, tris = [];
+  for (let t = 0; t < tc; t++) {
+    const a = rep[ix ? ix.getX(t * 3) : t * 3], b = rep[ix ? ix.getX(t * 3 + 1) : t * 3 + 1], c = rep[ix ? ix.getX(t * 3 + 2) : t * 3 + 2];
+    if (a !== b && b !== c && a !== c) tris.push(a, b, c);
+  }
+  if (tris.length / 3 > tc * 0.7) { cache.set(geo, geo); return geo; }   // mało zysku — zostaje jak była
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(geo.attributes)) {
+    const s = a.itemSize, arr = new Float32Array(keep.length * s);
+    keep.forEach((src, j) => { for (let c = 0; c < s; c++) arr[j * s + c] = c === 0 ? a.getX(src) : c === 1 ? a.getY(src) : c === 2 ? a.getZ(src) : a.getW(src); });
+    out.setAttribute(name, new THREE.BufferAttribute(arr, s));
+  }
+  out.setIndex(keep.length > 65535 ? new THREE.Uint32BufferAttribute(tris, 1) : new THREE.Uint16BufferAttribute(tris, 1));
+  out.computeBoundingSphere(); out.computeBoundingBox();
+  cache.set(geo, out);
+  return out;
+}

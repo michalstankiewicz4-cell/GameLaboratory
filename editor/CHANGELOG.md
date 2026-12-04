@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.75.0 — 2026-12-04
+
+### Zmiany
+- Szybsze rysowanie sceny: nieruchome części modeli sklejone według materiału (mniej wywołań rysowania), daleka
+  kaskada cienia bez drobiazgów, przedmioty z bardzo daleka uproszczone; wygląd i wskazywanie bez zmian.
+
 ## 0.74.0 — 2026-12-04
 
 ### Nowe

@@ -9,7 +9,8 @@
 //   PRESETS                    gotowe materiały (blacha, stal szczotkowana, rdza, drewno, skała, beton, cegła…)
 //   DEFAULTS, normalize(def)   pola wspólne i sprawdzenie opisu
 //   generate(def, res) → { res, albedo: Uint8ClampedArray RGBA, height, rough, metal, ao: Float32Array }
-//   makeMaterial(def, { res, tile }) → { material: MeshStandardMaterial, textures, maps, dispose() }
+//   makeMaterial(def, { res, tile, sync }) → { material: MeshStandardMaterial, textures, maps, dispose() } — mapy liczone
+//     w wątkach (tekstury dostają je chwilę później; texturesReady() — gdy wszystkie gotowe); sync: true — od razu
 //     tile — ile metrów ma jeden kafelek (domyślnie def.tile); materiał.userData.tile — do ustawienia powtórzeń UV;
 //     papier prześwieca pod światło (js/render/translucency.js)
 //   canvases(maps) → { albedo, normal, rough, metal, ao } — podglądy map (canvas 2D)
@@ -241,7 +242,7 @@ export function generate(def0, res = 512) {
 }
 
 // mapa normalnych z wysokości (zawinięta), siła = bump; RGBA (styczna przestrzeń, OpenGL)
-function normalData(m) {
+export function normalData(m) {
   const { res, height: H } = m, s = m.def.bump * res / 64, out = new Uint8Array(res * res * 4);
   for (let y = 0, i = 0; y < res; y++) for (let x = 0; x < res; x++, i++) {
     const hl = H[y * res + (x - 1 + res) % res], hr = H[y * res + (x + 1) % res], hd = H[((y - 1 + res) % res) * res + x], hu = H[((y + 1) % res) * res + x];
@@ -251,7 +252,7 @@ function normalData(m) {
   return out;
 }
 // AO, szorstkość, metaliczność w jednej teksturze (R, G, B — tak czyta je Three.js)
-function ormData(m) {
+export function ormData(m) {
   const N = m.res * m.res, out = new Uint8Array(N * 4);
   for (let i = 0; i < N; i++) { out[i * 4] = m.ao[i] * 255; out[i * 4 + 1] = m.rough[i] * 255; out[i * 4 + 2] = m.metal[i] * 255; out[i * 4 + 3] = 255; }
   return out;
@@ -262,15 +263,50 @@ const dataTex = (data, res, srgb) => {
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
 };
 
-export function makeMaterial(def, { res: res0 = 512, tile } = {}) {
+// generowanie w wątkach (js/render/materials/matkit-worker.js): makeMaterial oddaje materiał od razu — tekstury w pełnym
+// rozmiarze, na razie jednolite (barwa, płaska normalna, szorstkość i metaliczność z opisu) — a mapy przychodzą z wątku
+// i podmieniają zawartość tych samych tekstur. Kilka wątków naraz (rdzenie procesora), strona nie przycina przy
+// ładowaniu. Bez wątków (Node: lekarz modeli, narzędzia; procesor z 1–2 rdzeniami — wątek tylko odebrałby czas
+// rysowaniu) albo z { sync: true } — od razu, jak dotąd.
+const canWork = typeof window !== 'undefined' && typeof Worker !== 'undefined';
+const CORES = canWork ? navigator.hardwareConcurrency || 2 : 0, POOL = CORES >= 3 ? Math.min(4, CORES - 1) : 0;   // bez wolnego rdzenia — od razu, jak dotąd
+const workers = [], queue = [], waiting = new Set();
+let jobId = 0, idle = [], onIdle = [];
+function pump() {
+  while (queue.length && (idle.length || workers.length < POOL)) {
+    let w = idle.pop();
+    if (!w) {
+      w = new Worker(new URL('./matkit-worker.js', import.meta.url), { type: 'module' });
+      w.onmessage = (e) => { const job = w.job; w.job = null; idle.push(w); job.done(e.data); waiting.delete(job.id); pump(); if (!waiting.size) { onIdle.forEach((f) => f()); onIdle = []; } };
+      w.onerror = (e) => { const job = w.job; w.job = null; idle.push(w); if (job) { job.fail(e); waiting.delete(job.id); } pump(); if (!waiting.size) { onIdle.forEach((f) => f()); onIdle = []; } };
+      workers.push(w);
+    }
+    const job = queue.shift(); w.job = job; w.postMessage({ def: job.def, res: job.res });
+  }
+}
+/** Obietnica: wszystkie tekstury MatKit zamówione w wątkach są gotowe (np. przed zdjęciem karty ładowania). */
+export function texturesReady() { return waiting.size ? new Promise((ok) => onIdle.push(ok)) : Promise.resolve(); }
+const fill = (res, r, g, b) => { const a = new Uint8Array(res * res * 4); for (let i = 0; i < a.length; i += 4) { a[i] = r; a[i + 1] = g; a[i + 2] = b; a[i + 3] = 255; } return a; };
+
+export function makeMaterial(def, { res: res0 = 512, tile, sync = false } = {}) {
   const res = textureRes(res0);   // jakość tekstur silnika (js/render/quality.js): niska — połowa rozdzielczości
-  const maps = generate(def, res), d = maps.def;
-  const map = dataTex(new Uint8Array(maps.albedo.buffer.slice(0)), res, true), normalMap = dataTex(normalData(maps), res), orm = dataTex(ormData(maps), res);
+  let maps = null, d, map, normalMap, orm;
+  if (sync || !POOL) {
+    maps = generate(def, res); d = maps.def;
+    map = dataTex(new Uint8Array(maps.albedo.buffer.slice(0)), res, true); normalMap = dataTex(normalData(maps), res); orm = dataTex(ormData(maps), res);
+  } else {
+    d = normalize(def); const c = hex(d.color).map((x) => Math.round(x * 255));
+    map = dataTex(fill(res, c[0], c[1], c[2]), res, true); normalMap = dataTex(fill(res, 128, 128, 255), res); orm = dataTex(fill(res, 255, Math.round(clamp(d.roughness, 0.03, 1) * 255), Math.round(d.metalness * 255)), res);
+    const job = { id: ++jobId, def, res, fail: (e) => { if (typeof window !== 'undefined' && window.LabLog) window.LabLog.add('warn', 'MatKit worker: ' + (e.message || e)); },
+      done: (r) => { map.image.data.set(r.albedo); normalMap.image.data.set(r.normal); orm.image.data.set(r.orm); map.needsUpdate = normalMap.needsUpdate = orm.needsUpdate = true; } };
+    waiting.add(job.id); queue.push(job); pump();
+  }
   const material = new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap: orm, metalnessMap: orm, aoMap: orm, roughness: 1, metalness: 1, aoMapIntensity: 1 });
   material.userData.tile = tile || d.tile; material.userData.matDef = d;
   if (d.kind === 'paper') translucent(material, { amount: 0.35, tint: [1, 0.97, 0.9] });   // kartka pod światło (js/render/translucency.js)
   const textures = { map, normalMap, orm };
-  return { material, textures, maps, dispose() { material.dispose(); Object.values(textures).forEach((t) => t.dispose()); } };
+  // mapy w liczbach (podgląd map, wypalanie): przy generowaniu w wątku — policzone tutaj dopiero, gdy ktoś o nie zapyta
+  return { material, textures, get maps() { return maps || (maps = generate(def, res)); }, dispose() { material.dispose(); Object.values(textures).forEach((t) => t.dispose()); } };
 }
 
 // podglądy map jako canvas 2D (okno Mapy w laboratorium, eksport PNG)

@@ -20,6 +20,8 @@ import { setNight } from '../models/city/citykit.js';
 import { disposeObject } from '../render/dispose.js';
 import { colliderBoxes } from '../behaviors/land/machines/statics.js';
 import { createInstancing } from './instancing.js';
+import { createMerging } from './merging.js';
+import { simplified } from '../render/simplify.js';
 
 export { LIGHTS };
 const D2R = Math.PI / 180;
@@ -40,6 +42,7 @@ export function createWorld(container, store, onWarn) {
   const root = new THREE.Group(); root.name = 'scene objects'; scene.add(root);
   const built = new Map();                                   // id obiektu → { prefab, root, kit, dispose, size }
   const inst = createInstancing(scene);                      // prefabrykaty z instanced: jednakowe modele instancjami
+  const merge = createMerging(scene);                        // nieruchome części modeli sklejone według materiału (js/engine/merging.js)
 
   // kity ze Space ładują się dopiero, gdy są potrzebne: model czeka, a po załadowaniu świat dobudowuje brakujące
   const later = () => loadSpace().then(() => { if (!alive) return; syncObjects(); syncEnv(); if (world.afterAsync) world.afterAsync(); })   // świat zwolniony w trakcie — nic
@@ -74,7 +77,7 @@ export function createWorld(container, store, onWarn) {
     built.set(o.id, { prefab: o.prefab, key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
       near: b.root, far: null, farB: null, lod: !!p.lod, lodMin: p.lodMin || 40, inst: !!p.instanced, showFar: false,
       local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, parts, cost: costOf(g) });
-    if (p.instanced) inst.add(b.root);
+    if (p.instanced) inst.add(b.root); else merge.add(b.root);
     root.add(g);
     wireShots(o, b.kit);
     if (b.kit && 'onSound' in b.kit) b.kit.onSound = (e) => { if (world.onSound) world.onSound(o, e); };   // dźwięki modelu (drzwi, podwozie…)
@@ -100,6 +103,12 @@ export function createWorld(container, store, onWarn) {
       if (!r.lod) return;
       const T = Math.max(r.lodMin, r.size * 6) * QUALITY.lodBias, d = camP.distanceTo(r.root.position) / Math.max(1e-3, r.root.scale.x);
       const want = !(r.driven && !r.lodFree) && (r.showFar ? d > T * 0.9 : d > T * 1.1);   // lodFree: zachowanie nie rusza części modelu
+      // instancje: trzeci poziom — bardzo daleko (3 × próg) wersja daleka uproszczona (js/render/simplify.js), wspólna dla kopii
+      const tiny = r.inst && want && (r.showTiny ? d > T * 2.7 : d > T * 3.3);
+      if (r.far && tiny !== !!r.showTiny) {
+        if (tiny && !r.tiny) { r.tiny = tinyOf(r.far); r.root.add(r.tiny); inst.add(r.tiny); }
+        r.showTiny = tiny; r.far.visible = r.showFar && !tiny; if (r.tiny) r.tiny.visible = tiny;
+      }
       if (want === r.showFar) return;
       if (want && !r.far) {
         if (!builds && !r.inst) return; if (!r.inst) builds--;   // kopia wspólnego modelu (instancje) nic nie kosztuje
@@ -107,15 +116,29 @@ export function createWorld(container, store, onWarn) {
         try { r.farB = p.build({ asset: assetData(o), detail: 0.5 }); applyMaterials(r.farB.root, r.farB.kit, o.materials); } catch { r.lod = false; return; }
         r.far = r.farB.root; r.far.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
         r.root.add(r.far);
-        if (r.inst) inst.add(r.far);
+        if (r.inst) inst.add(r.far); else merge.add(r.far);
       }
-      r.showFar = want; r.near.visible = !want; if (r.far) r.far.visible = want;
+      r.showFar = want; r.near.visible = !want; if (r.far) r.far.visible = want && !r.showTiny;
+      if (!want && r.tiny) { r.showTiny = false; r.tiny.visible = false; }
     });
+  }
+  // wersja bardzo daleka: kopia wersji dalekiej (te same materiały i układ) z uproszczoną geometrią
+  function tinyOf(far) {
+    const t = far.clone(true), src = [], dst = [], lights = []; t.name = (far.name || 'far') + ' (tiny)';
+    far.traverse((m) => src.push(m)); t.traverse((m) => dst.push(m));
+    dst.forEach((m, i) => {
+      if (m.isLight) { lights.push(m); return; }   // światła modelu zostają w wersji dalekiej (bez podwójnych)
+      if (!m.isMesh || m.isInstancedMesh || !m.geometry) return;
+      if (inst.has(far, src[i])) m.visible = true;   // ukryta przez instancje — w kopii widoczna (instancje ukryją ją same)
+      m.geometry = simplified(m.geometry);
+    });
+    lights.forEach((l) => l.removeFromParent());
+    return t;
   }
   function drop(id) {
     const r = built.get(id); if (!r) return;
     if (r.dmg) r.dmg.dispose();
-    if (r.inst) { inst.remove(r.near); if (r.far) inst.remove(r.far); }
+    if (r.inst) { inst.remove(r.near); if (r.far) inst.remove(r.far); if (r.tiny) inst.remove(r.tiny); } else { merge.remove(r.near); if (r.far) merge.remove(r.far); }
     if (r.farB && r.farB.dispose) { try { r.farB.dispose(); } catch { /* bez zwalniania */ } }
     root.remove(r.root); if (r.dispose) { try { r.dispose(); } catch { /* bez zwalniania */ } }
     built.delete(id);
@@ -311,14 +334,17 @@ export function createWorld(container, store, onWarn) {
     while (fxAcc >= FX_STEP && fxN < 6) { fxLib.step(camera); built.forEach((r) => r.dmg && r.dmg.step()); dmgFx.step(); fxAcc -= FX_STEP; fxN++; }
     if (fxN === 6) fxAcc = 0;
     inst.update();   // macierze świata i instancje (po zachowaniach i LOD, przed rysowaniem)
+    merge.update();  // sklejone części: co się ruszyło, wypada; reszta jedną siatką na materiał
     if (window.LabPerf) window.LabPerf.begin(renderer);   // okno Wydajność i dolny pasek (edytor)
     syncView();   // kamera rysująca: perspektywa albo rzut ortograficzny (iso, z góry)
-    if (fxLib.lensing) fxLib.render(renderer, scene, view, (target) => look.render(scene, view, target)); else look.render(scene, view);
+    // macierze świata policzyło już inst.update() — renderer nie przechodzi drzewa sceny drugi raz
+    scene.matrixWorldAutoUpdate = false;
+    try { if (fxLib.lensing) fxLib.render(renderer, scene, view, (target) => look.render(scene, view, target)); else look.render(scene, view); } finally { scene.matrixWorldAutoUpdate = true; }
     if (window.LabPerf) window.LabPerf.end(renderer);
     raf = requestAnimationFrame(frame);
   }
   const world = {
-    renderer, scene, camera, root, built, stage, look, pending, syncObjects, syncPlaces, syncEnv, bounds, effect,
+    renderer, scene, camera, root, built, stage, look, merge, pending, syncObjects, syncPlaces, syncEnv, bounds, effect,
     get weatherNow() { return weatherNow; },
     // kamera sceny w grze: 'perspective' | 'iso' | 'top'; target() — punkt, na który patrzy orbita (wysokość kadru)
     setView(mode, target = null) { viewMode = ['iso', 'top'].includes(mode) ? mode : 'perspective'; viewTarget = target; syncView(); },

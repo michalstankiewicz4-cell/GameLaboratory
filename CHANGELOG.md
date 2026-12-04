@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.159.0 · edytor 0.75.0 · strona gry 0.5.0 · materiały 1.2.9 — 2026-12-04 (wydajność silnika)
+
+### Zmiany
+- **Wydajność** (właściciel: przegląd, czy projekt jest optymalny, i wszystkie poprawki poza WebGPU): na klatkę
+  Warsztat 1511 → 450 wywołań rysowania, Złomowisko 566 → 364 i 4,0 → 1,3 mln trójkątów; obraz bez zmian
+  (porównanie zrzutów). Opis: `docs/guides/rendering.md`, „Wydajność silnika”.
+  - Nieruchome części modeli sklejone według materiału (`js/engine/merging.js`); część, która się rusza, znika albo
+    zmienia wygląd, rysuje się sama. Wskazywanie, chodzenie i kliknięcia trafiają w oryginalne części.
+  - Daleka kaskada cienia bez drobnych przedmiotów; instancje odrzucane poza widokiem kamery i kaskad; trzeci poziom
+    szczegółów instancji — z bardzo daleka uproszczona wersja daleka (`js/render/simplify.js`).
+  - Przedmioty na lądzie ok. 2,4 × szybciej (pary po osi x, bez nowych obiektów w kroku) — wynik identyczny co do bitu.
+  - Macierze sceny liczone raz na klatkę.
+  - Tekstury MatKit liczone w wątkach (przy 3 rdzeniach i więcej); strona gry czeka na nie przed „Start”. Laboratorium
+    materiałów liczy od razu (podgląd map).
+
 ## Program 0.158.0 · edytor 0.74.0 · strona gry 0.4.0 — 2026-12-04 (cienie B i C)
 
 ### Nowe
