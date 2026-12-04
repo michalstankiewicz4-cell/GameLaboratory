@@ -1584,3 +1584,8 @@ Sprawdziłem dokumentację [Surface](https://github.com/michalstankiewicz4-cell/
 ### Kontrola Filtrów — bez nowego błędu poza pomiarem
 
 Przeczytałem `docs/labs/filters.md`, stronę `labs/filters.html` i skrypt `js/labs/filters/filters.js`; przejrzałem także sceny okrętów, platformy i pociągu, `LookPipeline`, profile i współdzieloną scenę bazową. Nie potwierdziłem kolejnego błędu w przejrzanych przepływach scen, profili ani renderowania. Kontrola statyczna; nie uruchamiałem scen ani nie weryfikowałem wizualnie shaderów. Problem pomiaru dotyczy wiarygodności próbek przy równoległej interakcji, a nie jakości samego obrazu.
+
+
+### Kontrola Budowli — bez nowego potwierdzonego błędu
+
+Przeczytałem `docs/labs/structures.md`, arkusze badawcze nabrzeży/falochronów i platformy Super 300 oraz stronę `labs/structures.html`. Przejrzałem `js/labs/structures/structures.js`, `junk-work.js`, rejestr i API StructKit, główne wejścia modeli Super 300 i nabrzeża oraz odpowiadające sceny filtrów. Sprawdziłem przepływ zmiany typu budowli, regenerację parametrów, wypalanie mapy płycizn, pozycję statku przy nabrzeżu, przejście do maszyn złomowiska i ich zatrzymywanie. Licznik `junkSeq`/`seq` unieważnia wyniki nieaktualnych importów po zmianie wyboru. W przejrzanym zakresie nie potwierdziłem nowego błędu. Nie uruchamiałem symulacji ani nie weryfikowałem zgodności wymiarów modelu z dokumentacją źródłową; ocena geometryczna i zachowanie w runtime wymagają osobnej kontroli.
