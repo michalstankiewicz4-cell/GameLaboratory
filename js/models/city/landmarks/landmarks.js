@@ -109,7 +109,7 @@ export function buildLandmark(id, { detail = 1, style, ppm = 64, build } = {}) {
   }
   // części scalone: jedna siatka na materiał (wysokość części wpisana w wierzchołki)
   const byMat = new Map();
-  for (const b of parts) { b.group.updateMatrixWorld(true); b.group.traverse((o) => { if (o.isMesh) { let a = byMat.get(o.material); if (!a) byMat.set(o.material, a = []); a.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); } }); b.dispose(); }
+  for (const b of parts) { b.group.updateMatrixWorld(true); b.group.traverse((o) => { if (o.isMesh) { let a = byMat.get(o.material); if (!a) byMat.set(o.material, a = []); a.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); } }); b.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }   // materiały części używa scalona siatka — oddane przy dispose
   for (const [m, geos] of byMat) {
     const mesh = new THREE.Mesh(mergeGeos(geos), m); mesh.name = geos.length > 1 ? (m.name || 'merged') : 'part'; mesh.castShadow = mesh.receiveShadow = true;
     geos.forEach((g) => g.dispose()); group.add(mesh);
@@ -124,7 +124,7 @@ export function buildLandmark(id, { detail = 1, style, ppm = 64, build } = {}) {
     info: { type: st.type, landmark: id, name: d.name, osm: d.osm, size: size.toArray(), height: box.max.y, roofTop: box.max.y, floors: Math.max(...parts.map((b) => b.spec.floors)), area, walls: parts.reduce((s, b) => s + b.info.walls, 0), modules: parts.reduce((s, b) => s + b.info.modules, 0), windows: parts.reduce((s, b) => s + b.info.windows, 0), parts: parts.length, far: detail < 0.75, source: OSM_SOURCE },
     stats: { triangles: Math.round(tris), drawCalls: calls, materials: used.size, buildMs: Math.round(performance.now() - t0), bakeMs: sum('bakeMs'), textureBytes: Object.values(tiles).reduce((s, x) => s + x.w * x.h * 12, 0) },
     setLit(k) { for (const m of mats.values()) m.userData.city.uLit.value = k; },
-    dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); mats.forEach((m) => m.dispose()); },
+    dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); mats.forEach((m) => m.dispose()); for (const b of parts) if (b.release) b.release(); },
   };
 }
 

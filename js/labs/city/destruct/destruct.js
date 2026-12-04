@@ -140,7 +140,7 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
     sweep, stop,
     tornadoAt(x, z) { twist = { x, z, vx: 0, vz: 0, until: Infinity }; },
     // a simulation without drawing: seconds of game time in 1/30 s steps (the tornado, the wind, the debris)
-    simulate(sec = 1) { for (let t = 0; t < sec; t += 1 / 30) simStep(1 / 30); return world.stats(); },
+    simulate(sec = 1) { sec = +sec; if (!(Number.isFinite(sec) && sec >= 0 && sec <= 120)) throw new Error('simulate: seconds 0–120'); for (let t = 0; t < sec; t += 1 / 30) simStep(1 / 30); return world.stats(); },
     stats: () => world.stats(),
     get world() { return world; },
   };

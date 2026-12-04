@@ -175,7 +175,7 @@ export class Forest {
     this.counts = { near: nN, far: nF };
   }
   dispose() {
-    for (const K of Object.values(this.kinds)) { K.imp.targets.forEach((t) => t.dispose()); K.far.material.dispose(); K.near.forEach((ps) => ps.forEach((m) => m.dispose())); }
+    for (const K of Object.values(this.kinds)) { K.imp.targets.forEach((t) => t.dispose()); K.far.material.dispose(); K.near.forEach((ps) => ps.forEach((m) => m.dispose())); K.imp.plants.forEach((p) => { if (p.bark) p.bark.dispose(); if (p.leaf) p.leaf.dispose(); }); }   // geometrie wariantów: raz, po instancjach
     this.scene.remove(this.group); this.kinds = {};
   }
 }

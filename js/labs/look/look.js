@@ -18,21 +18,28 @@ import { LookPipeline, AutoResolution, LOOK_PRESETS, LOOK_DEFAULTS } from '../..
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { runMeasure } from '../shared/measure.js';
+import { mergeKnown, domLimit } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.look.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = {
+// zapis wczytany według wartości domyślnych (js/labs/shared/saved.js): grupa (sky, age, look, cam, perf), która nie jest
+// obiektem, wraca do domyślnej; liczby w granicach suwaków, wybory z list; pola dodatkowe grupy (np. sky.cycle — swoja
+// walidacja) zostają, bez kluczy prototypu
+const S_DEF = {
   sky: { weather: 'broken', ...pick(WEATHER.broken), sunEl: 12, sunAz: 235, windSea: true, squalls: true, rainLens: true, time: 15.2, moon: 0.8, lightning: 0, thunder: false, navLights: 'auto' },
   age: Object.fromEntries(Object.entries(ageUniforms()).map(([k, v]) => [k, v.value])),
-  look: { ...LOOK_PRESETS.cinematic }, preset: 'cinematic',
+  look: { ...LOOK_DEFAULTS, ...LOOK_PRESETS.cinematic }, preset: 'cinematic',
   cam: { fov: 40, shake: 0 }, perf: { scale: 1, autoRes: false, aa: true, shadows: true },
-  ...(saved || {}),
 };
-if (saved && saved.sky) S.sky = { ...pick(WEATHER.broken), squalls: true, rainLens: true, time: 15.2, moon: 0.8, lightning: 0, thunder: false, navLights: 'auto', ...saved.sky };
-S.look = { ...LOOK_DEFAULTS, ...S.look };     // settings saved before rain and fog existed
+const S = mergeKnown(S_DEF, saved, domLimit);
+const BAD_KEY = new Set(['__proto__', 'constructor', 'prototype']);
+if (saved && typeof saved === 'object' && !Array.isArray(saved)) for (const g of ['sky', 'look', 'cam', 'perf']) {
+  const v = saved[g]; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v)) if (!Object.hasOwn(S[g], k) && !BAD_KEY.has(k)) S[g][k] = v[k];
+}
 function pick(o) { const r = { ...o }; delete r.label; return r; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
@@ -172,7 +179,7 @@ window.LookApi = {
     on: (b = true) => { wc.setOn(b); keepOn(); return wc.on; },
     set: (o) => { const { on, ...opts } = o || {}; S.sky.cycle = { ...wc.cycle.opts, ...opts, on: wc.on }; wc.cycle.set(S.sky.cycle); if (on != null) wc.setOn(on); keepOn(); wcWin.fill(); return wc.cycle.opts; },
     force: (id, seconds) => { if (!wc.on) wc.setOn(true); const n = wc.cycle.force(id, seconds); wc.push(); keepOn(); return n; },
-    speed: (k) => { if (k != null) wc.speed = Math.max(0, +k || 1); return wc.speed; },
+    speed: (k) => { if (k != null) { k = +k; if (!(Number.isFinite(k) && k >= 0 && k <= 1000)) throw new Error('speed: 0–1000'); wc.speed = k; } return wc.speed; },
     get now() { return wc.cycle.now; }, get params() { return wc.cycle.params; }, upcoming: (n = 6) => wc.cycle.upcoming(n),
     weathers: Object.keys(WEATHER),
   },
@@ -181,7 +188,7 @@ window.LookApi = {
 window.LookApi.cyclone = {
   on: (b = true) => { cyWin.setOn(b); return cyWin.on; },
   set: (o) => cyWin.set(o),
-  speed: (k) => { if (k != null) cyWin.speed = k; return cyWin.speed; },
+  speed: (k) => { if (k != null) { k = +k; if (!(Number.isFinite(k) && k >= 0 && k <= 1000)) throw new Error('speed: 0–1000'); cyWin.speed = k; } return cyWin.speed; },
   get at() { const { r, x, zone, vmax, wind, dir, rain, band } = cyWin.cyclone.at; return { zone, r, x, vmax, wind, dir, rain, band }; },
   get params() { return cyWin.cyclone.params; }, get opts() { return { ...cyWin.cyclone.opts, on: cyWin.on }; },
   categories: CATEGORIES,
@@ -214,7 +221,7 @@ $('wxLoad').onclick = () => {
   bolts.S.rate = S.sky.lightning; $('wxName').value = n; showTw(); updateSky(); save();
   $('wxNote').textContent = `Loaded "${n}".`;
 };
-$('wxDel').onclick = () => { const n = $('wxList').value; if (!n) return; removeAsset('weather', n); fillWx(); $('wxNote').textContent = `Deleted "${n}".`; };
+$('wxDel').onclick = () => { const n = $('wxList').value; if (!n) return; if (!removeAsset('weather', n)) { $('wxNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillWx(); $('wxNote').textContent = `Deleted "${n}".`; };
 fillWx(); onAssetsChange(() => fillWx($('wxList').value));
 $('navLights').value = S.sky.navLights; $('navLights').onchange = () => { S.sky.navLights = $('navLights').value; updateSky(); save(); };
 // broadside: main guns trained to one side within their arcs, a little elevation, then all fire together
@@ -306,10 +313,7 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY)
 const frameLog = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function measure(ms = 2200) { await sleep(600); frameLog.length = 0; await sleep(ms); return frameLog.reduce((s, x) => s + x, 0) / Math.max(1, frameLog.length); }
-$('measure').onclick = async () => {
-  const btn = $('measure'); btn.disabled = true;
-  const keep = JSON.parse(JSON.stringify(S));
-  const restore = () => { Object.assign(S.look, keep.look); for (const k of Object.keys(AU)) AU[k].value = keep.age[k]; Object.assign(S.sky, keep.sky); updateSky(); applyLook(); sun.castShadow = keep.perf.shadows; look.setAA(keep.perf.aa); };
+$('measure').onclick = () => { const keep = JSON.parse(JSON.stringify(S)); return runMeasure({ button: $('measure'), undo: () => restore() }, async () => {
   const tests = [
     ['Ageing', () => { AU.uAge.value = 0; AU.uAO.value = 0; }], ['Clouds', () => { S.sky.coverage = 0; updateSky(); }], ['Rain', () => { S.sky.rain = 0; updateSky(); }], ['Lightning', () => { bolts.S.rate = 0; }],
     ['Glow + lens dirt', () => { look.set({ bloom: 0, dirt: 0 }); }], ['Water on the lens', () => { look.set({ droplets: 0 }); }],
@@ -321,7 +325,8 @@ $('measure').onclick = async () => {
   const rows = [el('tr', {}, el('td', { textContent: 'Everything on' }), el('td', { textContent: `${base.toFixed(1)} ms · ${(1000 / base).toFixed(0)} fps` }))];
   for (const [name, off] of tests) { off(); const t = await measure(); restore(); rows.push(el('tr', {}, el('td', { textContent: name + ' off' }), el('td', { textContent: `${t.toFixed(1)} ms · saves ${(base - t).toFixed(1)} ms` }))); $('costs').replaceChildren(...rows); }
   window.__lookCosts = rows.map((r) => [...r.children].map((c) => c.textContent));
-  btn.disabled = false;
+}).catch((e) => { if (window.LabLog) window.LabLog.add('error', 'measure: ' + e.message); });
+  function restore() { Object.assign(S.look, keep.look); for (const k of Object.keys(AU)) AU[k].value = keep.age[k]; Object.assign(S.sky, keep.sky); updateSky(); applyLook(); sun.castShadow = keep.perf.shadows; look.setAA(keep.perf.aa); }
 };
 
 /* ---------------- loop ---------------- */

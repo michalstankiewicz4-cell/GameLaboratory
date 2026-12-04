@@ -9,7 +9,7 @@
 // Wynik: tools/out/quality/report.json i report.md, podsumowanie na ekranie. Kod wyjścia: 0 — sprawdzony cały zakres,
 // bez błędów; 1 — błędy; 2 — kontrola niepełna (reguła nie przeszła własnych próbek, brak Playwright, żadnych stron,
 // strona się nie otworzyła albo nie skończyła ładowania). Zielony wynik nigdy nie znaczy „nic nie sprawdzono”.
-//   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json] [--jobs=4]
+//   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json,mutate,api] [--jobs=4]
 //                          [--settle=2500] [--timeout=60000] [--shard=1/4] [--out=tools/out/quality]
 //   --shard=i/n — tylko co n-ta strona katalogu, od i-tej (CI dzieli przeglądarkę na n równoległych zadań);
 //   --timeout — limit ładowania strony [ms] (wolniejsza maszyna, np. GitHub Actions — dłuższy)
@@ -23,7 +23,7 @@ import { join, dirname, resolve, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { RULES, runRules, selfTest, jsFiles, htmlPages, isModule, catalogFindings } from './quality/static.mjs';
+import { RULES, runRules, selfTest, jsFiles, htmlPages, isModule, catalogFindings, jsOnlyFindings } from './quality/static.mjs';
 import { runBrowser, pagesFromCatalog } from './quality/browser.mjs';
 import { loadHistory, updateHistory, historySelfTest } from './quality/history.mjs';
 
@@ -76,7 +76,7 @@ for (const f of [...self, ...selfHist]) incomplete.push({ rule: 'quality/self-te
 const CAT = catalog();
 if (doStatic) {
   const js = jsFiles(ROOT), html = htmlPages(ROOT);
-  const st = [...syntax(js), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT)];
+  const st = [...syntax(js), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT), ...jsOnlyFindings(ROOT)];
   findings.push(...st);
   report.static = { files: js.length + html.length, js: js.length, html: html.length, rules: ['js/syntax', ...RULES.map((r) => r.id), 'catalog/coverage'], findings: st.length };
   say(`static: ${js.length} JS files, ${html.length} pages, ${report.static.rules.length} rules — ${st.length} finding(s)`);
@@ -87,7 +87,7 @@ if (doBrowser) {
   const pages = pagesFromCatalog(CAT).filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
   if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
   else {
-    const modes = arg('modes', 'clean,values,json').split(',');
+    const modes = arg('modes', 'clean,values,json,mutate,api').split(',');
     say(`browser: ${pages.length} pages × ${modes.length} modes (${modes.join(', ')})`);
     if (sn > 1) say(`shard ${si + 1}/${sn}`);
     const b = await runBrowser({ root: ROOT, pages, modes, jobs: +arg('jobs', 4), settle: +arg('settle', 2500), timeout: +arg('timeout', 60000), log: say });

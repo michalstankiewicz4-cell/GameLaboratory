@@ -6,6 +6,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { ConvexGeometry } from '../../../vendor/three/addons/geometries/ConvexGeometry.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
+import { pick, ownKey } from '../shared/saved.js';
 import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { MODELS, junkEntry } from '../../models/junkyard/registry.js';
@@ -24,8 +25,12 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const KEY = 'gameLab.items.v1';
 const ITEMS = MODELS.filter((m) => m.group === 'items');
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { mode: 'item', id: 'tire-car', variant: 0, lod1: false, wire: false, coll: false, pair: true, weather: 'fair', sunEl: 34, sunAz: 210,
-  dScene: 'board', dSpeed: 0, dAlpha: 0.35, dDebug: false, ...(saved || {}) };
+// zapis: tylko znane pola w dobrych typach i zakresach suwaków (zły zapis — domyślne; js/labs/shared/saved.js)
+const S_DEF = { mode: 'item', id: 'tire-car', variant: 0, lod1: false, wire: false, coll: false, pair: true, weather: 'fair', sunEl: 34, sunAz: 210,
+  dScene: 'board', dSpeed: 0, dAlpha: 0.35, dDebug: false };
+const S = { ...S_DEF };
+pick(S, S_DEF, saved && typeof saved === 'object' ? saved : {}, { mode: ['item', 'deform'], id: (v) => ITEMS.some((m) => m.id === v), variant: (v) => Number.isInteger(v) && v >= 0 && v < 64,
+  weather: ownKey(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, dScene: ['board', 'container'], dSpeed: (v) => v >= 0 && v <= 50, dAlpha: (v) => v >= 0 && v <= 1 });
 if (S.mode !== 'deform') S.mode = 'item';
 { const q = new URLSearchParams(location.search).get('item'); if (q) { S.id = q; S.variant = 0; S.mode = 'item'; } }   // „Open in the lab” from the scene editor
 if (!ITEMS.some((m) => m.id === S.id)) S.id = ITEMS[0].id;

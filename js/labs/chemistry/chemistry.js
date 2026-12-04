@@ -501,7 +501,7 @@ function burnerUI() {
   kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: T('Gaz', 'Gas') }), gs, go), el('div', { className: 'chemRow' }, el('span', { textContent: T('Powietrze', 'Air') }), as, ao));
   kids.push(el('p', { className: 'note', textContent: T('Gaz ziemny (metan) do 150 l/h — ok. 1,5 kW. Otwarte powietrze: płomień niebieski, gorący (ok. 1500 °C), stożek wewnętrzny; zamknięte: żółty, świecący od sadzy, chłodniejszy — do naczynia trafia mniej ciepła.', 'Natural gas (methane) up to 150 l/h — about 1.5 kW. Air open: a hot blue flame (about 1500 °C) with an inner cone; closed: yellow, luminous with soot, cooler — less heat reaches the vessel.') }));
   kids.push(el('h3', { className: 'chemH', textContent: T('Próba płomieniowa', 'Flame test') }));
-  const ss = el('select', {}); ss.append(...Object.entries(FLAME_SALTS).map(([k, f]) => opt(k, `${T(f.name, f.nameEn)} (${f.nm} nm)`))); ss.value = FLAME_SALTS[S.salt] ? S.salt : 'NaCl'; ss.onchange = () => { S.salt = ss.value; save(); };
+  const ss = el('select', {}); ss.append(...Object.entries(FLAME_SALTS).map(([k, f]) => opt(k, `${T(f.name, f.nameEn)} (${f.nm} nm)`))); ss.value = S.salt; ss.onchange = () => { S.salt = ss.value; save(); };
   const ft = el('button', { type: 'button', textContent: T('Wprowadź do płomienia', 'Put into the flame') }); ft.onclick = () => doFlameTest(ss.value);
   kids.push(el('div', { className: 'chemRow' }, ss), el('div', { className: 'btns' }, ft));
   kids.push(el('p', { className: 'note', textContent: T('Druciki z niklochromu zwilżone kwasem solnym i zanurzone w soli: w płomieniu elektrony atomów metalu przechodzą na wyższe poziomy i wracając, świecą barwą charakterystyczną dla pierwiastka.', 'A nichrome wire loop moistened with hydrochloric acid and dipped in the salt: in the flame the metal atoms’ electrons jump to higher levels and, falling back, glow in the colour of the element.') }));
@@ -586,6 +586,8 @@ const DEMOS = {
     setup() { const a = addGlass('beaker100', new THREE.Vector3(-0.3, TOP, 0.1)), w = addGlass('beaker100', new THREE.Vector3(-0.15, TOP, 0.1)), n = addGlass('beaker100', new THREE.Vector3(0.0, TOP, 0.1)); a.mix.add('HCl', 0.05); w.mix.add('water', 0.05); n.mix.add('NaOH', 0.05); select(w); return { a, w, n }; },
     steps: [[T('Wkrop wskaźnik do kwasu', 'Drop indicator into the acid'), (o) => addReagent(o.a, 'univ', 5)], [T('… do wody', '… into the water'), (o) => addReagent(o.w, 'univ', 5)], [T('… do zasady', '… into the base'), (o) => addReagent(o.n, 'univ', 5)]] },
 };
+if (!Object.hasOwn(DEMOS, S.demo)) S.demo = 'elephant';   // zapis z nieznanym pokazem (albo „__proto__”) — domyślny
+if (!Object.hasOwn(FLAME_SALTS, S.salt)) S.salt = 'NaCl';
 let demoObj = null, demoDone = new Set();
 
 /* ---------------- zapis stołu ---------------- */
@@ -624,7 +626,7 @@ function restore(D0) {   // D0: stanowisko (zasób „chemistry”); bez niego �
   return true;
 }
 function clearBench() { for (const v of glassOf()) { rigs.setStopper(v, null); setCondenser(v, null); world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); } rigs.clear(); for (const m of [...stirrers]) removeStirrer(m); selStand = null; standUI(); select(null); foam.clear(); steam.clear(); burnerOn = false; burnerUI(); }
-function prepDemo(id) { if (busy()) return; clearBench(); const D = DEMOS[id]; if (!D) return; S.demo = id; $('demo').value = id; save(); demoObj = D.setup(); demoDone = new Set(); S.speed = 1; $('speed').value = '1'; demoUI(); setCam(CAMS[Object.keys(CAMS)[0]]); }
+function prepDemo(id) { if (busy()) return; const D = typeof id === 'string' && Object.hasOwn(DEMOS, id) ? DEMOS[id] : null; if (!D) return; clearBench(); S.demo = id; $('demo').value = id; save(); demoObj = D.setup(); demoDone = new Set(); S.speed = 1; $('speed').value = '1'; demoUI(); setCam(CAMS[Object.keys(CAMS)[0]]); }
 function demoUI() {
   const D = DEMOS[S.demo]; if (!D) { $('demoBox').replaceChildren(); return; }
   const kids = [el('h3', { className: 'chemH', textContent: T(D.name, D.nameEn) }), el('p', { className: 'note', textContent: T(D.text[0], D.text[1]) })];
@@ -632,7 +634,7 @@ function demoUI() {
   D.steps.forEach(([t, fn], i) => { const b = el('button', { type: 'button', textContent: `${i + 1}. ${t}`, className: demoDone.has(i) ? 'done' : '' }); b.onclick = () => { if (!demoObj) prepDemo(S.demo); if (busy()) return status(T('Poczekaj, aż skończy się poprzednia czynność.', 'Wait until the previous action finishes.')); fn(demoObj); demoDone.add(i); demoUI(); }; st.append(b); });
   kids.push(st); $('demoBox').replaceChildren(...kids);
 }
-$('demo').replaceChildren(...Object.entries(DEMOS).map(([k, D]) => opt(k, T(D.name, D.nameEn)))); $('demo').value = DEMOS[S.demo] ? S.demo : 'elephant';
+$('demo').replaceChildren(...Object.entries(DEMOS).map(([k, D]) => opt(k, T(D.name, D.nameEn)))); $('demo').value = S.demo;
 $('demo').onchange = () => { S.demo = $('demo').value; save(); demoObj = null; demoUI(); };
 $('prep').onclick = () => prepDemo($('demo').value);
 $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('speed').value; save(); };
@@ -658,7 +660,7 @@ function loadSetup(n) {
 fillSaved();
 $('saveSetup').onclick = () => { try { const n = saveSetup($('saveName').value); status(T(`Zapisano „${n}”.`, `Saved "${n}".`)); } catch (e) { status(e.message); } };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; try { loadSetup(n); status(T(`Wczytano „${n}”.`, `Loaded "${n}".`)); } catch (e) { status(e.message); } };
-$('delSetup').onclick = () => { const n = $('savedSel').value || $('saveName').value.trim(); if (!n) return; removeAsset('chemistry', n); fillSaved(); status(T(`Usunięto „${n}”.`, `Deleted "${n}".`)); };
+$('delSetup').onclick = () => { const n = $('savedSel').value || $('saveName').value.trim(); if (!n) return; if (!removeAsset('chemistry', n)) { status(T('Nie usunięto: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana).', 'Not deleted: the browser did not let me save (storage full or blocked).')); return; } fillSaved(); status(T(`Usunięto „${n}”.`, `Deleted "${n}".`)); };
 
 function select(v) {
   selected = v; ring.visible = !!v && !v.reagent && !v.heldBy && !v.burette; vesselUI();
@@ -859,32 +861,51 @@ function loopFrame(now) {
   requestAnimationFrame(loopFrame);
 }
 
+// punkt na stole z API: skończone x, z w granicach ±2 m (inaczej błąd — nie NaN w położeniu)
+function benchPos(x, z) { x = +x; z = +z; if (!(Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) <= 2 && Math.abs(z) <= 2)) throw new Error('position: x, z — numbers within ±2 m'); return new THREE.Vector3(x, TOP, z); }
 // ChemApi — dla AI i testów
 const api = window.ChemApi = {
   demo: (id) => { prepDemo(id); return glassOf().map((v) => v.id); },
   saved: () => listAssets('chemistry'), saveAs: (n) => saveSetup(n), load: (n) => loadSetup(n),   // stanowisko pod nazwą (zasób „chemistry”)
   step: (i) => { const D = DEMOS[S.demo]; if (!demoObj || !D.steps[i]) return false; D.steps[i][1](demoObj); demoDone.add(i); demoUI(); return true; },
-  add: (gid, x, z) => addGlass(gid, x !== undefined ? new THREE.Vector3(x, TOP, z) : undefined).id,
+  add: (gid, x, z) => addGlass(gid, x !== undefined ? benchPos(x, z) : undefined).id,
   list: () => vessels.filter((v) => !v.reagent).map((v) => ({ id: v.id, name: v.name, ml: +(v.mix.V * 1000).toFixed(2), T: +v.mix.T.toFixed(1), pH: v.mix.pH(), onBurner: v.onBurner })),
   select: (id) => { select(byId(id)); return !!selected; },
-  reagent: (id, key, amount) => { addReagent(byId(id), key, amount); return true; },
-  fill: (id, key, ml) => { const v = byId(id); if (!v || !REAGENTS[key] || !(+ml > 0)) return null; v.mix.add(key, ml / 1000); return v.mix.V * 1000; },   // złe naczynie, odczynnik, ilość → null
+  // złe naczynie, odczynnik albo ilość — false (bez zmiany); true — odczynnik idzie do naczynia
+  reagent: (id, key, amount) => { const v = byId(id); if (!v || !Object.hasOwn(REAGENTS, key) || !shelfV.some((x) => x.reagent === key) || !(Number.isFinite(+amount) && +amount > 0 && +amount <= 1000) || v.lying || v.stopper) return false; addReagent(v, key, +amount); return true; },
+  fill: (id, key, ml) => { const v = byId(id); if (!v || !Object.hasOwn(REAGENTS, key) || !(Number.isFinite(+ml) && +ml > 0 && +ml <= 5000)) return null; v.mix.add(key, ml / 1000); return v.mix.V * 1000; },   // złe naczynie, odczynnik, ilość → null
   pour: (a, b, ml = Infinity) => { const va = byId(a), vb = byId(b); if (!va || !vb || va === vb) return false; pour(va, vb, ml); return true; },
   heat: (id, on = true) => { toBurner(byId(id), on); return true; },
-  burner: (o = {}) => { if ('on' in o) burnerOn = o.on; if ('gas' in o) S.gas = o.gas; if ('air' in o) S.air = o.air; burnerUI(); return { on: burnerOn, W: heatW() }; },
+  burner: (o = {}) => {   // gaz 0,1–1, powietrze 0–1 (jak suwaki); zła wartość — błąd, bez zmiany
+    o = o && typeof o === 'object' ? o : {};
+    const num = (k, lo, hi) => { if (!Object.hasOwn(o, k)) return undefined; const v = +o[k]; if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`burner ${k}: a number ${lo}–${hi}`); return v; };
+    const gas = num('gas', 0.1, 1), air = num('air', 0, 1);
+    if (Object.hasOwn(o, 'on')) burnerOn = !!o.on; if (gas !== undefined) S.gas = gas; if (air !== undefined) S.air = air; burnerUI(); return { on: burnerOn, W: heatW() };
+  },
   flameTest: (k) => { doFlameTest(k); return true; },
   stir: (id) => { stir(byId(id)); return true; },
-  speed: (x) => { S.speed = x; $('speed').value = String(x); return x; },
+  speed: (x) => { x = +x; if (![1, 5, 20, 60].includes(x)) throw new Error('speed: 1, 5, 20 or 60 (like the list)'); S.speed = x; $('speed').value = String(x); return x; },
   busy: () => busy() || falling.busy,
-  wait(sec, dt = 1 / 30) { const n = Math.ceil(sec / dt); for (let i = 0; i < n; i++) simStep(dt); vesselUI(); return simT; },
+  // sec 0–3600, dt 1/240–1 s, najwyżej 100 000 kroków (pętla bez końca nie przejdzie)
+  wait(sec, dt = 1 / 30) {
+    sec = +sec; dt = +dt;
+    if (!(Number.isFinite(sec) && sec >= 0 && sec <= 3600)) throw new Error('wait: seconds 0–3600');
+    if (!(Number.isFinite(dt) && dt >= 1 / 240 && dt <= 1)) throw new Error('wait: dt 1/240–1 s');
+    const n = Math.ceil(sec / dt); if (n > 1e5) throw new Error('wait: too many steps (sec / dt over 100 000)');
+    for (let i = 0; i < n; i++) simStep(dt); vesselUI(); return simT;
+  },
   state: (id) => { const v = byId(id); if (!v) return null; const r = v.mix.report(); return { ...r, foamV: v.foamV, foam: foam.count, total: v.mix.total, look: v.mix.look(v.mix.main), zones: v.mix.zones.length, onBurner: v.onBurner }; },
   _v: (id) => byId(id),
   sel: () => (selected ? selected.id : null),
   screen: (vid, dy = 0.03) => { const v = byId(vid), p = v.pos.clone().add(new THREE.Vector3(0, dy, 0)).project(camera), r = cv.getBoundingClientRect(); return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; },
-  stand: (x, z, atts = []) => { const st = newStand(atts.map((a) => [a.kind, a.h, a.yaw]), new THREE.Vector3(x, TOP, z + 0.05)); return st.id; },
-  burette: (x, z) => { const o = newBuretteStand(new THREE.Vector3(x, TOP, z)); return { stand: o.st.id, burette: o.b.id }; },
+  stand: (x, z, atts = []) => { const p = benchPos(x, z); if (!Array.isArray(atts)) throw new Error('stand: atts — a list'); const st = newStand(atts.map((a) => [a && a.kind, +(a && a.h), +(a && a.yaw) || 0]), p.setZ(p.z + 0.05)); return st.id; },
+  burette: (x, z) => { const o = newBuretteStand(benchPos(x, z)); return { stand: o.st.id, burette: o.b.id }; },
   hold: (standId, i, vid) => { const st = rigs.stands.find((s) => s.id === standId), ok = rigs.hold(st, st.atts[i], byId(vid)); standUI(); vesselUI(); return ok; },
-  att: (standId, i, o = {}) => { const a = rigs.stands.find((s) => s.id === standId).atts[i]; Object.assign(a, o); return { h: a.h, yaw: a.yaw }; },
+  att: (standId, i, o = {}) => {   // wysokość i obrót uchwytu: skończone liczby (inne pola nie wchodzą)
+    const st = rigs.stands.find((s) => s.id === standId), a = st && st.atts[i]; if (!a) return null;
+    for (const k of ['h', 'yaw']) if (o && Object.hasOwn(o, k)) { const v = +o[k]; if (!Number.isFinite(v)) throw new Error(`att ${k}: a finite number`); a[k] = v; }
+    return { h: a.h, yaw: a.yaw };
+  },
   thermo: (vid) => { const th = rigs.thermos.find((o) => !o.in) || rigs.addThermo(freeSpot(0.03)); rigs.insert(th, byId(vid)); return th.id; },
   reading: (vid) => { const v = byId(vid), th = rigs.thermoIn(v); return { thermo: th ? th.T : null, burette: v.burette ? rigs.buretteReading(v) : null, P: v.stopper ? v.stopper.P : null }; },
   stopper: (vid, kind, to = null) => { rigs.setStopper(byId(vid), kind, to); return !!byId(vid).stopper; },
@@ -897,7 +918,11 @@ const api = window.ChemApi = {
   splint: (act, vid) => { if (act === 'light') splintLight(); else if (act === 'blow') splintBlow(); else splintTest(byId(vid)); return splState; },
   head: (vid) => byId(vid).head,
   info: (vid) => { const v = byId(vid); return { cake: v.cake, filterQ: v.filterQ, cond: v.cond ? { rate: v.cond.rate, dist: v.cond.dist, lost: v.cond.lost } : null }; },
-  stirrer: (x, z, speed = 0, heat = 0) => { const m = addStirrer(new THREE.Vector3(x, TOP, z)); m.speed = speed; m.heat = heat; stirUI(); return m.id; },
+  stirrer: (x, z, speed = 0, heat = 0) => {   // położenie na stole (skończone, ±2 m), obroty i grzanie 0–1 (jak suwaki)
+    const f = (v, lo, hi, what) => { v = +v; if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`stirrer ${what}: ${lo}–${hi}`); return v; };
+    x = f(x, -2, 2, 'x'); z = f(z, -2, 2, 'z'); speed = f(speed, 0, 1, 'speed'); heat = f(heat, 0, 1, 'heat');
+    const m = addStirrer(new THREE.Vector3(x, TOP, z)); m.speed = speed; m.heat = heat; stirUI(); return m.id;
+  },
   setStirrer: (id, o) => { const m = stirrers.find((x) => x.id === id); Object.assign(m, o); stirUI(); return { T: m.T }; },
   place: (vid, x, y, z) => { const v = byId(vid); v.pos.set(x, y, z); v.home.copy(v.pos); return true; },
   stirTop: (id) => { const m = stirrers.find((x) => x.id === id); return [m.pos.x, m.pos.y + STIRRER.top, m.pos.z]; },

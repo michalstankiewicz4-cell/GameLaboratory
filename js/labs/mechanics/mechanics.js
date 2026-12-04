@@ -253,7 +253,7 @@ window.MechanicsApi = {
   video() { const v = STATIONS.find((q) => q.camera); if (!v) return null; const p = new THREE.Vector3(); v.camera.getWorldPosition(p); return { cam: p.toArray().map((x) => +x.toFixed(3)), inScene: !!v.camera.parent, frames: v.state.frames, dist: +v.state.dist.toFixed(3), monitorOn: v.monitor.userData.api.on }; },
   clock() { const c = CLOCK.state, e = CLOCK.esc.state; return { time: CLOCK.hms(), amp: +(c.amp * 180 / Math.PI).toFixed(3), period: +(+c.period).toFixed(4), wind: +c.wind.toFixed(3), contact: e.contact, face: e.face, escRev: +(-c.te / TAU).toFixed(3) }; },
   runClock(sec = 10) { const n = Math.round(clamp(sec, 0, 600) * 60); for (let i = 0; i < n; i++) CLOCK.step(1 / 60); return this.clock(); },
-  windClock(n = 1) { for (let i = 0; i < n * 4; i++) CLOCK.devices[0].api.press('wind'); return CLOCK.state.wind; },
+  windClock(n = 1) { n = +n; if (!(Number.isInteger(n) && n >= 0 && n <= 50)) throw new Error('windClock: whole turns 0–50'); for (let i = 0; i < n * 4; i++) CLOCK.devices[0].api.press('wind'); return CLOCK.state.wind; },
   mode(m) { setMode(m); return S.mode; },
   get ws() { return WS && WS.api; },   // warsztat: ws.example(), ws.add(typ, ustawienia, x, z), ws.link(a, b), ws.run(), ws.state()
   // regulator(nazwa) — obsługa regulatora przy silniku w trybie Fizyka: 'run' | 'stop' | 'dir' | liczba (przeciągnięcie pokrętła, px)
@@ -291,7 +291,7 @@ window.MechanicsApi = {
   view(t = [-1.4, 0.9, 0.2], dist = 9, yaw = 0.25, pitch = 0.38) { orbit.target.set(...t); Object.assign(orbit, { dist, yaw, pitch }); },
   // simulate(s) — bieżący tryb (Maszyna, Fizyka, Przedmioty) krokami 1/60 s, bez rysowania (testy, AI)
   simulate(sec = 1) { const n = Math.round(clamp(Number.isFinite(sec) ? sec : 0, 0, RUN_MAX) * 60); for (let i = 0; i < n; i++) simStep(1 / 60); stats(); return { mode: S.mode, k1: ELEC.K1.api.on, kt1: AUTO.kt.state, run: reg.api.run, f: +reg.api.f.toFixed(2), rpm: +AUTO.B2.state.rpm.toFixed(1), pid: { auto: AUTO.pid.state.auto, sv: AUTO.pid.state.sv, out: +AUTO.pid.state.out.toFixed(3) }, b1: AUTO.B1.state.edges, b3: AUTO.B3.state.count }; },
-  pid(c, v) { const P = AUTO.pid.state; if (c === 'auto') P.auto = !!v; if (c === 'sv') P.sv = clamp(+v, 0, 1500); return { ...P }; },
+  pid(c, v) { const P = AUTO.pid.state; if (c === 'auto') P.auto = !!v; if (c === 'sv') { if (!Number.isFinite(+v) || (typeof v === 'string' && !v.trim())) throw new Error('pid sv: a number of rpm (0–1500)'); P.sv = clamp(+v, 0, 1500); } return { ...P }; },   // wartość zadana: liczba (NaN nie wejdzie do regulatora)
   // run: najwyżej RUN_MAX sekund na wywołanie (Infinity / NaN nie zawieszą strony)
   run(sec = 1) { const n = Math.round(clamp(Number.isFinite(sec) ? sec : 0, 0, RUN_MAX) * 60); for (let i = 0; i < n; i++) drive.step(1 / 60, { rpm: S.rpm, brake: S.brake }); applyAngles(); stats(); return this.state(); },
   drive,

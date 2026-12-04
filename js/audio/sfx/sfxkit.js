@@ -53,9 +53,9 @@ export const refOf = (id) => REF[id] || 6;
 export const defaults = (id) => Object.fromEntries(Object.entries((SOUNDS[id] || {}).params || {}).map(([k, v]) => [k, v[4]]));
 export function normalizeSound(d = {}) {
   // każdy parametr — skończona liczba w zakresie (NaN, tekst → wartość domyślna dźwięku)
-  const id = SOUNDS[d.sound] ? d.sound : 'explosion', P0 = SOUNDS[id].params, def = defaults(id), p = { ...def, ...(d.params || {}) };
+  const id = typeof d.sound === 'string' && Object.hasOwn(SOUNDS, d.sound) ? d.sound : 'explosion', P0 = SOUNDS[id].params, def = defaults(id), p = { ...def, ...(d.params && typeof d.params === 'object' ? d.params : {}) };
   for (const [k, [, lo, hi]] of Object.entries(P0)) { const v = +p[k]; p[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def[k]; }
-  for (const k of Object.keys(p)) if (!P0[k]) delete p[k];
+  for (const k of Object.keys(p)) if (!Object.hasOwn(P0, k)) delete p[k];   // tylko własne parametry dźwięku (nie „constructor”)
   const g = +(d.gain ?? 1);
   return { sound: id, params: p, gain: Number.isFinite(g) ? Math.max(0, Math.min(2, g)) : 1 };
 }
@@ -369,7 +369,8 @@ const LOOP = {
       tick(t) {   // styk co joint / speed s: dwa koła wózka (rozstaw bogie) — stuk-stuk
         const v = p.speed; if (v < 0.5 || !p.clacks) { next = 0; return; }
         if (!next) next = t + 0.05;
-        while (next < t + 0.15) { const s = Math.min(1, 0.3 + v / 30), dt = p.bogie / v; clack(next, s); clack(next + dt, s * 0.9); next += p.joint / v; }
+        const step = p.joint / v; if (!(Number.isFinite(step) && step > 0.01)) { next = 0; return; }   // stuk co szynę: skończony, dodatni odstęp
+        for (let i = 0; i < 40 && next < t + 0.15; i++) { const s = Math.min(1, 0.3 + v / 30), dt = p.bogie / v; clack(next, s); clack(next + dt, s * 0.9); next += step; }
       },
       nodes: [n, hum],
     };
@@ -412,7 +413,10 @@ function ensureTicker() {
   ticker = setInterval(() => { const ctx = mixer().ctx, t = ctx.currentTime; for (const h of live) h.tick(t); if (!live.size) { clearInterval(ticker); ticker = 0; } }, 100);
 }
 /** Dźwięk ciągły (albo tło jednorazowych co jakiś czas): → { set(params), move(at), stop(fade), playing }. */
+// odstęp tła [od, do] s: skończone, 0,2–600 s, do ≥ od (zły — domyślny [3, 9]); uchwyt zawsze gra dalej
+const everyOf = (e) => (Array.isArray(e) && e.length === 2 && e.every((v) => Number.isFinite(v) && v >= 0.2 && v <= 600) && e[1] >= e[0] ? e : null);
 export function start(d0, { at = null, bus = 'ambience', gain = 1, every = null, spread = 0, ref = 0 } = {}) {
+  every = everyOf(every); spread = Number.isFinite(spread) ? Math.max(0, Math.min(1, spread)) : 0;
   const d = normalizeSound(typeof d0 === 'string' ? { sound: d0 } : d0), def = SOUNDS[d.sound], mx = mixer(), ctx = mx.ctx;
   mx.unlock();
   const out = outFor(at, bus, 0, ref), level = () => d.gain * gain;
@@ -430,7 +434,7 @@ export function start(d0, { at = null, bus = 'ambience', gain = 1, every = null,
         setTimeout(() => { try { o2.disconnect(); } catch { /* już */ } }, (len + 1) * 1000);
       }
     },
-    set(params = {}, g = null) { Object.assign(d.params, params); if (g != null) gain = g; if (inner) inner.set(d.params); out.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); },
+    set(params = {}, g = null) { d.params = normalizeSound({ sound: d.sound, params: { ...d.params, ...(params && typeof params === 'object' ? params : {}) } }).params; if (Number.isFinite(g) && g >= 0 && g <= 4) gain = g; if (inner) inner.set(d.params); out.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); },
     move(p) { if (out.pan) mx.move(out.pan, p); },   // źródło w przestrzeni (at): nowe położenie
     volume(v) { d.gain = Math.max(0, Math.min(2, +v || 0)); out.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); },
     stop(fade = 0.6) {

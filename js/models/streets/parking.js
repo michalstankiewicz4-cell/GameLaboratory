@@ -17,6 +17,14 @@ export const PARKING = {
   angled: { label: 'Skośne 60°', depth: 5.6, angle: 60, w: 2.5, wD: 3.6, l: 5.0 },
   perpendicular: { label: 'Prostopadłe', depth: 5.0, angle: 90, w: 2.5, wD: 3.6, l: 5.0 },
 };
+// materiał niebieskiego stanowiska: jeden na teksturę symbolu (tekstury są wspólne, z ograniczonego zestawu) — przebudowa
+// nie zostawia za sobą nowych materiałów
+const stallMats = new Map();
+function stallMat(tex) {
+  let m = stallMats.get(tex);
+  if (!m) { m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.userData.shared = true; stallMats.set(tex, m); }
+  return m;
+}
 export function wheelchair(c, x, y, s, col) {   // symbol osoby na wózku (P-24, T-29); środek x, y, rozmiar s
   c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
   c.beginPath(); c.arc(x - s * 0.1, y - s * 0.4, s * 0.085, 0, 7); c.fill();                                  // głowa
@@ -83,8 +91,7 @@ export function buildParking(points, type = 'perpendicular', { inner = 3.25, sid
   for (const b of blue) {
     const Q = { P: [], N: [], U: [], I: [] };
     quad(Q, b.c, UVd, 0.003);
-    const m = new THREE.MeshStandardMaterial({ map: disabledTex(T.angle ? b.W : b.W, T.angle ? 5 : T.depth), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    g.add(mesh(geo(Q.P, Q.N, Q.U, Q.I), m, false));
+    g.add(mesh(geo(Q.P, Q.N, Q.U, Q.I), stallMat(disabledTex(T.angle ? b.W : b.W, T.angle ? 5 : T.depth)), false));
   }
   return { group: g, stalls, count: n };
 }

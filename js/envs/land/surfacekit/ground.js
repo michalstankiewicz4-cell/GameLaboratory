@@ -38,7 +38,7 @@
                                 settings (the game's Setup; the lab: 1, on, 6)
        G.leave(), G.dispose()
      onEvent(name, data): "landed", "founded", "placed", "removed"
-     validate codes: "far" (BASE_RADIUS), "unloaded", "water", "lava", "steep", "close" (+ name)
+     validate codes: "far" (BASE_RADIUS), "unloaded", "water", "lava", "steep", "close" (+ name); place() also "storage" (not saved)
        — frozen seas, ice caps and sheets are solid ground (the user's call, 2026-10-03)
    ======================================================================= */
 import { THREE } from '../../../core/three-global.js';
@@ -422,7 +422,7 @@ function createGround(renderer, opts = {}) {
     const off = b.dir.clone().multiplyScalar(surf.R).sub(c.clone().multiplyScalar(surf.R));
     base.modules.push({ type: b.id, e: Math.round(off.dot(east) * 10) / 10, n: Math.round(off.dot(north) * 10) / 10, rot: buildRot,
       start: Date.now(), dur: def.build * 1000 });
-    SK.bases.put(W.ref, base);
+    if (!SK.bases.put(W.ref, base)) return { ok: false, why: "storage", name: def.name };   // przeglądarka nie zapisała: moduł nie stanął (podgląd budowy zostaje)
     cancelBuild(); buildBase();
     emit(founded ? "founded" : "placed", { ref: W.ref, type: def.id });
     return { ok: true, founded, name: def.name };
@@ -434,9 +434,10 @@ function createGround(renderer, opts = {}) {
     if (!hits.length) return null;
     const o = baseObjs.find((x) => { let p = hits[0].object; while (p) { if (p === x.mod.solid) return true; p = p.parent; } return false; });
     if (!o) return null;
-    const base = SK.bases.get(W.ref);
-    base.modules.splice(base.modules.indexOf(base.modules.find((m) => m.e === o.m.e && m.n === o.m.n && m.type === o.m.type)), 1);
-    if (!base.modules.length) SK.bases.remove(W.ref); else SK.bases.put(W.ref, base);
+    const base = SK.bases.get(W.ref); if (!base) return null;
+    const i = base.modules.findIndex((m) => m.e === o.m.e && m.n === o.m.n && m.type === o.m.type); if (i < 0) return null;
+    base.modules.splice(i, 1);
+    if (!(base.modules.length ? SK.bases.put(W.ref, base) : SK.bases.remove(W.ref))) return null;   // nie zapisane — moduł zostaje
     buildBase();
     emit("removed", { ref: W.ref, type: o.mod.def.id });
     return o.mod.def.name;

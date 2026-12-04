@@ -103,7 +103,8 @@ function proxyScene(W, D, H, spots) {
 }
 
 export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h, water = DEFAULTS.water, panels = DEFAULTS.panels } = {}) {
-  const M = materials(), group = new THREE.Group(), W = w / 2, D = d / 2, own = [];
+  // materiały pokoju: kopie wspólnych (te same tekstury) — każdy pokój ma własną mapę odbić (PMREM z jego wnętrza)
+  const M0 = materials(), M = { tiles: M0.tiles.clone(), ceiling: M0.ceiling.clone(), frame: M0.frame.clone(), diffuser: M0.diffuser }, group = new THREE.Group(), W = w / 2, D = d / 2, own = [];
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const mesh = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.receiveShadow = true; group.add(m); own.push(geo); return m; };
   // podłoga i ściany (normalne do środka), sufit (w dół); geometria w miejscu — kafle liczą się od rogów pokoju
@@ -148,7 +149,8 @@ export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h,
     tick(t) { if (renderer && !envRT) makeEnv(); if (mirror) mirror.material.uniforms.uTime.value = t; },
     dispose() {
       own.forEach((g) => g.dispose()); if (mirror) mirror.dispose();
-      if (envRT) { for (const m of [M.tiles, M.ceiling, M.frame]) if (m.envMap === envRT.texture) { m.envMap = null; m.needsUpdate = true; } envRT.dispose(); }   // materiały wspólne: bez zwolnionej mapy
+      if (envRT) envRT.dispose();
+      for (const m of [M.tiles, M.ceiling, M.frame]) m.dispose();   // kopie pokoju (tekstury wspólne zostają) mapy
     },
   };
 }

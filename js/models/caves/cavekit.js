@@ -303,8 +303,9 @@ export function buildCave(opts = {}) {
   for (const [c, r] of sk.rooms) { min.min(c.clone().subScalar(r)); max.max(c.clone().addScalar(r)); }
   const pad = o.width * 0.8 + o.rough * o.width; min.subScalar(pad); max.addScalar(pad);
   // the grid: at most ~2.4 M samples, the cell grows when the cave is big
-  let cell = o.cell; const ext = max.clone().sub(min);
-  while ((ext.x / cell) * (ext.y / cell) * (ext.z / cell) > 2.4e6) cell *= 1.1;
+  // komórka: skończona i dodatnia (zły zapis: 0, ujemna, tekst — domyślna), dobór najwyżej 200 kroków
+  let cell = Number.isFinite(o.cell) && o.cell > 0.05 ? o.cell : CAVE_DEFAULTS.cell; const ext = max.clone().sub(min);
+  for (let it = 0; it < 200 && (ext.x / cell) * (ext.y / cell) * (ext.z / cell) > 2.4e6; it++) cell *= 1.1;
   const nx = Math.ceil(ext.x / cell) + 2, ny = Math.ceil(ext.y / cell) + 2, nz = Math.ceil(ext.z / cell) + 2;
   const field = new Float32Array(nx * ny * nz), amp = o.rough * o.width * 0.35, fq = 0.9 / o.width;
   const k = o.width * 0.6;

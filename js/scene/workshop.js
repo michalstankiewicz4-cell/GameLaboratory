@@ -15,7 +15,11 @@ import { createWorkshopSim } from '../behaviors/land/mech/workshop/machine.js';
 const TAU = Math.PI * 2;
 
 export function buildWorkshopScene(data) {
-  const m = buildMachine(data, { table: true });
+  let m;
+  try { m = buildMachine(data, { table: true }); } catch (e) {   // zły zapis maszyny: pusty stół i ostrzeżenie (scena się wczytuje)
+    if (typeof window !== 'undefined' && window.LabLog) window.LabLog.add('warn', 'workshop: ' + e.message);
+    m = buildMachine(null, { table: true }); data = null;
+  }
   m.group.position.set(-WS.C0.x, 0, -WS.C0.z);
   return { ...m, data: data || null };
 }

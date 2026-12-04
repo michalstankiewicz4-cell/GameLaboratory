@@ -15,6 +15,7 @@ import { createStage } from '../shared/stage.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { runMeasure } from '../shared/measure.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -402,7 +403,7 @@ $('assetLoad').onclick = () => {
   Object.assign(V[edit], a, { sea: 'custom', look: 'custom' }); $('assetName').value = n; fillUI(); changed();
   $('assetNote').textContent = `Loaded "${n}" into variant ${edit}.`;
 };
-$('assetDel').onclick = () => { const n = $('assetList').value; if (!n) return; removeAsset('sea', n); fillAssets(); $('assetNote').textContent = `Deleted "${n}".`; };
+$('assetDel').onclick = () => { const n = $('assetList').value; if (!n) return; if (!removeAsset('sea', n)) { $('assetNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillAssets(); $('assetNote').textContent = `Deleted "${n}".`; };
 fillAssets(); onAssetsChange(() => fillAssets($('assetList').value));
 
 const bindRange = (id, fmt, fn) => { const r = $(id), o = $(id + 'V'); const f = () => { o.textContent = fmt(+r.value); if (fn) fn(+r.value); }; r.addEventListener('input', f); f(); };
@@ -437,8 +438,8 @@ function setSun() {
 /* ---------------- measuring ---------------- */
 const fpsLog = [];
 async function measureFps(ms = 2200) { await new Promise((r) => setTimeout(r, 600)); fpsLog.length = 0; await new Promise((r) => setTimeout(r, ms)); const a = fpsLog.slice(); return a.length / (a.reduce((s, x) => s + x, 0) || 1); }
-$('measure').onclick = async () => {
-  const btn = $('measure'); btn.disabled = true;
+let undoNow = null;   // cofnięcie bieżącej próby — także po wyjątku (runMeasure → undo)
+$('measure').onclick = () => runMeasure({ button: $('measure'), undo: () => { if (undoNow) { const u = undoNow; undoNow = null; u(); } } }, async () => {
   const p = V[edit], tests = [
     ['Planar reflection', () => { const o = p.planar; p.planar = false; changed(); return () => { p.planar = o; changed(); }; }],
     ['Per-pixel normals', () => { const o = $('pixN').checked; $('pixN').checked = false; $('pixN').onchange(); return () => { $('pixN').checked = o; $('pixN').onchange(); }; }],
@@ -456,14 +457,13 @@ $('measure').onclick = async () => {
   const rows = [el('tr', {}, el('td', { textContent: 'All on (variant ' + edit + ')' }), el('td', { textContent: `${base.toFixed(1)} fps · ${(1000 / base).toFixed(1)} ms` }))];
   $('costs').replaceChildren(...rows);
   for (const [name, off] of tests) {
-    const undo = off(); const f = await measureFps(); undo();
+    undoNow = off(); const f = await measureFps(); const u = undoNow; undoNow = null; u();
     const saved = 1000 / base - 1000 / f;
     rows.push(el('tr', {}, el('td', { textContent: name + ' off' }), el('td', { textContent: `${f.toFixed(1)} fps · ${saved >= 0 ? '−' : '+'}${Math.abs(saved).toFixed(1)} ms` })));
     $('costs').replaceChildren(...rows);
   }
   window.__waterCosts = rows.map((r) => [...r.children].map((c) => c.textContent));
-  btn.disabled = false;
-};
+}).catch((e) => { if (window.LabLog) window.LabLog.add('error', 'measure: ' + e.message); });
 
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, post); }

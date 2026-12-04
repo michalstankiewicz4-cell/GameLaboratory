@@ -3,6 +3,48 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.160.0 · edytor 0.75.1 · strona gry 0.5.1 — 2026-12-04 (przegląd GPT: poprawki i doktor kodu)
+
+Przegląd GPT z 2026-12-04 (`AI_COLLABORATION.md`, „Świeży przegląd po poprawkach”, punkty 1–42) sprawdzony w kodzie
+i w przeglądarce; potwierdzone błędy poprawione, rodziny, które wracają, dostały reguły i próby w kontroli jakości
+(jednorazowe — nie).
+
+### Kontrola jakości (`tools/quality.mjs`, `docs/tools/quality.md`)
+- **Próby API** (tryb `api`, `tools/quality/probe.mjs`): każda metoda okien `…Api` złymi argumentami (ogólnymi
+  i z przykładów w `docs/` z popsutymi liczbami), potem zasób zapisany, popsuty i wczytany — zgłasza pętle bez końca,
+  obietnice bez wyniku i wyjątki strony po wywołaniu.
+- **Własny zapis z popsutymi polami** (tryb `mutate`): zapis strony z czystego przebiegu, pole po polu `null`,
+  `'__proto__'`, `1e300`, `0`, `-1`, zły typ; strona, która wtedy nie wstaje — `browser/hang`.
+- Reguły statyczne: `assets/save-result` też dla `removeAsset()`, `js/proto-in` (`k in TABELA`, `(v) => !!TABELA[v]`),
+  `labs/measure-cleanup` (pomiar bez sprzątania), `repo/js-only` (plik Pythona).
+- Próby znalazły też błąd spoza przeglądu: ekspertyza w laboratorium sztuki się nie wczytywała (skrypt klasyczny
+  z instrukcją `import` po przeniesieniu generatorów do `js/core/rng.js`).
+
+### Poprawki
+- Pętle bez końca i zadania bez końca po złym argumencie: `ChemApi.wait`, `MechanicsApi.windClock`, `ItemsApi` (deformacja)
+  `run`, `CityApi.destruct.simulate`, `BuildingApi.wait`, `LookApi.weatherCycle` (`upcoming`, `speed`, `set`, `force`;
+  generator cyklu ograniczony), iskry `EffectsApi.play` (1–2000, pula), źródła FireKit (moc, rozmiar, emisja ≤ 500 na
+  klatkę), szept VoiceKit (1–8 sylab), SfxKit (odstępy tła, stuk kół na szynie, zmiany parametrów), CaveKit (komórka
+  siatki), roślinność (gęstość 0,05–4), RegionKit (promień rozmycia).
+- Zasoby i zapis sprawdzane przed zmianą stanu: jaskinia, maszyna Warsztatu (`cleanMachine`, też w scenie — zły zapis
+  to pusty stół z ostrzeżeniem), mur (`elementOk`), muzyka (MusicKit: liczby w zakresie, bez kluczy prototypu),
+  roślinność, ląd, bazy powierzchni (SurfaceKit; nieudany zapis — `{ ok: false, why: 'storage' }`), drzewko ulepszeń,
+  układ planetarny (istniejące ciała, odległość księżyca, budowa przed podmianą); zapis ustawień laboratoriów wyglądu,
+  materiałów, miasta, przedmiotów, lądu, chemii (pokaz, sól), skał, roślin, efektów lądowych i Pixel Studio.
+- `removeAsset()` zwraca wynik; każde usuwanie w laboratoriach go sprawdza (komunikat „Nie usunięto…”).
+- Klucze prototypu: `pick` (zapisane ustawienia), CityKit (rodzaje, wybory), wnętrza (`InteriorsApi.set` — cała zmiana
+  sprawdzona przed zapisem), UI gry (ścieżki `bind`), SfxKit, EffectsApi, drzewka, cykl pogody, GearKit.
+- API zgłasza błędy budowy: `MaterialApi.make` (czeka na swoją budowę), `CityApi.make`, `ArtApi.render`; `ChemApi.reagent`
+  — `false`, gdy nic nie dodał; `ChemApi.fill`, `speed`, `burner`, `att`, `stirrer`, położenia — sprawdzane.
+- Pomiar kosztu (woda, wygląd, filtry, opcje grafiki): wspólny `runMeasure()` (`js/labs/shared/measure.js`) — jeden naraz,
+  okna zamrożone, przywrócenie zawsze; wynik grafiki pod sceną z chwili startu.
+- Pamięć: kafelki i materiały części CityKit z liczeniem użytkowników (zwalniane z ostatnim budynkiem), materiał
+  niebieskich stanowisk wspólny na teksturę, geometrie wariantów roślin zwalniane z atlasem, pokoje z kafelkami —
+  własna mapa odbić (kopie materiałów).
+- Laboratorium efektów dźwięku: zmiana dźwięku wyłącza powtarzanie.
+- Narzędzia danych laboratorium obrazów w JavaScript (`tools/img/build-quickdraw.mjs`, `build-cifar.mjs`; Python usunięty).
+- Dokumentacja laboratorium budynków i BaseKit: `docs/labs/buildings.md`.
+
 ## Program 0.159.0 · edytor 0.75.0 · strona gry 0.5.0 · materiały 1.2.9 — 2026-12-04 (wydajność silnika)
 
 ### Zmiany

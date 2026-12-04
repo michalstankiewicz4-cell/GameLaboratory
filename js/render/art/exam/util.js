@@ -4,7 +4,7 @@
    ===================================================================== */
 const S=2;let W=640,H=480,IW=W*S,IH=H*S,G=110,BW=1,BH=1;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-import { mulberry32 as rng } from '../../../core/rng.js';   // generator z ziarnem (js/core/rng.js)
+const rng=window.GameLabRng.mulberry32;   // generator z ziarnem (js/core/rng.js; skrypt klasyczny — moduł podaje laboratorium przed wczytaniem: window.GameLabRng)
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const range=(a,b,s)=>{const o=[];for(let i=a;i<=b+1e-9;i+=s)o.push(i);return o};

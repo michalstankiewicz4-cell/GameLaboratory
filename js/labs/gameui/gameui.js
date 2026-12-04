@@ -107,7 +107,7 @@ $('defSave').onclick = () => {
   const n = $('defName').value.trim(); if (!n) { status('Give the UI a name first.'); return; }
   const d = clone(ui.def); d.name = n; if (!saveAsset('ui', n, d)) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.src = 'asset:' + n; save(); fillDefSel(); status(`Saved: ${n} (asset "ui").`);
 };
-$('defDel').onclick = () => { if (!L.src.startsWith('asset:')) { status('A sample cannot be deleted.'); return; } removeAsset('ui', L.src.slice(6)); L.src = 'sample:command'; save(); fillDefSel(); $('defSel').onchange(); };
+$('defDel').onclick = () => { if (!L.src.startsWith('asset:')) { status('A sample cannot be deleted.'); return; } if (!removeAsset('ui', L.src.slice(6))) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } L.src = 'sample:command'; save(); fillDefSel(); $('defSel').onchange(); };
 HUD_TYPES.forEach((t) => $('hudType').append(new Option(t, t)));
 ANCHORS.forEach((a) => $('hudAt').append(new Option({ tl: 'Top left', t: 'Top', tr: 'Top right', l: 'Left', c: 'Centre', r: 'Right', bl: 'Bottom left', b: 'Bottom', br: 'Bottom right' }[a], a)));
 $('hudAdd').onclick = () => {

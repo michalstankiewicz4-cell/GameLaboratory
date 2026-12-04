@@ -4,11 +4,15 @@
 // i nieudane żądania do własnych plików. Serwer plików — własny (node:http), bez zależności.
 //   pagesFromCatalog(catalog) → [{ url, lab }]
 //   runBrowser({ root, pages, modes, jobs, settle, log }) → { findings, runs, skipped }
-//     modes: 'clean' — pusta pamięć; 'values' — pod każdym kluczem obiekt złych typów i zakresów; 'json' — uszkodzony JSON
+//     modes: 'clean' — pusta pamięć; 'values' — pod każdym kluczem obiekt złych typów i zakresów; 'json' — uszkodzony JSON;
+//       'mutate' — zapis strony z czystego przebiegu z polami popsutymi po kolei (null, '__proto__', 1e300, 0, -1, zły typ;
+//       tools/quality/probe.mjs) — strona, która wtedy nie wstaje w limicie, to browser/hang; 'api' — próby złymi
+//       danymi okien …Api i ich zasobów (probe.mjs)
 // Serwer plików i Chromium: tools/shared/headless.mjs.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve, loadPlaywright, GL_ARGS, PLAYWRIGHT_HINT } from '../shared/headless.mjs';
+import { mutate, probePage } from './probe.mjs';
 
 export { loadPlaywright };
 // strony celowo pominięte (z powodem — trafia do raportu)
@@ -38,7 +42,7 @@ function keysOf(root, lab) {
   return [...keys];
 }
 
-export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
+export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
   const pw = loadPlaywright();
   if (!pw) return { error: PLAYWRIGHT_HINT, findings: [], runs: [], skipped: [] };
   const { srv, base } = await serve(root);
@@ -51,11 +55,29 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     for (const mode of modes) queue.push({ ...p, mode });
   }
   const seenKeys = new Map();   // strona → klucze, które zapisała w czystym przebiegu
+  const seenValues = new Map(); // strona → { klucz: wartość } z czystego przebiegu (dla 'mutate')
+  const cleanOk = new Set();    // strony, które w czystym przebiegu wstały w limicie
   async function one(job) {
+    if (job.mode === 'api') {
+      if (!cleanOk.has(job.url) && modes.includes('clean')) return;
+      const t0 = Date.now(), got = await probePage({ browser, base, url: job.url, root, timeout: SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout, log });
+      runs.push({ page: job.url, mode: 'api', status: 'ok', ms: Date.now() - t0, keys: 0, errors: got.length });
+      findings.push(...got);
+      if (got.length) log(`FAIL api    ${job.url} (${got.length})`);
+      return;
+    }
     const limit = SLOW_PAGES[job.url] ? Math.max(SLOW_PAGES[job.url][0], timeout * 2) : timeout;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const keys = job.mode === 'clean' ? [] : [...new Set([...keysOf(root, job.lab), ...(seenKeys.get(job.url) || [])])];
-    if (keys.length) {
+    if (job.mode === 'mutate') {
+      // własny zapis strony z popsutymi polami (bez zapisu — nic do psucia)
+      const vals = seenValues.get(job.url) || {}, put = {};
+      for (const [k, v] of Object.entries(vals)) { let o; try { o = JSON.parse(v); } catch { continue; } if (o && typeof o === 'object') put[k] = JSON.stringify(mutate(o)); }
+      if (!Object.keys(put).length) return;
+      await ctx.addInitScript((put) => {
+        try { if (sessionStorage.getItem('qualityInit')) return; sessionStorage.setItem('qualityInit', '1'); for (const k in put) localStorage.setItem(k, put[k]); } catch { /* bez pamięci */ }
+      }, put);
+    } else if (keys.length) {
       const value = job.mode === 'json' ? '{"broken":' : JSON.stringify(JUNK);
       await ctx.addInitScript(({ keys, value }) => {
         try { if (sessionStorage.getItem('qualityInit')) return; sessionStorage.setItem('qualityInit', '1'); for (const k of keys) localStorage.setItem(k, value); } catch { /* bez pamięci */ }
@@ -73,9 +95,15 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       // karta ładowania laboratorium znika po starcie (ui/shell/loader.js); bez niej — chwila na pierwsze klatki
       await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout: limit }).catch(() => { status = 'load-timeout'; });
       await page.waitForTimeout(settle);
-      if (job.mode === 'clean') seenKeys.set(job.url, await page.evaluate(() => { try { return Object.keys(localStorage).filter((k) => k.startsWith('gameLab.')); } catch { return []; } }));
+      if (job.mode === 'clean') {
+        const saved = await page.evaluate(() => { const o = {}; try { for (const k of Object.keys(localStorage)) if (k.startsWith('gameLab.')) o[k] = localStorage.getItem(k); } catch { /* bez pamięci */ } return o; });
+        seenKeys.set(job.url, Object.keys(saved)); seenValues.set(job.url, saved);
+      }
     } catch (e) { status = 'goto-failed'; add('browser/goto-failed', e.message.split('\n')[0]); }
-    if (status === 'load-timeout') got.push({ rule: 'browser/load-timeout', level: 'incomplete', page: job.url, mode: job.mode, msg: `the loading card did not go away in ${limit / 1000} s` });
+    if (job.mode === 'clean' && status === 'ok') cleanOk.add(job.url);
+    // popsuty zapis, a czysty przebieg wstał: strona zawieszona (pętla bez końca) albo przerwana przez zły zapis
+    if (status === 'load-timeout' && job.mode !== 'clean' && cleanOk.has(job.url)) got.push({ rule: 'browser/hang', level: 'error', page: job.url, mode: job.mode, msg: `with broken saved data the loading card did not go away in ${limit / 1000} s (it does with clean storage)` });
+    else if (status === 'load-timeout') got.push({ rule: 'browser/load-timeout', level: 'incomplete', page: job.url, mode: job.mode, msg: `the loading card did not go away in ${limit / 1000} s` });
     if (status === 'goto-failed') got[got.length - 1].level = 'incomplete';
     runs.push({ page: job.url, mode: job.mode, status, ms: Date.now() - t0, keys: keys.length, errors: got.length });
     findings.push(...got);
@@ -85,7 +113,8 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   // czyste przebiegi najpierw (zbierają klucze dla zepsutych), potem reszta. Strony zwykłe — jobs naraz; ciężkie
   // (gotowe sceny w edytorze, SLOW_PAGES) — pojedynczo: kilka dużych scen naraz na programowej karcie graficznej gubi
   // kontekst WebGL (błędy shaderów „VALIDATE_STATUS false”) i przekracza czasy — to byłby błąd środowiska, nie strony
-  const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url];
+  // próby API też pojedynczo: obok innych stron programowa karta graficzna wydłuża budowy ponad limit obietnicy (12 s)
+  const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url] || j.mode === 'api';
   const runAll = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await one(list[i++]); })); };
   for (const clean of [true, false]) {
     const part = queue.filter((j) => (j.mode === 'clean') === clean);

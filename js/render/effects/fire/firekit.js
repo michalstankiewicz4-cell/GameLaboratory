@@ -183,13 +183,25 @@ export function createFire(scene, opts = {}) {
   const lights = Array.from({ length: O.lights }, () => { const l = new THREE.PointLight(0xff8a3a, 0, 0, 2); l.castShadow = false; scene.add(l); return l; });
 
   const sources = new Set();
+  // źródło z danych: położenie i rozmiar ze skończonych liczb, wysokość 0,1–50 m, moc 0–10, znane paliwo — zła wartość
+  // zostaje poprzednia (moc Infinity dawała emisję bez końca)
+  const fin = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+  function sane(s, q) {
+    if (!q || typeof q !== 'object') return;
+    const at = q.at && (Array.isArray(q.at) ? q.at : [q.at.x, q.at.y, q.at.z]);
+    if (at && at.length === 3 && at.every((v) => fin(v, -1e6, 1e6))) s.at = at.slice();
+    if (Array.isArray(q.size) && q.size.length === 2 && q.size.every((v) => fin(v, 0.01, 500))) s.size = q.size.slice();
+    if (fin(q.height, 0.1, 50)) s.height = q.height;
+    if (fin(q.power, 0, 10)) s.power = q.power;
+    if (typeof q.fuel === 'string' && Object.hasOwn(FUELS, q.fuel)) s.fuel = q.fuel;
+  }
   let time = 0;
   const api = {
     sources,
     add(o) {
-      const s = { at: [0, 0, 0], size: [1, 1], height: 1.5, power: 1, fuel: 'wood', acc: [0, 0, 0], flick: Math.random() * 100, ...o };
-      s.at = Array.isArray(s.at) ? s.at.slice() : [s.at.x, s.at.y, s.at.z];
-      s.set = (q) => { Object.assign(s, q); if (q.at) s.at = Array.isArray(q.at) ? q.at.slice() : [q.at.x, q.at.y, q.at.z]; return s; };
+      const s = { at: [0, 0, 0], size: [1, 1], height: 1.5, power: 1, fuel: 'wood', acc: [0, 0, 0], flick: Math.random() * 100 };
+      s.set = (q) => { sane(s, q); return s; };
+      sane(s, o);
       s.remove = () => sources.delete(s);
       sources.add(s); return s;
     },
@@ -208,6 +220,7 @@ export function createFire(scene, opts = {}) {
         s.acc[0] += dt * (10 + 22 * Math.pow(area, 0.7)) * s.power * Fu.rate / Math.max(0.25, flLife) * 0.55;
         s.acc[1] += dt * (1.5 + 3 * Math.pow(area, 0.6) + H) * s.power * Fu.smokeAmt * O.smokeScale;
         s.acc[2] += dt * (2 + 4 * Math.pow(area, 0.5)) * s.power * Fu.embers * O.emberScale;
+        for (let k = 0; k < 3; k++) s.acc[k] = Math.min(s.acc[k], 500);   // najwyżej 500 cząstek na klatkę na rodzaj
         for (; s.acc[0] >= 1; s.acc[0]--) emit(F, s, time - Math.random() * dt, fv);
         for (; s.acc[1] >= 1; s.acc[1]--) emit(S, s, time - Math.random() * dt, [Fu.smoke[0], Fu.smoke[1], Fu.smoke[2], 1]);
         for (; s.acc[2] >= 1; s.acc[2]--) emit(E, s, time - Math.random() * dt, fv);

@@ -9,12 +9,12 @@ każdej strony, także z zepsutym zapisem w pamięci przeglądarki.
 node tools/quality.mjs                    # całość: statyczna + przeglądarka
 node tools/quality.mjs --static           # tylko statyczna (kilka sekund, bez Playwright)
 node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, tylko strony z tym fragmentem adresu
-  --modes=clean,values,json   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --out=tools/out/quality
+  --modes=clean,values,json,mutate,api   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --out=tools/out/quality
   --history=tools/out/quality/history.json   --no-history
 ```
 
 `--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
-podzielona na 4 równoległe zadania (`matrix.shard`), po 2 strony naraz, z limitem 150 s — programowa karta graficzna
+podzielona na 4 równoległe zadania (`matrix.shard`), po 2 strony naraz, z limitem 150 s (tryby `clean,values,json,mutate`; próby API — osobne zadanie `quality-api` w 8 częściach, strona po stronie) — programowa karta graficzna
 runnera GitHub jest kilka razy wolniejsza niż lokalna (cały przebieg w jednym zadaniu: ok. 43 min i przekroczone limity
 na zwykłych stronach). Lokalnie całość trwa ok. 11 min.
 
@@ -40,7 +40,10 @@ wszystkie laboratoria sama — tu są otwierane bezpośrednio).
 | `js/syntax` | błąd składni w każdym pliku JS (`js/`, `editor/js/`, `ui/`, `tools/`); moduł ES (plik z `import` / `export`) parsowany naprawdę jako moduł — `node --check plik.js` w Node 22 przepuszcza błąd w module | — |
 | `input/gesture-cancel` | gest (`pointerdown` z `pointermove` albo przechwyceniem) bez drogi przerwania | `onGestureEnd(el, fn)` z `js/core/gesture.js` (skrypt klasyczny: `pointercancel`) |
 | `input/focus-keys` | klawisze trzymane (`keydown` + `keyup`) bez puszczenia po utracie fokusu | `onFocusLoss(fn)` z `js/core/gesture.js` (skrypt klasyczny: `blur`) |
-| `assets/save-result` | `saveAsset()` w pozycji instrukcji — wynik przepada, a przeglądarka mogła odmówić zapisu | sprawdzić wynik (`if (!saveAsset(…))`), zasoby sceny — `installAssets()` |
+| `assets/save-result` | `saveAsset()` / `removeAsset()` w pozycji instrukcji — wynik przepada, a przeglądarka mogła odmówić zapisu (od 0.160.0 `removeAsset` też zwraca `false`) | sprawdzić wynik (`if (!saveAsset(…))`, `if (!removeAsset(…))`), zasoby sceny — `installAssets()` |
+| `js/proto-in` | sprawdzenie klucza z zewnątrz przez `in` w tabeli (`k in DEFAULTS`, `v in list`, `x in TYPES`) — przepuszcza „constructor”, „toString” (przegląd GPT 2026-12-04: 3 laboratoria i 2 kity) | `Object.hasOwn(tabela, klucz)` |
+| `labs/measure-cleanup` | pomiar kosztu w laboratorium (`$('measure').onclick`, `async function measure…`) z `await`, ale bez `runMeasure()` / `finally` (przegląd GPT 2026-12-04: woda, wygląd, filtry, opcje grafiki) | `runMeasure({ button, undo }, async () => …)` z `js/labs/shared/measure.js`: jeden pomiar naraz, okna zamrożone, sprzątanie zawsze |
+| `repo/js-only` | plik `.py` w repozytorium (poza `vendor/`) — projekt jest w JavaScript (dwa skrypty zostały po przeniesieniu narzędzi w 0.146.0) | narzędzie w Node (`tools/*.mjs`) |
 | `html/inline-style` | `style=` albo `<style>` w stronach (CSP `style-src 'self'`) | klasa w arkuszu strony albo CSSOM |
 | `html/log-first` | pierwszy skrypt strony to nie `ui/shell/log.js` (dziennik ma złapać błędy od początku; `ld+json` się nie liczy) | `log.js` przed `versions.js` |
 | `catalog/coverage` | strona `labs/*.html` spoza `ui/data/catalog.js` albo plik katalogu, którego nie ma | wpis w katalogu |
@@ -65,6 +68,23 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 - Kolejność: najpierw czyste przebiegi (zbierają klucze), potem zepsute; zwykłe strony po `--jobs` naraz, ciężkie
   (gotowe sceny w edytorze i `SLOW_PAGES`) pojedynczo — kilka dużych scen naraz na programowej karcie graficznej gubi
   kontekst WebGL (błędy shaderów „VALIDATE_STATUS false”), a to byłby błąd środowiska, nie strony.
+- `mutate` (0.160.0) — pod kluczami, które strona zapisała w czystym przebiegu, **jej własny zapis z popsutymi polami**
+  po kolei: `null`, `'__proto__'`, `1e300`, `0`, `-1`, zły typ (`mutate()` w `tools/quality/probe.mjs`) — trafia
+  w prawdziwe pola (`cam: null`, nieznany kształt), czego ogólny obiekt `values` nie robi. Strona, która z takim
+  zapisem nie wstaje w limicie, a z czystą pamięcią wstaje — `browser/hang` (pętla bez końca albo przerwany start).
+- `api` (0.160.0, `tools/quality/probe.mjs`) — rodziny z przeglądów GPT (2026-12-02, 2026-12-04): każde okno `…Api`
+  strony (do jednego poziomu zagnieżdżenia, np. `CityApi.destruct.simulate`), każda metoda złymi argumentami —
+  ogólnymi (`Infinity`, `1e300`, `-1`, `0`, `NaN`, `'__proto__'`, `'constructor'`, `null`, `{}`, obiekt z kluczami
+  prototypu, `'x', { n: Infinity, … }`) i z **przykładów w `docs/`** (`NazwaApi.metoda(…)` z literałami): liczby
+  zamienione na `Infinity` / `1e300` / `0` / `-1` / `NaN`, napisy na `'__proto__'`, liczności (`n`, `count`, `sec`,
+  `power`, `density`) dopisane do obiektu. Potem zasób: `save('qualityProbe')` → zapis w `gameLab.assets.v1` popsuty
+  jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/hang` (wywołanie nie wróciło w 20 s — pętla bez
+  końca), `api/no-settle` (obietnica bez wyniku w 12 s), `api/pageerror` (wyjątek strony po wywołaniu — zatruty stan,
+  np. NaN w pętli klatki). Rzucony błąd z opisem to dobra odpowiedź — nie jest zgłaszany. Pominięte z założenia
+  długie metody: `SKIP_METHODS` (`measure…`, `bench…`, `download`, `export`, `screenshot`, `record`, `print`, `share`,
+  `open`). Strona bez okna `…Api` — bez prób.
+- Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są
+  dla rodzin, które wróciły co najmniej w kilku miejscach.
 - Zbiera: wyjątki strony (`browser/pageerror`), błędy konsoli (`browser/console-error`), odpowiedzi ≥ 400 i nieudane
   żądania do własnych plików (`browser/http`). Strona czeka na zniknięcie karty ładowania (`.labLoad`), potem
   `--settle` ms.

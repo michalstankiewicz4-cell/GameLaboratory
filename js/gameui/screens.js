@@ -13,7 +13,7 @@
 // do: 'screen:<id>' (następny ekran), 'back', 'resume' (zamyka menu — gra), 'window:<id>' (okno gry), 'event:<nazwa>'
 //     (zdarzenie dla gry), 'quit' (zdarzenie quit), 'reset:<część>' (ustawienia domyślne: gfx, mouse, keys, audio),
 //     'save:<slot>', 'load:<slot>', 'continue' (zapis gry: slot 1…9, quick, auto; continue — najnowszy zapis sceny)
-import { h, btn, pick } from './dom.js';
+import { h, btn, pick, safePath } from './dom.js';
 import { GFX_PRESETS, KEY_ACTIONS, keyName } from '../core/settings.js';
 
 const pl = () => (document.documentElement.lang || '').startsWith('pl');
@@ -26,6 +26,7 @@ export function createScreens(root, { onAction, getState, setState }) {
   const history = [];
 
   function setPath(path, v) {
+    if (!safePath(path)) return;   // __proto__ i podobne — nic (ochrona prototypów)
     const s = getState(), keys = path.split('.'), last = keys.pop();
     const o = keys.reduce((a, k) => (a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}), s);
     o[last] = v; setState(s);

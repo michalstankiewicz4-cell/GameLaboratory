@@ -129,6 +129,7 @@ export function installAssets(list) {
   if (lost.length) console.warn(`Scene assets not saved (browser storage full or blocked) — the scene uses the defaults for: ${lost.join(', ')}`);
   return lost;
 }
-export function removeAsset(kind, name) { const all = readAll(); if (all[kind]) { delete all[kind][name]; writeAll(all); } }
+// true — usunięty (albo go nie było); false — przeglądarka odmówiła zapisu (zasób zostaje, jak w saveAsset)
+export function removeAsset(kind, name) { const all = readAll(); if (!all[kind] || !(name in all[kind])) return true; delete all[kind][name]; return writeAll(all) !== false; }
 // zmiana zasobów w innej karcie (np. zapis w laboratorium wody przy otwartym edytorze)
 export function onAssetsChange(f) { addEventListener('storage', (e) => { if (e.key === KEY) f(); }); }

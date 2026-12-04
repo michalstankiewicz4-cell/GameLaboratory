@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.75.1 — 2026-12-04
+
+### Poprawki
+- Maszyna Warsztatu w scenie: uszkodzony zapis daje pusty stół z ostrzeżeniem (zamiast błędu budowy).
+- UI gry: ścieżki `bind` bez kluczy prototypu (`__proto__`, `constructor`).
+
 ## 0.75.0 — 2026-12-04
 
 ### Zmiany

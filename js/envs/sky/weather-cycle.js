@@ -63,11 +63,22 @@ function blend(from, to, u, fronts) {
   return out;
 }
 
+// ustawienia cyklu sprawdzone: czasy [od, do] skończone, 1–36 000 s, do ≥ od; ziarno — liczba; reszta jak podana
+// (zły zapis albo argument API nie da odcinków o czasie NaN — pętla doboru odcinka bez końca)
+const span = (v, d) => (Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 1 && x <= 36000) && v[1] >= v[0] ? v.slice() : d.slice());
+function cleanOpts(O) {
+  O.hold = span(O.hold, CYCLE_DEFAULTS.hold); O.change = span(O.change, CYCLE_DEFAULTS.change);
+  if (!(typeof O.seed === 'number' && Number.isFinite(O.seed))) O.seed = CYCLE_DEFAULTS.seed;
+  if (!O.table || typeof O.table !== 'object') O.table = clone(CYCLE_DEFAULTS.table);
+  if (!O.holdScale || typeof O.holdScale !== 'object') O.holdScale = {};
+  for (const k of Object.keys(O.holdScale)) { const v = O.holdScale[k]; if (!(typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 20)) delete O.holdScale[k]; }
+  return O;
+}
 export function createWeatherCycle(opts = {}) {
-  let O = { ...clone(CYCLE_DEFAULTS), ...clone(opts) };
+  let O = cleanOpts({ ...clone(CYCLE_DEFAULTS), ...clone(opts && typeof opts === 'object' ? opts : {}) });
   let rand, trand, segs, time = 0, params;   // trand: osobny los trąb (ta sama kolejność pogód co bez nich)
   function pickNext(id) {
-    const row = O.table[id] || {}, ids = Object.keys(row).filter((k) => WEATHER[k] && row[k] > 0);
+    const row = (Object.hasOwn(O.table, id) && O.table[id]) || {}, ids = Object.keys(row).filter((k) => Object.hasOwn(WEATHER, k) && Number.isFinite(row[k]) && row[k] > 0);
     if (!ids.length) return id;
     let r = rand() * ids.reduce((s, k) => s + row[k], 0);
     for (const k of ids) { r -= row[k]; if (r <= 0) return k; }
@@ -83,11 +94,12 @@ export function createWeatherCycle(opts = {}) {
   function ensure(n) { while (segs.length < n) { const s = segs[segs.length - 1]; push(s.next, s.end); } }
   function current() {
     let i = segs.findIndex((x) => time < x.end);
-    while (i < 0) { ensure(segs.length + 1); i = segs.findIndex((x) => time < x.end); }
+    for (let n = 0; i < 0 && n < 100000; n++) { ensure(segs.length + 1); if (segs.length > 2000) segs.splice(0, segs.length - 2); i = segs.findIndex((x) => time < x.end); }
+    if (i < 0) { const keep = time; reset(); time = keep; i = 0; segs[0].end = Math.max(segs[0].end, time + 1); }   // czas poza zasięgiem: cykl od nowa
     if (i > 0) { segs.splice(0, i); i = 0; }   // minione odcinki nie są potrzebne
     return segs[0];
   }
-  function reset() { rand = rng(O.seed); trand = rng((O.seed * 7919 + 13) >>> 0); segs = []; time = 0; push(WEATHER[O.start] ? O.start : 'fair', 0); }
+  function reset() { rand = rng(O.seed); trand = rng((O.seed * 7919 + 13) >>> 0); segs = []; time = 0; push(typeof O.start === 'string' && Object.hasOwn(WEATHER, O.start) ? O.start : 'fair', 0); }
   function evaluate() {
     const s = current(), u = time <= s.holdEnd ? 0 : (time - s.holdEnd) / (s.end - s.holdEnd);
     params = u <= 0 ? { ...s.from } : blend(s.from, only(WEATHER[s.next]), u, O.fronts);
@@ -101,20 +113,22 @@ export function createWeatherCycle(opts = {}) {
     get time() { return time; },
     get params() { return { ...params }; },
     get now() { const { s, u } = evaluate(); return { from: s.weather, to: s.next, u }; },
-    step(dt = 0) { time += Math.max(0, dt); evaluate(); return { ...params }; },
+    step(dt = 0) { dt = +dt; if (Number.isFinite(dt) && dt > 0) time += Math.min(dt, 86400); evaluate(); return { ...params }; },   // krok skończony, najwyżej doba
     upcoming(n = 6) {
+      n = Math.round(+n); if (!(n >= 1 && n <= 50)) throw new Error('upcoming: 1–50 weathers');
       current(); ensure(n + 1);
       return segs.slice(0, n).map((g) => ({ weather: g.next, at: Math.max(0, g.holdEnd - time), until: g.end - time }));
     },
     force(id, change) {
-      if (!WEATHER[id]) throw new Error(`no weather "${id}" (${Object.keys(WEATHER).join(', ')})`);
+      if (typeof id !== 'string' || !Object.hasOwn(WEATHER, id)) throw new Error(`no weather "${id}" (${Object.keys(WEATHER).join(', ')})`);
+      if (change != null && !(Number.isFinite(+change) && +change >= 1 && +change <= 36000)) throw new Error('force: change 1–36 000 s');
       const s = current(), name = time <= s.holdEnd ? s.weather : s.next;
-      const dur = Math.max(1, change ?? between(rand, O.change));
+      const dur = Math.max(1, change != null ? +change : between(rand, O.change));
       segs = [{ weather: name, from: only(params), start: time, holdEnd: time, end: time + dur, next: id }];
       push(id, time + dur);
       evaluate(); return api.now;
     },
-    set(o = {}) { const keep = time; O = { ...O, ...clone(o) }; reset(); time = keep; evaluate(); },
+    set(o = {}) { const keep = time; O = cleanOpts({ ...O, ...clone(o && typeof o === 'object' ? o : {}) }); reset(); time = keep; evaluate(); },
     reset() { reset(); evaluate(); },
   };
   return api;

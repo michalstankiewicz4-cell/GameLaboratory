@@ -126,12 +126,12 @@ export function createDeformMode({ scene, camera, canvas, orbit, ui }) {
     speed(v) { S.dSpeed = v; $('dSpeed').value = v; $('dSpeedV').textContent = fmtSpeed(v); save(); return v; },
     lift() { lift(); },
     scene(sc) { setScene(sc); return this.state(); },
-    alpha(a) { S.dAlpha = a; $('dAlpha').value = a; $('dAlphaV').textContent = fmtAlpha(a); applyAlpha(); save(); return a; },
     reset() { build(); return this.state(); },
     state: () => set.rigs.map((r) => ({ set: r.set.label, press: +r.press.y.toFixed(3), stop: +r.press.stop.toFixed(3), ...r.shell.stats(), awake: r.shell.awake })),
     get rigs() { return set.rigs; },
-    // run(seconds) → Promise: the steps one by one, each waiting for the barrels' threads
-    async run(sec = 1) { for (let t = 0; t < sec; t += H) { simStep(H); await Promise.all(set.rigs.map((r) => r.shell.settled())); } return this.state(); },
+    // run(seconds) → Promise: the steps one by one, each waiting for the barrels' threads; 0–60 s on a call
+    async run(sec = 1) { sec = +sec; if (!(Number.isFinite(sec) && sec >= 0 && sec <= 60)) throw new Error('run: seconds 0–60'); for (let t = 0; t < sec; t += H) { simStep(H); await Promise.all(set.rigs.map((r) => r.shell.settled())); } return this.state(); },
+    alpha(a) { a = +a; if (!(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error('alpha: 0–1'); S.dAlpha = a; $('dAlpha').value = a; $('dAlphaV').textContent = fmtAlpha(a); applyAlpha(); save(); return a; },
   };
 
   return {

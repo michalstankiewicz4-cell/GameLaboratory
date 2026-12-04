@@ -73,7 +73,9 @@ const F = (ctx, type, f, q) => { const b = ctx.createBiquadFilter(); b.type = ty
 
 /** Szept bez słów (z MusicKit): fraza 3–8 sylab od czasu t; rand — generator 0…1 (ziarno); → czas końca. */
 export function murmur(ctx, out, t, { rand = Math.random, noise = noiseOf(ctx), pitch = null, syllables = null, speed = 1 } = {}) {
-  const n = syllables || 3 + Math.floor(rand() * 6), hz = pitch || 190 + rand() * 50;
+  const n = Number.isInteger(syllables) && syllables >= 1 && syllables <= 8 ? syllables : 3 + Math.floor(rand() * 6);   // 1–8 sylab (zły argument — losowo 3–8)
+  const hz = Number.isFinite(pitch) && pitch > 20 && pitch < 2000 ? pitch : 190 + rand() * 50;
+  speed = Number.isFinite(speed) && speed >= 0.25 && speed <= 4 ? speed : 1;
   let at = t;
   for (let k = 0; k < n; k++) {
     const v = VOWELS[Math.floor(rand() * VOWELS.length)], len = (0.12 + rand() * 0.2) / speed;

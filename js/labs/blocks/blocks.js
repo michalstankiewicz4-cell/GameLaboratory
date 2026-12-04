@@ -200,7 +200,7 @@ function loadBody(n) {
   save(); showBody(); showKinds(); fillSaved(); return rebuild();
 }
 $('saveBody').onclick = () => { try { const n = saveBody($('saveName').value); status(`Saved: ${n} (asset "blocks").`); } catch (e) { status(e.message); } };
-$('delBody').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved body first.'); return; } removeAsset('blocks', n); if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
+$('delBody').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved body first.'); return; } if (!removeAsset('blocks', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadBody(n).then(() => status(`Loaded: ${n}.`)); };
 onAssetsChange(fillSaved);
 $('rebuild').onclick = () => rebuild();

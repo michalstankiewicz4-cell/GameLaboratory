@@ -83,6 +83,9 @@
 import '../voice/voicekit.js';   // głos robota i szepty (window.VoiceKit)
 import { NOTES, SCALES, LAYERS, VOICES, INSTRUMENTS, DEFAULTS, PRESETS, ARRANGE, FORM, SONGS, RHYTHMS, REVERB_SEND, MOTIFS, rng, hz, clone } from './data.js';
 import { composeMelody, songRng, songMidi } from './compose.js';
+// klucze pomijane przy scalaniu zmian i zakresy liczb po scaleniu (setParams — sane)
+const BAD_KEY = new Set(["__proto__", "constructor", "prototype"]);
+const RANGE = { volume: [0, 1.5], tempo: [20, 300], density: [0, 1], brightness: [0, 1], space: [0, 1], root: [0, 11], voiceEvery: [1, 3600] };
 
 function create(opts = {}) {
   const params = clone(DEFAULTS);
@@ -100,11 +103,23 @@ function create(opts = {}) {
   const clock = { nextChord: 0, chord: [], chordIdx: 0, progStep: 0, nextBeat: 0, beat: 0, arpOn: false, motif: MOTIFS[0],
     nextWhisper: 0, nextVoice: 0, nextCrackle: 0, nextLead: 0, leadLast: null, s: null };
 
+  // scalanie zmian: tylko własne klucze (bez __proto__ / constructor / prototype — zapis z JSON nie zmieni prototypów)
   function merge(dst, src) {
-    for (const k in src) {
-      if (src[k] && typeof src[k] === "object" && !Array.isArray(src[k])) { dst[k] = dst[k] || {}; merge(dst[k], src[k]); }
+    for (const k of Object.keys(src)) {
+      if (BAD_KEY.has(k)) continue;
+      if (src[k] && typeof src[k] === "object" && !Array.isArray(src[k])) { dst[k] = dst[k] && typeof dst[k] === "object" ? dst[k] : {}; merge(dst[k], src[k]); }
       else dst[k] = src[k];
     }
+  }
+  // liczby po scaleniu: skończone i w zakresie (tempo 20–300, poziomy 0–1,5, interwał głosu 1–3600 s…), inaczej
+  // poprzednia wartość — zły zapis zasobu („music”) nie wyłoży Web Audio (60 / tempo)
+  function sane(next, prev) {
+    for (const [k, [lo, hi]] of Object.entries(RANGE)) if (!(typeof next[k] === "number" && Number.isFinite(next[k]) && next[k] >= lo && next[k] <= hi)) next[k] = prev[k];
+    if (!(typeof next.seed === "number" && Number.isFinite(next.seed))) next.seed = prev.seed;
+    if (!next.levels || typeof next.levels !== "object") next.levels = clone(prev.levels);
+    for (const l of Object.keys(prev.levels)) { const v = next.levels[l]; if (!(typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1.5)) next.levels[l] = prev.levels[l]; }
+    if (!Array.isArray(next.voiceLines) || !next.voiceLines.every((x) => typeof x === "string")) next.voiceLines = prev.voiceLines;
+    return next;
   }
 
   // ---------- the graph ----------
@@ -795,7 +810,8 @@ function create(opts = {}) {
     setParams(patch) {
       const before = { root: params.root, scale: params.scale, seed: params.seed, space: params.space, padVoice: params.padVoice,
         textureKind: params.textureKind, droneVoice: params.droneVoice, warm: params.warm, progression: JSON.stringify(params.progression), song: params.song };
-      merge(params, patch);
+      const next = clone(params); if (patch && typeof patch === "object") merge(next, patch);
+      Object.assign(params, sane(next, params));
       if (!ctx) return;
       const t = ctx.currentTime;
       if (playing) N.master.gain.setTargetAtTime(params.volume, t, 0.2);

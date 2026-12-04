@@ -106,6 +106,7 @@ export class DamageFx {
   smoke(emitters) { this.emitters = emitters || []; }
   /** Seria iskier z `at` w stronę `dir` (świat). */
   sparks(at, dir, n = this.cfg.sparks.n) {
+    n = Math.min(this.SPARKS, Number.isFinite(+n) ? Math.max(0, Math.round(+n)) : 0);   // najwyżej cała pula (pętla zawsze się kończy)
     const r = this.rand, sp0 = this.cfg.sparks.speed;
     for (let j = 0; j < n; j++) {
       const i = this.kNext = (this.kNext + 1) % this.SPARKS;

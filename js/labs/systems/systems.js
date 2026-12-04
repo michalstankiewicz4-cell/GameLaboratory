@@ -49,9 +49,10 @@ function setSky(id) {
 }
 
 // ---------- building the system ----------
-function rebuild() {
+function rebuild(next) {
+  const h = next || SK.build(state.system, { detail: state.detail });
   if (handle) handle.dispose();
-  handle = SK.build(state.system, { detail: state.detail });
+  handle = h;
   scene.add(handle.root);
   handle.showLines(state.lines);
   setSky(state.system.sky);
@@ -80,22 +81,29 @@ function frameSystem() {
 // błąd zostawia poprzedni, dobry układ
 function checkSystem(sys) {
   const fin = (v) => typeof v === "number" && Number.isFinite(v);
-  const body = (b, where) => { if (!b || typeof b !== "object" || typeof b.ref !== "string" || !b.ref.includes("/")) throw new Error(`${where}: needs ref "group/body"`); if (b.size != null && !(fin(b.size) && b.size > 0 && b.size < 1e4)) throw new Error(`${where}: size must be a positive number`); };
+  // ciało musi istnieć w BodyKit (SystemKit.options każdej roli — gotowe układy mają też księżyce spoza listy księżyców)
+  const known = new Set(["center", "orbit", "moon"].flatMap((k) => SK.options(k).map((o) => o.ref)));
+  const body = (b, where, role) => {
+    if (!b || typeof b !== "object" || typeof b.ref !== "string" || !b.ref.includes("/")) throw new Error(`${where}: needs ref "group/body"`);
+    if (!known.has(b.ref)) throw new Error(`${where}: unknown body "${b.ref}" (SystemKit.options("${role}"))`);
+    if (b.size != null && !(fin(b.size) && b.size > 0 && b.size < 1e4)) throw new Error(`${where}: size must be a positive number`);
+  };
   if (!sys || typeof sys !== "object") throw new Error("the system must be an object");
   if (!Array.isArray(sys.centers) || sys.centers.length < 1 || sys.centers.length > 3) throw new Error("centers: 1 to 3 bodies");
-  sys.centers.forEach((c, i) => body(c, `centers[${i}]`));
+  sys.centers.forEach((c, i) => body(c, `centers[${i}]`, "center"));
   if (sys.orbits == null) sys.orbits = [];
   if (!Array.isArray(sys.orbits) || sys.orbits.length > 64) throw new Error("orbits: a list (up to 64)");
   sys.orbits.forEach((o, i) => {
-    body(o, `orbits[${i}]`);
+    body(o, `orbits[${i}]`, "orbit");
     if (!(fin(o.distance) && o.distance > 0 && o.distance < 1e6)) throw new Error(`orbits[${i}]: distance must be a positive number`);
     if (o.moons == null) o.moons = [];
     if (!Array.isArray(o.moons) || o.moons.length > 16) throw new Error(`orbits[${i}].moons: a list (up to 16)`);
-    o.moons.forEach((m, j) => body(m, `orbits[${i}].moons[${j}]`));
+    o.moons.forEach((m, j) => { body(m, `orbits[${i}].moons[${j}]`, "moon"); if (!(fin(m.distance) && m.distance > 0 && m.distance < 1e5)) throw new Error(`orbits[${i}].moons[${j}]: distance must be a positive number`); });
   });
   return sys;
 }
-function load(sys) { checkSystem(sys); state.system = sys; state.focus = -1; state.sel = -1; rebuild(); renderEditor(); setView("free", true); }
+// najpierw sprawdzenie i budowa nowego układu — poprzedni zostaje, gdy coś się nie uda
+function load(sys) { checkSystem(sys); const next = SK.build(sys, { detail: state.detail }); state.system = sys; state.focus = -1; state.sel = -1; rebuild(next); renderEditor(); setView("free", true); }
 
 // ---------- the editor (left panel) ----------
 const centerOpts = SK.options("center"), orbitOpts = SK.options("orbit"), moonOpts = SK.options("moon");
@@ -585,7 +593,7 @@ function loadSystem(n) {
 }
 $("sysSave").addEventListener("click", () => { try { const n = saveSystem($("sysSaveName").value); $("sysSaveNote").textContent = `Saved "${n}": in the scene editor, a Star system object (Celestial bodies) picks it.`; } catch (e) { $("sysSaveNote").textContent = e.message; } });
 $("sysSaved").addEventListener("change", () => { const n = $("sysSaved").value; if (!n) return; try { loadSystem(n); } catch (e) { $("sysSaveNote").textContent = e.message; } });
-$("sysDel").addEventListener("click", () => { const n = $("sysSaved").value; if (!n) return; removeAsset("system", n); fillSaved(); $("sysSaveNote").textContent = `Deleted "${n}".`; });
+$("sysDel").addEventListener("click", () => { const n = $("sysSaved").value; if (!n) return; if (!removeAsset("system", n)) { $("sysSaveNote").textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillSaved(); $("sysSaveNote").textContent = `Deleted "${n}".`; });
 onAssetsChange(fillSaved); fillSaved();
 // for AI: SystemsApi — the system as data, save / load the "system" asset
 window.SystemsApi = { get: () => JSON.parse(JSON.stringify(state.system)), set: (sys) => { load(JSON.parse(JSON.stringify(sys))); return true; },

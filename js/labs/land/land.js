@@ -19,14 +19,16 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { mergeKnown, domLimit } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.land.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { map: { ...TERRAIN_DEFAULTS }, water: { ...WORLD_DEFAULTS }, sky: { weather: 'fair', sunEl: 24, sunAz: 210 }, sail: true, cam: 'Chase', ...(saved || {}) };
-S.map = { ...TERRAIN_DEFAULTS, ...S.map }; S.water = { ...WORLD_DEFAULTS, ...(S.water || {}) };
+// zapis: kształt i typy z wartości domyślnych, liczby w granicach suwaków, wybory z list (js/labs/shared/saved.js)
+const S_DEF = { map: { ...TERRAIN_DEFAULTS, planet: '' }, water: { ...WORLD_DEFAULTS }, sky: { weather: 'fair', sunEl: 24, sunAz: 210 }, sail: true, cam: 'Chase' };
+const S = mergeKnown(S_DEF, saved, domLimit);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 /* ---------------- renderer, sky, light ---------------- */
@@ -262,8 +264,8 @@ $('landSave').onclick = () => {
   fillLand(n);
 };
 $('landLoad').onclick = () => {
-  const n = $('landList').value, a = n && getAsset('land', n); if (!a) return;
-  S.map = { ...TERRAIN_DEFAULTS, ...a.map }; S.water = { ...WORLD_DEFAULTS, ...a.water };
+  const n = $('landList').value, a = n && getAsset('land', n); if (!a || typeof a !== 'object') return;
+  S.map = mergeKnown({ ...TERRAIN_DEFAULTS, planet: '' }, a.map, domLimit); S.water = mergeKnown(WORLD_DEFAULTS, a.water, domLimit);   // złe pola — domyślne (blend 1e16 nie zawiesi generatora)
   for (const [k, f] of Object.entries(fmts)) { $(k).value = S.map[k]; $(k + 'V').textContent = f(S.map[k]); }
   for (const [k, f] of Object.entries(wfmt)) { $(k).value = S.water[k]; $(k + 'V').textContent = f(S.water[k]); }
   for (const k of ['shape', 'size', 'res', 'barrier']) $(k).value = String(S.map[k]);
@@ -272,7 +274,7 @@ $('landLoad').onclick = () => {
   $('landName').value = n; generateShown(); save();
   $('landNote').textContent = `Loaded "${n}".`;
 };
-$('landDel').onclick = () => { const n = $('landList').value; if (!n) return; removeAsset('land', n); fillLand(); $('landNote').textContent = `Deleted "${n}".`; };
+$('landDel').onclick = () => { const n = $('landList').value; if (!n) return; if (!removeAsset('land', n)) { $('landNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillLand(); $('landNote').textContent = `Deleted "${n}".`; };
 fillLand(); onAssetsChange(() => fillLand($('landList').value));
 // cała mapa: teren i wody z rzekami, lodem i biomami
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ map: S.map, water: S.water }, null, 1)); $('copied').textContent = 'Copied. Paste it into the chat to keep this map.'; } catch { $('copied').textContent = 'Clipboard blocked by the browser.'; } };

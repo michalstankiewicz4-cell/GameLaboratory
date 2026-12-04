@@ -17,6 +17,7 @@ import { GRAPHICS_OPTIONS, GRAPHICS_GROUPS, GFX_PRESETS, OPTION, sceneHas, optio
 import { createSettings, sanitize, DEFAULTS } from '../../core/settings.js';
 import { applyGraphics } from '../../render/game-graphics.js';
 import { createAutoGraphics } from '../../render/auto-graphics.js';
+import { runMeasure } from '../shared/measure.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => k != null && e.append(k)); return e; };
@@ -108,8 +109,10 @@ function timeFrames(n = 12) {
 const cheapOf = (o) => (o.kind === 'toggle' ? false : o.kind === 'slider' ? o.min : o.tiers ? o.tiers.min : o.options[0].value);
 const dearOf = (o) => (o.kind === 'toggle' ? true : o.kind === 'slider' ? o.max : o.tiers ? o.tiers.max : o.options[o.options.length - 1].value);
 const MEASURABLE = (o) => o.cost !== 'none' && !['texture', 'fx', 'resMode', 'maxRes', 'targetFps', 'fpsCap'].includes(o.id) && (!has || !o.needs || has.has(o.needs));
-async function measure() {
-  const keep = JSON.parse(JSON.stringify(settings.data.gfx)), out = {};
+// jeden pomiar naraz, okna zamrożone (js/labs/shared/measure.js); wynik pod sceną z chwili startu
+const measure = () => runMeasure({ button: $('measure') }, measureNow);
+async function measureNow() {
+  const keep = JSON.parse(JSON.stringify(settings.data.gfx)), out = {}, sceneId = S.scene;
   let base = 0; measuring = true;
   const scale0 = keep.resMode === 'auto' ? world.look.scale : keep.scale;   // rozdzielczość z chwili pomiaru
   try { await window.LabLoad.run(PL() ? 'Pomiar kosztu opcji…' : 'Measuring the options…', async (step) => {
@@ -124,14 +127,14 @@ async function measure() {
     }
     const presets = {};
     for (const p of ['min', 'normal', 'max']) { const v = { ...GFX_PRESETS[p] }; delete v.label; delete v.labelPl; gfx({ ...v, scale: v.scale ?? 1 }); await step(L(GFX_PRESETS[p]), k++ / n); presets[p] = timeFrames(); }
-    costs[S.scene] = { at: new Date().toISOString(), base, items: out, presets, gpu: gpuName() };
+    costs[sceneId] = { at: new Date().toISOString(), base, items: out, presets, gpu: gpuName() };
     write(COSTS, costs);
   }); } finally {
     measuring = false; auto.reset(); world.look.setScale(scale0);
     settings.set({ ...settings.data, gfx: keep }); apply();
   }
   drawOptions(); drawCosts();
-  return costs[S.scene];
+  return costs[sceneId];
 }
 function gpuName() { try { const gl = world.renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch { return ''; } }
 function drawCosts() {
@@ -155,7 +158,7 @@ function saveSet(name, ids = null) {
 $('saveSet').onclick = () => { const n = $('setName').value.trim(); if (!n) return; $('saveNote').textContent = saveSet(n) ? (PL() ? 'Zapisane: ' : 'Saved: ') + n : (PL() ? 'Przeglądarka nie zapisała.' : 'The browser did not save it.'); };
 $('names').onchange = () => { const a = getAsset('graphics', $('names').value); if (!a) return; S.pick = (a.options || []).filter((x) => OPTION[x]); $('setName').value = $('names').value; save(); drawOptions(); };
 $('pickAll').onclick = () => { S.pick = null; save(); drawOptions(); };
-$('measure').onclick = () => measure();
+$('measure').onclick = () => measure().catch((e) => { if (window.LabLog) window.LabLog.add('error', 'measure: ' + e.message); });
 $('copyPick').onclick = () => { try { navigator.clipboard.writeText($('pickJson').textContent); } catch { /* bez schowka */ } };
 
 /* ---------------- pasek: scena ---------------- */

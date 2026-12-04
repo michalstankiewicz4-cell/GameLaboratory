@@ -102,7 +102,24 @@ ${GLSL_HASH}`);
 }
 
 const partCache = new Map(), matkitOf = new WeakMap();   // materiał muru → wynik MatKit (tekstury do zwolnienia)
-function cached(key, make) { let m = partCache.get(key); if (!m) { m = make(); partCache.set(key, m); } return m; }
+// liczenie użytkowników: każdy budynek bierze swoje klucze (partMaterials → used) i oddaje je przy dispose
+// (releasePartMaterials) — materiał bez użytkowników jest zwalniany (pamięć nie rośnie z każdym nowym wyglądem)
+const users = new Map();
+let using = null;
+function cached(key, make) {
+  let m = partCache.get(key); if (!m) { m = make(); partCache.set(key, m); }
+  if (using && !using.includes(key)) { using.push(key); users.set(key, (users.get(key) || 0) + 1); }
+  return m;
+}
+export function releasePartMaterials(keys) {
+  for (const k of keys || []) {
+    const n = (users.get(k) || 0) - 1;
+    if (n > 0) { users.set(k, n); continue; }
+    users.delete(k); const m = partCache.get(k); if (!m) continue;
+    if (matkitOf.has(m)) matkitOf.get(m).dispose(); else m.dispose();
+    partCache.delete(k);
+  }
+}
 // szyba świecąca nocą: emisja × NIGHT
 function litGlass(glass, color) {
   const m = new THREE.MeshStandardMaterial({ color: glass, roughness: 0.06, metalness: 0.5, emissive: new THREE.Color(color), emissiveIntensity: LIT_GAIN });
@@ -116,7 +133,11 @@ function litGlass(glass, color) {
 }
 
 /** Materiały wersji bliskiej (wspólne dla budynków o tych samych barwach i murze). */
-export function partMaterials(S) {
+export function partMaterials(S, used = null) {
+  using = used;
+  try { return partMaterialsNow(S); } finally { using = null; }
+}
+function partMaterialsNow(S) {
   const W = S.window, wallKey = JSON.stringify(S.wall);
   const std = (c, r, me = 0) => cached(`s|${c}|${r}|${me}`, () => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me }));
   return {
@@ -135,5 +156,5 @@ export function partMaterials(S) {
 /** Zwalnia wspólne materiały wersji bliskiej (laboratorium: po zmianie barw). */
 export function clearPartMaterials() {
   for (const m of partCache.values()) { if (matkitOf.has(m)) matkitOf.get(m).dispose(); else m.dispose(); }
-  partCache.clear();
+  partCache.clear(); users.clear();
 }

@@ -17,7 +17,7 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
-import { loadState, pick, rangeChoices } from '../shared/saved.js';
+import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +28,7 @@ const KEY = 'gameLab.plants.v1';
 const S_DEF = { mode: 'specimen', species: 'oak', seed: 1, size: 1, detail: 1, compare: true, season: 0, biome: 'temperate', mapSeed: 7, density: 1, grass: 0.8, grassR: 45, lod: 110, impostors: true,
   wind: 0.5, windDir: 225, weather: 'fair', sunEl: 32, sunAz: 200, savedAs: '', vegAs: '' };
 const CHOICES = { ...rangeChoices(['seed', 'size', 'detail', 'season', 'mapSeed', 'density', 'grass', 'grassR', 'lod', 'wind', 'windDir', 'sunEl', 'sunAz']),
-  mode: ['specimen', 'landscape'], species: (v) => !!SPECIES[v], biome: (v) => !!BIOMES[v], weather: (v) => !!WEATHER[v] };
+  mode: ['specimen', 'landscape'], species: ownKey(SPECIES), biome: ownKey(BIOMES), weather: ownKey(WEATHER) };
 const S = loadState(KEY, S_DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
@@ -58,7 +58,7 @@ function buildSpecimen() {
   for (const m of plantMeshes) { spec.remove(m); m.geometry.dispose(); m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
   plantMeshes = [];
   if (impMesh) { spec.remove(impMesh); impMesh.material.dispose(); impMesh.geometry.dispose(); impMesh.dispose(); impMesh = null; }
-  if (imp) { imp.targets.forEach((t) => t.dispose()); imp = null; }
+  if (imp) { imp.targets.forEach((t) => t.dispose()); imp.plants.forEach((p) => { if (p.bark) p.bark.dispose(); if (p.leaf) p.leaf.dispose(); }); imp = null; }   // atlas i geometrie wariantów (wypalone — mają bufory na karcie)
   const t0 = performance.now();
   plant = growPlant(S.species, { seed: S.seed, size: S.size, detail: S.detail });
   const mats = plantMaterials(S.species, wind);
@@ -254,7 +254,7 @@ function loadPlant(n) {
 }
 $('saveName').value = S.savedAs || '';
 $('savePlant').onclick = () => { try { const n = savePlant($('saveName').value); window.LabLog && window.LabLog.add('info', `Saved: ${n} (asset "plant")`); } catch (e) { if (window.LabLog) window.LabLog.add('warn', e.message); $('saveName').focus(); } };
-$('delPlant').onclick = () => { const n = $('savedSel').value; if (!n) return; removeAsset('plant', n); if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); };
+$('delPlant').onclick = () => { const n = $('savedSel').value; if (!n) return; if (!removeAsset('plant', n)) { (window.LabLog && window.LabLog.add('warn', 'Not deleted: the browser did not let me save (storage full or blocked).')); return; } if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadPlant(n); };
 onAssetsChange(fillSaved); fillSaved();
 /* ---------------- save the landscape's plants: the "vegetation" asset — forests and grass on a scene's land terrain ---------------- */
@@ -269,17 +269,21 @@ function saveVeg(n) {
   if (!saveAsset('vegetation', n, vegOf())) throw new Error('the browser did not let me save'); S.vegAs = n; save(); fillVeg(); return n;
 }
 function loadVeg(n) {
-  const a = getAsset('vegetation', n); if (!a) throw new Error(`no saved vegetation "${n}"`);
-  for (const k of ['density', 'grass', 'grassR', 'lod', 'impostors', 'season']) if (a[k] != null) S[k] = a[k];
-  if (a.seed != null) S.mapSeed = a.seed;
+  const a = getAsset('vegetation', n); if (!a || typeof a !== 'object') throw new Error(`no saved vegetation "${n}"`);
+  // tylko poprawne pola (typ i zakres jak w oknie) — zły zapis nie zmienia krajobrazu (gęstość bez końca — pętla bez końca)
+  const o = Object.fromEntries(['density', 'grass', 'grassR', 'lod', 'impostors', 'season'].filter((k) => a[k] != null).map((k) => [k, a[k]]));
+  if (a.seed != null) o.mapSeed = a.seed;
+  const next = { ...S }, bad = pick(next, S_DEF, o, CHOICES);
+  if (bad.length) throw new Error(`saved vegetation "${n}" has bad fields: ${bad.join(', ')}`);
+  Object.assign(S, next);
   S.vegAs = n; $('vegName').value = n; $('mapSeed').value = S.mapSeed; $('impostors').checked = S.impostors;
   for (const k of ['density', 'grass', 'grassR', 'lod', 'season']) { $(k).value = S[k]; $(k + 'V').textContent = RANGES[k][0](+S[k]); }
   wind.uSeason.value = S.season; save(); fillVeg(); if (S.mode !== 'landscape') setMode('landscape'); else buildLand(); return a;
 }
 $('vegName').value = S.vegAs || '';
 $('saveVeg').onclick = () => { try { const n = saveVeg($('vegName').value); window.LabLog && window.LabLog.add('info', `Saved: ${n} (asset "vegetation")`); } catch (e) { if (window.LabLog) window.LabLog.add('warn', e.message); $('vegName').focus(); } };
-$('delVeg').onclick = () => { const n = $('vegSel').value; if (!n) return; removeAsset('vegetation', n); if (S.vegAs === n) S.vegAs = ''; save(); fillVeg(); };
-$('vegSel').onchange = () => { const n = $('vegSel').value; if (n) loadVeg(n); };
+$('delVeg').onclick = () => { const n = $('vegSel').value; if (!n) return; if (!removeAsset('vegetation', n)) { (window.LabLog && window.LabLog.add('warn', 'Not deleted: the browser did not let me save (storage full or blocked).')); return; } if (S.vegAs === n) S.vegAs = ''; save(); fillVeg(); };
+$('vegSel').onchange = () => { const n = $('vegSel').value; if (n) try { loadVeg(n); } catch (e) { if (window.LabLog) window.LabLog.add('warn', e.message); } };
 onAssetsChange(fillVeg); fillVeg();
 // for AI: PlantApi.save(name) — the "plant" asset; load(name), saved(), get(); saveVegetation(name), loadVegetation(name) — the "vegetation" asset (forests and grass for the scene editor)
 window.PlantApi = { save: (n) => ({ saved: savePlant(n) }), load: (n) => loadPlant(n), saved: () => listAssets('plant'), get: () => Object.fromEntries(PLANT_KEYS.map((k) => [k, S[k]])),

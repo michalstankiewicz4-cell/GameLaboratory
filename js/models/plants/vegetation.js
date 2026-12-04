@@ -45,7 +45,7 @@ export function scatterArea(T, x0, z0, x1, z1, { density = 1, forestSeed } = {},
   const out = [], size = T.size, rel = (h) => h / Math.max(1, T.relief);
   let s = seed >>> 0; const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   const water = waterGrid(T);
-  const step = 7 / Math.sqrt(Math.max(0.05, density));
+  const step = 7 / Math.sqrt(Number.isFinite(density) ? Math.min(4, Math.max(0.05, density)) : 1);   // gęstość 0,05–4 (zły zapis — 1): krok zawsze dodatni
   const pick = (tab) => { let t = r() * tab.reduce((a, b) => a + b[1], 0); for (const [id, w] of tab) { t -= w; if (t <= 0) return id; } return tab[0][0]; };
   const wrap = (v) => (T.wrap ? ((v % size) + size) % size : v);
   for (let z = z0; z < z1; z += step) for (let x = x0; x < x1; x += step) {

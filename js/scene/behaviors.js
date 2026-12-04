@@ -231,7 +231,7 @@ export const BEHAVIORS = {
   },
   thrust: {
     label: 'Thrust in vacuum', labelPl: 'Ciąg w próżni', env: 'space', throttle: [-1, 1], signals: ['moving', 'thrusting'],
-    fits: (prefabId) => !!SPACE_NUMBERS[prefabId],
+    fits: (prefabId) => Object.hasOwn(SPACE_NUMBERS, prefabId),
     keys: 'W / S: main engine / reverse (lever) · ↑ ↓: pitch · ← →: yaw · Q / E: roll · nothing pressed: thrusters stop the rotation',
     keysPl: 'W / S: silnik główny / wsteczny (dźwignia) · ↑ ↓: pochylenie · ← →: kurs · Q / E: przechył · bez klawiszy: silniczki zatrzymują obrót',
     create(obj, built) {
@@ -260,7 +260,7 @@ export const BEHAVIORS = {
   },
   lander: {
     label: 'Landing', labelPl: 'Lądowanie', env: 'land', throttle: [-1, 1], signals: ['moving', 'landed', 'crashed'],
-    fits: (prefabId) => !!SPACE_NUMBERS[prefabId],
+    fits: (prefabId) => Object.hasOwn(SPACE_NUMBERS, prefabId),
     keys: 'Space: lift thrusters (hold) · W / S: main engine / reverse (lever) · ↑ ↓: pitch · ← →: yaw · Q / E: roll · touch down under 5 m/s',
     keysPl: 'spacja: silniki podnośne (trzymaj) · W / S: silnik główny / wsteczny (dźwignia) · ↑ ↓: pochylenie · ← →: kurs · Q / E: przechył · przyziemienie poniżej 5 m/s',
     create(obj, built, world) {

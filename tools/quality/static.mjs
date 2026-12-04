@@ -64,22 +64,66 @@ export const RULES = [
   },
   {
     id: 'assets/save-result', level: 'error',
-    what: 'the result of saveAsset() decides the message and the state — a call whose result is dropped reports nothing when the browser refuses to save',
+    what: 'the result of saveAsset() / removeAsset() decides the message and the state — a call whose result is dropped reports nothing when the browser refuses to save',
     applies: (p) => /\.m?js$/.test(p) && p !== 'js/scene/assets.js',
     check(src) {
-      const c = code(src), out = [], rx = /\bsaveAsset\(/g;
+      const c = code(src), out = [], rx = /\b(saveAsset|removeAsset)\(/g;
       let m;
       while ((m = rx.exec(c))) {
         // tekst wiersza przed wywołaniem (bez „obiekt.”): pozycja instrukcji — początek wiersza, ; { } ) else do — znaczy,
         // że wynik przepada; po = ( ! return => , && ? : wynik jest użyty; function — to definicja
         const before = c.slice(c.lastIndexOf('\n', m.index) + 1, m.index).replace(/[\w$]+\.$/, '').trimEnd();
-        if (before === '' || /[;{})]$/.test(before) || /\b(else|do)$/.test(before)) out.push({ line: lineOf(c, m.index), msg: 'saveAsset() result ignored: check it (false — the browser did not save) before saying "saved"' });
+        if (before === '' || /[;{})]$/.test(before) || /\b(else|do)$/.test(before)) out.push({ line: lineOf(c, m.index), msg: `${m[1]}() result ignored: check it (false — the browser did not save) before saying "${m[1] === 'saveAsset' ? 'saved' : 'deleted'}"` });
       }
       return out;
     },
     samples: {
-      bad: ["if (!getAsset(k, n)) saveAsset(k, n, d);", "function f() { saveAsset('sea', n, v); status('Saved'); }"],
-      good: ["if (!saveAsset('sea', n, v)) throw new Error('not saved');", "const ok = saveAsset('sea', n, v);", "save: (n) => saveAsset('voice', n, v),", "export function saveAsset(kind, name, data) {}"],
+      bad: ["if (!getAsset(k, n)) saveAsset(k, n, d);", "function f() { saveAsset('sea', n, v); status('Saved'); }", "$('del').onclick = () => { removeAsset('sea', n); fill(); };"],
+      good: ["if (!saveAsset('sea', n, v)) throw new Error('not saved');", "const ok = saveAsset('sea', n, v);", "save: (n) => saveAsset('voice', n, v),", "export function saveAsset(kind, name, data) {}", "if (!removeAsset('sea', n)) { status('not deleted'); return; }"],
+    },
+  },
+  {
+    // przegląd GPT 2026-12-04: walidacja przez `k in DEFAULTS` / `v in list` przepuszcza „constructor”, „toString”…
+    // (klucze prototypu) — trzy laboratoria i dwa kity; Object.hasOwn sprawdza tylko własne klucze
+    id: 'js/proto-in', level: 'error',
+    what: 'checking a key from outside with `in` against a lookup table lets prototype keys through ("constructor", "toString") — use Object.hasOwn(table, key)',
+    applies: (p) => /\.m?js$/.test(p),
+    check(src) {
+      const c = code(src).replace(/(['"`])(?:\\.|(?!\1)[^\\\n])*\1/g, (m) => (/^['"]/.test(m) && /^['"][\w$-]*['"]$/.test(m) ? m : m.replace(/[^\n]/g, ' '))), out = [];
+      // „x in TABELA” (wielkie litery), „x in DEFAULTS / defaults / list” — poza pętlą for-in; dosłowny klucz w cudzysłowie
+      // ('on' in o) to sprawdzenie własnego obiektu wywołującego — też przez Object.hasOwn, ale w osobnej regule nie
+      for (const m of c.matchAll(/(?<![\w$.'"])([\w$]+(?:\.[\w$]+)*|\[[^\]]*\])\s+in\s+((?:[A-Z][A-Z0-9_]{2,}|DEFAULTS|defaults|list)(?:\[[^\]]*\])?)\b/g)) {
+        const before = c.slice(Math.max(0, m.index - 30), m.index);
+        if (/\bfor\s*\(\s*(const|let|var)\s*$/.test(before)) continue;
+        out.push({ line: lineOf(c, m.index), msg: `\`${m[1]} in ${m[2]}\` — use Object.hasOwn(${m[2]}, ${m[1]})` });
+      }
+      // warunek wyboru „(v) => !!TABELA[v]” — „__proto__” daje Object.prototype (prawda)
+      for (const m of c.matchAll(/=>\s*!!\s*([A-Z][A-Z0-9_]{2,})\[\s*([\w$]+)\s*\]/g)) out.push({ line: lineOf(c, m.index), msg: `\`!!${m[1]}[${m[2]}]\` — use ownKey(${m[1]}) from js/labs/shared/saved.js or Object.hasOwn` });
+      return out;
+    },
+    samples: {
+      bad: ['if (!(k in DEFAULTS)) bad.push(k);', 'const pick = (v, list, d) => (v in list ? v : d);', 'return key in TYPES ? TYPES[key] : null;', 'const C = { kind: (v) => !!ROCK_KINDS[v] };'],
+      good: ['for (const k in DEFAULTS) out[k] = 1;', 'if (!Object.hasOwn(DEFAULTS, k)) bad.push(k);', "if ('gpu' in navigator) x();", '// k in DEFAULTS in a comment', 'const C = { kind: ownKey(ROCK_KINDS) };'],
+    },
+  },
+  {
+    // przegląd GPT 2026-12-04: pomiar kosztu (woda, wygląd, filtry, opcje grafiki) bez sprzątania po wyjątku i bez
+    // zamrożenia okien — wspólny pomocnik runMeasure (js/labs/shared/measure.js) albo przynajmniej try/finally
+    id: 'labs/measure-cleanup', level: 'error',
+    what: 'a lab measurement restores settings and the button even after an error and does not run twice — runMeasure() from js/labs/shared/measure.js (or try/finally)',
+    applies: (p) => /^js\/labs\/.*\.m?js$/.test(p) && p !== 'js/labs/shared/measure.js',
+    check(src) {
+      const c = code(src), out = [];
+      for (const m of c.matchAll(/\$\(\s*['"]measure['"]\s*\)\.onclick\s*=|\basync\s+function\s+measure\w*\s*\(/g)) {
+        // ciało: do pierwszego wiersza zaczynającego się od „};” albo „}” po starcie (styl laboratoriów)
+        const rest = c.slice(m.index), end = rest.search(/\n\}\)?[;.]?/), body = end < 0 ? rest : rest.slice(0, end);
+        if (/\bawait\b/.test(body) && !/\brunMeasure\(|\bfinally\b/.test(body)) out.push({ line: lineOf(c, m.index), msg: 'measurement with await but no runMeasure()/finally — an error leaves the lab half-changed and the button off' });
+      }
+      return out;
+    },
+    samples: {
+      bad: ["$('measure').onclick = async () => {\n  btn.disabled = true; await measure(); btn.disabled = false;\n};"],
+      good: ["$('measure').onclick = () => runMeasure({ button: $('measure') }, async () => {\n  await measure();\n});", "async function measureNow() {\n  try { await x(); } finally { restore(); }\n}"],
     },
   },
   {
@@ -114,6 +158,12 @@ export function catalogFindings(root, catalog) {
   for (const f of listed) if (!existsSync(join(root, f))) out.push({ rule: 'catalog/coverage', level: 'error', file: 'ui/data/catalog.js', line: 0, msg: `catalog lists ${f}, which does not exist` });
   for (const f of walk(root, 'labs', (p) => p.endsWith('.html'))) if (!listed.has(f)) out.push({ rule: 'catalog/coverage', level: 'error', file: f, line: 0, msg: 'lab page missing from ui/data/catalog.js (it would not be opened by the browser check)' });
   return out;
+}
+
+// cały kod projektu w JavaScript (zasada właściciela; przegląd GPT 2026-12-04 znalazł dwa skrypty Pythona po przeniesieniu
+// narzędzi do JS w 0.146.0): plik .py poza vendor/ — błąd
+export function jsOnlyFindings(root) {
+  return walk(root, '', (p) => p.endsWith('.py')).map((f) => ({ rule: 'repo/js-only', level: 'error', file: f, line: 0, msg: 'Python file — the project is JavaScript only (port it to Node, e.g. tools/*.mjs)' }));
 }
 
 export function runRules(root, files) {

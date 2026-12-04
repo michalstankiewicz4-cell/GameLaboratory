@@ -11,7 +11,7 @@ import { createLabStage as createStage, WEATHER } from '../shared/lab-stage.js';
 import * as BK from '../../models/building/index.js';
 import { GYPSUM, PAINT } from '../../behaviors/land/building/curing.js';
 import { createSite } from '../../behaviors/land/building/site.js';
-const { createBuilder, encodeElements, placeElements, exampleWall } = BK;   // układanie i mur z listy (js/models/building/builder.js)
+const { createBuilder, encodeElements, placeElements, elementOk, exampleWall } = BK;   // układanie i mur z listy (js/models/building/builder.js)
 import { BONDS, slots as bondSlots } from './bonds.js';
 import { loadState } from '../shared/saved.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
@@ -239,13 +239,15 @@ function saveMasonry(n) {
 }
 function loadMasonry(n) {
   const a = getAsset('masonry', n); if (!a) throw new Error(T(`nie ma zapisanego muru „${n}”`, `no saved masonry "${n}"`));
+  // zły zapis — błąd przed wyczyszczeniem (bieżący mur zostaje)
+  if (!Array.isArray(a.els) || a.els.length > 20000 || !a.els.every(elementOk)) throw new Error(T(`zapis muru „${n}” jest uszkodzony`, `saved masonry "${n}" is damaged`));
   B.clear(); site.clearFinish();
   placeElements(B, a.els); qty(); persist(); drawHint(); $('saveName').value = n; return B.els.length;
 }
 fillSaved();
 $('saveMasonry').onclick = () => { try { const n = saveMasonry($('saveName').value); status(T(`Zapisano „${n}”.`, `Saved "${n}".`)); } catch (e) { status(e.message); } };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; try { loadMasonry(n); status(T(`Wczytano „${n}”.`, `Loaded "${n}".`)); } catch (e) { status(e.message); } };
-$('delMasonry').onclick = () => { const n = $('savedSel').value || $('saveName').value.trim(); if (!n) return; removeAsset('masonry', n); fillSaved(); status(T(`Usunięto „${n}”.`, `Deleted "${n}".`)); };
+$('delMasonry').onclick = () => { const n = $('savedSel').value || $('saveName').value.trim(); if (!n) return; if (!removeAsset('masonry', n)) { status(T('Nie usunięto: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana).', 'Not deleted: the browser did not let me save (storage full or blocked).')); return; } fillSaved(); status(T(`Usunięto „${n}”.`, `Deleted "${n}".`)); };
 $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: w.label || k })));
 $('weather').value = S.weather; $('weather').onchange = () => { S.weather = $('weather').value; sky(); save(); };
 for (const k of ['sunEl', 'sunAz']) { $(k).value = S[k]; $(k + 'V').textContent = S[k] + '°'; $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = S[k] + '°'; sky(); save(); }; }
@@ -319,7 +321,7 @@ const api = window.BuildingApi = {
   clear: () => { $('clear').onclick(); return 0; },
   tool(name, o = {}) { S.tool = name; Object.assign(S, o); catUI(); return S.tool; },
   stroke(pts, nx, ny, nz, dt = 0.05) { site.endStroke(); let out = null; for (const p of pts) { const h = this.at(p[0], p[1], p[2], nx, ny, nz); toolAt(h, dt); out = h && (h.fin || h.el) ? true : out; } site.endStroke(); qty(); return { msg: $('status').textContent, hit: !!out }; },
-  wait(sec) { const n = Math.ceil(sec / 600); for (let i = 0; i < n; i++) for (const s of SURF.values()) s.f.tick(sec / n); for (const s of SURF.values()) s.f.refresh(); simT += sec; qty(); return clockTxt(simT); },
+  wait(sec) { sec = +sec; if (!(Number.isFinite(sec) && sec >= 0 && sec <= 90 * 86400)) throw new Error('wait: seconds 0–90 days'); const n = Math.ceil(sec / 600); for (let i = 0; i < n; i++) for (const s of SURF.values()) s.f.tick(sec / n); for (const s of SURF.values()) s.f.refresh(); simT += sec; qty(); return clockTxt(simT); },
   sample(x, y, z) { for (const s of SURF.values()) { const r = new THREE.Vector3(x, y, z).sub(s.f.origin), u = r.dot(s.U), v = r.dot(s.V), d = r.dot(s.N); if (Math.abs(d) < 0.03 && u >= 0 && v >= 0 && u <= s.f.W && v <= s.f.H) return s.f.sample(u, v); } return null; },
   state: () => ({ els: B.els.length, bricks: B.els.filter((e) => e.kind === 'brick').length, qty: B.quantities(), surfaces: [...SURF.values()].map((s) => ({ key: s.key, ...s.f.area(), kg: +s.used.kg.toFixed(3), l: +s.used.l.toFixed(4) })), status: $('status').textContent, clock: clockTxt(simT) }),
   view(target = [0, 0.5, 0], dist = 4, yaw = 0.6, pitch = 0.4) { orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },

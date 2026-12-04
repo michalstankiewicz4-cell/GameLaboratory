@@ -11,7 +11,7 @@
 import * as THREE from '../../../../vendor/three/three.module.js';
 import * as MK from '../../../models/mech/mechkit.js';
 import { WS_PARTS, partDef } from '../../../models/mech/workshop/catalog.js';
-import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual } from '../../../models/mech/workshop/parts.js';   // części i maszyna bez interfejsu (też w scenie)
+import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual, cleanMachine } from '../../../models/mech/workshop/parts.js';   // części i maszyna bez interfejsu (też w scenie)
 import { cableKind, ELEC_KINDS } from '../../../behaviors/land/mech/workshop/electric.js';   // rodzaje kabli
 import { FLUID_KINDS } from '../../../behaviors/land/mech/workshop/fluid.js';   // rodzaje połączeń płynu
 import { createWorkshopSim } from '../../../behaviors/land/mech/workshop/machine.js';   // maszyna w ruchu: napęd, prąd, płyn, światło (też w scenie)
@@ -213,10 +213,11 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     load(a); save(); savedName = n; return parts.length;
   }
   let savedName = '';
-  function load(data) {
+  function load(data0) {
+    const data = cleanMachine(data0);   // zły zapis — błąd przed wyczyszczeniem stołu (maszyna zostaje)
     clear(false);
-    for (const q of data.parts || []) { const p = make(q.type, q.params, q.n); p.rot = q.rot || 0; p.pivot.rotation.y = p.rot * Math.PI / 2; p.pivot.position.fromArray(q.pos); parts.push(p); }
-    for (const q of data.links || []) { const a = parts.find((p) => p.n === q.a), b = parts.find((p) => p.n === q.b); if (a && b) { const l = { a, b, kind: q.kind }; if (q.up) { const P = (r) => [parts.find((p) => p.n === r[0]), r[1]]; l.up = P(q.up); l.dn = P(q.dn); } links.push(l); buildVisual(l); } }
+    for (const q of data.parts) { const p = make(q.type, q.params, q.n); p.rot = q.rot || 0; p.pivot.rotation.y = p.rot * Math.PI / 2; p.pivot.position.fromArray(q.pos); parts.push(p); }
+    for (const q of data.links) { const a = parts.find((p) => p.n === q.a), b = parts.find((p) => p.n === q.b); if (a && b) { const l = { a, b, kind: q.kind }; if (q.up) { const P = (r) => [parts.find((p) => p.n === r[0]), r[1]]; l.up = P(q.up); l.dn = P(q.dn); } links.push(l); buildVisual(l); } }
     rpm = data.rpm ?? rpm; brake = data.brake ?? brake; dirty = true; buildUI();
   }
   function clear(doSave = true) { for (const l of [...links]) dropLink(l); ELC.clear(); FLU.clear(); OPT.clear(); for (const p of [...parts]) { group.remove(p.pivot); disposeObject(p.pivot, { materials: false }); } parts.length = 0; sel = null; nextId = 1; running = false; dirty = true; if (doSave) { save(); buildUI(); } }
@@ -435,7 +436,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     const bs = el('button', { type: 'button', textContent: T('Zapisz pod tą nazwą', 'Save under this name') });
     bs.onclick = () => { try { const n = saveAs(nm.value); msg = T(`Zapisano „${n}”.`, `Saved "${n}".`); } catch (e) { msg = e.message; } buildUI(); };
     const bd = el('button', { type: 'button', textContent: T('Usuń zapisaną', 'Delete saved') });
-    bd.onclick = () => { const n = sv.value || nm.value.trim(); if (!n) return; removeAsset('machine', n); if (savedName === n) savedName = ''; msg = T(`Usunięto „${n}”.`, `Deleted "${n}".`); buildUI(); };
+    bd.onclick = () => { const n = sv.value || nm.value.trim(); if (!n) return; if (!removeAsset('machine', n)) { msg = T('Nie usunięto: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana).', 'Not deleted: the browser did not let me save (storage full or blocked).'); buildUI(); return; } if (savedName === n) savedName = ''; msg = T(`Usunięto „${n}”.`, `Deleted "${n}".`); buildUI(); };
     kids.push(el('div', { className: 'row' }, el('span', { textContent: T('Zapisane', 'Saved') }), sv), el('div', { className: 'row' }, el('span', { textContent: T('Nazwa', 'Name') }), nm), el('div', { className: 'btns' }, bs, bd),
       el('p', { className: 'note', textContent: T('Zapisana maszyna (części, połączenia, kable, węże) to zasób z nazwą: w edytorze sceny wybierz ją dla modelu Maszyna z Warsztatu (Maszyny). W scenie stoi jako model.', 'A saved machine (parts, links, cables, hoses) is a named asset: in the scene editor pick it for a Workshop machine model (Machines). In the scene it stands as a model.') }));
     box.replaceChildren(...kids);

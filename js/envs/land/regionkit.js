@@ -334,7 +334,8 @@ function fillLand(T, w, flow) {
   }
 }
 function boxBlur(a, N, C, r, wrap) {
-  if (r < 1) return;
+  if (!(r >= 1)) return;
+  r = Math.min(Math.round(r), N);   // promień najwyżej szerokość mapy (zły zapis: blend 1e16 — pętla bez końca)
   const line = new Float32Array(N * C), out = new Float32Array(N * C);
   const run = (get, set) => {
     for (let l = 0; l < N; l++) {

@@ -87,7 +87,7 @@ $('file').onchange = () => { const f = $('file').files[0]; if (f) takeImage(f); 
 addEventListener('paste', (e) => { if (mode !== 'paint' || (e.target.closest && e.target.closest('textarea, input'))) return; const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/')); if (it) { e.preventDefault(); takeImage(it.getAsFile()); } });
 
 /* ---------------- painting ---------------- */
-let timer = 0, painting = null, again = null;
+let timer = 0, painting = null, again = null, paintErr = null;   // paintErr — błąd ostatniego malowania (ArtApi.render go zgłasza)
 function paintSoon(ms) { clearTimeout(timer); timer = setTimeout(paint, ms); }
 // the status line belongs to the paint mode (in the examination it shows the examination's own)
 const say = (t) => { if (mode === 'paint') $('status').textContent = t; };
@@ -95,9 +95,10 @@ const say = (t) => { if (mode === 'paint') $('status').textContent = t; };
 // meanwhile waits for that one (not one painting per call)
 async function paint() {
   if (painting) { if (!again) again = painting.catch(() => {}).then(() => { again = null; return paint(); }); return again; }
+  paintErr = null;
   painting = (async () => {
-    let s; try { s = normalize(spec); } catch (e) { say(e.message); return; }
-    if (s.subject === 'image' && !image) { say('Choose or paste an image first'); return; }
+    let s; try { s = normalize(spec); } catch (e) { paintErr = e; say(e.message); return; }
+    if (s.subject === 'image' && !image) { paintErr = new Error('choose or paste an image first'); say('Choose or paste an image first'); return; }
     say('painting…');
     const t0 = performance.now(), work = async () => render(s, { image });
     const out = window.LabLoad && s.size >= 2048 ? await window.LabLoad.run('Painting the picture…', work) : await work();
@@ -106,7 +107,7 @@ async function paint() {
     if (mode !== 'paint') return;
     showCanvas(pic, `${pic.width} × ${pic.height} px · painted in ${((performance.now() - t0) / 1000).toFixed(2)} s`);
   })();
-  try { await painting; } catch (e) { say('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); } finally { painting = null; }
+  try { await painting; } catch (e) { paintErr = e; say('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); } finally { painting = null; }
 }
 
 function showCanvas(src, status) {
@@ -171,7 +172,7 @@ function saveImage(name) {
 }
 function loadImage(n) { const d = getAsset('image', n); if (!d) throw new Error(`no image "${n}"`); setMode('paint'); spec = normalize({ ...DEFAULTS, ...d }); show(); paintSoon(0); $('saveName').value = n; return n; }
 $('saveImg').onclick = () => { try { $('saveMsg').textContent = `Saved: ${saveImage($('saveName').value)}.`; } catch (e) { $('saveMsg').textContent = e.message; } };
-$('delImg').onclick = () => { const n = $('savedSel').value; if (!n) { $('saveMsg').textContent = 'Pick a saved image first.'; return; } removeAsset('image', n); fillSaved(); $('saveMsg').textContent = `Deleted: ${n}.`; };
+$('delImg').onclick = () => { const n = $('savedSel').value; if (!n) { $('saveMsg').textContent = 'Pick a saved image first.'; return; } if (!removeAsset('image', n)) { $('saveMsg').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillSaved(); $('saveMsg').textContent = `Deleted: ${n}.`; };
 $('savedSel').onchange = () => { if ($('savedSel').value) loadImage($('savedSel').value); };
 onAssetsChange(() => fillSaved($('savedSel').value)); fillSaved();
 
@@ -181,7 +182,7 @@ window.ArtApi = {
   lists: { subjects: Object.keys(SUBJECTS), techniques: Object.keys(TECHNIQUES), surfaces: Object.keys(SURFACES), conversions: Object.keys(CONVERSIONS), formats: Object.keys(FORMATS), palettes: Object.keys(PALETTES) },
   defaults: { ...DEFAULTS },
   spec: () => JSON.parse(JSON.stringify(spec)),
-  async render(s = {}) { setMode('paint'); spec = normalize({ ...DEFAULTS, ...s }); show(); await paint(); return pic ? pic.toDataURL('image/png') : null; },
+  async render(s = {}) { setMode('paint'); spec = normalize({ ...DEFAULTS, ...s }); show(); await paint(); if (paintErr) throw paintErr; return pic ? pic.toDataURL('image/png') : null; },   // błąd malowania — odrzucona obietnica
   // exam({ kind, seed, artist, profile, tells, views, tilt }) → { object, views: { view: PNG data URL } } — all views unless listed
   async exam(s = {}) {
     await loadExam(); await setMode('exam'); ex = { ...EX0, ...s, view: (s.views && s.views[0]) || 'normal' }; delete ex.views; if (s.tilt != null) { window.ArtExam.tilt = +s.tilt; $('exTilt').value = s.tilt; $('exTiltV').textContent = s.tilt + '°'; } delete ex.tilt;
@@ -218,7 +219,8 @@ function loadExam() {
   if (examReady) return examReady;
   const base = new URL('../js/render/art/exam/', location.href).href;
   const one = (f) => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = base + f; sc.onload = ok; sc.onerror = () => no(new Error('cannot load ' + f)); document.body.append(sc); });
-  examReady = (async () => { await import('../../core/three-global.js'); await one('exam.js'); for (const f of window.ArtExam.SCRIPTS) if (f !== 'exam.js') await one(f); })();
+  examReady = (async () => { await import('../../core/three-global.js'); window.GameLabRng = await import('../../core/rng.js'); await one('exam.js');   // skrypty klasyczne ekspertyzy: generatory z ziarnem przez window.GameLabRng (import w nich nie działa)
+ for (const f of window.ArtExam.SCRIPTS) if (f !== 'exam.js') await one(f); })();
   return examReady;
 }
 const VIEW_NAMES = { normal: 'Normal', raking: 'Raking light', uv: 'UV', ir: 'Infrared', xray: 'X-ray', crackview: 'Craquelure', back: 'Back', trans: 'Transmitted light', edge: 'Edge', wmbath: 'Watermark bath' };

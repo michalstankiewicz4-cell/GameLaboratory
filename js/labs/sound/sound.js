@@ -204,7 +204,7 @@ $("btnSaveMus").addEventListener("click", () => {
   if (!saveAsset("music", n, { label: n, params: JSON.parse(JSON.stringify(P)) })) { $("musMsg").textContent = "Not saved: the browser did not let me save (storage full or blocked)."; return; } fillSaved(n); $("musMsg").textContent = `Saved: ${n} (asset "music").`;
 });
 $("musSaved").addEventListener("change", () => {
-  const a = getAsset("music", $("musSaved").value); if (!a) return;
+  const a = getAsset("music", $("musSaved").value); if (!a || !a.params || typeof a.params !== "object") { $("musMsg").textContent = "This saved music is damaged."; return; }
   player.setParams(JSON.parse(JSON.stringify(a.params))); $("musName").value = $("musSaved").value; showAll(); markPreset(null);
 });
 onAssetsChange(() => fillSaved($("musSaved").value)); fillSaved();

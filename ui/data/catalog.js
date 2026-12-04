@@ -243,7 +243,7 @@ window.GameLabCatalog =
       "cat": "space",
       "name": "Building lab",
       "namePl": "Laboratorium budynków",
-      "doc": "docs/labs/surface.md",
+      "doc": "docs/labs/buildings.md",
       "desc": "The base's modules one by one: built, as a hologram, under construction.",
       "descPl": "Moduły bazy jeden po drugim: zbudowane, jako hologram, w budowie.",
       "kind": "game",

@@ -5,6 +5,9 @@
 //   pick(stan, DEFAULTS, zmiany, choices) — to samo dla zmian z API (StreetsApi.set…): tylko poprawne pola
 //   rangeChoices(klucze, id = k => k) → { klucz: (v) => min ≤ v ≤ max } — zakresy z suwaków i pól liczbowych strony
 //     (te same granice co w oknie; klucz bez pola na stronie — bez warunku)
+// wybór z tabeli: napis będący własnym kluczem (nie „__proto__” ani „constructor” z prototypu)
+//   ownKey(TABELA) → (v) => bool
+export const ownKey = (map) => (v) => typeof v === 'string' && Object.hasOwn(map, v);
 export function valid(d, v, c) {
   let ok = typeof d === 'number' ? typeof v === 'number' && Number.isFinite(v) : typeof d === typeof v && v !== null && Array.isArray(d) === Array.isArray(v);   // a list stays a list, an object an object
   if (ok && c) ok = typeof c === 'function' ? c(v) : c.includes(v);
@@ -13,7 +16,7 @@ export function valid(d, v, c) {
 export function pick(S, defaults, o, choices = {}) {
   const bad = [];
   if (o && typeof o === 'object') for (const k of Object.keys(o)) {
-    if (!(k in defaults)) { bad.push(k); continue; }
+    if (!Object.hasOwn(defaults, k)) { bad.push(k); continue; }   // własny klucz (nie „constructor” z prototypu)
     if (valid(defaults[k], o[k], choices[k])) S[k] = o[k]; else bad.push(k);
   }
   return bad;
@@ -30,6 +33,16 @@ export function mergeKnown(def, v, lim = null, path = '') {
   if (!valid(def, v)) return Array.isArray(def) ? def.slice() : def;
   if (lim && !lim(path, v)) return def;
   return Array.isArray(v) ? v.slice() : v;
+}
+// granice z kontrolek strony dla mergeKnown: pole o id równym ostatniemu kluczowi ścieżki — suwak / liczba: min–max,
+// lista: jedna z opcji; bez pola na stronie — bez warunku (sam typ)
+//   domLimit(ścieżka, v) → bool
+export function domLimit(path, v) {
+  const e = typeof document !== 'undefined' && document.getElementById(String(path).split('.').pop());
+  if (!e) return true;
+  if ((e.type === 'range' || e.type === 'number') && e.min !== '' && e.max !== '') return typeof v === 'number' && v >= +e.min && v <= +e.max;
+  if (e.tagName === 'SELECT' && e.options.length) return [...e.options].some((o) => o.value === String(v));
+  return true;
 }
 export function rangeChoices(keys, id = (k) => k) {
   const out = {};

@@ -118,7 +118,7 @@ export class RadialView {
     else this.poly(x, y, r, 4, -Math.PI / 2, fill, outline, glow);
   }
   digit(d, x, y, c) { const rows = DIGITS[d]; if (rows) for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (rows[j][i] === '#') this.px(x + i, y + j, c); }
-  icon(name, x, y, c) { const rows = ICONS[name]; if (rows) for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) if (rows[j][i] === '#') this.px(x - 4 + i, y - 4 + j, c); }
+  icon(name, x, y, c) { const rows = typeof name === 'string' && Object.hasOwn(ICONS, name) ? ICONS[name] : null; if (rows) for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) if (rows[j][i] === '#') this.px(x - 4 + i, y - 4 + j, c); }
 
   // --- rysowanie ---
   draw() {

@@ -11,7 +11,7 @@ import { SUBJECTS, SUBJECT_IDS, render3d, innerLines } from '../../render/pixel/
 import { examine } from '../../render/pixel/doctor.js';
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { SPRITES } from '../../render/pixel/sprites.js';
-import { loadState, pick, rangeChoices } from '../shared/saved.js';
+import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
 import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,7 +27,7 @@ const S_DEF = {
 const INT = ['w', 'h', 'autoN', 'zoom', 'fps', 'seed', 'frames', 'steps', 'ss', 'gSeed', 'gFrames'];
 const CHOICES = {
   ...rangeChoices(['w', 'h', 'autoN', 'ditherK', 'zoom', 'fps', 'seed', 'frames', 'yaw', 'pitch', 'zoom3d', 'lightAz', 'lightEl', 'steps', 'contrast', 'hueShift', 'ambient', 'ss', 'inner', 'gSeed', 'gFrames']),
-  mode: ['3d', 'gen', 'draw'], palette: (v) => !!PALETTES[v], dither: ['none', 'bayer2', 'bayer4'], outline: ['none', 'dark', 'selout'],
+  mode: ['3d', 'gen', 'draw'], palette: ownKey(PALETTES), dither: ['none', 'bayer2', 'bayer4'], outline: ['none', 'dark', 'selout'],
   sub: (v) => SUBJECT_IDS.includes(v), gen: (v) => GENERATOR_IDS.includes(v),
   gp: (v) => Object.values(v).every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 6.29),
 };

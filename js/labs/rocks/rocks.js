@@ -11,7 +11,7 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
-import { loadState, pick, rangeChoices } from '../shared/saved.js';
+import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -22,7 +22,7 @@ const ROCK_KEYS = Object.keys(ROCK_DEFAULTS);
 // (js/labs/shared/saved.js) — zła wartość zostaje domyślna (zła liczba dawała bryłę z NaN)
 const S_DEF = { mode: 'specimen', ...ROCK_DEFAULTS, wire: false, fDensity: 1, fMax: 3, fScree: 1, fSeed: 5, weather: 'fair', sunEl: 32, sunAz: 210 };
 const CHOICES = { ...rangeChoices(['seed', 'size', 'detail', 'moss', 'lichen', 'fDensity', 'fMax', 'fScree', 'fSeed', 'sunEl', 'sunAz']),
-  mode: ['specimen', 'field'], kind: (v) => !!ROCK_KINDS[v], shape: (v) => !!ROCK_SHAPES[v], weather: (v) => !!WEATHER[v] };
+  mode: ['specimen', 'field'], kind: ownKey(ROCK_KINDS), shape: ownKey(ROCK_SHAPES), weather: ownKey(WEATHER) };
 const S = loadState(KEY, S_DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 const status = (t) => { $('status').textContent = t || ''; };
@@ -187,7 +187,7 @@ function loadRock(n) {
   return spec();
 }
 $('saveRock').onclick = () => { try { status(`Saved "${saveRock($('saveName').value)}".`); } catch (e) { status(e.message); } };
-$('delRock').onclick = () => { const n = $('savedSel').value; if (!n) return; removeAsset('rock', n); fillSaved(); status(`Deleted "${n}".`); };
+$('delRock').onclick = () => { const n = $('savedSel').value; if (!n) return; if (!removeAsset('rock', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } fillSaved(); status(`Deleted "${n}".`); };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) { $('saveName').value = n; loadRock(n); } };
 fillSaved();
 
@@ -208,7 +208,7 @@ function loadField(n) {
   return fieldOf();
 }
 $('saveField').onclick = () => { try { status(`Saved "${saveField($('fieldName').value)}".`); } catch (e) { status(e.message); } };
-$('delField').onclick = () => { const n = $('fieldSel').value; if (!n) return; removeAsset('rocks', n); fillFields(); status(`Deleted "${n}".`); };
+$('delField').onclick = () => { const n = $('fieldSel').value; if (!n) return; if (!removeAsset('rocks', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } fillFields(); status(`Deleted "${n}".`); };
 $('fieldSel').onchange = () => { const n = $('fieldSel').value; if (n) { $('fieldName').value = n; loadField(n); } };
 fillFields();
 

@@ -96,15 +96,18 @@ export const BAY_KINDS = { window: 'Window', balcony: 'Balcony', pier: 'Pier (pl
 
 const num = (v, lo, hi, d) => { const x = +v; return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
 const col = (v, d) => (/^#[0-9a-f]{6}$/i.test(v) ? v : d);
-const pick = (v, list, d) => (v in list ? v : d);
+const pick = (v, list, d) => (typeof v === 'string' && Object.hasOwn(list, v) ? v : d);   // własny klucz listy (nie „constructor”)
+// własny obrys: najwyżej 2000 punktów, współrzędne skończone do ±2000 m (inaczej czyszczenie i triangulacja bez końca)
+const pts = (a, max) => (Array.isArray(a) && a.length >= 3 && a.length <= max && a.every((p) => Array.isArray(p) && Number.isFinite(+p[0]) && Number.isFinite(+p[1]) && Math.abs(+p[0]) <= 2000 && Math.abs(+p[1]) <= 2000) ? a.map((p) => [+p[0], +p[1]]) : null);
 
 /** Opis budynku uzupełniony z rodzaju i sprawdzony (liczby w granicach, znane nazwy). */
 export function normalizeSpec(s0 = {}) {
-  const T = TYPES[s0.type] || TYPES.tenement, s = { ...T, ...s0 };
+  s0 = s0 && typeof s0 === 'object' ? s0 : {};
+  const known = typeof s0.type === 'string' && Object.hasOwn(TYPES, s0.type), T = known ? TYPES[s0.type] : TYPES.tenement, s = { ...T, ...s0 };
   const sub = (k) => ({ ...T[k], ...(s0[k] || {}) });
   const f = sub('footprint'), w = sub('window'), g = sub('ground'), b = sub('bands'), bc = sub('balcony'), r = sub('roof');
   const out = {
-    type: TYPES[s0.type] ? s0.type : 'tenement',
+    type: known ? s0.type : 'tenement',
     seed: Math.max(1, Math.round(num(s.seed, 1, 99999, 1))),
     footprint: { shape: pick(f.shape, { rect: 1, L: 1, U: 1, corner: 1, custom: 1 }, 'rect'), w: num(f.w, 4, 300, 12), d: num(f.d, 4, 300, 10), arm: num(f.arm, 3, 150, 0), cut: num(f.cut, 1, 60, 4) },
     front: Math.max(0, Math.round(num(s.front, 0, 999, 0))),
@@ -121,10 +124,10 @@ export function normalizeSpec(s0 = {}) {
     roof: { type: pick(r.type, ROOF_TYPES, 'flat'), pitch: num(r.pitch, 5, 80, 30), height: num(r.height, 0, 300, 0), overhang: num(r.overhang, 0, 1.5, 0.3), color: col(r.color, '#6b4a3c'), parapet: num(r.parapet, 0, 2, 0) },
     lit: num(s.lit, 0, 1, 0.4),
   };
-  if (s0.footprint && Array.isArray(s0.footprint.points)) out.footprint.points = s0.footprint.points.map((p) => [+p[0], +p[1]]);
+  if (s0.footprint && Array.isArray(s0.footprint.points)) { const p = pts(s0.footprint.points, 2000); if (!p) throw new Error('footprint.points: 3–2000 points [x, z], coordinates within ±2000 m'); out.footprint.points = p; }
   if (s0.footprint && s0.footprint.fixed) out.footprint.fixed = true;
   if (typeof s0.landmark === 'string' && s0.landmark) out.landmark = s0.landmark;   // budynek z mapy (landmarks/landmarks.js): bryła z OpenStreetMap, styl z opisu
-  if (s0.footprint && Array.isArray(s0.footprint.holes) && s0.footprint.holes.length) out.footprint.holes = s0.footprint.holes.map((h) => h.map((p) => [+p[0], +p[1]]));
+  if (s0.footprint && Array.isArray(s0.footprint.holes) && s0.footprint.holes.length) { const hs = s0.footprint.holes.length <= 50 ? s0.footprint.holes.map((h) => pts(h, 500)) : [null]; if (hs.some((h) => !h)) throw new Error('footprint.holes: up to 50 courtyards of 3–500 points'); out.footprint.holes = hs; }
   if (out.groundH < 2.4) { out.ground.front = out.ground.sides = 'wall'; out.ground.entrances = 0; }   // niski parter (część z mapy): mur
   if (!out.footprint.arm) out.footprint.arm = Math.min(out.footprint.w, out.footprint.d) * 0.4;
   out.bay = Math.max(out.bay, out.window.style === 'punched' ? out.window.w + 0.4 : 1);

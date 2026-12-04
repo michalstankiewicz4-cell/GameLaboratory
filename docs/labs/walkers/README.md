@@ -84,8 +84,8 @@ js/labs/img/img.js          strona: dane z PNG, graf modelu, nauka, rysowanie, m
 js/labs/img/worker.js       trening w tle: statystyka pikseli, transformer piksel po pikselu (CPU/GPU, KV cache), VAE, GAN, dyfuzja
 data/img/                   rysunki do nauki: jeden PNG na kategorię (siatka 16×16), manifest.json, LICENCJA.txt
 data/img-color/             obrazki 64×40 × 256 kolorów: PNG z paletą na kategorię, manifest.json (z paletą), LICENCJA.txt
-tools/img/build-quickdraw.py  robi data/img/ z Quick, Draw! (pobiera tylko pierwsze 2000 rysunków każdej kategorii)
-tools/img/build-cifar.py    robi data/img-color/ z CIFAR-10 (kopia JPEG: github.com/YoongiKim/CIFAR-10-images)
+tools/img/build-quickdraw.mjs robi data/img/ z Quick, Draw! (pobiera tylko pierwsze 2000 rysunków każdej kategorii)
+tools/img/build-cifar.mjs   robi data/img-color/ z CIFAR-10 (kopia JPEG: github.com/YoongiKim/CIFAR-10-images)
 ```
 
 ## Struktura

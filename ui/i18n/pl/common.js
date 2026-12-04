@@ -8,6 +8,8 @@ window.LabPL.add({
   "Stop": "Stop", "■ Stop": "■ Stop", "Now": "Teraz", "Off": "Wył.", "None": "Brak", "none yet": "jeszcze nic", "(none yet)": "(jeszcze nic)",
   "Custom": "Własne", "Settings": "Ustawienia", "Options": "Opcje", "Tools": "Narzędzia", "Version": "Wersja", "Sources": "Źródła",
   "Copy settings (JSON)": "Kopiuj ustawienia (JSON)", "Another one": "Inny", "Remove the layer": "Usuń warstwę", "Sample": "Próbka",
+  "Not saved: the browser did not let me save (storage full or blocked).": "Nie zapisano: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana).",
+  "Not deleted: the browser did not let me save (storage full or blocked).": "Nie usunięto: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana).",
   "Labs of this group": "Laboratoria tej grupy", "No behaviour of this family in this environment yet": "Ta rodzina nie ma jeszcze zachowania w tym środowisku",
   // the scene, the camera, the look
   "Environment": "Środowisko", "Space": "Kosmos", "Water": "Woda", "Land": "Ląd", "Scene": "Scena", "View": "Widok", "Overview": "Całość",

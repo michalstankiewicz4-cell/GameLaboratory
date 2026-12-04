@@ -40,6 +40,7 @@ function fillList() {
 }
 function choose(d) {
   if (loopH) { loopH.stop(); loopH = null; }
+  clearInterval(repeatT); repeatT = 0; $('repeat').checked = false;   // powtarzanie dotyczyło poprzedniego dźwięku
   def = normalizeSound(d); L.def = def; save(); show();
 }
 function show() {
@@ -84,7 +85,7 @@ function fillSaved() {
 }
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; const a = getAsset('sound', n); if (a) { choose(a); $('name').value = n; } };
 $('save').onclick = () => { const n = $('name').value.trim(); if (!n) { status('Give the sound a name first.'); return; } if (!saveAsset('sound', n, { ...def, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } fillSaved(); $('savedSel').value = n; status(`Saved: ${n} (asset "sound").`); };
-$('del').onclick = () => { const n = $('savedSel').value; if (!n) { status('Choose a saved sound.'); return; } removeAsset('sound', n); fillSaved(); };
+$('del').onclick = () => { const n = $('savedSel').value; if (!n) { status('Choose a saved sound.'); return; } if (!removeAsset('sound', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } fillSaved(); };
 
 /* ---------------- Tło miejsca ---------------- */
 function showAmb() {
@@ -111,7 +112,7 @@ $('ambAdd').onclick = () => {
   ambDef = normalizeAmbience(ambDef); restartAmb(); showAmb();
 };
 $('ambSave').onclick = () => { const n = $('ambName').value.trim(); if (!n) { status('Give the ambience a name first.'); return; } if (!saveAsset('ambience', n, { ...ambDef, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.amb = 'asset:' + n; save(); fillSaved(); status(`Saved: ${n} (asset "ambience").`); };
-$('ambDel').onclick = () => { if (!L.amb.startsWith('asset:')) { status('A ready ambience cannot be deleted.'); return; } removeAsset('ambience', L.amb.slice(6)); L.amb = 'forest'; save(); fillSaved(); $('ambSel').onchange(); };
+$('ambDel').onclick = () => { if (!L.amb.startsWith('asset:')) { status('A ready ambience cannot be deleted.'); return; } if (!removeAsset('ambience', L.amb.slice(6))) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } L.amb = 'forest'; save(); fillSaved(); $('ambSel').onchange(); };
 onAssetsChange(fillSaved);
 
 /* ---------------- W przestrzeni ---------------- */

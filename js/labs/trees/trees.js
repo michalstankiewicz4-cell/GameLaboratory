@@ -58,7 +58,8 @@ function changed({ form = true } = {}) {
   if (form) showNode(); showBranches(); showChecks(); showTrial(); save();
 }
 function setTree(def, source) {
-  L.tree = normalizeTree(def); L.source = source; L.levels = {}; selected = null; linkFrom = null;
+  const t = normalizeTree(def);   // zły zapis — błąd przed zmianą (bieżące drzewko zostaje)
+  L.tree = t; L.source = source; L.levels = {}; selected = null; linkFrom = null;
   L.nextId = 1; makeView(); showTreeForm(); changed();
 }
 
@@ -75,7 +76,7 @@ function fillTreeSel() {
 $('treeSel').onchange = () => {
   const v = $('treeSel').value, [kind, name] = [v.slice(0, v.indexOf(':')), v.slice(v.indexOf(':') + 1)];
   const def = kind === 'sample' ? SAMPLES[name] : getAsset('tree', name);
-  if (def) { setTree(cloneTree(def), v); status(`Loaded: ${name}.`); }
+  if (def) try { setTree(cloneTree(def), v); status(`Loaded: ${name}.`); } catch (e) { status(`Not loaded: ${e.message}`); }
 };
 function setMode(m) {
   L.mode = m; linkFrom = null; drag = null;
@@ -180,7 +181,7 @@ function saveTree(name) {
 $('treeSave').onclick = () => { try { status(`Saved: ${saveTree($('treeName').value)}.`); } catch (e) { status(e.message); } };
 $('treeDel').onclick = () => {
   if (!L.source.startsWith('asset:')) { status('Pick a saved tree first.'); return; }
-  const n = L.source.slice(6); removeAsset('tree', n); L.source = 'new'; save(); fillTreeSel(); status(`Deleted the saved ${n} (it stays here until you load another).`);
+  const n = L.source.slice(6); if (!removeAsset('tree', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } L.source = 'new'; save(); fillTreeSel(); status(`Deleted the saved ${n} (it stays here until you load another).`);
 };
 $('treeNew').onclick = () => { setTree(emptyTree(), 'new'); fillTreeSel(); status('A new, empty tree: add nodes with Add.'); };
 $('exportBtn').onclick = () => {
@@ -307,7 +308,7 @@ function showChecks() {
 // TreeApi: get() — drzewko; load(def | nazwa); check(); stats(); points(n); buy(id); effects(); reset(); save(nazwa) — zasób „tree”
 window.TreeApi = {
   get: () => cloneTree(L.tree),
-  load: (d) => { const def = typeof d === 'string' ? SAMPLES[d] || getAsset('tree', d) : d; if (!def) throw new Error(`no tree "${d}"`); setTree(cloneTree(def), typeof d === 'string' ? (SAMPLES[d] ? `sample:${d}` : `asset:${d}`) : 'new'); fillTreeSel(); return window.TreeApi.check(); },
+  load: (d) => { const def = typeof d === 'string' ? (Object.hasOwn(SAMPLES, d) ? SAMPLES[d] : getAsset('tree', d)) : d; if (!def) throw new Error(`no tree "${d}"`); setTree(cloneTree(def), typeof d === 'string' ? (Object.hasOwn(SAMPLES, d) ? `sample:${d}` : `asset:${d}`) : 'new'); fillTreeSel(); return window.TreeApi.check(); },
   check: () => checkTree(L.tree), stats: () => treeStats(L.tree),
   points: (n) => { if (n != null) { L.budget = Math.max(0, +n || 0); save(); showTrial(); } return points(); },
   buy: (id) => { const ok = buyNode(id); return { bought: ok, level: trial.level(id), state: trial.state(id), next: trial.costOf(id), left: points() }; },

@@ -225,7 +225,7 @@ BaseKit.MODULES.forEach((d) => {
 function markBuild() { [...$("modBtns").children].forEach((b, i) => b.classList.toggle("on", !!G.building && BaseKit.MODULES[i].id === G.building.id)); }
 function startBuild(id) { G.startBuild(id); markBuild(); }
 function cancelBuild() { G.cancelBuild(); markBuild(); }
-const WHY = { far: "Too far from the base (" + SK.BASE_RADIUS + " m)", unloaded: "Ground not loaded", water: "Not on open water", lava: "Not on lava", steep: "Too steep" };
+const WHY = { far: "Too far from the base (" + SK.BASE_RADIUS + " m)", unloaded: "Ground not loaded", water: "Not on open water", lava: "Not on lava", steep: "Too steep", storage: "Not saved: the browser did not let me save (storage full or blocked)" };
 const whyText = (b) => b.why === "close" ? "Too close to the " + b.name.toLowerCase() : WHY[b.why];
 // while placing: fits or why not, next to the pointer
 let tipAt = null;

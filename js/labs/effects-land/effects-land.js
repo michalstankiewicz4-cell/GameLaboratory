@@ -18,7 +18,7 @@ import { applyTextures } from '../../models/junkyard/textures.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
-import { loadState, pick, rangeChoices } from '../shared/saved.js';
+import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
 import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
@@ -37,7 +37,7 @@ export const SCENES = {
 // zapisane ustawienia i FireApi.set: tylko znane pola, liczby w granicach suwaków strony, wybory z list
 // (js/labs/shared/saved.js) — zła wartość zostaje domyślna (zapis) albo całe wywołanie API kończy się błędem bez zmian
 const S_DEF = { scene: 'campfire', fuel: 'wood', power: 0.9, height: 1.5, width: 1, wind: 3, windDir: 250, smoke: 1, sparks: 1, glow: 1, weather: 'fair', sunEl: 12, sunAz: 230, lit: true };
-const CHOICES = { ...rangeChoices(['power', 'height', 'width', 'wind', 'windDir', 'smoke', 'sparks', 'glow', 'sunEl', 'sunAz']), scene: (v) => !!SCENES[v], fuel: (v) => !!FUELS[v], weather: (v) => !!WEATHER[v] };
+const CHOICES = { ...rangeChoices(['power', 'height', 'width', 'wind', 'windDir', 'smoke', 'sparks', 'glow', 'sunEl', 'sunAz']), scene: ownKey(SCENES), fuel: ownKey(FUELS), weather: ownKey(WEATHER) };
 const S = loadState(KEY, S_DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 

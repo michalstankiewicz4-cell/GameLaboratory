@@ -8,6 +8,7 @@ import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { KINDS, FIELDS, PRESETS, normalize, makeMaterial, canvases } from '../../render/materials/matkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { createOrbit } from '../shared/orbit.js';
+import { pick } from '../shared/saved.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 
@@ -15,10 +16,14 @@ const $ = (id) => document.getElementById(id);
 
 const KEY = 'gameLab.materials.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const L = { src: 'preset:plate', def: null, shape: 'sphere', light: 'afternoon', res: 512, sunEl: 35, sunAz: 140, spin: true, ...(saved || {}) };
+// zapis: tylko znane pola w dobrych typach — kształt z listy brył, światło z LIGHTS, rozdzielczość z listy, kąty słońca
+// w granicach suwaków (zły zapis — domyślne; nieznany kształt wykładał start laboratorium)
+const L_DEF = { src: 'preset:plate', def: null, shape: 'sphere', light: 'afternoon', res: 512, sunEl: 35, sunAz: 140, spin: true };
+const L = { ...L_DEF };
+pick(L, L_DEF, saved && typeof saved === 'object' ? saved : {}, { shape: ['sphere', 'box', 'plate', 'cylinder', 'knot', 'all'], light: Object.keys(LIGHTS), res: [256, 512, 1024, 2048], sunEl: (v) => v >= 2 && v <= 88, sunAz: (v) => v >= 0 && v <= 360, src: (v) => /^(preset|asset):/.test(v) });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
-let def = normalize(L.def || PRESETS.plate);
+let def; try { def = normalize(L.def || PRESETS.plate); } catch { def = normalize(PRESETS.plate); }
 
 /* ---------------- scena ---------------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -63,10 +68,15 @@ function applyRepeat() {
 }
 
 /* ---------------- materiał ---------------- */
-let busy = false, again = false;
-async function rebuild() {
-  if (busy) { again = true; return; }
+// jedna budowa naraz; wywołanie w trakcie czeka na następną budowę (z najnowszym opisem) i dostaje jej wynik.
+// build() — dla API: obietnica odrzucona przy błędzie; rebuild() — dla okna: błąd tylko w statusie i dzienniku
+let busy = false, again = false, waiters = [];
+const rebuild = () => build().catch(() => {});
+function build() {
+  if (busy) { again = true; return new Promise((ok, no) => waiters.push([ok, no])); }
   busy = true;
+  return (async () => {
+  let err = null;
   try {
     const t0 = performance.now(), res = +L.res;
     const work = async () => makeMaterial(def, { res, sync: true });   // podgląd map od razu (okno Mapy)
@@ -77,8 +87,11 @@ async function rebuild() {
     status(`${KINDS[def.kind].label.split(' (')[0]} · ${res} px · ${Math.round(performance.now() - t0)} ms`);
     $('jsonText').value = JSON.stringify(def, null, 1);
     L.def = def; save();
-  } catch (e) { status('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); }
-  busy = false; if (again) { again = false; rebuild(); }
+  } catch (e) { err = e; status('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); }
+  busy = false;
+  if (again) { again = false; const w = waiters.splice(0); build().then(() => w.forEach(([ok]) => ok()), (e) => w.forEach(([, no]) => no(e))); }
+  if (err) throw err;
+  })();
 }
 let timer = 0; const soon = (ms = 200) => { clearTimeout(timer); timer = setTimeout(rebuild, ms); };
 
@@ -127,7 +140,7 @@ $('save').onclick = () => {
   const n = $('name').value.trim(); if (!n) { status('Give the material a name first.'); return; }
   if (!saveAsset('material', n, { ...def, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.src = 'asset:' + n; save(); fillPresets(); status(`Saved: ${n} (asset "material").`);
 };
-$('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready material cannot be deleted.'); return; } removeAsset('material', L.src.slice(6)); L.src = 'preset:plate'; fillPresets(); $('preset').onchange(); };
+$('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready material cannot be deleted.'); return; } if (!removeAsset('material', L.src.slice(6))) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } L.src = 'preset:plate'; fillPresets(); $('preset').onchange(); };
 $('shape').onchange = () => { L.shape = $('shape').value; save(); buildShapes(); };
 $('light').onchange = () => { L.light = $('light').value; save(); stage.setLight(L.light); aim(); };
 $('spin').onchange = () => { L.spin = $('spin').checked; save(); };
@@ -177,7 +190,7 @@ renderer.domElement.addEventListener('wheel', (e) => { e.preventDefault(); orbit
 // MaterialApi: make(opis) — zastosuj (zwraca opis po sprawdzeniu); presets — gotowe; kinds — rodzaje i pola;
 // def — obecny opis; maps() — mapy jako PNG (data URL); save(nazwa) — zasób „material”
 window.MaterialApi = {
-  make: async (d) => { def = normalize(d); custom(); show(); await rebuild(); return { ...def }; },
+  make: async (d) => { def = normalize(d); custom(); show(); await build(); return { ...def }; },   // błąd budowy — odrzucona obietnica
   get def() { return { ...def }; },
   presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])),
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, x]) => [k, { label: x.label, fields: x.fields }])),

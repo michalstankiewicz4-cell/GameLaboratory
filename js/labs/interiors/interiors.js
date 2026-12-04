@@ -25,7 +25,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const num = (v, d) => v.toLocaleString(PL ? 'pl-PL' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 const KEY = 'gameLab.interiors.v1';
-const range = (k) => (v) => { const p = PARAMS.find((q) => q[0] === k); return v >= p[3] && v <= p[4]; };
+const range = (k) => (v) => { const p = PARAMS.find((q) => q[0] === k); return !!p && v >= p[3] && v <= p[4]; };   // brak reguły — nie przechodzi
 const S = loadState(KEY, { ...DEFAULTS }, Object.fromEntries(PARAMS.map((p) => [p[0], range(p[0])])));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* tryb prywatny */ } };
 
@@ -98,8 +98,10 @@ window.InteriorsApi = {
   params: PARAMS.map(([key, label, labelPl, min, max, step]) => ({ key, label, labelPl, min, max, step })),
   get: () => ({ ...S }),
   set(o = {}) {
-    const bad = [];
-    for (const [k, v] of Object.entries(o)) { if (!(k in DEFAULTS) || typeof v !== 'number' || !range(k)(v)) bad.push(k); else S[k] = k === 'panels' ? Math.round(v) : v; }
+    // cała zmiana sprawdzona przed zapisem: własny klucz stanu (nie „constructor”), liczba w zakresie suwaka
+    const bad = [], ok = {};
+    for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) { if (!Object.hasOwn(DEFAULTS, k) || typeof v !== 'number' || !range(k)(v)) bad.push(k); else ok[k] = k === 'panels' ? Math.round(v) : v; }
+    Object.assign(S, ok);
     save(); paramsUI(); build(); return bad.length ? { ok: false, bad, state: { ...S } } : { ok: true, state: { ...S } };
   },
   defaults() { Object.assign(S, DEFAULTS); save(); paramsUI(); build(); return { ...S }; },

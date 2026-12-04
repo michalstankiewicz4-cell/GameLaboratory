@@ -55,7 +55,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Kosmos | Ciała niebieskie *(grupa kosmosu)* | `labs/bodies.html` | [labs/bodies.md](labs/bodies.md) |
 | | Układy *(grupa kosmosu)* | `labs/systems.html` | [labs/systems.md](labs/systems.md) |
 | | Skala *(grupa kosmosu)* | `labs/scale.html` | [labs/scale.md](labs/scale.md) |
-| | Budynki (moduły bazy BaseKit) | `labs/buildings.html` | [labs/surface.md](labs/surface.md) |
+| | Budynki (moduły bazy BaseKit) | `labs/buildings.html` | [labs/buildings.md](labs/buildings.md) |
 | Świat | Woda | `labs/water.html` | [labs/water.md](labs/water.md) |
 | | Ląd *(grupa terenu)* | `labs/land.html` | [labs/land.md](labs/land.md) |
 | | Jaskinie *(grupa terenu; jaskinia jako obiekt albo teren planszy — podziemie)* | `labs/caves.html` | [labs/caves.md](labs/caves.md) |

@@ -290,12 +290,23 @@ function groundMaterial(terrain, R) {
 
 // ---------- bases (this browser only for now) ----------
 const KEY = "gameLab.bases";
+// baza z zapisu sprawdzona przy odczycie: skończone lat/lon, lista modułów znanych typów (BaseKit) ze skończonymi
+// liczbami; niepoprawne moduły pominięte, niepoprawna baza — brak bazy (wejście na powierzchnię się nie przerwie)
+const finN = (v) => typeof v === "number" && Number.isFinite(v);
+function cleanBase(b) {
+  if (!b || typeof b !== "object" || !finN(b.lat) || !finN(b.lon) || Math.abs(b.lat) > 90 || !Array.isArray(b.modules)) return null;
+  const known = new Set(((window.BaseKit && window.BaseKit.MODULES) || []).map((m) => m.id));
+  const modules = b.modules.filter((m) => m && typeof m === "object" && known.has(m.type) && finN(m.e) && finN(m.n) && Math.abs(m.e) < 1e4 && Math.abs(m.n) < 1e4 && (m.rot == null || finN(m.rot)) && (m.start == null || finN(m.start)) && (m.dur == null || finN(m.dur)))
+    .slice(0, 500);
+  return { name: typeof b.name === "string" ? b.name.slice(0, 40) : "BASE", lat: b.lat, lon: b.lon, created: finN(b.created) ? b.created : Date.now(), modules };
+}
 const bases = {
-  load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } },
-  save(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* storage unavailable */ } },
-  get(ref) { return bases.load()[ref] || null; },
-  put(ref, base) { const all = bases.load(); all[ref] = base; bases.save(all); },
-  remove(ref) { const all = bases.load(); delete all[ref]; bases.save(all); },
+  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } },
+  // true — zapisane; false — przeglądarka odmówiła (pamięć pełna albo zablokowana)
+  save(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch (e) { return false; } },
+  get(ref) { const all = bases.load(); return Object.hasOwn(all, ref) ? cleanBase(all[ref]) : null; },
+  put(ref, base) { const all = bases.load(); all[ref] = base; return bases.save(all); },
+  remove(ref) { const all = bases.load(); delete all[ref]; return bases.save(all); },
 };
 
 // ---------- a marker: a diamond of constant screen size ----------

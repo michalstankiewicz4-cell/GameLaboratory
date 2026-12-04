@@ -75,9 +75,17 @@ const HOLD = {
   lighter: [[0.13, -0.15, -0.3], [0, 0, 0]], phone: [[0.12, -0.13, -0.3], [-0.5, 0.25, 0]],
 };
 
+// strojenie przedmiotu: moc 0–2, kąt 6–80°, barwa 1500–9000 K, naładowanie 0–1 (jak suwaki laboratorium); inne pola
+// i wartości spoza zakresu odpadają — makeItem i item.set nie zależą od strony
+export const TUNE = { power: [0, 2], angle: [6, 80], kelvin: [1500, 9000], charge: [0, 1] };
+export function cleanTune(o) {
+  const out = {};
+  if (o && typeof o === 'object') for (const [k, [lo, hi]] of Object.entries(TUNE)) { const v = o[k]; if (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi) out[k] = v; }
+  return out;
+}
 export function makeItem(id, opts = {}) {
-  const def = ITEMS[id]; if (!def) throw new Error('unknown item ' + id);
-  const st = { power: def.power, angle: def.angle || 30, kelvin: def.kelvin || 4000, charge: 1, ...opts };
+  const def = typeof id === 'string' && Object.hasOwn(ITEMS, id) ? ITEMS[id] : null; if (!def) throw new Error('unknown item ' + id);
+  const st = { power: def.power, angle: def.angle || 30, kelvin: def.kelvin || 4000, charge: 1, ...cleanTune(opts) };
   const { g, emitters } = modelOf(id, def);
   const group = new THREE.Group(); group.add(g);
   const [p, r] = HOLD[id]; group.position.set(...p); group.rotation.set(...r);
@@ -97,7 +105,7 @@ export function makeItem(id, opts = {}) {
   let flick = 1, phase = Math.random() * 100;
   const item = {
     id, def, group, lights, state: st, drain: false, timeScale: 1,
-    set(o) { Object.assign(st, o); apply(); },
+    set(o) { Object.assign(st, cleanTune(o)); apply(); },   // tylko znane pola w zakresie (TUNE)
     update(dt) {
       if (item.drain && st.charge > 0) st.charge = Math.max(0, st.charge - dt * item.timeScale / (def.drainMin * 60));
       phase += dt;

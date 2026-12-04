@@ -1,0 +1,147 @@
+// Próby złymi danymi (tools/quality.mjs, przeglądarka) — rodziny błędów, które przegląd GPT znajdował wiele razy
+// (AI_COLLABORATION.md, 2026-12-02 i 2026-12-04): pętla bez końca albo zadanie, które się nie kończy, po złym argumencie
+// API (Infinity, 0, 1e300), klucze prototypu ('__proto__', 'constructor') przechodzące walidację, zły zapis zasobu albo
+// ustawień, który psuje laboratorium przy wczytaniu. Jednorazowe błędy nie mają tu reguł — tylko te rodziny.
+//   mutate(value, i0) → kopia z polami popsutymi po kolei: null, '__proto__', 1e300, 0, -1, typ obiektu zamiast liczby…
+//   probePage({ browser, base, url, timeout, settle }) → findings — każde okno …Api strony: każda metoda złymi
+//     argumentami (ogólnymi i z przykładów w docs/ z popsutymi liczbami), potem zasób: save('…') → popsuty zapis → load
+//   Zgłasza: api/hang (wywołanie nie wróciło w 20 s — pętla bez końca), api/no-settle (obietnica bez wyniku w 12 s),
+//   api/pageerror (wyjątek strony po wywołaniu — stan zatruty, np. NaN w pętli klatki). Rzucony błąd to dobra odpowiedź.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+// metody pominięte z powodu: długie z założenia albo otwierają okna przeglądarki
+// say / ask / prompt / confirm — czekają na gracza (okno dialogowe), obietnica z założenia bez wyniku
+export const SKIP_METHODS = /^(measure|bench|benchmark|download|export|screenshot|record|print|share|open|say|ask|prompt|confirm)$|^(measure|bench)/i;
+const SYNC_MS = 8000, ASYNC_MS = 12000;
+
+// zepsucie wartości (kopia): pole i dostaje rodzaj (i0 + i) mod 6, zagnieżdżone — dalej, do głębokości 4
+export function mutate(v, i0 = 0, depth = 0) {
+  const kinds = [null, '__proto__', 1e300, 0, -1, 'type'];
+  if (depth > 4) return v;
+  if (Array.isArray(v)) return v.map((x, i) => mutOne(x, i0 + i, depth));
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach((k, i) => { o[k] = mutOne(v[k], i0 + i, depth); }); return o; }
+  return mutOne(v, i0, depth);
+  function mutOne(x, i, d) {
+    if (x && typeof x === 'object' && d < 3) return mutate(x, i + 1, d + 1);
+    const k = kinds[((i % kinds.length) + kinds.length) % kinds.length];
+    if (k === 'type') return typeof x === 'number' ? {} : typeof x === 'string' ? 7 : 'x';
+    if (typeof k === 'number' && typeof x !== 'number' && x !== null) return k === 0 ? '' : 'x';
+    return k;
+  }
+}
+
+// przykłady wywołań z dokumentacji: NazwaApi.metoda(argumenty literalne)
+let docExamples = null;
+function examples(root) {
+  if (docExamples) return docExamples;
+  docExamples = new Map();
+  const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.md')) for (const m of readFileSync(p, 'utf8').matchAll(/\b([A-Z][A-Za-z]+Api(?:\.[a-zA-Z]+)+)\(([^()`]*(?:\[[^\]`]*\][^()`]*)*)\)/g)) { const k = m[1]; if (!docExamples.has(k)) docExamples.set(k, new Set()); docExamples.get(k).add(m[2]); } } };
+  walk(join(root, 'docs'));
+  return docExamples;
+}
+
+// w stronie: lista metod wszystkich okien …Api (do jednego poziomu zagnieżdżenia: CityApi.destruct.simulate)
+function listMethods() {
+  const out = [];
+  for (const name of Object.keys(window).filter((k) => /^[A-Z]\w*Api$/.test(k))) {
+    const api = window[name]; if (!api || typeof api !== 'object') continue;
+    for (const k of Object.keys(api)) {
+      const v = api[k];
+      if (typeof v === 'function') out.push(name + '.' + k);
+      else if (v && typeof v === 'object' && !Array.isArray(v)) for (const k2 of Object.keys(v)) if (typeof v[k2] === 'function') out.push(name + '.' + k + '.' + k2);
+    }
+  }
+  return out;
+}
+
+// w stronie: jedno wywołanie; obietnica — czeka najwyżej ASYNC_MS
+async function callOne({ path, argsSrc, ASYNC }) {
+  const parts = path.split('.'); let self = window, fn = window;
+  for (const p of parts) { self = fn; fn = fn[p]; }
+  let args; try { args = new Function('return [' + argsSrc + ']')(); } catch (e) { return { skip: 'args: ' + e.message }; }
+  try {
+    const r = fn.apply(self, args);
+    if (r && typeof r.then === 'function') {
+      const out = await Promise.race([r.then(() => 'ok', () => 'rejected'), new Promise((ok) => setTimeout(() => ok('timeout'), ASYNC))]);
+      return { async: out };
+    }
+    return { ok: true };
+  } catch (e) { return { threw: String(e && e.message || e).slice(0, 120) }; }
+}
+
+export async function probePage({ browser, base, url, root, timeout = 60000, settle = 1500, log = () => {} }) {
+  const findings = [], ex = examples(root);
+  const add = (rule, msg) => findings.push({ rule, level: 'error', page: url, mode: 'api', msg: String(msg).slice(0, 400) });
+  let ctx, page, errors = [];
+  async function open() {
+    if (ctx) await ctx.close().catch(() => {});
+    ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    page = await ctx.newPage(); errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    await page.goto(base + url, { waitUntil: 'domcontentloaded', timeout });
+    await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout }).catch(() => {});
+    await page.waitForTimeout(settle);
+  }
+  // wywołanie z limitem po stronie Node: pętla bez końca blokuje stronę, evaluate nie wraca
+  async function call(path, argsSrc) {
+    let timer;
+    const hang = new Promise((ok) => { timer = setTimeout(() => ok({ hang: true }), SYNC_MS + ASYNC_MS); });
+    const t0 = Date.now();
+    const r = await Promise.race([page.evaluate(callOne, { path, argsSrc, ASYNC: ASYNC_MS }).catch((e) => ({ dead: e.message.split('\n')[0] })), hang]);
+    clearTimeout(timer);
+    if (r.hang || (r.dead && Date.now() - t0 > SYNC_MS)) return { hang: true };
+    return r;
+  }
+  try { await open(); } catch (e) { return findings; }
+  const methods = await page.evaluate(listMethods);
+  if (!methods.length) { await ctx.close(); return findings; }
+  log(`api  ${url}: ${methods.length} methods`);
+  const GENERIC = ['Infinity', '1e300', '-1', '0', 'NaN', "'__proto__'", "'constructor'", 'null', '{}', '{ constructor: 5, toString: 5, valueOf: 5 }', "'x', Infinity", "'x', { n: Infinity, sec: Infinity }"];
+  const BIG = 'n: Infinity, count: Infinity, sec: Infinity, power: Infinity, density: Infinity, ';   // liczności w obiekcie z przykładu
+  for (const path of methods) {
+    const name = path.split('.').pop();
+    if (SKIP_METHODS.test(name)) continue;
+    const sets = [...GENERIC];
+    for (const src of ex.get(path) || []) {
+      sets.push(src);
+      for (const num of ['Infinity', '1e300', '0', '-1', 'NaN']) { const s = src.replace(/(?<![\w.'"])-?\d+(\.\d+)?(e[+-]?\d+)?(?![\w'"])/g, num); if (s !== src) sets.push(s); }
+      const s2 = src.replace(/'[^']*'/g, "'__proto__'"); if (s2 !== src) sets.push(s2);
+      if (src.includes('{')) sets.push(src.replace('{', '{ ' + BIG));
+    }
+    const before = errors.length;
+    for (const args of sets) {
+      const r = await call(path, args);
+      if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS) / 1000} s — an endless loop or unbounded work`); await open(); break; }
+      if (r.async === 'timeout') { add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
+    }
+    await page.waitForTimeout(400).catch(() => {});
+    if (errors.length > before) { add('api/pageerror', `after ${path}(bad arguments): ${errors[before].slice(0, 200)}`); await open(); }
+  }
+  // zasoby: save → popsuty zapis → load (te same rodzaje zepsucia co ustawienia)
+  for (const name of [...new Set(methods.map((m) => m.split('.')[0]))]) {
+    const has = await page.evaluate((n) => typeof window[n].save === 'function' && typeof window[n].load === 'function', name).catch(() => false);
+    if (!has) continue;
+    const kind = await page.evaluate(async (n) => {
+      const KEY = 'gameLab.assets.v1', before = JSON.parse(localStorage.getItem(KEY) || '{}');
+      try { await window[n].save('qualityProbe'); } catch { return null; }
+      const after = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return Object.keys(after).find((k) => after[k] && after[k].qualityProbe && !(before[k] && before[k].qualityProbe)) || null;
+    }, name).catch(() => null);
+    if (!kind) continue;
+    const data = await page.evaluate((k) => JSON.parse(localStorage.getItem('gameLab.assets.v1'))[k].qualityProbe, kind);
+    for (let v = 0; v < 6; v++) {
+      const bad = mutate(data, v), before = errors.length;
+      await page.evaluate(({ k, bad }) => { const s = JSON.parse(localStorage.getItem('gameLab.assets.v1')); s[k].qualityProbe = bad; localStorage.setItem('gameLab.assets.v1', JSON.stringify(s)); }, { k: kind, bad });
+      const r = await call(name + '.load', "'qualityProbe'");
+      const what = `${name}.load(asset '${kind}', fields broken from #${v})`;
+      if (r.hang) { add('api/hang', `${what} did not return in ${(SYNC_MS + ASYNC_MS) / 1000} s`); await open(); break; }
+      if (r.async === 'timeout') { add('api/no-settle', `${what} promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
+      await page.waitForTimeout(400).catch(() => {});
+      if (errors.length > before) { add('api/pageerror', `after ${what}: ${errors[before].slice(0, 200)}`); await open(); break; }
+    }
+  }
+  await ctx.close().catch(() => {});
+  return findings;
+}

@@ -13,6 +13,7 @@ import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { disposeObject } from '../../render/dispose.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { runMeasure } from '../shared/measure.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const SCENES = [shipScene('blyskawica'), shipScene('orzel'), rigScene, trainScene];
@@ -112,7 +113,7 @@ $('profSave').onclick = () => {
 $('profDel').onclick = () => {
   const name = $('profName').value.trim() || S.profile;
   if (!name || !profiles[name]) { $('profNote').textContent = 'No profile of that name.'; return; }
-  removeAsset('look', name); readLooks(); if (S.profile === name) S.profile = ''; save(); fillProfiles(); markPreset();
+  if (!removeAsset('look', name)) { $('profNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } readLooks(); if (S.profile === name) S.profile = ''; save(); fillProfiles(); markPreset();
   $('profNote').textContent = `Profile “${name}” deleted.`;
 };
 for (const [k, p] of Object.entries(LOOK_PRESETS)) {
@@ -148,16 +149,15 @@ $('copy').onclick = async () => {
 // koszt każdego efektu: czas klatki z efektem i bez niego (średnia z ~40 klatek)
 const frameLog = [];
 const avgMs = async (n = 40) => { const a = frameLog.length; await new Promise((r) => { const w = () => (frameLog.length - a >= n ? r() : requestAnimationFrame(w)); w(); }); return frameLog.slice(-n).reduce((s, x) => s + x, 0) / n; };
-$('measure').onclick = async () => {
-  const btn = $('measure'); btn.disabled = true; $('costs').replaceChildren(el('p', { className: 'note', textContent: 'Measuring…' }));
+$('measure').onclick = () => runMeasure({ button: $('measure'), undo: () => applyLook() }, async () => {
+  $('costs').replaceChildren(el('p', { className: 'note', textContent: 'Measuring…' }));
   const base = await avgMs(), rows = [];
   for (const [label, off] of COSTS) {
     look.set(off, 'A'); const ms = await avgMs(); applyLook();
     rows.push(el('div', { className: 'row' }, el('span', { textContent: label }), el('b', { textContent: (base - ms >= 0 ? '+' : '') + (base - ms).toFixed(2) + ' ms' })));
   }
   $('costs').replaceChildren(el('p', { className: 'note', textContent: `All effects: ${base.toFixed(1)} ms a frame. Each row: what that effect adds.` }), ...rows);
-  btn.disabled = false;
-};
+}).catch((e) => { if (window.LabLog) window.LabLog.add('error', 'measure: ' + e.message); });
 
 /* ---------------- pętla ---------------- */
 const autoRes = new AutoResolution();

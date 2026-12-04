@@ -64,11 +64,48 @@ export function poseCrank(l, a = 0, sl = 0) {
   l.rod.userData.pose(P, sliderPin(l.b).addScaledVector(axisDir(l.b), sl), ax);
 }
 
+// zapis maszyny sprawdzony przed budową (zasób „machine”, scena, Warsztat): znane części, położenie z 3 skończonych liczb,
+// obrót 0–3, numer całkowity bez powtórzeń, parametry z katalogu (zakres suwaka albo pozycja listy — inaczej domyślny),
+// połączenia między istniejącymi częściami; najwyżej 400 części i 800 połączeń. Zły zapis — błąd z opisem.
+//   cleanMachine(data) → { parts, links, rpm, brake }
+export function cleanMachine(data) {
+  if (!data || typeof data !== 'object') throw new Error('machine: not an object');
+  const P = Array.isArray(data.parts) ? data.parts : null, L = data.links == null ? [] : Array.isArray(data.links) ? data.links : null;
+  if (!P || P.length > 400) throw new Error('machine.parts: a list (up to 400)');
+  if (!L || L.length > 800) throw new Error('machine.links: a list (up to 800)');
+  const fin = (v) => typeof v === 'number' && Number.isFinite(v), seen = new Set();
+  const parts = P.map((q, i) => {
+    const def = q && partDef(q.type);
+    if (!def) throw new Error(`machine.parts[${i}]: unknown part "${q && q.type}"`);
+    if (!Array.isArray(q.pos) || q.pos.length !== 3 || !q.pos.every((v) => fin(v) && Math.abs(v) < 50)) throw new Error(`machine.parts[${i}].pos: three numbers`);
+    if (!(Number.isInteger(q.n) && q.n > 0 && q.n < 1e6) || seen.has(q.n)) throw new Error(`machine.parts[${i}].n: a whole number, not repeated`);
+    seen.add(q.n);
+    const rot = q.rot == null ? 0 : q.rot; if (!(Number.isInteger(rot) && rot >= 0 && rot <= 3)) throw new Error(`machine.parts[${i}].rot: 0–3`);
+    const params = {};
+    for (const d of def.params) {
+      const v = q.params && typeof q.params === 'object' && Object.hasOwn(q.params, d.key) ? q.params[d.key] : d.def;
+      const ok = d.type === 'select' ? (d.options || []).some((o) => o[0] === v) : typeof v === typeof d.def && (!fin(d.def) || (fin(v) && (d.min == null || v >= d.min) && (d.max == null || v <= d.max)));
+      params[d.key] = ok ? v : d.def;
+    }
+    return { type: q.type, n: q.n, pos: q.pos.slice(), rot, params };
+  });
+  const ref = (r) => Array.isArray(r) && r.length === 2 && seen.has(r[0]) && typeof r[1] === 'string';
+  const links = L.map((q, i) => {
+    if (!q || !seen.has(q.a) || !seen.has(q.b) || typeof q.kind !== 'string') throw new Error(`machine.links[${i}]: a, b — numbers of parts, kind — text`);
+    const l = { a: q.a, b: q.b, kind: q.kind };
+    if (q.up != null || q.dn != null) { if (!ref(q.up) || !ref(q.dn)) throw new Error(`machine.links[${i}].up/dn: [part number, port]`); l.up = q.up.slice(); l.dn = q.dn.slice(); }
+    return l;
+  });
+  const num = (v, lo, hi) => (fin(v) && v >= lo && v <= hi ? v : undefined);
+  return { parts, links, rpm: num(data.rpm, 0, 6000), brake: num(data.brake, 0, 1e4) };
+}
+
 // maszyna z zapisu Warsztatu jako model; table: z blatem i nogami stołu
-export function buildMachine(data, { table = true } = {}) {
+export function buildMachine(data0, { table = true } = {}) {
   const group = new THREE.Group(), M = MK.materials(), parts = [], links = [];
   if (table) group.add(buildTable(M));
-  for (const q of (data && data.parts) || []) {
+  const data = data0 == null ? { parts: [], links: [] } : cleanMachine(data0);   // bez zapisu — pusty stół
+  for (const q of data.parts) {
     if (!q || !Array.isArray(q.pos)) continue;
     const p = makePart(q.type, q.params, q.n); if (!p) continue;
     p.rot = q.rot || 0; p.pivot.rotation.y = p.rot * Math.PI / 2; p.pivot.position.fromArray(q.pos); group.add(p.pivot); parts.push(p);

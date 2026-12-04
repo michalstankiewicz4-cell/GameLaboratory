@@ -159,18 +159,28 @@ export function encodeElements(els) {
     : e.kind === 'board' ? { k: 'd', species: e.species, t: e.t, w: e.w, L: e.L, rot: e.rot, edge: e.edge, p: e.pos.toArray() }
       : { k: 'f', type: e.type, rot: e.rot, p: e.pos.toArray() }));
 }
-// stawia elementy z listy (nieznane rodzaje pomija); zwraca liczbę postawionych
+// element z zapisu jest poprawny: znany rodzaj, typ ze słownika (własny klucz), liczby skończone, obrót 0–3
+const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), fin = (v) => typeof v === 'number' && Number.isFinite(v);
+const rotOk = (r) => Number.isInteger(r) && r >= 0 && r <= 3, posOk = (p) => Array.isArray(p) && p.length === 3 && p.every((v) => fin(v) && Math.abs(v) < 100);
+export function elementOk(q) {
+  if (!q || typeof q !== 'object') return false;
+  if (q.k === 'b') return own(BK.BRICKS, q.type) && own(BK.FORMATS, q.fmt) && rotOk(q.rot) && [q.i, q.j, q.c].every((v) => Number.isInteger(v) && Math.abs(v) < 1e4);
+  if (q.k === 'd') return own(BK.WOODS, q.species) && posOk(q.p) && rotOk(q.rot) && [q.t, q.w, q.L].every((v) => fin(v) && v > 0 && v < 20);
+  if (q.k === 'f') return own(BK.FLOORS, q.type) && posOk(q.p) && rotOk(q.rot);
+  return false;
+}
+// stawia elementy z listy (niepoprawne pomija — elementOk); zwraca liczbę postawionych
 export function placeElements(B, list) {
   let n = 0;
   for (const q of Array.isArray(list) ? list : []) {
-    if (!q || typeof q !== 'object') continue;
-    if (q.k === 'b' && BK.BRICKS[q.type] && BK.FORMATS[q.fmt]) {
+    if (!elementOk(q)) continue;
+    if (q.k === 'b') {
       const [nx, nz] = B.footprint(q.fmt, q.rot), c = { kind: 'brick', type: q.type, fmt: q.fmt, rot: q.rot, i: q.i, j: q.j, k: q.c, nx, nz, ok: true };
       c.box = B.brickBox(c); if (B.place(c)) n++;
-    } else if (q.k === 'd' && BK.WOODS[q.species] && Array.isArray(q.p)) {
+    } else if (q.k === 'd') {
       const dims = q.edge ? [q.L, q.w, q.t] : [q.L, q.t, q.w], sx = q.rot % 2 ? dims[2] : dims[0], sz = q.rot % 2 ? dims[0] : dims[2], p = new THREE.Vector3().fromArray(q.p);
       if (B.place({ kind: 'board', species: q.species, t: q.t, w: q.w, L: q.L, rot: q.rot, edge: q.edge, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, p.y - dims[1] / 2, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, p.y + dims[1] / 2, p.z + sz / 2)) })) n++;
-    } else if (q.k === 'f' && BK.FLOORS[q.type] && Array.isArray(q.p)) {
+    } else if (q.k === 'f') {
       const F = BK.FLOORS[q.type], p = new THREE.Vector3().fromArray(q.p), sx = q.rot % 2 ? F.W : F.L, sz = q.rot % 2 ? F.L : F.W;
       if (B.place({ kind: 'floor', type: q.type, rot: q.rot, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, 0, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, F.t, p.z + sz / 2)) })) n++;
     }

@@ -88,7 +88,7 @@ $('rec').onclick = () => {
 
 /* ---------------- zapis i opis ---------------- */
 $('save').onclick = () => { const n = $('name').value.trim(); if (!n) { status('Give the voice a name first.'); return; } if (!saveAsset('voice', n, { ...voice, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.src = 'asset:' + n; save(); fillPresets(); status(`Saved: ${n} (asset "voice").`); };
-$('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready voice cannot be deleted.'); return; } removeAsset('voice', L.src.slice(6)); L.src = 'preset:villager'; save(); fillPresets(); $('preset').onchange(); };
+$('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready voice cannot be deleted.'); return; } if (!removeAsset('voice', L.src.slice(6))) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } L.src = 'preset:villager'; save(); fillPresets(); $('preset').onchange(); };
 onAssetsChange(fillPresets);
 $('jsonApply').onclick = () => { try { voice = normalizeVoice(JSON.parse($('jsonText').value)); L.voice = voice; L.src = ''; save(); show(); fillPresets(); $('jsonMsg').textContent = 'Applied.'; } catch (e) { $('jsonMsg').textContent = 'Not applied: ' + e.message; } };
 $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(voice, null, 1)); $('jsonMsg').textContent = 'Copied.'; } catch { $('jsonMsg').textContent = 'Copy it from the box.'; } };

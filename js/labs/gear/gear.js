@@ -5,7 +5,7 @@
 // light switched on only while looking through the device (the eye does not see infrared).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { buildCave, setRock, ROCKS } from '../../models/caves/cavekit.js';
-import { ITEMS, makeItem } from '../../models/gear/gearkit.js';
+import { ITEMS, makeItem, cleanTune } from '../../models/gear/gearkit.js';
 import { VisionPass } from '../../render/vision.js';
 import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
@@ -48,7 +48,7 @@ function buildPlace() {
 
 /* ---------------- the item ---------------- */
 let item = null;
-function tuneOf(id) { const d = ITEMS[id]; return { power: d.power, angle: d.angle || 30, kelvin: d.kelvin || 4000, charge: 1, ...(S.tune[id] || {}) }; }
+function tuneOf(id) { const d = ITEMS[id]; return { power: d.power, angle: d.angle || 30, kelvin: d.kelvin || 4000, charge: 1, ...cleanTune(S.tune[id]) }; }   // zapisane strojenie w zakresie suwaków (GearKit.TUNE)
 function equip(id) {
   if (item) { camera.remove(item.group); item.dispose(); }
   S.item = id; item = makeItem(id, tuneOf(id)); item.drain = S.drain; item.timeScale = 60; camera.add(item.group);

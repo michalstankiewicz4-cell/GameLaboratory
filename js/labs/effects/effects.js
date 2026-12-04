@@ -169,7 +169,7 @@ function loadFx(n) {
   save(); showAll(); remake(); demo(L.kind); return a;
 }
 $('saveFx').onclick = () => { try { status(`Saved: ${saveFx($('saveName').value)} (asset "effect").`); } catch (e) { status(e.message); } };
-$('delFx').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved effect first.'); return; } removeAsset('effect', n); if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
+$('delFx').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved effect first.'); return; } if (!removeAsset('effect', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (n) { loadFx(n); status(`Loaded: ${n}.`); } };
 onAssetsChange(fillSaved);
 
@@ -180,7 +180,7 @@ window.EffectsApi = {
   find: (...badges) => Object.keys(FX_KINDS).filter((k) => badges.every((b) => FX_KINDS[k].badges.includes(b))),   // efekty z tymi odznakami
   play: (kind, opts) => (opts ? fx.play(kind, opts) : demo(kind)),
   get: (kind = L.kind) => clone(L.values[kind]),
-  set: (kind, values) => { if (!FX_KINDS[kind]) throw new Error(`unknown effect "${kind}"`); const bad = Object.entries(values || {}).filter(([k, v]) => !(k in FX_DEFAULTS[kind]) || !fxOk(k, FX_DEFAULTS[kind][k], v)).map(([k]) => k);
+  set: (kind, values) => { if (typeof kind !== 'string' || !Object.hasOwn(FX_KINDS, kind)) throw new Error(`unknown effect "${kind}"`); const bad = Object.entries(values || {}).filter(([k, v]) => !Object.hasOwn(FX_DEFAULTS[kind], k) || !fxOk(k, FX_DEFAULTS[kind][k], v)).map(([k]) => k);
     if (bad.length) throw new Error(`effect "${kind}": unknown or out of range — ${bad.join(', ')} (numbers 0 … 4 × default, colours 0 … 0xffffff)`);   // nic nie zmienia
     for (const [k, v] of Object.entries(values || {})) L.values[kind][k] = clone(v); L.kind = kind; save(); showAll(); remake(); return clone(L.values[kind]); },   // tylko znane pola efektu, w granicach suwaków (inaczej błąd i bez zmian)
   scale: (s) => { if (s != null) { L.scale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Number.isFinite(+s) ? +s : 1)); save(); showAll(); remake(); } return L.scale; },

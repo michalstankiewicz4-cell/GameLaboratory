@@ -9,7 +9,7 @@ import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
-import { loadState, rangeChoices } from '../shared/saved.js';
+import { loadState, rangeChoices, pick } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +17,8 @@ const el = (tag, props = {}) => Object.assign(document.createElement(tag), props
 const KEY = 'gameLab.caves.v1';
 // zapisane ustawienia: tylko znane klucze, swojego typu i w zakresach suwaków (js/labs/shared/saved.js)
 const DEF = { ...CAVE_DEFAULTS, view: 'inside', torch: true, torchPow: 1.4, torchAng: 26, lamp: false, lampPow: 1, ambient: 0.06, exposure: 1.2, savedAs: '' };
-const S = loadState(KEY, DEF, { ...rangeChoices(Object.keys(DEF)), rock: Object.keys(ROCKS), seed: (v) => Number.isInteger(v) && v >= 1, view: ['inside', 'overview'] });
+const CHOICES = { ...rangeChoices(Object.keys(DEF)), rock: Object.keys(ROCKS), seed: (v) => Number.isInteger(v) && v >= 1, view: ['inside', 'overview'] };
+const S = loadState(KEY, DEF, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 /* ---------------- renderer, camera, light ---------------- */
@@ -120,15 +121,18 @@ function showControls() {
 }
 // a saved cave in place: the controls, the cave and the light from the loaded values (the camera stays)
 function loadCave(n) {
-  const a = getAsset('cave', n); if (!a) throw new Error(`no saved cave "${n}"`);
-  for (const k of CAVE_KEYS) if (a[k] != null) S[k] = a[k];
-  if (!ROCKS[S.rock]) S.rock = CAVE_DEFAULTS.rock;
+  const a = getAsset('cave', n); if (!a || typeof a !== 'object') throw new Error(`no saved cave "${n}"`);
+  // tylko poprawne pola (typ, zakres suwaka, znana skała) — zły zapis nie zmienia jaskini ani stanu
+  const next = Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])), only = Object.fromEntries(CAVE_KEYS.filter((k) => Object.hasOwn(a, k)).map((k) => [k, a[k]]));
+  const bad = pick(next, CAVE_DEFAULTS, only, CHOICES);
+  if (bad.length) throw new Error(`saved cave "${n}" has bad fields: ${bad.join(', ')}`);
+  Object.assign(S, next);
   S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; rebuild(); applyLight();
 }
 $('saveName').value = S.savedAs || '';
 $('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCave($('saveName').value)} (asset "cave").`; } catch (e) { $('status').textContent = e.message; } };
-$('delCave').onclick = () => { const n = $('savedSel').value; if (!n) { $('status').textContent = 'Pick a saved cave first.'; return; } removeAsset('cave', n); if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); $('status').textContent = `Deleted: ${n}.`; };
-$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadCave(n); };
+$('delCave').onclick = () => { const n = $('savedSel').value; if (!n) { $('status').textContent = 'Pick a saved cave first.'; return; } if (!removeAsset('cave', n)) { $('status').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); $('status').textContent = `Deleted: ${n}.`; };
+$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) try { loadCave(n); } catch (e) { $('status').textContent = e.message; } };
 onAssetsChange(fillSaved); fillSaved();
 // for AI: CaveApi.save(name) — the "cave" asset; load(name) (rebuilds the cave in place), saved(), get()
 window.CaveApi = { save: (n) => ({ saved: saveCave(n) }), load: (n) => loadCave(n), saved: () => listAssets('cave'), get: () => Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])) };

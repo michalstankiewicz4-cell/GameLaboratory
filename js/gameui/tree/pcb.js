@@ -42,7 +42,7 @@ export const ICONS = {
 };
 const iconCache = {};
 function iconNodes(key) {   // znaczniki ikony → elementy SVG (DOMParser, bez innerHTML)
-  if (!ICONS[key]) return [];
+  if (typeof key !== 'string' || !Object.hasOwn(ICONS, key)) return [];
   if (!iconCache[key]) iconCache[key] = new DOMParser().parseFromString(`<svg xmlns="${NS}">${ICONS[key]}</svg>`, 'image/svg+xml').documentElement;
   return [...iconCache[key].childNodes].map((c) => c.cloneNode(true));
 }

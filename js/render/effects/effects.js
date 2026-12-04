@@ -25,6 +25,8 @@ import { createSwarmEffects, SWARM_DEFAULTS, SWARM_KINDS } from './swarm-fx.js';
 import { DamageFx, DAMAGE_DEFAULTS } from './damage.js';
 import { LandFx, LAND_DEFAULTS } from './land.js';
 import { QUALITY, fxCount } from '../quality.js';
+// liczba cząstek zdarzenia: skończona, 1–2000 (zły argument API — wartość z ustawień); pętle emisji zawsze się kończą
+const count = (n, def) => { n = Math.round(+n); return Number.isFinite(n) && n >= 1 ? Math.min(2000, n) : def; };
 
 export const STEP = 1 / 60;
 // pola liczby cząstek w ustawieniach efektów (gęstość efektów — QUALITY.fx)
@@ -110,11 +112,11 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
         case 'zap': { const pts = o.path || []; if (pts.length < 2) return false; fx.zap.add(chain(pts), pts.map((_, i) => i), (Math.random() * 1e9) | 0); return true; }
         case 'hole': fx.hole.add(v(o.at)); return true;
         case 'smoke': fx.smokes.push({ at: v(o.at), dir: o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 1, 0), age: 0, frames: o.frames || S.smoke.frames }); return true;
-        case 'sparks': fx.damage.sparks(v(o.at), o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 1, 0), Math.round(o.n || S.sparks.n)); return true;
+        case 'sparks': fx.damage.sparks(v(o.at), o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 1, 0), count(o.n, S.sparks.n)); return true;
         case 'smokeLand': { const p = (q, d) => (q ? (q.isVector3 ? q.toArray() : q) : d);
           fx.landSmokes.push({ at: p(o.at, [0, 0, 0]), vel: p(o.vel, [0, 0, 0]), load: o.load ?? 0.5, age: 0, frames: o.frames || S.smokeLand.frames, acc: 0 }); return true; }
         case 'sparksLand': { const p = (q, d) => (q ? (q.isVector3 ? q.toArray() : q) : d), at = p(o.at, [0, 0, 0]), vel = p(o.vel, [0, 0, 0]);
-          for (let j = 0, n = Math.round(o.n || S.sparksLand.n); j < n; j++) fx.land.sparks(at, vel, o.ground ?? -Infinity); return true; }
+          for (let j = 0, n = count(o.n, S.sparksLand.n); j < n; j++) fx.land.sparks(at, vel, o.ground ?? -Infinity); return true; }
         case 'explosion': fx.damage.blast(v(o.at), o.radius != null ? o.radius / scale : S.explosion.radius); return true;
         case 'scorch': case 'ember': {   // znak na powierzchni: kotwica w `at`, +z wzdłuż `dir` (normalna powierzchni)
           const a = new THREE.Object3D(); a.position.copy(v(o.at)); a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 0, 1)); root.add(a);

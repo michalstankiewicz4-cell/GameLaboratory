@@ -81,7 +81,7 @@ export function sanitize(s) {
 function extra(s) {
   const out = {};
   if (s && typeof s === 'object') for (const [k, v] of Object.entries(s)) {
-    if (k in DEFAULTS || !/^[A-Za-z][\w]{0,31}$/.test(k)) continue;
+    if (Object.hasOwn(DEFAULTS, k) || !/^[A-Za-z][\w]{0,31}$/.test(k)) continue;
     if (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 64)) out[k] = v;
   }
   return out;

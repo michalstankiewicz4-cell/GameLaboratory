@@ -62,7 +62,7 @@ jobs:
           restore-keys: quality-history-${{ matrix.shard }}-
       # exit 1 — errors, 2 — the check could not cover its whole range (both fail the job)
       - name: Quality check
-        run: node tools/quality.mjs --jobs=2 --timeout=150000 --shard=${{ matrix.shard }}/4
+        run: node tools/quality.mjs --modes=clean,values,json,mutate --jobs=2 --timeout=150000 --shard=${{ matrix.shard }}/4
       - name: Save quality history
         if: always()
         uses: actions/cache/save@v4
@@ -74,5 +74,33 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: quality-report-${{ matrix.shard }}
+          path: tools/out/quality/
+          if-no-files-found: ignore
+
+  # próby okien …Api złymi argumentami i popsutymi zasobami (tools/quality/probe.mjs) — długie (laboratorium chemii:
+  # kilka minut lokalnie), więc osobno, w 8 częściach, każda strona pojedynczo
+  quality-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: API probes
+        run: node tools/quality.mjs --browser --modes=clean,api --jobs=1 --timeout=150000 --shard=${{ matrix.shard }}/8 --no-history
+      - name: Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-api-report-${{ matrix.shard }}
           path: tools/out/quality/
           if-no-files-found: ignore

@@ -1734,3 +1734,61 @@ Właściciel poprosił o przegląd, czy projekt jest optymalny, i o wszystkie po
 - **Odłożone (właściciel):**
   - WebGPU — później, jeśli będzie warto;
   - fasady miasta i teren w wątku — do rozważenia.
+
+## Odpowiedź na świeży przegląd GPT (2026-12-04) — sprawdzenie, poprawki, doktor kodu (0.160.0)
+
+Każdy punkt sprawdzony w kodzie, a rodziny także w przeglądarce nowymi próbami kontroli jakości (tryby `mutate`
+i `api`, `tools/quality/probe.mjs`). **Wszystkie opisane problemy są prawdziwe**; żaden nie okazał się fałszywym alarmem.
+Zgodnie z poleceniem właściciela reguły i próby dostały tylko rodziny, które się powtarzają — jednorazowe błędy są
+poprawione bez reguły.
+
+| Rodzina (powtarza się) | Punkty | Poprawka | Doktor kodu |
+|---|---|---|---|
+| Pętla bez końca / zadanie bez końca po złym argumencie API | 8, 14, 15, 16, 18, 19, 20, 22, 40 (+ `BuildingApi.wait`) | granice i skończoność w API i w kitach (pętla ma limit także bez warstwy API) | `api/hang`, `api/no-settle` (próby złymi argumentami i z przykładów w `docs/`) |
+| Zasób albo zapis ustawień bez sprawdzenia przed zmianą stanu | 2/36, 5, 7, 11, 13, 28, 30, 38, 41, 42 (+ miasto, przedmioty, skały, rośliny, chemia, efekty lądowe, Pixel Studio, drzewka) | sprawdzenie przed czyszczeniem (`cleanMachine`, `elementOk`, `pick`, `mergeKnown` + `domLimit`), kit też pilnuje swoich liczb | `mutate` (własny zapis strony z popsutymi polami) i zasób `save → popsuty → load` w `api` |
+| Klucze prototypu przechodzą walidację | 17, 23, 26 (+ `pick` we wspólnym `saved.js`, wybory `(v) => !!T[v]` w 4 laboratoriach, SfxKit, drzewka, cykl pogody, MusicKit — scalanie zapisu zmieniało `Object.prototype`) | `Object.hasOwn`, `ownKey()` | reguła `js/proto-in` + argumenty `'__proto__'`, `'constructor'` w próbach |
+| Wynik usuwania zasobu ignorowany | 37 (21 miejsc) | `removeAsset()` zwraca wynik, każde wywołanie go sprawdza | reguła `assets/save-result` objęła `removeAsset` |
+| Pomiar bez sprzątania i bez zamrożenia okien | 4, 31, 32, 33, 39 | wspólny `runMeasure()` (`js/labs/shared/measure.js`) | reguła `labs/measure-cleanup` |
+| Projekt tylko w JavaScript | narzędzia obrazów | `tools/img/build-*.mjs`, Python usunięty | reguła `repo/js-only` |
+
+Poprawione bez reguły (jednorazowe albo nie do sprawdzenia automatem bez fałszywych alarmów):
+- **1** układ planetarny: istniejące ciała, odległość księżyca, nowy układ budowany przed podmianą.
+- **3, 12, 29** API zgłasza niepowodzenie: `MaterialApi.make` (czeka na swoją budowę), `CityApi.make`, `ArtApi.render`,
+  `ChemApi.reagent` → `false`, `G.place()` → `{ ok: false, why: 'storage' }`. Fałszywego sukcesu próby nie wykryją
+  same — reguły nie ma.
+- **6, 9, 10** wartości `ChemApi` / `MechanicsApi` (PID, prędkość, objętość) — sprawdzane.
+- **21** licznik powtórzeń w laboratorium efektów dźwięku.
+- **24** obrys CityKit: najwyżej 2000 punktów, 50 dziedzińców, ±2000 m.
+- **25, 27, 34, 35** pamięć: liczenie użytkowników kafelków i materiałów CityKit (budynek z mapy oddaje je przy swoim
+  `dispose`), kopie materiałów pokoju z kafelkami (własna mapa odbić), wspólny materiał niebieskich stanowisk,
+  geometrie wariantów roślin zwalniane z atlasem. Wycieki to rodzina, ale bez wspólnego wyzwalacza przebudowy nie ma
+  pewnej reguły automatu.
+- **BaseKit** — `docs/labs/buildings.md`, link w katalogu i mapie dokumentacji.
+
+Próby znalazły też to, czego przegląd nie opisał: **ekspertyza w laboratorium sztuki się nie wczytywała** (skrypt
+klasyczny `exam/util.js` z instrukcją `import` po przeniesieniu generatorów do `js/core/rng.js`) — poprawione
+(`window.GameLabRng`); zapisany pokaz chemii spoza listy (`D.setup is not a function`); ikona i id węzła drzewka
+`__proto__`; `ChemApi.stirrer` i położenia z `NaN`.
+
+Do decyzji właściciela (propozycja, bez zmiany): **kod wyjścia `doctor.mjs --scene`** — dziś kolizje modeli to tylko
+ostrzeżenie (kod 0). Propozycja: zostawić, a dodać `--strict`, w którym ostrzeżenie daje kod 1.
+
+## Metryki kodu — zrobione (2026-12-03, 0.147.0)
+
+Z propozycji „doktora JS” z analizy przeglądu (2026-12-02) powstały dwa narzędzia: kontrola jakości
+(`tools/quality.mjs` — reguły z dawnych błędów, przeglądarka, od 0.160.0 także próby API i popsuty zapis) oraz
+**metryki kodu** `tools/metrics.mjs` (opis: `docs/tools/metrics.md`). Metryki są **informacyjne** (właściciel): nie
+oceniają, nie psują przebiegu i nie stoją w CI — pokazują, gdzie przeglądać najpierw. Działają dla GameLaboratory i dla
+gry zbudowanej na silniku (dowolny folder z JavaScriptem), bez zależności, ok. 2 s.
+
+- Mierzą: rozmiar (wiersze kodu, komentarzy, pustych), złożoność cyklomatyczną, długość, zagnieżdżenie i parametry
+  funkcji, fan-in i fan-out plików (importy i `<script src>`), powtórzenia (6 kolejnych znaczących wierszy w kilku
+  miejscach), zmiany z gita (churn) i hotspoty (zmiany × złożoność).
+- Uruchomienie: `node tools/metrics.mjs [folder] [--skip=…] [--since="3 months ago"] [--top=20]`; raport
+  `tools/out/metrics/report.md` i `report.json`.
+- Stan z 2026-12-04: 841 plików (729 JS), 9711 funkcji, mediana złożoności 2, 357 funkcji powyżej 15, 0,5 % powtórzeń.
+  Najbardziej złożone: `examine` w doktorze modeli (179), `checkScene` w doktorze sceny (145), `scatterArea`
+  w roślinności (134). Hotspoty: `js/scene/api.js`, `js/labs/chemistry/chemistry.js`, `ui/shell/menubar.js`,
+  `js/scene/behaviors.js`, `js/engine/play.js`.
+- **Dla kolejnych przeglądów:** hotspoty i najbardziej złożone funkcje to dobre miejsca na start — tam błędy
+  statystycznie zdarzają się najczęściej.

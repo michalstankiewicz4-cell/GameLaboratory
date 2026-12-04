@@ -15,5 +15,5 @@ window.LabPL.add({
   "These settings as data (JSON), for MusicKit": "Te ustawienia jako dane (JSON), dla MusicKit", "Name of the music asset": "Nazwa zasobu muzyki",
   "These settings as the named asset “music”: the scene editor plays it in ▶ Play (environment: Music)": "Te ustawienia jako zasób z nazwą „music”: edytor sceny gra go w ▶ Graj (środowisko: Muzyka)",
   "Saved music: load it": "Zapisana muzyka: wczytaj", "The chosen song's notes as a .mid file: open it in any music program and give it real instruments": "Nuty wybranej piosenki jako plik .mid: otwórz w dowolnym programie muzycznym i daj im prawdziwe instrumenty",
-  "PRESS PLAY": "NACIŚNIJ GRAJ", "One line per announcement": "Jedna linia na komunikat", "the music is made live, here, from code": "muzyka powstaje na żywo, tutaj, z kodu",
+  "This saved music is damaged.": "Ta zapisana muzyka jest uszkodzona.", "PRESS PLAY": "NACIŚNIJ GRAJ", "One line per announcement": "Jedna linia na komunikat", "the music is made live, here, from code": "muzyka powstaje na żywo, tutaj, z kodu",
 });

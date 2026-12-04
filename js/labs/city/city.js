@@ -9,6 +9,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
+import { pick } from '../shared/saved.js';
 import { PRESETS as MAT_PRESETS, normalize as matNormalize } from '../../render/materials/matkit.js';
 import { TYPES, TYPE_IDS, WINDOW_STYLES, GROUND_KINDS, ROOF_TYPES, FOOTPRINTS, normalizeSpec, build, setNight, setPom, clearBakes, facadeKey, LANDMARK_IDS, landmarkInfo, landmarkStyle, OSM_SOURCE } from '../../models/city/citykit.js';
 import { cleanPolygon } from '../../models/city/footprint.js';
@@ -24,14 +25,17 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 
 const KEY = 'gameLab.city.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const L = { src: 'type:tenement', spec: null, mode: 'auto', ppm: 64, pom: true, lodAt: 0, weather: 'fair', time: 15.5, labMode: 'building', ...(saved || {}) };
+// zapis: tylko znane pola w dobrych typach i zakresach (zły zapis — domyślne; js/labs/shared/saved.js)
+const L_DEF = { src: 'type:tenement', spec: null, mode: 'auto', ppm: 64, pom: true, lodAt: 0, weather: 'fair', time: 15.5, labMode: 'building' };
+const L = { ...L_DEF };
+pick(L, L_DEF, saved && typeof saved === 'object' ? saved : {}, { src: (v) => /^(type|asset|osm):/.test(v), mode: ['auto', 'near', 'far'], ppm: [32, 64, 128], lodAt: (v) => v === 0 || (v >= 20 && v <= 600), weather: Object.keys(WEATHER), time: (v) => v >= 0 && v <= 24, labMode: ['building', 'destruct'] });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
 // budynek z mapy (OpenStreetMap): bryła z danych, wygląd — styl budynku (landmarks.js), zmieniany w oknach Fasada i Parter
 function landmarkSpec(id) { return normalizeSpec({ ...landmarkStyle(id), landmark: id }); }
-let spec = normalizeSpec(L.spec || { type: 'tenement' });
+let spec; try { spec = normalizeSpec(L.spec || { type: 'tenement' }); } catch { spec = normalizeSpec({ type: 'tenement' }); }   // zapis z niepoprawnym obrysem — kamienica
 { const P = new URLSearchParams(location.search), q = P.get('type'), m = P.get('landmark');   // „Otwórz w laboratorium” z edytora sceny
-  if (q && TYPES[q]) { spec = normalizeSpec({ type: q }); L.src = 'type:' + q; L.lodAt = 0; }
+  if (q && Object.hasOwn(TYPES, q)) { spec = normalizeSpec({ type: q }); L.src = 'type:' + q; L.lodAt = 0; }
   if (m && LANDMARK_IDS.includes(m)) { spec = landmarkSpec(m); L.src = 'osm:' + m; L.lodAt = 0; } }
 
 /* ---------------- scena ---------------- */
@@ -49,14 +53,14 @@ stage.setSurface('land', 0);
 let near = null, far = null, shown = null, lastFacade = '', radius = 20, center = new THREE.Vector3();
 // przebudowa w toku: kolejne żądanie czeka (again), a jego obietnica kończy się dopiero po przebudowie najnowszej
 // specyfikacji (CityApi.make czyta wtedy statystyki tego, o co prosił)
-let busy = false, again = false, waiting = [];
+let busy = false, again = false, waiting = [], buildErr = null;   // buildErr — błąd ostatniej przebudowy (CityApi.make go zgłasza)
 function dropBuilds() {
   for (const b of [near, far]) if (b) { scene.remove(b.group); b.dispose(); }
   near = far = shown = null;
 }
 async function rebuild() {
   if (busy) { again = true; return new Promise((r) => waiting.push(r)); }
-  busy = true;
+  busy = true; buildErr = null;
   try {
     const fk = facadeKey(spec) + '|' + L.ppm;
     const work = async () => {
@@ -76,7 +80,7 @@ async function rebuild() {
     showStats(); drawMaps(); if (L.labMode !== 'destruct') pickShown(true);
     $('jsonText').value = JSON.stringify(spec, null, 1);
     L.spec = spec; save();
-  } catch (e) { status('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); }
+  } catch (e) { buildErr = e; status('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); }
   busy = false;
   if (again) { again = false; return rebuild(); }
   const done = waiting; waiting = []; done.forEach((r) => r());
@@ -223,7 +227,7 @@ $('shape').onchange = () => {
 };
 $('type').onchange = () => {
   const v = $('type').value; L.src = v;
-  spec = normalizeSpec(v.startsWith('asset:') ? getAsset('building', v.slice(6)) || { type: 'tenement' } : v.startsWith('osm:') ? landmarkSpec(v.slice(4)) : { type: v.slice(5) });
+  try { spec = normalizeSpec(v.startsWith('asset:') ? getAsset('building', v.slice(6)) || { type: 'tenement' } : v.startsWith('osm:') ? landmarkSpec(v.slice(4)) : { type: v.slice(5) }); } catch (e) { status('Not loaded: ' + e.message); return; }
   L.lodAt = 0; show(); rebuild().then(() => aimCam('corner'));
 };
 $('wallMat').onchange = () => {
@@ -241,7 +245,7 @@ $('save').onclick = () => {
   const n = $('name').value.trim(); if (!n) { status('Give the building a name first.'); return; }
   if (!saveAsset('building', n, { ...spec, label: n })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } L.src = 'asset:' + n; save(); fill(); $('type').value = L.src; status(`Saved: ${n} (asset "building").`);
 };
-$('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready building cannot be deleted.'); return; } removeAsset('building', L.src.slice(6)); L.src = 'type:' + spec.type; fill(); $('type').value = L.src; };
+$('del').onclick = () => { if (!L.src.startsWith('asset:')) { status('A ready building cannot be deleted.'); return; } if (!removeAsset('building', L.src.slice(6))) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } L.src = 'type:' + spec.type; fill(); $('type').value = L.src; };
 $('jsonApply').onclick = () => { try { spec = normalizeSpec(JSON.parse($('jsonText').value)); show(); rebuild(); $('jsonMsg').textContent = 'Applied.'; } catch (e) { $('jsonMsg').textContent = 'Not applied: ' + e.message; } };
 $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(spec, null, 1)); $('jsonMsg').textContent = 'Copied.'; } catch { $('jsonMsg').textContent = 'Copy it from the box.'; } };
 onAssetsChange(() => { const v = $('type').value; fill(); $('type').value = v; show(); });
@@ -341,7 +345,7 @@ addEventListener('keydown', (e) => {
 // CityApi: make(opis) — zbuduj (zwraca opis po sprawdzeniu); spec — obecny opis; types — rodzaje; footprints — obrysy;
 // info — liczby budynku; save(nazwa) — zasób „building”; night(0…1) — pora: noc, okna świecą
 window.CityApi = {
-  make: async (d) => { spec = normalizeSpec(d && d.landmark && LANDMARK_IDS.includes(d.landmark) ? { ...landmarkStyle(d.landmark), ...d } : d); L.src = spec.landmark ? 'osm:' + spec.landmark : 'type:' + spec.type; $('type').value = L.src; L.lodAt = 0; show(); await rebuild(); aimCam('corner'); return JSON.parse(JSON.stringify(spec)); },
+  make: async (d) => { spec = normalizeSpec(d && d.landmark && LANDMARK_IDS.includes(d.landmark) ? { ...landmarkStyle(d.landmark), ...d } : d); L.src = spec.landmark ? 'osm:' + spec.landmark : 'type:' + spec.type; $('type').value = L.src; L.lodAt = 0; show(); await rebuild(); if (buildErr) throw buildErr; aimCam('corner'); return JSON.parse(JSON.stringify(spec)); },   // błąd budowy — odrzucona obietnica
   get spec() { return JSON.parse(JSON.stringify(spec)); },
   types: Object.fromEntries(TYPE_IDS.map((k) => [k, TYPES[k].label])),
   landmarks: Object.fromEntries(LANDMARK_IDS.map((k) => [k, landmarkInfo(k).name])),

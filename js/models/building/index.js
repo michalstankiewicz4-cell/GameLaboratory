@@ -5,4 +5,4 @@
 export * from './materials.js';
 export * from './elements.js';
 export { createFinish } from './finish.js';
-export { createBuilder, encodeElements, placeElements, exampleWall, buildMasonry } from './builder.js';
+export { createBuilder, encodeElements, placeElements, elementOk, exampleWall, buildMasonry } from './builder.js';

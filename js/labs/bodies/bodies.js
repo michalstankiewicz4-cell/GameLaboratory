@@ -366,6 +366,6 @@ $("skyLoad").addEventListener("click", () => {
   Object.assign(state.values, a); current.setValues(a); buildParamSliders(); queueMeasure();
   $("skyName").value = n; $("skyNote").textContent = `Loaded "${n}".`;
 });
-$("skyDel").addEventListener("click", () => { const n = $("skyList").value; if (!n) return; removeAsset("sky", n); fillSkies(); $("skyNote").textContent = `Deleted "${n}".`; });
+$("skyDel").addEventListener("click", () => { const n = $("skyList").value; if (!n) return; if (!removeAsset("sky", n)) { $("skyNote").textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillSkies(); $("skyNote").textContent = `Deleted "${n}".`; });
 fillSkies(); onAssetsChange(() => fillSkies($("skyList").value));
 })();

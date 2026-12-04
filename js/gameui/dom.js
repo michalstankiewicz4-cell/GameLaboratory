@@ -27,15 +27,19 @@ export function btn(text, onClick, cls = '') {
   return b;
 }
 
-// wartość ze stanu gry po ścieżce ('ship.hp', 'ammo.0'); liczba podana wprost zostaje liczbą
+// ścieżka do stanu: segmenty bez __proto__ / constructor / prototype (definicja UI z pliku nie dosięgnie prototypów)
+export const BAD_SEGMENT = new Set(['__proto__', 'constructor', 'prototype']);
+export const safePath = (path) => typeof path === 'string' && path !== '' && path.split('.').every((k) => k !== '' && !BAD_SEGMENT.has(k));
+// wartość ze stanu gry po ścieżce ('ship.hp', 'ammo.0'); liczba podana wprost zostaje liczbą; tylko własne pola
 export function pick(state, path) {
   if (typeof path === 'number') return path;
-  if (path == null || path === '') return undefined;
-  return String(path).split('.').reduce((o, k) => (o == null ? undefined : o[k]), state);
+  if (path == null || path === '' || !safePath(String(path))) return undefined;
+  return String(path).split('.').reduce((o, k) => (o == null || typeof o !== 'object' || !Object.hasOwn(o, k) ? undefined : o[k]), state);
 }
 
 // stan z nową wartością po ścieżce (kopie po drodze, reszta bez zmian): place(S, 'ship.hp', 5)
 export function place(state, path, value) {
+  if (!safePath(String(path))) return { ...(state || {}) };
   const keys = String(path).split('.'), out = { ...(state || {}) };
   let o = out;
   keys.slice(0, -1).forEach((k) => { o[k] = Array.isArray(o[k]) ? [...o[k]] : { ...(o[k] || {}) }; o = o[k]; });
