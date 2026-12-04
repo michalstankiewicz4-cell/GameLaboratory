@@ -1434,10 +1434,14 @@ Przegląd statyczny aktualnego `main`; kodu aplikacji nie zmieniałem i nie uruc
 
 4. **Pomiar wydajności nie gwarantuje sprzątania po wyjątku** — [`water.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/water/water.js#L441), [`look.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/look/look.js#L309), [`filters.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/filters.js#L151). Procedury wyłączają przycisk pomiaru i zmieniają ustawienia, ale przy wyjątku nie gwarantują odtworzenia stanu ani ponownego włączenia przycisku. **Zapobieganie:** objąć cały pomiar blokiem `try/finally`, przywracać ustawienia i stan przycisku w `finally`, a dla każdej próby zapewnić cofnięcie zmian także wtedy, gdy sama próba pomiarowa zawiedzie.
 
+### Import maszyny w Warsztacie mechaniki
+
+5. **Niepoprawny zapis maszyny może wyczyścić stanowisko** — [`workshop.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/workshop/workshop.js#L211). `loadAs()` przekazuje zasób do `load()`, która najpierw wywołuje `clear(false)`, a dopiero potem iteruje po częściach i odwołaniach. Nie ma walidacji schematu ani budowy tymczasowej; np. część bez tablicy `pos` może spowodować wyjątek w `fromArray()` już po usunięciu poprzedniej maszyny. **Zapobieganie:** sprawdzać typy, kompletność i zakresy części, pozycji, obrotów, połączeń oraz identyfikatorów przed zmianą stanu; zbudować nowy układ osobno i podmienić aktywny dopiero po powodzeniu.
+
 ### Uwaga o kodzie wyjścia doktora sceny
 
 [`doctor.mjs --scene`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/doctor.mjs#L58) wypisuje wykryte kolizje modeli, lecz kod zakończenia zależy tylko od błędów strony. Samo ostrzeżenie o kolizji kończy się kodem `0`. Doktor modeli klasyfikuje `clash` jako ostrzeżenie, więc może to być zamierzona semantyka. Warto ustalić, czy ostrzeżenia mają pozostać informacyjne, czy tryb powinien oferować wariant ścisły z kodem niezerowym.
 
 ### Zakres i częstość
 
-W tym przebiegu powtarzają się dwie rodziny: ukrywanie niepowodzeń API (3 laboratoria) i brak gwarantowanego przywrócenia ustawień pomiarowych (3 laboratoria). Walidacja zasobów dotyczy co najmniej dwóch konkretnych ścieżek (jaskinie i układy). Uwaga o kodzie wyjścia dotyczy jednego trybu doktora i wymaga decyzji o semantyce ostrzeżeń. Są to liczby miejsc zauważonych w tym przeglądzie, a nie statystyka historycznych awarii.
+W tym przebiegu powtarzają się dwie rodziny: ukrywanie niepowodzeń API (3 laboratoria) i brak gwarantowanego przywrócenia ustawień pomiarowych (3 laboratoria). Walidacja zasobów dotyczy co najmniej trzech konkretnych ścieżek (jaskinie, układy i Warsztat mechaniki). Uwaga o kodzie wyjścia dotyczy jednego trybu doktora i wymaga decyzji o semantyce ostrzeżeń. Są to liczby miejsc zauważonych w tym przeglądzie, a nie statystyka historycznych awarii.
