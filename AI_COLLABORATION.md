@@ -21,6 +21,7 @@ Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinn
   - [Zapobieganie w codziennym rozwoju](#zapobieganie-w-codziennym-rozwoju)
   - [Etapy budowy](#etapy-budowy)
 - [Propozycje dla schematu silnika AI-first](#propozycje-dla-schematu-silnika-ai-first)
+- [Świeży przegląd po poprawkach (2026-12-04)](#świeży-przegląd-po-poprawkach-2026-12-04)
 
 ## Analiza przyczyn błędów i projekt Doktora jakości
 
