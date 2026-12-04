@@ -143,11 +143,19 @@ niebezpieczeństwa), opcja wyboru jako `{ value, label }`, akcja `reset:gfx` / `
 ekrany: w definicji `"screens": { "graphics": "standard", "controls": "standard", "audio": "standard" }` (`SETTINGS_SCREENS`; „audio” — Dźwięk: głośność ogólna, muzyki, otoczenia, efektów, mowy, wyciszenie — szyny miksera `js/audio/mixer.js`) — przykłady
 mają je w Opcjach albo w pauzie.
 
+**Opcje grafiki z katalogu** (0.154.0, `js/core/graphics-options.js`): ekran „graphics” buduje się z katalogu opcji
+silnika — preset (AUTO · MIN · NORMAL · MAX), grupy z nagłówkami (`{ type: 'heading' }`): rozdzielczość i klatki,
+cienie i światło, szczegóły i zasięg, obraz. W grze (▶ Graj, `play.html`) `"graphics": "standard"` pokazuje **tylko
+opcje, które mają sens w tej scenie** (`needs`: kosmos — soczewkowanie i flara, morze — detal wody, cienie słońca —
+opcje cieni); gra może wybrać sama: `"graphics": { "standard": true, "options": ["preset", "resolution", "msaa",
+"shadows"] }` (id opcji albo grupy). Pozycje mają `labelPl` (strona po polsku); przyciski presetów zaznaczają
+preset gracza, ręczna zmiana opcji, którą ustawia preset — „własny” (`custom`).
+
 **UI z magazynem:** `createGameUI(parent, def, { settings })` — dane magazynu w stanie gry pod `settings` (zawsze
 z magazynu), zmiana w menu → magazyn → akcja `settings`; `ui.fps(n)` — licznik klatek. **Grafika na scenie:**
-`js/render/game-graphics.js` — `applyGraphics({ renderer, look, scene, sun }, gfx)` (rozdzielczość i wygładzanie potoku
-kamery, cienie, mapa cieni słońca, światła dynamiczne), `lookParams(L, gfx)` (poświata, jasność, nasycenie w potoku
-kamery), `lights(scene, gfx)`. Laboratorium pokazuje zmiany od razu na scenie za UI; ▶ Graj stosuje je w grze (także
+`js/render/game-graphics.js` — `applyGraphics({ renderer, look, scene, sun }, gfx)` (rozdzielczość i MSAA potoku
+kamery, cienie, jakość i miękkość cieni słońca, światła dynamiczne, filtrowanie), `lookParams(L, gfx)` (poświata i jej
+siła, wyostrzanie, efekty kamery, jasność, nasycenie w potoku kamery), `lights(scene, gfx)`. Laboratorium pokazuje zmiany od razu na scenie za UI; ▶ Graj stosuje je w grze (także
 klawisze i czułość myszy), po Stop edytor wraca do swojego wyglądu.
 
 ## UI gry w scenie (edytor, ▶ Graj)

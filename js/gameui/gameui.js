@@ -46,6 +46,7 @@ import { createHud, HUD_TYPES } from './hud.js';
 import { createScreens } from './screens.js';
 import { applySkin } from './skins.js';
 import { SETTINGS_SCREENS } from '../core/settings.js';
+import { graphicsScreen } from '../core/graphics-options.js';
 import { uiSounds } from './sounds.js';
 
 export const FORMAT = 'gamelab-ui', VERSION = 1;
@@ -56,12 +57,17 @@ export function emptyUI(name = 'Game UI') {
   return { format: FORMAT, version: VERSION, name, skin: 'space', start: '', pause: '', win: '', lose: '', screens: {}, hud: [], windows: [] };
 }
 // sprawdza i uzupełnia definicję z pliku, zasobu albo od AI
-export function normalizeUI(d) {
+// ctx.has — co ma scena (js/core/graphics-options.js sceneHas): gotowy ekran grafiki pokazuje tylko opcje, które mają
+// tam sens; screens.graphics = { standard: true, options: [id albo grupa…] } — gra wybiera opcje sama
+export function normalizeUI(d, ctx = {}) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory UI (format: ' + FORMAT + ').');
   const u = emptyUI(String(d.name || 'Game UI'));
   u.skin = d.skin || 'space'; u.start = String(d.start || ''); u.pause = String(d.pause || ''); u.win = String(d.win || ''); u.lose = String(d.lose || '');
   u.screens = d.screens && typeof d.screens === 'object' ? { ...d.screens } : {};
   // gotowe ekrany: ustawienia gry { graphics: 'standard', controls: 'standard', audio } (js/core/settings.js) i zapis gry { saves: 'standard' }
+  if (u.screens.graphics === 'standard' || (obj(u.screens.graphics) && u.screens.graphics.standard === true)) {
+    const v = u.screens.graphics; u.screens.graphics = graphicsScreen(ctx.has || null, obj(v) && Array.isArray(v.options) ? v.options : null);
+  }
   for (const [id, v] of Object.entries(u.screens)) if (v === 'standard') { const std = SETTINGS_SCREENS[id] || STD_SCREENS[id]; if (std) u.screens[id] = JSON.parse(JSON.stringify(std)); else delete u.screens[id]; }
   // wnętrze: ekran — obiekt z listą pozycji (items), pozycja — obiekt (nieznany rodzaj — przycisk), liczby suwaka
   // skończone, listy wyborów — tablice; HUD — rodzaj z HUD_TYPES, etykiety telegrafu — lista; okno — id, treść (body) — lista

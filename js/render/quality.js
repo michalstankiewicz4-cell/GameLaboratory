@@ -10,8 +10,9 @@
 //   water        tak / nie — detal wody (gęstość siatki morza, drobne zmarszczki)
 //   view         0,5…1 — zasięg widzenia (daleka płaszczyzna kamery, zasięg cieni)
 //   smallShadows tak / nie — drobne części (do 0,25 m) rzucają cień
+//   aniso        1…16 — filtrowanie anizotropowe tekstur (najwyżej tyle, ile karta umie; niskie tekstury — 1)
 // setQuality(gfx | null) — z ustawień gracza (null — pełna); onQuality(fn) → odpięcie — fn(QUALITY, co się zmieniło)
-export const FULL_QUALITY = { lodBias: 1, texture: 'high', fx: 1, water: true, view: 1, smallShadows: true };
+export const FULL_QUALITY = { lodBias: 1, texture: 'high', fx: 1, water: true, view: 1, smallShadows: true, aniso: 8 };
 export const QUALITY = { ...FULL_QUALITY };
 const subs = new Set();
 
@@ -23,6 +24,7 @@ export function setQuality(gfx) {
   QUALITY.water = g.water !== false;
   QUALITY.view = Number.isFinite(+g.view) ? Math.max(0.5, Math.min(1, +g.view)) : FULL_QUALITY.view;
   QUALITY.smallShadows = g.smallShadows !== false;
+  QUALITY.aniso = [1, 2, 4, 8, 16].includes(+g.aniso) ? +g.aniso : FULL_QUALITY.aniso;
   const changed = Object.keys(QUALITY).filter((k) => QUALITY[k] !== before[k]);
   if (changed.length) subs.forEach((f) => f(QUALITY, changed));
   return changed;
@@ -32,6 +34,6 @@ export function onQuality(fn) { subs.add(fn); return () => subs.delete(fn); }
 /** Rozdzielczość generowanej tekstury przy obecnej jakości (najmniej 64). */
 export const textureRes = (res) => Math.max(64, Math.round(res * (QUALITY.texture === 'low' ? 0.5 : 1)));
 /** Filtrowanie anizotropowe przy obecnej jakości (max — możliwości karty). */
-export const anisotropy = (max = 8) => (QUALITY.texture === 'low' ? 1 : Math.min(8, max));
+export const anisotropy = (max = 8) => (QUALITY.texture === 'low' ? 1 : Math.min(QUALITY.aniso, max));
 /** Liczba cząstek przy obecnej gęstości efektów (najmniej 1). */
 export const fxCount = (n) => Math.max(1, Math.round(n * QUALITY.fx));

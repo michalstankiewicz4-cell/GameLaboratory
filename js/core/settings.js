@@ -3,13 +3,12 @@
 // 'settings.…') pisze tutaj, a gra stosuje grafikę (js/render/game-graphics.js) i klawisze (sterowanie). Wszystko
 // przechodzi przez sanitize() (liczby w zakresie, tylko znane słowa); zapis w przeglądarce (localStorage, gdy działa).
 //
-// settings.gfx:   scale (rozdzielczość obrazu 0,5…1), aa (wygładzanie krawędzi), shadows (cienie), shadowQuality
-//                 ('low' | 'medium' | 'high' | 'ultra' — mapa na kaskadę i zasięg cieni, js/render/shadows.js),
-//                 shadowSoft (miękki półcień rosnący z odległością od przeszkody — PCSS), lights (oświetlenie dynamiczne: światła punktowe
-//                 i reflektory — ogień, lampy, światła pozycyjne), bloom (poświata), bright (jasność 0,6…2), sat
-//                 (nasycenie 0…1,6), showFps (licznik klatek w grze); poziom jakości silnika (js/render/quality.js):
-//                 lod (odległość szczegółów modeli 0,5…2), texture ('high' | 'low' — tekstury), fx (gęstość efektów
-//                 0,25…1), water (detal wody), view (zasięg widzenia 0,5…1), smallShadows (cienie drobnych części)
+// settings.gfx:   opcje grafiki z katalogu js/core/graphics-options.js (GRAPHICS_OPTIONS: rozdzielczość automatyczna
+//                 albo ręczna, docelowe klatki, najwyższa rozdzielczość, limit klatek, MSAA, wyostrzanie, cienie, jakość
+//                 i miękkość cieni, światła dynamiczne, szczegóły modeli, tekstury, filtrowanie, efekty, woda, zasięg,
+//                 poświata, efekty kamery, efekty kosmosu, jasność, nasycenie, licznik klatek) + preset ('auto' | 'min' |
+//                 'normal' | 'max' | 'custom') i autoTier (stopień, na którym jest AUTO); ręczna zmiana pola, które
+//                 ustawia preset — preset „custom”. Stary zapis: aa (tak / nie) → msaa 4 / 0, bez presetu → custom
 // settings.mouse: rotSens, zoomSens (czułość obracania i przybliżania kamery 0,2…3)
 // settings.audio: master, music, ambience, sfx, voice, ui (głośności 0…1 — szyny miksera js/audio/mixer.js), mute (wyciszenie)
 // settings.keys:  czynność → kod klawisza (KeyboardEvent.code, niezależny od układu klawiatury); czynności: KEY_ACTIONS
@@ -17,7 +16,10 @@
 //
 // SETTINGS_SCREENS — gotowe ekrany menu „graphics”, „controls” i „audio” (definicja UI: screens: { graphics: 'standard' })
 // createSettings(klucz?) → store { data, update(fn), set(dane), reset(część?), onChange(fn) → odpięcie }
-// GFX_PRESETS: high, light (Battle; light — dla słabszych komputerów); keyName(kod) — nazwa klawisza do menu
+// GFX_PRESETS: auto, min, normal, max (z katalogu opcji); keyName(kod) — nazwa klawisza do menu
+import { GRAPHICS_OPTIONS, GFX_PRESETS, PRESET_KEYS, graphicsScreen } from './graphics-options.js';
+export { GFX_PRESETS, GFX_TIERS, AUTO_KEEP } from './graphics-options.js';
+
 export const KEY_ACTIONS = [
   { id: 'forward', label: 'Throttle up / forward', labelPl: 'Gaz / naprzód', key: 'KeyW' },
   { id: 'back', label: 'Throttle down / back', labelPl: 'Mniej gazu / wstecz', key: 'KeyS' },
@@ -37,16 +39,10 @@ export const KEY_ACTIONS = [
   { id: 'stickOut', label: 'Stick out', labelPl: 'Ramię od siebie', key: 'KeyF' },
 ];
 export const DEFAULTS = {
-  gfx: { scale: 1, aa: true, shadows: true, shadowQuality: 'high', shadowSoft: true, lights: true, bloom: true, bright: 1, sat: 1, showFps: false,
-    lod: 1, texture: 'high', fx: 1, water: true, view: 1, smallShadows: true },
+  gfx: { ...Object.fromEntries(GRAPHICS_OPTIONS.map((o) => [o.id, o.def])), preset: 'auto', autoTier: 'normal' },
   mouse: { rotSens: 1, zoomSens: 1 },
   audio: { master: 0.8, music: 0.7, ambience: 0.8, sfx: 0.9, voice: 1, ui: 0.7, mute: false },
   keys: Object.fromEntries(KEY_ACTIONS.map((a) => [a.id, a.key])),
-};
-// Graphics presets for the Options buttons (light = for weaker computers).
-export const GFX_PRESETS = {
-  high: { scale: 1, aa: true, shadows: true, shadowQuality: 'high', shadowSoft: true, lights: true, bloom: true, lod: 1, texture: 'high', fx: 1, water: true, view: 1, smallShadows: true },
-  light: { scale: 0.7, aa: false, shadows: false, shadowQuality: 'low', shadowSoft: false, lights: false, bloom: false, lod: 0.6, texture: 'low', fx: 0.5, water: false, view: 0.7, smallShadows: false },
 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const bool = (v, d) => (typeof v === 'boolean' ? v : d);
@@ -54,27 +50,27 @@ const num = (v, d, lo, hi) => (v !== null && v !== undefined && v !== '' && Numb
 const code = (v, d) => (typeof v === 'string' && /^[A-Za-z0-9]{1,24}$/.test(v) ? v : d);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
+// grafika: każde pole z katalogu w swoim zakresie albo domyślne; preset i stopień AUTO
+function gfxOf(g) {
+  const out = {};
+  for (const o of GRAPHICS_OPTIONS) {
+    const v = g[o.id];
+    out[o.id] = o.kind === 'toggle' ? bool(v, o.def) : o.kind === 'slider' ? num(v, o.def, o.min, o.max) : o.options.some((x) => x.value === v) ? v : o.def;
+  }
+  if (typeof g.aa === 'boolean') {   // zapis sprzed katalogu: wygładzanie tak / nie, rozdzielczość zawsze ręczna
+    if (g.msaa === undefined) out.msaa = g.aa ? 4 : 0;
+    if (g.resMode === undefined) out.resMode = 'manual';
+  }
+  const known = Object.keys(g).length > 0;
+  out.preset = ['auto', 'min', 'normal', 'max', 'custom'].includes(g.preset) ? g.preset : known ? 'custom' : 'auto';
+  out.autoTier = ['min', 'normal', 'max'].includes(g.autoTier) ? g.autoTier : 'normal';
+  return out;
+}
+
 export function sanitize(s) {
   const d = DEFAULTS, g = (s && s.gfx) || {}, m = (s && s.mouse) || {}, k = (s && s.keys) || {}, a = (s && s.audio) || {};
   return {
-    gfx: {
-      scale: num(g.scale, d.gfx.scale, 0.5, 1),
-      aa: bool(g.aa, d.gfx.aa),
-      shadows: bool(g.shadows, d.gfx.shadows),
-      shadowQuality: ['low', 'medium', 'high', 'ultra'].includes(g.shadowQuality) ? g.shadowQuality : d.gfx.shadowQuality,
-      shadowSoft: bool(g.shadowSoft, d.gfx.shadowSoft),
-      lights: bool(g.lights, d.gfx.lights),
-      bloom: bool(g.bloom, d.gfx.bloom),
-      bright: num(g.bright, d.gfx.bright, 0.6, 2),
-      sat: num(g.sat, d.gfx.sat, 0, 1.6),
-      showFps: !!g.showFps,
-      lod: num(g.lod, d.gfx.lod, 0.5, 2),
-      texture: g.texture === 'low' || g.texture === 'high' ? g.texture : d.gfx.texture,
-      fx: num(g.fx, d.gfx.fx, 0.25, 1),
-      water: bool(g.water, d.gfx.water),
-      view: num(g.view, d.gfx.view, 0.5, 1),
-      smallShadows: bool(g.smallShadows, d.gfx.smallShadows),
-    },
+    gfx: gfxOf(g),
     mouse: { rotSens: num(m.rotSens, 1, 0.2, 3), zoomSens: num(m.zoomSens, 1, 0.2, 3) },
     audio: { ...Object.fromEntries(['master', 'music', 'ambience', 'sfx', 'voice', 'ui'].map((x) => [x, num(a[x], d.audio[x], 0, 1)])), mute: bool(a.mute, false) },
     keys: Object.fromEntries(KEY_ACTIONS.map((a) => [a.id, code(k[a.id], a.key)])),
@@ -93,25 +89,7 @@ function extra(s) {
 
 // gotowe ekrany Opcji: grafika i sterowanie (w definicji UI: screens: { graphics: 'standard', controls: 'standard' })
 export const SETTINGS_SCREENS = {
-  graphics: { title: 'Graphics', items: [
-    { type: 'presets', label: 'Preset', bind: 'settings.gfx' },
-    { type: 'slider', label: 'Resolution', bind: 'settings.gfx.scale', min: 0.5, max: 1, step: 0.05 },
-    { type: 'toggle', label: 'Anti-aliasing', bind: 'settings.gfx.aa' },
-    { type: 'toggle', label: 'Shadows', bind: 'settings.gfx.shadows' },
-    { type: 'choice', label: 'Shadow quality (sharpness and range)', bind: 'settings.gfx.shadowQuality', options: [{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }, { value: 'ultra', label: 'Very high' }] },
-    { type: 'toggle', label: 'Soft shadows (sharp at contact, softer further out)', bind: 'settings.gfx.shadowSoft' },
-    { type: 'toggle', label: 'Small parts cast shadows', bind: 'settings.gfx.smallShadows' },
-    { type: 'toggle', label: 'Dynamic lighting (lamps, fire, lights)', bind: 'settings.gfx.lights' },
-    { type: 'slider', label: 'Model detail distance', bind: 'settings.gfx.lod', min: 0.5, max: 2, step: 0.1 },
-    { type: 'choice', label: 'Textures (from the next load)', bind: 'settings.gfx.texture', options: [{ value: 'low', label: 'Low' }, { value: 'high', label: 'High' }] },
-    { type: 'slider', label: 'Effects density', bind: 'settings.gfx.fx', min: 0.25, max: 1, step: 0.05 },
-    { type: 'toggle', label: 'Water detail', bind: 'settings.gfx.water' },
-    { type: 'slider', label: 'View distance', bind: 'settings.gfx.view', min: 0.5, max: 1, step: 0.05 },
-    { type: 'toggle', label: 'Glow', bind: 'settings.gfx.bloom' },
-    { type: 'slider', label: 'Brightness', bind: 'settings.gfx.bright', min: 0.6, max: 2, step: 0.05 },
-    { type: 'slider', label: 'Saturation', bind: 'settings.gfx.sat', min: 0, max: 1.6, step: 0.05 },
-    { type: 'toggle', label: 'Show frames per second', bind: 'settings.gfx.showFps' },
-    { label: 'Default graphics', do: 'reset:gfx', sub: true }, { label: 'Back', do: 'back', sub: true }] },
+  graphics: graphicsScreen(),   // wszystkie opcje katalogu; gra w scenie — tylko te, które mają tam sens (js/gameui/gameui.js)
   controls: { title: 'Controls', items: [
     { type: 'slider', label: 'Mouse: turning', bind: 'settings.mouse.rotSens', min: 0.2, max: 3, step: 0.1 },
     { type: 'slider', label: 'Mouse: zoom', bind: 'settings.mouse.zoomSens', min: 0.2, max: 3, step: 0.1 },
@@ -135,8 +113,10 @@ export function createSettings(key = 'gamelab.settings.v1') {
   const subs = new Set();
   const st = { key, data: sanitize(read(key)) };
   const save = () => { write(key, st.data); subs.forEach((f) => f(st.data)); };
-  st.update = (fn) => { const draft = clone(st.data); fn(draft); st.data = sanitize(draft); save(); };
-  st.set = (data) => { st.data = sanitize(data); save(); };
+  // ręczna zmiana pola presetu (nie przez sam preset ani stopień AUTO) — preset „własny”
+  const custom = (draft) => { const a = st.data.gfx, b = (draft && draft.gfx) || {}; if (b.preset === a.preset && b.autoTier === a.autoTier && b.preset !== 'custom' && PRESET_KEYS.some((k) => k in b && b[k] !== a[k])) b.preset = 'custom'; return draft; };
+  st.update = (fn) => { const draft = clone(st.data); fn(draft); st.data = sanitize(custom(draft)); save(); };
+  st.set = (data) => { st.data = sanitize(custom(clone(data))); save(); };
   // reset(): wszystko; reset('gfx' | 'mouse' | 'keys' | 'audio'): jedna część
   st.reset = (part) => st.update((d) => { if (part && DEFAULTS[part]) d[part] = clone(DEFAULTS[part]); else Object.assign(d, clone(DEFAULTS)); });
   st.onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };

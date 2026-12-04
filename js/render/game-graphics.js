@@ -10,10 +10,11 @@
 //   refresh(scene) — światła, cienie drobnych części, filtrowanie tekstur
 // refresh(scene, gfx, maxAniso) — to, co trzeba poprawić na obiektach, które pojawiły się później (ogień, lampy,
 //   nowe modele): światła dynamiczne, cienie drobnych części, filtrowanie anizotropowe tekstur
-// lookParams(L, gfx) → parametry potoku kamery z ustawieniami: poświata, jasność (× naświetlenie), nasycenie
+// lookParams(L, gfx) → parametry potoku kamery z ustawieniami: poświata (× siła), wyostrzanie (+), efekty kamery (wył. —
+//   bez ziarna, winiety, aberracji, zniekształcenia, kropel, brudu, odblasku), jasność (× naświetlenie), nasycenie
 import { setQuality, QUALITY, anisotropy } from './quality.js';
 
-const FULL = { scale: 1, aa: true, shadows: true, shadowQuality: 'high', shadowSoft: true, lights: true, bloom: true, bright: 1, sat: 1 };
+const FULL = { resMode: 'manual', scale: 1, msaa: 4, shadows: true, shadowQuality: 'high', shadowSoft: true, lights: true, bloom: true, bloomStrength: 1, sharpen: 0, camFx: true, bright: 1, sat: 1 };
 const SMALL = 0.25;   // m — drobna część (promień kuli opisanej) bez cienia przy niższej jakości
 
 export function refresh(scene, gfx, maxAniso = 8) {
@@ -52,7 +53,10 @@ export const lights = (scene, gfx) => refresh(scene, gfx);
 export function applyGraphics({ renderer, look, scene, sun, stage, camera }, gfx) {
   const g = { ...FULL, ...(gfx || {}) };
   const changed = setQuality(gfx);
-  if (look) { look.setScale(g.scale); look.setAA(g.aa); }
+  if (look) {   // rozdzielczość: ręczna — z ustawień; automatyczna — prowadzi ją js/render/auto-graphics.js (tu tylko granica)
+    if (g.resMode === 'auto') { if (look.scale > g.maxRes) look.setScale(g.maxRes); } else look.setScale(g.scale);
+    look.setAA(g.msaa ?? (g.aa === false ? 0 : 4));
+  }
   if (renderer && renderer.shadowMap.enabled !== g.shadows) {
     renderer.shadowMap.enabled = g.shadows;   // przełączenie cieni przelicza materiały oświetlone
     if (scene) scene.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); });
@@ -74,5 +78,7 @@ export function applyGraphics({ renderer, look, scene, sun, stage, camera }, gfx
 
 export function lookParams(L, gfx) {
   if (!gfx) return L;
-  return { ...L, bloom: gfx.bloom === false ? 0 : L.bloom, exposure: (L.exposure ?? 1) * (gfx.bright ?? 1), saturation: (L.saturation ?? 1) * (gfx.sat ?? 1) };
+  const cam = gfx.camFx === false ? { vignette: 0, grain: 0, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0 } : {};   // efekty kamery wyłączone
+  return { ...L, ...cam, bloom: gfx.bloom === false ? 0 : (L.bloom ?? 0) * (gfx.bloomStrength ?? 1), sharpen: Math.min(1, (L.sharpen ?? 0) + (gfx.sharpen ?? 0)),
+    exposure: (L.exposure ?? 1) * (gfx.bright ?? 1), saturation: (L.saturation ?? 1) * (gfx.sat ?? 1) };
 }

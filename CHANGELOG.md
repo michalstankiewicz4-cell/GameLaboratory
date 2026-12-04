@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.154.0 · edytor 0.72.0 · strona gry 0.2.0 · UI gry 1.10.0 — 2026-12-04 (opcje grafiki gier)
+
+### Nowe
+- **Katalog opcji grafiki** `js/core/graphics-options.js` (właściciel: każda gra spod projektu ma rozwinięte opcje
+  optymalizacji, tylko te, które mają sens — wzór: Space): każda opcja z nazwą EN/PL, zakresem, wartościami
+  presetów, kosztem i warunkiem (kosmos, morze, cienie). Z niego: ustawienia gracza, ekran Opcje → Grafika, API.
+- **Nowe opcje**: preset AUTO / MIN / NORMAL / MAX (AUTO schodzi i wraca stopień w czasie gry —
+  `js/render/auto-graphics.js`), rozdzielczość automatyczna (docelowe klatki, najwyższa rozdzielczość do 2 —
+  nadpróbkowanie) albo ręczna do 2, limit klatek 30 / 60 / 120, MSAA 0 / 2 / 4 / 8, wyostrzanie, filtrowanie
+  anizotropowe 1–16, siła poświaty, efekty kamery (ziarno, winieta, brud, krople), soczewkowanie i flara w kosmosie.
+- **Ekran grafiki**: grupy z nagłówkami, napisy po polsku na polskiej stronie, zaznaczony preset gracza; w grze tylko
+  opcje, które mają sens w scenie (`"graphics": "standard"`), albo lista gry (`{ "standard": true, "options": [...] }`).
+- API: `{ "cmd": "graphicsOptions" }`; przewodnik dla AI — „Opcje grafiki gry”.
+
+### Zmiany
+- Zapis ustawień sprzed katalogu: wygładzanie tak / nie → MSAA 4 / 0, rozdzielczość ręczna, preset „własny”.
+
 ## Program 0.153.1 — 2026-12-04
 
 ### Zmiany

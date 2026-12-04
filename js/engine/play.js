@@ -17,6 +17,7 @@ import { createSceneWeather } from '../scene/weather.js';
 import { createSceneDestruct } from '../scene/destruct.js';
 import { linkBodies } from '../behaviors/land/bodies-link.js';
 import { applyGraphics, refresh } from '../render/game-graphics.js';
+import { createAutoGraphics } from '../render/auto-graphics.js';   // rozdzielczość automatyczna i preset AUTO
 import { createRuleRun, fmtTime } from '../scene/rules.js';
 import { createSceneApi } from '../scene/api.js';
 import { allSoundNames } from '../scene/sounds.js';
@@ -60,6 +61,7 @@ export function createPlay(store, world, controls, actions, events) {
   world.onDamage = (o, e) => sounds.damage(e);   // wybuch statku (ShipKit onDamage { type: 'blast' })
   world.onSound = (o, e) => sounds.model(e);   // dźwięk modelu (onSound: drzwi, właz, podwozie, klapy)
   let lightT = 0, fpsN = 0, fpsT = 0;
+  const autoGfx = createAutoGraphics({ look: world.look, settings });
   playUI.onQuit = () => stop();
   playUI.onRestart = () => { stop(); start(); };
   // UI gry: akcje „save:<slot>”, „load:<slot>”, „continue” (najnowszy zapis) — po klatce (UI przebudowuje się przy wczytaniu)
@@ -264,7 +266,7 @@ export function createPlay(store, world, controls, actions, events) {
   // opts.player — kim gra gracz (wczytanie zapisu); bez niego — wybrany obiekt albo pierwszy z zachowaniem
   function start({ player = null } = {}) {
     if (runs.length) return;
-    gameT = 0; autoT = 0;
+    gameT = 0; autoT = 0; autoGfx.reset();
     const env = { get surface() { return store.scene.env.surface; }, get waves() { return world.stage.waves; }, isWater: (x, z) => world.stage.isWater(x, z), groundAt: (x, z) => world.stage.groundAt(x, z),
       terrainAt: (x, z) => world.stage.terrainAt(x, z), waterLevel: (x, z) => world.stage.waterLevel(x, z), waterAt: (x, z) => world.stage.waterAt(x, z),   // pojazdy lądowe: grunt i dno, poziom wody
       // orbita: inne obiekty sceny i ich bieżące położenie, kierunek słońca, kamera
@@ -367,6 +369,7 @@ export function createPlay(store, world, controls, actions, events) {
     playUI.frame(dt, me, runs, rules ? rules.vars : null);
     if ((lightT += dt) > 0.5) { lightT = 0; refresh(world.scene, settings.data.gfx, world.renderer.capabilities.getMaxAnisotropy()); }   // to, co pojawiło się w grze (ogień, lampy, wersje dalekie modeli)
     sounds.frame(); music.frame();
+    autoGfx.frame();   // rozdzielczość za klatkami (gfx.resMode 'auto'), stopień presetu AUTO
     if (mixer().started) { const c2 = world.camera, f = c2.getWorldDirection(c2.position.clone()), u = c2.up; mixer().listen(c2.position.toArray(), f.toArray(), u.toArray()); }   // słuchacz — kamera
     fpsN++; if ((fpsT += dt) >= 1) { if (playUI.ui) playUI.ui.fps(fpsN / fpsT); fpsN = 0; fpsT = 0; }
   }

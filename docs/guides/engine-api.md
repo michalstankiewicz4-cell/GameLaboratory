@@ -61,6 +61,6 @@ plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window
 
 Polecenia JSON na scenie (`js/scene/api.js`, w edytorze: zakładka **API** w konsoli i `window.sceneApi`): `help`,
 `describe`, `prefabs`, `add`, `set` (także `materials`), `materials`, `move`, `remove`, `env`, `assets`, `camera`, `load`, `play`, `stop`, `act`,
-`actions`, `events`, `ui`, `effect`, `check` (lekarz sceny), `rules`, `rule`, `signals`, `vars` (reguły gry), `save`, `restore`, `saves`, `saveSettings` (zapis gry)… Pełna lista: `{ "cmd": "help" }`. Przewodnik dla AI:
+`actions`, `events`, `ui`, `effect`, `check` (lekarz sceny), `rules`, `rule`, `signals`, `vars` (reguły gry), `save`, `restore`, `saves`, `saveSettings` (zapis gry), `graphicsOptions` (katalog opcji grafiki gry: zakresy, presety, koszt, kiedy mają sens; `forScene` — te, które pasują do sceny)… Pełna lista: `{ "cmd": "help" }`. Przewodnik dla AI:
 [ai.md](ai.md). Scena złożona przez API zapisuje się w przeglądarce — **Graj jako gra** (albo `play.html?saved`) gra ją
 bez edytora.

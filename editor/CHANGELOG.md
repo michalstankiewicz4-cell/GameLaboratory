@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.72.0 — 2026-12-04
+
+### Nowe
+- ▶ Graj: rozwinięte Opcje → Grafika z katalogu opcji silnika — preset AUTO / MIN / NORMAL / MAX (AUTO zmienia stopień
+  w czasie gry), rozdzielczość automatyczna z docelowymi klatkami i górną granicą, limit klatek, MSAA 0–8,
+  wyostrzanie, filtrowanie, siła poświaty, efekty kamery i kosmosu; tylko opcje, które mają sens w scenie.
+- API: `{ "cmd": "graphicsOptions" }` — katalog opcji i te, które pasują do sceny.
+
 ## 0.71.0 — 2026-12-04
 
 ### Nowe

@@ -11,6 +11,7 @@
 // akcje zapisu gry: „save:<slot>”, „load:<slot>”, „continue” (najnowszy zapis sceny) → api.onSaveAction(akcja, slot)
 import { createGameUI, normalizeUI } from '../gameui/gameui.js';
 import { getAsset } from '../scene/assets.js';
+import { sceneHas } from '../core/graphics-options.js';
 
 export function createPlayUI(store, world, events, settings = null) {
   let ui = null, offs = [], tAcc = 0, time = 0;
@@ -20,7 +21,9 @@ export function createPlayUI(store, world, events, settings = null) {
     const name = store.scene.env.ui; if (!name) return null;
     const a = getAsset('ui', name);
     if (!a) { if (window.LabLog) window.LabLog.add('warn', `Game UI "${name}" is not saved in this browser (the game UI lab)`); return null; }
-    let def; try { def = normalizeUI(a); } catch (e) { if (window.LabLog) window.LabLog.add('error', 'Game UI: ' + e.message); return null; }
+    // Opcje → Grafika: tylko opcje, które mają sens w tej scenie (kosmos, morze, cienie słońca)
+    const surface = store.scene.env.surface, has = sceneHas({ surface, space: !!world.stage.space, sea: !!(world.stage.water && world.stage.water.visible), shadows: surface !== 'underground' });
+    let def; try { def = normalizeUI(a, { has }); } catch (e) { if (window.LabLog) window.LabLog.add('error', 'Game UI: ' + e.message); return null; }
     time = 0; Object.assign(S, { player: { name: meName }, scene: { name: store.scene.name, surface: store.scene.env.surface, objects: store.scene.objects.length }, time: 0, radar: [], settings: {} });
     ui = createGameUI(world.renderer.domElement.parentElement || document.getElementById('view'), def, { state: S, settings });   // Opcje: grafika i sterowanie gracza
     ui.on((act, arg) => {

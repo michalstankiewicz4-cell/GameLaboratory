@@ -134,7 +134,7 @@ function makeMaterial() {
 
 export class LookPipeline {
   constructor(renderer) {
-    this.r = renderer; this.scale = 1; this.aa = true; this.rt = null;
+    this.r = renderer; this.scale = 1; this.aa = true; this.samples = 4; this.rt = null;
     this.mat = makeMaterial(); this.matB = makeMaterial();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -143,12 +143,13 @@ export class LookPipeline {
   }
   set(params, which = 'A') { const u = (which === 'B' ? this.matB : this.mat).uniforms; for (const [k, v] of Object.entries(params)) if (u[k]) u[k].value = v; }
   setScale(s) { if (Math.abs(s - this.scale) > 1e-3) { this.scale = s; this.resize(this.w, this.h); } }
-  setAA(on) { if (on !== this.aa) { this.aa = on; this.resize(this.w, this.h); } }
+  // wygładzanie: tak / nie (4 próbki) albo liczba próbek MSAA 0 | 2 | 4 | 8
+  setAA(on) { const n = on === true ? 4 : on === false ? 0 : Math.max(0, Math.min(8, on | 0)); if (n !== this.samples) { this.samples = n; this.aa = n > 0; this.resize(this.w, this.h); } }
   resize(w, h) {
     this.w = w; this.h = h;
     if (this.rt) this.rt.dispose();
     const rw = Math.max(2, Math.round(w * this.scale * this.r.getPixelRatio())), rh = Math.max(2, Math.round(h * this.scale * this.r.getPixelRatio()));
-    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.aa ? 4 : 0, type: THREE.HalfFloatType, depthBuffer: true });
+    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true });
     this.rt.texture.generateMipmaps = true; this.rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }
   }

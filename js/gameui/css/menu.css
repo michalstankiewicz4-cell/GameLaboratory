@@ -20,6 +20,7 @@
 .gui .orow .val{text-align:right;color:var(--g-dim)}
 .gui .orow.chk{grid-template-columns:1.4em 1fr}
 .gui .orow.col{grid-template-columns:1fr;gap:.3em}
+.gui .oHead{margin:1.1em 0 .2em;padding-block-end:.25em;border-block-end:1px solid var(--g-line);font-family:var(--g-fontHead);font-size:.82em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--g-head);text-align:start}
 .gui .choices{display:flex;gap:.4em;flex-wrap:wrap}
 .gui .choices button.on{border-color:var(--g-accent);color:var(--g-accent)}
 .gui input[type=range]{width:100%;accent-color:var(--g-accent)}

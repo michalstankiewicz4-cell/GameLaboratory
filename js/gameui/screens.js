@@ -8,6 +8,7 @@
 //   albo { type: 'presets', label, bind, presets? } (zestawy wartości naraz, np. grafika: wysoka / lekka — domyślnie
 //   GFX_PRESETS z js/core/settings.js) albo { type: 'keys', bind } (klawisze czynności: klik i wciśnięcie klawisza,
 //   Esc — bez zmiany; czynności — KEY_ACTIONS z js/core/settings.js)
+//   albo { type: 'heading', label } (nagłówek grupy, np. w Opcjach grafiki)
 //   albo { type: 'saves', mode?: 'save' | 'load' } (sloty zapisu gry ze stanu „saves”: Zapisz / Wczytaj; bez mode — oba)
 // do: 'screen:<id>' (następny ekran), 'back', 'resume' (zamyka menu — gra), 'window:<id>' (okno gry), 'event:<nazwa>'
 //     (zdarzenie dla gry), 'quit' (zdarzenie quit), 'reset:<część>' (ustawienia domyślne: gfx, mouse, keys, audio),
@@ -16,6 +17,7 @@ import { h, btn, pick } from './dom.js';
 import { GFX_PRESETS, KEY_ACTIONS, keyName } from '../core/settings.js';
 
 const pl = () => (document.documentElement.lang || '').startsWith('pl');
+const L = (x) => (pl() && x.labelPl) || x.label;   // napis pozycji: labelPl, gdy strona po polsku (Opcje grafiki z katalogu — js/core/graphics-options.js)
 
 export function createScreens(root, { onAction, getState, setState }) {
   const el = h('div', { class: 'gMenu', hidden: true });
@@ -27,34 +29,40 @@ export function createScreens(root, { onAction, getState, setState }) {
     const s = getState(), keys = path.split('.'), last = keys.pop();
     const o = keys.reduce((a, k) => (a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}), s);
     o[last] = v; setState(s);
+    marks.forEach((f) => f());   // przyciski presetów: zaznaczenie po każdej zmianie (ręczna zmiana — preset „własny”)
   }
+  let marks = [];
   function row(it) {
     const val = pick(getState(), it.bind);
     if (it.type === 'slider') {
       const out = h('span', { class: 'val' }), inp = h('input', { type: 'range', min: it.min ?? 0, max: it.max ?? 1, step: it.step ?? 0.01 });
       inp.value = val ?? it.min ?? 0; out.textContent = inp.value;
       inp.addEventListener('input', () => { out.textContent = inp.value; setPath(it.bind, +inp.value); });
-      return h('label', { class: 'orow' }, h('span', {}, it.label), inp, out);
+      return h('label', { class: 'orow' }, h('span', {}, L(it)), inp, out);
     }
     if (it.type === 'toggle') {
       const inp = h('input', { type: 'checkbox' }); inp.checked = !!val;
       inp.addEventListener('change', () => setPath(it.bind, inp.checked));
-      return h('label', { class: 'orow chk' }, inp, h('span', {}, it.label));
+      return h('label', { class: 'orow chk' }, inp, h('span', {}, L(it)));
     }
     if (it.type === 'choice') {
       const box = h('div', { class: 'choices' });
       const opt = (o) => (o && typeof o === 'object' ? o : { value: o, label: String(o) });
-      const draw = () => box.replaceChildren(...(it.options || []).map(opt).map((o) => btn(o.label ?? String(o.value), () => { setPath(it.bind, o.value); draw(); }, pick(getState(), it.bind) === o.value ? 'on' : '')));
+      const draw = () => box.replaceChildren(...(it.options || []).map(opt).map((o) => btn(L(o) ?? String(o.value), () => { setPath(it.bind, o.value); draw(); }, pick(getState(), it.bind) === o.value ? 'on' : '')));
       draw();
-      return h('div', { class: 'orow col' }, h('span', {}, it.label), box);
+      return h('div', { class: 'orow col' }, h('span', {}, L(it)), box);
     }
+    if (it.type === 'heading') return h('h3', { class: 'oHead' }, L(it));
     if (it.type === 'presets') {   // zestaw wartości naraz; każde ustawienie można potem zmienić osobno
       const sets = it.presets || GFX_PRESETS;
-      const box = h('div', { class: 'choices' }, Object.entries(sets).map(([id, v]) => btn(v.label || id[0].toUpperCase() + id.slice(1), () => {
-        for (const [k, x] of Object.entries(v)) if (k !== 'label') setPath(it.bind + '.' + k, x);
+      const ids = Object.keys(sets);
+      const box = h('div', { class: 'choices' }, Object.entries(sets).map(([id, v]) => btn(L(v) || id[0].toUpperCase() + id.slice(1), () => {
+        for (const [k, x] of Object.entries(v)) if (k !== 'label' && k !== 'labelPl') setPath(it.bind + '.' + k, x);
         if (current) draw(current);
       })));
-      return h('div', { class: 'orow col' }, h('span', {}, it.label || 'Preset'), box);
+      const mark = () => { const now = pick(getState(), it.bind + '.preset'); [...box.children].forEach((b, i) => b.classList.toggle('on', ids[i] === now)); };   // preset, na którym jest gracz
+      marks.push(mark); mark();
+      return h('div', { class: 'orow col' }, h('span', {}, L(it) || 'Preset'), box);
     }
     if (it.type === 'keys') {      // klawisze czynności: klik — czeka na klawisz (Esc — bez zmiany)
       const acts = it.actions ? KEY_ACTIONS.filter((a) => it.actions.includes(a.id)) : KEY_ACTIONS;
@@ -75,7 +83,7 @@ export function createScreens(root, { onAction, getState, setState }) {
           s.canSave && it.mode !== 'load' ? btn(pl() ? 'Zapisz' : 'Save', () => act('save:' + s.slot), 'sv') : null, load);
       }));
     }
-    return btn(it.label, () => act(it.do), it.sub ? 'sub' : '');
+    return btn(L(it), () => act(it.do), it.sub ? 'sub' : '');
   }
   // przypisanie klawisza: następne wciśnięcie (w fazie przechwytywania — gra i menu go nie dostają)
   let waiting = null;
@@ -95,9 +103,10 @@ export function createScreens(root, { onAction, getState, setState }) {
   function draw(id) {
     const d = defs[id]; if (!d) return false;
     el.dataset.screen = id; el.dataset.layout = d.layout || (history.length ? 'center' : 'side');
+    marks = [];
     const items = (d.items || []).map(row);
     el.replaceChildren(h('section', { class: 'screen' },
-      d.title ? h(history.length ? 'h2' : 'h1', { class: history.length ? '' : 'logo' }, fill(d.title)) : null,
+      d.title ? h(history.length ? 'h2' : 'h1', { class: history.length ? '' : 'logo' }, fill((pl() && d.titlePl) || d.title)) : null,
       d.text ? h('p', {}, fill(d.text)) : null,
       h('div', { class: 'stack' }, items)));
     return true;

@@ -119,6 +119,29 @@ Reszta ustawień grafiki (rozdzielczość obrazu, wygładzanie, cienie — niże
 jasność, nasycenie) — renderer i potok kamery (`applyGraphics`, `lookParams`). `refresh(scene, gfx)` poprawia to, co
 pojawiło się później (ogień, lampy, wersje dalekie modeli) — ▶ Graj woła je co 0,5 s.
 
+## Opcje grafiki gry (0.154.0)
+
+Katalog `js/core/graphics-options.js` — jedno źródło opcji grafiki gracza: wartości domyślne i zakresy
+(`js/core/settings.js` — `sanitize` sprawdza każde pole z katalogu), presety, ekran Opcje → Grafika (`graphicsScreen`),
+polecenie API `graphicsOptions` (`describe()`), laboratorium grafiki i narzędzie z tabelą. Opcja: `id` (pole
+`settings.gfx`), grupa, rodzaj (przełącznik, suwak, wybór), nazwa EN/PL, zakres, `tiers` (wartości presetów MIN /
+NORMAL / MAX), koszt (`none` · `low` · `medium` · `high`), `needs` (`space` · `sea` · `shadows` — kiedy ma sens),
+`auto: false` (preset AUTO nie rusza jej w czasie gry: przebudowuje świat albo przelicza shadery).
+
+- **Preset** (`gfx.preset`): AUTO — NORMAL z rozdzielczością automatyczną (do 1,5), w czasie gry schodzi stopień
+  niżej, gdy nawet najniższa rozdzielczość nie trzyma klatek przez 6 s, i wraca po 20 s zapasu
+  (`js/render/auto-graphics.js`, `gfx.autoTier`); MIN — rozdzielczość ręczna 0,75, bez MSAA, cieni i świateł
+  dynamicznych; NORMAL — rozdzielczość automatyczna do 1; MAX — do 2 (nadpróbkowanie), MSAA 8, cienie bardzo wysokie,
+  filtrowanie 16. Ręczna zmiana pola presetu — `custom`. Zapis sprzed katalogu (`aa`) — MSAA 4 / 0, rozdzielczość
+  ręczna, preset `custom`.
+- **Rozdzielczość automatyczna** (`resMode: 'auto'`): skala obrazu za klatkami (`AutoResolution` z potoku kamery),
+  0,5…`maxRes`, cel — `targetFps` (albo limit klatek, gdy niższy); czas klatki mierzony zegarem strony.
+- **Limit klatek** (`fpsCap` 30 / 60 / 120): pętla świata (`js/engine/world.js`) pomija wywołania za wcześnie.
+- **MSAA** (`msaa` 0 / 2 / 4 / 8): próbki celu potoku kamery (`look.setAA(n)`); **wyostrzanie** dodaje się do
+  wyostrzania wyglądu sceny; **filtrowanie** (`aniso`) — `QUALITY.aniso`; **siła poświaty** mnoży poświatę wyglądu;
+  **efekty kamery** wyłączone — bez ziarna, winiety, aberracji, zniekształcenia, kropel, brudu i odblasku;
+  **efekty kosmosu** — soczewkowanie czarnej dziury i flara słońca (`world.js`, `look.space`).
+
 ## Cienie słońca (0.153.0)
 
 `js/render/shadows.js` — wspólne dla sceny bazowej (`js/labs/shared/stage.js`: edytor, gra, laboratoria na scenie

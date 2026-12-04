@@ -261,8 +261,13 @@ export function createWorld(container, store, onWarn) {
   // błąd w grze (zachowanie, reguła, UI) nie zatrzymuje rysowania: klatka gry odpada, świat rysuje się dalej; ten sam
   // błąd w konsoli raz (nie co klatkę)
   const failed = new Set();
+  let drawn = 0;
   function frame(now) {
     if (!alive) return;
+    // limit klatek gracza (Opcje → Grafika, gfx.fpsCap): klatka za wcześnie — tylko następne wywołanie
+    const cap = world.gameGfx && world.gameGfx.fpsCap;
+    if (cap && now - drawn < 1000 / cap - 1) { raf = requestAnimationFrame(frame); return; }
+    drawn = now;
     const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
     const t = stage.update(dt, camera);
     if (before) try { before(dt, t); } catch (e) { const k = String(e && e.stack || e); if (!failed.has(k) && failed.size < 50) { failed.add(k); console.error('game frame failed', e); } }
@@ -280,9 +285,11 @@ export function createWorld(container, store, onWarn) {
     built.forEach((r) => { if (r.driven) return; const tk = r.showFar && r.farB ? r.farB.tick : r.tick; if (tk) tk(t, dt, at); });
     if (skyBody && skyBody.group.visible) skyBody.update(t, dt, { center: camera.position, renderer });
     const rad = (r) => (r.kit && r.kit.radius ? r.kit.radius : 50) * r.root.scale.x;
-    look.space = stage.space && (sunB || holeB) ? {
-      lens: holeB ? { object: holeB.root, position: holeB.root.position, radius: rad(holeB) } : null,
-      flare: sunB ? { position: sunB.root.position, radius: rad(sunB), strength: 1, rays: 1 } : null,
+    const G = world.gameGfx || {};   // gracz może wyłączyć soczewkowanie i flarę (Opcje → Grafika)
+    const lensOn = holeB && G.spaceLens !== false, flareOn = sunB && G.spaceFlare !== false;
+    look.space = stage.space && (lensOn || flareOn) ? {
+      lens: lensOn ? { object: holeB.root, position: holeB.root.position, radius: rad(holeB) } : null,
+      flare: flareOn ? { position: sunB.root.position, radius: rad(sunB), strength: 1, rays: 1 } : null,
     } : null;
     look.sun(camera, stage.sunDir);
     // efekty (EffectKit, zdarzenie „effect”): stałym krokiem 1/60 s; czarna dziura i kula cieczy — obraz przez soczewki

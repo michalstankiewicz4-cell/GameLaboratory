@@ -138,6 +138,15 @@ Każde jest też w zakładce **API** konsoli swojego laboratorium (JSON). Wywoł
 
 Nazwy pól i dozwolone wartości — w liście z API (np. `CityApi.types`, `SfxApi.sounds`) albo w dokumencie laboratorium.
 
+### Opcje grafiki gry
+
+Każda gra na silniku dostaje rozwinięte opcje optymalizacji z katalogu (`js/core/graphics-options.js`,
+`{ "cmd": "graphicsOptions" }`): preset AUTO / MIN / NORMAL / MAX, rozdzielczość automatyczna z docelowymi klatkami,
+limit klatek, MSAA, wyostrzanie, cienie, szczegóły, filtrowanie, efekty, woda, zasięg, poświata, efekty kamery
+i kosmosu. **Domyślnie** w UI gry `"graphics": "standard"` — silnik pokazuje tylko opcje, które mają sens w scenie.
+Ręczna lista (`{ "standard": true, "options": [...] }`) — tylko z powodu (np. gra 2D bez cieni, prosty ekran dla
+dzieci); powód — w opisie gry.
+
 ## 5. Przepisy
 
 **Okręt o zmierzchu, platforma z pracującym silnikiem i wybuch** (edytor sceny):

@@ -45,6 +45,7 @@
 //   store.trial(fn), store.atomic(fn) — próba na sucho i „wszystko albo nic” (editor/js/core/store.js); bez nich paczka
 //                  z dry / atomic kończy się błędem „not-available”
 import { normalize, clone } from './scene-data.js';
+import { describe as graphicsCatalog, sceneHas, optionsFor } from '../core/graphics-options.js';   // opcje grafiki gry
 import { normalizeRules, TRIGGERS, CONDITIONS, EFFECTS, PLAY_CMDS } from './rules.js';
 import { normalizeSaveSettings, saveSettingsOf, AUTO_KINDS, sceneHash } from './save.js';
 
@@ -70,6 +71,7 @@ const COMMANDS = {
   effect: { args: 'effect (shot | orb | debris | bolt | zap | bubble | hole | laser | piercer | storm | tow | cutter | field | warp | marker | portal | scan | smoke | sparks | explosion | scorch | ember, or an effect asset name from the effects lab), then: from, to (shot, orb, bubble, laser, piercer, storm, tow, cutter; warp: from, dir) | at, [dir] (debris, hole, field, marker, portal, scan, smoke, sparks, scorch, ember; explosion: at, radius) | path [p, p, …] (bolt, zap) — each point [x,y,z] m or an object id | name', does: 'shows an effect — an "effect" event (anything listening gets it)' },
   sound: { args: 'sound (a ready sound — explosion, gunshot, thunder, splash, impact, hit, bird, ui… — or a sound asset from the sound effects lab), at [x,y,z] m | object id | name', does: 'plays a sound once at a place (a continuous sound: 4 s); behaviours, shots and effects sound by themselves during play' },
   music: { args: 'during play: play (a music name like env.music; "" — silence) | action (true — the action music now)', does: 'changes the music while playing' },
+  graphicsOptions: { args: '', does: 'the engine\'s graphics options for the game\'s Options screen (js/core/graphics-options.js): each with its range, presets, GPU cost and when it makes sense (needs: space | sea | shadows); "forScene" — the ids that fit this scene. A game UI uses them with screens.graphics: "standard" (all that fit) or { "standard": true, "options": [ids or groups] }' },
   check: { args: '[budget { tris, draws }]', does: 'the scene doctor: problems in the scene (wrong environment, under the ground or in the air, overlapping, missing assets, unfitting behaviours, cost over the budget), each with a proposed fix (commands) — nothing is changed' },
   rules: { args: 'nothing — read; set { vars, hud, end, list } — replace all the game rules (null — none); or any of: vars, hud, end ("stop" — the game stands under the end screen, "live" — the scene goes on)', does: 'the game rules of the scene (docs/scene/rules.md): when (start | time s | every s | action + object | choice | effect | near + to + dist | far + from + dist | signal + object | var + op + value) → if [conditions: var, near, far, signal, time] → then [win, lose, add + value, set + value, enable, disable, wait s, cmd (ui, effect, sound, music, act, camera), next (a ready scene id) + keep [numbers carried over], save (an autosave — a checkpoint with a label)]; vars — the game\'s numbers (time is always there), hud — which numbers the player sees' },
   rule: { args: 'add { name, when, if, then, once, off } | remove "name" | set "name" + any of when, if, then, once, off', does: 'one game rule' },
@@ -175,6 +177,10 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
 
   const run1 = {
     help: () => ({ commands: COMMANDS, codes: CODES, notes: 'Units: metres, degrees. Y is up; heading 0 looks along +Z. An object is named by "id" or "name". A list of commands runs in order (one undo step). A batch { "commands": [ … ], "dry": true } tries the commands on a copy of the scene and tells what would change; "atomic": true — all or nothing (the first error undoes the batch). A failed command returns { ok: false, code, field, error } — code is one of codes.' }),
+    graphicsOptions: () => {
+      const S = store.scene, has = sceneHas({ surface: S.env.surface, space: S.env.surface === 'space', sea: S.env.surface === 'sea' || S.env.surface === 'land', shadows: S.env.surface !== 'underground' });
+      return { ...graphicsCatalog(), forScene: optionsFor(has).map((o) => o.id) };
+    },
     describe: () => {
       const S = store.scene;
       return { scene: clone(S), summary: `${S.name}: ${S.env.surface}, ${S.env.light}${S.env.look ? ', look ' + S.env.look : ''}; ${S.objects.length} object(s)${hooks.playing && hooks.playing() ? '; playing' : ''}` };
