@@ -205,6 +205,12 @@ async function main() {
     assert.ok(de.maxH > 150 && de.share.desert > 0.99, `desert ${JSON.stringify(de)}`);
     assert.ok(['temperate', 'plains', 'desert'].every((x) => zo.share[x] > 0.05), `zones ${JSON.stringify(zo.share)}`);
     console.log('biomes', `plains max ${Math.round(pl.maxH)} m sd ${pl.sd.toFixed(1)} m`, `desert max ${Math.round(de.maxH)} m`, 'zones', Object.fromEntries(Object.entries(zo.share).map(([k, v]) => [k, +v.toFixed(2)])));
+    // nowe biomy: tundra, step i mokradła niskie, góry wyższe od północnego, strefy klimatu mieszają wszystkie dziewięć
+    const tu = await bio('tundra'), st = await bio('steppe'), we = await bio('wetland'), al = await bio('alpine'), te = await bio('temperate'), cl = await bio('climate');
+    assert.ok(tu.maxH < 40 && st.maxH < 40 && we.maxH < 12 && tu.share.tundra > 0.99 && we.share.wetland > 0.99, `low biomes tundra ${tu.maxH} steppe ${st.maxH} wetland ${we.maxH}`);
+    assert.ok(al.maxH > te.maxH * 1.2 && al.share.alpine > 0.99, `mountains ${al.maxH} vs northern ${te.maxH}`);
+    assert.ok(Object.values(cl.share).every((v) => v > 0.005) && Math.abs(Object.values(cl.share).reduce((a, v) => a + v, 0) - 1) < 1e-3, `climate ${JSON.stringify(cl.share)}`);
+    console.log('biomes', `tundra max ${Math.round(tu.maxH)} m`, `steppe ${Math.round(st.maxH)} m`, `wetland ${Math.round(we.maxH)} m`, `mountains ${Math.round(al.maxH)} m (northern ${Math.round(te.maxH)} m)`, 'climate', Object.fromEntries(Object.entries(cl.share).map(([k, v]) => [k, +v.toFixed(2)])));
     await ev("()=>{Object.assign(__land.S.map,{seed:1939,land:0.35});Object.assign(__land.S.water,{layout:'single',body:'ocean',ice:0,biome:'temperate'})}");
     await ev('()=>__land.generate()');
     const seam = await ev('()=>{const T=__land.T,N=T.res,h=T.h;let s=0,i=0;for(let j=0;j<N;j++){s+=Math.abs(h[j*N+N-1]-h[j*N]);for(let x=0;x<N-1;x+=7)i+=Math.abs(h[j*N+x+1]-h[j*N+x])}return [s/N, i/(N*Math.ceil((N-1)/7))]}');

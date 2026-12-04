@@ -119,7 +119,7 @@ function planetSky() {
 function genRest() {
   planetSky();
   const t0 = genT0;
-  $('biomeBlend').disabled = S.water.biome !== 'zones';
+  $('biomeBlend').disabled = S.water.biome !== 'zones' && S.water.biome !== 'climate';
   $('biomeShare').replaceChildren(...BIOME_ORDER.filter((b) => T.biomes.share[b] > 0.005).flatMap((b) => [el('span', { textContent: BIOMES[b].label.replace(/ \(.*/, '') }), el('b', { textContent: `${(T.biomes.share[b] * 100).toFixed(0)} %` })]));
   const sh = T.regions.share;
   for (const k of ['shape', 'land', 'wrap']) $(k).disabled = !['single', 'mixed'].includes(S.water.layout);
@@ -164,7 +164,10 @@ function drawChartBase() {
       const r = h / Math.max(1, T.relief), bm = biomeAt(T, (i + 0.5) / W * T.size, (j + 0.5) / W * T.size);
       const ct = r < 0.012 ? [205, 190, 140] : r < 0.45 ? [80 + 60 * r, 110 - 20 * r, 55] : r < 0.75 ? [125, 112, 96] : [235, 238, 242];
       const cd = h < 2 ? [205, 190, 140] : r > 0.3 ? [150, 108, 80] : BIOME_CHART.desert, cp = h < 2 ? [205, 190, 140] : BIOME_CHART.plains;
-      c = [0, 1, 2].map((q) => ct[q] * bm.temperate + cp[q] * bm.plains + cd[q] * bm.desert);
+      // pozostałe biomy: barwa z BIOME_CHART, plaża przy wodzie, śnieg wysoko w górach i w tajdze
+      const other = (b) => (h < 2 ? [205, 190, 140] : (b === 'alpine' || b === 'taiga') && r > 0.6 ? [235, 238, 242] : BIOME_CHART[b]);
+      c = [0, 1, 2].map((q) => ct[q] * bm.temperate + cp[q] * bm.plains + cd[q] * bm.desert
+        + BIOME_ORDER.slice(3).reduce((a, b) => a + other(b)[q] * (bm[b] || 0), 0));
     }
     img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
   }

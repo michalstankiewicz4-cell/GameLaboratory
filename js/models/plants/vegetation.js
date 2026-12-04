@@ -1,5 +1,5 @@
 // Roślinność krajobrazu: lasy, zagajniki, oazy, zarośla i trawa na terenie z RegionKit/LandKit — gatunek z biomu
-// (północny, równiny, pustynia), miejsce z gruntu (woda, wysokość, nachylenie). Reguły z laboratorium roślin (widok
+// (północny, równiny, pustynia, tajga, tundra, góry, step, sawanna, mokradła), miejsce z gruntu (woda, wysokość, nachylenie). Reguły z laboratorium roślin (widok
 // Krajobraz); rysuje ForestKit (pełne modele blisko kamery, impostory dalej, trawa wokół kamery).
 //
 // VEG_DEFAULTS — ustawienia (zasób „vegetation” z laboratorium roślin): density — gęstość drzew (0.05…2), grass —
@@ -73,11 +73,36 @@ export function scatterArea(T, x0, z0, x1, z1, { density = 1, forestSeed } = {},
       else if (r() < 0.02) id = 'oak';
       else if (r() < 0.02) id = 'juniper';
       else if (r() < 0.015) id = pick([['hawthorn', 0.5], ['blackthorn', 0.5]]);
-    } else {                                                            // pustynia: palmy w oazach przy wodzie, akacje, krzewy kreozotowe, kępy, kaktusy
+    } else if (roll < b.temperate + b.plains + b.desert) {              // pustynia: palmy w oazach przy wodzie, akacje, krzewy kreozotowe, kępy, kaktusy
       if (dw < 110 && h < 8) { if (r() < 0.3) id = 'palm'; }
       else if (r() < 0.03 && sl < 0.3) id = 'acacia';
       else if (r() < 0.012 && sl > 0.05 && sl < 0.45) id = 'saguaro';   // na kamienistych stokach
       else if (r() < 0.1 && sl < 0.35) id = pick([['saltbush', 0.35], ['creosote', 0.4], ['spinifex', 0.35], ['thornbush', 0.12], ['opuntia', 0.12]]);
+    } else if (roll < b.temperate + b.plains + b.desert + b.taiga) {    // tajga: gęsty las świerkowy z sosną, brzozy na skrajach i nad wodą, borówka w runie
+      if (rel(h) > 0.5 || sl > 0.55) { if (sl < 0.6 && r() < 0.25) id = pick([['mugo', 0.4], ['juniper', 0.4], ['heather', 0.6]]); }
+      else if (forestN > -0.12) {
+        id = pick([['spruce', 0.65], ['pine', 0.3 + (sl > 0.3 ? 0.3 : 0)], ['birch', forestN < 0 ? 0.3 : 0.08]]);
+        if (r() < 0.7) under = pick([['blueberry', 0.6], ['heather', 0.25], ['fern', 0.12]]);
+      } else if (dw < 80 && r() < 0.3) id = 'birch';
+      else if (r() < 0.15) id = pick([['heather', 1], ['blueberry', 0.6], ['juniper', 0.4]]);
+    } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra) {   // tundra: bez drzew — krzewinki i płożący jałowiec
+      if (r() < 0.16 && sl < 0.5) id = pick([['heather', 0.5], ['blueberry', 0.6], ['juniper', 0.35], ['mugo', 0.05]]);
+    } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine) {   // góry: las do granicy, wyżej kosodrzewina i hale, szczyty nagie
+      if (rel(h) < 0.42 && sl < 0.6) {
+        if (forestN > 0.05) { id = pick([['spruce', 0.6], ['pine', 0.3]]); if (r() < 0.4) under = pick([['blueberry', 0.6], ['fern', 0.3]]); }
+        else if (r() < 0.04) id = pick([['juniper', 0.6], ['spruce', 0.3]]);
+      } else if (rel(h) < 0.64 && sl < 0.62 && r() < 0.3) id = pick([['mugo', 0.6], ['juniper', 0.3], ['heather', 0.5]]);
+    } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine + b.steppe) {   // step: trawa; krzewy w jarach i nad wodą, rzadko drzewo
+      if (dw < 70 && r() < 0.2) id = pick([['birch', 0.4], ['blackthorn', 0.4], ['hawthorn', 0.3]]);
+      else if (sl > 0.12 && r() < 0.05) id = pick([['blackthorn', 0.5], ['hawthorn', 0.4]]);
+      else if (r() < 0.004) id = 'oak';
+    } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine + b.steppe + b.savanna) {   // sawanna: samotne akacje, palmy przy wodzie, kolczaste krzewy
+      if (dw < 90 && h < 10 && r() < 0.12) id = pick([['palm', 0.4], ['acacia', 0.6]]);
+      else if (r() < 0.035 && sl < 0.35) id = 'acacia';
+      else if (r() < 0.03 && sl < 0.4) id = pick([['thornbush', 0.6], ['saltbush', 0.2]]);
+    } else if (b.wetland > 0) {                                          // mokradła: brzozy i sosny na kępach, wrzos, paprocie, borówka
+      if (forestN > 0.15 && r() < 0.6) { id = pick([['birch', 0.6], ['pine', 0.4]]); if (r() < 0.5) under = pick([['blueberry', 0.4], ['fern', 0.4], ['heather', 0.3]]); }
+      else if (r() < 0.2) id = pick([['heather', 0.5], ['fern', 0.5], ['blueberry', 0.3], ['birch', 0.1]]);
     }
     if (!id) continue;
     out.push({ id, x: px, y: h - 0.05, z: pz, yaw: r() * 6.283, s: 0.75 + r() * 0.45, v: Math.floor(r() * 3) });
@@ -99,9 +124,12 @@ export function forestCover(T, { forestSeed = 7 } = {}, M = 256) {
     const b = biomeAt(T, x, z), n = forestNoise(x / size, z / size, forestSeed);
     const north = rel > 0.55 || sl > 0.55 ? 0 : smooth(0.0, 0.08, n) * b.temperate;    // spruce, pine; birch at the edges
     const plains = smooth(0.18, 0.26, n) * b.plains;                                      // oak and birch, a few pines
-    const cover = Math.min(1, north + plains);
+    const taiga = rel > 0.5 || sl > 0.55 ? 0 : smooth(-0.12, -0.04, n) * (b.taiga || 0);  // spruce and pine, closed
+    const alp = rel > 0.42 || sl > 0.6 ? 0 : smooth(0.05, 0.13, n) * (b.alpine || 0);     // the forest below the tree line
+    const wet = smooth(0.15, 0.23, n) * (b.wetland || 0) * 0.6;                             // birch and pine on the hummocks
+    const cover = Math.min(1, north + plains + taiga + alp + wet);
     if (cover <= 0) continue;
-    const conifer = (north * (n < 0.12 ? 0.6 : 0.9) + plains * 0.2) / Math.max(1e-4, north + plains);
+    const conifer = (north * (n < 0.12 ? 0.6 : 0.9) + plains * 0.2 + taiga * 0.9 + alp * 0.95 + wet * 0.4) / Math.max(1e-4, north + plains + taiga + alp + wet);
     data[k] = Math.round(cover * 255); data[k + 1] = Math.round(conifer * 255); data[k + 3] = 255;
   }
   return { data, M };

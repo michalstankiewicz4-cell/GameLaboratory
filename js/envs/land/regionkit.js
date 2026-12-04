@@ -36,16 +36,30 @@ export const LAYOUTS = {
 };
 export const WORLD_DEFAULTS = { layout: 'estuary', body: 'ocean', blend: 400, rivers: 3, ice: 0, biome: 'temperate', biomeBlend: 1200 };
 
-// Land biomes: a second set of region weights (temperate, plains, desert, one spare) shaping the land's heights and the
-// terrain's palette (LandKit reads the texture). Plants and rocks as objects belong to their own labs, not here.
-export const BIOME_ORDER = ['temperate', 'plains', 'desert'];
+// Land biomes: a second set of region weights shaping the land's heights and the terrain's palette (LandKit reads the
+// textures; the grass, the vegetation and the rocks on the land read the same weights). Plants and rocks as objects
+// belong to their own labs, not here. Weights: BIOME_ORDER.length per texel in T.biomes.w; on the GPU — BIOME_TEX RGBA
+// textures, four biomes each in BIOME_ORDER (biomeTexture: the first one, the rest in userData.more).
+export const BIOME_ORDER = ['temperate', 'plains', 'desert', 'taiga', 'tundra', 'alpine', 'steppe', 'savanna', 'wetland'];
+export const BIOME_TEX = Math.ceil(BIOME_ORDER.length / 4);
 export const BIOMES = {
   temperate: { label: 'Northern (grass, heather, rock, snow on the peaks)' },
   plains: { label: 'Plains (flat, gently rolling lowland, meadows and fields)' },
   desert: { label: 'Desert (dunes, stony plateaus, mesas with cliffs)' },
+  taiga: { label: 'Taiga (rolling glacial land, dark conifer forest, moss and lichen)' },
+  tundra: { label: 'Tundra (low and treeless: lichen, dwarf shrubs, frost polygons, snow patches)' },
+  alpine: { label: 'Mountains (alpine: sharp ridges, meadows, scree, snow from a lower line)' },
+  steppe: { label: 'Steppe (flat dry grassland, golden grass, gullies)' },
+  savanna: { label: 'Savanna (tall dry grass, red soil, lone trees, granite domes)' },
+  wetland: { label: 'Wetlands (low and flat: sedges, peat, moss, standing water)' },
   zones: { label: 'Zones: northern, plains and desert by region' },
+  climate: { label: 'Climate zones: every biome by temperature, moisture and height' },
 };
-export const BIOME_CHART = { temperate: null, plains: [104, 128, 60], desert: [196, 160, 108] };
+export const BIOME_CHART = { temperate: null, plains: [104, 128, 60], desert: [196, 160, 108], taiga: [44, 70, 46], tundra: [150, 146, 118],
+  alpine: [170, 176, 184], steppe: [176, 160, 92], savanna: [190, 150, 80], wetland: [70, 96, 70] };
+// strefy klimatu: środek każdego biomu w (temperatura, wilgotność) 0…1; góry — z wysokości, mokradła — tylko nisko
+const CLIMATE = { tundra: [0.1, 0.5], taiga: [0.3, 0.68], temperate: [0.5, 0.62], plains: [0.56, 0.44], steppe: [0.55, 0.18],
+  desert: [0.86, 0.1], savanna: [0.84, 0.42], wetland: [0.45, 0.92] };
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -334,48 +348,113 @@ function boxBlur(a, N, C, r, wrap) {
 
 /* ---------------- biomes: weights, then the land reshaped by them ---------------- */
 function applyBiomes(T, o) {
-  const N = T.res, h = T.h, bw = new Float32Array(N * N * 4), seed = (T.seed | 0) + 70, S = T.size;
-  const one = BIOME_ORDER.indexOf(o.biome);
+  const N = T.res, h = T.h, K = BIOME_ORDER.length, bw = new Float32Array(N * N * K), seed = (T.seed | 0) + 70, S = T.size;
+  const B = Object.fromEntries(BIOME_ORDER.map((b, c) => [b, c])), R = Math.max(T.relief, 60);
+  const one = BIOME_ORDER.indexOf(o.biome), climate = o.biome === 'climate';
+  const CL = Object.entries(CLIMATE).map(([b, [ct, cm]]) => [B[b], ct, cm, b === 'wetland']);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, u = (i + 0.5) / N, v = (j + 0.5) / N;
-    if (one >= 0) { bw[k * 4 + one] = 1; continue; }
+    if (one >= 0) { bw[k * K + one] = 1; continue; }
+    if (climate) {
+      // temperatura (chłodniej wyżej) i wilgotność (wilgotniej nisko, przy wodzie) z szumu; biom — najbliższy środek
+      // w tej przestrzeni, miękko; góry tam, gdzie wysoko; mokradła tylko na niskim lądzie
+      const t = clamp(h[k] / R, 0, 1);
+      const tc = clamp(0.5 + 1.15 * fbm(u, v, 1.4, 3, 0.5, seed + 11) - 0.4 * t, 0, 1), mo = clamp(0.5 + 1.25 * fbm(u, v, 1.7, 3, 0.5, seed + 12) + 0.18 * (1 - sm(0, 0.08, t)), 0, 1);
+      const alp = sm(0.42, 0.62, t + 0.1 * fbm(u, v, 6, 3, 0.5, seed + 13));
+      let sum = 0;
+      for (let q = 0; q < CL.length; q++) {
+        const [c, ct, cm, wet] = CL[q], d2 = (tc - ct) ** 2 + (mo - cm) ** 2 * 0.8, w = Math.exp(-d2 / 0.012) * (wet ? 1 - sm(0.03, 0.12, t) : 1);
+        bw[k * K + c] = w; sum += w;
+      }
+      for (let q = 0; q < CL.length; q++) { const c = CL[q][0]; bw[k * K + c] = (sum > 1e-9 ? bw[k * K + c] / sum : c === 0 ? 1 : 0) * (1 - alp); }
+      bw[k * K + B.alpine] = alp;
+      continue;
+    }
     const des = sm(0.04, 0.2, fbm(u, v, 2, 3, 0.5, seed + 1)), pl = sm(-0.02, 0.14, fbm(u, v, 2, 3, 0.5, seed + 2)) * (1 - des);
-    bw[k * 4] = 1 - des - pl; bw[k * 4 + 1] = pl; bw[k * 4 + 2] = des;
+    bw[k * K] = 1 - des - pl; bw[k * K + 1] = pl; bw[k * K + 2] = des;
   }
   if (one < 0) {
-    boxBlur(bw, N, 4, Math.round(o.biomeBlend / T.cell / 2), T.wrap);
-    for (let k = 0; k < N * N; k++) { const s = bw[k * 4] + bw[k * 4 + 1] + bw[k * 4 + 2] || 1; for (let c = 0; c < 3; c++) bw[k * 4 + c] /= s; }
+    // rozmycie przejść tylko na kanałach, które gdzieś są (strefy: trzy z dziewięciu); śladowe wagi (< 0,4 %) — zero:
+    // każdy biom w punkcie to jego własny kształt terenu do policzenia
+    const used = []; for (let c = 0; c < K; c++) { for (let k = 0; k < N * N; k++) if (bw[k * K + c] > 0) { used.push(c); break; } }
+    const U = used.length, tmp = new Float32Array(N * N * U), cut = climate ? 0.004 : 0;   // strefy (trzy biomy) — jak dotąd
+    for (let k = 0; k < N * N; k++) for (let q = 0; q < U; q++) tmp[k * U + q] = bw[k * K + used[q]];
+    boxBlur(tmp, N, U, Math.round(o.biomeBlend / T.cell / 2), T.wrap);
+    for (let k = 0; k < N * N; k++) {
+      let s = 0; for (let q = 0; q < U; q++) s += tmp[k * U + q];
+      s = s || 1; for (let q = 0; q < U; q++) bw[k * K + used[q]] = tmp[k * U + q] / s;
+      if (cut > 0) {
+        let s2 = 0; for (let q = 0; q < U; q++) { const c = k * K + used[q]; if (bw[c] < cut) bw[c] = 0; s2 += bw[c]; }
+        if (s2 > 0) for (let q = 0; q < U; q++) bw[k * K + used[q]] /= s2;
+      }
+    }
   }
   // dunes: crests across a wind from the west-south-west, wave vector whole cycles over the map (a torus stays seamless)
-  const nx = Math.max(1, Math.round(S / 330 * 0.93)), nz = Math.round(S / 330 * 0.37), R = Math.max(T.relief, 60);
+  const nx = Math.max(1, Math.round(S / 330 * 0.93)), nz = Math.round(S / 330 * 0.37);
+  const iT = B.temperate, iP = B.plains, iD = B.desert, iTa = B.taiga, iTu = B.tundra, iA = B.alpine, iS = B.steppe, iV = B.savanna, iW = B.wetland;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const k = j * N + i; if (h[k] <= 0 || bw[k * 4] > 0.999) continue;
-    const u = (i + 0.5) / N, v = (j + 0.5) / N, t = clamp(h[k] / R, 0, 1), coast = sm(0.004, 0.05, t);
+    const k = j * N + i, o = k * K; if (h[k] <= 0 || bw[o + iT] > 0.999) continue;
+    const wT = bw[o + iT], wP = bw[o + iP], wD = bw[o + iD], wTa = bw[o + iTa], wTu = bw[o + iTu], wA = bw[o + iA], wS = bw[o + iS], wV = bw[o + iV], wW = bw[o + iW];
+    const u = (i + 0.5) / N, v = (j + 0.5) / N, t = clamp(h[k] / R, 0, 1), coast = sm(0.004, 0.05, t), h0 = h[k];
+    const shore = 0.4 + 5 * sm(0, 0.03, t);
+    let y = h0 * wT;
     // plains: the relief pressed down to a few tens of metres, long low swells and small hummocks on top
-    const hp = Math.max(0.35, 0.4 + 5 * sm(0, 0.03, t) + 34 * Math.pow(t, 0.85) + (7 * fbm(u, v, 5, 4, 0.5, seed + 3) + 3.5 * fbm(u, v, 16, 4, 0.5, seed + 4)) * coast);
+    if (wP > 0) y += wP * Math.max(0.35, shore + 34 * Math.pow(t, 0.85) + (7 * fbm(u, v, 5, 4, 0.5, seed + 3) + 3.5 * fbm(u, v, 16, 4, 0.5, seed + 4)) * coast);
     // desert: stepped plateaus (mesas) with cliffs where the ground is high, dune fields where it is low
-    const s4 = Math.pow(t, 1.1) * 4, f4 = Math.floor(s4), terr = (f4 + sm(0.72, 0.93, s4 - f4)) / 4;
-    const ph = 2 * Math.PI * (nx * u + nz * v) + 5 * fbm(u, v, 3, 3, 0.5, seed + 5), x = ((ph / (2 * Math.PI)) % 1 + 1) % 1;
-    const prof = x < 0.72 ? Math.pow(x / 0.72, 1.4) : Math.pow(1 - (x - 0.72) / 0.28, 0.8);   // long windward slope, short steep slip face
-    const erg = sm(-0.15, 0.25, fbm(u, v, 3, 3, 0.5, seed + 6));                               // dune seas and flat stony plains between
-    const hd = 0.4 + 5 * sm(0, 0.03, t) + R * 0.75 * terr + 24 * prof * erg * coast * (1 - sm(0.25, 0.45, t)) * (0.6 + 0.4 * fbm(u, v, 8, 3, 0.5, seed + 7));
-    h[k] = h[k] * bw[k * 4] + hp * bw[k * 4 + 1] + hd * bw[k * 4 + 2];
+    if (wD > 0) {
+      const s4 = Math.pow(t, 1.1) * 4, f4 = Math.floor(s4), terr = (f4 + sm(0.72, 0.93, s4 - f4)) / 4;
+      const ph = 2 * Math.PI * (nx * u + nz * v) + 5 * fbm(u, v, 3, 3, 0.5, seed + 5), x = ((ph / (2 * Math.PI)) % 1 + 1) % 1;
+      const prof = x < 0.72 ? Math.pow(x / 0.72, 1.4) : Math.pow(1 - (x - 0.72) / 0.28, 0.8);   // long windward slope, short steep slip face
+      const erg = sm(-0.15, 0.25, fbm(u, v, 3, 3, 0.5, seed + 6));                               // dune seas and flat stony plains between
+      y += wD * (shore + R * 0.75 * terr + 24 * prof * erg * coast * (1 - sm(0.25, 0.45, t)) * (0.6 + 0.4 * fbm(u, v, 8, 3, 0.5, seed + 7)));
+    }
+    // taiga: land planed by the ice sheet — rolling, lower than the hills, moraines and drumlins in rows
+    if (wTa > 0) y += wTa * Math.max(0.35, shore + R * 0.42 * Math.pow(t, 1.05) + (9 * fbm(u, v, 7, 4, 0.5, seed + 21) + 4 * fbm(u, v, 22, 3, 0.5, seed + 22)) * coast);
+    // tundra: low and flat, hummocky ground of frost heave
+    if (wTu > 0) y += wTu * Math.max(0.35, 0.4 + 4 * sm(0, 0.03, t) + 22 * Math.pow(t, 0.9) + (3 * fbm(u, v, 9, 4, 0.5, seed + 23) + 1.5 * fbm(u, v, 40, 3, 0.5, seed + 24)) * coast);
+    // mountains: the relief raised and sharpened into ridges (ridged noise), the valleys stay where they were
+    if (wA > 0) {
+      const ridge = Math.pow(1 - Math.min(1, Math.abs(fbm(u, v, 4, 5, 0.5, seed + 25)) * 2.2), 2);
+      y += wA * (h0 + R * 0.6 * sm(0.05, 0.6, t) * (0.45 + 0.55 * ridge) * coast);
+    }
+    // steppe: wide flat grassland, a little rolling, cut by narrow gullies (balkas)
+    if (wS > 0) {
+      const gully = 3.5 * sm(0.035, 0, Math.abs(fbm(u, v, 10, 3, 0.5, seed + 27))) * coast;
+      y += wS * Math.max(0.35, 0.4 + 4 * sm(0, 0.03, t) + 16 * Math.pow(t, 0.9) + 3 * fbm(u, v, 4, 4, 0.5, seed + 26) * coast - gully);
+    }
+    // savanna: gently rolling, with lone granite domes (inselbergs, kopjes) rising out of the grass
+    if (wV > 0) {
+      const dome = Math.pow(Math.max(0, fbm(u, v, 9, 3, 0.5, seed + 29) - 0.18) / 0.3, 2) * R * 0.35 * coast;
+      y += wV * Math.max(0.35, 0.4 + 4 * sm(0, 0.03, t) + 26 * Math.pow(t, 0.9) + 5 * fbm(u, v, 5, 4, 0.5, seed + 28) * coast + dome);
+    }
+    // wetlands: nearly at the water's level, flat; the pools are drawn by the ground (not water bodies)
+    if (wW > 0) y += wW * Math.max(0.35, 0.4 + 1.6 * sm(0, 0.03, t) + 5 * t + 0.8 * fbm(u, v, 14, 3, 0.5, seed + 30) * coast);
+    h[k] = y;
   }
   const share = Object.fromEntries(BIOME_ORDER.map((b) => [b, 0])); let n = 0;
-  for (let k = 0; k < N * N; k++) if (h[k] > 0) { n++; BIOME_ORDER.forEach((b, c) => { share[b] += bw[k * 4 + c]; }); }
+  for (let k = 0; k < N * N; k++) if (h[k] > 0) { n++; BIOME_ORDER.forEach((b, c) => { share[b] += bw[k * K + c]; }); }
   for (const b of BIOME_ORDER) share[b] = n ? share[b] / n : 0;
   return { w: bw, share, biome: o.biome };
 }
+// tekstury wag biomów: BIOME_TEX tekstur RGBA po cztery biomy (kolejność BIOME_ORDER); zwraca pierwszą, kolejne w
+// userData.more — dispose() zwalnia wszystkie (LandKit setBiome, trawa ForestKit czytają je stamtąd)
 export function biomeTexture(T) {
-  const N = T.res, D = new Uint8Array(N * N * 4), w = T.biomes.w;
-  for (let k = 0; k < N * N * 4; k++) D[k] = Math.round(clamp(w[k], 0, 1) * 255);
-  const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = T.wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-  t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
-  return t;
+  const N = T.res, K = BIOME_ORDER.length, w = T.biomes.w, tex = [];
+  for (let L = 0; L < BIOME_TEX; L++) {
+    const D = new Uint8Array(N * N * 4);
+    for (let k = 0; k < N * N; k++) for (let c = 0; c < 4; c++) { const b = L * 4 + c; if (b < K) D[k * 4 + c] = Math.round(clamp(w[k * K + b], 0, 1) * 255); }
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = T.wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+    t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
+    tex.push(t);
+  }
+  const first = tex[0], own = first.dispose.bind(first);
+  first.userData.more = tex.slice(1);
+  first.dispose = () => { own(); for (const t of first.userData.more) t.dispose(); };
+  return first;
 }
 export function biomeAt(T, x, z) {
-  const N = T.res, i = clamp(Math.floor(x / T.cell), 0, N - 1), j = clamp(Math.floor(z / T.cell), 0, N - 1), k = (T.wrap ? (((j % N) + N) % N) * N + (((i % N) + N) % N) : j * N + i) * 4;
-  return Object.fromEntries(BIOME_ORDER.map((b, c) => [b, T.biomes.w[k + c]]));
+  const N = T.res, K = BIOME_ORDER.length, i = clamp(Math.floor(x / T.cell), 0, N - 1), j = clamp(Math.floor(z / T.cell), 0, N - 1), k = (T.wrap ? (((j % N) + N) % N) * N + (((i % N) + N) % N) : j * N + i) * K;
+  return Object.fromEntries(BIOME_ORDER.map((b, c) => [b, T.biomes.w[k + c] || 0]));
 }
 
 /* ---------------- the world ---------------- */

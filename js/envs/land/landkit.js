@@ -280,7 +280,8 @@ ${GLSL_LAND}
 uniform vec3 uHole; uniform float uRelief, uTime;
 uniform sampler2D tSky; uniform float uSkyOcc;     // sky visibility (skyTexture) and how strongly it darkens the sky's light
 uniform sampler2D tForest; uniform float uForestOn, uSeason;   // forest cover (r) and its conifer share (g) — litter under the trees
-uniform sampler2D tBiome; uniform float uBiomeOn; uniform vec4 uGround;   // map size; biome weights (temperate, plains, desert, -) over the map (RegionKit)
+uniform sampler2D tBiome; uniform float uBiomeOn; uniform vec4 uGround;   // biome weights over the map (RegionKit BIOME_ORDER): temperate, plains, desert, taiga
+uniform sampler2D tBiome2, tBiome3;                                        // tundra, alpine, steppe, savanna · wetland, -, -, -
 varying vec3 vLandP; varying vec3 vLandN; varying vec2 vLandQ;
 float lnHash(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
 // the lattice wraps every 289 cells before hashing: far from the origin (thousands of metres × the frequency) the hash
@@ -335,7 +336,11 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
     c = mix(c, vec3(0.2, 0.17, 0.13) * (0.85 + 0.3 * n3), mud * 0.85); rough = mix(rough, 0.45, mud); sd *= 1.0 - mud; soft = max(soft, mud);
     c *= 0.82 + 0.18 * smoothstep(0.5, 0.95, up);                                     // steeper ground reads darker (soil, shadowed gullies)
     vec4 bw = uBiomeOn > 0.5 ? texture2D(tBiome, q / uLand.x) : vec4(1.0, 0.0, 0.0, 0.0);
-    if (bw.g + bw.b > 0.004) {
+    vec4 bw2 = uBiomeOn > 0.5 ? texture2D(tBiome2, q / uLand.x) : vec4(0.0);
+    float bw3 = uBiomeOn > 0.5 ? texture2D(tBiome3, q / uLand.x).r : 0.0;
+    if (bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3 > 0.004) {
+      vec3 cp = c, cd = c, ct = c, cu = c, ca = c, cs = c, cv = c, cw = c; float beachP = 0.0, roughW = rough;
+      if (bw.g + bw.b > 0.004) {
       // plains: lush lowland meadow, and farmland — fields of wheat, stubble, ploughland and pasture on the flat ground
       vec3 meadow = mix(vec3(0.2, 0.27, 0.1), vec3(0.32, 0.35, 0.15), n1) * (0.8 + 0.3 * n2 * (0.7 + 0.3 * n3));
       vec2 fq = q + (vec2(lnNoise(q * 0.004), lnNoise(q * 0.004 + 9.1)) - 0.5) * 140.0;   // fields follow the land a little, not a ruler grid
@@ -347,9 +352,9 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
       float hedge = smoothstep(0.47, 0.495, max(fe.x, fe.y)) * smoothstep(2500.0, 400.0, fd);   // hedges and tracks between the fields
       field = mix(field * (0.92 + 0.12 * n2), vec3(0.14, 0.18, 0.08), hedge * 0.6);
       float farm = smoothstep(0.96, 0.99, up) * smoothstep(3.0, 6.0, hh) * smoothstep(0.3, 0.55, lnNoise(q * 0.0011 + 4.0));
-      vec3 cp = mix(meadow, field, farm);
+      cp = mix(meadow, field, farm);
       cp = mix(cp, rock * 1.1, smoothstep(0.8, 0.6, up) * 0.6);
-      float beachP = smoothstep(2.4 + n2 * 1.2, 0.9, hh) * smoothstep(0.82, 0.93, up);       // lowland: only a narrow beach at the water
+      beachP = smoothstep(2.4 + n2 * 1.2, 0.9, hh) * smoothstep(0.82, 0.93, up);       // lowland: only a narrow beach at the water
       cp = mix(cp, sand, beachP); cp = mix(cp, wetSand, smoothstep(1.4, 0.3, hh) * beachP);
       // desert: warm sand with wind ripples, dark desert varnish on the flat stony plateaus, red-brown rock on cliffs
       vec3 sandD = mix(vec3(0.6, 0.43, 0.26), vec3(0.7, 0.53, 0.33), n1) * (0.88 + 0.16 * n2);
@@ -357,12 +362,76 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
       sandD *= 1.0 + 0.05 * sin(dot(q, vec2(0.83, 0.55)) * 2.6 + n2 * 9.0) * smoothstep(160.0, 30.0, fd);   // ripples, only close up
       vec3 rockD = mix(vec3(0.46, 0.3, 0.2), vec3(0.6, 0.42, 0.28), n1) * (0.8 + 0.3 * n3) * (0.85 + 0.3 * n2);
       vec3 varnish = mix(vec3(0.38, 0.28, 0.2), vec3(0.3, 0.22, 0.16), n2);
-      vec3 cd = mix(sandD, varnish, smoothstep(0.25, 0.4, rel) * smoothstep(0.9, 0.97, up) * 0.75);
+      cd = mix(sandD, varnish, smoothstep(0.25, 0.4, rel) * smoothstep(0.9, 0.97, up) * 0.75);
       cd = mix(cd, rockD, smoothstep(0.85, 0.62, up));
       cd = mix(cd, wetSand * vec3(1.05, 0.98, 0.9), wet);
-      float bs = bw.r + bw.g + bw.b + 1e-4;
-      c = (c * bw.r + cp * bw.g + cd * bw.b) / bs;
-      sd = (sd * bw.r + beachP * bw.g + smoothstep(0.62, 0.85, up) * (1.0 - smoothstep(0.25, 0.4, rel) * smoothstep(0.9, 0.97, up) * 0.75) * bw.b) / bs;
+      }
+      // taiga: moss and needles on the forest floor, pale lichen in patches, rock on steep ground, snow from a lower line
+      if (bw.a > 0.004) {
+        vec3 moss = mix(vec3(0.12, 0.16, 0.07), vec3(0.2, 0.23, 0.1), n1);
+        vec3 needleF = mix(vec3(0.16, 0.11, 0.06), vec3(0.23, 0.15, 0.08), n2);
+        ct = mix(moss, needleF, smoothstep(0.4, 0.7, n2) * 0.7);
+        ct = mix(ct, vec3(0.56, 0.56, 0.47), smoothstep(0.72, 0.88, n0) * 0.45);
+        ct *= 0.8 + 0.3 * n3;
+        ct = mix(rock * 0.95, ct, smoothstep(0.66, 0.84, up));
+        ct = mix(ct, snow, smoothstep(0.55, 0.72, rel + n1 * 0.15) * smoothstep(0.55, 0.75, up) * smoothstep(150.0, 260.0, hh));
+        ct = mix(ct, sand * 0.9, beach); ct = mix(ct, wetSand, wet);
+      }
+      // tundra: olive-brown dwarf shrubs, grey-green lichen, rusty bearberry, bare gravel; frost polygons close up and
+      // snow lingering in patches
+      if (bw2.r > 0.004) {
+        cu = mix(vec3(0.3, 0.29, 0.18), vec3(0.38, 0.35, 0.22), n1) * (0.85 + 0.25 * n2);
+        cu = mix(cu, vec3(0.5, 0.52, 0.42), smoothstep(0.55, 0.8, n0) * 0.5);
+        cu = mix(cu, vec3(0.42, 0.22, 0.13), smoothstep(0.7, 0.86, n2) * 0.45);
+        cu = mix(cu, gravel, smoothstep(0.78, 0.9, n3 * 0.5 + n1 * 0.5) * 0.6);
+        vec2 pq = q / 9.0 + (vec2(lnNoise(q * 0.21), lnNoise(q * 0.21 + 4.0)) - 0.5) * 0.6;
+        vec2 pf = abs(fract(pq) - 0.5);
+        cu *= 1.0 - 0.28 * smoothstep(0.42, 0.5, max(pf.x, pf.y)) * smoothstep(160.0, 25.0, fd);   // the troughs between the polygons
+        cu = mix(rock, cu, smoothstep(0.62, 0.8, up));
+        cu = mix(cu, snow, smoothstep(0.7, 0.84, n0 + n2 * 0.25) * smoothstep(0.75, 0.9, up) * 0.85);
+        cu = mix(cu, sand * 0.85, beach); cu = mix(cu, wetSand, wet);
+      }
+      // mountains: alpine meadows with flowers low down, scree and rock higher, snow from a lower line
+      if (bw2.g > 0.004) {
+        vec3 meadowA = mix(vec3(0.2, 0.3, 0.1), vec3(0.32, 0.4, 0.15), n1) * (0.8 + 0.3 * n2);
+        meadowA = mix(meadowA, vec3(0.62, 0.56, 0.32), smoothstep(0.86, 0.96, lnNoise(q * 3.1)) * smoothstep(80.0, 10.0, fd) * 0.35);
+        float vegA = smoothstep(0.72, 0.86, up) * (1.0 - smoothstep(0.35, 0.55, rel + n1 * 0.1));
+        ca = mix(mix(rock, gravel, 0.5 * smoothstep(0.3, 0.6, n2)), meadowA, vegA);
+        ca = mix(ca, snow, smoothstep(0.5, 0.65, rel + n1 * 0.12) * smoothstep(0.5, 0.72, up) * smoothstep(120.0, 220.0, hh));
+        ca = mix(ca, sand * 0.9, beach); ca = mix(ca, wetSand, wet);
+      }
+      // steppe: golden dry grass, greener hollows, dark bare soil in patches and on the walls of the gullies
+      if (bw2.b > 0.004) {
+        cs = mix(vec3(0.5, 0.43, 0.24), vec3(0.42, 0.4, 0.2), n1) * (0.85 + 0.25 * n2);
+        cs = mix(cs, vec3(0.3, 0.33, 0.15), smoothstep(0.6, 0.8, n0) * 0.45);
+        cs = mix(cs, vec3(0.3, 0.24, 0.17), smoothstep(0.7, 0.86, n2) * 0.35);
+        cs = mix(cs, vec3(0.38, 0.3, 0.2), smoothstep(0.92, 0.76, up) * 0.7);
+        float bS = smoothstep(2.4 + n2 * 1.2, 0.9, hh) * smoothstep(0.82, 0.93, up);
+        cs = mix(cs, sand, bS); cs = mix(cs, wetSand, smoothstep(1.4, 0.3, hh) * bS);
+      }
+      // savanna: tall tan grass, red laterite soil in patches and tracks, pinkish-grey granite on the domes
+      if (bw2.a > 0.004) {
+        cv = mix(vec3(0.58, 0.48, 0.26), vec3(0.5, 0.44, 0.22), n1) * (0.85 + 0.25 * n2);
+        cv = mix(cv, mix(vec3(0.52, 0.27, 0.15), vec3(0.62, 0.35, 0.2), n3), smoothstep(0.66, 0.82, n2 + (n1 - 0.5) * 0.3) * 0.7);
+        vec3 rockV = mix(vec3(0.45, 0.4, 0.36), vec3(0.58, 0.52, 0.47), n1) * (0.8 + 0.3 * n3);
+        cv = mix(cv, rockV, smoothstep(0.85, 0.65, up));
+        cv = mix(cv, sand, beach * 0.8); cv = mix(cv, wetSand, wet);
+      }
+      // wetlands: sedges, brown peat, bright sphagnum moss and standing water in pools (dark, glossy)
+      if (bw3 > 0.004) {
+        cw = mix(vec3(0.16, 0.22, 0.08), vec3(0.24, 0.27, 0.11), n1);
+        cw = mix(cw, vec3(0.17, 0.12, 0.08) * (0.85 + 0.3 * n3), smoothstep(0.55, 0.75, n2) * 0.6);
+        cw = mix(cw, vec3(0.32, 0.38, 0.12), smoothstep(0.75, 0.9, n0) * 0.4);
+        cw *= 0.85 + 0.25 * n3;
+        float pool = smoothstep(0.58, 0.66, lnNoise(q * 0.02 + 1.3) * 0.7 + lnNoise(q * 0.09) * 0.3) * smoothstep(0.9, 0.97, up);
+        cw = mix(cw, vec3(0.05, 0.07, 0.07), pool * 0.9);
+        roughW = mix(0.9, 0.08, pool); soft = max(soft, 1.0 - pool * 0.5);
+      }
+      float bs = bw.r + bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3 + 1e-4;
+      c = (c * bw.r + cp * bw.g + cd * bw.b + ct * bw.a + cu * bw2.r + ca * bw2.g + cs * bw2.b + cv * bw2.a + cw * bw3) / bs;
+      float sdD = smoothstep(0.62, 0.85, up) * (1.0 - smoothstep(0.25, 0.4, rel) * smoothstep(0.9, 0.97, up) * 0.75);
+      sd = (sd * (bw.r + bw.a + bw2.r + bw2.g + bw2.b + bw2.a) + beachP * bw.g + sdD * bw.b) / bs;
+      rough = (rough * (bs - bw3) + roughW * bw3) / bs;
     }
     // forest litter under the trees (the vegetation's forest cover, js/models/plants/vegetation.js): needles under
     // conifers, leaves under broadleaf trees (more colour in autumn), moss in patches; ragged edges
@@ -444,6 +513,10 @@ function terrainDepthMaterial(lu, extra) {
 
 let _noBiome = null;
 const NO_BIOME = () => _noBiome || (_noBiome = Object.assign(new THREE.DataTexture(new Uint8Array([255, 0, 0, 0]), 1, 1), { needsUpdate: true }));
+let _zeroBiome = null;   // tekstury dalszych biomów, gdy ich nie ma: zero wszędzie
+const ZERO_BIOME = () => _zeroBiome || (_zeroBiome = Object.assign(new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1), { needsUpdate: true }));
+// tekstury wag biomów do mundurów: pierwsza z RegionKit biomeTexture, kolejne z jej userData.more
+export const biomeLayers = (bt) => [bt || NO_BIOME(), (bt && bt.userData.more && bt.userData.more[0]) || ZERO_BIOME(), (bt && bt.userData.more && bt.userData.more[1]) || ZERO_BIOME()];
 
 // Fine grid (texel cells, n×n) and far grid (4-texel cells, n×n) around the camera, snapped to their cells.
 export function terrainMeshes(T, tex, opt = {}) {
@@ -451,7 +524,7 @@ export function terrainMeshes(T, tex, opt = {}) {
   const lu = opt.uniforms || landUniforms(T, tex);      // pass the sea's land uniforms to share them
   if (opt.uniforms) setLand(lu, T, tex);
   const groundV = (T2) => (T2.ground ? new THREE.Vector4(...T2.ground) : new THREE.Vector4(0, 0, 0, 0));   // T.ground [r, g, b, ile] — grunt innej planety
-  const common = { tSky: { value: skyTexture(T) }, uSkyOcc: { value: opt.skyOcc ?? 1 }, tForest: { value: NO_BIOME() }, uForestOn: { value: 0 }, uSeason: { value: 0 }, uRelief: { value: T.relief }, uTime: { value: 0 }, tBiome: { value: opt.biome || NO_BIOME() }, uBiomeOn: { value: opt.biome ? 1 : 0 }, uGround: { value: groundV(T) } };
+  const common = { tSky: { value: skyTexture(T) }, uSkyOcc: { value: opt.skyOcc ?? 1 }, tForest: { value: NO_BIOME() }, uForestOn: { value: 0 }, uSeason: { value: 0 }, uRelief: { value: T.relief }, uTime: { value: 0 }, tBiome: { value: biomeLayers(opt.biome)[0] }, tBiome2: { value: biomeLayers(opt.biome)[1] }, tBiome3: { value: biomeLayers(opt.biome)[2] }, uBiomeOn: { value: opt.biome ? 1 : 0 }, uGround: { value: groundV(T) } };
   const mk = (cells, cell, drop, hole) => {
     const g = new THREE.PlaneGeometry(cells * cell, cells * cell, cells, cells); g.rotateX(-Math.PI / 2);
     const extra = { ...common, uDrop: { value: drop }, uHole: { value: hole } };
@@ -478,7 +551,7 @@ export function terrainMeshes(T, tex, opt = {}) {
     group, uniforms: lu,
     set(T2, tex2) { setLand(lu, T2, tex2); build(T2); },
     // biome weights texture (RegionKit biomeTexture) or null: one temperate palette everywhere
-    setBiome(bt) { common.tBiome.value = bt || NO_BIOME(); common.uBiomeOn.value = bt ? 1 : 0; },
+    setBiome(bt) { const L = biomeLayers(bt); common.tBiome.value = L[0]; common.tBiome2.value = L[1]; common.tBiome3.value = L[2]; common.uBiomeOn.value = bt ? 1 : 0; },
     // snap each grid so its vertices sit on the map's lattice (map = world + offset): the land never swims
     update(camera) {
       const ox = lu.uLandOff.value.x, oz = lu.uLandOff.value.y;

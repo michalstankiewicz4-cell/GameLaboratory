@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.149.0 · ląd 1.11.0 · rośliny 1.9.0 · skały 1.2.0 — 2026-12-04 (nowe biomy, część 1)
+
+### Nowe
+- **Sześć nowych biomów** w laboratorium lądu (RegionKit, LandKit): **tajga** (teren wygładzony przez lądolód, moreny,
+  mech, igliwie i porosty), **tundra** (nisko i płasko, wybrzuszenia mrozowe, poligony i płaty śniegu), **góry**
+  (grzbiety z szumu grzbietowego, hale z kwiatami, piarg, śnieg od niższej linii), **step** (płasko, złota trawa,
+  jary), **sawanna** (wysoka sucha trawa, czerwona gleba, granitowe ostańce) i **mokradła** (na poziomie wody, turzyce,
+  torf, błyszczące oczka). Wagi biomów — dziewięć kanałów w trzech teksturach (trzecia ma trzy wolne na tropiki
+  i wulkany).
+- **Strefy klimatu** — nowy tryb mieszania: temperatura i wilgotność z szumu (chłodniej wyżej, wilgotniej nisko),
+  biom najbliższy w tej przestrzeni, góry z wysokości, mokradła tylko nisko. *Strefy* (trzy biomy) bez zmian —
+  mapy zapisane dotąd wychodzą identyczne.
+- Trawa, roślinność (`vegetation.js`: las, krzewinki, kosodrzewina, samotne akacje — z dzisiejszych gatunków)
+  i skały (`rockfield.js`: rodzaj i liczba głazów) według nowych biomów; mapa w laboratorium lądu barwi każdy biom.
+- `tools/lab-check.mjs`: tundra, step i mokradła niskie, góry wyższe od północnego, strefy klimatu z wszystkimi
+  dziewięcioma biomami.
+
 ## Program 0.148.0 · edytor 0.70.0 — 2026-12-03 (dziennik API, historia kontroli jakości, zasada dla AI)
 
 ### Nowe

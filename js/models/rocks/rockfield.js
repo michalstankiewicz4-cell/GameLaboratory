@@ -1,5 +1,6 @@
 // Skały na terenie: głazy, bloki, płyty i piarg na terenie z RegionKit/LandKit — rodzaj skały z biomu (północ: granit,
-// równiny: wapień i granit, pustynia: piaskowiec, bazalt na urwiskach), miejsce z gruntu: na zboczach więcej głazów,
+// równiny: wapień i granit, pustynia: piaskowiec, bazalt na urwiskach, tajga i tundra: granit i głazy narzutowe, góry:
+// wapień i granit, step: wapień, rzadko, sawanna: granit na kopcach, mokradła: prawie nic), miejsce z gruntu: na zboczach więcej głazów,
 // piarg pod stromymi ścianami, otoczaki na plażach, mało na płaskich łąkach, nic w wodzie. Reguły z laboratorium skał
 // (tryb Rumowisko); każdy kamień inny: wariant kształtu, własne proporcje, pochylenie zgodne ze stokiem i odcień.
 //
@@ -32,11 +33,24 @@ export function scatterRocks(T, x0, z0, x1, z1, def = {}, seed = 1) {
     const ground = 0.05 + 0.9 * Math.min(1, sl / 0.6) * (sl > 1.4 ? 0.4 : 1) + 0.25 * Math.min(1, rel * 1.5);
     const beach = h < 3 && sl < 0.15 ? 1 : 0;
     const roll = r();
-    const kind = roll < b.temperate ? (r() < 0.85 ? 'granite' : 'limestone')
-      : roll < b.temperate + b.plains ? (r() < 0.6 ? 'limestone' : 'granite')
-        : sl > 0.6 && r() < 0.5 ? 'basalt' : 'sandstone';
+    const tpd = b.temperate + b.plains + b.desert;
+    let kind, more = 1;
+    if (roll < b.temperate) kind = r() < 0.85 ? 'granite' : 'limestone';
+    else if (roll < b.temperate + b.plains) kind = r() < 0.6 ? 'limestone' : 'granite';
+    else if (roll < tpd || roll >= tpd + (b.taiga || 0) + (b.tundra || 0) + (b.alpine || 0) + (b.steppe || 0) + (b.savanna || 0) + (b.wetland || 0)) kind = sl > 0.6 && r() < 0.5 ? 'basalt' : 'sandstone';
+    else {
+      // nowe biomy: tajga i tundra — granit tarczy, głazy narzutowe także na płaskim; góry — wapień i granit;
+      // step — wapień, mało głazów; sawanna — granit kopców; mokradła — prawie nic
+      const q = roll - tpd, bt = b.taiga, bu = bt + b.tundra, ba = bu + b.alpine, bs = ba + b.steppe, bv = bs + b.savanna;
+      if (q < bt) { kind = r() < 0.9 ? 'granite' : 'limestone'; more = 1.2; }
+      else if (q < bu) { kind = r() < 0.8 ? 'granite' : 'limestone'; more = 1.5 + (sl < 0.15 ? 1 : 0); }
+      else if (q < ba) kind = r() < 0.5 ? 'limestone' : 'granite';
+      else if (q < bs) { kind = r() < 0.8 ? 'limestone' : 'granite'; more = 0.4; }
+      else if (q < bv) { kind = 'granite'; more = sl > 0.3 ? 1.8 : 0.5; }
+      else { kind = 'granite'; more = 0.2; }
+    }
     const pick = r();
-    if (pick < 0.045 * D.density * ground * (b.plains > 0.5 ? 0.5 : 1)) {       // a boulder
+    if (pick < 0.045 * D.density * ground * (b.plains > 0.5 ? 0.5 : 1) * more) {       // a boulder
       const sz = Math.max(0.3, D.max * Math.pow(r(), 2.4));
       out.push({ kind, shape: SHAPES[Math.floor(r() * 3)], v: Math.floor(r() * VARIANTS), x: px, y: h, z: pz, s: sz, yaw: r() * 6.283, gx, gz, shade: r(), scree: false });
     }

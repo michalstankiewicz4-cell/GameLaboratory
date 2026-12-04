@@ -10,10 +10,14 @@ Propozycje czekające na decyzję i rzeczy odłożone. Zrobione przenoś do `CHA
 
 ## Teren i pogoda — dalsze etapy (właściciel, 2026-11-21)
 Etapy 1–4 zrobione (0.100.0–0.105.0: cienie nierówności, nawierzchnia i ściółka, laboratorium skał i skały na terenie,
-krzewy i kaktusy — 12 roślin w PlantKit). Biomy dziś: umiarkowany, równiny, pustynia i strefy (mieszanka).
-- [ ] **Etap 5 — nowe biomy** (laboratorium lądu): tajga i tundra, góry (alpejski), step i sawanna, mokradła — grunt,
-  roślinność, skały. Duże: dzielić na części. Potem (z listy Battle): tropiki, wulkany, inne planety (zestawy nieba,
-  wody i biomów).
+krzewy i kaktusy — 12 roślin w PlantKit). Biomy dziś: północny, równiny, pustynia, tajga, tundra, góry, step, sawanna,
+mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
+- **Etap 5 — nowe biomy** (laboratorium lądu), w trzech częściach (właściciel, 2026-12-04):
+  - [x] Część 1 (0.149.0): tajga, tundra, góry, step, sawanna, mokradła — kształt terenu, grunt, trawa, roślinność
+    z dzisiejszych gatunków, skały; strefy klimatu (temperatura, wilgotność, wysokość).
+  - [ ] Część 2: nowe rośliny dla nowych biomów (modrzew, brzoza karłowata, ostnica, baobab, trzcina…) i ich miejsca.
+  - [ ] Część 3: tropiki i wulkany (wolne kanały wag biomów w trzeciej teksturze).
+  - Potem (z listy Battle): inne planety (zestawy nieba, wody i biomów).
 - [ ] **Rzeczy niesione wiatrem** (jak w GTA): liście, gazety, śmieci, kurz — efekt, nie obiekty gry; lista z włączaniem
   i wyłączaniem zależnie od środowiska (miasto, las, pustynia).
 - [ ] **Wir pyłowy / piaskowy** (dust devil) przy tornadzie i pogodzie.

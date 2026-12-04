@@ -61,7 +61,9 @@ In the scene editor, Environment → Rocks (on a land terrain from the land lab)
 `js/models/rocks/rockfield.js` (`scatterRocks`):
 
 - **Kind by biome**: granite in the north (some limestone), limestone and granite on the plains, sandstone in the
-  desert with basalt on its steep ground.
+  desert with basalt on its steep ground; taiga and tundra — shield granite with erratic boulders also on flat ground
+  (the tundra the most), mountains — limestone and granite, steppe — limestone, few boulders, savanna — granite, many on
+  the domes' slopes, wetlands — almost none.
 - **Place by the ground**: more boulders on slopes and high ground, few on flat lowland meadows (half on the plains),
   very steep faces shed them; scree under steep ground and pebbles on beaches; nothing in the water.
 - Each stone lies along the slope (half of it), with its own proportions and shade; six variants per kind and shape,

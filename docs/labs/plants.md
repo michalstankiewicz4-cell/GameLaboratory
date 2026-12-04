@@ -71,7 +71,7 @@ range. Triangles per plant at detail 1: roughly 0.2k (saltbush) … 10k (spruce)
   (30–400 m), impostors beyond; re-sorted four times a second. Switching impostors off draws full models only (capped)
   to compare the cost.
 - **Grass**: tufts of 6 curved blades on a tile that follows the camera and wraps (it never runs out), standing on
-  LandKit's height texture; thinned by biome (dense on the plains, sparse dry tufts in the desert), slope, height and
+  LandKit's height texture; thinned by biome (dense on the plains and in wetlands, tall and dry in the savanna and steppe, short and sparse in the tundra and up the mountains, sparse dry tufts in the desert), slope, height and
   water; gusts roll across it as travelling waves; it fades out at its radius (15–90 m); light passes through the blades.
 
 ## Where plants grow (the lab's scatter)
@@ -87,6 +87,17 @@ A jittered grid (~7 m between candidates at 100 %) over a 2.4 km RegionKit world
 - **Plains**: copses of oak, birch and pine; lone oaks in the open; birches by the water; a little juniper.
 - **Desert**: date palm oases within ~110 m of water and below 8 m; acacias scattered sparsely on gentle ground;
   saltbush scrub.
+- **Taiga**: closed spruce forest with pine (more on slopes), birch at the edges and by the water, bilberry, heather
+  and bracken underneath; above half the relief or on steep ground only mountain pine, juniper and heather.
+- **Tundra**: no trees — dwarf shrubs (heather, bilberry), creeping juniper, rarely a mountain pine.
+- **Mountains**: spruce and pine forest up to the tree line (~42 % of the relief), mountain pine, juniper and heather
+  above it up to ~64 %, bare peaks.
+- **Steppe**: grass; birch, blackthorn and hawthorn by the water and in the gullies, a lone oak very rarely.
+- **Savanna**: lone acacias, palms and acacias by the water, thorn and saltbush scrub.
+- **Wetlands**: birch and pine on the hummocks, heather, bracken and bilberry between the pools.
+
+The new biomes use the species there are for now; their own plants (larch, dwarf birch, feather grass, baobab, reed…)
+come next.
 
 **Forest litter (1.7.0)**: the same rules give the forest cover over the whole map (`forestCover` / `forestTexture`:
 cover and the conifer share, 256 × 256): the terrain lays litter under the forests — needles under conifers, leaves

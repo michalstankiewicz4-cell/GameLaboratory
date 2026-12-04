@@ -81,7 +81,7 @@ function buildSpecimen() {
   $('spName').textContent = `${sp.name} (${sp.latin})`;
   $('spNote').textContent = sp.note;
   window.LabPerf.model(spec, ms);   // the specimen: the Performance window's Model (ui/shell/labwin.js)
-  $('spStats').replaceChildren(...[['Height', `${plant.height.toFixed(1)} m`], ['Crown radius', `${plant.radius.toFixed(1)} m`], ['Biomes', sp.biomes.map((b) => BIOMES[b].label.replace(/ \(.*/, '')).join(', ')]]
+  $('spStats').replaceChildren(...[['Height', `${plant.height.toFixed(1)} m`], ['Crown radius', `${plant.radius.toFixed(1)} m`], ['Biomes', sp.biomes.map((b) => BIOMES[b].label.replace(/ \(.*/, '')).join(' · ')]]
     .flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
   orbit.target.set(plant.radius * (S.compare ? 1.3 : 0), plant.height * 0.45, 0); orbit.dist = Math.max(1.6, plant.radius * 2.4, plant.height * (S.compare ? 2.6 : 2.0));   // low shrubs and dwarf shrubs close up too
 }

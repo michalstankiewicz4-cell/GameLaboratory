@@ -129,7 +129,9 @@ Procedural land and sea from a seed; sail through it.
   0–100 %, map size 4–32 km, detail, highest peaks, sea depth, roughness, erosion. The same seed and settings always give
   the same map.
 - **Biome**: *Northern*, *Plains* (flat, gently rolling lowland with meadows and fields), *Desert* (dunes, stony
-  plateaus, mesas with cliffs) or *Zones* (all three by region; *Zone transition* sets how wide the blend is). Ground
+  plateaus, mesas with cliffs), *Taiga*, *Tundra*, *Mountains*, *Steppe*, *Savanna*, *Wetlands*, *Zones* (northern,
+  plains and desert by region) or *Climate zones* (every biome by temperature, moisture and height); *Zone transition*
+  sets how wide the blend is. Ground
   only — plants come from the plants lab, rocks as objects later.
 - **Water bodies**: *Layout* — one water body everywhere (pick it in *Water*), a river mouth, a lake with a canal, a
   fjord entrance over its sill, a sheltered bay behind a spit, an ice edge, or *Mixed from the seed* (lakes, fjords,
@@ -156,7 +158,7 @@ Trees, palms, shrubs and grass grown from code. Two modes in the top bar.
 - **Specimen**: pick a *Species* (spruce, pine, birch, oak, date palm, umbrella thorn acacia, juniper, saltbush);
   *Seed* / *Another one* grows a different individual; *Size*, *Detail*; *Season* turns birch yellow and oak russet;
   *Its impostor beside it* shows the flat stand-in used far away, to compare. Cameras: Orbit, Under the crown, From above.
-- **Landscape**: a 2.4 km world with lakes in a *Biome* (northern, plains, desert or zones); *Plants* (density),
+- **Landscape**: a 2.4 km world with lakes in a *Biome* (any of the land lab's, zones or climate zones); *Plants* (density),
   *Grass* (density) and *Grass radius*, *Full models to* (beyond: impostors), *Impostors* off to see the cost of full
   models only. Cameras: Walk (W/A/S/D at eye height), Treetops, Low flight, Overview; drag to look, Q/E down/up, Shift
   faster.
