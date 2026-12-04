@@ -25,7 +25,7 @@
     "labs/life", "labs/creator", "labs/human", "labs/gear", "labs/morgue", "labs/zombies", "labs/walkers",
     "labs/materials", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land",
     "labs/gameui", "labs/graphics", "labs/trees", "labs/sound", "labs/sound-effects", "labs/sound-speech",
-    "labs/transform", "tools/doctor", "tools/kitcheck"]);
+    "labs/transform", "tools/doctor", "tools/kitcheck", "tools/graphics-options"]);
   const exact = new Map(), frags = new Map(), cache = new Map(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
   let fragRx = null;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

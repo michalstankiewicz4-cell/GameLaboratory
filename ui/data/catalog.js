@@ -984,6 +984,22 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "tools/graphics-options.html",
+      "cat": "tools",
+      "name": "Graphics options table",
+      "namePl": "Tabela opcji grafiki",
+      "doc": "docs/tools/graphics-options.md",
+      "desc": "The engine's graphics options for games in one table — values, presets, cost, when each makes sense, the cost measured in the lab — and the list for a game's UI, ready to copy or save as a set.",
+      "descPl": "Opcje grafiki silnika dla gier w jednej tabeli — wartości, presety, koszt, kiedy mają sens, koszt zmierzony w laboratorium — i lista dla UI gry, gotowa do skopiowania albo zapisania jako zestaw.",
+      "kind": "tool",
+      "kit": "GraphicsOptions",
+      "phrases": ["narzędzie", "grafika", "opcje"],
+      "art": {
+        "bg": ["#1b2234", "#090c14"],
+        "svg": "<rect x=\"40\" y=\"18\" width=\"120\" height=\"64\" rx=\"5\" fill=\"#0d1424\" stroke=\"#9fb4ff\" stroke-width=\"2\"/><path d=\"M40 34h120M40 50h120M40 66h120M84 18v64M126 18v64\" stroke=\"#9fb4ff\" stroke-width=\"1.2\" opacity=\".55\"/><rect x=\"48\" y=\"40\" width=\"7\" height=\"7\" rx=\"1.5\" fill=\"#f47d50\"/><rect x=\"48\" y=\"56\" width=\"7\" height=\"7\" rx=\"1.5\" fill=\"#f47d50\"/><rect x=\"48\" y=\"72\" width=\"7\" height=\"7\" rx=\"1.5\" fill=\"none\" stroke=\"#f47d50\"/>"
+      }
+    },
+    {
       "file": "tools/kitcheck.html",
       "cat": "tools",
       "name": "Kit check",
