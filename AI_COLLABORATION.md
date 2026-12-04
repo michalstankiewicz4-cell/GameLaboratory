@@ -1418,3 +1418,26 @@ To nie jest błąd, który może wystąpić u użytkownika.
 
 **Uwaga do zakresu raportu Copilota:** jego sprawdzenie ścieżek w Pythonie (`paths.py`) nie uruchomiło się (Windows bez Pythona) — od
 0.146.0 te narzędzia są w JS (`node tools/paths.mjs --strict`).
+
+
+## Świeży przegląd po poprawkach (2026-12-04)
+
+Przegląd statyczny aktualnego `main`; kodu aplikacji nie zmieniałem i nie uruchamiałem dodatkowych testów. Wcześniejszy przebieg CI dla commita `2204fef6924bae5088fce12b98aee7347c0b2a55` zakończył się powodzeniem; nie weryfikuje to opisanych niżej przypadków brzegowych.
+
+### Potwierdzone problemy
+
+1. **Niepełna walidacja układu planetarnego i nieatomowe wczytanie** — [`systems.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/systems/systems.js#L81), [`systemkit.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/envs/space/systemkit/systemkit.js#L269). `checkSystem()` sprawdza, czy `ref` ma ukośnik, ale nie czy wskazane ciało istnieje; nie sprawdza też, czy odległość księżyca jest poprawną dodatnią liczbą. `load()` zapisuje nowy układ do stanu przed `rebuild()`, a `rebuild()` usuwa uchwyt poprzedniego układu przed budową nowego. Nieznane ciało może więc przerwać budowanie już po usunięciu poprzedniego układu; błędna odległość księżyca może dać nieprawidłowe położenia. **Zapobieganie:** walidować komplet pól i odwołań do ciał przed zmianą stanu, zbudować kandydata osobno i podmienić aktywny układ dopiero po powodzeniu.
+
+2. **Niepoprawny zasób jaskini może zablokować przeglądarkę** — [`assets.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js#L114), [`caves.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/caves/caves.js#L122), [`cavekit.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/caves/cavekit.js#L306). `saveAsset()` filtruje pola zasobu, ale nie sprawdza wartości, a `loadCave()` kopiuje je do stanu bez walidacji. Przy `cell: 0` pętla zwiększająca rozmiar komórki w `buildCave()` mnoży zero przez 1.1 i może działać bez końca. Ponadto `build()` usuwa poprzednią jaskinię przed zbudowaniem nowej. Zasoby sceny są instalowane przez `installAssets()`, więc wadliwe dane mogą pochodzić także z importowanej sceny. **Zapobieganie:** walidować schemat, typy i zakresy zasobów przed ich zapisaniem i wczytaniem; wymagać skończonego `cell > 0`; najpierw zbudować nową jaskinię, a dopiero potem zastąpić poprzednią.
+
+3. **API ukrywa błędy generowania** — [`materials.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js#L67), [`art.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/art/art.js#L96), [`city.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/city/city.js#L57). Te laboratoria przechwytują błędy budowania na poziomie funkcji roboczej, wyświetlają status i nie przekazują błędu wywołującemu. W rezultacie `MaterialApi.make()` albo `CityApi.make()` mogą rozwiązać się jak sukces po nieudanym budowaniu, a `ArtApi.render()` może zwrócić poprzedni obraz lub `null`. W materiałach dodatkowo `rebuild()` zwraca natychmiast, gdy trwa już przebudowa, więc `await MaterialApi.make()` nie zawsze czeka na zastosowanie żądanej definicji. **Zapobieganie:** oddzielić rdzeń budowania od obsługi UI; API powinno odrzucić obietnicę albo zwrócić jednoznaczny wynik błędu. Przy współbieżnych żądaniach API powinno czekać na swoją generację lub jawnie zgłaszać, że została zastąpiona.
+
+4. **Pomiar wydajności nie gwarantuje sprzątania po wyjątku** — [`water.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/water/water.js#L441), [`look.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/look/look.js#L309), [`filters.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/filters.js#L151). Procedury wyłączają przycisk pomiaru i zmieniają ustawienia, ale przy wyjątku nie gwarantują odtworzenia stanu ani ponownego włączenia przycisku. **Zapobieganie:** objąć cały pomiar blokiem `try/finally`, przywracać ustawienia i stan przycisku w `finally`, a dla każdej próby zapewnić cofnięcie zmian także wtedy, gdy sama próba pomiarowa zawiedzie.
+
+### Uwaga o kodzie wyjścia doktora sceny
+
+[`doctor.mjs --scene`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/doctor.mjs#L58) wypisuje wykryte kolizje modeli, lecz kod zakończenia zależy tylko od błędów strony. Samo ostrzeżenie o kolizji kończy się kodem `0`. Doktor modeli klasyfikuje `clash` jako ostrzeżenie, więc może to być zamierzona semantyka. Warto ustalić, czy ostrzeżenia mają pozostać informacyjne, czy tryb powinien oferować wariant ścisły z kodem niezerowym.
+
+### Zakres i częstość
+
+W tym przebiegu powtarzają się dwie rodziny: ukrywanie niepowodzeń API (3 laboratoria) i brak gwarantowanego przywrócenia ustawień pomiarowych (3 laboratoria). Walidacja zasobów dotyczy co najmniej dwóch konkretnych ścieżek (jaskinie i układy). Uwaga o kodzie wyjścia dotyczy jednego trybu doktora i wymaga decyzji o semantyce ostrzeżeń. Są to liczby miejsc zauważonych w tym przeglądzie, a nie statystyka historycznych awarii.
