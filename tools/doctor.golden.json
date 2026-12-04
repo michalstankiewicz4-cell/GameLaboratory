@@ -3735,6 +3735,21 @@
    "triangles": 500
   }
  },
+ "plants/banana": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    6.57,
+    6.92,
+    6.58
+   ],
+   "triangles": 358
+  }
+ },
  "plants/baobab": {
   "counts": {
    "seethrough": 1
@@ -3791,6 +3806,21 @@
     1.36
    ],
    "triangles": 132
+  }
+ },
+ "plants/coconut": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    10.34,
+    20.21,
+    8.27
+   ],
+   "triangles": 1302
   }
  },
  "plants/creosote": {
@@ -3890,6 +3920,21 @@
     3.16
    ],
    "triangles": 204
+  }
+ },
+ "plants/kapok": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    25.06,
+    37.13,
+    25.67
+   ],
+   "triangles": 1832
   }
  },
  "plants/larch": {
@@ -4075,6 +4120,21 @@
     2.17
    ],
    "triangles": 168
+  }
+ },
+ "plants/treefern": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    5.94,
+    3.68,
+    5.73
+   ],
+   "triangles": 416
   }
  },
  "road/abrams": {
