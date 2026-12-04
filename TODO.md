@@ -9,11 +9,11 @@ Propozycje czekające na decyzję i rzeczy odłożone. Zrobione przenoś do `CHA
   rozwijamy (właściciel, 2026-11-21). Etap 1 — laboratorium miasta (0.82.0–0.83.0, adresy 0.89.1).
 
 ## Teren i pogoda — dalsze etapy (właściciel, 2026-11-21)
-Etapy 1–3 zrobione (0.100.0–0.104.0: cienie nierówności, nawierzchnia i ściółka, laboratorium skał i skały na terenie).
-- [ ] **Etap 4 — krzaki i kaktusy** (laboratorium roślin): leszczyna, głóg, tarnina; borówka, wrzos, paprocie;
-  kosodrzewina; krzewy pustynne (kreozot, kolczaste, kępy suchych traw); kaktusy.
+Etapy 1–4 zrobione (0.100.0–0.105.0: cienie nierówności, nawierzchnia i ściółka, laboratorium skał i skały na terenie,
+krzewy i kaktusy — 12 roślin w PlantKit). Biomy dziś: umiarkowany, równiny, pustynia i strefy (mieszanka).
 - [ ] **Etap 5 — nowe biomy** (laboratorium lądu): tajga i tundra, góry (alpejski), step i sawanna, mokradła — grunt,
-  roślinność, skały. Duże: dzielić na części.
+  roślinność, skały. Duże: dzielić na części. Potem (z listy Battle): tropiki, wulkany, inne planety (zestawy nieba,
+  wody i biomów).
 - [ ] **Rzeczy niesione wiatrem** (jak w GTA): liście, gazety, śmieci, kurz — efekt, nie obiekty gry; lista z włączaniem
   i wyłączaniem zależnie od środowiska (miasto, las, pustynia).
 - [ ] **Wir pyłowy / piaskowy** (dust devil) przy tornadzie i pogodzie.
@@ -63,7 +63,8 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   funkcja sceny bazowej „płycizny z wysokości modelu” bez rysowania terenu), rośliny — własny krajobraz (teren i las),
   który powiela teren i roślinność sceny bazowej.
 - [ ] **Zapisane ustawienia laboratoriów przez `js/labs/shared/saved.js`** (właściciel, 2026-11-27): stopniowo, przy
-  okazji zmian w danym laboratorium (dziś: mechanika, ulice).
+  okazji zmian w danym laboratorium (stan 2026-12-04: mechanika, ulice, wnętrza, chemia, Pixel Studio, przedmioty
+  bohatera, materiały budowlane, rośliny, skały, jaskinie, efekty · ląd; reszta — `loadJSON` / własne sprawdzanie).
 - [ ] **Najczęstsze błędy AI** (właściciel, 2026-11-27): dokument w Pomocy (może w wiki) — błędy, które AI (Claude)
   popełnia najczęściej przy modelach i scenach, i które z nich rozwiązuje doktor modeli.
 - [ ] **Laboratorium sztuki — tryb 3D**: obraz jako płaszczyzna 3D (mapa normalnych z wysokości farby, mapa szorstkości:
@@ -149,7 +150,8 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   ✔ budowle (`js/models/structures/materials.js`, 0.120.0: duże powierzchnie z MatKit, UV w metrach
   `js/render/materials/metric-uv.js`), okręty (`js/render/sea/materials.js`, `js/models/ships-sea/materials.js`),
   pojazdy, statki kosmiczne; potem teren i powierzchnie 2D laboratorium sztuki.
-- [ ] Złocenie ramy; faktura farby jako mapa nierówności.
+- [ ] Złocenie ramy w 3D i faktura farby jako mapa nierówności — do trybu 3D laboratorium sztuki (w 2D jest: format
+  „Gilded frame” ArtKit, relief farby w obrazie).
 
 ## Efekty
 - [ ] **Dym i kurz w wodzie i na lądzie** (właściciel, 2026-11-13: na później; może być związane z pogodą i wiatrem):
@@ -170,10 +172,10 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 
 ## Modele — błędy znalezione przez doktora (po stronie gry, chyba że doktor nauczy się je naprawiać)
 - [ ] Dziury: talerz anteny (haven), kadłuby (skimmer, barka, amfibia), półkula (scout). (Kadłub swarmera to był fałszywy alarm — nierówna skala, doktor 1.5.1.)
-- [ ] Migotanie zlicowanych ścian z teksturą: hauler, crawler; z Tornado.io (laboratorium mechaniki): hamulec tarczowy (`mech/brake`, `mech/brake-1`), falownik 7,5 kW (`mech/vfd-1`).
+- [ ] Migotanie zlicowanych ścian z teksturą: hauler, crawler; z Tornado.io (laboratorium mechaniki): hamulec tarczowy `mech/brake-1` (`mech/brake` już bez migotania — wzorzec doktora), falownik 7,5 kW (`mech/vfd-1`).
 - [ ] Wiszące części: scribe (korona), constructor, scout, skimmer, amfibia.
 - [ ] Orzeł: działko 40 mm zasłonięte w części łuku.
-- [ ] Rośliny (PlantKit): otwarte końce pni i gałęzi — doktor widzi tył kory przez otwór (`seethrough`; pień w ziemi, końce gałęzi w liściach).
+- [ ] Rośliny (PlantKit): otwarte końce pni i gałęzi — doktor widzi tył kory przez otwór (`seethrough`; pień w ziemi, końce gałęzi w liściach). Stan wzorca 2026-12-04: 13 z 20 gatunków (drzewa, palma, akacja, jałowiec, głóg, tarnina, kreozot, kolcowój, saguaro, opuncja; bez tego — krzewinki, paproć, kosodrzewina, leszczyna, spinifeks).
 
 ## Grafika (do oceny)
 - [ ] Mgławica w tle laboratorium ciał niebieskich ciemniejsza po przejściu na grafikę Battle.
@@ -200,10 +202,11 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 
 ## Do głębszej analizy (właściciel, 2026-11-30)
 - [ ] **Na potem — do schematu silnika (właściciel, 2026-11-30, z przeglądu silników JS):**
-  1. Kilka zachowań i komponentów na jednym obiekcie zamiast jednego.
-  2. Warstwa „Zasady” w stylu arkuszy zdarzeń GDevelop: warunek → akcja, jako dane sceny.
-  3. Import i eksport glTF w warstwie zasobów — wymiana modeli z Blenderem i innymi silnikami.
-  4. Zapis i wczytanie stanu gry (save/load) jako osobny klocek.
+  1. Kilka zachowań i komponentów na jednym obiekcie zamiast jednego (dziś: jedno pole `behavior`).
+  2. ✔ Warstwa „Zasady” w stylu arkuszy zdarzeń GDevelop: warunek → akcja, jako dane sceny — reguły gry (0.136.0,
+     `docs/scene/rules.md`).
+  3. Import i eksport glTF w warstwie zasobów — wymiana modeli z Blenderem i innymi silnikami (dziś nie ma).
+  4. ✔ Zapis i wczytanie stanu gry (save/load) jako osobny klocek — zapis stanu gry (0.140.0, `docs/scene/save.md`).
 - [ ] Silniki gier w JavaScript z kolekcji GitHuba (https://github.com/collections/javascript-game-engines): czego się
   nauczyć i co dodać do schematu silnika (mapa silnika w Pomocy). Pierwszy przegląd: GDevelop — zasady jako arkusze
   zdarzeń warunek → akcja w danych (pod pkt „Zasady”, `docs/guides/lab-breakdown.md`); PlayCanvas i Babylon.js — kilka
@@ -218,13 +221,11 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 
 ## Pomysły na laboratoria przeniesione z TODO.md w Battle
 - [ ] Pixel Studio: edytor i import palet, warstwy, zaznaczanie i przesuwanie, czas klatki, podgląd kafelka 3×3, normalne koron drzew, więcej obiektów 3D.
-- [ ] Laboratorium lądu: rzeki i jeziora, klify i skaliste brzegi, porty i miasta, roślinność (drzewa jako impostory), pojazdy naziemne / swobodny spacer przy 100 % lądu, LOD terenu za dalekim gridem.
+- [ ] Laboratorium lądu: skaliste brzegi (klify są dziś tylko przy płaskowyżach pustyni), porty i miasta, roślinność w samym laboratorium lądu (drzewa jako impostory — dziś roślinność na lądzie daje zasób „vegetation” z laboratorium roślin), pojazdy naziemne / swobodny spacer przy 100 % lądu, LOD terenu za dalekim gridem. (Rzeki, jeziora, fiordy, port i lód — są: akweny regionów.)
 - [ ] **Laboratorium malowania** (właściciel, na później): schematy malowania i kamuflażu okrętów jako osobne dane (dazzle, Admiralty disruptive, szarość pokojowa, oznaczenia epoki).
 - [ ] Orzeł: sprawdzić z rysunkiem profilu/zdjęciami; stan z maja 1940; wariant ORP Sęp; ślad peryskopu w laboratorium wody.
 - [ ] Budowle: pomosty i pirsy, porty (dźwigi, magazyny), latarnie morskie; szczegóły platformy (zęby zębatki, oświetlenie pokładu, płomień testu odwiertu); budowle w doktorze modeli.
-- [ ] Rośliny: podszyt (paprocie, wrzos, trzcina), martwe drewno, płynne przejście model↔impostor, jesienne impostory, rośliny w laboratorium lądu.
-- [ ] **Laboratorium skał** (właściciel, 2026-10-22): głazy, piarg, wychodnie i ściany skalne jako obiekty, rozmieszczane wg biomu i nachylenia.
-- [ ] Więcej biomów (tundra, tropiki, wulkany…), potem inne planety (zestawy nieba, wody i biomów).
+- [ ] Rośliny: trzcina, martwe drewno, płynne przejście model↔impostor, jesienne impostory, rośliny w laboratorium lądu. (Paprocie i wrzos — są, 0.105.0.)
 - [ ] Środowisko: ławice mgły, bryzgi przy silnym wietrze; okna nieba i pogody w laboratorium wody.
 - [ ] Właściciel wybiera poziom starzenia i wygląd (do materiałów i ustawień grafiki gier).
 - [ ] Proceduralne zniszczenia na hitboxach transformatora: model uszkodzeń, rozprzestrzenianie, odłamki, ogień i dym.
