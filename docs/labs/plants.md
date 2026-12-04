@@ -52,6 +52,15 @@ Plants of the new biomes (1.10.0):
 | Baobab *Adansonia digitata* | 8–25 m | savanna | a bottle trunk (~0.35 m + 8.5 % of the height in radius: 2–5 m across), smooth grey bark with shallow folds; 5–8 thick limbs spreading almost level from the top, branching once, sparse palmate-leaf clusters at the ends; yellow in autumn |
 | Common reed *Phragmites australis* | 1.5–4 m | wetlands | a stand 0.8–2.2 m wide of crossed cards: stems with long flat leaves and a purplish-brown silky plume, the base fixed, the tops swinging; straw-coloured in autumn |
 
+Tropical plants (1.12.0):
+
+| Species | Height | Biomes | Habit modelled |
+|---|---|---|---|
+| Coconut palm *Cocos nucifera* | 15–28 m | tropics | a slender grey ringed trunk in a bow — leaning out, the top turning back up; 24–30 feather leaves 4.6–6 m long with hanging leaflets, folded down; a cluster of coconuts under the crown |
+| Banana *Musa acuminata* | 3–6 m | tropics | a giant herb: a false stem of leaf sheaths (green with brown streaks) and 8–12 paddle leaves 2–4 m long, torn into strips at the edges; 0–2 shorter shoots beside it |
+| Tree fern *Cyathea* sp. | 3–9 m | tropics | a slender, fibrous dark trunk with old frond bases; a shuttlecock of 12–18 fronds 2–4 m long arching out (the bracken's frond drawing) |
+| Kapok tree *Ceiba pentandra* | 30–55 m | tropics | the rainforest emergent: a straight grey trunk on 4–6 plank buttresses, bare to ~2/3 of its height, and a wide flat crown of near-level branches in 2–3 tiers with palmate-leaf clusters |
+
 **Where they grow**: larch in the taiga's forests (more of it higher up) and just above them, in the mountains' forest
 the more the closer to the tree line; dwarf birch the commonest tundra shrub and between the wetland's hummocks; tufts
 of feather grass all over the steppe's gentle ground; a lone baobab now and then on the savanna; reed within ~45 m of
@@ -113,8 +122,12 @@ A jittered grid (~7 m between candidates at 100 %) over a 2.4 km RegionKit world
 - **Savanna**: lone acacias and now and then a baobab, palms and acacias by the water, thorn and saltbush scrub.
 - **Wetlands**: reed by the water and in reed beds, birch and pine on the hummocks, heather, bracken, bilberry and dwarf
   birch between the pools.
-- **Tropics** (for now with the species there are): palms along the coast (within ~120 m of water, below 12 m) and in
-  groves with bracken underneath, bracken on the steep slopes and in the open.
+- **Tropics**: coconut palms along the coast (within ~120 m of water, below 12 m); the forest of kapok emergents over
+  tree ferns and bananas, with bracken, bananas and tree ferns underneath; tree ferns and bracken on the steep slopes;
+  bananas, ferns and a few coconuts in the open.
+- **Reed by the water** outside the wetlands too (1.12.0): in the northern, plains, taiga and steppe biomes on flat
+  shores (within ~50 m of water, below 4 m, slope under ~14°), picked from the position — the other plants stay exactly
+  where they were.
 - **Volcanoes**: sparse — bracken, heather, juniper and a few birches on the old low ground (below 15 % of the
   relief), heather and mountain pine now and then higher up, bare above.
 
@@ -158,9 +171,11 @@ beyond, grass around the camera; light, fog and wind from the scene. For AI: `Pl
 - 1.10.0: [Larix sibirica](https://en.wikipedia.org/wiki/Larix_sibirica), [Betula nana](https://en.wikipedia.org/wiki/Betula_nana),
   [Stipa pennata](https://en.wikipedia.org/wiki/Stipa_pennata), [Adansonia digitata](https://en.wikipedia.org/wiki/Adansonia_digitata),
   [Phragmites australis](https://en.wikipedia.org/wiki/Phragmites_australis).
+- 1.12.0: [Cocos nucifera](https://en.wikipedia.org/wiki/Coconut), [Musa acuminata](https://en.wikipedia.org/wiki/Musa_acuminata),
+  [Cyathea](https://en.wikipedia.org/wiki/Cyathea), [Ceiba pentandra](https://en.wikipedia.org/wiki/Ceiba_pentandra).
 
 ## Not yet
 
-Flowers and more undergrowth (reeds at the water outside the wetlands), fallen trees and dead wood, a smooth
+Flowers and more undergrowth, fallen trees and dead wood, a smooth
 cross-fade between full models and impostors (now a hard switch at the distance), impostors with autumn colours
 (they keep the summer bake), plants in the Land Lab and the game, rocks (their own lab).

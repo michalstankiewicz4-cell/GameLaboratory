@@ -379,10 +379,11 @@ function applyBiomes(T, o) {
     const k = j * N + i, u = (i + 0.5) / N, v = (j + 0.5) / N;
     if (one >= 0) { bw[k * K + one] = 1; continue; }
     if (climate) {
-      // temperatura (chłodniej wyżej) i wilgotność (wilgotniej nisko, przy wodzie) z szumu; biom — najbliższy środek
+      // temperatura (chłodniej wyżej) i wilgotność (wilgotniej nisko, przy wodzie) z szumu, rozciągnięte na cały zakres
+      // (gorące i suche biomy tak samo częste jak zimne — 0.152.0); biom — najbliższy środek
       // w tej przestrzeni, miękko; góry tam, gdzie wysoko; mokradła tylko na niskim lądzie
       const t = clamp(h[k] / R, 0, 1);
-      const tc = clamp(0.5 + 1.15 * fbm(u, v, 1.4, 3, 0.5, seed + 11) - 0.4 * t, 0, 1), mo = clamp(0.5 + 1.25 * fbm(u, v, 1.7, 3, 0.5, seed + 12) + 0.18 * (1 - sm(0, 0.08, t)), 0, 1);
+      const tc = clamp(0.6 + 1.35 * fbm(u, v, 1.4, 3, 0.5, seed + 11) - 0.3 * t, 0, 1), mo = clamp(0.42 + 1.4 * fbm(u, v, 1.7, 3, 0.5, seed + 12) + 0.18 * (1 - sm(0, 0.08, t)), 0, 1);
       const alp = sm(0.42, 0.62, t + 0.1 * fbm(u, v, 6, 3, 0.5, seed + 13)), vol = sm(0.2, 0.28, fbm(u, v, 2.2, 3, 0.5, seed + 14)) * (1 - alp);
       let sum = 0;
       for (let q = 0; q < CL.length; q++) {
@@ -447,7 +448,8 @@ function applyBiomes(T, o) {
     }
     // savanna: gently rolling, with lone granite domes (inselbergs, kopjes) rising out of the grass
     if (wV > 0) {
-      const dome = Math.pow(Math.max(0, fbm(u, v, 9, 3, 0.5, seed + 29) - 0.18) / 0.3, 2) * R * 0.35 * coast;
+      // kopuły (bornhardty): strome u podstawy, zaokrąglone ku wierzchowi (bez płaskiego stołu); najwyżej ~120 m
+      const dx = clamp((fbm(u, v, 9, 3, 0.5, seed + 29) - 0.2) / 0.25, 0, 1), dome = (1 - (1 - dx) * (1 - dx)) * Math.min(120, R * 0.22) * (0.6 + 0.4 * sm(-0.3, 0.3, fbm(u, v, 3, 2, 0.5, seed + 35))) * coast;
       y += wV * Math.max(0.35, 0.4 + 4 * sm(0, 0.03, t) + 26 * Math.pow(t, 0.9) + 5 * fbm(u, v, 5, 4, 0.5, seed + 28) * coast + dome);
     }
     // wetlands: nearly at the water's level, flat; the pools are drawn by the ground (not water bodies)

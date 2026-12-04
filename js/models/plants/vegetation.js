@@ -107,14 +107,23 @@ export function scatterArea(T, x0, z0, x1, z1, { density = 1, forestSeed } = {},
       else if (forestN < -0.1 && r() < 0.4) id = 'reed';                 // łany trzciny
       else if (forestN > 0.15 && r() < 0.6) { id = pick([['birch', 0.6], ['pine', 0.4]]); if (r() < 0.5) under = pick([['blueberry', 0.4], ['fern', 0.4], ['heather', 0.3]]); }
       else if (r() < 0.2) id = pick([['heather', 0.5], ['fern', 0.4], ['blueberry', 0.3], ['dwarfbirch', 0.45], ['birch', 0.1]]);
-    } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine + b.steppe + b.savanna + b.wetland + b.tropical) {   // tropiki: palmy w gajach i na wybrzeżu, paprocie (własne drzewa tropików — później)
-      if (sl > 0.65) { if (r() < 0.2) id = 'fern'; }
-      else if (dw < 120 && h < 12 && r() < 0.35) id = 'palm';
-      else if (forestN > -0.05) { if (r() < 0.55) id = 'palm'; if (r() < 0.8) under = 'fern'; }
-      else if (r() < 0.25) id = pick([['fern', 0.7], ['palm', 0.3]]);
+    } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine + b.steppe + b.savanna + b.wetland + b.tropical) {   // tropiki: palmy kokosowe na wybrzeżu; las — puchowce nad paprociami drzewiastymi i bananowcami, paprocie w runie
+      if (sl > 0.65) { if (r() < 0.2) id = pick([['treefern', 0.5], ['fern', 0.5]]); }
+      else if (dw < 120 && h < 12 && r() < 0.35) id = 'coconut';
+      else if (forestN > -0.05) { if (r() < 0.55) id = pick([['kapok', 0.25], ['treefern', 0.4], ['banana', 0.25], ['coconut', 0.1]]); if (r() < 0.8) under = pick([['fern', 0.5], ['banana', 0.3], ['treefern', 0.2]]); }
+      else if (r() < 0.25) id = pick([['fern', 0.5], ['banana', 0.35], ['treefern', 0.3], ['coconut', 0.2]]);
     } else if (b.volcanic > 0) {                                         // wulkany: rzadko — na starym niskim gruncie paprocie, wrzos, brzoza; wyżej nic
       if (rel(h) < 0.15 && sl < 0.5 && r() < 0.06) id = pick([['fern', 0.5], ['heather', 0.5], ['birch', 0.15], ['juniper', 0.2]]);
       else if (rel(h) < 0.4 && r() < 0.012) id = pick([['heather', 0.6], ['mugo', 0.3]]);
+    }
+    // trzcina przy wodzie także poza mokradłami (północ, równiny, tajga, step): nisko nad wodą, na płaskim brzegu.
+    // Losowanie z miejsca, nie z r(), i tyle samo wywołań r() co bez trzciny — reszta roślin stoi tam, gdzie stała.
+    const hp = fract(Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453);
+    if (dw < 50 && h < 4 && sl < 0.25 && (b.temperate + b.plains + b.taiga + b.steppe) > 0.5 && hp < 0.6) {
+      const had = !!id, q = fract(hp * 97.13);
+      out.push({ id: 'reed', x: px, y: h - 0.05, z: pz, yaw: had ? r() * 6.283 : q * 6.283, s: had ? 0.75 + r() * 0.45 : 0.75 + fract(q * 31.7) * 0.45, v: had ? Math.floor(r() * 3) : Math.floor(fract(q * 7.3) * 3) });
+      if (had && under) for (let k = 0; k < 5; k++) r();               // losowania runa (miejsce, obrót, rozmiar, wariant)
+      continue;
     }
     if (!id) continue;
     out.push({ id, x: px, y: h - 0.05, z: pz, yaw: r() * 6.283, s: 0.75 + r() * 0.45, v: Math.floor(r() * 3) });
@@ -124,6 +133,7 @@ export function scatterArea(T, x0, z0, x1, z1, { density = 1, forestSeed } = {},
 }
 // pole lasów (−1…1): las na północy, gdzie > 0, zagajniki na równinach, gdzie > 0,18
 const forestNoise = (u, v, seed) => fbm(u, v, 6, 4, 0.5, seed) + 0.3 * fbm(u, v, 18, 3, 0.5, seed + 1);
+const fract = (x) => x - Math.floor(x);
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // pokrycie lasem i udział iglastych na siatce M × M (reguły jak w scatterArea, bez losowania pojedynczych drzew)
 export function forestCover(T, { forestSeed = 7 } = {}, M = 256) {
@@ -139,7 +149,7 @@ export function forestCover(T, { forestSeed = 7 } = {}, M = 256) {
     const taiga = rel > 0.5 || sl > 0.55 ? 0 : smooth(-0.12, -0.04, n) * (b.taiga || 0);  // spruce and pine, closed
     const alp = rel > 0.42 || sl > 0.6 ? 0 : smooth(0.05, 0.13, n) * (b.alpine || 0);     // the forest below the tree line
     const wet = smooth(0.15, 0.23, n) * (b.wetland || 0) * 0.6;                             // birch and pine on the hummocks
-    const trop = sl > 0.65 ? 0 : smooth(-0.05, 0.03, n) * (b.tropical || 0) * 0.6;          // palm groves
+    const trop = sl > 0.65 ? 0 : smooth(-0.05, 0.03, n) * (b.tropical || 0) * 0.6;          // rainforest: kapok, tree ferns, bananas
     const cover = Math.min(1, north + plains + taiga + alp + wet + trop);
     if (cover <= 0) continue;
     const conifer = (north * (n < 0.12 ? 0.6 : 0.9) + plains * 0.2 + taiga * 0.9 + alp * 0.95 + wet * 0.4) / Math.max(1e-4, north + plains + taiga + alp + wet + trop);

@@ -18,6 +18,10 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   - [x] Część 2 (0.150.0): nowe rośliny — modrzew syberyjski, brzoza karłowata, ostnica, baobab, trzcina — i ich miejsca.
   - [x] Część 3 (0.151.0): tropiki i wulkany — kształt terenu (wzgórza stożkowe; stożki z kraterami na polach lawy),
     grunt, trawa, roślinność z dzisiejszych gatunków, skały; w strefach klimatu (wulkany z osobnego pola).
+  - [x] Dokładki (0.152.0): drzewa tropików (palma kokosowa, bananowiec, paproć drzewiasta, puchowiec), trzcina przy
+    wodzie poza mokradłami, równiejsze proporcje stref klimatu, niższe i kopulaste ostańce sawanny.
+  - [ ] Na potem (właściciel, 2026-12-04): wulkany — świecąca lawa w kraterze, dymiące fumarole; biom wulkaniczny na
+    planecie lawowej w laboratorium powierzchni.
   - Potem (z listy Battle): inne planety (zestawy nieba, wody i biomów).
 - [ ] **Rzeczy niesione wiatrem** (jak w GTA): liście, gazety, śmieci, kurz — efekt, nie obiekty gry; lista z włączaniem
   i wyłączaniem zależnie od środowiska (miasto, las, pustynia).

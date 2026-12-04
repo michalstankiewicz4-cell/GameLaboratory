@@ -233,18 +233,20 @@ async function main() {
     // rozstawia rośliny, dzieli je na pełne modele i impostory, sieje trawę
     await go('labs/plants.html');
     await until('!!(window.__plants && window.__plants.plant)', 300000, 'plants');
-    for (const sp of ['spruce', 'pine', 'birch', 'oak', 'palm', 'acacia', 'juniper', 'saltbush', 'larch', 'dwarfbirch', 'stipa', 'baobab', 'reed']) {
+    for (const sp of ['spruce', 'pine', 'birch', 'oak', 'palm', 'acacia', 'juniper', 'saltbush', 'larch', 'dwarfbirch', 'stipa', 'baobab', 'reed', 'coconut', 'banana', 'treefern', 'kapok']) {
       const inf = await ev('(s)=>{const P=__plants; P.S.species=s; P.S.compare=true; P.buildSpecimen(); return P.specInfo}', sp);
       assert.ok(inf.tris > (sp === 'stipa' ? 12 : 50) && inf.H > 0.3, `plant ${sp} ${JSON.stringify(inf)}`);
     }
-    console.log('plants', 'thirteen species grow (the first eight and the new biomes\' five)');
+    console.log('plants', 'seventeen species grow (the first eight, the new biomes\' five and the tropics\' four)');
     for (const bm of ['temperate', 'plains', 'desert', 'taiga', 'tundra', 'steppe', 'wetland', 'tropical', 'volcanic']) {
       const r = await ev("(bio)=>{const P=__plants; P.S.biome=bio; P.setMode('landscape'); P.buildLand(); P.forest.update(P.camera); const by={}; for (const p of P.forest.list) by[p.id]=(by[p.id]||0)+1; return {by, near:P.forest.counts.near, far:P.forest.counts.far, tufts:P.grass.userData.tufts}}", bm);
       const sum = Object.values(r.by).reduce((a, x) => a + x, 0);
       assert.ok(sum > 500 && r.near + r.far === sum && r.tufts > 1000, `landscape ${bm} ${JSON.stringify(r)}`);
-      const w = { temperate: 'spruce', plains: 'oak', desert: 'palm', taiga: 'larch', tundra: 'dwarfbirch', steppe: 'stipa', wetland: 'reed', tropical: 'palm', volcanic: 'heather' }[bm];
+      const w = { temperate: 'spruce', plains: 'oak', desert: 'palm', taiga: 'larch', tundra: 'dwarfbirch', steppe: 'stipa', wetland: 'reed', tropical: 'treefern', volcanic: 'heather' }[bm];
       assert.ok((r.by[w] || 0) > 20, `landscape ${bm} has no ${w}: ${JSON.stringify(r.by)}`);
       console.log('landscape', bm, JSON.stringify(r.by), 'near', r.near, 'impostors', r.far);
+      if (bm === 'plains') assert.ok((r.by.reed || 0) > 10, `no reed by the plains' lake: ${JSON.stringify(r.by)}`);
+      if (bm === 'tropical') assert.ok((r.by.kapok || 0) > 20 && (r.by.coconut || 0) > 20 && !r.by.palm, `tropics' own trees: ${JSON.stringify(r.by)}`);
     }
     await ev("()=>__plants.setMode('specimen')");
     }

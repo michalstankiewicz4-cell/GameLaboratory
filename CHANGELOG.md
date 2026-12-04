@@ -3,6 +3,22 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.152.0 · ląd 1.13.0 · rośliny 1.12.0 — 2026-12-04 (drzewa tropików, trzcina, proporcje klimatu)
+
+### Nowe
+- **Rośliny tropików** w PlantKit: **palma kokosowa** (smukły pierścieniowany pień wygięty łukiem, opadające pierzaste
+  liście, kiść kokosów), **bananowiec** (nibyłodyga, wielkie liście porwane na paski, młode pędy obok), **paproć
+  drzewiasta** (włóknisty pień, lejek liści) i **puchowiec** (prosty pień na korzeniach deskowych, szeroka płaska
+  korona w piętrach). W tropikach zastępują palmę daktylową: palmy kokosowe na wybrzeżu, w lesie puchowce nad
+  paprociami drzewiastymi i bananowcami.
+- **Trzcina przy wodzie także poza mokradłami** — na płaskich brzegach w biomach północnym, równin, tajgi i stepu;
+  losowana z miejsca, więc pozostałe rośliny stoją dokładnie tam, gdzie stały (sprawdzone porównaniem list).
+
+### Zmiany
+- **Strefy klimatu**: temperatura i wilgotność rozciągnięte na cały zakres — gorące biomy (pustynia, sawanna, tropiki)
+  średnio ~29 % lądu zamiast ~16 %, zimne ~24 % zamiast ~34 %. Mapy w strefach klimatu wychodzą inaczej.
+- **Ostańce sawanny** niższe (do ~120 m zamiast ~370 m) i kopulaste: strome u podstawy, zaokrąglone ku wierzchowi.
+
 ## Program 0.151.0 · ląd 1.12.0 · rośliny 1.11.0 · skały 1.3.0 — 2026-12-04 (nowe biomy, część 3: tropiki i wulkany)
 
 ### Nowe

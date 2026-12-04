@@ -46,6 +46,10 @@ Object.assign(SPECIES, {
   dwarfbirch: { name: 'Dwarf birch', latin: 'Betula nana', kind: 'dwarf', deciduous: true, height: [0.3, 1], biomes: ['tundra', 'wetland'], leaf: 'dwarfbirch', bark: 'dwarfbirch', note: 'A low, spreading shrub of thin red-brown stems with small round, scalloped, glossy leaves; bright red and orange in autumn. Tundra, bogs and moorland.' },
   stipa: { name: 'Feather grass', latin: 'Stipa pennata', kind: 'grass', height: [0.4, 1], biomes: ['steppe'], leaf: 'stipa', bark: null, note: 'A tussock of narrow rolled grey-green leaves; in early summer long feathery, silvery awns (25–40 cm) wave over it — the silver of the steppe in the wind.' },
   baobab: { name: 'Baobab', latin: 'Adansonia digitata', kind: 'broadleaf', deciduous: true, height: [8, 25], biomes: ['savanna'], leaf: 'baobab', bark: 'baobab', note: 'A massive, bottle-shaped trunk (often 5–10 m across) of smooth grey bark, with a sparse crown of thick, crooked branches like roots; palmate leaves of 5–7 leaflets, bare most of the dry season.' },
+  coconut: { name: 'Coconut palm', latin: 'Cocos nucifera', kind: 'palm', height: [15, 28], biomes: ['tropical'], leaf: 'coconut', bark: 'coconut', note: 'A slender, grey, ringed trunk, often curving and leaning towards the sea; a crown of 25–30 feather leaves 4–6 m long, their leaflets hanging, and clusters of coconuts beneath.' },
+  banana: { name: 'Banana', latin: 'Musa acuminata', kind: 'herb', height: [3, 6], biomes: ['tropical'], leaf: 'banana', bark: 'banana', note: 'A giant herb, not a tree: a false stem of rolled leaf sheaths and a crown of huge paddle leaves 2–3 m long, torn into strips by the wind; young shoots grow around the base.' },
+  treefern: { name: 'Tree fern', latin: 'Cyathea sp.', kind: 'fern', height: [3, 9], biomes: ['tropical'], leaf: 'fern', bark: 'treefern', note: 'A fern with a trunk: a slender stem of matted roots and old frond bases, topped by a shuttlecock of finely divided fronds 2–4 m long arching out.' },
+  kapok: { name: 'Kapok tree', latin: 'Ceiba pentandra', kind: 'broadleaf', height: [30, 55], biomes: ['tropical'], leaf: 'baobab', bark: 'kapok', note: 'An emergent of the rainforest: a straight grey trunk on tall plank buttresses, bare to high up, and a wide, flat-topped crown of near-level branches in tiers, with palmate leaves.' },
   reed: { name: 'Common reed', latin: 'Phragmites australis', kind: 'grass', deciduous: true, height: [1.5, 4], biomes: ['wetland'], leaf: 'reed', bark: null, note: 'Dense stands of tall hollow stems with long, flat, grey-green leaves, topped by a purplish-brown, silky plume; straw-coloured in autumn and winter. Shores, marshes and fens.' },
 });
 export const SPECIES_IDS = Object.keys(SPECIES);
@@ -301,8 +305,32 @@ const LEAF_DRAW = {
     }
   },
 };
-const LEAF_SIZE = { frond: [512, 1024], fern: [512, 1024], spinifex: [512, 512], stipa: [512, 1024], reed: [512, 1024] };
-const LEAF_OWN_OUTLINE = new Set(['frond', 'fern', 'spinifex', 'opuntia', 'saguaro', 'stipa', 'reed']);   // drawn with their own outline: no round cut
+// tropiki (0.152.0)
+Object.assign(LEAF_DRAW, {
+  coconut(g, W, H, r) {                                                 // left half: a feather leaf with hanging leaflets; right half: a cluster of coconuts
+    const cx = W / 4; stroke(g, cx, H, cx, 0, 5, '#7a7a3a');
+    for (let y = H * 0.97; y > H * 0.02; y -= 9) {
+      const t = 1 - y / H, L = W * 0.23 * Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.95) + 4;
+      for (const s of [-1, 1]) stroke(g, cx, y, cx + s * L, y + L * 0.35, 3.2, hsl(75 + r() * 18, 45 + r() * 15, 32 + r() * 12));   // leaflets hang down from the rachis
+    }
+    for (let i = 0; i < 9; i++) {
+      const x = W * (0.62 + r() * 0.26), y = H * (0.3 + r() * 0.4), rr = W * 0.05;
+      g.fillStyle = hsl(60 + r() * 30, 40, 28 + r() * 10); g.beginPath(); g.ellipse(x, y, rr, rr * 1.15, r(), 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,220,0.15)'; g.beginPath(); g.arc(x - rr * 0.3, y - rr * 0.3, rr * 0.4, 0, 7); g.fill();
+    }
+  },
+  banana(g, W, H, r) {                                                  // one paddle leaf: a pale midrib, fine parallel veins, torn into strips at the edges
+    const cx = W / 2;
+    for (let y = H * 0.99; y > H * 0.01; y -= 3) {
+      const t = 1 - y / H, w = W * 0.47 * Math.sin(Math.min(1, t * 1.02) * Math.PI * 0.97) + 2;
+      const tear = Math.floor(y / 20) % 7 === 0 && r() < 0.6;          // splits between the veins, from the edge in
+      g.fillStyle = hsl(95 + r() * 8, 48, 30 + 4 * Math.sin(y * 0.6)); g.fillRect(cx - w, y, w * (tear ? 0.55 : 1), 3); g.fillRect(cx + (tear && r() < 0.5 ? w * 0.45 : 0), y, w * (tear ? 0.55 : 1), 3);
+    }
+    stroke(g, cx, H, cx, 0, 9, hsl(80, 30, 62));
+  },
+});
+const LEAF_SIZE = { frond: [512, 1024], coconut: [512, 1024], banana: [256, 1024], fern: [512, 1024], spinifex: [512, 512], stipa: [512, 1024], reed: [512, 1024] };
+const LEAF_OWN_OUTLINE = new Set(['frond', 'fern', 'spinifex', 'opuntia', 'saguaro', 'stipa', 'reed', 'coconut', 'banana']);   // drawn with their own outline: no round cut
 const _leafTex = {};
 export function leafTexture(kind) {
   if (_leafTex[kind]) return _leafTex[kind];
@@ -342,6 +370,10 @@ const BARK_DRAW = {
   larch: { base: [96, 56, 40], furrows: true, plates: true, contrast: 0.55 },
   dwarfbirch: { base: [92, 50, 40], lenticels: true, contrast: 0.25 },
   baobab: { base: [148, 132, 120], furrows: true, contrast: 0.22 },
+  coconut: { base: [128, 120, 106], rings: true, contrast: 0.3 },
+  banana: { base: [104, 112, 58], streaks: true, contrast: 0.35 },
+  treefern: { base: [62, 44, 32], shreds: true, diamonds: true, contrast: 0.5 },
+  kapok: { base: [112, 110, 100], furrows: true, contrast: 0.2 },
 };
 const _barkTex = {};
 export function barkTexture(kind) {
@@ -356,6 +388,8 @@ export function barkTexture(kind) {
     if (B.furrows) { const f = Math.abs(Math.sin((x + vn(x, y, 40) * 60) / W * Math.PI * 7)); v *= 0.45 + 0.75 * Math.pow(f, 0.6); }
     if (B.plates) { const f = vn(x * 1.4, y * 0.8, 9); v *= 0.6 + 0.6 * f; }
     if (B.shreds) { const f = Math.abs(Math.sin((x + vn(x, y, 60) * 40) / W * Math.PI * 14)); v *= 0.6 + 0.5 * f; }
+    if (B.rings) { const f = (y % 26) / 26; v *= 0.72 + 0.35 * Math.min(1, Math.abs(f - 0.5) * 4); }   // coconut: leaf scars ringing the trunk
+    if (B.streaks) { const f = vn(x * 3, y * 0.15, 8); v *= 0.6 + 0.6 * f; if (vn(x, y, 30) > 0.68) v *= 0.55; }   // banana: lengthwise streaks, brown blotches
     if (B.ribs) { const f = Math.cos(x / W * Math.PI * 2 * B.ribs); v *= 0.62 + 0.38 * (0.5 + 0.5 * f); if (f > 0.85 && (y % 22) < 3) v = 1.6; }   // ribs, the areoles on their crests
     if (B.diamonds) { const u = ((x / W * 6 + y / H * 4) % 1 + 1) % 1, w = ((x / W * 6 - y / H * 4) % 1 + 1) % 1; v *= 0.45 + 0.9 * Math.min(1, Math.min(u, 1 - u, w, 1 - w) * 5); }
     let [R, G, Bc] = B.base, k = 1 + (v - 0.5) * 2 * B.contrast;
@@ -718,6 +752,79 @@ const GROW = {
       }
     }
     return { bark: new Geo(), leaf, H, R: W + H * 0.2, crown: crownC };
+  },
+  coconut(r, H, d) {                                                    // a slender ringed trunk curving and leaning; drooping feather leaves; coconuts below the crown
+    const bark = new Geo(), leaf = new Geo(), lean = 0.18 + r() * 0.3, ly = r() * 6.28, trunk = [];
+    for (let i = 0; i <= 14; i++) { const t = i / 14, k = lean * H * (0.6 * t * t + 0.4 * t) - lean * H * 0.25 * t * t * t; trunk.push(V(Math.sin(ly) * k, H * t * (1 - lean * 0.15), Math.cos(ly) * k)); }   // a bow: leans out, the top turns back up
+    tube(bark, trunk, trunk.map((_, i) => (i === 0 ? 0.3 : 0.19 - 0.03 * i / 14)), Math.max(6, Math.round(9 * d)), (t) => [swayAt(t * H, H) * 1.5, 0, r()], 0.6, 1.4);
+    const top = trunk[14], crownC = top.clone().add(V(0, 0.3, 0));
+    const frond = (yaw, pitch, L) => {
+      const n = Math.max(5, Math.round(9 * d)), dir = dirAt(yaw, pitch), pts = limb(top.clone().add(V(0, 0.2, 0)), dir, L, n, V(0, -1, 0), 0.42);
+      for (const side of [-1, 1]) {
+        const b = leaf.count;
+        for (let i = 0; i <= n; i++) {
+          const p = pts[i], t = i / n, tg = pts[Math.min(n, i + 1)].clone().sub(pts[Math.max(0, i - 1)]).normalize(), sd = perp(tg), up = tg.clone().cross(sd).normalize();
+          if (up.y < 0) up.negate();
+          const w = 0.75 * Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.95) + 0.06, fold = sd.clone().multiplyScalar(side * w).addScaledVector(up, -w * 0.6), wind = [swayAt(H, H) * 1.4 + t * L * 0.06, 0.7 + t * 0.3, r()];
+          const nrm = up.clone().add(V(0, 0.5, 0)).normalize();
+          leaf.vert(p, nrm, 0.25, t, wind); leaf.vert(p.clone().add(fold), nrm, 0.25 + side * 0.25, t, wind);
+        }
+        for (let i = 0; i < n; i++) { const a = b + i * 2; leaf.i.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      }
+    };
+    const nf = Math.round(24 + r() * 6);
+    for (let k = 0; k < nf; k++) frond(k * 2.4 + r() * 0.3, 0.9 - 1.5 * (k / nf) + (r() - 0.5) * 0.2, 4.6 + r() * 1.6);
+    for (let k = 0; k < 3; k++) card(leaf, top.clone().add(V(0, -1.1, 0)), V(0, 1, 0), dirAt(k * 2.1 + r(), 0), 1.2, 1.2, V(0, 1, 0), [swayAt(H, H), 0.2, r()], [0.5, 0.2, 1, 0.8]);   // the coconuts
+    return { bark, leaf, H: top.y + 2, R: 6, crown: crownC };
+  },
+  banana(r, H, d) {                                                     // a clump: a false stem with a crown of paddle leaves, and a few shorter shoots around it
+    const bark = new Geo(), leaf = new Geo(), crownC = V(0, H * 0.75, 0), stems = [[V(), H]];
+    for (let k = 0, n = Math.floor(r() * 3); k < n; k++) { const a = r() * 6.28, o = 0.4 + r() * 0.4; stems.push([V(Math.sin(a) * o, 0, Math.cos(a) * o), H * (0.35 + r() * 0.4)]); }
+    for (const [base, h] of stems) {
+      const top = base.clone().add(V((r() - 0.5) * 0.2, h * 0.62, (r() - 0.5) * 0.2)), R0 = 0.08 + h * 0.025;
+      tube(bark, [base, base.clone().lerp(top, 0.5), top], [R0 * 1.15, R0, R0 * 0.8], Math.max(6, Math.round(8 * d)), (t) => [swayAt(t * h * 0.62, h) * 0.8, 0, r()], 0.4, 1.0);
+      const nl = Math.round((8 + r() * 4) * Math.min(1.2, d) * (h / H + 0.3));
+      for (let k = 0; k < nl; k++) {
+        const L = h * (0.5 + r() * 0.15) + 0.4, pts = limb(top.clone().add(V(0, 0.1 * k / nl, 0)), dirAt(k * 2.4 + r() * 0.4, 1.25 - 0.9 * (k / nl) + (r() - 0.5) * 0.3), L, Math.max(4, Math.round(7 * d)), V(0, -1, 0), 0.25);
+        ribbon(leaf, pts, (t) => (t < 0.18 ? 0.03 : 0.36 * L / 2.5 * Math.sin(Math.min(1, (t - 0.18) / 0.82 * 1.02) * Math.PI * 0.97) + 0.03), (t) => [swayAt(top.y, h) + 0.05 * L * t, 0.5 + 0.5 * t, r()], 0.5);
+      }
+    }
+    return { bark, leaf, H: H * 1.05, R: H * 0.5, crown: crownC };
+  },
+  treefern(r, H, d) {                                                   // a slender fibrous trunk, a shuttlecock of fronds arching out from the top
+    const bark = new Geo(), leaf = new Geo(), lean = V((r() - 0.5) * 0.15, 1, (r() - 0.5) * 0.15).normalize(), trunk = [];
+    for (let i = 0; i <= 8; i++) trunk.push(lean.clone().multiplyScalar(H * i / 8).add(V(Math.sin(i * 0.9) * 0.04, 0, 0)));
+    tube(bark, trunk, trunk.map((_, i) => 0.16 - 0.04 * i / 8 + (i === 0 ? 0.08 : 0)), Math.max(6, Math.round(8 * d)), (t) => [swayAt(t * H, H), 0, r()], 0.5, 1.0);
+    const top = trunk[8], crownC = top.clone(), n = Math.round((12 + r() * 6) * Math.min(1.2, d));
+    for (let k = 0; k < n; k++) {
+      const L = 2 + H * 0.2 + r() * 1.2, pts = limb(top.clone(), dirAt(k * 2.4 + r() * 0.3, 0.9 - 0.7 * r()), L, Math.max(5, Math.round(8 * d)), V(0, -1, 0), 0.55);
+      ribbon(leaf, pts, (t) => 0.28 * L * Math.sin(Math.min(1, t * 1.05) * Math.PI * 0.92) + 0.03, (t) => [swayAt(top.y, H) + 0.04 * L * t, 0.4 + 0.6 * t, r()], 0.5, true);
+    }
+    return { bark, leaf, H: H + 1, R: 3 + H * 0.15, crown: crownC };
+  },
+  kapok(r, H, d) {                                                      // a straight trunk on plank buttresses, bare to high up; a wide flat crown in tiers
+    const bark = new Geo(), leaf = new Geo(), R0 = 0.5 + H * 0.022, crownB = H * (0.62 + r() * 0.1), crownC = V(0, H * 0.85, 0), trunk = [];
+    for (let i = 0; i <= 8; i++) trunk.push(V((r() - 0.5) * 0.15, crownB * i / 8, (r() - 0.5) * 0.15));
+    tube(bark, trunk, trunk.map((_, i) => R0 * (1 - 0.35 * i / 8)), Math.max(8, Math.round(12 * d)), (t) => [swayAt(t * crownB, H) * 0.4, 0, r()], 1.0, 2.0);
+    const nb = 4 + Math.floor(r() * 3);                                 // the buttresses: thin walls running down and out from the trunk
+    for (let k = 0; k < nb; k++) {
+      const a = k / nb * 6.28 + (r() - 0.5) * 0.4, dx = Math.sin(a), dz = Math.cos(a), out = R0 * (2.5 + r() * 2), up = 2.5 + r() * 3;
+      for (let q = 0; q < 4; q++) { const f = q / 3, o = R0 * 0.6 + (out - R0 * 0.6) * (1 - f); tube(bark, [V(dx * R0 * 0.6, up * f + 0.3, dz * R0 * 0.6), V(dx * o, 0.02 + up * f * 0.15, dz * o)], [0.16, 0.1], 4, () => [0, 0, 0], 0.6, 1.2); }
+    }
+    const tiers = 2 + Math.floor(r() * 2);
+    for (let tq = 0; tq < tiers; tq++) {
+      const y = crownB + (H - crownB) * 0.3 * tq, nl = 4 + Math.floor(r() * 3);
+      for (let k = 0; k < nl; k++) {
+        const yaw = k / nl * 6.28 + tq * 0.7 + (r() - 0.5) * 0.4, L = H * (0.36 - 0.08 * tq) * (0.8 + 0.4 * r()), p0 = V(0, y, 0);
+        const pts = limb(p0, dirAt(yaw, 0.12 + r() * 0.18), L, 4, V(0, 1, 0), 0.012);
+        tube(bark, pts, pts.map((_, i) => R0 * 0.3 * (1 - i / 5 * 0.7)), Math.max(4, Math.round(6 * d)), (t) => [swayAt(y, H, t * L) * 0.5, 0, r()], 0.8, 1.6);
+        for (let s2 = 0.25; s2 <= 1.0; s2 += 0.13 / Math.max(0.6, d)) {   // leaf clusters along the outer part, a flat layer on top
+          const i0 = Math.min(pts.length - 2, Math.floor(s2 * (pts.length - 1))), c = pts[i0].clone().lerp(pts[i0 + 1], s2 * (pts.length - 1) - i0).add(V((r() - 0.5) * 2, 0.6 + r() * 1.2, (r() - 0.5) * 2)), sz = 2.4 + r() * 1.2;
+          tuft(leaf, c, sz, c.clone().sub(crownC).add(V(0, 4, 0)).normalize(), [swayAt(c.y, H, s2 * L) * 0.6, 1, r()], r);
+        }
+      }
+    }
+    return { bark, leaf, H: H + 2, R: H * 0.4, crown: crownC };
   },
   opuntia(r, H, d) {                                                    // pads: each grows from the rim of another, in a loose fan
     const bark = new Geo(), leaf = new Geo(), crownC = V(0, H * 0.5, 0), pads = [];

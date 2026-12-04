@@ -68,7 +68,9 @@ A second set of region weights reshapes the land and picks the terrain's palette
   wet, northern mild and wet, plains mild, steppe mild and dry, desert hot and dry, savanna hot and half-dry, wetlands
   very wet, tropics hot and wet); **mountains** come from height (from ~45 % of the relief up), **wetlands** only on
   low ground, **volcanoes** from a field of their own (geology, not weather: patches on ~5–10 % of the land); traces
-  below 0.4 % are cut. Generating takes longer than one biome (~3.5–5 s at 512² against ~1.5–2 s).
+  below 0.4 % are cut. Temperature and moisture are spread over their whole range (1.13.0), so the hot and dry biomes
+  are about as common as the cold ones: over five 8 km maps on average ~29 % hot (desert, savanna, tropics), ~24 %
+  cold (tundra, taiga), the rest mild, mountains and volcanoes — one map can still be mostly one or the other. Generating takes longer than one biome (~3.5–5 s at 512² against ~1.5–2 s).
 
 *Zone transition* (0.2–4 km) blurs the borders in both mixes. The heights blend by weight, so a desert slides into
 plains without a step.
@@ -82,7 +84,7 @@ plains without a step.
 | Tundra | low and flat (≤ ~25 m), hummocks of frost heave | lichen and dwarf-shrub browns, frost polygons, snow patches lingering in hollows |
 | Mountains | the relief raised and sharpened into ridges (ridged noise), the valleys stay where they were | alpine meadows with flowers, scree and grey rock, snow from a lower line than in the north |
 | Steppe | wide flat grassland (≤ ~20 m), gently rolling, cut by narrow gullies (balkas) | golden dry grass, pale soil in the gullies |
-| Savanna | gently rolling (≤ ~30 m) with lone granite domes (inselbergs) rising out of the grass | tall dry grass, red laterite soil, grey granite on the domes |
+| Savanna | gently rolling (≤ ~30 m) with lone granite domes (inselbergs, up to ~120 m: steep at the foot, rounding towards the top — 1.13.0) rising out of the grass | tall dry grass, red laterite soil, grey granite on the domes |
 | Wetlands | nearly at the water's level (~0.4–7 m), flat | sedge green, dark peat and moss, glossy standing pools (drawn by the ground, not water bodies) |
 | Tropics | a low coast, then steep rounded cone hills packed close (~30 % of the relief plus ~16 % in the cones), deep valleys | deep lush green, darker in damp hollows, red laterite where bare, rock only on cliffs, pale coral-sand beaches |
 | Volcanoes | lava plains (low, lobed flows) with stratovolcano cones: one in ~70 % of the ~3.5 km cells (always one on a map of a single cell), 0.8–1.5 × the relief high, concave flanks, a crater with a low rim; the cone fades out wider at the water (a lake in it reads as a crater lake) | black cinder and ash, red-brown scoria in patches, dark lava lobes with a ropy surface close up, grey ash on the steep flanks, a little green on old low ground, snow on high summits, black sand beaches |
