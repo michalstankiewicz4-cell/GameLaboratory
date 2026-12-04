@@ -36,7 +36,7 @@ Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do dane
 | Rodzina wzmianek | Wpisy w obecnym raporcie (w przybliżeniu) | Wspólny wzorzec |
 |---|---:|---|
 | Przerwane gesty, klawisze i utrata fokusu | 23 | Stan wejścia jest czyszczony tylko przy zwykłym `pointerup` / `keyup` |
-| Walidacja wejścia, importu, zapisu stanu i API | 23 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
+| Walidacja wejścia, importu, zapisu stanu i API | 24 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
 | Geometria, materiały i inne zasoby renderera | 23 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
 | Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 20 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
 | Zapis zgłasza sukces mimo niepowodzenia | 15 | Wynik `saveAsset()`/`removeAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
@@ -1660,3 +1660,9 @@ Przeczytałem docs/labs/human.md i sprawdziłem labs/human.html, js/labs/human/h
 ### Ponowna kontrola Wnętrz — punkt 26 nadal otwarty
 
 Przeczytałem ponownie docs/labs/interiors.md i sprawdziłem labs/interiors.html, js/labs/interiors/interiors.js, js/models/interiors/tiled-room.js, js/labs/shared/lab-stage.js oraz js/labs/shared/saved.js. Potwierdziłem, że InteriorsApi.set() nadal używa k in DEFAULTS przed znalezieniem definicji zakresu. Klucz odziedziczony taki jak constructor przechodzi ten warunek, po czym range(k) próbuje odczytać brakujący parametr; gdy wcześniej w patchu pojawiło się poprawne pole, S jest już częściowo zmieniony, choć API kończy się wyjątkiem przed save() i build(). Punkt 26 pozostaje otwarty; nie tworzę duplikatu. Przebudowa pokoju zwalnia własne geometrie, Reflector i target PMREM. To kontrola statyczna; nie uruchamiałem sceny.
+
+### Ustawienia strojenia GearKit nie mają limitów przy odczycie ani w kicie
+
+38. **Wartości strojenia przedmiotu mogą wyjść poza zakresy suwaków** — [odczyt ustawień](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/gear/gear.js), [GearKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/gear/gearkit.js). Główne pola stanu są już wczytywane przez loadState() z kontrolą zakresów, więc wcześniejszy szeroki problem został częściowo zaadresowany. Pozostaje S.tune: walidator sprawdza jedynie, czy każda jego wartość jest skończoną liczbą, ale akceptuje np. power: 1e100, ujemne kelvin lub charge poza 0…1. tuneOf() przekazuje te dane do makeItem(), a item.set() wykonuje tylko Object.assign() i natychmiast używa wartości do intensywności i kąta światła. **Zapobieganie:** walidować osobno dozwolone pola strojenia oraz zakresy właściwe dla przedmiotu podczas odczytu tune; użyć tej samej walidacji w makeItem() i item.set(), aby API kitu nie zależało od suwaków strony. Odrzucać niepoprawne pola albo wracać do wartości danego przedmiotu, bez częściowego wczytania niebezpiecznego stanu.
+
+**Ponowna kontrola Laboratorium Gear:** ponownie przeczytałem docs/labs/gear.md i sprawdziłem labs/gear.html, js/labs/gear/gear.js, js/models/gear/gearkit.js, js/render/vision.js oraz FreeCam. Poprzedni problem z brakiem walidacji całego stanu jest już częściowo poprawiony przez loadState(); nieznany item, mode, rock, niepoprawny seed i zakresy głównych suwaków są sprawdzane. Nowy punkt dotyczy węższego pola tune, które nadal przyjmuje dowolne skończone wartości liczbowe. Cykl wymiany przedmiotu zwalnia geometrię, materiały i mapy cieni; przebudowa jaskini usuwa poprzedni model. Przegląd statyczny; bez uruchamiania sceny i testów.
