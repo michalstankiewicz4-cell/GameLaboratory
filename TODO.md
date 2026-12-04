@@ -16,7 +16,8 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   - [x] Część 1 (0.149.0): tajga, tundra, góry, step, sawanna, mokradła — kształt terenu, grunt, trawa, roślinność
     z dzisiejszych gatunków, skały; strefy klimatu (temperatura, wilgotność, wysokość).
   - [x] Część 2 (0.150.0): nowe rośliny — modrzew syberyjski, brzoza karłowata, ostnica, baobab, trzcina — i ich miejsca.
-  - [ ] Część 3: tropiki i wulkany (wolne kanały wag biomów w trzeciej teksturze).
+  - [x] Część 3 (0.151.0): tropiki i wulkany — kształt terenu (wzgórza stożkowe; stożki z kraterami na polach lawy),
+    grunt, trawa, roślinność z dzisiejszych gatunków, skały; w strefach klimatu (wulkany z osobnego pola).
   - Potem (z listy Battle): inne planety (zestawy nieba, wody i biomów).
 - [ ] **Rzeczy niesione wiatrem** (jak w GTA): liście, gazety, śmieci, kurz — efekt, nie obiekty gry; lista z włączaniem
   i wyłączaniem zależnie od środowiska (miasto, las, pustynia).

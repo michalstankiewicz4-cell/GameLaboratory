@@ -3,6 +3,22 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.151.0 · ląd 1.12.0 · rośliny 1.11.0 · skały 1.3.0 — 2026-12-04 (nowe biomy, część 3: tropiki i wulkany)
+
+### Nowe
+- **Tropiki**: niskie wybrzeże, potem strome, zaokrąglone wzgórza stożkowe blisko siebie; bujna zieleń, ciemniejsza
+  w wilgotnych zagłębieniach, czerwony lateryt na odsłoniętym gruncie, skała tylko na urwiskach, jasne plaże.
+- **Wulkany**: równiny lawy (płaskie, płatami) i stożki wulkanów — w ~70 % komórek ~3,5 km jeden stożek (0,8–1,5 ×
+  rzeźby terenu), wklęsłe zbocza, krater z niskim wałem; stożek łagodnieje szerzej przy wodzie (jezioro w nim wygląda
+  jak jezioro kraterowe). Grunt: czarny żużel i popiół, czerwony żużel w plamach, ciemne potoki lawy (z bliska
+  sznurowa powierzchnia), szary popiół na stromych zboczach, trochę zieleni nisko, śnieg na wysokich szczytach, czarne
+  plaże.
+- Trawa, roślinność (tropiki: palmy na wybrzeżu i w gajach, paprocie; wulkany: rzadko — paprocie, wrzos, jałowiec)
+  i skały (tropiki: wapień; wulkany: bazalt) według nowych biomów; mapa w laboratorium lądu.
+- **Strefy klimatu**: tropiki (gorąco i wilgotno) i wulkany z osobnego pola (geologia, nie pogoda) — mapy w strefach
+  klimatu z wersji 0.149.0 wychodzą inaczej; *Strefy* i pojedyncze biomy bez zmian.
+- `tools/lab-check.mjs`: tropiki i wulkany na całej mapie, stożki ponad 150 m, krajobrazy z roślinami.
+
 ## Program 0.150.0 · rośliny 1.10.0 — 2026-12-04 (nowe biomy, część 2: rośliny)
 
 ### Nowe

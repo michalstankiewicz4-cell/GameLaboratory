@@ -281,7 +281,7 @@ uniform vec3 uHole; uniform float uRelief, uTime;
 uniform sampler2D tSky; uniform float uSkyOcc;     // sky visibility (skyTexture) and how strongly it darkens the sky's light
 uniform sampler2D tForest; uniform float uForestOn, uSeason;   // forest cover (r) and its conifer share (g) — litter under the trees
 uniform sampler2D tBiome; uniform float uBiomeOn; uniform vec4 uGround;   // biome weights over the map (RegionKit BIOME_ORDER): temperate, plains, desert, taiga
-uniform sampler2D tBiome2, tBiome3;                                        // tundra, alpine, steppe, savanna · wetland, -, -, -
+uniform sampler2D tBiome2, tBiome3;                                        // tundra, alpine, steppe, savanna · wetland, tropical, volcanic, -
 varying vec3 vLandP; varying vec3 vLandN; varying vec2 vLandQ;
 float lnHash(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
 // the lattice wraps every 289 cells before hashing: far from the origin (thousands of metres × the frequency) the hash
@@ -337,9 +337,9 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
     c *= 0.82 + 0.18 * smoothstep(0.5, 0.95, up);                                     // steeper ground reads darker (soil, shadowed gullies)
     vec4 bw = uBiomeOn > 0.5 ? texture2D(tBiome, q / uLand.x) : vec4(1.0, 0.0, 0.0, 0.0);
     vec4 bw2 = uBiomeOn > 0.5 ? texture2D(tBiome2, q / uLand.x) : vec4(0.0);
-    float bw3 = uBiomeOn > 0.5 ? texture2D(tBiome3, q / uLand.x).r : 0.0;
-    if (bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3 > 0.004) {
-      vec3 cp = c, cd = c, ct = c, cu = c, ca = c, cs = c, cv = c, cw = c; float beachP = 0.0, roughW = rough;
+    vec4 bw3 = uBiomeOn > 0.5 ? texture2D(tBiome3, q / uLand.x) : vec4(0.0);
+    if (bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3.r + bw3.g + bw3.b > 0.004) {
+      vec3 cp = c, cd = c, ct = c, cu = c, ca = c, cs = c, cv = c, cw = c, cr = c, co = c; float beachP = 0.0, roughW = rough, sdR = 0.0;
       if (bw.g + bw.b > 0.004) {
       // plains: lush lowland meadow, and farmland — fields of wheat, stubble, ploughland and pasture on the flat ground
       vec3 meadow = mix(vec3(0.2, 0.27, 0.1), vec3(0.32, 0.35, 0.15), n1) * (0.8 + 0.3 * n2 * (0.7 + 0.3 * n3));
@@ -418,7 +418,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
         cv = mix(cv, sand, beach * 0.8); cv = mix(cv, wetSand, wet);
       }
       // wetlands: sedges, brown peat, bright sphagnum moss and standing water in pools (dark, glossy)
-      if (bw3 > 0.004) {
+      if (bw3.r > 0.004) {
         cw = mix(vec3(0.16, 0.22, 0.08), vec3(0.24, 0.27, 0.11), n1);
         cw = mix(cw, vec3(0.17, 0.12, 0.08) * (0.85 + 0.3 * n3), smoothstep(0.55, 0.75, n2) * 0.6);
         cw = mix(cw, vec3(0.32, 0.38, 0.12), smoothstep(0.75, 0.9, n0) * 0.4);
@@ -427,11 +427,35 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
         cw = mix(cw, vec3(0.05, 0.07, 0.07), pool * 0.9);
         roughW = mix(0.9, 0.08, pool); soft = max(soft, 1.0 - pool * 0.5);
       }
-      float bs = bw.r + bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3 + 1e-4;
-      c = (c * bw.r + cp * bw.g + cd * bw.b + ct * bw.a + cu * bw2.r + ca * bw2.g + cs * bw2.b + cv * bw2.a + cw * bw3) / bs;
+      // tropics: deep lush green, darker in the damp hollows, red laterite where the ground is bare, dark wet rock on
+      // the steep hillsides, pale coral sand on the beaches
+      if (bw3.g > 0.004) {
+        cr = mix(vec3(0.07, 0.17, 0.04), vec3(0.15, 0.27, 0.06), n1) * (0.8 + 0.3 * n2);
+        cr = mix(cr, vec3(0.2, 0.3, 0.07), smoothstep(0.65, 0.85, n0) * 0.4);
+        cr = mix(cr, mix(vec3(0.48, 0.2, 0.1), vec3(0.58, 0.28, 0.14), n3), smoothstep(0.76, 0.9, n2 + (n1 - 0.5) * 0.3) * 0.65);
+        cr = mix(rock * vec3(0.75, 0.82, 0.7), cr, smoothstep(0.32, 0.5, up));                // the forest holds even steep slopes: rock only on cliffs
+        float bR = smoothstep(3.0 + n2 * 1.5, 1.0, hh) * smoothstep(0.82, 0.93, up);
+        cr = mix(cr, vec3(0.86, 0.82, 0.7) * (0.92 + 0.12 * n2), bR); cr = mix(cr, vec3(0.56, 0.52, 0.42), smoothstep(1.2, 0.3, hh) * bR);
+        sdR = bR;
+      }
+      // volcanoes: black cinder and ash, red-brown scoria in patches, dark lava fields with a ropy surface close up,
+      // grey ash on the steep flanks, a little green on the old low ground, snow on the high summits
+      if (bw3.b > 0.004) {
+        vec3 ash = mix(vec3(0.07, 0.065, 0.065), vec3(0.16, 0.15, 0.14), n1) * (0.85 + 0.3 * n3);
+        float flow = smoothstep(0.5, 0.62, lnNoise(q * 0.004 + 6.1) * 0.7 + lnNoise(q * 0.02) * 0.3);   // lobes of younger lava
+        vec3 lava = mix(vec3(0.05, 0.05, 0.055), vec3(0.11, 0.1, 0.1), n2) * (1.0 + 0.25 * sin(dot(q, vec2(0.7, 0.4)) * 3.0 + n2 * 12.0) * smoothstep(120.0, 20.0, fd));
+        co = mix(ash, lava, flow * smoothstep(0.85, 0.95, up));
+        co = mix(co, mix(vec3(0.3, 0.13, 0.08), vec3(0.42, 0.2, 0.12), n3), smoothstep(0.72, 0.88, n2 + (n0 - 0.5) * 0.4) * 0.6);
+        co = mix(co, vec3(0.3, 0.29, 0.27) * (0.8 + 0.3 * n1), smoothstep(0.85, 0.7, up) * 0.6);
+        co = mix(co, vec3(0.14, 0.2, 0.07) * (0.8 + 0.4 * n2), smoothstep(0.62, 0.8, n0) * smoothstep(0.12, 0.04, rel) * (1.0 - flow) * 0.7);
+        co = mix(co, snow, smoothstep(0.75, 0.9, rel + n1 * 0.1) * smoothstep(0.55, 0.75, up) * smoothstep(300.0, 450.0, hh));
+        co = mix(co, vec3(0.12, 0.11, 0.1), beach * 0.8);                                  // black sand
+      }
+      float bs = bw.r + bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3.r + bw3.g + bw3.b + 1e-4;
+      c = (c * bw.r + cp * bw.g + cd * bw.b + ct * bw.a + cu * bw2.r + ca * bw2.g + cs * bw2.b + cv * bw2.a + cw * bw3.r + cr * bw3.g + co * bw3.b) / bs;
       float sdD = smoothstep(0.62, 0.85, up) * (1.0 - smoothstep(0.25, 0.4, rel) * smoothstep(0.9, 0.97, up) * 0.75);
-      sd = (sd * (bw.r + bw.a + bw2.r + bw2.g + bw2.b + bw2.a) + beachP * bw.g + sdD * bw.b) / bs;
-      rough = (rough * (bs - bw3) + roughW * bw3) / bs;
+      sd = (sd * (bw.r + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3.b) + beachP * bw.g + sdD * bw.b + sdR * bw3.g) / bs;
+      rough = (rough * (bs - bw3.r) + roughW * bw3.r) / bs;
     }
     // forest litter under the trees (the vegetation's forest cover, js/models/plants/vegetation.js): needles under
     // conifers, leaves under broadleaf trees (more colour in autumn), moss in patches; ragged edges

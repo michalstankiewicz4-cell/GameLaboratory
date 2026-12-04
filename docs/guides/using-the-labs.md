@@ -129,7 +129,7 @@ Procedural land and sea from a seed; sail through it.
   0–100 %, map size 4–32 km, detail, highest peaks, sea depth, roughness, erosion. The same seed and settings always give
   the same map.
 - **Biome**: *Northern*, *Plains* (flat, gently rolling lowland with meadows and fields), *Desert* (dunes, stony
-  plateaus, mesas with cliffs), *Taiga*, *Tundra*, *Mountains*, *Steppe*, *Savanna*, *Wetlands*, *Zones* (northern,
+  plateaus, mesas with cliffs), *Taiga*, *Tundra*, *Mountains*, *Steppe*, *Savanna*, *Wetlands*, *Tropics*, *Volcanoes*, *Zones* (northern,
   plains and desert by region) or *Climate zones* (every biome by temperature, moisture and height); *Zone transition*
   sets how wide the blend is. Ground
   only — plants come from the plants lab, rocks as objects later.

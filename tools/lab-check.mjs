@@ -205,11 +205,15 @@ async function main() {
     assert.ok(de.maxH > 150 && de.share.desert > 0.99, `desert ${JSON.stringify(de)}`);
     assert.ok(['temperate', 'plains', 'desert'].every((x) => zo.share[x] > 0.05), `zones ${JSON.stringify(zo.share)}`);
     console.log('biomes', `plains max ${Math.round(pl.maxH)} m sd ${pl.sd.toFixed(1)} m`, `desert max ${Math.round(de.maxH)} m`, 'zones', Object.fromEntries(Object.entries(zo.share).map(([k, v]) => [k, +v.toFixed(2)])));
-    // nowe biomy: tundra, step i mokradła niskie, góry wyższe od północnego, strefy klimatu mieszają wszystkie dziewięć
+    // nowe biomy: tundra, step i mokradła niskie, góry wyższe od północnego, strefy klimatu mieszają wszystkie (jedenaście)
     const tu = await bio('tundra'), st = await bio('steppe'), we = await bio('wetland'), al = await bio('alpine'), te = await bio('temperate'), cl = await bio('climate');
     assert.ok(tu.maxH < 40 && st.maxH < 40 && we.maxH < 12 && tu.share.tundra > 0.99 && we.share.wetland > 0.99, `low biomes tundra ${tu.maxH} steppe ${st.maxH} wetland ${we.maxH}`);
     assert.ok(al.maxH > te.maxH * 1.2 && al.share.alpine > 0.99, `mountains ${al.maxH} vs northern ${te.maxH}`);
-    assert.ok(Object.values(cl.share).every((v) => v > 0.005) && Math.abs(Object.values(cl.share).reduce((a, v) => a + v, 0) - 1) < 1e-3, `climate ${JSON.stringify(cl.share)}`);
+    assert.ok(Object.values(cl.share).every((v) => v > 0.003) && Math.abs(Object.values(cl.share).reduce((a, v) => a + v, 0) - 1) < 1e-3, `climate ${JSON.stringify(cl.share)}`);
+    // tropiki i wulkany: biom na całej mapie, wulkany ze stożkami ponad równiną lawy
+    const tr = await bio('tropical'), vo = await bio('volcanic');
+    assert.ok(tr.share.tropical > 0.99 && vo.share.volcanic > 0.99 && vo.maxH > 150, `tropics ${tr.maxH} volcanoes ${vo.maxH}`);
+    console.log('biomes', `tropics max ${Math.round(tr.maxH)} m`, `volcanoes max ${Math.round(vo.maxH)} m`);
     console.log('biomes', `tundra max ${Math.round(tu.maxH)} m`, `steppe ${Math.round(st.maxH)} m`, `wetland ${Math.round(we.maxH)} m`, `mountains ${Math.round(al.maxH)} m (northern ${Math.round(te.maxH)} m)`, 'climate', Object.fromEntries(Object.entries(cl.share).map(([k, v]) => [k, +v.toFixed(2)])));
     await ev("()=>{Object.assign(__land.S.map,{seed:1939,land:0.35});Object.assign(__land.S.water,{layout:'single',body:'ocean',ice:0,biome:'temperate'})}");
     await ev('()=>__land.generate()');
@@ -234,11 +238,11 @@ async function main() {
       assert.ok(inf.tris > (sp === 'stipa' ? 12 : 50) && inf.H > 0.3, `plant ${sp} ${JSON.stringify(inf)}`);
     }
     console.log('plants', 'thirteen species grow (the first eight and the new biomes\' five)');
-    for (const bm of ['temperate', 'plains', 'desert', 'taiga', 'tundra', 'steppe', 'wetland']) {
+    for (const bm of ['temperate', 'plains', 'desert', 'taiga', 'tundra', 'steppe', 'wetland', 'tropical', 'volcanic']) {
       const r = await ev("(bio)=>{const P=__plants; P.S.biome=bio; P.setMode('landscape'); P.buildLand(); P.forest.update(P.camera); const by={}; for (const p of P.forest.list) by[p.id]=(by[p.id]||0)+1; return {by, near:P.forest.counts.near, far:P.forest.counts.far, tufts:P.grass.userData.tufts}}", bm);
       const sum = Object.values(r.by).reduce((a, x) => a + x, 0);
       assert.ok(sum > 500 && r.near + r.far === sum && r.tufts > 1000, `landscape ${bm} ${JSON.stringify(r)}`);
-      const w = { temperate: 'spruce', plains: 'oak', desert: 'palm', taiga: 'larch', tundra: 'dwarfbirch', steppe: 'stipa', wetland: 'reed' }[bm];
+      const w = { temperate: 'spruce', plains: 'oak', desert: 'palm', taiga: 'larch', tundra: 'dwarfbirch', steppe: 'stipa', wetland: 'reed', tropical: 'palm', volcanic: 'heather' }[bm];
       assert.ok((r.by[w] || 0) > 20, `landscape ${bm} has no ${w}: ${JSON.stringify(r.by)}`);
       console.log('landscape', bm, JSON.stringify(r.by), 'near', r.near, 'impostors', r.far);
     }

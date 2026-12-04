@@ -164,8 +164,8 @@ function drawChartBase() {
       const r = h / Math.max(1, T.relief), bm = biomeAt(T, (i + 0.5) / W * T.size, (j + 0.5) / W * T.size);
       const ct = r < 0.012 ? [205, 190, 140] : r < 0.45 ? [80 + 60 * r, 110 - 20 * r, 55] : r < 0.75 ? [125, 112, 96] : [235, 238, 242];
       const cd = h < 2 ? [205, 190, 140] : r > 0.3 ? [150, 108, 80] : BIOME_CHART.desert, cp = h < 2 ? [205, 190, 140] : BIOME_CHART.plains;
-      // pozostałe biomy: barwa z BIOME_CHART, plaża przy wodzie, śnieg wysoko w górach i w tajdze
-      const other = (b) => (h < 2 ? [205, 190, 140] : (b === 'alpine' || b === 'taiga') && r > 0.6 ? [235, 238, 242] : BIOME_CHART[b]);
+      // pozostałe biomy: barwa z BIOME_CHART, plaża przy wodzie (przy wulkanach czarna), śnieg wysoko w górach, tajdze i na wulkanach
+      const other = (b) => (h < 2 ? (b === 'volcanic' ? [60, 56, 54] : [205, 190, 140]) : (b === 'alpine' || b === 'taiga') && r > 0.6 || b === 'volcanic' && r > 0.8 ? [235, 238, 242] : BIOME_CHART[b]);
       c = [0, 1, 2].map((q) => ct[q] * bm.temperate + cp[q] * bm.plains + cd[q] * bm.desert
         + BIOME_ORDER.slice(3).reduce((a, b) => a + other(b)[q] * (bm[b] || 0), 0));
     }

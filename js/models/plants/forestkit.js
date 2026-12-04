@@ -224,17 +224,17 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
         float h = landH(base), e = 1.5;
         float slope = length(vec2(landH(base + vec2(e, 0.0)) - h, landH(base + vec2(0.0, e)) - h)) / e;
         vec2 bq = (base + uLandOff) / uLand.x;
-        vec4 bw = texture2D(tBiome, bq), bw2 = texture2D(tBiome2, bq); float bw3 = texture2D(tBiome3, bq).r;
-        float bs = bw.r + bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3 + 1e-4; bw /= bs; bw2 /= bs; bw3 /= bs;
-        // per biome (temperate, plains, desert, taiga · tundra, alpine, steppe, savanna · wetland): how dense, how tall
-        float dens = (dot(bw, vec4(0.8, 1.0, 0.1, 0.45)) + dot(bw2, vec4(0.55, 0.75, 1.0, 0.9)) + bw3 * 0.95) * uGrass.y;
+        vec4 bw = texture2D(tBiome, bq), bw2 = texture2D(tBiome2, bq); vec4 bw3 = texture2D(tBiome3, bq);
+        float bs = bw.r + bw.g + bw.b + bw.a + bw2.r + bw2.g + bw2.b + bw2.a + bw3.r + bw3.g + bw3.b + 1e-4; bw /= bs; bw2 /= bs; bw3 /= bs;
+        // per biome (temperate, plains, desert, taiga · tundra, alpine, steppe, savanna · wetland, tropical, volcanic): how dense, how tall
+        float dens = (dot(bw, vec4(0.8, 1.0, 0.1, 0.45)) + dot(bw2, vec4(0.55, 0.75, 1.0, 0.9)) + dot(bw3.rgb, vec3(0.95, 1.0, 0.2))) * uGrass.y;
         if (uForestOn > 0.5) dens *= 1.0 - 0.85 * smoothstep(0.15, 0.6, texture2D(tForest, (base + uLandOff) / uLand.x).r);
         float rel = h / max(1.0, uGrass.z);
-        float high = rel * (bw.r + bw.a + bw2.g * 1.15 + bw2.r) + rel * 0.3 * (bw.g + bw.b + bw2.b + bw2.a + bw3);   // no grass on the snowy heights
+        float high = rel * (bw.r + bw.a + bw2.g * 1.15 + bw2.r) + rel * 0.3 * (bw.g + bw.b + bw2.b + bw2.a + bw3.r + bw3.g) + rel * bw3.b;   // no grass on the snowy heights
         float keep = step(aOff.w, dens) * smoothstep(0.35, 0.9, h) * (1.0 - smoothstep(0.55, 0.8, slope)) * (1.0 - smoothstep(0.5, 0.65, high));
         float d = length(base - cameraPosition.xz);
         float sc = keep * smoothstep(uGrass.x, uGrass.x * 0.7, d);
-        float H = (dot(bw, vec4(0.45, 0.6, 0.32, 0.35)) + dot(bw2, vec4(0.16, 0.25, 0.7, 0.95)) + bw3 * 0.65) * (0.6 + 0.8 * gh(base));
+        float H = (dot(bw, vec4(0.45, 0.6, 0.32, 0.35)) + dot(bw2, vec4(0.16, 0.25, 0.7, 0.95)) + dot(bw3.rgb, vec3(0.65, 0.7, 0.25))) * (0.6 + 0.8 * gh(base));
         float c = cos(aOff.z), s = sin(aOff.z);
         vec3 p = position * vec3(1.0, H, 1.0) * sc;
         p = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
@@ -246,13 +246,13 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
         vec3 nn = normal; nn = vec3(nn.x * c - nn.z * s, nn.y, nn.x * s + nn.z * c);
         vN = normalize(mix(vec3(0.0, 1.0, 0.0), nn, 0.5)); vT = aT; vDist = d;
         // colour by biome: northern muted green with dry blades, lowland lush, desert straw; taiga dark, tundra olive and
-        // russet, mountain meadow fresh, steppe golden, savanna tan, wetland sedge
+        // russet, mountain meadow fresh, steppe golden, savanna tan, wetland sedge, tropical lush, volcanic sparse and dry
         float v = gh(base + 3.1);
         vec3 cn = mix(vec3(0.16, 0.2, 0.08), vec3(0.32, 0.3, 0.16), v * 0.7), cp = mix(vec3(0.18, 0.27, 0.07), vec3(0.3, 0.36, 0.12), v), cd = mix(vec3(0.5, 0.42, 0.25), vec3(0.62, 0.55, 0.34), v);
         vec3 cta = mix(vec3(0.13, 0.17, 0.07), vec3(0.24, 0.24, 0.12), v * 0.8), ctu = mix(vec3(0.3, 0.28, 0.15), vec3(0.42, 0.24, 0.14), v * 0.6);
         vec3 cal = mix(vec3(0.2, 0.32, 0.09), vec3(0.32, 0.4, 0.14), v), cst = mix(vec3(0.52, 0.45, 0.25), vec3(0.62, 0.55, 0.32), v), csa = mix(vec3(0.6, 0.5, 0.27), vec3(0.7, 0.6, 0.34), v);
-        vec3 cwe = mix(vec3(0.15, 0.22, 0.08), vec3(0.26, 0.29, 0.12), v);
-        vCol = cn * bw.r + cp * bw.g + cd * bw.b + cta * bw.a + ctu * bw2.r + cal * bw2.g + cst * bw2.b + csa * bw2.a + cwe * bw3;
+        vec3 cwe = mix(vec3(0.15, 0.22, 0.08), vec3(0.26, 0.29, 0.12), v), ctr = mix(vec3(0.1, 0.22, 0.05), vec3(0.2, 0.32, 0.08), v), cvo = mix(vec3(0.2, 0.24, 0.12), vec3(0.34, 0.33, 0.2), v);
+        vCol = cn * bw.r + cp * bw.g + cd * bw.b + cta * bw.a + ctu * bw2.r + cal * bw2.g + cst * bw2.b + csa * bw2.a + cwe * bw3.r + ctr * bw3.g + cvo * bw3.b;
         gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
       }`,
     fragmentShader: /* glsl */`

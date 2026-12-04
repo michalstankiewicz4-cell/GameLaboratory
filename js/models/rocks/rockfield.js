@@ -1,6 +1,6 @@
 // Skały na terenie: głazy, bloki, płyty i piarg na terenie z RegionKit/LandKit — rodzaj skały z biomu (północ: granit,
 // równiny: wapień i granit, pustynia: piaskowiec, bazalt na urwiskach, tajga i tundra: granit i głazy narzutowe, góry:
-// wapień i granit, step: wapień, rzadko, sawanna: granit na kopcach, mokradła: prawie nic), miejsce z gruntu: na zboczach więcej głazów,
+// wapień i granit, step: wapień, rzadko, sawanna: granit na kopcach, mokradła: prawie nic, tropiki: wapień i granit, wulkany: bazalt), miejsce z gruntu: na zboczach więcej głazów,
 // piarg pod stromymi ścianami, otoczaki na plażach, mało na płaskich łąkach, nic w wodzie. Reguły z laboratorium skał
 // (tryb Rumowisko); każdy kamień inny: wariant kształtu, własne proporcje, pochylenie zgodne ze stokiem i odcień.
 //
@@ -37,17 +37,19 @@ export function scatterRocks(T, x0, z0, x1, z1, def = {}, seed = 1) {
     let kind, more = 1;
     if (roll < b.temperate) kind = r() < 0.85 ? 'granite' : 'limestone';
     else if (roll < b.temperate + b.plains) kind = r() < 0.6 ? 'limestone' : 'granite';
-    else if (roll < tpd || roll >= tpd + (b.taiga || 0) + (b.tundra || 0) + (b.alpine || 0) + (b.steppe || 0) + (b.savanna || 0) + (b.wetland || 0)) kind = sl > 0.6 && r() < 0.5 ? 'basalt' : 'sandstone';
+    else if (roll < tpd || roll >= tpd + (b.taiga || 0) + (b.tundra || 0) + (b.alpine || 0) + (b.steppe || 0) + (b.savanna || 0) + (b.wetland || 0) + (b.tropical || 0) + (b.volcanic || 0)) kind = sl > 0.6 && r() < 0.5 ? 'basalt' : 'sandstone';
     else {
       // nowe biomy: tajga i tundra — granit tarczy, głazy narzutowe także na płaskim; góry — wapień i granit;
-      // step — wapień, mało głazów; sawanna — granit kopców; mokradła — prawie nic
-      const q = roll - tpd, bt = b.taiga, bu = bt + b.tundra, ba = bu + b.alpine, bs = ba + b.steppe, bv = bs + b.savanna;
+      // step — wapień, mało głazów; sawanna — granit kopców; mokradła — prawie nic; tropiki — wapień; wulkany — bazalt
+      const q = roll - tpd, bt = b.taiga, bu = bt + b.tundra, ba = bu + b.alpine, bs = ba + b.steppe, bv = bs + b.savanna, bw = bv + b.wetland, br = bw + b.tropical;
       if (q < bt) { kind = r() < 0.9 ? 'granite' : 'limestone'; more = 1.2; }
       else if (q < bu) { kind = r() < 0.8 ? 'granite' : 'limestone'; more = 1.5 + (sl < 0.15 ? 1 : 0); }
       else if (q < ba) kind = r() < 0.5 ? 'limestone' : 'granite';
       else if (q < bs) { kind = r() < 0.8 ? 'limestone' : 'granite'; more = 0.4; }
       else if (q < bv) { kind = 'granite'; more = sl > 0.3 ? 1.8 : 0.5; }
-      else { kind = 'granite'; more = 0.2; }
+      else if (q < bw) { kind = 'granite'; more = 0.2; }
+      else if (q < br) { kind = r() < 0.7 ? 'limestone' : 'granite'; more = 0.6; }   // tropiki: wapień stożków, mało głazów pod lasem
+      else { kind = 'basalt'; more = 1.5; }                                           // wulkany: bazalt i żużel
     }
     const pick = r();
     if (pick < 0.045 * D.density * ground * (b.plains > 0.5 ? 0.5 : 1) * more) {       // a boulder

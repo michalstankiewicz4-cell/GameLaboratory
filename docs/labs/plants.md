@@ -113,6 +113,10 @@ A jittered grid (~7 m between candidates at 100 %) over a 2.4 km RegionKit world
 - **Savanna**: lone acacias and now and then a baobab, palms and acacias by the water, thorn and saltbush scrub.
 - **Wetlands**: reed by the water and in reed beds, birch and pine on the hummocks, heather, bracken, bilberry and dwarf
   birch between the pools.
+- **Tropics** (for now with the species there are): palms along the coast (within ~120 m of water, below 12 m) and in
+  groves with bracken underneath, bracken on the steep slopes and in the open.
+- **Volcanoes**: sparse — bracken, heather, juniper and a few birches on the old low ground (below 15 % of the
+  relief), heather and mountain pine now and then higher up, bare above.
 
 **Forest litter (1.7.0)**: the same rules give the forest cover over the whole map (`forestCover` / `forestTexture`:
 cover and the conifer share, 256 × 256): the terrain lays litter under the forests — needles under conifers, leaves

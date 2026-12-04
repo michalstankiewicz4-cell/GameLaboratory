@@ -58,15 +58,16 @@ and, further on, **other planets** (a bundle of sky, water and biome palettes).
 
 ## Biomes (land)
 
-A second set of region weights reshapes the land and picks the terrain's palette: nine biomes — **northern**
+A second set of region weights reshapes the land and picks the terrain's palette: eleven biomes — **northern**
 (temperate: grass, heather, rock, snow on real heights), **plains**, **desert**, **taiga**, **tundra**, **mountains**
-(alpine), **steppe**, **savanna**, **wetlands** — one over the whole map, or mixed:
+(alpine), **steppe**, **savanna**, **wetlands**, **tropics**, **volcanoes** (1.12.0) — one over the whole map, or mixed:
 
 - *Zones* lays out the first three (northern, plains, desert) by region (large noise fields), as before 1.11.0.
 - *Climate zones* (1.11.0) — every biome: two noise fields, **temperature** (cooler higher up) and **moisture** (wetter
   low down, by the shore), and the biome whose centre in that space is nearest wins, softly (tundra cold, taiga cold and
   wet, northern mild and wet, plains mild, steppe mild and dry, desert hot and dry, savanna hot and half-dry, wetlands
-  very wet); **mountains** come from height (from ~45 % of the relief up), **wetlands** only on low ground; traces
+  very wet, tropics hot and wet); **mountains** come from height (from ~45 % of the relief up), **wetlands** only on
+  low ground, **volcanoes** from a field of their own (geology, not weather: patches on ~5–10 % of the land); traces
   below 0.4 % are cut. Generating takes longer than one biome (~3.5–5 s at 512² against ~1.5–2 s).
 
 *Zone transition* (0.2–4 km) blurs the borders in both mixes. The heights blend by weight, so a desert slides into
@@ -83,8 +84,10 @@ plains without a step.
 | Steppe | wide flat grassland (≤ ~20 m), gently rolling, cut by narrow gullies (balkas) | golden dry grass, pale soil in the gullies |
 | Savanna | gently rolling (≤ ~30 m) with lone granite domes (inselbergs) rising out of the grass | tall dry grass, red laterite soil, grey granite on the domes |
 | Wetlands | nearly at the water's level (~0.4–7 m), flat | sedge green, dark peat and moss, glossy standing pools (drawn by the ground, not water bodies) |
+| Tropics | a low coast, then steep rounded cone hills packed close (~30 % of the relief plus ~16 % in the cones), deep valleys | deep lush green, darker in damp hollows, red laterite where bare, rock only on cliffs, pale coral-sand beaches |
+| Volcanoes | lava plains (low, lobed flows) with stratovolcano cones: one in ~70 % of the ~3.5 km cells (always one on a map of a single cell), 0.8–1.5 × the relief high, concave flanks, a crater with a low rim; the cone fades out wider at the water (a lake in it reads as a crater lake) | black cinder and ash, red-brown scoria in patches, dark lava lobes with a ropy surface close up, grey ash on the steep flanks, a little green on old low ground, snow on high summits, black sand beaches |
 
-The chart colours each biome; snow shows on high mountains and taiga.
+The chart colours each biome; snow shows on high mountains, taiga and volcanoes, volcanic beaches are black.
 
 Ground only: **plants and rocks as objects** (trees, bushes, grass blades, boulders, scree) get their own labs — the
 terrain's colours stand in for them until then. Rivers carved in *Mixed* follow the reshaped land (a meander swings
@@ -147,7 +150,8 @@ and stops at a barrier. Click the chart to move the ship (if the water there is 
 
 `node tools/lab-check.mjs` checks the land lab: plains stay below 80 m and still roll, the desert keeps its plateaus, zones
 hold all three biomes, tundra, steppe and wetlands stay low, mountains rise above the northern
-relief and climate zones hold all nine; every water-body layout builds with its body present, weights summing to 1
+relief, tropics and volcanoes cover their maps and the volcanoes' cones stand above 150 m, and climate zones hold all
+eleven; every water-body layout builds with its body present, weights summing to 1
 and changing by less than 0.12 per texel, the river carries a current with small waves, and the mixed map has rivers,
 lakes and ice; then the wrap seam is no rougher than the inside of the map, the land share
 matches the request (60 %), 100 % land leaves no ship, the mountain barrier stands at the edge of a bounded map, and

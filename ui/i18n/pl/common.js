@@ -71,9 +71,11 @@ window.LabPL.add({
   "Steppe (flat dry grassland, golden grass, gullies)": "Step (płaska sucha łąka, złota trawa, jary)",
   "Savanna (tall dry grass, red soil, lone trees, granite domes)": "Sawanna (wysoka sucha trawa, czerwona gleba, samotne drzewa, granitowe kopce)",
   "Wetlands (low and flat: sedges, peat, moss, standing water)": "Mokradła (nisko i płasko: turzyce, torf, mchy, stojąca woda)",
+  "Tropics (humid: steep rounded hills, lush green, red soil, white beaches)": "Tropiki (wilgotno: strome zaokrąglone wzgórza, bujna zieleń, czerwona gleba, białe plaże)",
+  "Volcanoes (cones with craters, lava fields, black ash and red scoria)": "Wulkany (stożki z kraterami, pola lawy, czarny popiół i czerwony żużel)",
   "Climate zones: every biome by temperature, moisture and height": "Strefy klimatu: każdy biom według temperatury, wilgotności i wysokości",
   "Northern": "Północny", "Plains": "Równiny", "Desert": "Pustynia", "Taiga": "Tajga", "Tundra": "Tundra", "Mountains": "Góry", "Steppe": "Step",
-  "Savanna": "Sawanna", "Wetlands": "Mokradła",
+  "Savanna": "Sawanna", "Wetlands": "Mokradła", "Tropics": "Tropiki", "Volcanoes": "Wulkany",
   // sound
   "Sound": "Dźwięk", "Music": "Muzyka", "Speech": "Mowa", "Voice": "Głos", "Ambience": "Otoczenie", "Volume": "Głośność", "Master": "Całość",
   "Mixer": "Mikser", "Mute": "Wycisz", "The same volumes as in the game (Options → Sound).": "Te same głośności co w grze (Opcje → Dźwięk).",

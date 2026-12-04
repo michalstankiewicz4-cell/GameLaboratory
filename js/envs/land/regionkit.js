@@ -40,7 +40,7 @@ export const WORLD_DEFAULTS = { layout: 'estuary', body: 'ocean', blend: 400, ri
 // textures; the grass, the vegetation and the rocks on the land read the same weights). Plants and rocks as objects
 // belong to their own labs, not here. Weights: BIOME_ORDER.length per texel in T.biomes.w; on the GPU — BIOME_TEX RGBA
 // textures, four biomes each in BIOME_ORDER (biomeTexture: the first one, the rest in userData.more).
-export const BIOME_ORDER = ['temperate', 'plains', 'desert', 'taiga', 'tundra', 'alpine', 'steppe', 'savanna', 'wetland'];
+export const BIOME_ORDER = ['temperate', 'plains', 'desert', 'taiga', 'tundra', 'alpine', 'steppe', 'savanna', 'wetland', 'tropical', 'volcanic'];
 export const BIOME_TEX = Math.ceil(BIOME_ORDER.length / 4);
 export const BIOMES = {
   temperate: { label: 'Northern (grass, heather, rock, snow on the peaks)' },
@@ -52,14 +52,18 @@ export const BIOMES = {
   steppe: { label: 'Steppe (flat dry grassland, golden grass, gullies)' },
   savanna: { label: 'Savanna (tall dry grass, red soil, lone trees, granite domes)' },
   wetland: { label: 'Wetlands (low and flat: sedges, peat, moss, standing water)' },
+  tropical: { label: 'Tropics (humid: steep rounded hills, lush green, red soil, white beaches)' },
+  volcanic: { label: 'Volcanoes (cones with craters, lava fields, black ash and red scoria)' },
   zones: { label: 'Zones: northern, plains and desert by region' },
   climate: { label: 'Climate zones: every biome by temperature, moisture and height' },
 };
 export const BIOME_CHART = { temperate: null, plains: [104, 128, 60], desert: [196, 160, 108], taiga: [44, 70, 46], tundra: [150, 146, 118],
-  alpine: [170, 176, 184], steppe: [176, 160, 92], savanna: [190, 150, 80], wetland: [70, 96, 70] };
+  alpine: [170, 176, 184], steppe: [176, 160, 92], savanna: [190, 150, 80], wetland: [70, 96, 70],
+  tropical: [40, 110, 40], volcanic: [70, 60, 58] };
 // strefy klimatu: środek każdego biomu w (temperatura, wilgotność) 0…1; góry — z wysokości, mokradła — tylko nisko
+// tropiki — gorąco i wilgotno; wulkany nie z klimatu: rzadkie plamy z osobnego szumu (geologia, nie pogoda)
 const CLIMATE = { tundra: [0.1, 0.5], taiga: [0.3, 0.68], temperate: [0.5, 0.62], plains: [0.56, 0.44], steppe: [0.55, 0.18],
-  desert: [0.86, 0.1], savanna: [0.84, 0.42], wetland: [0.45, 0.92] };
+  desert: [0.86, 0.1], savanna: [0.84, 0.42], wetland: [0.45, 0.92], tropical: [0.8, 0.78] };
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -347,6 +351,25 @@ function boxBlur(a, N, C, r, wrap) {
 }
 
 /* ---------------- biomes: weights, then the land reshaped by them ---------------- */
+// stożki wulkanów: siatka komórek ~3,5 km (powtarza się na torusie), w ~70 % komórek jeden stożek w losowym miejscu
+// (na mapie z jedną komórką — zawsze);
+// zbocze wklęsłe, krater na szczycie z niskim wałem; wysokość względem rzeźby terenu (R)
+const hash3 = (i, j, s) => { let h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263) ^ Math.imul(s | 0, 2246822519 | 0); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function volcanoAt(u, v, S, R, seed) {
+  const n = Math.max(1, Math.round(S / 3500)), cx = u * n, cy = v * n; let top = 0;
+  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+    const ci = Math.floor(cx) + di, cj = Math.floor(cy) + dj, wi = ((ci % n) + n) % n, wj = ((cj % n) + n) % n;
+    if (n > 1 && hash3(wi, wj, seed + 1) > 0.7) continue;                     // mała mapa (jedna komórka): zawsze jeden stożek
+    const ox = ci + 0.25 + 0.5 * hash3(wi, wj, seed + 2), oy = cj + 0.25 + 0.5 * hash3(wi, wj, seed + 3);
+    const d = Math.hypot(cx - ox, cy - oy) * S / n, rc = (0.32 + 0.16 * hash3(wi, wj, seed + 4)) * S / n, Hc = R * (0.8 + 0.7 * hash3(wi, wj, seed + 5));
+    if (d >= rc) continue;
+    const rCr = rc * 0.07;
+    let hv = Hc * Math.pow(1 - d / rc, 1.7);
+    if (d < rCr * 1.8) hv += Hc * 0.03 * Math.exp(-(((d - rCr) / (rCr * 0.35)) ** 2)) - Hc * 0.16 * Math.max(0, 1 - (d / rCr) ** 2);   // the rim and the crater
+    top = Math.max(top, hv);
+  }
+  return top;
+}
 function applyBiomes(T, o) {
   const N = T.res, h = T.h, K = BIOME_ORDER.length, bw = new Float32Array(N * N * K), seed = (T.seed | 0) + 70, S = T.size;
   const B = Object.fromEntries(BIOME_ORDER.map((b, c) => [b, c])), R = Math.max(T.relief, 60);
@@ -360,14 +383,14 @@ function applyBiomes(T, o) {
       // w tej przestrzeni, miękko; góry tam, gdzie wysoko; mokradła tylko na niskim lądzie
       const t = clamp(h[k] / R, 0, 1);
       const tc = clamp(0.5 + 1.15 * fbm(u, v, 1.4, 3, 0.5, seed + 11) - 0.4 * t, 0, 1), mo = clamp(0.5 + 1.25 * fbm(u, v, 1.7, 3, 0.5, seed + 12) + 0.18 * (1 - sm(0, 0.08, t)), 0, 1);
-      const alp = sm(0.42, 0.62, t + 0.1 * fbm(u, v, 6, 3, 0.5, seed + 13));
+      const alp = sm(0.42, 0.62, t + 0.1 * fbm(u, v, 6, 3, 0.5, seed + 13)), vol = sm(0.2, 0.28, fbm(u, v, 2.2, 3, 0.5, seed + 14)) * (1 - alp);
       let sum = 0;
       for (let q = 0; q < CL.length; q++) {
         const [c, ct, cm, wet] = CL[q], d2 = (tc - ct) ** 2 + (mo - cm) ** 2 * 0.8, w = Math.exp(-d2 / 0.012) * (wet ? 1 - sm(0.03, 0.12, t) : 1);
         bw[k * K + c] = w; sum += w;
       }
-      for (let q = 0; q < CL.length; q++) { const c = CL[q][0]; bw[k * K + c] = (sum > 1e-9 ? bw[k * K + c] / sum : c === 0 ? 1 : 0) * (1 - alp); }
-      bw[k * K + B.alpine] = alp;
+      for (let q = 0; q < CL.length; q++) { const c = CL[q][0]; bw[k * K + c] = (sum > 1e-9 ? bw[k * K + c] / sum : c === 0 ? 1 : 0) * (1 - alp - vol); }
+      bw[k * K + B.alpine] = alp; bw[k * K + B.volcanic] = vol;
       continue;
     }
     const des = sm(0.04, 0.2, fbm(u, v, 2, 3, 0.5, seed + 1)), pl = sm(-0.02, 0.14, fbm(u, v, 2, 3, 0.5, seed + 2)) * (1 - des);
@@ -391,10 +414,10 @@ function applyBiomes(T, o) {
   }
   // dunes: crests across a wind from the west-south-west, wave vector whole cycles over the map (a torus stays seamless)
   const nx = Math.max(1, Math.round(S / 330 * 0.93)), nz = Math.round(S / 330 * 0.37);
-  const iT = B.temperate, iP = B.plains, iD = B.desert, iTa = B.taiga, iTu = B.tundra, iA = B.alpine, iS = B.steppe, iV = B.savanna, iW = B.wetland;
+  const iT = B.temperate, iP = B.plains, iD = B.desert, iTa = B.taiga, iTu = B.tundra, iA = B.alpine, iS = B.steppe, iV = B.savanna, iW = B.wetland, iR = B.tropical, iO = B.volcanic;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, o = k * K; if (h[k] <= 0 || bw[o + iT] > 0.999) continue;
-    const wT = bw[o + iT], wP = bw[o + iP], wD = bw[o + iD], wTa = bw[o + iTa], wTu = bw[o + iTu], wA = bw[o + iA], wS = bw[o + iS], wV = bw[o + iV], wW = bw[o + iW];
+    const wT = bw[o + iT], wP = bw[o + iP], wD = bw[o + iD], wTa = bw[o + iTa], wTu = bw[o + iTu], wA = bw[o + iA], wS = bw[o + iS], wV = bw[o + iV], wW = bw[o + iW], wR = bw[o + iR], wO = bw[o + iO];
     const u = (i + 0.5) / N, v = (j + 0.5) / N, t = clamp(h[k] / R, 0, 1), coast = sm(0.004, 0.05, t), h0 = h[k];
     const shore = 0.4 + 5 * sm(0, 0.03, t);
     let y = h0 * wT;
@@ -429,6 +452,16 @@ function applyBiomes(T, o) {
     }
     // wetlands: nearly at the water's level, flat; the pools are drawn by the ground (not water bodies)
     if (wW > 0) y += wW * Math.max(0.35, 0.4 + 1.6 * sm(0, 0.03, t) + 5 * t + 0.8 * fbm(u, v, 14, 3, 0.5, seed + 30) * coast);
+    // tropics: humid weathering — a low coast, then steep rounded hills (cone hills) packed close, deep valleys between
+    if (wR > 0) {
+      const cones = Math.pow(Math.max(0, 1 - Math.abs(fbm(u, v, 14, 3, 0.5, seed + 31)) * 3), 1.6);
+      y += wR * Math.max(0.35, shore + R * 0.3 * Math.pow(t, 1.1) + R * 0.16 * cones * sm(0.02, 0.12, t) + 6 * fbm(u, v, 30, 3, 0.5, seed + 32) * coast);
+    }
+    // volcanoes: lava plains (flat, lobed flows) with stratovolcano cones — concave flanks, a crater at the top
+    if (wO > 0) {
+      const plain = 0.4 + 4 * sm(0, 0.03, t) + R * 0.1 * Math.pow(t, 0.9) + (5 * fbm(u, v, 9, 3, 0.5, seed + 33) + 2 * fbm(u, v, 40, 2, 0.5, seed + 34)) * coast;
+      y += wO * Math.max(0.35, plain + volcanoAt(u, v, S, R, seed) * sm(0.004, 0.2, t));   // the cone fades out wider at the water: no cliff into a lake or the sea
+    }
     h[k] = y;
   }
   const share = Object.fromEntries(BIOME_ORDER.map((b) => [b, 0])); let n = 0;
