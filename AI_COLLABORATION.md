@@ -36,7 +36,7 @@ Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do dane
 | Rodzina wzmianek | Wpisy w obecnym raporcie (w przybliżeniu) | Wspólny wzorzec |
 |---|---:|---|
 | Przerwane gesty, klawisze i utrata fokusu | 23 | Stan wejścia jest czyszczony tylko przy zwykłym `pointerup` / `keyup` |
-| Walidacja wejścia, importu, zapisu stanu i API | 26 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
+| Walidacja wejścia, importu, zapisu stanu i API | 27 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
 | Geometria, materiały i inne zasoby renderera | 23 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
 | Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 21 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
 | Zapis zgłasza sukces mimo niepowodzenia | 15 | Wynik `saveAsset()`/`removeAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
@@ -1091,20 +1091,11 @@ Przejrzałem opis narzędzi w `tools/kitcheck.html`, jego skrypt JS, generator `
 
 Przeczytałem `docs/labs/materials.md` oraz przejrzałem MatKit, laboratorium materiałów i podmianę materiałów w scenie. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
 
-1. **Cache materiałów sceny rośnie bez ograniczenia.** `baseMaterial()` zapisuje każdy wariant materiału pod osobnym kluczem z `JSON.stringify(def)`; materiały i ich tekstury pozostają w mapach `BASE` oraz `SIDED` na cały czas działania modułu. Przy wielu edytowanych/zapisanych materiałach albo częstych zmianach zasobów pamięć GPU może stale rosnąć.
-   - Plik: [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/materials.js)
-   - **Propozycja:** ograniczyć cache lub dodać jawne zwalnianie materiałów i tekstur, gdy nie są już używane; uwzględnić klony z różną stroną renderowania.
+Wstępny przegląd wskazał trzy problemy: cache materiałów bez limitu, fałszywe potwierdzenie zapisu i brak sprzątania gestu po anulowaniu. Przy ponownej kontroli kod został zmieniony: cache jest teraz ograniczony do 32 definicji (LRU, z usuwaniem klonów i tekstur), przycisk oraz `MaterialApi.save()` respektują wynik `saveAsset()`, a przeciąganie używa `onGestureEnd()`. Te trzy wcześniejsze uwagi uznaję za naprawione.
 
-2. **Laboratorium potwierdza zapis materiału bez sprawdzania wyniku.** Przycisk zapisu wywołuje `saveAsset()`, po czym ustawia źródło na zasób i pokazuje komunikat „Saved” niezależnie od zwróconej wartości. Przy pełnym lub niedostępnym localStorage użytkownik może dostać potwierdzenie, choć materiał nie został zapisany.
-   - Pliki: [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js), [assets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js)
-   - **Propozycja:** sprawdzać wynik `saveAsset()` i aktualizować źródło oraz komunikat dopiero po powodzeniu; tę samą zasadę zastosować w `MaterialApi.save()`, które obecnie również zawsze zwraca `true`.
+Wspólna uwaga o usuwaniu zasobów pozostaje w punkcie 37: handler `del` laboratorium nadal ignoruje wynik `removeAsset()` i przełącza materiał na preset nawet wtedy, gdy zapis magazynu odmówił usunięcia. Ocena kontraktu `MaterialApi.make()` po błędzie/przy współbieżnej przebudowie jest opisana w istniejącym punkcie o API, który pozostaje otwarty.
 
-3. **Przeciąganie kamery nie kończy się poprawnie po anulowaniu wskaźnika.** Laboratorium przechwytuje wskaźnik po `pointerdown`, ale czyści `drag` tylko przy `pointerup`; brak obsługi `pointercancel` i `lostpointercapture` może zostawić aktywny gest po przerwaniu interakcji.
-   - Plik: [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js)
-   - **Propozycja:** czyścić stan przeciągania również po anulowaniu i utracie przechwycenia.
-
-**Podsumowanie:** MatKit udostępnia opisane w dokumentacji rodzaje powierzchni, presety, normalizację, generowanie map i tworzenie materiałów Three.js. Potwierdziłem problem nieograniczonego cache’u w podmianie materiałów sceny, fałszywe potwierdzenie zapisu oraz brak obsługi anulowania gestu kamery. Nie zmieniałem kodu aplikacji.
-
+**Wynik ponownej kontroli:** potwierdziłem, że trzy problemy z pierwszego przeglądu są naprawione; nowy problem niezwalidowanego stanu zapisanych ustawień dopisałem jako punkt 42 poniżej. Nie zmieniałem kodu aplikacji.
 
 ## Przegląd wspólnego API silnika (2026-12-02)
 
@@ -1686,3 +1677,11 @@ Przeczytałem docs/labs/life.md i sprawdziłem labs/life.html, js/labs/life/life
 41. **Niepoprawny zapis ustawień Look może przerwać uruchamianie laboratorium** — [wczytywanie ustawień](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/look/look.js). Cały zdekodowany JSON z gameLab.look.v1 jest scalany ze stanem domyślnym bez walidacji struktury. Zapis z cam: null powoduje wyjątek przy odczycie S.cam.fov podczas tworzenia kamery; age: null może przerwać inicjalizację ageUniforms, a sky: null dociera do dalszych operacji na pogodzie. **Zapobieganie:** wczytywać obiekt według schematu i zakresów, per grupa (sky, age, look, cam, perf); odrzucać błędne pod-obiekty do wartości domyślnych przed inicjalizacją rendererów i sceny.
 
 **Zakres ponownej kontroli Look:** przeczytałem ponownie docs/labs/look.md oraz sprawdziłem labs/look.html, js/labs/look/look.js, js/envs/sky/weather-cycle.js, js/labs/shared/weather-cycle-ui.js i js/envs/sky/cyclone.js. Potwierdziłem, że wcześniejszy problem z pomiarem nadal istnieje. Dodatkowo prześledziłem publiczne argumenty API cyklu do synchronicznych pętli generatora i sprawdziłem walidację zapisanego stanu przy starcie. Potwierdziłem też, że usunięcie zapisanego zasobu pogody korzysta z removeAsset() i ignoruje jego wynik, co należy do istniejącego punktu 37. Przegląd statyczny; nie uruchamiałem sceny, cyklu ani pomiarów.
+
+## Ponowna kontrola laboratorium materiałów (2026-12-04)
+
+Przeczytałem ponownie dokumentację, stronę i kod laboratorium oraz MatKit i podmianę materiałów sceny. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+42. **Uszkodzone zapisane ustawienie kształtu może przerwać uruchomienie laboratorium** — [odczyt ustawień](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js), [budowanie brył](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js). `gameLab.materials.v1` jest parsowane, a jego pola bez walidacji scalane ze stanem domyślnym. Przy starcie `buildShapes()` wywołuje `GEOS[k]()` dla zapisanego `L.shape`; wartość spoza listy (np. `"unknown"` lub `null`) daje `TypeError` i przerywa inicjalizację laboratorium. Dokumentacja wskazuje obsługiwane kształty: sphere, box, plate, cylinder, knot oraz all. **Zapobieganie:** przed użyciem ustawień sprawdzać obiekt i pola względem jawnego schematu; dla `shape` wymagać jednej z dozwolonych wartości i w razie błędnego zapisu wrócić do bezpiecznych domyślnych ustawień. Analogicznie zwalidować zapisane `light`, `res` i liczby kątów przed przekazaniem ich do sceny.
+
+**Zakres:** sprawdziłem wyłącznie statyczny przepływ ustawień od `localStorage` do inicjalizacji; nie odtwarzałem wadliwego wpisu w przeglądarce.
