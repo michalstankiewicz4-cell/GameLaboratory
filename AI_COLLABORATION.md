@@ -1425,6 +1425,10 @@ To nie jest błąd, który może wystąpić u użytkownika.
 
 Przegląd statyczny aktualnego `main`; kodu aplikacji nie zmieniałem i nie uruchamiałem dodatkowych testów. Wcześniejszy przebieg CI dla commita `2204fef6924bae5088fce12b98aee7347c0b2a55` zakończył się powodzeniem; nie weryfikuje to opisanych niżej przypadków brzegowych.
 
+### Zgodność z zasadą „wszystko w JavaScript”
+
+**Rozbieżność z regułą projektu (nie błąd działania laboratoriów):** dokumentacja laboratorium obrazów wskazuje dwa narzędzia Pythona: `tools/img/build-quickdraw.py` i `tools/img/build-cifar.py` ([mapa dokumentacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/walkers/README.md)). Służą do przygotowania danych, a strona i trening korzystają z JavaScriptu. Właściciel określił jednak zasadę, że projekt ma być w JS. **Propozycja:** przenieść pobieranie, konwersję i składanie zbiorów do narzędzi Node.js, tak aby cały aktywny kod projektu pozostawał w JavaScript; sprawdzić, czy jedyne wyjątki w repozytorium to te dwa skrypty.
+
 ### Potwierdzone problemy
 
 1. **Niepełna walidacja układu planetarnego i nieatomowe wczytanie** — [`systems.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/systems/systems.js#L81), [`systemkit.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/envs/space/systemkit/systemkit.js#L269). `checkSystem()` sprawdza, czy `ref` ma ukośnik, ale nie czy wskazane ciało istnieje; nie sprawdza też, czy odległość księżyca jest poprawną dodatnią liczbą. `load()` zapisuje nowy układ do stanu przed `rebuild()`, a `rebuild()` usuwa uchwyt poprzedniego układu przed budową nowego. Nieznane ciało może więc przerwać budowanie już po usunięciu poprzedniego układu; błędna odległość księżyca może dać nieprawidłowe położenia. **Zapobieganie:** walidować komplet pól i odwołań do ciał przed zmianą stanu, zbudować kandydata osobno i podmienić aktywny układ dopiero po powodzeniu.
