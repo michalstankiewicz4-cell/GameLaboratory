@@ -1608,3 +1608,8 @@ Przeczytałem `docs/labs/structures.md`, arkusze badawcze nabrzeży/falochronów
 ### Kontrola Skał — bez nowego potwierdzonego błędu
 
 Przeczytałem `docs/labs/rocks.md`, stronę `labs/rocks.html`, skrypt `js/labs/rocks/rocks.js`, generator i materiał `js/models/rocks/rockkit.js` oraz rozmieszczanie terenowe `js/models/rocks/rockfield.js`. Prześledziłem zapisane ustawienia, budowę pojedynczej skały i rumowiska, sprzątanie geometrii przed przebudową, walidację wywołań `RocksApi` oraz kafelkowanie skał w scenie. Geometrie wariantów pola są zwalniane przy czyszczeniu; materiały RockKit są jawnie współdzielone i pozostają w cache. Nie potwierdziłem nowego błędu w przejrzanym zakresie. Nie uruchamiałem laboratorium, doktora ani testów; nie oceniałem wizualnie geometrii i materiałów.
+
+
+### Ponowna kontrola Przedmiotów — punkt 14 nadal otwarty
+
+Przeczytałem ponownie `docs/labs/items.md`, `docs/models/junkyard.md` i `docs/behaviors/deform.md), a następnie przejrzałem stronę laboratorium oraz `js/labs/items/items.js` i moduły `js/labs/items/deform/{deform,grab,preview,rigs}.js`. W sprawdzonym kodzie `api.run(sec)` nadal wykonuje pętlę od `t = 0) do `sec` bez walidacji skończoności, limitu czasu ani anulowania. Dlatego wcześniej opisany **punkt 14 pozostaje otwarty**: `run(Infinity)` może kontynuować symulację bez końca, a bardzo duży skończony czas może zająć ją na długo. Nie dubluję go jako nowego błędu. Pozostałe sprawdzone ścieżki obejmowały odrzucanie nieaktualnych importów modeli, sprzątanie geometrii podglądu i obiektów DeformKit oraz zakończenie gestu chwytania; nie potwierdziłem tam kolejnego nowego błędu statycznego. Nie uruchamiałem sceny ani wątków.
