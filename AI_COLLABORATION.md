@@ -1440,7 +1440,7 @@ Przegląd statyczny aktualnego `main`; kodu aplikacji nie zmieniałem i nie uruc
 
 ### Walidacja wartości zadanej PID
 
-6. **Niepoprawna wartość zadana może wprowadzić NaN do regulatora** — [`mechanics.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/mechanics.js#L294), [`pid.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/mech/pid.js#L18). `MechanicsApi.pid('sv', v)` zapisuje `clamp(+v, 0, 1500)` bez sprawdzenia skończoności. Dla tekstu nienumerycznego wynik to `NaN`; regulator odejmuje tę wartość od prędkości i może przekazać `NaN` na wyjściu po włączeniu trybu automatycznego. **Zapobieganie:** przed zmianą stanu wymagać skończonej liczby (i zwrócić czytelny błąd albo pozostawić poprzednią wartość); dodać przypadek graniczny dla pustego tekstu, tekstu nienumerycznego, `NaN` i nieskończoności.
+6. **Niepoprawna wartość zadana może wprowadzić NaN do regulatora** — [`mechanics.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/mechanics.js#L294), [`pid.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/mech/pid.js#L11). `MechanicsApi.pid('sv', v)` zapisuje `clamp(+v, 0, 1500)` bez sprawdzenia skończoności. Dla tekstu nienumerycznego wynik to `NaN`; regulator odejmuje tę wartość od prędkości i może przekazać `NaN` na wyjściu po włączeniu trybu automatycznego. **Zapobieganie:** przed zmianą stanu wymagać skończonej liczby (i zwrócić czytelny błąd albo pozostawić poprzednią wartość); dodać przypadek graniczny dla pustego tekstu, tekstu nienumerycznego, `NaN` i nieskończoności.
 
 ### Uwaga o kodzie wyjścia doktora sceny
 
