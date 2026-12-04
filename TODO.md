@@ -32,9 +32,9 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   - [x] Katalog `js/core/graphics-options.js`, nowe opcje, presety z AUTO, ekran z katalogu, API (0.154.0).
   - [x] Laboratorium opcji grafiki (0.155.0): scena gry, wszystkie opcje, wydajność, pomiar kosztu, zestaw jako zasób „graphics”.
   - [x] Narzędzie: tabela opcji grafiki (0.156.0) — katalog, koszt, JSON dla UI gry, zestaw.
-  - [ ] Laboratorium pomiarów grafiki (właściciel, 2026-12-04): różne rzeczy grafiki do włączania i wyłączania, pomiary
-    zapisywane w tabelce ze statystykami, żeby je porównywać (do ustalenia: osobne laboratorium czy rozbudowa pomiaru
-    w laboratorium opcji grafiki).
+  - [ ] Pomiary w laboratorium opcji grafiki (właściciel, 2026-12-04: rozbudowa laboratorium, nie osobne): różne rzeczy
+    grafiki do włączania i wyłączania, pomiary zapisywane w tabelce ze statystykami do porównywania; specjalne sceny do
+    mierzenia konkretnych rzeczy albo mieszane, albo wczytanie własnej sceny.
 - [x] **Kamera sceny** (właściciel, 2026-12-04; 0.157.0): `env.camera: 'perspective' | 'iso' | 'top'` w edytorze i przez API;
   w Opcjach gracza wybór kamery, gdy scena pozwala (`env.cameraChoice`).
 - **Cienie** (właściciel, 2026-12-04: części A, B, C po kolei; ustawienia — Opcje → Grafika gry):
