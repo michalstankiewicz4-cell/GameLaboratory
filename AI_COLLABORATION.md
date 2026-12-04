@@ -1698,3 +1698,19 @@ Potwierdziłem, że wcześniejsze problemy publicznego API nadal występują i p
 Znalazłem też, że usuwanie nazwanego stanowiska w UI nadal ignoruje wynik `removeAsset()` i bezwarunkowo pokazuje potwierdzenie. Ten przypadek jest objęty wspólnym punktem 37 dotyczącym niepowodzeń usuwania zasobów.
 
 **Wynik:** bez nowych, odrębnych błędów do ponumerowania; dwa dawne problemy są naprawione, a cztery walidacyjne problemy API i fałszywe potwierdzenie usunięcia pozostają otwarte. Nie zmieniałem kodu aplikacji.
+
+
+## Ponowna kontrola laboratorium materiałów budowlanych (2026-12-04)
+
+Przeczytałem ponownie `docs/labs/building-materials.md`, skrypt laboratorium, BuildKit, warstwę wykończenia oraz zachowanie placu budowy. To analiza statyczna; nie uruchamiałem laboratorium ani testów.
+
+Trzy uwagi z pierwszego przeglądu:
+- **Punkt 1 — walidacja `BuildingApi.brick()`: naprawione.** API sprawdza teraz całkowite współrzędne, normalizuje format/obrót/rodzaj cegły i przechodzi przez wspólne `B.validate()` przed wstawieniem, więc sprawdza też zajętość, podparcie i kolizje.
+- **Punkt 2 — zwalnianie zasobów wykończenia: naprawione.** `createFinish()` udostępnia `dispose()`; wzrost lica zwalnia poprzednią warstwę, a `clearFinish()` zwalnia geometrię, materiał i tekstury.
+- **Punkt 3 — przerwany gest: naprawione.** Laboratorium używa `onGestureEnd()` i czyści klawisze po utracie fokusu.
+
+Pozostają otwarte dwa problemy opisane wcześniej:
+- **Punkt 7 — niepoprawny zapis muru może wyczyścić aktualną pracę.** `loadMasonry()` najpierw wywołuje `B.clear()` i `site.clearFinish()`, a dopiero później przekazuje `a.els` do `placeElements()`. Funkcja traktuje nie-tablicę jak pustą listę i może zwrócić zero po wyczyszczeniu stanowiska.
+- **Punkt 37 — usuwanie zasobu ignoruje niepowodzenie zapisu.** Handler `delMasonry` nie sprawdza wyniku `removeAsset()` i mimo to odświeża listę oraz pokazuje komunikat usunięcia.
+
+**Wynik:** potwierdziłem naprawę trzech wcześniejszych uwag; dwa opisane problemy pozostają. Nie znalazłem nowego, odrębnego błędu do dodania. Nie zmieniałem kodu aplikacji.
