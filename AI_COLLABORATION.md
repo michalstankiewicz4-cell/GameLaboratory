@@ -1637,3 +1637,8 @@ Przeczytałem ponownie `docs/labs/city.md`, `docs/models/city.md`, `docs/behavio
 - **Punkt 25:** globalne mapy `bakes` i `partCache` nadal nie mają limitu. `clearBakes()` czyści je jawnie w laboratorium, ale tworzenie i usuwanie prefabrykatów nie zwalnia wpisów cache; `buildBuilding().dispose()` zwalnia tylko lokalne geometrie i materiały.
 
 Nie znalazłem w tych ścieżkach zmiany, która zamykałaby te punkty, więc oznaczam je jako nadal otwarte i nie dodaję duplikatów. Nie uruchamiałem generatora, budynków ani symulacji zniszczeń.
+
+
+### Ponowna kontrola Budynków/BaseKit — luka dokumentacji nadal otwarta
+
+Ponownie sprawdziłem stronę `labs/buildings.html`, jej skrypt `js/labs/buildings/buildings.js` i kit `js/models/base/basekit.js`. Dedykowane `docs/labs/buildings.md` oraz `docs/models/base.md` nadal nie istnieją (GitHub zwraca 404); opis w HTML odsyła do dokumentacji Surface, która nie opisuje pełnego kontraktu BaseKit. Wcześniejsza **luka dokumentacji BaseKit pozostaje otwarta**. W samym cyklu zmiany modułu `load()` zwalnia poprzedni moduł przez `BaseKit.disposeModule()`; ta metoda odłącza grupę i zwalnia geometrię, klonowane materiały, hologram i materiał pierścienia. Nie potwierdziłem nowego błędu działania w tych ścieżkach. To przegląd statyczny; nie uruchamiałem podglądu ani animacji budowy.
