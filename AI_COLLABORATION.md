@@ -1438,10 +1438,14 @@ Przegląd statyczny aktualnego `main`; kodu aplikacji nie zmieniałem i nie uruc
 
 5. **Niepoprawny zapis maszyny może wyczyścić stanowisko** — [`workshop.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/workshop/workshop.js#L211). `loadAs()` przekazuje zasób do `load()`, która najpierw wywołuje `clear(false)`, a dopiero potem iteruje po częściach i odwołaniach. Nie ma walidacji schematu ani budowy tymczasowej; np. część bez tablicy `pos` może spowodować wyjątek w `fromArray()` już po usunięciu poprzedniej maszyny. **Zapobieganie:** sprawdzać typy, kompletność i zakresy części, pozycji, obrotów, połączeń oraz identyfikatorów przed zmianą stanu; zbudować nowy układ osobno i podmienić aktywny dopiero po powodzeniu.
 
+### Walidacja wartości zadanej PID
+
+6. **Niepoprawna wartość zadana może wprowadzić NaN do regulatora** — [`mechanics.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/mechanics.js#L294), [`pid.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/mech/pid.js#L18). `MechanicsApi.pid('sv', v)` zapisuje `clamp(+v, 0, 1500)` bez sprawdzenia skończoności. Dla tekstu nienumerycznego wynik to `NaN`; regulator odejmuje tę wartość od prędkości i może przekazać `NaN` na wyjściu po włączeniu trybu automatycznego. **Zapobieganie:** przed zmianą stanu wymagać skończonej liczby (i zwrócić czytelny błąd albo pozostawić poprzednią wartość); dodać przypadek graniczny dla pustego tekstu, tekstu nienumerycznego, `NaN` i nieskończoności.
+
 ### Uwaga o kodzie wyjścia doktora sceny
 
 [`doctor.mjs --scene`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/doctor.mjs#L58) wypisuje wykryte kolizje modeli, lecz kod zakończenia zależy tylko od błędów strony. Samo ostrzeżenie o kolizji kończy się kodem `0`. Doktor modeli klasyfikuje `clash` jako ostrzeżenie, więc może to być zamierzona semantyka. Warto ustalić, czy ostrzeżenia mają pozostać informacyjne, czy tryb powinien oferować wariant ścisły z kodem niezerowym.
 
 ### Zakres i częstość
 
-W tym przebiegu powtarzają się dwie rodziny: ukrywanie niepowodzeń API (3 laboratoria) i brak gwarantowanego przywrócenia ustawień pomiarowych (3 laboratoria). Walidacja zasobów dotyczy co najmniej trzech konkretnych ścieżek (jaskinie, układy i Warsztat mechaniki). Uwaga o kodzie wyjścia dotyczy jednego trybu doktora i wymaga decyzji o semantyce ostrzeżeń. Są to liczby miejsc zauważonych w tym przeglądzie, a nie statystyka historycznych awarii.
+W tym przebiegu powtarzają się dwie rodziny: ukrywanie niepowodzeń API (3 laboratoria) i brak gwarantowanego przywrócenia ustawień pomiarowych (3 laboratoria). Walidacja zasobów dotyczy co najmniej trzech konkretnych ścieżek (jaskinie, układy i Warsztat mechaniki). Niepoprawny argument API PID wystąpił w jednym miejscu; uwaga o kodzie wyjścia dotyczy jednego trybu doktora i wymaga decyzji o semantyce ostrzeżeń. Są to liczby miejsc zauważonych w tym przeglądzie, a nie statystyka historycznych awarii.
