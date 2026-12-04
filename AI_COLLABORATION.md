@@ -39,7 +39,7 @@ Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do dane
 | Walidacja wejścia, importu, zapisu stanu i API | 23 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
 | Geometria, materiały i inne zasoby renderera | 23 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
 | Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 20 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
-| Zapis zgłasza sukces mimo niepowodzenia | 14 | Wynik `saveAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
+| Zapis zgłasza sukces mimo niepowodzenia | 15 | Wynik `saveAsset()`/`removeAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
 | Rozjazd dokumentacji, raportu lub zakresu narzędzia | 8 | Opis, licznik albo lista kontroli nie odpowiada faktycznemu zakresowi |
 
 To kategoryzacja po treści punktów; grupy nakładają się. Przykładowo brak obsługi anulowania gestu w kilku stronach to wiele miejsc do naprawy, ale jeden powtarzalny rodzaj błędu. Statystykę warto prowadzić oddzielnie dla **liczby wystąpień**, **liczby różnych reguł** i **liczby laboratoriów, których dotyczyły**.
@@ -1643,3 +1643,10 @@ Nie znalazłem w tych ścieżkach zmiany, która zamykałaby te punkty, więc oz
 ### Ponowna kontrola Budynków/BaseKit — luka dokumentacji nadal otwarta
 
 Ponownie sprawdziłem stronę `labs/buildings.html`, jej skrypt `js/labs/buildings/buildings.js` i kit `js/models/base/basekit.js`. Dedykowane `docs/labs/buildings.md` oraz `docs/models/base.md` nadal nie istnieją (GitHub zwraca 404); opis w HTML odsyła do dokumentacji Surface, która nie opisuje pełnego kontraktu BaseKit. Wcześniejsza **luka dokumentacji BaseKit pozostaje otwarta**. W samym cyklu zmiany modułu `load()` zwalnia poprzedni moduł przez `BaseKit.disposeModule()`; ta metoda odłącza grupę i zwalnia geometrię, klonowane materiały, hologram i materiał pierścienia. Nie potwierdziłem nowego błędu działania w tych ścieżkach. To przegląd statyczny; nie uruchamiałem podglądu ani animacji budowy.
+
+
+### Usunięcie profilu filtrów może zgłosić sukces mimo odmowy zapisu
+
+37. **Usunięcie profilu nie sprawdza wyniku zapisu** — [obsługa profilu w filtrach](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/filters/filters.js) i [wspólne zasoby](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js). Przycisk usuwania wywołuje removeAsset(), odświeża listę i zawsze pokazuje komunikat o usunięciu. Tymczasem removeAsset() ignoruje wynik writeAll(), który zwraca false, gdy localStorage odmówi zapisu. W takiej sytuacji profil pozostaje zapisany, a komunikat UI nie odpowiada stanowi. **Zapobieganie:** niech removeAsset() zwraca jednoznaczny wynik sukcesu, tak jak saveAsset(); wywołujący powinien pokazać potwierdzenie dopiero po powodzeniu i zachować/odświeżyć wybór zgodnie z rzeczywistym stanem.
+
+**Kontrola Laboratorium filtrów:** ponownie przeczytałem docs/labs/filters.md; sprawdziłem labs/filters.html, js/labs/filters/filters.js, sceny ship/rig/train, LookPipeline, wspólny stage, dispose.js oraz kontrakt zapisu w js/scene/assets.js. W istniejącym przeglądzie filtrów odnotowano już problem pomiaru kosztu, który może mieszać konfiguracje. W tym sprawdzeniu potwierdziłem dodatkowo nowy problem obsługi nieudanego usuwania profilu. Przegląd statyczny; bez uruchamiania laboratorium i bez testów.
