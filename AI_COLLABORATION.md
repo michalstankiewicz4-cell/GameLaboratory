@@ -1685,3 +1685,16 @@ Przeczytałem ponownie dokumentację, stronę i kod laboratorium oraz MatKit i p
 42. **Uszkodzone zapisane ustawienie kształtu może przerwać uruchomienie laboratorium** — [odczyt ustawień](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js), [budowanie brył](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/materials/materials.js). `gameLab.materials.v1` jest parsowane, a jego pola bez walidacji scalane ze stanem domyślnym. Przy starcie `buildShapes()` wywołuje `GEOS[k]()` dla zapisanego `L.shape`; wartość spoza listy (np. `"unknown"` lub `null`) daje `TypeError` i przerywa inicjalizację laboratorium. Dokumentacja wskazuje obsługiwane kształty: sphere, box, plate, cylinder, knot oraz all. **Zapobieganie:** przed użyciem ustawień sprawdzać obiekt i pola względem jawnego schematu; dla `shape` wymagać jednej z dozwolonych wartości i w razie błędnego zapisu wrócić do bezpiecznych domyślnych ustawień. Analogicznie zwalidować zapisane `light`, `res` i liczby kątów przed przekazaniem ich do sceny.
 
 **Zakres:** sprawdziłem wyłącznie statyczny przepływ ustawień od `localStorage` do inicjalizacji; nie odtwarzałem wadliwego wpisu w przeglądarce.
+
+
+## Ponowna kontrola laboratorium chemii (2026-12-04)
+
+Przeczytałem ponownie `docs/labs/chemistry.md`, `js/labs/chemistry/chemistry.js` i walidator stanowiska `js/scene/chemistry.js`. To analiza statyczna; nie uruchamiałem symulacji ani testów.
+
+Dwie uwagi z pierwszego przeglądu są już nieaktualne i uznaję je za naprawione: `restore()` przepuszcza zapisy przez `cleanBench()`, który normalizuje i ogranicza dane stanowiska przed odtworzeniem, a gest kamery kończy się przez `onGestureEnd()` i klawisze są czyszczone przez `onFocusLoss()`.
+
+Potwierdziłem, że wcześniejsze problemy publicznego API nadal występują i pozostają opisane w punktach 8, 9, 10 i 12: `ChemApi.wait()` nie ogranicza liczby kroków ani nie sprawdza `sec/dt`; `speed()` zapisuje dowolną wartość; `fill()` nie sprawdza skończoności objętości (więc `Infinity` przechodzi warunek `+ml > 0`); `reagent()` zwraca `true` nawet wtedy, gdy `addReagent()` nie wykona operacji. Te luki są istotne, bo API jest przeznaczone dla AI i może być wywoływane poza kontrolkami UI.
+
+Znalazłem też, że usuwanie nazwanego stanowiska w UI nadal ignoruje wynik `removeAsset()` i bezwarunkowo pokazuje potwierdzenie. Ten przypadek jest objęty wspólnym punktem 37 dotyczącym niepowodzeń usuwania zasobów.
+
+**Wynik:** bez nowych, odrębnych błędów do ponumerowania; dwa dawne problemy są naprawione, a cztery walidacyjne problemy API i fałszywe potwierdzenie usunięcia pozostają otwarte. Nie zmieniałem kodu aplikacji.
