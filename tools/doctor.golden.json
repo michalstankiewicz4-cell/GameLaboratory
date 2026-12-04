@@ -3735,6 +3735,21 @@
    "triangles": 500
   }
  },
+ "plants/baobab": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    21.92,
+    20.78,
+    19.7
+   ],
+   "triangles": 2184
+  }
+ },
  "plants/birch": {
   "counts": {
    "seethrough": 1
@@ -3791,6 +3806,21 @@
     1.75
    ],
    "triangles": 432
+  }
+ },
+ "plants/dwarfbirch": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    1.53,
+    0.94,
+    1.49
+   ],
+   "triangles": 624
   }
  },
  "plants/fern": {
@@ -3860,6 +3890,21 @@
     3.16
    ],
    "triangles": 204
+  }
+ },
+ "plants/larch": {
+  "counts": {
+   "seethrough": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    14.49,
+    25.39,
+    13.82
+   ],
+   "triangles": 2422
   }
  },
  "plants/mugo": {
@@ -3935,6 +3980,19 @@
    "triangles": 1840
   }
  },
+ "plants/reed": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    2.31,
+    2.92,
+    2.33
+   ],
+   "triangles": 56
+  }
+ },
  "plants/saguaro": {
   "counts": {
    "seethrough": 1
@@ -3989,6 +4047,19 @@
     12.59
    ],
    "triangles": 10144
+  }
+ },
+ "plants/stipa": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.52,
+    0.55,
+    0.55
+   ],
+   "triangles": 16
   }
  },
  "plants/thornbush": {

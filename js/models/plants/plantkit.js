@@ -40,6 +40,14 @@ Object.assign(SPECIES, {
   saguaro: { name: 'Saguaro', latin: 'Carnegiea gigantea', kind: 'cactus', height: [4, 12], biomes: ['desert'], leaf: 'saguaro', bark: 'saguaro', note: 'A columnar cactus, ribbed and lined with spines; the first arms grow out and turn upwards after 75–100 years (some never grow any); white, waxy flowers at the tips from April to June.' },
   opuntia: { name: 'Prickly pear', latin: 'Opuntia sp.', kind: 'cactus', height: [0.8, 2.2], biomes: ['desert'], leaf: 'opuntia', bark: 'opuntia', note: 'A cactus of flat oval pads, one growing from the edge of another, dotted with areoles of spines; yellow flowers and red fruit on the pad rims.' },
 });
+// rośliny nowych biomów (0.150.0): tajga i góry, tundra i mokradła, step, sawanna
+Object.assign(SPECIES, {
+  larch: { name: 'Siberian larch', latin: 'Larix sibirica', kind: 'conifer', deciduous: true, height: [20, 40], biomes: ['taiga', 'alpine'], leaf: 'larch', bark: 'larch', note: 'A deciduous conifer: a narrow, airy conical crown of level branches turning up at the tips, soft light green needles in rosettes on short shoots, golden in autumn before they fall; red-brown, deeply furrowed bark.' },
+  dwarfbirch: { name: 'Dwarf birch', latin: 'Betula nana', kind: 'dwarf', deciduous: true, height: [0.3, 1], biomes: ['tundra', 'wetland'], leaf: 'dwarfbirch', bark: 'dwarfbirch', note: 'A low, spreading shrub of thin red-brown stems with small round, scalloped, glossy leaves; bright red and orange in autumn. Tundra, bogs and moorland.' },
+  stipa: { name: 'Feather grass', latin: 'Stipa pennata', kind: 'grass', height: [0.4, 1], biomes: ['steppe'], leaf: 'stipa', bark: null, note: 'A tussock of narrow rolled grey-green leaves; in early summer long feathery, silvery awns (25–40 cm) wave over it — the silver of the steppe in the wind.' },
+  baobab: { name: 'Baobab', latin: 'Adansonia digitata', kind: 'broadleaf', deciduous: true, height: [8, 25], biomes: ['savanna'], leaf: 'baobab', bark: 'baobab', note: 'A massive, bottle-shaped trunk (often 5–10 m across) of smooth grey bark, with a sparse crown of thick, crooked branches like roots; palmate leaves of 5–7 leaflets, bare most of the dry season.' },
+  reed: { name: 'Common reed', latin: 'Phragmites australis', kind: 'grass', deciduous: true, height: [1.5, 4], biomes: ['wetland'], leaf: 'reed', bark: null, note: 'Dense stands of tall hollow stems with long, flat, grey-green leaves, topped by a purplish-brown, silky plume; straw-coloured in autumn and winter. Shores, marshes and fens.' },
+});
 export const SPECIES_IDS = Object.keys(SPECIES);
 
 /* ---------------- canvas textures ---------------- */
@@ -228,9 +236,73 @@ const LEAF_DRAW = {
       }
     }
   },
+  larch(g, W, H, r) {                                                   // a twig with short shoots: rosettes of soft, light green needles
+    for (let k = 0; k < 6; k++) {
+      const x0 = W * (0.14 + 0.145 * k + (r() - 0.5) * 0.05), sway = (r() - 0.5) * 70;
+      stroke(g, x0, H * 0.98, x0 + sway, H * 0.04, 3, '#5a3a26');
+      for (let i = 0; i < 18; i++) {
+        const t = 0.06 + i / 18 * 0.9, x = x0 + sway * t + (r() - 0.5) * 30, y = H * (0.98 - t * 0.94);
+        g.fillStyle = '#4a3020'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+        for (let q = 0; q < 34; q++) { const a = r() * 6.28, L = 14 + r() * 16; stroke(g, x, y, x + Math.cos(a) * L, y + Math.sin(a) * L * 0.8, 2.4, hsl(88 + r() * 22, 42 + r() * 18, 34 + r() * 16)); }
+      }
+    }
+  },
+  dwarfbirch(g, W, H, r) {                                              // thin red-brown twigs, small round scalloped glossy leaves
+    for (let k = 0; k < 30; k++) { const x = W * (0.1 + r() * 0.8), y = H * (0.1 + r() * 0.8), a = r() * 6.28; stroke(g, x, y, x + Math.cos(a) * 50, y + Math.sin(a) * 50, 2, '#5c2e22'); }
+    for (let i = 0; i < 620; i++) {
+      const x = W * (0.06 + r() * 0.88), y = H * (0.06 + r() * 0.88), dx = W / 2 - x, dy = H / 2 - y; if (dx * dx + dy * dy > (W * 0.46) ** 2) continue;
+      const L = 7 + r() * 4; g.fillStyle = hsl(95 + r() * 25, 38 + r() * 18, 18 + r() * 14);
+      g.beginPath(); for (let a = 0; a <= 6.3; a += 0.4) { const rr = L * (0.92 + 0.12 * (Math.round(a * 2.5) % 2)); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill();
+      g.fillStyle = 'rgba(255,255,240,0.18)'; g.beginPath(); g.arc(x - L * 0.3, y - L * 0.3, L * 0.3, 0, 7); g.fill();   // the glossy surface
+    }
+  },
+  stipa(g, W, H, r) {                                                   // a tussock: narrow grey-green blades below, long feathery silvery awns arching over
+    for (let i = 0; i < 160; i++) {
+      const a = -Math.PI / 2 + (r() - 0.5) * 1.4, L = H * (0.25 + r() * 0.2), x0 = W / 2 + (r() - 0.5) * W * 0.16;
+      stroke(g, x0, H, x0 + Math.cos(a) * L, H + Math.sin(a) * L, 2.6, hsl(70 + r() * 25, 18 + r() * 12, 34 + r() * 14));
+    }
+    for (let k = 0; k < 34; k++) {
+      const x0 = W / 2 + (r() - 0.5) * W * 0.12, side = r() < 0.5 ? -1 : 1, lean = side * (0.2 + r() * 0.9), L = H * (0.62 + r() * 0.34);
+      let x = x0, y = H * 0.82, a = -Math.PI / 2 + lean * 0.35;
+      stroke(g, x0, H, x, y, 2, hsl(60, 20, 40));
+      for (let s = 0; s < 40; s++) {
+        a += lean * 0.018; const nx = x + Math.cos(a) * L / 40, ny = y + Math.sin(a) * L / 40;
+        if (nx < 4 || nx > W - 4 || ny < 4) break;
+        const hw = 3 + 9 * Math.sin(Math.min(1, s / 34) * Math.PI);   // the feathery plume: fine silky hairs on both sides of the awn
+        for (const q of [-1, 1]) stroke(g, nx, ny, nx + Math.cos(a + q * 1.3) * hw, ny + Math.sin(a + q * 1.3) * hw, 1.1, `rgba(${228 + r() * 20},${226 + r() * 20},${214 + r() * 20},0.55)`);
+        stroke(g, x, y, nx, ny, 1.2, 'rgba(210,205,180,0.9)'); x = nx; y = ny;
+      }
+    }
+  },
+  baobab(g, W, H, r) {                                                  // palmate leaves: 5–7 leaflets from one point
+    for (let k = 0; k < 16; k++) { const x = W * (0.12 + r() * 0.76), y = H * (0.12 + r() * 0.76), a = r() * 6.28; stroke(g, x, y, x + Math.cos(a) * 46, y + Math.sin(a) * 46, 2.6, '#6e5a4a'); }
+    for (let i = 0; i < 70; i++) {
+      const x = W * (0.1 + r() * 0.8), y = H * (0.1 + r() * 0.8), dx = W / 2 - x, dy = H / 2 - y; if (dx * dx + dy * dy > (W * 0.44) ** 2) continue;
+      const n = 5 + Math.floor(r() * 3), rot = r() * 6.28, L = 18 + r() * 10;
+      for (let q = 0; q < n; q++) {
+        const a = rot + (q - (n - 1) / 2) * 0.55; g.save(); g.translate(x + Math.cos(a) * L * 0.55, y + Math.sin(a) * L * 0.55); g.rotate(a + Math.PI / 2);
+        g.fillStyle = hsl(85 + r() * 20, 36 + r() * 16, 22 + r() * 14); g.beginPath(); g.ellipse(0, 0, L * 0.18, L * 0.55, 0, 0, 7); g.fill(); g.restore();
+      }
+    }
+  },
+  reed(g, W, H, r) {                                                    // a few stems: long flat leaves angled out, a silky purplish-brown plume on top
+    for (let k = 0; k < 5; k++) {
+      const x0 = W * (0.14 + 0.18 * k + (r() - 0.5) * 0.06), lean = (r() - 0.5) * 50, top = H * (0.03 + r() * 0.12), px = (t) => x0 + lean * t * t;
+      stroke(g, x0, H, px(1), top + H * 0.2, 4, hsl(65 + r() * 15, 28, 46));
+      for (let j = 0; j < 7; j++) {
+        const t = 0.18 + j * 0.1, y = H - (H - top) * t, side = j % 2 ? 1 : -1, L = 90 + r() * 70, a = -Math.PI / 2 + side * (0.5 + r() * 0.5), col = hsl(80 + r() * 25, 22 + r() * 12, 36 + r() * 12);
+        g.strokeStyle = col; g.lineCap = 'round'; g.lineWidth = 9 + r() * 4; g.beginPath(); g.moveTo(px(t), y);
+        g.quadraticCurveTo(px(t) + Math.cos(a) * L * 0.6, y + Math.sin(a) * L * 0.6, px(t) + Math.cos(a) * L + side * 30, y + Math.sin(a) * L * 0.5 + 40); g.stroke();
+      }
+      for (let i = 0; i < 140; i++) {                                   // the panicle: fine branches with silky spikelets, nodding
+        const t = r(), y = top + H * 0.2 * t, x = px(1) + (r() - 0.5) * 34 * Math.sin(t * Math.PI) + lean * 0.15 * (1 - t);
+        stroke(g, px(1), y + 6, x, y, 1.6, hsl(10 + r() * 25, 22 + r() * 18, 30 + r() * 18, 0.85));
+      }
+    }
+  },
 };
-const LEAF_SIZE = { frond: [512, 1024], fern: [512, 1024], spinifex: [512, 512] };
-const LEAF_OWN_OUTLINE = new Set(['frond', 'fern', 'spinifex', 'opuntia', 'saguaro']);   // drawn with their own outline: no round cut
+const LEAF_SIZE = { frond: [512, 1024], fern: [512, 1024], spinifex: [512, 512], stipa: [512, 1024], reed: [512, 1024] };
+const LEAF_OWN_OUTLINE = new Set(['frond', 'fern', 'spinifex', 'opuntia', 'saguaro', 'stipa', 'reed']);   // drawn with their own outline: no round cut
 const _leafTex = {};
 export function leafTexture(kind) {
   if (_leafTex[kind]) return _leafTex[kind];
@@ -267,6 +339,9 @@ const BARK_DRAW = {
   thornbush: { base: [118, 110, 98], shreds: true, contrast: 0.35 },
   saguaro: { base: [70, 100, 58], ribs: 16, contrast: 0.35 },
   opuntia: { base: [74, 108, 56], contrast: 0.2 },
+  larch: { base: [96, 56, 40], furrows: true, plates: true, contrast: 0.55 },
+  dwarfbirch: { base: [92, 50, 40], lenticels: true, contrast: 0.25 },
+  baobab: { base: [148, 132, 120], furrows: true, contrast: 0.22 },
 };
 const _barkTex = {};
 export function barkTexture(kind) {
@@ -578,6 +653,72 @@ const GROW = {
     for (const t of tips) for (let q = 0; q < 2; q++) card(leaf, t.clone().add(V(0, -0.05, 0)), V(0, 1, 0), dirAt(q * 1.57 + r(), 0), 0.45, 0.25, V(0, 1, 0), [0.004 * H, 0.2, r()]);
     return { bark, leaf, H, R: 1.8, crown: crownC };
   },
+  larch(r, H, d) {                                                      // a narrow, airy cone: level branches in a loose spiral, upturned tips, sprays of short shoots
+    const bark = new Geo(), leaf = new Geo(), R0 = H * 0.016, lean = V((r() - 0.5) * 0.03, 1, (r() - 0.5) * 0.03).normalize(), crownC = V(0, H * 0.55, 0);
+    const trunk = []; for (let i = 0; i <= 10; i++) trunk.push(lean.clone().multiplyScalar(H * i / 10));
+    tube(bark, trunk, trunk.map((_, i) => R0 * (1 - i / 10) + 0.02), Math.max(5, Math.round(9 * d)), (t) => [swayAt(t * H, H), 0, r()]);
+    const cb = H * (0.18 + r() * 0.12), step = 0.42 / Math.max(0.6, d); let rot = r() * 6;
+    for (let y = cb; y < H - 0.5; y += step * (0.7 + r() * 0.6)) {
+      const rel = (y - cb) / (H - cb), L = Math.min(5.5, (H - y) * 0.3 + 0.5) * (0.75 + r() * 0.5);
+      rot += 2.4;                                                       // a loose spiral, not whorls
+      const yaw = rot + (r() - 0.5) * 0.5, d0 = dirAt(yaw, -0.18 + rel * 0.45 + (r() - 0.5) * 0.2), p0 = lean.clone().multiplyScalar(y);
+      const pts = limb(p0, d0, L, 4, V(0, 1, 0), 0.12), w = (t) => [swayAt(y, H, t * L), 0, r()];
+      if (d >= 0.75 || L > 1.6) tube(bark, pts, pts.map((_, i) => 0.055 * (1 - i / pts.length) * (0.5 + 0.5 * (1 - rel)) + 0.01), 3, w);
+      // sprays along the outer three quarters: one along the branch, one crossing it (the crown stays see-through)
+      const sp = Math.max(0.4, 0.5 / Math.max(0.6, d));
+      for (let s = L * 0.2; s < L; s += sp) {
+        const i0 = Math.min(pts.length - 2, Math.floor(s / L * (pts.length - 1))), c = pts[i0].clone().lerp(pts[i0 + 1], s / L * (pts.length - 1) - i0), side = perp(d0), size = 1.5 + 0.9 * (1 - rel);
+        const nrm = c.clone().sub(crownC).add(V(0, 1, 0)).normalize(), wd = [swayAt(c.y, H, s), 1, r()];
+        card(leaf, c.clone().addScaledVector(d0, -size * 0.35), d0, side, size, size * 1.1, nrm, wd);
+        card(leaf, c.clone().addScaledVector(d0, -size * 0.35), d0, d0.clone().cross(side).normalize(), size * 0.8, size * 1.1, nrm, wd);
+      }
+    }
+    for (let k = 0; k < 3; k++) card(leaf, lean.clone().multiplyScalar(H - 1.2), V(0, 1, 0), dirAt(k * 2.1, 0), 0.7, 1.4, V(0, 1, 0), [swayAt(H, H), 1, r()]);
+    return { bark, leaf, H, R: H * 0.17, crown: crownC };
+  },
+  // a low, spreading shrub of thin stems lying out from the base, small leaf tufts along them
+  dwarfbirch(r, H, d) { return stemShrub(r, H, d, { stems: [8, 16], spread: 0.95, arch: 0.3, tuft: [0.28, 0.2], fill: 1.4, rad: 0.008, wide: 1.6 }); },
+  stipa(r, H, d) {                                                      // a tussock: crossed cards bending from the base, the awns swing in the wind
+    const leaf = new Geo(), n = Math.round(6 * Math.min(1.3, d)) + 2, crownC = V(0, H * 0.5, 0);
+    for (let k = 0; k < n; k++) {
+      const yaw = k / n * Math.PI + (r() - 0.5) * 0.4, side = dirAt(yaw, 0), ax = V(0, 1, 0).addScaledVector(side.clone().cross(V(0, 1, 0)), (r() - 0.5) * 0.3).normalize();
+      bendCard(leaf, V((r() - 0.5) * 0.06, 0, (r() - 0.5) * 0.06), ax, side, H * 0.9, H, V(side.z, 0.8, -side.x).normalize(), [0, 0.1, r()], [0.07 * H, 0.9, r()]);
+    }
+    return { bark: new Geo(), leaf, H, R: H * 0.5, crown: crownC };
+  },
+  baobab(r, H, d) {                                                     // a bottle trunk and a sparse crown of thick crooked branches like roots
+    const bark = new Geo(), leaf = new Geo(), R0 = 0.35 + H * 0.085, split = H * (0.42 + r() * 0.15), crownC = V(0, H * 0.82, 0);
+    const lean = V((r() - 0.5) * 0.1, 1, (r() - 0.5) * 0.1).normalize(), trunk = [], rads = [];
+    for (let i = 0; i <= 8; i++) { const t = i / 8; trunk.push(lean.clone().multiplyScalar(split * t)); rads.push(R0 * (i === 0 ? 1.12 : 1 + 0.06 * Math.sin(t * Math.PI * 0.9) - 0.42 * Math.pow(t, 2.2))); }
+    tube(bark, trunk, rads, Math.max(10, Math.round(18 * d)), (t) => [swayAt(t * split, H) * 0.2, 0, r()], 1.4, 2.4);
+    const top = trunk[8], limbs = 5 + Math.floor(r() * 4), Rt = rads[8];
+    const ends = (p, dir, L, rad, lvl) => {
+      const pts = limb(p, dir, L, 4, V(0, 1, 0), lvl ? 0.22 : 0.07);
+      tube(bark, pts, pts.map((_, i) => rad * (1 - i / 5 * 0.6)), Math.max(4, Math.round((9 - lvl * 3) * d)), (t) => [swayAt(p.y, H, t * L) * 0.4, 0, r()], 0.9, 1.8);
+      const end = pts[pts.length - 1];
+      if (lvl >= 1) {                                                   // a sparse cluster of leaves at the twig ends
+        for (let k = 0; k < Math.round(3 * Math.min(1.3, d)); k++) { const c = end.clone().add(V((r() - 0.5) * 1.6, r() * 0.9, (r() - 0.5) * 1.6)), sz = 1.6 + r() * 0.8; tuft(leaf, c, sz, c.clone().sub(crownC).add(V(0, 2, 0)).normalize(), [swayAt(c.y, H, L) * 0.5, 1, r()], r); }
+        return;
+      }
+      for (let k = 0; k < 2 + Math.floor(r() * 2); k++) { const nd = dir.clone().applyAxisAngle(V(0, 1, 0), (r() - 0.5) * 1.6); nd.y = Math.max(0.05, nd.y + 0.1 + r() * 0.25); nd.normalize(); ends(end, nd, L * (0.45 + r() * 0.2), rad * 0.45, lvl + 1); }
+    };
+    for (let k = 0; k < limbs; k++) {
+      const yaw = k / limbs * 6.28 + (r() - 0.5) * 0.5, d0 = dirAt(yaw, 0.08 + r() * 0.3), p0 = top.clone().addScaledVector(V(d0.x, 0, d0.z).normalize(), Rt * 0.5).add(V(0, -0.2, 0));
+      ends(p0, d0, H * (0.22 + r() * 0.14), Rt * (0.32 + r() * 0.12), 0);
+    }
+    return { bark, leaf, H, R: Math.max(R0 + 1, H * 0.42), crown: crownC };
+  },
+  reed(r, H, d) {                                                       // a stand: crossed cards of stems bending from the base, densest in the middle
+    const leaf = new Geo(), W = 0.4 + r() * 0.7, n = Math.round(9 * Math.min(1.3, d) * (0.6 + W)), crownC = V(0, H * 0.6, 0);
+    for (let k = 0; k < n; k++) {
+      const a = r() * 6.28, rr = W * Math.sqrt(r()), c = V(Math.sin(a) * rr, 0, Math.cos(a) * rr), yaw = r() * 6.28, h = H * (0.75 + 0.3 * r()) * (1 - 0.25 * rr / W);
+      for (let q = 0; q < 2; q++) {
+        const side = dirAt(yaw + q * 1.57, 0), ax = V((r() - 0.5) * 0.12, 1, (r() - 0.5) * 0.12).normalize();
+        bendCard(leaf, c, ax, side, h * 0.38, h, V(c.x, W, c.z).normalize(), [0, 0.1, r()], [0.05 * h, 0.7, r()]);
+      }
+    }
+    return { bark: new Geo(), leaf, H, R: W + H * 0.2, crown: crownC };
+  },
   opuntia(r, H, d) {                                                    // pads: each grows from the rim of another, in a loose fan
     const bark = new Geo(), leaf = new Geo(), crownC = V(0, H * 0.5, 0), pads = [];
     tube(bark, [V(), V(0, 0.25, 0)], [0.1, 0.08], 8, () => [0, 0, 0]);     // the woody base
@@ -600,7 +741,7 @@ const GROW = {
 function stemShrub(r, H, d, o) {
   const bark = new Geo(), leaf = new Geo(), crownC = V(0, H * 0.55, 0), n = o.stems[0] + Math.floor(r() * (o.stems[1] - o.stems[0]));
   for (let k = 0; k < n; k++) {
-    const yaw = r() * 6.28, L = H * (0.75 + r() * 0.35), pts = limb(V((r() - 0.5) * 0.2, 0, (r() - 0.5) * 0.2), dirAt(yaw, 1.5 - o.spread * (0.4 + r() * 0.8)), L, 4, V(Math.sin(yaw), -0.3, Math.cos(yaw)).normalize(), o.arch);
+    const yaw = r() * 6.28, L = H * (0.75 + r() * 0.35) * (o.wide || 1), pts = limb(V((r() - 0.5) * 0.2, 0, (r() - 0.5) * 0.2), dirAt(yaw, 1.5 - o.spread * (0.4 + r() * 0.8)), L, 4, V(Math.sin(yaw), -0.3, Math.cos(yaw)).normalize(), o.arch);
     tube(bark, pts, pts.map((_, i) => o.rad * (1 - i / 5) + 0.006), 3, (t) => [swayAt(t * L, H) * 1.5, 0, r()]);
     const nt = Math.max(1, Math.round(4 * o.fill * Math.min(1.3, d) * (L / 2.5 + 0.5)));
     for (let q = 0; q < nt; q++) {
@@ -608,7 +749,7 @@ function stemShrub(r, H, d, o) {
       tuft(leaf, c, o.tuft[0] + r() * o.tuft[1], c.clone().sub(crownC).add(V(0, H * 0.3, 0)).normalize(), [swayAt(c.y, H) * 1.5, 1, r()], r);
     }
   }
-  return { bark, leaf, H, R: H * 0.6, crown: crownC };
+  return { bark, leaf, H, R: H * 0.6 * (o.wide || 1), crown: crownC };
 }
 // a dense, rounded crown of short crooked stems (thorny shrubs), optionally on a short trunk
 function thicket(r, H, d, o) {
@@ -632,6 +773,12 @@ function mound(r, H, d, o) {
     tuft(leaf, c, H * (o.tuft[0] / 0.35) * (0.8 + r() * 0.5) * 0.5 + o.tuft[1] * r() * H, c.clone().sub(crownC).add(V(0, H, 0)).normalize(), [0.02 + 0.02 * H, 1, r()], r);
   }
   return { bark, leaf, H, R: W + 0.1, crown: crownC };
+}
+// a card whose base stays put and whose top swings: grass blades, reeds (w0 — wind at the base, w1 — at the top)
+function bendCard(G, c, ax, side, w, h, nrm, w0, w1) {
+  const b = G.count, p = (sx, t) => c.clone().addScaledVector(side, sx * w / 2).addScaledVector(ax, t * h);
+  G.vert(p(-1, 0), nrm, 0, 0, w0); G.vert(p(1, 0), nrm, 1, 0, w0); G.vert(p(-1, 1), nrm, 0, 1, w1); G.vert(p(1, 1), nrm, 1, 1, w1);
+  G.i.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
 }
 // a leafy ribbon along a curved axis, lying flat (normal up), its width by t — fern fronds; uv across 0…1, along 0…1
 function ribbon(G, pts, width, wind, uvW = 1, flat = false) {
@@ -692,6 +839,7 @@ const autumn = (r, g, b) => `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${r},
 const AUTUMN = {
   hazel: autumn(0.8, 0.66, 0.2), hawthorn: autumn(0.62, 0.3, 0.12), blackthorn: autumn(0.7, 0.55, 0.18),
   blueberry: autumn(0.72, 0.16, 0.12), fern: autumn(0.6, 0.34, 0.14),
+  larch: autumn(0.86, 0.62, 0.16), dwarfbirch: autumn(0.8, 0.24, 0.1), baobab: autumn(0.72, 0.6, 0.22), reed: autumn(0.74, 0.6, 0.36),
   birch: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.66, 0.16) * (0.7 + 0.5 * dot(diffuseColor.rgb, vec3(1.0))), smoothstep(vPhase * 0.6, vPhase * 0.6 + 0.4, uSeason));',
   oak: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.36, 0.14) * (0.7 + 0.5 * dot(diffuseColor.rgb, vec3(1.0))), smoothstep(vPhase * 0.6, vPhase * 0.6 + 0.4, uSeason));',
 };

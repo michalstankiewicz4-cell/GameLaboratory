@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.150.0 · rośliny 1.10.0 — 2026-12-04 (nowe biomy, część 2: rośliny)
+
+### Nowe
+- **Pięć roślin nowych biomów** w PlantKit: **modrzew syberyjski** (zrzucające igły drzewo iglaste: ażurowy stożek,
+  poziome gałęzie w luźnej spirali, pęczki jasnych igieł, złoty jesienią), **brzoza karłowata** (niski, rozłożysty
+  krzew, małe okrągłe karbowane liście, czerwona jesienią), **ostnica** (kępa z pierzastymi srebrzystymi ościami),
+  **baobab** (pień jak butla 2–5 m średnicy, grube gałęzie rozchodzące się prawie poziomo, rzadkie liście dłoniaste)
+  i **trzcina** (łan źdźbeł z liśćmi i fioletowobrązową wiechą, słomkowy jesienią). Karty trawy i trzciny mają
+  nieruchomą podstawę, a wierzchołki kołyszą się na wietrze.
+- **Miejsca**: modrzew w lasach tajgi (wyżej więcej) i w górach pod granicą lasu, brzoza karłowata na tundrze
+  i między kępami mokradeł, ostnica na stepie, samotne baobaby na sawannie, trzcina przy wodzie i w łanach na
+  mokradłach. Stare biomy — rośliny bez zmian (te same liczby w `lab-check`).
+- Doktor modeli: wzorzec dla nowych gatunków; `lab-check`: trzynaście gatunków i krajobrazy tajgi, tundry, stepu
+  i mokradeł z ich roślinami.
+
 ## Program 0.149.0 · ląd 1.11.0 · rośliny 1.9.0 · skały 1.2.0 — 2026-12-04 (nowe biomy, część 1)
 
 ### Nowe

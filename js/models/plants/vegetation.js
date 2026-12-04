@@ -78,31 +78,35 @@ export function scatterArea(T, x0, z0, x1, z1, { density = 1, forestSeed } = {},
       else if (r() < 0.03 && sl < 0.3) id = 'acacia';
       else if (r() < 0.012 && sl > 0.05 && sl < 0.45) id = 'saguaro';   // na kamienistych stokach
       else if (r() < 0.1 && sl < 0.35) id = pick([['saltbush', 0.35], ['creosote', 0.4], ['spinifex', 0.35], ['thornbush', 0.12], ['opuntia', 0.12]]);
-    } else if (roll < b.temperate + b.plains + b.desert + b.taiga) {    // tajga: gęsty las świerkowy z sosną, brzozy na skrajach i nad wodą, borówka w runie
-      if (rel(h) > 0.5 || sl > 0.55) { if (sl < 0.6 && r() < 0.25) id = pick([['mugo', 0.4], ['juniper', 0.4], ['heather', 0.6]]); }
+    } else if (roll < b.temperate + b.plains + b.desert + b.taiga) {    // tajga: gęsty las świerkowy z sosną i modrzewiem, brzozy na skrajach i nad wodą, borówka w runie
+      if (rel(h) > 0.5 || sl > 0.55) { if (sl < 0.6 && r() < 0.25) id = pick([['mugo', 0.4], ['juniper', 0.4], ['heather', 0.6], ['larch', rel(h) < 0.6 ? 0.3 : 0]]); }
       else if (forestN > -0.12) {
-        id = pick([['spruce', 0.65], ['pine', 0.3 + (sl > 0.3 ? 0.3 : 0)], ['birch', forestN < 0 ? 0.3 : 0.08]]);
+        id = pick([['spruce', 0.6], ['pine', 0.3 + (sl > 0.3 ? 0.3 : 0)], ['larch', 0.2 + rel(h) * 0.4], ['birch', forestN < 0 ? 0.3 : 0.08]]);
         if (r() < 0.7) under = pick([['blueberry', 0.6], ['heather', 0.25], ['fern', 0.12]]);
       } else if (dw < 80 && r() < 0.3) id = 'birch';
       else if (r() < 0.15) id = pick([['heather', 1], ['blueberry', 0.6], ['juniper', 0.4]]);
     } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra) {   // tundra: bez drzew — krzewinki i płożący jałowiec
-      if (r() < 0.16 && sl < 0.5) id = pick([['heather', 0.5], ['blueberry', 0.6], ['juniper', 0.35], ['mugo', 0.05]]);
+      if (r() < 0.2 && sl < 0.5) id = pick([['dwarfbirch', 0.8], ['heather', 0.45], ['blueberry', 0.55], ['juniper', 0.3], ['mugo', 0.05]]);
     } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine) {   // góry: las do granicy, wyżej kosodrzewina i hale, szczyty nagie
       if (rel(h) < 0.42 && sl < 0.6) {
-        if (forestN > 0.05) { id = pick([['spruce', 0.6], ['pine', 0.3]]); if (r() < 0.4) under = pick([['blueberry', 0.6], ['fern', 0.3]]); }
+        if (forestN > 0.05) { id = pick([['spruce', 0.6], ['pine', 0.3], ['larch', 0.1 + rel(h) * 0.8]]); if (r() < 0.4) under = pick([['blueberry', 0.6], ['fern', 0.3]]); }   // modrzew wyżej, pod granicą lasu
         else if (r() < 0.04) id = pick([['juniper', 0.6], ['spruce', 0.3]]);
       } else if (rel(h) < 0.64 && sl < 0.62 && r() < 0.3) id = pick([['mugo', 0.6], ['juniper', 0.3], ['heather', 0.5]]);
     } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine + b.steppe) {   // step: trawa; krzewy w jarach i nad wodą, rzadko drzewo
       if (dw < 70 && r() < 0.2) id = pick([['birch', 0.4], ['blackthorn', 0.4], ['hawthorn', 0.3]]);
       else if (sl > 0.12 && r() < 0.05) id = pick([['blackthorn', 0.5], ['hawthorn', 0.4]]);
       else if (r() < 0.004) id = 'oak';
+      else if (sl < 0.3 && r() < 0.14) id = 'stipa';                     // kępy ostnicy w trawie
     } else if (roll < b.temperate + b.plains + b.desert + b.taiga + b.tundra + b.alpine + b.steppe + b.savanna) {   // sawanna: samotne akacje, palmy przy wodzie, kolczaste krzewy
       if (dw < 90 && h < 10 && r() < 0.12) id = pick([['palm', 0.4], ['acacia', 0.6]]);
       else if (r() < 0.035 && sl < 0.35) id = 'acacia';
+      else if (r() < 0.004 && sl < 0.3) id = 'baobab';                   // samotne baobaby
       else if (r() < 0.03 && sl < 0.4) id = pick([['thornbush', 0.6], ['saltbush', 0.2]]);
-    } else if (b.wetland > 0) {                                          // mokradła: brzozy i sosny na kępach, wrzos, paprocie, borówka
-      if (forestN > 0.15 && r() < 0.6) { id = pick([['birch', 0.6], ['pine', 0.4]]); if (r() < 0.5) under = pick([['blueberry', 0.4], ['fern', 0.4], ['heather', 0.3]]); }
-      else if (r() < 0.2) id = pick([['heather', 0.5], ['fern', 0.5], ['blueberry', 0.3], ['birch', 0.1]]);
+    } else if (b.wetland > 0) {                                          // mokradła: trzcina przy wodzie i w łanach, brzozy i sosny na kępach, wrzos, brzoza karłowata
+      if (dw < 45 && r() < 0.55) id = 'reed';
+      else if (forestN < -0.1 && r() < 0.4) id = 'reed';                 // łany trzciny
+      else if (forestN > 0.15 && r() < 0.6) { id = pick([['birch', 0.6], ['pine', 0.4]]); if (r() < 0.5) under = pick([['blueberry', 0.4], ['fern', 0.4], ['heather', 0.3]]); }
+      else if (r() < 0.2) id = pick([['heather', 0.5], ['fern', 0.4], ['blueberry', 0.3], ['dwarfbirch', 0.45], ['birch', 0.1]]);
     }
     if (!id) continue;
     out.push({ id, x: px, y: h - 0.05, z: pz, yaw: r() * 6.283, s: 0.75 + r() * 0.45, v: Math.floor(r() * 3) });

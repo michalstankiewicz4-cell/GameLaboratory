@@ -42,6 +42,21 @@ heather heaths, juniper, hazel near the forest. On the plains hedges of hawthorn
 edges, bracken under the trees. In the desert creosote, saltbush, spinifex, desert thorn and prickly pear on the flats,
 saguaros on stony slopes.
 
+Plants of the new biomes (1.10.0):
+
+| Species | Height | Biomes | Habit modelled |
+|---|---|---|---|
+| Siberian larch *Larix sibirica* | 20–40 m | taiga, mountains | a deciduous conifer: a narrow, airy cone of level branches in a loose spiral (not whorls) turning up at the tips, sprays of short shoots with rosettes of soft light green needles; red-brown furrowed bark; golden in autumn |
+| Dwarf birch *Betula nana* | 0.3–1 m | tundra, wetlands | a low spreading shrub of 8–16 thin red-brown stems lying out from the base; small round, scalloped, glossy leaves; red and orange in autumn |
+| Feather grass *Stipa pennata* | 0.4–1 m | steppe | a tussock of narrow grey-green blades with long feathery silvery awns arching over it; crossed cards fixed at the base, the tops swing in the wind |
+| Baobab *Adansonia digitata* | 8–25 m | savanna | a bottle trunk (~0.35 m + 8.5 % of the height in radius: 2–5 m across), smooth grey bark with shallow folds; 5–8 thick limbs spreading almost level from the top, branching once, sparse palmate-leaf clusters at the ends; yellow in autumn |
+| Common reed *Phragmites australis* | 1.5–4 m | wetlands | a stand 0.8–2.2 m wide of crossed cards: stems with long flat leaves and a purplish-brown silky plume, the base fixed, the tops swinging; straw-coloured in autumn |
+
+**Where they grow**: larch in the taiga's forests (more of it higher up) and just above them, in the mountains' forest
+the more the closer to the tree line; dwarf birch the commonest tundra shrub and between the wetland's hummocks; tufts
+of feather grass all over the steppe's gentle ground; a lone baobab now and then on the savanna; reed within ~45 m of
+water in the wetlands and in reed beds (where the forest field is low).
+
 
 Each plant is grown from a seed (the same seed gives the same plant); *Size* scales a mature height inside the species'
 range. Triangles per plant at detail 1: roughly 0.2k (saltbush) … 10k (spruce).
@@ -87,17 +102,17 @@ A jittered grid (~7 m between candidates at 100 %) over a 2.4 km RegionKit world
 - **Plains**: copses of oak, birch and pine; lone oaks in the open; birches by the water; a little juniper.
 - **Desert**: date palm oases within ~110 m of water and below 8 m; acacias scattered sparsely on gentle ground;
   saltbush scrub.
-- **Taiga**: closed spruce forest with pine (more on slopes), birch at the edges and by the water, bilberry, heather
-  and bracken underneath; above half the relief or on steep ground only mountain pine, juniper and heather.
-- **Tundra**: no trees — dwarf shrubs (heather, bilberry), creeping juniper, rarely a mountain pine.
-- **Mountains**: spruce and pine forest up to the tree line (~42 % of the relief), mountain pine, juniper and heather
-  above it up to ~64 %, bare peaks.
-- **Steppe**: grass; birch, blackthorn and hawthorn by the water and in the gullies, a lone oak very rarely.
-- **Savanna**: lone acacias, palms and acacias by the water, thorn and saltbush scrub.
-- **Wetlands**: birch and pine on the hummocks, heather, bracken and bilberry between the pools.
-
-The new biomes use the species there are for now; their own plants (larch, dwarf birch, feather grass, baobab, reed…)
-come next.
+- **Taiga**: closed spruce forest with pine (more on slopes) and larch (more higher up), birch at the edges and by the
+  water, bilberry, heather and bracken underneath; above half the relief or on steep ground only mountain pine,
+  juniper, heather and a few larches.
+- **Tundra**: no trees — dwarf birch, dwarf shrubs (heather, bilberry), creeping juniper, rarely a mountain pine.
+- **Mountains**: spruce, pine and larch forest up to the tree line (~42 % of the relief; larch the more the higher),
+  mountain pine, juniper and heather above it up to ~64 %, bare peaks.
+- **Steppe**: feather grass tussocks; birch, blackthorn and hawthorn by the water and in the gullies, a lone oak very
+  rarely.
+- **Savanna**: lone acacias and now and then a baobab, palms and acacias by the water, thorn and saltbush scrub.
+- **Wetlands**: reed by the water and in reed beds, birch and pine on the hummocks, heather, bracken, bilberry and dwarf
+  birch between the pools.
 
 **Forest litter (1.7.0)**: the same rules give the forest cover over the whole map (`forestCover` / `forestTexture`:
 cover and the conifer share, 256 × 256): the terrain lays litter under the forests — needles under conifers, leaves
@@ -136,9 +151,12 @@ beyond, grass around the camera; light, fog and wind from the scene. For AI: `Pl
   [Pinus mugo](https://en.wikipedia.org/wiki/Pinus_mugo), [Larrea tridentata](https://en.wikipedia.org/wiki/Larrea_tridentata),
   [Lycium](https://en.wikipedia.org/wiki/Lycium), [Triodia](https://en.wikipedia.org/wiki/Triodia_(plant)),
   [Carnegiea gigantea](https://en.wikipedia.org/wiki/Saguaro), [Opuntia](https://en.wikipedia.org/wiki/Opuntia).
+- 1.10.0: [Larix sibirica](https://en.wikipedia.org/wiki/Larix_sibirica), [Betula nana](https://en.wikipedia.org/wiki/Betula_nana),
+  [Stipa pennata](https://en.wikipedia.org/wiki/Stipa_pennata), [Adansonia digitata](https://en.wikipedia.org/wiki/Adansonia_digitata),
+  [Phragmites australis](https://en.wikipedia.org/wiki/Phragmites_australis).
 
 ## Not yet
 
-Flowers and more undergrowth (reeds at the water), fallen trees and dead wood, a smooth
+Flowers and more undergrowth (reeds at the water outside the wetlands), fallen trees and dead wood, a smooth
 cross-fade between full models and impostors (now a hard switch at the distance), impostors with autumn colours
 (they keep the summer bake), plants in the Land Lab and the game, rocks (their own lab).

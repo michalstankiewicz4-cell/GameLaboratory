@@ -15,7 +15,7 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 - **Etap 5 — nowe biomy** (laboratorium lądu), w trzech częściach (właściciel, 2026-12-04):
   - [x] Część 1 (0.149.0): tajga, tundra, góry, step, sawanna, mokradła — kształt terenu, grunt, trawa, roślinność
     z dzisiejszych gatunków, skały; strefy klimatu (temperatura, wilgotność, wysokość).
-  - [ ] Część 2: nowe rośliny dla nowych biomów (modrzew, brzoza karłowata, ostnica, baobab, trzcina…) i ich miejsca.
+  - [x] Część 2 (0.150.0): nowe rośliny — modrzew syberyjski, brzoza karłowata, ostnica, baobab, trzcina — i ich miejsca.
   - [ ] Część 3: tropiki i wulkany (wolne kanały wag biomów w trzeciej teksturze).
   - Potem (z listy Battle): inne planety (zestawy nieba, wody i biomów).
 - [ ] **Rzeczy niesione wiatrem** (jak w GTA): liście, gazety, śmieci, kurz — efekt, nie obiekty gry; lista z włączaniem
