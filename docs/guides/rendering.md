@@ -115,9 +115,42 @@ z wypaloną fasadą i mapowaniem paralaksy (parallax occlusion mapping, `js/mode
 wypalane w rozdzielczości z `textureRes` (jakość tekstur), a okna świecą nocą z `NIGHT` (świat edytora ustawia je
 z pory dnia). Opis: [`../models/city.md`](../models/city.md).
 
-Reszta ustawień grafiki (rozdzielczość obrazu, wygładzanie, cienie i mapa cieni, światła dynamiczne, poświata,
+Reszta ustawień grafiki (rozdzielczość obrazu, wygładzanie, cienie — niżej, „Cienie słońca”, światła dynamiczne, poświata,
 jasność, nasycenie) — renderer i potok kamery (`applyGraphics`, `lookParams`). `refresh(scene, gfx)` poprawia to, co
 pojawiło się później (ogień, lampy, wersje dalekie modeli) — ▶ Graj woła je co 0,5 s.
+
+## Cienie słońca (0.153.0)
+
+`js/render/shadows.js` — wspólne dla sceny bazowej (`js/labs/shared/stage.js`: edytor, gra, laboratoria na scenie
+bazowej) i laboratorium roślin.
+
+- **Kaskady**: słońce to `SunLight` z Three r186 (`vendor/three/addons/lights/`) — dwie mapy cienia dopasowane do
+  widoku kamery: bliska (ostra, kilka cm na teksel przy kamerze) i daleka. `createSun()` daje słońce zgodne
+  z `DirectionalLight` w tym, czego używa kod (`position`, `target`, `shadow.mapSize`, `normalBias`): kierunek =
+  `position − target.position`; `shadow.camera.far` to **zasięg cieni od kamery** [m] (`left/right/top/bottom` nie
+  mają znaczenia). `stage.fitShadow(center, s)` ustawia zasięg na `min(zasięg jakości, max(25, 4 s))` — mały model
+  dostaje krótszy zasięg i ostrzejszą bliską kaskadę.
+- **Miękki półcień (PCSS)**: szerokość półcienia = odległość przeszkoda → punkt × 0,014 (tarcza słońca 0,53°
+  i rozpraszanie w powietrzu): cień ostry przy styku, rozmyty dalej (korona drzewa, chmura liści). Szukanie
+  przeszkód — 12 próbek, filtr — 16 (obrócone szumem na piksel), najwyżej 24 teksele. Działa na `BasicShadowMap`
+  (próbki głębi z mapy); bez miękkich cieni — `PCFShadowMap` z filtrem stałej szerokości (5 próbek). Funkcja
+  `getSunShadow` w `ShaderChunk.shadowmap_pars_fragment` podmieniona raz, przy imporcie modułu (gdy Three zmieni ten
+  fragment — ostrzeżenie w konsoli i zwykłe cienie).
+- **Bias w metrach**: 2 cm + półtora teksela danej kaskady, liczony w shaderze z macierzy kaskady (uv i głębia na
+  metr) — kaskady mają inną skalę głębi niż jedna mapa, więc `shadow.bias` laboratorium nie jest tu używany;
+  `normalBias` — metry wzdłuż normalnej, jak dotąd.
+
+| Jakość (`gfx.shadowQuality`) | Mapa na kaskadę | Zasięg |
+|---|---|---|
+| `low` | 1024 | 120 m |
+| `medium` | 2048 | 220 m |
+| `high` (domyślna, laboratoria i edytor) | 2048 | 400 m |
+| `ultra` | 4096 | 650 m |
+
+`gfx.shadowSoft` — miękki półcień (domyślnie tak). Koszt: dwie kaskady rysują rzucające cień obiekty dwa razy
+(w mapie 2 × 1); miękki cień to ~28 odczytów mapy na piksel zamiast 5 — przy słabej karcie wyłączenie miękkich cieni
+albo niższa jakość oddaje najwięcej. Laboratoria z własnym słońcem (budowle, przekształcenia, budynki, studio) mają
+jeszcze jedną mapę cienia (`DirectionalLight`).
 
 ## Efekty kosmosu w potoku kamery (0.54.0)
 

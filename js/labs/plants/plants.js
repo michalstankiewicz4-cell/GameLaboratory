@@ -8,6 +8,7 @@ import { waveSet, waterUniforms, setWaves, polarGrid, waterMaterial, LOOKS } fro
 import { heightTexture, terrainMeshes, sampleHeight, GLSL_LAND } from '../../envs/land/landkit.js';
 import { generateWorld, biomeTexture, BIOMES } from '../../envs/land/regionkit.js';
 import { SPECIES, SPECIES_IDS, growPlant, plantMaterials, windUniforms } from '../../models/plants/plantkit.js';
+import { createSun, applyShadows, SHADOW_DEFAULT } from '../../render/shadows.js';
 import { Forest, bakeImpostors, impostorMaterial, grassField, plantLight } from '../../models/plants/forestkit.js';
 import { scatterArea, forestTexture } from '../../models/plants/vegetation.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
@@ -41,11 +42,10 @@ const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 30000);
 const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
 const skyU = skyUniforms(), sky = skyDome(skyU, 15000); sky.renderOrder = -1; scene.add(sky);
 scene.fog = new THREE.FogExp2(0xc9d7e2, 0.0003);
-const hemi = new THREE.HemisphereLight(0xdfe6ec, 0x2a3a46, 0.8), sun = new THREE.DirectionalLight(0xfff0d8, 3);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 900 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+const hemi = new THREE.HemisphereLight(0xdfe6ec, 0x2a3a46, 0.8), sun = createSun(0xfff0d8, 3);   // kaskady i miękki półcień (js/render/shadows.js)
+sun.castShadow = true; sun.shadow.normalBias = 0.05;
 scene.add(hemi, sun, sun.target);
+applyShadows({ renderer, scene, sun }, SHADOW_DEFAULT);
 const wind = windUniforms(), light = plantLight();
 
 /* ---------------- specimen: one plant on a patch of ground, and its impostor beside it ---------------- */
@@ -291,7 +291,7 @@ function setMode(m) {
   spec.visible = m === 'specimen'; land.visible = m === 'landscape';
   if (m === 'specimen' && !plant) buildSpecimen();
   if (m === 'landscape' && !T) { buildLandNow(); free.pos.set(T.size * 0.45, 0, T.size * 0.45); setCam('Treetops'); }
-  sun.shadow.camera.far = 900; camButtons(); setCam(CAMS[m][0] === 'Walk' ? 'Treetops' : CAMS[m][0]);
+  sun.shadow.camera.far = m === 'specimen' ? 120 : 400; camButtons();   // zasięg cieni od kamery setCam(CAMS[m][0] === 'Walk' ? 'Treetops' : CAMS[m][0]);
   scene.fog.density = m === 'specimen' ? 0.0004 : fogBase;
 }
 $('modes').replaceChildren(...[['specimen', 'Specimen'], ['landscape', 'Landscape']].map(([m, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => setMode(m) }); b.dataset.m = m; return b; }));

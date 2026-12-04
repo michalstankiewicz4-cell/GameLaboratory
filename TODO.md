@@ -27,8 +27,14 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   i wyłączaniem zależnie od środowiska (miasto, las, pustynia).
 - [ ] **Wir pyłowy / piaskowy** (dust devil) przy tornadzie i pogodzie.
 - [ ] **Kałuże po deszczu** z odbiciami; **odbicie trąby powietrznej** (lejek i wirująca chmura) w wodzie.
-- [ ] **Cienie**: ostre i ciemne przy styku, miękkie i jaśniejsze dalej (PCSS), cień kontaktowy, jakość cieni w opcjach;
-  prześwity słońca przez korony; przeświecanie liścia pod słońce i kartki.
+- **Cienie** (właściciel, 2026-12-04: części A, B, C po kolei; ustawienia — Opcje → Grafika gry):
+  - [x] A (0.153.0): kaskady słońca (ostre przy kamerze, zasięg daleko), miękki półcień rosnący z odległością od
+    przeszkody (PCSS), jakość cieni (niska · średnia · wysoka · bardzo wysoka) i miękkie cienie w opcjach; prześwity
+    słońca przez korony — z liści w mapie cienia (wycięcia liści w kaskadzie bliskiej).
+  - [ ] B: cień kontaktowy (ekranowy, przy styku) — przełącznik w opcjach.
+  - [ ] C: przeświecanie liścia i kartki pod słońce — przełącznik w opcjach.
+  - Laboratoria z własnym słońcem (budowle, przekształcenia, budynki, studio, stwory, jaskinie) — jeszcze jedna mapa
+    cienia; przejście na `createSun` przy okazji zmian w nich.
 
 ## Do obgadania — tematy od właściciela (2026-11-21…26)
 Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje. ✔ — jest, ◐ — częściowo, ○ — brak.
@@ -184,7 +190,7 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 - [ ] Migotanie zlicowanych ścian z teksturą: hauler, crawler; z Tornado.io (laboratorium mechaniki): hamulec tarczowy `mech/brake-1` (`mech/brake` już bez migotania — wzorzec doktora), falownik 7,5 kW (`mech/vfd-1`).
 - [ ] Wiszące części: scribe (korona), constructor, scout, skimmer, amfibia.
 - [ ] Orzeł: działko 40 mm zasłonięte w części łuku.
-- [ ] Rośliny (PlantKit): otwarte końce pni i gałęzi — doktor widzi tył kory przez otwór (`seethrough`; pień w ziemi, końce gałęzi w liściach). Stan wzorca 2026-12-04: 13 z 20 gatunków (drzewa, palma, akacja, jałowiec, głóg, tarnina, kreozot, kolcowój, saguaro, opuncja; bez tego — krzewinki, paproć, kosodrzewina, leszczyna, spinifeks).
+- [ ] Rośliny (PlantKit): otwarte końce pni i gałęzi — doktor widzi tył kory przez otwór (`seethrough`; pień w ziemi, końce gałęzi w liściach). Stan wzorca 2026-12-04: 20 z 29 gatunków (drzewa, palmy, akacja, baobab, puchowiec, paproć drzewiasta, bananowiec, jałowiec, głóg, tarnina, kreozot, kolcowój, brzoza karłowata, saguaro, opuntia; bez tego — krzewinki, paproć, kosodrzewina, leszczyna, łoboda, spinifeks, ostnica, trzcina).
 
 ## Grafika (do oceny)
 - [ ] Mgławica w tle laboratorium ciał niebieskich ciemniejsza po przejściu na grafikę Battle.

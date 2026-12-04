@@ -41,7 +41,7 @@ const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
 // here a far horizon (sky 20 km, sea 16 km), the waves standing (no drift), the haze thinning with the camera's height
 const stage = createStage(renderer, scene, { envEvery: 0.4, skyRadius: 20000, seaRadius: 16000, clouds: [0.008, 0], shiftSpeed: 0, fogHeight: true });
 const { skyU, WU, sun } = stage;
-Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 2400 });
+sun.shadow.camera.far = 800;   // zasięg cieni od kamery (kaskady, js/render/shadows.js)
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.4;
 
 /* ---------------- terrain ---------------- */

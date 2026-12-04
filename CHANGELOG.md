@@ -3,6 +3,22 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.153.0 · edytor 0.71.0 — 2026-12-04 (cienie, część A)
+
+### Nowe
+- **Cienie słońca w kaskadach** (`js/render/shadows.js`, `SunLight` z Three r186 w `vendor/three/addons/lights/`):
+  dwie mapy cienia dopasowane do widoku kamery — ostra przy kamerze i daleka; scena bazowa (edytor, gra, laboratoria
+  na scenie bazowej) i laboratorium roślin. Słońce zgodne z dotychczasowym (`position`, `target`).
+- **Miękki półcień (PCSS)**: cień ostry przy styku, rozmyty dalej — szerokość z odległości od przeszkody (tarcza
+  słońca 0,53° i rozpraszanie w powietrzu); bias w metrach z rozdzielczości kaskady.
+- **Ustawienia gracza** (Opcje → Grafika): jakość cieni niska · średnia · wysoka · bardzo wysoka (mapa 1024–4096 na
+  kaskadę, zasięg 120–650 m) i miękkie cienie; w presetach Wysoka (wysoka, miękkie) i Lekka (bez cieni).
+
+### Zmiany
+- Laboratoria na scenie bazowej bez własnych map 4096 (woda, pojazdy wodne, mechanika); zasięg cieni laboratorium
+  lądu — 800 m od kamery. Wersje laboratoriów na scenie bazowej podniesione o poprawkę.
+- `TODO.md`: stan doktora dla roślin — 20 z 29 gatunków z otwartymi końcami pni.
+
 ## Program 0.152.0 · ląd 1.13.0 · rośliny 1.12.0 — 2026-12-04 (drzewa tropików, trzcina, proporcje klimatu)
 
 ### Nowe

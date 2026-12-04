@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.71.0 — 2026-12-04
+
+### Nowe
+- Cienie słońca w kaskadach (ostre przy kamerze, zasięg do 650 m) z miękkim półcieniem rosnącym z odległością od
+  przeszkody; w ▶ Graj (Opcje → Grafika) jakość cieni w czterech stopniach i przełącznik miękkich cieni
+  (`js/render/shadows.js`).
+
 ## 0.70.0 — 2026-12-03
 
 ### Nowe

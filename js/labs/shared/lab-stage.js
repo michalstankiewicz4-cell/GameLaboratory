@@ -1,7 +1,7 @@
 // Scena bazowa laboratorium z własnym rendererem (laboratoria z Tornado.io: chemia, materiały budowlane): renderer
 // z cieniami w wolnym środku (window.LabView), potok kamery LookPipeline i wspólna scena bazowa (js/labs/shared/stage.js:
 // niebo SkyKit, światło z pogodą, mgła, płaski grunt).
-// createLabStage(viewEl, { far, shadow, near, surface, groundY }) → { renderer, scene, camera, look, base, sun,
+// createLabStage(viewEl, { far, near, surface, groundY }) → { renderer, scene, camera, look, base, sun,
 //   setSky({ weather, sunEl, sunAz }), follow(target, radius) — cień wokół punktu, render(dt), resize(), size() }
 // surface: 'land' (płaski grunt na wysokości groundY) albo 'none' (bez gruntu i wody — wnętrze z własną podłogą).
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -11,7 +11,7 @@ import { viewSize, fitTo } from './view.js';
 
 export { WEATHER } from '../../envs/sky/skykit.js';
 
-export function createLabStage(viewEl, { far = 6000, shadow = 2048, near = 0.05, surface = 'land', groundY = 0 } = {}) {
+export function createLabStage(viewEl, { far = 6000, near = 0.05, surface = 'land', groundY = 0 } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -20,7 +20,7 @@ export function createLabStage(viewEl, { far = 6000, shadow = 2048, near = 0.05,
   const camera = new THREE.PerspectiveCamera(50, 1, near, far);
   const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
   const base = createStage(renderer, scene, { skyRadius: Math.min(6000, far * 0.6) });
-  base.setSurface(surface, groundY); base.sun.shadow.mapSize.set(shadow, shadow);
+  base.setSurface(surface, groundY);   // cienie: kaskady sceny bazowej (js/render/shadows.js)
   let last = performance.now();
   const resize = () => fitTo(renderer, camera, look);
   addEventListener('resize', resize); resize();

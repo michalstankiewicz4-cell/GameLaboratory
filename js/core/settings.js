@@ -4,7 +4,8 @@
 // przechodzi przez sanitize() (liczby w zakresie, tylko znane słowa); zapis w przeglądarce (localStorage, gdy działa).
 //
 // settings.gfx:   scale (rozdzielczość obrazu 0,5…1), aa (wygładzanie krawędzi), shadows (cienie), shadowQuality
-//                 ('high' | 'low' — mapa cieni 2048 / 1024), lights (oświetlenie dynamiczne: światła punktowe
+//                 ('low' | 'medium' | 'high' | 'ultra' — mapa na kaskadę i zasięg cieni, js/render/shadows.js),
+//                 shadowSoft (miękki półcień rosnący z odległością od przeszkody — PCSS), lights (oświetlenie dynamiczne: światła punktowe
 //                 i reflektory — ogień, lampy, światła pozycyjne), bloom (poświata), bright (jasność 0,6…2), sat
 //                 (nasycenie 0…1,6), showFps (licznik klatek w grze); poziom jakości silnika (js/render/quality.js):
 //                 lod (odległość szczegółów modeli 0,5…2), texture ('high' | 'low' — tekstury), fx (gęstość efektów
@@ -36,7 +37,7 @@ export const KEY_ACTIONS = [
   { id: 'stickOut', label: 'Stick out', labelPl: 'Ramię od siebie', key: 'KeyF' },
 ];
 export const DEFAULTS = {
-  gfx: { scale: 1, aa: true, shadows: true, shadowQuality: 'high', lights: true, bloom: true, bright: 1, sat: 1, showFps: false,
+  gfx: { scale: 1, aa: true, shadows: true, shadowQuality: 'high', shadowSoft: true, lights: true, bloom: true, bright: 1, sat: 1, showFps: false,
     lod: 1, texture: 'high', fx: 1, water: true, view: 1, smallShadows: true },
   mouse: { rotSens: 1, zoomSens: 1 },
   audio: { master: 0.8, music: 0.7, ambience: 0.8, sfx: 0.9, voice: 1, ui: 0.7, mute: false },
@@ -44,8 +45,8 @@ export const DEFAULTS = {
 };
 // Graphics presets for the Options buttons (light = for weaker computers).
 export const GFX_PRESETS = {
-  high: { scale: 1, aa: true, shadows: true, shadowQuality: 'high', lights: true, bloom: true, lod: 1, texture: 'high', fx: 1, water: true, view: 1, smallShadows: true },
-  light: { scale: 0.7, aa: false, shadows: false, shadowQuality: 'low', lights: false, bloom: false, lod: 0.6, texture: 'low', fx: 0.5, water: false, view: 0.7, smallShadows: false },
+  high: { scale: 1, aa: true, shadows: true, shadowQuality: 'high', shadowSoft: true, lights: true, bloom: true, lod: 1, texture: 'high', fx: 1, water: true, view: 1, smallShadows: true },
+  light: { scale: 0.7, aa: false, shadows: false, shadowQuality: 'low', shadowSoft: false, lights: false, bloom: false, lod: 0.6, texture: 'low', fx: 0.5, water: false, view: 0.7, smallShadows: false },
 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const bool = (v, d) => (typeof v === 'boolean' ? v : d);
@@ -60,7 +61,8 @@ export function sanitize(s) {
       scale: num(g.scale, d.gfx.scale, 0.5, 1),
       aa: bool(g.aa, d.gfx.aa),
       shadows: bool(g.shadows, d.gfx.shadows),
-      shadowQuality: g.shadowQuality === 'low' || g.shadowQuality === 'high' ? g.shadowQuality : d.gfx.shadowQuality,
+      shadowQuality: ['low', 'medium', 'high', 'ultra'].includes(g.shadowQuality) ? g.shadowQuality : d.gfx.shadowQuality,
+      shadowSoft: bool(g.shadowSoft, d.gfx.shadowSoft),
       lights: bool(g.lights, d.gfx.lights),
       bloom: bool(g.bloom, d.gfx.bloom),
       bright: num(g.bright, d.gfx.bright, 0.6, 2),
@@ -96,7 +98,8 @@ export const SETTINGS_SCREENS = {
     { type: 'slider', label: 'Resolution', bind: 'settings.gfx.scale', min: 0.5, max: 1, step: 0.05 },
     { type: 'toggle', label: 'Anti-aliasing', bind: 'settings.gfx.aa' },
     { type: 'toggle', label: 'Shadows', bind: 'settings.gfx.shadows' },
-    { type: 'choice', label: 'Shadow quality', bind: 'settings.gfx.shadowQuality', options: [{ value: 'low', label: 'Low' }, { value: 'high', label: 'High' }] },
+    { type: 'choice', label: 'Shadow quality (sharpness and range)', bind: 'settings.gfx.shadowQuality', options: [{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }, { value: 'ultra', label: 'Very high' }] },
+    { type: 'toggle', label: 'Soft shadows (sharp at contact, softer further out)', bind: 'settings.gfx.shadowSoft' },
     { type: 'toggle', label: 'Small parts cast shadows', bind: 'settings.gfx.smallShadows' },
     { type: 'toggle', label: 'Dynamic lighting (lamps, fire, lights)', bind: 'settings.gfx.lights' },
     { type: 'slider', label: 'Model detail distance', bind: 'settings.gfx.lod', min: 0.5, max: 2, step: 0.1 },

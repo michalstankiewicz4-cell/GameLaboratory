@@ -39,7 +39,7 @@ const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
 // wspólna scena bazowa laboratoriów (js/labs/shared/stage.js): niebo SkyKit, światło z pogodą, mgła, płaski grunt
 const stage = createStage(renderer, scene, { skyRadius: 4000 });
 stage.setSurface('land', 0);
-const sun = stage.sun; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.006;
+const sun = stage.sun; sun.shadow.normalBias = 0.006;   // kaskady sceny bazowej; zasięg — shadow.camera.far
 let wxNow = null;
 function updateSky() {
   const w = wxNow || WEATHER[S.weather] || WEATHER.fair;

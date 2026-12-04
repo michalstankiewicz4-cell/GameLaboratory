@@ -59,7 +59,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 9000);
 const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
 const base = createStage(renderer, scene, { skyRadius: 6000 });
-base.setSurface('land', 0); base.sun.shadow.mapSize.set(4096, 4096);
+base.setSurface('land', 0);
 const stage = {
   setSky: ({ weather, sunEl, sunAz }) => base.setLight({ weather, sunEl, sunAz }),
   follow: (target, r) => base.fitShadow(target, r),

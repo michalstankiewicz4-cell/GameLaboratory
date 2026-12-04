@@ -12,6 +12,7 @@ import { createTornado, tornadoWind } from '../../envs/sky/tornado.js';
 import { cycloneAt, cycloneWind, relOf } from '../../envs/sky/cyclone.js';
 import { createCycloneSky } from '../../envs/sky/cyclone-sky.js';
 import { G, AIR } from '../../core/units.js';   // stałe fizyczne i skala silnika
+import { createSun, applyShadows, SHADOW_DEFAULT } from '../../render/shadows.js';   // kaskady i miękki półcień
 
 // oświetlenie do sprawdzania filtrów: pogoda z SkyKit + pora dnia (55° N, koniec października, jak w laboratorium wyglądu)
 export const LIGHTS = {
@@ -31,9 +32,11 @@ export function createStage(renderer, scene, opts = {}) {
   if (opts.skyRadius) sky.renderOrder = -1;
   scene.fog = new THREE.FogExp2(0xc9d7e2, 0.0005);
   const hemi = new THREE.HemisphereLight(0xdfe6ec, 0x2a3a46, 0.8);
-  const sun = new THREE.DirectionalLight(0xfff0d8, 3);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+  const sun = createSun(0xfff0d8, 3);   // kaskady cieni (js/render/shadows.js): ostre przy kamerze, zasięg — jakość cieni
+  sun.castShadow = true; sun.shadow.normalBias = 0.05;
   scene.add(hemi, sun, sun.target);
+  let shadowSet = { ...SHADOW_DEFAULT };
+  applyShadows({ renderer, scene, sun }, shadowSet);
 
   // morze
   const WU = Object.assign(waterUniforms(), skyU);
@@ -273,11 +276,15 @@ export function createStage(renderer, scene, opts = {}) {
       }
       return L;
     },
-    // sun shadow box around a model of size s (m)
+    // cienie wokół modelu rozmiaru s (m): kaskady idą za kamerą — tu zasięg cieni (mały model: krótki zasięg, ostrzejsza
+    // bliska kaskada; najwyżej zasięg jakości cieni) i kierunek słońca
     fitShadow(center, s) {
-      Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 420 + s * 2 }); sun.shadow.camera.updateProjectionMatrix();
+      sun.shadow.camera.far = Math.min(sun.userData.shadowDist || 400, Math.max(25, s * 4));
       sun.target.position.copy(center); sun.position.copy(center).addScaledVector(sunDir, 220 + s);
     },
+    // jakość cieni { level: 'low' | 'medium' | 'high' | 'ultra', soft } (js/render/shadows.js); ustawienia gracza — js/render/game-graphics.js
+    setShadows(o) { shadowSet = { ...shadowSet, ...o }; applyShadows({ renderer, scene, sun }, shadowSet); },
+    get shadows() { return { ...shadowSet }; },
     heightAt: (x, z) => {
       if (land && surfaceKind === 'land') { const g = sampleHeight(land.T, x, z); return g > 0 ? g : heightAt(waves, x, z, t, shift); }
       return water.visible ? heightAt(waves, x, z, t, shift) : ground.position.y;

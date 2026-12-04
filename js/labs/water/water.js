@@ -34,7 +34,6 @@ const post = new PostPipeline(renderer);
 const stage = createStage(renderer, scene);
 stage.setSurface('none');
 const { sun, hemi } = stage;
-sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 40, bottom: -40, near: 1, far: 400 });
 sun.shadow.normalBias = 0.04;
 const SEA_SKY = '#define SKY_NO_STARS\n' + GLSL_SKY;   // the sea reflects the same sky as the dome
