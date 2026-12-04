@@ -1714,3 +1714,23 @@ Pozostają otwarte dwa problemy opisane wcześniej:
 - **Punkt 37 — usuwanie zasobu ignoruje niepowodzenie zapisu.** Handler `delMasonry` nie sprawdza wyniku `removeAsset()` i mimo to odświeża listę oraz pokazuje komunikat usunięcia.
 
 **Wynik:** potwierdziłem naprawę trzech wcześniejszych uwag; dwa opisane problemy pozostają. Nie znalazłem nowego, odrębnego błędu do dodania. Nie zmieniałem kodu aplikacji.
+
+## Wydajność silnika — propozycje zrobione i odrzucone (2026-12-04, 0.159.0)
+
+Właściciel poprosił o przegląd, czy projekt jest optymalny, i o wszystkie poprawki poza WebGPU.
+
+- **Zrobione:**
+  - sklejanie nieruchomych części według materiału (`js/engine/merging.js`);
+  - daleka kaskada cienia bez drobiazgów;
+  - instancje odrzucane poza widokiem;
+  - trzeci poziom szczegółów instancji (`js/render/simplify.js`);
+  - szybsze przedmioty (sweep and prune, kontakty bez nowych obiektów — wynik identyczny co do bitu);
+  - macierze sceny raz na klatkę;
+  - tekstury MatKit w wątkach.
+
+  Opis: `docs/guides/rendering.md`, „Wydajność silnika”.
+- **Odrzucone: fizyka przedmiotów w osobnym wątku.** Maszyny, chwytak i pojazd liczą się w tym samym kroku 1/240 s co przedmioty. W wątku dostawałyby położenia sprzed klatki — to oszukiwanie fizyki (właściciel, 2026-12-04: „oszukiwania fizyki nie robimy”). Wątek — tylko razem z nimi, przy wspólnym silniku brył (`TODO.md`).
+- **Nie zrobione: rzadsze odświeżanie dalekiej kaskady.** Three czyści obie kaskady naraz, więc stara mapa z nowymi macierzami przesuwałaby cienie.
+- **Odłożone (właściciel):**
+  - WebGPU — później, jeśli będzie warto;
+  - fasady miasta i teren w wątku — do rozważenia.
