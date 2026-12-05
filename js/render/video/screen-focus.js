@@ -4,6 +4,8 @@
 //   screenPose(monitor, camera, margin = 1.12) → { position, target, normal } (świat)
 //   createFocus(camera) → { to(monitor), back(), active, update(dt) → true, gdy kamera należy do przybliżenia }
 //     to() zapamiętuje, skąd kamera przyszła; back() wraca tam płynnie; update woła pętla przed renderem
+//     Na czas przybliżenia bliska płaszczyzna kamery schodzi przed ekran (ekran bywa bliżej niż near kamery gracza —
+//     wtedy obcięty, widać tylko wnętrze obudowy); po powrocie wraca poprzednia.
 import * as THREE from '../../../vendor/three/three.module.js';
 
 export function monitorOf(o) {
@@ -20,7 +22,7 @@ export function screenPose(monitor, camera, margin = 1.12) {
   return { target, normal, position: target.clone().addScaledVector(normal, dist) };
 }
 export function createFocus(camera) {
-  let from = null, goal = null, k = 0, dir = 0;
+  let from = null, goal = null, k = 0, dir = 0, near0 = null;
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), fwd = new THREE.Vector3();
   const st = {
     get active() { return !!goal; },
@@ -29,6 +31,9 @@ export function createFocus(camera) {
       const p = screenPose(monitor, camera);
       if (!goal) { camera.getWorldDirection(fwd); from = { position: camera.position.clone(), target: camera.position.clone().add(fwd) }; k = 0; }
       goal = p; st.monitor = monitor; dir = 1;
+      if (near0 === null) near0 = camera.near;
+      const want = Math.max(0.005, Math.min(near0, p.position.distanceTo(p.target) * 0.25));
+      if (camera.near !== want) { camera.near = want; camera.updateProjectionMatrix(); }
     },
     back() { if (goal) dir = -1; },
     // → true: kamerę ustawia przybliżenie (pętla nie rusza jej sama)
@@ -38,7 +43,11 @@ export function createFocus(camera) {
       const e = k * k * (3 - 2 * k);
       pos.lerpVectors(from.position, goal.position, e); look.lerpVectors(from.target, goal.target, e);
       camera.position.copy(pos); camera.lookAt(look);
-      if (dir < 0 && k === 0) { goal = null; st.monitor = null; return true; }
+      if (dir < 0 && k === 0) {
+        goal = null; st.monitor = null;
+        if (near0 !== null) { camera.near = near0; camera.updateProjectionMatrix(); near0 = null; }
+        return true;
+      }
       return true;
     },
   };

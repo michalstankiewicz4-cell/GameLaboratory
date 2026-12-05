@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.162.1 — 2026-12-05 (przybliżenie ekranu: szary ekran)
+
+- Przybliżenie ekranu (`js/render/video/screen-focus.js`): kamera staje ok. 26 cm przed ekranem małego monitora, a bliska
+  płaszczyzna kamery gracza to 30 cm — ekran był obcięty i widać było tylko szare wnętrze obudowy. Na czas przybliżenia
+  bliska płaszczyzna schodzi przed ekran (¼ odległości), po powrocie wraca poprzednia.
+
 ## Program 0.162.0 · laboratorium atomowe 0.2.0 · wnętrza 0.3.0 — 2026-12-05 (błysk w komorze tarczy)
 
 - AccelKit — komora tarczy: **błysk przy strzale** — rozżarzony punkt tarczy, poświata w komorze, iskry, okna świecą
