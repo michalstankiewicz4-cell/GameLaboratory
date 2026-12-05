@@ -3,9 +3,15 @@
 // Kontakt z tym, co stoi w scenie, przez promienie: poziome na trzech wysokościach (ściany, meble — ślizg wzdłuż
 // powierzchni), pionowy w dół (podłoga, schodek do STEP); bez trafienia — teren sceny. Spadanie z przyspieszeniem
 // grawitacji środowiska. Siatki z userData.noCollide (np. woda) i niewidoczne nie zatrzymują.
+// Bryły zderzeń: model z userData.colliders (grupa prostych brył na warstwie COLLIDE_LAYER — kamera i cienie ich nie
+// rysują) jest sprawdzany tylko nimi, bez wchodzenia w szczegółowe siatki (duże wnętrza: setki tysięcy trójkątów
+// sklejonych w kilka siatek przez świat — promień po nich kosztowałby kilka ms).
 //   createWalk({ x, y, z, yaw }, { scene, ground(x, z), gravity, ignore }) → { state, step(dt, c), camera(cam, target), hud() }
 //   c: { forward −1…1, side −1…1, lookX, lookY [rad] }; ignore — korzeń modelu gracza (promienie go pomijają)
 import * as THREE from '../../../vendor/three/three.module.js';
+import { COLLIDE_LAYER } from '../../core/layers.js';
+
+export { COLLIDE_LAYER };
 
 export const WALK = { SPEED: 1.4, R: 0.3, HEIGHT: 1.8, EYE: 1.65, STEP: 0.3, ACCEL: 10, PITCH: 1.45 };   // m/s chodu, m, 1/s, rad
 const HEIGHTS = [WALK.STEP + 0.05, 1.0, WALK.HEIGHT - 0.1];
@@ -17,7 +23,17 @@ export function createWalk(start, { scene, ground = () => 0, gravity = () => 9.8
     for (let p = obj; p; p = p.parent) { if (p === ignore || !p.visible || p.userData.noCollide) return true; if (p === scene) break; }
     return false;
   };
-  const first = () => { for (const h of ray.intersectObject(scene, true)) if (h.object.isMesh && h.face && !skip(h.object)) return h; return null; };
+  ray.layers.enable(COLLIDE_LAYER);
+  // trafienia promienia: drzewo sceny, ale model z bryłami zderzeń — tylko one (bez schodzenia w jego siatki)
+  const hits = [];
+  function cast(obj) {
+    if (!obj.visible || obj === ignore || obj.userData.noCollide) return;
+    const col = obj.userData.colliders;
+    if (col) { col.updateWorldMatrix(true, true); col.traverse((c) => { if (c.isMesh) c.raycast(ray, hits); }); return; }
+    if (obj.isMesh && obj.layers.test(ray.layers)) obj.raycast(ray, hits);
+    for (const c of obj.children) cast(c);
+  }
+  const first = () => { hits.length = 0; cast(scene); hits.sort((a, b) => a.distance - b.distance); for (const h of hits) if (h.object.isMesh && h.face && !skip(h.object)) return h; return null; };
   // ruch poziomy: do ściany na odległość R, reszta ruchu wzdłuż jej powierzchni (do trzech odbić)
   function moveH(mx, mz) {
     for (let it = 0; it < 3; it++) {

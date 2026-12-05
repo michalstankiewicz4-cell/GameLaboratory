@@ -1978,6 +1978,19 @@
    "triangles": 1448
   }
  },
+ "mech/crt": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 14,
+   "materials": 4,
+   "size": [
+    0.41,
+    0.38,
+    0.39
+   ],
+   "triangles": 4956
+  }
+ },
  "mech/cspring": {
   "counts": {},
   "fingerprint": {

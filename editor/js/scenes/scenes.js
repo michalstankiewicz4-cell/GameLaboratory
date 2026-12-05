@@ -6,6 +6,7 @@ import { harbour } from './harbour.js';
 import { tornadoWarsaw, tornadoWarsawAssets } from './tornado-warsaw.js';
 import { engine } from './engine.js';
 import { tiledRoom, tiledRoomAssets } from './tiled-room.js';
+import { accelerator, acceleratorAssets } from './accelerator.js';
 import { workshop, workshopAssets } from './workshop.js';
 import { junkyard } from './junkyard.js';
 
@@ -15,5 +16,6 @@ export const SCENES = [
   { id: 'engine', build: engine },
   { id: 'workshop', build: workshop, assets: workshopAssets },
   { id: 'tiledRoom', build: tiledRoom, assets: tiledRoomAssets },
+  { id: 'accelerator', build: accelerator, assets: acceleratorAssets },
   { id: 'junkyard', build: junkyard },
 ];

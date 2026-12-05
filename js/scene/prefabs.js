@@ -30,6 +30,9 @@ import { buildMasonry } from '../models/building/builder.js';
 import { buildChemSetup } from './chemistry.js';
 import { buildWorkshopScene } from './workshop.js';
 import { buildTiledRoom } from '../models/interiors/tiled-room.js';
+import { buildAcceleratorLab } from '../models/interiors/accelerator-lab.js';
+import { buildAccelerator } from '../models/accelerator/index.js';
+import { crtMonitor } from '../models/mech/video/crt.js';
 import { buildPlayer } from '../models/human/player.js';
 import { buildTornadoMarker } from './tornado.js';
 import { buildSite } from './building.js';
@@ -276,6 +279,19 @@ add('chem/setup', 'Chemistry bench (chemistry lab)', 'chem', 'land', 'labs/chemi
 add('interiors/tiled-room', 'Tiled room', 'interiors', 'land', 'labs/interiors.html', () => {
   const r = buildTiledRoom();
   return { root: r.group, kit: r, dispose: () => r.dispose(), tick: (t) => r.tick(t) };
+});
+// podziemne laboratorium akceleratora (wnętrze): sala z monitorami CRT, tunel z linią wiązki, korytarz w skale; tick —
+// monitory (obraz, rozmagnesowanie), koło tarcz, diody; kit: consoles (monitory do rysowania treści), beamline, target, spawn
+add('interiors/accelerator-lab', 'Accelerator laboratory', 'interiors', 'land', 'labs/interiors.html', () => {
+  const r = buildAcceleratorLab();
+  for (const c of r.consoles) c.monitor.userData.setOn(true);
+  return { root: r.group, kit: r, dispose: () => r.dispose(), tick: (t, dt) => r.tick(t, dt) };
+});
+// linia wiązki akceleratora (AccelKit) — sama, na posadzce; monitor kineskopowy (VideoKit) na blacie
+add('mech/accelerator-line', 'Accelerator beam line', 'mech', 'land', 'labs/atoms.html', () => { const b = buildAccelerator(); return { root: b.group, kit: b, dispose: null, tick: (t, dt) => b.update(t, dt) }; });
+add('mech/crt-monitor', 'CRT monitor', 'mech', 'land', 'labs/mechanics.html', () => {
+  const m = crtMonitor({ phosphor: 'green' }); m.userData.setOn(true);
+  return { root: m, kit: m.userData, dispose: () => m.userData.dispose(), tick: (t, dt) => m.userData.tick(t, dt) };
 });
 // gracz w pierwszej osobie: znacznik startu (zachowanie „chodzenie” — kamera w oczach, W A S D i mysz)
 add('humans/player', 'Player (first person)', 'humans', 'land', 'labs/human.html', () => g(buildPlayer()));

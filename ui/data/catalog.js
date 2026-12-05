@@ -112,6 +112,14 @@ window.GameLabCatalog =
       "img": "assets/scenes/tiled-room.jpg"
     },
     {
+      "id": "accelerator",
+      "name": "Accelerator laboratory",
+      "namePl": "Laboratorium akceleratora",
+      "desc": "An underground lab with CRT consoles, a vaulted accelerator tunnel with pipes, cables and magnets, and a corridor cut in the rock; walk in first person.",
+      "descPl": "Podziemne laboratorium z konsolami CRT, sklepiony tunel akceleratora z rurami, kablami i magnesami oraz korytarz wykuty w skale; chodzenie w pierwszej osobie.",
+      "img": "assets/scenes/accelerator.jpg"
+    },
+    {
       "id": "junkyard",
       "name": "Junkyard",
       "namePl": "Złomowisko",
@@ -648,6 +656,23 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/atoms.html",
+      "cat": "matter",
+      "name": "Atom Lab",
+      "namePl": "Laboratorium atomowe",
+      "doc": "docs/labs/atoms.md",
+      "desc": "The real periodic table (118 elements), atoms with their electron shells, 3,300 nuclides from NUBASE2020 (masses, half-lives, decay modes) and a particle accelerator: fire protons, neutrons, electrons or ions at a target and see which nuclei come out — Coulomb barrier, compound nucleus, evaporation, fission, decay chains.",
+      "descPl": "Prawdziwa tablica Mendelejewa (118 pierwiastków), atomy z powłokami elektronowymi, 3300 nuklidów z NUBASE2020 (masy, czasy połowicznego rozpadu, rodzaje rozpadu) i akcelerator cząstek: ostrzeliwanie tarczy protonami, neutronami, elektronami albo jonami i nowe jądra — bariera Coulomba, jądro złożone, odparowanie, rozszczepienie, łańcuchy rozpadów.",
+      "kind": "lab",
+      "kit": "AtomKit",
+      "phrases": ["atomy", "pierwiastki", "tablica Mendelejewa", "izotopy", "akcelerator", "fizyka jądrowa"],
+      "saved": ["gameLab.atoms."],
+      "art": {
+        "bg": ["#1d2433", "#0b0e15"],
+        "svg": "<g fill=\"none\" stroke=\"#7fdcff\" stroke-width=\"2\" opacity=\".8\"><ellipse cx=\"100\" cy=\"56\" rx=\"62\" ry=\"20\"/><ellipse cx=\"100\" cy=\"56\" rx=\"62\" ry=\"20\" transform=\"rotate(60 100 56)\"/><ellipse cx=\"100\" cy=\"56\" rx=\"62\" ry=\"20\" transform=\"rotate(-60 100 56)\"/></g><circle cx=\"94\" cy=\"52\" r=\"8\" fill=\"#d9483b\"/><circle cx=\"106\" cy=\"52\" r=\"8\" fill=\"#9aa6b2\"/><circle cx=\"100\" cy=\"62\" r=\"8\" fill=\"#d9483b\"/><circle cx=\"162\" cy=\"56\" r=\"4\" fill=\"#bff0ff\"/><circle cx=\"69\" cy=\"100\" r=\"4\" fill=\"#bff0ff\"/><circle cx=\"131\" cy=\"12\" r=\"4\" fill=\"#bff0ff\"/>"
+      }
+    },
+    {
       "file": "labs/chemistry.html",
       "cat": "matter",
       "name": "Chemistry lab",
@@ -1032,6 +1057,12 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "atomy": "atoms",
+    "pierwiastki": "elements",
+    "tablica Mendelejewa": "periodic table",
+    "izotopy": "isotopes",
+    "akcelerator": "accelerator",
+    "fizyka jądrowa": "nuclear physics",
     "opcje": "options",
     "optymalizacja": "optimisation",
     "cienie": "shadows",

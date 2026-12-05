@@ -1,0 +1,16 @@
+Dane nuklidów laboratorium atomowego (nubase2020.json)
+
+Źródło: NUBASE2020 — ocena właściwości jąder atomowych w stanie podstawowym i izomerycznym:
+  F.G. Kondev, M. Wang, W.J. Huang, S. Naimi, G. Audi, „The NUBASE2020 evaluation of nuclear physics properties”,
+  Chinese Physics C 45, 030001 (2021), doi:10.1088/1674-1137/abddae.
+Masy (nadwyżki masy) — z oceny AME2020: W.J. Huang, M. Wang, F.G. Kondev, G. Audi, S. Naimi, Chin. Phys. C 45, 030002
+  (2021); M. Wang i in., Chin. Phys. C 45, 030003 (2021).
+Licencja artykułów i tabel: Creative Commons Attribution 3.0 (CC BY 3.0) — wolno kopiować i przetwarzać z podaniem źródła.
+
+Co jest w pliku: tylko stany podstawowe (bez izomerów): Z, A, nadwyżka masy (keV, z oznaczeniem oszacowań
+z systematyki), czas połowicznego rozpadu (s), rodzaje rozpadu z udziałami (%), rozpowszechnienie w przyrodzie (%),
+rok odkrycia. Robi to skrypt tools/atoms/build-nuclides.mjs z pliku nubase_4.mas20.txt.
+
+Tablica pierwiastków (js/models/atoms/elements-data.js): fakty o pierwiastkach z zestawienia Periodic-Table-JSON
+(github.com/Bowserinator/Periodic-Table-JSON), nazwy polskie według nazewnictwa IUPAC przyjętego przez PTChem;
+skrypt tools/atoms/build-elements.mjs.

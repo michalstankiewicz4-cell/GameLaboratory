@@ -1,10 +1,39 @@
-// Elektronika i sprzęt (kategoria 6): kamera przemysłowa na statywie, monitor LCD 24". Obraz z kamery na monitorze —
+// Elektronika i sprzęt (kategoria 6): kamera przemysłowa na statywie, monitor LCD 24", monitor kineskopowy (CRT). Obraz z kamery na monitorze —
 // w trybach Maszyna i Fizyka (kamera filmuje zegar, video-station.js); tu sam sprzęt z danymi.
 import * as VK from '../../../models/mech/video/index.js';
 import * as OK from '../../../models/mech/optics/index.js';
 import { num, kg, portsOf } from './util.js';
+import { crtMonitor } from '../../../models/mech/video/crt.js';
+import { crtText } from '../../../render/video/crt.js';
+import { T } from '../lang.js';
+
+// treść ekranu CRT w laboratorium: tekst terminala, wykres i migający kursor
+function crtDemo(m) {
+  const crt = m.userData.crt; if (!crt) return;
+  crt.draw((c, w, h, t) => {
+    crtText(c, ['GAMELAB TERMINAL 1.0', T('> TEST OBRAZU', '> PICTURE TEST'), T('> LUMINOFOR: ', '> PHOSPHOR: ') + crt.phosphor.toUpperCase(), (Math.floor(t * 2) % 2 ? '_' : ' ')], { color: crt.ink, px: 26 });
+    c.strokeStyle = crt.ink; c.lineWidth = 2; c.beginPath();
+    for (let x = 0; x <= w; x += 3) { const y = h * 0.72 + 34 * Math.sin(x * 0.045 + t * 3) * Math.cos(x * 0.011); x ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.stroke();
+  });
+}
 
 export const VIDEO = [
+  {
+    id: 'crt', name: 'Monitor kineskopowy (CRT)', group: 'Wideo',
+    params: [
+      { key: 'inch', label: 'Przekątna', type: 'select', options: [[12, '12"'], [14, '14"'], [17, '17"'], [21, '21"']], def: 14 },
+      { key: 'phosphor', label: 'Luminofor', type: 'select', options: [['green', 'P1 zielony'], ['amber', 'P3 bursztynowy'], ['white', 'P4 biały'], ['rgb', 'kolorowy']], def: 'green' },
+      { key: 'shell', label: 'Obudowa', type: 'select', options: [['beige', 'beżowa'], ['grey', 'szara'], ['black', 'czarna']], def: 'beige' },
+    ],
+    build(p) {
+      const g = crtMonitor({ inch: +p.inch, phosphor: p.phosphor, shell: p.shell }), u = g.userData; crtDemo(g);
+      let t = 0; u.setOn(false); u.setOn(true);   // włączenie — rozmagnesowanie kineskopu
+      return { group: g, rest: true, update() {}, tick(dt) { t += dt; u.tick(t, dt); }, view: { yaw: 0.35, pitch: 0.12 },
+        info: [['Przekątna', `${p.inch}" (obraz 4 : 3, ${num(u.W * 1000, 0)} × ${num(u.H * 1000, 0)} mm)`], ['Luminofor', p.phosphor], ['Obraz', 'linie skanowania, poświata, powidok; rozmagnesowanie przy włączeniu'], ['Dźwięk', 'rozmagnesowanie — zdarzenie modelu (SfxKit)']],
+        ports: portsOf(g) };
+    },
+  },
   {
     id: 'standingMirror', name: 'Lustro stojące obrotowe', group: 'Optyka',
     params: [{ key: 'deg', label: 'Obrót w poziomie', type: 'range', min: -180, max: 180, step: 1, unit: '°', def: 25 }],

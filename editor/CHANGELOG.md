@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.76.0 — 2026-12-05
+
+### Nowe
+- Gotowa scena „Laboratorium akceleratora”: podziemne laboratorium z monitorami kineskopowymi, tunel z linią wiązki,
+  rurami i kablami, korytarz wykuty w skale; gracz w pierwszej osobie.
+- Prefabrykaty: Laboratorium akceleratora (Wnętrza), Linia wiązki akceleratora i Monitor kineskopowy (Maszyny).
+
 ## 0.75.1 — 2026-12-04
 
 ### Poprawki

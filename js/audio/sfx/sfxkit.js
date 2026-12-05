@@ -42,12 +42,13 @@ export const SOUNDS = {
   turbine: { label: 'Turbine', labelPl: 'Turbina', cat: 'machine', loop: true, params: { spool: P('Spool (0 idle … 1 full)', 0, 1, 0.01, 0.4), load: P('Load', 0, 1, 0.01, 0.4), size: P('Size (small gas · big steam)', 0, 1, 0.01, 0.3) } },
   rail: { label: 'Wheels on rails', labelPl: 'Koła na szynach', cat: 'machine', loop: true, params: { speed: P('Speed (m/s)', 0, 40, 0.1, 12), joint: P('Rail length (m)', 12, 60, 1, 25), bogie: P('Bogie wheelbase (m)', 1.5, 3, 0.1, 2.5), clacks: P('Joint clacks (0 — the physics gives them)', 0, 1, 1, 1) } },
   squeal: { label: 'Wheel on rail (squeal)', labelPl: 'Koło na szynie (pisk)', cat: 'machine', loop: true, params: { strength: P('Strength', 0, 1, 0.01, 0.5) } },
+  degauss: { label: 'CRT degauss', labelPl: 'Rozmagnesowanie kineskopu', cat: 'machine', params: { time: P('Time (s)', 0.6, 4, 0.1, 2), thunk: P('Relay thunk', 0, 1, 0.01, 0.7), level: P('Level', 0.1, 1.5, 0.01, 1) } },
   hum: { label: 'Electric hum', labelPl: 'Buczenie prądu', cat: 'machine', loop: true, params: { freq: P('Mains (Hz)', 50, 60, 10, 50), level: P('Level', 0, 1, 0.01, 0.4) } },
 };
 export const SOUND_IDS = Object.keys(SOUNDS);
 // odległość pełnej głośności [m] dźwięku w miejscu (dalej cichnie jak 1/odległość): głośne słychać daleko, ciche —
 // z bliska; reszta 6 m
-export const REF = { explosion: 40, thunder: 60, gunshot: 25, hit: 12, impact: 8, crunch: 10, pump: 6, turbine: 25, rail: 15, splash: 10, bird: 10, ui: 3, door: 8, hydraulic: 8,
+export const REF = { explosion: 40, thunder: 60, gunshot: 25, hit: 12, impact: 8, crunch: 10, pump: 6, turbine: 25, rail: 15, splash: 10, bird: 10, ui: 3, door: 8, hydraulic: 8, degauss: 4,
   engine: 10, fire: 6, sea: 30, wind: 30, rain: 30, stream: 10, crickets: 10, city: 40, squeal: 15 };
 export const refOf = (id) => REF[id] || 6;
 export const defaults = (id) => Object.fromEntries(Object.entries((SOUNDS[id] || {}).params || {}).map(([k, v]) => [k, v[4]]));
@@ -237,6 +238,17 @@ const ONE = {
     burst(ctx, out, t, { kind: 'pink', freq: 2200, type: 'bandpass', q: 1.2, dur: T, gain: 0.07, attack: 0.2, rate: 1 });   // olej w przewodach
     if (p.lock > 0) { partials(ctx, out, t + T, [[55, 1, 0.28], [118, 0.6, 0.16], [390, 0.35, 0.18], [910, 0.15, 0.1]], 0.8 * p.lock, 0.08, p.lock); noiseHit(ctx, out, t + T, 420, 0.8, 0.06, 0.4 * p.lock, 'lowpass'); }   // blokada (aTrain: zderzak)
     return T + 0.5;
+  },
+  degauss(ctx, out, t, p) {   // ProtoPort (Michał): niskie, gasnące buczenie cewki rozmagnesowującej — sinus 120 → 46 Hz
+    // modulowany dudnieniem 30 → 5 Hz; na początku łup przekaźnika (prawdziwy kineskop przy włączeniu)
+    const T = p.time, g = ctx.createGain(), am = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), o = ctx.createOscillator();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3 * p.level, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + T);
+    am.gain.value = 0.6; lfo.frequency.setValueAtTime(30, t); lfo.frequency.exponentialRampToValueAtTime(5, t + T * 0.9); lg.gain.value = 0.4;
+    o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(46, t + T * 0.9);
+    lfo.connect(lg); lg.connect(am.gain); o.connect(am); am.connect(g); g.connect(out);
+    o.start(t); lfo.start(t); o.stop(t + T + 0.1); lfo.stop(t + T + 0.1);
+    if (p.thunk > 0) { partials(ctx, out, t, [[70, 1, 0.12], [150, 0.5, 0.08], [620, 0.25, 0.04]], 0.6 * p.thunk * p.level, 0.01, p.thunk); noiseHit(ctx, out, t, 900, 0.7, 0.03, 0.25 * p.thunk * p.level, 'lowpass'); }
+    return T + 0.2;
   },
   ui(ctx, out, t, p) {   // Battle: click, bell, repair; reszta nowa — dźwięki interfejsu gry (skórki UI, js/gameui/skins.js)
     const k = p.pitch, o = p.level === 1 ? out : (() => { const g = gainN(ctx, p.level); g.connect(out); return g; })();

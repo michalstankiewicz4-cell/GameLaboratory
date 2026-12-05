@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-own-pl>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-pl="Laboratorium atomowe — tablica Mendelejewa, nuklidy i akcelerator | GameLaboratory">Atom Lab — the periodic table, nuclides and an accelerator | GameLaboratory</title>
+<meta name="description" content="GameLaboratory atom lab: the real periodic table (118 elements), atoms with their electron shells, 3,300 nuclides from NUBASE2020 (masses, half-lives, decay modes) and a particle accelerator — fire protons, neutrons, electrons or ions at a target and see which nuclei come out (Coulomb barrier, compound nucleus, evaporation, fission, decay chains). JSON for AI.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/atoms.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atom Lab — the periodic table, nuclides and an accelerator">
+<meta property="og:description" content="118 elements, 3,300 nuclides and an accelerator that makes new ones.">
+<meta property="og:url" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/atoms.html">
+<meta property="og:image" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/atoms.css">
+</head>
+<!-- Laboratorium atomowe (js/labs/atoms/): pierwiastki i atom (AtomKit js/models/atoms/), nuklidy i reakcje jądrowe
+     (js/behaviors/nuclear/), akcelerator (AccelKit js/models/accelerator/) na scenie bazowej laboratorium. -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-pl="Ładowanie laboratorium…">Loading the lab…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <select id="mode" data-tip="What the view shows" data-tip-pl="Co pokazuje widok">
+    <option value="atom" data-pl="Atom">Atom</option>
+    <option value="accel" data-pl="Akcelerator">Accelerator</option>
+  </select>
+  <select id="style" data-tip="How electrons are drawn" data-tip-pl="Jak narysować elektrony">
+    <option value="bohr" data-pl="Powłoki (Bohr)">Shells (Bohr)</option>
+    <option value="cloud" data-pl="Chmura">Cloud</option>
+  </select>
+  <select id="part" data-tip="The whole beam line or one part" data-tip-pl="Cała linia wiązki albo jedna część"></select>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-pl="Atomy">Atoms</h2>
+  <p class="stdText" data-pl="Prawdziwa tablica Mendelejewa (118 pierwiastków) i 3300 nuklidów z oceny NUBASE2020: masy, czasy połowicznego rozpadu, rodzaje rozpadu, rok odkrycia. Akcelerator ostrzeliwuje tarczę protonami, neutronami, elektronami albo jonami: energia z prawdziwych mas, bariera Coulomba, jądro złożone, które stygnie, gubiąc neutrony, protony i cząstki α (albo się rozszczepia), potem rozpady. Model atomu: jądro z protonów i neutronów i elektrony na powłokach.">The real periodic table (118 elements) and 3,300 nuclides from the NUBASE2020 evaluation: masses, half-lives, decay modes, year of discovery. The accelerator fires protons, neutrons, electrons or ions at a target: energies from real masses, the Coulomb barrier, a compound nucleus that cools by shedding neutrons, protons and alpha particles (or splits in two), then decays. The atom model: a nucleus of protons and neutrons and electrons on their shells.</p>
+  <p class="note" data-pl="Dla AI: AtomsApi w konsoli.">For AI: AtomsApi in the console.</p>
+</aside>
+<aside class="panel" data-window="table" data-title="Periodic table" data-title-pl="Tablica Mendelejewa">
+  <div class="ptable" id="ptable"></div>
+  <div class="legend" id="legend"></div>
+</aside>
+<aside class="panel" data-window="element" data-title="Element" data-title-pl="Pierwiastek">
+  <div id="elCard"></div>
+  <h3 data-pl="Izotopy">Isotopes</h3>
+  <div class="isoList" id="isoList"></div>
+  <p class="note" data-pl="Pogrubione — trwałe. Kliknięcie: ten izotop w modelu i jako tarcza.">Bold — stable. Click: that isotope in the model and as the target.</p>
+</aside>
+<aside class="panel" data-window="accel" data-title="Accelerator" data-title-pl="Akcelerator" data-side="right">
+  <div class="accRow"><span data-pl="Tarcza">Target</span><select id="tgtEl"></select><select id="tgtA"></select></div>
+  <div class="accRow"><span data-pl="Wiązka">Beam</span><select id="beamKind"></select><select id="beamEl"></select><select id="beamA"></select></div>
+  <div class="accRow"><span data-pl="Energia">Energy</span><input type="range" id="energy" min="0" max="1000" step="1"><output id="energyOut"></output></div>
+  <div class="accRow"><span data-pl="Prąd">Current</span><input type="range" id="current" min="0" max="6" step="1"><output id="currentOut"></output></div>
+  <div class="accRow"><span data-pl="Czas">Time</span><input type="range" id="time" min="0" max="6" step="1"><output id="timeOut"></output></div>
+  <div class="btns"><button type="button" id="fire" data-pl="Strzał">Fire</button><button type="button" id="event" data-pl="Jedno zderzenie">One collision</button></div>
+  <div class="kv" id="fusion"></div>
+  <table class="results"><thead><tr><th data-pl="Produkt">Product</th><th data-pl="Droga">Path</th><th data-pl="Oczekiwane">Expected</th><th data-pl="Wypadło">Got</th><th>T½</th></tr></thead><tbody id="results"></tbody></table>
+  <div class="chain" id="eventOut"></div>
+  <p class="note" data-pl="Prąd w cząstkach na sekundę (1 pμA = 6,24·10¹² /s), tarcza 10¹⁸ atomów/cm². Kliknięcie produktu — jego łańcuch rozpadów.">Current in particles per second (1 pμA = 6.24·10¹² /s), target 10¹⁸ atoms/cm². Click a product — its decay chain.</p>
+</aside>
+<aside class="panel" data-window="nuclides" data-title="Nuclides" data-title-pl="Nuklidy" data-side="right">
+  <canvas class="nucChart" id="nucChart" width="560" height="400"></canvas>
+  <div class="legend" id="nucLegend"></div>
+  <div class="chain" id="chain"></div>
+</aside>
+<aside class="panel" data-std="camera">
+  <div class="btns" id="cams"></div>
+  <p class="note" data-pl="Przeciągnij — obrót, kółko — odległość, W A S D — przesuwanie.">Drag — orbit, wheel — distance, W A S D — move.</p>
+</aside>
+<aside class="panel" data-std="perf"></aside>
+<div class="foot">
+  <span id="fps" data-auto></span>
+  <span class="sp"></span>
+  <span>GameLaboratory</span>
+</div>
+<script src="../ui/shell/bars.js"></script>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/atoms/atoms.js"></script>
+</body>
+</html>

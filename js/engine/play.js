@@ -100,7 +100,7 @@ export function createPlay(store, world, controls, actions, events) {
   // stan gry: 'menu' (ekran startowy UI gry — gra jeszcze nie ruszyła), 'playing', 'paused' (menu UI gry otwarte w trakcie:
   // pauza pod Esc, opcje), 'ended' (reguły: wygrana / przegrana); zmiana — zdarzenie „phase” na szynie. Zachowania i zegar
   // reguł idą tylko w 'playing' (i w 'ended', gdy scena żyje dalej); reguły startują przy pierwszym wejściu w 'playing'
-  let phase = 'off';
+  let phase = 'off', held = false;   // held — gra wstrzymana przez stronę gry (game.hold: przybliżony ekran, okno gry na stronie)
   function setPhase(p) {
     if (p === phase) return;
     const was = phase; phase = p;
@@ -377,7 +377,8 @@ export function createPlay(store, world, controls, actions, events) {
     const c = input.read(dt);
     if (look) { c.lookX = lookX; c.lookY = lookY; lookX = lookY = 0; }   // obrót głowy od ostatniej klatki
     // menu UI gry otwarte: na starcie — menu, w trakcie — pauza; zamknięte — gra (po końcu stan się nie zmienia)
-    if (phase !== 'ended') { const open = !!(playUI.ui && playUI.ui.menuOpen); setPhase(open ? (phase === 'menu' ? 'menu' : 'paused') : 'playing'); }
+    if (phase !== 'ended') { const open = held || !!(playUI.ui && playUI.ui.menuOpen); setPhase(open ? (phase === 'menu' ? 'menu' : 'paused') : 'playing'); }
+    if (held) { lookX = lookY = 0; c.lookX = c.lookY = 0; }   // wstrzymana: mysz nie obraca głowy
     if (!frozen && (phase === 'playing' || phase === 'ended')) {   // menu i pauza: zachowania i reguły stoją; po końcu z rules.end 'stop' — też
       runs.forEach((r) => { r.input = r === me ? c : {}; r.run.step(dt, r.input, time); });
       if (items) { items.step(dt); items.sync(); JUNK_KIT.glow(items); if (machines.length) LIQUID_TIME.value += dt; }
@@ -422,6 +423,9 @@ export function createPlay(store, world, controls, actions, events) {
     get ui() { return playUI.ui; }, takesEscape: () => playUI.takesEscape(), settings,
     get rules() { return rules ? rules.state() : null; },
     get phase() { return phase; },   // 'off' | 'menu' | 'playing' | 'paused' | 'ended'
+    // wstrzymanie przez stronę gry (jak pauza menu, bez menu): zachowania i reguły stoją, kamera zostaje; false — dalej
+    hold(on) { held = !!on; if (held && document.pointerLockElement === world.renderer.domElement) document.exitPointerLock(); },
+    get held() { return held; },
     get time() { return gameT; },   // czas gry (s; zachowania w ruchu)
     // zapis gry (docs/scene/save.md): save(slot, napis, dane?), restore(slot | zapis), saves() — sloty tej sceny
     save, restore, saves: () => saveStore().list(), tell,

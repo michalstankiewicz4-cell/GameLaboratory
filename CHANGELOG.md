@@ -3,6 +3,52 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.161.0 · laboratorium atomowe 0.1.0 · wnętrza 0.2.0 · mechanika 1.3.11 · efekty dźwiękowe 1.3.9 · edytor 0.76.0 — 2026-12-05 (atomy, akcelerator, laboratorium pod ziemią)
+
+Pod grę Satisfactoria Mechanica (FPS w podziemnym laboratorium akceleratora, osobne repozytorium) — wszystko, co się
+dało, w silniku i w laboratoriach.
+
+### Nowe laboratorium: atomowe (`labs/atoms.html`, `docs/labs/atoms.md`)
+- Prawdziwa tablica Mendelejewa (118 pierwiastków, EN i PL; AtomKit `js/models/atoms/`), karta pierwiastka, izotopy,
+  model atomu (jądro z protonów i neutronów, elektrony na powłokach albo chmura), mapa 3300 nuklidów w barwach rozpadu,
+  łańcuchy rozpadów.
+- Akcelerator: tarcza, wiązka (protony, neutrony, elektrony, jony), energia, prąd, czas → oczekiwane i wylosowane liczby
+  jąder; jedno zderzenie krok po kroku. Widok Akcelerator: linia wiązki AccelKit albo jej części. `AtomsApi`.
+
+### Fizyka jądrowa (`js/behaviors/nuclear/`, `docs/behaviors/nuclear.md`)
+- Dane NUBASE2020 / AME2020 (`data/nuclides/`, skrypt `tools/atoms/build-nuclides.mjs`, licencja CC BY 3.0): masy, czasy
+  połowicznego rozpadu, rodzaje rozpadu, rok odkrycia.
+- Reakcje: kinematyka, bariera Coulomba (Bass), fuzja (Wong), quasi-rozszczepienie, jądro złożone z Q z mas, stygnięcie
+  modelem statystycznym (n, p, d, t, ³He, α, rozszczepienie z barierą powłokową, γ), fotojądrowe od elektronów,
+  fragmenty rozszczepienia, rozpady. Liczby zgodne z doświadczeniem co do rzędu wielkości (⁴⁸Ca + ²⁴⁹Cf → oganeson).
+- Stałe jądrowe w `js/core/units.js` (`NUCLEAR`).
+
+### Modele
+- AccelKit (`js/models/accelerator/`, `docs/models/accelerator.md`): rury z kołnierzami CF i pierścieniami śrub,
+  mieszki, kwadrupole, dipole, korektory, zbiorniki w.cz. z falowodem, źródło jonów na platformie WN, zawory, pompy,
+  próżniomierze, komora tarczy z kołem tarcz, detektor germanowy z dewarem, puszka Faradaya, podpory; linia z listy.
+- Monitor kineskopowy CRT (VideoKit `js/models/mech/video/crt.js`) i ekran CRT (`js/render/video/crt.js`): luminofor,
+  linie skanowania, poświata, powidok; **rozmagnesowanie kineskopu** przy włączeniu (jak w ProtoPort: drgania, kanały
+  RGB, plamy) z dźwiękiem — nowy dźwięk SfxKit `degauss`. Przybliżenie ekranu kliknięciem: `js/render/video/screen-focus.js`.
+- Wnętrza: podziemne laboratorium akceleratora (`js/models/interiors/accelerator-lab.js`, części `industrial.js`) — sala
+  z biurkami konsoli i monitorami, szafami z przyrządami, końcem linii wiązki; sklepiony tunel z linią wiązki, korytkami
+  kabli i rurami; korytarz wykuty w skale (CaveKit `js/models/caves/hewn.js`).
+- Rysowanie tablicy Mendelejewa i mapy nuklidów na płótnie (`js/render/atoms/table.js`).
+
+### Laboratoria
+- Wnętrza 0.2.0: wybór modelu (pokój z kafelkami, laboratorium akceleratora), widoki, monitory: klik — przybliżenie,
+  wyłącznik — zasilanie z rozmagnesowaniem; `InteriorsApi.model`, `monitors`, `power`, `degauss`, `zoom`.
+- Mechanika 1.3.11: monitor kineskopowy w przedmiotach (przekątna, luminofor, obudowa).
+- Efekty dźwiękowe 1.3.9: rozmagnesowanie kineskopu.
+
+### Silnik i scena
+- Chodzenie: bryły zderzeń modelu (`userData.colliders`, warstwa `COLLIDE_LAYER` — `js/core/layers.js`) zamiast
+  szczegółowych siatek (duże wnętrza bez kilkumilisekundowych promieni).
+- Gra bez edytora (`js/engine/game.js`): `game.hold(on)` (wstrzymanie przez stronę gry), `game.kit(id)` (dane
+  zbudowanego modelu), opcja `onFrame` (własna kamera przed obrazem); `world.kitOf(id)`.
+- Prefabrykaty `interiors/accelerator-lab`, `mech/accelerator-line`, `mech/crt-monitor`; edytor 0.76.0 — gotowa scena
+  „Laboratorium akceleratora”.
+
 ## Program 0.160.0 · edytor 0.75.1 · strona gry 0.5.1 — 2026-12-04 (przegląd GPT: poprawki i doktor kodu)
 
 Przegląd GPT z 2026-12-04 (`AI_COLLABORATION.md`, „Świeży przegląd po poprawkach”, punkty 1–42) sprawdzony w kodzie

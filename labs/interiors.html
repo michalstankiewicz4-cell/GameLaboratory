@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title data-pl="Laboratorium wnętrz — pokój z kafelkami, światło i woda | GameLaboratory">Interiors Lab — a tiled room, light and water | GameLaboratory</title>
+<title data-pl="Laboratorium wnętrz — pokój z kafelkami, laboratorium akceleratora | GameLaboratory">Interiors Lab — a tiled room, an accelerator laboratory | GameLaboratory</title>
 <meta name="description" content="GameLaboratory interiors lab: a closed room of glossy white ceramic tiles (MatKit glaze with grout and a slightly wavy surface), warm light panels under a plaster ceiling and shallow water over the floor reflecting the room — size, height, water depth and panels set with sliders. JSON for AI.">
 <link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/interiors.html">
 <meta property="og:type" content="website">
@@ -28,18 +28,23 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
+  <select id="model" data-tip="Interior" data-tip-pl="Wnętrze">
+    <option value="tiled" data-pl="Pokój z kafelkami">Tiled room</option>
+    <option value="accel" data-pl="Laboratorium akceleratora">Accelerator laboratory</option>
+  </select>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
 </div>
 <aside class="panel" data-std="info">
   <h2 class="stdName" data-pl="Wnętrza">Interiors</h2>
   <p class="stdText" data-pl="Zamknięty pokój wyłożony białą, błyszczącą glazurą: kafle 15 cm ułożone równo, z fugą, o lekko falistej powierzchni; sufit tynkowany z ciepłymi panelami świetlnymi i płytka woda na całej podłodze, która odbija pokój. Wymiary, wysokość, głębokość wody i panele — w oknie Pokój. W scenie: model Pokój z kafelkami (Wnętrza), gotowa scena Pokój z kafelkami i wodą.">A closed room lined with glossy white glaze: 15 cm tiles laid evenly with grout, their surface slightly wavy; a plaster ceiling with warm light panels and shallow water over the whole floor, reflecting the room. Size, height, water depth and panels — in the Room window. In a scene: the Tiled room model (Interiors), the ready scene Tiled room with water.</p>
+  <p class="stdText" data-pl="Podziemne laboratorium akceleratora: sala pomiarowa z biurkami konsoli i monitorami kineskopowymi, szafami z przyrządami i końcem linii wiązki (komora tarczy, detektor), sklepiony tunel akceleratora z linią wiązki, korytkami kabli i rurami oraz krótki korytarz wykuty w skale. Klik w ekran monitora — przybliżenie (Esc albo drugi klik — z powrotem), klik w wyłącznik — zasilanie; włączenie rozmagnesowuje kineskop.">An underground accelerator laboratory: a measurement room with console desks and CRT monitors, instrument racks and the end of the beam line (target chamber, detector), a vaulted accelerator tunnel with the beam line, cable trays and pipes, and a short corridor cut in the rock. Click a monitor screen — zoom in (Esc or a second click — back), click the power switch — power; switching on degausses the tube.</p>
   <p class="note" data-pl="Dla AI: InteriorsApi w konsoli.">For AI: InteriorsApi in the console.</p>
 </aside>
-<aside class="panel" data-window="room" data-title="Room" data-title-pl="Pokój">
+<aside class="panel" data-window="room" data-title="Settings" data-title-pl="Ustawienia">
   <div id="params"></div>
   <div class="btns"><button type="button" id="defaults" data-pl="Domyślne">Defaults</button></div>
-  <p class="note" data-pl="Wymiary co 15 cm — w rogach całe kafle. Głębokość wody 0 — podłoga sucha.">Sizes in steps of 15 cm — whole tiles in the corners. Water depth 0 — a dry floor.</p>
+  <p class="note" id="roomNote" data-pl="Wymiary co 15 cm — w rogach całe kafle. Głębokość wody 0 — podłoga sucha.">Sizes in steps of 15 cm — whole tiles in the corners. Water depth 0 — a dry floor.</p>
 </aside>
 <aside class="panel" data-std="camera">
   <div class="btns" id="cams"></div>

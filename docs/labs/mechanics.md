@@ -507,7 +507,11 @@ ten sam kod co w Warsztacie; [`../scene/README.md`](../scene/README.md)). Budowa
 - Modele VideoKit (`js/models/mech/video/`): kamera przemysłowa na statywie (`camera.js` — przetwornik 1/2,9" 5,37 × 3,02 mm,
   ogniskowa 4–25 mm → kąt widzenia, głowica panoramiczno-uchylna `aim(P)`, `lens()` / `dir()` — źrenica i oś w świecie),
   monitor LCD 24" (`monitor.js` — obszar aktywny 531 × 299 mm, stojak podłogowy albo nóżka, ekran błyszczący z obrazem jako
-  świeceniem, „Brak sygnału” bez wejścia, przycisk zasilania).
+  świeceniem, „Brak sygnału” bez wejścia, przycisk zasilania), monitor kineskopowy CRT (`crt.js` — 12–21″, obudowa beżowa,
+  szara albo czarna, wypukły ekran za szkłem, pokrętła, wyłącznik z diodą, podstawa obrotowo-uchylna; obraz
+  `js/render/video/crt.js`: luminofor P1 / P3 / P4 albo kolorowy, linie skanowania, poświata, powidok; włączenie
+  rozmagnesowuje kineskop — drgania, rozjechane kanały RGB, kolorowe plamy, jak w ProtoPort; dźwięk — zdarzenie
+  `degauss`, SfxKit). Przedmioty: monitor CRT (przekątna, luminofor, obudowa).
 - Obraz: `js/render/video/feed.js` — kamera wirtualna w źrenicy obiektywu (kąt z przetwornika i ogniskowej) renderuje scenę do
   tekstury 640 × 360 (half float, kolor liniowy) 25 razy na sekundę; na czas renderu ekran monitora jest chowany.
 - Maszyna i Fizyka (`video-station.js`): kamera f = 12 mm przed zegarem (z boku, nie zasłania widoku „Zegar”), wycelowana

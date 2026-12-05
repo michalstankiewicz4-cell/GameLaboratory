@@ -65,7 +65,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Budowle | `labs/structures.html` | [labs/structures.md](labs/structures.md), [labs/structures/coastal.md](labs/structures/coastal.md), [labs/structures/super300.md](labs/structures/super300.md) |
 | | Miasto (CityKit: budynki, wypalone fasady z paralaksą) | `labs/city.html`, `js/models/city/`, `js/models/houses/` | [labs/city.md](labs/city.md), [models/city.md](models/city.md), [models/houses.md](models/houses.md) |
 | | Ulice (StreetKit: przekroje, skrzyżowania, sygnalizatory, latarnie, znaki, wiadukty, tunele, kładki, parkingi) | `labs/streets.html`, `js/models/streets/` | [labs/streets.md](labs/streets.md), [models/streets.md](models/streets.md) |
-| | Wnętrza (pokój z kafelkami: glazura, panele świetlne, woda z odbiciem) | `labs/interiors.html`, `js/models/interiors/` | [labs/interiors.md](labs/interiors.md) |
+| | Wnętrza (pokój z kafelkami: glazura, panele świetlne, woda z odbiciem; podziemne laboratorium akceleratora: sala z monitorami CRT, tunel z linią wiązki, korytarz w skale) | `labs/interiors.html`, `js/models/interiors/` | [labs/interiors.md](labs/interiors.md) |
 | | Rośliny | `labs/plants.html` | [labs/plants.md](labs/plants.md) |
 | | Skały | `labs/rocks.html` | [labs/rocks.md](labs/rocks.md) |
 | | Przedmioty (złomowisko) | `labs/items.html`, `js/models/junkyard/` | [labs/items.md](labs/items.md), [models/junkyard.md](models/junkyard.md) |
@@ -77,6 +77,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | SDF Walkers *(grupa postaci SDF)* | `labs/walkers.html` | [labs/walkers/README.md](labs/walkers/README.md), [labs/walkers/roadmap.md](labs/walkers/roadmap.md) |
 | | Generator zombie *(grupa postaci SDF)* | `labs/zombies.html` | [labs/zombies.md](labs/zombies.md) |
 | Materiały i grafika | Materiały (MatKit: PBR, starzenie) | `labs/materials.html`, `js/render/materials/` | [labs/materials.md](labs/materials.md) |
+| | Atomy (AtomKit: tablica Mendelejewa, model atomu; nuklidy NUBASE2020 i reakcje jądrowe; akcelerator AccelKit) | `labs/atoms.html`, `js/models/atoms/`, `js/models/accelerator/`, `js/behaviors/nuclear/` | [labs/atoms.md](labs/atoms.md), [models/atoms.md](models/atoms.md), [models/accelerator.md](models/accelerator.md), [behaviors/nuclear.md](behaviors/nuclear.md) |
 | | Chemia (ChemKit: szkło, palnik, statywy, destylacja; chemia roztworów, ciecz z załamaniem) | `labs/chemistry.html`, `js/models/chem/`, `js/render/chem/` | [labs/chemistry.md](labs/chemistry.md) |
 | | Materiały budowlane (BuildKit: cegły, zaprawa, deski, posadzki, tynk, malowanie) | `labs/building-materials.html`, `js/models/building/` | [labs/building-materials.md](labs/building-materials.md) |
 | | Sztuka (obrazy 2D, ekspertyza) | `labs/art.html`, `js/render/art/` | [labs/art.md](labs/art.md) (obiekty: [labs/art/](labs/art/)) |
@@ -105,6 +106,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Metryki kodu (informacyjnie; także gra na silniku) | `tools/metrics.mjs` — złożoność, długość i zagnieżdżenie funkcji, fan-in i fan-out, powtórzenia, zmiany z gita i hotspoty | [tools/metrics.md](tools/metrics.md) |
 | Inwentaryzacja komentarzy (co jakiś czas, z przeglądem sensu) | `tools/comments.mjs` | [tools/comments.md](tools/comments.md) |
 | Sprawdzenia bez okna (Playwright dla Node; serwer plików i Chromium — `tools/shared/headless.mjs`) | `tools/doctor.mjs` (doktor modeli z wzorcem), `tools/lab-check.mjs` (laboratoria modeli, zrzuty do `tools/out/`), `tools/pixel-check.mjs` (Pixel Studio) | opis w nagłówku każdego skryptu |
+| Dane laboratorium atomowego | `tools/atoms/build-nuclides.mjs` (NUBASE2020 → `data/nuclides/nubase2020.json`), `tools/atoms/build-elements.mjs` (→ `js/models/atoms/elements-data.js`) | opis w nagłówku skryptu, licencja `data/nuclides/LICENCJA.txt` |
 | Dane laboratoriów obrazów i języka | `tools/img/build-*.mjs` + `image-tools.mjs` (→ `data/img/`, `data/img-color/`; Node bez pakietów npm, JPEG z CIFAR-10 dekoduje Chromium z Playwright), `tools/lang/build-wasm.js` + `matmul.wat` (→ `js/labs/lang/wasm.js`) | opis w nagłówku każdego skryptu |
 
 ## Przewodniki

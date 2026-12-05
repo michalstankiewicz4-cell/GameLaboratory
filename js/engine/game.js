@@ -12,7 +12,10 @@
 //                                  dźwięk, UI gry i zasoby karty graficznej zwolnione, płótno zdjęte; potem load()
 //                                  i start() rzucają błąd (nowa gra — nowe createGame)
 // status(tekst) — linia stanu gry (sterowanie, prędkość…); onPlay(gra) — zmiana gra / stop; onNext({ scene, keep }) —
-// reguły gry prowadzą do następnej sceny (id gotowej sceny, liczby gry do przeniesienia).
+// reguły gry prowadzą do następnej sceny (id gotowej sceny, liczby gry do przeniesienia); onFrame(dt, czas) — co klatkę po
+// grze, przed obrazem (strona gry może tu ustawić kamerę: przybliżenie ekranu).
+//   game.hold(on) — gra wstrzymana przez stronę (zachowania stoją, wskaźnik zwolniony); game.kit(id) — dane zbudowanego
+//   modelu obiektu (kit prefabrykatu: monitory laboratorium, linia wiązki…)
 import * as THREE from '../../vendor/three/three.module.js';
 import { OrbitControls } from '../../vendor/three/addons/controls/OrbitControls.js';
 import { normalize, emptyScene } from '../scene/scene-data.js';
@@ -24,7 +27,7 @@ import { createPlay } from './play.js';
 
 const D2R = Math.PI / 180;
 
-export function createGame(container, { status = () => {}, onPlay = () => {}, onWarn = null, onNext = null } = {}) {
+export function createGame(container, { status = () => {}, onPlay = () => {}, onWarn = null, onNext = null, onFrame = null } = {}) {
   const store = { scene: emptyScene('Scene'), selectedId: null };   // to, co play.js i world.js czytają ze stanu edytora
   const warn = onWarn || ((id) => { if (window.LabLog) window.LabLog.add('warn', 'Scene: missing ' + id); else console.warn('Scene: missing', id); });
   const world = createWorld(container, store, warn);
@@ -65,7 +68,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     return s;
   }
   world.afterAsync = () => frame();
-  world.start((dt, time) => { play.frame(dt, time); orbit.update(); });
+  world.start((dt, time) => { play.frame(dt, time); orbit.update(); if (onFrame) onFrame(dt, time); });   // onFrame — strona gry po klatce gry, przed obrazem (np. własna kamera)
 
   return {
     load, frame,
@@ -79,6 +82,8 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     save: (slot, label, data) => play.save(slot, label, data), restore: (src) => play.restore(src), saves: () => play.saves(),
     control(id) { store.selectedId = id && store.scene.objects.some((o) => o.id === id) ? id : null; },   // kim gra gracz (przed start)
     takesEscape: () => play.takesEscape(),
+    hold: (on) => play.hold(on), get held() { return play.held; },
+    kit: (id) => world.kitOf(id),
     get playing() { return play.playing; },
     get scene() { return JSON.parse(JSON.stringify(store.scene)); },   // kopia: zmiana nie omija load() (normalizacji i świata 3D)
     world, play, orbit, events,

@@ -25,3 +25,12 @@ export const SPACE = {
   systemScale: 12.5,     // m na jednostkę SystemKit (gwiazda ~4 → ok. 50 m, jak słońce sceny)
   planetMetres: 8000,    // m promienia planety na jednostkę rozmiaru BodyKit (ląd z planety: SurfaceKit, laboratorium lądu)
 };
+// fizyka jądrowa (js/behaviors/nuclear/): energie w MeV, długości w fm (10⁻¹⁵ m), masy jako nadwyżki masy w MeV (NUBASE)
+export const NUCLEAR = {
+  e2: 1.439964,          // MeV·fm — e²/(4πε₀) (energia Coulomba dwóch ładunków elementarnych w odległości 1 fm)
+  hbarc: 197.3269804,    // MeV·fm — ħc
+  hbar: 6.582119569e-22, // MeV·s — ħ (szerokość stanu ↔ czas życia)
+  u: 931.49410242,       // MeV — jednostka masy atomowej
+  mN: 939.0,             // MeV — masa nukleonu (średnia, do kinematyki)
+  me: 0.51099895,        // MeV — masa elektronu
+};

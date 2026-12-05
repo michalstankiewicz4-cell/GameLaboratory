@@ -27,6 +27,9 @@ game.stop();                     // modele wracają na miejsca z danych
 | `frame(id?)` | kadr kamery: cała scena albo jeden obiekt |
 | `dispose()`, `disposed` | koniec gry na stronie: gra staje, pętla klatek i słuchacze (klawiatura, mysz, rozmiar okna) odpięte, dźwięk i UI gry wyłączone, modele i otoczenie zwolnione z karty graficznej, kontekst WebGL oddany, płótno zdjęte. Potem `load()` i `start()` rzucają błąd — nowa gra to nowe `createGame` (np. ponowne wczytanie podglądu, kilka gier po kolei na jednej stronie) |
 | `takesEscape()` | czy Esc weźmie UI gry sceny (pauza, okno, dialog) — wtedy gra się nie zatrzymuje |
+| `hold(on)`, `held` | wstrzymanie przez stronę gry (jak pauza menu, bez menu): zachowania i reguły stoją, mysz nie obraca głowy, wskaźnik zwolniony; np. przybliżony ekran monitora albo własne okno gry na stronie |
+| `kit(id)` | dane zbudowanego modelu obiektu (`kit` prefabrykatu: monitory laboratorium akceleratora, linia wiązki…) albo `null` |
+| opcja `onFrame(dt, czas)` | co klatkę po grze, przed obrazem — strona gry może tu ustawić kamerę (przybliżenie ekranu: `js/render/video/screen-focus.js`) |
 | `scene` | dane sceny — kopia przy każdym odczycie (zmiana kopii nie rusza gry; zmiany — przez `load`) |
 | `world` | świat 3D (`js/engine/world.js`): `renderer`, `scene`, `camera`, `stage` (scena bazowa), `built` (modele), `bounds(id)`, `costOf(obiekt)` (trójkąty i wywołania rysowania modelu), `instances()` (rysowanie instancjami: `{ objects, draws, instances }`) |
 | `play` | gra (`js/engine/play.js`): `sounds`, `music`, `weather`, `settings` (ustawienia gracza), `ui` (UI gry sceny) |

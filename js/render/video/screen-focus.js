@@ -1,0 +1,46 @@
+// Przybliżenie ekranu: kamera staje na wprost ekranu monitora (CRT albo LCD z VideoKit), tak żeby obraz wypełnił widok
+// z małym marginesem — kliknięcie w ekran w laboratorium i w grze. Płynne przejście: lerp położenia i kierunku.
+//   monitorOf(obiekt) → grupa monitora (userData.kind === 'crt' lub userData.screen) albo null — od trafionej siatki w górę
+//   screenPose(monitor, camera, margin = 1.12) → { position, target, normal } (świat)
+//   createFocus(camera) → { to(monitor), back(), active, update(dt) → true, gdy kamera należy do przybliżenia }
+//     to() zapamiętuje, skąd kamera przyszła; back() wraca tam płynnie; update woła pętla przed renderem
+import * as THREE from '../../../vendor/three/three.module.js';
+
+export function monitorOf(o) {
+  for (let x = o; x; x = x.parent) if (x.userData && (x.userData.kind === 'crt' || x.userData.screen)) return x;
+  return null;
+}
+export function screenPose(monitor, camera, margin = 1.12) {
+  const u = monitor.userData, scr = u.screen;
+  scr.updateWorldMatrix(true, false);
+  const target = new THREE.Vector3().setFromMatrixPosition(scr.matrixWorld);
+  const normal = new THREE.Vector3(0, 0, 1).transformDirection(scr.matrixWorld).normalize();
+  const H = (u.H || 0.3) * margin, W = (u.W || 0.4) * margin, fov = camera.fov * Math.PI / 180;
+  const dist = Math.max(H / 2 / Math.tan(fov / 2), W / 2 / (Math.tan(fov / 2) * camera.aspect));
+  return { target, normal, position: target.clone().addScaledVector(normal, dist) };
+}
+export function createFocus(camera) {
+  let from = null, goal = null, k = 0, dir = 0;
+  const pos = new THREE.Vector3(), look = new THREE.Vector3(), fwd = new THREE.Vector3();
+  const st = {
+    get active() { return !!goal; },
+    monitor: null,
+    to(monitor) {
+      const p = screenPose(monitor, camera);
+      if (!goal) { camera.getWorldDirection(fwd); from = { position: camera.position.clone(), target: camera.position.clone().add(fwd) }; k = 0; }
+      goal = p; st.monitor = monitor; dir = 1;
+    },
+    back() { if (goal) dir = -1; },
+    // → true: kamerę ustawia przybliżenie (pętla nie rusza jej sama)
+    update(dt) {
+      if (!goal) return false;
+      k = Math.min(1, Math.max(0, k + dir * dt / 0.6));
+      const e = k * k * (3 - 2 * k);
+      pos.lerpVectors(from.position, goal.position, e); look.lerpVectors(from.target, goal.target, e);
+      camera.position.copy(pos); camera.lookAt(look);
+      if (dir < 0 && k === 0) { goal = null; st.monitor = null; return true; }
+      return true;
+    },
+  };
+  return st;
+}

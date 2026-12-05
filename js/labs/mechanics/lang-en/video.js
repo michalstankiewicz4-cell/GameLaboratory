@@ -1,6 +1,18 @@
 // Słownik laboratorium mechaniki, polski → angielski — wideo: kamera, monitor, obraz z kamery na żywo, lustro stojące.
 // Całość składa lang-en.js; użycie — T / tr w lang.js.
 export const VIDEO = {
+"Monitor kineskopowy (CRT)": "CRT monitor",
+"Luminofor": "Phosphor",
+"P1 zielony": "P1 green",
+"P3 bursztynowy": "P3 amber",
+"P4 biały": "P4 white",
+"kolorowy": "colour",
+"beżowa": "beige",
+"szara": "grey",
+"czarna": "black",
+"linie skanowania, poświata, powidok; rozmagnesowanie przy włączeniu": "scan lines, glow, afterglow; degaussing at power-on",
+"Dźwięk": "Sound",
+"rozmagnesowanie — zdarzenie modelu (SfxKit)": "degauss — a model event (SfxKit)",
 "Kamera przemysłowa na statywie": "Industrial camera on a tripod",
 "Monitor LCD 24\" na stojaku": "24\" LCD monitor on a stand",
 "Monitor LCD 24\"": "24\" LCD monitor",

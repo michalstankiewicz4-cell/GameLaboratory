@@ -23,19 +23,45 @@ Pliki: `js/labs/interiors/` — `interiors.js` (okna, kamera, pętla, API), `loo
 - Woda: lustro (Reflector) z odbiciem pokoju, zmarszczki (kilka drobnych fal) i Fresnel — pod kątem odbija mocniej,
   z góry widać kafle; `userData.noCollide` — gracz przez nią przechodzi. Głębokość 0 — sucho.
 
+## Laboratorium akceleratora (`js/models/interiors/accelerator-lab.js`)
+
+`buildAcceleratorLab({ tunnel = 12, room = [10, 8, 3.6], corridor = 12, phosphor, seed })` → `{ group, consoles: [{ role,
+monitor }], beamline, target, spawn, tick(t, dt), dispose(), info }`; `PARAMS` — długość tunelu, korytarza w skale,
+ziarno skały. Wspólne części wnętrz przemysłowych: `js/models/interiors/industrial.js` (materiały MatKit, ściana
+z otworami, ościeża, świetlówki, lampy w koszu, korytko kablowe z kablami, rury na wspornikach z kołnierzami, biurko,
+klawiatura, krzesło, szafa 19″ z przyrządami i diodami, szafka, znak promieniowania).
+
+- **Sala pomiarowa**: ściany z zieloną lamperią, posadzka żywiczna, cztery oprawy świetlówkowe, trzy biurka konsoli
+  z sześcioma monitorami kineskopowymi (role: `beam`, `main`, `table`, `log`, `spectrum`, `status`; domyślna treść —
+  `defaultScreen`, gra rysuje własną przez `monitor.userData.crt.draw`), pięć szaf z przyrządami, szafka, koniec linii
+  wiązki (kwadrupole, komora tarczy, detektor germanowy, pochłaniacz), otwarte stalowe drzwi do tunelu, przepust rury.
+- **Tunel** (sklepiony beton 3,2 × 3,1 m): linia wiązki AccelKit (`js/models/accelerator/`) z magnesami i zbiornikami
+  w.cz., dwa korytka kabli nad nią, po drugiej stronie rury chłodzenia (niebieska i czerwona z kołnierzami na śrubach),
+  sprężonego powietrza, gazu i miedziane rurki; skrzynki, znaki, żółte linie przejścia, świetlówki; portal na wlocie.
+- **Korytarz wykuty w skale** (CaveKit `js/models/caves/hewn.js`): podkowa 2,8 × 3,4 m, ślady urabiania, ślepe przodki
+  na obu końcach, lampy w koszu na przewodzie.
+- **Bryły zderzeń** (`userData.colliders`): kilkadziesiąt prostych brył dla chodzenia (`js/behaviors/land/walk.js`).
+
+Monitory: klik w ekran — przybliżenie (`js/render/video/screen-focus.js`; Esc albo drugi klik — z powrotem), klik
+w wyłącznik — zasilanie; włączenie rozmagnesowuje kineskop (ekran: `js/render/video/crt.js`, dźwięk — zdarzenie
+modelu `degauss`, SfxKit).
+
 ## Okna
 
 - **Opis**.
-- **Pokój** — szerokość, głębokość, wysokość (co 15 cm), głębokość wody, paneli w rzędzie; Domyślne.
-- **Kamera** — widoki Z zewnątrz i W środku; przeciąganie — obrót, kółko — odległość, W A S D — przesuwanie.
+- **Ustawienia** — pokój: szerokość, głębokość, wysokość (co 15 cm), głębokość wody, paneli w rzędzie; laboratorium
+  akceleratora: długość tunelu i korytarza, ziarno skały; Domyślne. Model — lista na pasku.
+- **Kamera** — pokój: Z zewnątrz i W środku; laboratorium akceleratora: Całość, Laboratorium, Tunel, Korytarz w skale; przeciąganie — obrót, kółko — odległość, W A S D — przesuwanie.
 - **Wydajność** — z modelem: podłoga (m²), liczba kafli, woda (litry), panele.
 
 ## Dla AI
 
-`InteriorsApi.get()`, `set({ w, d, h, water, panels })` (tylko znane pola w granicach `PARAMS`; odrzucone w `bad`),
-`defaults()`, `view('outside' | 'inside')`, `params` (opis suwaków).
+`InteriorsApi.model('tiled' | 'accel')`, `get()`, `set({ … })` (tylko znane pola w granicach `PARAMS` bieżącego modelu;
+odrzucone w `bad`), `defaults()`, `views()`, `view(id)`, `params` (opis suwaków); laboratorium akceleratora:
+`monitors()`, `power(i, on)`, `degauss(i)`, `zoom(i | null)`.
 
 ## W scenie
 
-Prefabrykat `interiors/tiled-room` (rodzina Wnętrza; „Otwórz w laboratorium” prowadzi tutaj) — w scenie stoi pokój
+Prefabrykat `interiors/accelerator-lab` (Wnętrza) i gotowa scena „Laboratorium akceleratora” (`editor/js/scenes/accelerator.js`:
+podziemie bez jaskini, gracz w sali). Prefabrykat `interiors/tiled-room` (rodzina Wnętrza; „Otwórz w laboratorium” prowadzi tutaj) — w scenie stoi pokój
 domyślny; gotowa scena `tiledRoom` z graczem w pierwszej osobie (`humans/player`, zachowanie `walk`).

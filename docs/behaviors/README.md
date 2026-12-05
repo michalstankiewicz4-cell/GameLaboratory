@@ -12,7 +12,8 @@ Zasada (CLAUDE.md): fizyka jest prawdziwa — start, ruch, skręt i zatrzymanie 
 | jazda po lądzie | `land/drive.js` | ląd | laboratorium pojazdów — ląd (łaziki, pojazdy drogowe), edytor sceny (pojazdy drogowe, łaziki) |
 | ciąg w próżni | `space/thrust.js` | kosmos | edytor sceny (statki kosmiczne, dron) |
 | orbita | `space/orbit.js` | kosmos | edytor sceny (ciała niebieskie) |
-| chodzenie w pierwszej osobie | `land/walk.js` | ląd (także podziemie) | edytor sceny (`walk`: gracz `humans/player`, scena „Pokój z kafelkami i wodą”) |
+| chodzenie w pierwszej osobie | `land/walk.js` | ląd (także podziemie) | edytor sceny (`walk`: gracz `humans/player`, sceny „Pokój z kafelkami i wodą”, „Laboratorium akceleratora”), gra Satisfactoria Mechanica |
+| reakcje jądrowe i rozpady | `nuclear/` (`nuclides.js` — NUBASE2020, `reaction.js` — fuzja, jądro złożone, odparowanie, rozszczepienie, rozpady; opis [`nuclear.md`](nuclear.md)) | każde (jądro nie zależy od środowiska) | laboratorium atomowe, gra Satisfactoria Mechanica |
 | lądowanie | `land/lander.js` | ląd | laboratorium pojazdów — ląd (statki kosmiczne), edytor sceny (statki kosmiczne nad lądem) |
 | lot w atmosferze | `air/flight.js` | ląd (powietrze nad lądem) | edytor sceny (Spitfire) |
 | koło na szynie — skład | `rail/physics.js`, `rail/rail.js` | ląd | laboratorium pojazdów — ląd (pociąg) |
@@ -125,6 +126,9 @@ długość styku), `gauge`, wymiary; brakujące wyprowadzone (moc z `accel` i `m
   niż R. Podłoga: promień w dół od wysokości schodka (0,3 m) — najwyższa powierzchnia, inaczej teren sceny (`ground`).
   Spadanie z grawitacją środowiska.
 - Pomija: model gracza (`ignore`), niewidoczne i `userData.noCollide` (woda pokoju z kafelkami).
+- Bryły zderzeń: model z `userData.colliders` (grupa prostych brył na warstwie `COLLIDE_LAYER` = 30, `js/core/layers.js`
+  — kamera i cienie ich nie rysują) jest sprawdzany tylko nimi, bez schodzenia w jego siatki. Dla dużych wnętrz
+  (laboratorium akceleratora: setki tysięcy trójkątów) promień kosztowałby kilka milisekund.
 
 ## Lądowanie (`land/lander.js`)
 
