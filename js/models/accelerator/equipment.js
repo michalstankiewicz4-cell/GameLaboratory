@@ -142,13 +142,19 @@ export function targetChamber({ R = 0.22, H = 0.42, name } = {}) {
   // wejście i wyjście wiązki (CF63 na osi x) oraz króćce boczne CF40 pod różnymi kątami
   for (const e of [-1, 1]) { const n = mesh(cylX(cf(63).pipe / 2, 0.12, 24), M.stainless); n.position.x = e * (R + 0.04); g.add(n); const f = mesh(flangeGeometry(63), M.stainless); f.position.x = e * (R + 0.1); f.rotation.y = e < 0 ? Math.PI : 0; g.add(f); }
   for (const a of [Math.PI / 4, -Math.PI / 4, (3 * Math.PI) / 4]) { const p = port({ dn: 40, len: 0.14, dir: [Math.cos(a), 0, Math.sin(a)], from: R - 0.01 }); p.rotation.set(0, 0, 0); p.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); g.add(p); }
-  // okna (szkło w kołnierzu) — z przodu i od góry pod kątem
+  // okna (szkło w kołnierzu) — z przodu i od góry pod kątem; za szkłem świecąca tarcza „widoku do środka” (błysk)
+  const windows = [];
   for (const [a, y] of [[Math.PI / 2, 0.05], [-Math.PI / 2, -0.02]]) {
     const d = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), w = new THREE.Group(); w.position.copy(d.clone().multiplyScalar(R + 0.02)).setY(y); w.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d); g.add(w);
     w.add(mesh(cylX(0.06, 0.04, 32), M.stainless));
     const f = mesh(flangeGeometry(100), M.stainless); f.position.x = 0.06; w.add(f);
     const gl = mesh(cylX(0.045, 0.006, 32), M.glass, false); gl.position.x = 0.062; w.add(gl);
     const br = boltRing(100); br.position.x = 0.06; w.add(br);
+    const view = new THREE.Mesh(new THREE.CircleGeometry(0.044, 32).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0a0c10, map: glowTex() }));
+    view.position.x = 0.058; view.name = 'window view'; w.add(view);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: FLASH_COL, map: glowTex(), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    halo.position.x = 0.075; halo.name = 'window glow'; halo.userData.noCollide = true; w.add(halo);
+    windows.push({ view, halo });
   }
   // przepust obrotowy z kołem tarcz (widać przez okno) i silnik krokowy
   const wheel = new THREE.Group(); wheel.name = 'target wheel'; g.add(wheel);
@@ -160,8 +166,57 @@ export function targetChamber({ R = 0.22, H = 0.42, name } = {}) {
   const motor = mesh(box(0.08, 0.1, 0.08, 0.008), M.black); motor.position.y = lidY + 0.15; g.add(motor);
   g.add(mesh(tubeAlong([[0.04, lidY + 0.16, 0], [0.12, lidY + 0.16, 0], [0.2, lidY + 0.3, 0.1]], 0.004, 0.04, 8), M.cable));
   const tp = turboPump(); tp.position.set(0, -H / 2 - 0.16, 0); tp.rotation.z = Math.PI; g.add(tp);
-  g.userData = { kind: 'target', L: 2 * (R + 0.1), wheel, bottom: -H / 2 - 0.3 };
+  // błysk w komorze (strzał wiązki w tarczę): rozżarzony punkt tarczy, kula poświaty widoczna przez okna, iskry rozbiegające
+  // się od tarczy i światło, które wychodzi przez okna na salę; flash(siła 0…1, czas s) — rozbłysk i gasnąca poświata,
+  // beam(on) — słaba poświata, gdy wiązka trafia w tarczę; update(dt) w klatce
+  const fx = flashFx(R, H, windows); g.add(fx.group);
+  g.userData = { kind: 'target', L: 2 * (R + 0.1), wheel, bottom: -H / 2 - 0.3, flash: fx.flash, beam: fx.beam, updateFx: fx.update };
   return g;
+}
+
+const FLASH_COL = new THREE.Color(0.75, 0.85, 1.0);
+let GLOW_TEX = null;   // plamka: jasny środek, miękki brzeg (okno komory i poświata przed nim)
+function glowTex() {
+  if (GLOW_TEX || typeof document === 'undefined') return GLOW_TEX;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, '#d8e4ff'); g.addColorStop(0.6, 'rgba(120,150,220,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); GLOW_TEX = new THREE.CanvasTexture(c); GLOW_TEX.colorSpace = THREE.SRGBColorSpace; return GLOW_TEX;
+}
+function flashFx(R, H, windows = []) {
+  const dark = new THREE.Color(0x0a0c10), wc = new THREE.Color();
+  const group = new THREE.Group(); group.name = 'flash';
+  const add = new THREE.MeshBasicMaterial({ color: FLASH_COL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), add.clone()); core.name = 'beam spot'; group.add(core);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(R * 0.85, 24, 16), add.clone()); halo.name = 'glow'; halo.material.side = THREE.BackSide; group.add(halo);
+  const N = 60, pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), life = new Float32Array(N);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pm = new THREE.PointsMaterial({ color: 0xcfe2ff, size: 0.012, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const sparks = new THREE.Points(pg, pm); sparks.frustumCulled = false; sparks.name = 'sparks'; group.add(sparks);
+  const light = new THREE.PointLight(FLASH_COL, 0, 6, 2); light.name = 'flash light'; group.add(light);
+  for (const o of [core, halo, sparks]) o.userData.noCollide = true;
+  let e = 0, decay = 1, beamOn = false, t = 0;
+  const spawn = (n) => { for (let i = 0, k = 0; i < N && k < n; i++) { if (life[i] > 0) continue; k++; life[i] = 0.25 + Math.random() * 0.5; pos.set([0, 0, 0], i * 3);
+    const u = Math.random() * 2 - 1, f = Math.random() * Math.PI * 2, s = 0.4 + Math.random() * 0.9, q = Math.sqrt(1 - u * u); vel.set([Math.cos(f) * q * s, u * s, Math.sin(f) * q * s], i * 3); } };
+  return {
+    group,
+    flash(strength = 1, dur = 2.5) { strength = Number.isFinite(strength) ? Math.max(0, Math.min(1, strength)) : 1; e = Math.max(e, 0.35 + 0.65 * strength); decay = Number.isFinite(dur) && dur > 0.1 ? Math.min(10, dur) : 2.5; spawn(Math.round(20 + 40 * strength)); },
+    beam(on) { beamOn = !!on; },
+    update(dt) {
+      t += dt; const glow = beamOn ? 0.12 + 0.04 * Math.sin(t * 40) : 0;
+      e = Math.max(0, e - e * dt * (3 / decay) - dt * 0.02);
+      const v = Math.max(e, glow), flick = 0.85 + 0.15 * Math.sin(t * 73) * Math.sin(t * 31);
+      core.material.opacity = Math.min(1, v * 2) * flick; core.scale.setScalar(1 + v * 3);
+      halo.material.opacity = v * 0.35 * flick; light.intensity = v * 25 * flick;
+      wc.copy(dark).lerp(FLASH_COL, Math.min(1, v * 1.4) * flick).multiplyScalar(1 + v * 2); for (const w of windows) { w.view.material.color.copy(wc); w.halo.material.opacity = Math.min(1, v * 0.9) * flick; }   // okna świecą błyskiem, poświata przed nimi
+      let alive = 0;
+      for (let i = 0; i < N; i++) { if (life[i] <= 0) continue; life[i] -= dt; alive++;
+        for (let c = 0; c < 3; c++) { pos[i * 3 + c] += vel[i * 3 + c] * dt; vel[i * 3 + c] *= 1 - dt * 1.5; }
+        if (Math.hypot(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]) > R * 0.95) life[i] = 0;
+        if (life[i] <= 0) pos.set([0, 0, 0], i * 3); }
+      if (beamOn && Math.random() < dt * 6) spawn(1);
+      pg.attributes.position.needsUpdate = true; pm.opacity = alive ? 0.9 : 0;
+    },
+  };
 }
 
 // detektor germanowy: kriostat z dewarem (obok komory, oś detektora wzdłuż dir od punktu tarczy)

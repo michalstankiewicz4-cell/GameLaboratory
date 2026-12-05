@@ -87,9 +87,11 @@ function paramsUI() {
     inp.addEventListener('input', () => { S()[k] = +inp.value; out.textContent = fmt(k, S()[k]); save(); rebuild(); });
     return el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), inp, out);
   }));
-  $('roomNote').hidden = model !== 'tiled';
+  $('roomNote').hidden = model !== 'tiled'; $('flash').hidden = model !== 'accel';
 }
 $('defaults').addEventListener('click', () => { Object.assign(S(), cur().defaults); save(); paramsUI(); rebuild(); });
+// strzał w tarczę: błysk w komorze próżniowej (AccelKit — rozbłysk, poświata przez okna, iskry, światło na sali)
+$('flash').addEventListener('click', () => { if (room && room.beamline) room.beamline.flash(1, 3); });
 $('model').value = model;
 $('model').addEventListener('change', () => { model = $('model').value; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); });
 
@@ -144,7 +146,7 @@ function loop(now) {
 
 // InteriorsApi — dla AI i testów: model('tiled' | 'accel'), get() — ustawienia bieżącego modelu, set({ … }) — tylko
 // poprawne wartości (w granicach PARAMS modelu), defaults(), view(id), views(), params — opis suwaków; monitory
-// (laboratorium akceleratora): monitors() → [{ role, on }], power(i, on), degauss(i), zoom(i | null)
+// (laboratorium akceleratora): monitors() → [{ role, on }], power(i, on), degauss(i), zoom(i | null), flash(siła 0…1) — strzał w tarczę
 window.InteriorsApi = {
   get params() { return cur().params.map(([key, label, labelPl, min, max, step]) => ({ key, label, labelPl, min, max, step })); },
   model(id) { if (id === undefined) return model; if (!Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; $('model').value = id; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
@@ -162,6 +164,7 @@ window.InteriorsApi = {
   monitors: () => (room && room.consoles ? room.consoles.map((c) => ({ role: c.role, on: c.monitor.userData.on })) : []),
   power(i, on = true) { const m = monitors[i]; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; m.userData.setOn(!!on); return { ok: true }; },
   degauss(i) { const m = monitors[i]; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; m.userData.degauss(); return { ok: true }; },
+  flash(strength = 1) { if (!room || !room.beamline) return { ok: false, error: 'accelerator laboratory only' }; if (!(Number.isFinite(strength) && strength >= 0 && strength <= 1)) return { ok: false, error: 'strength: 0…1' }; room.beamline.flash(strength, 3); return { ok: true }; },
   zoom(i) { if (i == null) { focus.back(); return { ok: true }; } const m = monitors[i]; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; focus.to(m); return { ok: true }; },
 };
 

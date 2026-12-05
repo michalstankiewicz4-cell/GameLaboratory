@@ -24,7 +24,7 @@ export function materials() {
     coilWrap: phys({ color: 0x8a6a2a, metalness: 0, roughness: 0.55, clearcoat: 0.4 }, 'coil insulation (glass-fibre tape)'),
     alu: mk({ ...PRESETS.aluminium, tile: 0.8, roughness: 0.35 }, 'aluminium'),
     ceramic: phys({ color: 0xf2efe8, metalness: 0, roughness: 0.18, clearcoat: 0.9, clearcoatRoughness: 0.05 }, 'alumina ceramic'),
-    glass: phys({ color: 0xdfeaf0, metalness: 0, roughness: 0.03, transmission: 0.92, thickness: 0.01, ior: 1.47, transparent: true }, 'viewport glass'),
+    glass: phys({ color: 0xdfeaf0, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.03 }, 'viewport glass'),   // bez transmission: błysk w komorze (przezroczysty) musi być widać przez okno
     rubber: phys({ color: 0x1a1b1c, metalness: 0, roughness: 0.75 }, 'rubber'),
     cable: phys({ color: 0x202224, metalness: 0, roughness: 0.6, clearcoat: 0.1 }, 'cable sheath'),
     cableRed: phys({ color: 0x8c1d18, metalness: 0, roughness: 0.55 }, 'cable sheath (red)'),

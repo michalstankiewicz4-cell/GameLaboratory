@@ -3,7 +3,7 @@
 // Złącza kołnierzy dostają pierścienie śrub, rury — podpory co ok. 1,6 m, magnesy — cokoły do posadzki, długie rury —
 // pompy jonowe i próżniomierze. Oś wiązki na wysokości h nad posadzką (y = 0 — posadzka).
 //   buildBeamline({ line, h, dn }) → { group, length, h, items: [{ type, x0, x1, object }], target (punkt tarczy, lokalnie),
-//     update(t, dt), info }
+//     update(t, dt), flash(siła, czas) — błysk w komorze tarczy, beam(on) — poświata wiązki na tarczy, info }
 //   line: [{ type: 'source' | 'pipe' | 'bellows' | 'valve' | 'quad' | 'dipole' | 'steerer' | 'rf' | 'faraday' | 'target'
 //     | 'dump', L?, … }]
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -47,7 +47,7 @@ export function buildBeamline({ line = DEFAULT_LINE, h = 1.2, dn = 63 } = {}) {
   const M = materials(), group = new THREE.Group(); group.name = 'Beam line';
   const axis = new THREE.Group(); axis.position.y = h; group.add(axis);
   const items = [], anim = [];
-  let x = 0, pipeSinceStand = 0, targetAt = null;
+  let x = 0, pipeSinceStand = 0, targetAt = null, targetObj = null;
   const placeStand = (sx) => { const s = stand({ h, clampR: cf(dn).pipe / 2 }); s.position.x = sx; axis.add(s); };
   const pedestal = (obj, x0, L) => {   // cokół pod magnesem: płyta stalowa z żebrami do posadzki
     const bottom = obj.userData.bottom ?? -0.3, ph = h + bottom;
@@ -86,7 +86,8 @@ export function buildBeamline({ line = DEFAULT_LINE, h = 1.2, dn = 63 } = {}) {
       obj = targetChamber(); const TL = obj.userData.L; obj.position.x = x0 + TL / 2; targetAt = new THREE.Vector3(x0 + TL / 2, h, 0);
       const det = detector(); det.position.set(x0 + TL / 2 + Math.cos(-Math.PI / 4) * 0.42, 0, Math.sin(-Math.PI / 4) * 0.42); det.rotation.y = Math.PI / 4; axis.add(det);
       const ped = mesh(box(0.5, h - 0.53, 0.5, 0.01), M.stand); ped.position.set(x0 + TL / 2, -h + (h - 0.53) / 2, 0); axis.add(ped);
-      anim.push((t) => { obj.userData.wheel.rotation.x = t * 0.15; });
+      anim.push((t, dt) => { obj.userData.wheel.rotation.x = t * 0.15; obj.userData.updateFx(dt || 0.016); });
+      targetObj = obj;
       items.push({ type, x0, x1: x0 + TL, object: obj }); axis.add(obj); x = x0 + TL;
       if (i > 0) joint(x0); continue;
     } else if (type === 'dump') { obj = dump(M); obj.position.x = x0; obj.position.y = 0; }
@@ -99,5 +100,8 @@ export function buildBeamline({ line = DEFAULT_LINE, h = 1.2, dn = 63 } = {}) {
   return {
     group, length: x, h, items, target: targetAt, info,
     update(t, dt) { for (const f of anim) f(t, dt); },
+    // błysk w komorze tarczy (strzał): siła 0…1, czas gaśnięcia s; beam(on) — wiązka trafia w tarczę (słaba poświata)
+    flash(strength = 1, dur = 2.5) { if (targetObj) targetObj.userData.flash(strength, dur); },
+    beam(on) { if (targetObj) targetObj.userData.beam(on); },
   };
 }

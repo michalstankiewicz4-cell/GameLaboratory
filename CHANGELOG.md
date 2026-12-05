@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.162.0 · laboratorium atomowe 0.2.0 · wnętrza 0.3.0 — 2026-12-05 (błysk w komorze tarczy)
+
+- AccelKit — komora tarczy: **błysk przy strzale** — rozżarzony punkt tarczy, poświata w komorze, iskry, okna świecą
+  (miękka plamka za szkłem i poświata przed nim), światło wychodzi na salę; słaba poświata, gdy wiązka trafia w tarczę.
+  Linia wiązki: `flash(siła, czas)`, `beam(on)`. Okna komory bez szkła z załamaniem (przezroczyste — inaczej błysku
+  w środku nie widać).
+- Laboratorium wnętrz 0.3.0: przycisk Strzał w tarczę (laboratorium akceleratora), `InteriorsApi.flash(siła)`.
+- Laboratorium atomowe 0.2.0: strzał w widoku linii wiązki błyska w komorze tarczy (siła z liczby reakcji).
+
 ## Program 0.161.0 · laboratorium atomowe 0.1.0 · wnętrza 0.2.0 · mechanika 1.3.11 · efekty dźwiękowe 1.3.9 · edytor 0.76.0 — 2026-12-05 (atomy, akcelerator, laboratorium pod ziemią)
 
 Pod grę Satisfactoria Mechanica (FPS w podziemnym laboratorium akceleratora, osobne repozytorium) — wszystko, co się

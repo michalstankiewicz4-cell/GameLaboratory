@@ -58,7 +58,7 @@ modelu `degauss`, SfxKit).
 
 `InteriorsApi.model('tiled' | 'accel')`, `get()`, `set({ … })` (tylko znane pola w granicach `PARAMS` bieżącego modelu;
 odrzucone w `bad`), `defaults()`, `views()`, `view(id)`, `params` (opis suwaków); laboratorium akceleratora:
-`monitors()`, `power(i, on)`, `degauss(i)`, `zoom(i | null)`.
+`monitors()`, `power(i, on)`, `degauss(i)`, `zoom(i | null)`, `flash(siła)` — strzał w tarczę (błysk w komorze; też przycisk w oknie Ustawienia).
 
 ## W scenie
 

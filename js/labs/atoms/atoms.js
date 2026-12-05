@@ -205,7 +205,9 @@ function fire() {
     tr.onclick = () => showChain(p.Z, p.A); return tr;
   }));
   if (!lastProducts.length) $('results').replaceChildren(el('tr', {}, el('td', { colSpan: 5, textContent: T('Nothing — the beam is below the barrier, or every nucleus formed falls apart.', 'Nic — wiązka poniżej bariery albo każde powstałe jądro się rozpada.') })));
-  drawChart(); return r;
+  drawChart();
+  if (accel) accel.flash(Math.min(1, Math.log10(1 + r.reactions) / 12), 3);   // widok linii wiązki: błysk w komorze tarczy
+  return r;
 }
 $('fire').onclick = fire;
 $('event').onclick = () => {
