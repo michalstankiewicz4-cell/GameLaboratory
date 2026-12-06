@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Body Surface Lab | GameLaboratory</title>
+<meta name="description" content="GameLaboratory body surface lab: skin (pores, freckles, wrinkles, blush, light through thin skin), fur (hair layers, stripes, spots, rosettes, droop, wind), feathers (overlapping rows, shafts and barbs, bars, eyes, iridescence) and scales (reptile, fish, dragon; keels, bands, blotches, diamonds) generated from a short description, on preview shapes in the scene's light. JSON for AI.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/skin.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/skin.css">
+</head>
+<!-- Laboratorium powierzchni ciała (js/labs/skin/): SkinKit (js/render/skin/skinkit.js) — skóra, sierść, pióra, łuski —
+     na bryłach podglądu w scenie bazowej (js/labs/shared/stage.js). -->
+<body class="lab viewFits">
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-pl="Ładowanie laboratorium…">Loading the lab…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <select id="preset" aria-label="Surface" title="A ready surface"></select>
+  <select id="shape" aria-label="Shape" title="The preview shape">
+    <option value="sphere">Sphere (head)</option><option value="capsule">Capsule (limb)</option><option value="knot">Knot</option><option value="plate">Plate</option><option value="all">All shapes</option>
+  </select>
+  <select id="light" aria-label="Light" title="The scene's light"></select>
+  <label class="chk" title="Turn the shape slowly"><input type="checkbox" id="spin" checked> Turn</label>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<div class="foot"><span id="fps" data-auto></span><span class="sp"></span><span>GameLaboratory</span></div>
+<script src="../ui/shell/bars.js"></script>
+<aside class="panel" data-std="info">
+  <h2 class="stdName">Body surface</h2>
+  <p class="stdText">What a living thing is covered with: skin, fur, feathers or scales. A surface is a short description — the kind, colours, the pattern, the size of hairs, feathers or scales in metres — and the maps are generated from it, seamless, the same every time. Scales, feathers and skin have real relief — the height map is traced along the line of sight, so scales overlap and hide each other at an angle. Fur is real hairs, each one a strand from its root, or faster layers; it droops under its weight and moves in the wind, and from far away it uses fewer hairs. Wet or dry: wet is darker and glossy, and wet fur clumps into points. Wounds and blood, like wear on materials: cuts and claw marks (bald in fur, broken scales), splashes, drops and runs, fresh or dried. Drag to turn the camera, right-drag or Shift-drag to spin the shape (fur lags behind and swings back), wheel to zoom (come close — real skin pores are a fraction of a millimetre).</p>
+  <p class="note">For AI: SkinApi in the console (API tab).</p>
+</aside>
+<aside class="panel" data-window="surface" data-title="Surface" data-title-pl="Powierzchnia">
+  <div class="row"><span>Kind</span><select id="kind"></select><output></output></div>
+  <div class="row"><span>Colour</span><input type="color" id="color"><output id="colorV"></output></div>
+  <div class="row"><span>Pattern colour</span><input type="color" id="color2"><output id="color2V"></output></div>
+  <div class="row"><span>Seed</span><input type="number" id="seed" min="1" max="99999" step="1"><output></output></div>
+  <div id="choiceFields"></div>
+  <div id="kindFields"></div>
+  <h3>Texture</h3>
+  <div id="commonFields"></div>
+  <p class="note">Texture size: how many metres one copy of the maps covers on the body; the hairs, feathers and scales keep their real size inside it.</p>
+</aside>
+<aside class="panel" data-window="maps" data-side="right" data-title="Maps" data-title-pl="Mapy">
+  <div class="row"><span>Resolution</span><select id="res"><option value="256">256 px</option><option value="512" selected>512 px</option><option value="1024">1024 px</option></select><output></output></div>
+  <div id="maps"></div>
+  <p class="note">Click a map to save it as PNG.</p>
+</aside>
+<aside class="panel" data-window="json" data-side="right" data-title="JSON" data-title-pl="JSON">
+  <textarea id="jsonText" class="mono" rows="9" spellcheck="false"></textarea>
+  <div class="btns"><button type="button" id="jsonApply">Apply</button><button type="button" id="jsonCopy">Copy</button></div>
+  <p class="note" id="jsonMsg">The same description and seed give the same surface.</p>
+</aside>
+<aside class="panel" data-std="light">
+  <div class="row"><span>Sun height</span><input type="range" id="sunEl" min="2" max="88" value="35"><output id="sunElV"></output></div>
+  <div class="row"><span>Sun bearing</span><input type="range" id="sunAz" min="0" max="360" value="140"><output id="sunAzV"></output></div>
+  <div class="row"><span>Wind</span><input type="range" id="wind" min="0" max="20" step="0.5" value="3"><output id="windV"></output></div>
+  <p class="note">Wind moves the fur.</p>
+</aside>
+<aside class="panel" data-std="perf"></aside>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script type="module" src="../js/labs/skin/skin.js"></script>
+</body>
+</html>

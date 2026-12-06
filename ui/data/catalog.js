@@ -580,6 +580,23 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/skin.html",
+      "cat": "life",
+      "name": "Body Surface Lab",
+      "namePl": "Laboratorium powierzchni ciała",
+      "doc": "docs/labs/skin.md",
+      "desc": "What living things are covered with: skin (pores, freckles, wrinkles, blush, light through thin skin), fur of real hairs or layers (stripes, spots, rosettes, droop, wind), feathers (overlapping rows, shafts and barbs, bars, peacock eyes, iridescence) and scales (reptile, fish, dragon; keels, blotches, diamonds) with real relief; wet or dry.",
+      "descPl": "Czym pokryte są istoty: skóra (pory, piegi, zmarszczki, rumieniec, przeświecanie cienkiej skóry), sierść z prawdziwych włosów albo warstw (pręgi, cętki, rozety, opadanie, wiatr), pióra (rzędy dachówkowo, stosiny i promienie, prążki, pawie oczka, tęczowanie) i łuski (gada, ryby, smoka; kile, plamy, romby) z prawdziwym reliefem; mokre albo suche.",
+      "kind": "lab",
+      "kit": "SkinKit",
+      "phrases": ["skóra", "sierść", "pióra", "łuski", "zwierzęta", "tekstura"],
+      "saved": ["gameLab.skin."],
+      "art": {
+        "bg": ["#2e2a24", "#120f0c"],
+        "svg": "<g><path d=\"M20 96 Q40 40 60 96\" fill=\"#c9874a\"/><path d=\"M32 96 Q40 66 48 96\" fill=\"#2a1d12\"/></g><g stroke=\"#d99a52\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M74 96 q2 -30 -6 -50 M82 96 q1 -34 4 -54 M90 96 q-2 -28 6 -46 M98 96 q3 -32 -2 -52\"/></g><g fill=\"#3f8a5a\" stroke=\"#173b26\" stroke-width=\"2\"><path d=\"M120 50 l10 14 l-10 14 l-10 -14 z\"/><path d=\"M140 50 l10 14 l-10 14 l-10 -14 z\"/><path d=\"M130 66 l10 14 l-10 14 l-10 -14 z\"/><path d=\"M160 50 l10 14 l-10 14 l-10 -14 z\"/><path d=\"M150 66 l10 14 l-10 14 l-10 -14 z\"/></g><ellipse cx=\"178\" cy=\"30\" rx=\"9\" ry=\"14\" fill=\"#1f6e4a\"/><circle cx=\"178\" cy=\"26\" r=\"5\" fill=\"#1aa3a0\"/><circle cx=\"178\" cy=\"26\" r=\"2.5\" fill=\"#10206a\"/>"
+      }
+    },
+    {
       "file": "labs/morgue.html",
       "cat": "life",
       "group": "sdf",
@@ -1057,6 +1074,10 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "łuski": "scales",
+    "pióra": "feathers",
+    "sierść": "fur",
+    "skóra": "skin",
     "atomy": "atoms",
     "pierwiastki": "elements",
     "tablica Mendelejewa": "periodic table",

@@ -3,6 +3,30 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.164.0 · powierzchnia ciała 0.1.0 — 2026-12-06 (laboratorium powierzchni ciała)
+
+- **Nowe laboratorium powierzchni ciała** (`labs/skin.html`, kategoria Życie) i zestaw **SkinKit**
+  (`js/render/skin/skinkit.js`): czym pokryte są istoty, generowane z krótkiego opisu, bez szwów, na bryłach wielkości
+  części ciała (kula jak głowa, kapsuła jak kończyna, węzeł, płyta) w scenie bazowej.
+  - **Skóra**: pory, krótkie zmarszczki, piegi, rumieniec, połysk sebum, czerwone przeświecanie cienkiej skóry pod
+    światło.
+  - **Sierść**: **prawdziwe włosy** (każdy włos osobno — zwężająca się wstęga od nasady, do 220 000 na bryłę, zgięta
+    ciężarem i wiatrem) albo szybsze warstwy; pręgi, cętki, rozety, łaty, ciemniejszy podszerstek; z daleka mniej włosów.
+  - **Pióra**: rzędy dachówkowo (koniuszek leży na nasadach niższego rzędu), stosina, promienie; prążki, obrzeżenie,
+    kropki, pawie oczko; tęczowanie.
+  - **Łuski**: gada, ryby, smoka; kil; pasy, plamy (pyton), romby — każda łuska jednej barwy.
+  - **Relief (3D) albo płaska (jak cegły)** dla skóry, piór i łusek: parallax occlusion mapping — łuski i pióra wyglądają
+    wypukło i zasłaniają się pod kątem.
+  - **Mokra / sucha** (każdy rodzaj): ciemniej, gładziej, błyszcząca warstwa wody; mokra sierść skleja się w pasma.
+  - **Rany i krew** (każdy rodzaj, jak zużycie materiałów): cięcia z mokrym, ciemnoczerwonym wnętrzem i obrzękniętym
+    brzegiem, ślady pazurów; w sierści bez włosów, na łuskach i piórach odsłonięte ciało; rozbryzgi, krople i zacieki
+    w dół, także z ran; krew świeża (błyszcząca) albo zaschnięta (brunatna, matowa). Rozłożone raz na całe ciało
+    (nakładka w UV bryły, prawdziwe wymiary), nie powtarzane z kafelkiem tekstury.
+  - **Bezwładność sierści**: obrót bryły i kierunek ciężaru przez tłumioną sprężynę — włosy zostają w tyle, gdy bryła
+    rusza, dobijają, gdy staje, odchylają się na zewnątrz przy szybkim obrocie; w laboratorium prawy przycisk albo
+    Shift + przeciąganie kręci bryłą z rozpędem.
+  - 14 gotowych wzorów, okna Powierzchnia, Mapy (PNG), JSON, Światło (słońce, wiatr); dla AI `SkinApi`.
+
 ## Program 0.163.0 · budowle 1.7.8 · rośliny 1.12.4 — 2026-12-06 (budowle i rośliny na wspólnej scenie bazowej)
 
 - Scena bazowa laboratoriów (`js/labs/shared/stage.js`): **płycizny z wysokości modelu** bez rysowania terenu

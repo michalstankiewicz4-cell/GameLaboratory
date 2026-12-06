@@ -1,0 +1,5 @@
+/* Laboratorium powierzchni ciała (labs/skin.html): miniatury map w oknie Mapy, zakładka API. */
+.mapTile canvas{aspect-ratio:1}
+.skinApi{display:flex;flex-direction:column;gap:6px;padding:8px}
+.skinApi textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:var(--r);color:var(--text);font-size:11px}
+.skinApi button{align-self:flex-start}

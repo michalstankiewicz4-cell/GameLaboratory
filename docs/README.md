@@ -72,6 +72,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Maszyny i mechanika | Mechanika (MechKit, ControlKit, ClockKit, FluidKit, OptiKit: zębatki, łańcuchy, pasy, sprzęgła, łożyska, zamiana ruchu, silnik, sterowanie, zegar, czujniki, płyny, optyka; napęd, fizyka, obwód) | `labs/mechanics.html`, `js/models/mech/` | [labs/mechanics.md](labs/mechanics.md), [models/mech.md](models/mech.md) |
 | Życie i postacie | Życie, edytor stworów *(grupa życia)* | `labs/life.html`, `labs/creator.html` | [labs/life.md](labs/life.md) |
 | | Człowiek *(grupa życia)* | `labs/human.html` | [labs/human.md](labs/human.md) |
+| | Powierzchnia ciała (SkinKit: skóra, sierść z prawdziwych włosów, pióra, łuski; relief, mokre / suche) | `labs/skin.html`, `js/render/skin/` | [labs/skin.md](labs/skin.md) |
 | | Przedmioty bohatera | `labs/gear.html` | [labs/gear.md](labs/gear.md) |
 | | Kostnica SDF *(grupa postaci SDF)* | `labs/morgue.html` | [labs/morgue.md](labs/morgue.md) |
 | | SDF Walkers *(grupa postaci SDF)* | `labs/walkers.html` | [labs/walkers/README.md](labs/walkers/README.md), [labs/walkers/roadmap.md](labs/walkers/roadmap.md) |

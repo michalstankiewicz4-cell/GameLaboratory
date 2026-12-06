@@ -58,6 +58,9 @@ export const PAGES = {
       ['A / D', 'Rudder left / right (held)', 'Ster w lewo / w prawo (przytrzymany)'],
     ] },
   ],
+  'labs/skin.html': [{ title: ['Body surface lab', 'Laboratorium powierzchni ciała'], keys: [
+    [['Shift + drag, right drag', 'Shift + przeciąganie, prawy przycisk'], 'Spin the shape (with momentum — the fur lags and swings back)', 'Kręci bryłą (z rozpędem — sierść zostaje w tyle i dobija)'],
+  ] }],
   'labs/plants.html': [{ title: ['Plants lab', 'Laboratorium roślin'], keys: [H] }, FLY(['Landscape', 'Krajobraz'])],
   'labs/structures.html': [
     { title: ['Structures lab', 'Laboratorium budowli'], keys: [H] },
