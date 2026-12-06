@@ -2,15 +2,16 @@
 // the season and the wind) and ForestKit at landscape scale (Landscape: a RegionKit/LandKit world of one biome or zones,
 // forests, copses, oases and scrub placed by biome, height, slope and water, full models near the camera and
 // impostors beyond, grass blades around the camera, all moving in the same wind).
+// Sky, light with weather, fog, flat ground, terrain with its waters and the landscape's vegetation: the labs' shared
+// base stage (js/labs/shared/stage.js — the same terrain and vegetation as a scene's land, setWorld and setVegetation).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment } from '../../envs/sky/skykit.js';
-import { waveSet, waterUniforms, setWaves, polarGrid, waterMaterial, LOOKS } from '../../envs/water/waterkit.js';
-import { heightTexture, terrainMeshes, sampleHeight, GLSL_LAND } from '../../envs/land/landkit.js';
-import { generateWorld, biomeTexture, BIOMES } from '../../envs/land/regionkit.js';
+import { WEATHER } from '../../envs/sky/skykit.js';
+import { LOOKS } from '../../envs/water/waterkit.js';
+import { sampleHeight } from '../../envs/land/landkit.js';
+import { generateWorld, BIOMES } from '../../envs/land/regionkit.js';
 import { SPECIES, SPECIES_IDS, growPlant, plantMaterials, windUniforms } from '../../models/plants/plantkit.js';
-import { createSun, applyShadows, SHADOW_DEFAULT } from '../../render/shadows.js';
-import { Forest, bakeImpostors, impostorMaterial, grassField, plantLight } from '../../models/plants/forestkit.js';
-import { scatterArea, forestTexture } from '../../models/plants/vegetation.js';
+import { bakeImpostors, impostorMaterial, plantLight } from '../../models/plants/forestkit.js';
+import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
@@ -40,18 +41,16 @@ $('view').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 30000);
 const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
-const skyU = skyUniforms(), sky = skyDome(skyU, 15000); sky.renderOrder = -1; scene.add(sky);
-scene.fog = new THREE.FogExp2(0xc9d7e2, 0.0003);
-const hemi = new THREE.HemisphereLight(0xdfe6ec, 0x2a3a46, 0.8), sun = createSun(0xfff0d8, 3);   // kaskady i miękki półcień (js/render/shadows.js)
-sun.castShadow = true; sun.shadow.normalBias = 0.05;
-scene.add(hemi, sun, sun.target);
-applyShadows({ renderer, scene, sun }, SHADOW_DEFAULT);
+// the labs' shared base stage: SkyKit sky, light with weather (cascaded sun shadows), fog thinning with height, flat
+// ground (Specimen) or terrain with lakes, forests and grass (Landscape); the lake's waves stand still (no current)
+const stage = createStage(renderer, scene, { skyRadius: 15000, seaRadius: 12000, fogHeight: true, shiftSpeed: 0 });
+stage.setSurface('ground', 0);
+const { WU } = stage;
+// the specimen's own wind and the light of its impostor (the landscape's plants get theirs from the stage)
 const wind = windUniforms(), light = plantLight();
 
-/* ---------------- specimen: one plant on a patch of ground, and its impostor beside it ---------------- */
+/* ---------------- specimen: one plant on the stage's flat ground, and its impostor beside it ---------------- */
 const spec = new THREE.Group(); scene.add(spec);
-const groundMat = new THREE.MeshStandardMaterial({ color: 0x4a5236, roughness: 1 });
-const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64).rotateX(-Math.PI / 2), groundMat); ground.receiveShadow = true; spec.add(ground);
 let plant = null, plantMeshes = [], impMesh = null, imp = null, specInfo = {};
 function buildSpecimen() {
   // poprzedni okaz: geometria, materiały i materiały cienia (plantMaterials tworzy nowe za każdym razem; tekstury gatunku — wspólne)
@@ -86,74 +85,57 @@ function buildSpecimen() {
   orbit.target.set(plant.radius * (S.compare ? 1.3 : 0), plant.height * 0.45, 0); orbit.dist = Math.max(1.6, plant.radius * 2.4, plant.height * (S.compare ? 2.6 : 2.0));   // low shrubs and dwarf shrubs close up too
 }
 
-/* ---------------- landscape: terrain, water, forest, grass ---------------- */
-const land = new THREE.Group(); scene.add(land);
-let T = null, tex = null, btex = null, ftex = null, terrain = null, water = null, WU = null, forest = null, grass = null, placed = [];
+/* ---------------- landscape: the stage's terrain with its lake, forests and grass ---------------- */
+let T = null, landMs = 0;
 function world() {
   return generateWorld({ seed: S.mapSeed, res: 384, size: 2400, land: 0.86, shape: 'islands', relief: 220, depth: 25, rough: 0.5, erosion: 0.4, wrap: false, barrier: 'wall' },
     { layout: 'single', body: 'lake', biome: S.biome, biomeBlend: 900, blend: 300 });
 }
 function buildLand() { $('landStats').textContent = 'Growing the landscape…'; window.LabLoad.run('Growing the landscape…', async (step) => { await step('Terrain, trees and grass', 0.2); buildLandNow(); }); }
+// a new world (map seed, biome) on the stage, then its vegetation; the plants stand by the landscape's rules
+// (js/models/plants/vegetation.js — the same as on a scene's terrain), in 256 m tiles around the camera
 function buildLandNow() {
   const t0 = performance.now();
   T = world();
-  if (tex) tex.dispose(); tex = heightTexture(T); if (btex) btex.dispose(); btex = biomeTexture(T);
-  if (!terrain) {
-    terrain = terrainMeshes(T, tex, { biome: btex, n: 256, nFar: 128 }); land.add(terrain.group);
-    WU = Object.assign(waterUniforms(), skyU, terrain.uniforms);
-    water = new THREE.Mesh(polarGrid(160, 140, 0.4, 12000), waterMaterial(WU, { sky: '#define SKY_NO_STARS\n' + GLSL_SKY, land: GLSL_LAND }));
-    water.frustumCulled = false; water.renderOrder = 1; land.add(water);
-    WU.uShipFx.value.set(0, 0, 0, 0); WU.uWetOn.value = 0;
-    const lk = LOOKS.lake; WU.uDeep.value.set(lk.deep); WU.uScatter.value.set(lk.scatter); WU.uShine.value = lk.shine; WU.uRipples.value = lk.ripples; WU.uCrest.value = 0.05;
-    forest = new Forest(renderer, land, { wind, light });
-  } else { terrain.set(T, tex); terrain.setBiome(btex); }
-  waves();
-  placed = scatter(T);
-  if (ftex) ftex.dispose(); ftex = forestTexture(T, { seed: S.mapSeed * 31 + 5 }); terrain.setForest(ftex, S.season);   // ściółka pod lasami (to samo pole lasów co scatter)
-  forest.nearDist = S.lod; forest.impostors = S.impostors;
-  forest.set(placed); forest.update(camera);
-  if (grass) { land.remove(grass); grass.geometry.dispose(); grass.material.dispose(); }
-  grass = grassField(terrain.uniforms, btex, wind, light, { R: S.grassR, spacing: 0.6 / Math.sqrt(Math.max(0.05, S.grass)), relief: T.relief, forest: ftex }); land.add(grass);
-  grass.visible = S.grass > 0.01;
-  const by = {}; for (const p of placed) by[p.id] = (by[p.id] || 0) + 1;
-  $('landStats').replaceChildren(...[['Built in', `${Math.round(performance.now() - t0)} ms`], ['Plants', placed.length.toLocaleString('en')], ...Object.entries(by).map(([k, n]) => [SPECIES[k].name, n.toLocaleString('en')]), ['Grass tufts', grass.userData.tufts.toLocaleString('en')]]
-    .flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
+  stage.setWorld(T); WU.uWetOn.value = 0;
+  if (S.mode === 'landscape') stage.setSurface('land');
+  applyVeg(); waves();
+  landMs = Math.round(performance.now() - t0);
   window.__plantsBuilt = (window.__plantsBuilt || 0) + 1;
 }
-let wv = [];
+// the landscape's plants (the "vegetation" asset's fields): density and grass rebuild the forests, the season, the
+// near-model distance and impostors change in place
+function applyVeg() { if (T) stage.setVegetation(vegOf()); }
+// the lake: small waves from the wind (the stage's sea on the terrain: shallows and shores), the lake's look
 function waves() {
-  wv = waveSet({ Hs: 0.06 + 0.25 * S.wind, Lp: 4 + 8 * S.wind, chop: 0.4, spread: 50, n: 8 }, S.windDir, 3);
-  setWaves(WU, wv);
+  if (!T) return;
+  stage.setSea({ ...LOOKS.lake, Hs: 0.06 + 0.25 * S.wind, Lp: 4 + 8 * S.wind, chop: 0.4, spread: 50, n: 8, dir: S.windDir - 180, crest: 0.05 });
 }
-// Where each plant stands: the landscape's rules (js/models/plants/vegetation.js — the same as on a scene's terrain)
-function scatter(T) { return scatterArea(T, 80, 80, T.size - 80, T.size - 80, { density: S.density }, S.mapSeed * 31 + 5); }
+// the landscape's numbers: from the stage's vegetation (plants in the tiles around the camera)
+function landStats() {
+  const c = stage.vegetation; if (!c) return;
+  $('landStats').replaceChildren(...[['Built in', `${landMs} ms`], ['Plants', c.plants.toLocaleString('en')], ...Object.entries(c.species || {}).map(([k, n]) => [SPECIES[k] ? SPECIES[k].name : k, n.toLocaleString('en')]), ['Grass tufts', c.grass.toLocaleString('en')]]
+    .flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
+}
 
 /* ---------------- light and weather ---------------- */
-let envRT = null, envDirty = true, envT = 0, fogBase = 0.0003;
 let wxNow = null;   // liczby zmiennej pogody (js/labs/shared/weather-cycle-ui.js); null — pogoda z listy
 function updateSky() {
   const w = wxNow || WEATHER[S.weather] || WEATHER.fair;
-  const L = applySky(skyU, { ...w, sunEl: S.sunEl, sunAz: S.sunAz, moon: 0.8 });
-  sun.color.copy(L.sunColor); sun.intensity = L.sunIntensity; hemi.intensity = L.ambient; hemi.color.copy(L.sky); hemi.groundColor.copy(L.ground);
-  sun.userData.dir = L.sunDir.clone();
-  scene.fog.color.copy(L.fog); fogBase = L.fogDensity;
-  const env = (0.85 - w.coverage * w.density * 0.45) * (0.1 + 0.9 * L.day);
-  scene.environmentIntensity = env;
-  // the impostors and the grass light themselves: the same sun, sky and ground, scaled like three's lights (÷ π)
+  const L = stage.setLight({ ...w, weather: S.weather, sunEl: S.sunEl, sunAz: S.sunAz, moon: 0.8 });
+  // the specimen's impostor lights itself: the same sun, sky and ground, scaled like three's lights (÷ π)
+  const env = scene.environmentIntensity;
   light.uSunDir.value.copy(L.sunDir); light.uSunCol.value.copy(L.sunColor).multiplyScalar(L.sunIntensity / Math.PI);
   light.uSkyCol.value.copy(L.sky).multiplyScalar(L.ambient / Math.PI + env * 0.9); light.uGroundCol.value.copy(L.ground).multiplyScalar(L.ambient / Math.PI + env * 0.45);
   light.uFogCol.value.copy(L.fog);
-  if (WU) {
-    WU.uFogCol.value.copy(L.fog); WU.uFogFar.value = L.fogFar; WU.uSun.value.copy(L.sunDir);
-    WU.uSunCol.value.copy(L.glitterColor).multiplyScalar(1.1 * (1 - w.coverage * w.density * 0.8) * L.sunSeen * L.sunSeen); WU.uLight.value = 0.03 + 0.97 * L.day;
-  }
   look.sunVisible = Math.max(0, 1 - w.coverage * (0.4 + w.density * 0.6)) * L.sunSeen;
   look.set({ exposure: LOOK_PRESETS.clean.exposure * (1 + 2.6 * (1 - L.day)) });
-  envDirty = true;
 }
+// the wind: the specimen's own, the landscape's plants through the stage (PlantKit strength 0…1.5 = 0…24 m/s), the lake's waves
 function setWind() {
   wind.uWind.value = S.wind; const a = S.windDir * Math.PI / 180; wind.uWindDir.value.set(Math.sin(a), Math.cos(a));
-  if (WU) waves();
+  stage.setVegetationWind(S.wind * 16, S.windDir);
+  waves();
 }
 
 /* ---------------- cameras ---------------- */
@@ -213,9 +195,9 @@ for (const [k, w] of Object.entries(WEATHER)) $('weather').append(el('option', {
 let tm = 0; const later = (fn) => { clearTimeout(tm); tm = setTimeout(() => { fn(); save(); }, 250); };
 const RANGES = {
   size: [(v) => `${Math.round(v * 100)} %`, () => later(buildSpecimen)], detail: [(v) => v.toFixed(2), () => later(buildSpecimen)],
-  season: [(v) => (v < 0.15 ? 'summer' : v < 0.6 ? 'early autumn' : 'autumn'), (v) => { wind.uSeason.value = v; if (terrain && ftex) terrain.setForest(ftex, v); save(); }],
-  density: [(v) => `${Math.round(v * 100)} %`, () => later(buildLand)], grass: [(v) => `${Math.round(v * 100)} %`, () => later(buildLand)], grassR: [(v) => `${v} m`, () => later(buildLand)],
-  lod: [(v) => `${v} m`, (v) => { if (forest) { forest.nearDist = v; forest.update(camera); } save(); }],
+  season: [(v) => (v < 0.15 ? 'summer' : v < 0.6 ? 'early autumn' : 'autumn'), (v) => { wind.uSeason.value = v; applyVeg(); save(); }],
+  density: [(v) => `${Math.round(v * 100)} %`, () => later(applyVeg)], grass: [(v) => `${Math.round(v * 100)} %`, () => later(applyVeg)], grassR: [(v) => `${v} m`, () => later(applyVeg)],
+  lod: [(v) => `${v} m`, () => { applyVeg(); save(); }],
   wind: [(v) => (v < 0.05 ? 'calm' : v < 0.4 ? 'light breeze' : v < 0.9 ? 'fresh breeze' : 'strong wind'), () => { setWind(); save(); }],
   windDir: [(v) => `from ${Math.round((v + 180) % 360)}°`, () => { setWind(); save(); }],
   sunEl: [(v) => `${v}°`, () => { updateSky(); save(); }], sunAz: [(v) => `${v}°`, () => { updateSky(); save(); }],
@@ -231,7 +213,7 @@ $('compare').checked = S.compare; $('compare').onchange = () => { S.compare = $(
 $('biome').value = S.biome; $('biome').onchange = () => { S.biome = $('biome').value; buildLand(); save(); };
 $('mapSeed').value = S.mapSeed; $('mapSeed').onchange = () => { S.mapSeed = Math.max(0, +$('mapSeed').value | 0); buildLand(); save(); };
 $('newMap').onclick = () => { S.mapSeed = Math.floor(Math.random() * 1e5); $('mapSeed').value = S.mapSeed; buildLand(); save(); };
-$('impostors').checked = S.impostors; $('impostors').onchange = () => { S.impostors = $('impostors').checked; if (forest) { forest.impostors = S.impostors; forest.update(camera); } save(); };
+$('impostors').checked = S.impostors; $('impostors').onchange = () => { S.impostors = $('impostors').checked; applyVeg(); save(); };
 $('weather').value = S.weather; $('weather').onchange = () => { wxNow = null; S.weather = $('weather').value; updateSky(); save(); };
 attachWeatherCycle({ select: $('weather'), apply: (p) => { wxNow = p; updateSky(); }, every: 0.5 });
 /* ---------------- save under a name: the "plant" asset (js/scene/assets.js) for the scene editor ---------------- */
@@ -292,43 +274,38 @@ function setMode(m) {
   S.mode = m; save();
   [...$('modes').children].forEach((b) => b.classList.toggle('on', b.dataset.m === m));
   $('specPanel').hidden = m !== 'specimen'; $('landPanel').hidden = m !== 'landscape';
-  spec.visible = m === 'specimen'; land.visible = m === 'landscape';
+  spec.visible = m === 'specimen';
+  stage.setSurface(m === 'specimen' ? 'ground' : 'land', 0);   // Specimen: flat ground (the terrain waits, hidden)
   if (m === 'specimen' && !plant) buildSpecimen();
   if (m === 'landscape' && !T) { buildLandNow(); free.pos.set(T.size * 0.45, 0, T.size * 0.45); setCam('Treetops'); }
-  sun.shadow.camera.far = m === 'specimen' ? 120 : 400; camButtons();   // zasięg cieni od kamery setCam(CAMS[m][0] === 'Walk' ? 'Treetops' : CAMS[m][0]);
-  scene.fog.density = m === 'specimen' ? 0.0004 : fogBase;
+  camButtons();
 }
 $('modes').replaceChildren(...[['specimen', 'Specimen'], ['landscape', 'Landscape']].map(([m, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => setMode(m) }); b.dataset.m = m; return b; }));
 
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
-let last = performance.now(), simT = 0, frames = 0, fpsT = last, lodT = 0;
+let last = performance.now(), simT = 0, frames = 0, fpsT = last;
 const tmpV = new THREE.Vector3();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; simT += dt;
-  wind.uTime.value = simT; skyU.uCloudOff.value.x += dt * 0.008;
+  wind.uTime.value = simT;
   placeCamera(dt);
-  sky.position.copy(camera.position);
-  if (S.mode === 'landscape' && T) {
-    terrain.update(camera);
-    const fk = fogBase / (1 + Math.max(0, camera.position.y - 40) / 300); scene.fog.density = fk; WU.uFogDen.value = fk; light.uFogDen.value = fk; WU.uTime.value = simT;
-    water.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
-    lodT += dt; if (lodT > 0.25) { forest.update(camera); lodT = 0; }
-  } else light.uFogDen.value = scene.fog.density;
-  const tgt = S.mode === 'specimen' ? tmpV.set(0, 0, 0) : tmpV.copy(camera.position).setY(Math.max(0, sampleHeight(T, camera.position.x, camera.position.z)));
-  const sd = sun.userData.dir || new THREE.Vector3(0, 1, 0);
-  sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(sd, 400);
-  envT += dt; if (envDirty && envT > 0.4) { if (envRT) envRT.dispose(); envRT = skyEnvironment(renderer, skyU); scene.environment = envRT.texture; envDirty = false; envT = 0; }
-  look.sun(camera, skyU.uSkySun.value);
+  // shadows around the specimen or the camera (cascade range 120 m / 400 m), then the base stage: clouds, the sky and
+  // lake following the camera, terrain detail, the vegetation's tiles, fog thinning with height, the sky's reflections
+  const land = S.mode === 'landscape' && T;
+  stage.fitShadow(land ? tmpV.copy(camera.position).setY(Math.max(0, sampleHeight(T, camera.position.x, camera.position.z))) : tmpV.set(0, 0, 0), land ? 100 : 30);
+  stage.update(dt, camera);
+  light.uFogDen.value = scene.fog.density;
+  look.sun(camera, stage.sunDir);
   window.LabPerf.begin(renderer);
   look.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
   frames++;
   if (now - fpsT > 500) {
     frames = 0; fpsT = now;
-    const rows = [];
-    if (S.mode === 'landscape' && forest) rows.push(['Full models', forest.counts.near.toLocaleString('en')], ['Impostors', forest.counts.far.toLocaleString('en')]);
+    const rows = [], c = stage.vegetation;
+    if (S.mode === 'landscape' && c) { rows.push(['Full models', c.near.toLocaleString('en')], ['Impostors', c.far.toLocaleString('en')]); landStats(); }
     $('stats').replaceChildren(...rows.flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
   }
   requestAnimationFrame(frame);
@@ -336,5 +313,7 @@ function frame(now) {
 
 updateSky(); setWind(); wind.uSeason.value = S.season; resize();
 setMode(S.mode);
-window.__plants = { S, get T() { return T; }, get forest() { return forest; }, get grass() { return grass; }, get plant() { return plant; }, get specInfo() { return specInfo; }, setMode, setCam, buildSpecimen, buildLand: buildLandNow, orbit, free, camera, wind };
+// vegetation() — the landscape's plants placed around the camera now (the stage's vegetation: plants, near, far, tiles, grass, species)
+window.__plants = { S, stage, get T() { return T; }, get plant() { return plant; }, get specInfo() { return specInfo; }, setMode, setCam, buildSpecimen, buildLand: buildLandNow, orbit, free, camera, wind,
+  vegetation: () => { stage.update(0, camera); return stage.vegetation; } };
 requestAnimationFrame(frame);

@@ -92,10 +92,6 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   (przedmioty, maszyny złomowiska, przeładowarka, zniszczenie, deformacja) porównane przed i po.
   Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik
   identyczny); osobny wątek — razem z maszynami, chwytakiem i pojazdem (liczą się w tym samym kroku), przy tym silniku.
-- [ ] **Laboratoria budowli i roślin na wspólnej scenie bazowej** (punkt 3 porządków, 2026-11-27; skały, przedmioty
-  i efekty · ląd już przeszły): budowle mają własne morze z płyciznami i przyboją z wysokości budowli (potrzebna
-  funkcja sceny bazowej „płycizny z wysokości modelu” bez rysowania terenu), rośliny — własny krajobraz (teren i las),
-  który powiela teren i roślinność sceny bazowej.
 - [ ] **Zapisane ustawienia laboratoriów przez `js/labs/shared/saved.js`** (właściciel, 2026-11-27): stopniowo, przy
   okazji zmian w danym laboratorium (stan 2026-12-04: mechanika, ulice, wnętrza, chemia, Pixel Studio, przedmioty
   bohatera, materiały budowlane, rośliny, skały, jaskinie, efekty · ląd; reszta — `loadJSON` / własne sprawdzanie).

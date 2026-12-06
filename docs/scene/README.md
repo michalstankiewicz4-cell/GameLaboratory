@@ -315,12 +315,19 @@ i silniki na postoju. Liczby ruchu (`SPACE_NUMBERS` w `behaviors.js`) są zało�
 `step(dt, at, { camera, groundAt, isWater, light })` → stan, `release()` (znów pogoda), `state`; `stage.resetTornado()` —
 trąba z pogody od miejsca startu (▶ Graj i Stop w edytorze).
 
-Edytor i laboratoria (filtry, wygląd, ląd, woda, pojazdy: kosmos, woda, ląd) stoją na tej samej scenie: niebo SkyKit, słońce i światło rozproszone,
-mgła, morze WaterKit, płaski grunt albo teren LandKit z wodami RegionKit, mapa otoczenia z nieba.
+Edytor i laboratoria (filtry, wygląd, ląd, woda, pojazdy: kosmos, woda, ląd; skały, przedmioty, efekty · ląd, mechanika,
+budowle, rośliny; laboratoria z własnym rendererem przez `js/labs/shared/lab-stage.js`) stoją na tej samej scenie: niebo
+SkyKit, słońce i światło rozproszone, mgła, morze WaterKit, płaski grunt albo teren LandKit z wodami RegionKit, mapa
+otoczenia z nieba.
 
 - `createStage(renderer, scene, opts)`; `opts`: `envEvery` (odświeżanie mapy otoczenia, 0,3 s), `skyRadius` (4000 m),
   `seaRadius` (6000 m), `clouds` (dryf chmur [x, y]), `shiftSpeed` (przesuwanie fal, 4 m/s), `fogHeight` (mgła rzednie
-  z wysokością kamery).
+  z wysokością kamery), `seaBothSides` (morze widać też spod wody). Kopuła nieba `stage.sky` (np. schowana pod wodą).
+- Powierzchnia `'ground'` — płaski grunt także przy terenie: teren, roślinność i skały schowane, zostają (laboratorium
+  roślin, widok Okaz); `stage.surface` — bieżąca.
+- Płycizny z wysokości modelu bez terenu `setShore({ heightAt, bounds, depth, margin, res } | null)`: wysokości budowli
+  i dna wypalone w teksturę, morze czyta je jak teren (płycizny, przybój, spokojniejsza woda za falochronem); poza
+  obszarem otwarte morze; przy terenie nie działa (laboratorium budowli); `stage.shore` → mapa albo null.
 - Powierzchnia `setSurface`, niebo `setSkyMode`, światło `setLight(id | pogoda)`, morze `setSea(zasób)`, ląd
   `setLand({ map, water })` albo `setWorld(T)` (świat już wygenerowany), kadłub wycięty z wody `setShip`.
 - Trąba powietrzna / tornado z pogody (pole `tornado` światła: `{ on, strength, kind }`; zmienna pogoda — w burzy):
@@ -335,7 +342,9 @@ mgła, morze WaterKit, płaski grunt albo teren LandKit z wodami RegionKit, mapa
   lasy w kafelkach 256 m w promieniu `radius` wokół kamery (to samo ziarno i kafelek — te same rośliny), pełne modele
   blisko, impostory dalej, trawa wokół kamery; światło, mgła i wiatr ze sceny (drzewa bujają się, a liście i trawa drgają z siłą wiatru
   pogody — pełna przy 24 m/s — i w jego kierunku: wiatr cyklonu albo kierunek dryfu chmur). W edytorze — `env.vegetation` (tylko na
-  terenie z zasobu lądu); `stage.vegetation` → liczby (rośliny, blisko, daleko, kafelki, trawa).
+  terenie z zasobu lądu); `stage.vegetation` → liczby (rośliny, blisko, daleko, kafelki, trawa, `species` — według
+  gatunku). Zmiana samych `lod`, `impostors`, `season` — w miejscu. Wiatr roślin z laboratorium
+  `setVegetationWind(m/s, kierunek°)` (null — znów wiatr pogody).
 - Skały na terenie `setRocks(zasób „rocks” | null)` (`js/models/rocks/rockfield.js`): rodzaj z biomu, miejsce z nachylenia
   (głazy na zboczach, piarg pod stromiznami, otoczaki na plażach), każdy kamień inny; kafelki 128 m do 600 m, piarg do
   ~220 m. W edytorze — `env.rocks` (tylko na terenie z zasobu lądu); `stage.rocks` → liczby (kamienie, kafelki, warianty).

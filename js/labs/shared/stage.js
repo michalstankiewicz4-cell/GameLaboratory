@@ -2,7 +2,7 @@
 // samego nieba, morze (WaterKit) albo płaski grunt. Sceny (scenes/*.js) stawiają na niej model.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment, sunAt } from '../../envs/sky/skykit.js';
-import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, GLSL_LAND } from '../../envs/land/landkit.js';
+import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, landUniforms, setLand as setLandTex, GLSL_LAND } from '../../envs/land/landkit.js';
 import { worldFor } from '../../envs/land/planet.js';
 import { generateWorld, biomeTexture, regionTextures, regionUniforms, setRegions, GLSL_REGIONS } from '../../envs/land/regionkit.js';
 import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../../envs/water/waterkit.js';
@@ -25,7 +25,7 @@ export const LIGHTS = {
 // opts: envEvery — co ile sekund najwcześniej odświeżać mapę otoczenia z nieba (0,3 s); skyRadius — promień kopuły
 // nieba (4000 m); seaRadius — zasięg siatki morza (6000 m); clouds — dryf chmur [x, y] (na wiatr 3,3 m/s, gdy stage.wind
 // ustawiony); shiftSpeed — przesuwanie fal z prądem (4 m/s); fogHeight — mgła rzednie z wysokością kamery (mgła leży
-// nisko: z góry patrzy się przez cieńszą warstwę)
+// nisko: z góry patrzy się przez cieńszą warstwę); seaBothSides — morze widać też spod wody (laboratorium budowli)
 export function createStage(renderer, scene, opts = {}) {
   const envEvery = opts.envEvery ?? 0.3, clouds = opts.clouds || [0.004, 0.002], shiftSpeed = opts.shiftSpeed ?? 4;
   const skyU = skyUniforms(), sky = skyDome(skyU, opts.skyRadius || 4000); scene.add(sky);
@@ -41,7 +41,9 @@ export function createStage(renderer, scene, opts = {}) {
   // morze
   const WU = Object.assign(waterUniforms(), skyU);
   const SEA_SKY = '#define SKY_NO_STARS\n' + GLSL_SKY;   // bez gwiazd w morzu: rozbite falami migałyby jak szum
-  const water = new THREE.Mesh(polarGrid(192, 160, 0.6, opts.seaRadius || 6000), waterMaterial(WU, { sky: SEA_SKY }));
+  // materiał morza: bez lądu, z płyciznami (land) albo z terenem i wodami RegionKit (land i regions)
+  const seaMaterial = (o = {}) => { const m = waterMaterial(WU, { sky: SEA_SKY, ...o }); if (opts.seaBothSides) m.side = THREE.DoubleSide; return m; };
+  const water = new THREE.Mesh(polarGrid(192, 160, 0.6, opts.seaRadius || 6000), seaMaterial());
   water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
   // morze domyślne: umiarkowane, północny Atlantyk; setSea(zasób „morze” z laboratorium wody) zmienia je
   const SEA0 = { Hs: 1.2, Lp: 34, chop: 0.5, spread: 35, n: 12, dir: 30 }, L0 = LOOKS.atlantic;
@@ -76,15 +78,20 @@ export function createStage(renderer, scene, opts = {}) {
   // 'space' — niebo kosmosu (tło daje strona, np. BodyKit): słońce bez atmosfery, bez mgły, odbicia setSpaceEnvironment
   let space = false, spaceEnv = null, lightId = 'afternoon', surfaceKind = 'sea';
   let land = null;   // teren (setLand / setWorld): { T, tm, tex, btex, rtex, buoys } — mapa, siatki LandKit, tekstury; morze zna teren
+  let shore = null;   // płycizny z wysokości modelu (setShore): { T, tex } — morze zna dno, terenu się nie rysuje
   let rocks = null, rocksDef = null;   // skały na terenie (setRocks, js/models/rocks/rockfield.js)
-  let veg = null, vegDef = null, lastDt = 0, windNow = 6;   // roślinność na terenie (setVegetation, js/models/plants/vegetation.js)
+  let veg = null, vegDef = null, lastDt = 0, windNow = 6, vegWindOwn = null;   // roślinność na terenie (setVegetation, js/models/plants/vegetation.js)
   let tornado = null;   // trąba powietrzna / tornado z pogody (pole tornado: { strength, kind }; js/envs/sky/tornado.js)
   let tornadoDriven = false;   // trąbą steruje laboratorium (stage.tornadoControl): pogoda jej nie stawia, tick jej nie liczy
   let cyc = null, cycA = null, cycG = 0, cycSky = null, windDir = null;   // cyklon z pogody (pole cyclone; js/envs/sky/cyclone.js): pasma i ściana oka na niebie, wiatr
   const CW = [0, 0, 0];
   // drzewa i trawa (PlantKit) z wiatrem pogody: siła z w.wind, kierunek — wiatr cyklonu (windDir) albo dryf chmur (chmury
   // idą w stronę −clouds, bo przesunięcie wzoru rośnie o clouds — patrz tick)
-  const vegWind = () => { const d = windDir || [-clouds[0], -clouds[1]]; veg.wind(windNow, Math.atan2(d[0], d[1]) * 180 / Math.PI); };
+  // wiatr roślin ustawiony przez laboratorium (setVegetationWind) ma pierwszeństwo przed pogodą
+  const vegWind = () => {
+    if (vegWindOwn) { veg.wind(vegWindOwn[0], vegWindOwn[1]); return; }
+    const d = windDir || [-clouds[0], -clouds[1]]; veg.wind(windNow, Math.atan2(d[0], d[1]) * 180 / Math.PI);
+  };
   setSea();
   // atmosfera planety (ląd z planety, T.atmo): niebo dzienne przebarwione na odcień jej atmosfery (Ziemia 205°), tym
   // bledsze i ciemniejsze, im rzadsza atmosfera; bez atmosfery — niebo kosmosu (tryb nieba ustawia strona)
@@ -108,6 +115,7 @@ export function createStage(renderer, scene, opts = {}) {
     if (!vegDef || !land) { if (veg) { veg.dispose(); veg = null; } if (land) land.tm.setForest(null); return; }
     if (!veg) veg = createVegetation(renderer, scene);
     veg.set({ T: land.T, uniforms: land.tm.uniforms, btex: land.btex }, vegDef);
+    veg.visible = surfaceKind === 'land';
     land.tm.setForest(veg.forestTex, veg.def ? veg.def.season : 0);   // ściółka pod lasami
     veg.light(sun, hemi, scene.fog, scene.environmentIntensity); vegWind();
   }
@@ -116,22 +124,58 @@ export function createStage(renderer, scene, opts = {}) {
     if (!rocksDef || !land) { if (rocks) { rocks.dispose(); rocks = null; } return; }
     if (!rocks) rocks = createRockField(scene);
     rocks.set({ T: land.T }, rocksDef);
+    rocks.visible = surfaceKind === 'land';
+  }
+  // płycizny z wysokości modelu bez terenu: wysokości wypalone w teksturę, morze czyta je jak teren (płycizny, przybój,
+  // spokojniejsza woda za falochronem); poza obszarem — otwarte morze na głębokości depth
+  function clearShore() {
+    if (!shore) return;
+    shore.tex.dispose(); shore = null;
+    if (!land) { const m = water.material; water.material = seaMaterial(); m.dispose(); }
   }
   const stage = {
-    skyU, WU, sun, hemi, water, ground, setSea, setWaterDetail, get waterDetail() { return waterDetail; },
+    skyU, WU, sun, hemi, water, ground, sky, setSea, setWaterDetail, get waterDetail() { return waterDetail; },
     // wiatr [m/s] dla dryfu chmur (null — stały, wolny dryf)
     wind: null,
     get time() { return t; }, get shift() { return shift; },
     get waves() { return waves; },
     get sunDir() { return sunDir; }, get sunSeen() { return sunSeen; },
-    // powierzchnia: 'sea' | 'land' | 'space' (brak — bez wody i gruntu); groundY: wysokość płaskiego gruntu.
-    // Niebo osobno (setSkyMode); bez drugiego argumentu kosmos dostaje niebo kosmosu, morze i ląd — dzienne
+    // powierzchnia: 'sea' | 'land' | 'ground' | 'space' (brak — bez wody i gruntu); groundY: wysokość płaskiego gruntu.
+    // 'ground' — płaski grunt także wtedy, gdy scena ma teren (teren, roślinność i skały schowane, zostają na później:
+    // laboratorium roślin, widok Okaz). Niebo osobno (setSkyMode); bez drugiego argumentu kosmos dostaje niebo kosmosu,
+    // morze i ląd — dzienne
     setSurface(kind, groundY = 0) {
       surfaceKind = kind;
       water.visible = kind === 'sea' || (kind === 'land' && !!land && !land.T.noSea);   // planeta bez mórz: bez wody wokół wycinka
-      ground.visible = kind === 'land' && !land; ground.position.y = groundY;
+      ground.visible = (kind === 'land' && !land) || kind === 'ground'; ground.position.y = groundY;
       if (land) { land.tm.group.visible = kind === 'land'; if (land.buoys) land.buoys.visible = kind === 'land'; }
+      if (veg) veg.visible = kind === 'land'; if (rocks) rocks.visible = kind === 'land';
     },
+    get surface() { return surfaceKind; },
+    // płycizny z wysokości modelu (budowle nabrzeża: nabrzeże, falochron, platforma): { heightAt(x, z) — wysokość dna
+    // i budowli [m], bounds: { x0, x1, z0, z1 } — obszar modelu, depth — głębokość otwartego morza, margin (80 m) — pas
+    // wokół obszaru, res (384) — rozdzielczość tekstury } albo null — otwarte morze. Terenu nie rysuje; przy terenie
+    // (setLand / setWorld) nie działa — morze zna wtedy teren.
+    setShore(def) {
+      if (!def || land) { clearShore(); return; }
+      if (typeof def.heightAt !== 'function') throw new Error('setShore: heightAt(x, z) must be a function');
+      const b = def.bounds || {}, num = (v) => Number.isFinite(v);
+      if (![b.x0, b.x1, b.z0, b.z1].every(num) || b.x1 <= b.x0 || b.z1 <= b.z0) throw new Error('setShore: bounds { x0 < x1, z0 < z1 } must be finite numbers');
+      const depth = num(def.depth) && def.depth > 0 ? def.depth : 30, margin = num(def.margin) && def.margin >= 0 ? def.margin : 80;
+      const N = Math.max(16, Math.min(1024, Math.round(num(def.res) ? def.res : 384)));
+      const size = Math.max(b.x1 - b.x0, b.z1 - b.z0) + margin, h = new Float32Array(N * N);
+      const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const v = def.heightAt(cx - size / 2 + (i + 0.5) * size / N, cz - size / 2 + (j + 0.5) * size / N);
+        h[j * N + i] = num(v) ? v : -depth;
+      }
+      const T = { size, res: N, wrap: false, depth, relief: 10, barrier: 'none', h }, tex = heightTexture(T);
+      if (shore) { shore.tex.dispose(); setLandTex(WU, T, tex); }
+      else { Object.assign(WU, landUniforms(T, tex)); const m = water.material; water.material = seaMaterial({ land: GLSL_LAND }); m.dispose(); }
+      WU.uLandOff.value.set(size / 2 - cx, size / 2 - cz);
+      shore = { T, tex };
+    },
+    get shore() { return shore ? shore.T : null; },
     setSkyMode(mode) {
       const was = space; space = mode === 'space'; sky.visible = !space;
       if (space !== was) { if (space) scene.environment = spaceEnv; else envDirty = true; stage.setLight(lightId); }
@@ -145,18 +189,19 @@ export function createStage(renderer, scene, opts = {}) {
     setLand(def) { stage.setWorld(def ? worldFor(renderer, def.map || {}, def.water || {}) : null); },
     // świat już wygenerowany (generateWorld z RegionKit) albo null; ten sam świat ponownie — tylko odświeżenie tekstur
     setWorld(T) {
+      if (T) clearShore();
       if (!T) {
         if (land) {
           scene.remove(land.tm.group); land.tm.group.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
           land.tex.dispose(); land.btex.dispose(); land.rtex.a.dispose(); land.rtex.b.dispose(); if (land.buoys) { scene.remove(land.buoys); land.buoys.geometry.dispose(); }
           land = null;
-          const m = water.material; water.material = waterMaterial(WU, { sky: SEA_SKY }); m.dispose();
+          const m = water.material; water.material = seaMaterial(); m.dispose();
         }
       } else if (!land) {
         const tex = heightTexture(T), btex = biomeTexture(T), rtex = regionTextures(T);
         const tm = terrainMeshes(T, tex, { biome: btex }); scene.add(tm.group);
         Object.assign(WU, tm.uniforms, regionUniforms(rtex));
-        const m = water.material; water.material = waterMaterial(WU, { sky: SEA_SKY, land: GLSL_LAND, regions: GLSL_REGIONS }); m.dispose();
+        const m = water.material; water.material = seaMaterial({ land: GLSL_LAND, regions: GLSL_REGIONS }); m.dispose();
         land = { T, tm, tex, btex, rtex, buoys: null };
       } else {
         land.tex.dispose(); land.tex = heightTexture(T); land.tm.set(T, land.tex);
@@ -182,6 +227,16 @@ export function createStage(renderer, scene, opts = {}) {
     // roślinność krajobrazu na terenie lądu: zasób „vegetation” z laboratorium roślin ({ density, grass, … }) albo null;
     // gatunki z biomów terenu, miejsca z gruntu; lasy w kafelkach wokół kamery (pełne modele blisko, impostory dalej), trawa
     setVegetation(def) { vegDef = def || null; applyVeg(); },
+    // wiatr roślin z laboratorium: (m/s, kierunek° — dokąd wieje: 0° +z, 90° +x) albo null — znów wiatr pogody
+    setVegetationWind(mps, dirDeg) {
+      if (mps == null) vegWindOwn = null;
+      else {
+        if (!Number.isFinite(mps) || mps < 0 || !Number.isFinite(dirDeg)) throw new Error('setVegetationWind: speed ≥ 0 and direction must be finite numbers');
+        vegWindOwn = [mps, dirDeg];
+      }
+      if (veg) vegWind();
+    },
+    get vegetationWind() { return vegWindOwn ? { speed: vegWindOwn[0], dir: vegWindOwn[1] } : null; },
     // skały na terenie (zasób „rocks” z laboratorium skał) albo null
     setRocks(def) { rocksDef = def || null; applyRocks(); },
     get rocks() { return rocks ? rocks.counts : null; },
@@ -223,7 +278,7 @@ export function createStage(renderer, scene, opts = {}) {
     groundAt: (x, z) => (land && surfaceKind === 'land' ? Math.max(0, sampleHeight(land.T, x, z)) : ground.visible ? ground.position.y : 0),
     // grunt bez wody (pojazdy lądowe): teren, dno pod wodą ujemne; płaski grunt; morze — dno głęboko (30 m);
     // kosmos — null (brak gruntu); waterLevel — poziom wody (0) albo null, gdzie wody nie ma
-    terrainAt: (x, z) => (surfaceKind === 'land' ? (land ? sampleHeight(land.T, x, z) : ground.position.y) : surfaceKind === 'sea' ? -30 : null),
+    terrainAt: (x, z) => (surfaceKind === 'land' ? (land ? sampleHeight(land.T, x, z) : ground.position.y) : surfaceKind === 'ground' ? ground.position.y : surfaceKind === 'sea' ? -30 : null),
     waterAt: (x, z) => (water.visible ? heightAt(waves, x, z, t, shift) : null),   // powierzchnia wody z falami albo null
     waterLevel: (x, z) => (surfaceKind === 'sea' || (surfaceKind === 'land' && land) ? 0 : null),
     // woda pod punktem (okręty: mielizna, brzeg): morze — wszędzie, teren — tam, gdzie dno jest głębiej niż depth
@@ -305,8 +360,8 @@ export function createStage(renderer, scene, opts = {}) {
       sky.position.copy(camera.position);
       water.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
       if (land && land.tm.group.visible) land.tm.update(camera);
-      if (veg) { veg.visible = surfaceKind === 'land'; if (surfaceKind === 'land') veg.update(camera, lastDt); }
-      if (rocks) { rocks.visible = surfaceKind === 'land'; if (surfaceKind === 'land') rocks.update(camera, lastDt); }
+      if (veg && surfaceKind === 'land') veg.update(camera, lastDt);
+      if (rocks && surfaceKind === 'land') rocks.update(camera, lastDt);
       if (opts.fogHeight && !space) { const f = fogBase / (1 + Math.max(0, camera.position.y - 40) / 300); scene.fog.density = f; WU.uFogDen.value = f; }
       if (veg) veg.fog(scene.fog.density);
       if (cycSky) {

@@ -6,6 +6,13 @@ canvases, the shapes follow each species' habit at real scale (metres). Settings
 (`gameLab.plants.v1`). Rocks as objects get their own lab; the terrain's ground colours (grass, heather, sand)
 stay in LandKit.
 
+Sky, light with weather and fog come from the labs' shared base stage (`js/labs/shared/stage.js`, 1.12.4): *Specimen*
+stands on its flat ground (`setSurface('ground')` — the terrain waits hidden), *Landscape* is the stage's terrain
+(`setWorld`) with its lake and the stage's vegetation (`setVegetation` with the same fields as the `vegetation` asset —
+what you see here is what a scene's land shows with that asset); the wind slider drives the landscape's plants through
+`stage.setVegetationWind`. Density and grass rebuild only the plants (not the terrain); season, full-model distance and
+impostors change in place.
+
 ## Species (`SPECIES`)
 
 | Species | Height | Biomes | Habit modelled |

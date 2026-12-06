@@ -2,16 +2,17 @@
 // jack-up (jack the legs down and the hull up, or float it for tow; skid the cantilever; work the cranes), quays in
 // three constructions (with ORP Błyskawica moored alongside if wanted) and breakwaters in three types. Each structure's
 // own settings come from its PARAMS; its height function is baked into a texture so the sea shows shallows and surf
-// along slopes and walls. Info panel with specifications, sources and parts.
+// along slopes and walls (the shared stage's setShore). Info panel with specifications, sources and parts.
+// Sky, light with weather, fog and sea: the labs' shared base stage (js/labs/shared/stage.js).
 // On land: the junkyard's machines and surroundings (JunkKit, js/models/junkyard/ — from the junkyard game, with history):
-// the sea goes away and the seabed becomes dry ground at the water line. The machines work (junk-work.js: the game's
+// the sea goes away and the base stage's flat ground stands at the water line. The machines work (junk-work.js: the game's
 // machine behaviours, js/behaviors/land/machines/, on the item world js/behaviors/land/items.js).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { STRUCTURE_IDS, buildStructure, structureInfo, structureParams } from '../../models/structures/index.js';
-import { heightTexture, landUniforms, setLand, GLSL_LAND } from '../../envs/land/landkit.js';
 import { transformShip } from '../../models/ships-sea/transform.js';
-import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment } from '../../envs/sky/skykit.js';
-import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, LOOKS } from '../../envs/water/waterkit.js';
+import { WEATHER } from '../../envs/sky/skykit.js';
+import { LOOKS } from '../../envs/water/waterkit.js';
+import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { MODELS as JUNK, junkEntry } from '../../models/junkyard/registry.js';
 import { applyTextures as junkTextures, setAnisotropy as junkAniso } from '../../models/junkyard/textures.js';
@@ -32,7 +33,7 @@ S.params = S.params || {};
 S.depths = { super300: 60, quay: 11, breakwater: 11, ...(S.depths || {}) };     // each structure keeps its own water depth
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
-/* ---------------- renderer, sky, sea, seabed ---------------- */
+/* ---------------- renderer, base stage (sky, light, sea), seabed ---------------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -40,57 +41,43 @@ $('view').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.3, 30000);
 const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
-const skyU = skyUniforms(), sky = skyDome(skyU, 12000); sky.renderOrder = -1; scene.add(sky);
-scene.fog = new THREE.FogExp2(0xc9d7e2, 0.0003);
-const hemi = new THREE.HemisphereLight(0xdfe6ec, 0x2a3a46, 0.8), sun = new THREE.DirectionalLight(0xfff0d8, 3);
-sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 1, far: 900 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
-scene.add(hemi, sun, sun.target);
-// the sea reads the structure's heights (baked per structure) for shallows, surf and calmer water in its lee
-const OPEN = { size: 1000, res: 1, wrap: true, depth: 1000, relief: 0, barrier: 'none', h: new Float32Array([-1000]) }, openTex = heightTexture(OPEN);
-const WU = Object.assign(waterUniforms(), skyU, landUniforms(OPEN, openTex));
-const water = new THREE.Mesh(polarGrid(192, 160, 0.6, 16000), waterMaterial(WU, { sky: '#define SKY_NO_STARS\n' + GLSL_SKY, land: GLSL_LAND }));
-water.material.side = THREE.DoubleSide; water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
-WU.uShipFx.value.set(0, 0, 0, 0); WU.uWetOn.value = 0; WU.uAlpha.value = 0.9;
+// the labs' shared base stage: SkyKit sky, light with weather (cascaded sun shadows), fog thinning with height, the
+// WaterKit sea seen from below too, the flat ground on land; the waves stand still (no current), as before
+const stage = createStage(renderer, scene, { skyRadius: 12000, seaRadius: 16000, fogHeight: true, seaBothSides: true, shiftSpeed: 0 });
+stage.setSurface('sea');
+const { WU } = stage;
+WU.uWetOn.value = 0; WU.uAlpha.value = 0.9;
 const seabed = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000, 1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8a7d62, roughness: 1 }));
 junkAniso(renderer.capabilities.getMaxAnisotropy());
 const JUNK_STRUCT = JUNK.filter((m) => m.group === 'machines' || m.group === 'world');   // on land (the junkyard)
 const isJunk = (id) => String(id).startsWith('junk:');
 const work = createJunkWork(scene);   // junkyard machines at work
-let onLand = false;   // a junkyard structure is shown: no sea, the ground is dry at y = 0
+let onLand = false;   // a junkyard structure is shown: no sea, the stage's flat ground at y = 0
 seabed.receiveShadow = true; scene.add(seabed);
-let waves = [];
+// the sea from the wind (fully developed sea): waves from 210°, North Atlantic look (the stage's setSea)
 function seaFor(wind) {
   const U = Math.max(2, wind), Hs = Math.min(5, 0.0246 * U * U), Lp = Math.min(160, Math.max(12, 0.83 * U * U));
-  waves = waveSet({ Hs, Lp, chop: 0.5, spread: 35, n: 12 }, 210, 7); setWaves(WU, waves);
-  const lk = LOOKS.atlantic; WU.uDeep.value.set(lk.deep); WU.uScatter.value.set(lk.scatter); WU.uShine.value = lk.shine * 1.8; WU.uRipples.value = lk.ripples; WU.uCrest.value = Math.min(1, lk.crest + U * 0.012);
+  stage.setSea({ Hs, Lp, chop: 0.5, spread: 35, n: 12, dir: 30, crest: Math.min(1, LOOKS.atlantic.crest + U * 0.012) });
 }
 
 /* ---------------- light ---------------- */
 const TIMES = { Day: 32, 'Low sun': 8, Dusk: -3, Night: -16 };
-let envRT = null, envDirty = true, envT = 0, fogBase = 0.0003, dayNow = 1;
+let dayNow = 1;
 let wxNow = null;   // liczby zmiennej pogody (js/labs/shared/weather-cycle-ui.js); null — pogoda z listy
 function updateSky() {
   const w = wxNow || WEATHER[S.weather] || WEATHER.fair;
-  const L = applySky(skyU, { ...w, sunEl: TIMES[S.time] ?? 32, sunAz: 225, moon: 0.7 });
-  sun.color.copy(L.sunColor); sun.intensity = L.sunIntensity; sun.userData.dir = L.sunDir.clone();
-  hemi.intensity = L.ambient; hemi.color.copy(L.sky); hemi.groundColor.copy(L.ground);
-  scene.fog.color.copy(L.fog); fogBase = L.fogDensity; WU.uFogCol.value.copy(L.fog);
-  WU.uSun.value.copy(L.sunDir); WU.uSunCol.value.copy(L.glitterColor).multiplyScalar(1.1 * (1 - w.coverage * w.density * 0.8) * L.sunSeen * L.sunSeen);
-  WU.uLight.value = 0.03 + 0.97 * L.day; dayNow = L.day;
-  scene.environmentIntensity = (0.85 - w.coverage * w.density * 0.45) * (0.1 + 0.9 * L.day);
+  const L = stage.setLight({ ...w, weather: S.weather, sunEl: TIMES[S.time] ?? 32, sunAz: 225, moon: 0.7 });
+  dayNow = L.day; murk = false;   // the stage set the haze's colour again
   look.sunVisible = Math.max(0, 1 - w.coverage * (0.4 + w.density * 0.6)) * L.sunSeen;
   look.set({ exposure: LOOK_PRESETS.clean.exposure * (1 + 2.6 * (1 - L.day)) });
-  envDirty = true; seaFor(w.wind);
+  seaFor(w.wind);
 }
 
 /* ---------------- structure ---------------- */
 let st = null, buildMs = 0;
 const jack = { legs: 1, air: S.air, target: 'up', phase: '' };
 function setLandMode(on) {
-  onLand = on; water.visible = !on;
-  seabed.material.color.setHex(on ? 0x6b604e : 0x8a7d62);
+  onLand = on; stage.setSurface(on ? 'land' : 'sea', 0); seabed.visible = !on;
   for (const id of ['depth']) $(id).closest('.row').hidden = on;
 }
 // a junkyard machine or surrounding (JunkKit): built at real scale, standing on dry ground
@@ -165,16 +152,10 @@ function applyPose() {
   st.pose({ depth: S.depth, air: jack.air, legsDown: jack.legs });
   st.cantilever.position.z = -S.canti;
 }
-// the structure's heights → a texture the sea reads (outside it: open water at the lab's depth)
-let shoreTex = null;
+// the structure's heights → shallows of the stage's sea (outside them: open water at the lab's depth)
 function bakeShore() {
-  if (shoreTex) { shoreTex.dispose(); shoreTex = null; }
-  if (!st.heightAt) { setLand(WU, OPEN, openTex); WU.uLandOff.value.set(0, 0); return; }
-  const b = st.bounds, size = Math.max(b.x1 - b.x0, b.z1 - b.z0) + 80, N = 384, h = new Float32Array(N * N);
-  const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) h[j * N + i] = st.heightAt(cx - size / 2 + (i + 0.5) * size / N, cz - size / 2 + (j + 0.5) * size / N);
-  const T = { size, res: N, wrap: false, depth: S.depth, relief: 10, barrier: 'none', h };
-  shoreTex = heightTexture(T); setLand(WU, T, shoreTex); WU.uLandOff.value.set(size / 2 - cx, size / 2 - cz);
+  if (onLand || !st.heightAt) { stage.setShore(null); return; }
+  stage.setShore({ heightAt: st.heightAt, bounds: st.bounds, depth: S.depth });
 }
 // ORP Błyskawica moored alongside the quay (starboard side to, on fenders), with bow, stern and spring lines
 let moored = null, lines = null;
@@ -278,14 +259,13 @@ addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.target.closest(
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
 let last = performance.now(), simT = 0, frames = 0, fpsT = last;
-const tmp = new THREE.Vector3();
+const shadowAt = new THREE.Vector3();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; simT += dt;
-  WU.uTime.value = simT; skyU.uCloudOff.value.x += dt * 0.006;
   stepJack(dt);
   work.frame(dt);
   // afloat: the hull rides the waves (heave only, the legs ride with it)
-  if (st && st.pose && jack.air < 0 && !jack.phase) { st.hull.position.y = jack.air + heightAt(waves, 0, 0, simT) * 0.8; }
+  if (st && st.pose && jack.air < 0 && !jack.phase) { st.hull.position.y = jack.air + (stage.waterAt(0, 0) ?? 0) * 0.8; }
   if (st && st.cranes && S.cranes) st.cranes.forEach((c, i) => { c.slew.rotation.y = c.yaw0 + Math.sin(simT * 0.08 + i * 2) * 0.9; c.boom.rotation.x = -0.32 - 0.25 * (0.5 + 0.5 * Math.sin(simT * 0.11 + i)); });
   if (orbit.want) {
     const k = 1 - Math.exp(-dt * 4), w = orbit.want;
@@ -296,17 +276,15 @@ function frame(now) {
   orbit.position(camera);
   camera.position.y = Math.max(camera.position.y, onLand ? 0.3 : -S.depth + 2);
   camera.lookAt(orbit.target);
+  // the base stage: waves, clouds, the sky and sea following the camera, fog thinning with height, the sky's reflections
+  stage.fitShadow(shadowAt.set(orbit.target.x, 0, orbit.target.z), Math.max(60, orbit.dist * 0.6));
+  stage.update(dt, camera);
   // under the surface: blue-green murk instead of the sky's haze
-  const under = !onLand && camera.position.y < heightAt(waves, camera.position.x, camera.position.z, simT) - 0.2;
-  sky.visible = !under;
+  const wl = stage.waterAt(camera.position.x, camera.position.z), under = !onLand && wl != null && camera.position.y < wl - 0.2;
+  stage.sky.visible = !under;
   if (under) { scene.fog.color.setRGB(0.04 * (0.2 + dayNow), 0.16 * (0.2 + dayNow), 0.2 * (0.2 + dayNow)); scene.fog.density = 0.02; scene.background = scene.fog.color; murk = true; }
-  else { scene.background = null; const fk = fogBase / (1 + Math.max(0, camera.position.y - 40) / 300); scene.fog.density = fk; WU.uFogDen.value = fk; if (murk && envDirty === false) { scene.fog.color.copy(WU.uFogCol.value); murk = false; } }   // the haze's colour back after the murk
-  sky.position.copy(camera.position);
-  water.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
-  const sd = sun.userData.dir || tmp.set(0, 1, 0);
-  sun.target.position.set(orbit.target.x, 0, orbit.target.z); sun.position.copy(sun.target.position).addScaledVector(sd, 500);
-  envT += dt; if (envDirty && envT > 0.4) { if (envRT) envRT.dispose(); envRT = skyEnvironment(renderer, skyU); scene.environment = envRT.texture; envDirty = false; envT = 0; }
-  look.sun(camera, skyU.uSkySun.value);
+  else { scene.background = null; if (murk) { scene.fog.color.copy(WU.uFogCol.value); murk = false; } }   // the haze's colour back after the murk
+  look.sun(camera, stage.sunDir);
   window.LabPerf.begin(renderer);
   look.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
@@ -324,5 +302,5 @@ function frame(now) {
 
 jack.air = S.air; markTimes(); updateSky(); rebuild(); resize();
 $('status').textContent = 'built from code at real scale';
-window.__structures = { S, jack, camera, orbit, get st() { return st; }, rebuild, applyPose, work };
+window.__structures = { S, jack, camera, orbit, stage, get st() { return st; }, rebuild, applyPose, work };
 requestAnimationFrame(frame);

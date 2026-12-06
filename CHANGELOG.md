@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.163.0 · budowle 1.7.8 · rośliny 1.12.4 — 2026-12-06 (budowle i rośliny na wspólnej scenie bazowej)
+
+- Scena bazowa laboratoriów (`js/labs/shared/stage.js`): **płycizny z wysokości modelu** bez rysowania terenu
+  (`setShore({ heightAt, bounds, depth })` — morze czyta wysokości budowli: płycizny, przybój, spokojniejsza woda za
+  falochronem); powierzchnia **`'ground'`** — płaski grunt także przy terenie (teren, roślinność i skały czekają
+  schowane); **wiatr roślin z laboratorium** `setVegetationWind(m/s, kierunek°)`; morze widoczne spod wody
+  (`seaBothSides`); kopuła nieba `stage.sky`.
+- Roślinność (`js/models/plants/vegetation.js`): zmiana samych `lod`, `impostors`, `season` w miejscu (bez nowego
+  rozmieszczenia); liczby roślin według gatunku (`counts.species`).
+- Laboratorium budowli 1.7.8 stoi na wspólnej scenie bazowej zamiast własnego nieba, świateł, mgły i morza: płycizny
+  i przybój przy nabrzeżu i falochronie przez `setShore`, cienie kaskadowe sceny, mętna woda pod powierzchnią jak
+  dotąd; złomowisko na płaskim gruncie sceny (barwa gruntu wspólnej sceny).
+- Laboratorium roślin 1.12.4 stoi na wspólnej scenie bazowej: Okaz na płaskim gruncie sceny, Krajobraz to teren
+  i roślinność sceny (`setWorld`, `setVegetation` z polami zasobu „vegetation”) — to samo, co pokaże scena z tym
+  zasobem (rozmieszczenie drzew z ziarna zasobu, więc inne niż dotąd); gęstość i trawa przebudowują tylko rośliny, nie
+  teren; pora roku, odległość pełnych modeli i impostory — w miejscu.
+
 ## Program 0.162.1 — 2026-12-05 (przybliżenie ekranu: szary ekran)
 
 - Przybliżenie ekranu (`js/render/video/screen-focus.js`): kamera staje ok. 26 cm przed ekranem małego monitora, a bliska

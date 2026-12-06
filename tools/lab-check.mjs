@@ -239,7 +239,7 @@ async function main() {
     }
     console.log('plants', 'seventeen species grow (the first eight, the new biomes\' five and the tropics\' four)');
     for (const bm of ['temperate', 'plains', 'desert', 'taiga', 'tundra', 'steppe', 'wetland', 'tropical', 'volcanic']) {
-      const r = await ev("(bio)=>{const P=__plants; P.S.biome=bio; P.setMode('landscape'); P.buildLand(); P.forest.update(P.camera); const by={}; for (const p of P.forest.list) by[p.id]=(by[p.id]||0)+1; return {by, near:P.forest.counts.near, far:P.forest.counts.far, tufts:P.grass.userData.tufts}}", bm);
+      const r = await ev("(bio)=>{const P=__plants; P.S.biome=bio; P.setMode('landscape'); P.buildLand(); const c=P.vegetation(); return {by:c.species, near:c.near, far:c.far, tufts:c.grass}}", bm);
       const sum = Object.values(r.by).reduce((a, x) => a + x, 0);
       assert.ok(sum > 500 && r.near + r.far === sum && r.tufts > 1000, `landscape ${bm} ${JSON.stringify(r)}`);
       const w = { temperate: 'spruce', plains: 'oak', desert: 'palm', taiga: 'larch', tundra: 'dwarfbirch', steppe: 'stipa', wetland: 'reed', tropical: 'treefern', volcanic: 'heather' }[bm];
@@ -263,6 +263,7 @@ async function main() {
         await kind(k); await sleep(1000);
         const n = await ev('(()=>{let n=0;__structures.st.group.traverse(o=>{if(o.isInstancedMesh)n+=o.count});return n})()');
         assert.ok(await ev('!!__structures.st.heightAt') && ((sid === 'quay' && k !== 'piled') || n > 300), `${sid}/${k}: ${n} units`);
+        assert.ok(await ev('!!__structures.stage.shore'), `${sid}/${k}: no shallows on the stage's sea`);   // płycizny z wysokości budowli (stage.setShore)
       }
       console.log(sid, JSON.stringify(kinds), 'ok');
     }

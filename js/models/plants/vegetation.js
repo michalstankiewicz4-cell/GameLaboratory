@@ -12,7 +12,8 @@
 //   reguły co scatterArea; forestTexture(T, def) — tekstura dla terenu (ściółka pod drzewami, LandKit setForest)
 // createVegetation(renderer, scene) → { set(land, def) — land: { T, uniforms, btex } (teren sceny) albo null,
 //   update(camera, dt), light(sun, hemi, fog, env), fog(gęstość), wind(m/s, kierunek° — dokąd wieje: 0° +z, 90° +x;
-//   siła PlantKit 0…1,5 — pełna przy 24 m/s), visible, counts, dispose() }
+//   siła PlantKit 0…1,5 — pełna przy 24 m/s), visible, counts (rośliny, blisko, daleko, kafelki, trawa, species —
+//   rośliny według gatunku), dispose() }; zmiana samych lod, impostors i season — w miejscu, bez nowego rozmieszczenia
 import * as THREE from '../../../vendor/three/three.module.js';
 import { sampleHeight, fbm } from '../../envs/land/landkit.js';
 import { biomeAt } from '../../envs/land/regionkit.js';
@@ -170,14 +171,16 @@ const tileSeed = (seed, i, j) => ((Math.imul(seed | 0, 73856093) ^ Math.imul(i |
 export function createVegetation(renderer, scene) {
   const wind = windUniforms(), light = plantLight();
   const group = new THREE.Group(); group.name = 'vegetation'; scene.add(group);
-  let land = null, def = null, forest = null, grass = null, tiles = new Map(), keyNow = '', sortT = 0, time = 0, forestTex = null;
-  const counts = () => ({ plants: forest ? forest.list.length : 0, near: forest ? forest.counts.near : 0, far: forest ? forest.counts.far : 0, tiles: tiles.size, grass: grass ? grass.userData.tufts : 0 });
+  let land = null, def = null, forest = null, grass = null, tiles = new Map(), keyNow = '', sortT = 0, time = 0, forestTex = null, species = {};
+  const counts = () => ({ plants: forest ? forest.list.length : 0, near: forest ? forest.counts.near : 0, far: forest ? forest.counts.far : 0, tiles: tiles.size, grass: grass ? grass.userData.tufts : 0, species: { ...species } });
   function clear() {
     if (forest) { forest.dispose(); forest = null; }
     if (grass) { group.remove(grass); grass.geometry.dispose(); grass.material.dispose(); grass = null; }
     if (forestTex) { forestTex.dispose(); forestTex = null; }
-    tiles.clear(); keyNow = '';
+    tiles.clear(); keyNow = ''; species = {};
   }
+  // ustawienia, od których zależy rozmieszczenie (bez lod, impostors, season — te zmieniają się w miejscu)
+  const placing = (d) => (d ? JSON.stringify({ ...d, lod: 0, impostors: 0, season: 0 }) : '');
   // kafelki w promieniu wokół kamery; zmiana zestawu — nowa lista lasu
   function refreshTiles(camera) {
     const R = def.radius, cx = camera.position.x, cz = camera.position.z;
@@ -196,7 +199,9 @@ export function createVegetation(renderer, scene) {
       next.set(k, scatterArea(land.T, i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE, { ...def, forestSeed: def.seed }, tileSeed(def.seed, i, j)));
     }
     tiles = next;
-    forest.set([].concat(...tiles.values()));
+    const all = [].concat(...tiles.values()); species = {};
+    for (const p of all) species[p.id] = (species[p.id] || 0) + 1;
+    forest.set(all);
     return true;
   }
   return {
@@ -210,7 +215,11 @@ export function createVegetation(renderer, scene) {
       const nd = d ? { ...VEG_DEFAULTS, ...d } : null;
       const same = l && land && l.T === land.T && JSON.stringify(nd) === JSON.stringify(def);
       if (same) return;
-      clear(); land = l; def = nd;
+      if (l && land && l.T === land.T && nd && def && forest && placing(nd) === placing(def)) {   // te same rośliny: w miejscu
+        def = nd; wind.uSeason.value = def.season; forest.nearDist = def.lod; forest.impostors = def.impostors; sortT = 0;
+        return;
+      }
+      clear(); land = l; def = nd; sortT = 0;
       if (!land || !def) return;
       wind.uSeason.value = def.season;
       forest = new Forest(renderer, group, { wind, light });
