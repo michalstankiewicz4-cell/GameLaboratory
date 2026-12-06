@@ -21,7 +21,7 @@
     "labs/life.html": "1.6.3",
     "labs/human.html": "1.4.3",
     "labs/skin.html": "0.1.0",
-    "wiki/index.html": "0.1.0",
+    "wiki/index.html": "0.1.1",
     "labs/structures.html": "1.7.8",
     "labs/city.html": "1.3.19",
     "labs/streets.html": "1.0.11",

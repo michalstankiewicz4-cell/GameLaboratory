@@ -103,7 +103,7 @@ const SHOTS = {
     const { label, ...d } = SKIN[key], s = makeSurface(d, { res: 256, body: [Math.PI * 0.6, Math.PI * 0.3] }), it = s.dress(new THREE.SphereGeometry(0.3, 96, 48));
     it.object.position.y = 1; holder.add(it.object);
     s.setRepeat(Math.max(1, Math.round(2 * Math.PI * 0.3 / d.tile)), Math.max(1, Math.round(Math.PI * 0.3 / d.tile)));
-    frameOn(new THREE.Box3().setFromObject(it.object), { pitch: 12, fill: 0.66 });
+    frameOn(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.66, 0.66, 0.66)), { pitch: 12, fill: 0.66 });   // kula, nie jej włosy (instancje mają złą bryłę)
     for (let i = 0; i < 3; i++) it.update(1 / 30, camera, { wind: [2, 0, 1] });
     const img = await render(5); it.dispose(); s.dispose(); return img;
   },

@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Wiki 0.1.1 — 2026-12-06 (miniatury)
+
+- Miniatury: wysokie modele (wieżowce, maszty, ludzie) mieszczą się w kadrze w pionie; pogoda — niebo z horyzontem,
+  słabiej naświetlone (widać chmury); woda — ze słońcem za kamerą (barwa wody zamiast odblasku); powierzchnie ciała
+  z sierścią — kula wyśrodkowana (kadr na kulę, nie na włosy); brakujący zrzut laboratorium języka.
+- Wąski ekran: pole wyszukiwania na pasku narzędzi nie zwija się do zera.
+
 ## Program 0.165.0 · wiki 0.1.0 — 2026-12-06 (wiki projektu)
 
 - **Wiki GameLaboratory** (`wiki/index.html`) — kafelek na stronie startowej (nowa kategoria Wiki) i link w menu
