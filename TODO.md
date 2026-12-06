@@ -82,10 +82,9 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   czy i jak (np. przy WebGPU: WGSL).
 
 ## Pomysły (właściciel, czekają na decyzję)
-- [ ] **Wiki w menu Pomoc**: artykuły o laboratoriach, modelach, środowiskach i zjawiskach, z małymi ilustracjami
-  generowanymi w laboratoriach (`ArtApi`) — bez wysokiej rozdzielczości i efektów, chyba że ilustracja tego wymaga.
-  Język wiki (właściciel, 2026-11-27): proste zwroty objaśniane analogiami, przykładami i porównaniami, a obok nich
-  nazwy fachowe (np. materiały i odbicia — PBR), tak żeby zrozumiał każdy, a profesjonalista też się odnalazł.
+- [x] **Wiki w menu Pomoc** — jest (0.165.0, `wiki/index.html`, `docs/tools/wiki.md`): wpisy zbierane z silnika,
+  miniatury ze zrzutów, teksty o technologiach. Język wiki (właściciel, 2026-11-27): proste zwroty objaśniane
+  analogiami, przykładami i porównaniami, a obok nich nazwy fachowe.
 - [ ] **Wspólny silnik brył sztywnych na lądzie** (właściciel, 2026-11-27): jeden świat brył zamiast dwóch połączonych
   (przedmioty `land/items.js` — impulsy, SAT, krok 1/240 s; odłamki budynków `land/destruct/physics.js` — narożniki,
   wiatr; dziś łącznik `land/bodies-link.js`), z powłokami deformacji jako bryłami miękkimi. Wyniki laboratoriów

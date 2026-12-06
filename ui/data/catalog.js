@@ -68,6 +68,10 @@ window.GameLabCatalog =
     "tools": {
       "name": "Tools",
       "namePl": "Narzędzia"
+    },
+    "wiki": {
+      "name": "Wiki",
+      "namePl": "Wiki"
     }
   },
   "scenes": [
@@ -957,6 +961,22 @@ window.GameLabCatalog =
         "bg": ["#1b2030", "#11141d"],
         "svg": "<rect x=\"90\" y=\"14\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.47\"/><rect x=\"100\" y=\"14\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.57\"/><rect x=\"70\" y=\"24\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.15\"/><rect x=\"80\" y=\"24\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.26\"/><rect x=\"90\" y=\"24\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.36\"/><rect x=\"100\" y=\"24\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.47\"/><rect x=\"110\" y=\"24\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.57\"/><rect x=\"120\" y=\"24\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.68\"/><rect x=\"70\" y=\"34\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"1.00\"/><rect x=\"80\" y=\"34\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.15\"/><rect x=\"90\" y=\"34\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.26\"/><rect x=\"100\" y=\"34\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.36\"/><rect x=\"110\" y=\"34\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.47\"/><rect x=\"120\" y=\"34\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.57\"/><rect x=\"60\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.79\"/><rect x=\"70\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.89\"/><rect x=\"80\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"1.00\"/><rect x=\"90\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.15\"/><rect x=\"100\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.26\"/><rect x=\"110\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.36\"/><rect x=\"120\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.47\"/><rect x=\"130\" y=\"44\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.57\"/><rect x=\"60\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.68\"/><rect x=\"70\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.79\"/><rect x=\"80\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.89\"/><rect x=\"90\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"1.00\"/><rect x=\"100\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.15\"/><rect x=\"110\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.26\"/><rect x=\"120\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.36\"/><rect x=\"130\" y=\"54\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.47\"/><rect x=\"70\" y=\"64\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.68\"/><rect x=\"80\" y=\"64\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.79\"/><rect x=\"90\" y=\"64\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.89\"/><rect x=\"100\" y=\"64\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"1.00\"/><rect x=\"110\" y=\"64\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.15\"/><rect x=\"120\" y=\"64\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.26\"/><rect x=\"70\" y=\"74\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.57\"/><rect x=\"80\" y=\"74\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.68\"/><rect x=\"90\" y=\"74\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.79\"/><rect x=\"100\" y=\"74\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.89\"/><rect x=\"110\" y=\"74\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"1.00\"/><rect x=\"120\" y=\"74\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.15\"/><rect x=\"90\" y=\"84\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.68\"/><rect x=\"100\" y=\"84\" width=\"10\" height=\"10\" fill=\"#f2b84b\" opacity=\"0.79\"/>"
       }
+    },
+    {
+      "file": "wiki/index.html",
+      "cat": "wiki",
+      "name": "Wiki",
+      "namePl": "Wiki",
+      "doc": "docs/tools/wiki.md",
+      "desc": "The GameLaboratory wiki: every model, material, body surface, camera filter, weather, water look, biome, effect, behaviour, sound, kit and technology — with screenshots from the engine and links to the lab where you find it.",
+      "descPl": "Wiki GameLaboratory: każdy model, materiał, powierzchnia ciała, filtr kamery, pogoda, wygląd wody, biom, efekt, zachowanie, dźwięk, kit i technologia — ze zrzutami z silnika i linkami do laboratorium, w którym to znajdziesz.",
+      "kind": "wiki",
+      "kit": "Wiki",
+      "phrases": ["wiki", "encyklopedia", "spis", "technologie"],
+      "art": {
+        "bg": ["#2a2414", "#14110a"],
+        "svg": "<g fill=\"none\" stroke=\"#f2c94c\" stroke-width=\"3\" stroke-linejoin=\"round\"><path d=\"M50 22 h45 v62 h-45 z\"/><path d=\"M105 22 h45 v62 h-45 z\"/><path d=\"M95 26 q5 -6 10 0\"/></g><g stroke=\"#f2c94c\" stroke-width=\"2\" opacity=\".7\"><path d=\"M57 36 h31 M57 46 h31 M57 56 h24 M112 36 h31 M112 46 h31 M112 56 h20\"/></g><rect x=\"112\" y=\"62\" width=\"30\" height=\"16\" rx=\"2\" fill=\"#f2c94c\" opacity=\".45\"/><rect x=\"57\" y=\"62\" width=\"30\" height=\"16\" rx=\"2\" fill=\"#f2c94c\" opacity=\".3\"/>"
+      }
     }
   ],
   "tools": [
@@ -1074,6 +1094,10 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "wiki": "wiki",
+    "technologie": "technologies",
+    "spis": "index",
+    "encyklopedia": "encyclopedia",
     "łuski": "scales",
     "pióra": "feathers",
     "sierść": "fur",

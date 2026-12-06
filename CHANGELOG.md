@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.165.0 · wiki 0.1.0 — 2026-12-06 (wiki projektu)
+
+- **Wiki GameLaboratory** (`wiki/index.html`) — kafelek na stronie startowej (nowa kategoria Wiki) i link w menu
+  Pomoc. Ok. 450 artykułów w 15 kategoriach: technologie, laboratoria, narzędzia, sceny, modele (wszystkie
+  prefabrykaty sceny), materiały, powierzchnie ciała, filtry kamery, pogoda i pory dnia, woda, biomy, efekty,
+  zachowania, dźwięki, kity. Każdy artykuł: miniatura (zrzut z silnika), opis po angielsku i po polsku, dane,
+  laboratorium, w którym to znajdziesz (z przyciskiem „Otwórz w laboratorium”), powiązania w obie strony;
+  wyszukiwanie, losowy artykuł. 24 artykuły o technologiach pisane prostymi słowami z porównaniami, z nazwami
+  fachowymi obok.
+- Wiki buduje się z silnika: `node tools/wiki/build.mjs` (`tools/wiki/` — zbieranie z rejestrów, teksty, miniatury
+  w potoku kamery gry na scenie bazowej; `docs/tools/wiki.md`), miniatury `assets/wiki/` (WebP 320 × 200).
+- Pasek menu rozpoznaje stronę w folderze `wiki/` (nazwa bez słowa „laboratorium”).
+
 ## Program 0.164.0 · powierzchnia ciała 0.1.0 — 2026-12-06 (laboratorium powierzchni ciała)
 
 - **Nowe laboratorium powierzchni ciała** (`labs/skin.html`, kategoria Życie) i zestaw **SkinKit**

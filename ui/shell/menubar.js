@@ -21,7 +21,7 @@ const APP_VERSION = V.app;
 const MENU_H = 32;
 const ROOT = (document.currentScript && document.currentScript.src || "").replace(/ui\/shell\/menubar\.js.*$/, "");
 const PARTS = location.pathname.split("/"), HERE = PARTS.pop() || "index.html", DIR = PARTS.pop() || "";
-const PAGE = (DIR === "labs" || DIR === "tools" || DIR === "editor" ? DIR + "/" : "") + HERE;   // e.g. "labs/vehicles-space.html", "editor/index.html"
+const PAGE = (DIR === "labs" || DIR === "tools" || DIR === "editor" || DIR === "wiki" ? DIR + "/" : "") + HERE;   // e.g. "labs/vehicles-space.html", "editor/index.html", "wiki/index.html"
 const START = PAGE === "index.html";
 const REPO = "https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/";
 const DOCS = "https://github.com/michalstankiewicz4-cell/GameLaboratory/tree/main/docs";   // HELP → Documentation
@@ -99,7 +99,7 @@ try {
   }
 } catch (e) { /* storage blocked */ }
 const all = LABS.concat(TOOLS);
-const isTool = DIR === "tools";
+const isTool = DIR === "tools", isWiki = DIR === "wiki";   // wiki: bez słowa „laboratorium”
 const me = all.find((x) => x.file === PAGE) || null;
 
 // styles: ui/shell/menubar.css and ui/shell/console.css come with the page (ui/ui.css; the start page links them), so the
@@ -337,7 +337,8 @@ function thanks4p() {
 function help() {
   return [
     // a narrow screen (a phone upright): the versions, not on the bar there, at the top of Help
-    el("div", "lmLabel lmVerNarrow", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")),
+    el("div", "lmLabel lmVerNarrow", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? "wiki" : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")),
+    link(t("Wiki", "Wiki"), ROOT + "wiki/index.html", { on: PAGE === "wiki/index.html" }),   // wiki projektu (wiki/index.html)
     link(t("Documentation", "Dokumentacja"), DOCS, { blank: true }),
     link(t("What's new", "Co nowego"), REPO + "CHANGELOG.md", { blank: true }),
     link(t("Repository (GitHub)", "Repozytorium (GitHub)"), "https://github.com/michalstankiewicz4-cell/GameLaboratory", { blank: true }),
@@ -377,10 +378,10 @@ menus.forEach(([key, name, make]) => {
   bar.appendChild(top);
 });
 const where = el("div", "lmWhere");
-where.append(el("span", null, isTool ? t("Tool · ", "Narzędzie · ") : t("Lab · ", "Laboratorium · ")), el("b", null, me ? me.name : t("Start screen", "Strona startowa")));
+where.append(el("span", null, isWiki ? "" : isTool ? t("Tool · ", "Narzędzie · ") : t("Lab · ", "Laboratorium · ")), el("b", null, me ? me.name : t("Start screen", "Strona startowa")));
 if (me) bar.appendChild(where);
 // the labs' version, linked to what changed
-const ver = el("a", "lmVer", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")); ver.href = REPO + "CHANGELOG.md"; ver.target = "_blank"; ver.rel = "noopener";
+const ver = el("a", "lmVer", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? "wiki" : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")); ver.href = REPO + "CHANGELOG.md"; ver.target = "_blank"; ver.rel = "noopener";
 ver.title = t("Program version · this page's version — what's new", "Wersja programu · wersja tej strony — co nowego");
 bar.appendChild(ver);
 // the right end of the bar, on every page (as on the start page, in this order): Help, the look, the language — round

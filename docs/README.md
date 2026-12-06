@@ -99,6 +99,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 |---|---|---|
 | Lekarz sceny | `editor/index.html?doctor` | [scene/doctor.md](scene/doctor.md) |
 | Transformator (poziomy szczegółów, strefy trafień) | `labs/transform.html` | [labs/transform.md](labs/transform.md) |
+| Wiki (modele, materiały, powierzchnie, filtry, pogoda, woda, biomy, efekty, zachowania, dźwięki, kity, technologie — ze zrzutami) | `wiki/index.html`, `tools/wiki/` | [tools/wiki.md](tools/wiki.md) |
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
 | Kontrola kitów | `tools/kitcheck.html` | sprawdza modele kitów Space z wzorcem `tools/kitcheck.golden.json`, potem otwiera każde laboratorium z katalogu (`ui/data/catalog.js`; `?labs=a.html,b.html` — tylko te) i zbiera błędy; bez laboratoriów do otwarcia — FAIL |
 | Budynki z OpenStreetMap (laboratorium miasta) | `tools/city-osm.mjs`, `.github/workflows/city-osm.yml` | [models/city.md](models/city.md), „Budynki z mapy” |

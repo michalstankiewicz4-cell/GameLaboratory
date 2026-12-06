@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Wiki collector | GameLaboratory</title>
+<meta name="robots" content="noindex">
+</head>
+<!-- Narzędzie wiki (bez interfejsu): tools/wiki/build.mjs otwiera tę stronę w Chromium, zbiera wpisy z silnika
+     (tools/wiki/collect.js) i tłumaczenia ze słowników stron (ui/i18n/pl/), a potem rysuje miniatury (tools/wiki/thumbs.js). -->
+<body>
+<script src="../../ui/data/catalog.js"></script>
+<script src="pl-shim.js"></script>
+<script src="../../ui/i18n/pl/common.js"></script>
+<script type="module" src="collect-page.js"></script>
+</body>
+</html>
