@@ -69,7 +69,8 @@ Polonez 47.8k → 10.2k, Abrams 72k → 19.7k, Urbino 18 81.4k → 18.4k. In a s
 this way (`far` in `js/scene/prefabs.js`, `js/engine/world.js`): behaviours and scripts move the near model, the far one
 repeats it, so a driven vehicle can switch too.
 
-Collision boxes come from the model data (`kit.colliders`, format in `js/models/shared/colliders.js`) — the same list the
+Ground points (`kit.groundPoints` — where the chassis rests on the ground at a bank's edge) are drawn as yellow 14 cm
+markers in their own layer, with name, part and height on hover. Collision boxes come from the model data (`kit.colliders`, format in `js/models/shared/colliders.js`) — the same list the
 physics reads (the tipper, `js/behaviors/land/tipper.js`). Hit zones: the pieces on a 0.6 m grid, one kind per moving part
 (`nadwozie`, `skrzynia`, `klapa`, `płyta wypychająca`, `koło`). No shader damage for vehicles yet.
 

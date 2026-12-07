@@ -3,8 +3,9 @@
 //     uproszczona w kratce 6 cm), która przejmuje ustawienie części modelu (skrzynia, klapa, koła, siłowniki) — w scenie
 //     zachowanie rusza modelem bliskim, a z daleka widać kopię w tym samym ustawieniu (js/engine/world.js);
 //   - bryły zderzeń z danych modelu (kit.colliders, js/models/shared/colliders.js) — te same, które czyta fizyka;
+//   - punkty oparcia podwozia o grunt z danych modelu (kit.groundPoints) — znaczniki 14 cm w układzie swojej części;
 //   - strefy trafień z części: kawałki przycięte do kratki 0,6 m, każda w układzie swojej ruchomej części (jedzie z nią).
-// transformVehicle(id) → { kit, lod, levels, colliders, hitboxes, kinds, raycast(ray, list?), distance, original, info, ms }
+// transformVehicle(id) → { kit, lod, levels, colliders, groundPoints, hitboxes, kinds, raycast(ray, list?), distance, original, info, ms }
 import * as THREE from '../../../vendor/three/three.module.js';
 import { VEHICLES, buildVehicle } from './roadkit.js';
 import { farCopy, gridHitboxes, finishHitboxes, raycastBoxes } from '../shared/transform.js';
@@ -45,7 +46,8 @@ export function transformVehicle(id, opt = {}) {
   }), { hpPerM3: { '*': 40 }, linked: () => true });
   const kinds = [...new Set(hitboxes.map((h) => h.kind))];
   const colliders = kit.colliders ? resolveColliders(root, kit.colliders) : [];
-  colliders.forEach((c) => {   // prostopadłościan w układzie części (do promienia i podglądu)
+  const groundPoints = kit.groundPoints ? resolveColliders(root, kit.groundPoints.map((g) => ({ name: g.name, part: g.part, kind: 'box', at: g.at, half: [0.07, 0.07, 0.07] }))) : [];
+  [...colliders, ...groundPoints].forEach((c) => {   // prostopadłościan w układzie części (do promienia i podglądu)
     c.box = new THREE.Box3(new THREE.Vector3(-c.half[0], -c.half[1], -c.half[2]), new THREE.Vector3(...c.half));
     c.matrix = new THREE.Matrix4().compose(new THREE.Vector3(...c.at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(c.rot || [0, 0, 0]))), new THREE.Vector3(1, 1, 1));
     c.volume = 8 * c.half[0] * c.half[1] * c.half[2];
@@ -56,5 +58,5 @@ export function transformVehicle(id, opt = {}) {
     return raycastBoxes(list, worldRay, (h) => (h.matrix ? m.multiplyMatrices(h.object.matrixWorld, h.matrix) : h.frame.matrixWorld));
   };
   const lab = buildVehicle(id, {});
-  return { kit, lod, levels, colliders, hitboxes, kinds, raycast, distance, follow: far.follow, info: VEHICLES[id].info, original: { group: lab.group, ...cost(lab.group) }, ms: Math.round(performance.now() - t0) };
+  return { kit, lod, levels, colliders, groundPoints, hitboxes, kinds, raycast, distance, follow: far.follow, info: VEHICLES[id].info, original: { group: lab.group, ...cost(lab.group) }, ms: Math.round(performance.now() - t0) };
 }

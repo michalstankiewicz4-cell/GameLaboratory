@@ -15,8 +15,9 @@ window.LabPL.add({
   "Use the transformed vehicles (off = lab models)": "Użyj przekształconych pojazdów (wył. = modele z laboratorium)",
   "The vehicles are spread from 15 m to 600 m so both levels are in use. Compare fps and triangles (Performance) with the box on and off.": "Pojazdy stoją od 15 m do 600 m, więc w użyciu są oba poziomy. Porównaj klatki i trójkąty (Wydajność) z włączonym i wyłączonym polem.",
   "Point at the vehicle: the box under the cursor (collision box or hit zone).": "Wskaż pojazd: bryła pod kursorem (bryła zderzeń albo strefa trafień).",
-  "Collision boxes": "Bryły zderzeń", "Hit zones": "Strefy trafień", "collision": "bryły zderzeń", "Rear": "Tył", "Cab": "Kabina", "Close": "Blisko",
+  "Collision boxes": "Bryły zderzeń", "Ground points": "Punkty oparcia", "ground point": "punkty oparcia", "Hit zones": "Strefy trafień", "collision": "bryły zderzeń", "Rear": "Tył", "Cab": "Kabina", "Close": "Blisko",
   "nadwozie": "nadwozie", "skrzynia": "skrzynia", "klapa": "klapa", "płyta wypychająca": "płyta wypychająca", "koło": "koło", "model": "model",
 });
 window.LabPL.add({ "levels": "poziomy", "hitboxes": "stref trafień", "built in": "zbudowane w", "Camera": "Kamera", "from the ship": "od okrętu", "from the vehicle": "od pojazdu",
-  "collision boxes": "brył zderzeń", "hit zones": "stref trafień", "Collision box": "Bryła zderzeń", "Hit zone": "Strefa trafień", "part": "część", "read by the physics (model data)": "czyta ją fizyka (dane modelu)", "neighbours": "sąsiadów" }, { frag: true });
+  "collision boxes": "brył zderzeń", "hit zones": "stref trafień", "Collision box": "Bryła zderzeń", "Ground point": "Punkt oparcia", "ground points": "punktów oparcia",
+  "m above the ground at rest": "m nad gruntem w spoczynku", "the chassis rests on it at a bank's edge (model data)": "na nim podwozie opiera się na krawędzi skarpy (dane modelu)", "Hit zone": "Strefa trafień", "part": "część", "read by the physics (model data)": "czyta ją fizyka (dane modelu)", "neighbours": "sąsiadów" }, { frag: true });

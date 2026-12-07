@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Transformator 1.4.1 — 2026-12-07
+
+- Pojazd RoadKit: punkty oparcia podwozia o grunt z danych modelu (`kit.groundPoints`) jako żółte znaczniki 14 cm —
+  osobna warstwa „ground point” obok brył zderzeń; po najechaniu nazwa, część i wysokość nad gruntem; liczba w oknie
+  hitboxów i na pasku.
+
 ## Program 0.168.1 — 2026-12-07 (punkty oparcia podwozia w danych modelu)
 
 - Śmieciarka: punkty, którymi podwozie opiera się o grunt na krawędzi skarpy (przód pod kabiną, belka tylna, osłony

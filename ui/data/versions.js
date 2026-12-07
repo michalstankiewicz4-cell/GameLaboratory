@@ -47,7 +47,7 @@
     "labs/effects-land.html": "1.0.15",
     "labs/zombies.html": "1.2.7",
     "tools/doctor.html": "1.14.6",
-    "labs/transform.html": "1.4.0",
+    "labs/transform.html": "1.4.1",
     "tools/kitcheck.html": "1.0.12",
     "tools/graphics-options.html": "1.0.2",
     "labs/filters.html": "0.6.11",

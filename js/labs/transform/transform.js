@@ -99,11 +99,11 @@ bindRange('d1', (v) => v + ' m', setDist); bindRange('d2', (v) => v + ' m', setD
 
 /* ---------------- hitboxes overlay ---------------- */
 // kinds: the ship's box kinds; a vehicle — its collision boxes (model data) and the hit zones of each moving part
-const KINDS = ROAD ? ['collision', ...T.kinds] : SHIP_KINDS;
+const KINDS = ROAD ? ['collision', ...(T.groundPoints.length ? ['ground point'] : []), ...T.kinds] : SHIP_KINDS;
 const PALETTE = [0x4fa3d8, 0xf2b84b, 0x5fd0a0, 0xd88a4f, 0xa07ad8, 0xb0b8c0, 0xff8a8a, 0x7fdcff];
-const KIND_COL = ROAD ? Object.fromEntries(KINDS.map((k, i) => [k, i ? PALETTE[(i - 1) % PALETTE.length] : 0xe04b50]))
+const KIND_COL = ROAD ? Object.fromEntries(KINDS.map((k, i) => [k, k === 'collision' ? 0xe04b50 : k === 'ground point' ? 0xffe14d : PALETTE[(T.kinds.indexOf(k)) % PALETTE.length]]))
   : { hull: 0x4fa3d8, superstructure: 0xf2b84b, funnel: 0xb0b8c0, mast: 0x5fd0a0, platform: 0xd88a4f, fitting: 0xa07ad8, mount: 0xe04b50, gun: 0xff8a8a };
-const BOXES = ROAD ? [...T.colliders.map((c) => Object.assign(c, { kind: 'collision' })), ...T.hitboxes] : T.hitboxes;
+const BOXES = ROAD ? [...T.colliders.map((c) => Object.assign(c, { kind: 'collision' })), ...T.groundPoints.map((c) => Object.assign(c, { kind: 'ground point' })), ...T.hitboxes] : T.hitboxes;
 const counts = {}; KINDS.forEach((k) => { counts[k] = 0; }); BOXES.forEach((h) => counts[h.kind]++);
 // a vehicle's boxes live in their parts' spaces: drawn in the model's space (the lab poses nothing — the rest pose)
 if (ROAD) {
@@ -143,6 +143,7 @@ drawBoxes();
 function hbStats() {
   if (ROAD) {
     $('hbStats').replaceChildren(el('span', { textContent: 'Collision boxes' }), el('b', { textContent: T.colliders.length }),
+      el('span', { textContent: 'Ground points' }), el('b', { textContent: T.groundPoints.length }),
       el('span', { textContent: 'Hit zones' }), el('b', { textContent: T.hitboxes.length }), el('span', { textContent: 'Transform' }), el('b', { textContent: T.ms + ' ms' }));
     return;
   }
@@ -177,9 +178,11 @@ function aimAll() {
   (T.mounts || []).forEach((m, i) => { const lim = m.torp ? 60 : m.arc || 150, tr = Math.max(-lim, Math.min(lim, +$('train').value)); T.aim(i, THREE.MathUtils.degToRad(m.torp ? tr * 0.5 : tr), THREE.MathUtils.degToRad(m.aa ? +$('elev').value * 2.5 : +$('elev').value)); });
 }
 
-// a vehicle: the collision box (when shown) before the hit zone under the cursor
+// a vehicle: the ground point, then the collision box (when shown), before the hit zone under the cursor
 function roadHover(ray) {
-  const on = $('boxes').checked, col = on && visKinds.has('collision') ? T.raycast(ray, T.colliders) : null;
+  const on = $('boxes').checked, gp = on && visKinds.has('ground point') ? T.raycast(ray, T.groundPoints) : null;
+  if (gp) return `Ground point “${gp.box.name}” · part ${gp.box.part || 'model'} · ${gp.box.at[1].toFixed(2)} m above the ground at rest — the chassis rests on it at a bank's edge (model data)`;
+  const col = on && visKinds.has('collision') ? T.raycast(ray, T.colliders) : null;
   const zone = T.raycast(ray, T.hitboxes.filter((h) => !on || visKinds.has(h.kind)));
   if (col) return `Collision box “${col.box.name}” · part ${col.box.part || 'model'} · ${(col.box.half.map((v) => (v * 2).toFixed(2)).join(' × '))} m — read by the physics (model data)`;
   if (zone) return `Hit zone #${zone.box.id} · part ${zone.box.kind} · ${zone.box.part} · ${zone.box.hp} HP · ${zone.box.volume.toFixed(2)} m³ · ${zone.box.neighbours.length} neighbours`;
@@ -264,7 +267,7 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-$('status').textContent = ROAD ? `${T.levels.length} levels · ${T.colliders.length} collision boxes · ${T.hitboxes.length} hit zones · built in ${T.ms} ms`
+$('status').textContent = ROAD ? `${T.levels.length} levels · ${T.colliders.length} collision boxes · ${T.groundPoints.length} ground points · ${T.hitboxes.length} hit zones · built in ${T.ms} ms`
   : `${T.levels.length} levels · ${T.hitboxes.length} hitboxes · built in ${T.ms} ms`;
 window.__tf = { T, ROAD, scene, camera, orbit, hit, buildFleet, get mode() { return mode; } };
 requestAnimationFrame(frame);
