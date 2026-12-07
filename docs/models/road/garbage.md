@@ -21,4 +21,7 @@ Bryły zderzeń — `COLLIDERS` (też `kit.colliders`; format: `js/models/shared
 skrzyni, klapa (górna część i zasobnik), płyta wypychająca, kabina, podłużnice, zbiornik paliwa, skrzynka akumulatorów,
 belka przeciwwjazdowa, koła (przednie `where: { steer: true }`, bliźniacze tylne) — każda w układzie swojej części, więc
 jedzie z nią przy wywrocie i skręcie. Czyta je wywrotka, pokazuje Transformator (`labs/transform.html?model=road/garbage`).
+Punkty oparcia podwozia o grunt — `GROUND_POINTS` (też `kit.groundPoints`; `{ name, part: 'nadwozie', at: [x, y, z] }`,
+y — wysokość nad gruntem w spoczynku): przód pod kabiną, belka tylna, osłony boczne. Gdy koła zjadą z krawędzi skarpy,
+wywrotka opiera na nich podwozie (twardy kontakt tylko w dół).
 Wersja daleka w scenie: kopia modelu z Transformatora RoadKit (`js/models/road/transform.js`), 52 → 15,6 tys. trójkątów.

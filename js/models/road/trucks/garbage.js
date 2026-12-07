@@ -9,7 +9,7 @@
 // Części do ruchu: 'skrzynia' (zawias), w niej 'klapa' (zawias) i 'płyta wypychająca' (przesuw — dopycha resztę ładunku);
 // ruch, siłowniki, koła z resorami, lampy i koguty robią skrypty (js/scripts/, lista SCRIPTS niżej; kanały kit.scripts:
 // tip, gate, eject, speed, steer, lights, brake, busy, work) — model to kształt, części i dane. Bryły zderzeń (lista
-// COLLIDERS niżej, format js/models/shared/colliders.js) są danymi modelu: czyta je fizyka (js/behaviors/land/tipper.js),
+// COLLIDERS niżej, format js/models/shared/colliders.js) i punkty oparcia podwozia o grunt (GROUND_POINTS) są danymi modelu: czyta je fizyka (js/behaviors/land/tipper.js),
 // pokazuje Transformator (labs/transform.html).
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude, wheel, capFan } from '../geom.js';
@@ -93,6 +93,16 @@ export const COLLIDERS = [
   // koła (układ koła: oś w początku; skręca z kołem): przednie pojedyncze, tylne bliźniacze
   { name: 'front wheel', part: 'koło', where: { steer: true }, kind: 'box', at: [0, 0, 0], half: [0.2, WR * 0.92, WR * 0.92] },
   { name: 'rear twin wheel', part: 'koło', where: { steer: false }, kind: 'box', at: [0, 0, 0], half: [0.32, WR * 0.92, WR * 0.92] },
+];
+// punkty oparcia podwozia o grunt (układ nadwozia: y nad gruntem w spoczynku) — gdy koła zjadą z krawędzi skarpy,
+// pojazd opiera się nimi o grunt (twardy kontakt tylko w dół, js/behaviors/land/tipper.js)
+export const GROUND_POINTS = [
+  { name: 'front underside L', part: 'nadwozie', at: [0.5, 0.45, 3.5] },
+  { name: 'front underside R', part: 'nadwozie', at: [-0.5, 0.45, 3.5] },
+  { name: 'rear underrun bar L', part: 'nadwozie', at: [0.5, 0.45, -5.2] },
+  { name: 'rear underrun bar R', part: 'nadwozie', at: [-0.5, 0.45, -5.2] },
+  { name: 'side guard L', part: 'nadwozie', at: [1.1, 0.45, 0.4] },
+  { name: 'side guard R', part: 'nadwozie', at: [-1.1, 0.45, 0.4] },
 ];
 
 export function build({ paint = info.paints[0][1] } = {}) {
@@ -313,7 +323,7 @@ export function build({ paint = info.paints[0][1] } = {}) {
   group.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); });
   return withSound({
     def: info, group, body: sprung, sprung, box: body, gate, wheels, ejector: ej, parts: { body: sprung, box: body, gate, ejector: ej, wheels: wheels.map((w) => w.group) },
-    materials: M, update, layout: LAYOUT, scripts: S, colliders: COLLIDERS,
+    materials: M, update, layout: LAYOUT, scripts: S, colliders: COLLIDERS, groundPoints: GROUND_POINTS,
     // zgodność: ustaw kąty i przesuw części (tylko przeguby — bez siłowników i świateł)
     pose(v) { S.set(v); S.update(0, { joints: true }); },
     // przestrzeń ładunkowa (wnętrze skrzyni w układzie grupy, skrzynia na ramie) — lekarz sceny nie zgłasza ładunku jako zderzenia

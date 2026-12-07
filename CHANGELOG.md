@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.168.1 — 2026-12-07 (punkty oparcia podwozia w danych modelu)
+
+- Śmieciarka: punkty, którymi podwozie opiera się o grunt na krawędzi skarpy (przód pod kabiną, belka tylna, osłony
+  boczne), są danymi modelu — `GROUND_POINTS` / `kit.groundPoints` (nazwa, część `nadwozie`, `[x, y, z]`). Wywrotka
+  (`land/tipper.js`) je czyta i sprawdza (zła część albo liczba — błąd z opisem); liczb w fizyce już nie ma. Wysyp bez
+  zmian (38 z 40 przedmiotów ze skarpy, te same naciski osi).
+
 ## Program 0.168.0 · Transformator 1.4.0 · edytor 0.79.0 — 2026-12-07 (hitboxy w danych modelu, LOD dla RoadKit)
 
 - **Transformator uogólniony**: część ogólna wydzielona do `js/models/shared/transform.js` (hitboxy z części w kratce,

@@ -292,7 +292,8 @@ siła = moment ciężaru skrzyni, klapy i ładunku (impulsy kontaktów) wokół 
 wysuwanego stopnia, zawór przelewowy 200 bar; klapa 0,3 rad/s do 82°; płyta 0,15 m/s (powrót 0,25 m/s), nacisk z
 impulsów, do 250 kN. Bryły pojazdu w świecie przedmiotów — z danych modelu (`kit.colliders`, lista `COLLIDERS` śmieciarki, format
 `js/models/shared/colliders.js`): podłoga, burty, dach, czoło, klapa (dwie bryły wg zarysu), płyta, kabina, podłużnice,
-zbiorniki, belka tylna, koła — każda w układzie swojej części; odrzut wraca do jazdy i zawieszenia.
+zbiorniki, belka tylna, koła — każda w układzie swojej części; odrzut wraca do jazdy i zawieszenia. Punkty oparcia
+podwozia o grunt na krawędzi skarpy też z danych modelu (`kit.groundPoints`, układ nadwozia).
 Oszczędności (ten sam wynik): ładunek w zamkniętej skrzyni przy spokojnej jeździe (przyspieszenia < 2,5 m/s²) jedzie
 ze skrzynią jak jedno ciało (`it.held`, ciężar wprost na resory) i wraca do pełnej fizyki przy otwarciu klapy, ruchu
 płyty, wywrocie albo mocniejszym manewrze; stojący pojazd bez sterowania i uderzeń śpi.

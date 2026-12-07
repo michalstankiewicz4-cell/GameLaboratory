@@ -23,7 +23,7 @@
 //
 // createTipper(kit, { x, z, yaw, ground, scene, items }) → t
 //   kit — zbudowany model (RoadKit buildVehicle('garbage')): group, sprung, box (skrzynia), gate, wheels, pose, lights, layout,
-//     colliders (bryły zderzeń przy częściach — dane modelu)
+//     colliders (bryły zderzeń przy częściach), groundPoints (punkty oparcia podwozia o grunt) — dane modelu
 //   ground: { height(x, z), water?(x, z) } — grunt (bez: płasko); items — wspólny świat przedmiotów (bez: własny)
 //   t.step(dt, c)  c: { throttle −1…1, steer −1…1 (dodatni w lewo), brake 0…1, tip −1…1 (wywrót: + podnoś), gate −1…1 (+ otwieraj),
 //      eject −1…1 (płyta: + do tyłu) }
@@ -143,7 +143,13 @@ export function createTipper(kit, { x = 0, z = 0, yaw = 0, ground = null, scene 
   }
 
   // ---------- zawieszenie ----------
-  const STOPS = [[0.5, 3.5], [-0.5, 3.5], [0.5, -5.2], [-0.5, -5.2], [1.1, 0.4], [-1.1, 0.4]];   // podłużnice i osłony: punkty oparcia o grunt (0,45 m nad gruntem)
+  // punkty oparcia podwozia o grunt — z danych modelu (kit.groundPoints: przód, belka tylna, osłony boczne; układ nadwozia)
+  const STOPS = (kit.groundPoints || []).map((p) => {
+    if (p.part && p.part !== 'nadwozie') throw new Error(`tipper: ground point ${p.name || ''} must be in the sprung body's frame ("nadwozie")`);
+    const [x, y, z] = p.at;
+    if (![x, y, z].every(Number.isFinite)) throw new Error(`tipper: ground point ${p.name || ''} needs a finite [x, y, z]`);
+    return [x, z, y];
+  });
   function stepSuspension(h) {
     const s = drive.state, M = M0 + payload;
     const a = (s.u - susp.u0) / h; susp.u0 = s.u;
@@ -165,8 +171,8 @@ export function createTipper(kit, { x = 0, z = 0, yaw = 0, ground = null, scene 
       Fy += F; Mth += w.z * F; Mph += w.x * F;
     });
     for (const [it] of carried) { const [lx, lz] = local2(it.p), f = -it.mass * G; Fy += f; Mth += lz * f; Mph += lx * f; }   // ładunek niesiony: ciężar wprost na resory
-    for (const [lx, lz] of STOPS) {   // podwozie na krawędzi: twardy kontakt z gruntem (tylko w dół)
-      const [gx, gz] = world2(lx, lz), g = gh(gx, gz), pen = g - (heightAt(lx, lz) + 0.45);
+    for (const [lx, lz, ly] of STOPS) {   // podwozie na krawędzi: twardy kontakt z gruntem (tylko w dół)
+      const [gx, gz] = world2(lx, lz), g = gh(gx, gz), pen = g - (heightAt(lx, lz) + ly);
       if (pen > 0) { const dv = susp.vy + lz * susp.vth + lx * susp.vph, F = Math.max(0, 4e6 * pen - 2e5 * dv); Fy += F; Mth += lz * F; Mph += lx * F; }
     }
     const Ith = M * (info.length * info.length) / 14, Iph = M * (info.width * info.width + 2.4 * 2.4) / 12;
