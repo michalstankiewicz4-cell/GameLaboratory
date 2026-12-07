@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.167.1 — 2026-12-07 (cienie: ostrzeżenie X3595)
+
+- Cienie słońca (`js/render/shadows.js`): odczyty mapy cieni w pętlach (PCSS — szukanie zasłaniaczy i półcień,
+  cień ostry) z jawnym poziomem 0 (`textureLod`). Chrome na Windows (ANGLE, Direct3D) ostrzegał w konsoli „X3595:
+  gradient instruction used in a loop with varying iteration”; mapa cieni nie ma mipmap, więc obraz bez zmian.
+
 ## Program 0.167.0 · pojazdy (ląd) 1.27.0 · edytor 0.78.0 — 2026-12-07 (skrypty modeli, pilot: śmieciarka)
 
 - **Skrypty** (`js/scripts/`, opis `docs/scripts/README.md`): małe pliki wielokrotnego użytku przypinane do części

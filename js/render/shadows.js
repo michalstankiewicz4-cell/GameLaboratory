@@ -10,6 +10,8 @@
 // applyShadows({ renderer, scene, sun }, { level, soft }) — jakość i miękkie cienie (miękkie: renderer.shadowMap.type
 //   = BasicShadowMap — próbki głębi z mapy do PCSS; bez: PCFShadowMap — filtr stałej szerokości); przełączenie typu
 //   przelicza materiały oświetlone
+// Odczyty mapy cieni w pętlach (PCSS, cień ostry) z jawnym poziomem 0 (textureLod): mapa nie ma mipmap, a zwykły odczyt
+// w pętli o zmiennej liczbie przejść (kaskady) daje na Windows (ANGLE, Direct3D) ostrzeżenie X3595 o pochodnych.
 // Daleka kaskada rysuje tylko rzucających cień o promieniu od ~2 tekseli (userData.farMinR); drobne — tylko bliska.
 // Bias liczony w metrach z rozdzielczości każdej kaskady (shadow.bias z laboratorium nie jest tu potrzebny — kaskady
 // mają inną skalę głębi niż jedna mapa); normalBias — metry wzdłuż normalnej, jak dotąd.
@@ -54,7 +56,7 @@ const SUN_SHADOW = /* glsl */`
 			float searchM = clamp( GL_SEARCH, 2.0 * texM, GL_MAX_TEXELS * texM );
 			float sum = 0.0, n = 0.0;
 			for ( int i = 0; i < 12; i ++ ) {
-				float d = texture2D( shadowMap, coord.xy + gameLabVogel( i, 12, phi ) * searchM * sc.xy ).r;
+				float d = textureLod( shadowMap, coord.xy + gameLabVogel( i, 12, phi ) * searchM * sc.xy, 0.0 ).r;
 				#ifdef USE_REVERSED_DEPTH_BUFFER
 					if ( d > coord.z ) { sum += d; n += 1.0; }
 				#else
@@ -66,7 +68,7 @@ const SUN_SHADOW = /* glsl */`
 			float rM = clamp( gap * GL_SPREAD, 1.2 * texM, GL_MAX_TEXELS * texM );
 			float lit = 0.0;
 			for ( int i = 0; i < 16; i ++ ) {
-				float d = texture2D( shadowMap, coord.xy + gameLabVogel( i, 16, phi + 1.7 ) * rM * sc.xy ).r;
+				float d = textureLod( shadowMap, coord.xy + gameLabVogel( i, 16, phi + 1.7 ) * rM * sc.xy, 0.0 ).r;
 				#ifdef USE_REVERSED_DEPTH_BUFFER
 					lit += step( d, coord.z );
 				#else
@@ -124,7 +126,7 @@ const BASIC_SHADOW = /* glsl */`
 				shadow = 0.0;
 				for ( int i = 0; i < 5; i ++ ) {
 					vec2 o = i == 0 ? vec2( 0.0 ) : vec2( i == 1 ? 1.0 : i == 2 ? - 1.0 : 0.0, i == 3 ? 1.0 : i == 4 ? - 1.0 : 0.0 ) * t;
-					float depth = texture2D( shadowMap, shadowCoord.xy + o ).r;
+					float depth = textureLod( shadowMap, shadowCoord.xy + o, 0.0 ).r;
 					#ifdef USE_REVERSED_DEPTH_BUFFER
 						shadow += step( depth, shadowCoord.z );
 					#else
