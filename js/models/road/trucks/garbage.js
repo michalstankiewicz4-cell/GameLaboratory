@@ -6,13 +6,13 @@
 // ładowność ok. 9,5 t (DMC 26 t), silnik 6-cylindrowy ok. 235 kW. Skrzynia ok. 21 m³ (wnętrze 5,75 × 2,3 × 2,1 m),
 // wywrót do 50°, płyta wypychająca (przesuw 5,3 m). Notatki: docs/models/road/garbage.md.
 // Początek grupy: ziemia w połowie między osią przednią a środkiem tandemu; +Z przód, +X lewa strona (kierowca).
-// Części do ruchu: 'skrzynia' (obrót wokół zawiasu: rotation.x = −wywrót), w niej 'klapa' (rotation.x = +otwarcie)
-// i 'płyta wypychająca' (przesuw od ściany czołowej do tyłu na teleskopowym siłowniku poziomym — dopycha resztę
-// ładunku); siłowniki liczą się same z kątów i przesuwu (pose); koła jak w innych pojazdach RoadKit.
+// Części do ruchu: 'skrzynia' (zawias), w niej 'klapa' (zawias) i 'płyta wypychająca' (przesuw — dopycha resztę ładunku);
+// ruch, siłowniki, koła z resorami, lampy i koguty robią skrypty (js/scripts/, lista SCRIPTS niżej; kanały kit.scripts:
+// tip, gate, eject, speed, steer, lights, brake, busy, work) — model to kształt, części i dane.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude, wheel, capFan } from '../geom.js';
 import { roadMaterials, sidewallMap, textMap, noiseMap, decal, grilleMap } from '../materials.js';
-import { makeRig } from '../chassis.js';
+import { attachScripts } from '../../../scripts/runtime.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
 
 export const info = {
@@ -48,6 +48,24 @@ export const LAYOUT = {
   // masy [kg] i środki mas: podwozie z kabiną (układ grupy), skrzynia (układ skrzyni), klapa (układ klapy)
   mass: { chassis: 9600, body: 5400, gate: 1500 }, cg: { chassis: [0, 0.95, 0.9], body: [0, 1.1, 3.0], gate: [0, -1.25, -0.75] },
 };
+
+// skrypty modelu (js/scripts/, panel Skrypty na dole): kolejność ma znaczenie — sekwencja ustawia kanały przed przegubami
+const EJL = LAYOUT.ejector.front - LAYOUT.ejector.back;
+const RAM_CLOSED = Math.hypot(RAM_TOP[1] + PIV[1] - RAM_BASE[1], RAM_TOP[2] + PIV[2] - RAM_BASE[2]) - 0.08;
+export const SCRIPTS = [
+  // „Wywrót” bez fizyki: klapa, skrzynia, płyta (prędkości jak siłowników), z powrotem odwrotnie
+  { id: 'work', script: 'sequence', trigger: 'work', steps: [['gate', LAYOUT.gateMax, 0.35, 0.4], ['tip', LAYOUT.tipMax, 0.07, 0.09], ['eject', 1, 0.15 / EJL, 0.25 / EJL]] },
+  { id: 'chassis', script: 'chassis', body: 'nadwozie', wheelbase: AX[0] - (AX[1] + AX[2]) / 2, track: info.trackF, steerMax: 0.6 },
+  { id: 'tip', script: 'hinge', part: 'skrzynia', axis: 'x', sign: -1, channel: 'tip', min: 0, max: LAYOUT.tipMax },
+  { id: 'gate', script: 'hinge', part: 'klapa', axis: 'x', sign: 1, channel: 'gate', min: 0, max: LAYOUT.gateMax },
+  { id: 'eject', script: 'slide', part: 'płyta wypychająca', axis: 'z', from: LAYOUT.ejector.front, to: LAYOUT.ejector.back, channel: 'eject' },
+  { id: 'tip-ram', script: 'piston', strut: 'tipping ram', from: ['nadwozie', RAM_BASE], to: ['skrzynia', RAM_TOP], closed: RAM_CLOSED },
+  { id: 'gate-ram-l', script: 'piston', strut: 'tailgate ram L', from: ['skrzynia', [BW + 0.09, BH - 0.35, 0.55]], to: ['klapa', [BW + 0.09, -0.85, -0.55]], closed: 0.62 },
+  { id: 'gate-ram-r', script: 'piston', strut: 'tailgate ram R', from: ['skrzynia', [-(BW + 0.09), BH - 0.35, 0.55]], to: ['klapa', [-(BW + 0.09), -0.85, -0.55]], closed: 0.62 },
+  { id: 'eject-ram', script: 'piston', strut: 'ejector ram', from: ['skrzynia', [0, 1.1, BL - T - 0.02]], to: ['płyta wypychająca', [0, 1.1, 0.14]], closed: 0.75 },
+  { id: 'lamps', script: 'lamps', head: 'headlamp', tail: 'tail', reverse: 'reverse', beam: 'headlight beam', work: 'work light' },
+  { id: 'beacons', script: 'beacon', material: 'beacon', when: ['busy', 'reversing'] },
+];
 
 export function build({ paint = info.paints[0][1] } = {}) {
   const M = roadMaterials(paint);
@@ -215,26 +233,17 @@ export function build({ paint = info.paints[0][1] } = {}) {
   }
   const rp = add(sprung, new THREE.PlaneGeometry(0.52, 0.12), new THREE.MeshStandardMaterial({ map: textMap(['WX 26 MPO'], { w: 512, h: 120, bg: '#f2f2ee', fg: '#111', font: 'bold 80px sans-serif' }), roughness: 0.4 }), 'rear number plate'); rp.position.set(0, 0.55, -5.168); rp.rotation.y = Math.PI;
 
-  // ---------- siłowniki: wywrotu (teleskopowy, 5 stopni) i klapy (dwa, dwustopniowe) ----------
+  // ---------- siłowniki: wywrotu (teleskopowy, 5 stopni), klapy (dwa, dwustopniowe), płyty (4 stopnie) ----------
+  // grupa siłownika i jej stopnie (od cylindra do tłoczyska); ustawia je skrypt „siłownik” (js/scripts/piston.js)
   const strut = (parent, stages, r0, name) => {
     const g = new THREE.Group(); g.name = name; parent.add(g);
     const parts = []; for (let k = 0; k < stages; k++) { const r = r0 * (1 - k * 0.13), m = cyl(g, r, r, 1, k ? chromeRod : frameM, k ? 'ram stage' : 'ram barrel', 18); parts.push(m); }
     const eye = cyl(g, r0 * 1.1, r0 * 1.1, r0 * 2.6, M.steel, 'ram eye', 12); eye.rotation.z = Math.PI / 2;
-    return { g, parts, lay(a, b, closed) {
-      const d = new THREE.Vector3().subVectors(b, a), L = d.length();
-      g.position.copy(a); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-      const n = parts.length, seg = Math.min(L, Math.max(closed, (L / n) * 1.2));   // stopnie zawsze zachodzą na siebie
-      parts.forEach((m, k) => { m.scale.set(1, seg, 1); m.position.y = seg / 2 + (n > 1 ? k * (L - seg) / (n - 1) : 0); });
-    } };
+    g.userData.stages = parts; return g;
   };
-  const ram = strut(sprung, 5, 0.1, 'tipping ram');
-  const ejRam = strut(body, 4, 0.075, 'ejector ram');
-  const EJF = new THREE.Vector3(0, 1.1, BL - T - 0.02);   // ucho siłownika płyty na ścianie czołowej
-  const gateRams = [1, -1].map((sx) => ({ sx, s: strut(body, 2, 0.055, 'tailgate ram') }));
-  const RB = new THREE.Vector3(...RAM_BASE), RT = new THREE.Vector3(...RAM_TOP), PV = new THREE.Vector3(...PIV);
-  const RAM_CLOSED = RT.clone().add(PV).distanceTo(RB) - 0.08;
-  const GB = (sx) => new THREE.Vector3(sx * (BW + 0.09), BH - 0.35, -0.0 + 0.55), GR = (sx) => new THREE.Vector3(sx * (BW + 0.09), -0.85, -0.55);
-  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), rx = new THREE.Matrix4();
+  strut(sprung, 5, 0.1, 'tipping ram');
+  strut(body, 4, 0.075, 'ejector ram');
+  strut(body, 2, 0.055, 'tailgate ram L'); strut(body, 2, 0.055, 'tailgate ram R');
 
   // ---------- koła ----------
   const wheels = [];
@@ -260,60 +269,28 @@ export function build({ paint = info.paints[0][1] } = {}) {
   const spot = new THREE.SpotLight(0xfff1d6, 0, 70, 0.55, 0.5, 1.5); spot.position.set(0, 1.0, 3.85); spot.target.position.set(0, 0, 25); spot.name = 'headlight beam'; sprung.add(spot, spot.target);
   const work = new THREE.PointLight(0xfff4e0, 0, 12, 1.5); work.position.set(0, 2.2, -5.0); work.name = 'work light'; sprung.add(work);
 
-  // ---------- położenie części z kątów: wywrót (skrzynia), otwarcie klapy, siłowniki ----------
-  const ps = { tip: 0, gate: 0, eject: 0 };
-  const EJ = LAYOUT.ejector;
-  function pose({ tip = ps.tip, gate: g = ps.gate, eject = ps.eject } = {}) {
-    ps.tip = tip; ps.gate = g; ps.eject = eject;
-    body.rotation.x = -tip; gate.rotation.x = g;
-    // płyta: przesuw 0…1 od czoła do tyłu; siłownik między czołem a płytą
-    ej.position.z = EJ.front + (EJ.back - EJ.front) * eject;
-    ejRam.lay(EJF, vA.set(0, 1.1, ej.position.z + 0.14), 0.75);
-    // siłownik wywrotu: od podstawy na ramie do ucha na czole skrzyni (punkt skrzyni → układ nadwozia)
-    rx.makeRotationX(-tip); vB.copy(RT).applyMatrix4(rx).add(PV);
-    ram.lay(RB, vB, RAM_CLOSED);
-    // siłowniki klapy: od skrzyni do klapy (punkt klapy → układ skrzyni)
-    rx.makeRotationX(g);
-    for (const { sx, s } of gateRams) { vA.copy(GB(sx)); vB.copy(GR(sx)).applyMatrix4(rx).add(GATE_V); s.lay(vA, vB, 0.62); }
-  }
-  const GATE_V = new THREE.Vector3(...GATE);
-  pose({ tip: 0, gate: 0 });
-
-  // ---------- ruch w zwykłej liście laboratorium: zawieszenie (makeRig), wywrót z „Wywrót” (klapa, potem skrzynia) ----------
-  const rig = makeRig({ wheels, body: sprung, wheelbase: AX[0] - (AX[1] + AX[2]) / 2, track: info.trackF, steerMax: 0.6 });
+  // ---------- skrypty (js/scripts/): animacje, światła, sekwencja — dane w SCRIPTS niżej ----------
+  M.beacon = beaconM;
+  const S = attachScripts(group, SCRIPTS, { materials: M, wheels });
   const snd = soundChannel(info.sounds), workSnd = snd.motion('work', body);
-  const st = { aim: 0, gateV: 0, blink: 0 };
-  function beacon(on, dt) {
-    st.blink = (st.blink + dt) % 0.7;
-    const k = on ? 0.5 + 2.5 * Math.max(0, Math.sin(st.blink / 0.7 * Math.PI * 2)) : 0.1;
-    beaconM.emissiveIntensity = k;
-  }
+  // zwykła lista laboratorium: kanały z jazdy i przycisku „Wywrót” (sekwencja: klapa → skrzynia → płyta)
   function update(t, dt, opts = {}) {
     dt = Math.min(dt || 0, 0.05);
-    rig.update(t, dt, opts);
-    // „Wywrót”: najpierw klapa do góry, potem skrzynia; z powrotem w odwrotnej kolejności (prędkości jak siłowników)
-    const want = opts.work ? 1 : 0; st.aim = want; workSnd.step(want, ps.tip / LAYOUT.tipMax);
-    let { tip, gate: g, eject } = ps;
-    const EJL = EJ.front - EJ.back;   // przesuw płyty [m] — 0,15 m/s
-    if (want) { if (g < LAYOUT.gateMax - 0.01) g = Math.min(LAYOUT.gateMax, g + 0.35 * dt); else if (tip < LAYOUT.tipMax - 0.001) tip = Math.min(LAYOUT.tipMax, tip + 0.07 * dt); else eject = Math.min(1, eject + 0.15 / EJL * dt); }
-    else { if (eject > 0.001) eject = Math.max(0, eject - 0.25 / EJL * dt); else if (tip > 0.001) tip = Math.max(0, tip - 0.09 * dt); else g = Math.max(0, g - 0.4 * dt); }
-    pose({ tip, gate: g, eject });
-    lights(opts, dt, want || tip > 0.001 || eject > 0.001);
+    const c = S.set({ speed: opts.speed || 0, steer: opts.steer || 0, contact: opts.contact, lights: opts.lights ? 1 : 0, brake: opts.brake ? 1 : 0, work: opts.work ? 1 : 0 }).channels;
+    c.busy = !!(c.work || c.tip > 1e-3 || c.gate > 1e-3 || c.eject > 1e-3);
+    S.update(dt);
+    workSnd.step(c.work ? 1 : 0, (c.tip || 0) / LAYOUT.tipMax);
   }
-  function lights(opts, dt, busy) {
-    const L = opts.lights ? 1 : 0, br = opts.brake ? 1 : 0, v = opts.speed || 0;
-    M.headlamp.emissiveIntensity = L ? 2.6 : 0.3; spot.intensity = L ? 60 : 0; work.intensity = L || busy ? 4 : 0;
-    M.tail.emissiveIntensity = br ? 3.2 : (L ? 1.1 : 0.05); M.reverse.emissiveIntensity = v < -0.2 ? 2 : 0.05;
-    beacon(busy || v < -0.2, dt || 0);
-  }
-  update(0, 0.016, {});
+  S.set({ tip: 0, gate: 0, eject: 0 }); update(0, 0.016, {});
   group.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); });
   return withSound({
     def: info, group, body: sprung, sprung, box: body, gate, wheels, ejector: ej, parts: { body: sprung, box: body, gate, ejector: ej, wheels: wheels.map((w) => w.group) },
-    materials: M, update, rig, pose, lights, layout: LAYOUT,
+    materials: M, update, layout: LAYOUT, scripts: S,
+    // zgodność: ustaw kąty i przesuw części (tylko przeguby — bez siłowników i świateł)
+    pose(v) { S.set(v); S.update(0, { joints: true }); },
     // przestrzeń ładunkowa (wnętrze skrzyni w układzie grupy, skrzynia na ramie) — lekarz sceny nie zgłasza ładunku jako zderzenia
     cargo: [{ at: [0, PIV[1] + (0.13 + BH - T) / 2, PIV[2] + (BL - T) / 2], half: [BW - T, (BH - T - 0.13) / 2, (BL - T) / 2] }],
-    get tip() { return ps.tip; }, get gateAngle() { return ps.gate; }, get eject() { return ps.eject; },
+    get tip() { return S.channels.tip || 0; }, get gateAngle() { return S.channels.gate || 0; }, get eject() { return S.channels.eject || 0; },
     setPaint(c) { bodyPaint.color.set(c); },
     dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); },
   }, snd);

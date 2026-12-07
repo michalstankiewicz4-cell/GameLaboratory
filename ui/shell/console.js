@@ -116,13 +116,13 @@ function build() {
     const b = el("button", "lcTab", label); b.type = "button"; b.dataset.tab = id; b.setAttribute("role", "tab");
     b.onclick = () => showTab(id); tabs.append(b);
   };
-  tabBtn("log", t("Log", "Dziennik"));
+  tabBtn("log", t("Console", "Konsola"));   // przełącznik Konsola | API | Skrypty (karty strony)
   function showTab(id) {
     if (!panes[id]) id = "log";
     st.tab = id; save();
     Object.entries(panes).forEach(([k, p]) => { p.hidden = k !== id; });
     [...tabs.children].forEach((b) => b.classList.toggle("on", b.dataset.tab === id));
-    tabs.hidden = tabs.childElementCount < 2;
+    tabs.hidden = tabs.childElementCount < 2; title.hidden = !tabs.hidden;   // z kartami tytułem są zakładki
     if (id === "log") render(); else if (onShow[id]) onShow[id]();
   }
   addPane = (spec) => {

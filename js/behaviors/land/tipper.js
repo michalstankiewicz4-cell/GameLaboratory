@@ -35,6 +35,7 @@ import { createDrive, driveDef } from './drive.js';
 import { createItems, obbFrom, newObb } from './items.js';
 import { plain, put } from '../../scene/save.js';
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
+import { PHYSICS } from '../../scripts/registry.js';   // wpisy fizyki w panelu Skrypty
 
 export const ENVIRONMENTS = ['land'];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -312,6 +313,18 @@ export function createTipper(kit, { x = 0, z = 0, yaw = 0, ground = null, scene 
   for (const w of kit.wheels) w._wh = WH.find((q) => Math.abs(q.z - w.z) < 0.01 && Math.sign(q.x) === Math.sign(w.x));   // punkt zawieszenia koła
   const unHook = W.hook(substep);
 
+  // skrypty modelu: koła z resorami i sekwencję „Wywrót” zastępuje fizyka; w panelu Skrypty dopisane trzy wpisy fizyki
+  kit.scripts.enable('chassis', false); kit.scripts.enable('work', false);
+  const deg = (r) => (r * 57.2958).toFixed(1) + '°';
+  kit.scripts.physics.add({ ...PHYSICS.tipper, targets: ['nadwozie', 'skrzynia', 'klapa', 'płyta wypychająca'], info: () => [
+    ['Body tipped', 'Wywrót', deg(hyd.tip)], ['Tailgate', 'Klapa', deg(hyd.gate)], ['Ejector plate', 'Płyta', Math.round(hyd.eject * 100) + ' %'],
+    ['Tipping ram', 'Siłownik wywrotu', `${(hyd.force / 1000).toFixed(0)} kN · ${hyd.pressure.toFixed(0)} bar${hyd.stall ? ' · relief' : ''}`],
+    ['Plate push', 'Nacisk płyty', (hyd.plateF / 1000).toFixed(1) + ' kN'], ['Pitch / roll', 'Pochylenie / przechył', `${deg(susp.th)} / ${deg(susp.ph)}`],
+    ['Axle loads', 'Naciski osi', [0, 1, 2].map((a) => (WH.reduce((m, w, i) => m + (w.ax === a ? susp.F[i] : 0), 0) / 1000).toFixed(0)).join(' · ') + ' kN']] });
+  kit.scripts.physics.add({ ...PHYSICS.drive, targets: ['koło'], info: () => [
+    ['Speed', 'Prędkość', (drive.state.u * 3.6).toFixed(1) + ' km/h'], ['Steer', 'Skręt', deg(drive.state.steer)], ['Mass', 'Masa', (D.mass / 1000).toFixed(2) + ' t']] });
+  kit.scripts.physics.add({ ...PHYSICS.items, targets: ['skrzynia'], info: () => [
+    ['Load in the body', 'Ładunek w skrzyni', Math.round(payload) + ' kg'], ['Carried with the body', 'Jedzie ze skrzynią', String(carried.size)], ['Bodies in the world', 'Bryły w świecie', String(W.list.length)]] });
   const t = {
     drive, susp, items: W, hyd,
     get tip() { return hyd.tip; }, get gate() { return hyd.gate; }, get eject() { return hyd.eject; }, get payload() { return payload; },
@@ -326,10 +339,19 @@ export function createTipper(kit, { x = 0, z = 0, yaw = 0, ground = null, scene 
     step(dt, c = {}) { ctl = c; if (own) W.step(dt); },
     save() { return { drive: plain(drive.state), susp: plain(susp), hyd: plain(hyd), wheelSpin }; },
     load(d) { put(drive.state, d.drive); put(susp, d.susp); put(hyd, d.hyd); wheelSpin = +d.wheelSpin || 0; for (const w of WH) w.g0 = null; poseModel(); wheelPose(); updateBoxes(1 / 240); },
-    sync() { poseModel(); wheelPose(); kit.lights({ speed: drive.state.u, brake: (ctl.brake || 0) > 0 || (ctl.throttle || 0) * drive.state.u < -0.3, lights: ctl.lights }, ctl.dt || 1 / 60, hyd.tip > 0.001 || hyd.gate > 0.001 || hyd.eject > 0.001); if (own) W.sync(); },
+    sync() {
+      poseModel(); wheelPose();
+      // skrypty modelu (siłowniki, lampy, koguty) z kanałów fizyki
+      const busy = hyd.tip > 0.001 || hyd.gate > 0.001 || hyd.eject > 0.001;
+      kit.scripts.set({ speed: drive.state.u, brake: (ctl.brake || 0) > 0 || (ctl.throttle || 0) * drive.state.u < -0.3 ? 1 : 0, lights: ctl.lights ? 1 : 0, busy });
+      kit.scripts.update(ctl.dt || 1 / 60);
+      if (own) W.sync();
+    },
     dispose() {
       release(); unHook(); unKin();
       kit.pose({ tip: 0, gate: 0, eject: 0 });
+      kit.scripts.enable('chassis', true); kit.scripts.enable('work', true);
+      for (const id of ['tipper', 'drive', 'items']) kit.scripts.physics.remove(id);
       kit.sprung.position.copy(sprung0.p); kit.sprung.quaternion.copy(sprung0.q);
       for (const s0 of pose0) { s0.o.position.copy(s0.p); s0.o.quaternion.copy(s0.q); }
     },

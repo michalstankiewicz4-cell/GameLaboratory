@@ -1,0 +1,17 @@
+// Skrypt „przesuw” (animacja): część jedzie wzdłuż osi od położenia „from” do „to” z kanałem 0…1.
+// cfg: { part: 'płyta wypychająca', axis: 'x' | 'y' | 'z', from, to, channel: 'eject' }
+export const script = {
+  id: 'slide', kind: 'animation', icon: '⇆', file: 'js/scripts/slide.js', joint: true,
+  name: 'Slide', namePl: 'Przesuw',
+  desc: 'A part travels along an axis between two positions with a channel from 0 to 1.',
+  descPl: 'Część jedzie wzdłuż osi między dwoma położeniami z kanałem od 0 do 1.',
+  create(ctx, cfg) {
+    const part = ctx.part(cfg.part), axis = cfg.axis || 'z';
+    let v = 0;
+    return {
+      targets: [cfg.part],
+      update(ch) { v = Math.min(1, Math.max(0, +ch[cfg.channel] || 0)); part.position[axis] = cfg.from + (cfg.to - cfg.from) * v; },
+      info: () => [['Channel', 'Kanał', cfg.channel], ['Axis', 'Oś', axis], ['Position', 'Położenie', Math.round(v * 100) + ' %'], ['Travel', 'Skok', Math.abs(cfg.to - cfg.from).toFixed(2) + ' m']],
+    };
+  },
+};

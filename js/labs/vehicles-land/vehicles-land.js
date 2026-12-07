@@ -22,6 +22,10 @@ import { mixer } from "../../audio/mixer.js";
 import { createRailSounds } from "../../audio/rail-sounds.js";
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { disposeObject } from '../../render/dispose.js';
+import { SCRIPTS as SCRIPT_LIB, PHYSICS as PHYSICS_LIB } from "../../scripts/registry.js";
+// panel Skrypty na dole (ui/shell/scripts.js): skrypty pokazanego pojazdu (kit.scripts) i biblioteka
+const SCRIPT_LIBRARY = [...Object.values(SCRIPT_LIB), ...Object.values(PHYSICS_LIB)].map((d) => ({ id: d.id, kind: d.kind, icon: d.icon, file: d.file, name: d.name, namePl: d.namePl, desc: d.desc, descPl: d.descPl }));
+function showScripts(k, title) { if (window.LabScripts) window.LabScripts.show({ title, get: () => (k && k.scripts ? k.scripts.describe() : []), library: SCRIPT_LIBRARY }); }
 const tramSounds = createRailSounds();   // the tram's wheels on rails: the physics' acoustic events (aTrain)
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
@@ -156,6 +160,7 @@ function setMode(m) {
   if (!m.group) { m.group = m.build(scene); scene.add(m.group); if (m.panel) $("modePanel").appendChild(m.panel); }
   m.group.visible = true;
   $("hudTitle").textContent = m.name; $("role").textContent = m.role;
+  showScripts(m.kit ? m.kit() : null, m.name);   // tryb ze swoim modelem (np. śmieciarka na skarpie): jego skrypty i fizyka
   $("vehicle").value = "m:" + modes.indexOf(m);
   $("vehRows").textContent = ""; m.rows().forEach(([k, v]) => $("vehRows").appendChild(row(k, v)));
   controls.target.fromArray(m.target); camera.position.fromArray(m.camera); controls.update();
@@ -170,6 +175,7 @@ function load() {
   const { def, kit } = LIST[state.index];
   veh = kit === "ship" ? shipVehicle(def) : kit === "mk" ? MK.buildVessel(def.id, { detail: 1 }) : kit === "rk" ? RK.buildVehicle(def.id, {}) : kit === "tram" ? TK.buildTram(def.id, {}) : kit === "air" ? AK.buildAircraft(def.id, {}) : VK.buildVehicle(def.id, { detail: 1 });
   veh.kit = kit;
+  showScripts(veh, def.name);
   hearModel(veh);   // model sounds (doors, hatch, gear, flaps — onSound) through the engine mixer, at the part
   sim = kit === "vk" || kit === "rk" ? createDrive(driveDef(def), { x: drv.x, z: drv.z, yaw: drv.yaw })
     : kit === "mk" ? createCraft(craftDef(def), { x: drv.x, z: drv.z, yaw: drv.yaw, y: groundAt(drv.x, drv.z) + 1.5 }) : null;

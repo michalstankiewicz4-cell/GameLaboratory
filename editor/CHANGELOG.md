@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.78.0 — 2026-12-07
+
+### Nowe
+- Panel Skrypty na dole (przełącznik Konsola | API | Skrypty): skrypty zaznaczonego obiektu — animacje, światła,
+  w grze także fizyka jego zachowania — z plikami, częściami i wartościami na żywo.
+
 ## 0.77.2 — 2026-12-07
 
 ### Poprawki

@@ -1,0 +1,36 @@
+// Skrypty modelu w działaniu: attachScripts(root, defs, { materials, wheels }) → kit.scripts
+//   defs: [{ script: 'hinge', id?, ...cfg }] — dane modelu (który skrypt, do której części, z jakim kanałem)
+//   channels — wspólne wartości (tip, gate, eject, speed, steer, lights, brake, busy, work…), które ustawia model,
+//   laboratorium albo zachowanie; update(dt, { joints }) — skrypty liczą części (joints: tylko zawiasy i przesuwy —
+//   np. 240 razy na sekundę dla zderzaczy fizyki); enable(id, on) — zachowanie z fizyką wyłącza skrypt, który zastępuje
+//   (np. „podwozie”, „sekwencja”); physics.add(entry) / remove — zachowanie dopisuje się, gdy działa (panel Skrypty);
+//   describe() → wpisy dla panelu: skrypty modelu i fizyka, z plikiem, częściami i wartościami.
+import { SCRIPTS } from './registry.js';
+
+export function attachScripts(root, defs, { materials = {}, wheels = [] } = {}) {
+  const byName = new Map(); root.traverse((o) => { if (o.name && !byName.has(o.name)) byName.set(o.name, o); });
+  const ctx = {
+    root, materials, wheels,
+    part(name) { const o = byName.get(name); if (!o) throw new Error(`script: no part named "${name}" in the model`); return o; },
+  };
+  const channels = {}, physics = new Map();
+  const list = defs.map((d, i) => {
+    const def = SCRIPTS[d.script]; if (!def) throw new Error(`script: unknown script "${d.script}"`);
+    return { id: d.id || `${d.script}-${i}`, def, cfg: d, run: def.create(ctx, d), on: true };
+  });
+  return {
+    channels, list,
+    set(values) { Object.assign(channels, values); return this; },
+    update(dt = 0, { joints = false } = {}) {
+      for (const s of list) if (s.on && (!joints || s.def.joint)) s.run.update(channels, dt);
+    },
+    enable(id, on) { for (const s of list) if (s.id === id || s.def.id === id) s.on = !!on; },
+    physics: { add(e) { physics.set(e.id, e); }, remove(id) { physics.delete(id); } },
+    describe() {
+      const out = list.map((s) => ({ id: s.id, kind: s.def.kind, icon: s.def.icon, file: s.def.file, name: s.def.name, namePl: s.def.namePl,
+        desc: s.def.desc, descPl: s.def.descPl, targets: s.run.targets || [], on: s.on, info: s.run.info ? s.run.info() : [] }));
+      for (const e of physics.values()) out.push({ ...e, kind: 'physics', on: true, info: e.info ? e.info() : [] });
+      return out;
+    },
+  };
+}

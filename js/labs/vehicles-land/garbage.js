@@ -101,6 +101,7 @@ function start(lab) {
     window.__tipperYard = { truck, items, reset };   // (testy)
     for (let i = 0; i < 120; i++) { truck.step(1 / 60, {}); items.step(1 / 60); }   // resory siadają
     truck.sync(); fill();
+    if (window.LabScripts) window.LabScripts.refresh();
   }
 
   lab.addMode({
@@ -108,6 +109,7 @@ function start(lab) {
     role: "A tipping refuse truck (RoadKit) with its behaviour: it drives by forces on six springs, climbs the ramp, backs up to the bank and dumps its load — tailgate, telescopic tipping ram and an ejector plate that pushes out what stays.",
     target: [0, 2, 2], camera: [12, 7, -10],
     panel,
+    kit: () => kit,   // panel Skrypty: skrypty śmieciarki i fizyka wywrotki
     async prepare() { if (!junk) junk = await itemKit(); },
     build() {
       world = new THREE.Group(); world.name = "refuse truck yard";

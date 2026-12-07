@@ -125,3 +125,5 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 - Laboratoria Space sprzed przeniesienia: [history/space-labs.md](history/space-labs.md)
 - SDF Walkers (NeuroLabPA): [history/walkers.md](history/walkers.md)
 - Silnik ekspertyzy (artchecker): [history/artchecker.md](history/artchecker.md)
+
+Skrypty modeli (animacje, światła, fizyka) i panel Skrypty: [scripts/README.md](scripts/README.md).

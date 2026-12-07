@@ -24,6 +24,7 @@ import { prefab, PREFABS } from '../../js/scene/prefabs.js';
 import { loadSpace, spaceReady, skyPresets } from '../../js/scene/space.js';
 import { harbour } from './scenes/harbour.js';
 import { SCENES } from './scenes/scenes.js';
+import { SCRIPTS as SCRIPT_LIB, PHYSICS as PHYSICS_LIB } from '../../js/scripts/registry.js';
 
 const { t } = window.EditorI18n;
 const $ = (id) => document.getElementById(id);
@@ -126,6 +127,16 @@ store.on((what) => {
   else if (what === 'env') world.syncEnv();
   controls.attach(); panels.renderTree(); panels.renderProps();
 });
+// panel Skrypty na dole (ui/shell/scripts.js, przełącznik Konsola | API | Skrypty): skrypty zaznaczonego obiektu
+// (kit.scripts modelu — animacje, światła; w grze także fizyka jego zachowania) i biblioteka
+const SCRIPT_LIBRARY = [...Object.values(SCRIPT_LIB), ...Object.values(PHYSICS_LIB)].map((d) => ({ id: d.id, kind: d.kind, icon: d.icon, file: d.file, name: d.name, namePl: d.namePl, desc: d.desc, descPl: d.descPl }));
+let scriptsOf = undefined;
+function showScripts() {
+  const o = store.selected, id = o ? o.id : null; if (id === scriptsOf) return; scriptsOf = id;
+  if (!window.LabScripts) return;
+  window.LabScripts.show(o ? { title: o.name, get: () => { const k = world.kitOf(o.id); return k && k.scripts ? k.scripts.describe() : []; }, library: SCRIPT_LIBRARY } : { title: t('scripts.none'), get: () => [], empty: t('scripts.pick'), library: SCRIPT_LIBRARY });
+}
+store.on(showScripts); world.afterAsync = ((f) => () => { f(); scriptsOf = undefined; showScripts(); })(world.afterAsync); showScripts();
 $('frame').addEventListener('click', controls.frameSelection);
 $('frameAll').addEventListener('click', controls.frameAll);
 // zasób zapisany w laboratorium (morze, niebo, wygląd kamery…) — od razu na liście i w scenie

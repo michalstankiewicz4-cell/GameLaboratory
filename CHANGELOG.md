@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.167.0 · pojazdy (ląd) 1.27.0 · edytor 0.78.0 — 2026-12-07 (skrypty modeli, pilot: śmieciarka)
+
+- **Skrypty** (`js/scripts/`, opis `docs/scripts/README.md`): małe pliki wielokrotnego użytku przypinane do części
+  modelu — animacje (zawias, przesuw, siłownik, koła i resory), światła (lampy, kogut), inne (sekwencja); model to
+  kształt, części i dane (`SCRIPTS`), `kit.scripts` z kanałami. Fizyka zostaje w zachowaniach: ustawia kanały, wyłącza
+  skrypty, które zastępuje, i dopisuje się do obiektu.
+- **Śmieciarka wywrotna** na skryptach (pilot): 11 skryptów zamiast animacji wpisanej w model; wywrotka (fizyka)
+  dopisuje trzy wpisy — wywrotka, jazda, bryły sztywne — z wartościami na żywo. Kształt bez zmian (doktor modeli),
+  wysyp w laboratorium i w scenie z tym samym wynikiem.
+- **Panel Skrypty** na dole: w oknie konsoli przełącznik **Konsola | Skrypty** (w edytorze **Konsola | API | Skrypty**)
+  — kafelki w grupach (animacje, światła, fizyka, inne), szczegóły z plikiem, częściami i wartościami, biblioteka.
+  Laboratorium pojazdów (ląd) pokazuje skrypty wybranego pojazdu, edytor sceny — zaznaczonego obiektu. Pierwsza karta
+  konsoli nazywa się teraz „Konsola” (dawniej „Dziennik”), a przy kartach tytułem okna są zakładki.
+
 ## Program 0.166.2 · edytor 0.77.2 — 2026-12-07 (wysypisko w grze)
 
 - Poprawka: zachowania „wywrotka” i „wysypisko” (`js/scene/dumpsite.js`) nie zerowały uchwytu modelu w świecie gry —
