@@ -33,7 +33,7 @@ export function build({ paint = info.paints[0][1] } = {}) {
   const liner = M.liner = roadMatkit(K.bodyLiner(), { side: THREE.BackSide });
   const linerFront = M.linerFront = roadMatkit(K.bodyLiner(), { side: THREE.FrontSide });   // podłoga i czoło od środka
   const frameM = M.frame = roadMatkit(K.chassis());
-  const chromeRod = M.chrome, glass = M.tinted;
+  const chromeRod = M.chrome, glass = M.glass;   // szyby przezroczyste — kabina ma wnętrze
   const stripe = new THREE.MeshStandardMaterial({ map: stripeMap(), roughness: 0.4, metalness: 0.1 });
   const beaconM = new THREE.MeshStandardMaterial({ color: 0xffa21a, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.85, emissive: 0xff8a00, emissiveIntensity: 0.1 });
   const mouth = new THREE.MeshStandardMaterial({ color: 0x121212, roughness: 0.9, metalness: 0.2 });
@@ -77,13 +77,34 @@ export function build({ paint = info.paints[0][1] } = {}) {
   const ZC0 = 3.78, ZC1 = 1.76, YC0 = 0.95, YR = 3.05;
   const cab = new THREE.Group(); cab.name = 'kabina'; sprung.add(cab);
   const cabProf = [[ZC0 - 0.02, YC0], [ZC0, 1.8], [ZC0 - 0.1, 2.82], [ZC0 - 0.3, YR - 0.02], [ZC1 + 0.12, YR], [ZC1, YR - 0.12], [ZC1, YC0 + 0.2], [ZC1 + 0.25, YC0]];
-  add(cab, sideExtrude(cabProf, -HW, HW, 0.06), cabPaint, 'cab shell');
+  // skorupa pusta w środku (przez szyby widać wnętrze): ściany przód–dach–tył–podłoga jako płyty 6 cm na zewnątrz zarysu
+  // (wierzch tam, gdzie była pełna bryła z fazką), z otworem na szybę przednią; boki — płyty z otworami okien
+  const CT = 0.06, SIDE = 0.05, XI = HW - SIDE + 0.01;   // grubość ścian; boku; płyty ścian wchodzą 1 cm w boki (bez ścian w jednej płaszczyźnie)
+  const N = cabProf.length, nrm = [], cabOut = [];
+  for (let i = 0; i < N; i++) { const [z0, y0] = cabProf[i], [z1, y1] = cabProf[(i + 1) % N], l = Math.hypot(z1 - z0, y1 - y0); nrm.push([(y1 - y0) / l, -(z1 - z0) / l]); }   // zarys przeciwnie do wskazówek: normalna na zewnątrz
+  for (let i = 0; i < N; i++) {   // wierzchołek zewnętrzny na dwusiecznej (ściany bez szczelin w narożach)
+    const a = nrm[(i + N - 1) % N], b = nrm[i], m = [a[0] + b[0], a[1] + b[1]], ml = Math.hypot(m[0], m[1]), k = CT / Math.max(0.3, (m[0] * b[0] + m[1] * b[1]) / ml);
+    cabOut.push([cabProf[i][0] + m[0] / ml * k, cabProf[i][1] + m[1] / ml * k]);
+  }
+  const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const slab = (i, x0, x1, t0 = 0, t1 = 1) => {   // płyta ściany na odcinku i zarysu (od t0 do t1)
+    const j = (i + 1) % N, quad = [lerp2(cabProf[i], cabProf[j], t0), lerp2(cabProf[i], cabProf[j], t1), lerp2(cabOut[i], cabOut[j], t1), lerp2(cabOut[i], cabOut[j], t0)];
+    return add(cab, sideExtrude(quad, x0, x1, 0), cabPaint, 'cab shell');
+  };
+  const WS = 1, WX = 1.15, WT0 = 0.03, WT1 = 0.95;   // odcinek szyby przedniej, połowa jej szerokości, zakres na odcinku
+  for (let i = 0; i < N; i++) {
+    if (i !== WS) { slab(i, -XI, XI); continue; }
+    for (const sx of [1, -1]) slab(i, sx > 0 ? WX : -XI, sx > 0 ? XI : -WX);   // słupki A obok szyby
+    slab(i, -WX, WX, 0, WT0); slab(i, -WX, WX, WT1, 1);   // pasy pod i nad szybą
+  }
+  const rect = (z0, z1, y0, y1) => [[z0, y0], [z1, y0], [z1, y1], [z0, y1]];
+  const WIN = [{ z: 2.95, y: 2.32, w: 1.0, h: 0.78, name: 'side window' }, { z: 2.08, y: 2.36, w: 0.42, h: 0.7, name: 'rear side window' }];
+  for (const sx of [1, -1]) add(cab, sideExtrude(cabOut, sx > 0 ? HW - SIDE : -HW, sx > 0 ? HW : -HW + SIDE, 0.015, WIN.map((w) => rect(w.z - w.w / 2, w.z + w.w / 2, w.y - w.h / 2, w.y + w.h / 2))), cabPaint, 'cab side');
   // szyba przednia, okna boczne i drzwi (lewa: kierowca, prawa: pasażer), szyby wąskie za drzwiami
-  const ws = add(cab, new THREE.PlaneGeometry(2.3, 0.95), glass, 'windscreen', { shadow: false }); ws.position.set(0, 2.3, ZC0 + 0.025); ws.rotation.x = -0.088;   // fazka kabiny (0,06) wysuwa przód
+  const ws = add(cab, new THREE.PlaneGeometry(2 * WX + 0.04, 0.95), glass, 'windscreen', { shadow: false }); ws.position.set(0, 2.3, ZC0 + 0.025); ws.rotation.x = -0.088;   // w otworze ściany przedniej
   box(cab, 2.42, 0.06, 0.05, M.black, 'windscreen seal', 0, 1.8, ZC0 + 0.065, 0.01);
   for (const sx of [1, -1]) {
-    const sw = add(cab, new THREE.PlaneGeometry(1.0, 0.78), glass, 'side window', { shadow: false }); sw.rotation.y = sx * Math.PI / 2; sw.position.set(sx * (HW + 0.008), 2.32, 2.95);
-    const sw2 = add(cab, new THREE.PlaneGeometry(0.42, 0.7), glass, 'rear side window', { shadow: false }); sw2.rotation.y = sx * Math.PI / 2; sw2.position.set(sx * (HW + 0.008), 2.36, 2.08);
+    for (const w of WIN) { const g = add(cab, new THREE.PlaneGeometry(w.w, w.h), glass, w.name, { shadow: false }); g.rotation.y = sx * Math.PI / 2; g.position.set(sx * (HW - 0.02), w.y, w.z); }   // szyba w otworze boku
     box(cab, 0.02, 1.95, 0.02, M.black, 'door gap', sx * (HW + 0.004), 1.95, 3.5, 0.004);
     box(cab, 0.02, 1.95, 0.02, M.black, 'door gap', sx * (HW + 0.004), 1.95, 2.35, 0.004);
     box(cab, 0.03, 0.04, 0.22, M.chrome, 'door handle', sx * (HW + 0.01), 1.7, 2.55, 0.01);
@@ -112,6 +133,32 @@ export function build({ paint = info.paints[0][1] } = {}) {
     cyl(parent, 0.1, 0.1, 0.04, M.black, 'beacon base', 18).position.set(x, y + 0.08, z);
   }
   box(cab, 1.2, 0.05, 0.6, M.black, 'roof hatch', 0, YR + 0.075, 2.7, 0.02);
+  // ---------- wnętrze kabiny (widać przez szyby): podłoga, tunel silnika, deska z zegarami, kierownica, fotele, ściana tylna ----------
+  const FLY = YC0 + 0.01, DX = info.seat.x;   // wierzch wykładziny; kierowca po lewej (+X)
+  box(cab, 2 * (HW - SIDE) - 0.04, 0.02, ZC0 - ZC1 - 0.45, M.rubber, 'cab floor mat', 0, FLY, (ZC0 + ZC1 + 0.25) / 2, 0.005);
+  box(cab, 1.05, 0.42, 1.25, M.trim, 'engine tunnel', 0, FLY + 0.21, ZC0 - 0.85, 0.12);   // silnik pod kabiną (też przykrywa ramę)
+  box(cab, 2 * (HW - SIDE) - 0.06, 0.34, 0.5, M.dash, 'dashboard', 0, 1.56, ZC0 - 0.34, 0.06);
+  box(cab, 0.62, 0.16, 0.22, M.dash, 'instrument hood', DX, 1.78, ZC0 - 0.5, 0.04);
+  const dials = add(cab, new THREE.PlaneGeometry(0.56, 0.13), M.dials, 'instruments', { shadow: false }); dials.position.set(DX, 1.76, ZC0 - 0.625); dials.rotation.y = Math.PI;   // 1,5 cm przed osłoną (bez migania)
+  const swg = new THREE.Group(); swg.name = 'steering wheel'; swg.position.set(DX, 1.66, ZC0 - 0.78); swg.rotation.x = -1.05; cab.add(swg);   // kierownica ciężarówki — prawie płasko
+  add(swg, new THREE.TorusGeometry(0.24, 0.022, 10, 36), M.black, 'steering wheel rim');
+  for (let k = 0; k < 3; k++) { const sp = add(swg, new THREE.BoxGeometry(0.03, 0.22, 0.02), M.black, 'steering wheel spoke'); sp.rotation.z = k * Math.PI * 2 / 3; sp.position.set(Math.sin(k * Math.PI * 2 / 3) * -0.11, Math.cos(k * Math.PI * 2 / 3) * 0.11, 0); }
+  add(swg, new THREE.CylinderGeometry(0.06, 0.06, 0.05, 16), M.black, 'steering wheel hub').rotation.x = Math.PI / 2;
+  const col = cyl(cab, 0.03, 0.035, 0.5, M.dash, 'steering column', 12); col.position.set(DX, 1.5, ZC0 - 0.62); col.rotation.x = -0.52;
+  const seat = (x, w, name) => {   // fotel: siedzisko, oparcie z zagłówkiem, podstawa
+    const g = new THREE.Group(); g.name = name; g.position.set(x, FLY, 2.38); cab.add(g);
+    box(g, w * 0.7, 0.32, 0.4, M.black, 'seat base', 0, 0.16, 0.02, 0.03);
+    box(g, w, 0.13, 0.52, M.seat, 'cushion', 0, 0.38, 0.04, 0.05);
+    const back = box(g, w, 0.68, 0.13, M.seat, 'backrest', 0, 0.78, -0.24, 0.06); back.rotation.x = -0.18;
+    const hr = box(g, w * 0.55, 0.2, 0.1, M.seat, 'headrest', 0, 1.22, -0.33, 0.04); hr.rotation.x = -0.18;
+    return g;
+  };
+  seat(DX, 0.52, 'driver seat'); seat(-DX, 0.5, 'passenger seat');
+  box(cab, 0.42, 0.11, 0.42, M.seat, 'middle seat', 0, FLY + 0.47, 2.33, 0.04);   // na tunelu
+  box(cab, 2 * (HW - SIDE) - 0.04, YR - YC0 - 0.5, 0.025, M.trim, 'rear wall trim', 0, (YR + YC0) / 2 + 0.05, ZC1 + 0.03, 0.01);
+  box(cab, 2 * (HW - SIDE) - 0.04, 0.02, ZC0 - ZC1 - 0.55, M.headliner, 'headliner', 0, YR - 0.04, (ZC0 + ZC1) / 2 - 0.1, 0.01);
+  for (const sx of [1, -1]) box(cab, 0.03, 0.62, 0.95, M.trim, 'door card', sx * (HW - SIDE - 0.02), 1.42, 2.95, 0.01);
+
   // tablica rejestracyjna, pas odblaskowy
   const plate = add(cab, new THREE.PlaneGeometry(0.52, 0.12), decal(new THREE.MeshStandardMaterial({ map: textMap(['WX 26 MPO'], { w: 512, h: 120, bg: '#f2f2ee', fg: '#111', font: 'bold 80px sans-serif' }), roughness: 0.4 })), 'number plate'); plate.position.set(0, 0.57, 3.775);
 

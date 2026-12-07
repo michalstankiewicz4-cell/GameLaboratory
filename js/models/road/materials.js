@@ -119,7 +119,6 @@ export function roadMaterials(paint) {
     under: std({ color: 0x2a2724, roughness: 0.9, metalness: 0.2 }),
     steel: std({ color: 0x5d6166, roughness: 0.5, metalness: 0.8 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x1b2730, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.42, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }),
-    tinted: new THREE.MeshPhysicalMaterial({ color: 0x0b1116, roughness: 0.04, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2 }),   // szyba przyciemniana, nieprzezroczysta — kabina bez wnętrza
     tyre: std({ color: 0x1a1a1b, roughness: 0.88, metalness: 0, bumpMap: treadBump(), bumpScale: 2.5 }),
     sidewall: std({ map: sidewallMap(), roughness: 0.85, metalness: 0 }),
     headlamp: std({ map: headlampMap(), metalness: 0.9, roughness: 0.18, emissive: 0xfff4dc, emissiveIntensity: 0 }),

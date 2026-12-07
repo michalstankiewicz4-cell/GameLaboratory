@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.169.1 · pojazdy (ląd) 1.28.1 — 2026-12-07 (wnętrze kabiny śmieciarki)
+
+- Śmieciarka: kabina pusta w środku, szyby przezroczyste (wspólne szkło RoadKit). Skorupa ze ścian 6 cm na zewnątrz
+  zarysu (przód, dach, tył, podłoga — z otworem na szybę przednią, słupki A) i boków z otworami okien; w środku wykładzina,
+  tunel silnika (przykrywa ramę), deska rozdzielcza z osłoną zegarów, kierownica ciężarówki z kolumną, fotele kierowcy
+  i pasażera z zagłówkami, siedzisko na tunelu, okładzina ściany tylnej, podsufitka, boczki drzwi. 52 → 57 tys. trójkątów
+  (wersja daleka 16 tys.). Szyba przyciemniana `tinted` usunięta (nie ma już użytkownika); `sideExtrude` przyjmuje otwory.
+
 ## Program 0.169.0 · pojazdy (ląd) 1.28.0 — 2026-12-07 (porządki w śmieciarce: dane, wspólne części, MatKit, dźwięk)
 
 - **Dane techniczne osobno**: `js/models/road/trucks/garbage/data.js` — opis, układ (osie, zawias, siłowniki, płyta, masy,

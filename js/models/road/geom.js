@@ -213,8 +213,9 @@ export function capFan(pts, normal) {
 }
 
 // profil boczny [[z, y]...] wyciągnięty w poprzek auta od x0 do x1 (pancerz, burty, nadwozie skrzynkowe)
-export function sideExtrude(profile, x0, x1, bevel = 0) {
+export function sideExtrude(profile, x0, x1, bevel = 0, holes = []) {   // holes — otwory [[z, y]…] (okna w ścianie bocznej)
   const sh = new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(z, y)));
+  for (const h of holes) sh.holes.push(new THREE.Path(h.map(([z, y]) => new THREE.Vector2(z, y))));
   const w = x1 - x0, g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, w - 2 * bevel), bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 8 });
   g.rotateY(-Math.PI / 2); g.translate(x1 - bevel, 0, 0); g.computeVertexNormals(); g.userData.closed = true; return g;
 }

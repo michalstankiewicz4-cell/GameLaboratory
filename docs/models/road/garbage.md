@@ -10,7 +10,8 @@ mas), `SCRIPTS` (też „dźwięk ruchu” — hydraulika przy Wywrocie), `COLLI
 (`geom.js`): koło ciężarowe `truckWheel`, siłownik `teleRam`, przekrój skrzyni `bodySection` + `tubeZ`; pas ostrzegawczy
 `stripeMap` (`materials.js`). Materiały dużych powierzchni z MatKit (`ROAD_MATKIT`: lakier zabudowy i kabiny, blacha
 trudnościeralna wnętrza, rama, płyta wypychająca; gniazda w `kit.materials`: `body`, `cab`, `liner`, `linerFront`,
-`frame`, `ejector` — pole `materials` obiektu w scenie podmienia je), chrom tłoczysk i szyby — wspólne RoadKit.
+`frame`, `ejector` — pole `materials` obiektu w scenie podmienia je), chrom tłoczysk i szyby — wspólne RoadKit. Kabina ma wnętrze (szyby przezroczyste): skorupa z płyt 6 cm z otworami na szyby,
+wykładzina, tunel silnika, deska z zegarami, kierownica, dwa fotele i siedzisko na tunelu, okładzina tyłu, podsufitka.
 
 Typowa śmieciarka tylnozasypowa z wywrotem do tyłu — nie konkretny model fabryczny, bez znaków towarowych.
 

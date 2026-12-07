@@ -4183,17 +4183,17 @@
  "road/garbage": {
   "counts": {
    "hidden": 2,
-   "sliver": 17
+   "sliver": 21
   },
   "fingerprint": {
-   "drawCalls": 300,
-   "materials": 31,
+   "drawCalls": 336,
+   "materials": 36,
    "size": [
     3.43,
     3.66,
     10.08
    ],
-   "triangles": 52092
+   "triangles": 57326
   }
  },
  "road/polonez": {
