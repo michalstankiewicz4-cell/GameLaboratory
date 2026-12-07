@@ -13,6 +13,9 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const KINDS = [["animation", "Animations", "Animacje"], ["lights", "Lights", "Światła"], ["physics", "Physics", "Fizyka"], ["other", "Other", "Inne"]];
 const REPO = "https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/";
 let src = null, pick = null, added = false, timer = 0, visible = false;
+// biblioteka zwinięta albo rozwinięta — zapamiętane w tej przeglądarce (domyślnie zwinięta)
+const LIB_KEY = "gamelab.scripts.library";
+let libOpen = false; try { libOpen = localStorage.getItem(LIB_KEY) === "1"; } catch (e) { /* bez zapisu */ }
 const root = el("div", "lsPanel"), head = el("div", "lsHead"), grid = el("div", "lsGrid"), side = el("div", "lsSide");
 const main = el("div", "lsMain"); main.append(head, grid); root.append(main, side);
 
@@ -50,10 +53,16 @@ function render() {
     const sec = el("section", "lsSec"); sec.append(el("h4", null, t(en, pl)));
     const row = el("div", "lsTiles"); of.forEach((e) => row.append(tile(e, false))); sec.append(row); grid.append(sec);
   }
+  // biblioteka: wszystkie skrypty silnika (nie tego obiektu) — oddzielona, przygaszona, zwijana
   const lib = (src && src.library) || [];
   if (lib.length) {
-    const sec = el("section", "lsSec lsLib"); sec.append(el("h4", null, t("Library", "Biblioteka")));
-    const row = el("div", "lsTiles"); lib.forEach((e) => row.append(tile(e, true))); sec.append(row); grid.append(sec);
+    const sec = el("section", "lsSec lsLib"), hd = el("button", "lsLibHead");
+    hd.type = "button"; hd.setAttribute("aria-expanded", libOpen ? "true" : "false");
+    hd.append(el("span", "lsCaret", libOpen ? "▾" : "▸"), el("b", null, t("Library", "Biblioteka")), el("span", "lsSub", t(`all engine scripts, not this object's · ${lib.length}`, `wszystkie skrypty silnika, nie tego obiektu · ${lib.length}`)));
+    hd.onclick = () => { libOpen = !libOpen; try { localStorage.setItem(LIB_KEY, libOpen ? "1" : "0"); } catch (e) { /* bez zapisu */ } if (!libOpen && pick && pick.lib) pick = null; render(); };
+    sec.append(hd);
+    if (libOpen) { const row = el("div", "lsTiles"); lib.forEach((e) => row.append(tile(e, true))); sec.append(row); }
+    grid.append(sec);
   }
   const cur = pick && (pick.lib ? lib : list).find((e) => e.id === pick.id);
   details(cur || null, pick && pick.lib);

@@ -22,9 +22,8 @@ import { mixer } from "../../audio/mixer.js";
 import { createRailSounds } from "../../audio/rail-sounds.js";
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { disposeObject } from '../../render/dispose.js';
-import { SCRIPTS as SCRIPT_LIB, PHYSICS as PHYSICS_LIB } from "../../scripts/registry.js";
+import { LIBRARY as SCRIPT_LIBRARY } from "../../scripts/registry.js";
 // panel Skrypty na dole (ui/shell/scripts.js): skrypty pokazanego pojazdu (kit.scripts) i biblioteka
-const SCRIPT_LIBRARY = [...Object.values(SCRIPT_LIB), ...Object.values(PHYSICS_LIB)].map((d) => ({ id: d.id, kind: d.kind, icon: d.icon, file: d.file, name: d.name, namePl: d.namePl, desc: d.desc, descPl: d.descPl }));
 function showScripts(k, title) { if (window.LabScripts) window.LabScripts.show({ title, get: () => (k && k.scripts ? k.scripts.describe() : []), library: SCRIPT_LIBRARY }); }
 const tramSounds = createRailSounds();   // the tram's wheels on rails: the physics' acoustic events (aTrain)
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window

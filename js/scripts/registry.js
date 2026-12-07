@@ -14,7 +14,7 @@ import { script as beacon } from './beacon.js';
 export const SCRIPTS = { hinge, slide, piston, chassis, sequence, lamps, beacon };
 // fizyka: zachowania, które dopisują się do skryptów obiektu (kit.scripts.physics), gdy działają — tu do biblioteki
 export const PHYSICS = {
-  tipper: { id: 'tipper', kind: 'physics', icon: '⚙', file: 'js/behaviors/land/tipper.js', name: 'Tipping truck', namePl: 'Wywrotka',
+  tipper: { id: 'tipper', kind: 'physics', icon: '⚙', file: 'js/behaviors/land/tipper.js', specific: true, name: 'Tipping truck', namePl: 'Wywrotka',
     desc: 'Driving by forces, six leaf springs on uneven ground, hydraulics of the body, tailgate and ejector plate, the load as rigid bodies.',
     descPl: 'Jazda siłami, sześć resorów na nierównym gruncie, hydraulika skrzyni, klapy i płyty, ładunek jako bryły sztywne.' },
   drive: { id: 'drive', kind: 'physics', icon: '⚙', file: 'js/behaviors/land/drive.js', name: 'Driving on land', namePl: 'Jazda po lądzie',
@@ -24,4 +24,8 @@ export const PHYSICS = {
     desc: 'Items as rigid bodies: gravity, contacts with friction, the ground and its slope, moving bodies of vehicles and machines, sleeping.',
     descPl: 'Przedmioty jako bryły sztywne: grawitacja, kontakty z tarciem, grunt i jego nachylenie, ruchome bryły pojazdów i maszyn, uśpienie.' },
 };
+// biblioteka w panelu Skrypty: skrypty ogólne (bez fizyki jednego rodzaju modelu, np. wywrotki — ta pokazuje się dopiero
+// przy obiekcie, który ją ma)
+export const LIBRARY = [...Object.values(SCRIPTS), ...Object.values(PHYSICS)].filter((d) => !d.specific)
+  .map((d) => ({ id: d.id, kind: d.kind, icon: d.icon, file: d.file, name: d.name, namePl: d.namePl, desc: d.desc, descPl: d.descPl }));
 export const KINDS = [['animation', 'Animations', 'Animacje'], ['lights', 'Lights', 'Światła'], ['physics', 'Physics', 'Fizyka'], ['other', 'Other', 'Inne']];

@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.167.2 · pojazdy (ląd) 1.27.1 · edytor 0.78.1 — 2026-12-07 (biblioteka w panelu Skrypty)
+
+- Panel Skrypty: biblioteka oddzielona od skryptów obiektu (przerywana linia, nagłówek „Biblioteka — wszystkie skrypty
+  silnika, nie tego obiektu”, przygaszone kafelki), domyślnie zwinięta (▸ / ▾, zapamiętane w przeglądarce); w bibliotece
+  tylko skrypty ogólne — fizyka jednego rodzaju modelu (wywrotka) pokazuje się dopiero przy obiekcie, który ją ma
+  (`LIBRARY` w `js/scripts/registry.js`).
+
 ## Program 0.167.1 — 2026-12-07 (cienie: ostrzeżenie X3595)
 
 - Cienie słońca (`js/render/shadows.js`): odczyty mapy cieni w pętlach (PCSS — szukanie zasłaniaczy i półcień,

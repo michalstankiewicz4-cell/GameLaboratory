@@ -9,7 +9,8 @@ w zachowaniach (`js/behaviors/`): ustawia kanały skryptów i dopisuje się do o
 Na dole, w oknie konsoli: przełącznik **Konsola | Skrypty** (w edytorze sceny **Konsola | API | Skrypty**;
 `ui/shell/scripts.js`, `ui/shell/scripts.css`). Skrypty obiektu jako kafelki w grupach — animacje, światła, fizyka,
 inne — z częściami, do których są przypięte; kliknięty kafelek: opis, plik (link do repozytorium), części i wartości
-na żywo. Skrypt wyłączony, bo jego pracę robi fizyka, jest przygaszony. Pod spodem biblioteka wszystkich skryptów.
+na żywo. Skrypt wyłączony, bo jego pracę robi fizyka, jest przygaszony. Pod spodem, oddzielona i domyślnie zwinięta
+(▸ / ▾), biblioteka skryptów ogólnych silnika (`LIBRARY` w `registry.js`; bez fizyki jednego rodzaju modelu, np. wywrotki).
 Laboratorium pojazdów (ląd) pokazuje skrypty wybranego pojazdu, edytor sceny — zaznaczonego obiektu.
 Strona: `window.LabScripts.show({ title, titlePl, get: () => kit.scripts.describe(), library })`, `LabScripts.refresh()`.
 
