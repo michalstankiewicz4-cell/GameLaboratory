@@ -14,6 +14,9 @@ import { createTipper } from '../behaviors/land/tipper.js';
 
 const D2R = Math.PI / 180, MOVING = 0.5;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// w grze model siedzi w uchwycie ustawionym na pozycji obiektu (js/engine/world.js); zachowanie ustawia sam model we
+// współrzędnych świata — uchwyt na zero (jak przeładowarka w behaviors.js)
+function freeKit(built) { const r = built.root; r.position.set(0, 0, 0); r.quaternion.identity(); r.scale.set(1, 1, 1); r.updateMatrixWorld(true); return built.kit; }
 const groundOf = (world) => ({ height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; } });
 
 export const tipperBehavior = {
@@ -22,7 +25,8 @@ export const tipperBehavior = {
   keys: 'W / S: drive · A / D: steer · ↑ / ↓: body · R / F: tailgate · ← / →: ejector plate',
   keysPl: 'W / S: jazda · A / D: skręt · ↑ / ↓: skrzynia · R / F: klapa · ← / →: płyta wypychająca',
   create(obj, built, world) {
-    const k = built.kit; if (!k || !k.pose || !world.items) return null;
+    if (!built.kit || !built.kit.pose || !world.items) return null;
+    const k = freeKit(built);
     const t = createTipper(k, { x: obj.pos[0], z: obj.pos[2], yaw: obj.rot[1] * D2R, ground: groundOf(world), items: world.items });
     let pedal = 0, hyd = 0, was = null;
     return {
@@ -108,7 +112,7 @@ export const dumpsiteBehavior = {
     const ground = groundOf(world);
     const Q = trucks.map(({ o, b }, i) => {
       b.driven = true;
-      const t = createTipper(b.kit, { x: o.pos[0], z: o.pos[2], yaw: o.rot[1] * D2R, ground, items: world.items });
+      const t = createTipper(freeKit(b), { x: o.pos[0], z: o.pos[2], yaw: o.rot[1] * D2R, ground, items: world.items });
       return { o, t, d: createDriver(t, b.kit.def.wheelbase + b.kit.def.wheelbase2 / 2), phase: 'wait', i, timer: 0 };
     });
     const P = k.dump, stopZ = 4.5, REF = 2.3, GATE_OPEN = 1.4, TIP_FULL = 0.87;   // środek wywrotki 4,5 m od krawędzi: zawias skrzyni tuż za krawędzią (tylny zwis nad skarpą)

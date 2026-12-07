@@ -3,6 +3,11 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.77.2 — 2026-12-07
+
+### Poprawki
+- „Wysypisko na skarpie”: śmieciarki po starcie gry nie przeskakują już w bok od nasypu (ładunek nie spada na ziemię).
+
 ## 0.77.1 — 2026-12-07
 
 ### Poprawki

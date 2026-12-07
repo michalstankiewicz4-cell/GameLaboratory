@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.166.2 · edytor 0.77.2 — 2026-12-07 (wysypisko w grze)
+
+- Poprawka: zachowania „wywrotka” i „wysypisko” (`js/scene/dumpsite.js`) nie zerowały uchwytu modelu w świecie gry —
+  pozycja śmieciarki liczyła się podwójnie: po starcie odjeżdżały w bok od nasypu, a ładunek spadał tam, gdzie stały.
+
 ## Program 0.166.1 · edytor 0.77.1 — 2026-12-07 (karta ładowania)
 
 - Karta ładowania (`ui/shell/loader.css`, wszystkie strony): długi tytuł albo etap zalewał ekran — karta ma teraz
