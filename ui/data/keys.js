@@ -94,7 +94,7 @@ export const PAGES = {
       ['F / R', 'Stick out / in', 'Ramię od siebie / do siebie'],
       [SPACE, 'Open / close the jaws', 'Otwórz / zamknij chwytak'],
     ] },
-    { title: ['Refuse truck on a bank', 'Śmieciarka na skarpie'], keys: [
+    { title: ['Refuse truck · dumping on a bank', 'Śmieciarka · wysyp na skarpie'], keys: [
       ['W / S', 'Drive forward / back', 'Jazda naprzód / wstecz'],
       ['A / D', 'Steer', 'Skręt'],
       [['↑ / ↓', '↑ / ↓'], 'Raise / lower the body', 'Podnieś / opuść skrzynię'],

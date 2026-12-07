@@ -135,8 +135,8 @@ window.GameLabCatalog =
       "id": "tippingSite",
       "name": "Tipping site on a bank",
       "namePl": "Wysypisko na skarpie",
-      "desc": "Five full tipping refuse trucks take turns: each backs up a ramp onto a 3 m bank, tips its load of tyres, boxes, pots, cans and barrels over the edge, pushes the rest out with the ejector plate and drives away.",
-      "descPl": "Pięć pełnych śmieciarek wywrotnych po kolei: każda cofa po rampie na skarpę 3 m, wysypuje za krawędź opony, kartony, garnki, puszki i beczki, dopycha resztę płytą i odjeżdża.",
+      "desc": "Five full refuse trucks take turns: each backs up a ramp onto a 3 m bank, tips its load of tyres, boxes, pots, cans and barrels over the edge, pushes the rest out with the ejector plate and drives away.",
+      "descPl": "Pięć pełnych śmieciarek po kolei: każda cofa po rampie na skarpę 3 m, wysypuje za krawędź opony, kartony, garnki, puszki i beczki, dopycha resztę płytą i odjeżdża.",
       "img": "assets/scenes/tipping-site.jpg"
     }
   ],

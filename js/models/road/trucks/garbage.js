@@ -8,117 +8,36 @@
 // Początek grupy: ziemia w połowie między osią przednią a środkiem tandemu; +Z przód, +X lewa strona (kierowca).
 // Części do ruchu: 'skrzynia' (zawias), w niej 'klapa' (zawias) i 'płyta wypychająca' (przesuw — dopycha resztę ładunku);
 // ruch, siłowniki, koła z resorami, lampy i koguty robią skrypty (js/scripts/, lista SCRIPTS niżej; kanały kit.scripts:
-// tip, gate, eject, speed, steer, lights, brake, busy, work) — model to kształt, części i dane. Bryły zderzeń (lista
-// COLLIDERS niżej, format js/models/shared/colliders.js) i punkty oparcia podwozia o grunt (GROUND_POINTS) są danymi modelu: czyta je fizyka (js/behaviors/land/tipper.js),
-// pokazuje Transformator (labs/transform.html).
+// tip, gate, eject, speed, steer, lights, brake, busy, work) — model to kształt i części. Dane techniczne — wymiary, układ,
+// masy, skrypty, bryły zderzeń (format js/models/shared/colliders.js) i punkty oparcia podwozia o grunt — są w
+// ./garbage/data.js: czyta je fizyka (js/behaviors/land/tipper.js), pokazuje Transformator (labs/transform.html).
 import * as THREE from '../../../../vendor/three/three.module.js';
-import { roundBox, sideExtrude, wheel, capFan } from '../geom.js';
-import { roadMaterials, sidewallMap, textMap, noiseMap, decal, grilleMap } from '../materials.js';
+import { roundBox, sideExtrude, capFan, truckWheel, teleRam, bodySection, tubeZ } from '../geom.js';
+import { roadMaterials, sidewallMap, textMap, decal, grilleMap, stripeMap, ROAD_MATKIT, roadMatkit } from '../materials.js';
+import { metricUV } from '../../../render/materials/metric-uv.js';
 import { attachScripts } from '../../../scripts/runtime.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
 
-export const info = {
-  id: 'garbage', name: 'Tipping refuse truck 6×4', role: 'Zabudowa tylnozasypowa z wywrotem do tyłu · skrzynia ok. 21 m³ · DMC 26 t',
-  kind: 'tipper',
-  length: 9.75, width: 2.55, height: 3.55, wheelbase: 3.9, wheelbase2: 1.35, trackF: 2.05, trackR: 1.83,
-  maxSpeed: 85 / 3.6, accel: 0.9, turnRadius: 9.4, cargo: 9500, mass: 16500, power: 235e3,
-  work: 'Wywrót',
-  paints: [['Komunalna pomarańczowa', 0xe8650f], ['Zielona', 0x2e7a3c], ['Biała', 0xe8e8e4]],
-  seat: { x: 0.62, y: 2.05, z: 2.6 },
-  // dźwięki (js/models/shared/sound-events.js): diesel 6 cylindrów, drzwi kabiny
-  sounds: { engine: { cylinders: 6, idle: 600, redline: 2300 }, 'work-open': { sound: 'hydraulic', params: { time: 1.2, pitch: 0.8, lock: 0.3 } }, 'work-close': { sound: 'hydraulic', params: { time: 1.0, pitch: 0.7, lock: 0.6 } } },
-};
-
-// ---------- układ (wspólny z zachowaniem „wywrotka”, js/behaviors/land/tipper.js) ----------
-const WR = 0.537, AX = [2.3, -1.6, -2.95], HW = 1.275;
-const PIV = [0, 1.15, -4.55];                 // zawias skrzyni (koniec ramy)
-const BL = 5.9, BH = 2.3, BW = 1.25;          // skrzynia: długość od zawiasu do przodu, wysokość, połowa szerokości
-const T = 0.06;                               // grubość ścian
-const GATE = [0, BH, 0];                      // zawias klapy w układzie skrzyni (góra tyłu)
-// zarys klapy w jej układzie (z do tyłu ujemne, y w dół ujemne): zasobnik z otworem zasypowym
-const GATE_PROF = [[0, 0], [-0.82, -0.06], [-1.26, -0.8], [-1.36, -1.42], [-1.5, -1.56], [-1.52, -2.32], [-0.2, -2.36], [0, -2.3]];
-const RAM_BASE = [0, 1.0, 1.58];              // siłownik wywrotu: podstawa na ramie (układ grupy)
-const RAM_TOP = [0, 1.62, BL + 0.24];         // i ucho na ścianie czołowej skrzyni (układ skrzyni)
-export const LAYOUT = {
-  wheelRadius: WR, axles: AX, trackF: info.trackF, trackR: info.trackR,
-  // koła do zawieszenia: [x, z, oś] — tył po jednym punkcie na stronę osi (koła bliźniacze razem)
-  wheels: [[info.trackF / 2, AX[0], 0], [-info.trackF / 2, AX[0], 0], [info.trackR / 2, AX[1], 1], [-info.trackR / 2, AX[1], 1], [info.trackR / 2, AX[2], 2], [-info.trackR / 2, AX[2], 2]],
-  pivot: PIV, body: { length: BL, height: BH, halfWidth: BW, wall: T }, gate: { hinge: GATE, profile: GATE_PROF },
-  ram: { base: RAM_BASE, top: RAM_TOP, stages: 5 },
-  // płyta wypychająca (układ skrzyni): z w położeniu spoczynkowym (przy czole) i najdalej z tyłu, grubość
-  ejector: { front: BL - T - 0.14, back: 0.45, thick: 0.12 }, tipMax: 50 * Math.PI / 180, gateMax: 82 * Math.PI / 180,
-  // masy [kg] i środki mas: podwozie z kabiną (układ grupy), skrzynia (układ skrzyni), klapa (układ klapy)
-  mass: { chassis: 9600, body: 5400, gate: 1500 }, cg: { chassis: [0, 0.95, 0.9], body: [0, 1.1, 3.0], gate: [0, -1.25, -0.75] },
-};
-
-// skrypty modelu (js/scripts/, panel Skrypty na dole): kolejność ma znaczenie — sekwencja ustawia kanały przed przegubami
-const EJL = LAYOUT.ejector.front - LAYOUT.ejector.back;
-const RAM_CLOSED = Math.hypot(RAM_TOP[1] + PIV[1] - RAM_BASE[1], RAM_TOP[2] + PIV[2] - RAM_BASE[2]) - 0.08;
-export const SCRIPTS = [
-  // „Wywrót” bez fizyki: klapa, skrzynia, płyta (prędkości jak siłowników), z powrotem odwrotnie
-  { id: 'work', script: 'sequence', trigger: 'work', steps: [['gate', LAYOUT.gateMax, 0.35, 0.4], ['tip', LAYOUT.tipMax, 0.07, 0.09], ['eject', 1, 0.15 / EJL, 0.25 / EJL]] },
-  { id: 'chassis', script: 'chassis', body: 'nadwozie', wheelbase: AX[0] - (AX[1] + AX[2]) / 2, track: info.trackF, steerMax: 0.6 },
-  { id: 'tip', script: 'hinge', part: 'skrzynia', axis: 'x', sign: -1, channel: 'tip', min: 0, max: LAYOUT.tipMax },
-  { id: 'gate', script: 'hinge', part: 'klapa', axis: 'x', sign: 1, channel: 'gate', min: 0, max: LAYOUT.gateMax },
-  { id: 'eject', script: 'slide', part: 'płyta wypychająca', axis: 'z', from: LAYOUT.ejector.front, to: LAYOUT.ejector.back, channel: 'eject' },
-  { id: 'tip-ram', script: 'piston', strut: 'tipping ram', from: ['nadwozie', RAM_BASE], to: ['skrzynia', RAM_TOP], closed: RAM_CLOSED },
-  { id: 'gate-ram-l', script: 'piston', strut: 'tailgate ram L', from: ['skrzynia', [BW + 0.09, BH - 0.35, 0.55]], to: ['klapa', [BW + 0.09, -0.85, -0.55]], closed: 0.62 },
-  { id: 'gate-ram-r', script: 'piston', strut: 'tailgate ram R', from: ['skrzynia', [-(BW + 0.09), BH - 0.35, 0.55]], to: ['klapa', [-(BW + 0.09), -0.85, -0.55]], closed: 0.62 },
-  { id: 'eject-ram', script: 'piston', strut: 'ejector ram', from: ['skrzynia', [0, 1.1, BL - T - 0.02]], to: ['płyta wypychająca', [0, 1.1, 0.14]], closed: 0.75 },
-  { id: 'lamps', script: 'lamps', head: 'headlamp', tail: 'tail', reverse: 'reverse', beam: 'headlight beam', work: 'work light' },
-  { id: 'beacons', script: 'beacon', material: 'beacon', when: ['busy', 'reversing'] },
-];
-
-// bryły zderzeń (świat przedmiotów, land/items.js): każda w układzie swojej części — jedzie z nią przy wywrocie i skręcie
-const FL = 0.07 + T, TH = 0.08;   // wierzch podłogi skrzyni; grubość bryły ściany (ściana modelu ma 6 cm — bryła grubsza, żeby nic nie przeszło)
-export const COLLIDERS = [
-  // skrzynia (układ skrzyni: zawias w początku, z do przodu): podłoga, burty, dach, ściana czołowa
-  { name: 'body floor', part: 'skrzynia', kind: 'box', at: [0, FL - TH, BL / 2], half: [BW, TH, BL / 2] },
-  { name: 'body side L', part: 'skrzynia', kind: 'box', at: [BW - T + TH, BH / 2, BL / 2], half: [TH, BH / 2, BL / 2] },
-  { name: 'body side R', part: 'skrzynia', kind: 'box', at: [-(BW - T + TH), BH / 2, BL / 2], half: [TH, BH / 2, BL / 2] },
-  { name: 'body roof', part: 'skrzynia', kind: 'box', at: [0, BH - T + TH, BL / 2], half: [BW, TH, BL / 2] },
-  { name: 'body front wall', part: 'skrzynia', kind: 'box', at: [0, BH / 2, BL - T + TH], half: [BW, BH / 2, TH] },
-  // klapa (układ klapy: zawias u góry tyłu skrzyni) według zarysu GATE_PROF: górna część i zasobnik
-  { name: 'tailgate upper', part: 'klapa', kind: 'box', at: [0, -0.74, -0.62], half: [BW + 0.02, 0.71, 0.62] },
-  { name: 'tailgate hopper', part: 'klapa', kind: 'box', at: [0, -1.9, -0.76], half: [BW + 0.02, 0.46, 0.76] },
-  // płyta wypychająca (układ płyty: tarcza w z = 0, żebra za nią)
-  { name: 'ejector plate', part: 'płyta wypychająca', kind: 'box', at: [0, (FL + BH - T) / 2, 0.05], half: [BW - T - 0.03, (BH - T - FL) / 2 - 0.02, 0.1] },
-  // podwozie: kabina, dwie podłużnice (do zawiasu), zbiornik paliwa, skrzynka akumulatorów z butlami, belka przeciwwjazdowa
-  { name: 'cab', part: 'nadwozie', kind: 'box', at: [0, 2.0, 2.8], half: [1.28, 1.1, 1.04] },
-  { name: 'frame rail L', part: 'nadwozie', kind: 'box', at: [0.43, 0.93, -0.6], half: [0.04, 0.15, 4.15] },
-  { name: 'frame rail R', part: 'nadwozie', kind: 'box', at: [-0.43, 0.93, -0.6], half: [0.04, 0.15, 4.15] },
-  { name: 'fuel tank', part: 'nadwozie', kind: 'box', at: [0.86, 0.72, 1.05], half: [0.3, 0.3, 0.8] },
-  { name: 'battery box', part: 'nadwozie', kind: 'box', at: [-0.86, 0.66, 1.0], half: [0.28, 0.24, 0.95] },
-  { name: 'rear underrun bar', part: 'nadwozie', kind: 'box', at: [0, 0.55, -5.1], half: [1.18, 0.07, 0.06] },
-  // koła (układ koła: oś w początku; skręca z kołem): przednie pojedyncze, tylne bliźniacze
-  { name: 'front wheel', part: 'koło', where: { steer: true }, kind: 'box', at: [0, 0, 0], half: [0.2, WR * 0.92, WR * 0.92] },
-  { name: 'rear twin wheel', part: 'koło', where: { steer: false }, kind: 'box', at: [0, 0, 0], half: [0.32, WR * 0.92, WR * 0.92] },
-];
-// punkty oparcia podwozia o grunt (układ nadwozia: y nad gruntem w spoczynku) — gdy koła zjadą z krawędzi skarpy,
-// pojazd opiera się nimi o grunt (twardy kontakt tylko w dół, js/behaviors/land/tipper.js)
-export const GROUND_POINTS = [
-  { name: 'front underside L', part: 'nadwozie', at: [0.5, 0.45, 3.5] },
-  { name: 'front underside R', part: 'nadwozie', at: [-0.5, 0.45, 3.5] },
-  { name: 'rear underrun bar L', part: 'nadwozie', at: [0.5, 0.45, -5.2] },
-  { name: 'rear underrun bar R', part: 'nadwozie', at: [-0.5, 0.45, -5.2] },
-  { name: 'side guard L', part: 'nadwozie', at: [1.1, 0.45, 0.4] },
-  { name: 'side guard R', part: 'nadwozie', at: [-1.1, 0.45, 0.4] },
-];
+// dane techniczne (wymiary, układ, masy, skrypty, bryły zderzeń, punkty oparcia): ./garbage/data.js
+import { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS, WR, AX, HW, PIV, BL, BH, BW, T, GATE, GATE_PROF, RAM_BASE, RAM_TOP, EJL, RAM_CLOSED, FL, TH } from './garbage/data.js';
+export { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS };
 
 export function build({ paint = info.paints[0][1] } = {}) {
   const M = roadMaterials(paint);
   M.steel.side = THREE.DoubleSide;
   M.sidewall = new THREE.MeshStandardMaterial({ map: sidewallMap('315/80 R22.5  156/150L'), roughness: 0.85 });
-  const bodyPaint = new THREE.MeshPhysicalMaterial({ color: paint, roughness: 0.42, metalness: 0.08, clearcoat: 0.5, clearcoatRoughness: 0.2, bumpMap: noiseMap(17, 512, 30), bumpScale: 0.15 });
-  const cabPaint = new THREE.MeshPhysicalMaterial({ color: 0xe9e8e3, roughness: 0.35, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.1 });
-  const liner = new THREE.MeshStandardMaterial({ color: 0x4d4a45, roughness: 0.75, metalness: 0.55, side: THREE.BackSide, bumpMap: noiseMap(23, 512, 50), bumpScale: 0.4 });
-  const frameM = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: 0.6, metalness: 0.35 });
-  const chromeRod = new THREE.MeshStandardMaterial({ color: 0xd7dade, roughness: 0.15, metalness: 1 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0b1116, roughness: 0.04, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2 });
+  // duże powierzchnie z MatKit (opisy ROAD_MATKIT, materials.js; UV w metrach — metricUV na końcu), małe części — zwykłe
+  const K = ROAD_MATKIT;
+  const bodyPaint = M.body = roadMatkit(K.utilityPaint(paint));
+  const cabPaint = M.cab = roadMatkit(K.cabPaint(0xe9e8e3));
+  const liner = M.liner = roadMatkit(K.bodyLiner(), { side: THREE.BackSide });
+  const linerFront = M.linerFront = roadMatkit(K.bodyLiner(), { side: THREE.FrontSide });   // podłoga i czoło od środka
+  const frameM = M.frame = roadMatkit(K.chassis());
+  const chromeRod = M.chrome, glass = M.tinted;
   const stripe = new THREE.MeshStandardMaterial({ map: stripeMap(), roughness: 0.4, metalness: 0.1 });
   const beaconM = new THREE.MeshStandardMaterial({ color: 0xffa21a, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.85, emissive: 0xff8a00, emissiveIntensity: 0.1 });
   const mouth = new THREE.MeshStandardMaterial({ color: 0x121212, roughness: 0.9, metalness: 0.2 });
-  const group = new THREE.Group(); group.name = 'Śmieciarka wywrotna';
+  const group = new THREE.Group(); group.name = info.name;   // nazwa modelu (info.name) — ta sama wszędzie
   const sprung = new THREE.Group(); sprung.name = 'nadwozie'; sprung.userData.part = true; group.add(sprung);
   const add = (parent, geo, mat, name, opts = {}) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = opts.shadow !== false; m.receiveShadow = true; parent.add(m); return m; };
   const box = (parent, w, h, d, mat, name, x, y, z, r = 0.02) => { const m = add(parent, roundBox(w, h, d, r, Math.min(r, 0.01), 2), mat, name); m.position.set(x, y, z); return m; };
@@ -199,34 +118,19 @@ export function build({ paint = info.paints[0][1] } = {}) {
   // ---------- skrzynia (obrót wokół zawiasu PIV) ----------
   const body = new THREE.Group(); body.name = 'skrzynia'; body.userData.part = true; body.position.set(...PIV); sprung.add(body);
   // przekrój: prostokąt z zaokrągleniem u góry, lekko wypukłe boki; pierścień punktów (x, y) w układzie skrzyni
-  const ring = (inset) => {
-    const pts = [], w = BW - inset, h0 = 0.07 + inset, h1 = BH - inset, r = 0.32 - inset * 0.5;
-    const side = (y) => w + 0.03 * Math.sin(Math.PI * (y - h0) / Math.max(0.1, h1 - r - h0));   // wybrzuszenie boku
-    pts.push([-w + 0.03, h0], [w - 0.03, h0]);
-    for (let k = 0; k <= 6; k++) { const y = h0 + 0.03 + (h1 - r - h0 - 0.03) * k / 6; pts.push([side(y), y]); }
-    for (let k = 1; k <= 8; k++) { const a = (k / 8) * Math.PI / 2; pts.push([w - r + r * Math.cos(a), h1 - r + r * Math.sin(a)]); }
-    for (let k = 0; k <= 8; k++) { const a = Math.PI / 2 + (k / 8) * Math.PI / 2; pts.push([-w + r + r * Math.cos(a), h1 - r + r * Math.sin(a)]); }
-    for (let k = 6; k >= 0; k--) { const y = h0 + 0.03 + (h1 - r - h0 - 0.03) * k / 6; pts.push([-side(y), y]); }
-    return pts;
-  };
-  const tube = (pts, z0, z1, mat, name) => {
-    const n = pts.length, pos = [], idx = [], uv = [];
-    let per = 0; const acc = [0]; for (let i = 1; i <= n; i++) { const a = pts[i - 1], b = pts[i % n]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); acc.push(per); }
-    for (const z of [z0, z1]) for (let i = 0; i <= n; i++) { const p = pts[i % n]; pos.push(p[0], p[1], z); uv.push(acc[i] / 2, z / 2); }
-    for (let i = 0; i < n; i++) { const a = i, b = i + 1, c = n + 1 + i + 1, d = n + 1 + i; idx.push(a, c, d, a, b, c); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    return add(body, g, mat, name);
-  };
+  const SECTION = { halfWidth: BW, floor: 0.07, top: BH, radius: 0.32, bulge: 0.03 };
+  const ring = (inset) => bodySection(SECTION, inset);   // wspólny przekrój skrzyni RoadKit (geom.js)
+  const tube = (pts, z0, z1, mat, name) => add(body, tubeZ(pts, z0, z1), mat, name);
   const outer = ring(0), inner = ring(T);
   tube(outer, 0, BL, bodyPaint, 'body shell');
   tube(inner, 0.02, BL - T, liner, 'body lining');
   // ściana czołowa (zewnątrz i wewnątrz) i obramowanie tyłu (pierścień między poszyciem a wyłożeniem)
   add(body, capFan(outer.map(([x, y]) => new THREE.Vector3(x, y, BL)), new THREE.Vector3(0, 0, 1)), bodyPaint, 'front wall');
-  const fi = add(body, capFan(inner.map(([x, y]) => new THREE.Vector3(x, y, BL - T)), new THREE.Vector3(0, 0, -1)), liner.clone(), 'front wall lining'); fi.material.side = THREE.FrontSide;
+  const fi = add(body, capFan(inner.map(([x, y]) => new THREE.Vector3(x, y, BL - T)), new THREE.Vector3(0, 0, -1)), linerFront, 'front wall lining');
   const rim = new THREE.Shape(outer.map(([x, y]) => new THREE.Vector2(x, y))); rim.holes.push(new THREE.Path(inner.slice().reverse().map(([x, y]) => new THREE.Vector2(x, y))));
   const rimG = new THREE.ShapeGeometry(rim); rimG.rotateY(Math.PI); add(body, rimG, M.satin, 'rear frame');
   // podłoga z blachy trudnościeralnej, żebra boczne, listwa dolna, pas ostrzegawczy na tyle, pręty górne
-  box(body, 2 * (BW - T) - 0.02, 0.03, BL - T - 0.04, liner.clone(), 'floor plate', 0, 0.07 + T + 0.03, (BL - T) / 2, 0.005).material.side = THREE.FrontSide;
+  box(body, 2 * (BW - T) - 0.02, 0.03, BL - T - 0.04, linerFront, 'floor plate', 0, 0.07 + T + 0.03, (BL - T) / 2, 0.005);
   for (const sx of [1, -1]) {
     for (let z = 0.45; z < BL - 0.2; z += 0.92) box(body, 0.05, BH - 0.5, 0.09, bodyPaint, 'body rib', sx * (BW + 0.035), 0.07 + (BH - 0.45) / 2, z, 0.015);
     box(body, 0.07, 0.14, BL, frameM, 'body sill', sx * (BW - 0.01), 0.07, BL / 2, 0.015);
@@ -234,16 +138,17 @@ export function build({ paint = info.paints[0][1] } = {}) {
     const st = add(body, new THREE.PlaneGeometry(BL - 0.6, 0.12), decal(stripe), 'warning stripe', { shadow: false }); st.rotation.y = sx * Math.PI / 2; st.position.set(sx * (BW + 0.062), 0.42, BL / 2);
   }
   // pomost zawiasu i ucho siłownika na czole
-  for (const sx of [1, -1]) { const h = cyl(body, 0.08, 0.08, 0.16, M.steel, 'body hinge', 16); h.rotation.z = Math.PI / 2; h.position.set(sx * 0.45, 0, 0); box(sprung, 0.12, 0.2, 0.25, frameM, 'hinge bracket', sx * 0.45, PIV[1] - 0.1, PIV[2], 0.01); }
+  // wspornik zawiasu odsunięty: bok nie w płaszczyźnie podłużnicy (tekstura MatKit migałaby)
+  for (const sx of [1, -1]) { const h = cyl(body, 0.08, 0.08, 0.16, M.steel, 'body hinge', 16); h.rotation.z = Math.PI / 2; h.position.set(sx * 0.45, 0, 0); box(sprung, 0.12, 0.2, 0.25, frameM, 'hinge bracket', sx * 0.46, PIV[1] - 0.1, PIV[2], 0.01); }
   box(body, 0.5, 0.5, 0.24, frameM, 'ram bracket', 0, RAM_TOP[1], BL + 0.12, 0.03);
   box(body, 0.4, 0.06, 0.6, frameM, 'body rest pad', 0, 0.07 - 0.03, BL - 0.4, 0.01);
   // płyta wypychająca: tarcza w kształcie wnętrza (mniejsza o luz), żebra z tyłu, ślizgi na podłodze, siłownik od czoła
   const ej = new THREE.Group(); ej.name = 'płyta wypychająca'; ej.userData.part = true; body.add(ej);
   const ejRing = ring(T + 0.03), ejShape = new THREE.Shape(ejRing.map(([x, y]) => new THREE.Vector2(x, y)));
   const ejG = new THREE.ExtrudeGeometry(ejShape, { depth: 0.08, bevelEnabled: false }); ejG.translate(0, 0, -0.04);
-  add(ej, ejG, new THREE.MeshStandardMaterial({ color: 0x8a8d90, roughness: 0.55, metalness: 0.7, bumpMap: noiseMap(29, 256, 40), bumpScale: 0.3 }), 'ejector plate');
+  add(ej, ejG, M.ejector = roadMatkit(K.steelPlate()), 'ejector plate');
   for (const x of [-0.7, 0, 0.7]) box(ej, 0.1, BH - 0.45, 0.1, frameM, 'ejector rib', x, 0.27 + (BH - 0.45) / 2, 0.08, 0.01);
-  box(ej, 2 * (BW - T) - 0.1, 0.1, 0.1, frameM, 'ejector cross rib', 0, 1.1, 0.08, 0.01);
+  box(ej, 2 * (BW - T) - 0.1, 0.1, 0.09, frameM, 'ejector cross rib', 0, 1.1, 0.08, 0.01);   // cieńsze niż żebra — ściany nie w jednej płaszczyźnie
   for (const sx of [1, -1]) box(ej, 0.3, 0.06, 0.5, M.steel, 'ejector slide shoe', sx * 0.8, 0.07 + T + 0.068, 0.15, 0.01);
 
   // ---------- klapa tylna (zasobnik) ----------
@@ -273,12 +178,7 @@ export function build({ paint = info.paints[0][1] } = {}) {
 
   // ---------- siłowniki: wywrotu (teleskopowy, 5 stopni), klapy (dwa, dwustopniowe), płyty (4 stopnie) ----------
   // grupa siłownika i jej stopnie (od cylindra do tłoczyska); ustawia je skrypt „siłownik” (js/scripts/piston.js)
-  const strut = (parent, stages, r0, name) => {
-    const g = new THREE.Group(); g.name = name; parent.add(g);
-    const parts = []; for (let k = 0; k < stages; k++) { const r = r0 * (1 - k * 0.13), m = cyl(g, r, r, 1, k ? chromeRod : frameM, k ? 'ram stage' : 'ram barrel', 18); parts.push(m); }
-    const eye = cyl(g, r0 * 1.1, r0 * 1.1, r0 * 2.6, M.steel, 'ram eye', 12); eye.rotation.z = Math.PI / 2;
-    g.userData.stages = parts; return g;
-  };
+  const strut = (parent, stages, r, name) => { const g = teleRam({ stages, r, barrel: frameM, rod: chromeRod, eye: M.steel, name }); parent.add(g); return g; };   // geom.js
   strut(sprung, 5, 0.1, 'tipping ram');
   strut(body, 4, 0.075, 'ejector ram');
   strut(body, 2, 0.055, 'tailgate ram L'); strut(body, 2, 0.055, 'tailgate ram R');
@@ -287,12 +187,9 @@ export function build({ paint = info.paints[0][1] } = {}) {
   const wheels = [];
   const mkWheel = (x, z, dual, steer) => {
     const g = new THREE.Group(); g.name = 'koło'; g.userData.part = true; g.userData.steer = steer; g.position.set(x, WR, z); group.add(g);
-    const spin = new THREE.Group(); g.add(spin);
-    const offs = dual ? [Math.sign(x) * 0.16, -Math.sign(x) * 0.16] : [0];
-    for (const o of offs) { const w = wheel(M, { R: WR, W: dual ? 0.315 : 0.385, rim: 0.29, side: Math.sign(x), hub: 'none' }); w.group.position.x = o; spin.add(w.group); }
-    const hub = cyl(spin, 0.14, 0.16, 0.12, M.steel, 'hub', 20); hub.rotation.z = Math.PI / 2; hub.position.x = Math.sign(x) * (dual ? 0.33 : 0.2);
-    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, n = cyl(spin, 0.015, 0.015, 0.045, M.chrome, 'wheel nut', 6); n.rotation.z = Math.PI / 2; n.position.set(Math.sign(x) * (dual ? 0.36 : 0.23), Math.sin(a) * 0.17, Math.cos(a) * 0.17); }
-    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const spin = truckWheel(M, { R: WR, W: dual ? 0.315 : 0.385, rim: 0.29, side: Math.sign(x), dual, twin: 0.16,   // geom.js
+      hub: { r0: 0.14, r1: 0.16, len: 0.12, x: dual ? 0.33 : 0.2 }, nut: { r: 0.015, len: 0.045, x: dual ? 0.36 : 0.23 } });
+    g.add(spin);
     const W = { group: g, spin, R: WR, x, z, steer }; wheels.push(W); return W;
   };
   for (const sx of [1, -1]) { mkWheel(sx * info.trackF / 2, AX[0], false, true); mkWheel(sx * info.trackR / 2, AX[1], true, false); mkWheel(sx * info.trackR / 2, AX[2], true, false); }
@@ -309,17 +206,17 @@ export function build({ paint = info.paints[0][1] } = {}) {
 
   // ---------- skrypty (js/scripts/): animacje, światła, sekwencja — dane w SCRIPTS niżej ----------
   M.beacon = beaconM;
-  const S = attachScripts(group, SCRIPTS, { materials: M, wheels });
-  const snd = soundChannel(info.sounds), workSnd = snd.motion('work', body);
+  const snd = soundChannel(info.sounds);   // dźwięk hydrauliki — skrypt „dźwięk ruchu” (work-sound w SCRIPTS)
+  const S = attachScripts(group, SCRIPTS, { materials: M, wheels, sound: snd });
   // zwykła lista laboratorium: kanały z jazdy i przycisku „Wywrót” (sekwencja: klapa → skrzynia → płyta)
   function update(t, dt, opts = {}) {
     dt = Math.min(dt || 0, 0.05);
     const c = S.set({ speed: opts.speed || 0, steer: opts.steer || 0, contact: opts.contact, lights: opts.lights ? 1 : 0, brake: opts.brake ? 1 : 0, work: opts.work ? 1 : 0 }).channels;
     c.busy = !!(c.work || c.tip > 1e-3 || c.gate > 1e-3 || c.eject > 1e-3);
     S.update(dt);
-    workSnd.step(c.work ? 1 : 0, (c.tip || 0) / LAYOUT.tipMax);
   }
   S.set({ tip: 0, gate: 0, eject: 0 }); update(0, 0.016, {});
+  metricUV(group);   // UV w metrach dla materiałów MatKit (kafelek = tile m)
   group.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); });
   return withSound({
     def: info, group, body: sprung, sprung, box: body, gate, wheels, ejector: ej, parts: { body: sprung, box: body, gate, ejector: ej, wheels: wheels.map((w) => w.group) },
@@ -329,18 +226,8 @@ export function build({ paint = info.paints[0][1] } = {}) {
     // przestrzeń ładunkowa (wnętrze skrzyni w układzie grupy, skrzynia na ramie) — lekarz sceny nie zgłasza ładunku jako zderzenia
     cargo: [{ at: [0, PIV[1] + (0.13 + BH - T) / 2, PIV[2] + (BL - T) / 2], half: [BW - T, (BH - T - 0.13) / 2, (BL - T) / 2] }],
     get tip() { return S.channels.tip || 0; }, get gateAngle() { return S.channels.gate || 0; }, get eject() { return S.channels.eject || 0; },
-    setPaint(c) { bodyPaint.color.set(c); },
+    // nowy kolor zabudowy: materiał MatKit z tym kolorem (mapy z barwą) na siatkach starego
+    setPaint(c) { const nm = roadMatkit(K.utilityPaint(c)), was = M.body; group.traverse((o) => { if (o.material === was) o.material = nm; }); M.body = nm; },
     dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); },
   }, snd);
-}
-
-// pas ostrzegawczy: ukośne pasy czerwone i białe (odblaskowe)
-let stripeTex = null;
-function stripeMap() {
-  if (stripeTex || typeof document === 'undefined') return stripeTex;
-  const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d');
-  g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 256, 32); g.fillStyle = '#c8141a';
-  for (let x = -32; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 16, 32); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.closePath(); g.fill(); }
-  stripeTex = new THREE.CanvasTexture(c); stripeTex.colorSpace = THREE.SRGBColorSpace; stripeTex.wrapS = THREE.RepeatWrapping; stripeTex.repeat.set(8, 1); stripeTex.anisotropy = 8;
-  return stripeTex;
 }

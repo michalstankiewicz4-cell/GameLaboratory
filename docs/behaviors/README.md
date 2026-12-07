@@ -283,7 +283,7 @@ Gaz: kłęby dryfują, rosną i rozpływają się. Liczby rodzajów: BlockKit (`
 
 ## Wywrotka (`land/tipper.js`)
 
-Dla śmieciarki wywrotnej RoadKit (`js/models/road/trucks/garbage.js`). Jazda — `land/drive.js` (masa z ładunkiem;
+Dla śmieciarki RoadKit (`js/models/road/trucks/garbage.js`). Jazda — `land/drive.js` (masa z ładunkiem;
 wsteczny z przełożeniem jak pierwszy bieg). Zawieszenie: bryła (wysokość, pochylenie, przechył) na 6 resorach, każde
 koło na swojej wysokości gruntu, sztywność z nacisku statycznego (ugięcie 9 cm), tłumienie, odbój; środek masy
 przesuwa się z wywrotem; przenoszenie nacisku na pochyłości i przy przyspieszeniach; podłużnice opierają się o grunt

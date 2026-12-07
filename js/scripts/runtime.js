@@ -1,4 +1,5 @@
-// Skrypty modelu w działaniu: attachScripts(root, defs, { materials, wheels }) → kit.scripts
+// Skrypty modelu w działaniu: attachScripts(root, defs, { materials, wheels, sound }) → kit.scripts
+//   sound — kanał dźwięku modelu (soundChannel, js/models/shared/sound-events.js) dla skryptu „dźwięk ruchu”
 //   defs: [{ script: 'hinge', id?, ...cfg }] — dane modelu (który skrypt, do której części, z jakim kanałem)
 //   channels — wspólne wartości (tip, gate, eject, speed, steer, lights, brake, busy, work…), które ustawia model,
 //   laboratorium albo zachowanie; update(dt, { joints }) — skrypty liczą części (joints: tylko zawiasy i przesuwy —
@@ -7,10 +8,10 @@
 //   describe() → wpisy dla panelu: skrypty modelu i fizyka, z plikiem, częściami i wartościami.
 import { SCRIPTS } from './registry.js';
 
-export function attachScripts(root, defs, { materials = {}, wheels = [] } = {}) {
+export function attachScripts(root, defs, { materials = {}, wheels = [], sound = null } = {}) {
   const byName = new Map(); root.traverse((o) => { if (o.name && !byName.has(o.name)) byName.set(o.name, o); });
   const ctx = {
-    root, materials, wheels,
+    root, materials, wheels, sound,
     part(name) { const o = byName.get(name); if (!o) throw new Error(`script: no part named "${name}" in the model`); return o; },
   };
   const channels = {}, physics = new Map();

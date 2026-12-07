@@ -1,4 +1,16 @@
-# Śmieciarka wywrotna 6×4 (`trucks/garbage.js`)
+# Śmieciarka — Refuse truck (`trucks/garbage.js`)
+
+Nazwa modelu wszędzie: **Śmieciarka** / **Refuse truck** (`info.name`, korzeń modelu, zachowanie, panel Skrypty — „Fizyka
+śmieciarki”); podwozie 6×4 i zabudowa wywrotna — w opisie (`info.role`). Tryb laboratorium: „Śmieciarka · wysyp na
+skarpie”, scena: „Wysypisko na skarpie”.
+
+Pliki: `trucks/garbage.js` — kształt i części; `trucks/garbage/data.js` — dane techniczne bez geometrii, wspólne dla
+modelu, skryptów i fizyki: `info` (wymiary, masy, dźwięki), układ `LAYOUT` (osie, zawias, siłowniki, płyta, masy i środki
+mas), `SCRIPTS` (też „dźwięk ruchu” — hydraulika przy Wywrocie), `COLLIDERS`, `GROUND_POINTS`. Wspólne części RoadKit
+(`geom.js`): koło ciężarowe `truckWheel`, siłownik `teleRam`, przekrój skrzyni `bodySection` + `tubeZ`; pas ostrzegawczy
+`stripeMap` (`materials.js`). Materiały dużych powierzchni z MatKit (`ROAD_MATKIT`: lakier zabudowy i kabiny, blacha
+trudnościeralna wnętrza, rama, płyta wypychająca; gniazda w `kit.materials`: `body`, `cab`, `liner`, `linerFront`,
+`frame`, `ejector` — pole `materials` obiektu w scenie podmienia je), chrom tłoczysk i szyby — wspólne RoadKit.
 
 Typowa śmieciarka tylnozasypowa z wywrotem do tyłu — nie konkretny model fabryczny, bez znaków towarowych.
 

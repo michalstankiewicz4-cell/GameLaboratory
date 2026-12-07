@@ -1,6 +1,7 @@
 // RoadKit — materiały i tekstury pojazdów drogowych (lakier z lakierem bezbarwnym, chrom, szkło, guma,
 // plastik, klosze lamp, tablice). Tekstury rysowane na kanwie, raz na stronę (pamięć podręczna).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { makeMaterial } from '../../render/materials/matkit.js';
 
 const cache = new Map();
 const once = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); };
@@ -84,6 +85,26 @@ export const dialsMap = () => once('dials', () => {
   return tex(c);
 });
 
+// duże powierzchnie pojazdów z MatKit (js/render/materials/matkit.js: bezszwowe mapy, zużycie, brud, rdza; laboratorium
+// materiałów pokaże i zapisze każdy opis) — pojazdy przechodzą na nie po kolei (pierwsza: śmieciarka); siatki z tymi
+// materiałami dostają UV w metrach (metricUV, js/render/materials/metric-uv.js — w buildVehicle). W scenie pole
+// `materials` obiektu podmienia je po nazwie gniazda (kit.materials, js/scene/materials.js).
+const HEX = (c) => '#' + new THREE.Color(c).getHexString();
+export const ROAD_MATKIT = {
+  utilityPaint: (c) => ({ kind: 'paint', color: HEX(c), color2: '#4a4d50', tile: 2, roughness: 0.45, metalness: 0.15, bump: 0.3, wear: 0.15, dirt: 0.25, rust: 0.05, seed: 31 }),   // zabudowa pojazdu użytkowego
+  cabPaint: (c) => ({ kind: 'paint', color: HEX(c), color2: '#9a9a96', tile: 2, roughness: 0.32, metalness: 0.1, bump: 0.12, wear: 0.05, dirt: 0.12, rust: 0, seed: 32 }),          // kabina (lakier, mało zużyty)
+  bodyLiner: () => ({ kind: 'plate', color: '#55524c', color2: '#2e2c29', tile: 2, roughness: 0.7, metalness: 0.6, panels: 2, rivets: 0, wear: 0.55, dirt: 0.5, rust: 0.25, seed: 33 }),   // blacha trudnościeralna wnętrza skrzyni
+  chassis: () => ({ kind: 'paint', color: '#1c1d1f', color2: '#4a4744', tile: 2, roughness: 0.6, metalness: 0.35, wear: 0.2, dirt: 0.35, rust: 0.15, seed: 34 }),       // rama i podwozie (czarna farba)
+  steelPlate: () => ({ kind: 'metal', color: '#8a8d90', tile: 1, roughness: 0.5, metalness: 0.75, brushed: 0.3, wear: 0.3, dirt: 0.3, seed: 35 }),                      // gołe płyty stalowe (płyta wypychająca)
+};
+const MATKIT = new Map();
+// jeden materiał na opis (+ pola dodatkowe, np. side) — wspólny dla pojazdów (generowanie map trwa)
+export function roadMatkit(def, extra = {}) {
+  const k = JSON.stringify(def) + JSON.stringify(extra);
+  if (!MATKIT.has(k)) { const m = makeMaterial(def, { res: 512 }).material; Object.assign(m, extra); MATKIT.set(k, m); }
+  return MATKIT.get(k);
+}
+
 // zestaw materiałów pojazdu (lakier w zadanym kolorze; reszta wspólna)
 export function roadMaterials(paint) {
   const std = (o) => new THREE.MeshStandardMaterial(o);
@@ -98,6 +119,7 @@ export function roadMaterials(paint) {
     under: std({ color: 0x2a2724, roughness: 0.9, metalness: 0.2 }),
     steel: std({ color: 0x5d6166, roughness: 0.5, metalness: 0.8 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x1b2730, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.42, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }),
+    tinted: new THREE.MeshPhysicalMaterial({ color: 0x0b1116, roughness: 0.04, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2 }),   // szyba przyciemniana, nieprzezroczysta — kabina bez wnętrza
     tyre: std({ color: 0x1a1a1b, roughness: 0.88, metalness: 0, bumpMap: treadBump(), bumpScale: 2.5 }),
     sidewall: std({ map: sidewallMap(), roughness: 0.85, metalness: 0 }),
     headlamp: std({ map: headlampMap(), metalness: 0.9, roughness: 0.18, emissive: 0xfff4dc, emissiveIntensity: 0 }),
@@ -149,3 +171,11 @@ export const textMap = (lines, { w = 512, h = 128, bg = '#000', fg = '#ffb000', 
   lines.forEach((t, i) => g.fillText(t, align === 'center' ? w / 2 : 12, h * (i + 0.5) / lines.length));
   return tex(c);
 });
+
+// pas ostrzegawczy (naklejka odblaskowa na zabudowie): ukośne pasy czerwone i białe; kafel 256 × 32 powtarzany 8 razy
+export const stripeMap = () => (typeof document === 'undefined' ? null : once('hazard stripes', () => {
+  const [c, g] = canvas(256, 32);
+  g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 256, 32); g.fillStyle = '#c8141a';
+  for (let x = -32; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 16, 32); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.closePath(); g.fill(); }
+  const t = tex(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(8, 1); return t;
+}));

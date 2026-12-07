@@ -5,7 +5,7 @@
 // Dwa człony: przedni (początek grupy: ziemia w połowie rozstawu osi 1–2) i tylny na przegubie (obrotnica 1,55 m
 // za osią 2); kąt przegubu liczy sam model z prędkości i skrętu (kinematyka naczepy), harmonijka gnie się z nim.
 import * as THREE from '../../../../vendor/three/three.module.js';
-import { roundBox, sideExtrude, wheel } from '../geom.js';
+import { roundBox, sideExtrude, truckWheel } from '../geom.js';
 import { roadMaterials, sidewallMap, fabricMap, textMap, noiseMap, decal } from '../materials.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
 
@@ -238,12 +238,9 @@ export function build({ paint = info.paints[0][1], detail = 1 } = {}) {
   const wheels = [];
   const mkWheel = (parent, x, z, dual, steer) => {
     const g = new THREE.Group(); g.name = 'wheel'; g.userData.part = true; g.position.set(x, WR, z); parent.add(g);
-    const spin = new THREE.Group(); g.add(spin);
-    const offs = dual ? [Math.sign(x) * 0.15, -Math.sign(x) * 0.15] : [0];
-    for (const o of offs) { const w = wheel(M, { R: WR, W: 0.275, rim: 0.29, side: Math.sign(x), hub: 'none' }); w.group.position.x = o; spin.add(w.group); }
-    const hub = add(spin, new THREE.CylinderGeometry(0.13, 0.15, 0.1, 20), M.steel, 'hub'); hub.rotation.z = Math.PI / 2; hub.position.x = Math.sign(x) * (dual ? 0.3 : 0.15);
-    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, n = add(spin, new THREE.CylinderGeometry(0.014, 0.014, 0.04, 6), M.chrome, 'wheel nut'); n.rotation.z = Math.PI / 2; n.position.set(Math.sign(x) * (dual ? 0.32 : 0.17), Math.sin(a) * 0.17, Math.cos(a) * 0.17); }
-    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const spin = truckWheel(M, { R: WR, W: 0.275, rim: 0.29, side: Math.sign(x), dual, twin: 0.15,   // geom.js
+      hub: { r0: 0.13, r1: 0.15, len: 0.1, x: dual ? 0.3 : 0.15 }, nut: { r: 0.014, len: 0.04, x: dual ? 0.32 : 0.17 } });
+    g.add(spin);
     const W = { group: g, spin, R: WR, x, z, steer, parent }; wheels.push(W); return W;
   };
   for (const sx of [1, -1]) { mkWheel(front, sx * info.trackF / 2, AX[0], false, true); mkWheel(front, sx * info.trackR / 2, AX[1], true, false); mkWheel(rear, sx * info.trackR / 2, AX3, true, false); }

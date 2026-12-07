@@ -11,7 +11,7 @@ window.LabPL.add({
   "LOD1 range": "Zasięg LOD1", "LOD2 range": "Zasięg LOD2", "Stern": "Rufa", "Fleet": "Flota",
   "transforming…": "przekształcanie…",
   "A lab model turned into a game-ready one: levels of detail, hitboxes and a fleet test. ORP Błyskawica (ShipKit): three levels, hundreds of hitboxes with damage in the shader. RoadKit vehicles: a far version that follows the moving parts (body, tailgate, wheels), the collision boxes from the model data and hit zones from the parts.": "Model z laboratorium przerobiony na gotowy do gry: poziomy szczegółów, strefy trafień i test floty. ORP Błyskawica (ShipKit): trzy poziomy, setki stref trafień z uszkodzeniami w shaderze. Pojazdy RoadKit: wersja daleka, która powtarza ruch części (skrzynia, klapa, koła), bryły zderzeń z danych modelu i strefy trafień z części.",
-  "Model": "Model", "The lab model to transform": "Model z laboratorium do przekształcenia", "Vehicles": "Pojazdy",
+  "Model": "Model", "Refuse truck (RoadKit)": "Śmieciarka (RoadKit)", "The lab model to transform": "Model z laboratorium do przekształcenia", "Vehicles": "Pojazdy",
   "Use the transformed vehicles (off = lab models)": "Użyj przekształconych pojazdów (wył. = modele z laboratorium)",
   "The vehicles are spread from 15 m to 600 m so both levels are in use. Compare fps and triangles (Performance) with the box on and off.": "Pojazdy stoją od 15 m do 600 m, więc w użyciu są oba poziomy. Porównaj klatki i trójkąty (Wydajność) z włączonym i wyłączonym polem.",
   "Point at the vehicle: the box under the cursor (collision box or hit zone).": "Wskaż pojazd: bryła pod kursorem (bryła zderzeń albo strefa trafień).",

@@ -60,7 +60,7 @@ transformer keeps only the ship's own: hull compartments from the lines, mounts 
 
 `transformVehicle(id)` → `{ kit, lod, levels, colliders, hitboxes, kinds, raycast, distance, follow, original }`:
 
-| Level | What | Tipping refuse truck |
+| Level | What | Refuse truck |
 |---|---|---|
 | LOD0 | the model | 52,092 triangles · 300 meshes |
 | LOD1 (from max(40 m, 6 × diagonal)) | `farCopy`: a clone of the model (geometry and materials shared — lamps, beacons, paint change with it), pieces under 25 cm dropped, the rest simplified on a 6 cm grid (`js/render/simplify.js`); `follow()` copies the pose of every node (position, rotation, scale, visibility, light intensity) from the model | 15,592 · 222 |

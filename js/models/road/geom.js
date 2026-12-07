@@ -1,5 +1,6 @@
 // RoadKit — geometria: krzywe profilu, nadwozie z przekrojów (loft) z podziałem na części, wstęgi, bryły z zaokrągleniem,
-// koła (opona z profilu, felga, kołpak). Jednostki: metry; +Y w górę, +Z przód, +X lewa strona (strona kierowcy).
+// koła (opona z profilu, felga, kołpak), części ciężarówek (zestaw koła z piastą i nakrętkami, pojedynczy albo bliźniaczy;
+// siłownik teleskopowy; przekrój skrzyni zabudowy i rura wzdłuż z). Jednostki: metry; +Y w górę, +Z przód, +X lewa strona (strona kierowcy).
 import * as THREE from '../../../vendor/three/three.module.js';
 
 // krzywa y(z) przez punkty kontrolne (Catmull-Rom, gęsto próbkowana, potem odczyt liniowy)
@@ -115,6 +116,56 @@ export function wheel(M, { R = 0.288, W = 0.175, rim = 0.165, side = 1, hub = 'c
   const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.07, 28), M.under); drum.rotation.z = Math.PI / 2; drum.position.x = -0.045; drum.name = 'brake drum'; spin.add(drum);
   if (side < 0) { /* lustrzane odbicie dla prawej strony: kołpak na zewnątrz */ spin.scale.x = -1; }
   return { group, spin, R };
+}
+
+// zestaw koła ciężarowego (śmieciarka, autobus): opona z felgą (wheel), pojedyncza albo bliźniacza, piasta i nakrętki
+// na kole; zwraca grupę obrotu (spin) — model dokłada ją do swojej grupy koła (skręt, skok)
+//   R, W (szerokość opony), rim, side (+1 lewa / −1 prawa), dual (bliźniacze), twin (odsunięcie opon bliźniaczych od środka),
+//   hub { r0, r1, len, x } (piasta: promienie, długość, odsunięcie na zewnątrz), nut { r, len, x, ring, n } (nakrętki na okręgu)
+export function truckWheel(M, { R, W, rim = 0.29, side = 1, dual = false, twin = 0.16, hub, nut }) {
+  const spin = new THREE.Group();
+  const mesh = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = true; m.receiveShadow = true; spin.add(m); return m; };
+  const s = Math.sign(side) || 1;
+  for (const o of dual ? [s * twin, -s * twin] : [0]) { const w = wheel(M, { R, W, rim, side: s, hub: 'none' }); w.group.position.x = o; spin.add(w.group); }
+  const h = mesh(new THREE.CylinderGeometry(hub.r0, hub.r1, hub.len, 20), M.steel, 'hub'); h.rotation.z = Math.PI / 2; h.position.x = s * hub.x;
+  const n = nut.n || 10, ring = nut.ring || 0.17;
+  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, m = mesh(new THREE.CylinderGeometry(nut.r, nut.r, nut.len, 6), M.chrome, 'wheel nut'); m.rotation.z = Math.PI / 2; m.position.set(s * nut.x, Math.sin(a) * ring, Math.cos(a) * ring); }
+  spin.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return spin;
+}
+
+// siłownik teleskopowy: grupa z cylindrem i stopniami (każdy o 13 % cieńszy) i uchem; długość i położenie stopni ustawia
+// skrypt „siłownik” (js/scripts/piston.js) z listy userData.stages
+//   stages (liczba stopni z cylindrem), r (promień cylindra), barrel / rod / eye — materiały, name
+export function teleRam({ stages, r, barrel, rod, eye, name = 'ram' }) {
+  const g = new THREE.Group(); g.name = name;
+  const mesh = (geo, mat, nm) => { const m = new THREE.Mesh(geo, mat); m.name = nm; m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const parts = []; for (let k = 0; k < stages; k++) { const rk = r * (1 - k * 0.13); parts.push(mesh(new THREE.CylinderGeometry(rk, rk, 1, 18), k ? rod : barrel, k ? 'ram stage' : 'ram barrel')); }
+  const e = mesh(new THREE.CylinderGeometry(r * 1.1, r * 1.1, r * 2.6, 12), eye, 'ram eye'); e.rotation.z = Math.PI / 2;
+  g.userData.stages = parts; return g;
+}
+
+// przekrój skrzyni zabudowy (wywrotka, śmieciarka, kontener): prostokąt z zaokrąglonym górnym narożem i lekko wypukłymi
+// bokami; pierścień punktów [x, y] odsunięty do środka o `inset` (wyłożenie, tarcza płyty)
+//   halfWidth, floor (spód), top (wierzch), radius (zaokrąglenie góry), bulge (wybrzuszenie boku)
+export function bodySection({ halfWidth, floor, top, radius, bulge = 0.03 }, inset = 0) {
+  const pts = [], w = halfWidth - inset, h0 = floor + inset, h1 = top - inset, r = radius - inset * 0.5;
+  const side = (y) => w + bulge * Math.sin(Math.PI * (y - h0) / Math.max(0.1, h1 - r - h0));
+  pts.push([-w + bulge, h0], [w - bulge, h0]);
+  for (let k = 0; k <= 6; k++) { const y = h0 + 0.03 + (h1 - r - h0 - 0.03) * k / 6; pts.push([side(y), y]); }
+  for (let k = 1; k <= 8; k++) { const a = (k / 8) * Math.PI / 2; pts.push([w - r + r * Math.cos(a), h1 - r + r * Math.sin(a)]); }
+  for (let k = 0; k <= 8; k++) { const a = Math.PI / 2 + (k / 8) * Math.PI / 2; pts.push([-w + r + r * Math.cos(a), h1 - r + r * Math.sin(a)]); }
+  for (let k = 6; k >= 0; k--) { const y = h0 + 0.03 + (h1 - r - h0 - 0.03) * k / 6; pts.push([-side(y), y]); }
+  return pts;
+}
+// rura z przekroju (pierścień [x, y]) wzdłuż z od z0 do z1, bez den; UV: obwód i z w metrach / 2
+export function tubeZ(pts, z0, z1) {
+  const n = pts.length, pos = [], idx = [], uv = [];
+  let per = 0; const acc = [0]; for (let i = 1; i <= n; i++) { const a = pts[i - 1], b = pts[i % n]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); acc.push(per); }
+  for (const z of [z0, z1]) for (let i = 0; i <= n; i++) { const p = pts[i % n]; pos.push(p[0], p[1], z); uv.push(acc[i] / 2, z / 2); }
+  for (let i = 0; i < n; i++) { const a = i, b = i + 1, c = n + 1 + i + 1, d = n + 1 + i; idx.push(a, c, d, a, b, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
 }
 
 // profil przesuwany po ścieżce w płaszczyźnie XZ (zderzaki, listwy): path [[x, z]...], prof [[na zewnątrz, y]...] (zamknięty)

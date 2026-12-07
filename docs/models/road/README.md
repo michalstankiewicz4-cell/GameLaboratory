@@ -8,13 +8,13 @@ Prawdziwe pojazdy drogowe do gier (dla gry CityExplorer — Warszawa 3D): samoch
 | Plik | Co to jest |
 |---|---|
 | `roadkit.js` | rejestr: `VEHICLES`, `buildVehicle(id, opts)`, `disposeVehicle(v)`; także `window.RoadKit` dla laboratoriów |
-| `geom.js` | geometria: krzywe profilu, nadwozie z przekrojów (`loftParts` — siatka [stacja][punkt] dzielona na części), wstęgi na powierzchni, profil po ścieżce (`sweepFlat`), zaokrąglone bryły, koło (opona z profilu, felga, kołpak, bęben) |
-| `materials.js` | lakier z lakierem bezbarwnym, chrom, szkło, guma, klosze, odbłyśnik reflektora, bieżnik (mapa wypukłości), bok opony z napisem, tablice z PRL, maskownice, tapicerka, zegary; `decal()` — naklejki z przesunięciem głębokości |
+| `geom.js` | geometria: krzywe profilu, nadwozie z przekrojów (`loftParts` — siatka [stacja][punkt] dzielona na części), wstęgi na powierzchni, profil po ścieżce (`sweepFlat`), zaokrąglone bryły, koło (opona z profilu, felga, kołpak, bęben); części ciężarówek: `truckWheel` (koło pojedyncze albo bliźniacze z piastą i nakrętkami — śmieciarka, autobus), `teleRam` (siłownik teleskopowy ze stopniami dla skryptu „siłownik”), `bodySection` + `tubeZ` (przekrój skrzyni zabudowy i rura wzdłuż z) |
+| `materials.js` | lakier z lakierem bezbarwnym, chrom, szkło, guma, klosze, odbłyśnik reflektora, bieżnik (mapa wypukłości), bok opony z napisem, tablice z PRL, maskownice, tapicerka, zegary, szyba przyciemniana (`tinted` — kabina bez wnętrza), pas ostrzegawczy (`stripeMap`); `decal()` — naklejki z przesunięciem głębokości; duże powierzchnie z MatKit — `ROAD_MATKIT` (lakier zabudowy i kabiny, blacha wnętrza skrzyni, rama, płyty stalowe) i `roadMatkit(def, extra)` (UV w metrach — `metricUV`; pierwsza: śmieciarka) |
 | `chassis.js` | ruch w grupie pojazdu: koła (toczenie, skręt Ackermanna), zawieszenie na podłożu (płaszczyzna przez koła, sprężyny, przechył w zakręcie, „kucanie” przy przyspieszaniu), światła, drzwi |
 | `cars/polonez.js` | FSO Polonez 1500 (MR'78) — [polonez.md](polonez.md) |
 | `tanks/abrams.js` | M1A2 Abrams — [abrams.md](abrams.md) |
 | `buses/urbino18.js` | Solaris Urbino 18 electric, MZA Warszawa — [urbino18.md](urbino18.md) |
-| `trucks/garbage.js` | Śmieciarka wywrotna 6×4 (wywrót, klapa, płyta wypychająca) — [garbage.md](garbage.md) |
+| `trucks/garbage.js` | Śmieciarka (Refuse truck; podwozie 6×4, wywrót, klapa, płyta wypychająca) — [garbage.md](garbage.md); dane techniczne — `trucks/garbage/data.js` |
 | dźwięki | drzwi i właz zgłaszają dźwięk (`onSound`, `js/models/shared/sound-events.js`), silnik w `info.sounds.engine` — [../../audio/README.md](../../audio/README.md) |
 | `tracks.js` | gąsienice: pas ogniw (instancje) po obwiedni kół, przesuw z prędkością gąsienicy |
 | `transform.js` | Transformator RoadKit: LOD0 (model) i LOD1 (kopia daleka, która powtarza ruch części — też w scenie, prefabrykat `far`), bryły zderzeń z danych modelu, strefy trafień z części — [../../labs/transform.md](../../labs/transform.md) |

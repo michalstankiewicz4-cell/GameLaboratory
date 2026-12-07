@@ -105,8 +105,8 @@ function start(lab) {
   }
 
   lab.addMode({
-    name: "Refuse truck on a bank", tabName: "Refuse truck · dumping on a bank",
-    role: "A tipping refuse truck (RoadKit) with its behaviour: it drives by forces on six springs, climbs the ramp, backs up to the bank and dumps its load — tailgate, telescopic tipping ram and an ejector plate that pushes out what stays.",
+    name: "Refuse truck · dumping on a bank", tabName: "Refuse truck · dumping on a bank",
+    role: "The refuse truck (RoadKit) with its behaviour: it drives by forces on six springs, climbs the ramp, backs up to the bank and dumps its load — tailgate, telescopic tipping ram and an ejector plate that pushes out what stays.",
     target: [0, 2, 2], camera: [12, 7, -10],
     panel,
     kit: () => kit,   // panel Skrypty: skrypty śmieciarki i fizyka wywrotki

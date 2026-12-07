@@ -1,13 +1,13 @@
 // Wywrotki w scenie (środowisko ląd): śmieciarka wywrotna (prefab road/garbage, RoadKit) z zachowaniem „wywrotka”
 // (js/behaviors/land/tipper.js) i nasyp z rampą (prefab structures/embankment, StructKit) z zachowaniem „wysypisko” —
-// kolejka wywrotek z kierowcą: każda po kolei podjeżdża z miejsca postoju na oś nasypu, cofa po rampie do krawędzi
+// kolejka śmieciarek z kierowcą: każda po kolei podjeżdża z miejsca postoju na oś nasypu, cofa po rampie do krawędzi
 // skarpy, otwiera klapę, podnosi skrzynię, dopycha płytą, opuszcza i odjeżdża; następna rusza, gdy poprzednia stanie
 // na miejscu odjazdu. Ładunek to przedmioty sceny (zachowanie „przedmiot”, wspólny świat przedmiotów) ułożone
 // w skrzyniach; grunt nasypu czują koła i przedmioty (kit.ground, js/engine/play.js).
 // Kierowca nie oszukuje: jedzie tymi samymi siłami (gaz, hamulec, skręt kół) co gracz — prowadzi go „pościg za punktem”
 // (pure pursuit) po torze z odcinków i łuków, na wstecznym — za punktem za tylnym tandemem; prędkość z drogi do końca.
 //   tipperBehavior   — BEHAVIORS.tipper (gracz: W / S jazda, A / D skręt, ↑ / ↓ skrzynia, R / F klapa, ← / → płyta)
-//   dumpsiteBehavior — BEHAVIORS.dumpsite (kolejka wywrotek bez zachowania; kamera stoi na nasypie)
+//   dumpsiteBehavior — BEHAVIORS.dumpsite (kolejka śmieciarek bez zachowania; kamera stoi na nasypie)
 // Opis: docs/scene/README.md („Wywrotki i wysypisko”).
 import * as THREE from '../../vendor/three/three.module.js';
 import { createTipper } from '../behaviors/land/tipper.js';
@@ -20,7 +20,7 @@ function freeKit(built) { const r = built.root; r.position.set(0, 0, 0); r.quate
 const groundOf = (world) => ({ height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; } });
 
 export const tipperBehavior = {
-  label: 'Tipping refuse truck', labelPl: 'Śmieciarka wywrotna', env: 'land', throttle: [-1, 1], lever: false, signals: ['moving', 'tipping', 'empty'],
+  label: 'Refuse truck', labelPl: 'Śmieciarka', env: 'land', throttle: [-1, 1], lever: false, signals: ['moving', 'tipping', 'empty'],
   fits: (prefabId) => prefabId === 'road/garbage',
   keys: 'W / S: drive · A / D: steer · ↑ / ↓: body · R / F: tailgate · ← / →: ejector plate',
   keysPl: 'W / S: jazda · A / D: skręt · ↑ / ↓: skrzynia · R / F: klapa · ← / →: płyta wypychająca',
@@ -95,7 +95,7 @@ function createDriver(t, wheelbase) {
 }
 
 export const dumpsiteBehavior = {
-  label: 'Tipping site (queue of tipping trucks)', labelPl: 'Wysypisko (kolejka wywrotek)', env: 'land', throttle: [0, 0], lever: false, signals: ['busy', 'finished'],
+  label: 'Tipping site (queue of refuse trucks)', labelPl: 'Wysypisko (kolejka śmieciarek)', env: 'land', throttle: [0, 0], lever: false, signals: ['busy', 'finished'],
   fits: (prefabId) => prefabId === 'structures/embankment',
   keys: 'the trucks without a behaviour drive in turn: back up to the edge, tip, push out with the plate, drive away',
   keysPl: 'śmieciarki bez zachowania jadą po kolei: cofają do krawędzi, wywracają, dopychają płytą, odjeżdżają',

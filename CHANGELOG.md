@@ -3,6 +3,27 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.169.0 · pojazdy (ląd) 1.28.0 — 2026-12-07 (porządki w śmieciarce: dane, wspólne części, MatKit, dźwięk)
+
+- **Dane techniczne osobno**: `js/models/road/trucks/garbage/data.js` — opis, układ (osie, zawias, siłowniki, płyta, masy,
+  środki mas), skrypty, bryły zderzeń i punkty oparcia; bez geometrii i importów. Plik modelu to kształt i części.
+- **Wspólne części RoadKit** (`geom.js`): `truckWheel` — koło ciężarowe pojedyncze albo bliźniacze z piastą i nakrętkami
+  (śmieciarka i autobus Urbino — był przepisany w obu), `teleRam` — siłownik teleskopowy, `bodySection` + `tubeZ` — przekrój
+  skrzyni zabudowy; `materials.js`: pas ostrzegawczy `stripeMap`, szyba przyciemniana `tinted`. Geometria śmieciarki
+  i autobusu bez zmian (te same trójkąty i strefy trafień).
+- **Materiały z MatKit** (`ROAD_MATKIT`, `roadMatkit`): lakier zabudowy i kabiny (lekkie zużycie, rysy, brud), blacha
+  trudnościeralna wnętrza skrzyni, rama i podwozie, płyta wypychająca; UV w metrach. Gniazda w `kit.materials` — pole
+  `materials` obiektu w scenie podmienia je; zmiana koloru (`setPaint`) bierze materiał MatKit w nowym kolorze. Chrom
+  tłoczysk i szyby — wspólne RoadKit.
+- **Dźwięk jako skrypt**: nowy skrypt „dźwięk ruchu” (`js/scripts/sound-motion.js`, panel Skrypty → Inne) — zdarzenia
+  `<nazwa>-open`, `-close`, `-opened`, `-shut` z kanału i położenia części; hydraulika śmieciarki przy Wywrocie idzie
+  przez niego (zamiast kodu w `update()` modelu). `attachScripts` przyjmuje kanał dźwięku modelu (`sound`).
+- **Jedna nazwa modelu**: „Śmieciarka” / „Refuse truck” wszędzie (`info.name`, korzeń modelu, zachowanie, Transformator,
+  lista pojazdów); podwozie 6×4 i zabudowa wywrotna — w opisie. Tryb laboratorium i Klawiszologia: „Śmieciarka · wysyp
+  na skarpie”; fizyka w panelu Skrypty: „Fizyka śmieciarki”; wysypisko: „kolejka śmieciarek”.
+- Doktor: wzorzec śmieciarki — 31 materiałów (wspólny chrom i blacha wnętrza); dwa wsporniki odsunięte od płaszczyzn
+  sąsiednich części (z teksturą MatKit migałyby).
+
 ## Transformator 1.4.1 — 2026-12-07
 
 - Pojazd RoadKit: punkty oparcia podwozia o grunt z danych modelu (`kit.groundPoints`) jako żółte znaczniki 14 cm —

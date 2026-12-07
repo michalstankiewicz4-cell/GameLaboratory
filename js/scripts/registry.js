@@ -1,5 +1,5 @@
 // Skrypty silnika — małe pliki wielokrotnego użytku przypinane do części modelu: animacje (zawias, przesuw, siłownik,
-// koła i resory), światła (lampy, kogut), inne (sekwencja) i fizyka (zachowania z js/behaviors/ — dopisują się do
+// koła i resory), światła (lampy, kogut), inne (sekwencja, dźwięk ruchu) i fizyka (zachowania z js/behaviors/ — dopisują się do
 // obiektu, gdy działają). Model opisuje w danych, które skrypty ma i do których części (kit.scripts, runtime.js);
 // panel Skrypty na dole (ui/shell/scripts.js, przełącznik Konsola | Skrypty) pokazuje je z plikami i wartościami.
 // Opis: docs/scripts/README.md.
@@ -10,11 +10,12 @@ import { script as chassis } from './chassis.js';
 import { script as sequence } from './sequence.js';
 import { script as lamps } from './lamps.js';
 import { script as beacon } from './beacon.js';
+import { script as soundMotion } from './sound-motion.js';
 
-export const SCRIPTS = { hinge, slide, piston, chassis, sequence, lamps, beacon };
+export const SCRIPTS = { hinge, slide, piston, chassis, sequence, lamps, beacon, 'sound-motion': soundMotion };
 // fizyka: zachowania, które dopisują się do skryptów obiektu (kit.scripts.physics), gdy działają — tu do biblioteki
 export const PHYSICS = {
-  tipper: { id: 'tipper', kind: 'physics', icon: '⚙', file: 'js/behaviors/land/tipper.js', specific: true, name: 'Tipping truck', namePl: 'Wywrotka',
+  tipper: { id: 'tipper', kind: 'physics', icon: '⚙', file: 'js/behaviors/land/tipper.js', specific: true, name: 'Refuse truck physics', namePl: 'Fizyka śmieciarki',
     desc: 'Driving by forces, six leaf springs on uneven ground, hydraulics of the body, tailgate and ejector plate, the load as rigid bodies.',
     descPl: 'Jazda siłami, sześć resorów na nierównym gruncie, hydraulika skrzyni, klapy i płyty, ładunek jako bryły sztywne.' },
   drive: { id: 'drive', kind: 'physics', icon: '⚙', file: 'js/behaviors/land/drive.js', name: 'Driving on land', namePl: 'Jazda po lądzie',

@@ -25,6 +25,7 @@ Strona: `window.LabScripts.show({ title, titlePl, get: () => kit.scripts.describ
 | sekwencja | `sequence.js` | inne | jeden przełącznik prowadzi kanały po kolei i z powrotem | `trigger`, `steps: [[kanał, koniec, w górę /s, w dół /s]]` |
 | lampy | `lamps.js` | światła | reflektory, pozycyjne i stop, cofania, snop, lampa robocza | klucze materiałów i nazwy świateł; kanały `lights`, `brake`, `speed`, `busy` |
 | kogut | `beacon.js` | światła | miganie, gdy któryś kanał włączony | `material`, `when`, `period` |
+| dźwięk ruchu | `sound-motion.js` | inne | zdarzenia dźwiękowe z ruchu części: `<name>-open` / `-close` (kanał wyzwalający), `-opened` / `-shut` (koniec ruchu) — kanał dźwięku modelu z `attachScripts(…, { sound })` | `name`, `part`, `trigger`, `value`, `max`, `rest` |
 
 Fizyka w panelu (wpisy z `registry.js` → `PHYSICS`, dopisywane przez zachowanie): wywrotka (`land/tipper.js`),
 jazda po lądzie (`land/drive.js`), bryły sztywne (`land/items.js`).
@@ -37,7 +38,7 @@ export const SCRIPTS = [
   { id: 'tip-ram', script: 'piston', strut: 'tipping ram', from: ['nadwozie', [0, 1, 1.58]], to: ['skrzynia', [0, 1.62, 6.14]], closed: 1.6 },
   …
 ];
-// w build(): const S = attachScripts(group, SCRIPTS, { materials, wheels }); — kit.scripts
+// w build(): const S = attachScripts(group, SCRIPTS, { materials, wheels, sound }); — kit.scripts (sound: soundChannel modelu)
 ```
 
 `kit.scripts` (`runtime.js`): `channels`, `set(values)`, `update(dt, { joints })` (joints — tylko zawiasy i przesuwy,

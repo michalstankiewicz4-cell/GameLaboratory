@@ -8,8 +8,8 @@ window.LabPL.add({
   "WASD: drive · Left-drag: orbit the camera · Scroll: zoom": "WASD: jazda · lewy przycisk: obrót kamery · kółko: przybliżenie",
   "WORK": "PRACA",
   // śmieciarka na skarpie (js/labs/vehicles-land/garbage.js)
-  "Refuse truck · dumping on a bank": "Śmieciarka · wysyp na skarpie", "Refuse truck on a bank": "Śmieciarka na skarpie", "Tipping refuse truck 6×4": "Śmieciarka wywrotna 6×4",
-  "A tipping refuse truck (RoadKit) with its behaviour: it drives by forces on six springs, climbs the ramp, backs up to the bank and dumps its load — tailgate, telescopic tipping ram and an ejector plate that pushes out what stays.": "Śmieciarka wywrotna (RoadKit) ze swoim zachowaniem: jedzie siłami na sześciu resorach, wjeżdża po rampie, cofa do skarpy i wysypuje ładunek — klapa, teleskopowy siłownik wywrotu i płyta wypychająca, która dopycha to, co zostało.",
+  "Refuse truck · dumping on a bank": "Śmieciarka · wysyp na skarpie", "Refuse truck": "Śmieciarka",
+  "The refuse truck (RoadKit) with its behaviour: it drives by forces on six springs, climbs the ramp, backs up to the bank and dumps its load — tailgate, telescopic tipping ram and an ejector plate that pushes out what stays.": "Śmieciarka (RoadKit) ze swoim zachowaniem: jedzie siłami na sześciu resorach, wjeżdża po rampie, cofa do skarpy i wysypuje ładunek — klapa, teleskopowy siłownik wywrotu i płyta wypychająca, która dopycha to, co zostało.",
   "DRIVE AND DUMP": "JAZDA I WYSYP",
   "W / S drive, A / D steer · ↑ / ↓ body · R / F tailgate · E / Q ejector plate (hold). Drive up the ramp, turn, back up to the edge of the bank, open the tailgate, raise the body and push the rest out with the plate.": "W / S jazda, A / D skręt · ↑ / ↓ skrzynia · R / F klapa · E / Q płyta wypychająca (trzymać). Wjedź po rampie, zawróć, cofnij do krawędzi skarpy, otwórz klapę, podnieś skrzynię i dopchnij resztę płytą.",
   "OPEN THE TAILGATE": "OTWÓRZ KLAPĘ", "CLOSE THE TAILGATE": "ZAMKNIJ KLAPĘ", "RAISE THE BODY": "PODNIEŚ SKRZYNIĘ", "LOWER THE BODY": "OPUŚĆ SKRZYNIĘ",
