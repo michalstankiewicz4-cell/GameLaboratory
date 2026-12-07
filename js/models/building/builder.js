@@ -161,10 +161,11 @@ export function encodeElements(els) {
 }
 // element z zapisu jest poprawny: znany rodzaj, typ ze słownika (własny klucz), liczby skończone, obrót 0–3
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), fin = (v) => typeof v === 'number' && Number.isFinite(v);
+const fmtOk = (f) => typeof f === 'number' && Object.hasOwn(BK.FORMATS, String(f));   // format cegły to liczba (1, 0.75, 0.5, 0.25), klucze FORMATS — jej zapis
 const rotOk = (r) => Number.isInteger(r) && r >= 0 && r <= 3, posOk = (p) => Array.isArray(p) && p.length === 3 && p.every((v) => fin(v) && Math.abs(v) < 100);
 export function elementOk(q) {
   if (!q || typeof q !== 'object') return false;
-  if (q.k === 'b') return own(BK.BRICKS, q.type) && own(BK.FORMATS, q.fmt) && rotOk(q.rot) && [q.i, q.j, q.c].every((v) => Number.isInteger(v) && Math.abs(v) < 1e4);
+  if (q.k === 'b') return own(BK.BRICKS, q.type) && fmtOk(q.fmt) && rotOk(q.rot) && [q.i, q.j, q.c].every((v) => Number.isInteger(v) && Math.abs(v) < 1e4);
   if (q.k === 'd') return own(BK.WOODS, q.species) && posOk(q.p) && rotOk(q.rot) && [q.t, q.w, q.L].every((v) => fin(v) && v > 0 && v < 20);
   if (q.k === 'f') return own(BK.FLOORS, q.type) && posOk(q.p) && rotOk(q.rot);
   return false;

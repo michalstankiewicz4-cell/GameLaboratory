@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.165.1 · materiały budowlane 0.3.9 — 2026-12-07 (mur znów się układa)
+
+- Poprawka: sprawdzanie elementów muru (`elementOk`, `js/models/building/builder.js`) odrzucało każdą cegłę — format
+  cegły jest liczbą (1, ¾, ½, ¼), a sprawdzenie wymagało tekstu. Puste były prefabrykaty sceny `building/masonry`
+  i `building/site` oraz zapisane mury; błąd z poprawek z 2026-12-04.
+
 ## Wiki 0.1.1 — 2026-12-06 (miniatury)
 
 - Miniatury: wysokie modele (wieżowce, maszty, ludzie) mieszczą się w kadrze w pionie; pogoda — niebo z horyzontem,
