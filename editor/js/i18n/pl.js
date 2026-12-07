@@ -54,7 +54,7 @@
   'light.afternoon': 'Popołudnie, pogodnie', 'light.noon': 'Południe, przejaśnienia', 'light.dusk': 'Zmierzch', 'light.overcast': 'Pochmurno',
   'status.new': 'Nowa scena.', 'status.playGameFail': 'Graj jako gra: nie udało się przekazać sceny stronie gry (pamięć przeglądarki: {msg}). Zapisz ją do pliku i otwórz tam.', 'status.saved': 'Zapisano do pliku.', 'status.opened': 'Otwarto {file}.', 'status.openFail': 'Nie udało się otworzyć: {msg}',
   'status.sceneLoaded': 'Otwarto scenę {name}.',
-  'status.unknown': 'Nieznany model: {id}', 'load.building': 'Buduję: {names}…', 'load.models': 'Modele', 'load.done': 'Gotowe',
+  'status.unknown': 'Nieznany model: {id}', 'load.building': 'Buduję: {names}…', 'load.more': 'i {n} innych', 'load.models': 'Modele', 'load.done': 'Gotowe',
   'load.renderer': 'Renderer i niebo', 'load.first': 'Pierwsza klatka',
   'bar.play': '▶ Graj',
   'bar.play.tip': 'Uruchom zachowania i steruj wybranym modelem (P)',

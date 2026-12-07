@@ -55,7 +55,7 @@
   'light.afternoon': 'Afternoon, fair', 'light.noon': 'Noon, broken clouds', 'light.dusk': 'Dusk', 'light.overcast': 'Overcast',
   'status.new': 'New scene.', 'status.playGameFail': 'Play as a game: the scene could not be passed to the game page (browser storage: {msg}). Save it to a file and open it there.', 'status.saved': 'Saved to a file.', 'status.opened': 'Opened {file}.', 'status.openFail': 'Could not open: {msg}',
   'status.sceneLoaded': 'Opened the scene {name}.',
-  'status.unknown': 'Unknown model: {id}', 'load.building': 'Building {names}…', 'load.models': 'Models', 'load.done': 'Done',
+  'status.unknown': 'Unknown model: {id}', 'load.building': 'Building {names}…', 'load.more': 'and {n} more', 'load.models': 'Models', 'load.done': 'Done',
   'load.renderer': 'Renderer and sky', 'load.first': 'First frame',
   'bar.play': '▶ Play',
   'bar.play.tip': 'Run the behaviours and drive the selected model (P)',

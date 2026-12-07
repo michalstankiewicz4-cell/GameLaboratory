@@ -46,7 +46,9 @@ function build(fn) {
   const need = world.pending();
   if (!need.length) return Promise.resolve();
   const space = need.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady();
-  return window.LabLoad.run(t('load.building', { names: need.map((o) => o.name).join(', ') }), async (st) => {
+  // w tytule najwyżej trzy nazwy, reszta liczbą (scena z setkami obiektów nie zalewa ekranu)
+  const names = need.length <= 3 ? need.map((o) => o.name).join(', ') : need.slice(0, 2).map((o) => o.name).join(', ') + ' ' + t('load.more', { n: need.length - 2 });
+  return window.LabLoad.run(t('load.building', { names }), async (st) => {
     if (space) { await st(t('load.space'), 0.1); await loadSpace(); }
     await st(t('load.models'), 0.2); world.syncObjects(); world.syncEnv(); controls.attach(); panels.renderProps(); await st(t('load.done'), 1);
   });

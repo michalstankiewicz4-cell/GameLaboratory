@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.166.1 · edytor 0.77.1 — 2026-12-07 (karta ładowania)
+
+- Karta ładowania (`ui/shell/loader.css`, wszystkie strony): długi tytuł albo etap zalewał ekran — karta ma teraz
+  najwyżej 520 px szerokości (i nie więcej niż ekran), a tytuł i etap najwyżej dwie linie.
+- Edytor: przy budowaniu wielu obiektów tytuł pokazuje dwie nazwy i „i N innych” zamiast nazw wszystkich (scena
+  „Wysypisko na skarpie” ma ich 446).
+
 ## Program 0.166.0 · pojazdy (ląd) 1.26.0 · budowle 1.8.0 · edytor 0.77.0 — 2026-12-07 (śmieciarka wywrotna i wysypisko)
 
 - **Śmieciarka wywrotna 6×4** (RoadKit, `js/models/road/trucks/garbage.js`): podwozie trzyosiowe, kabina dzienna,
