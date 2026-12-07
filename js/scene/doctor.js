@@ -13,6 +13,7 @@
 //   assets: { list(kind) → nazwy }, soundNames: [nazwy dźwięków obiektu — js/scene/sounds.js], musicNames: [nazwy muzyki — js/scene/music.js], lights: [nazwy], skyPresets: [id]                 (js/scene/assets.js, space.js)
 //   probe (nieobowiązkowe, świat): { groundAt(x, z), isWater(x, z, depth), waterLevel(x, z) }   (scena bazowa)
 //   boxOf(obj) → { min: [x, y, z], max: [x, y, z] } | null — obrys w świecie z danych obiektu (pos, rot, scale)
+//   cargoOf(obj) → [{ min, max }] | null — przestrzeń ładunkowa modelu (skrzynia): luźna bryła w niej nie jest zderzeniem
 //   partsOf(obj) → [{ min, max }] | null — obrysy części bryły (model z opisem zderzaczy, np. ogrodzenie wokół placu,
 //     platforma z masztami): zachodzenie liczone częściami, nie obrysem całości, który obejmuje wszystko obok
 //   costOf(obj) → { tris, draws } | null — koszt zbudowanego modelu
@@ -168,6 +169,11 @@ export function checkScene(scene, ctx) {
       }
     }
     if (frac < 0.15) continue;   // obrysy osiowe obróconych modeli są większe niż modele — małe zachodzenie pomijamy
+    // luźna bryła w przestrzeni ładunkowej drugiego (ctx.cargoOf — skrzynia śmieciarki): ładunek, nie zderzenie
+    if (ctx.cargoOf) {
+      const inCargo = (x, y) => looseObj(x) && (ctx.cargoOf(y) || []).some((c) => { const q = boxes.get(x.id); return [0, 1, 2].every((k) => q.min[k] >= c.min[k] - 0.25 && q.max[k] <= c.max[k] + 0.25); });   // zapas: obrys modelu bywa większy niż jego zderzacz
+      if (inCargo(a, b) || inCargo(b, a)) continue;
+    }
     const pa = P(a), pb = P(b), cave = pa.family === 'caves' || pb.family === 'caves';
     // odsuń mniejszy wzdłuż osi najmniejszego zachodzenia (w poziomie)
     const small = vol(A1) <= vol(B1) ? a : b, big = small === a ? b : a, k = ov[0] <= ov[2] ? 0 : 2, sB = boxes.get(small.id), bB = boxes.get(big.id);

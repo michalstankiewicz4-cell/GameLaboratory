@@ -75,9 +75,9 @@ export function createDrive(def, { x = 0, z = 0, yaw = 0 } = {}) {
     const grip = D.mu * N;
     // napęd i hamulce wzdłuż pojazdu
     const thr = clamp(c.throttle || 0, -1, 1), u = s.u;
-    let Fx;
+    let Fx, Fbrake = 0;
     if (D.tracked) Fx = 0;   // gąsienice: niżej, z każdej osobno
-    else if (thr * u < -0.3 || c.brake) Fx = -Math.sign(u) * grip * 0.9 * Math.max(Math.abs(thr), c.brake || 0);   // hamowanie
+    else if (thr * u < -0.3 || c.brake) { Fbrake = grip * 0.9 * Math.max(Math.abs(thr), c.brake || 0); Fx = -Math.sign(u) * Fbrake; }   // hamowanie
     else { const P = D.power * (thr < 0 ? D.reverse : 1); Fx = thr * Math.min(P / Math.max(Math.abs(u), D.v0), grip) * gov(u); }
     // opory: toczenia, powietrza, wody, zbocza
     const vAbs = Math.hypot(s.u, s.v);
@@ -88,8 +88,10 @@ export function createDrive(def, { x = 0, z = 0, yaw = 0 } = {}) {
       // skręt kół: do kąta z dźwigni, z ograniczoną szybkością
       const want = clamp(c.steer || 0, -1, 1) * D.steerMax;
       s.steer += clamp(want - s.steer, -D.steerRate * h, D.steerRate * h);
-      const ue = Math.max(Math.abs(u), 1.5) * Math.sign(u || 1);
-      const af = s.steer - Math.atan((s.v + a * s.r) / ue), ar = -Math.atan((s.v - b * s.r) / ue);
+      // kąt znoszenia: prędkość boczna styku opony do |u| (siła zawsze przeciw znoszeniu — także na wstecznym); skręt kół
+      // działa w kierunku jazdy (na wstecznym przód zarzuca w drugą stronę)
+      const ua = Math.max(Math.abs(u), 1.5), dir = u < 0 ? -1 : 1;
+      const af = dir * s.steer - Math.atan((s.v + a * s.r) / ua), ar = -Math.atan((s.v - b * s.r) / ua);
       const lim = grip / 2, Fyf = clamp(Ca * af, -lim, lim), Fyr = clamp(Ca * ar, -lim, lim);
       s.slip = Math.max(Math.abs(Ca * af), Math.abs(Ca * ar)) > lim ? 1 : 0;
       Fl = Fyf * Math.cos(s.steer) + Fyr; M = a * Fyf * Math.cos(s.steer) - b * Fyr;
@@ -113,6 +115,9 @@ export function createDrive(def, { x = 0, z = 0, yaw = 0 } = {}) {
     }
     // ruch: m(u̇ − v·r) = ΣF wzdłuż, m(v̇ + u·r) = ΣF w bok, Iz·ṙ = M (układ pojazdu)
     let Fu = Fx - roll - air - wDrag - grav;
+    // hamulec jak tarcie: gdy wystarczy, żeby w tym kroku zatrzymać koła mimo reszty sił (zbocze, popychanie), pojazd stoi
+    // (bez tego siła −sign(u)·F przeskakuje przez zero i pojazd pełznie)
+    if (Fbrake > 0) { const hold = -s.u * D.mass / h - (Fu - Fx); if (Math.abs(hold) <= Fbrake) Fu += hold - Fx; }
     const wSide = 0.5 * RHO_W * 1.0 * D.L * sunk * s.v * Math.abs(s.v);
     // wiatr (trąba powietrzna, tornado — gr.wind(x, y, z, out)): opór powietrza na przód i bok pojazdu; boczny trzymają
     // opony (siła boczna z poślizgu, do przyczepności) — na śliskim albo przy silnym wirze pojazd zjeżdża w bok

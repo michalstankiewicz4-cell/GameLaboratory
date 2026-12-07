@@ -25,6 +25,7 @@ import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
 import { workshopBehavior } from './workshop.js';
 import { tornadoBehavior } from './tornado.js';
+import { tipperBehavior, dumpsiteBehavior } from './dumpsite.js';
 import { createItemDeform } from '../behaviors/land/deform/item-deform.js';
 import { buildingBehavior } from './building.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
@@ -163,6 +164,8 @@ export const BEHAVIORS = {
       };
     },
   },
+  tipper: tipperBehavior,   // przed „drive”: śmieciarka wywrotna domyślnie z wywrotem (js/scene/dumpsite.js)
+  dumpsite: dumpsiteBehavior,
   drive: {
     label: 'Driving on land', labelPl: 'Jazda po lądzie', env: 'land', throttle: [-1, 1], lever: false, signals: ['moving', 'inWater'],
     fits: (prefabId) => prefabId.startsWith('road/') || prefabId.startsWith('rovers/'),

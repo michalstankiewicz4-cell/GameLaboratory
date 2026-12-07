@@ -4180,6 +4180,22 @@
    "triangles": 72620
   }
  },
+ "road/garbage": {
+  "counts": {
+   "hidden": 2,
+   "sliver": 17
+  },
+  "fingerprint": {
+   "drawCalls": 300,
+   "materials": 33,
+   "size": [
+    3.43,
+    3.66,
+    10.08
+   ],
+   "triangles": 52092
+  }
+ },
  "road/polonez": {
   "counts": {
    "seethrough": 2,

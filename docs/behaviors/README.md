@@ -21,6 +21,7 @@ Zasada (CLAUDE.md): fizyka jest prawdziwa — start, ruch, skręt i zatrzymanie 
 | gaz w kosmosie | `space/gases.js` | kosmos | laboratorium bloków (chmura gazu) |
 | koło na szynie — tramwaj | `rail/tram.js`, `rail/path.js` | ląd | laboratorium pojazdów — ląd (Swing na pętli toru; liczby w TramKit: `js/models/train/trams/swing.js`, `phys`) |
 | przeładowarka z chwytakiem | `land/grapple.js` (jazda: `land/drive.js`) | ląd | laboratorium pojazdów — ląd (przeładowarka JunkKit z przedmiotami ze złomowiska), edytor sceny (`grapple`) |
+| wywrotka (śmieciarka) | `land/tipper.js` (jazda: `land/drive.js`, ładunek: `land/items.js`) | ląd | laboratorium pojazdów — ląd (śmieciarka na skarpie), edytor sceny (`tipper`, kolejka — `dumpsite`) |
 | przedmioty na lądzie (bryły sztywne) | `land/items.js` (przedmioty złomowiska w nim: `land/junk-items.js` — `itemKit`) | ląd | przeładowarka, maszyny złomowiska, edytor sceny (`item`) |
 | maszyny złomowiska | `land/machines/` (`machines.js`: zgniatarka `crusher.js`, piec na papier `furnace.js`, piec indukcyjny `induction.js`, linia odlewnicza `casting.js` + strumień metalu `metal-flow.js`, zderzacze `statics.js`) | ląd | laboratorium budowli (maszyny złomowiska w działaniu), edytor sceny (`machine`, `solid`) |
 | deformacja blachy (DeformKit, z Tornado.io) | `land/deform/` (`shell.js`, rdzeń `shell-core.js`, osadzanie `embed.js`, zderzacze `box.js`, wątek `shell-worker.js`, zgniecenia przedmiotu świata przedmiotów `item-deform.js`; opis [`deform.md`](deform.md)) | ląd | laboratorium przedmiotów (tryb Deformation: beczki pod prasą, kontener), edytor sceny (beczki w zgniatarce — zachowanie `item`) |
@@ -279,3 +280,18 @@ jednego rodzaju (woda, lawa) przyciągają się w zasięgu `reach` (spójność)
 (`damping`) — zbijają się w pływające kule; sąsiedzi szukani w siatce `grid3d.js`, wygląd — shader `js/render/liquid.js`.
 Gaz: kłęby dryfują, rosną i rozpływają się. Liczby rodzajów: BlockKit (`LIQUIDS`, `GAS`); opis:
 [`../labs/blocks.md`](../labs/blocks.md).
+
+## Wywrotka (`land/tipper.js`)
+
+Dla śmieciarki wywrotnej RoadKit (`js/models/road/trucks/garbage.js`). Jazda — `land/drive.js` (masa z ładunkiem;
+wsteczny z przełożeniem jak pierwszy bieg). Zawieszenie: bryła (wysokość, pochylenie, przechył) na 6 resorach, każde
+koło na swojej wysokości gruntu, sztywność z nacisku statycznego (ugięcie 9 cm), tłumienie, odbój; środek masy
+przesuwa się z wywrotem; przenoszenie nacisku na pochyłości i przy przyspieszeniach; podłużnice opierają się o grunt
+na krawędzi. Hydraulika: siłownik wywrotu wysuwa się z wydatku pompy (0,33 m/s, opuszczanie 0,45 m/s), kąt z geometrii,
+siła = moment ciężaru skrzyni, klapy i ładunku (impulsy kontaktów) wokół zawiasu ÷ ramię siłownika, ciśnienie na polu
+wysuwanego stopnia, zawór przelewowy 200 bar; klapa 0,3 rad/s do 82°; płyta 0,15 m/s (powrót 0,25 m/s), nacisk z
+impulsów, do 250 kN. Bryły pojazdu w świecie przedmiotów: podłoga, burty, dach, czoło, klapa (dwie bryły wg zarysu),
+płyta, kabina, podłużnice, zbiorniki, belka tylna, koła; odrzut wraca do jazdy i zawieszenia.
+Oszczędności (ten sam wynik): ładunek w zamkniętej skrzyni przy spokojnej jeździe (przyspieszenia < 2,5 m/s²) jedzie
+ze skrzynią jak jedno ciało (`it.held`, ciężar wprost na resory) i wraca do pełnej fizyki przy otwarciu klapy, ruchu
+płyty, wywrocie albo mocniejszym manewrze; stojący pojazd bez sterowania i uderzeń śpi.

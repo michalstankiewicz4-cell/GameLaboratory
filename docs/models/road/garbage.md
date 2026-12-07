@@ -1,0 +1,18 @@
+# Śmieciarka wywrotna 6×4 (`trucks/garbage.js`)
+
+Typowa śmieciarka tylnozasypowa z wywrotem do tyłu — nie konkretny model fabryczny, bez znaków towarowych.
+
+| | |
+|---|---|
+| Wymiary | 9,75 × 2,55 × 3,55 m (z kogutami), rozstaw osi 3,9 + 1,35 m, rozstaw kół 2,05 / 1,83 m |
+| Masa | własna 16,5 t (podwozie z kabiną 9,6 t, skrzynia 5,4 t, klapa 1,5 t), ładowność 9,5 t, DMC 26 t |
+| Napęd | 6×4, diesel ok. 235 kW, do 85 km/h, promień zawracania 9,4 m |
+| Opony | 385/65 R22.5 (przód), 315/80 R22.5 bliźniacze (tandem) |
+| Skrzynia | wnętrze ok. 5,75 × 2,3 × 2,1 m (≈ 21 m³), zawias na końcu ramy, wywrót do 50° |
+| Siłowniki | wywrotu — teleskopowy 5-stopniowy, klapy — dwa dwustopniowe, płyty — teleskopowy poziomy |
+| Płyta wypychająca | przesuw ok. 5,3 m od ściany czołowej do tyłu |
+
+Części do ruchu: `skrzynia` (`rotation.x = −wywrót`), w niej `klapa` (`rotation.x = +otwarcie`) i `płyta wypychająca`
+(przesuw w z). `pose({ tip, gate, eject })` ustawia je razem z siłownikami. `LAYOUT` (osie, zawias, masy i środki mas,
+punkty siłowników) dzieli model z zachowaniem „wywrotka” (`js/behaviors/land/tipper.js`). `cargo` — wnętrze skrzyni
+(lekarz sceny nie zgłasza ładunku jako zderzenia).

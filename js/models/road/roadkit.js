@@ -7,8 +7,9 @@
 import * as polonez from './cars/polonez.js';
 import * as abrams from './tanks/abrams.js';
 import * as urbino18 from './buses/urbino18.js';
+import * as garbage from './trucks/garbage.js';
 
-export const VEHICLES = { polonez, abrams, urbino18 };
+export const VEHICLES = { polonez, abrams, urbino18, garbage };
 export const VEHICLE_IDS = Object.keys(VEHICLES);
 export const vehicleInfo = (id) => VEHICLES[id].info;
 export function buildVehicle(id, opt) { return VEHICLES[id].build(opt); }

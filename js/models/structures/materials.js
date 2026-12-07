@@ -20,11 +20,12 @@ export const STRUCT_MATKIT = {
   rock: () => ({ kind: 'rock', color: '#77726a', color2: '#45423d', tile: 3, roughness: 0.95, metalness: 0, cracks: 0.35, grains: 0.6, dirt: 0.2, seed: 18 }),
   steelPile: () => ({ kind: 'plate', color: '#4a3c32', color2: '#2c231d', tile: 3, roughness: 0.7, metalness: 0.5, panels: 1, rivets: 0, wear: 0.3, dirt: 0.3, rust: 0.6, seed: 19 }),
   paving: () => ({ kind: 'concrete', color: '#8d8a83', color2: '#66635d', tile: 2, roughness: 0.9, metalness: 0, pores: 0.3, wear: 0.2, dirt: 0.4, seed: 20 }),
+  soil: () => ({ kind: 'rock', color: '#7d6548', color2: '#4f3d2b', tile: 4, roughness: 0.97, metalness: 0, cracks: 0.08, grains: 0.85, dirt: 0.5, seed: 22 }),   // ubita ziemia (nasyp)
   leg: (c) => ({ kind: 'paint', color: HEX(c), color2: '#7a5a12', tile: 2, roughness: 0.55, metalness: 0.35, wear: 0.25, dirt: 0.3, rust: 0.25, seed: 21 }),
 };
 const CACHE = new Map();
 // one MatKit material per description (+ extra fields: side; the shader patch is keyed separately)
-function matkit(def, extra = {}, key = '') {
+export function matkit(def, extra = {}, key = '') {
   const k = key + JSON.stringify(def) + JSON.stringify(extra);
   if (!CACHE.has(k)) { const mm = makeMaterial(def, { res: 512 }).material; Object.assign(mm, extra); CACHE.set(k, mm); }
   return CACHE.get(k);

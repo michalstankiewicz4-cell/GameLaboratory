@@ -3,6 +3,33 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.166.0 · pojazdy (ląd) 1.26.0 · budowle 1.8.0 · edytor 0.77.0 — 2026-12-07 (śmieciarka wywrotna i wysypisko)
+
+- **Śmieciarka wywrotna 6×4** (RoadKit, `js/models/road/trucks/garbage.js`): podwozie trzyosiowe, kabina dzienna,
+  zabudowa tylnozasypowa podnoszona teleskopowym siłownikiem (wywrót do 50° na zawiasie na końcu ramy), klapa tylna
+  na dwóch siłownikach, **płyta wypychająca** w skrzyni (dopycha to, co nie zsunie się samo), koguty, lampy, koła
+  385/65 i 315/80 R22.5. W zwykłej liście laboratorium pojazdów „Wywrót” robi klapę → skrzynię → płytę.
+- **Zachowanie „wywrotka”** (`js/behaviors/land/tipper.js`, ląd): jazda siłami, zawieszenie na 6 resorach na nierównym
+  gruncie (rampa, skarpa — podwozie kładzie się wzdłuż zbocza z sił sprężyn, nacisk przechodzi między osiami),
+  hydraulika z wydatku pompy, siła i ciśnienie siłownika z momentu ciężaru wokół zawiasu (zawór przelewowy 200 bar),
+  płyta do 250 kN, zawartość skrzyni jako bryły świata przedmiotów; ładunek w zamkniętej skrzyni przy spokojnej jeździe
+  jedzie z nią jako jedno ciało (ciężar na resory), stojący pojazd bez uderzeń śpi.
+- Laboratorium pojazdów (ląd): tryb **„Śmieciarka · wysyp na skarpie”** — plac z rampą na 3 m i skarpą ≈ 54°,
+  skrzynia pełna śmieci złomowiska, przyciski i klawisze (↑ / ↓ skrzynia, R / F klapa, E / Q płyta), odczyty.
+- **Nasyp z rampą i skarpą** (StructKit, `js/models/structures/earthworks/embankment.js`; laboratorium budowli,
+  prefabrykat `structures/embankment`): model daje grunt (`kit.ground`) — w grze grunt sceny to teren i takie modele
+  (`js/engine/play.js`), więc koła, przedmioty i chodzenie czują nasyp.
+- Zachowanie **„wysypisko”** (`js/scene/dumpsite.js`) i gotowa scena **„Wysypisko na skarpie”**: pięć pełnych
+  śmieciarek (opony, kartony, makulatura, garnki, puszki, beczki) po kolei cofa na skarpę 3 m, wysypuje, dopycha płytą
+  i odjeżdża; kierowca prowadzi po torze tymi samymi siłami co gracz (pościg za punktem); kamera z boku skarpy.
+  Śmieciarka w scenie sama — zachowanie „wywrotka” sterowane przez gracza.
+- Poprawki silnika: **jazda wstecz** (`land/drive.js`) — siła boczna opon miała odwrócony znak (poślizg narastał);
+  **hamulec** trzyma jak tarcie (pojazd nie pełznie przy zerowej prędkości); **świat przedmiotów** (`land/items.js`) —
+  grunt z wysokością i nachyleniem pod każdym wierzchołkiem (przedmioty staczają się po zboczach), szybsze wykrywanie
+  zderzeń (oś zamiatania wzdłuż rozrzutu, pamięć osi rozdzielającej pary, bez par dwóch śpiących, wczesne odrzucenie
+  daleko od brył ruchomych) — ok. 2,5× szybciej przy tym samym wyniku. Lekarz sceny: przedmiot w przestrzeni ładunkowej
+  modelu (`kit.cargo`) to ładunek, nie zderzenie.
+
 ## Program 0.165.1 · materiały budowlane 0.3.9 — 2026-12-07 (mur znów się układa)
 
 - Poprawka: sprawdzanie elementów muru (`elementOk`, `js/models/building/builder.js`) odrzucało każdą cegłę — format

@@ -267,8 +267,26 @@ export function createPlay(store, world, controls, actions, events) {
   function start({ player = null } = {}) {
     if (runs.length) return;
     gameT = 0; autoT = 0; autoGfx.reset();
+    // grunt sceny: teren sceny bazowej i modele, które dają grunt (kit.ground: heightAt w układzie modelu — np. nasyp
+    // z rampą, js/models/structures/earthworks/embankment.js); wyżej wygrywa — koła, przedmioty i chodzenie czują nasyp
+    const grounds = [];
+    for (const o of store.scene.objects) {
+      const b = world.built.get(o.id), gd = b && b.kit && b.kit.ground;
+      if (!gd || typeof gd.heightAt !== 'function') continue;
+      b.root.updateMatrixWorld(true);
+      grounds.push({ gd, inv: b.root.matrixWorld.clone().invert(), y: b.root.position.y, sy: b.root.scale.y });
+    }
+    const gp = new THREE.Vector3();
+    const terrainAt = (x, z) => {
+      let h = world.stage.terrainAt(x, z);
+      for (const q of grounds) {
+        gp.set(x, q.y, z).applyMatrix4(q.inv); const v = q.gd.heightAt(gp.x, gp.z);
+        if (v != null) { const w = q.y + v * q.sy; if (h == null || w > h) h = w; }
+      }
+      return h;
+    };
     const env = { get surface() { return store.scene.env.surface; }, get waves() { return world.stage.waves; }, isWater: (x, z) => world.stage.isWater(x, z), groundAt: (x, z) => world.stage.groundAt(x, z),
-      terrainAt: (x, z) => world.stage.terrainAt(x, z), waterLevel: (x, z) => world.stage.waterLevel(x, z), waterAt: (x, z) => world.stage.waterAt(x, z),   // pojazdy lądowe: grunt i dno, poziom wody
+      terrainAt, waterLevel: (x, z) => world.stage.waterLevel(x, z), waterAt: (x, z) => world.stage.waterAt(x, z),   // pojazdy lądowe: grunt i dno, poziom wody
       // orbita: inne obiekty sceny i ich bieżące położenie, kierunek słońca, kamera
       objects: store.scene.objects, objectPos: (id) => { const b = world.built.get(id); return b ? b.root.position.toArray() : null; },
       get gravity() { return world.stage.gravity; }, get airDensity() { return world.stage.airDensity; },   // lądowanie: prawa planety
@@ -277,7 +295,7 @@ export function createPlay(store, world, controls, actions, events) {
       // trąba gracza (js/scene/tornado.js): trąba sceny bazowej sterowana przez zachowanie; kamera; modele obiektów (drzewa)
       get tornadoControl() { return world.stage.tornadoControl; }, get camera() { return world.camera; }, builtOf: (id) => world.built.get(id),
       // złomowisko: wspólny świat przedmiotów (land/items.js) — przedmioty, maszyny, przeładowarka; liczony w frame()
-      get items() { return items || (items = createItems({ ground: { height: (x, z) => { const h = world.stage.terrainAt(x, z); return h == null ? 0 : h; } }, wind: (x, y, z, out) => world.stage.windAt(x, y, z, out) })); },
+      get items() { return items || (items = createItems({ ground: { height: (x, z) => { const h = terrainAt(x, z); return h == null ? 0 : h; } }, wind: (x, y, z, out) => world.stage.windAt(x, y, z, out) })); },
       // budynki z części: wspólny świat zniszczeń sceny (js/scene/destruct.js) — tornado z pogody je niszczy; liczony w frame()
       get destruct() { return destruct || (destruct = createSceneDestruct({ scene: world.scene, groundAt: (x, z) => world.stage.groundAt(x, z), windAt: (x, y, z, out) => world.stage.windAt(x, y, z, out), tornado: () => world.stage.tornado })); },
       scene: world.root, machines };

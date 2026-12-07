@@ -9,6 +9,7 @@ import { tiledRoom, tiledRoomAssets } from './tiled-room.js';
 import { accelerator, acceleratorAssets } from './accelerator.js';
 import { workshop, workshopAssets } from './workshop.js';
 import { junkyard } from './junkyard.js';
+import { tippingSite } from './tipping-site.js';
 
 export const SCENES = [
   { id: 'harbour', build: harbour },
@@ -18,4 +19,5 @@ export const SCENES = [
   { id: 'tiledRoom', build: tiledRoom, assets: tiledRoomAssets },
   { id: 'accelerator', build: accelerator, assets: acceleratorAssets },
   { id: 'junkyard', build: junkyard },
+  { id: 'tippingSite', build: tippingSite },
 ];

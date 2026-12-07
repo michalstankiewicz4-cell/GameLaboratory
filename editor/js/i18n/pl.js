@@ -26,6 +26,7 @@
   'scenes.tiledRoom': 'Pokój z kafelkami i wodą',
   'scenes.accelerator': 'Laboratorium akceleratora',
   'scenes.junkyard': 'Złomowisko',
+  'scenes.tippingSite': 'Wysypisko na skarpie',
   'tree.placeOne': 'Zbuduj: {name} — hologram pod kursorem, kliknięcie stawia',
   'place.aim': 'Budowa: {name} — wskaż grunt · R: obrót o 45° · Esc albo prawy przycisk: koniec',
   'place.ok': '{name} pasuje tutaj: kliknij, żeby zbudować · R: obrót o 45° · Esc albo prawy przycisk: koniec',

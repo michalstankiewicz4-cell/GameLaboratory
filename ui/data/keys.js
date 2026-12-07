@@ -94,6 +94,13 @@ export const PAGES = {
       ['F / R', 'Stick out / in', 'Ramię od siebie / do siebie'],
       [SPACE, 'Open / close the jaws', 'Otwórz / zamknij chwytak'],
     ] },
+    { title: ['Refuse truck on a bank', 'Śmieciarka na skarpie'], keys: [
+      ['W / S', 'Drive forward / back', 'Jazda naprzód / wstecz'],
+      ['A / D', 'Steer', 'Skręt'],
+      [['↑ / ↓', '↑ / ↓'], 'Raise / lower the body', 'Podnieś / opuść skrzynię'],
+      ['R / F', 'Open / close the tailgate', 'Otwórz / zamknij klapę'],
+      ['E / Q', 'Ejector plate out / back', 'Płyta wypychająca do tyłu / z powrotem'],
+    ] },
   ],
   'labs/surface.html': [
     { title: ['On the ground', 'Na gruncie'], keys: [

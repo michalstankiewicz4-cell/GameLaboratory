@@ -203,6 +203,17 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   elementy, cegły, m² tynku i farby. Sygnał dla reguł: `wet` (mokry tynk albo farba).
 - Nowe zachowanie: plik w `js/behaviors/<środowisko>/` (fizyka, bez sceny) i adapter tutaj.
 
+### Wywrotki i wysypisko (`dumpsite.js`)
+
+- `tipper` — śmieciarka wywrotna (`road/garbage`) sterowana przez gracza: W / S, A / D, ↑ / ↓ skrzynia, R / F klapa,
+  ← / → płyta wypychająca (`js/behaviors/land/tipper.js`, wspólny świat przedmiotów).
+- `dumpsite` — na nasypie (`structures/embankment`): śmieciarki bez zachowania (`behavior: ''`) jadą po kolei —
+  z postoju z boku osi łukiem na oś, cofanie do krawędzi (zawias skrzyni tuż za krawędzią), klapa, wywrót, płyta,
+  odjazd; kierowca to pościg za punktem po torze, tymi samymi siłami co gracz. Kamera gry stoi na nasypie.
+- Grunt z modeli: model z `kit.ground` (`heightAt(x, z)` w układzie modelu, `bounds`) podnosi grunt sceny w grze
+  (`js/engine/play.js` — teren albo model, wyżej wygrywa): koła, przedmioty, chodzenie. Gotowa scena „Wysypisko na skarpie”
+  (`editor/js/scenes/tipping-site.js`).
+
 ## API sceny (`api.js`)
 
 `createSceneApi({ store, prefabs, behaviorsFor, lights, assets, hooks })` → `{ run(polecenie | lista | tekst JSON), commands }`.

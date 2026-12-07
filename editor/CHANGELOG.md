@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.77.0 — 2026-12-07
+
+### Nowe
+- Gotowa scena „Wysypisko na skarpie”: nasyp z rampą i skarpą 3 m, pięć pełnych śmieciarek wywrotnych jadących po
+  kolei (zachowanie „wysypisko”), kamera z boku skarpy.
+- Prefabrykaty: Śmieciarka wywrotna 6×4 (Pojazdy drogowe, zachowanie „wywrotka”), Nasyp z rampą i skarpą (Budowle).
+- Lekarz sceny: ładunek w skrzyni pojazdu nie jest zgłaszany jako zderzenie.
+
 ## 0.76.0 — 2026-12-05
 
 ### Nowe
