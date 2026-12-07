@@ -17,6 +17,7 @@ Prawdziwe pojazdy drogowe do gier (dla gry CityExplorer — Warszawa 3D): samoch
 | `trucks/garbage.js` | Śmieciarka wywrotna 6×4 (wywrót, klapa, płyta wypychająca) — [garbage.md](garbage.md) |
 | dźwięki | drzwi i właz zgłaszają dźwięk (`onSound`, `js/models/shared/sound-events.js`), silnik w `info.sounds.engine` — [../../audio/README.md](../../audio/README.md) |
 | `tracks.js` | gąsienice: pas ogniw (instancje) po obwiedni kół, przesuw z prędkością gąsienicy |
+| `transform.js` | Transformator RoadKit: LOD0 (model) i LOD1 (kopia daleka, która powtarza ruch części — też w scenie, prefabrykat `far`), bryły zderzeń z danych modelu, strefy trafień z części — [../../labs/transform.md](../../labs/transform.md) |
 
 ## Układ i API
 
@@ -26,6 +27,8 @@ Prawdziwe pojazdy drogowe do gier (dla gry CityExplorer — Warszawa 3D): samoch
   podłoża pod punktem pojazdu względem jego początku, `lights`, `brake`, `indicator` (`'left' | 'right' | 'hazard'`),
   `work` (0..1 — drzwi kierowcy).
 - Czołg (`kind: 'tracked'`) zamiast `steer` bierze `turn` (rad/s), do tego `turret` i `gun`; autobus (`kind: 'articulated'`) ma `articulation()`.
+- Bryły zderzeń to dane modelu: lista `COLLIDERS` w pliku pojazdu i `kit.colliders` (format: `js/models/shared/colliders.js`,
+  każda bryła w układzie swojej części — `part`, `where`); fizyka je czyta, Transformator pokazuje. Na razie śmieciarka.
 - `def` ma pola laboratorium pojazdów (`name`, `role`, wymiary, `maxSpeed`, `accel`, `turnRadius`, `cargo`, `work`)
   oraz `paints` (kolory lakieru), `seat` (miejsce kierowcy) i `doorAt` (gdzie stanąć, żeby wsiąść).
 - Model jest budowany **bez scalania** (każda część ma nazwę — doktor wskazuje część); gra może scalić statyczne części po materiale.

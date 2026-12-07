@@ -16,3 +16,9 @@ Części do ruchu: `skrzynia` (`rotation.x = −wywrót`), w niej `klapa` (`rota
 (przesuw w z). `pose({ tip, gate, eject })` ustawia je razem z siłownikami. `LAYOUT` (osie, zawias, masy i środki mas,
 punkty siłowników) dzieli model z zachowaniem „wywrotka” (`js/behaviors/land/tipper.js`). `cargo` — wnętrze skrzyni
 (lekarz sceny nie zgłasza ładunku jako zderzenia).
+
+Bryły zderzeń — `COLLIDERS` (też `kit.colliders`; format: `js/models/shared/colliders.js`): podłoga, burty, dach i czoło
+skrzyni, klapa (górna część i zasobnik), płyta wypychająca, kabina, podłużnice, zbiornik paliwa, skrzynka akumulatorów,
+belka przeciwwjazdowa, koła (przednie `where: { steer: true }`, bliźniacze tylne) — każda w układzie swojej części, więc
+jedzie z nią przy wywrocie i skręcie. Czyta je wywrotka, pokazuje Transformator (`labs/transform.html?model=road/garbage`).
+Wersja daleka w scenie: kopia modelu z Transformatora RoadKit (`js/models/road/transform.js`), 52 → 15,6 tys. trójkątów.

@@ -5,13 +5,15 @@
 // komórka mogą zniknąć. Ogólne dla każdej geometrii, bez wiedzy o modelu; wynik wspólny dla tej samej geometrii
 // (pamięć podręczna), więc kopie jednego modelu dalej rysują się jedną instancją.
 //   simplified(geometry, cells = 16) → BufferGeometry (indeksowana) albo ta sama, gdy uproszczenie nic nie daje
+//   (pamięć podręczna osobno dla każdej liczby komórek — kopia daleka pojazdu, js/models/shared/transform.js, bierze gęstszą kratkę)
 import * as THREE from '../../vendor/three/three.module.js';
 
 const cache = new WeakMap();
 
 export function simplified(geo, cells = 16) {
-  const hit = cache.get(geo); if (hit) return hit;
-  const pos = geo.attributes.position; if (!pos || pos.count < 64) { cache.set(geo, geo); return geo; }
+  let per = cache.get(geo); if (!per) cache.set(geo, per = new Map());
+  const hit = per.get(cells); if (hit) return hit;
+  const pos = geo.attributes.position; if (!pos || pos.count < 64) { per.set(cells, geo); return geo; }
   if (!geo.boundingBox) geo.computeBoundingBox();
   const bb = geo.boundingBox, size = bb.getSize(new THREE.Vector3()), cell = Math.max(size.length() / cells, 1e-4);
   const n = pos.count, rep = new Int32Array(n), map = new Map(), keep = [];
@@ -25,7 +27,7 @@ export function simplified(geo, cells = 16) {
     const a = rep[ix ? ix.getX(t * 3) : t * 3], b = rep[ix ? ix.getX(t * 3 + 1) : t * 3 + 1], c = rep[ix ? ix.getX(t * 3 + 2) : t * 3 + 2];
     if (a !== b && b !== c && a !== c) tris.push(a, b, c);
   }
-  if (tris.length / 3 > tc * 0.7) { cache.set(geo, geo); return geo; }   // mało zysku — zostaje jak była
+  if (tris.length / 3 > tc * 0.7) { per.set(cells, geo); return geo; }   // mało zysku — zostaje jak była
   const out = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(geo.attributes)) {
     const s = a.itemSize, arr = new Float32Array(keep.length * s);
@@ -34,6 +36,6 @@ export function simplified(geo, cells = 16) {
   }
   out.setIndex(keep.length > 65535 ? new THREE.Uint32BufferAttribute(tris, 1) : new THREE.Uint16BufferAttribute(tris, 1));
   out.computeBoundingSphere(); out.computeBoundingBox();
-  cache.set(geo, out);
+  per.set(cells, out);
   return out;
 }

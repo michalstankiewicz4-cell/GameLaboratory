@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.168.0 · Transformator 1.4.0 · edytor 0.79.0 — 2026-12-07 (hitboxy w danych modelu, LOD dla RoadKit)
+
+- **Transformator uogólniony**: część ogólna wydzielona do `js/models/shared/transform.js` (hitboxy z części w kratce,
+  w układzie ruchomej części; szukanie i promień na hitboxach; sklejanie po materiale; uszkodzenia w shaderze; kopia
+  daleka). Okręty zostają przy swoich przedziałach kadłuba i działach (`js/models/ships-sea/transform.js`) — ORP
+  Błyskawica wychodzi identycznie (458 hitboxów, te same poziomy). Nowy Transformator RoadKit
+  (`js/models/road/transform.js`); laboratorium Transformatora ma na pasku wybór modelu: Błyskawica albo pojazd RoadKit
+  (LOD0 i LOD1, bryły zderzeń, strefy trafień z części, test kolumny pojazdów od 15 do 600 m).
+- **Bryły zderzeń jako dane modelu** (`js/models/shared/colliders.js`, format zderzaczy złomowiska + `part`, `where`,
+  `name`): śmieciarka ma listę `COLLIDERS` (skrzynia, klapa, płyta, kabina, podłużnice, zbiorniki, belka, koła — każda
+  w układzie swojej części), wywrotka (`land/tipper.js`) tylko ją czyta — liczb w fizyce już nie ma. Wysyp bez zmian
+  (38 z 40 przedmiotów ze skarpy).
+- **LOD pojazdów RoadKit w scenie**: kopia daleka z modelu bliskiego (prefabrykat `far`): bez kawałków poniżej 25 cm,
+  geometria uproszczona w kratce 6 cm, materiały wspólne (lampy, koguty, lakier), co klatkę przejmuje ustawienie części
+  (jazda, wywrót, klapa, koła, siłowniki) — więc działa też, gdy pojazdem rusza zachowanie. Śmieciarka: 52 tys. → 15,6 tys.
+  trójkątów; Polonez 48 → 10 tys., Abrams 72 → 20 tys., Urbino 81 → 18 tys.
+- Upraszczanie geometrii (`js/render/simplify.js`): pamięć podręczna osobno dla każdej gęstości kratki.
+
 ## Program 0.167.2 · pojazdy (ląd) 1.27.1 · edytor 0.78.1 — 2026-12-07 (biblioteka w panelu Skrypty)
 
 - Panel Skrypty: biblioteka oddzielona od skryptów obiektu (przerywana linia, nagłówek „Biblioteka — wszystkie skrypty

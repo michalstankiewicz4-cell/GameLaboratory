@@ -22,7 +22,8 @@
 //     zawieszenie) — ciężar ładunku dociska resory, zsypujący się ładunek odciąża tył.
 //
 // createTipper(kit, { x, z, yaw, ground, scene, items }) → t
-//   kit — zbudowany model (RoadKit buildVehicle('garbage')): group, sprung, box (skrzynia), gate, wheels, pose, lights, layout
+//   kit — zbudowany model (RoadKit buildVehicle('garbage')): group, sprung, box (skrzynia), gate, wheels, pose, lights, layout,
+//     colliders (bryły zderzeń przy częściach — dane modelu)
 //   ground: { height(x, z), water?(x, z) } — grunt (bez: płasko); items — wspólny świat przedmiotów (bez: własny)
 //   t.step(dt, c)  c: { throttle −1…1, steer −1…1 (dodatni w lewo), brake 0…1, tip −1…1 (wywrót: + podnoś), gate −1…1 (+ otwieraj),
 //      eject −1…1 (płyta: + do tyłu) }
@@ -36,6 +37,7 @@ import { createItems, obbFrom, newObb } from './items.js';
 import { plain, put } from '../../scene/save.js';
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 import { PHYSICS } from '../../scripts/registry.js';   // wpisy fizyki w panelu Skrypty
+import { resolveColliders } from '../../models/shared/colliders.js';   // bryły zderzeń z danych modelu
 
 export const ENVIRONMENTS = ['land'];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -173,34 +175,16 @@ export function createTipper(kit, { x = 0, z = 0, yaw = 0, ground = null, scene 
   }
 
   // ---------- bryły pojazdu w świecie przedmiotów ----------
-  const BW = LY.body.halfWidth, BH = LY.body.height, BL = LY.body.length, T = LY.body.wall, th = 0.08;
-  const fl = 0.07 + T;   // wierzch podłogi
-  const BOXES = [
-    // skrzynia (układ skrzyni: zawias w początku, z do przodu): podłoga, burty, dach, ściana czołowa
-    { o: () => box.matrixWorld, c: [0, fl - th, BL / 2], h: [BW, th, BL / 2], body: true },
-    { o: () => box.matrixWorld, c: [BW - T + th, BH / 2, BL / 2], h: [th, BH / 2, BL / 2], body: true },
-    { o: () => box.matrixWorld, c: [-(BW - T + th), BH / 2, BL / 2], h: [th, BH / 2, BL / 2], body: true },
-    { o: () => box.matrixWorld, c: [0, BH - T + th, BL / 2], h: [BW, th, BL / 2], body: true },
-    { o: () => box.matrixWorld, c: [0, BH / 2, BL - T + th], h: [BW, BH / 2, th], body: true },
-    // klapa (układ klapy: zawias u góry tyłu skrzyni) według zarysu: górna część i zasobnik
-    { o: () => gateG.matrixWorld, c: [0, -0.74, -0.62], h: [BW + 0.02, 0.71, 0.62], body: true },
-    { o: () => gateG.matrixWorld, c: [0, -1.9, -0.76], h: [BW + 0.02, 0.46, 0.76], body: true },
-    // płyta wypychająca (układ płyty: tarcza w z = 0, żebra za nią)
-    { o: () => kit.ejector.matrixWorld, c: [0, (fl + BH - T) / 2, 0.05], h: [BW - T - 0.03, (BH - T - fl) / 2 - 0.02, 0.1], body: true, plate: true },
-    // podwozie: kabina, dwie podłużnice (do zawiasu), zbiornik i skrzynka akumulatorów, belka tylna, koła
-    { o: () => model.matrixWorld, c: [0, 2.0, 2.8], h: [1.28, 1.1, 1.04] },
-    { o: () => model.matrixWorld, c: [0.43, 0.93, -0.6], h: [0.04, 0.15, 4.15] },
-    { o: () => model.matrixWorld, c: [-0.43, 0.93, -0.6], h: [0.04, 0.15, 4.15] },
-    { o: () => model.matrixWorld, c: [0.86, 0.72, 1.05], h: [0.3, 0.3, 0.8] },
-    { o: () => model.matrixWorld, c: [-0.86, 0.66, 1.0], h: [0.28, 0.24, 0.95] },
-    { o: () => model.matrixWorld, c: [0, 0.55, -5.1], h: [1.18, 0.07, 0.06] },
-    ...kit.wheels.map((w) => ({ o: () => model.matrixWorld, c: [w.x, LY.wheelRadius, w.z], h: [w.steer ? 0.2 : 0.32, LY.wheelRadius * 0.92, LY.wheelRadius * 0.92], wheel: w })),
-  ].map((b) => ({ ...b, box: newObb() }));
+  // z danych modelu (kit.colliders — js/models/road/trucks/garbage.js): każda w układzie swojej części; bryły skrzyni,
+  // klapy i płyty dają moment wokół zawiasu (obciążenie siłownika), płyta — nacisk na ładunek
+  const BW = LY.body.halfWidth, BH = LY.body.height, BL = LY.body.length, T = LY.body.wall, fl = 0.07 + T;   // wnętrze skrzyni (ładunek)
+  const under = (o, top) => { for (; o; o = o.parent) if (o === top) return true; return false; };
+  const BOXES = resolveColliders(model, kit.colliders).map((c) => ({ name: c.name, frame: c.object, c: c.at, h: c.half, rot: c.rot, body: under(c.object, box), plate: c.object === kit.ejector, box: newObb() }));
   const prevC = new THREE.Vector3();
   function updateBoxes(h) {
+    for (const w of kit.wheels) w.group.updateWorldMatrix(false, false);   // koła (skok, skręt) — po wheelPose
     for (const b of BOXES) {
-      const c = b.wheel ? [b.c[0], b.wheel.group.position.y, b.c[2]] : b.c;
-      prevC.copy(b.box.c); obbFrom(b.o(), c, b.h, null, b.box);
+      prevC.copy(b.box.c); obbFrom(b.frame.matrixWorld, b.c, b.h, b.rot, b.box);
       if (b.seen) b.box.v.copy(b.box.c).sub(prevC).divideScalar(h); else { b.box.v.set(0, 0, 0); b.seen = true; }
       if (b.box.v.lengthSq() < 1e-4) b.box.v.set(0, 0, 0);   // drgania resorów na postoju (< 1 cm/s) nie budzą ładunku
     }

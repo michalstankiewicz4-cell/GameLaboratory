@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.79.0 — 2026-12-07
+
+### Nowe
+- Pojazdy RoadKit w scenie mają wersję daleką (kopia modelu bez drobiazgów, uproszczona), która powtarza ruch części —
+  także w trakcie gry (jazda, wywrót śmieciarki). Scena wysypiska: pięć śmieciarek z daleka to ok. 1/3 trójkątów.
+
 ## 0.78.1 — 2026-12-07
 
 ### Poprawki

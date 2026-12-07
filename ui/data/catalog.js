@@ -1091,11 +1091,11 @@ window.GameLabCatalog =
       "name": "Transformer",
       "namePl": "Transformator",
       "doc": "docs/labs/transform.md",
-      "desc": "A lab ship made game-ready: levels of detail, hitboxes, shader damage, fleet performance test.",
-      "descPl": "Statek z laboratorium przygotowany do gry: poziomy szczegółów, hitboxy, uszkodzenia w shaderze, test wydajności floty.",
+      "desc": "A lab model made game-ready: levels of detail, hitboxes, fleet performance test — ORP Błyskawica with shader damage, RoadKit vehicles with a far version that follows the moving parts and the collision boxes from the model data.",
+      "descPl": "Model z laboratorium przygotowany do gry: poziomy szczegółów, hitboxy, test wydajności — ORP Błyskawica z uszkodzeniami w shaderze, pojazdy RoadKit z wersją daleką, która powtarza ruch części, i bryłami zderzeń z danych modelu.",
       "kind": "tool",
       "kit": "transform",
-      "phrases": ["narzędzie", "LOD", "hitboxy", "wydajność"],
+      "phrases": ["narzędzie", "LOD", "hitboxy", "wydajność", "bryły zderzeń"],
       "art": {
         "img": "assets/labs/transform.jpg"
       }
@@ -1191,6 +1191,7 @@ window.GameLabCatalog =
     "gwiazdy": "stars",
     "gąsienice": "tracks",
     "hitboxy": "hitboxes",
+    "bryły zderzeń": "collision boxes",
     "interfejs": "interface",
     "kamera": "camera",
     "kilwater": "wake",

@@ -8,7 +8,9 @@
 // Początek grupy: ziemia w połowie między osią przednią a środkiem tandemu; +Z przód, +X lewa strona (kierowca).
 // Części do ruchu: 'skrzynia' (zawias), w niej 'klapa' (zawias) i 'płyta wypychająca' (przesuw — dopycha resztę ładunku);
 // ruch, siłowniki, koła z resorami, lampy i koguty robią skrypty (js/scripts/, lista SCRIPTS niżej; kanały kit.scripts:
-// tip, gate, eject, speed, steer, lights, brake, busy, work) — model to kształt, części i dane.
+// tip, gate, eject, speed, steer, lights, brake, busy, work) — model to kształt, części i dane. Bryły zderzeń (lista
+// COLLIDERS niżej, format js/models/shared/colliders.js) są danymi modelu: czyta je fizyka (js/behaviors/land/tipper.js),
+// pokazuje Transformator (labs/transform.html).
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude, wheel, capFan } from '../geom.js';
 import { roadMaterials, sidewallMap, textMap, noiseMap, decal, grilleMap } from '../materials.js';
@@ -65,6 +67,32 @@ export const SCRIPTS = [
   { id: 'eject-ram', script: 'piston', strut: 'ejector ram', from: ['skrzynia', [0, 1.1, BL - T - 0.02]], to: ['płyta wypychająca', [0, 1.1, 0.14]], closed: 0.75 },
   { id: 'lamps', script: 'lamps', head: 'headlamp', tail: 'tail', reverse: 'reverse', beam: 'headlight beam', work: 'work light' },
   { id: 'beacons', script: 'beacon', material: 'beacon', when: ['busy', 'reversing'] },
+];
+
+// bryły zderzeń (świat przedmiotów, land/items.js): każda w układzie swojej części — jedzie z nią przy wywrocie i skręcie
+const FL = 0.07 + T, TH = 0.08;   // wierzch podłogi skrzyni; grubość bryły ściany (ściana modelu ma 6 cm — bryła grubsza, żeby nic nie przeszło)
+export const COLLIDERS = [
+  // skrzynia (układ skrzyni: zawias w początku, z do przodu): podłoga, burty, dach, ściana czołowa
+  { name: 'body floor', part: 'skrzynia', kind: 'box', at: [0, FL - TH, BL / 2], half: [BW, TH, BL / 2] },
+  { name: 'body side L', part: 'skrzynia', kind: 'box', at: [BW - T + TH, BH / 2, BL / 2], half: [TH, BH / 2, BL / 2] },
+  { name: 'body side R', part: 'skrzynia', kind: 'box', at: [-(BW - T + TH), BH / 2, BL / 2], half: [TH, BH / 2, BL / 2] },
+  { name: 'body roof', part: 'skrzynia', kind: 'box', at: [0, BH - T + TH, BL / 2], half: [BW, TH, BL / 2] },
+  { name: 'body front wall', part: 'skrzynia', kind: 'box', at: [0, BH / 2, BL - T + TH], half: [BW, BH / 2, TH] },
+  // klapa (układ klapy: zawias u góry tyłu skrzyni) według zarysu GATE_PROF: górna część i zasobnik
+  { name: 'tailgate upper', part: 'klapa', kind: 'box', at: [0, -0.74, -0.62], half: [BW + 0.02, 0.71, 0.62] },
+  { name: 'tailgate hopper', part: 'klapa', kind: 'box', at: [0, -1.9, -0.76], half: [BW + 0.02, 0.46, 0.76] },
+  // płyta wypychająca (układ płyty: tarcza w z = 0, żebra za nią)
+  { name: 'ejector plate', part: 'płyta wypychająca', kind: 'box', at: [0, (FL + BH - T) / 2, 0.05], half: [BW - T - 0.03, (BH - T - FL) / 2 - 0.02, 0.1] },
+  // podwozie: kabina, dwie podłużnice (do zawiasu), zbiornik paliwa, skrzynka akumulatorów z butlami, belka przeciwwjazdowa
+  { name: 'cab', part: 'nadwozie', kind: 'box', at: [0, 2.0, 2.8], half: [1.28, 1.1, 1.04] },
+  { name: 'frame rail L', part: 'nadwozie', kind: 'box', at: [0.43, 0.93, -0.6], half: [0.04, 0.15, 4.15] },
+  { name: 'frame rail R', part: 'nadwozie', kind: 'box', at: [-0.43, 0.93, -0.6], half: [0.04, 0.15, 4.15] },
+  { name: 'fuel tank', part: 'nadwozie', kind: 'box', at: [0.86, 0.72, 1.05], half: [0.3, 0.3, 0.8] },
+  { name: 'battery box', part: 'nadwozie', kind: 'box', at: [-0.86, 0.66, 1.0], half: [0.28, 0.24, 0.95] },
+  { name: 'rear underrun bar', part: 'nadwozie', kind: 'box', at: [0, 0.55, -5.1], half: [1.18, 0.07, 0.06] },
+  // koła (układ koła: oś w początku; skręca z kołem): przednie pojedyncze, tylne bliźniacze
+  { name: 'front wheel', part: 'koło', where: { steer: true }, kind: 'box', at: [0, 0, 0], half: [0.2, WR * 0.92, WR * 0.92] },
+  { name: 'rear twin wheel', part: 'koło', where: { steer: false }, kind: 'box', at: [0, 0, 0], half: [0.32, WR * 0.92, WR * 0.92] },
 ];
 
 export function build({ paint = info.paints[0][1] } = {}) {
@@ -248,7 +276,7 @@ export function build({ paint = info.paints[0][1] } = {}) {
   // ---------- koła ----------
   const wheels = [];
   const mkWheel = (x, z, dual, steer) => {
-    const g = new THREE.Group(); g.name = 'koło'; g.userData.part = true; g.position.set(x, WR, z); group.add(g);
+    const g = new THREE.Group(); g.name = 'koło'; g.userData.part = true; g.userData.steer = steer; g.position.set(x, WR, z); group.add(g);
     const spin = new THREE.Group(); g.add(spin);
     const offs = dual ? [Math.sign(x) * 0.16, -Math.sign(x) * 0.16] : [0];
     for (const o of offs) { const w = wheel(M, { R: WR, W: dual ? 0.315 : 0.385, rim: 0.29, side: Math.sign(x), hub: 'none' }); w.group.position.x = o; spin.add(w.group); }
@@ -285,7 +313,7 @@ export function build({ paint = info.paints[0][1] } = {}) {
   group.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); });
   return withSound({
     def: info, group, body: sprung, sprung, box: body, gate, wheels, ejector: ej, parts: { body: sprung, box: body, gate, ejector: ej, wheels: wheels.map((w) => w.group) },
-    materials: M, update, layout: LAYOUT, scripts: S,
+    materials: M, update, layout: LAYOUT, scripts: S, colliders: COLLIDERS,
     // zgodność: ustaw kąty i przesuw części (tylko przeguby — bez siłowników i świateł)
     pose(v) { S.set(v); S.update(0, { joints: true }); },
     // przestrzeń ładunkowa (wnętrze skrzyni w układzie grupy, skrzynia na ramie) — lekarz sceny nie zgłasza ładunku jako zderzenia

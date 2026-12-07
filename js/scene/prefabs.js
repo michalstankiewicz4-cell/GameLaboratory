@@ -10,6 +10,8 @@
 import '../core/three-window.js';                         // TrainKit czyta window.THREE przy załadowaniu
 import { SHIPS, buildShip } from '../models/ships-sea/index.js';
 import { VEHICLE_IDS, vehicleInfo, buildVehicle as buildRoad } from '../models/road/roadkit.js';
+import { ROAD_FAR } from '../models/road/transform.js';   // kopia daleka pojazdów (Transformator)
+import { farCopy } from '../models/shared/transform.js';
 import { TRAM_IDS, tramInfo, buildTram } from '../models/train/trams/tramkit.js';
 import { AIRCRAFT_IDS, aircraftInfo, buildAircraft } from '../models/air/airkit.js';
 import { WEAPON_IDS, weaponInfo, buildWeapon } from '../models/weapons/weaponkit.js';
@@ -73,14 +75,16 @@ const P = [];
 // extra: needs ('space' — kity ze Space), shoots (strzela: efekt strzału w polu „shot” obiektu), assetKind (rodzaj zasobu, który obiekt może wskazać polem „asset”; build({ asset })),
 //   lod (model ma wersję daleką: build({ detail: 0,5 }) — mniej odcinków, LOD 1 kitu; świat przełącza z odległości),
 //   lodMin (najmniejsza odległość przełączania [m], domyślnie 40), instanced (obiekty to kopie jednego modelu ze wspólną
-//   geometrią — świat rysuje je instancjami, js/engine/instancing.js)
+//   geometrią — świat rysuje je instancjami, js/engine/instancing.js),
+//   far (kopia daleka zrobiona z modelu bliskiego: far(root) → { root, follow() } — co klatkę przejmuje ustawienie jego
+//   części, więc działa też, gdy zachowanie rusza modelem: pojazdy RoadKit, js/models/road/transform.js)
 const add = (id, label, family, surface, lab, build, extra) => P.push({ id, label, family, surface, lab, build, ...extra });
 const det = (o) => (o && o.detail) || 1;   // szczegółowość: 1 — blisko, 0,5 — wersja daleka (LOD)
 const LOD = { lod: true };
 const g = (v) => ({ root: v.group, kit: v, dispose: v.dispose ? () => v.dispose() : null });   // kit: to, co zwrócił kit (dane do zachowań)
 
 Object.keys(SHIPS).forEach((id) => add('sea/' + id, SHIPS[id].info.name, 'sea', 'sea', 'labs/vehicles-water.html?ship=' + id, (o) => g(buildShip(id, { detail: det(o) })), LOD));
-VEHICLE_IDS.forEach((id) => add('road/' + id, vehicleInfo(id).name, 'road', 'land', 'labs/vehicles-land.html', () => g(buildRoad(id, {}))));
+VEHICLE_IDS.forEach((id) => add('road/' + id, vehicleInfo(id).name, 'road', 'land', 'labs/vehicles-land.html', () => g(buildRoad(id, {})), { lod: true, far: (root) => farCopy(root, ROAD_FAR) }));
 TRAM_IDS.forEach((id) => add('tram/' + id, tramInfo(id).name, 'rail', 'land', 'labs/vehicles-land.html', () => g(buildTram(id, {}))));
 DEFAULT_TRAIN.forEach((c) => add('train/' + c.body, BODIES[c.body].name, 'rail', 'land', 'labs/vehicles-land.html', () => ({ root: buildRail(c.body, { ...c, lights: false }), dispose: null })));
 AIRCRAFT_IDS.forEach((id) => add('air/' + id, aircraftInfo(id).name, 'air', 'air', 'labs/vehicles-land.html', () => g(buildAircraft(id, {}))));

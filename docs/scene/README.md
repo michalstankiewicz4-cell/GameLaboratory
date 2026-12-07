@@ -84,7 +84,9 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
   z odległości (próg z wielkości modelu × jakość silnika, [`../guides/rendering.md`](../guides/rendering.md), „Poziom
   jakości silnika”). Mają ją okręty, budowle, rośliny, statki kosmiczne, roboty morskie, łaziki, moduły bazy, ciała
   niebieskie, ludzie i stwory, złomowisko. `lodMin` — najmniejsza odległość przełączania [m] (domyślnie 40; przedmioty
-  złomowiska — 14 m, jak w grze Złomowisko). `instanced: true` — obiekty prefabrykatu są kopiami jednego modelu ze wspólną
+  złomowiska — 14 m, jak w grze Złomowisko). `far(root) → { root, follow() }` — wersja daleka zrobiona z modelu bliskiego
+  zamiast `build({ detail })` (pojazdy RoadKit: `farCopy` z `js/models/shared/transform.js`): materiały wspólne, co klatkę
+  przejmuje ustawienie części modelu, więc przełącza się też model, którym rusza zachowanie. `instanced: true` — obiekty prefabrykatu są kopiami jednego modelu ze wspólną
   geometrią i materiałami (prefabrykat buduje model raz na poziom szczegółów, `dispose` — brak), a świat rysuje każdą
   parę (geometria, materiał) wszystkich obiektów jednym `InstancedMesh` (`js/engine/instancing.js`): siatki obiektu
   zostają w drzewie, ukryte — zachowania, wskazywanie myszą i obrysy działają jak zwykle, a siatka z innym materiałem

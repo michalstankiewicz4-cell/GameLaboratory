@@ -12,6 +12,8 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { KIT } from './geom.js';
 import { SHIPS } from './index.js';
 import { loftHull, sideAt } from './hull.js';
+// część ogólna (kratka hitboxów, sklejanie, uszkodzenia w shaderze) — wspólna z innymi rodzinami: js/models/shared/transform.js
+import { inTree, thinPiece, gridHitboxes, finishHitboxes, hitFinder as finder, raycastBoxes, mergeByMaterial, boxGeo, damageSystem, patchMaterial } from '../shared/transform.js';
 
 export const LOD_SPECS = [
   { name: 'LOD0', detail: 1, minSize: 0, dropThin: false, proxy: false, distance: 0 },
@@ -27,14 +29,7 @@ const KIND_OF_PART = { superstructure: 'superstructure', funnel: 'funnel', masts
 const HP_PER_M3 = { hull: 60, superstructure: 25, funnel: 20, mast: 40, platform: 30, fitting: 20, mount: 90, gun: 120 };
 
 const box3 = () => new THREE.Box3();
-const inTree = (o, root) => { for (; o; o = o.parent) if (o === root) return true; return false; };
 const topPart = (o, root) => { let p = o; while (p.parent && p.parent !== root) p = p.parent; return p.parent === root ? p.name : ''; };
-function thinPiece(mesh) {
-  const g = mesh.geometry, p = g.parameters;
-  if (g.type === 'CylinderGeometry' && p && Math.max(p.radiusTop, p.radiusBottom) < 0.09) return true;
-  g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()).toArray().sort((a, b) => a - b);
-  return s[1] < 0.12;
-}
 
 /* ---------------- hitboxes ---------------- */
 function hullCells(lines, step = 4) {
@@ -77,142 +72,20 @@ function makeHitboxes(b) {
     });
   });
   // superstructure, funnel, masts, platforms, fittings: the pieces clipped into a 3 m grid, one box per part and cell
-  const CELL = new THREE.Vector3(3, 2.5, 3), cells = new Map();
   const mountGroups = b.mounts.map((m) => m.group);
-  root.traverse((o) => {
-    if (!o.isMesh || mountGroups.some((g) => inTree(o, g))) return;
-    const part = topPart(o, root), kind = KIND_OF_PART[part] || 'fitting';
-    if (kind === 'hull' || o.name === 'ensign' || o.name === 'sternName' || o.userData.decal || thinPiece(o)) return;
-    const pb = box3().setFromObject(o);
-    if (pb.isEmpty()) return;
-    const i0 = Math.floor(pb.min.x / CELL.x), i1 = Math.floor(pb.max.x / CELL.x), j0 = Math.floor(pb.min.y / CELL.y), j1 = Math.floor(pb.max.y / CELL.y), k0 = Math.floor(pb.min.z / CELL.z), k1 = Math.floor(pb.max.z / CELL.z);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (let k = k0; k <= k1; k++) {
-      const cb = new THREE.Box3(new THREE.Vector3(i * CELL.x, j * CELL.y, k * CELL.z), new THREE.Vector3((i + 1) * CELL.x, (j + 1) * CELL.y, (k + 1) * CELL.z)).intersect(pb.clone());
-      if (cb.isEmpty() || cb.getSize(new THREE.Vector3()).toArray().some((v) => v < 0.02)) continue;
-      const key = `${kind}|${i}|${j}|${k}`;
-      const c = cells.get(key); if (c) c.box.union(cb); else cells.set(key, { kind, part, node: 'ship', box: cb });
-    }
-  });
-  for (const c of cells.values()) boxes.push(c);
-  // ids, size, hit points, neighbours
-  boxes.forEach((h, i) => {
-    h.id = i; const s = h.box.getSize(new THREE.Vector3()); h.volume = s.x * s.y * s.z;
-    h.hp = Math.round(Math.max(20, h.volume * HP_PER_M3[h.kind]));
-    h.removable = REMOVABLE.has(h.kind);
-  });
-  const grow = boxes.map((h) => h.box.clone().expandByScalar(0.3));
-  boxes.forEach((h) => { h.neighbours = []; });
-  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-    if (boxes[i].node !== boxes[j].node && boxes[i].kind !== 'mount' && boxes[j].kind !== 'mount') continue;
-    if (grow[i].intersectsBox(grow[j])) { boxes[i].neighbours.push(j); boxes[j].neighbours.push(i); }
-  }
+  boxes.push(...gridHitboxes(root, {
+    cell: new THREE.Vector3(3, 2.5, 3),
+    frameOf: (o) => (mountGroups.some((g) => inTree(o, g)) ? null : root),
+    kindOf: (o) => { const kind = KIND_OF_PART[topPart(o, root)] || 'fitting'; return kind === 'hull' || o.name === 'ensign' || o.name === 'sternName' || o.userData.decal || thinPiece(o) ? null : kind; },
+    partOf: (o) => topPart(o, root),
+  }).map(({ frame, ...h }) => h));
+  // ids, size, hit points, neighbours (across nodes only through mounts)
+  finishHitboxes(boxes, { hpPerM3: HP_PER_M3, removable: REMOVABLE, linked: (x, y) => x.node === y.node || x.kind === 'mount' || y.kind === 'mount' });
   return boxes;
 }
 
-/* ---------------- merging ---------------- */
-// Finds the hitbox of a ship-space point: the smallest box (of the preferred kinds) containing it, else the nearest.
-function hitFinder(boxes) {
-  const ship = boxes.filter((h) => h.node === 'ship');
-  const tmp = new THREE.Vector3();
-  return (p, prefer) => {
-    let best = -1, bv = Infinity, near = -1, nd = Infinity;
-    for (const h of ship) {
-      if (prefer && !prefer(h)) continue;
-      if (h.box.containsPoint(p)) { if (h.volume < bv) { bv = h.volume; best = h.id; } }
-      else if (best < 0) { const d = h.box.distanceToPoint(p); if (d < nd) { nd = d; near = h.id; } }
-    }
-    return best >= 0 ? best : near >= 0 ? near : (prefer ? hitFinder(boxes)(p) : 0);
-  };
-}
-
-// Merges a list of { mesh, toSpace (Matrix4), hit (fn(vertex in ship space) → id) | id } by material.
-function mergeByMaterial(items, matOf) {
-  const bins = new Map();
-  for (const it of items) { const m = matOf(it.mesh); if (!bins.has(m)) bins.set(m, []); bins.get(m).push(it); }
-  const meshes = [];
-  const v = new THREE.Vector3(), ws = new THREE.Vector3(), nm = new THREE.Matrix3();
-  for (const [mat, list] of bins) {
-    let n = 0;
-    const geos = list.map((it) => { const g = it.geo.index ? it.geo.toNonIndexed() : it.geo; n += g.attributes.position.count; return g; });
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), hit = new Float32Array(n);
-    let o = 0;
-    list.forEach((it, li) => {
-      const g = geos[li], P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
-      nm.getNormalMatrix(it.toSpace);
-      for (let k = 0; k < P.count; k++, o++) {
-        v.fromBufferAttribute(P, k); ws.copy(v).applyMatrix4(it.toShip);
-        v.applyMatrix4(it.toSpace); pos[o * 3] = v.x; pos[o * 3 + 1] = v.y; pos[o * 3 + 2] = v.z;
-        if (N) { v.fromBufferAttribute(N, k).applyMatrix3(nm).normalize(); nor[o * 3] = v.x; nor[o * 3 + 1] = v.y; nor[o * 3 + 2] = v.z; }
-        if (U) { uv[o * 2] = U.getX(k); uv[o * 2 + 1] = U.getY(k); }
-        hit[o] = typeof it.hit === 'number' ? it.hit : it.hit(ws);
-      }
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aHit', new THREE.BufferAttribute(hit, 1));
-    g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true;
-    mesh.name = (mat.name || 'mat') + ' ×' + list.length;
-    meshes.push(mesh);
-  }
-  return meshes;
-}
-
-function boxGeo(geo) {
-  geo.computeBoundingBox();
-  const bb = geo.boundingBox, s = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-  return new THREE.BoxGeometry(Math.max(s.x, 0.05), Math.max(s.y, 0.05), Math.max(s.z, 0.05)).translate(c.x, c.y, c.z);
-}
-
-/* ---------------- damage ---------------- */
-// One texel per hitbox (row 0: damage, half height; row 1: centre, kind 0 hull / 1 removable / 2 mount / 3 inert)
-// plus a last inert one for rigging and rails, which only follow the ship.
-function damageSystem(boxes) {
-  const N = boxes.length + 1, data = new Float32Array(N * 2 * 4);
-  data.set([0, 0, 0, 3], (N + N - 1) * 4);
-  boxes.forEach((h, i) => {
-    const c = h.box.getCenter(new THREE.Vector3()), s = h.box.getSize(new THREE.Vector3());
-    const kind = h.kind === 'hull' ? 0 : h.removable ? 1 : 2;
-    data.set([0, s.y / 2, 0, 0], i * 4); data.set([c.x, c.y, c.z, kind], (N + i) * 4);
-  });
-  const tex = new THREE.DataTexture(data, N, 2, THREE.RGBAFormat, THREE.FloatType);
-  tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
-  const uniforms = { tDamage: { value: tex }, uDamageN: { value: N }, uDamageT: { value: 0 } };
-  const level = new Float32Array(N);
-  return {
-    tex, uniforms, level,
-    set(i, d) { level[i] = Math.max(0, Math.min(1, d)); data[i * 4] = level[i]; tex.needsUpdate = true; },
-    add(i, d) { this.set(i, level[i] + d); },
-    reset() { level.fill(0); for (let i = 0; i < N; i++) data[i * 4] = 0; tex.needsUpdate = true; },
-  };
-}
-const patched = new WeakSet();
-function patchMaterial(mat, uniforms) {
-  if (patched.has(mat)) return; patched.add(mat);
-  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
-  mat.onBeforeCompile = (sh, r) => {
-    if (prev) prev(sh, r);
-    Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = 'attribute float aHit;\nuniform sampler2D tDamage; uniform float uDamageN, uDamageT;\nvarying float vDmg, vFire;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float hu = (aHit + 0.5) / uDamageN;
-      vec4 dm = texture2D(tDamage, vec2(hu, 0.25)), cen = texture2D(tDamage, vec2(hu, 0.75));
-      float dmg = dm.r; vDmg = dmg;
-      float jit = fract(sin(float(gl_VertexID) * 12.9898 + aHit * 7.31) * 43758.5453);
-      vFire = (cen.w > 0.5 && cen.w < 1.5) ? smoothstep(0.8, 1.0, dmg) * step(0.55, jit) : 0.0;   // embers in wrecked superstructure only
-      if (cen.w < 0.5) transformed -= normal * dmg * dmg * (0.25 + 0.45 * jit);                          // hull: dented plating
-      else if (cen.w < 1.5) {                                                                                  // superstructure: buckles, then collapses
-        float c = smoothstep(0.45, 1.0, dmg); vec3 rel = transformed - cen.xyz;
-        vec3 down = cen.xyz + vec3(rel.x * (1.0 + 0.25 * c) + (jit - 0.5) * 0.6 * c, rel.y * (1.0 - 0.8 * c) - dm.g * 0.75 * c, rel.z * (1.0 + 0.15 * c));
-        transformed = mix(transformed, down, c) + normal * (jit - 0.5) * 0.25 * smoothstep(0.2, 0.6, dmg);
-      }`);
-    sh.fragmentShader = 'uniform float uDamageT;\nvarying float vDmg, vFire;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      diffuseColor.rgb *= mix(1.0, 0.13, smoothstep(0.08, 0.8, vDmg));`);
-    if (sh.fragmentShader.includes('#include <emissivemap_fragment>')) sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance += vec3(1.0, 0.3, 0.06) * vFire * vFire * (0.55 + 0.45 * sin(uDamageT * 6.0 + gl_FragCoord.x * 0.07 + gl_FragCoord.y * 0.05)) * 0.6;`);
-  };
-  mat.customProgramCacheKey = () => 'dmg|' + prevKey();
-  mat.needsUpdate = true;
-}
+// the hitbox of a ship-space point (boxes in ship space only)
+const hitFinder = (boxes) => finder(boxes.filter((h) => h.node === 'ship'));
 
 /* ---------------- the transformer ---------------- */
 export function transformShip(id, opt = {}) {
@@ -304,22 +177,8 @@ export function transformShip(id, opt = {}) {
   let lt = 0, lc = 0; lab.group.traverse((o) => { if (o.isMesh) { lc++; lt += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
 
   // hit test against the current pose: boxes live in ship space or in a gun's space (level 0 nodes stand for all)
-  const ray = new THREE.Ray(), hitP = new THREE.Vector3(), inv = new THREE.Matrix4();
-  function nodeOf(h) { if (h.node === 'ship') return lod; const [, i, j] = h.node.split(':').map(Number); return mountsAll[i].guns[0][j]; }
-  function raycast(worldRay) {
-    let best = null;
-    lod.updateMatrixWorld(true);
-    for (const h of boxes) {
-      let node = nodeOf(h), box = h.box;
-      if (h.kind === 'mount') node = lod;
-      inv.copy(node.matrixWorld).invert(); ray.copy(worldRay).applyMatrix4(inv);
-      if (ray.intersectBox(box, hitP)) {
-        const p = hitP.clone().applyMatrix4(node.matrixWorld), d = p.distanceTo(worldRay.origin);
-        if (!best || d < best.distance - 1e-4 || (Math.abs(d - best.distance) < 0.3 && h.volume < best.box.volume)) best = { box: h, point: p, distance: d };
-      }
-    }
-    return best;
-  }
+  function nodeOf(h) { if (h.node === 'ship' || h.kind === 'mount') return lod; const [, i, j] = h.node.split(':').map(Number); return mountsAll[i].guns[0][j]; }
+  function raycast(worldRay) { lod.updateMatrixWorld(true); return raycastBoxes(boxes, worldRay, (h) => nodeOf(h).matrixWorld); }
   function aim(i, yaw, elev) {
     const m = mountsAll[i]; if (!m) return;
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);

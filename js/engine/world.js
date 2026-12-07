@@ -76,7 +76,7 @@ export function createWorld(container, store, onWarn) {
     const cargo = b.kit && Array.isArray(b.kit.cargo) ? b.kit.cargo.map((c) => ({ min: c.at.map((v, k) => v - c.half[k]), max: c.at.map((v, k) => v + c.half[k]) })) : null;   // przestrzeń ładunkowa (skrzynia) — lekarz sceny
     g.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
     built.set(o.id, { prefab: o.prefab, key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
-      near: b.root, far: null, farB: null, lod: !!p.lod, lodMin: p.lodMin || 40, inst: !!p.instanced, showFar: false,
+      near: b.root, far: null, farB: null, lod: !!p.lod, lodMin: p.lodMin || 40, inst: !!p.instanced, showFar: false, follows: typeof p.far === 'function',
       local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, parts, cargo, cost: costOf(g) });
     if (p.instanced) inst.add(b.root); else merge.add(b.root);
     root.add(g);
@@ -96,14 +96,16 @@ export function createWorld(container, store, onWarn) {
   }
   // poziom szczegółów (LOD): model z wersją daleką (prefab.lod) przełącza się z odległości od kamery — próg z wielkości
   // modelu × QUALITY.lodBias (ustawienia gracza w grze, js/render/quality.js), z zapasem (bez migotania); wersja daleka
-  // budowana przy pierwszej potrzebie (najwyżej jedna na klatkę); model, który rusza zachowanie (gra), zostaje bliski
+  // budowana przy pierwszej potrzebie (najwyżej jedna na klatkę); model, który rusza zachowanie (gra), zostaje bliski —
+  // chyba że prefabrykat robi kopię daleką z modelu (prefab.far): ona co klatkę przejmuje ustawienie jego części (follow)
   const camP = new THREE.Vector3();
   function updateLod() {
     let builds = 1; camP.copy(camera.position);
     built.forEach((r, id) => {
       if (!r.lod) return;
+      if (r.showFar && r.farB && r.farB.follow) r.farB.follow();   // kopia daleka w ustawieniu modelu (jazda, wywrót, koła)
       const T = Math.max(r.lodMin, r.size * 6) * QUALITY.lodBias, d = camP.distanceTo(r.root.position) / Math.max(1e-3, r.root.scale.x);
-      const want = !(r.driven && !r.lodFree) && (r.showFar ? d > T * 0.9 : d > T * 1.1);   // lodFree: zachowanie nie rusza części modelu
+      const want = !(r.driven && !r.lodFree && !r.follows) && (r.showFar ? d > T * 0.9 : d > T * 1.1);   // lodFree: zachowanie nie rusza części modelu
       // instancje: trzeci poziom — bardzo daleko (3 × próg) wersja daleka uproszczona (js/render/simplify.js), wspólna dla kopii
       const tiny = r.inst && want && (r.showTiny ? d > T * 2.7 : d > T * 3.3);
       if (r.far && tiny !== !!r.showTiny) {
@@ -114,7 +116,13 @@ export function createWorld(container, store, onWarn) {
       if (want && !r.far) {
         if (!builds && !r.inst) return; if (!r.inst) builds--;   // kopia wspólnego modelu (instancje) nic nie kosztuje
         const o = store.scene.objects.find((x) => x.id === id), p = o && prefab(o.prefab); if (!p) { r.lod = false; return; }
-        try { r.farB = p.build({ asset: assetData(o), detail: 0.5 }); applyMaterials(r.farB.root, r.farB.kit, o.materials); } catch { r.lod = false; return; }
+        try {
+          if (r.follows) {   // klon modelu bliskiego (materiały wspólne): bez jego sklejonych siatek — na chwilę poza sklejaniem
+            merge.remove(r.near);
+            try { const f = p.far(r.near); r.farB = { root: f.root, kit: null, tick: null, follow: f.follow }; f.follow(); } finally { merge.add(r.near); }
+          }
+          else { r.farB = p.build({ asset: assetData(o), detail: 0.5 }); applyMaterials(r.farB.root, r.farB.kit, o.materials); }
+        } catch { r.lod = false; return; }
         r.far = r.farB.root; r.far.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
         r.root.add(r.far);
         if (r.inst) inst.add(r.far); else merge.add(r.far);
@@ -320,7 +328,7 @@ export function createWorld(container, store, onWarn) {
     const at = { sunDir: stage.sunDir, sunPos, center: camera.position };   // dla ciał niebieskich: światło, kamera
     updateLod();
     // części na postoju (statki kosmiczne, ciała niebieskie); wersja daleka ma swój tick (np. światło ciała niebieskiego)
-    built.forEach((r) => { if (r.driven) return; const tk = r.showFar && r.farB ? r.farB.tick : r.tick; if (tk) tk(t, dt, at); });
+    built.forEach((r) => { if (r.driven) return; const tk = r.showFar && r.farB && !r.farB.follow ? r.farB.tick : r.tick; if (tk) tk(t, dt, at); });
     if (skyBody && skyBody.group.visible) skyBody.update(t, dt, { center: camera.position, renderer });
     const rad = (r) => (r.kit && r.kit.radius ? r.kit.radius : 50) * r.root.scale.x;
     const G = world.gameGfx || {};   // gracz może wyłączyć soczewkowanie i flarę (Opcje → Grafika)
