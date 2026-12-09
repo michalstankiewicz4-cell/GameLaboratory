@@ -2335,3 +2335,8 @@ Przejrzałem `js/render/fluid/liquid.js`, jego użycie w laboratorium mechaniki 
    - **Zapobieganie:** powiązać animowaną teksturę z jawnym właścicielem i dodać idempotentne `dispose()`, które usuwa ją z rejestru oraz zwalnia jej zasoby GPU; wywołać je przy usuwaniu/przebudowie elementu. Alternatywnie utrzymywać rejestr aktywnych tekstur przez rejestrację/wyrejestrowanie. Sprawdzić cykl tworzenie–usunięcie–tworzenie i potwierdzić, że liczba aktualizowanych tekstur wraca do stałego poziomu.
 
 W sprawdzonym module wiązek optycznych nie potwierdziłem nowego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd pipeline’u obrazu morza (2026-12-09)
+
+Przejrzałem `js/render/sea/look.js`, `materials.js` i `post.js`: tworzenie i wymianę render targetu, mapy głębi, uniformy shaderów, przełączanie presetów, podział obrazu oraz parametry renderowania. W sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
