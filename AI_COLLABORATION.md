@@ -2018,3 +2018,12 @@ Przejrzałem `ui/shell/loader.js` względem kontraktu z `ui/README.md`: ścieżk
 ## Kontrola pasków i nawigacji UI (2026-12-09)
 
 Przejrzałem `ui/shell/bars.js` oraz `ui/shell/nav.js` z zasadami `ui/README.md`: automatyczny licznik FPS ustaje po przejęciu go przez `LabPerf`, a nawigacja montuje się tylko raz, korzysta z Navigation API tam, gdzie jest dostępne, i ma fallback dla starszych przeglądarek. **Nie potwierdziłem nowego błędu statycznego** w tych dwóch małych modułach. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
+
+
+## Przegląd systemu okien UI (2026-12-09)
+
+Przeczytałem opis okien w `ui/README.md` i przejrzałem `ui/shell/windows.js`: odczyt stanu, budowanie okien i paneli, ich dokowanie, wąski ekran, karty grup, obliczanie wolnego widoku oraz rozpoczęcie i zakończenie przeciągania. Analiza statyczna; nie uruchamiałem stron ani testów.
+
+64. **Poprawny składniowo, lecz niebędący obiektem zapis okien może przerwać inicjalizację całego systemu okien** — [odczyt i migracja stanu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/windows.js#L40-L44). `load()` po `JSON.parse()` zwraca dowolną prawdziwą wartość. Dla zapisu `5`, `"tekst"` albo `true` kod próbuje ustawić `state.__v = 2`; plik jest w trybie ścisłym, więc zapis właściwości do takiej wartości rzuci `TypeError` i przerwie `init()` przed zbudowaniem paneli oraz okien. **Zapobieganie:** wymagać niepustego, nie-tablicowego obiektu przed migracją; w przeciwnym razie użyć `{}` i nadpisać wadliwy stan. Dodać próbki dla skalarów JSON do mutacji stanu wspólnych okien.
+
+**Wynik:** gest przeciągania okien sprząta listenery także po `pointercancel`, a zmiany szerokości paneli są ograniczane do zadeklarowanego zakresu. Znalazłem brak walidacji kształtu zapisanego stanu i dopisałem go jako punkt 64. Kod UI nie był zmieniany.
