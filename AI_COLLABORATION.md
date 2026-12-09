@@ -2098,3 +2098,12 @@ Przejrzałem `editor/js/core/store.js`: odczyt i normalizację sceny, zapis z op
 ## Przegląd sterowania i uchwytu edytora (2026-12-09)
 
 Przejrzałem `editor/js/world/controls.js`: orbitę kamery, uchwyt transformacji, zapis zmian do sklepu, wybór obiektów kliknięciem, kadrowanie oraz wyłączenie edycji podczas gry. Obsługa gestu anulowanego resetuje stan naciśnięcia, a zdarzenia uchwytu blokują orbitę podczas przeciągania. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd panelu Scena i Właściwości (2026-12-09)
+
+Przejrzałem `editor/js/ui/panels.js`: listę prefabrykatów, hierarchię sceny, wybór środowiska i obiektu, zasoby środowiska, zachowania, dźwięki, materiały oraz edycję parametrów.
+
+67. **Brakujący profil wyglądu kamery jest po cichu pokazywany jako „zwykły”** — [budowa listy `look`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/panels.js#L107-L110). Dla innych brakujących zasobów panel dodaje zachowaną nazwę z oznaczeniem, ale `look` ustawia selektor na pustą wartość, jeśli nazwy nie ma w `readProfiles()`. Scena nadal zachowuje poprzednią nazwę, natomiast UI sugeruje ustawienie zwykłe i nie pozwala rozpoznać, którego zasobu brakuje. **Zapobieganie:** dodać analogiczną opcję „brakujący profil” z zachowaną nazwą; nie zmieniać danych sceny przy samym renderowaniu.
+
+Pozostałe obejrzane ścieżki panelu budują treść nazw przez `textContent`/elementy DOM. Przegląd statyczny; nie uruchamiałem edytora ani testów.
