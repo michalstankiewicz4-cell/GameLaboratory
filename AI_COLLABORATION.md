@@ -2199,3 +2199,8 @@ Przejrzałem `js/engine/game-save.js` względem `docs/scene/save.md`: zbieranie 
 74. **Błąd `behavior.load()` zostaje ostrzeżeniem, więc wczytanie może zakończyć się stanem częściowym** — [wyjątek jest pochłaniany](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/game-save.js#L93-L98). Dokumentacja mówi, że błąd podczas odtwarzania zatrzymuje grę i nie pozostawia częściowo wczytanego stanu. Tymczasem wyjątek konkretnego zachowania trafia do `warnings`, po czym `applySave()` kontynuuje ładowanie pozostałych obiektów, reguł, pogody, UI i kamery; `play.restore()` otrzymuje sukces z ostrzeżeniami. Gra może więc działać z mieszaniną stanu początkowego i zapisanego. **Zapobieganie:** rozróżnić oczekiwane pominięcie niepasującego elementu zmienionej sceny od błędu wykonania `load()`; przy tym drugim przerwać `applySave()`, rzucić błąd i pozwolić `restore()` zatrzymać grę. Sprawdzić scenariusz, w którym `load()` jednego zachowania rzuca wyjątek po wczytaniu wcześniejszych elementów.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów.
+
+
+## Przegląd sterowania klawiaturą gry (2026-12-09)
+
+Przejrzałem `js/engine/input.js`: kody klawiszy, regulację dźwigni i pedału, przełączane podwozie/klapy, puszczanie klawiszy oraz czyszczenie stanu po utracie fokusu i `dispose()`. Zdarzenia klawiatury są odpinane przez `AbortController`, a focus loss czyści trzymane klawisze. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem gry ani testów.
