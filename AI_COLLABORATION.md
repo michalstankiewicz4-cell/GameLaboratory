@@ -2175,3 +2175,8 @@ Weryfikacja statyczna API; nie uruchamiałem edytora ani testów.
 ### Dodatkowy problem: atomowość poleceń gry i widoku
 
 73. **Paczka `atomic` nie cofa skutków poleceń gry i widoku** — [zbiór poleceń `LIVE`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L89-L91) i [wykonanie paczki przez `store.atomic`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L423-L426). `atomic` wykonuje po kolei także `play`, `act`, `camera`, `effect`, `sound` i pozostałe komendy `LIVE`; gdy późniejsza komenda zawiedzie, `store.atomic()` przywraca scenę i historię danych, ale nie zatrzymuje gry ani nie odwraca dźwięku, efektu lub ruchu kamery. Wynik obiecuje `rolledBack`, więc może sugerować pełne cofnięcie, choć skutki uboczne pozostają. **Zapobieganie:** przed wykonaniem atomowej paczki odrzucać komendy `LIVE` (tak jak w `dry`) albo jasno ograniczyć i opisać atomowość wyłącznie do danych sceny; skutki zewnętrzne wykonywać dopiero po zatwierdzeniu paczki.
+
+
+## Przegląd strony gry bez edytora (2026-12-09)
+
+Przejrzałem `js/engine/play-page.js`: źródła sceny (adres, lokalny zapis, plik lub upuszczenie), wczytanie przez `game.load()`, oczekiwanie na tekstury, start po kliknięciu, obsługę Esc i przejścia do kolejnej sceny. Błąd `superseded` przy konkurencyjnym wczytaniu jest celowo pomijany zgodnie z kontraktem silnika. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem gry ani testów.
