@@ -2475,3 +2475,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przeczytałem `docs/labs/gear.md` oraz przejrzałem `js/models/gear/gearkit.js`: definicje przedmiotów, walidację parametrów, budowę świateł i modeli w dłoni, aktualizację migotania/zużycia i disposer. Parametry publicznego strojenia mają wspólny zakres sprawdzany przez `cleanTune()`, nieznane identyfikatory są odrzucane, a disposer usuwa lokalne geometrie, materiały i mapy cieni. Nie potwierdziłem nowego błędu statycznego w tym zakresie.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd modeli człowieka — LifeKit, twarz i ruch (2026-12-09)
+
+Przeczytałem dokumentację laboratorium człowieka i przejrzałem modele `human.js`, `face.js`, `walk.js` oraz znacznik gracza `player.js), a także wspólną ścieżkę budowy i usuwania w LifeKit. LifeKit przypisuje modelowi disposer, który zwalnia geometrię, jego własny zestaw materiałów/tekstur oraz odłącza grupę; znacznik gracza zwalnia swoje lokalne geometrie i materiały. W sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
