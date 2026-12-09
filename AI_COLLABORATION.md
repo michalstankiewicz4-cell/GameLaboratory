@@ -2247,3 +2247,12 @@ Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
 ## Przegląd cieni i przeświecania materiałów (2026-12-09)
 
 Przejrzałem `js/render/shadows.js`, `js/render/translucency.js` i katalog ustawień `js/core/graphics-options.js` pod kątem zgodności przełączników jakości z ich implementacją. Cienie mają awaryjny wariant po zmianie chunków Three.js, a ustawienie przeświecania steruje wspólnym uniformem bez przebudowy shaderów. **Nie potwierdziłem nowego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd automatycznej jakości i skali sceny (2026-12-09)
+
+Sprawdziłem również `js/render/auto-graphics.js` w zestawieniu z `js/core/settings.js` i katalogiem opcji oraz potwierdziłem w `js/scene/scene-data.js`, że skala obiektu sceny jest jedną liczbą, więc wyliczenie LOD oparte na `scale.x` nie traci tu informacji o nierównomiernej skali.
+
+77. **Zmiana celu automatycznej rozdzielczości nie zeruje liczników adaptacji** — [odtworzenie regulatora po zmianie parametrów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/auto-graphics.js#L23-L25). Zmiana `targetFps`, `maxRes` lub `fpsCap` tworzy nowy `AutoResolution`, ale zachowuje `warm`, `low` i `high` z poprzednich parametrów. Regulator może więc ocenić nowy cel na podstawie czasu rozgrzewania lub zapasu/deficytu zebranego dla poprzedniego celu i zmienić preset AUTO wcześniej, niż przewiduje opisany okres obserwacji. **Zapobieganie:** przy zmianie klucza parametrów wyzerować okres rozgrzewania oraz liczniki `low/high` (i wyczyścić próbki starego regulatora); sprawdzić zmianę celu podczas gry po długim okresie niskiego FPS i po długim okresie zapasu.
+
+Poza tym nie potwierdziłem kolejnego błędu statycznego w adaptacji grafiki. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
