@@ -2121,3 +2121,8 @@ Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
 ## Przegląd konsoli API edytora (2026-12-09)
 
 Przejrzałem `editor/js/ui/api-console.js`: parsowanie JSON, uruchamianie poleceń, prezentację wyników, skróty Ctrl/⌘+Enter oraz wpis do dziennika. Wyniki są wstawiane jako tekst, a odpowiedzi `{ ok: ... }` mają wspólną obsługę. Adapter zakłada, że `api.run()` zwraca wynik zgodny z kontraktem; nie dopisuję braku `try/catch` jako błędu bez potwierdzenia, że API może rzucić wyjątek. **Nie potwierdziłem błędu w samym adapterze.** Nie uruchamiałem edytora ani testów.
+
+
+## Przegląd panelu Lekarz sceny (2026-12-09)
+
+Przejrzałem `editor/js/ui/doctor-panel.js`: wykonywanie kontroli przez API, wyświetlanie problemów, wybór obiektu, uruchamianie proponowanych poprawek, historię przez store oraz opóźnione ponowne badanie po zmianach. Teksty wyników są wstawiane jako tekst, a kliknięcie przycisku poprawki nie propaguje wyboru wiersza. **Nie potwierdziłem nowego błędu statycznego** w panelu. Nie uruchamiałem edytora ani testów.
