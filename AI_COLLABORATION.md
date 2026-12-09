@@ -2151,3 +2151,8 @@ Przeczytałem opis budowania w `docs/labs/surface.md` i przejrzałem `editor/js/
 71. **Jedno kliknięcie postawienia obróconego modułu zapisuje dwa kroki cofania** — [dodanie i obrót wykonywane osobno](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/world/placer.js#L76), przy czym [obie operacje samodzielnie zapisują historię](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/core/store.js#L48-L51) oraz [aktualizacja pola rejestruje kolejny stan](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/core/store.js#L75-L82). Po pierwszym cofnięciu obiekt pozostaje, ale wraca do kąta 0°; drugie usuwa obiekt. **Zapobieganie:** wykonać dodanie i ustawienie obrotu w `store.group()` jako jedną transakcję użytkownika albo rozszerzyć `add()` o rotację i testować zasadę „jedna akcja UI = jeden krok historii”.
 
 Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd podglądu zasięgu dźwięku (2026-12-09)
+
+Przejrzałem `editor/js/world/sound-range.js`: widoczność w trybie edycji, pozycję z modelu, wewnętrzny zasięg pełnej głośności i zewnętrzną granicę słyszalności. Kule są osobnymi elementami sceny i nie wchodzą do `world.root`, więc nie uczestniczą w wyborze modeli. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem edytora ani testów.
