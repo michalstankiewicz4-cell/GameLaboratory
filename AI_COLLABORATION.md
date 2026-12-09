@@ -36,7 +36,7 @@ Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do dane
 | Rodzina wzmianek | Wpisy w obecnym raporcie (w przybliżeniu) | Wspólny wzorzec |
 |---|---:|---|
 | Przerwane gesty, klawisze i utrata fokusu | 23 | Stan wejścia jest czyszczony tylko przy zwykłym `pointerup` / `keyup` |
-| Walidacja wejścia, importu, zapisu stanu i API | 29 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
+| Walidacja wejścia, importu, zapisu stanu i API | 30 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
 | Geometria, materiały i inne zasoby renderera | 23 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
 | Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 21 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
 | Zapis zgłasza sukces mimo niepowodzenia | 15 | Wynik `saveAsset()`/`removeAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
@@ -1820,3 +1820,16 @@ Trzy wcześniejsze problemy z przeglądu z 2026-12-02 uznaję za naprawione:
 44. **Nieznane znaki w tekście sprite’a są po cichu zamieniane na przezroczystość** — [walidacja tekstu i odtwarzanie klatek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/pixel/pixel.js). `checkText()` sprawdza długość wierszy, ale nie sprawdza, czy każdy znak jest kropką albo kluczem `palette`. W `framesOf()` piksel jest ustawiany tylko wtedy, gdy znak istnieje w palecie; literówka lub brakujący klucz jest więc importowany jako pusty piksel bez ostrzeżenia, a poprawny format może po cichu utracić część rysunku. **Zapobieganie:** przed utworzeniem klatek przejść po znakach wszystkich wierszy i odrzucić tekst, jeśli znak nie jest `.` ani własnym kluczem palety.
 
 **Wynik:** wcześniejsze trzy uwagi zamknięte; dopisałem nowy punkt 44. Nie zmieniałem kodu aplikacji.
+
+
+## Ponowna kontrola laboratorium bloków (2026-12-09)
+
+Przeczytałem ponownie `docs/labs/blocks.md`, kod BlockKit, stronę i zachowania cieczy/gazu.
+
+- **Dawny problem pamięci, punkt 1 — naprawiony.** `normalizeBody()` ogranicza bok woksela tak, by siatka miała najwyżej `MAX_CELLS = 16e6`; skrajna kombinacja promienia i woksela nie powoduje już alokacji setek milionów komórek. Aktualna dokumentacja podaje ten sam limit.
+- **Dawny problem ustawień, punkt 2 — częściowo naprawiony.** Bryła przechodzi przez `normalizeBody()`, a obiekty cieczy/gazu są scalane według znanych pól, typów i wartości skończonych; odrzucane są też liczby ujemne. Nadal brakuje górnych zakresów. Zapisane `speed: 1e100` jest skończone i nieujemne, więc przechodzi walidator, ale zachowanie mnoży przez nie składowe prędkości i zapisuje je do `Float32Array`; może to dać nieskończone pozycje i uszkodzić dalszą symulację. Uwaga o walidacji pozostaje otwarta w zawężonej postaci.
+- **Usuwanie zasobu jest obsłużone poprawnie w tej stronie.** `delBody` sprawdza wynik `removeAsset()` i pokazuje błąd zamiast fałszywego potwierdzenia.
+
+45. **Nieograniczona liczba warstw może zablokować budowanie bryły** — [normalizacja `layers`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/blocks/blockkit.js), [pętla nakładania warstw](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/blocks/blockkit.js), [wejście API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/blocks/blocks.js). `normalizeBody()` filtruje i normalizuje tablicę warstw, ale nie ogranicza jej długości. `buildBody()` dla każdej warstwy ponownie przechodzi po wszystkich komórkach siatki. `BlocksApi.build()` przyjmuje listę z API bez limitu, więc wiele poprawnych warstw na maksymalnej siatce może wykonać miliardy iteracji w głównym wątku i zawiesić kartę. **Zapobieganie:** ograniczyć liczbę warstw w `normalizeBody()` i API do ustalonego limitu zgodnego z UI; odrzucić nadmiar z czytelnym błędem przed budową.
+
+**Wynik:** wcześniejszy limit komórek działa; walidacja ustawień cieczy/gazu jest częściowa; dopisałem nowy punkt 45 o nieograniczonej liczbie warstw. To przegląd statyczny; nie uruchamiałem laboratoriów ani testów.
