@@ -2061,3 +2061,8 @@ Przejrzałem `ui/shell/envswitch.js` oraz porównałem wpisy grupowe w `ui/data/
 ## Przegląd montowania okien laboratoryjnych (2026-12-09)
 
 Przejrzałem `ui/shell/labwin.js`: rozpoznawanie okien `data-std`, przypisywanie tytułów i stron, porządkowanie okien standardowych oraz podłączenie `LabPerf`. **Nie potwierdziłem nowego błędu statycznego** w tym pliku. Zachowanie zależy od zgodnych atrybutów HTML oraz kolejności ładowania skryptów opisanej w nagłówku pliku. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd panelu Skrypty (2026-12-09)
+
+Przejrzałem `ui/shell/scripts.js`: kafelki, szczegóły skryptu, linki do plików, wartości na żywo, bibliotekę oraz widoczność panelu. Dane i opisy trafiają do DOM przez `textContent`/węzły tekstowe, a zapis ustawienia zwijania biblioteki jest osłonięty na wypadek niedostępnego `localStorage`. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
