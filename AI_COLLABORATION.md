@@ -1954,3 +1954,12 @@ Przeczytałem `docs/tools/graphics-options.md`, stronę `tools/graphics-options.
 57. **Narzędzie może potwierdzić kopiowanie JSON, zanim schowek je wykona** — [obsługa przycisku Copy JSON](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/tools/graphics-options.js#L57). `navigator.clipboard.writeText()` zwraca obietnicę, ale handler jej nie oczekuje. `try/catch` przechwytuje tylko błąd synchroniczny; przy odrzuconej obietnicy (np. odmowie uprawnień) interfejs nadal pokaże „Copied.”, a odrzucenie może zostać nieobsłużone. **Zapobieganie:** zrobić handler `async`, oczekiwać `await navigator.clipboard.writeText(...)` i dopiero potem pokazać sukces; odrzucenie obsłużyć komunikatem błędu oraz ewentualnym awaryjnym zaznaczeniem tekstu.
 
 **Wynik:** zapis zestawu sprawdza wynik `saveAsset()`, a katalog opcji jest współdzielony z UI gry i API AI. Dopisałem problem fałszywego potwierdzenia schowka jako punkt 57. Kod aplikacji nie był zmieniany.
+
+
+## Przegląd Inwentaryzatora komentarzy (2026-12-09)
+
+Przeczytałem `docs/tools/comments.md` i przejrzałem `tools/comments.mjs`: zakres plików, wyodrębnianie komentarzy, budowanie zbioru nazw z kodu, sprawdzanie ścieżek, pól, wywołań i nazw oraz raportowanie pochodzenia. Analiza statyczna; nie uruchamiałem skryptu ani testów.
+
+58. **Literały tekstowe mogą fałszywie potwierdzić istnienie nazwy w kodzie** — [zbieranie identyfikatorów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/comments.mjs#L61-L65). `bare` powstaje przez usunięcie komentarzy, ale pozostawia napisy i tekst szablonów; wyrażenie zbierające tokeny zapisuje ich słowa do `ident`, a `has()` później uznaje każde takie trafienie za nazwę występującą w kodzie. Jeżeli komentarz odwołuje się do usuniętej funkcji, pola lub metody, sam tekst w stringu może ukryć tę nieaktualność przed kontrolą automatyczną. **Zapobieganie:** przed zbieraniem identyfikatorów poprawnie zamaskować literały string/template/regex (z zachowaniem identyfikatorów z interpolacji `${…}`), najlepiej użyć parsera JavaScript; dodać próbkę, gdzie nazwa występuje tylko w stringu i ma być zgłoszona jako nieobecna.
+
+**Wynik:** ręczny przegląd sensu komentarzy nadal pozostaje konieczny, jak deklaruje dokumentacja, ale znalazłem konkretną lukę w automatycznym potwierdzaniu nazw. Dopisałem ją jako punkt 58. Kod narzędzia i aplikacji nie był zmieniany.
