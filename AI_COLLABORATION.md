@@ -2051,3 +2051,8 @@ Przeczytałem `CLAUDE.md` oraz `ui/README.md`, a następnie przejrzałem `index.
 65. **Niepoprawny, ale poprawnie sparsowany zapis ostatnio otwartych pozycji może zatrzymać render strony startowej** — [odczyt danych i użycie `recent.find()`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/index.html#L262-L267). `store()` zwraca dowolny wynik `JSON.parse()` bez sprawdzenia typu; `quick()` zakłada, że `labsHub.recent` jest tablicą. Gdy w pamięci znajdzie się np. liczba `5` lub obiekt zamiast listy, wywołanie `.find()` rzuci wyjątek. `quick()` działa przed wypełnieniem sekcji laboratoriów i narzędzi, więc przerwany `render()` może zostawić stronę startową bez jej głównej zawartości. **Zapobieganie:** normalizować `recent` do tablicy znanych ścieżek, a `visits` do zwykłego obiektu ze skończonymi licznikami; przy wadliwym formacie wrócić do pustych wartości.
 
 **Wynik:** kafelki są budowane z katalogu, teksty użytkownika w podpowiedziach trafiają przez `textContent`, a filtry uwzględniają EN/PL. Znalazłem brak walidacji kształtu wpisu Szybkiego dostępu i dopisałem go jako punkt 65. Kod strony startowej i UI nie był zmieniany.
+
+
+## Kontrola przełącznika środowisk i grup (2026-12-09)
+
+Przejrzałem `ui/shell/envswitch.js` oraz porównałem wpisy grupowe w `ui/data/catalog.js` z fallbackiem nazw w przełączniku. Wszystkie 20 wpisów laboratoryjnych z grupą mają etykiety `tab` i `tabPl`; odnośniki są budowane z katalogu, a aktywna pozycja jest oznaczana `aria-current`. **Nie potwierdziłem nowego błędu statycznego** w montowaniu przełącznika środowisk ani grup. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
