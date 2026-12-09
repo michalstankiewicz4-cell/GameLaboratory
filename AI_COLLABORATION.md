@@ -36,7 +36,7 @@ Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do dane
 | Rodzina wzmianek | Wpisy w obecnym raporcie (w przybliżeniu) | Wspólny wzorzec |
 |---|---:|---|
 | Przerwane gesty, klawisze i utrata fokusu | 23 | Stan wejścia jest czyszczony tylko przy zwykłym `pointerup` / `keyup` |
-| Walidacja wejścia, importu, zapisu stanu i API | 28 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
+| Walidacja wejścia, importu, zapisu stanu i API | 29 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
 | Geometria, materiały i inne zasoby renderera | 23 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
 | Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 21 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
 | Zapis zgłasza sukces mimo niepowodzenia | 15 | Wynik `saveAsset()`/`removeAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
@@ -1806,3 +1806,17 @@ Trzy wcześniejsze problemy z przeglądu z 2026-12-02 uznaję za naprawione:
 43. **Nieograniczona lista konwersji może zablokować główny wątek** — [normalizacja specyfikacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/artkit.js), [renderowanie konwersji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/artkit.js) i [dodawanie konwersji/API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/art/art.js). Normalizator sprawdza, czy `convert` jest tablicą i normalizuje każdy element, ale nie ogranicza liczby elementów. UI może dodawać konwersje bez limitu, a `ArtApi.render()` i wklejony JSON przyjmują tę samą listę. Renderer wykonuje po kolei każdą konwersję na całym obrazie; dla dużego obrazu długa lista wielokrotnie przetwarza miliony pikseli na głównym wątku i może zamrozić kartę. **Zapobieganie:** ustalić limit długości listy w wspólnym `normalize()`, odrzucać nadmiar przed renderem i utrzymywać UI/API w zgodzie z tym limitem; dla długich renderów rozważyć porcjowanie lub worker.
 
 **Wynik:** wcześniejsze trzy uwagi zamknięte; dopisałem nowy punkt 43. Nie zmieniałem kodu aplikacji.
+
+
+## Ponowna kontrola Pixel Studio (2026-12-09)
+
+Przeczytałem ponownie `docs/labs/pixel/README.md`, stronę, kod edytora i format tekstowy sprite’ów. To analiza statyczna; nie uruchamiałem narzędzia `tools/pixel-check.mjs` ani testów.
+
+Trzy wcześniejsze problemy z przeglądu z 2026-12-02 uznaję za naprawione:
+- **Import tekstowy:** `checkText()` sprawdza wymiary 4–256 px, liczbę klatek 1–64, rozmiar palety, kolory oraz wymiary wszystkich wierszy przed zmianą rysunku.
+- **Eksport tekstowy:** `toText()` odmawia eksportu, gdy liczba kolorów lub klatek przekracza możliwości formatu; zapis rysunku nie nadpisuje wtedy ostatniego poprawnego zapisu.
+- **Ustawienia:** stan startowy przechodzi przez `loadState()`, a wklejone ustawienia przez `pick()` ze znanymi kluczami i limitami.
+
+44. **Nieznane znaki w tekście sprite’a są po cichu zamieniane na przezroczystość** — [walidacja tekstu i odtwarzanie klatek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/pixel/pixel.js). `checkText()` sprawdza długość wierszy, ale nie sprawdza, czy każdy znak jest kropką albo kluczem `palette`. W `framesOf()` piksel jest ustawiany tylko wtedy, gdy znak istnieje w palecie; literówka lub brakujący klucz jest więc importowany jako pusty piksel bez ostrzeżenia, a poprawny format może po cichu utracić część rysunku. **Zapobieganie:** przed utworzeniem klatek przejść po znakach wszystkich wierszy i odrzucić tekst, jeśli znak nie jest `.` ani własnym kluczem palety.
+
+**Wynik:** wcześniejsze trzy uwagi zamknięte; dopisałem nowy punkt 44. Nie zmieniałem kodu aplikacji.
