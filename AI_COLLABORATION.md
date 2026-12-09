@@ -2411,3 +2411,13 @@ Przeczytałem dokumentację BodyKit w `docs/labs/bodies.md`, przejrzałem wspól
    - Plik: [bodykit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/bodies/bodykit.js)
 
 W sprawdzonym wspólnym uchwycie nie potwierdziłem kolejnego błędu cyklu życia: uchwyt ma osobne uniformy dla instancji, a `disposeBody()` usuwa grupę, geometrie i materiały; dodatkowe zasoby rodzaju mogą być sprzątane przez jego własny disposer. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd AtomKit i fizyki jądrowej — atomy, nuklidy, reakcje (2026-12-09)
+
+Przeczytałem `docs/models/atoms.md`, `docs/behaviors/nuclear.md` i dokumentację laboratorium atomowego. Przejrzałem model `atom.js`, katalog danych pierwiastków, tabelę nuklidów i logikę reakcji/rozpadów. Sprawdziłem również, czy tryb IT może zapętlać łańcuch rozpadu: generator NUBASE pomija stany wzbudzone, więc nie trafiają one do używanej tabeli; nie zapisuję tej hipotezy jako błędu.
+
+96. **AtomKit nie ogranicza liczby masowej `A) przy budowie modelu.** `buildAtom()` przyjmuje każdą całkowitą wartość `A >= Z), a następnie tworzy listę punktów jądra i instancje protonu/neutronu proporcjonalne do `A). Dokumentacja podaje zakres `Z = 1…118`, ale nie określa bezpiecznego limitu `A). Bezpośrednie wywołanie z bardzo dużą liczbą może więc zużyć ogromną ilość pamięci lub zawiesić kartę, zanim model zostanie utworzony. Wybór izotopu w laboratorium ogranicza się do danych NUBASE i nie ujawnia tej ścieżki. **Zapobieganie:** określić maksymalną obsługiwaną `A` (np. zgodną z zakresem używanym przez fizykę jądrową) albo limitować koszt przed utworzeniem punktów/instancji; dodatkowo wymagać skończonej dodatniej skali. Zwrócić błąd przed alokacją, jeśli żądanie przekracza budżet.
+   - Plik: [atom.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/atoms/atom.js), dokumentacja: [AtomKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/atoms.md)
+
+W przejrzanym zakresie danych pierwiastków, rysowania tablicy/mapy nuklidów, walidacji wejść reakcji, obliczeń kaskady oraz czyszczenia geometrii AtomKit nie potwierdziłem kolejnego błędu statycznego. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
