@@ -2037,3 +2037,8 @@ Przejrzałem `ui/shell/console.js` względem opisu w `ui/README.md`: filtry i li
 ## Kontrola wspólnego okna Wydajność (2026-12-09)
 
 Przejrzałem `ui/shell/perf.js`: resetowanie liczników Three.js między klatkami, średnie z interwału, wykres, licznik stopki oraz liczenie geometrii i zasobów modelu. **Nie potwierdziłem nowego błędu statycznego** w sprawdzonych ścieżkach. Metryki modelu są przybliżonym zliczeniem geometrii i materiałów; nie traktuję ich jako pomiaru pamięci GPU. Nie uruchamiałem scen ani testów; kod nie był zmieniany.
+
+
+## Kontrola dynamicznych tłumaczeń UI (2026-12-09)
+
+Przejrzałem `ui/shell/i18n.js` i porównałem zachowanie z opisem w `ui/README.md`: dobór słowników, reguły dokładne i fragmentowe, zapamiętywanie oryginalnego tekstu, `MutationObserver`, atrybuty dostępności i wyłączenia dla elementów konsoli oraz UI gry. **Nie potwierdziłem nowego błędu statycznego** w tych ścieżkach. Obserwator ponownie tłumaczy zmieniony tekst z oryginalnej wartości i nie obejmuje obszarów jawnie wyłączonych. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
