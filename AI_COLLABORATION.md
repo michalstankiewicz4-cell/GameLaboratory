@@ -1887,3 +1887,13 @@ Przeczytałem całą `docs/labs/sound.md` oraz sprawdziłem `labs/sound.html`, `
 51. **Parametry początkowe MusicKit omijają walidację i mogą zapętlić scheduler** — [inicjalizacja `create()`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/audio/musickit/musickit.js#L90), [pętla rytmu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/audio/musickit/musickit.js#L430) i [ładowanie zasobu do muzyki sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/music.js#L18). `create()` scala `opts.params` z wartościami domyślnymi, ale nie wywołuje `sane()`; walidacja parametrów jest wykonywana dopiero w późniejszym `setParams()`. Integracja sceny przekazuje parametry zapisanego zasobu bezpośrednio do `MusicKit.create()`. Uszkodzony lub ręcznie zaimportowany zasób z `tempo: Infinity` daje `beat = 60 / tempo = 0`; w `ambientTick()` pętla `while (clock.nextBeat <= ahead)` ustawia `clock.nextBeat` ponownie na ten sam czas, więc po dojściu do pierwszego taktu nie kończy iteracji i blokuje główny wątek. **Zapobieganie:** normalizować komplet parametrów w `create()` przed zbudowaniem schedulera (w tym zakresy liczb, enumy, progresję, poziomy i linie głosu); niezależnie zabezpieczyć pętle harmonogramu przed brakiem postępu kroku czasu. Warto też walidować zasób muzyki przy imporcie, zanim zostanie podłączony do sceny.
 
 **Wynik:** kontrolki laboratorium przekazują typowe zakresy, a `setParams()` ma walidację wartości liczbowych i kluczy; luka występuje przy parametrach początkowych używanych przez silnik sceny. Dopisałem ją jako punkt 51. Kod aplikacji nie był zmieniany.
+
+## Ponowna kontrola Laboratorium efektów dźwiękowych (2026-12-09)
+
+Przeczytałem `docs/labs/sound-effects.md`, stronę `labs/sound-effects.html`, skrypt `js/labs/sound-effects/sound-effects.js` oraz odpowiednie kontrakty i implementację `js/audio/sfx/sfxkit.js`. Sprawdziłem wybór dźwięku, powtarzanie, dźwięki ciągłe i tła, normalizację parametrów oraz zapis/usuwanie zasobów.
+
+- **Wcześniejszy problem z timerem „Repeat” — naprawiony.** `choose()` zatrzymuje uchwyt dźwięku ciągłego, czyści interwał powtarzania i odznacza checkbox przed zmianą dźwięku. Nie pozostaje więc timer, który mógłby później przełączać Start/Stop innego dźwięku.
+- Parametry dźwięku są normalizowane do zakresów definicji, a zapisane tła ograniczają liczbę warstw do 12. Zapis i usuwanie zasobów sprawdzają wynik operacji.
+- **Nie potwierdziłem nowego błędu statycznego** w przejrzanym zakresie. Nie uruchamiałem dźwięków ani testów.
+
+Kod aplikacji nie był zmieniany.
