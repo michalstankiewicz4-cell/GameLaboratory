@@ -2185,3 +2185,8 @@ Przejrzałem `js/engine/play-page.js`: źródła sceny (adres, lokalny zapis, pl
 ## Przegląd adaptera `createGame` (2026-12-09)
 
 Przejrzałem `js/engine/game.js`: publiczne API gry, ładowanie scen, obsługę konkurujących wywołań `load()`, `dispose()`, kadr kamery, start pętli i przekazanie zdarzeń do gry. Numerowanie wczytań odrzuca spóźnione wyniki, a stan `disposed` jest sprawdzany po oczekiwaniu na zasoby oraz przy `start()`/`load()`. **Nie potwierdziłem nowego błędu statycznego** w adapterze gry. Nie uruchamiałem gry ani testów.
+
+
+## Przegląd pętli rozgrywki (2026-12-09)
+
+Przeczytałem dokumentację reguł i zapisu stanu, a następnie przejrzałem `js/engine/play.js`: start/stop, fazy menu/pauzy/końca, zachowania i sygnały, wejście myszy i klawiatury, kamerę, dźwięk, pogodę oraz zapis i odtwarzanie stanu. Obsługa błędu w `applySave()` zatrzymuje grę, a odtwarzanie uruchamia reguły w trybie restore. **Nie potwierdziłem nowego błędu statycznego** w tej pętli podczas tej kontroli. Nie uruchamiałem gry ani testów.
