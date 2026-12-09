@@ -2441,3 +2441,13 @@ Przeczytałem `docs/models/air/spitfire.md` oraz przejrzałem implementację `js
    - Pliki: [spitfire.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/air/spitfire.js), [airkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/air/airkit.js), [materiały RoadKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/road/materials.js)
 
 Nie potwierdziłem kolejnego błędu statycznego w przejrzanym modelu. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd BuildKit — odtwarzanie elementów budowlanych (2026-12-09)
+
+Przeczytałem dokumentację laboratoriów budynków i materiałów budowlanych oraz sprawdziłem kontrakt BuildKit, walidację zapisanych elementów, zwykłe stawianie i odtwarzanie listy przez `placeElements()`. Potwierdziłem, że ścieżka wczytywania omija część reguł sprawdzanych podczas normalnego układania.
+
+99. **`placeElements()` odtwarza cegły bez walidacji podparcia, kolizji i położenia względem fundamentu.** `elementOk()` ogranicza `c` (numer warstwy) jedynie do całkowitej wartości o bezwzględnej wartości poniżej 10 000, więc akceptuje także wartości ujemne. Następnie `placeElements()` tworzy obiekt z `ok: true` i przekazuje go bezpośrednio do `place()`. Tymczasem normalna ścieżka `candidate()` → `validate()` odrzuca warstwę poniżej fundamentu, cegły bez podparcia, zajęte pola i kolizje. Wadliwy lub ręcznie zmieniony zapis może więc odtworzyć cegły pod płytą albo nakładające się / niepodparte elementy, mimo że interaktywne stawianie ich zabrania. **Zapobieganie:** przed odtworzeniem sprawdzać zakres warstwy i korzystać z tych samych reguł walidacji co dla zwykłego stawiania; uwzględnić kolejność elementów tak, by wyższe warstwy wymagały już odtworzonego podparcia. Dla całego zapisu warto też ograniczyć liczbę elementów, zanim rozpocznie się kosztowną rekonstrukcję geometrii.
+   - Pliki: [builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/building/builder.js), [dokumentacja materiałów budowlanych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/building-materials.md)
+
+Nie potwierdziłem kolejnego błędu statycznego w przejrzanym kontrakcie odtwarzania BuildKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
