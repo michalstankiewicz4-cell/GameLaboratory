@@ -2297,3 +2297,8 @@ Przejrzałem `shots.js`, `orbs.js`, `debris.js`, `lightning.js`, `zaps.js` oraz 
 81. **Usunięcie portalu nie zwalnia jego zasobów GPU** — konstruktor [tworzy geometrię, klonowane tekstury i materiały](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/portal.js#L31-L60), a [`dispose()` tylko odłącza grupę od rodzica](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/portal.js#L164-L166). Efekty portalu są okresowe i automatycznie usuwane po zamknięciu w `swarm-fx.js`, więc wielokrotne użycie może zostawić niezwolnione geometrie, materiały i tekstury. **Zapobieganie:** w `dispose()` zwolnić geometrię i materiał każdej warstwy, jej własną kopię tekstury, materiały sprite’ów oraz wspólną teksturę po jej ostatnim użyciu; sprawdzić powtarzany cykl utwórz–zamknij–usuń.
 
 W sprawdzonych ścieżkach pocisków, odłamków i błyskawic ich obiekty tymczasowe są usuwane wraz z geometrią i materiałami; **nie potwierdziłem kolejnego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd wiązek, pól i skoku nadprzestrzennego (2026-12-09)
+
+Przejrzałem `beams.js`, `tows.js`, `cutters.js`, `fields.js` i `warp.js`: bufory dynamiczne, limity, widoczność nieaktywnych siatek, ponowne użycie geometrii oraz sprzątanie przy usuwaniu efektu. W ścieżkach używanych przez `createEffects()` zasoby są zachowywane do ponownego użycia albo sprzątane przez nadrzędne `drop()`. **Nie potwierdziłem nowego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
