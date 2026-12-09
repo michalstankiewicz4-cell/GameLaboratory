@@ -2302,3 +2302,12 @@ W sprawdzonych ścieżkach pocisków, odłamków i błyskawic ich obiekty tymcza
 ## Przegląd wiązek, pól i skoku nadprzestrzennego (2026-12-09)
 
 Przejrzałem `beams.js`, `tows.js`, `cutters.js`, `fields.js` i `warp.js`: bufory dynamiczne, limity, widoczność nieaktywnych siatek, ponowne użycie geometrii oraz sprzątanie przy usuwaniu efektu. W ścieżkach używanych przez `createEffects()` zasoby są zachowywane do ponownego użycia albo sprzątane przez nadrzędne `drop()`. **Nie potwierdziłem nowego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd skanu, znaczników, tekstur i ognia (2026-12-09)
+
+Przejrzałem `scan.js`, `marker.js`, `textures.js`, `land.js` oraz `fire/firekit.js`: cykl życia fal i cząstek, współdzielone tekstury, czyszczenie i raportowanie liczników.
+
+82. **`FireKit.clear()` pozostawia aktywne światła punktowe** — [czyszczenie źródeł i pul cząstek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/fire/firekit.js#L193-L195) nie zeruje intensywności obiektów z tablicy `lights`. Jeśli `clear()` zostanie wywołane między aktualizacjami, ogień znika z pul cząstek, ale wcześniej ustawione światła nadal oświetlają scenę do kolejnego `update()`. **Zapobieganie:** w `clear()` natychmiast ustawić intensywność wszystkich świateł na zero; sprawdzić czyszczenie między klatkami i po nim bez kolejnego update.
+
+W sprawdzonych ścieżkach skanu, znaczników, tekstur i cząstek lądowych nie potwierdziłem nowego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
