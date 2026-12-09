@@ -1945,3 +1945,12 @@ Przeczytałem `docs/tools/metrics.md` oraz przejrzałem `tools/metrics.mjs`, `to
 **Wynik:** nie potwierdziłem nowego błędu w tym zakresie. Implementacja odpowiada opisowi: narzędzie nie jest bramką CI, pomija zależności i katalogi wyjściowe, a metryki jawnie przedstawia jako wskazówki. Własny skaner bez AST może niedokładnie policzyć rzadkie konstrukcje — dokumentacja ujawnia to ograniczenie, a samosprawdzenie ma zatrzymać raport, gdy nie przejdzie znanych próbek. Błędy odczytu/skanowania są widoczne w raporcie jako liczba nieprzeczytanych plików.
 
 Kod aplikacji i narzędzia nie był zmieniany.
+
+
+## Przegląd narzędzia tabeli opcji grafiki (2026-12-09)
+
+Przeczytałem `docs/tools/graphics-options.md`, stronę `tools/graphics-options.html`, logikę `js/tools/graphics-options.js` i katalog `js/core/graphics-options.js`. Sprawdziłem filtrowanie opcji dla sceny, wybór i eksport JSON, zapis zestawu oraz kopiowanie do schowka. Analiza statyczna; nie uruchamiałem narzędzia ani testów.
+
+57. **Narzędzie może potwierdzić kopiowanie JSON, zanim schowek je wykona** — [obsługa przycisku Copy JSON](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/tools/graphics-options.js#L45-L45). `navigator.clipboard.writeText()` zwraca obietnicę, ale handler jej nie oczekuje. `try/catch` przechwytuje tylko błąd synchroniczny; przy odrzuconej obietnicy (np. odmowie uprawnień) interfejs nadal pokaże „Copied.”, a odrzucenie może zostać nieobsłużone. **Zapobieganie:** zrobić handler `async`, oczekiwać `await navigator.clipboard.writeText(...)` i dopiero potem pokazać sukces; odrzucenie obsłużyć komunikatem błędu oraz ewentualnym awaryjnym zaznaczeniem tekstu.
+
+**Wynik:** zapis zestawu sprawdza wynik `saveAsset()`, a katalog opcji jest współdzielony z UI gry i API AI. Dopisałem problem fałszywego potwierdzenia schowka jako punkt 57. Kod aplikacji nie był zmieniany.
