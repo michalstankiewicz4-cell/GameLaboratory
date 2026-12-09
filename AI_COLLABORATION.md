@@ -2228,3 +2228,8 @@ Przejrzałem `js/engine/world.js`: tworzenie renderer/świata, synchronizację m
 ## Przegląd instancjonowania przedmiotów (2026-12-09)
 
 Przejrzałem `js/engine/instancing.js` oraz ograniczyłem zakres użycia przez `js/scene/prefabs.js`: `instanced: true` dotyczy przedmiotów złomowiska. Instancje tworzą się z widocznych zwykłych siatek, śledzą zmianę geometrii/materiału i przeliczają macierze przed rysowaniem; sprzątanie przy `remove()`/`dispose()` przywraca siatki lub usuwa paczki. **Nie potwierdziłem nowego błędu statycznego** w obsługiwanym zakresie. Nie uruchamiałem gry ani testów.
+
+
+## Przegląd scalania siatek modeli (2026-12-09)
+
+Przejrzałem `js/engine/merging.js`: filtrowanie geometrii i materiałów, podpisy zgodności, przenoszenie atrybutów do układu modelu, proxy raycastu, obsługę ruchu/widoczności i sprzątanie. Oryginały zachowują geometrię dla logiki modeli i wskazywania, a siatki zmienione wypadają z proxy i mogą wrócić po bezruchu. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem gry ani testów.
