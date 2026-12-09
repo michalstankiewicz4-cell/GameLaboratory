@@ -2351,3 +2351,14 @@ Przejrzałem `crt.js`, `feed.js`, `screen-focus.js` oraz użycia w modelach moni
    - **Zapobieganie:** przenieść całą modyfikację stanu renderera i widoczności do struktury `try/finally`, przywracając dokładne wartości zapamiętane przed renderem. Opcjonalnie przechwycić błąd na poziomie feedu i zgłosić stan niedostępnego obrazu bez przerywania klatki laboratorium; sprawdzić sprzątanie po kontrolowanym wyjątku.
 
 W sprawdzonym cyklu życia tekstury CRT jej właściciel wywołuje `dispose()`; nie potwierdziłem kolejnego błędu statycznego w CRT ani sterowaniu przybliżeniem ekranu. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd SkinKit (2026-12-09)
+
+Przeczytałem `docs/labs/skin.md` oraz przejrzałem cały `js/render/skin/skinkit.js`, jego użycie w laboratorium skóry i wspólną funkcję doboru rozdzielczości tekstur.
+
+86. **Eksportowane funkcje SkinKit nie ograniczają rozdzielczości map.** `generate(def, res)` używa `res²` do utworzenia kilku dużych tablic bez walidacji `res`. `makeSurface(def, {res})` przechodzi przez `textureRes()`, ale ta funkcja ustawia tylko minimum i nie ma maksimum. Duża lub niepoprawna wartość może więc wywołać bardzo duże alokacje, zawieszenie albo wyjątek przy tworzeniu map i tekstur. Kontrolki laboratorium ograniczają rozdzielczość do 256–1024 px, więc dotyczy to bezpośredniego użycia eksportowanego API JS, nie zwykłej ścieżki suwaków.
+   - Pliki: [skinkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/skin/skinkit.js), [quality.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/quality.js), [skin.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/labs/skin.html)
+   - **Zapobieganie:** przed alokacją wymagać skończonej dodatniej liczby całkowitej, ustawić maksymalny bok oraz budżet łącznej liczby pikseli; ten sam kontrakt stosować w `generate`, `makeSurface` i generatorach map ran. Dodać przypadki graniczne tuż pod i nad limitami.
+
+Sprawdziłem również łączenie callbacków shaderów dla ran/krwi, reliefu i sierści, limity włosów, sprzątanie geometrii oraz właściciela tekstur. W tych ścieżkach nie potwierdziłem kolejnego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
