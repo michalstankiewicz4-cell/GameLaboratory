@@ -2242,3 +2242,8 @@ Przeczytałem `docs/guides/rendering.md` oraz przejrzałem `js/render/quality.js
 76. **Bardzo daleki LOD nie zachowuje grup materiałów ani formatu atrybutów geometrii** — [tworzenie uproszczonej geometrii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/simplify.js#L31-L43) kopiuje atrybuty do nowych tablic `Float32Array`, tworzy nową geometrię i indeks, ale nie odtwarza `groups`, `drawRange` ani metadanych atrybutów (np. `normalized`). Dla siatki z tablicą materiałów brak grup może sprawić, że jej geometria przestanie być rysowana w LOD „tiny”; atrybuty całkowitoliczbowe/znormalizowane mogą z kolei zmienić znaczenie po konwersji do float. Obecnie ścieżka dotyczy instancjonowanych przedmiotów złomowiska, więc rzeczywisty zasięg zależy od geometrii i materiałów tych modeli. **Zapobieganie:** zachować grupy i zakres rysowania po mapowaniu trójkątów na nowe indeksy; dla atrybutów kopiować typ tablicy, `normalized` i pozostałe wymagane metadane albo jawnie ograniczyć uproszczarkę do obsługiwanego zestawu atrybutów i odrzucać pozostałe geometrie. Dodać przypadki z materiałem pojedynczym, wieloma grupami oraz atrybutami znormalizowanymi.
 
 Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd cieni i przeświecania materiałów (2026-12-09)
+
+Przejrzałem `js/render/shadows.js`, `js/render/translucency.js` i katalog ustawień `js/core/graphics-options.js` pod kątem zgodności przełączników jakości z ich implementacją. Cienie mają awaryjny wariant po zmianie chunków Three.js, a ustawienie przeświecania steruje wspólnym uniformem bez przebudowy shaderów. **Nie potwierdziłem nowego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
