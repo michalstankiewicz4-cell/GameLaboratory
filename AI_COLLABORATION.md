@@ -1972,3 +1972,12 @@ Przeczytałem `docs/tools/wiki.md` oraz przejrzałem `wiki/index.html`, `wiki/wi
 59. **Niepoprawny procent w adresie Wiki przerywa obsługę trasy** — [dekodowanie fragmentu URL](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/wiki/wiki.js#L104-L109). `route()` wykonuje `decodeURIComponent()` bez obsługi `URIError`; ręcznie wpisany lub zewnętrzny fragment, np. `#/search/%`, rzuci wyjątek. Ponieważ ta sama funkcja działa przy starcie i na `hashchange`, ekran Wiki nie zrenderuje trasy, dopóki użytkownik nie przejdzie pod poprawny adres. **Zapobieganie:** przechwycić błąd dekodowania i wrócić do strony głównej albo wyświetlić bezpieczny komunikat; lepiej dekodować tylko segmenty, które wymagają kodowania.
 
 **Wynik:** elementy treści tworzone są przez DOM i `textContent`, a nie przez wstawianie danych wiki jako HTML. Znalazłem problem odporności routingu na uszkodzony fragment URL i dopisałem go jako punkt 59. Kod Wiki i generatora nie był zmieniany.
+
+
+## Przegląd skryptu `lab-check.mjs` i serwera bezokiennego (2026-12-09)
+
+Przeczytałem nagłówek i całą logikę `tools/lab-check.mjs` oraz wspólny `tools/shared/headless.mjs`. Sprawdziłem zakres scenariuszy, oczekiwanie na warunki, przechwytywanie błędów stron i wyznaczanie ścieżek serwowanych plików. Nie uruchamiałem skryptu.
+
+60. **Kontrola katalogu w lokalnym serwerze plików nie odróżnia katalogu repozytorium od jego ścieżek z tym samym prefiksem** — [łączenie i sprawdzenie ścieżki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/shared/headless.mjs#L21-L25). Po dekodowaniu ścieżki żądania serwer robi `join(root, p)`, a potem sprawdza jedynie `f.startsWith(root)`. Żądanie z zakodowanym separatorem i segmentem `..` może wskazać katalog sąsiedni, którego nazwa zaczyna się tak samo jak `root` (np. `GameLaboratory-secret`), i przejść tę kontrolę. Serwer nasłuchuje tylko na `127.0.0.1`, ale nadal może podać lokalnemu klientowi pliki spoza repozytorium. **Zapobieganie:** kanonizować pełną ścieżkę przez `resolve()`, sprawdzić `relative(root, f)` i odrzucić wynik równy `..` albo zaczynający się od `..${sep}`; obsłużyć błędy dekodowania jako HTTP 400.
+
+**Wynik:** `lab-check.mjs` ma szeroki zestaw asercji dla statycznych i dynamicznych zachowań laboratoriów; w używanym wspólnym serwerze znalazłem lukę ograniczenia ścieżek i dopisałem ją jako punkt 60. Nie zmieniałem kodu. Analiza statyczna, bez uruchamiania sprawdzacza.
