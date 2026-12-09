@@ -2233,3 +2233,12 @@ Przejrzałem `js/engine/instancing.js` oraz ograniczyłem zakres użycia przez `
 ## Przegląd scalania siatek modeli (2026-12-09)
 
 Przejrzałem `js/engine/merging.js`: filtrowanie geometrii i materiałów, podpisy zgodności, przenoszenie atrybutów do układu modelu, proxy raycastu, obsługę ruchu/widoczności i sprzątanie. Oryginały zachowują geometrię dla logiki modeli i wskazywania, a siatki zmienione wypadają z proxy i mogą wrócić po bezruchu. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem gry ani testów.
+
+
+## Przegląd uproszczania geometrii LOD (2026-12-09)
+
+Przeczytałem `docs/guides/rendering.md` oraz przejrzałem `js/render/quality.js`, `js/render/game-graphics.js`, `js/render/auto-graphics.js` i `js/render/simplify.js`; sprawdziłem też, że uproszczenie jest używane w trzecim, bardzo dalekim LOD modeli instancjonowanych w `js/engine/world.js`.
+
+76. **Bardzo daleki LOD nie zachowuje grup materiałów ani formatu atrybutów geometrii** — [tworzenie uproszczonej geometrii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/simplify.js#L31-L43) kopiuje atrybuty do nowych tablic `Float32Array`, tworzy nową geometrię i indeks, ale nie odtwarza `groups`, `drawRange` ani metadanych atrybutów (np. `normalized`). Dla siatki z tablicą materiałów brak grup może sprawić, że jej geometria przestanie być rysowana w LOD „tiny”; atrybuty całkowitoliczbowe/znormalizowane mogą z kolei zmienić znaczenie po konwersji do float. Obecnie ścieżka dotyczy instancjonowanych przedmiotów złomowiska, więc rzeczywisty zasięg zależy od geometrii i materiałów tych modeli. **Zapobieganie:** zachować grupy i zakres rysowania po mapowaniu trójkątów na nowe indeksy; dla atrybutów kopiować typ tablicy, `normalized` i pozostałe wymagane metadane albo jawnie ograniczyć uproszczarkę do obsługiwanego zestawu atrybutów i odrzucać pozostałe geometrie. Dodać przypadki z materiałem pojedynczym, wieloma grupami oraz atrybutami znormalizowanymi.
+
+Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
