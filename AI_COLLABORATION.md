@@ -2323,3 +2323,15 @@ Przejrzałem dalszą część `js/render/art/artkit.js`, zakresy kontrolek labor
    - **Zapobieganie:** ograniczyć łączną powierzchnię obrazu, nie tylko długość boku; ten sam limit egzekwować w API i UI. Dla wysokich rozdzielczości rozważyć renderowanie etapami lub w workerze i wcześniej oszacować koszt pamięci, odrzucając albo ostrzegając o żądaniu przekraczającym budżet. Zachować jawny status „zakres ograniczony”, jeśli część pracy jest pomijana.
 
 W przejrzanych ścieżkach tworzenia i aktualizacji wizualizacji chemicznej nie potwierdziłem kolejnego błędu statycznego; przebudowywane geometrie osadu, piany i wstążki są zwalniane przed zastąpieniem. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+
+## Przegląd LiquidKit i wiązek optycznych (2026-12-09)
+
+Przejrzałem `js/render/fluid/liquid.js`, jego użycie w laboratorium mechaniki (`mechanics.js`, katalog przedmiotów cieczy, sprzątanie trybu „Przedmioty” i warsztatu) oraz `js/render/optics/beams.js`.
+
+84. **LiquidKit zatrzymuje tekstury animowanych cieczy w globalnej liście po usunięciu przedmiotu.** Każde `animTex()` dodaje klon mapy do `TEX`, a `tickLiquids()` aktualizuje wszystkie wpisy w tej tablicy przy każdej klatce. Moduł nie udostępnia zwalniania/usuwania tekstur z `TEX`. Tryb „Przedmioty” laboratorium mechaniki przy zmianie obiektu czyści geometrię, a warsztat przy przebudowie zwalnia obiekt bez współdzielonych materiałów; żaden z tych cykli nie usuwa tekstur z listy LiquidKit. Wielokrotne tworzenie i usuwanie węży/przedmiotów ze strugą zatrzymuje tekstury oraz sprawia, że koszt aktualizacji co klatkę rośnie z liczbą historycznie utworzonych obiektów, a nie aktywnych.
+   - Pliki: [LiquidKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/fluid/liquid.js), [sprzątanie trybu Przedmioty](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js), [sprzątanie warsztatu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/workshop/workshop.js), [katalog cieczy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/fluid.js)
+   - **Zapobieganie:** powiązać animowaną teksturę z jawnym właścicielem i dodać idempotentne `dispose()`, które usuwa ją z rejestru oraz zwalnia jej zasoby GPU; wywołać je przy usuwaniu/przebudowie elementu. Alternatywnie utrzymywać rejestr aktywnych tekstur przez rejestrację/wyrejestrowanie. Sprawdzić cykl tworzenie–usunięcie–tworzenie i potwierdzić, że liczba aktualizowanych tekstur wraca do stałego poziomu.
+
+W sprawdzonym module wiązek optycznych nie potwierdziłem nowego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
