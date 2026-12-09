@@ -2056,3 +2056,8 @@ Przeczytałem `CLAUDE.md` oraz `ui/README.md`, a następnie przejrzałem `index.
 ## Kontrola przełącznika środowisk i grup (2026-12-09)
 
 Przejrzałem `ui/shell/envswitch.js` oraz porównałem wpisy grupowe w `ui/data/catalog.js` z fallbackiem nazw w przełączniku. Wszystkie 20 wpisów laboratoryjnych z grupą mają etykiety `tab` i `tabPl`; odnośniki są budowane z katalogu, a aktywna pozycja jest oznaczana `aria-current`. **Nie potwierdziłem nowego błędu statycznego** w montowaniu przełącznika środowisk ani grup. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
+
+
+## Przegląd montowania okien laboratoryjnych (2026-12-09)
+
+Przejrzałem `ui/shell/labwin.js`: rozpoznawanie okien `data-std`, przypisywanie tytułów i stron, porządkowanie okien standardowych oraz podłączenie `LabPerf`. **Nie potwierdziłem nowego błędu statycznego** w tym pliku. Zachowanie zależy od zgodnych atrybutów HTML oraz kolejności ładowania skryptów opisanej w nagłówku pliku. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
