@@ -2431,3 +2431,13 @@ Przeczytałem dokumentację `docs/models/accelerator.md` oraz przejrzałem imple
    - Pliki: [index.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/accelerator/index.js), [equipment.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/accelerator/equipment.js), [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/accelerator/materials.js)
 
 Nie potwierdziłem kolejnego błędu statycznego w przejrzanym zakresie AccelKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd AirKit — model Supermarine Spitfire (2026-12-09)
+
+Przeczytałem `docs/models/air/spitfire.md` oraz przejrzałem implementację `js/models/air/airkit.js` i `js/models/air/spitfire.js`, w tym budowę materiałów, aktualizację ruchomych części i zwalnianie zasobów. Potwierdziłem jeden problem w cyklu życia zasobów.
+
+98. **Disposer Spitfire’a zwalnia geometrię, ale pozostawia materiały i tekstury tworzone przy każdej budowie.** `build()` tworzy lokalne materiały oraz tekstury kanwowe m.in. dla kamuflażu, kokard, kodów dywizjonu i błysku na stateczniku. Zwrócona metoda `dispose()` przechodzi po siatkach i wywołuje wyłącznie `geometry.dispose()`; nie zwalnia materiałów ani należących do tej instancji tekstur. Powtarzane tworzenie i usuwanie samolotu może więc kumulować zasoby GPU. **Zapobieganie:** rejestrować zasoby należące do instancji i jawnie zwalniać jej materiały oraz wyłączne tekstury w disposerze; jednocześnie nie zwalniać współdzielonej, cache’owanej mapy szumu z RoadKit. Najbezpieczniej ustalić własność zasobów przy ich tworzeniu, zamiast polegać wyłącznie na przechodzeniu po siatkach.
+   - Pliki: [spitfire.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/air/spitfire.js), [airkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/air/airkit.js), [materiały RoadKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/road/materials.js)
+
+Nie potwierdziłem kolejnego błędu statycznego w przejrzanym modelu. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
