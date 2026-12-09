@@ -2223,3 +2223,8 @@ Przejrzałem `js/engine/end-screen.js`: prezentację wyniku i liczb HUD, przycis
 ## Przegląd świata 3D sceny (2026-12-09)
 
 Przejrzałem `js/engine/world.js`: tworzenie renderer/świata, synchronizację modeli i środowiska, zasoby terenu i nieba, LOD, cienie, efekty, klatkę renderowania oraz `dispose()`. Sprawdziłem też, że `clearEffects()` zwalnia bieżące instancje biblioteki, a jej `play()` może utworzyć je ponownie. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem edytora ani gry.
+
+
+## Przegląd instancjonowania przedmiotów (2026-12-09)
+
+Przejrzałem `js/engine/instancing.js` oraz ograniczyłem zakres użycia przez `js/scene/prefabs.js`: `instanced: true` dotyczy przedmiotów złomowiska. Instancje tworzą się z widocznych zwykłych siatek, śledzą zmianę geometrii/materiału i przeliczają macierze przed rysowaniem; sprzątanie przy `remove()`/`dispose()` przywraca siatki lub usuwa paczki. **Nie potwierdziłem nowego błędu statycznego** w obsługiwanym zakresie. Nie uruchamiałem gry ani testów.
