@@ -1990,3 +1990,12 @@ Przeczytałem skrypt `tools/pixel-check.mjs` i prześledziłem jego asercje dla 
 61. **Sprawdzenie ZIP-a i PNG potwierdza tylko fragment sygnatury, nie poprawność pliku** — [kontrole PNG](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/pixel-check.mjs#L74-L76) i [ZIP-a](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/pixel-check.mjs#L145). PNG jest akceptowany, gdy bajty 1–3 tworzą tekst `PNG` i płótno ma szerokość; pominięte są pozostałe bajty sygnatury i możliwość zdekodowania obrazu. Dla ZIP-a kontrola patrzy wyłącznie na początkowe `PK\u0003\u0004` oraz obecność skryptu cięcia, więc ucięte albo niespójne archiwum nadal może przejść, mimo że opis skryptu mówi o poprawnym ZIP-ie. **Zapobieganie:** sprawdzać pełną sygnaturę PNG i zdekodować uzyskany obraz; dla ZIP-a walidować wpis, central directory, EOCD i CRC albo wykonać round-trip istniejącym czytnikiem ZIP. W przeciwnym razie raport powinien mówić wprost, że sprawdził tylko nagłówek.
 
 **Wynik:** sprawdzacz obejmuje wiele ścieżek Pixel Studio, ale asercje formatów nie uzasadniają jeszcze stwierdzenia, że eksportowany ZIP i PNG są poprawne. Dopisałem ograniczenie jako punkt 61. Kod narzędzia i aplikacji nie był zmieniany.
+
+
+## Przegląd głównego menu UI (2026-12-09)
+
+Po przeczytaniu `ui/README.md` przejrzałem `ui/data/catalog.js`, `ui/data/versions.js`, `ui/shell/menubar.js` i `ui/shell/i18n.js` pod kątem katalogu, wyboru języka i motywu oraz funkcji resetu ustawień. Analiza statyczna; nie uruchamiałem stron ani testów.
+
+62. **Reset danych nie potwierdza, że usunięcie baz IndexedDB się zakończyło** — [usuwanie baz](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/menubar.js#L260). `indexedDB.deleteDatabase()` zwraca `IDBOpenDBRequest`, a nie obietnicę; kod tylko wysyła żądanie i przechodzi dalej. Nie obsługuje `success`, `error` ani `blocked`, więc baza, do której strona lub inna karta wciąż ma otwarte połączenie, może nie zostać usunięta, choć menu po zakończeniu funkcji odświeża stronę i nie pokazuje niepowodzenia. **Zapobieganie:** zamykać połączenia aplikacji, opakować żądania w obietnice, czekać na wynik z limitem i pokazać, które bazy pozostały zablokowane; albo w opisie resetu nie obiecywać pełnego czyszczenia IndexedDB.
+
+**Wynik:** katalog, tłumaczenia i zapis wyboru motywu korzystają ze wspólnych rejestrów opisanych w `ui/README.md`. Znalazłem brak potwierdzenia zakończenia usuwania IndexedDB przy resecie i dopisałem go jako punkt 62. Kod UI nie był zmieniany.
