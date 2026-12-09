@@ -2170,3 +2170,8 @@ Przeczytałem `docs/guides/engine-api.md` i `docs/guides/ai.md`, a następnie pr
 72. **`journal` z `last: 0` zwraca cały dziennik zamiast zera wpisów** — [obliczenie limitu i wycinek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L489-L492). `Math.max(0, …)` dopuszcza 0, ale `slice(-0)` jest równoważne `slice(0)` i wybiera wszystkie wpisy. **Zapobieganie:** obsłużyć `last === 0` osobno jako pustą tablicę (lub odrzucić zero jako niedozwolone) i dodać przypadki graniczne 0, 1, większa liczba oraz liczba ujemna do weryfikacji dziennika.
 
 Weryfikacja statyczna API; nie uruchamiałem edytora ani testów.
+
+
+### Dodatkowy problem: atomowość poleceń gry i widoku
+
+73. **Paczka `atomic` nie cofa skutków poleceń gry i widoku** — [zbiór poleceń `LIVE`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L89-L91) i [wykonanie paczki przez `store.atomic`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L423-L426). `atomic` wykonuje po kolei także `play`, `act`, `camera`, `effect`, `sound` i pozostałe komendy `LIVE`; gdy późniejsza komenda zawiedzie, `store.atomic()` przywraca scenę i historię danych, ale nie zatrzymuje gry ani nie odwraca dźwięku, efektu lub ruchu kamery. Wynik obiecuje `rolledBack`, więc może sugerować pełne cofnięcie, choć skutki uboczne pozostają. **Zapobieganie:** przed wykonaniem atomowej paczki odrzucać komendy `LIVE` (tak jak w `dry`) albo jasno ograniczyć i opisać atomowość wyłącznie do danych sceny; skutki zewnętrzne wykonywać dopiero po zatwierdzeniu paczki.
