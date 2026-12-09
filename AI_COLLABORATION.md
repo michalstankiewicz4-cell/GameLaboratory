@@ -2083,3 +2083,8 @@ Przejrzałem `ui/data/keys.js`: strukturę skrótów dla stron, warianty EN/PL o
 ## Przegląd modułu wersji (2026-12-09)
 
 Przejrzałem `ui/data/versions.js`: mapę wersji aplikacji i stron, obsługę `data-lab-version` oraz moment wypełnienia etykiet. **Nie potwierdziłem błędu wykonania w samym module.** Klucze bez dopasowania są pomijane, więc pełna kontrola zgodności mapy z atrybutami HTML wymaga osobnego audytu odnośników. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd startu edytora sceny (2026-12-09)
+
+Przeczytałem `editor/README.md` i przejrzałem `editor/js/main.js`: inicjalizację sklepu i świata, budowanie modeli asynchronicznych, API, lekarza sceny, reguły, zdarzenia, panel skryptów i połączenia z oknami. **Nie potwierdziłem nowego błędu statycznego** w punkcie wejścia. Zależności i odpowiedzialności modułów są opisane w README. Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
