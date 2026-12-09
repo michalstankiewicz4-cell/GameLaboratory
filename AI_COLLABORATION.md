@@ -2142,3 +2142,12 @@ Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
 W porównaniu panelu reguł z walidacją sceny i resolverem `js/scene/rules.js` znalazłem drugi problem w polach wskazujących obiekty.
 
 70. **Reguła może wskazać inny obiekt, gdy scena zawiera powtarzające się nazwy** — [selektor zapisuje nazwę](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/rules-panel.js#L32-L33), [scena nie wymusza unikalności nazw](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js#L68-L74), a [walidacja i wykonanie wybierają pierwsze dopasowanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/rules.js#L99-L107). Dwa obiekty mogą legalnie mieć tę samą nazwę; lista w panelu pokazuje wtedy nierozróżnialne pozycje, a `find()` bierze pierwszy obiekt o tej nazwie. Reguła sygnału, akcji lub odległości może więc działać dla niezamierzonego elementu, a lekarz uzna odwołanie za prawidłowe. **Zapobieganie:** w polach UI zapisywać stabilne `id`, pokazywać nazwę jako etykietę (z krótkim ID przy duplikatach), utrzymać obsługę nazw w istniejących scenach i dodać diagnostykę niejednoznacznych odwołań tekstowych.
+
+
+## Przegląd stawiania modułów bazy (2026-12-09)
+
+Przeczytałem opis budowania w `docs/labs/surface.md` i przejrzałem `editor/js/world/placer.js`: trafianie promienia w grunt, walidację pochyłości/wody/kolizji, obsługę gestu oraz zapis postawionego modułu.
+
+71. **Jedno kliknięcie postawienia obróconego modułu zapisuje dwa kroki cofania** — [dodanie i obrót wykonywane osobno](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/world/placer.js#L76), przy czym [obie operacje samodzielnie zapisują historię](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/core/store.js#L48-L51) oraz [aktualizacja pola rejestruje kolejny stan](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/core/store.js#L75-L82). Po pierwszym cofnięciu obiekt pozostaje, ale wraca do kąta 0°; drugie usuwa obiekt. **Zapobieganie:** wykonać dodanie i ustawienie obrotu w `store.group()` jako jedną transakcję użytkownika albo rozszerzyć `add()` o rotację i testować zasadę „jedna akcja UI = jeden krok historii”.
+
+Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
