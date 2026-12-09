@@ -2013,3 +2013,8 @@ Przejrzałem `ui/shell/log.js` pod kątem wczytywania i zapisu `sessionStorage`,
 ## Kontrola karty ładowania UI (2026-12-09)
 
 Przejrzałem `ui/shell/loader.js` względem kontraktu z `ui/README.md`: ścieżkę startowego postępu, przekazanie sterowania przez `LabLoad.step()`, zakończenie przez `done()`, nakładkę `run()` i sprzątanie w `finally`. **Nie potwierdziłem nowego błędu statycznego** w tych ścieżkach. Obsługa zakończenia długiej operacji w `finally` oraz bezpieczne rozdzielenie kroku pracy od `cur` są obecne. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
+
+
+## Kontrola pasków i nawigacji UI (2026-12-09)
+
+Przejrzałem `ui/shell/bars.js` oraz `ui/shell/nav.js` z zasadami `ui/README.md`: automatyczny licznik FPS ustaje po przejęciu go przez `LabPerf`, a nawigacja montuje się tylko raz, korzysta z Navigation API tam, gdzie jest dostępne, i ma fallback dla starszych przeglądarek. **Nie potwierdziłem nowego błędu statycznego** w tych dwóch małych modułach. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
