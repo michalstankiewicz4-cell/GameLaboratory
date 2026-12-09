@@ -2180,3 +2180,8 @@ Weryfikacja statyczna API; nie uruchamiałem edytora ani testów.
 ## Przegląd strony gry bez edytora (2026-12-09)
 
 Przejrzałem `js/engine/play-page.js`: źródła sceny (adres, lokalny zapis, plik lub upuszczenie), wczytanie przez `game.load()`, oczekiwanie na tekstury, start po kliknięciu, obsługę Esc i przejścia do kolejnej sceny. Błąd `superseded` przy konkurencyjnym wczytaniu jest celowo pomijany zgodnie z kontraktem silnika. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem gry ani testów.
+
+
+## Przegląd adaptera `createGame` (2026-12-09)
+
+Przejrzałem `js/engine/game.js`: publiczne API gry, ładowanie scen, obsługę konkurujących wywołań `load()`, `dispose()`, kadr kamery, start pętli i przekazanie zdarzeń do gry. Numerowanie wczytań odrzuca spóźnione wyniki, a stan `disposed` jest sprawdzany po oczekiwaniu na zasoby oraz przy `start()`/`load()`. **Nie potwierdziłem nowego błędu statycznego** w adapterze gry. Nie uruchamiałem gry ani testów.
