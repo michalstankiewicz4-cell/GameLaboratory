@@ -2078,3 +2078,8 @@ Przejrzałem `ui/shell/windows.js`: zapis położenia i stanu, przeciąganie, pr
 ## Przegląd danych skrótów klawiaturowych (2026-12-09)
 
 Przejrzałem `ui/data/keys.js`: strukturę skrótów dla stron, warianty EN/PL oraz włączenie zmienionych przez gracza klawiszy z ustawień. Funkcja `keysFor()` buduje wiersze z wpisów lokalnych, a przy błędzie odczytu ustawień ma fallback do domyślnych nazw akcji. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd modułu wersji (2026-12-09)
+
+Przejrzałem `ui/data/versions.js`: mapę wersji aplikacji i stron, obsługę `data-lab-version` oraz moment wypełnienia etykiet. **Nie potwierdziłem błędu wykonania w samym module.** Klucze bez dopasowania są pomijane, więc pełna kontrola zgodności mapy z atrybutami HTML wymaga osobnego audytu odnośników. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
