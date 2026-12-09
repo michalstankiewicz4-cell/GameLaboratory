@@ -2027,3 +2027,8 @@ Przeczytałem opis okien w `ui/README.md` i przejrzałem `ui/shell/windows.js`: 
 64. **Poprawny składniowo, lecz niebędący obiektem zapis okien może przerwać inicjalizację całego systemu okien** — [odczyt i migracja stanu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/windows.js#L40-L44). `load()` po `JSON.parse()` zwraca dowolną prawdziwą wartość. Dla zapisu `5`, `"tekst"` albo `true` kod próbuje ustawić `state.__v = 2`; plik jest w trybie ścisłym, więc zapis właściwości do takiej wartości rzuci `TypeError` i przerwie `init()` przed zbudowaniem paneli oraz okien. **Zapobieganie:** wymagać niepustego, nie-tablicowego obiektu przed migracją; w przeciwnym razie użyć `{}` i nadpisać wadliwy stan. Dodać próbki dla skalarów JSON do mutacji stanu wspólnych okien.
 
 **Wynik:** gest przeciągania okien sprząta listenery także po `pointercancel`, a zmiany szerokości paneli są ograniczane do zadeklarowanego zakresu. Znalazłem brak walidacji kształtu zapisanego stanu i dopisałem go jako punkt 64. Kod UI nie był zmieniany.
+
+
+## Kontrola konsoli UI (2026-12-09)
+
+Przejrzałem `ui/shell/console.js` względem opisu w `ui/README.md`: filtry i liczniki, dodatkowe karty, prezentację wpisów, panel/przypięcie, zmianę rozmiaru i przeciąganie. Wiadomości i etykiety strony trafiają do DOM przez `textContent`; kontrolowane ikony SVG pochodzą ze stałych. **Nie potwierdziłem nowego błędu statycznego** w zakresie tego modułu. Nie uruchamiałem konsoli ani testów; kod nie był zmieniany.
