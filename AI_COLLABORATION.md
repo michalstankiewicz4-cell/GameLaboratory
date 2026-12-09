@@ -1846,3 +1846,14 @@ Przejrzałem ponownie ścieżki `EffectsApi`, `createEffects()`/`fx.set()` oraz 
 ## Ponowna kontrola Laboratorium efektów · ląd (2026-12-09)
 
 Przeczytałem ponownie `docs/labs/effects-land.md`, `labs/effects-land.html`, `js/labs/effects-land/effects-land.js` i `js/render/effects/fire/firekit.js`. Sprawdziłem wczytanie stanu, `FireApi.set/add`, `fire.add()`, `source.set()` oraz akumulatory emisji. Wcześniejszy punkt 16 jest naprawiony: `sane()` odrzuca m.in. nieskończoną moc, a każda składowa akumulatora ma limit 500 przed pętlą emisji. Nie potwierdziłem nowego błędu statycznego w sprawdzonych ścieżkach. `FireKit.set()` pozostaje niskopoziomowym, niezwalidowanym setterem konfiguracji, ale w tej stronie otrzymuje wyłącznie kontrolowane wartości ze stanu po `FireApi.set()`; nie potwierdziłem tu konkretnej awarii. To analiza statyczna bez uruchamiania sceny i testów.
+
+## Ponowna kontrola Laboratorium UI gry (2026-12-09)
+
+Przeczytałem ponownie `docs/labs/gameui.md`, stronę `labs/gameui.html` oraz `js/labs/gameui/gameui.js`, `js/gameui/screens.js`, `js/gameui/gameui.js`, `js/gameui/hud.js` i `js/gameui/dom.js`. Sprawdziłem normalizację definicji, ścieżki `bind`, aktualizację HUD-u oraz zapis i usuwanie zasobów. To kontrola statyczna; nie uruchamiałem laboratorium ani testów.
+
+- **Wcześniejszy punkt 17 — naprawiony.** `safePath()` odrzuca segmenty `__proto__`, `constructor` i `prototype`; używają go zarówno zapis (`setPath()`), jak i odczyt (`pick()`), a odczyt sprawdza własność pól przez `Object.hasOwn()`.
+- **Usuwanie zasobu UI — obsłużone.** Handler sprawdza wynik `removeAsset()` i pokazuje komunikat błędu, gdy przeglądarka nie pozwala zapisać zmiany.
+
+47. **Niepoprawne dane minimapy mogą przerwać aktualizację HUD-u** — [rysowanie minimapy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/hud.js#L63) i [aktualizacja wszystkich elementów HUD-u](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/hud.js#L88). Renderer bierze wartość z `bind` i bez sprawdzenia wykonuje `for (const p of pts)`, a następnie odczytuje `p.x` i `p.y`. Jeżeli stan gry zawiera obiekt niebędący iterowalną listą albo lista ma element `null`, `hud.update()` rzuca wyjątek; ponieważ przechodzi elementy po kolei, wyjątek może przerwać odświeżanie kolejnych elementów UI. Definicja opisuje minimapę jako listę punktów `{ x, y, kind }`, ale wartość pochodzi z bieżącego stanu gry i nie jest normalizowana przez `normalizeUI()`. **Zapobieganie:** przed rysowaniem traktować wartość inną niż tablica jako pustą listę; filtrować rekordy do niepustych obiektów ze skończonym `x` i `y`, rozważyć limit liczby punktów, by zbyt duża lista nie blokowała klatki.
+
+**Wynik:** punkt 17 jest naprawiony, a w tym laboratorium nieudane usuwanie zasobu również jest obsłużone. Znalazłem nowy problem odporności HUD-u na niepoprawne dane minimapy i dopisałem go jako punkt 47. Kod aplikacji nie był zmieniany.
