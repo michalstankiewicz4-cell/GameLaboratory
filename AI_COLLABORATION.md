@@ -1897,3 +1897,13 @@ Przeczytałem `docs/labs/sound-effects.md`, stronę `labs/sound-effects.html`, s
 - **Nie potwierdziłem nowego błędu statycznego** w przejrzanym zakresie. Nie uruchamiałem dźwięków ani testów.
 
 Kod aplikacji nie był zmieniany.
+
+## Przegląd Laboratorium mowy (2026-12-09)
+
+Przeczytałem `docs/labs/sound-speech.md`, `labs/sound-speech.html`, `js/labs/sound-speech/sound-speech.js` i `js/audio/voice/voicekit.js`. Sprawdziłem normalizację głosu, `VoiceApi.say()`, mowę przeglądarki, formanty, szept, zatrzymywanie wypowiedzi i tworzenie efektów audio. Przegląd statyczny; bez odtwarzania dźwięku i testów.
+
+- **Wcześniejszy punkt 18 — naprawiony.** `murmur()` przyjmuje teraz jedynie całkowitą liczbę sylab 1–8; niepoprawne `Infinity` i duże wartości przechodzą na losowy, ograniczony zakres 3–8, więc pętla nie może być nieograniczona.
+
+52. **Brak limitu tekstu może synchronicznie utworzyć ogromną liczbę węzłów audio** — [podział tekstu na sylaby](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/audio/voice/voicekit.js#L103), [renderowanie formantów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/audio/voice/voicekit.js#L118) i [wejście API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/sound-speech/sound-speech.js#L99). `VoiceApi.say(text, voice)` nie ogranicza długości tekstu, a pole tekstowe nie ma `maxlength`. Przy trybie `formant` `babble()` przechodzi synchronicznie po każdej sylabie i spółgłoskach, tworząc oscylatory, filtry, gainy i źródła szumu; liczba iteracji i węzłów rośnie wraz z długością wejścia. Bardzo długi tekst z API lub wklejki może więc zablokować główny wątek albo wyczerpać zasoby audio. **Zapobieganie:** określić limit znaków/sylab wspólny dla `VoiceApi`, `say()` i `babble()`, odrzucać nadmiar przed tworzeniem grafu albo porcjować wypowiedź i sprzątać poprzednią porcję przed następną. Dodać też czytelny wynik o przekroczeniu limitu.
+
+**Wynik:** wcześniejszy limit pętli szeptu działa; znalazłem osobny brak limitu długości wypowiedzi formantowej i dopisałem go jako punkt 52. Kod aplikacji nie był zmieniany.
