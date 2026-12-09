@@ -2340,3 +2340,14 @@ W sprawdzonym module wiązek optycznych nie potwierdziłem nowego błędu statyc
 ## Przegląd pipeline’u obrazu morza (2026-12-09)
 
 Przejrzałem `js/render/sea/look.js`, `materials.js` i `post.js`: tworzenie i wymianę render targetu, mapy głębi, uniformy shaderów, przełączanie presetów, podział obrazu oraz parametry renderowania. W sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd ekranów CRT i obrazu z kamer (2026-12-09)
+
+Przejrzałem `crt.js`, `feed.js`, `screen-focus.js` oraz użycia w modelach monitorów, stacji w laboratorium mechaniki i laboratorium wnętrz.
+
+85. **Błąd renderowania feedu może pozostawić monitory ukryte i renderer w zmienionym stanie.** `createFeed.render()` zapamiętuje widoczność ekranów, ukrywa je i zmienia cel renderowania, tryb XR oraz tone mapping. Przywracanie tych wartości jest dopiero po `renderer.render()`, bez `try/finally`. Jeśli rysowanie feedu rzuci wyjątek (np. przez utratę kontekstu lub błąd renderera), ekrany zostaną ukryte, cel renderowania może pozostać feedem, a XR/tone mapping nie wrócą do wcześniejszego stanu. Wywołanie jest w kroku stacji wideo; jego błąd nie jest lokalnie przechwytywany.
+   - Pliki: [feed.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/video/feed.js), [video-station.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/video-station.js)
+   - **Zapobieganie:** przenieść całą modyfikację stanu renderera i widoczności do struktury `try/finally`, przywracając dokładne wartości zapamiętane przed renderem. Opcjonalnie przechwycić błąd na poziomie feedu i zgłosić stan niedostępnego obrazu bez przerywania klatki laboratorium; sprawdzić sprzątanie po kontrolowanym wyjątku.
+
+W sprawdzonym cyklu życia tekstury CRT jej właściciel wywołuje `dispose()`; nie potwierdziłem kolejnego błędu statycznego w CRT ani sterowaniu przybliżeniem ekranu. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
