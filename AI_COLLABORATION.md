@@ -2088,3 +2088,8 @@ Przejrzałem `ui/data/versions.js`: mapę wersji aplikacji i stron, obsługę `d
 ## Przegląd startu edytora sceny (2026-12-09)
 
 Przeczytałem `editor/README.md` i przejrzałem `editor/js/main.js`: inicjalizację sklepu i świata, budowanie modeli asynchronicznych, API, lekarza sceny, reguły, zdarzenia, panel skryptów i połączenia z oknami. **Nie potwierdziłem nowego błędu statycznego** w punkcie wejścia. Zależności i odpowiedzialności modułów są opisane w README. Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd stanu edytora sceny (2026-12-09)
+
+Przejrzałem `editor/js/core/store.js`: odczyt i normalizację sceny, zapis z opóźnieniem, powiadamianie widoków, wybór obiektów, historię cofania, grupowanie zmian oraz `trial()`/`atomic()`. **Nie potwierdziłem nowego błędu statycznego** w sklepie. Próby przywracają scenę i wybór w `finally`, a transakcje nieudane odtwarzają również historię. Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
