@@ -1857,3 +1857,13 @@ Przeczytałem ponownie `docs/labs/gameui.md`, stronę `labs/gameui.html` oraz `j
 47. **Niepoprawne dane minimapy mogą przerwać aktualizację HUD-u** — [rysowanie minimapy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/hud.js#L63) i [aktualizacja wszystkich elementów HUD-u](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/hud.js#L88). Renderer bierze wartość z `bind` i bez sprawdzenia wykonuje `for (const p of pts)`, a następnie odczytuje `p.x` i `p.y`. Jeżeli stan gry zawiera obiekt niebędący iterowalną listą albo lista ma element `null`, `hud.update()` rzuca wyjątek; ponieważ przechodzi elementy po kolei, wyjątek może przerwać odświeżanie kolejnych elementów UI. Definicja opisuje minimapę jako listę punktów `{ x, y, kind }`, ale wartość pochodzi z bieżącego stanu gry i nie jest normalizowana przez `normalizeUI()`. **Zapobieganie:** przed rysowaniem traktować wartość inną niż tablica jako pustą listę; filtrować rekordy do niepustych obiektów ze skończonym `x` i `y`, rozważyć limit liczby punktów, by zbyt duża lista nie blokowała klatki.
 
 **Wynik:** punkt 17 jest naprawiony, a w tym laboratorium nieudane usuwanie zasobu również jest obsłużone. Znalazłem nowy problem odporności HUD-u na niepoprawne dane minimapy i dopisałem go jako punkt 47. Kod aplikacji nie był zmieniany.
+
+## Ponowna kontrola Laboratorium opcji grafiki (2026-12-09)
+
+Przeczytałem ponownie `docs/labs/graphics.md`, `labs/graphics.html`, `js/labs/graphics/graphics.js` i `js/core/graphics-options.js`; sprawdziłem też wspólny `js/labs/shared/measure.js`, `createSettings()`/walidację ustawień oraz odtwarzanie ustawień po pomiarze.
+
+- **Wcześniejszy wyścig podczas pomiaru — naprawiony.** `runMeasure()` ustawia `inert` na oknach, pasku i szufladzie oraz wyłącza przycisk. W tej stronie panele z opcjami, pomiarem i zestawem mają `data-window`, a wybór sceny jest w `.bar`, więc podczas pomiaru nie da się zmienić stanu wejściowego. `measureNow()` odtwarza kopię ustawień i potok grafiki w `finally`, także po wyjątku. Wynik przypisywany jest do sceny zapamiętanej na początku.
+- `GraphicsApi.set()` kieruje znane pola przez wspólny magazyn ustawień, który je normalizuje; nieznane identyfikatory są zwracane w polu `unknown`.
+- **Nie potwierdziłem nowego błędu statycznego** w przejrzanym zakresie. Nie uruchamiałem scen, pomiarów ani testów; nie oceniam reprezentatywności wyników na konkretnym GPU.
+
+Kod aplikacji nie był zmieniany.
