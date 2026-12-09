@@ -2256,3 +2256,12 @@ Sprawdziłem również `js/render/auto-graphics.js` w zestawieniu z `js/core/set
 77. **Zmiana celu automatycznej rozdzielczości nie zeruje liczników adaptacji** — [odtworzenie regulatora po zmianie parametrów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/auto-graphics.js#L23-L25). Zmiana `targetFps`, `maxRes` lub `fpsCap` tworzy nowy `AutoResolution`, ale zachowuje `warm`, `low` i `high` z poprzednich parametrów. Regulator może więc ocenić nowy cel na podstawie czasu rozgrzewania lub zapasu/deficytu zebranego dla poprzedniego celu i zmienić preset AUTO wcześniej, niż przewiduje opisany okres obserwacji. **Zapobieganie:** przy zmianie klucza parametrów wyzerować okres rozgrzewania oraz liczniki `low/high` (i wyczyścić próbki starego regulatora); sprawdzić zmianę celu podczas gry po długim okresie niskiego FPS i po długim okresie zapasu.
 
 Poza tym nie potwierdziłem kolejnego błędu statycznego w adaptacji grafiki. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Niezgodność ścieżek w przewodniku renderowania (2026-12-09)
+
+Podczas próby prześledzenia opisanej konwersji kolorów porównałem odwołania z `docs/guides/rendering.md` z katalogami `js/scene` i `js/core` na bieżącej gałęzi `main`.
+
+78. **Przewodnik wskazuje nieistniejące ścieżki modułów kolorów** — [opis zarządzania kolorami](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/guides/rendering.md) odsyła do `js/scene/colorManagement.js` i `core/utils.js#sRGBTexture()`. W katalogach `js/scene` nie ma pliku `colorManagement.js`, a w `js/core` znajduje się `util.js`, nie `utils.js`. Nie mogłem więc potwierdzić na podstawie tych odnośników, gdzie opisany mechanizm jest obecnie zaimplementowany; sama rozbieżność wskazuje na nieaktualną dokumentację albo błędne nazwy ścieżek. **Zapobieganie:** poprawić linki do aktualnych modułów lub skorygować opis, jeśli funkcjonalność została przeniesiona/usunięta; dodać do Doktora jakości kontrolę, że lokalne ścieżki w dokumentacji istnieją.
+
+To ustalenie dotyczy zgodności dokumentacji z drzewem repozytorium; nie przesądza, że konwersja kolorów nie działa. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
