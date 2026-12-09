@@ -2204,3 +2204,12 @@ Przegląd statyczny; nie uruchamiałem gry ani testów.
 ## Przegląd sterowania klawiaturą gry (2026-12-09)
 
 Przejrzałem `js/engine/input.js`: kody klawiszy, regulację dźwigni i pedału, przełączane podwozie/klapy, puszczanie klawiszy oraz czyszczenie stanu po utracie fokusu i `dispose()`. Zdarzenia klawiatury są odpinane przez `AbortController`, a focus loss czyści trzymane klawisze. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem gry ani testów.
+
+
+## Przegląd mostka UI gry w scenie (2026-12-09)
+
+Przeczytałem `docs/labs/gameui.md` i przejrzałem `js/engine/play-ui.js` w połączeniu z wywołaniem z `js/engine/play.js`.
+
+75. **Zegar `time` w HUD UI gry idzie również podczas menu, pauzy i wstrzymania** — [mostek dodaje każdy `dt` do czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/play-ui.js#L39-L47), a [wywołanie UI odbywa się poza warunkiem aktywnej symulacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/play.js#L403-L416). W tym samym czasie `gameT` oraz zegar reguł zwiększają się tylko, gdy faza jest aktywna. Dokumentacja opisuje `time` UI jako sekundy gry i mówi, że podczas menu/pauzy wszystko stoi. HUD lub ekran menu może więc pokazywać czas inny niż `rules.time`, a zapis zachowuje właściwy `gameT`. **Zapobieganie:** przekazywać do UI zegar symulacji jako źródło prawdy (np. `gameT`) albo aktualizować jego czas tylko w aktywnych fazach; sprawdzić startowe menu, pauzę, `hold()` i wznowienie.
+
+Nie uruchamiałem gry ani testów.
