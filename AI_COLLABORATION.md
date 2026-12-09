@@ -2190,3 +2190,12 @@ Przejrzałem `js/engine/game.js`: publiczne API gry, ładowanie scen, obsługę 
 ## Przegląd pętli rozgrywki (2026-12-09)
 
 Przeczytałem dokumentację reguł i zapisu stanu, a następnie przejrzałem `js/engine/play.js`: start/stop, fazy menu/pauzy/końca, zachowania i sygnały, wejście myszy i klawiatury, kamerę, dźwięk, pogodę oraz zapis i odtwarzanie stanu. Obsługa błędu w `applySave()` zatrzymuje grę, a odtwarzanie uruchamia reguły w trybie restore. **Nie potwierdziłem nowego błędu statycznego** w tej pętli podczas tej kontroli. Nie uruchamiałem gry ani testów.
+
+
+## Przegląd odtwarzania zapisu gry (2026-12-09)
+
+Przejrzałem `js/engine/game-save.js` względem `docs/scene/save.md`: zbieranie danych, przedmioty i odłamki, zachowania, reguły, pogodę, UI oraz kamerę.
+
+74. **Błąd `behavior.load()` zostaje ostrzeżeniem, więc wczytanie może zakończyć się stanem częściowym** — [wyjątek jest pochłaniany](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/game-save.js#L93-L98). Dokumentacja mówi, że błąd podczas odtwarzania zatrzymuje grę i nie pozostawia częściowo wczytanego stanu. Tymczasem wyjątek konkretnego zachowania trafia do `warnings`, po czym `applySave()` kontynuuje ładowanie pozostałych obiektów, reguł, pogody, UI i kamery; `play.restore()` otrzymuje sukces z ostrzeżeniami. Gra może więc działać z mieszaniną stanu początkowego i zapisanego. **Zapobieganie:** rozróżnić oczekiwane pominięcie niepasującego elementu zmienionej sceny od błędu wykonania `load()`; przy tym drugim przerwać `applySave()`, rzucić błąd i pozwolić `restore()` zatrzymać grę. Sprawdzić scenariusz, w którym `load()` jednego zachowania rzuca wyjątek po wczytaniu wcześniejszych elementów.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów.
