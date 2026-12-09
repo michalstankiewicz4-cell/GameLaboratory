@@ -2218,3 +2218,8 @@ Nie uruchamiałem gry ani testów.
 ## Przegląd ekranu końca gry (2026-12-09)
 
 Przejrzałem `js/engine/end-screen.js`: prezentację wyniku i liczb HUD, przyciski ponownej gry/stopu oraz warunkowe „Graj dalej” przy `rules.end: 'live'`. Teksty są wstawiane jako tekst, karta jest usuwana przed wykonaniem akcji przycisku, a przycisk główny otrzymuje fokus. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem gry ani testów.
+
+
+## Przegląd świata 3D sceny (2026-12-09)
+
+Przejrzałem `js/engine/world.js`: tworzenie renderer/świata, synchronizację modeli i środowiska, zasoby terenu i nieba, LOD, cienie, efekty, klatkę renderowania oraz `dispose()`. Sprawdziłem też, że `clearEffects()` zwalnia bieżące instancje biblioteki, a jej `play()` może utworzyć je ponownie. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem edytora ani gry.
