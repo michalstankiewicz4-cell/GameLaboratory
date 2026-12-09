@@ -2311,3 +2311,15 @@ Przejrzałem `scan.js`, `marker.js`, `textures.js`, `land.js` oraz `fire/firekit
 82. **`FireKit.clear()` pozostawia aktywne światła punktowe** — [czyszczenie źródeł i pul cząstek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/fire/firekit.js#L193-L195) nie zeruje intensywności obiektów z tablicy `lights`. Jeśli `clear()` zostanie wywołane między aktualizacjami, ogień znika z pul cząstek, ale wcześniej ustawione światła nadal oświetlają scenę do kolejnego `update()`. **Zapobieganie:** w `clear()` natychmiast ustawić intensywność wszystkich świateł na zero; sprawdzić czyszczenie między klatkami i po nim bez kolejnego update.
 
 W sprawdzonych ścieżkach skanu, znaczników, tekstur i cząstek lądowych nie potwierdziłem nowego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+
+## Przegląd ArtKit i wizualizacji chemii (2026-12-09)
+
+Przejrzałem dalszą część `js/render/art/artkit.js`, zakresy kontrolek laboratorium sztuki, `js/labs/art/art.js`, `js/render/chem/effects.js`, `js/render/chem/liquid.js` oraz właściciela wizualizacji w `js/scene/chemistry.js`.
+
+83. **Render ArtKit nie ogranicza łącznej liczby pikseli, więc poprawny spec może zużyć bardzo dużo pamięci i zablokować kartę.** Normalizator dopuszcza dłuższy bok 4096 px i proporcję do 4:1; publiczne `render(spec)` może więc utworzyć obraz 16 384 × 4 096 (67,1 mln pikseli). Laboratorium ogranicza proporcję do 16:9, ale przy rozmiarze 4096 nadal tworzy ok. 9,4 mln pikseli. Renderowanie równocześnie utrzymuje kilka pełnowymiarowych canvasów, dane `ImageData` oraz tablice wysokości; część technik i konwersji dokłada kolejne bufory. To stwarza realne ryzyko wysokiego szczytowego zużycia pamięci i długiego blokowania głównego wątku przy dużych, dozwolonych ustawieniach, choć nie potwierdza samo w sobie awarii na każdej przeglądarce.
+   - Pliki: [artkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/artkit.js), [art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/art/art.js), [art.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/labs/art.html)
+   - **Zapobieganie:** ograniczyć łączną powierzchnię obrazu, nie tylko długość boku; ten sam limit egzekwować w API i UI. Dla wysokich rozdzielczości rozważyć renderowanie etapami lub w workerze i wcześniej oszacować koszt pamięci, odrzucając albo ostrzegając o żądaniu przekraczającym budżet. Zachować jawny status „zakres ograniczony”, jeśli część pracy jest pomijana.
+
+W przejrzanych ścieżkach tworzenia i aktualizacji wizualizacji chemicznej nie potwierdziłem kolejnego błędu statycznego; przebudowywane geometrie osadu, piany i wstążki są zwalniane przed zastąpieniem. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
