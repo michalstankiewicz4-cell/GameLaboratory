@@ -1963,3 +1963,12 @@ Przeczytałem `docs/tools/comments.md` i przejrzałem `tools/comments.mjs`: zakr
 58. **Literały tekstowe mogą fałszywie potwierdzić istnienie nazwy w kodzie** — [zbieranie identyfikatorów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/comments.mjs#L61-L65). `bare` powstaje przez usunięcie komentarzy, ale pozostawia napisy i tekst szablonów; wyrażenie zbierające tokeny zapisuje ich słowa do `ident`, a `has()` później uznaje każde takie trafienie za nazwę występującą w kodzie. Jeżeli komentarz odwołuje się do usuniętej funkcji, pola lub metody, sam tekst w stringu może ukryć tę nieaktualność przed kontrolą automatyczną. **Zapobieganie:** przed zbieraniem identyfikatorów poprawnie zamaskować literały string/template/regex (z zachowaniem identyfikatorów z interpolacji `${…}`), najlepiej użyć parsera JavaScript; dodać próbkę, gdzie nazwa występuje tylko w stringu i ma być zgłoszona jako nieobecna.
 
 **Wynik:** ręczny przegląd sensu komentarzy nadal pozostaje konieczny, jak deklaruje dokumentacja, ale znalazłem konkretną lukę w automatycznym potwierdzaniu nazw. Dopisałem ją jako punkt 58. Kod narzędzia i aplikacji nie był zmieniany.
+
+
+## Przegląd Wiki i jej generatora (2026-12-09)
+
+Przeczytałem `docs/tools/wiki.md` oraz przejrzałem `wiki/index.html`, `wiki/wiki.js`, `tools/wiki/build.mjs`, `tools/wiki/collect.js`, `tools/wiki/collect-page.js` i `tools/wiki/thumbs.js`. Sprawdziłem routing, wyszukiwanie, tworzenie kart przez DOM, połączenie z generowanymi danymi i główne ścieżki generatora. Nie uruchamiałem budowania ani testów.
+
+59. **Niepoprawny procent w adresie Wiki przerywa obsługę trasy** — [dekodowanie fragmentu URL](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/wiki/wiki.js#L104-L109). `route()` wykonuje `decodeURIComponent()` bez obsługi `URIError`; ręcznie wpisany lub zewnętrzny fragment, np. `#/search/%`, rzuci wyjątek. Ponieważ ta sama funkcja działa przy starcie i na `hashchange`, ekran Wiki nie zrenderuje trasy, dopóki użytkownik nie przejdzie pod poprawny adres. **Zapobieganie:** przechwycić błąd dekodowania i wrócić do strony głównej albo wyświetlić bezpieczny komunikat; lepiej dekodować tylko segmenty, które wymagają kodowania.
+
+**Wynik:** elementy treści tworzone są przez DOM i `textContent`, a nie przez wstawianie danych wiki jako HTML. Znalazłem problem odporności routingu na uszkodzony fragment URL i dopisałem go jako punkt 59. Kod Wiki i generatora nie był zmieniany.
