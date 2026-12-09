@@ -2135,3 +2135,10 @@ Przeczytałem `docs/scene/rules.md`, a następnie przejrzałem `editor/js/ui/rul
 69. **Ruch obiektu niepotrzebnie przebudowuje całe okno Reguły** — [nasłuch zmian store](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/rules-panel.js#L164-L167). Panel nasłuchuje zdarzeń `place`, choć w tym UI listy zależą od nazw obiektów, zachowań i reguł, nie od pozycji. Podczas przeciągania uchwytu `place` przychodzi wielokrotnie, a `render()` opróżnia i tworzy całe okno od nowa — może skasować fokus, pozycję przewijania i stan rozwiniętych sekcji. **Zapobieganie:** ograniczyć renderowanie do `rules`, `scene` i `objects`; jeśli pozycja jest potrzebna dla jakiegoś pola, aktualizować tylko to pole lub odświeżać po zakończeniu przeciągania.
 
 Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
+
+
+## Dodatkowa kontrola odwołań do obiektów w regułach (2026-12-09)
+
+W porównaniu panelu reguł z walidacją sceny i resolverem `js/scene/rules.js` znalazłem drugi problem w polach wskazujących obiekty.
+
+70. **Reguła może wskazać inny obiekt, gdy scena zawiera powtarzające się nazwy** — [selektor zapisuje nazwę](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/rules-panel.js#L32-L33), [scena nie wymusza unikalności nazw](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/scene-data.js#L68-L74), a [walidacja i wykonanie wybierają pierwsze dopasowanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/rules.js#L99-L107). Dwa obiekty mogą legalnie mieć tę samą nazwę; lista w panelu pokazuje wtedy nierozróżnialne pozycje, a `find()` bierze pierwszy obiekt o tej nazwie. Reguła sygnału, akcji lub odległości może więc działać dla niezamierzonego elementu, a lekarz uzna odwołanie za prawidłowe. **Zapobieganie:** w polach UI zapisywać stabilne `id`, pokazywać nazwę jako etykietę (z krótkim ID przy duplikatach), utrzymać obsługę nazw w istniejących scenach i dodać diagnostykę niejednoznacznych odwołań tekstowych.
