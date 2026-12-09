@@ -1936,3 +1936,12 @@ Przeczytałem `docs/tools/quality.md` oraz przejrzałem implementację `tools/qu
 56. **Reguła `input/gesture-cancel` może przeoczyć nieobsłużony gest, gdy inny gest w tym samym pliku ma anulowanie** — [warunek pominięcia wyniku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/static.mjs#L37-L40). Kontrola znajduje pierwsze `pointerdown` i sprawdza następnie cały plik jedną globalną obecnością `pointercancel` lub `onGestureEnd()`. Jeśli skrypt obsługuje kilka niezależnych przeciągań, poprawnie zabezpieczony pierwszy gest wystarczy, by reguła nie zgłosiła drugiego gestu bez ścieżki anulowania. **Zapobieganie:** powiązać kontrolę `pointerdown` z konkretnym elementem/handlerem i jego zakończeniami (najlepiej przez parser składni), a do samosprawdzenia dodać próbkę, gdzie plik zawiera jeden poprawny i jeden wadliwy gest. Do tego czasu tę regułę należy traktować jako heurystykę, nie dowód, że wszystkie gesty mają sprzątanie.
 
 **Wynik:** sam doktor ma szerokie próby i raportuje zakres, ale znalazłem fałszywie ujemny przypadek w statycznej kontroli gestów. Dopisałem go jako punkt 56. Kod Doktora i aplikacji nie był zmieniany.
+
+
+## Przegląd narzędzia metryk kodu (2026-12-09)
+
+Przeczytałem `docs/tools/metrics.md` oraz przejrzałem `tools/metrics.mjs`, `tools/metrics/measure.mjs` i `tools/metrics/scan.mjs`. Sprawdziłem statycznie zakres plików, wyliczanie importów i churnu, obsługę błędów skanera oraz samosprawdzenie parsera. Nie uruchamiałem narzędzia ani testów.
+
+**Wynik:** nie potwierdziłem nowego błędu w tym zakresie. Implementacja odpowiada opisowi: narzędzie nie jest bramką CI, pomija zależności i katalogi wyjściowe, a metryki jawnie przedstawia jako wskazówki. Własny skaner bez AST może niedokładnie policzyć rzadkie konstrukcje — dokumentacja ujawnia to ograniczenie, a samosprawdzenie ma zatrzymać raport, gdy nie przejdzie znanych próbek. Błędy odczytu/skanowania są widoczne w raporcie jako liczba nieprzeczytanych plików.
+
+Kod aplikacji i narzędzia nie był zmieniany.
