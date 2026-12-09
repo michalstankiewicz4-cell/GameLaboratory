@@ -1999,3 +1999,12 @@ Po przeczytaniu `ui/README.md` przejrzałem `ui/data/catalog.js`, `ui/data/versi
 62. **Reset danych nie potwierdza, że usunięcie baz IndexedDB się zakończyło** — [usuwanie baz](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/menubar.js#L260). `indexedDB.deleteDatabase()` zwraca `IDBOpenDBRequest`, a nie obietnicę; kod tylko wysyła żądanie i przechodzi dalej. Nie obsługuje `success`, `error` ani `blocked`, więc baza, do której strona lub inna karta wciąż ma otwarte połączenie, może nie zostać usunięta, choć menu po zakończeniu funkcji odświeża stronę i nie pokazuje niepowodzenia. **Zapobieganie:** zamykać połączenia aplikacji, opakować żądania w obietnice, czekać na wynik z limitem i pokazać, które bazy pozostały zablokowane; albo w opisie resetu nie obiecywać pełnego czyszczenia IndexedDB.
 
 **Wynik:** katalog, tłumaczenia i zapis wyboru motywu korzystają ze wspólnych rejestrów opisanych w `ui/README.md`. Znalazłem brak potwierdzenia zakończenia usuwania IndexedDB przy resecie i dopisałem go jako punkt 62. Kod UI nie był zmieniany.
+
+
+## Przegląd dziennika UI (2026-12-09)
+
+Przejrzałem `ui/shell/log.js` pod kątem wczytywania i zapisu `sessionStorage`, ograniczania liczby wpisów oraz przechwytywania błędów, ostrzeżeń i odrzuconych obietnic. Nie uruchamiałem stron ani testów.
+
+63. **Jeden niepoprawny, ale poprawnie sparsowany wpis może zablokować zapis całego dziennika** — [odtwarzanie i serializacja wpisów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/log.js#L17-L19). Przy odczycie każdy element JSON jest kopiowany bez sprawdzenia kształtu i daty. Wartość np. `[{}]` utworzy `Invalid Date` i brak `msg`; późniejsze `save()` wywoła `toISOString()` lub `slice()` na wadliwych polach, a jeden wyjątek przerwie serializację wszystkich wpisów. Wyjątek jest po cichu przechwycony, więc nowe komunikaty nie zapiszą się do `sessionStorage`. **Zapobieganie:** walidować rekordy przy odczycie (skończona data, dozwolony poziom, tekst wiadomości i strony), odrzucić wadliwe elementy i dodatkowo serializować bezpiecznie każdy rekord.
+
+**Wynik:** przechwytywanie błędów strony oraz ograniczenie logu do 600 wpisów są obecne; znalazłem brak walidacji rekordów odtwarzanych z `sessionStorage` i dopisałem go jako punkt 63. Kod UI nie był zmieniany.
