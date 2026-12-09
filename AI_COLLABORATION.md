@@ -2116,3 +2116,8 @@ Przejrzałem `editor/js/ui/toolbar.js`: wybór sceny, import pliku, zapisywanie,
 68. **Błąd asynchronicznego budowania sceny nie trafia do obsługi błędów, a UI wcześniej pokazuje sukces** — [wczytywanie gotowej sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/toolbar.js#L22-L27) i [wczytywanie pliku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/toolbar.js#L48-L52), w połączeniu z [propagacją błędu przez loader](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/loader.js#L73-L81). `.then()` obsługuje tylko sukces i nie ma `.catch()`; status powodzenia jest ustawiany natychmiast. Jeżeli asynchroniczne `world.syncObjects()`/budowanie modelu odrzuci obietnicę, użytkownik może zobaczyć niepełną scenę i komunikat sukcesu, a błąd stanie się nieobsłużonym odrzuceniem. **Zapobieganie:** przenieść sukces do ścieżki po `await`, dodać `.catch()` z komunikatem błędu i logiem, a status „wczytano” ustawiać dopiero po zakończeniu budowy.
 
 Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd konsoli API edytora (2026-12-09)
+
+Przejrzałem `editor/js/ui/api-console.js`: parsowanie JSON, uruchamianie poleceń, prezentację wyników, skróty Ctrl/⌘+Enter oraz wpis do dziennika. Wyniki są wstawiane jako tekst, a odpowiedzi `{ ok: ... }` mają wspólną obsługę. Adapter zakłada, że `api.run()` zwraca wynik zgodny z kontraktem; nie dopisuję braku `try/catch` jako błędu bez potwierdzenia, że API może rzucić wyjątek. **Nie potwierdziłem błędu w samym adapterze.** Nie uruchamiałem edytora ani testów.
