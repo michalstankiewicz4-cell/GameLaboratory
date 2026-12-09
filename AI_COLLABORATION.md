@@ -2073,3 +2073,8 @@ Przejrzałem `ui/shell/scripts.js`: kafelki, szczegóły skryptu, linki do plik�
 Przejrzałem `ui/shell/windows.js`: zapis położenia i stanu, przeciąganie, przypinanie do paneli, widok wąski, karty paneli oraz `LabView`.
 
 66. **Odpinane okno może wrócić na koniec pierwotnego kontenera zamiast na zapamiętaną pozycję** — [zapamiętanie sąsiada i odpinanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/windows.js#L129-L132) oraz [odtwarzanie pozycji DOM](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/windows.js#L155-L162). `make()` zapisuje `w.home.next` jako następny element, ale kolejne okna są później opakowywane i przenoszone do paneli. Przy odpinaniu warunek `w.home.next.parentNode === w.home.parent` zwykle przestaje być spełniony, więc okno jest dopinane na końcu kontenera. Może to zmienić kolejność DOM, np. przy kolejnych zmianach trybu lub dla nawigacji klawiaturą. **Zapobieganie:** zapisywać stabilny identyfikator/pozycję względem okien źródłowych albo wyliczać miejsce powrotu z `wins` i `side`; sprawdzić scenariusz kilku okien przypiętych, odpięcie pierwszego i ponowne przypięcie. Przegląd statyczny; nie uruchamiałem stron ani testów.
+
+
+## Przegląd danych skrótów klawiaturowych (2026-12-09)
+
+Przejrzałem `ui/data/keys.js`: strukturę skrótów dla stron, warianty EN/PL oraz włączenie zmienionych przez gracza klawiszy z ustawień. Funkcja `keysFor()` buduje wiersze z wpisów lokalnych, a przy błędzie odczytu ustawień ma fallback do domyślnych nazw akcji. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
