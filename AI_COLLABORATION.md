@@ -2156,3 +2156,8 @@ Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
 ## Przegląd podglądu zasięgu dźwięku (2026-12-09)
 
 Przejrzałem `editor/js/world/sound-range.js`: widoczność w trybie edycji, pozycję z modelu, wewnętrzny zasięg pełnej głośności i zewnętrzną granicę słyszalności. Kule są osobnymi elementami sceny i nie wchodzą do `world.root`, więc nie uczestniczą w wyborze modeli. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem edytora ani testów.
+
+
+## Przegląd tłumaczeń edytora (2026-12-09)
+
+Przejrzałem `editor/js/i18n/i18n.js` oraz porównałem klucze w `editor/js/i18n/en.js` i `editor/js/i18n/pl.js` metodą statycznego odczytu źródeł: oba pliki mają po 256 kluczy i nie ma brakujących odpowiedników. Moduł tłumaczeń stosuje angielski fallback i `textContent` dla atrybutów tekstowych. **Nie potwierdziłem niespójności zestawu kluczy.** Nie uruchamiałem edytora ani testów.
