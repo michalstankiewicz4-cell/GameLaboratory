@@ -2288,3 +2288,12 @@ Przejrzałem `js/render/effects/swarm-fx.js`, `black-holes.js`, `bubbles.js` i `
 80. **Czyszczenie efektów roju porzuca znaczniki i portale bez usuwania ich ze sceny** — [tworzenie i aktualizacja tych obiektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/swarm-fx.js#L72-L91) dodają ich grupy do `root`, a [`clear()` tylko opróżnia tablice](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/swarm-fx.js#L133-L135). Dla `marker` i `portal` nie ma wcześniej `removeFromParent()`/ `dispose()`; po utracie referencji pozostają w scenie i przestają być aktualizowane. Efekt `clear()` (np. czyszczenie biblioteki efektów) może więc pozostawić widoczne obiekty i zasoby. **Zapobieganie:** przed wyzerowaniem list jawnie usuwać grupy markerów i wywoływać `dispose()` portali; sprawdzić, że po czyszczeniu liczba dzieci `root` i aktywnych efektów wraca do wartości bazowej.
 
 W sprawdzonych ścieżkach czarnych dziur i kul cieczy nie potwierdziłem kolejnego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd pocisków, odłamków i portali (2026-12-09)
+
+Przejrzałem `shots.js`, `orbs.js`, `debris.js`, `lightning.js`, `zaps.js` oraz ponownie cykl życia `portal.js`.
+
+81. **Usunięcie portalu nie zwalnia jego zasobów GPU** — konstruktor [tworzy geometrię, klonowane tekstury i materiały](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/portal.js#L31-L60), a [`dispose()` tylko odłącza grupę od rodzica](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/portal.js#L164-L166). Efekty portalu są okresowe i automatycznie usuwane po zamknięciu w `swarm-fx.js`, więc wielokrotne użycie może zostawić niezwolnione geometrie, materiały i tekstury. **Zapobieganie:** w `dispose()` zwolnić geometrię i materiał każdej warstwy, jej własną kopię tekstury, materiały sprite’ów oraz wspólną teksturę po jej ostatnim użyciu; sprawdzić powtarzany cykl utwórz–zamknij–usuń.
+
+W sprawdzonych ścieżkach pocisków, odłamków i błyskawic ich obiekty tymczasowe są usuwane wraz z geometrią i materiałami; **nie potwierdziłem kolejnego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
