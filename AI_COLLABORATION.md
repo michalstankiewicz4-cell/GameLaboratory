@@ -2270,3 +2270,12 @@ To ustalenie dotyczy zgodności dokumentacji z drzewem repozytorium; nie przesą
 ## Przegląd częściowych aktualizacji GPU i MatKit (2026-12-09)
 
 Przejrzałem `js/render/partial-upload.js`, `js/render/materials/matkit.js` oraz `js/render/materials/matkit-worker.js`: zakresy aktualizacji atrybutów i tekstur, awaryjne wysłanie całości, kolejkę workerów, przekazanie map do tekstur, oczekiwanie `texturesReady()` i zwalnianie materiału. Błąd workera jest logowany, a oczekiwanie kończy się po usunięciu zadania z `waiting`. **Nie potwierdziłem nowego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd statystyk efektów uszkodzeń (2026-12-09)
+
+Przejrzałem `js/render/effects/effects.js` i `js/render/effects/damage.js`: tworzenie efektów, aktualizowanie, czyszczenie i raportowane liczniki.
+
+79. **Statystyki spalenizny i ogników są zawsze identyczne** — [liczniki biblioteki efektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/effects.js#L118-L121) ustawiają zarówno `scorch`, jak i `ember` na `fx.marks.length`. Lista zawiera oba rodzaje znaczników, więc gdy aktywne są wyłącznie spalenizny albo wyłącznie ogniki, raport nadal pokaże tę samą liczbę dla obu. To zafałszowuje statystyki efektów. **Zapobieganie:** policzyć typy osobno na podstawie `kind` znacznika lub rozdzielić listy; dodać przypadki tylko-spalenizna, tylko-ognik i mieszane.
+
+Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
