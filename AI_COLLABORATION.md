@@ -2126,3 +2126,12 @@ Przejrzałem `editor/js/ui/api-console.js`: parsowanie JSON, uruchamianie polece
 ## Przegląd panelu Lekarz sceny (2026-12-09)
 
 Przejrzałem `editor/js/ui/doctor-panel.js`: wykonywanie kontroli przez API, wyświetlanie problemów, wybór obiektu, uruchamianie proponowanych poprawek, historię przez store oraz opóźnione ponowne badanie po zmianach. Teksty wyników są wstawiane jako tekst, a kliknięcie przycisku poprawki nie propaguje wyboru wiersza. **Nie potwierdziłem nowego błędu statycznego** w panelu. Nie uruchamiałem edytora ani testów.
+
+
+## Przegląd okna Reguły (2026-12-09)
+
+Przeczytałem `docs/scene/rules.md`, a następnie przejrzałem `editor/js/ui/rules-panel.js`: pola reguł, wybór obiektów i sygnałów, szablony, ustawienia zapisu gry oraz edycję JSON.
+
+69. **Ruch obiektu niepotrzebnie przebudowuje całe okno Reguły** — [nasłuch zmian store](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/rules-panel.js#L164-L167). Panel nasłuchuje zdarzeń `place`, choć w tym UI listy zależą od nazw obiektów, zachowań i reguł, nie od pozycji. Podczas przeciągania uchwytu `place` przychodzi wielokrotnie, a `render()` opróżnia i tworzy całe okno od nowa — może skasować fokus, pozycję przewijania i stan rozwiniętych sekcji. **Zapobieganie:** ograniczyć renderowanie do `rules`, `scene` i `objects`; jeśli pozycja jest potrzebna dla jakiegoś pola, aktualizować tylko to pole lub odświeżać po zakończeniu przeciągania.
+
+Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
