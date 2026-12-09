@@ -2008,3 +2008,8 @@ Przejrzałem `ui/shell/log.js` pod kątem wczytywania i zapisu `sessionStorage`,
 63. **Jeden niepoprawny, ale poprawnie sparsowany wpis może zablokować zapis całego dziennika** — [odtwarzanie i serializacja wpisów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/log.js#L17-L19). Przy odczycie każdy element JSON jest kopiowany bez sprawdzenia kształtu i daty. Wartość np. `[{}]` utworzy `Invalid Date` i brak `msg`; późniejsze `save()` wywoła `toISOString()` lub `slice()` na wadliwych polach, a jeden wyjątek przerwie serializację wszystkich wpisów. Wyjątek jest po cichu przechwycony, więc nowe komunikaty nie zapiszą się do `sessionStorage`. **Zapobieganie:** walidować rekordy przy odczycie (skończona data, dozwolony poziom, tekst wiadomości i strony), odrzucić wadliwe elementy i dodatkowo serializować bezpiecznie każdy rekord.
 
 **Wynik:** przechwytywanie błędów strony oraz ograniczenie logu do 600 wpisów są obecne; znalazłem brak walidacji rekordów odtwarzanych z `sessionStorage` i dopisałem go jako punkt 63. Kod UI nie był zmieniany.
+
+
+## Kontrola karty ładowania UI (2026-12-09)
+
+Przejrzałem `ui/shell/loader.js` względem kontraktu z `ui/README.md`: ścieżkę startowego postępu, przekazanie sterowania przez `LabLoad.step()`, zakończenie przez `done()`, nakładkę `run()` i sprzątanie w `finally`. **Nie potwierdziłem nowego błędu statycznego** w tych ścieżkach. Obsługa zakończenia długiej operacji w `finally` oraz bezpieczne rozdzielenie kroku pracy od `cur` są obecne. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
