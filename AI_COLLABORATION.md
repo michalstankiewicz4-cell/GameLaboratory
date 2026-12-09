@@ -2461,3 +2461,10 @@ Przeczytałem dokumentację CityKit i laboratorium miasta oraz sprawdziłem norm
    - Pliki: [footprint.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/city/footprint.js), [types.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/city/types.js), [city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/city/city.js), [dokumentacja CityKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/city.md)
 
 Nie potwierdziłem kolejnego błędu statycznego w przejrzanej ścieżce własnego obrysu. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd modeli wyposażenia ChemKit (2026-12-09)
+
+Przeczytałem dokumentację laboratorium chemicznego i przejrzałem modele stołu, palnika oraz węża gazowego, szkła laboratoryjnego, statywu i uchwytów, przyrządów oraz zestawu destylacyjnego (`bench.js`, `burner.js`, `glassware.js`, `stand.js`, `instruments.js`, `distill.js`). Sprawdziłem również miejsca, w których laboratorium przebudowuje zestaw destylacyjny i usuwa naczynia. W tej kontroli modeli nie potwierdziłem nowego błędu statycznego: zestaw destylacyjny ma własne sprzątanie geometrii i materiałów, a materiały szkła i statywu korzystają ze współdzielonych zestawów. Wcześniejsze uwagi zapisane dla laboratorium chemicznego pozostają osobnym zakresem.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
