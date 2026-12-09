@@ -2421,3 +2421,13 @@ Przeczytałem `docs/models/atoms.md`, `docs/behaviors/nuclear.md` i dokumentacj�
    - Plik: [atom.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/atoms/atom.js), dokumentacja: [AtomKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/atoms.md)
 
 W przejrzanym zakresie danych pierwiastków, rysowania tablicy/mapy nuklidów, walidacji wejść reakcji, obliczeń kaskady oraz czyszczenia geometrii AtomKit nie potwierdziłem kolejnego błędu statycznego. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd AccelKit — linia akceleratora i części (2026-12-09)
+
+Przeczytałem dokumentację `docs/models/accelerator.md` oraz przejrzałem implementację w `js/models/accelerator/`: składanie linii wiązki, urządzenia, materiały i publiczny disposer. Wspólne materiały są cache’owane w module, ale komora tarczy tworzy też materiały efektów osobno dla każdej instancji.
+
+97. **`disposeModel()` nie zwalnia lokalnych materiałów AccelKit, w tym materiałów efektów komory tarczy.** Publiczny disposer przechodzi po obiektach i zwalnia wyłącznie geometrię. Tymczasem `targetChamber()` tworzy osobne materiały dla podglądu w oknach i poświaty, a `flashFx()` tworzy materiały dla punktu wiązki, halo i iskier; część z nich jest dodatkowo klonowana. Przy usuwaniu lub wielokrotnym przebudowywaniu modeli geometrie znikają, lecz materiały pozostają bez jawnego `.dispose()`, co może kumulować zasoby GPU i pogarszać wydajność laboratorium. **Zapobieganie:** śledzić materiały należące do konkretnej instancji i zwalniać je w disposerze razem z geometriami; nie zwalniać cache’owanych materiałów z `materials.js` ani współdzielonej tekstury `glowTex()`. Warto ujednolicić regułę własności zasobów dla wszystkich modeli tworzonych przez kit.
+   - Pliki: [index.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/accelerator/index.js), [equipment.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/accelerator/equipment.js), [materials.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/accelerator/materials.js)
+
+Nie potwierdziłem kolejnego błędu statycznego w przejrzanym zakresie AccelKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
