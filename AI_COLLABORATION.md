@@ -2451,3 +2451,13 @@ Przeczytałem dokumentację laboratoriów budynków i materiałów budowlanych o
    - Pliki: [builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/building/builder.js), [dokumentacja materiałów budowlanych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/building-materials.md)
 
 Nie potwierdziłem kolejnego błędu statycznego w przejrzanym kontrakcie odtwarzania BuildKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd CityKit — walidacja własnego obrysu budynku (2026-12-09)
+
+Przeczytałem dokumentację CityKit i laboratorium miasta oraz sprawdziłem normalizację opisu, czyszczenie wielokąta, rysowanie obrysu w laboratorium i późniejszą triangulację. Znalazłem brak walidacji geometrii własnego obrysu.
+
+100. **Własny obrys może mieć przecinające się krawędzie i mimo to przejść walidację.** `normalizeSpec()` sprawdza typ, zakres współrzędnych i liczbę punktów, a `cleanPolygon()` usuwa powtórzone i współliniowe punkty, pilnuje minimalnego pola oraz orientacji. Żadna z tych funkcji nie sprawdza jednak, czy nieprzylegające krawędzie się przecinają. Laboratorium kończy rysowanie przez `cleanPolygon()`, a obrys jest później używany przez `ShapeUtils.triangulateShape()` i generatory fasad/dachów, które zakładają prosty wielokąt. Samoprzecinający się kontur może więc dać błędne lub nieprzewidywalne trójkąty i kształt budynku. **Zapobieganie:** dodać sprawdzanie przecięć każdej pary nieprzylegających krawędzi przed przyjęciem obrysu; odrzucić kontur z jasnym komunikatem i pozwolić użytkownikowi go poprawić. Tę samą walidację stosować w `normalizeSpec()`, by objąć także dane z API i zapisów, a analogicznie kontrolować obrysy dziedzińców.
+   - Pliki: [footprint.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/city/footprint.js), [types.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/city/types.js), [city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/city/city.js), [dokumentacja CityKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/city.md)
+
+Nie potwierdziłem kolejnego błędu statycznego w przejrzanej ścieżce własnego obrysu. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
