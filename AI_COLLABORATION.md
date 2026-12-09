@@ -2042,3 +2042,12 @@ Przejrzałem `ui/shell/perf.js`: resetowanie liczników Three.js między klatkam
 ## Kontrola dynamicznych tłumaczeń UI (2026-12-09)
 
 Przejrzałem `ui/shell/i18n.js` i porównałem zachowanie z opisem w `ui/README.md`: dobór słowników, reguły dokładne i fragmentowe, zapamiętywanie oryginalnego tekstu, `MutationObserver`, atrybuty dostępności i wyłączenia dla elementów konsoli oraz UI gry. **Nie potwierdziłem nowego błędu statycznego** w tych ścieżkach. Obserwator ponownie tłumaczy zmieniony tekst z oryginalnej wartości i nie obejmuje obszarów jawnie wyłączonych. Nie uruchamiałem stron ani testów; kod nie był zmieniany.
+
+
+## Przegląd strony startowej i katalogu (2026-12-09)
+
+Przeczytałem `CLAUDE.md` oraz `ui/README.md`, a następnie przejrzałem `index.html` i `ui/data/catalog.js`: kolejność skryptów, budowę kafelków, opisy i frazy, wyszukiwanie, filtry kategorii, sceny, szybki dostęp oraz porządkowanie kafelków. Przegląd statyczny; nie uruchamiałem strony ani testów.
+
+65. **Niepoprawny, ale poprawnie sparsowany zapis ostatnio otwartych pozycji może zatrzymać render strony startowej** — [odczyt danych i użycie `recent.find()`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/index.html#L262-L267). `store()` zwraca dowolny wynik `JSON.parse()` bez sprawdzenia typu; `quick()` zakłada, że `labsHub.recent` jest tablicą. Gdy w pamięci znajdzie się np. liczba `5` lub obiekt zamiast listy, wywołanie `.find()` rzuci wyjątek. `quick()` działa przed wypełnieniem sekcji laboratoriów i narzędzi, więc przerwany `render()` może zostawić stronę startową bez jej głównej zawartości. **Zapobieganie:** normalizować `recent` do tablicy znanych ścieżek, a `visits` do zwykłego obiektu ze skończonymi licznikami; przy wadliwym formacie wrócić do pustych wartości.
+
+**Wynik:** kafelki są budowane z katalogu, teksty użytkownika w podpowiedziach trafiają przez `textContent`, a filtry uwzględniają EN/PL. Znalazłem brak walidacji kształtu wpisu Szybkiego dostępu i dopisałem go jako punkt 65. Kod strony startowej i UI nie był zmieniany.
