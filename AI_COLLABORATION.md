@@ -2279,3 +2279,12 @@ Przejrzałem `js/render/effects/effects.js` i `js/render/effects/damage.js`: two
 79. **Statystyki spalenizny i ogników są zawsze identyczne** — [liczniki biblioteki efektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/effects.js#L118-L121) ustawiają zarówno `scorch`, jak i `ember` na `fx.marks.length`. Lista zawiera oba rodzaje znaczników, więc gdy aktywne są wyłącznie spalenizny albo wyłącznie ogniki, raport nadal pokaże tę samą liczbę dla obu. To zafałszowuje statystyki efektów. **Zapobieganie:** policzyć typy osobno na podstawie `kind` znacznika lub rozdzielić listy; dodać przypadki tylko-spalenizna, tylko-ognik i mieszane.
 
 Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Dodatkowy przegląd czyszczenia efektów roju (2026-12-09)
+
+Przejrzałem `js/render/effects/swarm-fx.js`, `black-holes.js`, `bubbles.js` i `portal.js`, ze szczególnym uwzględnieniem limitów efektów, aktualizacji i ścieżek `clear()`/usuwania.
+
+80. **Czyszczenie efektów roju porzuca znaczniki i portale bez usuwania ich ze sceny** — [tworzenie i aktualizacja tych obiektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/swarm-fx.js#L72-L91) dodają ich grupy do `root`, a [`clear()` tylko opróżnia tablice](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/swarm-fx.js#L133-L135). Dla `marker` i `portal` nie ma wcześniej `removeFromParent()`/ `dispose()`; po utracie referencji pozostają w scenie i przestają być aktualizowane. Efekt `clear()` (np. czyszczenie biblioteki efektów) może więc pozostawić widoczne obiekty i zasoby. **Zapobieganie:** przed wyzerowaniem list jawnie usuwać grupy markerów i wywoływać `dispose()` portali; sprawdzić, że po czyszczeniu liczba dzieci `root` i aktywnych efektów wraca do wartości bazowej.
+
+W sprawdzonych ścieżkach czarnych dziur i kul cieczy nie potwierdziłem kolejnego błędu statycznego. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
