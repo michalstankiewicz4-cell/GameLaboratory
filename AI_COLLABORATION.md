@@ -2032,3 +2032,8 @@ Przeczytałem opis okien w `ui/README.md` i przejrzałem `ui/shell/windows.js`: 
 ## Kontrola konsoli UI (2026-12-09)
 
 Przejrzałem `ui/shell/console.js` względem opisu w `ui/README.md`: filtry i liczniki, dodatkowe karty, prezentację wpisów, panel/przypięcie, zmianę rozmiaru i przeciąganie. Wiadomości i etykiety strony trafiają do DOM przez `textContent`; kontrolowane ikony SVG pochodzą ze stałych. **Nie potwierdziłem nowego błędu statycznego** w zakresie tego modułu. Nie uruchamiałem konsoli ani testów; kod nie był zmieniany.
+
+
+## Kontrola wspólnego okna Wydajność (2026-12-09)
+
+Przejrzałem `ui/shell/perf.js`: resetowanie liczników Three.js między klatkami, średnie z interwału, wykres, licznik stopki oraz liczenie geometrii i zasobów modelu. **Nie potwierdziłem nowego błędu statycznego** w sprawdzonych ścieżkach. Metryki modelu są przybliżonym zliczeniem geometrii i materiałów; nie traktuję ich jako pomiaru pamięci GPU. Nie uruchamiałem scen ani testów; kod nie był zmieniany.
