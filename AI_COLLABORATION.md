@@ -2468,3 +2468,10 @@ Nie potwierdziłem kolejnego błędu statycznego w przejrzanej ścieżce własne
 Przeczytałem dokumentację laboratorium chemicznego i przejrzałem modele stołu, palnika oraz węża gazowego, szkła laboratoryjnego, statywu i uchwytów, przyrządów oraz zestawu destylacyjnego (`bench.js`, `burner.js`, `glassware.js`, `stand.js`, `instruments.js`, `distill.js`). Sprawdziłem również miejsca, w których laboratorium przebudowuje zestaw destylacyjny i usuwa naczynia. W tej kontroli modeli nie potwierdziłem nowego błędu statycznego: zestaw destylacyjny ma własne sprzątanie geometrii i materiałów, a materiały szkła i statywu korzystają ze współdzielonych zestawów. Wcześniejsze uwagi zapisane dla laboratorium chemicznego pozostają osobnym zakresem.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd GearKit — przedmioty oświetlające (2026-12-09)
+
+Przeczytałem `docs/labs/gear.md` oraz przejrzałem `js/models/gear/gearkit.js`: definicje przedmiotów, walidację parametrów, budowę świateł i modeli w dłoni, aktualizację migotania/zużycia i disposer. Parametry publicznego strojenia mają wspólny zakres sprawdzany przez `cleanTune()`, nieznane identyfikatory są odrzucane, a disposer usuwa lokalne geometrie, materiały i mapy cieni. Nie potwierdziłem nowego błędu statycznego w tym zakresie.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
