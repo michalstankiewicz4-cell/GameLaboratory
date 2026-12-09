@@ -2093,3 +2093,8 @@ Przeczytałem `editor/README.md` i przejrzałem `editor/js/main.js`: inicjalizac
 ## Przegląd stanu edytora sceny (2026-12-09)
 
 Przejrzałem `editor/js/core/store.js`: odczyt i normalizację sceny, zapis z opóźnieniem, powiadamianie widoków, wybór obiektów, historię cofania, grupowanie zmian oraz `trial()`/`atomic()`. **Nie potwierdziłem nowego błędu statycznego** w sklepie. Próby przywracają scenę i wybór w `finally`, a transakcje nieudane odtwarzają również historię. Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd sterowania i uchwytu edytora (2026-12-09)
+
+Przejrzałem `editor/js/world/controls.js`: orbitę kamery, uchwyt transformacji, zapis zmian do sklepu, wybór obiektów kliknięciem, kadrowanie oraz wyłączenie edycji podczas gry. Obsługa gestu anulowanego resetuje stan naciśnięcia, a zdarzenia uchwytu blokują orbitę podczas przeciągania. **Nie potwierdziłem nowego błędu statycznego** w tym module. Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
