@@ -2161,3 +2161,12 @@ Przejrzałem `editor/js/world/sound-range.js`: widoczność w trybie edycji, poz
 ## Przegląd tłumaczeń edytora (2026-12-09)
 
 Przejrzałem `editor/js/i18n/i18n.js` oraz porównałem klucze w `editor/js/i18n/en.js` i `editor/js/i18n/pl.js` metodą statycznego odczytu źródeł: oba pliki mają po 256 kluczy i nie ma brakujących odpowiedników. Moduł tłumaczeń stosuje angielski fallback i `textContent` dla atrybutów tekstowych. **Nie potwierdziłem niespójności zestawu kluczy.** Nie uruchamiałem edytora ani testów.
+
+
+## Przegląd API sceny dla AI (2026-12-09)
+
+Przeczytałem `docs/guides/engine-api.md` i `docs/guides/ai.md`, a następnie przejrzałem `js/scene/api.js`: walidację poleceń, selekcję obiektów po ID/nazwie, paczki `dry`/`atomic`, kody błędów, dziennik i odtwarzanie.
+
+72. **`journal` z `last: 0` zwraca cały dziennik zamiast zera wpisów** — [obliczenie limitu i wycinek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L489-L492). `Math.max(0, …)` dopuszcza 0, ale `slice(-0)` jest równoważne `slice(0)` i wybiera wszystkie wpisy. **Zapobieganie:** obsłużyć `last === 0` osobno jako pustą tablicę (lub odrzucić zero jako niedozwolone) i dodać przypadki graniczne 0, 1, większa liczba oraz liczba ujemna do weryfikacji dziennika.
+
+Weryfikacja statyczna API; nie uruchamiałem edytora ani testów.
