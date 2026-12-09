@@ -36,7 +36,7 @@ Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do dane
 | Rodzina wzmianek | Wpisy w obecnym raporcie (w przybliżeniu) | Wspólny wzorzec |
 |---|---:|---|
 | Przerwane gesty, klawisze i utrata fokusu | 23 | Stan wejścia jest czyszczony tylko przy zwykłym `pointerup` / `keyup` |
-| Walidacja wejścia, importu, zapisu stanu i API | 27 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
+| Walidacja wejścia, importu, zapisu stanu i API | 28 | Dane spoza oczekiwanego typu, zakresu lub schematu trafiają do działającego stanu |
 | Geometria, materiały i inne zasoby renderera | 23 | Obiekt jest odłączany lub zastępowany bez zwolnienia zasobów, które sam utworzył |
 | Wyścigi, anulowanie pracy asynchronicznej i cykl życia | 21 | Starsza praca kończy się po zmianie wyboru albo oczekiwanie nie dostaje zakończenia |
 | Zapis zgłasza sukces mimo niepowodzenia | 15 | Wynik `saveAsset()`/`removeAsset()` lub kopiowania nie wpływa na stan i komunikat interfejsu |
@@ -1792,3 +1792,17 @@ gry zbudowanej na silniku (dowolny folder z JavaScriptem), bez zależności, ok.
   `js/scene/behaviors.js`, `js/engine/play.js`.
 - **Dla kolejnych przeglądów:** hotspoty i najbardziej złożone funkcje to dobre miejsca na start — tam błędy
   statystycznie zdarzają się najczęściej.
+
+
+## Ponowna kontrola Laboratorium sztuki (2026-12-09)
+
+Przeczytałem ponownie dokumentację Sztuki, ArtKit i skrypt laboratorium oraz sprawdziłem zmiany dotyczące poprzednich uwag. To analiza statyczna; nie uruchamiałem obrazów ani testów.
+
+Trzy wcześniejsze problemy z przeglądu z 2026-12-02 uznaję za naprawione:
+- **Zasoby rzeźb 3D:** `build3Scene()` usuwa poprzednie obiekty i przechodzi po ich geometrii, materiałach i teksturach przez `free3()`; obiekt referencyjny do zdjęcia również jest zwalniany po renderze.
+- **Anulowanie gestu podglądu:** `onGestureEnd()` czyści stan przeciągania i kliknięcia, a zwykłe `pointerup` pozostaje osobną ścieżką obsługi kliknięcia.
+- **Normalizacja parametrów:** `normalize()` ogranicza liczby głównej specyfikacji i parametry konwersji oraz odrzuca nieznane typy konwersji i niepoprawne kolory/palety.
+
+43. **Nieograniczona lista konwersji może zablokować główny wątek** — [normalizacja specyfikacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/artkit.js), [renderowanie konwersji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/art/artkit.js) i [dodawanie konwersji/API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/art/art.js). Normalizator sprawdza, czy `convert` jest tablicą i normalizuje każdy element, ale nie ogranicza liczby elementów. UI może dodawać konwersje bez limitu, a `ArtApi.render()` i wklejony JSON przyjmują tę samą listę. Renderer wykonuje po kolei każdą konwersję na całym obrazie; dla dużego obrazu długa lista wielokrotnie przetwarza miliony pikseli na głównym wątku i może zamrozić kartę. **Zapobieganie:** ustalić limit długości listy w wspólnym `normalize()`, odrzucać nadmiar przed renderem i utrzymywać UI/API w zgodzie z tym limitem; dla długich renderów rozważyć porcjowanie lub worker.
+
+**Wynik:** wcześniejsze trzy uwagi zamknięte; dopisałem nowy punkt 43. Nie zmieniałem kodu aplikacji.
