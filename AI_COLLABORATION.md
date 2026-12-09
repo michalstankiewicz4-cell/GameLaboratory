@@ -2107,3 +2107,12 @@ Przejrzałem `editor/js/ui/panels.js`: listę prefabrykatów, hierarchię sceny,
 67. **Brakujący profil wyglądu kamery jest po cichu pokazywany jako „zwykły”** — [budowa listy `look`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/panels.js#L107-L110). Dla innych brakujących zasobów panel dodaje zachowaną nazwę z oznaczeniem, ale `look` ustawia selektor na pustą wartość, jeśli nazwy nie ma w `readProfiles()`. Scena nadal zachowuje poprzednią nazwę, natomiast UI sugeruje ustawienie zwykłe i nie pozwala rozpoznać, którego zasobu brakuje. **Zapobieganie:** dodać analogiczną opcję „brakujący profil” z zachowaną nazwą; nie zmieniać danych sceny przy samym renderowaniu.
 
 Pozostałe obejrzane ścieżki panelu budują treść nazw przez `textContent`/elementy DOM. Przegląd statyczny; nie uruchamiałem edytora ani testów.
+
+
+## Przegląd paska narzędzi edytora (2026-12-09)
+
+Przejrzałem `editor/js/ui/toolbar.js`: wybór sceny, import pliku, zapisywanie, cofnij/ponów, tryb gry i skróty. Wspólny `LabLoad.run()` sprząta nakładkę w `finally`, ale przekazuje odrzucenie dalej.
+
+68. **Błąd asynchronicznego budowania sceny nie trafia do obsługi błędów, a UI wcześniej pokazuje sukces** — [wczytywanie gotowej sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/toolbar.js#L22-L27) i [wczytywanie pliku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/ui/toolbar.js#L48-L52), w połączeniu z [propagacją błędu przez loader](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/ui/shell/loader.js#L73-L81). `.then()` obsługuje tylko sukces i nie ma `.catch()`; status powodzenia jest ustawiany natychmiast. Jeżeli asynchroniczne `world.syncObjects()`/budowanie modelu odrzuci obietnicę, użytkownik może zobaczyć niepełną scenę i komunikat sukcesu, a błąd stanie się nieobsłużonym odrzuceniem. **Zapobieganie:** przenieść sukces do ścieżki po `await`, dodać `.catch()` z komunikatem błędu i logiem, a status „wczytano” ustawiać dopiero po zakończeniu budowy.
+
+Nie uruchamiałem edytora ani testów; kod aplikacji nie był zmieniany.
