@@ -2265,3 +2265,8 @@ Podczas próby prześledzenia opisanej konwersji kolorów porównałem odwołani
 78. **Przewodnik wskazuje nieistniejące ścieżki modułów kolorów** — [opis zarządzania kolorami](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/guides/rendering.md) odsyła do `js/scene/colorManagement.js` i `core/utils.js#sRGBTexture()`. W katalogach `js/scene` nie ma pliku `colorManagement.js`, a w `js/core` znajduje się `util.js`, nie `utils.js`. Nie mogłem więc potwierdzić na podstawie tych odnośników, gdzie opisany mechanizm jest obecnie zaimplementowany; sama rozbieżność wskazuje na nieaktualną dokumentację albo błędne nazwy ścieżek. **Zapobieganie:** poprawić linki do aktualnych modułów lub skorygować opis, jeśli funkcjonalność została przeniesiona/usunięta; dodać do Doktora jakości kontrolę, że lokalne ścieżki w dokumentacji istnieją.
 
 To ustalenie dotyczy zgodności dokumentacji z drzewem repozytorium; nie przesądza, że konwersja kolorów nie działa. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd częściowych aktualizacji GPU i MatKit (2026-12-09)
+
+Przejrzałem `js/render/partial-upload.js`, `js/render/materials/matkit.js` oraz `js/render/materials/matkit-worker.js`: zakresy aktualizacji atrybutów i tekstur, awaryjne wysłanie całości, kolejkę workerów, przekazanie map do tekstur, oczekiwanie `texturesReady()` i zwalnianie materiału. Błąd workera jest logowany, a oczekiwanie kończy się po usunięciu zadania z `waiting`. **Nie potwierdziłem nowego błędu statycznego** w tych modułach. Nie uruchamiałem stron ani testów; kod aplikacji nie był zmieniany.
