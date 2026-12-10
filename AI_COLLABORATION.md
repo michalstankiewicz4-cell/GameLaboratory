@@ -3296,3 +3296,12 @@ Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem k
 Weryfikacja przepływu pokazała, że poprzedni wpis 169 o wycieku materiałów był nietrafny i został wycofany. `truck.dispose()` zwalnia zachowanie fizyczne, a reset ponownie używa tego samego modelu `kit`; nie tworzy nowego zestawu materiałów. Ten przebieg nie potwierdził wycieku materiałów przy resecie śmieciarki.
 
 Przegląd statyczny; nie uruchamiałem laboratorium ani testów.
+
+
+## Przegląd resetu ustawień wspólnych (2026-12-10)
+
+W `js/core/settings.js` sprawdziłem kontrakt `createSettings().reset(part)` i zachowanie dla nieznanej nazwy części.
+
+169. **Nieznana nazwa części w `reset(part)` przywraca wszystkie ustawienia.** Metoda dokumentuje reset bez argumentu jako reset całości oraz reset wskazanej części (`gfx`, `mouse`, `keys` lub `audio`). Gdy wywołujący przekaże niepustą literówkę, np. `reset('graphics')`, warunek `DEFAULTS[part]` jest fałszywy i kod trafia do gałęzi resetującej cały obiekt. Pomyłka w nazwie może więc po cichu skasować ustawienia innych kategorii, np. sterowanie i dźwięk. **Zapobieganie:** odróżnić brak argumentu od nieznanej nazwy; dla nieznanej wartości zwrócić czytelny błąd albo odmówić operacji bez zmiany danych. Sprawdzać klucze własne `DEFAULTS` i dodać przypadek regresyjny, który potwierdza, że błędna nazwa nie zmienia żadnej kategorii.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
