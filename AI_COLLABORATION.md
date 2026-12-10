@@ -3289,3 +3289,12 @@ W `js/scripts/runtime.js` sprawdziłem budowę mapy nazw używanej przez `ctx.pa
 168. **Powtórzona nazwa części powoduje ciche przypięcie skryptu do pierwszego obiektu.** Podczas `root.traverse()` runtime dodaje nazwę tylko wtedy, gdy jeszcze jej nie ma. Jeśli dwa obiekty mają tę samą nazwę, `ctx.part()` zawsze zwróci pierwszy w kolejności przejścia i nie zgłosi niejednoznaczności. Skrypt może więc poprawnie się utworzyć, ale obracać, przesuwać lub odczytywać niewłaściwy element modelu. **Zapobieganie:** wykrywać powtórzone nazwy używane przez konfiguracje skryptów i zgłaszać błąd z pełnymi ścieżkami obu części; rozważyć identyfikatory części stabilne względem zmian nazw.
 
 Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd zwalniania zasobów modelu śmieciarki RoadKit (2026-12-10)
+
+Sprawdziłem `dispose()` w `js/models/road/trucks/garbage.js`, fabrykę materiałów `roadMaterials()` oraz przebudowę w `js/labs/vehicles-land/garbage.js`.
+
+169. **Reset śmieciarki zwalnia geometrię, ale zostawia materiały instancji na GPU.** Przycisk ponownego ładowania wywołuje `truck.dispose()`, po czym tworzy nowy pojazd. Disposer przechodzi po siatkach i zwalnia wyłącznie `geometry`; każda budowa tworzy nowy zestaw prywatnych materiałów przez `roadMaterials()` oraz dodatkowe materiały dla pojazdu. Powtarzane przebudowy pozostawiają więc materiały w rendererze. Tekstury z `materials.js` są częściowo współdzielone w cache i nie powinny być zwalniane razem z każdą instancją. **Zapobieganie:** śledzić własność materiałów per model i zwalniać je w disposerze; oddzielić prywatne materiały od współdzielonych tekstur/cache, a test przebudowy wykonywać wielokrotnie, kontrolując liczbę zasobów renderer.info.memory.
+
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
