@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 176 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 177 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3366,5 +3366,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 W `js/render/effects/damage.js` sprawdziłem tworzenie znaczników spalenizny i ścieżkę `DamageFx.dispose()`.
 
 176. **`DamageFx.dispose()` nie zwalnia geometrii i materiału spalenizny.** Konstruktor tworzy dla instancji `decalGeo` oraz `decalMat`, współdzielone przez jej znaczniki. `clear()` wywołuje `unmark()` i odłącza te siatki od kotwic, po czym `dispose()` zwalnia tylko geometrię i materiały punktów dymu oraz iskier. Odłączone `decalGeo` i `decalMat` nie są potomkami grupy efektów, więc późniejszy cleanup grupy ich nie obejmie; powtarzane tworzenie i usuwanie `DamageFx` może pozostawiać zasoby GPU bez `dispose()`. **Zapobieganie:** w `dispose()` po usunięciu znaczników zwolnić `decalGeo` i `decalMat` należące do instancji. Tekstura `T.scorch` jest współdzielona przez moduł, więc jej zwolnienie powinno pozostać przy właścicielu/cache, a nie przy każdej instancji. Dodać sprawdzenie cyklu tworzenia i usuwania wielu instancji.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd wygasania znaczników roju (2026-12-10)
+
+Porównałem zasoby tworzone przez `ClickMarker` w `js/render/effects/marker.js` ze ścieżką kończenia jego życia w `js/render/effects/swarm-fx.js`.
+
+177. **Wygasły znacznik kliku jest odłączany bez zwolnienia własnych zasobów.** Każde `marker` tworzy osobny `RingGeometry`, `CircleGeometry` i `MeshBasicMaterial`. Po przekroczeniu czasu życia `swarm-fx.js` wykonuje `root.remove(e.m.group)` i usuwa wpis z `live.marker`, ale `ClickMarker` nie ma metody `dispose()` i nie zwalnia geometrii ani materiału. Po odłączeniu nie obejmuje ich już późniejsze przejście po scenie, więc częste znaczniki mogą kumulować zasoby GPU. **Zapobieganie:** dodać `ClickMarker.dispose()` usuwające grupę i zwalniające obie geometrie oraz materiał; wywoływać je przy wygaśnięciu i czyszczeniu. Dodać sprawdzenie wielu kolejnych znaczników i powrotu liczby zasobów do poziomu bazowego.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
