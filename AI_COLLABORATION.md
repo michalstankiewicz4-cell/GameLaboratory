@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 142 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 143 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3046,5 +3046,14 @@ Przegląd statyczny; nie uruchamiałem strony ani testów i nie zmieniałem kodu
 Wróciłem do wcześniej naprawianej ścieżki `worlds.items` i porównałem `worldsOf()` w `js/scene/save.js` z `itemsLoad()`, `itemKit().spawn()` i `W.add()`.
 
 142. **Odtworzenie zapisu nie waliduje masy luźnego przedmiotu.** `worldsOf()` odrzuca wpisy z nieprawidłowym położeniem/obrotem/prędkością, ale nie sprawdza `mass`. `itemsLoad()` przekazuje tę wartość do `kit.spawn()`, a następnie `W.add()` zachowuje ją bez kontroli jako masę bryły. Wartość tekstowa może dać `NaN` w bezwładności, a zero — dzielenie przez zero w impulsach zderzeń; wpis może zanieczyścić fizykę bez wyjątku podczas samego wczytania. To uzupełnia historyczny punkt 6, którego naprawa zabezpieczyła błędny kształt listy i przerwanie odtwarzania, ale nie zakres parametrów przedmiotów. **Zapobieganie:** przed zmianą świata wymagać skończonej, dodatniej i ograniczonej masy dla każdego wpisu utworzonego w grze (dla przedmiotu zapisanego w scenie korzystać z katalogu), a niewłaściwy wpis pominąć z ostrzeżeniem; sprawdzać też, czy po wyliczeniu bezwładności wszystkie składowe są skończone.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd skali odtwarzanych przedmiotów (2026-12-10)
+
+W tej samej ścieżce zapisu sprawdziłem `scale` od `normalizeSave()` przez `itemsLoad()` do `W.setScale()` i `inertia()`.
+
+143. **Zapis dopuszcza zerową lub ujemną skalę luźnego przedmiotu.** `worldsOf()` sprawdza dla `scale` wyłącznie trzy skończone liczby. `itemsLoad()` przekazuje je do `kit.spawn()`, a `W.setScale()` mnoży nimi półwymiary bez sprawdzenia. Przy skali zero wzory `inertia()` dzielą przez zero; skala ujemna tworzy ujemne półwymiary dla OBB i może zepsuć testy kolizji. **Zapobieganie:** przed odtworzeniem wymagać dodatnich, skończonych skal w uzasadnionych granicach; wadliwy wpis pominąć z ostrzeżeniem, nie przekazywać zerowych ani ujemnych wymiarów do fizyki.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
