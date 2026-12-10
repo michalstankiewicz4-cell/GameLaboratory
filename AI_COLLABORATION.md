@@ -2831,3 +2831,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/behaviors/land/mech/governor.js`: równanie ruchu kul, tłumienie, ograniczniki zakresu, geometrię podnoszenia tulei oraz wyliczenie położenia równowagi. W sprawdzonym modelu nie potwierdziłem nowego błędu statycznego; nie uruchamiałem symulacji dla różnych prędkości i nastaw.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd modelu złącza śrubowego (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/bolted-joint.js`: podatność śruby i łączonych blach, przyrost napięcia po dojściu nakrętki do podkładki, moment dokręcania, kryterium uplastycznienia i zerwania oraz metody `turn()` i `setForce()`. Geometrię gwintu nakrętki używaną obok tego modelu opisuje już punkt 120. W sprawdzonym modelu nie potwierdziłem kolejnego błędu statycznego; nie walidowałem wszystkich klas śrub i wymiarów numerycznie.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
