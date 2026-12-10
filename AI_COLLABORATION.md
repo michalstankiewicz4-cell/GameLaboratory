@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 123 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 125 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2622,7 +2622,7 @@ Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
 
 Sprawdziłem model baterii w `js/behaviors/land/mech/battery.js` oraz jego użycie w katalogu przedmiotów. Model całkuje efekt Peukerta dla AGM i zatrzymuje rozładowanie po przekroczeniu napięcia odcięcia, ale estymator czasu pozostałego w karcie przedmiotu nie odzwierciedla tych dwóch warunków.
 
-115. **Szacowany czas pracy akumulatora nie odpowiada przebiegowi symulacji.** W [`js/labs/mechanics/items/fluid.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/fluid.js) `tRun()` liczy `SoC × Ah / I`. Tymczasem `createBattery().step()` zmienia efektywny prąd rozładowania AGM według prawa Peukerta i wyznacza `cut` na podstawie napięcia pod obciążeniem; karta przestaje wtedy symulować rozładowanie. Przy większym prądzie albo bliskim odcięciu wyświetlany czas może więc istotnie zawyżać faktyczny czas do zatrzymania symulacji. **Zapobieganie:** liczyć prognozę tym samym modelem krokowym aż do `cut`/SoC=0 (z ograniczonym kosztem obliczeń) albo jasno nazwać wartość idealnym przybliżeniem pojemnościowym i pokazać osobno ograniczenia wynikające z Peukerta oraz napięcia odcięcia.
+115. **Szacowany czas pracy akumulatora nie odpowiada przebiegowi symulacji.** W [`js/labs/mechanics/items/fluid.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/fluid.js) oraz [`js/labs/mechanics/items/energy.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/energy.js) `tRun()` liczy `SoC × Ah / I`; ten sam błąd występuje więc w dwóch kartach katalogu. Tymczasem `createBattery().step()` zmienia efektywny prąd rozładowania AGM według prawa Peukerta i wyznacza `cut` na podstawie napięcia pod obciążeniem; karta przestaje wtedy symulować rozładowanie. Przy większym prądzie albo bliskim odcięciu wyświetlany czas może więc istotnie zawyżać faktyczny czas do zatrzymania symulacji. **Zapobieganie:** liczyć prognozę tym samym modelem krokowym aż do `cut`/SoC=0 (z ograniczonym kosztem obliczeń) albo jasno nazwać wartość idealnym przybliżeniem pojemnościowym i pokazać osobno ograniczenia wynikające z Peukerta oraz napięcia odcięcia.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
 
