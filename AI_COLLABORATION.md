@@ -2761,3 +2761,9 @@ Przejrzałem js/labs/mechanics/items/signals.js oraz sposób wyświetlania danyc
 126. **Ostrzeżenie o przekroczeniu częstotliwości czujnika indukcyjnego nie odświeża się i może być nieaktualne.** W signals.js tick() dopisuje ostrzeżenie do warn dopiero po przekroczeniu fmax. Tymczasem items-mode.js buduje panel ostrzeżeń w itemStats(), wywoływanym przy budowie przedmiotu, a zwykła klatka symulacji uruchamia tylko update() i tick(). Użytkownik nie zobaczy więc ostrzeżenia w chwili przekroczenia limitu. Sam wpis jest też dopisywany do tablicy bez warunku jego późniejszego usunięcia, więc po ponownym użyciu tych danych mógłby pozostać mimo powrotu do bezpiecznej częstotliwości. **Zapobieganie:** prezentować ten stan jako wartość dynamiczną odświeżaną razem z danymi na żywo (albo przekazywać zdarzenie do UI), a ostrzeżenie wyliczać z bieżącego L.freq > u.fmax, zamiast trwale dopisywać je do listy jednorazowych ostrzeżeń.
 
 Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd katalogu optycznego i fotonicznego (2026-12-10)
+
+Przejrzałem js/labs/mechanics/items/optics.js oraz js/labs/mechanics/items/photonics.js: lustro sferyczne, soczewkę, pryzmat, źródła laserowe i LED oraz fotodiodę. W sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
