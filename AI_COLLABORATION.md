@@ -3280,3 +3280,12 @@ Prześledziłem `work-sound` w `js/models/road/trucks/garbage/data.js`, jego uż
 167. **Fizyka wyłącza sterowanie „Wywrót”, ale skrypt dźwięku nadal czyta nieaktualne kanały.** Zachowanie wyłącza skrypt sekwencji `work`, lecz pozostawia aktywny `work-sound`, który reaguje na `work` i `tip`. W trybie fizyki `sync()` aktualizuje tylko `speed`, `brake`, `lights` i `busy`; nie ustawia ani aktywnego celu `work`, ani położenia `tip` z `hyd.tip`. Zdarzenia `work-open/close/opened/shut` nie odzwierciedlają więc ruchu siłownika w zachowaniu fizycznym (mogą pozostać na wartości z wcześniejszego trybu). **Zapobieganie:** w synchronizacji fizyki przekazywać do kanałów wartości wyliczone z `hyd` i stanu sterowania albo wyłączyć `work-sound` i emitować równoważne zdarzenia z zachowania; dodać sprawdzenie przełączenia animacja → fizyka podczas ruchu i startu ruchu wyłącznie w trybie fizyki.
 
 Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd rozwiązywania części w runtime skryptów (2026-12-10)
+
+W `js/scripts/runtime.js` sprawdziłem budowę mapy nazw używanej przez `ctx.part(name)`.
+
+168. **Powtórzona nazwa części powoduje ciche przypięcie skryptu do pierwszego obiektu.** Podczas `root.traverse()` runtime dodaje nazwę tylko wtedy, gdy jeszcze jej nie ma. Jeśli dwa obiekty mają tę samą nazwę, `ctx.part()` zawsze zwróci pierwszy w kolejności przejścia i nie zgłosi niejednoznaczności. Skrypt może więc poprawnie się utworzyć, ale obracać, przesuwać lub odczytywać niewłaściwy element modelu. **Zapobieganie:** wykrywać powtórzone nazwy używane przez konfiguracje skryptów i zgłaszać błąd z pełnymi ścieżkami obu części; rozważyć identyfikatory części stabilne względem zmian nazw.
+
+Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
