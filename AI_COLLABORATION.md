@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 188 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 189 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3469,5 +3469,13 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Prześledziłem stan zjadania przedmiotu w `js/behaviors/land/tornado-player.js`, jego przekazanie przez `js/scene/tornado.js` oraz kolejność serializacji i odtwarzania w `js/engine/game-save.js`.
 
 188. **Zapis nie zachowuje przedmiotów będących w trakcie zjadania przez Tornado.** `startEat()` ustawia przedmiot jako `held` i dodaje go do `P.eating`; w kolejnych krokach zmienia jego pozycję, obrót i skalę, aż zostanie usunięty i zwiększy rozmiar Tornado. `T.save(ctx)` zapisuje listę `P.held`, ale pomija `P.eating` oraz ich postęp. Jednocześnie `itemsSave()` zapisuje taki przedmiot z jego chwilową pozycją; ponieważ Tornado nie ustawia mu `local`, rekord nie jest odtwarzany jako trzymany przedmiot. Po wczytaniu `T.load()` nie odtwarza animacji ani procesu zjadania, więc przedmiot zostaje w świecie na pośredniej pozycji, a Tornado nie kończy jego zjedzenia ani nie otrzymuje za niego wzrostu. **Zapobieganie:** serializować dla każdego zjadania identyfikator/indeks przedmiotu i stan animacji potrzebny do kontynuacji (`t`, czas trwania, kąt, promień, wysokość początkowa i skala początkowa), a w `load()` odbudować `P.eating` po odtworzeniu świata przedmiotów; alternatywnie atomowo dokończyć zjadanie przed utworzeniem zapisu. Sprawdzić zapis i wczytanie w kilku momentach animacji dla przedmiotu sceny oraz przedmiotu utworzonego w trakcie gry.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd cyklu życia workera fizyki zniszczeń (2026-12-10)
+
+Prześledziłem utworzenie workera w `js/behaviors/land/destruct/physics-link.js`, jego przekazywanie przez `js/behaviors/land/destruct/world.js` oraz sprzątanie w `clear()` i `dispose()`.
+
+189. **Usunięcie świata zniszczeń nie kończy workera fizyki.** Gdy `createWorld()` dostanie opcję `physicsWorker`, `createPhysicsLink()` tworzy `Worker` i przechowuje w nim mapę brył. Zwrócony link nie udostępnia metody zamknięcia ani nie obsługuje `terminate()`; `world.dispose()` wywołuje `clear()`, które usuwa bryły z głównego świata i batche, ale nie kończy workera ani nie wysyła mu zgromadzonych usunięć. Po odłączeniu świata worker może nadal działać, a jego mapa zachować bryły; każde kolejne utworzenie i usunięcie świata w trybie workerowym może powiększać ten wyciek zasobów. **Zapobieganie:** dodać idempotentne `physicsLink.dispose()`, które unieważnia odpowiedzi, czyści kolejkę i wywołuje `worker.terminate()`; wywoływać je z `world.dispose()`. Rozdzielić zwykłe `clear()` (świat może być ponownie użyty) od końcowego `dispose()`. Sprawdzić wiele cykli utworzenia i usunięcia świata oraz przypadek, gdy worker jest zajęty podczas zamknięcia.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
