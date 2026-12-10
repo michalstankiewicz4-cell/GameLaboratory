@@ -3554,13 +3554,9 @@ Sprawdziłem ograniczanie wyników polecenia `journal` względem opisu API i lim
 
 Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
 
-## Przegląd porównywania wyników dziennika API (2026-12-10)
+## Korekta analizy porównywania wyników dziennika API (2026-12-10)
 
-Prześledziłem skrót wyniku wpisu dziennika w `brief()` i porównanie wyniku w `replayCmd()`, szczególnie dla paczek zwracających listę wyników poszczególnych komend.
-
-202. **Odtwarzanie paczki nie porównuje kodów błędów jej komend.** `brief()` rozpoznaje listę tylko wtedy, gdy sam wynik jest tablicą albo ma pole `results`. Wynik `batch()` ma pole `results`, ale pojedyncze wywołanie `run()` zapisuje skrót przez `brief(result)` i w ten sposób wyciąga wyłącznie `ok` wrappera. Jeśli część komend paczki zawiedzie, kody i pozycje błędów nie trafiają do dziennika; odtwarzanie porównuje więc jedynie ogólne `ok` i hash sceny. Inny błąd wewnątrz paczki może zostać uznany za zgodny, jeśli końcowy stan sceny jest ten sam. **Zapobieganie:** normalizować wyniki komend/paczek do jednego płaskiego formatu, zapisując kod i indeks każdego nieudanego polecenia z `results`; przy replay porównywać ten sam zestaw kodów oraz stan po każdym kroku. Sprawdzić paczkę z dwoma błędami o różnych kodach i paczkę, w której pierwsza komenda zmienia scenę, a kolejna zawodzi. [Skrót wyniku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L475) · [porównanie replay](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L514)
-
-Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
+**Punkt 202 wycofuję jako fałszywy alarm.** Przy ponownym odczycie `brief()` potwierdziłem, że funkcja rozpoznaje `r.results` w wyniku paczki, wyciąga błędy z poszczególnych komend i przekazuje ich kody do porównania w `replayCmd()`. Zatem wcześniej opisane pominięcie kodów błędów paczki nie występuje i punktu 202 nie należy traktować jako usterki ani liczyć w zestawieniu. Nie uruchamiałem kodu; była to korekta interpretacji statycznego odczytu.
 
 ## Ponowna kontrola Kitcheck i generatora OSM (2026-12-10)
 
