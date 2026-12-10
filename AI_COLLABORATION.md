@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 126 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 128 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2773,3 +2773,13 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem js/labs/mechanics/items/video.js, integrację stanowiska wideo oraz js/render/video/feed.js: przekazywanie obrazu kamery do monitora, harmonogram renderowania, ukrywanie ekranu na czas renderu i zwalnianie celu renderowania. W sprawdzonym przepływie nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+## Przegląd katalogu hydraulicznego — odczyty rotametru i przetwornika (2026-12-10)
+
+Przejrzałem pozostałe karty hydrauliczne w js/labs/mechanics/items/fluid.js, w szczególności rotametr oraz przetwornik ciśnienia wraz z ograniczeniami odczytu w FluidKit.
+
+127. **Rotametr może przekroczyć zakres bez ostrzeżenia.** W items/fluid.js ostrzeżenie sprawdza tylko średnią p.Q > p.Qmax, ale podgląd faktycznego przepływu wylicza q = p.Q × (1 + 0,15·sin(...)). Dla zakresu 25 l/min i średniej 24 l/min przepływ chwilowy dochodzi do 27,6 l/min. FL.rotameter().h() ogranicza wtedy pływak do górnego końca skali, choć ostrzeżenie nie występuje, bo średnia mieści się w zakresie. **Zapobieganie:** porównywać z zakresem także maksymalny przepływ symulowany albo wyliczać ostrzeżenie z bieżącego q i jasno oznaczać chwilowe wyjście poza skalę.
+
+128. **Przetwornik ciśnienia ukrywa przekroczenie zakresu pomiarowego.** W tej samej karcie suwak ciśnienia p ma zakres do 250 bar niezależnie od wybranego zakresu przetwornika. Przebieg pr jest ograniczany do 1,04 × p.range, a prąd do 20 mA, lecz karta nie pokazuje ostrzeżenia ani osobno rzeczywistego ciśnienia i nasyconego odczytu. Przy zakresie 10 bar i wejściu 250 bar użytkownik widzi więc wskazanie około 10,4 bar bez informacji, że sygnał jest poza zakresem. **Zapobieganie:** jawnie sygnalizować p > range oraz rozdzielić wartość zadaną/ciśnienie instalacji od wskazania przetwornika; określić też, czy przekroczenie oznacza samo nasycenie pomiaru, czy przeciążenie urządzenia.
+
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
