@@ -3208,3 +3208,12 @@ W `tools/doctor/modeldoctor.js` sprawdziłem dodawanie trójkątów do kubełkó
 159. **Limit kubełka może po cichu pominąć nakładanie dużych siatek.** Kod dodaje trójkąty tylko, gdy `b.length < 600`; kolejne ignoruje bez oznaczenia wyniku jako niepełnego. Jeśli duża scalona siatka wypełni kubełek przed dodaniem innej siatki leżącej w tej samej płaszczyźnie, trójkąty drugiej siatki nie zostaną porównane i `zfight` może nie zgłosić rzeczywistego migotania. **Zapobieganie:** ograniczać liczbę kandydatów przestrzennie (np. podział płaszczyzny na komórki) zamiast odrzucać wszystkie pozycje po limicie; jeżeli limit nadal jest potrzebny, raportować kontrolę jako niekompletną i nie przedstawiać jej jako czystej. Dodać stanowisko z dużą płaską siatką i drugą nakładającą się siatką dodawaną po przekroczeniu limitu.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd układów współrzędnych kontroli `facing` (2026-12-10)
+
+W `tools/doctor/modeldoctor.js` prześledziłem transformację geometrii przez `collect()` i użycie normalnej w kontroli `facing`.
+
+160. **`facing` rzuca promienie w świecie z normalną z lokalnego układu modelu.** `collect()` zapisuje wierzchołki w układzie badanego `root` przez `toRoot`; z tych współrzędnych `facing` oblicza `nn`. Punkt startowy promienia jest następnie przekształcany przez `root.matrixWorld`, lecz kierunek `nn` już nie. Gdy badany korzeń jest obrócony lub ma nierówną skalę, promień nie biegnie wzdłuż normalnej ściany w świecie i klasyfikacja „do środka / na zewnątrz” może być błędna. **Zapobieganie:** prowadzić całe raycastowanie w jednym układzie współrzędnych albo przeliczyć normalną macierzą normalną badanego korzenia; dodać test kontrolny z obróconym i niejednorodnie skalowanym `root` i oczekiwać tych samych wyników co dla równoważnej geometrii w położeniu bazowym.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
