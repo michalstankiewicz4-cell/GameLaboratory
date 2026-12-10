@@ -4215,3 +4215,12 @@ Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu 
 
 
 Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd stabilności historii między shardami CI (2026-12-10)
+
+282. **Zmiana kolejności katalogu może przerwać historię wyników strony w CI.** `--shard=i/n` przydziela strony po ich indeksie w bieżącej liście, a CI utrzymuje osobny plik historii dla każdego numeru shardu. Dodanie lub przestawienie wpisu w katalogu może więc przenieść stronę do innego shardu: jej stara historia zostaje w cache poprzedniego shardu, a nowy shard uzna znane wcześniej ustalenia za nowe. Nie jest to fałszywe stwierdzenie „naprawiono”, ale zaniża ciągłość statusu trwałych/powracających wyników i zniekształca statystyki per reguła. **Zapobieganie:** przypisywać stronę stabilnym hashem URL zamiast indeksem, aby zmiany katalogu nie przenosiły pozostałych stron między historiami; docelowo agregować historie shardów do wspólnego rejestru z deduplikacją przebiegu, bo kontrola statyczna i tak jest wykonywana osobno w każdym shardzie. Dodać scenariusz z dodaniem strony przed istniejącą pozycją i sprawdzić, że istniejące strony zachowują shard oraz historię. [Przydział stron według indeksu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality.mjs#L87) · [Historia CI jest rozdzielona według numeru shardu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/.github/workflows/check.yml#L61)
+
+
+Analiza statyczna; nie uruchamiałem CI ani testów i nie zmieniałem kodu aplikacji.
