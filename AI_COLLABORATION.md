@@ -2697,3 +2697,12 @@ Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
 Prześledziłem integrację czujników B1–B3, enkodera, przekaźnika KT1, regulatora PID i sygnałów w [`js/labs/mechanics/automation.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/automation.js) wraz z zachowaniami `sensors.js`, `timer-relay.js`, `pid.js` i `signal.js`. Sprawdziłem zliczanie impulsów przy ruchu w obu kierunkach, śledzenie wyjścia ręcznego oraz kolejność podawania napięcia do przekaźnika. W tym zakresie nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MechKit Physics — walidacja odtwarzanego stanu (2026-12-10)
+
+Przejrzałem integrator XPBD używany przez tryb „Fizyka” oraz jego wczytywanie przez zapis prefabrykatu układu silnika w [`js/scene/mechanics.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/mechanics.js). Potwierdziłem, że niepełne dane mogą zostać przyjęte jako poprawny stan.
+
+123. **`createPhysics.load()` akceptuje uciętą lub niefinitywną tablicę prędkości.** W [`js/behaviors/land/mech/physics.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/mech/physics.js) walidowana jest wyłącznie obecność `d.th` i jego długość. `om.set(d.om || [])` kopiuje tyle wartości, ile znajduje się w `d.om`; przy braku albo krótszej tablicy pozostałe prędkości zachowują poprzednie wartości z obiektu fizyki, a `NaN`/nieskończoność mogą wejść do integratora. Metoda nadal zwraca `true`. `js/scene/mechanics.js` ignoruje ten wynik i kontynuuje odtwarzanie stanu. **Zapobieganie:** przed jakąkolwiek mutacją wymagać dokładnych długości i skończonych liczb w `th`, `om` oraz polach stanu, zweryfikować zgodność wpisów połączeń, a przy błędzie odrzucić całość bez częściowego wczytania; caller powinien reagować na `false` i pozostawić bezpieczny stan początkowy.
+
+Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
