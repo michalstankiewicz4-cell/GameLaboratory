@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 174 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 175 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3348,5 +3348,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Sprawdziłem własność tekstur w `js/render/effects/lightning.js` i `js/render/effects/zaps.js`, ich tworzenie w `js/render/effects/textures.js` oraz przebudowę efektów w `js/render/effects/effects.js`.
 
 174. **`Lightning3D` i `Zaps` nie zwalniają własnych tekstur poświaty.** Każdy konstruktor tworzy nową teksturę przez `bandGlowTexture()`. `clear()` i metody usuwające błyskawice zwalniają geometrię oraz materiały nitek, ale nie teksturę, a `EffectKit.drop()` wywołuje te metody przed usunięciem grupy i utworzeniem nowego zestawu. Tekstura nie zostaje więc objęta późniejszym przejściem po `root`; przy wielokrotnym `set()`, `clear()` lub `dispose()` może pozostać niezwróconym zasobem GPU. **Zapobieganie:** dodać metody `dispose()` zwalniające tekstury należące do tych instancji po usunięciu aktywnych efektów i wywoływać je z `drop()`. Jeśli tekstury mają być współdzielone, przenieść ich własność do cache z jawnym cyklem życia. Dodać kontrolę wielokrotnej przebudowy.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd cyklu życia potoku soczewki czarnej dziury (2026-12-10)
+
+Prześledziłem `BlackHoles.render()` i `clear()` w `js/render/effects/black-holes.js` oraz kolejność `drop()` / `make()` w `js/render/effects/effects.js`.
+
+175. **Przebudowa EffectKit porzuca cel renderowania i zasoby potoku soczewki.** Przy pierwszym renderze z aktywnym otworem lub bąblem `BlackHoles` tworzy `WebGLRenderTarget` oraz osobną scenę potoku zawierającą `PlaneGeometry` i `ShaderMaterial`. `drop()` wywołuje `fx.hole.clear()`, które usuwa tylko wpisy `holes`; nie wywołuje nawet dostępnego `dropTarget()`, a geometria i materiał `pass` nie mają ścieżki zwalniania. Następnie `make()` zastępuje cały obiekt `BlackHoles`, więc przy `set()`, `clear()` lub `dispose()` referencje do tych zasobów giną, gdy renderer nadal może działać. **Zapobieganie:** dodać pełne `BlackHoles.dispose()` zwalniające cel renderowania, geometrię i materiał potoku oraz wołać je z `drop()` przed utworzeniem nowego zestawu. `clear()` powinno usuwać aktywne efekty, ale nie musi niszczyć potoku, jeśli obiekt pozostaje używany. Dodać sprawdzenie wielokrotnej przebudowy po użyciu efektu soczewkowania.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
