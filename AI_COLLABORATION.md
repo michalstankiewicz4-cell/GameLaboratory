@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 149 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 150 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3118,3 +3118,12 @@ Przejrzałem `tools/quality/probe.mjs` w zestawieniu z kontraktem Doktora jakoś
 149. **Próby API uznają każdy rzucony wyjątek za poprawną walidację.** `callOne()` zwraca `{ threw: ... }` dla dowolnego wyjątku synchronicznego oraz `{ async: 'rejected' }` dla dowolnego odrzucenia obietnicy. `probePage()` zgłasza tylko zawieszenie, timeout obietnicy i późniejszy `pageerror`, ale nie analizuje tych dwóch wyników. Wewnętrzny `TypeError`/`ReferenceError` lub odrzucenie wskazujące awarię implementacji przechodzi więc jako „bezpieczna odpowiedź” na złe dane, choć takim samym wynikiem może być prawidłowy, kontrolowany błąd argumentu. **Zapobieganie:** zdefiniować rozpoznawalny kontrakt błędu walidacji (np. stabilny kod/typ), raportować wyjątki spoza tego kontraktu, a dla każdej rodziny metod dodać próbkę oczekiwanego błędu oraz próbkę awarii wewnętrznej.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd serwera plików Doktora — granica katalogu (2026-12-10)
+
+Przejrzałem `serve()` w `tools/shared/headless.mjs`, używanej przez Doktora jakości i inne narzędzia przeglądarkowe.
+
+150. **Kontrola ścieżki serwera dopuszcza katalog sąsiedni o takim samym prefiksie.** Po dekodowaniu adresu serwer składa ścieżkę przez `join(root, p)`, a potem sprawdza `f.startsWith(root)`. Dla katalogu repozytorium `/repo/GameLaboratory` i znormalizowanej ścieżki do `/repo/GameLaboratory-backup/plik` warunek nadal jest prawdziwy, mimo że plik znajduje się poza repozytorium. Zakodowany separator w adresie może dostarczyć segment `..` do `p`. **Zapobieganie:** rozwiązywać ścieżkę (`resolve`), wyliczyć `relative(root, f)` i odrzucić wynik równy `..` albo zaczynający się od `..${sep}`; dodatkowo obsłużyć błędne kodowanie URL bez wywracania serwera. **Wpływ:** narzędzia lokalne wiążą serwer wyłącznie z loopback, więc jest to luka granicy plików w lokalnym serwerze kontrolnym, a nie publicznym serwerze gry.
+
+Przegląd statyczny; nie uruchamiałem narzędzi ani testów i nie zmieniałem kodu aplikacji.
