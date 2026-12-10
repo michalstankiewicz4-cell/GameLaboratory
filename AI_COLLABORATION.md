@@ -3629,3 +3629,12 @@ Przegląd statyczny; nie uruchamiałem sceny ani dźwięku i nie zmieniałem kod
 ## Przegląd powierzchni planety w środowisku lądowym (2026-12-10)
 
 Przejrzałem `js/envs/land/planet.js` i `js/envs/land/surfacekit/sky.js` wraz z ich cyklem życia w `surfacekit/ground.js`. Generator wycinka planety przekazuje wysokości i parametry atmosfery do RegionKit, a niebo zwalnia pobliskie ciała, geometrie i materiały w `dispose()`; właściciel sceny wywołuje sprzątanie nieba przy zamykaniu środowiska. **Nie potwierdziłem nowego błędu statycznego** w tym zakresie. Nie uruchamiałem renderowania planet ani nie porównywałem wyglądu z modelem globu.
+
+
+## Przegląd nakładki UI gry i widoków drzewek (2026-12-10)
+
+Przejrzałem `js/gameui/` wraz z widokami promienistym i PCB, tłem drzewka, listą zasobów oraz cyklem `load()` / `destroy()` interfejsu. Widoki drzewek anulują swoje pętle animacji i odpinają `ResizeObserver`; znalazłem natomiast wyciek słuchaczy zasobów:
+
+211. **Każde wczytane drzewko zostawia globalny słuchacz `storage` po zniszczeniu UI.** `treeBlock()` tworzy `backgroundWatcher()`, a ten rejestruje callback przez `onAssetsChange()`. Ta funkcja dodaje anonimowy listener `storage` i nie zwraca funkcji odpinającej. Tymczasem `ui.load()` przebudowuje okna, a `ui.destroy()` zwalnia widok drzewa; żadne z tych miejsc nie usuwa listenera tła. Ponowne ładowanie UI z oknami drzew lub tworzenie i niszczenie kolejnych interfejsów w jednej karcie kumuluje nieaktywne listenery, które nadal są wywoływane przy każdej zmianie zasobów. **Zapobieganie:** niech `onAssetsChange()` zwraca funkcję `off`; `backgroundWatcher` powinien mieć `dispose()`, a uchwyt bloku drzewa powinien wywoływać ją razem z `view.destroy()` w istniejącym `dispose()`. Sprawdzić wiele cykli `ui.load()` i `ui.destroy()`, a potem pojedynczą zmianę zasobu — aktywny watcher powinien zostać powiadomiony tylko raz. [Tworzenie i zwalnianie bloku drzewa](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/gameui.js#L172-L185) · [Listener bez funkcji odpinającej](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js#L134-L135) · [Ponowne budowanie okien i niszczenie UI](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/gameui.js#L202-L210) · [Sprzątanie UI](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/gameui/gameui.js#L287-L289)
+
+Przegląd statyczny; nie uruchamiałem gry ani interfejsu w przeglądarce i nie zmieniałem kodu aplikacji.
