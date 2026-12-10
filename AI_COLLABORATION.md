@@ -2859,3 +2859,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/labs/mechanics/optics-station.js`: ustawianie pryzmatu na minimum odchylenia, scenę optyczną, przełączanie lasera i LED, przesuw soczewki, wyliczenie ogniska, fotoprąd oraz wiązki na ekranie. W sprawdzonym przepływie nie potwierdziłem nowego błędu statycznego; nie oceniałem wizualnie uruchomionej sceny ani dokładności wszystkich pomiarów.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd modelu przekaźnika sygnałowego (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/relay.js` wraz z jego użyciem w stanowisku zatrzasku i katalogu sygnałów: prąd cewki, próg zadziałania/odpadania z histerezą, opóźnienie przełączenia i stan styków. W sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
