@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 137 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 139 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3003,3 +3003,14 @@ Nie uruchamiałem API ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/engine/game.js`: normalizację wejściowej sceny, asynchroniczne ładowanie zasobów Space, ochronę przed starszym równoległym `load()`, zatrzymanie gry przy zmianie sceny, sprzątanie przez `dispose()` i przekazanie metod zapisu. Nie potwierdziłem nowego odrębnego błędu statycznego w tym adapterze; przypadek nieprawidłowej wersji zapisu jest opisany w punkcie 134.
 
 Nie uruchamiałem strony gry ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd kontraktu API w przewodniku silnika (2026-12-10)
+
+Porównałem `docs/guides/engine-api.md` z `js/engine/game.js`, `js/engine/play.js` i dokumentacją zachowań. Znalazłem dwie niepełne informacje o interfejsie używanym przez AI i autorów nowych zachowań.
+
+138. **Przewodnik nie dokumentuje zdarzenia `pointer('up')` wysyłanego do zachowań.** W tabeli zachowania wymienia `pointer?(typ, origin, dir, dy)` z typami `'down'` i `'move'`, ale `play.js` kończy przytrzymanie przez wywołanie `pointer('up')`. Autor zachowania opierający się na przewodniku może nie zwolnić przycisku w tej ścieżce albo nie uwzględnić jej w implementacji. **Zapobieganie:** opisać pełny cykl `down` → `move` → `up`, warunki, w których `up` może nie mieć promienia, oraz obowiązek idempotentnego zwolnienia stanu.
+
+139. **Lista zdarzeń publicznej szyny jest niepełna.** Tabela `events` w przewodniku podaje `action` i `ui`, choć gra i reguły emitują także m.in. `phase`, `signal`, `rule`, `var`, `effect`, `win`, `lose`, `next`, `save` i `load`. Opis zawęża więc możliwości obserwacji gry przez stronę/AI. **Zapobieganie:** utrzymywać katalog zdarzeń z nazwą, ładunkiem i momentem emisji, najlepiej w jednym źródle generującym pomoc API i dokumentację.
+
+Przegląd dokumentacji i kodu statycznie; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
