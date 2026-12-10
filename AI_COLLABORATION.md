@@ -4055,3 +4055,13 @@ Wniosek statyczny; nie importowałem spreparowanego zapisu, nie uruchamiałem sc
 Porównałem bieżące `js/scene/save.js` i `js/engine/game-save.js` z wcześniejszymi punktami. Wciąż aktualne są **#134** (luźna kontrola wersji zapisu), **#142–144** (masa i skala przedmiotów oraz dziedziczone nazwy rodzaju przedmiotu), **#145–147** (niepełna walidacja danych zniszczeń, drzewek UI i kolejki reguł) oraz **#190** (lista slotów pokazuje dowolny obiekt JSON, choć `read()` go odrzuci). Bieżące ścieżki nadal przekazują te pola do odtwarzania lub listowania bez opisanych wcześniej zabezpieczeń; odsyłam do istniejących punktów zamiast powtarzać pełne analizy.
 
 To kontrola statyczna; nie uruchamiałem importu ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd połączenia trybu „na sucho” z atomową paczką API (2026-12-10)
+
+Prześledziłem `batch()` w `js/scene/api.js` oraz zachowanie `store.trial()` i `store.atomic()` w `editor/js/core/store.js`.
+
+262. **Nieudana próba `dry + atomic` raportuje zmiany, które transakcja cofnęłaby.** Gałąź `dry` uruchamia `seq(list, atomic)` wewnątrz `store.trial()`. Gdy pierwsze polecenie zmieni scenę, a kolejne zawiedzie, `seq()` zatrzymuje dalsze polecenia, lecz nie przywraca stanu pośredniego. Następnie API liczy `changes` i opcjonalnie `check` na tej częściowo zmienionej kopii; dopiero po zwróceniu wyniku `store.trial()` przywraca prawdziwą scenę. W odróżnieniu od gałęzi zwykłego `atomic`, odpowiedź nie oznacza tych zmian jako cofniętych, więc AI może potraktować je jako skutki atomowej paczki. **Zapobieganie:** wykonać symulację `atomic` w transakcji z własnym rollbackiem również wewnątrz `trial()` albo, po błędzie atomowej próby, liczyć `changes` i `check` względem stanu początkowego oraz jawnie zwracać `rolledBack: true`. Dodać próbę `dry + atomic` z udanym poleceniem mutującym i następującym po nim błędnym; wynik zmian powinien odpowiadać temu, co zostałoby zatwierdzone (czyli nic). [Gałąź `dry` i wyliczenie zmian po `seq`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L408-L426) · [Osobna gałąź atomowa cofa wynik nieudanej paczki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L427-L435) · [`trial()` przywraca scenę dopiero po wykonaniu funkcji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/core/store.js#L65-L70) · [`atomic()` przywraca snapshot po błędzie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/editor/js/core/store.js#L71-L79)
+
+
+Analiza statyczna; nie uruchamiałem API ani testów i nie zmieniałem kodu aplikacji.
