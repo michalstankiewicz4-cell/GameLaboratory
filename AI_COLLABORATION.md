@@ -4146,3 +4146,14 @@ W dalszej kontroli porównałem wybór typu wyzwalacza, warunku i skutku z forma
 
 
 Analiza statyczna; nie uruchamiałem scen ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd częstotliwości wyzwalacza `every` (2026-12-10)
+
+Porównałem dopuszczalny okres reguły `every` z maksymalnym krokiem czasu przekazywanym przez pętlę gry.
+
+273. **Krótki okres `every` zostaje stale w tyle i uruchamia regułę raz na klatkę.** Normalizator akceptuje każdy dodatni okres, także mniejszy niż 50 ms. Pętla gry ogranicza `dt` do 0,05 s, a `frame()` przy zaległym terminie zwiększa `everyAt` tylko o jeden okres i odpala regułę tylko raz na klatkę. Dla `every: 0.01` zegar gry przesuwa się więc o 0,05 s, a termin tylko o 0,01 s; zaległość rośnie, a skutek wykonywany raz na klatkę nie odpowiada deklarowanej częstotliwości. **Zapobieganie:** określić minimalny dozwolony okres co najmniej zgodny z częstotliwością symulacji albo jawnie pominąć zaległe wywołania, przesuwając termin do pierwszego okresu po bieżącym czasie; ograniczyć liczbę nadrabianych wykonań na klatkę, by nie wprowadzić lawiny skutków. Dodać sprawdzenie dla `every: 0.01`, `every: 0.05` i typowego dłuższego okresu, porównując liczbę wykonań do czasu gry. [Normalizacja akceptuje każdy dodatni okres](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/rules.js#L47) · [Termin przesuwany tylko o jeden okres na klatkę](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/rules.js#L249) · [Krok gry ograniczony do 50 ms](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/world.js#L317)
+
+
+Analiza statyczna; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
