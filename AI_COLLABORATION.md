@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 128 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 129 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2873,3 +2873,12 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Po zapoznaniu się z opisem Warsztatu w `docs/labs/mechanics.md` i mapą zachowań przejrzałem `js/behaviors/land/mech/workshop/electric.js`: dobór i ograniczenia kabli, budowę obwodu sterowania i mocy, podtrzymanie stycznika, zasilanie falownika/silnika, reakcję na utratę zasilania oraz zapis stanu. W sprawdzonym module nie potwierdziłem nowego błędu statycznego; integracji z pełnym edytorem Warsztatu jeszcze nie oceniałem.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd przepływu w Warsztacie — zwrot wody do zbiornika (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/workshop/fluid.js` wraz z limitem początkowego napełnienia zbiornika w `js/models/mech/workshop/parts.js` i przyciskiem „Wylej do zbiornika” w interfejsie Warsztatu.
+
+129. **Zwrot wody może przenieść ujemną objętość przy stanie zbiornika powyżej limitu.** `pourBack()` oblicza `room = 0,95·pojemność − V`, a potem `m = min(room, Vwiadra)` bez ograniczenia `m) od dołu. Jeżeli `load()` przywróci z niezwalidowanego stanu zbiornik powyżej 95% pojemności, `room) i `m) będą ujemne: kliknięcie „Wylej do zbiornika” odejmie wodę ze zbiornika, zwiększy ilość w wiadrze i wyświetli ujemny transfer. Katalog ogranicza zwykłe napełnienie początkowe do 90%, więc przypadek wymaga wadliwego lub starszego stanu zapisu. **Zapobieganie:** walidować i ograniczać objętości przy `load()`, a transfer liczyć jako `max(0, min(room, Vwiadra))`; interfejs powinien potwierdzać tylko nieujemną ilość przeniesionej wody.
+
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
