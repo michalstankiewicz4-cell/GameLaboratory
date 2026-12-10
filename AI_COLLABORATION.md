@@ -3253,3 +3253,12 @@ W `js/scripts/sequence.js` sprawdziłem zachowanie dla błędnych prędkości w 
 164. **Zerowa lub ujemna prędkość może zablokować sekwencję albo odsunąć ją od celu.** Dla włączonego wyzwalacza `update()` wybiera pierwszy kanał poniżej końca i od razu wraca po jego obsłużeniu. Jeśli `up = 0`, żaden postęp nie następuje i kolejne kroki nigdy nie ruszą; przy ujemnym `up` kanał porusza się w złą stronę. Analogicznie ujemne `down` zwiększa kanał podczas zamykania. Obecna sekwencja śmieciarki podaje dodatnie prędkości, ale API nie odrzuca błędnej konfiguracji. **Zapobieganie:** przed rejestracją wymagać dla każdego kroku skończonego celu i dodatnich, skończonych prędkości otwierania/zamykania; niepoprawne kroki odrzucać z nazwą ID zamiast pozostawiać pętlę w stanie pozornie działającym.
 
 Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd skryptów `hinge` i `slide` — walidacja osi (2026-12-10)
+
+W `js/scripts/hinge.js` i `js/scripts/slide.js` sprawdziłem obsługę pola `axis`.
+
+165. **Literówka w osi daje skrypt, który nie porusza częścią i nie zgłasza błędu.** Oba skrypty przyjmują `cfg.axis` bez sprawdzenia, czy jest to `x`, `y` lub `z`, a potem przypisują wartość przez `part.rotation[axis]` albo `part.position[axis]`. Przy błędnym ciągu JS dodaje zwykłą właściwość do obiektu zamiast zmienić transformację three.js, więc ruch znika po cichu. **Zapobieganie:** walidować oś w `create()` i przerwać z czytelnym błędem zawierającym ID skryptu; analogicznie wymagać niepustej nazwy kanału i jawnie raportować brak wartości zamiast traktować go jak zero.
+
+Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
