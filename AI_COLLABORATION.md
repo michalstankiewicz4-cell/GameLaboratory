@@ -2824,3 +2824,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/behaviors/land/mech/fountain.js`: krzywą pompy odśrodkowej, opory rury i zaworu kulowego, przybliżony spadek na zaworze zwrotnym, wpływ wysokości podnoszenia oraz bilans mocy i prędkości strumienia. Model stosuje uproszczoną charakterystykę zaworu zwrotnego, ale w sprawdzonym zakresie nie potwierdziłem błędu względem opisanego kontraktu symulacji. Nie walidowałem wszystkich parametrów numerycznie ani wizualnego działania fontanny.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd regulatora odśrodkowego (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/governor.js`: równanie ruchu kul, tłumienie, ograniczniki zakresu, geometrię podnoszenia tulei oraz wyliczenie położenia równowagi. W sprawdzonym modelu nie potwierdziłem nowego błędu statycznego; nie uruchamiałem symulacji dla różnych prędkości i nastaw.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
