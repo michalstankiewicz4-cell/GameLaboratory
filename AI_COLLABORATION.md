@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 185 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 186 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3442,5 +3442,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Prześledziłem flagę `pulled` od `Gases.pull()` przez `take()/remove()/clear()` do ponownego użycia slotu w `spill()` i ograniczania prędkości w `step()`.
 
 185. **Nowa cząstka gazu może odziedziczyć zgodę poprzedniej na przekroczenie limitu prędkości.** `pull()` ustawia `pulled[i] = 1`, dzięki czemu przyciągana cząstka omija w tej klatce limit `maxSpeed`. `remove(i)` przenosi flagę przy zamianie z ostatnią cząstką, ale nie zeruje zwolnionego slotu; przypadek usuwania ostatniego elementu wraca od razu. `clear()` zeruje tylko licznik, a `spill()` nie inicjalizuje flagi dla nowej cząstki. Jeśli po przyciągnięciu cząstka zostanie zabrana albo efekty wyczyszczone przed następnym `step()`, nowy gaz w tym slocie odziedziczy `pulled = 1` i jednokrotnie ominie ograniczenie prędkości, mimo że sam nie jest przyciągany. **Zapobieganie:** zerować flagę przy przydzielaniu każdego slotu w `spill()`, zerować cały aktywny zakres w `clear()` i czyścić zwolniony indeks w `remove()`. Sprawdzić sekwencje `pull → take → spill → step` oraz `pull → clear → spill → step`.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd walidacji wejścia ścieżki toru (2026-12-10)
+
+Prześledziłem `pathTrack()` w `js/behaviors/rail/path.js` oraz jej wywołania. Aktualne laboratorium podaje stałe `step: 2`; poniższa usterka dotyczy eksportowanego API przy nieprawidłowym wejściu.
+
+186. **Nieprawidłowy krok próbkowania może zawiesić `pathTrack()` albo zwrócić nieużywalny tor.** Dla `step: 0` obliczenie `n = round(L0 / step)` daje `Infinity`, a pętla `for (k = 0; k <= n; k++)` nie ma warunku zakończenia. Dla ścieżki z mniej niż dwoma punktami interpolacja odwołuje się do brakującego punktu; dla punktów o zerowej długości wszystkie segmenty zostają pominięte, ale funkcja nadal zwraca obiekt, którego `station()` dereferencjonuje nieistniejący segment. **Zapobieganie:** przed próbkowaniem wymagać co najmniej dwóch punktów o skończonych współrzędnych, dodatniej długości całkowitej oraz skończonego `step > 0`; odrzucić wejście czytelnym błędem zamiast zwracać pustą trasę. Dodać sprawdzenia dla `step: 0`, pustej/jednopunktowej ścieżki, powtórzonych punktów i poprawnej trasy.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
