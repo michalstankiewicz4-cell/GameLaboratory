@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 172 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 173 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3329,6 +3329,15 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 
 Prześledziłem `radialTexture()` w `js/render/effects/textures.js`, własność `glowTexture` w `js/render/effects/orbs.js` oraz przebudowę zestawu efektów w `js/render/effects/effects.js`.
 
-172. **Przebudowa EffectKit porzuca własną teksturę poświaty bez `dispose()`.** Każda instancja `Orbs` tworzy nowy `CanvasTexture` i używa go w materiale ogona oraz sprite'ach kul i błysków. `fx.set()` oraz `fx.clear()` wywołują `make()`, które najpierw uruchamia `drop()`. Sprzątanie zwalnia materiały i geometrie elementów grupy, a potem ją czyści, ale nie zwalnia `fx.orb.glowTexture`; `Orbs.clear()` usuwa aktywne kule, lecz także nie zwalnia tej tekstury. Po utworzeniu nowego zestawu stara tekstura traci właściciela, choć mogła już zostać wysłana na GPU. Powtarzane przebudowy mogą więc kumulować zasoby tekstur. **Zapobieganie:** dodać jawny `Orbs.dispose()` zwalniający teksturę po usunięciu wszystkich obiektów, wywoływać go z `drop()` przed utratą instancji albo współdzielić teksturę z jawnym właścicielem/cache i liczeniem referencji. Dodać kontrolę cyklu wielu `set/clear/dispose` oraz liczby aktywnych tekstur GPU.
+172. **Przebudowa EffectKit porzuca własną teksturę poświaty bez `dispose()`.** Każda instancja `Orbs` i `Shots` tworzy własny `CanvasTexture` przez `radialTexture()`; tekstury są używane odpowiednio w ogonie, sprite'ach kul i błysków oraz halo strzałów i ich błysków. `fx.set()` oraz `fx.clear()` wywołują `make()`, które najpierw uruchamia `drop()`. Sprzątanie zwalnia materiały i geometrie elementów grupy, a potem ją czyści, ale nie zwalnia `fx.orb.glowTexture` ani `fx.shot.glowTexture`; `Orbs.clear()` usuwa aktywne kule, lecz także nie zwalnia tej tekstury. Po utworzeniu nowego zestawu stara tekstura traci właściciela, choć mogła już zostać wysłana na GPU. Powtarzane przebudowy mogą więc kumulować zasoby tekstur. **Zapobieganie:** dodać jawny `Orbs.dispose()` zwalniający teksturę po usunięciu wszystkich obiektów, wywoływać go z `drop()` przed utratą instancji albo współdzielić teksturę z jawnym właścicielem/cache i liczeniem referencji. Dodać kontrolę cyklu wielu `set/clear/dispose` oraz liczby aktywnych tekstur GPU.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd zasobów współdzielonych strzałów i kul (2026-12-10)
+
+Prześledziłem `clear()` / `remove()` klas `Shots` i `Orbs` oraz kolejność sprzątania w `createEffects.drop()`.
+
+173. **`EffectKit.drop()` odłącza współdzielone geometrie i materiały przed ich zwolnieniem.** `Shots` tworzy i współdzieli `streakGeometry`, `streakMaterial`, `capGeometry` i `capMaterial`; `Orbs` współdzieli `coreGeometry` i `coreMaterial`. Metody `clear()` usuwają aktywne grupy z `root`, a `remove()` zwalnia tylko zasoby przypisane do pojedynczego strzału/kuli. `drop()` wywołuje te metody przed `root.traverse()`, więc późniejsze przejście nie widzi już współdzielonych geometrii ani materiałów; bazowy `capMaterial` strzału nie jest w ogóle przypięty do obiektu, bo używane są jego klony. Każde `set()`, `clear()` lub `dispose()` tworzy następnie nowy zestaw zasobów, a stare obiekty Three.js nie dostają `dispose()`. **Zapobieganie:** dodać jawne `dispose()` w `Shots` i `Orbs`, które najpierw usuwa aktywne obiekty, a potem zwalnia wszystkie zasoby należące do instancji (w tym bazowy materiał); `drop()` powinien wywołać je przed utratą referencji. Dodać kontrolę wielokrotnego cyklu tworzenia, czyszczenia i usuwania efektów.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
