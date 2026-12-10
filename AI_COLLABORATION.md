@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 125 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 126 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2752,3 +2752,12 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/labs/mechanics/items/transmission.js` w zakresie mechanizmów zamiany ruchu, łożysk, przekładni zębatych i planetarnych, napędów łańcuchowych i pasowych, wałów, sprzęgieł, silnika oraz hamulca, z porównaniem wybranych modeli MechKit. W katalogowym CardanKit potwierdzają się ograniczenia już opisane w punktach 124–125 (detekcja siatek i próbkowanie kątowe); poza nimi nie potwierdziłem nowego błędu statycznego w przejrzanym zakresie.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd katalogu czujników i sterowania (2026-12-10)
+
+Przejrzałem js/labs/mechanics/items/signals.js oraz sposób wyświetlania danych i ostrzeżeń w trybie Przedmioty.
+
+126. **Ostrzeżenie o przekroczeniu częstotliwości czujnika indukcyjnego nie odświeża się i może być nieaktualne.** W signals.js tick() dopisuje ostrzeżenie do warn dopiero po przekroczeniu fmax. Tymczasem items-mode.js buduje panel ostrzeżeń w itemStats(), wywoływanym przy budowie przedmiotu, a zwykła klatka symulacji uruchamia tylko update() i tick(). Użytkownik nie zobaczy więc ostrzeżenia w chwili przekroczenia limitu. Sam wpis jest też dopisywany do tablicy bez warunku jego późniejszego usunięcia, więc po ponownym użyciu tych danych mógłby pozostać mimo powrotu do bezpiecznej częstotliwości. **Zapobieganie:** prezentować ten stan jako wartość dynamiczną odświeżaną razem z danymi na żywo (albo przekazywać zdarzenie do UI), a ostrzeżenie wyliczać z bieżącego L.freq > u.fmax, zamiast trwale dopisywać je do listy jednorazowych ostrzeżeń.
+
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
