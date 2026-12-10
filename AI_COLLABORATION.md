@@ -3199,3 +3199,12 @@ Porównałem `countDraw()` z `tools/doctor/sources/common.js` z modelami budowan
 158. **Licznik trójkątów nie uwzględnia liczby instancji.** `countDraw()` dodaje `geometry.index.count / 3` albo `position.count / 3` jeden raz dla każdego `Mesh`, także dla `InstancedMesh`; rzeczywisty koszt trójkątów jest mnożony przez `mesh.count`. Powtarzane elementy StreetKit są więc zaniżane w statystykach i odcisku wzorca, a jeśli taki model trafia do porównania budżetu, limit może zostać błędnie uznany za spełniony. **Zapobieganie:** dla `InstancedMesh` mnożyć liczbę trójkątów przez aktywne `count` (oraz uwzględnić zakres rysowania/grupy, jeśli modele ich używają); dodać mały model testowy z kilkoma instancjami i sprawdzić oczekiwany koszt oraz fingerprint.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd limitu grup w kontroli `zfight` (2026-12-10)
+
+W `tools/doctor/modeldoctor.js` sprawdziłem dodawanie trójkątów do kubełków współpłaszczyznowych.
+
+159. **Limit kubełka może po cichu pominąć nakładanie dużych siatek.** Kod dodaje trójkąty tylko, gdy `b.length < 600`; kolejne ignoruje bez oznaczenia wyniku jako niepełnego. Jeśli duża scalona siatka wypełni kubełek przed dodaniem innej siatki leżącej w tej samej płaszczyźnie, trójkąty drugiej siatki nie zostaną porównane i `zfight` może nie zgłosić rzeczywistego migotania. **Zapobieganie:** ograniczać liczbę kandydatów przestrzennie (np. podział płaszczyzny na komórki) zamiast odrzucać wszystkie pozycje po limicie; jeżeli limit nadal jest potrzebny, raportować kontrolę jako niekompletną i nie przedstawiać jej jako czystej. Dodać stanowisko z dużą płaską siatką i drugą nakładającą się siatką dodawaną po przekroczeniu limitu.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
