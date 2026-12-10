@@ -3217,3 +3217,12 @@ W `tools/doctor/modeldoctor.js` prześledziłem transformację geometrii przez `
 160. **`facing` rzuca promienie w świecie z normalną z lokalnego układu modelu.** `collect()` zapisuje wierzchołki w układzie badanego `root` przez `toRoot`; z tych współrzędnych `facing` oblicza `nn`. Punkt startowy promienia jest następnie przekształcany przez `root.matrixWorld`, lecz kierunek `nn` już nie. Gdy badany korzeń jest obrócony lub ma nierówną skalę, promień nie biegnie wzdłuż normalnej ściany w świecie i klasyfikacja „do środka / na zewnątrz” może być błędna. **Zapobieganie:** prowadzić całe raycastowanie w jednym układzie współrzędnych albo przeliczyć normalną macierzą normalną badanego korzenia; dodać test kontrolny z obróconym i niejednorodnie skalowanym `root` i oczekiwać tych samych wyników co dla równoważnej geometrii w położeniu bazowym.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd trybu `--scene` Doktora — błędy konsoli (2026-12-10)
+
+Porównałem obsługę błędów strony w `scene()` z głównym przebiegiem `tools/doctor.mjs`.
+
+161. **Tryb sceny ignoruje błędy `console.error`.** Główny runner zapisuje zarówno `pageerror`, jak i komunikaty konsoli typu `error` do listy niepowodzeń. Ścieżka `--scene` nasłuchuje tylko `pageerror`; błąd złapany i zalogowany przez stronę albo `LabScene.prepare()` nie zmieni kodu wyjścia, a raport może zakończyć się komunikatem `clean`. **Zapobieganie:** w trybie sceny zbierać komunikaty konsoli tak samo jak w głównym przebiegu, prezentować je i kończyć kodem błędu; jeśli pewne błędy konsoli są oczekiwane, dopuszczać je jawnie według rodzaju i źródła.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
