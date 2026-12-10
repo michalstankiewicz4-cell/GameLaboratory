@@ -2639,3 +2639,11 @@ Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
 Przejrzałem `js/behaviors/land/mech/drive.js`: relacje kinematyczne połączeń, przejście grafu, wykrywanie zakleszczeń, redukcję bezwładności, model momentu silnika i hamowania oraz propagację prędkości i momentów. W tym statycznym zakresie nie potwierdziłem nowego błędu wymagającego wpisu. Nie jest to pełna walidacja wszystkich konfiguracji mechanicznych ani sprawdzenie zachowania uruchomionego laboratorium.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
+
+## Przegląd MechKit — obliczanie kąta opasania pasa (2026-12-10)
+
+Sprawdziłem parametry katalogowego napędu pasowego i jego obliczenia informacyjne.
+
+117. **Kąt opasania napędu pasowego jest błędny, gdy koło czynne jest większe od biernego.** W [`js/labs/mechanics/items/transmission.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/transmission.js) wzór `π − 2·asin((d₂ − d₁)/(2a))` jest używany bezwzględnej różnicy średnic i wynik jest nazywany kątem opasania koła czynnego. Przy `d₁ > d₂` wyrażenie staje się większe niż 180°, chociaż mniejsze koło ma mniejszy kąt opasania. Dla skrajnych dozwolonych wartości `d₁ = 0,3 m`, `d₂ = 0,063 m`, `a = 0,2178 m` aktualny wzór daje około 246°, a mniejsze koło ma około 114°; ostrzeżenie o opasaniu poniżej 120° może nie zostać pokazane. **Zapobieganie:** liczyć kąt dla mniejszego koła z `π − 2·asin(|d₂ − d₁|/(2a))` i wiązać ostrzeżenie z tym kątem; uwzględnić oba porządki średnic w przypadkach granicznych.
+
+Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
