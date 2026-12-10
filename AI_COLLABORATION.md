@@ -3075,3 +3075,10 @@ Przejrzałem `load()` w `js/behaviors/land/destruct/world.js` oraz przekazanie `
 145. **Świat zniszczeń nie waliduje rekordów odłamków przed odtworzeniem.** `worldsOf()` kopiuje `destruct` bez sprawdzania jego pól, a `world.load()` sprawdza jedynie, czy `d.b` jest tablicą o liczbie budynków zgodnej z aktualną sceną. Następnie odczytuje m.in. `sb.r[0]` i przekazuje `sb.p/q/v/w` do `Vector3/Quaternion.fromArray()` bez weryfikacji długości i skończoności. Wadliwe `r` może rzucić wyjątek; krótkie lub tekstowe wektory mogą ustawić `undefined`/`NaN` i zatruć stan odłamka. Błąd wczytywania jest przechwytywany przez `restore()` i zatrzymuje grę, ale dopiero po rozpoczęciu modyfikacji nowego świata. **Zapobieganie:** przed zmianą budynków walidować cały snapshot: tablice budynków/części, dozwolone stany, kształt i granice pól oraz referencje `[budynek, część]`; każdy fragment z pozycją, obrotem i prędkościami o wymaganych wymiarach i skończonych liczbach. Wpisy niepoprawne odrzucać lub pomijać z ostrzeżeniem, a walidację oddzielić od zastosowania stanu.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd pogody w zapisie gry (2026-12-10)
+
+Przejrzałem `js/scene/weather.js` w zestawieniu z `collectSave()` i `applySave()` w `js/engine/game-save.js`: cykl oraz cyklon zapisują wspólny czas od startu i są przewijane przy wczytaniu, a po zatrzymaniu są odpinane od widoku. W sprawdzonym przepływie nie potwierdziłem nowego odrębnego błędu statycznego; nie weryfikowałem numerycznie długich skoków czasu ani wszystkich wariantów zasobów pogody.
+
+Nie uruchamiałem gry ani testów; kod aplikacji nie był zmieniany.
