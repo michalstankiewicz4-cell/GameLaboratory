@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 134 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 135 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2961,3 +2961,12 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Przejrzałem `js/engine/game-save.js` oraz integrację zbierania, normalizacji, zapisu do slotu, restartu gry i odtwarzania stanu w `js/engine/play.js`, w zestawieniu z `docs/scene/save.md`. Wadliwy numer wersji zapisu jest opisany w punkcie 134. W pozostałym sprawdzonym przepływie nie potwierdziłem kolejnego odrębnego błędu statycznego; kontrola nie obejmowała wszystkich zachowań i światów ani uruchomienia gry.
 
 Nie uruchamiałem gry ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd wykonania reguł sceny (2026-12-10)
+
+Po zapoznaniu się z `docs/scene/rules.md` przejrzałem `js/scene/rules.js`: normalizację danych, kontrole Lekarza, wyzwalacze, warunki, kolejkę skutków, zapis i odtworzenie reguł.
+
+135. **Reguły zmieniające naprzemiennie tę samą zmienną mogą zapętlić wykonanie i przepełnić stos.** `setVar()` natychmiast wywołuje `testEdges()`, zmiana krawędzi wywołuje `fire()`, a `fire()` od razu wykonuje skutki przez `drain(0)`. Dwie reguły mogą więc ustawiać zmienną naprzemiennie po obu stronach progu, np. `x >= 1 → set x = 0` oraz `x < 1 → set x = 1`. Każdy skutek synchronicznie uruchamia kolejną regułę, bez limitu ani przerwania rekurencji; taka scena może zawiesić grę lub zakończyć klatkę błędem stosu. **Zapobieganie:** odkładać uruchomienia do jawnej kolejki przetwarzanej iteracyjnie, ograniczyć liczbę wywołań reguł/skutków w jednej klatce i po przekroczeniu limitu zatrzymać pętlę z komunikatem wskazującym reguły. Lekarz może też wykrywać cykle reguł `var` jako ostrzeżenie.
+
+Przegląd statyczny; nie uruchamiałem scen ani testów i nie zmieniałem kodu aplikacji.
