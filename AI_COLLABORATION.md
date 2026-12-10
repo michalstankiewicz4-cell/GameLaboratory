@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 184 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 185 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3435,3 +3435,12 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 
 184. **`loadNuclides(url)` ignoruje zmianę adresu po pierwszym wywołaniu.** Moduł przechowuje jedną globalną obietnicę `loaded`, bez zapamiętania adresu, z którego ją utworzono. Jeśli kod najpierw załaduje tabelę spod jednego URL, a później wywoła `loadNuclides()` z innym URL, drugie wywołanie zwróci tabelę z pierwszego adresu. W bieżącej aplikacji znalazłem wywołanie bez argumentu, więc problem dotyczy użycia funkcji z alternatywnymi adresami; pozostaje jednak niezgodnością jej publicznego parametru z zachowaniem. **Zapobieganie:** cache’ować obietnice w mapie indeksowanej znormalizowanym URL-em albo usunąć argument URL i jasno ograniczyć API do jednej domyślnej tabeli. Dodać sprawdzenie dwóch kolejnych i równoległych wywołań z różnymi adresami.
 
+
+
+## Przegląd ponownego użycia slotów cząstek gazu (2026-12-10)
+
+Prześledziłem flagę `pulled` od `Gases.pull()` przez `take()/remove()/clear()` do ponownego użycia slotu w `spill()` i ograniczania prędkości w `step()`.
+
+185. **Nowa cząstka gazu może odziedziczyć zgodę poprzedniej na przekroczenie limitu prędkości.** `pull()` ustawia `pulled[i] = 1`, dzięki czemu przyciągana cząstka omija w tej klatce limit `maxSpeed`. `remove(i)` przenosi flagę przy zamianie z ostatnią cząstką, ale nie zeruje zwolnionego slotu; przypadek usuwania ostatniego elementu wraca od razu. `clear()` zeruje tylko licznik, a `spill()` nie inicjalizuje flagi dla nowej cząstki. Jeśli po przyciągnięciu cząstka zostanie zabrana albo efekty wyczyszczone przed następnym `step()`, nowy gaz w tym slocie odziedziczy `pulled = 1` i jednokrotnie ominie ograniczenie prędkości, mimo że sam nie jest przyciągany. **Zapobieganie:** zerować flagę przy przydzielaniu każdego slotu w `spill()`, zerować cały aktywny zakres w `clear()` i czyścić zwolniony indeks w `remove()`. Sprawdzić sekwencje `pull → take → spill → step` oraz `pull → clear → spill → step`.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
