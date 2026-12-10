@@ -2552,3 +2552,13 @@ Prześledziłem `beltLoop()` od utworzenia materiału/tekstury do sprzątania pr
    - Pliki: [loops.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/loops.js), [items-mode.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js), [transmission.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/transmission.js)
 
 To przegląd zasobów pasa w laboratorium trybu „Przedmioty”, nie pełna kontrola wszystkich użyć MechKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MechKit — materiały własne połączenia śrubowego (2026-12-10)
+
+Sprawdziłem tworzenie połączenia śrubowego w katalogu laboratorium i jego sprzątanie przy zmianie ustawień. Potwierdziłem, że oprócz tekstury pasa istnieją w tej ścieżce także materiały tworzone dla każdej instancji.
+
+108. **Przebudowa połączenia śrubowego pozostawia materiały jego instancji.** `FASTENERS.build()` tworzy nowy `MeshPhysicalMaterial` dla dwóch blach, a `hexBolt()` tworzy osobny `MeshStandardMaterial` dla nadruku klasy na łbie. Każda zmiana parametrów lub wyboru przedmiotu przebudowuje grupę; `items-mode.js` wywołuje `disposeTree()`, które zwalnia geometrię, ale nie materiały. Cache tekstur oznaczeń klas (`MARKS`) jest współdzielony i nie powinien być zwalniany razem z jedną śrubą; wyciek dotyczy nowych materiałów przypisanych do konkretnych instancji. **Zapobieganie:** rejestrować materiały tworzone przez `FASTENERS.build()` i `hexBolt()` jako zasoby własne, zwalniać je przy usuwaniu przedmiotu i nie zwalniać cache’owanej tekstury oznaczeń ani materiałów FIN/MatKit.
+   - Pliki: [fasteners.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/fasteners.js), [items/fasteners.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/fasteners.js), [items-mode.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js)
+
+To przegląd własnych materiałów przedmiotu połączenia śrubowego, nie pełna kontrola zachowania dokręcania ani wszystkich złączy. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
