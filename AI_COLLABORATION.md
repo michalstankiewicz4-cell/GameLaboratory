@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 136 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 137 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2973,3 +2973,12 @@ Po zapoznaniu się z `docs/scene/rules.md` przejrzałem `js/scene/rules.js`: nor
 135. **Reguły zmieniające naprzemiennie tę samą zmienną mogą zapętlić wykonanie i przepełnić stos.** `setVar()` natychmiast wywołuje `testEdges()`, zmiana krawędzi wywołuje `fire()`, a `fire()` od razu wykonuje skutki przez `drain(0)`. Dwie reguły mogą więc ustawiać zmienną naprzemiennie po obu stronach progu, np. `x >= 1 → set x = 0` oraz `x < 1 → set x = 1`. Każdy skutek synchronicznie uruchamia kolejną regułę, bez limitu ani przerwania rekurencji; taka scena może zawiesić grę lub zakończyć klatkę błędem stosu. **Zapobieganie:** odkładać uruchomienia do jawnej kolejki przetwarzanej iteracyjnie, ograniczyć liczbę wywołań reguł/skutków w jednej klatce i po przekroczeniu limitu zatrzymać pętlę z komunikatem wskazującym reguły. Lekarz może też wykrywać cykle reguł `var` jako ostrzeżenie.
 
 Przegląd statyczny; nie uruchamiałem scen ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd formularzy edytora reguł (2026-12-10)
+
+Przejrzałem `editor/js/ui/rules-panel.js`: pola reguł, warunków i skutków, listy obiektów/sygnałów, wzory, edycję JSON oraz ustawienia zapisu gry. Znalazłem przypadek, w którym formularz pozwala zapisać przedział czasu o odwróconych granicach.
+
+137. **Odwrócony przedział czasu tworzy wyzwalacz, który nigdy nie zajdzie.** Edytor pozwala wpisać zakres `time` z dwiema liczbami w dowolnej kolejności, a `normalizeRules()` zachowuje go bez sprawdzenia, czy początek jest mniejszy lub równy końcowi. `holds()` sprawdza jednocześnie `time >= początek` i `time <= koniec`, więc np. `[30, 10]` jest zawsze fałszywe; Lekarz sceny tego nie zgłasza. **Zapobieganie:** normalizować granice (albo odrzucać zakres, gdy początek > koniec) i dodać do Lekarza regułę ostrzegającą o pustym przedziale; w formularzu pokazać walidację przed zapisem.
+
+Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
