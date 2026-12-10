@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 171 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 172 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3321,5 +3321,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Sprawdziłem `js/render/dispose.js` oraz ścieżkę zamykania świata w `js/engine/world.js`.
 
 171. **`disposeObject(..., { textures: true })` pomija tekstury przechowywane w uniformach shaderów.** `disposeMaterial()` przegląda wyłącznie bezpośrednie, enumerowalne właściwości materiału (`Object.keys(m)`) i zwalnia te, które same są teksturami. W `ShaderMaterial` tekstury są zwykle przekazywane w `material.uniforms.<nazwa>.value`, więc nie zostaną znalezione przez tę pętlę. Silnik wywołuje `disposeObject(scene, { textures: true })` podczas zamykania świata; jeśli własny kod nie zwolni wcześniej tekstury będącej tylko w uniformie, zasób GPU pozostaje bez jawnego `dispose()`. **Zapobieganie:** zbierać tekstury również z wartości uniformów (w tym tablic i zagnieżdżonych struktur), deduplikować je oraz zachować możliwość wyłączenia zwalniania zasobów współdzielonych. Alternatywnie wymagać, by właściciel `ShaderMaterial` przekazywał jawny zestaw posiadanych tekstur do sprzątania. Dodać przypadek kontrolny z teksturą wyłącznie w uniformie i współdzieloną teksturą, która nie powinna zostać zwolniona.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd cyklu życia tekstury kul plazmowych (2026-12-10)
+
+Prześledziłem `radialTexture()` w `js/render/effects/textures.js`, własność `glowTexture` w `js/render/effects/orbs.js` oraz przebudowę zestawu efektów w `js/render/effects/effects.js`.
+
+172. **Przebudowa EffectKit porzuca własną teksturę poświaty bez `dispose()`.** Każda instancja `Orbs` tworzy nowy `CanvasTexture` i używa go w materiale ogona oraz sprite'ach kul i błysków. `fx.set()` oraz `fx.clear()` wywołują `make()`, które najpierw uruchamia `drop()`. Sprzątanie zwalnia materiały i geometrie elementów grupy, a potem ją czyści, ale nie zwalnia `fx.orb.glowTexture`; `Orbs.clear()` usuwa aktywne kule, lecz także nie zwalnia tej tekstury. Po utworzeniu nowego zestawu stara tekstura traci właściciela, choć mogła już zostać wysłana na GPU. Powtarzane przebudowy mogą więc kumulować zasoby tekstur. **Zapobieganie:** dodać jawny `Orbs.dispose()` zwalniający teksturę po usunięciu wszystkich obiektów, wywoływać go z `drop()` przed utratą instancji albo współdzielić teksturę z jawnym właścicielem/cache i liczeniem referencji. Dodać kontrolę cyklu wielu `set/clear/dispose` oraz liczby aktywnych tekstur GPU.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
