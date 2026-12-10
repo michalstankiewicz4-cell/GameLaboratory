@@ -2866,3 +2866,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/behaviors/land/mech/relay.js` wraz z jego użyciem w stanowisku zatrzasku i katalogu sygnałów: prąd cewki, próg zadziałania/odpadania z histerezą, opóźnienie przełączenia i stan styków. W sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd elektryki Warsztatu (2026-12-10)
+
+Po zapoznaniu się z opisem Warsztatu w `docs/labs/mechanics.md` i mapą zachowań przejrzałem `js/behaviors/land/mech/workshop/electric.js`: dobór i ograniczenia kabli, budowę obwodu sterowania i mocy, podtrzymanie stycznika, zasilanie falownika/silnika, reakcję na utratę zasilania oraz zapis stanu. W sprawdzonym module nie potwierdziłem nowego błędu statycznego; integracji z pełnym edytorem Warsztatu jeszcze nie oceniałem.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
