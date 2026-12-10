@@ -2542,3 +2542,13 @@ W dalszej kontroli MechKit prześledziłem `shaft()` oraz miejsce, w którym mod
    - Pliki: [shafts.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/shafts.js), [machine.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/assemblies/engine-layout/machine.js), [dokumentacja MechKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/mech.md)
 
 To przegląd rowków wału i ich ponownego budowania w układzie silnika, nie całego MechKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MechKit — zasoby materiału pasa klinowego w podglądzie (2026-12-10)
+
+Prześledziłem `beltLoop()` od utworzenia materiału/tekstury do sprzątania przedmiotu w trybie „Przedmioty”. Potwierdziłem, że cykl przebudowy nie zwalnia zasobów własnych pasa.
+
+107. **Przebudowa podglądu napędu pasowego pozostawia poprzedni materiał i teksturę.** `beltLoop()` za każdym wywołaniem tworzy nową kanwę, `CanvasTexture` i `MeshStandardMaterial`. Zmiana parametrów podglądu ponownie uruchamia `buildItem()`, które usuwa poprzedni obiekt, ale `disposeTree()` w `items-mode.js` zwalnia tylko geometrie. Materiał pasa i jego mapa nie są współdzielone ani jawnie zwalniane, więc kolejne przebudowy mogą kumulować zasoby GPU. **Zapobieganie:** zapewnić jawne sprzątanie materiału oraz jego tekstury przy usuwaniu pasa; najlepiej dodać disposer dla zasobów należących do `beltLoop()` i wywoływać go z właściciela przed odłączeniem obiektu. Nie zwalniać wspólnych materiałów MechKit/MatKit.
+   - Pliki: [loops.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/loops.js), [items-mode.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js), [transmission.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/transmission.js)
+
+To przegląd zasobów pasa w laboratorium trybu „Przedmioty”, nie pełna kontrola wszystkich użyć MechKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
