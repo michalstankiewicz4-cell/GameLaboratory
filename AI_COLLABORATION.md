@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 133 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 134 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2946,3 +2946,18 @@ Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałe
 Przejrzałem `js/scene/workshop.js`: tworzenie maszyny z zapisu Warsztatu, pozycjonowanie grupy i efektów w świecie, sterowanie przyciskami/wyłącznikiem/zaworem, akcję „Uruchom”, HUD, sygnały, zapis/odtworzenie i reset. Obsługa zwalniania trzymanego przycisku zależy od przekazania zdarzenia kończącego przez kontroler sceny; ryzyko anulowania gestu w tym wspólnym przepływie jest już opisane w raporcie. W pozostałej części integracji nie potwierdziłem nowego odrębnego błędu statycznego.
 
 Nie uruchamiałem sceny ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd wersjonowania zapisu gry (2026-12-10)
+
+Przejrzałem `docs/scene/save.md`, `js/scene/save.js` oraz ścieżkę `restore()` w `js/engine/play.js`.
+
+134. **Normalizator przyjmuje zapis gry z brakującą lub nieprawidłową wersją formatu.** `normalizeSave()` odrzuca jedynie `version > VERSION`; brak pola daje `NaN`, a wersja tekstowa lub ujemna również nie przechodzi tego warunku. Funkcja mimo to zwraca obiekt oznaczony bieżącą wersją 1. `restore(obiekt)` używa tego normalizatora przed restartem gry, więc dane niezgodne z deklarowanym kontraktem mogą zostać zinterpretowane tak, jakby były poprawnym zapisem v1. **Zapobieganie:** wymagać całkowitej, dodatniej wersji; odrzucać zero, wartości ujemne, brak i typ inny niż liczba, a obsługiwać wyłącznie jawnie wspierane wersje. Jeśli mają istnieć migracje, rozdzielić walidację wersji od migracji i raportować ich wynik.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd przepływu zapisu i odtwarzania gry (2026-12-10)
+
+Przejrzałem `js/engine/game-save.js` oraz integrację zbierania, normalizacji, zapisu do slotu, restartu gry i odtwarzania stanu w `js/engine/play.js`, w zestawieniu z `docs/scene/save.md`. Wadliwy numer wersji zapisu jest opisany w punkcie 134. W pozostałym sprawdzonym przepływie nie potwierdziłem kolejnego odrębnego błędu statycznego; kontrola nie obejmowała wszystkich zachowań i światów ani uruchomienia gry.
+
+Nie uruchamiałem gry ani testów; kod aplikacji nie był zmieniany.
