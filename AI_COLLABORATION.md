@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 187 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 188 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3460,5 +3460,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Sprawdziłem końcową kontrolę stanu w `stepSim()` w `js/behaviors/rail/physics.js` oraz warunek, według którego `attachRail.update()` zatrzymuje synchronizację uszkodzonej symulacji.
 
 187. **Kontrola wykrywa wyłącznie `NaN` w osi X lokomotywy.** Końcowy warunek sprawdza samoporównaniem tylko `sim.vehicles[0].body.p[0]`. `NaN` w pozostałych współrzędnych pozycji, w prędkości, obrocie, zestawach kołowych lub innych pojazdach nie ustawi `sim.broken`, mimo że kolejne kroki będą kontynuować obliczenia i synchronizację uszkodzonego stanu. Wartości nieskończone też przechodzą sprawdzenie, bo `Infinity === Infinity`. **Zapobieganie:** po kroku walidować skończoność wszystkich składowych pozycji, prędkości, prędkości kątowej i kwaternionu każdej bryły symulacji (oraz ważnych akumulatorów sterowania); przy pierwszym błędnym stanie ustawić `broken`, zachować indeks/rodzaj bryły i nie synchronizować tego kroku z modelem. Sprawdzać osobno uszkodzenie każdej osi i każdej bryły, w tym `Infinity`.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd zapisu aktywnego zjadania przez Tornado (2026-12-10)
+
+Prześledziłem stan zjadania przedmiotu w `js/behaviors/land/tornado-player.js`, jego przekazanie przez `js/scene/tornado.js` oraz kolejność serializacji i odtwarzania w `js/engine/game-save.js`.
+
+188. **Zapis nie zachowuje przedmiotów będących w trakcie zjadania przez Tornado.** `startEat()` ustawia przedmiot jako `held` i dodaje go do `P.eating`; w kolejnych krokach zmienia jego pozycję, obrót i skalę, aż zostanie usunięty i zwiększy rozmiar Tornado. `T.save(ctx)` zapisuje listę `P.held`, ale pomija `P.eating` oraz ich postęp. Jednocześnie `itemsSave()` zapisuje taki przedmiot z jego chwilową pozycją; ponieważ Tornado nie ustawia mu `local`, rekord nie jest odtwarzany jako trzymany przedmiot. Po wczytaniu `T.load()` nie odtwarza animacji ani procesu zjadania, więc przedmiot zostaje w świecie na pośredniej pozycji, a Tornado nie kończy jego zjedzenia ani nie otrzymuje za niego wzrostu. **Zapobieganie:** serializować dla każdego zjadania identyfikator/indeks przedmiotu i stan animacji potrzebny do kontynuacji (`t`, czas trwania, kąt, promień, wysokość początkowa i skala początkowa), a w `load()` odbudować `P.eating` po odtworzeniu świata przedmiotów; alternatywnie atomowo dokończyć zjadanie przed utworzeniem zapisu. Sprawdzić zapis i wczytanie w kilku momentach animacji dla przedmiotu sceny oraz przedmiotu utworzonego w trakcie gry.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
