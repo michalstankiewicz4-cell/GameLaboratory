@@ -2655,3 +2655,11 @@ Prześledziłem `loopPath()` i `chainLoop()` do generowania wizualizacji połąc
 118. **Odtworzony łańcuch może mieć nieparzystą lub niezgodną z podziałką długość.** `cleanMachine()` w `js/models/mech/workshop/parts.js` sprawdza istnienie części i typ połączenia, lecz nie dopasowuje położenia kół łańcuchowych. `buildMachine()` wywołuje potem `linkVisual()`, gdzie `N = Math.round(path.L)` nie wymusza parzystej liczby ogniw ani zgodności obiegu z całkowitą liczbą podziałek. Tymczasem `chainLoop()` w `js/models/mech/loops.js` tworzy płytki wewnętrzne i zewnętrzne po `2·floor(N/2)` sztuk i indeksuje je parami; dla nieparzystego `N` ostatnia para wykracza poza przydzieloną instancję, więc fragment płytek może nie zostać narysowany. Gdy `path.L` nie jest bliskie całkowitej liczbie podziałek, ogniwa próbkowane co jedną podziałkę nie domykają się równo na pętli. **Zapobieganie:** przed budową połączenia z zapisu wymagać zgodności odległości osi z dopuszczalną, parzystą liczbą ogniw i albo skorygować położenie kół przez `chainDistance()`, albo odrzucić/oznaczyć niezgodne połączenie; dodatkowo bronić kontraktu `chainLoop()` przed nieparzystym `N`.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
+
+## Przegląd MechKit — materiał sprzęgła kłowego (2026-12-10)
+
+Sprawdziłem własność materiałów w modelu sprzęgła kłowego oraz jego ponowne budowanie w trybie „Przedmioty”.
+
+119. **Przebudowa sprzęgła kłowego pozostawia sklonowany materiał gwiazdy.** `jawCoupling()` w [`js/models/mech/shafts.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/shafts.js) tworzy `polyM = M.poly.clone()` i przypisuje ten sam klon kilku siatkom gwiazdy. Tryb „Przedmioty” przebudowuje model po zmianie parametrów, lecz sprzątanie usuwa tylko geometrie; klon materiału nie jest zwalniany. Powtarzane przebudowy mogą kumulować zasoby GPU. **Zapobieganie:** zachować właściciela klonu przy instancji sprzęgła i zwolnić go w disposerze modelu; nie zwalniać bazowego, współdzielonego `M.poly`.
+
+Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
