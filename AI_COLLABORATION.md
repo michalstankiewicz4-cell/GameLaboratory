@@ -2532,3 +2532,13 @@ Przeczytałem dokumentację MechKit i laboratorium mechaniki oraz sprawdziłem f
    - Pliki: [gears.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/gears.js), [transmission.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/transmission.js), [dokumentacja laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/mechanics.md)
 
 To przegląd fabryki zębatki i powiązanych kontrolek, nie całego MechKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MechKit — zwalnianie geometrii rowków wpustowych wału (2026-12-10)
+
+W dalszej kontroli MechKit prześledziłem `shaft()` oraz miejsce, w którym model maszyny dopasowuje rowki wałów do położenia piast. Potwierdziłem wyciek geometrii przy zastępowaniu rowków.
+
+106. **`setKeys()` odłącza poprzednie rowki wpustowe bez zwolnienia ich geometrii.** Funkcja czyści grupę `keys` przez `keys.clear()`, a następnie tworzy nowe siatki z nowymi geometriami `BoxGeometry`. W układzie silnika `machine.js` wywołuje `setKeys(segs)` ponownie po zbudowaniu połączeń; tym samym usuwa geometrię utworzoną przy tworzeniu wału, a przy kolejnych przebudowach każdą poprzednią geometrię. Zasoby odłączone przed końcowym disposerem wału nie są już osiągalne przez jego drzewo obiektów, więc późniejsze przejście po geometrii grupy ich nie zwolni. **Zapobieganie:** przed `clear()` zwalniać geometrie należące do elementów w `keys` (materiał `M.dark` jest współdzielony i nie powinien być zwalniany), albo aktualizować/utrzymywać geometrię w jawnie zarządzanym disposerze. Sprawdzić przebudowę maszyny wielokrotnie, także przy pustej liście odcinków.
+   - Pliki: [shafts.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/shafts.js), [machine.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/assemblies/engine-layout/machine.js), [dokumentacja MechKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/mech.md)
+
+To przegląd rowków wału i ich ponownego budowania w układzie silnika, nie całego MechKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
