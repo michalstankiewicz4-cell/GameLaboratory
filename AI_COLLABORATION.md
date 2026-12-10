@@ -2625,3 +2625,11 @@ Sprawdziłem model baterii w `js/behaviors/land/mech/battery.js` oraz jego użyc
 115. **Szacowany czas pracy akumulatora nie odpowiada przebiegowi symulacji.** W [`js/labs/mechanics/items/fluid.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/fluid.js) `tRun()` liczy `SoC × Ah / I`. Tymczasem `createBattery().step()` zmienia efektywny prąd rozładowania AGM według prawa Peukerta i wyznacza `cut` na podstawie napięcia pod obciążeniem; karta przestaje wtedy symulować rozładowanie. Przy większym prądzie albo bliskim odcięciu wyświetlany czas może więc istotnie zawyżać faktyczny czas do zatrzymania symulacji. **Zapobieganie:** liczyć prognozę tym samym modelem krokowym aż do `cut`/SoC=0 (z ograniczonym kosztem obliczeń) albo jasno nazwać wartość idealnym przybliżeniem pojemnościowym i pokazać osobno ograniczenia wynikające z Peukerta oraz napięcia odcięcia.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
+
+## Przegląd FluidKit — zasoby własne modeli (2026-12-10)
+
+Przejrzałem obliczenia wspólne w `js/behaviors/land/mech/fluid.js`, hydrauliczny solver w `js/behaviors/land/mech/hydraulics.js`, jego użycie w `hydraulic-axis.js` oraz katalog i modele FluidKit. W sprawdzonym zakresie nie potwierdziłem błędu w równaniach przepływu ani w bilansie przepływów osi hydraulicznej. Potwierdziłem natomiast problem sprzątania prywatnych zasobów modeli podczas przebudowy katalogu.
+
+116. **Przebudowy przedmiotów FluidKit pozostawiają tekstury i materiały instancji.** Modele węży, zaworów, zbiorników, przyrządów i przenośnika tworzą własne tekstury Canvas oraz materiały, m.in. dla oznaczeń, tarcz, przezroczystych części i powierzchni. Po zmianie parametrów `buildItem()` usuwa geometrię, ale nie wywołuje disposerów materiałów ani tekstur. Powtarzane przebudowy mogą kumulować zasoby GPU. **Zapobieganie:** wprowadzić disposer przypisany do instancji modelu albo rejestr zasobów tworzonych przez model i wywoływać go przy wymianie przedmiotu; zachować współdzielone zasoby `fluidMaterials()` i inne cache’e. To ta sama klasa problemu co w punktach 111 i 113, potwierdzona w osobnej rodzinie modeli.
+
+Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
