@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.0 · mechanika 1.5.0 — 2026-12-10 (radio lampowe)
+
+- **Radio lampowe z lat 50.** w laboratorium mechaniki (Przedmioty → Elektronika i sprzęt → Audio): model
+  `js/models/mech/audio/tube-radio.js` — orzechowa skrzynka (MatKit), głośnik za materiałem w mosiężnej ramce,
+  podświetlana skala z nazwami i wskazówką, magiczne oko, gałki głośności z wyłącznikiem i strojenia, klawisze zakresów;
+  sterowanie myszą na modelu. Gra przez nowy odtwarzacz `js/audio/radio.js` (mikser silnika, szyna muzyki): stacje
+  internetowe z listy (UKF), nastroje i piosenki MusicKit (ŚF, KF), pliki z dysku (GRAM. — wybór w Ustawieniach, tylko
+  w tej karcie) i muzykę zapisaną w laboratorium muzyki (ZAP.). Stacja bez zgody CORS gra wprost z elementu audio.
+  CSP laboratorium mechaniki: `media-src 'self' blob:` i hosty stacji. Laboratorium mechaniki: przedmiot może mieć
+  własne kontrolki w Ustawieniach (`controls(el)`) i milknąć przy wyjściu (`leave()`).
+
 ## Program 0.170.0 · mechanika 1.4.0 · pojazdy (ląd) 1.29.0 · edytor 0.80.0 — 2026-12-10 (części pojazdów, panel Części, moduł świateł)
 
 - **Części pojazdów w laboratorium mechaniki** (Przedmioty): kategoria „Części pojazdów → Koła i opony” — koło ciężarowe

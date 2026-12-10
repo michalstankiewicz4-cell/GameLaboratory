@@ -21,6 +21,8 @@ export const PARTS = {
     build(p) {
       const s = tyreSize(p.tyre), M = roadMaterials(0x888888);
       M.sidewall = new THREE.MeshStandardMaterial({ map: sidewallMap(s.code + '  156/150L'), roughness: 0.85 });
+      // koło stoi samo: widać też jego wnętrze (strona felgi od osi, wnętrze opony) — materiały tej części dwustronne
+      for (const k of ['tyre', 'sidewall', 'steel']) M[k].side = THREE.DoubleSide;
       const twin = s.W / 2 + 0.005;   // opony bliźniacze: szczelina 1 cm
       const spin = truckWheel(M, { R: s.R, W: s.W, rim: s.rim, side: 1, dual: p.dual, twin,
         hub: { r0: 0.14, r1: 0.16, len: 0.12, x: p.dual ? twin * 2 + 0.01 : s.W / 2 + 0.01 }, nut: { r: 0.015, len: 0.045, x: p.dual ? twin * 2 + 0.04 : s.W / 2 + 0.04, n: p.nuts } });

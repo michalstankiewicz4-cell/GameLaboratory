@@ -18,6 +18,19 @@ Suwaki Silnik, Hamulec, Obudowy, Reset mocowań i Hitboksy — w oknie **Machine
 
 Kategoria 1 — **transmisja ruchu**. Dwa tryby (przełącznik na pasku):
 
+## Radio lampowe (Przedmioty → Elektronika i sprzęt → Audio)
+
+Radio z lat 50. (`js/models/mech/audio/tube-radio.js`): drewniana skrzynka 520 × 330 × 220 mm, głośnik za materiałem,
+podświetlana skala z wskazówką, magiczne oko (zielony wachlarz zwęża się z poziomem dźwięku), gałki głośności
+(klik — włącz / wyłącz) i strojenia, pięć klawiszy zakresów. Sterowanie na modelu: klik i przeciąganie
+(`MechanicsApi.control('volume' | 'tuning' | 'key:<n>', 'press' | dy)`). Zakresy na skali:
+**UKF** — stacje internetowe (lista w `js/audio/radio.js`: SomaFM Groove Salad, SomaFM Secret Agent, Radio Paradise,
+Radio 357; hosty w CSP strony — `media-src`), **ŚF** — nastroje MusicKit, **KF** — piosenki MusicKit, **GRAM.** —
+pliki z dysku (wybór w oknie Ustawienia; grają tylko w tej karcie, nigdzie nie są wysyłane), **ZAP.** — muzyka zapisana
+w laboratorium muzyki. Strojenie: wskazówka musi stać przy nazwie (między nazwami — cisza). Dźwięk idzie przez mikser
+silnika (szyna muzyki); stacja bez zgody CORS gra wprost z elementu audio (bez miksera — oko z przybliżenia). Wyjście
+z przedmiotu albo z trybu Przedmioty — radio milknie.
+
 ## Części pojazdów (Przedmioty)
 
 Kategoria **Części pojazdów → Koła i opony** (koło ciężarowe: rozmiar opony z oznaczenia, np. 315/80 R22.5 — średnica

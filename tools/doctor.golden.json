@@ -3582,6 +3582,19 @@
    "triangles": 842
   }
  },
+ "mech/teleRam": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 3,
+   "size": [
+    3.21,
+    0.26,
+    0.22
+   ],
+   "triangles": 408
+  }
+ },
  "mech/throttleValve": {
   "counts": {
    "sliver": 1
@@ -3627,6 +3640,21 @@
    "triangles": 3526
   }
  },
+ "mech/truckWheel": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 17,
+   "materials": 5,
+   "size": [
+    0.39,
+    1.41,
+    1.41
+   ],
+   "triangles": 2432
+  }
+ },
  "mech/tspring": {
   "counts": {},
   "fingerprint": {
@@ -3651,6 +3679,19 @@
     0.03
    ],
    "triangles": 6776
+  }
+ },
+ "mech/tubeRadio": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 55,
+   "materials": 12,
+   "size": [
+    0.52,
+    0.34,
+    0.25
+   ],
+   "triangles": 2472
   }
  },
  "mech/vfd": {

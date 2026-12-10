@@ -38,7 +38,8 @@ function itemParams(def) {
 }
 function disposeTree(o) { o.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); }
 function buildItem() {
-  itemDef = ITEMS.find((i) => i.id === S.item) || ITEMS[0]; S.item = itemDef.id;
+  const was = itemDef; itemDef = ITEMS.find((i) => i.id === S.item) || ITEMS[0]; S.item = itemDef.id;
+  if (item && item.leave && was !== itemDef) item.leave();   // inny przedmiot: stary milknie (radio)
   for (const c of [...itemHolder.children]) { disposeTree(c); itemHolder.remove(c); }
   item = itemDef.build(itemParams(itemDef));
   const g = item.group; itemHolder.add(g); g.updateMatrixWorld(true);
@@ -103,7 +104,8 @@ function itemSettings() {
     sv.onclick = () => { try { if (!saveAsset('mechpart', nm.value, { part: def.part, params: itemParams(def) })) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save')); msg.textContent = T('Zapisane — w edytorze sceny pole „asset” obiektu', 'Saved — in the scene editor, the object\'s “asset” field') + ` (${nm.value.trim()})`; } catch (e) { msg.textContent = '⚠ ' + e.message; } };
     return [el('h4', { textContent: T('Do sceny', 'For scenes') }), el('div', { className: 'row' }, nm, sv), msg];
   })() : [];
-  box0.replaceChildren(el('h3', { textContent: def.name }), ...rows, ...preview0, el('div', { className: 'btns' }, reset), ...toScene);
+  const own = typeof def.controls === 'function' ? def.controls(el) : [];   // własne kontrolki przedmiotu (np. wybór plików radia)
+  box0.replaceChildren(el('h3', { textContent: def.name }), ...rows, ...own, ...preview0, el('div', { className: 'btns' }, reset), ...toScene);
 }
 function itemStats() {
   if (!item) return;
@@ -116,6 +118,7 @@ function itemStats() {
 }
   return {
     get item() { return item; }, get itemDef() { return itemDef; }, itemRoot, itemStats, frameItem, buildItem, itemList, itemSettings,
+    leave() { if (item && item.leave) item.leave(); },   // wyjście z trybu Przedmioty (radio milknie)
     // podgląd ruchu: kąt wejścia rośnie z obrotami z ustawień
     frame(dt) { if (!item) return; itemTheta += S.spin * TAU / 60 * dt; item.update(itemTheta); if (item.tick) item.tick(dt); },
   };

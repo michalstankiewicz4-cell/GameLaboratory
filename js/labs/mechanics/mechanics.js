@@ -209,6 +209,7 @@ function setMode(m) {
   if (phy && was !== 'physics') phys.sync();   // fizyka startuje z bieżącego położenia części
   $('mBar').hidden = !mach;
   $('info').textContent = ws ? $('info').dataset.workshop : phy ? $('info').dataset.physics : mach ? $('info').dataset.machine : $('info').dataset.items;
+  if ((mach || ws) && was === 'items') items.leave();
   if (mach) { sel = null; $('selName').textContent = tr('Kliknij element maszyny'); $('selProps').replaceChildren(); $('selPorts').replaceChildren(); if (was === 'items' || !was) setCam(CAMS['Cała maszyna']); }
   else if (!ws) { items.buildItem(); items.frameItem(); }
   cams(); stats();
