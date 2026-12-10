@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 183 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 184 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3431,3 +3431,7 @@ Prześledziłem kod kaskady chłodzenia w `js/behaviors/nuclear/reaction.js`, w 
 183. **Kodowanie stanu kaskady może scalać różne jądra i energie wzbudzenia.** Funkcja `push()` używa klucza `Z * 4096 + round(q * 4)`, gdzie `q` jest skwantowaną energią wzbudzenia. Założenie, że część energetyczna klucza zawsze mieści się w przedziale 0–4095, przestaje być prawdziwe dla ciężkich jąder: wzbudzenie jest ograniczane do `4 * A` MeV, a przy dużym `A` składnik `round(q * 4)` może przekroczyć 4096. Wtedy różne pary `(Z, q)` mogą dostać ten sam klucz w mapie danego `A`; ich prawdopodobieństwa zostaną dodane do jednego stanu, ale zachowane zostaną tylko jego pierwsze `Z` i `ex`. To może zniekształcić kolejne kanały rozpadu i końcowy rozkład produktów dla ciężkich reakcji. **Zapobieganie:** użyć klucza bez kolizji, np. złożonego klucza tekstowego `Z + ':' + qIndex` albo mapy zagnieżdżonej `Z → qIndex`; dodać sprawdzenie unikalności kluczy dla maksymalnej dopuszczonej masy i energii oraz porównać sumę prawdopodobieństw po grupowaniu.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+184. **`loadNuclides(url)` ignoruje zmianę adresu po pierwszym wywołaniu.** Moduł przechowuje jedną globalną obietnicę `loaded`, bez zapamiętania adresu, z którego ją utworzono. Jeśli kod najpierw załaduje tabelę spod jednego URL, a później wywoła `loadNuclides()` z innym URL, drugie wywołanie zwróci tabelę z pierwszego adresu. W bieżącej aplikacji znalazłem wywołanie bez argumentu, więc problem dotyczy użycia funkcji z alternatywnymi adresami; pozostaje jednak niezgodnością jej publicznego parametru z zachowaniem. **Zapobieganie:** cache’ować obietnice w mapie indeksowanej znormalizowanym URL-em albo usunąć argument URL i jasno ograniczyć API do jednej domyślnej tabeli. Dodać sprawdzenie dwóch kolejnych i równoległych wywołań z różnymi adresami.
+
