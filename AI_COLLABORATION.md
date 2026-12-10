@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 169 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 170 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3303,5 +3303,14 @@ Przegląd statyczny; nie uruchamiałem laboratorium ani testów.
 W `js/core/settings.js` sprawdziłem kontrakt `createSettings().reset(part)` i zachowanie dla nieznanej nazwy części.
 
 169. **Nieznana nazwa części w `reset(part)` przywraca wszystkie ustawienia.** Metoda dokumentuje reset bez argumentu jako reset całości oraz reset wskazanej części (`gfx`, `mouse`, `keys` lub `audio`). Gdy wywołujący przekaże niepustą literówkę, np. `reset('graphics')`, warunek `DEFAULTS[part]` jest fałszywy i kod trafia do gałęzi resetującej cały obiekt. Pomyłka w nazwie może więc po cichu skasować ustawienia innych kategorii, np. sterowanie i dźwięk. **Zapobieganie:** odróżnić brak argumentu od nieznanej nazwy; dla nieznanej wartości zwrócić czytelny błąd albo odmówić operacji bez zmiany danych. Sprawdzać klucze własne `DEFAULTS` i dodać przypadek regresyjny, który potwierdza, że błędna nazwa nie zmienia żadnej kategorii.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd historii szyny zdarzeń — limit wyników (2026-12-10)
+
+Porównałem kontrakt `history(n)` w `js/core/events.js` z jego udostępnieniem przez publiczne API gry.
+
+170. **`history(0)` zwraca całą historię zamiast zera wpisów.** Implementacja wykonuje `past.slice(-n)`. Dla `n === 0` wyrażenie `-n` daje `-0`, a `slice(-0)` jest równoważne `slice(0)`, czyli zwraca wszystkie zachowane zdarzenia (do 200). Ujemne wartości również dają nieintuicyjne zakresy. Ponieważ API gry udostępnia `events(n)`, konsument może otrzymać wynik sprzeczny z żądanym limitem. **Zapobieganie:** normalizować limit do nieujemnej liczby całkowitej, jawnie zwracać pustą tablicę dla zera i określić zachowanie wartości ujemnych oraz zbyt dużych; dodać przypadki graniczne dla `0`, `1`, wartości ujemnej i limitu powyżej rozmiaru bufora.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
