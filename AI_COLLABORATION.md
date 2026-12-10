@@ -4085,3 +4085,13 @@ Porównałem walidatory `vec3()` i `num()` w `js/scene/api.js` z kontraktem pole
 
 
 Analiza statyczna; nie uruchamiałem poleceń ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd argumentu budżetu w komendzie Doktora API (2026-12-10)
+
+Sprawdziłem przekazanie `budget` z komendy `check` do `checkScene()` oraz porównania kosztu z limitami.
+
+265. **Niepoprawny limit budżetu może ukryć przekroczenie kosztu sceny.** Handler API przekazuje `c.budget` bez sprawdzenia typu ani zakresu. Doktor bezpośrednio scala wartości z `ctx.budget` z domyślnymi limitami i porównuje koszt z tymi polami. Gdy agent poda np. `budget: { tris: "not-a-number" }`, porównanie `cost.tris > B.tris` zwraca `false` przez konwersję do `NaN`; raport nie zgłosi przekroczenia liczby trójkątów, mimo że budżet jest nieprawidłowy. Podobnie dowolny tekst liczbowy może nieoczekiwanie zmienić próg. **Zapobieganie:** przed wywołaniem Doktora wymagać nieujemnych, skończonych liczb dla podanych pól `tris` i `draws` (a pozostałe pola odrzucać), zwracać `bad-type`/`out-of-range` dla złych wartości; utrzymać tę samą walidację w `checkScene()` jako obronę dla innych wywołań. Dodać sprawdzenie przekroczenia dla domyślnego budżetu oraz wywołania z tekstem, `null`, wartością ujemną i poprawnym limitem. [API przekazuje budżet bez walidacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L318) · [Doktor scala limit i porównuje go z kosztem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/doctor.js#L189-L197)
+
+
+Analiza statyczna; nie uruchamiałem scen ani testów i nie zmieniałem kodu aplikacji.
