@@ -1,6 +1,6 @@
 // Słownik laboratorium mechaniki: polski → angielski (całe teksty i fragmenty; T/tr w lang.js), podzielony według
 // części laboratorium w lang-en/: common (wspólne fragmenty), ui (strona i okna), transmission, machine, electric,
-// energy, signals, fluid, optics, workshop, video, fasteners. Nowy tekst — do pliku części, w której jest używany (wspólny dla wielu — common.js).
+// energy, signals, fluid, optics, workshop, video, fasteners, vehicle. Nowy tekst — do pliku części, w której jest używany (wspólny dla wielu — common.js).
 import { COMMON } from './lang-en/common.js';
 import { UI } from './lang-en/ui.js';
 import { TRANSMISSION } from './lang-en/transmission.js';
@@ -13,5 +13,6 @@ import { OPTICS } from './lang-en/optics.js';
 import { WORKSHOP } from './lang-en/workshop.js';
 import { VIDEO } from './lang-en/video.js';
 import { FASTENERS } from './lang-en/fasteners.js';
+import { VEHICLE } from './lang-en/vehicle.js';
 
-export const EN_DICT = { ...COMMON, ...UI, ...TRANSMISSION, ...MACHINE, ...ELECTRIC, ...ENERGY, ...SIGNALS, ...FLUID, ...OPTICS, ...WORKSHOP, ...VIDEO, ...FASTENERS };
+export const EN_DICT = { ...COMMON, ...UI, ...TRANSMISSION, ...MACHINE, ...ELECTRIC, ...ENERGY, ...SIGNALS, ...FLUID, ...OPTICS, ...WORKSHOP, ...VIDEO, ...FASTENERS, ...VEHICLE };

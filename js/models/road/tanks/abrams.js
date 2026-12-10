@@ -5,6 +5,7 @@
 // Notatki rekonstrukcji: docs/models/road/abrams.md.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude, prism, capFan } from '../geom.js';
+import { roadLight } from '../lights.js';
 import { roadMaterials, mattePaint, noiseMap, decal } from '../materials.js';
 import { makeTrack } from '../tracks.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
@@ -239,10 +240,10 @@ export function build({ paint = info.paints[0][1], detail = 1, searchlight = fal
     const glassM = new THREE.MeshStandardMaterial({ color: 0xcfd6dc, roughness: 0.05, metalness: 0.2, emissive: 0xfff6e6, emissiveIntensity: 0 });
     const lens = add(g, new THREE.CircleGeometry(0.19, 28), glassM, 'searchlight lens'); lens.position.z = 0.16;
     for (let i = -2; i <= 2; i++) { const bar = add(g, new THREE.BoxGeometry(0.3, 0.008, 0.008), metal, 'searchlight grille'); bar.position.set(0, i * 0.065, 0.2); }
-    const beam = new THREE.SpotLight(0xfff4e2, 0, 320, 0.13, 0.35, 1.6); beam.name = 'searchlight beam'; beam.position.set(0, 0, 0.2); beam.target.position.set(0, 0, 30); g.add(beam, beam.target);
+    const beam = roadLight(g, 'search', { at: [0, 0, 0.2], aim: [0, 0, 30] });   // wspólny moduł świateł (lights.js)
     sl = { group: g, lens: glassM, beam };
   }
-  const spot = new THREE.SpotLight(0xfff1d6, 0, 70, 0.55, 0.5, 1.5); spot.position.set(0, SPON + 0.15, 3.7); spot.target.position.set(0, 0, 22); spot.name = 'headlight beam'; body.add(spot, spot.target);
+  const spot = roadLight(body, 'beam', { at: [0, SPON + 0.15, 3.7], aim: [0, 0, 22] });
 
   // ---------- ruch: gąsienice, zawieszenie na podłożu, kołysanie kadłuba, wieża i armata, właz ----------
   const st = { y: 0, vy: 0, pitch: 0, vp: 0, roll: 0, vr: 0, last: 0, ax: 0, turret: 0, gun: 0, hatch: 0 };

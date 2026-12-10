@@ -17,6 +17,7 @@ Prawdziwe pojazdy drogowe do gier (dla gry CityExplorer — Warszawa 3D): samoch
 | `trucks/garbage.js` | Śmieciarka (Refuse truck; podwozie 6×4, wywrót, klapa, płyta wypychająca) — [garbage.md](garbage.md); dane techniczne — `trucks/garbage/data.js` |
 | dźwięki | drzwi i właz zgłaszają dźwięk (`onSound`, `js/models/shared/sound-events.js`), silnik w `info.sounds.engine` — [../../audio/README.md](../../audio/README.md) |
 | `tracks.js` | gąsienice: pas ogniw (instancje) po obwiedni kół, przesuw z prędkością gąsienicy |
+| `lights.js` | wspólny moduł świateł: `roadLight(parent, kind, { at, aim })` — snop reflektorów (`beam`), szperacz (`search`), lampa robocza (`work`), wnętrze (`cabin`), jednakowe parametry dla rodziny, wyłączone na starcie; `lightsFrom(root, LIGHTS)` — światła z danych modelu (śmieciarka). Włącza je skrypt „lampy” albo `update()` modelu |
 | `transform.js` | Transformator RoadKit: LOD0 (model) i LOD1 (kopia daleka, która powtarza ruch części — też w scenie, prefabrykat `far`), bryły zderzeń z danych modelu, strefy trafień z części — [../../labs/transform.md](../../labs/transform.md) |
 
 ## Układ i API

@@ -14,6 +14,14 @@ na żywo. Skrypt wyłączony, bo jego pracę robi fizyka, jest przygaszony. Pod 
 Laboratorium pojazdów (ląd) pokazuje skrypty wybranego pojazdu, edytor sceny — zaznaczonego obiektu.
 Strona: `window.LabScripts.show({ title, titlePl, get: () => kit.scripts.describe(), library })`, `LabScripts.refresh()`.
 
+## Panel Części
+
+Obok: **Konsola | Skrypty | Części** (`ui/shell/parts.js`, wygląd z `scripts.css`). Z czego zbudowany jest obiekt:
+części ze wspólnych przepisów (koło ciężarowe, siłownik teleskopowy — grupa przepisu ma `userData.recipe`, opisy
+w `js/models/shared/recipes.js`) i materiały MatKit (materiał z `userData.matDef`), każde z laboratorium, z którego
+pochodzi (link), plikiem przepisu, liczbą sztuk w modelu i kilkoma liczbami. Laboratorium pojazdów (ląd) — wybrany
+pojazd, edytor sceny — zaznaczony obiekt (`world.rootOf(id)`). Strona: `window.LabParts.show({ title, get: () => partsOf(root) })`.
+
 ## Skrypty
 
 | Skrypt | Plik | Rodzaj | Co robi | Dane |

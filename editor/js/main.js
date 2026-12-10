@@ -25,6 +25,7 @@ import { loadSpace, spaceReady, skyPresets } from '../../js/scene/space.js';
 import { harbour } from './scenes/harbour.js';
 import { SCENES } from './scenes/scenes.js';
 import { LIBRARY as SCRIPT_LIBRARY } from '../../js/scripts/registry.js';
+import { partsOf } from '../../js/models/shared/recipes.js';   // panel Części
 
 const { t } = window.EditorI18n;
 const $ = (id) => document.getElementById(id);
@@ -127,13 +128,15 @@ store.on((what) => {
   else if (what === 'env') world.syncEnv();
   controls.attach(); panels.renderTree(); panels.renderProps();
 });
-// panel Skrypty na dole (ui/shell/scripts.js, przełącznik Konsola | API | Skrypty): skrypty zaznaczonego obiektu
+// panele Skrypty i Części na dole (ui/shell/scripts.js, parts.js; przełącznik Konsola | API | Skrypty | Części): skrypty zaznaczonego obiektu
 // (kit.scripts modelu — animacje, światła; w grze także fizyka jego zachowania) i biblioteka
 let scriptsOf = undefined;
 function showScripts() {
   const o = store.selected, id = o ? o.id : null; if (id === scriptsOf) return; scriptsOf = id;
   if (!window.LabScripts) return;
   window.LabScripts.show(o ? { title: o.name, get: () => { const k = world.kitOf(o.id); return k && k.scripts ? k.scripts.describe() : []; }, library: SCRIPT_LIBRARY } : { title: t('scripts.none'), get: () => [], empty: t('scripts.pick'), library: SCRIPT_LIBRARY });
+  // panel Części (ui/shell/parts.js): części ze wspólnych przepisów i materiały MatKit zaznaczonego obiektu, z ich laboratoriami
+  if (window.LabParts) window.LabParts.show(o ? { title: o.name, get: () => partsOf(world.rootOf(o.id)) } : { title: t('scripts.none'), get: () => [], empty: t('parts.pick') });
 }
 store.on(showScripts); world.afterAsync = ((f) => () => { f(); scriptsOf = undefined; showScripts(); })(world.afterAsync); showScripts();
 $('frame').addEventListener('click', controls.frameSelection);

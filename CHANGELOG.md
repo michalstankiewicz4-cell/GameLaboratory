@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.170.0 · mechanika 1.4.0 · pojazdy (ląd) 1.29.0 · edytor 0.80.0 — 2026-12-10 (części pojazdów, panel Części, moduł świateł)
+
+- **Części pojazdów w laboratorium mechaniki** (Przedmioty): kategoria „Części pojazdów → Koła i opony” — koło ciężarowe
+  (rozmiar opony z oznaczenia, np. 315/80 R22.5, pojedyncze albo bliźniacze, 8 lub 10 nakrętek) i siłownik teleskopowy
+  w grupie Siłowniki (stopnie, promień, długość złożonego, wysuw). Jeden przepis z parametrami (`js/models/mech/vehicle-parts.js`
+  → `truckWheel`, `teleRam`, nowe `tyreSize` w `road/geom.js`) — te same funkcje budują śmieciarkę i autobus, bez kopii.
+  „Do sceny” zapisuje ustawienia pod nazwą (nowy zasób „mechpart”); prefabrykaty sceny `mech/truck-wheel`, `mech/tele-ram`.
+  Rozkład stopni teleskopu wspólny ze skryptem „siłownik” (`layStages`, `js/scripts/piston.js`).
+- **Panel Części** (`ui/shell/parts.js`): przełącznik Konsola | Skrypty | Części — z czego zbudowany jest obiekt: części
+  ze wspólnych przepisów i materiały MatKit, każde z laboratorium, z którego pochodzi (link), plikiem przepisu i liczbą
+  sztuk. Laboratorium pojazdów (ląd) i edytor sceny (zaznaczony obiekt; `world.rootOf`). Przepisy: `js/models/shared/recipes.js`;
+  materiały MatKit RoadKit mają nazwy (lakier zabudowy, lakier kabiny, blacha trudnościeralna, czarna farba podwozia, płyta stalowa).
+- **Wspólny moduł świateł RoadKit** (`js/models/road/lights.js`): snop reflektorów, szperacz, lampa robocza, światło
+  wnętrza z jednakowymi parametrami; śmieciarka bierze je z danych (`LIGHTS`), Polonez, Urbino i Abrams — z `roadLight`.
+
 ## Program 0.169.1 · pojazdy (ląd) 1.28.1 — 2026-12-07 (wnętrze kabiny śmieciarki)
 
 - Śmieciarka: kabina pusta w środku, szyby przezroczyste (wspólne szkło RoadKit). Skorupa ze ścian 6 cm na zewnątrz

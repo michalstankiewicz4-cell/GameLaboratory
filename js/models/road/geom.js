@@ -118,6 +118,15 @@ export function wheel(M, { R = 0.288, W = 0.175, rim = 0.165, side = 1, hub = 'c
   return { group, spin, R };
 }
 
+// rozmiar opony z oznaczenia (np. '315/80 R22.5'): szerokość W [m], promień zewnętrzny R, promień felgi rim [m]
+// (szerokość w mm, profil w % szerokości, średnica felgi w calach); zły zapis — błąd z opisem
+export function tyreSize(code) {
+  const m = /^\s*(\d{3})\s*\/\s*(\d{2})\s*R\s*(\d{2}(?:\.\d)?)\s*$/i.exec(String(code));
+  if (!m) throw new Error(`tyreSize: "${code}" is not a tyre size like 315/80 R22.5`);
+  const W = +m[1] / 1000, rim = +m[3] * 0.0254 / 2;
+  return { W, rim, R: rim + W * (+m[2] / 100), code: `${m[1]}/${m[2]} R${m[3]}` };
+}
+
 // zestaw koła ciężarowego (śmieciarka, autobus): opona z felgą (wheel), pojedyncza albo bliźniacza, piasta i nakrętki
 // na kole; zwraca grupę obrotu (spin) — model dokłada ją do swojej grupy koła (skręt, skok)
 //   R, W (szerokość opony), rim, side (+1 lewa / −1 prawa), dual (bliźniacze), twin (odsunięcie opon bliźniaczych od środka),
@@ -131,6 +140,7 @@ export function truckWheel(M, { R, W, rim = 0.29, side = 1, dual = false, twin =
   const n = nut.n || 10, ring = nut.ring || 0.17;
   for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, m = mesh(new THREE.CylinderGeometry(nut.r, nut.r, nut.len, 6), M.chrome, 'wheel nut'); m.rotation.z = Math.PI / 2; m.position.set(s * nut.x, Math.sin(a) * ring, Math.cos(a) * ring); }
   spin.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  spin.userData.recipe = 'truckWheel'; spin.userData.recipeInfo = [['Tyre', 'Opona', `${Math.round(W * 1000)} mm × Ø ${Math.round(R * 2000)} mm`], ['Twin', 'Bliźniacze', dual ? 'yes' : 'no', dual ? 'tak' : 'nie']];   // panel Części (js/models/shared/recipes.js)
   return spin;
 }
 
@@ -142,7 +152,8 @@ export function teleRam({ stages, r, barrel, rod, eye, name = 'ram' }) {
   const mesh = (geo, mat, nm) => { const m = new THREE.Mesh(geo, mat); m.name = nm; m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
   const parts = []; for (let k = 0; k < stages; k++) { const rk = r * (1 - k * 0.13); parts.push(mesh(new THREE.CylinderGeometry(rk, rk, 1, 18), k ? rod : barrel, k ? 'ram stage' : 'ram barrel')); }
   const e = mesh(new THREE.CylinderGeometry(r * 1.1, r * 1.1, r * 2.6, 12), eye, 'ram eye'); e.rotation.z = Math.PI / 2;
-  g.userData.stages = parts; return g;
+  g.userData.stages = parts; g.userData.recipe = 'teleRam'; g.userData.recipeInfo = [['Stages', 'Stopnie', String(stages)], ['Barrel Ø', 'Ø cylindra', `${Math.round(r * 2000)} mm`]];   // panel Części
+  return g;
 }
 
 // przekrój skrzyni zabudowy (wywrotka, śmieciarka, kontener): prostokąt z zaokrąglonym górnym narożem i lekko wypukłymi

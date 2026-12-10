@@ -371,6 +371,7 @@ export function createWorld(container, store, onWarn) {
     clearEffects: () => fxLib.dispose(), forgetEffect: (n) => fxLib.forget(n),
     objectRoot: (id) => (built.get(id) || {}).root || null,
     kitOf: (id) => (built.get(id) || {}).kit || null,   // dane zbudowanego modelu (to, co zwrócił prefabrykat jako kit)
+    rootOf: (id) => (built.get(id) || {}).near || null,   // model bliski obiektu (drzewo części — panel Części edytora)
     materialSlots: (id) => (built.get(id) || {}).slots || [],   // gniazda materiałów zbudowanego modelu (pole „materials”)
     // lekarz sceny (js/scene/doctor.js): obrys w świecie z danych obiektu i koszt zbudowanego modelu; null — niezbudowany
     boxOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.local ? worldBox(r.local, o) : null; },

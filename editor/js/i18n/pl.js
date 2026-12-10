@@ -27,6 +27,7 @@
   'scenes.accelerator': 'Laboratorium akceleratora',
   'scenes.junkyard': 'Złomowisko',
   'scenes.tippingSite': 'Wysypisko na skarpie',
+  'parts.pick': 'Zaznacz obiekt, żeby zobaczyć, z czego jest zbudowany: części ze wspólnych przepisów i materiały MatKit, każde z laboratorium.',
   'scripts.none': 'Nic nie zaznaczone', 'scripts.pick': 'Zaznacz obiekt, żeby zobaczyć jego skrypty: animacje, światła i — w grze — fizykę jego zachowania.',
   'tree.placeOne': 'Zbuduj: {name} — hologram pod kursorem, kliknięcie stawia',
   'place.aim': 'Budowa: {name} — wskaż grunt · R: obrót o 45° · Esc albo prawy przycisk: koniec',

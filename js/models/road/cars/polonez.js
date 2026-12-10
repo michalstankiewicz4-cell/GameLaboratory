@@ -7,6 +7,7 @@
 // owinięte na narożnikach, reflektory i lampy ze światłem, tablice z PRL, wnętrze (deska, kierownica, fotele).
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { curve, lin, smooth, loftParts, offsetAlongNormals, ribbon, roundBox, sweepFlat, capFan, fixOutward, wheel } from '../geom.js';
+import { roadLight } from '../lights.js';
 import { roadMaterials, plateMaterial, decal } from '../materials.js';
 import { makeRig } from '../chassis.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
@@ -323,7 +324,7 @@ export function build({ paint = info.paints[0][1], plate = 'WAP 1978', detail = 
   }
 
   // ---------- światła: emisja + reflektor (jeden SpotLight na auto) ----------
-  const spot = new THREE.SpotLight(0xfff1d6, 0, 70, 0.5, 0.45, 1.5); spot.position.set(0, 0.68, frontZ + 0.05); spot.target.position.set(0, 0.0, frontZ + 20); spot.name = 'headlight beam'; body.add(spot, spot.target);
+  const spot = roadLight(body, 'beam', { at: [0, 0.68, frontZ + 0.05], aim: [0, 0.0, frontZ + 20], angle: 0.5, penumbra: 0.45 });   // wspólny moduł świateł (lights.js)
   const lamps = {
     set({ lights, brake, reverse, left, right }) {
       M.headlamp.emissiveIntensity = lights ? 2.4 : 0; spot.intensity = lights ? 60 : 0;

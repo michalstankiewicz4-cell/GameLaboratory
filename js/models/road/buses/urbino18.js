@@ -6,6 +6,7 @@
 // za osią 2); kąt przegubu liczy sam model z prędkości i skrętu (kinematyka naczepy), harmonijka gnie się z nim.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude, truckWheel } from '../geom.js';
+import { roadLight } from '../lights.js';
 import { roadMaterials, sidewallMap, fabricMap, textMap, noiseMap, decal } from '../materials.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
 
@@ -246,9 +247,8 @@ export function build({ paint = info.paints[0][1], detail = 1 } = {}) {
   for (const sx of [1, -1]) { mkWheel(front, sx * info.trackF / 2, AX[0], false, true); mkWheel(front, sx * info.trackR / 2, AX[1], true, false); mkWheel(rear, sx * info.trackR / 2, AX3, true, false); }
 
   // ---------- światła: reflektory ----------
-  const spot = new THREE.SpotLight(0xfff1d6, 0, 70, 0.55, 0.5, 1.5); spot.position.set(0, 0.75, ZF + 0.1); spot.target.position.set(0, 0, ZF + 22); spot.name = 'headlight beam'; front.add(spot, spot.target);
-  const inner = new THREE.PointLight(0xfff4e0, 0, 12, 1.5); inner.position.set(0, 2.2, 0); front.add(inner);
-  const inner2 = new THREE.PointLight(0xfff4e0, 0, 10, 1.5); inner2.position.set(0, 2.2, -3.5); rear.add(inner2);
+  const spot = roadLight(front, 'beam', { at: [0, 0.75, ZF + 0.1], aim: [0, 0, ZF + 22] });   // wspólny moduł świateł (lights.js)
+  const inner = roadLight(front, 'cabin', { at: [0, 2.2, 0] }), inner2 = roadLight(rear, 'cabin', { at: [0, 2.2, -3.5], range: 10 });
 
   // ---------- ruch: przegub (kinematyka), zawieszenie pneumatyczne, drzwi, światła ----------
   const snd = soundChannel(info.sounds), doorSnd = snd.motion('door', doors[0] ? doors[0].g : front);   // dźwięk: przednie drzwi

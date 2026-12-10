@@ -35,6 +35,7 @@ import { buildTiledRoom } from '../models/interiors/tiled-room.js';
 import { buildAcceleratorLab } from '../models/interiors/accelerator-lab.js';
 import { buildAccelerator } from '../models/accelerator/index.js';
 import { crtMonitor } from '../models/mech/video/crt.js';
+import { PARTS as VEHICLE_PARTS, partParams } from '../models/mech/vehicle-parts.js';
 import { buildPlayer } from '../models/human/player.js';
 import { buildTornadoMarker } from './tornado.js';
 import { buildSite } from './building.js';
@@ -293,6 +294,14 @@ add('interiors/accelerator-lab', 'Accelerator laboratory', 'interiors', 'land', 
 });
 // linia wiązki akceleratora (AccelKit) — sama, na posadzce; monitor kineskopowy (VideoKit) na blacie
 add('mech/accelerator-line', 'Accelerator beam line', 'mech', 'land', 'labs/atoms.html', () => { const b = buildAccelerator(); return { root: b.group, kit: b, dispose: null, tick: (t, dt) => b.update(t, dt) }; });
+// części pojazdów z laboratorium mechaniki (Przedmioty → Części pojazdów): ten sam przepis co w pojazdach RoadKit;
+// ustawienia z zasobu „mechpart” (pole „asset”; zasób innej części albo brak — domyślne)
+[['truck-wheel', 'truckWheel'], ['tele-ram', 'teleRam']].forEach(([pid, part]) => add('mech/' + pid, VEHICLE_PARTS[part].name, 'mech', 'land', 'labs/mechanics.html', (o) => {
+  const a = o && o.asset, b = VEHICLE_PARTS[part].build(partParams(part, a && a.part === part ? a.params : null));
+  const root = new THREE.Group(); root.add(b.group); b.group.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(b.group); b.group.position.y = -bb.min.y;   // stoi na gruncie
+  return { root, kit: b, dispose: null };
+}, { assetKind: 'mechpart' }));
 add('mech/crt-monitor', 'CRT monitor', 'mech', 'land', 'labs/mechanics.html', () => {
   const m = crtMonitor({ phosphor: 'green' }); m.userData.setOn(true);
   return { root: m, kit: m.userData, dispose: () => m.userData.dispose(), tick: (t, dt) => m.userData.tick(t, dt) };

@@ -8,6 +8,7 @@ import * as MK from '../../models/mech/mechkit.js';
 import { ITEMS, CATS } from './items.js';
 import { T, tr, EN } from './lang.js';
 import { valid } from '../shared/saved.js';
+import { saveAsset } from '../../scene/assets.js';   // część pojazdu „do sceny” — zasób „mechpart”
 
 const TAU = Math.PI * 2;
 
@@ -95,7 +96,14 @@ function itemSettings() {
   const reset = el('button', { type: 'button', textContent: 'Domyślne' }); reset.onclick = () => { delete S.items[def.id]; save(); itemSettings(); buildItem(); };
   // sterowanie i zasilanie — bez obrotu podglądu; sterowanie obsługuje się na modelu
   const preview0 = def.group === 'Zasilanie i przewody' && def.id === 'wire' ? [] : (['Sterowanie', 'Zasilanie i przewody', 'Optyka', 'Przekaźniki', 'Regulatory'].includes(def.group) || ['latch', 'battery', 'dirValve'].includes(def.id)) ? def.group === 'Optyka' || ['governor', 'battery'].includes(def.id) ? [] : [el('p', { className: 'note', textContent: 'Obsługa na modelu: klik — dźwignia, przycisk, wyłącznik, RUN / STOP; przytrzymanie — przycisk chwilowy, krańcówka; przeciąganie w górę / w dół — pokrętło.' })] : [el('h3', { textContent: 'Podgląd' }), el('div', { className: 'row' }, el('span', { textContent: 'Obrót wejścia' }), sp, spo)];
-  box0.replaceChildren(el('h3', { textContent: def.name }), ...rows, ...preview0, el('div', { className: 'btns' }, reset));
+  // część pojazdu (def.part): zapis ustawień pod nazwą — zasób „mechpart” dla prefabrykatu sceny (mech/truck-wheel, mech/tele-ram)
+  const toScene = def.part ? (() => {
+    const nm = el('input', { type: 'text', maxLength: 40, value: def.name, title: T('Nazwa części w scenie', 'Part name for scenes') }), msg = el('p', { className: 'note' });
+    const sv = el('button', { type: 'button', textContent: T('Zapisz', 'Save') });
+    sv.onclick = () => { try { if (!saveAsset('mechpart', nm.value, { part: def.part, params: itemParams(def) })) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save')); msg.textContent = T('Zapisane — w edytorze sceny pole „asset” obiektu', 'Saved — in the scene editor, the object\'s “asset” field') + ` (${nm.value.trim()})`; } catch (e) { msg.textContent = '⚠ ' + e.message; } };
+    return [el('h4', { textContent: T('Do sceny', 'For scenes') }), el('div', { className: 'row' }, nm, sv), msg];
+  })() : [];
+  box0.replaceChildren(el('h3', { textContent: def.name }), ...rows, ...preview0, el('div', { className: 'btns' }, reset), ...toScene);
 }
 function itemStats() {
   if (!item) return;

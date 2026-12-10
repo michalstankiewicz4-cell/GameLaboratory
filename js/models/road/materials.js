@@ -91,17 +91,17 @@ export const dialsMap = () => once('dials', () => {
 // `materials` obiektu podmienia je po nazwie gniazda (kit.materials, js/scene/materials.js).
 const HEX = (c) => '#' + new THREE.Color(c).getHexString();
 export const ROAD_MATKIT = {
-  utilityPaint: (c) => ({ kind: 'paint', color: HEX(c), color2: '#4a4d50', tile: 2, roughness: 0.45, metalness: 0.15, bump: 0.3, wear: 0.15, dirt: 0.25, rust: 0.05, seed: 31 }),   // zabudowa pojazdu użytkowego
-  cabPaint: (c) => ({ kind: 'paint', color: HEX(c), color2: '#9a9a96', tile: 2, roughness: 0.32, metalness: 0.1, bump: 0.12, wear: 0.05, dirt: 0.12, rust: 0, seed: 32 }),          // kabina (lakier, mało zużyty)
-  bodyLiner: () => ({ kind: 'plate', color: '#55524c', color2: '#2e2c29', tile: 2, roughness: 0.7, metalness: 0.6, panels: 2, rivets: 0, wear: 0.55, dirt: 0.5, rust: 0.25, seed: 33 }),   // blacha trudnościeralna wnętrza skrzyni
-  chassis: () => ({ kind: 'paint', color: '#1c1d1f', color2: '#4a4744', tile: 2, roughness: 0.6, metalness: 0.35, wear: 0.2, dirt: 0.35, rust: 0.15, seed: 34 }),       // rama i podwozie (czarna farba)
-  steelPlate: () => ({ kind: 'metal', color: '#8a8d90', tile: 1, roughness: 0.5, metalness: 0.75, brushed: 0.3, wear: 0.3, dirt: 0.3, seed: 35 }),                      // gołe płyty stalowe (płyta wypychająca)
+  utilityPaint: (c) => ({ label: 'Utility body paint', labelPl: 'Lakier zabudowy', kind: 'paint', color: HEX(c), color2: '#4a4d50', tile: 2, roughness: 0.45, metalness: 0.15, bump: 0.3, wear: 0.15, dirt: 0.25, rust: 0.05, seed: 31 }),   // zabudowa pojazdu użytkowego
+  cabPaint: (c) => ({ label: 'Cab paint', labelPl: 'Lakier kabiny', kind: 'paint', color: HEX(c), color2: '#9a9a96', tile: 2, roughness: 0.32, metalness: 0.1, bump: 0.12, wear: 0.05, dirt: 0.12, rust: 0, seed: 32 }),          // kabina (lakier, mało zużyty)
+  bodyLiner: () => ({ label: 'Wear-resistant liner', labelPl: 'Blacha trudnościeralna', kind: 'plate', color: '#55524c', color2: '#2e2c29', tile: 2, roughness: 0.7, metalness: 0.6, panels: 2, rivets: 0, wear: 0.55, dirt: 0.5, rust: 0.25, seed: 33 }),   // blacha trudnościeralna wnętrza skrzyni
+  chassis: () => ({ label: 'Chassis black', labelPl: 'Czarna farba podwozia', kind: 'paint', color: '#1c1d1f', color2: '#4a4744', tile: 2, roughness: 0.6, metalness: 0.35, wear: 0.2, dirt: 0.35, rust: 0.15, seed: 34 }),       // rama i podwozie (czarna farba)
+  steelPlate: () => ({ label: 'Steel plate', labelPl: 'Płyta stalowa', kind: 'metal', color: '#8a8d90', tile: 1, roughness: 0.5, metalness: 0.75, brushed: 0.3, wear: 0.3, dirt: 0.3, seed: 35 }),                      // gołe płyty stalowe (płyta wypychająca)
 };
 const MATKIT = new Map();
 // jeden materiał na opis (+ pola dodatkowe, np. side) — wspólny dla pojazdów (generowanie map trwa)
 export function roadMatkit(def, extra = {}) {
   const k = JSON.stringify(def) + JSON.stringify(extra);
-  if (!MATKIT.has(k)) { const m = makeMaterial(def, { res: 512 }).material; Object.assign(m, extra); MATKIT.set(k, m); }
+  if (!MATKIT.has(k)) { const m = makeMaterial(def, { res: 512 }).material; Object.assign(m, extra); m.name = def.label || ''; m.userData.labelPl = def.labelPl; MATKIT.set(k, m); }   // nazwa — panel Części
   return MATKIT.get(k);
 }
 

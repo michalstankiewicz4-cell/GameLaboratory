@@ -1,7 +1,7 @@
 // Śmieciarka (Refuse truck; podwozie 6×4, zabudowa wywrotna) — dane techniczne, wspólne dla modelu (../garbage.js — kształt), skryptów (lista SCRIPTS:
 // przeguby, siłowniki, sekwencja „Wywrót”) i fizyki (js/behaviors/land/tipper.js — przez kit.layout, kit.colliders,
 // kit.groundPoints): wymiary i opis (info), osie, zawiasy, punkty siłowników, płyta, masy i środki mas (LAYOUT), bryły
-// zderzeń (COLLIDERS) i punkty oparcia podwozia o grunt (GROUND_POINTS). Bez geometrii i bez importów — same liczby.
+// zderzeń (COLLIDERS), punkty oparcia podwozia o grunt (GROUND_POINTS) i źródła światła (LIGHTS). Bez geometrii i bez importów — same liczby.
 // Układ: ziemia w połowie między osią przednią a środkiem tandemu; +Z przód, +X lewa strona (kierowca); 1 jednostka = 1 m.
 
 export const info = {
@@ -85,6 +85,11 @@ export const COLLIDERS = [
 ];
 // punkty oparcia podwozia o grunt (układ nadwozia: y nad gruntem w spoczynku) — gdy koła zjadą z krawędzi skarpy,
 // pojazd opiera się nimi o grunt (twardy kontakt tylko w dół, js/behaviors/land/tipper.js)
+// źródła światła (wspólny moduł świateł RoadKit, js/models/road/lights.js): snop reflektorów i lampa robocza nad zasobnikiem
+export const LIGHTS = [
+  { kind: 'beam', part: 'nadwozie', at: [0, 1.0, 3.85], aim: [0, 0, 25] },
+  { kind: 'work', part: 'nadwozie', at: [0, 2.2, -5.0] },
+];
 export const GROUND_POINTS = [
   { name: 'front underside L', part: 'nadwozie', at: [0.5, 0.45, 3.5] },
   { name: 'front underside R', part: 'nadwozie', at: [-0.5, 0.45, 3.5] },

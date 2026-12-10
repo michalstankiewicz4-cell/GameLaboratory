@@ -15,11 +15,12 @@ import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude, capFan, truckWheel, teleRam, bodySection, tubeZ } from '../geom.js';
 import { roadMaterials, sidewallMap, textMap, decal, grilleMap, stripeMap, ROAD_MATKIT, roadMatkit } from '../materials.js';
 import { metricUV } from '../../../render/materials/metric-uv.js';
+import { lightsFrom } from '../lights.js';
 import { attachScripts } from '../../../scripts/runtime.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
 
 // dane techniczne (wymiary, układ, masy, skrypty, bryły zderzeń, punkty oparcia): ./garbage/data.js
-import { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS, WR, AX, HW, PIV, BL, BH, BW, T, GATE, GATE_PROF, RAM_BASE, RAM_TOP, EJL, RAM_CLOSED, FL, TH } from './garbage/data.js';
+import { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS, LIGHTS, WR, AX, HW, PIV, BL, BH, BW, T, GATE, GATE_PROF, RAM_BASE, RAM_TOP, EJL, RAM_CLOSED, FL, TH } from './garbage/data.js';
 export { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS };
 
 export function build({ paint = info.paints[0][1] } = {}) {
@@ -248,8 +249,7 @@ export function build({ paint = info.paints[0][1] } = {}) {
   }
 
   // ---------- światła ----------
-  const spot = new THREE.SpotLight(0xfff1d6, 0, 70, 0.55, 0.5, 1.5); spot.position.set(0, 1.0, 3.85); spot.target.position.set(0, 0, 25); spot.name = 'headlight beam'; sprung.add(spot, spot.target);
-  const work = new THREE.PointLight(0xfff4e0, 0, 12, 1.5); work.position.set(0, 2.2, -5.0); work.name = 'work light'; sprung.add(work);
+  lightsFrom(group, LIGHTS);   // snop reflektorów i lampa robocza z danych (wspólny moduł świateł RoadKit — lights.js)
 
   // ---------- skrypty (js/scripts/): animacje, światła, sekwencja — dane w SCRIPTS niżej ----------
   M.beacon = beaconM;

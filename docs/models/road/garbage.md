@@ -6,7 +6,8 @@ skarpie”, scena: „Wysypisko na skarpie”.
 
 Pliki: `trucks/garbage.js` — kształt i części; `trucks/garbage/data.js` — dane techniczne bez geometrii, wspólne dla
 modelu, skryptów i fizyki: `info` (wymiary, masy, dźwięki), układ `LAYOUT` (osie, zawias, siłowniki, płyta, masy i środki
-mas), `SCRIPTS` (też „dźwięk ruchu” — hydraulika przy Wywrocie), `COLLIDERS`, `GROUND_POINTS`. Wspólne części RoadKit
+mas), `SCRIPTS` (też „dźwięk ruchu” — hydraulika przy Wywrocie), `COLLIDERS`, `GROUND_POINTS`, `LIGHTS` (snop reflektorów
+i lampa robocza — wspólny moduł świateł `lights.js`). Wspólne części RoadKit
 (`geom.js`): koło ciężarowe `truckWheel`, siłownik `teleRam`, przekrój skrzyni `bodySection` + `tubeZ`; pas ostrzegawczy
 `stripeMap` (`materials.js`). Materiały dużych powierzchni z MatKit (`ROAD_MATKIT`: lakier zabudowy i kabiny, blacha
 trudnościeralna wnętrza, rama, płyta wypychająca; gniazda w `kit.materials`: `body`, `cab`, `liner`, `linerFront`,

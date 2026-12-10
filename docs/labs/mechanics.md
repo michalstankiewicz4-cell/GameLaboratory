@@ -18,6 +18,16 @@ Suwaki Silnik, Hamulec, Obudowy, Reset mocowań i Hitboksy — w oknie **Machine
 
 Kategoria 1 — **transmisja ruchu**. Dwa tryby (przełącznik na pasku):
 
+## Części pojazdów (Przedmioty)
+
+Kategoria **Części pojazdów → Koła i opony** (koło ciężarowe: rozmiar opony z oznaczenia, np. 315/80 R22.5 — średnica
+i szerokość liczą się same, pojedyncze albo bliźniacze, 8 lub 10 nakrętek) i w grupie **Siłowniki** — siłownik
+teleskopowy (stopnie, promień cylindra, długość złożonego, wysuw; podgląd wysuwa go i chowa). Przepisy są w modelach
+(`js/models/mech/vehicle-parts.js` → `truckWheel`, `teleRam` z `js/models/road/geom.js`) — te same funkcje budują
+śmieciarkę i autobus RoadKit, więc część nie jest kopią. **Do sceny** zapisuje ustawienia pod nazwą (zasób „mechpart”);
+w edytorze sceny prefabrykaty `mech/truck-wheel` i `mech/tele-ram` biorą je z pola „asset” (bez zasobu — domyślne).
+Katalog: `js/labs/mechanics/items/vehicle.js`, słownik angielski `lang-en/vehicle.js` (z tych samych `PARTS`).
+
 ## Przedmioty
 
 Każdy przedmiot osobno na stole (na statywie z czopem wzdłuż osi obrotu; silnik i oprawa łożyska — na blacie). Okno

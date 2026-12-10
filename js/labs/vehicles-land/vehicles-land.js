@@ -23,8 +23,12 @@ import { createRailSounds } from "../../audio/rail-sounds.js";
 import { viewSize as VS } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { disposeObject } from '../../render/dispose.js';
 import { LIBRARY as SCRIPT_LIBRARY } from "../../scripts/registry.js";
+import { partsOf } from "../../models/shared/recipes.js";   // panel Części
 // panel Skrypty na dole (ui/shell/scripts.js): skrypty pokazanego pojazdu (kit.scripts) i biblioteka
-function showScripts(k, title) { if (window.LabScripts) window.LabScripts.show({ title, get: () => (k && k.scripts ? k.scripts.describe() : []), library: SCRIPT_LIBRARY }); }
+function showScripts(k, title) {
+  if (window.LabScripts) window.LabScripts.show({ title, get: () => (k && k.scripts ? k.scripts.describe() : []), library: SCRIPT_LIBRARY });
+  if (window.LabParts) window.LabParts.show({ title, get: () => partsOf(k && (k.group || k.root)) });   // panel Części: przepisy i MatKit modelu
+}
 const tramSounds = createRailSounds();   // the tram's wheels on rails: the physics' acoustic events (aTrain)
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
