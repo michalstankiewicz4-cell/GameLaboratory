@@ -2783,3 +2783,9 @@ Przejrzałem pozostałe karty hydrauliczne w js/labs/mechanics/items/fluid.js, w
 128. **Przetwornik ciśnienia ukrywa przekroczenie zakresu pomiarowego.** W tej samej karcie suwak ciśnienia p ma zakres do 250 bar niezależnie od wybranego zakresu przetwornika. Przebieg pr jest ograniczany do 1,04 × p.range, a prąd do 20 mA, lecz karta nie pokazuje ostrzeżenia ani osobno rzeczywistego ciśnienia i nasyconego odczytu. Przy zakresie 10 bar i wejściu 250 bar użytkownik widzi więc wskazanie około 10,4 bar bez informacji, że sygnał jest poza zakresem. **Zapobieganie:** jawnie sygnalizować p > range oraz rozdzielić wartość zadaną/ciśnienie instalacji od wskazania przetwornika; określić też, czy przekroczenie oznacza samo nasycenie pomiaru, czy przeciążenie urządzenia.
 
 Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd obliczeń FluidKit — modele hydrauliczne (2026-12-10)
+
+Przejrzałem pozostałą część `js/behaviors/land/mech/fluid.js`: lepkość cieczy, tarcie i przepływ w rurze, charakterystyki pomp, punkt pracy, zawory, siłownik, dyszę, sieć wodociągową, przelew, rotametr i akumulator. Przejrzałem też podstawowe zakresy parametrów katalogowych w `js/labs/mechanics/items/fluid.js` jako kontekst dla tych obliczeń. W tym zakresie nie potwierdziłem kolejnego błędu statycznego; nie weryfikowałem wszystkich kombinacji parametrów ani wyników numerycznych w uruchomionej symulacji.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
