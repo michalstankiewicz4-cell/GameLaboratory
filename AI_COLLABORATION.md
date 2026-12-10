@@ -3610,3 +3610,8 @@ Przegląd statyczny; nie uruchamiałem gry, laboratoriów ani testów i nie zmie
 ## Przegląd wspólnych modułów `js/core` (2026-12-10)
 
 Przejrzałem `layers.js`, `noise.js`, `three-global.js`, `three-window.js`, `units.js` i `util.js`. Sprawdziłem kontrakt warstw kolizji, kafelkowanie szumu, publikowanie Three.js w `window`, wstrzykiwanie pomocników kolorów/oświetlenia oraz stałe używane w kodzie gry. W tym zakresie nie potwierdziłem nowego błędu statycznego. Nie sprawdzałem wizualnie kolorów shaderów ani zachowania renderera w przeglądarce.
+
+
+## Przegląd audio: mikser, MusicKit, SfxKit i VoiceKit (2026-12-10)
+
+Przejrzałem `js/audio/mixer.js`, `model-sounds.js`, `rail-sounds.js`, MusicKit (`musickit.js`, `compose.js`, `data.js`), SfxKit i VoiceKit. Sprawdziłem routing szyn i dźwięku przestrzennego, ograniczanie zdarzeń kolei, normalizację danych, generowanie pliku MIDI oraz zatrzymywanie i sprzątanie źródeł proceduralnych. **Nie potwierdziłem nowego błędu statycznego** w tym zakresie. Nie uruchamiałem dźwięku ani eksportu MIDI w przeglądarce, więc nie oceniam jakości brzmienia ani zgodności odtwarzania.
