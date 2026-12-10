@@ -3262,3 +3262,12 @@ W `js/scripts/hinge.js` i `js/scripts/slide.js` sprawdziłem obsługę pola `axi
 165. **Literówka w osi daje skrypt, który nie porusza częścią i nie zgłasza błędu.** Oba skrypty przyjmują `cfg.axis` bez sprawdzenia, czy jest to `x`, `y` lub `z`, a potem przypisują wartość przez `part.rotation[axis]` albo `part.position[axis]`. Przy błędnym ciągu JS dodaje zwykłą właściwość do obiektu zamiast zmienić transformację three.js, więc ruch znika po cichu. **Zapobieganie:** walidować oś w `create()` i przerwać z czytelnym błędem zawierającym ID skryptu; analogicznie wymagać niepustej nazwy kanału i jawnie raportować brak wartości zamiast traktować go jak zero.
 
 Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd katalogu skryptów runtime — klucze odziedziczone (2026-12-10)
+
+W `js/scripts/runtime.js` sprawdziłem kontrolę rodzaju skryptu względem obiektu `SCRIPTS` z `js/scripts/registry.js`.
+
+166. **Odziedziczony klucz przechodzi kontrolę jako rzekomy skrypt.** `SCRIPTS` jest zwykłym obiektem, a `attachScripts()` pobiera `SCRIPTS[d.script]` i sprawdza jedynie prawdziwość wyniku. Wpis `script: "constructor"` zwraca odziedziczoną funkcję konstruktora, więc zamiast czytelnego „unknown script” dochodzi do `def.create is not a function`; `toString` i `__proto__` mają podobne ryzyko. **Zapobieganie:** wymagać `Object.hasOwn(SCRIPTS, d.script)` przed pobraniem definicji albo użyć `Map`/obiektu bez prototypu; odrzucać zły wpis z jego ID przed rozpoczęciem tworzenia skryptów.
+
+Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
