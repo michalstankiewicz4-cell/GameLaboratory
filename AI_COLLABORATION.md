@@ -3172,3 +3172,12 @@ W `tools/doctor/modeldoctor.js` sprawdziłem kontrole `hidden` i `clash`.
 155. **Próbkowanie samych wierzchołków może przeoczyć przecięcie albo błędnie uznać część za schowaną.** `hidden` sprawdza najwyżej około 16 wierzchołków obiektu wewnętrznego, a `clash` próbuje co najwyżej około 48 wierzchołków elementu; żaden test nie bada środka trójkąta. Przy dużej, rzadkiej lub cienkiej siatce przecięcie może wystąpić między próbkami i nie zostać zgłoszone. W `hidden` próbki mogą też leżeć wewnątrz obrysu, choć niesprawdzony wierzchołek lub fragment ściany wystaje na zewnątrz, dając fałszywy wynik „całkowicie wewnątrz”. **Zapobieganie:** próbkować także środki i punkty na krawędziach trójkątów z gęstością zależną od rozmiaru/przekątnej, a w krytycznych przypadkach użyć przecięć powierzchni lub adaptacyjnego podziału; dodać stanowiska z cienką ścianą i przecięciem pomiędzy próbkowanymi wierzchołkami oraz z wystającą częścią siatki wklęsłej.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd Doktora modeli — izolacja siatek z NaN (2026-12-10)
+
+W `tools/doctor/modeldoctor.js` prześledziłem flagę `m.nan` z `collect()` przez kontrole geometrii.
+
+156. **Siatka z nieprawidłowym wierzchołkiem nadal uczestniczy w części pozostałych kontroli.** `collect()` ustawia `m.nan`, a dla takiego wierzchołka pomija zapis do tablicy `W` — pozostaje w niej współrzędna `(0,0,0)`. `facing`, `seethrough`, `dangling` i `clash` jawnie odrzucają siatki z `NaN`, lecz m.in. `zfight`, `floating`, `waterline`, `poke`, `hidden`, `speck` i `sliver` wciąż mogą użyć częściowej geometrii lub zniekształconego trójkąta. W efekcie dodatkowe zgłoszenia i wymiary mogą być fałszywe, a błąd geometrii utrudnia odczyt innych wyników. **Zapobieganie:** traktować `nan` jako błąd blokujący obliczenia przestrzenne dla danej siatki (pozostawić jej osobny wynik `nan`), a stanowisko testowe sprawdzać tak, by jeden wadliwy element nie tworzył dodatkowych trafień.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
