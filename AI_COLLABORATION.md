@@ -3235,3 +3235,12 @@ Porównałem opis konfiguracji w `js/scripts/chassis.js` z kontekstem tworzenia 
 162. **Opis konfiguracji `chassis` wskazuje nieużywane pole `cfg.wheels`.** Komentarz skryptu podaje `wheels: 'koło'` jako nazwę grupy w `cfg`, ale `create()` buduje zestaw kół z `ctx.wheels` i w ogóle nie odczytuje `cfg.wheels`. Lista kół przychodzi z opcji przekazanej do `attachScripts()`; obecna konfiguracja śmieciarki działa, bo jej builder podaje `wheels` w kontekście. AI lub autor następnego modelu może jednak postąpić zgodnie z kontraktem komentarza i utworzyć skrypt bez wymaganych kół, co kończy się błędem albo pustym zestawem w `makeRig()`. **Zapobieganie:** ujednolicić kontrakt: albo rozwiązywać grupę z `cfg.wheels`, albo usunąć to pole z konfiguracji skryptu i jasno wymagać `wheels` w kontekście; przy tworzeniu walidować, że lista zawiera oczekiwane koła.
 
 Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd skryptu `beacon` — walidacja okresu (2026-12-10)
+
+W `js/scripts/beacon.js` sprawdziłem obsługę skonfigurowanego okresu migania.
+
+163. **Okres migania równy zero zatruwa intensywność materiału wartością `NaN`.** `T = cfg.period ?? 0.7` dopuszcza jawne `period: 0`; każda aktualizacja oblicza `t = (t + dt) % T`, co daje `NaN`. Gdy kanał ostrzegawczy jest włączony, `sin(t/T * 2π)` ustawia `emissiveIntensity` na `NaN`, a kolejne klatki nie odzyskują poprawnej fazy. Obecna śmieciarka korzysta z domyślnego okresu, więc to błąd odporności API dla przyszłych konfiguracji. **Zapobieganie:** wymagać skończonego okresu większego od zera przy tworzeniu skryptu albo podstawić bezpieczną wartość z ostrzeżeniem; sprawdzać, czy intensywność pozostaje skończona dla aktywnego kanału.
+
+Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
