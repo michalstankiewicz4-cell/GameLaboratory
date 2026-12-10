@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 144 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 145 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3064,5 +3064,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Sprawdziłem kontrolę rodzaju w `itemsLoad()` w `js/engine/game-save.js` wobec struktury katalogu `mods` tworzonej w `js/behaviors/land/junk-items.js`.
 
 144. **Nazwa odziedziczona z prototypu przechodzi kontrolę katalogu przedmiotów.** `mods` jest zwykłym obiektem, a `itemsLoad()` sprawdza `kit.mods[s.kind]` bez `Object.hasOwn()`. Wpis z `kind: "constructor"` lub `"toString"` przechodzi więc warunek jako odziedziczona właściwość, po czym `kit.spawn()` traktuje ją jak moduł przedmiotu i odwołuje się do brakującego `info`; wczytanie kończy się wyjątkiem zamiast ostrzeżenia i pominięcia wpisu. **Zapobieganie:** sprawdzać `Object.hasOwn(kit.mods, s.kind)` albo przechowywać katalog jako `Map`/obiekt bez prototypu; każdy rodzaj spoza jawnej listy modułów pomijać bez zmiany gry.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd walidacji zapisanego świata zniszczeń (2026-12-10)
+
+Przejrzałem `load()` w `js/behaviors/land/destruct/world.js` oraz przekazanie `worlds.destruct` przez `worldsOf()` i `applySave()`.
+
+145. **Świat zniszczeń nie waliduje rekordów odłamków przed odtworzeniem.** `worldsOf()` kopiuje `destruct` bez sprawdzania jego pól, a `world.load()` sprawdza jedynie, czy `d.b` jest tablicą o liczbie budynków zgodnej z aktualną sceną. Następnie odczytuje m.in. `sb.r[0]` i przekazuje `sb.p/q/v/w` do `Vector3/Quaternion.fromArray()` bez weryfikacji długości i skończoności. Wadliwe `r` może rzucić wyjątek; krótkie lub tekstowe wektory mogą ustawić `undefined`/`NaN` i zatruć stan odłamka. Błąd wczytywania jest przechwytywany przez `restore()` i zatrzymuje grę, ale dopiero po rozpoczęciu modyfikacji nowego świata. **Zapobieganie:** przed zmianą budynków walidować cały snapshot: tablice budynków/części, dozwolone stany, kształt i granice pól oraz referencje `[budynek, część]`; każdy fragment z pozycją, obrotem i prędkościami o wymaganych wymiarach i skończonych liczbach. Wpisy niepoprawne odrzucać lub pomijać z ostrzeżeniem, a walidację oddzielić od zastosowania stanu.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
