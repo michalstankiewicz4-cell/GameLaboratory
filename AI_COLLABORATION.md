@@ -2745,3 +2745,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `items/timekeeping.js`, modele koła zapadkowego, sprężyn i wychwytu Grahama oraz zachowanie `behaviors/land/mech/escapement.js`. W zbadanym zakresie nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd katalogu transmisji ruchu (2026-12-10)
+
+Przejrzałem `js/labs/mechanics/items/transmission.js` w zakresie mechanizmów zamiany ruchu, łożysk, przekładni zębatych i planetarnych, napędów łańcuchowych i pasowych, wałów, sprzęgieł, silnika oraz hamulca, z porównaniem wybranych modeli MechKit. W katalogowym CardanKit potwierdzają się ograniczenia już opisane w punktach 124–125 (detekcja siatek i próbkowanie kątowe); poza nimi nie potwierdziłem nowego błędu statycznego w przejrzanym zakresie.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
