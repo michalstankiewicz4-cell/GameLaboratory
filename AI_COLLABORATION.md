@@ -2845,3 +2845,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/behaviors/land/mech/conveyor.js` oraz jego użycia w `hydraulic-station.js` i katalogu `items/fluid.js`: ruch kartonów po stole i taśmie, tarcie/poślizg, kontakt z popychaczem, wykrywanie kolizji między kartonami, spadanie do pojemnika oraz powrót do magazynu. W tym zakresie nie potwierdziłem nowego błędu statycznego; nie sprawdzałem numerycznie zachowania dla wszystkich kombinacji kroku czasu i geometrii.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd integracji stacji fontanny (2026-12-10)
+
+Przejrzałem `js/labs/mechanics/fountain-station.js` jako integrację modelu fontanny z wodociągiem, kranem, przelewem, wiadrem, rotametrem i sterowaniem S7. Sprawdziłem aktualizację poziomu wody, przepływów, wizualizacji strumieni i wskazań trybów „Maszyna/Fizyka”. W tym przeglądzie statycznym nie potwierdziłem nowego błędu integracji; nie uruchamiałem sceny.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
