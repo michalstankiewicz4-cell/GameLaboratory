@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 190 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 191 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3485,5 +3485,13 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Porównałem `createSaveStore().list()` i `latest()` w `js/scene/save.js` z walidacją `read()` oraz akcją „Kontynuuj” w `js/engine/play.js`.
 
 190. **Slot z obcym lub niepoprawnym zapisem może wyglądać na dostępny.** `list()` parsuje zawartość klucza localStorage i dodaje ją do listy, jeśli tylko wynikiem jest obiekt; nie sprawdza pola `format` ani nie stosuje `normalizeSave()`. Tymczasem `read()` przepuszcza dane przez `normalizeSave()` i zwraca `null` po odrzuceniu. W rezultacie zapisany pod kluczem gry obcy obiekt JSON pojawi się w UI jako istniejący slot, a `latest()` może wybrać go dla „Kontynuuj”; próba odczytu zakończy się komunikatem o braku zapisu. **Zapobieganie:** w `list()` sprawdzać ten sam format i wersję co w `read()` (najlepiej przez wspólną walidację, z zachowaniem metadanych slotu), albo oznaczać nieprawidłowe sloty jako uszkodzone i wykluczać je z `latest()`. Sprawdzić pusty JSON-obiekt, obcy format oraz prawidłowy zapis w tej samej pamięci.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd wersjonowania definicji UI gry (2026-12-10)
+
+Sprawdziłem nagłówek formatu i `VERSION` w `js/gameui/gameui.js`, walidację `normalizeUI()` oraz jej wywołanie przy tworzeniu UI gry w `js/engine/play-ui.js`.
+
+191. **Normalizator UI gry ignoruje numer wersji definicji.** Format deklaruje `gamelab-ui` i `VERSION = 1`, lecz `normalizeUI()` sprawdza tylko `d.format`; nie waliduje `d.version`. Zwraca nowy obiekt z bieżącą wersją i czyści go według obecnego schematu, więc definicja z nieobsługiwanej, przyszłej wersji może zostać przyjęta po cichu, a nieznane lub zmienione pola — pominięte. W efekcie UI może częściowo działać z inną semantyką niż autor zasobu przewidział, bez ostrzeżenia o niezgodności. **Zapobieganie:** wymagać całkowitej, wspieranej wersji; jawnie migrować znane starsze formaty, a przyszłe odrzucać czytelnym błędem przed normalizacją. Sprawdzić brak wersji, wersję starszą wspieraną migracją, bieżącą oraz wyższą od wspieranej.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
