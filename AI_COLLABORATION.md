@@ -3145,3 +3145,12 @@ W `tools/doctor/page.js` sprawdziłem przepływ błędu `examineSafe()` → `rep
 152. **Nieudany model może dostać zielony znacznik „✓”.** `examineSafe()` zapisuje awarię jako rekord z `error`, pustym `findings` i pustym `counts`. `countsOf()` zwraca jednak zwykłe zera, a `listModels()` przy zerowej liczbie usterek wyświetla „✓”; nie sprawdza pola `error`. Status tekstowy po otwarciu nieudanego modelu mówi o błędzie, ale lista wszystkich modeli może równocześnie oznaczać go jako czysty, co zaniża widoczność niekompletnego audytu. **Zapobieganie:** prezentować stan błędu osobno od „czysto” (np. czerwony/żółty znacznik „błąd budowy” i komunikat), wyłączać go z liczby zbadanych modeli oraz zapewnić, by filtry i podsumowanie liczyły tylko poprawnie zbadane wyniki.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd wzorca Doktora modeli — tożsamość zgłoszeń (2026-12-10)
+
+W `tools/doctor.mjs` sprawdziłem, co jest zapisywane i porównywane w `tools/doctor.golden.json`: `now[mid]` zawiera odcisk geometrii oraz `counts`, czyli liczbę wyników dla każdego typu kontroli.
+
+153. **Wzorzec nie wykrywa zamiany alarmu na inną część przy tej samej liczbie wyników.** Porównanie pomija `findings`, a stanowisko testowe sprawdza jedynie, czy każda kontrola ma co najmniej jeden wynik. Jeśli kontrola przestanie znajdować właściwy element, ale zgłosi inny i łączna liczba danego typu pozostanie taka sama, porównanie wzorca przejdzie. Błąd może zatem wprowadzić fałszywy wynik lub przeoczenie bez zmiany liczników. **Zapobieganie:** wzorcować stabilną tożsamość zgłoszeń (identyfikator testowego elementu / część i źródło, typ kontroli), a dla stanowiska rozdzielić oczekiwane trafienia i przypadki negatywne; porównywać zestawy, nie tylko liczbę wyników. Tekst opisu może pozostać poza wzorcem, jeśli bywa niestabilny.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
