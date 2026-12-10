@@ -3190,3 +3190,12 @@ W `tools/doctor/modeldoctor.js` prześledziłem kwantyzację płaszczyzn i parow
 157. **Nakładające się płaszczyzny z przeciwnie skierowanymi normalnymi trafiają do różnych grup.** `keyOf()` zapisuje znak normalnej i odległości `d` bez kanonizacji. Dla tej samej płaszczyzny normalna `n` i `-n` dają klucze `(n,d)` oraz `(-n,-d)`, więc trójkąty z tych grup nigdy nie trafiają do `overlap2D()`. Doktor może przeoczyć nakładanie dwóch powierzchni o przeciwnym windingu, szczególnie gdy oba materiały są dwustronne i oba faktycznie są rysowane. **Zapobieganie:** przed kluczowaniem sprowadzić normalną do kanonicznego półprzestrzennego kierunku (i odpowiednio zmienić znak `d`) albo sprawdzać obie orientacje; dodać test stanowiska z dwiema współpłaszczyznowymi nakładającymi się siatkami o przeciwnym windingu oraz materiałem `DoubleSide`.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd licznika geometrii Doktora — instancjonowane siatki (2026-12-10)
+
+Porównałem `countDraw()` z `tools/doctor/sources/common.js` z modelami budowanymi przez `tools/doctor/sources/streets.js`, w tym słupkami i elementami powtarzanymi przez StreetKit.
+
+158. **Licznik trójkątów nie uwzględnia liczby instancji.** `countDraw()` dodaje `geometry.index.count / 3` albo `position.count / 3` jeden raz dla każdego `Mesh`, także dla `InstancedMesh`; rzeczywisty koszt trójkątów jest mnożony przez `mesh.count`. Powtarzane elementy StreetKit są więc zaniżane w statystykach i odcisku wzorca, a jeśli taki model trafia do porównania budżetu, limit może zostać błędnie uznany za spełniony. **Zapobieganie:** dla `InstancedMesh` mnożyć liczbę trójkątów przez aktywne `count` (oraz uwzględnić zakres rysowania/grupy, jeśli modele ich używają); dodać mały model testowy z kilkoma instancjami i sprawdzić oczekiwany koszt oraz fingerprint.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
