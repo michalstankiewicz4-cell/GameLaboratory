@@ -4124,3 +4124,14 @@ Porównałem handler `effect` z deklaracjami `FX_KINDS.needs` i zachowaniem efek
 
 
 Analiza statyczna; nie uruchamiałem efektów ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd komendy `rule` i konsoli API (2026-12-10)
+
+Sprawdziłem adapter konsoli `editor/js/ui/api-console.js`, jego dokumentację oraz obsługę komend w `js/scene/api.js`. Konsola poprawnie odrzuca błędny JSON i pokazuje wyniki API; w tym przeglądzie nie potwierdziłem osobnego błędu w samym adapterze.
+
+271. **Komenda `rule` po cichu wybiera jedną z kilku podanych operacji.** Kontrakt API określa `add`, `remove` i `set` jako rozłączne warianty, ale handler sprawdza je przez `if / else if`. Gdy polecenie zawiera np. jednocześnie `add` i `remove`, wykona się tylko `add`; pozostałe pole zostanie zignorowane, a odpowiedź będzie wyglądała na prawidłowy sukces. **Zapobieganie:** przed wykonaniem policzyć operacje i wymagać dokładnie jednej; wiele wariantów zgłaszać jako `bad-command` bez zmiany reguł. Sprawdzić osobno poprawne `add`, `remove`, `set` oraz pary i zestawy tych pól. [Handler wybiera pierwsze pasujące pole](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L333-L339) · [Kontrakt opisuje rozłączne warianty](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L87-L88)
+
+
+Analiza statyczna; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
