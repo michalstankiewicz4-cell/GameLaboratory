@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 135 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 136 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2963,6 +2963,9 @@ Przejrzałem `js/engine/game-save.js` oraz integrację zbierania, normalizacji, 
 Nie uruchamiałem gry ani testów; kod aplikacji nie był zmieniany.
 
 
+
+
+136. **Dokument reguł jednocześnie przedstawia zaakceptowane decyzje jako otwarte pytania.** `docs/scene/rules.md` ma tytuł „propozycja do akceptacji”, a na końcu ponownie pyta o lokalizację reguł, zachowanie po końcu, zakres edytora i sygnały, mimo że nagłówek deklaruje stan zaakceptowany i opisuje odpowiedzi właściciela. AI czytające dokument może potraktować uzgodniony zakres jako nierozstrzygnięty. **Zapobieganie:** zmienić tytuł na opis gotowego modułu, usunąć albo oznaczyć archiwalną sekcję pytań jako rozstrzygniętą oraz utrzymywać jedną listę aktualnych decyzji.
 ## Przegląd wykonania reguł sceny (2026-12-10)
 
 Po zapoznaniu się z `docs/scene/rules.md` przejrzałem `js/scene/rules.js`: normalizację danych, kontrole Lekarza, wyzwalacze, warunki, kolejkę skutków, zapis i odtworzenie reguł.
