@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 173 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 174 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3339,5 +3339,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Prześledziłem `clear()` / `remove()` klas `Shots` i `Orbs` oraz kolejność sprzątania w `createEffects.drop()`.
 
 173. **`EffectKit.drop()` odłącza współdzielone geometrie i materiały przed ich zwolnieniem.** `Shots` tworzy i współdzieli `streakGeometry`, `streakMaterial`, `capGeometry` i `capMaterial`; `Orbs` współdzieli `coreGeometry` i `coreMaterial`. Metody `clear()` usuwają aktywne grupy z `root`, a `remove()` zwalnia tylko zasoby przypisane do pojedynczego strzału/kuli. `drop()` wywołuje te metody przed `root.traverse()`, więc późniejsze przejście nie widzi już współdzielonych geometrii ani materiałów; bazowy `capMaterial` strzału nie jest w ogóle przypięty do obiektu, bo używane są jego klony. Każde `set()`, `clear()` lub `dispose()` tworzy następnie nowy zestaw zasobów, a stare obiekty Three.js nie dostają `dispose()`. **Zapobieganie:** dodać jawne `dispose()` w `Shots` i `Orbs`, które najpierw usuwa aktywne obiekty, a potem zwalnia wszystkie zasoby należące do instancji (w tym bazowy materiał); `drop()` powinien wywołać je przed utratą referencji. Dodać kontrolę wielokrotnego cyklu tworzenia, czyszczenia i usuwania efektów.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd tekstur poświaty błyskawic (2026-12-10)
+
+Sprawdziłem własność tekstur w `js/render/effects/lightning.js` i `js/render/effects/zaps.js`, ich tworzenie w `js/render/effects/textures.js` oraz przebudowę efektów w `js/render/effects/effects.js`.
+
+174. **`Lightning3D` i `Zaps` nie zwalniają własnych tekstur poświaty.** Każdy konstruktor tworzy nową teksturę przez `bandGlowTexture()`. `clear()` i metody usuwające błyskawice zwalniają geometrię oraz materiały nitek, ale nie teksturę, a `EffectKit.drop()` wywołuje te metody przed usunięciem grupy i utworzeniem nowego zestawu. Tekstura nie zostaje więc objęta późniejszym przejściem po `root`; przy wielokrotnym `set()`, `clear()` lub `dispose()` może pozostać niezwróconym zasobem GPU. **Zapobieganie:** dodać metody `dispose()` zwalniające tekstury należące do tych instancji po usunięciu aktywnych efektów i wywoływać je z `drop()`. Jeśli tekstury mają być współdzielone, przenieść ich własność do cache z jawnym cyklem życia. Dodać kontrolę wielokrotnej przebudowy.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
