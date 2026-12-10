@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 170 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 171 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3312,5 +3312,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Porównałem kontrakt `history(n)` w `js/core/events.js` z jego udostępnieniem przez publiczne API gry.
 
 170. **`history(0)` zwraca całą historię zamiast zera wpisów.** Implementacja wykonuje `past.slice(-n)`. Dla `n === 0` wyrażenie `-n` daje `-0`, a `slice(-0)` jest równoważne `slice(0)`, czyli zwraca wszystkie zachowane zdarzenia (do 200). Ujemne wartości również dają nieintuicyjne zakresy. Ponieważ API gry udostępnia `events(n)`, konsument może otrzymać wynik sprzeczny z żądanym limitem. **Zapobieganie:** normalizować limit do nieujemnej liczby całkowitej, jawnie zwracać pustą tablicę dla zera i określić zachowanie wartości ujemnych oraz zbyt dużych; dodać przypadki graniczne dla `0`, `1`, wartości ujemnej i limitu powyżej rozmiaru bufora.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd zwalniania tekstur w materiałach shaderowych (2026-12-10)
+
+Sprawdziłem `js/render/dispose.js` oraz ścieżkę zamykania świata w `js/engine/world.js`.
+
+171. **`disposeObject(..., { textures: true })` pomija tekstury przechowywane w uniformach shaderów.** `disposeMaterial()` przegląda wyłącznie bezpośrednie, enumerowalne właściwości materiału (`Object.keys(m)`) i zwalnia te, które same są teksturami. W `ShaderMaterial` tekstury są zwykle przekazywane w `material.uniforms.<nazwa>.value`, więc nie zostaną znalezione przez tę pętlę. Silnik wywołuje `disposeObject(scene, { textures: true })` podczas zamykania świata; jeśli własny kod nie zwolni wcześniej tekstury będącej tylko w uniformie, zasób GPU pozostaje bez jawnego `dispose()`. **Zapobieganie:** zbierać tekstury również z wartości uniformów (w tym tablic i zagnieżdżonych struktur), deduplikować je oraz zachować możliwość wyłączenia zwalniania zasobów współdzielonych. Alternatywnie wymagać, by właściciel `ShaderMaterial` przekazywał jawny zestaw posiadanych tekstur do sprzątania. Dodać przypadek kontrolny z teksturą wyłącznie w uniformie i współdzieloną teksturą, która nie powinna zostać zwolniona.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
