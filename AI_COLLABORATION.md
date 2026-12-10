@@ -3774,3 +3774,8 @@ Poza tym nie potwierdziłem nowego błędu statycznego w przeczytanych elementac
 ## Przegląd modeli maszyn złomowiska (2026-12-10)
 
 Porównałem pięć modeli — zgniatarkę do puszek, prasę do metalu, piec papierowy, piec indukcyjny i linię odlewniczą — z układami i zachowaniami w maszynach. Sprawdziłem położenie komór, tłoków i zasuw, przestrzeń roboczą względem opisów zderzaczy, strefę pieca, wnęki form oraz analityczny przebieg rynny. W tym zakresie nie potwierdziłem nowego błędu poza wcześniej opisanymi: filtrem osi prasy (#217), bilansem metalu przy skali linii (#225) i walidacją stanu zapisu (#226). Przegląd statyczny; nie uruchamiałem modeli ani testów.
+
+
+## Przegląd modeli świata i pojazdu złomowiska (2026-12-10)
+
+Przejrzałem modele przeładowarki z chwytakiem i jej elementów ruchomych, punktu skupu z wagą, ogrodzenia z bramą oraz platformy z rampą i masztami oświetleniowymi. Porównałem wymiary, układy współrzędnych i punkty pracy z zachowaniem chwytaka, jazdą oraz koliderami deklarowanymi przez modele. Nie potwierdziłem nowego błędu w tym zakresie. To przegląd statyczny; nie uruchamiałem sceny ani fizyki.
