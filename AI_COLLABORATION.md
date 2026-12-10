@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 179 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 180 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3393,5 +3393,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Sprawdziłem `makeBeams()` w `js/render/effects/beams.js` i sposób sprzątania obiektów roju w `js/render/effects/effects.js`.
 
 179. **Tekstury wiązek i trafień nie są zwalniane przy usuwaniu EffectKit.** Każde `makeBeams()` tworzy własną teksturę pasma przez `linearTexture()` i teksturę poświaty trafienia przez `radialTexture()`. `createSwarmEffects()` wywołuje je osobno dla laserów i przebijaczy, a `EffectKit.drop()` zwalnia geometrie i materiały pozostałych obiektów, lecz nie ich tekstury. Po przebudowie lub usunięciu zestawu materiały przestają być używane, ale cztery tekstury nadal nie dostają `dispose()`; powtarzane przebudowy mogą kumulować zasoby GPU. **Zapobieganie:** zwracać jawny `dispose()` z `makeBeams()` (obejmujący materiały oraz tekstury utworzone przez ten zestaw) i wywoływać go z właściciela przed odłączeniem referencji; jeśli tekstury mają być współdzielone, przechowywać je w cache z kontrolowanym cyklem życia. Dodać sprawdzenie powtarzanych `set/clear/dispose`.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd zasobów portalu przy naturalnym zamknięciu (2026-12-10)
+
+Prześledziłem tworzenie zasobów przez `Portal3D` w `js/render/effects/portal.js` i wywołanie `dispose()` po zamknięciu tunelu w `js/render/effects/swarm-fx.js`.
+
+180. **Naturalnie zamknięty portal odłącza grupę bez zwolnienia jej zasobów.** Każda instancja tworzy geometrie i materiały warstw lejka, klonuje teksturę pasm dla każdej warstwy oraz tworzy teksturę poświaty dla rdzenia i halo. `Portal3D.dispose()` robi wyłącznie `group.parent?.remove(group)`, nie zwalnia geometrii, materiałów ani tekstur. `swarm-fx.js` wywołuje tę metodę po zakończeniu portalu i usuwa instancję z aktywnej listy; odłączonych obiektów nie obejmie późniejszy cleanup sceny. Powtarzane otwieranie tunelu może więc kumulować zasoby GPU. **Zapobieganie:** w `dispose()` zwolnić geometrię, materiały i tekstury należące do portalu, z deduplikacją współdzielonej w ramach instancji tekstury rdzenia; metodę uczynić idempotentną i używać jej także przy czyszczeniu roju. Dodać sprawdzenie wielu cykli otwarcia, zamknięcia i usunięcia portalu.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
