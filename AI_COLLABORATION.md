@@ -3127,3 +3127,12 @@ Przejrzałem `serve()` w `tools/shared/headless.mjs`, używanej przez Doktora ja
 150. **Kontrola ścieżki serwera dopuszcza katalog sąsiedni o takim samym prefiksie.** Po dekodowaniu adresu serwer składa ścieżkę przez `join(root, p)`, a potem sprawdza `f.startsWith(root)`. Dla katalogu repozytorium `/repo/GameLaboratory` i znormalizowanej ścieżki do `/repo/GameLaboratory-backup/plik` warunek nadal jest prawdziwy, mimo że plik znajduje się poza repozytorium. Zakodowany separator w adresie może dostarczyć segment `..` do `p`. **Zapobieganie:** rozwiązywać ścieżkę (`resolve`), wyliczyć `relative(root, f)` i odrzucić wynik równy `..` albo zaczynający się od `..${sep}`; dodatkowo obsłużyć błędne kodowanie URL bez wywracania serwera. **Wpływ:** narzędzia lokalne wiążą serwer wyłącznie z loopback, więc jest to luka granicy plików w lokalnym serwerze kontrolnym, a nie publicznym serwerze gry.
 
 Przegląd statyczny; nie uruchamiałem narzędzi ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd Doktora modeli — aktualizacja wzorca (2026-12-10)
+
+Przejrzałem `tools/doctor.mjs`, `tools/doctor/page.js` i kontrakt w `docs/tools/doctor.md`; strona Doktora zapisuje nieudane budowy jako `report.models[id].error`, a runner wykrywa te rekordy i brakujące kontrole stanowiska testowego.
+
+151. **`--update` może zatwierdzić niekompletny przebieg jako wzorzec.** Runner dodaje błędy budowy do `fails` i wykrywa brak kontroli stanowiska testowego, ale zapisuje `tools/doctor.golden.json` w gałęzi `--update` przed sprawdzeniem `fails`. Przy przebiegu filtrowanym dodatkowo usuwa z dotychczasowego wzorca wszystkie rekordy z pasującym prefiksem, a następnie zapisuje wyłącznie wyniki udane. Jeśli choć jeden model nie zbuduje się albo test bench nie uruchomi któregoś testu, częściowy wzorzec zostaje mimo to zapisany; przy filtrze może też zniknąć oczekiwany rekord. **Zapobieganie:** przed zapisem wzorca przerwać aktualizację, gdy są błędy modeli, brak kontroli, błędy strony lub brak wyników oczekiwanych dla filtra; aktualizować plik atomowo dopiero po przejściu wszystkich bramek i potwierdzeniu kompletności zbioru.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
