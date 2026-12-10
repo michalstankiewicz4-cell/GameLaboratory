@@ -4157,3 +4157,17 @@ Porównałem dopuszczalny okres reguły `every` z maksymalnym krokiem czasu prze
 
 
 Analiza statyczna; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd fałszywie ujemnych wyników reguł Doktora jakości (2026-12-10)
+
+Sprawdziłem próbki i warunki pomijania wyników w regułach wejścia oraz zapisu zasobów. Obie kontrole są heurystykami opartymi na wystąpieniu wzorca w całym pliku, a nie na powiązaniu konkretnego źródła i stanu z jego sprzątaniem albo wynikiem.
+
+274. **Reguła `input/focus-keys` może uznać obsługę jednego zestawu klawiszy za zabezpieczenie wszystkich zestawów w pliku.** Skaner znajduje pierwsze `keydown` i dowolny `keyup`, po czym pomija wynik, jeśli w całym pliku występuje choć jedno `onFocusLoss()` lub `blur`. W module z kilkoma niezależnymi kontrolerami wystarczy, że czyści klawisze tylko jeden z nich; drugi może nadal trzymać wejście po utracie fokusu, a reguła nie zgłosi problemu. Próbki nie pokrywają pliku z jednym zabezpieczonym i drugim niezabezpieczonym kontrolerem. **Zapobieganie:** powiązać każdy zestaw keydown/keyup i jego stan z konkretną funkcją sprzątającą, najlepiej analizując składnię; dodać próbkę wielokontrolerową, która musi wykryć niezabezpieczony zestaw. Traktować obecny wynik jako heurystykę dla pliku, nie dowód ochrony wszystkich wejść. [Warunek pominięcia wyniku w regule](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/static.mjs#L49-L56)
+
+
+275. **Reguła `assets/save-result` przeoczy odrzucony wynik `await saveAsset(...)`.** Detektor ocenia tylko tekst przed wywołaniem na tej samej linii i uznaje słowo `await` za użycie wyniku, chociaż `saveAsset()` jest funkcją synchroniczną i zwraca `boolean`. Polecenie `await saveAsset(kind, name, data);` nadal ignoruje `false`; późniejszy kod może ogłosić sukces mimo odmowy zapisu przez magazyn przeglądarki. Obecne próbki nie obejmują tego wariantu. **Zapobieganie:** rozpoznawać `await` jako nieużycie wyniku funkcji synchronicznej albo analizować użycie wyrażenia w całym kontekście składni; dodać złą próbkę z `await saveAsset(...)` oraz dobrą próbkę, która rzeczywiście sprawdza wynik po `await`/w warunku. [Heurystyka analizuje tylko prefiks tego wiersza](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/static.mjs#L69-L76) · [`saveAsset()` zapisuje synchronicznie i zwraca wynik `writeAll()`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/assets.js#L118-L130)
+
+
+Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
