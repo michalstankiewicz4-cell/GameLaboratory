@@ -2569,3 +2569,13 @@ To przegląd własnych materiałów przedmiotu połączenia śrubowego, nie peł
 Przeczytałem modele regulatora zegara, tarczy i sprężyn oraz sprawdziłem ich użycie w `js/labs/mechanics/clock.js` i inicjalizację w kontrolerze laboratorium. Zegar jest budowany raz przy starcie laboratorium; badane metody zmiany długości sprężyny naciskowej, naciągu sprężyny bębna i kąta sprężyny skrętnej zwalniają geometrię drutu, którą zastępują. W tym sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego. Kontrola nie obejmowała pełnej poprawności mechanicznej i chodu zegara ani wszystkich części ClockKit.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd zatrzasku — koszt przebudowy sprężyny przy animacji (2026-12-10)
+
+Prześledziłem model zatrzasku, metodę jego ustawiania oraz krok stanowiska wyzwalania. Potwierdziłem, że animacja ramienia uruchamia pełną przebudowę geometrii sprężyny skrętnej.
+
+109. **Każda aktualizacja pozycji zatrzasku odtwarza geometrię sprężyny od zera.** `latchUnit().userData.pose()` wywołuje `spring.userData.setAngle()`; stanowisko wywołuje `pose()` w każdym kroku symulacji. `torsionSpring.setAngle()` wywołuje `build()`, usuwa poprzednią geometrię i tworzy nową `TubeGeometry` z 400 segmentami. Poprzedni zasób jest zwalniany, więc nie stwierdzam tu wycieku, ale stałe generowanie krzywej, rurki i normalnych dla animowanej części powoduje zbędny koszt CPU oraz częste aktualizacje zasobów renderera. **Zapobieganie:** aktualizować pozycje w istniejącym buforze geometrii (i przeliczać potrzebne normalne), ograniczyć przebudowę do istotnej zmiany kąta albo animować uproszczony model sprężyny; zachować jawne zwalnianie geometrii przy ostatecznym usunięciu modelu.
+   - Pliki: [latch.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/mechanisms/latch.js), [springs.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/clock/springs.js), [trigger.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/trigger.js)
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
