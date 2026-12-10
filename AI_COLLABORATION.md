@@ -3643,3 +3643,8 @@ Przegląd statyczny; nie uruchamiałem gry ani interfejsu w przeglądarce i nie 
 ## Przegląd definicji gotowych scen edytora (2026-12-10)
 
 Przejrzałem osiem wpisów rejestru scen oraz ich definicje w `editor/js/scenes/`, dołączane zasoby widoku/pogody/maszyn, układ złomowiska i wygenerowane sterty, ładunki wywrotek, a także tłumaczenia nazw scen PL/EN. Liczba wygenerowanych elementów złomowiska wynosi 360 i odpowiada generatorowi (20 sztuk każdego z dziewięciu rodzajów w uporządkowanych stosach oraz drugie 20 sztuk każdego rodzaju w stosie mieszanym). Rejestr scen ma odpowiadające nazwy w obu językach. **Nie potwierdziłem nowego błędu statycznego** w przejrzanych definicjach. Nie wczytywałem scen w edytorze ani nie uruchamiałem symulacji.
+
+
+## Przegląd zachowań przestrzennych (2026-12-10)
+
+Przejrzałem `js/behaviors/space/orbit.js`, `thrust.js`, `gases.js`, `liquids.js` i `grid3d.js`, a także adaptery sceny i laboratorium bloków. Krok orbity dziedziczy ograniczenie `dt ≤ 0,05 s` z głównej pętli świata; laboratorium bloków stosuje stały krok 1/60 s i ogranicza nadrabianie do sześciu kroków na klatkę. Przy przebudowie laboratorium usuwa poprzednie siatki, materiały i obiekty gazu/cieczy, a scenariusz budowy tworzy nowe instancje. Nie potwierdziłem nowego błędu statycznego w tym zakresie. Nie uruchamiałem symulacji ani testów.
