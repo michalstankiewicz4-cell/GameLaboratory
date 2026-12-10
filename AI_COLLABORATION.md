@@ -2589,3 +2589,13 @@ Wraz z animacją zatrzasku sprawdziłem ponowne budowanie modeli dźwigni i zatr
    - Pliki: [lever.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/mechanisms/lever.js), [latch.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/mechanisms/latch.js), [common.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/common.js), [items-mode.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js)
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MechKit — zasoby własne modeli czujników (2026-12-10)
+
+Prześledziłem modele enkodera, czujnika indukcyjnego i bariery optycznej przez ich wpisy w katalogu przedmiotów oraz wspólne sprzątanie trybu „Przedmioty”. Potwierdziłem, że te modele tworzą materiały i tekstury specyficzne dla instancji, których właściciel nie zwalnia podczas przebudowy.
+
+111. **Przebudowa przedmiotów-czujników pozostawia ich materiały i tekstury własne.** Enkoder tworzy materiały dla obudowy/sprzęgła, teksturę tarczy kodowej i teksturę tabliczki; wariant z przekrojem dodatkowo klonuje materiał obudowy. Czujnik indukcyjny tworzy m.in. materiały niklowanej obudowy, frontu, przewodu i diod, a bariera optyczna — materiały obudów, soczewek, diod i wiązki. Budowanie przedmiotów powtarza się po zmianie parametrów; `items-mode.js` usuwa poprzednie geometrie, ale nie zwalnia materiałów ani tekstur. Powtarzane przebudowy mogą więc kumulować zasoby GPU. **Zapobieganie:** rejestrować materiały i tekstury należące do instancji czujnika, zapewnić jej disposer i wywoływać go przy usunięciu przedmiotu; nie zwalniać wspólnych materiałów `materials()` ani innych współdzielonych cache’y.
+   - Pliki: [encoder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/sensors/encoder.js), [inductive.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/sensors/inductive.js), [optical.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/sensors/optical.js), [items/signals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/signals.js), [items-mode.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js)
+
+To przegląd własności zasobów tych trzech modeli w trybie „Przedmioty”, nie pełny audyt logiki sygnałów i pomiarów. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
