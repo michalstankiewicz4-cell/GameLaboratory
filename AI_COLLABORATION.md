@@ -2690,3 +2690,10 @@ Prześledziłem przesuw wałów i kół pasowych w zachowaniu fizycznym aż do g
 122. **Pas nie podąża za kołami po przesunięciu luźnych podpór.** `bearingStep()` w [`js/behaviors/land/mech/engine-layout.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/mech/engine-layout.js) przesuwa wały i zamocowane na nich koła, a potem aktualizuje ich rozstaw i napięcie pasa. Geometria w `beltLoop()` jest jednak wyliczana raz z początkowej `loopPath`; jej metoda `userData.update()` zmienia tylko przesunięcie tekstury. Dodatkowo `BELT_WRAP` pozostaje stałym kątem początkowym przy ponownym obliczaniu `Tmax`. Gdy koła odjadą od początkowych osi, pas wizualnie przestaje stykać się z rowkami, a próg poślizgu nie uwzględnia zmienionego kąta opasania. **Zapobieganie:** po zmianie położenia kół aktualizować ścieżkę i geometrię pasa (lub użyć geometrii parametrycznej), a `Tmax` liczyć z bieżącego rozstawu i aktualnego kąta opasania; w teście scenariusza luzowania sprawdzić kontakt pasa z oboma kołami i zgodność komunikatu kąta.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
+
+
+## Przegląd automatyki laboratorium mechaniki (2026-12-10)
+
+Prześledziłem integrację czujników B1–B3, enkodera, przekaźnika KT1, regulatora PID i sygnałów w [`js/labs/mechanics/automation.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/automation.js) wraz z zachowaniami `sensors.js`, `timer-relay.js`, `pid.js` i `signal.js`. Sprawdziłem zliczanie impulsów przy ruchu w obu kierunkach, śledzenie wyjścia ręcznego oraz kolejność podawania napięcia do przekaźnika. W tym zakresie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
