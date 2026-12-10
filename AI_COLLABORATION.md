@@ -2817,3 +2817,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/behaviors/land/mech/raytrace.js`: dyspersję Sellmeiera, odbicie Fresnela i całkowite wewnętrzne odbicie, przecięcia promieni ze sferą/płaszczyzną/detektorem, rozgałęzianie promieni, próbkowanie źródeł oraz agregowanie mocy na detektorach. W statycznym przeglądzie modułu nie potwierdziłem nowego błędu; nie weryfikowałem wyników na uruchomionych scenach ani wszystkich ustawień geometrii.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd modelu fontanny i punktu pracy pompy (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/fountain.js`: krzywą pompy odśrodkowej, opory rury i zaworu kulowego, przybliżony spadek na zaworze zwrotnym, wpływ wysokości podnoszenia oraz bilans mocy i prędkości strumienia. Model stosuje uproszczoną charakterystykę zaworu zwrotnego, ale w sprawdzonym zakresie nie potwierdziłem błędu względem opisanego kontraktu symulacji. Nie walidowałem wszystkich parametrów numerycznie ani wizualnego działania fontanny.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
