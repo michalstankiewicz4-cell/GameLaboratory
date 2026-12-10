@@ -3545,3 +3545,11 @@ Sprawdziłem dyspozytor poleceń w `createSceneApi()` oraz porównałem go z lis
 200. **Właściwości prototypu mogą zostać potraktowane jak prawidłowe komendy API.** `exec()` odczytuje handler przez `run1[c.cmd]`, a `run1` jest zwykłym obiektem. Dla polecenia `"toString"` albo `"constructor"` odczyt zwraca odziedziczoną funkcję zamiast braku komendy; funkcja zostaje wywołana, a wynik opakowany jako `{ ok: true }`. Niezaufana nazwa komendy może więc wyglądać na wykonaną mimo że nie istnieje w API, myląc agenta i dziennik poleceń. Tablica, np. `["help"]`, może też zostać niejawnie zamieniona na klucz tekstowy podczas dostępu do właściwości. **Zapobieganie:** przed wywołaniem wymagać, by `cmd` było tekstem, i korzystać z `Object.hasOwn(run1, cmd)`, mapy albo obiektu bez prototypu; nieznane wartości zwracać jako `unknown-command`. Sprawdzić `toString`, `constructor`, `__proto__`, tablicę jako `cmd` oraz zwykłe `help`. [Dyspozytor](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L375)
 
 Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd odczytu zakresu dziennika API (2026-12-10)
+
+Sprawdziłem ograniczanie wyników polecenia `journal` względem opisu API i limitu dziennika.
+
+201. **`journal: { last: 0 }` zwraca cały dziennik zamiast pustej listy.** Walidacja dopuszcza zero przez `Math.max(0, ...)`, po czym `slice(-last)` otrzymuje `-0`; w JavaScript `slice(-0)` zaczyna od indeksu 0, więc wynik zawiera wszystkie wpisy (maksymalnie do limitu dziennika), nie zero ostatnich. Agent proszący o brak wpisów może dostać nieoczekiwanie duży payload i błędnie zinterpretować zakres odpowiedzi. **Zapobieganie:** dla zera jawnie zwracać pustą listę albo wymagać `last >= 1` i odrzucać zero czytelnym błędem. Sprawdzić wartości 0, 1, większą od liczby wpisów oraz brak parametru. [Wycinanie wpisów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L492) · [opis komendy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L483)
+
+Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
