@@ -2512,3 +2512,13 @@ To przegląd helperów fizycznych i metadanych garnka, nie całego JunkKit. Nie 
 Przeczytałem dokumentację LifeKit oraz przejrzałem wspólny rdzeń `lifekit.js`, oczyszczanie i budowanie projektu stworzenia w `design.js` oraz ruch w `move/legs.js`. Sprawdziłem w szczególności własność geometrii, materiałów i tekstur, odłączanie budowanej grupy, ograniczanie parametrów projektu oraz podstawowe obliczenia chodu i IK. W tym zakresie nie potwierdziłem nowego błędu statycznego. Jest to przegląd wymienionych ścieżek wspólnego LifeKit, a nie ponowny audyt modeli człowieka ani wszystkich stworzeń.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MarineKit — emisja rozprysku dziobowego (2026-12-10)
+
+Przeczytałem dokumentację MarineKit i przejrzałem budowę jednostek, aktualizację ich animacji, sprzątanie geometrii oraz pulę piany i rozprysku. Potwierdziłem jeden problem z emisją efektu przy dużym `dt`.
+
+104. **Emisja rozprysku dziobowego zaniża się przy niższej liczbie klatek.** W `buildVessel().update()` warunek tworzenia rozprysku sprawdza `Math.random() < speed * dt * 2`, ale nie ogranicza prawej strony do 1 i może wywołać `wake.emit()` najwyżej raz na punkt dziobu w jednej aktualizacji. Dla statku płynącego 24 m/s i `dt` obciętego wcześniej do 0,05 s prawa strona wynosi 2,4, więc emisja jest gwarantowana, ale nadal ograniczona do jednej cząstki na punkt na klatkę. Przy dłuższych klatkach częstotliwość emisji spada względem czasu symulacji i efekt zależy od FPS. **Zapobieganie:** zastosować licznik emisji oparty na czasie, zachowujący ułamkową nadwyżkę między klatkami i emitujący zero, jedną lub kilka cząstek na aktualizację; analogicznie przejrzeć emitery oparte na `Math.random() < rate * dt`, zwłaszcza gdy wynik może przekroczyć 1.
+   - Pliki: [marinekit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/marine/marinekit.js), [dokumentacja MarineKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/marine.md)
+
+Nie potwierdziłem kolejnego błędu statycznego w sprawdzonych ścieżkach MarineKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
