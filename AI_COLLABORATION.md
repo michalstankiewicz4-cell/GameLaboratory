@@ -2522,3 +2522,13 @@ Przeczytałem dokumentację MarineKit i przejrzałem budowę jednostek, aktualiz
    - Pliki: [marinekit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/marine/marinekit.js), [dokumentacja MarineKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/models/marine.md)
 
 Nie potwierdziłem kolejnego błędu statycznego w sprawdzonych ścieżkach MarineKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MechKit — niezależność piasty zębatki od otworów (2026-12-10)
+
+Przeczytałem dokumentację MechKit i laboratorium mechaniki oraz sprawdziłem fabrykę zębatki walcowej i jej konfigurację w katalogu przedmiotów. Potwierdziłem rozjazd między dwiema niezależnymi opcjami modelu.
+
+105. **Zaznaczona opcja „Piasta” nie zawsze buduje piastę.** Katalog udostępnia osobne kontrolki `hub` i `holes`, a `gear()` ma osobne argumenty `hub` i `holes`. Jednak piasta powstaje wyłącznie w warunku `if (hub && holes)`, gdzie zmienna `holes` jest liczbą rzeczywiście utworzonych otworów odciążających, a nie wartością opcji `hub`. Po wyłączeniu otworów piasta znika mimo zaznaczenia jej kontrolki; podobnie może się stać przy rozmiarach koła, dla których geometria nie spełnia progu tworzenia otworów. **Zapobieganie:** uzależnić budowę piasty bezpośrednio od `hub` i jej wymiarów, a nie od liczby otworów; zachować niezależność obu ustawień oraz sprawdzić kombinacje włączone/wyłączone dla kół o małych i dużych wymiarach.
+   - Pliki: [gears.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/gears.js), [transmission.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/transmission.js), [dokumentacja laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/mechanics.md)
+
+To przegląd fabryki zębatki i powiązanych kontrolek, nie całego MechKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
