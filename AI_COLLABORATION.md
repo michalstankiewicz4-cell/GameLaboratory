@@ -3136,3 +3136,12 @@ Przejrzałem `tools/doctor.mjs`, `tools/doctor/page.js` i kontrakt w `docs/tools
 151. **`--update` może zatwierdzić niekompletny przebieg jako wzorzec.** Runner dodaje błędy budowy do `fails` i wykrywa brak kontroli stanowiska testowego, ale zapisuje `tools/doctor.golden.json` w gałęzi `--update` przed sprawdzeniem `fails`. Przy przebiegu filtrowanym dodatkowo usuwa z dotychczasowego wzorca wszystkie rekordy z pasującym prefiksem, a następnie zapisuje wyłącznie wyniki udane. Jeśli choć jeden model nie zbuduje się albo test bench nie uruchomi któregoś testu, częściowy wzorzec zostaje mimo to zapisany; przy filtrze może też zniknąć oczekiwany rekord. **Zapobieganie:** przed zapisem wzorca przerwać aktualizację, gdy są błędy modeli, brak kontroli, błędy strony lub brak wyników oczekiwanych dla filtra; aktualizować plik atomowo dopiero po przejściu wszystkich bramek i potwierdzeniu kompletności zbioru.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd widoku Doktora modeli — status błędów budowania (2026-12-10)
+
+W `tools/doctor/page.js` sprawdziłem przepływ błędu `examineSafe()` → `report.models` → `listModels()`.
+
+152. **Nieudany model może dostać zielony znacznik „✓”.** `examineSafe()` zapisuje awarię jako rekord z `error`, pustym `findings` i pustym `counts`. `countsOf()` zwraca jednak zwykłe zera, a `listModels()` przy zerowej liczbie usterek wyświetla „✓”; nie sprawdza pola `error`. Status tekstowy po otwarciu nieudanego modelu mówi o błędzie, ale lista wszystkich modeli może równocześnie oznaczać go jako czysty, co zaniża widoczność niekompletnego audytu. **Zapobieganie:** prezentować stan błędu osobno od „czysto” (np. czerwony/żółty znacznik „błąd budowy” i komunikat), wyłączać go z liczby zbadanych modeli oraz zapewnić, by filtry i podsumowanie liczyły tylko poprawnie zbadane wyniki.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
