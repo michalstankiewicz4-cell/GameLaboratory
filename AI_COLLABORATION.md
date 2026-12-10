@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 150 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 168 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3291,10 +3291,8 @@ W `js/scripts/runtime.js` sprawdziłem budowę mapy nazw używanej przez `ctx.pa
 Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
 
 
-## Przegląd zwalniania zasobów modelu śmieciarki RoadKit (2026-12-10)
+## Korekta przeglądu resetu śmieciarki (2026-12-10)
 
-Sprawdziłem `dispose()` w `js/models/road/trucks/garbage.js`, fabrykę materiałów `roadMaterials()` oraz przebudowę w `js/labs/vehicles-land/garbage.js`.
+Weryfikacja przepływu pokazała, że poprzedni wpis 169 o wycieku materiałów był nietrafny i został wycofany. `truck.dispose()` zwalnia zachowanie fizyczne, a reset ponownie używa tego samego modelu `kit`; nie tworzy nowego zestawu materiałów. Ten przebieg nie potwierdził wycieku materiałów przy resecie śmieciarki.
 
-169. **Reset śmieciarki zwalnia geometrię, ale zostawia materiały instancji na GPU.** Przycisk ponownego ładowania wywołuje `truck.dispose()`, po czym tworzy nowy pojazd. Disposer przechodzi po siatkach i zwalnia wyłącznie `geometry`; każda budowa tworzy nowy zestaw prywatnych materiałów przez `roadMaterials()` oraz dodatkowe materiały dla pojazdu. Powtarzane przebudowy pozostawiają więc materiały w rendererze. Tekstury z `materials.js` są częściowo współdzielone w cache i nie powinny być zwalniane razem z każdą instancją. **Zapobieganie:** śledzić własność materiałów per model i zwalniać je w disposerze; oddzielić prywatne materiały od współdzielonych tekstur/cache, a test przebudowy wykonywać wielokrotnie, kontrolując liczbę zasobów renderer.info.memory.
-
-Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów.
