@@ -3181,3 +3181,12 @@ W `tools/doctor/modeldoctor.js` prześledziłem flagę `m.nan` z `collect()` prz
 156. **Siatka z nieprawidłowym wierzchołkiem nadal uczestniczy w części pozostałych kontroli.** `collect()` ustawia `m.nan`, a dla takiego wierzchołka pomija zapis do tablicy `W` — pozostaje w niej współrzędna `(0,0,0)`. `facing`, `seethrough`, `dangling` i `clash` jawnie odrzucają siatki z `NaN`, lecz m.in. `zfight`, `floating`, `waterline`, `poke`, `hidden`, `speck` i `sliver` wciąż mogą użyć częściowej geometrii lub zniekształconego trójkąta. W efekcie dodatkowe zgłoszenia i wymiary mogą być fałszywe, a błąd geometrii utrudnia odczyt innych wyników. **Zapobieganie:** traktować `nan` jako błąd blokujący obliczenia przestrzenne dla danej siatki (pozostawić jej osobny wynik `nan`), a stanowisko testowe sprawdzać tak, by jeden wadliwy element nie tworzył dodatkowych trafień.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd kontroli `zfight` Doktora — normalne o przeciwnym kierunku (2026-12-10)
+
+W `tools/doctor/modeldoctor.js` prześledziłem kwantyzację płaszczyzn i parowanie trójkątów w kontroli `zfight`.
+
+157. **Nakładające się płaszczyzny z przeciwnie skierowanymi normalnymi trafiają do różnych grup.** `keyOf()` zapisuje znak normalnej i odległości `d` bez kanonizacji. Dla tej samej płaszczyzny normalna `n) i `-n) dają klucze `(n,d)` oraz `(-n,-d)`, więc trójkąty z tych grup nigdy nie trafiają do `overlap2D()`. Doktor może przeoczyć nakładanie dwóch powierzchni o przeciwnym windingu, szczególnie gdy oba materiały są dwustronne i oba faktycznie są rysowane. **Zapobieganie:** przed kluczowaniem sprowadzić normalną do kanonicznego półprzestrzennego kierunku (i odpowiednio zmienić znak `d`) albo sprawdzać obie orientacje; dodać test stanowiska z dwiema współpłaszczyznowymi nakładającymi się siatkami o przeciwnym windingu oraz materiałem `DoubleSide`.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
