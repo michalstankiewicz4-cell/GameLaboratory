@@ -2810,3 +2810,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/behaviors/land/mech/battery.js` oraz użycie modelu w stanowisku zatrzasku `js/labs/mechanics/trigger.js`: krzywe napięcia, spadek na rezystancji wewnętrznej, całkowanie SoC, próg odcięcia, przekaźnik i obciążenie cewki. Katalog poprawnie uzależnia źródło obwodu od flagi odcięcia baterii. Rozbieżność prognozy czasu pracy z modelem Peukerta jest już opisana w punkcie 115 i nie powielałem jej. W pozostałym sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd śledzenia promieni optycznych (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/raytrace.js`: dyspersję Sellmeiera, odbicie Fresnela i całkowite wewnętrzne odbicie, przecięcia promieni ze sferą/płaszczyzną/detektorem, rozgałęzianie promieni, próbkowanie źródeł oraz agregowanie mocy na detektorach. W statycznym przeglądzie modułu nie potwierdziłem nowego błędu; nie weryfikowałem wyników na uruchomionych scenach ani wszystkich ustawień geometrii.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
