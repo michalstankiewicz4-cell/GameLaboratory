@@ -2989,3 +2989,10 @@ Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kod
 Po zapoznaniu się z `docs/scene/doctor.md` sprawdziłem integrację `checkRules()` z `js/scene/doctor.js`. Lekarz przekazuje kontrolę odwołań do obiektów, sygnałów, zmiennych, reguł i gotowych scen. Nie sprawdza poprawności granic przedziału czasu ani cykli reakcji `var`; te luki są opisane w punktach 135 i 137. Dokumentacja tabeli kodów Lekarza nie wymienia również ostrzeżeń o pustym przedziale/cyklu, więc należy ją uzupełnić wraz z ewentualnym wdrożeniem reguł.
 
 Nie uruchamiałem Lekarza ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd API sceny — reguły i zapis gry (2026-12-10)
+
+Przejrzałem w `js/scene/api.js` komendy `rules`, `rule`, `signals`, `vars`, `saveSettings`, `save`, `restore` i `saves` oraz ich opisy w pomocy API. Ustawianie reguł przechodzi przez `normalizeRules()`, a odtwarzanie zapisu przekazuje dane do `restore()` i `normalizeSave()`; dlatego opisane punkty 134–137 obejmują odpowiednie granice walidacji. W sprawdzonym przepływie API nie potwierdziłem kolejnego odrębnego błędu statycznego.
+
+Nie uruchamiałem API ani testów; kod aplikacji nie był zmieniany.
