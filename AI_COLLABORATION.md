@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 130 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 131 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2889,5 +2889,14 @@ Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałe
 Przejrzałem `js/behaviors/land/mech/workshop/optics.js` i jego wywołanie przez `createWorkshopSim.rebuild()`.
 
 130. **Przebudowa Warsztatu zachowuje referencje do usuniętych źródeł i fotodiod.** `build(parts)` zastępuje listę `ops`, ale nie usuwa z map `on` i `read` wpisów dla części, których nie ma już w `parts`. Klucze map są obiektami źródła albo części fotodiody, więc zachowują silne referencje do usuniętych modeli. Powtarzane dodawanie i usuwanie optyki może kumulować te obiekty w pamięci, dopóki symulacja nie zostanie całkowicie wyczyszczona. **Zapobieganie:** podczas `build()` usuwać z map klucze, które nie odpowiadają bieżącym źródłom/fotodiodom; w cyklu testowym wielu przebudów sprawdzać, czy rozmiar map wraca do liczby aktualnych części.
+
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd sterowania krańcówkami w Warsztacie (2026-12-10)
+
+Prześledziłem `js/behaviors/land/mech/workshop/machine.js` od detekcji końca skoku do reakcji obwodu oraz sprawdziłem, że `workshop/electric.js` dopuszcza silnik podłączony bezpośrednio do źródła (rozruch DOL).
+
+131. **Krańcówka nie zatrzymuje trwale silnika DOL podłączonego bez stycznika.** Po przekroczeniu zakresu części przesuwnej `machine.js` cofa napęd o krok i zeruje prędkość, a następnie wywołuje `ELC.trip()`. Ta metoda rozłącza cewki styczników i zatrzymuje falowniki, ale nie odłącza źródła zasilającego silnik bezpośrednio. W kolejnym kroku `electric.js` ponownie zgłasza zasilanie DOL, a `machine.js` znów nadaje silnikowi moment; część może napierać na ogranicznik, mimo komunikatu o zatrzymaniu. **Zapobieganie:** zapamiętać zadziałanie krańcówki jako blokadę momentu, którą można skasować dopiero po zmianie kierunku/odjechaniu od ogranicznika, albo wymagać stycznika/falownika dla silników napędzających części z ograniczonym skokiem; nie opierać zabezpieczenia wyłącznie na `trip()`, jeśli źródła DOL pozostają aktywne.
 
 Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
