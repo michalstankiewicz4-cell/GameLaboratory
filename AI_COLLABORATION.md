@@ -4135,3 +4135,14 @@ Sprawdziłem adapter konsoli `editor/js/ui/api-console.js`, jego dokumentację o
 
 
 Analiza statyczna; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd wieloznacznych pól reguł gry (2026-12-10)
+
+W dalszej kontroli porównałem wybór typu wyzwalacza, warunku i skutku z formatem reguł oraz z zakresem kontroli Lekarza sceny.
+
+272. **Reguła z kilkoma typami w jednym obiekcie zostaje po cichu zmieniona przez normalizator.** Funkcja `kindOf()` wybiera pierwsze rozpoznane pole w ustalonej kolejności, a `cleanTest()` i `cleanEffect()` pomijają pozostałe. Przykładowo `when: { start: true, time: 30 }` staje się wyzwalaczem `start`, a `then: [{ win: "A", lose: "B" }]` — skutkiem `win`. Dane wyglądają na zaakceptowane, ale nie realizują całej intencji autora; Lekarz sceny nie zgłasza utraconych pól. **Zapobieganie:** przed normalizacją wymagać dokładnie jednego rozpoznanego typu na obiekt wyzwalacza/warunku/skutku; wieloznaczne obiekty odrzucać lub zgłaszać w Lekarzu z nazwą reguły i indeksami pól. Dodać sprawdzenia dla pojedynczych prawidłowych typów oraz dwóch i większej liczby typów w każdym z trzech miejsc. [Wybór pierwszego pasującego pola](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/rules.js#L17-L18) · [Normalizacja wyzwalaczy, warunków i skutków bez wykrywania dodatkowych pól](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/rules.js#L20-L72)
+
+
+Analiza statyczna; nie uruchamiałem scen ani testów i nie zmieniałem kodu aplikacji.
