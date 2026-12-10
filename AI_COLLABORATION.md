@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 132 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 133 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -2930,3 +2930,12 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/models/mech/workshop/catalog.js` dla części napędu, elementów przesuwnych, urządzeń elektrycznych, hydrauliki i optyki: zakresy parametrów, budowę modeli, role, przyłącza i dane przekazywane do symulacji. W sprawdzonym katalogu nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd walidacji połączeń zapisanej maszyny (2026-12-10)
+
+Przejrzałem `cleanMachine()` i odtwarzanie połączeń w `js/models/mech/workshop/parts.js` wraz z ich użyciem w modelu sceny i zachowaniu napędu.
+
+133. **Walidator dopuszcza nieznane rodzaje połączeń i nieistniejące porty.** `cleanMachine()` sprawdza numery części oraz to, że nazwa portu w `up/dn` jest tekstem, ale nie sprawdza listy dozwolonych `kind`, zgodności rodzaju z końcami połączenia ani istnienia danego portu w katalogu części. Wąż z portem o nieistniejącej nazwie przechodzi walidację, a późniejsze `portWorld()` próbuje odczytać z niego współrzędne i rzuca wyjątek przy budowie. Nieznany `kind) mechaniczny może natomiast trafić do grafu napędu i zostać zinterpretowany domyślnie jako wał/sprzęgło, zamiast zostać odrzucony. **Zapobieganie:** przed budową sprawdzać allowlistę rodzajów połączeń, dozwolone pary ról, porty właściwe dla części i kierunek `up/dn`; odrzucić cały zapis z opisem indeksu i błędnego pola, zanim stan maszyny zostanie zmieniony.
+
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
