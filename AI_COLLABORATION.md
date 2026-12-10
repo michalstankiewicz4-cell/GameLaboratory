@@ -3271,3 +3271,12 @@ W `js/scripts/runtime.js` sprawdziłem kontrolę rodzaju skryptu względem obiek
 166. **Odziedziczony klucz przechodzi kontrolę jako rzekomy skrypt.** `SCRIPTS` jest zwykłym obiektem, a `attachScripts()` pobiera `SCRIPTS[d.script]` i sprawdza jedynie prawdziwość wyniku. Wpis `script: "constructor"` zwraca odziedziczoną funkcję konstruktora, więc zamiast czytelnego „unknown script” dochodzi do `def.create is not a function`; `toString` i `__proto__` mają podobne ryzyko. **Zapobieganie:** wymagać `Object.hasOwn(SCRIPTS, d.script)` przed pobraniem definicji albo użyć `Map`/obiektu bez prototypu; odrzucać zły wpis z jego ID przed rozpoczęciem tworzenia skryptów.
 
 Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd integracji dźwięku ruchu z fizyką śmieciarki (2026-12-10)
+
+Prześledziłem `work-sound` w `js/models/road/trucks/garbage/data.js`, jego użycie w `js/scripts/sound-motion.js` oraz kanały ustawiane przez `sync()` w `js/behaviors/land/tipper.js`.
+
+167. **Fizyka wyłącza sterowanie „Wywrót”, ale skrypt dźwięku nadal czyta nieaktualne kanały.** Zachowanie wyłącza skrypt sekwencji `work`, lecz pozostawia aktywny `work-sound`, który reaguje na `work` i `tip`. W trybie fizyki `sync()` aktualizuje tylko `speed`, `brake`, `lights` i `busy`; nie ustawia ani aktywnego celu `work`, ani położenia `tip` z `hyd.tip`. Zdarzenia `work-open/close/opened/shut` nie odzwierciedlają więc ruchu siłownika w zachowaniu fizycznym (mogą pozostać na wartości z wcześniejszego trybu). **Zapobieganie:** w synchronizacji fizyki przekazywać do kanałów wartości wyliczone z `hyd` i stanu sterowania albo wyłączyć `work-sound` i emitować równoważne zdarzenia z zachowania; dodać sprawdzenie przełączenia animacja → fizyka podczas ruchu i startu ruchu wyłącznie w trybie fizyki.
+
+Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
