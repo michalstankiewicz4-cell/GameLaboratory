@@ -3163,3 +3163,12 @@ Sprawdziłem `tools/doctor/sources/junkyard.js`, jego rejestr `js/models/junkyar
 154. **Błąd ładowania jednego modelu złomowiska blokuje cały Doktor modeli.** `junkyard.js` wykonuje `await Promise.all(MODELS.map(m => m.load()))` podczas importu modułu. Jeśli import dowolnego modelu odrzuci obietnicę, moduł nie eksportuje `models`; ponieważ `page.js` importuje go statycznie razem z pozostałymi źródłami, przeglądarka nie tworzy nawet listy Doktora. `examineSafe()` nie przechwytuje tego błędu, bo wywoływane jest dopiero po imporcie i per-model. **Zapobieganie:** przenieść ładowanie do odizolowanych funkcji budowania poszczególnych modeli albo zwracać rekord błędu dla tylko tego ID; źródła powinny się importować nawet przy awarii pojedynczego modułu, a runner ma raportować model jako nieudany i kontynuować pozostałe.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd geometrii Doktora modeli — próbkowanie przecięć (2026-12-10)
+
+W `tools/doctor/modeldoctor.js` sprawdziłem kontrole `hidden` i `clash`.
+
+155. **Próbkowanie samych wierzchołków może przeoczyć przecięcie albo błędnie uznać część za schowaną.** `hidden` sprawdza najwyżej około 16 wierzchołków obiektu wewnętrznego, a `clash` próbuje co najwyżej około 48 wierzchołków elementu; żaden test nie bada środka trójkąta. Przy dużej, rzadkiej lub cienkiej siatce przecięcie może wystąpić między próbkami i nie zostać zgłoszone. W `hidden` próbki mogą też leżeć wewnątrz obrysu, choć niesprawdzony wierzchołek lub fragment ściany wystaje na zewnątrz, dając fałszywy wynik „całkowicie wewnątrz”. **Zapobieganie:** próbkować także środki i punkty na krawędziach trójkątów z gęstością zależną od rozmiaru/przekątnej, a w krytycznych przypadkach użyć przecięć powierzchni lub adaptacyjnego podziału; dodać stanowiska z cienką ścianą i przecięciem pomiędzy próbkowanymi wierzchołkami oraz z wystającą częścią siatki wklęsłej.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
