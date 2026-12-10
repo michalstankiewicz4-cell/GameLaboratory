@@ -3779,3 +3779,12 @@ Porównałem pięć modeli — zgniatarkę do puszek, prasę do metalu, piec pap
 ## Przegląd modeli świata i pojazdu złomowiska (2026-12-10)
 
 Przejrzałem modele przeładowarki z chwytakiem i jej elementów ruchomych, punktu skupu z wagą, ogrodzenia z bramą oraz platformy z rampą i masztami oświetleniowymi. Porównałem wymiary, układy współrzędnych i punkty pracy z zachowaniem chwytaka, jazdą oraz koliderami deklarowanymi przez modele. Nie potwierdziłem nowego błędu w tym zakresie. To przegląd statyczny; nie uruchamiałem sceny ani fizyki.
+
+
+## Przegląd wspólnych narzędzi geometrii i materiałów JunkKit (2026-12-10)
+
+Przejrzałem wspólne generatory geometrii, łączenie siatek, deklaracje materiałów, generatory proceduralnych tekstur oraz rejestr JunkKit. Znalazłem jeden błąd konfiguracji:
+
+228. **Dwa materiały wskazują na nieistniejące generatory tekstur, a aplikacja pomija to bez ostrzeżenia.** `steelDark` w `materials.js` deklaruje `tex: 'scratched'`, a `cardboardEdge` — `tex: 'corrugated'`; w `textures.js` nie ma ani `RECIPES.scratched`, ani `RECIPES.corrugated`. `applyTextures()` pobiera generator pod wskazaną nazwą i po prostu nic nie robi, gdy go nie znajdzie. `steelDark` jest używany m.in. na częściach przeładowarki i maszyn, więc jego model nie dostaje deklarowanej mapy rys; `cardboardEdge` jest obecnie osieroconą deklaracją, ale zacznie mieć ten sam problem, gdy zostanie użyty. **Zapobieganie:** doktor materiałów powinien porównywać wszystkie niepuste wartości `DEFS[*].tex` z kluczami `RECIPES` i zgłaszać brak jako błąd; `applyTextures()` powinno też emitować czytelne ostrzeżenie dla brakującego generatora, zamiast cicho pomijać. [Deklaracje `steelDark` i `cardboardEdge`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/materials.js#L15-L25) · [Ciche pominięcie brakującego generatora](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/textures.js#L353-L358)
+
+Nie potwierdziłem kolejnego błędu w sprawdzonych funkcjach geometrii, przekształceniach i łączeniu siatek. Przegląd statyczny; nie uruchamiałem modeli ani testów.
