@@ -2505,3 +2505,10 @@ Przeczytałem dokumentację JunkKit i przejrzałem wyliczanie półwymiarów ora
    - Pliki: [properties.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/properties.js), [pot.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/items/pot.js), [shapes.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/shapes.js), [junk-items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/junk-items.js), [items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/items.js)
 
 To przegląd helperów fizycznych i metadanych garnka, nie całego JunkKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd LifeKit — edytor stworów i chód nóg (2026-12-10)
+
+Przeczytałem dokumentację LifeKit oraz przejrzałem wspólny rdzeń `lifekit.js`, oczyszczanie i budowanie projektu stworzenia w `design.js` oraz ruch w `move/legs.js`. Sprawdziłem w szczególności własność geometrii, materiałów i tekstur, odłączanie budowanej grupy, ograniczanie parametrów projektu oraz podstawowe obliczenia chodu i IK. W tym zakresie nie potwierdziłem nowego błędu statycznego. Jest to przegląd wymienionych ścieżek wspólnego LifeKit, a nie ponowny audyt modeli człowieka ani wszystkich stworzeń.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
