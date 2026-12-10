@@ -3561,3 +3561,12 @@ Prześledziłem skrót wyniku wpisu dziennika w `brief()` i porównanie wyniku w
 202. **Odtwarzanie paczki nie porównuje kodów błędów jej komend.** `brief()` rozpoznaje listę tylko wtedy, gdy sam wynik jest tablicą albo ma pole `results`. Wynik `batch()` ma pole `results`, ale pojedyncze wywołanie `run()` zapisuje skrót przez `brief(result)` i w ten sposób wyciąga wyłącznie `ok` wrappera. Jeśli część komend paczki zawiedzie, kody i pozycje błędów nie trafiają do dziennika; odtwarzanie porównuje więc jedynie ogólne `ok` i hash sceny. Inny błąd wewnątrz paczki może zostać uznany za zgodny, jeśli końcowy stan sceny jest ten sam. **Zapobieganie:** normalizować wyniki komend/paczek do jednego płaskiego formatu, zapisując kod i indeks każdego nieudanego polecenia z `results`; przy replay porównywać ten sam zestaw kodów oraz stan po każdym kroku. Sprawdzić paczkę z dwoma błędami o różnych kodach i paczkę, w której pierwsza komenda zmienia scenę, a kolejna zawodzi. [Skrót wyniku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L475) · [porównanie replay](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L514)
 
 Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
+
+## Ponowna kontrola Kitcheck i generatora OSM (2026-12-10)
+
+Wróciłem do dwóch uwag z sekcji „Przegląd Kitcheck i importu danych OSM (2026-12-02)” i sprawdziłem aktualne pliki źródłowe. Obie usterki zostały naprawione:
+
+- **Dawny punkt 1 (zakres Kitcheck) — naprawiony.** `tools/kitcheck.js` buduje domyślną listę z `GameLabCatalog.labs`, filtrując strony `labs/`; `tools/kitcheck.html` ładuje katalog przed modułem Kitcheck. Wynik nie przejdzie też, gdy katalog nie dostarczy żadnych stron. [lista stron](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/kitcheck.js#L9) · [kolejność ładowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/kitcheck.html#L25)
+- **Dawny punkt 2 (otwory budynków OSM) — naprawiony.** `tools/city-osm.mjs` ma teraz `inMain()`, która wymaga położenia wewnątrz zewnętrznego pierścienia i poza każdym otworem kształtu. [kontrola przynależności części](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/city-osm.mjs#L80)
+
+To kontrola źródeł; nie uruchamiałem Kitcheck ani generatora OSM i nie zmieniałem kodu. Nie liczę tych napraw jako nowych błędów.
