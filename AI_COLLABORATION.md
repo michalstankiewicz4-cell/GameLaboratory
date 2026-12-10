@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 193 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 194 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3503,5 +3503,13 @@ Prześledziłem `normalizeRules()`, kontrolę `checkRules()` i wykonanie `create
 192. **Odziedziczona nazwa może przejść jako zmienna gry i wywrócić HUD reguł.** `NAME` dopuszcza nazwy takie jak `constructor` i `toString`, a `normalizeRules()` sprawdza istnienie zmiennych przez `x in vars`. Ponieważ `vars` jest zwykłym obiektem, dziedziczone klucze przechodzą mimo braku własnej wartości; ten sam test w `checkRules()` nie zgłosi problemu. Dla `hud: ['constructor']` normalizator zachowa wpis, a `hudText()` pobierze odziedziczoną funkcję zamiast liczby i wywołanie `toFixed()` rzuci wyjątek. **Zapobieganie:** używać `Object.hasOwn(vars, name)` przy sprawdzaniu zmiennych HUD-u i warunków oraz odrzucać nazwy z listy kluczy prototypowych; najlepiej tworzyć mapy zmiennych przez `Object.create(null)`. Dodać sprawdzenia dla `constructor`, `toString`, poprawnej własnej zmiennej i normalnego HUD-u.
 
 193. **Tablicowy czas jest akceptowany jako wyzwalacz, ale nigdy się nie uruchamia.** Wspólne `cleanTest()` przyjmuje dla pola `time` zarówno liczbę, jak i dwuelementową tablicę. `normalizeRules()` używa tej samej funkcji dla warunku `if` i wyzwalacza `when`, choć tablica jest opisana tylko jako zakres warunku. W `createRuleRun.frame()` reguła czasowa uruchamia się wyłącznie, gdy `when.time` nie jest tablicą; taki wyzwalacz przechodzi normalizację bez błędu, ale pozostaje martwy, a `checkRules()` go nie wykrywa. **Zapobieganie:** rozdzielić walidację czasu wyzwalacza i warunku — `when.time` przyjmować tylko jako skończoną liczbę, `if.time` jako liczbę lub poprawny zakres; ewentualnie jawnie zaimplementować semantykę zakresu wyzwalacza. Dodać kontrolę lekarza i sprawdzenia dla liczbowego wyzwalacza oraz tablicowej wartości w obu miejscach.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd zerowego progu wyzwalacza czasu (2026-12-10)
+
+Porównałem pole edytora `time` w `editor/js/ui/rules-panel.js`, jego walidację w `normalizeRules()` oraz przekroczenie progu w `createRuleRun.frame()` w `js/scene/rules.js`.
+
+194. **Wyzwalacz `time: 0` jest poprawnie przyjmowany, ale nigdy się nie uruchamia.** Pole edytora nie ustawia dodatniego minimum, a `cleanTest()` przyjmuje każdą skończoną liczbę, w tym zero. Wykonanie wymaga jednak `t0 < w.time && time >= w.time`; przy czasie równym 0 pierwsza część jest fałszywa już w pierwszej klatce, a potem próg jest przeszły, więc wyzwalacz pozostaje martwy. **Zapobieganie:** albo odrzucać próg równy zero i kierować do `start`, albo potraktować zero jako warunek uruchamiany przy starcie reguł; lekarz powinien zgłaszać niedziałający próg. Dodać sprawdzenie dla `time: 0`, dodatniego progu i wyzwalacza `start`.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
