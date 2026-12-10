@@ -4075,3 +4075,13 @@ Prześledziłem zapis znacznika `live` w dzienniku oraz filtrowanie komend LIVE 
 
 
 Analiza statyczna; nie uruchamiałem repro ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd typów liczbowych w API sceny (2026-12-10)
+
+Porównałem walidatory `vec3()` i `num()` w `js/scene/api.js` z kontraktem poleceń, które opisują pozycje, kąty, skalę i zasięgi jako liczby.
+
+264. **Walidatory API sceny po cichu zamieniają błędne typy na liczby.** `vec3()` sprawdza `Number.isFinite(+x)`, a `num()` — `Number.isFinite(+v)`, więc akceptują nie tylko liczby, lecz także wartości po koercji: `null` i pusty tekst stają się `0`, `true` staje się `1`, a tekst `"12"` — `12`. Przykładowe `pos: [null, "", true]` przejdzie walidację jako `[0, 0, 1]`; `scale: true` zostanie przyjęte jako skala 1. Agent dostaje sukces i może zmienić scenę inaczej, niż wynikało z przekazanego typu albo wadliwego JSON-u, zamiast otrzymać błąd `bad-type`. **Zapobieganie:** wymagać `typeof x === 'number' && Number.isFinite(x)` dla każdego elementu wektora i skalaru; jeśli tekstowe liczby mają być wspierane celowo, udokumentować i normalizować je osobną, jawną ścieżką. Dodać przypadki `null`, `""`, `true`, `"12"`, `NaN`/nieskończoność oraz poprawną liczbę dla `pos`, `rot`, `scale`, `soundRange` i `orbit.period`. [Walidatory przez koercję](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L108-L111) · [Pola pozycji, obrotu i skali](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L121-L123) · [Zasięg dźwięku i okres orbity](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L162-L169)
+
+
+Analiza statyczna; nie uruchamiałem poleceń ani testów i nie zmieniałem kodu aplikacji.
