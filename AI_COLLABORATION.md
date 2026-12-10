@@ -3226,3 +3226,12 @@ Porównałem obsługę błędów strony w `scene()` z głównym przebiegiem `too
 161. **Tryb sceny ignoruje błędy `console.error`.** Główny runner zapisuje zarówno `pageerror`, jak i komunikaty konsoli typu `error` do listy niepowodzeń. Ścieżka `--scene` nasłuchuje tylko `pageerror`; błąd złapany i zalogowany przez stronę albo `LabScene.prepare()` nie zmieni kodu wyjścia, a raport może zakończyć się komunikatem `clean`. **Zapobieganie:** w trybie sceny zbierać komunikaty konsoli tak samo jak w głównym przebiegu, prezentować je i kończyć kodem błędu; jeśli pewne błędy konsoli są oczekiwane, dopuszczać je jawnie według rodzaju i źródła.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd kontraktu skryptu `chassis` (2026-12-10)
+
+Porównałem opis konfiguracji w `js/scripts/chassis.js` z kontekstem tworzenia skryptów w `js/scripts/runtime.js` i faktycznym użyciem w `js/models/road/trucks/garbage/data.js`.
+
+162. **Opis konfiguracji `chassis` wskazuje nieużywane pole `cfg.wheels`.** Komentarz skryptu podaje `wheels: 'koło'` jako nazwę grupy w `cfg`, ale `create()` buduje zestaw kół z `ctx.wheels` i w ogóle nie odczytuje `cfg.wheels`. Lista kół przychodzi z opcji przekazanej do `attachScripts()`; obecna konfiguracja śmieciarki działa, bo jej builder podaje `wheels` w kontekście. AI lub autor następnego modelu może jednak postąpić zgodnie z kontraktem komentarza i utworzyć skrypt bez wymaganych kół, co kończy się błędem albo pustym zestawem w `makeRig()`. **Zapobieganie:** ujednolicić kontrakt: albo rozwiązywać grupę z `cfg.wheels`, albo usunąć to pole z konfiguracji skryptu i jasno wymagać `wheels` w kontekście; przy tworzeniu walidować, że lista zawiera oczekiwane koła.
+
+Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
