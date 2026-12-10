@@ -4233,3 +4233,12 @@ Analiza statyczna; nie uruchamiałem CI ani testów i nie zmieniałem kodu aplik
 
 
 Analiza statyczna; nie wysyłałem żądań do serwera ani nie uruchamiałem narzędzi i testów.
+
+
+
+## Przegląd semantyki ścieżek ładowanych przez strony (2026-12-10)
+
+284. **Kontrola ścieżek może przepuścić błędny, względem strony, adres zasobu.** `exists(base, u)` sprawdza kolejno ścieżkę względem katalogu pliku i względem `ROOT`. Ten fallback jest użyteczny dla wzmianek w dokumentacji, lecz `LOAD` używa tej samej funkcji dla `script src`, arkuszy, importów i `url()`. Przykładowo w `labs/x.html` odwołanie `src="js/module.js"` szuka w przeglądarce `labs/js/module.js`; jeśli takiego pliku nie ma, ale istnieje `js/module.js` w katalogu repozytorium, Doktor uzna je za poprawne. Strona może więc dostać PASS mimo błędnej ścieżki ładowania. **Zapobieganie:** rozdzielić rozwiązywanie adresów ładowania i wzmianek: zasoby strony sprawdzać według bazowego URL-a dokumentu (z uwzględnieniem jawnego `<base>` i ścieżek absolutnych), a fallback do `ROOT` zostawić dla linków dokumentacji/komentarzy, które mają semantykę repozytorium. Dodać złą próbkę HTML w podkatalogu z istniejącym plikiem pod tym samym względnym adresem wyłącznie w root; ścieżka powinna zostać zgłoszona jako błędna. [Wspólna funkcja sprawdza base, a potem ROOT](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/paths.mjs#L30-L34) · [Wynik używany do walidacji ładowanych ścieżek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/paths.mjs#L43-L46)
+
+
+Analiza statyczna; nie uruchamiałem skryptów CI ani testów i nie zmieniałem kodu aplikacji.
