@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 178 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 179 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3384,5 +3384,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Wróciłem do `js/render/effects/scan.js` i sprawdziłem współdzielenie geometrii fal oraz jej sprzątanie przez `createSwarmEffects()` / `EffectKit.drop()`.
 
 178. **`ScanWaves.clear()` zwalnia materiały fal, ale nie wspólną geometrię sfery.** Konstruktor tworzy jedną `SphereGeometry` dla całej instancji; każda fala używa jej przez `mesh`. Przy wygasaniu i w `clear()` kod odłącza mesh oraz wywołuje `mesh.material.dispose()`, lecz nie zwalnia `this.geo`. `EffectKit.drop()` wywołuje `scans.clear()` przed przejściem po `root`, więc po odłączeniu fal ogólny cleanup nie znajdzie już geometrii. Po przebudowie lub usunięciu zestawu skanów może pozostać zaalokowany zasób GPU. **Zapobieganie:** dodać `ScanWaves.dispose()` usuwające aktywne fale i zwalniające wspólną geometrię, wywołać je przy końcu życia instancji; zwykłe `clear()` może pozostawiać geometrię do ponownego użycia. Dodać kontrolę skan → clear/dispose → ponowne utworzenie.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd tekstur wiązek laserowych i przebijaczy (2026-12-10)
+
+Sprawdziłem `makeBeams()` w `js/render/effects/beams.js` i sposób sprzątania obiektów roju w `js/render/effects/effects.js`.
+
+179. **Tekstury wiązek i trafień nie są zwalniane przy usuwaniu EffectKit.** Każde `makeBeams()` tworzy własną teksturę pasma przez `linearTexture()` i teksturę poświaty trafienia przez `radialTexture()`. `createSwarmEffects()` wywołuje je osobno dla laserów i przebijaczy, a `EffectKit.drop()` zwalnia geometrie i materiały pozostałych obiektów, lecz nie ich tekstury. Po przebudowie lub usunięciu zestawu materiały przestają być używane, ale cztery tekstury nadal nie dostają `dispose()`; powtarzane przebudowy mogą kumulować zasoby GPU. **Zapobieganie:** zwracać jawny `dispose()` z `makeBeams()` (obejmujący materiały oraz tekstury utworzone przez ten zestaw) i wywoływać go z właściciela przed odłączeniem referencji; jeśli tekstury mają być współdzielone, przechowywać je w cache z kontrolowanym cyklem życia. Dodać sprawdzenie powtarzanych `set/clear/dispose`.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
