@@ -2916,3 +2916,10 @@ Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałe
 Przejrzałem dalszą część `docs/labs/mechanics.md` oraz `js/labs/mechanics/workshop/workshop.js`: wczytywanie i zapis lokalny/nazwany, przykłady, edycję i ponowne dopasowanie połączeń, usuwanie części, obsługę przycisków oraz anulowanie gestów. Przypadki krańcówki przy napędzie DOL i sprzątania tymczasowej części są zapisane w punktach 131–132. W pozostałym zakresie tego przepływu UI nie potwierdziłem kolejnego odrębnego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd geometrii kabli i węży Warsztatu (2026-12-10)
+
+Przejrzałem `js/models/mech/workshop/links.js`: dobór specyfikacji kabla, wyznaczanie przyłączy w świecie, układanie kabli i węży, dopasowanie dyszy do wiadra oraz wspólne odtworzenie przewodów maszyny. W sprawdzonym zakresie nie potwierdziłem kolejnego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
