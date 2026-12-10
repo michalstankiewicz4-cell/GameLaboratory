@@ -3244,3 +3244,12 @@ W `js/scripts/beacon.js` sprawdziłem obsługę skonfigurowanego okresu migania.
 163. **Okres migania równy zero zatruwa intensywność materiału wartością `NaN`.** `T = cfg.period ?? 0.7` dopuszcza jawne `period: 0`; każda aktualizacja oblicza `t = (t + dt) % T`, co daje `NaN`. Gdy kanał ostrzegawczy jest włączony, `sin(t/T * 2π)` ustawia `emissiveIntensity` na `NaN`, a kolejne klatki nie odzyskują poprawnej fazy. Obecna śmieciarka korzysta z domyślnego okresu, więc to błąd odporności API dla przyszłych konfiguracji. **Zapobieganie:** wymagać skończonego okresu większego od zera przy tworzeniu skryptu albo podstawić bezpieczną wartość z ostrzeżeniem; sprawdzać, czy intensywność pozostaje skończona dla aktywnego kanału.
 
 Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd skryptu `sequence` — walidacja prędkości kroków (2026-12-10)
+
+W `js/scripts/sequence.js` sprawdziłem zachowanie dla błędnych prędkości w `cfg.steps`.
+
+164. **Zerowa lub ujemna prędkość może zablokować sekwencję albo odsunąć ją od celu.** Dla włączonego wyzwalacza `update()` wybiera pierwszy kanał poniżej końca i od razu wraca po jego obsłużeniu. Jeśli `up = 0`, żaden postęp nie następuje i kolejne kroki nigdy nie ruszą; przy ujemnym `up` kanał porusza się w złą stronę. Analogicznie ujemne `down` zwiększa kanał podczas zamykania. Obecna sekwencja śmieciarki podaje dodatnie prędkości, ale API nie odrzuca błędnej konfiguracji. **Zapobieganie:** przed rejestracją wymagać dla każdego kroku skończonego celu i dodatnich, skończonych prędkości otwierania/zamykania; niepoprawne kroki odrzucać z nazwą ID zamiast pozostawiać pętlę w stanie pozornie działającym.
+
+Przegląd statyczny; nie uruchamiałem skryptów ani testów i nie zmieniałem kodu aplikacji.
