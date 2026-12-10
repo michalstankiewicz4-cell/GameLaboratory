@@ -2909,3 +2909,10 @@ Przejrzałem obsługę trybu wstawiania w `js/labs/mechanics/workshop/workshop.j
 132. **Niedokończone wstawianie nie jest poprawnie sprzątane.** Obsługa Esc i ponowne kliknięcie „Wstaw na stół” tylko odłączają tymczasowy `place.pivot` od grupy, bez użycia dostępnego `disposeObject()`, więc geometrie, materiały i tekstury części nie są jawnie zwalniane. Z kolei `clear()` nie usuwa ani nie zeruje `place`: po kliknięciu „Wyczyść stół” lub wczytaniu przykładu nadal obowiązuje stary tryb wstawiania, a kolejne kliknięcie może dodać usuniętą część do pustego albo nowo zbudowanego stołu. **Zapobieganie:** zrobić jedną funkcję anulowania/zwalniania części tymczasowej i wywoływać ją przy Esc, ponownym wstawianiu, czyszczeniu stołu oraz wczytywaniu przykładu; dopiero potem ustawiać stan interakcji na spoczynkowy.
 
 Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd UI Warsztatu — zapis, edycja i gesty (2026-12-10)
+
+Przejrzałem dalszą część `docs/labs/mechanics.md` oraz `js/labs/mechanics/workshop/workshop.js`: wczytywanie i zapis lokalny/nazwany, przykłady, edycję i ponowne dopasowanie połączeń, usuwanie części, obsługę przycisków oraz anulowanie gestów. Przypadki krańcówki przy napędzie DOL i sprzątania tymczasowej części są zapisane w punktach 131–132. W pozostałym zakresie tego przepływu UI nie potwierdziłem kolejnego odrębnego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
