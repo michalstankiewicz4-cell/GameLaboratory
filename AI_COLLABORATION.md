@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 147 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 148 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3100,3 +3100,12 @@ Przejrzałem `load()` w `js/scene/rules.js` oraz przekazanie `S.rules` przez `no
 147. **Niepoprawna kolejka opóźnionych skutków może przerwać wczytywanie.** `normalizeSave()` przepuszcza obiekt `rules` bez walidacji jego pól. `createRuleRun.load()` zakłada, że `d.queue` jest tablicą, a każdy jej element ma `rule`; wartość `queue: {}` kończy się błędem `.map is not a function`, a element `null` — błędem odczytu `q.rule`. Podobnie `fired`/`off` są traktowane jak tablice. Błąd zatrzyma `restore()` już po rozpoczęciu wczytywania. **Zapobieganie:** walidować snapshot reguł przy normalizacji: tablice nazw, obiekt zegarów oraz tablicę zadań o znanym `rule`, całkowitym indeksie kroku i skończonym nieujemnym czasie oczekiwania; niepoprawne zadania pominąć z ostrzeżeniem.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Ponowny przegląd Doktora jakości — uruchamianie i awarie (2026-12-10)
+
+Przeczytałem `docs/tools/quality.md` i przejrzałem `tools/quality/static.mjs`, `browser.mjs`, `history.mjs` oraz `tools/quality.mjs`. Punkt 56 o fałszywie ujemnym wyniku reguły `input/gesture-cancel` nadal występuje w aktualnym `static.mjs`: skan znajduje pierwsze `pointerdown` i uznaje dowolne `pointercancel`/`onGestureEnd()` w całym pliku za zabezpieczenie tego gestu. W próbkach nadal nie ma scenariusza z jednym zabezpieczonym i drugim wadliwym gestem; punkt 56 pozostaje do rozwiązania.
+
+148. **Nieoczekiwany wyjątek uruchomienia kontroli przeglądarkowej może przerwać Doktora bez raportu.** `runBrowser()` wywołuje `serve()` i `chromium.launch()` poza obsługą błędów; również `runAll()`/`one()` nie przechwytują wyjątków całej puli. Jeśli Chromium jest zainstalowany, ale nie może wystartować, albo wyjątek Playwright wystąpi poza lokalnym `page.goto()` (np. tworzenie kontekstu), odrzucenie propaguje się do najwyższego poziomu `tools/quality.mjs`. Narzędzie kończy się wtedy śladem błędu zamiast zapisać raport z kodem 2 i posprzątać serwer/przeglądarkę. **Zapobieganie:** objąć inicjalizację przeglądarki i pulę zadań obsługą błędów; gwarantować zamknięcie kontekstów, Chromium i serwera przez `finally`; awarię środowiska lub pojedynczej strony zapisać jako `incomplete`, zachowując wyniki pozostałych stron i raport.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
