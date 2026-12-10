@@ -2633,3 +2633,9 @@ Przejrzałem obliczenia wspólne w `js/behaviors/land/mech/fluid.js`, hydraulicz
 116. **Przebudowy przedmiotów FluidKit pozostawiają tekstury i materiały instancji.** Modele węży, zaworów, zbiorników, przyrządów i przenośnika tworzą własne tekstury Canvas oraz materiały, m.in. dla oznaczeń, tarcz, przezroczystych części i powierzchni. Po zmianie parametrów `buildItem()` usuwa geometrię, ale nie wywołuje disposerów materiałów ani tekstur. Powtarzane przebudowy mogą kumulować zasoby GPU. **Zapobieganie:** wprowadzić disposer przypisany do instancji modelu albo rejestr zasobów tworzonych przez model i wywoływać go przy wymianie przedmiotu; zachować współdzielone zasoby `fluidMaterials()` i inne cache’e. To ta sama klasa problemu co w punktach 111 i 113, potwierdzona w osobnej rodzinie modeli.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
+
+## Przegląd MechKit — graf napędu i dynamika transmisji (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/drive.js`: relacje kinematyczne połączeń, przejście grafu, wykrywanie zakleszczeń, redukcję bezwładności, model momentu silnika i hamowania oraz propagację prędkości i momentów. W tym statycznym zakresie nie potwierdziłem nowego błędu wymagającego wpisu. Nie jest to pełna walidacja wszystkich konfiguracji mechanicznych ani sprawdzenie zachowania uruchomionego laboratorium.
+
+Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
