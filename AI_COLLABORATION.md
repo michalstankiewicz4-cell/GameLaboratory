@@ -2803,3 +2803,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/behaviors/land/mech/circuit.js`: grupowanie zacisków przez union-find, przewody i styki, źródła fazorowe, wykrywanie konfliktu fazorów oraz napięcia odbiorników dwu- i trójfazowych. W samym sprawdzonym module nie potwierdziłem nowego błędu statycznego; kontrola nie obejmowała wszystkich konfiguracji obwodów ani uruchomienia integracji z urządzeniami.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd modelu baterii i jego użycia (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/battery.js` oraz użycie modelu w stanowisku zatrzasku `js/labs/mechanics/trigger.js`: krzywe napięcia, spadek na rezystancji wewnętrznej, całkowanie SoC, próg odcięcia, przekaźnik i obciążenie cewki. Katalog poprawnie uzależnia źródło obwodu od flagi odcięcia baterii. Rozbieżność prognozy czasu pracy z modelem Peukerta jest już opisana w punkcie 115 i nie powielałem jej. W pozostałym sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
