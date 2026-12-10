@@ -3662,3 +3662,8 @@ Przejrzałem `js/behaviors/space/orbit.js`, `thrust.js`, `gases.js`, `liquids.js
 ## Przegląd zachowań lotniczych, wodnych i jądrowych (2026-12-10)
 
 Przejrzałem `js/behaviors/air/flight.js`, `water/craft.js`, `water/ship.js` oraz `nuclear/nuclides.js` i `nuclear/reaction.js`, porównując kontrakty z dokumentacją zachowań i adapterem sceny. Okręt ma błąd kroku zerowego opisany w punkcie 212, a kaskada reakcji — kolizję kluczy stanów opisaną w punkcie 213. W pozostałej części tych modułów nie potwierdziłem kolejnego błędu statycznego. Nie oceniałem poprawności naukowej zastosowanych przybliżeń i nie uruchamiałem symulacji ani testów.
+
+
+## Przegląd podstawowych zachowań lądowych (2026-12-10)
+
+Przejrzałem `js/behaviors/land/drive.js`, `lander.js`, `walk.js` i `grapple.js` oraz ich adaptery i opis kontraktów. Sprawdziłem kroki integracji, obsługę kontaktu z gruntem, zapis i odpinanie chwytaka oraz kolizje gracza. Poza zgłoszonym osobno przypadkiem kroku zerowego okrętu (#212) nie potwierdziłem nowego błędu statycznego w tym pakiecie. Nie uruchamiałem scen ani testów.
