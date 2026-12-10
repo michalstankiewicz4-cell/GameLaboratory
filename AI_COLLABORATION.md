@@ -2939,3 +2939,10 @@ Przejrzałem `cleanMachine()` i odtwarzanie połączeń w `js/models/mech/worksh
 133. **Walidator dopuszcza nieznane rodzaje połączeń i nieistniejące porty.** `cleanMachine()` sprawdza numery części oraz to, że nazwa portu w `up/dn` jest tekstem, ale nie sprawdza listy dozwolonych `kind`, zgodności rodzaju z końcami połączenia ani istnienia danego portu w katalogu części. Wąż z portem o nieistniejącej nazwie przechodzi walidację, a późniejsze `portWorld()` próbuje odczytać z niego współrzędne i rzuca wyjątek przy budowie. Nieznany `kind` mechaniczny może natomiast trafić do grafu napędu i zostać zinterpretowany domyślnie jako wał/sprzęgło, zamiast zostać odrzucony. **Zapobieganie:** przed budową sprawdzać allowlistę rodzajów połączeń, dozwolone pary ról, porty właściwe dla części i kierunek `up/dn`; odrzucić cały zapis z opisem indeksu i błędnego pola, zanim stan maszyny zostanie zmieniony.
 
 Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd prefabrykatu Warsztatu w scenie (2026-12-10)
+
+Przejrzałem `js/scene/workshop.js`: tworzenie maszyny z zapisu Warsztatu, pozycjonowanie grupy i efektów w świecie, sterowanie przyciskami/wyłącznikiem/zaworem, akcję „Uruchom”, HUD, sygnały, zapis/odtworzenie i reset. Obsługa zwalniania trzymanego przycisku zależy od przekazania zdarzenia kończącego przez kontroler sceny; ryzyko anulowania gestu w tym wspólnym przepływie jest już opisane w raporcie. W pozostałej części integracji nie potwierdziłem nowego odrębnego błędu statycznego.
+
+Nie uruchamiałem sceny ani testów; kod aplikacji nie był zmieniany.
