@@ -2982,3 +2982,10 @@ Przejrzałem `editor/js/ui/rules-panel.js`: pola reguł, warunków i skutków, l
 137. **Odwrócony przedział czasu tworzy wyzwalacz, który nigdy nie zajdzie.** Edytor pozwala wpisać zakres `time` z dwiema liczbami w dowolnej kolejności, a `normalizeRules()` zachowuje go bez sprawdzenia, czy początek jest mniejszy lub równy końcowi. `holds()` sprawdza jednocześnie `time >= początek` i `time <= koniec`, więc np. `[30, 10]` jest zawsze fałszywe; Lekarz sceny tego nie zgłasza. **Zapobieganie:** normalizować granice (albo odrzucać zakres, gdy początek > koniec) i dodać do Lekarza regułę ostrzegającą o pustym przedziale; w formularzu pokazać walidację przed zapisem.
 
 Przegląd statyczny; nie uruchamiałem edytora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd Lekarza sceny — reguły gry (2026-12-10)
+
+Po zapoznaniu się z `docs/scene/doctor.md` sprawdziłem integrację `checkRules()` z `js/scene/doctor.js`. Lekarz przekazuje kontrolę odwołań do obiektów, sygnałów, zmiennych, reguł i gotowych scen. Nie sprawdza poprawności granic przedziału czasu ani cykli reakcji `var`; te luki są opisane w punktach 135 i 137. Dokumentacja tabeli kodów Lekarza nie wymienia również ostrzeżeń o pustym przedziale/cyklu, więc należy ją uzupełnić wraz z ewentualnym wdrożeniem reguł.
+
+Nie uruchamiałem Lekarza ani testów; kod aplikacji nie był zmieniany.
