@@ -2663,3 +2663,12 @@ Sprawdziłem własność materiałów w modelu sprzęgła kłowego oraz jego pon
 119. **Przebudowa sprzęgła kłowego pozostawia sklonowany materiał gwiazdy.** `jawCoupling()` w [`js/models/mech/shafts.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/shafts.js) tworzy `polyM = M.poly.clone()` i przypisuje ten sam klon kilku siatkom gwiazdy. Tryb „Przedmioty” przebudowuje model po zmianie parametrów, lecz sprzątanie usuwa tylko geometrie; klon materiału nie jest zwalniany. Powtarzane przebudowy mogą kumulować zasoby GPU. **Zapobieganie:** zachować właściciela klonu przy instancji sprzęgła i zwolnić go w disposerze modelu; nie zwalniać bazowego, współdzielonego `M.poly`.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
+
+
+## Przegląd MechKit — geometria gwintu nakrętki (2026-12-10)
+
+Sprawdziłem modele łożysk i elementów złącznych wraz z ich użyciem w katalogu laboratorium. Oś rolek walcowych i igiełkowych jest prawidłowo ustawiana przez pomocnik `cyl()`, który obraca geometrię wzdłuż lokalnej osi +x. W modelu nakrętki znalazłem natomiast niespójność między otworem korpusu a powierzchnią gwintu.
+
+120. **Wewnętrzny gwint nakrętki jest odsunięty od ściany otworu.** W [`js/models/mech/fasteners.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/fasteners.js) `hexNut()` buduje korpus z promieniem otworu `d / 2 + 0.0004`, a osobną geometrię gwintu kończy na promieniu `d / 2 + 0.00005`. Zostaje więc promieniowa szczelina 0,35 mm między korpusem a zewnętrznym zarysem gwintu (dla wszystkich rozmiarów), przez którą gwint może wyglądać na zawieszony wewnątrz otworu zamiast połączony z nakrętką. Ten model jest używany w katalogowym połączeniu śrubowym. **Zapobieganie:** wyznaczać promień otworu korpusu z tego samego kontraktu wymiarowego co zewnętrzny zarys gwintu albo generować zintegrowaną geometrię ściany otworu i gwintu; zachować niewielki luz funkcjonalny bez pozostawiania widocznej szczeliny. Sprawdzić render dla kilku rozmiarów i faz gwintu.
+
+Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
