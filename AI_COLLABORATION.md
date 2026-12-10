@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 146 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 147 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3089,5 +3089,14 @@ Nie uruchamiałem gry ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `Tree.toJSON()/load()` w `js/gameui/tree/tree.js` oraz ich użycie w `applySave()`.
 
 146. **Pusty wpis drzewka ulepszeń przerywa odtwarzanie zapisu.** `normalizeSave()` sprowadza `ui` do obiektu, ale nie normalizuje poszczególnych wpisów `ui.trees`. Jeśli zapis zawiera np. `{"trees":{"Research":null}}`, `applySave()` przekazuje `null` do `Tree.load({ levels, owned, spent })`; destrukturyzacja argumentu rzuca wyjątek i `restore()` zatrzymuje grę. **Zapobieganie:** przed odtworzeniem przyjąć tylko obiekty o oczekiwanym kształcie dla każdego drzewka, ignorować wadliwe wpisy z ostrzeżeniem i nie rozpoczynać mutacji stanu gry, dopóki snapshot UI nie przejdzie walidacji.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd odtwarzania kolejki reguł w zapisie (2026-12-10)
+
+Przejrzałem `load()` w `js/scene/rules.js` oraz przekazanie `S.rules` przez `normalizeSave()` i `applySave()`.
+
+147. **Niepoprawna kolejka opóźnionych skutków może przerwać wczytywanie.** `normalizeSave()` przepuszcza obiekt `rules` bez walidacji jego pól. `createRuleRun.load()` zakłada, że `d.queue` jest tablicą, a każdy jej element ma `rule`; wartość `queue: {}` kończy się błędem `.map is not a function`, a element `null` — błędem odczytu `q.rule`. Podobnie `fired`/`off` są traktowane jak tablice. Błąd zatrzyma `restore()` już po rozpoczęciu wczytywania. **Zapobieganie:** walidować snapshot reguł przy normalizacji: tablice nazw, obiekt zegarów oraz tablicę zadań o znanym `rule`, całkowitym indeksie kroku i skończonym nieujemnym czasie oczekiwania; niepoprawne zadania pominąć z ostrzeżeniem.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
