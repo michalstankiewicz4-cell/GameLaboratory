@@ -4114,3 +4114,13 @@ Po analizie paczek i typów wejściowych sprawdziłem obsługę zastępowania re
 
 
 Analiza statyczna; nie uruchamiałem edytora ani gry i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd wymaganych parametrów efektów w API sceny (2026-12-10)
+
+Porównałem handler `effect` z deklaracjami `FX_KINDS.needs` i zachowaniem efektów przy brakujących pozycjach.
+
+270. **Komenda `effect` nie sprawdza wymaganych parametrów i może zgłosić sukces bez efektu.** Handler sprawdza nazwę efektu i poprawność tylko tych pól, które agent podał; nie wymaga pól wymienionych w `FX_KINDS.needs`. Przykładowo `explosion` bez `at` przechodzi jako sukces, a renderer konwertuje brakujący punkt na `[0, 0, 0]`, więc wybuch może pojawić się w początku sceny zamiast tam, gdzie oczekiwał agent. `bolt` bez `path` może zwrócić `false` z warstwy renderowania, lecz zdarzenie nie przekazuje tego wyniku do komendy, która i tak raportuje sukces. **Zapobieganie:** przed wysłaniem zdarzenia sprawdzać wymagane pola dla wybranego rodzaju (również zapisanego efektu), zwracać `missing` z nazwą brakującego pola; po stronie wykonania przekazywać status `play()` z powrotem do API zamiast go gubić. Dodać sprawdzenia brakującego `at`/`radius`, `from`/`to` i `path`, a także poprawnego wywołania. [Handler kopiuje pola tylko wtedy, gdy podano je w komendzie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L294-L303) · [Katalog deklaruje wymagane dane dla efektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/effects.js#L49-L64) · [Wybuch domyślnie tworzy punkt z brakującego `at`, a błyskawica może zwrócić `false`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/effects.js#L107-L120) · [Konwersja brakującego punktu na początek układu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/render/effects/effects.js#L84-L85)
+
+
+Analiza statyczna; nie uruchamiałem efektów ani testów i nie zmieniałem kodu aplikacji.
