@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 186 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 187 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3451,5 +3451,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Prześledziłem `pathTrack()` w `js/behaviors/rail/path.js` oraz jej wywołania. Aktualne laboratorium podaje stałe `step: 2`; poniższa usterka dotyczy eksportowanego API przy nieprawidłowym wejściu.
 
 186. **Nieprawidłowy krok próbkowania może zawiesić `pathTrack()` albo zwrócić nieużywalny tor.** Dla `step: 0` obliczenie `n = round(L0 / step)` daje `Infinity`, a pętla `for (k = 0; k <= n; k++)` nie ma warunku zakończenia. Dla ścieżki z mniej niż dwoma punktami interpolacja odwołuje się do brakującego punktu; dla punktów o zerowej długości wszystkie segmenty zostają pominięte, ale funkcja nadal zwraca obiekt, którego `station()` dereferencjonuje nieistniejący segment. **Zapobieganie:** przed próbkowaniem wymagać co najmniej dwóch punktów o skończonych współrzędnych, dodatniej długości całkowitej oraz skończonego `step > 0`; odrzucić wejście czytelnym błędem zamiast zwracać pustą trasę. Dodać sprawdzenia dla `step: 0`, pustej/jednopunktowej ścieżki, powtórzonych punktów i poprawnej trasy.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd wykrywania rozbieżności fizyki kolejowej (2026-12-10)
+
+Sprawdziłem końcową kontrolę stanu w `stepSim()` w `js/behaviors/rail/physics.js` oraz warunek, według którego `attachRail.update()` zatrzymuje synchronizację uszkodzonej symulacji.
+
+187. **Kontrola wykrywa wyłącznie `NaN` w osi X lokomotywy.** Końcowy warunek sprawdza samoporównaniem tylko `sim.vehicles[0].body.p[0]`. `NaN` w pozostałych współrzędnych pozycji, w prędkości, obrocie, zestawach kołowych lub innych pojazdach nie ustawi `sim.broken`, mimo że kolejne kroki będą kontynuować obliczenia i synchronizację uszkodzonego stanu. Wartości nieskończone też przechodzą sprawdzenie, bo `Infinity === Infinity`. **Zapobieganie:** po kroku walidować skończoność wszystkich składowych pozycji, prędkości, prędkości kątowej i kwaternionu każdej bryły symulacji (oraz ważnych akumulatorów sterowania); przy pierwszym błędnym stanie ustawić `broken`, zachować indeks/rodzaj bryły i nie synchronizować tego kroku z modelem. Sprawdzać osobno uszkodzenie każdej osi i każdej bryły, w tym `Infinity`.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
