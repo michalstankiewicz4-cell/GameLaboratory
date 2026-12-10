@@ -2738,3 +2738,10 @@ Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
 Sprawdziłem `items/mechanisms.js`, modele dźwigni i zatrzasku, zachowanie `latch.js`, a także katalogowe sprężyny, koło zamachowe, akumulator i umowne źródła zasilania w `items/energy.js` oraz `items/power.js`. Wystąpienie rozbieżnej prognozy czasu akumulatora w `energy.js` dopisałem do punktu 115 (ten sam wzorzec występuje też w `fluid.js`). W sprawdzonych mechanizmach i zasilaniu poza tym nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd katalogu mechanizmów zegarowych (2026-12-10)
+
+Przejrzałem `items/timekeeping.js`, modele koła zapadkowego, sprężyn i wychwytu Grahama oraz zachowanie `behaviors/land/mech/escapement.js`. W zbadanym zakresie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
