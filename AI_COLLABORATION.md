@@ -3023,3 +3023,10 @@ Przejrzałem `js/engine/play-page.js`: inicjalizację z URL/przeglądarki, kolej
 140. **Starsze `open()` może po czasie nadpisać interfejs nowszej sceny.** `game.load()` pilnuje numeru żądania tylko podczas asynchronicznego ładowania zasobów Space. Po jego zakończeniu `open()` dodatkowo czeka na `texturesReady()` (do 20 s), a po tym oczekiwaniu bez sprawdzenia aktualności ustawia tytuł, komunikat i `ready=true`. Gdy w tym czasie zacznie się inne `open()`, starsza obietnica może później przywrócić tytuł poprzedniej sceny i pokazać przycisk startu podczas ładowania nowszej. **Zapobieganie:** nadać każdemu `open()` numer/generację i po każdym `await` kontynuować tylko, gdy nadal jest to najnowsze żądanie; anulować albo ignorować starsze oczekiwanie na tekstury.
 
 Przegląd statyczny; nie uruchamiałem strony gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd HTML strony gry (2026-12-10)
+
+Przejrzałem `play.html`: politykę CSP, ładowanie stylów i modułu gry, kontrolki wyboru pliku/sceny oraz elementy stanu. Zestaw źródeł CSP odpowiada lokalnym zasobom strony i nie potwierdziłem nowego błędu statycznego w tym pliku. Wyścig aktualizacji interfejsu po równoległym `open()` jest opisany w punkcie 140.
+
+Nie uruchamiałem strony ani testów; kod aplikacji nie był zmieniany.
