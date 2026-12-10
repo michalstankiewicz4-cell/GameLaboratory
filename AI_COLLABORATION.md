@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 181 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 182 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3413,3 +3413,12 @@ Porównałem wyznaczanie szerokości pasm w `js/render/effects/beams.js`, `js/re
 181. **Pasma billboardowane zapadają się, gdy efekt biegnie wzdłuż linii widoku.** Te moduły wyznaczają wektor szerokości z iloczynu wektorowego kierunku efektu i wektora od kamery do punktu na paśmie. Gdy wektory są równoległe lub prawie równoległe, iloczyn ma zerową albo bardzo małą długość. Zastąpienie dzielnika przez `1` zapobiega dzieleniu przez zero, ale nie tworzy kierunku szerokości: w `beams.js`, `lightning.js` i `zaps.js` punkty pasma pokrywają się, a w `warp.js` normalizacja wektora zerowego pozostawia zerową szerokość. Efekt może zniknąć lub gwałtownie zwęzić się dokładnie wtedy, gdy jest skierowany w kamerę. **Zapobieganie:** wykrywać mały iloczyn i wybierać stabilny wektor prostopadły z osi świata lub poprzedniej klatki; dla niemal end-on można też jawnie narysować punkt/końcówkę. Dodać sprawdzenie widoku równoległego i prawie równoległego oraz ciągłości szerokości przy obracaniu kamery.
 
 Przegląd statyczny; nie uruchamiałem scen ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd czyszczenia efektów kolejowych (2026-12-10)
+
+Prześledziłem cykl życia `createRailFx()` w `js/render/effects/rail-fx.js` i jego użycie w `js/labs/vehicles-land/train.js`.
+
+182. **Czyszczenie efektów kolejowych pozostawia zaległy licznik iskier.** `leave()` laboratorium wywołuje `fx.clear()`, a ta metoda czyści cząstki `LandFx` i zeruje licznik dymu, lecz nie zeruje `sparkAcc` przechowywanego osobno na każdym zestawie kołowym. Po powrocie do laboratorium nowa symulacja dopisuje moc tarcia do starej wartości; iskra może zostać wyrzucona wcześniej, niż wynikałoby to z mocy zebranej od nowego wejścia. Metoda pozostawia też zapamiętane `last` i `load`, więc wywołanie `step()` po samym `clear()`, przed następnym `listen()`, może odtworzyć efekt ze starego stanu. **Zapobieganie:** przy czyszczeniu wyzerować akumulatory iskier wszystkich kół, wyzerować moc iskier i obciążenie oraz unieważnić zapamiętaną symulację; rozdzielić ewentualne „wyczyść cząstki” od pełnego resetu stanu emitera, jeśli potrzebne są oba zachowania. Dodać sprawdzenie sekwencji `listen → clear → step` i ponownego wejścia do laboratorium.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
