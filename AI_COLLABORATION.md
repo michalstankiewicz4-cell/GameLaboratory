@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 141 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 142 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3039,3 +3039,12 @@ Przejrzałem `ui/pages/play.css` w zestawieniu z kontrolką pliku w `play.html`.
 141. **Wybór pliku nie jest dostępny z klawiatury.** Reguła `.gameOpen input { display: none; }` usuwa pole `<input type="file">` z kolejności fokusu, a otaczający je `<label>` nie jest samodzielnym elementem klawiatury. Użytkownik może kliknąć kontrolkę myszą, lecz nie może do niej przejść klawiszem Tab ani otworzyć jej Enter/Spacją. **Zapobieganie:** użyć przycisku otwierającego pole pliku albo wizualnie ukryć input bez `display:none`, pozostawić go fokusowalnym i dodać widoczny styl `:focus-visible` na etykiecie.
 
 Przegląd statyczny; nie uruchamiałem strony ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd walidacji masy przedmiotów w zapisie gry (2026-12-10)
+
+Wróciłem do wcześniej naprawianej ścieżki `worlds.items` i porównałem `worldsOf()` w `js/scene/save.js` z `itemsLoad()`, `itemKit().spawn()` i `W.add()`.
+
+142. **Odtworzenie zapisu nie waliduje masy luźnego przedmiotu.** `worldsOf()` odrzuca wpisy z nieprawidłowym położeniem/obrotem/prędkością, ale nie sprawdza `mass`. `itemsLoad()` przekazuje tę wartość do `kit.spawn()`, a następnie `W.add()` zachowuje ją bez kontroli jako masę bryły. Wartość tekstowa może dać `NaN` w bezwładności, a zero — dzielenie przez zero w impulsach zderzeń; wpis może zanieczyścić fizykę bez wyjątku podczas samego wczytania. To uzupełnia historyczny punkt 6, którego naprawa zabezpieczyła błędny kształt listy i przerwanie odtwarzania, ale nie zakres parametrów przedmiotów. **Zapobieganie:** przed zmianą świata wymagać skończonej, dodatniej i ograniczonej masy dla każdego wpisu utworzonego w grze (dla przedmiotu zapisanego w scenie korzystać z katalogu), a niewłaściwy wpis pominąć z ostrzeżeniem; sprawdzać też, czy po wyliczeniu bezwładności wszystkie składowe są skończone.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
