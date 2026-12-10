@@ -4065,3 +4065,13 @@ Prześledziłem `batch()` w `js/scene/api.js` oraz zachowanie `store.trial()` i 
 
 
 Analiza statyczna; nie uruchamiałem API ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd odtwarzania mieszanych paczek API (2026-12-10)
+
+Prześledziłem zapis znacznika `live` w dzienniku oraz filtrowanie komend LIVE przez `replayCmd()`.
+
+263. **Replay może wykonać pominięte polecenie po odfiltrowaniu błędu LIVE.** Dziennik oznacza całą paczkę jako `live`, gdy zawiera choć jedną komendę widoku lub gry. Podczas odtwarzania pomija wyłącznie paczki złożone w całości z komend LIVE; w paczce mieszanej usuwa te komendy z listy, pozostawiając `atomic: true`. Jeśli pierwotna atomowa paczka zaczęła się nieudaną komendą LIVE, późniejsze polecenie sceny miało wynik `skipped`, a cała scena została cofnięta. Replay usuwa jednak nieudaną komendę LIVE i wykonuje pozostawione polecenie sceny, zmieniając scenę mimo zapisanego wyniku rollbacku; dopiero potem zgłasza rozbieżność. Przykład: błędne `camera` z FOV poza zakresem, a po nim `add` w jednej atomowej paczce. **Zapobieganie:** odrzucać komendy LIVE w paczkach `atomic` (zgodnie z zakresem danych sceny) albo przy replay pomijać całą mieszaną paczkę atomową i oznaczać ją jako nieodtwarzalną, zamiast usuwać komendę, która mogła spowodować rollback. Dodać dziennik z nieudaną komendą LIVE przed mutacją sceny i sprawdzić, że replay nie wprowadza obiektu, którego pierwotny wynik oznaczył jako `skipped`. [Atomowa paczka zatrzymuje się i cofa po błędzie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L404-L435) · [Dziennik oznacza paczkę LIVE, gdy zawiera taką komendę](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L461-L463) · [Replay pomija LIVE, lecz wykonuje pozostałe komendy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/api.js#L499-L511)
+
+
+Analiza statyczna; nie uruchamiałem repro ani testów i nie zmieniałem kodu aplikacji.
