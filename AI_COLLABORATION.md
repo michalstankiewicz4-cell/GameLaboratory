@@ -3920,3 +3920,10 @@ Porównałem obecne kontrole Doktora sceny z nowymi przypadkami cyklu życia mod
 **Propozycja zapobiegania:** dodać do zestawu Doctorów osobny statyczny Resource Doctor w JavaScript, który analizuje rejestr prefabów i ich deklaracje zasobów: fabryka buduje geometrię na instancję, ale nie deklaruje dispose; istnieje disposeModel/disposeVehicle w kicie, lecz prefab go nie przekazuje; tworzenie uproszczonego LOD/cache nie ma właściciela ani ścieżki zwalniania. Osobny, opcjonalny licznik runtime powinien śledzić liczbę geometrii tworzonych przez LOD i kit-y oraz ostrzegać o rosnącym trendzie po cyklach add/drop. Kontrola statyczna powinna raportować ryzyko, a nie automatycznie wymuszać disposer na modelach świadomie współdzielonych (np. instanced cache). [Zakres i reguły Lekarza sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/scene/doctor.js#L1-L13) · [Dokumentacja opisuje dispose prefabrykatów i brak dispose dla wspólnych instancji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/scene/README.md#L63-L91)
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów.
+
+
+## Kontrola zwalniania proxy sklejanych siatek (2026-12-10)
+
+Sprawdziłem własność geometrii generowanych przez merging.js w cyklu remove/drop. Proxy sklejenia ma własną geometrię z mergeGeo(), a freeBucket() odpina proxy i wywołuje geometry.dispose(); remove() uruchamia freeBucket() dla wszystkich kubełków modelu. Nie znalazłem dodatkowego wycieku geometrii proxy. Jest to odrębne od uproszczonego poziomu LOD tiny, który nie jest częścią kubełków merging i pozostaje problemem z punktu 243. [Tworzenie własnej geometrii proxy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/merging.js#L142-L151) · [Zwalnianie proxy i geometrii w freeBucket/remove](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/engine/merging.js#L130-L138)
+
+Przegląd statyczny; nie uruchamiałem scen ani testów.
