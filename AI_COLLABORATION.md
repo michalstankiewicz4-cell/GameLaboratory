@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 191 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 193 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3493,5 +3493,15 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Sprawdziłem nagłówek formatu i `VERSION` w `js/gameui/gameui.js`, walidację `normalizeUI()` oraz jej wywołanie przy tworzeniu UI gry w `js/engine/play-ui.js`.
 
 191. **Normalizator UI gry ignoruje numer wersji definicji.** Format deklaruje `gamelab-ui` i `VERSION = 1`, lecz `normalizeUI()` sprawdza tylko `d.format`; nie waliduje `d.version`. Zwraca nowy obiekt z bieżącą wersją i czyści go według obecnego schematu, więc definicja z nieobsługiwanej, przyszłej wersji może zostać przyjęta po cichu, a nieznane lub zmienione pola — pominięte. W efekcie UI może częściowo działać z inną semantyką niż autor zasobu przewidział, bez ostrzeżenia o niezgodności. **Zapobieganie:** wymagać całkowitej, wspieranej wersji; jawnie migrować znane starsze formaty, a przyszłe odrzucać czytelnym błędem przed normalizacją. Sprawdzić brak wersji, wersję starszą wspieraną migracją, bieżącą oraz wyższą od wspieranej.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+## Przegląd nazw zmiennych i wyzwalaczy czasu reguł (2026-12-10)
+
+Prześledziłem `normalizeRules()`, kontrolę `checkRules()` i wykonanie `createRuleRun()` w `js/scene/rules.js`, a także miejsce normalizacji konfiguracji reguł przez API sceny.
+
+192. **Odziedziczona nazwa może przejść jako zmienna gry i wywrócić HUD reguł.** `NAME` dopuszcza nazwy takie jak `constructor` i `toString`, a `normalizeRules()` sprawdza istnienie zmiennych przez `x in vars`. Ponieważ `vars` jest zwykłym obiektem, dziedziczone klucze przechodzą mimo braku własnej wartości; ten sam test w `checkRules()` nie zgłosi problemu. Dla `hud: ['constructor']` normalizator zachowa wpis, a `hudText()` pobierze odziedziczoną funkcję zamiast liczby i wywołanie `toFixed()` rzuci wyjątek. **Zapobieganie:** używać `Object.hasOwn(vars, name)` przy sprawdzaniu zmiennych HUD-u i warunków oraz odrzucać nazwy z listy kluczy prototypowych; najlepiej tworzyć mapy zmiennych przez `Object.create(null)`. Dodać sprawdzenia dla `constructor`, `toString`, poprawnej własnej zmiennej i normalnego HUD-u.
+
+193. **Tablicowy czas jest akceptowany jako wyzwalacz, ale nigdy się nie uruchamia.** Wspólne `cleanTest()` przyjmuje dla pola `time` zarówno liczbę, jak i dwuelementową tablicę. `normalizeRules()` używa tej samej funkcji dla warunku `if` i wyzwalacza `when`, choć tablica jest opisana tylko jako zakres warunku. W `createRuleRun.frame()` reguła czasowa uruchamia się wyłącznie, gdy `when.time` nie jest tablicą; taki wyzwalacz przechodzi normalizację bez błędu, ale pozostaje martwy, a `checkRules()` go nie wykrywa. **Zapobieganie:** rozdzielić walidację czasu wyzwalacza i warunku — `when.time` przyjmować tylko jako skończoną liczbę, `if.time` jako liczbę lub poprawny zakres; ewentualnie jawnie zaimplementować semantykę zakresu wyzwalacza. Dodać kontrolę lekarza i sprawdzenia dla liczbowego wyzwalacza oraz tablicowej wartości w obu miejscach.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
