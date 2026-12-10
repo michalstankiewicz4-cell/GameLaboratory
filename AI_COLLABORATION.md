@@ -4197,3 +4197,12 @@ Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu 
 
 
 Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd walidacji opcji trybów Doktora jakości (2026-12-10)
+
+280. **Nieznany tryb `--modes` wykonuje inną kontrolę pod błędną nazwą.** Runner dzieli argument na nazwy, ale nie sprawdza ich względem wspieranego zestawu `clean, values, json, mutate, api`. W `browser.mjs` tylko `clean`, `mutate` i `json` mają osobne gałęzie; każda inna nazwa wpada do ścieżki wstrzykującej ogólny obiekt złych wartości. Literówka, np. `--modes=jsno`, więc nie uruchamia testu uszkodzonego JSON-u, lecz raportuje przebieg tej kontroli jako `jsno` i może zakończyć się PASS. **Zapobieganie:** przed budową kolejki walidować każdą nazwę trybu; nieznany lub pusty element powinien zatrzymać przebieg jako błąd konfiguracji/INCOMPLETE, zamiast mapować się na inną kontrolę. Dodać sprawdzenia dla wszystkich pięciu trybów, literówki, pustej nazwy i listy z poprawnym oraz niepoprawnym elementem. [Runner nie waliduje listy trybów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality.mjs#L90) · [Każdy tryb poza `clean`, `mutate` i `json` trafia do wstrzyknięcia wartości](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/browser.mjs#L81)
+
+
+Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
