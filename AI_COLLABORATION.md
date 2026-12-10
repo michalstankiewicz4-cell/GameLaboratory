@@ -4224,3 +4224,12 @@ Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu 
 
 
 Analiza statyczna; nie uruchamiałem CI ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd obsługi wadliwych adresów w serwerze testowym (2026-12-10)
+
+283. **Niepoprawne kodowanie ścieżki żądania może przerwać proces serwera.** Handler `tools/shared/headless.mjs` bezpośrednio wywołuje `decodeURIComponent()`, zanim wejdzie w jakąkolwiek obsługę błędu. Poprawne składniowo żądanie HTTP z niepełnym escape'em, np. `/%E0%A4%A` albo `/%`, powoduje `URIError`; wyjątek wychodzi z callbacku serwera i może zakończyć proces narzędzia zamiast zwrócić odpowiedź klientowi. To oddzielne od #60 sprawdzenie katalogu: tam ścieżka jest dekodowalna, ale nie może wyjść poza root. **Zapobieganie:** objąć dekodowanie i normalizację ścieżki `try/catch`; przy błędnym kodowaniu zwrócić HTTP 400 bez odczytu pliku. Dodać sprawdzenia dla poprawnej ścieżki, samotnego `%`, niepełnego escape'u i błędnej sekwencji UTF-8 oraz potwierdzić, że proces pozostaje aktywny. [Dekodowanie bez obsługi URIError](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/shared/headless.mjs#L20-L23)
+
+
+Analiza statyczna; nie wysyłałem żądań do serwera ani nie uruchamiałem narzędzi i testów.
