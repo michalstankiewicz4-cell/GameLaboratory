@@ -2852,3 +2852,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/labs/mechanics/fountain-station.js` jako integrację modelu fontanny z wodociągiem, kranem, przelewem, wiadrem, rotametrem i sterowaniem S7. Sprawdziłem aktualizację poziomu wody, przepływów, wizualizacji strumieni i wskazań trybów „Maszyna/Fizyka”. W tym przeglądzie statycznym nie potwierdziłem nowego błędu integracji; nie uruchamiałem sceny.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd integracji stołu optycznego (2026-12-10)
+
+Przejrzałem `js/labs/mechanics/optics-station.js`: ustawianie pryzmatu na minimum odchylenia, scenę optyczną, przełączanie lasera i LED, przesuw soczewki, wyliczenie ogniska, fotoprąd oraz wiązki na ekranie. W sprawdzonym przepływie nie potwierdziłem nowego błędu statycznego; nie oceniałem wizualnie uruchomionej sceny ani dokładności wszystkich pomiarów.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
