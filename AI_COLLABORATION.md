@@ -2796,3 +2796,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Prześledziłem integrację `createHydraulicNet()` z modelem osi w `js/behaviors/land/mech/hydraulic-axis.js` oraz jego użycie w `js/labs/mechanics/hydraulic-station.js`: przepływ przez suwak 4/3, zawór dławiąco-zwrotny, przeciek siłownika, bilans ruchu, limity skoku i automatykę cyklu. W tym statycznym przeglądzie nie potwierdziłem nowego błędu poza ograniczeniami i usterkami już zapisanymi w raporcie. Nie sprawdzałem numerycznej stabilności wszystkich kombinacji parametrów w uruchomionej symulacji.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd rdzenia obwodu elektrycznego (2026-12-10)
+
+Przejrzałem `js/behaviors/land/mech/circuit.js`: grupowanie zacisków przez union-find, przewody i styki, źródła fazorowe, wykrywanie konfliktu fazorów oraz napięcia odbiorników dwu- i trójfazowych. W samym sprawdzonym module nie potwierdziłem nowego błędu statycznego; kontrola nie obejmowała wszystkich konfiguracji obwodów ani uruchomienia integracji z urządzeniami.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
