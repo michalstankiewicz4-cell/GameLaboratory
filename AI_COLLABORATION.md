@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 143 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 144 ponumerowane punkty. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3055,5 +3055,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 W tej samej ścieżce zapisu sprawdziłem `scale` od `normalizeSave()` przez `itemsLoad()` do `W.setScale()` i `inertia()`.
 
 143. **Zapis dopuszcza zerową lub ujemną skalę luźnego przedmiotu.** `worldsOf()` sprawdza dla `scale` wyłącznie trzy skończone liczby. `itemsLoad()` przekazuje je do `kit.spawn()`, a `W.setScale()` mnoży nimi półwymiary bez sprawdzenia. Przy skali zero wzory `inertia()` dzielą przez zero; skala ujemna tworzy ujemne półwymiary dla OBB i może zepsuć testy kolizji. **Zapobieganie:** przed odtworzeniem wymagać dodatnich, skończonych skal w uzasadnionych granicach; wadliwy wpis pominąć z ostrzeżeniem, nie przekazywać zerowych ani ujemnych wymiarów do fizyki.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd rodzaju przedmiotu z zapisu (2026-12-10)
+
+Sprawdziłem kontrolę rodzaju w `itemsLoad()` w `js/engine/game-save.js` wobec struktury katalogu `mods` tworzonej w `js/behaviors/land/junk-items.js`.
+
+144. **Nazwa odziedziczona z prototypu przechodzi kontrolę katalogu przedmiotów.** `mods` jest zwykłym obiektem, a `itemsLoad()` sprawdza `kit.mods[s.kind]` bez `Object.hasOwn()`. Wpis z `kind: "constructor"` lub `"toString"` przechodzi więc warunek jako odziedziczona właściwość, po czym `kit.spawn()` traktuje ją jak moduł przedmiotu i odwołuje się do brakującego `info`; wczytanie kończy się wyjątkiem zamiast ostrzeżenia i pominięcia wpisu. **Zapobieganie:** sprawdzać `Object.hasOwn(kit.mods, s.kind)` albo przechowywać katalog jako `Map`/obiekt bez prototypu; każdy rodzaj spoza jawnej listy modułów pomijać bez zmiany gry.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
