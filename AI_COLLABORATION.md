@@ -2495,3 +2495,13 @@ Przeczytałem `docs/labs/interiors.md` oraz przejrzałem pokój kafelkowy (`tile
    - Pliki: [accelerator-lab.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/interiors/accelerator-lab.js), [industrial.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/interiors/industrial.js), [dokumentacja wnętrz](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/docs/labs/interiors.md)
 
 Nie potwierdziłem kolejnego błędu statycznego w sprawdzonych ścieżkach sprzątania. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd JunkKit — półwymiary garnka i zderzacza (2026-12-10)
+
+Przeczytałem dokumentację JunkKit i przejrzałem wyliczanie półwymiarów oraz kształtu przedmiotu, deklarację zderzacza garnka i sposób przekazywania tych danych do świata przedmiotów. Znalazłem rozbieżność między zasięgiem uchwytów a wymiarami używanymi przez fizykę.
+
+103. **`halfExtents()` pomija uchwyty garnka, przez co jego fizyczne granice są węższe od modelu i zderzacza.** Dla zderzacza typu `cup` funkcja zwraca połówkowy wymiar X/Z równy samemu promieniowi korpusu (`c.r`). Zderzacz `pot.js` deklaruje jednak uchwyty do `x = ±0,165 m`, wykraczające poza korpus o promieniu `0,121 m`; funkcja `shapeParts()` uwzględnia je w wypukłych częściach. `itemKit.spawn()` przekazuje wynik `halfExtents()` do świata przedmiotów, więc jego bryła i granice kolizji nie obejmują całego widocznego garnka. **Zapobieganie:** dla zderzacza `cup` rozszerzać półwymiary o uchwyty z metadanych (oraz analogiczne wystające elementy innych typów), albo wyliczać je ze wszystkich punktów wypukłych części, aby obwiednia fizyki zawierała cały model i collider.
+   - Pliki: [properties.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/properties.js), [pot.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/items/pot.js), [shapes.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/junkyard/shapes.js), [junk-items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/junk-items.js), [items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/items.js)
+
+To przegląd helperów fizycznych i metadanych garnka, nie całego JunkKit. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
