@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 175 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 176 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3357,5 +3357,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Prześledziłem `BlackHoles.render()` i `clear()` w `js/render/effects/black-holes.js` oraz kolejność `drop()` / `make()` w `js/render/effects/effects.js`.
 
 175. **Przebudowa EffectKit porzuca cel renderowania i zasoby potoku soczewki.** Przy pierwszym renderze z aktywnym otworem lub bąblem `BlackHoles` tworzy `WebGLRenderTarget` oraz osobną scenę potoku zawierającą `PlaneGeometry` i `ShaderMaterial`. `drop()` wywołuje `fx.hole.clear()`, które usuwa tylko wpisy `holes`; nie wywołuje nawet dostępnego `dropTarget()`, a geometria i materiał `pass` nie mają ścieżki zwalniania. Następnie `make()` zastępuje cały obiekt `BlackHoles`, więc przy `set()`, `clear()` lub `dispose()` referencje do tych zasobów giną, gdy renderer nadal może działać. **Zapobieganie:** dodać pełne `BlackHoles.dispose()` zwalniające cel renderowania, geometrię i materiał potoku oraz wołać je z `drop()` przed utworzeniem nowego zestawu. `clear()` powinno usuwać aktywne efekty, ale nie musi niszczyć potoku, jeśli obiekt pozostaje używany. Dodać sprawdzenie wielokrotnej przebudowy po użyciu efektu soczewkowania.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd sprzątania zasobów `DamageFx` (2026-12-10)
+
+W `js/render/effects/damage.js` sprawdziłem tworzenie znaczników spalenizny i ścieżkę `DamageFx.dispose()`.
+
+176. **`DamageFx.dispose()` nie zwalnia geometrii i materiału spalenizny.** Konstruktor tworzy dla instancji `decalGeo` oraz `decalMat`, współdzielone przez jej znaczniki. `clear()` wywołuje `unmark()` i odłącza te siatki od kotwic, po czym `dispose()` zwalnia tylko geometrię i materiały punktów dymu oraz iskier. Odłączone `decalGeo` i `decalMat` nie są potomkami grupy efektów, więc późniejszy cleanup grupy ich nie obejmie; powtarzane tworzenie i usuwanie `DamageFx` może pozostawiać zasoby GPU bez `dispose()`. **Zapobieganie:** w `dispose()` po usunięciu znaczników zwolnić `decalGeo` i `decalMat` należące do instancji. Tekstura `T.scorch` jest współdzielona przez moduł, więc jej zwolnienie powinno pozostać przy właścicielu/cache, a nie przy każdej instancji. Dodać sprawdzenie cyklu tworzenia i usuwania wielu instancji.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
