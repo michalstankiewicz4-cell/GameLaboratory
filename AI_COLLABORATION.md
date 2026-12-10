@@ -2722,3 +2722,12 @@ Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
 Przejrzałem wiersze diagnostyczne, kontrolę zazębienia i rolek, statyczne sprawdzanie zahaczeń, hitboksy oraz ich synchronizację w [`js/labs/mechanics/physics-mode.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/physics-mode.js) i wywołania w `mechanics.js`. Przywrócenie hitboksów z zapisanego ustawienia jest wywoływane przy inicjalizacji, a synchronizacja działa, gdy podgląd jest widoczny. Ograniczenie detekcji kolizji siatek 3D zostało zapisane w punkcie 124. Poza nim w sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd CardanKit — próbkowanie obrotu w kontroli kolizji (2026-12-10)
+
+Sprawdziłem kontrolę przegubu Cardana w katalogowym przedmiocie i wyznaczanie maksymalnego kąta z `cardanMax()`.
+
+125. **Kontrola Cardana nie bada ciągłego obrotu między próbkami.** `cardanCheck()` w [`js/labs/mechanics/items/cardan.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/cardan.js) sprawdza domyślnie 24 położenia na obrót, czyli co 15°. `cardanMax()` używa jeszcze rzadszych 12 próbek (co 30°) przy wyszukiwaniu granicy. Jeśli elementy zahaczają się tylko w wąskim przedziale kątów pomiędzy próbkami, funkcja zwróci `clash: false` i może zawyżyć największy dopuszczalny kąt. To niezależne od ograniczenia samej funkcji `meshClash()` opisanego w punkcie 124. **Zapobieganie:** ograniczyć maksymalne przemieszczenie powierzchni między kolejnymi próbkami względem tolerancji, adaptacyjnie zagęszczać próbki tam, gdzie luz maleje, oraz sprawdzać przedziały graniczne po wyszukiwaniu bisekcją; wynik powinien jasno odróżniać „nie wykryto w próbkach” od potwierdzenia pełnego obrotu bez kolizji.
+
+Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
