@@ -2789,3 +2789,10 @@ Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałe
 Przejrzałem pozostałą część `js/behaviors/land/mech/fluid.js`: lepkość cieczy, tarcie i przepływ w rurze, charakterystyki pomp, punkt pracy, zawory, siłownik, dyszę, sieć wodociągową, przelew, rotametr i akumulator. Przejrzałem też podstawowe zakresy parametrów katalogowych w `js/labs/mechanics/items/fluid.js` jako kontekst dla tych obliczeń. W tym zakresie nie potwierdziłem kolejnego błędu statycznego; nie weryfikowałem wszystkich kombinacji parametrów ani wyników numerycznych w uruchomionej symulacji.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd hydraulicznej osi i stanowiska (2026-12-10)
+
+Prześledziłem integrację `createHydraulicNet()` z modelem osi w `js/behaviors/land/mech/hydraulic-axis.js` oraz jego użycie w `js/labs/mechanics/hydraulic-station.js`: przepływ przez suwak 4/3, zawór dławiąco-zwrotny, przeciek siłownika, bilans ruchu, limity skoku i automatykę cyklu. W tym statycznym przeglądzie nie potwierdziłem nowego błędu poza ograniczeniami i usterkami już zapisanymi w raporcie. Nie sprawdzałem numerycznej stabilności wszystkich kombinacji parametrów w uruchomionej symulacji.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
