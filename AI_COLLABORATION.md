@@ -4188,3 +4188,12 @@ Prześledziłem ustawienia kolejki, rejestrowanie przebiegów oraz obsługę otw
 
 
 Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd walidacji pliku historii Doktora jakości (2026-12-10)
+
+279. **Historia z `items: null` przechodzi wstępne sprawdzenie i może przerwać kolejne uruchomienie.** `loadHistory()` sprawdza `typeof h.items !== 'object'`, ale dla `null` wynik `typeof` także jest równy `'object'`; taki plik z prawidłowym formatem i tablicą `runs` zostaje zwrócony jako historia. Przy pierwszym nowym wyniku `updateHistory()` odczytuje `h.items[k]` i rzuca wyjątek, zanim Doktor zapisze raport. Ręcznie uszkodzony lub niekompletny plik historii nie daje więc bezpiecznego startu z pustą historią, mimo że komentarz modułu deklaruje taki fallback dla uszkodzonego pliku. **Zapobieganie:** wymagać nie-nullowego, nie-tablicowego obiektu mapy dla `items` (analogicznie dla `rules`) i sprawdzać wersję schematu; odrzucić niepoprawną historię jako pustą z widocznym ostrzeżeniem albo kodem INCOMPLETE. Dodać przypadki `items: null`, tablicy, brakującego pola, poprawnej historii i nieznanej wersji. [Warunek akceptacji historii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/history.mjs#L27) · [Późniejsze odczytanie mapy bez dalszej walidacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/history.mjs#L41)
+
+
+Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
