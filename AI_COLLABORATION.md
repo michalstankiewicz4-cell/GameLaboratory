@@ -3154,3 +3154,12 @@ W `tools/doctor.mjs` sprawdziłem, co jest zapisywane i porównywane w `tools/do
 153. **Wzorzec nie wykrywa zamiany alarmu na inną część przy tej samej liczbie wyników.** Porównanie pomija `findings`, a stanowisko testowe sprawdza jedynie, czy każda kontrola ma co najmniej jeden wynik. Jeśli kontrola przestanie znajdować właściwy element, ale zgłosi inny i łączna liczba danego typu pozostanie taka sama, porównanie wzorca przejdzie. Błąd może zatem wprowadzić fałszywy wynik lub przeoczenie bez zmiany liczników. **Zapobieganie:** wzorcować stabilną tożsamość zgłoszeń (identyfikator testowego elementu / część i źródło, typ kontroli), a dla stanowiska rozdzielić oczekiwane trafienia i przypadki negatywne; porównywać zestawy, nie tylko liczbę wyników. Tekst opisu może pozostać poza wzorcem, jeśli bywa niestabilny.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd źródła Doktora — ładowanie modeli złomowiska (2026-12-10)
+
+Sprawdziłem `tools/doctor/sources/junkyard.js`, jego rejestr `js/models/junkyard/registry.js` i statyczny import listy w `tools/doctor/page.js`.
+
+154. **Błąd ładowania jednego modelu złomowiska blokuje cały Doktor modeli.** `junkyard.js` wykonuje `await Promise.all(MODELS.map(m => m.load()))` podczas importu modułu. Jeśli import dowolnego modelu odrzuci obietnicę, moduł nie eksportuje `models`; ponieważ `page.js` importuje go statycznie razem z pozostałymi źródłami, przeglądarka nie tworzy nawet listy Doktora. `examineSafe()` nie przechwytuje tego błędu, bo wywoływane jest dopiero po imporcie i per-model. **Zapobieganie:** przenieść ładowanie do odizolowanych funkcji budowania poszczególnych modeli albo zwracać rekord błędu dla tylko tego ID; źródła powinny się importować nawet przy awarii pojedynczego modułu, a runner ma raportować model jako nieudany i kontynuować pozostałe.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
