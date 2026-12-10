@@ -2715,3 +2715,10 @@ Przejrzałem algorytm luzu zazębienia i wspólną funkcję `meshClash()` wraz z
 124. **`meshClash()` może przeoczyć przecinające się powierzchnie trójkątów.** W [`js/behaviors/land/mech/contact.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/behaviors/land/mech/contact.js) `meshClash()` bada punkty z wierzchołków siatek oraz ich przesunięcia o `inset`, sprawdzając, czy leżą głęboko wewnątrz drugiej siatki. Nie wykonuje testu przecięcia par trójkątów. Dwie zamknięte bryły mogą przenikać się krawędziami lub ścianami, mimo że żaden wierzchołek nie spełnia tego testu; w takim ustawieniu funkcja zwróci 0. Wynik jest używany przy diagnostyce kolizji widełek i krzyżaków Cardana w [`js/labs/mechanics/physics-mode.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/physics-mode.js) oraz [`js/labs/mechanics/items/cardan.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/cardan.js), więc kontrola może nie zgłosić rzeczywistego kontaktu. **Zapobieganie:** dodać test przecięć trójkąt–trójkąt dla nakładających się AABB (z testem objętościowym jako osobnym przypadkiem) albo jasno ograniczyć nazwę/kontrakt funkcji do wykrywania głębokiego zawierania punktów; przygotować kontrolowane przykłady przecinających się kostek bez wierzchołków wewnątrz drugiej.
 
 Przegląd statyczny; kodu nie zmieniałem i testów nie uruchamiałem.
+
+
+## Przegląd UI trybu „Fizyka” mechaniki (2026-12-10)
+
+Przejrzałem wiersze diagnostyczne, kontrolę zazębienia i rolek, statyczne sprawdzanie zahaczeń, hitboksy oraz ich synchronizację w [`js/labs/mechanics/physics-mode.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/physics-mode.js) i wywołania w `mechanics.js`. Przywrócenie hitboksów z zapisanego ustawienia jest wywoływane przy inicjalizacji, a synchronizacja działa, gdy podgląd jest widoczny. Ograniczenie detekcji kolizji siatek 3D zostało zapisane w punkcie 124. Poza nim w sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
