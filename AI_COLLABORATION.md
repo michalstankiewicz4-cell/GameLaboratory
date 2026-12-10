@@ -2562,3 +2562,10 @@ Sprawdziłem tworzenie połączenia śrubowego w katalogu laboratorium i jego sp
    - Pliki: [fasteners.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/fasteners.js), [items/fasteners.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items/fasteners.js), [items-mode.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js)
 
 To przegląd własnych materiałów przedmiotu połączenia śrubowego, nie pełna kontrola zachowania dokręcania ani wszystkich złączy. Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd ClockKit — regulator i przebudowa sprężyn (2026-12-10)
+
+Przeczytałem modele regulatora zegara, tarczy i sprężyn oraz sprawdziłem ich użycie w `js/labs/mechanics/clock.js` i inicjalizację w kontrolerze laboratorium. Zegar jest budowany raz przy starcie laboratorium; badane metody zmiany długości sprężyny naciskowej, naciągu sprężyny bębna i kąta sprężyny skrętnej zwalniają geometrię drutu, którą zastępują. W tym sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego. Kontrola nie obejmowała pełnej poprawności mechanicznej i chodu zegara ani wszystkich części ClockKit.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
