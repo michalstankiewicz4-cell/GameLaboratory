@@ -2923,3 +2923,10 @@ Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem `js/models/mech/workshop/links.js`: dobór specyfikacji kabla, wyznaczanie przyłączy w świecie, układanie kabli i węży, dopasowanie dyszy do wiadra oraz wspólne odtworzenie przewodów maszyny. W sprawdzonym zakresie nie potwierdziłem kolejnego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd katalogu części Warsztatu (2026-12-10)
+
+Przejrzałem `js/models/mech/workshop/catalog.js` dla części napędu, elementów przesuwnych, urządzeń elektrycznych, hydrauliki i optyki: zakresy parametrów, budowę modeli, role, przyłącza i dane przekazywane do symulacji. W sprawdzonym katalogu nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
