@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 139 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 140 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3014,3 +3014,12 @@ Porównałem `docs/guides/engine-api.md` z `js/engine/game.js`, `js/engine/play.
 139. **Lista zdarzeń publicznej szyny jest niepełna.** Tabela `events` w przewodniku podaje `action` i `ui`, choć gra i reguły emitują także m.in. `phase`, `signal`, `rule`, `var`, `effect`, `win`, `lose`, `next`, `save` i `load`. Opis zawęża więc możliwości obserwacji gry przez stronę/AI. **Zapobieganie:** utrzymywać katalog zdarzeń z nazwą, ładunkiem i momentem emisji, najlepiej w jednym źródle generującym pomoc API i dokumentację.
 
 Przegląd dokumentacji i kodu statycznie; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd strony gry — wybór i przełączanie scen (2026-12-10)
+
+Przejrzałem `js/engine/play-page.js`: inicjalizację z URL/przeglądarki, kolejne sceny, wybór i upuszczanie pliku, ekran startu, błędy oraz Esc.
+
+140. **Starsze `open()` może po czasie nadpisać interfejs nowszej sceny.** `game.load()` pilnuje numeru żądania tylko podczas asynchronicznego ładowania zasobów Space. Po jego zakończeniu `open()` dodatkowo czeka na `texturesReady()` (do 20 s), a po tym oczekiwaniu bez sprawdzenia aktualności ustawia tytuł, komunikat i `ready=true`. Gdy w tym czasie zacznie się inne `open()`, starsza obietnica może później przywrócić tytuł poprzedniej sceny i pokazać przycisk startu podczas ładowania nowszej. **Zapobieganie:** nadać każdemu `open()` numer/generację i po każdym `await` kontynuować tylko, gdy nadal jest to najnowsze żądanie; anulować albo ignorować starsze oczekiwanie na tekstury.
+
+Przegląd statyczny; nie uruchamiałem strony gry ani testów i nie zmieniałem kodu aplikacji.
