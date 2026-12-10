@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 180 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 181 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3404,3 +3404,12 @@ Prześledziłem tworzenie zasobów przez `Portal3D` w `js/render/effects/portal.
 180. **Naturalnie zamknięty portal odłącza grupę bez zwolnienia jej zasobów.** Każda instancja tworzy geometrie i materiały warstw lejka, klonuje teksturę pasm dla każdej warstwy oraz tworzy teksturę poświaty dla rdzenia i halo. `Portal3D.dispose()` robi wyłącznie `group.parent?.remove(group)`, nie zwalnia geometrii, materiałów ani tekstur. `swarm-fx.js` wywołuje tę metodę po zakończeniu portalu i usuwa instancję z aktywnej listy; odłączonych obiektów nie obejmie późniejszy cleanup sceny. Powtarzane otwieranie tunelu może więc kumulować zasoby GPU. **Zapobieganie:** w `dispose()` zwolnić geometrię, materiały i tekstury należące do portalu, z deduplikacją współdzielonej w ramach instancji tekstury rdzenia; metodę uczynić idempotentną i używać jej także przy czyszczeniu roju. Dodać sprawdzenie wielu cykli otwarcia, zamknięcia i usunięcia portalu.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd pasm efektów równoległych do widoku (2026-12-10)
+
+Porównałem wyznaczanie szerokości pasm w `js/render/effects/beams.js`, `js/render/effects/lightning.js`, `js/render/effects/zaps.js` i `js/render/effects/warp.js`.
+
+181. **Pasma billboardowane zapadają się, gdy efekt biegnie wzdłuż linii widoku.** Te moduły wyznaczają wektor szerokości z iloczynu wektorowego kierunku efektu i wektora od kamery do punktu na paśmie. Gdy wektory są równoległe lub prawie równoległe, iloczyn ma zerową albo bardzo małą długość. Zastąpienie dzielnika przez `1` zapobiega dzieleniu przez zero, ale nie tworzy kierunku szerokości: w `beams.js`, `lightning.js` i `zaps.js` punkty pasma pokrywają się, a w `warp.js` normalizacja wektora zerowego pozostawia zerową szerokość. Efekt może zniknąć lub gwałtownie zwęzić się dokładnie wtedy, gdy jest skierowany w kamerę. **Zapobieganie:** wykrywać mały iloczyn i wybierać stabilny wektor prostopadły z osi świata lub poprzedniej klatki; dla niemal end-on można też jawnie narysować punkt/końcówkę. Dodać sprawdzenie widoku równoległego i prawie równoległego oraz ciągłości szerokości przy obracaniu kamery.
+
+Przegląd statyczny; nie uruchamiałem scen ani testów i nie zmieniałem kodu aplikacji.
