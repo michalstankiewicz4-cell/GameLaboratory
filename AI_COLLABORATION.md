@@ -2996,3 +2996,10 @@ Nie uruchamiałem Lekarza ani testów; kod aplikacji nie był zmieniany.
 Przejrzałem w `js/scene/api.js` komendy `rules`, `rule`, `signals`, `vars`, `saveSettings`, `save`, `restore` i `saves` oraz ich opisy w pomocy API. Ustawianie reguł przechodzi przez `normalizeRules()`, a odtwarzanie zapisu przekazuje dane do `restore()` i `normalizeSave()`; dlatego opisane punkty 134–137 obejmują odpowiednie granice walidacji. W sprawdzonym przepływie API nie potwierdziłem kolejnego odrębnego błędu statycznego.
 
 Nie uruchamiałem API ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd publicznego API gry — cykl ładowania i zapis (2026-12-10)
+
+Przejrzałem `js/engine/game.js`: normalizację wejściowej sceny, asynchroniczne ładowanie zasobów Space, ochronę przed starszym równoległym `load()`, zatrzymanie gry przy zmianie sceny, sprzątanie przez `dispose()` i przekazanie metod zapisu. Nie potwierdziłem nowego odrębnego błędu statycznego w tym adapterze; przypadek nieprawidłowej wersji zapisu jest opisany w punkcie 134.
+
+Nie uruchamiałem strony gry ani testów; kod aplikacji nie był zmieniany.
