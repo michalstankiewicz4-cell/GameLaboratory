@@ -4171,3 +4171,20 @@ Sprawdziłem próbki i warunki pomijania wyników w regułach wejścia oraz zapi
 
 
 Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd kompletności wykonywania Doktora jakości (2026-12-10)
+
+Prześledziłem ustawienia kolejki, rejestrowanie przebiegów oraz obsługę otwierania strony w trybach przeglądarkowym i API.
+
+276. **`--jobs=0` może pominąć wszystkie strony, a mimo to zakończyć kontrolę jako PASS.** Liczba workerów trafia bez walidacji do `Array.from({ length: n })`; dla zera (także wartości nienumerycznej po `--jobs=NaN`) nie powstaje żaden worker. Nie ma późniejszego porównania oczekiwanych stron i trybów z faktycznie zapisanymi przebiegami, a kod wyjścia zależy tylko od `incomplete` i błędów. Jeżeli nie ma innych niepełnych wyników, raport może więc podać PASS przy pustej kolejce testów. **Zapobieganie:** wymagać skończonej dodatniej liczby całkowitej `jobs` i po przebiegu potwierdzać, że każdy wymagany element macierzy został wykonany albo ma jawny powód pominięcia; brak pokrycia ma dawać INCOMPLETE. Sprawdzić `--jobs=0`, `--jobs=NaN`, wartość poprawną i pustą kolejkę. [Tworzenie workerów bez walidacji liczby](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality.mjs#L146-L146) · [Kod PASS zależy od listy niepełnych wyników](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality.mjs#L108-L108)
+
+
+277. **Tryb `mutate` bez danych z czystego przebiegu po cichu pomija test i zostawia otwarty kontekst.** Kod tworzy `browser.newContext()`, a dopiero potem sprawdza, czy istnieje choć jeden zapis do zmodyfikowania; dla pustego `put` robi zwykłe `return`. Nie dodaje przebiegu do `runs`, powodu do `skipped` ani wpisu `incomplete`, a utworzony kontekst nie jest w tej ścieżce zamykany. Raport nie odróżnia zatem „nie było zapisu do zmiany” od wykonanego testu `mutate`, a przy wielu takich stronach konteksty są utrzymywane do zamknięcia przeglądarki. **Zapobieganie:** zbudować `put` przed utworzeniem kontekstu; jeśli jest puste, zapisać jawne `skipped` z powodem „czysty przebieg nie utworzył zapisu”, a wynik końcowy opisywać jako niepełny tylko wtedy, gdy taki zapis jest wymaganym zakresem. Dodać stronę bez własnego zapisu i potwierdzić widoczny status pominięcia oraz brak kontekstu testowego. [Wczesny powrót po utworzeniu kontekstu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/browser.mjs#L70-L76)
+
+
+278. **Nieudane otwarcie strony w próbie API jest zapisywane jako udany przebieg.** `probePage()` przechwytuje błąd `open()` i zwraca pustą listę ustaleń, bez informacji o błędzie lub statusie. Wywołujący w `runBrowser()` bezwarunkowo zapisuje wtedy `status: 'ok'` dla trybu `api`. Jeżeli samo otwarcie strony nie powiedzie się, API nie zostanie sprawdzone, ale raport uzna je za czyste; może to ukryć brak pełnego pokrycia, zwłaszcza gdy próba API nie korzysta z udanego przebiegu `clean`. **Zapobieganie:** zwracać z `probePage()` wynik zawierający status błędu otwarcia; w `runBrowser()` oznaczać go jako `incomplete`/jawnie pominięty, nigdy `ok`, i gwarantować zamknięcie kontekstu. Dodać próbę, w której `page.goto()` w trybie API odrzuca obietnicę, i sprawdzić wynik raportu oraz historię zakresu. [Połknięcie błędu otwarcia i pusty wynik](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/probe.mjs#L97-L97) · [Bezwarunkowy status `ok` dla API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/browser.mjs#L61-L65)
+
+
+Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
