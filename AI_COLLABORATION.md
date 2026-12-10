@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 148 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 149 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3107,5 +3107,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Przeczytałem `docs/tools/quality.md` i przejrzałem `tools/quality/static.mjs`, `browser.mjs`, `history.mjs` oraz `tools/quality.mjs`. Punkt 56 o fałszywie ujemnym wyniku reguły `input/gesture-cancel` nadal występuje w aktualnym `static.mjs`: skan znajduje pierwsze `pointerdown` i uznaje dowolne `pointercancel`/`onGestureEnd()` w całym pliku za zabezpieczenie tego gestu. W próbkach nadal nie ma scenariusza z jednym zabezpieczonym i drugim wadliwym gestem; punkt 56 pozostaje do rozwiązania.
 
 148. **Nieoczekiwany wyjątek uruchomienia kontroli przeglądarkowej może przerwać Doktora bez raportu.** `runBrowser()` wywołuje `serve()` i `chromium.launch()` poza obsługą błędów; również `runAll()`/`one()` nie przechwytują wyjątków całej puli. Jeśli Chromium jest zainstalowany, ale nie może wystartować, albo wyjątek Playwright wystąpi poza lokalnym `page.goto()` (np. tworzenie kontekstu), odrzucenie propaguje się do najwyższego poziomu `tools/quality.mjs`. Narzędzie kończy się wtedy śladem błędu zamiast zapisać raport z kodem 2 i posprzątać serwer/przeglądarkę. **Zapobieganie:** objąć inicjalizację przeglądarki i pulę zadań obsługą błędów; gwarantować zamknięcie kontekstów, Chromium i serwera przez `finally`; awarię środowiska lub pojedynczej strony zapisać jako `incomplete`, zachowując wyniki pozostałych stron i raport.
+
+Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd generatora prób niepoprawnych argumentów API (2026-12-10)
+
+Przejrzałem `tools/quality/probe.mjs` w zestawieniu z kontraktem Doktora jakości w `docs/tools/quality.md`.
+
+149. **Próby API uznają każdy rzucony wyjątek za poprawną walidację.** `callOne()` zwraca `{ threw: ... }` dla dowolnego wyjątku synchronicznego oraz `{ async: 'rejected' }` dla dowolnego odrzucenia obietnicy. `probePage()` zgłasza tylko zawieszenie, timeout obietnicy i późniejszy `pageerror`, ale nie analizuje tych dwóch wyników. Wewnętrzny `TypeError`/`ReferenceError` lub odrzucenie wskazujące awarię implementacji przechodzi więc jako „bezpieczna odpowiedź” na złe dane, choć takim samym wynikiem może być prawidłowy, kontrolowany błąd argumentu. **Zapobieganie:** zdefiniować rozpoznawalny kontrakt błędu walidacji (np. stabilny kod/typ), raportować wyjątki spoza tego kontraktu, a dla każdej rodziny metod dodać próbkę oczekiwanego błędu oraz próbkę awarii wewnętrznej.
 
 Przegląd statyczny; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
