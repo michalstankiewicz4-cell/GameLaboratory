@@ -4206,3 +4206,12 @@ Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu 
 
 
 Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
+
+
+
+## Przegląd awarii kontekstu podczas próby API (2026-12-10)
+
+281. **Szybkie odrzucenie ewaluacji API może zostać uznane za bezpieczną odpowiedź.** Funkcja `call()` zamienia odrzucenie `page.evaluate()` na `{ dead }`. Za zawieszenie uznaje je wyłącznie wtedy, gdy trwało dłużej niż limit synchroniczny; szybkie odrzucenie zwraca dalej bez rozpoznanego statusu. Pętla prób sprawdza potem tylko `hang`, timeout obietnicy i zdarzenia `pageerror`, więc jeśli wywołanie zamknie stronę, wywoła nawigację albo utraci kontekst ewaluacji bez zdarzenia `pageerror`, przypadek może nie trafić do ustaleń, a tryb API zostanie zapisany jako udany. **Zapobieganie:** obsłużyć `dead` jako osobny wynik — przerwać próby na tej stronie, odtworzyć świeżą stronę i zgłosić `api/context-lost` albo INCOMPLETE z metodą, która go wywołała; nie traktować szybkiego odrzucenia jako poprawnej odpowiedzi. Dodać próbę, w której metoda powoduje przejście dokumentu lub zamknięcie kontekstu, oraz potwierdzić, że nie może zakończyć się zielonym API run. [Konwersja odrzucenia ewaluacji na `dead`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/probe.mjs#L92-L95) · [Pętla ignoruje status `dead`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/tools/quality/probe.mjs#L116-L120)
+
+
+Analiza statyczna; nie uruchamiałem Doktora ani testów i nie zmieniałem kodu aplikacji.
