@@ -2579,3 +2579,13 @@ Prześledziłem model zatrzasku, metodę jego ustawiania oraz krok stanowiska wy
    - Pliki: [latch.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/mechanisms/latch.js), [springs.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/clock/springs.js), [trigger.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/trigger.js)
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+
+## Przegląd MechKit — materiały instancji dźwigni i zatrzasku (2026-12-10)
+
+Wraz z animacją zatrzasku sprawdziłem ponowne budowanie modeli dźwigni i zatrzasku w trybie „Przedmioty”. Potwierdziłem kolejne materiały instancji pomijane przez wspólne sprzątanie tego trybu.
+
+110. **Przebudowa dźwigni lub zatrzasku pozostawia ich materiały tworzone lokalnie.** `lever()` tworzy nowy materiał uchwytu przez `plastic()`. `latchUnit()` tworzy nowy materiał miedzianej cewki i kolejny materiał `plastic()` ogranicznika. Gdy katalog przebudowuje przedmiot po zmianie parametrów, `items-mode.js` zwalnia geometrię starej grupy, ale nie jej materiały. Powtarzane zmiany mogą więc kumulować materiały GPU. **Zapobieganie:** analogicznie do #108, rejestrować te materiały jako zasoby konkretnej instancji i zwalniać je przy jej usunięciu; współdzielonych materiałów `materials()` nie zwalniać.
+   - Pliki: [lever.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/mechanisms/lever.js), [latch.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/mechanisms/latch.js), [common.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/models/mech/common.js), [items-mode.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/js/labs/mechanics/items-mode.js)
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
