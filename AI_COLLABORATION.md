@@ -2767,3 +2767,9 @@ Przegląd statyczny; nie uruchamiałem laboratorium ani testów i nie zmieniałe
 Przejrzałem js/labs/mechanics/items/optics.js oraz js/labs/mechanics/items/photonics.js: lustro sferyczne, soczewkę, pryzmat, źródła laserowe i LED oraz fotodiodę. W sprawdzonym zakresie nie potwierdziłem nowego błędu statycznego.
 
 Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
+
+## Przegląd katalogu wideo i podglądu kamery (2026-12-10)
+
+Przejrzałem js/labs/mechanics/items/video.js, integrację stanowiska wideo oraz js/render/video/feed.js: przekazywanie obrazu kamery do monitora, harmonogram renderowania, ukrywanie ekranu na czas renderu i zwalnianie celu renderowania. W sprawdzonym przepływie nie potwierdziłem nowego błędu statycznego.
+
+Nie uruchamiałem laboratorium ani testów; kod aplikacji nie był zmieniany.
