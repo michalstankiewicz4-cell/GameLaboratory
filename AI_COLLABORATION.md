@@ -29,7 +29,7 @@ Ta analiza korzysta wyłącznie z usterek, ograniczeń i wcześniejszych poprawe
 
 ### Zakres i sposób czytania statystyk
 
-W zapisanych przeglądach jest 177 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
+W zapisanych przeglądach jest 178 ponumerowanych punktów. To liczba wpisów, a nie liczba niezależnych, nadal obecnych błędów: raport zawiera powtarzające się wzorce z wielu laboratoriów, poprawki historyczne, propozycje, ograniczenia i wpisy przeniesione z Tornado.io. Nie należy traktować jej jako liczby aktualnych usterek.
 
 Poniższe liczniki są orientacyjne: liczą punkty, których opis pasuje do danej rodziny, więc jeden punkt może należeć do kilku rodzin. Dają obraz tego, co często wraca w notatkach, nie ocenę aktualnego stanu programu:
 
@@ -3375,5 +3375,14 @@ Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu ap
 Porównałem zasoby tworzone przez `ClickMarker` w `js/render/effects/marker.js` ze ścieżką kończenia jego życia w `js/render/effects/swarm-fx.js`.
 
 177. **Wygasły znacznik kliku jest odłączany bez zwolnienia własnych zasobów.** Każde `marker` tworzy osobny `RingGeometry`, `CircleGeometry` i `MeshBasicMaterial`. Po przekroczeniu czasu życia `swarm-fx.js` wykonuje `root.remove(e.m.group)` i usuwa wpis z `live.marker`, ale `ClickMarker` nie ma metody `dispose()` i nie zwalnia geometrii ani materiału. Po odłączeniu nie obejmuje ich już późniejsze przejście po scenie, więc częste znaczniki mogą kumulować zasoby GPU. **Zapobieganie:** dodać `ClickMarker.dispose()` usuwające grupę i zwalniające obie geometrie oraz materiał; wywoływać je przy wygaśnięciu i czyszczeniu. Dodać sprawdzenie wielu kolejnych znaczników i powrotu liczby zasobów do poziomu bazowego.
+
+Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
+
+
+## Przegląd geometrii wspólnej fal skanu (2026-12-10)
+
+Wróciłem do `js/render/effects/scan.js` i sprawdziłem współdzielenie geometrii fal oraz jej sprzątanie przez `createSwarmEffects()` / `EffectKit.drop()`.
+
+178. **`ScanWaves.clear()` zwalnia materiały fal, ale nie wspólną geometrię sfery.** Konstruktor tworzy jedną `SphereGeometry` dla całej instancji; każda fala używa jej przez `mesh`. Przy wygasaniu i w `clear()` kod odłącza mesh oraz wywołuje `mesh.material.dispose()`, lecz nie zwalnia `this.geo`. `EffectKit.drop()` wywołuje `scans.clear()` przed przejściem po `root`, więc po odłączeniu fal ogólny cleanup nie znajdzie już geometrii. Po przebudowie lub usunięciu zestawu skanów może pozostać zaalokowany zasób GPU. **Zapobieganie:** dodać `ScanWaves.dispose()` usuwające aktywne fale i zwalniające wspólną geometrię, wywołać je przy końcu życia instancji; zwykłe `clear()` może pozostawiać geometrię do ponownego użycia. Dodać kontrolę skan → clear/dispose → ponowne utworzenie.
 
 Przegląd statyczny; nie uruchamiałem gry ani testów i nie zmieniałem kodu aplikacji.
