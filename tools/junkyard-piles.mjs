@@ -21,6 +21,7 @@ for (const [id, at] of [['platform', PLACES.platform], ['fence', PLACES.fence], 
   const g = mods[id].build(0), root = new THREE.Group(); root.add(g);
   g.updateMatrixWorld(true); g.position.y -= new THREE.Box3().setFromObject(g).min.y;
   root.position.set(...at.pos); root.rotation.set(0, (at.rotY || 0) * Math.PI / 180, 0, 'YXZ');
+  root.updateMatrixWorld(true);   // macierz świata rodzica przed zderzaczami (g.updateMatrixWorld nie liczy rodzica)
   addModelStatics(W, mods[id].colliders(), g);
 }
 // generator jak w grze (Park–Miller, ziarno 12345): ten sam układ stosów

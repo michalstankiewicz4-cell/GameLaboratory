@@ -128,6 +128,11 @@ export function checkRules(scene, { signalsOf = () => null, scenes = null } = {}
 export function createRuleRun(rules, hooks) {
   const R = rules, H = hooks, log = H.log || (() => {});
   let vars = {}, time = 0, ended = null, offs = [], queue = [], fired = new Set(), off = new Set(), edge = new Map(), everyAt = new Map();
+  // pętla reguł (np. „x >= 1 → x = 0” i „x < 1 → x = 1”, albo dwie reguły startowe włączające się nawzajem): skutki
+  // wywołują reguły od razu, więc bez limitu stos by się przepełnił — najwyżej MAX_FIRES uruchomień między klatkami,
+  // reszta przepada (ostrzeżenie raz na grę, z nazwami reguł z pętli)
+  const MAX_FIRES = 200;
+  let fires = 0, recent = [], loopWarned = false;
   const objects = () => (H.objects ? H.objects() : []);
   const find = (ref) => { if (typeof ref !== 'string' || !ref) return null; const n = ref.toLowerCase(); return objects().find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
   const pos = (ref) => { if (Array.isArray(ref)) return ref; const o = find(ref); return o ? H.positionOf(o.id) : null; };
@@ -148,6 +153,11 @@ export function createRuleRun(rules, hooks) {
   function fire(r, why) {
     if (!active(r)) return;
     if (r.if && !r.if.every(holds)) return;
+    if (++fires > MAX_FIRES) {
+      if (!loopWarned) { loopWarned = true; log('warn', `Rules loop: more than ${MAX_FIRES} rule runs in one frame (${[...new Set(recent)].map((n) => `"${n}"`).join(', ')}) — stopped until the next frame`); }
+      return;
+    }
+    recent.push(r.name); if (recent.length > 8) recent.shift();
     fired.add(r);
     log('info', `Rule "${r.name}" (${why})`);
     if (H.events) H.events.emit('rule', { name: r.name, why });
@@ -212,6 +222,7 @@ export function createRuleRun(rules, hooks) {
   return {
     start({ restore = false } = {}) {
       vars = { ...R.vars }; time = 0; ended = null; queue = []; fired = new Set(); edge = new Map(); everyAt = new Map();
+      fires = 0; recent = []; loopWarned = false;
       off = new Set(R.list.filter((r) => r.off));
       for (const r of R.list) if (r.when.every) everyAt.set(r, r.when.every);
       // zdarzenia szyny: akcje obiektów, wybory w dialogu, efekty, sygnały zachowań
@@ -242,6 +253,7 @@ export function createRuleRun(rules, hooks) {
     },
     frame(dt) {
       if (ended && R.end === 'stop') return;
+      fires = 0;
       const t0 = time; time += dt;
       for (const r of R.list) {
         const w = r.when;

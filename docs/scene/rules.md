@@ -143,7 +143,9 @@ ekranem końca? **Decyzja: do wyboru** — pole `end`: `'stop'` (domyślnie: gra
 2. Co klatkę, **po zachowaniach** (fizyka już policzona): zegar, zbliżenia, liczby gry; zdarzenia z szyny (akcje,
    sygnały, dialog, efekty) — od razu, gdy przyjdą.
 3. Reguła wyzwolona → warunki → skutki po kolei (z `wait`). Każde wykonanie — wpis w dzienniku (konsola) i zdarzenie
-   `rule` na szynie (API: `{"cmd":"events"}`).
+   `rule` na szynie (API: `{"cmd":"events"}`). Skutek może od razu wyzwolić następną regułę (`set`, `add`, `enable`);
+   pętla reguł (np. dwie reguły startowe włączające się nawzajem) zatrzymuje się po 200 uruchomieniach w jednej
+   klatce — ostrzeżenie w dzienniku (raz na grę) z nazwami reguł z pętli.
 4. Stop: wszystko wraca; reguły nie zmieniają danych sceny (tylko stan gry w pamięci).
 
 Gdzie w kodzie: `js/scene/rules.js` (bez Three.js i DOM — dane, sprawdzanie, wykonanie; jak lekarz sceny),

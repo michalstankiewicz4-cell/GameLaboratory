@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.2 — 2026-12-11 (poprawki: pętla reguł, sterty złomowiska)
+
+- **Pętla reguł gry nie przepełnia stosu** (`js/scene/rules.js`): skutki wyzwalają reguły od razu, więc np. dwie reguły
+  startowe włączające się nawzajem (`enable`) kończyły klatkę błędem „Maximum call stack size exceeded”. Teraz najwyżej
+  200 uruchomień reguł w jednej klatce, potem ostrzeżenie w dzienniku (raz na grę) z nazwami reguł z pętli
+  (zgłoszenie GPT #135).
+- **Generator stert złomowiska** (`tools/junkyard-piles.mjs`): zderzacze platformy, ogrodzenia i punktu skupu stoją
+  tam, gdzie w scenie (macierz świata grupy liczona przed zderzaczami; wcześniej wszystkie w początku układu, #304).
+  Sterty przebudowane — zmienia się położenie jednej opony.
+
 ## Program 0.171.1 · atomy 0.2.1 — 2026-12-11 (poprawki: zapis gry, nuklidy)
 
 - **Zapis gry nie zmienia prototypów** (`js/scene/save.js`, `assignInto`): klucze `__proto__`, `constructor`, `prototype`
