@@ -11,6 +11,7 @@ import { roadLight } from '../lights.js';
 import { roadMaterials, plateMaterial, decal } from '../materials.js';
 import { makeRig } from '../chassis.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
+import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 
 export const info = {
   id: 'polonez', name: 'FSO Polonez 1500', role: 'Liftback, 5 drzwi, 5 miejsc · FSO Warszawa, 1978',
@@ -344,6 +345,6 @@ export function build({ paint = info.paints[0][1], plate = 'WAP 1978', detail = 
     def: info, group, body, wheels, door, parts: { wheels: wheels.map((w) => w.group), body, door },
     materials: M, update: rig.update, rig,
     setPaint(c) { M.paint.color.set(c); },
-    dispose() { group.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); } }); },
+    dispose() { disposeObject(group); },
   }, snd);
 }

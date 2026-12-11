@@ -174,4 +174,11 @@ export class Orbs {
     for (const o of this.list) this.remove(o);
     this.list = [];
   }
+
+  /** Clears and frees this set's own resources — glow texture, shared core (the set is being replaced). */
+  dispose() {
+    this.clear();
+    this.glowTexture.dispose();
+    this.coreGeometry.dispose(); this.coreMaterial.dispose();
+  }
 }

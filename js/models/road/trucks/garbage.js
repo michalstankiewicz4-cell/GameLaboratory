@@ -21,6 +21,7 @@ import { soundChannel, withSound } from '../../shared/sound-events.js';
 
 // dane techniczne (wymiary, układ, masy, skrypty, bryły zderzeń, punkty oparcia): ./garbage/data.js
 import { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS, LIGHTS, WR, AX, HW, PIV, BL, BH, BW, T, GATE, GATE_PROF, RAM_BASE, RAM_TOP, EJL, RAM_CLOSED, FL, TH } from './garbage/data.js';
+import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 export { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS };
 
 export function build({ paint = info.paints[0][1] } = {}) {
@@ -275,6 +276,6 @@ export function build({ paint = info.paints[0][1] } = {}) {
     get tip() { return S.channels.tip || 0; }, get gateAngle() { return S.channels.gate || 0; }, get eject() { return S.channels.eject || 0; },
     // nowy kolor zabudowy: materiał MatKit z tym kolorem (mapy z barwą) na siatkach starego
     setPaint(c) { const nm = roadMatkit(K.utilityPaint(c)), was = M.body; group.traverse((o) => { if (o.material === was) o.material = nm; }); M.body = nm; },
-    dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); },
+    dispose() { disposeObject(group); },
   }, snd);
 }

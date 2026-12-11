@@ -86,6 +86,13 @@ export class BlackHoles {
     this.holes = [];
   }
 
+  /** Clears and frees the render target and the lens pass (the set is being replaced). */
+  dispose() {
+    this.clear();
+    this.dropTarget();
+    if (this.pass) { this.pass.material.dispose(); this.pass.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); this.pass = null; }
+  }
+
   // --- drawing ---
 
   /** Forgets the render target (it belongs to a renderer that is being replaced). */

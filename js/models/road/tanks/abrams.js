@@ -9,6 +9,7 @@ import { roadLight } from '../lights.js';
 import { roadMaterials, mattePaint, noiseMap, decal } from '../materials.js';
 import { makeTrack } from '../tracks.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
+import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 
 export const info = {
   id: 'abrams', name: 'M1A2 Abrams', role: 'Czołg podstawowy · 4 załogi · armata 120 mm',
@@ -294,6 +295,6 @@ export function build({ paint = info.paints[0][1], detail = 1, searchlight = fal
     def: info, group, body, turret, gun, hatch, searchlight: sl, parts: { body, turret, gun, hatch, sides, tracks: sides },
     materials: { armour: A, armourDark: Ad, nonskid }, update, rig: { state: st },
     setPaint(c) { for (const [m, k] of [[A, 1], [Ad, 0.84], [nonskid, 0.8]]) { const x = mattePaint(new THREE.Color(c).multiplyScalar(k).getHex(), { dirt: 0.18, rough: 0.86, seed: 5 }); m.map = x.map; m.needsUpdate = true; } },
-    dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); },
+    dispose() { disposeObject(group); },
   }, snd);
 }

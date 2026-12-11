@@ -158,6 +158,13 @@ export class Shots {
     for (const s of this.list) this.remove(s);
     this.list = [];
   }
+
+  /** Clears and frees this set's own resources — glow texture, shared streak and cap (the set is being replaced). */
+  dispose() {
+    this.clear();
+    this.glowTexture.dispose();
+    for (const x of [this.streakGeometry, this.capGeometry, this.streakMaterial, this.capMaterial]) x.dispose();
+  }
 }
 
 const SHOT_D = new THREE.Vector3(), SHOT_P = new THREE.Vector3();

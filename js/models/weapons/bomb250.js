@@ -3,6 +3,7 @@
 // Wymiary rzeczywiste (m): długość 1,37, średnica 0,26, masa 113 kg (ładunek ok. 30 kg).
 // Układ: +z — nos (kierunek lotu), y w górę; początek w środku ciężkości (punkt podwieszenia).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { disposeObject } from '../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 
 export const info = {
   id: 'bomb250', name: 'Bomba 250 lb GP Mk IV', role: 'Bomba burząca · RAF · 1939', length: 1.37, diameter: 0.26, mass: 113,
@@ -31,5 +32,5 @@ export function build() {
   // uchwyty podwieszenia
   for (const z of [-0.14, 0.18]) add(new THREE.TorusGeometry(0.022, 0.006, 6, 12), steel, 'suspension lug', 0, R + 0.018, z, 0, Math.PI / 2, 0);
   g.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
-  return { group: g, parts: {}, info, update() {}, dispose() { g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); } };
+  return { group: g, parts: {}, info, update() {}, dispose() { disposeObject(g); } };
 }

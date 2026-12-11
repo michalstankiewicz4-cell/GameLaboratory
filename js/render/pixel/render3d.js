@@ -157,7 +157,8 @@ export function render3d(o) {
   const cam = new THREE.OrthographicCamera(-r * Math.max(1, aspect), r * Math.max(1, aspect), r / Math.min(1, aspect), -r / Math.min(1, aspect), 0.01, r * 8);
   const U = { uT: { value: 0 }, uWindAmp: { value: built.wind ? 1 : 0 }, uFar: { value: r * 8 } };
   const pass = { albedo: new Map(), normal: new Map() };
-  g.traverse((m) => { if (!m.isMesh) return; const wind = !!m.geometry.attributes.aWind && built.wind; for (const k of ['albedo', 'normal']) pass[k].set(m, passMaterial(m.material, k, wind, U)); });
+  const own = new Set();   // materiały zbudowanego modelu (podmieniane na przebiegi) — zwalniane na końcu z jego geometrią
+  g.traverse((m) => { if (!m.isMesh) return; [].concat(m.material).forEach((x) => own.add(x)); const wind = !!m.geometry.attributes.aWind && built.wind; for (const k of ['albedo', 'normal']) pass[k].set(m, passMaterial(m.material, k, wind, U)); });
   const yaw = THREE.MathUtils.degToRad(o.yaw || 0), pitch = THREE.MathUtils.degToRad(o.pitch || 0);
   const Ld = new THREE.Vector3(Math.cos(THREE.MathUtils.degToRad(o.lightEl)) * Math.sin(THREE.MathUtils.degToRad(o.lightAz)), Math.sin(THREE.MathUtils.degToRad(o.lightEl)), Math.cos(THREE.MathUtils.degToRad(o.lightEl)) * Math.cos(THREE.MathUtils.degToRad(o.lightAz)));
   const frames = [], depths = [], buf = new Uint8Array(W * H * 4), nbuf = new Uint8Array(W * H * 4);
@@ -187,6 +188,8 @@ export function render3d(o) {
     frames.push(img); depths.push(dep);
   }
   rt.dispose(); for (const k of ['albedo', 'normal']) for (const m of pass[k].values()) m.dispose();
+  // model zbudowany tylko do tego renderu: geometrie i materiały (tekstury bywają z pamięci podręcznej kitów — zostają)
+  scene.remove(g); g.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); own.forEach((x) => x.dispose());
   return { frames, depths, W, H };
 }
 // Inner lines on the low-resolution image: where a pixel lies well behind its neighbour (a depth step), darken it.

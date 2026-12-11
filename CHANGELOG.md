@@ -3,6 +3,22 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.3 — 2026-12-11 (poprawki: zwalnianie pamięci karty graficznej)
+
+- **EffectKit** (`js/render/effects/`): przebudowa zestawu efektów (zmiana ustawień w laboratorium efektów, `clear`)
+  zwalnia zasoby własne zestawów — tekstury poświaty strzałów i kul, wspólne geometrie i materiały strzałów i kul,
+  kulę fal skanu, tekstury wiązek, cel renderowania i przebieg soczewki czarnej dziury (nowe `dispose()` w `Shots`,
+  `Orbs`, `BlackHoles`, `ScanWaves`, zestawie roju). Zmierzone w laboratorium efektów: 10 przebudów z grającymi
+  efektami — wcześniej +71 tekstur i +42 geometrie, teraz bez przyrostu (zgłoszenia GPT #246–249).
+- **LiquidKit** (`js/render/fluid/liquid.js`): `disposeLiquid(root)` i `jet.dispose()` — geometrie, materiały i tekstury
+  z przesuwem (wypadają z `tickLiquids`); Warsztat zwalnia dyszę, którą usunięto (#250).
+- **Pixel Studio** (`js/render/pixel/render3d.js`): model zbudowany do renderu 3D jest zwalniany po renderze (#251).
+- **SkyKit** (`skyEnvironment`): kula nieba do mapy odbić zwalniana po każdym odświeżeniu (#252).
+- **ForestKit**: `dispose()` zwalnia też płaszczyznę impostorów i materiały gatunków (#254, #255).
+- **Modele**: `dispose()` pojazdów RoadKit (Polonez, Urbino, Abrams, śmieciarka), tramwaju Swing i broni (Beryl,
+  bomba) zwalnia geometrie i materiały przez wspólne `disposeObject` (`js/render/dispose.js`; tekstury z pamięci
+  podręcznej kitów zostają) (#256, #257, #308).
+
 ## Program 0.171.2 — 2026-12-11 (poprawki: pętla reguł, sterty złomowiska)
 
 - **Pętla reguł gry nie przepełnia stosu** (`js/scene/rules.js`): skutki wyzwalają reguły od razu, więc np. dwie reguły

@@ -9,6 +9,7 @@ import { roundBox, sideExtrude, truckWheel } from '../geom.js';
 import { roadLight } from '../lights.js';
 import { roadMaterials, sidewallMap, fabricMap, textMap, noiseMap, decal } from '../materials.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
+import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 
 export const info = {
   id: 'urbino18', name: 'Solaris Urbino 18 electric', role: 'Autobus przegubowy MZA · 4 pary drzwi · ok. 140 miejsc',
@@ -312,6 +313,6 @@ export function build({ paint = info.paints[0][1], detail = 1 } = {}) {
     materials: M, update, rig: { state: st },
     articulation: () => st.phi,
     setPaint(c) { yellow.color.set(c); },
-    dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); },
+    dispose() { disposeObject(group); },
   }, snd);
 }

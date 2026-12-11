@@ -7,6 +7,7 @@
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude } from '../../road/geom.js';
 import { roadMaterials, fabricMap, textMap, noiseMap, decal } from '../../road/materials.js';
+import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 
 export const info = {
   id: 'swing', name: 'PESA Swing 120Na', role: 'Tramwaj niskopodłogowy · 5 członów · Tramwaje Warszawskie',
@@ -275,6 +276,6 @@ export function build({ paint = info.paints[0][1] } = {}) {
     def: info, group, body: sections[0].g, sections, doors, parts: { sections: sections.map((s) => s.g), pantograph: panto },
     materials: M, update, rig: { state: st },
     setPaint(c) { yellow.color.set(c); },
-    dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); },
+    dispose() { disposeObject(group); },
   };
 }

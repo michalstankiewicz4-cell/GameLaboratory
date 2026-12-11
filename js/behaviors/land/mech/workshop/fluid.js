@@ -53,7 +53,7 @@ export function createFluids({ group, TOP, name, fx = group }) {
   }
   function build(parts, links) {
     for (const [l, h] of hoses) if (!links.includes(l)) { group.remove(h); hoses.delete(l); }
-    for (const [pt, j] of jets) if (!parts.includes(pt)) { fx.remove(j.group); jets.delete(pt); }
+    for (const [pt, j] of jets) if (!parts.includes(pt)) { fx.remove(j.group); j.dispose(); jets.delete(pt); }
     for (const pt of [...st.keys()]) if (!parts.includes(pt)) st.delete(pt);
     links.filter((l) => l.kind === 'hose').forEach(lay);
     for (const pt of parts) if (pt.b.fl === 'nozzle' && !jets.has(pt)) { const j = createJet({ d: pt.b.d, kind: 'water', drops: 120 }); fx.add(j.group); jets.set(pt, j); }
@@ -142,5 +142,5 @@ export function createFluids({ group, TOP, name, fx = group }) {
   function save() { return { st: Object.fromEntries([...st].map(([pt, s]) => [pt.id, { ...s }])), spilled }; }
   function load(d, parts) { for (const pt of parts) { const v = d.st && d.st[pt.id]; if (v) Object.assign(S(pt), v); } spilled = +d.spilled || 0; }
   return { save, load, link, build, tick, stats, fitPour, refill, pourBack, fill, get warn() { return warn; }, get flow() { return flow; }, state: S,
-    clear() { for (const h of hoses.values()) group.remove(h); hoses.clear(); for (const j of jets.values()) fx.remove(j.group); jets.clear(); st.clear(); path = null; spilled = 0; } };
+    clear() { for (const h of hoses.values()) group.remove(h); hoses.clear(); for (const j of jets.values()) { fx.remove(j.group); j.dispose(); } jets.clear(); st.clear(); path = null; spilled = 0; } };
 }

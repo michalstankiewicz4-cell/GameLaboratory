@@ -45,4 +45,6 @@ export class ScanWaves {
     this.list = this.list.filter((w) => !w.done);
   }
   clear() { for (const w of this.list) { this.scene.remove(w.mesh); w.mesh.material.dispose(); } this.list = []; }
+  /** Clears and frees the shared sphere (the set is being replaced). */
+  dispose() { this.clear(); this.geo.dispose(); }
 }

@@ -92,7 +92,7 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
     };
   }
   function drop() {
-    fx.swarm.clear(); fx.damage.dispose(); fx.land.dispose(); fx.shot.clear(); fx.orb.clear(); fx.bolt.clear(); fx.zap.clear(); fx.bubble.clear(); fx.hole.clear();
+    fx.swarm.dispose(); fx.damage.dispose(); fx.land.dispose(); fx.shot.dispose(); fx.orb.dispose(); fx.bolt.clear(); fx.zap.clear(); fx.bubble.clear(); fx.hole.dispose();
     root.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach((x) => x.dispose()); });
     root.clear();
   }

@@ -4,6 +4,7 @@
 // Wymiary rzeczywiste (m): długość 0,943 (z rozłożoną kolbą), lufa 0,457, masa 3,35 kg.
 // Układ: +z — wylot lufy, y w górę, +x — lewa strona; początek w środku chwytu pistoletowego (tu trzyma prawa dłoń).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { disposeObject } from '../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 
 export const info = {
   id: 'beryl', name: 'kbs wz. 96 Beryl', role: 'Karabinek 5,56 mm · FB Radom · 1996',
@@ -76,5 +77,5 @@ export function build() {
     if (o.fire) flashT = 0.05;
     flashT -= dt; flash.visible = flashT > 0; if (flash.visible) flash.rotation.z = Math.random() * 6.28;
   }
-  return { group: g, parts, info, update, dispose() { g.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); } }); } };
+  return { group: g, parts, info, update, dispose() { disposeObject(g); } };
 }

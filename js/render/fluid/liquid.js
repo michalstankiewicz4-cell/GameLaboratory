@@ -28,6 +28,19 @@ let BASE = null;
 const baseTex = () => BASE || (BASE = rippleNormalTex(7));
 // tekstura z przesuwem (własne przesunięcie, wspólny obraz); speed — [u, v] na sekundę
 function animTex(repeat = 1, speed = [0.02, 0.013]) { const t = baseTex().clone(); t.needsUpdate = true; t.repeat.set(repeat, repeat); t.userData.speed = speed; TEX.push(t); return t; }
+// zwolnienie cieczy, która odpada (geometrie, materiały, ich tekstury z przesuwem — wypadają też z tickLiquids)
+export function disposeLiquid(root) {
+  const seen = new Set();
+  root.traverse((o) => {
+    if (o.isInstancedMesh) o.dispose();
+    if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
+    for (const m of o.material ? [].concat(o.material) : []) {
+      if (seen.has(m)) continue; seen.add(m);
+      for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture && t !== BASE) { const i = TEX.indexOf(t); if (i >= 0) TEX.splice(i, 1); t.dispose(); } }
+      m.dispose();
+    }
+  });
+}
 export function tickLiquids(dt) { for (const t of TEX) { t.offset.x = (t.offset.x + t.userData.speed[0] * dt) % 1; t.offset.y = (t.offset.y + t.userData.speed[1] * dt) % 1; } }
 
 // woda: kolor przy grubej warstwie z pochłaniania (czerwony ginie najszybciej) — przejrzysta, lekko błękitna w głębi
@@ -116,7 +129,7 @@ export function createJet({ d = 0.008, kind = 'water', seg = 64, radial = 14, dr
     dropMesh.instanceMatrix.needsUpdate = true;
     ripples.update(dt);
   }
-  return { group, update, material: mat };
+  return { group, update, material: mat, dispose: () => disposeLiquid(group) };
 }
 
 /* ---------------- kręgi na powierzchni ---------------- */

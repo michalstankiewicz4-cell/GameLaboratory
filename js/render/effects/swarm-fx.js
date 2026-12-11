@@ -148,5 +148,11 @@ export function createSwarmEffects(root, S) {
     play, step,
     counts: () => ({ ...Object.fromEntries(Object.entries(live).map(([k, a]) => [k, a.length])), warp: h.trails.length + Array.from(h.warpT).filter((x) => x > 0).length, scan: scans.list.length }),
     clear() { for (const k of Object.keys(live)) live[k] = []; scans.clear(); h.warpT.fill(0); h.trails.length = 0; },
+    // przebudowa zestawu: jak clear, a do tego zasoby własne — kula fal skanu i tekstury wiązek (makeBeams; geometrie
+    // i materiały wiązek zwalnia sprzątanie root)
+    dispose() {
+      this.clear(); scans.dispose();
+      for (const b of [h.beams, h.piercerBeams]) for (const m of [b.band, b.hits]) if (m.material.map) m.material.map.dispose();
+    },
   };
 }

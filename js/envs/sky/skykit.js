@@ -176,5 +176,6 @@ export function skyEnvironment(renderer, u) {
   })));
   const rt = pm.fromScene(s, 0.02);
   pm.dispose();
+  s.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });   // kula nieba tylko do tej mapy (mundury u — wspólne)
   return rt;
 }
