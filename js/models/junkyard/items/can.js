@@ -51,7 +51,7 @@ function lidParts(lod) {
   place(hg, [0, yL + 0.0002, 0], [-Math.PI / 2, 0, 0]);
   const dark = new THREE.MeshStandardMaterial({ color: '#050505', roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   dark.name = 'otwór';
-  const hm = part('otwór wlewu', hg, dark); hm.castShadow = false; out.push(hm);
+  const hm = part('otwór wlewu', hg, dark); hm.castShadow = false; hm.userData.castShadow = false; out.push(hm);   // userData: wyjątek zostaje w scenie (prefabrykat, instancje)
   if (lod) return out;
   // nit
   out.push(part('nit', lathe([[0, yL - 0.0004], [0.0021, yL - 0.0004], [0.0023, yL + 0.0006], [0.0018, yL + 0.0011], [0, yL + 0.0012]], 16), mat('aluminium')));
@@ -83,7 +83,7 @@ export function buildCan(variant = 0, lod = 0, wallSteps = 2, segs = null) {
 }
 
 export const info = {
-  id: 'can', name: 'Puszka aluminiowa 0,33 l', version: '1.0.0',
+  id: 'can', name: 'Puszka aluminiowa 0,33 l', version: '1.0.1',
   mass: 0.0135, material: 'aluminium', variants: VARIANTS.length,
   // puszka uproszczona: ten sam opór w każdej osi
   crush: { x: 0.35, y: 0.35, z: 0.35 }, minScale: { x: 0.3, y: 0.3, z: 0.3 },

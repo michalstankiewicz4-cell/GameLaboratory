@@ -3,6 +3,29 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.6 · wygląd 1.8.12 — 2026-12-11 (poprawki: zapis gry, pogoda, zniszczenia, tory, zasoby)
+
+- **Zapis gry**: wymuszenia pogody (`force()`) zapisane i odtwarzane przy wczytaniu w swoich chwilach (`weather.save()`
+  / `restore()`; wcześniej wczytanie wracało do przebiegu z ziarna albo gubiło zmianę, #317); czas pogody tylko jako
+  skończona liczba ≥ 0, cyklon przyjmuje tylko skończony krok (najwyżej doba) — `1e999` w zapisie dawało `NaN` (#261);
+  `plain()` zapisuje ten sam obiekt z dwóch pól w obu (pomijany był drugi; cykle dalej pomijane, #320); zapisany gracz,
+  którego nie ma już w scenie — ostrzeżenie przy wczytaniu, z nazwą obiektu, którym gra teraz steruje (#321).
+- **Zmienna pogoda** (`weather-cycle.js`): `set()` po `force()` zostawia wymuszone przejście (dalsze odcinki z nowych
+  ustawień; wcześniej harmonogram wracał do początku, #318). **Cyklon**: `checkCyclone` — pola z zewnątrz w zakresach
+  suwaków (oko 8–60 km…), zły argument to błąd i cyklon bez zmian (`LookApi.cyclone.set({ eye: 0 })` dawało `NaN`
+  w deszczu); pasmo deszczu bez dzielenia przez zero (#319).
+- **Zniszczenia w scenie** (`js/scene/destruct.js`): części budynku mają skalę i wysokość obiektu sceny, jak model
+  prefabrykatu (`scaleHouse` w HouseKit, `addHouse({ y })`; wcześniej skok przy pierwszym uszkodzeniu, #314, #315).
+- **Tory**: `pathTrack`, `buildPathTrack` i `buildTrack` sprawdzają krok, punkty, długość szyny i szczelinę — zły
+  argument to opisowy błąd zamiast pętli bez końca (#310–#312); `createSim({ power: 0 })` to naprawdę 0 (#313).
+- **Zasoby** (`js/scene/assets.js`): rodzaj i nazwa tylko jako własne klucze — nazwa `__proto__` i rodzaj `constructor`
+  odrzucone (wcześniej „zapisane”, a nic nie zapisano, #258); zapisane tło miejsca z warstwą `null` nie przerywa startu
+  dźwięku gry (#316).
+- **Puszka** (JunkKit 1.0.1): wyłączony cień otworu wlewu zostaje w scenie — prefabrykat i instancje czytają
+  `userData.castShadow` (#288). **Strona gry**: starsze wczytanie sceny nie nadpisuje karty nowszego (#253).
+  **Odtwarzanie dziennika API**: paczka atomowa z poleceniem gry lub widoku, cofnięta w zapisie, jest pomijana w całości
+  (#263).
+
 ## Program 0.171.5 — 2026-12-11 (poprawki narzędzi: kontrola jakości, ścieżki, serwery)
 
 - **Kontrola jakości** (`tools/quality.mjs`, `tools/quality/`): nieznany tryb w `--modes` i `--jobs` inne niż liczba

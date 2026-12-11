@@ -63,7 +63,7 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
     if (st != null) S.objects[r.obj.id] = { behavior: r.id, state: st };
   }
   if (g.rules) S.rules = g.rules.save();
-  if (g.weather && g.weather.on) S.weather = { elapsed: +g.weather.elapsed.toFixed(3) };
+  if (g.weather && g.weather.on) S.weather = g.weather.save();
   if (g.ui) {
     const trees = {}, points = {};
     for (const b of g.ui.def.windows.flatMap((w) => w.body || [])) {
@@ -97,7 +97,7 @@ export function applySave(S, g) {
     catch (e) { warn.push(`${r.obj.name}: ${e.message}`); }
   }
   if (S.rules && g.rules) g.rules.load(S.rules);
-  if (S.weather && g.weather) g.weather.advance(S.weather.elapsed);
+  if (S.weather && g.weather) g.weather.restore(S.weather);
   if (S.ui.trees && g.ui) {
     for (const [name, t] of Object.entries(S.ui.trees)) { const ts = g.ui.tree(name); if (ts) ts.load(t); else warn.push(`game UI tree "${name}": not in the game UI`); }
     for (const [path, v] of Object.entries(S.ui.points || {})) if (v != null) g.ui.set((s) => place(s, path, v));

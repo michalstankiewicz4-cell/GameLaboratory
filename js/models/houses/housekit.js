@@ -194,6 +194,15 @@ const BUILD = {
   },
 };
 
+// budynek w skali s (obiekt sceny ze skalą): kopia z wymiarami części razy s — obrys, grubość, położenie (objętości,
+// masy i wytrzymałość liczy świat zniszczeń z tych wymiarów); s = 1 — ten sam budynek
+export function scaleHouse(house, s = 1) {
+  if (!(Number.isFinite(s) && s > 0)) throw new Error('scaleHouse: s must be a finite number > 0');
+  if (s === 1) return house;
+  return { ...house, ...(house.size ? { size: house.size.map((v) => v * s) } : {}),
+    parts: house.parts.map((sp) => ({ ...sp, poly: sp.poly.map(([a, b]) => [a * s, b * s]), t: sp.t * s, pos: sp.pos.map((v) => v * s) })) };
+}
+
 export function buildHouse(type = 'cottage', { seed = 1 } = {}) {
   const T = BUILD[type] ? type : 'cottage', r = rng(seed * 7717 + T.length * 131);
   const { B, size, tint } = BUILD[T](r);

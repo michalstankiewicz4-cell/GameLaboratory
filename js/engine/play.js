@@ -196,6 +196,8 @@ export function createPlay(store, world, controls, actions, events) {
     let warnings;
     try {
       warnings = applySave(S, gameState());
+      // zapisany gracz zniknął ze sceny: gra wybrała innego — ostrzeżenie (nie tylko wtedy, gdy zapis ma też jego stan)
+      if (S.player && !player) warnings.unshift(`the saved player (object ${S.player}) is not in the scene any more — now playing ${me ? me.obj.name : 'another object'}`);
       // jedna bardzo krótka klatka: zachowania ustawiają modele ze stanu z zapisu (położenie, części), światy rysują bryły
       runs.forEach((r) => r.run.step(1e-4, {}, lastT));
       if (items) items.sync();

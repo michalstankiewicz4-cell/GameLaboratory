@@ -31,6 +31,17 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const D2R = Math.PI / 180;
 const opt = (C) => ({ ...CYCLONE_DEFAULTS, ...(C || {}) });
+// ustawienia z zewnątrz (API, okno): każde podane pole sprawdzone — zły typ albo zakres to błąd z opisem i cyklon bez zmian
+// (oko 0 dawało NaN w paśmie deszczu i w pogodzie sceny); zakresy jak suwaki laboratorium wyglądu
+const RANGES = { eye: [8, 60], dist: [0, 600], bearing: [0, 360], trackDir: [0, 360], trackSpeed: [1, 15], t: [0, 1e7] };
+export function checkCyclone(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('cyclone: settings must be an object');
+  for (const [k, [a, b]] of Object.entries(RANGES)) if (o[k] != null && !(typeof o[k] === 'number' && Number.isFinite(o[k]) && o[k] >= a && o[k] <= b)) throw new Error(`cyclone: ${k} must be a number ${a}–${b}`);
+  if (o.category != null && !CATEGORIES.some((c) => c.id === o.category)) throw new Error(`cyclone: category one of ${CATEGORIES.map((c) => c.id).join(', ')}`);
+  if (o.hemisphere != null && o.hemisphere !== 'north' && o.hemisphere !== 'south') throw new Error('cyclone: hemisphere "north" or "south"');
+  for (const k of ['moving', 'spouts']) if (o[k] != null && typeof o[k] !== 'boolean') throw new Error(`cyclone: ${k} must be true or false`);
+  return o;
+}
 export const vmaxOf = (cat) => (CATEGORIES[clamp(Math.round(cat), 0, 5)] || CATEGORIES[3]).vmax;
 
 // położenie sceny względem środka (km) po czasie t: start z bearing i dist, środek idzie w trackDir
@@ -40,7 +51,7 @@ export function relOf(C, t = C.t || 0) {
 }
 // spiralne pasma (0…1) w punkcie (km od środka): spirala logarytmiczna, obraca się z cyklonem (pełny obrót ok. 4 h)
 export function bandAt(C, rx, rz, t = 0) {
-  const Rm = C.eye, r = Math.hypot(rx, rz) + 1e-6, x = r / Rm, s = C.hemisphere === 'south' ? -1 : 1;
+  const Rm = Math.max(3, C.eye), r = Math.hypot(rx, rz) + 1e-6, x = r / Rm, s = C.hemisphere === 'south' ? -1 : 1;   // promień oka jak w cycloneAt (bez dzielenia przez 0)
   const th = Math.atan2(rz, rx) * s + t * 2 * Math.PI / 14400;
   const ph = th - Math.log(x) / Math.tan(PITCH);
   const b = Math.pow(0.5 + 0.5 * Math.cos(NBANDS * ph), 5);
@@ -103,7 +114,7 @@ export function createCyclone(opts = {}) {
     get time() { return time; }, set time(v) { time = Math.max(0, v); params = cycloneWeather(C, time); },
     get params() { return { ...params }; },
     get at() { return cycloneAt(C, time); },
-    step(dt = 0) { time += Math.max(0, dt); params = cycloneWeather(C, time); return { ...params }; },
-    set(o = {}) { C = opt({ ...C, ...o }); if (o.t != null) time = o.t; params = cycloneWeather(C, time); },
+    step(dt = 0) { dt = +dt; if (Number.isFinite(dt) && dt > 0) time += Math.min(dt, 86400); params = cycloneWeather(C, time); return { ...params }; },   // krok skończony, najwyżej doba (jak cykl pogody)
+    set(o = {}) { checkCyclone(o); C = opt({ ...C, ...o }); if (o.t != null) time = o.t; params = cycloneWeather(C, time); },
   };
 }

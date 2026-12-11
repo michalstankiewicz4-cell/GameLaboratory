@@ -533,6 +533,9 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
           if (e.opaque) { if (e.sync) build(() => store.load(normalize(e.sync))); out.skipped++; out.matched++; return; }   // odtworzenie w dzienniku: jego wynik (stan sceny po)
           if (e.sync) build(() => store.load(normalize(e.sync)));   // stan sceny przed wpisem: zmiana poza API albo punkt kontrolny
           if (e.live && cmdsOf(e.input).every((x) => x && LIVE.has(x.cmd))) { out.skipped++; return; }
+          // paczka atomowa z poleceniem gry lub widoku, cofnięta w zapisie: scena się nie zmieniła — bez odfiltrowania
+          // tego polecenia (to ono mogło ją cofnąć), reszta wykonałaby się mimo zapisanego „skipped”
+          if (e.live && e.input && e.input.cmd == null && e.input.atomic === true && e.result && e.result.ok === false) { out.skipped++; return; }
           const list = cmdsOf(e.input).filter((x) => !(x && LIVE.has(x.cmd)));
           const input = Array.isArray(e.input) ? list : e.input && e.input.cmd == null && Array.isArray(e.input.commands) ? { ...e.input, commands: list } : e.input;
           const got = { ...brief(dispatch(input)), after: sceneHash(store.scene) };

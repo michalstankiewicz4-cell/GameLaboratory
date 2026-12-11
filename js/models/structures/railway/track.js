@@ -39,6 +39,10 @@ function sweep(profile, at, length, u0, step) {
 
 // length [m]; radius [m] (0 = prosto); railLength: długość szyny między stykami [m]; gap: szczelina na styku [m]
 export function buildTrack({ length = 30, radius = 0, railLength = 25, gap = 0.025, ballast = true, sleepers = true } = {}) {
+  // złe wymiary — opisowy błąd (railLength 0 lub ujemne: pętla odcinków bez końca)
+  if (!(Number.isFinite(length) && length > 0)) throw new Error('buildTrack: length must be a finite number > 0 (m)');
+  if (!(Number.isFinite(railLength) && railLength > 0)) throw new Error('buildTrack: railLength must be a finite number > 0 (m)');
+  if (!(Number.isFinite(gap) && gap >= 0 && gap < railLength)) throw new Error('buildTrack: gap must be ≥ 0 and shorter than railLength (m)');
   const mat = trainMaterials(), at = stationFn(length, radius), prof = railProfile();
   const root = new THREE.Group(); root.name = radius ? "tor (łuk)" : "tor (prosty)";
   const step = radius ? 0.5 : length;

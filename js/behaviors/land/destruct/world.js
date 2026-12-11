@@ -5,7 +5,7 @@
 // (impacts.js). Rysowanie: BatchedMesh na materiał (batches.js). Opis: docs/behaviors/destruct.md.
 //
 // createWorld(scene, { ground(x, z), wind?(x, y, z, out), maxFragments, chips, physicsWorker }) → world:
-//   addHouse(house, { x, z, rot, hidden }) → building    house z buildHouse (js/models/houses/housekit.js)
+//   addHouse(house, { x, y, z, rot, hidden }) → building house z buildHouse (js/models/houses/housekit.js); y — podstawa (brak — grunt)
 //   addObject(obj3d, { m, pts, r, A, size, kind, sleep }) → body   przedmiot z własną siatką (beczka, opona…)
 //   hit(point, J, { radius })                           uderzenie: punkt [Vector3], impuls [Vector3, N·s]
 //   windDamage(x, z, R, speedAt(x, y, z), dt)           wiatr niszczy części w promieniu R (szyby pierwsze)
@@ -81,8 +81,8 @@ export function createWorld(scene, opts = {}) {
   /* ---------------- budynki ---------------- */
   // hidden: części niewidoczne, dopóki budynek nie dostanie pierwszego uszkodzenia (gra pokazuje do tego czasu model
   // z laboratorium miasta; onReveal mówi, kiedy go schować)
-  function addHouse(house, { x = 0, z = 0, rot = 0, hidden = false } = {}) {
-    const bM = new THREE.Matrix4().compose(new THREE.Vector3(x, ground(x, z), z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), _s);
+  function addHouse(house, { x = 0, y = null, z = 0, rot = 0, hidden = false } = {}) {   // y: podstawa budynku; null — grunt pod x, z
+    const bM = new THREE.Matrix4().compose(new THREE.Vector3(x, Number.isFinite(y) ? y : ground(x, z), z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), _s);
     const bld = { house, x, z, rot, M: bM, parts: [], tint: house.tint ? new THREE.Color(house.tint) : null, vol0: 0, volGone: 0, hidden };
     for (const sp of house.parts) {
       const M = new THREE.Matrix4().compose(new THREE.Vector3(...sp.pos), new THREE.Quaternion(...sp.quat), _s).premultiply(bM);

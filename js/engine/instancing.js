@@ -39,7 +39,7 @@ export function createInstancing(scene) {
     if (b && b.cap >= need) return b;
     const cap = Math.max(16, need * 2), im = new THREE.InstancedMesh(x.geo, x.mat, cap);
     im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    im.frustumCulled = true; im.castShadow = true; im.receiveShadow = true; im.name = 'instances ' + (x.m.name || x.geo.type);
+    im.frustumCulled = true; im.castShadow = x.m.userData.castShadow !== false; im.receiveShadow = true; im.name = 'instances ' + (x.m.name || x.geo.type);   // castShadow: wyjątek modelu (para geometria + materiał — jedna część)
     if (b) { holder.remove(b.im); b.im.dispose(); }
     holder.add(im);
     b = { im, cap, n: 0 }; buckets.set(x.key, b); return b;

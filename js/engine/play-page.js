@@ -44,16 +44,19 @@ const game = createGame($('view'), {
 window.game = game;
 
 const catalogName = (id) => { const c = window.GameLabCatalog && window.GameLabCatalog.scenes.find((s) => s.id === id); return c ? (lang === 'pl' ? c.namePl || c.name : c.name) : id; };
+let opening = 0;   // numer ostatniego open(): starsze po swoich await nie ruszają już karty (scena już inna)
 async function open(data, { editorHref = 'editor/index.html' } = {}) {
+  const my = ++opening;
   ready = false; go.hidden = true; card.hidden = false; msg.textContent = t('game.loading');
   try {
     const s = await game.load(data);
     await Promise.race([texturesReady(), new Promise((ok) => setTimeout(ok, 20000))]);   // tekstury MatKit z wątków (najwyżej 20 s)
+    if (my !== opening) return;
     title.textContent = s.name; document.title = s.name + ' | GameLaboratory';
     msg.textContent = ''; go.textContent = t('game.start'); go.hidden = false; ready = true;
     edit.hidden = !editorHref; if (editorHref) edit.href = editorHref;
   } catch (e) {
-    if (e && e.superseded) return;   // w trakcie przyszła następna scena — kartę ustawia jej wczytanie
+    if ((e && e.superseded) || my !== opening) return;   // w trakcie przyszła następna scena — kartę ustawia jej wczytanie
     title.textContent = 'GameLaboratory'; msg.textContent = t('game.bad', { error: e.message });
   }
 }

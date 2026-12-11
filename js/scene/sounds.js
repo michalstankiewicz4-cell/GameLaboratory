@@ -31,7 +31,8 @@ export function soundOf(name, get = getAsset) {
   if (SOUNDS[name]) return { kind: 'sound', def: { sound: name } };
   if (AMBIENCES[name]) return { kind: 'ambience', def: AMBIENCES[name] };
   const s = get('sound', name); if (s && SOUNDS[s.sound]) return { kind: 'sound', def: s };
-  const a = get('ambience', name); if (a && Array.isArray(a.layers)) return { kind: 'ambience', def: a };
+  // zapisane tło: tylko warstwy będące obiektami (uszkodzony zapis z null w liście przerywał start dźwięku gry)
+  const a = get('ambience', name); if (a && Array.isArray(a.layers)) { const layers = a.layers.filter((l) => l && typeof l === 'object' && !Array.isArray(l)); if (layers.length) return { kind: 'ambience', def: { ...a, layers } }; }
   return null;
 }
 /** Zasięg dźwięku obiektu [m] — odległość pełnej głośności: pole „soundRange” albo domyślna rodzaju (SfxKit refOf; tło

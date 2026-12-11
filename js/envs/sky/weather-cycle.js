@@ -13,7 +13,7 @@
 //   now → { from, to, u } (u 0…1 — postęp przejścia; 0 — trwa pogoda from),
 //   upcoming(n) → [{ weather, at, until }] (s od teraz: początek i koniec przejścia do tej pogody),
 //   force(id, change?) — przejście do pogody teraz (przez change s), dalej po tabeli,
-//   set(opts) — nowe ustawienia (od tej samej chwili), reset(), opts }
+//   set(opts) — nowe ustawienia (od tej samej chwili; po force() wymuszone przejście zostaje), reset(), opts }
 import { WEATHER } from './skykit.js';
 
 export const PARAMS = ['coverage', 'density', 'haze', 'wind', 'scale', 'rain', 'vis', 'lightning'];
@@ -76,7 +76,7 @@ function cleanOpts(O) {
 }
 export function createWeatherCycle(opts = {}) {
   let O = cleanOpts({ ...clone(CYCLE_DEFAULTS), ...clone(opts && typeof opts === 'object' ? opts : {}) });
-  let rand, trand, segs, time = 0, params;   // trand: osobny los trąb (ta sama kolejność pogód co bez nich)
+  let rand, trand, segs, time = 0, params, forced = false;   // trand: osobny los trąb (ta sama kolejność pogód co bez nich); forced — po force()
   function pickNext(id) {
     const row = (Object.hasOwn(O.table, id) && O.table[id]) || {}, ids = Object.keys(row).filter((k) => Object.hasOwn(WEATHER, k) && Number.isFinite(row[k]) && row[k] > 0);
     if (!ids.length) return id;
@@ -99,7 +99,7 @@ export function createWeatherCycle(opts = {}) {
     if (i > 0) { segs.splice(0, i); i = 0; }   // minione odcinki nie są potrzebne
     return segs[0];
   }
-  function reset() { rand = rng(O.seed); trand = rng((O.seed * 7919 + 13) >>> 0); segs = []; time = 0; push(typeof O.start === 'string' && Object.hasOwn(WEATHER, O.start) ? O.start : 'fair', 0); }
+  function reset() { forced = false; rand = rng(O.seed); trand = rng((O.seed * 7919 + 13) >>> 0); segs = []; time = 0; push(typeof O.start === 'string' && Object.hasOwn(WEATHER, O.start) ? O.start : 'fair', 0); }
   function evaluate() {
     const s = current(), u = time <= s.holdEnd ? 0 : (time - s.holdEnd) / (s.end - s.holdEnd);
     params = u <= 0 ? { ...s.from } : blend(s.from, only(WEATHER[s.next]), u, O.fronts);
@@ -125,10 +125,17 @@ export function createWeatherCycle(opts = {}) {
       const s = current(), name = time <= s.holdEnd ? s.weather : s.next;
       const dur = Math.max(1, change != null ? +change : between(rand, O.change));
       segs = [{ weather: name, from: only(params), start: time, holdEnd: time, end: time + dur, next: id }];
-      push(id, time + dur);
+      push(id, time + dur); forced = true;
       evaluate(); return api.now;
     },
-    set(o = {}) { const keep = time; O = cleanOpts({ ...O, ...clone(o && typeof o === 'object' ? o : {}) }); reset(); time = keep; evaluate(); },
+    // nowe ustawienia od tej samej chwili: przebieg z ziarna odtworzony do obecnego czasu; po force() — wymuszone
+    // przejście zostaje (bieżący odcinek), dalsze odcinki już z nowych ustawień
+    set(o = {}) {
+      const keep = time, cur = forced ? current() : null;
+      O = cleanOpts({ ...O, ...clone(o && typeof o === 'object' ? o : {}) });
+      if (cur) segs = [cur]; else { reset(); time = keep; }
+      evaluate();
+    },
     reset() { reset(); evaluate(); },
   };
   return api;

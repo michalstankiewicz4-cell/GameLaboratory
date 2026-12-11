@@ -62,7 +62,7 @@ export function normalizeSave(d) {
     player: typeof d.player === 'string' ? d.player : null,
     ...(cam ? { camera: cam } : {}),   // zła kamera w zapisie: wczytanie zostawia kamerę gry
     ...(d.rules ? { rules: obj(d.rules) } : {}),
-    ...(d.weather ? { weather: obj(d.weather) } : {}),
+    ...(d.weather ? { weather: weatherOf(obj(d.weather)) } : {}),
     objects: obj(d.objects), worlds: worldsOf(obj(d.worlds)), ui: obj(d.ui),
   };
 }
@@ -125,14 +125,18 @@ export function plain(v, seen = new WeakSet()) {
   if (v.isVector2 || v.isVector3 || v.isVector4 || v.isQuaternion || v.isEuler || v.isColor) return v.toArray().map((x) => (typeof x === 'number' ? round(x) : x));
   if (ArrayBuffer.isView(v)) return Array.from(v, round);
   if (v.isObject3D || v.isMaterial || v.isBufferGeometry || v.isTexture || v instanceof Map || v instanceof Set) return undefined;
+  // seen — obiekty na bieżącej ścieżce (cykl); ten sam obiekt w dwóch polach to nie cykl — zapisany w obu
   if (seen.has(v)) return undefined;
-  seen.add(v);
-  if (Array.isArray(v)) return v.map((x) => { const p = plain(x, seen); return p === undefined ? null : p; });
+  if (Array.isArray(v)) { seen.add(v); const a = v.map((x) => { const p = plain(x, seen); return p === undefined ? null : p; }); seen.delete(v); return a; }
   const proto = Object.getPrototypeOf(v); if (proto !== Object.prototype && proto !== null) return undefined;   // instancje klas — tylko przez pick()
+  seen.add(v);
   const o = {};
   for (const [k, x] of Object.entries(v)) { const p = plain(x, seen); if (p !== undefined) o[k] = p; }
+  seen.delete(v);
   return o;
 }
+// pogoda z zapisu: elapsed tylko jako skończona liczba ≥ 0 (1e999 w JSON-ie to Infinity — cyklon dałby NaN)
+function weatherOf(w) { const e = w.elapsed; if (!(typeof e === 'number' && Number.isFinite(e) && e >= 0)) delete w.elapsed; return w; }
 // klucze, które w obiekcie JS nie są zwykłymi polami: przypisanie zmieniłoby prototyp (__proto__ — także globalny
 // Object.prototype przez rekurencję) — zapis z pliku ich nie ustawia
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);

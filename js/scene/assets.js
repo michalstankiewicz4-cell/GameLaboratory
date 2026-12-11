@@ -112,18 +112,23 @@ function readAll() {
   return all;
 }
 function writeAll(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch { return false; } }
-const kindOf = (kind) => ASSET_KINDS[kind] || (() => { throw new Error(`unknown asset kind "${kind}"`); })();
+// rodzaj i nazwa tylko jako własne klucze (Object.hasOwn): „constructor”, „__proto__”… to nie rodzaj ani zasób —
+// kind 'constructor' trafiał do Object, a nazwa '__proto__' podmieniała prototyp mapy (zapis „udany”, nic nie zapisane)
+const own = (o, k) => !!o && Object.hasOwn(o, k);
+const RESERVED = new Set(['__proto__', 'constructor', 'prototype']);
+const kindOf = (kind) => (own(ASSET_KINDS, kind) ? ASSET_KINDS[kind] : (() => { throw new Error(`unknown asset kind "${kind}"`); })());
 
 // nazwy zasobów danego rodzaju, alfabetycznie
-export const listAssets = (kind) => Object.keys(readAll()[kind] || {}).sort((a, b) => a.localeCompare(b));
-export const getAsset = (kind, name) => { const a = (readAll()[kind] || {})[name]; return a ? { ...a } : null; };
+export const listAssets = (kind) => { const all = readAll(); return (own(all, kind) ? Object.keys(all[kind]) : []).sort((a, b) => a.localeCompare(b)); };
+export const getAsset = (kind, name) => { const all = readAll(), a = own(all, kind) && own(all[kind], name) ? all[kind][name] : null; return a ? { ...a } : null; };
 // zapis: tylko pola rodzaju (ASSET_KINDS[kind].keys; null — wszystkie liczby); zwraca true, gdy się udało
 export function saveAsset(kind, name, data) {
   const k = kindOf(kind), n = String(name || '').trim().slice(0, 40); if (!n) throw new Error('an asset needs a name');
+  if (RESERVED.has(n)) throw new Error(`"${n}" cannot be an asset name`);
   const clean = {};
   if (k.keys) k.keys.forEach((f) => { if (data[f] != null) clean[f] = data[f]; });
   else Object.keys(data).forEach((f) => { if (Number.isFinite(data[f])) clean[f] = data[f]; });
-  const all = readAll(); (all[kind] = all[kind] || {})[n] = clean; return writeAll(all);
+  const all = readAll(); (all[kind] = own(all, kind) ? all[kind] : {})[n] = clean; return writeAll(all);
 }
 // zasoby gotowej sceny (pogoda z tornadem…): wpisane, gdy ich jeszcze nie ma. Przeglądarka może odmówić zapisu (pełna
 // albo zablokowana pamięć) — wtedy scena dostaje wartości domyślne; nazwy, których nie zapisano, idą do konsoli i wyniku
@@ -134,6 +139,6 @@ export function installAssets(list) {
   return lost;
 }
 // true — usunięty (albo go nie było); false — przeglądarka odmówiła zapisu (zasób zostaje, jak w saveAsset)
-export function removeAsset(kind, name) { const all = readAll(); if (!all[kind] || !(name in all[kind])) return true; delete all[kind][name]; return writeAll(all) !== false; }
+export function removeAsset(kind, name) { const all = readAll(); if (!own(all, kind) || !own(all[kind], name)) return true; delete all[kind][name]; return writeAll(all) !== false; }
 // zmiana zasobów w innej karcie (np. zapis w laboratorium wody przy otwartym edytorze)
 export function onAssetsChange(f) { addEventListener('storage', (e) => { if (e.key === KEY) f(); }); }

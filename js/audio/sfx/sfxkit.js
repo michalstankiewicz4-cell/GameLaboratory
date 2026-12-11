@@ -471,7 +471,7 @@ export const AMBIENCES = {
   campfire: { label: 'Campfire', labelPl: 'Ognisko', layers: [L('fire', { size: 0.4 }, 1), L('crickets', { density: 0.4 }, 0.4), L('wind', { strength: 0.15, gusts: 0.4 }, 0.4)] },
 };
 export function normalizeAmbience(a = {}) {
-  const layers = (Array.isArray(a.layers) ? a.layers : []).filter((l) => SOUNDS[l.sound]).slice(0, 12).map((l) => {
+  const layers = (Array.isArray(a.layers) ? a.layers : []).filter((l) => l && typeof l === 'object' && Object.hasOwn(SOUNDS, l.sound)).slice(0, 12).map((l) => {   // warstwa null / nie obiekt — odpada
     const s = normalizeSound({ sound: l.sound, params: l.params });
     const fin = (v, d) => (Number.isFinite(+v) ? +v : d);   // NaN, tekst → wartość domyślna
     const out = { sound: s.sound, params: s.params, level: Math.max(0, Math.min(1.5, fin(l.level ?? 1, 1))) };

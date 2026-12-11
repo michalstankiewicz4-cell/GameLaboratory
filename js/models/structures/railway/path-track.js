@@ -39,6 +39,7 @@ function sweepProfile(st, prof, u0, lift, headFrom) {
   return { pos, groups };
 }
 export function buildPathTrack(track, { lift = 0, sleepers = false, ballast = false, step = 1 } = {}) {
+  if (!(Number.isFinite(step) && step > 0)) throw new Error('buildPathTrack: step must be a finite number > 0 (m)');   // krok 0 — łuk bez końca próbek
   const M = pathTrackMaterials(), root = new THREE.Group(); root.name = 'tor';
   const st = stations(track, step), prof = railProfile();
   // szyny: główka (błyszcząca, wytarta), szyjka i stopka (rdza) — jedna geometria na tor, dwie grupy materiałów

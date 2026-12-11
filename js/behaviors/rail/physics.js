@@ -233,7 +233,7 @@ function createCustomSim(opts) {
   const terrain = buildTerrain(0, R_CURVE, 0, T.routes);
   const sim = {
     H, t: 0, nc: 0, events: [], track, terrain, SL, btb: BTB, pieceSdf, pieceLocal, vehicles: [], bodies: [], couplers: [], buffers: [], contacts: [], joints: [], hinges: [],
-    ctrl: { target: 0, brake: false, lock: false, power: opts.power || 200000 },
+    ctrl: { target: 0, brake: false, lock: false, power: opts.power ?? 200000 },
     groundH: null, routeGrid: routeGrid(T.routes), distToTrack: (x, z) => distToGrid(sim.routeGrid, x, z),
     st: { brakeP: 0, F: 0, integ: 0, speed: 0 }, onStep: null,
     trainLen: 0, TRACK, SAMPLES, PROFILE, profileDelta, trackAt: T.station, railSdf, RAIL_HALF, BTB, SLEEPER_TOP, BUF_EXT, BUF_Y, BUF_Z, HOOK_EXT, SPRING_LEQ,

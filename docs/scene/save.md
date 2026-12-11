@@ -30,7 +30,7 @@ na scenie**, nie scena — dane sceny się nie zmieniają.
   "slot": "1", "label": "Before the gate", "savedAt": "2026-12-02T06:10:00Z", "phase": "playing", "time": 312.4,
   "player": "o12ab…", "camera": { "pos": [12, 8, 20], "target": [0, 2, 0] },
   "rules": { "vars": { "score": 7 }, "time": 312.4, "ended": null, "fired": ["Engine"], "off": ["Stage 2"], "edge": [], "every": {}, "queue": [] },
-  "weather": { "elapsed": 312.4 },
+  "weather": { "elapsed": 312.4, "forces": [{ "t": 120, "id": "storm", "s": 30 }] },
   "objects": { "o12ab…": { "behavior": "ship", "state": { "s": { "x": 12.3, "z": -4.1, "vf": 3.1 } } } },
   "worlds": { "items": { "list": [ … ], "gone": [ … ] }, "destruct": { "t": 40.2, "b": [ … ], "f": [ … ] } },
   "ui": { "trees": { "Research": { "levels": { … }, "spent": 40 } }, "points": { "credits": 120 } } }
@@ -41,7 +41,7 @@ na scenie**, nie scena — dane sceny się nie zmieniają.
 | `scene` | nazwa, klucz w magazynie, skrót danych sceny (FNV-1a) | `js/scene/save.js` (`sceneKey`, `sceneHash`) |
 | `time`, `phase`, `player`, `camera` | czas gry, stan gry, kim gra gracz, kamera | `js/engine/play.js` |
 | `rules` | liczby gry, czas, koniec, reguły wykonane i wyłączone (po nazwach), zbocza, zegary `every`, skutki czekające po `wait` | `js/scene/rules.js` (`save()` / `load()`) |
-| `weather` | czas zmiennej pogody (cykl i cyklon są deterministyczne — wczytanie przewija je naprzód) | `js/scene/weather.js` (`elapsed`, `advance`) |
+| `weather` | czas zmiennej pogody (cykl i cyklon są deterministyczne — wczytanie przewija je naprzód) i wymuszenia `force()` (chwila, pogoda, czas przejścia — wczytanie przewija do każdego i wymusza je znowu) | `js/scene/weather.js` (`save`, `restore`) |
 | `objects` | stan zachowania każdego obiektu | zachowania — `save()` / `load(stan)` |
 | `worlds.items` | przedmioty złomowiska: ze sceny (po id obiektu) i powstałe w grze (sztabki, zgniecione puszki — rodzaj, wariant, masa): położenie, obrót, prędkości, zgniecenie, ciepło, sen, trzymanie w chwytaku; przedmioty zabrane | `js/engine/game-save.js` |
 | `worlds.destruct` | budynki z części: stan każdej części (stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków (do 3000) | `js/behaviors/land/destruct/world.js` (`save()` / `load()`) |
