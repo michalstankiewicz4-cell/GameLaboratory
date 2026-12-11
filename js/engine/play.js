@@ -22,7 +22,7 @@ import { createRuleRun, fmtTime } from '../scene/rules.js';
 import { createSceneApi } from '../scene/api.js';
 import { allSoundNames } from '../scene/sounds.js';
 import { musicNames } from '../scene/music.js';
-import { listAssets } from '../scene/assets.js';
+import { listAssets, getAsset } from '../scene/assets.js';
 import { FX_KINDS } from '../render/effects/effects.js';
 import { createEndScreen } from './end-screen.js';
 import { collectSave, applySave } from './game-save.js';
@@ -112,7 +112,7 @@ export function createPlay(store, world, controls, actions, events) {
   const end = createEndScreen(world.renderer.domElement.parentElement || document.body, { again: () => { stop(); start(); }, stop: () => stop() });
   const playApi = createSceneApi({ store, prefabs: [], assets: { kinds: [], list: listAssets },
     hooks: { playing: () => runs.length > 0, act: (o, action, on) => act(o.id, action, on), actionsOf: (o) => { const r = runs.find((x) => x.obj.id === o.id); return r && r.run.actions ? r.run.actions() : []; },
-      gameUI: () => playUI.ui, effectKinds: Object.keys(FX_KINDS), effect: (e) => events && events.emit('effect', e), objectPos: (o) => positionOf(o.id) || o.pos,
+      gameUI: () => playUI.ui, effectKinds: Object.keys(FX_KINDS), effectNeeds: (n) => { const k = FX_KINDS[n] ? n : (getAsset('effect', n) || {}).kind; return FX_KINDS[k] ? FX_KINDS[k].needs : ''; }, effect: (e) => events && events.emit('effect', e), objectPos: (o) => positionOf(o.id) || o.pos,
       sound: (n, at) => sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => music.play(n), action: () => music.action() }, musicNames: () => musicNames(),
       camera: ({ pos, target, fov } = {}) => {
         const cam = world.camera, o = controls.orbit;

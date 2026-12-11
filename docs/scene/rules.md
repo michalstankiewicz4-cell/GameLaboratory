@@ -78,7 +78,7 @@ Nazwy pól po angielsku, jak reszta formatu sceny (`env`, `objects`, `prefab`); 
 | Wyzwalacz | Przykład | Skąd silnik to wie |
 |---|---|---|
 | start gry | `{ "start": true }` | pętla gry (▶ Graj) |
-| czas | `{ "time": 90 }` — po 90 s; `{ "every": 10 }` — co 10 s | zegar gry |
+| czas | `{ "time": 90 }` — po 90 s; `{ "every": 10 }` — co 10 s (okres krótszy niż klatka — kilka uruchomień w klatce, najwyżej 10; reszta zaległości przepada) | zegar gry |
 | akcja obiektu | `{ "action": "fire", "object": "Ship" }` | jest: zdarzenie `action` (`js/core/events.js`) |
 | wybór w dialogu | `{ "choice": "Tak" }` | jest: zdarzenie `ui` (UI gry) |
 | efekt | `{ "effect": "explosion" }` | jest: zdarzenie `effect` |

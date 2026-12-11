@@ -97,7 +97,8 @@ export const CODES = {
   'unknown-prefab': 'no such prefab (see prefabs)', 'unknown-object': 'no object with that id or name', 'ambiguous-object': 'several objects have that name — use the id',
   'not-fitting': 'the value does not fit this object (behaviour, asset, shot, material slot)', 'no-ground': 'no ground under the point',
   'scene-playing': 'the scene is playing — stop first', 'not-playing': 'during play only — play first', 'not-available': 'not available on this page',
-  'action-failed': 'the behaviour refused the action', 'invalid': 'the data is not valid', 'not-in-dry-run': 'changes the game or the view — not in a dry run',
+  'action-failed': 'the behaviour refused the action', 'invalid': 'the data is not valid',
+  'conflict': 'several alternatives given in one command (one of them only) — field: the second one', 'not-in-dry-run': 'changes the game or the view — not in a dry run',
   'skipped': 'not run: an earlier command of an atomic batch failed', 'bad-batch': 'a batch is { "commands": [ … ], "dry", "atomic" }',
   'id-taken': 'an object with that id already exists', 'bad-journal': 'replay data is a journal { start?, entries }, a list of entries or a list of commands',
 };
@@ -107,8 +108,10 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   const build = (fn) => (dry || !hooks.build ? fn() : hooks.build(fn));   // na sucho nic się nie buduje
   const fail = (error, code = 'invalid', field) => { const e = new Error(error); e.code = code; if (field != null) e.field = String(field); throw e; };
   const prefabOf = (id) => prefabs.find((p) => p.id === id) || fail(`unknown prefab "${id}" (see {"cmd":"prefabs"})`, 'unknown-prefab', 'prefab');
-  const vec3 = (v, what) => (Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(+x)) ? v.map(Number) : fail(`${what} must be [x, y, z] numbers`, 'bad-type', what));
-  const num = (v, what) => (Number.isFinite(+v) ? +v : fail(`${what} must be a number`, 'bad-type', what));
+  // liczby tylko jako liczby JSON (bez zamiany null, "", true, "12" na liczbę — zły typ to błąd, nie inna zmiana sceny)
+  const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
+  const vec3 = (v, what) => (Array.isArray(v) && v.length === 3 && v.every(isNum) ? v.slice() : fail(`${what} must be [x, y, z] numbers`, 'bad-type', what));
+  const num = (v, what) => (isNum(v) ? v : fail(`${what} must be a number`, 'bad-type', what));
   function target(c) {
     const S = store.scene;
     if (c.id != null) return S.objects.find((o) => o.id === String(c.id)) || fail(`no object with id "${c.id}"`, 'unknown-object', 'id');
@@ -208,6 +211,8 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const x = patch({ ...c, newName: c.newName ?? (c.id != null ? c.name : undefined) }, pf);   // z id: "name" to nowa nazwa
       if (pf !== o.prefab) x.prefab = pf;
       if (x.orbit) x.orbit = { ...(o.orbit || {}), ...x.orbit };
+      // gniazda materiałów zna dopiero zbudowany model — przy zmianie prefabrykatu nie ma ich jeszcze (stare by skłamały)
+      if (x.materials && x.prefab) fail('materials: change the prefab first, then set materials in the next command (slots come from the built model)', 'conflict', 'materials');
       if (x.materials) {   // gniazda tego modelu (zbudowanego); pozostałe gniazda zostają
         const slots = hooks.materialSlots ? hooks.materialSlots(o) : null, bad = slots && Object.keys(x.materials).filter((k) => !slots.includes(k));
         if (bad && bad.length) fail(`materials: ${o.name} has no slot ${bad.join(', ')} (slots: ${slots.join(', ') || 'none — its model has no MatKit materials yet'})`, 'not-fitting', 'materials');
@@ -281,13 +286,15 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     },
     ui: (c) => {
       const u = hooks.gameUI && hooks.gameUI(); if (!u) fail('no game UI: set env.ui (a UI saved in the game UI lab) and {"cmd":"play"}', 'not-available', 'env.ui');
+      const acts = ['say', 'log', 'banner', 'show', 'hide', 'open', 'close'].filter((k) => c[k] != null && c[k] !== false);
+      if (acts.length > 1) fail(`one action per command (given: ${acts.join(', ')}) — use a list of commands`, 'conflict', acts[1]);
       if (c.say) { u.say(c.say); return { said: true }; }
       if (c.log != null) { u.log(String(c.log), c.kind); return { logged: true }; }
       if (c.banner != null) { u.banner(String(c.banner), c.sub || ''); return { banner: true }; }
       if (c.show != null) { if (!u.show(String(c.show))) fail(`no screen "${c.show}" (screens: ${Object.keys(u.def.screens).join(', ')})`, 'unknown-choice', 'show'); return { screen: c.show }; }
       if (c.hide) { u.hide(); return { screen: null }; }
       if (c.open != null) { if (!u.open(String(c.open))) fail(`no window "${c.open}"`, 'unknown-choice', 'open'); return { window: c.open }; }
-      if (c.close != null) { u.close(String(c.close)); return { closed: c.close }; }
+      if (c.close != null) { if (!Object.hasOwn(u.def.windows || {}, String(c.close))) fail(`no window "${c.close}"`, 'unknown-choice', 'close'); u.close(String(c.close)); return { closed: c.close }; }
       return fail('one of: say, log, banner, show, hide, open, close', 'missing');
     },
     effect: (c) => {
@@ -296,6 +303,9 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const e = saved.includes(n) ? { asset: n } : kinds.includes(n) ? { kind: n } : fail(`effect: one of ${kinds.join(', ')}${saved.length ? ' or a saved effect: ' + saved.join(', ') : ''}`, 'unknown-choice', 'effect');
       // punkt: [x, y, z] m albo obiekt (id albo nazwa) — jego położenie teraz (w grze: tam, gdzie go niesie zachowanie)
       const pt = place;
+      // pola wymagane przez rodzaj (FX_KINDS.needs, bez „?”) — brak to błąd, nie efekt w początku układu
+      const needs = String((hooks.effectNeeds && hooks.effectNeeds(n)) || '').split(',').map((s) => s.trim()).filter((s) => s && !s.endsWith('?'));
+      for (const f of needs) if (c[f] == null) fail(`effect ${n} needs: ${needs.join(', ')} (missing ${f})`, 'missing', f);
       for (const f of ['from', 'to', 'at', 'dir']) if (c[f] != null) e[f] = f === 'dir' ? vec3(c[f], f) : pt(c[f], f);
       for (const f of ['radius', 'n', 'size', 'frames']) if (c[f] != null) e[f] = num(c[f], f);   // wybuch, iskry, znak, czas
       if (c.path != null) { if (!Array.isArray(c.path) || c.path.length < 2) fail('path: at least two points', 'bad-type', 'path'); e.path = c.path.map((p, i) => pt(p, 'path[' + i + ']')); }
@@ -315,13 +325,25 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       try { hooks.music.play(String(c.play)); } catch (e) { fail(`${e.message} (${(hooks.musicNames ? hooks.musicNames() : []).join(', ')})`, 'unknown-choice', 'play'); }
       return { music: String(c.play) };
     },
-    check: (c) => { if (!hooks.check) fail('the scene doctor is not available here', 'not-available'); return hooks.check({ budget: c.budget }); },
+    check: (c) => {
+      if (!hooks.check) fail('the scene doctor is not available here', 'not-available');
+      const b = c.budget;
+      if (b != null) {   // budżet: { tris, draws } — liczby ≥ 0; inne pola i typy to błąd (zły próg ukryłby przekroczenie)
+        if (typeof b !== 'object' || Array.isArray(b)) fail('budget: { tris, draws } numbers', 'bad-type', 'budget');
+        for (const k of Object.keys(b)) {
+          if (k !== 'tris' && k !== 'draws') fail(`budget: only tris and draws (not "${k}")`, 'bad-type', 'budget.' + k);
+          if (!(num(b[k], 'budget.' + k) >= 0)) fail(`budget.${k} must be ≥ 0`, 'out-of-range', 'budget.' + k);
+        }
+      }
+      return hooks.check({ budget: b });
+    },
     // reguły gry (js/scene/rules.js): odczyt, całość, części; jedna reguła; sygnały obiektu; stan gry w grze
     rules: (c) => {
       const keys = ['set', 'vars', 'hud', 'end', 'list'].filter((k) => c[k] !== undefined);
       if (!keys.length) return { rules: store.scene.rules || null, kinds: { when: TRIGGERS, if: CONDITIONS, then: EFFECTS, cmd: PLAY_CMDS } };
       if (hooks.playing && hooks.playing()) fail('the scene is playing: {"cmd":"stop"} first', 'scene-playing');
       const cur = store.scene.rules || { vars: {}, hud: [], end: 'stop', list: [] };
+      if (c.set != null && (typeof c.set !== 'object' || Array.isArray(c.set))) fail('set: { vars, hud, end, list } or null — no rules', 'bad-type', 'set');
       const next = c.set !== undefined ? c.set : { ...cur, ...Object.fromEntries(keys.map((k) => [k, c[k]])) };
       const r = next == null ? null : normalizeRules(next);
       if (next != null && c.set !== undefined && !r && (next.list || []).length) fail('no valid rule in set.list (see {"cmd":"help"} — rules)', 'invalid', 'set');
@@ -330,6 +352,8 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     rule: (c) => {
       const cur = store.scene.rules || { vars: {}, hud: [], end: 'stop', list: [] }, list = cur.list.slice();
       const byName = (n) => { const i = list.findIndex((r) => r.name.toLowerCase() === String(n).toLowerCase()); if (i < 0) fail(`no rule "${n}" (rules: ${list.map((r) => r.name).join(', ') || 'none'})`, 'unknown-choice', 'name'); return i; };
+      const ops = ['add', 'remove', 'set'].filter((k) => c[k] != null);
+      if (ops.length > 1) fail(`one of: add, remove, set (given: ${ops.join(', ')}) — use a list of commands`, 'conflict', ops[1]);
       if (c.add) { if (!c.add.then) fail('add: { name, when, then: [ … ] }', 'missing', 'add'); list.push(c.add); }
       else if (c.remove != null) list.splice(byName(c.remove), 1);
       else if (c.set != null) { const i = byName(c.set); const patch = {}; for (const k of ['when', 'if', 'then', 'once', 'off', 'newName']) if (c[k] !== undefined) patch[k === 'newName' ? 'name' : k] = c[k]; list[i] = { ...list[i], ...patch }; }
@@ -410,13 +434,15 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       return store.trial(() => {
         const before = clone(store.scene); dry = { env: JSON.stringify(before.env) };
         try {
-          const results = seq(list, atomic), after = clone(store.scene), envSame = JSON.stringify(after.env) === dry.env;
+          const results = seq(list, atomic), ok = results.every((r) => r.ok);
+          // atomowa paczka z błędem nie zmieniłaby niczego: zmiany i lekarz — względem sceny sprzed próby, rolledBack
+          const rolled = atomic && !ok, after = rolled ? before : clone(store.scene), envSame = JSON.stringify(after.env) === dry.env;
           let check;
-          if (hooks.check) {
+          if (hooks.check && !rolled) {
             if (!envSame) check = { skipped: 'the environment changes — run check after applying' };
             else { try { check = hooks.check({}); } catch (e) { check = { error: e.message }; } }
           }
-          return { ok: results.every((r) => r.ok), dry: true, results, changes: changes(before, after), ...(check ? { check } : {}) };
+          return { ok, dry: true, results, changes: changes(before, after), ...(rolled ? { rolledBack: true } : {}), ...(check ? { check } : {}) };
         } finally { dry = null; }
       });
     }

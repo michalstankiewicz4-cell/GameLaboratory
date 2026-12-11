@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.80.1 — 2026-12-11
+
+### Poprawki
+- API sceny (konsola API, AI): liczby tylko jako liczby, jedno polecenie — jeden wariant (kod `conflict`), `effect`
+  wymaga pól swojego rodzaju (hook `effectNeeds`), próba `dry` + `atomic` z błędem — `rolledBack` (szczegóły:
+  główny `CHANGELOG.md`, program 0.171.4).
+
 ## 0.79.0 — 2026-12-07
 
 ### Nowe

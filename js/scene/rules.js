@@ -132,6 +132,7 @@ export function createRuleRun(rules, hooks) {
   // wywołują reguły od razu, więc bez limitu stos by się przepełnił — najwyżej MAX_FIRES uruchomień między klatkami,
   // reszta przepada (ostrzeżenie raz na grę, z nazwami reguł z pętli)
   const MAX_FIRES = 200;
+  const EVERY_MAX = 10;   // uruchomień jednej reguły „co n s” w jednej klatce
   let fires = 0, recent = [], loopWarned = false;
   const objects = () => (H.objects ? H.objects() : []);
   const find = (ref) => { if (typeof ref !== 'string' || !ref) return null; const n = ref.toLowerCase(); return objects().find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
@@ -258,7 +259,12 @@ export function createRuleRun(rules, hooks) {
       for (const r of R.list) {
         const w = r.when;
         if (w.time != null && !Array.isArray(w.time) && t0 < w.time && time >= w.time) fire(r, `time ${w.time} s`);
-        if (w.every && time >= everyAt.get(r)) { everyAt.set(r, everyAt.get(r) + w.every); fire(r, `every ${w.every} s`); }
+        // „co n s”: tyle uruchomień, ile okresów minęło w tej klatce (okres krótszy niż klatka — kilka), najwyżej
+        // EVERY_MAX; reszta zaległości przepada (termin przesuwa się za obecny czas), żeby nie rosła bez końca
+        if (w.every && time >= everyAt.get(r)) {
+          for (let k = 0; k < EVERY_MAX && time >= everyAt.get(r); k++) { everyAt.set(r, everyAt.get(r) + w.every); fire(r, `every ${w.every} s`); }
+          const at = everyAt.get(r); if (time >= at) everyAt.set(r, at + (Math.floor((time - at) / w.every) + 1) * w.every);
+        }
       }
       testEdges();
       drain(dt);

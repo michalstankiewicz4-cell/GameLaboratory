@@ -72,14 +72,17 @@ jeden krok cofania.
 
 - **Błąd ze stałym kodem:** `code` (np. `unknown-prefab`, `bad-type`, `out-of-range`, `unknown-choice`, `unknown-object`,
   `not-fitting`, `scene-playing` — pełna lista: `help` → `codes`) i `field` — pole polecenia, którego dotyczy. Poprawiaj
-  polecenie po kodzie i polu; `error` to opis dla człowieka (z listą dozwolonych wartości).
+  polecenie po kodzie i polu; `error` to opis dla człowieka (z listą dozwolonych wartości). Liczby — tylko liczby JSON
+  (`"12"`, `null`, `true` to `bad-type`); kilka wariantów w jednym poleceniu (`ui` z `log` i `show`, `rule` z `add`
+  i `remove`, `set` z `prefab` i `materials`) — `conflict` (osobne polecenia w liście); `effect` bez pól, których
+  rodzaj wymaga (`at`, `radius`, `path`…) — `missing`.
 - **Najpierw na sucho:** `{ "commands": [ … ], "dry": true }` wykonuje polecenia na kopii sceny — scena, widok
   i historia bez zmian — i mówi, co by się zmieniło (`changes`: `added`, `removed`, `changed` z polami `from` / `to`,
   `env`, `rules`, `save`) oraz co zgłosiłby lekarz sceny (`check`; po zmianie środowiska — po zastosowaniu). Polecenia
   gry i widoku (`play`, `camera`, `effect`…) na sucho kończą się kodem `not-in-dry-run`.
 - **Wszystko albo nic:** `{ "commands": [ … ], "atomic": true }` — pierwszy błąd cofa całą paczkę (bez kroku
   w historii), reszta poleceń dostaje `skipped`, wynik ma `rolledBack: true`. Razem z `"dry": true` — próba „czy cała
-  paczka przejdzie”.
+  paczka przejdzie” (nieudana: `rolledBack: true`, `changes` puste — nic by się nie zmieniło).
 - **Dziennik kroków:** każde wywołanie `run()` trafia do dziennika — polecenie (z tym, co nadał silnik: `id` dodanego
   obiektu, `uid` nowej sceny), wynik (ok, kody błędów) i skrót sceny przed i po. `{ "cmd": "journal" }` zwraca dziennik
   (`"last": n` — ostatnie, `"clear": true` — od nowa); zapisz go do pliku razem z wynikiem pracy.

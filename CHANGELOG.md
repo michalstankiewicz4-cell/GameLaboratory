@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.4 · edytor 0.80.1 — 2026-12-11 (poprawki: API sceny, reguła „co n s”)
+
+- **API sceny sprawdza typy zamiast je zamieniać** (`js/scene/api.js`): liczby tylko jako liczby JSON — `null`, `""`,
+  `true`, `"12"` w `pos`, `rot`, `scale`, `soundRange`, `orbit.period`, `fov`, polach efektu to `bad-type` (wcześniej
+  np. `pos: [null, "", true]` stawało jako `[0, 0, 1]`, #264); `check` — `budget` tylko `{ tris, draws }` liczbami ≥ 0
+  (zły próg ukrywał przekroczenie, #265); `rules` — `set` innego typu niż obiekt lub `null` to `bad-type` (`"oops"`
+  kasował reguły, #266).
+- **Jedno polecenie — jeden wariant**: nowy kod `conflict` — `ui` z kilkoma akcjami (#269), `rule` z kilkoma z `add`,
+  `remove`, `set` (#271), `set` z `prefab` i `materials` naraz (gniazda zna dopiero zbudowany nowy model; wcześniej
+  sprawdzane gniazdami starego, #267). `ui` z `close` nieznanego okna — `unknown-choice` (#268).
+- **`effect` wymaga pól swojego rodzaju** (`FX_KINDS.needs`, także zapisany efekt): wybuch bez `at` lub `radius`,
+  błyskawica bez `path` — `missing` (wcześniej sukces i efekt w początku układu, #270).
+- **Próba `dry` + `atomic` z błędem** zwraca `rolledBack: true` i puste `changes` — tak jak paczka atomowa naprawdę
+  (wcześniej zmiany sprzed błędu, #262).
+- **Reguła „co n s” krótsza niż klatka** (`js/scene/rules.js`): tyle uruchomień, ile okresów minęło (najwyżej 10 na
+  klatkę), reszta zaległości przepada — `every: 0.01` daje 100 uruchomień na sekundę gry, nie jedno na klatkę z rosnącą
+  zaległością (#273).
+
 ## Program 0.171.3 — 2026-12-11 (poprawki: zwalnianie pamięci karty graficznej)
 
 - **EffectKit** (`js/render/effects/`): przebudowa zestawu efektów (zmiana ustawień w laboratorium efektów, `clear`)

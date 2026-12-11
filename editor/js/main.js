@@ -18,7 +18,7 @@ import { musicNames } from '../../js/scene/music.js';
 import { createSoundRange } from './world/sound-range.js';
 import { createDoctorPanel } from './ui/doctor-panel.js';
 import { createRulesPanel } from './ui/rules-panel.js';
-import { onAssetsChange, listAssets, ASSET_KINDS } from '../../js/scene/assets.js';
+import { onAssetsChange, listAssets, getAsset, ASSET_KINDS } from '../../js/scene/assets.js';
 import { materialChoices } from '../../js/scene/materials.js';
 import { prefab, PREFABS } from '../../js/scene/prefabs.js';
 import { loadSpace, spaceReady, skyPresets } from '../../js/scene/space.js';
@@ -109,7 +109,7 @@ const api = createSceneApi({
       const r = (v) => v.toArray().map((n) => +n.toFixed(2));
       return { pos: r(cam.position), target: r(orbit.target), fov: cam.fov };
     },
-    effectKinds: Object.keys(FX_KINDS), effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.materialSlots(o.id), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n),
+    effectKinds: Object.keys(FX_KINDS), effectNeeds: (n) => { const k = FX_KINDS[n] ? n : (getAsset('effect', n) || {}).kind; return FX_KINDS[k] ? FX_KINDS[k].needs : ''; }, effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.materialSlots(o.id), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n),
     // reguły gry: sygnały zachowania obiektu, ich stan w grze, stan gry z reguł
     signalsOf: (o) => { const b = behaviorOf(o, store.scene.env.surface); return b ? (BEHAVIORS[b].signals || []) : null; }, signalStates: (o) => actions.play.signalsOf(o.id), rulesState: () => actions.play.rules,
     save: (slot, label, data) => actions.play.tell(actions.play.save(slot, label, data)), restore: (src) => actions.play.tell(actions.play.restore(src), 'load'), saves: () => actions.play.saves() },
