@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { fileFor } from '../shared/headless.mjs';
 import { CATS, FILTERS, PRESET_TEXT, KITS, TECH } from './articles.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -20,9 +21,9 @@ const thumbFile = (id) => `assets/wiki/${slug(id)}.webp`;
 // serwer plików
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.bin': 'application/octet-stream' };
 const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
-  const f = join(ROOT, p);
-  if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  const f = fileFor(ROOT, req.url);   // zły zapis „%” — 400, poza repozytorium — 404 (tools/shared/headless.mjs)
+  if (f === null) { res.writeHead(400); res.end(); return; }
+  if (!f || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));

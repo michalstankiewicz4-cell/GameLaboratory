@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.5 — 2026-12-11 (poprawki narzędzi: kontrola jakości, ścieżki, serwery)
+
+- **Kontrola jakości** (`tools/quality.mjs`, `tools/quality/`): nieznany tryb w `--modes` i `--jobs` inne niż liczba
+  całkowita ≥ 1 to INCOMPLETE (wcześniej literówka uruchamiała inną kontrolę, a `--jobs=0` — żadnej, z PASS; #276,
+  #280); każda strona × tryb musi mieć przebieg albo jawny powód pominięcia (`browser/not-run`); `mutate` bez zapisu
+  z czystego przebiegu — pominięte z powodem, bez otwartego kontekstu (#277); nieotwarta strona w próbie API —
+  `api/open-failed` zamiast „ok” (#278); utracony kontekst strony w trakcie próby — `api/context-lost` (#281);
+  historia z `items: null` lub tablicą — pusta historia zamiast wyjątku (#279); reguła `assets/save-result` widzi
+  `await saveAsset(…);` bez użycia wyniku (#275).
+- **Sprawdzanie ścieżek** (`tools/paths.mjs`): ładowane pliki (`src`, `href`, `import`, `url()`) tylko względem pliku,
+  jak w przeglądarce — `labs/x.html` z `src="js/…"` to błąd, mimo że `js/…` jest w korzeniu (#284).
+- **Serwery narzędzi** (`tools/shared/headless.mjs`, `tools/wiki/build.mjs`): wspólne `fileFor` — zły zapis `%`
+  w adresie to 400 zamiast padnięcia procesu (#283), ścieżka poza repozytorium (także katalog-siostra o nazwie
+  zaczynającej się jak repozytorium) — 404 (#294).
+
 ## Program 0.171.4 · edytor 0.80.1 — 2026-12-11 (poprawki: API sceny, reguła „co n s”)
 
 - **API sceny sprawdza typy zamiast je zamieniać** (`js/scene/api.js`): liczby tylko jako liczby JSON — `null`, `""`,

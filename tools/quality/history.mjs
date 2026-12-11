@@ -24,8 +24,9 @@ export function loadHistory(path) {
   if (!path || !existsSync(path)) return empty;
   try {
     const h = JSON.parse(readFileSync(path, 'utf8'));
-    if (!h || h.format !== HISTORY_FORMAT || typeof h.items !== 'object' || !Array.isArray(h.runs)) return empty;
-    return { ...empty, ...h, rules: h.rules && typeof h.rules === 'object' ? h.rules : {} };
+    const map = (x) => !!x && typeof x === 'object' && !Array.isArray(x);   // null i tablica to nie mapa wpisów
+    if (!h || h.format !== HISTORY_FORMAT || !map(h.items) || !Array.isArray(h.runs)) return empty;
+    return { ...empty, ...h, rules: map(h.rules) ? h.rules : {} };
   } catch { return empty; }
 }
 

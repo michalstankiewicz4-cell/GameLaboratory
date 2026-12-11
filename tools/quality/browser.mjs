@@ -59,21 +59,24 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   const cleanOk = new Set();    // strony, które w czystym przebiegu wstały w limicie
   async function one(job) {
     if (job.mode === 'api') {
-      if (!cleanOk.has(job.url) && modes.includes('clean')) return;
+      if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: 'api', why: 'the clean run did not start (reported there)' }); return; }
       const t0 = Date.now(), got = await probePage({ browser, base, url: job.url, root, timeout: SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout, log });
-      runs.push({ page: job.url, mode: 'api', status: 'ok', ms: Date.now() - t0, keys: 0, errors: got.length });
+      const status = got.some((f) => f.rule === 'api/open-failed') ? 'goto-failed' : 'ok';   // nieotwarta strona — nie „ok”
+      runs.push({ page: job.url, mode: 'api', status, ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
       if (got.length) log(`FAIL api    ${job.url} (${got.length})`);
       return;
     }
     const limit = SLOW_PAGES[job.url] ? Math.max(SLOW_PAGES[job.url][0], timeout * 2) : timeout;
+    // własny zapis strony z popsutymi polami (bez zapisu — nic do psucia: pominięte jawnie, przed otwarciem kontekstu)
+    const put = {};
+    if (job.mode === 'mutate') {
+      for (const [k, v] of Object.entries(seenValues.get(job.url) || {})) { let o; try { o = JSON.parse(v); } catch { continue; } if (o && typeof o === 'object') put[k] = JSON.stringify(mutate(o)); }
+      if (!Object.keys(put).length) { skipped.push({ page: job.url, mode: 'mutate', why: 'the clean run saved nothing to break' }); return; }
+    }
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const keys = job.mode === 'clean' ? [] : [...new Set([...keysOf(root, job.lab), ...(seenKeys.get(job.url) || [])])];
     if (job.mode === 'mutate') {
-      // własny zapis strony z popsutymi polami (bez zapisu — nic do psucia)
-      const vals = seenValues.get(job.url) || {}, put = {};
-      for (const [k, v] of Object.entries(vals)) { let o; try { o = JSON.parse(v); } catch { continue; } if (o && typeof o === 'object') put[k] = JSON.stringify(mutate(o)); }
-      if (!Object.keys(put).length) return;
       await ctx.addInitScript((put) => {
         try { if (sessionStorage.getItem('qualityInit')) return; sessionStorage.setItem('qualityInit', '1'); for (const k in put) localStorage.setItem(k, put[k]); } catch { /* bez pamięci */ }
       }, put);

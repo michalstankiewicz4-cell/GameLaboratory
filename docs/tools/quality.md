@@ -27,11 +27,11 @@ i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport każdego z 4 zada�
 |---|---|
 | `0` | sprawdzony cały zakres, bez błędów (PASS) |
 | `1` | błędy (FAIL) |
-| `2` | kontrola niepełna (INCOMPLETE): reguła nie przeszła własnych próbek, brak Playwright, żadnych stron do otwarcia (np. pusty filtr `--pages`), strona się nie otworzyła albo jej karta ładowania nie zniknęła w 60 s |
+| `2` | kontrola niepełna (INCOMPLETE): reguła nie przeszła własnych próbek, brak Playwright, żadnych stron do otwarcia (np. pusty filtr `--pages`), zła konfiguracja (nieznany tryb w `--modes`, `--jobs` inne niż liczba całkowita ≥ 1), strona × tryb ani nie sprawdzone, ani jawnie pominięte, strona się nie otworzyła (także w próbie API — `api/open-failed`; utracony kontekst strony w trakcie próby — `api/context-lost`) albo jej karta ładowania nie zniknęła w 60 s |
 
 Strona, która na programowej karcie graficznej ładuje się dłużej (scena „Tornado nad Warszawą” — ok. 30–70 s), ma
 własny limit z powodem (`SLOW_PAGES`, 120 s); też w raporcie. Strona pominięta celowo ma powód w raporcie (`SKIP_PAGES` w `tools/quality/browser.mjs`: kontrola kitów otwiera
-wszystkie laboratoria sama — tu są otwierane bezpośrednio).
+wszystkie laboratoria sama — tu są otwierane bezpośrednio). Pominięte bywają też pojedyncze tryby, z powodem: `mutate` — czysty przebieg nic nie zapisał (nie ma czego psuć), `api` — czysty przebieg się nie otworzył.
 
 ## Część statyczna (`tools/quality/static.mjs`)
 

@@ -3,7 +3,7 @@
 //   node tools/paths.mjs            # raport
 //   node tools/paths.mjs --strict   # kod 1, gdy strona ładuje plik, którego nie ma
 // 1. Ładowania — <script src>, <link href>, import … from, import(), url(), @import w każdej stronie, skrypcie
-//    i arkuszu: błąd, gdy pliku nie ma (strona się psuje).
+//    i arkuszu: błąd, gdy pliku nie ma (strona się psuje) — względem tego pliku, jak przeglądarka (nie od korzenia).
 // 2. Wzmianki — ścieżka w `odwrotnych apostrofach` albo w linku markdown w docs/*.md, CLAUDE.md, plikach README
 //    i komentarzach kodu, zaczynająca się od folderu repozytorium (js/, labs/, tools/, docs/, ui/, vendor/, assets/,
 //    fonts/): ostrzeżenie, gdy jej nie ma (tekst wskazuje donikąd). Historia (CHANGELOG.md, docs/history/) jest pomijana:
@@ -27,8 +27,11 @@ function* files(exts, dir = ROOT) {
   }
 }
 const rel = (p) => relative(ROOT, p);
-function exists(base, u) {
-  for (const b of [base, ROOT]) {
+// ładowanie: tylko względem pliku (tak szuka przeglądarka; „/…” — od katalogu repozytorium); wzmianka w tekście —
+// także od katalogu repozytorium (dokumentacja pisze ścieżki od korzenia)
+function exists(base, u, fromRoot = true) {
+  if (u.startsWith('/')) return existsSync(normalize(join(ROOT, u)));
+  for (const b of fromRoot ? [base, ROOT] : [base]) {
     const c = normalize(join(b, u));
     if (existsSync(c) || existsSync(c.replace(/\/+$/, ''))) return true;
   }
@@ -42,7 +45,7 @@ for (const f of files(['.html', '.js', '.mjs', '.css'])) {
   for (const m of txt.matchAll(LOAD)) {
     const u = m[1].split('?')[0];
     if (/^(http|\/\/|data:|blob:|#|\$)/.test(u) || u.includes('${')) continue;
-    if (!exists(dirname(f), u)) errors.add(`${rel(f)}: loads ${u}`);
+    if (!exists(dirname(f), u, false)) errors.add(`${rel(f)}: loads ${u}`);
   }
 }
 for (const f of files(['.md', '.js', '.mjs', '.html', '.css', '.py'])) {

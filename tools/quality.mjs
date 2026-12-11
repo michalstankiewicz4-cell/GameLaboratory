@@ -87,13 +87,26 @@ if (doBrowser) {
   const pages = pagesFromCatalog(CAT).filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
   if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
   else {
-    const modes = arg('modes', 'clean,values,json,mutate,api').split(',');
-    say(`browser: ${pages.length} pages × ${modes.length} modes (${modes.join(', ')})`);
-    if (sn > 1) say(`shard ${si + 1}/${sn}`);
-    const b = await runBrowser({ root: ROOT, pages, modes, jobs: +arg('jobs', 4), settle: +arg('settle', 2500), timeout: +arg('timeout', 60000), log: say });
-    if (b.error) incomplete.push({ rule: 'browser/unavailable', msg: b.error });
-    for (const f of b.findings) (f.level === 'incomplete' ? incomplete : findings).push(f);
-    report.browser = { pages: pages.length, modes, runs: b.runs, skipped: b.skipped, slow: b.slow || [] };
+    const MODES = ['clean', 'values', 'json', 'mutate', 'api'];
+    const modes = arg('modes', MODES.join(',')).split(',').map((s) => s.trim()), badModes = modes.filter((m) => !MODES.includes(m));
+    const jobs = Number(arg('jobs', 4));
+    // zła konfiguracja to sprawdzenie niepełne (kod 2), nie PASS z pustą albo inną kontrolą
+    if (badModes.length) incomplete.push({ rule: 'browser/bad-config', msg: `unknown --modes: ${badModes.map((m) => `"${m}"`).join(', ')} (modes: ${MODES.join(', ')})` });
+    else if (!Number.isInteger(jobs) || jobs < 1) incomplete.push({ rule: 'browser/bad-config', msg: `--jobs must be a whole number ≥ 1 (got ${arg('jobs', 4)})` });
+    else {
+      say(`browser: ${pages.length} pages × ${modes.length} modes (${modes.join(', ')})`);
+      if (sn > 1) say(`shard ${si + 1}/${sn}`);
+      const b = await runBrowser({ root: ROOT, pages, modes, jobs, settle: +arg('settle', 2500), timeout: +arg('timeout', 60000), log: say });
+      if (b.error) incomplete.push({ rule: 'browser/unavailable', msg: b.error });
+      for (const f of b.findings) (f.level === 'incomplete' ? incomplete : findings).push(f);
+      // pokrycie: każda strona × tryb — przebieg albo jawny powód pominięcia
+      if (!b.error) {
+        const done = new Set([...b.runs.map((r) => `${r.page}|${r.mode}`), ...b.skipped.map((s) => `${s.page}|${s.mode || '*'}`)]);
+        const miss = pages.flatMap((p) => modes.filter((m) => !done.has(`${p.url}|${m}`) && !done.has(`${p.url}|*`)).map((m) => `${p.url} [${m}]`));
+        if (miss.length) incomplete.push({ rule: 'browser/not-run', msg: `${miss.length} page × mode not run and not skipped: ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? '…' : ''}` });
+      }
+      report.browser = { pages: pages.length, modes, runs: b.runs, skipped: b.skipped, slow: b.slow || [] };
+    }
   }
 }
 
@@ -124,7 +137,7 @@ const where = (f) => f.page ? `${f.page} [${f.mode}]` : `${f.file}${f.line ? ':'
 const md = [`# Quality check — ${report.started}`, '',
   `Result: **${['PASS', 'FAIL', 'INCOMPLETE'][code]}** (exit ${code}) · ${report.seconds} s`, '',
   report.static ? `Static: ${report.static.js} JS files, ${report.static.html} pages, rules: ${report.static.rules.join(', ')}` : 'Static: not run',
-  report.browser ? `Browser: ${report.browser.runs.length} runs (${report.browser.pages} pages × ${report.browser.modes.join(', ')}); skipped: ${report.browser.skipped.map((s) => `${s.page} — ${s.why}`).join('; ') || 'none'}; longer load limit: ${report.browser.slow.map((s) => `${s.page} ${s.ms / 1000} s — ${s.why}`).join('; ') || 'none'}` : 'Browser: not run', '',
+  report.browser ? `Browser: ${report.browser.runs.length} runs (${report.browser.pages} pages × ${report.browser.modes.join(', ')}); skipped: ${report.browser.skipped.map((s) => `${s.page}${s.mode ? ` [${s.mode}]` : ''} — ${s.why}`).join('; ') || 'none'}; longer load limit: ${report.browser.slow.map((s) => `${s.page} ${s.ms / 1000} s — ${s.why}`).join('; ') || 'none'}` : 'Browser: not run', '',
   ...[['Incomplete', incomplete], ['Errors', errors], ['Warnings', warnings], ['Allowed (known, with a reason)', allowed]].flatMap(([h, l]) => (l.length ? [`## ${h} (${l.length})`, '', ...l.map((f) => `- \`${f.rule}\` ${where(f)} — ${f.msg}${f.why ? ` (*${f.why}*)` : ''}`), ''] : [])),
   ...(hist ? historyMd(hist) : [])];
 writeFileSync(join(OUT, 'report.md'), md.join('\n'));

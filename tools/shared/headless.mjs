@@ -8,7 +8,7 @@
 //   hold(fn, ms, step) — czekanie na warunek po stronie Node (zwraca true, gdy spełniony przed czasem)
 import http from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, extname, dirname, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -16,12 +16,21 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon', '.webp': 'image/webp', '.bin': 'application/octet-stream' };
 export const GL_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
+// plik pod adresem żądania albo null: zły zapis „%” (URIError) i ścieżka poza katalogiem (także katalog-siostra
+// o nazwie zaczynającej się jak root, np. GameLaboratory-private) — null; 400 / 404 daje serwer
+export function fileFor(root, url) {
+  let p;
+  try { p = decodeURIComponent(new URL(url, 'http://x').pathname).replace(/^\/+/, ''); } catch { return null; }
+  if (!p || p.endsWith('/')) p += 'index.html';
+  const r = resolve(root), f = resolve(r, p);
+  return f === r || f.startsWith(r + sep) ? f : undefined;
+}
+
 export function serve(root = ROOT) {
   const srv = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '');
-    if (!p || p.endsWith('/')) p += 'index.html';
-    const f = join(root, p);
-    if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    const f = fileFor(root, req.url);
+    if (f === null) { res.writeHead(400); res.end('bad request'); return; }
+    if (!f || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
     res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(readFileSync(f));
   });

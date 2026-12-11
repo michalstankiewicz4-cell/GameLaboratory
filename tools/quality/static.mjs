@@ -72,14 +72,15 @@ export const RULES = [
       while ((m = rx.exec(c))) {
         // tekst wiersza przed wywołaniem (bez „obiekt.”): pozycja instrukcji — początek wiersza, ; { } ) else do — znaczy,
         // że wynik przepada; po = ( ! return => , && ? : wynik jest użyty; function — to definicja
-        const before = c.slice(c.lastIndexOf('\n', m.index) + 1, m.index).replace(/[\w$]+\.$/, '').trimEnd();
+        // „await” przed wywołaniem nie używa wyniku (saveAsset jest synchroniczna): pozycję ocenia się sprzed niego
+        const before = c.slice(c.lastIndexOf('\n', m.index) + 1, m.index).replace(/[\w$]+\.$/, '').trimEnd().replace(/\bawait$/, '').trimEnd();
         if (before === '' || /[;{})]$/.test(before) || /\b(else|do)$/.test(before)) out.push({ line: lineOf(c, m.index), msg: `${m[1]}() result ignored: check it (false — the browser did not save) before saying "${m[1] === 'saveAsset' ? 'saved' : 'deleted'}"` });
       }
       return out;
     },
     samples: {
-      bad: ["if (!getAsset(k, n)) saveAsset(k, n, d);", "function f() { saveAsset('sea', n, v); status('Saved'); }", "$('del').onclick = () => { removeAsset('sea', n); fill(); };"],
-      good: ["if (!saveAsset('sea', n, v)) throw new Error('not saved');", "const ok = saveAsset('sea', n, v);", "save: (n) => saveAsset('voice', n, v),", "export function saveAsset(kind, name, data) {}", "if (!removeAsset('sea', n)) { status('not deleted'); return; }"],
+      bad: ["if (!getAsset(k, n)) saveAsset(k, n, d);", "await saveAsset(k, n, d); status('Saved');", "function f() { saveAsset('sea', n, v); status('Saved'); }", "$('del').onclick = () => { removeAsset('sea', n); fill(); };"],
+      good: ["if (!saveAsset('sea', n, v)) throw new Error('not saved');", "const ok = await saveAsset(k, n, d);", "const ok = saveAsset('sea', n, v);", "save: (n) => saveAsset('voice', n, v),", "export function saveAsset(kind, name, data) {}", "if (!removeAsset('sea', n)) { status('not deleted'); return; }"],
     },
   },
   {

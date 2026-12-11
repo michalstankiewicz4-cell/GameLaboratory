@@ -92,9 +92,13 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     const r = await Promise.race([page.evaluate(callOne, { path, argsSrc, ASYNC: ASYNC_MS }).catch((e) => ({ dead: e.message.split('\n')[0] })), hang]);
     clearTimeout(timer);
     if (r.hang || (r.dead && Date.now() - t0 > SYNC_MS)) return { hang: true };
-    return r;
+    return r;   // r.dead szybko: strona zamknięta, nawigacja albo utracony kontekst — wołający to zgłasza
   }
-  try { await open(); } catch (e) { return findings; }
+  try { await open(); } catch (e) {   // nieotwarta strona: API niesprawdzone — sprawdzenie niepełne, nie czysty wynik
+    findings.push({ rule: 'api/open-failed', level: 'incomplete', page: url, mode: 'api', msg: `the page did not open for the API probe: ${String(e.message).split('\n')[0].slice(0, 200)}` });
+    if (ctx) await ctx.close().catch(() => {});
+    return findings;
+  }
   const methods = await page.evaluate(listMethods);
   if (!methods.length) { await ctx.close(); return findings; }
   log(`api  ${url}: ${methods.length} methods`);
@@ -114,6 +118,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     for (const args of sets) {
       const r = await call(path, args);
       if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS) / 1000} s — an endless loop or unbounded work`); await open(); break; }
+      if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${path}(${args}): the page context was lost (closed, navigated or crashed): ${r.dead.slice(0, 160)}` }); await open(); break; }
       if (r.async === 'timeout') { add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
     }
     await page.waitForTimeout(400).catch(() => {});
@@ -137,6 +142,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       const r = await call(name + '.load', "'qualityProbe'");
       const what = `${name}.load(asset '${kind}', fields broken from #${v})`;
       if (r.hang) { add('api/hang', `${what} did not return in ${(SYNC_MS + ASYNC_MS) / 1000} s`); await open(); break; }
+      if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${what}: the page context was lost: ${r.dead.slice(0, 160)}` }); await open(); break; }
       if (r.async === 'timeout') { add('api/no-settle', `${what} promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
       await page.waitForTimeout(400).catch(() => {});
       if (errors.length > before) { add('api/pageerror', `after ${what}: ${errors[before].slice(0, 200)}`); await open(); break; }
