@@ -38,10 +38,11 @@ for (const line of readFileSync(src, 'latin1').split('\n')) {
   }
   const modes = {}; let ab = null;
   for (const part of col(line, 120, 209).split(';')) {
-    const m = part.trim().match(/^([A-Za-z0-9+\-]+)\s*([=<>~]*)\s*([0-9.]+)?/);
+    // udział: liczba także w zapisie wykładniczym (SF=5.44e-5 — U-238); bez wykładnika byłoby 5,44 %
+    const m = part.trim().match(/^([A-Za-z0-9+\-]+)\s*([=<>~]*)\s*([0-9.]+(?:[eE][+-]?[0-9]+)?)?/);
     if (!m || !m[1]) continue;
     if (m[1] === 'IS') { ab = m[3] ? +m[3] : null; continue; }
-    const k = m[1] === 'EC' || m[1] === 'e+' ? 'B+' : m[1];
+    const k = m[1] === 'EC' || m[1] === 'e+' || m[1] === 'EC+B+' ? 'B+' : m[1];   // wychwyt i pozyton — jeden tryb β+ (NUBASE)
     const v = m[3] !== undefined && m[2] !== '?' ? +m[3] : null;
     modes[k] = modes[k] == null ? v : v == null ? modes[k] : Math.max(modes[k], v);   // EC i β+ w jednym (wychwyt lub pozyton)
   }

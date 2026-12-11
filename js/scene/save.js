@@ -133,9 +133,13 @@ export function plain(v, seen = new WeakSet()) {
   for (const [k, x] of Object.entries(v)) { const p = plain(x, seen); if (p !== undefined) o[k] = p; }
   return o;
 }
+// klucze, które w obiekcie JS nie są zwykłymi polami: przypisanie zmieniłoby prototyp (__proto__ — także globalny
+// Object.prototype przez rekurencję) — zapis z pliku ich nie ustawia
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 export function assignInto(t, d) {
   if (!t || !d || typeof d !== 'object') return t;
   for (const [k, v] of Object.entries(d)) {
+    if (UNSAFE_KEYS.has(k)) continue;
     const cur = t[k];
     if (typeof cur === 'function') continue;
     if (v === null && typeof cur === 'number') continue;   // Infinity i NaN zapisane jako null — zostaje wartość z gry

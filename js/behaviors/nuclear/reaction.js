@@ -32,7 +32,7 @@
 //     products }; decayChain(table, Z, A, rng) / mainChain(table, Z, A) — rozpady do jądra trwałego
 //   barrier(Zp, Ap, Zt, At), fusionSigma(…) (mb), fissionBarrier(table, Z, A, ex), beamNuclide(beam) → [Z, A]
 import { NUCLEAR } from '../../core/units.js';
-import { LIGHT, DECAY } from './nuclides.js';
+import { LIGHT, DECAY, decayBranches } from './nuclides.js';
 
 const HW = 4.0;          // MeV — ħω krzywizny bariery (wzór Wonga)
 const K0 = 10;           // MeV — Γ_f / Γ_n (Vandenbosch–Huizenga)
@@ -238,7 +238,7 @@ export function collide(table, { target, beam, energy, rng = Math.random }) {
 export function decayChain(table, Z, A, rng = Math.random, { max = 40 } = {}) {
   const chain = [];
   for (let i = 0; i < max; i++) {
-    if (Z < 1 || A < 1 || Z > A) break;
+    if (Z < 0 || A < 1 || Z > A) break;   // Z = 0: swobodny neutron (z tablicy — rozpad β⁻ na proton)
     const n = table.get(Z, A);
     if (!n) {   // poza tablicą — za linią oderwania: jądro gubi nadmiarowy nukleon od razu
       const mode = 2 * Z > A + 2 ? 'p' : 'n';
@@ -246,7 +246,7 @@ export function decayChain(table, Z, A, rng = Math.random, { max = 40 } = {}) {
       Z += DECAY[mode].dZ; A += DECAY[mode].dA; continue;
     }
     if (n.half === Infinity) { chain.push({ Z, A, half: Infinity, mode: null, known: true }); break; }
-    const modes = n.decay ? Object.entries(n.decay).filter(([k]) => DECAY[k]) : [];
+    const modes = decayBranches(n.decay);   // gałęzie rozłączne: β z opóźnioną cząstką jest częścią β
     if (!modes.length) { chain.push({ Z, A, half: n.half, mode: null, known: true }); break; }
     const known = modes.filter(([, v]) => v != null && v > 0), unk = modes.filter(([, v]) => v == null);
     const list = [...known.map(([k, v]) => [k, v]), ...unk.map(([k]) => [k, known.length ? 1e-3 : 100])];

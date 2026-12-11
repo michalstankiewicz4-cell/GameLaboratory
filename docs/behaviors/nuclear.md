@@ -16,7 +16,9 @@ decay, abundance, year }`; `half`: s, `Infinity` — trwały, `0` — niezwiąza
 poza tablicą — model kroplowy Myersa–Świąteckiego dopasowany do zmierzonych mas, przesunięty do najbliższego izotopu),
 `isotopes(Z)`, `stable(Z)`, `longest(Z)`, `separation(Z, A, 'n'|'p'|'d'|'t'|'h'|'a')`, `q(wejście, wyjście)`,
 `shell(Z, A)` (masa zmierzona − kroplowa: −10,6 MeV dla ²⁰⁸Pb), `all()`. `DECAY` — tryby rozpadu (zmiana Z i A, nazwy
-EN/PL), `LIGHT` — cząstki odparowania.
+EN/PL; wszystkie tryby z danych, z rozpadem klastrowym — ¹⁴C … ³⁴Si), `decayBranches(decay)` — udziały jako gałęzie
+rozłączne (w NUBASE β z opóźnioną cząstką jest częścią β: Li-11 B- 100 % w tym B-n 86,3 % → czysty β⁻ 6,0 %),
+`LIGHT` — cząstki odparowania. Udziały w danych także w zapisie wykładniczym (U-238: SF 5,44·10⁻⁵ %).
 
 ## `reaction.js` — reakcje
 
@@ -31,7 +33,7 @@ EN/PL), `LIGHT` — cząstki odparowania.
 | energia cząstki | rozkład Maxwella, temperatura √(U/a), w sześciu równych kwantylach |
 | elektrony | widmo hamowania f/k (f — grubość tarczy w długościach radiacyjnych), gigantyczny rezonans dipolowy (Lorentz, reguła sum TRK 60·NZ/A mb·MeV), dalej jak wyżej |
 | rozszczepienie | dwa fragmenty (aktynowce niesymetrycznie, ciężki wokół A = 139), ładunek w proporcji do masy, 2,5 neutronu |
-| rozpady | NUBASE: czasy połowicznego rozpadu i udziały trybów; poza tablicą — natychmiastowa emisja nukleonu |
+| rozpady | NUBASE: czasy połowicznego rozpadu i udziały trybów (gałęzie rozłączne, `decayBranches`); poza tablicą — natychmiastowa emisja nukleonu; swobodny neutron — β⁻ na proton |
 
 API:
 - `yields(table, { target: [Z, A], beam: 'p'|'n'|'e'|[Z, A], energy })` → prawdopodobieństwa na jedno trafienie

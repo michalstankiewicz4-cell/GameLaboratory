@@ -96,4 +96,35 @@ export const DECAY = Object.freeze({
   'B+SF': { dZ: -1, dA: 0, fission: true, name: 'β⁺ delayed fission', namePl: 'rozszczepienie po β⁺' },
   'B-SF': { dZ: 1, dA: 0, fission: true, name: 'β⁻ delayed fission', namePl: 'rozszczepienie po β⁻' },
   IT: { dZ: 0, dA: 0, name: 'isomeric transition', namePl: 'przejście izomeryczne' },
+  '3n': { dZ: 0, dA: -3, name: 'three-neutron emission', namePl: 'emisja trzech neutronów' },
+  '3p': { dZ: -3, dA: -3, name: 'three-proton emission', namePl: 'emisja trzech protonów' },
+  'B-3n': { dZ: 1, dA: -3, name: 'β⁻ delayed three neutrons', namePl: 'β⁻ z trzema neutronami' },
+  'B-4n': { dZ: 1, dA: -4, name: 'β⁻ delayed four neutrons', namePl: 'β⁻ z czterema neutronami' },
+  'B-p': { dZ: 0, dA: -1, name: 'β⁻ delayed proton', namePl: 'β⁻ z opóźnionym protonem' },
+  'B-d': { dZ: 0, dA: -2, name: 'β⁻ delayed deuteron', namePl: 'β⁻ z opóźnionym deuteronem' },
+  'B-t': { dZ: 0, dA: -3, name: 'β⁻ delayed triton', namePl: 'β⁻ z opóźnionym trytonem' },
+  'B-A': { dZ: -1, dA: -4, name: 'β⁻ delayed α', namePl: 'β⁻ z opóźnioną cząstką α' },
+  'B+2p': { dZ: -3, dA: -2, name: 'β⁺ delayed two protons', namePl: 'β⁺ z dwoma protonami' },
+  'B+3p': { dZ: -4, dA: -3, name: 'β⁺ delayed three protons', namePl: 'β⁺ z trzema protonami' },
+  'B+pA': { dZ: -4, dA: -5, name: 'β⁺ delayed proton and α', namePl: 'β⁺ z protonem i cząstką α' },
+  // rozpad klastrowy (jądro wyrzuca lżejsze jądro, np. ¹⁴C); NUBASE „24Ne+26Ne” — jedno z dwóch: tu pierwsze (lżejsze)
+  ...Object.fromEntries([['12C', 6], ['14C', 6], ['18O', 8], ['20O', 8], ['23F', 9], ['20Ne', 10], ['22Ne', 10], ['24Ne', 10], ['25Ne', 10],
+    ['24Ne+26Ne', 10], ['28Mg', 12], ['30Mg', 12], ['28Mg+30Mg', 12], ['32Si', 14], ['34Si', 14]].map(([k, z]) => {
+    const a = parseInt(k, 10), sym = k.match(/^\d+([A-Z][a-z]?)/)[1];
+    return [k, { dZ: -z, dA: -a, cluster: true, name: `cluster decay (${a}${sym})`, namePl: `rozpad klastrowy (${a}${sym})` }];
+  })),
 });
+// udziały rozpadu jako gałęzie rozłączne (do losowania): w NUBASE udział rozpadu z opóźnioną cząstką (B-n, B-2n, B-A,
+// B+p, B+SF, …) jest częścią udziału B- / B+ (Li-11: B- 100 %, w tym B-n 86,3 %) — czysty β zostaje po odjęciu.
+// Zwraca [[tryb, %|null]] tylko trybów z DECAY; null — udział nieznany
+export function decayBranches(decay) {
+  if (!decay) return [];
+  const out = Object.entries(decay).filter(([k]) => DECAY[k]).map(([k, v]) => [k, v]);
+  for (const parent of ['B-', 'B+']) {
+    const p = out.find(([k]) => k === parent);
+    if (!p || p[1] == null) continue;
+    let sub = 0; for (const [k, v] of out) if (k !== parent && k.startsWith(parent) && v != null) sub += v;
+    p[1] = Math.max(0, +(p[1] - sub).toPrecision(10));
+  }
+  return out;
+}

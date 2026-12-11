@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.1 · atomy 0.2.1 — 2026-12-11 (poprawki: zapis gry, nuklidy)
+
+- **Zapis gry nie zmienia prototypów** (`js/scene/save.js`, `assignInto`): klucze `__proto__`, `constructor`, `prototype`
+  z pliku zapisu są pomijane. Wcześniej `"__proto__": { … }` w stanie zachowania dopisywał pola do `Object.prototype` —
+  wszystkim obiektom programu (zgłoszenie GPT #260).
+- **Nuklidy NUBASE2020** (`tools/atoms/build-nuclides.mjs`, dane przebudowane): udziały w zapisie wykładniczym czytane
+  w całości — U-238 rozszczepiał się samorzutnie w 5,44 % rozpadów zamiast 5,44·10⁻⁵ % (85 nuklidów z poprawionymi
+  udziałami, #301); `EC+B+` (Tl-204) to tryb β⁺ (#291).
+- **Łańcuchy rozpadów** (`js/behaviors/nuclear/`): β z opóźnioną cząstką (B-n, B-2n, B-A, B+p, B+SF, …) jest częścią
+  udziału β, nie osobną gałęzią — nowe `decayBranches` (Li-11: czysty β⁻ 6 % zamiast 52 %, główny tryb B-n, #292);
+  `DECAY` zna wszystkie tryby z danych, z rozpadem klastrowym (¹⁴C … ³⁴Si; wcześniej znikały z losowania, #303);
+  swobodny neutron rozpada się na proton (#307).
+
 ## Program 0.171.0 · mechanika 1.5.0 — 2026-12-10 (radio lampowe)
 
 - **Radio lampowe z lat 50.** w laboratorium mechaniki (Przedmioty → Elektronika i sprzęt → Audio): model
