@@ -153,15 +153,18 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
   /* drzewka: definicja i stan gracza na nazwę (wspólne dla okien z tym samym drzewkiem); widok żyje razem z oknem */
   const trees = new Map();   // nazwa → { def, state }
   function treeOf(name) {
+    if (typeof name !== 'string') return null;   // nazwa drzewka — tekst (obiekt jako klucz wołałby swoje toString)
     if (!trees.has(name)) {
-      const d = getAsset('tree', name) || TREE_SAMPLES[name];
+      const d = getAsset('tree', name) || (Object.hasOwn(TREE_SAMPLES, name) ? TREE_SAMPLES[name] : null);
       let def = null; try { def = d ? normalizeTree(d) : null; } catch { def = null; }
       trees.set(name, def ? { def, state: new TreeState(def) } : null);
     }
     return trees.get(name);
   }
   // kupno węzła: punkty ze ścieżki pierwszego bloku z tym drzewkiem (jego `points`), odjęte w stanie gry
+  const txt = (v, what) => { if (typeof v !== 'string' && !(typeof v === 'number' && Number.isFinite(v))) throw new Error(`${what}: a text`); return v; };
   function buyTree(name, id) {
+    if (typeof name !== 'string' || typeof id !== 'string') throw new Error('buy: the tree name and the node id — texts');
     const t = treeOf(name), b = def.windows.flatMap((w) => w.body || []).find((x) => x.type === 'tree' && x.tree === name);
     if (!t) return null;
     const path = b && b.points, pts = path ? +pick(S, path) || 0 : Infinity, cost = t.state.costOf(id);
@@ -274,13 +277,15 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     skin(s) { def.skin = s; applySkin(root, s); },
     // z magazynem ustawień `settings` w stanie gry pochodzi zawsze z niego (zmienia je menu albo store.update)
     set(s) { S = typeof s === 'function' ? s(S) : { ...S, ...s }; if (settings) S.settings = copy(settings.data); refresh(); if (screens.open && s && s.saves) screens.refresh(); },   // sloty zapisu — ekran „saves” od razu
-    show: (id) => { const ok = screens.show(id); hud.visible = !screens.open; return ok; },
+    show: (id) => { if (typeof id !== 'string') throw new Error('show: a screen id — a text'); const ok = screens.show(id); hud.visible = !screens.open; return ok; },
     back: () => screens.back(), hide: () => screens.hide(),
     open(id) { const w = wins.get(id); if (!w) return false; if (w.el.hidden) snd.play('open'); w.el.hidden = false; drawWin(id); emit('window', id); return true; },
     close(id) { const w = wins.get(id); if (w && !w.el.hidden) { w.el.hidden = true; snd.play('close'); } },
     toggle(id) { const w = wins.get(id); if (!w) return false; return w.el.hidden ? ui.open(id) : (ui.close(id), true); },
     tree: (name) => (treeOf(name) || {}).state || null, buy: (name, id) => buyTree(name, id),
-    say, log: (m, k, id) => { snd.play('log'); return hud.log(m, k, id); }, banner: (t, s, time) => { snd.play('banner'); return hud.banner(t, s, time); }, sounds: snd,
+    // teksty dziennika i baneru: tekst albo liczba; rodzaj i id — tekst; czas baneru — sekundy > 0
+    say, log: (m, k, id) => { txt(m, 'log: message'); if (k != null && typeof k !== 'string') throw new Error('log: kind — a text'); if (id != null && typeof id !== 'string') throw new Error('log: id — a text'); snd.play('log'); return hud.log(String(m), k, id); },
+    banner: (t, s, time) => { txt(t, 'banner: text'); if (s != null) txt(s, 'banner: subtitle'); if (time != null && !(typeof time === 'number' && time > 0 && time <= 60)) throw new Error('banner: time — seconds 0–60'); snd.play('banner'); return hud.banner(String(t), s == null ? '' : String(s), time ?? undefined); }, sounds: snd,
     on(f) { listeners.add(f); return () => listeners.delete(f); },
     tick(dt) { hud.tick(dt); },
     fps(n) { const on = !!pick(S, 'settings.gfx.showFps'); fpsEl.hidden = !on; if (on) fpsEl.textContent = Math.round(n) + ' fps'; },

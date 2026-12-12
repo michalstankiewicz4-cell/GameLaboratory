@@ -142,13 +142,17 @@ $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText(
 /* ---------------- dla AI ---------------- */
 // SfxApi: play(opis | id, { at }) — zagraj; start(opis) → uchwyt dźwięku ciągłego; ambience(opis | id) → uchwyt tła;
 // sounds — rodzaje z parametrami; ambiences — gotowe tła; stop() — cisza; save(nazwa, opis) — zasób „sound”
+// dźwięk: id z listy albo opis { sound, … }; opcje — obiekt (zły argument — błąd z opisem)
+const snd = (d, what) => { if (!(typeof d === 'string' && Object.hasOwn(SOUNDS, d)) && !(d && typeof d === 'object' && !Array.isArray(d))) throw new Error(`${what}: a sound id (${SOUND_IDS.join(', ')}) or a description { sound, … }`); };
+const opts = (o, what) => { if (o != null && (typeof o !== 'object' || Array.isArray(o))) throw new Error(`${what}: options — an object`); };
 window.SfxApi = {
-  play: (d, o) => { const r = play(d, o); return { seconds: +(r.end - mixer().ctx.currentTime).toFixed(2) }; },
-  start: (d, o) => start(d, o), ambience: (a) => { if (amb) amb.stop(0.3); amb = ambience(a); return amb; },
+  play: (d, o) => { snd(d, 'play'); opts(o, 'play'); const r = play(d, o); return { seconds: +(r.end - mixer().ctx.currentTime).toFixed(2) }; },
+  start: (d, o) => { snd(d, 'start'); opts(o, 'start'); return start(d, o); },
+  ambience: (a) => { if (!(typeof a === 'string' && Object.hasOwn(AMBIENCES, a)) && !(a && typeof a === 'object' && !Array.isArray(a))) throw new Error(`ambience: one of ${Object.keys(AMBIENCES).join(', ')} or a description { layers }`); if (amb) amb.stop(0.3); amb = ambience(a); return amb; },
   sounds: Object.fromEntries(SOUND_IDS.map((id) => [id, { label: SOUNDS[id].label, loop: !!SOUNDS[id].loop, params: defaults(id) }])),
   ambiences: Object.fromEntries(Object.entries(AMBIENCES).map(([k, a]) => [k, a.label])),
   stop: () => $('stopAll').onclick(),
-  save: (n, d) => { const ok = saveAsset('sound', String(n), { ...normalizeSound(d || def), label: String(n) }); fillSaved(); return ok; },
+  save: (n, d) => { if (typeof n !== 'string' || !n.trim()) throw new Error('save: a sound name — a text'); n = n.trim(); if (d != null) snd(d, 'save'); const ok = saveAsset('sound', n, { ...normalizeSound(d || def), label: n }); fillSaved(); return ok; },
 };
 function apiTab() {
   if (!window.LabConsole) return;

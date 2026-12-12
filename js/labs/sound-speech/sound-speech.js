@@ -97,11 +97,11 @@ $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText(
 // VoiceApi: say(tekst, głos?) — powiedz (głos: opis VoiceKit albo bieżący); voice — bieżący opis; presets; voices(język)
 // — głosy przeglądarki; save(nazwa) — zasób „voice”
 window.VoiceApi = {
-  say: (text, v) => { if (v) { voice = normalizeVoice(v); show(); } $('text').value = String(text); const c = speakNow(); return c && c.end ? { seconds: +(c.end - mixer().ctx.currentTime).toFixed(2) } : { browser: true }; },
+  say: (text, v) => { if (typeof text !== 'string' && !(typeof text === 'number' && Number.isFinite(text))) throw new Error('say: a text'); if (v != null && (typeof v !== 'object' || Array.isArray(v))) throw new Error('say: voice — an object'); if (v) { voice = normalizeVoice(v); show(); } $('text').value = String(text); const c = speakNow(); return c && c.end ? { seconds: +(c.end - mixer().ctx.currentTime).toFixed(2) } : { browser: true }; },
   get voice() { return { ...voice, fx: { ...voice.fx } }; },
   presets: Object.fromEntries(Object.entries(VOICE_PRESETS).map(([k, p]) => [k, p.label])),
   voices: (lang) => voices(lang).map((v) => ({ name: v.name, lang: v.lang })),
-  save: (n) => { const ok = saveAsset('voice', String(n), { ...voice, label: String(n) }); fillPresets(); return ok; },
+  save: (n) => { if (typeof n !== 'string' || !n.trim()) throw new Error('save: a voice name — a text'); n = n.trim(); const ok = saveAsset('voice', n, { ...voice, label: n }); fillPresets(); return ok; },
 };
 function apiTab() {
   if (!window.LabConsole) return;

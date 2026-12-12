@@ -75,7 +75,7 @@ export function createWorkshopSim({ group, TOP, C0, parts, links, name, fx = gro
   /* ---------------- klatka ---------------- */
   function step(dt, ctl) {
     let msg = '';
-    const E = lastE = ELC.tick(dt, { running: ctl.running, rpm: ctl.rpm });   // obwód: styczniki, falowniki, zasilanie silnika (także bez silnika)
+    const E = lastE = ELC.tick(dt, { running: ctl.running, rpm: ctl.rpm, Pm: drive ? drive.state.Tm * drive.state.omega : 0 });   // obwód: styczniki, falowniki, zasilanie silnika (także bez silnika)
     if (E.stop) { ctl.running = false; msg = E.msg; }
     FLU.tick(dt, ELC.supply);   // pompy z zasilania, punkt pracy, poziomy, strumień
     OPT.tick(dt);   // promienie ze źródeł przez elementy, fotodiody

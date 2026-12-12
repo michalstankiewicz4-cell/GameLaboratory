@@ -173,6 +173,43 @@ RECIPES.brushed = (m) => {
   m.map = tex(c2, { repeat: [2, 8] });
 };
 
+// stal ciemna (ramy maszyn, ruszty, kominy): szorstkość z plamami i rysy użytkowania w różnych kierunkach — rysa
+// wygładzona i jaśniejsza (goły metal spod nalotu)
+RECIPES.scratched = (m) => {
+  const S = 512, r = rng(13), n = fbm(S, S, [128, 32, 8], 17);
+  const [c, x] = canvas(S, S), img = x.createImageData(S, S);
+  for (let i = 0; i < S * S; i++) { const g = 140 + n[i] * 70 | 0; img.data[i * 4 + 1] = g; img.data[i * 4 + 3] = 255; }   // szorstkość w kanale G
+  x.putImageData(img, 0, 0);
+  const [c2, x2] = canvas(S, S); x2.fillStyle = '#d0d0d0'; x2.fillRect(0, 0, S, S);
+  for (let i = 0; i < 4000; i++) { const v = 170 + r() * 60 | 0; x2.fillStyle = `rgba(${v},${v},${v},0.18)`; x2.fillRect(r() * S, r() * S, 1 + r() * 4, 1 + r() * 4); }
+  for (let i = 0; i < 420; i++) {   // rysy: krótkie, długie, czasem łuk
+    const x0 = r() * S, y0 = r() * S, a = r() * Math.PI * 2, len = 4 + r() * (r() < 0.15 ? 120 : 30), bend = (r() - 0.5) * 0.6;
+    const pts = [[x0, y0], [x0 + Math.cos(a + bend) * len / 2, y0 + Math.sin(a + bend) * len / 2], [x0 + Math.cos(a) * len, y0 + Math.sin(a) * len]];
+    x.strokeStyle = `rgba(0,${40 + r() * 50 | 0},0,0.7)`; x.lineWidth = 0.5 + r() * 0.9;
+    x.beginPath(); x.moveTo(...pts[0]); x.quadraticCurveTo(...pts[1], ...pts[2]); x.stroke();
+    const v = 235 + r() * 20 | 0; x2.strokeStyle = `rgba(${v},${v},${v},0.55)`; x2.lineWidth = x.lineWidth;
+    x2.beginPath(); x2.moveTo(...pts[0]); x2.quadraticCurveTo(...pts[1], ...pts[2]); x2.stroke();
+  }
+  m.roughnessMap = tex(c, { srgb: false, repeat: [3, 3] });
+  m.map = tex(c2, { repeat: [3, 3] });
+};
+
+// brzeg tektury falistej: dwie warstwy płaska (liner) i fala (flet) między nimi, w poprzek tekstury; kolor kraft
+RECIPES.corrugated = (m) => {
+  const S = 512, r = rng(23), [c, x] = canvas(S, S); kraft(x, S, r);
+  const band = S / 8, lw = band * 0.12;   // 8 płyt na wysokość tekstury
+  for (let k = 0; k < 8; k++) {
+    const y0 = k * band;
+    x.fillStyle = 'rgba(120,85,45,0.95)'; x.fillRect(0, y0, S, lw); x.fillRect(0, y0 + band - lw, S, lw);   // linery
+    x.fillStyle = 'rgba(45,30,15,0.9)'; x.fillRect(0, y0 + lw, S, band - 2 * lw);                             // ciemne puste fale
+    x.strokeStyle = 'rgba(170,125,75,1)'; x.lineWidth = lw * 0.8; x.beginPath();
+    const amp = (band - 2 * lw) / 2 - lw * 0.4, mid = y0 + band / 2, wl = band * 0.9;
+    for (let px = 0; px <= S; px += 2) { const py = mid + amp * Math.sin(px / wl * Math.PI * 2); if (px) x.lineTo(px, py); else x.moveTo(px, py); }
+    x.stroke();
+  }
+  m.map = tex(c, { repeat: [2, 1] }); m.bumpMap = m.map; m.bumpScale = 0.4;
+};
+
 // boki stosu gazet: krawędzie kartek (cienkie linie), pożółkłe i nierówne
 RECIPES.newsEdge = (m) => {
   const Wd = 512, Hh = 512, r = rng(5), [c, x] = canvas(Wd, Hh);

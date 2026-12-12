@@ -127,9 +127,13 @@ Punkty fizyki (dochodzą po kolei):
    L1 → grzybek S0 (NC) → STOP S1 (NC) → START S2 (NO) ∥ styk pomocniczy K1 13-14 (podtrzymanie) → cewka K1 → N,
    lampka H1 „praca” równolegle do cewki; zadawanie częstotliwości potencjometrem R1 (10 kΩ, wejście AI 0–10 V
    = 0–50 Hz). Kable `ControlKit.cable` z przekrojem i długością (W1–W3 5G/4G2,5, W4 4G1,5 do silnika, W5 5×1
-   sterowanie, W6 3×0,5 potencjometr). Rozwiązanie co klatkę: sieci z zamkniętych połączeń (union-find), napięcie
-   sieci — fazor źródła albo brak, dwa różne fazory w jednej sieci — zwarcie; napięcie odbiornika |V_a − V_b|
-   (trójfazowy — najmniejsze międzyprzewodowe). Stycznik: zadziała przy ≥ 85 % Un po 20 ms, odpada < 60 % Un.
+   sterowanie, W6 3×0,5 potencjometr). Rozwiązanie co klatkę — analiza węzłowa na fazorach (`circuit.js`): węzły
+   z połączeń bez rezystancji (styki, mostki), żyły z rezystancją i odbiorniki z mocą to admitancje, napięcia węzłów
+   z równań Y·V = I; dwa różne fazory połączone samymi przewodami — zwarcie. Odbiorniki: cewka K1 (moc rozruchowa,
+   po zadziałaniu podtrzymania), lampka (jej moc), falownik (stała moc wejścia z poprzedniej klatki, cos φ wejścia) —
+   spadek napięcia na żyłach W1–W3 i prąd falownika wynikają z rozwiązania; napięcie odbiornika |V_a − V_b|
+   (trójfazowy — najmniejsze międzyprzewodowe). Warsztat: cewki, falowniki i silnik wprost z sieci też pobierają
+   prąd (moc silnika z poprzedniej klatki). Stycznik: zadziała przy ≥ 85 % Un po 20 ms, odpada < 60 % Un.
    Falownik bez zasilania — wyjście wyłączone, silnik wybiega (moment 0); po powrocie zasilania STOP (nowe RUN).
    Okno Opis: stan styków, napięcie cewki, lampka, pobór falownika (moc, prąd fazowy), napięcie U/f i prąd silnika,
    spadek napięcia w kablach. `MechanicsApi.circuit('power' | 'main' | 'start' | 'stop' | 'estop' | 'test' | 'pot', v)`.

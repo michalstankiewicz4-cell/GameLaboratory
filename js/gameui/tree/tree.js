@@ -79,9 +79,12 @@ export class TreeState {
   /** Kupione (poziom ≥ 1) i otwarte rozgałęzienia — z nich rosną dzieci. */
   get owned() { return new Set(Object.keys(this.levels)); }
 
-  has(id) { return (this.levels[id] || 0) > 0; }
+  // węzeł po id: tylko własny klucz ('__proto__', 'constructor' to nie węzły)
+  node(id) { return (typeof id === 'string' || typeof id === 'number') && Object.hasOwn(this.byId, id) ? this.byId[id] : null; }
 
-  level(id) { return this.levels[id] || 0; }
+  has(id) { return this.level(id) > 0; }
+
+  level(id) { return (typeof id === 'string' || typeof id === 'number') && Object.hasOwn(this.levels, id) ? this.levels[id] || 0 : 0; }
 
   // rdzeń od początku, rozgałęzienia — gdy otwarty rodzic (którykolwiek, z `all` — wszyscy)
   grow() {
@@ -96,7 +99,7 @@ export class TreeState {
 
   /** 'owned' (wszystkie poziomy) | 'available' (rodzic kupiony — z `all` każdy; także kupiony częściowo) | 'locked' | 'soon' */
   state(id) {
-    const n = this.byId[id];
+    const n = this.node(id);
     if (!n) return 'locked';
     if (this.level(id) >= (FREE(n) ? 1 : n.levels)) return 'owned';
     if (n.soon) return 'soon';
@@ -105,7 +108,7 @@ export class TreeState {
 
   /** Koszt następnego poziomu (null — wszystkie kupione albo nie do kupienia). */
   costOf(id) {
-    const n = this.byId[id], l = this.level(id);
+    const n = this.node(id), l = this.level(id);
     if (!n || FREE(n) || l >= n.levels) return null;
     return Math.round(n.cost * Math.pow(n.growth, l));
   }
@@ -143,8 +146,8 @@ export class TreeState {
     this.levels = {};
     // poziomy: liczby całkowite 1…poziomy węzła; wydane punkty — nie mniej niż koszt tych poziomów (zapis z ujemnym
     // „spent” nie dodaje punktów)
-    if (levels && typeof levels === 'object') for (const [id, l] of Object.entries(levels)) { const n = Math.floor(+l); if (this.byId[id] && n > 0) this.levels[id] = Math.min(n, this.byId[id].levels || 1); }
-    else for (const id of Array.isArray(owned) ? owned : []) if (this.byId[id]) this.levels[id] = 1;
+    if (levels && typeof levels === 'object') for (const [id, l] of Object.entries(levels)) { const n = Math.floor(+l); if (this.node(id) && n > 0) this.levels[id] = Math.min(n, this.node(id).levels || 1); }
+    else for (const id of Array.isArray(owned) ? owned : []) if (this.node(id)) this.levels[id] = 1;
     const cost = this.spentFor();
     this.spent = Number.isFinite(+spent) && +spent >= cost ? +spent : cost;
     this.grow();

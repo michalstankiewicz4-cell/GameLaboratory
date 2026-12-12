@@ -3,6 +3,30 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.172.0 — 2026-12-12 (obwód z prądami, pas za kołami, tekstury złomowiska, argumenty API)
+
+Decyzje właściciela do punktów #114, #122, #228 z `AI_COLLABORATION.md` i porządek po nowym ostrzeżeniu
+`api/internal-error`.
+
+- **Obwód elektryczny — analiza węzłowa** (`js/behaviors/land/mech/circuit.js`, #114): styki i mostki to węzły, żyły
+  z rezystancją i odbiorniki z mocą to admitancje, napięcia węzłów z układu Y·V = I na fazorach. Odbiorniki stałej
+  mocy z cos φ (`load(…, { P, pf })`, P — liczba albo funkcja); wynik ma też prąd (`I`) i moc (`Pw`) odbiornika.
+  Instalacja silnika: cewka K1 (moc rozruchowa, po zadziałaniu podtrzymania), lampka, falownik (moc wejścia, cos φ) —
+  spadek napięcia W1–W3 i prąd falownika wynikają z rozwiązania. Warsztat: cewki, falowniki i silnik wprost z sieci
+  pobierają prąd (moc silnika z poprzedniej klatki). Zwarcie przez same przewody — jak dotąd.
+- **Pas klinowy za kołami** (#122): po przesunięciu luźnych podpór pas przelicza drogę wokół obecnych środków kół
+  (`beltLoop.userData.reshape`); okno pokazuje bieżące opasanie i napięcie.
+- **Tekstury JunkKit** (#228): przepisy `scratched` (stal ciemna — rysy i plamy szorstkości) i `corrugated` (brzeg
+  tektury falistej).
+- **Argumenty okien `…Api`**: zły argument (obiekt bez `toString`, `Infinity` jako numer, `'__proto__'` jako nazwa,
+  brak trybu) daje błąd z opisem przed zmianą, nie `TypeError` we wnętrzu — chemia, mechanika i Warsztat, miasto
+  (także zniszczenia), przedmioty (i deformacja), wygląd (cykl pogody, cyklon), wnętrza, materiały budowlane, efekty,
+  ogień, drzewka, UI gry, dźwięki, materiały, sztuka, bloki, skóra, mowa, układy, jaskinie, ulice, rośliny, skały, grafika. Wspólne: `js/labs/shared/args.js`; nazwy
+  zasobów tylko jako tekst (`js/scene/assets.js`); `drive.add/solve/pose`, `fire.update`, SfxKit, UI gry (`show`,
+  `log`, `banner`, `tree`, `buy`), stan drzewka (`node(id)`), `weatherCycle.force` i MatKit `normalize` sprawdzają
+  argumenty same; `drive.step` przyjmuje krok 0–1 s (`Infinity` dawało pętlę bez końca).
+- **Kontrola jakości**: strona z samymi ostrzeżeniami ma w dzienniku `warn api`, nie `FAIL api`.
+
 ## Program 0.171.7 — 2026-12-12 (poprawki z przeglądu GPT, punkty 43–245)
 
 Wszystkie punkty 43–245 z `AI_COLLABORATION.md` sprawdzone; przy każdym notatka **Claude:** (zrobione, duplikat,

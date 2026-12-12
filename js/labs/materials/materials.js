@@ -201,12 +201,12 @@ renderer.domElement.addEventListener('wheel', (e) => { e.preventDefault(); orbit
 // MaterialApi: make(opis) — zastosuj (zwraca opis po sprawdzeniu); presets — gotowe; kinds — rodzaje i pola;
 // def — obecny opis; maps() — mapy jako PNG (data URL); save(nazwa) — zasób „material”
 window.MaterialApi = {
-  make: async (d) => { def = normalize(d); custom(); show(); await build(); return { ...def }; },   // błąd budowy — odrzucona obietnica
+  make: async (d) => { if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('make: a material description { kind, color, … }'); def = normalize(d); custom(); show(); await build(); return { ...def }; },   // błąd budowy — odrzucona obietnica
   get def() { return { ...def }; },
   presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])),
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, x]) => [k, { label: x.label, fields: x.fields }])),
   maps: () => Object.fromEntries(Object.entries(lastCanvases || {}).map(([k, c]) => [k, c.toDataURL('image/png')])),
-  save: (n) => { const ok = saveAsset('material', String(n), { ...def, label: String(n) }); fillPresets(); return ok; },
+  save: (n) => { if (typeof n !== 'string' || !n.trim()) throw new Error('save: a material name — a text'); n = n.trim(); const ok = saveAsset('material', n, { ...def, label: n }); fillPresets(); return ok; },
 };
 function apiTab() {
   if (!window.LabConsole) return;

@@ -3,6 +3,7 @@
 // Z edytora drzewka Hive Hunger (tools/tree-editor.html): tryby Wybierz / Dodaj / Połącz, przeciąganie węzła (poziom co 0,1
 // i kąt), okno węzła, kolory gałęzi, notatki, eksport i import JSON. Do tego: tryb Próba (punkty, kupowanie, zsumowane
 // efekty), sprawdzanie drzewka, liczby drzewka, zapis jako zasób z nazwą „tree” (js/scene/assets.js), TreeApi dla AI.
+import { num } from '../shared/args.js';
 import { KINDS, VIEWS, emptyTree, normalizeTree, cloneTree, TreeState, checkTree, treeStats, nodeName } from '../../gameui/tree/tree.js';
 import { RadialView, ICONS as PIXEL_ICONS } from '../../gameui/tree/radial.js';
 import { PcbView, ICONS as PCB_ICONS } from '../../gameui/tree/pcb.js';
@@ -174,6 +175,7 @@ $('ptsPl').oninput = () => { L.tree.points.labelPl = $('ptsPl').value; save(); }
 $('bg').onchange = () => { L.tree.background = $('bg').value; save(); view.layout(); status(L.tree.background ? `Background: ${L.tree.background} (painting it…).` : 'No background image.'); };
 $('notes').oninput = () => { L.tree.notes = $('notes').value; save(); };
 function saveTree(name) {
+  if (name != null && typeof name !== 'string') throw new Error('the tree name is a text');
   const n = String(name || L.tree.name || '').trim(); if (!n) throw new Error('a tree needs a name');
   L.tree.name = n; const d = cloneTree(L.tree);
   if (!saveAsset('tree', n, Object.fromEntries(TREE_KEYS.map((k) => [k, d[k]])))) throw new Error('the browser did not let me save'); L.source = `asset:${n}`; save(); fillTreeSel(); showTreeForm(); return n;
@@ -310,11 +312,11 @@ window.TreeApi = {
   get: () => cloneTree(L.tree),
   load: (d) => { const def = typeof d === 'string' ? (Object.hasOwn(SAMPLES, d) ? SAMPLES[d] : getAsset('tree', d)) : d; if (!def) throw new Error(`no tree "${d}"`); setTree(cloneTree(def), typeof d === 'string' ? (Object.hasOwn(SAMPLES, d) ? `sample:${d}` : `asset:${d}`) : 'new'); fillTreeSel(); return window.TreeApi.check(); },
   check: () => checkTree(L.tree), stats: () => treeStats(L.tree),
-  points: (n) => { if (n != null) { L.budget = Math.max(0, +n || 0); save(); showTrial(); } return points(); },
-  buy: (id) => { const ok = buyNode(id); return { bought: ok, level: trial.level(id), state: trial.state(id), next: trial.costOf(id), left: points() }; },
+  points: (n) => { if (n != null) { L.budget = num(n, 'points', 0, 1e12); save(); showTrial(); } return points(); },
+  buy: (id) => { if (typeof id !== 'string') throw new Error('buy: a node id — a text'); const ok = buyNode(id); return { bought: ok, level: trial.level(id), state: trial.state(id), next: trial.costOf(id), left: points() }; },
   effects: () => trial.effects(), reset: () => { L.levels = {}; rebuildStates(); save(); showTrial(); },
-  view: (v) => { if (v) { if (!VIEWS[v]) throw new Error(`view: ${Object.keys(VIEWS).join(' | ')}`); L.tree.view = v; makeView(); changed({ form: false }); showTreeForm(); } return L.tree.view; },
-  background: (n) => { if (n !== undefined) { L.tree.background = String(n || ''); save(); showTreeForm(); view.layout(); } return L.tree.background; },
+  view: (v) => { if (v) { if (typeof v !== 'string' || !Object.hasOwn(VIEWS, v)) throw new Error(`view: ${Object.keys(VIEWS).join(' | ')}`); L.tree.view = v; makeView(); changed({ form: false }); showTreeForm(); } return L.tree.view; },
+  background: (n) => { if (n !== undefined) { if (n !== null && typeof n !== 'string') throw new Error('background: an image name — a text (or empty)'); L.tree.background = n || ''; save(); showTreeForm(); view.layout(); } return L.tree.background; },
   mode: (m) => { if (m) setMode(m); return L.mode; },
   save: (name) => ({ saved: saveTree(name) }), saved: () => listAssets('tree'), samples: () => Object.keys(SAMPLES),
 };

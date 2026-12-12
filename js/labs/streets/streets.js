@@ -4,6 +4,7 @@
 // railings, parking spaces. The cross-section and the surfaces on sliders (Section window), the furniture in Street
 // furniture, the lights' cycle in Traffic lights. Samples: scenes.js; building one: build.js; ground: ground.js.
 // For an AI: StreetsApi.
+import { num as argNum, vec } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
@@ -174,12 +175,12 @@ function loop(now) {
 // rejected fields, camera(name), view([x, y, z], dist, yaw, pitch), signal('cycle' | state) → states; scenes, profiles, surfaces
 window.StreetsApi = {
   scenes: Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.label])), profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, en(v.label)])), surfaces: Object.keys(SURFACES),
-  scene(id) { if (!SCENES[id]) return { ...S, rejected: ['scene'] }; $('scene').value = id; $('scene').onchange(); return { ...S }; },
+  scene(id) { if (typeof id !== 'string' || !Object.hasOwn(SCENES, id)) return { ...S, rejected: ['scene'] }; $('scene').value = id; $('scene').onchange(); return { ...S }; },
   // only known fields with valid values; the rejected ones — in `rejected`
-  set(o = {}) { const { profile: pr, ...rest } = o, bad = []; if (pr !== undefined) { if (CHOICES.profile.includes(pr)) { S.profile = pr; fromProfile(); } else bad.push('profile'); } bad.push(...pick(S, DEFAULTS, rest, CHOICES)); show(); rebuild(); return { ...S, rejected: bad }; },
-  camera(name) { if (CAMS[name]) Object.assign(orbit, CAMS[name]); },
-  view(target = [0, 0, 0], dist = 20, yaw = 0.5, pitch = 0.2) { orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
-  signal(mode) { if (CHOICES.signal.includes(mode)) { S.signal = mode; $('signal').value = mode; } return lights.map((x) => x.tl.state); },
+  set(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of settings'); const { profile: pr, ...rest } = o, bad = []; if (pr !== undefined) { if (CHOICES.profile.includes(pr)) { S.profile = pr; fromProfile(); } else bad.push('profile'); } bad.push(...pick(S, DEFAULTS, rest, CHOICES)); show(); rebuild(); return { ...S, rejected: bad }; },
+  camera(name) { if (typeof name !== 'string' || !Object.hasOwn(CAMS, name)) throw new Error(`camera: one of ${Object.keys(CAMS).join(', ')}`); Object.assign(orbit, CAMS[name]); },
+  view(target = [0, 0, 0], dist = 20, yaw = 0.5, pitch = 0.2) { target = vec(target, 3, 'view: target'); dist = argNum(dist, 'view: dist', 0.05, 2000); yaw = argNum(yaw, 'view: yaw'); pitch = argNum(pitch, 'view: pitch', -1.6, 1.6); orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
+  signal(mode) { if (mode != null && !CHOICES.signal.includes(mode)) throw new Error(`signal: one of ${CHOICES.signal.join(', ')}`); if (mode != null) { S.signal = mode; $('signal').value = mode; } return lights.map((x) => x.tl.state); },
 };
 
 sky(); resize(); show(); rebuild(); frame0();

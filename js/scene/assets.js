@@ -114,16 +114,19 @@ function readAll() {
 function writeAll(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch { return false; } }
 // rodzaj i nazwa tylko jako własne klucze (Object.hasOwn): „constructor”, „__proto__”… to nie rodzaj ani zasób —
 // kind 'constructor' trafiał do Object, a nazwa '__proto__' podmieniała prototyp mapy (zapis „udany”, nic nie zapisane)
-const own = (o, k) => !!o && Object.hasOwn(o, k);
+// klucz tylko tekst (albo liczba): obiekt jako nazwa wołałby swoje toString — tu po prostu nie ma takiego zasobu
+const own = (o, k) => !!o && (typeof k === 'string' || typeof k === 'number') && Object.hasOwn(o, k);
 const RESERVED = new Set(['__proto__', 'constructor', 'prototype']);
-const kindOf = (kind) => (own(ASSET_KINDS, kind) ? ASSET_KINDS[kind] : (() => { throw new Error(`unknown asset kind "${kind}"`); })());
+const kindOf = (kind) => (own(ASSET_KINDS, kind) ? ASSET_KINDS[kind] : (() => { throw new Error(`unknown asset kind "${typeof kind === 'string' ? kind : typeof kind}"`); })());
 
 // nazwy zasobów danego rodzaju, alfabetycznie
 export const listAssets = (kind) => { const all = readAll(); return (own(all, kind) ? Object.keys(all[kind]) : []).sort((a, b) => a.localeCompare(b)); };
 export const getAsset = (kind, name) => { const all = readAll(), a = own(all, kind) && own(all[kind], name) ? all[kind][name] : null; return a ? { ...a } : null; };
 // zapis: tylko pola rodzaju (ASSET_KINDS[kind].keys; null — wszystkie liczby); zwraca true, gdy się udało
 export function saveAsset(kind, name, data) {
-  const k = kindOf(kind), n = String(name || '').trim().slice(0, 40); if (!n) throw new Error('an asset needs a name');
+  if (name != null && typeof name !== 'string' && typeof name !== 'number') throw new Error('an asset name is a text');
+  if (!data || typeof data !== 'object') throw new Error('asset data: an object');
+  const k = kindOf(kind), n = String(name ?? '').trim().slice(0, 40); if (!n) throw new Error('an asset needs a name');
   if (RESERVED.has(n)) throw new Error(`"${n}" cannot be an asset name`);
   const clean = {};
   if (k.keys) k.keys.forEach((f) => { if (data[f] != null) clean[f] = data[f]; });

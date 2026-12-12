@@ -109,7 +109,7 @@ function fillSaved() {
   s.value = names.includes(S.savedAs || '') ? S.savedAs : '';
 }
 function saveCave(n) {
-  n = String(n || '').trim(); if (!n) throw new Error('give the cave a name');
+  if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error('give the cave a name');
   if (!saveAsset('cave', n, Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])))) throw new Error('the browser did not let me save'); S.savedAs = n; save(); fillSaved(); return n;
 }
 // the controls from the state (after loading a saved cave): sliders, the rock, the seed, the lights
@@ -121,7 +121,7 @@ function showControls() {
 }
 // a saved cave in place: the controls, the cave and the light from the loaded values (the camera stays)
 function loadCave(n) {
-  const a = getAsset('cave', n); if (!a || typeof a !== 'object') throw new Error(`no saved cave "${n}"`);
+  if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('cave', n); if (!a || typeof a !== 'object') throw new Error(`no saved cave "${n}"`);
   // tylko poprawne pola (typ, zakres suwaka, znana skała) — zły zapis nie zmienia jaskini ani stanu
   const next = Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])), only = Object.fromEntries(CAVE_KEYS.filter((k) => Object.hasOwn(a, k)).map((k) => [k, a[k]]));
   const bad = pick(next, CAVE_DEFAULTS, only, CHOICES);

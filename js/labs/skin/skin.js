@@ -202,8 +202,8 @@ renderer.domElement.addEventListener('wheel', (e) => { e.preventDefault(); orbit
 // SkinApi: make(opis) — zastosuj (zwraca opis po sprawdzeniu; zły opis — błąd z opisem); preset(id); presets — gotowe;
 // kinds — rodzaje, pola i wybory; def — obecny opis; maps() — mapy jako PNG (data URL); shells — warstwy sierści teraz
 window.SkinApi = {
-  make: async (d) => { const n = normalize(d); def = n; custom(); show(); await build(); return { ...def }; },
-  preset: async (id) => { if (typeof id !== 'string' || !Object.hasOwn(PRESETS, id)) throw new Error(`SkinApi.preset: unknown preset "${id}" (${Object.keys(PRESETS).join(', ')})`); L.src = id; $('preset').value = id; def = presetDef(id); show(); await build(); return { ...def }; },
+  make: async (d) => { if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('make: a surface description { kind, … }'); const n = normalize(d); def = n; custom(); show(); await build(); return { ...def }; },
+  preset: async (id) => { if (typeof id !== 'string' || !Object.hasOwn(PRESETS, id)) throw new Error(`SkinApi.preset: unknown preset "${typeof id === 'string' ? id : typeof id}" (${Object.keys(PRESETS).join(', ')})`); L.src = id; $('preset').value = id; def = presetDef(id); show(); await build(); return { ...def }; },
   get def() { return { ...def }; },
   presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])),
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, x]) => [k, { label: x.label, fields: x.fields, choices: Object.fromEntries(x.choices.map((c) => [c, CHOICES[c]])) }])),

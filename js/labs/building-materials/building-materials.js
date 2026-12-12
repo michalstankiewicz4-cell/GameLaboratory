@@ -6,6 +6,7 @@
 //     paca do wygładzania (tylko póki gips nie związał), papier ścierny (tylko suchy tynk), wałek z farbą (nie na mokrym);
 //     schnięcie w czasie (behaviors/building/curing.js), upływ czasu na pasku.
 // Zapis elementów w przeglądarce (tynk i farba — nie). Dla AI i testów: BuildingApi.
+import { toNum, num as argNum, int, oneOf, vec, isObj } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createLabStage as createStage, WEATHER } from '../shared/lab-stage.js';   // wspólna scena bazowa (js/labs/shared/)
 import * as BK from '../../models/building/index.js';
@@ -13,7 +14,7 @@ import { GYPSUM, PAINT } from '../../behaviors/land/building/curing.js';
 import { createSite } from '../../behaviors/land/building/site.js';
 const { createBuilder, encodeElements, placeElements, elementOk, exampleWall } = BK;   // układanie i mur z listy (js/models/building/builder.js)
 import { BONDS, slots as bondSlots } from './bonds.js';
-import { loadState } from '../shared/saved.js';
+import { loadState, pick as pickOpts } from '../shared/saved.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
 import { T, num, translateDom } from './lang.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
@@ -21,8 +22,9 @@ import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.building.v1';
-const S = loadState(KEY, { mode: 'build', speed: 600, weather: 'fair', sunEl: 38, sunAz: 215, cat: 'brick', type: 'full', fmt: 1, species: 'pine', bt: 0.025, bw: 0.15, bL: 2, floor: 'gres60', tool: 'apply', thick: 0.01, color: '#efe9dc', bond: 'none', wallN: 20, wallK: 10, wallDir: 0, anchor: null },
-  { mode: ['build', 'finish'], speed: [1, 60, 600, 3600, 86400], weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, cat: ['brick', 'board', 'floor'], type: Object.keys(BK.BRICKS), fmt: [1, 0.75, 0.5, 0.25], species: Object.keys(BK.WOODS), bt: BK.BOARD.t, bw: BK.BOARD.w, bL: BK.BOARD.L, floor: Object.keys(BK.FLOORS), tool: ['apply', 'smooth', 'sand', 'paint'], thick: (v) => v >= 0.003 && v <= 0.02, color: (v) => /^#[0-9a-f]{6}$/i.test(v), bond: Object.keys(BONDS), wallN: (v) => Number.isInteger(v) && v >= 4 && v <= 80, wallK: (v) => Number.isInteger(v) && v >= 1 && v <= 30, wallDir: [0, 1], anchor: (v) => v === null || (Array.isArray(v) && v.length === 3 && v.every(Number.isInteger)) });
+const S_DEF = { mode: 'build', speed: 600, weather: 'fair', sunEl: 38, sunAz: 215, cat: 'brick', type: 'full', fmt: 1, species: 'pine', bt: 0.025, bw: 0.15, bL: 2, floor: 'gres60', tool: 'apply', thick: 0.01, color: '#efe9dc', bond: 'none', wallN: 20, wallK: 10, wallDir: 0, anchor: null };
+const S_CHOICES = { mode: ['build', 'finish'], speed: [1, 60, 600, 3600, 86400], weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, cat: ['brick', 'board', 'floor'], type: Object.keys(BK.BRICKS), fmt: [1, 0.75, 0.5, 0.25], species: Object.keys(BK.WOODS), bt: BK.BOARD.t, bw: BK.BOARD.w, bL: BK.BOARD.L, floor: Object.keys(BK.FLOORS), tool: ['apply', 'smooth', 'sand', 'paint'], thick: (v) => v >= 0.003 && v <= 0.02, color: (v) => /^#[0-9a-f]{6}$/i.test(v), bond: Object.keys(BONDS), wallN: (v) => Number.isInteger(v) && v >= 4 && v <= 80, wallK: (v) => Number.isInteger(v) && v >= 1 && v <= 30, wallDir: [0, 1], anchor: (v) => v === null || (Array.isArray(v) && v.length === 3 && v.every(Number.isInteger)) };
+const S = loadState(KEY, S_DEF, S_CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 const status = (t) => { $('status').textContent = t || ''; };
 translateDom();
@@ -232,12 +234,14 @@ function fillSaved(cur = '') {
   $('savedSel').value = names.includes(cur) ? cur : '';
 }
 function saveMasonry(n) {
+  if (n != null && typeof n !== 'string') throw new Error(T('nazwa muru — tekst', 'the masonry name is a text'));
   n = String(n || '').trim(); if (!n) throw new Error(T('podaj nazwę muru', 'give the masonry a name'));
   if (!B.els.length) throw new Error(T('na płycie nic nie ma', 'there is nothing on the slab'));
   if (!saveAsset('masonry', n, { els: encodeElements(B.els) })) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save'));
   fillSaved(n); return n;
 }
 function loadMasonry(n) {
+  if (typeof n !== 'string') throw new Error(T('nazwa muru — tekst', 'the masonry name is a text'));
   const a = getAsset('masonry', n); if (!a) throw new Error(T(`nie ma zapisanego muru „${n}”`, `no saved masonry "${n}"`));
   // zły zapis — błąd przed wyczyszczeniem (bieżący mur zostaje)
   if (!Array.isArray(a.els) || a.els.length > 20000 || !a.els.every(elementOk)) throw new Error(T(`zapis muru „${n}” jest uszkodzony`, `saved masonry "${n}" is damaged`));
@@ -303,28 +307,32 @@ function loop(now) {
 // trafienie jak kursorem → kandydat, place(...) — postaw w tym miejscu, brick(i, j, k, …) — cegła w polu siatki, example(),
 // tool(nazwa, opcje), stroke([[x, y, z], …], nx, ny, nz, dt) — przeciągnięcie narzędziem po licu, wait(sekundy symulacji),
 // state(), view(target, dist, yaw, pitch)
+// zły argument — błąd z opisem przed zmianą (js/labs/shared/args.js)
+const optsOf = (o, what) => { if (o == null) return {}; if (!isObj(o)) throw new Error(`${what}: options — an object`); const t = { ...S }, bad = pickOpts(t, S_DEF, o, S_CHOICES); if (bad.length) throw new Error(`${what}: unknown or out of range — ${bad.join(', ')}`); return o; };
+const pt = (x, y, z, what) => [argNum(x, `${what} x`, -50, 50), argNum(y, `${what} y`, -50, 50), argNum(z, `${what} z`, -50, 50)];
+const nrm = (nx, ny, nz, what) => { const n = [argNum(nx, `${what} nx`, -1, 1), argNum(ny, `${what} ny`, -1, 1), argNum(nz, `${what} nz`, -1, 1)]; if (Math.hypot(...n) < 1e-6) throw new Error(`${what}: the normal (nx, ny, nz) is zero`); return n; };
 const api = window.BuildingApi = {
-  mode: (m) => { setMode(m); return S.mode; },
+  mode: (m) => { oneOf(m, ['build', 'finish'], 'mode'); setMode(m); return S.mode; },
   saved: () => listAssets('masonry'), saveAs: (n) => saveMasonry(n), load: (n) => loadMasonry(n),   // mur pod nazwą (zasób „masonry”)
-  select(o = {}) { Object.assign(S, o); save(); catUI(); makeGhost(); return sel(); },
-  rot(n = 1) { rot = (rot + n) % 4; return rot; },
+  select(o = {}) { Object.assign(S, optsOf(o, 'select')); save(); catUI(); makeGhost(); return sel(); },
+  rot(n = 1) { n = int(n, 'rot', -1000, 1000); rot = (((rot + n) % 4) + 4) % 4; return rot; },
   edge(v = true) { edge = v; makeGhost(); return edge; },
-  at(x, y, z, nx = 0, ny = 1, nz = 0) { const o = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(nx, ny, nz), 0.3); ray.set(o, new THREE.Vector3(-nx, -ny, -nz)); const h = pick(true); return h; },
+  at(x, y, z, nx = 0, ny = 1, nz = 0) { [x, y, z] = pt(x, y, z, 'at'); [nx, ny, nz] = nrm(nx, ny, nz, 'at'); const o = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(nx, ny, nz), 0.3); ray.set(o, new THREE.Vector3(-nx, -ny, -nz).normalize()); const h = pick(true); return h; },
   place(x, y, z, nx, ny, nz) { const h = this.at(x, y, z, nx, ny, nz), c = h ? hinted(B.candidate(h, sel())) : null; if (c && c.ok) { B.place(c); qty(); persist(); drawHint(); return { ok: true, hint: !!c.hint, fmt: c.fmt, rot: c.rot }; } return { ok: false, why: c ? c.why : 'brak trafienia' }; },
   // cegła w polu siatki — ta sama kontrola co myszą (wolne pola, podparcie, kolizje): odmowa → { ok: false, why }
   brick(i, j, k, o = {}) { if (![i, j, k].every(Number.isInteger)) return { ok: false, why: 'i, j, k must be whole numbers' }; const fmt = BK.FORMATS[o.fmt] ? +o.fmt : 1, r = ((o.rot | 0) % 4 + 4) % 4, [nx, nz] = B.footprint(fmt, r), c = B.validate({ kind: 'brick', type: BK.BRICKS[o.type] ? o.type : 'full', fmt, rot: r, i, j, k, nx, nz }); if (!c.ok) return { ok: false, why: c.why }; B.place(c); qty(); return B.els.length; },
   example: () => { example(); return B.els.length; },
-  bond(name, o = {}) { S.bond = name; Object.assign(S, o); save(); catUI(); drawHint(); return hintSlots().length; },
+  bond(name, o = {}) { o = optsOf(o, 'bond'); if (typeof name !== 'string' || !Object.hasOwn(BONDS, name)) throw new Error(`bond: one of ${Object.keys(BONDS).join(', ')}`); S.bond = name; Object.assign(S, o); save(); catUI(); drawHint(); return hintSlots().length; },
   list: () => B.els.filter((e) => e.kind === 'brick').map((e) => ({ i: e.i, j: e.j, k: e.k, nx: e.nx, nz: e.nz, fmt: e.fmt })),
   hint: () => { const L = hintSlots(); return { slots: L.length, open: L.filter((q) => q.st === 0).length, done: L.filter((q) => q.st === 1).length, wrong: L.filter((q) => q.st === 2).length }; },
   fillHint() { let n = 0; for (const q of hintSlots().sort((a, b) => a.k - b.k)) { if (q.st) continue; const v = B.validate({ ...q }); if (v.ok) { B.place(v); n++; } } qty(); persist(); drawHint(); return n; },
   clear: () => { $('clear').onclick(); return 0; },
-  tool(name, o = {}) { S.tool = name; Object.assign(S, o); catUI(); return S.tool; },
-  stroke(pts, nx, ny, nz, dt = 0.05) { site.endStroke(); let out = null; for (const p of pts) { const h = this.at(p[0], p[1], p[2], nx, ny, nz); toolAt(h, dt); out = h && (h.fin || h.el) ? true : out; } site.endStroke(); qty(); return { msg: $('status').textContent, hit: !!out }; },
-  wait(sec) { sec = +sec; if (!(Number.isFinite(sec) && sec >= 0 && sec <= 90 * 86400)) throw new Error('wait: seconds 0–90 days'); const n = Math.ceil(sec / 600); for (let i = 0; i < n; i++) for (const s of SURF.values()) s.f.tick(sec / n); for (const s of SURF.values()) s.f.refresh(); simT += sec; qty(); return clockTxt(simT); },
-  sample(x, y, z) { for (const s of SURF.values()) { const r = new THREE.Vector3(x, y, z).sub(s.f.origin), u = r.dot(s.U), v = r.dot(s.V), d = r.dot(s.N); if (Math.abs(d) < 0.03 && u >= 0 && v >= 0 && u <= s.f.W && v <= s.f.H) return s.f.sample(u, v); } return null; },
+  tool(name, o = {}) { oneOf(name, ['apply', 'smooth', 'sand', 'paint'], 'tool'); o = optsOf(o, 'tool'); S.tool = name; Object.assign(S, o); catUI(); return S.tool; },
+  stroke(pts, nx, ny, nz, dt = 0.05) { if (!Array.isArray(pts) || !pts.length || pts.length > 10000) throw new Error('stroke: a list of points [[x, y, z], …] (up to 10 000)'); pts = pts.map((p, i) => vec(p, 3, `stroke point ${i}`)); nrm(nx, ny, nz, 'stroke'); dt = argNum(dt, 'stroke dt', 0.001, 10); site.endStroke(); let out = null; for (const p of pts) { const h = this.at(p[0], p[1], p[2], nx, ny, nz); toolAt(h, dt); out = h && (h.fin || h.el) ? true : out; } site.endStroke(); qty(); return { msg: $('status').textContent, hit: !!out }; },
+  wait(sec) { sec = toNum(sec); if (!(Number.isFinite(sec) && sec >= 0 && sec <= 90 * 86400)) throw new Error('wait: seconds 0–90 days'); const n = Math.ceil(sec / 600); for (let i = 0; i < n; i++) for (const s of SURF.values()) s.f.tick(sec / n); for (const s of SURF.values()) s.f.refresh(); simT += sec; qty(); return clockTxt(simT); },
+  sample(x, y, z) { [x, y, z] = pt(x, y, z, 'sample'); for (const s of SURF.values()) { const r = new THREE.Vector3(x, y, z).sub(s.f.origin), u = r.dot(s.U), v = r.dot(s.V), d = r.dot(s.N); if (Math.abs(d) < 0.03 && u >= 0 && v >= 0 && u <= s.f.W && v <= s.f.H) return s.f.sample(u, v); } return null; },
   state: () => ({ els: B.els.length, bricks: B.els.filter((e) => e.kind === 'brick').length, qty: B.quantities(), surfaces: [...SURF.values()].map((s) => ({ key: s.key, ...s.f.area(), kg: +s.used.kg.toFixed(3), l: +s.used.l.toFixed(4) })), status: $('status').textContent, clock: clockTxt(simT) }),
-  view(target = [0, 0.5, 0], dist = 4, yaw = 0.6, pitch = 0.4) { orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
+  view(target = [0, 0.5, 0], dist = 4, yaw = 0.6, pitch = 0.4) { target = vec(target, 3, 'view: target'); dist = argNum(dist, 'view: dist', 0.05, 200); yaw = argNum(yaw, 'view: yaw'); pitch = argNum(pitch, 'view: pitch', -1.6, 1.6); orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
 };
 void api;
 

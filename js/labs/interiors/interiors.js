@@ -149,7 +149,7 @@ function loop(now) {
 // (laboratorium akceleratora): monitors() → [{ role, on }], power(i, on), degauss(i), zoom(i | null), flash(siła 0…1) — strzał w tarczę
 window.InteriorsApi = {
   get params() { return cur().params.map(([key, label, labelPl, min, max, step]) => ({ key, label, labelPl, min, max, step })); },
-  model(id) { if (id === undefined) return model; if (!Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; $('model').value = id; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
+  model(id) { if (id === undefined) return model; if (typeof id !== 'string' || !Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; $('model').value = id; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
   get: () => ({ model, ...S() }),
   set(o = {}) {
     // cała zmiana sprawdzona przed zapisem: własny klucz stanu (nie „constructor”), liczba w zakresie suwaka
@@ -160,12 +160,12 @@ window.InteriorsApi = {
   },
   defaults() { Object.assign(S(), cur().defaults); save(); paramsUI(); build(); return { ...S() }; },
   views: () => Object.keys(camList()),
-  view(id = 'outside') { if (!Object.hasOwn(camList(), id)) return { ok: false, views: Object.keys(camList()) }; setCam(id); return { ok: true }; },
+  view(id = 'outside') { if (typeof id !== 'string' || !Object.hasOwn(camList(), id)) return { ok: false, views: Object.keys(camList()) }; setCam(id); return { ok: true }; },
   monitors: () => (room && room.consoles ? room.consoles.map((c) => ({ role: c.role, on: c.monitor.userData.on })) : []),
-  power(i, on = true) { const m = monitors[i]; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; m.userData.setOn(!!on); return { ok: true }; },
-  degauss(i) { const m = monitors[i]; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; m.userData.degauss(); return { ok: true }; },
+  power(i, on = true) { const m = Number.isInteger(i) ? monitors[i] : null; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; m.userData.setOn(!!on); return { ok: true }; },
+  degauss(i) { const m = Number.isInteger(i) ? monitors[i] : null; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; m.userData.degauss(); return { ok: true }; },
   flash(strength = 1) { if (!room || !room.beamline) return { ok: false, error: 'accelerator laboratory only' }; if (!(Number.isFinite(strength) && strength >= 0 && strength <= 1)) return { ok: false, error: 'strength: 0…1' }; room.beamline.flash(strength, 3); return { ok: true }; },
-  zoom(i) { if (i == null) { focus.back(); return { ok: true }; } const m = monitors[i]; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; focus.to(m); return { ok: true }; },
+  zoom(i) { if (i == null) { focus.back(); return { ok: true }; } const m = Number.isInteger(i) ? monitors[i] : null; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; focus.to(m); return { ok: true }; },
 };
 
 applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]);

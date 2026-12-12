@@ -120,8 +120,8 @@ export function createWeatherCycle(opts = {}) {
       return segs.slice(0, n).map((g) => ({ weather: g.next, at: Math.max(0, g.holdEnd - time), until: g.end - time }));
     },
     force(id, change) {
-      if (typeof id !== 'string' || !Object.hasOwn(WEATHER, id)) throw new Error(`no weather "${id}" (${Object.keys(WEATHER).join(', ')})`);
-      if (change != null && !(Number.isFinite(+change) && +change >= 1 && +change <= 36000)) throw new Error('force: change 1–36 000 s');
+      if (typeof id !== 'string' || !Object.hasOwn(WEATHER, id)) throw new Error(`no weather "${typeof id === 'string' ? id : typeof id}" (${Object.keys(WEATHER).join(', ')})`);
+      if (change != null && !(typeof change === 'number' && Number.isFinite(change) && change >= 1 && change <= 36000)) throw new Error('force: change 1–36 000 s');
       const s = current(), name = time <= s.holdEnd ? s.weather : s.next;
       const dur = Math.max(1, change != null ? +change : between(rand, O.change));
       segs = [{ weather: name, from: only(params), start: time, holdEnd: time, end: time + dur, next: id }];

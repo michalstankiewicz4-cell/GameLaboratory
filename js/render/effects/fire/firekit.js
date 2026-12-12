@@ -206,6 +206,10 @@ export function createFire(scene, opts = {}) {
       sources.add(s); return s;
     },
     update(dt, camera, env = {}) {
+      // krok: skończona liczba ≥ 0 (zły — błąd przed zmianą czasu); kamera — z położeniem albo brak; otoczenie — obiekt
+      if (typeof dt !== 'number' || !Number.isFinite(dt) || dt < 0) throw new Error('fire.update: dt — a finite number of seconds ≥ 0');
+      if (camera != null && !camera.isCamera) throw new Error('fire.update: camera — a three.js camera (or none)');
+      if (env == null) env = {}; else if (typeof env !== 'object') throw new Error('fire.update: env — an object { wind, light, sky }');
       time += dt; U.uTime.value = time;
       if (env.wind) U.uWind.value.fromArray(env.wind);
       if (env.light != null) smokeMat.uniforms.uLight.value = env.light;

@@ -189,7 +189,7 @@ function stats() {
 // FireApi.scene(id), set({ fuel, power, height, width, wind, windDir, smoke, sparks, glow }), light(), douse(), add(source), counts()
 window.FireApi = {
   scenes: Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.label])), fuels: Object.fromEntries(Object.entries(FUELS).map(([k, v]) => [k, v.label])),
-  scene(id) { setScene(id); return { ...S }; },
+  scene(id) { if (typeof id !== 'string' || !Object.hasOwn(SCENES, id)) throw new Error(`scene: one of ${Object.keys(SCENES).join(', ')}`); setScene(id); return { ...S }; },
   set(o = {}) {
     const bad = pick({ ...S }, S_DEF, o, CHOICES);
     if (bad.length) throw new Error(`FireApi.set: unknown or out of range — ${bad.join(', ')} (ranges as the sliders)`);

@@ -151,8 +151,10 @@ function drawCosts() {
 
 /* ---------------- zapis zestawu dla gry (zasób „graphics”) ---------------- */
 function saveSet(name, ids = null) {
+  if (typeof name !== 'string' || !name.trim()) throw new Error('save: a name — a text');
+  if (ids != null && !(Array.isArray(ids) && ids.every((x) => typeof x === 'string'))) throw new Error('save: ids — a list of option ids');
   const list = ids || S.pick || optionsFor(has).map((o) => o.id);
-  const ok = saveAsset('graphics', name, { options: ['preset', ...list.filter((x) => OPTION[x])], costs: costs[S.scene] ? costs[S.scene].items : {} });
+  const ok = saveAsset('graphics', name, { options: ['preset', ...list.filter((x) => typeof x === 'string' && Object.hasOwn(OPTION, x))], costs: costs[S.scene] ? costs[S.scene].items : {} });
   drawPick(); return ok;
 }
 $('saveSet').onclick = () => { const n = $('setName').value.trim(); if (!n) return; $('saveNote').textContent = saveSet(n) ? (PL() ? 'Zapisane: ' : 'Saved: ') + n : (PL() ? 'Przeglądarka nie zapisała.' : 'The browser did not save it.'); };
@@ -173,8 +175,8 @@ let measuring = false;   // pomiar ustawia rozdzielczość sam — rozdzielczoś
 window.GraphicsApi = {
   options: () => optionsFor(has).map((o) => o.id),
   get: () => ({ ...settings.data.gfx }),
-  set(o = {}) { const bad = Object.keys(o).filter((k) => !OPTION[k]); settings.update((d) => { for (const [k, v] of Object.entries(o)) if (OPTION[k]) d.gfx[k] = v; }); return { ok: !bad.length, ...(bad.length ? { unknown: bad } : {}), gfx: { ...settings.data.gfx } }; },
-  preset(p) { const v = GFX_PRESETS[p]; if (!v) return { ok: false, error: `no preset "${p}" (${Object.keys(GFX_PRESETS).join(', ')})` }; settings.update((d) => { for (const [k, x] of Object.entries(v)) if (k !== 'label' && k !== 'labelPl') d.gfx[k] = x; }); return { ok: true }; },
+  set(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of graphics options'); const own = (k) => Object.hasOwn(OPTION, k), bad = Object.keys(o).filter((k) => !own(k)); settings.update((d) => { for (const [k, v] of Object.entries(o)) if (own(k)) d.gfx[k] = v; }); return { ok: !bad.length, ...(bad.length ? { unknown: bad } : {}), gfx: { ...settings.data.gfx } }; },
+  preset(p) { const v = typeof p === 'string' && Object.hasOwn(GFX_PRESETS, p) ? GFX_PRESETS[p] : null; if (!v) return { ok: false, error: `no preset "${typeof p === 'string' ? p : typeof p}" (${Object.keys(GFX_PRESETS).join(', ')})` }; settings.update((d) => { for (const [k, x] of Object.entries(v)) if (k !== 'label' && k !== 'labelPl') d.gfx[k] = x; }); return { ok: true }; },
   measure,
   save: (name, ids) => ({ saved: saveSet(name, ids) }),
   saved: () => listAssets('graphics'),

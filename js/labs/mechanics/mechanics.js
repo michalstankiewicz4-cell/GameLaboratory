@@ -11,6 +11,7 @@
 // maszyna i instalacja — model układu silnika (js/models/mech/assemblies/engine-layout/), fizyka układu — zachowanie
 // (js/behaviors/land/mech/engine-layout.js); physics-mode.js (tryb Fizyka: okno Opis, kontrole, hitboksy), items-mode.js
 // (tryb Przedmioty), items.js (katalog przedmiotów).
+import { toNum, num, own, oneOf, found, vec, isObj } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from '../shared/stage.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
@@ -253,16 +254,17 @@ window.LabScene = {
 window.MechanicsApi = {
   video() { const v = STATIONS.find((q) => q.camera); if (!v) return null; const p = new THREE.Vector3(); v.camera.getWorldPosition(p); return { cam: p.toArray().map((x) => +x.toFixed(3)), inScene: !!v.camera.parent, frames: v.state.frames, dist: +v.state.dist.toFixed(3), monitorOn: v.monitor.userData.api.on }; },
   clock() { const c = CLOCK.state, e = CLOCK.esc.state; return { time: CLOCK.hms(), amp: +(c.amp * 180 / Math.PI).toFixed(3), period: +(+c.period).toFixed(4), wind: +c.wind.toFixed(3), contact: e.contact, face: e.face, escRev: +(-c.te / TAU).toFixed(3) }; },
-  runClock(sec = 10) { const n = Math.round(clamp(sec, 0, 600) * 60); for (let i = 0; i < n; i++) CLOCK.step(1 / 60); return this.clock(); },
-  windClock(n = 1) { n = +n; if (!(Number.isInteger(n) && n >= 0 && n <= 50)) throw new Error('windClock: whole turns 0–50'); for (let i = 0; i < n * 4; i++) CLOCK.devices[0].api.press('wind'); return CLOCK.state.wind; },
+  runClock(sec = 10) { const n = Math.round(num(sec, 'runClock: seconds', 0, 600) * 60); for (let i = 0; i < n; i++) CLOCK.step(1 / 60); return this.clock(); },
+  windClock(n = 1) { n = toNum(n); if (!(Number.isInteger(n) && n >= 0 && n <= 50)) throw new Error('windClock: whole turns 0–50'); for (let i = 0; i < n * 4; i++) CLOCK.devices[0].api.press('wind'); return CLOCK.state.wind; },
   mode(m) { setMode(m); return S.mode; },
   get ws() { return WS && WS.api; },   // warsztat: ws.example(), ws.add(typ, ustawienia, x, z), ws.link(a, b), ws.run(), ws.state()
   // regulator(nazwa) — obsługa regulatora przy silniku w trybie Fizyka: 'run' | 'stop' | 'dir' | liczba (przeciągnięcie pokrętła, px)
   // circuit(nazwa) — obsługa instalacji w trybie Fizyka: circuit('dir', 'I' | '0' | 'II') — przełącznik S3, 'power' (X0), 'main' (Q1), 'start' / 'stop' (chwilowe), 'estop' (zatrzask / odblokowanie), 'test' (K1 ręcznie); circuit('pot', 0–1)
   circuit(c, v) {
-    const E = ELEC; if (c === 'dir') { E.S3.api.pos = v; return E.S3.api.pos; }
+    const E = ELEC; if (c === 'dir') { E.S3.api.pos = oneOf(v, ['I', '0', 'II'], 'circuit dir'); return E.S3.api.pos; }
     const map = { power: [E.X0, 'power'], main: [E.Q1, 'toggle'], start: [E.S2, 'button'], stop: [E.S1, 'button'], estop: [E.S0, 'estop'], test: [E.K1, 'test'] };
-    if (c === 'pot') { E.R1.api.pos = Number(v) || 0; } else if (map[c]) { const [d, n] = map[c]; d.api.press(n); if (c === 'start' || c === 'stop') setTimeout(() => d.api.release(n), 150); }
+    if (c !== 'pot' && c !== undefined) own(map, c, 'circuit');   // nieznana nazwa — błąd z listą (bez c — sam stan)
+    if (c === 'pot') { E.R1.api.pos = num(v, 'circuit pot', 0, 1); } else if (c !== undefined) { const [d, n] = map[c]; d.api.press(n); if (c === 'start' || c === 'stop') setTimeout(() => d.api.release(n), 150); }
     const es = E.st; return { power: E.X0.api.on, main: E.Q1.api.on, k1: E.K1.api.on, estop: E.S0.api.latched, vfd: reg.api.powered, Ucoil: es.uK, Uvfd: es.uV, shorts: es.r ? es.r.shorts : [] };
   },
   // boltsScreen() — położenia łbów śrub na ekranie (px, względem okna) — do klikania (testy, AI)
@@ -276,7 +278,7 @@ window.MechanicsApi = {
   regulator(c) { if (typeof c === 'number') reg.api.drag('knob', c); else reg.api.press(c); return { run: reg.api.run, dir: reg.api.dir, f: reg.api.f, set: reg.api.set }; },
   // ratios() — przełożenia ω_element / ω_silnika w fizyce i w kinematyce (sprawdzenie zgodności)
   ratios() { return parts.filter((e) => phys.nodes.includes(e)).slice(-4).map((e) => [e.name, +(phys.state.omega ? e.omega / phys.state.omega : 0).toFixed(4)]); },
-  item(id, params = {}) { S.item = id; S.items[id] = { ...(S.items[id] || {}), ...params }; items.itemList(); items.itemSettings(); items.buildItem(); items.frameItem(); const item = items.item; return { name: items.itemDef.name, info: item.info, warn: item.warn || [], ports: item.ports.map((p) => p.name) }; },
+  item(id, params = {}) { found(ITEMS.find((i) => i.id === id), `item "${typeof id === 'string' ? id : typeof id}"`); if (!isObj(params)) throw new Error('item: params — an object'); S.item = id; S.items[id] = { ...(S.items[id] || {}), ...params }; items.itemList(); items.itemSettings(); items.buildItem(); items.frameItem(); const item = items.item; return { name: items.itemDef.name, info: item.info, warn: item.warn || [], ports: item.ports.map((p) => p.name) }; },
   items: () => ITEMS.map((i) => ({ id: i.id, name: i.name, group: i.group, params: i.params.map((q) => q.key) })),
   // control(nazwa, 'press' | 'release' | dy) — obsługa części sterującej przedmiotu (jak myszą); zwraca stan na żywo
   // stanowiska na łożu (tryb Fizyka): device('HY-button') — klik przycisku, device('HY-valve', 'a') / device('HY-valve', 'a', 'release')
@@ -289,7 +291,7 @@ window.MechanicsApi = {
   state: () => ({ ...drive.state, ok: solved.ok }),
   elements: () => parts.map((e) => ({ id: e.id, name: e.name, dof: e.dof, rpm: e.dof === 'lin' ? undefined : +rpmOf(e.omega).toFixed(2), v: e.dof === 'lin' ? +e.omega.toFixed(5) : undefined, T: +e.T.toFixed(3), eta: +e.eta.toFixed(4), theta: +e.theta.toFixed(4) })),
   select(id) { const e = allParts().find((p) => p.id === id); if (e) select(e); return !!e; },
-  view(t = [-1.4, 0.9, 0.2], dist = 9, yaw = 0.25, pitch = 0.38) { orbit.target.set(...t); Object.assign(orbit, { dist, yaw, pitch }); },
+  view(t = [-1.4, 0.9, 0.2], dist = 9, yaw = 0.25, pitch = 0.38) { t = vec(t, 3, 'view: target'); dist = num(dist, 'view: dist', 0.05, 200); yaw = num(yaw, 'view: yaw'); pitch = num(pitch, 'view: pitch', -1.6, 1.6); orbit.target.set(...t); Object.assign(orbit, { dist, yaw, pitch }); },
   // simulate(s) — bieżący tryb (Maszyna, Fizyka, Przedmioty) krokami 1/60 s, bez rysowania (testy, AI)
   simulate(sec = 1) { const n = Math.round(clamp(Number.isFinite(sec) ? sec : 0, 0, RUN_MAX) * 60); for (let i = 0; i < n; i++) simStep(1 / 60); stats(); return { mode: S.mode, k1: ELEC.K1.api.on, kt1: AUTO.kt.state, run: reg.api.run, f: +reg.api.f.toFixed(2), rpm: +AUTO.B2.state.rpm.toFixed(1), pid: { auto: AUTO.pid.state.auto, sv: AUTO.pid.state.sv, out: +AUTO.pid.state.out.toFixed(3) }, b1: AUTO.B1.state.edges, b3: AUTO.B3.state.count }; },
   pid(c, v) { const P = AUTO.pid.state; if (c === 'auto') P.auto = !!v; if (c === 'sv') { if (!Number.isFinite(+v) || (typeof v === 'string' && !v.trim())) throw new Error('pid sv: a number of rpm (0–1500)'); P.sv = clamp(+v, 0, 1500); } return { ...P }; },   // wartość zadana: liczba (NaN nie wejdzie do regulatora)

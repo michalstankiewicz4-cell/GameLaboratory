@@ -6,6 +6,7 @@
 // (preview.js); a click grabs a barrel (grab.js). Fixed physics step, in step with the barrels' threads.
 //   createDeformMode({ scene, camera, canvas, orbit, ui }) → { enter(), leave(), frame(dt), cams, api }
 //   ui: { $, el, status, save, S } — the lab's helpers and state (S.dScene, S.dSpeed, S.dAlpha, S.dDebug)
+import { toNum, num } from '../../shared/args.js';
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { makeMaterial, PRESETS } from '../../../render/materials/matkit.js';
 import { applyTextures } from '../../../models/junkyard/textures.js';
@@ -54,6 +55,7 @@ export function createDeformMode({ scene, camera, canvas, orbit, ui }) {
     applyTextures(); applyAlpha(); preview.build(set, S.dDebug); stats();
   }
   function applyAlpha() {
+    if (!mats) return;   // tryb jeszcze nieotwarty — przezroczystość wejdzie przy budowie
     const p = mats.paint, a = S.dAlpha, see = a < 0.999;
     if (p.transparent !== see) { p.transparent = see; p.needsUpdate = true; }
     p.opacity = a; p.depthWrite = !see;
@@ -123,15 +125,15 @@ export function createDeformMode({ scene, camera, canvas, orbit, ui }) {
   });
 
   const api = {
-    speed(v) { S.dSpeed = v; $('dSpeed').value = v; $('dSpeedV').textContent = fmtSpeed(v); save(); return v; },
+    speed(v) { v = num(v, 'speed: cm/s', 0, 50); S.dSpeed = v; $('dSpeed').value = v; $('dSpeedV').textContent = fmtSpeed(v); save(); return v; },
     lift() { lift(); },
-    scene(sc) { setScene(sc); return this.state(); },
+    scene(sc) { if (typeof sc !== 'string' || !Object.hasOwn(SCENES, sc)) throw new Error(`scene: one of ${Object.keys(SCENES).join(', ')}`); setScene(sc); return this.state(); },
     reset() { build(); return this.state(); },
     state: () => set.rigs.map((r) => ({ set: r.set.label, press: +r.press.y.toFixed(3), stop: +r.press.stop.toFixed(3), ...r.shell.stats(), awake: r.shell.awake })),
     get rigs() { return set.rigs; },
     // run(seconds) → Promise: the steps one by one, each waiting for the barrels' threads; 0–60 s on a call
-    async run(sec = 1) { sec = +sec; if (!(Number.isFinite(sec) && sec >= 0 && sec <= 60)) throw new Error('run: seconds 0–60'); for (let t = 0; t < sec; t += H) { simStep(H); await Promise.all(set.rigs.map((r) => r.shell.settled())); } return this.state(); },
-    alpha(a) { a = +a; if (!(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error('alpha: 0–1'); S.dAlpha = a; $('dAlpha').value = a; $('dAlphaV').textContent = fmtAlpha(a); applyAlpha(); save(); return a; },
+    async run(sec = 1) { sec = toNum(sec); if (!(Number.isFinite(sec) && sec >= 0 && sec <= 60)) throw new Error('run: seconds 0–60'); for (let t = 0; t < sec; t += H) { simStep(H); await Promise.all(set.rigs.map((r) => r.shell.settled())); } return this.state(); },
+    alpha(a) { a = toNum(a); if (!(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error('alpha: 0–1'); S.dAlpha = a; $('dAlpha').value = a; $('dAlphaV').textContent = fmtAlpha(a); applyAlpha(); save(); return a; },
   };
 
   return {

@@ -224,11 +224,11 @@ function fillSaved() {
   s.value = names.includes(S.savedAs || '') ? S.savedAs : '';
 }
 function savePlant(n) {
-  n = String(n || '').trim(); if (!n) throw new Error('give the plant a name');
+  if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error('give the plant a name');
   if (!saveAsset('plant', n, Object.fromEntries(PLANT_KEYS.map((k) => [k, S[k]])))) throw new Error('the browser did not let me save'); S.savedAs = n; save(); fillSaved(); return n;
 }
 function loadPlant(n) {
-  const a = getAsset('plant', n); if (!a || !SPECIES[a.species]) throw new Error(`no saved plant "${n}"`);
+  if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('plant', n); if (!a || !SPECIES[a.species]) throw new Error(`no saved plant "${n}"`);
   pick(S, S_DEF, Object.fromEntries(PLANT_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
   S.savedAs = n; $('saveName').value = n; $('species').value = S.species; $('seed').value = S.seed;
   for (const k of ['size', 'detail', 'season']) { $(k).value = S[k]; $(k + 'V').textContent = RANGES[k][0](+S[k]); }
@@ -247,11 +247,11 @@ function fillVeg() {
   s2.value = names.includes(S.vegAs || '') ? S.vegAs : '';
 }
 function saveVeg(n) {
-  n = String(n || '').trim(); if (!n) throw new Error('give the vegetation a name');
+  if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error('give the vegetation a name');
   if (!saveAsset('vegetation', n, vegOf())) throw new Error('the browser did not let me save'); S.vegAs = n; save(); fillVeg(); return n;
 }
 function loadVeg(n) {
-  const a = getAsset('vegetation', n); if (!a || typeof a !== 'object') throw new Error(`no saved vegetation "${n}"`);
+  if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('vegetation', n); if (!a || typeof a !== 'object') throw new Error(`no saved vegetation "${n}"`);
   // tylko poprawne pola (typ i zakres jak w oknie) — zły zapis nie zmienia krajobrazu (gęstość bez końca — pętla bez końca)
   const o = Object.fromEntries(['density', 'grass', 'grassR', 'lod', 'impostors', 'season'].filter((k) => a[k] != null).map((k) => [k, a[k]]));
   if (a.seed != null) o.mapSeed = a.seed;

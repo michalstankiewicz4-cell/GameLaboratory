@@ -584,10 +584,11 @@ function fillSaved() {
     ...names.map((n) => Object.assign(document.createElement("option"), { value: n, textContent: n }))]);
 }
 function saveSystem(n) {
-  n = String(n || "").trim(); if (!n) throw new Error("give the system a name");
+  if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error("give the system a name");
   if (!saveAsset("system", n, JSON.parse(JSON.stringify(state.system)))) throw new Error("the browser did not let me save"); fillSaved(); $("sysSaved").value = n; return n;
 }
 function loadSystem(n) {
+  if (typeof n !== 'string') throw new Error('load: the name is a text');
   const a = getAsset("system", n); if (!a || !Array.isArray(a.centers)) throw new Error(`no saved system "${n}"`);
   preset.value = ""; $("sysSaveName").value = n; load(JSON.parse(JSON.stringify(a))); return a;
 }
@@ -597,7 +598,7 @@ $("sysDel").addEventListener("click", () => { const n = $("sysSaved").value; if 
 onAssetsChange(fillSaved); fillSaved();
 // for AI: SystemsApi — the system as data, save / load the "system" asset
 window.SystemsApi = { get: () => JSON.parse(JSON.stringify(state.system)), set: (sys) => { load(JSON.parse(JSON.stringify(sys))); return true; },
-  random: (seed = 1) => { load(SK.random(seed)); return JSON.parse(JSON.stringify(state.system)); }, presets: SK.PRESETS.map((p) => p.name),
+  random: (seed = 1) => { if (!(Number.isInteger(seed) && seed >= 0 && seed <= 2 ** 31)) throw new Error('random: seed — a whole number ≥ 0'); load(SK.random(seed)); return JSON.parse(JSON.stringify(state.system)); }, presets: SK.PRESETS.map((p) => p.name),
   save: (n) => ({ saved: saveSystem(n) }), load: (n) => loadSystem(n), saved: () => listAssets("system") };
 load(SK.PRESETS[1].make());
 frame();

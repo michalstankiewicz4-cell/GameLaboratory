@@ -192,10 +192,21 @@ function frame(now) {
 // mode('item' | 'deform'); deform — the deformation mode: speed(cm/s), lift(), scene('board' | 'container'), alpha(0–1),
 //   reset(), state(), run(seconds) → Promise
 window.ItemsApi = {
-  async mode(m) { await setMode(m); return S.mode; },
+  async mode(m) { if (typeof m !== 'string' || !Object.hasOwn(MODES, m)) throw new Error(`mode: one of ${Object.keys(MODES).join(', ')}`); await setMode(m); return S.mode; },
   get deform() { return deform.api; },
   list: () => ITEMS.map((m) => ({ id: m.id, name: m.name, namePl: m.namePl })),
-  async show(id, o = {}) { Object.assign(S, o); if (o.variant == null) S.variant = 0; await load(id); return window.ItemsApi.info(); },
+  // show(id, { variant, wire, coll, lod1, pair }) — przedmiot z listy, wariant całkowity ≥ 0, przełączniki true/false
+  async show(id, o = {}) {
+    if (typeof id !== 'string' || !ITEMS.some((m) => m.id === id)) throw new Error(`show: an item id (${ITEMS.map((m) => m.id).join(', ')})`);
+    if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('show: options — an object { variant, wire, coll, lod1, pair }');
+    const opt = {};
+    for (const [k, v] of Object.entries(o)) {
+      if (k === 'variant') { if (!(Number.isInteger(v) && v >= 0)) throw new Error('show variant: a whole number ≥ 0'); opt.variant = v; }
+      else if (['wire', 'coll', 'lod1', 'pair'].includes(k)) opt[k] = !!v;
+      else throw new Error(`show: unknown option "${k}" (variant, wire, coll, lod1, pair)`);
+    }
+    Object.assign(S, opt); if (opt.variant == null) S.variant = 0; await load(id); return window.ItemsApi.info();
+  },
   info: () => ({ id: S.id, variant: S.variant, size: size.toArray().map((v) => +v.toFixed(4)), ...JSON.parse(JSON.stringify({ ...mod.info, collider: undefined })), mass: massOf(), lod: built }),
 };
 

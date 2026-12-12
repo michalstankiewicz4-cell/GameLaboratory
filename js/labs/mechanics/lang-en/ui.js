@@ -126,6 +126,8 @@ export const UI = {
 "trzyma: tarcie": "held by: friction",
 "N·m (napięcie 2 ×": "N·m (tension 2 ×",
 "opasanie": "wrap",
+"— z obecnego rozstawu osi)": "— from the current centre distance)",
+"z obecnego rozstawu osi": "from the current centre distance",
 "potencjometr 10 kΩ liniowy, 0–10 V = 0–50 Hz": "potentiometer 10 kΩ linear, 0–10 V = 0–50 Hz",
 "brak (sprawdzone": "none (checked",
 "części obrotowych, dla każdego kąta)": "rotating parts, for every angle)",

@@ -60,7 +60,7 @@ export function loopPath(c1, c2, unit) {
   // osadzenie ogniw w gniazdach (k = z / 2π, unit = podziałka): przesunięcie u, przy którym ogniwo 0 leży w gnieździe 0
   // koła 1 (θ = 0), i faza koła 2 (θ₂ = θ₁·z₁/z₂ + phase2), przy której jego gniazda trafiają w ogniwa
   const seatU = (((-a1s * c1.k) % 1) + 1) % 1, p2 = 1 / c2.k, phase2 = ((((a2s + (seatU - segs[2].u0) / c2.k) % p2) + p2) % p2);
-  return { L, at, a1: a1s, a2: a2s, U2: segs[2].u0, seat: { u: seatU, phase2 } };
+  return { L, at, a1: a1s, a2: a2s, U2: segs[2].u0, seat: { u: seatU, phase2 }, c1, c2, unit };
 }
 // odległość osi dobrana tak, by łańcuch miał całkowitą, parzystą liczbę ogniw (kierunek dir od koła 1)
 export function chainDistance(z1, z2, p, approx) {
@@ -124,16 +124,23 @@ export function beltLoop(path, { x = 0, label = 'SPA 1250 Lw', profile = 'SPA', 
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, metalness: 0 });
   const t2 = V.top / 2, b2 = t2 - V.h * Math.tan(20 * Math.PI / 180), sec = [[V.h * 0.45, -t2], [V.h * 0.45, t2], [-V.h * 0.55, b2], [-V.h * 0.55, -b2]];   // (normalna, oś x)
   const n = Math.ceil(path.L / 0.004), period = 0.5, pos = [], uv = [], idx = [];
-  for (let gq = 0; gq < grooves; gq++) {
-    const xo = x - ((grooves - 1) * V.e) / 2 + gq * V.e, base = pos.length / 3;
-    for (let i = 0; i <= n; i++) {
-      const s = path.L * i / n, a = path.at(s), ny = a.tz, nz = -a.ty;   // normalna na zewnątrz pętli
-      for (let k = 0; k <= 4; k++) { const [nn, xx] = sec[k % 4]; pos.push(xo + xx, a.y + ny * nn, a.z + nz * nn); uv.push(s / period + gq * 0.37, k / 4); }
+  // wierzchołki z drogi pętli (ta sama liczba przy każdej drodze — reshape() przelicza je w miejscu)
+  const fill = (pa, P, UV) => {
+    let j = 0, w = 0;
+    for (let gq = 0; gq < grooves; gq++) {
+      const xo = x - ((grooves - 1) * V.e) / 2 + gq * V.e;
+      for (let i = 0; i <= n; i++) {
+        const s = pa.L * i / n, a = pa.at(s), ny = a.tz, nz = -a.ty;   // normalna na zewnątrz pętli
+        for (let k = 0; k <= 4; k++) { const [nn, xx] = sec[k % 4]; P[j++] = xo + xx; P[j++] = a.y + ny * nn; P[j++] = a.z + nz * nn; if (UV) { UV[w++] = s / period + gq * 0.37; UV[w++] = k / 4; } }
+      }
     }
-    for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a = base + i * 5 + k, b = a + 5; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  }
+  };
+  fill(path, pos, uv);
+  for (let gq = 0; gq < grooves; gq++) { const base = gq * (n + 1) * 5; for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const a = base + i * 5 + k, b = a + 5; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = mesh(geo, mat); m.name = `Pas klinowy ${label}`;
-  m.userData = { phys: { ...PHYS.belt }, L: path.L, mass: path.L * grooves * (profile === 'SPZ' ? 0.074 : profile === 'SPB' ? 0.195 : 0.123), update: (s) => { tex.offset.x = -s / period; } };
+  m.userData = { phys: { ...PHYS.belt }, L: path.L, mass: path.L * grooves * (profile === 'SPZ' ? 0.074 : profile === 'SPB' ? 0.195 : 0.123), update: (s) => { tex.offset.x = -s / period; },
+    // koła się przesunęły (luźne podpory): pas po nowej drodze wokół nich (loopPath z obecnych środków)
+    path, reshape(np) { const P = geo.attributes.position; fill(np, P.array); P.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere(); m.userData.path = np; } };
   return m;
 }

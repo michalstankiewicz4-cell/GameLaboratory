@@ -31,7 +31,8 @@ export function createDrive() {
   let order = [], motor = null, out = null, conflicts = [];
   const st = { theta: 0, omega: 0, Tm: 0, Jeff: 0, Tload: 0, P: 0 };
 
-  function add(el) { el.theta = 0; el.omega = 0; el.T = 0; el.r = 0; el.eta = 1; el.dof = el.dof || 'rot'; els.set(el.id, el); return el; }
+  // element: obiekt z id (tekst albo liczba); zły — błąd z opisem (API laboratorium podaje go wprost)
+  function add(el) { if (!el || typeof el !== 'object' || (typeof el.id !== 'string' && typeof el.id !== 'number')) throw new Error('drive.add: an element { id, … }'); el.theta = 0; el.omega = 0; el.T = 0; el.r = 0; el.eta = 1; el.dof = el.dof || 'rot'; els.set(el.id, el); return el; }
 
   // relacja kąta b od kąta a (θb = f(θa, θb poprzednie)) dla danego rodzaju połączenia
   function relation(type, A, B, o) {
@@ -114,6 +115,8 @@ export function createDrive() {
 
   // drzewo od silnika (przejście wszerz); element osiągnięty drugi raz inną drogą — sprawdzenie zgodności (zakleszczenie)
   function solve(motorId, outId) {
+    if (!els.has(motorId)) throw new Error(`drive.solve: no element "${typeof motorId === 'string' || typeof motorId === 'number' ? motorId : typeof motorId}" (the motor)`);
+    if (outId != null && !els.has(outId)) throw new Error('drive.solve: no output element with that id');
     motor = els.get(motorId); out = outId ? els.get(outId) : null; order = []; conflicts = [];
     const seen = new Map([[motor, null]]), queue = [motor];
     motor.eta = 1;
@@ -143,6 +146,9 @@ export function createDrive() {
 
   // krok dynamiki (stały, kilka podkroków na klatkę)
   function step(dt, { rpm = 0, brake = 0, Tmax = 18, slip = 0.06, rated = 1450 } = {}) {
+    // krok 0–1 s (najwyżej 240 podkroków): Infinity dawało pętlę bez końca
+    if (typeof dt !== 'number' || !Number.isFinite(dt) || dt < 0 || dt > 1) throw new Error('drive.step: dt — seconds 0–1');
+    for (const [k, v] of Object.entries({ rpm, brake, Tmax, slip, rated })) if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`drive.step: ${k} — a finite number`);
     if (!motor) return st;
     const sub = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / sub, w0 = rpm * TAU / 60, k = Tmax / (2.5 * slip * rated * TAU / 60);
     if (conflicts.some((e) => e.locked)) { st.omega = 0; st.Tm = 0; return st; }   // zakleszczony — stoi
@@ -178,6 +184,8 @@ export function createDrive() {
 
   // pose(θ) — ustawia kąt silnika (źródła) bez dynamiki: kąty i przełożenia wszystkich elementów (podgląd, laboratorium)
   function pose(t) {
+    if (typeof t !== 'number' || !Number.isFinite(t)) throw new Error('drive.pose: an angle — a finite number (rad)');
+    if (!motor) return;   // przed solve() nie ma od czego liczyć
     const eps = 1e-4, p = evalAngles(t + eps), m = evalAngles(t - eps);
     for (const el of els.values()) if (p.has(el)) el.r = (p.get(el) - m.get(el)) / (2 * eps);
     evalAngles(t, true); st.theta = t;

@@ -53,9 +53,10 @@ export const REF = { explosion: 40, thunder: 60, gunshot: 25, hit: 12, impact: 8
 export const refOf = (id) => REF[id] || 6;
 export const defaults = (id) => Object.fromEntries(Object.entries((SOUNDS[id] || {}).params || {}).map(([k, v]) => [k, v[4]]));
 export function normalizeSound(d = {}) {
+  if (!d || typeof d !== 'object') d = {};   // null, liczba, tekst — dźwięk domyślny
   // każdy parametr — skończona liczba w zakresie (NaN, tekst → wartość domyślna dźwięku)
   const id = typeof d.sound === 'string' && Object.hasOwn(SOUNDS, d.sound) ? d.sound : 'explosion', P0 = SOUNDS[id].params, def = defaults(id), p = { ...def, ...(d.params && typeof d.params === 'object' ? d.params : {}) };
-  for (const [k, [, lo, hi]] of Object.entries(P0)) { const v = +p[k]; p[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def[k]; }
+  for (const [k, [, lo, hi]] of Object.entries(P0)) { const v = typeof p[k] === 'number' || typeof p[k] === 'string' ? +p[k] : NaN; p[k] = Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def[k]; }
   for (const k of Object.keys(p)) if (!Object.hasOwn(P0, k)) delete p[k];   // tylko własne parametry dźwięku (nie „constructor”)
   const g = +(d.gain ?? 1);
   return { sound: id, params: p, gain: Number.isFinite(g) ? Math.max(0, Math.min(2, g)) : 1 };
@@ -471,9 +472,10 @@ export const AMBIENCES = {
   campfire: { label: 'Campfire', labelPl: 'Ognisko', layers: [L('fire', { size: 0.4 }, 1), L('crickets', { density: 0.4 }, 0.4), L('wind', { strength: 0.15, gusts: 0.4 }, 0.4)] },
 };
 export function normalizeAmbience(a = {}) {
-  const layers = (Array.isArray(a.layers) ? a.layers : []).filter((l) => l && typeof l === 'object' && Object.hasOwn(SOUNDS, l.sound)).slice(0, 12).map((l) => {   // warstwa null / nie obiekt — odpada
+  if (!a || typeof a !== 'object') a = {};
+  const layers = (Array.isArray(a.layers) ? a.layers : []).filter((l) => l && typeof l === 'object' && typeof l.sound === 'string' && Object.hasOwn(SOUNDS, l.sound)).slice(0, 12).map((l) => {   // warstwa null / nie obiekt — odpada
     const s = normalizeSound({ sound: l.sound, params: l.params });
-    const fin = (v, d) => (Number.isFinite(+v) ? +v : d);   // NaN, tekst → wartość domyślna
+    const fin = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && Number.isFinite(+v) ? +v : d);   // NaN, tekst → wartość domyślna
     const out = { sound: s.sound, params: s.params, level: Math.max(0, Math.min(1.5, fin(l.level ?? 1, 1))) };
     if (!SOUNDS[l.sound].loop) { const e = Array.isArray(l.every) ? l.every : [4, 12]; out.every = [Math.min(600, Math.max(0.5, fin(e[0], 4) || 4)), Math.min(600, Math.max(1, fin(e[1], 12) || 12))]; out.spread = Math.max(0, Math.min(1, fin(l.spread ?? 0.7, 0.7))); }
     return out;
@@ -482,7 +484,7 @@ export function normalizeAmbience(a = {}) {
 }
 /** Tło miejsca: warstwy grają razem na szynie otoczenia. → { layers: [uchwyt], set(i, poziom), move(at), stop() } */
 export function ambience(a0, { at = null, ref = 0 } = {}) {
-  const a = normalizeAmbience(typeof a0 === 'string' ? AMBIENCES[a0] : a0);
+  const a = normalizeAmbience(typeof a0 === 'string' ? (Object.hasOwn(AMBIENCES, a0) ? AMBIENCES[a0] : null) : a0);
   const hs = a.layers.map((l) => start({ sound: l.sound, params: l.params }, { at, ref, bus: 'ambience', gain: l.level, every: l.every, spread: l.spread }));
   return { def: a, layers: hs, set(i, level) { if (hs[i]) hs[i].set({}, level); a.layers[i].level = level; }, move(p) { hs.forEach((h) => h.move(p)); }, stop(fade = 1.2) { hs.forEach((h) => h.stop(fade)); } };
 }

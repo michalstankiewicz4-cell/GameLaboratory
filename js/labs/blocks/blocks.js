@@ -3,6 +3,7 @@
 // gazu jako zachowania w kosmosie (js/behaviors/space/liquids.js, gases.js — z Hive Hunger, stały krok 1/60 s).
 // Okna: Bryła (kształt, rozmiar, blok, ziarno, warstwy), Rodzaje bloków (materiał z laboratorium materiałów),
 // Ugryzienie i luźne (promień, liczniki, liczby cieczy i gazu), Opis, Wydajność. Dla AI: BlocksApi.
+import { num, vec } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitControls.js';
 import { createStage } from '../shared/stage.js';
@@ -192,10 +193,12 @@ function fillSaved() {
   s.value = names.includes(L.savedAs || '') ? L.savedAs : '';
 }
 function saveBody(n) {
+  if (n != null && typeof n !== 'string') throw new Error('the body name is a text');
   n = String(n || '').trim(); if (!n) throw new Error('give the body a name');
   if (!saveAsset('blocks', n, { ...clone(L.body), mats: matsNow(), matRefs: { ...L.mats } })) throw new Error('the browser did not let me save'); L.savedAs = n; save(); fillSaved(); return n;
 }
 function loadBody(n) {
+  if (typeof n !== 'string') throw new Error('load: the body name is a text');
   const a = getAsset('blocks', n); if (!a) throw new Error(`no saved body "${n}"`);
   const { mats, matRefs, ...b } = a; L.body = normalizeBody(b); L.mats = { ...(matRefs || {}) }; L.savedAs = n; $('saveName').value = n;
   save(); showBody(); showKinds(); fillSaved(); return rebuild();
@@ -211,7 +214,7 @@ $('clearFx').onclick = () => { liquids.clear(); gases.clear(); fx.clear(); showC
 // BlocksApi: build(bryła) — kształt, rozmiar, blok, ziarno, warstwy; bite([x, y, z], r) → co wypadło; counts(); loose()
 window.BlocksApi = {
   build: async (b) => { L.body = normalizeBody({ ...L.body, ...b }); showBody(); await rebuild(); return { ...L.body, counts: body.counts() }; },
-  bite: (p, r = 2) => bite(new THREE.Vector3(...p), r),
+  bite: (p, r = 2) => bite(new THREE.Vector3(...vec(p, 3, 'bite: point')), num(r, 'bite: radius', 0.01, 1000)),
   counts: () => body.counts(), loose: () => ({ droplets: liquids.count, gas: gases.count }),
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, x]) => [k, x.state])), where: Object.keys(WHERE), shapes: Object.keys(SHAPES),
   get body() { return clone(L.body); },

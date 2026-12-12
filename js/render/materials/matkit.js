@@ -102,12 +102,14 @@ function makeCells(seed, N) {
 }
 
 export function normalize(def = {}) {
-  const k = KINDS[def.kind] ? def.kind : DEFAULTS.kind, d = { ...DEFAULTS, ...def, kind: k };
-  for (const f of KINDS[k].fields) { const [, lo, hi, , dv] = FIELDS[f]; d[f] = clamp(+(d[f] ?? dv), lo, hi); }
-  for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust']) d[f] = clamp(+d[f] || 0);
-  d.bump = clamp(+d.bump, 0, 3); d.tile = clamp(+d.tile || 1, 0.05, 50); d.seed = Math.max(1, Math.round(+d.seed || 1));
-  if (!/^#[0-9a-f]{6}$/i.test(d.color)) d.color = DEFAULTS.color;
-  if (!/^#[0-9a-f]{6}$/i.test(d.color2)) d.color2 = DEFAULTS.color2;
+  if (!def || typeof def !== 'object') def = {};
+  const k = typeof def.kind === 'string' && Object.hasOwn(KINDS, def.kind) ? def.kind : DEFAULTS.kind, d = { ...DEFAULTS, ...def, kind: k };   // własny rodzaj (nie '__proto__')
+  for (const f of KINDS[k].fields) { const [, lo, hi, , dv] = FIELDS[f], v = d[f] ?? dv; d[f] = clamp(typeof v === 'number' || typeof v === 'string' ? +v : dv, lo, hi); }
+  const nv = (v) => (typeof v === 'number' || typeof v === 'string' ? +v : NaN);   // obiekt nie woła swojego valueOf
+  for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust']) d[f] = clamp(nv(d[f]) || 0);
+  d.bump = clamp(nv(d.bump), 0, 3); d.tile = clamp(nv(d.tile) || 1, 0.05, 50); d.seed = Math.max(1, Math.round(nv(d.seed) || 1));
+  if (typeof d.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color)) d.color = DEFAULTS.color;
+  if (typeof d.color2 !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color2)) d.color2 = DEFAULTS.color2;
   return d;
 }
 

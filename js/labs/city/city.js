@@ -5,6 +5,7 @@
 // Wersja: blisko (siatka), daleko (płaskie ściany z wypalonymi teksturami i paralaksą) albo z odległości jak w grze.
 // Obrys: gotowy kształt albo narysowany na gruncie (Draw outline). Tryb Zniszczenie (destruct/destruct.js, z Tornado.io):
 // budynek z części (HouseKit albo budynek Warszawy) w świecie DestructKit — uderzenie, rzut, trąba. Dla AI: CityApi.
+import { num, text, own } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
@@ -352,11 +353,11 @@ window.CityApi = {
   landmarks: Object.fromEntries(LANDMARK_IDS.map((k) => [k, landmarkInfo(k).name])),
   footprints: Object.fromEntries(Object.entries(FOOTPRINTS).map(([k, f]) => [k, f.label])),
   get info() { const b = near || far; return b ? { ...b.info, near: near && near.stats, far: far && far.stats } : null; },
-  save: (n) => { const ok = saveAsset('building', String(n), { ...spec, label: String(n) }); fill(); return ok; },
-  night: (k) => { L.time = k > 0.5 ? 22 : 13; light(); return k; },
+  save: (n) => { n = text(n, 'save: name', 40); const ok = saveAsset('building', n, { ...spec, label: n }); fill(); return ok; },
+  night: (k) => { k = num(k, 'night', 0, 1); L.time = k > 0.5 ? 22 : 13; light(); return k; },
   // mode('building' | 'destruct'); destruct — the destruction mode: build(type, seed), village(), hit([x, y, z], [jx, jy, jz], r),
   // sweep(), stop(), tornadoAt(x, z), simulate(seconds), stats(), types
-  mode: (m) => { setLabMode(m); return L.labMode; },
+  mode: (m) => { own(LAB_MODES, m, 'mode'); setLabMode(m); return L.labMode; },
   get destruct() { return destruct.api; },
 };
 function apiTab() {

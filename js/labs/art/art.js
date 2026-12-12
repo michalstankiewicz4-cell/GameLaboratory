@@ -1,6 +1,7 @@
 // Art Lab (labs/art.html): ArtKit (js/render/art/artkit.js) with a viewer — zoom up to 32× (wheel around the cursor,
 // drag to pan, double click to fit) so brush strokes and the support can be seen — controls bound to the spec,
 // an ordered list of conversions, PNG export and the spec as JSON. For an AI: window.ArtApi and a console tab.
+import { num, isObj } from '../shared/args.js';
 import { SUBJECTS, TECHNIQUES, SURFACES, CONVERSIONS, FORMATS, PALETTES, VIEWS, DEFAULTS, normalize, render, MAX_CONVERT } from '../../render/art/artkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { onGestureEnd } from '../../core/gesture.js';
@@ -166,11 +167,12 @@ function fillSaved(sel) {
   names.forEach((n) => s.append(new Option(n, n))); s.value = sel && names.includes(sel) ? sel : '';
 }
 function saveImage(name) {
+  if (name != null && typeof name !== 'string') throw new Error('the image name is a text');
   const n = String(name || '').trim(); if (!n) throw new Error('give the image a name');
   if (spec.subject === 'image') throw new Error('an uploaded picture is not saved: pick a painted subject');
   const s = normalize(spec); if (!saveAsset('image', n, JSON.parse(JSON.stringify(Object.fromEntries(IMAGE_KEYS.map((k) => [k, s[k]])))))) throw new Error('the browser did not let me save'); fillSaved(n); $('saveName').value = n; return n;
 }
-function loadImage(n) { const d = getAsset('image', n); if (!d) throw new Error(`no image "${n}"`); setMode('paint'); spec = normalize({ ...DEFAULTS, ...d }); show(); paintSoon(0); $('saveName').value = n; return n; }
+function loadImage(n) { if (typeof n !== 'string') throw new Error('load: the image name is a text'); const d = getAsset('image', n); if (!d) throw new Error(`no image "${n}"`); setMode('paint'); spec = normalize({ ...DEFAULTS, ...d }); show(); paintSoon(0); $('saveName').value = n; return n; }
 $('saveImg').onclick = () => { try { $('saveMsg').textContent = `Saved: ${saveImage($('saveName').value)}.`; } catch (e) { $('saveMsg').textContent = e.message; } };
 $('delImg').onclick = () => { const n = $('savedSel').value; if (!n) { $('saveMsg').textContent = 'Pick a saved image first.'; return; } if (!removeAsset('image', n)) { $('saveMsg').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillSaved(); $('saveMsg').textContent = `Deleted: ${n}.`; };
 $('savedSel').onchange = () => { if ($('savedSel').value) loadImage($('savedSel').value); };
@@ -185,12 +187,15 @@ window.ArtApi = {
   async render(s = {}) { setMode('paint'); spec = normalize({ ...DEFAULTS, ...s }); show(); await paint(); if (paintErr) throw paintErr; return pic ? pic.toDataURL('image/png') : null; },   // błąd malowania — odrzucona obietnica
   // exam({ kind, seed, artist, profile, tells, views, tilt }) → { object, views: { view: PNG data URL } } — all views unless listed
   async exam(s = {}) {
+    if (s == null) s = {}; if (!isObj(s)) throw new Error('exam: an object { kind, seed, artist, profile, tells, views, tilt }');
+    if (s.views != null && !(Array.isArray(s.views) && s.views.length && s.views.every((v) => typeof v === 'string'))) throw new Error('exam views: a list of view names');
+    if (s.tilt != null) s = { ...s, tilt: num(s.tilt, 'exam tilt', -90, 90) };
     await loadExam(); await setMode('exam'); ex = { ...EX0, ...s, view: (s.views && s.views[0]) || 'normal' }; delete ex.views; if (s.tilt != null) { window.ArtExam.tilt = +s.tilt; $('exTilt').value = s.tilt; $('exTiltV').textContent = s.tilt + '°'; } delete ex.tilt;
     const o = exMake(), out = {};
     for (const v of s.views || o.views) out[v] = window.ArtExam.view(v).toDataURL('image/png');
     exShow(); return { object: o, views: out };
   },
-  examInfo: async (kind) => { await loadExam(); return kind ? window.ArtExam.info(kind) : window.ArtExam.kinds(); },
+  examInfo: async (kind) => { await loadExam(); if (kind == null || kind === '') return window.ArtExam.kinds(); const ids = window.ArtExam.kinds().map((k) => k.id); if (!ids.includes(kind)) throw new Error(`examInfo: kind — one of ${ids.join(', ')}`); return window.ArtExam.info(kind); },
   // save('name') — the current spec as the named asset „image”; load('name'); saved()
   save: (n) => ({ saved: saveImage(n) }), load: (n) => loadImage(n), saved: () => listAssets('image'),
 };

@@ -5,6 +5,7 @@
 // tornado (its wind breaks parts and lifts light debris). A village of six buildings for throws and the tornado.
 //   createDestructMode({ scene, camera, canvas, orbit, ui, day }) → { enter(), leave(), frame(dt), click(e), api }
 //   ui: { L, $, el, status, save } — the lab's state (L.d…) and helpers; day() → 0…1 daylight (the tornado's shading)
+import { toNum, num, vec } from '../../shared/args.js';
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { createWorld } from '../../../behaviors/land/destruct/world.js';
 import { tornadoWind } from '../../../envs/sky/tornado.js';
@@ -132,16 +133,18 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
     if (dt > 0) world.update(dt); else world.sync();
   }
 
+  // świat zniszczeń istnieje po otwarciu trybu: wcześniej — błąd z opisem (nie TypeError na null)
+  const live = () => { if (!world) throw new Error('destruct: open the destruction mode first — CityApi.mode("destruct")'); return world; };
   const api = {
     types: Object.fromEntries(Object.entries(HOUSES).map(([k, v]) => [k, v.name])),
-    build(type, seed) { if (type && HOUSES[type]) L.dType = type; if (Number.isInteger(seed) && seed >= 1) L.dSeed = seed; L.dVillage = false; $('dType').value = L.dType; $('dSeed').value = L.dSeed; rebuild(); frameCam(); return world.stats(); },
-    village() { L.dVillage = true; rebuild(); frameCam(); return world.stats(); },
-    hit(p, j, radius = 0.6) { return world.hit(new THREE.Vector3(...p), new THREE.Vector3(...j), { radius }); },
-    sweep, stop,
-    tornadoAt(x, z) { twist = { x, z, vx: 0, vz: 0, until: Infinity }; },
+    build(type, seed) { live(); if (type != null && !(typeof type === 'string' && Object.hasOwn(HOUSES, type))) throw new Error(`build: type — one of ${Object.keys(HOUSES).join(', ')}`); if (seed != null && !(Number.isInteger(seed) && seed >= 1)) throw new Error('build: seed — a whole number ≥ 1'); if (type) L.dType = type; if (Number.isInteger(seed) && seed >= 1) L.dSeed = seed; L.dVillage = false; $('dType').value = L.dType; $('dSeed').value = L.dSeed; rebuild(); frameCam(); return world.stats(); },
+    village() { live(); L.dVillage = true; rebuild(); frameCam(); return world.stats(); },
+    hit(p, j, radius = 0.6) { live(); return world.hit(new THREE.Vector3(...vec(p, 3, 'hit: point')), new THREE.Vector3(...vec(j, 3, 'hit: impulse')), { radius: num(radius, 'hit: radius', 0.01, 20) }); },
+    sweep: () => { live(); return sweep(); }, stop,
+    tornadoAt(x, z) { live(); x = num(x, 'tornadoAt x', -1e4, 1e4); z = num(z, 'tornadoAt z', -1e4, 1e4); twist = { x, z, vx: 0, vz: 0, until: Infinity }; },
     // a simulation without drawing: seconds of game time in 1/30 s steps (the tornado, the wind, the debris)
-    simulate(sec = 1) { sec = +sec; if (!(Number.isFinite(sec) && sec >= 0 && sec <= 120)) throw new Error('simulate: seconds 0–120'); for (let t = 0; t < sec; t += 1 / 30) simStep(1 / 30); return world.stats(); },
-    stats: () => world.stats(),
+    simulate(sec = 1) { live(); sec = toNum(sec); if (!(Number.isFinite(sec) && sec >= 0 && sec <= 120)) throw new Error('simulate: seconds 0–120'); for (let t = 0; t < sec; t += 1 / 30) simStep(1 / 30); return world.stats(); },
+    stats: () => live().stats(),
     get world() { return world; },
   };
 

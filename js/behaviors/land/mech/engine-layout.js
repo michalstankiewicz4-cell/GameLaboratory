@@ -108,7 +108,7 @@ const SUP = (() => {
   const movers = new Map();
   for (const [sh] of shafts) movers.set(sh, [sh, ...[...shaftOf].filter(([, s2]) => s2 === sh).map(([o]) => o)].map((el) => ({ el, p: el.group.position.clone(), x: axisX(sh, el.group.position) })));
   const belt0 = { F0: BELT_F0, L: belt.userData.L || 1.2 };
-  return { shaftOf, shafts, movers, axisX, belt0, broken: { chain: false, mesh: new Set() }, F0: BELT_F0 };
+  return { shaftOf, shafts, movers, axisX, belt0, beltPath: belt.userData.path || null, wrap: BELT_WRAP, broken: { chain: false, mesh: new Set() }, F0: BELT_F0 };
 })();
 const _f = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3();
 function bearingStep(dt) {
@@ -163,14 +163,28 @@ function bearingStep(dt) {
     const da = shift(B).sub(shift(A)); da.x = 0; const a0 = _u.clone().sub(da).length(), dA = a1 - a0;
     c.da = dA;
     // kąt opasania z obecnego rozstawu osi (koła odjechały razem z luźnymi podporami), nie z początkowego
-    if (c.e.type === 'belt') { SUP.F0 = Math.max(0, BELT_F0 + BP.EA * 2 * dA / SUP.belt0.L); const wrap = Math.PI - 2 * Math.asin(Math.min(1, (0.08 - 0.04) / a1)), E = Math.exp(BELT_MUE * wrap); c.belt.Tmax = 2 * SUP.F0 * 0.04 * (E - 1) / (E + 1); }
+    if (c.e.type === 'belt') {
+      SUP.F0 = Math.max(0, BELT_F0 + BP.EA * 2 * dA / SUP.belt0.L); const wrap = SUP.wrap = Math.PI - 2 * Math.asin(Math.min(1, (0.08 - 0.04) / a1)), E = Math.exp(BELT_MUE * wrap); c.belt.Tmax = 2 * SUP.F0 * 0.04 * (E - 1) / (E + 1);
+      reshapeBelt(A, B);
+    }
     if (c.e.type === 'chain' && dA < -0.004 && !SUP.broken.chain) { SUP.broken.chain = true; phys.setBroken((e) => e.type === 'chain', true); }
     if (c.e.type === 'mesh' && dA > 1.2 * B.group.userData.m && !SUP.broken.mesh.has(c)) { SUP.broken.mesh.add(c); c.broken = true; }
   }
 }
+// pas po drodze wokół obecnych środków kół (koło pasa bliższe początkowemu środkowi c1 drogi jest kołem 1)
+function reshapeBelt(A, B) {
+  const p0 = SUP.beltPath; if (!p0 || !belt.userData.reshape) return;
+  const base = (el) => { const mv = SUP.movers.get(SUP.shaftOf.get(el)); const q = mv && mv.find((o) => o.el === el); return q ? q.p : el.group.position; };
+  const d1 = (el) => Math.hypot(base(el).y - p0.c1.y, base(el).z - p0.c1.z), [e1, e2] = d1(A) <= d1(B) ? [A, B] : [B, A];
+  const at = (el, c) => { const o = base(el), p = el.group.position; return { ...c, y: c.y + (p.y - o.y), z: c.z + (p.z - o.z) }; };
+  const c1 = at(e1, p0.c1), c2 = at(e2, p0.c2), cur = belt.userData.path;
+  if (cur && Math.abs(cur.c1.y - c1.y) + Math.abs(cur.c1.z - c1.z) + Math.abs(cur.c2.y - c2.y) + Math.abs(cur.c2.z - c2.z) < 2e-5) return;   // bez ruchu — bez przeliczania
+  belt.userData.reshape(MK.loopPath(c1, c2, p0.unit));
+}
 function bearingReset() {
   for (const [sh, S0] of SUP.shafts) { for (const sp of S0.sup) { sp.d.set(0, 0, 0); sp.v.set(0, 0, 0); } for (const mv of SUP.movers.get(sh)) mv.el.group.position.copy(mv.p); }
-  SUP.F0 = BELT_F0; for (const c of phys.edges) if (c.belt) c.belt.Tmax = BELT_TMAX;
+  SUP.F0 = BELT_F0; SUP.wrap = BELT_WRAP; for (const c of phys.edges) if (c.belt) c.belt.Tmax = BELT_TMAX;
+  if (SUP.beltPath && belt.userData.reshape && belt.userData.path !== SUP.beltPath) belt.userData.reshape(SUP.beltPath);   // pas na początkowej drodze
   if (SUP.broken.chain) phys.setBroken((e) => e.type === 'chain', false);
   for (const c of SUP.broken.mesh) phys.setBroken((e) => e === (c.e.base || c.e), false);
   SUP.broken.chain = false; SUP.broken.mesh.clear();

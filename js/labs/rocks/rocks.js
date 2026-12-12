@@ -177,9 +177,9 @@ function fillSaved() {
   const names = listAssets('rock');
   $('savedSel').replaceChildren(el('option', { value: '', textContent: names.length ? '—' : 'none yet' }), ...names.map((n) => el('option', { value: n, textContent: n })));
 }
-function saveRock(n) { n = String(n || '').trim(); if (!n) throw new Error('give the rock a name'); if (!saveAsset('rock', n, spec())) throw new Error('the browser did not let me save'); fillSaved(); $('savedSel').value = n; return n; }
+function saveRock(n) { if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error('give the rock a name'); if (!saveAsset('rock', n, spec())) throw new Error('the browser did not let me save'); fillSaved(); $('savedSel').value = n; return n; }
 function loadRock(n) {
-  const a = getAsset('rock', n); if (!a) throw new Error(`no saved rock "${n}"`);
+  if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('rock', n); if (!a) throw new Error(`no saved rock "${n}"`);
   pick(S, S_DEF, Object.fromEntries(ROCK_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
   $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed;
   for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
@@ -197,9 +197,9 @@ function fillFields() {
   const names = listAssets('rocks');
   $('fieldSel').replaceChildren(el('option', { value: '', textContent: names.length ? '—' : 'none yet' }), ...names.map((n) => el('option', { value: n, textContent: n })));
 }
-function saveField(n) { n = String(n || '').trim(); if (!n) throw new Error('give the rocks a name'); if (!saveAsset('rocks', n, fieldOf())) throw new Error('the browser did not let me save'); fillFields(); $('fieldSel').value = n; return n; }
+function saveField(n) { if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error('give the rocks a name'); if (!saveAsset('rocks', n, fieldOf())) throw new Error('the browser did not let me save'); fillFields(); $('fieldSel').value = n; return n; }
 function loadField(n) {
-  const a = getAsset('rocks', n); if (!a) throw new Error(`no saved rocks "${n}"`);
+  if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('rocks', n); if (!a) throw new Error(`no saved rocks "${n}"`);
   const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', moss: 'moss', lichen: 'lichen', seed: 'fSeed' };
   pick(S, S_DEF, Object.fromEntries(Object.entries(map).filter(([k]) => a[k] != null).map(([k, sk]) => [sk, +a[k]])), CHOICES);
   for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
@@ -236,9 +236,9 @@ function frame(now = performance.now()) {
 // terrain), loadField(name), fields()
 // wartość z API w zakresie suwaka strony (ten sam zakres co w oknie); rodzaj i kształt — ze słowników; inaczej błąd
 function apiValue(k, v, slider = k) {
-  if (k === 'kind') { if (!ROCK_KINDS[v]) throw new Error(`kind: one of ${Object.keys(ROCK_KINDS).join(', ')}`); return v; }
-  if (k === 'shape') { if (!ROCK_SHAPES[v]) throw new Error(`shape: one of ${Object.keys(ROCK_SHAPES).join(', ')}`); return v; }
-  const x = +v; if (!Number.isFinite(x)) throw new Error(`${k}: a number`);
+  if (k === 'kind') { if (typeof v !== 'string' || !Object.hasOwn(ROCK_KINDS, v)) throw new Error(`kind: one of ${Object.keys(ROCK_KINDS).join(', ')}`); return v; }
+  if (k === 'shape') { if (typeof v !== 'string' || !Object.hasOwn(ROCK_SHAPES, v)) throw new Error(`shape: one of ${Object.keys(ROCK_SHAPES).join(', ')}`); return v; }
+  const x = typeof v === 'number' || typeof v === 'string' ? +v : NaN; if (!Number.isFinite(x)) throw new Error(`${k}: a number`);
   if (k === 'seed' || k === 'fSeed') return Math.max(1, Math.round(x));
   const e = $(slider); if (e && e.type === 'range' && (x < +e.min || x > +e.max)) throw new Error(`${k}: ${e.min} … ${e.max}`);
   return x;
@@ -246,8 +246,8 @@ function apiValue(k, v, slider = k) {
 window.RocksApi = {
   kinds: Object.fromEntries(Object.entries(ROCK_KINDS).map(([k, v]) => [k, v.name])),
   shapes: Object.fromEntries(Object.entries(ROCK_SHAPES).map(([k, v]) => [k, v.name])),
-  make(o = {}) { const v = {}; for (const k of ROCK_KEYS) if (o[k] != null) v[k] = typeof ROCK_DEFAULTS[k] === 'boolean' ? !!o[k] : apiValue(k, o[k]); Object.assign(S, v); $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed; for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); } if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true); return window.RocksApi.info(); },
-  field(o = {}) { const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', seed: 'fSeed' }, v = {}; for (const [a, b] of Object.entries(map)) if (o[a] != null) v[b] = apiValue(b, o[a]); Object.assign(S, v); setMode('field'); return window.RocksApi.info(); },
+  make(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('make: an object of settings'); const v = {}; for (const k of ROCK_KEYS) if (o[k] != null) v[k] = typeof ROCK_DEFAULTS[k] === 'boolean' ? !!o[k] : apiValue(k, o[k]); Object.assign(S, v); $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed; for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); } if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true); return window.RocksApi.info(); },
+  field(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('field: an object { density, max, scree, seed }'); const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', seed: 'fSeed' }, v = {}; for (const [a, b] of Object.entries(map)) if (o[a] != null) v[b] = apiValue(b, o[a]); Object.assign(S, v); setMode('field'); return window.RocksApi.info(); },
   info: () => ({ mode: S.mode, spec: spec(), tris: Math.round(shown.tris), stones: shown.count, ...(shown.info ? { size: shown.info.size, volume: +shown.info.volume.toFixed(4), mass: Math.round(shown.info.mass) } : {}) }),
   get: spec,
   save: (n) => ({ saved: saveRock(n) }), load: (n) => loadRock(n), saved: () => listAssets('rock'),

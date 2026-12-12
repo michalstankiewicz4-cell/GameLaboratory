@@ -34,6 +34,7 @@ export function cableKind(s, t, links) {
 export function createElectrics({ group, TOP, name }) {
   const cables = new Map(), E = CK.ELEC;
   let c = null, devs = [], ks = [], vfds = [], srcs = [], motor = null, feed = null, warn = [], last = { on: false, rpm: 0 }, stopMsg = '';
+  const pw = { Pm: 0 };
   const feeds = new Map(), sup = new Map();   // odbiornik (silnik, pompa) → zasilanie { mode, vfd | via }; stan zasilania w klatce { on, f, U }
   function lay(l) {   // kabel po blacie (model: js/models/mech/workshop/links.js)
     if (!cables.has(l) && l.visual && l.visual.parent === group) { cables.set(l, l.visual); return l.visual; }   // ułożony już z modelem (maszyna w scenie, buildMachine)
@@ -50,7 +51,7 @@ export function createElectrics({ group, TOP, name }) {
     motor = parts.find((p) => p.def.role === 'motor') || null; feed = null; feeds.clear(); sup.clear();
     const R = (l) => (cables.get(l) ? cables.get(l).userData.R : 0), other = (l, p) => (l.a === p ? l.b : l.a), id = (p) => p.id;
     for (const s of srcs) { const UF = s.b.group.userData.elec.Uph; c.source(id(s), { L1: [UF, 0], L2: [UF, -120], L3: [UF, 120], N: [0, 0], PE: [0, 0] }, () => s.b.api.on); }
-    for (const k of ks) { for (const [a, b] of [['1', '2'], ['3', '4'], ['5', '6']]) c.contact(`${id(k.pt)}:${a}`, `${id(k.pt)}:${b}`, () => k.on, id(k.pt)); if (k.pt.b.hold) c.contact(`${id(k.pt)}:13`, `${id(k.pt)}:14`, () => k.on, id(k.pt)); c.load(id(k.pt), [`${id(k.pt)}:A1`, `${id(k.pt)}:A2`], { Un: k.pt.b.elec.coilU }); }
+    for (const k of ks) { for (const [a, b] of [['1', '2'], ['3', '4'], ['5', '6']]) c.contact(`${id(k.pt)}:${a}`, `${id(k.pt)}:${b}`, () => k.on, id(k.pt)); if (k.pt.b.hold) c.contact(`${id(k.pt)}:13`, `${id(k.pt)}:14`, () => k.on, id(k.pt)); c.load(id(k.pt), [`${id(k.pt)}:A1`, `${id(k.pt)}:A2`], { Un: k.pt.b.elec.coilU, P: () => (k.on ? k.pt.b.elec.VA.hold : k.pt.b.elec.VA.inrush) }); }   // cewka: moc rozruchowa, po zadziałaniu podtrzymania (VA)
     for (const b of devs.filter((p) => p.b.el === 'btn')) c.contact(`${id(b)}:in`, `${id(b)}:out`, () => b.b.api.closed, id(b));
     // sterowanie: od L1 każdego zasilania wszerz po przewodach sterowniczych; kierunek żył z odległości od zasilania
     const reached = new Set(), held = new Set();
@@ -79,8 +80,13 @@ export function createElectrics({ group, TOP, name }) {
       if (l.kind === 'mot') feeds.set(q, { mode: 'dol', via: p });
     }
     feed = motor ? feeds.get(motor) || null : null;
-    for (const v of vfds) c.load(id(v), ['L1', 'L2', 'L3'].map((t) => `${id(v)}:${t}`), { Un: v.b.elec.Uin });
-    for (const [q, fd] of feeds) if (fd.mode === 'dol') c.load(id(q), ['U', 'V', 'W'].map((t) => `${id(q)}:${t}`), { Un: 400 });
+    // pobór z sieci: falownik — pobór jałowy i moc silnika przez jego sprawność, silnik wprost — moc elektryczna silnika
+    // (moc mechaniczna z poprzedniej klatki, sprawność, straty jałowe, cos φ — dane silnika); spadki na żyłach z obwodu
+    const eM = motor ? motor.b.group.userData.elec : null;
+    const Pel = (q) => { const o = sup.get(q); if (!o || !o.on || !eM || q !== motor) return 0; return (pw.Pm >= 0 ? pw.Pm / eM.eta : pw.Pm * eM.eta) + (eM.p0 || 0) * (eM.kW || 0) * 1000 * Math.min(1, Math.abs(o.f) / (eM.f || 50)); };
+    for (const v of vfds) c.load(id(v), ['L1', 'L2', 'L3'].map((t) => `${id(v)}:${t}`), { Un: v.b.elec.Uin, pf: v.b.elec.pfIn,
+      P: () => v.b.elec.standby + [...feeds].filter(([, fd]) => fd.vfd === v).reduce((a, [q]) => a + Math.max(0, Pel(q)) / v.b.elec.eta, 0) });
+    for (const [q, fd] of feeds) if (fd.mode === 'dol') c.load(id(q), ['U', 'V', 'W'].map((t) => `${id(q)}:${t}`), { Un: 400, pf: eM && q === motor ? eM.cosPhi : 1, P: () => Math.max(0, Pel(q)) });
     // ostrzeżenia
     for (const b of devs.filter((p) => p.b.el === 'btn')) if (!reached.has(b)) warn.push(T(`${name(b)} — niepodłączony do zasilania (łańcuch sterowania zaczyna się na zasilaniu).`, `${name(b)} — not connected to the supply (the control chain starts at the supply).`));
     for (const k of ks) {
@@ -94,8 +100,8 @@ export function createElectrics({ group, TOP, name }) {
     return warn;
   }
   // co klatkę: obwód → styczniki → falowniki → zasilanie silnika
-  function tick(dt, { running, rpm }) {
-    stopMsg = '';
+  function tick(dt, { running, rpm, Pm = 0 }) {
+    stopMsg = ''; pw.Pm = Number.isFinite(Pm) ? Pm : 0;   // moc mechaniczna silnika (poprzednia klatka) — pobór z sieci
     if (!c) return { wired: false };
     let r = c.solve();
     for (const k of ks) {

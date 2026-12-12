@@ -2,6 +2,7 @@
 // sceny bazowej (js/labs/shared/stage.js: niebo kosmosu, słońce). Dwa znaczniki — skąd (A) i dokąd (B); w tle bryła
 // z bloków, żeby było widać, jak czarna dziura i kula cieczy zaginają obraz. Efekty liczą się stałym krokiem 1/60 s.
 // Okna: Opis, Efekty (lista), Efekt (skala, liczby efektu, zapis pod nazwą — zasób „effect”), Wydajność. Dla AI: EffectsApi.
+import { num, own, isObj } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitControls.js';
 import { createStage } from '../shared/stage.js';
@@ -157,10 +158,12 @@ function fillSaved() {
   s.value = names.includes(L.savedAs || '') ? L.savedAs : '';
 }
 function saveFx(n) {
+  if (n != null && typeof n !== 'string') throw new Error('the effect name is a text');
   n = String(n || '').trim(); if (!n) throw new Error('give the effect a name');
   if (!saveAsset('effect', n, { kind: L.kind, scale: L.scale, values: clone(L.values[L.kind]) })) throw new Error('the browser did not let me save'); L.savedAs = n; save(); fillSaved(); return n;
 }
 function loadFx(n) {
+  if (typeof n !== 'string') throw new Error('load: the effect name is a text');
   const a = getAsset('effect', n); if (!a || !FX_KINDS[a.kind]) throw new Error(`no saved effect "${n}"`);
   const v = a.values && typeof a.values === 'object' ? a.values : {}, D = FX_DEFAULTS[a.kind];   // zasób: jak zapis strony — zła wartość zostaje domyślna
   L.kind = a.kind; L.scale = Number.isFinite(+a.scale) ? Math.max(SCALE_MIN, Math.min(SCALE_MAX, +a.scale)) : 1;
@@ -178,12 +181,12 @@ onAssetsChange(fillSaved);
 window.EffectsApi = {
   kinds: Object.fromEntries(Object.entries(FX_KINDS).map(([k, x]) => [k, { needs: x.needs, badges: x.badges }])), badges: Object.keys(FX_BADGES),
   find: (...badges) => Object.keys(FX_KINDS).filter((k) => badges.every((b) => FX_KINDS[k].badges.includes(b))),   // efekty z tymi odznakami
-  play: (kind, opts) => (opts ? fx.play(kind, opts) : demo(kind)),
-  get: (kind = L.kind) => clone(L.values[kind]),
-  set: (kind, values) => { if (typeof kind !== 'string' || !Object.hasOwn(FX_KINDS, kind)) throw new Error(`unknown effect "${kind}"`); const bad = Object.entries(values || {}).filter(([k, v]) => !Object.hasOwn(FX_DEFAULTS[kind], k) || !fxOk(k, FX_DEFAULTS[kind][k], v)).map(([k]) => k);
+  play: (kind, opts) => { own(FX_KINDS, kind, 'play: effect'); if (opts != null && !isObj(opts)) throw new Error('play: options — an object'); return opts ? fx.play(kind, opts) : demo(kind); },
+  get: (kind = L.kind) => { own(FX_KINDS, kind, 'get: effect'); return clone(L.values[kind]); },
+  set: (kind, values) => { own(FX_KINDS, kind, 'set: effect'); if (values != null && !isObj(values)) throw new Error('set: values — an object'); const bad = Object.entries(values || {}).filter(([k, v]) => !Object.hasOwn(FX_DEFAULTS[kind], k) || !fxOk(k, FX_DEFAULTS[kind][k], v)).map(([k]) => k);
     if (bad.length) throw new Error(`effect "${kind}": unknown or out of range — ${bad.join(', ')} (numbers 0 … 4 × default, colours 0 … 0xffffff)`);   // nic nie zmienia
     for (const [k, v] of Object.entries(values || {})) L.values[kind][k] = clone(v); L.kind = kind; save(); showAll(); remake(); return clone(L.values[kind]); },   // tylko znane pola efektu, w granicach suwaków (inaczej błąd i bez zmian)
-  scale: (s) => { if (s != null) { L.scale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Number.isFinite(+s) ? +s : 1)); save(); showAll(); remake(); } return L.scale; },
+  scale: (s) => { if (s != null) { L.scale = num(s, 'scale', SCALE_MIN, SCALE_MAX); save(); showAll(); remake(); } return L.scale; },
   save: (name) => ({ saved: saveFx(name) }), load: (name) => loadFx(name), saved: () => listAssets('effect'),
   counts: () => fx.counts(), clear: () => fx.clear(),
 };

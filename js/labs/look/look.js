@@ -1,6 +1,7 @@
 // Look Lab: ORP Błyskawica on the WaterKit sea under the SkyKit sky, with ShipKit's procedural ageing and the
 // LookPipeline camera look. Every effect has a switch or slider, the clean look can be compared on the left, and
 // "Measure the cost" switches the effects off one by one while timing the frame.
+import { toNum, num, int, own, isObj } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { buildShip, SHIPS } from '../../models/ships-sea/index.js';
 import { bakeWear, ageMaterials, ageUniforms } from '../../models/ships-sea/ageing.js';
@@ -177,18 +178,18 @@ wc.onChange(() => { if (wc.on && cyWin.on) cyWin.setOn(false); });
 window.LookApi = {
   weatherCycle: {
     on: (b = true) => { wc.setOn(b); keepOn(); return wc.on; },
-    set: (o) => { const { on, ...opts } = o || {}; S.sky.cycle = { ...wc.cycle.opts, ...opts, on: wc.on }; wc.cycle.set(S.sky.cycle); if (on != null) wc.setOn(on); keepOn(); wcWin.fill(); return wc.cycle.opts; },
-    force: (id, seconds) => { if (!wc.on) wc.setOn(true); const n = wc.cycle.force(id, seconds); wc.push(); keepOn(); return n; },
-    speed: (k) => { if (k != null) { k = +k; if (!(Number.isFinite(k) && k >= 0 && k <= 1000)) throw new Error('speed: 0–1000'); wc.speed = k; } return wc.speed; },
-    get now() { return wc.cycle.now; }, get params() { return wc.cycle.params; }, upcoming: (n = 6) => wc.cycle.upcoming(n),
+    set: (o) => { if (o != null && !isObj(o)) throw new Error('weatherCycle.set: an object of settings'); const { on, ...opts } = o || {}; S.sky.cycle = { ...wc.cycle.opts, ...opts, on: wc.on }; wc.cycle.set(S.sky.cycle); if (on != null) wc.setOn(on); keepOn(); wcWin.fill(); return wc.cycle.opts; },
+    force: (id, seconds) => { own(WEATHER, id, 'weatherCycle.force: weather'); if (seconds != null) seconds = num(seconds, 'weatherCycle.force: seconds', 1, 36000); if (!wc.on) wc.setOn(true); const n = wc.cycle.force(id, seconds); wc.push(); keepOn(); return n; },
+    speed: (k) => { if (k != null) { k = toNum(k); if (!(Number.isFinite(k) && k >= 0 && k <= 1000)) throw new Error('speed: 0–1000'); wc.speed = k; } return wc.speed; },
+    get now() { return wc.cycle.now; }, get params() { return wc.cycle.params; }, upcoming: (n = 6) => wc.cycle.upcoming(int(n, 'upcoming: count', 1, 100)),
     weathers: Object.keys(WEATHER),
   },
 };
 // dla AI: LookApi.cyclone — włącz / wyłącz, ustawienia (siła, oko, gdzie jest scena, wędrówka, półkula, trąby), stan teraz
 window.LookApi.cyclone = {
   on: (b = true) => { cyWin.setOn(b); return cyWin.on; },
-  set: (o) => cyWin.set(o),
-  speed: (k) => { if (k != null) { k = +k; if (!(Number.isFinite(k) && k >= 0 && k <= 1000)) throw new Error('speed: 0–1000'); cyWin.speed = k; } return cyWin.speed; },
+  set: (o) => { if (!isObj(o)) throw new Error('cyclone.set: an object of settings'); return cyWin.set(o); },
+  speed: (k) => { if (k != null) { k = toNum(k); if (!(Number.isFinite(k) && k >= 0 && k <= 1000)) throw new Error('speed: 0–1000'); cyWin.speed = k; } return cyWin.speed; },
   get at() { const { r, x, zone, vmax, wind, dir, rain, band } = cyWin.cyclone.at; return { zone, r, x, vmax, wind, dir, rain, band }; },
   get params() { return cyWin.cyclone.params; }, get opts() { return { ...cyWin.cyclone.opts, on: cyWin.on }; },
   categories: CATEGORIES,

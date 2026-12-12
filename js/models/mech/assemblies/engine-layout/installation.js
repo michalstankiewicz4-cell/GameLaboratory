@@ -86,7 +86,10 @@ const ELEC = (() => {
   c.contact('S3:C', 'S3:13', () => S3.api.pos === 'I', 'S3 I').contact('S3:C', 'S3:23', () => S3.api.pos === 'II', 'S3 II');
   c.load('DI1', ['VFD:DI1', 'VFD:COM'], { Un: eV.supply }).load('DI2', ['VFD:DI2', 'VFD:COM'], { Un: eV.supply });
   c.load('KT1', ['KT1:A1', 'KT1:A2'], { Un: 230 });
-  c.load('K1', ['K1:A1', 'K1:A2'], { Un: eK.coilU }).load('H1', ['H1:X1', 'H1:X2'], { Un: eH.U }).load('VFD', ['VFD:L1', 'VFD:L2', 'VFD:L3'], { Un: eV.Uin });
+  // pobór: cewka K1 — moc rozruchowa, po zadziałaniu podtrzymania (VA, bez cos φ w danych — jak czynna), lampka — jej moc, falownik — moc wejścia
+  // z poprzedniej klatki (power()) i cos φ wejścia; spadki na żyłach W1–W3 wynikają z rozwiązania obwodu
+  c.load('K1', ['K1:A1', 'K1:A2'], { Un: eK.coilU, P: () => (K1.api.on ? eK.VA.hold : eK.VA.inrush) }).load('H1', ['H1:X1', 'H1:X2'], { Un: eH.U, P: eH.P })
+    .load('VFD', ['VFD:L1', 'VFD:L2', 'VFD:L3'], { Un: eV.Uin, P: () => st.Pin, pf: eV.pfIn });
   const st = { kOn: false, kT: 0, r: null, uK: 0, uH: 0, uV: 0, Pin: 0, I: 0, Im: 0, Uout: 0, Pel: 0, dU: 0 };
   const In = eM.In, Rline = Rw('W1') + Rw('W2') + Rw('W3');
   // co klatkę: obwód → stycznik (zadziała przy ≥ 85 % Un po 20 ms, odpada < 60 % Un), lampka, zasilanie falownika
@@ -104,9 +107,9 @@ const ELEC = (() => {
   function power(Tm, omega, on) {
     const Pm = Tm * omega, Pel = on ? (Pm >= 0 ? Pm / eM.eta : Pm * eM.eta) + eM.p0 * eM.kW * 1000 * Math.min(1, Math.abs(reg.api.f) / eM.f) : 0;
     st.Pel = Pel; st.Pin = reg.api.powered ? eV.standby + Math.max(0, Pel) / eV.eta : 0;
-    st.I = st.uV > 1 ? st.Pin / (Math.sqrt(3) * st.uV * eV.pfIn) : 0;
+    st.I = st.r ? st.r.I('VFD') : 0;   // prąd przewodu zasilającego falownik — z obwodu (stała moc wejścia, cos φ)
     const Tn = motorG.userData.Tn || 7.4, k0 = eM.k0; st.Im = on ? In * Math.sqrt(k0 * k0 + (1 - k0 * k0) * Math.min(4, (Tm / Tn) ** 2)) : 0;
-    st.Uout = on ? Math.min(eM.U, eM.U * Math.abs(reg.api.f) / eM.f) : 0; st.dU = Math.sqrt(3) * st.I * Rline;
+    st.Uout = on ? Math.min(eM.U, eM.U * Math.abs(reg.api.f) / eM.f) : 0; st.dU = Math.max(0, (X0.api.on && Q1.api.on && K1.api.on ? Math.sqrt(3) * UF : 0) - st.uV);   // napięcie międzyprzewodowe: źródło − zaciski falownika
   }
   return { X0, Q1, K1, S0, S1, S2, H1, R1, S3, devices: [reg, X0, Q1, K1, S0, S1, S2, H1, R1, S3], circuit: c, cables, st, tick, power, In, Rline };
 })();
