@@ -62,6 +62,8 @@ export function emptyUI(name = 'Game UI') {
 // asset: nazwa } — zestaw z laboratorium grafiki
 export function normalizeUI(d, ctx = {}) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory UI (format: ' + FORMAT + ').');
+  // wersja: całkowita 1…VERSION (brak — dawna definicja, jak 1); nowsza albo zła — błąd, nie ciche przycięcie do obecnego schematu
+  if (d.version != null && !(Number.isInteger(d.version) && d.version >= 1 && d.version <= VERSION)) throw new Error(`The game UI has an unsupported format version (${JSON.stringify(d.version)}; this one reads 1 to ${VERSION}).`);
   const u = emptyUI(String(d.name || 'Game UI'));
   u.skin = d.skin || 'space'; u.start = String(d.start || ''); u.pause = String(d.pause || ''); u.win = String(d.win || ''); u.lose = String(d.lose || '');
   u.screens = d.screens && typeof d.screens === 'object' ? { ...d.screens } : {};
@@ -137,7 +139,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
       if (a === 'screen') snd.play(how === 'back' ? 'back' : 'open');
       else if (a === 'resume' && how === 'closed') snd.play('close');
       if (a === 'window') ui.open(arg);
-      else if (a === 'reset' && settings) { syncing = true; settings.reset(arg); syncing = false; S = { ...S, settings: copy(settings.data) }; screens.refresh(); emit('settings', settings.data); }
+      else if (a === 'reset' && settings) { syncing = true; try { settings.reset(arg || undefined); } catch (e) { console.warn('game UI: ' + e.message); } syncing = false; S = { ...S, settings: copy(settings.data) }; screens.refresh(); emit('settings', settings.data); }
       else emit(a, arg);
       hud.visible = !screens.open;
     },
@@ -181,7 +183,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
       onBuy: (id) => buyTree(b.tree, id) });
     const el = h('div', { class: 'gTreeWrap' }, head, box);
     el.update = () => { head.textContent = `${pts().toLocaleString(pl() ? 'pl' : 'en')} ${name()}`; };
-    el.dispose = () => view.destroy();
+    el.dispose = () => { view.destroy(); bg.dispose(); };
     return el;
   }
   function winBody(w, keep) {

@@ -331,7 +331,7 @@ function makeBodyHandle({ v, U, group, spin, pickMesh, apply, layers = {}, onUpd
       }
     },
     setDamage(x) { v.damage = x; U.uDamage.value = x; },
-    setOctaves(n) { U.uOctaves.value = n; },
+    setOctaves(n) { n = Math.round(+n); if (!(n >= 2 && n <= 8)) throw new Error('setOctaves: 2–8'); U.uOctaves.value = n; },   // 0 — dzielenie przez zero w fbm()
     setLayers(on) { Object.assign(shown, on); body.setValues({}); },
     describe: describe || (() => []),
     measure: measure || null,
@@ -687,6 +687,8 @@ function buildBody(groupId, bodyId, { detail = 1, values = {} } = {}) {
   const group = GROUPS.find((g) => g.id === groupId);
   const def = group && group.bodies.find((b) => b.id === bodyId);
   if (!def) throw new Error(`BodyKit: unknown body ${groupId}/${bodyId}`);
+  // detail mnoży liczby segmentów kul i pierścieni: liczba skończona, najwyżej 2 (opis: 0,2–2); zła — 1
+  detail = Number.isFinite(detail) && detail > 0 ? Math.min(2, Math.max(0.05, detail)) : 1;
   const body = KINDS[group.build]({ ...defaultValues(group, def), ...values }, detail);
   return Object.assign(body, { id: bodyId, groupId, detail });
 }

@@ -54,7 +54,9 @@ export const SURFACES = ['sea', 'land', 'space', 'underground'];
 export const CAMERAS = ['perspective', 'iso', 'top'];   // kamera sceny w grze (env.camera)
 export function normalize(d) {
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory scene (format: ' + FORMAT + ').');
-  if (+d.version > VERSION) throw new Error(`The scene is from a newer version of GameLaboratory (scene format ${d.version}, this one reads up to ${VERSION}).`);
+  if (typeof d.version === 'number' && d.version > VERSION) throw new Error(`The scene is from a newer version of GameLaboratory (scene format ${d.version}, this one reads up to ${VERSION}).`);
+  // wersja: całkowita 1…VERSION; jej brak — dawny zapis (jak 1); inny typ albo „future” — błąd zamiast cichej zgody
+  if (d.version != null && !(Number.isInteger(d.version) && d.version >= 1)) throw new Error(`The scene has an invalid format version (${JSON.stringify(d.version)}; a whole number from 1 to ${VERSION}).`);
   const s = emptyScene(String(d.name || 'Scene'));
   if (typeof d.uid === 'string' && /^[a-z0-9]{1,16}$/.test(d.uid)) s.uid = d.uid;
   // środowisko: tylko znane pola, każde swojego typu (tekst albo prawda / fałsz); powierzchnia — jedna ze znanych
@@ -69,7 +71,10 @@ export function normalize(d) {
   const ids = new Set();   // powtórzone id: następne obiekty dostają nowe (świat i zapis gry rozróżniają obiekty po id)
   const num3 = (a, def) => (Array.isArray(a) && a.length === 3 && a.every((v) => Number.isFinite(+v)) ? a.map(Number) : def.slice());
   s.objects = (Array.isArray(d.objects) ? d.objects : []).filter((o) => o && typeof o.prefab === 'string').map((o) => ({
-    id: (() => { let id = String(o.id || newId()); while (ids.has(id)) id = newId(); ids.add(id); return id; })(), name: String(o.name || o.prefab), prefab: o.prefab,
+    id: (() => { const was = String(o.id || ''); let id = was || newId(); while (ids.has(id)) id = newId(); ids.add(id);
+      // odwołania (orbita, reguły) do powtórzonego id wskazują dalej pierwszy obiekt — ostrzeżenie zamiast cichej zmiany
+      if (was && id !== was) console.warn(`Scene: the id "${was}" is used twice — "${o.name || o.prefab}" got "${id}"; references to "${was}" mean the first object`);
+      return id; })(), name: String(o.name || o.prefab), prefab: o.prefab,
     pos: num3(o.pos, [0, 0, 0]), rot: num3(o.rot, [0, 0, 0]), scale: Number.isFinite(+o.scale) && +o.scale > 0 ? +o.scale : 1,
     ...(typeof o.behavior === 'string' ? { behavior: o.behavior } : {}),
     ...(typeof o.asset === 'string' && o.asset ? { asset: o.asset.slice(0, 40) } : {}),

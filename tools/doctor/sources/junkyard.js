@@ -5,10 +5,11 @@ import { countDraw } from './common.js';
 import { MODELS } from '../../../js/models/junkyard/registry.js';
 import { colliderBoxes } from '../../../js/behaviors/land/machines/statics.js';
 
-const mods = await Promise.all(MODELS.map((m) => m.load()));
+// jeden model, który się nie wczyta, nie blokuje listy doktora: jego budowa rzuca błąd wczytania (rekord błędu tego id)
+const mods = await Promise.all(MODELS.map((m) => m.load().catch((e) => ({ loadError: e }))));
 export const models = MODELS.map((m, i) => ({
   id: 'junkyard/' + m.id, label: m.name, sub: `land · JunkKit · ${m.group}`, family: 'junkyard',
-  build: () => { const root = mods[i].build(0); root.updateMatrixWorld(true); 
+  build: () => { if (mods[i].loadError) throw new Error(`could not load: ${mods[i].loadError.message}`); const root = mods[i].build(0); root.updateMatrixWorld(true); 
     const opts = { ...(mods[i].info?.doctor || {}) };
     if (mods[i].colliders) opts.colliders = colliderBoxes(mods[i].colliders());
     return { root, measured: countDraw(root), opts };

@@ -19,7 +19,10 @@ body.game #view canvas { display: block; inline-size: 100%; block-size: 100%; }
 .gameLinks { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-block-start: 14px; font-size: 12px; }
 .gameLinks a, .gameOpen { color: var(--accent); cursor: pointer; text-decoration: none; }
 .gameLinks a[hidden] { display: none; }
-.gameOpen input { display: none; }
+/* pole pliku ukryte tylko wzrokowo: zostaje w kolejności Tab, Enter / Spacja otwiera wybór pliku */
+.gameOpen { position: relative; }
+.gameOpen input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+.gameOpen:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r); }
 .gameStatus {
   position: fixed; inset-inline: 0; inset-block-end: 0; padding: 6px 14px; font: 400 12px/1.4 var(--mono);
   color: var(--text); background: var(--glass); border-block-start: 1px solid var(--line); z-index: 4;

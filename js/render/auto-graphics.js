@@ -21,7 +21,7 @@ export function createAutoGraphics({ look, settings }) {
     if (g.resMode !== 'auto') { if (res) reset(); return; }
     const cap = g.fpsCap ? 1000 / g.fpsCap : 0, target = Math.max(1000 / g.targetFps, cap);
     const k = `${g.targetFps}|${g.maxRes}|${g.fpsCap}`;
-    if (!res || k !== key) { key = k; res = new AutoResolution({ target, min: 0.5, max: g.maxRes }); res.scale = Math.min(g.maxRes, look.scale || 1); }
+    if (!res || k !== key) { key = k; res = new AutoResolution({ target, min: 0.5, max: g.maxRes }); res.scale = Math.min(g.maxRes, look.scale || 1); warm = 0; low = high = 0; }   // nowy cel: rozgrzewka i liczniki od zera
     if ((warm += dtMs / 1000) < WARMUP) return;
     const s = res.update(dtMs);
     if (Math.abs(s - look.scale) > 1e-3) look.setScale(s);

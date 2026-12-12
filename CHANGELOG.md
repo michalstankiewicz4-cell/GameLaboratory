@@ -3,6 +3,44 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.171.7 — 2026-12-12 (poprawki z przeglądu GPT, punkty 43–245)
+
+Wszystkie punkty 43–245 z `AI_COLLABORATION.md` sprawdzone; przy każdym notatka **Claude:** (zrobione, duplikat,
+nietrafne albo zostawione z powodem). Wersje laboratoriów podniesione tam, gdzie zmienia się to, co widać lub API.
+
+- **Zapis gry**: wersja formatu zapisu, sceny i UI gry tylko jako liczba całkowita w zakresie (#134, #191, #199); masa
+  i skala przedmiotu w zakresach, rodzaj przez `Object.hasOwn` (#142–#144), postęp spalania w piecu (`burnT`, #218);
+  świat zniszczeń sprawdza cały zapis przed zmianą (#145); zły wpis drzewka, reguł i kolejki skutków — pominięty, bez
+  przerwania wczytania (#146, #147); `list()` pokazuje tylko sloty do wczytania (#190); `put` pomija pola bez wartości;
+  wysypisko wznawia jazdę z zapisanego toru (#208); Tornado zapisuje zjadane przedmioty (#188); krople metalu i formy
+  odlewni sprawdzane (#226); wyjątek `behavior.load()` przerywa wczytanie (#74).
+- **Reguły**: wyzwalacz `time: 0` uruchamia się na starcie (#194), przedział jako wyzwalacz i odwrócony przedział —
+  ostrzeżenia lekarza `rule-time-trigger`, `rule-time-range` (#137, #193), zmienne przez `Object.hasOwn` (#192),
+  powtórzona nazwa obiektu — `rule-object-ambiguous` (#70). Lekarz sceny: orbita wokół siebie (#195), pominięte
+  pomiary w `skipped` i w oknie (#196, #197); powtórzone id — ostrzeżenie (#198).
+- **API**: `atomic` z poleceniem na żywo — kod `not-atomic` (#73), `journal` z `last: 0` (#72), polecenie przez
+  `Object.hasOwn` (#200); `settings.reset(part)` z nieznaną częścią — błąd (#169).
+- **Pamięć GPU**: `world.drop()` zwalnia geometrie prefabrykatów bez własnego sprzątania i poziomu „tiny” (#234–#240,
+  #243); puste kubełki instancji zwalniane (#231); znaczniki, portale, spalenizna, demonstracja maszyn, przedmioty
+  mechaniki, modele akceleratora, Spitfire, pokoje (#80, #81, #84, #97–#102, #107–#121, #176, #230); tekstury
+  w uniformach (#171); zabrana beczka zwalnia powłokę i wątek (#221); wątek fizyki zniszczeń kończony (#189).
+- **Fizyka i symulacja**: okręt i chemia przy `dt = 0` bez NaN (#212, #220); pełna kontrola NaN pociągu (#187); klucz
+  kaskady jądrowej (#183); gaz w kosmosie (#185); kolizje powłok bez podwójnych kubełków (#216); pionowa prasa pomija
+  przedmioty nad płytą (#217); pełny strumień metalu liczony jako rozlany (#219), kropla w skali linii (#225); cegły bez
+  podparcia znikają z usuniętą (#224), tynk tylko na podłożu (#222, #223); masa wariantu sztabki (#227, #229).
+- **Mechanika (Warsztat)**: rodzaje połączeń i porty sprawdzane (#133); kąt opasania, łańcuch parzysty, gwint nakrętki (dno 0,2 mm od otworu),
+  piasta, PID, ostrzeżenia czujników i przyrządów, krańcówka, zwrot wody (#105, #112, #117–#132).
+- **Skrypty modeli**: `period`, kroki sekwencji, oś i kanał sprawdzane, nazwa skryptu przez `Object.hasOwn`, powtórzona
+  nazwa części — błąd (#162–#168); dźwięk hydrauliki wywrotki w fizyce (#167).
+- **Laboratoria**: limity (ArtKit, BlockKit, SkinKit, VoiceKit, drzewka, BodyKit, AtomKit — #43–#52, #86, #91, #94–#96),
+  import modeli języka i BPE (#53, #54), Pixel Studio (#44, #88, #89), materiały — powtórzenie map na każdej bryle
+  (#233), klucz MatKit z jakością tekstur (#232), grzmot przez mikser (#210), obrys miasta bez samoprzecięć (#100).
+- **Narzędzia**: doktor modeli — `--update` nie zapisuje nieudanego przebiegu, ✗ dla nieudanej budowy, wzorzec z polem
+  `where`, NaN poza kontrolami, trójkąty instancji (wzorzec StreetKit i innych z instancjami odświeżony), normalne w `facing`, `console.error`
+  w `--scene`, złomowisko ładowane osobno (#151–#161); kontrola jakości — `api/internal-error`, start przeglądarki
+  w `try` (#148, #149); kitcheck — sprzątanie, jeden przebieg, FAIL z opisem (#203–#205); `city-osm` — nieaktualny
+  budynek w błędach, akcja kończy się błędem (#206, #207).
+
 ## Program 0.171.6 · wygląd 1.8.12 — 2026-12-11 (poprawki: zapis gry, pogoda, zniszczenia, tory, zasoby)
 
 - **Zapis gry**: wymuszenia pogody (`force()`) zapisane i odtwarzane przy wczytaniu w swoich chwilach (`weather.save()`

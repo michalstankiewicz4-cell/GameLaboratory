@@ -6,7 +6,9 @@ export const script = {
   desc: 'A part turns about its own axis by the value of a channel (an angle), within its limits.',
   descPl: 'Część obraca się wokół swojej osi o wartość kanału (kąt), w swoich granicach.',
   create(ctx, cfg) {
-    const part = ctx.part(cfg.part), axis = cfg.axis || 'x', sign = cfg.sign ?? 1, lo = cfg.min ?? -Infinity, hi = cfg.max ?? Infinity;
+    if (cfg.axis != null && !['x', 'y', 'z'].includes(cfg.axis)) throw new Error(`script ${cfg.id || this.id}: axis must be 'x', 'y' or 'z' (got "${cfg.axis}")`);
+    if (typeof cfg.channel !== 'string' || !cfg.channel) throw new Error(`script ${cfg.id || this.id}: channel — the name of a channel`);
+    const part = ctx.part(cfg.part), axis = cfg.axis ?? 'x', sign = cfg.sign ?? 1, lo = cfg.min ?? -Infinity, hi = cfg.max ?? Infinity;
     let v = 0;
     return {
       targets: [cfg.part],

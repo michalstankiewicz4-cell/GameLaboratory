@@ -2,7 +2,7 @@
 // poprzedniego kroku (to, co w międzyczasie zmienił główny wątek — prędkość od trąby, odbicie od muru — dodaje się do
 // wyniku), potem aktywne bryły idą na następny krok. Wynik wraca w następnej klatce.
 //   createPhysicsLink(envUrl, C) → link | null   envUrl: moduł środowiska wątku (export ground(x, z), wind(stan, x, y, z, out))
-//   link: { ready, failed, busy, stale, res, del: [], apply(R), send(dt), usable }   C: bodies, env
+//   link: { ready, failed, busy, stale, res, del: [], apply(R), send(dt), close(), usable }   C: bodies, env
 const STRIDE = 16;
 
 export function createPhysicsLink(envUrl, C) {
@@ -44,6 +44,8 @@ export function createPhysicsLink(envUrl, C) {
     P.w.postMessage({ dt, wind: C.env.windState || null, windGain: C.env.windGain || 1, add: P.add, del: P.del, ids, s: sArr }, [ids.buffer, sArr.buffer]);
     P.add = []; P.del = []; P.busy = true;
   };
+  // koniec świata: wątek zakończony (z jego mapą brył), link już nieużywalny
+  P.close = () => { try { P.w.terminate(); } catch { /* już zamknięty */ } P.failed = true; P.list = []; P.res = null; };
   Object.defineProperty(P, 'usable', { get: () => P.ready && !P.failed });
   return P;
 }

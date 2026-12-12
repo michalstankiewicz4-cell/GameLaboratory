@@ -111,8 +111,10 @@ export function createPanels(store, actions) {
         ...(knownL.has(curL) ? [] : [el('option', { value: curL, textContent: t('env.seaMissing', { name: curL }) })]));
       $('light').value = curL;
       const names = Object.keys(readProfiles());
-      $('look').replaceChildren(el('option', { value: '', textContent: t('env.plain') }), ...names.map((n) => el('option', { value: n, textContent: n })));
-      $('look').value = names.includes(S.env.look) ? S.env.look : '';
+      // brakujący profil (usunięty w laboratorium filtrów): zostaje na liście z oznaczeniem, jak brakujące morze i światło
+      const lookMiss = S.env.look && !names.includes(S.env.look) ? [el('option', { value: S.env.look, textContent: t('env.seaMissing', { name: S.env.look }) })] : [];
+      $('look').replaceChildren(el('option', { value: '', textContent: t('env.plain') }), ...names.map((n) => el('option', { value: n, textContent: n })), ...lookMiss);
+      $('look').value = S.env.look || '';
       // UI gry: zasoby z laboratorium UI gry (nakładka w ▶ Graj)
       const uis = listAssets('ui'), curUi = S.env.ui || '';
       $('uiAsset').replaceChildren(el('option', { value: '', textContent: t('env.uiNone') }), ...uis.map((n) => el('option', { value: n, textContent: n })),

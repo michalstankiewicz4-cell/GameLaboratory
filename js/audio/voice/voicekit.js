@@ -101,8 +101,9 @@ export function murmur(ctx, out, t, { rand = Math.random, noise = noiseOf(ctx), 
 }
 
 // tekst → sylaby: [{ c: spółgłoski przed, v: samogłoska, end: koniec wyrazu, q: pytanie, stop: koniec zdania }]
+export const MAX_TEXT = 2000;   // znaków jednej wypowiedzi (każda sylaba to kilka węzłów audio naraz)
 function syllablesOf(text) {
-  const out = [], s = String(text).toLowerCase();
+  const out = [], s = String(text).slice(0, MAX_TEXT).toLowerCase();
   let cons = '';
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];

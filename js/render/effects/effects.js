@@ -114,14 +114,15 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
         case 'smoke': fx.smokes.push({ at: v(o.at), dir: o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 1, 0), age: 0, frames: o.frames || S.smoke.frames }); return true;
         case 'sparks': fx.damage.sparks(v(o.at), o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 1, 0), count(o.n, S.sparks.n)); return true;
         case 'smokeLand': { const p = (q, d) => (q ? (q.isVector3 ? q.toArray() : q) : d);
-          fx.landSmokes.push({ at: p(o.at, [0, 0, 0]), vel: p(o.vel, [0, 0, 0]), load: o.load ?? 0.5, age: 0, frames: o.frames || S.smokeLand.frames, acc: 0 }); return true; }
+          const load = Number.isFinite(+o.load) && o.load !== null ? Math.max(0, Math.min(1, +o.load)) : 0.5;   // obciążenie 0–1 (Infinity: emisja bez końca)
+          fx.landSmokes.push({ at: p(o.at, [0, 0, 0]), vel: p(o.vel, [0, 0, 0]), load, age: 0, frames: o.frames || S.smokeLand.frames, acc: 0 }); return true; }
         case 'sparksLand': { const p = (q, d) => (q ? (q.isVector3 ? q.toArray() : q) : d), at = p(o.at, [0, 0, 0]), vel = p(o.vel, [0, 0, 0]);
           for (let j = 0, n = count(o.n, S.sparksLand.n); j < n; j++) fx.land.sparks(at, vel, o.ground ?? -Infinity); return true; }
         case 'explosion': fx.damage.blast(v(o.at), o.radius != null ? o.radius / scale : S.explosion.radius); return true;
         case 'scorch': case 'ember': {   // znak na powierzchni: kotwica w `at`, +z wzdłuż `dir` (normalna powierzchni)
           const a = new THREE.Object3D(); a.position.copy(v(o.at)); a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 0, 1)); root.add(a);
           fx.damage.mark(a, { on: true, ember: kind === 'ember', scorch: kind === 'scorch', size: o.size || S.scorch.size, damage: 1 });
-          fx.marks.push({ a, age: 0, frames: o.frames || S[kind].frames }); return true;
+          fx.marks.push({ a, kind, age: 0, frames: o.frames || S[kind].frames }); return true;
         }
         default: if (SWARM_KINDS[kind]) return fx.swarm.play(kind, o, v); throw new Error(`unknown effect "${kind}" (${Object.keys(FX_KINDS).join(', ')})`);
       }
@@ -154,7 +155,7 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
       try { H.render(renderer, sc, camera, lenses, null, draw); } finally { H.holes.forEach((h, i) => h.pos.copy(keep[i])); H.cfg.size = size; }
     },
     set(kind, values) { Object.assign(S[kind], values); make(); },
-    counts: () => ({ shot: fx.shot.list.length, orb: fx.orb.list.length, debris: fx.debris.count, bolt: fx.bolt.bolts.length, zap: fx.zap.list.length, bubble: fx.bubble.list.length, hole: fx.hole.holes.length, ...fx.swarm.counts(), ...fx.land.counts, smoke: fx.smokes.length, sparks: fx.damage.counts.sparks, explosion: fx.damage.counts.blasts, scorch: fx.marks.length, ember: fx.marks.length }),
+    counts: () => ({ shot: fx.shot.list.length, orb: fx.orb.list.length, debris: fx.debris.count, bolt: fx.bolt.bolts.length, zap: fx.zap.list.length, bubble: fx.bubble.list.length, hole: fx.hole.holes.length, ...fx.swarm.counts(), ...fx.land.counts, smoke: fx.smokes.length, sparks: fx.damage.counts.sparks, explosion: fx.damage.counts.blasts, scorch: fx.marks.filter((m) => m.kind === 'scorch').length, ember: fx.marks.filter((m) => m.kind === 'ember').length }),   // każdy rodzaj osobno
     clear() { make(); },
     dispose() { drop(); scene.remove(root); },
   };

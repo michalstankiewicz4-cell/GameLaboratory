@@ -8,6 +8,7 @@
 // wysokości) nie przechodzą na nowy materiał. Materiały wspólne dla wszystkich obiektów (generowanie map trwa).
 import { PRESETS, makeMaterial } from '../render/materials/matkit.js';
 import { metricUV } from '../render/materials/metric-uv.js';
+import { textureRes } from '../render/quality.js';
 import { getAsset, listAssets } from './assets.js';
 
 const isMatKit = (m) => !!(m && m.isMaterial && m.userData && m.userData.matDef);
@@ -41,7 +42,7 @@ export function materialDef(choice) {
 // (gdyby jeszcze była na modelu, renderer przygotuje ją od nowa przy następnym rysowaniu)
 const BASE = new Map(), SIDED = new Map(), CACHE_MAX = 32;
 function baseMaterial(def) {
-  const k = JSON.stringify(def);
+  const k = JSON.stringify(def) + '|' + textureRes(512);   // rozdzielczość map z poziomu jakości tekstur (zmiana jakości — nowy materiał)
   if (BASE.has(k)) { const m = BASE.get(k); BASE.delete(k); BASE.set(k, m); return m; }   // ostatnio użyty na koniec kolejki
   BASE.set(k, makeMaterial(def, { res: 512 }).material);
   while (BASE.size > CACHE_MAX) {
@@ -57,7 +58,7 @@ function baseMaterial(def) {
 function slotMaterial(def, old) {
   const base = baseMaterial(def);
   if (old.side === base.side) return base;
-  const k = JSON.stringify(def) + '|' + old.side;
+  const k = JSON.stringify(def) + '|' + textureRes(512) + '|' + old.side;
   if (!SIDED.has(k)) { const m = base.clone(); m.side = old.side; SIDED.set(k, m); }   // clone: te same tekstury
   return SIDED.get(k);
 }

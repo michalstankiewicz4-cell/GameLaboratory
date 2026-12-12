@@ -29,7 +29,7 @@ export function halfExtents(info, s = [1, 1, 1]) {
   const c = info.collider;
   let h;
   if (c.type === 'ring') h = [c.rOut, c.h / 2, c.rOut];
-  else if (c.type === 'cyl' || c.type === 'cup') h = [c.r, c.h / 2, c.r];
+  else if (c.type === 'cyl' || c.type === 'cup') h = [c.handles ? Math.max(c.r, c.handles.x) : c.r, c.h / 2, c.r];   // uchwyty (garnek) wystają wzdłuż x — walec eliptyczny je obejmuje
   else if (c.type === 'box') h = c.size.map((x) => x / 2);
   else { const p = c.hulls[0]; h = [0, 0, 0]; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) h[k] = Math.max(h[k], Math.abs(p[i + k])); }
   return [h[0] * s[0], h[1] * s[1], h[2] * s[2]];

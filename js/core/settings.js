@@ -118,7 +118,11 @@ export function createSettings(key = 'gamelab.settings.v1') {
   st.update = (fn) => { const draft = clone(st.data); fn(draft); st.data = sanitize(custom(draft)); save(); };
   st.set = (data) => { st.data = sanitize(custom(clone(data))); save(); };
   // reset(): wszystko; reset('gfx' | 'mouse' | 'keys' | 'audio'): jedna część
-  st.reset = (part) => st.update((d) => { if (part && DEFAULTS[part]) d[part] = clone(DEFAULTS[part]); else Object.assign(d, clone(DEFAULTS)); });
+  // (nieznana część — błąd bez zmiany: literówka nie kasuje wszystkich ustawień)
+  st.reset = (part) => {
+    if (part != null && !Object.hasOwn(DEFAULTS, part)) throw new Error(`settings.reset: unknown part "${part}" (${Object.keys(DEFAULTS).join(', ')} or nothing for all)`);
+    st.update((d) => { if (part != null) d[part] = clone(DEFAULTS[part]); else Object.assign(d, clone(DEFAULTS)); });
+  };
   st.onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };
   return st;
 }

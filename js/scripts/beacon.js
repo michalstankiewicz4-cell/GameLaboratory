@@ -7,6 +7,7 @@ export const script = {
   descPl: 'Migające światło ostrzegawcze, gdy któryś z jego kanałów jest włączony (praca, cofanie).',
   create(ctx, cfg) {
     const m = ctx.materials[cfg.material], T = cfg.period ?? 0.7;
+    if (!(Number.isFinite(T) && T > 0)) throw new Error(`script beacon: period must be a number of seconds > 0 (got ${cfg.period})`);
     let t = 0, on = false;
     return {
       targets: [],

@@ -6,7 +6,7 @@
   'win.props': 'Properties',
   'win.doctor': 'Scene doctor',
   'bar.doctor': 'Examine', 'bar.doctor.tip': 'The scene doctor: what is wrong in the scene (environment, ground, overlaps, assets, behaviours, cost)',
-  'doc.check': 'Examine the scene', 'doc.clean': 'No problems found.',
+  'doc.check': 'Examine the scene', 'doc.clean': 'No problems found.', 'doc.cleanPart': 'No problems found in what was checked.', 'doc.skipped': 'not checked: {what}', 'doc.skip.box': 'outlines', 'doc.skip.cost': 'cost',
   'doc.sum': '{e} error(s), {w} warning(s), {i} note(s)', 'doc.cost': '{tris}k / {bt}k triangles, {draws} / {bd} draw calls',
   'doc.error': 'Error', 'doc.warn': 'Warning', 'doc.info': 'Note', 'doc.fix': 'Fix', 'doc.fixed': 'Fixed (Undo takes it back).',
   'doc.select': 'Click to select the object',

@@ -3,8 +3,9 @@
 // Units: metres, seconds. rain(u) returns the mesh; set u.uRain (0..1), u.uWindR (m/s, x/z), u.uTimeR every frame.
 // lightning(scene, opt) adds strikes: a jagged bolt with branches from the cloud base to the sea, a few flickers long,
 // lighting the clouds (SkyKit uSkyBolt), the scene (one directional light kept from the start) and the sea; thunder
-// follows after distance / 343 m/s (procedural, Web Audio, only when sound is switched on).
+// follows after distance / 343 m/s (procedural, Web Audio through the engine mixer's ambience bus, only when sound is switched on).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { mixer } from '../../audio/mixer.js';   // grzmot przez wspólny mikser: szyna otoczenia, głośności gracza
 
 export function rainUniforms() {
   return {
@@ -91,12 +92,12 @@ export function lightning(scene, opt = {}) {
   function thunder(delay, dist) {
     if (!S.sound) return;
     try {
-      audio = audio || new AudioContext();
+      audio = mixer().ctx;
       const len = 4 + Math.min(4, dist / 1500), sr = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(len * sr), sr), d = buf.getChannelData(0);
       let b = 0; for (let i = 0; i < d.length; i++) { b = b * 0.985 + (Math.random() * 2 - 1) * 0.015; const t = i / sr; d[i] = b * 9 * (Math.exp(-t * 0.9) * (0.6 + 0.4 * Math.sin(t * 7 + Math.sin(t * 2.3) * 3))); }
       const src = audio.createBufferSource(), lp = audio.createBiquadFilter(), gn = audio.createGain();
       src.buffer = buf; lp.type = 'lowpass'; lp.frequency.value = 900 - Math.min(700, dist / 10); gn.gain.value = Math.min(1, 2500 / dist) * 0.8;
-      src.connect(lp).connect(gn).connect(audio.destination); src.start(audio.currentTime + delay);
+      src.connect(lp).connect(gn).connect(mixer().bus('ambience')); src.start(audio.currentTime + delay);
     } catch { /* no audio */ }
   }
   function strikeNow(camera, rnd = Math.random) {
@@ -130,6 +131,6 @@ export function lightning(scene, opt = {}) {
     return { I: I * (0.5 + 0.5 * near), dir: strike ? strike.dir : null, at: strike ? strike.at : null };
   }
   // call from a click (browsers start audio only after a user gesture)
-  const unlock = () => { try { audio = audio || new AudioContext(); audio.resume(); } catch { /* no audio */ } };
+  const unlock = () => { try { mixer().unlock(); } catch { /* no audio */ } };
   return { S, update, strikeNow, unlock, light };
 }

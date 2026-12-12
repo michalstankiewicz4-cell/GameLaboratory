@@ -222,6 +222,7 @@ function othersGrid(S, others) {
   return G;
 }
 const hash = (i, j, k) => (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791)) >>> 0;
+const BUCKETS = new Int32Array(27);
 function collideOthers(S, G) {
   const { X, N } = S, { P, start, ent, D, inv, bb, size } = G, m = size - 1, D2 = D * D;
   let hit = false;
@@ -229,9 +230,12 @@ function collideOthers(S, G) {
     const p = i * 3, x = X[p], y = X[p + 1], z = X[p + 2];
     if (x < bb[0] - D || x > bb[3] + D || y < bb[1] - D || y > bb[4] + D || z < bb[2] - D || z > bb[5] + D) continue;
     const ix = Math.floor(x * inv), iy = Math.floor(y * inv), iz = Math.floor(z * inv);
-    let dx = 0, dy = 0, dz = 0;
+    let dx = 0, dy = 0, dz = 0, nb = 0;
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
       const h = hash(ix + a, iy + b, iz + c) & m;
+      // dwie sąsiednie komórki w tym samym kubełku — przegląd raz (inaczej ta sama cząstka odpycha podwójnie)
+      let seen = false; for (let u = 0; u < nb; u++) if (BUCKETS[u] === h) { seen = true; break; }
+      if (seen) continue; BUCKETS[nb++] = h;
       for (let e = start[h], E = start[h + 1]; e < E; e++) {
         const q = ent[e] * 3, ux = x - P[q], uy = y - P[q + 1], uz = z - P[q + 2], d2 = ux * ux + uy * uy + uz * uz;
         if (d2 >= D2 || d2 < 1e-12) continue;

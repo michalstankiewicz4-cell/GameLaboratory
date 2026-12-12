@@ -41,6 +41,9 @@ export function checkScene(scene, ctx) {
   const ground = ctx.probe && surf !== 'space' && surf !== 'underground' ? (x, z) => ctx.probe.groundAt(x, z) : null;
   const water = surf === 'underground' ? () => false : ctx.probe ? (x, z, d = 0.5) => ctx.probe.isWater(x, z, d) : () => surf === 'sea';
   const boxes = new Map();
+  // bez dostawcy pomiaru (ctx.boxOf / ctx.costOf) — zakres jawnie w „skipped”, pusta lista nie znaczy pełnego przeglądu
+  if (!ctx.boxOf && S.objects.length) skipped.add('box');
+  if (!ctx.costOf && S.objects.length) skipped.add('cost');
   for (const o of S.objects) { const b = ctx.boxOf ? ctx.boxOf(o) : null; if (b) boxes.set(o.id, b); else if (ctx.boxOf) skipped.add('box'); }
   // luźne bryły (ctx.settles): podparcie — obrys innego obiektu pod spodem (wierzch najwyżej GROUND_TOL niżej, zachodzą w poziomie)
   const loose = (bid) => !!(bid && ctx.settles && ctx.settles(bid));
@@ -140,6 +143,7 @@ export function checkScene(scene, ctx) {
     if (bid === 'orbit') {
       const ar = o.orbit && o.orbit.around;
       if (ar && !S.objects.some((q) => q.id === ar)) add('error', 'orbit', o, `The orbit is around an object that is not in the scene ("${ar}")`, { cmd: 'set', id: o.id, orbit: { around: '' } });
+      else if (ar && ar === o.id) add('error', 'orbit', o, 'The orbit is around the object itself — it stays still; pick another object or leave it empty (the heaviest one nearby)', { cmd: 'set', id: o.id, orbit: { around: '' } });
       else if (!ar && !S.objects.some((q) => q !== o && ctx.bodyRank(q.prefab) > Math.max(-1, ctx.bodyRank(o.prefab))))
         add('warn', 'orbit', o, `Nothing heavier to orbit: ${p.label} will stand still`);
     }
@@ -192,7 +196,7 @@ export function checkScene(scene, ctx) {
     if (cost.tris > B.tris) add('warn', 'cost', null, `${Math.round(cost.tris / 1000)}k triangles, the budget is ${Math.round(B.tris / 1000)}k (the heaviest: ${top})`);
     if (cost.draws > B.draws) add('warn', 'cost', null, `${cost.draws} draw calls, the budget is ${B.draws} (the heaviest: ${top})`);
   }
-  if (skipped.has('box')) add('info', 'not-built', null, 'Some models are not built yet (kits still loading): their outlines and cost are left out');
+  if (skipped.has('box') && ctx.boxOf) add('info', 'not-built', null, 'Some models are not built yet (kits still loading): their outlines and cost are left out');
 
   /* ---- reguły gry ---- */
   const sigOf = (o) => { if (!ctx.signals || !ctx.behaviorOf) return null; const b = ctx.behaviorOf(o, surf); return b ? ctx.signals(b) : []; };

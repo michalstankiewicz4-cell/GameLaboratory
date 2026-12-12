@@ -45,8 +45,9 @@ export function build(lod = 0, variant = 0) {
 
 const [tx, tz] = INGOT.top, [bx, bz] = INGOT.bottom, hh = INGOT.h / 2;
 export const info = {
-  id: 'ingot', name: 'Sztabka', version: '1.0.1', variants: VARIANTS.length,
+  id: 'ingot', name: 'Sztabka', version: '1.0.2', variants: VARIANTS.length,
   mass: INGOT.volume * 2700, material: 'metal (wg wariantu)',
+  variantMass: VARIANTS.map((v) => INGOT.volume * v.density),   // masa każdego wariantu (mass — wariant 0)
   crush: { x: 400, y: 400, z: 400 }, minScale: { x: 1, y: 1, z: 1 },
   collider: { type: 'hulls', hulls: [[-bx / 2, -hh, -bz / 2, bx / 2, -hh, -bz / 2, bx / 2, -hh, bz / 2, -bx / 2, -hh, bz / 2, -tx / 2, hh, -tz / 2, tx / 2, hh, -tz / 2, tx / 2, hh, tz / 2, -tx / 2, hh, tz / 2]] },
 };

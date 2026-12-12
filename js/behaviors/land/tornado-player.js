@@ -167,20 +167,23 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
     return p;
   }
 
-  // zapis gry: ruch i wielkość trąby, przedmioty w wirze (indeksy świata przedmiotów — ctx), zjedzone drzewa; odłamki
+  // zapis gry: ruch i wielkość trąby, przedmioty w wirze i zjadane (indeksy świata przedmiotów — ctx), zjedzone drzewa; odłamki
   // w wirze zostają w zapisie świata zniszczeń (po wczytaniu spadają)
   function save(ctx) {
     const r6 = (v) => Math.round(v * 1e6) / 1e6;
     return { x: r6(P.x), z: r6(P.z), vx: r6(P.vx), vz: r6(P.vz), V: r6(P.V), eaten: P.eaten, eatenMass: r6(P.eatenMass), thrown: P.thrown, time: r6(P.time),
       held: P.held.filter((t) => t.src === 'item').map((t) => (ctx && ctx.indexOf ? ctx.indexOf(t.ref) : -1)).filter((i) => i >= 0),
+      // zjadane w chwili zapisu: po wczytaniu zjadanie zaczyna się od nowa z miejsca, w którym są (i tak znikną)
+      eating: P.eating.filter((t) => t.src === 'item').map((t) => (ctx && ctx.indexOf ? ctx.indexOf(t.ref) : -1)).filter((i) => i >= 0),
       trees: trees.map((tr, i) => (tr.eaten ? i : -1)).filter((i) => i >= 0) };
   }
   function load(d, ctx) {
     if (!d) return;
     for (const k of ['x', 'z', 'vx', 'vz', 'V', 'eatenMass', 'time']) if (Number.isFinite(+d[k])) P[k] = +d[k];
     P.eaten = +d.eaten || 0; P.thrown = +d.thrown || 0; P.R = radiusOf(P.V);
-    for (const i of d.trees || []) { const tr = trees[i]; if (tr) { tr.alive = false; tr.eaten = true; tr.root.visible = false; } }
-    for (const i of d.held || []) { const it = ctx && ctx.item ? ctx.item(i) : null; if (it && !it.removed && P.held.length < cap()) startLift(itemOf(it)); }
+    for (const i of Array.isArray(d.trees) ? d.trees : []) { const tr = trees[i]; if (tr) { tr.alive = false; tr.eaten = true; tr.root.visible = false; } }
+    for (const i of Array.isArray(d.held) ? d.held : []) { const it = ctx && ctx.item ? ctx.item(i) : null; if (it && !it.removed && P.held.length < cap()) startLift(itemOf(it)); }
+    for (const i of Array.isArray(d.eating) ? d.eating : []) { const it = ctx && ctx.item ? ctx.item(i) : null; if (it && !it.removed && !it.held) startEat(itemOf(it)); }
   }
   // koniec gry (Stop): przedmioty puszczone, drzewa widoczne (miejsce obiektów ustawia scena), trąba znów z pogody
   function reset() {

@@ -64,11 +64,21 @@ function polyline(pts) {   // pts: [[x, z]...] → punkty co 0,5 m
 }
 function arc(cx, cz, r, a0, a1, n = 24) { const o = []; for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; o.push([cx + r * Math.sin(a), cz + r * Math.cos(a)]); } return o; }
 
+const PHASES = ['wait', 'enter', 'reverse', 'gate', 'tip', 'settle', 'push', 'back', 'lower', 'close', 'leave', 'done'];
 function createDriver(t, wheelbase) {
   let path = null, rev = false, idx = 0, vmax = 0, done = true;
   const s = () => t.drive.state;
   return {
     go(p, reverse, speed) { path = polyline(p); rev = reverse; idx = 0; vmax = speed; done = false; },
+    // zapis gry: tor i postęp po nim (wznowienie dokładnie tam, gdzie był, bez nowego toru z innego miejsca)
+    save: () => ({ path: path ? path.map(([x, z]) => [Math.round(x * 1e3) / 1e3, Math.round(z * 1e3) / 1e3]) : null, rev, idx, vmax, done }),
+    load(d) {
+      const ok = d && (d.path === null || (Array.isArray(d.path) && d.path.length >= 2 && d.path.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite))));
+      if (!ok) return false;
+      path = d.path; rev = !!d.rev; vmax = Number.isFinite(d.vmax) ? d.vmax : 0; done = d.done !== false || !path;
+      idx = path && Number.isInteger(d.idx) ? clamp(d.idx, 0, path.length - 1) : 0;
+      return true;
+    },
     get done() { return done; },
     get left() { return path ? (path.length - 1 - idx) * 0.5 : 0; },
     control() {
@@ -156,8 +166,11 @@ export const dumpsiteBehavior = {
       step(dt) { step(dt); },
       hud: () => ({ speed: Q[cur].t.drive.state.u * 3.6, unit: 'km/h', throttle: 0, load: Q[cur].t.payload }),
       signals: () => ({ busy: !finished, finished }),
-      save: () => ({ cur, finished, q: Q.map((x) => ({ t: x.t.save(), phase: x.phase, timer: x.timer })) }),
-      load(d) { cur = clamp(+d.cur || 0, 0, Q.length - 1); finished = !!d.finished; (d.q || []).forEach((x, i) => { const q = Q[i]; if (!q || !x) return; q.t.load(x.t); q.phase = x.phase === 'done' ? 'done' : 'wait'; q.timer = 0; }); },
+      save: () => ({ cur, finished, q: Q.map((x) => ({ t: x.t.save(), phase: x.phase, timer: x.timer, d: x.d.save() })) }),
+      load(d) { cur = clamp(+d.cur || 0, 0, Q.length - 1); finished = !!d.finished; (Array.isArray(d.q) ? d.q : []).forEach((x, i) => { const q = Q[i]; if (!q || !x) return; q.t.load(x.t);
+        // etap i licznik wracają; etapy jazdy (enter, reverse, leave) — tylko z zapisanym torem kierowcy (dawny zapis bez niego: od początku)
+        const ph = PHASES.includes(x.phase) ? x.phase : 'wait', drives = ph === 'enter' || ph === 'reverse' || ph === 'leave';
+        q.phase = drives && !q.d.load(x.d) ? 'wait' : ph; q.timer = q.phase === ph && Number.isFinite(x.timer) && x.timer >= 0 ? x.timer : 0; }); },
       reset() { for (const x of Q) x.t.dispose(); },
     };
   },

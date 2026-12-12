@@ -87,7 +87,7 @@ export class InductionFurnace {
       this.melt.volume -= rate;
       const S = this.v.set(...this.L.spout).applyMatrix4(this.group.matrixWorld).clone();
       const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(this.group.matrixWorld));
-      while (this.pourAcc >= flow.dV) { this.pourAcc -= flow.dV; flow.emit(S, dir.clone().multiplyScalar(0.7), mix); }
+      while (this.pourAcc >= flow.dV) { this.pourAcc -= flow.dV; if (!flow.emit(S, dir.clone().multiplyScalar(0.7), mix)) flow.wasted += flow.dV; }   // pełny strumień — porcja rozlana (bilans metalu)
     }
   }
 }

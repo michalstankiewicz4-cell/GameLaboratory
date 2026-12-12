@@ -46,7 +46,12 @@ export function createRailFx(parent, train, cfg) {
       land.step(dt);
     },
     get counts() { return land.counts; },
-    clear() { land.clear(); smokeAcc = 0; },
+    // od nowa: cząstki, zaległy dym i iskry zestawów kołowych, zapamiętana fizyka (do następnego listen nic nie wyrzuca)
+    clear() {
+      land.clear(); smokeAcc = 0; load = 0;
+      if (last) for (const veh of last.vehicles) for (const ws of veh.ws) { ws.sparkAcc = 0; ws.sparkP = 0; }
+      last = null;
+    },
     dispose() { land.dispose(); },
   };
 }

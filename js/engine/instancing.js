@@ -32,6 +32,9 @@ export function createInstancing(scene) {
     const list = members.get(group); if (!list) return;
     for (const x of list) x.m.visible = true;
     members.delete(group);
+    // kubełki, których nikt już nie używa — zdjęte i zwolnione (bez tego zostają do końca świata)
+    const used = new Set(); for (const l of members.values()) for (const x of l) used.add(x.key);
+    for (const x of list) { const b = buckets.get(x.key); if (b && !used.has(x.key)) { holder.remove(b.im); b.im.dispose(); buckets.delete(x.key); } }
   }
   // instancje jednej pary; pojemność rośnie skokami (nowe InstancedMesh, stare zwolnione — geometria i materiał są wspólne)
   function bucket(x, need) {

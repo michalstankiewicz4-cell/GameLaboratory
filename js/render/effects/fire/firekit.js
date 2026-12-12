@@ -241,7 +241,7 @@ export function createFire(scene, opts = {}) {
     },
     set(o) { Object.assign(O, o); flameMat.uniforms.uGlow.value = O.glow; smokeMat.uniforms.uSmokeK.value = O.smokeScale; },
     counts() { const live = (P, life) => { let n = 0; for (let i = 0; i < P.n; i++) if (time - P.born[i] < life) n++; return n; }; return { sources: sources.size, flames: live(F, 3), smoke: live(S, 12), embers: live(E, 4) }; },
-    clear() { sources.clear(); for (const P of [F, S, E]) { P.born.fill(-1e9); P.dirty = true; flush(P); } },
+    clear() { sources.clear(); for (const P of [F, S, E]) { P.born.fill(-1e9); P.dirty = true; flush(P); } lights.forEach((l) => { l.intensity = 0; }); },   // światła gasną od razu, nie przy następnym update()
     dispose() { for (const m of [flames, smoke, embers]) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } lights.forEach((l) => scene.remove(l)); sources.clear(); },
     objects: { flames, smoke, embers, lights },
   };

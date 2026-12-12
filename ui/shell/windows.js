@@ -37,7 +37,7 @@
 "use strict";
 const MENU_H = 32, TOP = MENU_H + 52, KEY = "gamelab.windows:" + location.pathname.replace(/^.*\/(labs|tools)\//, "$1/");
 const lang = () => (window.LabMenu && window.LabMenu.LANG) || "en";
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
+const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };   // tylko obiekt (5, "tekst", true — od nowa)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked: lasts this visit */ } };
 const state = load(), wins = [];
 // the switch Windows | Panels is gone (2026-11-30): windows it left floating go back into the panels once
@@ -155,7 +155,9 @@ function setDocked(w, on, quiet) {
     d.insertBefore(w.el, after ? after.el : null);
     ["left", "right", "top", "maxHeight", "zIndex"].forEach((k) => { w.el.style[k] = ""; });
   } else {
-    w.home.parent.insertBefore(w.el, w.home.next && w.home.next.parentNode === w.home.parent ? w.home.next : null);
+    // z powrotem w kolejności strony: przed pierwszym dalszym oknem, które też tam stoi (zapamiętany sąsiad bywa już w panelu)
+    const nextWin = wins.slice(wins.indexOf(w) + 1).find((x) => x.el.parentNode === w.home.parent);
+    w.home.parent.insertBefore(w.el, nextWin ? nextWin.el : w.home.next && w.home.next.parentNode === w.home.parent ? w.home.next : null);
     const s = state[w.id] || {};
     if (s.x != null) place(w, s.x, s.y); else { w.fresh = w.side; requestAnimationFrame(stack); }
     if (w.open) { front(w); requestAnimationFrame(() => clamp(w)); }

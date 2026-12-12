@@ -118,7 +118,11 @@ export function createMachine(id, root, { W, kit, scene, mod }) {
         big: castSave(big), small: castSave(small) }),
       load(d) {
         const F = d.flow || {}; put(flow, { wasted: F.wasted, held: F.held }); setDiverter(!!F.small);
-        flow.n = Math.min(F.n | 0, flow.al.length); for (const k of ['p', 'v', 'al', 'dens']) if (Array.isArray(F[k])) flow[k].set(F[k].slice(0, flow[k].length));
+        // krople: liczba 0…MAX i pełne tablice liczb skończonych dla każdej — inaczej rynna pusta (zły zapis nie trafia do rysowania)
+        const n = Number.isInteger(F.n) ? Math.max(0, Math.min(F.n, flow.al.length)) : 0, len = { p: 3 * n, v: 3 * n, al: n, dens: n };
+        const okA = ['p', 'v', 'al', 'dens'].every((k) => Array.isArray(F[k]) && F[k].length >= len[k] && F[k].slice(0, len[k]).every(Number.isFinite));
+        flow.n = okA ? n : 0; if (okA) for (const k of ['p', 'v', 'al', 'dens']) flow[k].set(F[k].slice(0, len[k]));
+        if (!(Number.isFinite(flow.wasted) && flow.wasted >= 0)) flow.wasted = 0;
         castLoad(big, d.big); castLoad(small, d.small);
       },
       dispose() { unFlow(); big.dispose(); small.dispose(); flow.dispose(); },
@@ -136,7 +140,11 @@ const CRUSHER_KEYS = ['state', 't', 'stall', 'crushed', 'u', 'doorY', 'opened'];
 const castSave = (c) => ({ ...pick(c, ['made', 'shift', 'anim']), molds: c.molds.map((m) => ({ ...pick(m, ['vol', 'mass', 'alMass', 'temp']), x: m.mesh.position.x })) });
 function castLoad(c, d) {
   if (!d) return; put(c, { made: d.made, shift: d.shift, anim: d.anim });
-  (d.molds || []).forEach((s, i) => { const m = c.molds[i]; if (!m) return; put(m, { vol: s.vol, mass: s.mass, alMass: s.alMass, temp: s.temp }); if (Number.isFinite(s.x)) m.mesh.position.x = s.x; });
+  // forma: objętość 0…pojemność, masy ≥ 0, temperatura skończona — zła wartość pominięta
+  const nn = (x) => Number.isFinite(x) && x >= 0;
+  (Array.isArray(d.molds) ? d.molds : []).forEach((s, i) => { const m = c.molds[i]; if (!m || !s) return;
+    put(m, { vol: nn(s.vol) ? Math.min(s.vol, c.cap) : undefined, mass: nn(s.mass) ? s.mass : undefined, alMass: nn(s.alMass) ? s.alMass : undefined, temp: Number.isFinite(s.temp) ? s.temp : undefined });
+    if (Number.isFinite(s.x)) m.mesh.position.x = s.x; });
 }
 
 /** Piec indukcyjny wylewa do rynny linii odlewniczej. */

@@ -3,6 +3,7 @@
 // zasilanie, przechył, rozdzielacz) i wsadu (przedmioty JunkKit wpadają do leja, komory, pieca, tygla); piec indukcyjny
 // stoi razem z linią odlewniczą (jak w grze: linia 0,62 m przed piecem) — metal z tygla spływa rynną do form.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { disposeObject } from '../../render/dispose.js';
 import { createItems } from '../../behaviors/land/items.js';
 import { itemKit } from '../../behaviors/land/junk-items.js';
 import { createMachine, connect, MACHINE_IDS, CASTING_FROM_INDUCTION } from '../../behaviors/land/machines/machines.js';
@@ -40,7 +41,7 @@ export function createJunkWork(scene) {
 
   function clear() {
     machines.forEach((m) => m.dispose()); machines = [];
-    if (spawnRoot) { scene.remove(spawnRoot); spawnRoot = null; }
+    if (spawnRoot) { scene.remove(spawnRoot); disposeObject(spawnRoot, { materials: false }); spawnRoot = null; }   // geometrie dosypanych przedmiotów (materiały — wspólne JunkKit)
     if (extra) { scene.remove(extra); extra.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); extra = null; }
     W = null;
     $('workPanel').hidden = true;
@@ -82,7 +83,7 @@ export function createJunkWork(scene) {
     }
     $('workFeed').replaceChildren(...FEED[id].map(([label, kinds, n]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { feed(id, kinds, n); b.blur(); }; return b;
-    }), (() => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Clear the items'; b.onclick = () => { for (const it of [...W.list]) W.remove(it); b.blur(); }; return b; })());
+    }), (() => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Clear the items'; b.onclick = () => { for (const it of [...W.list]) { W.remove(it); if (it.spawned && it.mesh) disposeObject(it.mesh, { materials: false }); } b.blur(); }; return b; })());
     refresh();
   }
   function refresh() {

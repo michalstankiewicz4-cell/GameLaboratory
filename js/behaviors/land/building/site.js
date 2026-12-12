@@ -73,13 +73,14 @@ export function createSite({ group, slab, builder: B }) {
     const uOf = (p) => p.clone().dot(U), j = 0.005;
     const rects = on.map((q) => { const a = uOf(q.box.min), b = uOf(q.box.max); return [Math.min(a, b) - j, q.box.min.y - j, Math.max(a, b) + j, q.box.max.y + j]; });
     const u0 = Math.min(...rects.map((r) => r[0])), u1 = Math.max(...rects.map((r) => r[2])), v0 = Math.max(0, Math.min(...rects.map((r) => r[1]))), v1 = Math.max(...rects.map((r) => r[3]));
-    const sig = `${u0.toFixed(3)}:${u1.toFixed(3)}:${v1.toFixed(3)}:${on.length}`;
+    // podpis: wszystkie prostokąty podłoża (przełożone cegły o tej samej liczbie i obwiedni — nowa maska podparcia)
+    const sig = rects.map((r) => r.map((x) => x.toFixed(3)).join(',')).sort().join(';');
     const old = SURF.get(key); if (old && old.sig === sig) return old;
     const origin = U.clone().multiplyScalar(u0).add(new THREE.Vector3(0, v0, 0)).setComponent(N.x ? 0 : 2, c);   // róg lica: u0, v0 na płaszczyźnie
     const f = BK.createFinish({ origin, U, V, N, W: u1 - u0, H: v1 - v0, rects: rects.map((r) => [r[0] - u0, r[1] - v0, r[2] - u0, r[3] - v0]) });
-    if (old) {   // ściana urosła: przepisz tynk i farbę ze starego lica (po położeniu w świecie)
+    if (old) {   // ściana zmieniła się: przepisz tynk i farbę ze starego lica (po położeniu w świecie), tylko tam, gdzie jest podłoże
       const o = old.f, F = f.fields, O = o.fields, du = old.u0 - u0, dv = old.v0 - v0;
-      for (let jj = 0; jj < f.nv; jj++) for (let ii = 0; ii < f.nu; ii++) { const ui = Math.round(ii - du / 0.005), vj = Math.round(jj - dv / 0.005); if (ui < 0 || vj < 0 || ui >= o.nu || vj >= o.nv) continue; const k = jj * f.nu + ii, ko = vj * o.nu + ui; for (const a of ['t', 'rh', 'w', 'age', 'c', 'pr', 'pg', 'pb', 'pw']) F[a][k] = O[a][ko]; }
+      for (let jj = 0; jj < f.nv; jj++) for (let ii = 0; ii < f.nu; ii++) { const ui = Math.round(ii - du / 0.005), vj = Math.round(jj - dv / 0.005); if (ui < 0 || vj < 0 || ui >= o.nu || vj >= o.nv) continue; const k = jj * f.nu + ii, ko = vj * o.nu + ui; if (!F.back[k]) continue; for (const a of ['t', 'rh', 'w', 'age', 'c', 'pr', 'pg', 'pb', 'pw']) F[a][k] = O[a][ko]; }
       group.remove(o.mesh); o.dispose(); f.refresh(); if (o.wet) f.wake();
     }
     group.add(f.mesh);

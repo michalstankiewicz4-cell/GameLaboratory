@@ -52,6 +52,8 @@ export const Beams = {
       let dx = bx - ax, dy = by - ay, dz = bz - az;
       let vx = (ax + bx) / 2 - (cam ? cam.x : 0), vy = (ay + by) / 2 - (cam ? cam.y : 0), vz = (az + bz) / 2 - (cam ? cam.z : 100);
       let sx = dy * vz - dz * vy, sy = dz * vx - dx * vz, sz = dx * vy - dy * vx;
+      // wiązka wzdłuż linii widoku: iloczyn bliski zera — szerokość wzdłuż dowolnej prostopadłej do wiązki
+      if (sx * sx + sy * sy + sz * sz < 1e-12 * (dx * dx + dy * dy + dz * dz) * (vx * vx + vy * vy + vz * vz + 1e-9)) { if (Math.abs(dy) < 0.9 * Math.hypot(dx, dy, dz)) { sx = -dz; sy = 0; sz = dx; } else { sx = 0; sy = dz; sz = -dy; } }
       const sl = Math.hypot(sx, sy, sz) || 1;
       const w = cfg.width * (0.85 + 0.15 * Math.sin(t + i * 1.7)) / 2; // a slight shimmer
       sx = (sx / sl) * w; sy = (sy / sl) * w; sz = (sz / sl) * w;

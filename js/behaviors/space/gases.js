@@ -102,17 +102,18 @@ export class Gases {
 
   remove(i) {
     const j = --this.count;
-    if (i === j) return;
+    if (i === j) { this.pulled[j] = 0; return; }
     this.pos.copyWithin(i * 3, j * 3, j * 3 + 3);
     this.vel.copyWithin(i * 3, j * 3, j * 3 + 3);
     this.col.copyWithin(i * 3, j * 3, j * 3 + 3);
     this.size[i] = this.size[j];
     this.seed[i] = this.seed[j];
     this.pulled[i] = this.pulled[j];
+    this.pulled[j] = 0;   // zwolnione miejsce bez zgody na przekroczenie prędkości (nowy gaz jej nie dziedziczy)
   }
 
   clear() {
-    this.count = 0;
+    this.count = 0; this.pulled.fill(0);
     this.draw();
   }
 

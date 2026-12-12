@@ -116,7 +116,9 @@ function doctor() {
     const row = el('div', { className: 'find sev' + x.sev }, el('span', { textContent: x.msg }));
     const b = el('div', { className: 'btns' });
     if (x.px && x.px.length) b.append(el('button', { type: 'button', textContent: 'Show', onclick: () => { doctorView = doctorView === x.px ? null : x.px; draw(); } }));
-    if (x.fix) b.append(el('button', { type: 'button', textContent: 'Fix', onclick: () => { frames = frames.map((fr) => x.fix(fr)); if (S.mode === 'draw') { pushUndo(); doc.frames = frames; } afterFrames(); } }));
+    if (x.fix) b.append(el('button', { type: 'button', textContent: 'Fix', onclick: () => {   // poprawka tej klatki, którą Doktor zbadał (inne klatki mają własne diagnozy)
+      if (S.mode === 'draw') pushUndo();
+      frames = frames.map((fr, i) => (i === shown ? x.fix(fr) : fr)); if (S.mode === 'draw') { doc.frames = frames; saveDoc(); } afterFrames(); } }));
     if (b.children.length) row.append(b);
     return row;
   }) : [el('div', { className: 'find ok', textContent: 'No problems found.' })]));
@@ -194,19 +196,24 @@ function checkText(t) {
   if (!Array.isArray(t.frames) || !t.frames.length || t.frames.length > TEXT_FRAMES) throw new Error(`frames must be a list of 1–${TEXT_FRAMES} frames`);
   t.frames.forEach((rows, i) => {
     if (!Array.isArray(rows) || rows.length !== t.h) throw new Error(`frame ${i + 1}: needs ${t.h} rows`);
-    rows.forEach((row, y) => { if (typeof row !== 'string' || [...row].length !== t.w) throw new Error(`frame ${i + 1}, row ${y + 1}: needs ${t.w} characters`); });
+    rows.forEach((row, y) => {
+      if (typeof row !== 'string' || [...row].length !== t.w) throw new Error(`frame ${i + 1}, row ${y + 1}: needs ${t.w} characters`);
+      // znak spoza palety to błąd (nie przezroczysty piksel — literówka po cichu gubiła rysunek)
+      const bad = [...row].find((ch) => ch !== '.' && !Object.hasOwn(t.palette, ch));
+      if (bad !== undefined) throw new Error(`frame ${i + 1}, row ${y + 1}: "${bad}" is not in the palette (or "." for empty)`);
+    });
   });
   return t;
 }
 function framesOf(t) {
   checkText(t);
-  return t.frames.map((rows) => { const f = new PixelImage(t.w, t.h); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.' && t.palette[ch]) f.set(x, y, [...hex(t.palette[ch]), 255]); })); return f; });
+  return t.frames.map((rows) => { const f = new PixelImage(t.w, t.h); rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.' && Object.hasOwn(t.palette, ch)) f.set(x, y, [...hex(t.palette[ch]), 255]); })); return f; });
 }
 function fromText(t) {
   const fr = framesOf(t);
   pushUndo();
   doc.frames = fr; for (const c of Object.values(t.palette)) if (!doc.palette.includes(c.toLowerCase())) doc.palette.push(c.toLowerCase());
-  S.w = t.w; S.h = t.h; syncRes(); frames = doc.frames; shown = 0; swatches(); afterFrames();
+  S.w = t.w; S.h = t.h; syncRes(); frames = doc.frames; shown = 0; swatches(); afterFrames(); saveDoc(); save();   // wczytany tekst i próbka zostają po odświeżeniu
 }
 
 /* ---------------- export ---------------- */

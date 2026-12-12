@@ -135,12 +135,21 @@ export function createFluids({ group, TOP, name, fx = group }) {
   }
   // obsługa: dolanie zbiornika do 90 %, wylanie wiadra do zbiornika
   function refill(pt) { const s = S(pt); s.V = Math.max(s.V, pt.b.A * pt.b.Hin * 0.9); }
-  function pourBack(bk, tanks) { const s = S(bk), tk = tanks[0]; if (!tk) return false; const t = S(tk), room = tk.b.A * tk.b.Hin * 0.95 - t.V, m = Math.min(room, s.V); t.V += m; s.V -= m; return m; }
+  function pourBack(bk, tanks) { const s = S(bk), tk = tanks[0]; if (!tk) return false; const t = S(tk), room = tk.b.A * tk.b.Hin * 0.95 - t.V, m = Math.max(0, Math.min(room, s.V)); t.V += m; s.V -= m; return m; }   // zbiornik ponad limitem (stan z zapisu) — nic nie przelewa, nie odwrotnie
   // najpełniejsze wiadro: ułamek pojemności (0…1; bez wiader — 0)
   const fill = () => { let f = 0; for (const [pt, s] of st) if (pt.b.fl === 'bucket') f = Math.max(f, s.V / pt.b.model.Vfull); return f; };
   // zapis gry: poziomy w zbiornikach i wiadrach, obroty pomp (po id części), rozlana woda
   function save() { return { st: Object.fromEntries([...st].map(([pt, s]) => [pt.id, { ...s }])), spilled }; }
-  function load(d, parts) { for (const pt of parts) { const v = d.st && d.st[pt.id]; if (v) Object.assign(S(pt), v); } spilled = +d.spilled || 0; }
+  // stan z zapisu: tylko liczby skończone; objętość ≥ 0 i w zbiorniku najwyżej jego pojemność (zły zapis nie da ujemnej wody)
+  function load(d, parts) {
+    for (const pt of parts) {
+      const v = d.st && d.st[pt.id]; if (!v || typeof v !== 'object') continue;
+      const s = S(pt);
+      for (const [k, x] of Object.entries(v)) if (typeof x === 'number' && Number.isFinite(x)) s[k] = x;
+      if ('V' in s) { s.V = Math.max(0, s.V); if (pt.b.fl === 'tank' && pt.b.A && pt.b.Hin) s.V = Math.min(s.V, pt.b.A * pt.b.Hin); }
+    }
+    spilled = Number.isFinite(+d.spilled) ? Math.max(0, +d.spilled) : 0;
+  }
   return { save, load, link, build, tick, stats, fitPour, refill, pourBack, fill, get warn() { return warn; }, get flow() { return flow; }, state: S,
     clear() { for (const h of hoses.values()) group.remove(h); hoses.clear(); for (const j of jets.values()) { fx.remove(j.group); j.dispose(); } jets.clear(); st.clear(); path = null; spilled = 0; } };
 }

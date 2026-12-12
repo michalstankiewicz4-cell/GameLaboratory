@@ -18,6 +18,7 @@ export function createShip(def, { x = 0, z = 0, th = 0 } = {}) {
   // c: { throttle −0,4..1, rudder −1..1 (dodatni: w prawo) }; waves: z WaterKit (waveSet), t: czas, isWater(x, z);
   // wind(x, y, z, out) — wiatr w punkcie (trąba wodna: napiera na nadbudówki, przechyla), bez — cisza
   function step(dt, c = {}, waves = [], t = 0, isWater = () => true, wind = null) {
+    if (!(dt > 0)) return s;   // krok zerowy (pierwsza klatka) albo zły — nic się nie zmienia (hamowanie mielizny dzieli przez dt)
     s.throttle += (Math.max(-0.4, Math.min(1, c.throttle ?? 0)) - s.throttle) * Math.min(1, dt / 10);   // turbiny przyspieszają powoli
     s.rudder += (Math.max(-1, Math.min(1, c.rudder ?? 0)) - s.rudder) * Math.min(1, dt / 1.5);       // płetwa sterowa wychyla się w ok. 1,5 s
     const v = s.vf, T = s.throttle >= 0 ? Math.min(Tst * s.throttle, def.power * 0.6 * s.throttle / Math.max(Math.abs(v), 3)) : Tst * 0.5 * s.throttle;

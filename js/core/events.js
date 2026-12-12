@@ -2,7 +2,7 @@
 // nawzajem — jeden wysyła zdarzenie, inne go słuchają (np. „akcja statku” → model strzela, dziennik zapisuje, później
 // dźwięk, interfejs, sieć). Bez Three.js i bez DOM.
 //
-// createEvents({ log }) → { on(name, fn) → off, once(name, fn) → off, emit(name, data), history(n) }
+// createEvents({ log }) → { on(name, fn) → off, once(name, fn) → off, emit(name, data), history(n), clear() }
 //   name — nazwa zdarzenia ('action', …) albo '*' (każde zdarzenie: fn(data, name))
 //   log(name, data) — nieobowiązkowe: każde zdarzenie także do dziennika (edytor: LabLog)
 //   history(n) — ostatnie n zdarzeń { name, data, t } (do API i testów)
@@ -22,6 +22,8 @@ export function createEvents({ log } = {}) {
       }
     },
     history: (n = 20) => past.slice(-n),
+    // wszystkie subskrypcje zdjęte (koniec gry: zdarzenie wysłane później nie trafia do zwolnionego świata)
+    clear() { subs.clear(); },
   };
   return bus;
 }

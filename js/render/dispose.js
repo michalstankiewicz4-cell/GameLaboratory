@@ -7,7 +7,10 @@
 //   disposeMaterial(m, textures = false)
 export function disposeMaterial(m, textures = false) {
   if (!m) return;
-  if (textures) for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture) t.dispose(); }
+  if (textures) {
+    for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture) t.dispose(); }
+    if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) u.value.dispose();   // własne shadery: tekstury w mundurach
+  }
   m.dispose();
 }
 

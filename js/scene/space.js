@@ -21,7 +21,7 @@ export function loadSpace() {
     for (const k of ['planets', 'giants', 'pulsars', 'suns', 'rocks', 'holes', 'sky']) await import(`../models/bodies/kinds/${k}.js`);   // kolejność jak w laboratorium ciał niebieskich
     await import('../envs/space/systemkit/systemkit.js');
     if (window.LabLog) window.LabLog.add('info', 'Space kits loaded (ShipKit, MarineKit, VehicleKit, BodyKit sky, SystemKit)');
-  })();
+  })().catch((e) => { loading = null; throw e; });   // nieudane — następne wywołanie próbuje od nowa (moduły już wczytane przeglądarka ma w pamięci)
   return loading;
 }
 

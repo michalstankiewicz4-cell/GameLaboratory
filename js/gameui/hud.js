@@ -64,11 +64,12 @@ export function createHud(root) {
       const cv = h('canvas', { width: 180, height: 180 });
       add(box, label, cv);
       it.update = (s) => {
-        const c = cv.getContext('2d'), R = +pick(s, d.max ?? 1000) || 1000, pts = pick(s, d.bind) || [], W = cv.width;
+        const c = cv.getContext('2d'), R = +pick(s, d.max ?? 1000) || 1000, raw = pick(s, d.bind), pts = Array.isArray(raw) ? raw : [], W = cv.width;   // lista punktów; inna wartość ze stanu — pusto
         c.clearRect(0, 0, W, W); const st = getComputedStyle(box);
         c.strokeStyle = st.getPropertyValue('--g-line') || '#555'; c.lineWidth = 1;
         c.beginPath(); c.arc(W / 2, W / 2, W / 2 - 1, 0, 7); c.moveTo(W / 2, 0); c.lineTo(W / 2, W); c.moveTo(0, W / 2); c.lineTo(W, W / 2); c.stroke();
         for (const p of pts) {
+          if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;   // punkt bez liczb x, y — pominięty
           const x = W / 2 + (p.x / R) * (W / 2), y = W / 2 + (p.y / R) * (W / 2); if (Math.hypot(x - W / 2, y - W / 2) > W / 2) continue;
           c.fillStyle = st.getPropertyValue(p.kind === 'enemy' ? '--g-err' : p.kind === 'ally' ? '--g-ok' : p.kind === 'me' ? '--g-accent' : '--g-text') || '#fff';
           c.beginPath(); c.arc(x, y, p.kind === 'me' ? 4 : 3, 0, 7); c.fill();

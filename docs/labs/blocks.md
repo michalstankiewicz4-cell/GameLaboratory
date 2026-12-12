@@ -14,7 +14,7 @@ w przełączniku woda i ląd są wyszarzone.
               { "kind": "lava", "where": "core", "amount": 100 } ] }
 ```
 
-- `shape` — `sphere` (planetoida), `cube`, `pair` (dwie kule), `boxes`, `belt` (pas skał), `balls` (kulki testowe,
+- `shape` — `sphere` (planetoida), `cube`, `pair` (kula i sześcian), `boxes`, `belt` (pas skał), `balls` (kulki testowe,
   po jednej na rodzaj), `text` (napis z `text`).
 - `radius` — rozmiar w metrach (1–40), `voxel` — bok bloku (0.1–2 m), `seed` — ziarno (ten sam opis = ta sama bryła). Siatka ma najwyżej 16 mln komórek (`MAX_CELLS`, ok. 150 MB): za drobny woksel do takiego promienia `normalizeBody` pogrubia (np. promień 40 m — woksel co najmniej 0,32 m). `text` — do 12 znaków (jak pole w laboratorium).
 - `layers` — warstwy po kolei, późniejsze przykrywają wcześniejsze. `where`: `everywhere`, `surface` (warstwa

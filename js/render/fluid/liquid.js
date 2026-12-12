@@ -37,6 +37,7 @@ export function disposeLiquid(root) {
     for (const m of o.material ? [].concat(o.material) : []) {
       if (seen.has(m)) continue; seen.add(m);
       for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture && t !== BASE) { const i = TEX.indexOf(t); if (i >= 0) TEX.splice(i, 1); t.dispose(); } }
+      if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture && u.value !== BASE) u.value.dispose();
       m.dispose();
     }
   });

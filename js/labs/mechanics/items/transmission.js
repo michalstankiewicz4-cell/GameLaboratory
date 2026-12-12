@@ -236,10 +236,10 @@ export const TRANSMISSION = [
       q1.position.set(0, -a / 2, 0); q2.position.set(0, a / 2, 0); g.add(q1, q2);
       const path = MK.loopPath({ y: -a / 2, z: 0, r: p.d1 / 2, k: p.d1 / 2 }, { y: a / 2, z: 0, r: p.d2 / 2, k: p.d2 / 2 }, 1);
       const L = Math.round(path.L * 1000), belt = MK.beltLoop(path, { profile: p.profile, grooves: p.grooves, label: `${p.profile} ${L} Lw` }); g.add(belt);
-      const wrap = Math.PI - 2 * Math.asin((p.d2 - p.d1) / (2 * a));
+      const wrap = Math.PI - 2 * Math.asin(Math.abs(p.d2 - p.d1) / (2 * a));   // kąt opasania mniejszego koła (ślizga się pierwsze) — przy d₁ > d₂ też
       return { group: g, view: { yaw: 1.25, pitch: 0.2 }, update: (t) => { q1.userData.spin.rotation.x = t; q2.userData.spin.rotation.x = t * p.d1 / p.d2; belt.userData.update(t * p.d1 / 2); },
-        warn: wrap < 120 * Math.PI / 180 ? ['Kąt opasania koła czynnego poniżej 120° — pas może się ślizgać.'] : [],
-        info: [['Przełożenie', `i = ${Math.round(p.d2 * 1000)}/${Math.round(p.d1 * 1000)} = ${(p.d2 / p.d1).toLocaleString(LOC, { maximumFractionDigits: 3 })}`], ['Kierunek', 'ten sam'], ['Długość pasa (skuteczna)', `${L} mm`], ['Kąt opasania (koło czynne)', `${Math.round(wrap * 180 / Math.PI)}°`], ['Masa pasów', kg(belt.userData.mass)]],
+        warn: wrap < 120 * Math.PI / 180 ? ['Kąt opasania mniejszego koła poniżej 120° — pas może się ślizgać.'] : [],
+        info: [['Przełożenie', `i = ${Math.round(p.d2 * 1000)}/${Math.round(p.d1 * 1000)} = ${(p.d2 / p.d1).toLocaleString(LOC, { maximumFractionDigits: 3 })}`], ['Kierunek', 'ten sam'], ['Długość pasa (skuteczna)', `${L} mm`], ['Kąt opasania (mniejsze koło)', `${Math.round(wrap * 180 / Math.PI)}°`], ['Masa pasów', kg(belt.userData.mass)]],
         ports: [P('in', 'Wał koła czynnego (wejście)'), P('out', 'Wał koła biernego (wyjście)')] };
     },
   },

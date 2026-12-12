@@ -16,8 +16,9 @@ export function createFeed({ renderer, scene, w = 640, h = 360, fps = 25 } = {})
     vcam.position.copy(u.lens()); vcam.lookAt(look.copy(vcam.position).add(u.dir()));
     const vis = hide.map((o) => o.visible); hide.forEach((o) => { o.visible = false; });
     const prev = renderer.getRenderTarget(), tm = renderer.toneMapping, xr = renderer.xr.enabled;
-    renderer.xr.enabled = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, vcam); renderer.setRenderTarget(prev); renderer.toneMapping = tm; renderer.xr.enabled = xr;
-    hide.forEach((o, i) => { o.visible = vis[i]; });
+    // stan renderera i widoczność ekranów wracają także przy wyjątku rysowania (utrata kontekstu)
+    try { renderer.xr.enabled = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, vcam); }
+    finally { renderer.setRenderTarget(prev); renderer.toneMapping = tm; renderer.xr.enabled = xr; hide.forEach((o, i) => { o.visible = vis[i]; }); }
   }
   function update(dt, cam, hide) { acc += dt; if (acc < 1 / fps) return false; acc = 0; render(cam, hide); return true; }
   return { texture: rt.texture, vcam, update, render, dispose: () => rt.dispose() };

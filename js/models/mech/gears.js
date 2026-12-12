@@ -17,7 +17,7 @@ export function gear({ z = 20, m = 0.004, w = 0.04, bore = 0.0125, key = true, m
   const g = newPart(name || `Zębatka z = ${z}`), body = mesh(extrude(shape, w), M[mat]);
   g.userData.spin.add(body);
   let hubLen = 0;
-  if (hub && holes) {   // piasta po obu stronach tarczy
+  if (hub && ring - hubR > 0.022) {   // piasta po obu stronach tarczy — gdy tarcza ma na nią miejsce (niezależnie od otworów odciążających)
     hubLen = w * 0.35;
     const hg = new THREE.Shape(); hg.absarc(0, 0, hubR, 0, TAU, false); hg.holes.push(boreHole(bore));
     for (const s of [-1, 1]) { const h = mesh(extrude(hg, hubLen + 0.001, 0.0008), M[mat]); h.position.x = s * (w + hubLen - 0.001) / 2; g.userData.spin.add(h); }   // piasta zachodzi 0,5 mm w tarczę — bez wspólnej płaszczyzny

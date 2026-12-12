@@ -71,9 +71,9 @@ async function main() {
     console.log('gif', JSON.stringify(gif));
     if (gif[0] !== 'GIF89a' || gif[2] !== 0x3B) fails.push('gif bytes');
     const png = await ev(`async()=>{const {toCanvas}=await import('../js/render/pixel/core.js');const c=toCanvas(__pixel.frames[0],4);
-      const b=await new Promise(r=>c.toBlob(r,'image/png'));const u=new Uint8Array(await b.arrayBuffer());return [Array.from(u.slice(1,4)).map(x=>String.fromCharCode(x)).join(''),c.width]}`);
+      const b=await new Promise(r=>c.toBlob(r,'image/png'));const u=new Uint8Array(await b.arrayBuffer());return [Array.from(u.slice(0,8)).join(','),c.width,(await createImageBitmap(b)).width]}`);
     console.log('png', JSON.stringify(png));
-    if (png[0] !== 'PNG') fails.push('png bytes');
+    if (png[0] !== '137,80,78,71,13,10,26,10' || png[2] !== png[1]) fails.push('png bytes');   // pełna sygnatura PNG i obraz, który się dekoduje
     for (const [btn, ext, what] of [['#gif', '.gif', 'gif download'], ['#sheet', '.png', 'sheet download']]) {
       const [d] = await Promise.all([pg.waitForEvent('download'), pg.click(btn)]);
       if (!d.suggestedFilename().endsWith(ext)) fails.push(what);
@@ -129,7 +129,7 @@ async function main() {
         for (const f of fr) for (let y=0;y<f.h;y++) for (let x=0;x<f.w;x++){const a=f.data[(y*f.w+x)*4+3]; if(a===255){op++;low=Math.min(low,f.h-1-y);} else if(a) semi++;}
         out[st]={n:fr.length,w:fr[0].w,op,semi,feet:low}; }
       const m=Z.meta('t',12,0,'shamble'); out.meta=[m.width,m.height,m.sprites[0].y,m.sprites[6].y,m.pivot.y];
-      const z=Z.zip([{name:'a.txt',data:'hi'}]); out.zip=[z[0],z[1],z[2],z[3]]; out.cs=Z.SLICER.includes('SpriteMetaData'); return out;}`);
+      const z=Z.zip([{name:'a.txt',data:'hi'}]); out.zip=[z[0],z[1],z[2],z[3]]; const e=z.length-22; out.eocd=[z[e],z[e+1],z[e+2],z[e+3],z[e+10]|(z[e+11]<<8)]; out.cs=Z.SLICER.includes('SpriteMetaData'); return out;}`);
     console.log('zombies', JSON.stringify(zr));
     // karta ładowania widoczna, póki klatki się rysują, i znika, gdy są gotowe
     if (Math.abs(zr.gpu.op - zr.real.op) > zr.real.op * 0.08) fails.push('zombie GPU and CPU differ');
@@ -142,7 +142,8 @@ async function main() {
       if (r.n !== 2 || r.w !== 256 || r.op < 2000 || r.semi !== 0 || r.feet > 12) fails.push('zombie ' + st);
     }
     if (JSON.stringify(zr.meta.slice(0, 4)) !== JSON.stringify([512, 1536, 1280, 512])) fails.push('zombie sheet layout ' + JSON.stringify(zr.meta));   // 2 kolumny po 256: klatka 0 w lewym górnym rogu
-    if (JSON.stringify(zr.zip) !== JSON.stringify([80, 75, 3, 4]) || !zr.cs) fails.push('zombie zip/slicer');
+    // ZIP: nagłówek pliku i koniec katalogu centralnego (PK\x05\x06) z liczbą plików 1 — archiwum całe, nie ucięte
+    if (JSON.stringify(zr.zip) !== JSON.stringify([80, 75, 3, 4]) || JSON.stringify(zr.eocd) !== JSON.stringify([80, 75, 5, 6, 1]) || !zr.cs) fails.push('zombie zip/slicer');
     // Przywróć domyślne: zapisane ustawienia znikają, wracają domyślne
     await pg.click('#resetAll'); await until("!!(window.__zombies && document.getElementById('loader').classList.contains('idle'))", 120000);
     const rs = await ev('[__zombies.S.style, __zombies.S.engine, __zombies.S.frame, __zombies.Z.seed]');

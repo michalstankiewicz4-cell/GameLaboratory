@@ -5,7 +5,7 @@
   'win.props': 'Właściwości',
   'win.doctor': 'Lekarz sceny',
   'bar.doctor': 'Badaj', 'bar.doctor.tip': 'Lekarz sceny: co jest nie tak w scenie (środowisko, grunt, zachodzenie, zasoby, zachowania, koszt)',
-  'doc.check': 'Zbadaj scenę', 'doc.clean': 'Nie znaleziono problemów.',
+  'doc.check': 'Zbadaj scenę', 'doc.clean': 'Nie znaleziono problemów.', 'doc.cleanPart': 'Nie znaleziono problemów w tym, co sprawdzono.', 'doc.skipped': 'niesprawdzone: {what}', 'doc.skip.box': 'obrysy', 'doc.skip.cost': 'koszt',
   'doc.sum': 'błędy: {e}, ostrzeżenia: {w}, uwagi: {i}', 'doc.cost': '{tris}k / {bt}k trójkątów, {draws} / {bd} wywołań rysowania',
   'doc.error': 'Błąd', 'doc.warn': 'Ostrzeżenie', 'doc.info': 'Uwaga', 'doc.fix': 'Popraw', 'doc.fixed': 'Poprawione (Cofnij to odwraca).',
   'doc.select': 'Kliknij, aby zaznaczyć obiekt',

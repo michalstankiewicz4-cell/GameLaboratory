@@ -63,13 +63,16 @@ export function createPlay(store, world, controls, actions, events) {
   let lightT = 0, fpsN = 0, fpsT = 0;
   const autoGfx = createAutoGraphics({ look: world.look, settings });
   playUI.onQuit = () => stop();
+  // odłożone na po klatce (zapis, wczytanie, następna scena): po dispose() nie wykonują się — strona gry już zamknięta
+  let gone = false;
+  const later = (f) => setTimeout(() => { if (!gone) f(); }, 0);
   playUI.onRestart = () => { stop(); start(); };
   // UI gry: akcje „save:<slot>”, „load:<slot>”, „continue” (najnowszy zapis) — po klatce (UI przebudowuje się przy wczytaniu)
-  playUI.onSaveAction = (act, arg) => setTimeout(() => {
+  playUI.onSaveAction = (act, arg) => later(() => {
     if (act === 'save') tell(save(arg || 'quick'));
     else if (act === 'load') tell(restore(arg || 'quick'), 'load');
     else if (act === 'continue') { const l = saveStore().latest(); tell(l ? restore(l.slot) : { ok: false, error: t('save.none', { slot: '—' }), none: true }, 'load'); }
-  }, 0);
+  });
   // akcje modelu (statki kosmiczne: ogień, skan, druk, wyłączenie, zniszczenie) — zdarzenie „action” na szynie; słucha
   // go zachowanie obiektu (run.act), dziennik i później dźwięk, interfejs, sieć
   if (events) events.on('action', (e) => { const r = runs.find((x) => x.obj.id === e.object); if (r && r.run.act) r.run.act(e.action, e.on); });
@@ -139,13 +142,13 @@ export function createPlay(store, world, controls, actions, events) {
     const R = store.scene.rules; if (!R) return;
     rules = createRuleRun(R, { events, objects: () => store.scene.objects, positionOf, signal: signalOf, run: (c) => playApi.run(c),
       // skutek „save”: punkt kontrolny — zapis automatyczny z napisem (gdy scena go chce: save.auto 'rule')
-      onSave(label) { if (saveSettingsOf(store.scene).auto.includes('rule')) setTimeout(() => save('auto', label), 0); },
+      onSave(label) { if (saveSettingsOf(store.scene).auto.includes('rule')) later(() => save('auto', label)); },
       log: (k, m) => window.LabLog && window.LabLog.add(k, m),
       // następna scena (skutek „next”): strona gry ją wczytuje i gra dalej (actions.next), edytor zatrzymuje grę i mówi,
       // dokąd prowadzi — po klatce, nie w środku jej liczenia
       onNext(e) {
         frozen = true;
-        setTimeout(() => { stop(); if (actions.next) actions.next(e); else actions.status(t('play.next', { scene: e.scene })); }, 0);
+        later(() => { stop(); if (actions.next) actions.next(e); else actions.status(t('play.next', { scene: e.scene })); });
       },
       onEnd(e) {
         if (R.end === 'stop') frozen = true;
@@ -237,7 +240,7 @@ export function createPlay(store, world, controls, actions, events) {
     if (!runs.length || (e.code !== 'F5' && e.code !== 'F9') || !saveSettingsOf(store.scene).keys) return;
     e.preventDefault();
     if (e.repeat) return;
-    if (e.code === 'F5') tell(save('quick')); else setTimeout(() => tell(restore('quick'), 'load'), 0);
+    if (e.code === 'F5') tell(save('quick')); else later(() => tell(restore('quick'), 'load'));
   }, L);
   // mysz w grze: zachowania z pointer() (układ silnika: wyłączniki, przyciski, pokrętła) łapią klik przed kamerą
   const cv = world.renderer.domElement, pray = new THREE.Raycaster(), pndc = new THREE.Vector2();
@@ -414,7 +417,7 @@ export function createPlay(store, world, controls, actions, events) {
     if (look) me.run.camera(world.camera, controls.orbit.target);
     else { const p = me.b.root.position, d = p.clone().sub(last); last.copy(p); controls.orbit.target.add(d); world.camera.position.add(d); }
     if ((hudT -= dt) <= 0) { hudT = 0.2; const rh = rules ? rules.hudText() : ''; actions.status(phase === 'menu' || phase === 'paused' ? t('play.' + phase) : hudText(me.run.hud()) + (rh ? ' · ' + rh : '')); }
-    playUI.frame(dt, me, runs, rules ? rules.vars : null);
+    playUI.frame(dt, me, runs, rules ? rules.vars : null, gameT);   // czas gry (stoi w menu i pauzie) — „time” UI gry
     if ((lightT += dt) > 0.5) { lightT = 0; refresh(world.scene, settings.data.gfx, world.renderer.capabilities.getMaxAnisotropy()); }   // to, co pojawiło się w grze (ogień, lampy, wersje dalekie modeli)
     sounds.frame(); music.frame();
     autoGfx.frame();   // rozdzielczość za klatkami (gfx.resMode 'auto'), stopień presetu AUTO
@@ -455,7 +458,7 @@ export function createPlay(store, world, controls, actions, events) {
     // koniec tej gry na stronie (game.dispose()): gra staje, słuchacze klawiatury i myszy odpięte, UI gry i ekran końca
     // zdjęte, dźwięk i muzyka cicho; po dispose nic tu nie działa
     dispose() {
-      stop(); playUI.stop(); end.hide(); sounds.stop(); music.stop(); weather.stop();
+      gone = true; stop(); playUI.stop(); end.hide(); sounds.stop(); music.stop(); weather.stop();
       life.abort(); offGesture(); input.dispose(); subs.clear();
       world.onShot = world.onDamage = world.onSound = null;
     },

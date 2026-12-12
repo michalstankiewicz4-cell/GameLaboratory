@@ -141,4 +141,5 @@ export function installAssets(list) {
 // true — usunięty (albo go nie było); false — przeglądarka odmówiła zapisu (zasób zostaje, jak w saveAsset)
 export function removeAsset(kind, name) { const all = readAll(); if (!own(all, kind) || !own(all[kind], name)) return true; delete all[kind][name]; return writeAll(all) !== false; }
 // zmiana zasobów w innej karcie (np. zapis w laboratorium wody przy otwartym edytorze)
-export function onAssetsChange(f) { addEventListener('storage', (e) => { if (e.key === KEY) f(); }); }
+// → odpięcie (słuchacz „storage” zdjęty; widok, który się zamyka, woła je)
+export function onAssetsChange(f) { const h = (e) => { if (e.key === KEY) f(); }; addEventListener('storage', h); return () => removeEventListener('storage', h); }

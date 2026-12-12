@@ -10,6 +10,7 @@ import { pipe, bellows, stand, CF } from './parts.js';
 import { quadrupole, dipole, steerer } from './magnets.js';
 import { rfCavity, ionSource, gateValve, ionPump, turboPump, gauge, targetChamber, detector, faradayCup } from './equipment.js';
 import { materials } from './materials.js';
+import { disposeObject } from '../../render/dispose.js';
 
 export { buildBeamline, DEFAULT_LINE, ITEMS, CF, materials };
 // części do oglądania osobno (laboratorium): id → { name, namePl, build() → Group }
@@ -39,4 +40,9 @@ export function buildAccelerator(opts = {}) {
   const b = buildBeamline(opts); metricUV(b.group); return b;
 }
 // zwolnienie: geometrie (materiały i geometrie wspólne — kołnierze, śruby — zostają w kicie)
-export function disposeModel(root) { root.traverse((o) => { if (o.isMesh && !o.geometry.userData.shared) o.geometry.dispose(); }); }
+// geometrie (bez wspólnych — userData.shared) i materiały modelu, także lokalne efektów komory tarczy; wspólny materiał
+// po zwolnieniu renderer przygotuje od nowa przy następnym rysowaniu
+export function disposeModel(root) {
+  const keep = new Set(); root.traverse((o) => { if (o.geometry && o.geometry.userData.shared) keep.add(o.geometry); });
+  disposeObject(root, { keep });
+}

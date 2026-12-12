@@ -125,7 +125,8 @@ export function createElectrics({ group, TOP, name }) {
     return { wired: !!feed, mode: feed && feed.mode, on, rpm: rpmT, U, stop, msg: stopMsg };
   }
   // krańcówka w trybie zasilania z obwodu: stycznik odpada (jak styk krańcówki w obwodzie cewki), falownik STOP
-  function trip() { for (const k of ks) { k.on = false; k.t = 0; k.pt.b.api.coil(false); } for (const v of vfds) if (v.b.api.run) v.b.api.press('stop'); }
+  // krańcówka: styczniki odpadają, falowniki STOP; → czy coś odcięło silnik (silnik wprost z zasilania — nic go nie wyłączy)
+  function trip() { let n = 0; for (const k of ks) { if (k.on) n++; k.on = false; k.t = 0; k.pt.b.api.coil(false); } for (const v of vfds) if (v.b.api.run) { v.b.api.press('stop'); n++; } return n > 0 || ![...feeds.values()].some((fd) => fd.mode === 'dol' && elOf(fd.via) === 'src'); }
   function stats(st, motorB) {
     const rows = [];
     if (!c) return rows;

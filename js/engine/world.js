@@ -149,7 +149,10 @@ export function createWorld(container, store, onWarn) {
     if (r.dmg) r.dmg.dispose();
     if (r.inst) { inst.remove(r.near); if (r.far) inst.remove(r.far); if (r.tiny) inst.remove(r.tiny); } else { merge.remove(r.near); if (r.far) merge.remove(r.far); }
     if (r.farB && r.farB.dispose) { try { r.farB.dispose(); } catch { /* bez zwalniania */ } }
-    root.remove(r.root); if (r.dispose) { try { r.dispose(); } catch { /* bez zwalniania */ } }
+    if (r.tiny) disposeObject(r.tiny, { materials: false });   // geometrie poziomu „tiny” (uproszczone kopie dalekiego)
+    // prefabrykat bez własnego sprzątania (dispose: null): geometrie obiektu zwolnione ogólnie — wspólna geometria,
+    // jeśli jeszcze gdzieś rysowana, wraca na kartę przy następnym użyciu; materiały zostają (wspólne, kompilacja)
+    root.remove(r.root); if (r.dispose) { try { r.dispose(); } catch { /* bez zwalniania */ } } else disposeObject(r.root, { materials: false });
     built.delete(id);
   }
   function place(o) {

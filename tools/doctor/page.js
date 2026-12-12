@@ -170,8 +170,9 @@ function countsOf(id) {
 }
 function listModels() {
   $('models').replaceChildren(...MODELS.map((m) => {
-    const c = countsOf(m.id);
-    const tags = c ? (c.error + c.warning + c.info ? ['error', 'warning', 'info'].filter((s) => c[s]).map((s) => el('span', { className: 'cnt ' + s, textContent: c[s] })) : [el('span', { className: 'cnt ok', textContent: '✓' })]) : [el('span', { className: 'cnt', textContent: '…' })];
+    const c = countsOf(m.id), failed = report.models[m.id] && report.models[m.id].error;
+    // model, który się nie zbudował, nie dostaje „✓” — osobny znacznik błędu budowy
+    const tags = failed ? [el('span', { className: 'cnt error', textContent: '✗', title: 'Build failed: ' + String(failed).slice(0, 200) })] : c ? (c.error + c.warning + c.info ? ['error', 'warning', 'info'].filter((s) => c[s]).map((s) => el('span', { className: 'cnt ' + s, textContent: c[s] })) : [el('span', { className: 'cnt ok', textContent: '✓' })]) : [el('span', { className: 'cnt', textContent: '…' })];
     const b = el('button', { type: 'button', onclick: () => open(m.id) }, el('span', {}, m.label, el('small', { className: 'dimtxt', textContent: ' ' + m.sub })), ...tags);
     b.dataset.id = m.id; if (current && current.id === m.id) b.classList.add('on');
     return b;
@@ -213,11 +214,12 @@ function examineSafe(m) {
   try { return examineModel(m); } catch (e) { console.error(e); delete built[m.id]; report.models[m.id] = { label: m.label, family: m.family, error: String(e && e.stack || e), counts: {}, findings: [] }; return null; }
 }
 function summary() {
-  const ids = Object.keys(report.models).filter((id) => !id.startsWith('test/')), tot = { error: 0, warning: 0, info: 0 };
+  const tried = Object.keys(report.models).filter((id) => !id.startsWith('test/')), tot = { error: 0, warning: 0, info: 0 };
+  const broke = tried.filter((id) => report.models[id].error), ids = tried.filter((id) => !report.models[id].error);   // nieudane — osobno, nie jako zbadane
   ids.forEach((id) => report.models[id].findings.forEach((f) => tot[f.severity]++));
   // z ?only= mianownik to modele tego filtra (pozostałe rodziny są celowo pominięte), a filtr jest w komunikacie
   const all = MODELS.filter((m) => !m.id.startsWith('test/') && (!ONLY || m.id.startsWith(ONLY))).length;
-  $('status').textContent = `${ids.length} of ${all} models examined` + (ONLY ? ` (filter “${ONLY}”)` : '') + ` · ${tot.error} errors · ${tot.warning} warnings · ${tot.info} info` + (ids.length < all ? ' · “Examine all” for the rest' : '');
+  $('status').textContent = `${ids.length} of ${all} models examined` + (ONLY ? ` (filter “${ONLY}”)` : '') + (broke.length ? ` · ${broke.length} failed to build` : '') + ` · ${tot.error} errors · ${tot.warning} warnings · ${tot.info} info` + (tried.length < all ? ' · “Examine all” for the rest' : '');
 }
 async function open(id, again) {
   const m = MODELS.find((x) => x.id === id) || MODELS[0];

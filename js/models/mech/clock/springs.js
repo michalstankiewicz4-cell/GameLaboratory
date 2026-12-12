@@ -87,7 +87,7 @@ export function torsionSpring({ d = 0.002, D = 0.02, n = 5, leg = 0.03, legAngle
     caps[0].position.copy(pts[0]); caps[1].position.copy(pts[pts.length - 1]);
   };
   build();
-  g.userData = { d, D, n, leg, mass: Math.PI * D * n * Math.PI * d * d / 4 * 7850, setAngle: (p) => { phi = p; build(); },
+  g.userData = { d, D, n, leg, mass: Math.PI * D * n * Math.PI * d * d / 4 * 7850, setAngle: (p) => { if (Math.abs(p - phi) < 1e-4) return; phi = p; build(); },   // ten sam kąt (zatrzask w spoczynku) — bez nowej rurki co krok
     ports: { leg1: port(EN ? 'Leg 1 (fixed)' : 'Ramię 1 (stałe)', DOMAIN.rot, 'ramię'), leg2: port(EN ? 'Leg 2 (torque)' : 'Ramię 2 (moment)', DOMAIN.rot, 'ramię'), arbor: port(EN ? 'Arbor (inside the coils)' : 'Trzpień (wewnątrz zwojów)', DOMAIN.rot, 'wał') } };
   return g;
 }

@@ -8,6 +8,11 @@ export const script = {
   desc: 'One switch drives several channels in turn (e.g. tailgate, body, plate) and back in reverse order.',
   descPl: 'Jeden przełącznik prowadzi kilka kanałów po kolei (np. klapa, skrzynia, płyta) i z powrotem w odwrotnej kolejności.',
   create(ctx, cfg) {
+    // kroki sprawdzone przy tworzeniu: zerowa albo ujemna prędkość zatrzymałaby sekwencję albo pchała kanał w złą stronę
+    const okStep = (s) => Array.isArray(s) && s.length >= 4 && typeof s[0] === 'string' && s[0] && Number.isFinite(s[1]) && s[1] > 0 && Number.isFinite(s[2]) && s[2] > 0 && Number.isFinite(s[3]) && s[3] > 0;
+    if (typeof cfg.trigger !== 'string' || !cfg.trigger) throw new Error('script sequence: trigger — the name of a channel');
+    if (!Array.isArray(cfg.steps) || !cfg.steps.length) throw new Error('script sequence: steps — a list of [channel, end, speed up, speed down]');
+    cfg.steps.forEach((s, i) => { if (!okStep(s)) throw new Error(`script sequence: steps[${i}] must be [channel, end > 0, speed up > 0, speed down > 0]`); });
     let step = '–';
     return {
       targets: [],

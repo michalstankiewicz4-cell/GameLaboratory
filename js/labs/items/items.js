@@ -116,10 +116,12 @@ function rebuild(reframe) {
   if (reframe) frameCam();
   save();
 }
+// masa pokazanego wariantu: model z masą każdego wariantu (info.variantMass — sztabki) albo jedna masa
+const massOf = () => { const I = mod.info, vm = I.variantMass; return Array.isArray(vm) && Number.isFinite(vm[S.variant]) ? vm[S.variant] : I.mass; };
 function info() {
   if (!mod) return;   // moduł jeszcze się ładuje
   const I = mod.info, e = junkEntry(S.id), mm = (v) => `${Math.round(v * 1000)} mm`, kg = (v) => (v < 1 ? `${+(v * 1000).toFixed(1)} g` : `${+v.toFixed(2)} kg`);
-  const mass = I.id === 'ingot' && mod.VARIANTS ? mod.VARIANTS[S.variant].density * (I.mass / 2700) : I.mass;
+  const mass = massOf();
   $('itName').textContent = e.name;
   const rows = [['Model', I.name], ['Size', `${mm(size.x)} × ${mm(size.y)} × ${mm(size.z)}`], ['Mass', mass != null ? kg(mass) : '—'], ['Material', en(I.material || '—')]];
   if (I.crush) rows.push(['Crush X · Y · Z', `${I.crush.x} · ${I.crush.y} · ${I.crush.z} kN`]);
@@ -194,7 +196,7 @@ window.ItemsApi = {
   get deform() { return deform.api; },
   list: () => ITEMS.map((m) => ({ id: m.id, name: m.name, namePl: m.namePl })),
   async show(id, o = {}) { Object.assign(S, o); if (o.variant == null) S.variant = 0; await load(id); return window.ItemsApi.info(); },
-  info: () => ({ id: S.id, variant: S.variant, size: size.toArray().map((v) => +v.toFixed(4)), ...JSON.parse(JSON.stringify({ ...mod.info, collider: undefined })), lod: built }),
+  info: () => ({ id: S.id, variant: S.variant, size: size.toArray().map((v) => +v.toFixed(4)), ...JSON.parse(JSON.stringify({ ...mod.info, collider: undefined })), mass: massOf(), lod: built }),
 };
 
 /* ---------------- modes: Item | Deformation ---------------- */

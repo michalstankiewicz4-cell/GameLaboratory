@@ -79,6 +79,7 @@ export function createTipper(kit, { x = 0, z = 0, yaw = 0, ground = null, scene 
   const WH = LY.wheels.map(([wx, wz, ax]) => ({ x: wx, z: wz, ax, K: ax ? Kr : Kf, C: ax ? 17000 : 21000, g: 0, g0: null }));
   const susp = { y: gh(x, z), vy: 0, th: 0, vth: 0, ph: 0, vph: 0, F: WH.map(() => 0), u0: 0, aLong: 0, aLat: 0 };
   const hyd = { tip: 0, gate: 0, eject: 0, L: 0, force: 0, pressure: 0, stall: false, plateF: 0, plateStall: false };
+  let workDir = 0;   // kanał „work” skryptów (dźwięk hydrauliki): 1 — skrzynia podnoszona, 0 — opuszczana
   const EJ = LY.ejector, EJL = EJ.front - EJ.back;
   let payload = 0, wheelSpin = 0, bodyJ = 0;   // bodyJ — moment impulsów zawartości wokół zawiasu (do siły siłownika)
 
@@ -333,13 +334,16 @@ export function createTipper(kit, { x = 0, z = 0, yaw = 0, ground = null, scene 
       poseModel(); wheelPose();
       // skrypty modelu (siłowniki, lampy, koguty) z kanałów fizyki
       const busy = hyd.tip > 0.001 || hyd.gate > 0.001 || hyd.eject > 0.001;
-      kit.scripts.set({ speed: drive.state.u, brake: (ctl.brake || 0) > 0 || (ctl.throttle || 0) * drive.state.u < -0.3 ? 1 : 0, lights: ctl.lights ? 1 : 0, busy });
+      // dźwięk hydrauliki (skrypt work-sound): kierunek siłownika skrzyni — w górę włącza „work”, w dół wyłącza, puszczony
+      // zostaje (skrypt sekwencji jest wyłączony, więc go nie ustawi); położenie „tip” ustawia kit.pose w poseModel()
+      const tc = ctl.tip || 0; if (tc > 0) workDir = 1; else if (tc < 0) workDir = 0;
+      kit.scripts.set({ speed: drive.state.u, brake: (ctl.brake || 0) > 0 || (ctl.throttle || 0) * drive.state.u < -0.3 ? 1 : 0, lights: ctl.lights ? 1 : 0, busy, work: workDir });
       kit.scripts.update(ctl.dt || 1 / 60);
       if (own) W.sync();
     },
     dispose() {
       release(); unHook(); unKin();
-      kit.pose({ tip: 0, gate: 0, eject: 0 });
+      kit.pose({ tip: 0, gate: 0, eject: 0 }); kit.scripts.set({ work: 0 });   // sekwencja po powrocie nie podnosi skrzyni sama
       kit.scripts.enable('chassis', true); kit.scripts.enable('work', true);
       for (const id of ['tipper', 'drive', 'items']) kit.scripts.physics.remove(id);
       kit.sprung.position.copy(sprung0.p); kit.sprung.quaternion.copy(sprung0.q);

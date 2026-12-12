@@ -143,7 +143,9 @@ function placeWarpTrail(m, t, cfg, camera) {
   const len = d.length() || 1;
   d.divideScalar(len);
   const view = camera ? WT_T.addVectors(a, b).multiplyScalar(0.5).sub(camera.position) : WT_T.set(0, 0, -1);
-  const s = WT_S.crossVectors(d, view).normalize();
+  const s = WT_S.crossVectors(d, view);
+  if (s.lengthSq() < 1e-12 * (view.lengthSq() + 1e-9)) s.set(Math.abs(d.y) < 0.9 ? -d.z : 0, Math.abs(d.y) < 0.9 ? 0 : d.z, Math.abs(d.y) < 0.9 ? d.x : -d.y);   // wzdłuż linii widoku
+  s.normalize();
   const wHead = cfg.width * 0.35 * t.width, wTail = cfg.width * t.width;
   const P = m.band.geometry.attributes.position.array;
   P.set([a.x - s.x * wTail, a.y - s.y * wTail, a.z - s.z * wTail, a.x + s.x * wTail, a.y + s.y * wTail, a.z + s.z * wTail,

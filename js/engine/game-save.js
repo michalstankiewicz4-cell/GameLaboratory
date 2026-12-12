@@ -22,7 +22,7 @@ function itemsSave(items, runs) {
     const o = objOf.get(it) || null; if (!o && !it.spawned) continue;
     index.set(it, list.length);
     list.push({ o, ...(o ? {} : { kind: it.kind, variant: it.variant || 0, mass: it.mass }), p: arr(it.p), q: arr(it.q), v: arr(it.v), w: arr(it.w),
-      ...(it.scale ? { scale: it.scale.slice() } : {}), heat: +(it.heat || 0).toFixed(4), temp: +(it.temp || 20).toFixed(2), ...(it.sleep2 ? { sleep: 1 } : {}),
+      ...(it.scale ? { scale: it.scale.slice() } : {}), heat: +(it.heat || 0).toFixed(4), temp: +(it.temp || 20).toFixed(2), ...(it.burnT ? { burnT: +it.burnT.toFixed(3) } : {}), ...(it.sleep2 ? { sleep: 1 } : {}),
       ...(it.held && it.local ? { local: arr(it.local), qRel: arr(it.qRel) } : {}) });
   }
   const gone = [...objOf].filter(([it]) => it.removed).map(([, id]) => id);
@@ -36,11 +36,11 @@ function itemsLoad(d, items, runs, kit, root, warn) {
     let it = s.o ? byObj.get(s.o) : null;
     if (s.o && !it) { warn.push(`item ${s.o}: not in the scene any more`); return; }
     if (!it) {
-      if (!kit || !kit.mods[s.kind]) { warn.push(`item "${s.kind}": unknown kind`); return; }
+      if (!kit || !kit.mods || !Object.hasOwn(kit.mods, s.kind)) { warn.push(`item "${s.kind}": unknown kind`); return; }
       it = kit.spawn(items, s.kind, { at: s.p, q: new THREE.Quaternion().fromArray(s.q), variant: s.variant || 0, mass: s.mass, parent: root, scale: s.scale || [1, 1, 1] });
     } else if (s.scale) items.setScale(it, s.scale);
     it.p.fromArray(s.p); it.q.fromArray(s.q); it.v.fromArray(s.v); it.w.fromArray(s.w);
-    it.heat = +s.heat || 0; it.temp = Number.isFinite(+s.temp) ? +s.temp : 20; it.sleep2 = !!s.sleep; it.sleep = 0;
+    it.heat = +s.heat || 0; it.temp = Number.isFinite(+s.temp) ? +s.temp : 20; it.burnT = Number.isFinite(s.burnT) && s.burnT > 0 ? s.burnT : 0; it.sleep2 = !!s.sleep; it.sleep = 0;   // burnT — postęp spalania w piecu
     if (s.local) { it.local = new THREE.Vector3().fromArray(s.local); it.qRel = new THREE.Quaternion().fromArray(s.qRel); }
     map[i] = it;
   });
@@ -87,20 +87,23 @@ export function applySave(S, g) {
     else warn.push('the junkyard items: no items world in this scene');
   }
   if (S.worlds.destruct) {
-    if (!g.destruct || !g.destruct.world.load(S.worlds.destruct)) warn.push('the destruction: the buildings differ from the save');
+    if (!g.destruct || !g.destruct.world.load(S.worlds.destruct)) warn.push('the destruction: the buildings differ from the save, or the save is damaged');
   }
   for (const [id, o] of Object.entries(S.objects)) {
     const r = g.runs.find((x) => x.obj.id === id);
     if (!r) { warn.push(`object ${id}: not in the game any more`); continue; }
     if (r.id !== o.behavior) { warn.push(`${r.obj.name}: the behaviour changed (${o.behavior} → ${r.id})`); continue; }
     try { if (r.run.load) r.run.load(o.state, ctx); else if (o.state && o.state.state && r.run.state) assignInto(r.run.state, o.state.state); }
-    catch (e) { warn.push(`${r.obj.name}: ${e.message}`); }
+    // wyjątek w odtwarzaniu stanu zachowania zostawiłby obiekt w połowie — błąd całego wczytania (gra staje, docs/scene/save.md);
+    // zmieniona scena (brak obiektu, inne zachowanie) to ostrzeżenia wyżej
+    catch (e) { throw new Error(`${r.obj.name}: ${e.message}`); }
   }
   if (S.rules && g.rules) g.rules.load(S.rules);
   if (S.weather && g.weather) g.weather.restore(S.weather);
-  if (S.ui.trees && g.ui) {
-    for (const [name, t] of Object.entries(S.ui.trees)) { const ts = g.ui.tree(name); if (ts) ts.load(t); else warn.push(`game UI tree "${name}": not in the game UI`); }
-    for (const [path, v] of Object.entries(S.ui.points || {})) if (v != null) g.ui.set((s) => place(s, path, v));
+  const plainObj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+  if (S.ui.trees && typeof S.ui.trees === 'object' && g.ui) {
+    for (const [name, t] of Object.entries(S.ui.trees)) { const ts = g.ui.tree(name); if (!t || typeof t !== 'object' || Array.isArray(t)) warn.push(`game UI tree "${name}": damaged entry in the save — skipped`); else if (ts) ts.load(t); else warn.push(`game UI tree "${name}": not in the game UI`); }
+    for (const [path, v] of Object.entries(plainObj(S.ui.points))) if (v != null) g.ui.set((s) => place(s, path, v));
   }
   if (S.camera) { g.camera.position.fromArray(S.camera.pos); g.orbit.target.fromArray(S.camera.target); }
   return warn;

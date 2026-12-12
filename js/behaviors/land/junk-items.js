@@ -28,7 +28,8 @@ export async function itemKit() {
       if (q) holder.quaternion.copy(q);
       if (parent) parent.add(holder);
       textures();
-      const it = W.add({ mesh: holder, mass: mass ?? info.mass, half: halfExtents(info), shape: shapeOf(info), kind, name: kind, variant: v, at, q, rubber: !!propsOf(kind).rubber });
+      const it = W.add({ mesh: holder, mass: mass ?? (info.variantMass && info.variantMass[v]) ?? info.mass,   // wariant z własną gęstością (sztabka stalowa)
+        half: halfExtents(info), shape: shapeOf(info), kind, name: kind, variant: v, at, q, rubber: !!propsOf(kind).rubber });
       it.spawned = true;
       if (scale.some((x) => x !== 1)) W.setScale(it, scale);
       return it;

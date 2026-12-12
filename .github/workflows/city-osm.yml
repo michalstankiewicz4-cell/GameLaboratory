@@ -20,7 +20,9 @@ jobs:
         with:
           node-version: 22
       - name: Fetch from Overpass
-        run: node tools/city-osm.mjs
+        id: fetch
+        # kod 2: część budynków bez świeżych danych — to, co pobrane, i tak trafia do main, potem akcja kończy się błędem
+        run: node tools/city-osm.mjs || { c=$?; [ $c -eq 2 ] && echo "partial=1" >> "$GITHUB_OUTPUT" || exit $c; }
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
@@ -30,3 +32,8 @@ jobs:
           git commit -m "City lab: Warsaw buildings from OpenStreetMap (tools/city-osm.mjs)"
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Fail on fetch errors
+        if: steps.fetch.outputs.partial == '1'
+        run: |
+          echo "::error::some landmarks were not fetched (OSM_ERRORS in js/models/city/landmarks/osm-data.js)"
+          exit 1

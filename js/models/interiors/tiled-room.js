@@ -148,7 +148,7 @@ export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h,
     materials: { tiles: M.tiles, ceiling: M.ceiling },
     tick(t) { if (renderer && !envRT) makeEnv(); if (mirror) mirror.material.uniforms.uTime.value = t; },
     dispose() {
-      own.forEach((g) => g.dispose()); if (mirror) mirror.dispose();
+      own.forEach((g) => g.dispose()); if (mirror) { mirror.geometry.dispose(); mirror.dispose(); }   // Reflector zwalnia cel i materiał, nie swoją geometrię
       if (envRT) envRT.dispose();
       for (const m of [M.tiles, M.ceiling, M.frame]) m.dispose();   // kopie pokoju (tekstury wspólne zostają) mapy
     },

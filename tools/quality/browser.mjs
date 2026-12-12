@@ -45,8 +45,10 @@ function keysOf(root, lab) {
 export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
   const pw = loadPlaywright();
   if (!pw) return { error: PLAYWRIGHT_HINT, findings: [], runs: [], skipped: [] };
-  const { srv, base } = await serve(root);
-  const browser = await pw.chromium.launch({ args: GL_ARGS });
+  // serwer i Chromium: błąd startu — sprawdzenie niepełne (kod 2) z raportem, nie wyjątek narzędzia; zawsze sprzątane
+  let srv = null, base = '', browser = null;
+  try { ({ srv, base } = await serve(root)); browser = await pw.chromium.launch({ args: GL_ARGS }); }
+  catch (e) { if (srv) srv.close(); return { error: `could not start the server or Chromium: ${e.message}`, findings: [], runs: [], skipped: [] }; }
   const findings = [], runs = [], skipped = [];
   const queue = [];
   for (const p of pages) {
@@ -64,7 +66,8 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       const status = got.some((f) => f.rule === 'api/open-failed') ? 'goto-failed' : 'ok';   // nieotwarta strona — nie „ok”
       runs.push({ page: job.url, mode: 'api', status, ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
-      if (got.length) log(`FAIL api    ${job.url} (${got.length})`);
+      const bad = got.filter((f) => f.level !== 'warning').length, warn = got.length - bad;   // ostrzeżenia (api/internal-error) nie są porażką strony
+      if (bad) log(`FAIL api    ${job.url} (${bad}${warn ? `, +${warn} warning(s)` : ''})`); else if (warn) log(`warn api    ${job.url} (${warn} warning(s))`);
       return;
     }
     const limit = SLOW_PAGES[job.url] ? Math.max(SLOW_PAGES[job.url][0], timeout * 2) : timeout;
@@ -119,11 +122,16 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   // próby API też pojedynczo: obok innych stron programowa karta graficzna wydłuża budowy ponad limit obietnicy (12 s)
   const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url] || j.mode === 'api';
   const runAll = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await one(list[i++]); })); };
-  for (const clean of [true, false]) {
-    const part = queue.filter((j) => (j.mode === 'clean') === clean);
-    await runAll(part.filter((j) => !heavy(j)), jobs);
-    await runAll(part.filter(heavy), 1);
+  try {
+    for (const clean of [true, false]) {
+      const part = queue.filter((j) => (j.mode === 'clean') === clean);
+      await runAll(part.filter((j) => !heavy(j)), jobs);
+      await runAll(part.filter(heavy), 1);
+    }
+  } catch (e) {
+    findings.push({ level: 'incomplete', rule: 'browser/crashed', page: '', msg: `the browser run stopped: ${e.message}` });
+  } finally {
+    await browser.close().catch(() => {}); srv.close();
   }
-  await browser.close(); srv.close();
   return { findings, runs, skipped, slow: Object.entries(SLOW_PAGES).filter(([u]) => pages.some((p) => p.url === u)).map(([page, [ms, why]]) => ({ page, ms, why })) };
 }

@@ -199,6 +199,7 @@ export class Zaps {
       v.addVectors(a, b).multiplyScalar(0.5).sub(cam);
       const half = (m.glowPx + 0.5) * perPx * v.length();
       s.subVectors(b, a).cross(v);
+      if (s.lengthSq() < 1e-12 * a.distanceToSquared(b) * (v.lengthSq() + 1e-9)) { s.subVectors(b, a); s.set(-s.z, 0, s.x); if (s.lengthSq() < 1e-12) s.set(1, 0, 0); }   // wzdłuż linii widoku
       s.multiplyScalar(half / (s.length() || 1));
       const o = j * 12;
       R[o] = a.x - s.x; R[o + 1] = a.y - s.y; R[o + 2] = a.z - s.z;

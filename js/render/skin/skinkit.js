@@ -160,7 +160,9 @@ const wrapS = (x) => x - Math.round(x);   // −0,5…0,5
 const reps = (tile, size) => Math.max(1, Math.round(tile / size));
 
 /* ---------------- generator ---------------- */
+export const MAX_RES = 2048;   // mapy powierzchni: bok najwyżej 2048 px (kilka tablic res² naraz)
 export function generate(def0, res = 512) {
+  res = Math.round(+res); if (!(res >= 16 && res <= MAX_RES)) throw new Error(`SkinKit: res must be 16–${MAX_RES} px`);
   const d = normalize(def0), N = res * res;
   const albedo = new Uint8Array(N * 4), H = new Float32Array(N), R = new Float32Array(N), M = new Float32Array(N);
   const put = (i, c) => { albedo[i * 4] = clamp(c[0]) * 255; albedo[i * 4 + 1] = clamp(c[1]) * 255; albedo[i * 4 + 2] = clamp(c[2]) * 255; albedo[i * 4 + 3] = 255; };
@@ -577,7 +579,7 @@ function strandRoots(geometry, d, seed) {
 
 // body — metry ciała na całe UV bryły [u, v] (rany i krew raz na ciało; domyślnie kula jak głowa)
 export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) {
-  const res = textureRes(res0), maps = generate(def0, res), d = maps.def;
+  const res = Math.min(MAX_RES, textureRes(res0)), maps = generate(def0, res), d = maps.def;
   const map = dataTex(maps.albedo, res, true), normalMap = dataTex(normalData(maps), res), rm = dataTex(rmData(maps), res);
   const textures = { map, normalMap, rm };
   // nakładka ran i krwi (bez ran — pusta 1 × 1: bez barwy, włosy wszędzie)

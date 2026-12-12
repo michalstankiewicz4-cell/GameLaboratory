@@ -6,7 +6,9 @@ export const script = {
   desc: 'A part travels along an axis between two positions with a channel from 0 to 1.',
   descPl: 'Część jedzie wzdłuż osi między dwoma położeniami z kanałem od 0 do 1.',
   create(ctx, cfg) {
-    const part = ctx.part(cfg.part), axis = cfg.axis || 'z';
+    if (cfg.axis != null && !['x', 'y', 'z'].includes(cfg.axis)) throw new Error(`script ${cfg.id || this.id}: axis must be 'x', 'y' or 'z' (got "${cfg.axis}")`);
+    if (typeof cfg.channel !== 'string' || !cfg.channel) throw new Error(`script ${cfg.id || this.id}: channel — the name of a channel`);
+    const part = ctx.part(cfg.part), axis = cfg.axis ?? 'z';
     let v = 0;
     return {
       targets: [cfg.part],

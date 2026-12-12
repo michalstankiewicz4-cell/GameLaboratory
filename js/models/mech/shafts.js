@@ -10,7 +10,7 @@ export function shaft({ len = 1, r = 0.0125, mat = 'steel', key: keyway = true, 
   // setKeys(odcinki) — przebudowa po złożeniu maszyny. Poza piastą wał jest gładki (łożysko obejmuje wał, nie wpust)
   const keys = new THREE.Group(); g.userData.spin.add(keys);
   const setKeys = (segs) => {
-    keys.clear();
+    keys.children.forEach((k) => k.geometry.dispose()); keys.clear();   // stare rowki: geometrie zwolnione (materiał M.dark — wspólny)
     for (const [x0, x1] of segs) { const a = Math.max(0.004, x0), b = Math.min(len - 0.004, x1); if (b - a < 0.004) continue; const k = mesh(box(b - a, 0.0018, r * 0.5), M.dark); k.position.set((a + b) / 2, r - 0.0006, 0); keys.add(k); }
   };
   setKeys(keyway === true ? [[len * 0.04, len * 0.96]] : Array.isArray(keyway) ? keyway : []);   // rowek wpustu — widać obrót

@@ -22,11 +22,14 @@ export function simplified(geo, cells = 16) {
     let r = map.get(k); if (r === undefined) { r = keep.length; keep.push(i); map.set(k, r); }
     rep[i] = r;
   }
-  const ix = geo.index, tc = (ix ? ix.count : n) / 3, tris = [];
-  for (let t = 0; t < tc; t++) {
+  const ix = geo.index, tc = (ix ? ix.count : n) / 3, tris = [], groups = [];
+  const tri = (t) => {
     const a = rep[ix ? ix.getX(t * 3) : t * 3], b = rep[ix ? ix.getX(t * 3 + 1) : t * 3 + 1], c = rep[ix ? ix.getX(t * 3 + 2) : t * 3 + 2];
     if (a !== b && b !== c && a !== c) tris.push(a, b, c);
-  }
+  };
+  // grupy materiałów (siatka z tablicą materiałów): trójkąty po grupach, grupy odtworzone w wyniku — bez nich nic by się nie rysowało
+  if (geo.groups.length) for (const g of geo.groups) { const s0 = tris.length; for (let t = Math.floor(g.start / 3); t < Math.min(tc, Math.floor((g.start + g.count) / 3)); t++) tri(t); groups.push([s0, tris.length - s0, g.materialIndex]); }
+  else for (let t = 0; t < tc; t++) tri(t);
   if (tris.length / 3 > tc * 0.7) { per.set(cells, geo); return geo; }   // mało zysku — zostaje jak była
   const out = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(geo.attributes)) {
@@ -35,6 +38,7 @@ export function simplified(geo, cells = 16) {
     out.setAttribute(name, new THREE.BufferAttribute(arr, s));
   }
   out.setIndex(keep.length > 65535 ? new THREE.Uint32BufferAttribute(tris, 1) : new THREE.Uint16BufferAttribute(tris, 1));
+  for (const [s0, c, m] of groups) if (c) out.addGroup(s0, c, m);
   out.computeBoundingSphere(); out.computeBoundingBox();
   per.set(cells, out);
   return out;

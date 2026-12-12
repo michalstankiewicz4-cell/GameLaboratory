@@ -350,12 +350,14 @@ RECIPES.priceBoard = (m) => {
   x.font = '400 19px Arial'; x.fillText('Metal tylko przetopiony. Opony całe lub zgniecione.', 24, 395); m.map = tex(c);
 };
 
+const MISSING = new Set();   // nazwy przepisów bez generatora — ostrzeżenie raz na nazwę
 export function applyTextures() {
   for (const m of allMaterials()) {
     if (m.userData.textured) continue;
     m.userData.textured = true;
-    const d = m.userData.def, f = d && d.tex && RECIPES[d.tex];
+    const d = m.userData.def, f = d && d.tex && Object.hasOwn(RECIPES, d.tex) ? RECIPES[d.tex] : null;
     if (f) { f(m, d); m.needsUpdate = true; }
+    else if (d && d.tex && !MISSING.has(d.tex)) { MISSING.add(d.tex); console.warn(`JunkKit: no texture recipe "${d.tex}" (material ${m.name || '?'}) — drawn without the texture`); }
   }
 }
 export { RECIPES, canvas, tex, fbm, valueNoise, grayCanvas };

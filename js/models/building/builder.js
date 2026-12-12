@@ -109,10 +109,26 @@ export function createBuilder({ group }) {
     if (e.kind === 'brick') rebuildMortar();
     return e;
   }
+  // usuwa element; cegły wyżej, które straciły całe podparcie (ta sama zasada co validate), znikają razem z nim
+  // → lista usuniętych (pierwszy — e)
   function remove(e) {
-    const i = els.indexOf(e); if (i < 0) return;
-    els.splice(i, 1); group.remove(e.mesh);
-    if (e.kind === 'brick') { for (let a = 0; a < e.nx; a++) for (let b = 0; b < e.nz; b++) cells.delete(key(e.i + a, e.j + b, e.k)); rebuildMortar(); }
+    const i = els.indexOf(e); if (i < 0) return [];
+    const out = [];
+    const drop = (q) => {
+      const n = els.indexOf(q); if (n < 0) return;
+      els.splice(n, 1); group.remove(q.mesh); out.push(q);
+      if (q.kind !== 'brick') return;
+      for (let a = 0; a < q.nx; a++) for (let b = 0; b < q.nz; b++) cells.delete(key(q.i + a, q.j + b, q.k));
+      const above = new Set();
+      for (let a = 0; a < q.nx; a++) for (let b = 0; b < q.nz; b++) { const u = cells.get(key(q.i + a, q.j + b, q.k + 1)); if (u) above.add(u); }
+      for (const u of above) {
+        let sup = 0; for (let a = 0; a < u.nx; a++) for (let b = 0; b < u.nz; b++) if (cells.has(key(u.i + a, u.j + b, u.k - 1))) sup++;
+        if (!sup) drop(u);
+      }
+    };
+    drop(e);
+    if (out.some((q) => q.kind === 'brick')) rebuildMortar();
+    return out;
   }
   function clear() { for (const e of [...els]) { group.remove(e.mesh); } els.length = 0; cells.clear(); rebuildMortar(); }
   // spoiny: wsporna pod każdą cegłą i czołowe między sąsiadami w warstwie
@@ -176,8 +192,9 @@ export function placeElements(B, list) {
   for (const q of Array.isArray(list) ? list : []) {
     if (!elementOk(q)) continue;
     if (q.k === 'b') {
-      const [nx, nz] = B.footprint(q.fmt, q.rot), c = { kind: 'brick', type: q.type, fmt: q.fmt, rot: q.rot, i: q.i, j: q.j, k: q.c, nx, nz, ok: true };
-      c.box = B.brickBox(c); if (B.place(c)) n++;
+      // ta sama kontrola co przy murowaniu ręką (nad płytą, wolne pole, podparcie, bez kolizji) — zły zapis nie postawi cegły w powietrzu
+      const [nx, nz] = B.footprint(q.fmt, q.rot), c = B.validate({ kind: 'brick', type: q.type, fmt: q.fmt, rot: q.rot, i: q.i, j: q.j, k: q.c, nx, nz });
+      if (c.ok && B.place(c)) n++;
     } else if (q.k === 'd') {
       const dims = q.edge ? [q.L, q.w, q.t] : [q.L, q.t, q.w], sx = q.rot % 2 ? dims[2] : dims[0], sz = q.rot % 2 ? dims[0] : dims[2], p = new THREE.Vector3().fromArray(q.p);
       if (B.place({ kind: 'board', species: q.species, t: q.t, w: q.w, L: q.L, rot: q.rot, edge: q.edge, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, p.y - dims[1] / 2, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, p.y + dims[1] / 2, p.z + sz / 2)) })) n++;

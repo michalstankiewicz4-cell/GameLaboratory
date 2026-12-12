@@ -49,18 +49,21 @@ export const BODY_DEFAULTS = {
     { kind: 'lava', where: 'core', amount: 100 },
   ],
 };
-export const SHAPES = { sphere: 'Sphere (planetoid)', cube: 'Cube', pair: 'Two spheres', boxes: 'Boxes', belt: 'Belt of rocks', balls: 'Test balls (one per kind)', text: 'Text' };
+export const SHAPES = { sphere: 'Sphere (planetoid)', cube: 'Cube', pair: 'Sphere and cube', boxes: 'Boxes', belt: 'Belt of rocks', balls: 'Test balls (one per kind)', text: 'Text' };
 
 export const MAX_CELLS = 16e6;
+export const MAX_LAYERS = 16;
 export function normalizeBody(d = {}) {
   const b = { ...BODY_DEFAULTS, ...d };
   if (!SHAPES[b.shape]) b.shape = 'sphere';
   b.radius = Math.max(1, Math.min(40, +b.radius || 8)); b.voxel = Math.max(0.1, Math.min(2, +b.voxel || 0.5)); b.seed = Math.max(1, Math.round(+b.seed || 1));
   b.text = typeof b.text === 'string' ? b.text.slice(0, 12) : BODY_DEFAULTS.text;
   // budżet pamięci: siatka najwyżej MAX_CELLS komórek (ok. 9 B na komórkę: rodzaj, znacznik, głębokość, kolejka — ok. 150 MB); większa — grubszy woksel
-  const side = 2 * b.radius / b.voxel;
-  if (side ** 3 > MAX_CELLS) b.voxel = Math.ceil(2 * b.radius / Math.cbrt(MAX_CELLS) * 100) / 100;
-  b.layers = (Array.isArray(b.layers) ? b.layers : BODY_DEFAULTS.layers).filter((l) => l && KINDS[l.kind] && WHERE[l.where]).map((l) => ({ kind: l.kind, where: l.where, amount: Math.max(0, Math.min(100, +l.amount || 0)) }));
+  // para (kula i sześcian obok siebie) i kule próbne zajmują siatkę ok. 2× dłuższą w każdą stronę niż kula o tym promieniu
+  const side = (b.shape === 'pair' || b.shape === 'balls' ? 2 : 1) * 2 * b.radius / b.voxel;
+  if (side ** 3 > MAX_CELLS) b.voxel = Math.ceil(side * b.voxel / Math.cbrt(MAX_CELLS) * 100) / 100;
+  // warstw najwyżej MAX_LAYERS (każda przechodzi całą siatkę komórek); rodzaj i miejsce — własne klucze tablic
+  b.layers = (Array.isArray(b.layers) ? b.layers : BODY_DEFAULTS.layers).filter((l) => l && Object.hasOwn(KINDS, l.kind) && Object.hasOwn(WHERE, l.where)).slice(0, MAX_LAYERS).map((l) => ({ kind: l.kind, where: l.where, amount: Math.max(0, Math.min(100, +l.amount || 0)) }));
   // materiały bloków stałych tej bryły (opisy MatKit; brak — materiał domyślny rodzaju, KINDS[].mat)
   b.mats = Object.fromEntries(Object.entries(b.mats && typeof b.mats === 'object' ? b.mats : {})
     .filter(([k, v]) => KINDS[k] && KINDS[k].state === 'solid' && v && typeof v === 'object'));
@@ -85,6 +88,7 @@ export function buildBody(def0) {
     rows: [[1, 2, 3], [4, 5, 6, 7]], colors: KIND_IDS.map((k) => [0, 0, 0]), count: 8, max: 4 };
   const sh = buildShape(look, s);
   const [NX, NY, NZ] = sh.dims || [sh.N, sh.N, sh.N], N = NX * NY * NZ;
+  if (N > MAX_CELLS * 1.25) throw new Error(`blocks: the grid would have ${Math.round(N / 1e6)} M cells (at most ${MAX_CELLS / 1e6} M) — a bigger voxel or a smaller body`);   // obrona: siatka kształtu większa niż szacunek
   const halfX = NX * s / 2, halfY = NY * s / 2, halfZ = NZ * s / 2;
   const at = (i, j, k) => (k * NY + j) * NX + i;
   // 0 — pusto, inaczej indeks rodzaju + 1

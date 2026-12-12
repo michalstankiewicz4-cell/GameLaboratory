@@ -12,7 +12,7 @@ import { WEATHER } from '../../envs/sky/skykit.js';
 import { pick } from '../shared/saved.js';
 import { PRESETS as MAT_PRESETS, normalize as matNormalize } from '../../render/materials/matkit.js';
 import { TYPES, TYPE_IDS, WINDOW_STYLES, GROUND_KINDS, ROOF_TYPES, FOOTPRINTS, normalizeSpec, build, setNight, setPom, clearBakes, facadeKey, LANDMARK_IDS, landmarkInfo, landmarkStyle, OSM_SOURCE } from '../../models/city/citykit.js';
-import { cleanPolygon } from '../../models/city/footprint.js';
+import { cleanPolygon, simplePolygon } from '../../models/city/footprint.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createDestructMode } from './destruct/destruct.js';
@@ -320,7 +320,8 @@ function startDraw() {
 }
 function endDraw(ok) {
   drawing = false; drawLine.visible = grid.visible = false; $('draw').textContent = 'Draw outline';
-  const poly = ok ? cleanPolygon(pts) : null;
+  const poly0 = ok ? cleanPolygon(pts) : null, poly = poly0 && simplePolygon(poly0) ? poly0 : null;
+  if (poly0 && !poly) status('The outline crosses itself — draw it again without crossing lines.');
   if (poly) {
     spec.footprint.shape = 'custom'; spec.footprint.points = poly;
     const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]);

@@ -1,6 +1,6 @@
 /* Polish for labs/blocks.html (ui/shell/i18n.js; shared words: ui/i18n/pl/common.js) */
 window.LabPL.add({
-  "Sphere (planetoid)": "Kula (planetoida)", "Cube": "Sześcian", "Two spheres": "Dwie kule", "Boxes": "Pudła", "Belt of rocks": "Pas skał", "Test balls (one per kind)": "Kule próbne (po jednej na rodzaj)",
+  "Sphere (planetoid)": "Kula (planetoida)", "Cube": "Sześcian", "Sphere and cube": "Kula i sześcian", "Boxes": "Pudła", "Belt of rocks": "Pas skał", "Test balls (one per kind)": "Kule próbne (po jednej na rodzaj)",
   "Bite on click": "Gryzienie kliknięciem", "Clear the loose": "Usuń luźne", "The body's shape": "Kształt bryły", "Click the body to bite a hole (otherwise: drag turns the camera)": "Kliknij bryłę, żeby wygryźć dziurę (inaczej: przeciąganie obraca kamerę)",
   "Build the body again (everything bitten comes back)": "Zbuduj bryłę od nowa (wszystko wygryzione wraca)", "Remove the loose droplets, gas and debris": "Usuń luźne krople, gaz i odłamki", "Blocks": "Bloki",
   "Bodies built of blocks, as in Hive Hunger: rock, iron, ice, sandstone, water, lava and gas in layers. Click the body to bite a hole: water and lava come loose as droplets that hold together into floating blobs, gas as a drifting cloud — in space there is no gravity. Solid blocks take their look from the materials lab. Right-drag or Shift-drag turns the camera, the wheel zooms.":

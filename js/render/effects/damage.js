@@ -181,7 +181,7 @@ export class DamageFx {
   }
   get counts() { return { smoke: this.emitters.length, sparks: Array.from(this.kLife).filter((l) => l < 1).length, blasts: this.blasts.length, marks: [...this.marks.values()].filter((k) => k.on).length }; }
   clear() { this.emitters = []; this.sAlpha.fill(0); this.kLife.fill(1); for (const b of this.blasts) b.t = 99; this.step(); for (const a of [...this.marks.keys()]) this.unmark(a); }
-  dispose() { this.clear(); this.parent.remove(this.group); this.smokePts.geometry.dispose(); this.smokePts.material.dispose(); this.sparkPts.geometry.dispose(); this.sparkPts.material.dispose(); }
+  dispose() { this.clear(); this.parent.remove(this.group); this.smokePts.geometry.dispose(); this.smokePts.material.dispose(); this.sparkPts.geometry.dispose(); this.sparkPts.material.dispose(); this.decalGeo.dispose(); this.decalMat.dispose(); }   // spalenizna: wspólna geometria i materiał znaczników (tekstura T — wspólna dla modułu)
 }
 
 // Uszkodzenia statku ShipKit rysowane przez DamageFx: co klatkę miejsca uszkodzeń (model.damageSites — kotwice na

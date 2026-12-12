@@ -217,10 +217,12 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     const data = cleanMachine(data0);   // zły zapis — błąd przed wyczyszczeniem stołu (maszyna zostaje)
     clear(false);
     for (const q of data.parts) { const p = make(q.type, q.params, q.n); p.rot = q.rot || 0; p.pivot.rotation.y = p.rot * Math.PI / 2; p.pivot.position.fromArray(q.pos); parts.push(p); }
-    for (const q of data.links) { const a = parts.find((p) => p.n === q.a), b = parts.find((p) => p.n === q.b); if (a && b) { const l = { a, b, kind: q.kind }; if (q.up) { const P = (r) => [parts.find((p) => p.n === r[0]), r[1]]; l.up = P(q.up); l.dn = P(q.dn); } links.push(l); buildVisual(l); } }
+    for (const q of data.links) { const a = parts.find((p) => p.n === q.a), b = parts.find((p) => p.n === q.b); if (a && b) { const l = { a, b, kind: q.kind }; if (q.up) { const P = (r) => [parts.find((p) => p.n === r[0]), r[1]], has = ([pt, k]) => pt && pt.b.ports && Object.hasOwn(pt.b.ports, k); l.up = P(q.up); l.dn = P(q.dn); if (!has(l.up) || !has(l.dn)) { console.warn(`Workshop: hose ${q.a}–${q.b} names a port the part does not have — skipped`); continue; } } links.push(l); buildVisual(l); } }
     rpm = data.rpm ?? rpm; brake = data.brake ?? brake; dirty = true; buildUI();
   }
-  function clear(doSave = true) { for (const l of [...links]) dropLink(l); ELC.clear(); FLU.clear(); OPT.clear(); for (const p of [...parts]) { group.remove(p.pivot); disposeObject(p.pivot, { materials: false }); } parts.length = 0; sel = null; nextId = 1; running = false; dirty = true; if (doSave) { save(); buildUI(); } }
+  // część wstawiana, jeszcze nie na stole: zdjęta i zwolniona (Esc, nowe wstawianie, wyczyszczenie stołu, przykład)
+  function dropPlace() { if (!place) return; group.remove(place.pivot); disposeObject(place.pivot, { materials: false }); place = null; }
+  function clear(doSave = true) { dropPlace(); for (const l of [...links]) dropLink(l); ELC.clear(); FLU.clear(); OPT.clear(); for (const p of [...parts]) { group.remove(p.pivot); disposeObject(p.pivot, { materials: false }); } parts.length = 0; sel = null; nextId = 1; running = false; dirty = true; if (doSave) { save(); buildUI(); } }
   // przykład przesuwu: silnik → sprzęgło → wał na łożyskach → tarcza korbowa → korbowód → suwak; obok zębnik z listwą na drugim wale (pas 1 : 2)
   function exampleLin() {
     clear(false);
@@ -333,7 +335,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   // przerwany gest (anulowanie, utrata przechwycenia, okno w tle): przycisk puszczony, przeciąganie zakończone
   function cancelPointer() { if (pressing) pressDev(pressing, false); pressing = null; if (dragging) { dragging = null; save(); } }
   function onKey(e) {
-    if (e.code === 'Escape') { if (place) { group.remove(place.pivot); place = null; } linkFrom = null; msg = ''; buildUI(); return true; }
+    if (e.code === 'Escape') { dropPlace(); linkFrom = null; msg = ''; buildUI(); return true; }
     if (!sel) return false;
     if (e.code === 'KeyR') { rotateSel(); return true; }
     if (e.code === 'KeyL') { startLink(); return true; }
@@ -379,7 +381,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     const ts = el('select', {}); ts.append(...WS_PARTS.map((d) => el('option', { value: d.type, textContent: d.name }))); ts.value = typeSel; ts.onchange = () => { typeSel = ts.value; newParams = {}; buildUI(); };
     kids.push(el('div', { className: 'row' }, el('span', { textContent: 'Część' }), ts));
     for (const q of def.params) kids.push(paramRow(q, newParams[q.key] ?? q.def, (v) => { newParams[q.key] = v; }));
-    const ins = el('button', { type: 'button', textContent: 'Wstaw na stół' }); ins.onclick = () => { if (place) group.remove(place.pivot); place = make(typeSel, newParams); msg = T('Wskaż miejsce na stole i kliknij (Esc — anuluj).', 'Point to a place on the table and click (Esc — cancel).'); buildUI(); };
+    const ins = el('button', { type: 'button', textContent: 'Wstaw na stół' }); ins.onclick = () => { dropPlace(); place = make(typeSel, newParams); msg = T('Wskaż miejsce na stole i kliknij (Esc — anuluj).', 'Point to a place on the table and click (Esc — cancel).'); buildUI(); };
     kids.push(el('div', { className: 'btns' }, ins));
     kids.push(el('h3', { textContent: 'Napęd' }));
     const run = el('button', { type: 'button', textContent: running ? 'Zatrzymaj' : 'Uruchom', className: running ? 'on' : '' }); run.onclick = () => { running = !running; buildUI(); };

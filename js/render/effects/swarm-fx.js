@@ -139,7 +139,7 @@ export function createSwarmEffects(root, S) {
     h.stepWarp(true); h.renderTrails(camera);
     // znaczniki, tunele, fale skanu
     for (const e of live.marker) e.m.update();
-    live.marker = live.marker.filter((e) => { if (e.age > S.marker.lifeFrames + 2) { root.remove(e.m.group); return false; } return true; });
+    live.marker = live.marker.filter((e) => { if (e.age > S.marker.lifeFrames + 2) { e.m.dispose(); return false; } return true; });
     for (const e of live.portal) e.p.update(worldCamera, e.toward ? e.toward.clone().applyMatrix4(root.matrixWorld) : worldCamera.position);
     live.portal = live.portal.filter((e) => { if (e.age > 30 && e.p.openness <= 0 && e.p.target === 0) { e.p.dispose(); return false; } return true; });
     scans.update();
@@ -147,7 +147,8 @@ export function createSwarmEffects(root, S) {
   return {
     play, step,
     counts: () => ({ ...Object.fromEntries(Object.entries(live).map(([k, a]) => [k, a.length])), warp: h.trails.length + Array.from(h.warpT).filter((x) => x > 0).length, scan: scans.list.length }),
-    clear() { for (const k of Object.keys(live)) live[k] = []; scans.clear(); h.warpT.fill(0); h.trails.length = 0; },
+    // znaczniki i portale mają własne grupy w scenie i zasoby — zdjęte i zwolnione, nie tylko zapomniane
+    clear() { for (const e of live.marker) e.m.dispose(); for (const e of live.portal) e.p.dispose(); for (const k of Object.keys(live)) live[k] = []; scans.clear(); h.warpT.fill(0); h.trails.length = 0; },
     // przebudowa zestawu: jak clear, a do tego zasoby własne — kula fal skanu i tekstury wiązek (makeBeams; geometrie
     // i materiały wiązek zwalnia sprzątanie root)
     dispose() {

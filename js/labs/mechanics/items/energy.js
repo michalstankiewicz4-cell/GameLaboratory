@@ -127,7 +127,16 @@ export const ENERGY = [
     ],
     build(p) {
       const b = PW.battery({ chem: p.chem, series: p.series, Ah: p.Ah }), u = b.userData, bat = createBattery({ chem: p.chem, series: p.series, Ah: p.Ah, soc: 1 }), B = bat.state, g = new THREE.Group(); g.add(b);
-      const tRun = () => (p.I > 0 ? B.soc * p.Ah / p.I : Infinity);
+      // czas do odcięcia: ten sam model co symulacja (Peukert, napięcie pod obciążeniem) na kopii akumulatora (ok. 400 kroków)
+      // (SoC × Ah / I zawyżał czas przy większym prądzie); liczony na nowo, gdy zmieni się stan albo prąd
+      let tMemo = null;
+      const tRun = () => {
+        if (!(p.I > 0)) return Infinity; if (B.cut) return 0;
+        const k = `${B.soc.toFixed(4)}|${p.I}`; if (tMemo && tMemo.k === k) return tMemo.h;
+        const c = createBattery({ chem: p.chem, series: p.series, Ah: p.Ah, soc: B.soc }), dt = Math.max(30, B.soc * p.Ah / p.I * 3600 / 400); let t = 0;   // ok. 400 kroków
+        while (!c.state.cut && c.state.soc > 0 && t < 3600 * 1000) { c.step(dt, p.I); t += dt; }
+        tMemo = { k, h: t / 3600 }; return tMemo.h;
+      };
       const warn = [];
       if (p.I > p.Ah * (p.chem === 'agm' ? 1 : 2)) warn.push(T(`Prąd ${num(p.I, 1)} A powyżej zalecanego rozładowania (${p.chem === 'agm' ? '1 C' : '2 C'}) — grzanie, spadek pojemności.`, `Current ${num(p.I, 1)} A above the recommended discharge (${p.chem === 'agm' ? '1 C' : '2 C'}) — heating, capacity loss.`));
       const live = () => [['Stan naładowania SoC', `${num(B.soc * 100, 1)} %`], ['Napięcie spoczynkowe (OCV)', `${num(bat.ocv(), 2)} V`], ['Napięcie pod obciążeniem', `${num(B.U, 2)} V`], ['Spadek na rezystancji wewnętrznej', `${num(p.I * bat.R, 2)} V`], ['Pobrana energia', `${num(B.Wh, 1)} Wh`], ['Czas pracy do końca', Number.isFinite(tRun()) ? `${num(tRun(), 2)} h` : '—'], ['Czas symulowany', `${num(B.t / 3600, 2)} h`], ['Odcięcie (BMS / wyłącznik)', B.cut ? T('TAK — napięcie poniżej odcięcia', 'YES — voltage below cut-off') : T('nie', 'no')]];

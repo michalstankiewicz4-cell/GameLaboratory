@@ -80,7 +80,9 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
   `power`, `density`) dopisane do obiektu. Potem zasób: `save('qualityProbe')` → zapis w `gameLab.assets.v1` popsuty
   jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/hang` (wywołanie nie wróciło w 20 s — pętla bez
   końca), `api/no-settle` (obietnica bez wyniku w 12 s), `api/pageerror` (wyjątek strony po wywołaniu — zatruty stan,
-  np. NaN w pętli klatki). Rzucony błąd z opisem to dobra odpowiedź — nie jest zgłaszany. Pominięte z założenia
+  np. NaN w pętli klatki). Rzucony błąd z opisem to dobra odpowiedź — nie jest zgłaszany; `TypeError`,
+  `ReferenceError` albo przepełniony stos (rzucone lub w odrzuconej obietnicy) to awaria wnętrza — ostrzeżenie
+  `api/internal-error` (jedno na metodę). Pominięte z założenia
   długie metody: `SKIP_METHODS` (`measure…`, `bench…`, `download`, `export`, `screenshot`, `record`, `print`, `share`,
   `open`). Strona bez okna `…Api` — bez prób.
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są

@@ -14,7 +14,7 @@ export class MetalFlow {
     this.L = layout; this.root = castingRoot; castingRoot.updateMatrixWorld(true);
     this.M = castingRoot.matrixWorld.clone(); this.Mi = this.M.clone().invert();
     this.S = new THREE.Vector3().setFromMatrixScale(this.M).x;   // obiekt w skali: ruch liczony w układzie linii (g / S)
-    this.dV = 0.00004;                                    // m³ na cząstkę (40 ml)
+    this.dV = 0.00004 * this.S ** 3;                      // m³ na cząstkę (40 ml w skali 1 — kropla rośnie z modelem, jak formy)
     this.p = new Float32Array(MAX * 3); this.v = new Float32Array(MAX * 3); this.al = new Float32Array(MAX); this.dens = new Float32Array(MAX); this.n = 0;
     this.mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 8, 6), lavaMaterial({ heat: 1, scale: 9 }), MAX);
     this.mesh.count = 0; this.mesh.frustumCulled = false; scene.add(this.mesh);
@@ -26,10 +26,12 @@ export class MetalFlow {
     this.wasted = 0; this.held = []; this.small = false;   // rozdzielacz: false — duże formy (LAYOUT.pour), true — małe (LAYOUT.pour2)
      this.m4 = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.tmp = new THREE.Vector3();
   }
+  // → false, gdy strumień pełny (porcja nie wyleciała — wołający liczy ją jako rozlaną)
   emit(worldPos, worldVel, mix) {
-    if (this.n >= MAX) return;
+    if (this.n >= MAX) return false;
     const k = this.n++, lp = worldPos.clone().applyMatrix4(this.Mi), lv = worldVel.clone().transformDirection(this.Mi).multiplyScalar(worldVel.length() / this.S);
     this.p.set([lp.x + (Math.random() - 0.5) * 0.01, lp.y, lp.z], k * 3); this.v.set([lv.x, lv.y, lv.z], k * 3); this.al[k] = mix.al; this.dens[k] = mix.density;
+    return true;
   }
   kill(k) { const j = --this.n; if (k !== j) { this.p.copyWithin(k * 3, j * 3, j * 3 + 3); this.v.copyWithin(k * 3, j * 3, j * 3 + 3); this.al[k] = this.al[j]; this.dens[k] = this.dens[j]; } }
   step(dt) {

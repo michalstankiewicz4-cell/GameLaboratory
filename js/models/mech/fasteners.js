@@ -119,7 +119,7 @@ export function hexNut({ d = 0.01, finish = 'zinc', name } = {}) {
   const D = METRIC[Math.round(d * 1000)] || METRIC[10], F = finishes()[finish] || finishes().zinc, g = new THREE.Group(), h = (d - D.d3) / 2;
   g.name = name || `Nakrętka M${Math.round(d * 1000)}`;
   const body = mesh(hexGeometry({ s: D.s, h: D.m, hole: d / 2 + 0.0004 }), F); g.add(body);   // otwór: średnica zewnętrzna gwintu z luzem (dno gwintu nakrętki)
-  const thr = mesh(threadGeometry({ R: d / 2 + 0.00005, h: h * 0.9, P: D.P, y0: 0, y1: D.m, inner: true }), F); thr.userData.doctorOk = ['clash', 'seethrough']; g.add(thr);   // gwint wewnętrzny: od środka śruby; z zewnątrz widać go tylko przez otwór
+  const thr = mesh(threadGeometry({ R: d / 2 + 0.0002, h: h * 0.9, P: D.P, y0: 0, y1: D.m, inner: true }), F); thr.userData.doctorOk = ['clash', 'seethrough']; g.add(thr);   // gwint wewnętrzny (dno 0,2 mm od ściany otworu — bez szczeliny i bez wspólnej powierzchni): od środka śruby; z zewnątrz widać go tylko przez otwór
   Object.assign(g.userData, { d, m: D.m, P: D.P, finish, data: D, mass: STEEL_RHO * (D.s * D.s * 0.866 - Math.PI * d * d / 4) * D.m });
   return g;
 }

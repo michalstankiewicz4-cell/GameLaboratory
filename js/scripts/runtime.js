@@ -9,14 +9,15 @@
 import { SCRIPTS } from './registry.js';
 
 export function attachScripts(root, defs, { materials = {}, wheels = [], sound = null } = {}) {
-  const byName = new Map(); root.traverse((o) => { if (o.name && !byName.has(o.name)) byName.set(o.name, o); });
+  // nazwa powtórzona w modelu — część niejednoznaczna: skrypt, który jej szuka, dostaje błąd zamiast pierwszej z brzegu
+  const byName = new Map(), twice = new Set(); root.traverse((o) => { if (!o.name) return; if (byName.has(o.name)) twice.add(o.name); else byName.set(o.name, o); });
   const ctx = {
     root, materials, wheels, sound,
-    part(name) { const o = byName.get(name); if (!o) throw new Error(`script: no part named "${name}" in the model`); return o; },
+    part(name) { const o = byName.get(name); if (!o) throw new Error(`script: no part named "${name}" in the model`); if (twice.has(name)) throw new Error(`script: several parts are named "${name}" — give the one the script moves its own name`); return o; },
   };
   const channels = {}, physics = new Map();
   const list = defs.map((d, i) => {
-    const def = SCRIPTS[d.script]; if (!def) throw new Error(`script: unknown script "${d.script}"`);
+    const def = d && typeof d.script === 'string' && Object.hasOwn(SCRIPTS, d.script) ? SCRIPTS[d.script] : null; if (!def) throw new Error(`script: unknown script "${d.script}"`);
     return { id: d.id || `${d.script}-${i}`, def, cfg: d, run: def.create(ctx, d), on: true };
   });
   return {

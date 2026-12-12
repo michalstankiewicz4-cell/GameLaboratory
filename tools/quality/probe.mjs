@@ -63,11 +63,12 @@ async function callOne({ path, argsSrc, ASYNC }) {
   try {
     const r = fn.apply(self, args);
     if (r && typeof r.then === 'function') {
-      const out = await Promise.race([r.then(() => 'ok', () => 'rejected'), new Promise((ok) => setTimeout(() => ok('timeout'), ASYNC))]);
-      return { async: out };
+      let why = null;
+      const out = await Promise.race([r.then(() => 'ok', (e) => { why = e; return 'rejected'; }), new Promise((ok) => setTimeout(() => ok('timeout'), ASYNC))]);
+      return { async: out, ...(why ? { name: (why && why.name) || '', msg: String(why && why.message || why).slice(0, 120) } : {}) };
     }
     return { ok: true };
-  } catch (e) { return { threw: String(e && e.message || e).slice(0, 120) }; }
+  } catch (e) { return { threw: String(e && e.message || e).slice(0, 120), name: (e && e.name) || '' }; }
 }
 
 export async function probePage({ browser, base, url, root, timeout = 60000, settle = 1500, log = () => {} }) {
@@ -104,6 +105,8 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
   log(`api  ${url}: ${methods.length} methods`);
   const GENERIC = ['Infinity', '1e300', '-1', '0', 'NaN', "'__proto__'", "'constructor'", 'null', '{}', '{ constructor: 5, toString: 5, valueOf: 5 }', "'x', Infinity", "'x', { n: Infinity, sec: Infinity }"];
   const BIG = 'n: Infinity, count: Infinity, sec: Infinity, power: Infinity, density: Infinity, ';   // liczności w obiekcie z przykładu
+  let internal = null;
+  const INTERNAL = (r) => r.name === 'TypeError' || r.name === 'ReferenceError' || (r.name === 'RangeError' && /call stack|array length/i.test(r.threw ?? r.msg ?? ''));
   for (const path of methods) {
     const name = path.split('.').pop();
     if (SKIP_METHODS.test(name)) continue;
@@ -120,7 +123,11 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS) / 1000} s — an endless loop or unbounded work`); await open(); break; }
       if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${path}(${args}): the page context was lost (closed, navigated or crashed): ${r.dead.slice(0, 160)}` }); await open(); break; }
       if (r.async === 'timeout') { add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
+      // błąd argumentu to Error z opisem; TypeError / ReferenceError / przepełniony stos to awaria wnętrza, nie walidacja
+      if (!internal && (r.threw != null || r.async === 'rejected') && INTERNAL(r)) internal = `${path}(${args}) → ${r.name}: ${r.threw ?? r.msg}`;
     }
+    if (internal) findings.push({ rule: 'api/internal-error', level: 'warning', page: url, mode: 'api', msg: `${internal.slice(0, 300)} — a bad argument should get an Error with a description` });
+    internal = null;
     await page.waitForTimeout(400).catch(() => {});
     if (errors.length > before) { add('api/pageerror', `after ${path}(bad arguments): ${errors[before].slice(0, 200)}`); await open(); }
   }

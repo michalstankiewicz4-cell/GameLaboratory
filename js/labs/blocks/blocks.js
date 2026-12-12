@@ -162,7 +162,8 @@ function numFields(boxId, obj, keys, onChange) {
     const row = document.createElement('div'); row.className = 'row';
     const l = document.createElement('span'); l.textContent = FIELD_LABELS[k] || k;
     const inp = document.createElement('input'); Object.assign(inp, { type: 'number', step: 'any', value: obj[k] });
-    inp.onchange = () => { obj[k] = +inp.value; save(); onChange(); };
+    // ta sama zasada co przy odczycie zapisu: liczba skończona ≥ 0 (ujemne tłumienie, zasięg, rozmiar odwracały symulację)
+    inp.onchange = () => { const v = +inp.value; if (inp.value === '' || !Number.isFinite(v) || v < 0) { inp.value = obj[k]; return; } obj[k] = v; save(); onChange(); };
     row.append(l, inp, document.createElement('output')); box.append(row);
   }
 }

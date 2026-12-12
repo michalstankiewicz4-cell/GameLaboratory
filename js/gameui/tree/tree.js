@@ -35,6 +35,7 @@ export function emptyTree(name = 'New tree') {
 }
 
 // sprawdza i uzupełnia drzewko (z pliku, z zasobu, z API); zwraca poprawne albo rzuca błąd
+export const MAX_NODES = 1000;   // węzłów w jednym drzewku
 export function normalizeTree(d) {
   if (!d || typeof d !== 'object' || (d.format && d.format !== FORMAT) || !Array.isArray(d.nodes)) throw new Error(`not a tree (format: ${FORMAT})`);
   // tylko własne klucze tabel (nie „__proto__” / „constructor”), punkty — dwa napisy
@@ -45,18 +46,20 @@ export function normalizeTree(d) {
   for (const [k, b] of Object.entries(d.branches && typeof d.branches === 'object' ? d.branches : {})) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && b && typeof b === 'object') t.branches[k] = { label: String(b.label || k), labelPl: String(b.labelPl || ''), color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#888888' };
   if (!t.branches.core) t.branches.core = emptyTree().branches.core;
   const num = (v, def, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def);
-  const seen = new Set();   // powtórzone id: zostaje pierwszy węzeł (TreeState szuka węzłów po id)
+  const seen = new Set(), dup = [];   // powtórzone id: zostaje pierwszy węzeł (TreeState szuka węzłów po id); lekarz je zgłasza (t.dropped)
   const BAD = new Set(['__proto__', 'constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty']);   // id węzła — klucz w tabelach (byId, memo)
-  t.nodes = d.nodes.filter((n) => n && typeof n.id === 'string' && n.id && !BAD.has(n.id) && !seen.has(n.id) && seen.add(n.id)).map((n) => ({
+  // najwyżej MAX_NODES węzłów (lekarz i statystyki chodzą po drogach rodziców rekurencją)
+  t.nodes = d.nodes.filter((n) => n && typeof n.id === 'string' && n.id && !BAD.has(n.id) && (seen.has(n.id) ? (dup.push(n.id), false) : seen.add(n.id))).slice(0, MAX_NODES).map((n) => ({
     id: n.id, name: String(n.name || n.id), namePl: String(n.namePl || ''), kind: own(KINDS, n.kind) ? n.kind : 'trait',
     branch: own(t.branches, n.branch) ? n.branch : 'core', parents: Array.isArray(n.parents) ? n.parents.filter((p) => typeof p === 'string' && !BAD.has(p) && p !== n.id) : [], all: !!n.all,
     depth: num(n.depth, 1, 0, 8), angle: num(n.angle, 0, -110, 110), cost: num(n.cost, 0, 0, 1e9),
     levels: Math.round(num(n.levels, 1, 1, 99)), growth: num(n.growth, 1, 1, 10),
-    effect: Object.fromEntries(Object.entries(n.effect && typeof n.effect === 'object' ? n.effect : {}).filter(([, v]) => typeof v === 'number' || v === true)),
+    effect: Object.fromEntries(Object.entries(n.effect && typeof n.effect === 'object' ? n.effect : {}).filter(([, v]) => (typeof v === 'number' && Number.isFinite(v)) || v === true)),   // NaN, Infinity — odpadają
     text: String(n.text || ''), textPl: String(n.textPl || ''), icon: n.icon ? String(n.icon) : null, soon: !!n.soon,
     color: /^#[0-9a-f]{6}$/i.test(n.color || '') ? n.color : null, note: String(n.note || ''),
   }));
   if (!t.nodes.some((n) => n.kind === 'core')) t.nodes.unshift(emptyTree().nodes[0]);
+  Object.defineProperty(t, 'dropped', { value: dup, enumerable: false, configurable: true });   // poza zapisem (JSON)
   t.notes = String(d.notes || '');
   return t;
 }
@@ -135,7 +138,8 @@ export class TreeState {
   }
 
   // { levels, spent } albo dawne { owned: [id], spent } (każdy kupiony raz)
-  load({ levels, owned, spent }) {
+  load(d) {
+    const { levels, owned, spent } = d && typeof d === 'object' ? d : {};   // zły wpis zapisu — jak pusty
     this.levels = {};
     // poziomy: liczby całkowite 1…poziomy węzła; wydane punkty — nie mniej niż koszt tych poziomów (zapis z ujemnym
     // „spent” nie dodaje punktów)
@@ -185,6 +189,7 @@ export function treeStats(t) {
 export function checkTree(t) {
   const out = [], byId = Object.fromEntries(t.nodes.map((n) => [n.id, n])), seen = new Set();
   const add = (level, code, id, text) => out.push({ level, code, ...(id ? { id } : {}), text });
+  for (const id of t.dropped || []) add('error', 'duplicate-id', id, `Two nodes have the id "${id}" — only the first one was kept`);
   for (const n of t.nodes) {
     if (n.kind === 'hub' && (n.cost || Object.keys(n.effect).length)) add('info', 'hub-cost', n.id, `${n.name} is a branch point: its cost and effect are not used`);
     if (seen.has(n.id)) add('error', 'duplicate-id', n.id, `Two nodes have the id "${n.id}"`); seen.add(n.id);

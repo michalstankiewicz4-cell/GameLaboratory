@@ -396,13 +396,13 @@ export const BEHAVIORS = {
       const q = root.quaternion.clone(), at = root.position.clone().add(new THREE.Vector3(0, half[1], 0).applyQuaternion(q));
       let gone = false;   // zabrany ze świata (przetopiony, sprzedany, zgnieciony na nowy przedmiot)
       const it = world.items.add({ mesh: root, mass: k.info.mass * s * s * s, half, shape: shapeOf(k.info), kind: k.id, name: obj.name, at: at.toArray(), q, rubber: !!propsOf(k.id).rubber,
-        anchor: [0, -1, 0], meshScale: s, onRemove: () => { root.visible = false; gone = true; } });
+        anchor: [0, -1, 0], meshScale: s, onRemove: () => { root.visible = false; gone = true; if (D) D.dispose(); } });   // zabrany — wątek powłoki i jej geometrie od razu zwolnione
       // zgniecenia jak blacha (DeformKit): przedmiot z opisem powłoki (info.shell — beczka) gniecie się w fałdy pod prasą
       const D = k.info.shell && built.near ? createItemDeform({ it, near: built.near, info: k.info, meshScale: s }) : null;
       if (D) it.deform = (sc) => D.scale(sc);
       return {
         state: it,
-        step(dt) { if (D) D.step(dt); },
+        step(dt) { if (D && !gone) D.step(dt); },
         hud: () => ({ speed: it.v.length(), unit: 'm/s', throttle: 0 }),
         signals: () => ({ moving: !gone && it.v.length() > 0.2, gone }),
         save: () => null,   // położenie, prędkość, zgniecenie, ciepło — w zapisie świata przedmiotów (play.js)

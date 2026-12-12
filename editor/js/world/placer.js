@@ -73,7 +73,8 @@ export function createPlacer(world, store, actions, { t }) {
     if (btn === 2) { stop(); return; }
     if (!cur.at || cur.why) { say(); return; }
     const p = cur.prefab, at = cur.at, rot = cur.rot;
-    actions.build(() => { const o = store.add(p.id, p.label, [+at.x.toFixed(1), +at.y.toFixed(2), +at.z.toFixed(1)]); store.update(o.id, { rot: [0, rot, 0] }); });
+    // jedno postawienie — jeden krok cofania (dodanie i obrót razem)
+    actions.build(() => store.group(() => { const o = store.add(p.id, p.label, [+at.x.toFixed(1), +at.y.toFixed(2), +at.z.toFixed(1)]); store.update(o.id, { rot: [0, rot, 0] }); }));
     move(e);   // ten sam moduł dalej pod kursorem: następny obok
   }
   function key(e) {

@@ -475,6 +475,7 @@ export const CONVERT_RANGES = {
   brightness: [-1, 1, 0], strength: [0.5, 4, 1.5], angle: [0, 360, 45],
 };
 const HEX = /^#[0-9a-f]{6}$/i;
+export const MAX_CONVERT = 16;   // przemian w jednym obrazie
 // liczba skończona w zakresie (przycięta), inaczej domyślna
 const inRange = (v, [a, b, d]) => (Number.isFinite(+v) && v !== null && v !== '' ? clamp(+v, a, b) : d);
 function normConvert(c) {
@@ -498,6 +499,7 @@ export function normalize(spec = {}) {
   for (const [k, list] of [['subject', SUBJECTS], ['technique', TECHNIQUES], ['surface', SURFACES], ['view', VIEWS], ['format', FORMATS]]) if (!list[s[k]]) throw new Error(`${k}: one of ${Object.keys(list).join(', ')}`);
   if (!PALETTES[s.palette]) throw new Error(`palette: one of ${Object.keys(PALETTES).join(', ')}`);
   if (s.convert != null && !Array.isArray(s.convert)) throw new Error('convert: a list');
+  if (s.convert && s.convert.length > MAX_CONVERT) throw new Error(`convert: at most ${MAX_CONVERT} conversions`);   // każda przechodzi cały obraz
   s.convert = (s.convert || []).map(normConvert);
   return s;
 }

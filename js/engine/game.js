@@ -75,7 +75,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     start: () => { alive(); play.start(); }, stop: () => play.stop(), toggle: () => { alive(); play.toggle(); },
     dispose() {
       if (disposed) return; disposed = true; loadNo++;
-      play.dispose(); orbit.dispose(); world.dispose();
+      play.dispose(); orbit.dispose(); world.dispose(); events.clear();
     },
     get disposed() { return disposed; },
     act: (id, action, on) => play.act(id, action, on),

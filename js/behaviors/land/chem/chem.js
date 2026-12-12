@@ -207,6 +207,7 @@ export class Mixture {
   // krok czasu: heatW — moc grzania (W), stir — mieszanie bagietką (0–1); zwraca zdarzenia
   step(dt, { heatW = 0, stir = 0, tAir = 20 } = {}) {
     const ev = this.ev = { gas: 0, gasMol: { CO2: 0, O2: 0, H2: 0 }, vapor: 0, heat: 0, react: {}, boil: false, dried: false };
+    if (!(dt > 0)) return ev;   // krok zerowy albo zły: nic się nie dzieje (strumienie gazu liczone dalej jako ilość / dt)
     if (this.V < 1e-7) { this.T += (tAir - this.T) * Math.min(1, dt / 60); if (heatW) this.T += heatW * dt / (this.glassKg * 840 + 1e-3); return ev; }
     const nsub = Math.max(1, Math.ceil(dt / 0.025)), h = dt / nsub;
     for (let i = 0; i < nsub; i++) this.sub(h, heatW, stir, tAir);
@@ -315,7 +316,7 @@ export class Mixture {
   }
   // gaz wprowadzony rurką pod powierzchnię: CO₂ częściowo się rozpuszcza (w zasadzie prawie całkowicie)
   absorb(kind, mol) {
-    if (kind !== 'CO2' || this.V < 1e-6 || mol <= 0) return 0;
+    if (kind !== 'CO2' || this.V < 1e-6 || !(mol > 0) || !Number.isFinite(mol)) return 0;   // NaN i nieskończoność też odrzucone
     const z = this.main; solveH(z, this.T); const f = z.pH > 9 ? 0.9 : z.pH > 7 ? 0.5 : 0.12, d = mol * f; addN(z.n, 'C', d); return d;
   }
   removeWater(kg) { const V = this.V; if (V <= 0) return; const f = Math.min(1, kg / V); for (const z of this.zones) z.V *= 1 - f; }

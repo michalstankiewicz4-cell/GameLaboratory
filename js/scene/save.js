@@ -50,7 +50,8 @@ export function sceneHash(scene) {
 export function normalizeSave(d) {
   if (typeof d === 'string') d = JSON.parse(d);
   if (!d || typeof d !== 'object' || d.format !== FORMAT) throw new Error('Not a GameLaboratory save (format: ' + FORMAT + ').');
-  if (+d.version > VERSION) throw new Error('The save is from a newer version of GameLaboratory (version ' + d.version + ').');
+  if (typeof d.version === 'number' && d.version > VERSION) throw new Error('The save is from a newer version of GameLaboratory (version ' + d.version + ').');
+  if (!Number.isInteger(d.version) || d.version < 1) throw new Error('The save has no valid format version (a whole number from 1 to ' + VERSION + ').');
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const v3 = (a) => (Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === 'number' && Number.isFinite(x)) ? a.slice() : null);   // trzy skończone liczby albo nic
   const cam = d.camera && v3(d.camera.pos) ? { pos: v3(d.camera.pos), target: v3(d.camera.target) || v3(d.camera.pos) } : null;
@@ -75,7 +76,8 @@ function worldsOf(w) {
     const nums = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === 'number' && Number.isFinite(x));
     out.items = {
       list: (Array.isArray(d.list) ? d.list : []).filter((s) => s && typeof s === 'object' && (typeof s.o === 'string' || typeof s.kind === 'string')
-        && nums(s.p, 3) && nums(s.q, 4) && nums(s.v, 3) && nums(s.w, 3) && (s.scale == null || nums(s.scale, 3)) && (s.local == null || (nums(s.local, 3) && nums(s.qRel, 4)))),
+        && nums(s.p, 3) && nums(s.q, 4) && nums(s.v, 3) && nums(s.w, 3) && (s.scale == null || (nums(s.scale, 3) && s.scale.every((x) => x >= 0.01 && x <= 100)))
+        && (s.mass == null || (typeof s.mass === 'number' && s.mass > 0 && s.mass <= 1e7)) && (s.local == null || (nums(s.local, 3) && nums(s.qRel, 4)))),
       gone: (Array.isArray(d.gone) ? d.gone : []).filter((x) => typeof x === 'string'),
     };
   }
@@ -103,8 +105,9 @@ export function createSaveStore(key, storage = browserStorage()) {
       for (let i = 0; i < n0; i++) {
         try {
           const n = storage.key(i); if (!n || !n.startsWith(PREFIX + key + '.')) continue;
-          const slot = n.slice((PREFIX + key + '.').length), t = storage.getItem(n), d = JSON.parse(t);
-          if (d && typeof d === 'object') out.push({ slot, label: String(d.label || ''), savedAt: String(d.savedAt || ''), time: +d.time || 0, phase: d.phase === 'ended' ? 'ended' : 'playing', bytes: t.length });
+          // slot tylko z zapisem, który read() przyjmie (normalizeSave) — obcy JSON pod tym kluczem nie udaje zapisu
+          const slot = n.slice((PREFIX + key + '.').length), t = storage.getItem(n), d = normalizeSave(t);
+          if (d) out.push({ slot, label: String(d.label || ''), savedAt: String(d.savedAt || ''), time: +d.time || 0, phase: d.phase === 'ended' ? 'ended' : 'playing', bytes: t.length });
         } catch { /* uszkodzony albo niedostępny — pomijany */ }
       }
       return out.sort((a, b) => slotOrder(a.slot) - slotOrder(b.slot));
@@ -143,7 +146,7 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 export function assignInto(t, d) {
   if (!t || !d || typeof d !== 'object') return t;
   for (const [k, v] of Object.entries(d)) {
-    if (UNSAFE_KEYS.has(k)) continue;
+    if (UNSAFE_KEYS.has(k) || v === undefined) continue;   // brak wartości (put z pominiętym polem) — zostaje wartość z gry
     const cur = t[k];
     if (typeof cur === 'function') continue;
     if (v === null && typeof cur === 'number') continue;   // Infinity i NaN zapisane jako null — zostaje wartość z gry

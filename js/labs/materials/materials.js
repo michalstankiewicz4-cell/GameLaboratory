@@ -61,10 +61,21 @@ function buildShapes() {
   applyRepeat();
 }
 // powtórzenia tekstur na bryle: tyle kafelków, ile razy kafelek mieści się w obwodzie bryły
+// porównanie brył („All shapes”): każda bryła ma kopię materiału z kopiami map (ten sam obraz, własne powtórzenie),
+// żeby kafelek miał ten sam rozmiar w metrach na każdej
+let perShape = [];
+const dropPerShape = () => { for (const c of perShape) { for (const t of c.tex) t.dispose(); c.m.dispose(); } perShape = []; };
+function repeatOf(t, k) { const rep = (SIZE[k] || 2) / def.tile; t.repeat.set(rep, k === 'sphere' || k === 'cylinder' ? rep / 2 : rep); }
 function applyRepeat() {
   if (!mat) return;
-  const k = meshes.length > 1 ? 'box' : L.shape, rep = (SIZE[k] || 2) / def.tile;
-  for (const t of Object.values(mat.textures)) t.repeat.set(rep, k === 'sphere' || k === 'cylinder' ? rep / 2 : rep);
+  dropPerShape();
+  if (meshes.length <= 1) { for (const t of Object.values(mat.textures)) repeatOf(t, L.shape); meshes.forEach((x) => { x.material = mat.material; }); return; }
+  const own = new Set(Object.values(mat.textures));
+  for (const x of meshes) {
+    const m = mat.material.clone(), tex = [];
+    for (const [key, v] of Object.entries(m)) if (v && v.isTexture && own.has(v)) { const t = v.clone(); repeatOf(t, x.userData.kind); m[key] = t; tex.push(t); }
+    x.material = m; perShape.push({ m, tex });
+  }
 }
 
 /* ---------------- materiał ---------------- */
@@ -82,7 +93,7 @@ function build() {
     const work = async () => makeMaterial(def, { res, sync: true });   // podgląd map od razu (okno Mapy)
     const m = res >= 1024 && window.LabLoad ? await window.LabLoad.run('Generating the material…', work) : await work();
     if (mat) mat.dispose();
-    mat = m; meshes.forEach((x) => { x.material = mat.material; });
+    dropPerShape(); mat = m; meshes.forEach((x) => { x.material = mat.material; });
     applyRepeat(); drawMaps();
     status(`${KINDS[def.kind].label.split(' (')[0]} · ${res} px · ${Math.round(performance.now() - t0)} ms`);
     $('jsonText').value = JSON.stringify(def, null, 1);

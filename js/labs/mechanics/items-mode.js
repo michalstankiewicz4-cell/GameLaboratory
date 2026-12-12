@@ -9,6 +9,7 @@ import { ITEMS, CATS } from './items.js';
 import { T, tr, EN } from './lang.js';
 import { valid } from '../shared/saved.js';
 import { saveAsset } from '../../scene/assets.js';   // część pojazdu „do sceny” — zasób „mechpart”
+import { disposeLiquid } from '../../render/fluid/liquid.js';
 
 const TAU = Math.PI * 2;
 
@@ -36,7 +37,10 @@ function itemParams(def) {
   for (const q of def.params) { const v = saved0[q.key]; p[q.key] = valid(q.def, v, q.type === 'select' ? q.options.map((o) => o[0]) : q.type === 'range' ? (x) => x >= q.min && x <= q.max : null) ? v : q.def; }
   return p;
 }
-function disposeTree(o) { o.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); }
+// przedmiot, który odpada: geometrie, materiały i tekstury instancji (pas, nadruki, czujniki, ControlKit, FluidKit…);
+// tekstury cieczy wypadają też z listy animacji LiquidKit. Wspólna tekstura z pamięci podręcznej po zwolnieniu wraca
+// na kartę przy następnym rysowaniu (koszt jednej klatki), nic się nie psuje
+function disposeTree(o) { disposeLiquid(o); }
 function buildItem() {
   const was = itemDef; itemDef = ITEMS.find((i) => i.id === S.item) || ITEMS[0]; S.item = itemDef.id;
   if (item && item.leave && was !== itemDef) item.leave();   // inny przedmiot: stary milknie (radio)

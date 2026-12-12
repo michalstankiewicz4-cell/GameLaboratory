@@ -110,7 +110,8 @@ for (const L of LANDMARKS) {
   for (let k = 0; k < 3 && !out[L.id]; k++) {
     try { out[L.id] = { ...(await landmark(L)), query }; } catch (e) { last = e; console.error(e.message); if (/no building /.test(e.message)) break; await new Promise((r) => setTimeout(r, 20000)); }
   }
-  if (!out[L.id] && old[L.id] && !/no building /.test(String(last && last.message))) out[L.id] = old[L.id];   // nie odpowiedział — zostaje to, co było
+  // nie odpowiedział — zostaje to, co było, ale jako błąd (zapis jest nieaktualny wobec zmienionego wpisu, data pliku tego nie mówi)
+  if (!out[L.id] && old[L.id] && !/no building /.test(String(last && last.message))) { out[L.id] = old[L.id]; errors.push(`${L.id}: kept the previous geometry (stale — ${last ? last.message : 'no answer'})`); continue; }
   if (!out[L.id] && last) errors.push(L.id + ': ' + last.message);
   await new Promise((r) => setTimeout(r, 3000));
 }
@@ -123,3 +124,6 @@ export const OSM_ERRORS = ${JSON.stringify(errors)};
 export default ${JSON.stringify(out)};
 `);
 console.log('written js/models/city/landmarks/osm-data.js:', Object.keys(out).join(', '), errors.length ? `· errors: ${errors.length}` : '');
+// plik z tym, co się udało, zostaje (następne uruchomienie dopisze brakujące); błędy — kod wyjścia 2, akcja po zapisaniu
+// pliku kończy się niepowodzeniem (nie „sukces” z niepełnym katalogiem)
+if (errors.length) { console.error('errors:\n  ' + errors.join('\n  ')); process.exitCode = 2; }

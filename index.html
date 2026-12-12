@@ -259,7 +259,9 @@ function pinButton(file) {
 }
 function quick() {
   const box = document.getElementById("quick"); box.textContent = "";
-  const pinned = store(PIN_KEY, null), recent = store("labsHub.recent", []), visits = store("labsHub.visits", {});
+  // zapis innego kształtu (5, obiekt zamiast listy…) — jak pusty: strona startowa rysuje się dalej
+  const pinned = store(PIN_KEY, null), recent0 = store("labsHub.recent", []), visits0 = store("labsHub.visits", {});
+  const recent = Array.isArray(recent0) ? recent0 : [], visits = visits0 && typeof visits0 === "object" && !Array.isArray(visits0) ? visits0 : {};
   const known = (f) => ALL.some((x) => x.file === f), used = new Set();
   const slots = [];
   slots.push(["pin", tr("Pinned", "Przypięte"), known(pinned) ? pinned : null, tr("Pin a lab", "Przypnij laboratorium"), tr("The pin on any tile puts it here.", "Pinezka na dowolnym kafelku przypina je tutaj.")]);

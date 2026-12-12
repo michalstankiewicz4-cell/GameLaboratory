@@ -162,7 +162,10 @@ export function createPhysics(drive, { motorId, brakeId, backlash = () => 0, sti
   function save() { return { th: Array.from(th), om: Array.from(om), st: { ...st }, E: E.map((c) => Object.fromEntries(EK.map((k) => [k, c[k] ?? null]))) }; }
   function load(d) {
     if (!d || !Array.isArray(d.th) || d.th.length !== N) return false;   // inny układ — zostaje stan ze startu
-    th.set(d.th); om.set(d.om || []); prev.set(d.th); Object.assign(st, d.st || {});
+    // kąty i prędkości: pełne tablice skończonych liczb (ucięta albo z NaN — zostaje stan ze startu, nie mieszanka)
+    const okArr = (a) => Array.isArray(a) && a.length === N && a.every((v) => typeof v === 'number' && Number.isFinite(v));
+    if (!okArr(d.th) || (d.om != null && !okArr(d.om))) return false;
+    th.set(d.th); om.set(d.om || new Array(N).fill(0)); prev.set(d.th); Object.assign(st, d.st && typeof d.st === 'object' ? d.st : {});
     (d.E || []).forEach((x, i) => { const c = E[i]; if (c) for (const k of EK) if (x[k] != null) c[k] = x[k]; });
     nodes.forEach((nd, i) => { nd.theta = th[i]; nd.omega = om[i]; });
     return true;

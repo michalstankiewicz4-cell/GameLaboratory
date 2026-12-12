@@ -10,7 +10,8 @@
 //         sceny (check). Polecenia gry i widoku (play, stop, act, camera, effect, sound, music, ui, save, restore) — błąd
 //         „not-in-dry-run”.
 //   atomic — wszystko albo nic (store.atomic): pierwszy błąd zatrzymuje paczkę, scena wraca do stanu sprzed niej
-//         (bez kroku w historii), reszta poleceń — { ok: false, code: "skipped" }; rolledBack: true.
+//         (bez kroku w historii), reszta poleceń — { ok: false, code: "skipped" }; rolledBack: true. Tylko polecenia sceny:
+//         polecenie gry albo widoku w paczce — „not-atomic” (tego cofnąć się nie da).
 //   Pojedyncze polecenie z "dry": true — jak paczka z jednym poleceniem.
 // Obiekt wskazuje się przez "id" albo "name" (nazwa bez rozróżniania wielkości liter, musi być jednoznaczna).
 //
@@ -98,7 +99,7 @@ export const CODES = {
   'not-fitting': 'the value does not fit this object (behaviour, asset, shot, material slot)', 'no-ground': 'no ground under the point',
   'scene-playing': 'the scene is playing — stop first', 'not-playing': 'during play only — play first', 'not-available': 'not available on this page',
   'action-failed': 'the behaviour refused the action', 'invalid': 'the data is not valid',
-  'conflict': 'several alternatives given in one command (one of them only) — field: the second one', 'not-in-dry-run': 'changes the game or the view — not in a dry run',
+  'conflict': 'several alternatives given in one command (one of them only) — field: the second one', 'not-atomic': 'a game or view command in an atomic batch (it cannot be undone)', 'not-in-dry-run': 'changes the game or the view — not in a dry run',
   'skipped': 'not run: an earlier command of an atomic batch failed', 'bad-batch': 'a batch is { "commands": [ … ], "dry", "atomic" }',
   'id-taken': 'an object with that id already exists', 'bad-journal': 'replay data is a journal { start?, entries }, a list of entries or a list of commands',
 };
@@ -396,7 +397,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   function exec(c) {
     try {
       if (!c || typeof c !== 'object' || Array.isArray(c)) fail('a command is an object: {"cmd": "…"}', 'bad-command', 'cmd');
-      const f = run1[c.cmd]; if (!f) fail(`unknown command "${c.cmd}" (see {"cmd":"help"})`, 'unknown-command', 'cmd');
+      const f = typeof c.cmd === 'string' && Object.hasOwn(run1, c.cmd) ? run1[c.cmd] : null; if (!f) fail(`unknown command "${c.cmd}" (see {"cmd":"help"})`, 'unknown-command', 'cmd');
       if (MUTATING.has(c.cmd) && hooks.playing && hooks.playing()) fail('the scene is playing: {"cmd":"stop"} first', 'scene-playing');
       if (dry && LIVE.has(c.cmd)) fail(`"${c.cmd}" changes the game or the view — not in a dry run`, 'not-in-dry-run', 'cmd');
       return { ok: true, cmd: c.cmd, ...f(c) };
@@ -448,6 +449,9 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     }
     if (atomic) {
       if (!store.atomic) return { ok: false, code: 'not-available', field: 'atomic', error: 'an atomic batch is not available here' };
+      // „wszystko albo nic” cofa tylko dane sceny: polecenia gry i widoku (dźwięk, efekt, kamera, gra) cofnąć się nie dają
+      const live = list.map((c) => c && c.cmd).filter((n) => LIVE.has(n));
+      if (live.length) return { ok: false, code: 'not-atomic', field: 'commands', error: `an atomic batch takes scene changes only — not ${[...new Set(live)].join(', ')} (they cannot be undone; send them separately)` };
       let results = [];
       const kept = store.atomic(() => { results = seq(list, true); return results.every((r) => r.ok); });
       return { ok: kept, results, ...(kept ? {} : { rolledBack: true }) };
@@ -515,7 +519,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   function journalCmd(c) {
     if (c.clear === true) { J.start = clone(store.scene); J.entries = []; J.last = sceneHash(store.scene); delete J.truncated; return { cleared: true }; }
     const last = c.last != null ? Math.max(0, Math.floor(num(c.last, 'last'))) : null;
-    const entries = last != null ? J.entries.slice(-last) : J.entries;
+    const entries = last != null ? J.entries.slice(Math.max(0, J.entries.length - last)) : J.entries;   // last: 0 — zero wpisów (slice(-0) dałby wszystkie)
     return { format: 'gamelab-journal', version: 1, start: last != null ? null : J.start, entries: clone(entries), count: J.entries.length, ...(J.truncated ? { truncated: true } : {}) };
   }
   // odtworzenie: wpisy po kolei; porównanie wyniku (ok, kody) i skrótu sceny po każdym kroku z zapisem

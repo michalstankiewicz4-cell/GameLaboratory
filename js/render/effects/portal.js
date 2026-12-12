@@ -154,8 +154,11 @@ export class Portal3D {
     this.halo.material.opacity = 0.25 + 0.4 * o + (this.active ? 0.2 : 0);
   }
 
-  dispose() {
+  dispose() {   // removes the portal and frees its own geometries, materials and textures
     this.group.parent?.remove(this.group);
+    for (const L of this.layers) { L.mesh.geometry.dispose(); L.mat.dispose(); L.tex.dispose(); }
+    for (const sp of [this.core, this.halo]) { sp.material.dispose(); }
+    if (this.core.material.map) this.core.material.map.dispose();
   }
 }
 

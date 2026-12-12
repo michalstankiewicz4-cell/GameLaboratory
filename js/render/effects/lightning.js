@@ -96,6 +96,7 @@ export class Lightning3D {
       v.addVectors(a, c).multiplyScalar(0.5).sub(cam);
       const w = half * perPx * v.length();
       s.subVectors(c, a).cross(v);
+      if (s.lengthSq() < 1e-12 * a.distanceToSquared(c) * (v.lengthSq() + 1e-9)) { s.subVectors(c, a); s.set(-s.z, 0, s.x); if (s.lengthSq() < 1e-12) s.set(1, 0, 0); }   // wzdłuż linii widoku
       const l = s.length() || 1;
       s.multiplyScalar(w / l);
       const o = n * 12;

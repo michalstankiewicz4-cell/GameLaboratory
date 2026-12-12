@@ -19,24 +19,26 @@ function fingerprint(group) {
   return { tris: st.triangles, verts: st.vertices, meshes: st.meshes, materials: st.materials.size, textures: st.textures.size, size };
 }
 function safe(fn) { try { return fn(); } catch (e) { return { error: String(e && e.message || e) }; } }
+// build → odcisk → zwolnienie; zwolnienie także wtedy, gdy odcisk rzuci (model nie zostaje w pamięci na następne)
+const measure = (build, fp, free) => safe(() => { const m = build(); try { return fp(m); } finally { free(m); } });
 function collect() {
   const out = {};
   for (const d of ShipKit.SHIP_DEFS) {
-    out["ship/" + d.id] = safe(() => { const m = ShipKit.buildShipModel(d.id, { detail: 1 }); const f = fingerprint(m.group); ShipKit.disposeShipModel(m); return f; });
-    out["ship/" + d.id + "/merged"] = safe(() => { const m = ShipKit.buildShipModel(d.id, { detail: 1, merge: true }); const f = fingerprint(m.group); ShipKit.disposeShipModel(m); return f; });
+    out["ship/" + d.id] = measure(() => ShipKit.buildShipModel(d.id, { detail: 1 }), (m) => fingerprint(m.group), (m) => ShipKit.disposeShipModel(m));
+    out["ship/" + d.id + "/merged"] = measure(() => ShipKit.buildShipModel(d.id, { detail: 1, merge: true }), (m) => fingerprint(m.group), (m) => ShipKit.disposeShipModel(m));
   }
   for (const g of BodyKit.GROUPS) for (const b of g.bodies)
-    out["body/" + g.id + "/" + b.id] = safe(() => { const m = BodyKit.buildBody(g.id, b.id, { detail: 1 }); const f = fingerprint(m.group); BodyKit.disposeBody(m); return f; });
+    out["body/" + g.id + "/" + b.id] = measure(() => BodyKit.buildBody(g.id, b.id, { detail: 1 }), (m) => fingerprint(m.group), (m) => BodyKit.disposeBody(m));
   for (const d of BaseKit.MODULES)
-    out["base/" + d.id] = safe(() => { const m = BaseKit.buildModule(d.id, { detail: 1 }); const f = fingerprint(m.solid); BaseKit.disposeModule(m); return f; });
+    out["base/" + d.id] = measure(() => BaseKit.buildModule(d.id, { detail: 1 }), (m) => fingerprint(m.solid), (m) => BaseKit.disposeModule(m));
   for (const d of VehicleKit.VEHICLES)
-    out["vehicle/" + d.id] = safe(() => { const m = VehicleKit.buildVehicle(d.id, { detail: 1 }); const f = fingerprint(m.group); VehicleKit.disposeVehicle(m); return f; });
+    out["vehicle/" + d.id] = measure(() => VehicleKit.buildVehicle(d.id, { detail: 1 }), (m) => fingerprint(m.group), (m) => VehicleKit.disposeVehicle(m));
   for (const d of MarineKit.VESSELS)
-    out["vessel/" + d.id] = safe(() => { const m = MarineKit.buildVessel(d.id, { detail: 1 }); const f = fingerprint(m.group); MarineKit.disposeVessel(m); return f; });
+    out["vessel/" + d.id] = measure(() => MarineKit.buildVessel(d.id, { detail: 1 }), (m) => fingerprint(m.group), (m) => MarineKit.disposeVessel(m));
   for (const d of LifeKit.CREATURES)
-    out["life/" + d.id] = safe(() => { const c = LifeKit.build(d.id, {}, { detail: 1 }); const f = fingerprint(c.group); c.dispose(); return f; });
+    out["life/" + d.id] = measure(() => LifeKit.build(d.id, {}, { detail: 1 }), (c) => fingerprint(c.group), (c) => c.dispose());
   for (const p of SystemKit.PRESETS)
-    out["system/" + p.id] = safe(() => { const h = SystemKit.build(p.make(), { detail: 0.5 }); const f = { bodies: h.bodies.length, roles: h.bodies.map((x) => x.role[0]).join("") }; h.dispose(); return f; });
+    out["system/" + p.id] = measure(() => SystemKit.build(p.make(), { detail: 0.5 }), (h) => ({ bodies: h.bodies.length, roles: h.bodies.map((x) => x.role[0]).join("") }), (h) => h.dispose());
   return out;
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -61,8 +63,18 @@ function checkLab(url) {
   });
 }
 
-let current = null;
+let current = null, running = false;
+// jeden przebieg naraz (przycisk wyłączony na czas pracy); wyjątek poza safe() — komunikat FAIL zamiast „running…”
 async function run() {
+  if (running) return;
+  running = true; $("run").disabled = true;
+  try { await runOnce(); }
+  catch (e) {
+    $("sum").textContent = ""; const s = document.createElement("span"); s.className = "bad"; s.textContent = "FAIL — the check stopped: " + (e && e.message || e); $("sum").appendChild(s);
+    window.kitcheck = { done: true, pass: false, error: String(e && e.message || e) };
+  } finally { running = false; $("run").disabled = false; }
+}
+async function runOnce() {
   $("sum").textContent = "running…"; $("out").textContent = "";
   let golden = {};
   try { golden = await (await fetch("kitcheck.golden.json", { cache: "no-store" })).json(); } catch (e) { golden = null; }

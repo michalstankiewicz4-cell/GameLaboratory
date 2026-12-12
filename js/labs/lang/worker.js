@@ -495,12 +495,16 @@ const ARCH = { mlp: ['ctx', 'emb', 'hidden'], rnn: ['cell', 'emb', 'hidden'], tr
 const b64Len = (floats) => 4 * Math.ceil(floats * 4 / 3);
 function checkModelFile(j, allow) {
   const bad = (why) => { throw new Error('Plik modelu jest uszkodzony albo z innej wersji: ' + why + '.'); };
-  if (j.kind !== 'bigram' && !ARCH[j.kind]) bad('nieznany rodzaj sieci');
+  if (j.version !== 1) bad(`wersja formatu ${j.version ?? 'brak'} (obsługiwana: 1)`);   // inny kontrakt — nie czytać jak wersji 1
+  if (j.kind !== 'bigram' && !Object.hasOwn(ARCH, j.kind)) bad('nieznany rodzaj sieci');
   if (!Array.isArray(j.chars) || !j.chars.length || j.chars.length > 2048 || j.chars.some((c) => typeof c !== 'string' || !c.length || c.length > 64)) bad('słownik');
   if (j.tok != null) {
     const t = j.tok, n = j.chars.length;
     if (!Array.isArray(t.merges) || t.merges.length > 1024 || !Number.isInteger(t.nBase) || t.nBase < 1 || t.nBase + t.merges.length !== n) bad('tokeny BPE');
     if (t.merges.some((q, r) => !Array.isArray(q) || q.length !== 2 || !q.every((x) => Number.isInteger(x) && x >= 0 && x < t.nBase + r))) bad('sklejenia BPE');
+    // znaki bazowe bez powtórzeń, tekst sklejenia = teksty jego części (inaczej dekoder zwraca inny tekst niż tokenizer skleił)
+    if (new Set(j.chars.slice(0, t.nBase)).size !== t.nBase) bad('powtórzone znaki bazowe BPE');
+    if (t.merges.some(([a, c], r) => j.chars[t.nBase + r] !== j.chars[a] + j.chars[c])) bad('tekst tokenu nie zgadza się ze sklejeniem');
   }
   if (ARCH[j.kind]) {
     if (!j.hp || typeof j.hp !== 'object') bad('brak budowy sieci');

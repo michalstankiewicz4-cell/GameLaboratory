@@ -54,7 +54,9 @@ $('costScene').replaceChildren(...(scenes.length ? scenes : ['']).map((s) => el(
 $('costScene').value = S.scene; $('costScene').onchange = () => { S.scene = $('costScene').value; save(); draw(); };
 $('all').onclick = () => { S.pick = null; save(); draw(); };
 $('none').onclick = () => { S.pick = []; save(); draw(); };
-$('copy').onclick = () => { try { navigator.clipboard.writeText($('json').textContent); $('note').textContent = T('Copied.', 'Skopiowane.'); } catch { /* bez schowka */ } };
+$('copy').onclick = async () => {   // „Skopiowane” dopiero po zapisie do schowka (obietnica może zostać odrzucona — brak uprawnień)
+  try { await navigator.clipboard.writeText($('json').textContent); $('note').textContent = T('Copied.', 'Skopiowane.'); } catch { $('note').textContent = T('Could not copy (clipboard not allowed).', 'Nie udało się skopiować (schowek niedostępny).'); }
+};
 $('save').onclick = () => {
   const n = $('name').value.trim(); if (!n) { $('note').textContent = T('Give the set a name.', 'Podaj nazwę zestawu.'); return; }
   const ids = S.pick || optionsFor(has()).map((o) => o.id);

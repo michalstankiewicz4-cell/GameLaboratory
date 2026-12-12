@@ -123,7 +123,7 @@ function cascade(table, Z0, A0, ex0) {
   const byA = new Map(), prod = new Map(); let fission = 0;
   const push = (Z, A, ex, p) => {
     if (p < P_MIN) return;
-    const st = stepOf(ex), q = Math.max(0, Math.round(ex / st)) * st, k = Z * 4096 + Math.round(q * 4);
+    const st = stepOf(ex), q = Math.max(0, Math.round(ex / st)) * st, k = Z * 1048576 + Math.round(q * 4);   // część energii < 2^20 (wzbudzenie do 4·A MeV, A ≤ ~300 — ćwierci MeV mieściłyby się w 4096 tylko do 1024 MeV)
     let m = byA.get(A); if (!m) byA.set(A, (m = new Map()));
     const s0 = m.get(k); if (s0) s0.p += p; else m.set(k, { Z, A, ex: q, p });
   };

@@ -2,7 +2,8 @@
 // siada na płaszczyźnie kół na sprężynach, przechyla się w zakrętach — RoadKit makeRig (js/models/road/chassis.js).
 // Kanały: speed [m/s], steer (−1…1), contact (x, z) → wysokość podłoża pod kołem. Zachowanie z prawdziwym zawieszeniem
 // (np. wywrotka) wyłącza ten skrypt i samo ustawia koła i nadwozie.
-// cfg: { body: 'nadwozie', wheels: 'koło' (nazwa grup kół), wheelbase, track, steerMax }
+// cfg: { body: 'nadwozie', wheelbase, track, steerMax }; koła przychodzą z modelu — attachScripts(…, { wheels }) (ctx.wheels),
+// nie z cfg
 import { makeRig } from '../models/road/chassis.js';
 export const script = {
   id: 'chassis', kind: 'animation', icon: '◎', file: 'js/scripts/chassis.js',
@@ -10,6 +11,7 @@ export const script = {
   desc: 'Wheels roll and steer (Ackermann), each follows the ground, the body sits on them on springs and leans in turns.',
   descPl: 'Koła toczą się i skręcają (Ackermann), każde podąża za podłożem, nadwozie siada na nich na sprężynach i przechyla się w zakrętach.',
   create(ctx, cfg) {
+    if (!Array.isArray(ctx.wheels) || !ctx.wheels.length) throw new Error('script chassis: no wheels — the model passes them to attachScripts(…, { wheels })');
     const wheels = ctx.wheels, rig = makeRig({ wheels, body: ctx.part(cfg.body), wheelbase: cfg.wheelbase, track: cfg.track, steerMax: cfg.steerMax ?? 0.6 });
     let last = {};
     return {

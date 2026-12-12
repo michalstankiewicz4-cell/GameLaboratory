@@ -102,7 +102,7 @@ function search(q) {
 }
 
 function route() {
-  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  let h; try { h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch { h = ''; }   // zły zapis „%” w adresie — strona główna
   if (h.startsWith('cat/')) category(h.slice(4));
   else if (h.startsWith('e/')) article(h.slice(2));
   else if (h.startsWith('search/')) { $('q').value = h.slice(7); search(h.slice(7)); }

@@ -390,7 +390,9 @@ export const FLUID = [
       const R = FL.rotameterFor(p.Qmax / 60000, { rhoF: p.rhoF }), scale = []; for (let i = 0; i <= 5; i++) { const q = p.Qmax * i / 5; scale.push([Math.round(q * 10) / 10, R.h(q / 60000)]); }
       const M = FK.rotameter({ L: R.L, Df: R.Df, scale, Qmax: p.Qmax }), u = M.userData, g = new THREE.Group(); g.add(M);
       let q = 0;
-      const warn = p.Q > p.Qmax ? [T('Przepływ powyżej zakresu — pływak oparty o górny ogranicznik, odczyt niemożliwy.', 'Flow above the range — the float rests on the top stop, no reading.')] : [];
+      // przepływ chwilowy waha się ±15 % — ostrzeżenie, gdy szczyt wychodzi poza skalę (pływak na ograniczniku), nie tylko średnia
+      const warn = p.Q * 1.15 > p.Qmax ? [p.Q > p.Qmax ? T('Przepływ powyżej zakresu — pływak oparty o górny ogranicznik, odczyt niemożliwy.', 'Flow above the range — the float rests on the top stop, no reading.')
+        : T('Szczyty przepływu wychodzą poza zakres — pływak chwilami opiera się o górny ogranicznik.', 'Flow peaks go above the range — the float hits the top stop at times.')] : [];
       const live = () => [['Przepływ (podgląd — wahania)', lpm(q)], ['Wysokość pływaka', mm(R.h(q), 1)]];
       return { group: g, rest: true, view: { yaw: 0.2, pitch: 0.1 }, warn, live, update: (t) => { q = Math.max(0, p.Q / 60000 * (1 + 0.15 * Math.sin(t * 0.7))); u.setFloat(R.h(q)); },
         info: [['Zasada', T('pływak unosi się, aż szczelina wokół niego przepuści przepływ — Δp stałe, równe ciężarowi pływaka w cieczy na jego przekroju', 'the float rises until the gap around it passes the flow — constant Δp equal to the float weight in liquid over its area')], ['Spadek ciśnienia na pływaku', `${num(R.dp, 0)} Pa`], ['Zbieżność rurki (połowa kąta)', `${num(R.alpha * 180 / Math.PI, 2)}°`], ['Montaż', T('pionowo, przepływ od dołu', 'vertical, flow from below')], ['Dokładność', T('± 2,5 % zakresu (wzorcowany dla wody 20 °C)', '± 2.5 % of range (calibrated for water at 20 °C)')], ...live()],
@@ -411,7 +413,9 @@ export const FLUID = [
       const se = FK.pressureSensor({ range: p.range }); se.position.set(0.028, 0.03, 0); g.add(se);
       let pr = 0;
       const live = () => [['Ciśnienie (podgląd — pulsacja pompy)', bar(pr * BAR, 1)], ['Prąd wyjściowy 4 + 16·p / zakres', `${num(4 + 16 * Math.min(1, pr / p.range), 2)} mA`]];
-      return { group: g, rest: true, view: { yaw: 0.2, pitch: 0.15 }, live, update: (t) => { pr = Math.max(0, Math.min(p.range * 1.04, p.p * (1 + 0.04 * Math.sin(t * 6)) )); ga.userData.setValue(pr); },
+      // ciśnienie powyżej zakresu przetwornika: odczyt nasycony (≈ 1,04 · zakres, 20 mA) — ostrzeżenie z prawdziwym ciśnieniem
+      const warn = p.p * 1.04 > p.range ? [T(`Ciśnienie ${num(p.p, 1)} bar powyżej zakresu ${num(p.range, 0)} bar — odczyt nasycony (20 mA), prawdziwe ciśnienie wyższe.`, `Pressure ${num(p.p, 1)} bar above the ${num(p.range, 0)} bar range — the reading is saturated (20 mA), the real pressure is higher.`)] : [];
+      return { group: g, rest: true, view: { yaw: 0.2, pitch: 0.15 }, warn, live, update: (t) => { pr = Math.max(0, Math.min(p.range * 1.04, p.p * (1 + 0.04 * Math.sin(t * 6)) )); ga.userData.setValue(pr); },
         info: [['Manometr', T(`Ø 63, gliceryna, klasa 1,6 (± ${num(0.016 * p.range, 2)} bar)`, `Ø 63, glycerine, class 1.6 (± ${num(0.016 * p.range, 2)} bar)`)], ['Przetwornik', T('4–20 mA, dokładność 0,5 %, M12', '4–20 mA, accuracy 0.5 %, M12')], ['Zalecany zakres', T('ciśnienie robocze w 1/3–2/3 skali', 'working pressure within 1/3–2/3 of the scale')], ...live()],
         ports: [...portsOf(ga), ...portsOf(se)] };
     },

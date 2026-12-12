@@ -41,7 +41,7 @@ export const SIGNALS = [
       const live = () => [['Odległość czoła od zarysu', mm(dist, 2)], ['Wyjście (PNP NO)', onOff(L.on)], ['Impulsy', String(L.edges)], ['Częstotliwość impulsów', `${num(L.freq, 1)} Hz`], ['Obroty z impulsów', `${num(L.freq / p.z * 60, 1)} obr/min`]];
       return { group: g, rest: false, view: { yaw: 0.2, pitch: 0.25 }, live,
         update: (t) => { th = t; gear.userData.spin.rotation.x = t; },
-        tick: (dt) => { const d = th - prev, n = Math.min(400, Math.max(1, Math.ceil(Math.abs(d) / (TAU / p.z / 8)))); for (let i = 1; i <= n; i++) { dist = s.position.y - G.fn(-(prev + d * i / n)); logic.update(dist, dt / n); } u.setOn(L.on); if (L.freq > u.fmax) warn.length < 3 && warn.push(T('Za szybko: częstotliwość powyżej granicznej czujnika.', 'Too fast: frequency above the sensor limit.')); prev = th; },
+        tick: (dt) => { const d = th - prev, n = Math.min(400, Math.max(1, Math.ceil(Math.abs(d) / (TAU / p.z / 8)))); for (let i = 1; i <= n; i++) { dist = s.position.y - G.fn(-(prev + d * i / n)); logic.update(dist, dt / n); } u.setOn(L.on); { const W = T('Za szybko: częstotliwość powyżej granicznej czujnika.', 'Too fast: frequency above the sensor limit.'), i = warn.indexOf(W); if (L.freq > u.fmax) { if (i < 0 && warn.length < 3) warn.push(W); } else if (i >= 0) warn.splice(i, 1); } prev = th; },   // ostrzeżenie znika, gdy częstotliwość spadnie
         warn,
         info: [['Zasięg znamionowy sn', mm(L.sn, 1)], ['Współczynnik materiału', `${num(TARGETS[p.target].k, 2)} (${TARGETS[p.target].name})`], ['Zasięg rzeczywisty sr', mm(L.sr, 2)], ['Histereza', '10 % (EN 60947-5-2)'], ['Częstotliwość przełączania maks.', `${num(u.fmax)} Hz`], ['Wyjście', 'PNP NO, 24 V DC, maks. 200 mA, dioda żółta'], ['Wysokość zęba', mm(G.ra - G.rf, 1)], ...live()],
         ports: portsOf(s) };
@@ -135,7 +135,7 @@ export const SIGNALS = [
       // obiekt: falownik (rampa 10 Hz/s, 0–10 V → 0–50 Hz) i silnik 4-biegunowy 1,1 kW (poślizg proporcjonalny do momentu, stała czasowa 0,25 s)
       const plant = { f: 0, n: 0 };
       S.auto = true; S.manual = 4;
-      const api = { press: (n) => { if (n === 'am') S.auto = !S.auto; if (n === 'up') S.sv = Math.min(1500, S.sv + 50); if (n === 'down') S.sv = Math.max(0, S.sv - 50); if (n === 'up' && !S.auto) S.manual = Math.min(10, S.manual + 0.5); if (n === 'down' && !S.auto) S.manual = Math.max(0, S.manual - 0.5); }, release() {}, drag() {}, tick() {} };
+      const api = { press: (n) => { if (n === 'am') S.auto = !S.auto; if (n === 'up' && S.auto) S.sv = Math.min(1500, S.sv + 50); if (n === 'down' && S.auto) S.sv = Math.max(0, S.sv - 50); if (n === 'up' && !S.auto) S.manual = Math.min(10, S.manual + 0.5); if (n === 'down' && !S.auto) S.manual = Math.max(0, S.manual - 0.5); }, release() {}, drag() {}, tick() {} };
       const live = () => [['Tryb', S.auto ? T('automatyczny (A)', 'automatic (A)') : T('ręczny (M)', 'manual (M)')], ['Zadana SV', `${num(S.sv)} obr/min`], ['Mierzona PV', `${num(S.pv)} obr/min`], ['Uchyb e', `${num(S.e, 1)} obr/min`], ['Wyjście (do falownika AI)', `${num(S.out, 2)} V → ${num(S.out * 5, 1)} Hz`], ['Człony P / I / D', `${num(S.P, 2)} / ${num(S.I, 2)} / ${num(S.D, 2)} V`], ['Częstotliwość falownika', `${num(plant.f, 1)} Hz`]];
       return { group: g, controls: true, api, rest: false, view: { yaw: 0, pitch: 0.05 }, live, update() {},
         tick: (dt) => {

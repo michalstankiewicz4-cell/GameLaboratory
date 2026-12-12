@@ -36,14 +36,14 @@ export function createPlayUI(store, world, events, settings = null) {
     return ui;
   }
   // co klatkę: stan gracza i radar (co 0,1 s)
-  function frame(dt, me, runs, vars = null) {
+  function frame(dt, me, runs, vars = null, gameTime = null) {
     if (!ui) return;
     time += dt; ui.tick(dt);
     if ((tAcc += dt) < 0.1) return; tAcc = 0;
     const h = me.run.hud(), p = me.b.root.position;
     S.player = { name: me.obj.name, speed: +(h.speed || 0), unit: h.unit || '', throttle: +(h.throttle || 0), throttlePct: Math.round((h.throttle || 0) * 100),
       alt: h.alt, vs: h.vs, landed: !!h.landed, crashed: !!h.crashed, stall: !!h.stall, aground: !!h.aground, progress: h.progress };
-    S.time = time; if (vars) S.rules = vars;
+    S.time = Number.isFinite(gameTime) ? gameTime : time; if (vars) S.rules = vars;   // sekundy gry, nie zegara strony
     S.radar = store.scene.objects.map((o) => {
       const b = world.built.get(o.id); if (!b) return null;
       const q = b.root.position;

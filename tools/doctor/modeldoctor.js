@@ -292,6 +292,9 @@ export function examine(root, opts = {}) {
   const lap = (k, t) => { time[k] = Math.round(performance.now() - t); };
 
   if (run.has('nan')) meshes.filter((m) => m.nan).forEach((m) => add('nan', [m], 'positions that are not numbers'));
+  // siatka z liczbami, które nie są liczbami, ma w W zera zamiast tych wierzchołków: pozostałe kontrole jej nie biorą
+  // (zgłoszona wyżej jako błąd), żeby zniekształcone trójkąty nie dawały fałszywych wyników
+  for (let i = meshes.length - 1; i >= 0; i--) if (meshes[i].nan) meshes.splice(i, 1);
 
   let t = performance.now();
   if (run.has('inverted')) meshes.forEach((m) => {
@@ -311,6 +314,7 @@ export function examine(root, opts = {}) {
       const objs = solidAll.map((m) => m.o), saved = new Map();
       objs.forEach((o) => matsOf(o).forEach((x) => { if (!saved.has(x)) saved.set(x, x.side); x.side = THREE.DoubleSide; }));
       const ray = new THREE.Raycaster(), c = new THREE.Vector3(), nn = new THREE.Vector3(), o = new THREE.Vector3();
+      const nmat = new THREE.Matrix3().getNormalMatrix(root.matrixWorld);   // wierzchołki w układzie korzenia, promienie w świecie
       const gy = opts.ground, hits = (from, dir) => { ray.set(from, dir); ray.far = L * 2; return ray.intersectObjects(objs, false).length + (gy != null && dir.y < -1e-6 && from.y >= gy - 1e-4 ? 1 : 0); };   // the ground stops a ray going down
       for (const m of cand) {
         const step = Math.max(1, Math.floor(m.tris / 48));
@@ -318,7 +322,7 @@ export function examine(root, opts = {}) {
         for (let k = 0; k < m.tris; k += step) {
           triVerts(m, k, v0, v1, v2);
           nn.crossVectors(e1.subVectors(v1, v0), e2.subVectors(v2, v0)); if (nn.lengthSq() < 1e-12 * L * L) continue;
-          nn.normalize(); c.copy(v0).add(v1).add(v2).divideScalar(3).applyMatrix4(root.matrixWorld);
+          nn.applyMatrix3(nmat).normalize(); c.copy(v0).add(v1).add(v2).divideScalar(3).applyMatrix4(root.matrixWorld);
           // rays start just off the face: 0.2 % of the model, at most 1 cm — a thin part (a kerb on a 40 m street) must not be
           // stepped over
           const off = Math.min(0.002 * L, 0.01), front = hits(o.copy(c).addScaledVector(nn, off), nn), back = hits(o.copy(c).addScaledVector(nn, -off), nn.clone().negate());

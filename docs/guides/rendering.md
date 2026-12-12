@@ -17,7 +17,8 @@ how the labs draw today (Three.js r186, the graphics of the labs from Battle): C
   reflects and ShipKit models look as they do in `labs/vehicles-space.html`. Planets and
   the station pick up the reflections too. The skybox and the scene
   lights weren't retuned for it yet (the user's plan: later).
-- **Color management (`scene/colorManagement.js`)**: with sRGB output a
+- **Color management (in the game Space: its `scene/colorManagement.js` — not a GameLaboratory file; here
+  the labs use `THREE.srgbColor()` from `js/core/three-global.js`, CLAUDE.md, "Grafika")**: with sRGB output a
   material color is linear light, while every game color was picked for
   the old plain output — left alone, everything washed out (the teal
   ships came out nearly white). `manageSceneColors(scene)` runs every
@@ -28,7 +29,7 @@ how the labs draw today (Three.js r186, the graphics of the labs from Battle): C
   authored for this pipeline, like in the labs). Vertex colors are
   converted where written (particles
   copy already-converted material colors). Every game-made canvas texture
-  goes through `core/utils.js#sRGBTexture()` (all are color textures).
+  goes through the game's `core/utils.js#sRGBTexture()` (Space; all are color textures).
   Custom `ShaderMaterial`s write their color untouched and need nothing.
   **A new material color set at runtime** (not at creation) would bypass
   the one-time conversion — convert it yourself.

@@ -57,4 +57,10 @@ export class ClickMarker {
     // full opacity first, then a smooth fade over the last part of its life
     this.material.opacity = c.opacity * (t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4);
   }
+
+  /** Removes the marker and frees its own geometries and material. */
+  dispose() {
+    this.group.parent?.remove(this.group);
+    this.ring.geometry.dispose(); this.dot.geometry.dispose(); this.material.dispose();
+  }
 }

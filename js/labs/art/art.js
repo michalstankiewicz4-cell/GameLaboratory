@@ -1,7 +1,7 @@
 // Art Lab (labs/art.html): ArtKit (js/render/art/artkit.js) with a viewer — zoom up to 32× (wheel around the cursor,
 // drag to pan, double click to fit) so brush strokes and the support can be seen — controls bound to the spec,
 // an ordered list of conversions, PNG export and the spec as JSON. For an AI: window.ArtApi and a console tab.
-import { SUBJECTS, TECHNIQUES, SURFACES, CONVERSIONS, FORMATS, PALETTES, VIEWS, DEFAULTS, normalize, render } from '../../render/art/artkit.js';
+import { SUBJECTS, TECHNIQUES, SURFACES, CONVERSIONS, FORMATS, PALETTES, VIEWS, DEFAULTS, normalize, render, MAX_CONVERT } from '../../render/art/artkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { onGestureEnd } from '../../core/gesture.js';
 // Examine: objects from the art examination engine (js/render/art/exam/, classic scripts, loaded on first use) —
@@ -77,7 +77,7 @@ function showConversions() {
     box.append(item);
   });
 }
-$('cvAdd').onclick = () => { const kind = $('cvKind').value, P = CV_PARAM[kind], cv = { kind }; if (P) cv[P[0]] = P[4]; if (kind === 'quantize') cv.paletteName = spec.palette; spec.convert.push(cv); showConversions(); paintSoon(0); };
+$('cvAdd').onclick = () => { if (spec.convert.length >= MAX_CONVERT) { if (window.LabLog) window.LabLog.add('warn', `At most ${MAX_CONVERT} conversions`); return; } const kind = $('cvKind').value, P = CV_PARAM[kind], cv = { kind }; if (P) cv[P[0]] = P[4]; if (kind === 'quantize') cv.paletteName = spec.palette; spec.convert.push(cv); showConversions(); paintSoon(0); };
 $('cvClear').onclick = () => { spec.convert = []; showConversions(); paintSoon(0); };
 
 // own image: a file or a paste

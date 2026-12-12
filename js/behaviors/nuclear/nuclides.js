@@ -70,11 +70,12 @@ export function makeTable(data) {
   };
 }
 
-let loaded = null;
+const loaded = new Map();   // adres → obietnica tabeli (inny adres — inna tabela)
 export async function loadNuclides(url = new URL('../../../data/nuclides/nubase2020.json', import.meta.url)) {
-  if (!loaded) loaded = fetch(url).then((r) => { if (!r.ok) throw new Error('nuclide table: HTTP ' + r.status); return r.json(); }).then(makeTable)
-    .catch((e) => { loaded = null; throw e; });
-  return loaded;
+  const key = String(url);
+  if (!loaded.has(key)) loaded.set(key, fetch(url).then((r) => { if (!r.ok) throw new Error('nuclide table: HTTP ' + r.status); return r.json(); }).then(makeTable)
+    .catch((e) => { loaded.delete(key); throw e; }));
+  return loaded.get(key);
 }
 
 // tryby rozpadu (NUBASE): zmiana Z i A jądra, nazwa EN/PL

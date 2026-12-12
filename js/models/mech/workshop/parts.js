@@ -50,7 +50,7 @@ export function linkVisual(l) {
   const t = l.a, s = l.b, w = new THREE.Group(); w.rotation.y = t.rot * Math.PI / 2; w.updateMatrixWorld(true);
   const inv = w.matrixWorld.clone().invert(), Pt = axisPt(t).applyMatrix4(inv), Ps = axisPt(s).applyMatrix4(inv);
   if (l.kind === 'chain') {
-    const path = MK.loopPath({ y: Pt.y, z: Pt.z, r: t.b.R, k: t.b.z / TAU }, { y: Ps.y, z: Ps.z, r: s.b.R, k: s.b.z / TAU }, 0.0127), N = Math.round(path.L);
+    const path = MK.loopPath({ y: Pt.y, z: Pt.z, r: t.b.R, k: t.b.z / TAU }, { y: Ps.y, z: Ps.z, r: s.b.R, k: s.b.z / TAU }, 0.0127), N0 = Math.round(path.L), N = N0 % 2 ? (path.L > N0 ? N0 + 1 : N0 - 1) : N0;   // parzysta liczba ogniw (płytki wewnętrzne i zewnętrzne na zmianę), najbliższa obwodowi
     w.add(MK.chainLoop(path, N, { x: Pt.x })); return { visual: w, phaseK: t.b.z / TAU };
   }
   const path = MK.loopPath({ y: Pt.y, z: Pt.z, r: t.b.d / 2, k: t.b.d / 2 }, { y: Ps.y, z: Ps.z, r: s.b.d / 2, k: s.b.d / 2 }, 1);
@@ -91,14 +91,21 @@ export function cleanMachine(data) {
   });
   const ref = (r) => Array.isArray(r) && r.length === 2 && seen.has(r[0]) && typeof r[1] === 'string';
   const links = L.map((q, i) => {
-    if (!q || !seen.has(q.a) || !seen.has(q.b) || typeof q.kind !== 'string') throw new Error(`machine.links[${i}]: a, b — numbers of parts, kind — text`);
+    if (!q || !seen.has(q.a) || !seen.has(q.b) || q.a === q.b || !LINK_KINDS.includes(q.kind)) throw new Error(`machine.links[${i}]: a, b — numbers of two parts, kind — one of ${LINK_KINDS.join(', ')}`);
     const l = { a: q.a, b: q.b, kind: q.kind };
-    if (q.up != null || q.dn != null) { if (!ref(q.up) || !ref(q.dn)) throw new Error(`machine.links[${i}].up/dn: [part number, port]`); l.up = q.up.slice(); l.dn = q.dn.slice(); }
+    if (q.up != null || q.dn != null) {
+      // przyłącza węża: końce węża to te same dwie części co a i b
+      if (q.kind !== 'hose' || !ref(q.up) || !ref(q.dn) || ![q.a, q.b].includes(q.up[0]) || ![q.a, q.b].includes(q.dn[0]) || q.up[0] === q.dn[0]) throw new Error(`machine.links[${i}].up/dn: [part number, port] of the hose's two parts`);
+      l.up = q.up.slice(); l.dn = q.dn.slice();
+    } else if (q.kind === 'hose') throw new Error(`machine.links[${i}]: a hose needs up and dn`);
     return l;
   });
   const num = (v, lo, hi) => (fin(v) && v >= lo && v <= hi ? v : undefined);
   return { parts, links, rpm: num(data.rpm, 0, 6000), brake: num(data.brake, 0, 1e4) };
 }
+
+// rodzaje połączeń Warsztatu (te same nazwy co w laboratorium mechaniki)
+export const LINK_KINDS = ['mount', 'support', 'mesh', 'chain', 'belt', 'rack', 'screw', 'crank', 'ctl', 'pwr', 'mot', 'hose', 'pour'];
 
 // maszyna z zapisu Warsztatu jako model; table: z blatem i nogami stołu
 export function buildMachine(data0, { table = true } = {}) {
@@ -114,7 +121,12 @@ export function buildMachine(data0, { table = true } = {}) {
   for (const q of (data && data.links) || []) {
     const a = parts.find((p) => p.n === q.a), b = parts.find((p) => p.n === q.b); if (!a || !b) continue;
     const l = { a, b, kind: q.kind };
-    if (q.up && q.dn) { const P = (r) => [parts.find((p) => p.n === r[0]), r[1]]; l.up = P(q.up); l.dn = P(q.dn); if (!l.up[0] || !l.dn[0]) { delete l.up; delete l.dn; } }
+    if (q.up && q.dn) {
+      // port musi istnieć w części (katalog); inaczej wąż bez przyłączy — pomijany
+      const P = (r) => [parts.find((p) => p.n === r[0]), r[1]], has = ([pt, k]) => pt && pt.b && pt.b.ports && Object.hasOwn(pt.b.ports, k);
+      l.up = P(q.up); l.dn = P(q.dn);
+      if (!has(l.up) || !has(l.dn)) { console.warn(`machine: hose ${q.a}–${q.b} names a port the part does not have`); continue; }
+    }
     links.push(l);
     const v = linkVisual(l); if (v.visual) { l.visual = v.visual; l.rod = v.rod; l.phaseK = v.phaseK; group.add(v.visual); }
   }

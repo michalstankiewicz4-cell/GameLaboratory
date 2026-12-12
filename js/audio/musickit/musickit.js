@@ -90,6 +90,7 @@ const RANGE = { volume: [0, 1.5], tempo: [20, 300], density: [0, 1], brightness:
 function create(opts = {}) {
   const params = clone(DEFAULTS);
   merge(params, opts.params || {});
+  sane(params, clone(DEFAULTS));   // parametry startowe sprawdzone jak w setParams (tempo Infinity — takt 0, pętla bez końca)
   let ctx = null, rand = rng(params.seed);
   // WARM's imperfections draw from their own generator: the music (the
   // seed's notes and chances) stays the same with WARM on or off

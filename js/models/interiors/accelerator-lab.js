@@ -16,6 +16,7 @@ import { metricUV } from '../../render/materials/metric-uv.js';
 import { materials, mesh, wall, reveal, fluorescent, bulkhead, cableTray, pipeRun, desk, keyboard, chair, rack, cabinet, radiationSign, COOL } from './industrial.js';
 import { buildHewn } from '../caves/hewn.js';
 import { buildBeamline } from '../accelerator/beamline.js';
+import { disposeObject } from '../../render/dispose.js';
 import { crtMonitor } from '../mech/video/crt.js';
 import { crtText } from '../../render/video/crt.js';
 import { drawPeriodicTable } from '../../render/atoms/table.js';
@@ -192,6 +193,8 @@ export function buildAcceleratorLab(opts = {}) {
     consoles, beamline: beam, target,
     materials: { concrete: M.concrete, walls: M.wallPaint, floor: M.floor },
     tick(t, dt) { for (const f of ticks) f(t, dt); },
-    dispose() { for (const d of disposers) d(); group.traverse((x) => { if (x.isMesh && !x.geometry.userData.shared) x.geometry.dispose(); }); },
+    // monitory i korytarz — własne sprzątanie; dalej geometrie (bez wspólnych), materiały i tekstury tej budowy (klawisze,
+    // lampki, wyświetlacze, znak promieniowania); wspólne z pamięci podręcznej wrócą na kartę przy następnym rysowaniu
+    dispose() { for (const d of disposers) d(); const keep = new Set(); group.traverse((x) => { if (x.geometry && x.geometry.userData.shared) keep.add(x.geometry); }); disposeObject(group, { textures: true, keep }); },
   };
 }

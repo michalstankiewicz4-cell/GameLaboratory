@@ -8,6 +8,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { loftParts, roundBox, capFan } from '../road/geom.js';
 import { decal, noiseMap } from '../road/materials.js';
 import { soundChannel, withSound } from '../shared/sound-events.js';
+import { disposeObject } from '../../render/dispose.js';
 
 export const info = {
   id: 'spitfire', name: 'Supermarine Spitfire Mk I', role: 'Myśliwiec · 1940 · Rolls-Royce Merlin III 1030 KM',
@@ -291,6 +292,6 @@ export function build({ detail = 1 } = {}) {
     def: info, group, body, parts: { propeller: propG, gear: gear.map((g) => g.pivot), tailWheel: tw, hood, ...movers }, materials: { camo, sky },
     update, rig: { state: st },
     setPaint() {},
-    dispose() { group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); },
+    dispose() { disposeObject(group, { textures: true }); },   // geometrie, materiały i tekstury tej budowy (kamuflaż, kokardy, kody)
   }, snd);
 }

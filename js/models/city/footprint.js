@@ -41,6 +41,17 @@ export function cleanPolygon(pts0, { center = true, minArea = 1 } = {}) {
   return p;
 }
 
+/** Czy obrys jest prosty: żadne dwie nieprzylegające krawędzie się nie przecinają (triangulacja, fasady i dach to zakładają). */
+export function simplePolygon(p) {
+  const n = p.length, cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const hit = (a, b, c, d) => { const d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d); return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0)) && d1 && d2 && d3 && d4; };
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (j === i + 1 || (i === 0 && j === n - 1)) continue;   // krawędzie sąsiednie dzielą wierzchołek
+    if (hit(p[i], p[(i + 1) % n], p[j], p[(j + 1) % n])) return false;
+  }
+  return true;
+}
+
 /** Punkty obrysu z opisu { shape, w, d, arm, cut, points } (krawędź 0 — od (0, 0) wzdłuż +x, ściana na −z). */
 export function footprintPoints(f = {}) {
   const w = Math.max(4, +f.w || 12), d = Math.max(4, +f.d || 10);
@@ -52,7 +63,9 @@ export function footprintPoints(f = {}) {
     case 'corner': p = [[0, 0], [w, 0], [w, d - cut], [w - cut, d], [0, d]]; break;
     case 'custom':
       if (f.fixed && f.points && f.points.length >= 3) { const q = cleanPolygon(f.points, { center: false, minArea: 0.05 }); if (q) return q; }   // obrys w swoim miejscu
-      p = f.points && f.points.length >= 3 ? f.points : [[0, 0], [w, 0], [w, d], [0, d]]; break;
+      p = f.points && f.points.length >= 3 ? f.points : [[0, 0], [w, 0], [w, d], [0, d]];
+      { const q = cleanPolygon(p); if (q && !simplePolygon(q)) p = [[0, 0], [w, 0], [w, d], [0, d]]; }   // obrys, który przecina sam siebie — prostokąt
+      break;
     default: p = [[0, 0], [w, 0], [w, d], [0, d]];
   }
   // osie: z w obrysie rośnie „w głąb” budynku od frontu; w świecie front (krawędź 0) patrzy na −z

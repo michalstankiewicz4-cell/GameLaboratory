@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.80.2 — 2026-12-12
+
+### Poprawki
+- Lekarz sceny: orbita wokół samego siebie, pominięte pomiary w oknie („w tym, co sprawdzono”), nowe ostrzeżenia
+  reguł (`rule-time-range`, `rule-time-trigger`, `rule-object-ambiguous`); postawienie z obrotem — jeden krok cofania;
+  okno Reguły nie przebudowuje się przy przesuwaniu; budowa sceny mówi o sukcesie dopiero po jej końcu; API: `atomic`
+  z poleceniem na żywo odrzucane (`not-atomic`). Szczegóły: główny `CHANGELOG.md`, program 0.171.7.
+
 ## 0.80.1 — 2026-12-11
 
 ### Poprawki

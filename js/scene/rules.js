@@ -76,8 +76,8 @@ function cleanEffect(o) {
 export function normalizeRules(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
   const vars = {};
-  for (const [k, v] of Object.entries(d.vars || {})) if (NAME.test(k) && k !== 'time' && fin(v)) vars[k] = +v;
-  const hud = (Array.isArray(d.hud) ? d.hud : []).map((x) => str(x, 31)).filter((x) => x === 'time' || x in vars);
+  for (const [k, v] of Object.entries(d.vars || {})) if (NAME.test(k) && k !== 'time' && k !== '__proto__' && fin(v)) vars[k] = +v;
+  const hud = (Array.isArray(d.hud) ? d.hud : []).map((x) => str(x, 31)).filter((x) => x === 'time' || Object.hasOwn(vars, x));   // własne pola (nie „constructor” z prototypu)
   const taken = new Set();
   const list = (Array.isArray(d.list) ? d.list : []).filter((r) => r && typeof r === 'object').slice(0, 200).map((r, i) => {
     const when = cleanTest(r.when, TRIGGERS) || { start: true };
@@ -99,13 +99,21 @@ export function checkRules(scene, { signalsOf = () => null, scenes = null } = {}
   const objs = scene.objects, names = new Set(R.list.map((r) => r.name.toLowerCase()));
   const find = (ref) => { if (typeof ref !== 'string') return null; const n = ref.toLowerCase(); return objs.find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
   const add = (level, code, r, text, o) => out.push({ level, code, rule: r.name, text, ...(o ? { object: o.id, name: o.name } : {}) });
-  const refObj = (r, ref, what) => { if (Array.isArray(ref)) return null; const o = find(ref); if (!o) add('error', 'rule-object', r, `Rule "${r.name}": ${what} "${ref}" — no such object in the scene`); return o; };
-  const varOk = (r, v) => { if (v !== 'time' && !(v in R.vars)) add('error', 'rule-var', r, `Rule "${r.name}": the number "${v}" is not in rules.vars`); };
+  const refObj = (r, ref, what) => {
+    if (Array.isArray(ref)) return null; const o = find(ref);
+    if (!o) { add('error', 'rule-object', r, `Rule "${r.name}": ${what} "${ref}" — no such object in the scene`); return o; }
+    // nazwa, którą nosi kilka obiektów: reguła bierze pierwszy — ostrzeżenie (id jest jednoznaczne)
+    const same = o.id === ref ? 1 : objs.filter((x) => x.name.toLowerCase() === String(ref).toLowerCase()).length;
+    if (same > 1) add('warn', 'rule-object-ambiguous', r, `Rule "${r.name}": ${same} objects are named "${ref}" — the rule uses the first; rename them or use the id`, o);
+    return o;
+  };
+  const varOk = (r, v) => { if (v !== 'time' && !Object.hasOwn(R.vars, v)) add('error', 'rule-var', r, `Rule "${r.name}": the number "${v}" is not in rules.vars`); };
   const test = (r, c) => {
     if (c.object != null && c.object !== '') { const o = refObj(r, c.object, 'object');
       if (o && c.signal) { const s = signalsOf(o); if (s && !s.includes(c.signal)) add('error', 'rule-signal', r, `Rule "${r.name}": ${o.name} has no signal "${c.signal}" (its signals: ${s.join(', ') || 'none'})`, o); } }
     for (const k of ['near', 'far']) if (c[k] != null) { refObj(r, c[k], 'object'); refObj(r, k === 'near' ? c.to : c.from, 'object'); }
     if (c.var != null) varOk(r, c.var);
+    if (Array.isArray(c.time) && c.time[0] > c.time[1]) add('warn', 'rule-time-range', r, `Rule "${r.name}": time [${c.time[0]}, ${c.time[1]}] — the start is after the end, so it never holds; swap the numbers`);
   };
   const enabledBy = new Set();
   for (const r of R.list) for (const e of r.then) if (e.enable) enabledBy.add(e.enable.toLowerCase());
@@ -118,9 +126,10 @@ export function checkRules(scene, { signalsOf = () => null, scenes = null } = {}
       if (e.next != null) { if (scenes && !scenes.includes(e.next)) add('error', 'rule-scene', r, `Rule "${r.name}": next scene "${e.next}" — no ready scene of that id (${scenes.join(', ')})`); (e.keep || []).forEach((v) => varOk(r, v)); }
     }
     if (!r.then.length) add('warn', 'rule-empty', r, `Rule "${r.name}" does nothing (no effects in "then")`);
+    if (Array.isArray(r.when.time)) add('warn', 'rule-time-trigger', r, `Rule "${r.name}": when time [${r.when.time.join(', ')}] — a range is a condition (if), not a trigger: it never fires; use one number (seconds) or move it to "if"`);
     if (r.off && !enabledBy.has(r.name.toLowerCase())) add('warn', 'rule-never', r, `Rule "${r.name}" is off at the start and no rule enables it: it never runs`);
   }
-  for (const h of R.hud) if (h !== 'time' && !(h in R.vars)) add('warn', 'rule-var', { name: 'hud' }, `rules.hud: "${h}" is not in rules.vars`);
+  for (const h of R.hud) if (h !== 'time' && !Object.hasOwn(R.vars, h)) add('warn', 'rule-var', { name: 'hud' }, `rules.hud: "${h}" is not in rules.vars`);
   return out;
 }
 
@@ -139,7 +148,7 @@ export function createRuleRun(rules, hooks) {
   const pos = (ref) => { if (Array.isArray(ref)) return ref; const o = find(ref); return o ? H.positionOf(o.id) : null; };
   const dist = (a, b) => { const p = pos(a), q = pos(b); return p && q ? Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) : Infinity; };
   const cmp = (a, op, b) => (op === '==' ? a === b : op === '!=' ? a !== b : op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : a >= b);
-  const val = (v) => (v === 'time' ? time : vars[v] ?? 0);
+  const val = (v) => (v === 'time' ? time : Object.hasOwn(vars, v) ? vars[v] : 0);
   const same = (ref, ev) => { if (!ref) return true; const o = find(ref); return !!o && (ev.object === o.id); };
   // warunek w tej chwili (także wyzwalacze ze stanem: near, far, signal, var — ich zbocze liczy edge)
   function holds(c) {
@@ -192,7 +201,7 @@ export function createRuleRun(rules, hooks) {
       if (e.enable != null) { off.delete(t); if (t.when.start) fire(t, 'enabled'); } else off.add(t);
     } else if (e.next != null) {
       if (ended) return;
-      const keep = Object.fromEntries((e.keep || []).filter((k) => k in vars).map((k) => [k, vars[k]]));
+      const keep = Object.fromEntries((e.keep || []).filter((k) => Object.hasOwn(vars, k)).map((k) => [k, vars[k]]));
       ended = { kind: 'next', text: e.next, rule: r.name, time };   // ta scena się kończy: dalej żadna reguła
       log('info', `Next scene: ${e.next}`);
       if (H.events) H.events.emit('next', { scene: e.next, keep, rule: r.name });
@@ -233,6 +242,8 @@ export function createRuleRun(rules, hooks) {
       on('signal', (ev) => { if (!ev.on) return; for (const r of R.list) if (r.when.signal === ev.signal && same(r.when.object, ev)) fire(r, 'signal ' + ev.signal); });
       if (restore) return;   // zapis gry: stan przyjdzie z load()
       for (const r of R.list) if (r.when.start) fire(r, 'start');
+      // próg czasu 0 (albo mniej) jest już przekroczony na starcie — w klatkach („t0 < próg”) nigdy by nie zaszedł
+      for (const r of R.list) if (typeof r.when.time === 'number' && r.when.time <= 0) fire(r, 'time 0 s');
       testEdges();
     },
     // zapis gry: liczby, czas, koniec, reguły już wykonane i wyłączone (po nazwach), zbocza, zegary „every”, skutki czekające po „wait”
@@ -242,15 +253,22 @@ export function createRuleRun(rules, hooks) {
         every: Object.fromEntries([...everyAt].map(([r, t]) => [r.name, t])), queue: queue.map((q) => ({ rule: q.r.name, at: q.r.then.length - q.steps.length, wait: q.wait })) };
     },
     // reguły po nazwach (scena mogła się zmienić od zapisu — nieznane nazwy są pomijane); liczby — tylko te z rules.vars
+    // stan z zapisu: każde pole sprawdzone osobno (zła wartość — pominięta), nic nie rzuca
     load(d) {
-      if (!d) return;
-      const by = (n) => R.list.find((r) => r.name === n), set = (a) => new Set((a || []).map(by).filter(Boolean));
-      for (const [k, v] of Object.entries(d.vars || {})) if (k in R.vars && Number.isFinite(+v)) vars[k] = +v;
-      time = +d.time || 0; ended = d.ended || null;
+      if (!d || typeof d !== 'object') return;
+      const fin = (x) => Number.isFinite(+x) && x !== null && x !== '';
+      const by = (n) => (typeof n === 'string' ? R.list.find((r) => r.name === n) : undefined);
+      const arr = (a) => (Array.isArray(a) ? a : []), set = (a) => new Set(arr(a).map(by).filter(Boolean));
+      const plain = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+      for (const [k, v] of Object.entries(plain(d.vars))) if (Object.hasOwn(R.vars, k) && fin(v)) vars[k] = +v;
+      time = fin(d.time) && +d.time >= 0 ? +d.time : 0;
+      const e = d.ended;
+      ended = e && typeof e === 'object' && ['win', 'lose', 'next'].includes(e.kind) ? { kind: e.kind, text: String(e.text ?? ''), rule: String(e.rule ?? ''), time: fin(e.time) ? +e.time : time } : null;
       fired = set(d.fired); off = set(d.off);
-      edge = new Map(R.list.map((r) => [r, (d.edge || []).includes(r.name)]));
-      for (const [n, t] of Object.entries(d.every || {})) { const r = by(n); if (r && r.when.every) everyAt.set(r, +t); }
-      queue = (d.queue || []).map((q) => { const r = by(q.rule); return r ? { r, steps: r.then.slice(q.at), wait: +q.wait || 0 } : null; }).filter((q) => q && q.steps.length);
+      const ed = arr(d.edge); edge = new Map(R.list.map((r) => [r, ed.includes(r.name)]));
+      for (const [n, t] of Object.entries(plain(d.every))) { const r = by(n); if (r && r.when.every && fin(t)) everyAt.set(r, +t); }
+      queue = arr(d.queue).map((q) => { const r = q && typeof q === 'object' ? by(q.rule) : null; const at = q && Number.isInteger(q.at) && q.at >= 0 ? q.at : 0;
+        return r ? { r, steps: r.then.slice(at), wait: q && fin(q.wait) && +q.wait >= 0 ? +q.wait : 0 } : null; }).filter((q) => q && q.steps.length);
     },
     frame(dt) {
       if (ended && R.end === 'stop') return;

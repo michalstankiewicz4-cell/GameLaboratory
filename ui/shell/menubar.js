@@ -257,10 +257,18 @@ async function wipeBrowser() {
   try { localStorage.clear(); } catch (e) { /* storage blocked */ }
   if (window.LabLog) window.LabLog.clear();   // the log saves itself on pagehide: empty first
   try { sessionStorage.clear(); } catch (e) { /* storage blocked */ }
-  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) indexedDB.deleteDatabase(d.name); } catch (e) { /* none or blocked */ }
+  // bazy IndexedDB: czekamy na wynik każdego usunięcia (blocked — otwarta w innej karcie); zwraca nazwy, których nie usunięto
+  const kept = [];
+  try {
+    if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) {
+      const ok = await new Promise((res) => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = () => res(true); r.onerror = () => res(false); r.onblocked = () => res(false); });
+      if (!ok) kept.push(d.name);
+    }
+  } catch (e) { /* none or blocked */ }
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* none or blocked */ }
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* none */ }
   try { for (const c of document.cookie.split(";")) { const n = c.split("=")[0].trim(); if (n) document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"; } } catch (e) { /* none */ }
+  return kept;
 }
 function options() {
   return [
@@ -275,7 +283,9 @@ function options() {
     action(t("Reset saved settings…", "Wyczyść zapisane ustawienia…"), () => {
       if (!confirm(t("Forget everything GameLaboratory keeps in this browser — the settings of every lab and tool, window layouts, the bars, the language, assets saved under a name, scenes, the start screen's order — and reload? This cannot be undone.",
         "Zapomnieć wszystko, co GameLaboratory trzyma w tej przeglądarce — ustawienia wszystkich laboratoriów i narzędzi, układ okien, paski, język, zasoby zapisane pod nazwą, sceny, kolejność na stronie startowej — i odświeżyć? Tego nie da się cofnąć."))) return;
-      wipeBrowser().finally(() => location.reload());
+      wipeBrowser().then((kept) => {   // baza otwarta w innej karcie zostaje: powiedzieć, zanim strona się odświeży
+        if (kept.length) alert(t(`Not deleted (open in another tab): ${kept.join(", ")}. Close the other GameLaboratory tabs and reset again.`, `Nie usunięto (otwarte w innej karcie): ${kept.join(", ")}. Zamknij inne karty GameLaboratory i wyczyść jeszcze raz.`));
+      }, () => {}).finally(() => location.reload());
     }),
   ];
 }
@@ -437,10 +447,10 @@ if (getComputedStyle(bar).position !== "fixed") {
 // the newest first)
 if (me) {
   try {
-    const visits = JSON.parse(localStorage.getItem("labsHub.visits") || "{}") || {};
+    const v0 = JSON.parse(localStorage.getItem("labsHub.visits") || "{}"), visits = v0 && typeof v0 === "object" && !Array.isArray(v0) ? v0 : {};   // zły zapis — od nowa
     visits[me.file] = (visits[me.file] || 0) + 1;
     localStorage.setItem("labsHub.visits", JSON.stringify(visits));
-    const recent = (JSON.parse(localStorage.getItem("labsHub.recent") || "[]") || []).filter((f) => f !== me.file);
+    const r0 = JSON.parse(localStorage.getItem("labsHub.recent") || "[]"), recent = (Array.isArray(r0) ? r0 : []).filter((f) => typeof f === "string" && f !== me.file);
     recent.unshift(me.file);
     localStorage.setItem("labsHub.recent", JSON.stringify(recent.slice(0, 8)));
   } catch (e) { /* storage blocked: no counting */ }

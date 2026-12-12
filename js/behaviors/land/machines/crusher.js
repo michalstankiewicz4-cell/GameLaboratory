@@ -115,7 +115,7 @@ export class Crusher {
     const cb = this.axis === 'x' ? ch.center[1] : ch.center[0], cc = this.axis === 'x' ? ch.center[2] : ch.center[2];
     const cells = Array.from({ length: CELLS * CELLS }, () => ({ sum: 0, list: [] }));
     for (const e of C) {
-      if (e.ua + e.ea < face - 0.02 && this.axis === 'x') continue;              // za tłokiem
+      if (e.ua + e.ea < face - 0.02) continue;   // za tłokiem (oś a w obu prasach — w pionowej nad płytą)
       const b0 = Math.floor((e.ub - e.eb - (cb - hb)) / (2 * hb) * CELLS), b1 = Math.floor((e.ub + e.eb - (cb - hb)) / (2 * hb) * CELLS);
       const c0 = Math.floor((e.uc - e.ec - (cc - hc)) / (2 * hc) * CELLS), c1 = Math.floor((e.uc + e.ec - (cc - hc)) / (2 * hc) * CELLS);
       for (let i = Math.max(0, b0); i <= Math.min(CELLS - 1, b1); i++) for (let j = Math.max(0, c0); j <= Math.min(CELLS - 1, c1); j++) { cells[i * CELLS + j].sum += 2 * e.ea; cells[i * CELLS + j].list.push(e); }

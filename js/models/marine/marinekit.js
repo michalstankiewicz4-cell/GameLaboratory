@@ -305,11 +305,14 @@ function buildVessel(id, { detail = 1 } = {}) {
       // the wake: foam at the stern, spray at the bow (at the surface, under way)
       if (opts.wake && Math.abs(speed) > 1 && (!def.maxDepth || st.depth < 1) && st.onLand < 0.5) {
         const s = Math.abs(speed), lifted = def.id === "skimmer" ? st.lift : 0;
-        for (const [x, z] of parts.stern) if (Math.random() < Math.min(1, s * dt * 6)) {
+        // ile cząstek na punkt w tej klatce: średnio s·dt·k (część ułamkowa — losowo), bez ucinania do jednej — ta sama
+        // gęstość piany i rozprysku przy każdej liczbie klatek
+        const count = (rate) => { const n = rate * dt; return Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); };
+        for (const [x, z] of parts.stern) for (let k = count(s * 6); k > 0; k--) {
           tmp.set(x + (Math.random() - 0.5) * 0.6, 0, z); group.localToWorld(tmp);
           opts.wake.emit(tmp, 0, s);
         }
-        if (s > 5 && lifted < 0.6) for (const [x, z] of parts.bow) if (Math.random() < s * dt * 2) {
+        if (s > 5 && lifted < 0.6) for (const [x, z] of parts.bow) for (let k = count(s * 2); k > 0; k--) {
           tmp.set(x, 0, z); group.localToWorld(tmp);
           opts.wake.emit(tmp, 1, s);
         }

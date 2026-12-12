@@ -22,8 +22,9 @@ export function treeBackground(name) {
 /** Śledzi tło drzewka: get() — bieżący adres (albo null, póki się maluje); po zmianie woła onChange. */
 export function backgroundWatcher(getName, onChange) {
   let name = null, url = null;
-  onAssetsChange(() => { name = null; });   // obraz zapisany od nowa pod tą samą nazwą
+  const off = onAssetsChange(() => { name = null; });   // obraz zapisany od nowa pod tą samą nazwą
   return {
+    dispose: off,
     get() {
       const n = getName() || '';
       if (n !== name) { name = n; url = null; treeBackground(n).then((u) => { if (name === n) { url = u; onChange?.(u); } }); }

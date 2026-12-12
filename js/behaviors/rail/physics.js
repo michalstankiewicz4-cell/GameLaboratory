@@ -1038,7 +1038,8 @@ function stepSim(sim) {
   }
   for (const b of sim.bodies) b.integratePos(H);
   sim.t += H;
-  if (!(sim.vehicles[0].body.p[0] === sim.vehicles[0].body.p[0])) sim.broken = true;   // NaN — rozbieżność obliczeń
+  // NaN albo nieskończoność w którejkolwiek bryle (położenie, obrót, prędkości) — rozbieżność obliczeń
+  if (!sim.broken) for (const b of sim.bodies) if (![b.p, b.q, b.v, b.w].every((a) => Number.isFinite(a[0]) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && (a.length < 4 || Number.isFinite(a[3])))) { sim.broken = true; break; }
 }
 
 export { createSim, closest, trackAt, railSdf, H, profileDelta };

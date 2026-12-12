@@ -15,7 +15,10 @@ export function createDoctorPanel(store, api, actions) {
   }
   function render(r) {
     const c = r.counts;
-    sum.textContent = r.issues.length ? t('doc.sum', { e: c.error, w: c.warn, i: c.info }) : t('doc.clean');
+    // pominięte pomiary (obrysy, koszt): „czysto” tylko przy pełnym przeglądzie
+    const skip = (r.skipped || []).map((k) => t('doc.skip.' + k)).join(', ');
+    sum.textContent = r.issues.length ? t('doc.sum', { e: c.error, w: c.warn, i: c.info }) : skip ? t('doc.cleanPart') : t('doc.clean');
+    if (skip) sum.textContent += ' · ' + t('doc.skipped', { what: skip });
     if (r.cost) sum.textContent += ' · ' + t('doc.cost', { tris: Math.round(r.cost.tris / 1000), bt: Math.round(r.cost.budget.tris / 1000), draws: r.cost.draws, bd: r.cost.budget.draws });
     list.replaceChildren();
     for (const q of r.issues) {

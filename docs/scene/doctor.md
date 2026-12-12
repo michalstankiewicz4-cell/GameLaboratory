@@ -44,6 +44,9 @@ w edytorze, w API dla AI i w grach. Zrobiony w 0.60.0 (dawny punkt 7 planu rozbi
 | `rule-ref` | błąd | reguła włącza albo wyłącza regułę, której nie ma | — |
 | `rule-scene` | błąd | skutek „następna scena” wskazuje scenę, której nie ma wśród gotowych | — |
 | `rule-empty` / `rule-never` | ostrz. | reguła bez skutków; reguła wyłączona na start, której nic nie włącza | — |
+| `rule-object-ambiguous` | ostrz. | kilka obiektów o nazwie, którą wskazuje reguła — reguła bierze pierwszy | — |
+| `rule-time-range` | ostrz. | warunek czasu `[od, do]` z początkiem po końcu — nigdy nie zachodzi | — |
+| `rule-time-trigger` | ostrz. | wyzwalacz czasu jako przedział `[od, do]` — przedział jest warunkiem, wyzwalacz nigdy nie zajdzie | — |
 
 Grunt i powietrze liczone są po **punkcie zaczepienia** modelu (tak stawia go edytor), nie po obrysie — korzenie
 roślin i fundamenty bywają poniżej. Obrys w świecie: obrys modelu w jego układzie (liczony raz przy budowie) obrócony

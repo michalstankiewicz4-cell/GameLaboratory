@@ -162,7 +162,8 @@ function bearingStep(dt) {
     _u.subVectors(B.group.position, A.group.position); _u.x = 0; const a1 = _u.length();
     const da = shift(B).sub(shift(A)); da.x = 0; const a0 = _u.clone().sub(da).length(), dA = a1 - a0;
     c.da = dA;
-    if (c.e.type === 'belt') { SUP.F0 = Math.max(0, BELT_F0 + BP.EA * 2 * dA / SUP.belt0.L); const E = Math.exp(BELT_MUE * BELT_WRAP); c.belt.Tmax = 2 * SUP.F0 * 0.04 * (E - 1) / (E + 1); }
+    // kąt opasania z obecnego rozstawu osi (koła odjechały razem z luźnymi podporami), nie z początkowego
+    if (c.e.type === 'belt') { SUP.F0 = Math.max(0, BELT_F0 + BP.EA * 2 * dA / SUP.belt0.L); const wrap = Math.PI - 2 * Math.asin(Math.min(1, (0.08 - 0.04) / a1)), E = Math.exp(BELT_MUE * wrap); c.belt.Tmax = 2 * SUP.F0 * 0.04 * (E - 1) / (E + 1); }
     if (c.e.type === 'chain' && dA < -0.004 && !SUP.broken.chain) { SUP.broken.chain = true; phys.setBroken((e) => e.type === 'chain', true); }
     if (c.e.type === 'mesh' && dA > 1.2 * B.group.userData.m && !SUP.broken.mesh.has(c)) { SUP.broken.mesh.add(c); c.broken = true; }
   }

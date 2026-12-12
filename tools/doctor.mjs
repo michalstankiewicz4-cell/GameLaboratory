@@ -41,6 +41,7 @@ async function scene(url) {
   try {
     const pg = await b.newPage({ bypassCSP: true });
     pg.on('pageerror', (e) => errs.push('pageerror ' + e.message));
+    pg.on('console', (m) => { if (m.type() === 'error') errs.push('error ' + m.text()); });   // jak w głównym przebiegu
     await pg.goto(base + url);
     await pg.waitForFunction('window.LabScene', null, { timeout: 600000 });
     rep = await pg.evaluate(async () => {
@@ -59,6 +60,8 @@ async function scene(url) {
   for (const e of errs) console.log('PAGE:', e.slice(0, 300));
   process.exit(errs.length ? 1 : 0);
 }
+
+const fnv = (t) => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 
 async function main() {
   if (flag('--scene')) return scene(argv[argv.indexOf('--scene') + 1]);
@@ -88,7 +91,10 @@ async function main() {
   for (const [mid, r] of Object.entries(rep.models)) {
     if (r.error) { fails.push(`${mid}: build/examine failed: ${String(r.error).slice(0, 300)}`); continue; }
     const counts = Object.fromEntries(Object.entries(r.counts).filter(([, n]) => n));
-    now[mid] = { fingerprint: r.fingerprint, counts };
+    // where: skrót części z każdym alarmem — zamiana alarmu na inną część przy tej samej liczbie też jest różnicą
+    const where = {};
+    for (const c of Object.keys(counts)) where[c] = fnv([...new Set(r.findings.filter((f) => f.check === c).flatMap((f) => f.parts))].sort().join('\n'));
+    now[mid] = { fingerprint: r.fingerprint, counts, ...(Object.keys(where).length ? { where } : {}) };
     console.log(`\n${mid}  (${r.label})  ${r.stats.meshes} pieces, ${r.fingerprint.triangles.toLocaleString('en-US')} triangles, ${r.fingerprint.drawCalls} draw calls, ${r.ms} ms`);
     for (const f of r.findings) {
       console.log(`  ${sev(f.severity)} ${f.check.padEnd(9)} ${f.detail.slice(0, 150)}`);
@@ -102,6 +108,9 @@ async function main() {
     const missing = CHECKS.filter((c) => !bench[c]);
     if (missing.length) fails.push('test bench: these checks found nothing: ' + missing.join(', '));
   }
+  if (errs.length) fails.push('page errors:\n  ' + errs.slice(0, 20).join('\n  '));
+  // nieudany przebieg (model się nie zbudował, stanowisko testowe bez trafień, błędy strony) nie zostaje wzorcem
+  if (flag('--update') && fails.length) { console.log('\nFAIL — golden file NOT written (fix these first)\n' + fails.join('\n')); process.exit(1); }
   if (flag('--update')) {
     if (only && existsSync(GOLDEN)) {   // przepisana tylko część z filtra
       const gold = Object.fromEntries(Object.entries(JSON.parse(readFileSync(GOLDEN, 'utf8'))).filter(([k]) => !k.startsWith(only)));
@@ -112,10 +121,11 @@ async function main() {
   } else if (existsSync(GOLDEN)) {
     const gold = JSON.parse(readFileSync(GOLDEN, 'utf8'));
     for (const mid of [...new Set([...Object.keys(gold).filter((k) => k.startsWith(only)), ...Object.keys(now)])].sort()) {
+      // wzorzec sprzed pola where (zapisany starszym doktorem) — porównanie bez niego
+      if (now[mid] && gold[mid] && !gold[mid].where) delete now[mid].where;
       if (!same(gold[mid], now[mid])) fails.push(`${mid}: differs from the golden file\n    golden: ${JSON.stringify(gold[mid] ?? null)}\n    now:    ${JSON.stringify(now[mid] ?? null)}`);
     }
   } else console.log('\n(no golden file yet: run with --update)');
-  if (errs.length) fails.push('page errors:\n  ' + errs.slice(0, 20).join('\n  '));
   if (fails.length) { console.log('\nFAIL\n' + fails.join('\n')); process.exit(1); }
   console.log('\ndoctor OK');
 }

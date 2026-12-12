@@ -87,7 +87,8 @@ export function chainLoop(path, N, { p = 0.0127, d1 = 0.00792, x = 0, type = '08
   };
   const inner = plate(0.0118 * k, 0.0015 * k), outer = plate(0.0104 * k, 0.0015 * k), roller = cyl(d1 / 2, 0.0078 * k, 16), pin = cyl(0.00198 * k, 0.0178 * k, 10);
   const half = Math.floor(N / 2), mk = (geo, mat, n) => { const im = new THREE.InstancedMesh(geo, mat, n); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; g.add(im); return im; };
-  const iIn = mk(inner, M.steel, half * 2), iOut = mk(outer, M.steel, half * 2), iRol = mk(roller, M.dark, N), iPin = mk(pin, M.steel, N);
+  const iIn = mk(inner, M.steel, Math.ceil(N / 2) * 2), iOut = mk(outer, M.steel, half * 2),   // nieparzyste N: o jedną parę płytek wewnętrznych więcej (ostatnie ogniwo)
+    iRol = mk(roller, M.dark, N), iPin = mk(pin, M.steel, N);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), basis = new THREE.Matrix4();
   const OFF_IN = 0.0047 * k, OFF_OUT = 0.0067 * k;   // odsunięcie płytek od środka (połowa szerokości wewnętrznej + płytka)
   function update(u0) {

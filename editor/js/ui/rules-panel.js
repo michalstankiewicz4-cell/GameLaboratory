@@ -163,7 +163,10 @@ export function createRulesPanel(store, api, actions) {
   $('rulesOpen').addEventListener('click', () => { if (window.LabWindows) window.LabWindows.show('rules', true); render(); });
   // przerysowanie po zmianie reguł, obiektów (nazwy na listach) i całej sceny; nie w trakcie pisania w polu
   let pending = false;
-  store.on((what) => { if (!['rules', 'scene', 'objects', 'place'].includes(what)) return; if (box.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') { pending = true; return; } render(); });
+  // „place” to też ruch obiektu (przeciąganie uchwytu, wiele razy na sekundę): przerysowanie tylko, gdy zmieniła się nazwa
+  const namesKey = () => store.scene.objects.map((o) => o.id + ':' + o.name).join('|');
+  let names = namesKey();
+  store.on((what) => { if (!['rules', 'scene', 'objects', 'place'].includes(what)) return; if (what === 'place') { const k = namesKey(); if (k === names) return; names = k; } else names = namesKey(); if (box.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') { pending = true; return; } render(); });
   box.addEventListener('focusout', () => { if (pending) { pending = false; setTimeout(render, 0); } });
   render();
   return { render };

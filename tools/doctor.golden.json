@@ -12,6 +12,9 @@
     9.24
    ],
    "triangles": 19735
+  },
+  "where": {
+   "sliver": "5a6ddd75"
   }
  },
  "building/board-larch": {
@@ -222,6 +225,9 @@
     0.12
    ],
    "triangles": 1648
+  },
+  "where": {
+   "sliver": "132ee8ba"
   }
  },
  "building/brick-perforated-0.25": {
@@ -549,6 +555,9 @@
     0.07
    ],
    "triangles": 16416
+  },
+  "where": {
+   "sliver": "176c8074"
   }
  },
  "chem/burette": {
@@ -564,6 +573,9 @@
     0.01
    ],
    "triangles": 6336
+  },
+  "where": {
+   "sliver": "de5d3ac1"
   }
  },
  "chem/burner": {
@@ -579,6 +591,9 @@
     0.15
    ],
    "triangles": 4762
+  },
+  "where": {
+   "sliver": "087c657d"
   }
  },
  "chem/cylinder100": {
@@ -646,6 +661,9 @@
     0.1
    ],
    "triangles": 5472
+  },
+  "where": {
+   "sliver": "bd855520"
   }
  },
  "chem/jar": {
@@ -687,6 +705,9 @@
     0.04
    ],
    "triangles": 272
+  },
+  "where": {
+   "sliver": "9c3766d3"
   }
  },
  "chem/spatula": {
@@ -832,6 +853,9 @@
     36.68
    ],
    "triangles": 800
+  },
+  "where": {
+   "sliver": "a7262d15"
   }
  },
  "city/office": {
@@ -862,6 +886,11 @@
     58.2
    ],
    "triangles": 322860
+  },
+  "where": {
+   "seethrough": "38309b79",
+   "sliver": "38309b79",
+   "zfight": "38309b79"
   }
  },
  "city/osm-chmielna-69": {
@@ -879,6 +908,11 @@
     54.42
    ],
    "triangles": 617606
+  },
+  "where": {
+   "seethrough": "38309b79",
+   "sliver": "38309b79",
+   "zfight": "38309b79"
   }
  },
  "city/osm-defilad-1": {
@@ -894,6 +928,9 @@
     300.27
    ],
    "triangles": 467144
+  },
+  "where": {
+   "sliver": "38309b79"
   }
  },
  "city/osm-emilii-plater-49": {
@@ -909,6 +946,9 @@
     53.4
    ],
    "triangles": 276522
+  },
+  "where": {
+   "zfight": "38309b79"
   }
  },
  "city/osm-europejski-1": {
@@ -938,6 +978,10 @@
     125.03
    ],
    "triangles": 56210
+  },
+  "where": {
+   "sliver": "7f4f37a0",
+   "zfight": "38309b79"
   }
  },
  "city/osm-rondo-onz-1": {
@@ -955,6 +999,11 @@
     109.5
    ],
    "triangles": 429290
+  },
+  "where": {
+   "seethrough": "38309b79",
+   "sliver": "38309b79",
+   "zfight": "38309b79"
   }
  },
  "city/osm-twarda-2-4": {
@@ -985,6 +1034,11 @@
     54.98
    ],
    "triangles": 308968
+  },
+  "where": {
+   "seethrough": "38309b79",
+   "sliver": "7f4f37a0",
+   "zfight": "38309b79"
   }
  },
  "city/tenement": {
@@ -1130,6 +1184,9 @@
     6.4
    ],
    "triangles": 1224
+  },
+  "where": {
+   "floating": "a6a7f6a5"
   }
  },
  "junkyard/can": {
@@ -1171,6 +1228,9 @@
     2.8
    ],
    "triangles": 5420
+  },
+  "where": {
+   "floating": "39d9ccb0"
   }
  },
  "junkyard/casting-line": {
@@ -1200,6 +1260,10 @@
     80.63
    ],
    "triangles": 10822
+  },
+  "where": {
+   "sliver": "1a0fbebd",
+   "zfight": "fe92bfed"
   }
  },
  "junkyard/furnace-paper": {
@@ -1282,6 +1346,11 @@
     4.31
    ],
    "triangles": 7124
+  },
+  "where": {
+   "floating": "f4dfb2ac",
+   "sliver": "d20ad711",
+   "zfight": "94880ff0"
   }
  },
  "junkyard/newspapers": {
@@ -1311,6 +1380,10 @@
     25.46
    ],
    "triangles": 34112
+  },
+  "where": {
+   "sliver": "423836ed",
+   "zfight": "2c264f08"
   }
  },
  "junkyard/pot": {
@@ -1404,6 +1477,9 @@
     0.09
    ],
    "triangles": 952
+  },
+  "where": {
+   "sliver": "da88cf85"
   }
  },
  "mech/accumulator-1": {
@@ -1419,6 +1495,9 @@
     0.14
    ],
    "triangles": 952
+  },
+  "where": {
+   "sliver": "28a77aab"
   }
  },
  "mech/ballValve": {
@@ -1564,6 +1643,9 @@
     0.22
    ],
    "triangles": 23378
+  },
+  "where": {
+   "sliver": "e5cc032b"
   }
  },
  "mech/boltNut-1": {
@@ -1579,6 +1661,9 @@
     0.15
    ],
    "triangles": 23538
+  },
+  "where": {
+   "sliver": "fd7dbbde"
   }
  },
  "mech/boltNut-2": {
@@ -1594,6 +1679,9 @@
     0.48
    ],
    "triangles": 25138
+  },
+  "where": {
+   "sliver": "78e1acf7"
   }
  },
  "mech/brake": {
@@ -1609,6 +1697,9 @@
     0.26
    ],
    "triangles": 15568
+  },
+  "where": {
+   "sliver": "7a6e4c8a"
   }
  },
  "mech/brake-1": {
@@ -1625,6 +1716,10 @@
     0.46
    ],
    "triangles": 27904
+  },
+  "where": {
+   "sliver": "51740cc5",
+   "zfight": "c81f0c42"
   }
  },
  "mech/bucket": {
@@ -1640,6 +1735,9 @@
     0.23
    ],
    "triangles": 4648
+  },
+  "where": {
+   "sliver": "b5f3327d"
   }
  },
  "mech/bucket-1": {
@@ -1655,6 +1753,9 @@
     0.18
    ],
    "triangles": 4648
+  },
+  "where": {
+   "sliver": "952d046e"
   }
  },
  "mech/button": {
@@ -1670,6 +1771,9 @@
     0.08
    ],
    "triangles": 1436
+  },
+  "where": {
+   "hidden": "72ffd9a4"
   }
  },
  "mech/button-1": {
@@ -1685,6 +1789,9 @@
     0.08
    ],
    "triangles": 1436
+  },
+  "where": {
+   "hidden": "72ffd9a4"
   }
  },
  "mech/button-2": {
@@ -1700,6 +1807,9 @@
     0.08
    ],
    "triangles": 2396
+  },
+  "where": {
+   "hidden": "72ffd9a4"
   }
  },
  "mech/camera": {
@@ -1754,6 +1864,9 @@
     0.18
    ],
    "triangles": 2400
+  },
+  "where": {
+   "hidden": "8226535e"
   }
  },
  "mech/cardan-1": {
@@ -1769,6 +1882,9 @@
     0.08
    ],
    "triangles": 2400
+  },
+  "where": {
+   "hidden": "8226535e"
   }
  },
  "mech/cardan-2": {
@@ -1784,6 +1900,9 @@
     0.32
    ],
    "triangles": 4468
+  },
+  "where": {
+   "hidden": "8226535e"
   }
  },
  "mech/centrifugal": {
@@ -1796,7 +1915,7 @@
     0.17,
     0.14
    ],
-   "triangles": 3520
+   "triangles": 3868
   }
  },
  "mech/centrifugal-1": {
@@ -1811,7 +1930,10 @@
     0.21,
     0.16
    ],
-   "triangles": 3520
+   "triangles": 3868
+  },
+  "where": {
+   "sliver": "7914bd96"
   }
  },
  "mech/chain": {
@@ -1824,7 +1946,7 @@
     0.49,
     0.18
    ],
-   "triangles": 14640
+   "triangles": 149888
   }
  },
  "mech/chain-1": {
@@ -1837,7 +1959,7 @@
     1.19,
     0.68
    ],
-   "triangles": 24048
+   "triangles": 248320
   }
  },
  "mech/checkValve": {
@@ -1853,6 +1975,9 @@
     0.03
    ],
    "triangles": 2402
+  },
+  "where": {
+   "sliver": "99333b10"
   }
  },
  "mech/checkValve-1": {
@@ -1868,6 +1993,9 @@
     0.03
    ],
    "triangles": 2400
+  },
+  "where": {
+   "hidden": "b53b5979"
   }
  },
  "mech/clearHose": {
@@ -1882,7 +2010,10 @@
     0.07,
     0.02
    ],
-   "triangles": 6164
+   "triangles": 6864
+  },
+  "where": {
+   "sliver": "c9a0fd33"
   }
  },
  "mech/clearHose-1": {
@@ -1897,7 +2028,10 @@
     0.06,
     0.02
    ],
-   "triangles": 6164
+   "triangles": 6864
+  },
+  "where": {
+   "sliver": "16b7b349"
   }
  },
  "mech/contactor": {
@@ -2082,6 +2216,9 @@
     0.2
    ],
    "triangles": 10584
+  },
+  "where": {
+   "sliver": "6fec5986"
   }
  },
  "mech/escapement-1": {
@@ -2097,6 +2234,9 @@
     0.2
    ],
    "triangles": 10584
+  },
+  "where": {
+   "sliver": "6fec5986"
   }
  },
  "mech/estop": {
@@ -2176,7 +2316,10 @@
     0.45,
     0.23
    ],
-   "triangles": 12564
+   "triangles": 34824
+  },
+  "where": {
+   "sliver": "8279d5eb"
   }
  },
  "mech/fluidSource-1": {
@@ -2191,7 +2334,10 @@
     0.69,
     0.23
    ],
-   "triangles": 10192
+   "triangles": 32452
+  },
+  "where": {
+   "sliver": "24d5cda3"
   }
  },
  "mech/flywheel": {
@@ -2246,6 +2392,9 @@
     0.01
    ],
    "triangles": 1848
+  },
+  "where": {
+   "sliver": "003dc2e8"
   }
  },
  "mech/gear-2": {
@@ -2313,6 +2462,9 @@
     0.14
    ],
    "triangles": 5720
+  },
+  "where": {
+   "sliver": "6dd9278c"
   }
  },
  "mech/governor-1": {
@@ -2329,6 +2481,10 @@
     0.14
    ],
    "triangles": 5720
+  },
+  "where": {
+   "hidden": "53494ee6",
+   "sliver": "6dd9278c"
   }
  },
  "mech/hose": {
@@ -2344,6 +2500,9 @@
     0.03
    ],
    "triangles": 3304
+  },
+  "where": {
+   "sliver": "2a719fee"
   }
  },
  "mech/hose-1": {
@@ -2359,6 +2518,9 @@
     0.02
    ],
    "triangles": 3376
+  },
+  "where": {
+   "sliver": "470c792f"
   }
  },
  "mech/hydCylinder": {
@@ -2426,6 +2588,9 @@
     0.08
    ],
    "triangles": 12376
+  },
+  "where": {
+   "sliver": "12595caf"
   }
  },
  "mech/jaw-1": {
@@ -2441,6 +2606,9 @@
     0.16
    ],
    "triangles": 12376
+  },
+  "where": {
+   "sliver": "2b71136e"
   }
  },
  "mech/lamp": {
@@ -2481,7 +2649,10 @@
     0.15,
     0.49
    ],
-   "triangles": 1514
+   "triangles": 1982
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/laser-1": {
@@ -2496,7 +2667,10 @@
     0.15,
     0.49
    ],
-   "triangles": 1514
+   "triangles": 1982
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/latch": {
@@ -2512,6 +2686,9 @@
     0.04
    ],
    "triangles": 7188
+  },
+  "where": {
+   "hidden": "4245de4a"
   }
  },
  "mech/leadscrew": {
@@ -2552,7 +2729,10 @@
     0.15,
     0.33
    ],
-   "triangles": 1880
+   "triangles": 2556
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/ledSource-1": {
@@ -2567,7 +2747,10 @@
     0.15,
     0.33
    ],
-   "triangles": 1880
+   "triangles": 1932
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/lens": {
@@ -2582,7 +2765,10 @@
     0.15,
     0.77
    ],
-   "triangles": 8842
+   "triangles": 10130
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/lens-1": {
@@ -2597,7 +2783,10 @@
     0.15,
     0.73
    ],
-   "triangles": 8842
+   "triangles": 10130
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/lens-2": {
@@ -2612,7 +2801,10 @@
     0.15,
     0.73
    ],
-   "triangles": 8842
+   "triangles": 10130
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/lens-3": {
@@ -2627,7 +2819,10 @@
     0.15,
     0.96
    ],
-   "triangles": 8842
+   "triangles": 10130
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/lever": {
@@ -2734,6 +2929,9 @@
     0.36
    ],
    "triangles": 7836
+  },
+  "where": {
+   "sliver": "6f2dc893"
   }
  },
  "mech/mirror-1": {
@@ -2749,6 +2947,9 @@
     0.44
    ],
    "triangles": 7436
+  },
+  "where": {
+   "sliver": "6f2dc893"
   }
  },
  "mech/mirror-2": {
@@ -2764,6 +2965,9 @@
     0.37
    ],
    "triangles": 8376
+  },
+  "where": {
+   "sliver": "6f2dc893"
   }
  },
  "mech/mirror-3": {
@@ -2779,6 +2983,9 @@
     0.74
    ],
    "triangles": 7836
+  },
+  "where": {
+   "sliver": "6f2dc893"
   }
  },
  "mech/monitor": {
@@ -2817,7 +3024,7 @@
     0.25,
     0.19
    ],
-   "triangles": 884
+   "triangles": 1232
   }
  },
  "mech/motor-1": {
@@ -2830,7 +3037,7 @@
     0.17,
     0.14
    ],
-   "triangles": 884
+   "triangles": 1232
   }
  },
  "mech/motor-2": {
@@ -2843,7 +3050,7 @@
     0.36,
     0.28
    ],
-   "triangles": 884
+   "triangles": 1232
   }
  },
  "mech/nozzle": {
@@ -2858,7 +3065,10 @@
     0.04,
     0.02
    ],
-   "triangles": 3900
+   "triangles": 26160
+  },
+  "where": {
+   "sliver": "115eda26"
   }
  },
  "mech/nozzle-1": {
@@ -2873,7 +3083,10 @@
     0.04,
     0.02
    ],
-   "triangles": 3900
+   "triangles": 26160
+  },
+  "where": {
+   "sliver": "115eda26"
   }
  },
  "mech/pair": {
@@ -2914,7 +3127,10 @@
     0.15,
     0.36
    ],
-   "triangles": 1606
+   "triangles": 2074
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/pid": {
@@ -2956,6 +3172,9 @@
     0.05
    ],
    "triangles": 1328
+  },
+  "where": {
+   "hidden": "968e1653"
   }
  },
  "mech/pistonPump": {
@@ -3046,7 +3265,7 @@
     0.08,
     0.08
    ],
-   "triangles": 720
+   "triangles": 996
   }
  },
  "mech/pot-1": {
@@ -3059,7 +3278,7 @@
     0.08,
     0.08
    ],
-   "triangles": 720
+   "triangles": 996
   }
  },
  "mech/pressureSensor": {
@@ -3075,6 +3294,9 @@
     0.03
    ],
    "triangles": 2472
+  },
+  "where": {
+   "sliver": "4768e6d2"
   }
  },
  "mech/prism": {
@@ -3089,7 +3311,10 @@
     0.15,
     0.42
    ],
-   "triangles": 794
+   "triangles": 4656
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/prism-1": {
@@ -3104,7 +3329,10 @@
     0.15,
     0.28
    ],
-   "triangles": 794
+   "triangles": 5952
+  },
+  "where": {
+   "sliver": "2420ecec"
   }
  },
  "mech/pulley": {
@@ -3159,6 +3387,9 @@
     0.19
    ],
    "triangles": 4276
+  },
+  "where": {
+   "sliver": "799f8921"
   }
  },
  "mech/rackpinion-1": {
@@ -3174,6 +3405,9 @@
     0.19
    ],
    "triangles": 2996
+  },
+  "where": {
+   "sliver": "5a78be7c"
   }
  },
  "mech/rackpinion-2": {
@@ -3189,6 +3423,9 @@
     0.25
    ],
    "triangles": 9396
+  },
+  "where": {
+   "sliver": "e4aa78a0"
   }
  },
  "mech/ratchet": {
@@ -3204,6 +3441,9 @@
     0.01
    ],
    "triangles": 2084
+  },
+  "where": {
+   "hidden": "5381f195"
   }
  },
  "mech/ratchet-1": {
@@ -3219,6 +3459,9 @@
     0.01
    ],
    "triangles": 4100
+  },
+  "where": {
+   "hidden": "5381f195"
   }
  },
  "mech/relay": {
@@ -3234,6 +3477,9 @@
     0.1
    ],
    "triangles": 1908
+  },
+  "where": {
+   "hidden": "835b78b2"
   }
  },
  "mech/reliefValve": {
@@ -3249,6 +3495,9 @@
     0.02
    ],
    "triangles": 672
+  },
+  "where": {
+   "sliver": "fa4b4a1b"
   }
  },
  "mech/reservoir": {
@@ -3264,6 +3513,9 @@
     0.24
    ],
    "triangles": 1048
+  },
+  "where": {
+   "sliver": "2c99f128"
   }
  },
  "mech/reservoir-1": {
@@ -3279,6 +3531,9 @@
     0.44
    ],
    "triangles": 1048
+  },
+  "where": {
+   "sliver": "2c99f128"
   }
  },
  "mech/revCounter": {
@@ -3294,6 +3549,9 @@
     0.11
    ],
    "triangles": 784
+  },
+  "where": {
+   "sliver": "4d092d31"
   }
  },
  "mech/ring": {
@@ -3608,6 +3866,9 @@
     0.03
    ],
    "triangles": 556
+  },
+  "where": {
+   "sliver": "4de86f2f"
   }
  },
  "mech/throttleValve-1": {
@@ -3623,6 +3884,9 @@
     0.03
    ],
    "triangles": 458
+  },
+  "where": {
+   "sliver": "4de86f2f"
   }
  },
  "mech/timer": {
@@ -3638,6 +3902,9 @@
     0.1
    ],
    "triangles": 3526
+  },
+  "where": {
+   "hidden": "8719eed3"
   }
  },
  "mech/truckWheel": {
@@ -3653,6 +3920,9 @@
     1.41
    ],
    "triangles": 2432
+  },
+  "where": {
+   "sliver": "11758c80"
   }
  },
  "mech/tspring": {
@@ -3704,7 +3974,7 @@
     0.17,
     0.17
    ],
-   "triangles": 492
+   "triangles": 588
   }
  },
  "mech/vfd-1": {
@@ -3719,7 +3989,10 @@
     0.32,
     0.29
    ],
-   "triangles": 492
+   "triangles": 588
+  },
+  "where": {
+   "zfight": "3a755ad4"
   }
  },
  "mech/vfd-2": {
@@ -3732,7 +4005,7 @@
     0.12,
     0.13
    ],
-   "triangles": 492
+   "triangles": 588
   }
  },
  "mech/wire": {
@@ -3787,6 +4060,9 @@
     20.71
    ],
    "triangles": 500
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/banana": {
@@ -3802,6 +4078,9 @@
     6.58
    ],
    "triangles": 358
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/baobab": {
@@ -3817,6 +4096,9 @@
     19.7
    ],
    "triangles": 2184
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/birch": {
@@ -3832,6 +4114,9 @@
     12.16
    ],
    "triangles": 1394
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/blackthorn": {
@@ -3847,6 +4132,9 @@
     3.39
    ],
    "triangles": 300
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/blueberry": {
@@ -3875,6 +4163,9 @@
     8.27
    ],
    "triangles": 1302
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/creosote": {
@@ -3890,6 +4181,9 @@
     1.75
    ],
    "triangles": 432
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/dwarfbirch": {
@@ -3905,6 +4199,9 @@
     1.49
    ],
    "triangles": 624
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/fern": {
@@ -3933,6 +4230,9 @@
     3.58
    ],
    "triangles": 642
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/hazel": {
@@ -3974,6 +4274,9 @@
     3.16
    ],
    "triangles": 204
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/kapok": {
@@ -3989,6 +4292,9 @@
     25.67
    ],
    "triangles": 1832
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/larch": {
@@ -4004,6 +4310,9 @@
     13.82
    ],
    "triangles": 2422
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/mugo": {
@@ -4032,6 +4341,9 @@
     18.7
    ],
    "triangles": 1420
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/opuntia": {
@@ -4047,6 +4359,9 @@
     2.65
    ],
    "triangles": 48
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/palm": {
@@ -4062,6 +4377,9 @@
     8.75
    ],
    "triangles": 1536
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/pine": {
@@ -4077,6 +4395,9 @@
     9.02
    ],
    "triangles": 1840
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/reed": {
@@ -4105,6 +4426,9 @@
     0.74
    ],
    "triangles": 772
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/saltbush": {
@@ -4146,6 +4470,9 @@
     12.59
    ],
    "triangles": 10144
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/stipa": {
@@ -4174,6 +4501,9 @@
     2.17
    ],
    "triangles": 168
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "plants/treefern": {
@@ -4189,6 +4519,9 @@
     5.73
    ],
    "triangles": 416
+  },
+  "where": {
+   "seethrough": "53da78e3"
   }
  },
  "road/abrams": {
@@ -4203,7 +4536,10 @@
     5.03,
     9.98
    ],
-   "triangles": 72000
+   "triangles": 222064
+  },
+  "where": {
+   "sliver": "c8bec3aa"
   }
  },
  "road/abrams-searchlight": {
@@ -4218,7 +4554,10 @@
     5.03,
     9.98
    ],
-   "triangles": 72620
+   "triangles": 222684
+  },
+  "where": {
+   "sliver": "c8bec3aa"
   }
  },
  "road/garbage": {
@@ -4235,6 +4574,10 @@
     10.08
    ],
    "triangles": 57326
+  },
+  "where": {
+   "hidden": "a42cf68c",
+   "sliver": "fa814638"
   }
  },
  "road/polonez": {
@@ -4251,6 +4594,10 @@
     4.3
    ],
    "triangles": 47752
+  },
+  "where": {
+   "seethrough": "e62e233e",
+   "sliver": "53cbb2b8"
   }
  },
  "road/urbino18": {
@@ -4268,6 +4615,11 @@
     18.48
    ],
    "triangles": 81376
+  },
+  "where": {
+   "seethrough": "ff52cec8",
+   "sliver": "f3201770",
+   "speck": "3debb423"
   }
  },
  "rocks/basalt-block": {
@@ -4595,6 +4947,9 @@
     114.8
    ],
    "triangles": 33575
+  },
+  "where": {
+   "budget": "811c9dc5"
   }
  },
  "sea/lab/orzel": {
@@ -4612,6 +4967,11 @@
     84.33
    ],
    "triangles": 17083
+  },
+  "where": {
+   "arc": "c45bcbe0",
+   "budget": "811c9dc5",
+   "speck": "b63dee09"
   }
  },
  "sea/lod/blyskawica/0": {
@@ -4731,6 +5091,9 @@
     16.18
    ],
    "triangles": 7504
+  },
+  "where": {
+   "hidden": "6034dc4f"
   }
  },
  "space/base/pad": {
@@ -4785,7 +5148,11 @@
     6.21,
     9.85
    ],
-   "triangles": 62960
+   "triangles": 70848
+  },
+  "where": {
+   "hidden": "d244438f",
+   "sliver": "db55d6ec"
   }
  },
  "space/ship/haven": {
@@ -4802,7 +5169,12 @@
     8.1,
     8.69
    ],
-   "triangles": 21652
+   "triangles": 26950
+  },
+  "where": {
+   "facing": "24453201",
+   "hidden": "99be5286",
+   "seethrough": "24453201"
   }
  },
  "space/ship/scribe": {
@@ -4819,7 +5191,12 @@
     3.81,
     5.77
    ],
-   "triangles": 22864
+   "triangles": 24080
+  },
+  "where": {
+   "floating": "12bbaa5c",
+   "hidden": "df3cf470",
+   "sliver": "3ef9724e"
   }
  },
  "space/ship/swarmer": {
@@ -4848,6 +5225,9 @@
     6.62
    ],
    "triangles": 1736
+  },
+  "where": {
+   "floating": "aec1f032"
   }
  },
  "space/vehicle/crawler": {
@@ -4863,6 +5243,9 @@
     6.6
    ],
    "triangles": 1092
+  },
+  "where": {
+   "zfight": "efce8b8b"
   }
  },
  "space/vehicle/hauler": {
@@ -4878,6 +5261,9 @@
     6.81
    ],
    "triangles": 2908
+  },
+  "where": {
+   "zfight": "56a0e793"
   }
  },
  "space/vehicle/scout": {
@@ -4894,6 +5280,10 @@
     3.29
    ],
    "triangles": 2474
+  },
+  "where": {
+   "floating": "51dd3880",
+   "seethrough": "dfb825ae"
   }
  },
  "space/vessel/amphibian": {
@@ -4910,6 +5300,10 @@
     6.44
    ],
    "triangles": 4840
+  },
+  "where": {
+   "floating": "1aeb76e2",
+   "seethrough": "89bf0e4e"
   }
  },
  "space/vessel/barge": {
@@ -4926,6 +5320,10 @@
     20.08
    ],
    "triangles": 3304
+  },
+  "where": {
+   "hidden": "55554368",
+   "seethrough": "2d138813"
   }
  },
  "space/vessel/diver": {
@@ -4941,6 +5339,9 @@
     5.29
    ],
    "triangles": 6268
+  },
+  "where": {
+   "hidden": "d7aca565"
   }
  },
  "space/vessel/skimmer": {
@@ -4957,6 +5358,10 @@
     7.63
    ],
    "triangles": 4168
+  },
+  "where": {
+   "floating": "be209396",
+   "seethrough": "7788cb66"
   }
  },
  "streets/bollards-chain": {
@@ -4969,7 +5374,7 @@
     1.08,
     0.24
    ],
-   "triangles": 708
+   "triangles": 15332
   }
  },
  "streets/bollards-concrete": {
@@ -4982,7 +5387,7 @@
     0.6,
     0.6
    ],
-   "triangles": 192
+   "triangles": 768
   }
  },
  "streets/bollards-delineator": {
@@ -4995,7 +5400,7 @@
     1,
     0.12
    ],
-   "triangles": 48
+   "triangles": 96
   }
  },
  "streets/bollards-steel": {
@@ -5008,7 +5413,7 @@
     1,
     0.12
    ],
-   "triangles": 256
+   "triangles": 1280
   }
  },
  "streets/bollards-warsaw": {
@@ -5021,7 +5426,7 @@
     1.08,
     0.24
    ],
-   "triangles": 608
+   "triangles": 3040
   }
  },
  "streets/crossing-3": {
@@ -5060,7 +5465,7 @@
     6.47,
     24.46
    ],
-   "triangles": 3396
+   "triangles": 4164
   }
  },
  "streets/footbridge-back": {
@@ -5073,7 +5478,7 @@
     6.47,
     25.45
    ],
-   "triangles": 3744
+   "triangles": 4512
   }
  },
  "streets/footbridge-lift": {
@@ -5086,7 +5491,7 @@
     8.64,
     24.46
    ],
-   "triangles": 3616
+   "triangles": 4384
   }
  },
  "streets/lamp-double": {
@@ -5177,7 +5582,7 @@
     4.05,
     0.3
    ],
-   "triangles": 256
+   "triangles": 292
   }
  },
  "streets/noise-metal": {
@@ -5190,7 +5595,7 @@
     4.05,
     0.3
    ],
-   "triangles": 308
+   "triangles": 344
   }
  },
  "streets/noise-mixed": {
@@ -5203,7 +5608,7 @@
     4.05,
     0.3
    ],
-   "triangles": 404
+   "triangles": 440
   }
  },
  "streets/parking-angled": {
@@ -5255,7 +5660,7 @@
     1.02,
     0.06
    ],
-   "triangles": 420
+   "triangles": 2376
   }
  },
  "streets/rail-guardrail": {
@@ -5268,7 +5673,7 @@
     0.85,
     0.34
    ],
-   "triangles": 344
+   "triangles": 440
   }
  },
  "streets/rail-u12a": {
@@ -5281,7 +5686,7 @@
     1.13,
     0.14
    ],
-   "triangles": 436
+   "triangles": 696
   }
  },
  "streets/sign-A-16": {
@@ -5580,7 +5985,7 @@
     4.8,
     34.82
    ],
-   "triangles": 796
+   "triangles": 856
   }
  },
  "streets/trough": {
@@ -5606,7 +6011,7 @@
     12.9,
     38.3
    ],
-   "triangles": 7148
+   "triangles": 7316
   }
  },
  "streets/tunnel-box": {
@@ -5619,7 +6024,7 @@
     7.9,
     46.5
    ],
-   "triangles": 1520
+   "triangles": 1796
   }
  },
  "streets/viaduct": {
@@ -5635,6 +6040,9 @@
     22.26
    ],
    "triangles": 19780
+  },
+  "where": {
+   "speck": "dc96c21d"
   }
  },
  "streets/viaduct-curve": {
@@ -5650,6 +6058,9 @@
     104.8
    ],
    "triangles": 23214
+  },
+  "where": {
+   "speck": "dc96c21d"
   }
  },
  "test/bench": {
@@ -5680,6 +6091,24 @@
     20
    ],
    "triangles": 999999
+  },
+  "where": {
+   "arc": "fa44eb87",
+   "budget": "811c9dc5",
+   "clash": "43c6a0b9",
+   "dangling": "78fee19a",
+   "facing": "37e17caa",
+   "floating": "9aa53b07",
+   "hidden": "5d381dcb",
+   "inverted": "e7e01b45",
+   "nan": "699dc30b",
+   "pierce": "5d43b8ca",
+   "poke": "4a48c152",
+   "seethrough": "0c878499",
+   "sliver": "e01d4da3",
+   "speck": "aa7c944f",
+   "waterline": "a836a47d",
+   "zfight": "27e0daba"
   }
  },
  "test/glass": {
@@ -5696,6 +6125,10 @@
     2.9
    ],
    "triangles": 96
+  },
+  "where": {
+   "hidden": "5ebf61d0",
+   "zfight": "ff37c106"
   }
  },
  "test/ground": {
@@ -5712,6 +6145,10 @@
     1
    ],
    "triangles": 1500
+  },
+  "where": {
+   "floating": "09d1635e",
+   "zfight": "f73ec8a4"
   }
  },
  "train/loco": {
@@ -5727,6 +6164,9 @@
     3.08
    ],
    "triangles": 52780
+  },
+  "where": {
+   "sliver": "3b9097c4"
   }
  },
  "train/steelVan": {
@@ -5742,6 +6182,9 @@
     3.12
    ],
    "triangles": 59276
+  },
+  "where": {
+   "sliver": "6fbeec3d"
   }
  },
  "train/woodVan": {
@@ -5757,6 +6200,9 @@
     3.15
    ],
    "triangles": 44632
+  },
+  "where": {
+   "sliver": "eb417db5"
   }
  },
  "tram/swing": {
@@ -5772,6 +6218,9 @@
     30.57
    ],
    "triangles": 108410
+  },
+  "where": {
+   "sliver": "2a6e8c8e"
   }
  },
  "weapons/beryl": {
@@ -5787,6 +6236,9 @@
     1.11
    ],
    "triangles": 1548
+  },
+  "where": {
+   "sliver": "f4c08309"
   }
  },
  "weapons/bomb250": {

@@ -25,6 +25,10 @@ export function createOptics({ group, TOP, C0, name, fx = group }) {
   function build(parts) {
     ops = parts.filter((p) => p.def.role === 'optic');
     for (const p of ops) if (isSrc(p) && !on.has(p.b.model)) on.set(p.b.model, true);   // nowe źródło — włączone
+    // usunięte części nie zostają w mapach (silne odwołania do starych modeli)
+    const models = new Set(ops.map((p) => p.b.model));
+    for (const k of [...on.keys()]) if (!models.has(k)) on.delete(k);
+    for (const k of [...read.keys()]) if (!ops.includes(k)) read.delete(k);
     warn = [];
     if (ops.length && !ops.some(isSrc)) warn.push(T('Na stole nie ma źródła światła (laser albo LED).', 'There is no light source on the table (laser or LED).'));
     return warn;

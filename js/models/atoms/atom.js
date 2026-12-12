@@ -37,7 +37,8 @@ function packBall(n, r, R) {
 const SHELL_NAMES = 'KLMNOPQ';
 export function buildAtom({ Z = 2, A = null, style = 'bohr', scale = 1, seed = 1 } = {}) {
   const e = element(Z); if (!e) throw new Error('buildAtom: Z must be 1…118');
-  A = Number.isInteger(A) && A >= Z ? A : Math.max(Z, Math.round(e.mass));
+  // liczba masowa: Z…350 (najcięższe nuklidy NUBASE mają ok. 300; kulki jądra rosną z A) — inaczej masa pierwiastka
+  A = Number.isInteger(A) && A >= Z && A <= 350 ? A : Math.max(Z, Math.round(e.mass));
   const M = materials(), group = new THREE.Group(), R = rng(seed * 31 + Z);
   group.name = `${e.name} atom (${A}${e.symbol})`;
   // jądro: kulki o promieniu r, kula o promieniu R ~ r·A^⅓

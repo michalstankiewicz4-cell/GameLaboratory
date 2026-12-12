@@ -244,6 +244,8 @@ export function createWorld(scene, opts = {}) {
   }
   function clear() {
     for (const b of [...bodies]) removeBody(b);
+    // odsłanianie porcjami przerwane: budynki z kolejki należą do starego świata
+    for (const bld of revealing) { bld.shown = null; bld.pending = null; } revealing.clear();
     batches.clear(); buildings.length = 0; grid.clear(); queue.clear(); fragCount = 0;
   }
   // koniec świata (scena po Stop): wszystko jak clear() i drobny gruz zdjęty ze sceny
@@ -256,7 +258,7 @@ export function createWorld(scene, opts = {}) {
     I.windDamage(T.x, T.z, R, (x, y, z) => { windAt(x, y, z, W3); return Math.hypot(W3[0], W3[1], W3[2]); }, dt);
     for (const b of bodies) if (b.state === 'sleep' && Math.hypot(b.p.x - T.x, b.p.z - T.z) < R) wake(b);
   }
-  function dispose() { clear(); if (chips) { scene.remove(chips.mesh); chips.mesh.geometry.dispose(); } }
+  function dispose() { clear(); if (chips) { scene.remove(chips.mesh); chips.mesh.geometry.dispose(); } if (phys) phys.close(); }
 
   /* ---------------- zapis gry (js/scene/save.js) ---------------- */
   // stan budynków (części: stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków
@@ -278,8 +280,20 @@ export function createWorld(scene, opts = {}) {
     return { t: r4(C.simT), b, f };
   }
   // odtworzenie w świecie świeżo zbudowanym z tych samych budynków (gra: start, potem load); false — inne budynki
+  // kształt zapisu sprawdzony przed pierwszą zmianą świata: zły — nic nie zmienia, wynik false
+  const fin = (x) => typeof x === 'number' && Number.isFinite(x);
+  const vec = (a, n) => Array.isArray(a) && a.length === n && a.every(fin);
+  const poly = (pl) => Array.isArray(pl) && pl.length >= 3 && pl.length <= 256 && pl.every((q) => vec(q, 2));
+  function validSave(d) {
+    if (!d || !Array.isArray(d.b) || d.b.length !== buildings.length || (d.f != null && !Array.isArray(d.f))) return false;
+    const partOk = (sp) => !sp || (typeof sp === 'object' && (sp.hp == null || fin(sp.hp)) && (sp.ch == null || fin(sp.ch))
+      && (sp.s !== 'broken' || sp.c == null || (Array.isArray(sp.c) && sp.c.every((c) => c && poly(c.poly) && vec(c.c, 2) && fin(c.a) && fin(c.hp)))));
+    if (!d.b.every((sb) => !sb || (typeof sb === 'object' && (!Array.isArray(sb.p) || sb.p.every(partOk))))) return false;
+    return (d.f || []).every((sb) => sb && Array.isArray(sb.r) && sb.r.length === 2 && sb.r.every(Number.isInteger)
+      && vec(sb.p, 3) && vec(sb.q, 4) && vec(sb.v, 3) && vec(sb.w, 3) && (sb.k !== 'frag' || poly(sb.poly)) && (sb.age == null || fin(sb.age)));
+  }
   function load(d) {
-    if (!d || !Array.isArray(d.b) || d.b.length !== buildings.length) return false;
+    if (!validSave(d)) return false;
     C.simT = +d.t || 0;
     const falling = [];
     d.b.forEach((sb, i) => {

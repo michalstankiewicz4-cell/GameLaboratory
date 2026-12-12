@@ -93,15 +93,17 @@ async function loadData() {
       const im = new Image(); im.src = `../data/${DIR}/` + c.file; await im.decode();
       const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
       const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
-      const d = cx.getImageData(0, 0, im.width, im.height).data, pix = new Uint8Array(c.count * N);
+      const d = cx.getImageData(0, 0, im.width, im.height).data, pix = new Uint8Array(c.count * N); let off = 0;
       for (let k = 0; k < c.count; k++) {
         const tx = (k % man.cols) * W, ty = Math.floor(k / man.cols) * H;
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
           const o = ((ty + y) * im.width + tx + x) * 4, g = d[o];
-          pix[k * N + y * W + x] = COLOR ? (palIdx.get((d[o] << 16) | (d[o + 1] << 8) | d[o + 2]) || 0)   // PNG z paletą: kolor → numer
+          const pi = COLOR ? palIdx.get((d[o] << 16) | (d[o + 1] << 8) | d[o + 2]) : 0; if (pi === undefined) off++;   // kolor spoza palety — liczony, zgłaszany
+          pix[k * N + y * W + x] = COLOR ? (pi ?? 0)   // PNG z paletą: kolor → numer
             : Math.max(0, Math.min(LV - 1, Math.round((242 - g) / (242 - 24) * (LV - 1))));
         }
       }
+      if (off && window.LabLog) window.LabLog.add('warn', `${c.file}: ${off} pixels in colours outside the palette (manifest) — read as colour 0`);
       return { ...c, pix };
     }));
   } catch (e) { $('dataErr').textContent = 'Nie udało się wczytać rysunków z data/img/. Strona musi być otwarta przez serwer (np. GitHub Pages).'; $('dataErr').hidden = false; return; }

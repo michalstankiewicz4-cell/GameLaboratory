@@ -20,8 +20,9 @@ export function build(lod = 0, variant = 0) {
 
 const [tx, tz] = D.top, [bx, bz] = D.bottom, hh = D.h / 2;
 export const info = {
-  id: 'ingot-small', name: 'Mała sztabka', version: '1.0.0', variants: VARIANTS.length,
+  id: 'ingot-small', name: 'Mała sztabka', version: '1.0.1', variants: VARIANTS.length,
   mass: Math.round(D.volume * 2700 * 100) / 100, material: 'metal (wg wariantu)',
+  variantMass: VARIANTS.map((v) => Math.round(D.volume * v.density * 100) / 100),   // masa każdego wariantu (mass — wariant 0)
   crush: { x: 400, y: 400, z: 400 }, minScale: { x: 1, y: 1, z: 1 },
   collider: { type: 'hulls', hulls: [[-bx / 2, -hh, -bz / 2, bx / 2, -hh, -bz / 2, bx / 2, -hh, bz / 2, -bx / 2, -hh, bz / 2, -tx / 2, hh, -tz / 2, tx / 2, hh, -tz / 2, tx / 2, hh, tz / 2, -tx / 2, hh, tz / 2]] },
 };
