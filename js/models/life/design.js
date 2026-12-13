@@ -186,7 +186,7 @@ function build(design, opts) {
   const move = LK.MOVES.legs;
   cre.animate = (t, dt, st) => move.animate(cre, t, dt, st || {});
   cre.rest = () => move.rest(cre);
-  cre.dispose = () => { group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); mats.dispose(); if (group.parent) group.parent.remove(group); };
+  cre.dispose = () => { const bones = new Set(); group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isSkinnedMesh && o.skeleton) bones.add(o.skeleton); }); bones.forEach((sk) => sk.dispose()); mats.dispose(); if (group.parent) group.parent.remove(group); };   // the bone texture lives on the skeleton
   return cre;
 }
 

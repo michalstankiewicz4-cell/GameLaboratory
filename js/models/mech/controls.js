@@ -32,7 +32,7 @@ export function plastics() {
   return P;
 }
 export const BUTTON_COLORS = { green: 'zielony (start)', red: 'czerwony (stop)', yellow: 'żółty', blue: 'niebieski (reset)', black: 'czarny', white: 'biały' };
-const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { t, c }; };
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.owned = true; return { t, c }; };
 
 /* ---------------- obudowa natynkowa ---------------- */
 // puszka z tworzywa: korpus, pokrywa z zaokrąglonym obrzeżem, 4 wkręty; front w +z, środek frontu w (0, h/2, d)

@@ -126,7 +126,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       // błąd argumentu to Error z opisem; TypeError / ReferenceError / przepełniony stos to awaria wnętrza, nie walidacja
       if (!internal && (r.threw != null || r.async === 'rejected') && INTERNAL(r)) internal = `${path}(${args}) → ${r.name}: ${r.threw ?? r.msg}`;
     }
-    if (internal) findings.push({ rule: 'api/internal-error', level: 'warning', page: url, mode: 'api', msg: `${internal.slice(0, 300)} — a bad argument should get an Error with a description` });
+    if (internal) findings.push({ rule: 'api/internal-error', level: 'error', page: url, mode: 'api', msg: `${internal.slice(0, 300)} — a bad argument should get an Error with a description` });
     internal = null;
     await page.waitForTimeout(400).catch(() => {});
     if (errors.length > before) { add('api/pageerror', `after ${path}(bad arguments): ${errors[before].slice(0, 200)}`); await open(); }

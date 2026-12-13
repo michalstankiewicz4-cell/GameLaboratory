@@ -104,3 +104,31 @@ jobs:
           name: quality-api-report-${{ matrix.shard }}
           path: tools/out/quality/
           if-no-files-found: ignore
+
+  # zepsute zapisy gry w gotowych scenach (tools/quality/saves.mjs) i wyciek obiektów WebGL przy przełączaniu list
+  # w laboratoriach (tools/quality/leak.mjs) — każda strona pojedynczo, w 4 częściach
+  quality-saves-leak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Saves and leaks
+        run: node tools/quality.mjs --browser --modes=clean,saves,leak --jobs=1 --timeout=150000 --shard=${{ matrix.shard }}/4 --no-history
+      - name: Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-saves-leak-report-${{ matrix.shard }}
+          path: tools/out/quality/
+          if-no-files-found: ignore

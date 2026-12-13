@@ -93,7 +93,7 @@ export function regulator({ L = null, name } = {}) {
   mv.position.set(0, 1.45, -0.05);
   const scaleY = 1.45 + A[1] - Lp - 0.075 - 0.06;
   const sc = document.createElement('canvas'); sc.width = 512; sc.height = 96; { const x = sc.getContext('2d'); x.fillStyle = '#e9e4d6'; x.fillRect(0, 0, 512, 96); x.strokeStyle = '#222'; x.fillStyle = '#222'; x.textAlign = 'center'; x.font = '18px Georgia'; for (let d = -5; d <= 5; d++) { const X = 256 + d * 46; x.lineWidth = d % 5 === 0 ? 3 : 1.5; x.beginPath(); x.moveTo(X, 0); x.lineTo(X, d % 5 === 0 ? 46 : 30); x.stroke(); x.fillText(String(Math.abs(d)), X, 72); } }
-  const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
+  const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.userData.owned = true;
   const arcW = 2 * (Lp + 0.105) * Math.sin(5.5 * Math.PI / 180) * 2, scale = mesh(new THREE.PlaneGeometry(arcW, 0.02), new THREE.MeshStandardMaterial({ map: st, roughness: 0.6 })); scale.position.set(A[0], scaleY - 0.03, -0.1); g.add(scale);
   const mr = rho * Math.PI * rr * rr * (Lp + 0.06), Jp = mb * Lp * Lp + mr * (Lp + 0.06) ** 2 / 3 + 0.25 * mb * 0.075 ** 2, mgl = 9.81 * (mb * Lp + mr * (Lp + 0.06) / 2);
   // bezwładność mechanizmu zredukowana na oś koła wychwytowego (koła z mosiądzu, zębniki, osie)

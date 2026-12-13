@@ -42,7 +42,9 @@ function planetHeights(renderer, ref, values, size, res) {
   const seaWorld = v.sea > -0.599 && !(v.airless >= 0.5);
   const cell = size / res, step = (cell / R) / (Math.PI / 4);   // przy środku ściany kąt ≈ uv · π/4
   const face = { axis: new THREE.Vector3(0, 0, 1), u: new THREE.Vector3(1, 0, 0), v: new THREE.Vector3(0, 1, 0) };
-  const s = terrain.sample(renderer, face, -step * res / 2, -step * res / 2, step, res, R / DETAIL_WAVE);
+  let s;
+  try { s = terrain.sample(renderer, face, -step * res / 2, -step * res / 2, step, res, R / DETAIL_WAVE); }
+  finally { if (terrain.dispose) terrain.dispose(); }   // próbnik na karcie (cel renderowania, siatka, materiał) — tylko do tego odczytu
   const h = new Float32Array(res * res);
   for (let k = 0; k < h.length; k++) {
     const up = (s.h[k] - v.sea) * reliefM;

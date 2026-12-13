@@ -178,7 +178,7 @@ const eDisc = element('disc', 'Hamulec tarczowy', 'brake', disc, { J: 0.5 * 2.4 
   for (let k = 0; k < 72; k++) { const a = k * TAU / 72, r0 = k % 6 ? 222 : 196; g.lineWidth = k % 6 ? 3 : 6; g.beginPath(); g.moveTo(256 + Math.cos(a) * r0, 256 + Math.sin(a) * r0); g.lineTo(256 + Math.cos(a) * 246, 256 + Math.sin(a) * 246); g.stroke(); }
   g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let k = 0; k < 12; k++) { const a = k * TAU / 12; g.fillText(String(k * 30), 256 + Math.cos(a) * 160, 256 + Math.sin(a) * 160); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.owned = true;
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.12, 64).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4, metalness: 0.5 }));
   face.position.x = 3.485 - eS10.group.position.x; eS10.spin.add(face);
   const back = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.008, 64).rotateZ(Math.PI / 2), M.alu); back.position.x = 3.48 - eS10.group.position.x; eS10.spin.add(back);

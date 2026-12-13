@@ -7,12 +7,15 @@
 //     modes: 'clean' — pusta pamięć; 'values' — pod każdym kluczem obiekt złych typów i zakresów; 'json' — uszkodzony JSON;
 //       'mutate' — zapis strony z czystego przebiegu z polami popsutymi po kolei (null, '__proto__', 1e300, 0, -1, zły typ;
 //       tools/quality/probe.mjs) — strona, która wtedy nie wstaje w limicie, to browser/hang; 'api' — próby złymi
-//       danymi okien …Api i ich zasobów (probe.mjs)
+//       danymi okien …Api i ich zasobów (probe.mjs); 'saves' — gotowe sceny na stronie gry: wczytanie zapisów gry
+//       z popsutymi częściami (saves.mjs); 'leak' — laboratoria: wyciek obiektów WebGL przy przełączaniu list (leak.mjs)
 // Serwer plików i Chromium: tools/shared/headless.mjs.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve, loadPlaywright, GL_ARGS, PLAYWRIGHT_HINT } from '../shared/headless.mjs';
 import { mutate, probePage } from './probe.mjs';
+import { probeSaves } from './saves.mjs';
+import { probeLeak } from './leak.mjs';
 
 export { loadPlaywright };
 // strony celowo pominięte (z powodem — trafia do raportu)
@@ -42,7 +45,7 @@ function keysOf(root, lab) {
   return [...keys];
 }
 
-export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
+export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
   const pw = loadPlaywright();
   if (!pw) return { error: PLAYWRIGHT_HINT, findings: [], runs: [], skipped: [] };
   // serwer i Chromium: błąd startu — sprawdzenie niepełne (kod 2) z raportem, nie wyjątek narzędzia; zawsze sprzątane
@@ -54,12 +57,27 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   for (const p of pages) {
     const why = SKIP_PAGES[p.url] || null;
     if (why) { skipped.push({ page: p.url, why }); continue; }
-    for (const mode of modes) queue.push({ ...p, mode });
+    for (const mode of modes) {
+      // zapisy gry — tylko gotowe sceny; wyciek — tylko laboratoria (inne strony tych trybów nie mają)
+      if (mode === 'saves' && !p.url.startsWith('editor/index.html?scene=')) continue;
+      if (mode === 'leak' && !p.lab) continue;
+      queue.push({ ...p, mode });
+    }
   }
   const seenKeys = new Map();   // strona → klucze, które zapisała w czystym przebiegu
   const seenValues = new Map(); // strona → { klucz: wartość } z czystego przebiegu (dla 'mutate')
   const cleanOk = new Set();    // strony, które w czystym przebiegu wstały w limicie
   async function one(job) {
+    if (job.mode === 'saves' || job.mode === 'leak') {
+      if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: job.mode, why: 'the clean run did not start (reported there)' }); return; }
+      const t0 = Date.now(), limit = SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout;
+      const got = job.mode === 'saves'
+        ? await probeSaves({ browser, base, scene: job.url.split('scene=')[1], timeout: limit, log })
+        : await probeLeak({ browser, base, url: job.url, timeout: limit, log });
+      runs.push({ page: job.url, mode: job.mode, status: got.some((f) => f.level === 'incomplete') ? 'incomplete' : 'ok', ms: Date.now() - t0, keys: 0, errors: got.length });
+      findings.push(...got);
+      return;
+    }
     if (job.mode === 'api') {
       if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: 'api', why: 'the clean run did not start (reported there)' }); return; }
       const t0 = Date.now(), got = await probePage({ browser, base, url: job.url, root, timeout: SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout, log });
@@ -120,7 +138,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   // (gotowe sceny w edytorze, SLOW_PAGES) — pojedynczo: kilka dużych scen naraz na programowej karcie graficznej gubi
   // kontekst WebGL (błędy shaderów „VALIDATE_STATUS false”) i przekracza czasy — to byłby błąd środowiska, nie strony
   // próby API też pojedynczo: obok innych stron programowa karta graficzna wydłuża budowy ponad limit obietnicy (12 s)
-  const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url] || j.mode === 'api';
+  const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url] || j.mode === 'api' || j.mode === 'saves' || j.mode === 'leak';
   const runAll = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await one(list[i++]); })); };
   try {
     for (const clean of [true, false]) {

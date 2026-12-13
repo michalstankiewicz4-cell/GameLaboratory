@@ -27,7 +27,11 @@ function rippleNormalTex(seed = 1, size = 256, waves = 18) {
 let BASE = null;
 const baseTex = () => BASE || (BASE = rippleNormalTex(7));
 // tekstura z przesuwem (własne przesunięcie, wspólny obraz); speed — [u, v] na sekundę
-function animTex(repeat = 1, speed = [0.02, 0.013]) { const t = baseTex().clone(); t.needsUpdate = true; t.repeat.set(repeat, repeat); t.userData.speed = speed; TEX.push(t); return t; }
+function animTex(repeat = 1, speed = [0.02, 0.013]) {
+  const t = baseTex().clone(); t.needsUpdate = true; t.repeat.set(repeat, repeat); t.userData.speed = speed; t.userData.owned = true; TEX.push(t);
+  t.addEventListener('dispose', () => { const i = TEX.indexOf(t); if (i >= 0) TEX.splice(i, 1); });   // zwolniona gdziekolwiek — wypada z tickLiquids
+  return t;
+}
 // zwolnienie cieczy, która odpada (geometrie, materiały, ich tekstury z przesuwem — wypadają też z tickLiquids)
 export function disposeLiquid(root) {
   const seen = new Set();

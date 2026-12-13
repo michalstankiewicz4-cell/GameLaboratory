@@ -306,7 +306,7 @@ function sternName(at) {
   const g = c.getContext('2d');
   g.fillStyle = '#b3201a'; g.font = 'bold 44px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('BŁYSKAWICA', 256, 34);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.owned = true;   // this ship's own (dispose)
   const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.42), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.position.set(at[0], at[1], at[2]); m.rotation.y = Math.PI; m.name = 'sternName';
   return m;

@@ -76,6 +76,7 @@ export function createStage(renderer, scene, opts = {}) {
   let envRT = null, envDirty = true, envT = 0, t = 0, shift = 0, sunDir = new THREE.Vector3(0, 1, 0), sunSeen = 1, fogBase = 0.0005;
   // niebo i powierzchnia są niezależne: skyMode 'day' — niebo dzienne SkyKit (pora dnia, pogoda, mgła, odbicia z nieba),
   // 'space' — niebo kosmosu (tło daje strona, np. BodyKit): słońce bez atmosfery, bez mgły, odbicia setSpaceEnvironment
+  let hullTex = null;   // profil kadłuba z setShip — zwalniany przy następnym
   let space = false, spaceEnv = null, lightId = 'afternoon', surfaceKind = 'sea';
   let land = null;   // teren (setLand / setWorld): { T, tm, tex, btex, rtex, buoys } — mapa, siatki LandKit, tekstury; morze zna teren
   let shore = null;   // płycizny z wysokości modelu (setShore): { T, tex } — morze zna dno, terenu się nie rysuje
@@ -285,9 +286,9 @@ export function createStage(renderer, scene, opts = {}) {
     isWater: (x, z, depth = 2) => (surfaceKind === 'sea' ? true : surfaceKind === 'land' && land ? sampleHeight(land.T, x, z) < -depth : false),
     setSpaceEnvironment(tex) { spaceEnv = tex; if (space) scene.environment = tex; },
     // kadłub wycięty z wody (statki z ShipKit morskiego)
-    setShip(lines, beam) {
+    setShip(lines, beam) {   // profil kadłuba (tekstura) — ostatni zbudowany tutaj w hullTex
       if (!lines) { WU.uShipFx.value.set(0, 0, 0, 0); return; }
-      const h = hullTexture(lines); WU.uHull.value = h.tex; WU.uHullZ.value.set(h.z0, h.z1, h.max, 0);
+      const h = hullTexture(lines); if (hullTex) hullTex.dispose(); hullTex = WU.uHull.value = h.tex; WU.uHullZ.value.set(h.z0, h.z1, h.max, 0);   // poprzedni profil kadłuba — z karty
       WU.uShip.value.set(4, lines.zBow, lines.zStern, beam / 2); WU.uShipFx.value.set(1, 1, 1, 0);
     },
     // światło: id z LIGHTS albo pogoda wprost — { coverage, density, haze, rain, vis, sunEl, sunAz, moon, … } (zasób

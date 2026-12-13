@@ -51,7 +51,7 @@ let current = null, model = null;
 
 function loadScene(id) {
   const sc = SCENES.find((s) => s.id === id) || SCENES[0];
-  if (model) { scene.remove(model.root); if (model.dispose) model.dispose(); disposeObject(model.root); }   // geometrie i materiały modelu sceny (tekstury — wspólne)
+  if (model) { scene.remove(model.root); if (model.dispose) model.dispose(); disposeObject(model.root, { textures: true }); }   // geometrie, materiały i tekstury modelu sceny (część tekstur budują modele przy każdej budowie; wspólna po zwolnieniu wraca na kartę przy następnym rysowaniu)
   stage.setSurface(sc.surface);
   model = sc.build(stage); current = sc; S.scene = sc.id;
   scene.add(model.root);

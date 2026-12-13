@@ -66,7 +66,7 @@ export function tubeRadio({ wood = 'walnut', bands = [], name } = {}) {
   // skala: szkło z napisami (podświetlana), wskazówka, ramka
   const dx = 0.145, dy = 0.235, dw = 0.16, dh = 0.11;
   const cv = typeof document !== 'undefined' ? document.createElement('canvas') : null; if (cv) { cv.width = 512; cv.height = 352; }
-  const scaleTex = cv ? new THREE.CanvasTexture(cv) : null; if (scaleTex) scaleTex.colorSpace = THREE.SRGBColorSpace;
+  const scaleTex = cv ? new THREE.CanvasTexture(cv) : null; if (scaleTex) { scaleTex.colorSpace = THREE.SRGBColorSpace; scaleTex.userData.owned = true; }
   const scaleM = new THREE.MeshStandardMaterial({ color: 0xffffff, map: scaleTex, emissive: 0xffc070, emissiveMap: scaleTex, emissiveIntensity: 0, roughness: 0.4 }); scaleM.name = 'dial scale';
   front(new THREE.PlaneGeometry(dw, dh), scaleM, dx, dy, 0.001, 'dial scale');
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.18, clearcoat: 1, depthWrite: false }); glass.name = 'dial glass';

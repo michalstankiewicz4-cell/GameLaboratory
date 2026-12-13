@@ -9,7 +9,7 @@
 // Wynik: tools/out/quality/report.json i report.md, podsumowanie na ekranie. Kod wyjścia: 0 — sprawdzony cały zakres,
 // bez błędów; 1 — błędy; 2 — kontrola niepełna (reguła nie przeszła własnych próbek, brak Playwright, żadnych stron,
 // strona się nie otworzyła albo nie skończyła ładowania). Zielony wynik nigdy nie znaczy „nic nie sprawdzono”.
-//   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json,mutate,api] [--jobs=4]
+//   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json,mutate,api,saves,leak] [--jobs=4]
 //                          [--settle=2500] [--timeout=60000] [--shard=1/4] [--out=tools/out/quality]
 //   --shard=i/n — tylko co n-ta strona katalogu, od i-tej (CI dzieli przeglądarkę na n równoległych zadań);
 //   --timeout — limit ładowania strony [ms] (wolniejsza maszyna, np. GitHub Actions — dłuższy)
@@ -87,7 +87,7 @@ if (doBrowser) {
   const pages = pagesFromCatalog(CAT).filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
   if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
   else {
-    const MODES = ['clean', 'values', 'json', 'mutate', 'api'];
+    const MODES = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak'];
     const modes = arg('modes', MODES.join(',')).split(',').map((s) => s.trim()), badModes = modes.filter((m) => !MODES.includes(m));
     const jobs = Number(arg('jobs', 4));
     // zła konfiguracja to sprawdzenie niepełne (kod 2), nie PASS z pustą albo inną kontrolą
@@ -102,7 +102,8 @@ if (doBrowser) {
       // pokrycie: każda strona × tryb — przebieg albo jawny powód pominięcia
       if (!b.error) {
         const done = new Set([...b.runs.map((r) => `${r.page}|${r.mode}`), ...b.skipped.map((s) => `${s.page}|${s.mode || '*'}`)]);
-        const miss = pages.flatMap((p) => modes.filter((m) => !done.has(`${p.url}|${m}`) && !done.has(`${p.url}|*`)).map((m) => `${p.url} [${m}]`));
+        const fits = (p, m) => (m === 'saves' ? p.url.startsWith('editor/index.html?scene=') : m === 'leak' ? !!p.lab : true);   // tryby tylko dla scen / laboratoriów
+        const miss = pages.flatMap((p) => modes.filter((m) => fits(p, m) && !done.has(`${p.url}|${m}`) && !done.has(`${p.url}|*`)).map((m) => `${p.url} [${m}]`));
         if (miss.length) incomplete.push({ rule: 'browser/not-run', msg: `${miss.length} page × mode not run and not skipped: ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? '…' : ''}` });
       }
       report.browser = { pages: pages.length, modes, runs: b.runs, skipped: b.skipped, slow: b.slow || [] };

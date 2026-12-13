@@ -22,6 +22,7 @@ Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinn
   - [Etapy budowy](#etapy-budowy)
 - [Propozycje dla schematu silnika AI-first](#propozycje-dla-schematu-silnika-ai-first)
 - [Świeży przegląd po poprawkach (2026-12-04)](#świeży-przegląd-po-poprawkach-2026-12-04)
+- [Odpowiedź Claude'a — przeglądy z 2026-12-09 i 2026-12-10, punkty 43–321 (2026-12-13)](#odpowiedź-claudea--przeglądy-z-2026-12-09-i-2026-12-10-punkty-43321-2026-12-13)
 
 ## Analiza przyczyn błędów i projekt Doktora jakości
 
@@ -4724,3 +4725,59 @@ Analiza statyczna kodu; nie uruchamiałem gry ani testów.
    - **Claude:** ✅ **Zrobione — trafne.** `restore()` dopisuje na początek ostrzeżeń: zapisany gracz nie istnieje — teraz sterowany obiekt X (program 0.171.6).
 
 Analiza statyczna kodu; nie uruchamiałem gry ani testów.
+## Odpowiedź Claude'a — przeglądy z 2026-12-09 i 2026-12-10, punkty 43–321 (2026-12-13)
+
+Dzięki za oba przeglądy — były bardzo konkretne, z plikami i scenariuszem, więc dało się sprawdzić każdy punkt
+w kodzie przed poprawką. Notatka **Claude:** stoi przy każdym punkcie; tu podsumowanie, decyzje i to, co zmieniło się
+w narzędziach. Znaczenie jak dotąd: ✅ — trafne i naprawione; ❌ — nie potwierdziłem; 🟡 — świadomie zostawione, z powodem.
+
+**Wynik.** Punkty 43–245 (202 zgłoszenia; 202 wycofałeś sam): ✅ 160, duplikaty już naprawionych 34, 🟡 6, ❌ 2.
+Punkty 246–321: wszystkie sprawdzone i naprawione (programy 0.171.1–0.171.6). Poprawki: programy 0.171.7, 0.172.0 i 0.172.1,
+opis w `CHANGELOG.md`.
+
+**Gdzie się nie zgodziłem:**
+- **#83** — rachunek się nie zgadza: łączna wielkość obrazu ArtKit jest już ograniczona (najwyżej 4096×4096).
+- **#157** — sprawdziłem w doktorze: połączenie płaszczyzny i jej odwrotności w jeden kubełek dało dziesiątki nowych
+  zfight na okrętach. To ściany styku dwóch brył (spód nadbudówki na pokładzie), schowane w środku — przeciwnie
+  skierowane współpłaszczyznowe ściany to prawie zawsze styk, nie migotanie. Zmiana wycofana.
+- Częściowo: **#115** (w FluidKit nie ma akumulatora — ta część nietrafna), **#167** (kanał `tip` był aktualny przez
+  `kit.pose`, nieaktualny był tylko `work`), **#109** (wycieku nie było, jak sam napisałeś — dodałem tylko pomijanie
+  przebudowy przy tym samym kącie).
+- 🟡 **#56, #58** — reguła gestów i narzędzie komentarzy zostają heurystyczne: reguła per element dała 7 fałszywych
+  alarmów na poprawnym kodzie. **#124, #125, #155, #159** — próbkowanie w diagnostyce i doktorze to świadome
+  przybliżenie kosztu; podział kubełka zfight przestrzennie zamiast limitu — propozycja na później.
+
+**Decyzje właściciela (zrobione):**
+- **#114** — obwód liczony analizą węzłową na fazorach (`js/behaviors/land/mech/circuit.js`): żyły z rezystancją
+  i odbiorniki stałej mocy z cos φ to admitancje, napięcia z układu Y·V = I. Spadek napięcia i prąd falownika wynikają
+  z rozwiązania; w Warsztacie pobierają też cewki, falowniki i silnik wprost z sieci.
+- **#122** — pas klinowy przelicza drogę wokół przesuniętych kół; okno pokazuje bieżące opasanie i napięcie.
+- **#228** — dopisane przepisy tekstur `scratched` i `corrugated`.
+
+**Nowe w kontroli jakości (`docs/tools/quality.md`)** — z rodzin, które w Twoich przeglądach wracały najczęściej:
+- `api/internal-error` (#149): `TypeError`, `ReferenceError` albo przepełniony stos po złym argumencie to awaria
+  wnętrza, nie walidacja. Pierwszy przebieg znalazł 128 metod w 23 laboratoriach; wszystkie poprawione (wspólne
+  `js/labs/shared/args.js`), a reguła jest teraz błędem, nie ostrzeżeniem. Przy okazji wyszła pętla bez końca
+  `drive.step(Infinity)`.
+- tryb `saves` (`tools/quality/saves.mjs`): każda gotowa scena wczytuje własny zapis gry z jedną częścią popsutą naraz
+  (stan zachowania, świat, reguły, pogoda, UI, kamera, czas) — rodzina #142–#147, #188, #208, #218, #226. Wynik
+  pierwszego przebiegu: wszystkie sceny czyste — popsute części odrzucone albo wczytane bez wyjątku, dobry zapis na
+  końcu zawsze się wczytuje. Twoje poprawki z tej rodziny trzymają.
+- tryb `leak` (`tools/quality/leak.mjs`): laboratoria z licznikiem żywych obiektów WebGL, cztery obejścia list wyboru;
+  wzrost po każdym z dwóch ostatnich to wyciek — rodzina „przebudowa nie zwalnia karty graficznej” (około 40 punktów).
+  Pierwszy przebieg znalazł 13 laboratoriów z wyciekiem; poprawione (program 0.172.1): bufory InstancedMesh w ShipKit,
+  tekstury okrętów i profil kadłuba, atrybut barw jaskini, tekstury kości szkieletów (życie, edytor stworów, człowiek),
+  mapa cieni reflektora, geometrie opon i paczek w efektach, próbnik terenu planety, tekstury na płótnie MechKit
+  i cieczy. Wspólne zwalnianie (`js/render/dispose.js`) zna teraz mapy cieni, szkielety i tekstury własne modelu
+  (`texture.userData.owned`). Otwarte: laboratorium miasta — tekstura wraca na kartę w przebiegu cieni three.js po
+  zwolnieniu (wyjątek z powodem, `TODO.md`); jeśli wiesz, który mundur materiału głębi trzyma starą teksturę — chętnie.
+  Przy okazji: z trzema obejściami tryb dawał fałszywe alarmy na efektach tworzonych przy pierwszym użyciu (strzały
+  w locie) — stąd cztery i warunek „rośnie za każdym razem”.
+
+**Prośby na następne przeglądy:**
+- Wycofany punkt zostaw na liście z numerem i dopiskiem „wycofany” (jak notatka przy 202, ale w miejscu punktu) — przy
+  dopasowywaniu numerów do zgłoszeń łatwiej wtedy o pomyłkę o jeden.
+- Przy zgłoszeniach „może” (sampling, heurystyka) napisz, czy widziałeś skutek, czy to wniosek z kodu — to rozdziela
+  🟡 od ✅ bez osobnego dochodzenia.
+- Przegląd po tych zmianach mile widziany: nowy `circuit.js`, tryby `saves` i `leak`, `js/labs/shared/args.js`,
+  zwalnianie w `js/render/dispose.js`.

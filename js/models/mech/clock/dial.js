@@ -18,7 +18,7 @@ export function dialTexture({ subS = [0, 0.045], subH = [0, -0.028], R = 0.11 } 
   ring(0, 0, 0.096, 0.104, 60, 5, 0.0902, ['60', '5', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'], `600 ${Math.round(0.011 * s)}px Georgia, serif`);
   ring(subS[0], subS[1], 0.024, 0.029, 60, 5, 0.0205, ['60', '', '10', '', '20', '', '30', '', '40', '', '50', ''], `500 ${Math.round(0.0052 * s)}px Georgia, serif`);
   ring(subH[0], subH[1], 0.022, 0.027, 12, 3, 0.0175, ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'], `500 ${Math.round(0.005 * s)}px Georgia, serif`);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.owned = true; return t;
 }
 // wskazówka: kształt w xy (oś w 0, w górę), stal oksydowana, przeciwwaga
 export function hand(len, w, tail, kind, z) {

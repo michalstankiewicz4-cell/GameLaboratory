@@ -3,6 +3,38 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.172.1 — 2026-12-13 (trzy nowe sprawdzenia jakości, wycieki pamięci karty graficznej)
+
+Trzy reguły kontroli jakości z rodzin błędów, które wracały w przeglądach GPT, i poprawki tego, co znalazły.
+
+- **Kontrola jakości** (`docs/tools/quality.md`):
+  - `api/internal-error` — z ostrzeżenia błąd: zły argument okna `…Api` ma dawać błąd z opisem, nie `TypeError` z wnętrza;
+  - tryb `saves` (`tools/quality/saves.mjs`) — każda scena edytora zapisana, potem wczytana z popsutą jedną częścią zapisu
+    naraz (obiekty, światy, zasady, pogoda, UI, kamera, czas, gracz): bez wyjątku w stronie i z udanym wczytaniem
+    dobrego zapisu na końcu. Wszystkie sceny przeszły (popsute zapisy odrzucone albo wczytane bez błędu);
+  - tryb `leak` (`tools/quality/leak.mjs`) — licznik żywych buforów, tekstur i buforów ramki WebGL, cztery jednakowe
+    obejścia list wyboru laboratorium; wzrost po każdym z dwóch ostatnich to wyciek. Lista przechodząca na inną stronę —
+    bez porównania; wolne laboratorium dostaje mniej pozycji na listę (budżet czasu strony);
+  - GitHub Actions: zadanie `quality-saves-leak` (4 części).
+- **Wycieki znalezione przez tryb `leak` i poprawione**:
+  - wspólne zwalnianie (`js/render/dispose.js`): mapy cieni świateł, tekstury kości szkieletów i tekstury własne modelu
+    (`texture.userData.owned` — napisy, tarcze i podziałki na płótnie, robione przy każdej budowie) — te ostatnie zawsze;
+  - ShipKit (kosmos): `disposeShipModel` zwalnia bufory kopii InstancedMesh (statki w laboratorium pojazdów kosmicznych);
+  - okręty (ShipKit morski): `buildShip` ma `dispose()` — geometrie, materiały i własne tekstury (bandera, napisy);
+    laboratorium pojazdów wodnych zwalnia też tekstury przy przebudowie i zmianie robota; scena bazowa zwalnia
+    poprzedni profil kadłuba (`setShip`);
+  - CaveKit: zmiana skały przepisuje barwy w istniejący atrybut (nowy atrybut zostawiał stary bufor na karcie);
+  - LifeKit i edytor stworów: zwolnienie stwora zwalnia szkielet (teksturę kości) — laboratoria życia, edytora stworów
+    i człowieka;
+  - laboratorium filtrów: tekstury modeli sceny i mapa cieni reflektora pociągu;
+  - laboratorium efektów na lądzie: geometrie opon i paczek (budowane od nowa, a oznaczone jako wspólne);
+  - teren z planety (`js/envs/land/planet.js`): próbnik terenu na karcie zwalniany po odczycie (laboratorium lądu);
+  - MechKit: tekstury na płótnie części (tabliczki, wyświetlacze, skale, tarcze zegarów, pas klinowy) i przesuwane
+    tekstury cieczy własne — Warsztat w scenie (laboratorium grafiki) nie zostawia ich po przebudowie.
+- **Otwarte**: laboratorium miasta — około jednej tekstury na przebudowę wraca na kartę w przebiegu cieni three.js po
+  zwolnieniu (wyjątek z powodem w `tools/quality/allow.json`, wpis w `TODO.md`).
+- **`AI_COLLABORATION.md`**: odpowiedź dla GPT na przeglądy z 2026-12-09 i 2026-12-10 (punkty 43–321).
+
 ## Program 0.172.0 — 2026-12-12 (obwód z prądami, pas za kołami, tekstury złomowiska, argumenty API)
 
 Decyzje właściciela do punktów #114, #122, #228 z `AI_COLLABORATION.md` i porządek po nowym ostrzeżeniu

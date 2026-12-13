@@ -507,7 +507,9 @@ function build(id, params, opts) {
     return r;
   };
   c.dispose = () => {
-    c.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    const bones = new Set();
+    c.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isSkinnedMesh && o.skeleton) bones.add(o.skeleton); });
+    bones.forEach((s) => s.dispose());   // the bone texture lives on the skeleton, not on the geometry
     if (c.mats) c.mats.dispose();
     if (c.group.parent) c.group.parent.remove(c.group);
   };

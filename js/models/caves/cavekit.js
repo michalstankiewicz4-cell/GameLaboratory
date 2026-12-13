@@ -158,7 +158,10 @@ function paint(geo, rock, seed, wet) {
       col[i * 3 + c] = Math.max(0, Math.min(1, v * (1 - damp * 0.45)));
     }
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // a repaint (setRock) writes into the existing attribute: a replaced attribute keeps its GPU buffer until the geometry is freed
+  const old = geo.attributes.color;
+  if (old && old.array.length === col.length) { old.array.set(col); old.needsUpdate = true; }
+  else geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 
 // box-projected UVs (the axis the normal points along), for the relief map

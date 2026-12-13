@@ -162,7 +162,7 @@ export function ensign(mats, at) {
   g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, 128, 40); g.fillStyle = '#c4161c'; g.fillRect(0, 40, 128, 40);
   g.beginPath(); g.moveTo(16, 8); g.lineTo(40, 8); g.lineTo(40, 26); g.quadraticCurveTo(28, 38, 16, 26); g.closePath(); g.fill();
   g.fillStyle = '#f2f2ee'; g.beginPath(); g.ellipse(28, 18, 6, 7, 0, 0, 7); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.owned = true;   // this ship's own (dispose)
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.94, 8, 2), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 }));
   const p = m.geometry.attributes.position;                               // a little wave in the cloth
   for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + 0.75) * 4) * 0.06 * (p.getX(i) + 0.75));
@@ -177,7 +177,7 @@ export function lettering(text, at, { w = 3.4, h = 0.42, color = '#b3201a', font
   const g = c.getContext('2d');
   g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(text, c.width / 2, c.height / 2 + 2);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.owned = true;   // this ship's own (dispose)
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.position.set(at[0], at[1], at[2]); m.rotation.y = yaw; m.name = name; m.userData.decal = true;
   return m;

@@ -43,7 +43,7 @@ export function materials() {
 // tekstura z płótna (podpisy, wyświetlacze, skale): draw(ctx, w, h)
 export function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.owned = true;   // własna tej części (js/render/dispose.js)
   return { c, t, redraw: (fn) => { fn(c.getContext('2d'), w, h); t.needsUpdate = true; } };
 }
 // tworzywa: PBT czujników, obudowy aparatów (RAL 7035), czarne fronty

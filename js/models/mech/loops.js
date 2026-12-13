@@ -120,7 +120,7 @@ export function beltLoop(path, { x = 0, label = 'SPA 1250 Lw', profile = 'SPA', 
   const cx = c.getContext('2d'); cx.fillStyle = '#1b1c1e'; cx.fillRect(0, 0, 512, 32);
   for (let i = 0; i < 512; i += 4) { cx.fillStyle = i % 8 ? '#1f2022' : '#18191b'; cx.fillRect(i, 0, 2, 32); }
   cx.fillStyle = '#d8d4c8'; cx.font = 'bold 15px sans-serif'; cx.fillText(label, 16, 21); cx.fillText(label, 272, 21);
-  const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const tex = new THREE.CanvasTexture(c); tex.userData.owned = true; tex.wrapS = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, metalness: 0 });
   const t2 = V.top / 2, b2 = t2 - V.h * Math.tan(20 * Math.PI / 180), sec = [[V.h * 0.45, -t2], [V.h * 0.45, t2], [-V.h * 0.55, b2], [-V.h * 0.55, -b2]];   // (normalna, oś x)
   const n = Math.ceil(path.L / 0.004), period = 0.5, pos = [], uv = [], idx = [];

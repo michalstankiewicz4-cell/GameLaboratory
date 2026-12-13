@@ -157,7 +157,8 @@ function fillInfo() {
 
 function rebuild() {
   if (robot) return;
-  if (model) { scene.remove(model.group); disposeObject(model.group); }   // geometrie i materiały okrętu (tekstury brudu i pokładu — wspólne)
+  // geometrie, materiały i tekstury okrętu; wspólne tekstury (brud, pokład) — jeśli używane dalej, renderer wgra je znów
+  if (model) { scene.remove(model.group); disposeObject(model.group, { textures: true }); }
   const t0 = performance.now();
   model = buildShip(shipId, { detail: +$('detail').value, interior: true });
   buildMs = performance.now() - t0;
@@ -282,7 +283,7 @@ function setRobot(id) {
   $('robotInfo').hidden = $('robotCtl').hidden = !on;
   $('shipInfo').hidden = $('shipCam').hidden = $('shipCtl').hidden = on;
   if (!on) return;
-  if (model) { scene.remove(model.group); model.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); model = null; }
+  if (model) { scene.remove(model.group); disposeObject(model.group, { textures: true }); model = null; }   // jak w rebuild()
   if (signal && signal.sending) signal.stop();
   signal = null; $('signal').classList.remove('on');
   const t0 = performance.now();

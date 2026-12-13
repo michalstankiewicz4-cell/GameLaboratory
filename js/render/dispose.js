@@ -1,6 +1,7 @@
 // Zwalnianie zasobów karty graficznej obiektu, który właśnie odpada (przebudowa modelu, zmiana podglądu): geometrie,
-// materiały (także tablice materiałów), bufory InstancedMesh, pomocniki (SkeletonHelper, linie). Tekstury — tylko na
-// życzenie (bywają wspólne: mapy z pamięci podręcznej kitów, MatKit). Materiał wspólny z innym, wciąż widocznym
+// materiały (także tablice materiałów), bufory InstancedMesh, mapy cieni świateł, tekstury kości szkieletów, pomocniki (SkeletonHelper, linie). Tekstury — tylko na
+// życzenie (bywają wspólne: mapy z pamięci podręcznej kitów, MatKit) — poza teksturami własnymi modelu
+// (`texture.userData.owned` — np. napisy i tarcze na płótnie, zrobione przy tej budowie): te zawsze, nawet bez materiałów. Materiał wspólny z innym, wciąż widocznym
 // obiektem po zwolnieniu nic nie psuje — renderer przygotuje go od nowa przy następnym rysowaniu (koszt jednej klatki).
 //   disposeObject(root, { geometry = true, materials = true, textures = false, keep = null }) → liczba zwolnionych
 //     keep — Set materiałów lub geometrii, których nie ruszać (współdzielone na stałe)
@@ -20,7 +21,13 @@ export function disposeObject(root, { geometry = true, materials = true, texture
   const seen = new Set();
   root.traverse((o) => {
     if (o.isInstancedMesh && typeof o.dispose === 'function') { o.dispose(); n++; }
+    if (o.isSkinnedMesh && o.skeleton && !seen.has(o.skeleton)) { seen.add(o.skeleton); o.skeleton.dispose(); n++; }   // tekstura kości (boneTexture) — tylko przez szkielet
+    if (o.isLight && o.shadow && o.shadow.map && typeof o.dispose === 'function') { o.dispose(); n++; }   // mapa cieni (tekstura + głębia) zostaje do dispose()
     if (geometry && o.geometry && !seen.has(o.geometry) && !(keep && keep.has(o.geometry))) { seen.add(o.geometry); o.geometry.dispose(); n++; }
+    if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) {   // tekstury własne modelu
+      if (!m || seen.has(m)) continue;
+      for (const k of Object.keys(m)) { const t = m[k]; if (t && t.isTexture && t.userData && t.userData.owned && !seen.has(t)) { seen.add(t); t.dispose(); n++; } }
+    }
     if (materials && o.material) {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m || seen.has(m) || (keep && keep.has(m))) continue;

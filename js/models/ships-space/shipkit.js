@@ -293,9 +293,10 @@ function disposeShipModel(model) {
   if (model.group.parent) model.group.parent.remove(model.group);
   for (const o of model._owned || []) {          // effects placed outside the ship (fxRoot)
     if (o.parent) o.parent.remove(o);
-    o.traverse((c) => { if (c.geometry) c.geometry.dispose(); if (c.material && !sharedMaterials.has(c.material)) c.material.dispose(); });
+    o.traverse((c) => { if (c.isInstancedMesh) c.dispose(); if (c.geometry) c.geometry.dispose(); if (c.material && !sharedMaterials.has(c.material)) c.material.dispose(); });
   }
   model.group.traverse((o) => {
+    if (o.isInstancedMesh) o.dispose();            // instance matrices / colours are the mesh's buffers, not the geometry's
     if (o.geometry) o.geometry.dispose();
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
     for (const m of mats) if (!sharedMaterials.has(m)) m.dispose();

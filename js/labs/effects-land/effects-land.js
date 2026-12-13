@@ -86,7 +86,8 @@ const charred = (m, k) => { const c = m.clone(); c.color = new THREE.Color(k, k 
 function buildProps() {
   // geometrie i materiały rekwizytów (zwęglone klony, pas spalenizny, sucha trawa); materiały z pamięci `mats` — wspólne
   const keep = new Set(Object.values(mats));
-  props.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.shared) o.geometry.dispose(); if (o.isMesh && o.material && !keep.has(o.material)) o.material.dispose(); });
+  // geometrie zawsze nowe (także opon i paczek z JunkKit — build() buduje je od nowa); wspólne są tylko materiały JunkKit (sharedMat)
+  props.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); if (o.isMesh && o.material && !keep.has(o.material) && !o.userData.sharedMat) o.material.dispose(); });
   props.clear();
   const add = (m) => { m.castShadow = m.receiveShadow = true; props.add(m); return m; };
   if (S.scene === 'campfire') {
@@ -100,11 +101,11 @@ function buildProps() {
     const g = new THREE.BoxGeometry(4, 3, 0.05); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * 1.5);
     const w = add(new THREE.Mesh(g, charred(pl, 0.7))); w.position.set(0, 1.5, 0);
   } else if (S.scene === 'tyres') {
-    for (let i = 0; i < 3; i++) { const t = tireCar.build(1, 0); t.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.shared = true; } }); t.rotation.x = Math.PI / 2; t.position.set((i % 2) * 0.05, 0.11 + i * 0.21, 0); props.add(t); }
+    for (let i = 0; i < 3; i++) { const t = tireCar.build(1, 0); t.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.sharedMat = true; } }); t.rotation.x = Math.PI / 2; t.position.set((i % 2) * 0.05, 0.11 + i * 0.21, 0); props.add(t); }
     applyTextures();
   } else if (S.scene === 'paper') {
     const items = [[newspapers, -0.3, 0.2], [newspapers, 0.25, -0.2], [box, 0.1, 0.35], [box, -0.2, -0.35]];
-    for (const [mod, x, z] of items) { const g = mod.build(1, 0); g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.shared = true; } }); const bb = new THREE.Box3().setFromObject(g); g.position.set(x, -bb.min.y, z); g.rotation.y = x * 3; props.add(g); }
+    for (const [mod, x, z] of items) { const g = mod.build(1, 0); g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.sharedMat = true; } }); const bb = new THREE.Box3().setFromObject(g); g.position.set(x, -bb.min.y, z); g.rotation.y = x * 3; props.add(g); }
     applyTextures();
   } else if (S.scene === 'grass') {
     // wypalony pas za frontem ognia

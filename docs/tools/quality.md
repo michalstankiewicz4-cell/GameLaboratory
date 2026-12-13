@@ -14,7 +14,7 @@ node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, ty
 ```
 
 `--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
-podzielona na 4 równoległe zadania (`matrix.shard`), po 2 strony naraz, z limitem 150 s (tryby `clean,values,json,mutate`; próby API — osobne zadanie `quality-api` w 8 częściach, strona po stronie) — programowa karta graficzna
+podzielona na 4 równoległe zadania (`matrix.shard`), po 2 strony naraz, z limitem 150 s (tryby `clean,values,json,mutate`; próby API — osobne zadanie `quality-api` w 8 częściach, zapisy gry i wyciek — `quality-saves-leak` w 4, strona po stronie) — programowa karta graficzna
 runnera GitHub jest kilka razy wolniejsza niż lokalna (cały przebieg w jednym zadaniu: ok. 43 min i przekroczone limity
 na zwykłych stronach). Lokalnie całość trwa ok. 11 min.
 
@@ -81,10 +81,30 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
   jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/hang` (wywołanie nie wróciło w 20 s — pętla bez
   końca), `api/no-settle` (obietnica bez wyniku w 12 s), `api/pageerror` (wyjątek strony po wywołaniu — zatruty stan,
   np. NaN w pętli klatki). Rzucony błąd z opisem to dobra odpowiedź — nie jest zgłaszany; `TypeError`,
-  `ReferenceError` albo przepełniony stos (rzucone lub w odrzuconej obietnicy) to awaria wnętrza — ostrzeżenie
-  `api/internal-error` (jedno na metodę). Pominięte z założenia
+  `ReferenceError` albo przepełniony stos (rzucone lub w odrzuconej obietnicy) to awaria wnętrza — błąd
+  `api/internal-error` (jedno na metodę; ostrzeżenie do 0.171.7, błąd od 0.172.1 — po poprawieniu 128 metod).
+  Argumenty sprawdzają pomocniki `js/labs/shared/args.js`. Pominięte z założenia
   długie metody: `SKIP_METHODS` (`measure…`, `bench…`, `download`, `export`, `screenshot`, `record`, `print`, `share`,
   `open`). Strona bez okna `…Api` — bez prób.
+- `saves` (0.172.1, `tools/quality/saves.mjs`) — rodzina „wczytanie zapisu bez sprawdzenia” z przeglądu GPT
+  (2026-12-10, punkty 142–147, 188, 208, 218, 226): każda gotowa scena na stronie gry (`play.html?scene=<id>`) — gra
+  rusza, zapisuje się, potem wczytuje kopie zapisu z **jedną częścią popsutą naraz** (stan każdego rodzaju zachowania,
+  każdy świat, reguły, pogoda, UI, kamera, czas, etap, gracz; najwyżej 12 części), popsucie jak w `mutate` (`null`,
+  `'__proto__'`, `1e300`, zły typ). Dobra odpowiedź: wczytanie albo `{ ok: false, error }` z opisem. Zgłasza
+  `save/internal-error` (TypeError i podobne — rzucone albo w opisie błędu `restore()`; także gdy poprawny zapis nie
+  wczyta się po popsutych), `save/pageerror` (wyjątek w klatkach po wczytaniu), `save/no-save` (gra się nie zapisała —
+  niepełne). W dzienniku: liczba części, wczytanych i odrzuconych zapisów.
+- `leak` (0.172.1, `tools/quality/leak.mjs`) — rodzina „przebudowa nie zwalnia karty graficznej” (przeglądy GPT
+  2026-12-02 i 2026-12-10, około 40 punktów): każde laboratorium z licznikiem żywych obiektów WebGL (create… minus
+  delete… buforów, tekstur, buforów ramki i renderbuforów, na prototypach `WebGLRenderingContext` i
+  `WebGL2RenderingContext`), potem cztery obejścia list wyboru (do 3 list, do 6 pozycji każdej, z powrotem na
+  początkową). Pierwsze (czasem i drugie — efekty tworzone przy pierwszym użyciu, strzały w locie) wypełnia pamięci
+  podręczne; wzrost po drugim, trzecim i czwartym — za każdym razem ponad próg (4 albo 2 %) — to `leak/gpu`. InstancedMesh
+  trzyma macierze kopii poza geometrią: zwalnia je dopiero `mesh.dispose()` (wspólny `disposeObject` to robi, także mapy
+  cieni świateł, tekstury kości szkieletów i tekstury własne modelu — `texture.userData.owned`). Wolne laboratorium
+  (próbna zmiana mierzy czas) dostaje mniej pozycji na listę, żeby cztery obejścia zmieściły się w budżecie strony
+  (1,5 × `--timeout`, najmniej 60 s); lista, która otwiera inną stronę — bez porównania i bez zgłoszenia. Znany wyjątek
+  z powodem: laboratorium miasta (`tools/quality/allow.json`). Strona bez list — nic do sprawdzenia. W dzienniku: liczniki po każdym obejściu.
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są
   dla rodzin, które wróciły co najmniej w kilku miejscach.
 - Zbiera: wyjątki strony (`browser/pageerror`), błędy konsoli (`browser/console-error`), odpowiedzi ≥ 400 i nieudane

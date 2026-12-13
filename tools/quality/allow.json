@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "rule": "leak/gpu",
+    "where": "labs/city.html",
+    "match": "textures",
+    "why": "0.172.1: about one texture per rebuild comes back to the GPU inside three.js's shadow pass (WebGLShadowMap, depth material of the next roof mesh) after CityKit has disposed it; no scene object holds it and it stops with shadows off. Open, see TODO.md"
+  }
+]

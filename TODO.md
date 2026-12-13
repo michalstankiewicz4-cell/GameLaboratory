@@ -243,6 +243,11 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   pętla); matter-js i planck.js — fizyka 2D (u nas 3D; do brył sztywnych raczej Rapier, jak w Złomowisku); Phaser,
   PixiJS i reszta — 2D (Pixi: ewentualnie gry 2D i HUD). Propozycje do schematu: kilka zachowań na obiekcie, warstwa
   zasad, import i eksport glTF, zapis i wczytanie stanu gry. Przed użyciem kodu — licencja projektu.
+- [ ] **Laboratorium miasta — tekstura wraca na kartę po zwolnieniu (0.172.1, kontrola jakości `leak/gpu`, wyjątek
+  w `tools/quality/allow.json`):** po każdej przebudowie budynku około jednej tekstury kafelka (albo muru MatKit)
+  wysyła na kartę jeszcze raz przebieg cieni three.js (`WebGLShadowMap`, materiał głębi przy rysowaniu dachu), choć
+  CityKit już ją zwolnił i żaden obiekt sceny jej nie trzyma; bez cieni wycieku nie ma. Do znalezienia: który mundur
+  materiału głębi zostaje ze starą teksturą i jak tego uniknąć po naszej stronie.
 
 ## Z remanentu (listopad 2026, do decyzji)
 - [ ] D6: wspólne pomocnicze `$()` / `el()` (np. nowy plik w `js/labkit/`).
