@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.1 — 2026-12-14 (blog bez konsoli)
+
+- **Blog 0.1.1**: bez przycisku i okna konsoli (strony bloga nie ładują `ui/shell/console.js`).
+
 ## Program 0.174.0 — 2026-12-14 (blog — dziennik GameLaboratory)
 
 - **Blog 0.1.0** (`blog/`, opis `docs/tools/blog.md`): wpisy w markdownie (`blog/posts/<wpis>/pl.md`, opcjonalnie `en.md`)

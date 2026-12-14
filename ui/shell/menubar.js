@@ -104,10 +104,10 @@ const me = all.find((x) => x.file === PAGE) || (DIR === "blog" ? all.find((x) =>
 
 // styles: ui/shell/menubar.css and ui/shell/console.css come with the page (ui/ui.css; the start page links them), so the
 // bar is drawn at once with everything else — a sheet added from here arrived late and the bar showed after the page's bars.
-// the console window and its button on the bar (ui/shell/console.js, its sheet ui/shell/console.css), on every lab and
+// the console window and its button on the bar (ui/shell/console.js, its sheet ui/shell/console.css; not on the blog — właściciel, 2026-12-14), on every lab and
 // tool page — not on the start page (the log, window.LabLog, still keeps its entries there)
 {
-  if (!START) { for (const f of ["console.js", "scripts.js", "parts.js"]) { const cj = document.createElement("script"); cj.src = ROOT + "ui/shell/" + f; cj.async = false; document.head.appendChild(cj); } }   // panele Skrypty i Części: karty konsoli
+  if (!START && DIR !== "blog") { for (const f of ["console.js", "scripts.js", "parts.js"]) { const cj = document.createElement("script"); cj.src = ROOT + "ui/shell/" + f; cj.async = false; document.head.appendChild(cj); } }   // panele Skrypty i Części: karty konsoli
   // back / forward at the start of the toolbar (ui/shell/nav.js), on every page
   const nj = document.createElement("script"); nj.src = ROOT + "ui/shell/nav.js"; document.head.appendChild(nj);
   // Polish for the windows of a lab or tool page written in English (ui/shell/i18n.js with ui/i18n/pl/ dictionaries);
