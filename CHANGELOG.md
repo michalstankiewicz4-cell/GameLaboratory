@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.173.1 — 2026-12-14 (Wiki w narzędziach)
+
+- Strona startowa i menu Narzędzia: kafelek Wiki przeniesiony z Laboratoriów do Narzędzi (wpis w `tools` katalogu).
+
 ## Program 0.173.0 — 2026-12-14 (laboratorium minerałów: przecięte kamienie z Tornado.io, grupa Geologia)
 
 - **Laboratorium minerałów 0.1.0** (`labs/minerals.html`, `js/labs/minerals/`, opis `docs/labs/minerals.md`) — z Tornado.io
