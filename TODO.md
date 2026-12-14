@@ -270,11 +270,6 @@ Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa�
   doktor 1.16.0, `uvstretch` i `uvsmear`):** do wyboru po przeglądzie wyników — UV przeliczone w złych miejscach (w metrach
   albo rzutem), tekstura z trzech stron w shaderze na złych miejscach, albo poprawka generatora rodziny (np. `LatheGeometry`
   z v wzdłuż długości profilu). Wyniki: `uvstretch` 122 w 65 modelach, `uvsmear` 335 w 134.
-- [ ] **Laboratorium miasta — tekstura wraca na kartę po zwolnieniu (0.172.1, kontrola jakości `leak/gpu`, wyjątek
-  w `tools/quality/allow.json`):** po każdej przebudowie budynku około jednej tekstury kafelka (albo muru MatKit)
-  wysyła na kartę jeszcze raz przebieg cieni three.js (`WebGLShadowMap`, materiał głębi przy rysowaniu dachu), choć
-  CityKit już ją zwolnił i żaden obiekt sceny jej nie trzyma; bez cieni wycieku nie ma. Do znalezienia: który mundur
-  materiału głębi zostaje ze starą teksturą i jak tego uniknąć po naszej stronie.
 
 ## Z remanentu (listopad 2026, do decyzji)
 - [ ] D6: wspólne pomocnicze `$()` / `el()` (np. nowy plik w `js/labkit/`).

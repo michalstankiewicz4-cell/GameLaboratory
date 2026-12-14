@@ -6,6 +6,7 @@
 //   disposeObject(root, { geometry = true, materials = true, textures = false, keep = null }) → liczba zwolnionych
 //     keep — Set materiałów lub geometrii, których nie ruszać (współdzielone na stałe)
 //   disposeMaterial(m, textures = false)
+//   disposeLate(...textures)  zwalnia teraz i jeszcze raz dwie klatki później (obejście three.js r186, niżej)
 export function disposeMaterial(m, textures = false) {
   if (!m) return;
   if (textures) {
@@ -36,4 +37,17 @@ export function disposeObject(root, { geometry = true, materials = true, texture
     }
   });
   return n;
+}
+
+// three.js r186: wspólny materiał głębi przebiegu cieni (WebGLShadowMap, getDepthMaterial) dostaje material.map każdego
+// rzucającego cień (`result.map = material.map`) bez zmiany programu — jego mundur `map` potrafi więc trzymać teksturę
+// już zwolnioną, a następny rzucający cień bez mapy (dach budynku) wysyła ją na kartę jeszcze raz: nowa tekstura,
+// której nikt nie zwolni (kontrola jakości leak/gpu, laboratorium miasta 0.172.1). Do klatki później mundur trzyma
+// już żywą mapę (przebieg cieni przeszedł przez części z mapami), więc drugie dispose() zwalnia ewentualną kopię;
+// tekstura niewysłana — drugie dispose() nic nie robi. Dla tekstur części, które same odpadają z cieniem (przebudowa).
+export function disposeLate(...textures) {
+  const list = textures.filter((t) => t && t.isTexture);
+  list.forEach((t) => t.dispose());
+  if (!list.length || typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(() => requestAnimationFrame(() => list.forEach((t) => t.dispose())));
 }

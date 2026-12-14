@@ -169,6 +169,20 @@ eclipse lighting):
   The instanced meshes live outside the objects' root, so editor picking hits the objects, not the instances.
 - A prefab that caches its model must not dispose of the shared geometry when one object goes (`dispose: null`).
 
+## Freeing GPU memory (2026-12, quality mode `leak`)
+
+- `geometry.dispose()` does not free an **InstancedMesh**'s instance matrices and colours — call `mesh.dispose()`
+  (the shared `disposeObject` in `js/render/dispose.js` does). The same for a light's **shadow map**
+  (`light.dispose()`) and a **skeleton's bone texture** (`skeleton.dispose()`).
+- **Replacing a buffer attribute** (`geo.setAttribute('color', new …)`) keeps the old one's GPU buffer until the whole
+  geometry is disposed — write into the existing attribute and set `needsUpdate` (CaveKit's repaint).
+- A texture built for one model (lettering, a dial, a band table) is marked `texture.userData.owned = true`: the shared
+  `disposeObject` then frees it even when it keeps the materials.
+- **three.js r186, shadows:** the shadow pass's shared depth material takes every caster's `material.map` without
+  changing its program, so its `map` uniform can still hold a texture that was just disposed; the next caster without
+  a map uploads it once more — a GPU texture nobody frees. Textures of parts that go away with their shadow (a rebuilt
+  building) are freed with `disposeLate(...)` from `js/render/dispose.js`: now and once more two frames later.
+
 ## Tooling: Playwright from Node (2026-12)
 
 - **A function given as a string is not called by `page.evaluate` in Node** (the Python API detects one; Node evaluates

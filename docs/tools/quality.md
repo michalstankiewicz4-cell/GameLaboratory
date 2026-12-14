@@ -103,8 +103,9 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
   trzyma macierze kopii poza geometrią: zwalnia je dopiero `mesh.dispose()` (wspólny `disposeObject` to robi, także mapy
   cieni świateł, tekstury kości szkieletów i tekstury własne modelu — `texture.userData.owned`). Wolne laboratorium
   (próbna zmiana mierzy czas) dostaje mniej pozycji na listę, żeby cztery obejścia zmieściły się w budżecie strony
-  (1,5 × `--timeout`, najmniej 60 s); lista, która otwiera inną stronę — bez porównania i bez zgłoszenia. Znany wyjątek
-  z powodem: laboratorium miasta (`tools/quality/allow.json`). Strona bez list — nic do sprawdzenia. W dzienniku: liczniki po każdym obejściu.
+  (1,5 × `--timeout`, najmniej 60 s); lista, która otwiera inną stronę — bez porównania i bez zgłoszenia. Laboratorium
+  miasta (0.173.3): tekstura wracała na kartę w przebiegu cieni three.js po zwolnieniu — `disposeLate` w
+  `js/render/dispose.js` (`docs/guides/gotchas.md`, „Freeing GPU memory”). Strona bez list — nic do sprawdzenia. W dzienniku: liczniki po każdym obejściu.
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są
   dla rodzin, które wróciły co najmniej w kilku miejscach.
 - Zbiera: wyjątki strony (`browser/pageerror`), błędy konsoli (`browser/console-error`), odpowiedzi ≥ 400 i nieudane

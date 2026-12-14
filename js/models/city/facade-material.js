@@ -10,6 +10,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { makeMaterial } from '../../render/materials/matkit.js';
 import { anisotropy } from '../../render/quality.js';
+import { disposeLate } from '../../render/dispose.js';
 
 export const NIGHT = { value: 0 };
 export const POM = { value: 1 };   // paralaksa włączona (0 — same mapy normalnych, porównanie w laboratorium)
@@ -116,7 +117,7 @@ export function releasePartMaterials(keys) {
     const n = (users.get(k) || 0) - 1;
     if (n > 0) { users.set(k, n); continue; }
     users.delete(k); const m = partCache.get(k); if (!m) continue;
-    if (matkitOf.has(m)) matkitOf.get(m).dispose(); else m.dispose();
+    freePart(m);
     partCache.delete(k);
   }
 }
@@ -154,7 +155,12 @@ function partMaterialsNow(S) {
   };
 }
 /** Zwalnia wspólne materiały wersji bliskiej (laboratorium: po zmianie barw). */
+// materiał części: MatKit z teksturami — te dwa razy (przebieg cieni three.js, js/render/dispose.js disposeLate)
+function freePart(m) {
+  if (!matkitOf.has(m)) { m.dispose(); return; }
+  const mk = matkitOf.get(m); mk.dispose(); disposeLate(...Object.values(mk.textures || {}));
+}
 export function clearPartMaterials() {
-  for (const m of partCache.values()) { if (matkitOf.has(m)) matkitOf.get(m).dispose(); else m.dispose(); }
+  for (const m of partCache.values()) freePart(m);
   partCache.clear(); users.clear();
 }

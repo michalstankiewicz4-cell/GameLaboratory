@@ -17,6 +17,7 @@ import { near, far, top } from './mesh.js';
 import { bakeTile } from './bake.js';
 import { tileMaterial, partMaterials, clearPartMaterials, releasePartMaterials, NIGHT, POM } from './facade-material.js';
 import { textureRes } from '../../render/quality.js';
+import { disposeLate } from '../../render/dispose.js';
 import { buildLandmark, LANDMARK_IDS, landmarkInfo, landmarkStyle, OSM_SOURCE } from './landmarks/landmarks.js';
 
 export { TYPES, TYPE_IDS, WINDOW_STYLES, GROUND_KINDS, ROOF_TYPES, BAY_KINDS, normalizeSpec } from './types.js';
@@ -47,13 +48,13 @@ export function releaseTiles(ids) {
   for (const id of ids || []) {
     const e = bakes.get(id); if (!e) continue;
     if (--e.refs > 0) continue;
-    if (e.t.tex) e.t.tex.forEach((x) => x.dispose());
+    if (e.t.tex) disposeLate(...e.t.tex);   // dwa razy: przebieg cieni three.js potrafi wysłać ją jeszcze raz (js/render/dispose.js)
     bakes.delete(id);
   }
 }
 /** Zwalnia pamięć wypalonych kafelków i wspólne materiały (laboratorium: przed przebudową po zmianie wyglądu). */
 export function clearBakes() {
-  for (const e of bakes.values()) if (e.t.tex) e.t.tex.forEach((x) => x.dispose());
+  for (const e of bakes.values()) if (e.t.tex) disposeLate(...e.t.tex);
   bakes.clear(); clearPartMaterials();
 }
 

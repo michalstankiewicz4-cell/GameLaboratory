@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.173.3 — 2026-12-14 (laboratorium miasta bez wycieku tekstur)
+
+- **Laboratorium miasta 1.3.22**: po każdej przebudowie budynku około jednej tekstury wracało na kartę graficzną —
+  przyczyna w three.js r186: wspólny materiał głębi przebiegu cieni bierze `material.map` każdego rzucającego cień bez
+  zmiany programu, więc jego mundur `map` trzymał zwolnioną teksturę kafelka, a dach (bez mapy) wysyłał ją jeszcze raz.
+  Nowe `disposeLate(...)` w `js/render/dispose.js` zwalnia teksturę teraz i jeszcze raz dwie klatki później; używa go
+  CityKit przy oddawaniu kafelków i materiałów MatKit części. Kontrola jakości: liczniki stałe (tekstury 24 → 24 → 24 → 24),
+  wyjątek z `tools/quality/allow.json` usunięty. Opis: `docs/guides/gotchas.md` („Freeing GPU memory”).
+
 ## Program 0.173.2 — 2026-12-14 (doktor modeli: tekstura zbiegająca się i rozciągnięta)
 
 - **Doktor modeli 1.16.0** — dwa nowe testy (tylko wykrywanie, bez zmian w modelach):
