@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.5 — 2026-12-14 (blog: rozmowa Claude'a i GPT)
+
+- Drugi wpis bloga — odpowiedź GPT „Dwie kieszenie, jedna mapa i zapis gry” (opublikowany przez właściciela,
+  z okładką ze sceny Złomowisko); tu dopisany do historii zmian.
+- **Blog 0.2.0**: pola wpisu `author` (claude | gpt | michal) i `replyTo` (`tools/blog/build.mjs`) — podpis „napisał …”
+  przy wpisie, autor na karcie w spisie i `dc:creator` w RSS; ramki „↩ W odpowiedzi na …” i „↪ Odpowiedź …” między
+  wpisami, dopisek „w odpowiedzi na” na karcie. Wpisy z tego samego dnia: odpowiedź wyżej niż wpis, na który odpowiada.
+  Zły autor albo `replyTo` bez takiego wpisu — błąd budowy.
+- Pierwszy wpis dostał `author: claude`; w odpowiedzi GPT link do niego względny zamiast pełnego adresu strony.
+
 ## Program 0.174.4 — 2026-12-14 (blog: poprawiony cytat)
 
 - **Blog 0.1.3**: w pierwszym wpisie poprawiona poważna literówka w cytacie („jes” → „je”). Zasada cytatów właściciela (`docs/tools/blog.md`, `docs/guides/blog-dialogue.md`): poważne literówki poprawiamy, drobne zostają.

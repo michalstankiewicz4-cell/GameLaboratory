@@ -9,6 +9,8 @@
 //   summary: Jedno–dwa zdania na kartę i do podglądu w sieciach
 //   cover: okladka.jpg          (zdjęcie na górze i na karcie; w en.md można pominąć — bierze z pl.md)
 //   tags: [laboratoria, doktor]
+//   author: claude              (claude | gpt | michal — podpis przy wpisie, na karcie i w RSS)
+//   replyTo: <folder wpisu>     (rozmowa na blogu, docs/guides/blog-dialogue.md: „w odpowiedzi na…” i „odpowiedź: …”)
 //   draft: true                 (szkic: strona jest, ale bez spisu, RSS i mapy strony, z noindex — do przejrzenia)
 //   ---
 // Strona pokazuje wersję w języku strony (przycisk języka na pasku menu); bez en.md — polską z dopiskiem.
@@ -33,8 +35,10 @@ const TXT = {
   newer: L('Nowszy wpis', 'Newer post'), older: L('Starszy wpis', 'Older post'), latest: L('Najnowszy', 'Latest'),
   draft: L('Szkic — niewidoczny w spisie, RSS i wyszukiwarkach, dopóki nie zostanie opublikowany.', 'Draft — not in the list, RSS or search engines until it is published.'),
   onlyPl: L('', 'This post is in Polish only for now.'), allTags: L('Wszystkie', 'All'), rss: L('RSS', 'RSS'),
+  replyTo: L('W odpowiedzi na', 'In reply to'), replies: L('Odpowiedź', 'Reply'), by: L('napisał', 'by'),
   lab: L('Laboratorium', 'Lab'), tool: L('Narzędzie', 'Tool'), empty: L('Na razie pusto — pierwszy wpis w drodze.', 'Nothing here yet — the first post is on its way.'),
 };
+const AUTHORS = { claude: 'Claude', gpt: 'GPT', michal: 'Michał' };
 const both = (k, cls = '') => `<span class="${cls}" data-l="pl">${esc(TXT[k].pl)}</span><span class="${cls}" data-l="en">${esc(TXT[k].en)}</span>`;
 
 function catalog() {
@@ -74,7 +78,9 @@ function readPosts() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date)) throw new Error(`blog/posts/${slug}/pl.md: date as YYYY-MM-DD`);
     const src = (p) => (/^(https?:|\.\.\/|\/)/.test(p) ? p : `posts/${slug}/${p}`);
     for (const p of [m.cover].filter(Boolean)) if (!existsSync(join(dir, p))) throw new Error(`blog/posts/${slug}: cover ${p} not found`);
-    const out = { slug, date: m.date, draft: m.draft === true, cover: m.cover ? src(m.cover) : null, tags: Array.isArray(m.tags) ? m.tags : [], langs: {} };
+    if (m.author !== undefined && !Object.hasOwn(AUTHORS, m.author)) throw new Error(`blog/posts/${slug}/pl.md: author — one of ${Object.keys(AUTHORS).join(', ')}`);
+    if (m.replyTo !== undefined && (typeof m.replyTo !== 'string' || !/^[a-z0-9-]+$/.test(m.replyTo))) throw new Error(`blog/posts/${slug}/pl.md: replyTo — the folder of the post it answers`);
+    const out = { slug, date: m.date, draft: m.draft === true, author: m.author || null, replyTo: m.replyTo || null, cover: m.cover ? src(m.cover) : null, tags: Array.isArray(m.tags) ? m.tags : [], langs: {} };
     for (const [lang, { meta, body }] of Object.entries(v)) {
       const r = markdown(body, { src, lab: (file) => labCard(file, lang), idPrefix: lang === 'en' ? 'en-' : '' });
       for (const s2 of [...r.html.matchAll(/(?:src)="(posts\/[^"]+)"/g)].map((x) => x[1])) if (!existsSync(join(BLOG, s2))) throw new Error(`blog/posts/${slug}/${lang}.md: ${s2.slice(6 + slug.length + 1)} not found`);
@@ -82,7 +88,18 @@ function readPosts() {
     }
     posts.push(out);
   }
-  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  // najnowszy pierwszy; ten sam dzień: odpowiedź nad wpisem, na który odpowiada, poza tym kolejność folderów
+  posts.sort((a, b) => b.date.localeCompare(a.date) || (a.replyTo === b.slug ? -1 : b.replyTo === a.slug ? 1 : a.slug.localeCompare(b.slug)));
+  // rozmowa: replyTo musi wskazywać istniejący wpis; odpowiedzi zbierane przy wpisie, na który odpowiadają
+  for (const p of posts) p.replies = [];
+  for (const p of posts) if (p.replyTo) {
+    const q = posts.find((x) => x.slug === p.replyTo);
+    if (!q) throw new Error(`blog/posts/${p.slug}/pl.md: replyTo ${p.replyTo} — no such post`);
+    if (q === p) throw new Error(`blog/posts/${p.slug}/pl.md: replyTo points at itself`);
+    p.parent = q; if (!p.draft || q.draft) q.replies.push(p);
+  }
+  for (const q of posts) q.replies.reverse();   // najstarsza odpowiedź pierwsza
+  return posts;
 }
 
 // adresy z blog/ (przez zmienne — tools/paths.mjs sprawdza wygenerowane strony, nie ten szablon)
@@ -113,7 +130,13 @@ const FOOT = `<div class="foot"><span class="sp"></span><a href="feed.xml">RSS</
 </html>
 `;
 const tagChips = (tags) => (tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : '');
-const meta = (p, lang) => `<p class="meta"><time datetime="${p.date}">${dateText(p.date, lang)}</time><span class="dot">·</span>${p.langs[lang].minutes} ${esc(TXT.read[lang])}</p>`;
+const byline = (p, lang) => (p.author ? `<span class="by" data-a="${p.author}">${esc(TXT.by[lang])} <b>${esc(AUTHORS[p.author])}</b></span><span class="dot">·</span>` : '');
+const meta = (p, lang) => `<p class="meta">${byline(p, lang)}<time datetime="${p.date}">${dateText(p.date, lang)}</time><span class="dot">·</span>${p.langs[lang].minutes} ${esc(TXT.read[lang])}</p>`;
+
+// rozmowa: link do wpisu, na który ten odpowiada, i do odpowiedzi na niego (tytuł w języku strony, gdy jest)
+const titleIn = (q, lang) => (q.langs[lang] || q.langs.pl).title;
+const threadLink = (q, k, lang) => `<a class="tLink ${k}" href="${q.slug}.html"><span class="tk">${k === 'up' ? '↩' : '↪'} ${esc(TXT[k === 'up' ? 'replyTo' : 'replies'][lang])}${q.author ? ' · ' + esc(AUTHORS[q.author]) : ''}</span><b>${esc(titleIn(q, lang))}</b></a>`;
+const thread = (p, lang) => (p.parent || p.replies.length ? `<nav class="thread">${p.parent ? threadLink(p.parent, 'up', lang) : ''}${p.replies.map((q) => threadLink(q, 'down', lang)).join('')}</nav>` : '');
 
 function postPage(p, i, list) {
   const pl = p.langs.pl, newer = list[i - 1], older = list[i + 1];
@@ -132,6 +155,7 @@ ${p.cover ? `<meta property="og:image" content="${SITE}blog/${p.cover}">\n<meta 
   <p class="lead">${esc(v.summary)}</p>
   ${meta(p, lang)}
   ${tagChips(p.tags)}
+  ${thread(p, lang)}
 </header>
 ${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="" fetchpriority="high"></figure>` : ''}
 <div class="postBody">
@@ -169,7 +193,8 @@ function indexPage(list) {
   <span class="pText">
     ${big ? `<span class="pKick">${both('latest')}</span>` : ''}${p.draft ? '<span class="pDraft">szkic · draft</span>' : ''}
     ${Object.entries(p.langs).map(([l, v]) => `<b data-l="${l}"${l === 'pl' && !p.langs.en ? ' data-only' : ''}>${esc(v.title)}</b><span class="pSum" data-l="${l}"${l === 'pl' && !p.langs.en ? ' data-only' : ''}>${esc(v.summary)}</span>`).join('')}
-    <span class="pMeta"><time datetime="${p.date}"><span data-l="pl">${dateText(p.date, 'pl')}</span><span data-l="en">${dateText(p.date, 'en')}</span></time>${p.tags.length ? ' · ' + p.tags.map(esc).join(', ') : ''}</span>
+    ${p.parent ? `<span class="pReply"><span data-l="pl">↩ ${esc(TXT.replyTo.pl)}: „${esc(titleIn(p.parent, 'pl'))}”</span><span data-l="en">↩ ${esc(TXT.replyTo.en)} “${esc(titleIn(p.parent, 'en'))}”</span></span>` : ''}
+    <span class="pMeta">${p.author ? `<span class="pBy" data-a="${p.author}">${esc(AUTHORS[p.author])}</span> · ` : ''}<time datetime="${p.date}"><span data-l="pl">${dateText(p.date, 'pl')}</span><span data-l="en">${dateText(p.date, 'en')}</span></time>${p.tags.length ? ' · ' + p.tags.map(esc).join(', ') : ''}</span>
   </span>
 </a>`;
   const first = pub[0], rest = list.filter((p) => p !== first);
@@ -211,10 +236,10 @@ function feed(list) {
     <guid isPermaLink="true">${SITE}blog/${p.slug}.html</guid>
     <pubDate>${new Date(p.date + 'T12:00:00Z').toUTCString()}</pubDate>
     <description>${esc(v.summary)}</description>
-${p.tags.map((t) => `    <category>${esc(t)}</category>`).join('\n')}
+${p.author ? `    <dc:creator>${esc(AUTHORS[p.author])}</dc:creator>\n` : ''}${p.tags.map((t) => `    <category>${esc(t)}</category>`).join('\n')}
   </item>`; };
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
   <title>${esc(TXT.blog.pl)}</title>
   <link>${SITE}blog/index.html</link>

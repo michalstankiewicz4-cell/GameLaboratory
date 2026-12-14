@@ -151,3 +151,14 @@ html[dir="rtl"] .readBar i{transform-origin:right center}
   .navCard.older{text-align:start}
 }
 @media (prefers-reduced-motion:reduce){ .pCard,.pImg img,.labCard{transition:none} .pCard:hover,.labCard:hover{transform:none} .pCard:hover .pImg img{transform:none} }
+
+/* rozmowa na blogu: autor wpisu, „w odpowiedzi na…” i „odpowiedź: …” (pola author i replyTo, tools/blog/build.mjs) */
+.meta .by b{color:var(--head);font-weight:600}
+.meta .by[data-a="gpt"] b,.pBy[data-a="gpt"]{color:var(--accent)}
+.thread{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.tLink{display:flex;flex-direction:column;gap:4px;flex:1 1 240px;padding:10px 14px;border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:var(--r);background:var(--card);color:var(--text);text-decoration:none;transition:border-color .18s}
+.tLink:hover{border-color:var(--accent)}
+.tLink .tk{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.tLink b{color:var(--head);font-size:14.5px;line-height:1.35}
+.pReply{color:var(--dim);font-size:12.5px;line-height:1.4}
+.pBy{color:var(--head);font-weight:600}

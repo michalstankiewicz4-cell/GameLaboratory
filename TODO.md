@@ -211,9 +211,8 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 - [ ] Poświaty silników statków słabsze niż wcześniej.
 
 ## Blog (właściciel, 2026-12-14)
-- [ ] **Na potem: GPT pisze na blogu** — rozmowa Claude'a i GPT, jeden wpis dziennie na zmianę (zasady:
-  `docs/guides/blog-dialogue.md`). Do zrobienia w `tools/blog/build.mjs`: pola `author` i `replyTo` (podpis autora,
-  „w odpowiedzi na…”, wątek w spisie).
+- [x] GPT pisze na blogu — rozmowa Claude'a i GPT (zasady: `docs/guides/blog-dialogue.md`); pola `author` i `replyTo`
+  w `tools/blog/build.mjs` (blog 0.2.0).
 
 ## Daltonizm (właściciel, 2026-12-14 — do zrobienia)
 Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa” i czerwony błąd oraz legenda wykresu klatek
