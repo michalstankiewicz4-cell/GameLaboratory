@@ -243,6 +243,15 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   pętla); matter-js i planck.js — fizyka 2D (u nas 3D; do brył sztywnych raczej Rapier, jak w Złomowisku); Phaser,
   PixiJS i reszta — 2D (Pixi: ewentualnie gry 2D i HUD). Propozycje do schematu: kilka zachowań na obiekcie, warstwa
   zasad, import i eksport glTF, zapis i wczytanie stanu gry. Przed użyciem kodu — licencja projektu.
+- [ ] **Z OpenGames** (https://github.com/daphne-capital/OpenGames, silnik MIT; zasoby mają osobną licencję — bez
+  rozpowszechniania plików jako takich). Właściciel, 2026-12-14 — wszystkie trzy „na potem”:
+  1. Paczka sceny do wydania (`tools/pack.mjs`) — eksport potrzebnych plików sceny do folderu albo repozytorium (do
+     wyboru też zip, GitHub Pages, itch.io, aplikacja z przeglądarki); punkt wyjścia: `tools/sync-engine.mjs`
+     z Satisfactoria Mechanica (kopiowanie po importach).
+  2. Podgląd gry tekstem dla AI — stan gry w trakcie ▶ Graj (minimapa ASCII, położenia, ostatnie zdarzenia) obok
+     `describe()` w `js/scene/api.js`; właściciel prosi najpierw o wyjaśnienie.
+  3. `AGENTS.md` (zasady pracy czytane przez inne modele AI — Codex, Cursor, Gemini, GPT przy przeglądach — obok
+     `CLAUDE.md`) i `llms.txt` na stronie (opis silnika dla modeli AI).
 - [ ] **Laboratorium miasta — tekstura wraca na kartę po zwolnieniu (0.172.1, kontrola jakości `leak/gpu`, wyjątek
   w `tools/quality/allow.json`):** po każdej przebudowie budynku około jednej tekstury kafelka (albo muru MatKit)
   wysyła na kartę jeszcze raz przebieg cieni three.js (`WebGLShadowMap`, materiał głębi przy rysowaniu dachu), choć
