@@ -210,6 +210,20 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 - [ ] Mgławica w tle laboratorium ciał niebieskich ciemniejsza po przejściu na grafikę Battle.
 - [ ] Poświaty silników statków słabsze niż wcześniej.
 
+## Daltonizm (właściciel, 2026-12-14 — do zrobienia)
+Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa” i czerwony błąd oraz legenda wykresu klatek
+— rozróżnialne; kolor nigdy nie jest jedyną informacją (obok kropki zawsze nazwa).
+- [ ] **Kolory kategorii UI bezpieczne dla daltonistów:** zlewa się pomarańczowa rodzina — Pojazdy (akcent), Materiały
+  i grafika, Efekty, Życie (deutan, protan; Pojazdy i Efekty blisko nawet dla zwykłego wzroku); Kosmos i Woksele (deutan);
+  poświata grup Pojazdy i Teren. Zmiana 3–4 barw (`ui/style/tokens.css`, `--cat-…`, grupy) na zestaw bezpieczny (np. paleta
+  Okabe-Ito) albo kształty lub ikonki przy kropkach.
+- [ ] **Tryb dla daltonistów dla całej grafiki (poza UI):** ustawienie gracza (Grafika → Daltonizm: brak / protan / deutan /
+  tritan, `js/core/settings.js`) i macierz korekcji kolorów na końcu potoku kamery (`js/render/sea/look.js`) — laboratoria
+  i gra; ta sama macierz w efektach obrazu laboratoriów Space (`LabKit.imageEffects`); płótna 2D bez potoku (Pixel Studio,
+  Kostnica) — filtr kolorów na canvasie; barwy znaczeń w skórkach UI gry (wróg, sojusznik, ostrzeżenie) do sprawdzenia.
+- [ ] **Podgląd symulacji daltonizmu:** obraz tak, jak widzi go osoba z protanopią, deuteranopią albo tritanopią (ta sama
+  warstwa w potoku kamery) — do sprawdzania nowych laboratoriów, modeli i UI.
+
 ## Edytor sceny i okna
 - [ ] Zakładki zamiast okien jedno pod drugim (pomysł właściciela, 2026-11-05) — raczej dla innych rzeczy niż okna paneli bocznych, np. dolny panel z zakładkami: Konsola · (później) konsola API dla AI · oś czasu. Do ustalenia, czego dokładnie dotyczy. Stan (2026-11-27): konsola ma zakładki (Dziennik i własne strony, np. API w edytorze) i rodzaje wpisów jako zakładki z ikonami. Stan (2026-11-30): panele boczne mają zakładki, gdy po jednej stronie są 4 okna lub więcej (`ui/shell/windows.js`).
 
