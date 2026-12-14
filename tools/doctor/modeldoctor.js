@@ -29,6 +29,14 @@
 //   hidden     a piece entirely inside another one — drawn for nothing (a see-through one hides nothing)  info
 //   speck      a piece too small to ever be seen — a draw call (or triangles) for nothing     info
 //   sliver     long, thin triangles that shade badly (needles)                                info
+//   uvstretch  the texture on a piece's surface converges or is pulled out HERE, against the rest of the piece:     warning
+//              per triangle the map from the surface (metres) to the texture (UV) — texel density against the
+//              median (by area) of its UV island (one continuous textured surface, ≥ 8 triangles) ×3 denser (squeezed: it converges at a pole, a pinched centre, a hollow) or
+//              ×3 sparser (stretched over a bump, degenerate UVs), or smeared one way ×4 more than the island's median
+//              smear; reported when it covers ≥ 0,5 % of the surface. Only pieces with a texture read through UVs and
+//              at least 1 % of the model's size; UVs covering no area (triplanar, dummy attribute) are skipped
+//   uvsmear    the whole piece's texture stretched one way ×4 or more, evenly (UVs 0…1 on a long face, a thin      info
+//              cylinder, a torus — not in metres); a scale per axis, not a local glitch
 //
 // Allow-list what is meant: userData.doctorOk = 'floating' (or an array of check ids) on the piece or any
 // ancestor. Part names: every ancestor with userData.part joined by " › ", then the mesh name.
@@ -52,8 +60,8 @@
 //                    listed ancestor; opts.clashDepth (default 0.3 mm), opts.clashOk(compA, compB) → true when meant
 import * as THREE from '../../vendor/three/three.module.js';
 
-export const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'dangling', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'hidden', 'speck', 'sliver'];
-export const SEVERITY = { nan: 'error', inverted: 'error', facing: 'error', seethrough: 'error', arc: 'warning', zfight: 'warning', floating: 'warning', dangling: 'warning', waterline: 'warning', poke: 'warning', budget: 'warning', pierce: 'warning', clash: 'warning', hidden: 'info', speck: 'info', sliver: 'info' };
+export const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'dangling', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'uvstretch', 'hidden', 'speck', 'sliver', 'uvsmear'];
+export const SEVERITY = { nan: 'error', inverted: 'error', facing: 'error', seethrough: 'error', arc: 'warning', zfight: 'warning', floating: 'warning', dangling: 'warning', waterline: 'warning', poke: 'warning', budget: 'warning', pierce: 'warning', clash: 'warning', uvstretch: 'warning', hidden: 'info', speck: 'info', sliver: 'info', uvsmear: 'info' };
 export const ABOUT = {
   nan: 'positions that are not numbers (broken maths)',
   inverted: 'closed shape built inside-out: its outside is culled',
@@ -68,6 +76,8 @@ export const ABOUT = {
   budget: 'over the per-ship budget of the game',
   pierce: 'a collider passes right through a thin one (things moving along it stop there)',
   clash: 'a piece of one model enters another model of the assembly',
+  uvstretch: 'the texture converges (squeezed) or is pulled out (stretched, smeared) on part of the surface',
+  uvsmear: 'the whole piece\'s texture stretched one way (UVs not in metres)',
   hidden: 'piece entirely inside another, drawn for nothing',
   speck: 'piece too small to ever be seen',
   sliver: 'needle triangles that shade badly',
@@ -154,6 +164,88 @@ function triVerts(m, t, a, b, c) {
   const i0 = m.idx ? m.idx[t * 3] : t * 3, i1 = m.idx ? m.idx[t * 3 + 1] : t * 3 + 1, i2 = m.idx ? m.idx[t * 3 + 2] : t * 3 + 2;
   a.fromArray(m.W, i0 * 3);
   if (m.mirrored) { c.fromArray(m.W, i1 * 3); b.fromArray(m.W, i2 * 3); } else { b.fromArray(m.W, i1 * 3); c.fromArray(m.W, i2 * 3); }
+}
+// uvstretch: the texture channel the piece's maps read (texture.channel → 'uv', 'uv1'…), −1 without a UV texture
+function texChannel(o) {
+  for (const mat of matsOf(o)) if (mat) for (const k of Object.keys(mat)) {
+    const t = mat[k];
+    if (t && t.isTexture && !t.isCubeTexture && k !== 'envMap' && t.mapping === THREE.UVMapping) return t.channel || 0;
+  }
+  return -1;
+}
+// per triangle: the map from the surface (in its own plane, metres) to UV, A = D·P⁻¹; its singular values σ1 ≥ σ2;
+// density √(σ1σ2) = √(UV area / area), one-way stretch σ1 / σ2. Squeezed / stretched against the area-weighted median
+// of its UV island (one continuous textured surface, at least UV_ISLAND triangles)
+const UV_DENSE = 3, UV_ANISO = 4, UV_AREA = 0.005, UV_ISLAND = 8;
+function uvStretch(m, L) {
+  const ch = texChannel(m.o); if (ch < 0) return null;
+  const uv = m.g.attributes[ch ? 'uv' + ch : 'uv']; if (!uv) return null;
+  const T = m.tris, area = new Float64Array(T), rho = new Float64Array(T), ani = new Float64Array(T);
+  const u = new Float32Array(6); let tot = 0, uvTot = 0;
+  for (let k = 0; k < T; k++) {
+    const i0 = m.idx ? m.idx[k * 3] : k * 3, i1 = m.idx ? m.idx[k * 3 + 1] : k * 3 + 1, i2 = m.idx ? m.idx[k * 3 + 2] : k * 3 + 2;
+    v0.fromArray(m.W, i0 * 3); v1.fromArray(m.W, i1 * 3); v2.fromArray(m.W, i2 * 3);
+    e1.subVectors(v1, v0); e2.subVectors(v2, v0); n.crossVectors(e1, e2);
+    const a2 = n.length(), l1 = e1.length(); if (!(a2 > 0) || !(l1 > 0)) continue;
+    // the triangle in its own plane: x along e1, y across it
+    const px1 = l1, px2 = e1.dot(e2) / l1, py2 = a2 / l1;
+    u[0] = uv.getX(i0); u[1] = uv.getY(i0); u[2] = uv.getX(i1); u[3] = uv.getY(i1); u[4] = uv.getX(i2); u[5] = uv.getY(i2);
+    const du1 = u[2] - u[0], dv1 = u[3] - u[1], du2 = u[4] - u[0], dv2 = u[5] - u[1];
+    // A = D · P⁻¹, P = [[px1, px2], [0, py2]]
+    const a = du1 / px1, b = (du2 - a * px2) / py2, c = dv1 / px1, d = (dv2 - c * px2) / py2;
+    const S = a * a + b * b + c * c + d * d, det = Math.abs(a * d - b * c), q = Math.sqrt(Math.max(0, S * S - 4 * det * det));
+    const s1 = Math.sqrt((S + q) / 2), s2 = Math.sqrt(Math.max(0, (S - q) / 2));
+    area[k] = a2 / 2; rho[k] = Math.sqrt(det); ani[k] = s2 > 1e-12 * s1 ? s1 / s2 : Infinity;
+    tot += area[k]; uvTot += det * area[k];
+  }
+  if (!(tot > 0) || !(uvTot > 1e-12 * tot)) return null;   // the UVs cover nothing: the maps are not read through them
+  // the area-weighted median of val over the triangles ks — what the surface "normally" has
+  const wmed = (val, ks, all) => { const o = ks.filter((k) => area[k] > 0).sort((x, y) => val[x] - val[y]); let acc = 0; for (const k of o) { acc += area[k]; if (acc >= all / 2) return val[k]; } return 0; };
+  const allK = [...area.keys()], medA = wmed(ani, allK, tot);
+  // UV islands: triangles joined through shared EDGES (both ends in the same place AND with the same UV) — one
+  // continuous textured surface (a sphere, a lathe, a polar disc). A box's faces or a cylinder's caps are islands of
+  // their own (a corner they happen to share with the same UV does not join them): each is mapped on its own, so it
+  // is compared only with itself (a texture converging or pulled out inside one surface is the glitch; a different
+  // density on another face is a separate question — uvsmear)
+  const eps = 1e-5 * L, key = (i) => `${Math.round(m.W[i * 3] / eps)},${Math.round(m.W[i * 3 + 1] / eps)},${Math.round(m.W[i * 3 + 2] / eps)},${Math.round(uv.getX(i) * 1e5)},${Math.round(uv.getY(i) * 1e5)}`;
+  const ids = new Map(), vid = (i) => { const k = key(i); let v = ids.get(k); if (v === undefined) { v = ids.size; ids.set(k, v); } return v; };
+  const up = Int32Array.from({ length: T }, (_, k) => k), root = (i) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+  const edges = new Map();
+  for (let k = 0; k < T; k++) {
+    const c = [0, 1, 2].map((j) => vid(m.idx ? m.idx[k * 3 + j] : k * 3 + j));
+    for (let j = 0; j < 3; j++) {
+      const a = c[j], b = c[(j + 1) % 3], e = a < b ? a * 4294967296 + b : b * 4294967296 + a, o = edges.get(e);
+      if (o === undefined) edges.set(e, k); else up[root(k)] = root(o);
+    }
+  }
+  const islands = new Map(); for (let k = 0; k < T; k++) { const r = root(k); let l = islands.get(r); if (!l) islands.set(r, (l = [])); l.push(k); }
+  let sq = 0, st = 0, sm = 0, nBad = 0, maxSq = 1, maxSt = 1, maxSm = 1, worst = -1, worstV = 0;
+  for (const ks of islands.values()) {
+    if (ks.length < UV_ISLAND) continue;   // a face or two: mapped evenly on its own
+    let isl = 0; for (const k of ks) isl += area[k];
+    const med = wmed(rho, ks, isl), mA = wmed(ani, ks, isl); if (!(med > 0)) continue;
+    for (const k of ks) {
+      const A = area[k]; if (!(A > 0)) continue;
+      const r = rho[k] / med, sA = ani[k] / Math.max(1, mA);
+      let bad = 0;
+      if (r > UV_DENSE) { sq += A; maxSq = Math.max(maxSq, r); bad = r; }
+      else if (r < 1 / UV_DENSE) { st += A; maxSt = Math.max(maxSt, r > 0 ? 1 / r : Infinity); bad = r > 0 ? 1 / r : 1e9; }
+      else if (sA > UV_ANISO) { sm += A; maxSm = Math.max(maxSm, sA); bad = sA; }
+      if (bad) { nBad++; if (bad * A > worstV) { worstV = bad * A; worst = k; } }
+    }
+  }
+  const pc = (x) => (x / tot * 100).toFixed(x / tot < 0.1 ? 1 : 0) + ' %', x = (v) => (v === Infinity ? '∞' : v.toFixed(v < 10 ? 1 : 0));
+  let local = null, at = null;
+  if (sq + st + sm >= UV_AREA * tot && nBad >= 3) {
+    const parts = [];
+    if (sq) parts.push(`squeezed on ${pc(sq)} of the surface (up to ×${x(maxSq)} denser)`);
+    if (st) parts.push(`stretched on ${pc(st)} (up to ×${x(maxSt)} sparser)`);
+    if (sm) parts.push(`smeared one way on ${pc(sm)} (×${x(maxSm)} more than the rest)`);
+    if (worst >= 0) { const i0 = m.idx ? m.idx[worst * 3] : worst * 3; at = [m.W[i0 * 3], m.W[i0 * 3 + 1], m.W[i0 * 3 + 2]].map((v) => +v.toFixed(3)); }
+    local = `texture ${parts.join(', ')} — ${nBad} of ${T} triangles` + (at ? `, worst near (${at.join(', ')})` : '');
+  }
+  const smear = medA > UV_ANISO ? `the whole piece's texture is stretched one way ×${x(medA)} (UVs not in metres)` : null;
+  return local || smear ? { local, smear, extra: { at, squeezed: sq / tot, stretched: st / tot, smeared: sm / tot, smearAll: medA } } : null;
 }
 // signed volume in the geometry's own space (three.js corrects mirrored objects itself, not mirrored geometry)
 function signedVolume(g) {
@@ -794,10 +886,19 @@ export function examine(root, opts = {}) {
     if (bad > Math.max(4, m.tris * 0.05)) add('sliver', [m], bad + ' of ' + m.tris + ' triangles are needles');
   });
 
+  t = performance.now();
+  if (run.has('uvstretch') || run.has('uvsmear')) meshes.forEach((m) => {
+    if (m.box.getSize(v0).length() < 0.01 * L) return;   // a piece under 1 % of the model: its texture is not seen
+    const r = uvStretch(m, L); if (!r) return;
+    if (r.local && run.has('uvstretch')) add('uvstretch', [m], r.local, r.extra);
+    if (r.smear && run.has('uvsmear')) add('uvsmear', [m], r.smear, r.extra);
+  });
+  lap('uvstretch', t);
+
   // the same mistake repeated (one finding per copy of a part): one finding with "×n"
   const groups = new Map();
   for (const f of findings) {
-    const key = f.check + '|' + f.parts.join(';') + '|' + f.src.join(';') + '|' + (['zfight', 'sliver', 'speck', 'facing', 'seethrough'].includes(f.check) ? '' : f.detail);
+    const key = f.check + '|' + f.parts.join(';') + '|' + f.src.join(';') + '|' + (['zfight', 'sliver', 'speck', 'facing', 'seethrough', 'uvstretch', 'uvsmear'].includes(f.check) ? '' : f.detail);
     const g = groups.get(key);
     if (g) { g.n++; g.meshes.push(...f.meshes); } else groups.set(key, Object.assign(f, { n: 1 }));
   }

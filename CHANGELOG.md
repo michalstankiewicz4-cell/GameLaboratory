@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.173.2 — 2026-12-14 (doktor modeli: tekstura zbiegająca się i rozciągnięta)
+
+- **Doktor modeli 1.16.0** — dwa nowe testy (tylko wykrywanie, bez zmian w modelach):
+  - `uvstretch` (ostrzeżenie): tekstura ściśnięta (zbiega się — biegun, środek siatki biegunowej, zagłębienie),
+    rozciągnięta albo rozmazana w jedną stronę w jednym miejscu ciągłej powierzchni z teksturą (wyspy UV połączone
+    krawędziami), w porównaniu z resztą tej powierzchni; opis podaje udział, najgorszy współczynnik i miejsce;
+  - `uvsmear` (info): tekstura całej części równo rozciągnięta w jedną stronę (UV 0…1 zamiast w metrach);
+  - pomija części mniejsze niż 1 % modelu i UV bez pola (tekstura trójpłaszczyznowa); stanowisko testowe: krążek
+    z teksturą zbiegającą się do środka, krążek z teksturą rzutowaną, pasek 2 m z UV 0…1.
+  - Pierwszy przegląd wszystkich modeli: `uvstretch` — 122 wyniki w 65 modelach (najwięcej bryły toczone `LatheGeometry`:
+    v wzdłuż numeru punktu profilu, nie długości; też opony, kora, wykładzina, poszycie samolotu), `uvsmear` — 335
+    w 134 modelach (śruby, pręty, cienkie walce, torusy). Pozostałe wyniki doktora bez zmian.
+
 ## Program 0.173.1 — 2026-12-14 (Wiki w narzędziach)
 
 - Strona startowa i menu Narzędzia: kafelek Wiki przeniesiony z Laboratoriów do Narzędzi (wpis w `tools` katalogu).

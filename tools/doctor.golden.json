@@ -1,7 +1,8 @@
 {
  "air/spitfire": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvstretch": 6
   },
   "fingerprint": {
    "drawCalls": 108,
@@ -14,7 +15,8 @@
    "triangles": 19735
   },
   "where": {
-   "sliver": "5a6ddd75"
+   "sliver": "5a6ddd75",
+   "uvstretch": "67d656a2"
   }
  },
  "building/board-larch": {
@@ -562,7 +564,8 @@
  },
  "chem/burette": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -575,12 +578,15 @@
    "triangles": 6336
   },
   "where": {
-   "sliver": "de5d3ac1"
+   "sliver": "de5d3ac1",
+   "uvsmear": "70558f91"
   }
  },
  "chem/burner": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 4,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 16,
@@ -593,11 +599,15 @@
    "triangles": 4762
   },
   "where": {
-   "sliver": "087c657d"
+   "sliver": "087c657d",
+   "uvsmear": "f28688a0",
+   "uvstretch": "087c657d"
   }
  },
  "chem/cylinder100": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 5,
    "materials": 3,
@@ -607,6 +617,9 @@
     0.08
    ],
    "triangles": 9352
+  },
+  "where": {
+   "uvsmear": "ba56474f"
   }
  },
  "chem/dropper": {
@@ -789,7 +802,9 @@
   }
  },
  "chem/thermometer": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 7,
    "materials": 4,
@@ -799,6 +814,9 @@
     0.01
    ],
    "triangles": 1370
+  },
+  "where": {
+   "uvsmear": "128fdde8"
   }
  },
  "chem/tube": {
@@ -1439,7 +1457,9 @@
   }
  },
  "mech/ac": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 12,
    "materials": 9,
@@ -1449,10 +1469,15 @@
     0.13
    ],
    "triangles": 436
+  },
+  "where": {
+   "uvsmear": "7780065f"
   }
  },
  "mech/ac-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 16,
    "materials": 11,
@@ -1462,11 +1487,15 @@
     0.13
    ],
    "triangles": 692
+  },
+  "where": {
+   "uvsmear": "7780065f"
   }
  },
  "mech/accumulator": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 5,
@@ -1479,12 +1508,14 @@
    "triangles": 952
   },
   "where": {
-   "sliver": "da88cf85"
+   "sliver": "da88cf85",
+   "uvstretch": "da88cf85"
   }
  },
  "mech/accumulator-1": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 5,
@@ -1497,11 +1528,14 @@
    "triangles": 952
   },
   "where": {
-   "sliver": "28a77aab"
+   "sliver": "28a77aab",
+   "uvstretch": "28a77aab"
   }
  },
  "mech/ballValve": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 11,
    "materials": 5,
@@ -1511,6 +1545,9 @@
     0.07
    ],
    "triangles": 2680
+  },
+  "where": {
+   "uvsmear": "28699031"
   }
  },
  "mech/ballValve-1": {
@@ -1579,7 +1616,10 @@
   }
  },
  "mech/bearing": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 13,
    "materials": 6,
@@ -1589,10 +1629,17 @@
     0.19
    ],
    "triangles": 3302
+  },
+  "where": {
+   "uvsmear": "d7ebec3a",
+   "uvstretch": "0a642725"
   }
  },
  "mech/bearing-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 17,
    "materials": 6,
@@ -1602,10 +1649,17 @@
     0.27
    ],
    "triangles": 3350
+  },
+  "where": {
+   "uvsmear": "8a3c54b9",
+   "uvstretch": "0a642725"
   }
  },
  "mech/belt": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 8,
    "materials": 2,
@@ -1615,10 +1669,17 @@
     0.24
    ],
    "triangles": 11324
+  },
+  "where": {
+   "uvsmear": "5fa76b62",
+   "uvstretch": "f17e58c1"
   }
  },
  "mech/belt-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 8,
    "materials": 2,
@@ -1628,6 +1689,10 @@
     0.43
    ],
    "triangles": 20412
+  },
+  "where": {
+   "uvsmear": "ed84cfd8",
+   "uvstretch": "4364bc2b"
   }
  },
  "mech/boltNut": {
@@ -1686,7 +1751,8 @@
  },
  "mech/brake": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 9,
@@ -1699,12 +1765,14 @@
    "triangles": 15568
   },
   "where": {
-   "sliver": "7a6e4c8a"
+   "sliver": "7a6e4c8a",
+   "uvsmear": "d7ebec3a"
   }
  },
  "mech/brake-1": {
   "counts": {
    "sliver": 1,
+   "uvsmear": 1,
    "zfight": 1
   },
   "fingerprint": {
@@ -1719,6 +1787,7 @@
   },
   "where": {
    "sliver": "51740cc5",
+   "uvsmear": "d7ebec3a",
    "zfight": "c81f0c42"
   }
  },
@@ -1813,7 +1882,9 @@
   }
  },
  "mech/camera": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 25,
    "materials": 6,
@@ -1823,10 +1894,15 @@
     0.57
    ],
    "triangles": 2792
+  },
+  "where": {
+   "uvsmear": "9d15edc9"
   }
  },
  "mech/camera-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 25,
    "materials": 6,
@@ -1836,10 +1912,15 @@
     0.42
    ],
    "triangles": 2792
+  },
+  "where": {
+   "uvsmear": "ab320c48"
   }
  },
  "mech/camera-2": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 25,
    "materials": 6,
@@ -1849,11 +1930,15 @@
     0.68
    ],
    "triangles": 2792
+  },
+  "where": {
+   "uvsmear": "85bcfcec"
   }
  },
  "mech/cardan": {
   "counts": {
-   "hidden": 1
+   "hidden": 1,
+   "uvsmear": 3
   },
   "fingerprint": {
    "drawCalls": 27,
@@ -1866,12 +1951,14 @@
    "triangles": 2400
   },
   "where": {
-   "hidden": "8226535e"
+   "hidden": "8226535e",
+   "uvsmear": "8052c984"
   }
  },
  "mech/cardan-1": {
   "counts": {
-   "hidden": 1
+   "hidden": 1,
+   "uvsmear": 3
   },
   "fingerprint": {
    "drawCalls": 27,
@@ -1884,12 +1971,14 @@
    "triangles": 2400
   },
   "where": {
-   "hidden": "8226535e"
+   "hidden": "8226535e",
+   "uvsmear": "8052c984"
   }
  },
  "mech/cardan-2": {
   "counts": {
-   "hidden": 1
+   "hidden": 1,
+   "uvsmear": 3
   },
   "fingerprint": {
    "drawCalls": 50,
@@ -1902,11 +1991,15 @@
    "triangles": 4468
   },
   "where": {
-   "hidden": "8226535e"
+   "hidden": "8226535e",
+   "uvsmear": "6487daba"
   }
  },
  "mech/centrifugal": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 28,
    "materials": 8,
@@ -1916,11 +2009,17 @@
     0.14
    ],
    "triangles": 3868
+  },
+  "where": {
+   "uvsmear": "27c61483",
+   "uvstretch": "c10fd371"
   }
  },
  "mech/centrifugal-1": {
   "counts": {
-   "sliver": 2
+   "sliver": 2,
+   "uvsmear": 3,
+   "uvstretch": 3
   },
   "fingerprint": {
    "drawCalls": 28,
@@ -1933,7 +2032,9 @@
    "triangles": 3868
   },
   "where": {
-   "sliver": "7914bd96"
+   "sliver": "7914bd96",
+   "uvsmear": "27c61483",
+   "uvstretch": "f5f4898f"
   }
  },
  "mech/chain": {
@@ -2000,7 +2101,8 @@
  },
  "mech/clearHose": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 14,
@@ -2013,7 +2115,8 @@
    "triangles": 6864
   },
   "where": {
-   "sliver": "c9a0fd33"
+   "sliver": "c9a0fd33",
+   "uvsmear": "40ebfa28"
   }
  },
  "mech/clearHose-1": {
@@ -2035,7 +2138,9 @@
   }
  },
  "mech/contactor": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 12,
    "materials": 5,
@@ -2045,10 +2150,15 @@
     0.1
    ],
    "triangles": 350
+  },
+  "where": {
+   "uvsmear": "2869ef33"
   }
  },
  "mech/contactor-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 12,
    "materials": 5,
@@ -2058,10 +2168,16 @@
     0.1
    ],
    "triangles": 350
+  },
+  "where": {
+   "uvsmear": "2869ef33"
   }
  },
  "mech/conveyor": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 5,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 27,
    "materials": 12,
@@ -2071,10 +2187,17 @@
     0.2
    ],
    "triangles": 1904
+  },
+  "where": {
+   "uvsmear": "57120759",
+   "uvstretch": "6148c645"
   }
  },
  "mech/crank": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 4,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 4,
@@ -2084,10 +2207,17 @@
     0.41
    ],
    "triangles": 1448
+  },
+  "where": {
+   "uvsmear": "157dd313",
+   "uvstretch": "cf298da3"
   }
  },
  "mech/crank-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 4,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 4,
@@ -2097,10 +2227,17 @@
     0.22
    ],
    "triangles": 1448
+  },
+  "where": {
+   "uvsmear": "23883bc0",
+   "uvstretch": "cf298da3"
   }
  },
  "mech/crank-2": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 5,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 4,
@@ -2110,6 +2247,10 @@
     0.65
    ],
    "triangles": 1448
+  },
+  "where": {
+   "uvsmear": "078118f2",
+   "uvstretch": "cf298da3"
   }
  },
  "mech/crt": {
@@ -2139,7 +2280,9 @@
   }
  },
  "mech/cspring-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 6,
    "materials": 3,
@@ -2149,10 +2292,15 @@
     0.01
    ],
    "triangles": 18360
+  },
+  "where": {
+   "uvsmear": "28699031"
   }
  },
  "mech/dc": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 10,
    "materials": 8,
@@ -2162,10 +2310,15 @@
     0.13
    ],
    "triangles": 308
+  },
+  "where": {
+   "uvsmear": "7780065f"
   }
  },
  "mech/dc-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 10,
    "materials": 8,
@@ -2175,6 +2328,9 @@
     0.13
    ],
    "triangles": 308
+  },
+  "where": {
+   "uvsmear": "7780065f"
   }
  },
  "mech/dirValve": {
@@ -2223,7 +2379,8 @@
  },
  "mech/escapement-1": {
   "counts": {
-   "sliver": 2
+   "sliver": 2,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 19,
@@ -2236,7 +2393,8 @@
    "triangles": 10584
   },
   "where": {
-   "sliver": "6fec5986"
+   "sliver": "6fec5986",
+   "uvsmear": "0cadf804"
   }
  },
  "mech/estop": {
@@ -2253,7 +2411,9 @@
   }
  },
  "mech/flange": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 30,
    "materials": 3,
@@ -2263,10 +2423,15 @@
     0.14
    ],
    "triangles": 4360
+  },
+  "where": {
+   "uvsmear": "5104d286"
   }
  },
  "mech/flange-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 36,
    "materials": 3,
@@ -2276,10 +2441,15 @@
     0.26
    ],
    "triangles": 4536
+  },
+  "where": {
+   "uvsmear": "5104d286"
   }
  },
  "mech/floatGauge": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 4
+  },
   "fingerprint": {
    "drawCalls": 25,
    "materials": 7,
@@ -2289,10 +2459,15 @@
     0.16
    ],
    "triangles": 1880
+  },
+  "where": {
+   "uvsmear": "144e227a"
   }
  },
  "mech/floatGauge-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 4
+  },
   "fingerprint": {
    "drawCalls": 25,
    "materials": 7,
@@ -2302,6 +2477,9 @@
     0.16
    ],
    "triangles": 1880
+  },
+  "where": {
+   "uvsmear": "144e227a"
   }
  },
  "mech/fluidSource": {
@@ -2324,7 +2502,8 @@
  },
  "mech/fluidSource-1": {
   "counts": {
-   "sliver": 4
+   "sliver": 4,
+   "uvsmear": 3
   },
   "fingerprint": {
    "drawCalls": 63,
@@ -2337,11 +2516,15 @@
    "triangles": 32452
   },
   "where": {
-   "sliver": "24d5cda3"
+   "sliver": "24d5cda3",
+   "uvsmear": "213c77b8"
   }
  },
  "mech/flywheel": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 9,
    "materials": 2,
@@ -2351,10 +2534,17 @@
     0.66
    ],
    "triangles": 2240
+  },
+  "where": {
+   "uvsmear": "7e0cbe72",
+   "uvstretch": "7e0cbe72"
   }
  },
  "mech/flywheel-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 9,
    "materials": 2,
@@ -2364,6 +2554,10 @@
     1.57
    ],
    "triangles": 2240
+  },
+  "where": {
+   "uvsmear": "eb73126c",
+   "uvstretch": "ca1dcfe6"
   }
  },
  "mech/gear": {
@@ -2424,7 +2618,9 @@
   }
  },
  "mech/gearPump": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 20,
    "materials": 8,
@@ -2434,10 +2630,15 @@
     0.08
    ],
    "triangles": 10962
+  },
+  "where": {
+   "uvsmear": "39372dc0"
   }
  },
  "mech/gearPump-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 20,
    "materials": 7,
@@ -2447,11 +2648,15 @@
     0.13
    ],
    "triangles": 12882
+  },
+  "where": {
+   "uvsmear": "39372dc0"
   }
  },
  "mech/governor": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 16,
@@ -2464,13 +2669,15 @@
    "triangles": 5720
   },
   "where": {
-   "sliver": "6dd9278c"
+   "sliver": "6dd9278c",
+   "uvsmear": "d8e6867b"
   }
  },
  "mech/governor-1": {
   "counts": {
    "hidden": 1,
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 16,
@@ -2484,7 +2691,8 @@
   },
   "where": {
    "hidden": "53494ee6",
-   "sliver": "6dd9278c"
+   "sliver": "6dd9278c",
+   "uvsmear": "d8e6867b"
   }
  },
  "mech/hose": {
@@ -2524,7 +2732,9 @@
   }
  },
  "mech/hydCylinder": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 24,
    "materials": 7,
@@ -2534,10 +2744,15 @@
     0.08
    ],
    "triangles": 1050
+  },
+  "where": {
+   "uvsmear": "62ecc8cf"
   }
  },
  "mech/hydCylinder-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 23,
    "materials": 6,
@@ -2547,6 +2762,9 @@
     0.11
    ],
    "triangles": 1048
+  },
+  "where": {
+   "uvsmear": "00f82b0e"
   }
  },
  "mech/inductive": {
@@ -2577,7 +2795,8 @@
  },
  "mech/jaw": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 23,
@@ -2590,12 +2809,14 @@
    "triangles": 12376
   },
   "where": {
-   "sliver": "12595caf"
+   "sliver": "12595caf",
+   "uvsmear": "5104d286"
   }
  },
  "mech/jaw-1": {
   "counts": {
-   "sliver": 2
+   "sliver": 2,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 23,
@@ -2608,7 +2829,8 @@
    "triangles": 12376
   },
   "where": {
-   "sliver": "2b71136e"
+   "sliver": "2b71136e",
+   "uvsmear": "5104d286"
   }
  },
  "mech/lamp": {
@@ -2675,7 +2897,8 @@
  },
  "mech/latch": {
   "counts": {
-   "hidden": 1
+   "hidden": 1,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 17,
@@ -2688,11 +2911,15 @@
    "triangles": 7188
   },
   "where": {
-   "hidden": "4245de4a"
+   "hidden": "4245de4a",
+   "uvsmear": "366a5b03"
   }
  },
  "mech/leadscrew": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 9,
    "materials": 3,
@@ -2702,10 +2929,16 @@
     0.06
    ],
    "triangles": 12932
+  },
+  "where": {
+   "uvsmear": "a5c1885a",
+   "uvstretch": "f44dfa03"
   }
  },
  "mech/leadscrew-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3
+  },
   "fingerprint": {
    "drawCalls": 9,
    "materials": 3,
@@ -2715,6 +2948,9 @@
     0.09
    ],
    "triangles": 67076
+  },
+  "where": {
+   "uvsmear": "650bceb9"
   }
  },
  "mech/ledSource": {
@@ -2826,7 +3062,9 @@
   }
  },
  "mech/lever": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 10,
    "materials": 4,
@@ -2836,10 +3074,15 @@
     0.16
    ],
    "triangles": 428
+  },
+  "where": {
+   "uvsmear": "7f611c10"
   }
  },
  "mech/lever-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 10,
    "materials": 4,
@@ -2849,10 +3092,15 @@
     0.16
    ],
    "triangles": 428
+  },
+  "where": {
+   "uvsmear": "6cabc363"
   }
  },
  "mech/lever-2": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 10,
    "materials": 4,
@@ -2862,10 +3110,15 @@
     0.16
    ],
    "triangles": 428
+  },
+  "where": {
+   "uvsmear": "2bb5f025"
   }
  },
  "mech/limit": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 6,
    "materials": 5,
@@ -2875,6 +3128,9 @@
     0.04
    ],
    "triangles": 292
+  },
+  "where": {
+   "uvsmear": "6e143b7f"
   }
  },
  "mech/limit-1": {
@@ -2918,7 +3174,8 @@
  },
  "mech/mirror": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 44,
@@ -2931,12 +3188,14 @@
    "triangles": 7836
   },
   "where": {
-   "sliver": "6f2dc893"
+   "sliver": "6f2dc893",
+   "uvsmear": "d1c453db"
   }
  },
  "mech/mirror-1": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 39,
@@ -2949,12 +3208,14 @@
    "triangles": 7436
   },
   "where": {
-   "sliver": "6f2dc893"
+   "sliver": "6f2dc893",
+   "uvsmear": "d1c453db"
   }
  },
  "mech/mirror-2": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 89,
@@ -2967,12 +3228,14 @@
    "triangles": 8376
   },
   "where": {
-   "sliver": "6f2dc893"
+   "sliver": "6f2dc893",
+   "uvsmear": "d1c453db"
   }
  },
  "mech/mirror-3": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 44,
@@ -2985,11 +3248,14 @@
    "triangles": 7836
   },
   "where": {
-   "sliver": "6f2dc893"
+   "sliver": "6f2dc893",
+   "uvsmear": "d1c453db"
   }
  },
  "mech/monitor": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 9,
    "materials": 6,
@@ -2999,10 +3265,15 @@
     0.46
    ],
    "triangles": 514
+  },
+  "where": {
+   "uvsmear": "bb3b2051"
   }
  },
  "mech/monitor-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 9,
    "materials": 5,
@@ -3012,10 +3283,16 @@
     0.18
    ],
    "triangles": 218
+  },
+  "where": {
+   "uvsmear": "2ae5ede8"
   }
  },
  "mech/motor": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 5,
@@ -3025,10 +3302,17 @@
     0.19
    ],
    "triangles": 1232
+  },
+  "where": {
+   "uvsmear": "52c612b1",
+   "uvstretch": "27937282"
   }
  },
  "mech/motor-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 5,
@@ -3038,10 +3322,17 @@
     0.14
    ],
    "triangles": 1232
+  },
+  "where": {
+   "uvsmear": "27c61483",
+   "uvstretch": "27937282"
   }
  },
  "mech/motor-2": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 5,
@@ -3051,11 +3342,16 @@
     0.28
    ],
    "triangles": 1232
+  },
+  "where": {
+   "uvsmear": "94732407",
+   "uvstretch": "27937282"
   }
  },
  "mech/nozzle": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 30,
@@ -3068,12 +3364,14 @@
    "triangles": 26160
   },
   "where": {
-   "sliver": "115eda26"
+   "sliver": "115eda26",
+   "uvsmear": "0bf42e39"
   }
  },
  "mech/nozzle-1": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 30,
@@ -3086,7 +3384,8 @@
    "triangles": 26160
   },
   "where": {
-   "sliver": "115eda26"
+   "sliver": "115eda26",
+   "uvsmear": "0bf42e39"
   }
  },
  "mech/pair": {
@@ -3178,7 +3477,10 @@
   }
  },
  "mech/pistonPump": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 42,
    "materials": 9,
@@ -3188,10 +3490,16 @@
     0.11
    ],
    "triangles": 3684
+  },
+  "where": {
+   "uvsmear": "286c0704",
+   "uvstretch": "663235df"
   }
  },
  "mech/pistonPump-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 20,
    "materials": 8,
@@ -3201,10 +3509,16 @@
     0.11
    ],
    "triangles": 1372
+  },
+  "where": {
+   "uvsmear": "8b132f99"
   }
  },
  "mech/pistonPump-2": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 64,
    "materials": 9,
@@ -3214,6 +3528,10 @@
     0.11
    ],
    "triangles": 5996
+  },
+  "where": {
+   "uvsmear": "fa11e111",
+   "uvstretch": "663235df"
   }
  },
  "mech/planet": {
@@ -3283,7 +3601,8 @@
  },
  "mech/pressureSensor": {
   "counts": {
-   "sliver": 2
+   "sliver": 2,
+   "uvsmear": 2
   },
   "fingerprint": {
    "drawCalls": 15,
@@ -3296,7 +3615,8 @@
    "triangles": 2472
   },
   "where": {
-   "sliver": "4768e6d2"
+   "sliver": "4768e6d2",
+   "uvsmear": "d3a47420"
   }
  },
  "mech/prism": {
@@ -3336,7 +3656,9 @@
   }
  },
  "mech/pulley": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 6,
    "materials": 1,
@@ -3346,10 +3668,15 @@
     0.22
    ],
    "triangles": 2364
+  },
+  "where": {
+   "uvstretch": "27937282"
   }
  },
  "mech/pulley-1": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 1,
    "materials": 1,
@@ -3359,10 +3686,15 @@
     0.07
    ],
    "triangles": 2304
+  },
+  "where": {
+   "uvstretch": "aa5e97fa"
   }
  },
  "mech/pulley-2": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 6,
    "materials": 1,
@@ -3372,6 +3704,9 @@
     0.53
    ],
    "triangles": 5436
+  },
+  "where": {
+   "uvstretch": "3be09a6f"
   }
  },
  "mech/rackpinion": {
@@ -3484,7 +3819,8 @@
  },
  "mech/reliefValve": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 7,
@@ -3497,12 +3833,14 @@
    "triangles": 672
   },
   "where": {
-   "sliver": "fa4b4a1b"
+   "sliver": "fa4b4a1b",
+   "uvsmear": "0bf42e39"
   }
  },
  "mech/reservoir": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 3
   },
   "fingerprint": {
    "drawCalls": 27,
@@ -3515,12 +3853,14 @@
    "triangles": 1048
   },
   "where": {
-   "sliver": "2c99f128"
+   "sliver": "2c99f128",
+   "uvsmear": "703a9f7e"
   }
  },
  "mech/reservoir-1": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 3
   },
   "fingerprint": {
    "drawCalls": 27,
@@ -3533,12 +3873,14 @@
    "triangles": 1048
   },
   "where": {
-   "sliver": "2c99f128"
+   "sliver": "2c99f128",
+   "uvsmear": "703a9f7e"
   }
  },
  "mech/revCounter": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 6,
@@ -3551,7 +3893,8 @@
    "triangles": 784
   },
   "where": {
-   "sliver": "4d092d31"
+   "sliver": "4d092d31",
+   "uvsmear": "935cda8f"
   }
  },
  "mech/ring": {
@@ -3581,7 +3924,10 @@
   }
  },
  "mech/rolling": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 16,
    "materials": 3,
@@ -3591,10 +3937,16 @@
     0.05
    ],
    "triangles": 4844
+  },
+  "where": {
+   "uvsmear": "cc35c502",
+   "uvstretch": "c46d1eb5"
   }
  },
  "mech/rolling-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 19,
    "materials": 3,
@@ -3604,10 +3956,16 @@
     0.05
    ],
    "triangles": 2348
+  },
+  "where": {
+   "uvsmear": "cc35c502"
   }
  },
  "mech/rolling-2": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 22,
    "materials": 3,
@@ -3617,10 +3975,16 @@
     0.08
    ],
    "triangles": 2516
+  },
+  "where": {
+   "uvsmear": "cf927506",
+   "uvstretch": "c2332a2f"
   }
  },
  "mech/rolling-3": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 20,
    "materials": 2,
@@ -3630,10 +3994,16 @@
     0.05
    ],
    "triangles": 6028
+  },
+  "where": {
+   "uvsmear": "3a92ae9d"
   }
  },
  "mech/rolling-4": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1,
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 28,
    "materials": 2,
@@ -3643,10 +4013,17 @@
     0.03
    ],
    "triangles": 2332
+  },
+  "where": {
+   "uvsmear": "98c46eb7",
+   "uvstretch": "9c7fbd19"
   }
  },
  "mech/rolling-5": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 5,
    "materials": 3,
@@ -3656,6 +4033,10 @@
     0.03
    ],
    "triangles": 716
+  },
+  "where": {
+   "uvsmear": "5104d286",
+   "uvstretch": "68661d9a"
   }
  },
  "mech/rotameter": {
@@ -3711,7 +4092,9 @@
   }
  },
  "mech/shaft": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 4,
    "materials": 2,
@@ -3721,6 +4104,9 @@
     0.03
    ],
    "triangles": 332
+  },
+  "where": {
+   "uvsmear": "93e39737"
   }
  },
  "mech/shaft-1": {
@@ -3776,7 +4162,9 @@
   }
  },
  "mech/standingMirror": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 7,
@@ -3786,10 +4174,15 @@
     0.45
    ],
    "triangles": 1106
+  },
+  "where": {
+   "uvsmear": "143af045"
   }
  },
  "mech/standingMirror-1": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3
+  },
   "fingerprint": {
    "drawCalls": 15,
    "materials": 7,
@@ -3799,6 +4192,9 @@
     0.54
    ],
    "triangles": 1106
+  },
+  "where": {
+   "uvsmear": "143af045"
   }
  },
  "mech/switch": {
@@ -3855,7 +4251,8 @@
  },
  "mech/throttleValve": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 9,
@@ -3868,12 +4265,14 @@
    "triangles": 556
   },
   "where": {
-   "sliver": "4de86f2f"
+   "sliver": "4de86f2f",
+   "uvsmear": "9682940c"
   }
  },
  "mech/throttleValve-1": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 7,
@@ -3886,7 +4285,8 @@
    "triangles": 458
   },
   "where": {
-   "sliver": "4de86f2f"
+   "sliver": "4de86f2f",
+   "uvsmear": "9682940c"
   }
  },
  "mech/timer": {
@@ -3909,7 +4309,9 @@
  },
  "mech/truckWheel": {
   "counts": {
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 17,
@@ -3922,7 +4324,9 @@
    "triangles": 2432
   },
   "where": {
-   "sliver": "11758c80"
+   "sliver": "11758c80",
+   "uvsmear": "62c80f2e",
+   "uvstretch": "131adf17"
   }
  },
  "mech/tspring": {
@@ -3965,7 +4369,9 @@
   }
  },
  "mech/vfd": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 12,
    "materials": 9,
@@ -3975,10 +4381,14 @@
     0.17
    ],
    "triangles": 588
+  },
+  "where": {
+   "uvsmear": "e56c5c7f"
   }
  },
  "mech/vfd-1": {
   "counts": {
+   "uvsmear": 1,
    "zfight": 1
   },
   "fingerprint": {
@@ -3992,11 +4402,14 @@
    "triangles": 588
   },
   "where": {
+   "uvsmear": "97753acb",
    "zfight": "3a755ad4"
   }
  },
  "mech/vfd-2": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 12,
    "materials": 9,
@@ -4006,6 +4419,9 @@
     0.13
    ],
    "triangles": 588
+  },
+  "where": {
+   "uvsmear": "9682940c"
   }
  },
  "mech/wire": {
@@ -4067,7 +4483,9 @@
  },
  "plants/banana": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4080,7 +4498,9 @@
    "triangles": 358
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "a53859c9",
+   "uvstretch": "a53859c9"
   }
  },
  "plants/baobab": {
@@ -4103,7 +4523,9 @@
  },
  "plants/birch": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4116,12 +4538,15 @@
    "triangles": 1394
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3",
+   "uvstretch": "53da78e3"
   }
  },
  "plants/blackthorn": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4134,7 +4559,8 @@
    "triangles": 300
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3"
   }
  },
  "plants/blueberry": {
@@ -4152,7 +4578,8 @@
  },
  "plants/coconut": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4165,12 +4592,14 @@
    "triangles": 1302
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvstretch": "a53859c9"
   }
  },
  "plants/creosote": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4183,12 +4612,14 @@
    "triangles": 432
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3"
   }
  },
  "plants/dwarfbirch": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4201,11 +4632,14 @@
    "triangles": 624
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3"
   }
  },
  "plants/fern": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 1,
    "materials": 1,
@@ -4215,11 +4649,15 @@
     2.29
    ],
    "triangles": 140
+  },
+  "where": {
+   "uvstretch": "a53859c9"
   }
  },
  "plants/hawthorn": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4232,11 +4670,14 @@
    "triangles": 642
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3"
   }
  },
  "plants/hazel": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 2,
    "materials": 2,
@@ -4246,6 +4687,9 @@
     6.72
    ],
    "triangles": 474
+  },
+  "where": {
+   "uvsmear": "53da78e3"
   }
  },
  "plants/heather": {
@@ -4263,7 +4707,9 @@
  },
  "plants/juniper": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4276,7 +4722,9 @@
    "triangles": 204
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3",
+   "uvstretch": "53da78e3"
   }
  },
  "plants/kapok": {
@@ -4299,7 +4747,9 @@
  },
  "plants/larch": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4312,11 +4762,16 @@
    "triangles": 2422
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3",
+   "uvstretch": "53da78e3"
   }
  },
  "plants/mugo": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1,
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 2,
    "materials": 2,
@@ -4326,6 +4781,10 @@
     7.19
    ],
    "triangles": 936
+  },
+  "where": {
+   "uvsmear": "53da78e3",
+   "uvstretch": "53da78e3"
   }
  },
  "plants/oak": {
@@ -4366,7 +4825,8 @@
  },
  "plants/palm": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4379,12 +4839,14 @@
    "triangles": 1536
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvstretch": "a53859c9"
   }
  },
  "plants/pine": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4397,7 +4859,8 @@
    "triangles": 1840
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvstretch": "53da78e3"
   }
  },
  "plants/reed": {
@@ -4459,7 +4922,9 @@
  },
  "plants/spruce": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4472,7 +4937,9 @@
    "triangles": 10144
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3",
+   "uvstretch": "53da78e3"
   }
  },
  "plants/stipa": {
@@ -4490,7 +4957,8 @@
  },
  "plants/thornbush": {
   "counts": {
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -4503,7 +4971,8 @@
    "triangles": 168
   },
   "where": {
-   "seethrough": "53da78e3"
+   "seethrough": "53da78e3",
+   "uvsmear": "53da78e3"
   }
  },
  "plants/treefern": {
@@ -4526,7 +4995,9 @@
  },
  "road/abrams": {
   "counts": {
-   "sliver": 7
+   "sliver": 7,
+   "uvsmear": 7,
+   "uvstretch": 2
   },
   "fingerprint": {
    "drawCalls": 549,
@@ -4539,12 +5010,16 @@
    "triangles": 222064
   },
   "where": {
-   "sliver": "c8bec3aa"
+   "sliver": "c8bec3aa",
+   "uvsmear": "56ec425d",
+   "uvstretch": "f18e004c"
   }
  },
  "road/abrams-searchlight": {
   "counts": {
-   "sliver": 7
+   "sliver": 7,
+   "uvsmear": 9,
+   "uvstretch": 2
   },
   "fingerprint": {
    "drawCalls": 559,
@@ -4557,13 +5032,17 @@
    "triangles": 222684
   },
   "where": {
-   "sliver": "c8bec3aa"
+   "sliver": "c8bec3aa",
+   "uvsmear": "7d117818",
+   "uvstretch": "f18e004c"
   }
  },
  "road/garbage": {
   "counts": {
    "hidden": 2,
-   "sliver": 21
+   "sliver": 21,
+   "uvsmear": 6,
+   "uvstretch": 4
   },
   "fingerprint": {
    "drawCalls": 336,
@@ -4577,13 +5056,17 @@
   },
   "where": {
    "hidden": "a42cf68c",
-   "sliver": "fa814638"
+   "sliver": "fa814638",
+   "uvsmear": "2c377c9f",
+   "uvstretch": "f57ebb4b"
   }
  },
  "road/polonez": {
   "counts": {
    "seethrough": 2,
-   "sliver": 8
+   "sliver": 8,
+   "uvsmear": 1,
+   "uvstretch": 3
   },
   "fingerprint": {
    "drawCalls": 169,
@@ -4597,14 +5080,18 @@
   },
   "where": {
    "seethrough": "e62e233e",
-   "sliver": "53cbb2b8"
+   "sliver": "53cbb2b8",
+   "uvsmear": "e185913d",
+   "uvstretch": "95ba1259"
   }
  },
  "road/urbino18": {
   "counts": {
    "seethrough": 2,
    "sliver": 24,
-   "speck": 3
+   "speck": 3,
+   "uvsmear": 3,
+   "uvstretch": 2
   },
   "fingerprint": {
    "drawCalls": 510,
@@ -4619,7 +5106,9 @@
   "where": {
    "seethrough": "ff52cec8",
    "sliver": "f3201770",
-   "speck": "3debb423"
+   "speck": "3debb423",
+   "uvsmear": "dedc0de2",
+   "uvstretch": "97ac49dc"
   }
  },
  "rocks/agate-amethyst-123": {
@@ -5117,7 +5606,9 @@
   }
  },
  "sea/game/bb": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 21
+  },
   "fingerprint": {
    "drawCalls": 63,
    "materials": 11,
@@ -5127,10 +5618,15 @@
     19.3
    ],
    "triangles": 5326
+  },
+  "where": {
+   "uvsmear": "b5efe93c"
   }
  },
  "sea/game/ca": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 5
+  },
   "fingerprint": {
    "drawCalls": 40,
    "materials": 11,
@@ -5140,10 +5636,15 @@
     14.3
    ],
    "triangles": 3594
+  },
+  "where": {
+   "uvsmear": "5fb8e8e4"
   }
  },
  "sea/game/dd": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 27,
    "materials": 12,
@@ -5153,10 +5654,15 @@
     10.3
    ],
    "triangles": 2362
+  },
+  "where": {
+   "uvsmear": "e895c0ab"
   }
  },
  "sea/game/ss": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 22,
    "materials": 10,
@@ -5166,11 +5672,16 @@
     9.08
    ],
    "triangles": 908
+  },
+  "where": {
+   "uvsmear": "f11678f0"
   }
  },
  "sea/lab/blyskawica": {
   "counts": {
-   "budget": 1
+   "budget": 1,
+   "uvsmear": 13,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 99,
@@ -5183,14 +5694,18 @@
    "triangles": 33575
   },
   "where": {
-   "budget": "811c9dc5"
+   "budget": "811c9dc5",
+   "uvsmear": "bf8a8945",
+   "uvstretch": "5e3e423f"
   }
  },
  "sea/lab/orzel": {
   "counts": {
    "arc": 1,
    "budget": 1,
-   "speck": 2
+   "speck": 2,
+   "uvsmear": 4,
+   "uvstretch": 3
   },
   "fingerprint": {
    "drawCalls": 49,
@@ -5205,7 +5720,9 @@
   "where": {
    "arc": "c45bcbe0",
    "budget": "811c9dc5",
-   "speck": "b63dee09"
+   "speck": "b63dee09",
+   "uvsmear": "3eefeb1b",
+   "uvstretch": "e28c0465"
   }
  },
  "sea/lod/blyskawica/0": {
@@ -5287,7 +5804,9 @@
   }
  },
  "space/base/depot": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 2
+  },
   "fingerprint": {
    "drawCalls": 37,
    "materials": 6,
@@ -5297,10 +5816,15 @@
     16.38
    ],
    "triangles": 1080
+  },
+  "where": {
+   "uvstretch": "5300b2be"
   }
  },
  "space/base/drill": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 37,
    "materials": 7,
@@ -5310,11 +5834,15 @@
     15
    ],
    "triangles": 912
+  },
+  "where": {
+   "uvstretch": "7db085f9"
   }
  },
  "space/base/hab": {
   "counts": {
-   "hidden": 1
+   "hidden": 1,
+   "uvstretch": 2
   },
   "fingerprint": {
    "drawCalls": 31,
@@ -5327,11 +5855,14 @@
    "triangles": 7504
   },
   "where": {
-   "hidden": "6034dc4f"
+   "hidden": "6034dc4f",
+   "uvstretch": "c5601cb6"
   }
  },
  "space/base/pad": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 19,
    "materials": 5,
@@ -5341,10 +5872,15 @@
     24.42
    ],
    "triangles": 720
+  },
+  "where": {
+   "uvstretch": "f806b488"
   }
  },
  "space/base/refinery": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 4
+  },
   "fingerprint": {
    "drawCalls": 29,
    "materials": 7,
@@ -5354,10 +5890,15 @@
     18.04
    ],
    "triangles": 3640
+  },
+  "where": {
+   "uvstretch": "af5a705b"
   }
  },
  "space/base/solar": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 85,
    "materials": 6,
@@ -5367,12 +5908,17 @@
     16.87
    ],
    "triangles": 1152
+  },
+  "where": {
+   "uvstretch": "8f34cc74"
   }
  },
  "space/ship/codewing": {
   "counts": {
    "hidden": 1,
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 70,
@@ -5386,14 +5932,18 @@
   },
   "where": {
    "hidden": "d244438f",
-   "sliver": "db55d6ec"
+   "sliver": "db55d6ec",
+   "uvsmear": "0dba961c",
+   "uvstretch": "a357dd87"
   }
  },
  "space/ship/haven": {
   "counts": {
    "facing": 1,
    "hidden": 1,
-   "seethrough": 1
+   "seethrough": 1,
+   "uvsmear": 3,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 83,
@@ -5408,14 +5958,18 @@
   "where": {
    "facing": "24453201",
    "hidden": "99be5286",
-   "seethrough": "24453201"
+   "seethrough": "24453201",
+   "uvsmear": "4b9d0e99",
+   "uvstretch": "24453201"
   }
  },
  "space/ship/scribe": {
   "counts": {
    "floating": 1,
    "hidden": 2,
-   "sliver": 1
+   "sliver": 1,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 59,
@@ -5430,11 +5984,15 @@
   "where": {
    "floating": "12bbaa5c",
    "hidden": "df3cf470",
-   "sliver": "3ef9724e"
+   "sliver": "3ef9724e",
+   "uvsmear": "3ef9724e",
+   "uvstretch": "3ef9724e"
   }
  },
  "space/ship/swarmer": {
-  "counts": {},
+  "counts": {
+   "uvstretch": 1
+  },
   "fingerprint": {
    "drawCalls": 32,
    "materials": 13,
@@ -5444,6 +6002,9 @@
     3.66
    ],
    "triangles": 8634
+  },
+  "where": {
+   "uvstretch": "1778c17d"
   }
  },
  "space/vehicle/constructor": {
@@ -5466,6 +6027,7 @@
  },
  "space/vehicle/crawler": {
   "counts": {
+   "uvsmear": 2,
    "zfight": 1
   },
   "fingerprint": {
@@ -5479,11 +6041,13 @@
    "triangles": 1092
   },
   "where": {
+   "uvsmear": "efce8b8b",
    "zfight": "efce8b8b"
   }
  },
  "space/vehicle/hauler": {
   "counts": {
+   "uvsmear": 1,
    "zfight": 3
   },
   "fingerprint": {
@@ -5497,6 +6061,7 @@
    "triangles": 2908
   },
   "where": {
+   "uvsmear": "ac24a298",
    "zfight": "56a0e793"
   }
  },
@@ -5523,7 +6088,9 @@
  "space/vessel/amphibian": {
   "counts": {
    "floating": 1,
-   "seethrough": 2
+   "seethrough": 2,
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 82,
@@ -5537,13 +6104,16 @@
   },
   "where": {
    "floating": "1aeb76e2",
-   "seethrough": "89bf0e4e"
+   "seethrough": "89bf0e4e",
+   "uvsmear": "1e87257e",
+   "uvstretch": "6bc2f782"
   }
  },
  "space/vessel/barge": {
   "counts": {
    "hidden": 1,
-   "seethrough": 2
+   "seethrough": 2,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 37,
@@ -5557,12 +6127,14 @@
   },
   "where": {
    "hidden": "55554368",
-   "seethrough": "2d138813"
+   "seethrough": "2d138813",
+   "uvsmear": "e4b9d443"
   }
  },
  "space/vessel/diver": {
   "counts": {
-   "hidden": 1
+   "hidden": 1,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 44,
@@ -5575,13 +6147,16 @@
    "triangles": 6268
   },
   "where": {
-   "hidden": "d7aca565"
+   "hidden": "d7aca565",
+   "uvsmear": "66b1f636"
   }
  },
  "space/vessel/skimmer": {
   "counts": {
    "floating": 1,
-   "seethrough": 2
+   "seethrough": 2,
+   "uvsmear": 1,
+   "uvstretch": 2
   },
   "fingerprint": {
    "drawCalls": 30,
@@ -5595,7 +6170,9 @@
   },
   "where": {
    "floating": "be209396",
-   "seethrough": "7788cb66"
+   "seethrough": "7788cb66",
+   "uvsmear": "a7077039",
+   "uvstretch": "7788cb66"
   }
  },
  "streets/bollards-chain": {
@@ -5690,7 +6267,9 @@
   }
  },
  "streets/footbridge": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 128,
    "materials": 5,
@@ -5700,10 +6279,15 @@
     24.46
    ],
    "triangles": 4164
+  },
+  "where": {
+   "uvsmear": "a4d92515"
   }
  },
  "streets/footbridge-back": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 142,
    "materials": 5,
@@ -5713,10 +6297,15 @@
     25.45
    ],
    "triangles": 4512
+  },
+  "where": {
+   "uvsmear": "a4d92515"
   }
  },
  "streets/footbridge-lift": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 2
+  },
   "fingerprint": {
    "drawCalls": 168,
    "materials": 7,
@@ -5726,6 +6315,9 @@
     24.46
    ],
    "triangles": 4384
+  },
+  "where": {
+   "uvsmear": "a4d92515"
   }
  },
  "streets/lamp-double": {
@@ -5781,7 +6373,9 @@
   }
  },
  "streets/milepost-hm": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 6,
    "materials": 2,
@@ -5791,10 +6385,15 @@
     0.12
    ],
    "triangles": 12
+  },
+  "where": {
+   "uvsmear": "8c3b139f"
   }
  },
  "streets/milepost-km": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 7,
    "materials": 3,
@@ -5804,6 +6403,9 @@
     0.23
    ],
    "triangles": 24
+  },
+  "where": {
+   "uvsmear": "dd602cc6"
   }
  },
  "streets/noise-glass": {
@@ -5911,7 +6513,9 @@
   }
  },
  "streets/rail-u12a": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 1
+  },
   "fingerprint": {
    "drawCalls": 4,
    "materials": 2,
@@ -5921,6 +6525,9 @@
     0.14
    ],
    "triangles": 696
+  },
+  "where": {
+   "uvsmear": "3211f2d7"
   }
  },
  "streets/sign-A-16": {
@@ -6210,7 +6817,9 @@
   }
  },
  "streets/subway": {
-  "counts": {},
+  "counts": {
+   "uvsmear": 3
+  },
   "fingerprint": {
    "drawCalls": 24,
    "materials": 5,
@@ -6220,6 +6829,9 @@
     34.82
    ],
    "triangles": 856
+  },
+  "where": {
+   "uvsmear": "1be7863e"
   }
  },
  "streets/trough": {
@@ -6263,7 +6875,9 @@
  },
  "streets/viaduct": {
   "counts": {
-   "speck": 1
+   "speck": 1,
+   "uvsmear": 3,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 231,
@@ -6276,12 +6890,16 @@
    "triangles": 19780
   },
   "where": {
-   "speck": "dc96c21d"
+   "speck": "dc96c21d",
+   "uvsmear": "820db62f",
+   "uvstretch": "41c3d99c"
   }
  },
  "streets/viaduct-curve": {
   "counts": {
-   "speck": 1
+   "speck": 1,
+   "uvsmear": 3,
+   "uvstretch": 4
   },
   "fingerprint": {
    "drawCalls": 271,
@@ -6294,7 +6912,9 @@
    "triangles": 23214
   },
   "where": {
-   "speck": "dc96c21d"
+   "speck": "dc96c21d",
+   "uvsmear": "e714aa14",
+   "uvstretch": "4cf1a947"
   }
  },
  "test/bench": {
@@ -6313,6 +6933,8 @@
    "seethrough": 3,
    "sliver": 1,
    "speck": 1,
+   "uvsmear": 1,
+   "uvstretch": 1,
    "waterline": 1,
    "zfight": 1
   },
@@ -6341,6 +6963,8 @@
    "seethrough": "0c878499",
    "sliver": "e01d4da3",
    "speck": "aa7c944f",
+   "uvsmear": "6fa833ea",
+   "uvstretch": "4c21e77c",
    "waterline": "a836a47d",
    "zfight": "27e0daba"
   }
@@ -6387,7 +7011,9 @@
  },
  "train/loco": {
   "counts": {
-   "sliver": 8
+   "sliver": 8,
+   "uvsmear": 18,
+   "uvstretch": 14
   },
   "fingerprint": {
    "drawCalls": 227,
@@ -6400,12 +7026,16 @@
    "triangles": 52780
   },
   "where": {
-   "sliver": "3b9097c4"
+   "sliver": "3b9097c4",
+   "uvsmear": "9f30c753",
+   "uvstretch": "6833b171"
   }
  },
  "train/steelVan": {
   "counts": {
-   "sliver": 7
+   "sliver": 7,
+   "uvsmear": 16,
+   "uvstretch": 7
   },
   "fingerprint": {
    "drawCalls": 202,
@@ -6418,12 +7048,16 @@
    "triangles": 59276
   },
   "where": {
-   "sliver": "6fbeec3d"
+   "sliver": "6fbeec3d",
+   "uvsmear": "19748509",
+   "uvstretch": "de350586"
   }
  },
  "train/woodVan": {
   "counts": {
-   "sliver": 5
+   "sliver": 5,
+   "uvsmear": 21,
+   "uvstretch": 5
   },
   "fingerprint": {
    "drawCalls": 213,
@@ -6436,12 +7070,15 @@
    "triangles": 44632
   },
   "where": {
-   "sliver": "eb417db5"
+   "sliver": "eb417db5",
+   "uvsmear": "e27ccb11",
+   "uvstretch": "dda7c5ef"
   }
  },
  "tram/swing": {
   "counts": {
-   "sliver": 22
+   "sliver": 22,
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 685,
@@ -6454,7 +7091,8 @@
    "triangles": 108410
   },
   "where": {
-   "sliver": "2a6e8c8e"
+   "sliver": "2a6e8c8e",
+   "uvsmear": "f05f5147"
   }
  },
  "weapons/beryl": {

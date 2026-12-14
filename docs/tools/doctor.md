@@ -66,9 +66,27 @@ wskazywał jedną część.
 | `budget` | ostrzeżenie | model przekracza budżet gry (`opts.budget`) |
 | `pierce` | ostrzeżenie | zderzacz przechodzi na wylot przez cienki zderzacz — np. zsyp przez ściankę kosza: to, co się zsuwa, staje na ściance (`opts.colliders`) |
 | `clash` | ostrzeżenie | w złożeniu (`opts.components` — osobne modele sceny) część jednego modelu wchodzi w zamkniętą bryłę innego głębiej niż `opts.clashDepth` (domyślnie 0,3 mm) — np. łeb śruby w podporze, część przez obudowę; szczegóły niżej |
+| `uvstretch` | ostrzeżenie | tekstura na części zbiega się albo rozciąga (biegun, ściśnięty środek, zagłębienie, wybrzuszenie); tylko w porównaniu z resztą części; szczegóły niżej |
 | `hidden` | info | część w całości wewnątrz innej (nieprzezroczystej — przez przezroczystą ją widać) |
 | `speck` | info | część za mała, by ją zobaczyć |
 | `sliver` | info | trójkąty-igły, które źle się cieniują |
+| `uvsmear` | info | tekstura całej części równo rozciągnięta w jedną stronę ×4 i więcej (UV 0…1 na długiej ścianie, cienkim walcu, torusie — nie w metrach) |
+
+`uvstretch` (właściciel, 2026-12-14 — tekstura zbiegała się przy tworzeniu kamieni): dla każdego trójkąta odwzorowanie
+powierzchni (w metrach, w płaszczyźnie trójkąta) na teksturę (UV) i jego dwie wartości osobliwe σ1 ≥ σ2. Gęstość
+tekstury √(σ1σ2) porównana z medianą jej **wyspy UV** (ważoną polem; wyspa — trójkąty połączone wspólnymi krawędziami
+(oba końce w tym samym miejscu i z tym samym UV), czyli jedna ciągła powierzchnia z teksturą: kula, toczona bryła, siatka biegunowa;
+ściana prostopadłościanu albo denko walca to osobne wyspy, mapowane osobno — wyspy poniżej 8 trójkątów są pomijane): ponad ×3 gęściej — tekstura **ściśnięta** (zbiega się:
+biegun kuli, środek siatki biegunowej, zagłębienie), ponad ×3 rzadziej — **rozciągnięta** (wybrzuszenie, UV zerowe na
+kawałku), rozmazanie σ1/σ2 ponad 4 razy większe niż mediana wyspy — **rozmazana** w jedną stronę tutaj. Zgłoszenie,
+gdy złe trójkąty zajmują co najmniej 0,5 % powierzchni części (i są co najmniej trzy); opis podaje udział każdego
+rodzaju, najgorszy współczynnik i miejsce najgorszego trójkąta. Rozmazanie równe na całej części (mediana σ1/σ2 ponad
+4 — UV 0…1 na długiej ścianie albo cienkim walcu) to osobny wynik `uvsmear` (info): skala w jednej osi, nie miejscowy
+błąd. Tylko części z teksturą czytaną przez UV (pierwszy `…Map` materiału, kanał `texture.channel`) i nie mniejsze niż
+1 % modelu; UV bez pola (tekstura trójpłaszczyznowa, atrybut-zaślepka) — pominięte. Test tylko wykrywa — naprawa po przeglądzie
+wyników (UV w metrach, tekstura z trzech stron w shaderze albo poprawka generatora rodziny). Zamierzone (np. atlas
+napisów) — `userData.doctorOk = 'uvstretch'`. Na stanowisku testowym: krążek z UV z kąta i promienia (znaleziony)
+i krążek z UV rzutowanym z góry (bez uwag); pasek 2 m × 10 cm z UV 0…1 (`uvsmear`).
 
 Części bez nazwy opisuje rodzaj bryły, wymiary i kolor (np. `box 0.45×0.07×0.65 #ffffff`), bez numeru — kopie jednej
 części mają jedną nazwę, więc ich wyniki łączą się w jeden „×n” (dotyczy też lustrzanych kopii w `facing` i `seethrough`).
@@ -145,6 +163,8 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
 
 ## Zmiany
 
+- **2026-12-14 (v1.16.0)** — testy `uvstretch` (tekstura ściśnięta, rozciągnięta albo rozmazana na części powierzchni)
+  i `uvsmear` (cała część rozciągnięta w jedną stronę).
 - **2026-12-14 (v1.15.0)** — przecięty agat (`rocks/agate-…`, 18 modeli, czysto), `userData.doctorSkip`, `find` bez
   rekurencji w `floating` (z Tornado.io).
 - **2026-11-30 (v1.14.0)** — `zfight` pomija pary części bez zapisu głębi, `hidden` — przezroczyste bryły (szkło; stanowisko

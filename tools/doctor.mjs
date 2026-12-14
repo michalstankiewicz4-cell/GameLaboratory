@@ -19,7 +19,7 @@ import { ROOT, serve, launch, sleep } from './shared/headless.mjs';
 
 const GOLDEN = join(ROOT, 'tools', 'doctor.golden.json');
 const OUT = join(ROOT, 'tools', 'out'); mkdirSync(OUT, { recursive: true });
-const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'dangling', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'hidden', 'speck', 'sliver'];
+const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'dangling', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'uvstretch', 'hidden', 'speck', 'sliver', 'uvsmear'];
 const argv = process.argv.slice(2), flag = (k) => argv.includes(k);
 const sev = (s) => s[0].toUpperCase();
 

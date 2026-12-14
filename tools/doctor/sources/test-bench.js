@@ -51,6 +51,23 @@ export function testBench() {
   put('knob on the glass', new THREE.SphereGeometry(0.1, 12, 8), red, -1.2, 2.55, 2);
   put('light beam', new THREE.CylinderGeometry(0.01, 0.01, 1.5, 8), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: 0.5, depthWrite: false }), -1.2, 2.75, 3.2);
   put('lamp on the beam', new THREE.BoxGeometry(0.2, 0.2, 0.2), grey, -1.2, 3.6, 3.2);
+  // uvstretch: two textured discs on the deck — UVs from angle and radius (u = 8θ / 2π: even at the rim, v = r): the
+  // texture converges into the centre (found); UVs projected from above (v = z, u = x): even (not found)
+  const tex = new THREE.DataTexture(new Uint8Array([200, 160, 120, 255]), 1, 1); tex.needsUpdate = true;
+  const disc = (polar) => {
+    const NA = 24, NR = 10, R = 0.4, P = [], U = [], I = [];
+    for (let r = 0; r <= NR; r++) for (let a = 0; a <= NA; a++) {
+      const t = (a / NA) * Math.PI * 2, rr = (r / NR) * R; P.push(Math.cos(t) * rr, 0, -Math.sin(t) * rr);
+      U.push(...(polar ? [8 * a / NA, r / NR] : [0.5 + Math.cos(t) * rr / (2 * R), 0.5 - Math.sin(t) * rr / (2 * R)]));
+    }
+    for (let r = 0; r < NR; r++) for (let a = 0; a < NA; a++) { const i = r * (NA + 1) + a, j = i + NA + 1; I.push(i, j, i + 1, i + 1, j, j + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+    return g;
+  };
+  put('disc with a polar texture', disc(true), new THREE.MeshStandardMaterial({ map: tex }), -1.4, 2.005, -1.5);
+  put('disc with a projected texture', disc(false), new THREE.MeshStandardMaterial({ map: tex }), 1.4, 2.005, -1.5);
+  // uvsmear: a long strip with UVs 0…1 (a texture 2 m by 10 cm) — stretched ×20 one way, evenly (found)
+  put('strip with a 0…1 texture', new THREE.PlaneGeometry(2, 0.1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex }), 0, 2.005, 9.2);
   const mount = new THREE.Group(); mount.name = 'gun mount'; mount.userData.part = true; mount.position.set(0, 2, -9); root.add(mount);
   put('mount base', new THREE.CylinderGeometry(0.6, 0.6, 0.4, 16), grey, 0, 0.2, 0, mount);
   const gun = new THREE.Group(); gun.position.set(0, 0.6, 0); mount.add(gun);

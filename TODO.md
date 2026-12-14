@@ -252,6 +252,10 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
      `describe()` w `js/scene/api.js`; właściciel prosi najpierw o wyjaśnienie.
   3. `AGENTS.md` (zasady pracy czytane przez inne modele AI — Codex, Cursor, Gemini, GPT przy przeglądach — obok
      `CLAUDE.md`) i `llms.txt` na stronie (opis silnika dla modeli AI).
+- [ ] **Tekstura zbiegająca się i rozciągnięta — naprawa (właściciel, 2026-12-14: najpierw wykrywanie — zrobione,
+  doktor 1.16.0, `uvstretch` i `uvsmear`):** do wyboru po przeglądzie wyników — UV przeliczone w złych miejscach (w metrach
+  albo rzutem), tekstura z trzech stron w shaderze na złych miejscach, albo poprawka generatora rodziny (np. `LatheGeometry`
+  z v wzdłuż długości profilu). Wyniki: `uvstretch` 122 w 65 modelach, `uvsmear` 335 w 134.
 - [ ] **Laboratorium miasta — tekstura wraca na kartę po zwolnieniu (0.172.1, kontrola jakości `leak/gpu`, wyjątek
   w `tools/quality/allow.json`):** po każdej przebudowie budynku około jednej tekstury kafelka (albo muru MatKit)
   wysyła na kartę jeszcze raz przebieg cieni three.js (`WebGLShadowMap`, materiał głębi przy rysowaniu dachu), choć
