@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.2 — 2026-12-14 (pierwszy wpis bloga, bez kafelka bloga)
+
+- **Blog 0.1.2**: opublikowany pierwszy wpis — „Agaty, hipochondryczny doktor i tekstura, która wracała zza grobu” (`blog/2026-12-14-agaty-doktor-i-wycieki.html`); jest w spisie wpisów, w RSS (`blog/feed.xml`) i w `sitemap.xml`.
+- Strona startowa: bez kafelka bloga w Narzędziach — blog otwiera okrągła ikonka obok Pomocy i menu Pomoc.
+
 ## Program 0.174.1 — 2026-12-14 (blog bez konsoli)
 
 - **Blog 0.1.1**: bez przycisku i okna konsoli (strony bloga nie ładują `ui/shell/console.js`).

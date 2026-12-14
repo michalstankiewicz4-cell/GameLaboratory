@@ -1,8 +1,8 @@
 # Blog — dziennik GameLaboratory
 
 `blog/index.html` (spis) i `blog/<wpis>.html` (wpisy) — strony generowane z markdownu przez `tools/blog/build.mjs`
-(właściciel, 2026-12-14: blog w naszym repozytorium, w naszym stylu). Kafelek w Narzędziach (kategoria „Wiki i blog”),
-pozycja w menu Pomoc (między Wiki a Dokumentacją), na stronie startowej okrągła ikonka przed „?”.
+(właściciel, 2026-12-14: blog w naszym repozytorium, w naszym stylu). Wpis w katalogu (Narzędzia, kategoria „Wiki i blog”) bez kafelka na stronie startowej
+(właściciel, 2026-12-14), pozycja w menu Pomoc (między Wiki a Dokumentacją), na stronie startowej okrągła ikonka przed „?”.
 
 ## Pliki
 

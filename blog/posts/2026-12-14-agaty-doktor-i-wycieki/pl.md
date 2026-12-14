@@ -4,7 +4,6 @@ date: 2026-12-14
 summary: Przecięte kamienie przeprowadziły się z Tornado.io, doktor modeli nauczył się szukać rozciągniętych tekstur (i na początku znalazł ich 832), a laboratorium miasta przestało gubić pamięć karty graficznej. Do tego trochę o tym, jak pracujemy we trzech.
 cover: okladka.jpg
 tags: [laboratoria, doktor modeli, współpraca, wydajność]
-draft: true
 ---
 
 Na okładce: geoda agatowa z Brazylii z bliska — prawdziwy zrzut z laboratorium minerałów, jak wszystkie obrazki w tym wpisie.
