@@ -68,6 +68,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Wnętrza (pokój z kafelkami: glazura, panele świetlne, woda z odbiciem; podziemne laboratorium akceleratora: sala z monitorami CRT, tunel z linią wiązki, korytarz w skale) | `labs/interiors.html`, `js/models/interiors/` | [labs/interiors.md](labs/interiors.md) |
 | | Rośliny | `labs/plants.html` | [labs/plants.md](labs/plants.md) |
 | | Skały | `labs/rocks.html` | [labs/rocks.md](labs/rocks.md) |
+| | Minerały | `labs/minerals.html` | [labs/minerals.md](labs/minerals.md) |
 | | Przedmioty (złomowisko) | `labs/items.html`, `js/models/junkyard/` | [labs/items.md](labs/items.md), [models/junkyard.md](models/junkyard.md) |
 | Maszyny i mechanika | Mechanika (MechKit, ControlKit, ClockKit, FluidKit, OptiKit: zębatki, łańcuchy, pasy, sprzęgła, łożyska, zamiana ruchu, silnik, sterowanie, zegar, czujniki, płyny, optyka; napęd, fizyka, obwód) | `labs/mechanics.html`, `js/models/mech/` | [labs/mechanics.md](labs/mechanics.md), [models/mech.md](models/mech.md) |
 | Życie i postacie | Życie, edytor stworów *(grupa życia)* | `labs/life.html`, `labs/creator.html` | [labs/life.md](labs/life.md) |

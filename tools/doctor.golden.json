@@ -4622,6 +4622,240 @@
    "speck": "3debb423"
   }
  },
+ "rocks/agate-amethyst-123": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.05
+   ],
+   "triangles": 273000
+  }
+ },
+ "rocks/agate-amethyst-7": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.05
+   ],
+   "triangles": 272948
+  }
+ },
+ "rocks/agate-amethyst-7-d0.6": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.05
+   ],
+   "triangles": 109065
+  }
+ },
+ "rocks/agate-botswana-123": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 211082
+  }
+ },
+ "rocks/agate-botswana-7": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 211082
+  }
+ },
+ "rocks/agate-botswana-7-d0.6": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 75858
+  }
+ },
+ "rocks/agate-brazil-123": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 290291
+  }
+ },
+ "rocks/agate-brazil-7": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 290653
+  }
+ },
+ "rocks/agate-brazil-7-d0.6": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 114125
+  }
+ },
+ "rocks/agate-superior-123": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 211082
+  }
+ },
+ "rocks/agate-superior-7": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 211082
+  }
+ },
+ "rocks/agate-superior-7-d0.6": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 75858
+  }
+ },
+ "rocks/agate-tigereye-123": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 211082
+  }
+ },
+ "rocks/agate-tigereye-7": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 211082
+  }
+ },
+ "rocks/agate-tigereye-7-d0.6": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 75858
+  }
+ },
+ "rocks/agate-uruguay-123": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 290931
+  }
+ },
+ "rocks/agate-uruguay-7": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 290229
+  }
+ },
+ "rocks/agate-uruguay-7-d0.6": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.08,
+    0.04
+   ],
+   "triangles": 109688
+  }
+ },
  "rocks/basalt-block": {
   "counts": {},
   "fingerprint": {

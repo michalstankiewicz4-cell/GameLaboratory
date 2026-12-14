@@ -3,6 +3,8 @@
 `labs/rocks.html` (`js/labs/rocks/rocks.js`). Rocks built from code at real scale (RockKit,
 `js/models/rocks/rockkit.js`) on a patch of ground under the SkyKit sky: one rock, or a boulder field with scree.
 Settings are kept in the browser (`gameLab.rocks.v1`).
+The Geology group (the switch on the bar): rocks · minerals — cut and polished agates in a photo studio are in the
+minerals lab ([minerals.md](minerals.md)).
 
 ## Kinds (`ROCK_KINDS`)
 

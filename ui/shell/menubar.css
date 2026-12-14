@@ -30,7 +30,7 @@
   border-radius: 6px; background: none; color: var(--text); font: inherit; font-weight: 400; text-align: left; text-decoration: none; cursor: pointer; }
 #labMenu .lmItem:hover { background: var(--field); color: var(--head); }
 /* labs that belong together (catalog "group"): each group glows in its colour — the vehicles the accent, space plum, terrain,
-   sound, effects, life, SDF characters their tokens */
+   sound, effects, life, SDF characters, geology their tokens */
 #labMenu .lmItem.lmGlow { --glow: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 16px color-mix(in srgb, var(--glow) 35%, transparent); }
 #labMenu .lmItem.lmGlow[data-group="space"] { --glow: var(--plum); }
 #labMenu .lmItem.lmGlow[data-group="terrain"] { --glow: var(--terrain); }
@@ -38,6 +38,7 @@
 #labMenu .lmItem.lmGlow[data-group="effects"] { --glow: var(--cat-effects); }
 #labMenu .lmItem.lmGlow[data-group="life"] { --glow: var(--cat-life); }
 #labMenu .lmItem.lmGlow[data-group="sdf"] { --glow: var(--sdf); }
+#labMenu .lmItem.lmGlow[data-group="geology"] { --glow: var(--geology); }
 #labMenu .lmItem.lmGrpOn { background: var(--field); color: var(--head); }
 #labMenu .lmItem.lmGrpOn .lmChk:empty::before { content: "●"; color: var(--glow); }
 #labMenu .lmItem .lmChk { width: 12px; color: var(--accent); }

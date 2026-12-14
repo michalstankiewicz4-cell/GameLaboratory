@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.173.0 — 2026-12-14 (laboratorium minerałów: przecięte kamienie z Tornado.io, grupa Geologia)
+
+- **Laboratorium minerałów 0.1.0** (`labs/minerals.html`, `js/labs/minerals/`, opis `docs/labs/minerals.md`) — z Tornado.io
+  (laboratorium skał i minerałów 0.3.1): przecięty i wypolerowany agat AgateKit (`js/models/rocks/agate.js`) na
+  aksamitnej podstawce w studiu fotograficznym — sześć odmian (Botswana, geoda z Brazylii, Jezioro Górne, agat
+  onyksowy z Urugwaju, geoda ametystowa, tygrysie oko z pasem światła), jedna połówka albo obie, inny kamień, wielkość,
+  szczegóły, światło (studio, okno, reflektor), doktor modeli z okna Opis, `MineralsApi` (zły argument — błąd z opisem).
+  Dopasowanie: liczby z ziarnem z `js/core/rng.js` (te same), kamera orbitalna laboratoriów, światło w oknie
+  standardowym, tekstury pasm własne kamienia i pełne `dispose()`, tło studia zwalniane przy zmianie światła.
+- **Grupa Geologia** (skały · minerały, barwa `--geology`): przełącznik grupy na pasku obu laboratoriów, wspólna
+  poświata w menu i na stronie startowej. **Laboratorium skał 1.4.0** — przełącznik grupy.
+- **Doktor modeli 1.15.0**: agaty (`rocks/agate-…`, 18 modeli, czysto), `userData.doctorSkip` (siatka z kształtem
+  z shadera), `find` w `floating` bez rekurencji (z Tornado.io).
+
 ## Program 0.172.1 — 2026-12-13 (trzy nowe sprawdzenia jakości, wycieki pamięci karty graficznej)
 
 Trzy reguły kontroli jakości z rodzin błędów, które wracały w przeglądach GPT, i poprawki tego, co znalazły.

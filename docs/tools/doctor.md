@@ -28,7 +28,7 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/junkyard.js` | złomowisko JunkKit (`js/models/junkyard/`): przedmioty, maszyny, otoczenie i przeładowarka, LOD 0, ustawienia z `info.doctor` modelu; zderzacze maszyn i otoczenia do testu `pierce` |
 | `tools/doctor/sources/city.js` | budynki miasta z CityKit (wszystkie rodzaje i budynki Warszawy z mapy, wersja bliska; jedna płaszczyzna do 1 cm) |
 | `tools/doctor/sources/plants.js` | rośliny z PlantKit: każdy gatunek (ziarno 1) jako kora i liście |
-| `tools/doctor/sources/rocks.js` | skały z RockKit: każdy rodzaj w każdym kształcie (ziarno 1) jako jedna siatka |
+| `tools/doctor/sources/rocks.js` | skały z RockKit: każdy rodzaj w każdym kształcie (ziarno 1) jako jedna siatka; przecięty agat AgateKit (`rocks/agate-…`, laboratorium minerałów): każda odmiana, dwa kamienie, szczegóły 1 i 0,6; planeEps 0,2 mm |
 | `tools/doctor/sources/streets.js` | ulice StreetKit: przekroje, skrzyżowania, sygnalizatory, latarnie, znaki, słupki, barierki, ekrany, pikietaż, parkingi, wiadukty, tunele, rampa, kładki, przejście podziemne |
 | `tools/doctor/sources/mech.js` | przedmioty laboratorium mechaniki (MechKit, ControlKit, ClockKit, FluidKit, OptiKit i reszta `js/models/mech/`): ustawienia domyślne i warianty skrajne (`MECH_VARIANTS`); planeEps 0,2 mm |
 | `tools/doctor/sources/chem.js` | laboratorium chemiczne (ChemKit `js/models/chem/`): każde naczynie z `GLASS` z zamknięciem jak na półce, palnik, statyw i uchwyty, przyrządy, łuczywko, stół; planeEps 0,2 mm |
@@ -82,6 +82,11 @@ Opcje źródła (`opts` z `build()`), oprócz opisanych przy testach:
 
 Części powielane (`InstancedMesh` — słupki, pręty, stopnie) same nie są badane, ale w `floating` łączą to, czego
 dotykają (wcześniej rury barierek „wisiały w powietrzu”, bo słupki były dla testu niewidoczne).
+
+`userData.doctorSkip = true` na siatce: doktor jej nie bada i nie bierze jej kopii (InstancedMesh) jako łączników
+w `floating` — dla siatek, których kształt powstaje w shaderze (np. włosy: jedna wstęga, nasady w atrybutach, macierze
+kopii jednakowe). `floating` łączy części w zbiory pętlą ze skracaniem ścieżki (bez rekurencji: tysiące kopii o tym
+samym pudełku przepełniały stos). Obie zmiany z Tornado.io (laboratorium skał i minerałów).
 
 `dangling` — punkty wzdłuż osi pręta (21): punkt jest trzymany, gdy powierzchnia innej części (także przezroczystej —
 rama stoi na szybie) albo grunt (`ground`) jest bliżej niż promień pręta plus tolerancja, albo punkt leży wewnątrz innej
@@ -140,6 +145,8 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
 
 ## Zmiany
 
+- **2026-12-14 (v1.15.0)** — przecięty agat (`rocks/agate-…`, 18 modeli, czysto), `userData.doctorSkip`, `find` bez
+  rekurencji w `floating` (z Tornado.io).
 - **2026-11-30 (v1.14.0)** — `zfight` pomija pary części bez zapisu głębi, `hidden` — przezroczyste bryły (szkło; stanowisko
   `test/glass`). Po przeglądzie ChemKit: fałszywe były wszystkie zgłoszenia nakładania szkła (13 naczyń, termometr, kranik)
   i schowania w szkle; prawdziwe — odwrócone ścianki szkła, łapy statywu, kranik, szpatułka, rura palnika, łuczywko

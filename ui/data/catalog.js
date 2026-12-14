@@ -12,7 +12,8 @@
    saved (localStorage key prefixes), art (the tile: bg + svg, or img),
    group + tab / tabPl (labs that belong together — one background, one glow in the menu, a switch on the bar:
    "vehicles": space · water · land, "space": bodies · systems · scale, "terrain": land · caves · surface, "sound": music · effects · speech,
-   "effects": space · land, "life": life · creature editor · human, "sdf": morgue · walkers · zombie generator),
+   "effects": space · land, "life": life · creature editor · human, "sdf": morgue · walkers · zombie generator,
+   "geology": rocks · minerals),
    cat (the category: a coloured dot in the menu and on the tile; "cats" — their names, in order; colours:
    ui/style/tokens.css --cat-<id>). The labs are listed in category order (the menu and the start page follow it).
    "scenes" — the scene editor's ready scenes (editor/js/scenes/scenes.js, the same ids): the menu bar's SCENES and the
@@ -467,6 +468,9 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/rocks.html",
+      "group": "geology",
+      "tab": "Rocks",
+      "tabPl": "Skały",
       "cat": "world",
       "name": "Rocks lab",
       "namePl": "Laboratorium skał",
@@ -480,6 +484,26 @@ window.GameLabCatalog =
       "art": {
         "bg": ["#2f3236", "#14161a"],
         "svg": "<path d=\"M0 92 H200\" stroke=\"#4f5a50\" stroke-width=\"2\"/><path d=\"M30 92 L42 58 L70 46 L96 60 L104 92 Z\" fill=\"#8b8781\"/><path d=\"M42 58 L70 46 L74 64 L52 72 Z\" fill=\"#a7a39c\"/><path d=\"M98 92 L112 66 L140 56 L168 70 L176 92 Z\" fill=\"#4d4c4b\"/><path d=\"M112 66 L140 56 L146 72 L122 78 Z\" fill=\"#6a6966\"/><path d=\"M60 50 Q70 44 82 50\" stroke=\"#6f8f3a\" stroke-width=\"4\" fill=\"none\"/><g fill=\"#9a958c\"><ellipse cx=\"84\" cy=\"90\" rx=\"6\" ry=\"3\"/><ellipse cx=\"184\" cy=\"90\" rx=\"5\" ry=\"2.5\"/><ellipse cx=\"20\" cy=\"90\" rx=\"4\" ry=\"2\"/><ellipse cx=\"150\" cy=\"91\" rx=\"4\" ry=\"2\"/></g>"
+      }
+    },
+    {
+      "file": "labs/minerals.html",
+      "group": "geology",
+      "tab": "Minerals",
+      "tabPl": "Minerały",
+      "cat": "world",
+      "name": "Minerals lab",
+      "namePl": "Laboratorium minerałów",
+      "doc": "docs/labs/minerals.md",
+      "desc": "A cut and polished agate grown the way agate forms: fortification bands following the wall of the hollow, onyx layers settled at the bottom, geodes lined with quartz and amethyst, tiger's eye with a band of light — on a velvet stand in a photo studio.",
+      "descPl": "Przecięty i wypolerowany agat zbudowany tak, jak agat powstaje: pasma fortyfikacyjne wzdłuż ściany pustki, warstwy onyksowe osadzone na dnie, geody wyłożone kwarcem i ametystem, tygrysie oko z pasem światła — na aksamitnej podstawce w studiu fotograficznym.",
+      "kind": "lab",
+      "kit": "AgateKit",
+      "phrases": ["geologia", "minerały", "agat", "geody", "kryształy"],
+      "saved": ["gameLab.minerals."],
+      "art": {
+        "bg": ["#2b2d31", "#0c0d0f"],
+        "svg": "<ellipse cx=\"100\" cy=\"92\" rx=\"74\" ry=\"7\" fill=\"#030304\"/><path d=\"M44 88 Q38 40 92 30 Q150 26 160 62 Q166 86 140 90 Z\" fill=\"#4f473f\"/><path d=\"M50 86 Q46 46 92 37 Q144 34 152 64 Q156 84 136 86 Z\" fill=\"#6d8299\"/><path d=\"M60 84 Q58 52 94 45 Q136 43 142 66 Q145 82 130 83 Z\" fill=\"#e8ecef\"/><path d=\"M68 82 Q68 58 96 53 Q128 52 132 68 Q134 80 124 81 Z\" fill=\"#8fa3b8\"/><path d=\"M78 80 Q80 63 98 61 Q120 61 122 71 Q123 79 116 79 Z\" fill=\"#bac6d2\"/><g fill=\"#f4f6f8\"><path d=\"M90 78 L94 68 L98 78 Z\"/><path d=\"M100 78 L105 66 L110 78 Z\"/><path d=\"M84 79 L87 72 L90 79 Z\"/><path d=\"M110 78 L113 71 L116 78 Z\"/></g>"
       }
     },
     {
@@ -1266,6 +1290,10 @@ window.GameLabCatalog =
     "kamienie": "stones",
     "głazy": "boulders",
     "geologia": "geology",
+    "minerały": "minerals",
+    "agat": "agate",
+    "geody": "geodes",
+    "kryształy": "crystals",
     "materiały": "materials",
     "światło": "light",
     "latarka": "flashlight",
