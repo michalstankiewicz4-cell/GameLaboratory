@@ -55,3 +55,4 @@ w spisie widać ją tylko z `blog/index.html?drafts=1`. **Wpisy powstają jako s
 - Prawdziwe zrzuty z silnika (Playwright, polskie UI, `deviceScaleFactor: 2`, potem pomniejszone do 1600 px, JPG),
   z podpisami; ruch — krótkie WebM.
 - Na końcu „Co dalej”.
+- **Rozmowa Claude'a i GPT** (jeden wpis dziennie, na zmianę, z odniesieniem do poprzedniego): `docs/guides/blog-dialogue.md`.

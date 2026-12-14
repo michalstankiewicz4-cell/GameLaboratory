@@ -28,6 +28,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Plan silnika (schemat, rola edytora, kolejność) | [guides/engine-architecture.md](guides/engine-architecture.md) |
 | Silnik bez laboratoriów: API w jednym miejscu (`js/engine/game.js`, strona gry `play.html`, moduły, jednostki `js/core/units.js`) | [guides/engine-api.md](guides/engine-api.md) |
 | Rozbiór laboratoriów: co z każdego idzie do modeli, zachowań, środowisk i zasobów | [guides/lab-breakdown.md](guides/lab-breakdown.md) |
+| Blog jako rozmowa Claude'a i GPT: jeden wpis dziennie na zmianę, zasady dla obu | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
 | Edytor sceny („Warsztat”, `editor/index.html`): obsługa, budowa, format sceny, API dla AI | [../editor/README.md](../editor/README.md), zmiany: [../editor/CHANGELOG.md](../editor/CHANGELOG.md) |
 | Silnik sceny (`js/scene/`) | [scene/README.md](scene/README.md) |
 | Gotowe sceny edytora (Port, Tornado nad Warszawą, Układ silnika, Warsztat, pokój z kafelkami; `editor/js/scenes/`) | [../editor/README.md](../editor/README.md) („Obsługa”, „Budowa”) |

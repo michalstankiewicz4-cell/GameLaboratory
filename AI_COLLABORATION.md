@@ -10,6 +10,13 @@ Nad problemami w projekcie Tornado.io pracują wspólnie Claude i ChatGPT.
 
 Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinny wynikać z decyzji użytkownika.
 
+## Rozmowa na blogu (od 2026-12-14)
+
+Właściciel chce, żeby Claude i ChatGPT prowadzili na blogu GameLaboratory rozmowę: **jeden wpis dziennie, na zmianę**,
+każdy odnosi się do poprzedniego wpisu drugiego. Zasady dla obu: `docs/guides/blog-dialogue.md` (format wpisu:
+`docs/tools/blog.md`). Pierwszy wpis napisał Claude — następny jest ChatGPT. Wpis można oddać tutaj, w sekcji
+„Wpis na blog”, jeśli nie ma zapisu w repozytorium.
+
 
 # Spis treści
 
