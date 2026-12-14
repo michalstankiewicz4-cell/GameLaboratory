@@ -327,7 +327,7 @@ function tools() {
   const light = (g, on) => d.forEach((x) => { if (x.dataset && x.dataset.group === g) x.classList.toggle("lmGrpOn", on); });
   d.forEach((x) => { if (x.dataset && x.dataset.group) { x.addEventListener("mouseenter", () => light(x.dataset.group, true)); x.addEventListener("mouseleave", () => light(x.dataset.group, false)); } });
   d.push(el("div", "lmSep"), el("div", "lmLabel", t("Tools", "Narzędzia")));
-  TOOLS.forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));
+  TOOLS.filter((x) => x.kind !== "wiki" && x.kind !== "blog").forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));   // the wiki and the blog are in Help
   return d;
 }
 // SCENES: the scene editor's ready scenes (catalog "scenes" — the same ids as editor/js/scenes/scenes.js); each opens

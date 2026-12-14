@@ -1,7 +1,7 @@
 # Wiki GameLaboratory
 
-`wiki/index.html` (`wiki/wiki.js`, styl `ui/pages/wiki.css`) — kafelek na stronie startowej (kategoria Wiki) i link
-w menu Pomoc. Wszystko, z czego zbudowany jest silnik: modele, materiały, powierzchnie ciała, filtry kamery, pogoda
+`wiki/index.html` (`wiki/wiki.js`, styl `ui/pages/wiki.css`) — link w menu Pomoc (bez kafelka
+na stronie startowej i bez pozycji w menu Narzędzia — właściciel, 2026-12-14). Wszystko, z czego zbudowany jest silnik: modele, materiały, powierzchnie ciała, filtry kamery, pogoda
 i pory dnia, wygląd wody, biomy, efekty, zachowania, dźwięki, kity, laboratoria, narzędzia, sceny i technologie —
 każdy wpis z miniaturą (zrzut z silnika), opisem po angielsku i po polsku, danymi, laboratorium, w którym go
 znajdziesz (przycisk „Otwórz w laboratorium”), i powiązaniami w obie strony (Powiązane, Odnośniki tutaj; laboratorium
