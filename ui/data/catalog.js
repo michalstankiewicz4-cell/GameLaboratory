@@ -71,8 +71,8 @@ window.GameLabCatalog =
       "namePl": "Narzędzia"
     },
     "wiki": {
-      "name": "Wiki",
-      "namePl": "Wiki"
+      "name": "Wiki and blog",
+      "namePl": "Wiki i blog"
     }
   },
   "scenes": [
@@ -1123,10 +1123,38 @@ window.GameLabCatalog =
         "bg": ["#2a2414", "#14110a"],
         "svg": "<g fill=\"none\" stroke=\"#f2c94c\" stroke-width=\"3\" stroke-linejoin=\"round\"><path d=\"M50 22 h45 v62 h-45 z\"/><path d=\"M105 22 h45 v62 h-45 z\"/><path d=\"M95 26 q5 -6 10 0\"/></g><g stroke=\"#f2c94c\" stroke-width=\"2\" opacity=\".7\"><path d=\"M57 36 h31 M57 46 h31 M57 56 h24 M112 36 h31 M112 46 h31 M112 56 h20\"/></g><rect x=\"112\" y=\"62\" width=\"30\" height=\"16\" rx=\"2\" fill=\"#f2c94c\" opacity=\".45\"/><rect x=\"57\" y=\"62\" width=\"30\" height=\"16\" rx=\"2\" fill=\"#f2c94c\" opacity=\".3\"/>"
       }
+    },
+    {
+      "file": "blog/index.html",
+      "cat": "wiki",
+      "name": "Blog",
+      "namePl": "Blog",
+      "doc": "docs/tools/blog.md",
+      "desc": "The GameLaboratory journal: how the engine is made — new labs, models and tools, the bugs found on the way, the collaboration of the owner, Claude and GPT, with real screenshots from the engine.",
+      "descPl": "Dziennik GameLaboratory: jak powstaje silnik — nowe laboratoria, modele i narzędzia, błędy znalezione po drodze, współpraca właściciela, Claude'a i GPT, z prawdziwymi zrzutami z silnika.",
+      "kind": "blog",
+      "kit": "Blog",
+      "phrases": [
+        "blog",
+        "dziennik",
+        "wpisy",
+        "współpraca"
+      ],
+      "art": {
+        "bg": [
+          "#2a1d16",
+          "#120d0a"
+        ],
+        "svg": "<g fill=\"none\" stroke=\"#f47d50\" stroke-width=\"3\" stroke-linejoin=\"round\"><rect x=\"58\" y=\"18\" width=\"84\" height=\"66\" rx=\"6\"/></g><rect x=\"66\" y=\"26\" width=\"68\" height=\"22\" rx=\"3\" fill=\"#f47d50\" opacity=\".45\"/><g stroke=\"#f47d50\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\".8\"><path d=\"M66 56 h68 M66 64 h60 M66 72 h44\"/></g><path d=\"M146 70 l14 -14 l6 6 l-14 14 l-8 2 z\" fill=\"#f2c94c\" opacity=\".9\"/>"
+      }
     }
   ],
   "phraseEn": {
     "wiki": "wiki",
+    "blog": "blog",
+    "dziennik": "journal",
+    "wpisy": "posts",
+    "współpraca": "collaboration",
     "technologie": "technologies",
     "spis": "index",
     "encyklopedia": "encyclopedia",

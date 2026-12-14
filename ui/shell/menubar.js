@@ -21,7 +21,7 @@ const APP_VERSION = V.app;
 const MENU_H = 32;
 const ROOT = (document.currentScript && document.currentScript.src || "").replace(/ui\/shell\/menubar\.js.*$/, "");
 const PARTS = location.pathname.split("/"), HERE = PARTS.pop() || "index.html", DIR = PARTS.pop() || "";
-const PAGE = (DIR === "labs" || DIR === "tools" || DIR === "editor" || DIR === "wiki" ? DIR + "/" : "") + HERE;   // e.g. "labs/vehicles-space.html", "editor/index.html", "wiki/index.html"
+const PAGE = (DIR === "labs" || DIR === "tools" || DIR === "editor" || DIR === "wiki" || DIR === "blog" ? DIR + "/" : "") + HERE;   // e.g. "labs/vehicles-space.html", "editor/index.html", "wiki/index.html"
 const START = PAGE === "index.html";
 const REPO = "https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/main/";
 const DOCS = "https://github.com/michalstankiewicz4-cell/GameLaboratory/tree/main/docs";   // HELP → Documentation
@@ -99,8 +99,8 @@ try {
   }
 } catch (e) { /* storage blocked */ }
 const all = LABS.concat(TOOLS);
-const isTool = DIR === "tools", isWiki = DIR === "wiki";   // wiki: bez słowa „laboratorium”
-const me = all.find((x) => x.file === PAGE) || null;
+const isTool = DIR === "tools", isWiki = DIR === "wiki" || DIR === "blog";   // wiki i blog: bez słowa „laboratorium”
+const me = all.find((x) => x.file === PAGE) || (DIR === "blog" ? all.find((x) => x.file === "blog/index.html") : null) || null;   // wpis bloga — jak spis
 
 // styles: ui/shell/menubar.css and ui/shell/console.css come with the page (ui/ui.css; the start page links them), so the
 // bar is drawn at once with everything else — a sheet added from here arrived late and the bar showed after the page's bars.
@@ -347,8 +347,9 @@ function thanks4p() {
 function help() {
   return [
     // a narrow screen (a phone upright): the versions, not on the bar there, at the top of Help
-    el("div", "lmLabel lmVerNarrow", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? "wiki" : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")),
+    el("div", "lmLabel lmVerNarrow", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? DIR : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")),
     link(t("Wiki", "Wiki"), ROOT + "wiki/index.html", { on: PAGE === "wiki/index.html" }),   // wiki projektu (wiki/index.html)
+    link(t("Blog", "Blog"), ROOT + "blog/index.html", { on: DIR === "blog" }),   // dziennik projektu (blog/, tools/blog/build.mjs)
     link(t("Documentation", "Dokumentacja"), DOCS, { blank: true }),
     link(t("What's new", "Co nowego"), REPO + "CHANGELOG.md", { blank: true }),
     link(t("Repository (GitHub)", "Repozytorium (GitHub)"), "https://github.com/michalstankiewicz4-cell/GameLaboratory", { blank: true }),
@@ -391,7 +392,7 @@ const where = el("div", "lmWhere");
 where.append(el("span", null, isWiki ? "" : isTool ? t("Tool · ", "Narzędzie · ") : t("Lab · ", "Laboratorium · ")), el("b", null, me ? me.name : t("Start screen", "Strona startowa")));
 if (me) bar.appendChild(where);
 // the labs' version, linked to what changed
-const ver = el("a", "lmVer", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? "wiki" : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")); ver.href = REPO + "CHANGELOG.md"; ver.target = "_blank"; ver.rel = "noopener";
+const ver = el("a", "lmVer", "v" + APP_VERSION + (me && V.labs[me.file] ? " · " + (isWiki ? DIR : isTool ? t("tool", "narzędzie") : t("lab", "lab.")) + " v" + V.labs[me.file] : "")); ver.href = REPO + "CHANGELOG.md"; ver.target = "_blank"; ver.rel = "noopener";
 ver.title = t("Program version · this page's version — what's new", "Wersja programu · wersja tej strony — co nowego");
 bar.appendChild(ver);
 // the right end of the bar, on every page (as on the start page, in this order): Help, the look, the language — round
@@ -427,6 +428,12 @@ themeIcon();
   iconBtn(help.querySelector("button"), ICO("M9 16.2A7.2 7.2 0 1 0 9 1.8a7.2 7.2 0 0 0 0 14.4ZM6.9 6.9a2.2 2.2 0 1 1 3 2c-.6.3-.9.8-.9 1.4v.4M9 13v.1"), t("Help", "Pomoc"));
   help.classList.add("lmHelp");
   bar.append(help, themeBtn, lang);   // in this order: Help, day / night / automatic, the language
+  // the start page: the blog first, before Help (właściciel, 2026-12-14)
+  if (START) {
+    const blog = el("a", "lmBlog"); blog.href = ROOT + "blog/index.html";
+    iconBtn(blog, ICO("M3.5 2.5h8l3 3v10h-11ZM11.5 2.5v3h3M6 8h6M6 10.5h6M6 13h3.5"), t("Blog — the GameLaboratory journal", "Blog — dziennik GameLaboratory"));
+    bar.insertBefore(blog, help);
+  }
 }
 // the start page has no bars (ui/pages/start.css): the menu bar is only these icons at the top right (the logo, Tools,
 // Scenes and the version are on the page itself; OPTIONS and the console in the labs)

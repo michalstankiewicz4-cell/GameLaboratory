@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.0 — 2026-12-14 (blog — dziennik GameLaboratory)
+
+- **Blog 0.1.0** (`blog/`, opis `docs/tools/blog.md`): wpisy w markdownie (`blog/posts/<wpis>/pl.md`, opcjonalnie `en.md`)
+  → statyczne strony z `tools/blog/build.mjs` (spis, wpisy, RSS `blog/feed.xml`; `--check` w GitHub Actions). Wygląd
+  w tokenach programu (dzień i noc, telefon): wyróżniony najnowszy wpis i siatka kart z filtrem tagów; wpis z leadem,
+  okładką, spisem treści z boku, paskiem przeczytania, zdjęciami szerszymi niż tekst, rzędami zdjęć, filmami WebM,
+  ramkami, cytatami i kartami laboratoriów z katalogu (`::lab`). Szkice (`draft: true`) — z `noindex`, poza spisem, RSS
+  i mapą strony (podgląd: `blog/index.html?drafts=1`).
+- Pierwszy wpis jako szkic: „Agaty, hipochondryczny doktor i tekstura, która wracała zza grobu” (prawdziwe zrzuty
+  z laboratorium minerałów).
+- Blog w katalogu (Narzędzia, kategoria „Wiki i blog”), w menu Pomoc między Wiki a Dokumentacją, na stronie startowej
+  okrągła ikonka przed „?”; mapa strony z wpisami (`tools/sitemap.mjs`); pasek: link wyglądający jak przycisk (`a.btn`).
+
 ## Program 0.173.3 — 2026-12-14 (laboratorium miasta bez wycieku tekstur)
 
 - **Laboratorium miasta 1.3.22**: po każdej przebudowie budynku około jednej tekstury wracało na kartę graficzną —

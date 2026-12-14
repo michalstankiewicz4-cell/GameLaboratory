@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // sitemap.xml z katalogu (ui/data/catalog.js): strona startowa (po angielsku i po polsku) i każda strona laboratorium
-// i narzędzia, poza oznaczonymi noindex we własnym <head>.
+// i narzędzia oraz każdy wpis bloga, poza oznaczonymi noindex we własnym <head>.
 //   node tools/sitemap.mjs           # zapisuje sitemap.xml
 //   node tools/sitemap.mjs --check   # kod 1, gdy sitemap.xml jest nieaktualny
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,6 +26,12 @@ function build() {
     const head = readFileSync(join(ROOT, c.file), 'utf8').split('</head>')[0];
     if (head.includes('name="robots" content="noindex')) continue;
     out.push(`  <url><loc>${SITE}${c.file}</loc></url>`);
+  }
+  // wpisy bloga (blog/<wpis>.html — tools/blog/build.mjs); szkice mają noindex
+  const blog = join(ROOT, 'blog');
+  if (existsSync(blog)) for (const f of readdirSync(blog).filter((x) => x.endsWith('.html') && x !== 'index.html').sort()) {
+    const head = readFileSync(join(blog, f), 'utf8').split('</head>')[0];
+    if (!head.includes('name="robots" content="noindex')) out.push(`  <url><loc>${SITE}blog/${f}</loc></url>`);
   }
   out.push('</urlset>');
   return out.join('\n') + '\n';

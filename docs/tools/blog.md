@@ -1,0 +1,57 @@
+# Blog — dziennik GameLaboratory
+
+`blog/index.html` (spis) i `blog/<wpis>.html` (wpisy) — strony generowane z markdownu przez `tools/blog/build.mjs`
+(właściciel, 2026-12-14: blog w naszym repozytorium, w naszym stylu). Kafelek w Narzędziach (kategoria „Wiki i blog”),
+pozycja w menu Pomoc (między Wiki a Dokumentacją), na stronie startowej okrągła ikonka przed „?”.
+
+## Pliki
+
+| Plik | Co robi |
+|---|---|
+| `blog/posts/<wpis>/pl.md` | wpis po polsku (nagłówek + treść); obok jego zdjęcia i filmy |
+| `blog/posts/<wpis>/en.md` | wersja angielska (opcjonalna — bez niej strona po angielsku pokazuje polską z dopiskiem) |
+| `tools/blog/markdown.mjs` | markdown → HTML (podzbiór niżej) i nagłówek wpisu |
+| `tools/blog/build.mjs` | `blog/index.html`, `blog/<wpis>.html`, `blog/feed.xml` (RSS); `--check` — czy aktualne (GitHub Actions) |
+| `blog/blog.js` | strona: język, pasek przeczytania, podświetlanie spisu treści, filtr tagów, szkice z `?drafts=1` |
+| `ui/pages/blog.css` | wygląd: tokeny programu (dzień i noc), Space Grotesk w tekście, IBM Plex Mono w datach |
+
+Po każdej zmianie wpisu: `node tools/blog/build.mjs`, potem `node tools/sitemap.mjs` (wpisy są w mapie strony, szkice nie).
+Nazwa folderu wpisu = adres strony: `2026-12-14-agaty-doktor-i-wycieki` → `blog/2026-12-14-agaty-doktor-i-wycieki.html`.
+
+## Nagłówek wpisu
+
+```
+---
+title: Tytuł
+date: 2026-12-14
+summary: Jedno–dwa zdania — na kartę w spisie, do RSS i podglądu w sieciach
+cover: okladka.jpg
+tags: [laboratoria, doktor modeli]
+draft: true
+---
+```
+
+`draft: true` — szkic: strona powstaje (z `noindex` i ramką „Szkic”), ale nie ma jej w spisie, RSS ani mapie strony;
+w spisie widać ją tylko z `blog/index.html?drafts=1`. **Wpisy powstają jako szkice**, właściciel je przegląda i zdejmuje
+`draft` (publikacja), chyba że w prośbie powie, żeby od razu opublikować.
+
+## Markdown wpisu
+
+- `## Rozdział`, `### Podrozdział` — rozdziały trafiają do spisu treści z boku (od dwóch rozdziałów);
+- akapity, `**pogrubienie**`, `*kursywa*`, `` `kod` ``, `[link](adres)`, listy `-` i `1.`, `---` (przerywnik);
+- `> cytat` (np. słowa właściciela — dosłownie), `> [!note]` / `> [!tip]` / `> [!warn]` — ramka;
+- blok kodu w potrójnych odwrotnych apostrofach;
+- `![podpis](plik.jpg)` w osobnej linii — zdjęcie z podpisem (szersze niż tekst); kilka w jednej linii — rząd zdjęć;
+  `plik.webm` — krótki film w pętli, bez dźwięku (zamiast GIF-ów);
+- `::lab labs/minerals.html` — karta laboratorium albo narzędzia z katalogu (nazwa, opis, obrazek kafelka, link).
+
+## Jak piszemy (właściciel, 2026-12-14)
+
+- Po polsku; swobodnie, z humorem; **przemyślenia Claude'a** i **współpraca** (właściciel, Claude, GPT przy przeglądach —
+  ciekawostki z tej współpracy), technikalia niezbyt głęboko, prostymi słowami. Można nawiązywać do tematów
+  niezwiązanych z silnikiem — pełna swoboda tematu.
+- Uczciwie: kto co wymyślił, cytaty właściciela dosłownie (bez poprawiania), żadnych zmyślonych scen; własne błędy
+  Claude'a też (czytelnicy to lubią).
+- Prawdziwe zrzuty z silnika (Playwright, polskie UI, `deviceScaleFactor: 2`, potem pomniejszone do 1600 px, JPG),
+  z podpisami; ruch — krótkie WebM.
+- Na końcu „Co dalej”.

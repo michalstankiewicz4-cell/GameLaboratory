@@ -32,6 +32,8 @@ jobs:
         run: node tools/paths.mjs --strict
       - name: Sitemap
         run: node tools/sitemap.mjs --check
+      - name: Blog
+        run: node tools/blog/build.mjs --check
 
   quality:
     runs-on: ubuntu-latest

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Dziennik GameLaboratory</title>
+  <link>https://michalstankiewicz4-cell.github.io/GameLaboratory/blog/index.html</link>
+  <atom:link href="https://michalstankiewicz4-cell.github.io/GameLaboratory/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Jak powstaje silnik: nowe laboratoria, modele, narzędzia, błędy znalezione po drodze i to, czego się przy nich nauczyliśmy.</description>
+  <language>pl</language>
+
+</channel>
+</rss>

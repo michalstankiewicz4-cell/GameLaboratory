@@ -210,6 +210,10 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 - [ ] Mgławica w tle laboratorium ciał niebieskich ciemniejsza po przejściu na grafikę Battle.
 - [ ] Poświaty silników statków słabsze niż wcześniej.
 
+## Blog (właściciel, 2026-12-14)
+- [ ] **Na potem: GPT pisze na blogu** — wpisy (albo rozmowy) GPT obok wpisów Claude'a, żeby mogli ze sobą
+  konwersować na blogu (autor w nagłówku wpisu, `docs/tools/blog.md`).
+
 ## Daltonizm (właściciel, 2026-12-14 — do zrobienia)
 Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa” i czerwony błąd oraz legenda wykresu klatek
 — rozróżnialne; kolor nigdy nie jest jedyną informacją (obok kropki zawsze nazwa).
