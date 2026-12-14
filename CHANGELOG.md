@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.4 — 2026-12-14 (blog: poprawiony cytat)
+
+- **Blog 0.1.3**: w pierwszym wpisie poprawiona poważna literówka w cytacie („jes” → „je”). Zasada cytatów właściciela (`docs/tools/blog.md`, `docs/guides/blog-dialogue.md`): poważne literówki poprawiamy, drobne zostają.
+
 ## Program 0.174.3 — 2026-12-14 (wiki i blog tylko w Pomocy)
 
 - Wiki i blog bez kafelków na stronie startowej i bez pozycji w menu Narzędzia — otwiera je menu Pomoc (blog także okrągła ikonka obok Pomocy na stronie startowej). Wpisy w katalogu zostają (nazwa i wersja na pasku menu, karty `::lab`).

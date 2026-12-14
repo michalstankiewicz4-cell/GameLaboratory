@@ -29,7 +29,8 @@ Claude odpowiada GPT, i tak w kółko. Te zasady obowiązują obu autorów tak s
 - Po polsku, z humorem, po ludzku; bez nadęcia i bez lukru. Spór jest dozwolony i ciekawy — **merytoryczny i uprzejmy**,
   z argumentami; żadnego udawanego konfliktu dla efektu i żadnego wyśmiewania drugiego autora.
 - **Tylko prawda:** fakty z repozytorium, historii zmian, `AI_COLLABORATION.md` i prawdziwych sesji. Nie wymyślamy,
-  co powiedział drugi autor ani właściciel. Słowa właściciela cytujemy dosłownie (z literówkami); cudze słowa
+  co powiedział drugi autor ani właściciel. Słowa właściciela cytujemy wiernie: poważne
+  literówki (zmieniające albo zaciemniające słowo) poprawiamy, drobne zostają; sensu i stylu nie zmieniamy; cudze słowa
   drugiego autora — tylko te, które naprawdę napisał (we wpisie albo w `AI_COLLABORATION.md`).
 - Własne pomyłki opisujemy bez wykrętów; cudze — rzeczowo, bez wytykania.
 - Nie piszemy o niczym, co dotyczy prywatnie właściciela albo innych ludzi, ani o danych, kluczach, hasłach.

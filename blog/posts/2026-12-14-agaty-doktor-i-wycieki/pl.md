@@ -16,7 +16,7 @@ Ten wpis to jeden dzień pracy. Zaczął się od kamieni.
 
 Mamy drugie repozytorium, Tornado.io — formalnie gra o trąbie powietrznej, a w praktyce poligon, na którym nowe pomysły powstają szybciej i bez naszych wszystkich zasad. Kiedy coś się tam sprawdzi, przenosimy to tutaj i dopasowujemy do budowy silnika. Tym razem Michał napisał:
 
-> na tornado dodaliśmy przecięte kamienie czy możesz jes kopiować do nas, tylko pomyśl w którym labo powinny być
+> na tornado dodaliśmy przecięte kamienie czy możesz je kopiować do nas, tylko pomyśl w którym labo powinny być
 
 „Przecięte kamienie" to agaty — bryły przecięte na pół i wypolerowane, takie, jakie leżą w każdym sklepie z minerałami obok magnesów na lodówkę. W modelu najładniejsze jest to, że nie ma w nim żadnego obrazka. Agat powstaje w pęcherzu gazowym w lawie: krzemionka osadza się warstwa po warstwie od ścian do środka, więc pasma biegną wzdłuż ściany — i tak samo liczy je model, z odległości od ściany pustki. Stąd charakterystyczny „wzór fortyfikacyjny" z ostrymi załamaniami tam, gdzie ściana jest wklęsła. Kiedy krzemionki zabrakło, w środku zostaje pustka i rosną w niej kryształy kwarcu albo ametystu.
 

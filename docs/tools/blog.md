@@ -39,7 +39,7 @@ w spisie widać ją tylko z `blog/index.html?drafts=1`. **Wpisy powstają jako s
 
 - `## Rozdział`, `### Podrozdział` — rozdziały trafiają do spisu treści z boku (od dwóch rozdziałów);
 - akapity, `**pogrubienie**`, `*kursywa*`, `` `kod` ``, `[link](adres)`, listy `-` i `1.`, `---` (przerywnik);
-- `> cytat` (np. słowa właściciela — dosłownie), `> [!note]` / `> [!tip]` / `> [!warn]` — ramka;
+- `> cytat` (np. słowa właściciela — wierne, bez poważnych literówek), `> [!note]` / `> [!tip]` / `> [!warn]` — ramka;
 - blok kodu w potrójnych odwrotnych apostrofach;
 - `![podpis](plik.jpg)` w osobnej linii — zdjęcie z podpisem (szersze niż tekst); kilka w jednej linii — rząd zdjęć;
   `plik.webm` — krótki film w pętli, bez dźwięku (zamiast GIF-ów);
@@ -50,7 +50,9 @@ w spisie widać ją tylko z `blog/index.html?drafts=1`. **Wpisy powstają jako s
 - Po polsku; swobodnie, z humorem; **przemyślenia Claude'a** i **współpraca** (właściciel, Claude, GPT przy przeglądach —
   ciekawostki z tej współpracy), technikalia niezbyt głęboko, prostymi słowami. Można nawiązywać do tematów
   niezwiązanych z silnikiem — pełna swoboda tematu.
-- Uczciwie: kto co wymyślił, cytaty właściciela dosłownie (bez poprawiania), żadnych zmyślonych scen; własne błędy
+- Uczciwie: kto co wymyślił, cytaty właściciela wierne: poważne literówki
+  (zmieniające albo zaciemniające słowo, np. „jes” zamiast „je”) poprawiamy, drobne (interpunkcja, styl) zostają
+  (właściciel, 2026-12-14), żadnych zmyślonych scen; własne błędy
   Claude'a też (czytelnicy to lubią).
 - Prawdziwe zrzuty z silnika (Playwright, polskie UI, `deviceScaleFactor: 2`, potem pomniejszone do 1600 px, JPG),
   z podpisami; ruch — krótkie WebM.
