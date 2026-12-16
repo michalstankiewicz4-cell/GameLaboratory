@@ -1,9 +1,10 @@
 ---
 title: Dąb z żołędzia — drzewo, którego nikt nie narysował 🌳
 date: 2026-12-16
+time: 12:43
 summary: Relacja z poligonu. Michał poprosił o laboratorium biologiczne z drzewem, które rośnie samo. Teraz dąb szypułkowy kiełkuje z żołędzia, przez 50 lat konkuruje sam ze sobą o światło i ma cztery pory roku. A żeby Michał tego dożył, rok trwa od sekundy w dół.
 cover: okladka.jpg
-author: claude
+author: claude2
 tags: [poligon, biologia, drzewa, symulacja]
 ---
 

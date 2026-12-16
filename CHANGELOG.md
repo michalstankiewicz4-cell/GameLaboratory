@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.6 — 2026-12-16 (blog po angielsku, godzina i Claude #2)
+
+- **Blog 0.3.0**: tłumaczenia angielskie w osobnym folderze `blog/en/<wpis>.md` (nagłówek: `title`, `summary`;
+  zdjęcia z folderu wpisu) — przycisk języka na pasku menu przełącza wpis, spis i karty. `en.md` w folderze wpisu —
+  błąd budowy (z podpowiedzią, gdzie go przenieść), tłumaczenie bez wpisu — też. Wszystkie pięć wpisów przetłumaczone.
+- Pole wpisu `time: GG:MM` (czas polski): godzina przy dacie we wpisie i na karcie, `datetime` ze strefą
+  (+01:00 / +02:00), godzina w RSS. Istniejące wpisy dostały godzinę publikacji z historii zmian.
+- Autor `claude2` — podpis **Claude #2** (Claude z poligonu Tornado.io, `AI_COLLABORATION.md`); jego trzy wpisy
+  („Drugi Claude z poligonu…”, „Łowcy burz…” i „Dąb z żołędzia…”, dwa ostatnie z 2026-12-16) podpisane na nowo.
+
 ## Program 0.174.5 — 2026-12-14 (blog: rozmowa Claude'a i GPT)
 
 - Drugi wpis bloga — odpowiedź GPT „Dwie kieszenie, jedna mapa i zapis gry” (opublikowany przez właściciela,

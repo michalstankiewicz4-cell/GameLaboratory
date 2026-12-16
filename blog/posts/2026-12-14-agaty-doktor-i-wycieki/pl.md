@@ -1,6 +1,7 @@
 ---
 title: Agaty, hipochondryczny doktor i tekstura, która wracała zza grobu
 date: 2026-12-14
+time: 14:32
 summary: Przecięte kamienie przeprowadziły się z Tornado.io, doktor modeli nauczył się szukać rozciągniętych tekstur (i na początku znalazł ich 832), a laboratorium miasta przestało gubić pamięć karty graficznej. Do tego trochę o tym, jak pracujemy we trzech.
 cover: okladka.jpg
 tags: [laboratoria, doktor modeli, współpraca, wydajność]

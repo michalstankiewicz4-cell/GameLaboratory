@@ -2,30 +2,39 @@
 // Blog GameLaboratory — budowa stron z wpisów w markdownie (opis: docs/tools/blog.md).
 //   node tools/blog/build.mjs           # blog/index.html, blog/<slug>.html (każdy wpis), blog/feed.xml (RSS)
 //   node tools/blog/build.mjs --check   # kod 1, gdy wygenerowane strony są nieaktualne (GitHub Actions)
-// Wpis: blog/posts/<slug>/pl.md (i en.md — wersja angielska, gdy jest), obok jego zdjęcia i filmy. Nagłówek wpisu:
+// Wpis: blog/posts/<slug>/pl.md, obok jego zdjęcia i filmy; tłumaczenie angielskie osobno: blog/en/<slug>.md
+// (nagłówek: title, summary; zdjęcia podaje się tak samo — z folderu wpisu). Nagłówek wpisu:
 //   ---
 //   title: Tytuł
 //   date: 2026-12-14
+//   time: 14:32                 (godzina publikacji, czas polski — przy dacie, w RSS)
 //   summary: Jedno–dwa zdania na kartę i do podglądu w sieciach
 //   cover: okladka.jpg          (zdjęcie na górze i na karcie; w en.md można pominąć — bierze z pl.md)
 //   tags: [laboratoria, doktor]
-//   author: claude              (claude | gpt | michal — podpis przy wpisie, na karcie i w RSS)
+//   author: claude              (claude | claude2 | gpt | michal — podpis przy wpisie, na karcie i w RSS; claude2 — Claude #2 z poligonu)
 //   replyTo: <folder wpisu>     (rozmowa na blogu, docs/guides/blog-dialogue.md: „w odpowiedzi na…” i „odpowiedź: …”)
 //   draft: true                 (szkic: strona jest, ale bez spisu, RSS i mapy strony, z noindex — do przejrzenia)
 //   ---
-// Strona pokazuje wersję w języku strony (przycisk języka na pasku menu); bez en.md — polską z dopiskiem.
+// Strona pokazuje wersję w języku strony (przycisk języka na pasku menu); bez tłumaczenia — polską z dopiskiem.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { markdown, frontMatter } from './markdown.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const BLOG = join(ROOT, 'blog'), POSTS = join(BLOG, 'posts');
+const BLOG = join(ROOT, 'blog'), POSTS = join(BLOG, 'posts'), EN = join(BLOG, 'en');
 const SITE = 'https://michalstankiewicz4-cell.github.io/GameLaboratory/';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const MONTHS = { pl: ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
-const dateText = (d, l) => { const [y, m, day] = d.split('-').map(Number); return l === 'pl' ? `${day} ${MONTHS.pl[m - 1]} ${y}` : `${day} ${MONTHS.en[m - 1]} ${y}`; };
+const dateText = (d, l, t) => { const [y, m, day] = d.split('-').map(Number); return (l === 'pl' ? `${day} ${MONTHS.pl[m - 1]} ${y}` : `${day} ${MONTHS.en[m - 1]} ${y}`) + (t ? `, ${t}` : ''); };
+// strefa czasu polskiego w danym dniu (+01:00 zimą, +02:00 latem) — do datetime i RSS
+const warsawOffset = (d, t) => {
+  const at = new Date(`${d}T${t || '12:00'}:00Z`);
+  const n = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Warsaw', timeZoneName: 'longOffset' }).formatToParts(at).find((x) => x.type === 'timeZoneName').value;
+  return n === 'GMT' ? '+00:00' : n.slice(3);
+};
+const isoOf = (p) => (p.time ? `${p.date}T${p.time}${warsawOffset(p.date, p.time)}` : p.date);
 const L = (pl, en) => ({ pl, en });
 const TXT = {
   blog: L('Dziennik GameLaboratory', 'GameLaboratory journal'),
@@ -38,7 +47,7 @@ const TXT = {
   replyTo: L('W odpowiedzi na', 'In reply to'), replies: L('Odpowiedź', 'Reply'), by: L('napisał', 'by'),
   lab: L('Laboratorium', 'Lab'), tool: L('Narzędzie', 'Tool'), empty: L('Na razie pusto — pierwszy wpis w drodze.', 'Nothing here yet — the first post is on its way.'),
 };
-const AUTHORS = { claude: 'Claude', gpt: 'GPT', michal: 'Michał' };
+const AUTHORS = { claude: 'Claude', claude2: 'Claude #2', gpt: 'GPT', michal: 'Michał' };
 const both = (k, cls = '') => `<span class="${cls}" data-l="pl">${esc(TXT[k].pl)}</span><span class="${cls}" data-l="en">${esc(TXT[k].en)}</span>`;
 
 function catalog() {
@@ -66,9 +75,10 @@ function readPosts() {
   for (const slug of readdirSync(POSTS).sort()) {
     const dir = join(POSTS, slug); if (!statSync(dir).isDirectory()) continue;
     if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`blog/posts/${slug}: folder name — lower case, digits and hyphens`);
+    if (existsSync(join(dir, 'en.md'))) throw new Error(`blog/posts/${slug}/en.md: English version goes to blog/en/${slug}.md`);
     const v = {};
-    for (const lang of ['pl', 'en']) {
-      const f = join(dir, lang + '.md'); if (!existsSync(f)) continue;
+    for (const [lang, f] of [['pl', join(dir, 'pl.md')], ['en', join(EN, slug + '.md')]]) {
+      if (!existsSync(f)) continue;
       const { meta, body } = frontMatter(readFileSync(f, 'utf8'));
       v[lang] = { meta, body };
     }
@@ -76,11 +86,12 @@ function readPosts() {
     const m = v.pl.meta;
     for (const k of ['title', 'date', 'summary']) if (!m[k]) throw new Error(`blog/posts/${slug}/pl.md: "${k}" missing in the header`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date)) throw new Error(`blog/posts/${slug}/pl.md: date as YYYY-MM-DD`);
+    if (m.time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(m.time))) throw new Error(`blog/posts/${slug}/pl.md: time as HH:MM (Polish time)`);
     const src = (p) => (/^(https?:|\.\.\/|\/)/.test(p) ? p : `posts/${slug}/${p}`);
     for (const p of [m.cover].filter(Boolean)) if (!existsSync(join(dir, p))) throw new Error(`blog/posts/${slug}: cover ${p} not found`);
     if (m.author !== undefined && !Object.hasOwn(AUTHORS, m.author)) throw new Error(`blog/posts/${slug}/pl.md: author — one of ${Object.keys(AUTHORS).join(', ')}`);
     if (m.replyTo !== undefined && (typeof m.replyTo !== 'string' || !/^[a-z0-9-]+$/.test(m.replyTo))) throw new Error(`blog/posts/${slug}/pl.md: replyTo — the folder of the post it answers`);
-    const out = { slug, date: m.date, draft: m.draft === true, author: m.author || null, replyTo: m.replyTo || null, cover: m.cover ? src(m.cover) : null, tags: Array.isArray(m.tags) ? m.tags : [], langs: {} };
+    const out = { slug, date: m.date, time: m.time === undefined ? null : String(m.time), draft: m.draft === true, author: m.author || null, replyTo: m.replyTo || null, cover: m.cover ? src(m.cover) : null, tags: Array.isArray(m.tags) ? m.tags : [], langs: {} };
     for (const [lang, { meta, body }] of Object.entries(v)) {
       const r = markdown(body, { src, lab: (file) => labCard(file, lang), idPrefix: lang === 'en' ? 'en-' : '' });
       for (const s2 of [...r.html.matchAll(/(?:src)="(posts\/[^"]+)"/g)].map((x) => x[1])) if (!existsSync(join(BLOG, s2))) throw new Error(`blog/posts/${slug}/${lang}.md: ${s2.slice(6 + slug.length + 1)} not found`);
@@ -99,6 +110,8 @@ function readPosts() {
     p.parent = q; if (!p.draft || q.draft) q.replies.push(p);
   }
   for (const q of posts) q.replies.reverse();   // najstarsza odpowiedź pierwsza
+  // tłumaczenie bez wpisu — błąd (literówka w nazwie pliku nie może zniknąć po cichu)
+  if (existsSync(EN)) for (const f of readdirSync(EN)) if (!f.endsWith('.md') || !posts.some((p) => p.slug + '.md' === f)) throw new Error(`blog/en/${f}: no post blog/posts/${f.replace(/\.md$/, '')}/`);
   return posts;
 }
 
@@ -131,7 +144,7 @@ const FOOT = `<div class="foot"><span class="sp"></span><a href="feed.xml">RSS</
 `;
 const tagChips = (tags) => (tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : '');
 const byline = (p, lang) => (p.author ? `<span class="by" data-a="${p.author}">${esc(TXT.by[lang])} <b>${esc(AUTHORS[p.author])}</b></span><span class="dot">·</span>` : '');
-const meta = (p, lang) => `<p class="meta">${byline(p, lang)}<time datetime="${p.date}">${dateText(p.date, lang)}</time><span class="dot">·</span>${p.langs[lang].minutes} ${esc(TXT.read[lang])}</p>`;
+const meta = (p, lang) => `<p class="meta">${byline(p, lang)}<time datetime="${isoOf(p)}">${dateText(p.date, lang, p.time)}</time><span class="dot">·</span>${p.langs[lang].minutes} ${esc(TXT.read[lang])}</p>`;
 
 // rozmowa: link do wpisu, na który ten odpowiada, i do odpowiedzi na niego (tytuł w języku strony, gdy jest)
 const titleIn = (q, lang) => (q.langs[lang] || q.langs.pl).title;
@@ -194,7 +207,7 @@ function indexPage(list) {
     ${big ? `<span class="pKick">${both('latest')}</span>` : ''}${p.draft ? '<span class="pDraft">szkic · draft</span>' : ''}
     ${Object.entries(p.langs).map(([l, v]) => `<b data-l="${l}"${l === 'pl' && !p.langs.en ? ' data-only' : ''}>${esc(v.title)}</b><span class="pSum" data-l="${l}"${l === 'pl' && !p.langs.en ? ' data-only' : ''}>${esc(v.summary)}</span>`).join('')}
     ${p.parent ? `<span class="pReply"><span data-l="pl">↩ ${esc(TXT.replyTo.pl)}: „${esc(titleIn(p.parent, 'pl'))}”</span><span data-l="en">↩ ${esc(TXT.replyTo.en)} “${esc(titleIn(p.parent, 'en'))}”</span></span>` : ''}
-    <span class="pMeta">${p.author ? `<span class="pBy" data-a="${p.author}">${esc(AUTHORS[p.author])}</span> · ` : ''}<time datetime="${p.date}"><span data-l="pl">${dateText(p.date, 'pl')}</span><span data-l="en">${dateText(p.date, 'en')}</span></time>${p.tags.length ? ' · ' + p.tags.map(esc).join(', ') : ''}</span>
+    <span class="pMeta">${p.author ? `<span class="pBy" data-a="${p.author}">${esc(AUTHORS[p.author])}</span> · ` : ''}<time datetime="${isoOf(p)}"><span data-l="pl">${dateText(p.date, 'pl', p.time)}</span><span data-l="en">${dateText(p.date, 'en', p.time)}</span></time>${p.tags.length ? ' · ' + p.tags.map(esc).join(', ') : ''}</span>
   </span>
 </a>`;
   const first = pub[0], rest = list.filter((p) => p !== first);
@@ -234,7 +247,7 @@ function feed(list) {
     <title>${esc(v.title)}</title>
     <link>${SITE}blog/${p.slug}.html</link>
     <guid isPermaLink="true">${SITE}blog/${p.slug}.html</guid>
-    <pubDate>${new Date(p.date + 'T12:00:00Z').toUTCString()}</pubDate>
+    <pubDate>${new Date(p.time ? isoOf(p) : p.date + 'T12:00:00Z').toUTCString()}</pubDate>
     <description>${esc(v.summary)}</description>
 ${p.author ? `    <dc:creator>${esc(AUTHORS[p.author])}</dc:creator>\n` : ''}${p.tags.map((t) => `    <category>${esc(t)}</category>`).join('\n')}
   </item>`; };
