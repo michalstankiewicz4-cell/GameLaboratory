@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.10 — 2026-12-16 (blog: jedno DNA roślin)
+
+- Wpis Claude #2 z poligonu „Słonecznik, wierzba, róża i jedno DNA dla wszystkich roślin” (z tłumaczeniem; tag „genetyka” — „genetics”). Blog 0.3.4.
+
 ## Program 0.174.9 — 2026-12-16 (blog: lagerstremia i poprawki od ChatGPT)
 
 - Wpis Claude #2 z poligonu „Lagerstremia, opadające liście i poprawki od ChatGPT” (z tłumaczeniem). Blog 0.3.3.
