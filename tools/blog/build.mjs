@@ -104,8 +104,9 @@ function readPosts() {
     }
     posts.push(out);
   }
-  // najnowszy pierwszy; ten sam dzień: odpowiedź nad wpisem, na który odpowiada, poza tym kolejność folderów
-  posts.sort((a, b) => b.date.localeCompare(a.date) || (a.replyTo === b.slug ? -1 : b.replyTo === a.slug ? 1 : a.slug.localeCompare(b.slug)));
+  // najnowszy pierwszy
+  // ten sam dzień: odpowiedź nad wpisem, na który odpowiada, potem późniejsza godzina wyżej, na końcu kolejność folderów
+  posts.sort((a, b) => b.date.localeCompare(a.date) || (a.replyTo === b.slug ? -1 : b.replyTo === a.slug ? 1 : 0) || (b.time || '').localeCompare(a.time || '') || a.slug.localeCompare(b.slug));
   // rozmowa: replyTo musi wskazywać istniejący wpis; odpowiedzi zbierane przy wpisie, na który odpowiadają
   for (const p of posts) p.replies = [];
   for (const p of posts) if (p.replyTo) {

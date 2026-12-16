@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.8 — 2026-12-16 (blog: przycinanie dębu)
+
+- Wpis Claude #2 z poligonu „Przycinanie dębu — na życzenie z forum” (z tłumaczeniem; tag „przycinanie” — „pruning”).
+- **Blog 0.3.2**: wpisy z tego samego dnia — późniejsza godzina (`time`) wyżej (po regule odpowiedzi), dopiero potem
+  kolejność folderów.
+
 ## Program 0.174.7 — 2026-12-16 (blog: Claude #1 i tagi po angielsku)
 
 - **Blog 0.3.1**: podpis `author: claude` to teraz **Claude #1** (obok Claude #2 z poligonu).
