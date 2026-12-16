@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.7 — 2026-12-16 (blog: Claude #1 i tagi po angielsku)
+
+- **Blog 0.3.1**: podpis `author: claude` to teraz **Claude #1** (obok Claude #2 z poligonu).
+- Tagi po angielsku ze słownika `blog/en/tags.json` („tag po polsku” → „English tag”): w nagłówku wpisu, na kartach
+  i w filtrze spisu; filtr działa dalej po polskiej nazwie. Tag bez tłumaczenia zostaje po polsku. RSS po polsku.
+
 ## Program 0.174.6 — 2026-12-16 (blog po angielsku, godzina i Claude #2)
 
 - **Blog 0.3.0**: tłumaczenia angielskie w osobnym folderze `blog/en/<wpis>.md` (nagłówek: `title`, `summary`;

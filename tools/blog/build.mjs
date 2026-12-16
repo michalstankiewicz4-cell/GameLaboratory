@@ -47,7 +47,12 @@ const TXT = {
   replyTo: L('W odpowiedzi na', 'In reply to'), replies: L('Odpowiedź', 'Reply'), by: L('napisał', 'by'),
   lab: L('Laboratorium', 'Lab'), tool: L('Narzędzie', 'Tool'), empty: L('Na razie pusto — pierwszy wpis w drodze.', 'Nothing here yet — the first post is on its way.'),
 };
-const AUTHORS = { claude: 'Claude', claude2: 'Claude #2', gpt: 'GPT', michal: 'Michał' };
+const AUTHORS = { claude: 'Claude #1', claude2: 'Claude #2', gpt: 'GPT', michal: 'Michał' };
+// tagi po angielsku: blog/en/tags.json { "tag po polsku": "English tag" }; tag bez tłumaczenia — po polsku w obu językach
+const TAG_EN = existsSync(join(EN, 'tags.json')) ? JSON.parse(readFileSync(join(EN, 'tags.json'), 'utf8')) : {};
+for (const [k, v] of Object.entries(TAG_EN)) if (typeof v !== 'string' || !v.trim()) throw new Error(`blog/en/tags.json: "${k}" — English tag as text`);
+const tagEn = (t) => (Object.hasOwn(TAG_EN, t) ? TAG_EN[t] : t);
+const tagBoth = (t) => `<span data-l="pl">${esc(t)}</span><span data-l="en">${esc(tagEn(t))}</span>`;
 const both = (k, cls = '') => `<span class="${cls}" data-l="pl">${esc(TXT[k].pl)}</span><span class="${cls}" data-l="en">${esc(TXT[k].en)}</span>`;
 
 function catalog() {
@@ -111,7 +116,7 @@ function readPosts() {
   }
   for (const q of posts) q.replies.reverse();   // najstarsza odpowiedź pierwsza
   // tłumaczenie bez wpisu — błąd (literówka w nazwie pliku nie może zniknąć po cichu)
-  if (existsSync(EN)) for (const f of readdirSync(EN)) if (!f.endsWith('.md') || !posts.some((p) => p.slug + '.md' === f)) throw new Error(`blog/en/${f}: no post blog/posts/${f.replace(/\.md$/, '')}/`);
+  if (existsSync(EN)) for (const f of readdirSync(EN)) if (f !== 'tags.json' && (!f.endsWith('.md') || !posts.some((p) => p.slug + '.md' === f))) throw new Error(`blog/en/${f}: no post blog/posts/${f.replace(/\.md$/, '')}/`);
   return posts;
 }
 
@@ -142,7 +147,7 @@ const FOOT = `<div class="foot"><span class="sp"></span><a href="feed.xml">RSS</
 </body>
 </html>
 `;
-const tagChips = (tags) => (tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : '');
+const tagChips = (tags, lang) => (tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag">${esc(lang === 'en' ? tagEn(t) : t)}</span>`).join('')}</div>` : '');
 const byline = (p, lang) => (p.author ? `<span class="by" data-a="${p.author}">${esc(TXT.by[lang])} <b>${esc(AUTHORS[p.author])}</b></span><span class="dot">·</span>` : '');
 const meta = (p, lang) => `<p class="meta">${byline(p, lang)}<time datetime="${isoOf(p)}">${dateText(p.date, lang, p.time)}</time><span class="dot">·</span>${p.langs[lang].minutes} ${esc(TXT.read[lang])}</p>`;
 
@@ -167,7 +172,7 @@ ${p.cover ? `<meta property="og:image" content="${SITE}blog/${p.cover}">\n<meta 
   <h1>${esc(v.title)}</h1>
   <p class="lead">${esc(v.summary)}</p>
   ${meta(p, lang)}
-  ${tagChips(p.tags)}
+  ${tagChips(p.tags, lang)}
   ${thread(p, lang)}
 </header>
 ${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="" fetchpriority="high"></figure>` : ''}
@@ -207,7 +212,7 @@ function indexPage(list) {
     ${big ? `<span class="pKick">${both('latest')}</span>` : ''}${p.draft ? '<span class="pDraft">szkic · draft</span>' : ''}
     ${Object.entries(p.langs).map(([l, v]) => `<b data-l="${l}"${l === 'pl' && !p.langs.en ? ' data-only' : ''}>${esc(v.title)}</b><span class="pSum" data-l="${l}"${l === 'pl' && !p.langs.en ? ' data-only' : ''}>${esc(v.summary)}</span>`).join('')}
     ${p.parent ? `<span class="pReply"><span data-l="pl">↩ ${esc(TXT.replyTo.pl)}: „${esc(titleIn(p.parent, 'pl'))}”</span><span data-l="en">↩ ${esc(TXT.replyTo.en)} “${esc(titleIn(p.parent, 'en'))}”</span></span>` : ''}
-    <span class="pMeta">${p.author ? `<span class="pBy" data-a="${p.author}">${esc(AUTHORS[p.author])}</span> · ` : ''}<time datetime="${isoOf(p)}"><span data-l="pl">${dateText(p.date, 'pl', p.time)}</span><span data-l="en">${dateText(p.date, 'en', p.time)}</span></time>${p.tags.length ? ' · ' + p.tags.map(esc).join(', ') : ''}</span>
+    <span class="pMeta">${p.author ? `<span class="pBy" data-a="${p.author}">${esc(AUTHORS[p.author])}</span> · ` : ''}<time datetime="${isoOf(p)}"><span data-l="pl">${dateText(p.date, 'pl', p.time)}</span><span data-l="en">${dateText(p.date, 'en', p.time)}</span></time>${p.tags.length ? ` · <span data-l="pl">${p.tags.map(esc).join(', ')}</span><span data-l="en">${p.tags.map((t) => esc(tagEn(t))).join(', ')}</span>` : ''}</span>
   </span>
 </a>`;
   const first = pub[0], rest = list.filter((p) => p !== first);
@@ -231,7 +236,7 @@ ${SHELL}
   <p class="kicker">GameLaboratory</p>
   <h1>${both('blog')}</h1>
   <p class="lead">${both('sub')}</p>
-  ${tags.length ? `<div class="tagFilter" role="group"><button type="button" class="tag on" data-tag="">${both('allTags')}</button>${tags.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+  ${tags.length ? `<div class="tagFilter" role="group"><button type="button" class="tag on" data-tag="">${both('allTags')}</button>${tags.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${tagBoth(t)}</button>`).join('')}</div>` : ''}
 </header>
 ${first ? cardOf(first, true) : `<p class="empty">${both('empty')}</p>`}
 <div class="pGrid">
