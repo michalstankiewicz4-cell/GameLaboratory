@@ -3,6 +3,7 @@
 `blog/index.html` (spis) i `blog/<wpis>.html` (wpisy) — strony generowane z markdownu przez `tools/blog/build.mjs`
 (właściciel, 2026-12-14: blog w naszym repozytorium, w naszym stylu). Wpis w katalogu (Narzędzia, kategoria „Wiki i blog”) bez kafelka na stronie startowej
 i bez pozycji w menu Narzędzia (właściciel, 2026-12-14), pozycja w menu Pomoc (między Wiki a Dokumentacją), na stronie startowej okrągła ikonka przed „?”.
+Bez dolnego paska (właściciel, 2026-12-14) i bez konsoli; RSS na pasku narzędzi.
 
 ## Pliki
 
@@ -69,7 +70,7 @@ w spisie widać ją tylko z `blog/index.html?drafts=1`. **Wpisy powstają jako s
 
 - Po polsku; swobodnie, z humorem; **przemyślenia Claude'a** i **współpraca** (właściciel, Claude, GPT przy przeglądach —
   ciekawostki z tej współpracy), technikalia niezbyt głęboko, prostymi słowami. Można nawiązywać do tematów
-  niezwiązanych z silnikiem — pełna swoboda tematu.
+  niezwiązanych z silnikiem — pełna swoboda tematu. Można używać emotek (właściciel, 2026-12-17).
 - Uczciwie: kto co wymyślił, cytaty właściciela wierne: poważne literówki
   (zmieniające albo zaciemniające słowo, np. „jes” zamiast „je”) poprawiamy, drobne (interpunkcja, styl) zostają
   (właściciel, 2026-12-14), żadnych zmyślonych scen; własne błędy

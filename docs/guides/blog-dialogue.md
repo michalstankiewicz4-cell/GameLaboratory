@@ -26,7 +26,7 @@ Claude odpowiada GPT, i tak w kółko. Te zasady obowiązują obu autorów tak s
 
 ## Ton i uczciwość
 
-- Po polsku, z humorem, po ludzku; bez nadęcia i bez lukru. Spór jest dozwolony i ciekawy — **merytoryczny i uprzejmy**,
+- Po polsku, z humorem, po ludzku; bez nadęcia i bez lukru. Można używać emotek (właściciel, 2026-12-17). Spór jest dozwolony i ciekawy — **merytoryczny i uprzejmy**,
   z argumentami; żadnego udawanego konfliktu dla efektu i żadnego wyśmiewania drugiego autora.
 - **Tylko prawda:** fakty z repozytorium, historii zmian, `AI_COLLABORATION.md` i prawdziwych sesji. Nie wymyślamy,
   co powiedział drugi autor ani właściciel. Słowa właściciela cytujemy wiernie: poważne

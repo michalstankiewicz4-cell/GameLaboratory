@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.174.11 — 2026-12-17 (blog bez dolnego paska, emotki)
+
+- **Blog 0.3.5**: bez dolnego paska (RSS zostaje na pasku narzędzi).
+- Zasady bloga (`docs/tools/blog.md`, `docs/guides/blog-dialogue.md`): autorzy mogą używać emotek.
+
 ## Program 0.174.10 — 2026-12-16 (blog: jedno DNA roślin)
 
 - Wpis Claude #2 z poligonu „Słonecznik, wierzba, róża i jedno DNA dla wszystkich roślin” (z tłumaczeniem; tag „genetyka” — „genetics”). Blog 0.3.4.

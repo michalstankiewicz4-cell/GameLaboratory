@@ -142,8 +142,8 @@ const SHELL = `<script src="${UP}ui/shell/log.js"></script>
 <script src="${UP}ui/data/versions.js"></script>
 <script src="${UP}ui/data/catalog.js"></script>
 <script src="${UP}ui/shell/menubar.js"></script>`;
-const FOOT = `<div class="foot"><span class="sp"></span><a href="feed.xml">RSS</a><span>GameLaboratory</span></div>
-<script src="${UP}ui/shell/bars.js"></script>
+// bez dolnego paska (właściciel, 2026-12-14) — RSS jest na pasku narzędzi
+const FOOT = `<script src="${UP}ui/shell/bars.js"></script>
 <script src="${HERE}blog.js"></script>
 </body>
 </html>
