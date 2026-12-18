@@ -188,7 +188,7 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
   i zapisuje się do MP4.
 - Miejsce: nowe laboratorium „Studio filmowe” (decyzja 3), kamera jako tryb albo okno studia, player w `tools/`.
 
-### 10. Biologia (laboratorium, kategoria Świat) i genetyka (scena edytora) — GrowKit, poligon 0.93 → 0.106
+### 10. Biologia (laboratorium, kategoria Świat) i genetyka (scena edytora) — GrowKit, poligon 0.93 → 0.106 — ✅ 2026-12-18, GameLaboratory 0.183.0 (pole obiektu `dna`, zachowanie „Wzrost”)
 
 - GrowKit `js/models/plants/growkit/`, strony `labs/biology.html` i `labs/genetics.html` (jedna strona
   `js/labs/biology/biology.js` w dwóch trybach).

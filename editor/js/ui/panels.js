@@ -10,6 +10,9 @@ import '../../../js/scene/music.js';   // window.MusicKit — nastroje i piosenk
 import { audible } from '../../../js/audio/mixer.js';
 import { skyPresets, SKY_PRESET, SKY_DAY } from '../../../js/scene/space.js';
 import { BEHAVIORS, behaviorsFor, behaviorOf, ORBIT_PERIOD } from '../../../js/scene/behaviors.js';
+import { GENES, CODE, allowed, parseCode, dnaCode, fixDNA, randomDNA, fromDNA } from '../../../js/models/plants/growkit/dna.js';
+import { SPECIES } from '../../../js/models/plants/growkit/species.js';
+import { DNA_DEFAULT } from '../../../js/scene/genetics.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -223,6 +226,29 @@ export function createPanels(store, actions) {
       $('oAsset').replaceChildren(el('option', { value: '', textContent: t('obj.assetDefault') }), ...names.map((n) => el('option', { value: n, textContent: n })),
         ...(cur && !names.includes(cur) ? [el('option', { value: cur, textContent: t('env.seaMissing', { name: cur }) })] : []));
       $('oAsset').value = cur; $('oAsset').disabled = document.body.classList.contains('playing');
+    }
+    // geny rośliny z DNA (prefabrykat z polem dna, js/scene/genetics.js): nić, nazwa, gen po genie (dawcy dozwoleni przy
+    // pokroju), zapis literami i losowanie; zmiana genu — nowa roślina (liczy się w wątku)
+    $('oDna').hidden = !(pk && pk.dna);
+    if (pk && pk.dna) {
+      const d = parseCode(o.dna || DNA_DEFAULT) || parseCode(DNA_DEFAULT), sp = fromDNA(d), off = document.body.classList.contains('playing');
+      const nm = (k) => (k === '-' ? t('obj.dnaNone') : lang === 'pl' ? SPECIES[k].name : SPECIES[k].nameEn);
+      const setDna = (nd) => actions.build(() => store.update(o.id, { dna: dnaCode(fixDNA(nd)) }));
+      const code = el('input', { type: 'text', value: dnaCode(d), maxLength: GENES.length, spellcheck: false, disabled: off, title: t('obj.dnaCodeTip') });
+      code.addEventListener('change', () => { const nd = parseCode(code.value); if (nd) setDna(nd); else { code.value = dnaCode(d); code.title = t('obj.dnaBad'); if (window.LabLog) window.LabLog.add('warn', t('obj.dnaBad')); } });
+      const rnd = el('button', { type: 'button', textContent: t('obj.dnaRandom'), disabled: off }); rnd.addEventListener('click', () => setDna(randomDNA()));
+      $('oDna').replaceChildren(
+        el('div', { className: 'note', textContent: t('obj.dna') }),
+        el('div', { className: 'note', textContent: lang === 'pl' ? sp.name : sp.nameEn }),
+        el('div', { className: 'row' }, el('span', { textContent: t('obj.dnaCode') }), code, el('output')),
+        ...GENES.map((g) => {
+          const sel = el('select', { disabled: off, title: lang === 'pl' ? g.what : g.whatEn });
+          for (const k of allowed(g.key, d.form)) sel.append(el('option', { value: k, textContent: (k === '-' ? '— ' : CODE[k] + ' · ') + nm(k) }));
+          sel.value = d[g.key];
+          sel.addEventListener('change', () => setDna({ ...d, [g.key]: sel.value }));
+          return el('div', { className: 'row', title: lang === 'pl' ? g.what : g.whatEn }, el('span', { textContent: lang === 'pl' ? g.name : g.nameEn }), sel, el('output', { textContent: d[g.key] === '-' ? '-' : CODE[d[g.key]] }));
+        }),
+        el('div', { className: 'btns' }, rnd));
     }
     // materiały gniazd modelu (pole „materials”, js/scene/materials.js): gotowy materiał MatKit, zasób z laboratorium
     // materiałów albo materiał modelu; gniazda — z modelu zbudowanego w świecie

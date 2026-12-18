@@ -3,6 +3,18 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.84.0 — 2026-12-18
+
+### Nowe
+- Gotowa scena **Genetyka** (`genetics`, z laboratorium genetycznego poligonu Tornado.io): cztery rośliny z jednego
+  wspólnego DNA (dąb z liśćmi brzozy i kwiatami róży, róża z koszyczkami słonecznika, słonecznik z liśćmi brzozy
+  i kwiatem tulipana, wierzba z kwiatami tulipana i kolcami).
+- Model **Roślina z DNA** (`plants/dna`) i pole obiektu `dna`: geny w oknie Właściwości — nazwa rośliny, zapis
+  literami (można wkleić), gen po genie z dawcami dozwolonymi przy pokroju, 🎲 Losuj geny; zmiana genu wyhodowuje nową
+  roślinę (liczy się w wątku). API: `dna` w `add` i `set`.
+- Zachowanie **Wzrost** (`dnaGrow`): w ▶ Graj roślina rośnie od nasiona rok po roku — czynności: wzrost, tempo,
+  wiosna, lato, jesień, zima, od nasiona. Szczegóły: `docs/scene/genetics.md`, główny `CHANGELOG.md`, program 0.183.0.
+
 ## 0.83.1 — 2026-12-18
 
 ### Zmiany

@@ -12,17 +12,17 @@ const BY_CODE = Object.fromEntries(Object.entries(CODE).map(([k, c]) => [c, k]))
 const isHerb = (k) => !!(SPECIES[k] && SPECIES[k].herb);
 const TREES = Object.keys(SPECIES).filter((k) => !isHerb(k)), HERBS = Object.keys(SPECIES).filter(isHerb), ALL = Object.keys(SPECIES);
 
-// geny: klucz, nazwa, opis, allele przy pokroju drzewa/krzewu (tree) i rośliny zielnej (herb); '-' — brak
+// geny: klucz, nazwa, opis (nameEn, whatEn — po angielsku), allele przy pokroju drzewa/krzewu (tree) i rośliny zielnej (herb); '-' — brak
 export const GENES = [
-  { key: 'form', name: 'Pokrój i wzrost', what: 'Jak roślina rośnie: drzewo, krzew albo roślina zielna — tempo, rozgałęzianie, wysokość, długość życia, kalendarz roślin zielnych', tree: ALL, herb: ALL },
-  { key: 'habit', name: 'Pędy od nasady', what: 'Krzew: nowe pędy od ziemi (lagerstremia, róża — także odnawianie pędów)', tree: ['-', 'crape', 'rose'], herb: ['-'] },
-  { key: 'weep', name: 'Pędy zwisające', what: 'Wierzba — gałązki zwisają; róża — pędy łukowate', tree: ['-', 'willow', 'rose'], herb: ['-'] },
-  { key: 'phyllo', name: 'Ulistnienie', what: 'Skrętoległe (pąk po pąku) albo naprzeciwległe (pary — lagerstremia)', tree: ['-', 'crape'], herb: ['-'] },
-  { key: 'leaf', name: 'Liść', what: 'Kształt, wielkość i barwy liścia przez rok (młody, dojrzały, jesienny)', tree: ALL, herb: ALL },
-  { key: 'bark', name: 'Kora i łodyga', what: 'Kora starych pni, młodych pędów i barwa tegorocznego pędu', tree: ALL, herb: ALL },
-  { key: 'flower', name: 'Kwiat i owoc', what: 'Kwiaty, kotki albo kłosy i to, co zostaje po kwitnieniu', tree: ['-', 'crape', 'birch', 'willow', 'rose', 'sunflower', 'tulip', 'thistle', 'wheat', 'grass'], herb: ['-', 'rose', 'sunflower', 'tulip', 'thistle', 'wheat', 'grass'] },
-  { key: 'prickles', name: 'Kolce', what: 'Hakowate kolce na pędach (róża)', tree: ['-', 'rose'], herb: ['-', 'rose'] },
-  { key: 'season', name: 'Pory roku', what: 'Kiedy pękają pąki, kiedy liście żółkną i opadają', tree: TREES, herb: ['-'] },
+  { key: 'form', name: 'Pokrój i wzrost', what: 'Jak roślina rośnie: drzewo, krzew albo roślina zielna — tempo, rozgałęzianie, wysokość, długość życia, kalendarz roślin zielnych', nameEn: 'Form and growth', whatEn: 'How the plant grows: a tree, a shrub or a herb — pace, branching, height, lifespan, the herb calendar', tree: ALL, herb: ALL },
+  { key: 'habit', name: 'Pędy od nasady', what: 'Krzew: nowe pędy od ziemi (lagerstremia, róża — także odnawianie pędów)', nameEn: 'Shoots from the base', whatEn: 'Shrub: new shoots from the ground (crape myrtle, rose — also renewal of shoots)', tree: ['-', 'crape', 'rose'], herb: ['-'] },
+  { key: 'weep', name: 'Pędy zwisające', what: 'Wierzba — gałązki zwisają; róża — pędy łukowate', nameEn: 'Hanging shoots', whatEn: 'Willow — twigs hang down; rose — arching shoots', tree: ['-', 'willow', 'rose'], herb: ['-'] },
+  { key: 'phyllo', name: 'Ulistnienie', what: 'Skrętoległe (pąk po pąku) albo naprzeciwległe (pary — lagerstremia)', nameEn: 'Leaf arrangement', whatEn: 'Alternate (bud by bud) or opposite (pairs — crape myrtle)', tree: ['-', 'crape'], herb: ['-'] },
+  { key: 'leaf', name: 'Liść', what: 'Kształt, wielkość i barwy liścia przez rok (młody, dojrzały, jesienny)', nameEn: 'Leaf', whatEn: 'Shape, size and colours of the leaf through the year (young, mature, autumn)', tree: ALL, herb: ALL },
+  { key: 'bark', name: 'Kora i łodyga', what: 'Kora starych pni, młodych pędów i barwa tegorocznego pędu', nameEn: 'Bark and stem', whatEn: 'Bark of old trunks, of young shoots and the colour of this year\'s shoot', tree: ALL, herb: ALL },
+  { key: 'flower', name: 'Kwiat i owoc', what: 'Kwiaty, kotki albo kłosy i to, co zostaje po kwitnieniu', nameEn: 'Flower and fruit', whatEn: 'Flowers, catkins or ears and what is left after flowering', tree: ['-', 'crape', 'birch', 'willow', 'rose', 'sunflower', 'tulip', 'thistle', 'wheat', 'grass'], herb: ['-', 'rose', 'sunflower', 'tulip', 'thistle', 'wheat', 'grass'] },
+  { key: 'prickles', name: 'Kolce', what: 'Hakowate kolce na pędach (róża)', nameEn: 'Prickles', whatEn: 'Hooked prickles on the shoots (rose)', tree: ['-', 'rose'], herb: ['-', 'rose'] },
+  { key: 'season', name: 'Pory roku', what: 'Kiedy pękają pąki, kiedy liście żółkną i opadają', nameEn: 'Seasons', whatEn: 'When buds burst, when leaves turn yellow and fall', tree: TREES, herb: ['-'] },
 ];
 // gen „bez” w gatunku naturalnym: dąb nie ma żadnego z dodatków
 const NONE_FOR = { habit: (k) => (SPECIES[k].basal ? k : '-'), weep: (k) => (SPECIES[k].weep ? k : '-'), phyllo: (k) => (SPECIES[k].opposite ? k : '-'),
@@ -57,6 +57,8 @@ export function randomDNA(rnd = Math.random) {
   return d;
 }
 
+// krótka angielska nazwa dawcy w nazwie rośliny z DNA (nameEn)
+const SHORT_EN = { oak: 'oak', crape: 'crape myrtle', birch: 'birch', willow: 'willow', rose: 'rose', sunflower: 'sunflower', wheat: 'wheat', tulip: 'tulip', thistle: 'thistle', grass: 'ryegrass' };
 const LEAF_KEYS = ['leafShape', 'leafAspect', 'alphaTest', 'leafBend', 'young', 'lammas', 'mature', 'autumn', 'fallen'];
 const BARK_KEYS = ['bark', 'rough', 'oldR', 'shoot', 'youngTint', 'dryTint'];
 const pickKeys = (o, keys) => Object.fromEntries(keys.filter((k) => o && o[k] !== undefined).map((k) => [k, o[k]]));
@@ -104,6 +106,8 @@ export function fromDNA(dna) {
   }
   const nm = (k) => SPECIES[k].name.split(' ')[0].toLowerCase();
   sp.name = `GMO: pokrój — ${nm(d.form)}, liście — ${nm(d.leaf)}, kwiaty — ${d.flower === '-' ? 'brak' : nm(d.flower)}`;
+  const en = (k) => SHORT_EN[k];
+  sp.nameEn = `GMO: form — ${en(d.form)}, leaves — ${en(d.leaf)}, flowers — ${d.flower === '-' ? 'none' : en(d.flower)}`;
   sp.latin = dnaCode(d);
   return sp;
 }

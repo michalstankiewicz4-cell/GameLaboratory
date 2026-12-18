@@ -50,6 +50,8 @@ Zasada: **dane są jedynym źródłem prawdy.** Okna edytora, uchwyt, API i plik
   `ambience`; `soundRange` — zasięg w metrach (odległość pełnej głośności; bez pola — domyślny dźwięku).
 - `asset` (nieobowiązkowe): nazwa zasobu rodzaju, który bierze prefabrykat (`assetKind`, np. `blocks` — bryła z laboratorium
   bloków); bez pola — model domyślny prefabrykatu.
+- `dna` (nieobowiązkowe, prefabrykat z `dna: true`, np. `plants/dna`): geny rośliny literami (`js/models/plants/growkit/dna.js`,
+  np. `D---BDR-D`); zły albo pusty zapis — roślina domyślna. Opis: [`genetics.md`](genetics.md).
 - `materials` (nieobowiązkowe): `{ gniazdo: wybór }` — podmiana materiału gniazda modelu (`js/scene/materials.js`):
   `preset:<id>` — gotowy materiał MatKit (`preset:rusty`, `preset:concrete`…) albo nazwa zasobu `material`
   z laboratorium materiałów. Gniazda: materiały MatKit, które kit zwraca w `materials` i których model używa (pierwsza
@@ -72,14 +74,14 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
 - Rodziny w osobnych plikach: budynki z części `houses/…` (`prefabs-houses.js`: domy HouseKit, `houses/lm-<id>` — budynki
   Warszawy z części) i ulice `streets/…` (`prefabs-streets.js`: ulica miejska, aleja, droga wiejska po 60 m, skrzyżowanie
   z 4 wlotami i skrzyżowanie T); układ silnika `mech/machine` (`mechanics.js`); Strandbeest `mech/strandbeest`
-  (`strandbeest.js`, [`strandbeest.md`](strandbeest.md)); Pascaline `mech/pascaline` (`pascaline.js`, [`pascaline.md`](pascaline.md)); cięcie kamienia `workshop/stone-cut` (`stone-cut.js`, [`stone-cut.md`](stone-cut.md)); mur z laboratorium materiałów budowlanych
+  (`strandbeest.js`, [`strandbeest.md`](strandbeest.md)); Pascaline `mech/pascaline` (`pascaline.js`, [`pascaline.md`](pascaline.md)); cięcie kamienia `workshop/stone-cut` (`stone-cut.js`, [`stone-cut.md`](stone-cut.md)); roślina z DNA `plants/dna` (`genetics.js`, pole obiektu `dna`, [`genetics.md`](genetics.md)); mur z laboratorium materiałów budowlanych
   `building/masonry` (BuildKit `js/models/building/builder.js`, zasób `masonry` w polu `asset`); stanowisko chemiczne
   `chem/setup` (`chemistry.js`, zasób `chemistry`); maszyna z Warsztatu `mech/workshop` (`workshop.js`, zasób `machine`); pokój z kafelkami `interiors/tiled-room`
   (`js/models/interiors/tiled-room.js`: glazura MatKit, panele świetlne, płytka woda z odbiciem; gniazda `tiles`, `ceiling`)
   i gracz w pierwszej osobie `humans/player` (`js/models/human/player.js`: znacznik startu, zachowanie `walk`); trąba
   gracza `weather/tornado` (`tornado.js`: znacznik startu, zachowanie `tornado`); plac budowy `building/site` (`building.js`:
   płyta fundamentowa z murem z zasobu `masonry`, zachowanie `build`).
-- `build({ asset, detail })`: `root` — grupa Three.js; `kit` — obiekt zwrócony przez kit (wymiary, linie kadłuba,
+- `build({ asset, detail, dna })` (`dna` — pole obiektu, tylko prefabrykat z `dna: true`): `root` — grupa Three.js; `kit` — obiekt zwrócony przez kit (wymiary, linie kadłuba,
   `update` ruchomych części), z niego korzystają zachowania; `dispose` — zwolnienie geometrii. `lod: true` — model ma
   wersję daleką (`detail: 0.5`: mniej odcinków w kitach z `detail`, LOD 1 w JunkKit): świat edytora przełącza ją
   z odległości (próg z wielkości modelu × jakość silnika, [`../guides/rendering.md`](../guides/rendering.md), „Poziom
@@ -184,6 +186,9 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 - **Cięcie kamienia** (`stoneCut`, `js/scene/stone-cut.js`; prefabrykat `workshop/stone-cut`, rodzina Warsztat; z Tornado.io):
   pierwsza osoba przy pile do kamienia na mokro — przebieg sam albo samemu (W / S posuw stołu, spacja połówki do oczu),
   palcami albo w imadle, woda z dysz, rozbryzg, szlam, dźwięk `stonesaw` w miejscu tarczy. Opis: [`stone-cut.md`](stone-cut.md).
+- **Wzrost** (`dnaGrow`, `js/scene/genetics.js`; prefabrykat `plants/dna` z polem `dna`, rodzina Rośliny; z Tornado.io):
+  roślina z DNA (GrowKit) rośnie od nasiona rok po roku — tempo, pory roku, od nasiona; geny w oknie Właściwości.
+  Opis: [`genetics.md`](genetics.md).
 - **Maszyna z Warsztatu** (`workshop`, `js/scene/workshop.js`; prefabrykat `mech/workshop`, zasób `machine`, rodzina
   Maszyny): stół z maszyną zapisaną w Warsztacie laboratorium mechaniki. W ▶ Graj działa jak w Warsztacie — ten sam kod
   (`js/behaviors/land/mech/workshop/machine.js`: napęd od silnika, obwód, pompa, zawory i strumień z dyszy, promienie

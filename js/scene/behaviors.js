@@ -27,6 +27,7 @@ import { workshopBehavior } from './workshop.js';
 import { strandbeestBehavior } from './strandbeest.js';
 import { pascalineBehavior } from './pascaline.js';
 import { stoneCutBehavior } from './stone-cut.js';
+import { dnaGrowBehavior } from './genetics.js';
 import { tornadoBehavior } from './tornado.js';
 import { tipperBehavior, dumpsiteBehavior } from './dumpsite.js';
 import { createItemDeform } from '../behaviors/land/deform/item-deform.js';
@@ -463,6 +464,7 @@ export const BEHAVIORS = {
   pascaline: pascalineBehavior,
   // cięcie kamienia: stoi przy pile, przebieg albo samemu, woda i szlam (js/scene/stone-cut.js)
   stoneCut: stoneCutBehavior,
+  dnaGrow: dnaGrowBehavior,
   // trąba gracza z gry Tornado.io: rośnie od zjadania, nosi i rzuca, wiatr kruszy budynki (js/scene/tornado.js)
   tornado: tornadoBehavior,
   // plac budowy z laboratorium materiałów budowlanych: cegły, deski, posadzki, tynk, farba, schnięcie (js/scene/building.js)

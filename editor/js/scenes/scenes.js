@@ -13,6 +13,7 @@ import { tippingSite } from './tipping-site.js';
 import { strandbeest, strandbeestAssets } from './strandbeest.js';
 import { pascaline, pascalineAssets } from './pascaline.js';
 import { stoneCut, stoneCutAssets } from './stone-cut.js';
+import { genetics } from './genetics.js';
 
 export const SCENES = [
   { id: 'harbour', build: harbour },
@@ -22,6 +23,7 @@ export const SCENES = [
   { id: 'strandbeest', build: strandbeest, assets: strandbeestAssets },
   { id: 'pascaline', build: pascaline, assets: pascalineAssets },
   { id: 'stoneCut', build: stoneCut, assets: stoneCutAssets },
+  { id: 'genetics', build: genetics },
   { id: 'tiledRoom', build: tiledRoom, assets: tiledRoomAssets },
   { id: 'accelerator', build: accelerator, assets: acceleratorAssets },
   { id: 'junkyard', build: junkyard },

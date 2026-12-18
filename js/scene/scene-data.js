@@ -20,7 +20,7 @@
 //          światło dają tylko lawa i to, co przyniesie gracz),
 //          camera: 'perspective' | 'iso' | 'top' (kamera w grze: perspektywa, izometria — rzut ortograficzny pod 35,26°,
 //          z góry — rzut pionowy; js/engine/play.js), cameraChoice: true | false (gracz może zmienić kamerę w Opcjach) },
-//   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, materials?, shot?, sound?, soundRange? }],
+//   objects: [{ id, name, prefab, pos: [x, y, z], rot: [x, y, z] (stopnie), scale, behavior?, orbit? { around, period }, asset?, materials?, shot?, sound?, soundRange?, dna? }],
 //   rules?: { vars, hud, end, list } — reguły gry (js/scene/rules.js, docs/scene/rules.md); brak — scena bez reguł
 //   save?: { slots, auto, every, keys } — zapis gry w tej scenie (js/scene/save.js, docs/scene/save.md); brak — domyślne
 // }
@@ -30,7 +30,8 @@
 // ('preset:<id>' — gotowy materiał MatKit albo nazwa zasobu „material” z laboratorium materiałów; js/scene/materials.js); shot: efekt strzału statku (prefab.shoots) — rodzaj efektu albo nazwa
 // zasobu „effect” z laboratorium efektów (brak — strzał); sound: dźwięk przy obiekcie w grze (js/scene/sounds.js) — gotowy
 // dźwięk lub tło miejsca SfxKit albo nazwa zasobu „sound” / „ambience” z laboratorium efektów dźwiękowych; soundRange:
-// zasięg dźwięku [m] — odległość pełnej głośności (brak — domyślny rodzaju dźwięku); look: wygląd kamery — zasób „look” z laboratorium filtrów (js/scene/assets.js), '' = zwykły obraz.
+// zasięg dźwięku [m] — odległość pełnej głośności (brak — domyślny rodzaju dźwięku); dna: geny rośliny z DNA (prefabrykat
+// z polem dna, np. plants/dna — zapis literami z js/models/plants/growkit/dna.js, 'D---BDR-D'; js/scene/genetics.js); look: wygląd kamery — zasób „look” z laboratorium filtrów (js/scene/assets.js), '' = zwykły obraz.
 
 import { normalizeRules } from './rules.js';
 import { normalizeSaveSettings } from './save.js';
@@ -82,6 +83,7 @@ export function normalize(d) {
     ...(typeof o.shot === 'string' && o.shot ? { shot: o.shot.slice(0, 40) } : {}),
     ...(typeof o.sound === 'string' && o.sound ? { sound: o.sound.slice(0, 40) } : {}),
     ...(+o.soundRange > 0 ? { soundRange: Math.min(2000, +o.soundRange) } : {}),
+    ...(typeof o.dna === 'string' && /^[A-Za-z-]{1,24}$/.test(o.dna) ? { dna: o.dna.toUpperCase() } : {}),   // poprawność genów sprawdza model (zły zapis — roślina domyślna)
     ...(o.orbit && typeof o.orbit === 'object' ? { orbit: { ...(typeof o.orbit.around === 'string' ? { around: o.orbit.around } : {}), ...(+o.orbit.period > 0 ? { period: +o.orbit.period } : {}) } } : {}),
   }));
   const rules = normalizeRules(d.rules); if (rules) s.rules = rules;

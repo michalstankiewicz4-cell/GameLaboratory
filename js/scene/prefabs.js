@@ -31,6 +31,7 @@ import { buildEngineLayout } from './mechanics.js';
 import { buildStrandbeestPrefab } from './strandbeest.js';
 import { buildPascalinePrefab } from './pascaline.js';
 import { buildStoneCutPrefab } from './stone-cut.js';
+import { buildDnaPlant } from './genetics.js';
 import { buildMasonry } from '../models/building/builder.js';
 import { buildChemSetup } from './chemistry.js';
 import { buildWorkshopScene } from './workshop.js';
@@ -112,6 +113,8 @@ function buildPlant(id0, a, d = 1) {
     dispose: () => { for (const x of [pl.bark, pl.leaf]) if (x) x.dispose(); for (const m of Object.values(mats)) { if (m.map) m.map.dispose(); m.dispose(); } } };
 }
 SPECIES_IDS.forEach((id) => add('plants/' + id, SPECIES[id].name, 'plants', 'land', 'labs/plants.html', (opts) => buildPlant(id, opts && opts.asset, det(opts)), { assetKind: 'plant', ...LOD }));
+// roślina z DNA (GrowKit, genetyka): pole obiektu `dna` — zapis genów literami; rośnie w ▶ Graj (zachowanie dnaGrow, js/scene/genetics.js)
+add('plants/dna', 'Plant from DNA (genetics)', 'plants', 'land', 'labs/biology.html', (opts) => buildDnaPlant(opts && opts.dna), { dna: true });
 
 // skały (RockKit): głaz danego rodzaju (jak w laboratorium skał na starcie) albo skała zapisana w laboratorium skał
 // (zasób „rock”: rodzaj, kształt, ziarno, wielkość, szczegółowość, mech, porosty); podstawa w punkcie obiektu

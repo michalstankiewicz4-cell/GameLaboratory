@@ -3,6 +3,31 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.183.0 — 2026-12-18 (laboratorium biologiczne i scena Genetyka z poligonu)
+
+Pozycja 10 planu `docs/guides/poligon.md` (osobny commit samej kopii, potem dopasowanie):
+
+- **Laboratorium biologiczne** `labs/biology.html` (0.13.0, poligon 0.12.0), kategoria Świat: drzewo rośnie rok po roku
+  z modelu samoorganizującego się (GrowKit `js/models/plants/growkit/`: pąki konkurują o światło, reguła Leonarda,
+  samooczyszczanie, pędy świętojańskie, fenologia, spadające liście i ściółka), wykres wysokości i pierśnicy, pory roku,
+  ujęcia kamery; dąb, lagerstremia, brzoza, wierzba płacząca, dzika róża i rośliny zielne (słonecznik, pszenica,
+  tulipan, oset, życica); przycinanie według badań (dąb, lagerstremia): rodzaje cięć, kąt, rany i ich zarastanie,
+  odrosty. Liczenie w osobnym wątku z kartą postępu.
+- Dopasowanie: wspólna scena bazowa laboratoriów (`lab-stage.js`, grunt sceny bazowej zamiast trawy poligonu), zapis
+  `gameLab.biology.v1` (wiek sprawdzany), PL / EN (gatunki dostały `nameEn`, geny `nameEn` / `whatEn`), barwy wykresu
+  z tokenów motywu, koniec gestu i utrata fokusu (`gesture.js`); BiologyApi: ujęcia i pory roku po id (`whole`,
+  `spring`…), argumenty sprawdzane przed zmianą stanu (nieznane pole, liczba poza zakresem, zły typ — błąd z opisem).
+- **Scena Genetyka** (edytor 0.84.0; decyzja 5 planu): rośliny z jednego wspólnego DNA — prefabrykat `plants/dna`
+  z nowym polem obiektu `dna` (geny literami, np. `D---BDR-D`; format sceny, edytor, API `add` / `set`, klucz modelu
+  w świecie), roślina liczy się w wątku; geny w oknie Właściwości (zapis literami, gen po genie, losowanie);
+  zachowanie „Wzrost” (`dnaGrow`) — w ▶ Graj roślina rośnie od nasiona (tempo, pory roku, od nasiona; sygnały `growing`,
+  `grown`). Gotowa scena z czterema roślinami z doktora. Opis: `docs/scene/genetics.md`.
+- Doktor modeli 1.19.0: rośliny GrowKit w `tools/doctor/sources/plants.js` (te same modele i chwile co na poligonie,
+  w tym 4 rośliny z DNA; 54 nowe pozycje wzorca) — bez błędów; przy korze ostrzeżenie `uvstretch` i uwaga `uvsmear`
+  (UV wzdłuż gałęzi).
+- Sprawdzenie z poligonem: dąb (ziarno 1, 50 lat) — 142 543 metamery, po 40,6 roku 11,256 m i pierśnica 0,4587 m;
+  przykład z ziarnem 7 — te same liczby.
+
 ## Program 0.182.1 — 2026-12-18 (cięcie kamienia: wielkość i numer kamienia)
 
 - Scena Cięcie kamienia (edytor 0.83.1), decyzja właściciela: wielkość kamienia (6, 7, 8, 9, 10 cm) i jego numer (1–999)

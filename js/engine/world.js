@@ -70,7 +70,7 @@ export function createWorld(container, store, onWarn) {
     const p = prefab(o.prefab);
     if (!p) { onWarn && onWarn(o.prefab); return; }
     if (p.needs === 'space' && !spaceReady()) { later(); return; }
-    const b = p.build({ asset: assetData(o) }), g = new THREE.Group(), slots = materialSlots(b.kit, b.root); applyMaterials(b.root, b.kit, o.materials); g.userData.sceneId = o.id; g.add(b.root);
+    const b = p.build({ asset: assetData(o), ...(p.dna ? { dna: o.dna || '' } : {}) }), g = new THREE.Group(), slots = materialSlots(b.kit, b.root); applyMaterials(b.root, b.kit, o.materials); g.userData.sceneId = o.id; g.add(b.root);
     const lb = new THREE.Box3().setFromObject(g);   // obrys w układzie obiektu (g jeszcze bez położenia) — lekarz sceny
     const parts = solidParts(b.kit, g);              // części bryły z zderzaczy modelu (ogrodzenie, platforma…) — lekarz sceny
     const cargo = b.kit && Array.isArray(b.kit.cargo) ? b.kit.cargo.map((c) => ({ min: c.at.map((v, k) => v - c.half[k]), max: c.at.map((v, k) => v + c.half[k]) })) : null;   // przestrzeń ładunkowa (skrzynia) — lekarz sceny
@@ -163,7 +163,7 @@ export function createWorld(container, store, onWarn) {
   // zasób obiektu (pole „asset”, rodzaj z prefabrykatu, np. bryła z bloków): dane albo null — model domyślny
   function assetData(o) { const p = prefab(o.prefab); return p && p.assetKind && o.asset ? getAsset(p.assetKind, o.asset) : null; }
   // co wyznacza zbudowany model: prefabrykat, dane zasobu i materiały gniazd (zapis zasobu w laboratorium przebudowuje model)
-  const keyOf = (o) => o.prefab + (o.asset ? '|' + o.asset + '|' + JSON.stringify(assetData(o)) : '') + (o.materials ? '|m:' + materialsKey(o.materials) : '');
+  const keyOf = (o) => o.prefab + (o.dna ? '|dna:' + o.dna : '') + (o.asset ? '|' + o.asset + '|' + JSON.stringify(assetData(o)) : '') + (o.materials ? '|m:' + materialsKey(o.materials) : '');
   // modele, które trzeba zbudować (nowe, z innym prefabrykatem albo zasobem)
   const pending = () => store.scene.objects.filter((o) => { const r = built.get(o.id); return !r || r.key !== keyOf(o); });
   function syncObjects() {

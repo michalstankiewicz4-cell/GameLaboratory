@@ -46,6 +46,7 @@
 //   store.trial(fn), store.atomic(fn) — próba na sucho i „wszystko albo nic” (editor/js/core/store.js); bez nich paczka
 //                  z dry / atomic kończy się błędem „not-available”
 import { normalize, clone } from './scene-data.js';
+import { parseCode, dnaCode, GENES, CODE } from '../models/plants/growkit/dna.js';   // pole dna roślin z DNA (genetyka)
 import { describe as graphicsCatalog, sceneHas, optionsFor } from '../core/graphics-options.js';   // opcje grafiki gry
 import { normalizeRules, TRIGGERS, CONDITIONS, EFFECTS, PLAY_CMDS } from './rules.js';
 import { normalizeSaveSettings, saveSettingsOf, AUTO_KINDS, sceneHash } from './save.js';
@@ -54,8 +55,8 @@ const COMMANDS = {
   help: { args: '', does: 'this list' },
   describe: { args: '', does: 'the whole scene as data (format gamelab-scene) and a short summary' },
   prefabs: { args: '[family]', does: 'the models that can be added: id, name, family, where it stands, behaviours, and the kind of asset it takes (asset)' },
-  add: { args: 'prefab, [name], [pos [x,y,z] m], [ground] (true — stands on the terrain: y is the ground height under pos, pos y is then the height above it; on the sea — the waterline), [rot [pitch,heading,roll] °], [scale], [behavior], [asset], [shot], [sound], [id] (its own id: letters, digits, _ -; must be free)', does: 'adds a model; returns its id (asset — a named asset of the kind the model takes, e.g. a block body from the blocks lab)' },
-  set: { args: 'id | name, then any of: newName (with id also name), prefab, pos, rot, scale, behavior, orbit { around: id | name ("" — the nearest heavier body), period: s } (the orbit behaviour), asset (a named asset of the kind the model takes; "" — the default model), materials ({ slot: material } — swap a material of the model: a ready MatKit material "preset:rusty", "preset:concrete"… or a material asset from the materials lab; "" — the model’s own; the slots: "materials" command), shot (a ship that shoots: the look of its shots — an effect id or a saved effect from the effects lab; "" — the shot), sound (a sound at the object during play: a ready sound — fire, engine, bird…, a ready place ambience — forest, park, seaside, storm, night, campfire, or a sound / ambience asset from the sound effects lab; "" — none), soundRange (m: full volume up to it, then it fades — about 8.5× further it is at 10%; 0 — the default of the sound)', does: 'changes an object' },
+  add: { args: 'prefab, [name], [pos [x,y,z] m], [ground] (true — stands on the terrain: y is the ground height under pos, pos y is then the height above it; on the sea — the waterline), [rot [pitch,heading,roll] °], [scale], [behavior], [asset], [shot], [sound], [dna], [id] (its own id: letters, digits, _ -; must be free)', does: 'adds a model; returns its id (asset — a named asset of the kind the model takes, e.g. a block body from the blocks lab)' },
+  set: { args: 'id | name, then any of: newName (with id also name), prefab, pos, rot, scale, behavior, orbit { around: id | name ("" — the nearest heavier body), period: s } (the orbit behaviour), asset (a named asset of the kind the model takes; "" — the default model), materials ({ slot: material } — swap a material of the model: a ready MatKit material "preset:rusty", "preset:concrete"… or a material asset from the materials lab; "" — the model’s own; the slots: "materials" command), shot (a ship that shoots: the look of its shots — an effect id or a saved effect from the effects lab; "" — the shot), sound (a sound at the object during play: a ready sound — fire, engine, bird…, a ready place ambience — forest, park, seaside, storm, night, campfire, or a sound / ambience asset from the sound effects lab; "" — none), soundRange (m: full volume up to it, then it fades — about 8.5× further it is at 10%; 0 — the default of the sound), dna (a plant from DNA — plants/dna: the genes as letters, e.g. "D---BDR-D"; "" — the default plant)', does: 'changes an object' },
   materials: { args: 'id | name', does: 'the material slots of the object (swap with set materials), what each has now, and the materials to choose from' },
   move: { args: 'id | name, by [dx,dy,dz] m', does: 'moves an object by an offset' },
   remove: { args: 'id | name', does: 'removes an object' },
@@ -96,7 +97,7 @@ export const CODES = {
   'missing': 'a required argument is missing (field)', 'bad-type': 'an argument has the wrong type (field)',
   'out-of-range': 'a number is outside its range (field)', 'unknown-choice': 'a name that is not on the list of choices (field)',
   'unknown-prefab': 'no such prefab (see prefabs)', 'unknown-object': 'no object with that id or name', 'ambiguous-object': 'several objects have that name — use the id',
-  'not-fitting': 'the value does not fit this object (behaviour, asset, shot, material slot)', 'no-ground': 'no ground under the point',
+  'not-fitting': 'the value does not fit this object (behaviour, asset, shot, material slot, dna)', 'no-ground': 'no ground under the point',
   'scene-playing': 'the scene is playing — stop first', 'not-playing': 'during play only — play first', 'not-available': 'not available on this page',
   'action-failed': 'the behaviour refused the action', 'invalid': 'the data is not valid',
   'conflict': 'several alternatives given in one command (one of them only) — field: the second one', 'not-atomic': 'a game or view command in an atomic batch (it cannot be undone)', 'not-in-dry-run': 'changes the game or the view — not in a dry run',
@@ -167,6 +168,12 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     if (c.soundRange != null) {   // zasięg dźwięku [m] — odległość pełnej głośności; 0 — domyślny rodzaju
       p.soundRange = num(c.soundRange, 'soundRange'); if (p.soundRange < 0 || p.soundRange > 2000) fail('soundRange: 0…2000 m (0 — the default of the sound)', 'out-of-range', 'soundRange');
     }
+    if (c.dna != null) {   // geny rośliny z DNA (prefabrykat z polem dna, np. plants/dna): zapis literami; "" — roślina domyślna
+      const pf = prefabs.find((q) => q.id === prefabId), n = String(c.dna).trim().toUpperCase();
+      if (!(pf && pf.dna)) { if (n !== '') fail(`${prefabId} has no DNA (plants/dna has)`, 'not-fitting', 'dna'); }
+      else if (n !== '' && !parseCode(n)) fail(`dna: ${GENES.length} letters in gene order (${GENES.map((g) => g.key).join(', ')}): species letters ${Object.entries(CODE).map(([k, l]) => l + ' ' + k).join(', ')} or "-" (none), genes that fit the form — e.g. "D---BDR-D"; "" — the default plant`, 'invalid', 'dna');
+      p.dna = n === '' ? '' : dnaCode(parseCode(n));
+    }
     if (c.orbit != null) {   // zachowanie „orbita”: { around: id albo nazwa obiektu ("" — sam wybiera), period: s }
       const o = c.orbit, x = {};
       if (o.around != null) x.around = o.around === '' ? '' : target(typeof o.around === 'string' && !store.scene.objects.some((q) => q.id === o.around) ? { name: o.around } : { id: o.around }).id;
@@ -177,7 +184,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   }
   // punkt: [x, y, z] m albo obiekt (id albo nazwa) — jego położenie teraz (w grze: tam, gdzie go niesie zachowanie)
   const place = (p, f) => (Array.isArray(p) ? vec3(p, f) : (() => { const o = target(store.scene.objects.some((q) => q.id === p) ? { id: p } : { name: p }); return hooks.objectPos ? hooks.objectPos(o) : o.pos; })());
-  const summary = (o) => ({ id: o.id, name: o.name, prefab: o.prefab, pos: o.pos, rot: o.rot, scale: o.scale, ...(o.behavior != null ? { behavior: o.behavior } : {}), ...(o.orbit ? { orbit: o.orbit } : {}), ...(o.asset ? { asset: o.asset } : {}), ...(o.materials ? { materials: o.materials } : {}), ...(o.shot ? { shot: o.shot } : {}), ...(o.sound ? { sound: o.sound } : {}), ...(o.soundRange ? { soundRange: o.soundRange } : {}) });
+  const summary = (o) => ({ id: o.id, name: o.name, prefab: o.prefab, pos: o.pos, rot: o.rot, scale: o.scale, ...(o.behavior != null ? { behavior: o.behavior } : {}), ...(o.orbit ? { orbit: o.orbit } : {}), ...(o.asset ? { asset: o.asset } : {}), ...(o.materials ? { materials: o.materials } : {}), ...(o.shot ? { shot: o.shot } : {}), ...(o.sound ? { sound: o.sound } : {}), ...(o.soundRange ? { soundRange: o.soundRange } : {}), ...(o.dna ? { dna: o.dna } : {}) });
 
   const run1 = {
     help: () => ({ commands: COMMANDS, codes: CODES, notes: 'Units: metres, degrees. Y is up; heading 0 looks along +Z. An object is named by "id" or "name". A list of commands runs in order (one undo step). A batch { "commands": [ … ], "dry": true } tries the commands on a copy of the scene and tells what would change; "atomic": true — all or nothing (the first error undoes the batch). A failed command returns { ok: false, code, field, error } — code is one of codes.' }),
@@ -189,7 +196,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const S = store.scene;
       return { scene: clone(S), summary: `${S.name}: ${S.env.surface}, ${S.env.light}${S.env.look ? ', look ' + S.env.look : ''}; ${S.objects.length} object(s)${hooks.playing && hooks.playing() ? '; playing' : ''}` };
     },
-    prefabs: (c) => ({ prefabs: prefabs.filter((p) => !c.family || p.family === c.family).map((p) => ({ id: p.id, name: p.label, family: p.family, stands: p.surface, behaviors: behaviorsFor(p.id), ...(p.assetKind ? { asset: p.assetKind } : {}), ...(p.shoots ? { shoots: true } : {}) })) }),
+    prefabs: (c) => ({ prefabs: prefabs.filter((p) => !c.family || p.family === c.family).map((p) => ({ id: p.id, name: p.label, family: p.family, stands: p.surface, behaviors: behaviorsFor(p.id), ...(p.assetKind ? { asset: p.assetKind } : {}), ...(p.shoots ? { shoots: true } : {}), ...(p.dna ? { dna: true } : {}) })) }),
     add: (c) => {
       const p = prefabOf(c.prefab), x = patch({ ...c, newName: null }, p.id);
       let pos = x.pos || [0, p.surface === 'air' ? 30 : 0, 0];   // statek kosmiczny: na wysokości 0, jak inne

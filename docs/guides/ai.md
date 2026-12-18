@@ -100,7 +100,7 @@ Najważniejsze polecenia (pełna tabela: [`../../editor/README.md`](../../editor
 | `env { surface, light, look, sea, land, vegetation, rocks, sky, ui, cave, music, musicAction }` | środowisko: `sea` / `land` / `space` / `underground`; zasoby środowiska |
 | `add { prefab, name, pos, ground, rot, scale, behavior, asset, materials, shot, sound }` | dodaje model (`prefab` z `prefabs`; `ground: true` — stawia go na terenie pod `pos`) |
 | `camera { pos, target, fov }` | kamera widoku (`target` — punkt albo obiekt); bez pól — odczyt |
-| `set { id \| name, … , materials, sound, soundRange, orbit }`, `move`, `remove` | zmienia obiekt; `materials: { gniazdo: "preset:rusty" \| zasób material }` — podmiana materiału części modelu |
+| `set { id \| name, … , materials, sound, soundRange, orbit, dna }`, `move`, `remove` | zmienia obiekt; `materials: { gniazdo: "preset:rusty" \| zasób material }` — podmiana materiału części modelu; `dna: "D---BDR-D"` — geny rośliny z DNA (`plants/dna`) |
 | `materials { id \| name }` | gniazda materiałów obiektu, co mają teraz i z czego wybierać (gotowe MatKit, zapisane w laboratorium materiałów) |
 | `play`, `stop`, `act { name, action }`, `actions` | gra: zachowania, akcje obiektu (`fire`, `scan`, `destroy`, `work` — drzwi, właz…) |
 | `effect { effect, from, to \| at, path }`, `sound { sound, at }`, `music { play \| action }` | efekt z laboratorium efektów, dźwięk w miejscu, muzyka w grze |

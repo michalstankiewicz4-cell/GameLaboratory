@@ -29,9 +29,10 @@
 //   prune        nadpisane liczby reakcji na cięcie (tabela PR w grow.js)
 //   noPrune      bez przycinania w laboratorium (brak reguł cięcia z badań dla gatunku)
 //   look         wygląd: kora (bark), liść (leafShape), barwy liści { young, lammas, mature, autumn, fallen }
+// name, nameEn, latin — nazwa polska, angielska (GameLaboratory: UI po angielsku) i łacińska; nie wpływają na wzrost.
 // Znaczniki: [B] — z badań (źródła w docs/labs/biology.md), [P] — przyjęta, do sprawdzenia.
 export const OAK = {
-  id: 'oak', name: 'Dąb szypułkowy', latin: 'Quercus robur',
+  id: 'oak', name: 'Dąb szypułkowy', nameEn: 'Pedunculate oak', latin: 'Quercus robur',
   metamer: 0.1, leaves: 3, rosette: 4, shortMin: 0.3, shortLeaves: 5,   // [P]; liście stłoczone przy szczycie pędu [B]
   apical: [0.56, 0.46], apicalAge: 45,                                   // [P]; przewodnik za młodu, potem korona rozłożysta [B]
   alpha: 3, maxShoot: 9, firstFlush: 5, lammasAge: 30,                   // [P]; pędy świętojańskie młodych dębów [B]
@@ -47,7 +48,7 @@ export const OAK = {
 };
 // Lagerstremia indyjska (crape myrtle) — krzew albo małe drzewo wielopniowe; źródła w docs/labs/biology.md → „Lagerstremia”
 export const CRAPE = {
-  id: 'crape', name: 'Lagerstremia indyjska', latin: 'Lagerstroemia indica',
+  id: 'crape', name: 'Lagerstremia indyjska', nameEn: 'Crape myrtle', latin: 'Lagerstroemia indica',
   years: 25,                                                             // domyślnie lat symulacji w laboratorium
   metamer: 0.1, leaves: 4, leafSpread: 90, rosette: 0, shortMin: 0.3, shortLeaves: 4,   // liście naprzeciwległe, dwie pary na metamer [B]; liczby [P]
   opposite: true, divergence: 90,                                        // pary skrzyżowane (naprzeciwległe/podnaprzeciwległe) [B]
@@ -74,7 +75,7 @@ export const CRAPE = {
 };
 // Brzoza brodawkowata (silver birch) — drzewo pionierskie, szybko rosnące; źródła w docs/labs/biology.md → „Brzoza”
 export const BIRCH = {
-  id: 'birch', name: 'Brzoza brodawkowata', latin: 'Betula pendula', years: 50, noPrune: true,   // bez przycinania: reguł cięcia brzozy nie badaliśmy
+  id: 'birch', name: 'Brzoza brodawkowata', nameEn: 'Silver birch', latin: 'Betula pendula', years: 50, noPrune: true,   // bez przycinania: reguł cięcia brzozy nie badaliśmy
   metamer: 0.1, leaves: 3, rosette: 0, shortMin: 0.3, shortLeaves: 2,   // krótkopędy z 2 liśćmi [B]; liczby [P]
   apical: [0.64, 0.5], apicalAge: 25,                                    // za młodu wąsko stożkowa, potem owalna [B]; λ [P]
   alpha: 3.0, maxShoot: 10, firstFlush: 3, lammasAge: 40,                // [P]; długie pędy rosną przez lato (wzrost wolny) [B]
@@ -103,7 +104,7 @@ export const BIRCH = {
 };
 // Dzika róża (róża psia) — krzew o łukowatych pędach od nasady; źródła w docs/labs/biology.md → „Dzika róża”
 export const ROSE = {
-  id: 'rose', name: 'Róża dzika (psia)', latin: 'Rosa canina', years: 12, noPrune: true,   // bez przycinania: reguł cięcia róży nie badaliśmy
+  id: 'rose', name: 'Róża dzika (psia)', nameEn: 'Dog rose', latin: 'Rosa canina', years: 12, noPrune: true,   // bez przycinania: reguł cięcia róży nie badaliśmy
   metamer: 0.1, leaves: 2, rosette: 0, shortMin: 0.3, shortLeaves: 3,   // liście skrętoległe, złożone [B]; liczby [P]
   apical: [0.5, 0.45], apicalAge: 5,                                      // [P]
   alpha: 3.5, maxShoot: 20, firstFlush: 20, lammasAge: 0,                // pędy od nasady długie, łukowate [B]; liczby [P]
@@ -132,7 +133,7 @@ export const ROSE = {
   heightRef: (t) => 3 * (1 - Math.exp(-0.4 * t)),
 };
 export const WILLOW = {
-  id: 'willow', name: 'Wierzba płacząca (złota)', latin: 'Salix × sepulcralis ‘Chrysocoma’', years: 40, noPrune: true,   // bez przycinania: reguł cięcia wierzby nie badaliśmy
+  id: 'willow', name: 'Wierzba płacząca (złota)', nameEn: 'Golden weeping willow', latin: 'Salix × sepulcralis ‘Chrysocoma’', years: 40, noPrune: true,   // bez przycinania: reguł cięcia wierzby nie badaliśmy
   metamer: 0.1, leaves: 4, rosette: 0, shortMin: 0.3, shortLeaves: 3,   // [P]
   apical: [0.63, 0.45], apicalAge: 15,                                  // krótki pień, korona często szersza niż wysoka [B]; λ [P]
   alpha: 5.0, maxShoot: 14, firstFlush: 3, lammasAge: 40,                // szybko rośnie, długie pędy przez lato [B]; liczby [P]
@@ -164,7 +165,7 @@ const HERB_UI = { apical: [0.5, 0.5], apicalAge: 1, alpha: 3, shed: 0.03, leonar
 const herbPhen = { burst: 0.3, flush: 0.05, lammas: 0.5, autumn: 2, fall: [2, 2], keepDryAge: 0 };   // drzewna fenologia nieużywana
 const season = (H, t50, s) => (t) => H / (1 + Math.exp(-((t % 1) - t50) / s));                      // wysokość w sezonie (wykres)
 export const SUNFLOWER = {
-  ...HERB_UI, id: 'sunflower', name: 'Słonecznik zwyczajny', latin: 'Helianthus annuus', years: 1, phen: herbPhen,
+  ...HERB_UI, id: 'sunflower', name: 'Słonecznik zwyczajny', nameEn: 'Common sunflower', latin: 'Helianthus annuus', years: 1, phen: herbPhen,
   herb: {
     life: 'annual',
     cycle: { emerge: 0.36, senesce: 0.55, leafOff: 0.8, dryStem: 0.66, gone: 0.8 },   // siew pod koniec IV, wschody V; dojrzałość ~120 dni po siewie [B]; ułamki [P]
@@ -182,7 +183,7 @@ export const SUNFLOWER = {
   heightRef: season(2.2, 0.5, 0.035),
 };
 export const WHEAT = {
-  ...HERB_UI, id: 'wheat', name: 'Pszenica zwyczajna (jara)', latin: 'Triticum aestivum', years: 1, phen: herbPhen,
+  ...HERB_UI, id: 'wheat', name: 'Pszenica zwyczajna (jara)', nameEn: 'Common wheat (spring)', latin: 'Triticum aestivum', years: 1, phen: herbPhen,
   herb: {
     life: 'annual',
     cycle: { emerge: 0.29, senesce: 0.49, leafOff: 0.62, dryStem: 0.54, gone: 0.6 },    // siew IV, kłoszenie VI, zbiór VIII [P]
@@ -200,7 +201,7 @@ export const WHEAT = {
   heightRef: season(0.85, 0.4, 0.025),
 };
 export const TULIP = {
-  ...HERB_UI, id: 'tulip', name: 'Tulipan ogrodowy', latin: 'Tulipa gesneriana', years: 4, phen: herbPhen,
+  ...HERB_UI, id: 'tulip', name: 'Tulipan ogrodowy', nameEn: 'Garden tulip', latin: 'Tulipa gesneriana', years: 4, phen: herbPhen,
   herb: {
     life: 'perennial',                                                                   // bylina cebulowa: wiosną pęd z cebuli, latem spoczynek [B]
     cycle: { emerge: 0.2, senesce: 0.42, leafOff: 0.48, dryStem: 0.44, gone: 0.5 },     // wschodzi wczesną wiosną, liście zamierają w VI [B]; ułamki [P]
@@ -218,7 +219,7 @@ export const TULIP = {
   heightRef: season(0.45, 0.25, 0.02),
 };
 export const THISTLE = {
-  ...HERB_UI, id: 'thistle', name: 'Ostrożeń lancetowaty (oset)', latin: 'Cirsium vulgare', years: 2, phen: herbPhen,
+  ...HERB_UI, id: 'thistle', name: 'Ostrożeń lancetowaty (oset)', nameEn: 'Spear thistle', latin: 'Cirsium vulgare', years: 2, phen: herbPhen,
   herb: {
     life: 'biennial',                                                                    // 1. rok rozeta, 2. łodyga, kwitnie i obumiera [B]
     rosetteYear: { emerge: 0.3 },
@@ -234,7 +235,7 @@ export const THISTLE = {
   heightRef: (t) => (t < 1 ? 0.12 : 0.12 + 1.0 / (1 + Math.exp(-((t - 1) - 0.45) / 0.03))),
 };
 export const GRASS = {
-  ...HERB_UI, id: 'grass', name: 'Życica trwała (trawa)', latin: 'Lolium perenne', years: 3, phen: herbPhen,
+  ...HERB_UI, id: 'grass', name: 'Życica trwała (trawa)', nameEn: 'Perennial ryegrass', latin: 'Lolium perenne', years: 3, phen: herbPhen,
   herb: {
     life: 'perennial', cycle: { emerge: 0.15, senesce: 0.88, leafOff: 0.999, dryStem: 0.55, gone: 0.999 },   // trawa gazonowa, kępkowa [B]; pora [P]
     shoots: (y) => [8, 20, 35][Math.min(y, 2)], spread: 18, tillerDelay: 0.05, flowerShare: 0.3,          // gęsta kępa pędów [B]; liczby [P]

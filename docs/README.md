@@ -33,6 +33,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Strandbeest w scenie: maszyna krocząca z wiatru, bryły sztywne XPBD z przegubami (`js/behaviors/land/mech/rigid.js`) | [scene/strandbeest.md](scene/strandbeest.md) |
 | Pascaline w scenie: maszyna licząca Pascala, rysik myszą, styk kapsuł, przeniesienia | [scene/pascaline.md](scene/pascaline.md) |
 | Cięcie kamienia w scenie: piła na mokro, dłonie z przegubami, imadło, woda i szlam | [scene/stone-cut.md](scene/stone-cut.md) |
+| Genetyka w scenie: rośliny z DNA (GrowKit), geny w oknie Właściwości, wzrost w ▶ Graj | [scene/genetics.md](scene/genetics.md) |
 | Edytor sceny („Warsztat”, `editor/index.html`): obsługa, budowa, format sceny, API dla AI | [../editor/README.md](../editor/README.md), zmiany: [../editor/CHANGELOG.md](../editor/CHANGELOG.md) |
 | Silnik sceny (`js/scene/`) | [scene/README.md](scene/README.md) |
 | Gotowe sceny edytora (Port, Tornado nad Warszawą, Układ silnika, Warsztat, pokój z kafelkami; `editor/js/scenes/`) | [../editor/README.md](../editor/README.md) („Obsługa”, „Budowa”) |
@@ -72,7 +73,8 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Ulice (StreetKit: przekroje, skrzyżowania, sygnalizatory, latarnie, znaki, wiadukty, tunele, kładki, parkingi) | `labs/streets.html`, `js/models/streets/` | [labs/streets.md](labs/streets.md), [models/streets.md](models/streets.md) |
 | | Wnętrza (pokój z kafelkami: glazura, panele świetlne, woda z odbiciem; podziemne laboratorium akceleratora: sala z monitorami CRT, tunel z linią wiązki, korytarz w skale) | `labs/interiors.html`, `js/models/interiors/` | [labs/interiors.md](labs/interiors.md) |
 | | Rośliny | `labs/plants.html` | [labs/plants.md](labs/plants.md) |
-| | Skały | `labs/rocks.html` | [labs/rocks.md](labs/rocks.md) |
+| | Biologia (GrowKit: drzewo rośnie rok po roku, przycinanie) | `labs/biology.html`, `js/models/plants/growkit/` | [labs/biology.md](labs/biology.md) |
+| Geologia | Skały | `labs/rocks.html` | [labs/rocks.md](labs/rocks.md) |
 | | Minerały | `labs/minerals.html` | [labs/minerals.md](labs/minerals.md) |
 | | Przedmioty (złomowisko) | `labs/items.html`, `js/models/junkyard/` | [labs/items.md](labs/items.md), [models/junkyard.md](models/junkyard.md) |
 | Maszyny i mechanika | Mechanika (MechKit, ControlKit, ClockKit, FluidKit, OptiKit: zębatki, łańcuchy, pasy, sprzęgła, łożyska, zamiana ruchu, silnik, sterowanie, zegar, czujniki, płyny, optyka; napęd, fizyka, obwód) | `labs/mechanics.html`, `js/models/mech/` | [labs/mechanics.md](labs/mechanics.md), [models/mech.md](models/mech.md) |

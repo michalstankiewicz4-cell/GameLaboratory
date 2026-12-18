@@ -13,7 +13,14 @@ GrowKit: `js/models/plants/growkit/`:
 - `textures.js` — kora i liście liczone w przeglądarce;
 - `grow-worker.js` — liczenie w wątku.
 
-Strona: `js/labs/biology/biology.js`, `ui/pages/biology.css`.
+Strona: `js/labs/biology/biology.js`, `ui/pages/biology.css`. Kategoria Świat.
+
+**W GameLaboratory** (kopia z poligonu Tornado.io 0.106, laboratorium 0.12.0 → u nas 0.13.0; właściciel, 2026-12-18):
+scena przez wspólną scenę bazową laboratoriów (`js/labs/shared/lab-stage.js` — niebo, światło z pogodą, płaski grunt
+sceny bazowej zamiast trawy z `js/world/ground.js` poligonu), zapis `gameLab.biology.v1`, języki PL / EN (`T(pl, en)`
+z `js/labs/building-materials/lang.js`, gatunki mają `nameEn`), koniec gestu i utrata fokusu przez `js/core/gesture.js`,
+`BiologyApi` sprawdza argumenty przed zmianą stanu. Tylko gatunki naturalne — rośliny z DNA (laboratorium genetyczne
+poligonu) są sceną edytora **Genetyka** ([`docs/scene/genetics.md`](../scene/genetics.md)).
 
 Gatunki w kolejności opisu: dąb (cały opis do „Laboratorium”), lagerstremia, brzoza, dzika róża, wierzba płacząca,
 rośliny zielne, opadanie liści.
@@ -222,7 +229,7 @@ Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,
 - Opis: wiek, wysokość (z porównaniem), pierśnica na 1,3 m, korona, metamery, liście; wykres wysokości i pierśnicy.
 - Okno Drzewo: gatunek (11, lista z `SPECIES`), lata symulacji (od 1 — rośliny zielne), ziarno, λ młode i stare, α, próg samooczyszczania, wykładnik Leonarda,
   foto- i grawitropizm, kąt odgałęzień — **Wyhoduj od nowa**.
-- Okno Widok: liście, kamera dopasowana do drzewa, ujęcia (całe drzewo, korona od dołu, pień, liście, z góry).
+- Okno Kamera: liście, kamera dopasowana do drzewa, ujęcia (całe drzewo, korona od dołu, pień, liście, z góry).
 - Pasek: **🎲 Nowe drzewo** — inny osobnik (nowe ziarno losowania, cięcia znikają).
 - Okno **Przycinanie** (dąb i lagerstremia; u innych gatunków nieczynne, z wyjaśnieniem): ✂ Wskaż gałąź (kliknięcie w korę), 🔍 Zbliż, rodzaj cięcia, kąt, opis skutków z badań
   (z ostrzeżeniem przy > 25 % liści), ✂ Tnij (w chwili z suwaka Wiek), lista cięć z raną i czasem zarastania, 🔍 i ✕.
@@ -240,8 +247,9 @@ Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,
   metamerów ma miedziany odcień (`aMark` w `mesh.js`). Drzewo bez cięć nie ma żadnego oznaczonego metameru.
 - Chwila cięcia zaokrąglana w dół do 0,001 roku — cięcie nie wypada po chwili z suwaka (wcześniej gałąź czasem
   zostawała widoczna przy zatrzymanym czasie).
-- Zapis: `tornado.biology.v1`. Dla AI: `BiologyApi.grow(p)`, `at(lata)`, `season(nazwa)`, `play(bool)`,
-  `view(ujęcie)`, `state()`, `stats()`, `frame()`; przycinanie: `branches({ order, min })`, `axis(node)`,
+- Zapis: `gameLab.biology.v1`. Dla AI: `BiologyApi.grow(p)` (pola okna Drzewo i `species` — id gatunku; nieznane pole,
+  liczba poza zakresem — błąd), `at(lata)`, `season('spring' | 'summer' | 'autumn' | 'winter')`, `play(bool)`,
+  `view('whole' | 'under' | 'trunk' | 'leaves' | 'top')`, `state()`, `stats()`, `frame()`; przycinanie: `branches({ order, min })`, `axis(node)`,
   `select({ node, pos })`, `cut({ kind, angle })`, `cuts()`, `uncut(i)`, `zoom(i | 'sel')`, `newTree(seed?)`, `camera()`, `setCamera()`.
 
 ## Lagerstremia (biologia 0.4.0)
@@ -532,11 +540,11 @@ Dopasowanie:
 - róża: liczby `basal.lam`, `q`, `life` z pomiarów, gdy się znajdą;
 - okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają.
 
-Wspólne DNA roślin (mieszanie cech gatunków) — zrobione jako osobne laboratorium genetyczne: `docs/labs/genetics.md`.
+Wspólne DNA roślin (mieszanie cech gatunków) — w GameLaboratory scena edytora Genetyka: `docs/scene/genetics.md`.
 
-Lista pomysłów do zrobienia (z grzybami): `TODO.md`.
+Lista pomysłów do zrobienia (z grzybami): `TODO.md` poligonu Tornado.io.
 
-Do przeniesienia do GameLaboratory razem z PlantKit.
+Nasze laboratorium roślin (PlantKit) to inne modele (rośliny sceny nie rosną) — bez łączenia bez decyzji właściciela.
 
 ## Źródła
 

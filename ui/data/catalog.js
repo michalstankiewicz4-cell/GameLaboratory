@@ -137,6 +137,14 @@ window.GameLabCatalog =
       "img": "assets/scenes/stone-cut.jpg"
     },
     {
+      "id": "genetics",
+      "name": "Genetics",
+      "namePl": "Genetyka",
+      "desc": "Plants from one shared DNA: an oak with birch leaves and rose flowers, a rose with sunflower heads, a willow with tulip flowers — every gene from a real species; edit the genes and watch them grow from seed, year by year.",
+      "descPl": "Rośliny z jednego wspólnego DNA: dąb z liśćmi brzozy i kwiatami róży, róża z koszyczkami słonecznika, wierzba z kwiatami tulipana — każdy gen od prawdziwego gatunku; zmień geny i patrz, jak rosną z nasion rok po roku.",
+      "img": "assets/scenes/genetics.jpg"
+    },
+    {
       "id": "tiledRoom",
       "name": "Tiled room with water",
       "namePl": "Pokój z kafelkami i wodą",
@@ -492,6 +500,22 @@ window.GameLabCatalog =
       "saved": ["gameLab.plants."],
       "art": {
         "img": "assets/labs/plants.jpg"
+      }
+    },
+    {
+      "file": "labs/biology.html",
+      "cat": "world",
+      "name": "Biology lab",
+      "namePl": "Laboratorium biologiczne",
+      "doc": "docs/labs/biology.md",
+      "desc": "A tree grows year by year from a self-organising model: buds compete for light, Leonardo's rule, self-pruning, seasons; oak, crape myrtle, birch, willow, rose and herbs; pruning by the rules of research.",
+      "descPl": "Drzewo rośnie rok po roku z modelu samoorganizującego się: pąki konkurują o światło, reguła Leonarda, samooczyszczanie, pory roku; dąb, lagerstremia, brzoza, wierzba, róża i rośliny zielne; przycinanie według badań.",
+      "kind": "lab",
+      "kit": "GrowKit",
+      "phrases": ["ląd", "rośliny", "drzewa", "wzrost", "przycinanie", "biologia"],
+      "saved": ["gameLab.biology."],
+      "art": {
+        "img": "assets/labs/biology.jpg"
       }
     },
     {
@@ -1218,6 +1242,9 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "wzrost": "growth",
+    "przycinanie": "pruning",
+    "biologia": "biology",
     "wiki": "wiki",
     "blog": "blog",
     "dziennik": "journal",
