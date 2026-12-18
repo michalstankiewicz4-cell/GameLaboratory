@@ -1,6 +1,6 @@
 // Szkło laboratoryjne (ChemKit): zlewki z dzióbkiem (100, 250, 600 ml), kolby stożkowe Erlenmeyera (250, 500 ml),
 // cylinder miarowy (menzurka) 100 ml na sześciokątnej stopce, probówka 16 × 160 mm, butelki na odczynniki
-// (szkło bezbarwne i oranżowe, korek), butelka-wkraplacz z pipetą, słoik. Wymiary jak w katalogach szkła borokrzemowego
+// (szkło bezbarwne i oranżowe, korek), butelka-wkraplacz z pipetą, słoiki (250 i 100 ml), grubościenna butelka 30 ml (rtęć). Wymiary jak w katalogach szkła borokrzemowego
 // 3.3; ścianka 1,2–1,8 mm. Bryła to obrót przekroju ścianki (wewnątrz, krawędź z zaokrągleniem, na zewnątrz), dzióbek —
 // wygięcie krawędzi w stronę +x (tam naczynie się przechyla przy przelewaniu). Podziałka z białej emalii (kreski
 // i liczby na wysokości wyliczonej z objętości wnętrza), napis producenta.
@@ -18,9 +18,13 @@ export const GLASS = {
   rbf250: { kind: 'round', cap: 250, name: 'Kolba okrągłodenna 250 ml (szlif NS 29)', nameEn: 'Round-bottom flask 250 ml (NS 29 joint)', D: 0.085, H: 0.125, neck: 0.032, neckH: 0.04, t: 0.0016, grad: null },
   funnel: { kind: 'funnel', cap: 150, name: 'Lejek Ø 100 mm z sączkiem', nameEn: 'Funnel Ø 100 mm with filter paper', D: 0.1, H: 0.157, t: 0.0015, grad: null },
   burette: { kind: 'burette', cap: 50, name: 'Biureta 50 ml', nameEn: 'Burette 50 ml', D: 0.0145, H: 0.62, t: 0.0015, grad: [1, 50, 0.1] },
+  // rozdzielacz gruszkowy: stożkowe dno przechodzi w kurek (jak w biurecie), szyjka na korek szlifowany
+  sep250: { kind: 'sep', cap: 250, name: 'Rozdzielacz gruszkowy 250 ml', nameEn: 'Separatory funnel 250 ml', D: 0.082, H: 0.19, neck: 0.024, neckH: 0.022, t: 0.0016, grad: null },
   tube: { kind: 'tube', cap: 20, name: 'Probówka 16 × 160 mm', nameEn: 'Test tube 16 × 160 mm', D: 0.016, H: 0.16, t: 0.0008, grad: null },
   bottle: { kind: 'bottle', cap: 250, name: 'Butelka na odczynniki 250 ml', nameEn: 'Reagent bottle 250 ml', D: 0.068, H: 0.135, neck: 0.026, neckH: 0.022, t: 0.002, grad: null },
   dropper: { kind: 'dropper', cap: 50, name: 'Butelka-wkraplacz 50 ml', nameEn: 'Dropper bottle 50 ml', D: 0.040, H: 0.078, neck: 0.018, neckH: 0.014, t: 0.0016, grad: null },
+  jarS: { kind: 'jar', cap: 100, name: 'Słoik 100 ml', nameEn: 'Jar 100 ml', D: 0.052, H: 0.07, neck: 0.044, neckH: 0.01, t: 0.0018, grad: null },
+  vial: { kind: 'jar', cap: 30, name: 'Butelka grubościenna 30 ml', nameEn: 'Thick-walled bottle 30 ml', D: 0.036, H: 0.052, neck: 0.022, neckH: 0.012, t: 0.003, grad: null },
   jar: { kind: 'jar', cap: 250, name: 'Słoik', nameEn: 'Jar', D: 0.072, H: 0.085, neck: 0.062, neckH: 0.012, t: 0.002, grad: null },
 };
 
@@ -45,6 +49,7 @@ function fresnelGlass(m, base = 0.05, edge = 0.6, back = false) {
   return m;
 }
 const MAT = {};
+export const isGlassMat = (m) => Object.values(MAT).includes(m);   // wspólny materiał szkła (instancje w laboratorium)
 export function glassMat(kind = 'clear', side = THREE.FrontSide) {
   const key = kind + side; if (MAT[key]) return MAT[key];
   const amber = kind === 'amber';
@@ -81,14 +86,15 @@ function innerOf(d) {
     for (let k = 0; k <= 18; k++) { const a = -Math.PI / 2 + (Math.PI / 2 + pn) * k / 18; out.push([Rs * Math.cos(a), Rs + Rs * Math.sin(a)]); }
     const yn = out[out.length - 1][1]; out.push([rn, yn + d.neckH]); return out;
   }
+  if (d.kind === 'sep') { const rn = d.neck / 2 - d.t; return rounded([[0, 0], [0.0018, 0], [0.0032, 0.004, 0.002], [R, 0.1, 0.03], [rn, H - d.neckH, 0.014], [rn, H]]); }
   if (d.kind === 'funnel') { const rs = 0.0025, ys = 0.075; return [[0, 0], [rs, 0], [rs, ys], [R, ys + (R - rs) * Math.sqrt(3)]]; }   // nóżka i stożek 60°   // stożek do kurka i rura kalibrowana
   if (d.kind === 'tube') { const out = []; for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI / 2; out.push([R * Math.sin(a), R - R * Math.cos(a)]); } out.push([R, H]); return out; }
   const rn = d.neck / 2 - d.t, hn = H - d.neckH;
   if (d.kind === 'flask') return rounded([[0, 0], [R, 0, 0.008], [R * 0.97, 0.012, 0.01], [rn, hn, 0.012], [rn, H]]);
-  if (d.kind === 'jar') return rounded([[0, 0], [R, 0, 0.006], [R, H - d.neckH, 0.006], [rn, H - d.neckH * 0.5, 0.003], [rn, H]]);
+  if (d.kind === 'jar') return rounded([[0, 0], [R, 0, 0.006], [R, H - d.neckH, 0.006], [rn, H - d.neckH * 0.5, 0.003], [rn, H]], 4);
   // butelki: walec, bark, szyjka
   const sh = H - d.neckH - (R - rn) * 0.9;
-  return rounded([[0, 0], [R, 0, 0.005], [R, sh, 0.012], [rn, H - d.neckH, 0.006], [rn, H]]);
+  return rounded([[0, 0], [R, 0, 0.005], [R, sh, 0.012], [rn, H - d.neckH, 0.006], [rn, H]], 4);   // narożniki po 4 odcinki (półki)
 }
 
 const rAt = (inner, y) => { if (y <= inner[0][1]) return inner[0][0]; for (let i = 1; i < inner.length; i++) if (y <= inner[i][1]) { const [r0, y0] = inner[i - 1], [r1, y1] = inner[i]; return y1 > y0 ? r0 + (r1 - r0) * (y - y0) / (y1 - y0) : r1; } return inner[inner.length - 1][0]; };
@@ -168,7 +174,9 @@ export function glassware(id, { amber = false } = {}) {
   const outerR = (y) => rAt(inner, y - y0) + t;
   // przekrój od osi na zewnątrz w dół, potem wnętrzem w górę: tak obrócony daje ścianki zwrócone na zewnątrz szkła
   // (tylna warstwa — dalsze ścianki, przednia — bliższe)
-  const lathe = new THREE.LatheGeometry(prof.reverse(), 72);
+  // butelki, wkraplacze i słoiki (ok. 60 na półkach i w szafie) — 40 kolumn zamiast 72 (wydajność; gładkie normalne)
+  const shelf = d.kind === 'bottle' || d.kind === 'dropper' || d.kind === 'jar';
+  const lathe = new THREE.LatheGeometry(prof.reverse(), shelf ? 40 : 72);
   // dzióbek: krawędź zlewki i cylindra wygięta na zewnątrz w stronę +x (φ = 90°) i lekko w dół
   if (d.spoutBend !== false && (d.kind === 'beaker' || d.kind === 'cylinder')) {
     const p = lathe.attributes.position, sw = 0.5;
@@ -182,14 +190,14 @@ export function glassware(id, { amber = false } = {}) {
   }
   const kind = amber ? 'amber' : 'clear';
   const back = new THREE.Mesh(lathe, glassMat(kind, THREE.BackSide)), front = new THREE.Mesh(lathe, glassMat(kind, THREE.FrontSide));
-  back.renderOrder = 10; front.renderOrder = 14; back.userData.doctorOk = front.userData.doctorOk = ['clash', 'seethrough'];
+  back.renderOrder = 10; front.renderOrder = 14; back.userData.doctorOk = front.userData.doctorOk = ['clash', 'seethrough', 'zfight'];   // tylne i przednie ścianki to ta sama bryła (dwa przebiegi rysowania)
   front.userData.pickGlass = back.userData.pickGlass = true;
   group.add(back, front);
   // stopka cylindra: sześciokąt ze szkła
   if (d.kind === 'cylinder') {
     const sh = new THREE.Shape(); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + Math.PI / 6, r = 0.036; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const fg = new THREE.ExtrudeGeometry(sh, { depth: base - 0.002, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 1 }).rotateX(-Math.PI / 2).translate(0, 0.001, 0);
-    const fb = new THREE.Mesh(fg, glassMat('clear', THREE.BackSide)), ff = new THREE.Mesh(fg, glassMat('clear', THREE.FrontSide)); fb.renderOrder = 10; ff.renderOrder = 14; fb.userData.doctorOk = ff.userData.doctorOk = ['clash', 'seethrough']; group.add(fb, ff);
+    const fb = new THREE.Mesh(fg, glassMat('clear', THREE.BackSide)), ff = new THREE.Mesh(fg, glassMat('clear', THREE.FrontSide)); fb.renderOrder = 10; ff.renderOrder = 14; fb.userData.doctorOk = ff.userData.doctorOk = ['clash', 'seethrough', 'zfight']; group.add(fb, ff);
   }
   const tab = volTable(inner, H);
   if (d.grad) group.add(gradDecal(d, inner, y0, tab, outerR));
@@ -200,7 +208,7 @@ export function glassware(id, { amber = false } = {}) {
   const yAt = (V) => { if (V <= 0) return 0; for (let i = 1; i < tab.vs.length; i++) if (tab.vs[i] >= V) { const f = (V - tab.vs[i - 1]) / (tab.vs[i] - tab.vs[i - 1]); return tab.ys[i - 1] + (tab.ys[i] - tab.ys[i - 1]) * f; } return H; };
   const rimR = rr + t / 2, spout = new THREE.Vector3((d.kind === 'beaker' ? rimR * 1.1 : d.kind === 'cylinder' ? rimR * 1.25 : rimR), yr + t * 0.3, 0);
   if (d.kind === 'funnel') group.userData.stemTip = new THREE.Vector3(0, 0, 0);
-  const out = { group, id, def: d, tab, inner, H, y0, base, rim: { r: rimR, y: yr }, spout, glassKg, volAt, yAt, cap: d.cap, outerR, volMax: tab.vs[tab.vs.length - 1], rAt: (y) => rAt(inner, y) };
+  const out = { group, id, def: d, liqSeg: shelf ? 32 : 0, tab, inner, H, y0, base, rim: { r: rimR, y: yr }, spout, glassKg, volAt, yAt, cap: d.cap, outerR, volMax: tab.vs[tab.vs.length - 1], rAt: (y) => rAt(inner, y) };
   group.userData.glass = out;
   return out;
 }
@@ -220,12 +228,26 @@ export function stopper(g, kind = 'glass') {
     const pts = [new THREE.Vector2(1e-4, -0.016), new THREE.Vector2(rim.r * 0.86, -0.016), new THREE.Vector2(rim.r * 1.02, 0.001), new THREE.Vector2(rim.r * 1.25, 0.004), new THREE.Vector2(rim.r * 1.25, 0.009), new THREE.Vector2(rim.r * 0.5, 0.012), new THREE.Vector2(rim.r * 0.55, 0.02), new THREE.Vector2(rim.r * 1.1, 0.024), new THREE.Vector2(rim.r * 1.1, 0.03), new THREE.Vector2(1e-4, 0.031)];
     const geo = new THREE.LatheGeometry(pts, 40), b = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), f = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); b.renderOrder = 10; f.renderOrder = 14; grp.add(b, f);
   }
-  grp.position.y = rim.y; grp.traverse((o) => { if (o.isMesh) o.userData.doctorOk = ['clash', 'seethrough']; });
+  grp.position.y = rim.y; grp.traverse((o) => { if (o.isMesh) o.userData.doctorOk = ['clash', 'seethrough', 'zfight']; });   // korek szklany: dwa przebiegi tej samej bryły
+  return grp;
+}
+
+// szkiełko zegarkowe: wycinek sfery (szkło 1,5 mm), wypukłością w dół — średnica d, ugięcie 8 % średnicy; leży na brzegu
+// naczynia (y = 0 — krawędź); kg — masa ze szkła (2500 kg/m³)
+export const WATCH = { t: 0.0015, sag: 0.08 };
+export function watchGlass(d) {
+  const R = d / 2, sag = d * WATCH.sag, t = WATCH.t, n = 10, pts = [];
+  for (let i = 0; i <= n; i++) { const r = R * i / n; pts.push(new THREE.Vector2(Math.max(1e-4, r), -sag * (1 - (r / R) ** 2))); }
+  for (let i = n; i >= 0; i--) { const r = R * i / n; pts.push(new THREE.Vector2(Math.max(1e-4, r), -sag * (1 - (r / R) ** 2) + t)); }
+  const geo = new THREE.LatheGeometry(pts, 48), grp = new THREE.Group();
+  const b = new THREE.Mesh(geo, glassMat('clear', THREE.BackSide)), f = new THREE.Mesh(geo, glassMat('clear', THREE.FrontSide)); b.renderOrder = 10; f.renderOrder = 14; grp.add(b, f);
+  grp.traverse((o) => { if (o.isMesh) o.userData.doctorOk = ['clash', 'seethrough', 'zfight']; });
+  grp.userData.kg = Math.PI * R * R * t * 2500; grp.userData.sag = sag;
   return grp;
 }
 
 /* ---------------- etykieta odczynnika ---------------- */
-const HAZ = { corr: 'Żrący', ox: 'Utleniający', tox: 'Toksyczny', env: 'Szkodliwy dla środowiska' };
+const HAZ = { corr: 'Żrący', ox: 'Utleniający', tox: 'Toksyczny', env: 'Szkodliwy dla środowiska', flam: 'Łatwopalny', water: 'Z wodą: gaz palny' };
 export function labelTex({ title, formula, sub, hazard, band = '#2d5ea8' }) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d');
   g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 512, 320); g.fillStyle = band; g.fillRect(0, 0, 512, 46);
@@ -236,7 +258,7 @@ export function labelTex({ title, formula, sub, hazard, band = '#2d5ea8' }) {
   if (sub) { g.font = '400 22px "IBM Plex Mono", monospace'; g.fillStyle = '#545a60'; g.fillText(sub, 18, 296); }
   if (hazard) { // piktogram GHS: czerwony romb z symbolem
     g.save(); g.translate(428, 210); g.rotate(Math.PI / 4); g.fillStyle = '#fff'; g.strokeStyle = '#d0141c'; g.lineWidth = 9; g.fillRect(-50, -50, 100, 100); g.strokeRect(-50, -50, 100, 100); g.restore();
-    g.fillStyle = '#111'; g.font = '700 54px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText({ corr: '⚗', ox: '◯', tox: '☠', env: '♣' }[hazard] || '!', 428, 230); g.textAlign = 'start';
+    g.fillStyle = '#111'; g.font = '700 54px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText({ corr: '⚗', ox: '◯', tox: '☠', env: '♣', flam: '🔥', water: '🔥' }[hazard] || '!', 428, 230); g.textAlign = 'start';
     g.font = '500 16px "Space Grotesk", sans-serif'; g.fillStyle = '#d0141c'; g.fillText(HAZ[hazard] || '', 372, 300);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;

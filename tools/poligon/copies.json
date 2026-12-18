@@ -163,17 +163,71 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/behaviors/land/chem/air.js": {
+      "from": "js/behaviors/chem/air.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
     "js/behaviors/land/chem/chem.js": {
       "from": "js/behaviors/chem/chem.js",
       "repo": "gl",
       "commit": "89dd093",
       "how": "wspólna"
     },
+    "js/behaviors/land/chem/column.js": {
+      "from": "js/behaviors/chem/column.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/behaviors/land/chem/condense.js": {
+      "from": "js/behaviors/chem/condense.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/behaviors/land/chem/crystals.js": {
+      "from": "js/behaviors/chem/crystals.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/behaviors/land/chem/electro.js": {
+      "from": "js/behaviors/chem/electro.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/behaviors/land/chem/env.js": {
+      "from": "js/behaviors/chem/env.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/behaviors/land/chem/fluo.js": {
+      "from": "js/behaviors/chem/fluo.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/behaviors/land/chem/metals.js": {
+      "from": "js/behaviors/chem/metals.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
     "js/behaviors/land/chem/rigs.js": {
       "from": "js/labs/chemistry/rigs.js",
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/behaviors/land/chem/substances.js": {
+      "from": "js/behaviors/chem/substances.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/behaviors/land/deform/shell-core.js": {
       "from": "js/deform/shell-core.js",
@@ -336,6 +390,18 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/labs/chemistry/scope-field.js": {
+      "from": "js/labs/chemistry/scope-field.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/labs/chemistry/scope.js": {
+      "from": "js/labs/chemistry/scope.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/labs/city/destruct/destruct.js": {
       "from": "js/labs/destruction/destruction.js",
@@ -543,9 +609,9 @@
     },
     "js/models/chem/burner.js": {
       "from": "js/models/chem/burner.js",
-      "repo": "gl",
-      "commit": "73075dd",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/models/chem/distill.js": {
       "from": "js/models/chem/distill.js",
@@ -553,17 +619,29 @@
       "commit": "73075dd",
       "how": "wspólna"
     },
+    "js/models/chem/electro.js": {
+      "from": "js/models/chem/electro.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/models/chem/furniture.js": {
+      "from": "js/models/chem/furniture.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
     "js/models/chem/glassware.js": {
       "from": "js/models/chem/glassware.js",
-      "repo": "gl",
-      "commit": "73075dd",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/models/chem/instruments.js": {
       "from": "js/models/chem/instruments.js",
-      "repo": "gl",
-      "commit": "73075dd",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/models/city/citykit.js": {
       "from": "js/models/city/citykit.js",
@@ -915,15 +993,33 @@
     },
     "js/render/chem/effects.js": {
       "from": "js/render/chem/effects.js",
-      "repo": "gl",
-      "commit": "89dd093",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/render/chem/liquid.js": {
       "from": "js/render/chem/liquid.js",
-      "repo": "gl",
-      "commit": "89dd093",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/render/chem/metal-pieces.js": {
+      "from": "js/render/chem/metal-pieces.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/render/chem/sparks.js": {
+      "from": "js/render/chem/sparks.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/render/chem/thermal.js": {
+      "from": "js/render/chem/thermal.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/render/effects/fire/firekit.js": {
       "from": "js/render/effects/fire/firekit.js",
@@ -936,6 +1032,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/render/merge-static.js": {
+      "from": "js/render/merge-static.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/render/optics/beams.js": {
       "from": "js/render/optics/beams.js",
@@ -1062,6 +1164,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "ui/pages/chem-scope.css": {
+      "from": "ui/pages/chem-scope.css",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "ui/pages/chemistry.css": {
       "from": "ui/pages/chemistry.css",
