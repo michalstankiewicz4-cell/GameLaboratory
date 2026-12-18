@@ -151,7 +151,7 @@ Po podziale (pozycja 4): wywołanie `mountPlay({ … })` wraca do `chemistry.js`
 `labs/chem-play.html` z nakładką `js/labs/chemistry/play.js`, `ui/pages/chem-play.css`, opis `docs/labs/chem-play.md`.
 Wymaga pozycji 4. Grupa z laboratorium chemicznym (laboratorium · tryb gry)? — decyzja właściciela.
 
-### 6. Laboratorium modeli sprzętu chemicznego (poligon 0.56, mikroskop szkolny 0.73)
+### 6. Laboratorium modeli sprzętu chemicznego (poligon 0.56, mikroskop szkolny 0.73) — ✅ 2026-12-18, GameLaboratory 0.181.0
 
 `labs/chem-models.html`, `js/labs/chem-models/` (katalog `catalog.js` czyta też doktor), importuje `../building/lang.js`
 (u nas `js/labs/building-materials/lang.js`). Doktor: katalog do `tools/doctor/sources/chem.js` (82 warianty). Wymaga

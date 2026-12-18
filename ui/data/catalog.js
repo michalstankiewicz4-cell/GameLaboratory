@@ -782,6 +782,20 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/chem-models.html",
+      "cat": "matter",
+      "name": "Chemistry equipment models lab",
+      "namePl": "Laboratorium modeli sprzętu chemicznego",
+      "doc": "docs/labs/chem-models.md",
+      "desc": "Every model from the chemistry lab on its own, with settings: beakers, flasks, test tube, measuring cylinder, burette, funnel, reagent bottles, metals in jars, thermometer, stoppers, Bunsen burner, stand, stirrer, condenser, electrodes, multimeter, power supply; dimensions, data and the model doctor — or all of them on the bench at once.",
+      "descPl": "Każdy model z laboratorium chemicznego osobno, z ustawieniami: zlewki, kolby, probówka, cylinder miarowy, biureta, lejek, butelki z odczynnikami, metale w słoikach, termometr, korki, palnik Bunsena, statyw, mieszadło, chłodnica, elektrody, multimetr, zasilacz; wymiary, dane i doktor modeli — albo wszystkie naraz na stole.",
+      "kind": "lab",
+      "kit": "ChemKit",
+      "phrases": ["modele", "szkło laboratoryjne", "probówka", "zlewka", "kolba", "menzurka", "statyw", "palnik"],
+      "saved": ["gameLab.chemmodels."],
+      "art": { "bg": ["#1f2a33", "#0e1216"], "svg": "<path d=\"M50 40H70V100H50Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M96 30H108V60L130 100H74L96 60Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M140 100V30M140 50H160\" stroke=\"#8e959b\" stroke-width=\"4\"/>" }
+    },
+    {
       "file": "labs/building-materials.html",
       "cat": "matter",
       "name": "Building materials lab",

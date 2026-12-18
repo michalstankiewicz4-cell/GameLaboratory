@@ -3,6 +3,25 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.181.0 — 2026-12-18 (laboratorium modeli sprzętu chemicznego z poligonu)
+
+Pozycja 6 planu `docs/guides/poligon.md` (osobny commit samej kopii, potem dopasowanie):
+
+- **Laboratorium modeli sprzętu chemicznego** `labs/chem-models.html` (0.4.1, poligon 0.4.0), kategoria Materiały
+  i grafika: każdy model ChemKit osobno na obrotowym talerzu z ustawieniami (szkło brunatne, zamknięcia, odczynnik na
+  etykiecie, metal w słoiku, płomień palnika, uchwyt statywu, materiał elektrody, meble…), dane z modelu, wymiary,
+  części i trójkąty, przycisk doktora modeli; albo wszystkie naraz na stole (kliknięcie — model osobno). Katalog
+  `js/labs/chem-models/catalog.js` (43 modele).
+- Dopasowanie: wspólna scena bazowa laboratoriów (`lab-stage.js`, bez gruntu — jak chemia), `lang.js` z laboratorium
+  materiałów budowlanych, ścieżki chemii `js/behaviors/land/chem/`, zapis `gameLab.chemmodels.v1` z ustawieniami
+  sprawdzanymi z opisem modelu (złe pola odpadają), koniec gestu `onGestureEnd`, klawisze puszczane przy utracie fokusu
+  (`onFocusLoss`), karta ładowania; ChemModelsApi sprawdza argumenty (nieznany model, pole spoza opisu albo zła wartość,
+  tryb, kamera — błąd z opisem przed zmianą).
+- Doktor (wzorzec): katalog w `tools/doctor/sources/chem.js` — każdy model z ustawieniami domyślnymi i każdy wariant pól
+  wyboru (94 nowe pozycje `chem/<id>[/<pole>=<wartość>]`); bez błędów, uwagi informacyjne jak przy dotychczasowych
+  modelach chemii (igły, rozciągnięta tekstura; palnik — znane ostrzeżenie `uvstretch` podstawy, jak w `chem/burner`).
+  Dotychczasowe pozycje wzorca bez zmian.
+
 ## Program 0.180.0 — 2026-12-18 (tryb gry chemii z poligonu, widżety UI gry)
 
 Pozycja 5 planu `docs/guides/poligon.md` (decyzja właściciela: grupa Chemia; pomysł właściciela: UI trybu gry do

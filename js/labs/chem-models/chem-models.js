@@ -1,26 +1,41 @@
 // Laboratorium modeli sprzętu chemicznego: każdy model z laboratorium chemicznego osobno, z ustawieniami (szkło
 // brunatne, zamknięcia, odczynnik na etykiecie, metal w słoiku, płomień palnika, uchwyt statywu, materiał elektrody…),
 // wymiarami i danymi z modelu, liczbą części i trójkątów oraz badaniem doktora modeli; albo wszystkie naraz na stole.
-// Katalog modeli: catalog.js (ten sam czyta doktor modeli). Dla AI: ChemModelsApi.
+// Katalog modeli: catalog.js (ten sam czyta doktor modeli — tools/doctor/sources/chem.js). Dla AI: ChemModelsApi.
+// Z Tornado.io (poligon); scena przez wspólną scenę bazową laboratoriów (js/labs/shared/lab-stage.js, jak chemia).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../../core/stage.js';
+import { createLabStage as createStage } from '../shared/lab-stage.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { num as argNum, text, oneOf, vec } from '../shared/args.js';
 import { createBench } from '../../models/chem/bench.js';
 import { examine } from '../../../tools/doctor/modeldoctor.js';
 import { CATS, MODELS, defaults } from './catalog.js';
 import { loadState } from '../shared/saved.js';
-import { T, translateDom } from '../building/lang.js';
+import { T, translateDom } from '../building-materials/lang.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const opt = (v, t) => el('option', { value: v, textContent: t });
-const KEY = 'tornado.chemmodels.v1';
+const KEY = 'gameLab.chemmodels.v1';
 const S = loadState(KEY, { mode: 'one', id: 'glass/beaker250', spin: true, opts: {} },
-  { mode: ['one', 'all'], id: (v) => MODELS.some((m) => m.id === v), spin: (v) => typeof v === 'boolean', opts: (v) => v && typeof v === 'object' });
+  { mode: ['one', 'all'], id: (v) => MODELS.some((m) => m.id === v), spin: (v) => typeof v === 'boolean', opts: (v) => !!v && typeof v === 'object' && !Array.isArray(v) });
+// ustawienia modelu: tylko pola z jego opisu (catalog.js) i tylko poprawne wartości — lista z wartości, pole wyboru
+// prawda / fałsz, suwak — liczba skończona w zakresie; reszta odpada (zapis z przeglądarki, API)
+function cleanOpts(m, o) {
+  const out = {}; if (!o || typeof o !== 'object') return out;
+  for (const q of m.opts || []) {
+    if (!Object.hasOwn(o, q.key)) continue; const v = o[q.key];
+    if (q.type === 'select' && q.values.some(([x]) => String(x) === String(v))) out[q.key] = q.values.find(([x]) => String(x) === String(v))[0];
+    else if (q.type === 'check' && typeof v === 'boolean') out[q.key] = v;
+    else if (q.type === 'range' && typeof v === 'number' && Number.isFinite(v) && v >= q.min && v <= q.max) out[q.key] = v;
+  }
+  return out;
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 const status = (t) => { $('status').textContent = t || ''; };
 translateDom();
 
-const stage = createStage($('view'), { far: 400, shadow: 2048 });
+const stage = createStage($('view'), { far: 400, shadow: 2048, surface: 'none' });   // wnętrze: podłoga z modelu stołu
 const { scene, camera, renderer } = stage;
 camera.near = 0.01; camera.updateProjectionMatrix();
 const bench = createBench(); scene.add(bench.group);
@@ -32,7 +47,7 @@ const allRoot = new THREE.Group(); allRoot.position.set(0, TOP, 0); scene.add(al
 
 /* ---------------- model ---------------- */
 let cur = null;   // { m, o, built, box }
-const optsOf = (m) => ({ ...defaults(m), ...(S.opts[m.id] || {}) });
+const optsOf = (m) => ({ ...defaults(m), ...cleanOpts(m, Object.hasOwn(S.opts, m.id) ? S.opts[m.id] : null) });
 // obrys z widocznych siatek (ukryte płomienie, kulki i światła nie powiększają modelu)
 function boxOf(root) {
   const box = new THREE.Box3(), b = new THREE.Box3(); root.updateMatrixWorld(true);
@@ -144,8 +159,9 @@ let drag = null;
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy); orbit.yaw -= dx * 0.005; orbit.pitch = Math.max(-0.2, Math.min(1.52, orbit.pitch + dy * 0.004)); });
-cv.addEventListener('pointerup', (e) => {
-  if (drag && drag.moved < 4 && S.mode === 'all') {
+// koniec gestu: puszczenie (klik w trybie „wszystkie” — model osobno) albo przerwanie (anulowanie, utrata przechwycenia)
+onGestureEnd(cv, (e, { cancelled }) => {
+  if (!cancelled && drag && drag.moved < 4 && S.mode === 'all') {
     const r = cv.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObject(allRoot, true).find((h) => h.object.userData.modelId);
     if (hit) { setMode('one'); show(hit.object.userData.modelId); }
@@ -156,7 +172,7 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(
 const held = new Set(), fwd = new THREE.Vector3(), side = new THREE.Vector3();
 addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea')) return; if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) held.add(e.code); });
 addEventListener('keyup', (e) => held.delete(e.code));
-addEventListener('blur', () => held.clear());
+onFocusLoss(() => held.clear());
 function moveKeys(dt) {
   if (!held.size) return;
   const f = (held.has('KeyW') ? 1 : 0) - (held.has('KeyS') ? 1 : 0), s = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
@@ -184,15 +200,29 @@ $('spin').checked = S.spin; $('spin').onchange = () => { S.spin = $('spin').chec
 $('fit').onclick = () => { if (S.mode === 'one') fit(); };
 
 // ChemModelsApi.list() — identyfikatory, show(id, opcje?), mode('one' | 'all'), state(), doctor() — wynik doktora,
-// view(target, dist, yaw, pitch)
+// spin(tak / nie), view(target, dist, yaw, pitch); zły argument (nieznany model, pole spoza opisu modelu, liczba poza
+// zakresem) — błąd z opisem, zanim cokolwiek się zmieni
+const modelOf = (id) => { text(id, 'model id', 80); const m = MODELS.find((q) => q.id === id); if (!m) throw new Error(`model id: unknown "${id}" (ChemModelsApi.list())`); return m; };
 window.ChemModelsApi = {
   list: () => MODELS.map((m) => m.id),
-  show(id, o = null) { const m = MODELS.find((q) => q.id === id); if (!m) return false; if (o) S.opts[id] = { ...optsOf(m), ...o }; setMode('one'); show(id); return this.state(); },
-  mode(m) { setMode(m); return S.mode; },
+  show(id, o = null) {
+    const m = modelOf(id);
+    if (o != null) {
+      if (typeof o !== 'object' || Array.isArray(o)) throw new Error('show: settings — an object { key: value } (state().opts)');
+      const c = cleanOpts(m, o), bad = Object.keys(o).filter((k) => !Object.hasOwn(c, k));
+      if (bad.length) throw new Error(`show: bad settings ${bad.slice(0, 5).join(', ')} for ${m.id} (keys: ${(m.opts || []).map((q) => q.key).join(', ') || 'none'})`);
+      S.opts[id] = { ...optsOf(m), ...c };
+    }
+    setMode('one'); show(id); return this.state();
+  },
+  mode(m) { setMode(oneOf(m, ['one', 'all'], 'mode')); return S.mode; },
   state: () => (cur ? { id: cur.m.id, opts: cur.o, size: cur.size.toArray(), parts: cur.parts, tris: cur.tris, data: cur.built.data.map(([pl, en, v]) => [pl, v]), mode: S.mode, all: allItems.length } : null),
-  doctor() { runDoctor(); return cur.doc ? cur.doc.textContent : ''; },
-  spin(on) { S.spin = !!on; $('spin').checked = S.spin; if (!S.spin) turn.rotation.y = 0; },
-  view(target, dist = 0.4, yaw = 0, pitch = 0.35) { if (target) orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
+  doctor() { if (!cur) return ''; runDoctor(); return cur.doc ? cur.doc.textContent : ''; },
+  spin(on) { S.spin = !!on; save(); $('spin').checked = S.spin; if (!S.spin) turn.rotation.y = 0; return S.spin; },
+  view(target, dist = 0.4, yaw = 0, pitch = 0.35) {
+    const t = target == null ? null : vec(target, 3, 'view: target'); dist = argNum(dist, 'view: dist', 0.03, 4); yaw = argNum(yaw, 'view: yaw'); pitch = argNum(pitch, 'view: pitch', -1.6, 1.6);
+    if (t) orbit.target.set(...t); Object.assign(orbit, { dist, yaw, pitch }); return true;
+  },
 };
 
 show(S.id); setMode(S.mode);

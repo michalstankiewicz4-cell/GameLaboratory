@@ -85,6 +85,8 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Materiały i grafika | Materiały (MatKit: PBR, starzenie) | `labs/materials.html`, `js/render/materials/` | [labs/materials.md](labs/materials.md) |
 | | Atomy (AtomKit: tablica Mendelejewa, model atomu; nuklidy NUBASE2020 i reakcje jądrowe; akcelerator AccelKit) | `labs/atoms.html`, `js/models/atoms/`, `js/models/accelerator/`, `js/behaviors/nuclear/` | [labs/atoms.md](labs/atoms.md), [models/atoms.md](models/atoms.md), [models/accelerator.md](models/accelerator.md), [behaviors/nuclear.md](behaviors/nuclear.md) |
 | | Chemia (ChemKit: szkło, palnik, statywy, destylacja; chemia roztworów, ciecz z załamaniem) | `labs/chemistry.html`, `js/models/chem/`, `js/render/chem/` | [labs/chemistry.md](labs/chemistry.md) |
+| | Chemia — tryb gry (widżety UI gry) | `labs/chem-play.html`, `js/labs/chemistry/play.js` | [labs/chem-play.md](labs/chem-play.md) |
+| | Modele sprzętu chemicznego (każdy model ChemKit z ustawieniami, doktor) | `labs/chem-models.html`, `js/labs/chem-models/` | [labs/chem-models.md](labs/chem-models.md) |
 | | Materiały budowlane (BuildKit: cegły, zaprawa, deski, posadzki, tynk, malowanie) | `labs/building-materials.html`, `js/models/building/` | [labs/building-materials.md](labs/building-materials.md) |
 | | Sztuka (obrazy 2D, ekspertyza) | `labs/art.html`, `js/render/art/` | [labs/art.md](labs/art.md) (obiekty: [labs/art/](labs/art/)) |
 | | Pixel Studio | `labs/pixel.html` | [labs/pixel/README.md](labs/pixel/README.md) |

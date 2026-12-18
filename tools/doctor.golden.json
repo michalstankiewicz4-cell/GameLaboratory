@@ -562,6 +562,24 @@
    "sliver": "176c8074"
   }
  },
+ "chem/bottles/reagent": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 3,
+   "size": [
+    0.07,
+    0.17,
+    0.07
+   ],
+   "triangles": 8032
+  },
+  "where": {
+   "sliver": "176c8074"
+  }
+ },
  "chem/burette": {
   "counts": {
    "sliver": 1,
@@ -622,6 +640,58 @@
    "uvsmear": "ba56474f"
   }
  },
+ "chem/distill/condenser": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 27,
+   "materials": 6,
+   "size": [
+    0.42,
+    0.33,
+    0.21
+   ],
+   "triangles": 16672
+  }
+ },
+ "chem/distill/condenser/mode=column": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 101,
+   "materials": 6,
+   "size": [
+    0.42,
+    0.46,
+    0.21
+   ],
+   "triangles": 17920
+  }
+ },
+ "chem/distill/condenser/mode=reflux": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 5,
+   "size": [
+    0.21,
+    0.48,
+    0.08
+   ],
+   "triangles": 16304
+  }
+ },
+ "chem/distill/filter": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0.09,
+    0.08,
+    0.09
+   ],
+   "triangles": 1440
+  }
+ },
  "chem/dropper": {
   "counts": {},
   "fingerprint": {
@@ -633,6 +703,136 @@
     0.04
    ],
    "triangles": 7312
+  }
+ },
+ "chem/electro/bridge": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.16,
+    0.11,
+    0.01
+   ],
+   "triangles": 4560
+  }
+ },
+ "chem/electro/electrode": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.01,
+    0.13,
+    0.01
+   ],
+   "triangles": 100
+  }
+ },
+ "chem/electro/electrode/k=Al": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.01,
+    0.13,
+    0.01
+   ],
+   "triangles": 100
+  }
+ },
+ "chem/electro/electrode/k=C": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.01,
+    0.14,
+    0.01
+   ],
+   "triangles": 168
+  }
+ },
+ "chem/electro/electrode/k=Cu": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.01,
+    0.13,
+    0.01
+   ],
+   "triangles": 100
+  }
+ },
+ "chem/electro/electrode/k=Fe": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.01,
+    0.13,
+    0.01
+   ],
+   "triangles": 100
+  }
+ },
+ "chem/electro/electrode/k=Mg": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.01,
+    0.13,
+    0.01
+   ],
+   "triangles": 100
+  }
+ },
+ "chem/electro/meter": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 6,
+   "size": [
+    0.09,
+    0.12,
+    0.17
+   ],
+   "triangles": 266
+  }
+ },
+ "chem/electro/supply": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 7,
+   "size": [
+    0.12,
+    0.14,
+    0.23
+   ],
+   "triangles": 252
+  }
+ },
+ "chem/electro/wire": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 1,
+   "size": [
+    0.2,
+    0.12,
+    0.05
+   ],
+   "triangles": 1104
   }
  },
  "chem/flask250": {
@@ -679,6 +879,805 @@
    "sliver": "bd855520"
   }
  },
+ "chem/furniture/cabinet": {
+  "counts": {
+   "uvsmear": 3
+  },
+  "fingerprint": {
+   "drawCalls": 21,
+   "materials": 4,
+   "size": [
+    0.9,
+    1.95,
+    0.46
+   ],
+   "triangles": 324
+  },
+  "where": {
+   "uvsmear": "f28c9414"
+  }
+ },
+ "chem/furniture/cupboard": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 2,
+   "size": [
+    0.7,
+    0.75,
+    1.39
+   ],
+   "triangles": 132
+  }
+ },
+ "chem/furniture/hood": {
+  "counts": {
+   "hidden": 1,
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 6,
+   "size": [
+    1.2,
+    2.72,
+    0.81
+   ],
+   "triangles": 420
+  },
+  "where": {
+   "hidden": "6387cf7f",
+   "uvsmear": "2075d8cc"
+  }
+ },
+ "chem/furniture/rack": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 28,
+   "materials": 4,
+   "size": [
+    0.18,
+    0.17,
+    0.09
+   ],
+   "triangles": 55200
+  },
+  "where": {
+   "sliver": "2c18e568"
+  }
+ },
+ "chem/glass/beaker100": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.05,
+    0.07,
+    0.05
+   ],
+   "triangles": 9216
+  }
+ },
+ "chem/glass/beaker250": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.1,
+    0.07
+   ],
+   "triangles": 9216
+  }
+ },
+ "chem/glass/beaker600": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.1,
+    0.13,
+    0.09
+   ],
+   "triangles": 9216
+  }
+ },
+ "chem/glass/bottle": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.07,
+    0.14,
+    0.07
+   ],
+   "triangles": 6400
+  }
+ },
+ "chem/glass/bottle/close=cap": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.07,
+    0.15,
+    0.07
+   ],
+   "triangles": 6560
+  }
+ },
+ "chem/glass/bottle/close=glass": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.07,
+    0.17,
+    0.07
+   ],
+   "triangles": 7840
+  },
+  "where": {
+   "sliver": "176c8074"
+  }
+ },
+ "chem/glass/burette": {
+  "counts": {
+   "sliver": 1,
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 12,
+   "materials": 5,
+   "size": [
+    0.04,
+    0.73,
+    0.01
+   ],
+   "triangles": 6892
+  },
+  "where": {
+   "sliver": "de5d3ac1",
+   "uvsmear": "70558f91"
+  }
+ },
+ "chem/glass/cylinder100": {
+  "counts": {
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 3,
+   "size": [
+    0.07,
+    0.23,
+    0.08
+   ],
+   "triangles": 9352
+  },
+  "where": {
+   "uvsmear": "ba56474f"
+  }
+ },
+ "chem/glass/cylinder100/close=rubber0": {
+  "counts": {
+   "sliver": 1,
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 4,
+   "size": [
+    0.07,
+    0.24,
+    0.08
+   ],
+   "triangles": 9608
+  },
+  "where": {
+   "sliver": "ad5536ae",
+   "uvsmear": "ba56474f"
+  }
+ },
+ "chem/glass/cylinder100/close=rubber1": {
+  "counts": {
+   "sliver": 1,
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 5,
+   "size": [
+    0.07,
+    0.24,
+    0.08
+   ],
+   "triangles": 9624
+  },
+  "where": {
+   "sliver": "ad5536ae",
+   "uvsmear": "ba56474f"
+  }
+ },
+ "chem/glass/cylinder100/close=rubber2": {
+  "counts": {
+   "sliver": 1,
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 5,
+   "size": [
+    0.07,
+    0.24,
+    0.08
+   ],
+   "triangles": 9624
+  },
+  "where": {
+   "sliver": "ad5536ae",
+   "uvsmear": "ba56474f"
+  }
+ },
+ "chem/glass/dropper": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.04,
+    0.08,
+    0.04
+   ],
+   "triangles": 6400
+  }
+ },
+ "chem/glass/dropper/close=dropper": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 4,
+   "size": [
+    0.04,
+    0.12,
+    0.04
+   ],
+   "triangles": 7312
+  }
+ },
+ "chem/glass/flask250": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.15,
+    0.08
+   ],
+   "triangles": 17280
+  }
+ },
+ "chem/glass/flask250/close=rubber0": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.08,
+    0.15,
+    0.08
+   ],
+   "triangles": 17536
+  },
+  "where": {
+   "sliver": "604c242a"
+  }
+ },
+ "chem/glass/flask250/close=rubber1": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.08,
+    0.15,
+    0.08
+   ],
+   "triangles": 17552
+  },
+  "where": {
+   "sliver": "604c242a"
+  }
+ },
+ "chem/glass/flask250/close=rubber2": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.08,
+    0.15,
+    0.08
+   ],
+   "triangles": 17552
+  },
+  "where": {
+   "sliver": "604c242a"
+  }
+ },
+ "chem/glass/flask500": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.1,
+    0.18,
+    0.1
+   ],
+   "triangles": 17280
+  }
+ },
+ "chem/glass/flask500/close=rubber0": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.1,
+    0.19,
+    0.1
+   ],
+   "triangles": 17536
+  },
+  "where": {
+   "sliver": "26341a17"
+  }
+ },
+ "chem/glass/flask500/close=rubber1": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.1,
+    0.19,
+    0.1
+   ],
+   "triangles": 17552
+  },
+  "where": {
+   "sliver": "26341a17"
+  }
+ },
+ "chem/glass/flask500/close=rubber2": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.1,
+    0.19,
+    0.1
+   ],
+   "triangles": 17552
+  },
+  "where": {
+   "sliver": "26341a17"
+  }
+ },
+ "chem/glass/funnel": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.1,
+    0.16,
+    0.1
+   ],
+   "triangles": 5472
+  },
+  "where": {
+   "sliver": "bd855520"
+  }
+ },
+ "chem/glass/jar": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.07,
+    0.09,
+    0.07
+   ],
+   "triangles": 6400
+  }
+ },
+ "chem/glass/jar/close=cap": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.07,
+    0.1,
+    0.07
+   ],
+   "triangles": 6560
+  }
+ },
+ "chem/glass/jar/close=glass": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.08,
+    0.12,
+    0.08
+   ],
+   "triangles": 7840
+  },
+  "where": {
+   "sliver": "51bf15dc"
+  }
+ },
+ "chem/glass/jarS": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.05,
+    0.07,
+    0.05
+   ],
+   "triangles": 6400
+  }
+ },
+ "chem/glass/jarS/close=cap": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.05,
+    0.09,
+    0.05
+   ],
+   "triangles": 6560
+  }
+ },
+ "chem/glass/jarS/close=glass": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.05,
+    0.1,
+    0.05
+   ],
+   "triangles": 7840
+  },
+  "where": {
+   "sliver": "29926b0c"
+  }
+ },
+ "chem/glass/rbf250": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.13,
+    0.08
+   ],
+   "triangles": 14112
+  }
+ },
+ "chem/glass/rbf250/close=rubber0": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.08,
+    0.13,
+    0.08
+   ],
+   "triangles": 14368
+  },
+  "where": {
+   "sliver": "604c242a"
+  }
+ },
+ "chem/glass/rbf250/close=rubber1": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.08,
+    0.13,
+    0.08
+   ],
+   "triangles": 14384
+  },
+  "where": {
+   "sliver": "604c242a"
+  }
+ },
+ "chem/glass/rbf250/close=rubber2": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.08,
+    0.13,
+    0.08
+   ],
+   "triangles": 14384
+  },
+  "where": {
+   "sliver": "604c242a"
+  }
+ },
+ "chem/glass/sep250": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.08,
+    0.19,
+    0.08
+   ],
+   "triangles": 15552
+  },
+  "where": {
+   "sliver": "f27d6def"
+  }
+ },
+ "chem/glass/tube": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.02,
+    0.16,
+    0.02
+   ],
+   "triangles": 8640
+  }
+ },
+ "chem/glass/tube/close=rubber0": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.02,
+    0.17,
+    0.02
+   ],
+   "triangles": 8896
+  },
+  "where": {
+   "sliver": "c04cfb36"
+  }
+ },
+ "chem/glass/tube/close=rubber1": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.02,
+    0.17,
+    0.02
+   ],
+   "triangles": 8912
+  },
+  "where": {
+   "sliver": "c04cfb36"
+  }
+ },
+ "chem/glass/tube/close=rubber2": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.02,
+    0.17,
+    0.02
+   ],
+   "triangles": 8912
+  },
+  "where": {
+   "sliver": "c04cfb36"
+  }
+ },
+ "chem/glass/vial": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.04,
+    0.05,
+    0.04
+   ],
+   "triangles": 6400
+  }
+ },
+ "chem/glass/vial/close=cap": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.04,
+    0.07,
+    0.04
+   ],
+   "triangles": 6560
+  }
+ },
+ "chem/glass/vial/close=glass": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.04,
+    0.08,
+    0.04
+   ],
+   "triangles": 7840
+  },
+  "where": {
+   "sliver": "e06b391c"
+  }
+ },
+ "chem/heat/burner": {
+  "counts": {
+   "sliver": 1,
+   "uvsmear": 4,
+   "uvstretch": 1
+  },
+  "fingerprint": {
+   "drawCalls": 19,
+   "materials": 11,
+   "size": [
+    0.33,
+    0.26,
+    0.15
+   ],
+   "triangles": 6250
+  },
+  "where": {
+   "sliver": "087c657d",
+   "uvsmear": "f28688a0",
+   "uvstretch": "087c657d"
+  }
+ },
+ "chem/heat/stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 5,
+   "size": [
+    0.23,
+    0.61,
+    0.21
+   ],
+   "triangles": 3556
+  }
+ },
+ "chem/heat/stand/a=burette": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 5,
+   "size": [
+    0.17,
+    0.61,
+    0.22
+   ],
+   "triangles": 1580
+  }
+ },
+ "chem/heat/stand/a=none": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 2,
+   "size": [
+    0.13,
+    0.61,
+    0.2
+   ],
+   "triangles": 740
+  }
+ },
+ "chem/heat/stand/a=ring": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 12,
+   "materials": 7,
+   "size": [
+    0.25,
+    0.61,
+    0.23
+   ],
+   "triangles": 2052
+  }
+ },
+ "chem/heat/stirrer": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 10,
+   "materials": 9,
+   "size": [
+    0.16,
+    0.11,
+    0.28
+   ],
+   "triangles": 1128
+  }
+ },
  "chem/jar": {
   "counts": {},
   "fingerprint": {
@@ -703,6 +1702,149 @@
     0.05
    ],
    "triangles": 6560
+  }
+ },
+ "chem/metals/jar": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 16,
+   "materials": 8,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 12976
+  }
+ },
+ "chem/metals/jar/m=Al": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 10,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 13948
+  }
+ },
+ "chem/metals/jar/m=Ca": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 10,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 13948
+  }
+ },
+ "chem/metals/jar/m=Cu": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 10,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 13948
+  }
+ },
+ "chem/metals/jar/m=Fe": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 10,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 13948
+  }
+ },
+ "chem/metals/jar/m=Ga": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 4,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 7588
+  }
+ },
+ "chem/metals/jar/m=Hg": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 4,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 9796
+  }
+ },
+ "chem/metals/jar/m=K": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 16,
+   "materials": 8,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 12976
+  }
+ },
+ "chem/metals/jar/m=Li": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 16,
+   "materials": 8,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 12976
+  }
+ },
+ "chem/metals/jar/m=Mg": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 10,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 13948
+  }
+ },
+ "chem/metals/jar/m=Zn": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 10,
+   "size": [
+    2,
+    2,
+    2
+   ],
+   "triangles": 13948
   }
  },
  "chem/rbf250": {
@@ -848,6 +1990,260 @@
   },
   "where": {
    "uvsmear": "128fdde8"
+  }
+ },
+ "chem/tools/microscope": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 9,
+   "size": [
+    0.13,
+    0.39,
+    0.2
+   ],
+   "triangles": 1588
+  }
+ },
+ "chem/tools/microscope/obj=0": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 9,
+   "size": [
+    0.13,
+    0.39,
+    0.2
+   ],
+   "triangles": 1588
+  }
+ },
+ "chem/tools/microscope/obj=2": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 9,
+   "size": [
+    0.13,
+    0.39,
+    0.2
+   ],
+   "triangles": 1588
+  }
+ },
+ "chem/tools/microscope/obj=3": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 9,
+   "size": [
+    0.13,
+    0.39,
+    0.2
+   ],
+   "triangles": 1588
+  }
+ },
+ "chem/tools/pasteur": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.01,
+    1,
+    0.01
+   ],
+   "triangles": 1120
+  }
+ },
+ "chem/tools/rubber": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.03,
+    0.02,
+    0.03
+   ],
+   "triangles": 272
+  },
+  "where": {
+   "sliver": "ad5536ae"
+  }
+ },
+ "chem/tools/rubber/holes=0": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.03,
+    0.02,
+    0.03
+   ],
+   "triangles": 256
+  },
+  "where": {
+   "sliver": "ad5536ae"
+  }
+ },
+ "chem/tools/rubber/holes=2": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.03,
+    0.02,
+    0.03
+   ],
+   "triangles": 272
+  },
+  "where": {
+   "sliver": "ad5536ae"
+  }
+ },
+ "chem/tools/slide": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 3,
+   "size": [
+    0.08,
+    0,
+    0.03
+   ],
+   "triangles": 132
+  }
+ },
+ "chem/tools/spatula": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.01,
+    0.19,
+    0
+   ],
+   "triangles": 680
+  }
+ },
+ "chem/tools/splint": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.14,
+    0.08,
+    0.01
+   ],
+   "triangles": 392
+  }
+ },
+ "chem/tools/splint/state=cold": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.14,
+    0.08,
+    0.01
+   ],
+   "triangles": 392
+  }
+ },
+ "chem/tools/splint/state=glowing": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.14,
+    0.08,
+    0.01
+   ],
+   "triangles": 392
+  }
+ },
+ "chem/tools/stopcock": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 9,
+   "materials": 4,
+   "size": [
+    0.04,
+    0.11,
+    0.01
+   ],
+   "triangles": 556
+  }
+ },
+ "chem/tools/thermometer": {
+  "counts": {
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 4,
+   "size": [
+    0.01,
+    0.3,
+    0.01
+   ],
+   "triangles": 1370
+  },
+  "where": {
+   "uvsmear": "128fdde8"
+  }
+ },
+ "chem/tools/tube": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.17,
+    0.12,
+    0.01
+   ],
+   "triangles": 3072
+  }
+ },
+ "chem/tools/tweezers": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 1,
+   "size": [
+    0.01,
+    0.12,
+    0.01
+   ],
+   "triangles": 84
+  }
+ },
+ "chem/tools/watch": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.08,
+    0.01,
+    0.08
+   ],
+   "triangles": 4032
   }
  },
  "chem/tube": {

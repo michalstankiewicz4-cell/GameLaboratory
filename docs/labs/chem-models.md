@@ -3,10 +3,16 @@
 Każdy model z laboratorium chemicznego osobno, na obrotowym talerzu na stole laboratoryjnym, z ustawieniami, albo
 wszystkie naraz (tryb „Wszystkie” — kliknięcie modelu pokazuje go osobno).
 
+Z Tornado.io (poligon, laboratorium 0.4.0; u nas od 0.4.1), kategoria **Materiały i grafika**. Scena przez wspólną scenę
+bazową laboratoriów (`js/labs/shared/lab-stage.js`, bez gruntu — podłoga z modelu stołu, jak w laboratorium chemicznym).
+Strona po polsku z tekstami angielskimi w `data-en` (`translateDom` z `js/labs/building-materials/lang.js`). Zapis
+w przeglądarce: `gameLab.chemmodels.v1` (ustawienia modeli sprawdzane z opisem modelu — złe pola odpadają).
+
 ## Pliki
 
 - `js/labs/chem-models/catalog.js` — katalog modeli (ChemKit z `js/models/chem/`): kategoria, nazwa, ustawienia,
-  budowa i dane. Ten sam katalog czyta doktor modeli (`tools/doctor/sources.js`, rodzina `chem/`).
+  budowa i dane. Ten sam katalog czyta doktor modeli (`tools/doctor/sources/chem.js`, rodzina `chem/`: model z ustawieniami
+  domyślnymi i każdy wariant pól wyboru do 12 wartości — id `chem/<id modelu>[/<pole>=<wartość>]`).
 - `js/labs/chem-models/chem-models.js` — strona: talerz, tryby, okna Modele i Ustawienia, dane w panelu informacji,
   kamera; `ChemModelsApi` dla AI i testów.
 - `ui/pages/chem-models.css` — reguły strony.
@@ -41,4 +47,6 @@ W panelu informacji: dane modelu, wymiary (z widocznych siatek), liczba części
 ## API
 
 `ChemModelsApi`: `list()`, `show(id, ustawienia?)`, `mode('one' | 'all')`, `state()` (id, ustawienia, wymiary,
-części, trójkąty, dane), `doctor()`, `spin(on)`, `view(target, dist, yaw, pitch)`.
+części, trójkąty, dane), `doctor()`, `spin(on)`, `view(target, dist, yaw, pitch)`. Zły argument — błąd z opisem przed
+zmianą: nieznany model, pole spoza opisu modelu albo zła wartość (lista — z wartości, pole wyboru — prawda / fałsz,
+suwak — liczba w zakresie), tryb inny niż `one` / `all`, kamera — liczby skończone (odległość 0,03–4 m).

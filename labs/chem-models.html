@@ -1,11 +1,18 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-own-pl>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title data-en="Chemistry equipment models lab — glassware, bottles, burner, stand, instruments, electrodes | Tornado.io">Laboratorium modeli sprzętu chemicznego — szkło, butelki, palnik, statyw, przyrządy, elektrody | Tornado.io</title>
-<meta name="description" content="Tornado.io: modele z laboratorium chemicznego osobno, z ustawieniami — zlewki, kolby, probówka, cylinder miarowy, biureta, lejek, butelki z odczynnikami, metale w słoikach, termometr, korki, palnik Bunsena, statyw, mieszadło, chłodnica, elektrody, multimetr, zasilacz; wymiary, dane i doktor modeli.">
+<title data-en="Chemistry equipment models lab — glassware, bottles, burner, stand, instruments, electrodes | GameLaboratory">Laboratorium modeli sprzętu chemicznego — szkło, butelki, palnik, statyw, przyrządy, elektrody | Tornado.io</title>
+<meta name="description" content="GameLaboratory: modele z laboratorium chemicznego osobno, z ustawieniami — zlewki, kolby, probówka, cylinder miarowy, biureta, lejek, butelki z odczynnikami, metale w słoikach, termometr, korki, palnik Bunsena, statyw, mieszadło, chłodnica, elektrody, multimetr, zasilacz; wymiary, dane i doktor modeli.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/chem-models.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chemistry equipment models — glassware, bottles, burner, instruments">
+<meta property="og:description" content="Every piece of the chemistry lab on its own, with settings, sizes and the model doctor.">
+<meta property="og:url" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/chem-models.html">
+<meta property="og:image" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="stylesheet" href="../ui/style/sea.css">
 <link rel="stylesheet" href="../ui/ui.css">
@@ -13,6 +20,7 @@
 </head>
 <!-- Laboratorium modeli sprzętu chemicznego (js/labs/chem-models/): katalog catalog.js (ChemKit — js/models/chem/), doktor modeli tools/doctor/. -->
 <body class="lab viewFits">
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-en="Loading the lab…">Ładowanie laboratorium…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
 <script src="../ui/shell/log.js"></script>
 <script src="../ui/data/versions.js"></script>
 <script src="../ui/data/catalog.js"></script>
@@ -42,7 +50,7 @@
 <div class="foot">
   <span id="fps"></span>
   <span class="sp"></span>
-  <span>Tornado.io</span>
+  <span>GameLaboratory</span>
 </div>
 <script src="../ui/shell/perf.js"></script>
 <script src="../ui/shell/labwin.js"></script>

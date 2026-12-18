@@ -10,6 +10,7 @@ import { createBench } from '../../../js/models/chem/bench.js';
 import { createStand, attachment, ATTACH } from '../../../js/models/chem/stand.js';
 import { thermometer, stopcock, rubberStopper, spatula, stirrer, stirBar } from '../../../js/models/chem/instruments.js';
 import { corkRing, filterPaper, splint } from '../../../js/models/chem/distill.js';
+import { MODELS as CHEM_MODELS, defaults as chemDefaults } from '../../../js/labs/chem-models/catalog.js';
 
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
 // stojące na blacie: grunt na dole bryły
@@ -42,3 +43,15 @@ export const models = [
   one('splint', 'Łuczywko', () => splint().group),
   one('bench', 'Stół laboratoryjny z półkami', () => createBench().group),
 ];
+
+// laboratorium modeli sprzętu chemicznego — każdy model z katalogu (js/labs/chem-models/catalog.js; z Tornado.io):
+// ustawienia domyślne i każdy wariant pól wyboru (do 12 wartości — np. każdy metal w słoiku, każda elektroda, każde
+// zamknięcie); stoi na blacie (grunt pod spodem)
+for (const m of CHEM_MODELS) {
+  const base = chemDefaults(m), vars = [[m.id, base]];
+  for (const q of m.opts || []) if (q.type === 'select' && q.values.length <= 12) for (const [v] of q.values) if (v !== q.def) vars.push([`${m.id}/${q.key}=${v}`, { ...base, [q.key]: v }]);
+  for (const [id, o] of vars) {
+    models.push({ id: 'chem/' + id, label: `Chemia: ${m.name}${id === m.id ? '' : ' — ' + id.slice(m.id.length + 1)}`, sub: 'land · ChemKit', family: 'chem',
+      build: () => done(G(m.build(o).root)) });
+  }
+}

@@ -11,9 +11,9 @@ import { corkRing, buildDistill, filterPaper, splint } from '../../models/chem/d
 import { electrode, meter, supply, bridge, wire, ELECTRODE } from '../../models/chem/electro.js';
 import { jarContents } from '../../render/chem/metal-pieces.js';
 import { rack, hood, cabinet, cupboard, RACK } from '../../models/chem/furniture.js';
-import { REAGENTS, REAGENT_CATS, reagentCat } from '../../behaviors/chem/chem.js';
-import { METALS, SHELF } from '../../behaviors/chem/metals.js';
-import { ELECTRODES } from '../../behaviors/chem/electro.js';
+import { REAGENTS, REAGENT_CATS, reagentCat } from '../../behaviors/land/chem/chem.js';
+import { METALS, SHELF } from '../../behaviors/land/chem/metals.js';
+import { ELECTRODES } from '../../behaviors/land/chem/electro.js';
 
 export const CATS = [
   { id: 'glass', name: 'Szkło laboratoryjne', nameEn: 'Laboratory glassware' },
