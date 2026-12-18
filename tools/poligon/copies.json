@@ -407,7 +407,7 @@
     "js/labs/chem-models/chem-models.js": {
       "from": "js/labs/chem-models/chem-models.js",
       "repo": "poligon",
-      "commit": "dc73c5d",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "js/labs/chemistry/": {
@@ -740,6 +740,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/models/human/fps-hands.js": {
+      "from": "js/models/human/fps-hands.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "js/models/junkyard/items/barrel.js": {
       "from": "js/models/junkyard/items/barrel.js",
       "repo": "gl",
@@ -1021,6 +1027,18 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/models/workshop/saw-vise.js": {
+      "from": "js/models/workshop/saw-vise.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/models/workshop/stone-saw.js": {
+      "from": "js/models/workshop/stone-saw.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     },
     "js/render/chem/effects.js": {
       "from": "js/render/chem/effects.js",
