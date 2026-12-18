@@ -36,6 +36,32 @@ szpatułka, palnik, łuczywko) — w `CHANGELOG.md` (0.119.2), a dla Tornado.io 
 | Termowizja | `js/render/chem/thermal.js` | materiały z barwą temperatury, gradient pionowy w cieczy grzanej od dołu |
 | Scalanie siatek | `js/render/merge-static.js` | nieruchome części mebli w jedną siatkę na materiał |
 
+### Skrypt laboratorium (`js/labs/chemistry/`)
+
+`chemistry.js` to start i rdzeń: ustawienia i ich zapis, scena i stół, palnik, naczynia i półki, symulacja, cienie, pętla.
+Reszta to części tworzone w kolejności, w jakiej stoją w `chemistry.js` (`createFurniture(C)`, `createPouring(C)`…),
+połączone kontekstem `C` (`context.js`): każda część udostępnia swoje nazwy przez `share(C, …)`; nazwy innych części
+rozpakowuje na początku (`const { … } = C` — gdy już istnieją i się nie zmieniają), a pozostałe czyta jako `C.nazwa`
+(zmienne `let`, np. `C.selected`, i to, co powstaje w części tworzonej później). Nowa nazwa używana w innej części —
+dopisać do `share` części, w której jest.
+
+| Plik | Co jest w środku |
+| --- | --- |
+| `furniture.js` | dygestorium i powietrze w pracowni, szafa na odczynniki, szafki, statywy na probówki |
+| `pouring.js` | ruch naczyń: lot, przelewanie strugą, krople, sypanie, naczynie na palnik, mieszanie, łyżeczka |
+| `metal-transfer.js` | przekładanie metali pęsetą i pipetą, kawałki w naczyniach (krok i obraz) |
+| `input.js` | wskazywanie i przeciąganie myszą, klawisze, kamera |
+| `windows.js` | okna: Sprzęt, statywy, Naczynie, mieszadło, palnik, próba płomieniowa, termostat |
+| `demos.js` | pokazy (scenariusze doświadczeń krok po kroku) |
+| `bench-save.js` | zapis stołu, czyszczenie, warunki pracowni, stanowisko pod nazwą, zaznaczenie |
+| `elements.js` | tablica pierwiastków i okno Pierwiastki |
+| `apparatus.js` | lejek z sączkiem, chłodnica, gaz nad cieczą i skraplanie, szkiełko, łuczywko |
+| `fire.js` | płonąca ciecz, wyrzut cieczy spod gorącej warstwy organicznej |
+| `electrochem.js` | ogniwo i elektroliza |
+| `thermal-uv.js` | kamera termowizyjna, lampa UV |
+| `api.js` | `window.ChemApi` — dla AI i testów |
+| `scope.js`, `scope-field.js` | mikroskop (osobny moduł, `createScope`) |
+
 ## Sprzęt
 
 | Część | Plik | Co robi |

@@ -76,7 +76,8 @@
     "docs/labs/strandbeest.md": "docs/scene/strandbeest.md",
     "labs/pascaline.html": "editor/js/scenes/pascaline.js",
     "js/labs/pascaline/pascaline.js": "js/scene/pascaline.js",
-    "docs/labs/pascaline.md": "docs/scene/pascaline.md"
+    "docs/labs/pascaline.md": "docs/scene/pascaline.md",
+    "js/labs/chemistry/chemistry.js": "js/labs/chemistry/"
   },
   "bases": {
     "docs/labs/building-materials.md": {
@@ -384,12 +385,6 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
-    },
-    "js/labs/chemistry/chemistry.js": {
-      "from": "js/labs/chemistry/chemistry.js",
-      "repo": "poligon",
-      "commit": "af569ab",
-      "how": "kopia"
     },
     "js/labs/chemistry/scope-field.js": {
       "from": "js/labs/chemistry/scope-field.js",
@@ -1302,6 +1297,12 @@
       "repo": "gl",
       "commit": "1a545c8",
       "how": "wspólna"
+    },
+    "js/labs/chemistry/": {
+      "from": "js/labs/chemistry/chemistry.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     }
   }
 }

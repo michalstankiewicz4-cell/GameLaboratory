@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.179.1 — 2026-12-18 (laboratorium chemiczne w częściach)
+
+- Laboratorium chemiczne 0.5.1: `js/labs/chemistry/chemistry.js` (ok. 1900 wierszy) podzielony na rdzeń (ok. 430 wierszy:
+  ustawienia, scena i stół, palnik, naczynia i półki, symulacja, cienie, pętla, start) i 13 części w tym samym folderze —
+  `furniture.js`, `pouring.js`, `metal-transfer.js`, `input.js`, `windows.js`, `demos.js`, `bench-save.js`, `elements.js`,
+  `apparatus.js`, `fire.js`, `electrochem.js`, `thermal-uv.js`, `api.js`. Części łączy kontekst `C` (`context.js`, `share`):
+  nazwy innych części rozpakowane na początku albo czytane jako `C.nazwa` (zmienne i to, co powstaje później). Kod bez
+  zmian działania — podział zrobiony narzędziem z analizą zasięgu nazw (ESLint: 0 niezdefiniowanych nazw).
+- Sprawdzone: te same liczby co przed podziałem i na poligonie (zobojętnianie, sód w wodzie, grzanie, pasta do zębów dla
+  słonia), wszystkie nowe funkcje przez ChemApi, przeciąganie naczynia myszą, klawisze kamery, przycisk Przygotuj, zapis
+  z metalem i wczytanie po odświeżeniu.
+- `tools/poligon/copies.json`: poligonowy `chemistry.js` przerobiony u nas na folder `js/labs/chemistry/` (zmiany
+  na poligonie — do przeniesienia ręcznie). Opis: `docs/labs/chemistry.md` → „Skrypt laboratorium”.
+
 ## Program 0.179.0 — 2026-12-18 (laboratorium chemiczne z poligonu)
 
 Pozycja 4 planu `docs/guides/poligon.md` — laboratorium chemiczne 0.5.0 (osobny commit samej kopii plików zmienionych
