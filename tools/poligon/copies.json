@@ -193,6 +193,36 @@
       "commit": "7913f61",
       "how": "kopia"
     },
+    "js/audio/speech/g2p.js": {
+      "from": "js/audio/speech/g2p.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/audio/speech/phones.js": {
+      "from": "js/audio/speech/phones.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/audio/speech/prosody.js": {
+      "from": "js/audio/speech/prosody.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/audio/speech/speechkit.js": {
+      "from": "js/audio/speech/speechkit.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/audio/speech/synth.js": {
+      "from": "js/audio/speech/synth.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "js/audio/voice/voicekit.js": {
       "from": "js/audio/voice/voicekit.js",
       "repo": "poligon",

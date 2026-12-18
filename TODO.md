@@ -82,6 +82,9 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   czy i jak (np. przy WebGPU: WGSL).
 
 ## Pomysły (właściciel, czekają na decyzję)
+- [ ] **Trawa 3D na płaskim gruncie** (właściciel, 2026-12-19 — decyzja na potem): z bliska płaski grunt sceny bazowej
+  to tekstura MatKit „Grass” ze zmiennością w położeniu świata (0.186.0); prawdziwe źdźbła 3D dałaby roślinność sceny
+  (trawa z laboratorium roślin) — koszt wydajności przy każdym płaskim gruncie.
 - [ ] **Składanie skomplikowanego zegarka** (właściciel, 2026-12-18 — po skończeniu kopiowania z poligonu): części
   mechanizmu leżą na blacie (jak na zdjęciu zegarmistrza: koła, mostki, sprężyna, wychwyt, tarcza, wskazówki, koperta),
   klikasz podświetloną część, a ona sama wchodzi na swoje miejsce; po złożeniu prawdziwa fizyka — pokazuje, jak zegarek
