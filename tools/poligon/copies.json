@@ -233,6 +233,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/behaviors/land/mech/pascaline.js": {
+      "from": "js/behaviors/mech/pascaline.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
     "js/behaviors/land/mech/physics.js": {
       "from": "js/behaviors/mech/physics.js",
       "repo": "poligon",
@@ -766,6 +772,18 @@
       "repo": "gl",
       "commit": "89dd093",
       "how": "wspólna"
+    },
+    "js/models/mech/pascaline/pascaline-mesh.js": {
+      "from": "js/models/mech/pascaline/pascaline-mesh.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/models/mech/pascaline/pascaline.js": {
+      "from": "js/models/mech/pascaline/pascaline.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/models/mech/power/battery.js": {
       "from": "js/models/mech/power/battery.js",
