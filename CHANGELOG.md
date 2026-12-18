@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.181.1 — 2026-12-18 (modele chemii: grupa i widok „Wszystkie”)
+
+- Laboratorium modeli sprzętu chemicznego 0.4.2 (propozycje przyjęte przez właściciela):
+  - w grupie **Chemia** jako trzecia zakładka (laboratorium · tryb gry · modele) — przełącznik grupy na pasku;
+  - tryb „Wszystkie”: duże meble (dygestorium, szafa na odczynniki, szafka) stoją na podłodze obok stołu pod ścianą,
+    a nie na blacie, gdzie zasłaniały resztę i kamerę; kamera startuje z obrysu modeli na stole (było: stałe miejsce —
+    kamera w środku dygestorium). Tak samo było na poligonie.
+
 ## Program 0.181.0 — 2026-12-18 (laboratorium modeli sprzętu chemicznego z poligonu)
 
 Pozycja 6 planu `docs/guides/poligon.md` (osobny commit samej kopii, potem dopasowanie):

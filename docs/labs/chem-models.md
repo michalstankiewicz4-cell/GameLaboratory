@@ -1,9 +1,11 @@
 # Laboratorium modeli sprzętu chemicznego (`labs/chem-models.html`)
 
 Każdy model z laboratorium chemicznego osobno, na obrotowym talerzu na stole laboratoryjnym, z ustawieniami, albo
-wszystkie naraz (tryb „Wszystkie” — kliknięcie modelu pokazuje go osobno).
+wszystkie naraz (tryb „Wszystkie” — kliknięcie modelu pokazuje go osobno; modele na stole rzędami, duże meble —
+dygestorium, szafy — na podłodze obok stołu pod ścianą, kamera z obrysu modeli na stole).
 
-Z Tornado.io (poligon, laboratorium 0.4.0; u nas od 0.4.1), kategoria **Materiały i grafika**. Scena przez wspólną scenę
+Z Tornado.io (poligon, laboratorium 0.4.0; u nas od 0.4.1), kategoria **Materiały i grafika**, grupa **chemia**
+(laboratorium · tryb gry · modele — przełącznik na pasku narzędzi). Scena przez wspólną scenę
 bazową laboratoriów (`js/labs/shared/lab-stage.js`, bez gruntu — podłoga z modelu stołu, jak w laboratorium chemicznym).
 Strona po polsku z tekstami angielskimi w `data-en` (`translateDom` z `js/labs/building-materials/lang.js`). Zapis
 w przeglądarce: `gameLab.chemmodels.v1` (ustawienia modeli sprawdzane z opisem modelu — złe pola odpadają).

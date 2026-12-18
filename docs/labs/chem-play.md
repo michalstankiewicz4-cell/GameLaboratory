@@ -2,7 +2,7 @@
 
 `labs/chem-play.html` — to samo laboratorium co `labs/chemistry.html` (ta sama chemia, modele, pokazy), ale bez
 bocznych okien: sama scena z nakładką widżetów UI gry. Zwykłe laboratorium zostaje bez zmian. Z Tornado.io (poligon,
-tryb gry 0.10.3; u nas 0.11.0), kategoria **Materiały i grafika**, grupa **chemia** (laboratorium · tryb gry —
+tryb gry 0.10.3; u nas 0.11.0), kategoria **Materiały i grafika**, grupa **chemia** (laboratorium · tryb gry · modele —
 przełącznik na pasku narzędzi obu stron, barwa `--chem`).
 
 ## Sterowanie
