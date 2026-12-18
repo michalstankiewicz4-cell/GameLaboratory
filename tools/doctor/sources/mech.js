@@ -6,6 +6,8 @@ import { countDraw } from './common.js';
 import { ITEMS } from '../../../js/labs/mechanics/items.js';
 import { buildStrandbeest } from '../../../js/models/mech/linkage/strandbeest.js';
 import { buildStrandbeestMeshes } from '../../../js/models/mech/linkage/strandbeest-mesh.js';
+import { buildPascaline } from '../../../js/models/mech/pascaline/pascaline.js';
+import { buildPascalineMeshes } from '../../../js/models/mech/pascaline/pascaline-mesh.js';
 
 const done = (root, opts = {}) => { root.updateMatrixWorld(true); return { root, measured: countDraw(root), opts: { planeEps: 0.01, ...opts } }; };
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -52,4 +54,16 @@ models.push({ id: 'linkage/strandbeest-leg', label: 'Strandbeest: one leg (6 bod
   const m = buildStrandbeest({ scale: 1.5 }), { root, groups, hitboxes } = buildStrandbeestMeshes(m); root.remove(hitboxes);
   const g = new THREE.Group(); for (const p of m.parts) if (p.leg === 0) g.add(groups[p.key]);
   return done(g, { ground: 0, planeEps: 0.0005 });
+} });
+
+// Pascaline (z Tornado.io, scena edytora „Pascaline”): cała maszyna (złożenie: każda bryła i skrzynka osobno — clash;
+// sworzeń zapadki w ramieniu B — userData.clashWith) i kolumna jednostek z zapadką i dźwignią przeniesienia; planeEps 0,2 mm
+models.push({ id: 'pascaline/machine', label: 'Pascaline (3 columns)', sub: 'land · Pascaline', family: 'pascaline', build: () => {
+  const { root, groups, box, hitboxes } = buildPascalineMeshes(buildPascaline()); root.remove(hitboxes);
+  return done(root, { ground: -0.006, planeEps: 0.0002, components: [...Object.values(groups), box] });
+} });
+models.push({ id: 'pascaline/column', label: 'Pascaline: units column with ratchet and carry lever', sub: 'land · Pascaline', family: 'pascaline', build: () => {
+  const m = buildPascaline(), { groups } = buildPascalineMeshes(m), g = new THREE.Group();
+  for (const k of ['col0', 'det0', 'lev0', 'pawl0']) g.add(groups[k]);
+  return done(g, { planeEps: 0.0002 });
 } });

@@ -40,7 +40,7 @@
 
 - Fizyka jest częścią środowiska — nie ma osobnego laboratorium fizyki.
 - Trzy środowiska, każde ze swoimi prawami: próżnia (ciąg, orbity), woda (wyporność, fale, opór), ląd (grawitacja, tarcie, kontakt z podłożem, szyny).
-- Bryły sztywne na lądzie: przedmioty (`land/items.js`) i odłamki budynków (`land/destruct/`) to dwa silniki połączone `land/bodies-link.js`; trzeci — bryły z przegubami XPBD `land/mech/rigid.js` (sworznie, z Tornado.io; Strandbeest — scena edytora, `docs/scene/strandbeest.md`); jeden wspólny silnik — w planie (`TODO.md`).
+- Bryły sztywne na lądzie: przedmioty (`land/items.js`) i odłamki budynków (`land/destruct/`) to dwa silniki połączone `land/bodies-link.js`; trzeci — bryły z przegubami XPBD `land/mech/rigid.js` (sworznie, styk kapsuł, sprężyny, uchwyt; z Tornado.io; sceny edytora Strandbeest i Pascaline, `docs/scene/strandbeest.md`, `pascaline.md`); jeden wspólny silnik — w planie (`TODO.md`).
 - Zachowanie testuje się w laboratorium środowiska, do którego należy (np. koło na szynie — ląd). Zachowania przechodzące między ośrodkami — przez przełącznik środowiska w laboratorium danej rodziny modeli.
 
 ## Podział materiału (decyzje)

@@ -117,6 +117,14 @@ window.GameLabCatalog =
       "img": "assets/scenes/strandbeest.jpg"
     },
     {
+      "id": "pascaline",
+      "name": "Pascaline",
+      "namePl": "Pascaline",
+      "desc": "Pascal's adding machine with three columns: drag the stylus round a wheel and the digits turn — carries, ratchets and levers push each other, rigid bodies in contact.",
+      "descPl": "Maszyna licząca Pascala z trzema kolumnami: poprowadź rysik po kole, a cyfry się obrócą — przeniesienia, zapadki i dźwignie pchają się nawzajem, bryły sztywne w styku.",
+      "img": "assets/scenes/pascaline.jpg"
+    },
+    {
       "id": "tiledRoom",
       "name": "Tiled room with water",
       "namePl": "Pokój z kafelkami i wodą",

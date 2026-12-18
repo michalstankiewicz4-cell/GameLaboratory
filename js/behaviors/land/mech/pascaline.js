@@ -1,12 +1,12 @@
 // Pascaline w ruchu: bryły, sworznie, sprężyny i pary styku z modelu (js/models/mech/pascaline/pascaline.js)
-// w świecie brył sztywnych XPBD (js/behaviors/mech/rigid.js). Jedyne, co porusza maszynę, to rysik trzymany „ręką”
+// w świecie brył sztywnych XPBD (js/behaviors/land/mech/rigid.js). Jedyne, co porusza maszynę, to rysik trzymany „ręką”
 // (podatny uchwyt — siła rośnie z odległością rysika od kursora) — reszta to styk kapsuł: rysik pcha szprychę, kołki
 // wieńca odpychają rolki zapadek, czop przeniesienia kopie dźwignię, zapadka przeniesienia pcha kołek wyższej kolumny.
 //
 // createPascaline({ model, substeps }) → { world, byKey, step(dt), stylus: { set(p), lift() }, digits(), value(), hand }
 // hand — ręka skryptowa (zerowanie, testy): dial(c, n) wkłada rysik w szczelinę n kolumny c i prowadzi go do ogranicznika.
 import { createRigid } from './rigid.js';
-import { STEP, DIM } from '../../models/mech/pascaline/pascaline.js';
+import { STEP, DIM } from '../../../models/mech/pascaline/pascaline.js';
 
 export function createPascaline({ model, substeps = 40 }) {
   const world = createRigid({ substeps, gravity: 9.81 });

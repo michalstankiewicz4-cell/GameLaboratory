@@ -29,6 +29,7 @@ import { addHousePrefabs } from './prefabs-houses.js';
 import { addStreetPrefabs } from './prefabs-streets.js';
 import { buildEngineLayout } from './mechanics.js';
 import { buildStrandbeestPrefab } from './strandbeest.js';
+import { buildPascalinePrefab } from './pascaline.js';
 import { buildMasonry } from '../models/building/builder.js';
 import { buildChemSetup } from './chemistry.js';
 import { buildWorkshopScene } from './workshop.js';
@@ -256,6 +257,8 @@ addStreetPrefabs(add);
 add('mech/machine', 'Engine layout (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', () => buildEngineLayout());
 // Strandbeest z Tornado.io: maszyna krocząca napędzana wiatrem (bryły sztywne i sworznie; zachowanie „strandbeest”, js/scene/strandbeest.js)
 add('mech/strandbeest', 'Strandbeest (walking machine)', 'mech', 'land', 'labs/mechanics.html', () => buildStrandbeestPrefab());
+// Pascaline z Tornado.io: maszyna licząca Pascala na blacie (styk brył; zachowanie „pascaline”, js/scene/pascaline.js)
+add('mech/pascaline', 'Pascaline (adding machine)', 'mech', 'land', 'labs/mechanics.html', () => buildPascalinePrefab());
 // maszyna z Warsztatu laboratorium mechaniki: stół z częściami i połączeniami — zasób „machine” (pole „asset”); bez zasobu —
 // pusty stół; w ▶ Graj działa (zachowanie „workshop”, js/scene/workshop.js)
 add('mech/workshop', 'Workshop machine (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', (o) => {

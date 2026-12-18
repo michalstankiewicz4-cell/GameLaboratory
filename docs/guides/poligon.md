@@ -117,7 +117,10 @@ Zrobione: scena „Strandbeest”, `js/scene/strandbeest.js`, opis `docs/scene/s
 - Sprawdzenie: to samo przejście maszyny przy tym samym wietrze i ziarnie co na poligonie (`StrandbeestApi`, u nas przez
   API sceny `js/scene/api.js`); doktor czysty.
 
-### 3. Pascaline (poligon 0.49) — scena edytora (decyzja 1)
+### 3. Pascaline (poligon 0.49) — scena edytora (decyzja 1) — ✅ 2026-12-18, GameLaboratory 0.178.0
+
+Zrobione: scena „Pascaline”, `js/scene/pascaline.js`, opis `docs/scene/pascaline.md` (rysik myszą, Zero i pasek odejmowania
+jako czynności).
 
 - Model `js/models/mech/pascaline/`, maszyna w świecie brył `js/behaviors/mech/pascaline.js` → `land/mech/`.
 - Wymaga `rigid.js` (pozycja 2) i `clashWith`. Ręka skryptowa i kręcenie kołami myszą jako zachowanie sceny.

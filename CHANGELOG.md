@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.178.0 — 2026-12-18 (Pascaline — scena edytora, z poligonu)
+
+Pozycja 3 planu `docs/guides/poligon.md` (decyzja właściciela: scena edytora):
+
+- **Pascaline** — uproszczona maszyna licząca Pascala (trzy kolumny, 0–999): model `js/models/mech/pascaline/`, maszyna
+  w świecie brył `js/behaviors/land/mech/pascaline.js` (rysik w ręce, odczyt cyfr, ręka skryptowa) na tym samym
+  `rigid.js` co Strandbeest — kopie z poligonu (osobny commit samej kopii, potem ścieżka importu). Testy w Node: 7/7
+  dodawań (w tym 999 + 1 → 000), zerowanie z 587 → 000.
+- Scena: prefabrykat `mech/pascaline` (maszyna na dębowym blacie leżącym na gruncie) i zachowanie `pascaline`
+  (`js/scene/pascaline.js`) — rysik myszą (`pointer`, `hover`), czynności Zero (klawisz 1) i pasek odejmowania (2), linia
+  stanu, sygnał `busy`, zapis gry. Gotowa scena **Pascaline** (edytor 0.82.0, karta na stronie startowej).
+- Doktor 1.17.2: modele `pascaline/machine` (złożenie — `clash` z `clashWith`, czysto) i `pascaline/column`.
+- `tools/poligon/copies.json`: strony laboratoriów Strandbeest i Pascaline poligonu — przerobione u nas na sceny.
+- Opis: `docs/scene/pascaline.md`.
+
 ## Program 0.177.0 — 2026-12-18 (Strandbeest — scena edytora, z poligonu)
 
 Pozycja 2 planu `docs/guides/poligon.md` (decyzja właściciela: scena edytora, nie laboratorium):

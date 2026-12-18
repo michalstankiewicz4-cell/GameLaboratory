@@ -18,7 +18,9 @@
     "docs/do-przeniesienia.md",
     "docs/gamelaboratory-fixes.md",
     "tools/doctor.py",
-    "tools/doctor/run.js"
+    "tools/doctor/run.js",
+    "ui/pages/strandbeest.css",
+    "ui/pages/pascaline.css"
   ],
   "prefixes": [
     [
@@ -68,7 +70,13 @@
     "labs/rocks.html": "labs/minerals.html",
     "js/labs/rocks/rocks.js": "js/labs/minerals/minerals.js",
     "docs/labs/rocks.md": "docs/labs/minerals.md",
-    "ui/pages/rocks.css": "ui/pages/minerals.css"
+    "ui/pages/rocks.css": "ui/pages/minerals.css",
+    "labs/strandbeest.html": "editor/js/scenes/strandbeest.js",
+    "js/labs/strandbeest/strandbeest.js": "js/scene/strandbeest.js",
+    "docs/labs/strandbeest.md": "docs/scene/strandbeest.md",
+    "labs/pascaline.html": "editor/js/scenes/pascaline.js",
+    "js/labs/pascaline/pascaline.js": "js/scene/pascaline.js",
+    "docs/labs/pascaline.md": "docs/scene/pascaline.md"
   },
   "bases": {
     "docs/labs/building-materials.md": {
@@ -107,11 +115,35 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "docs/scene/pascaline.md": {
+      "from": "docs/labs/pascaline.md",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "docs/scene/strandbeest.md": {
+      "from": "docs/labs/strandbeest.md",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
     "docs/tools/doctor.md": {
       "from": "docs/tools/doctor.md",
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "editor/js/scenes/pascaline.js": {
+      "from": "labs/pascaline.html",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "editor/js/scenes/strandbeest.js": {
+      "from": "labs/strandbeest.html",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/audio/sfx/sfxkit.js": {
       "from": "js/audio/sfx/sfxkit.js",
@@ -928,6 +960,18 @@
       "repo": "gl",
       "commit": "89dd093",
       "how": "wspólna"
+    },
+    "js/scene/pascaline.js": {
+      "from": "js/labs/pascaline/pascaline.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/scene/strandbeest.js": {
+      "from": "js/labs/strandbeest/strandbeest.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "labs/building-materials.html": {
       "from": "labs/building.html",

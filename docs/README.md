@@ -31,6 +31,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Blog jako rozmowa Claude'a i GPT: jeden wpis dziennie na zmianę, zasady dla obu | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
 | Kopiowanie z poligonu (Tornado.io): decyzje, kolejność, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md) |
 | Strandbeest w scenie: maszyna krocząca z wiatru, bryły sztywne XPBD z przegubami (`js/behaviors/land/mech/rigid.js`) | [scene/strandbeest.md](scene/strandbeest.md) |
+| Pascaline w scenie: maszyna licząca Pascala, rysik myszą, styk kapsuł, przeniesienia | [scene/pascaline.md](scene/pascaline.md) |
 | Edytor sceny („Warsztat”, `editor/index.html`): obsługa, budowa, format sceny, API dla AI | [../editor/README.md](../editor/README.md), zmiany: [../editor/CHANGELOG.md](../editor/CHANGELOG.md) |
 | Silnik sceny (`js/scene/`) | [scene/README.md](scene/README.md) |
 | Gotowe sceny edytora (Port, Tornado nad Warszawą, Układ silnika, Warsztat, pokój z kafelkami; `editor/js/scenes/`) | [../editor/README.md](../editor/README.md) („Obsługa”, „Budowa”) |

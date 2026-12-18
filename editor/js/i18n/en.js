@@ -25,6 +25,7 @@
   'scenes.engine': 'Engine layout',
   'scenes.workshop': 'Workshop',
   'scenes.strandbeest': 'Strandbeest',
+  'scenes.pascaline': 'Pascaline',
   'scenes.tiledRoom': 'Tiled room with water',
   'scenes.accelerator': 'Accelerator laboratory',
   'scenes.junkyard': 'Junkyard',
