@@ -86,6 +86,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "docs/labs/chem-play.md": {
+      "from": "docs/labs/chem-play.md",
+      "repo": "poligon",
+      "commit": "dc73c5d",
+      "how": "kopia"
+    },
     "docs/labs/chemistry.md": {
       "from": "docs/labs/chemistry.md",
       "repo": "poligon",
@@ -385,6 +391,18 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/labs/chemistry/": {
+      "from": "js/labs/chemistry/chemistry.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/labs/chemistry/play.js": {
+      "from": "js/labs/chemistry/play.js",
+      "repo": "poligon",
+      "commit": "dc73c5d",
+      "how": "kopia"
     },
     "js/labs/chemistry/scope-field.js": {
       "from": "js/labs/chemistry/scope-field.js",
@@ -1076,6 +1094,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "labs/chem-play.html": {
+      "from": "labs/chem-play.html",
+      "repo": "poligon",
+      "commit": "dc73c5d",
+      "how": "kopia"
+    },
     "labs/chemistry.html": {
       "from": "labs/chemistry.html",
       "repo": "poligon",
@@ -1159,6 +1183,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "ui/pages/chem-play.css": {
+      "from": "ui/pages/chem-play.css",
+      "repo": "poligon",
+      "commit": "dc73c5d",
+      "how": "kopia"
     },
     "ui/pages/chem-scope.css": {
       "from": "ui/pages/chem-scope.css",
@@ -1297,12 +1327,6 @@
       "repo": "gl",
       "commit": "1a545c8",
       "how": "wspólna"
-    },
-    "js/labs/chemistry/": {
-      "from": "js/labs/chemistry/chemistry.js",
-      "repo": "poligon",
-      "commit": "af569ab",
-      "how": "kopia"
     }
   }
 }
