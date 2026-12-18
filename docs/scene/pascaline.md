@@ -3,7 +3,7 @@
 Uproszczona maszyna Pascala z trzema kolumnami (0–999): dodawanie, odejmowanie przez dopełnienie do 9, zerowanie. Z poligonu
 Tornado.io (tam osobne laboratorium Pascaline, poligon 0.49). U nas scena edytora (właściciel, 2026-12-18: składa się
 z modeli): gotowa scena **Pascaline** (`editor/js/scenes/pascaline.js`), prefabrykat `mech/pascaline` (maszyna na dębowym
-blacie), zachowanie `pascaline`. Ruch wynika wyłącznie ze styku brył sztywnych — cyfra w okienku to kąt bębna, który
+stole: blat 1,6 × 0,9 m na czterech nogach, 75 cm), zachowanie `pascaline`. Ruch wynika wyłącznie ze styku brył sztywnych — cyfra w okienku to kąt bębna, który
 obrócił się, bo coś go popchnęło.
 
 ## Pliki

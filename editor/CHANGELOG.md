@@ -3,6 +3,11 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.82.1 — 2026-12-18
+
+### Poprawki
+- Scena **Pascaline**: blat na czterech nogach — maszyna leży na stole (75 cm). Szczegóły: główny `CHANGELOG.md`, program 0.178.1.
+
 ## 0.82.0 — 2026-12-18
 
 ### Nowe

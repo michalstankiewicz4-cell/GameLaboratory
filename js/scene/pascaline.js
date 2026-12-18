@@ -1,6 +1,6 @@
 // Pascaline w scenie (prefabrykat mech/pascaline i zachowanie „pascaline”, środowisko ląd; z Tornado.io, decyzja
 // właściciela 2026-12-18: scena edytora, nie laboratorium): uproszczona maszyna Pascala z trzema kolumnami (0–999) na
-// dębowym blacie. Model: js/models/mech/pascaline/ (pascaline.js — bryły z kapsułami, sworznie, sprężyny, pary styku;
+// dębowym stole (blat 1,6 × 0,9 m na czterech nogach, 75 cm). Model: js/models/mech/pascaline/ (pascaline.js — bryły z kapsułami, sworznie, sprężyny, pary styku;
 // pascaline-mesh.js — wygląd). Fizyka: js/behaviors/land/mech/rigid.js (bryły sztywne XPBD: styk kapsuł z tarciem,
 // sprężyny w sworzniach, uchwyt punktu) i js/behaviors/land/mech/pascaline.js (rysik w ręce, odczyt cyfr, ręka skryptowa).
 // Ruch kół wynika tylko ze styku brył — cyfra w okienku to kąt bębna, który ktoś popchnął.
@@ -17,9 +17,11 @@ import { createPascaline } from '../behaviors/land/mech/pascaline.js';
 import { disposeObject } from '../render/dispose.js';
 
 const H = 1 / 60, MAX_STEPS = 2, ALPHA = 0.55;   // stały krok (40 podkroków); skrzynka półprzezroczysta jak na poligonie
-const DESK = 0.036;   // [m] blat: maszyna stoi na nim, blat na gruncie sceny (fizyka liczy w układzie maszyny — meshes.root)
+// stół: wierzch blatu na wysokości TABLE, dno skrzynki maszyny (6 mm pod zerem modelu) na blacie; fizyka liczy w układzie
+// maszyny (meshes.root), więc wysokość stołu nic w ruchu nie zmienia
+const TABLE = 0.75, TOP = 0.03, LEG = 0.06, INSET = 0.06, LIFT = 0.006;   // [m]
 
-// blat z dębu pod maszyną (jak stół laboratorium poligonu) — materiał wspólny dla wszystkich kopii
+// stół z dębu pod maszyną (blat jak stół laboratorium poligonu, z nogami) — materiał wspólny dla wszystkich kopii
 let deskMat = null;
 const deskMaterial = () => deskMat || (deskMat = makeMaterial({ kind: 'wood', color: '#9a7449', color2: '#5e4128', tile: 1.6, roughness: 0.55, metalness: 0, planks: 6, grain: 0.6, wear: 0.08, dirt: 0.06 }, { res: 1024 }).material);
 
@@ -28,9 +30,14 @@ export function buildPascalinePrefab() {
   const meshes = buildPascalineMeshes(model);
   meshes.root.remove(meshes.hitboxes); disposeObject(meshes.hitboxes);   // podgląd kapsuł nie jest potrzebny w scenie
   meshes.setAlpha(ALPHA); meshes.setBar('add'); meshes.tickBar(10);
-  const root = new THREE.Group(); root.add(meshes.root); meshes.root.position.y = DESK;
-  const desk = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.03, 0.9), deskMaterial());
-  desk.position.set(0, DESK - 0.021, 0); desk.receiveShadow = true; desk.name = 'blat'; root.add(desk);
+  const root = new THREE.Group(); root.add(meshes.root); meshes.root.position.y = TABLE + LIFT;
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(1.6, TOP, 0.9), deskMaterial());
+  desk.position.set(0, TABLE - TOP / 2, 0); desk.castShadow = desk.receiveShadow = true; desk.name = 'blat'; root.add(desk);
+  const legH = TABLE - TOP, legGeo = new THREE.BoxGeometry(LEG, legH, LEG);   // jedna geometria na cztery nogi
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const leg = new THREE.Mesh(legGeo, deskMaterial());
+    leg.position.set(sx * (0.8 - INSET - LEG / 2), legH / 2, sz * (0.45 - INSET - LEG / 2)); leg.castShadow = leg.receiveShadow = true; leg.name = 'noga stołu'; root.add(leg);
+  }
   // własne kopie materiałów skrzynki (przezroczystość tej maszyny) — zwalniane z modelem; reszta materiałów wspólna
   const own = new Set(); meshes.box.traverse((o) => { if (o.isMesh && o.material.userData.alpha) own.add(o.material); });
   if (meshes.floor) own.add(meshes.floor.material);

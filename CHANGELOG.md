@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.178.1 — 2026-12-18 (Pascaline na stole)
+
+- Scena **Pascaline** (edytor 0.82.1): dębowy blat dostał cztery nogi — maszyna leży na stole o wysokości 75 cm (wcześniej
+  blat leżał na trawie). Fizyka liczy w układzie maszyny, więc mechanizm bez zmian; mysz w ▶ Graj sprawdzona na nowej
+  wysokości.
+
 ## Program 0.178.0 — 2026-12-18 (Pascaline — scena edytora, z poligonu)
 
 Pozycja 3 planu `docs/guides/poligon.md` (decyzja właściciela: scena edytora):

@@ -1,4 +1,4 @@
-// Gotowa scena „Pascaline” (z Tornado.io): uproszczona maszyna licząca Pascala (trzy kolumny, 0–999) na dębowym blacie.
+// Gotowa scena „Pascaline” (z Tornado.io): uproszczona maszyna licząca Pascala (trzy kolumny, 0–999) na dębowym stole.
 // W ▶ Graj rysik prowadzi mysz: lewy przycisk na kole przy cyfrze z tarczy, przeciągnięcie zgodnie ze wskazówkami do
 // ogranicznika — koła, zapadki i przeniesienia pchają się nawzajem (bryły sztywne, styk kapsuł; js/scene/pascaline.js);
 // klawisz 1 — zerowanie, 2 — pasek odejmowania.
