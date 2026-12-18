@@ -85,7 +85,7 @@ h2::after{ content:""; flex:1; height:1px; background:var(--line); order:1; }
    lights up every tile of that category (index.html, catLight) and its tooltip lists them */
 [data-cat]{ --cat:var(--dim); }
 [data-cat="vehicles"]{ --cat:var(--cat-vehicles); } [data-cat="space"]{ --cat:var(--cat-space); }
-[data-cat="world"]{ --cat:var(--cat-world); } [data-cat="machines"]{ --cat:var(--cat-machines); } [data-cat="life"]{ --cat:var(--cat-life); }
+[data-cat="world"]{ --cat:var(--cat-world); } [data-cat="geology"]{ --cat:var(--cat-geology); } [data-cat="machines"]{ --cat:var(--cat-machines); } [data-cat="life"]{ --cat:var(--cat-life); }
 [data-cat="matter"]{ --cat:var(--cat-matter); } [data-cat="ui"]{ --cat:var(--cat-ui); }
 [data-cat="voxels"]{ --cat:var(--cat-voxels); } [data-cat="effects"]{ --cat:var(--cat-effects); } [data-cat="ai"]{ --cat:var(--cat-ai); } [data-cat="tools"]{ --cat:var(--cat-tools); }
 .tile[data-cat]{ border-top:3px solid color-mix(in srgb, var(--cat) 75%, transparent); }

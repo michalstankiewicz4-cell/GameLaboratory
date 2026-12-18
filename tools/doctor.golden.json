@@ -2603,6 +2603,58 @@
    "triangles": 220
   }
  },
+ "human/fps-hand-fist": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 2,
+   "size": [
+    0.09,
+    0.12,
+    0.09
+   ],
+   "triangles": 11632
+  }
+ },
+ "human/fps-hand-flat": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 2,
+   "size": [
+    0.15,
+    0.21,
+    0.07
+   ],
+   "triangles": 11632
+  }
+ },
+ "human/fps-hand-point": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 2,
+   "size": [
+    0.08,
+    0.2,
+    0.1
+   ],
+   "triangles": 11632
+  }
+ },
+ "human/fps-hand-relaxed": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 2,
+   "size": [
+    0.12,
+    0.18,
+    0.1
+   ],
+   "triangles": 11632
+  }
+ },
  "junkyard/barrel": {
   "counts": {},
   "fingerprint": {
@@ -8638,6 +8690,45 @@
     1.38
    ],
    "triangles": 1272
+  }
+ },
+ "workshop/saw-vise-closed": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 4,
+   "size": [
+    0.33,
+    0.18,
+    0.14
+   ],
+   "triangles": 1452
+  }
+ },
+ "workshop/saw-vise-open": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 4,
+   "size": [
+    0.33,
+    0.18,
+    0.14
+   ],
+   "triangles": 1452
+  }
+ },
+ "workshop/stone-saw": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 73,
+   "materials": 16,
+   "size": [
+    0.87,
+    0.31,
+    0.54
+   ],
+   "triangles": 6536
   }
  }
 }

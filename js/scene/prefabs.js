@@ -30,6 +30,7 @@ import { addStreetPrefabs } from './prefabs-streets.js';
 import { buildEngineLayout } from './mechanics.js';
 import { buildStrandbeestPrefab } from './strandbeest.js';
 import { buildPascalinePrefab } from './pascaline.js';
+import { buildStoneCutPrefab } from './stone-cut.js';
 import { buildMasonry } from '../models/building/builder.js';
 import { buildChemSetup } from './chemistry.js';
 import { buildWorkshopScene } from './workshop.js';
@@ -71,6 +72,7 @@ export const FAMILIES = {
   chem: { label: 'Chemistry', labelPl: 'Chemia' },
   gear: { label: 'Hero items (light)', labelPl: 'Przedmioty bohatera (światło)' },
   interiors: { label: 'Interiors', labelPl: 'Wnętrza' },
+  workshop: { label: 'Workshop', labelPl: 'Warsztat' },
   weather: { label: 'Weather', labelPl: 'Pogoda' },
 };
 
@@ -259,6 +261,8 @@ add('mech/machine', 'Engine layout (mechanics lab)', 'mech', 'land', 'labs/mecha
 add('mech/strandbeest', 'Strandbeest (walking machine)', 'mech', 'land', 'labs/mechanics.html', () => buildStrandbeestPrefab());
 // Pascaline z Tornado.io: maszyna licząca Pascala na blacie (styk brył; zachowanie „pascaline”, js/scene/pascaline.js)
 add('mech/pascaline', 'Pascaline (adding machine)', 'mech', 'land', 'labs/mechanics.html', () => buildPascalinePrefab());
+// cięcie kamienia z Tornado.io: kąt warsztatu z piłą do kamienia na mokro, imadłem i agatem (zachowanie „stoneCut”, js/scene/stone-cut.js)
+add('workshop/stone-cut', 'Wet stone saw corner (stone cutting)', 'workshop', 'land', 'labs/minerals.html', () => buildStoneCutPrefab());
 // maszyna z Warsztatu laboratorium mechaniki: stół z częściami i połączeniami — zasób „machine” (pole „asset”); bez zasobu —
 // pusty stół; w ▶ Graj działa (zachowanie „workshop”, js/scene/workshop.js)
 add('mech/workshop', 'Workshop machine (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', (o) => {

@@ -20,7 +20,8 @@
     "tools/doctor.py",
     "tools/doctor/run.js",
     "ui/pages/strandbeest.css",
-    "ui/pages/pascaline.css"
+    "ui/pages/pascaline.css",
+    "ui/pages/stone-cut.css"
   ],
   "prefixes": [
     [
@@ -77,7 +78,10 @@
     "labs/pascaline.html": "editor/js/scenes/pascaline.js",
     "js/labs/pascaline/pascaline.js": "js/scene/pascaline.js",
     "docs/labs/pascaline.md": "docs/scene/pascaline.md",
-    "js/labs/chemistry/chemistry.js": "js/labs/chemistry/"
+    "js/labs/chemistry/chemistry.js": "js/labs/chemistry/",
+    "labs/stone-cut.html": "editor/js/scenes/stone-cut.js",
+    "js/labs/stone-cut/stone-cut.js": "js/scene/stone-cut.js",
+    "docs/labs/stone-cut.md": "docs/scene/stone-cut.md"
   },
   "bases": {
     "docs/labs/building-materials.md": {
@@ -134,6 +138,12 @@
       "commit": "af569ab",
       "how": "kopia"
     },
+    "docs/scene/stone-cut.md": {
+      "from": "docs/labs/stone-cut.md",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "docs/scene/strandbeest.md": {
       "from": "docs/labs/strandbeest.md",
       "repo": "poligon",
@@ -150,6 +160,12 @@
       "from": "labs/pascaline.html",
       "repo": "poligon",
       "commit": "af569ab",
+      "how": "kopia"
+    },
+    "editor/js/scenes/stone-cut.js": {
+      "from": "labs/stone-cut.html",
+      "repo": "poligon",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "editor/js/scenes/strandbeest.js": {
@@ -1013,7 +1029,7 @@
     "js/models/rocks/agate.js": {
       "from": "js/models/rocks/agate.js",
       "repo": "poligon",
-      "commit": "45180e0",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "js/models/rocks/rockkit.js": {
@@ -1116,6 +1132,12 @@
       "from": "js/labs/pascaline/pascaline.js",
       "repo": "poligon",
       "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/scene/stone-cut.js": {
+      "from": "js/labs/stone-cut/stone-cut.js",
+      "repo": "poligon",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "js/scene/strandbeest.js": {

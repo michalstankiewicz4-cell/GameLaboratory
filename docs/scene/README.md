@@ -72,7 +72,7 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
 - Rodziny w osobnych plikach: budynki z części `houses/…` (`prefabs-houses.js`: domy HouseKit, `houses/lm-<id>` — budynki
   Warszawy z części) i ulice `streets/…` (`prefabs-streets.js`: ulica miejska, aleja, droga wiejska po 60 m, skrzyżowanie
   z 4 wlotami i skrzyżowanie T); układ silnika `mech/machine` (`mechanics.js`); Strandbeest `mech/strandbeest`
-  (`strandbeest.js`, [`strandbeest.md`](strandbeest.md)); Pascaline `mech/pascaline` (`pascaline.js`, [`pascaline.md`](pascaline.md)); mur z laboratorium materiałów budowlanych
+  (`strandbeest.js`, [`strandbeest.md`](strandbeest.md)); Pascaline `mech/pascaline` (`pascaline.js`, [`pascaline.md`](pascaline.md)); cięcie kamienia `workshop/stone-cut` (`stone-cut.js`, [`stone-cut.md`](stone-cut.md)); mur z laboratorium materiałów budowlanych
   `building/masonry` (BuildKit `js/models/building/builder.js`, zasób `masonry` w polu `asset`); stanowisko chemiczne
   `chem/setup` (`chemistry.js`, zasób `chemistry`); maszyna z Warsztatu `mech/workshop` (`workshop.js`, zasób `machine`); pokój z kafelkami `interiors/tiled-room`
   (`js/models/interiors/tiled-room.js`: glazura MatKit, panele świetlne, płytka woda z odbiciem; gniazda `tiles`, `ceiling`)
@@ -181,6 +181,9 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 - **Pascaline** (`pascaline`, `js/scene/pascaline.js`; prefabrykat `mech/pascaline`, rodzina Maszyny; z Tornado.io):
   maszyna licząca Pascala — rysik myszą (`pointer`, `hover`), koła i przeniesienia ze styku kapsuł w świecie brył
   (`js/behaviors/land/mech/rigid.js`), czynności Zero i pasek odejmowania. Opis: [`pascaline.md`](pascaline.md).
+- **Cięcie kamienia** (`stoneCut`, `js/scene/stone-cut.js`; prefabrykat `workshop/stone-cut`, rodzina Warsztat; z Tornado.io):
+  pierwsza osoba przy pile do kamienia na mokro — przebieg sam albo samemu (W / S posuw stołu, spacja połówki do oczu),
+  palcami albo w imadle, woda z dysz, rozbryzg, szlam, dźwięk `stonesaw` w miejscu tarczy. Opis: [`stone-cut.md`](stone-cut.md).
 - **Maszyna z Warsztatu** (`workshop`, `js/scene/workshop.js`; prefabrykat `mech/workshop`, zasób `machine`, rodzina
   Maszyny): stół z maszyną zapisaną w Warsztacie laboratorium mechaniki. W ▶ Graj działa jak w Warsztacie — ten sam kod
   (`js/behaviors/land/mech/workshop/machine.js`: napęd od silnika, obwód, pompa, zawory i strumień z dyszy, promienie

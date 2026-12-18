@@ -7,7 +7,7 @@
 // napromieniowanego). Z zewnątrz: chropowata skorupa zwietrzałej skały z plamami limonitu i zielonego celadonitu.
 //
 // AGATE_KINDS — odmiany (palety pasm i proporcje z typowych okazów), AGATE_DEFAULTS
-// makeAgate(spec, T) → { group, data: [[pl, en, wartość]…], tris, uniforms, spec, note, tick(dt, camera, light), dispose() }
+// makeAgate(spec, T) → { group, data: [[pl, en, wartość]…], tris, uniforms, spec, note, tick(dt, camera, light), dispose(), shape }
 // Z Tornado.io (laboratorium skał i minerałów, 0.3.1); u nas laboratorium minerałów (labs/minerals.html).
 // Budowa: skorupa — sfera z przemieszczeniem (kształt z szumu, wżery, guzki), przycięta płaszczyzną cięcia;
 // powierzchnia cięcia — siatka biegunowa z odległością od ściany policzoną dla każdego wierzchołka (pasma w shaderze
@@ -280,7 +280,11 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     bandTex.dispose(); if (layerTex !== bandTex) layerTex.dispose();
   };
-  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose };
+  // kształt bryły w układzie modelu: point(d) — punkt skorupy w kierunku d; contains(p, m) — czy p leży w połówce
+  // (z ≤ 0, wewnątrz skorupy) powiększonej o m (chwyt palców, styk z tarczą)
+  const dd = new THREE.Vector3();
+  const shape = { point: (dir) => S.point(dd.copy(dir).normalize()), contains: (p, m = 0) => { if (p.z > m) return false; const L = p.length(); if (L < 1e-6) return true; return L <= S.point(dd.copy(p).divideScalar(L)).length() + m; } };
+  return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose, shape };
 }
 
 // półsfera jednostkowa z ≤ 0 o równej gęstości wierzchołków: pierścienie od obwodu (n punktów, kąty 2πk/n — obwód

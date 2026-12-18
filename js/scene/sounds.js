@@ -12,7 +12,8 @@
 //    lądowanie) — huk ognia z mocą. Rozbicie (hud().crashed) — wybuch.
 // 4. Dźwięki modeli (drzwi, właz, podwozie, klapy — zdarzenia onSound, js/models/shared/sound-events.js): model(e).
 // 5. Dźwięk zachowania (run.sound(): maszyny złomowiska — agregat, zgniatanie, ogień, cewka, przenośnik; przeładowarka —
-//    hydraulika, szczęki, ładunek): ciągłe po kluczu, jednorazowe od razu, w miejscu obiektu.
+//    hydraulika, szczęki, ładunek; piła do kamienia): ciągłe po kluczu, jednorazowe od razu, w miejscu obiektu albo w punkcie
+//    „at” ([x, y, z] świata — np. tarcza piły, przycisk, kropla), z mnożnikiem głośności „gain” jednorazowych.
 // 3. Efekty ze zdarzeń: strzały statków (ShipKit onShot) i zdarzenie „effect” (polecenie API „effect”) — dźwięk
 //    rodzaju efektu (EFFECT_SOUNDS: strzał, wybuch, odłamki, piorun), wybuch statku (ShipKit onDamage, „blast”);
 //    polecenie API „sound” — dowolny dźwięk w miejscu.
@@ -147,10 +148,11 @@ export function createSceneSounds({ positionOf, get = getAsset, onLoud = null })
         const p = positionOf(v.r.obj.id) || [0, 0, 0];
         for (const l of d.loops || []) {
           let h = v.loops.get(l.key);
-          if (!h && l.level > 0) { h = startSound({ sound: l.sound, params: l.params }, { at: p, ref: refOf(l.sound), bus: 'sfx', gain: 0 }); v.loops.set(l.key, h); }
-          if (h) { h.move(p); h.set(l.params || {}, l.level); }
+          const at = l.at || p;
+          if (!h && l.level > 0) { h = startSound({ sound: l.sound, params: l.params }, { at, ref: refOf(l.sound), bus: 'sfx', gain: 0 }); v.loops.set(l.key, h); }
+          if (h) { h.move(at); h.set(l.params || {}, l.level); }
         }
-        for (const x of d.shots || []) { try { playSound(x, { at: p, ref: refOf(x.sound) }); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Sound: ' + err.message); } }
+        for (const x of d.shots || []) { try { playSound(x, { at: x.at || p, ref: refOf(x.sound), gain: x.gain ?? 1 }); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Sound: ' + err.message); } }
       }
     },
     stop() { live = false; for (const s of sources) s.h.stop(0.6); for (const e of engines) e.h.stop(0.4); for (const v of voiced) for (const h of v.loops.values()) h.stop(0.3); sources = []; engines = []; voiced = []; },

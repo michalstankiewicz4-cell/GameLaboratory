@@ -3,6 +3,16 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.83.0 — 2026-12-18
+
+### Nowe
+- Gotowa scena **Cięcie kamienia** (`stoneCut`, z poligonu Tornado.io): kąt warsztatu z piłą do kamienia na mokro,
+  widok z oczu operatora, który stoi przy pile. Prefabrykat `workshop/stone-cut` (rodzina Warsztat), zachowanie
+  `stoneCut` — przebieg sam albo samemu (W / S, spacja), palcami albo w imadle, czynności 1–8; wygląd kamery
+  „Stone-cutting workshop”. Dźwięk piły w miejscu tarczy. Szczegóły: `docs/scene/stone-cut.md`, główny `CHANGELOG.md`,
+  program 0.182.0.
+- Rodzina modeli **Warsztat** z ikoną (tarcza piły nad stołem) w palecie „Dodaj model”.
+
 ## 0.82.2 — 2026-12-18
 
 ### Poprawki

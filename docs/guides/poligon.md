@@ -157,7 +157,7 @@ Wymaga pozycji 4. Grupa z laboratorium chemicznym (laboratorium · tryb gry)? �
 (u nas `js/labs/building-materials/lang.js`). Doktor: katalog do `tools/doctor/sources/chem.js` (82 warianty). Wymaga
 pozycji 4.
 
-### 7. Cięcie kamienia (poligon 0.79 → 0.84) — scena edytora (decyzja 4)
+### 7. Cięcie kamienia (poligon 0.79 → 0.84) — scena edytora (decyzja 4) — ✅ 2026-12-18, GameLaboratory 0.182.0 (operator stoi przy pile; kategoria Geologia)
 
 - Piła `js/models/workshop/stone-saw.js`, imadło `saw-vise.js`, dłonie z widoku pierwszej osoby
   `js/models/human/fps-hands.js`; strona poligonu tylko jako wzór.
@@ -167,6 +167,8 @@ pozycji 4.
   prefabrykaty, cięcie, woda i szlam jako zachowanie sceny, dźwięk przez `js/scene/sounds.js`. Przy okazji nowa
   kategoria Geologia (decyzja 4).
 - Sprawdzenie: doktor `workshop/` i `human/`, przebieg cięcia jak na poligonie.
+- Zrobione: właściciel wybrał gracza stojącego przy pile (bez `walk`) — prefabrykat `workshop/stone-cut` z dłońmi przy
+  kamerze zachowania `stoneCut` (`firstPerson`); opis `docs/scene/stone-cut.md`.
 
 ### 8. Laboratorium mowy (SpeechKit, poligon 0.91)
 

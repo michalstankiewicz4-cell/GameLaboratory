@@ -25,6 +25,7 @@
   'scenes.workshop': 'Warsztat',
   'scenes.strandbeest': 'Strandbeest',
   'scenes.pascaline': 'Pascaline',
+  'scenes.stoneCut': 'Cięcie kamienia',
   'scenes.tiledRoom': 'Pokój z kafelkami i wodą',
   'scenes.accelerator': 'Laboratorium akceleratora',
   'scenes.junkyard': 'Złomowisko',

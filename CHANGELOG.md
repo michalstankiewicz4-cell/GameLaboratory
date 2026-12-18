@@ -3,6 +3,29 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.182.0 — 2026-12-18 (cięcie kamienia: scena edytora z poligonu; kategoria Geologia)
+
+Pozycja 7 planu `docs/guides/poligon.md` (osobny commit samej kopii modeli, potem dopasowanie):
+
+- **Scena Cięcie kamienia** (edytor 0.83.0, poligon 0.84): pierwsza osoba przy pile do kamienia na mokro — operator stoi
+  przy pile (właściciel, 2026-12-18), włącza ją, przepycha agat przez tarczę, wyłącza piłę i podnosi połówki przekrojem
+  do oczu. Prefabrykat `workshop/stone-cut` (nowa rodzina Warsztat: kąt warsztatu ze stołem z desek, piła, imadło,
+  dłonie z przegubami, kamień), zachowanie `stoneCut` (`js/scene/stone-cut.js`): przebieg palcami albo w imadle,
+  sterowanie samemu (W / S posuw stołu, spacja połówki do oczu), czynności 1–8, woda z dysz (LiquidKit), rozbryzg,
+  mgiełka, szlam w wodzie, na macie i na dłoniach; sygnały reguł gry `running`, `cutting`, `cut`. Opis:
+  `docs/scene/stone-cut.md`; karta sceny na stronie startowej.
+- Modele z poligonu: piła `js/models/workshop/stone-saw.js`, imadło `saw-vise.js`, dłonie `js/models/human/fps-hands.js`;
+  agat (AgateKit) dostał kształt `shape` (punkt na skorupie i „czy w środku” — do chwytu palców) — laboratorium
+  minerałów 0.1.1, wygląd bez zmian.
+- Dźwięk sceny (`js/scene/sounds.js`): pętla może grać w punkcie obiektu (`at` — piła w miejscu tarczy), strzał też
+  (`at`, `gain` — kliknięcia przycisków, krople).
+- Doktor modeli 1.18.0: źródła `tools/doctor/sources/workshop.js` — piła, imadło rozwarte i zaciśnięte, dłoń w czterech
+  ułożeniach (`bakeHand`); czysto, 7 nowych pozycji wzorca.
+- **Kategoria Geologia** (decyzja 4 planu): `geology` w kategoriach katalogu, barwa `--cat-geology` (róż agatu, jak
+  grupa); laboratoria skał i minerałów przeniesione z kategorii Świat (grupa skały · minerały bez zmian).
+- Sprawdzenie przebiegu z poligonem: te same liczby (obroty, położenie stołu, koniec cięcia, mętność wody) w krokach
+  1/30 s.
+
 ## Program 0.181.1 — 2026-12-18 (modele chemii: grupa i widok „Wszystkie”)
 
 - Laboratorium modeli sprzętu chemicznego 0.4.2 (propozycje przyjęte przez właściciela):

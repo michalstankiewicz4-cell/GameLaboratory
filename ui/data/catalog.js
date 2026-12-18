@@ -38,6 +38,10 @@ window.GameLabCatalog =
       "name": "World: water, land, look",
       "namePl": "Świat: woda, ląd, wygląd"
     },
+    "geology": {
+      "name": "Geology",
+      "namePl": "Geologia"
+    },
     "machines": {
       "name": "Machines and mechanics",
       "namePl": "Maszyny i mechanika"
@@ -123,6 +127,14 @@ window.GameLabCatalog =
       "desc": "Pascal's adding machine with three columns: drag the stylus round a wheel and the digits turn — carries, ratchets and levers push each other, rigid bodies in contact.",
       "descPl": "Maszyna licząca Pascala z trzema kolumnami: poprowadź rysik po kole, a cyfry się obrócą — przeniesienia, zapadki i dźwignie pchają się nawzajem, bryły sztywne w styku.",
       "img": "assets/scenes/pascaline.jpg"
+    },
+    {
+      "id": "stoneCut",
+      "name": "Stone cutting",
+      "namePl": "Cięcie kamienia",
+      "desc": "Stand at a wet stone saw: switch it on, push an agate through the diamond blade, switch off and lift both halves to your eyes — water jets, spray and slurry, real dimensions; or do it yourself.",
+      "descPl": "Stań przy pile do kamienia na mokro: włącz ją, przepchnij agat przez tarczę diamentową, wyłącz i podnieś obie połówki do oczu — strugi wody, rozbryzg i szlam, prawdziwe wymiary; albo zrób to samemu.",
+      "img": "assets/scenes/stone-cut.jpg"
     },
     {
       "id": "tiledRoom",
@@ -487,7 +499,7 @@ window.GameLabCatalog =
       "group": "geology",
       "tab": "Rocks",
       "tabPl": "Skały",
-      "cat": "world",
+      "cat": "geology",
       "name": "Rocks lab",
       "namePl": "Laboratorium skał",
       "doc": "docs/labs/rocks.md",
@@ -507,7 +519,7 @@ window.GameLabCatalog =
       "group": "geology",
       "tab": "Minerals",
       "tabPl": "Minerały",
-      "cat": "world",
+      "cat": "geology",
       "name": "Minerals lab",
       "namePl": "Laboratorium minerałów",
       "doc": "docs/labs/minerals.md",
