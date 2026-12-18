@@ -74,6 +74,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Wnętrza (pokój z kafelkami: glazura, panele świetlne, woda z odbiciem; podziemne laboratorium akceleratora: sala z monitorami CRT, tunel z linią wiązki, korytarz w skale) | `labs/interiors.html`, `js/models/interiors/` | [labs/interiors.md](labs/interiors.md) |
 | | Rośliny | `labs/plants.html` | [labs/plants.md](labs/plants.md) |
 | | Biologia (GrowKit: drzewo rośnie rok po roku, przycinanie) | `labs/biology.html`, `js/models/plants/growkit/` | [labs/biology.md](labs/biology.md) |
+| | Genetyka (rośliny z jednego DNA: geny, mutacja, DNA gatunku) | `labs/genetics.html`, `js/models/plants/growkit/dna.js` | [labs/genetics.md](labs/genetics.md) |
 | Geologia | Skały | `labs/rocks.html` | [labs/rocks.md](labs/rocks.md) |
 | | Minerały | `labs/minerals.html` | [labs/minerals.md](labs/minerals.md) |
 | | Przedmioty (złomowisko) | `labs/items.html`, `js/models/junkyard/` | [labs/items.md](labs/items.md), [models/junkyard.md](models/junkyard.md) |

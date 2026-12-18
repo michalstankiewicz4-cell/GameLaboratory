@@ -5,8 +5,9 @@ róży i liśćmi brzozy, ale **nic spoza repertuaru** — każdy kształt, barw
 z `species.js`, bez wartości pośrednich ani własnych (nie ma np. niebieskich łodyg). Z poligonu Tornado.io (tam osobne
 laboratorium genetyczne, 0.1.0). U nas scena edytora (właściciel, 2026-12-18, decyzja 5 planu
 `docs/guides/poligon.md`): gotowa scena **Genetyka** (`editor/js/scenes/genetics.js`), prefabrykat `plants/dna`
-(rodzina Rośliny) z polem obiektu `dna`, zachowanie `dnaGrow` („Wzrost”). Laboratorium biologiczne
-([`docs/labs/biology.md`](../labs/biology.md)) ma tylko gatunki naturalne.
+(rodzina Rośliny) z polem obiektu `dna`, zachowanie `dnaGrow` („Wzrost”). Jedną roślinę z DNA bada się też
+w laboratorium genetycznym ([`docs/labs/genetics.md`](../labs/genetics.md); właściciel, 2026-12-19: laboratorium i scena),
+gatunki naturalne i przycinanie — w laboratorium biologicznym ([`docs/labs/biology.md`](../labs/biology.md)).
 
 ## Pliki
 

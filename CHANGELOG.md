@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.185.0 — 2026-12-19 (laboratorium genetyczne)
+
+Decyzja właściciela (2026-12-19): laboratorium wzrostu i przycinania, laboratorium genetyki **i** scena Genetyka
+(zmienia decyzję 5 planu — tam genetyka była tylko sceną):
+
+- **Laboratorium genetyczne** `labs/genetics.html` (0.2.0, poligon 0.1.0), kategoria Świat: ta sama strona co
+  laboratorium biologiczne w trybie genetyki (`<body data-mode="genetics">`, osobna kopia z poligonu, potem dopasowanie):
+  jedna roślina z DNA, okno Geny — nić DNA, gen po genie, zapis literami, 🎲 Losuj geny, 🧬 Mutacja, Wczytaj DNA gatunku;
+  zapis `gameLab.genetics.v1`; BiologyApi `dna`, `random`, `mutate`, `genes` (zły zapis — błąd z opisem). Laboratorium
+  biologiczne 0.13.1 (wspólny skrypt).
+- Trawa sceny bazowej: suche plamy słabsze (mniej widać powtarzanie kafelka) — laboratorium materiałów 1.3.1.
+
 ## Program 0.184.0 — 2026-12-18 (klawisz 0, trawa w scenie bazowej, rozmnażanie i gatunek w Genetyce)
 
 Propozycje przyjęte przez właściciela:

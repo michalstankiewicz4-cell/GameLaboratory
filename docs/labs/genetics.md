@@ -7,7 +7,12 @@ pochodzą od któregoś gatunku z `species.js`. Nie ma wartości pośrednich ani
 
 Strona: ta sama co laboratorium biologiczne (`js/labs/biology/biology.js`, tryb `<body data-mode="genetics">`), z oknem
 Geny zamiast wyboru gatunku. Wygląd okna: `ui/pages/genetics.css`. DNA: `js/models/plants/growkit/dna.js`. Zapis
-ustawień: `tornado.genetics.v1`.
+ustawień: `gameLab.genetics.v1`. Kategoria Świat, obok laboratorium biologicznego.
+
+**W GameLaboratory** (kopia z poligonu Tornado.io, laboratorium 0.1.0 → u nas 0.2.0; właściciel, 2026-12-19: laboratorium
+wzrostu i przycinania, laboratorium genetyki i scena edytora Genetyka — [`docs/scene/genetics.md`](../scene/genetics.md)):
+dopasowanie jak w laboratorium biologicznym (wspólna scena bazowa, PL / EN — geny mają `nameEn`, `whatEn`, gatunki
+`nameEn`), do tego **🧬 Mutacja** (`mutateDNA` — jak w scenie) w oknie Geny.
 
 ## DNA
 
@@ -62,19 +67,21 @@ T tulipan, O oset, G życica, „-” brak. Przykłady:
   - lista genów z dawcami dozwolonymi przy pokroju;
   - zapis literami (można wkleić);
   - **🎲 Losuj geny**: najpierw pokrój, potem pozostałe geny z alleli pasujących do niego;
-  - **Wczytaj DNA gatunku**: DNA dowolnego gatunku naturalnego, od którego można zacząć mieszać.
+  - **🧬 Mutacja**: jeden losowy gen dostaje inny allel pasujący do pokroju;
+  - **Wczytaj DNA gatunku**: DNA dowolnego gatunku naturalnego, od którego można zacząć mieszać (lista pokazuje gatunek,
+    gdy bieżące DNA nim jest).
 - Zmiana genu wyhodowuje roślinę od nowa. Parametry okna Drzewo wracają do wartości pokroju, bo to on niesie geny
   wzrostu.
 - Reszta jak w laboratorium biologicznym: wiek, pory roku, ujęcia, wykres. Na wykresie przerywana linia to krzywa
   wysokości gatunku pokroju. Okno Przycinanie jest nieczynne.
-- Dla AI: `BiologyApi.dna(d | 'D---BDR-D')`, `random()`, `genes()`. Działają też `at`, `season`, `view`, `state`,
+- Dla AI: `BiologyApi.dna(d | 'D---BDR-D')` (zły zapis — błąd z opisem), `random()`, `mutate()`, `genes()`; `grow()` bez
+  `species` (gatunek daje DNA). Działają też `at`, `season('spring' | …)`, `view('whole' | …)`, `state()` (z `dna`),
   `stats`, `frame`.
 
-Doktor: `plants/gmo-…`, 4 rośliny z DNA, czyste.
+Doktor: `plants/gmo-…`, 4 rośliny z DNA (`node tools/doctor.mjs plants/gmo`) — bez błędów; ostrzeżenie `uvstretch` i uwaga `uvsmear` kory jak u innych roślin GrowKit.
 
-## Dalej (propozycje, także w `TODO.md`)
+## Dalej (propozycje z poligonu)
 
-- Krzyżowanie dwóch roślin: każdy gen losowo od jednego z rodziców.
-- Mutacja jednego genu.
+- Krzyżowanie — w scenie Genetyka (dwie rośliny w scenie); w laboratorium jest jedna roślina.
 - Galeria zapisanych DNA.
 - Więcej genów, np. osobno barwy liścia jesienią i osobno wielkość liścia (dziś razem z kształtem w genie liścia).

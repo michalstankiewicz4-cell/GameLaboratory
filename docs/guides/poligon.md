@@ -66,7 +66,7 @@ tylko agaty (laboratorium minerałów, 0.173.0, z poligonu `45180e0`).
    `--cat-geology` w tokenach) z laboratorium minerałów i laboratorium skał; grupa skały · minerały zostaje, tylko w nowej
    kategorii (zmienia ustalenie z 2026-12-14 „grupa w kategorii Świat” — poprawić wtedy `CLAUDE.md`).
 5. **Rośnięcie i przycinanie to nowe laboratorium w kategorii Świat** (biologia). **Zabawa z genetyką to nowa scena
-   edytora**: rośliny z DNA w scenie (prefabrykat rośliny z polem `dna`, GrowKit jako model, liczenie w wątku).
+   edytora** (2026-12-19 właściciel: i laboratorium genetyki, jak na poligonie — scena zostaje): rośliny z DNA w scenie (prefabrykat rośliny z polem `dna`, GrowKit jako model, liczenie w wątku).
 6. **Ruch ust jako skrypt** (pomysł właściciela): LipsyncKit (`js/render/film/lipsync.js` poligonu, `mouthAt(plan, t)`)
    jako skrypt silnika `js/scripts/lipsync.js` (rodzaj: animacja, wpis w `registry.js` i w bibliotece panelu Skrypty),
    przypinany do każdej postaci w scenie — do twarzy LifeKit (`face.set('jawOpen' | 'mouthPucker' | 'mouthSmile', …)`,
@@ -188,7 +188,7 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
   i zapisuje się do MP4.
 - Miejsce: nowe laboratorium „Studio filmowe” (decyzja 3), kamera jako tryb albo okno studia, player w `tools/`.
 
-### 10. Biologia (laboratorium, kategoria Świat) i genetyka (scena edytora) — GrowKit, poligon 0.93 → 0.106 — ✅ 2026-12-18, GameLaboratory 0.183.0 (pole obiektu `dna`, zachowanie „Wzrost”)
+### 10. Biologia (laboratorium, kategoria Świat) i genetyka (scena edytora) — GrowKit, poligon 0.93 → 0.106 — ✅ 2026-12-18, GameLaboratory 0.183.0 (pole obiektu `dna`, zachowanie „Wzrost”); laboratorium genetyczne — 0.185.0 (właściciel, 2026-12-19)
 
 - GrowKit `js/models/plants/growkit/`, strony `labs/biology.html` i `labs/genetics.html` (jedna strona
   `js/labs/biology/biology.js` w dwóch trybach).

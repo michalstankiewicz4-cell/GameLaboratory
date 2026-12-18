@@ -519,6 +519,22 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/genetics.html",
+      "cat": "world",
+      "name": "Genetics lab",
+      "namePl": "Laboratorium genetyczne",
+      "doc": "docs/labs/genetics.md",
+      "desc": "All plants of the biology lab share one DNA: nine genes, each from a real species — an oak with dog rose flowers and birch leaves, a sunflower with a tulip flower; random genes, mutation, species DNA, DNA as letters.",
+      "descPl": "Wszystkie rośliny laboratorium biologicznego mają jedno wspólne DNA: dziewięć genów, każdy od prawdziwego gatunku — dąb z kwiatami dzikiej róży i liśćmi brzozy, słonecznik z kwiatem tulipana; losowanie, mutacja, DNA gatunku, zapis literami.",
+      "kind": "lab",
+      "kit": "GrowKit",
+      "phrases": ["ląd", "rośliny", "drzewa", "wzrost", "biologia", "genetyka", "dna"],
+      "saved": ["gameLab.genetics."],
+      "art": {
+        "img": "assets/labs/genetics.jpg"
+      }
+    },
+    {
       "file": "labs/rocks.html",
       "group": "geology",
       "tab": "Rocks",
@@ -1242,6 +1258,8 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "genetyka": "genetics",
+    "dna": "DNA",
     "wzrost": "growth",
     "przycinanie": "pruning",
     "biologia": "biology",

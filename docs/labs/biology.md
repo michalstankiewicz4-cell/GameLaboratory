@@ -19,8 +19,8 @@ Strona: `js/labs/biology/biology.js`, `ui/pages/biology.css`. Kategoria Świat.
 scena przez wspólną scenę bazową laboratoriów (`js/labs/shared/lab-stage.js` — niebo, światło z pogodą, płaski grunt
 sceny bazowej zamiast trawy z `js/world/ground.js` poligonu), zapis `gameLab.biology.v1`, języki PL / EN (`T(pl, en)`
 z `js/labs/building-materials/lang.js`, gatunki mają `nameEn`), koniec gestu i utrata fokusu przez `js/core/gesture.js`,
-`BiologyApi` sprawdza argumenty przed zmianą stanu. Tylko gatunki naturalne — rośliny z DNA (laboratorium genetyczne
-poligonu) są sceną edytora **Genetyka** ([`docs/scene/genetics.md`](../scene/genetics.md)).
+`BiologyApi` sprawdza argumenty przed zmianą stanu. Gatunki naturalne; rośliny z DNA — laboratorium genetyczne
+(ta sama strona, [`docs/labs/genetics.md`](genetics.md)) i scena edytora **Genetyka** ([`docs/scene/genetics.md`](../scene/genetics.md)).
 
 Gatunki w kolejności opisu: dąb (cały opis do „Laboratorium”), lagerstremia, brzoza, dzika róża, wierzba płacząca,
 rośliny zielne, opadanie liści.

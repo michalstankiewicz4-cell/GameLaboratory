@@ -1,19 +1,27 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-own-pl>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Laboratorium genetyczne — rośliny z jednego DNA | Tornado.io</title>
-<meta name="description" content="Tornado.io: wszystkie rośliny laboratorium biologicznego mają jedno DNA — geny pokroju, liścia, kory, kwiatu, kolców i pór roku. Z alleli różnych gatunków powstaje np. dąb z kwiatami róży i liśćmi brzozy; nic spoza repertuaru gatunków.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Genetics lab — plants from one shared DNA: an oak with rose flowers and birch leaves | GameLaboratory">Laboratorium genetyczne — rośliny z jednego wspólnego DNA: dąb z kwiatami róży i liśćmi brzozy | GameLaboratory</title>
+<meta name="description" content="GameLaboratory: wszystkie rośliny laboratorium biologicznego mają jedno wspólne DNA — dziewięć genów (pokrój, pędy od nasady, zwisanie, ulistnienie, liść, kora, kwiat, kolce, pory roku), każdy gen od prawdziwego gatunku; losowanie, mutacja, DNA gatunku, zapis literami; roślina rośnie tym samym modelem co gatunki naturalne.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/genetics.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Genetics lab — plants from one shared DNA">
+<meta property="og:description" content="Nine genes, each from a real species — an oak with rose flowers and birch leaves, nothing outside the repertoire.">
+<meta property="og:url" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/genetics.html">
+<meta property="og:image" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="stylesheet" href="../ui/style/sea.css">
 <link rel="stylesheet" href="../ui/ui.css">
 <link rel="stylesheet" href="../ui/pages/biology.css">
 <link rel="stylesheet" href="../ui/pages/genetics.css">
 </head>
-<!-- Laboratorium genetyczne: ta sama strona co biologiczne (js/labs/biology/biology.js, tryb data-mode="genetics"), roślina z DNA (js/models/plants/growkit/dna.js). -->
+<!-- Laboratorium genetyczne: ta sama strona co biologia (js/labs/biology/biology.js, tryb genetics), DNA js/models/plants/growkit/dna.js. -->
 <body class="lab viewFits" data-mode="genetics">
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-en="Loading the lab…">Ładowanie laboratorium…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
 <script src="../ui/shell/log.js"></script>
 <script src="../ui/data/versions.js"></script>
 <script src="../ui/data/catalog.js"></script>
@@ -21,68 +29,68 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
-  <button type="button" id="play" title="Wzrost w czasie (spacja)">▶ Rośnij</button>
-  <label class="age" title="Wiek drzewa od wykiełkowania żołędzia — ułamek roku to pora roku">Wiek <input type="range" id="age" min="0" max="60" step="0.005" aria-label="Wiek drzewa"><output id="ageV"></output></label>
-  <select id="speed" title="Tempo wzrostu" aria-label="Tempo"></select>
+  <button type="button" id="play" title="Wzrost w czasie (spacja)" data-title-en="Growth over time (Space)" data-en="▶ Grow">▶ Rośnij</button>
+  <label class="age" title="Wiek drzewa od wykiełkowania nasiona — ułamek roku to pora roku" data-title-en="The tree's age since the seed sprouted — the fraction of a year is the season"><span data-en="Age">Wiek</span> <input type="range" id="age" min="0" max="60" step="0.005" aria-label="Wiek drzewa" data-aria-en="Tree age"><output id="ageV"></output></label>
+  <select id="speed" title="Tempo wzrostu" data-title-en="Growth pace" aria-label="Tempo" data-aria-en="Pace"></select>
   <span class="seasons" id="seasons"></span>
-  <button type="button" id="newTree" title="Inny osobnik z tym samym DNA (nowe ziarno losowania)">🎲 Nowy osobnik</button>
+  <button type="button" id="newTree" title="Inny osobnik z tym samym DNA (nowe ziarno losowania)" data-title-en="Another individual with the same DNA (a new random seed)" data-en="🎲 New individual">🎲 Nowy osobnik</button>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
 </div>
 <aside class="panel" data-std="info">
-  <h2 class="stdName">Rośliny z jednego DNA</h2>
-  <p class="stdText">Wszystkie rośliny z laboratorium biologicznego mają tu jedno wspólne DNA: dziewięć genów — pokrój i wzrost, pędy od nasady, pędy zwisające, ulistnienie, liść, kora, kwiat i owoc, kolce, pory roku. Każdy gen to allel któregoś gatunku, więc można wyhodować np. dąb z kwiatami dzikiej róży i liśćmi brzozy albo słonecznik z kwiatem tulipana. Nic spoza repertuaru: każda barwa, kształt i liczba pochodzą od któregoś gatunku — nie ma niebieskich łodyg. Roślina rośnie tym samym modelem co gatunki naturalne (drzewa i krzewy rok po roku, rośliny zielne w sezonie), kształtu nikt nie rysuje.</p>
+  <h2 class="stdName" data-en="Plants from one DNA">Rośliny z jednego DNA</h2>
+  <p class="stdText" data-en="All plants of the biology lab share one DNA here: nine genes — form and growth, shoots from the base, hanging shoots, leaf arrangement, leaf, bark, flower and fruit, prickles, seasons. Every gene is the allele of one species, so you can grow e.g. an oak with dog rose flowers and birch leaves, or a sunflower with a tulip flower. Nothing outside the repertoire: every colour, shape and number comes from one of the species — there are no blue stems. The plant grows with the same model as the natural species (trees and shrubs year by year, herbs within a season); nobody draws its shape.">Wszystkie rośliny z laboratorium biologicznego mają tu jedno wspólne DNA: dziewięć genów — pokrój i wzrost, pędy od nasady, pędy zwisające, ulistnienie, liść, kora, kwiat i owoc, kolce, pory roku. Każdy gen to allel któregoś gatunku, więc można wyhodować np. dąb z kwiatami dzikiej róży i liśćmi brzozy albo słonecznik z kwiatem tulipana. Nic spoza repertuaru: każda barwa, kształt i liczba pochodzą od któregoś gatunku — nie ma niebieskich łodyg. Roślina rośnie tym samym modelem co gatunki naturalne (drzewa i krzewy rok po roku, rośliny zielne w sezonie), kształtu nikt nie rysuje.</p>
   <div class="stats" id="tStats"></div>
-  <h3>Wysokość z wiekiem</h3>
-  <canvas id="chart" width="520" height="220" aria-label="Wykres wysokości i pierśnicy"></canvas>
-  <p class="note">Złota linia — ta roślina; przerywana — krzywa wysokości gatunku, od którego jest gen pokroju. Szara — pierśnica (prawa oś).</p>
+  <h3 data-en="Height with age">Wysokość z wiekiem</h3>
+  <canvas id="chart" width="520" height="220" aria-label="Wykres wysokości i pierśnicy" data-aria-en="Height and trunk diameter chart"></canvas>
+  <p class="note" data-en="Accent line — this plant; dashed — the height curve of the species that gives the form gene. Grey — the trunk diameter at 1.3 m (right axis).">Linia akcentu — ta roślina; przerywana — krzywa wysokości gatunku, od którego jest gen pokroju. Szara — pierśnica (prawa oś).</p>
 </aside>
 <aside class="panel" data-window="genes" data-title="Genes" data-title-pl="Geny" data-side="left">
   <div class="dna" id="dnaStrand" aria-label="DNA"></div>
   <p class="note" id="dnaName"></p>
   <div id="genes"></div>
-  <div class="row" title="Zapis DNA literami: D dąb, L lagerstremia, B brzoza, W wierzba, R róża, S słonecznik, P pszenica, T tulipan, O oset, G życica, „-” brak"><span>Zapis</span><input type="text" id="dnaCode" maxlength="9" spellcheck="false" aria-label="Zapis DNA"><output></output></div>
-  <div class="btns"><button type="button" id="dnaRandom" title="Losowy zestaw genów: najpierw pokrój, potem pozostałe geny z alleli pasujących do niego">🎲 Losuj geny</button></div>
-  <div class="row"><span>DNA gatunku</span><select id="dnaFrom" aria-label="Gatunek"></select><output></output></div>
-  <div class="btns"><button type="button" id="dnaLike">Wczytaj DNA gatunku</button></div>
+  <div class="row" title="Zapis DNA literami: D dąb, L lagerstremia, B brzoza, W wierzba, R róża, S słonecznik, P pszenica, T tulipan, O oset, G życica, „-” brak" data-title-en="DNA as letters: D oak, L crape myrtle, B birch, W willow, R rose, S sunflower, P wheat, T tulip, O thistle, G ryegrass, “-” none"><span data-en="Letters">Zapis</span><input type="text" id="dnaCode" maxlength="9" spellcheck="false" aria-label="Zapis DNA" data-aria-en="DNA as letters"><output></output></div>
+  <div class="btns"><button type="button" id="dnaRandom" title="Losowy zestaw genów: najpierw pokrój, potem pozostałe geny z alleli pasujących do niego" data-title-en="A random set of genes: the form first, then the other genes from alleles that fit it" data-en="🎲 Random genes">🎲 Losuj geny</button><button type="button" id="dnaMutate" title="Jeden losowy gen dostaje inny allel pasujący do pokroju" data-title-en="One random gene gets another allele that fits the form" data-en="🧬 Mutation">🧬 Mutacja</button></div>
+  <div class="row"><span data-en="Species DNA">DNA gatunku</span><select id="dnaFrom" aria-label="Gatunek" data-aria-en="Species"></select><output></output></div>
+  <div class="btns"><button type="button" id="dnaLike" data-en="Load the species DNA">Wczytaj DNA gatunku</button></div>
   <p class="note" id="dnaWhy"></p>
-  <p class="note">Geny niepasujące do pokroju są wyłączone: roślina zielna nie ma pędów od nasady, zwisających gałęzi, naprzeciwległych pędów ani pór roku drzewa; wiecha lagerstremii i kotki rosną tylko na drzewach i krzewach. Rośliny z DNA nie mają przycinania.</p>
+  <p class="note" data-en="Genes that do not fit the form are off: a herb has no shoots from the base, hanging branches, opposite shoots or tree seasons; the crape myrtle panicle and catkins grow only on trees and shrubs. Plants from DNA have no pruning.">Geny niepasujące do pokroju są wyłączone: roślina zielna nie ma pędów od nasady, zwisających gałęzi, naprzeciwległych pędów ani pór roku drzewa; wiecha lagerstremii i kotki rosną tylko na drzewach i krzewach. Rośliny z DNA nie mają przycinania.</p>
 </aside>
 <aside class="panel" data-window="tree" data-title="Tree" data-title-pl="Drzewo" data-side="left">
-    <div id="params"></div>
-  <div class="btns"><button type="button" id="regrow">Wyhoduj od nowa</button><button type="button" id="defaults" title="Parametry wzrostu z genu pokroju">Domyślne</button></div>
+  <div id="params"></div>
+  <div class="btns"><button type="button" id="regrow" data-en="Grow again">Wyhoduj od nowa</button><button type="button" id="defaults" title="Parametry wzrostu z genu pokroju" data-title-en="Growth parameters from the form gene" data-en="Defaults">Domyślne</button></div>
   <p class="note" id="simInfo"></p>
 </aside>
 <aside class="panel" data-window="prune" data-title="Pruning" data-title-pl="Przycinanie" data-side="left">
-  <div class="btns"><button type="button" id="pick" title="Kliknij gałąź na drzewie — tam będzie cięcie">✂ Wskaż gałąź</button><button type="button" id="zoomSel" title="Zbliż do wskazanego miejsca" disabled>🔍 Zbliż</button></div>
-  <p class="note" id="selInfo">Wskaż gałąź: włącz „Wskaż gałąź” i kliknij w gałąź. Cięcie działa w chwili, którą pokazuje suwak „Wiek” (pora roku ma znaczenie).</p>
-  <div class="row"><span>Cięcie</span><select id="cutKind" aria-label="Rodzaj cięcia"></select><output></output></div>
-  <div class="row" title="0° — prostopadle do gałęzi; skos w jedną (+) albo drugą (−) stronę wydłuża ranę tak samo"><span>Kąt cięcia</span><input type="range" id="cutAngle" min="-60" max="60" step="5" aria-label="Kąt cięcia"><output id="cutAngleV"></output></div>
+  <div class="btns"><button type="button" id="pick" title="Kliknij gałąź na drzewie — tam będzie cięcie" data-title-en="Click a branch on the tree — the cut goes there" data-en="✂ Pick a branch">✂ Wskaż gałąź</button><button type="button" id="zoomSel" title="Zbliż do wskazanego miejsca" data-title-en="Zoom to the picked spot" data-en="🔍 Zoom" disabled>🔍 Zbliż</button></div>
+  <p class="note" id="selInfo" data-en="Pick a branch: turn on “Pick a branch” and click the branch. The cut happens at the moment the “Age” slider shows (the season matters).">Wskaż gałąź: włącz „Wskaż gałąź” i kliknij w gałąź. Cięcie działa w chwili, którą pokazuje suwak „Wiek” (pora roku ma znaczenie).</p>
+  <div class="row"><span data-en="Cut">Cięcie</span><select id="cutKind" aria-label="Rodzaj cięcia" data-aria-en="Kind of cut"></select><output></output></div>
+  <div class="row" title="0° — prostopadle do gałęzi; skos w jedną (+) albo drugą (−) stronę wydłuża ranę tak samo" data-title-en="0° — square to the branch; a slant one way (+) or the other (−) lengthens the wound the same"><span data-en="Cut angle">Kąt cięcia</span><input type="range" id="cutAngle" min="-60" max="60" step="5" aria-label="Kąt cięcia" data-aria-en="Cut angle"><output id="cutAngleV"></output></div>
   <p class="note" id="cutWhy"></p>
-  <div class="btns"><button type="button" id="doCut" disabled>✂ Tnij</button></div>
-  <h3>Cięcia</h3>
+  <div class="btns"><button type="button" id="doCut" data-en="✂ Cut" disabled>✂ Tnij</button></div>
+  <h3 data-en="Cuts">Cięcia</h3>
   <div id="cutList" class="cuts"></div>
-  <p class="note">Co mówią badania: zabranie wierzchołka budzi pąki tuż pod cięciem (dominacja wierzchołkowa), im mocniej się tnie, tym silniej drzewo odrasta; gałąź usuwa się przy obrączce, nie na równo z pniem (Shigo); rana zarasta tym szybciej, im węższa i im lepiej drzewo przyrasta na grubość (Neely); kąt cięcia zmienia pole rany, ale nie liczbę nowych pędów; na poziomych konarach po cięciu wyrastają wilki; usunięcie ponad 25 % liści spowalnia przyrost pnia (Gilman). Część liczb modelu jest z badań, część przyjęta — oznaczone w docs/labs/biology.md.</p>
-  <p class="note">Odrosty po cięciu (pędy z pąków obudzonych cięciem i wilki, z całymi gałęziami, które z nich wyrosną) mają miedziany odcień kory.</p>
+  <p class="note" data-en="What research says: taking off the tip wakes the buds just below the cut (apical dominance), the harder you prune, the more strongly the tree regrows; a branch is removed at the collar, not flush with the trunk (Shigo); a wound closes faster the narrower it is and the better the tree grows in thickness (Neely); the cut angle changes the wound area, not the number of new shoots; water sprouts grow on horizontal limbs after pruning; removing more than 25 % of the leaves slows trunk growth (Gilman). Some numbers of the model come from research, some are assumed — marked in docs/labs/biology.md.">Co mówią badania: zabranie wierzchołka budzi pąki tuż pod cięciem (dominacja wierzchołkowa), im mocniej się tnie, tym silniej drzewo odrasta; gałąź usuwa się przy obrączce, nie na równo z pniem (Shigo); rana zarasta tym szybciej, im węższa i im lepiej drzewo przyrasta na grubość (Neely); kąt cięcia zmienia pole rany, ale nie liczbę nowych pędów; na poziomych konarach po cięciu wyrastają wilki; usunięcie ponad 25 % liści spowalnia przyrost pnia (Gilman). Część liczb modelu jest z badań, część przyjęta — oznaczone w docs/labs/biology.md.</p>
+  <p class="note" data-en="Regrowth after a cut (shoots from buds woken by the cut and water sprouts, with all the branches that grow from them) has a copper tint of bark.">Odrosty po cięciu (pędy z pąków obudzonych cięciem i wilki, z całymi gałęziami, które z nich wyrosną) mają miedziany odcień kory.</p>
 </aside>
-<aside class="panel" data-window="viewopts" data-title="View" data-title-pl="Widok" data-side="right">
-  <label class="chk"><input type="checkbox" id="showLeaves"> Liście</label>
-  <label class="chk"><input type="checkbox" id="autoCam"> Kamera dopasowana do drzewa</label>
+<aside class="panel" data-std="camera">
+  <label class="chk"><input type="checkbox" id="showLeaves"> <span data-en="Leaves">Liście</span></label>
+  <label class="chk"><input type="checkbox" id="autoCam"> <span data-en="Camera follows the tree">Kamera dopasowana do drzewa</span></label>
   <div class="btns" id="cams"></div>
-  <p class="note">Przeciągnij — obrót, kółko — odległość, W A S D — przesuwanie, Q / E — w górę / w dół.</p>
+  <p class="note" data-en="Drag — rotate, wheel — distance, W A S D — move, Q / E — up / down.">Przeciągnij — obrót, kółko — odległość, W A S D — przesuwanie, Q / E — w górę / w dół.</p>
 </aside>
 <aside class="panel" data-std="light">
-  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
-  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
-  <div class="row"><span>Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+  <div class="row"><span data-en="Weather">Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span data-en="Sun height">Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span data-en="Sun bearing">Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
 </aside>
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>
 </aside>
 <div class="foot">
-  <span id="fps"></span>
+  <span id="fps" data-auto></span>
   <span class="sp"></span>
-  <span>Tornado.io</span>
+  <span>GameLaboratory</span>
 </div>
 <script src="../ui/shell/perf.js"></script>
 <script src="../ui/shell/labwin.js"></script>

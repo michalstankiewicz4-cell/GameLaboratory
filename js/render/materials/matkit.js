@@ -203,7 +203,7 @@ export function generate(def0, res = 512) {
         // wzdłuż v (całkowite krotności okresu — kafelek dalej bez szwów), jaśniejsze i wyższe
         const b1 = fine(u * 4, v, 3), b2 = fine(u * 4 + 0.37, v * 2, 3), blade = clamp((Math.max(b1, b2) - 0.55) * 3) * d.blades;
         const dry = clamp((n - 0.55) * 2.5);
-        put(i, shade(mix(c1, c2, dry * 0.8 + (f - 0.5) * 0.2), 0.75 + blade * 0.45), 0.4 + blade * 0.4 + (n - 0.5) * 0.1, d.roughness * (1 - blade * 0.1), d.metalness);
+        put(i, shade(mix(c1, c2, dry * 0.45 + (f - 0.5) * 0.2), 0.75 + blade * 0.45), 0.4 + blade * 0.4 + (n - 0.5) * 0.1, d.roughness * (1 - blade * 0.1), d.metalness);
         break;
       }
       case 'ice': {
