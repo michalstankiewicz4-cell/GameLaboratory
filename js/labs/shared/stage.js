@@ -74,6 +74,23 @@ export function createStage(renderer, scene, opts = {}) {
   // podzielonych przez kafelek trawy (3 m), mapy liczone w wątku MatKit (do tego czasu barwa trawy)
   const grass = makeMaterial(MAT_PRESETS.grass), groundGeo = new THREE.CircleGeometry(3000, 64).rotateX(-Math.PI / 2);
   { const p = groundGeo.attributes.position, uv = groundGeo.attributes.uv, tile = grass.material.userData.tile || 3; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / tile, p.getZ(i) / tile); }
+  // powtarzanie kafelka rozbija duża zmienność w położeniu świata (szum dwóch skal, ok. 25 i 90 m): łany jaśniejsze
+  // i ciemniejsze, bujniejsze i suchsze — jak łąka z daleka; z bliska zostają źdźbła z tekstury
+  grass.material.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGrassW;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGrassW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vGrassW;
+      float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(gHash(i), gHash(i + vec2(1, 0)), f.x), mix(gHash(i + vec2(0, 1)), gHash(i + vec2(1, 1)), f.x), f.y); }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { float a = gNoise(vGrassW / 25.0), b = gNoise(vGrassW / 90.0 + 7.3), c = gNoise(vGrassW / 6.0 + 3.1);
+        float lush = a * 0.55 + b * 0.45;
+        diffuseColor.rgb *= 0.74 + 0.42 * lush + 0.1 * (c - 0.5);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.08, 0.78), smoothstep(0.55, 0.85, b) * 0.6); }`);
+  };
+  grass.material.customProgramCacheKey = () => 'baseGrass';
   const ground = new THREE.Mesh(groundGeo, grass.material);
   ground.receiveShadow = true; ground.visible = false; scene.add(ground);
 

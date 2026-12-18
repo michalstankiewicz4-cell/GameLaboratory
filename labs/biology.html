@@ -28,6 +28,7 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
+  <div class="envSwitch groupSwitch" data-group="biology"></div>
   <button type="button" id="play" title="Wzrost w czasie (spacja)" data-title-en="Growth over time (Space)" data-en="▶ Grow">▶ Rośnij</button>
   <label class="age" title="Wiek drzewa od wykiełkowania nasiona — ułamek roku to pora roku" data-title-en="The tree's age since the seed sprouted — the fraction of a year is the season"><span data-en="Age">Wiek</span> <input type="range" id="age" min="0" max="60" step="0.005" aria-label="Wiek drzewa" data-aria-en="Tree age"><output id="ageV"></output></label>
   <select id="speed" title="Tempo wzrostu" data-title-en="Growth pace" aria-label="Tempo" data-aria-en="Pace"></select>
@@ -84,6 +85,7 @@
 <script src="../ui/shell/perf.js"></script>
 <script src="../ui/shell/labwin.js"></script>
 <script src="../ui/shell/windows.js"></script>
+<script src="../ui/shell/envswitch.js"></script>
 <script type="module" src="../js/labs/biology/biology.js"></script>
 </body>
 </html>

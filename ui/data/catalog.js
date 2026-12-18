@@ -13,7 +13,7 @@
    group + tab / tabPl (labs that belong together — one background, one glow in the menu, a switch on the bar:
    "vehicles": space · water · land, "space": bodies · systems · scale, "terrain": land · caves · surface, "sound": music · effects · speech,
    "effects": space · land, "life": life · creature editor · human, "sdf": morgue · walkers · zombie generator,
-   "geology": rocks · minerals, "chemistry": lab · play mode · models),
+   "geology": rocks · minerals, "chemistry": lab · play mode · models, "biology": biology · genetics),
    cat (the category: a coloured dot in the menu and on the tile; "cats" — their names, in order; colours:
    ui/style/tokens.css --cat-<id>). The labs are listed in category order (the menu and the start page follow it).
    "scenes" — the scene editor's ready scenes (editor/js/scenes/scenes.js, the same ids): the menu bar's SCENES and the
@@ -504,6 +504,9 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/biology.html",
+      "group": "biology",
+      "tab": "Biology",
+      "tabPl": "Biologia",
       "cat": "world",
       "name": "Biology lab",
       "namePl": "Laboratorium biologiczne",
@@ -520,6 +523,9 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/genetics.html",
+      "group": "biology",
+      "tab": "Genetics",
+      "tabPl": "Genetyka",
       "cat": "world",
       "name": "Genetics lab",
       "namePl": "Laboratorium genetyczne",

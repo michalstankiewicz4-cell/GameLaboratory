@@ -348,7 +348,8 @@ Edytor i laboratoria (filtry, wygląd, ląd, woda, pojazdy: kosmos, woda, ląd; 
 budowle, rośliny; laboratoria z własnym rendererem przez `js/labs/shared/lab-stage.js`) stoją na tej samej scenie: niebo
 SkyKit, słońce i światło rozproszone, mgła, morze WaterKit, płaski grunt albo teren LandKit z wodami RegionKit, mapa
 otoczenia z nieba. Płaski grunt to trawa MatKit (gotowy materiał „Grass”, kafelek 3 m, UV w metrach; właściciel, 2026-12-18 —
-wcześniej jednolita zieleń).
+wcześniej jednolita zieleń) z dużą zmiennością w położeniu świata (szum ok. 25 i 90 m w shaderze gruntu: jaśniejsze
+i ciemniejsze, bujniejsze i suchsze łany) — powtarzania kafelka nie widać z daleka.
 
 - `createStage(renderer, scene, opts)`; `opts`: `envEvery` (odświeżanie mapy otoczenia, 0,3 s), `skyRadius` (4000 m),
   `seaRadius` (6000 m), `clouds` (dryf chmur [x, y]), `shiftSpeed` (przesuwanie fal, 4 m/s), `fogHeight` (mgła rzednie

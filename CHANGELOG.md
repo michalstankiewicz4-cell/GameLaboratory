@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.186.0 — 2026-12-19 (grupa Biologia, lepsza trawa)
+
+Propozycje przyjęte przez właściciela:
+
+- **Grupa Biologia** (biologia · genetyka, barwa `--bio` — zieleń młodego liścia): wspólne tło kafelków i poświata
+  w menu, przełącznik grupy na pasku obu laboratoriów (biologia 0.13.2, genetyka 0.2.1).
+- **Trawa sceny bazowej poprawiona:** cieńsze źdźbła w teksturze (trzy warstwy kresek zamiast plam, słabsza
+  nierówność — MatKit „Grass”, laboratorium materiałów 1.3.2) i duża zmienność w położeniu świata (szum ok. 25 i 90 m:
+  łany jaśniejsze i ciemniejsze, bujniejsze i suchsze) — z daleka nie widać już powtarzania kafelka.
+
 ## Program 0.185.0 — 2026-12-19 (laboratorium genetyczne)
 
 Decyzja właściciela (2026-12-19): laboratorium wzrostu i przycinania, laboratorium genetyki **i** scena Genetyka

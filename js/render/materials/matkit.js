@@ -66,7 +66,7 @@ export const PRESETS = {
   plaster: { label: 'Plaster', kind: 'plaster', color: '#d9d3c7', color2: '#b8b0a2', tile: 2, roughness: 0.9, metalness: 0, trowel: 0.6, dirt: 0.2 },
   tiles: { label: 'Ceramic tiles (white, glazed)', kind: 'tiles', color: '#efefeb', color2: '#bdbab2', tile: 0.6, roughness: 0.05, metalness: 0, bump: 1, tiles: 4, grout: 0.025, wave: 0.45, wear: 0, dirt: 0.04, rust: 0 },
   ice: { label: 'Ice', kind: 'ice', color: '#bcd7e6', color2: '#7aa3bd', tile: 3, roughness: 0.12, metalness: 0, cracks: 0.5, dirt: 0 },
-  grass: { label: 'Grass', kind: 'grass', color: '#617040', color2: '#8f8a55', tile: 3, roughness: 0.95, metalness: 0, bump: 1.2, wear: 0, dirt: 0.15, rust: 0, blades: 0.7 },
+  grass: { label: 'Grass', kind: 'grass', color: '#617040', color2: '#8f8a55', tile: 3, roughness: 0.95, metalness: 0, bump: 0.6, wear: 0, dirt: 0.15, rust: 0, blades: 0.7 },
 };
 
 /* ---------------- narzędzia ---------------- */
@@ -201,9 +201,11 @@ export function generate(def0, res = 512) {
       }
       case 'grass': {   // trawa: duże plamy suchej (color2) i bujnej (color), źdźbła — krótkie kreski z szumu wydłużonego
         // wzdłuż v (całkowite krotności okresu — kafelek dalej bez szwów), jaśniejsze i wyższe
-        const b1 = fine(u * 4, v, 3), b2 = fine(u * 4 + 0.37, v * 2, 3), blade = clamp((Math.max(b1, b2) - 0.55) * 3) * d.blades;
+        // trzy warstwy cienkich źdźbeł (szum 8× gęstszy w poprzek niż wzdłuż), ostry próg — kreski, nie plamy
+        const b1 = fine(u * 8, v, 2), b2 = fine(u * 8 + 0.37, v * 2 + 0.21, 2), b3 = fine(u * 16 + 0.71, v * 2 + 0.53, 2);
+        const blade = clamp((Math.max(b1, b2, b3) - 0.6) * 5) * d.blades;
         const dry = clamp((n - 0.55) * 2.5);
-        put(i, shade(mix(c1, c2, dry * 0.45 + (f - 0.5) * 0.2), 0.75 + blade * 0.45), 0.4 + blade * 0.4 + (n - 0.5) * 0.1, d.roughness * (1 - blade * 0.1), d.metalness);
+        put(i, shade(mix(c1, c2, dry * 0.45 + (f - 0.5) * 0.2), 0.72 + blade * 0.5), 0.45 + blade * 0.3 + (n - 0.5) * 0.03, d.roughness * (1 - blade * 0.1), d.metalness);
         break;
       }
       case 'ice': {
