@@ -84,10 +84,10 @@ export function createPlay(store, world, controls, actions, events) {
     if (events) events.emit('action', { object: id, name: r.obj.name, action, ...(st != null ? { on: st } : {}) });
     return { ok: true, action, ...(st != null ? { on: st } : {}) };
   }
-  // klawisze 1…9: akcje gracza po kolei (lista w linii stanu po starcie)
+  // klawisze 1…9 i 0: akcje gracza po kolei — 0 to dziesiąta (lista w linii stanu po starcie)
   addEventListener('keydown', (e) => {
     if (!runs.length || !me || !me.run.actions || e.repeat || (e.target.closest && e.target.closest('input, select, textarea'))) return;
-    const n = +e.key; if (!(n >= 1 && n <= 9)) return;
+    const n = e.key === '0' ? 10 : +e.key; if (!(n >= 1 && n <= 10)) return;
     const a = me.run.actions()[n - 1]; if (!a) return;
     e.preventDefault(); act(me.obj.id, a.id);
   }, L);
@@ -330,7 +330,7 @@ export function createPlay(store, world, controls, actions, events) {
     sceneCamera();   // kamera sceny: perspektywa, izometria albo z góry (env.camera; wybór gracza, gdy scena pozwala)
     last = me.b.root.position.clone(); hudT = 4;   // przez pierwsze sekundy linia stanu pokazuje klawisze
     controls.setPlaying(true); document.body.classList.add('playing');
-    const acts = me.run.actions ? me.run.actions().map((a, i) => `${i + 1}: ${a.label.toLowerCase()}`).join(' · ') : '';
+    const acts = me.run.actions ? me.run.actions().slice(0, 10).map((a, i) => `${(i + 1) % 10}: ${a.label.toLowerCase()}`).join(' · ') : '';
     actions.status(t('play.on', { name: me.obj.name, keys: (lang === 'pl' ? BEHAVIORS[me.id].keysPl : BEHAVIORS[me.id].keys) + (acts ? ' · ' + acts : '') }));
     playUI.start(me.obj.name);
     sounds.start(store.scene.objects, runs);

@@ -144,7 +144,7 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
 | `flight` | `air/*` | „lot w atmosferze” (`js/behaviors/air/flight.js`), krok fizyki 1/240 s, grunt na wysokości 0 | `throttle` 0…1, `elevator`, `aileron`, `rudder`, `brake`, `gear`, `flaps` |
 | `grapple` | `junkyard/grapple-truck` | „przeładowarka z chwytakiem” (`js/behaviors/land/grapple.js`) na wspólnym świecie przedmiotów (`world.items`) — chwyta przedmioty złomowiska ze sceny; akcja `grab` | `throttle` (pedał), `rudder` (skręt), `aileron` (obrót ←/→), `elevator` (wysięgnik ↑/↓), `stick` (ramię R/F), `lift` (spacja: chwytak) |
 | `item` | `junkyard/<przedmiot>` | „luźny przedmiot”: bryła sztywna świata przedmiotów (`js/behaviors/land/items.js`), półwymiary zderzacza gry, masa × skala³; przedmiot z opisem powłoki (`info.shell` — beczka) gniecie się pod prasą jak blacha (DeformKit, `js/behaviors/land/deform/item-deform.js`) | — |
-| `machine` | `junkyard/<maszyna>` | „maszyna złomowiska w działaniu” (`js/behaviors/land/machines/`): zgniatarki, piec na papier, piec indukcyjny (wylewa do linii odlewniczej ze sceny), linia odlewnicza; akcje `run`, `power`, `pour`, `diverter` | — (akcje 1…9) |
+| `machine` | `junkyard/<maszyna>` | „maszyna złomowiska w działaniu” (`js/behaviors/land/machines/`): zgniatarki, piec na papier, piec indukcyjny (wylewa do linii odlewniczej ze sceny), linia odlewnicza; akcje `run`, `power`, `pour`, `diverter` | — (akcje 1…9, 0) |
 | `solid` | `junkyard/platform`, `fence`, `buyback` | „bryła”: zderzacze modelu (`colliders()`) — przedmioty na niej leżą | — |
 | `tornado` | `weather/tornado` | „trąba gracza” (`js/behaviors/land/tornado-player.js`, adapter `js/scene/tornado.js`; z Tornado.io): rośnie od zjadania, nosi i rzuca, wiatr kruszy budynki, wyrywa drzewa; mysz — `pointer()` (rzut w cel pod kursorem); `view` — kamera za trąbą na starcie | `throttle` (W / S od kamery i do niej), `rudder` (A / D w bok) |
 | `build` | `building/site` | „budowanie” (plac budowy `js/behaviors/land/building/site.js` — ten sam co w laboratorium materiałów budowlanych; adapter `js/scene/building.js`): cegły na zaprawie, deski, posadzki, tynk, wygładzanie, papier ścierny, farba; schnięcie ×600; mysz — `pointer()` / `hover()` (duch elementu, przeciąganie narzędziem) | akcje 1…8 (narzędzie), `stick` (R — obrót o 90°, F — deska na sztorc) |
@@ -287,7 +287,7 @@ Szyna zdarzeń silnika: `createEvents({ log })` → `on(name, fn)` (zwraca wypis
 
 | Zdarzenie | Dane | Kto wysyła | Kto słucha |
 |---|---|---|---|
-| `action` | `{ object, name, action, on? }` | gra w edytorze (klawisze 1…9), API `act` | zachowanie obiektu (`run.act`: model ShipKit `act`), dziennik konsoli |
+| `action` | `{ object, name, action, on? }` | gra w edytorze (klawisze 1…9 i 0 — dziesiąta akcja), API `act` | zachowanie obiektu (`run.act`: model ShipKit `act`), dziennik konsoli |
 | `phase` | `{ phase: 'menu' \| 'playing' \| 'paused' \| 'ended' \| 'off', from }` | gra (`js/engine/play.js`: menu startowe UI gry, pauza, koniec z reguł, Stop) | dziennik konsoli |
 | `signal`, `rule`, `var`, `win`, `lose` | sygnał zachowania `{ object, name, signal, on }`; reguła `{ name, why }`; liczba gry `{ var, value }`; koniec `{ text, rule, vars }` | gra, reguły gry ([rules.md](rules.md)) | reguły, dziennik konsoli, API `events` |
 | `save`, `load` | zapis `{ slot, label }`; wczytanie `{ slot, label, warnings }` | gra (`js/engine/play.js`: UI gry, F5 / F9, reguła `save`, zapis automatyczny, API) — [save.md](save.md) | dziennik konsoli, API `events` |
@@ -347,7 +347,8 @@ trąba z pogody od miejsca startu (▶ Graj i Stop w edytorze).
 Edytor i laboratoria (filtry, wygląd, ląd, woda, pojazdy: kosmos, woda, ląd; skały, przedmioty, efekty · ląd, mechanika,
 budowle, rośliny; laboratoria z własnym rendererem przez `js/labs/shared/lab-stage.js`) stoją na tej samej scenie: niebo
 SkyKit, słońce i światło rozproszone, mgła, morze WaterKit, płaski grunt albo teren LandKit z wodami RegionKit, mapa
-otoczenia z nieba.
+otoczenia z nieba. Płaski grunt to trawa MatKit (gotowy materiał „Grass”, kafelek 3 m, UV w metrach; właściciel, 2026-12-18 —
+wcześniej jednolita zieleń).
 
 - `createStage(renderer, scene, opts)`; `opts`: `envEvery` (odświeżanie mapy otoczenia, 0,3 s), `skyRadius` (4000 m),
   `seaRadius` (6000 m), `clouds` (dryf chmur [x, y]), `shiftSpeed` (przesuwanie fal, 4 m/s), `fogHeight` (mgła rzednie

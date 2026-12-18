@@ -13,6 +13,7 @@ import { cycloneAt, cycloneWind, relOf } from '../../envs/sky/cyclone.js';
 import { createCycloneSky } from '../../envs/sky/cyclone-sky.js';
 import { G, AIR } from '../../core/units.js';   // stałe fizyczne i skala silnika
 import { createSun, applyShadows, SHADOW_DEFAULT } from '../../render/shadows.js';   // kaskady i miękki półcień
+import { makeMaterial, PRESETS as MAT_PRESETS } from '../../render/materials/matkit.js';   // trawa gruntu (MatKit)
 
 // oświetlenie do sprawdzania filtrów: pogoda z SkyKit + pora dnia (55° N, koniec października, jak w laboratorium wyglądu)
 export const LIGHTS = {
@@ -69,8 +70,11 @@ export function createStage(renderer, scene, opts = {}) {
   }
   WU.uShipFx.value.set(0, 0, 0, 0);
 
-  // grunt (sceny lądowe)
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(3000, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6d7754, roughness: 1 }));
+  // grunt (sceny lądowe bez terenu): trawa MatKit (właściciel, 2026-12-18; wcześniej jednolita zieleń) — UV w metrach
+  // podzielonych przez kafelek trawy (3 m), mapy liczone w wątku MatKit (do tego czasu barwa trawy)
+  const grass = makeMaterial(MAT_PRESETS.grass), groundGeo = new THREE.CircleGeometry(3000, 64).rotateX(-Math.PI / 2);
+  { const p = groundGeo.attributes.position, uv = groundGeo.attributes.uv, tile = grass.material.userData.tile || 3; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / tile, p.getZ(i) / tile); }
+  const ground = new THREE.Mesh(groundGeo, grass.material);
   ground.receiveShadow = true; ground.visible = false; scene.add(ground);
 
   let envRT = null, envDirty = true, envT = 0, t = 0, shift = 0, sunDir = new THREE.Vector3(0, 1, 0), sunSeen = 1, fogBase = 0.0005;

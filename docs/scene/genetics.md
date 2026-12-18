@@ -49,7 +49,13 @@ poligonie: gatunek pokroju bez swoich dodatków, dodatki i wygląd z genów, bez
   model jest pusty. W edytorze roślina stoi w ostatnim lecie symulacji (rośliny jednoroczne — w lecie swojego roku).
   Drzewo przebudowuje geometrię z wiekiem, więc nie jest sklejane (`userData.noMerge`).
 - **Okno Właściwości:** geny (nazwa rośliny, zapis literami — można wkleić, gen po genie z dawcami dozwolonymi przy
-  pokroju, 🎲 Losuj geny). Zmiana genu — nowa roślina.
+  pokroju, 🎲 Losuj geny, 🧬 Mutacja, ✕ Krzyżuj) i lista **Gatunek** — DNA gatunku naturalnego (`speciesDNA`), roślina
+  rośnie wtedy dokładnie jak ten gatunek; „geny mieszane”, gdy zestaw nie jest żadnym gatunkiem. Zmiana genu — nowa roślina.
+- **Mutacja** (`mutateDNA`, właściciel 2026-12-18 — propozycja z poligonu): jeden losowy gen, który ma inny dozwolony
+  allel przy pokroju, dostaje losowo jeden z innych alleli; mutacja pokroju poprawia geny, które już nie pasują (`fixDNA`).
+- **Krzyżowanie** (`crossDNA`, jak wyżej): „Krzyżuj z” — inna roślina z DNA w scenie; nowa roślina staje 3 m obok
+  (nazwa „A × B”) — każdy gen, także pokrój, losowo od jednego z rodziców; gen, który nie pasuje do wylosowanego
+  pokroju, poprawia `fixDNA` (np. pory roku drzewa, gdy drugi rodzic jest rośliną zielną).
 - **▶ Graj, zachowanie „Wzrost” (`dnaGrow`):** roślina rośnie od nasiona rok po roku, wiek z czasu sceny (tempo w latach
   na sekundę, domyślnie 1). Czynności (klawisze 1–7 albo `act`): wzrost wł. / wył., tempo (0,25–16 lat/s), wiosna,
   lato, jesień, zima (ten sam rok), od nasiona. Model przebudowuje się najwyżej co 60 ms (jak w laboratorium);
@@ -77,7 +83,5 @@ poligonie bez tych reguł.
 
 ## Dalej (propozycje z poligonu)
 
-- Krzyżowanie dwóch roślin: każdy gen losowo od jednego z rodziców.
-- Mutacja jednego genu.
 - Galeria zapisanych DNA.
 - Więcej genów, np. osobno barwy liścia jesienią i osobno wielkość liścia.

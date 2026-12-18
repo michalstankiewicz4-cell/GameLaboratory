@@ -31,6 +31,7 @@ export const KINDS = {
   plaster: { label: 'Plaster (trowel marks)', fields: ['trowel'] },
   ice: { label: 'Ice (cracks, bubbles)', fields: ['cracks'] },
   tiles: { label: 'Ceramic tiles (glaze, grout)', fields: ['tiles', 'grout', 'wave'] },   // równo ułożone, powierzchnia szkliwa lekko falista
+  grass: { label: 'Grass (blades, dry patches)', fields: ['blades'] },   // grunt sceny bazowej: plamy suchej i bujnej trawy, źdźbła
 };
 export const FIELDS = {   // pola rodzajów: [opis, min, max, krok, domyślnie]
   brushed: ['Brushed (streaks)', 0, 1, 0.05, 0], panels: ['Panels per tile', 1, 6, 1, 2], rivets: ['Rivets', 0, 1, 1, 1],
@@ -38,6 +39,7 @@ export const FIELDS = {   // pola rodzajów: [opis, min, max, krok, domyślnie]
   grains: ['Grains', 0, 1, 0.05, 0.5], pores: ['Pores', 0, 1, 0.05, 0.4], bricks: ['Brick rows per tile', 2, 16, 1, 8],
   fibres: ['Fibres', 0, 1, 0.05, 0.5], threads: ['Threads per tile', 8, 96, 4, 48], trowel: ['Trowel marks', 0, 1, 0.05, 0.5],
   tiles: ['Tiles per tile', 1, 12, 1, 4], grout: ['Grout width', 0.005, 0.08, 0.005, 0.025], wave: ['Surface waviness', 0, 1, 0.05, 0.4],
+  blades: ['Blades', 0, 1, 0.05, 0.7],
 };
 export const DEFAULTS = {
   kind: 'plate', color: '#7c8388', color2: '#3d4246', tile: 2, seed: 1,
@@ -64,6 +66,7 @@ export const PRESETS = {
   plaster: { label: 'Plaster', kind: 'plaster', color: '#d9d3c7', color2: '#b8b0a2', tile: 2, roughness: 0.9, metalness: 0, trowel: 0.6, dirt: 0.2 },
   tiles: { label: 'Ceramic tiles (white, glazed)', kind: 'tiles', color: '#efefeb', color2: '#bdbab2', tile: 0.6, roughness: 0.05, metalness: 0, bump: 1, tiles: 4, grout: 0.025, wave: 0.45, wear: 0, dirt: 0.04, rust: 0 },
   ice: { label: 'Ice', kind: 'ice', color: '#bcd7e6', color2: '#7aa3bd', tile: 3, roughness: 0.12, metalness: 0, cracks: 0.5, dirt: 0 },
+  grass: { label: 'Grass', kind: 'grass', color: '#617040', color2: '#8f8a55', tile: 3, roughness: 0.95, metalness: 0, bump: 1.2, wear: 0, dirt: 0.15, rust: 0, blades: 0.7 },
 };
 
 /* ---------------- narzędzia ---------------- */
@@ -194,6 +197,13 @@ export function generate(def0, res = 512) {
         const edge = clamp((e - g) / 0.03), round = Math.sin(edge * Math.PI / 2);   // zaokrąglenie brzegu (3 % płytki)
         const wave = (waves(u, v) - 0.5) * 0.09 * d.wave;
         put(i, shade(mix(c1, c2, (1 - round) * 0.15 + n * 0.04), tint), 0.42 + round * 0.2 + wave * round, d.roughness * (0.9 + (n - 0.5) * 0.2) + (1 - round) * 0.1, d.metalness);
+        break;
+      }
+      case 'grass': {   // trawa: duże plamy suchej (color2) i bujnej (color), źdźbła — krótkie kreski z szumu wydłużonego
+        // wzdłuż v (całkowite krotności okresu — kafelek dalej bez szwów), jaśniejsze i wyższe
+        const b1 = fine(u * 4, v, 3), b2 = fine(u * 4 + 0.37, v * 2, 3), blade = clamp((Math.max(b1, b2) - 0.55) * 3) * d.blades;
+        const dry = clamp((n - 0.55) * 2.5);
+        put(i, shade(mix(c1, c2, dry * 0.8 + (f - 0.5) * 0.2), 0.75 + blade * 0.45), 0.4 + blade * 0.4 + (n - 0.5) * 0.1, d.roughness * (1 - blade * 0.1), d.metalness);
         break;
       }
       case 'ice': {

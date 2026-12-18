@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.184.0 — 2026-12-18 (klawisz 0, trawa w scenie bazowej, rozmnażanie i gatunek w Genetyce)
+
+Propozycje przyjęte przez właściciela:
+
+- **Klawisz 0** w ▶ Graj (edytor i strona gry, `js/engine/play.js`): dziesiąta czynność zachowania — np. tempo w cięciu
+  kamienia; linia stanu pokazuje ją jako „0: …”; klawiszologia (Pomoc) zaktualizowana.
+- **Trawa w scenie bazowej** (`js/labs/shared/stage.js`): płaski grunt to trawa MatKit zamiast jednolitej zieleni —
+  w edytorze (ląd bez terenu) i w laboratoriach na płaskim gruncie (mechanika, przedmioty, biologia i inne). MatKit ma nowy
+  rodzaj `grass` (źdźbła `blades`, duże plamy suchej trawy) i gotowy materiał „Grass” — laboratorium materiałów 1.3.0.
+- **Genetyka** (edytor 0.85.0): 🧬 Mutacja (jeden gen dostaje inny dozwolony allel) i ✕ Krzyżuj (nowa roślina obok,
+  każdy gen losowo od jednego z rodziców) — `crossDNA`, `mutateDNA` w `dna.js`; lista **Gatunek** w genach (DNA gatunku
+  naturalnego — roślina rośnie jako ten gatunek, jak „Wczytaj DNA gatunku” na poligonie; wzrost identyczny z gatunkiem).
+
 ## Program 0.183.0 — 2026-12-18 (laboratorium biologiczne i scena Genetyka z poligonu)
 
 Pozycja 10 planu `docs/guides/poligon.md` (osobny commit samej kopii, potem dopasowanie):

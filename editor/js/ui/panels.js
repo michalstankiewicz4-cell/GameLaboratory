@@ -10,7 +10,7 @@ import '../../../js/scene/music.js';   // window.MusicKit — nastroje i piosenk
 import { audible } from '../../../js/audio/mixer.js';
 import { skyPresets, SKY_PRESET, SKY_DAY } from '../../../js/scene/space.js';
 import { BEHAVIORS, behaviorsFor, behaviorOf, ORBIT_PERIOD } from '../../../js/scene/behaviors.js';
-import { GENES, CODE, allowed, parseCode, dnaCode, fixDNA, randomDNA, fromDNA } from '../../../js/models/plants/growkit/dna.js';
+import { GENES, CODE, allowed, parseCode, dnaCode, fixDNA, randomDNA, fromDNA, crossDNA, mutateDNA, speciesDNA } from '../../../js/models/plants/growkit/dna.js';
 import { SPECIES } from '../../../js/models/plants/growkit/species.js';
 import { DNA_DEFAULT } from '../../../js/scene/genetics.js';
 
@@ -236,9 +236,25 @@ export function createPanels(store, actions) {
       const setDna = (nd) => actions.build(() => store.update(o.id, { dna: dnaCode(fixDNA(nd)) }));
       const code = el('input', { type: 'text', value: dnaCode(d), maxLength: GENES.length, spellcheck: false, disabled: off, title: t('obj.dnaCodeTip') });
       code.addEventListener('change', () => { const nd = parseCode(code.value); if (nd) setDna(nd); else { code.value = dnaCode(d); code.title = t('obj.dnaBad'); if (window.LabLog) window.LabLog.add('warn', t('obj.dnaBad')); } });
+      // gatunek naturalny: jego DNA (każdy gen od niego) — roślina rośnie jako ten gatunek; potem można mieszać geny
+      const code0 = dnaCode(d), natural = Object.keys(SPECIES).find((k) => dnaCode(speciesDNA(k)) === code0) || '';
+      const spSel = el('select', { disabled: off, title: t('obj.dnaSpeciesTip') }, ...(natural ? [] : [el('option', { value: '', textContent: t('obj.dnaMixed') })]),
+        ...Object.keys(SPECIES).map((k) => el('option', { value: k, textContent: `${nm(k)} (${SPECIES[k].latin})` })));
+      spSel.value = natural; spSel.addEventListener('change', () => { if (Object.hasOwn(SPECIES, spSel.value)) setDna(speciesDNA(spSel.value)); });
       const rnd = el('button', { type: 'button', textContent: t('obj.dnaRandom'), disabled: off }); rnd.addEventListener('click', () => setDna(randomDNA()));
+      const mut = el('button', { type: 'button', textContent: t('obj.dnaMutate'), title: t('obj.dnaMutateTip'), disabled: off }); mut.addEventListener('click', () => setDna(mutateDNA(d)));
+      // krzyżowanie z inną rośliną z DNA w scenie: nowa roślina obok tej (każdy gen od jednego z rodziców)
+      const mates = S.objects.filter((q) => q.id !== o.id && prefab(q.prefab) && prefab(q.prefab).dna);
+      const mate = el('select', { disabled: off || !mates.length, title: t('obj.dnaCrossTip') }, ...(mates.length ? mates.map((q) => el('option', { value: q.id, textContent: q.name })) : [el('option', { value: '', textContent: t('obj.dnaNoMate') })]));
+      const cross = el('button', { type: 'button', textContent: t('obj.dnaCross'), title: t('obj.dnaCrossTip'), disabled: off || !mates.length });
+      cross.addEventListener('click', () => {
+        const q = mates.find((x) => x.id === mate.value); if (!q) return;
+        const child = dnaCode(crossDNA(d, parseCode(q.dna || DNA_DEFAULT) || parseCode(DNA_DEFAULT)));
+        actions.build(() => { const n = store.add(o.prefab, `${o.name} × ${q.name}`.slice(0, 60), [o.pos[0] + 3, o.pos[1], o.pos[2] + 3]); store.update(n.id, { dna: child }); });
+      });
       $('oDna').replaceChildren(
         el('div', { className: 'note', textContent: t('obj.dna') }),
+        el('div', { className: 'row' }, el('span', { textContent: t('obj.dnaSpecies') }), spSel, el('output')),
         el('div', { className: 'note', textContent: lang === 'pl' ? sp.name : sp.nameEn }),
         el('div', { className: 'row' }, el('span', { textContent: t('obj.dnaCode') }), code, el('output')),
         ...GENES.map((g) => {
@@ -248,7 +264,9 @@ export function createPanels(store, actions) {
           sel.addEventListener('change', () => setDna({ ...d, [g.key]: sel.value }));
           return el('div', { className: 'row', title: lang === 'pl' ? g.what : g.whatEn }, el('span', { textContent: lang === 'pl' ? g.name : g.nameEn }), sel, el('output', { textContent: d[g.key] === '-' ? '-' : CODE[d[g.key]] }));
         }),
-        el('div', { className: 'btns' }, rnd));
+        el('div', { className: 'btns' }, rnd, mut),
+        el('div', { className: 'row' }, el('span', { textContent: t('obj.dnaMate') }), mate, el('output')),
+        el('div', { className: 'btns' }, cross));
     }
     // materiały gniazd modelu (pole „materials”, js/scene/materials.js): gotowy materiał MatKit, zasób z laboratorium
     // materiałów albo materiał modelu; gniazda — z modelu zbudowanego w świecie

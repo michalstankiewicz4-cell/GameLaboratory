@@ -71,10 +71,9 @@ korbkę (zaciśnięcie i poluzowanie) i pchanie za gałki.
 
 ## W ▶ Graj
 
-- **Czynności** (klawisze 1–9 albo polecenie `act`): 1 piła wł. / wył., 2 chwyć / puść kamień (w imadle: zaciśnij /
+- **Czynności** (klawisze 1–9 i 0 albo polecenie `act`): 1 piła wł. / wył., 2 chwyć / puść kamień (w imadle: zaciśnij /
   poluzuj), 3 połówki do oczu / odłóż, 4 przebieg / samemu, 5 palcami / imadło, 6 następna odmiana agatu, 7 następny
-  kamień (nr 1–999, `stone`), 8 następna wielkość (6, 7, 8, 9, 10 cm, `size`), 9 od nowa; dziesiąta — tempo (×0,5 / ×1 /
-  ×2, `speed`) — bez klawisza (gra łączy klawisze 1–9), tylko poleceniem `act`.
+  kamień (nr 1–999, `stone`), 8 następna wielkość (6, 7, 8, 9, 10 cm, `size`), 9 od nowa, 0 tempo (×0,5 / ×1 / ×2, `speed`).
 - **Samemu** (czynność 4): W / S (przytrzymać) — pchaj / cofaj stół: 15 mm/s, cofanie 40 mm/s; tylko z trzymanym
   kamieniem. Gdy kamień opiera się o wieniec, a tarcza stoi albo kręci się wolniej niż 15 obr./s — posuw staje; pod
   obciążeniem obroty spadają (słychać to w dźwięku). Spacja — połówki do oczu / odłóż (po przecięciu, przy stojącej

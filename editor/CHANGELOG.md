@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.85.0 — 2026-12-18
+
+### Nowe
+- Geny rośliny z DNA: lista **Gatunek** (DNA gatunku naturalnego — dąb, brzoza, wierzba, róża, słonecznik…; „geny
+  mieszane”, gdy zestaw nie jest żadnym gatunkiem), **🧬 Mutacja** i **Krzyżuj z** + **✕ Krzyżuj — nowa roślina**.
+- ▶ Graj: klawisz 0 — dziesiąta czynność.
+- Grunt sceny na lądzie bez terenu: trawa (MatKit). Szczegóły: główny `CHANGELOG.md`, program 0.184.0.
+
 ## 0.84.0 — 2026-12-18
 
 ### Nowe

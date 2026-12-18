@@ -4,6 +4,8 @@
 // od któregoś gatunku, żaden gen nie ma wartości pośrednich ani własnych (nie ma niebieskich łodyg).
 // Geny, które nie pasują do pokroju (np. zwisanie pędów u rośliny zielnej, wiecha lagerstremii na łodydze zielnej),
 // są wyłączone — allowed() mówi, które allele wolno wybrać przy danym pokroju.
+// Rozmnażanie (GameLaboratory, scena Genetyka): crossDNA(a, b) — każdy gen od jednego z rodziców, mutateDNA(d) — jeden
+// gen dostaje inny dozwolony allel.
 import { SPECIES } from './species.js';
 
 // litera gatunku w zapisie DNA; '-' — brak (gen wyłączony)
@@ -48,6 +50,20 @@ export function parseCode(s) {
   const d = {};
   for (let i = 0; i < GENES.length; i++) { const c = t[i]; if (c !== '-' && !BY_CODE[c]) return null; d[GENES[i].key] = c === '-' ? '-' : BY_CODE[c]; }
   return okDNA(d) ? d : null;
+}
+/** krzyżowanie dwóch roślin (propozycja z poligonu, właściciel 2026-12-18): każdy gen — także pokrój — losowo od jednego
+ *  z rodziców; gen, który nie pasuje do wylosowanego pokroju, poprawia fixDNA („brak” albo allel pokroju) */
+export function crossDNA(a, b, rnd = Math.random) {
+  const A = fixDNA(a), B = fixDNA(b), d = {};
+  for (const g of GENES) d[g.key] = rnd() < 0.5 ? A[g.key] : B[g.key];
+  return fixDNA(d);
+}
+/** mutacja jednego genu: losowy gen, który ma inny dozwolony allel przy pokroju, dostaje losowo jeden z innych alleli
+ *  (mutacja pokroju — niepasujące geny poprawia fixDNA) */
+export function mutateDNA(d0, rnd = Math.random) {
+  const d = fixDNA(d0), can = GENES.filter((g) => allowed(g.key, d.form).some((a) => a !== d[g.key]));
+  const g = can[Math.floor(rnd() * can.length) % can.length], other = allowed(g.key, d.form).filter((a) => a !== d[g.key]);
+  return fixDNA({ ...d, [g.key]: other[Math.floor(rnd() * other.length) % other.length] });
 }
 /** losowe DNA (rnd: () => [0, 1)); najpierw pokrój, potem reszta z alleli dozwolonych przy nim */
 export function randomDNA(rnd = Math.random) {

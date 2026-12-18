@@ -32,7 +32,7 @@ export const PAGES = {
     ] },
     { title: ['API console', 'Konsola API'], keys: [['Ctrl+Enter', 'Run the commands', 'Wykonaj polecenia']] },
     { title: ['▶ Play', '▶ Graj'], player: true, keys: [
-      ['1 … 9', 'The player\'s actions in order (listed in the status line)', 'Akcje gracza po kolei (lista w linii stanu)'],
+      ['1 … 9, 0', 'The player\'s actions in order, 0 — the tenth (listed in the status line)', 'Akcje gracza po kolei, 0 — dziesiąta (lista w linii stanu)'],
       ['Esc', 'Stop (unless the game UI takes it: pause, a window, a dialogue)', 'Zatrzymaj (chyba że weźmie go UI gry: pauza, okno, dialog)'],
       ['F5', 'Quick save (unless the scene turned the keys off)', 'Szybki zapis (chyba że scena wyłączyła klawisze)'],
       ['F9', 'Quick load', 'Szybkie wczytanie'],
