@@ -118,7 +118,11 @@ wierzchołkami w górze wyglądają dla testu jak maszty) — opis błędu: `AI_
 (`opts.components`; część należy do najbliższego przodka z listy). Wierzchołek części jednego modelu leży w zamkniętej
 bryle innego modelu i zostaje w niej po przesunięciu o `clashDepth` w ±x, ±y, ±z — styk powierzchni i pasowanie (wał
 w otworze) nie są kolizją. Wynik podaje głębokość (≥ …) i miejsce. Pasowanie zamierzone: `userData.doctorOk = 'clash'`
-na części (trzpień śruby w otworze gwintowanym); para modeli zamierzona — `opts.clashOk(a, b)`. Strona z całą sceną:
+na części (trzpień śruby w otworze gwintowanym); para modeli zamierzona — `opts.clashOk(a, b)`. Pasowanie tylko z
+wybranymi modelami (z Tornado.io, 2026-12-18): `userData.clashWith = ['.j', 'crank']` na części albo przodku — część może
+wchodzić tylko w modele, których nazwa kończy się jednym z podanych (sworzeń w tulejkach swojego stawu, czop korby
+w korbowodach); kolizja z każdym innym jest zgłaszana (`doctorOk = 'clash'` zwalnia część całkiem i chowa też prawdziwe
+przecięcia). Strona z całą sceną:
 `node tools/doctor.mjs --scene <strona>` — strona wystawia `window.LabScene = { prepare?() (async), root(),
 components() → [Object3D], clashOk?(a, b) }` (laboratorium mechaniki: wszystkie modele maszyny, śruby, krzyżaki,
 regulator i urządzenia instalacji). Przy okazji w MechKit: faza wyciągnięć do środka (`bevelOffset = −bevelSize` —

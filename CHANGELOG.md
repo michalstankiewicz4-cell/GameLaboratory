@@ -3,6 +3,27 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.176.0 — 2026-12-18 (kopiowanie z poligonu, pozycja 1: zmiany w naszych plikach)
+
+Pozycja 1 planu `docs/guides/poligon.md` — zmiany poligonu Tornado.io w plikach, które pochodzą od nas (narzędzie
+`tools/poligon.mjs`, bazy zapisane w `tools/poligon/copies.json`):
+
+- **Trąba** (`js/envs/sky/tornado.js`, łączenie trzystronne bez konfliktów): kolor lejka nad lądem podany w sRGB (był
+  brany jak liniowy — lejek wychodził jasny jak niebo), dół lejka kilka metrów nad gruntem (było 5 % wysokości — wisiał
+  w powietrzu). Laboratorium wyglądu 1.8.15, laboratorium miasta 1.3.23 (tryb zniszczeń), sceny z trąbą.
+- **SfxKit**: dźwięk ciągły `stonesaw` (piła do kamienia na mokro: obroty, cięcie, woda) i `loopInto(ctx, out, opis)`
+  (dźwięk ciągły w podanym kontekście, np. do nagrania filmu). Laboratorium efektów dźwiękowych 1.4.0 — nowy dźwięk na
+  liście Maszyny. Reszta SfxKit bez zmian (same dopisane rzeczy).
+- **VoiceKit**: `planBabble(tekst, głos)` — plan wypowiedzi (samogłoski, spółgłoski, przerwy w czasie), jeden dla głosu
+  i ust; `babble` gra z planu. Wersja z poligonu przy tym samym ziarnie brzmiała inaczej (liczby losowe w innej
+  kolejności) — poprawione u nas: plan losuje przesunięcia szumu w dawnej kolejności, więc głosy postaci (okno dialogowe
+  UI gry, MusicKit, zasób „voice”) brzmią jak przedtem (render offline 48 przypadków: różnica ≤ 0,00003 — zaokrąglenia).
+  Poprawka wraca na poligon (jego `docs/gamelaboratory-fixes.md`).
+- **Doktor 1.17.0**: reguła `userData.clashWith = ['.j', 'crank']` w `clash` — część może wchodzić tylko w modele
+  o podanych końcówkach nazw (sworzeń w tulejkach swojego stawu), kolizja z każdym innym jest zgłaszana. Wzorzec bez zmian.
+- **AtomKit**: `elements-chem.js` (właściwości chemiczne pierwiastków, generator `tools/atoms/build-elements-chem.mjs` —
+  u nas daje plik identyczny z poligonowym), `props.js`, `fluorescence.js` — pod laboratorium chemiczne (pozycja 4).
+
 ## Program 0.175.0 — 2026-12-18 (kopiowanie z poligonu: narzędzie i plan)
 
 - Nowe narzędzie `tools/poligon.mjs` (części w `tools/poligon/`): porównuje poligon Tornado.io z GameLaboratory —

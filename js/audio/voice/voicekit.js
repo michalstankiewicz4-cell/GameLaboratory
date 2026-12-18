@@ -3,6 +3,7 @@
 //                          Web Audio — bez efektów i nie do nagrania; głośność z szyny mowy miksera (js/audio/mixer.js)
 //   murmur(ctx, out, t, o) szept bez słów: sylaby szumu (i cichego buczenia) przez formanty samogłosek F1–F3, czasem
 //                          miękkie „s” (z MusicKit, gdzie to warstwa szeptów — z historią w js/audio/musickit/)
+//   planBabble(tekst, o)  plan wypowiedzi (sylaby i spółgłoski w czasie) — ten sam dla dźwięku i ust (Tornado.io, do przeniesienia)
 //   babble(ctx, out, t, tekst, o)  głos z formantów: tekst zamieniony na sylaby (samogłoski — formanty, spółgłoski —
 //                          szum, zwarcia, nosówki), wysokość głosu, wielkość krtani (przesunięcie formantów), tempo,
 //                          intonacja (na końcu zdania w dół, przy pytaniu w górę), chrypka; jak „mowa” postaci w grach
@@ -115,11 +116,41 @@ function syllablesOf(text) {
   return out;
 }
 
-/** Głos z formantów: tekst → mowa od czasu t; o: { hz, size, speed, melody, breath, rand }; → czas końca. */
+/** Plan wypowiedzi głosem z formantów (bez dźwięku): tekst → zdarzenia od chwili 0 — samogłoski { k: 'v', t, len, v, hz,
+ *  f: [F1, F2, F3] }, spółgłoski { k: 'fric' | 'plos' | 'nas', t, c, off }, przerwy { k: 'gap', t, len }; → { ev, end, breath }.
+ *  off i breath — przesunięcia w buforze szumu, losowane w tej samej kolejności co przed planem (GameLaboratory 2026-12-18:
+ *  ten sam rand daje ten sam głos co dawne babble).
+ *  Ten sam plan prowadzi dźwięk (babble) i usta (js/render/film/lipsync.js); rand — generator 0…1 (ziarno). */
+export function planBabble(text, o = {}) {
+  const v = normalizeVoice({ ...o, mode: 'formant' }), rand = o.rand || Math.random;
+  const syl = syllablesOf(text), ev = [];
+  const sp = 1 / v.speed, fs = 1 / v.size;
+  let at = 0;
+  syl.forEach((s, i) => {
+    const len = (0.11 + (s.v === 'a' || s.v === 'o' ? 0.04 : 0) + rand() * 0.04) * sp;
+    for (const c of s.c.slice(-2)) {
+      if (FRIC.includes(c)) { ev.push({ k: 'fric', t: at, c, hp: c === 'f' || c === 'h' ? 1800 : 4200 * fs, off: rand() * 2 }); at += 0.06 * sp; }
+      else if (PLOS.includes(c)) { ev.push({ k: 'plos', t: at, c, bp: (c === 'k' || c === 'g' ? 1800 : c === 't' || c === 'd' ? 3800 : 900) * fs, off: rand() * 2 }); at += 0.03 * sp; }
+      else if (NAS.includes(c)) { ev.push({ k: 'nas', t: at, c }); at += 0.05 * sp; }
+    }
+    const f = VF[s.v].map((x) => x * fs * (1 + (rand() - 0.5) * 0.04));
+    // intonacja: lekki spadek w zdaniu, na końcu zdania w dół (pytanie — w górę)
+    const pos = i / Math.max(1, syl.length - 1), m = v.melody;
+    let hz = v.hz * (1 + m * 0.12 * (0.5 - pos) + (rand() - 0.5) * m * 0.12);
+    if (s.stop) hz *= s.q ? 1 + 0.35 * m : 1 - 0.18 * m;
+    ev.push({ k: 'v', t: at, len, v: s.v, hz, f });
+    at += len;
+    if (s.end) { const g = (s.stop ? 0.35 : s.pause ? 0.2 : 0.05 + rand() * 0.04) * sp; ev.push({ k: 'gap', t: at, len: g }); at += g; }   // przerwa między wyrazami (dłuższa po przecinku i na końcu zdania)
+  });
+  return { ev, end: at, voice: v, breath: rand() * 2 };
+}
+
+/** Głos z formantów: tekst → mowa od czasu t; o: { hz, size, speed, melody, breath, rand }; → czas końca.
+ *  Przebieg z planBabble (ten sam rand — ten sam plan), szum oddechu i spółgłosek — z rand po planie. */
 export function babble(ctx, out, t, text, o = {}) {
-  const v = normalizeVoice({ ...o, mode: 'formant' }), rand = o.rand || Math.random, noise = noiseOf(ctx);
-  const syl = syllablesOf(text); if (!syl.length) return t;
-  const sp = 1 / v.speed, fs = 1 / v.size;   // większa krtań — niższe formanty
+  const rand = o.rand || Math.random, plan = o.plan || planBabble(text, { ...o, rand }), v = plan.voice, noise = noiseOf(ctx);
+  if (!plan.ev.length) return t;
+  const sp = 1 / v.speed, fs = 1 / v.size;
   // jedno źródło głosu (piła) przez całą wypowiedź: wysokość prowadzona po sylabach; szum oddechu obok
   const src = ctx.createOscillator(); src.type = 'sawtooth'; src.frequency.setValueAtTime(v.hz, t);
   const vib = ctx.createOscillator(), vg = G(ctx, v.hz * 0.012); vib.frequency.value = 5.2; vib.connect(vg); vg.connect(src.frequency);
@@ -128,39 +159,31 @@ export function babble(ctx, out, t, text, o = {}) {
   src.connect(voiced); breath.connect(air); voiced.connect(mixIn); air.connect(mixIn);
   // trzy formanty (pasma) — częstotliwości przestawiane na każdą samogłoskę
   const bands = [0, 1, 2].map((i) => { const b = F(ctx, 'bandpass', 500, [6, 9, 11][i]), g = G(ctx, [1, 0.6, 0.35][i]); mixIn.connect(b); b.connect(g); g.connect(out); return b; });
-  let at = t;
-  syl.forEach((s, i) => {
-    const len = (0.11 + (s.v === 'a' || s.v === 'o' ? 0.04 : 0) + rand() * 0.04) * sp;
-    // spółgłoski przed samogłoską: szum (s, sz, f…), zwarcie (p, t, k…), nosówka (m, n, l…)
-    for (const c of s.c.slice(-2)) {
-      if (FRIC.includes(c)) { const n = ctx.createBufferSource(); n.buffer = noise; const hp = F(ctx, 'highpass', c === 'f' || c === 'h' ? 1800 : 4200 * fs), g = ctx.createGain();
-        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.35, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.07 * sp);
-        n.connect(hp); hp.connect(g); g.connect(out); n.start(at, rand() * 2); n.stop(at + 0.09 * sp); at += 0.06 * sp; }
-      else if (PLOS.includes(c)) { voiced.gain.setValueAtTime(0, at); at += 0.03 * sp;
-        const n = ctx.createBufferSource(); n.buffer = noise; const bp = F(ctx, 'bandpass', (c === 'k' || c === 'g' ? 1800 : c === 't' || c === 'd' ? 3800 : 900) * fs, 1.2), g = ctx.createGain();
-        g.gain.setValueAtTime(0.5, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.03); n.connect(bp); bp.connect(g); g.connect(out); n.start(at, rand() * 2); n.stop(at + 0.04); }
-      else if (NAS.includes(c)) { bands[0].frequency.setTargetAtTime(280 * fs, at, 0.01); bands[1].frequency.setTargetAtTime(1300 * fs, at, 0.01); bands[2].frequency.setTargetAtTime(2500 * fs, at, 0.01);
-        voiced.gain.setTargetAtTime(0.45, at, 0.01); at += 0.05 * sp; }
-    }
-    const f = VF[s.v];
-    bands.forEach((b, k) => b.frequency.setTargetAtTime(f[k] * fs * (1 + (rand() - 0.5) * 0.04), at, 0.012));
-    // intonacja: lekki spadek w zdaniu, na końcu zdania w dół (pytanie — w górę), akcent co drugi wyraz
-    const pos = i / Math.max(1, syl.length - 1), m = v.melody;
-    let hz = v.hz * (1 + m * 0.12 * (0.5 - pos) + (rand() - 0.5) * m * 0.12);
-    if (s.stop) hz *= s.q ? 1 + 0.35 * m : 1 - 0.18 * m;
-    src.frequency.setTargetAtTime(hz, at, 0.04);
-    voiced.gain.setTargetAtTime(0.9, at, 0.015); air.gain.setTargetAtTime(v.breath * 0.6, at, 0.02);
-    at += len;
-    if (s.end) {   // przerwa między wyrazami (dłuższa po przecinku i na końcu zdania)
-      voiced.gain.setTargetAtTime(0, at, 0.02); air.gain.setTargetAtTime(0, at, 0.02);
-      at += (s.stop ? 0.35 : s.pause ? 0.2 : 0.05 + rand() * 0.04) * sp;
-    }
-  });
-  voiced.gain.setTargetAtTime(0, at, 0.03); air.gain.setTargetAtTime(0, at, 0.03);
-  src.start(t); vib.start(t); breath.start(t, rand() * 2);
-  const stopAt = at + 0.3;
+  for (const e of plan.ev) {
+    const at = t + e.t;
+    if (e.k === 'fric') {   // szum (s, sz, f…)
+      const n = ctx.createBufferSource(); n.buffer = noise; const hp = F(ctx, 'highpass', e.hp), g = ctx.createGain();
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.35, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.07 * sp);
+      n.connect(hp); hp.connect(g); g.connect(out); n.start(at, e.off ?? rand() * 2); n.stop(at + 0.09 * sp);
+    } else if (e.k === 'plos') {   // zwarcie (p, t, k…): cisza, potem trzask
+      voiced.gain.setValueAtTime(0, at); const a2 = at + 0.03 * sp;
+      const n = ctx.createBufferSource(); n.buffer = noise; const bp = F(ctx, 'bandpass', e.bp, 1.2), g = ctx.createGain();
+      g.gain.setValueAtTime(0.5, a2); g.gain.exponentialRampToValueAtTime(0.0001, a2 + 0.03); n.connect(bp); bp.connect(g); g.connect(out); n.start(a2, e.off ?? rand() * 2); n.stop(a2 + 0.04);
+    } else if (e.k === 'nas') {   // nosówka (m, n, l…)
+      bands[0].frequency.setTargetAtTime(280 * fs, at, 0.01); bands[1].frequency.setTargetAtTime(1300 * fs, at, 0.01); bands[2].frequency.setTargetAtTime(2500 * fs, at, 0.01);
+      voiced.gain.setTargetAtTime(0.45, at, 0.01);
+    } else if (e.k === 'v') {
+      bands.forEach((b, k) => b.frequency.setTargetAtTime(e.f[k], at, 0.012));
+      src.frequency.setTargetAtTime(e.hz, at, 0.04);
+      voiced.gain.setTargetAtTime(0.9, at, 0.015); air.gain.setTargetAtTime(v.breath * 0.6, at, 0.02);
+    } else if (e.k === 'gap') { voiced.gain.setTargetAtTime(0, at, 0.02); air.gain.setTargetAtTime(0, at, 0.02); }
+  }
+  const end = t + plan.end;
+  voiced.gain.setTargetAtTime(0, end, 0.03); air.gain.setTargetAtTime(0, end, 0.03);
+  src.start(t); vib.start(t); breath.start(t, plan.breath ?? rand() * 2);
+  const stopAt = end + 0.3;
   src.stop(stopAt); vib.stop(stopAt); breath.stop(stopAt);
-  return at;
+  return end;
 }
 
 /** Efekty głosu → { input, out, dispose }: radio, robot, echo, odległość (0…1 każde). */
@@ -205,4 +228,4 @@ export function say(ctx, out, text, voice0 = {}, { mix = null, rand = Math.rando
 }
 
 // MusicKit (klasyczny skrypt) sięga po głos i szepty przez window.VoiceKit
-if (typeof window !== 'undefined') window.VoiceKit = { VOWELS, speak, silence, murmur, babble, chain, say, voices, normalizeVoice, VOICE_PRESETS, VOICE_DEFAULTS };
+if (typeof window !== 'undefined') window.VoiceKit = { VOWELS, speak, silence, murmur, babble, planBabble, chain, say, voices, normalizeVoice, VOICE_PRESETS, VOICE_DEFAULTS };

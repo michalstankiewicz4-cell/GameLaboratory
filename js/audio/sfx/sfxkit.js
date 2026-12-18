@@ -43,13 +43,14 @@ export const SOUNDS = {
   rail: { label: 'Wheels on rails', labelPl: 'Koła na szynach', cat: 'machine', loop: true, params: { speed: P('Speed (m/s)', 0, 40, 0.1, 12), joint: P('Rail length (m)', 12, 60, 1, 25), bogie: P('Bogie wheelbase (m)', 1.5, 3, 0.1, 2.5), clacks: P('Joint clacks (0 — the physics gives them)', 0, 1, 1, 1) } },
   squeal: { label: 'Wheel on rail (squeal)', labelPl: 'Koło na szynie (pisk)', cat: 'machine', loop: true, params: { strength: P('Strength', 0, 1, 0.01, 0.5) } },
   degauss: { label: 'CRT degauss', labelPl: 'Rozmagnesowanie kineskopu', cat: 'machine', params: { time: P('Time (s)', 0.6, 4, 0.1, 2), thunk: P('Relay thunk', 0, 1, 0.01, 0.7), level: P('Level', 0.1, 1.5, 0.01, 1) } },
+  stonesaw: { label: 'Wet stone saw', labelPl: 'Piła do kamienia na mokro', cat: 'machine', loop: true, params: { rpm: P('Blade (rpm)', 0, 3000, 10, 2900), load: P('Cutting (load)', 0, 1, 0.01, 0), water: P('Water', 0, 1, 0.01, 0.6) } },
   hum: { label: 'Electric hum', labelPl: 'Buczenie prądu', cat: 'machine', loop: true, params: { freq: P('Mains (Hz)', 50, 60, 10, 50), level: P('Level', 0, 1, 0.01, 0.4) } },
 };
 export const SOUND_IDS = Object.keys(SOUNDS);
 // odległość pełnej głośności [m] dźwięku w miejscu (dalej cichnie jak 1/odległość): głośne słychać daleko, ciche —
 // z bliska; reszta 6 m
 export const REF = { explosion: 40, thunder: 60, gunshot: 25, hit: 12, impact: 8, crunch: 10, pump: 6, turbine: 25, rail: 15, splash: 10, bird: 10, ui: 3, door: 8, hydraulic: 8, degauss: 4,
-  engine: 10, fire: 6, sea: 30, wind: 30, rain: 30, stream: 10, crickets: 10, city: 40, squeal: 15 };
+  engine: 10, stonesaw: 4, fire: 6, sea: 30, wind: 30, rain: 30, stream: 10, crickets: 10, city: 40, squeal: 15 };
 export const refOf = (id) => REF[id] || 6;
 export const defaults = (id) => Object.fromEntries(Object.entries((SOUNDS[id] || {}).params || {}).map(([k, v]) => [k, v[4]]));
 export function normalizeSound(d = {}) {
@@ -395,12 +396,49 @@ const LOOP = {
     const sq = filt(ctx, 'bandpass', o.frequency.value, 8), g2 = gainN(ctx, 0); o.connect(sq); sq.connect(g2); g2.connect(out); o.start(); lfo.start();
     return { set(q) { p = q; const t = ctx.currentTime; g1.gain.setTargetAtTime(p.strength * 0.25, t, 0.1); g2.gain.setTargetAtTime(p.strength * p.strength * 0.12, t, 0.1); }, tick() {}, nodes: [s, o, lfo] };
   },
+  // nowy (Tornado.io, do przeniesienia do GameLaboratory): piła do kamienia na mokro — silnik indukcyjny (buczenie
+  // 100 Hz z sieci 50 Hz i składowa obrotowa n/60 z harmonicznymi), szum wentylatora silnika, „śpiew” tarczy (wysoki
+  // ton rośnie z obrotami), szlifowanie kamienia ziarnem diamentowym (szum w paśmie 2,5–6 kHz, chropowaty — modulacja
+  // nieregularna; obroty spadają lekko pod obciążeniem), syk i chlupot wody z dysz i z tarczy
+  stonesaw(ctx, out, p) {
+    const g = gainN(ctx, 1); g.connect(out);
+    const hum = ctx.createOscillator(), hg = gainN(ctx, 0); hum.type = 'sawtooth'; hum.frequency.value = 100; const hlp = filt(ctx, 'lowpass', 420); hum.connect(hlp); hlp.connect(hg); hg.connect(g);
+    const rot = ctx.createOscillator(), rot2 = ctx.createOscillator(), rg = gainN(ctx, 0); rot.type = 'triangle'; rot2.type = 'sine'; rot.connect(rg); rot2.connect(rg); rg.connect(g);
+    const fan = src(ctx, 'pink', true), fbp = filt(ctx, 'bandpass', 700, 0.6), fg = gainN(ctx, 0); fan.connect(fbp); fbp.connect(fg); fg.connect(g);
+    const sing = ctx.createOscillator(), sg = gainN(ctx, 0); sing.type = 'sine'; sing.connect(sg); sg.connect(g);
+    const grind = src(ctx, 'white', true), gbp = filt(ctx, 'bandpass', 3800, 0.9), gbp2 = filt(ctx, 'peaking', 1600, 1.5), gg = gainN(ctx, 0), gmod = gainN(ctx, 0.6);
+    grind.connect(gbp); gbp.connect(gbp2); gbp2.connect(gmod); gmod.connect(gg); gg.connect(g); gbp2.gain.value = 6;
+    const lfo = ctx.createOscillator(), lg = gainN(ctx, 0.4); lfo.type = 'sawtooth'; lfo.frequency.value = 23; lfo.connect(lg); lg.connect(gmod.gain);
+    const water = src(ctx, 'white', true), whp = filt(ctx, 'highpass', 2200, 0.5), wg = gainN(ctx, 0); water.connect(whp); whp.connect(wg); wg.connect(g);
+    const slosh = src(ctx, 'brown', true), slp = filt(ctx, 'lowpass', 500), sl = gainN(ctx, 0); slosh.connect(slp); slp.connect(sl); sl.connect(g);
+    for (const n of [hum, rot, rot2, fan, sing, grind, lfo, water, slosh]) n.start();
+    const apply = (tc = 0.15) => {
+      const t = ctx.currentTime, on = Math.min(1, p.rpm / 300), f = p.rpm / 60 * (1 - 0.06 * p.load);   // pod obciążeniem obroty spadają (poślizg)
+      hg.gain.setTargetAtTime(p.rpm > 2000 ? 0.05 + 0.03 * p.load : 0, t, 0.05);   // buczenie tylko przy zasilaniu (pełne obroty)
+      rot.frequency.setTargetAtTime(Math.max(1, f), t, tc); rot2.frequency.setTargetAtTime(Math.max(1, f * 3), t, tc); rg.gain.setTargetAtTime(0.06 * on, t, tc);
+      fbp.frequency.setTargetAtTime(200 + f * 14, t, tc); fg.gain.setTargetAtTime(0.09 * on * on, t, tc);
+      sing.frequency.setTargetAtTime(600 + f * 52, t, tc); sg.gain.setTargetAtTime(0.008 * on * (1 - 0.5 * p.load), t, tc);
+      gg.gain.setTargetAtTime(0.32 * p.load * on, t, 0.05); gbp.frequency.setTargetAtTime(2500 + 3500 * (f / 48), t, tc); lfo.frequency.setTargetAtTime(9 + f * 0.6, t, tc);
+      wg.gain.setTargetAtTime(0.05 * p.water * (0.3 + 0.7 * on), t, tc); sl.gain.setTargetAtTime(0.12 * p.water * on, t, tc);
+    };
+    apply(0.001);
+    return { set(q) { p = q; apply(); }, tick() {}, nodes: [hum, rot, rot2, fan, sing, grind, lfo, water, slosh] };
+  },
   hum(ctx, out, p) {
     const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = gainN(ctx, 0), g2 = gainN(ctx, 0.3); o.type = 'sawtooth'; o2.type = 'sine';
     const lp = filt(ctx, 'lowpass', 500); o.connect(lp); lp.connect(g); o2.connect(g2); g2.connect(g); g.connect(out); o.start(); o2.start();
     return { set(q) { p = q; const t = ctx.currentTime; o.frequency.setTargetAtTime(p.freq * 2, t, 0.05); o2.frequency.setTargetAtTime(p.freq, t, 0.05); g.gain.setTargetAtTime(p.level * 0.12, t, 0.2); }, tick() {}, nodes: [o, o2] };
   },
 };
+
+/** Dźwięk ciągły zbudowany w podanym kontekście (np. OfflineAudioContext — ścieżka dźwiękowa filmu liczona offline,
+ *  js/render/film/sound.js): → { set(params), tick(t), nodes }; wyjście do węzła out. Bez miksera i bez zegara. */
+export function loopInto(ctx, out, d0) {
+  const d = normalizeSound(typeof d0 === 'string' ? { sound: d0 } : d0);
+  if (!SOUNDS[d.sound] || !SOUNDS[d.sound].loop) throw new Error(`SfxKit.loopInto: „${d.sound}” nie jest dźwiękiem ciągłym`);
+  const inner = LOOP[d.sound](ctx, out, d.params); inner.set(d.params);
+  return { set(params = {}) { d.params = normalizeSound({ sound: d.sound, params: { ...d.params, ...params } }).params; inner.set(d.params); }, tick: (t) => inner.tick(t), nodes: inner.nodes };
+}
 
 /* ---------------- odtwarzanie ---------------- */
 // wyjście: szyna miksera, w miejscu (at: [x, y, z]; ref — odległość pełnej głośności, m) albo wprost; gain — głośność

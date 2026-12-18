@@ -115,15 +115,15 @@
     },
     "js/audio/sfx/sfxkit.js": {
       "from": "js/audio/sfx/sfxkit.js",
-      "repo": "gl",
-      "commit": "50365ca",
-      "how": "zgadnięta"
+      "repo": "poligon",
+      "commit": "7913f61",
+      "how": "kopia"
     },
     "js/audio/voice/voicekit.js": {
       "from": "js/audio/voice/voicekit.js",
-      "repo": "gl",
-      "commit": "458c492",
-      "how": "zgadnięta"
+      "repo": "poligon",
+      "commit": "7913f61",
+      "how": "kopia"
     },
     "js/behaviors/land/building/site.js": {
       "from": "js/labs/building/place.js",
@@ -272,8 +272,8 @@
     "js/envs/sky/tornado.js": {
       "from": "js/envs/sky/tornado.js",
       "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
+      "commit": "7913f61",
+      "how": "kopia"
     },
     "js/labs/building-materials/building-materials.js": {
       "from": "js/labs/building/building.js",
@@ -454,6 +454,24 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/models/atoms/elements-chem.js": {
+      "from": "js/models/atoms/elements-chem.js",
+      "repo": "poligon",
+      "commit": "7913f61",
+      "how": "kopia"
+    },
+    "js/models/atoms/fluorescence.js": {
+      "from": "js/models/atoms/fluorescence.js",
+      "repo": "poligon",
+      "commit": "7913f61",
+      "how": "kopia"
+    },
+    "js/models/atoms/props.js": {
+      "from": "js/models/atoms/props.js",
+      "repo": "poligon",
+      "commit": "7913f61",
+      "how": "kopia"
     },
     "js/models/building/finish.js": {
       "from": "js/models/building/finish.js",
@@ -910,6 +928,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "tools/atoms/build-elements-chem.mjs": {
+      "from": "tools/atoms/build-elements-chem.mjs",
+      "repo": "poligon",
+      "commit": "7913f61",
+      "how": "kopia"
     },
     "tools/doctor.html": {
       "from": "tools/doctor.html",

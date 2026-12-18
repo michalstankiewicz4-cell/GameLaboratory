@@ -5,6 +5,11 @@
   `elementName(Z, pl)`, `CATS` (kategorie z nazwą EN/PL i barwą kafelka), `PARTICLES` (proton, neutron, elektron),
   `nuclideLabel(Z, A)` (⁴He, ²³⁸U, n, e⁻). Dane w `elements-data.js` (wygenerowane: `tools/atoms/build-elements.mjs`;
   źródło i licencja w `data/nuclides/LICENCJA.txt`).
+- `elements-chem.js` — właściwości chemiczne pierwiastków (molowa pojemność cieplna, powinowactwo elektronowe, energie
+  jonizacji, promień, stopnie utlenienia, potencjał standardowy, wygląd i barwa substancji prostej; wygenerowane:
+  `tools/atoms/build-elements-chem.mjs` z Periodic-Table-JSON, CC BY-SA 3.0), `props.js` — `props(Z)`, `allProps()`,
+  `phaseAt(Z, T)` (stan skupienia w temperaturze), `fluorescence.js` — `ION_FLUO` (fluorescencja jonów pod lampą UV).
+  Z Tornado.io (2026-12-18), dla laboratorium chemicznego.
 - `atom.js` — `buildAtom({ Z, A, style: 'bohr' | 'cloud', scale, seed })` → `{ group, update(t), dispose(), info }`:
   jądro z protonów i neutronów upakowanych w kulę o promieniu ~A^⅓ (instancje), elektrony na powłokach K, L, M…
   według konfiguracji (model Bohra — pierścienie powłok i krążące elektrony; `cloud` — mgiełka punktów o gęstości

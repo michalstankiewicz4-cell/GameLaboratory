@@ -82,7 +82,10 @@ tylko agaty (laboratorium minerałów, 0.173.0, z poligonu `45180e0`).
 
 Każda pozycja stoi po tym, czego potrzebuje. Pliki i ich stan — z raportu narzędzia.
 
-### 1. Zmiany na poligonie w plikach z GameLaboratory (najpierw — inne pozycje ich potrzebują)
+### 1. Zmiany na poligonie w plikach z GameLaboratory (najpierw — inne pozycje ich potrzebują) — ✅ 2026-12-18, GameLaboratory 0.176.0
+
+Zrobione: trąba, SfxKit, VoiceKit (u nas: dawna kolejność liczb losowych — głosy bez zmian), reguła `clashWith`, AtomKit.
+Zmiany poligonu w UI — przy pozycjach, które ich potrzebują.
 
 - `js/envs/sky/tornado.js` — kolor lejka nad lądem w sRGB, dół lejka przy gruncie (`uTop`). `--merge`; zobaczyć trąbę
   nad lądem i wodą w laboratorium wyglądu i w scenie „Tornado nad Warszawą”.

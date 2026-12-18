@@ -40,9 +40,14 @@ w laboratoriach dźwięku (`js/labs/shared/mixer-window.js`) zmienia te same ust
 
 - **MusicKit** — `MusicKit.create({ params, ctx: mixer().ctx, out: mixer().bus('music'), mixer })` gra przez szynę
   muzyki (bez tych pól — własny kontekst, jak dawniej). Warstwy głosu robota i szeptów — z VoiceKit.
-- **SfxKit** — `play(opis, { at })` (szyna efektów), `start(opis)` (szyna otoczenia), `ambience(tło)`.
+- **SfxKit** — `play(opis, { at })` (szyna efektów), `start(opis)` (szyna otoczenia), `ambience(tło)`;
+  `loopInto(ctx, out, opis)` — dźwięk ciągły w podanym kontekście (np. `OfflineAudioContext` do nagrania filmu, z Tornado.io).
+  Piła do kamienia na mokro `stonesaw` (obroty, cięcie, woda; z Tornado.io).
 - **VoiceKit** — `say(ctx, mixer().bus('voice'), tekst, głos, { mix })`; mowa przeglądarki gra poza grafem Web Audio,
-  więc jej głośność to szyna mowy × ogólna (bez efektów, nie do nagrania).
+  więc jej głośność to szyna mowy × ogólna (bez efektów, nie do nagrania). `planBabble(tekst, głos)` (z Tornado.io) —
+  plan wypowiedzi głosem z formantów (samogłoski, spółgłoski, przerwy w czasie) bez dźwięku: ten sam dla głosu i ust;
+  `babble` gra z niego (`o.plan` albo z tekstu). Ten sam `rand` daje ten sam głos co przed planem (przesunięcia szumu
+  losowane w dawnej kolejności — sprawdzone renderem offline, 2026-12-18).
 
 ## Dźwięki modeli (`js/models/shared/sound-events.js`, `model-sounds.js`)
 
