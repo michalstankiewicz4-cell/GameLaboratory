@@ -22,7 +22,6 @@
     "ui/pages/strandbeest.css",
     "ui/pages/pascaline.css",
     "ui/pages/stone-cut.css",
-    "ui/pages/genetics.css",
     "js/world/ground.js"
   ],
   "prefixes": [
@@ -83,9 +82,7 @@
     "js/labs/chemistry/chemistry.js": "js/labs/chemistry/",
     "labs/stone-cut.html": "editor/js/scenes/stone-cut.js",
     "js/labs/stone-cut/stone-cut.js": "js/scene/stone-cut.js",
-    "docs/labs/stone-cut.md": "docs/scene/stone-cut.md",
-    "labs/genetics.html": "editor/js/scenes/genetics.js",
-    "docs/labs/genetics.md": "docs/scene/genetics.md"
+    "docs/labs/stone-cut.md": "docs/scene/stone-cut.md"
   },
   "bases": {
     "docs/labs/biology.md": {
@@ -118,6 +115,12 @@
       "commit": "af569ab",
       "how": "kopia"
     },
+    "docs/labs/genetics.md": {
+      "from": "docs/labs/genetics.md",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "docs/labs/items.md": {
       "from": "docs/labs/deformation.md",
       "repo": "poligon",
@@ -142,12 +145,6 @@
       "commit": "de17473",
       "how": "domyślna"
     },
-    "docs/scene/genetics.md": {
-      "from": "docs/labs/genetics.md",
-      "repo": "poligon",
-      "commit": "6f82917",
-      "how": "kopia"
-    },
     "docs/scene/pascaline.md": {
       "from": "docs/labs/pascaline.md",
       "repo": "poligon",
@@ -171,12 +168,6 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
-    },
-    "editor/js/scenes/genetics.js": {
-      "from": "labs/genetics.html",
-      "repo": "poligon",
-      "commit": "6f82917",
-      "how": "kopia"
     },
     "editor/js/scenes/pascaline.js": {
       "from": "labs/pascaline.html",
@@ -1252,6 +1243,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "labs/genetics.html": {
+      "from": "labs/genetics.html",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "labs/items.html": {
       "from": "labs/deformation.html",
       "repo": "poligon",
@@ -1359,6 +1356,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "ui/pages/genetics.css": {
+      "from": "ui/pages/genetics.css",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     },
     "ui/pages/items.css": {
       "from": "ui/pages/deformation.css",
