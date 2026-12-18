@@ -84,6 +84,12 @@
     "docs/labs/stone-cut.md": "docs/scene/stone-cut.md"
   },
   "bases": {
+    "docs/labs/biology.md": {
+      "from": "docs/labs/biology.md",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "docs/labs/building-materials.md": {
       "from": "docs/labs/building.md",
       "repo": "poligon",
@@ -406,6 +412,12 @@
       "from": "js/envs/sky/tornado.js",
       "repo": "poligon",
       "commit": "7913f61",
+      "how": "kopia"
+    },
+    "js/labs/biology/biology.js": {
+      "from": "js/labs/biology/biology.js",
+      "repo": "poligon",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "js/labs/building-materials/building-materials.js": {
@@ -1020,6 +1032,48 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/models/plants/growkit/dna.js": {
+      "from": "js/models/plants/growkit/dna.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/models/plants/growkit/grow-worker.js": {
+      "from": "js/models/plants/growkit/grow-worker.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/models/plants/growkit/grow.js": {
+      "from": "js/models/plants/growkit/grow.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/models/plants/growkit/herb.js": {
+      "from": "js/models/plants/growkit/herb.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/models/plants/growkit/mesh.js": {
+      "from": "js/models/plants/growkit/mesh.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/models/plants/growkit/species.js": {
+      "from": "js/models/plants/growkit/species.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/models/plants/growkit/textures.js": {
+      "from": "js/models/plants/growkit/textures.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "js/models/plants/plantkit.js": {
       "from": "js/models/plants/plantkit.js",
       "repo": "gl",
@@ -1146,6 +1200,12 @@
       "commit": "af569ab",
       "how": "kopia"
     },
+    "labs/biology.html": {
+      "from": "labs/biology.html",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "labs/building-materials.html": {
       "from": "labs/building.html",
       "repo": "poligon",
@@ -1241,6 +1301,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "ui/pages/biology.css": {
+      "from": "ui/pages/biology.css",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     },
     "ui/pages/building-materials.css": {
       "from": "ui/pages/building.css",
