@@ -13,7 +13,7 @@
    group + tab / tabPl (labs that belong together — one background, one glow in the menu, a switch on the bar:
    "vehicles": space · water · land, "space": bodies · systems · scale, "terrain": land · caves · surface, "sound": music · effects · speech,
    "effects": space · land, "life": life · creature editor · human, "sdf": morgue · walkers · zombie generator,
-   "geology": rocks · minerals),
+   "geology": rocks · minerals, "chemistry": lab · play mode),
    cat (the category: a coloured dot in the menu and on the tile; "cats" — their names, in order; colours:
    ui/style/tokens.css --cat-<id>). The labs are listed in category order (the menu and the start page follow it).
    "scenes" — the scene editor's ready scenes (editor/js/scenes/scenes.js, the same ids): the menu bar's SCENES and the
@@ -743,6 +743,9 @@ window.GameLabCatalog =
     },
     {
       "file": "labs/chemistry.html",
+      "group": "chemistry",
+      "tab": "Lab",
+      "tabPl": "Laboratorium",
       "cat": "matter",
       "name": "Chemistry lab",
       "namePl": "Laboratorium chemiczne",
@@ -756,6 +759,26 @@ window.GameLabCatalog =
       "art": {
         "bg": ["#1f2a33", "#0e1216"],
         "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#d0402c\"/><circle cx=\"96\" cy=\"78\" r=\"3\" fill=\"#f0d0c0\"/><circle cx=\"106\" cy=\"70\" r=\"2\" fill=\"#f0d0c0\"/>"
+      }
+    },
+    {
+      "file": "labs/chem-play.html",
+      "group": "chemistry",
+      "tab": "Play mode",
+      "tabPl": "Tryb gry",
+      "cat": "matter",
+      "name": "Chemistry lab — play mode",
+      "namePl": "Laboratorium chemiczne — tryb gry",
+      "doc": "docs/labs/chem-play.md",
+      "desc": "The chemistry lab you play like a game: the same bench and chemistry without windows. Click to select, hold and drag to move (a ghost shows where it will stand), drop a bottle on a vessel to pour, a ring of actions by the object, drawers with glassware, reagents, elements, electrochemistry and demos.",
+      "descPl": "Laboratorium chemiczne, w które gra się jak w grę: ten sam stół i ta sama chemia bez okien. Klik zaznacza, przytrzymanie i przeciągnięcie przenosi (duch pokazuje, gdzie stanie), butelka upuszczona na naczynie przelewa, pierścień czynności przy obiekcie, szuflady ze sprzętem, odczynnikami, pierwiastkami, elektrochemią i pokazami.",
+      "kind": "lab",
+      "kit": "ChemKit",
+      "phrases": ["chemia", "gra", "przelewanie", "zlewki", "reakcje"],
+      "saved": ["gameLab.chemistry.play."],
+      "art": {
+        "bg": ["#1a2a2a", "#0c1414"],
+        "svg": "<path d=\"M84 30H116V36H112V62L136 104H64L88 62V36H84Z\" fill=\"none\" stroke=\"#cfe3ee\" stroke-width=\"3\"/><path d=\"M74 88H126L136 104H64Z\" fill=\"#5fd0a0\"/><circle cx=\"100\" cy=\"68\" r=\"34\" fill=\"none\" stroke=\"#f47d50\" stroke-width=\"2\" stroke-dasharray=\"6 8\"/><circle cx=\"100\" cy=\"34\" r=\"6\" fill=\"#f47d50\"/><circle cx=\"134\" cy=\"68\" r=\"6\" fill=\"#f47d50\"/><circle cx=\"66\" cy=\"68\" r=\"6\" fill=\"#f47d50\"/>"
       }
     },
     {

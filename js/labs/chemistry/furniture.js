@@ -11,7 +11,7 @@ import { share } from './context.js';
 
 export function createFurniture(C) {
   const { $, S, TOP, bench, el, makeVessel, save, scene } = C;
-  share(C, { CAB: () => CAB, CAB_X: () => CAB_X, CAB_Z: () => CAB_Z, HOOD: () => HOOD, HOOD_X: () => HOOD_X,
+  share(C, { slotPos: () => slotPos, CAB: () => CAB, CAB_X: () => CAB_X, CAB_Z: () => CAB_Z, HOOD: () => HOOD, HOOD_X: () => HOOD_X,
     MERGED: () => MERGED, addRack: () => addRack, air: () => air, airStats: () => airStats, cabHold: () => cabHold,
     emit: () => emit, faceV: () => faceV, freeSlotNear: () => freeSlotNear, fromCupboard: () => fromCupboard,
     hoodFan: () => hoodFan, hoodUI: () => hoodUI, onSurface: () => onSurface, pickRack: () => pickRack,

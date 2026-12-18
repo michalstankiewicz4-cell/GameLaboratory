@@ -11,20 +11,36 @@
 //    czynności); kółko — przybliżenie; Esc — odznacza, zamyka okienka.
 // Pasek ikon na dole otwiera szuflady (sprzęt, odczynniki, pierwiastki, tablica, elektrochemia, pokazy, widok) — w nich
 // te same panele co w zwykłym laboratorium. Chemia i scena — chemistry.js (C — kontekst z wnętrza laboratorium).
+// Karta, pierścień, podpis, okienko ilości, menu, pasek ikon z szufladami i dymek to widżety UI gry
+// (js/gameui/widgets.js, laboratorium UI gry) w nakładce .gui (#playUi) ze skórką w barwach laboratoriów; tu — co
+// zaznaczyć, jakie czynności, gdzie stanie obiekt (chemia).
+import * as THREE from '../../../vendor/three/three.module.js';
+import { T, num } from '../building-materials/lang.js';
+import { REAGENTS } from '../../behaviors/land/chem/chem.js';
+import { STIRRER } from '../../models/chem/instruments.js';
+import { ATTACH } from '../../models/chem/stand.js';
+import { onGestureEnd } from '../../core/gesture.js';
+import { applySkin } from '../../gameui/skins.js';
+import { createCard, createRing, createTip, createAmount, createMenu, createDock, createToast } from '../../gameui/widgets.js';
+
+// skórka UI gry w barwach laboratoriów (tokeny ui/style/tokens.css — motyw Dzień i Noc idzie za stroną)
+const LAB_SKIN = { base: 'engine', tokens: {
+  font: 'var(--font)', fontHead: 'var(--font)', text: 'var(--text)', dim: 'var(--dim)', head: 'var(--head)', accent: 'var(--accent)',
+  ok: 'var(--ok)', warn: 'var(--accent)', err: 'var(--err)', panel: 'var(--glass)', line: 'var(--line)', glow: 'transparent',
+  backdrop: 'rgb(0 0 0 / .4)', btn: 'var(--field)', btnHover: 'color-mix(in srgb, var(--accent) 18%, var(--field))', radius: 'var(--r)' } };
 
 export function mountPlay(C) {
-  const { THREE, T, num, el, $ } = C;
-  const cv = C.cv;
+  const { el, $ } = C;
+  const cv = C.cv, root = $('playUi'), parts = $('playParts');
+  applySkin(root, LAB_SKIN);
 
   /* ---------- karta właściwości (róg ekranu) ---------- */
   let sel = null;   // { kind: 'vessel' | 'burner' | 'stand' | 'stirrer' | 'rack' | 'hood', ref }
-  const card = $('pCard'), body = $('pCardBody'), title = $('pCardTitle');
-  $('pCardFold').onclick = () => card.classList.toggle('folded');
+  const card = createCard(root, { emptyTitle: T('Nic nie zaznaczono', 'Nothing selected'), foldTitle: T('Zwiń', 'Fold') });
+  for (const n of [...parts.querySelectorAll('[data-for]')]) card.add(n.dataset.for, n);
   function showCard() {
-    const k = !sel ? 'none' : sel.kind === 'rack' ? 'none' : sel.kind;
-    for (const d of body.children) d.hidden = d.dataset.for !== k;
-    title.textContent = !sel ? T('Nic nie zaznaczono', 'Nothing selected') : sel.kind === 'vessel' ? sel.ref.name : sel.kind === 'burner' ? T('Palnik Bunsena', 'Bunsen burner') : sel.kind === 'stand' ? T('Statyw', 'Stand') : sel.kind === 'stirrer' ? T('Mieszadło magnetyczne', 'Magnetic stirrer') : sel.kind === 'hood' ? T('Dygestorium i powietrze', 'Fume hood and air') : T('Stojak na probówki', 'Test-tube rack');
-    card.classList.toggle('empty', !sel);
+    const k = !sel ? null : sel.kind === 'rack' ? null : sel.kind;
+    card.show(k, !sel ? '' : sel.kind === 'vessel' ? sel.ref.name : sel.kind === 'burner' ? T('Palnik Bunsena', 'Bunsen burner') : sel.kind === 'stand' ? T('Statyw', 'Stand') : sel.kind === 'stirrer' ? T('Mieszadło magnetyczne', 'Magnetic stirrer') : sel.kind === 'hood' ? T('Dygestorium i powietrze', 'Fume hood and air') : T('Stojak na probówki', 'Test-tube rack'));
   }
   function choose(o) {
     sel = o;
@@ -67,8 +83,7 @@ export function mountPlay(C) {
     C.scene.add(g); return g;
   }
   function dropGhost() { if (ghost) { C.scene.remove(ghost); ghost = null; } }
-  const tip = $('pTip');
-  function showTip(text, x, y, cls = '') { tip.hidden = !text; if (!text) return; tip.textContent = text; tip.className = `pTip ${cls}`; tip.style.left = `${x + 16}px`; tip.style.top = `${y + 14}px`; }
+  const showTip = createTip(root);
 
   /* ---------- gdzie stanie naczynie (te same reguły co przeciąganie w zwykłym laboratorium) ---------- */
   const near2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -78,13 +93,13 @@ export function mountPlay(C) {
     if (v.gid === 'tube') { const s = C.freeSlotNear(p, v); if (s) return { ok: true, kind: 'rack', s, pos: C.slotPos(s.r, s.i), label: T('Do stojaka', 'Into the rack') }; }
     if (C.racks.some((r) => Math.abs(p.x - r.pos.x) < 0.1 + C.radiusOf(v) && Math.abs(p.z - r.pos.z) < 0.05 + C.radiusOf(v))) return bad(T('Tu stoi stojak', 'A rack stands here'));
     const nearB = near2(p, C.TRIPOD) < 0.09, ms = C.stirrers.find((m) => near2(p, m.pos) < 0.07);
-    const q = nearB ? C.TRIPOD.clone() : ms ? ms.pos.clone().setY(ms.pos.y + C.STIRRER.top) : p.clone().setY(C.TOP);
+    const q = nearB ? C.TRIPOD.clone() : ms ? ms.pos.clone().setY(ms.pos.y + STIRRER.top) : p.clone().setY(C.TOP);
     if (!nearB && q.distanceTo(C.BURNER_POS) < 0.13) return bad(T('Za blisko palnika', 'Too close to the burner'));
     if (!ms && C.stirrers.some((m) => near2(q, m.pos) < 0.14 + C.radiusOf(v))) return bad(T('Tu stoi mieszadło', 'A stirrer stands here'));
     if (v.g.def.kind !== 'funnel' && C.vessels.some((o) => o !== v && !o.reagent && !o.heldBy && !o.burette && !o.onV && near2(o.pos, q) < C.radiusOf(o) + C.radiusOf(v) + 0.005)) return bad(T('Zajęte — stoi tu inne naczynie', 'Taken — another vessel stands here'), q);
     if (nearB && C.vessels.some((o) => o !== v && o.onBurner)) return bad(T('Na trójnogu stoi już naczynie', 'A vessel already stands on the tripod'), q);
     const n = C.rigs.nearAtt(q, v);
-    if (n) return { ok: true, kind: 'clamp', n, pos: q, label: T(`Do uchwytu statywu (${T(C.ATTACH[n.a.kind].name, C.ATTACH[n.a.kind].nameEn).toLowerCase()})`, `Into the stand (${C.ATTACH[n.a.kind].nameEn.toLowerCase()})`) };
+    if (n) return { ok: true, kind: 'clamp', n, pos: q, label: T(`Do uchwytu statywu (${T(ATTACH[n.a.kind].name, ATTACH[n.a.kind].nameEn).toLowerCase()})`, `Into the stand (${ATTACH[n.a.kind].nameEn.toLowerCase()})`) };
     return { ok: true, kind: nearB ? 'tripod' : ms ? 'stirrer' : 'bench', pos: q, label: nearB ? T('Na trójnóg — nad palnikiem', 'Onto the tripod — over the burner') : ms ? T('Na mieszadło', 'Onto the stirrer') : '' };
   }
   function applyVessel(v, pl) {
@@ -106,7 +121,7 @@ export function mountPlay(C) {
     carry = { o, pl: null, tgt: null };
     const root = o.kind === 'vessel' ? o.ref.group : o.kind === 'stirrer' ? o.ref.obj.group : o.kind === 'rack' ? o.ref.obj.group : o.ref.group;
     ghost = makeGhost(root); root.getWorldPosition(ghost.position); root.getWorldQuaternion(ghost.quaternion);
-    cv.style.cursor = 'grabbing'; ring.hidden = true;
+    cv.style.cursor = 'grabbing'; ring.hide();
   }
   function updateCarry(e) {
     const { o } = carry; C.pointer(e); const p = C.benchPoint();
@@ -117,7 +132,7 @@ export function mountPlay(C) {
         const top = new THREE.Vector3(tgt.pos.x, tgt.pos.y + (tgt.g.rim ? tgt.g.rim.y : 0.1) + 0.05, tgt.pos.z), dir = new THREE.Vector3().subVectors(C.camera.position, top).setY(0).normalize();
         ghost.position.copy(top).addScaledVector(dir, -0.03); ghost.quaternion.setFromAxisAngle(new THREE.Vector3(-dir.z, 0, dir.x), 1.1);
         const what = v.reagent ? T(`${v.name} → ${tgt.name}`, `${v.name} → ${tgt.name}`) : T(`Przelej do: ${tgt.name}`, `Pour into: ${tgt.name}`);
-        showTip(what, e.clientX, e.clientY, 'pour'); return;
+        showTip(what, e.clientX, e.clientY, 'info'); return;
       }
       carry.tgt = null; ghost.quaternion.copy(v.quat);
       if (!p) return;
@@ -145,38 +160,28 @@ export function mountPlay(C) {
   }
 
   /* ---------- przelewanie: okienko z ilością ---------- */
-  const pop = $('pPop');
+  const pop = createAmount(root);
   function askAmount(src, dst, at) {
-    const R = src.reagent ? C.REAGENTS[src.reagent] : null, jar = src.metalJar;
-    const unit = jar || (R && R.solid) ? 'g' : R && R.drops ? T('kropli', 'drops') : 'ml';
-    const avail = src.reagent ? Infinity : jar ? Infinity : src.mix.Vtot * 1000;
-    const steps = jar ? [0.05, 0.1, 0.3, 1] : R && R.solid ? [0.1, 0.5, 1, 2, 5] : R && R.drops ? [1, 2, 5, 10] : [1, 5, 10, 25, 50];
-    let amt = Math.min(avail, jar ? 0.1 : R && R.solid ? 1 : R && R.drops ? 2 : 10);
-    const inp = el('input', { type: 'number', min: 0, step: jar ? 0.01 : R && R.solid ? 0.1 : 1, value: String(amt) });
-    const set = (x) => { amt = Math.max(0, Math.min(avail, +x || 0)); inp.value = String(+amt.toFixed(jar || (R && R.solid) ? 2 : 1)); };
-    inp.oninput = () => { amt = +inp.value || 0; };
-    pop.onwheel = (e) => { e.preventDefault(); const k = e.deltaY < 0 ? 1 : -1, st = jar ? 0.01 : R && R.solid ? 0.1 : R && R.drops ? 1 : amt < 10 ? 1 : 5; set(amt + k * st); };
-    const quick = steps.filter((x) => x <= avail).map((x) => { const b = el('button', { type: 'button', textContent: `${num(x, x < 1 ? 2 : 0)}` }); b.onclick = () => set(x); return b; });
-    if (Number.isFinite(avail)) { const b = el('button', { type: 'button', textContent: T('wszystko', 'all') }); b.onclick = () => set(avail); quick.push(b); }
-    const go = el('button', { type: 'button', className: 'btn primary', textContent: jar || (R && R.solid) ? T('Wsyp', 'Add') : T('Wlej', 'Pour') });
-    go.onclick = () => {
-      close();
-      if (amt <= 0) return;
-      if (C.busy()) return C.status(T('Poczekaj, aż skończy się poprzednia czynność.', 'Wait until the previous action is over.'));
-      if (jar) C.moveMetal(src, dst, jar, amt); else if (src.reagent) C.addReagent(dst, src.reagent, amt); else C.pour(src, dst, amt);
-      choose({ kind: 'vessel', ref: dst });
-    };
-    const cancel = el('button', { type: 'button', className: 'btn', textContent: T('Anuluj', 'Cancel') }); cancel.onclick = close;
-    pop.replaceChildren(el('b', { textContent: `${src.name} → ${dst.name}` }), el('div', { className: 'btns' }, ...quick), el('div', { className: 'chemRow' }, inp, el('span', { textContent: unit })), el('div', { className: 'btns' }, go, cancel), el('p', { className: 'note', textContent: T('Kółko myszy zmienia ilość.', 'The mouse wheel changes the amount.') }));
-    const s = at || project(dst.pos.clone().setY(dst.pos.y + 0.1));
-    pop.style.left = `${Math.min(innerWidth - 260, Math.max(8, s.x - 120))}px`; pop.style.top = `${Math.min(innerHeight - 220, Math.max(40, s.y - 180))}px`;
-    pop.hidden = false; inp.focus(); inp.select();
-    function close() { pop.hidden = true; pop.onwheel = null; }
-    pop.close = close;
+    const R = src.reagent ? REAGENTS[src.reagent] : null, jar = src.metalJar, solid = jar || (R && R.solid);
+    const max = src.reagent ? Infinity : jar ? Infinity : src.mix.Vtot * 1000;
+    pop.ask({
+      title: `${src.name} → ${dst.name}`, unit: solid ? 'g' : R && R.drops ? T('kropli', 'drops') : 'ml',
+      value: jar ? 0.1 : R && R.solid ? 1 : R && R.drops ? 2 : 10, max, step: jar ? 0.01 : R && R.solid ? 0.1 : 1, digits: solid ? 2 : 1,
+      presets: jar ? [0.05, 0.1, 0.3, 1] : R && R.solid ? [0.1, 0.5, 1, 2, 5] : R && R.drops ? [1, 2, 5, 10] : [1, 5, 10, 25, 50],
+      fmt: (x) => num(x, x < 1 ? 2 : 0), all: T('wszystko', 'all'),
+      wheel: (amt, k) => amt + k * (jar ? 0.01 : R && R.solid ? 0.1 : R && R.drops ? 1 : amt < 10 ? 1 : 5),
+      ok: solid ? T('Wsyp', 'Add') : T('Wlej', 'Pour'), cancel: T('Anuluj', 'Cancel'), note: T('Kółko myszy zmienia ilość.', 'The mouse wheel changes the amount.'),
+      at: at || project(dst.pos.clone().setY(dst.pos.y + 0.1)),
+      onOk: (amt) => {
+        if (C.busy()) return C.status(T('Poczekaj, aż skończy się poprzednia czynność.', 'Wait until the previous action is over.'));
+        if (jar) C.moveMetal(src, dst, jar, amt); else if (src.reagent) C.addReagent(dst, src.reagent, amt); else C.pour(src, dst, amt);
+        choose({ kind: 'vessel', ref: dst });
+      },
+    });
   }
 
   /* ---------- pierścień czynności przy zaznaczonym obiekcie ---------- */
-  const ring = $('pRing');
+  const ring = createRing(root);
   const project = (p) => { const q = p.clone().project(C.camera), r = cv.getBoundingClientRect(); return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height, z: q.z }; };
   function actionsOf(o) {
     if (!o) return [];
@@ -197,26 +202,22 @@ export function mountPlay(C) {
       if (v.g.def.kind === 'sep') out.splice(2, 0, A('≋', T('Wstrząśnij', 'Shake'), () => C.shakeSep(v), false, !v.stopper));
       return out;
     }
-    if (o.kind === 'burner') return [A('🔥', C.burnerOn ? T('Zgaś palnik', 'Turn the burner off') : T('Zapal palnik', 'Light the burner'), () => { C.burnerOn = !C.burnerOn; }, C.burnerOn)];
+    if (o.kind === 'burner') return [A('🔥', C.burnerOn ? T('Zgaś palnik', 'Turn the burner off') : T('Zapal palnik', 'Light the burner'), () => { C.burnerOn = !C.burnerOn; C.burnerUI(); C.vesselUI(); }, C.burnerOn)];
     return [];
   }
-  function buildRing() {
-    const acts = actionsOf(sel);
-    ring.replaceChildren(...acts.map((a, i) => { const b = el('button', { type: 'button', className: `pAct${a.on ? ' on' : ''}`, textContent: a.icon, title: a.label, disabled: a.dis }); b.setAttribute('aria-label', a.label); b.onclick = (e) => { e.stopPropagation(); a.fn(); C.vesselUI(); buildRing(); }; b.style.setProperty('--a', `${(i / acts.length) * 360 - 90}deg`); return b; }));
-    ring.hidden = !acts.length;
-  }
+  function buildRing() { ring.set(actionsOf(sel), () => { C.vesselUI(); buildRing(); }); }
   function placeRing() {
     if (!sel || ring.hidden || carry) return;
     const o = sel, pos = o.kind === 'vessel' ? o.ref.pos.clone().setY(o.ref.pos.y + (o.ref.g.rim ? o.ref.g.rim.y * 0.6 : 0.05)) : o.kind === 'burner' ? C.BURNER_POS.clone().setY(C.TOP + 0.08) : null;
     if (!pos) return;
-    const s = project(pos); ring.style.left = `${s.x}px`; ring.style.top = `${s.y}px`; ring.style.visibility = s.z < 1 ? 'visible' : 'hidden';
+    const s = project(pos); ring.at(s.x, s.y, s.z < 1);
   }
 
   /* ---------- menu pod prawym przyciskiem ---------- */
-  const menu = $('pMenu');
+  const menu = createMenu(root);
   function openMenu(x, y, o) {
     const items = [];
-    const it = (label, fn, sub = false) => { const b = el('button', { type: 'button', textContent: label + (sub ? ' ▸' : '') }); b.onclick = () => { closeMenu(); fn(); }; items.push(b); };
+    const it = (label, fn, sub = false) => items.push({ label, fn, sub });
     if (o && o.kind === 'vessel' && !o.ref.reagent && !o.ref.metalJar) {
       choose(o);
       it(T('Dodaj odczynnik…', 'Add a reagent…'), () => openDrawer('reag'), true);
@@ -232,13 +233,12 @@ export function mountPlay(C) {
       it(T('Odczynniki…', 'Reagents…'), () => openDrawer('reag'), true);
       it(T('Pierwiastki…', 'Elements…'), () => openDrawer('elem'), true);
       it(T('Pokazy…', 'Demos…'), () => openDrawer('demo'), true);
-      it(C.burnerOn ? T('Zgaś palnik', 'Turn the burner off') : T('Zapal palnik', 'Light the burner'), () => { C.burnerOn = !C.burnerOn; buildRing(); });
+      it(C.burnerOn ? T('Zgaś palnik', 'Turn the burner off') : T('Zapal palnik', 'Light the burner'), () => { C.burnerOn = !C.burnerOn; C.burnerUI(); C.vesselUI(); buildRing(); });
       if (o) it(T('Pokaż właściwości', 'Show properties'), () => choose(o));
     }
-    menu.replaceChildren(...items);
-    menu.style.left = `${Math.min(innerWidth - 240, x)}px`; menu.style.top = `${Math.min(innerHeight - 40 - items.length * 32, y)}px`; menu.hidden = false;
+    menu.open(x, y, items);
   }
-  function closeMenu() { menu.hidden = true; }
+  const closeMenu = () => menu.close();
 
   /* ---------- odczynniki: lista z kategoriami (do zaznaczonego naczynia) ---------- */
   function reagUI() {
@@ -252,31 +252,19 @@ export function mountPlay(C) {
   }
 
   /* ---------- pasek ikon i szuflady ---------- */
-  const drawer = $('pDrawer'), dBody = drawer.querySelector('.pDrawerBody');
-  const DRAW = [
-    ['glass', '⚗', T('Sprzęt', 'Equipment')], ['reag', '🧪', T('Odczynniki', 'Reagents')], ['elem', '◆', T('Pierwiastki', 'Elements')],
-    ['pt', '▦', T('Tablica', 'Periodic table')], ['elec', '⚡', T('Elektrochemia', 'Electrochemistry')], ['demo', '★', T('Pokazy', 'Demos')], ['view', '◐', T('Czas i widok', 'Time and view')],
-  ];
-  let open = null;
-  function openDrawer(k) {
-    if (open === k) { closeDrawer(); return; }
-    open = k; drawer.hidden = false; $('pDrawerTitle').textContent = DRAW.find((d) => d[0] === k)[2];
-    for (const d of dBody.children) d.hidden = d.dataset.d !== k;
-    if (k === 'reag') reagUI();
-    for (const b of bar.querySelectorAll('button[data-d]')) b.classList.toggle('on', b.dataset.d === k);
-  }
-  function closeDrawer() { open = null; drawer.hidden = true; for (const b of bar.querySelectorAll('button[data-d]')) b.classList.remove('on'); }
-  $('pDrawerClose').onclick = closeDrawer;
-  const bar = $('pBar');
-  const quick = [
-    ['burner', '🔥', T('Palnik', 'Burner'), () => choose({ kind: 'burner', ref: C.burner })],
-    ['hood', '⌂', T('Dygestorium', 'Fume hood'), () => choose({ kind: 'hood', ref: C.HOOD })],
-  ];
-  bar.replaceChildren(
-    ...DRAW.map(([k, icon, label]) => { const b = el('button', { type: 'button', title: label }, el('i', { textContent: icon }), el('span', { textContent: label })); b.dataset.d = k; b.onclick = () => openDrawer(k); return b; }),
-    el('span', { className: 'pSep' }),
-    ...quick.map(([, icon, label, fn]) => { const b = el('button', { type: 'button', title: label }, el('i', { textContent: icon }), el('span', { textContent: label })); b.onclick = fn; return b; }),
-  );
+  const part = (k) => parts.querySelector(`[data-d="${k}"]`);
+  const dock = createDock(root, {
+    closeTitle: T('Zamknij', 'Close'), onOpen: (k) => { if (k === 'reag') reagUI(); },
+    drawers: [
+      ['glass', '⚗', T('Sprzęt', 'Equipment')], ['reag', '🧪', T('Odczynniki', 'Reagents')], ['elem', '◆', T('Pierwiastki', 'Elements')],
+      ['pt', '▦', T('Tablica', 'Periodic table')], ['elec', '⚡', T('Elektrochemia', 'Electrochemistry')], ['demo', '★', T('Pokazy', 'Demos')], ['view', '◐', T('Czas i widok', 'Time and view')],
+    ].map(([id, icon, label]) => ({ id, icon, label, node: part(id) })),
+    quick: [
+      { icon: '🔥', label: T('Palnik', 'Burner'), fn: () => choose({ kind: 'burner', ref: C.burner }) },
+      { icon: '⌂', label: T('Dygestorium', 'Fume hood'), fn: () => choose({ kind: 'hood', ref: C.HOOD }) },
+    ],
+  });
+  const openDrawer = (k) => dock.open(k), closeDrawer = () => dock.close();
 
   // nowe naczynie z szuflady: duch idzie za kursorem, klik stawia (Esc — zostaje tam, gdzie się pojawiło)
   let placing = null;
@@ -285,7 +273,7 @@ export function mountPlay(C) {
   /* ---------- mysz ---------- */
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   cv.addEventListener('pointerdown', (e) => {
-    closeMenu(); if (!pop.hidden && pop.close) pop.close();
+    closeMenu(); if (pop.shown) pop.close();
     C.pointer(e);
     if (placing && carry && e.button === 0) { press = { placing: true }; return; }
     cv.setPointerCapture(e.pointerId);
@@ -302,8 +290,10 @@ export function mountPlay(C) {
     if (press.btn === 0 && canCarry(press.o)) { clearTimeout(press.timer); startCarry(press.o); updateCarry(e); return; }
     C.orbit.yaw -= dx * 0.005; C.orbit.pitch = Math.max(0.02, Math.min(1.45, C.orbit.pitch + dy * 0.004));
   });
-  cv.addEventListener('pointerup', (e) => {
+  // koniec gestu: puszczenie albo przerwanie (anulowanie wskaźnika, utrata przechwycenia — przenoszenie przepada)
+  onGestureEnd(cv, (e, { cancelled }) => {
     const p = press; press = null; if (p && p.timer) clearTimeout(p.timer);
+    if (cancelled) { if (carry && !placing) { carry = null; dropGhost(); showTip(''); cv.style.cursor = ''; } return; }
     if (carry) { if (placing) { if (!p || !p.placing) return; placing = null; } endCarry(); return; }
     if (!p || p.moved) return;
     if (p.btn === 2) { openMenu(e.clientX, e.clientY, p.o); return; }
@@ -320,21 +310,21 @@ export function mountPlay(C) {
   addEventListener('keydown', (e) => {
     if (e.code !== 'Escape') return;
     if (carry) { carry = null; dropGhost(); showTip(''); placing = null; cv.style.cursor = ''; return; }
-    if (!pop.hidden && pop.close) { pop.close(); return; }
-    if (!menu.hidden) { closeMenu(); return; }
-    if (open) { closeDrawer(); return; }
+    if (pop.shown) { pop.close(); return; }
+    if (menu.shown) { closeMenu(); return; }
+    if (dock.current) { closeDrawer(); return; }
     choose(null);
   });
 
   /* ---------- komunikaty: dymek na dole ekranu ---------- */
-  const toast = $('pToast'); let toastT = 0;
-  new MutationObserver(() => { toast.classList.toggle('show', !!$('status').textContent); toastT = 6; }).observe($('status'), { childList: true, characterData: true, subtree: true });
+  const toast = createToast(root);
+  new MutationObserver(() => toast.show($('status').textContent)).observe($('status'), { childList: true, characterData: true, subtree: true });
 
   /* ---------- co klatkę: pierścień przy obiekcie, karta ---------- */
   let last = performance.now();
   (function frame(now) {
     const dt = (now - last) / 1000; last = now;
-    if (toastT > 0 && (toastT -= dt) <= 0) toast.classList.remove('show');
+    toast.step(dt);
     if (sel && sel.kind === 'vessel' && !C.vessels.includes(sel.ref)) choose(null);
     placeRing();
     requestAnimationFrame(frame);

@@ -17,7 +17,7 @@ export function createWindows(C) {
   const { $, BURNER_POS, S, TOP, addGlass, addRack, addReagent, addStirrer, byId, el, flight, freeSpot, fromCupboard,
     glassOf, hooks, lit, makeVessel, onStirrer, pour, radiusOf, removeStirrer, removeVessel, rigs, save, scene,
     sprinkleFilings, status, stir, stirrers, toBurner, vessels } = C;
-  share(C, { FLAME_Y: () => FLAME_Y, burnerUI: () => burnerUI, doFlameTest: () => doFlameTest, glassUI: () => glassUI,
+  share(C, { reagentGroups: () => reagentGroups, FLAME_Y: () => FLAME_Y, burnerUI: () => burnerUI, doFlameTest: () => doFlameTest, glassUI: () => glassUI,
     heatFor: () => heatFor, heatW: () => heatW, loop: () => loop, newBuretteStand: () => newBuretteStand,
     newSepStand: () => newSepStand, newStand: () => newStand, opt: () => opt, selectStand: () => selectStand,
     shakeSep: () => shakeSep, standUI: () => standUI, statRows: () => statRows, stepThermostat: () => stepThermostat,

@@ -89,6 +89,16 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   materiały, nie tylko srebrne: mostki i płyta pozłacane / miedziane, koła mosiężne i złote, stal hartowana na niebiesko
   i czarno (śrubki, sprężynki), rubiny w kamieniach, tarcze i datownik. Najpierw
   znaleźć dobrze opisany mechanizm (wymiary, liczby zębów, schemat — dokumentacja serwisowa dostępna publicznie).
+- [ ] **SpeechKit — co wziąć z historii syntezy mowy bez sieci neuronowych** (właściciel, 2026-12-18; przy pozycji 8 planu
+  `docs/guides/poligon.md`, po skopiowaniu SpeechKit). Nagrania, modele uczone na nagraniach i sieci (WaveNet, Tacotron)
+  odpadają — zostają reguły:
+  1. Liczby, daty, godziny i waluty z odmianą: „2 zł” → dwa złote, „5 zł” → pięć złotych, „1 zł” → jeden złoty; daty
+     („18.12.2026” → osiemnastego grudnia dwa tysiące dwudziestego szóstego), godziny („17:44” → siedemnasta czterdzieści
+     cztery), liczebniki porządkowe, procenty, jednostki (km, kg, °C), więcej skrótów (np., itd., ul., dr).
+  2. Płynniejsze zbitki (sz, cz, szcz): głoski w zbitce krótsze, płynne przejście szumu, szum dopasowany do następnej
+     samogłoski.
+  3. Samogłoski nosowe: antyrezonans toru nosowego i nosowość narastająca w trakcie samogłoski („ę” jak [ɛw̃]).
+  4. Intonacja z reguł fonetyki polskiej: pytanie, wyliczenie, akcent na wyróżnionym słowie.
 - [x] **Wiki w menu Pomoc** — jest (0.165.0, `wiki/index.html`, `docs/tools/wiki.md`): wpisy zbierane z silnika,
   miniatury ze zrzutów, teksty o technologiach. Język wiki (właściciel, 2026-11-27): proste zwroty objaśniane
   analogiami, przykładami i porównaniami, a obok nich nazwy fachowe.

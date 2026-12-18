@@ -143,7 +143,7 @@ jako czynności).
   W `tools/poligon/copies.json` poligonowy `chemistry.js` jest odtąd przerobiony u nas (→ folder): jego dalsze zmiany
   narzędzie pokaże jako „przenieść ręcznie” — do części, w której jest zmieniony kod.
 
-### 5. Tryb gry chemii (poligon 0.65 → 0.75)
+### 5. Tryb gry chemii (poligon 0.65 → 0.75) — ✅ 2026-12-18, GameLaboratory 0.180.0 (grupa Chemia; UI jako widżety UI gry)
 
 Po podziale (pozycja 4): wywołanie `mountPlay({ … })` wraca do `chemistry.js` na końcu, nazwy z części brać z `C`
 (np. `get selected() { return C.selected; }`, `pour: C.pour`).
@@ -174,6 +174,7 @@ pozycji 4.
 (decyzja 2), opis do `docs/labs/sound-speech.md`. Okno z ustami odzwierciedlającymi mowę (decyzja 7) — z tego samego
 planu wypowiedzi co skrypt ruchu ust (decyzja 6). Kod własny z opisów fonetyki — nie podmieniać na cudze syntezatory.
 Przed studiem filmowym (studio mówi kwestie przez SpeechKit).
+Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć z historii syntezy mowy…”).
 
 ### 9. Kamera filmowa, studio filmowe i player filmów (poligon 0.85 → 0.92)
 

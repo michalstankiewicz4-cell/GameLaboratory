@@ -1,0 +1,78 @@
+/* UI gry · widżety przy scenie (js/gameui/widgets.js): karta właściwości, pierścień czynności, podpis przy kursorze,
+   okienko ilości, menu kontekstowe, pasek ikon z szufladami, dymek komunikatów. Barwy — tokeny skórki (--g-*); elementy
+   w nakładce .gui (pointer-events: auto — nakładka sama przepuszcza mysz do sceny). Z trybu gry chemii (Tornado.io). */
+.gui :is(.gCard,.gRing,.gTip,.gPop,.gMenu,.gDrawer,.gDock){pointer-events:auto}
+.gui .gLayer{position:absolute;inset:0;pointer-events:none}   /* warstwa na zestaw widżetów (chowana razem) */
+.gui .gStats{display:grid;grid-template-columns:auto 1fr;gap:.2em .8em;margin:.4em 0;font-size:.9em}
+.gui .gStats > span{color:var(--g-dim)}
+.gui .gStats > b{color:var(--g-head);font-weight:500;font-variant-numeric:tabular-nums}
+.gui .gIcon{min-width:1.8em;height:1.8em;padding:0 .4em;line-height:1}
+
+/* karta właściwości (prawy górny róg) */
+.gui .gCard{position:absolute;inset-block-start:10px;inset-inline-end:10px;z-index:5;inline-size:min(24em,36vw);max-block-size:calc(100% - 100px);
+  display:flex;flex-direction:column;background:var(--g-panel);border:1px solid var(--g-line);border-radius:var(--g-radius);
+  box-shadow:0 8px 28px rgb(0 0 0 / .45),0 0 10px var(--g-glow);backdrop-filter:blur(6px)}
+.gui .gCard header,.gui .gDrawer header{display:flex;align-items:center;gap:.5em;padding:.5em .7em;border-block-end:1px solid var(--g-line)}
+.gui .gCard header b,.gui .gDrawer header b{flex:1;color:var(--g-head);font-family:var(--g-fontHead);font-size:.9em;letter-spacing:.04em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gui .gCardBody,.gui .gDrawerBody{overflow:auto;padding:.3em .8em .8em}
+.gui .gCard.folded .gCardBody{display:none}
+.gui .gCard.folded header{border-block-end:0}
+.gui .gCard.empty{inline-size:min(20em,32vw)}
+
+/* pierścień czynności — przyciski na okręgu wokół punktu (--a: kąt) */
+.gui .gRing{position:absolute;inline-size:0;block-size:0;z-index:4}
+.gui .gAct{position:absolute;inset-inline-start:0;inset-block-start:0;inline-size:2.4em;block-size:2.4em;margin:-1.2em 0 0 -1.2em;padding:0;
+  border-radius:50%;background:var(--g-panel);color:var(--g-head);font-size:1.05em;line-height:1;
+  transform:rotate(var(--a)) translate(4.6em) rotate(calc(-1 * var(--a)));transition:border-color .15s,color .15s,transform .15s;
+  box-shadow:0 4px 14px rgb(0 0 0 / .4)}
+.gui .gAct:hover:not(:disabled){border-color:var(--g-accent);color:var(--g-accent);background:var(--g-panel);
+  transform:rotate(var(--a)) translate(4.6em) rotate(calc(-1 * var(--a))) scale(1.12)}
+.gui .gAct.on{border-color:var(--g-accent);color:var(--g-accent)}
+.gui .gAct:disabled{opacity:.35}
+
+/* podpis przy kursorze (cel przenoszenia, obiekt pod kursorem) */
+.gui .gTip{position:absolute;z-index:8;padding:.25em .55em;border-radius:calc(var(--g-radius) * .5);background:var(--g-panel);
+  border:1px solid var(--g-line);color:var(--g-head);font-size:.8em;pointer-events:none!important;white-space:nowrap}
+.gui .gTip.ok{border-color:var(--g-ok)}
+.gui .gTip.bad{border-color:var(--g-err);color:var(--g-err)}
+.gui .gTip.info{border-color:var(--g-accent)}
+.gui .gTip.hover{color:var(--g-text)}
+
+/* okienko ilości i menu kontekstowe */
+.gui :is(.gPop,.gMenu){position:absolute;z-index:9;background:var(--g-panel);border:1px solid var(--g-line);border-radius:var(--g-radius);
+  box-shadow:0 10px 30px rgb(0 0 0 / .5),0 0 10px var(--g-glow);backdrop-filter:blur(6px)}
+.gui .gPop{inline-size:16em;padding:.6em .8em;display:flex;flex-direction:column;gap:.4em}
+.gui .gPop > b{color:var(--g-head);font-size:.85em}
+.gui .gPop .gRow{display:flex;align-items:center;gap:.5em}
+.gui .gPop input[type=number]{flex:1;min-inline-size:0;font:inherit;color:var(--g-text);background:var(--g-btn);border:1px solid var(--g-line);
+  border-radius:calc(var(--g-radius) * .5);padding:.25em .5em;pointer-events:auto}
+.gui .gPop .gBtns{display:flex;flex-wrap:wrap;gap:.25em}
+.gui .gPop button.primary{border-color:var(--g-accent);color:var(--g-accent)}
+.gui .gNote{margin:0;color:var(--g-dim);font-size:.8em}
+.gui .gMenu{min-inline-size:14em;padding:.25em;display:flex;flex-direction:column}
+.gui .gMenu button{text-align:start;border:0;background:none;white-space:nowrap}
+.gui .gMenu button:hover{background:var(--g-btnHover)}
+
+/* szuflada nad paskiem ikon */
+.gui .gDrawer{position:absolute;inset-block-end:4.6em;inset-inline-start:50%;transform:translateX(-50%);z-index:5;inline-size:min(40em,92%);
+  max-block-size:min(58vh,calc(100% - 6em));display:flex;flex-direction:column;background:var(--g-panel);border:1px solid var(--g-line);
+  border-radius:var(--g-radius);box-shadow:0 10px 30px rgb(0 0 0 / .5),0 0 10px var(--g-glow);backdrop-filter:blur(6px)}
+
+/* pasek ikon (dół, środek) */
+.gui .gDock{position:absolute;inset-block-end:10px;inset-inline-start:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.25em;padding:.3em;
+  background:var(--g-panel);border:1px solid var(--g-line);border-radius:calc(var(--g-radius) + 6px);box-shadow:0 8px 26px rgb(0 0 0 / .45),0 0 10px var(--g-glow);
+  backdrop-filter:blur(6px)}
+.gui .gDock button{display:flex;flex-direction:column;align-items:center;gap:1px;min-inline-size:4.6em;padding:.3em .4em .25em;border:1px solid transparent;
+  border-radius:var(--g-radius);background:none;font-size:.7em}
+.gui .gDock button i{font-style:normal;font-size:1.7em;line-height:1.1}
+.gui .gDock button:hover{background:var(--g-btnHover)}
+.gui .gDock button.on{border-color:var(--g-accent);color:var(--g-accent)}
+.gui .gDock .gSep{inline-size:1px;align-self:stretch;margin-inline:.25em;background:var(--g-line)}
+
+/* dymek komunikatów (nad paskiem ikon) */
+.gui .gToast{position:absolute;inset-block-end:5.2em;inset-inline-start:50%;transform:translateX(-50%);z-index:6;max-inline-size:min(46em,90%);
+  padding:.45em .8em;border-radius:var(--g-radius);background:var(--g-panel);border:1px solid var(--g-line);color:var(--g-head);font-size:.85em;
+  text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+.gui .gToast.show{opacity:1}
+.gui .gDrawer:not([hidden]) ~ .gToast{inset-block-end:calc(4.6em + min(58vh, 100% - 6em) + .5em)}

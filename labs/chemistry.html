@@ -29,6 +29,7 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
+  <div class="envSwitch groupSwitch" data-group="chemistry"></div>
   <label class="ctl" title="Pokaz: przygotowuje stół do ciekawej reakcji" data-title-en="Demonstration: sets the bench up for an interesting reaction"><span data-en="Demo">Pokaz</span> <select id="demo" aria-label="Pokaz" data-aria-en="Demo"></select></label>
   <button type="button" id="prep" title="Ustawia naczynia i odczynniki pokazu" data-title-en="Sets out the glassware and reagents of the demo" data-en="Prepare">Przygotuj</button>
   <label class="ctl" title="Upływ czasu chemii (ogrzewanie, stygnięcie, osadzanie)" data-title-en="Time flow of the chemistry (heating, cooling, settling)"><span data-en="Time">Czas</span> <select id="speed" aria-label="Upływ czasu" data-aria-en="Time flow"><option value="1">× 1</option><option value="5">× 5</option><option value="20">× 20</option><option value="60" data-en="× 60 (1 s = 1 min)">× 60 (1 s = 1 min)</option></select><output id="clock"></output></label>
@@ -76,6 +77,7 @@
 <script src="../ui/shell/perf.js"></script>
 <script src="../ui/shell/labwin.js"></script>
 <script src="../ui/shell/windows.js"></script>
+<script src="../ui/shell/envswitch.js"></script>
 <script type="module" src="../js/labs/chemistry/chemistry.js"></script>
 </body>
 </html>

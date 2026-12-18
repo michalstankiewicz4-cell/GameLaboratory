@@ -467,5 +467,7 @@ requestAnimationFrame(loopFrame);
   } catch (e) { console.warn(e); }
   L.done();
 })();
-// tryb gry (labs/chem-play.html, nakładka play.js) — pozycja 5 planu docs/guides/poligon.md; do tego czasu PLAY = false
+// tryb gry (labs/chem-play.html): nakładka na scenę (play.js — widżety UI gry, zaznaczanie, przenoszenie z duchem,
+// przelewanie przeciąganiem, pierścień czynności); nazwy laboratorium bierze z kontekstu C
+if (PLAY) import('./play.js').then((m) => m.mountPlay(C));
 

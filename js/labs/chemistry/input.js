@@ -12,7 +12,7 @@ export function createInput(C) {
   const { $, BURNER_POS, CAB_X, CAB_Z, HOOD_X, PLAY, TOP, TRIPOD, UP, byId, camera, el, freeSlotNear, glassOf,
     onStirrer, onSurface, pickRack, putInRack, racks, radiusOf, removeVessel, rigs, stage, status, stirrers, vessels,
     world } = C;
-  share(C, { CAMS: () => CAMS, cv: () => cv, drag: () => drag, moveKeys: () => moveKeys, orbit: () => orbit,
+  share(C, { benchPoint: () => benchPoint, pickStand: () => pickStand, pickVessel: () => pickVessel, pointer: () => pointer, CAMS: () => CAMS, cv: () => cv, drag: () => drag, moveKeys: () => moveKeys, orbit: () => orbit,
     ray: () => ray, setCam: () => setCam },
     { drag: (v) => { drag = v; } });
 

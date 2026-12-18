@@ -25,6 +25,8 @@ telegraf, ster, celownik, baner, minimapa). Przerobione na elementy z danych.
 | `css/skin-battle.css` | płaskie przyciski, mosiężny akcent | wygląd Battle |
 | `css/skin-terminal.css`, `css/skin-syntax.css` | zielony ekran CRT z poświatą; kolorowy motyw kodu | laboratorium skórek (Space), [../history/skins.md](../history/skins.md) |
 | `css/controls.css` | podstawowe kontrolki w skórce: przyciski, suwak, przełącznik `.gToggle`, lista, pole tekstowe, pole wyboru, opcje, zakładki `.gTabs` | nowy |
+| `widgets.js` | widżety przy scenie: karta właściwości, pierścień czynności, podpis przy kursorze, okienko ilości, menu kontekstowe, pasek ikon z szufladami, dymek | Tornado.io (tryb gry chemii) |
+| `css/widgets.css` | ich wygląd na tokenach skórki (w `gameui.css`) | Tornado.io (`chem-play.css`) |
 
 Strona z UI gry linkuje `js/gameui/css/gameui.css` (CSP: style tylko z `'self'`; skrypty ustawiają style przez CSSOM).
 
@@ -81,6 +83,28 @@ podstawowe kontrolki w bieżącej skórce: przyciski (zwykły, wciśnięty, wył
 przełącznik, listę wyboru, pole tekstowe, pola wyboru, przyciski opcji i zakładki (`js/labs/gameui/controls-preview.js`,
 style `js/gameui/css/controls.css` — także dla gier). Własna skórka = podstawa + zmienione tokeny, zapisana
 pod nazwą jako zasób **uiskin**; całe UI — zasób **ui** (`js/scene/assets.js`).
+
+## Widżety przy scenie (1.11.0)
+
+`js/gameui/widgets.js` — elementy UI gry, które stoją przy obiektach sceny (z trybu gry laboratorium chemicznego
+Tornado.io, `labs/chem-play.html`). Same elementy DOM w nakładce `.gui`, barwy ze skórki (`css/widgets.css`); co
+zaznaczyć, jakie są czynności i gdzie obiekt jest na ekranie — mówi gra (położenia to piksele okna, `clientX` / `clientY`;
+widżet sam przelicza je na swoją nakładkę). Teksty w języku gry.
+
+| Funkcja | Co |
+|---|---|
+| `createCard(root, { emptyTitle, foldTitle })` | karta w prawym górnym rogu: `add(klucz, element)` — części (element zostaje gry), `show(klucz \| null, tytuł)`; zwijana ▾ |
+| `createRing(root)` | pierścień czynności: `set([{ icon, label, fn, on, dis }], po)`, `at(x, y, widoczny)` co klatkę, `hide()` |
+| `createTip(root)` | podpis przy kursorze: `tip(tekst, x, y, rodzaj)` — `ok`, `bad`, `info`, `hover`; pusty tekst chowa |
+| `createAmount(root)` | okienko ilości: `ask({ title, unit, value, max, step, digits, presets, all, wheel, ok, cancel, note, at, onOk })` — szybkie przyciski, pole liczby, kółko myszy, Enter |
+| `createMenu(root)` | menu kontekstowe: `open(x, y, [{ label, fn, sub }])`, `close()` |
+| `createDock(root, { drawers, quick, onOpen })` | pasek ikon na dole: szuflady `{ id, icon, label, node }` (otwiera się jedna; jeszcze raz — zamyka) i przyciski `{ icon, label, fn }` za kreską |
+| `createToast(root)` | dymek nad paskiem: `show(tekst, sekundy)`, `step(dt)` co klatkę |
+| `.gLayer` | warstwa na cały zestaw (chowana razem) |
+
+Podgląd: okno **Skórka → Scene widgets** — skrzynia na środku sceny (kliknięcie zaznacza: karta, pierścień z czynnościami,
+okienko ilości przy „Take…”), podpis nad środkiem, menu pod prawym przyciskiem, pasek z szufladami Inventory i Help,
+dymek (`js/labs/gameui/widgets-preview.js`). W grze: tryb gry laboratorium chemicznego (`docs/labs/chem-play.md`).
 
 ## Dźwięki UI (1.6.0)
 

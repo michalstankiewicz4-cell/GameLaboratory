@@ -3,6 +3,27 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.180.0 — 2026-12-18 (tryb gry chemii z poligonu, widżety UI gry)
+
+Pozycja 5 planu `docs/guides/poligon.md` (decyzja właściciela: grupa Chemia; pomysł właściciela: UI trybu gry do
+laboratorium UI gry, żeby inna gra mogła go użyć):
+
+- **Tryb gry laboratorium chemicznego** `labs/chem-play.html` (0.11.0, poligon 0.10.3; osobny commit samej kopii) —
+  ta sama pracownia i chemia bez okien: zaznaczanie, przenoszenie z duchem, przelewanie przeciąganiem z okienkiem
+  ilości, pierścień czynności, menu pod prawym przyciskiem, szuflady (Sprzęt z Zapisem stanowiska, Odczynniki,
+  Pierwiastki, Tablica, Elektrochemia, Pokazy, Czas i widok). Strona w budowie GameLaboratory: paski, scena jako karta
+  (`viewFits`), zapis `gameLab.chemistry.play.v1`; nakładka `play.js` bierze nazwy laboratorium z kontekstu `C`.
+  Koniec gestu przez `onGestureEnd` (przerwany wskaźnik kończy przenoszenie).
+- **Grupa Chemia** (laboratorium · tryb gry): wpisy w katalogu (`group: "chemistry"`), przełącznik grupy na pasku obu
+  stron, barwa `--chem` (zieleń fluorescencji; menu, kafelki), kafelek trybu gry. Laboratorium chemiczne 0.5.2.
+- **Widżety UI gry** `js/gameui/widgets.js` + `js/gameui/css/widgets.css` (laboratorium UI gry 1.11.0): karta
+  właściwości, pierścień czynności, podpis przy kursorze, okienko ilości, menu kontekstowe, pasek ikon z szufladami,
+  dymek — z trybu gry chemii, na tokenach skórki (działają w każdej skórce). Położenia przeliczane na nakładkę (na
+  poligonie pierścień i menu liczone od rogu okna stały o wysokość paska menu za nisko). Podgląd: okno Skórka →
+  **Scene widgets** (`js/labs/gameui/widgets-preview.js`). Tryb gry chemii używa ich ze skórką w barwach laboratoriów.
+- Sprawdzone: klik zaznacza (karta, pierścień 7 czynności), przeciągnięcie zlewki nad drugą → okienko ilości → 10 ml
+  przelane, menu pod prawym przyciskiem, szuflada Odczynniki (51 przycisków); podgląd widżetów w laboratorium UI gry.
+
 ## Program 0.179.1 — 2026-12-18 (laboratorium chemiczne w częściach)
 
 - Laboratorium chemiczne 0.5.1: `js/labs/chemistry/chemistry.js` (ok. 1900 wierszy) podzielony na rdzeń (ok. 430 wierszy:

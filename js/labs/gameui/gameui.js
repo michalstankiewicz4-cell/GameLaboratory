@@ -6,6 +6,7 @@ import { createStage } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { createGameUI, normalizeUI, emptyUI } from '../../gameui/gameui.js';
 import { controlsPreview } from './controls-preview.js';
+import { widgetsPreview } from './widgets-preview.js';
 import { createSettings } from '../../core/settings.js';
 import { applyGraphics, lookParams } from '../../render/game-graphics.js';
 import { SKINS, TOKENS, FONTS, resolveSkin, UI_EVENTS, UI_KINDS } from '../../gameui/skins.js';
@@ -175,6 +176,11 @@ const ctl = controlsPreview(ui.el);
 ctl.onShow = (b) => { $('ctlPreview').checked = b; L.controls = b; save(); };
 $('ctlPreview').onchange = () => ctl.show($('ctlPreview').checked);
 if (L.controls) ctl.show(true);
+// podgląd widżetów przy scenie (js/gameui/widgets.js, css/widgets.css)
+const wid = widgetsPreview(ui.el, $('view'));
+wid.onShow = (b) => { $('widPreview').checked = b; L.widgets = b; save(); };
+$('widPreview').onchange = () => wid.show($('widPreview').checked);
+if (L.widgets) wid.show(true);
 $('skinSave').onclick = () => {
   const n = $('skinName').value.trim(); if (!n) { status('Give the skin a name first.'); return; }
   const s = curSkin(), r = resolveSkin(s); if (!saveAsset('uiskin', n, { base: s.base, tokens: r.tokens, sounds: r.sounds })) { status('Not saved: the browser did not let me save (storage full or blocked).'); return; } ui.skin({ base: s.base, tokens: r.tokens, sounds: r.sounds, name: n });

@@ -1,7 +1,9 @@
 # Laboratorium chemiczne — tryb gry
 
 `labs/chem-play.html` — to samo laboratorium co `labs/chemistry.html` (ta sama chemia, modele, pokazy), ale bez
-bocznych okien i dolnego paska: sama scena z nakładką. Zwykłe laboratorium zostaje bez zmian.
+bocznych okien: sama scena z nakładką widżetów UI gry. Zwykłe laboratorium zostaje bez zmian. Z Tornado.io (poligon,
+tryb gry 0.10.3; u nas 0.11.0), kategoria **Materiały i grafika**, grupa **chemia** (laboratorium · tryb gry —
+przełącznik na pasku narzędzi obu stron, barwa `--chem`).
 
 ## Sterowanie
 
@@ -27,19 +29,24 @@ bocznych okien i dolnego paska: sama scena z nakładką. Zwykłe laboratorium zo
 - **Mikroskop** na lewym końcu stołu: kliknięcie mikroskopu, szkiełka albo pipety otwiera okno okularu (obiektywy,
   ostrość, oświetlenie, olejek immersyjny, kropla z pipety, szkiełko nakrywkowe, stolik; przeciąganie obrazu przesuwa
   stolik).
-- **WSAD** — przesuwa kamerę (podpowiedź w lewym dolnym rogu).
+- **WSAD** — przesuwa kamerę (podpowiedź na pasku narzędzi).
 - **Esc** — przerywa przenoszenie, zamyka okienko, menu albo szufladę.
 
 ## Budowa
 
-- Strona: `labs/chem-play.html` (`body.chemPlay`), wygląd `ui/pages/chem-play.css`.
-- `js/labs/chemistry/chemistry.js` rozpoznaje tryb (`PLAY`), wyłącza swoje przeciąganie po scenie, zapisuje stan pod
-  `tornado.chemistry.play.v1` i ładuje `js/labs/chemistry/play.js` z obiektem kontekstu (scena, naczynia, reguły
-  stawiania, czynności).
-- `play.js`: wybór obiektu, karta (te same panele co w zwykłym laboratorium), duch (kopie widocznych siatek), reguły
-  stawiania jak w zwykłym przeciąganiu, przelewanie, pierścień, menu, szuflady.
+- Strona: `labs/chem-play.html` (`body.chemPlay viewFits` — scena jako karta między paskami, jak inne laboratoria),
+  wygląd `ui/pages/chem-play.css` (tylko zegar i legenda termowizji). Nakładka `#playUi` to nakładka UI gry (`.gui`,
+  `.viewLayer` — ta sama ramka co widok); `#playParts` — panele laboratorium (Naczynie, palnik, statyw, mieszadło,
+  dygestorium; zawartość szuflad, w tym Zapis stanowiska pod nazwą), które nakładka przenosi do karty i szuflad.
+- **Widżety UI gry** (`js/gameui/widgets.js`, arkusz `js/gameui/css/widgets.css` — opis w `docs/labs/gameui.md`):
+  karta właściwości, pierścień czynności, podpis przy kursorze, okienko ilości, menu kontekstowe, pasek ikon
+  z szufladami, dymek komunikatów. Skórka w barwach laboratoriów (`LAB_SKIN` w `play.js`: tokeny skórki to zmienne
+  `ui/style/tokens.css`, więc motyw Dzień / Noc idzie za stroną). Te same widżety mogą służyć innej grze.
+- `js/labs/chemistry/chemistry.js` rozpoznaje tryb (`PLAY`), wyłącza swoje przeciąganie po scenie (`input.js`),
+  zapisuje stan pod `gameLab.chemistry.play.v1` i ładuje `js/labs/chemistry/play.js` z kontekstem laboratorium `C`
+  (`context.js` — nazwy części: scena, naczynia, reguły stawiania, czynności).
+- `play.js`: wybór obiektu, co pokazać w karcie, duch (kopie widocznych siatek), reguły stawiania jak w zwykłym
+  przeciąganiu, przelewanie, czynności pierścienia i menu, treść szuflad — chemia; wygląd i zachowanie widżetów — UI gry.
 - Wspólne z laboratorium klasycznym (ten sam `chemistry.js`): lampa UV i fluorescencja, warunki pracowni, zamarzanie,
   termostat, gradient temperatury, mikroskop (`scope.js`, okno w `ui/pages/chem-scope.css`), ekran ładowania,
   optymalizacje rysowania — opis w `docs/labs/chemistry.md`.
-- Podgląd linku i wyszukiwarki: meta w `labs/chem-play.html` (opis po angielsku, canonical, hreflang, Open Graph,
-  karta Twittera, JSON-LD), miniatura `assets/og/chem-play.jpg` (1200 × 630, zrzut ze sceny z lampą UV).

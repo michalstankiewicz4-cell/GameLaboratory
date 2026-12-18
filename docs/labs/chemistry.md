@@ -4,7 +4,8 @@
 palnik Bunsena. Naczynia przelewają, mieszają, grzeją; to, co się dzieje w roztworze, wynika z modelu chemii,
 a obraz — z jego stanu.
 
-Z Tornado.io (przeniesione 2026-11-30, laboratorium 0.3.0), kategoria **Materiały i grafika**. Scena: wspólna scena bazowa
+Z Tornado.io (przeniesione 2026-11-30, laboratorium 0.3.0), kategoria **Materiały i grafika**, grupa **chemia** z trybem gry
+(`labs/chem-play.html` — [chem-play.md](chem-play.md); przełącznik na pasku narzędzi). Scena: wspólna scena bazowa
 laboratoriów przez `js/labs/shared/lab-stage.js` (niebo, światło z pogodą; bez gruntu — podłoga z modelu stołu). Strona
 po polsku z tekstami angielskimi w `data-en` (jak w Tornado.io; `translateDom` z `js/labs/building-materials/lang.js`). Zapis
 w przeglądarce: `gameLab.chemistry.v1`.
@@ -61,6 +62,7 @@ dopisać do `share` części, w której jest.
 | `thermal-uv.js` | kamera termowizyjna, lampa UV |
 | `api.js` | `window.ChemApi` — dla AI i testów |
 | `scope.js`, `scope-field.js` | mikroskop (osobny moduł, `createScope`) |
+| `play.js` | tryb gry (`labs/chem-play.html`, `docs/labs/chem-play.md`): nakładka z widżetami UI gry |
 
 ## Sprzęt
 
