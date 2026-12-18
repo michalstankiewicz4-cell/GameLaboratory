@@ -7,7 +7,8 @@
 // 2. Wzmianki — ścieżka w `odwrotnych apostrofach` albo w linku markdown w docs/*.md, CLAUDE.md, plikach README
 //    i komentarzach kodu, zaczynająca się od folderu repozytorium (js/, labs/, tools/, docs/, ui/, vendor/, assets/,
 //    fonts/): ostrzeżenie, gdy jej nie ma (tekst wskazuje donikąd). Historia (CHANGELOG.md, docs/history/) jest pomijana:
-//    opisuje przeszłość celowo. Wyniki narzędzi (tools/out/) nie są sprawdzane.
+//    opisuje przeszłość celowo; plan kopiowania z poligonu (docs/guides/poligon.md) — pliki poligonu i przyszłe.
+//    Wyniki narzędzi (tools/out/) nie są sprawdzane.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, relative, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FOLDERS = ['js/', 'labs/', 'tools/', 'docs/', 'ui/', 'vendor/', 'assets/', 'fonts/'];
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'vendor', '__pycache__', 'out']);
-const SKIP_TEXT = ['CHANGELOG.md', join('docs', 'history'), join('docs', 'AUDIT.md')];
+// plan kopiowania z poligonu nazywa pliki poligonu i ścieżki, które powstaną dopiero po skopiowaniu
+const SKIP_TEXT = ['CHANGELOG.md', join('docs', 'history'), join('docs', 'AUDIT.md'), join('docs', 'guides', 'poligon.md')];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LOAD = /(?:<script[^>]*\bsrc=|<link[^>]*\bhref=|\bimport\s+(?:[^'";]*?\bfrom\s+)?|\bimport\(\s*|@import\s+(?:url\()?|url\(\s*)["']?([^"')\s>]+\.(?:js|mjs|css|json|png|jpg|jpeg|svg|woff2|html))/g;
 const MENTION = new RegExp('(?:`|\\]\\()((?:\\.\\./)*(?:' + FOLDERS.map(esc).join('|') + ')[^`)\\s*?#]*)', 'g');

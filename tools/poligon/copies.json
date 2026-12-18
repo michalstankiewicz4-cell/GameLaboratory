@@ -1,0 +1,1089 @@
+{
+  "poligon": "michalstankiewicz4-cell/Tornado.io",
+  "defaultBase": "de17473",
+  "skip": [
+    ".github/",
+    "AI_COLLABORATION.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "README.md",
+    "TODO.md",
+    "index.html",
+    "favicon.svg",
+    "films/",
+    "js/game/",
+    "ui/pages/game.css",
+    "ui/data/versions.js",
+    "ui/data/catalog.js",
+    "docs/do-przeniesienia.md",
+    "docs/gamelaboratory-fixes.md",
+    "tools/doctor.py",
+    "tools/doctor/run.js"
+  ],
+  "prefixes": [
+    [
+      "js/behaviors/",
+      "js/behaviors/land/"
+    ],
+    [
+      "js/destruct/",
+      "js/behaviors/land/destruct/"
+    ],
+    [
+      "js/deform/",
+      "js/behaviors/land/deform/"
+    ],
+    [
+      "js/labs/building/",
+      "js/labs/building-materials/"
+    ]
+  ],
+  "files": {
+    "js/destruct/extrude.js": "js/models/houses/extrude.js",
+    "js/destruct/geom2d.js": "js/models/houses/geom2d.js",
+    "js/destruct/materials.js": "js/models/houses/materials.js",
+    "js/world/items.js": "js/behaviors/land/items.js",
+    "js/labs/building/building.js": "js/labs/building-materials/building-materials.js",
+    "js/labs/chemistry/rigs.js": "js/behaviors/land/chem/rigs.js",
+    "js/labs/mechanics/workshop/catalog.js": "js/models/mech/workshop/catalog.js",
+    "js/labs/mechanics/workshop/electric.js": "js/behaviors/land/mech/workshop/electric.js",
+    "js/labs/mechanics/workshop/fluid.js": "js/behaviors/land/mech/workshop/fluid.js",
+    "js/labs/mechanics/workshop/optics.js": "js/behaviors/land/mech/workshop/optics.js",
+    "labs/building.html": "labs/building-materials.html",
+    "ui/pages/building.css": "ui/pages/building-materials.css",
+    "docs/labs/building.md": "docs/labs/building-materials.md",
+    "tools/doctor/common.js": "tools/doctor/sources/common.js"
+  },
+  "adapted": {
+    "js/core/stage.js": "js/labs/shared/lab-stage.js",
+    "js/labs/destruction/destruction.js": "js/labs/city/destruct/destruct.js",
+    "js/labs/deformation/deformation.js": "js/labs/items/deform/deform.js",
+    "js/labs/building/place.js": "js/behaviors/land/building/site.js",
+    "labs/destruction.html": "labs/city.html",
+    "labs/deformation.html": "labs/items.html",
+    "ui/pages/destruction.css": "ui/pages/city.css",
+    "ui/pages/deformation.css": "ui/pages/items.css",
+    "docs/labs/deformation.md": "docs/labs/items.md",
+    "tools/doctor/sources.js": "tools/doctor/sources/",
+    "labs/rocks.html": "labs/minerals.html",
+    "js/labs/rocks/rocks.js": "js/labs/minerals/minerals.js",
+    "docs/labs/rocks.md": "docs/labs/minerals.md",
+    "ui/pages/rocks.css": "ui/pages/minerals.css"
+  },
+  "bases": {
+    "docs/labs/building-materials.md": {
+      "from": "docs/labs/building.md",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "docs/labs/chemistry.md": {
+      "from": "docs/labs/chemistry.md",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "docs/labs/items.md": {
+      "from": "docs/labs/deformation.md",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "docs/labs/mechanics.md": {
+      "from": "docs/labs/mechanics.md",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "docs/labs/minerals.md": {
+      "from": "docs/labs/rocks.md",
+      "repo": "poligon",
+      "commit": "45180e0",
+      "how": "kopia"
+    },
+    "docs/labs/streets.md": {
+      "from": "docs/labs/streets.md",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "docs/tools/doctor.md": {
+      "from": "docs/tools/doctor.md",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/audio/sfx/sfxkit.js": {
+      "from": "js/audio/sfx/sfxkit.js",
+      "repo": "gl",
+      "commit": "50365ca",
+      "how": "zgadnięta"
+    },
+    "js/audio/voice/voicekit.js": {
+      "from": "js/audio/voice/voicekit.js",
+      "repo": "gl",
+      "commit": "458c492",
+      "how": "zgadnięta"
+    },
+    "js/behaviors/land/building/site.js": {
+      "from": "js/labs/building/place.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/chem/chem.js": {
+      "from": "js/behaviors/chem/chem.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/behaviors/land/chem/rigs.js": {
+      "from": "js/labs/chemistry/rigs.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/deform/shell-core.js": {
+      "from": "js/deform/shell-core.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/deform/shell-worker.js": {
+      "from": "js/deform/shell-worker.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/deform/shell.js": {
+      "from": "js/deform/shell.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/destruct/batches.js": {
+      "from": "js/destruct/batches.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/destruct/burn.js": {
+      "from": "js/destruct/burn.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/destruct/chips.js": {
+      "from": "js/destruct/chips.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/destruct/patterns.js": {
+      "from": "js/destruct/patterns.js",
+      "repo": "gl",
+      "commit": "31bbde3",
+      "how": "wspólna"
+    },
+    "js/behaviors/land/destruct/physics-worker.js": {
+      "from": "js/destruct/physics-worker.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/destruct/physics.js": {
+      "from": "js/destruct/physics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/destruct/world.js": {
+      "from": "js/destruct/world.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/items.js": {
+      "from": "js/world/items.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/mech/circuit.js": {
+      "from": "js/behaviors/mech/circuit.js",
+      "repo": "gl",
+      "commit": "da9b2dd",
+      "how": "wspólna"
+    },
+    "js/behaviors/land/mech/drive.js": {
+      "from": "js/behaviors/mech/drive.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/mech/fluid.js": {
+      "from": "js/behaviors/mech/fluid.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/behaviors/land/mech/optics.js": {
+      "from": "js/behaviors/mech/optics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/mech/physics.js": {
+      "from": "js/behaviors/mech/physics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/mech/raytrace.js": {
+      "from": "js/behaviors/mech/raytrace.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/mech/workshop/electric.js": {
+      "from": "js/labs/mechanics/workshop/electric.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/mech/workshop/fluid.js": {
+      "from": "js/labs/mechanics/workshop/fluid.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/behaviors/land/mech/workshop/optics.js": {
+      "from": "js/labs/mechanics/workshop/optics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/envs/sky/skykit.js": {
+      "from": "js/envs/sky/skykit.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/envs/sky/tornado.js": {
+      "from": "js/envs/sky/tornado.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/building-materials/building-materials.js": {
+      "from": "js/labs/building/building.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/chemistry/chemistry.js": {
+      "from": "js/labs/chemistry/chemistry.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/city/destruct/destruct.js": {
+      "from": "js/labs/destruction/destruction.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/items/deform/deform.js": {
+      "from": "js/labs/deformation/deformation.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/automation.js": {
+      "from": "js/labs/mechanics/automation.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/clock.js": {
+      "from": "js/labs/mechanics/clock.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/fountain-station.js": {
+      "from": "js/labs/mechanics/fountain-station.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/hydraulic-station.js": {
+      "from": "js/labs/mechanics/hydraulic-station.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items.js": {
+      "from": "js/labs/mechanics/items.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/labs/mechanics/items/cardan.js": {
+      "from": "js/labs/mechanics/items/cardan.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/energy.js": {
+      "from": "js/labs/mechanics/items/energy.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/fasteners.js": {
+      "from": "js/labs/mechanics/items/fasteners.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/fluid.js": {
+      "from": "js/labs/mechanics/items/fluid.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/mechanisms.js": {
+      "from": "js/labs/mechanics/items/mechanisms.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/optics.js": {
+      "from": "js/labs/mechanics/items/optics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/photonics.js": {
+      "from": "js/labs/mechanics/items/photonics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/signals.js": {
+      "from": "js/labs/mechanics/items/signals.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/timekeeping.js": {
+      "from": "js/labs/mechanics/items/timekeeping.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/transmission.js": {
+      "from": "js/labs/mechanics/items/transmission.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/items/video.js": {
+      "from": "js/labs/mechanics/items/video.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/labs/mechanics/lang-en.js": {
+      "from": "js/labs/mechanics/lang-en.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/lang.js": {
+      "from": "js/labs/mechanics/lang.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/mechanics.js": {
+      "from": "js/labs/mechanics/mechanics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/optics-station.js": {
+      "from": "js/labs/mechanics/optics-station.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/trigger.js": {
+      "from": "js/labs/mechanics/trigger.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/mechanics/workshop/workshop.js": {
+      "from": "js/labs/mechanics/workshop/workshop.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/minerals/minerals.js": {
+      "from": "js/labs/rocks/rocks.js",
+      "repo": "poligon",
+      "commit": "45180e0",
+      "how": "kopia"
+    },
+    "js/labs/shared/lab-stage.js": {
+      "from": "js/core/stage.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/labs/shared/saved.js": {
+      "from": "js/labs/shared/saved.js",
+      "repo": "gl",
+      "commit": "b2ff721",
+      "how": "wspólna"
+    },
+    "js/labs/streets/streets.js": {
+      "from": "js/labs/streets/streets.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/building/finish.js": {
+      "from": "js/models/building/finish.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/building/index.js": {
+      "from": "js/models/building/index.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/models/chem/bench.js": {
+      "from": "js/models/chem/bench.js",
+      "repo": "gl",
+      "commit": "73075dd",
+      "how": "wspólna"
+    },
+    "js/models/chem/burner.js": {
+      "from": "js/models/chem/burner.js",
+      "repo": "gl",
+      "commit": "73075dd",
+      "how": "wspólna"
+    },
+    "js/models/chem/distill.js": {
+      "from": "js/models/chem/distill.js",
+      "repo": "gl",
+      "commit": "73075dd",
+      "how": "wspólna"
+    },
+    "js/models/chem/glassware.js": {
+      "from": "js/models/chem/glassware.js",
+      "repo": "gl",
+      "commit": "73075dd",
+      "how": "wspólna"
+    },
+    "js/models/chem/instruments.js": {
+      "from": "js/models/chem/instruments.js",
+      "repo": "gl",
+      "commit": "73075dd",
+      "how": "wspólna"
+    },
+    "js/models/city/citykit.js": {
+      "from": "js/models/city/citykit.js",
+      "repo": "gl",
+      "commit": "68d1771",
+      "how": "wspólna"
+    },
+    "js/models/city/facade-material.js": {
+      "from": "js/models/city/facade-material.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/models/city/footprint.js": {
+      "from": "js/models/city/footprint.js",
+      "repo": "gl",
+      "commit": "68d1771",
+      "how": "wspólna"
+    },
+    "js/models/city/landmarks/landmarks.js": {
+      "from": "js/models/city/landmarks/landmarks.js",
+      "repo": "gl",
+      "commit": "9671e1c",
+      "how": "wspólna"
+    },
+    "js/models/city/landmarks/osm-data.js": {
+      "from": "js/models/city/landmarks/osm-data.js",
+      "repo": "gl",
+      "commit": "3dec639",
+      "how": "wspólna"
+    },
+    "js/models/city/types.js": {
+      "from": "js/models/city/types.js",
+      "repo": "gl",
+      "commit": "9671e1c",
+      "how": "wspólna"
+    },
+    "js/models/houses/extrude.js": {
+      "from": "js/destruct/extrude.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/houses/geom2d.js": {
+      "from": "js/destruct/geom2d.js",
+      "repo": "gl",
+      "commit": "f953dc7",
+      "how": "wspólna"
+    },
+    "js/models/houses/housekit.js": {
+      "from": "js/models/houses/housekit.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/houses/landmark-house.js": {
+      "from": "js/models/houses/landmark-house.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/houses/materials.js": {
+      "from": "js/destruct/materials.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/junkyard/items/barrel.js": {
+      "from": "js/models/junkyard/items/barrel.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/models/junkyard/items/can-crushed.js": {
+      "from": "js/models/junkyard/items/can-crushed.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/models/junkyard/items/can.js": {
+      "from": "js/models/junkyard/items/can.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/models/junkyard/materials.js": {
+      "from": "js/models/junkyard/materials.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/models/junkyard/properties.js": {
+      "from": "js/models/junkyard/properties.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/models/junkyard/textures.js": {
+      "from": "js/models/junkyard/textures.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/models/mech/clock/dial.js": {
+      "from": "js/models/mech/clock/dial.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/clock/escapement.js": {
+      "from": "js/models/mech/clock/escapement.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/clock/index.js": {
+      "from": "js/models/mech/clock/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/clock/regulator.js": {
+      "from": "js/models/mech/clock/regulator.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/clock/springs.js": {
+      "from": "js/models/mech/clock/springs.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/common.js": {
+      "from": "js/models/mech/common.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/controls.js": {
+      "from": "js/models/mech/controls.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/fasteners.js": {
+      "from": "js/models/mech/fasteners.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/fluid/index.js": {
+      "from": "js/models/mech/fluid/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/fluid/pumps.js": {
+      "from": "js/models/mech/fluid/pumps.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/fluid/tanks.js": {
+      "from": "js/models/mech/fluid/tanks.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/mechanisms/index.js": {
+      "from": "js/models/mech/mechanisms/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/mechanisms/latch.js": {
+      "from": "js/models/mech/mechanisms/latch.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/mechkit.js": {
+      "from": "js/models/mech/mechkit.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/optics.js": {
+      "from": "js/models/mech/optics.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/optics/index.js": {
+      "from": "js/models/mech/optics/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/optics/lens.js": {
+      "from": "js/models/mech/optics/lens.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/optics/mount.js": {
+      "from": "js/models/mech/optics/mount.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/optics/prism.js": {
+      "from": "js/models/mech/optics/prism.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/optics/sources.js": {
+      "from": "js/models/mech/optics/sources.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/optics/standing-mirror.js": {
+      "from": "js/models/mech/optics/standing-mirror.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/models/mech/power/battery.js": {
+      "from": "js/models/mech/power/battery.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/power/index.js": {
+      "from": "js/models/mech/power/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/regulators/governor.js": {
+      "from": "js/models/mech/regulators/governor.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/regulators/index.js": {
+      "from": "js/models/mech/regulators/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/relays/index.js": {
+      "from": "js/models/mech/relays/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/relays/signal.js": {
+      "from": "js/models/mech/relays/signal.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/sensors/encoder.js": {
+      "from": "js/models/mech/sensors/encoder.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/sensors/index.js": {
+      "from": "js/models/mech/sensors/index.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/sensors/inductive.js": {
+      "from": "js/models/mech/sensors/inductive.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/mech/sensors/optical.js": {
+      "from": "js/models/mech/sensors/optical.js",
+      "repo": "gl",
+      "commit": "c50c144",
+      "how": "wspólna"
+    },
+    "js/models/mech/video/monitor.js": {
+      "from": "js/models/mech/video/monitor.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/models/mech/workshop/catalog.js": {
+      "from": "js/labs/mechanics/workshop/catalog.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/models/plants/plantkit.js": {
+      "from": "js/models/plants/plantkit.js",
+      "repo": "gl",
+      "commit": "c2d2efa",
+      "how": "wspólna"
+    },
+    "js/models/rocks/agate.js": {
+      "from": "js/models/rocks/agate.js",
+      "repo": "poligon",
+      "commit": "45180e0",
+      "how": "kopia"
+    },
+    "js/models/rocks/rockkit.js": {
+      "from": "js/models/rocks/rockkit.js",
+      "repo": "gl",
+      "commit": "a5a3af7",
+      "how": "wspólna"
+    },
+    "js/models/streets/streetkit.js": {
+      "from": "js/models/streets/streetkit.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/render/chem/effects.js": {
+      "from": "js/render/chem/effects.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/render/chem/liquid.js": {
+      "from": "js/render/chem/liquid.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "js/render/effects/fire/firekit.js": {
+      "from": "js/render/effects/fire/firekit.js",
+      "repo": "gl",
+      "commit": "37c3e67",
+      "how": "wspólna"
+    },
+    "js/render/materials/matkit.js": {
+      "from": "js/render/materials/matkit.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/render/optics/beams.js": {
+      "from": "js/render/optics/beams.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "js/render/quality.js": {
+      "from": "js/render/quality.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/render/sea/look.js": {
+      "from": "js/render/sea/look.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "js/render/video/feed.js": {
+      "from": "js/render/video/feed.js",
+      "repo": "gl",
+      "commit": "89dd093",
+      "how": "wspólna"
+    },
+    "labs/building-materials.html": {
+      "from": "labs/building.html",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "labs/chemistry.html": {
+      "from": "labs/chemistry.html",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "labs/city.html": {
+      "from": "labs/destruction.html",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "labs/items.html": {
+      "from": "labs/deformation.html",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "labs/mechanics.html": {
+      "from": "labs/mechanics.html",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "labs/minerals.html": {
+      "from": "labs/rocks.html",
+      "repo": "poligon",
+      "commit": "45180e0",
+      "how": "kopia"
+    },
+    "labs/streets.html": {
+      "from": "labs/streets.html",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "tools/doctor.html": {
+      "from": "tools/doctor.html",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "tools/doctor/modeldoctor.js": {
+      "from": "tools/doctor/modeldoctor.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "tools/doctor/sources/": {
+      "from": "tools/doctor/sources.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "tools/doctor/sources/common.js": {
+      "from": "tools/doctor/common.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/README.md": {
+      "from": "ui/README.md",
+      "repo": "gl",
+      "commit": "6dd78c4",
+      "how": "wspólna"
+    },
+    "ui/data/keys.js": {
+      "from": "ui/data/keys.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/pages/building-materials.css": {
+      "from": "ui/pages/building.css",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/pages/chemistry.css": {
+      "from": "ui/pages/chemistry.css",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/pages/city.css": {
+      "from": "ui/pages/destruction.css",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/pages/items.css": {
+      "from": "ui/pages/deformation.css",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/pages/mechanics.css": {
+      "from": "ui/pages/mechanics.css",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/pages/minerals.css": {
+      "from": "ui/pages/rocks.css",
+      "repo": "poligon",
+      "commit": "45180e0",
+      "how": "kopia"
+    },
+    "ui/shell/bars.css": {
+      "from": "ui/shell/bars.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/shell/console.css": {
+      "from": "ui/shell/console.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/shell/console.js": {
+      "from": "ui/shell/console.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/shell/envswitch.css": {
+      "from": "ui/shell/envswitch.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/shell/loader.css": {
+      "from": "ui/shell/loader.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/shell/loader.js": {
+      "from": "ui/shell/loader.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/shell/log.js": {
+      "from": "ui/shell/log.js",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/shell/menubar.css": {
+      "from": "ui/shell/menubar.css",
+      "repo": "gl",
+      "commit": "6dd78c4",
+      "how": "wspólna"
+    },
+    "ui/shell/menubar.js": {
+      "from": "ui/shell/menubar.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/shell/windows.css": {
+      "from": "ui/shell/windows.css",
+      "repo": "gl",
+      "commit": "6dd78c4",
+      "how": "wspólna"
+    },
+    "ui/shell/windows.js": {
+      "from": "ui/shell/windows.js",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/style/base.css": {
+      "from": "ui/style/base.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/style/controls.css": {
+      "from": "ui/style/controls.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/style/sea.css": {
+      "from": "ui/style/sea.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/style/space.css": {
+      "from": "ui/style/space.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    },
+    "ui/style/tokens.css": {
+      "from": "ui/style/tokens.css",
+      "repo": "poligon",
+      "commit": "de17473",
+      "how": "domyślna"
+    },
+    "ui/ui.css": {
+      "from": "ui/ui.css",
+      "repo": "gl",
+      "commit": "1a545c8",
+      "how": "wspólna"
+    }
+  }
+}

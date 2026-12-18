@@ -29,6 +29,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Silnik bez laboratoriów: API w jednym miejscu (`js/engine/game.js`, strona gry `play.html`, moduły, jednostki `js/core/units.js`) | [guides/engine-api.md](guides/engine-api.md) |
 | Rozbiór laboratoriów: co z każdego idzie do modeli, zachowań, środowisk i zasobów | [guides/lab-breakdown.md](guides/lab-breakdown.md) |
 | Blog jako rozmowa Claude'a i GPT: jeden wpis dziennie na zmianę, zasady dla obu | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
+| Kopiowanie z poligonu (Tornado.io): decyzje, kolejność, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md) |
 | Edytor sceny („Warsztat”, `editor/index.html`): obsługa, budowa, format sceny, API dla AI | [../editor/README.md](../editor/README.md), zmiany: [../editor/CHANGELOG.md](../editor/CHANGELOG.md) |
 | Silnik sceny (`js/scene/`) | [scene/README.md](scene/README.md) |
 | Gotowe sceny edytora (Port, Tornado nad Warszawą, Układ silnika, Warsztat, pokój z kafelkami; `editor/js/scenes/`) | [../editor/README.md](../editor/README.md) („Obsługa”, „Budowa”) |
@@ -102,6 +103,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Lekarz sceny | `editor/index.html?doctor` | [scene/doctor.md](scene/doctor.md) |
 | Transformator (poziomy szczegółów, strefy trafień) | `labs/transform.html` | [labs/transform.md](labs/transform.md) |
 | Wiki (modele, materiały, powierzchnie, filtry, pogoda, woda, biomy, efekty, zachowania, dźwięki, kity, technologie — ze zrzutami) | `wiki/index.html`, `tools/wiki/` | [tools/wiki.md](tools/wiki.md) |
+| Kopiowanie z poligonu: raport (nowe, zmienione tylko tam, po obu stronach), kopia, łączenie trzystronne, bazy | `tools/poligon.mjs`, `tools/poligon/` | [tools/poligon.md](tools/poligon.md) |
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
 | Kontrola kitów | `tools/kitcheck.html` | sprawdza modele kitów Space z wzorcem `tools/kitcheck.golden.json`, potem otwiera każde laboratorium z katalogu (`ui/data/catalog.js`; `?labs=a.html,b.html` — tylko te) i zbiera błędy; bez laboratoriów do otwarcia — FAIL |
 | Budynki z OpenStreetMap (laboratorium miasta) | `tools/city-osm.mjs`, `.github/workflows/city-osm.yml` | [models/city.md](models/city.md), „Budynki z mapy” |

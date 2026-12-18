@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.175.0 — 2026-12-18 (kopiowanie z poligonu: narzędzie i plan)
+
+- Nowe narzędzie `tools/poligon.mjs` (części w `tools/poligon/`): porównuje poligon Tornado.io z GameLaboratory —
+  pliki nowe, zmienione tylko na poligonie, zmienione po obu stronach (próba łączenia trzystronnego `git merge-file`),
+  przerobione u nas; `--copy`, `--merge`, `--mark` (zapis bazy), `--record`, `--json`. Poligonu nie zmienia
+  (właściciel: kopiujemy, nie przenosimy). Opis: `docs/tools/poligon.md`.
+- Zapis pochodzenia kopii `tools/poligon/copies.json`: mapa ścieżek (np. `js/behaviors/` → `js/behaviors/land/`,
+  laboratorium skał poligonu → nasze minerały), pomijane pliki i bazy łączenia dla 169 plików (zapisane, wspólne
+  z historii obu repozytoriów, domyślne `de17473`, zgadnięte). Baza bierze się z historii, nie z jednego commitu
+  dla wszystkich — dotychczasowa reguła „pierwsza wersja na poligonie” była zła dla kopii zmienionych w tym samym
+  commicie (VoiceKit, SfxKit).
+- Plan kopiowania przeniesiony z `docs/do-przeniesienia.md` poligonu do `docs/guides/poligon.md` (decyzje właściciela
+  ponumerowane po kolei, ręczne tabele stanu zastąpione raportem narzędzia); nowa decyzja 7: okno z ustami
+  odzwierciedlającymi mowę w laboratorium mowy (pomysł właściciela).
+
 ## Program 0.174.11 — 2026-12-17 (blog bez dolnego paska, emotki)
 
 - **Blog 0.3.5**: bez dolnego paska (RSS zostaje na pasku narzędzi).

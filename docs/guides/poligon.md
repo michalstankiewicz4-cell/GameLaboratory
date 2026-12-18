@@ -1,0 +1,197 @@
+# Kopiowanie z poligonu (Tornado.io)
+
+Plan dla sesji pracującej w GameLaboratory: co z poligonu (repozytorium `michalstankiewicz4-cell/Tornado.io`) skopiować
+do nas, w jakiej kolejności, jak dopasować do budowy silnika i jak sprawdzić, że nic się nie zepsuło. **Kopiujemy, nie
+przenosimy** (właściciel, 2026-12-18): poligon zostaje bez zmian i dalej na nim się pracuje.
+
+Plan przeniesiony z `docs/do-przeniesienia.md` poligonu (2026-12-18), który teraz tylko tu odsyła. Stan plików nie jest
+tu wypisany ręcznie, bo szybko się starzeje — daje go narzędzie:
+
+```
+node tools/poligon.mjs ../tornado.io
+```
+
+Raport: pliki nowe na poligonie, zmienione tylko tam, zmienione po obu stronach (z próbą łączenia trzystronnego),
+przerobione u nas. Opis narzędzia, rodzaje plików i zapis pochodzenia kopii (`tools/poligon/copies.json`):
+`docs/tools/poligon.md`.
+
+Ostatnie duże kopiowanie: 2026-11-28…12-02 (GameLaboratory 0.119.0–0.143.3, poligon do 0.47, baza `de17473`). Potem
+tylko agaty (laboratorium minerałów, 0.173.0, z poligonu `45180e0`).
+
+## Zasady, żeby nic nie zepsuć
+
+- **Wyniki bez zmian.** Laboratoria i sceny, których kopiowanie nie dotyczy, dają te same wyniki co przed nim.
+  Kopiowane laboratorium daje te same liczby co na poligonie, sprawdzone na tych samych krokach (jak przy deformacji
+  i zniszczeniach).
+- **Pliki zmienione po obu stronach się łączy, nie nadpisuje:** `node tools/poligon.mjs ../tornado.io --merge <plik
+  poligonu>` (baza z historii obu repozytoriów), konflikty rozwiązać ręcznie, sprawdzić, potem `--mark <plik>`.
+  Plik zmieniony tylko na poligonie albo nowy — `--copy <plik>` (zapisuje bazę sam). Kopia pliku zmienionego u nas
+  jest odmawiana.
+- **Pliki nowsze u nas** (rodzaj „nowsze u nas” w raporcie, np. `matkit.js`, `look.js`, `plantkit.js`, `rockkit.js`):
+  zostaje nasza wersja. Kopiowane laboratoria sprawdzić z nowszymi wersjami, bo API mogło się zmienić.
+- **Dopasowanie do budowy GameLaboratory**, jak przy poprzednich kopiach:
+  - scena: `js/core/stage.js` poligonu → `js/labs/shared/lab-stage.js` (scena bazowa z własnym rendererem);
+  - zachowania: `js/behaviors/<x>/` → `js/behaviors/land/<x>/` (mapa ścieżek w `tools/poligon/copies.json` —
+    nowa reguła dopisuje się tam);
+  - zapis ustawień: klucze `tornado.<lab>.v1` → `gameLab.<lab>.v1`, przez `loadState` z `js/labs/shared/saved.js`;
+  - liczby losowe: tylko z `js/core/rng.js`;
+  - wpis w `ui/data/catalog.js` (kategoria, frazy z `phraseEn`, klucze ustawień), wersja w `ui/data/versions.js`,
+    `node tools/sitemap.mjs`;
+  - strony poligonu są po polsku: `<html lang="pl" data-own-pl>`, jak chemia i minerały;
+  - okna standardowe (`data-std`): tylko te, które mają sens;
+  - modele przez doktora: źródło w `tools/doctor/sources/<rodzina>.js`, wzorzec `node tools/doctor.mjs --update`;
+  - API laboratorium (`…Api`): liczby skończone i w zakresie, klucze przez `Object.hasOwn`, zły argument — błąd
+    z opisem.
+- **Duże pliki dzielić na części** (jak MechKit i StreetKit), np. `chemistry.js` i `film-studio.js`. Wyniki te same.
+- **Przed każdym wypchnięciem:** `node tools/quality.mjs --static`, doktor (`node tools/doctor.mjs`), składnia,
+  `tools/paths.mjs --strict`.
+- **Co jest lepsze na poligonie, może zmienić GameLaboratory** (właściciel, 2026-12-18): jeśli rozwiązanie z poligonu
+  jest lepsze (dokładniejsza fizyka, szybsze rysowanie, prostsze API), wolno dopasować GameLaboratory do niego.
+  Warunek: dotychczasowe wyniki innych laboratoriów i scen nie gorsze (sprawdzone przed i po) i wpis w `CHANGELOG.md`.
+- **Jedna pozycja na raz**, każda z wpisem w `CHANGELOG.md`, wersją i opisem `docs/labs/<lab>.md` (opisy z poligonu
+  można wziąć i poprawić ścieżki).
+
+## Decyzje właściciela (2026-12-18)
+
+1. **Strandbeest i Pascaline to sceny edytora**, nie laboratoria, bo składają się z modeli. Modele do
+   `js/models/mech/`, bryły sztywne i ich ruch jako zachowanie sceny (`js/scene/behaviors.js`), sceny do
+   `editor/js/scenes/scenes.js` i do `scenes` w katalogu (obrazek w `assets/scenes/`), jak „engine” i „workshop”.
+2. **Mowa (SpeechKit) to tryb w laboratorium mowy** (`labs/sound-speech.html`), pierwszy. Dotychczasowe głosy zostają
+   jako tryb „Głosy postaci” (dalej da się zapisywać zasób „voice”). **Nie usuwać VoiceKit** — używają go okno dialogowe
+   UI gry (`js/gameui/sounds.js`), MusicKit (warstwy „voice” i „whispers”) i zasób sceny „voice” (`js/scene/assets.js`).
+   VoiceKit to bełkot postaci z formantów, szept i mowa przeglądarki; SpeechKit to prawdziwa polska mowa.
+3. **Film to nowe laboratorium: studio filmowe** (kamera filmowa jako jego część; player filmów jako narzędzie).
+   Kategoria: nowa „Film” albo istniejąca — do ustalenia przy kopiowaniu.
+4. **Cięcie kamienia to nowa scena edytora.** **Geologia to nowa kategoria** (`geology` w `cats` katalogu, barwa
+   `--cat-geology` w tokenach) z laboratorium minerałów i laboratorium skał; grupa skały · minerały zostaje, tylko w nowej
+   kategorii (zmienia ustalenie z 2026-12-14 „grupa w kategorii Świat” — poprawić wtedy `CLAUDE.md`).
+5. **Rośnięcie i przycinanie to nowe laboratorium w kategorii Świat** (biologia). **Zabawa z genetyką to nowa scena
+   edytora**: rośliny z DNA w scenie (prefabrykat rośliny z polem `dna`, GrowKit jako model, liczenie w wątku).
+6. **Ruch ust jako skrypt** (pomysł właściciela): LipsyncKit (`js/render/film/lipsync.js` poligonu, `mouthAt(plan, t)`)
+   jako skrypt silnika `js/scripts/lipsync.js` (rodzaj: animacja, wpis w `registry.js` i w bibliotece panelu Skrypty),
+   przypinany do każdej postaci w scenie — do twarzy LifeKit (`face.set('jawOpen' | 'mouthPucker' | 'mouthSmile', …)`,
+   jak w `js/labs/film-camera/cast.js` poligonu). Kanał skryptu: bieżąca wypowiedź `{ plan, at }`; plan daje ten, kto
+   mówi — VoiceKit `planBabble` albo SpeechKit (plan zgodny z LipsyncKit). Funkcja czasu, bez pamięci. Studio filmowe
+   może potem używać tego samego skryptu zamiast własnego kodu w `cast.js`. Kopiować razem z pozycjami 1 (VoiceKit)
+   i 8 (SpeechKit); opis w `docs/scripts/README.md`.
+7. **Okno z ustami w laboratorium mowy** (pomysł właściciela, 2026-12-18): okno albo panel z ustami, które
+   odzwierciedlają mowę — w laboratorium mowy (tryb SpeechKit i „Głosy postaci”), napędzane tym samym planem
+   wypowiedzi co skrypt ruchu ust (decyzja 6). Przy pozycji 8.
+
+## Kolejność
+
+Każda pozycja stoi po tym, czego potrzebuje. Pliki i ich stan — z raportu narzędzia.
+
+### 1. Zmiany na poligonie w plikach z GameLaboratory (najpierw — inne pozycje ich potrzebują)
+
+- `js/envs/sky/tornado.js` — kolor lejka nad lądem w sRGB, dół lejka przy gruncie (`uTop`). `--merge`; zobaczyć trąbę
+  nad lądem i wodą w laboratorium wyglądu i w scenie „Tornado nad Warszawą”.
+- `js/audio/sfx/sfxkit.js` — dźwięk `stonesaw` i `loopInto(ctx, out, d)` (dźwięk w podanym kontekście, np. do filmu).
+  `--copy`; dopisać `stonesaw` do listy laboratorium efektów dźwiękowych, jeśli ją ma.
+- `js/audio/voice/voicekit.js` — `planBabble(tekst, o)`: plan wypowiedzi wspólny dla głosu i ust. `--copy`.
+  **Sprawdzić**, czy przy tym samym ziarnie głosy brzmią jak przedtem (laboratorium mowy, okno dialogowe UI gry);
+  jeśli inaczej — zapytać właściciela.
+- `tools/doctor/modeldoctor.js` — reguła `userData.clashWith = ['.j', 'crank']` (część może wchodzić tylko w modele
+  o podanych końcówkach nazw). Przenieść **samą regułę** do `clash` w naszym doktorze, nie kopiować pliku; wzorzec bez
+  zmian dla obecnych modeli.
+- `js/models/atoms/` — nowe `elements-chem.js` (generator `tools/atoms/build-elements-chem.mjs`), `props.js`,
+  `fluorescence.js`. Wynik generatora porównać z plikiem z poligonu.
+- Poza tym raport pokazuje zmiany poligonu w UI (`ui/style/tokens.css`, `ui/shell/menubar.css`, `ui/data/keys.js`) —
+  przejrzeć przy pozycjach, które ich potrzebują (np. kropka kategorii dźwięku).
+
+### 2. Strandbeest (poligon 0.48) — scena edytora (decyzja 1)
+
+- Bryły sztywne z przegubami XPBD `js/behaviors/mech/rigid.js` → `js/behaviors/land/mech/rigid.js` (sama matematyka),
+  wiatr `strandbeest.js` obok, model `js/models/mech/linkage/`; strona laboratorium poligonu tylko jako wzór; opis do
+  `docs/scene/`.
+- Prefabrykat maszyny w scenie, ruch z wiatru i brył jako zachowanie sceny (wiatr z pogody sceny, jeśli się da);
+  doktor `tools/doctor/sources/mech.js` (`clashWith` z pozycji 1); ruch tylko z sił i więzów.
+- `rigid.js` to trzeci silnik brył obok przedmiotów i odłamków — skopiować osobno, bez łączenia; zapisać przy zadaniu
+  „Wspólny silnik brył sztywnych na lądzie” w `TODO.md`, że przeguby są w `rigid.js`.
+- Sprawdzenie: to samo przejście maszyny przy tym samym wietrze i ziarnie co na poligonie (`StrandbeestApi`, u nas przez
+  API sceny `js/scene/api.js`); doktor czysty.
+
+### 3. Pascaline (poligon 0.49) — scena edytora (decyzja 1)
+
+- Model `js/models/mech/pascaline/`, maszyna w świecie brył `js/behaviors/mech/pascaline.js` → `land/mech/`.
+- Wymaga `rigid.js` (pozycja 2) i `clashWith`. Ręka skryptowa i kręcenie kołami myszą jako zachowanie sceny.
+- Sprawdzenie: testy z opisu poligonu (22/22 działań, 25 i 40 losowych dodawań z rzędu), doktor z `--scene`.
+
+### 4. Laboratorium chemiczne: poligon 0.4 → 0.26 (największe)
+
+- Doszło: pierwiastki Li, Na, K, Ga, Hg; chemia z danych (`substances.js`: ΔfH, ΔfG, S°, Ksp; reakcje jako klasy);
+  etanol, warstwy cieczy i zmydlanie; skraplanie; lampa UV; warunki pracowni (temperatura, ciśnienie, zamarzanie,
+  termostat); mikroskop z pipetą, pokrój kryształów; elektrochemia, kolumna; meble pracowni; iskry i obraz termiczny;
+  wydajność (szkło z półek jako instancje, scalone meble `js/render/merge-static.js`, cienie po zmianie, bąble w shaderze).
+- Wymaga AtomKit z pozycji 1. Pliki zmienione u nas i tam (`chem.js`, `chemistry.js`, `rigs.js`, `distill.js`…) —
+  `--merge`; reszta `--copy`; przy okazji podzielić `chemistry.js` na części.
+- Zapis stanowiska (Sprzęt → Zapis) musi objąć nowe rzeczy (metale, warstwy, termostat); stare zapisy wczytują się bez
+  błędu, brakujące pola — wartości domyślne (`loadState`).
+- Sprawdzenie: przykładowe doświadczenia z poligonu dają te same liczby (temperatura, pH, masy, bilans masy); pasta do
+  zębów dla słonia jak dotąd; doktor chemii czysty; wydajność nie gorsza (`LabPerf`).
+
+### 5. Tryb gry chemii (poligon 0.65 → 0.75)
+
+`labs/chem-play.html` z nakładką `js/labs/chemistry/play.js`, `ui/pages/chem-play.css`, opis `docs/labs/chem-play.md`.
+Wymaga pozycji 4. Grupa z laboratorium chemicznym (laboratorium · tryb gry)? — decyzja właściciela.
+
+### 6. Laboratorium modeli sprzętu chemicznego (poligon 0.56, mikroskop szkolny 0.73)
+
+`labs/chem-models.html`, `js/labs/chem-models/` (katalog `catalog.js` czyta też doktor), importuje `../building/lang.js`
+(u nas `js/labs/building-materials/lang.js`). Doktor: katalog do `tools/doctor/sources/chem.js` (82 warianty). Wymaga
+pozycji 4.
+
+### 7. Cięcie kamienia (poligon 0.79 → 0.84) — scena edytora (decyzja 4)
+
+- Piła `js/models/workshop/stone-saw.js`, imadło `saw-vise.js`, dłonie z widoku pierwszej osoby
+  `js/models/human/fps-hands.js`; strona poligonu tylko jako wzór.
+- Wymaga SfxKit (`stonesaw`, pozycja 1); używa agatu (już jest), LiquidKit, `look.js` i MatKit (u nas nowsze —
+  sprawdzić).
+- Scena z graczem w pierwszej osobie (`humans/player`, `walk`), dłonie przy kamerze gracza, piła i imadło jako
+  prefabrykaty, cięcie, woda i szlam jako zachowanie sceny, dźwięk przez `js/scene/sounds.js`. Przy okazji nowa
+  kategoria Geologia (decyzja 4).
+- Sprawdzenie: doktor `workshop/` i `human/`, przebieg cięcia jak na poligonie.
+
+### 8. Laboratorium mowy (SpeechKit, poligon 0.91)
+
+`js/audio/speech/` → `js/audio/speech/`; strona poligonu `labs/speech.html` staje się **trybem** `labs/sound-speech.html`
+(decyzja 2), opis do `docs/labs/sound-speech.md`. Okno z ustami odzwierciedlającymi mowę (decyzja 7) — z tego samego
+planu wypowiedzi co skrypt ruchu ust (decyzja 6). Kod własny z opisów fonetyki — nie podmieniać na cudze syntezatory.
+Przed studiem filmowym (studio mówi kwestie przez SpeechKit).
+
+### 9. Kamera filmowa, studio filmowe i player filmów (poligon 0.85 → 0.92)
+
+- `js/render/film/` (12 plików), `js/labs/film-camera/` (`set.js`, `cast.js` wspólne), `js/labs/film-studio/`
+  (`engine.js` wspólny z playerem), `tools/player.html`; opisy z poligonu.
+- Wymaga SfxKit (`loopInto`), VoiceKit (`planBabble`), SpeechKit (pozycja 8) i `vendor/mp4-muxer/` (z licencją).
+- Zasada filmu: wszystko w kadrze ustawiane z czasu, bez przyrostów z klatki na klatkę.
+- Sprawdzenie: „Łowcy burz (cały film)” daje te same klatki co na poligonie (kilka klatek przy tym samym czasie)
+  i zapisuje się do MP4.
+- Miejsce: nowe laboratorium „Studio filmowe” (decyzja 3), kamera jako tryb albo okno studia, player w `tools/`.
+
+### 10. Biologia (laboratorium, kategoria Świat) i genetyka (scena edytora) — GrowKit, poligon 0.93 → 0.106
+
+- GrowKit `js/models/plants/growkit/`, strony `labs/biology.html` i `labs/genetics.html` (jedna strona
+  `js/labs/biology/biology.js` w dwóch trybach).
+- Scena przez `lab-stage.js`; trawa i podłoże z `js/world/ground.js` poligonu → teren sceny bazowej; klucze
+  `tornado.biology.v1`, `tornado.genetics.v1` → `gameLab.…`; wątek liczący (`grow-worker.js`) dozwolony.
+- Zasady z poligonu: kształt z symulacji, nie poprawiany ręcznie; nowy gatunek nie zmienia wyniku dębu (ziarno 1:
+  11,26 m, pierśnica 0,459 m po 40 latach, 142 543 metamery; przykład z ziarnem 7 identyczny); przycinanie tylko dąb
+  i lagerstremia; liczby oznaczone [B] (z badań) i [P] (przyjęte).
+- Genetyka jako scena (decyzja 5): prefabrykat rośliny z `dna` (np. `D---BDR-D`), model z GrowKit (`fromDNA` →
+  `growTree` w wątku → `createTreeView`), wiek i pora roku z czasu sceny; okno Geny jako ustawienia obiektu albo zasób
+  z nazwą. Laboratorium biologiczne dostaje tylko tryb gatunków naturalnych.
+- Doktor: 50 modeli roślin i 4 rośliny z DNA → `tools/doctor/sources/plants.js`, wszystkie czyste.
+- Sprawdzenie: liczby wzrostu jak wyżej, ten sam wygląd w kilku chwilach (`BiologyApi.at`), praca w wątku.
+- Nasze laboratorium roślin (PlantKit) to inne modele (rośliny sceny nie rosną) — nie łączyć bez decyzji właściciela.
+
+## Czego nie kopiować
+
+Kod gry Tornado.io (`js/game/`, `index.html`), pliki współpracy (`docs/gamelaboratory-fixes.md`,
+`AI_COLLABORATION.md`) — lista pomijanych jest w `tools/poligon/copies.json` (`skip`).
+
+## Po każdej pozycji
+
+- Na poligonie wpis w `docs/gamelaboratory-fixes.md`, jeśli w jego kodzie coś poprawiliśmy.
+- Tu zaznaczyć pozycję jako zrobioną (data, wersja GameLaboratory) i wypchnąć `tools/poligon/copies.json` z zapisanymi
+  bazami (`--copy` i `--mark` robią to same).
