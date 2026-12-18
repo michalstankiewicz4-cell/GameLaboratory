@@ -82,6 +82,13 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   czy i jak (np. przy WebGPU: WGSL).
 
 ## Pomysły (właściciel, czekają na decyzję)
+- [ ] **Składanie skomplikowanego zegarka** (właściciel, 2026-12-18 — po skończeniu kopiowania z poligonu): części
+  mechanizmu leżą na blacie (jak na zdjęciu zegarmistrza: koła, mostki, sprężyna, wychwyt, tarcza, wskazówki, koperta),
+  klikasz podświetloną część, a ona sama wchodzi na swoje miejsce; po złożeniu prawdziwa fizyka — pokazuje, jak zegarek
+  działa (naciąg, przekładnia, wychwyt, balans); prześwietlenie / przezroczystość części. **Bez bransolety.** Różne
+  materiały, nie tylko srebrne: mostki i płyta pozłacane / miedziane, koła mosiężne i złote, stal hartowana na niebiesko
+  i czarno (śrubki, sprężynki), rubiny w kamieniach, tarcze i datownik. Najpierw
+  znaleźć dobrze opisany mechanizm (wymiary, liczby zębów, schemat — dokumentacja serwisowa dostępna publicznie).
 - [x] **Wiki w menu Pomoc** — jest (0.165.0, `wiki/index.html`, `docs/tools/wiki.md`): wpisy zbierane z silnika,
   miniatury ze zrzutów, teksty o technologiach. Język wiki (właściciel, 2026-11-27): proste zwroty objaśniane
   analogiami, przykładami i porównaniami, a obok nich nazwy fachowe.

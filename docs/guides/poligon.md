@@ -126,7 +126,7 @@ jako czynności).
 - Wymaga `rigid.js` (pozycja 2) i `clashWith`. Ręka skryptowa i kręcenie kołami myszą jako zachowanie sceny.
 - Sprawdzenie: testy z opisu poligonu (22/22 działań, 25 i 40 losowych dodawań z rzędu), doktor z `--scene`.
 
-### 4. Laboratorium chemiczne: poligon 0.4 → 0.26 (największe)
+### 4. Laboratorium chemiczne: poligon 0.4 → 0.26 (największe) — połączone 2026-12-18, GameLaboratory 0.179.0; zostaje podział `chemistry.js`
 
 - Doszło: pierwiastki Li, Na, K, Ga, Hg; chemia z danych (`substances.js`: ΔfH, ΔfG, S°, Ksp; reakcje jako klasy);
   etanol, warstwy cieczy i zmydlanie; skraplanie; lampa UV; warunki pracowni (temperatura, ciśnienie, zamarzanie,
@@ -138,6 +138,9 @@ jako czynności).
   błędu, brakujące pola — wartości domyślne (`loadState`).
 - Sprawdzenie: przykładowe doświadczenia z poligonu dają te same liczby (temperatura, pH, masy, bilans masy); pasta do
   zębów dla słonia jak dotąd; doktor chemii czysty; wydajność nie gorsza (`LabPerf`).
+- Stan: kopia i łączenie zrobione (laboratorium 0.5.0, zapis przez `cleanBench` z nowymi polami, półki sceny kategoriami).
+  Do zrobienia w tej pozycji: podział `js/labs/chemistry/chemistry.js` (ok. 2000 wierszy) na części w folderze
+  laboratorium.
 
 ### 5. Tryb gry chemii (poligon 0.65 → 0.75)
 

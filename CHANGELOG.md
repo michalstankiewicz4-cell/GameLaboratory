@@ -3,6 +3,34 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.179.0 — 2026-12-18 (laboratorium chemiczne z poligonu)
+
+Pozycja 4 planu `docs/guides/poligon.md` — laboratorium chemiczne 0.5.0 (osobny commit samej kopii plików zmienionych
+tylko na poligonie, potem łączenie trzystronne `node tools/poligon.mjs --merge`):
+
+- Doszło z poligonu: pierwiastki (Li, Na, K, Ca, Mg, Al, Zn, Fe, Cu, Ga, Hg — przekładanie pęsetą i pipetą), chemia
+  z danych (`substances.js`), etanol, warstwy cieczy niemieszających się z wodą i rozdzielacz, zmydlanie, skraplanie,
+  lampa UV i fluorescencja, warunki pracowni (temperatura, ciśnienie, termostat), mikroskop z pipetą i szkiełkiem,
+  pokrój kryształów, elektrochemia (ogniwo, elektroliza), kolumna Vigreux, dygestorium i powietrze w pracowni, szafa
+  na odczynniki, statyw na probówki, opiłki i iskry, kamera termowizyjna; wydajność (szkło z półek jako instancje,
+  scalone meble `js/render/merge-static.js`, cienie po zmianie).
+- Połączone z naszymi poprawkami: sprawdzanie argumentów ChemApi (nowe metody też — liczby w zakresie, klucze przez
+  `Object.hasOwn`, zły argument — błąd z opisem), gesty, `loadState`, zwalnianie chłodnic, pierwszy krok bez `dt`,
+  zapis pod nazwą (zasób `chemistry`). Ścieżki poligonu na nasze (`js/behaviors/land/chem/`), klucze `gameLab.…`.
+- Wspólne ze sceną (`js/scene/chemistry.js`): budowa naczyń (także słoiki z pierwiastkami), półki kategoriami, obraz
+  ciał stałych; `cleanBench` sprawdza też nowe pola zapisu (warstwy organiczne, szkiełko, metale, popiół, statywy na
+  probówki, gazy SO₂ i Cl₂, kolumna) — stary zapis wczytuje się z wartościami domyślnymi (edytor 0.82.2).
+- Poprawki w kodzie z poligonu (wracają tam, opis w jego `docs/gamelaboratory-fixes.md`): powietrze pracowni —
+  `Object.hasOwn` zamiast `in`; mikroskop — koniec przeciągania obrazu przez `onGestureEnd` (także anulowanie);
+  strona — jedna karta ładowania (zostawiona ta, którą zamyka laboratorium po kompilacji shaderów).
+- ChemApi: `scope` (mikroskop) sprawdza argumenty (naczynie, część kropli, obiektyw, przesunięcie, ostrość, liczba kroków
+  `run`); bez wewnętrznego `_stage`. Tryb gry (`play.js`) — dopiero w pozycji 5 planu. `createLabStage` daje też `sky`
+  (kopuła nieba — lampa UV ją gasi).
+- Sprawdzone: te same doświadczenia przez ChemApi dają u nas i na poligonie te same liczby (zobojętnianie, sód w wodzie,
+  grzanie palnikiem, pasta do zębów dla słonia). Pasta liczy się teraz z danych poligonu: po 6 krokach ok. 39 °C i pH 6,8
+  (w 0.4.12: 100 °C i pH 10,3), piana tyle samo. Zapis z metalem wczytuje się po odświeżeniu strony.
+- Doktor: wzorzec modeli chemii odświeżony (nowe szkło: słoik na pierwiastki, fiolka, rozdzielacz; lżejsze butelki).
+
 ## Program 0.178.1 — 2026-12-18 (Pascaline na stole)
 
 - Scena **Pascaline** (edytor 0.82.1): dębowy blat dostał cztery nogi — maszyna leży na stole o wysokości 75 cm (wcześniej

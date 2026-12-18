@@ -1,7 +1,7 @@
 // Scena bazowa laboratorium z własnym rendererem (laboratoria z Tornado.io: chemia, materiały budowlane): renderer
 // z cieniami w wolnym środku (window.LabView), potok kamery LookPipeline i wspólna scena bazowa (js/labs/shared/stage.js:
 // niebo SkyKit, światło z pogodą, mgła, płaski grunt).
-// createLabStage(viewEl, { far, near, surface, groundY }) → { renderer, scene, camera, look, base, sun,
+// createLabStage(viewEl, { far, near, surface, groundY }) → { renderer, scene, camera, look, base, sun, sky (kopuła nieba),
 //   setSky({ weather, sunEl, sunAz }), follow(target, radius) — cień wokół punktu, render(dt), resize(), size() }
 // surface: 'land' (płaski grunt na wysokości groundY) albo 'none' (bez gruntu i wody — wnętrze z własną podłogą).
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -25,7 +25,7 @@ export function createLabStage(viewEl, { far = 6000, near = 0.05, surface = 'lan
   const resize = () => fitTo(renderer, camera, look);
   addEventListener('resize', resize); resize();
   return {
-    renderer, scene, camera, look, base, sun: base.sun,
+    renderer, scene, camera, look, base, sun: base.sun, sky: base.sky,
     get sunDir() { return base.sunDir; },
     setSky: ({ weather, sunEl, sunAz }) => base.setLight({ weather, sunEl, sunAz }),
     follow: (target, r = 40) => base.fitShadow(target, r),

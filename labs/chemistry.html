@@ -17,21 +17,26 @@
 <link rel="stylesheet" href="../ui/style/sea.css">
 <link rel="stylesheet" href="../ui/ui.css">
 <link rel="stylesheet" href="../ui/pages/chemistry.css">
+<link rel="stylesheet" href="../ui/pages/chem-scope.css">
 </head>
 <!-- Laboratorium chemiczne (js/labs/chemistry/): ChemKit (js/models/chem/), chemia roztworów (js/behaviors/land/chem/chem.js), ciecz i efekty (js/render/chem/). -->
 <body class="lab viewFits">
+<div class="labLoad"><div class="labLoadCard"><i class="labSpin"></i><b data-en="The lab is getting ready…">Pracownia się przygotowuje…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
 <script src="../ui/shell/log.js"></script>
 <script src="../ui/data/versions.js"></script>
 <script src="../ui/data/catalog.js"></script>
 <script src="../ui/shell/menubar.js"></script>
-<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-pl="Ładowanie laboratorium…">Loading the lab…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
   <label class="ctl" title="Pokaz: przygotowuje stół do ciekawej reakcji" data-title-en="Demonstration: sets the bench up for an interesting reaction"><span data-en="Demo">Pokaz</span> <select id="demo" aria-label="Pokaz" data-aria-en="Demo"></select></label>
   <button type="button" id="prep" title="Ustawia naczynia i odczynniki pokazu" data-title-en="Sets out the glassware and reagents of the demo" data-en="Prepare">Przygotuj</button>
   <label class="ctl" title="Upływ czasu chemii (ogrzewanie, stygnięcie, osadzanie)" data-title-en="Time flow of the chemistry (heating, cooling, settling)"><span data-en="Time">Czas</span> <select id="speed" aria-label="Upływ czasu" data-aria-en="Time flow"><option value="1">× 1</option><option value="5">× 5</option><option value="20">× 20</option><option value="60" data-en="× 60 (1 s = 1 min)">× 60 (1 s = 1 min)</option></select><output id="clock"></output></label>
+  <label class="ctl" title="Warunki w pracowni: temperatura powietrza i ciśnienie (wrzenie, parowanie, gazy, palność, stygnięcie)" data-title-en="Lab conditions: air temperature and pressure (boiling, evaporation, gases, flammability, cooling)"><span data-en="Lab">Pracownia</span> <input type="range" id="envT" min="-50" max="100" step="1" aria-label="Temperatura pracowni" data-aria-en="Lab temperature"><output id="envTo"></output> <input type="range" id="envP" min="0" max="100" step="0.5" aria-label="Ciśnienie" data-aria-en="Pressure"><output id="envPo"></output></label>
+  <label class="ctl" title="Lampa UV: pracownia w ciemności, latarka świeci w stronę kursora, substancje fluorescencyjne świecą" data-title-en="UV lamp: the lab goes dark, the torch points at the cursor, fluorescent substances glow"><span data-en="UV lamp">Lampa UV</span> <select id="uvLamp" aria-label="Lampa UV" data-aria-en="UV lamp"><option value="0" data-en="off">wył.</option><option value="365" data-en="UV-A 365 nm (torch)">UV-A 365 nm (latarka)</option><option value="254" data-en="UV-C 254 nm (lab lamp)">UV-C 254 nm (lampa)</option></select></label>
+  <label class="ctl" title="Kamera termowizyjna: barwy z temperatury obiektów" data-title-en="Thermal camera: colours from the temperature of objects"><span data-en="Thermal">Termowizja</span> <select id="thermo" aria-label="Kamera termowizyjna" data-aria-en="Thermal camera"><option value="" data-en="off">wył.</option><option value="10,110">10–110 °C</option><option value="0,400">0–400 °C</option><option value="0,1500">0–1500 °C</option></select></label>
   <button type="button" id="clear" title="Zabiera wszystkie naczynia ze stołu" data-title-en="Takes all the glassware off the bench" data-en="Clear bench">Wyczyść stół</button>
+  <button type="button" id="clearAll" title="Czyści całą pracownię: stół, sprzęt, powietrze, ogień; pełne butelki, lampy wyłączone, czas od zera" data-title-en="Clears the whole lab: bench, equipment, air, fire; full bottles, lamps off, time from zero" data-en="Clear all">Wyczyść wszystko</button>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
 </div>
@@ -50,6 +55,10 @@
 <aside class="panel" data-window="stand" data-title="Stand" data-title-pl="Statyw" data-side="right"><div id="standBox"></div></aside>
 <aside class="panel" data-window="vessel" data-title="Vessel" data-title-pl="Naczynie" data-side="left"><div id="vessel"></div></aside>
 <aside class="panel" data-window="burner" data-title="Bunsen burner" data-title-pl="Palnik Bunsena" data-side="right"><div id="burnerBox"></div></aside>
+<aside class="panel" data-window="hood" data-title="Fume hood and air" data-title-pl="Dygestorium i powietrze" data-side="right"><div id="hoodBox"></div></aside>
+<aside class="panel" data-window="electro" data-title="Electrochemistry" data-title-pl="Elektrochemia" data-side="left"><div id="elecBox"></div></aside>
+<aside class="panel" data-window="ptable" data-title="Periodic table" data-title-pl="Tablica pierwiastków" data-side="right"><div id="ptBox"></div></aside>
+<aside class="panel" data-window="elements" data-title="Elements" data-title-pl="Pierwiastki" data-side="left"><div id="elemBox"></div></aside>
 <aside class="panel" data-window="stirrer" data-title="Magnetic stirrer" data-title-pl="Mieszadło magnetyczne" data-side="right"><div id="stirBox"></div></aside>
 <aside class="panel" data-std="camera">
   <div class="btns" id="cams"></div>
@@ -58,6 +67,7 @@
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>
 </aside>
+<div class="chemThermoLegend" id="thermoLegend" hidden><span id="thermoMin"></span><i id="thermoBar"></i><span id="thermoMax"></span></div>
 <div class="foot">
   <span id="fps"></span>
   <span class="sp"></span>

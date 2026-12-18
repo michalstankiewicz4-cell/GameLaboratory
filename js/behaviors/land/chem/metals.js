@@ -14,8 +14,8 @@
 // wodorem; ciepło reakcji częściowo zostaje w kawałku (sód topi się w kulkę, potas zapala się nad wodą), za duży
 // płonący kawałek wybucha. Rtęć paruje (prężność par z Clausiusa–Clapeyrona), pod wodą nie.
 // piece(sym, kg, T) → kawałek; stepMetals(S, dt) → zdarzenia; METALS — dane; METAL_EQ — równania do panelu.
-import { bySymbol } from '../../models/atoms/elements.js';
-import { props } from '../../models/atoms/props.js';
+import { bySymbol } from '../../../models/atoms/elements.js';
+import { props } from '../../../models/atoms/props.js';
 import { FLAME_SALTS, orgRho } from './chem.js';
 import { rxn, SUBST, parseRxn } from './substances.js';
 

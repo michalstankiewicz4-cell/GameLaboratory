@@ -9,7 +9,7 @@
 //   rxn('2 H2O2(aq) -> 2 H2O(l) + O2(g)') → { dH, dG, dS (J/mol reakcji, J/(mol·K)) }   (dG, dS = null, gdy brak danych)
 //   kAt(K25, dH, T) — stała w temperaturze T (°C) z van ’t Hoffa;   K(rxn, T) — z ΔrG(T)
 //   formulaMass('CuSO4·5H2O') → g/mol;  composition('Ca(OH)2') → { Ca: 1, O: 2, H: 2 }
-import { bySymbol } from '../../models/atoms/elements.js';
+import { bySymbol } from '../../../models/atoms/elements.js';
 
 const R = 8.314, T0 = 298.15;
 // [ΔfH°, ΔfG°, S°, Cp] + opis; null — brak w tablicach (reakcja nie da wtedy ΔrG, tylko ΔrH)

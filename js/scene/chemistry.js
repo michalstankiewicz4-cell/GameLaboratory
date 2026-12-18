@@ -2,13 +2,15 @@
 // naczyń dla laboratorium (labs/chemistry.html) i sceny:
 //   vesselShell(gid, { reagent, T })  szkło ChemKit z obrazem cieczy; odczynnik z półki: korek i etykieta
 //   newMixture(g)                      zawartość naczynia (js/behaviors/land/chem/chem.js) dla danego szkła
-//   restoreMix(mix, q)                 zawartość z zapisu laboratorium (strefy, temperatura, sumy)
+//   restoreMix(mix, q)                 zawartość z zapisu laboratorium (strefy, warstwy organiczne, temperatura, sumy)
 //   cleanBench(D) → zapis | null       zapis stanowiska sprawdzony przed odtworzeniem (localStorage, zasób, scena): znane
 //                                      szkło, położenia z trzech liczb, ilości skończone i nieujemne, gatunki i ciała
-//                                      stałe z listy chemii, odnośniki — liczby całkowite (zła pozycja — pominięta)
+//                                      stałe z listy chemii, odnośniki — liczby całkowite (zła pozycja — pominięta);
+//                                      także warstwy organiczne, szkiełko, kawałki metali, statywy na probówki
 //   restingLook(v)                     obraz cieczy w spoczynku (równowaga jednym krótkim krokiem, barwa z pochłaniania,
 //                                      osad, zawiesina) — raz
-//   shelfReagents(bench)               butelki i wkraplacze na półkach: [[szkło, odczynnik, położenie]]
+//   shelfReagents(bench)               butelki (dolna półka) i wkraplacze (górna) kategoriami: [[szkło, odczynnik, położenie]]
+//                                      (słoiki z ciałami stałymi i pierwiastki stoją w laboratorium w szafie)
 //   buildChemSetup(D)                  całe stanowisko z zapisu laboratorium (snapshot: naczynia z zawartością, statywy
 //                                      z łapami, termometry, korki z rurkami, chłodnice, mieszadła; stół z półkami i palnik)
 //                                      jako model — stoi; reakcje, grzanie i przelewanie zostają w laboratorium
@@ -20,7 +22,8 @@ import { createBench } from '../models/chem/bench.js';
 import { stirrer as makeStirrer } from '../models/chem/instruments.js';
 import { corkRing, buildDistill, filterPaper } from '../models/chem/distill.js';
 import { createVesselVisual } from '../render/chem/liquid.js';
-import { Mixture, REAGENTS, SOLIDS, SPECIES } from '../behaviors/land/chem/chem.js';
+import { Mixture, REAGENTS, SOLIDS, SPECIES, ORG, REAGENT_CATS, reagentCat } from '../behaviors/land/chem/chem.js';
+import { METALS } from '../behaviors/land/chem/metals.js';
 import { ATTACH } from '../models/chem/stand.js';
 import { createRigs } from '../behaviors/land/chem/rigs.js';
 
@@ -54,7 +57,23 @@ const obj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : null);
 const amounts = (o, known) => { const out = {}; if (obj(o)) for (const [k, v] of Object.entries(o)) if (known[k] && Number.isFinite(v) && v > 0) out[k] = v; return out; };
 const vec3 = (a) => (Array.isArray(a) && a.length === 3 && a.every(Number.isFinite) ? a.slice() : null);
 const list = (a, max) => (Array.isArray(a) ? a.slice(0, max) : []);
-const GASES = { O2: 1, H2: 1, CO2: 1 }, TOTALS = { CO2: 1, O2: 1, H2: 1, vapor: 1 }, COND = ['distill', 'reflux'];
+const GASES = { O2: 1, H2: 1, CO2: 1, SO2: 1, Cl2: 1 }, TOTALS = { CO2: 1, O2: 1, H2: 1, vapor: 1 }, COND = ['distill', 'reflux', 'column'];
+// kawałek metalu z zapisu: znany pierwiastek, masa > 0, liczby skończone i w zakresie; reszta pól — z restorePiece
+const PIECE = { m: [0, 10], mi: [0, 10], T: [-273.15, 5000], liq: [0, 1], ox: [0, Infinity], x: [-1, 1], z: [-1, 1], coat: [0, 1] };
+function cleanPiece(p) {
+  if (!obj(p) || typeof p.sym !== 'string' || !Object.hasOwn(METALS, p.sym) || !(Number.isFinite(p.m) && p.m > 0 && p.m <= 10)) return null;
+  const o = { sym: p.sym };
+  for (const [k, [lo, hi]] of Object.entries(PIECE)) if (Number.isFinite(p[k])) o[k] = Math.max(lo, Math.min(hi, p[k]));
+  if (typeof p.nuc === 'boolean') o.nuc = p.nuc;
+  if (p.form === 'ribbon') o.form = 'ribbon';
+  const am = amounts(p.am, METALS), tree = amounts(p.tree, SOLIDS);
+  if (Object.keys(am).length) o.am = am;
+  if (Object.keys(tree).length) o.tree = tree;
+  if (p.treeK === 'needle' || p.treeK === 'plate') o.treeK = p.treeK;
+  if (typeof p.coatCol === 'string' && Object.hasOwn(SOLIDS, p.coatCol)) o.coatCol = p.coatCol;
+  return o;
+}
+const ORG_N = { ...SPECIES, ...ORG };   // warstwa organiczna: rozpuszczalniki i rozpuszczone (jod)
 // najwyżej: 64 naczynia, 64 strefy w naczyniu, 32 statywy po 8 przyrządów, 32 termometry, 32 mieszadła
 export function cleanBench(D) {
   if (!obj(D) || !Array.isArray(D.v)) return null;
@@ -70,6 +89,9 @@ export function cleanBench(D) {
       cake: obj(q.cake) ? amounts(q.cake, SOLIDS) : null, onV: ref(q.onV),
       cond: cond && COND.includes(cond.mode) ? { mode: cond.mode, to: ref(cond.to), water: cond.water !== false } : null,
       head: head ? Object.fromEntries(Object.keys(GASES).map((k) => [k, Math.max(0, Math.min(1, amt(head[k])))])) : null,
+      cover: q.cover === true,
+      orgs: [...list(q.orgs, 8), ...(obj(q.org) ? [q.org] : [])].filter(obj).map((b) => ({ V: amt(b.V), n: amounts(b.n, ORG_N) })).filter((b) => b.V > 0),
+      metals: list(q.metals, 64).map(cleanPiece).filter(Boolean), ash: amounts(q.ash, METALS), hgVap: amt(q.hgVap),
     };
   });
   return {
@@ -78,6 +100,8 @@ export function cleanBench(D) {
       atts: list(s0.atts, 8).filter((a) => obj(a) && ATTACH[a.kind]).map((a) => ({ kind: a.kind, h: Number.isFinite(a.h) ? a.h : 0.3, yaw: num(a.yaw), holds: ref(a.holds) })) })),
     th: list(D.th, 32).filter((t) => obj(t) && vec3(t.pos)).map((t) => ({ pos: vec3(t.pos), T: Number.isFinite(t.T) && t.T > -273.15 ? t.T : 20, in: ref(t.in) })),
     stir: list(D.stir, 32).filter((m) => obj(m) && vec3(m.pos)).map((m) => ({ pos: vec3(m.pos), speed: Math.min(1, amt(m.speed)), heat: Math.min(1, amt(m.heat)) })),
+    racks: list(D.racks, 16).filter((r) => obj(r) && vec3(r.pos)).map((r) => ({ pos: vec3(r.pos),
+      tubes: list(r.tubes, 64).filter((t) => Array.isArray(t) && Number.isInteger(t[0]) && t[0] >= 0 && t[0] < 64 && ref(t[1]) >= 0).map((t) => [t[0], t[1]]) })),
     burner: D.burner === true, demo: typeof D.demo === 'string' ? D.demo : '',
   };
 }
@@ -87,6 +111,7 @@ export function restoreMix(mix, q) {
   mix.zones = (q.zones || []).map((z) => ({ V: amt(z.V), n: amounts(z.n, SPECIES), s: amounts(z.s, SOLIDS), sed: amounts(z.sed, SOLIDS), h: 1e-7, oh: 1e-7, pH: 7, a0: 0, a2: 0, hac: 0 }));
   if (!mix.zones.length) mix.empty();
   for (const k of Object.keys(TOTALS)) mix.total[k] = amt(obj(q.total) ? q.total[k] : 0); mix.mgN0 = amt(q.mgN0);
+  mix.orgs = (q.orgs || []).map((b) => ({ V: b.V, n: { ...b.n } })); if (mix.orgs.length) mix.normalize();
 }
 // ciała stałe w naczyniu do obrazu cieczy (zawiesina i osad)
 export function solidsOf(mix) {
@@ -99,11 +124,15 @@ export function restingLook(v) {
   const V = v.mix.V, lk = v.mix.look(v.mix.main);
   return v.vis.update(0, { V: V / 1000, up: UP, look: { A: lk, B: null, frac: 0, age: 1e6 }, solids: solidsOf(v.mix), gasRate: 0, boil: false, hot: 0, foamV: 0, foamCol: [1, 1, 1], stir: 0, vortex: 0, bubbleSrc: null });
 }
-// odczynniki na półkach: butelki (dolna), wkraplacze i słoiki (górna)
+// odczynniki na półkach kategoriami (REAGENT_CATS), od lewej, odstęp z szerokości naczyń: butelki (dolna), wkraplacze (górna)
 export function shelfReagents(bench) {
-  const out = [], liq = Object.keys(REAGENTS).filter((k) => !REAGENTS[k].solid && !REAGENTS[k].drops), top = Object.keys(REAGENTS).filter((k) => REAGENTS[k].solid || REAGENTS[k].drops);
-  liq.forEach((k, i) => out.push(['bottle', k, new THREE.Vector3(-1.38 + i * 0.106, bench.shelves[0], bench.shelfZ)]));
-  top.forEach((k, i) => out.push(['dropper', k, new THREE.Vector3(-1.3 + i * 0.12, bench.shelves[1], bench.shelfZ)]));
+  const out = [], keys = Object.keys(REAGENTS), byCat = (ks) => REAGENT_CATS.flatMap(([c]) => ks.filter((k) => reagentCat(k) === c));
+  const W = bench.size[0] / 2 - 0.06, row = (gid, ks, y) => {
+    const D = GLASS[gid].D, gap = Math.min(0.04, Math.max(0.006, (2 * W - D * ks.length) / Math.max(1, ks.length - 1))); let x = -W;
+    for (const k of ks) { out.push([gid, k, new THREE.Vector3(x + D / 2, y, bench.shelfZ)]); x += D + gap; }
+  };
+  row('bottle', byCat(keys.filter((k) => !REAGENTS[k].solid && !REAGENTS[k].drops)), bench.shelves[0]);
+  row('dropper', byCat(keys.filter((k) => !REAGENTS[k].solid && REAGENTS[k].drops)), bench.shelves[1]);
   return out;
 }
 // odczynnik na półce: pełna butelka (0,2 l), wkraplacz (0,04 l); stały — bez cieczy

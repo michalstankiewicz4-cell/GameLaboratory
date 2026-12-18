@@ -88,8 +88,8 @@
     "docs/labs/chemistry.md": {
       "from": "docs/labs/chemistry.md",
       "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "docs/labs/items.md": {
       "from": "docs/labs/deformation.md",
@@ -171,9 +171,9 @@
     },
     "js/behaviors/land/chem/chem.js": {
       "from": "js/behaviors/chem/chem.js",
-      "repo": "gl",
-      "commit": "89dd093",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/behaviors/land/chem/column.js": {
       "from": "js/behaviors/chem/column.js",
@@ -220,8 +220,8 @@
     "js/behaviors/land/chem/rigs.js": {
       "from": "js/labs/chemistry/rigs.js",
       "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/behaviors/land/chem/substances.js": {
       "from": "js/behaviors/chem/substances.js",
@@ -388,8 +388,8 @@
     "js/labs/chemistry/chemistry.js": {
       "from": "js/labs/chemistry/chemistry.js",
       "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/labs/chemistry/scope-field.js": {
       "from": "js/labs/chemistry/scope-field.js",
@@ -603,9 +603,9 @@
     },
     "js/models/chem/bench.js": {
       "from": "js/models/chem/bench.js",
-      "repo": "gl",
-      "commit": "73075dd",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/models/chem/burner.js": {
       "from": "js/models/chem/burner.js",
@@ -615,9 +615,9 @@
     },
     "js/models/chem/distill.js": {
       "from": "js/models/chem/distill.js",
-      "repo": "gl",
-      "commit": "73075dd",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/models/chem/electro.js": {
       "from": "js/models/chem/electro.js",
@@ -1084,8 +1084,8 @@
     "labs/chemistry.html": {
       "from": "labs/chemistry.html",
       "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "labs/city.html": {
       "from": "labs/destruction.html",
@@ -1174,8 +1174,8 @@
     "ui/pages/chemistry.css": {
       "from": "ui/pages/chemistry.css",
       "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "ui/pages/city.css": {
       "from": "ui/pages/destruction.css",

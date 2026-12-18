@@ -13,7 +13,7 @@
 //  5. front krystalizacji: w wysychającej kropli zarodki powstają przy brzegu cieczy, który cofa się do środka
 //     (promień frontu R·√(V/V₀)) — kryształy układają się w pierścienie, dendryty rosną ku środkowi.
 // Jednostki: µm, µm/s; czas — czas symulacji (z przyspieszeniem).
-import { HABIT, brownD, kCoag } from '../../behaviors/chem/crystals.js';
+import { HABIT, brownD, kCoag } from '../../behaviors/land/chem/crystals.js';
 
 const SHAPE_V = { cube: 1, hexplate: 0.35, needle: 0.03, rhomb: 0.8, prism: 0.4, plate: 0.2, floc: 0.15, gel: 0.1, grain: 0.5, cell: 0.4, dendrite: 0.05, blob: 0.5 };
 const MAX_TILE = 250, MAX_CRYST = 2500;

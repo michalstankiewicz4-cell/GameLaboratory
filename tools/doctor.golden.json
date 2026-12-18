@@ -534,14 +534,14 @@
  "chem/bench": {
   "counts": {},
   "fingerprint": {
-   "drawCalls": 30,
+   "drawCalls": 59,
    "materials": 10,
    "size": [
     10,
     3.2,
     8
    ],
-   "triangles": 608
+   "triangles": 956
   }
  },
  "chem/bottle": {
@@ -556,7 +556,7 @@
     0.17,
     0.07
    ],
-   "triangles": 16416
+   "triangles": 7840
   },
   "where": {
    "sliver": "176c8074"
@@ -632,7 +632,7 @@
     0.12,
     0.04
    ],
-   "triangles": 15888
+   "triangles": 7312
   }
  },
  "chem/flask250": {
@@ -689,7 +689,20 @@
     0.1,
     0.07
    ],
-   "triangles": 15136
+   "triangles": 6560
+  }
+ },
+ "chem/jarS": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.05,
+    0.09,
+    0.05
+   ],
+   "triangles": 6560
   }
  },
  "chem/rbf250": {
@@ -721,6 +734,24 @@
   },
   "where": {
    "sliver": "9c3766d3"
+  }
+ },
+ "chem/sep250": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.08,
+    0.19,
+    0.08
+   ],
+   "triangles": 15552
+  },
+  "where": {
+   "sliver": "f27d6def"
   }
  },
  "chem/spatula": {
@@ -830,6 +861,19 @@
     0.02
    ],
    "triangles": 8640
+  }
+ },
+ "chem/vial": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.04,
+    0.07,
+    0.04
+   ],
+   "triangles": 6560
   }
  },
  "city/block": {

@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.82.2 — 2026-12-18
+
+### Poprawki
+- Model **Stanowisko chemiczne** (`chem/setup`): butelki i wkraplacze na półkach kategoriami, jak w laboratorium chemicznym
+  0.5.0 (więcej odczynników mieści się na stole); zasób stanowiska obejmuje nowe pola laboratorium. Szczegóły: główny
+  `CHANGELOG.md`, program 0.179.0.
+
 ## 0.82.1 — 2026-12-18
 
 ### Poprawki

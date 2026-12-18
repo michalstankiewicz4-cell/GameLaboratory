@@ -7,8 +7,8 @@
 // jarContents(glass, sym) — zawartość słoika z półki: kawałki pod olejem parafinowym (lit pływa po oleju), sztabka galu,
 // rtęć w grubościennej butelce.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { METALS, volOf, radOf, rhoOf as rhoOfP, ashColor } from '../../behaviors/chem/metals.js';
-import { SUBST, formulaMass } from '../../behaviors/chem/substances.js';
+import { METALS, volOf, radOf, rhoOf as rhoOfP, ashColor } from '../../behaviors/land/chem/metals.js';
+import { SUBST, formulaMass } from '../../behaviors/land/chem/substances.js';
 const composition_M = (k) => formulaMass(k) / 1000;   // kg/mol
 
 const SPHERE = new THREE.SphereGeometry(1, 28, 18);
