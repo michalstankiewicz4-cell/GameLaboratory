@@ -71,9 +71,10 @@ korbkę (zaciśnięcie i poluzowanie) i pchanie za gałki.
 
 ## W ▶ Graj
 
-- **Czynności** (klawisze 1–8 albo polecenie `act`): 1 piła wł. / wył., 2 chwyć / puść kamień (w imadle: zaciśnij /
-  poluzuj), 3 połówki do oczu / odłóż, 4 przebieg / samemu, 5 palcami / imadło, 6 następna odmiana agatu, 7 tempo
-  (×0,5 / ×1 / ×2), 8 od nowa.
+- **Czynności** (klawisze 1–9 albo polecenie `act`): 1 piła wł. / wył., 2 chwyć / puść kamień (w imadle: zaciśnij /
+  poluzuj), 3 połówki do oczu / odłóż, 4 przebieg / samemu, 5 palcami / imadło, 6 następna odmiana agatu, 7 następny
+  kamień (nr 1–999, `stone`), 8 następna wielkość (6, 7, 8, 9, 10 cm, `size`), 9 od nowa; dziesiąta — tempo (×0,5 / ×1 /
+  ×2, `speed`) — bez klawisza (gra łączy klawisze 1–9), tylko poleceniem `act`.
 - **Samemu** (czynność 4): W / S (przytrzymać) — pchaj / cofaj stół: 15 mm/s, cofanie 40 mm/s; tylko z trzymanym
   kamieniem. Gdy kamień opiera się o wieniec, a tarcza stoi albo kręci się wolniej niż 15 obr./s — posuw staje; pod
   obciążeniem obroty spadają (słychać to w dźwięku). Spacja — połówki do oczu / odłóż (po przecięciu, przy stojącej
@@ -81,9 +82,10 @@ korbkę (zaciśnięcie i poluzowanie) i pchanie za gałki.
 - **Kamera:** w oczach operatora; mysz rozgląda się wokół kierunku, w który patrzy przebieg (kliknij widok).
 - **Sygnały reguł gry:** `running` (piła się kręci), `cutting` (tarcza tnie kamień), `cut` (kamień przecięty).
 - **Linia stanu:** obroty tarczy, posuw, „przecięty”, komunikaty sterowania samemu. **Zapis gry:** trzymanie, sterowanie,
-  odmiana i tempo (przebieg zaczyna się od nowa). **Stop:** kamień wraca na stół, ręce chowają się.
-- Różnice względem poligonu: kamień ma stałą wielkość 9 cm i ziarno 7 (na poligonie okno „Kamień i tempo” z wielkością
-  6–10 cm i numerem kamienia); nie ma szybszego pchania z Shiftem; sterowanie z czynności zamiast okna.
+  odmiana, numer i wielkość kamienia, tempo (przebieg zaczyna się od nowa). **Stop:** kamień wraca na stół, ręce chowają się.
+- Różnice względem poligonu: wielkość kamienia (co 1 cm) i jego numer wybiera się czynnościami, nie oknem „Kamień
+  i tempo” (właściciel, 2026-12-18); nie ma szybszego pchania z Shiftem (właściciel: bez niego); sterowanie z czynności
+  zamiast okna. Na starcie i po Stop: agat brazylijski, kamień nr 7, 9 cm.
 
 ## Sprawdzenie kopii (2026-12-18)
 
@@ -91,6 +93,8 @@ korbkę (zaciśnięcie i poluzowanie) i pchanie za gałki.
   położenie stołu 0,098 / 0,097 m po 6 s i 0,041 / 0,041 m po 9 s, cięcie skończone po 12 s, woda w wannie 0,392 / 0,396
   i 0,668 / 0,668 (mętność) — różnice tylko z innej kolejności kroków na początku.
 - Imadło: cięcie skończone, tarcza staje; samemu: piła, chwyt, pchanie W do końca cięcia, wyłączenie, połówki.
+- Każda wielkość 6–10 cm, palcami i w imadle: cięcie skończone; numer kamienia; zapis i wczytanie, złe pola zapisu
+  odrzucone, Stop wraca do kamienia nr 7, 9 cm.
 - Scena w edytorze (▶ Graj) i na stronie gry `play.html?scene=stoneCut`: dłonie chwytają kamień, pchają go przez tarczę,
   połówki w dłoniach; bez błędów strony.
 

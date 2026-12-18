@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.83.1 — 2026-12-18
+
+### Zmiany
+- Scena **Cięcie kamienia**: czynności „Kamień nr … (następny)” i „Wielkość … cm (następna)” (klawisze 7 i 8; od nowa — 9,
+  tempo — dziesiąte, bez klawisza). Szczegóły: główny `CHANGELOG.md`, program 0.182.1.
+
 ## 0.83.0 — 2026-12-18
 
 ### Nowe

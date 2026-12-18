@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.182.1 — 2026-12-18 (cięcie kamienia: wielkość i numer kamienia)
+
+- Scena Cięcie kamienia (edytor 0.83.1), decyzja właściciela: wielkość kamienia (6, 7, 8, 9, 10 cm) i jego numer (1–999)
+  wybiera się czynnościami w ▶ Graj — klawisze 7 i 8, od nowa pod 9; tempo jest dziesiąte (bez klawisza, polecenie
+  `act … speed`). Zapis gry pamięta numer i wielkość. Szybszego pchania z Shiftem nie ma (właściciel).
+
 ## Program 0.182.0 — 2026-12-18 (cięcie kamienia: scena edytora z poligonu; kategoria Geologia)
 
 Pozycja 7 planu `docs/guides/poligon.md` (osobny commit samej kopii modeli, potem dopasowanie):

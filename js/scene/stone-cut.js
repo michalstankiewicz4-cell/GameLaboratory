@@ -31,6 +31,7 @@ const seg = (t, a, b) => ease((t - a) / (b - a));
 const BENCH = 0.8;   // wysokość blatu stołu warsztatowego [m]
 const DEF = { kind: 'brazil', seed: 7, size: 0.09 };   // kamień jak na starcie poligonu (agat brazylijski, 9 cm)
 const KINDS = Object.keys(AGATE_KINDS), SPEEDS = [0.5, 1, 2];
+const SIZES = [0.06, 0.07, 0.08, 0.09, 0.1], SEED_MAX = 999;   // kamień: wielkość 6–10 cm (tarcza wystaje 9,5 cm), nr 1–999 — jak okno poligonu
 const MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1);
 const RY = (a) => new THREE.Matrix4().makeRotationY(a);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -200,7 +201,7 @@ export const stoneCutBehavior = {
   create(obj, built) {
     const k = built.kit || {}; if (!k.saw || !k.stone) return null;
     const root = built.root, { saw, deposit, jets, drops, NDROP, arms, MUD_U, KERF, stone, onTable } = k;
-    const S = { hold: 'hands', ctrl: 'script', speed: 1, kind: stone.spec.kind };
+    const S = { hold: 'hands', ctrl: 'script', speed: 1, kind: stone.spec.kind, seed: stone.spec.seed, size: stone.spec.size };
     let TL = TLS[S.hold], grip = null;
     const SAWO = () => saw.group.position, toL = (v) => v.clone().add(SAWO());   // piła nie jest obrócona w prefabrykacie
     const inv = new THREE.Matrix4();
@@ -478,7 +479,7 @@ export const stoneCutBehavior = {
     // od nowa: rebuild — nowy kamień (odmiana, trzymanie)
     function restart(rebuild) {
       TL = TLS[S.hold];
-      if (rebuild) k.buildStone({ ...stone.spec, kind: S.kind });
+      if (rebuild) k.buildStone({ kind: S.kind, seed: S.seed, size: S.size });
       else k.wet(0);
       grips();
       if (stone.vise) stone.vise.group.visible = S.hold === 'vise';
@@ -500,8 +501,10 @@ export const stoneCutBehavior = {
       { id: 'ctrl', label: S.ctrl === 'self' ? T('Samemu (przełącz na przebieg)', 'By yourself (switch to the sequence)') : T('Przebieg (przełącz na samemu)', 'Sequence (switch to by yourself)'), kind: 'toggle', on: S.ctrl === 'self' },
       { id: 'hold', label: S.hold === 'vise' ? T('W imadle (przełącz na palcami)', 'In a vise (switch to by hand)') : T('Palcami (przełącz na imadło)', 'By hand (switch to the vise)'), kind: 'toggle', on: S.hold === 'vise' },
       { id: 'kind', label: T(`Agat: ${AGATE_KINDS[S.kind].namePl} (następny)`, `Agate: ${AGATE_KINDS[S.kind].name} (next)`), kind: 'once' },
-      { id: 'speed', label: T(`Tempo ×${String(S.speed).replace('.', ',')}`, `Pace ×${S.speed}`), kind: 'once' },
+      { id: 'stone', label: T(`Kamień nr ${S.seed} (następny)`, `Stone no. ${S.seed} (next)`), kind: 'once' },
+      { id: 'size', label: T(`Wielkość ${Math.round(S.size * 100)} cm (następna)`, `Size ${Math.round(S.size * 100)} cm (next)`), kind: 'once' },
       { id: 'restart', label: T('Od nowa', 'Start over'), kind: 'once' },
+      { id: 'speed', label: T(`Tempo ×${String(S.speed).replace('.', ',')}`, `Pace ×${S.speed}`), kind: 'once' },
     ];
     return {
       step(dt, c = {}) {
@@ -537,25 +540,29 @@ export const stoneCutBehavior = {
         else if (id === 'ctrl') { S.ctrl = S.ctrl === 'self' ? 'script' : 'self'; restart(false); }
         else if (id === 'hold') { S.hold = S.hold === 'vise' ? 'hands' : 'vise'; restart(true); }
         else if (id === 'kind') { S.kind = KINDS[(KINDS.indexOf(S.kind) + 1) % KINDS.length]; restart(true); }
+        else if (id === 'stone') { S.seed = S.seed % SEED_MAX + 1; restart(true); }
+        else if (id === 'size') { S.size = SIZES[(SIZES.indexOf(S.size) + 1) % SIZES.length]; restart(true); }
         else if (id === 'speed') { S.speed = SPEEDS[(SPEEDS.indexOf(S.speed) + 1) % SPEEDS.length]; }
         else if (id === 'restart') restart(false);
         else return undefined;
         const a = ACTIONS().find((x) => x.id === id); return a && a.kind === 'toggle' ? a.on : undefined;
       },
       state: () => ({ t, rps, rpm: Math.round(rps * 60), load: cutLoad, motorOn, pumpOn, cutDone, wetness, table: saw.table.position.z, drops: D.filter((o) => o.life >= 0).length, mud: { ...MUD }, ...S }),
-      save: () => ({ hold: S.hold, ctrl: S.ctrl, speed: S.speed, kind: S.kind }),
+      save: () => ({ hold: S.hold, ctrl: S.ctrl, speed: S.speed, kind: S.kind, seed: S.seed, size: S.size }),
       load(d) {
         if (!d || typeof d !== 'object') return;
         if (d.hold === 'hands' || d.hold === 'vise') S.hold = d.hold;
         if (d.ctrl === 'script' || d.ctrl === 'self') S.ctrl = d.ctrl;
         if (SPEEDS.includes(d.speed)) S.speed = d.speed;
         if (typeof d.kind === 'string' && Object.hasOwn(AGATE_KINDS, d.kind)) S.kind = d.kind;
+        if (Number.isInteger(d.seed) && d.seed >= 1 && d.seed <= SEED_MAX) S.seed = d.seed;
+        if (SIZES.includes(d.size)) S.size = d.size;
         restart(true);
       },
       reset() {
         // po grze: kamień na stole, ręce schowane, piła stoi, woda czysta
         S.hold = 'hands'; S.ctrl = 'script'; S.speed = 1;
-        if (S.kind !== DEF.kind) { S.kind = DEF.kind; k.buildStone(DEF); }
+        if (S.kind !== DEF.kind || S.seed !== DEF.seed || S.size !== DEF.size) { Object.assign(S, { kind: DEF.kind, seed: DEF.seed, size: DEF.size }); k.buildStone(DEF); }
         restart(false);
         saw.setSpin(0); saw.press('on', 0); saw.press('off', 0); saw.setTable(Z0);
         for (const h of halves()) { h.holder.matrix.copy(onTable(h, 0)); h.holder.matrixWorldNeedsUpdate = true; }
