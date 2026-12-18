@@ -28,6 +28,7 @@ import { TYPES as CITY_TYPES, TYPE_IDS as CITY_IDS, build as buildCity } from '.
 import { addHousePrefabs } from './prefabs-houses.js';
 import { addStreetPrefabs } from './prefabs-streets.js';
 import { buildEngineLayout } from './mechanics.js';
+import { buildStrandbeestPrefab } from './strandbeest.js';
 import { buildMasonry } from '../models/building/builder.js';
 import { buildChemSetup } from './chemistry.js';
 import { buildWorkshopScene } from './workshop.js';
@@ -253,6 +254,8 @@ addHousePrefabs(add);
 addStreetPrefabs(add);
 // układ silnika z laboratorium mechaniki (maszyna, instalacja, regulator; zachowanie „mechanics”)
 add('mech/machine', 'Engine layout (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', () => buildEngineLayout());
+// Strandbeest z Tornado.io: maszyna krocząca napędzana wiatrem (bryły sztywne i sworznie; zachowanie „strandbeest”, js/scene/strandbeest.js)
+add('mech/strandbeest', 'Strandbeest (walking machine)', 'mech', 'land', 'labs/mechanics.html', () => buildStrandbeestPrefab());
 // maszyna z Warsztatu laboratorium mechaniki: stół z częściami i połączeniami — zasób „machine” (pole „asset”); bez zasobu —
 // pusty stół; w ▶ Graj działa (zachowanie „workshop”, js/scene/workshop.js)
 add('mech/workshop', 'Workshop machine (mechanics lab)', 'mech', 'land', 'labs/mechanics.html', (o) => {

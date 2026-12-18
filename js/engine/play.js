@@ -297,6 +297,7 @@ export function createPlay(store, world, controls, actions, events) {
       get gravity() { return world.stage.gravity; }, get airDensity() { return world.stage.airDensity; },   // lądowanie: prawa planety
       get sunDir() { return world.stage.sunDir; }, get cameraPos() { return world.camera.position; },
       windAt: (x, y, z, out) => world.stage.windAt(x, y, z, out),   // wiatr trąby powietrznej / tornada (pogoda sceny)
+      weatherWind: (out) => world.stage.weatherWind(out),   // wiatr pogody przy gruncie (siła i kierunek), bez trąby i cyklonu
       // trąba gracza (js/scene/tornado.js): trąba sceny bazowej sterowana przez zachowanie; kamera; modele obiektów (drzewa)
       get tornadoControl() { return world.stage.tornadoControl; }, get camera() { return world.camera; }, builtOf: (id) => world.built.get(id),
       // złomowisko: wspólny świat przedmiotów (land/items.js) — przedmioty, maszyny, przeładowarka; liczony w frame()

@@ -10,12 +10,14 @@ import { accelerator, acceleratorAssets } from './accelerator.js';
 import { workshop, workshopAssets } from './workshop.js';
 import { junkyard } from './junkyard.js';
 import { tippingSite } from './tipping-site.js';
+import { strandbeest, strandbeestAssets } from './strandbeest.js';
 
 export const SCENES = [
   { id: 'harbour', build: harbour },
   { id: 'tornadoWarsaw', build: tornadoWarsaw, assets: tornadoWarsawAssets },
   { id: 'engine', build: engine },
   { id: 'workshop', build: workshop, assets: workshopAssets },
+  { id: 'strandbeest', build: strandbeest, assets: strandbeestAssets },
   { id: 'tiledRoom', build: tiledRoom, assets: tiledRoomAssets },
   { id: 'accelerator', build: accelerator, assets: acceleratorAssets },
   { id: 'junkyard', build: junkyard },

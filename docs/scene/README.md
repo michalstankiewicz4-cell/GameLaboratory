@@ -71,7 +71,8 @@ Wpis: `{ id, label, family, surface, lab, build() → { root, kit, dispose } }`.
 - `lab`: laboratorium, w którym model się robi („Otwórz w laboratorium”).
 - Rodziny w osobnych plikach: budynki z części `houses/…` (`prefabs-houses.js`: domy HouseKit, `houses/lm-<id>` — budynki
   Warszawy z części) i ulice `streets/…` (`prefabs-streets.js`: ulica miejska, aleja, droga wiejska po 60 m, skrzyżowanie
-  z 4 wlotami i skrzyżowanie T); układ silnika `mech/machine` (`mechanics.js`); mur z laboratorium materiałów budowlanych
+  z 4 wlotami i skrzyżowanie T); układ silnika `mech/machine` (`mechanics.js`); Strandbeest `mech/strandbeest`
+  (`strandbeest.js`, [`strandbeest.md`](strandbeest.md)); mur z laboratorium materiałów budowlanych
   `building/masonry` (BuildKit `js/models/building/builder.js`, zasób `masonry` w polu `asset`); stanowisko chemiczne
   `chem/setup` (`chemistry.js`, zasób `chemistry`); maszyna z Warsztatu `mech/workshop` (`workshop.js`, zasób `machine`); pokój z kafelkami `interiors/tiled-room`
   (`js/models/interiors/tiled-room.js`: glazura MatKit, panele świetlne, płytka woda z odbiciem; gniazda `tiles`, `ceiling`)
@@ -173,6 +174,10 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   Obsługa myszą: zachowanie z `pointer(type, origin, dir, dy)` łapie klik przed kamerą (gra edytora: `js/engine/play.js`),
   `hover()` — kursor nad urządzeniem. Uruchomienie: START (S2), po rozruchu falownika (0,5 s) przełącznik S3 przez 0 na
   I, prędkość pokrętłem potencjometru R1.
+- **Strandbeest** (`strandbeest`, `js/scene/strandbeest.js`; prefabrykat `mech/strandbeest`, rodzina Maszyny; z Tornado.io):
+  maszyna krocząca Jansena w świecie brył sztywnych XPBD (`js/behaviors/land/mech/rigid.js`), napędzana wiatrem pogody
+  sceny (`world.weatherWind`) i wiatrem trąby i cyklonu (`world.windAt`); idzie wzdłuż swojej osi +x. Opis:
+  [`strandbeest.md`](strandbeest.md).
 - **Maszyna z Warsztatu** (`workshop`, `js/scene/workshop.js`; prefabrykat `mech/workshop`, zasób `machine`, rodzina
   Maszyny): stół z maszyną zapisaną w Warsztacie laboratorium mechaniki. W ▶ Graj działa jak w Warsztacie — ten sam kod
   (`js/behaviors/land/mech/workshop/machine.js`: napęd od silnika, obwód, pompa, zawory i strumień z dyszy, promienie
@@ -345,7 +350,9 @@ otoczenia z nieba.
   `setLand({ map, water })` albo `setWorld(T)` (świat już wygenerowany), kadłub wycięty z wody `setShip`.
 - Trąba powietrzna / tornado z pogody (pole `tornado` światła: `{ on, strength, kind }`; zmienna pogoda — w burzy):
   `stage.tornado` → `{ x, z, kind, vmax, rc }`, wiatr w punkcie `stage.windAt(x, y, z, out)` (m/s) — zachowania w ▶ Graj
-  (`world.windAt`, [`../behaviors/README.md`](../behaviors/README.md)).
+  (`world.windAt`, [`../behaviors/README.md`](../behaviors/README.md)); wiatr pogody przy gruncie `stage.weatherWind(out)`
+  (siła z pola `wind`, kierunek jak dryf chmur i roślinność; przy cyklonie zero — ten jest w `windAt`) — w zachowaniach
+  `world.weatherWind(out)` (Strandbeest).
 - Cyklon z pogody (pole `cyclone` światła, `js/envs/sky/cyclone.js`): pogoda z położenia sceny względem środka (pasma,
   ściana oka, oko), niebo cyklonu (pasma nad głową, ściana oka z oka — `js/envs/sky/cyclone-sky.js`), wiatr cyklonu
   w `stage.windAt` (z porywami), chmury z wiatrem (`windDir`); `stage.cyclone` → `cycloneAt` (strefa, wiatr, odległość).

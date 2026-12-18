@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.81.0 — 2026-12-18
+
+### Nowe
+- Gotowa scena **Strandbeest** (z Tornado.io): maszyna krocząca Jansena napędzana wiatrem pogody — prefabrykat
+  `mech/strandbeest`, zachowanie `strandbeest` (bryły sztywne i sworznie). Szczegóły: główny `CHANGELOG.md`, program 0.177.0.
+
 ## 0.80.2 — 2026-12-12
 
 ### Poprawki

@@ -23,6 +23,7 @@
   'scenes.tornadoWarsaw': 'Tornado nad Warszawą',
   'scenes.engine': 'Układ silnika',
   'scenes.workshop': 'Warsztat',
+  'scenes.strandbeest': 'Strandbeest',
   'scenes.tiledRoom': 'Pokój z kafelkami i wodą',
   'scenes.accelerator': 'Laboratorium akceleratora',
   'scenes.junkyard': 'Złomowisko',

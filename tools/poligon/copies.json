@@ -245,6 +245,18 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/behaviors/land/mech/rigid.js": {
+      "from": "js/behaviors/mech/rigid.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/behaviors/land/mech/strandbeest.js": {
+      "from": "js/behaviors/mech/strandbeest.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
     "js/behaviors/land/mech/workshop/electric.js": {
       "from": "js/labs/mechanics/workshop/electric.js",
       "repo": "poligon",
@@ -682,6 +694,18 @@
       "repo": "gl",
       "commit": "c50c144",
       "how": "wspólna"
+    },
+    "js/models/mech/linkage/strandbeest-mesh.js": {
+      "from": "js/models/mech/linkage/strandbeest-mesh.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/models/mech/linkage/strandbeest.js": {
+      "from": "js/models/mech/linkage/strandbeest.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
     },
     "js/models/mech/mechanisms/index.js": {
       "from": "js/models/mech/mechanisms/index.js",

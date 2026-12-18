@@ -4,6 +4,8 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { countDraw } from './common.js';
 import { ITEMS } from '../../../js/labs/mechanics/items.js';
+import { buildStrandbeest } from '../../../js/models/mech/linkage/strandbeest.js';
+import { buildStrandbeestMeshes } from '../../../js/models/mech/linkage/strandbeest-mesh.js';
 
 const done = (root, opts = {}) => { root.updateMatrixWorld(true); return { root, measured: countDraw(root), opts: { planeEps: 0.01, ...opts } }; };
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -39,3 +41,15 @@ for (const def of ITEMS) (MECH_VARIANTS[def.id] || [{}]).forEach((v, k) => model
     return done(G(it.group), o);
   },
 }));
+
+// Strandbeest (z Tornado.io, scena edytora „Strandbeest”): maszyna krocząca Jansena złożona na płaskim gruncie (y = 0)
+// i jedna noga osobno; planeEps 0,5 mm (rury PCV, tulejki)
+models.push({ id: 'linkage/strandbeest', label: 'Strandbeest (12 legs, 2 Savonius rotors)', sub: 'land · Strandbeest', family: 'linkage', build: () => {
+  // złożenie: każda bryła to osobny model (clash) — sworzeń wchodzi tylko w tulejki swojego stawu (userData.clashWith)
+  const { root, groups, hitboxes } = buildStrandbeestMeshes(buildStrandbeest({ scale: 1.5 })); root.remove(hitboxes); return done(root, { ground: 0, planeEps: 0.0005, components: Object.values(groups) });
+} });
+models.push({ id: 'linkage/strandbeest-leg', label: 'Strandbeest: one leg (6 bodies)', sub: 'land · Strandbeest', family: 'linkage', build: () => {
+  const m = buildStrandbeest({ scale: 1.5 }), { root, groups, hitboxes } = buildStrandbeestMeshes(m); root.remove(hitboxes);
+  const g = new THREE.Group(); for (const p of m.parts) if (p.leg === 0) g.add(groups[p.key]);
+  return done(g, { ground: 0, planeEps: 0.0005 });
+} });

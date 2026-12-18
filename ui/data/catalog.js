@@ -109,6 +109,14 @@ window.GameLabCatalog =
       "img": "assets/scenes/workshop.jpg"
     },
     {
+      "id": "strandbeest",
+      "name": "Strandbeest",
+      "namePl": "Strandbeest",
+      "desc": "Theo Jansen's walking machine with 12 legs: the wind turns its rotors and it walks — rigid bodies, pins and friction, nothing animated.",
+      "descPl": "Maszyna krocząca Theo Jansena z 12 nogami: wiatr kręci wirniki i maszyna idzie — bryły sztywne, sworznie i tarcie, nic nie jest animowane.",
+      "img": "assets/scenes/strandbeest.jpg"
+    },
+    {
       "id": "tiledRoom",
       "name": "Tiled room with water",
       "namePl": "Pokój z kafelkami i wodą",

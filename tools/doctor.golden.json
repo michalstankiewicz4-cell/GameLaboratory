@@ -1456,6 +1456,42 @@
    "triangles": 32272
   }
  },
+ "linkage/strandbeest": {
+  "counts": {
+   "uvsmear": 72
+  },
+  "fingerprint": {
+   "drawCalls": 379,
+   "materials": 6,
+   "size": [
+    3.05,
+    2.04,
+    5.01
+   ],
+   "triangles": 25384
+  },
+  "where": {
+   "uvsmear": "f6e4545f"
+  }
+ },
+ "linkage/strandbeest-leg": {
+  "counts": {
+   "uvsmear": 6
+  },
+  "fingerprint": {
+   "drawCalls": 28,
+   "materials": 3,
+   "size": [
+    1.39,
+    1.92,
+    0.18
+   ],
+   "triangles": 1912
+  },
+  "where": {
+   "uvsmear": "31a0fc7a"
+  }
+ },
  "mech/ac": {
   "counts": {
    "uvsmear": 1

@@ -247,6 +247,14 @@ export function createStage(renderer, scene, opts = {}) {
       if (cyc) { cycloneWind(cyc, (cyc.t || 0) + cycG, CW, cycA); const k = Math.max(0, Math.min(1, (y + 2) / 12)) * 0.3 + 0.7; out[0] += CW[0] * k; out[2] += CW[2] * k; }   // cyklon: wiatr jednakowy w scenie, przy samej ziemi słabszy
       return out;
     },
+    // wiatr pogody przy gruncie [m/s] (Strandbeest w scenie, js/scene/strandbeest.js): siła z pola wind pogody, kierunek
+    // jak dryf chmur i roślinność (windDir — dokąd wieje [x, z]); bez trąby i cyklonu — te daje windAt (przy cyklonie zero)
+    weatherWind(out = [0, 0, 0]) {
+      out[0] = out[1] = out[2] = 0;
+      if (space || cycA) return out;
+      const d = windDir || [-clouds[0], -clouds[1]], l = Math.hypot(d[0], d[1]) || 1;
+      out[0] = windNow * d[0] / l; out[2] = windNow * d[1] / l; return out;
+    },
     get cyclone() { return cycA; },
     // trąba sterowana przez laboratorium (laboratorium miasta, tryb Destruction — jedna trąba ze sceną bazową):
     // drive(wir | null) — wir z liczb zamiast z pogody; step(dt, at, env) — krok i położenie liczone przez laboratorium

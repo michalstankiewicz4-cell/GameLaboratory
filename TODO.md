@@ -91,6 +91,8 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   (przedmioty, maszyny złomowiska, przeładowarka, zniszczenie, deformacja) porównane przed i po.
   Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik
   identyczny); osobny wątek — razem z maszynami, chwytakiem i pojazdem (liczą się w tym samym kroku), przy tym silniku.
+  Trzeci silnik (2026-12-18, z Tornado.io): bryły sztywne XPBD `land/mech/rigid.js` (Strandbeest, później Pascaline) — ma to,
+  czego tamte nie mają: sworznie (przeguby), styk kapsuł, sprężyny w sworzniach i uchwyt punktu („ręka”).
 - [ ] **Zapisane ustawienia laboratoriów przez `js/labs/shared/saved.js`** (właściciel, 2026-11-27): stopniowo, przy
   okazji zmian w danym laboratorium (stan 2026-12-04: mechanika, ulice, wnętrza, chemia, Pixel Studio, przedmioty
   bohatera, materiały budowlane, rośliny, skały, jaskinie, efekty · ląd; reszta — `loadJSON` / własne sprawdzanie).

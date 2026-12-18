@@ -102,7 +102,10 @@ Zmiany poligonu w UI — przy pozycjach, które ich potrzebują.
 - Poza tym raport pokazuje zmiany poligonu w UI (`ui/style/tokens.css`, `ui/shell/menubar.css`, `ui/data/keys.js`) —
   przejrzeć przy pozycjach, które ich potrzebują (np. kropka kategorii dźwięku).
 
-### 2. Strandbeest (poligon 0.48) — scena edytora (decyzja 1)
+### 2. Strandbeest (poligon 0.48) — scena edytora (decyzja 1) — ✅ 2026-12-18, GameLaboratory 0.177.0
+
+Zrobione: scena „Strandbeest”, `js/scene/strandbeest.js`, opis `docs/scene/strandbeest.md`. Wiatr — z pogody sceny
+(`stage.weatherWind`); suwaki poligonu (wiatr, kierunek, fale piasku) — przez pogodę sceny, obrót obiektu i teren.
 
 - Bryły sztywne z przegubami XPBD `js/behaviors/mech/rigid.js` → `js/behaviors/land/mech/rigid.js` (sama matematyka),
   wiatr `strandbeest.js` obok, model `js/models/mech/linkage/`; strona laboratorium poligonu tylko jako wzór; opis do

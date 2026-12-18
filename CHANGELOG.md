@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.177.0 — 2026-12-18 (Strandbeest — scena edytora, z poligonu)
+
+Pozycja 2 planu `docs/guides/poligon.md` (decyzja właściciela: scena edytora, nie laboratorium):
+
+- **Strandbeest** — maszyna krocząca Theo Jansena (12 nóg, wał korbowy, dwa wirniki Savoniusa; 74 bryły, 110 sworzni)
+  napędzana wiatrem: model `js/models/mech/linkage/`, bryły sztywne XPBD z przegubami `js/behaviors/land/mech/rigid.js`
+  (sworznie, styk z gruntem z tarciem; trzeci silnik brył — zapisane w `TODO.md`), wiatr na łopatach i rurach
+  `js/behaviors/land/mech/strandbeest.js` — kopie z poligonu bez zmian (15 s marszu: położenia i obroty wszystkich brył
+  identyczne z poligonem).
+- Scena: prefabrykat `mech/strandbeest` i zachowanie `strandbeest` (`js/scene/strandbeest.js`) — w ▶ Graj wiatr pogody
+  sceny plus trąby i cyklonu, grunt sceny, stały krok fizyki; linia stanu (wiatr, obroty wału, marsz), sygnał `walking`,
+  zapis gry, Stop wraca na start. Gotowa scena **Strandbeest** (edytor 0.81.0, karta na stronie startowej, zasób pogody
+  z wiatrem 8 m/s): maszyna idzie z wiatrem ok. 1,1 m/s, wał ok. 33 obr/min.
+- Scena bazowa: `stage.weatherWind(out)` — wiatr pogody przy gruncie (siła z pola `wind`, kierunek jak dryf chmur
+  i roślinność), w zachowaniach `world.weatherWind`; czyta go tylko Strandbeest.
+- Doktor 1.17.1: modele `linkage/strandbeest` (złożenie: każda bryła osobno, `clash` z regułą `clashWith` — czysto) i noga.
+- Opis: `docs/scene/strandbeest.md`.
+
 ## Program 0.176.0 — 2026-12-18 (kopiowanie z poligonu, pozycja 1: zmiany w naszych plikach)
 
 Pozycja 1 planu `docs/guides/poligon.md` — zmiany poligonu Tornado.io w plikach, które pochodzą od nas (narzędzie

@@ -24,6 +24,7 @@ import { addModelStatics } from '../behaviors/land/machines/statics.js';
 import { destructBehavior } from './destruct.js';
 import { mechanicsBehavior } from './mechanics.js';
 import { workshopBehavior } from './workshop.js';
+import { strandbeestBehavior } from './strandbeest.js';
 import { tornadoBehavior } from './tornado.js';
 import { tipperBehavior, dumpsiteBehavior } from './dumpsite.js';
 import { createItemDeform } from '../behaviors/land/deform/item-deform.js';
@@ -454,6 +455,8 @@ export const BEHAVIORS = {
   mechanics: mechanicsBehavior,
   // maszyna z Warsztatu: napęd, obwód, płyn i światło jak w Warsztacie laboratorium mechaniki (js/scene/workshop.js)
   workshop: workshopBehavior,
+  // Strandbeest: marsz z wiatru pogody sceny — bryły sztywne XPBD, sworznie, tarcie stóp (js/scene/strandbeest.js)
+  strandbeest: strandbeestBehavior,
   // trąba gracza z gry Tornado.io: rośnie od zjadania, nosi i rzuca, wiatr kruszy budynki (js/scene/tornado.js)
   tornado: tornadoBehavior,
   // plac budowy z laboratorium materiałów budowlanych: cegły, deski, posadzki, tynk, farba, schnięcie (js/scene/building.js)

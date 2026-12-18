@@ -49,7 +49,9 @@ Wiatr środowiska — `world.windAt(x, y, z, out)` w ▶ Graj (scena bazowa: `st
 (`craft.js`: na część nad wodą), pojazd (`drive.js`: opór względem powietrza, bok trzymają opony do przyczepności),
 samolot (`flight.js`: wiatr jako ruch powietrza) i przedmioty (`items.js`: opór 0,5·ρ·Cd·A·|v|·v, śpiący budzi się, gdy
 wiatr przesunąłby go mimo tarcia). Cyklon (`js/envs/sky/cyclone.js`) dokłada wiatr jednakowy w całej scenie (profil
-Hollanda z porywami, przy ziemi trochę słabszy). Bez wiru i cyklonu — zero (bez zmian w zachowaniu).
+Hollanda z porywami, przy ziemi trochę słabszy). Bez wiru i cyklonu — zero (bez zmian w zachowaniu). Wiatr pogody
+(siła z pola `wind` pogody, kierunek jak dryf chmur) — osobno, `world.weatherWind(out)`: dziś czyta go tylko Strandbeest
+(`js/scene/strandbeest.js`), reszta zachowań bez zmian.
 
 ## Okręt na wodzie (`water/ship.js`)
 

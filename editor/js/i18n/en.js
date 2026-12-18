@@ -24,6 +24,7 @@
   'scenes.tornadoWarsaw': 'Tornado over Warsaw',
   'scenes.engine': 'Engine layout',
   'scenes.workshop': 'Workshop',
+  'scenes.strandbeest': 'Strandbeest',
   'scenes.tiledRoom': 'Tiled room with water',
   'scenes.accelerator': 'Accelerator laboratory',
   'scenes.junkyard': 'Junkyard',
