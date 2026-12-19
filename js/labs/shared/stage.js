@@ -385,8 +385,8 @@ export function createStage(renderer, scene, opts = {}) {
       envT += dt;
       return t;
     },
-    // niebo i woda za kamerą, teren, mapa otoczenia z nieba
-    follow(camera) {
+    // niebo i woda za kamerą, teren, mapa otoczenia z nieba (now — mapa otoczenia od razu po zmianie pogody, bez czekania envEvery)
+    follow(camera, now = false) {
       sky.position.copy(camera.position);
       water.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
       if (land && land.tm.group.visible) land.tm.update(camera);
@@ -402,7 +402,7 @@ export function createStage(renderer, scene, opts = {}) {
         tornado.update(lastDt, camera, { isWater: (x, z) => stage.isWater(x, z, 0.5), groundAt: (x, z) => (land && surfaceKind === 'land' ? sampleHeight(land.T, x, z) : 0), light: WU.uLight.value, fog: scene.fog });
         if (!tornado.state) { tornado.dispose(); tornado = null; }
       }
-      if (envDirty && !space && envT > envEvery) { if (envRT) envRT.dispose(); envRT = skyEnvironment(renderer, skyU); scene.environment = envRT.texture; envDirty = false; envT = 0; }
+      if (envDirty && !space && (now || envT > envEvery)) { if (envRT) envRT.dispose(); envRT = skyEnvironment(renderer, skyU); scene.environment = envRT.texture; envDirty = false; envT = 0; }
     },
     update(dt, camera) { stage.tick(dt); stage.follow(camera); return t; },
   };

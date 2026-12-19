@@ -61,7 +61,8 @@ tylko agaty (laboratorium minerałów, 0.173.0, z poligonu `45180e0`).
    UI gry (`js/gameui/sounds.js`), MusicKit (warstwy „voice” i „whispers”) i zasób sceny „voice” (`js/scene/assets.js`).
    VoiceKit to bełkot postaci z formantów, szept i mowa przeglądarki; SpeechKit to prawdziwa polska mowa.
 3. **Film to nowe laboratorium: studio filmowe** (kamera filmowa jako jego część; player filmów jako narzędzie).
-   Kategoria: nowa „Film” albo istniejąca — do ustalenia przy kopiowaniu.
+   Kategoria: nowa „Film” albo istniejąca — do ustalenia przy kopiowaniu. Ustalone (właściciel, 2026-12-19): nowa
+   kategoria „Film”, kamera i studio jako dwa laboratoria w grupie Film (przełącznik na pasku), player w Narzędziach.
 4. **Cięcie kamienia to nowa scena edytora.** **Geologia to nowa kategoria** (`geology` w `cats` katalogu, barwa
    `--cat-geology` w tokenach) z laboratorium minerałów i laboratorium skał; grupa skały · minerały zostaje, tylko w nowej
    kategorii (zmienia ustalenie z 2026-12-14 „grupa w kategorii Świat” — poprawić wtedy `CLAUDE.md`).
@@ -178,7 +179,7 @@ planu wypowiedzi co skrypt ruchu ust (decyzja 6). Kod własny z opisów fonetyki
 Przed studiem filmowym (studio mówi kwestie przez SpeechKit).
 Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć z historii syntezy mowy…”).
 
-### 9. Kamera filmowa, studio filmowe i player filmów (poligon 0.85 → 0.92)
+### 9. Kamera filmowa, studio filmowe i player filmów (poligon 0.85 → 0.92) — ✅ 2026-12-19, GameLaboratory 0.188.0 (kategoria i grupa Film: kamera · studio; player w Narzędziach — właściciel, 2026-12-19)
 
 - `js/render/film/` (12 plików), `js/labs/film-camera/` (`set.js`, `cast.js` wspólne), `js/labs/film-studio/`
   (`engine.js` wspólny z playerem), `tools/player.html`; opisy z poligonu.
@@ -187,6 +188,13 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
 - Sprawdzenie: „Łowcy burz (cały film)” daje te same klatki co na poligonie (kilka klatek przy tym samym czasie)
   i zapisuje się do MP4.
 - Miejsce: nowe laboratorium „Studio filmowe” (decyzja 3), kamera jako tryb albo okno studia, player w `tools/`.
+- Zrobione: kamera `labs/film-camera.html` i studio `labs/film-studio.html` w grupie Film, player `tools/player.html`;
+  scena laboratorium ze wspólnej sceny bazowej (`lab-stage.js` dostał `prepare(cam)` i `light`), płaski grunt sceny
+  bazowej zamiast `js/world/ground.js`, usta ze skryptu „ruch ust” (`js/scripts/lipsync.js`), zapis `gameLab.filmCamera.…`,
+  `gameLab.filmStudio.…`, `gameLab.player.…`, galeria IndexedDB „gamelab-films”; strony z własnym polskim i angielskim
+  (`js/labs/film-camera/lang.js` — kity filmu bez zmian). Sprawdzone: ten sam film daje te same pozy kamery, auto i trąbę
+  co na poligonie (9 chwil, różnica 0); obraz różni się sceną bazową. Nagranie MP4 (H.264 + Opus) z kamery i ze studia,
+  film trafia do galerii playera.
 
 ### 10. Biologia (laboratorium, kategoria Świat) i genetyka (scena edytora) — GrowKit, poligon 0.93 → 0.106 — ✅ 2026-12-18, GameLaboratory 0.183.0 (pole obiektu `dna`, zachowanie „Wzrost”); laboratorium genetyczne — 0.185.0 (właściciel, 2026-12-19)
 

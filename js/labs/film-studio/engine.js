@@ -6,7 +6,7 @@
 //   poseAt(T) — kamera bez rysowania, soundtrack({ poses, fades, worlds }) / soundtrackFor() → AudioBuffer,
 //   record({ width, height, samples, bitrate, audio, signal, onProgress, onAudio }) → wynik RecordKit z rozmiarem }
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../../core/stage.js';
+import { createLabStage } from '../shared/lab-stage.js';
 import { createSet } from '../film-camera/set.js';
 import { SENSORS, ASPECTS, frameOnSensor, apertureDiameter, exposureTime } from '../../render/film/lens.js';
 import { createShoot } from '../../render/film/shoot.js';
@@ -20,7 +20,7 @@ import { renderSoundtrack } from '../../render/film/sound.js';
 const NEAR = 0.05, FAR = 4000;
 export function createFilmEngine(view, { project, inset = () => 0 }) {
   const P = () => project();
-  const stage = createStage(view, { far: FAR });
+  const stage = createLabStage(view, { far: FAR, near: 0.1, groundY: -0.03 });   // płaski grunt sceny bazowej (trawa MatKit) tuż pod drogą
   const { scene, camera, renderer } = stage;
   renderer.shadowMap.autoUpdate = false;   // mapa cienia raz na wywołanie ShootKit (pierwsza podklatka)
   const set = createSet(stage, { speed: () => P().world.speed, lights: () => P().world.lights, paint: P().world.paint, z0: -300 });

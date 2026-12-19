@@ -92,7 +92,15 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   materiały, nie tylko srebrne: mostki i płyta pozłacane / miedziane, koła mosiężne i złote, stal hartowana na niebiesko
   i czarno (śrubki, sprężynki), rubiny w kamieniach, tarcze i datownik. Najpierw
   znaleźć dobrze opisany mechanizm (wymiary, liczby zębów, schemat — dokumentacja serwisowa dostępna publicznie).
-- [ ] **SpeechKit — co wziąć z historii syntezy mowy bez sieci neuronowych** (właściciel, 2026-12-18; przy pozycji 8 planu
+- [ ] **Analiza Babylon.js — co zoptymalizować i poprawić, żeby było profesjonalnie** (właściciel, 2026-12-19 — na potem):
+  przejrzeć https://github.com/BabylonJS/Babylon.js (budowa silnika, renderowanie, wydajność, inspektor i narzędzia,
+  materiały i potok obrazu, fizyka, ładowanie zasobów, testy, dokumentacja i API) i porównać z GameLaboratory; wynik —
+  lista propozycji do decyzji właściciela (co możemy u siebie zoptymalizować, poprawić albo czym się zainspirować),
+  bez wprowadzania zmian przed decyzją.
+- [ ] **Ruch ust w oknie dialogowym UI gry** (właściciel, 2026-12-19 — na potem): postać w scenie mówi ustami — okno
+  dialogowe (`js/gameui/`, głosy VoiceKit) podaje plan wypowiedzi (`say().plan`) skryptowi „ruch ust”
+  (`js/scripts/lipsync.js`) przypiętemu do twarzy LifeKit tej postaci.
+- [ ] **SpeechKit — co wziąć z historii syntezy mowy bez sieci neuronowych** (właściciel, 2026-12-18; 2026-12-19 — na potem; przy pozycji 8 planu
   `docs/guides/poligon.md`, po skopiowaniu SpeechKit). Nagrania, modele uczone na nagraniach i sieci (WaveNet, Tacotron)
   odpadają — zostają reguły:
   1. Liczby, daty, godziny i waluty z odmianą: „2 zł” → dwa złote, „5 zł” → pięć złotych, „1 zł” → jeden złoty; daty

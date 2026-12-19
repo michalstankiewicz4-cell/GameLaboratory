@@ -1,9 +1,18 @@
 # Kamera filmowa (`labs/film-camera.html`)
 
-Pierwszy krok studia filmowego (plan właściciela, 2026-12-14: film „Łowcy burz” na silniku). Kamera jak na planie:
-obiektyw i migawka z prawdziwej optyki, klatka z podklatek, ujęcia z typowych urządzeń filmowych. Scena: wiejska
-droga (StreetKit, przekrój „Droga wiejska”), drzewa (PlantKit), FSO Polonez 1500 (RoadKit z GameLaboratory, kopia)
-jadący równo prawym pasem, trąba (`js/envs/sky/tornado.js`) na polach ok. 900 m od drogi, niebo SkyKit.
+Pierwszy krok studia filmowego (plan właściciela Tornado.io, 2026-12-14: film „Łowcy burz” na silniku; tutaj
+z poligonu Tornado.io — pozycja 9 planu `docs/guides/poligon.md`, 2026-12-19). Kamera jak na planie: obiektyw i migawka
+z prawdziwej optyki, klatka z podklatek, ujęcia z typowych urządzeń filmowych. Scena: wiejska droga (StreetKit,
+przekrój „Droga wiejska”), drzewa (PlantKit), FSO Polonez 1500 (RoadKit) jadący równo prawym pasem, trąba
+(`js/envs/sky/tornado.js`) na polach ok. 900 m od drogi, niebo SkyKit, płaski grunt sceny bazowej (trawa MatKit,
+`js/labs/shared/lab-stage.js`, `groundY` −0,03 m — tuż pod drogą, żeby nie migotały).
+
+Grupa **Film** (kategoria Film, właściciel 2026-12-19): kamera · studio (`labs/film-studio.html`), przełącznik na
+pasku; player filmów w Narzędziach (`tools/player.html`, `docs/tools/player.md`).
+
+Język: strona z własnym polskim (`<html data-own-pl>`), angielski z atrybutów `data-en` i `T(pl, en)`; nazwy z kitów
+filmu (pisane po polsku, jak na poligonie — kity zostają takie same, żeby kopie dało się łączyć) tłumaczy słownik
+`js/labs/film-camera/lang.js` (`tk`, komunikaty kitów — `kitMsg`, pogoda — `weatherName`).
 
 ## Pliki
 
@@ -15,7 +24,10 @@ jadący równo prawym pasem, trąba (`js/envs/sky/tornado.js`) na polach ok. 900
 | `js/render/film/sound.js` | SoundtrackKit: ścieżka dźwiękowa offline z dźwięków SfxKit w świecie |
 | `js/render/film/rigs.js` | RigKit: ujęcia jako funkcje czasu — statyw, wózek, kran, dron, z ręki, z auta obok, na masce, oczy kierowcy |
 | `js/labs/film-camera/film-camera.js` | laboratorium: scena, okna, pętla, `FilmCameraApi` |
-| `js/models/road/` | Polonez i wspólne części RoadKit (kopie z GameLaboratory: `cars/polonez.js`, `chassis.js`, `geom.js`, `lights.js`, `materials.js`), do tego `js/models/shared/sound-events.js`, `js/render/dispose.js` |
+| `js/labs/film-camera/set.js`, `cast.js` | plan zdjęciowy i obsada — wspólne ze studiem filmowym |
+| `js/labs/film-camera/lang.js` | język stron filmu: `T`, `tk` (nazwy z kitów po angielsku), `kitMsg`, `weatherName` |
+| `js/models/road/` | Polonez i wspólne części RoadKit |
+| `js/labs/shared/lab-stage.js` | scena bazowa z własnym rendererem; `prepare(cam)` — niebo, mapa otoczenia i słońce przed własnym rysowaniem kamery (bez kroku czasu), `light` — światło z ostatniego `setSky` |
 
 ## Obiektyw
 
@@ -76,7 +88,7 @@ chwili (`pose(t, ctx, P) → { position, quaternion }`, parametry w `RIGS[id].pa
 - `set({ rig, sensor, aspect, focal, stop, af, focus, fps, angle, samples, res, refine, guides, speed, paint, lights, tornado, weather, sunEl, sunAz })` — odrzucone pola w `rejected`;
 - `rig(id, params)` — ujęcie i jego parametry (tylko znane, w zakresie); zły id — błąd z listą ujęć;
 - `orbit(yaw, pitch, dist)` — kamera wolna; `seek(t)` — czas w sekundach; `play(on)`, `pause(on)` — pętla;
-- `frame(add)` — jedna klatka bez pętli; `refine(n)` — doszlifowanie do n podklatek; `state()`, `dof()`;
+- `frame(add)` — jedna klatka bez pętli; `refine(n)` — doszlifowanie do n podklatek (najwyżej 256, w jednym wywołaniu najwyżej 64 nowe — po więcej wołać znowu; zły argument — błąd z opisem); `state()`, `dof()`;
 - `record()` — nagranie z ustawień (`recFrom`, `recLen`, `recW`, `recRate`, `recSamples`, `recAudio` przez `set`) →
   `{ size, video, audio, frames, width, height, url, name }` albo `{ error }`; `stopRecording()`.
 

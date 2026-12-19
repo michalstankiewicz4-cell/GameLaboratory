@@ -13,7 +13,8 @@
    group + tab / tabPl (labs that belong together — one background, one glow in the menu, a switch on the bar:
    "vehicles": space · water · land, "space": bodies · systems · scale, "terrain": land · caves · surface, "sound": music · effects · speech,
    "effects": space · land, "life": life · creature editor · human, "sdf": morgue · walkers · zombie generator,
-   "geology": rocks · minerals, "chemistry": lab · play mode · models, "biology": biology · genetics),
+   "geology": rocks · minerals, "chemistry": lab · play mode · models, "biology": biology · genetics,
+   "film": camera · studio),
    cat (the category: a coloured dot in the menu and on the tile; "cats" — their names, in order; colours:
    ui/style/tokens.css --cat-<id>). The labs are listed in category order (the menu and the start page follow it).
    "scenes" — the scene editor's ready scenes (editor/js/scenes/scenes.js, the same ids): the menu bar's SCENES and the
@@ -65,6 +66,10 @@ window.GameLabCatalog =
     "ui": {
       "name": "UI and sound",
       "namePl": "UI i dźwięk"
+    },
+    "film": {
+      "name": "Film",
+      "namePl": "Film"
     },
     "ai": {
       "name": "AI: language and images",
@@ -1077,6 +1082,44 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/film-camera.html",
+      "group": "film",
+      "tab": "Camera",
+      "tabPl": "Kamera",
+      "cat": "film",
+      "name": "Film camera lab",
+      "namePl": "Laboratorium kamery filmowej",
+      "doc": "docs/labs/film-camera.md",
+      "desc": "A camera as on a film set: sensor, focal length in mm, aperture and focus from real optics, a shutter with angle and frame rate; motion blur and depth of field from sub-frames; shots from a tripod, dolly, crane, drone, handheld, a tracking car, the bonnet and the driver's eyes; recording to MP4.",
+      "descPl": "Kamera jak na planie: sensor, ogniskowa w mm, przysłona i ostrość z prawdziwej optyki, migawka z kątem i liczbą klatek; rozmycie ruchu i głębia ostrości z podklatek; ujęcia ze statywu, wózka, kranu, drona, z ręki, z auta obok, z maski i z oczu kierowcy; nagrywanie do MP4.",
+      "kind": "lab",
+      "kit": "LensKit, ShootKit, RigKit",
+      "phrases": ["film", "kamera", "obiektyw", "nagranie", "mp4"],
+      "saved": ["gameLab.filmCamera."],
+      "art": {
+        "img": "assets/labs/film-camera.jpg"
+      }
+    },
+    {
+      "file": "labs/film-studio.html",
+      "group": "film",
+      "tab": "Studio",
+      "tabPl": "Studio",
+      "cat": "film",
+      "name": "Film studio",
+      "namePl": "Studio filmowe",
+      "doc": "docs/labs/film-studio.md",
+      "desc": "Editing a film from film-camera shots on a timeline: transitions, colour grading, titles, keyframes, the cast in the car with dialogue and lip sync, sound tracks; a screenplay in JSON for AI, self-framing, a storyboard and a film doctor; the whole film to MP4.",
+      "descPl": "Montaż filmu z ujęć kamery filmowej na osi czasu: przejścia, korekcja barwna, napisy, klatki kluczowe, obsada w aucie z dialogiem i ruchem ust, ścieżki dźwięku; scenariusz w JSON dla AI, samokadrowanie, storyboard i lekarz filmu; cały film do MP4.",
+      "kind": "lab",
+      "kit": "EditKit, CompositeKit, ScriptKit",
+      "phrases": ["film", "montaż", "napisy", "dialog", "nagranie", "mp4"],
+      "saved": ["gameLab.filmStudio."],
+      "art": {
+        "img": "assets/labs/film-studio.jpg"
+      }
+    },
+    {
       "file": "labs/lang.html",
       "cat": "ai",
       "name": "Language lab",
@@ -1208,6 +1251,22 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "tools/player.html",
+      "cat": "tools",
+      "name": "Film player",
+      "namePl": "Player filmów",
+      "doc": "docs/tools/player.md",
+      "desc": "Plays MP4 recordings from the film studio (they land in the gallery by themselves) and files from disk, and studio projects live in 3D with the same engine as the studio, sound computed before the start; controls like a video site.",
+      "descPl": "Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D, tym samym silnikiem co studio, z dźwiękiem policzonym przed startem; sterowanie jak w serwisie z filmami.",
+      "kind": "tool",
+      "kit": "FilmLibrary",
+      "phrases": ["narzędzie", "film", "odtwarzacz", "mp4"],
+      "saved": ["gameLab.player."],
+      "art": {
+        "img": "assets/labs/player.jpg"
+      }
+    },
+    {
       "file": "labs/transform.html",
       "cat": "tools",
       "name": "Transformer",
@@ -1264,6 +1323,14 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "film": "film",
+    "montaż": "editing",
+    "nagranie": "recording",
+    "obiektyw": "lens",
+    "mp4": "MP4",
+    "napisy": "titles",
+    "dialog": "dialogue",
+    "odtwarzacz": "player",
     "usta": "mouth",
     "genetyka": "genetics",
     "dna": "DNA",

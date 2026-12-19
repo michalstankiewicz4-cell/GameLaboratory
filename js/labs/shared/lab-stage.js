@@ -2,7 +2,10 @@
 // z cieniami w wolnym środku (window.LabView), potok kamery LookPipeline i wspólna scena bazowa (js/labs/shared/stage.js:
 // niebo SkyKit, światło z pogodą, mgła, płaski grunt).
 // createLabStage(viewEl, { far, near, surface, groundY }) → { renderer, scene, camera, look, base, sun, sky (kopuła nieba),
-//   setSky({ weather, sunEl, sunAz }), follow(target, radius) — cień wokół punktu, render(dt), resize(), size() }
+//   setSky({ weather, sunEl, sunAz }) → światło (light), follow(target, radius) — cień wokół punktu, render(dt),
+//   prepare(cam) — niebo, mapa otoczenia i słońce na ekranie przed własnym rysowaniem (kamera filmowa rysuje sama,
+//   z podklatek — js/render/film/shoot.js — i woła tylko to; bez kroku czasu: chmury stoją, obraz zależy tylko od chwili),
+//   resize(), size() }
 // surface: 'land' (płaski grunt na wysokości groundY) albo 'none' (bez gruntu i wody — wnętrze z własną podłogą).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from './stage.js';
@@ -21,13 +24,18 @@ export function createLabStage(viewEl, { far = 6000, near = 0.05, surface = 'lan
   const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
   const base = createStage(renderer, scene, { skyRadius: Math.min(6000, far * 0.6) });
   base.setSurface(surface, groundY);   // cienie: kaskady sceny bazowej (js/render/shadows.js)
-  let last = performance.now();
+  let last = performance.now(), light = null;
   const resize = () => fitTo(renderer, camera, look);
   addEventListener('resize', resize); resize();
   return {
     renderer, scene, camera, look, base, sun: base.sun, sky: base.sky,
+    hemi: base.hemi,
     get sunDir() { return base.sunDir; },
-    setSky: ({ weather, sunEl, sunAz }) => base.setLight({ weather, sunEl, sunAz }),
+    get light() { return light; },
+    // słońce na ekranie (blask potoku kamery) tak widoczne, jak przez chmury pogody — jak w scenie edytora i laboratoriach
+    // ze wspólną sceną bazową (stage.sunSeen); wcześniej pełne także przy całkowitym zachmurzeniu
+    setSky({ weather, sunEl, sunAz }) { light = base.setLight({ weather, sunEl, sunAz }); look.sunVisible = base.sunSeen; return light; },
+    prepare(cam = camera) { base.follow(cam, true); look.sun(cam, base.sunDir); },
     follow: (target, r = 40) => base.fitShadow(target, r),
     // render(dt) — krok nieba (chmury) i obraz; bez dt — czas od poprzedniej klatki
     render(dt) {

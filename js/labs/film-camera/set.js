@@ -11,12 +11,11 @@
 // Kierowca: droga z całki prędkości, położenie i kierunek ze ścieżki (PathKit), skręt kół z krzywizny (Ackermann
 // w RoadKit: kąt = atan(rozstaw osi · krzywizna)), światła stopu przy hamowaniu i cofania przy jeździe wstecz (RoadKit).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { groundDisc } from '../../world/ground.js';
 import { buildStreet, PROFILES } from '../../models/streets/streetkit.js';
 import { growPlant, plantMaterials, windUniforms } from '../../models/plants/plantkit.js';
 import { build as buildPolonez, info as POLONEZ } from '../../models/road/cars/polonez.js';
 import { createTornado } from '../../envs/sky/tornado.js';
-import { WEATHER } from '../../core/stage.js';
+import { WEATHER } from '../shared/lab-stage.js';
 import { makePath } from '../../render/film/path.js';
 import { sample, integral } from '../../render/film/anim.js';
 import { createCast, ENTER_DUR, ACTOR_DEFAULT } from './cast.js';
@@ -40,8 +39,8 @@ export function engineAt(speed) {
 export function createSet(stage, { speed = () => 60, lights = () => true, paint = 0, z0 = -70 } = {}) {
   const Z0 = z0;
   const { scene } = stage;
-  // grunt minimalnie pod drogą (obie na y = 0 migotały — droga przegrywała z gruntem w głębi)
-  { const gd = groundDisc(1200, 3); gd.position.y = -0.03; scene.add(gd); }
+  // grunt: płaski grunt sceny bazowej (js/labs/shared/lab-stage.js, groundY −0,03 — minimalnie pod drogą: obie na y = 0
+  // migotały, droga przegrywała z gruntem w głębi)
   const LANE = -PROFILES.village.laneW / 2;   // prawy pas przy jeździe w +Z (+X to lewa strona auta)
   scene.add(buildStreet([[0, -900], [0, 900]], PROFILES.village).group);
   // drzewa przy drodze: kilka odmian (brzoza, dąb, sosna), każda jako instancje — wiatr z czasu klatki

@@ -102,6 +102,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Narzędzia | Tabela opcji grafiki (katalog, JSON dla UI gry) | `tools/graphics-options.html`, `js/tools/graphics-options.js` | [tools/graphics-options.md](tools/graphics-options.md) |
 | UI i dźwięk | drzewka ulepszeń i badań (format `gamelab-tree`, widok promienisty i płytka drukowana, poziomy, próba, sprawdzanie, okno w UI gry) | `labs/trees.html`, `js/gameui/tree/` | [labs/trees.md](labs/trees.md) |
 | | Dźwięk *(grupa dźwięku)*: muzyka · efekty i otoczenie · mowa | `labs/sound.html`, `labs/sound-effects.html`, `labs/sound-speech.html`, `js/audio/` | [labs/sound.md](labs/sound.md), [labs/sound-effects.md](labs/sound-effects.md), [labs/sound-speech.md](labs/sound-speech.md), [audio/README.md](audio/README.md) (mikser) |
+| Film | Film *(grupa filmu)*: kamera filmowa (obiektyw, migawka, ujęcia, MP4) · studio filmowe (montaż, napisy, dialog, scenariusz dla AI) | `labs/film-camera.html`, `labs/film-studio.html`, `js/render/film/`, `js/labs/film-camera/`, `js/labs/film-studio/` | [labs/film-camera.md](labs/film-camera.md), [labs/film-studio.md](labs/film-studio.md) |
 | AI | Laboratorium języka, laboratorium obrazów | `labs/lang.html`, `labs/img.html` | [labs/walkers/README.md](labs/walkers/README.md) (wspólny dokument z SDF Walkers) |
 
 ## Narzędzia
@@ -112,6 +113,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Transformator (poziomy szczegółów, strefy trafień) | `labs/transform.html` | [labs/transform.md](labs/transform.md) |
 | Wiki (modele, materiały, powierzchnie, filtry, pogoda, woda, biomy, efekty, zachowania, dźwięki, kity, technologie — ze zrzutami) | `wiki/index.html`, `tools/wiki/` | [tools/wiki.md](tools/wiki.md) |
 | Kopiowanie z poligonu: raport (nowe, zmienione tylko tam, po obu stronach), kopia, łączenie trzystronne, bazy | `tools/poligon.mjs`, `tools/poligon/` | [tools/poligon.md](tools/poligon.md) |
+| Player filmów (MP4 i projekty studia na żywo, galeria) | `tools/player.html` | [tools/player.md](tools/player.md) |
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
 | Kontrola kitów | `tools/kitcheck.html` | sprawdza modele kitów Space z wzorcem `tools/kitcheck.golden.json`, potem otwiera każde laboratorium z katalogu (`ui/data/catalog.js`; `?labs=a.html,b.html` — tylko te) i zbiera błędy; bez laboratoriów do otwarcia — FAIL |
 | Budynki z OpenStreetMap (laboratorium miasta) | `tools/city-osm.mjs`, `.github/workflows/city-osm.yml` | [models/city.md](models/city.md), „Budynki z mapy” |

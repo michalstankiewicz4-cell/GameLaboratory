@@ -1,125 +1,135 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-own-pl>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Studio filmowe — montaż, przejścia, napisy, MP4 | Tornado.io</title>
-<meta name="description" content="Tornado.io: studio filmowe — oś czasu z ujęciami kamery filmowej (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), przejścia (cięcie, przenikanie, z czerni, do czerni), korekcja barwna ujęcia, napisy, ścieżki dźwięku i zapis całego filmu do MP4.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Film studio — editing, transitions, titles, dialogue, MP4 | GameLaboratory">Studio filmowe — montaż, przejścia, napisy, dialog, MP4 | GameLaboratory</title>
+<meta name="description" content="GameLaboratory film studio: a timeline of film-camera shots (tripod, dolly, crane, drone, handheld, tracking car, bonnet, driver's eyes), transitions (cut, dissolve, fade in and out), colour grading, titles, keyframes, a cast with dialogue and lip sync, sound tracks, a screenplay in JSON for AI, a storyboard, a film doctor and the whole film to MP4.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/film-studio.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Film studio — editing a film from shots">
+<meta property="og:description" content="A timeline of film-camera shots with transitions, colour grading, titles, dialogue and lip sync; a screenplay for AI; the whole film to MP4.">
+<meta property="og:url" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/film-studio.html">
+<meta property="og:image" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="stylesheet" href="../ui/style/sea.css">
 <link rel="stylesheet" href="../ui/ui.css">
 <link rel="stylesheet" href="../ui/pages/film-camera.css">
 <link rel="stylesheet" href="../ui/pages/film-studio.css">
 </head>
-<!-- Studio filmowe (js/labs/film-studio/): EditKit, CompositeKit, ShootKit, RecordKit, SoundtrackKit (js/render/film/), plan zdjęciowy js/labs/film-camera/set.js. -->
+<!-- Studio filmowe (js/labs/film-studio/): EditKit, CompositeKit, ShootKit, RecordKit, SoundtrackKit, ScriptKit, AnimKit, PathKit
+     (js/render/film/), silnik filmu engine.js (wspólny z playerem tools/player.html), plan zdjęciowy js/labs/film-camera/set.js.
+     Grupa „Film”: kamera (labs/film-camera.html) · studio. Z poligonu Tornado.io (pozycja 9 planu docs/guides/poligon.md). -->
 <body class="lab viewFits">
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-en="Loading the lab…">Ładowanie laboratorium…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
 <script src="../ui/shell/log.js"></script>
 <script src="../ui/data/versions.js"></script>
 <script src="../ui/data/catalog.js"></script>
 <script src="../ui/shell/menubar.js"></script>
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
-<div id="board" hidden><div class="boardHead"><b>Storyboard</b><span class="sp"></span><button type="button" id="boardPng">Pobierz PNG</button><button type="button" id="boardClose">Zamknij</button></div><div id="boardGrid"></div></div>
+<div id="board" hidden><div class="boardHead"><b>Storyboard</b><span class="sp"></span><button type="button" id="boardPng" data-en="Download PNG">Pobierz PNG</button><button type="button" id="boardClose" data-en="Close">Zamknij</button></div><div id="boardGrid"></div></div>
 <div id="timeline">
-  <div class="tlLabels"><span>Czas</span><span>Obraz</span><span>Klucze</span><span>Dialog</span><span>Napisy</span></div>
-  <div id="tlTracks"><div id="tlRuler" title="Kliknij albo przeciągnij — przewijanie"></div><div id="tlShots"></div><div id="tlKeys"></div><div id="tlLines"></div><div id="tlTitles"></div><i id="tlHead"></i></div>
+  <div class="tlLabels"><span data-en="Time">Czas</span><span data-en="Picture">Obraz</span><span data-en="Keys">Klucze</span><span data-en="Dialogue">Dialog</span><span data-en="Titles">Napisy</span></div>
+  <div id="tlTracks"><div id="tlRuler" title="Kliknij albo przeciągnij — przewijanie" data-title-en="Click or drag — scrub"></div><div id="tlShots"></div><div id="tlKeys"></div><div id="tlLines"></div><div id="tlTitles"></div><i id="tlHead"></i></div>
 </div>
 <div class="bar">
-  <button type="button" id="home" title="Na początek (Home)">⏮</button>
-  <button type="button" id="play" title="Spacja; ← → — klatka">Graj</button>
+  <div class="envSwitch groupSwitch" data-group="film"></div>
+  <button type="button" id="home" title="Na początek (Home)" data-title-en="To the start (Home)">⏮</button>
+  <button type="button" id="play" title="Spacja; ← → — klatka" data-title-en="Space; ← → — a frame" data-en="Play">Graj</button>
   <b class="tc" id="tc">00:00:00</b>
-  <button type="button" id="addShot" title="Powiel zaznaczone ujęcie za nim">+ Ujęcie</button>
-  <button type="button" id="delShot" title="Usuń zaznaczone ujęcie">Usuń</button>
-  <button type="button" id="left" title="Przesuń ujęcie wcześniej">◀</button>
-  <button type="button" id="right" title="Przesuń ujęcie później">▶</button>
-  <button type="button" id="boardBtn" title="Klatka ze środka każdego ujęcia i jego opis">Storyboard</button>
-  <button type="button" id="recBar" title="Cały film do MP4 (ustawienia: okno Nagranie)">● Nagraj MP4</button>
+  <button type="button" id="addShot" title="Powiel zaznaczone ujęcie za nim" data-title-en="Duplicate the selected shot after it" data-en="+ Shot">+ Ujęcie</button>
+  <button type="button" id="delShot" title="Usuń zaznaczone ujęcie" data-title-en="Remove the selected shot" data-en="Remove">Usuń</button>
+  <button type="button" id="left" title="Przesuń ujęcie wcześniej" data-title-en="Move the shot earlier">◀</button>
+  <button type="button" id="right" title="Przesuń ujęcie później" data-title-en="Move the shot later">▶</button>
+  <button type="button" id="boardBtn" title="Klatka ze środka każdego ujęcia i jego opis" data-title-en="A frame from the middle of every shot and its description">Storyboard</button>
+  <button type="button" id="recBar" title="Cały film do MP4 (ustawienia: okno Nagranie)" data-title-en="The whole film to MP4 (settings: the Recording window)" data-en="● Record MP4">● Nagraj MP4</button>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
 </div>
+<div class="foot"><span id="fps" data-auto></span><span class="sp"></span><span>GameLaboratory</span></div>
+<script src="../ui/shell/bars.js"></script>
 <aside class="panel" data-std="info">
-  <h2 class="stdName">Studio filmowe</h2>
-  <p class="stdText">Montaż filmu z ujęć kamery filmowej: na osi czasu ujęcia po kolei, każde z własnym urządzeniem (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), obiektywem i korekcją barwną; przejścia — cięcie, przenikanie, z czerni i do czerni; napisy; ścieżki dźwięku; klatki kluczowe parametrów ujęcia i akcji, kierowca Poloneza na trasie, kamera po ścieżce; obsada (kierowca i pasażer z rękami na kierownicy i udach), wsiadanie i dialog z ruchem ust. Dla AI: scenariusz w JSON słowami filmowymi, samokadrowanie, storyboard, lekarz filmu, dziennik poleceń. Akcja domyślnie ciągła — każde ujęcie zaczyna się tam, gdzie skończyło poprzednie. Cały film zapisuje się do MP4.</p>
+  <h2 class="stdName" data-en="Film studio">Studio filmowe</h2>
+  <p class="stdText" data-en="Editing a film from film-camera shots: on the timeline the shots in order, each with its own rig (tripod, dolly, crane, drone, handheld, tracking car, bonnet, driver's eyes), lens and colour grading; transitions — cut, dissolve, fade in and out; titles; sound tracks; keyframes of shot parameters and of the action, the Polonez driver on a route, a camera along a path; the cast (a driver and a passenger with hands on the wheel and on the thighs), getting in and dialogue with lip sync. For AI: a screenplay in JSON in film words, self-framing, a storyboard, a film doctor, a command journal. The action is continuous by default — every shot starts where the previous one ended. The whole film is saved to MP4.">Montaż filmu z ujęć kamery filmowej: na osi czasu ujęcia po kolei, każde z własnym urządzeniem (statyw, wózek, kran, dron, z ręki, z auta obok, maska, oczy kierowcy), obiektywem i korekcją barwną; przejścia — cięcie, przenikanie, z czerni i do czerni; napisy; ścieżki dźwięku; klatki kluczowe parametrów ujęcia i akcji, kierowca Poloneza na trasie, kamera po ścieżce; obsada (kierowca i pasażer z rękami na kierownicy i udach), wsiadanie i dialog z ruchem ust. Dla AI: scenariusz w JSON słowami filmowymi, samokadrowanie, storyboard, lekarz filmu, dziennik poleceń. Akcja domyślnie ciągła — każde ujęcie zaczyna się tam, gdzie skończyło poprzednie. Cały film zapisuje się do MP4.</p>
+  <p class="note" data-en="For AI: FilmStudioApi { project, load, seek, play, pause, frame, select, layout, set, key, worldKey, ease, script, doctor, autoframe, storyboard, journal, record, stopRecording }.">Dla AI: FilmStudioApi { project, load, seek, play, pause, frame, select, layout, set, key, worldKey, ease, script, doctor, autoframe, storyboard, journal, record, stopRecording }.</p>
 </aside>
 <aside class="panel" data-window="shot" data-title="Shot" data-title-pl="Ujęcie" data-side="left"><div id="shotBox"></div></aside>
 <aside class="panel" data-window="titles" data-title="Titles" data-title-pl="Napisy" data-side="left"><div id="titleBox"></div>
-  <p class="note">Napis na osi czasu: przeciągnij — przesunięcie, kliknij — wybór. Tytuł na środku, napis dialogowy na dole, podpis miejsca w rogu, napisy końcowe małe na środku; każdy wchodzi i schodzi w 0,35 s.</p>
+  <p class="note" data-en="A title on the timeline: drag — move, click — select. A title in the centre, a subtitle at the bottom, a place caption in the corner, small credits in the centre; each comes in and goes out in 0.35 s.">Napis na osi czasu: przeciągnij — przesunięcie, kliknij — wybór. Tytuł na środku, napis dialogowy na dole, podpis miejsca w rogu, napisy końcowe małe na środku; każdy wchodzi i schodzi w 0,35 s.</p>
 </aside>
 <aside class="panel" data-window="film" data-title="Film" data-title-pl="Film" data-side="right">
-  <div class="row"><span>Tytuł</span><input type="text" id="pTitle" maxlength="120"><output></output></div>
-  <div class="row"><span>Długość</span><b id="pLen">—</b><output></output></div>
-  <div class="row"><span>Klatki</span><select id="pFps"></select><output></output></div>
-  <div class="row"><span>Kadr</span><select id="pAspect"></select><output></output></div>
+  <div class="row"><span data-en="Title">Tytuł</span><input type="text" id="pTitle" maxlength="120"><output></output></div>
+  <div class="row"><span data-en="Length">Długość</span><b id="pLen">—</b><output></output></div>
+  <div class="row"><span data-en="Frame rate">Klatki</span><select id="pFps"></select><output></output></div>
+  <div class="row"><span data-en="Frame">Kadr</span><select id="pAspect"></select><output></output></div>
   <div class="row"><span>Sensor</span><select id="pSensor"></select><output></output></div>
-  <div class="row"><span>Kąt migawki</span><input type="range" id="pAngle" min="0" max="360" step="5"><output id="pAngleV"></output></div>
-  <h3>Projekt</h3>
-  <div class="btns"><button type="button" id="pSave">Pobierz JSON</button><button type="button" id="pLoad">Wczytaj JSON</button></div>
-  <div class="row"><span>Przykład</span><select id="pSample"></select><output></output></div>
-  <div class="btns"><button type="button" id="pSampleGo">Wczytaj przykład</button></div>
+  <div class="row"><span data-en="Shutter angle">Kąt migawki</span><input type="range" id="pAngle" min="0" max="360" step="5"><output id="pAngleV"></output></div>
+  <h3 data-en="Project">Projekt</h3>
+  <div class="btns"><button type="button" id="pSave" data-en="Download JSON">Pobierz JSON</button><button type="button" id="pLoad" data-en="Load JSON">Wczytaj JSON</button></div>
+  <div class="row"><span data-en="Example">Przykład</span><select id="pSample"></select><output></output></div>
+  <div class="btns"><button type="button" id="pSampleGo" data-en="Load the example">Wczytaj przykład</button></div>
   <input type="file" id="pFile" accept=".json,application/json" hidden>
-  <p class="note" id="pMsg">Projekt zapisuje się w przeglądarce sam; plik JSON — żeby go przenieść albo zachować.</p>
+  <p class="note" id="pMsg" data-en="The project saves itself in the browser; a JSON file — to move it or keep it.">Projekt zapisuje się w przeglądarce sam; plik JSON — żeby go przenieść albo zachować.</p>
 </aside>
 <aside class="panel" data-window="action" data-title="Action" data-title-pl="Akcja" data-side="right"><div id="actionBox"></div></aside>
 <aside class="panel" data-window="keys" data-title="Keyframes" data-title-pl="Klucze" data-side="left"><div id="keysBox"></div>
-  <p class="note">Krzywe: łagodnie — każdy klucz to przystanek; płynnie — ruch przez klucze bez zatrzymań (Catmull–Rom); liniowo; skokowo. Klucz na osi czasu: kliknij — przewinięcie, przeciągnij — inna chwila.</p>
+  <p class="note" data-en="Curves: smooth — every key is a stop; flowing — motion through the keys without stopping (Catmull–Rom); linear; stepped. A key on the timeline: click — scrub to it, drag — another moment.">Krzywe: łagodnie — każdy klucz to przystanek; płynnie — ruch przez klucze bez zatrzymań (Catmull–Rom); liniowo; skokowo. Klucz na osi czasu: kliknij — przewinięcie, przeciągnij — inna chwila.</p>
 </aside>
 <aside class="panel" data-window="cast" data-title="Cast" data-title-pl="Obsada" data-side="right"><div id="castBox"></div></aside>
 <aside class="panel" data-window="lines" data-title="Dialogue" data-title-pl="Dialog" data-side="left"><div id="linesBox"></div>
-  <p class="note">Kwestie w czasie akcji — jak na planie: każda kamera, która filmuje tę chwilę, widzi tę samą kwestię. Głos z formantów (VoiceKit), usta z planu wypowiedzi (każda samogłoska ma swój kształt ust, p, b i m je zamykają). Napis pojawia się tam, gdzie kwestia pierwszy raz jest w kadrze; w nagraniu głos z miejsca głowy mówiącego.</p>
+  <p class="note" data-en="Lines in action time — as on a set: every camera that films this moment sees the same line. A voice from formants (VoiceKit), the mouth from the speech plan (every vowel has its mouth shape, p, b and m close it). A subtitle appears where the line is first in the frame; in the recording the voice comes from the speaker's head.">Kwestie w czasie akcji — jak na planie: każda kamera, która filmuje tę chwilę, widzi tę samą kwestię. Głos z formantów (VoiceKit), usta z planu wypowiedzi (każda samogłoska ma swój kształt ust, p, b i m je zamykają). Napis pojawia się tam, gdzie kwestia pierwszy raz jest w kadrze; w nagraniu głos z miejsca głowy mówiącego.</p>
 </aside>
 <aside class="panel" data-window="script" data-title="Screenplay" data-title-pl="Scenariusz" data-side="left">
-  <textarea id="scriptText" rows="14" spellcheck="false" aria-label="Scenariusz (JSON)"></textarea>
-  <div class="btns"><button type="button" id="scriptBuild">Zbuduj film</button><button type="button" id="scriptSample">Przykład</button></div>
+  <textarea id="scriptText" rows="14" spellcheck="false" aria-label="Scenariusz (JSON)" data-aria-en="Screenplay (JSON)" translate="no"></textarea>
+  <div class="btns"><button type="button" id="scriptBuild" data-en="Build the film">Zbuduj film</button><button type="button" id="scriptSample" data-en="Example">Przykład</button></div>
   <ul class="notes" id="scriptNotes"></ul>
-  <p class="note">Scenariusz w JSON słowami z planu: <b>shot</b> — plan (ECU, CU, MCU, MS, MLS, WS, EWS), <b>on</b> — car, driver, passenger, tornado, <b>from</b> — tripod, dolly, crane, drone, handheld, tracking, hood, pov, path, <b>side</b> — left, right, front, behind, <b>angle</b> — eye, low, high, bird, <b>move</b> — static, push-in, pull-out, zoom-in, zoom-out, orbit, <b>lens</b> — mm albo wide, normal, tele (bez — samokadrowanie), <b>focus</b> — „3&gt;12”, <b>grade</b> — warm, cold, bleach, night, dramatic, <b>in</b> / <b>out</b> — cut, dissolve, fade, <b>say</b> — kwestie, <b>title</b>, <b>caption</b>, <b>credits</b>. Zbudowanie zastępuje bieżący projekt (wcześniej: Pobierz JSON w oknie Film).</p>
+  <p class="note" data-en="A screenplay in JSON in set words: shot — the size (ECU, CU, MCU, MS, MLS, WS, EWS), on — car, driver, passenger, tornado, from — tripod, dolly, crane, drone, handheld, tracking, hood, pov, path, side — left, right, front, behind, angle — eye, low, high, bird, move — static, push-in, pull-out, zoom-in, zoom-out, orbit, lens — mm or wide, normal, tele (none — self-framing), focus — “3>12”, grade — warm, cold, bleach, night, dramatic, in / out — cut, dissolve, fade, say — lines, title, caption, credits. Building replaces the current project (before that: Download JSON in the Film window).">Scenariusz w JSON słowami z planu: shot — plan (ECU, CU, MCU, MS, MLS, WS, EWS), on — car, driver, passenger, tornado, from — tripod, dolly, crane, drone, handheld, tracking, hood, pov, path, side — left, right, front, behind, angle — eye, low, high, bird, move — static, push-in, pull-out, zoom-in, zoom-out, orbit, lens — mm albo wide, normal, tele (bez — samokadrowanie), focus — „3&gt;12”, grade — warm, cold, bleach, night, dramatic, in / out — cut, dissolve, fade, say — kwestie, title, caption, credits. Zbudowanie zastępuje bieżący projekt (wcześniej: Pobierz JSON w oknie Film).</p>
 </aside>
 <aside class="panel" data-window="doctor" data-title="Film doctor" data-title-pl="Lekarz filmu" data-side="right">
-  <div class="btns"><button type="button" id="docRun">Zbadaj film</button><span class="dimtxt" id="docSum"></span></div>
+  <div class="btns"><button type="button" id="docRun" data-en="Examine the film">Zbadaj film</button><span class="dimtxt" id="docSum"></span></div>
   <div class="docList" id="docList"></div>
-  <p class="note">Kamera pod ziemią albo w aucie, temat poza kadrem, ostrość ręczna obok tematu, za krótkie ujęcia, skok montażowy (reguła 30°), przekroczona oś akcji (reguła 180°), auto przeskakujące na trasie, kwestie poza kadrem albo urwane cięciem, wsiadanie w jadące auto. Kliknięcie — przewinięcie do miejsca.</p>
+  <p class="note" data-en="A camera under the ground or inside the car, the subject out of the frame, manual focus missing the subject, shots too short, a jump cut (the 30° rule), a crossed axis of action (the 180° rule), the car jumping on the route, lines out of the frame or cut off, getting into a moving car. A click — scrub to the place.">Kamera pod ziemią albo w aucie, temat poza kadrem, ostrość ręczna obok tematu, za krótkie ujęcia, skok montażowy (reguła 30°), przekroczona oś akcji (reguła 180°), auto przeskakujące na trasie, kwestie poza kadrem albo urwane cięciem, wsiadanie w jadące auto. Kliknięcie — przewinięcie do miejsca.</p>
 </aside>
 <aside class="panel" data-window="journal" data-title="Command journal" data-title-pl="Dziennik poleceń" data-side="right">
-  <div class="btns"><button type="button" id="jrCopy">Kopiuj JSON</button><button type="button" id="jrClear">Wyczyść</button><span class="dimtxt" id="jrCount"></span></div>
+  <div class="btns"><button type="button" id="jrCopy" data-en="Copy JSON">Kopiuj JSON</button><button type="button" id="jrClear" data-en="Clear">Wyczyść</button><span class="dimtxt" id="jrCount"></span></div>
   <ol class="notes" id="jrList"></ol>
-  <p class="note">Polecenia FilmStudioApi z tej karty (np. od AI w konsoli): co, z czym, wynik albo błąd — najnowsze na górze.</p>
+  <p class="note" data-en="FilmStudioApi commands from this tab (e.g. from AI in the console): what, with what, the result or the error — the newest at the top.">Polecenia FilmStudioApi z tej karty (np. od AI w konsoli): co, z czym, wynik albo błąd — najnowsze na górze.</p>
 </aside>
 <aside class="panel" data-window="audio" data-title="Sound" data-title-pl="Dźwięk" data-side="right"><div id="audioBox"></div>
-  <p class="note">Ścieżki w nagraniu MP4: silnik Poloneza (obroty z prędkości), wiatr z pogody, huk trąby z jej miejsca. Głośność z odległości do kamery ujęcia, strona w stereo z kierunku patrzenia; przy wyciemnieniu dźwięk cichnie razem z obrazem. W podglądzie bez dźwięku.</p>
+  <p class="note" data-en="The tracks in the MP4 recording: the Polonez's engine (revs from the speed), wind from the weather, the roar of the tornado from its place. Loudness from the distance to the shot's camera, the stereo side from the direction of view; in a fade to black the sound fades with the picture. The preview has no sound.">Ścieżki w nagraniu MP4: silnik Poloneza (obroty z prędkości), wiatr z pogody, huk trąby z jej miejsca. Głośność z odległości do kamery ujęcia, strona w stereo z kierunku patrzenia; przy wyciemnieniu dźwięk cichnie razem z obrazem. W podglądzie bez dźwięku.</p>
 </aside>
 <aside class="panel" data-window="preview" data-title="Preview" data-title-pl="Podgląd" data-side="right">
-  <div class="row"><span>Podklatki</span><input type="range" id="samples" min="1" max="32" step="1"><output id="samplesV"></output></div>
-  <div class="row"><span>Rozdzielczość</span><input type="range" id="res" min="0.25" max="1" step="0.05"><output id="resV"></output></div>
-  <label class="chk"><input type="checkbox" id="refine"> Doszlifuj zatrzymany obraz</label>
-  <label class="chk"><input type="checkbox" id="guides"> Linie trójpodziału</label>
+  <div class="row"><span data-en="Sub-frames">Podklatki</span><input type="range" id="samples" min="1" max="32" step="1"><output id="samplesV"></output></div>
+  <div class="row"><span data-en="Resolution">Rozdzielczość</span><input type="range" id="res" min="0.25" max="1" step="0.05"><output id="resV"></output></div>
+  <label class="chk"><input type="checkbox" id="refine"> <span data-en="Refine a stopped picture">Doszlifuj zatrzymany obraz</span></label>
+  <label class="chk"><input type="checkbox" id="guides"> <span data-en="Rule-of-thirds lines">Linie trójpodziału</span></label>
 </aside>
 <aside class="panel" data-window="record" data-title="Recording" data-title-pl="Nagranie" data-side="left">
-  <div class="row"><span>Rozdzielczość</span><select id="recW"></select><output></output></div>
-  <div class="row"><span>Jakość</span><select id="recRate"></select><output></output></div>
-  <div class="row"><span>Podklatki</span><input type="number" id="recSamples" min="1" max="256" step="1"><output>/ kl.</output></div>
-  <label class="chk"><input type="checkbox" id="recAudio"> Dźwięk</label>
-  <div class="row"><span>Plik</span><b id="recSize">—</b><output></output></div>
-  <div class="btns"><button type="button" id="recGo">● Nagraj MP4</button><button type="button" id="recStop" disabled>Przerwij</button></div>
+  <div class="row"><span data-en="Resolution">Rozdzielczość</span><select id="recW"></select><output></output></div>
+  <div class="row"><span data-en="Quality">Jakość</span><select id="recRate"></select><output></output></div>
+  <div class="row"><span data-en="Sub-frames">Podklatki</span><input type="number" id="recSamples" min="1" max="256" step="1"><output data-en="/ frame">/ kl.</output></div>
+  <label class="chk"><input type="checkbox" id="recAudio"> <span data-en="Sound">Dźwięk</span></label>
+  <div class="row"><span data-en="File">Plik</span><b id="recSize">—</b><output></output></div>
+  <div class="btns"><button type="button" id="recGo" data-en="● Record MP4">● Nagraj MP4</button><button type="button" id="recStop" data-en="Stop" disabled>Przerwij</button></div>
   <p class="note" id="recMsg"></p>
   <a id="recLink" hidden></a>
-  <p class="note">Cały film klatka po klatce w stałym kroku czasu, z przejściami, korekcją i napisami — tak jak w podglądzie, tylko z większą liczbą podklatek. Nagrywanie działa w Chrome, Edge i Firefox 130+ na stronie https.</p>
+  <p class="note" data-en="The whole film frame by frame at a fixed time step, with transitions, grading and titles — as in the preview, only with more sub-frames. Recording works in Chrome, Edge and Firefox 130+ on an https page.">Cały film klatka po klatce w stałym kroku czasu, z przejściami, korekcją i napisami — tak jak w podglądzie, tylko z większą liczbą podklatek. Nagrywanie działa w Chrome, Edge i Firefox 130+ na stronie https.</p>
 </aside>
 <aside class="panel" data-std="light">
-  <div class="row"><span>Pogoda</span><select id="weather"></select><output></output></div>
-  <div class="row"><span>Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
-  <div class="row"><span>Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
+  <div class="row"><span data-en="Weather">Pogoda</span><select id="weather"></select><output></output></div>
+  <div class="row"><span data-en="Sun height">Słońce</span><input type="range" id="sunEl" min="-6" max="70" step="1"><output id="sunElV"></output></div>
+  <div class="row"><span data-en="Sun bearing">Kierunek</span><input type="range" id="sunAz" min="0" max="360" step="2"><output id="sunAzV"></output></div>
 </aside>
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>
 </aside>
-<div class="foot">
-  <span id="fps"></span>
-  <span class="sp"></span>
-  <span>Tornado.io</span>
-</div>
 <script src="../ui/shell/perf.js"></script>
 <script src="../ui/shell/labwin.js"></script>
 <script src="../ui/shell/windows.js"></script>
+<script src="../ui/shell/envswitch.js"></script>
 <script type="module" src="../js/labs/film-studio/film-studio.js"></script>
 </body>
 </html>

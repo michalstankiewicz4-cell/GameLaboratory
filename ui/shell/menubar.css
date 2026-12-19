@@ -30,7 +30,7 @@
   border-radius: 6px; background: none; color: var(--text); font: inherit; font-weight: 400; text-align: left; text-decoration: none; cursor: pointer; }
 #labMenu .lmItem:hover { background: var(--field); color: var(--head); }
 /* labs that belong together (catalog "group"): each group glows in its colour — the vehicles the accent, space plum, terrain,
-   sound, effects, life, SDF characters, geology, chemistry, biology their tokens */
+   sound, effects, life, SDF characters, geology, chemistry, biology, film their tokens */
 #labMenu .lmItem.lmGlow { --glow: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 16px color-mix(in srgb, var(--glow) 35%, transparent); }
 #labMenu .lmItem.lmGlow[data-group="space"] { --glow: var(--plum); }
 #labMenu .lmItem.lmGlow[data-group="terrain"] { --glow: var(--terrain); }
@@ -41,6 +41,7 @@
 #labMenu .lmItem.lmGlow[data-group="geology"] { --glow: var(--geology); }
 #labMenu .lmItem.lmGlow[data-group="chemistry"] { --glow: var(--chem); }
 #labMenu .lmItem.lmGlow[data-group="biology"] { --glow: var(--bio); }
+#labMenu .lmItem.lmGlow[data-group="film"] { --glow: var(--film); }
 #labMenu .lmItem.lmGrpOn { background: var(--field); color: var(--head); }
 #labMenu .lmItem.lmGrpOn .lmChk:empty::before { content: "●"; color: var(--glow); }
 #labMenu .lmItem .lmChk { width: 12px; color: var(--accent); }
@@ -50,7 +51,7 @@
 #labMenu .lmDot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--dim)); }
 #labMenu .lmDot[data-cat="vehicles"] { --dot: var(--cat-vehicles); } #labMenu .lmDot[data-cat="space"] { --dot: var(--cat-space); }
 #labMenu .lmDot[data-cat="world"] { --dot: var(--cat-world); } #labMenu .lmDot[data-cat="geology"] { --dot: var(--cat-geology); } #labMenu .lmDot[data-cat="machines"] { --dot: var(--cat-machines); } #labMenu .lmDot[data-cat="life"] { --dot: var(--cat-life); }
-#labMenu .lmDot[data-cat="matter"] { --dot: var(--cat-matter); } #labMenu .lmDot[data-cat="ui"] { --dot: var(--cat-ui); }
+#labMenu .lmDot[data-cat="matter"] { --dot: var(--cat-matter); } #labMenu .lmDot[data-cat="ui"] { --dot: var(--cat-ui); } #labMenu .lmDot[data-cat="film"] { --dot: var(--cat-film); }
 #labMenu .lmDot[data-cat="voxels"] { --dot: var(--cat-voxels); } #labMenu .lmDot[data-cat="effects"] { --dot: var(--cat-effects); } #labMenu .lmDot[data-cat="ai"] { --dot: var(--cat-ai); } #labMenu .lmDot[data-cat="tools"] { --dot: var(--cat-tools); }
 #labMenu .lmItem .lmDot { margin-left: -4px; }
 #labMenu .lmCat { display: flex; align-items: center; gap: 7px; padding: 7px 10px 2px 24px; color: var(--dim); font-size: 10.5px; letter-spacing: .4px; }

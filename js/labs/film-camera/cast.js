@@ -9,7 +9,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { LifeKit } from '../../models/life/lifekit.js';
 import '../../models/human/human.js';
-import { mouthAt } from '../../render/film/lipsync.js';
+import { mouthAt } from '../../scripts/lipsync.js';   // LipsyncKit poligonu jest w silniku skryptem „ruch ust”
 
 const STEER_RATIO = 17.7, STEER_MAX = 0.62, HOLD = 1.22;   // ręce trzymają kierownicę do ±70°
 export const ENTER_DUR = 3.2;

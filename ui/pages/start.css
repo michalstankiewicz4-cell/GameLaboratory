@@ -80,6 +80,7 @@ h2::after{ content:""; flex:1; height:1px; background:var(--line); order:1; }
 .tile[data-group="geology"]{ --glow:var(--geology); }
 .tile[data-group="chemistry"]{ --glow:var(--chem); }
 .tile[data-group="biology"]{ --glow:var(--bio); }
+.tile[data-group="film"]{ --glow:var(--film); }
 .tile.grpOn{ transform:translateY(-3px); border-color:color-mix(in srgb, var(--glow) 60%, transparent);
   box-shadow:var(--shadowHi), 0 0 18px color-mix(in srgb, var(--glow) 30%, transparent); }
 /* the category (catalog "cat", colours --cat-<id>): a coloured top edge, a chip with a dot; the chip under the pointer
@@ -87,7 +88,7 @@ h2::after{ content:""; flex:1; height:1px; background:var(--line); order:1; }
 [data-cat]{ --cat:var(--dim); }
 [data-cat="vehicles"]{ --cat:var(--cat-vehicles); } [data-cat="space"]{ --cat:var(--cat-space); }
 [data-cat="world"]{ --cat:var(--cat-world); } [data-cat="geology"]{ --cat:var(--cat-geology); } [data-cat="machines"]{ --cat:var(--cat-machines); } [data-cat="life"]{ --cat:var(--cat-life); }
-[data-cat="matter"]{ --cat:var(--cat-matter); } [data-cat="ui"]{ --cat:var(--cat-ui); }
+[data-cat="matter"]{ --cat:var(--cat-matter); } [data-cat="ui"]{ --cat:var(--cat-ui); } [data-cat="film"]{ --cat:var(--cat-film); }
 [data-cat="voxels"]{ --cat:var(--cat-voxels); } [data-cat="effects"]{ --cat:var(--cat-effects); } [data-cat="ai"]{ --cat:var(--cat-ai); } [data-cat="tools"]{ --cat:var(--cat-tools); }
 .tile[data-cat]{ border-top:3px solid color-mix(in srgb, var(--cat) 75%, transparent); }
 .tag.cat{ display:inline-flex; align-items:center; gap:6px; cursor:help; color:var(--cat); border-color:color-mix(in srgb, var(--cat) 45%, transparent);

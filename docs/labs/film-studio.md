@@ -61,14 +61,14 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
 
 ## Obsada i dialog
 
-- **Ludzie** (`js/labs/film-camera/cast.js`): Człowiek II z GameLaboratory (LifeKit) — kierowca i pasażer w fotelach
+- **Ludzie** (`js/labs/film-camera/cast.js`): Człowiek II (LifeKit) — kierowca i pasażer w fotelach
   Poloneza. Kierowca: ręce na kierownicy (IK dwóch kości, chwyt w „za dziesięć druga”), kierownica obraca się z kołami
   (17,7 : 1), ręce trzymają ją do ±70°. Pasażer: ręce na udach. Bark ok. 0,5 m od obręczy — łokcie zgięte.
 - **Wsiadanie** (`world.enter` — chwila akcji, 3,2 s): drzwi, tyłem do fotela, schylenie, obrót i nogi do środka,
   drzwi, ręce na kierownicę. Auto powinno wtedy stać.
 - **Kwestie** (`lines`, czas akcji — każda kamera filmująca tę chwilę widzi tę samą kwestię): mówione po polsku przez
   SpeechKit (`js/audio/speech/`, laboratorium mowy) głosem aktora (wysokość, krtań z okna Obsada); te same głoski prowadzą
-  usta (LipsyncKit `js/render/film/lipsync.js`). Gotowe próbki trafiają do ścieżki dźwiękowej (SoundtrackKit).
+  usta (LipsyncKit poligonu — w silniku skrypt „ruch ust” `js/scripts/lipsync.js`, `mouthAt`). Gotowe próbki trafiają do ścieżki dźwiękowej (SoundtrackKit).
   Nastrój kwestii — wyraz twarzy. Mrugnięcia co 2,5–5,5 s z ziarna. Napis (`sub`) — tam, gdzie kwestia pierwszy raz
   jest w kadrze. W nagraniu głos z miejsca głowy mówiącego.
 - W ujęciu „Oczy kierowcy” głowa kierowcy jest ukryta.
@@ -131,8 +131,10 @@ wartości domyślne.
 Przykład `SAMPLES.film` (`SAMPLE_FILM` w `edit.js`, 1:21, 17 ujęć): trzy próby złączone w jedną akcję na własnej
 trasie — pola i tytuł, wsiadanie i rozmowa, jazda, trąba idzie przez pola na drogę, zawracanie (zawrotka z próby
 „Zawracanie”) i ucieczka, kran z napisami. Lekarz filmu: bez uwag. Nagranie (1280 × 536, H.264 + AAC, 14 MB):
-`films/lowcy-burz.mp4` — https://michalstankiewicz4-cell.github.io/Tornado.io/films/lowcy-burz.mp4
+`films/lowcy-burz.mp4` na poligonie — https://michalstankiewicz4-cell.github.io/Tornado.io/films/lowcy-burz.mp4 (tutaj
+bez pliku; w GameLaboratory 2026-12-19 ten sam film daje te same pozy kamery, auto i trąbę co na poligonie w 9 chwilach
+od 0,5 do 79 s — obraz różni się sceną bazową: trawa MatKit, mgła i cienie sceny bazowej)
 
 ## Dalej (plan studia)
  Muzyka w ścieżce dźwięku —
-po skopiowaniu MusicKit z GameLaboratory.
+z MusicKit (`js/audio/musickit/`).

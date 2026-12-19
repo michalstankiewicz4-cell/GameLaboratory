@@ -1,8 +1,8 @@
-// FilmLibrary — galeria filmów w przeglądarce (IndexedDB „tornado-films”): nagrania MP4 ze studia z okładką i opisem,
+// FilmLibrary — galeria filmów w przeglądarce (IndexedDB „gamelab-films”): nagrania MP4 ze studia z okładką i opisem,
 // czytane przez player (tools/player.html). Plik zostaje tylko w tej przeglądarce — do przeniesienia służy Pobierz.
 // saveFilm({ name, title, blob, poster, width, height, seconds, fps, video, audio }) → id; listFilms() → opisy bez plików;
 // getFilm(id) → z plikiem; removeFilm(id)
-const DB = 'tornado-films', STORE = 'films';
+const DB = 'gamelab-films', STORE = 'films';
 function open() {
   return new Promise((ok, no) => {
     if (typeof indexedDB === 'undefined') { no(new Error('Ta przeglądarka nie ma IndexedDB')); return; }

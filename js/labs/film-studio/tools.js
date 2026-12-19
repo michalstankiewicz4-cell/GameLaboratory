@@ -10,6 +10,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { SENSORS, ASPECTS, frameOnSensor, depthOfField } from '../../render/film/lens.js';
 import { focalFor, SIZES, SUBJECTS } from '../../render/film/script.js';
 import { RIGS } from '../../render/film/rigs.js';
+import { T as tx, tk } from '../film-camera/lang.js';
 
 const V = new THREE.Vector3();
 export function subjectAt(E, on, world) {
@@ -52,8 +53,8 @@ export function doctorFilm(E, P) {
   const views = [];
   L.forEach((x, k) => {
     const s = x.shot, N = Math.max(3, Math.min(9, Math.round(s.dur * 2)));
-    if (s.dur < 1) add('ostrzeżenie', k, x.start, `ujęcie trwa ${s.dur.toFixed(2)} s — widz nie zdąży go odczytać (zwykle co najmniej 1–2 s)`);
-    if (s.in.type === 'dissolve' && k > 0 && s.in.dur > L[k - 1].shot.dur) add('ostrzeżenie', k, x.start, 'przenikanie dłuższe niż poprzednie ujęcie');
+    if (s.dur < 1) add('ostrzeżenie', k, x.start, tx(`ujęcie trwa ${s.dur.toFixed(2)} s — widz nie zdąży go odczytać (zwykle co najmniej 1–2 s)`, `the shot lasts ${s.dur.toFixed(2)} s — the viewer will not manage to read it (usually at least 1–2 s)`));
+    if (s.in.type === 'dissolve' && k > 0 && s.in.dur > L[k - 1].shot.dur) add('ostrzeżenie', k, x.start, tx('przenikanie dłuższe niż poprzednie ujęcie', 'a dissolve longer than the previous shot'));
     let below = 0, inside = 0, out0 = 0, blurry = 0, jump = 0, lastP = null;
     const subj = subjectOf(s), mids = [];
     for (let i = 0; i < N; i++) {
@@ -68,11 +69,11 @@ export function doctorFilm(E, P) {
       const cp = set.subject(w).position.clone(); if (lastP && cp.distanceTo(lastP) > 60) jump++; lastP = cp;
       if (i === Math.floor(N / 2)) mids.push({ pose, w });
     }
-    if (below) add('błąd', k, x.start, 'kamera pod ziemią');
-    if (inside) add('błąd', k, x.start, 'kamera w środku auta (poza ujęciem z maski i z oczu kierowcy)');
-    if (subj && out0 > N / 2) add('ostrzeżenie', k, x.start, `${SUBJECTS[subj].toLowerCase()} przez większość ujęcia poza kadrem`);
-    if (blurry > N / 2) add('ostrzeżenie', k, x.start, 'ostrość ręczna obok tematu przez większość ujęcia (temat poza głębią ostrości)');
-    if (jump) add('ostrzeżenie', k, x.start, 'auto przeskakuje na trasie (koniec odcinka jazdy w kółko) — zmień start albo czas akcji');
+    if (below) add('błąd', k, x.start, tx('kamera pod ziemią', 'the camera is under the ground'));
+    if (inside) add('błąd', k, x.start, tx('kamera w środku auta (poza ujęciem z maski i z oczu kierowcy)', 'the camera is inside the car (other than the bonnet and driver\'s-eyes shots)'));
+    if (subj && out0 > N / 2) add('ostrzeżenie', k, x.start, tx(`${SUBJECTS[subj].toLowerCase()} przez większość ujęcia poza kadrem`, `the ${tk(SUBJECTS[subj]).toLowerCase()} is out of the frame for most of the shot`));
+    if (blurry > N / 2) add('ostrzeżenie', k, x.start, tx('ostrość ręczna obok tematu przez większość ujęcia (temat poza głębią ostrości)', 'manual focus misses the subject for most of the shot (the subject is outside the depth of field)'));
+    if (jump) add('ostrzeżenie', k, x.start, tx('auto przeskakuje na trasie (koniec odcinka jazdy w kółko) — zmień start albo czas akcji', 'the car jumps on the route (the end of the round-and-round stretch) — change the start or the action time'));
     const m = mids[0];
     if (m) { const c = set.subject(m.w); views.push({ k, pose: m.pose, car: c.position.clone(), fwd: c.forward.clone(), shot: s, cut: s.in.type === 'cut' }); }
   });
@@ -81,22 +82,22 @@ export function doctorFilm(E, P) {
     const a = views[i - 1], b = views[i]; if (!b.cut) continue;
     const da = a.pose.position.clone().sub(a.car).setY(0).normalize(), db = b.pose.position.clone().sub(b.car).setY(0).normalize();
     const ang = Math.acos(Math.max(-1, Math.min(1, da.dot(db)))) * 180 / Math.PI, zoom = b.shot.lens.focal / a.shot.lens.focal;
-    if (a.shot.rig === b.shot.rig && ang < 30 && zoom > 0.8 && zoom < 1.25) add('ostrzeżenie', b.k, L[b.k].start, `skok montażowy: to samo urządzenie, kąt zmienia się tylko o ${ang.toFixed(0)}° i plan prawie ten sam (reguła 30°)`);
+    if (a.shot.rig === b.shot.rig && ang < 30 && zoom > 0.8 && zoom < 1.25) add('ostrzeżenie', b.k, L[b.k].start, tx(`skok montażowy: to samo urządzenie, kąt zmienia się tylko o ${ang.toFixed(0)}° i plan prawie ten sam (reguła 30°)`, `a jump cut: the same rig, the angle changes by only ${ang.toFixed(0)}° and the shot size is nearly the same (the 30° rule)`));
     const left = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), a.fwd);
     const sa = Math.sign(a.pose.position.clone().sub(a.car).dot(left)), sb = Math.sign(b.pose.position.clone().sub(b.car).dot(left));
     const inCar = (s) => s.rig === 'hood' || s.rig === 'pov';
-    if (sa && sb && sa !== sb && !inCar(a.shot) && !inCar(b.shot)) add('ostrzeżenie', b.k, L[b.k].start, 'przekroczona oś akcji: kamera przeskakuje na drugą stronę auta — kierunek jazdy na ekranie się odwraca (reguła 180°)');
+    if (sa && sb && sa !== sb && !inCar(a.shot) && !inCar(b.shot)) add('ostrzeżenie', b.k, L[b.k].start, tx('przekroczona oś akcji: kamera przeskakuje na drugą stronę auta — kierunek jazdy na ekranie się odwraca (reguła 180°)', 'the axis of action is crossed: the camera jumps to the other side of the car — the direction of travel on screen reverses (the 180° rule)'));
   }
   // dialog
   for (const l of set.lines) {
     const f = E.filmOf(l.at);
-    if (f == null) { add('ostrzeżenie', null, 0, `kwestia „${l.text}” (akcja ${l.at.toFixed(1)} s) nie wypada w żadnym ujęciu`); continue; }
-    const x = L.find((y) => f >= y.start && f < y.end); if (x && f + l.plan.end > x.end + 0.05 && (L[x.k + 1] ? L[x.k + 1].world !== x.world + x.shot.dur : true)) add('info', x.k, f, `kwestia „${l.text}” urwana cięciem — następne ujęcie nie ciągnie akcji`);
+    if (f == null) { add('ostrzeżenie', null, 0, tx(`kwestia „${l.text}” (akcja ${l.at.toFixed(1)} s) nie wypada w żadnym ujęciu`, `the line “${l.text}” (action ${l.at.toFixed(1)} s) falls in no shot`)); continue; }
+    const x = L.find((y) => f >= y.start && f < y.end); if (x && f + l.plan.end > x.end + 0.05 && (L[x.k + 1] ? L[x.k + 1].world !== x.world + x.shot.dur : true)) add('info', x.k, f, tx(`kwestia „${l.text}” urwana cięciem — następne ujęcie nie ciągnie akcji`, `the line “${l.text}” is cut off by a cut — the next shot does not continue the action`));
   }
   // akcja
   const enter = P.world.enter;
-  if (enter != null) for (let t = enter; t <= enter + 3.2; t += 0.2) if (Math.abs(set.speedAt(t)) > 0.5) { add('błąd', null, E.filmOf(t) ?? 0, `kierowca wsiada w jadące auto (akcja ${t.toFixed(1)} s) — prędkość 0 w oknie Akcja`); break; }
-  for (const t of P.titles) if (t.at >= total) add('info', null, t.at, `napis „${t.text.slice(0, 30)}” zaczyna się po końcu filmu`);
+  if (enter != null) for (let t = enter; t <= enter + 3.2; t += 0.2) if (Math.abs(set.speedAt(t)) > 0.5) { add('błąd', null, E.filmOf(t) ?? 0, tx(`kierowca wsiada w jadące auto (akcja ${t.toFixed(1)} s) — prędkość 0 w oknie Akcja`, `the driver gets into a moving car (action ${t.toFixed(1)} s) — speed 0 in the Action window`)); break; }
+  for (const t of P.titles) if (t.at >= total) add('info', null, t.at, tx(`napis „${t.text.slice(0, 30)}” zaczyna się po końcu filmu`, `the title “${t.text.slice(0, 30)}” starts after the end of the film`));
   if (!out.length) add('info', null, 0, 'bez uwag');
   const ord = { 'błąd': 0, 'ostrzeżenie': 1, info: 2 };
   return out.sort((a, b) => ord[a.level] - ord[b.level] || (a.T || 0) - (b.T || 0));
@@ -111,9 +112,9 @@ export async function storyboard(E, P, { w = 480 } = {}) {
       const T = x.start + x.shot.dur / 2; E.set.reset(x.world);
       const f = E.renderAt(T, { out: { w, h }, samples: 1 });
       const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(E.renderer.domElement, 0, 0);
-      const lines = E.set.lines.filter((l) => l.at >= x.world && l.at < x.world + x.shot.dur).map((l) => `${l.who === 'driver' ? 'K' : 'P'}: ${l.text}`);
+      const lines = E.set.lines.filter((l) => l.at >= x.world && l.at < x.world + x.shot.dur).map((l) => `${l.who === 'driver' ? tx('K', 'D') : 'P'}: ${l.text}`);
       const d = E.poseAt(T), subj = subjectOf(x.shot), dist = subj ? d.pose.position.distanceTo(subjectAt(E, subj, d.r.a.world)) : null;
-      out.push({ k: x.k, T, img: c.toDataURL('image/jpeg', 0.82), name: x.shot.name, rig: RIGS[x.shot.rig].label, focal: Math.round(f.A.shot.lens.focal), stop: x.shot.lens.stop, dur: x.shot.dur,
+      out.push({ k: x.k, T, img: c.toDataURL('image/jpeg', 0.82), name: x.shot.name, rig: tk(RIGS[x.shot.rig].label), focal: Math.round(f.A.shot.lens.focal), stop: x.shot.lens.stop, dur: x.shot.dur,
         size: dist != null ? sizeOf(subj, dist, f.A.shot.lens.focal, P) : null, in: x.shot.in.type, out: x.shot.out.type, lines });
       await new Promise((ok) => setTimeout(ok, 0));
     }

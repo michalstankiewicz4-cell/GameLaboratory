@@ -3,6 +3,35 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.188.0 — 2026-12-19 (kamera filmowa, studio filmowe, player filmów)
+
+Pozycja 9 planu `docs/guides/poligon.md` (osobny commit samej kopii z poligonu, potem dopasowanie). Decyzja właściciela:
+nowa kategoria **Film**, kamera i studio w grupie Film, player w Narzędziach.
+
+- **Laboratorium kamery filmowej 0.5.0** (`labs/film-camera.html`, poligon 0.4.1): obiektyw i migawka z prawdziwej
+  optyki (LensKit), klatka z podklatek — rozmycie ruchu i głębia ostrości (ShootKit), ujęcia jako funkcje czasu
+  (RigKit: statyw, wózek, kran, dron, z ręki, z auta obok, na masce, oczy kierowcy, po ścieżce), nagrywanie do MP4
+  z dźwiękiem (RecordKit z `vendor/mp4-muxer/`, SoundtrackKit); FilmCameraApi.
+- **Studio filmowe 0.6.0** (`labs/film-studio.html`, poligon 0.5.0): montaż na osi czasu (EditKit), przejścia
+  i korekcja barwna (CompositeKit), napisy, klatki kluczowe (AnimKit, PathKit), obsada LifeKit z dialogiem i ruchem ust,
+  ścieżki dźwięku, scenariusz w JSON dla AI (ScriptKit), samokadrowanie, storyboard, lekarz filmu, dziennik poleceń;
+  przykłady z filmem „Łowcy burz”; FilmStudioApi.
+- **Player filmów 0.3.0** (`tools/player.html`, poligon 0.2.0): nagrania MP4 ze studia (galeria w przeglądarce)
+  i z dysku, projekty studia na żywo w 3D z dźwiękiem; PlayerApi.
+- Dopasowanie do silnika: wspólna scena bazowa (płaski grunt z trawą MatKit zamiast własnego gruntu poligonu), usta ze
+  skryptu „ruch ust”, zapis `gameLab.filmCamera.…`, `gameLab.filmStudio.…`, `gameLab.player.…` (playera — tylko poprawne
+  wartości), galeria IndexedDB „gamelab-films”, strony po polsku i angielsku (`js/labs/film-camera/lang.js`), błędy API
+  po angielsku z opisem (`refine(n)` dokłada w jednym wywołaniu najwyżej 64 podklatki). Poprawka: pierwsza klatka pętli kamery i studia mogła cofnąć czas (ujemny krok) — kod czasowy
+  pokazywał `-1:-1:-1:-12`.
+- Ten sam film daje te same pozy kamery, położenie auta i trąby co na poligonie; obraz różni się sceną bazową.
+- Scena bazowa laboratoriów z własnym rendererem (`js/labs/shared/lab-stage.js`): `prepare(cam)` i `light` (dla kamery
+  filmowej); blask słońca w potoku kamery tak widoczny, jak przez chmury pogody (jak w scenie edytora) — wcześniej pełny
+  także przy całkowitym zachmurzeniu (biologia 0.13.3, genetyka 0.2.2, materiały budowlane 0.3.12).
+- Kategoria **Film** (`--cat-film`) i grupa **Film** (`--film`, bursztyn taśmy filmowej): kropka w menu, kafelki,
+  przełącznik kamera · studio na pasku.
+- `TODO.md`: ruch ust w oknie dialogowym UI gry i ulepszenia SpeechKit — na potem; analiza Babylon.js (co zoptymalizować,
+  poprawić, czym się zainspirować) — na potem (właściciel).
+
 ## Program 0.187.0 — 2026-12-19 (laboratorium mowy: SpeechKit, okno Usta, skrypt ruchu ust)
 
 Pozycja 8 planu `docs/guides/poligon.md` z decyzjami 2, 6 i 7 (osobny commit samej kopii SpeechKit, potem dopasowanie):

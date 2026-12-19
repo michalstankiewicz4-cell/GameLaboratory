@@ -5,7 +5,7 @@
 // filmu do MP4 klatka po klatce w stałym kroku czasu (js/render/film/record.js), dźwięk offline (js/render/film/sound.js).
 // Dla AI: FilmCameraApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage, WEATHER } from '../../core/stage.js';
+import { createLabStage, WEATHER } from '../shared/lab-stage.js';
 import { loadState, pick } from '../shared/saved.js';
 import { createSet, POLONEZ } from './set.js';
 import { SENSORS, ASPECTS, PRIMES, STOPS, fov, frameOnSensor, depthOfField, hyperfocal, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
@@ -13,10 +13,13 @@ import { createShoot } from '../../render/film/shoot.js';
 import { RIGS, RIG_IDS, rigDefaults, lookPose } from '../../render/film/rigs.js';
 import { recordMovie, canRecord, frameSize, RESOLUTIONS, BITRATES } from '../../render/film/record.js';
 import { renderSoundtrack } from '../../render/film/sound.js';
+import { T, tk, kitMsg, translateDom, weatherName } from './lang.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
+translateDom();
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
-const KEY = 'tornado.filmcamera.v1';
+const KEY = 'gameLab.filmCamera.v1';
 const FPS = [24, 25, 30, 48, 60];
 
 const DEFAULTS = {
@@ -41,11 +44,11 @@ for (const id of RIG_IDS) {
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 
 /* ---------------- świat ---------------- */
-if (window.LabLoad) window.LabLoad.step('Scena', 0.1);
-const stage = createStage($('view'), { far: 4000 });
+if (window.LabLoad) window.LabLoad.step(T('Scena', 'Scene'), 0.1);
+const stage = createLabStage($('view'), { far: 4000, near: 0.1, groundY: -0.03 });   // płaski grunt sceny bazowej (trawa MatKit) tuż pod drogą
 const { scene, camera, renderer } = stage;
 renderer.shadowMap.autoUpdate = false;   // mapa cienia liczona raz na klatkę (pierwsza podklatka), nie w każdej
-if (window.LabLoad) window.LabLoad.step('Plan zdjęciowy', 0.3);
+if (window.LabLoad) window.LabLoad.step(T('Plan zdjęciowy', 'Film set'), 0.3);
 const set = createSet(stage, { speed: () => S.speed, lights: () => S.lights, paint: S.paint });
 const { car, subject, setWorld } = set;
 let t = 0, playing = true, dirty = true;
@@ -121,32 +124,32 @@ function hud(F, focus) {
   Object.assign(box.style, { insetInlineStart: x0 + 'px', insetBlockStart: y0 + 'px', inlineSize: F.fw + 'px', blockSize: F.fh + 'px' });
   box.classList.toggle('guides', S.guides);
   const c = SENSORS[S.sensor].coc, d = depthOfField(S.focal, S.stop, c, focus);
-  tag.textContent = `${RIGS[S.rig].label} · ${S.focal} mm · f/${S.stop} · ostrość ${fmtM(focus)} · ${S.fps} kl./s ${S.angle}° (${shutterText(exposureTime(S.angle, S.fps))})`;
+  tag.textContent = `${tk(RIGS[S.rig].label)} · ${S.focal} mm · f/${S.stop} · ${T('ostrość', 'focus')} ${fmtM(focus)} · ${S.fps} ${T('kl./s', 'fps')} ${S.angle}° (${shutterText(exposureTime(S.angle, S.fps))})`;
   recTag.textContent = `${playing ? '▶' : '❚❚'} ${tc(t)}`;
   if (S.af) { $('focus').value = toSlider('focus', focus); $('focusV').textContent = fmtM(focus); }
   $('dof').textContent = `${fmtM(d.near)} – ${fmtM(d.far)}`;
   $('hyper').textContent = fmtM(hyperfocal(S.focal, S.stop, c));
   $('fovTxt').textContent = `${(F.hfov * 180 / Math.PI).toFixed(1)}° × ${(F.vfov * 180 / Math.PI).toFixed(1)}°`;
-  $('status').textContent = `${shoot.count} podkl. · ${Math.round(S.res * 100)} % · ${ASPECTS[S.aspect].label.split(' (')[0]}`;
+  $('status').textContent = `${shoot.count} ${T('podkl.', 'sub-fr.')} · ${Math.round(S.res * 100)} % · ${tk(ASPECTS[S.aspect].label).split(' (')[0]}`;
 }
 // kod czasowy jak na kamerze: godziny:minuty:sekundy:klatki
 const tc = (s) => { const f = Math.floor(s * S.fps + 1e-6), fr = f % S.fps, sec = Math.floor(f / S.fps); return [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60, fr].map((x) => String(x).padStart(2, '0')).join(':'); };
 
 /* ---------------- okna ---------------- */
 const opt = (sel, entries) => sel.replaceChildren(...entries.map(([k, l]) => el('option', { value: k, textContent: l })));
-opt($('rig'), RIG_IDS.map((k) => [k, RIGS[k].label]));
-opt($('sensor'), Object.entries(SENSORS).map(([k, s]) => [k, `${s.label} (${s.w} × ${s.h} mm)`]));
-opt($('aspect'), Object.entries(ASPECTS).map(([k, s]) => [k, s.label]));
-opt($('rate'), FPS.map((f) => [String(f), `${f} kl./s`]));
-opt($('weather'), Object.entries(WEATHER).map(([k, w]) => [k, w.label || k]));
-opt($('paint'), POLONEZ.paints.map(([n], i) => [String(i), n]));
+opt($('rig'), RIG_IDS.map((k) => [k, tk(RIGS[k].label)]));
+opt($('sensor'), Object.entries(SENSORS).map(([k, s]) => [k, `${tk(s.label)} (${s.w} × ${s.h} mm)`]));
+opt($('aspect'), Object.entries(ASPECTS).map(([k, s]) => [k, tk(s.label)]));
+opt($('rate'), FPS.map((f) => [String(f), `${f} ${T('kl./s', 'fps')}`]));
+opt($('weather'), Object.entries(WEATHER).map(([k, w]) => [k, weatherName(k, w)]));
+opt($('paint'), POLONEZ.paints.map(([n], i) => [String(i), tk(n)]));
 $('primes').replaceChildren(...PRIMES.map((mm) => { const b = el('button', { type: 'button', textContent: mm + ' mm' }); b.onclick = () => { S.focal = mm; changed(); }; return b; }));
 $('stopBtns').replaceChildren(...STOPS.map((n) => { const b = el('button', { type: 'button', textContent: 'f/' + n }); b.onclick = () => { S.stop = n; changed(); }; return b; }));
 // suwaki: [id, klucz, zapis]; ogniskowa i ostrość na skali logarytmicznej
 const LOGS = { focal: [8, 600], focus: [0.3, 1000] };
 const toSlider = (k, val) => (LOGS[k] ? Math.log(val / LOGS[k][0]) / Math.log(LOGS[k][1] / LOGS[k][0]) * 1000 : val);
 const fromSlider = (k, x) => (LOGS[k] ? +(LOGS[k][0] * Math.pow(LOGS[k][1] / LOGS[k][0], x / 1000)).toFixed(k === 'focal' ? 0 : 2) : x);
-const SL = { focal: (x) => `${x} mm`, stop: (x) => `f/${x}`, focus: (x) => fmtM(x), angle: (x) => `${x}°`, samples: (x) => String(x), res: (x) => `${Math.round(x * 100)} %`, speed: (x) => `${x} km/h`, tornado: (x) => (x > 0 ? `${Math.round(x * 100)} %` : 'brak'), sunEl: (x) => `${x}°`, sunAz: (x) => `${x}°` };
+const SL = { focal: (x) => `${x} mm`, stop: (x) => `f/${x}`, focus: (x) => fmtM(x), angle: (x) => `${x}°`, samples: (x) => String(x), res: (x) => `${Math.round(x * 100)} %`, speed: (x) => `${x} km/h`, tornado: (x) => (x > 0 ? `${Math.round(x * 100)} %` : T('brak', 'none')), sunEl: (x) => `${x}°`, sunAz: (x) => `${x}°` };
 function changed(rebuildRig = false) { dirty = true; save(); show(rebuildRig); if (typeof recInfo === 'function') recInfo(); }
 for (const k of Object.keys(SL)) {
   const inp = $(k); if (!inp) continue;
@@ -158,15 +161,15 @@ $('paint').onchange = () => { S.paint = +$('paint').value; set.setPaint(S.paint)
 for (const k of ['af', 'refine', 'guides', 'lights']) $(k).onchange = () => { S[k] = $(k).checked; changed(); };
 function rigParams() {
   const R = RIGS[S.rig], P = S.rigs[S.rig];
-  $('rigNote').textContent = R.note;
+  $('rigNote').textContent = tk(R.note);
   $('rigParams').replaceChildren(...R.params.map(([k, label, lo, hi, step, , unit]) => {
     if (lo === 0 && hi === 1 && step === 1) {   // przełącznik
       const c = el('input', { type: 'checkbox', checked: !!P[k] }); c.onchange = () => { P[k] = c.checked ? 1 : 0; changed(); };
-      return el('label', { className: 'chk' }, c, document.createTextNode(' ' + label));
+      return el('label', { className: 'chk' }, c, document.createTextNode(' ' + tk(label)));
     }
     const o = el('output', { textContent: `${P[k]} ${unit}` }), r = el('input', { type: 'range', min: lo, max: hi, step, value: P[k] });
     r.oninput = () => { P[k] = +r.value; o.textContent = `${P[k]} ${unit}`; changed(); };
-    return el('div', { className: 'row' }, el('span', { textContent: label }), r, o);
+    return el('div', { className: 'row' }, el('span', { textContent: tk(label) }), r, o);
   }));
 }
 function show(rebuildRig = true) {
@@ -174,7 +177,7 @@ function show(rebuildRig = true) {
   $('rate').value = String(S.fps); $('paint').value = String(S.paint);
   for (const k of ['af', 'refine', 'guides', 'lights']) $(k).checked = S[k];
   for (const [k, f] of Object.entries(SL)) { const inp = $(k); if (!inp) continue; inp.value = toSlider(k, k === 'focus' ? (S.af ? lastFocus : S.focus) : S[k]); $(k + 'V').textContent = f(k === 'focus' && S.af ? +lastFocus.toFixed(2) : S[k]); }
-  $('play').textContent = playing ? 'Pauza' : 'Graj';
+  $('play').textContent = playing ? T('Pauza', 'Pause') : T('Graj', 'Play');
   if (rebuildRig) rigParams();
 }
 function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sunAz }); }
@@ -190,18 +193,18 @@ addEventListener('keydown', (e) => {
 const cv = renderer.domElement; let drag = null;
 cv.addEventListener('pointerdown', (e) => { if (S.rig !== 'free') return; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; orbit.yaw -= (e.clientX - drag.x) * 0.005; orbit.pitch = Math.max(-0.05, Math.min(1.45, orbit.pitch + (e.clientY - drag.y) * 0.004)); drag = { x: e.clientX, y: e.clientY }; dirty = true; });
-cv.addEventListener('pointerup', () => { drag = null; });
+onGestureEnd(cv, () => { drag = null; });   // puszczenie, anulowanie i utrata fokusu kończą obrót
 cv.addEventListener('wheel', (e) => { if (S.rig !== 'free') return; e.preventDefault(); orbit.dist = Math.min(200, Math.max(2.5, orbit.dist * Math.exp(e.deltaY * 0.0011))); dirty = true; }, { passive: false });
 addEventListener('resize', () => { dirty = true; });
 
 /* ---------------- nagranie do MP4 ---------------- */
 let rec = null;   // trwające nagranie: { abort, poses }
-const prog = el('div', { className: 'fcProgress', hidden: true }, el('b', { textContent: 'Nagrywanie' }), el('progress', { max: 1, value: 0 }), el('span'));
+const prog = el('div', { className: 'fcProgress', hidden: true }, el('b', { textContent: T('Nagrywanie', 'Recording') }), el('progress', { max: 1, value: 0 }), el('span'));
 ui.append(prog);
 const even = (x) => Math.round(x / 2) * 2;
 async function record() {
   if (rec) return null;
-  if (!canRecord()) { $('recMsg').textContent = 'Ta przeglądarka nie ma WebCodecs — nagrywanie działa w Chrome, Edge i Firefox 130+.'; return null; }
+  if (!canRecord()) { $('recMsg').textContent = T('Ta przeglądarka nie ma WebCodecs — nagrywanie działa w Chrome, Edge i Firefox 130+.', 'This browser has no WebCodecs — recording works in Chrome, Edge and Firefox 130+.'); return null; }
   const { w, h } = frameSize(+S.recW, ASPECTS[S.aspect].a), fps = S.fps, n = Math.max(1, Math.round(S.recLen * fps)), t0 = S.recFrom;
   const ac = new AbortController(); rec = { abort: () => ac.abort(), poses: [] };
   const was = { t, playing, pr: renderer.getPixelRatio() };
@@ -219,23 +222,24 @@ async function record() {
         rec.poses.push({ position: camera.position.clone(), quaternion: camera.quaternion.clone() });
         return renderer.domElement;
       },
-      onProgress(i, total) { prog.children[1].value = i / total; const el2 = (performance.now() - started) / 1000; msg(`Klatka ${i} / ${total} · ${tc(i / fps)} · zostało ok. ${Math.round(el2 / i * (total - i))} s`); },
+      onProgress(i, total) { prog.children[1].value = i / total; const el2 = (performance.now() - started) / 1000; msg(T(`Klatka ${i} / ${total} · ${tc(i / fps)} · zostało ok. ${Math.round(el2 / i * (total - i))} s`, `Frame ${i} / ${total} · ${tc(i / fps)} · about ${Math.round(el2 / i * (total - i))} s left`)); },
       // dźwięk po obrazie: słuchacz w kamerze z nagranych klatek, auto i trąba w tych samych chwilach
       audio: S.recAudio ? () => {
-        msg('Dźwięk…');
+        msg(T('Dźwięk…', 'Sound…'));
         const poses = rec.poses, at = (tt) => poses[Math.max(0, Math.min(poses.length - 1, Math.floor(tt * fps + 1e-6)))];
         return renderSoundtrack({ duration: n / fps, listener: at, sources: set.sounds((tt) => t0 + tt, { weather: S.weather, tornado: S.tornado }) });
       } : null,
     });
-    const url = URL.createObjectURL(r.blob), d = new Date(), z = (x) => String(x).padStart(2, '0'), name = `kamera-filmowa-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.mp4`;
+    const url = URL.createObjectURL(r.blob), d = new Date(), z = (x) => String(x).padStart(2, '0'), name = `${T('kamera-filmowa', 'film-camera')}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.mp4`;
     const a = $('recLink'); if (a.href) URL.revokeObjectURL(a.href);
-    a.href = url; a.download = name; a.textContent = `Pobierz ${name} (${(r.blob.size / 1048576).toFixed(1)} MB)`; a.hidden = false;
-    msg(`Gotowe: ${w} × ${h}, ${r.frames} kl. (${r.seconds.toFixed(1)} s), obraz ${r.video}${r.audio ? ', dźwięk ' + r.audio : ''}, ${((performance.now() - started) / 1000).toFixed(0)} s liczenia.`);
+    a.href = url; a.download = name; a.textContent = `${T('Pobierz', 'Download')} ${name} (${(r.blob.size / 1048576).toFixed(1)} MB)`; a.hidden = false;
+    msg(T(`Gotowe: ${w} × ${h}, ${r.frames} kl. (${r.seconds.toFixed(1)} s), obraz ${r.video}${r.audio ? ', dźwięk ' + r.audio : ''}, ${((performance.now() - started) / 1000).toFixed(0)} s liczenia.`,
+      `Done: ${w} × ${h}, ${r.frames} frames (${r.seconds.toFixed(1)} s), picture ${r.video}${r.audio ? ', sound ' + r.audio : ''}, ${((performance.now() - started) / 1000).toFixed(0)} s of computing.`));
     a.click();
     return { size: r.blob.size, video: r.video, audio: r.audio, frames: r.frames, width: w, height: h, url, name };
   } catch (e) {
-    msg(e.name === 'AbortError' ? 'Przerwano nagrywanie.' : 'Błąd: ' + (e.message || e));
-    if (e.name !== 'AbortError' && window.LabLog) window.LabLog.add('error', 'Nagrywanie MP4: ' + (e.message || e));
+    msg(e.name === 'AbortError' ? T('Przerwano nagrywanie.', 'Recording stopped.') : T('Błąd: ', 'Error: ') + kitMsg(e.message || String(e)));
+    if (e.name !== 'AbortError' && window.LabLog) window.LabLog.add('error', T('Nagrywanie MP4: ', 'MP4 recording: ') + (e.message || e));
     return { error: e.message || String(e) };
   } finally {
     renderer.setPixelRatio(was.pr); stage.resize();
@@ -243,7 +247,7 @@ async function record() {
     $('recGo').disabled = false; $('recStop').disabled = true;
   }
 }
-opt($('recW'), Object.entries(RESOLUTIONS)); opt($('recRate'), Object.entries(BITRATES));
+opt($('recW'), Object.entries(RESOLUTIONS)); opt($('recRate'), Object.entries(BITRATES).map(([k, l]) => [k, tk(l)]));
 $('recW').onchange = () => { S.recW = +$('recW').value; recInfo(); save(); };
 $('recRate').onchange = () => { S.recRate = +$('recRate').value; save(); };
 for (const k of ['recFrom', 'recLen', 'recSamples']) $(k).oninput = () => { const x = +$(k).value; if (CHOICES[k](k === 'recSamples' ? Math.round(x) : x)) { S[k] = k === 'recSamples' ? Math.round(x) : x; recInfo(); save(); } };
@@ -253,13 +257,13 @@ function recInfo() {
   for (const k of ['recFrom', 'recLen', 'recSamples']) if (document.activeElement !== $(k)) $(k).value = S[k];
   $('recW').value = String(S.recW); $('recRate').value = String(S.recRate); $('recAudio').checked = S.recAudio;
   const { w, h } = frameSize(+S.recW, ASPECTS[S.aspect].a), n = Math.round(S.recLen * S.fps);
-  $('recSize').textContent = `${w} × ${h} · ${n} kl. · ${S.fps} kl./s`;
+  $('recSize').textContent = `${w} × ${h} · ${n} ${T('kl.', 'frames')} · ${S.fps} ${T('kl./s', 'fps')}`;
 }
 
 /* ---------------- pętla ---------------- */
 let last = performance.now(), running = true;
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;   // znacznik pierwszej klatki bywa wcześniejszy niż start (ujemny krok cofał czas)
   if (running && !rec) {
     if (playing) t += dt;
     set.stepTornado(playing ? dt : 0, camera);
@@ -274,18 +278,26 @@ function loop(now) {
 // record() — nagranie MP4 z ustawień okna Nagranie (recFrom, recLen, recW, recRate, recSamples, recAudio) → { size, url, … }
 window.FilmCameraApi = {
   rigs: Object.fromEntries(RIG_IDS.map((k) => [k, { label: RIGS[k].label, params: RIGS[k].params.map((p) => p[0]) }])),
-  set(o = {}) { const bad = pick(S, DEFAULTS, o, CHOICES); if (o.weather !== undefined || o.sunEl !== undefined || o.sunAz !== undefined) sky(); if (o.tornado !== undefined) setTornado(); if (o.paint !== undefined) set.setPaint(S.paint); changed(true); return { ...this.state(), rejected: bad }; },
+  set(o = {}) { if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('FilmCameraApi.set: an object of settings, e.g. { focal: 50, stop: 2.8 }'); const bad = pick(S, DEFAULTS, o, CHOICES); if (o.weather !== undefined || o.sunEl !== undefined || o.sunAz !== undefined) sky(); if (o.tornado !== undefined) setTornado(); if (o.paint !== undefined) set.setPaint(S.paint); changed(true); return { ...this.state(), rejected: bad }; },
   rig(id, params = {}) {
-    if (!Object.hasOwn(RIGS, id)) throw new Error(`FilmCameraApi.rig: nie ma ujęcia „${id}” (są: ${RIG_IDS.join(', ')})`);
+    if (typeof id !== 'string' || !Object.hasOwn(RIGS, id)) throw new Error(`FilmCameraApi.rig: no shot "${String(typeof id === 'string' ? id : typeof id)}" (there are: ${RIG_IDS.join(', ')})`);
+    if (!params || typeof params !== 'object') throw new Error('FilmCameraApi.rig: params is an object { name: number }');
     S.rig = id; const P = S.rigs[id], bad = [];
     for (const [k, val] of Object.entries(params)) { const d = RIGS[id].params.find((p) => p[0] === k); if (d && Number.isFinite(val) && val >= d[2] && val <= d[3]) P[k] = val; else bad.push(k); }
     changed(true); return { rig: id, params: { ...P }, rejected: bad };
   },
   orbit(yaw, pitch, dist) { for (const [k, val] of [['yaw', yaw], ['pitch', pitch], ['dist', dist]]) if (Number.isFinite(val)) orbit[k] = val; dirty = true; return { ...orbit }; },
-  seek(tt) { if (!(Number.isFinite(tt) && tt >= 0 && tt < 36000)) throw new Error('FilmCameraApi.seek: czas w sekundach, 0…36000'); t = tt; set.reset(tt); setWorld(tt); dirty = true; return this.state(); },
+  seek(tt) { if (!(Number.isFinite(tt) && tt >= 0 && tt < 36000)) throw new Error('FilmCameraApi.seek: time in seconds, 0…36000'); t = tt; set.reset(tt); setWorld(tt); dirty = true; return this.state(); },
   pause(on = true) { running = !on; },
   frame(add = false) { return renderFrame(!!add); },
-  refine(n = 64) { let k = 0; for (let i = 0; i < 64 && shoot.count < Math.min(256, n); i++) k += renderFrame(true); return { added: k, samples: shoot.count }; },
+  // refine(n): podklatki zatrzymanej klatki aż do n łącznie (najwyżej 256), w jednym wywołaniu najwyżej 64 nowe — praca karty
+  // na jedno wywołanie ograniczona (na karcie programowej 248 podklatek naraz to dziesiątki sekund); po więcej — znowu
+  refine(n = 64) {
+    if (!Number.isFinite(n) || n < 1) throw new Error('FilmCameraApi.refine: n sub-frames, 1…256');
+    const goal = Math.min(256, n, shoot.count + 64); let k = 0;
+    for (let i = 0; i < 64 && shoot.count < goal; i++) k += renderFrame(true);
+    return { added: k, samples: shoot.count };
+  },
   play(on = true) { playing = !!on; show(false); },
   state: () => ({ t, playing, rig: S.rig, focal: S.focal, stop: S.stop, focus: lastFocus, af: S.af, fps: S.fps, angle: S.angle, exposure: exposureTime(S.angle, S.fps), samples: shoot.count, car: car.group.position.toArray() }),
   dof() { const c = SENSORS[S.sensor].coc; return { ...depthOfField(S.focal, S.stop, c, lastFocus), coc: c, focus: lastFocus }; },
@@ -295,11 +307,11 @@ window.FilmCameraApi = {
 
 sky(); setTornado(); show(); recInfo(); setWorld(0);
 for (let i = 0; i < 40; i++) set.stepTornado(0.25, camera);   // trąba od razu widoczna (narasta przez kilka sekund)
-if (window.LabLoad) window.LabLoad.step('Gotowe', 1);
+if (window.LabLoad) window.LabLoad.step(T('Gotowe', 'Ready'), 1);
 // przy pierwszej wizycie: okna Ujęcie i Obiektyw (po lewej i po prawej), reszta z menu Okna
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
-  const K = 'tornado.filmcamera.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  const K = 'gameLab.filmCamera.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
   if (done) return;
   W.show('shot', true); W.show('lens', true);
   try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ }

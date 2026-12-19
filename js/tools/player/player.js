@@ -4,13 +4,19 @@
 // (js/render/film/library.js), przykłady, projekt ze studia, wczytane pliki JSON. Dla AI: PlayerApi.
 import { normalizeProject, SAMPLES, duration } from '../../render/film/edit.js';
 import { listFilms, getFilm, removeFilm } from '../../render/film/library.js';
+import { loadState } from '../../labs/shared/saved.js';
+import { onGestureEnd } from '../../core/gesture.js';
+import { T as tx, tk, kitMsg, LOC, translateDom } from '../../labs/film-camera/lang.js';   // tx(pl, en) — T to tu czas filmu
+
+translateDom();
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => k != null && e.append(k)); return e; };
-const PKEY = 'tornado.filmstudio.project.v1', JKEY = 'tornado.player.projects.v1', QKEY = 'tornado.player.v1';
+const PKEY = 'gameLab.filmStudio.project.v1', JKEY = 'gameLab.player.projects.v1', QKEY = 'gameLab.player.v1';
 const video = $('video'), view = $('view');
 let mode = null;   // 'mp4' | 'live'
-let Q = (() => { try { return { samples: 2, res: 0.75, vol: 0.9, ...JSON.parse(localStorage.getItem(QKEY) || '{}') }; } catch { return { samples: 2, res: 0.75, vol: 0.9 }; } })();
+// zapis: tylko poprawne wartości (podklatki i rozdzielczość z menu zębatki, głośność 0…1)
+const Q = loadState(QKEY, { samples: 2, res: 0.75, vol: 0.9 }, { samples: [1, 2, 4, 8], res: [0.5, 0.75, 1], vol: (v) => v >= 0 && v <= 1 });
 const saveQ = () => { try { localStorage.setItem(QKEY, JSON.stringify(Q)); } catch { /* prywatny tryb */ } };
 const fmt = (s) => { if (!Number.isFinite(s)) return '0:00'; const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(1).padStart(4, '0')}`; };
 const msg = (x) => { $('status').textContent = x; };
@@ -21,7 +27,7 @@ let E = null, P = null, total = 0, T = 0, playing = false, fps = 24;
 let actx = null, buffer = null, src = null, gain = null, t0 = 0, lastDraw = 0, dirty = false;
 async function engine() {
   if (E) return E;
-  if (window.LabLoad) window.LabLoad.step('Silnik filmu', 0.2);
+  if (window.LabLoad) window.LabLoad.step(tx('Silnik filmu', 'Film engine'), 0.2);
   const { createFilmEngine } = await import('../../labs/film-studio/engine.js');
   E = createFilmEngine(view, { project: () => P });
   E.renderer.domElement.classList.add('liveCanvas');
@@ -30,15 +36,15 @@ async function engine() {
 async function playProject(p, label) {
   stopAll();
   P = normalizeProject(p); total = duration(P); fps = P.fps; T = 0;
-  msg(`Wczytywanie „${P.title}”…`);
+  msg(tx(`Wczytywanie „${P.title}”…`, `Loading “${P.title}”…`));
   const e = await engine(); e.load(); mode = 'live'; view.classList.add('live'); view.classList.remove('mp4');
   for (let i = 0; i < 40; i++) e.stepTornado(0.25);
   $('title').textContent = label || P.title;
   dirty = true; icons();
   // dźwięk policzony z góry (offline): kamera każdej klatki bez rysowania, potem SoundtrackKit
-  msg('Dźwięk…'); buffer = null;
-  try { const t = performance.now(); buffer = await e.soundtrackFor(); msg(`„${P.title}” · ${fmt(total)} · ${P.shots.length} ujęć · dźwięk policzony w ${((performance.now() - t) / 1000).toFixed(1)} s`); }
-  catch (err) { msg('Bez dźwięku: ' + (err.message || err)); }
+  msg(tx('Dźwięk…', 'Sound…')); buffer = null;
+  try { const t = performance.now(); buffer = await e.soundtrackFor(); msg(tx(`„${P.title}” · ${fmt(total)} · ${P.shots.length} ujęć · dźwięk policzony w ${((performance.now() - t) / 1000).toFixed(1)} s`, `“${P.title}” · ${fmt(total)} · ${P.shots.length} shots · sound computed in ${((performance.now() - t) / 1000).toFixed(1)} s`)); }
+  catch (err) { msg(tx('Bez dźwięku: ', 'No sound: ') + kitMsg(err.message || String(err))); }
   setPlay(true);
 }
 function audioStart(at) {
@@ -77,12 +83,12 @@ const ICON = {
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ctl = $('ctl'), prog = $('prog'), tip = $('tip'), fill = prog.querySelector('.fill'), hov = prog.querySelector('.hov'), knob = prog.querySelector('.knob');
 $('gear').innerHTML = svg(ICON.gear);
-let muted = false, vol = (() => { try { const v = +JSON.parse(localStorage.getItem(QKEY) || '{}').vol; return Number.isFinite(v) ? v : 0.9; } catch { return 0.9; } })(), rate = 1;
+let muted = false, vol = Q.vol, rate = 1;
 $('vol').value = vol;
 const ended = () => mode && !playing && now() >= len() - 0.05;
 function icons() {
   $('play').innerHTML = svg(playing ? ICON.pause : ended() ? ICON.replay : ICON.play);
-  $('play').title = playing ? 'Pauza (k)' : 'Graj (k)';
+  $('play').title = playing ? tx('Pauza (k)', 'Pause (k)') : tx('Graj (k)', 'Play (k)'); $('play').setAttribute('aria-label', playing ? tx('Pauza', 'Pause') : tx('Graj', 'Play'));
   const v = muted ? 0 : vol; $('mute').innerHTML = svg(v === 0 ? ICON.mute : v < 0.5 ? ICON.low : ICON.vol);
   $('full').innerHTML = svg(document.fullscreenElement ? ICON.exit : ICON.full);
   $('big').innerHTML = svg(ended() ? ICON.replay : ICON.play); $('big').hidden = !mode || playing;
@@ -137,16 +143,16 @@ prog.addEventListener('pointermove', (e) => {
 });
 prog.addEventListener('pointerleave', () => { if (!prog.classList.contains('drag')) { tip.hidden = true; hov.style.inlineSize = '0'; } });
 prog.addEventListener('pointerdown', (e) => { if (!mode) return; prog.setPointerCapture(e.pointerId); prog.classList.add('drag'); seek(atX(e)); });
-prog.addEventListener('pointerup', (e) => { prog.classList.remove('drag'); tip.hidden = true; hov.style.inlineSize = '0'; try { prog.releasePointerCapture(e.pointerId); } catch { /* już */ } });
+onGestureEnd(prog, (e) => { prog.classList.remove('drag'); tip.hidden = true; hov.style.inlineSize = '0'; try { if (e && e.pointerId != null) prog.releasePointerCapture(e.pointerId); } catch { /* już */ } });   // puszczenie, anulowanie i utrata fokusu kończą przewijanie
 // zębatka: tempo, jakość projektów na żywo
 const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
 function setRate(r) { rate = r; if (mode === 'mp4') video.playbackRate = r; else if (playing) audioStart(T); menu(); }
 function menu() {
   const m = $('speedMenu'), item = (label, on, fn) => { const b = el('button', { type: 'button', className: on ? 'on' : '', textContent: label }); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
-  const kids = [el('div', { className: 'mh', textContent: 'Tempo' }), ...RATES.map((r) => item(r === 1 ? 'Normalne' : `${String(r).replace('.', ',')}×`, rate === r, () => setRate(r)))];
+  const kids = [el('div', { className: 'mh', textContent: tx('Tempo', 'Speed') }), ...RATES.map((r) => item(r === 1 ? tx('Normalne', 'Normal') : `${tx(String(r).replace('.', ','), String(r))}×`, rate === r, () => setRate(r)))];
   if (mode !== 'mp4') {
-    kids.push(el('div', { className: 'mh', textContent: 'Jakość (na żywo): podklatki' }), ...[1, 2, 4, 8].map((n) => item(n === 1 ? '1 (najszybciej)' : String(n), Q.samples === n, () => { Q.samples = n; saveQ(); dirty = true; menu(); })));
-    kids.push(el('div', { className: 'mh', textContent: 'Rozdzielczość' }), ...[0.5, 0.75, 1].map((x) => item(`${x * 100} %`, Q.res === x, () => { Q.res = x; saveQ(); dirty = true; menu(); })));
+    kids.push(el('div', { className: 'mh', textContent: tx('Jakość (na żywo): podklatki', 'Quality (live): sub-frames') }), ...[1, 2, 4, 8].map((n) => item(n === 1 ? tx('1 (najszybciej)', '1 (fastest)') : String(n), Q.samples === n, () => { Q.samples = n; saveQ(); dirty = true; menu(); })));
+    kids.push(el('div', { className: 'mh', textContent: tx('Rozdzielczość', 'Resolution') }), ...[0.5, 0.75, 1].map((x) => item(`${x * 100} %`, Q.res === x, () => { Q.res = x; saveQ(); dirty = true; menu(); })));
   }
   m.replaceChildren(...kids);
 }
@@ -175,23 +181,23 @@ const loadedJson = (() => { try { return JSON.parse(localStorage.getItem(JKEY) |
 const saveJson = () => { try { localStorage.setItem(JKEY, JSON.stringify(loadedJson)); } catch { /* za duże albo prywatny tryb */ } };
 function card({ title, sub, poster, onPlay, actions = [] }) {
   const img = poster ? el('img', { src: poster, alt: '' }) : el('div', { className: 'noPoster', textContent: '▶' });
-  const c = el('div', { className: 'film' }, el('button', { type: 'button', className: 'cover', title: 'Odtwórz' }, img), el('b', { textContent: title }), el('span', { textContent: sub }), el('div', { className: 'acts' }, ...actions));
+  const c = el('div', { className: 'film' }, el('button', { type: 'button', className: 'cover', title: tx('Odtwórz', 'Play') }, img), el('b', { textContent: title }), el('span', { textContent: sub }), el('div', { className: 'acts' }, ...actions));
   c.querySelector('.cover').onclick = onPlay;
   return c;
 }
 async function gallery() {
   const films = await listFilms().catch(() => null);
-  const rec = films == null ? [el('p', { className: 'note', textContent: 'Galeria nagrań niedostępna w tej przeglądarce (IndexedDB).' })]
-    : films.length ? films.map((f) => card({ title: f.title || f.name, sub: `${fmt(f.seconds)} · ${f.width} × ${f.height} · ${(f.size / 1048576).toFixed(1)} MB · ${new Date(f.created).toLocaleString('pl-PL')}`, poster: f.poster,
+  const rec = films == null ? [el('p', { className: 'note', textContent: tx('Galeria nagrań niedostępna w tej przeglądarce (IndexedDB).', 'The recordings gallery is not available in this browser (IndexedDB).') })]
+    : films.length ? films.map((f) => card({ title: f.title || f.name, sub: `${fmt(f.seconds)} · ${f.width} × ${f.height} · ${(f.size / 1048576).toFixed(1)} MB · ${new Date(f.created).toLocaleString(LOC)}`, poster: f.poster,
       onPlay: async () => { const full = await getFilm(f.id); if (full) playMp4(full.blob, f.title || f.name, f); },
-      actions: [(() => { const b = el('button', { type: 'button', textContent: 'Pobierz' }); b.onclick = async () => { const full = await getFilm(f.id); if (!full) return; const a = el('a', { href: URL.createObjectURL(full.blob), download: f.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }; return b; })(),
-        (() => { const b = el('button', { type: 'button', textContent: 'Usuń' }); b.onclick = async () => { if (b.dataset.sure) { await removeFilm(f.id); gallery(); } else { b.dataset.sure = '1'; b.textContent = 'Na pewno?'; } }; return b; })()] }))
-    : [el('p', { className: 'note', textContent: 'Brak nagrań. Nagraj film w studiu filmowym (● Nagraj MP4) — trafi tutaj.' })];
+      actions: [(() => { const b = el('button', { type: 'button', textContent: tx('Pobierz', 'Download') }); b.onclick = async () => { const full = await getFilm(f.id); if (!full) return; const a = el('a', { href: URL.createObjectURL(full.blob), download: f.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }; return b; })(),
+        (() => { const b = el('button', { type: 'button', textContent: tx('Usuń', 'Delete') }); b.onclick = async () => { if (b.dataset.sure) { await removeFilm(f.id); gallery(); } else { b.dataset.sure = '1'; b.textContent = tx('Na pewno?', 'Sure?'); } }; return b; })()] }))
+    : [el('p', { className: 'note', textContent: tx('Brak nagrań. Nagraj film w studiu filmowym (● Nagraj MP4) — trafi tutaj.', 'No recordings. Record a film in the film studio (● Record MP4) — it will land here.') })];
   const proj = [];
-  try { const raw = localStorage.getItem(PKEY); if (raw) { const p = normalizeProject(JSON.parse(raw)); proj.push(card({ title: `${p.title} (ze studia)`, sub: `${fmt(duration(p))} · ${p.shots.length} ujęć · na żywo`, onPlay: () => playProject(p, p.title) })); } } catch { /* brak */ }
-  for (const [k, [label, p0]] of Object.entries(SAMPLES)) { const p = normalizeProject(p0); proj.push(card({ title: label, sub: `${fmt(duration(p))} · ${p.shots.length} ujęć · przykład, na żywo`, onPlay: () => playProject(p, label) })); void k; }
-  loadedJson.forEach((p0, i) => { const p = normalizeProject(p0); proj.push(card({ title: p.title, sub: `${fmt(duration(p))} · ${p.shots.length} ujęć · wczytany plik`, onPlay: () => playProject(p, p.title),
-    actions: [(() => { const b = el('button', { type: 'button', textContent: 'Usuń z listy' }); b.onclick = () => { loadedJson.splice(i, 1); saveJson(); gallery(); }; return b; })()] })); });
+  try { const raw = localStorage.getItem(PKEY); if (raw) { const p = normalizeProject(JSON.parse(raw)); proj.push(card({ title: `${p.title} ${tx('(ze studia)', '(from the studio)')}`, sub: `${fmt(duration(p))} · ${p.shots.length} ${tx('ujęć · na żywo', 'shots · live')}`, onPlay: () => playProject(p, p.title) })); } } catch { /* brak */ }
+  for (const [k, [label, p0]] of Object.entries(SAMPLES)) { const p = normalizeProject(p0); proj.push(card({ title: tk(label), sub: `${fmt(duration(p))} · ${p.shots.length} ${tx('ujęć · przykład, na żywo', 'shots · example, live')}`, onPlay: () => playProject(p, tk(label)) })); void k; }
+  loadedJson.forEach((p0, i) => { const p = normalizeProject(p0); proj.push(card({ title: p.title, sub: `${fmt(duration(p))} · ${p.shots.length} ${tx('ujęć · wczytany plik', 'shots · loaded file')}`, onPlay: () => playProject(p, p.title),
+    actions: [(() => { const b = el('button', { type: 'button', textContent: tx('Usuń z listy', 'Remove from the list') }); b.onclick = () => { loadedJson.splice(i, 1); saveJson(); gallery(); }; return b; })()] })); });
   $('recList').replaceChildren(...rec); $('projList').replaceChildren(...proj);
 }
 // otwieranie pliku: MP4 — do odtworzenia (nie zapisuje się), JSON — projekt na żywo (zostaje na liście)
@@ -199,9 +205,9 @@ async function openFile(f) {
   if (!f) return;
   if (/\.json$/i.test(f.name) || f.type === 'application/json') {
     try { const p = JSON.parse(await f.text()); loadedJson.unshift(p); loadedJson.length = Math.min(loadedJson.length, 20); saveJson(); gallery(); playProject(p); }
-    catch (e) { msg('To nie jest projekt filmu (JSON): ' + e.message); }
+    catch (e) { msg(tx('To nie jest projekt filmu (JSON): ', 'This is not a film project (JSON): ') + e.message); }
   } else if (/^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name)) playMp4(f, f.name);
-  else msg('Nieznany plik — MP4 albo projekt JSON.');
+  else msg(tx('Nieznany plik — MP4 albo projekt JSON.', 'Unknown file — MP4 or a JSON project.'));
 }
 $('open').onclick = () => $('file').click();
 $('file').onchange = () => { openFile($('file').files[0]); $('file').value = ''; };
@@ -238,18 +244,18 @@ requestAnimationFrame(loop);
 // PlayerApi: list() — galeria, play(nazwa przykładu | projekt), mp4(blob), seek(t), pause(), state()
 window.PlayerApi = {
   async list() { return { films: (await listFilms().catch(() => [])).map((f) => ({ id: f.id, title: f.title, seconds: f.seconds })), samples: Object.keys(SAMPLES), loaded: loadedJson.length }; },
-  play(p) { if (typeof p === 'string') { if (!Object.hasOwn(SAMPLES, p)) throw new Error(`PlayerApi.play: nie ma przykładu „${p}” (są: ${Object.keys(SAMPLES).join(', ')})`); return playProject(SAMPLES[p][1], SAMPLES[p][0]); } if (!p || typeof p !== 'object') throw new Error('PlayerApi.play: nazwa przykładu albo projekt'); return playProject(p); },
-  async film(id) { const f = await getFilm(id); if (!f) throw new Error('PlayerApi.film: nie ma filmu ' + id); playMp4(f.blob, f.title || f.name, f); return true; },
-  seek(t) { if (!Number.isFinite(t)) throw new Error('PlayerApi.seek: czas w sekundach'); seek(t); return now(); },
+  play(p) { if (typeof p === 'string') { if (!Object.hasOwn(SAMPLES, p)) throw new Error(`PlayerApi.play: no example "${p}" (there are: ${Object.keys(SAMPLES).join(', ')})`); return playProject(SAMPLES[p][1], SAMPLES[p][0]); } if (!p || typeof p !== 'object') throw new Error('PlayerApi.play: an example name or a project'); return playProject(p); },
+  async film(id) { const f = await getFilm(id); if (!f) throw new Error('PlayerApi.film: no film ' + id); playMp4(f.blob, f.title || f.name, f); return true; },
+  seek(t) { if (!Number.isFinite(t)) throw new Error('PlayerApi.seek: time in seconds'); seek(t); return now(); },
   pause() { setPlay(false); }, resume() { setPlay(true); },
   frame() { if (mode === 'live' && E) { E.renderAt(T, { samples: Q.samples, res: Q.res }); return T; } return now(); },
   state: () => ({ mode, playing, t: now(), length: len(), sound: !!buffer }),
 };
 gallery();
-if (window.LabLoad) window.LabLoad.step('Gotowe', 1);
+if (window.LabLoad) window.LabLoad.step(tx('Gotowe', 'Ready'), 1);
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
-  const K = 'tornado.player.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  const K = 'gameLab.player.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
   if (!done) { W.show('gallery', true); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } }
 })();
 icons();

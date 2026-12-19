@@ -255,7 +255,7 @@
     "js/audio/voice/voicekit.js": {
       "from": "js/audio/voice/voicekit.js",
       "repo": "poligon",
-      "commit": "7913f61",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "js/behaviors/land/building/site.js": {

@@ -30,8 +30,10 @@
   --sound:#9a8cff;     /* grupa laboratoriów dźwięku (muzyka · efekty · mowa): poświata w menu, podświetlenie kafelków */
   --sdf:#7fd6ff;       /* grupa postaci SDF i pixel art (Kostnica · Walkers · generator zombie): poświata, podświetlenie kafelków */
   --geology:#e48fae;   /* grupa geologii (skały · minerały): poświata w menu, podświetlenie kafelków — róż agatu */
-  --chem:#5fd0a0;
-  --bio:#a6d65a;       /* grupa biologii (biologia · genetyka): poświata w menu, podświetlenie kafelków — zieleń młodego liścia */      /* grupa chemii (laboratorium · tryb gry): poświata w menu, podświetlenie kafelków — zieleń fluorescencji */
+  --chem:#5fd0a0;      /* grupa chemii (laboratorium · tryb gry): poświata w menu, podświetlenie kafelków — zieleń fluorescencji */
+  --bio:#a6d65a;       /* grupa biologii (biologia · genetyka): poświata w menu, podświetlenie kafelków — zieleń młodego liścia */
+  --film:#f0be4e;      /* grupa filmu (kamera · studio): poświata w menu, podświetlenie kafelków — bursztyn taśmy filmowej */
+  --cat-film:#f0be4e;  /* film (kamera filmowa, studio filmowe) */
   --cat-effects:#ff7a5c;
   /* odznaki efektów (laboratorium efektów): lot, w miejscu, punktowy, obszarowy */
   --badge-flight:#ffb35a;
@@ -96,6 +98,8 @@
   --geology:#c25d82;
   --chem:#2e9e78;
   --bio:#5e8f1c;
+  --film:#b5841a;
+  --cat-film:#b5841a;
   --cat-voxels:#2f93d6;
   --cat-tools:#7d8896;
   --cat-wiki:#b98d12;

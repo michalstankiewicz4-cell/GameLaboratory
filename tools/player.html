@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-own-pl>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Player filmów — MP4 i projekty na żywo | Tornado.io</title>
-<meta name="description" content="Tornado.io: player filmów — nagrania MP4 ze studia filmowego i z dysku, projekty studia grane na żywo w 3D z dźwiękiem, galeria nagrań i przykładów.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Film player — MP4 and live projects | GameLaboratory">Player filmów — MP4 i projekty na żywo | GameLaboratory</title>
+<meta name="description" content="GameLaboratory film player: MP4 recordings from the film studio and from disk, film studio projects played live in 3D with sound, a gallery of recordings and examples.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/tools/player.html">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="stylesheet" href="../ui/style/sea.css">
 <link rel="stylesheet" href="../ui/ui.css">
 <link rel="stylesheet" href="../ui/pages/player.css">
 </head>
-<!-- Player filmów (js/tools/player/): MP4 (<video>), projekty na żywo (silnik filmu js/labs/film-studio/engine.js), galeria (js/render/film/library.js). -->
+<!-- Player filmów (js/tools/player/): MP4 (<video>), projekty na żywo (silnik filmu js/labs/film-studio/engine.js), galeria
+     (FilmLibrary js/render/film/library.js). Z poligonu Tornado.io (pozycja 9 planu docs/guides/poligon.md). -->
 <body class="lab viewFits">
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-en="Loading the player…">Ładowanie playera…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
 <script src="../ui/shell/log.js"></script>
 <script src="../ui/data/versions.js"></script>
 <script src="../ui/data/catalog.js"></script>
@@ -21,47 +24,45 @@
 <div id="view"><div id="stageBox"><video id="video" playsinline></video></div>
   <div id="ctl" class="show">
     <div class="top"><b id="title"></b></div>
-    <button type="button" id="big" class="big" aria-label="Graj" hidden></button>
+    <button type="button" id="big" class="big" aria-label="Graj" data-aria-en="Play" hidden></button>
     <div id="flash" class="flash"></div>
     <div id="speedMenu" class="menu" hidden></div>
     <div class="bottom">
-      <div id="prog" class="prog" role="slider" aria-label="Przewijanie" tabindex="0"><div class="rail"><i class="hov"></i><i class="fill"></i><i class="knob"></i></div><b id="tip" class="tip" hidden>0:00</b></div>
+      <div id="prog" class="prog" role="slider" aria-label="Przewijanie" data-aria-en="Seek" tabindex="0"><div class="rail"><i class="hov"></i><i class="fill"></i><i class="knob"></i></div><b id="tip" class="tip" hidden>0:00</b></div>
       <div class="btns">
-        <button type="button" id="play" class="ib" title="Graj (k)" aria-label="Graj"></button>
-        <div class="vol"><button type="button" id="mute" class="ib" title="Wycisz (m)" aria-label="Wycisz"></button><input type="range" id="vol" min="0" max="1" step="0.02" value="0.9" aria-label="Głośność"></div>
+        <button type="button" id="play" class="ib" title="Graj (k)" data-title-en="Play (k)" aria-label="Graj" data-aria-en="Play"></button>
+        <div class="vol"><button type="button" id="mute" class="ib" title="Wycisz (m)" data-title-en="Mute (m)" aria-label="Wycisz" data-aria-en="Mute"></button><input type="range" id="vol" min="0" max="1" step="0.02" value="0.9" aria-label="Głośność" data-aria-en="Volume"></div>
         <b class="tc" id="time">0:00 / 0:00</b>
         <span class="sp"></span>
-        <button type="button" id="gear" class="ib" title="Ustawienia" aria-label="Ustawienia"></button>
-        <button type="button" id="full" class="ib" title="Pełny ekran (f)" aria-label="Pełny ekran"></button>
+        <button type="button" id="gear" class="ib" title="Ustawienia" data-title-en="Settings" aria-label="Ustawienia" data-aria-en="Settings"></button>
+        <button type="button" id="full" class="ib" title="Pełny ekran (f)" data-title-en="Full screen (f)" aria-label="Pełny ekran" data-aria-en="Full screen"></button>
       </div>
     </div>
   </div>
 </div>
 <div class="bar">
-  <button type="button" id="open" title="Otwórz MP4 albo projekt JSON (albo upuść plik na stronę)">Otwórz plik…</button>
+  <button type="button" id="open" title="Otwórz MP4 albo projekt JSON (albo upuść plik na stronę)" data-title-en="Open an MP4 or a JSON project (or drop a file on the page)" data-en="Open a file…">Otwórz plik…</button>
   <input type="file" id="file" accept="video/*,.mp4,.json,application/json" hidden>
   <span class="sp"></span>
-  <span class="dimtxt" id="status">Wybierz film z galerii albo otwórz plik.</span>
+  <span class="dimtxt" id="status" data-en="Pick a film from the gallery or open a file.">Wybierz film z galerii albo otwórz plik.</span>
 </div>
+<div class="foot"><span id="fps" data-auto></span><span class="sp"></span><span>GameLaboratory</span></div>
+<script src="../ui/shell/bars.js"></script>
 <aside class="panel" data-std="info">
-  <h2 class="stdName">Player filmów</h2>
-  <p class="stdText">Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D, tym samym silnikiem co studio, z dźwiękiem policzonym przed startem. Sterowanie jak w YouTube: kliknięcie w obraz lub spacja / k — graj, pauza; ← → — 5 s, j l — 10 s, , . — klatka (w pauzie), 0–9 — miejsce w filmie, m — wycisz, ↑ ↓ — głośność, f — pełny ekran (też dwuklik), &lt; &gt; — tempo. Zębatka: tempo i jakość projektów na żywo.</p>
+  <h2 class="stdName" data-en="Film player">Player filmów</h2>
+  <p class="stdText" data-en="Plays MP4 recordings from the film studio (they land in the gallery by themselves) and files from disk, and studio projects — live in 3D, with the same engine as the studio, with sound computed before the start. Controls as on a video site: a click on the picture or Space / k — play, pause; ← → — 5 s, j l — 10 s, , . — a frame (when paused), 0–9 — a place in the film, m — mute, ↑ ↓ — volume, f — full screen (also a double click), &lt; &gt; — speed. The gear: speed and the quality of live projects.">Odtwarza nagrania MP4 ze studia filmowego (same trafiają do galerii) i pliki z dysku, a projekty studia — na żywo w 3D, tym samym silnikiem co studio, z dźwiękiem policzonym przed startem. Sterowanie jak w serwisach z filmami: kliknięcie w obraz lub spacja / k — graj, pauza; ← → — 5 s, j l — 10 s, , . — klatka (w pauzie), 0–9 — miejsce w filmie, m — wycisz, ↑ ↓ — głośność, f — pełny ekran (też dwuklik), &lt; &gt; — tempo. Zębatka: tempo i jakość projektów na żywo.</p>
+  <p class="note" data-en="For AI: PlayerApi { list, play, film, seek, pause, resume, frame, state }.">Dla AI: PlayerApi { list, play, film, seek, pause, resume, frame, state }.</p>
 </aside>
 <aside class="panel" data-window="gallery" data-title="Gallery" data-title-pl="Galeria" data-side="left">
-  <h3>Nagrania</h3>
+  <h3 data-en="Recordings">Nagrania</h3>
   <div class="films" id="recList"></div>
-  <h3>Projekty (na żywo)</h3>
+  <h3 data-en="Projects (live)">Projekty (na żywo)</h3>
   <div class="films" id="projList"></div>
-  <p class="note">Nagrania są w tej przeglądarce (IndexedDB) — do przeniesienia: Pobierz. Projekty grane na żywo liczą obraz w czasie odtwarzania: jakość — zębatka na pasku playera.</p>
+  <p class="note" data-en="Recordings live in this browser (IndexedDB) — to move one: Download. Projects played live compute the picture while playing: quality — the gear on the player bar.">Nagrania są w tej przeglądarce (IndexedDB) — do przeniesienia: Pobierz. Projekty grane na żywo liczą obraz w czasie odtwarzania: jakość — zębatka na pasku playera.</p>
 </aside>
 <aside class="panel" data-std="perf">
   <div class="stats" id="stats"></div>
 </aside>
-<div class="foot">
-  <span id="fps"></span>
-  <span class="sp"></span>
-  <span>Tornado.io</span>
-</div>
 <script src="../ui/shell/perf.js"></script>
 <script src="../ui/shell/labwin.js"></script>
 <script src="../ui/shell/windows.js"></script>
