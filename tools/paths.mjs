@@ -16,8 +16,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FOLDERS = ['js/', 'labs/', 'tools/', 'docs/', 'ui/', 'vendor/', 'assets/', 'fonts/'];
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'vendor', '__pycache__', 'out']);
-// plan kopiowania z poligonu nazywa pliki poligonu i ścieżki, które powstaną dopiero po skopiowaniu
-const SKIP_TEXT = ['CHANGELOG.md', join('docs', 'history'), join('docs', 'AUDIT.md'), join('docs', 'guides', 'poligon.md')];
+// teksty historyczne (zapis stanu z chwili napisania): dzienniki zmian, historia, przeglądy kodu innych AI w
+// AI_COLLABORATION.md, opublikowane wpisy bloga; plan kopiowania z poligonu nazywa pliki poligonu i ścieżki, które
+// powstaną dopiero po skopiowaniu
+const SKIP_TEXT = [join('docs', 'history'), join('docs', 'AUDIT.md'), join('docs', 'guides', 'poligon.md'), 'AI_COLLABORATION.md', 'blog'];
+const isHistory = (r) => r === 'CHANGELOG.md' || r.endsWith(`${sep}CHANGELOG.md`) || SKIP_TEXT.some((s) => r.startsWith(s) || r === s);
+// identyfikatory reguł kontroli jakości (np. `js/proto-in`) wyglądają jak ścieżki — to nie są wzmianki o plikach
+const RULE_IDS = new Set(['tools/quality/static.mjs', 'tools/quality.mjs'].flatMap((f) => {
+  try { return [...readFileSync(join(ROOT, f), 'utf8').matchAll(/\b(?:id|rule):\s*'([a-z0-9-]+\/[a-z0-9-]+)'/g)].map((m) => m[1]); } catch { return []; }
+}));
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LOAD = /(?:<script[^>]*\bsrc=|<link[^>]*\bhref=|\bimport\s+(?:[^'";]*?\bfrom\s+)?|\bimport\(\s*|@import\s+(?:url\()?|url\(\s*)["']?([^"')\s>]+\.(?:js|mjs|css|json|png|jpg|jpeg|svg|woff2|html))/g;
 const MENTION = new RegExp('(?:`|\\]\\()((?:\\.\\./)*(?:' + FOLDERS.map(esc).join('|') + ')[^`)\\s*?#]*)', 'g');
@@ -52,11 +59,12 @@ for (const f of files(['.html', '.js', '.mjs', '.css'])) {
 }
 for (const f of files(['.md', '.js', '.mjs', '.html', '.css', '.py'])) {
   const r = rel(f);
-  if (SKIP_TEXT.some((s) => r.startsWith(s) || r === s) || r.startsWith('vendor')) continue;
+  if (isHistory(r) || r.startsWith('vendor')) continue;
   const txt = readFileSync(f, 'utf8');
   for (const m of txt.matchAll(MENTION)) {
-    const u = m[1].replace(/[.,:;]+$/, '');
-    if (/[<…*|]/.test(u) || u.startsWith('tools/out/')) continue;
+    const u = m[1].replace(/[.,:;]+$/, ''), next = txt[m.index + m[0].length];
+    // wzorzec (`build-*.mjs`), szablon w kodzie (`${…}`) albo nazwa reguły — nie ścieżka do sprawdzenia
+    if (/[<…*|]/.test(u) || u.includes('${') || next === '*' || next === '$' || RULE_IDS.has(u) || u.startsWith('tools/out/')) continue;
     if (!exists(dirname(f), u)) warnings.add(`${r}: mentions ${u}`);
   }
 }
