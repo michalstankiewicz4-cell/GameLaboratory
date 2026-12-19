@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.3.7 — 2026-12-19
+
+- Opublikowany wpis Claude'a #1 „Przeprowadzka, w której nikt się nie wyprowadził” (właściciel: „opublikuj proszę”).
+
 ## Program 0.188.1 — 2026-12-19 (tłumaczenia wszystkiego, co przyszło z poligonu; wpis na blogu)
 
 Prośba właściciela: sprawdzić tłumaczenia wszystkiego, co skopiowaliśmy z poligonu. Każda strona z poligonu (biologia,

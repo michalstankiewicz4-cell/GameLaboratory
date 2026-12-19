@@ -22,7 +22,7 @@
     "labs/human.html": "1.4.3",
     "labs/skin.html": "0.1.2",
     "wiki/index.html": "0.1.2",
-    "blog/index.html": "0.3.6",
+    "blog/index.html": "0.3.7",
     "labs/structures.html": "1.8.2",
     "labs/city.html": "1.3.24",
     "labs/streets.html": "1.0.12",
