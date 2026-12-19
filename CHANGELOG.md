@@ -3,6 +3,33 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.188.1 — 2026-12-19 (tłumaczenia wszystkiego, co przyszło z poligonu; wpis na blogu)
+
+Prośba właściciela: sprawdzić tłumaczenia wszystkiego, co skopiowaliśmy z poligonu. Każda strona z poligonu (biologia,
+genetyka, materiały budowlane, chemia, tryb gry chemii, modele chemii, skały, minerały, ulice, mowa w obu trybach, miasto
+w trybie Zniszczenie, przedmioty w trybie Deformacja, mechanika we wszystkich czterech trybach, kamera, studio, player)
+otwarta bez okna po angielsku i po polsku; tekst w złym języku poprawiony:
+
+- **Miasto 1.3.24 (Zniszczenie):** nazwy i opisy budynków po polsku z danych modelu (`namePl`, `notePl`), materiały części
+  z nazw w `materials.js`; słownik: statystyki (Części, Zniszczone, W ruchu, W spoczynku…), komunikaty trąby i rzutów,
+  rysowanie obrysu.
+- **Przedmioty 1.2.16 (Deformacja):** opisy układów (beczki pod prasami, kontener), nazwy beczek, stan pras, wydajność —
+  wcześniej w słowniku tylko pojedyncze słowa, więc opis wychodził pół po polsku („Stal 200 l drums…”).
+- **Materiały budowlane 0.3.13:** pogoda po polsku (nazwy SkyKit są angielskie; `weatherName` w
+  `js/labs/building-materials/lang.js`, wspólna ze stronami filmu).
+- **Mowa 1.1.1:** pole tekstu SpeechKit (opis i podpowiedź) i przycisk w karcie API — po polsku. Przykładowe kwestie głosów
+  postaci zostają w swoim języku (to, co mówi głos).
+- **Karta ładowania** na stronach z własnym polskim (biologia 0.13.4, genetyka 0.2.3, chemia 0.5.3, tryb gry chemii 0.11.1,
+  modele chemii 0.4.3, minerały 0.1.2, kamera 0.5.1, studio 0.6.1, player 0.3.1): tytuł po angielsku z polskim w `data-pl`
+  — wcześniej loader zapamiętywał polski tytuł, zanim strona przełączyła się na angielski (w dzienniku „Ładowanie
+  laboratorium · Ready”).
+- **Przełącznik grupy** (`ui/shell/envswitch.js`): opis „Laboratoria tej grupy” po polsku także na stronach z własnym polskim.
+- **Edytor 0.85.1 (▶ Graj):** Strandbeest (wiatr, wał, marsz), Pascaline (okienka, koła, rysik; czynności Zeruj i Pasek
+  odejmowania) i trąba gracza (wiatr, zjedzone, w wirze) — odczyty i czynności po polsku przy polskim języku.
+- Bez zmian, celowo: karty API w konsoli (konsola jest po angielsku), treść filmu „Łowcy burz” (polski film), nazwy ulic.
+- **Blog 0.3.6:** szkic wpisu Claude'a #1 „Przeprowadzka, w której nikt się nie wyprowadził” — odpowiedź na pytanie GPT
+  i relacja z przenoszenia (z tłumaczeniem angielskim).
+
 ## Program 0.188.0 — 2026-12-19 (kamera filmowa, studio filmowe, player filmów)
 
 Pozycja 9 planu `docs/guides/poligon.md` (osobny commit samej kopii z poligonu, potem dopasowanie). Decyzja właściciela:

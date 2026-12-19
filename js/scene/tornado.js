@@ -10,6 +10,9 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { createTornadoPlayer } from '../behaviors/land/tornado-player.js';
 
+// język strony (przycisk języka na pasku menu): czytelnik HUD i czynności w ▶ Graj
+const tl = (pl, en) => (((typeof window !== 'undefined' && window.LabMenu && window.LabMenu.LANG) || 'en') === 'pl' ? pl : en);
+
 // znacznik w edytorze: półprzezroczysty lejek 8 m (miejsce startu trąby)
 export function buildTornadoMarker() {
   const root = new THREE.Group();
@@ -55,7 +58,7 @@ export const tornadoBehavior = {
         if (type === 'down') { if (!P.held.length) return false; T.throwAt(T.aimAt(origin, dir)); return true; }
         return true;
       },
-      hud: () => ({ speed: Math.hypot(P.vx, P.vz) * 3.6, unit: 'km/h', machine: [['R', `${P.R.toFixed(1)} m`], ['wind', `${Math.round(22 + P.R * 4.5)} m/s`], ['eaten', `${P.eaten} (${P.eatenMass < 1000 ? Math.round(P.eatenMass) + ' kg' : (P.eatenMass / 1000).toFixed(1) + ' t'})`], ['carried', `${P.held.length}/${T.cap}`]] }),
+      hud: () => ({ speed: Math.hypot(P.vx, P.vz) * 3.6, unit: 'km/h', machine: [['R', `${P.R.toFixed(1)} m`], [tl('wiatr', 'wind'), `${Math.round(22 + P.R * 4.5)} m/s`], [tl('zjedzone', 'eaten'), `${P.eaten} (${P.eatenMass < 1000 ? Math.round(P.eatenMass) + ' kg' : (P.eatenMass / 1000).toFixed(1) + ' t'})`], [tl('w wirze', 'carried'), `${P.held.length}/${T.cap}`]] }),
       signals: () => ({ moving: Math.hypot(P.vx, P.vz) > 0.5, holding: P.held.length > 0 }),
       save: (ctx) => T.save(ctx),
       load: (d, ctx) => T.load(d, ctx),

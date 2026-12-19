@@ -43,3 +43,23 @@ window.LabPL.add({
   "After dusk the windows light up — the same ones near and far.": "Po zmroku okna się zapalają — te same blisko i daleko.",
 });
 window.LabPL.add({ "tri": "tr.", "calls": "wywołań", "near": "blisko", "far": "daleko", "mesh": "siatka", "baked": "wypalona", "triangles": "trójkątów", "draw calls": "wywołań rysowania", "high": "wysokości", "walls": "ściany", "save as PNG": "zapisz jako PNG", "Warsaw": "Warszawa", "Colour": "Kolor", "Normals": "Normalne", "Height": "Wysokość", "Windows": "Okna", "Tenement": "Kamienica" }, { frag: true });
+window.LabPL.add({   // tryb Zniszczenie (z Tornado.io) i opis budynku jako JSON
+  "Six different buildings side by side — for throws and the tornado going through.": "Sześć różnych budynków obok siebie — do rzucania i przejścia trąby.",
+  "Parts": "Części", "Destroyed": "Zniszczone", "Debris": "Gruz", "Moving": "W ruchu", "At rest": "W spoczynku", "Size": "Wymiary",
+  "Meshes in batches": "Siatki w paczkach", "Vertices": "Wierzchołki", "Batches (materials)": "Paczki (materiały)", "Built in": "Zbudowane w",
+  "The part held — hit harder or once more": "Część wytrzymała — uderz mocniej albo jeszcze raz", "The items are still being built…": "Przedmioty jeszcze się budują…",
+  "A tornado at that point — Stop switches it off": "Trąba w tym miejscu — Stop ją wyłącza", "The tornado goes through the building": "Trąba przechodzi przez budynek",
+  "Brick": "Cegła", "Plaster on brick": "Tynk na cegle", "Hollow blocks": "Pustaki", "Concrete": "Beton", "Precast panel": "Wielka płyta", "Boards": "Deski",
+  "Wooden floor": "Strop drewniany", "Beam": "Belka", "Window frame": "Rama okna", "Door": "Drzwi", "Glass": "Szkło", "Roof tiles": "Dachówka",
+  "Corrugated sheet": "Blacha falista", "Sheet metal": "Blacha", "Ceramic cladding on brick": "Okładzina ceramiczna na cegle", "Curtain-wall glass": "Szkło fasadowe",
+  "Aluminium panel": "Panel aluminiowy", "Steel truss": "Kratownica stalowa", "Roofing felt": "Papa", "Roof": "Dach",
+  "A description as JSON; missing fields come from the type. Types: house, tenement, block, tower, office, market.":
+    "Opis jako JSON; brakujące pola biorą się z rodzaju. Rodzaje: house, tenement, block, tower, office, market.",
+  "Far version": "Wersja daleka", "Ground: glass wall": "Parter: ściana szklana", "Ground: plain wall": "Parter: zwykła ściana",
+  "Give the building a name first.": "Najpierw nadaj budynkowi nazwę.", "Copy it from the box.": "Skopiuj go z pola.", "Finish outline": "Zamknij obrys",
+  "Click the corners on the ground; Enter, a click on the first point or Finish closes the outline, Esc cancels.":
+    "Klikaj narożniki na gruncie; Enter, kliknięcie pierwszego punktu albo Zamknij obrys kończy obrys, Esc anuluje.",
+  "The outline crosses itself — draw it again without crossing lines.": "Obrys przecina sam siebie — narysuj go jeszcze raz bez krzyżujących się linii.",
+  "An outline needs at least 3 corners and some area.": "Obrys potrzebuje co najmniej 3 narożników i jakiejś powierzchni.", "Stop": "Stop",
+});
+window.LabPL.add({ "Not loaded: ": "Nie wczytano: ", "Not applied: ": "Nie zastosowano: ", "Wall (": "Ściana (" }, { frag: true });

@@ -1,9 +1,9 @@
 // Język kamery filmowej, studia filmowego i playera filmów (strony z własnym polskim, <html data-own-pl>):
 // T(pl, en), translateDom() — z js/labs/building-materials/lang.js; tk(tekst) — nazwy z kitów filmu (js/render/film/,
 // js/labs/film-camera/cast.js — pisane po polsku, jak na poligonie, żeby kopie dało się łączyć) po angielsku;
-// weatherName(id, w) — pogoda SkyKit po polsku (jej nazwy w kicie są angielskie).
+// weatherName(id, w) — pogoda SkyKit po polsku (z lang.js materiałów budowlanych).
 import { EN } from '../building-materials/lang.js';
-export { T, EN, LOC, num, translateDom } from '../building-materials/lang.js';
+export { T, EN, LOC, num, translateDom, weatherName } from '../building-materials/lang.js';
 
 const KIT = {
   // RigKit (js/render/film/rigs.js): ujęcia
@@ -53,8 +53,6 @@ const KIT = {
 };
 export const tk = (s) => (EN && typeof s === 'string' && Object.hasOwn(KIT, s) ? KIT[s] : s);
 
-const WEATHER_PL = { clear: 'Bezchmurnie', fair: 'Cumulusy pięknej pogody', broken: 'Rozerwane chmury', overcast: 'Całkowite zachmurzenie', rain: 'Deszcz', fog: 'Mgła morska', storm: 'Burza' };
-export const weatherName = (k, w) => (EN ? (w && w.label) || k : WEATHER_PL[k] || (w && w.label) || k);
 
 // komunikaty kitów filmu pokazywane w oknach (uwagi scenariusza ScriptKit, błędy nagrywania RecordKit) — po angielsku
 const MSG = [

@@ -31,3 +31,7 @@ window.LabPL.add({
   "Loudness shimmer": "Drżenie głośności", "Pitch drift": "Wahanie tonu", "Seed": "Ziarno", "Man": "Mężczyzna", "Woman": "Kobieta", "Old man": "Starszy pan", "Own": "Własny",
 });
 window.LabPL.add({ "tense": "napięty", "breathy": "zdyszany", "modal": "zwykły", "sounds": "głosek", "computed in": "policzone w", "no stress": "bez akcentu", "pitch": "ton", "words": "wyrazy", "The head did not load:": "Głowa się nie wczytała:" }, { frag: true });
+window.LabPL.add({   // tryb Mowa (SpeechKit) i okno API głosów
+  "Text to say": "Tekst do powiedzenia", "Type a sentence in Polish…": "Wpisz zdanie po polsku…", "{ text, voice } as JSON.": "{ text, voice } jako JSON.",
+  "Say (VoiceApi.say)": "Powiedz (VoiceApi.say)",
+});

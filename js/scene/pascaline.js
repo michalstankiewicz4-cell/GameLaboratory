@@ -16,6 +16,9 @@ import { buildPascalineMeshes } from '../models/mech/pascaline/pascaline-mesh.js
 import { createPascaline } from '../behaviors/land/mech/pascaline.js';
 import { disposeObject } from '../render/dispose.js';
 
+// język strony (przycisk języka na pasku menu): czytelnik HUD i czynności w ▶ Graj
+const tl = (pl, en) => (((typeof window !== 'undefined' && window.LabMenu && window.LabMenu.LANG) || 'en') === 'pl' ? pl : en);
+
 const H = 1 / 60, MAX_STEPS = 2, ALPHA = 0.55;   // stały krok (40 podkroków); skrzynka półprzezroczysta jak na poligonie
 // stół: wierzch blatu na wysokości TABLE, dno skrzynki maszyny (6 mm pod zerem modelu) na blacie; fizyka liczy w układzie
 // maszyny (meshes.root), więc wysokość stołu nic w ruchu nie zmienia
@@ -92,9 +95,9 @@ export const pascalineBehavior = {
         return true;
       },
       hover(origin, dir) { const p = onPlane(origin, dir); if (p && !P.hand.busy && !writing) P.stylus.set(p.x, p.z, false); return nearWheel(p); },
-      actions: () => [{ id: 'zero', label: 'Zero', kind: 'once' }, { id: 'sub', label: 'Subtraction bar', kind: 'toggle', on: mode === 'sub' }],
+      actions: () => [{ id: 'zero', label: tl('Zeruj', 'Zero'), kind: 'once' }, { id: 'sub', label: tl('Pasek odejmowania', 'Subtraction bar'), kind: 'toggle', on: mode === 'sub' }],
       act(id, on) { if (id === 'zero') { if (!P.hand.busy) P.hand.zero(); } else if (id === 'sub') setMode((on != null ? !!on : mode !== 'sub') ? 'sub' : 'add'); },
-      hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [['windows', `${pad(shown())}${mode === 'sub' ? ' (9s)' : ''}`], ['wheels', pad(P.value())], ['stylus', P.stylus.down ? `${P.stylus.force.toFixed(1)} N` : 'up']] }),
+      hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [[tl('okienka', 'windows'), `${pad(shown())}${mode === 'sub' ? tl(' (dopełnienie do 9)', ' (9s)') : ''}`], [tl('koła', 'wheels'), pad(P.value())], [tl('rysik', 'stylus'), P.stylus.down ? `${P.stylus.force.toFixed(1)} N` : tl('w górze', 'up')]] }),
       signals: () => ({ busy: P.hand.busy }),
       reset() {
         P.hand.clear(); writing = false; setMode('add'); meshes.tickBar(10);

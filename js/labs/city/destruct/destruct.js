@@ -10,6 +10,8 @@ import * as THREE from '../../../../vendor/three/three.module.js';
 import { createWorld } from '../../../behaviors/land/destruct/world.js';
 import { tornadoWind } from '../../../envs/sky/tornado.js';
 import { HOUSES, buildHouse, matName, MAT_COL, FALSE_COL } from './houses.js';
+// po polsku nazwy i opisy budynków z katalogu (namePl, notePl — dane modelu); reszta strony — słownik ui/i18n/pl/labs/city.js
+const PL = window.LabMenu && window.LabMenu.LANG === 'pl', hName = (h) => (PL ? h.namePl : h.name);
 import { MISSILES, loadMissiles, makeMissile } from './missiles.js';
 
 export const TOOLS = { hit: 'Hit', throw: 'Throw', wind: 'Tornado' };
@@ -42,8 +44,8 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
     }
   }
   function info() {
-    $('bName').textContent = L.dVillage ? 'Village' : HOUSES[L.dType].name;
-    $('dNote').textContent = L.dVillage ? 'Six different buildings side by side — for throws and the tornado going through.' : HOUSES[L.dType].note;
+    $('bName').textContent = L.dVillage ? 'Village' : hName(HOUSES[L.dType]);
+    $('dNote').textContent = L.dVillage ? 'Six different buildings side by side — for throws and the tornado going through.' : (PL ? HOUSES[L.dType].notePl : HOUSES[L.dType].note);
     const counts = {};
     for (const b of world.buildings) for (const p of b.parts) counts[p.mat] = (counts[p.mat] || 0) + 1;
     $('dMats').replaceChildren(...Object.entries(counts).flatMap(([m, n]) => {
@@ -97,7 +99,7 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
   function stop() { twist = null; TC.drive(null); status(''); }
 
   /* ---------------- window Destruction ---------------- */
-  $('dType').replaceChildren(...Object.entries(HOUSES).map(([k, v]) => el('option', { value: k, textContent: v.name })));
+  $('dType').replaceChildren(...Object.entries(HOUSES).map(([k, v]) => el('option', { value: k, textContent: hName(v) })));
   $('dType').value = L.dType; $('dType').onchange = () => { L.dType = $('dType').value; L.dVillage = false; rebuild(); frameCam(); };
   $('dSeed').value = L.dSeed; $('dSeed').onchange = () => { L.dSeed = Math.max(1, Math.round(+$('dSeed').value || 1)); $('dSeed').value = L.dSeed; rebuild(); };
   $('dAnother').onclick = () => { L.dSeed = 1 + Math.floor(Math.random() * 99998); $('dSeed').value = L.dSeed; L.dVillage = false; rebuild(); };

@@ -18,3 +18,17 @@ window.LabPL.add({
   "The collision boxes, the barrels' physics mesh with its particles, their bounding boxes and the grabbed particles": "Pudła zderzeń, siatka fizyczna beczek z cząstkami, ich obrysy i chwycone cząstki",
 });
 window.LabPL.add({ "variant": "wariant", "ring": "pierścień", "parts": "części", "triangles": "trójkątów" }, { frag: true });
+window.LabPL.add({   // tryb Deformacja (z Tornado.io): opisy układów, beczki, stan pras
+  "Barrels under a press": "Beczki pod prasą",
+  "Steel 200 l drums (1 mm sheet, Ø 572 mm, 880 mm tall) under steel press blocks: upright, tilted 23°, 45° and 68° (in concrete cradles) and on its side (between wedges). The press speed sets how fast the blocks come down — from zero, when they stand.":
+    "Stalowe beczki 200 l (blacha 1 mm, Ø 572 mm, wysokość 880 mm) pod stalowymi blokami pras: pionowo, pochylone o 23°, 45° i 68° (w betonowych kołyskach) i na boku (między klinami). Prędkość pras mówi, jak szybko bloki zjeżdżają — od zera, kiedy stoją.",
+  "An open container (inside 2.2 × 1.3 m, walls 1.6 m) with seven drums in two layers: upright, lying across and along; the upper ones lie on the lower and tilt as they fell. One press for the whole container crushes the upper layer into the lower; Walls sets how see-through the container is.":
+    "Otwarty kontener (w środku 2,2 × 1,3 m, ściany 1,6 m) z siedmioma beczkami w dwóch warstwach: pionowo, leżące w poprzek i wzdłuż; górne leżą na dolnych i są pochylone tak, jak upadły. Jedna prasa na cały kontener wgniata górną warstwę w dolną; Ściany ustawiają, jak przezroczysty jest kontener.",
+  "Upright": "Pionowo", "On its side": "Na boku", "Upright 1": "Pionowo 1", "Upright 2": "Pionowo 2", "Upright 3": "Pionowo 3",
+  "Lying across": "W poprzek", "Lying along": "Wzdłuż", "On the upright": "Na pionowych", "Tilted": "Pochylona",
+  "Particles per barrel": "Cząstki na beczkę", "Constraints per barrel": "Więzy na beczkę", "Computing now": "Liczone teraz",
+  "The barrel is stuck to the pointer — click to let go": "Beczka trzyma się wskaźnika — kliknij, żeby puścić", "Let go": "Puszczona",
+  "The presses are going up": "Prasy jadą do góry", "The presses are down — “Lift the presses” or “Start over”": "Prasy są na dole — „Podnieś prasy” albo „Od nowa”",
+  "The presses are coming down": "Prasy zjeżdżają", "The presses stand — set the press speed": "Prasy stoją — ustaw prędkość pras",
+});
+window.LabPL.add({ " · press ": " · prasa " }, { frag: true });

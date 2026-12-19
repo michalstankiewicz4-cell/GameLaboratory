@@ -16,7 +16,7 @@ const { createBuilder, encodeElements, placeElements, elementOk, exampleWall } =
 import { BONDS, slots as bondSlots } from './bonds.js';
 import { loadState, pick as pickOpts } from '../shared/saved.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
-import { T, num, translateDom } from './lang.js';
+import { T, num, translateDom, weatherName } from './lang.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
@@ -252,7 +252,7 @@ fillSaved();
 $('saveMasonry').onclick = () => { try { const n = saveMasonry($('saveName').value); status(T(`Zapisano „${n}”.`, `Saved "${n}".`)); } catch (e) { status(e.message); } };
 $('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; try { loadMasonry(n); status(T(`Wczytano „${n}”.`, `Loaded "${n}".`)); } catch (e) { status(e.message); } };
 $('delMasonry').onclick = () => { const n = $('savedSel').value || $('saveName').value.trim(); if (!n) return; if (!removeAsset('masonry', n)) { status(T('Nie usunięto: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana).', 'Not deleted: the browser did not let me save (storage full or blocked).')); return; } fillSaved(); status(T(`Usunięto „${n}”.`, `Deleted "${n}".`)); };
-$('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: w.label || k })));
+$('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: weatherName(k, w) })));
 $('weather').value = S.weather; $('weather').onchange = () => { S.weather = $('weather').value; sky(); save(); };
 for (const k of ['sunEl', 'sunAz']) { $(k).value = S[k]; $(k + 'V').textContent = S[k] + '°'; $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = S[k] + '°'; sky(); save(); }; }
 function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sunAz }); }

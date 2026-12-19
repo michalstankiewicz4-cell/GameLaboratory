@@ -13,6 +13,9 @@ import { buildStrandbeestMeshes } from '../models/mech/linkage/strandbeest-mesh.
 import { createStrandbeest } from '../behaviors/land/mech/strandbeest.js';
 import { disposeObject } from '../render/dispose.js';
 
+// język strony (przycisk języka na pasku menu): czytelnik HUD i czynności w ▶ Graj
+const tl = (pl, en) => (((typeof window !== 'undefined' && window.LabMenu && window.LabMenu.LANG) || 'en') === 'pl' ? pl : en);
+
 const SCALE = 1.5, H = 1 / 60, MAX_STEPS = 2;   // stały krok fizyki (40 podkroków); gdy liczenie nie nadąża — zwalnia
 
 // prefabrykat: maszyna złożona na płaskim gruncie (bryły w pozycji startowej); podgląd hitboksów nie jest potrzebny w scenie
@@ -77,7 +80,7 @@ export const strandbeestBehavior = {
         if (acc > H) acc = H;
         sync();
       },
-      hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [['wind', `${Math.hypot(wind[0], wind[2]).toFixed(1)} m/s`], ['shaft', `${Math.round(rpm())} rpm`], ['walk', `${sim.state.speed.toFixed(2)} m/s`]] }),
+      hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [[tl('wiatr', 'wind'), `${Math.hypot(wind[0], wind[2]).toFixed(1)} m/s`], [tl('wał', 'shaft'), `${Math.round(rpm())} ${tl('obr/min', 'rpm')}`], [tl('marsz', 'walk'), `${sim.state.speed.toFixed(2)} m/s`]] }),
       signals: () => { const v = Math.abs(sim.state.speed); walking = v > (walking ? 0.1 : 0.2); return { walking }; },
       reset() {
         root.position.copy(base);

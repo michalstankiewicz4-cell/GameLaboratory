@@ -13,3 +13,7 @@ export function translateDom(root = document) {
   for (const e of root.querySelectorAll('[data-aria-en]')) e.setAttribute('aria-label', e.dataset.ariaEn);
   const t = document.querySelector('title[data-en]'); if (t) document.title = t.dataset.en;
 }
+
+// pogoda SkyKit po polsku (nazwy w kicie są angielskie) — listy pogody na stronach z własnym polskim
+const WEATHER_PL = { clear: 'Bezchmurnie', fair: 'Cumulusy pięknej pogody', broken: 'Rozerwane chmury', overcast: 'Całkowite zachmurzenie', rain: 'Deszcz', fog: 'Mgła morska', storm: 'Burza' };
+export const weatherName = (k, w) => (EN ? (w && w.label) || k : WEATHER_PL[k] || (w && w.label) || k);

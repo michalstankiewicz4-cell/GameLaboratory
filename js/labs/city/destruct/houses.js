@@ -13,7 +13,10 @@ const MAT_EN = { brick: 'Brick', plaster: 'Plaster on brick', blocks: 'Hollow bl
   curtain: 'Curtain-wall glass', alu: 'Aluminium panel', steel: 'Steel truss', felt: 'Roofing felt' };
 // the Warsaw buildings' materials are registered by landmark-house.js with Polish names: 'Ściana (<label>)', 'Szkło fasadowe', 'Dach'
 const LM_EN = [[/^Ściana \((.*)\)$/, 'Wall ($1)'], [/^Szkło fasadowe$/, 'Curtain-wall glass'], [/^Dach$/, 'Roof']];
+// po polsku (przycisk języka na pasku menu) — nazwa z danych modelu (materials.js, Warszawa — landmark-house.js)
+const PL = typeof window !== 'undefined' && window.LabMenu && window.LabMenu.LANG === 'pl';
 export const matName = (m) => {
+  if (PL && MATS[m] && MATS[m].name) return MATS[m].name;
   if (MAT_EN[m]) return MAT_EN[m];
   const n = (MATS[m] && MATS[m].name) || m, r = LM_EN.find(([re]) => re.test(n));
   return r ? n.replace(r[0], r[1]) : n;
