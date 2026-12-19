@@ -16,7 +16,11 @@ i uproszczenia: [`../models/watch.md`](../models/watch.md).
 - **Fizyka po złożeniu** (`js/behaviors/land/mech/watch.js`): świeży mechanizm ma sprężynę rozwiniętą i stoi.
   **Nakręć** (5 obrotów koronki), **Do pełna** albo kliknięcie koronki (2 obroty). Moment sprężyny przez przekładnię
   pcha koło wychwytowe, wychwyt kotwicowy wypuszcza je ząb po zębie, balans dostaje impulsy; amplituda rośnie przez
-  ok. 80 s do ok. 300°. Wskazówki pokazują czas z chwili złożenia i idą z przekładni.
+  ok. 80 s do ok. 308°. Wskazówki pokazują czas z chwili złożenia i idą z przekładni.
+- **Nastawianie wskazówek:** **Wyciągnij koronkę** — wałek z koronką wysuwa się, dźwignia nastawiania i jarzmo obracają
+  się, sprzęgiełko przechodzi do koła nastawczego; ◀ ▶ (albo kliknięcie koronki) — ćwierć obrotu koronki, czyli
+  20 minut na wskazówkach (sprzęgiełko 16 → koło zmianowe 36 → ćwiertnik 12). Balans chodzi dalej (6497 nie zatrzymuje
+  go przy nastawianiu); przy wyciągniętej koronce nie da się nakręcić.
 - **Prześwietlenie:** płyta, mostki, mostek balansu, tarcza, koperta i bęben półprzezroczyste — widać przekładnię
   i sprężynę napędową w bębnie (zwoje przy wałku po nakręceniu, przy ściance po rozwinięciu).
 - **Tempo czasu:** rzeczywiste, zwolnione ×10 i ×100 — wychwyt pracuje w milisekundach.
@@ -38,8 +42,10 @@ Postęp składania, prześwietlenie i tempo zapisują się w przeglądarce (`gam
 | `side('top' \| 'dial')` | mechanizm mostkami albo tarczą do góry |
 | `xray(tak / nie)` | prześwietlenie |
 | `speed(1 \| 0.1 \| 0.01)` | tempo czasu |
-| `wind(obroty)` | obroty koronki (0–100; zegarek musi być złożony) |
-| `state()` | postęp, strona, stan fizyki (amplituda, okres, chód, naciąg, wychwyt) |
+| `wind(obroty)` | obroty koronki (0–100; zegarek musi być złożony, koronka wciśnięta) |
+| `crown('wind' \| 'set')` | koronka wciśnięta (naciąg) albo wyciągnięta (nastawianie) |
+| `setHands(obroty)` | obrót wyciągniętą koronką (−100…100; 1 obrót = 80 minut) |
+| `state()` | postęp, strona, stan fizyki (położenie koronki, czas na wskazówkach, amplituda, okres, chód, naciąg, wychwyt) |
 | `view(target, dist, yaw, pitch)` | kamera |
 
 Zły argument — błąd z opisem, zanim cokolwiek się zmieni.

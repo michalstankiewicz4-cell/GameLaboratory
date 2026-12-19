@@ -87,7 +87,8 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   (trawa z laboratorium roślin) — koszt wydajności przy każdym płaskim gruncie.
 - [x] **Składanie skomplikowanego zegarka** (właściciel, 2026-12-18) — zrobione 2026-12-19 (program 0.189.0):
   laboratorium zegarmistrza `labs/watchmaker.html`, mechanizm ETA/Unitas 6497-1 (WatchKit), fizyka zegarka; opis
-  `docs/labs/watchmaker.md`, `docs/models/watch.md`. 6497 nie ma datownika (tarcza z małą sekundą).
+  `docs/labs/watchmaker.md`, `docs/models/watch.md`. 6497 nie ma datownika (tarcza z małą sekundą). Dalej (0.190.0):
+  nastawianie koronką, paski genewskie i perlage, zęby klubowe i nosek bezpieczeństwa.
 - [ ] **Analiza Babylon.js — co zoptymalizować i poprawić, żeby było profesjonalnie** (właściciel, 2026-12-19 — na potem):
   przejrzeć https://github.com/BabylonJS/Babylon.js (budowa silnika, renderowanie, wydajność, inspektor i narzędzia,
   materiały i potok obrazu, fizyka, ładowanie zasobów, testy, dokumentacja i API) i porównać z GameLaboratory; wynik —

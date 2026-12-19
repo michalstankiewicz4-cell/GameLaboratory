@@ -5,3 +5,5 @@
 .wmSteps li.done { color: var(--text); opacity: 0.6; text-decoration: line-through; }
 .wmSteps li.now { color: var(--accent); font-weight: 600; }
 #progress { font-family: var(--mono); color: var(--accent); }
+.bar .wmSetOnly { display: none; }
+body.wmSet .bar .wmSetOnly { display: inline-flex; }

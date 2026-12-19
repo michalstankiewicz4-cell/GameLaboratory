@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.190.0 — 2026-12-19 (zegarek: nastawianie koronką, zdobienia, zęby klubowe i nosek bezpieczeństwa)
+
+Prośba właściciela: „zrób wszystkie propozycje” (z wpisu 0.189.0).
+
+- **Laboratorium zegarmistrza 0.2.0 — nastawianie wskazówek:** koronka wyciągnięta / wciśnięta (wałek z koronką się
+  wysuwa, dźwignia nastawiania i jarzmo obracają się, sprzęgiełko przechodzi do koła nastawczego), ◀ ▶ i kliknięcie
+  koronki — ćwierć obrotu = 20 minut; ćwiertnik obraca się na osi koła środkowego z tarciem, balans chodzi dalej (6497
+  bez zatrzymania balansu); przy wyciągniętej koronce naciąg nie działa. `WatchmakerApi.crown()`, `setHands()`, w `state()`
+  — położenie koronki i czas na wskazówkach.
+- **Zdobienia (WatchKit):** paski genewskie na mostkach (pasy 2,5 mm ciągłe przez wszystkie mostki) i perlage na płycie
+  (kółka Ø 1 mm) — mapy normalnych z pola wysokości.
+- **Fizyka wychwytu:** zęby klubowe (podniesienie dzielone między paletę i płaszczyznę impulsową zęba; palety węższe
+  o szerokość pięty), nosek bezpieczeństwa na kotwicy i tarczka bezpieczeństwa z wycięciem na balansie (także w modelu);
+  impulsy liczone do zbieżności — kołek uderzający w róg od zewnątrz przy dużej amplitudzie nie przepycha już kotwicy za
+  kołek ograniczający. Z bezwładnościami z modelu: amplituda ok. 308° przy pełnym naciągu (dokumentacja 270–315°), chód
+  ok. −1 s/dobę.
+
 ## Program 0.189.0 — 2026-12-19 (laboratorium zegarmistrza: zegarek ETA/Unitas 6497-1 z części)
 
 Prośba właściciela z `TODO.md` („Składanie skomplikowanego zegarka”); mechanizm ETA/Unitas 6497 i nowe laboratorium

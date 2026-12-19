@@ -167,7 +167,7 @@ function stepFly(dt) {
     if (e >= 1) { root.add(f.p.obj); f.p.obj.position.copy(f.p.home.position); f.p.obj.quaternion.copy(f.p.home.quaternion); fly.splice(i, 1); if (!fly.length) setSide(side, true); }
   }
 }
-function reset() { S.placed = 0; save(); watch = null; layOut(); status(T('Kliknij podświetloną część.', 'Click the highlighted part.')); }
+function reset() { S.placed = 0; save(); watch = null; pull.t = pull.to = 0; document.body.classList.remove('wmSet'); $('crown').textContent = T('Wyciągnij koronkę', 'Pull crown out'); layOut(); status(T('Kliknij podświetloną część.', 'Click the highlighted part.')); }
 
 /* ---------------- podświetlenie następnej części ---------------- */
 const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 8, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf47d50, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -189,8 +189,22 @@ function startWatch() {
   status(T('Zegarek złożony. Nakręć go koronką (przycisk „Nakręć” albo kliknięcie koronki).', 'The watch is assembled. Wind it with the crown (the “Wind” button or click the crown).'));
 }
 const crownSpin = { a: 0 };
+// koronka: wciśnięta (naciąg) albo wyciągnięta (nastawianie wskazówek) — wałek z koronką wysuwa się, dźwignia nastawiania
+// i jarzmo obracają się na swoich śrubach, sprzęgiełko przesuwa się do koła nastawczego
+const pull = { t: 0, to: 0 };
+const PULL = { stem: 0.9 * MM, slide: -0.5 * MM, lever: 0.06, yoke: -0.08, leverP: [9.6 * MM, -4.0 * MM], yokeP: [10.1 * MM, 7.2 * MM] };
+function setCrown(pos) {
+  if (!watch) return null;
+  watch.pullCrown(pos); pull.to = pos === 'set' ? 1 : 0;
+  document.body.classList.toggle('wmSet', pos === 'set');
+  $('crown').textContent = pos === 'set' ? T('Wciśnij koronkę', 'Push crown in') : T('Wyciągnij koronkę', 'Pull crown out');
+  status(pos === 'set' ? T('Koronka wyciągnięta — obracaj nią wskazówki (◀ ▶ albo kliknięcie koronki).', 'Crown pulled out — turn it to set the hands (◀ ▶ or click the crown).') : T('Koronka wciśnięta — naciąg.', 'Crown pushed in — winding.'));
+  return pos;
+}
+function setHands(turns) { if (!watch) return 0; return watch.setHands(turns); }
 function wind(turns) {
   if (!watch) return 0;
+  if (watch.state.crownPos === 'set') { status(T('Koronka wyciągnięta — wciśnij ją, żeby nakręcić.', 'The crown is pulled out — push it in to wind.')); return 0; }
   const used = watch.windCrown(turns); crownSpin.a += used * Math.PI * 2;
   if (used < turns - 1e-9) status(T('Sprężyna nakręcona do pełna — koronka dalej nie idzie.', 'The mainspring is fully wound — the crown stops.'));
   return used;
@@ -205,6 +219,14 @@ function pose() {
   B.settingWheel.spin.rotation.z = a.settingWheel; B.interSetting.spin.rotation.z = a.interSetting;
   B.hourHand.spin.rotation.z = a.hour; B.minuteHand.spin.rotation.z = a.minute; B.secondHand.spin.rotation.z = a.second;
   B.stem.obj.rotation.x = a.stem; B.crownKnob.obj.rotation.x = a.stem; B.windingPinion.obj.rotation.x = a.stem; B.slidingPinion.obj.rotation.x = a.stem;
+  // wyciągnięcie koronki (położenia z części składanych w mechanizmie — tylko gdy złożony)
+  const f = pull.t * pull.t * (3 - 2 * pull.t);
+  B.stem.obj.position.x = B.stem.home.position.x + PULL.stem * f; B.crownKnob.obj.position.x = B.crownKnob.home.position.x + PULL.stem * f;
+  B.slidingPinion.obj.position.x = B.slidingPinion.home.position.x + PULL.slide * f;
+  for (const [id, aMax, P] of [['settingLever', PULL.lever, PULL.leverP], ['yoke', PULL.yoke, PULL.yokeP]]) {
+    const o = B[id].obj, a = aMax * f, c = Math.cos(a), s2 = Math.sin(a);
+    o.rotation.z = a; o.position.set(P[0] - (c * P[0] - s2 * P[1]), P[1] - (s2 * P[0] + c * P[1]), B[id].home.position.z);
+  }
   const wf = watch.windFrac(); if (Math.abs(wf - shownWind) > 0.01) { mv.rig.barrel.coil.setWind(wf); shownWind = wf; }
 }
 
@@ -272,7 +294,7 @@ onGestureEnd(cv, (e, { cancelled }) => {
   if (!cancelled && drag && drag.moved < 4) {
     const h = pick(e);
     if (h && h.kind === 'part') place(true);
-    else if (h && h.kind === 'crown') wind(2);
+    else if (h && h.kind === 'crown') { if (watch.state.crownPos === 'set') setHands(0.25); else wind(2); }
     else if (next()) { const hits = ray.intersectObject(benchRoot, true); if (hits.length) status(T(`Najpierw: ${partName(next())}.`, `First: ${partName(next())}.`)); }
   }
   drag = null;
@@ -288,7 +310,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
   stepFly(dt);
-  if (watch) { watch.step(dt * S.speed); pose(); }
+  if (watch) { pull.t += Math.sign(pull.to - pull.t) * Math.min(Math.abs(pull.to - pull.t), dt / 0.35); watch.step(dt * S.speed); pose(); }
   ring.material.opacity = 0.45 + 0.4 * Math.sin(now / 260);
   orbit.moveKeys(dt, 0.02);
   orbit.place(camera);
@@ -305,6 +327,8 @@ $('flip').onclick = () => { if (!fly.length) setSide(side === 'top' ? 'dial' : '
 $('wind').onclick = () => wind(5);
 $('windFull').onclick = () => { if (watch) wind(watch.turnsToFull() + 1); };
 $('xray').onchange = () => setXray($('xray').checked);
+$('crown').onclick = () => { if (watch) setCrown(watch.state.crownPos === 'set' ? 'wind' : 'set'); };
+$('setBack').onclick = () => setHands(-0.25); $('setFwd').onclick = () => setHands(0.25);
 $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = Number($('speed').value); save(); };
 $('fitMv').onclick = () => fit('movement'); $('fitBench').onclick = () => fit('bench');
 
@@ -325,8 +349,14 @@ window.WatchmakerApi = {
   xray(on) { setXray(!!on); return S.xray; },
   speed(x) { const v = argNum(x, 'speed', 0.01, 1); if (!SPEEDS.includes(v)) throw new Error(`speed: one of ${SPEEDS.join(', ')}`); S.speed = v; save(); $('speed').value = String(v); return v; },
   wind(turns) { if (!watch) throw new Error('wind: assemble the watch first (WatchmakerApi.assemble())'); return wind(argNum(turns, 'wind: crown turns', 0, 100)); },
+  crown(pos) { if (!watch) throw new Error('crown: assemble the watch first (WatchmakerApi.assemble())'); return setCrown(oneOf(pos, ['wind', 'set'], 'crown')); },
+  setHands(turns) {
+    if (!watch) throw new Error('setHands: assemble the watch first (WatchmakerApi.assemble())');
+    if (watch.state.crownPos !== 'set') throw new Error("setHands: pull the crown out first (WatchmakerApi.crown('set'))");
+    return setHands(argNum(turns, 'setHands: crown turns', -100, 100));
+  },
   state: () => ({ placed: S.placed, total: PARTS.length, next: next() ? next().id : null, side, xray: S.xray, speed: S.speed,
-    watch: watch ? { amplitudeDeg: watch.state.ampl * 180 / Math.PI, period: watch.state.period, rate: watch.state.rate, wind: watch.windFrac(), reserveH: watch.state.reserveH, contact: watch.state.contact, stopped: watch.state.stopped, Je: watch.Je } : null }),
+    watch: watch ? { crown: watch.state.crownPos, hands: (() => { const a = watch.angles(), m = ((a.minute / (2 * Math.PI) * 60) % 60 + 60) % 60, hh = ((a.hour / (2 * Math.PI) * 12) % 12 + 12) % 12; return `${Math.floor(hh) || 12}:${String(Math.floor(m)).padStart(2, '0')}`; })(), amplitudeDeg: watch.state.ampl * 180 / Math.PI, period: watch.state.period, rate: watch.state.rate, wind: watch.windFrac(), reserveH: watch.state.reserveH, contact: watch.state.contact, stopped: watch.state.stopped, Je: watch.Je } : null }),
   view(target, dist = 0.09, yaw = 0, pitch = 1.0) {
     const t = target == null ? null : vec(target, 3, 'view: target'); dist = argNum(dist, 'view: dist', 0.025, 3); yaw = argNum(yaw, 'view: yaw'); pitch = argNum(pitch, 'view: pitch', 0.05, 1.52);
     if (t) orbit.target.set(...t); Object.assign(orbit, { dist, yaw, pitch }); return true;

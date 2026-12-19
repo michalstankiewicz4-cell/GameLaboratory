@@ -35,7 +35,58 @@ export function watchMaterials() {
     caseSteel: metal(0xd4d7db, 0.14, 0.4),  // koperta: stal polerowana
     sapphire: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transmission: 1, ior: 1.77, thickness: 0.0012, transparent: true, opacity: 1, depthWrite: false }),
   };
+  // zdobienia (tylko w przeglądarce — tekstury z płótna): mostki — paski genewskie, płyta — perlage
+  if (typeof document !== 'undefined') {
+    WM.gilt.normalMap = cotesDeGeneve(); WM.gilt.normalScale.set(0.8, 0.8);
+    WM.roseGilt.normalMap = perlage(); WM.roseGilt.normalScale.set(0.45, 0.45);
+  }
   return WM;
+}
+
+/* ---------------- zdobienia: mapy normalnych z pola wysokości ---------------- */
+// Wysokości pola nie są głębokością rowków (ta ma ułamki mikrometra): wyrażają, jak szlif rozprasza światło — nachylenia
+// mikrorys rzędu kilku stopni. Współrzędne tekstury części płaskich (slab) to metry × 25 — jeden kafel tekstury = 40 mm płyty, więc wzór jest ciągły
+// na wszystkich mostkach (jak paski prowadzone przez cały mechanizm naraz).
+const TILE = 0.04;
+function normalTex(N, height) {
+  const h = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] = height(x / N, y / N);
+  const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), img = g.createImageData(N, N), px = TILE / N;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const hx = (h[y * N + (x + 1) % N] - h[y * N + (x + N - 1) % N]) / (2 * px), hy = (h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x]) / (2 * px);
+    const l = Math.hypot(hx, hy, 1), o = (y * N + x) * 4;
+    img.data[o] = (-hx / l * 0.5 + 0.5) * 255; img.data[o + 1] = (hy / l * 0.5 + 0.5) * 255; img.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.userData.owned = true;
+  return t;
+}
+// paski genewskie: pasy 2,5 mm, każdy szlifowany krawędzią obracającej się tarczy — przekrój lekko wypukły i łuki śladu
+// tarczy (okręgi o środkach na osi pasa przed nim); wysokości w metrach (mikrometry)
+function cotesDeGeneve() {
+  const w = 2.5e-3, n = Math.round(TILE / w), R = 1.9e-3, lam = 0.25e-3;
+  return normalTex(512, (u, v) => {
+    const x = u * TILE, y = v * TILE, k = Math.floor(x / w), xc = (k + 0.5) * w, dx = x - xc;
+    const profile = 150e-6 * (1 - (2 * dx / w) ** 2);
+    const cy = Math.round(y / (0.9 * w)) * 0.9 * w + R, ring = 2.5e-6 * Math.sin(Math.hypot(dx, y - cy) / lam * Math.PI * 2);
+    void n; return profile + ring;
+  });
+}
+// perlage: zachodzące na siebie kółka Ø 1 mm w rzędach (każdy następny przykrywa poprzedni), w kółku spiralny ślad
+// szlifu — wysokość od środka (stożek) i drobne pierścienie
+function perlage() {
+  const d = 1.0e-3, step = 0.7e-3, n = Math.round(TILE / step), lam = 0.12e-3;
+  return normalTex(1024, (u, v) => {
+    const x = u * TILE, y = v * TILE;
+    let best = 0, top = -1;
+    for (let j = Math.floor(y / step) - 1; j <= Math.floor(y / step) + 1; j++) for (let i = Math.floor(x / step) - 1; i <= Math.floor(x / step) + 1; i++) {
+      const cx = ((i + (j % 2 ? 0.5 : 0)) % n + n) % n * step, cy = ((j % n) + n) % n * step;
+      let ddx = x - cx, ddy = y - cy; ddx -= Math.round(ddx / TILE) * TILE; ddy -= Math.round(ddy / TILE) * TILE;
+      const r = Math.hypot(ddx, ddy), order = ((j % n) + n) % n * n + ((i % n) + n) % n;
+      if (r < d / 2 && order > top) { top = order; best = 30e-6 * (1 - 2 * r / d) + 2e-6 * Math.sin((r + Math.atan2(ddy, ddx) * lam / (Math.PI * 2)) / lam * Math.PI * 2); }
+    }
+    return best;
+  });
 }
 
 /* ---------------- pomocnicze ---------------- */
@@ -191,18 +242,22 @@ function trainWheel(name, w, zWheel, pin, axisZ0, axisZ1, mat = 'gold') {
 
 // koło wychwytowe: zęby ostre z fizyki (wierzchołek, czoło, grzbiet), wieniec z oknami, zębnik 7
 function escapeWheel(F) {
-  const W = watchMaterials(), G = F.G, z = G.z, p = G.p, Rr = G.Re - G.toothH, pts = [];
-  // ząb 0 z fizyki: wierzchołek — najdalej od osi (przy π/2), dwie stopy — kąty względem wierzchołka (po stronie
-  // przeciwnej do zegara: ząb pochylony do przodu); bliższa — stopa czoła, dalsza — stopa grzbietu
-  const ang = (q) => Math.atan2(q[1], q[0]), tip = G.tooth.reduce((a, q) => (Math.hypot(q[0], q[1]) > Math.hypot(a[0], a[1]) ? q : a)), aTip = ang(tip);
-  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), roots = G.tooth.filter((q) => q !== tip).map((q) => wrap(ang(q) - aTip)).sort((a, b) => a - b);
-  const [aFront, aBack] = roots;
+  const W = watchMaterials(), G = F.G, z = G.z, p = G.p, Rr = Math.min(...G.tooth.map((q) => Math.hypot(q[0], q[1]))), pts = [];
+  // ząb 0 z fizyki (wielokąt wypukły, przeciwnie do zegara): dwie stopy — wierzchołki najbliżej osi; obrys zęba idzie od
+  // stopy o mniejszym kącie (czoło) po zewnętrznych wierzchołkach (narożnik spoczynkowy, pięta albo wierzchołek ostry) do
+  // drugiej stopy (grzbiet) — ten sam obrys dla zęba ostrego i klubowego
+  const T = G.tooth, n = T.length, rad = (q) => Math.hypot(q[0], q[1]), ang = (q) => Math.atan2(q[1], q[0]);
+  const lowIdx = T.map((q, i) => [rad(q), i]).sort((a, b) => a[0] - b[0]).slice(0, 2).map((x) => x[1]);
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), a0 = Math.PI / 2;
+  const start = wrap(ang(T[lowIdx[0]]) - a0) < wrap(ang(T[lowIdx[1]]) - a0) ? lowIdx[0] : lowIdx[1], end = lowIdx[0] === start ? lowIdx[1] : lowIdx[0];
+  const chain = []; for (let i = start; ; i = (i + 1) % n) { chain.push(T[i]); if (i === end) break; }
+  const aFront = wrap(ang(chain[0]) - a0), aBack = wrap(ang(chain[chain.length - 1]) - a0);
   for (let k = 0; k < z; k++) {
-    const a = Math.PI / 2 + k * p;
-    pts.push(P2(Rr * Math.cos(a + aFront), Rr * Math.sin(a + aFront)), P2(G.Re * Math.cos(a), G.Re * Math.sin(a)), P2(Rr * Math.cos(a + aBack), Rr * Math.sin(a + aBack)));
-    for (let i = 1; i <= 3; i++) { const aa = a + aBack + (p + aFront - aBack) * i / 4; pts.push(P2(Rr * Math.cos(aa), Rr * Math.sin(aa))); }
+    const a = k * p;
+    for (const q of chain) { const c = Math.cos(a), s = Math.sin(a); pts.push(P2(q[0] * c - q[1] * s, q[0] * s + q[1] * c)); }
+    for (let i = 1; i <= 3; i++) { const aa = a0 + a + aBack + (p + aFront - aBack) * i / 4; pts.push(P2(Rr * Math.cos(aa), Rr * Math.sin(aa))); }
   }
-  // obrys przeciwnie do zegara: łuk stóp → stopa czoła → wierzchołek (cofnięty względem stopy) → stopa grzbietu
+  // obrys przeciwnie do zegara: stopa czoła → wierzchołki zęba → stopa grzbietu → łuk stóp do następnego zęba
   const shape = new THREE.Shape(pts);
   const rim = Rr - 0.32 * MM, hub = 0.55 * MM, arms = 4;
   shape.holes.push(circle(0.17 * MM, 16));
@@ -230,6 +285,8 @@ function palletFork(F) {
   }
   spin.add(ext(G.arm, z0, t, W.steel, 'lever'));
   for (const pr of G.prongs) spin.add(ext(pr, z0, t, W.steel, 'horn'));
+  // nosek bezpieczeństwa: pod rogami, na wysokości tarczki bezpieczeństwa balansu (obrys z fizyki)
+  if (G.dart) spin.add(ext(G.dart, Z.safety0, z0 - Z.safety0, W.steel, 'guard pin'));
   spin.add(staff(Z.plate1 - 0.1 * MM, Z.bridge0 + 0.1 * MM, 0.14 * MM));
   return spin;
 }
@@ -246,8 +303,16 @@ function balanceWheel(F) {
   const hubM = mesh(cylZ(0.65 * MM, B.armH * 1.3, 24), W.glucydur); hubM.position.z = Z.balance; spin.add(hubM);
   spin.add(staff(Z.plate1 - 0.1 * MM, Z.cock0 + 0.1 * MM, 0.16 * MM));
   const roller = mesh(cylZ(1.25 * MM, 0.12 * MM, 32), W.steel); roller.position.z = Z.roller; roller.name = 'roller table'; spin.add(roller);
+  // tarczka bezpieczeństwa z wycięciem naprzeciw kołka (wachlarze z fizyki — każdy osobną bryłą, razem obrys tarczki)
+  if (G.safety) {
+    const ring = new THREE.Shape(), rs = G.safetyR, c = -Math.PI / 2, nt = G.notch, rn = G.rn;
+    ring.moveTo(rs * Math.cos(c + nt), rs * Math.sin(c + nt)); ring.absarc(0, 0, rs, c + nt, c + TAU - nt, false);
+    ring.lineTo(rn * Math.cos(c - nt), rn * Math.sin(c - nt)); ring.absarc(0, 0, rn, c - nt, c + nt, false); ring.closePath();
+    ring.holes.push(circle(0.17 * MM, 16));
+    const sr = mesh(slab(ring, Z.safety1 - Z.safety0, Z.safety0, 0.01 * MM, 24), W.steel); sr.name = 'safety roller'; spin.add(sr);
+  }
   // kołek impulsowy: przekrój z fizyki (G.pin wokół osi balansu), od tarczy w dół do poziomu widełek
-  const pz0 = Z.fork - 0.12 * MM, pz1 = Z.roller - 0.06 * MM, pin = mesh(slab(shapeOf(G.pin), pz1 - pz0, pz0, 0.01 * MM, 4), W.ruby); pin.name = 'impulse jewel'; spin.add(pin);
+  const pz0 = Z.fork - 0.04 * MM, pz1 = Z.roller - 0.06 * MM, pin = mesh(slab(shapeOf(G.pin), pz1 - pz0, pz0, 0.01 * MM, 4), W.ruby); pin.name = 'impulse jewel'; spin.add(pin);
   return spin;
 }
 // sprężyna włosowa: płaska spirala Archimedesa (ok. 13 zwojów) od tulejki do zaczepu; update(β) — skręt rozłożony wzdłuż

@@ -151,7 +151,7 @@ export function layout() {
 export const Z = {
   plate0: 0, plate1: 1.35 * MM,
   centre: 1.55 * MM, barrel0: 1.85 * MM, barrel1: 3.45 * MM, barrelTeeth: 2.0 * MM, third: 2.45 * MM, fourth: 2.05 * MM,
-  escape: 2.85 * MM, fork: 3.12 * MM, stones0: 2.7 * MM, stones1: 3.2 * MM, roller: 3.35 * MM, balance: 3.55 * MM,
+  escape: 2.85 * MM, fork: 3.12 * MM, safety0: 2.84 * MM, safety1: 2.96 * MM, stones0: 2.7 * MM, stones1: 3.2 * MM, roller: 3.35 * MM, balance: 3.55 * MM,
   hairspring: 3.85 * MM, bridge0: 3.9 * MM, bridge1: 4.6 * MM, cock0: 4.3 * MM, cock1: 5.0 * MM, ratchet: 4.6 * MM,
   keyless: -0.25 * MM, stem: 0.7 * MM, minuteWheel: -0.3 * MM, hourWheel: -0.5 * MM, dial0: -1.0 * MM, dial1: -0.65 * MM,
   hour: -1.15 * MM, minute: -1.35 * MM, second: -1.15 * MM,

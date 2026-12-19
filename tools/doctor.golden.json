@@ -9716,14 +9716,14 @@
  "watch/balance": {
   "counts": {},
   "fingerprint": {
-   "drawCalls": 12,
+   "drawCalls": 13,
    "materials": 4,
    "size": [
     0.02,
     0,
     0.02
    ],
-   "triangles": 6336
+   "triangles": 7482
   }
  },
  "watch/balanceCock": {
@@ -9909,7 +9909,7 @@
     0,
     0.01
    ],
-   "triangles": 3180
+   "triangles": 3300
   },
   "where": {
    "sliver": "f78f0565"
@@ -9918,14 +9918,14 @@
  "watch/fork": {
   "counts": {},
   "fingerprint": {
-   "drawCalls": 10,
+   "drawCalls": 11,
    "materials": 2,
    "size": [
     0.01,
     0,
     0.01
    ],
-   "triangles": 412
+   "triangles": 440
   }
  },
  "watch/fourth": {
@@ -10053,14 +10053,14 @@
    "sliver": 7
   },
   "fingerprint": {
-   "drawCalls": 135,
+   "drawCalls": 137,
    "materials": 12,
    "size": [
     0.04,
     0.01,
     0.04
    ],
-   "triangles": 141664
+   "triangles": 142958
   },
   "where": {
    "hidden": "11699bbf",

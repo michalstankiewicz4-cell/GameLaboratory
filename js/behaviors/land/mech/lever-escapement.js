@@ -9,8 +9,8 @@
 // (jak usypianie brył w silnikach fizyki) — budzi się, gdy kołek wraca do widełek.
 // Nic nie jest ustawiane warunkiem: kotwica stoi, bo ząb opiera się o paletę, a przyciąganie dociska ją do kołka;
 // balans dostaje impuls, bo ząb pcha pochylnię palety, a widełki pchają kołek.
-// Uproszczenia (docs/models/watch.md): zęby ostre (wychwyt angielski — całe podniesienie na paletach; 6497 ma zęby
-// klubowe), bez noska bezpieczeństwa i tarczki bezpieczeństwa, ruch tylko w płaszczyźnie.
+// Zęby klubowe (jak w 6497: podniesienie dzielone między paletę i płaszczyznę impulsową zęba; club: false — zęby ostre,
+// wychwyt angielski), nosek bezpieczeństwa z tarczką bezpieczeństwa (guard), ruch tylko w płaszczyźnie (docs/models/watch.md).
 //   const G = leverGeometry({ Re, EB })       układ kanoniczny: E = (0, 0), A = (0, d), B = (0, EB); metry, radiany
 //   const esc = createLeverEscapement(G, { Je, Jp, Jb, k, Q, mu })
 //   esc.step(dt, Te)  → state { theta, w, phi, wp, beta, wb, ampl, beats, contact, sleep }  Te — moment na osi koła (< 0)
@@ -26,22 +26,25 @@ const circlePoly = (cx, cy, r, n = 14) => Array.from({ length: n }, (_, i) => [c
 // spoczynek 1,5° kotwicy, przyciąganie 12°, spadek 1,5° koła, kąt kotwicy ±5,5° do kołków)
 export function leverGeometry({ z = 15, Re = 3.17e-3, alphaDeg = 30, dropDeg = 1.5, bankDeg = 5.5, slideDeg = 1, lockDepth = 0.05e-3,
   drawDeg = 12, toothH = 0.85e-3, undercutDeg = 24, stoneLen = 0.75e-3, EB = 8.4e-3, rOverR = 0.25, pinR = 0.15e-3, slotClear = 0.02e-3,
-  prongW = 0.25e-3, armW = 0.5e-3, liftDeg = 44 } = {}) {
+  prongW = 0.25e-3, armW = 0.5e-3, liftDeg = 44, club = true, clubDeg = 5, clubLiftDeg = 3, guard = true, safetyR = 0.5e-3, guardClear = 0.03e-3,
+  guardW = 0.1e-3 } = {}) {
   const p = TAU / z, alpha = alphaDeg * D2R, d = Re / Math.cos(alpha), A = [0, d], B = [0, EB];
   const bank = bankDeg * D2R, slide = slideDeg * D2R, draw = drawDeg * D2R, drop = dropDeg * D2R;
-  const w = Re * (p / 2 - drop);                                    // szerokość palety (styczna) — podniesienie koła + spadek = ½ podziałki
-  // ząb 0 (ostry, pochylony do przodu — obrót zgodnie z zegarem, przód po stronie mniejszych kątów): wierzchołek na π/2
-  const uc = toothH * Math.tan(undercutDeg * D2R) / Re;
-  const tooth = ccw([[0, Re], rot([0, Re - toothH], uc), rot([0, Re - toothH], 0.42 * p)].map(([x, y]) => [x, y]));
+  // ząb klubowy (club): narożnik spoczynkowy z przodu, pięta z tyłu o kąt clubDeg (koło), na promieniu Re — pięta wyżej
+  // niż narożnik, płaszczyzna impulsowa zęba między nimi daje kotwicy clubLiftDeg podniesienia (reszta — na palecie); ząb
+  // ostry (club: false) — całe podniesienie na palecie, wierzchołek na Re
+  const wc = club ? clubDeg * D2R : 0, liftT = club ? clubLiftDeg * D2R : 0;
+  const w = Re * (p / 2 - drop - wc);                               // szerokość palety (styczna): paleta + pięta zęba + spadek = ½ podziałki
   // paleta: równoległobok od narożnika spoczynkowego Lc (najgłębszy) i narożnika końca pochylni Fc, na zewnątrz wzdłuż
   // płaszczyzny spoczynkowej odchylonej o kąt przyciągania; promienie narożników z warunków: spoczynek na kołku (Lc na
   // Re − lockDepth) i koniec impulsu (Fc na Re przy kącie kotwicy końca impulsu)
   function stone(side) {
     const s = side === 'entry' ? 1 : -1, aC = Math.PI / 2 + s * alpha, aL = aC + w / (2 * Re), aF = aC - w / (2 * Re);
-    const phiLock = s * bank, phiEnd = -s * (bank - slide);
+    const phiLock = s * bank, phiEnd = -s * (bank - slide), phiPal = phiEnd + s * liftT;   // koniec podniesienia palety (dalej — na zębie)
     const radAt = (a, r, ph) => { const P = [r * Math.cos(a), r * Math.sin(a)], q = rot([P[0] - A[0], P[1] - A[1]], ph); return Math.hypot(q[0] + A[0], q[1] + A[1]); };
     const solve = (a, ph, target) => { let lo = Re - 1.5e-3, hi = Re + 0.5e-3; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (radAt(a, m, ph) < target) lo = m; else hi = m; } return (lo + hi) / 2; };
-    const rL = solve(aL, phiLock, Re - lockDepth), rF = solve(aF, phiEnd, Re);
+    // Fc: na końcu impulsu na okręgu pięt (Re); na końcu podniesienia palety — na okręgu narożników spoczynkowych (Rl)
+    const rF = solve(aF, phiEnd, Re), Rl = radAt(aF, rF, phiPal), rL = solve(aL, phiLock, Rl - lockDepth);
     const Lc = [rL * Math.cos(aL), rL * Math.sin(aL)], Fc = [rF * Math.cos(aF), rF * Math.sin(aF)];
     // kierunek płaszczyzny spoczynkowej: promień przez Lc odchylony o ±draw — znak, przy którym nacisk zęba dociąga paletę
     // w głąb (moment wokół A: wejściowa +, wyjściowa −)
@@ -53,9 +56,16 @@ export function leverGeometry({ z = 15, Re = 3.17e-3, alphaDeg = 30, dropDeg = 1
       if (Math.sign(tq) === s && (!best || Math.abs(tq) > Math.abs(best.tq))) best = { u, tq };
     }
     const u = best.u, poly = ccw([Lc, Fc, [Fc[0] + stoneLen * u[0], Fc[1] + stoneLen * u[1]], [Lc[0] + stoneLen * u[0], Lc[1] + stoneLen * u[1]]]);
-    return { poly: poly.map(([x, y]) => [x - A[0], y - A[1]]), Lc, Fc, u, aL, aF, phiLock, phiEnd };
+    return { poly: poly.map(([x, y]) => [x - A[0], y - A[1]]), Lc, Fc, u, aL, aF, phiLock, phiEnd, phiPal, Rl };
   }
   const entry = stone('entry'), exit = stone('exit');
+  // ząb 0 (pochylony do przodu — obrót zgodnie z zegarem, przód po stronie mniejszych kątów): narożnik spoczynkowy na π/2;
+  // promień narożnika z palet (obie liczone dla tego samego okręgu narożników — średnia, różnica to ułamek mikrometra)
+  const Rl = club ? (entry.Rl + exit.Rl) / 2 : Re;
+  const uc = toothH * Math.tan(undercutDeg * D2R) / Re;
+  const tooth = club
+    ? ccw([rot([0, Rl - toothH], uc), [0, Rl], rot([0, Re], wc), rot([0, Rl - toothH], wc + 0.3 * p)])
+    : ccw([[0, Re], rot([0, Re - toothH], uc), rot([0, Re - toothH], 0.42 * p)]);
   // widełki: długość R od osi kotwicy do kołka, kołek na promieniu r od osi balansu (R + r = |AB|, r/R ≈ kąt kotwicy / kąt podniesienia)
   // rogi widełek: wewnętrzna ściana szczeliny do wysokości y1, dalej skos na zewnątrz (jak zaokrąglone rogi prawdziwych
   // widełek) — kołek, który po końcu podniesienia idzie po okręgu wokół B, nie może zahaczyć rogu, gdy kotwica leży
@@ -85,7 +95,34 @@ export function leverGeometry({ z = 15, Re = 3.17e-3, alphaDeg = 30, dropDeg = 1
     const ax = rot([0, rho], sg * bank), nn = rot([sg * -1, 0], sg * bank), off = armW / 2 + pinBR;
     return circlePoly(A[0] + ax[0] + nn[0] * off, A[1] + ax[1] + nn[1] * off, pinBR, 10);
   });
-  return { tipY, slotY: y1, z, p, Re, d, A, B, w, bank, slide, draw, drop, alpha, tooth, entry, exit, prongs, arm, pin, R, r, pinR, banking, rho, toothH, stoneLen, armW, prongW, lockDepth };
+  // nosek bezpieczeństwa (na osi kotwicy, pod rogami) i tarczka bezpieczeństwa (na osi balansu) z wycięciem naprzeciw kołka:
+  // przy kotwicy na kołku ograniczającym nosek stoi o guardClear od tarczki — kotwica nie przeskoczy, dopóki kołek jest
+  // poza widełkami; wycięcie przepuszcza nosek, gdy kołek prowadzi widełki. Długość noska z warunku odstępu przy kołku,
+  // szerokość wycięcia z drogi noska względem tarczki w czasie podniesienia (z zapasem)
+  let dart = null, safety = null, Dd = 0, notch = 0, rn = 0;
+  if (guard) {
+    const distB = (D, ph) => { const t = rot([0, D], ph); return Math.hypot(t[0] - (B[0] - A[0]), t[1] - (B[1] - A[1])); };
+    let lo = R, hi = AB; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (distB(m, bank) > safetyR + guardClear) lo = m; else hi = m; } Dd = (lo + hi) / 2;
+    dart = ccw([[-guardW / 2, R - 0.5e-3], [guardW / 2, R - 0.5e-3], [guardW / 2, Dd], [-guardW / 2, Dd]]);
+    // droga narożników noska względem tarczki: kąt kotwicy od −bank do bank, kąt balansu z prowadzenia (kołek w szczelinie)
+    rn = Math.max(0.05e-3, distB(Dd, 0) - guardClear - guardW);
+    let worst = 0;
+    for (let f = -1; f <= 1; f += 0.05) {
+      const ph = f * bank, b = -Math.asin(Math.max(-1, Math.min(1, R * Math.sin(ph) / r)));   // kołek w szczelinie: R·sin φ = −r·sin β
+      for (const sx of [-1, 1]) {
+        const t = rot([sx * guardW / 2, Dd], ph), q = rot([t[0] - (B[0] - A[0]), t[1] - (B[1] - A[1])], -b);
+        const ang = Math.atan2(q[1], q[0]) + Math.PI / 2;   // względem kierunku kołka (−y w układzie balansu)
+        if (Math.hypot(q[0], q[1]) < safetyR + guardClear) worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))));
+      }
+    }
+    notch = worst + 0.12;
+    // tarczka jako trzy wielokąty wypukłe (wachlarze od osi): dwa boki poza wycięciem i dno wycięcia
+    const fan = (a0, a1, rr, n) => [[0, 0], ...Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [rr * Math.cos(a), rr * Math.sin(a)]; })];
+    const c = -Math.PI / 2;
+    safety = [ccw(fan(c + notch, c + Math.PI, safetyR, 18)), ccw(fan(c + Math.PI, c + TAU - notch, safetyR, 18)), ccw(fan(c - notch, c + notch, rn, 8))];
+  }
+  return { tipY, slotY: y1, z, p, Re, Rl, d, A, B, w, wc, liftT, club, bank, slide, draw, drop, alpha, tooth, entry, exit, prongs, arm, pin, R, r, pinR, banking, rho, toothH, stoneLen, armW, prongW, lockDepth,
+    dart, safety, safetyR, guardClear, Dd, notch, rn };
 }
 
 // zderzenie wielokątów wypukłych: wierzchołki jednego w drugim (obie strony) → [{ p, n, depth }] — n: kierunek wypychania a z b.
@@ -144,11 +181,16 @@ export function createLeverEscapement(G, { Je, Jp, Jb, k, Q = 300, mu = 0.15, cE
   }
   const vel = (x) => (x === 'F' ? 0 : st[W[x]]);
   const push = (x, j, P, i) => { if (x !== 'F') st[W[x]] += j * P * i; };
+  // przebiegi impulsów aż do zbieżności (co najmniej 12, najwyżej 400): łańcuch balans → widełki → kołek ograniczający ma
+  // stosunek mas zredukowanych ok. 1 : 3600 i przy kilkunastu przebiegach pęd ciężkiego balansu przechodziłby przez lekką
+  // kotwicę (przeskok kotwicy za kołek, gdy kołek balansu przy dużej amplitudzie uderza w róg od zewnątrz)
   function solve(hh) {
-    for (let it = 0; it < 12; it++) {
+    for (let it = 0; it < 400; it++) {
+      let maxD = 0, maxP = 0;
       for (const c of list) {
         const vn = c.Ja * vel(c.a) + c.Jb * vel(c.b);
         let dP = -vn / c.ws; const P0 = c.Pn; c.Pn = Math.max(0, P0 + dP); dP = c.Pn - P0;
+        maxD = Math.max(maxD, Math.abs(dP)); maxP = Math.max(maxP, c.Pn);
         push(c.a, c.Ja, dP, c.ia); push(c.b, c.Jb, dP, c.ib);
         if (c.wt > 1e-30) {
           const vt = c.Jta * vel(c.a) + c.Jtb * vel(c.b), lim = mu * c.Pn;
@@ -156,6 +198,7 @@ export function createLeverEscapement(G, { Je, Jp, Jb, k, Q = 300, mu = 0.15, cE
           push(c.a, c.Jta, dT, c.ia); push(c.b, c.Jtb, dT, c.ib);
         }
       }
+      if (it >= 11 && maxD <= 1e-4 * maxP + 1e-20) break;
     }
     void hh;
   }
@@ -180,6 +223,10 @@ export function createLeverEscapement(G, { Je, Jp, Jb, k, Q = 300, mu = 0.15, cE
     if (pinGap() < NEAR) {
       const pin = toWorld(G.pin, G.B, st.beta);
       for (const pr of G.prongs) { buf.length = 0; contacts(pin, toWorld(pr, G.A, st.phi), buf, { c: G.B, w: st.wb, h }, { c: G.A, w: st.wp, h }); for (const c of buf) { c.tag = 'pin'; addContact('B', 'P', c); } }
+    }
+    if (G.dart) {
+      const dart = toWorld(G.dart, G.A, st.phi);
+      for (const sp of G.safety) { buf.length = 0; contacts(dart, toWorld(sp, G.B, st.beta), buf, { c: G.A, w: st.wp, h }, { c: G.B, w: st.wb, h }); for (const c of buf) { c.tag = 'guard'; addContact('P', 'B', c); } }
     }
     const arm = toWorld(G.arm, G.A, st.phi);
     for (const bp of G.banking) { buf.length = 0; contacts(arm, bp, buf, { c: G.A, w: st.wp, h }, null); for (const c of buf) { c.tag = 'bank'; addContact('P', 'F', c); } }
@@ -230,5 +277,5 @@ export function createLeverEscapement(G, { Je, Jp, Jb, k, Q = 300, mu = 0.15, cE
   }
   // okres balansu ze średniej z ostatnich półwahnięć (s) — do odchyłki chodu
   const period = () => (st.halfT.length < 3 ? null : 2 * (st.halfT[st.halfT.length - 1] - st.halfT[0]) / (st.halfT.length - 1));
-  return { step, state: st, geometry: G, w0, cB, period, bodies };
+  return { step, state: st, geometry: G, w0, cB, period, bodies, contacts: list };
 }

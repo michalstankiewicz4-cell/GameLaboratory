@@ -8,6 +8,10 @@
 //   const w = createWatch({ G, layout, J: { escape, fork, balance, train }, time })
 //   w.step(dt)               — krok fizyki (s)
 //   w.windCrown(turns)       — obrót koronki (obroty; naciąg tylko w jedną stronę, zapadka trzyma, pełny naciąg blokuje)
+//   w.pullCrown('wind' | 'set') — położenie koronki: wciśnięta (naciąg) albo wyciągnięta (nastawianie wskazówek)
+//   w.setHands(turns)        — obrót wyciągniętą koronką: sprzęgiełko → koło nastawcze → pośrednie → koło zmianowe →
+//                              ćwiertnik, który obraca się na osi koła środkowego z tarciem (przekładnia chodu idzie
+//                              dalej — 6497 nie zatrzymuje balansu przy nastawianiu)
 //   w.angles() → { escape, fork, balance, fourth, third, centre, barrel, arbor, ratchet, crownWheel, cannon, minuteWheel,
 //                  hourWheel, settingWheel, interSetting, hour, minute, second, stem }   (rad, układ płyty: + przeciwnie
 //                  do zegara patrząc od mostków, czyli zgodnie z zegarem od tarczy)
@@ -37,8 +41,11 @@ export function createWatch({ G, layout: L, frame: F, J, time = null, wind = nul
   const FULL = MAINSPRING.W0 + MAINSPRING.Wmax;   // pełny naciąg (obroty)
   const kS = MAINSPRING.k, eff = MESH_EFF ** 4, barrelPerEsc = RATIO.barrel / RATIO.escape;   // bęben : koło wychwytowe = 1 : 4400
   const zWP = 16, crownToArbor = zWP / W.ratchet.z;   // zębnik naciągu 16 zębów (przyjęte) → koło koronowe → koło naciągowe 56
+  // nastawianie: zęby czołowe sprzęgiełka (16, przyjęte) → koła nastawcze (pośrednie, nie zmieniają przełożenia) → koło
+  // zmianowe 36 → ćwiertnik 12: obrót koronki = 16/12 obrotu wskazówki minutowej
+  const zSP = 16, crownToCannon = zSP / W.cannon.z;
   const st = {
-    wind: wind == null ? FULL : Math.max(0, Math.min(FULL, +wind || 0)), arbor: 0, crown: 0,
+    wind: wind == null ? FULL : Math.max(0, Math.min(FULL, +wind || 0)), arbor: 0, crown: 0, crownPos: 'wind', slip: 0,
     theta0: esc.state.theta, Mbarrel: 0, Te: 0, ampl: 0, period: null, rate: null, beats: 0, contact: null, reserveH: 0, stopped: false, t: 0,
   };
   // nastawienie wskazówek (czas początkowy, s od 12:00) — wskazówki przekładni wskazań obracają się od tego położenia
@@ -73,20 +80,31 @@ export function createWatch({ G, layout: L, frame: F, J, time = null, wind = nul
   // (koronka obraca się luzem), pełny naciąg zatrzymuje koronkę
   function windCrown(turns) {
     if (!Number.isFinite(turns)) throw new Error('watch.windCrown: turns must be a finite number');
+    if (st.crownPos !== 'wind') return 0;   // wyciągnięta: zębnik naciągu odsunięty od sprzęgiełka
     if (turns <= 0) { st.crown += turns; return 0; }
     const room = (FULL - st.wind) / crownToArbor, used = Math.min(turns, Math.max(0, room));
     st.crown += used; st.arbor += used * crownToArbor; st.wind += used * crownToArbor;
     return used;
   }
+  function pullCrown(pos) {
+    if (pos !== 'wind' && pos !== 'set') throw new Error("watch.pullCrown: 'wind' or 'set'");
+    st.crownPos = pos; return pos;
+  }
+  function setHands(turns) {
+    if (!Number.isFinite(turns)) throw new Error('watch.setHands: turns must be a finite number');
+    if (st.crownPos !== 'set') return 0;
+    st.crown += turns; st.slip += turns * crownToCannon * TAU;   // ćwiertnik — zgodnie z obrotem wskazówek przy obrocie koronki „do siebie”
+    return turns;
+  }
   function angles() {
     const s = esc.state, e = psi + s.theta, f4 = fFourth(e), f3 = fThird(f4), c = fCentre(f3), b = fBarrel(c);
-    const mw = fMinute(c), h = fHour(mw), ra = -st.arbor * TAU;
+    const cn = c + st.slip, mw = fMinute(cn), h = fHour(mw), ra = -st.arbor * TAU;
     return {
       escape: s.theta, fork: s.phi, balance: s.beta, fourth: f4, third: f3, centre: c, barrel: b, arbor: ra, ratchet: ra, crownWheel: fCrown(ra),
-      cannon: c, minuteWheel: mw, hourWheel: h, settingWheel: fSet(mw), interSetting: fInter(fSet(mw)), stem: st.crown * TAU,
-      second: f4 - base.f4 + (t0 % 60) / 60 * TAU, minute: c - base.c + (t0 % 3600) / 3600 * TAU, hour: h - base.h + t0 / 43200 * TAU,
+      cannon: cn, minuteWheel: mw, hourWheel: h, settingWheel: fSet(mw), interSetting: fInter(fSet(mw)), stem: st.crown * TAU, crownPos: st.crownPos,
+      second: f4 - base.f4 + (t0 % 60) / 60 * TAU, minute: cn - base.c + (t0 % 3600) / 3600 * TAU, hour: h - base.h + t0 / 43200 * TAU,
     };
   }
   const windFrac = () => st.wind / FULL;
-  return { step, windCrown, angles, windFrac, state: st, esc, Je, k, kS, crownToArbor, turnsToFull: () => (FULL - st.wind) / crownToArbor, FULL };
+  return { step, windCrown, pullCrown, setHands, angles, windFrac, state: st, esc, Je, k, kS, crownToArbor, turnsToFull: () => (FULL - st.wind) / crownToArbor, FULL };
 }

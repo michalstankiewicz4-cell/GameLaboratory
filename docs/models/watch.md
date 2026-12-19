@@ -40,19 +40,38 @@ materiały (mosiądz, stal polerowana i oksydowana, sprężyna, rubin, orzech).
 - **Przyjęte (w dokumentacji ich nie ma):** kąty ustawienia osi na płycie (sekundnik na godzinie 9, wychwyt i balans
   w stronę godziny 7), wysokości części (koła nachodzące na siebie w rzucie na różnych wysokościach, w granicach 4,5 mm),
   kształty mostków (otoczka osi i filarów — filary w miejscach płyty wolnych od kół), sprawność zazębienia 0,9, zębnik
-  naciągu 16 zębów, geometria wychwytu (proporcje wychwytu szwajcarskiego: palety obejmują 2½ podziałki, przyciąganie 12°,
-  spadek 1,5°, kołki ograniczające ±5,5°).
+  naciągu i zęby czołowe sprzęgiełka po 16, geometria wychwytu (proporcje wychwytu szwajcarskiego: palety obejmują
+  2½ podziałki, przyciąganie 12°, spadek 1,5°, kołki ograniczające ±5,5°; ząb klubowy — pięta 5° koła za narożnikiem
+  spoczynkowym, 3° podniesienia kotwicy na zębie; tarczka bezpieczeństwa Ø 1 mm, odstęp noska 0,03 mm).
 
 ## Uproszczenia
 
-- Zęby koła wychwytowego **ostre** (wychwyt angielski — całe podniesienie na paletach), a 6497 ma zęby klubowe.
-- **Bez noska i tarczki bezpieczeństwa** (zabezpieczenie przed przerzuceniem kotwicy przy wstrząsie) — fizyka jest
-  w płaszczyźnie i bez wstrząsów.
+- Ruch tylko w płaszczyźnie mechanizmu (bez wstrząsów, bez położeń zegarka).
 - Koła przekładni chodu nie mają własnej dynamiki: zredukowane na oś koła wychwytowego (bezwładność, moment), ich kąty
   z zazębień. Sprężyna napędowa — idealna spirala (moment proporcjonalny do naciągu).
-- Naciąg: koło koronowe i zębnik naciągu — kinematyka; nastawianie wskazówek (koronka wyciągnięta) — tylko części, bez
-  działania.
+- Naciąg i nastawianie: koło koronowe, zębnik naciągu, sprzęgiełko i koła nastawcze — kinematyka (przełożenia
+  z zębów); ćwiertnik obraca się na osi koła środkowego z tarciem — przekładnia chodu nie czuje nastawiania.
 - Sprężyna włosowa: płaska spirala, skręt rozłożony równo wzdłuż długości (nie krzywa sprężysta).
+
+## Zęby klubowe i nosek bezpieczeństwa
+
+- **Ząb klubowy** (`leverGeometry({ club: true })`, domyślnie): narożnik spoczynkowy z przodu (na okręgu Rl), pięta
+  z tyłu (na Re), między nimi płaszczyzna impulsowa zęba. Podniesienie dzielone: najpierw narożnik zęba sunie po
+  płaszczyźnie impulsowej palety, potem narożnik palety sunie po płaszczyźnie zęba aż do pięty. Paleta węższa o szerokość
+  pięty (paleta + pięta + spadek = ½ podziałki); promień narożników wynika z warunku: narożnik palety na okręgu narożników
+  w chwili końca podniesienia palety i na okręgu pięt na końcu impulsu.
+- **Nosek i tarczka bezpieczeństwa** (`guard: true`): nosek na osi kotwicy pod rogami, tarczka na osi balansu
+  z wycięciem naprzeciw kołka (trzy wielokąty wypukłe). Długość noska z warunku: przy kotwicy na kołku ograniczającym
+  0,03 mm od tarczki. Szerokość wycięcia z drogi noska względem tarczki, gdy kołek prowadzi widełki.
+- Wynik z bezwładnościami z modelu: amplituda ok. 308° przy pełnym naciągu, chód ok. −1 s/dobę. Gdy amplituda przekracza
+  ok. 320°, kołek uderza w róg widełek od zewnątrz (odbicie, zegarek się spieszy) — to też fizyka, nie warunek.
+
+## Zdobienia
+
+Paski genewskie na mostkach i perlage na płycie — mapy normalnych z pola wysokości (`parts.js`: `cotesDeGeneve`, `perlage`):
+pasy 2,5 mm z wypukłym przekrojem i łukami śladu tarczy szlifierskiej, kółka Ø 1 mm w rzędach co 0,7 mm ze spiralnym
+śladem. Wzór w metrach płyty — ciągły przez wszystkie mostki. Nachylenia w mapie oddają rozpraszanie światła przez szlif,
+nie głębokość rowków.
 
 ## Fizyka wychwytu
 
@@ -63,9 +82,10 @@ wszedł (położenie sprzed kroku) — sama najpłytsza myliła się przy naroż
 trafiał ją czołem i zatrzymywał koło). Spoczynek: koło na palecie, kotwica na kołku, kołek balansu daleko od widełek —
 liczy się sam balans.
 
-Wynik (bez strojenia liczb): przy pełnym naciągu amplituda rośnie od zera i po ok. 80 s ustala się na **~300°** (dokumentacja:
-270–315°), okres 0,40001 s — chód ok. −3 s/dobę z samego wychwytu. Mniejszy naciąg — mniejsza amplituda; zegarek staje,
-gdy kołek nie dosięga już widełek.
+Impulsy liczone aż do zbieżności (łańcuch balans → widełki → kołek ograniczający ma stosunek mas zredukowanych ok.
+1 : 3600 — przy kilkunastu przebiegach kotwica przeskakiwała za kołek). Wynik (bez strojenia liczb): przy pełnym naciągu
+amplituda rośnie od zera i po ok. 80 s ustala się na **~308°** (dokumentacja: 270–315°), okres 0,40002 s. Mniejszy
+naciąg — mniejsza amplituda; zegarek staje, gdy kołek nie dosięga już widełek.
 
 ## Doktor modeli
 
