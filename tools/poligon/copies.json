@@ -82,7 +82,12 @@
     "js/labs/chemistry/chemistry.js": "js/labs/chemistry/",
     "labs/stone-cut.html": "editor/js/scenes/stone-cut.js",
     "js/labs/stone-cut/stone-cut.js": "js/scene/stone-cut.js",
-    "docs/labs/stone-cut.md": "docs/scene/stone-cut.md"
+    "docs/labs/stone-cut.md": "docs/scene/stone-cut.md",
+    "labs/speech.html": "labs/sound-speech.html",
+    "js/labs/speech/speech.js": "js/labs/sound-speech/speechkit.js",
+    "docs/labs/speech.md": "docs/labs/sound-speech.md",
+    "ui/pages/speech.css": "ui/pages/sound-speech.css",
+    "js/render/film/lipsync.js": "js/scripts/lipsync.js"
   },
   "bases": {
     "docs/labs/biology.md": {
@@ -137,6 +142,12 @@
       "from": "docs/labs/rocks.md",
       "repo": "poligon",
       "commit": "45180e0",
+      "how": "kopia"
+    },
+    "docs/labs/sound-speech.md": {
+      "from": "docs/labs/speech.md",
+      "repo": "poligon",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "docs/labs/streets.md": {
@@ -660,6 +671,12 @@
       "repo": "gl",
       "commit": "b2ff721",
       "how": "wspólna"
+    },
+    "js/labs/sound-speech/speechkit.js": {
+      "from": "js/labs/speech/speech.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     },
     "js/labs/streets/streets.js": {
       "from": "js/labs/streets/streets.js",
@@ -1237,6 +1254,12 @@
       "commit": "af569ab",
       "how": "kopia"
     },
+    "js/scripts/lipsync.js": {
+      "from": "js/render/film/lipsync.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "labs/biology.html": {
       "from": "labs/biology.html",
       "repo": "poligon",
@@ -1295,6 +1318,12 @@
       "from": "labs/rocks.html",
       "repo": "poligon",
       "commit": "45180e0",
+      "how": "kopia"
+    },
+    "labs/sound-speech.html": {
+      "from": "labs/speech.html",
+      "repo": "poligon",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "labs/streets.html": {
@@ -1409,6 +1438,12 @@
       "from": "ui/pages/rocks.css",
       "repo": "poligon",
       "commit": "45180e0",
+      "how": "kopia"
+    },
+    "ui/pages/sound-speech.css": {
+      "from": "ui/pages/speech.css",
+      "repo": "poligon",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "ui/shell/bars.css": {

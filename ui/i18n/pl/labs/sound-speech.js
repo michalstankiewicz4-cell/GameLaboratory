@@ -15,3 +15,19 @@ window.LabPL.add({
   "Record": "Nagranie", "● Record the next line": "● Nagraj następną kwestię", "A .webm file of what the synthetic voice says.": "Plik .webm z tym, co mówi głos syntetyczny.", "The voice as data.": "Głos jako dane.",
   "SAY SOMETHING": "POWIEDZ COŚ", "a voice made live, here, from code": "głos powstaje na żywo, tutaj, z kodu",
 });
+// tryb „Mowa (SpeechKit)” i okno Usta (z Tornado.io, 2026-12-19)
+window.LabPL.add({
+  "Speech (SpeechKit)": "Mowa (SpeechKit)", "Character voices": "Głosy postaci", "Real Polish speech from phonetic rules (SpeechKit)": "Prawdziwa polska mowa z reguł fonetyki (SpeechKit)",
+  "Voices for game characters: browser speech, synthetic babble, whisper (VoiceKit)": "Głosy postaci w grach: mowa przeglądarki, bełkot syntetyczny, szept (VoiceKit)",
+  "Say (Enter)": "Powiedz (Enter)", "Example sentences": "Przykładowe zdania", "Examples": "Przykłady", "Examples…": "Przykłady…", "Formant tracks F1–F3 on the spectrogram": "Tory formantów F1–F3 na spektrogramie",
+  "Formants": "Formanty", "Save the speech as a WAV file": "Zapisz wypowiedź jako plik WAV", "Download WAV": "Pobierz WAV", "Stop": "Zatrzymaj",
+  "Polish speech computed from scratch in the browser, without recordings: pronunciation from rules (palatalisation, nasal vowels that depend on the next sound, voicing assimilation, final devoicing, stress on the penultimate syllable with exceptions), the lengths and melody of the sentence (statement, question, comma), a formant synthesiser with an LF glottal source. On the spectrogram: formants, pitch, sounds and words. The mouth window shows a LifeKit head speaking from the same plan.":
+    "Polska mowa liczona od zera w przeglądarce, bez nagrań: wymowa z reguł (zmiękczenia, samogłoski nosowe zależne od następnej głoski, upodobnienia dźwięczności, ubezdźwięcznienie wygłosu, akcent na przedostatniej sylabie z wyjątkami), długości i melodia zdania (oznajmienie, pytanie, przecinek), syntezator formantowy ze źródłem krtaniowym LF. Na spektrogramie: formanty, ton, głoski i wyrazy. Okno Usta pokazuje głowę LifeKit mówiącą z tego samego planu.",
+  "For AI: SpeechApi { say, transcribe, set, play, stop, wav, state, frame }.": "Dla AI: SpeechApi { say, transcribe, set, play, stop, wav, state, frame }.",
+  "Defaults": "Domyślne", "Pronunciation": "Wymowa", "Words": "Wyrazy", "ˈ — the stressed syllable, a dot — a syllable boundary, ‖ — a phrase boundary.": "ˈ — sylaba akcentowana, kropka — granica sylab, ‖ — granica frazy.",
+  "Mouth": "Usta", "Loading the head…": "Ładowanie głowy…",
+  "The mouth follows the same speech plan as the sound — the engine script “lip sync” (js/scripts/lipsync.js) on a LifeKit face.": "Usta idą za tym samym planem wypowiedzi co dźwięk — skrypt silnika „ruch ust” (js/scripts/lipsync.js) na twarzy LifeKit.",
+  "Pitch": "Wysokość", "Tract length": "Długość traktu", "Pace": "Tempo", "Melody": "Melodia", "Pitch fall": "Opadanie tonu", "Voice (Rd)": "Głos (Rd)", "Pitch jitter": "Drżenie tonu",
+  "Loudness shimmer": "Drżenie głośności", "Pitch drift": "Wahanie tonu", "Seed": "Ziarno", "Man": "Mężczyzna", "Woman": "Kobieta", "Old man": "Starszy pan", "Own": "Własny",
+});
+window.LabPL.add({ "tense": "napięty", "breathy": "zdyszany", "modal": "zwykły", "sounds": "głosek", "computed in": "policzone w", "no stress": "bez akcentu", "pitch": "ton", "words": "wyrazy", "The head did not load:": "Głowa się nie wczytała:" }, { frag: true });

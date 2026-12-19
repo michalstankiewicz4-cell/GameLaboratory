@@ -3,7 +3,7 @@
 //                          Web Audio — bez efektów i nie do nagrania; głośność z szyny mowy miksera (js/audio/mixer.js)
 //   murmur(ctx, out, t, o) szept bez słów: sylaby szumu (i cichego buczenia) przez formanty samogłosek F1–F3, czasem
 //                          miękkie „s” (z MusicKit, gdzie to warstwa szeptów — z historią w js/audio/musickit/)
-//   planBabble(tekst, o)  plan wypowiedzi (sylaby i spółgłoski w czasie) — ten sam dla dźwięku i ust (Tornado.io, do przeniesienia)
+//   planBabble(tekst, o)  plan wypowiedzi (sylaby i spółgłoski w czasie) — ten sam dla dźwięku i ust (skrypt js/scripts/lipsync.js)
 //   babble(ctx, out, t, tekst, o)  głos z formantów: tekst zamieniony na sylaby (samogłoski — formanty, spółgłoski —
 //                          szum, zwarcia, nosówki), wysokość głosu, wielkość krtani (przesunięcie formantów), tempo,
 //                          intonacja (na końcu zdania w dół, przy pytaniu w górę), chrypka; jak „mowa” postaci w grach
@@ -212,19 +212,20 @@ export function chain(ctx, out, fx = {}) {
   return { input, dispose() { for (const n of nodes) { try { if (n.stop) n.stop(); n.disconnect(); } catch { /* już */ } } try { input.disconnect(); } catch { /* już */ } } };
 }
 
-/** Wypowiedź głosem z opisu (zasób „voice”): mowa przeglądarki albo syntetyczna przez efekty do out. → { end, stop } */
+/** Wypowiedź głosem z opisu (zasób „voice”): mowa przeglądarki albo syntetyczna przez efekty do out.
+ *  → { end, start, plan, stop } — plan (głos syntetyczny; szept i mowa przeglądarki: null) prowadzi usta (js/scripts/lipsync.js) od start */
 export function say(ctx, out, text, voice0 = {}, { mix = null, rand = Math.random } = {}) {
   const v = normalizeVoice(voice0);
   if (v.mode === 'speech') { const u = speak(text, { lang: v.lang, voice: v.voice, rate: v.rate, pitch: v.pitch, mix }); return { end: null, utterance: u, stop: silence }; }
   const fx = chain(ctx, out, v.fx), t = ctx.currentTime + 0.05;
-  let end;
+  let end, plan = null;
   if (v.mode === 'whisper') {
     const loud = G(ctx, 3); loud.connect(fx.input); end = t;   // szept jest cichy — podgłośniony do poziomu mowy
     const words = String(text).split(/\s+/).filter(Boolean), n = Math.max(1, Math.round(words.length / 3));
     for (let k = 0; k < n; k++) end = murmur(ctx, loud, end, { rand, speed: v.speed, syllables: Math.min(8, 2 + Math.round(words.slice(k * 3, k * 3 + 3).join('').length / 3)) }) + 0.25 / v.speed;
-  } else end = babble(ctx, fx.input, t, text, { ...v, rand });
+  } else { plan = planBabble(text, { ...v, rand }); end = babble(ctx, fx.input, t, text, { ...v, rand, plan }); }   // ten sam rand — ten sam głos co bez planu
   const tm = setTimeout(() => fx.dispose(), (end - ctx.currentTime + 2.5) * 1000);
-  return { end, stop() { clearTimeout(tm); fx.dispose(); } };
+  return { end, start: t, plan, stop() { clearTimeout(tm); fx.dispose(); } };
 }
 
 // MusicKit (klasyczny skrypt) sięga po głos i szepty przez window.VoiceKit

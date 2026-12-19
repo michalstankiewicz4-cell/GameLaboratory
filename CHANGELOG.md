@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.187.0 — 2026-12-19 (laboratorium mowy: SpeechKit, okno Usta, skrypt ruchu ust)
+
+Pozycja 8 planu `docs/guides/poligon.md` z decyzjami 2, 6 i 7 (osobny commit samej kopii SpeechKit, potem dopasowanie):
+
+- **Laboratorium mowy 1.1.0** — dwa tryby, przełącznik na pasku (`?mode=…`, ostatni wybór zapamiętany):
+  - **Mowa (SpeechKit)**, pierwszy: prawdziwa polska mowa z reguł fonetyki (`js/audio/speech/` z poligonu — wymowa,
+    akcent, melodia, syntezator formantowy LF), spektrogram z formantami, tonem, głoskami i wyrazami, IPA i SAMPA,
+    pobieranie WAV; dźwięk przez szynę mowy miksera; SpeechApi ze sprawdzaniem argumentów; zapis `gameLab.speechkit.v1`.
+  - **Głosy postaci**: dotychczasowe VoiceKit (mowa przeglądarki, głos syntetyczny, szept, efekty, zasób „voice”).
+  - Okno **Usta** w obu trybach: głowa LifeKit w zbliżeniu, usta z tego samego planu wypowiedzi co dźwięk; okno Mikser
+    w obu trybach.
+- **Skrypt silnika „ruch ust”** (`js/scripts/lipsync.js`, LipsyncKit z poligonu): `mouthAt(plan, t)` i skrypt
+  przypinany do twarzy LifeKit (część `face`, kanał `speech: { plan, at }`); w bibliotece panelu Skrypty.
+- VoiceKit `say()` zwraca plan wypowiedzi głosu syntetycznego i chwilę startu (dźwięk bez zmian — ten sam rand).
+  Twarz LifeKit: grupa nazwana `face` z `userData.face` (dla skryptów).
+- Propozycje ulepszeń SpeechKit — `TODO.md` (zapisane przez właściciela, do decyzji).
+
 ## Program 0.186.0 — 2026-12-19 (grupa Biologia, lepsza trawa)
 
 Propozycje przyjęte przez właściciela:

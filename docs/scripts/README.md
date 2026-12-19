@@ -33,6 +33,7 @@ pojazd, edytor sceny — zaznaczony obiekt (`world.rootOf(id)`). Strona: `window
 | sekwencja | `sequence.js` | inne | jeden przełącznik prowadzi kanały po kolei i z powrotem | `trigger`, `steps: [[kanał, koniec, w górę /s, w dół /s]]` |
 | lampy | `lamps.js` | światła | reflektory, pozycyjne i stop, cofania, snop, lampa robocza | klucze materiałów i nazwy świateł; kanały `lights`, `brake`, `speed`, `busy` |
 | kogut | `beacon.js` | światła | miganie, gdy któryś kanał włączony | `material`, `when`, `period` |
+| ruch ust | `lipsync.js` | animacja | usta twarzy LifeKit z planu wypowiedzi (VoiceKit `say().plan` / `planBabble`, SpeechKit `speak().plan`): kształt na samogłoskę, zamknięcia p, b, m, f, w do zębów, przejścia 0,06 s; funkcja czasu (`mouthAt(plan, t)`); z LipsyncKit Tornado.io | `part` (grupa twarzy z `userData.face`, domyślnie `face`), `channel` (domyślnie `speech`: `{ plan, at }`) |
 | dźwięk ruchu | `sound-motion.js` | inne | zdarzenia dźwiękowe z ruchu części: `<name>-open` / `-close` (kanał wyzwalający), `-opened` / `-shut` (koniec ruchu) — kanał dźwięku modelu z `attachScripts(…, { sound })` | `name`, `part`, `trigger`, `value`, `max`, `rest` |
 
 Fizyka w panelu (wpisy z `registry.js` → `PHYSICS`, dopisywane przez zachowanie): wywrotka (`land/tipper.js`),

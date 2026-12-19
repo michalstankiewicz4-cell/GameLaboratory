@@ -1065,11 +1065,11 @@ window.GameLabCatalog =
       "name": "Sound lab · speech",
       "namePl": "Laboratorium dźwięku · mowa",
       "doc": "docs/labs/sound-speech.md",
-      "desc": "Voices for game characters without recordings: the browser's speech synthesis, a synthetic voice from formants that speaks any text as a character's babble, whispers; radio, robot, echo and distance effects.",
-      "descPl": "Głosy postaci gry bez nagrań: synteza mowy przeglądarki, głos syntetyczny z formantów mówiący dowolny tekst jak bełkot postaci, szept; efekty radia, robota, echa i odległości.",
+      "desc": "Speech without recordings: real Polish speech from phonetic rules (SpeechKit: pronunciation, stress, melody, a formant synthesiser; spectrogram, IPA, WAV) and voices for game characters — browser speech, formant babble, whispers, effects; a talking LifeKit head with lip sync.",
+      "descPl": "Mowa bez nagrań: prawdziwa polska mowa z reguł fonetyki (SpeechKit: wymowa, akcent, melodia, syntezator formantowy; spektrogram, IPA, WAV) i głosy postaci gry — mowa przeglądarki, bełkot z formantów, szept, efekty; mówiąca głowa LifeKit z ruchem ust.",
       "kind": "lab",
-      "kit": "VoiceKit",
-      "phrases": ["dźwięk", "mowa", "głos", "postacie"],
+      "kit": "SpeechKit, VoiceKit",
+      "phrases": ["dźwięk", "mowa", "głos", "postacie", "usta"],
       "saved": ["gameLab.speech."],
       "art": {
         "bg": ["#22182e", "#0e0a14"],
@@ -1264,6 +1264,7 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "usta": "mouth",
     "genetyka": "genetics",
     "dna": "DNA",
     "wzrost": "growth",

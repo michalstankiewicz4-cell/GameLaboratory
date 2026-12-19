@@ -11,8 +11,9 @@ import { script as sequence } from './sequence.js';
 import { script as lamps } from './lamps.js';
 import { script as beacon } from './beacon.js';
 import { script as soundMotion } from './sound-motion.js';
+import { script as lipsync } from './lipsync.js';
 
-export const SCRIPTS = { hinge, slide, piston, chassis, sequence, lamps, beacon, 'sound-motion': soundMotion };
+export const SCRIPTS = { hinge, slide, piston, chassis, sequence, lamps, beacon, 'sound-motion': soundMotion, lipsync };
 // fizyka: zachowania, które dopisują się do skryptów obiektu (kit.scripts.physics), gdy działają — tu do biblioteki
 export const PHYSICS = {
   tipper: { id: 'tipper', kind: 'physics', icon: '⚙', file: 'js/behaviors/land/tipper.js', specific: true, name: 'Refuse truck physics', namePl: 'Fizyka śmieciarki',

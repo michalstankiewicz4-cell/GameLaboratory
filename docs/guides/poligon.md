@@ -170,7 +170,7 @@ pozycji 4.
 - Zrobione: właściciel wybrał gracza stojącego przy pile (bez `walk`) — prefabrykat `workshop/stone-cut` z dłońmi przy
   kamerze zachowania `stoneCut` (`firstPerson`); opis `docs/scene/stone-cut.md`.
 
-### 8. Laboratorium mowy (SpeechKit, poligon 0.91)
+### 8. Laboratorium mowy (SpeechKit, poligon 0.91) — ✅ 2026-12-19, GameLaboratory 0.187.0 (z decyzjami 6 i 7: skrypt ruchu ust, okno Usta)
 
 `js/audio/speech/` → `js/audio/speech/`; strona poligonu `labs/speech.html` staje się **trybem** `labs/sound-speech.html`
 (decyzja 2), opis do `docs/labs/sound-speech.md`. Okno z ustami odzwierciedlającymi mowę (decyzja 7) — z tego samego

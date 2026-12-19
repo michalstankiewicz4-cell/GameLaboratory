@@ -536,7 +536,10 @@ function buildFace(o) {
     apply();
   }
   apply();
-  return { group, names: EXPRESSIONS, base: baseVals, set(k, v) { baseVals[k] = v; apply(); }, update, gaze, eyes };
+  const api = { group, names: EXPRESSIONS, base: baseVals, set(k, v) { baseVals[k] = v; apply(); }, update, gaze, eyes };
+  // skrypty modelu (js/scripts/: ruch ust „lipsync”) znajdują twarz po nazwie części „face” i biorą jej API z userData
+  group.name = group.name || 'face'; group.userData.face = api;
+  return api;
 }
 
 LK.face = { EXPRESSIONS, build };
