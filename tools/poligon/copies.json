@@ -120,6 +120,18 @@
       "commit": "af569ab",
       "how": "kopia"
     },
+    "docs/labs/film-camera.md": {
+      "from": "docs/labs/film-camera.md",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "docs/labs/film-studio.md": {
+      "from": "docs/labs/film-studio.md",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "docs/labs/genetics.md": {
       "from": "docs/labs/genetics.md",
       "repo": "poligon",
@@ -179,6 +191,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "docs/tools/player.md": {
+      "from": "docs/tools/player.md",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     },
     "editor/js/scenes/pascaline.js": {
       "from": "labs/pascaline.html",
@@ -515,6 +533,42 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/labs/film-camera/cast.js": {
+      "from": "js/labs/film-camera/cast.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/labs/film-camera/film-camera.js": {
+      "from": "js/labs/film-camera/film-camera.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/labs/film-camera/set.js": {
+      "from": "js/labs/film-camera/set.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/labs/film-studio/engine.js": {
+      "from": "js/labs/film-studio/engine.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/labs/film-studio/film-studio.js": {
+      "from": "js/labs/film-studio/film-studio.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/labs/film-studio/tools.js": {
+      "from": "js/labs/film-studio/tools.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     },
     "js/labs/items/deform/deform.js": {
       "from": "js/labs/deformation/deformation.js",
@@ -1200,6 +1254,72 @@
       "commit": "37c3e67",
       "how": "wspólna"
     },
+    "js/render/film/anim.js": {
+      "from": "js/render/film/anim.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/composite.js": {
+      "from": "js/render/film/composite.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/edit.js": {
+      "from": "js/render/film/edit.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/lens.js": {
+      "from": "js/render/film/lens.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/library.js": {
+      "from": "js/render/film/library.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/path.js": {
+      "from": "js/render/film/path.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/record.js": {
+      "from": "js/render/film/record.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/rigs.js": {
+      "from": "js/render/film/rigs.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/script.js": {
+      "from": "js/render/film/script.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/shoot.js": {
+      "from": "js/render/film/shoot.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/render/film/sound.js": {
+      "from": "js/render/film/sound.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "js/render/materials/matkit.js": {
       "from": "js/render/materials/matkit.js",
       "repo": "poligon",
@@ -1260,6 +1380,12 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "js/tools/player/player.js": {
+      "from": "js/tools/player/player.js",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "labs/biology.html": {
       "from": "labs/biology.html",
       "repo": "poligon",
@@ -1295,6 +1421,18 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "labs/film-camera.html": {
+      "from": "labs/film-camera.html",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "labs/film-studio.html": {
+      "from": "labs/film-studio.html",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     },
     "labs/genetics.html": {
       "from": "labs/genetics.html",
@@ -1362,6 +1500,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "tools/player.html": {
+      "from": "tools/player.html",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "ui/README.md": {
       "from": "ui/README.md",
       "repo": "gl",
@@ -1416,6 +1560,18 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "ui/pages/film-camera.css": {
+      "from": "ui/pages/film-camera.css",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "ui/pages/film-studio.css": {
+      "from": "ui/pages/film-studio.css",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
     "ui/pages/genetics.css": {
       "from": "ui/pages/genetics.css",
       "repo": "poligon",
@@ -1438,6 +1594,12 @@
       "from": "ui/pages/rocks.css",
       "repo": "poligon",
       "commit": "45180e0",
+      "how": "kopia"
+    },
+    "ui/pages/player.css": {
+      "from": "ui/pages/player.css",
+      "repo": "poligon",
+      "commit": "6f82917",
       "how": "kopia"
     },
     "ui/pages/sound-speech.css": {
@@ -1547,6 +1709,24 @@
       "repo": "gl",
       "commit": "1a545c8",
       "how": "wspólna"
+    },
+    "vendor/mp4-muxer/LICENSE": {
+      "from": "vendor/mp4-muxer/LICENSE",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "vendor/mp4-muxer/README.md": {
+      "from": "vendor/mp4-muxer/README.md",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "vendor/mp4-muxer/mp4-muxer.mjs": {
+      "from": "vendor/mp4-muxer/mp4-muxer.mjs",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
     }
   }
 }
