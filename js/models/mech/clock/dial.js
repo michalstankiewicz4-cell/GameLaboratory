@@ -20,13 +20,14 @@ export function dialTexture({ subS = [0, 0.045], subH = [0, -0.028], R = 0.11 } 
   ring(subH[0], subH[1], 0.022, 0.027, 12, 3, 0.0175, ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'], `500 ${Math.round(0.005 * s)}px Georgia, serif`);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.owned = true; return t;
 }
-// wskazówka: kształt w xy (oś w 0, w górę), stal oksydowana, przeciwwaga
-export function hand(len, w, tail, kind, z) {
+// wskazówka: kształt w xy (oś w 0, w górę), stal oksydowana, przeciwwaga; o — wymiary otworu, tulejki i blachy
+// (domyślne pod zegar; mniejsze — zegarek), mat — materiał z materials()
+export function hand(len, w, tail, kind, z, { hole = 0.0006, boss = 0.0022, bossT = 0.0018, thick = 0.0005, bevel = 0.00005, mat = 'blued' } = {}) {
   const M = materials(), s = new THREE.Shape();
   if (kind === 'spade') { s.moveTo(-w / 2, -tail); s.lineTo(w / 2, -tail); s.lineTo(w * 0.28, len * 0.7); s.lineTo(w * 1.1, len * 0.78); s.lineTo(0, len); s.lineTo(-w * 1.1, len * 0.78); s.lineTo(-w * 0.28, len * 0.7); s.closePath(); }
   else { s.moveTo(-w / 2, -tail); s.lineTo(w / 2, -tail); s.lineTo(w * 0.25, len); s.lineTo(-w * 0.25, len); s.closePath(); }
-  s.holes.push(circle(0.0006, 12));
-  const g = new THREE.Group(); g.add(mesh(slab(s, 0.0005, 0, 0.00005, 6), M.blued)); const boss = mesh(cylZ(0.0022, 0.0018, 24), M.blued); boss.position.z = 0.0009; g.add(boss); g.position.z = z;
-  const cw = mesh(cylZ(w * 0.9, 0.0005, 20), M.blued); cw.position.set(0, -tail, 0.00025); g.add(cw);
+  s.holes.push(circle(hole, 12));
+  const g = new THREE.Group(); g.add(mesh(slab(s, thick, 0, bevel, 6), M[mat])); const bs = mesh(cylZ(boss, bossT, 24), M[mat]); bs.position.z = bossT / 2; g.add(bs); g.position.z = z;
+  const cw = mesh(cylZ(w * 0.9, thick, 20), M[mat]); cw.position.set(0, -tail, thick / 2); g.add(cw);
   return g;
 }

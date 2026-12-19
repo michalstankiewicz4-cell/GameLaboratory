@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl" data-own-pl>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title data-en="Watchmaker lab — assemble an ETA/Unitas 6497 mechanical watch part by part, lever escapement physics | GameLaboratory">Laboratorium zegarmistrza — złóż zegarek mechaniczny ETA/Unitas 6497 część po części, fizyka wychwytu kotwicowego | GameLaboratory</title>
+<meta name="description" content="GameLaboratory: mechanizm zegarka ETA/Unitas 6497-1 rozłożony na macie — składanie w kolejności z karty serwisowej, potem prawdziwa fizyka: sprężyna napędowa, przekładnia, wychwyt kotwicowy, balans 18 000 A/h, naciąg koronką, prześwietlenie.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/watchmaker.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Watchmaker lab — assemble a mechanical watch">
+<meta property="og:description" content="An ETA/Unitas 6497 movement laid out on the bench: assemble it part by part, then watch real physics run it.">
+<meta property="og:url" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/watchmaker.html">
+<meta property="og:image" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="../ui/style/sea.css">
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../ui/pages/watchmaker.css">
+</head>
+<!-- Laboratorium zegarmistrza (js/labs/watchmaker/): modele WatchKit (js/models/watch/), fizyka zegarka js/behaviors/land/mech/watch.js i lever-escapement.js. -->
+<body class="lab viewFits">
+<div class="labLoad" data-auto><div class="labLoadCard"><i class="labSpin"></i><b data-pl="Ładowanie laboratorium…">Loading the lab…</b><span class="labLoadStep"></span><span class="labLoadBar"><i></i></span></div></div>
+<script src="../ui/shell/log.js"></script>
+<script src="../ui/data/versions.js"></script>
+<script src="../ui/data/catalog.js"></script>
+<script src="../ui/shell/menubar.js"></script>
+<script src="../ui/shell/loader.js"></script>
+<div id="view"></div>
+<div class="bar">
+  <a class="btn" href="mechanics.html" title="Laboratorium mechaniki — zegar z wahadłem (ClockKit)" data-title-en="Mechanics lab — the pendulum clock (ClockKit)" data-en="Mechanics">Mechanika</a>
+  <button type="button" id="assemble" title="Wszystkie części na miejsce od razu" data-title-en="All parts into place at once" data-en="Assemble all">Złóż wszystko</button>
+  <button type="button" id="reset" title="Wszystkie części z powrotem na matę" data-title-en="All parts back on the mat" data-en="Take apart">Rozłóż</button>
+  <button type="button" id="flip" title="Obróć mechanizm: tarcza albo mostki do góry" data-title-en="Turn the movement over: dial or bridges up" data-en="Turn over">Obróć</button>
+  <button type="button" id="wind" title="Pięć obrotów koronką (zegarek musi być złożony)" data-title-en="Five turns of the crown (the watch must be assembled)" data-en="Wind">Nakręć</button>
+  <button type="button" id="windFull" title="Nakręć sprężynę do pełna" data-title-en="Wind the mainspring fully" data-en="Wind fully">Do pełna</button>
+  <label class="chk" title="Płyta, mostki, tarcza, koperta i bęben przezroczyste" data-title-en="Plate, bridges, dial, case and barrel transparent"><input type="checkbox" id="xray"> <span data-en="X-ray">Prześwietlenie</span></label>
+  <select id="speed" title="Tempo czasu" data-title-en="Time rate"><option value="1" data-en="Real time">Czas rzeczywisty</option><option value="0.1" data-en="Slow ×10">Zwolnione ×10</option><option value="0.01" data-en="Slow ×100">Zwolnione ×100</option></select>
+  <button type="button" id="fitMv" title="Kamera na mechanizm" data-title-en="Camera on the movement" data-en="Movement">Mechanizm</button>
+  <button type="button" id="fitBench" title="Kamera na cały blat" data-title-en="Camera on the whole bench" data-en="Bench">Blat</button>
+  <span class="sp"></span>
+  <span class="dimtxt" id="status"></span>
+</div>
+<aside class="panel" data-std="info">
+  <h2 class="stdName" data-en="Watchmaker">Zegarmistrz</h2>
+  <p class="stdText" data-en="An ETA/Unitas 6497-1 hand-wound movement (Ø 36.6 mm, 17 jewels, 18,000 vibrations per hour) laid out on the mat. Click the highlighted part — it goes into place in the order of the ETA service sheet. When the watch is assembled, physics runs it: the mainspring drives the train, the lever escapement releases the escape wheel tooth by tooth and gives the balance its impulse. Wind it with the crown.">Mechanizm ETA/Unitas 6497-1 z ręcznym naciągiem (Ø 36,6 mm, 17 kamieni, 18 000 wahnięć na godzinę) rozłożony na macie. Kliknij podświetloną część — wejdzie na miejsce w kolejności z karty serwisowej ETA. Po złożeniu zegarek napędza fizyka: sprężyna napędowa ciągnie przekładnię, wychwyt kotwicowy wypuszcza koło wychwytowe ząb po zębie i daje balansowi impuls. Nakręć go koronką.</p>
+  <div id="watchInfo"></div>
+</aside>
+<aside class="panel" data-window="steps" data-title="Assembly" data-title-pl="Składanie" data-side="left"><p class="note"><span data-en="Parts in place:">Części na miejscu:</span> <b id="progress"></b></p><div id="stepList"></div></aside>
+<aside class="panel" data-std="camera">
+  <p class="note" data-en="Drag — rotate the camera, wheel — distance, W A S D — move. Click the highlighted part to put it in; after assembly — click the crown to wind.">Przeciągnij — obrót kamery, kółko — odległość, W A S D — przesuwanie. Kliknij podświetloną część, by ją założyć; po złożeniu — kliknij koronkę, by nakręcić.</p>
+</aside>
+<aside class="panel" data-std="perf">
+  <div class="stats" id="stats"></div>
+</aside>
+<div class="foot">
+  <span id="fps"></span>
+  <span class="sp"></span>
+  <span>GameLaboratory</span>
+</div>
+<script src="../ui/shell/perf.js"></script>
+<script src="../ui/shell/labwin.js"></script>
+<script src="../ui/shell/windows.js"></script>
+<script src="../ui/shell/envswitch.js"></script>
+<script type="module" src="../js/labs/watchmaker/watchmaker.js"></script>
+</body>
+</html>

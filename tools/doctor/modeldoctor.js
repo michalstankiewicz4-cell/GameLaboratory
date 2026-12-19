@@ -692,7 +692,13 @@ export function examine(root, opts = {}) {
       const p = m.g.parameters;
       if (m.nan || m.g.type !== 'CylinderGeometry' || !p) continue;
       mw.multiplyMatrices(toRoot, m.o.matrixWorld);
-      pa.set(0, -p.height / 2, 0).applyMatrix4(mw); pb.set(0, p.height / 2, 0).applyMatrix4(mw);
+      // oś walca: y z parametrów, chyba że geometrię obrócono po zbudowaniu (rotateX / rotateZ w geometrii) — wtedy oś to
+      // ta, wzdłuż której obrys geometrii ma długość walca (środek obrysu — środek walca)
+      if (!m.g.boundingBox) m.g.computeBoundingBox();
+      const gb = m.g.boundingBox, ext = [gb.max.x - gb.min.x, gb.max.y - gb.min.y, gb.max.z - gb.min.z], gc = gb.getCenter(new THREE.Vector3());
+      let ax = 1; if (Math.abs(ext[1] - p.height) > 0.01 * p.height) { const k = ext.findIndex((e) => Math.abs(e - p.height) <= 0.01 * p.height); if (k >= 0) ax = k; }
+      const h2 = [0, 0, 0]; h2[ax] = p.height / 2;
+      pa.set(gc.x - h2[0], gc.y - h2[1], gc.z - h2[2]).applyMatrix4(mw); pb.set(gc.x + h2[0], gc.y + h2[1], gc.z + h2[2]).applyMatrix4(mw);
       const len = pa.distanceTo(pb), rad = Math.max(p.radiusTop, p.radiusBottom) * new THREE.Vector3().setFromMatrixColumn(mw, 0).length();
       if (!(len > 8 * rad) || len < 4 * tol) continue;
       const tilt = Math.acos(Math.min(1, Math.abs(pb.y - pa.y) / len)) * 180 / Math.PI;

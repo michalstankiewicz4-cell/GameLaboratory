@@ -85,13 +85,9 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
 - [ ] **Trawa 3D na płaskim gruncie** (właściciel, 2026-12-19 — decyzja na potem): z bliska płaski grunt sceny bazowej
   to tekstura MatKit „Grass” ze zmiennością w położeniu świata (0.186.0); prawdziwe źdźbła 3D dałaby roślinność sceny
   (trawa z laboratorium roślin) — koszt wydajności przy każdym płaskim gruncie.
-- [ ] **Składanie skomplikowanego zegarka** (właściciel, 2026-12-18 — po skończeniu kopiowania z poligonu): części
-  mechanizmu leżą na blacie (jak na zdjęciu zegarmistrza: koła, mostki, sprężyna, wychwyt, tarcza, wskazówki, koperta),
-  klikasz podświetloną część, a ona sama wchodzi na swoje miejsce; po złożeniu prawdziwa fizyka — pokazuje, jak zegarek
-  działa (naciąg, przekładnia, wychwyt, balans); prześwietlenie / przezroczystość części. **Bez bransolety.** Różne
-  materiały, nie tylko srebrne: mostki i płyta pozłacane / miedziane, koła mosiężne i złote, stal hartowana na niebiesko
-  i czarno (śrubki, sprężynki), rubiny w kamieniach, tarcze i datownik. Najpierw
-  znaleźć dobrze opisany mechanizm (wymiary, liczby zębów, schemat — dokumentacja serwisowa dostępna publicznie).
+- [x] **Składanie skomplikowanego zegarka** (właściciel, 2026-12-18) — zrobione 2026-12-19 (program 0.189.0):
+  laboratorium zegarmistrza `labs/watchmaker.html`, mechanizm ETA/Unitas 6497-1 (WatchKit), fizyka zegarka; opis
+  `docs/labs/watchmaker.md`, `docs/models/watch.md`. 6497 nie ma datownika (tarcza z małą sekundą).
 - [ ] **Analiza Babylon.js — co zoptymalizować i poprawić, żeby było profesjonalnie** (właściciel, 2026-12-19 — na potem):
   przejrzeć https://github.com/BabylonJS/Babylon.js (budowa silnika, renderowanie, wydajność, inspektor i narzędzia,
   materiały i potok obrazu, fizyka, ładowanie zasobów, testy, dokumentacja i API) i porównać z GameLaboratory; wynik —

@@ -25,6 +25,34 @@ export function compressionSpring({ d = 0.002, D = 0.02, n = 8, L0 = 0.06, mat =
   return g;
 }
 
+/* ---------------- sprężyna napędowa w bębnie (zwoje) ---------------- */
+// taśma b × h, długość L, między wałkiem r1 a ścianką r2 (oś z, środek taśmy w z = 0): rozwinięta — zwoje przy ściance
+// (nDown), nawinięta — na wałku (nUp); setWind(f) — nawinięcie 0…1 (przebudowa zwojów). Wspólna dla zegara i zegarka.
+export function mainspringCoil({ b, h, L, r1, r2, mat, seg = 32 }) {
+  const group = new THREE.Group();
+  const nDown = (r2 - Math.sqrt(Math.max(0, r2 * r2 - L * h / Math.PI))) / h, nUp = (Math.sqrt(r1 * r1 + L * h / Math.PI) - r1) / h;
+  let spr = null, wind = 0;
+  const build = () => {
+    if (spr) { spr.geometry.dispose(); group.remove(spr); }
+    // spirala Archimedesa od wałka (r1) do ścianki (r2) z liczbą zwojów zależną od nawinięcia; gęstość zwojów — przy wałku
+    // (nawinięta) albo przy ściance (rozwinięta), przejście wolnym zwojem
+    const nIn = nUp * wind, nOut = nDown * (1 - wind), rIn1 = r1 + nIn * h, rOut0 = r2 - nOut * h, free = 1.2;
+    const pts = [];
+    const add = (r, a) => pts.push([r, a]);
+    let a = 0;
+    for (let i = 0; i <= nIn * seg; i++) { const f = i / Math.max(1, nIn * seg); add(r1 + h / 2 + f * (rIn1 - r1), a); a += TAU / seg; }
+    for (let i = 1; i <= free * seg; i++) { const f = i / (free * seg); add(rIn1 + f * (rOut0 - rIn1), a); a += TAU / seg; }
+    for (let i = 1; i <= nOut * seg; i++) { const f = i / Math.max(1, nOut * seg); add(rOut0 + f * (r2 - h / 2 - rOut0), a); a += TAU / seg; }
+    const pos = [], idx = [];
+    for (const [r, aa] of pts) { const x = r * Math.cos(aa), y = r * Math.sin(aa); pos.push(x, y, -b / 2, x, y, b / 2); }
+    for (let i = 0; i < pts.length - 1; i++) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    spr = mesh(geo, mat); group.add(spr);
+  };
+  build();
+  return { group, nUp, nDown, setWind: (f) => { wind = Math.max(0, Math.min(1, f)); build(); }, wind: () => wind };
+}
+
 /* ---------------- sprężyna spiralna w bębnie ---------------- */
 // bęben (wieniec z zębami ewolwentowymi), sprężyna z taśmy b × h, długość L; oś bębna w początku układu. setWind(f) —
 // f = 0 rozwinięta (zwoje przy ściance bębna), 1 — nawinięta na wałek. Wzory zwojów jak w katalogach zegarmistrzowskich.
@@ -39,30 +67,11 @@ export function mainspringBarrel({ b = 0.012, h = 0.0004, L = 1.2, r1 = 0.005, r
   const arb = new THREE.Group(); g.add(arb);
   arb.add(mesh(cylZ(r1, b + 0.012, 32), M.steelP));
   const sq = mesh(new THREE.BoxGeometry(0.0045, 0.0045, 0.012), M.steelP); sq.position.z = b / 2 + 0.012; arb.add(sq);   // kwadrat do nakręcania kluczem
-  // zwoje: rozwinięta — przy ściance (n_down), nawinięta — na wałku (n_up)
-  const nDown = (r2 - Math.sqrt(Math.max(0, r2 * r2 - L * h / Math.PI))) / h, nUp = (Math.sqrt(r1 * r1 + L * h / Math.PI) - r1) / h;
-  let spr = null, wind = 0;
-  const build = () => {
-    if (spr) { spr.geometry.dispose(); g.remove(spr); }
-    // spirala Archimedesa od wałka (r1) do ścianki (r2) z liczbą zwojów zależną od nawinięcia; gęstość zwojów — przy wałku
-    // (nawinięta) albo przy ściance (rozwinięta), przejście wolnym zwojem
-    const nIn = nUp * wind, nOut = nDown * (1 - wind), rIn1 = r1 + nIn * h, rOut0 = r2 - nOut * h, free = 1.2;
-    const pts = [];
-    const add = (r, a) => pts.push([r, a]);
-    let a = 0;
-    for (let i = 0; i <= nIn * 32; i++) { const f = i / Math.max(1, nIn * 32); add(r1 + h / 2 + f * (rIn1 - r1), a); a += TAU / 32; }
-    for (let i = 1; i <= free * 32; i++) { const f = i / (free * 32); add(rIn1 + f * (rOut0 - rIn1), a); a += TAU / 32; }
-    for (let i = 1; i <= nOut * 32; i++) { const f = i / Math.max(1, nOut * 32); add(rOut0 + f * (r2 - h / 2 - rOut0), a); a += TAU / 32; }
-    const pos = [], idx = [];
-    for (const [r, aa] of pts) { const x = r * Math.cos(aa), y = r * Math.sin(aa); pos.push(x, y, -b / 2, x, y, b / 2); }
-    for (let i = 0; i < pts.length - 1; i++) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-    spr = mesh(geo, M.springBlue); g.add(spr);
-  };
-  build();
+  const coil = mainspringCoil({ b, h, L, r1, r2, mat: M.springBlue }); g.add(coil.group);
+  const { nUp, nDown } = coil;
   const vol = L * b * h;
   g.userData = { b, h, L, r1, r2, teeth, m, rp: o.rp, nUp, nDown, turns: nUp - nDown, springMass: vol * 7850, drum, arbor: arb,
-    setWind: (f) => { wind = Math.max(0, Math.min(1, f)); build(); }, wind: () => wind,
+    setWind: coil.setWind, wind: coil.wind,
     ports: { mesh: port('Wieniec bębna — zazębienie', DOMAIN.rot, 'zazębienie'), arbor: port('Wałek (nakręcanie, zapadka)', DOMAIN.rot, 'wał') } };
   return g;
 }

@@ -620,6 +620,22 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/watchmaker.html",
+      "cat": "machines",
+      "name": "Watchmaker lab",
+      "namePl": "Laboratorium zegarmistrza",
+      "doc": "docs/labs/watchmaker.md",
+      "desc": "An ETA/Unitas 6497-1 hand-wound watch movement laid out on the bench: assemble it part by part in the order of the ETA service sheet (click the highlighted part), then real physics runs it — the mainspring drives the going train, the Swiss lever escapement releases the escape wheel and gives the balance its impulse at 18,000 vibrations per hour; wind it with the crown, x-ray the plate and bridges.",
+      "descPl": "Mechanizm zegarka ETA/Unitas 6497-1 z ręcznym naciągiem rozłożony na stole: składanie część po części w kolejności z karty serwisowej ETA (kliknij podświetloną część), potem prawdziwa fizyka — sprężyna napędowa ciągnie przekładnię, wychwyt kotwicowy wypuszcza koło wychwytowe i daje balansowi impuls przy 18 000 wahnięć na godzinę; nakręcanie koronką, prześwietlenie płyty i mostków.",
+      "kind": "lab",
+      "kit": "WatchKit, ClockKit",
+      "phrases": ["ląd", "zegarek", "mechanika", "wychwyt", "składanie", "maszyny"],
+      "saved": ["gameLab.watchmaker."],
+      "art": {
+        "img": "assets/labs/watchmaker.jpg"
+      }
+    },
+    {
       "file": "labs/life.html",
       "cat": "life",
       "group": "life",
@@ -1323,6 +1339,9 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "zegarek": "watch",
+    "wychwyt": "escapement",
+    "składanie": "assembly",
     "film": "film",
     "montaż": "editing",
     "nagranie": "recording",

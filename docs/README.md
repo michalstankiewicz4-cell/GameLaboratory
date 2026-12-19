@@ -79,6 +79,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Minerały | `labs/minerals.html` | [labs/minerals.md](labs/minerals.md) |
 | | Przedmioty (złomowisko) | `labs/items.html`, `js/models/junkyard/` | [labs/items.md](labs/items.md), [models/junkyard.md](models/junkyard.md) |
 | Maszyny i mechanika | Mechanika (MechKit, ControlKit, ClockKit, FluidKit, OptiKit: zębatki, łańcuchy, pasy, sprzęgła, łożyska, zamiana ruchu, silnik, sterowanie, zegar, czujniki, płyny, optyka; napęd, fizyka, obwód) | `labs/mechanics.html`, `js/models/mech/` | [labs/mechanics.md](labs/mechanics.md), [models/mech.md](models/mech.md) |
+| Maszyny i mechanika | Zegarmistrz (WatchKit: mechanizm ETA/Unitas 6497-1 i koperta; składanie część po części, fizyka zegarka — sprężyna, przekładnia, wychwyt kotwicowy, balans) | `labs/watchmaker.html`, `js/models/watch/` | [labs/watchmaker.md](labs/watchmaker.md), [models/watch.md](models/watch.md) |
 | Życie i postacie | Życie, edytor stworów *(grupa życia)* | `labs/life.html`, `labs/creator.html` | [labs/life.md](labs/life.md) |
 | | Człowiek *(grupa życia)* | `labs/human.html` | [labs/human.md](labs/human.md) |
 | | Powierzchnia ciała (SkinKit: skóra, sierść z prawdziwych włosów, pióra, łuski; relief, mokre / suche) | `labs/skin.html`, `js/render/skin/` | [labs/skin.md](labs/skin.md) |

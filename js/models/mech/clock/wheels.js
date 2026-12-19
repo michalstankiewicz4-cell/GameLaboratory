@@ -5,12 +5,13 @@ import { TAU, EN, mesh, port, circle, slab, cylZ, materials } from '../common.js
 
 /* ---------------- koło zegarowe: zarys ewolwentowy, wieniec, ramiona ---------------- */
 // zarys z MechKit (sx, sy) → płaszczyzna xy zegara: x = −sy, y = sx (ząb przy kącie 0 w górę, obrót +z)
-export function clockWheel({ z = 60, m = 0.0006, t = 0.0018, mat = 'brassP', arms = 5, bore = 0.0012, name } = {}) {
+// hubMin, rimMin, armGap, bevel, hubT — wymiary piasty, wieńca i fazy (domyślne pod zegar; mniejsze — zegarek)
+export function clockWheel({ z = 60, m = 0.0006, t = 0.0018, mat = 'brassP', arms = 5, bore = 0.0012, name, hubMin = 0.0035, rimMin = 0.0012, armGap = 0.004, bevel = 0.00012, hubT = 2.2 } = {}) {
   const M = materials(), o = involuteOutline(z, m, { backlash: 0.06 }), shape = new THREE.Shape(o.pts.map((p) => new THREE.Vector2(-p.y, p.x)));
-  const rim = o.rf - Math.max(0.0012, 2.2 * m), hubR = Math.max(bore * 3.2, 0.0035);
+  const rim = o.rf - Math.max(rimMin, 2.2 * m), hubR = Math.max(bore * 3.2, hubMin);
   shape.holes.push(circle(bore, 24));
   const g = new THREE.Group(); g.name = name || `${EN ? 'Wheel' : 'Koło'} z = ${z}`;
-  if (arms && rim - hubR > 0.004) {
+  if (arms && rim - hubR > armGap) {
     // okna między ramionami (ramiona lekko zwężane jak w zegarach): łuk wieńca, dwa boki ramion, łuk piasty
     const aw = Math.min(0.5, 1.6 / arms) * 0.28;
     for (let k = 0; k < arms; k++) {
@@ -23,22 +24,22 @@ export function clockWheel({ z = 60, m = 0.0006, t = 0.0018, mat = 'brassP', arm
       p.closePath(); shape.holes.push(p);
     }
   }
-  const body = mesh(slab(shape, t, -t / 2, 0.00012, 12), M[mat]); g.add(body);
-  const hub = mesh(cylZ(hubR * 0.8, t * 2.2, 24), M[mat]); g.add(hub);   // piasta (kołnierz) na osi
+  const body = mesh(slab(shape, t, -t / 2, bevel, 12), M[mat]); g.add(body);
+  const hub = mesh(cylZ(hubR * 0.8, t * hubT, 24), M[mat]); g.add(hub);   // piasta (kołnierz) na osi
   g.userData = { z, m, rp: o.rp, ra: o.ra, rf: o.rf, t, mass: Math.PI * o.rp * o.rp * t * 8500 * (arms ? 0.45 : 1), J: 0.5 * 8500 * Math.PI * o.rp ** 4 * t * (arms ? 0.6 : 1), ports: { mesh: port('Zazębienie', DOMAIN.rot, 'zazębienie'), bore: port('Otwór (oś)', DOMAIN.rot, 'wał') } };
   return g;
 }
 // zębnik (liście) ze stali hartowanej, polerowany, z osią
-export function pinion({ z = 10, m = 0.0006, len = 0.004, name } = {}) {
+export function pinion({ z = 10, m = 0.0006, len = 0.004, name, bevel = 0.00008 } = {}) {
   const M = materials(), o = involuteOutline(z, m, { backlash: 0.06 }), shape = new THREE.Shape(o.pts.map((p) => new THREE.Vector2(-p.y, p.x)));
   const g = new THREE.Group(); g.name = name || `${EN ? 'Pinion' : 'Zębnik'} z = ${z}`;
-  g.add(mesh(slab(shape, len, -len / 2, 0.00008, 8), M.steelP));
+  g.add(mesh(slab(shape, len, -len / 2, bevel, 8), M.steelP));
   g.userData = { z, m, rp: o.rp, ports: { mesh: port('Zazębienie', DOMAIN.rot, 'zazębienie') } };
   return g;
 }
-// oś (wałek zegarowy) z czopami: od z0 do z1, Ø d, czopy cieńsze na końcach
-export function arbor(z0, z1, d = 0.0024, dp = 0.0012) {
-  const M = materials(), g = new THREE.Group(), L = z1 - z0, piv = 0.0025;
+// oś (wałek zegarowy) z czopami: od z0 do z1, Ø d, czopy cieńsze na końcach (piv — długość czopu)
+export function arbor(z0, z1, d = 0.0024, dp = 0.0012, piv = 0.0025) {
+  const M = materials(), g = new THREE.Group(), L = z1 - z0;
   const a = mesh(cylZ(d / 2, L - 2 * piv, 16), M.steelP); a.position.z = (z0 + z1) / 2; g.add(a);
   for (const zz of [z0 + piv / 2, z1 - piv / 2]) { const p = mesh(cylZ(dp / 2, piv, 12), M.steelP); p.position.z = zz; g.add(p); }
   return g;

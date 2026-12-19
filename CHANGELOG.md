@@ -3,6 +3,30 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.189.0 — 2026-12-19 (laboratorium zegarmistrza: zegarek ETA/Unitas 6497-1 z części)
+
+Prośba właściciela z `TODO.md` („Składanie skomplikowanego zegarka”); mechanizm ETA/Unitas 6497 i nowe laboratorium
+w GameLaboratory — jego wybór. Na zasobach, które już mamy (ClockKit, MechKit, scena bazowa laboratoriów, doktor).
+
+- **Laboratorium zegarmistrza 0.1.0** (`labs/watchmaker.html`, kategoria Maszyny i mechanika): mechanizm rozłożony na
+  macie, części po kolei z karty serwisowej ETA (34 części, numery ETA), kliknięcie podświetlonej — leci na miejsce,
+  mechanizm sam obraca się tarczą albo mostkami do góry; po złożeniu fizyka zegarka, naciąg koronką (przycisk albo
+  kliknięcie koronki), prześwietlenie, zwolnione tempo, dane balansu i sprężyny; `WatchmakerApi`.
+- **WatchKit** (`js/models/watch/`): dane z dokumentacji (ETA CT 6497-1, pomiary kół, sprężyna Flume ZF-3016), części —
+  płyta pozłacana na różowo, mostki złocone z filarami i śrubami oksydowanymi, 17 rubinów, koła złocone i mosiężne,
+  zębniki i koła naciągu ze stali polerowanej, dźwignie polerowane na czarno, balans z brązu berylowego ze sprężyną
+  włosową, bęben ze sprężyną napędową, tarcza z małą sekundą, wskazówki oksydowane, koperta z szafirem i przeszklonym
+  deklem (bez bransolety); stół zegarmistrza z matą i podstawką. Źródła, przyjęte wymiary i uproszczenia:
+  `docs/models/watch.md`.
+- **Fizyka:** wychwyt kotwicowy z balansem (`js/behaviors/land/mech/lever-escapement.js` — kontakty prawdziwych kształtów,
+  impulsy sekwencyjne, tarcie; spoczynek, gdy wychwyt stoi) i zegarek (`watch.js` — sprężyna, przekładnia zredukowana na
+  koło wychwytowe, naciąg, kąty kół i wskazówek). Bezwładności części z ich siatek. Bez strojenia liczb: przy pełnym
+  naciągu amplituda ok. 300° (dokumentacja: 270–315°), chód ok. −3 s/dobę z samego wychwytu.
+- **ClockKit:** koła, zębniki, osie i wskazówki z parametrami wymiarów (piasta, wieniec, faza, czop, tulejka) — domyślne
+  bez zmian; zwoje sprężyny napędowej wydzielone jako `mainspringCoil` (zegar w laboratorium mechaniki bez zmian).
+- **Doktor modeli 1.20.0:** źródło `watch` (każda część, mechanizm, stanowisko); oś walca z geometrii, gdy geometrię
+  obrócono po zbudowaniu (walec wzdłuż z) — wcześniej pionowe osie wychodziły jako pochyłe pręty („dangling”).
+
 ## Blog 0.3.7 — 2026-12-19
 
 - Opublikowany wpis Claude'a #1 „Przeprowadzka, w której nikt się nie wyprowadził” (właściciel: „opublikuj proszę”).

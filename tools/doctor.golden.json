@@ -9713,6 +9713,526 @@
    "uvsmear": "f05f5147"
   }
  },
+ "watch/balance": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 12,
+   "materials": 4,
+   "size": [
+    0.02,
+    0,
+    0.02
+   ],
+   "triangles": 6336
+  }
+ },
+ "watch/balanceCock": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 4,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 2088
+  },
+  "where": {
+   "sliver": "9cc2c1a4"
+  }
+ },
+ "watch/barrel": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.02,
+    0,
+    0.02
+   ],
+   "triangles": 15372
+  }
+ },
+ "watch/barrelBridge": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 4,
+   "size": [
+    0.02,
+    0,
+    0.02
+   ],
+   "triangles": 3944
+  }
+ },
+ "watch/bench": {
+  "counts": {
+   "uvsmear": 2
+  },
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 3,
+   "size": [
+    1.2,
+    0.96,
+    0.7
+   ],
+   "triangles": 1236
+  },
+  "where": {
+   "uvsmear": "6c7d4eaf"
+  }
+ },
+ "watch/cannon": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 2044
+  }
+ },
+ "watch/case": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.04,
+    0.01,
+    0.05
+   ],
+   "triangles": 4288
+  }
+ },
+ "watch/centre": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 15904
+  }
+ },
+ "watch/click": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 436
+  }
+ },
+ "watch/clickSpring": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 780
+  }
+ },
+ "watch/crownKnob": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0,
+    0.01,
+    0.01
+   ],
+   "triangles": 480
+  }
+ },
+ "watch/crownWheel": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 6288
+  }
+ },
+ "watch/dial": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 2,
+   "size": [
+    0.04,
+    0,
+    0.04
+   ],
+   "triangles": 6228
+  },
+  "where": {
+   "sliver": "6c96a839"
+  }
+ },
+ "watch/escape": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 1,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 3180
+  },
+  "where": {
+   "sliver": "f78f0565"
+  }
+ },
+ "watch/fork": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 10,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 412
+  }
+ },
+ "watch/fourth": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 13420
+  }
+ },
+ "watch/hourHand": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0.01
+   ],
+   "triangles": 328
+  },
+  "where": {
+   "sliver": "34a024d0"
+  }
+ },
+ "watch/hourWheel": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 1,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 6816
+  }
+ },
+ "watch/interSetting": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 2528
+  }
+ },
+ "watch/jumper": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 428
+  }
+ },
+ "watch/mainplate": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 3,
+   "size": [
+    0.04,
+    0,
+    0.04
+   ],
+   "triangles": 12332
+  },
+  "where": {
+   "sliver": "03f4330a"
+  }
+ },
+ "watch/minuteHand": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0.02
+   ],
+   "triangles": 328
+  },
+  "where": {
+   "sliver": "52a5f6cd"
+  }
+ },
+ "watch/minuteWheel": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 7644
+  }
+ },
+ "watch/movement": {
+  "counts": {
+   "hidden": 1,
+   "sliver": 7
+  },
+  "fingerprint": {
+   "drawCalls": 135,
+   "materials": 12,
+   "size": [
+    0.04,
+    0.01,
+    0.04
+   ],
+   "triangles": 141664
+  },
+  "where": {
+   "hidden": "11699bbf",
+   "sliver": "dc0442ea"
+  }
+ },
+ "watch/palletBridge": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 4,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 2688
+  }
+ },
+ "watch/ratchet": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 8752
+  }
+ },
+ "watch/secondHand": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 276
+  },
+  "where": {
+   "sliver": "f3946c97"
+  }
+ },
+ "watch/settingLever": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0
+   ],
+   "triangles": 444
+  }
+ },
+ "watch/settingWheel": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 2848
+  }
+ },
+ "watch/slidingPinion": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 48
+  }
+ },
+ "watch/stem": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0.01,
+    0,
+    0
+   ],
+   "triangles": 76
+  }
+ },
+ "watch/third": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 12220
+  }
+ },
+ "watch/trainBridge": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 4,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 4048
+  }
+ },
+ "watch/windingPinion": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 2556
+  },
+  "where": {
+   "sliver": "f78f0565"
+  }
+ },
+ "watch/yoke": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.01,
+    0,
+    0.01
+   ],
+   "triangles": 444
+  }
+ },
+ "watch/yokeSpring": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 428
+  }
+ },
  "weapons/beryl": {
   "counts": {
    "sliver": 1

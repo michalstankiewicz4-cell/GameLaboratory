@@ -34,6 +34,7 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/chem.js` | laboratorium chemiczne (ChemKit `js/models/chem/`): każde naczynie z `GLASS` z zamknięciem jak na półce, palnik, statyw i uchwyty, przyrządy, łuczywko, stół; planeEps 0,2 mm |
 | `tools/doctor/sources/building-materials.js` | laboratorium materiałów budowlanych (BuildKit `js/models/building/`): cegły każdego rodzaju w każdym formacie, deski, posadzki; planeEps 0,2 mm |
 | `tools/doctor/sources/houses.js` | budynki z części HouseKit (każda część osobną siatką, jak przed zniszczeniem; `ground: 0`) |
+| `tools/doctor/sources/watch.js` | zegarek WatchKit (`js/models/watch/`, laboratorium zegarmistrza): każda część mechanizmu ETA/Unitas 6497-1 osobno, mechanizm bez koperty, stanowisko zegarmistrza; oś mechanizmu — pion |
 | `tools/doctor/sources/test-bench.js` | stanowisko testowe: model z jednym błędem na każdy test (i przypadkami, których test nie może zgłosić); `test/ground` — grunt w `zfight`; `test/glass` — szkło bez zapisu głębi w `zfight` i `hidden` |
 | `tools/doctor/sources/common.js` | wspólne: koszt rysowania (trójkąty, wywołania, materiały) |
 | `tools/doctor.mjs` | doktor bez okna (Playwright): porównuje z `tools/doctor.golden.json` |
