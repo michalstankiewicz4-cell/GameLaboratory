@@ -168,8 +168,9 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   spada. Do pierwszego uszkodzenia widać model prefabrykatu (HouseKit: części scalone po materiale `houseModel`,
   Warszawa: budynek CityKit), potem części świata. Po „Stop” świat znika, a budynki wracają całe; tornado zaczyna od
   miejsca startu przy ▶ Graj i przy Stop (`stage.resetTornado()`). Linia stanu: części stojące i odsetek zniszczenia.
-  Gdy w scenie są też przedmioty złomowiska, odłamki i przedmioty zderzają się, a szybki przedmiot uderza w części
-  budynków (`js/behaviors/land/bodies-link.js`).
+  Gdy w scenie są też przedmioty złomowiska, odłamki są bryłami tego samego świata brył (`js/behaviors/land/items.js`,
+  `createSceneDestruct({ …, items })`): zderzają się z przedmiotami i maszynami, a szybki przedmiot uderza w części
+  budynków (DestructKit `collide`).
 - **Układ silnika** (`mechanics`, `js/scene/mechanics.js`; prefabrykat `mech/machine`, rodzina Maszyny): maszyna
   z laboratorium mechaniki z instalacją i regulatorem (model `js/models/mech/assemblies/engine-layout/` bez posadzki
   i lamp hali, fizyka układu `js/behaviors/land/mech/engine-layout.js`, tworzona raz przy pierwszym ▶ Graj). W ▶ Graj ta sama fizyka i obwód co w trybie Fizyka laboratorium (hamulec 20 N·m).
@@ -209,7 +210,7 @@ w `update`). Silnik w grze gra dźwięk z danych modelu (`info.sounds.engine`) �
   drzewa i przedmioty wracają. Linia stanu: promień, wiatr, ile zjadła, ile niesie. Gra udostępnia zachowaniom
   `world.tornadoControl`, `world.camera` i `world.builtOf(id)` (model obiektu — drzewa); zachowanie z `view: { dist,
   height }` ustawia kamerę za graczem na starcie (`js/engine/play.js`). Szybki przedmiot (od 7 m/s — rzucony, niesiony
-  wiatrem) uderza w części budynków (`bodies-link.js` → DestructKit `collide`). Gotowa scena: **Tornado nad Warszawą**.
+  wiatrem) uderza w części budynków (DestructKit `collide`; odłamki i przedmioty — jeden świat brył). Gotowa scena: **Tornado nad Warszawą**.
 - **Plac budowy** (`build`, `js/scene/building.js`; prefabrykat `building/site`, rodzina Materiały budowlane; z laboratorium
   materiałów budowlanych): płyta fundamentowa 8 × 8 m (15 cm nad gruntem), na niej mur z zasobu `masonry` (bez zasobu —
   pusta płyta). W ▶ Graj gracz buduje dalej tym samym kodem co laboratorium (plac budowy

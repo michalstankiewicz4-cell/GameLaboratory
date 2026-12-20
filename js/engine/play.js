@@ -15,7 +15,6 @@ import { createSceneSounds } from '../scene/sounds.js';
 import { createSceneMusic } from '../scene/music.js';
 import { createSceneWeather } from '../scene/weather.js';
 import { createSceneDestruct } from '../scene/destruct.js';
-import { linkBodies } from '../behaviors/land/bodies-link.js';
 import { applyGraphics, refresh } from '../render/game-graphics.js';
 import { createAutoGraphics } from '../render/auto-graphics.js';   // rozdzielczość automatyczna i preset AUTO
 import { createRuleRun, fmtTime } from '../scene/rules.js';
@@ -91,7 +90,7 @@ export function createPlay(store, world, controls, actions, events) {
     const a = me.run.actions()[n - 1]; if (!a) return;
     e.preventDefault(); act(me.obj.id, a.id);
   }, L);
-  let runs = [], me = null, last = null, hudT = 0, items = null, machines = [], destruct = null, bodiesLink = null;
+  let runs = [], me = null, last = null, hudT = 0, items = null, machines = [], destruct = null;
   // reguły gry sceny (js/scene/rules.js): wykonanie w grze, polecenia API w grze (ui, effect, sound, music, act, camera —
   // to samo API co w edytorze, js/scene/api.js), ekran końca; frozen — po końcu z rules.end 'stop' zachowania stoją
   let rules = null, frozen = false;
@@ -302,8 +301,9 @@ export function createPlay(store, world, controls, actions, events) {
       get tornadoControl() { return world.stage.tornadoControl; }, get camera() { return world.camera; }, builtOf: (id) => world.built.get(id),
       // złomowisko: wspólny świat przedmiotów (land/items.js) — przedmioty, maszyny, przeładowarka; liczony w frame()
       get items() { return items || (items = createItems({ ground: { height: (x, z) => { const h = terrainAt(x, z); return h == null ? 0 : h; } }, wind: (x, y, z, out) => world.stage.windAt(x, y, z, out) })); },
-      // budynki z części: wspólny świat zniszczeń sceny (js/scene/destruct.js) — tornado z pogody je niszczy; liczony w frame()
-      get destruct() { return destruct || (destruct = createSceneDestruct({ scene: world.scene, groundAt: (x, z) => world.stage.groundAt(x, z), windAt: (x, y, z, out) => world.stage.windAt(x, y, z, out), tornado: () => world.stage.tornado })); },
+      // budynki z części: wspólny świat zniszczeń sceny (js/scene/destruct.js) — tornado z pogody je niszczy; liczony w frame();
+      // odłamki są bryłami wspólnego świata brył (items) — zderzają się z przedmiotami i maszynami
+      get destruct() { return destruct || (destruct = createSceneDestruct({ scene: world.scene, groundAt: (x, z) => world.stage.groundAt(x, z), windAt: (x, y, z, out) => world.stage.windAt(x, y, z, out), tornado: () => world.stage.tornado, items: this.items })); },
       scene: world.root, machines };
     runs = store.scene.objects.map((o) => {
       const id = behaviorOf(o, store.scene.env.surface), b = world.built.get(o.id); if (!id || !b) return null;
@@ -352,7 +352,6 @@ export function createPlay(store, world, controls, actions, events) {
     // przedmioty powstałe w grze (sztabki, puszki zgniecione) znikają ze świata
     if (items) for (const it of [...items.list]) if (it.spawned) items.remove(it);
     items = null; machines.length = 0;
-    if (bodiesLink) { bodiesLink.unlink(); bodiesLink = null; }
     if (destruct) { destruct.stop(); destruct = null; }
     letGo(); cv.classList.remove('grab');
     if (look) {   // kamera wraca tam, gdzie była przed grą
@@ -406,9 +405,7 @@ export function createPlay(store, world, controls, actions, events) {
     if (!frozen && (phase === 'playing' || phase === 'ended')) {   // menu i pauza: zachowania i reguły stoją; po końcu z rules.end 'stop' — też
       runs.forEach((r) => { r.input = r === me ? c : {}; r.run.step(dt, r.input, time); });
       if (items) { items.step(dt); items.sync(); JUNK_KIT.glow(items); if (machines.length) LIQUID_TIME.value += dt; }
-      if (destruct) destruct.frame(dt);
-      // odłamki budynków i przedmioty złomowiska w jednej scenie: zderzają się (js/behaviors/land/bodies-link.js)
-      if (items && destruct) { if (!bodiesLink) bodiesLink = linkBodies(items, destruct.world); bodiesLink.frame(); }
+      if (destruct) destruct.frame(dt);   // po kroku świata brył: zderzenia z częściami budynków, statyka
       readSignals();
       if (rules) rules.frame(dt);   // po zachowaniach: fizyka już policzona
       gameT += dt;

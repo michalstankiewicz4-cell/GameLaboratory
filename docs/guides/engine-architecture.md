@@ -61,7 +61,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | **Events** | szyna wiadomości („trafienie” → audio + UI + sieć) | moduły nie wołają się nawzajem; jest: `js/core/events.js` — `action` (akcje modeli), `effect`, `signal` (sygnały zachowań), `rule`, `var`, `phase` (stan gry), `ui`, `save` / `load`, `next` (następna scena); błąd jednego słuchacza nie odcina pozostałych |
 | **Network** | synchronizacja stanu sceny i zdarzeń; kto liczy (gospodarz czy każdy), wygładzanie ruchu innych graczy | WebRTC (dane), Supabase / Firebase (lobby, łączenie), Cloudflare (pośrednik) |
 | **Save/Load** | scena zapisana jako dane → IndexedDB / LocalStorage | nie jest częścią Workers; jest (0.140.0): zapis stanu gry — sloty, zapis automatyczny, F5 / F9, stan zachowań i światów brył, reguły, drzewka UI gry (`js/scene/save.js`, [opis](../scene/save.md)) |
-| **Jobs/Workers** | ciężkie zadania w tle: fizyka, generowanie terenu, ścieżki, nauka sieci | jest: fizyka odłamków (`land/destruct/physics-worker.js`) i deformacji (`land/deform/shell-worker.js`), nauka sieci w laboratoriach języka, obrazów i SDF Walkers; generowanie terenu i ścieżki — w planie |
+| **Jobs/Workers** | ciężkie zadania w tle: fizyka, generowanie terenu, ścieżki, nauka sieci | jest: fizyka deformacji (`land/deform/shell-worker.js`), nauka sieci w laboratoriach języka, obrazów i SDF Walkers; generowanie terenu i ścieżki — w planie |
 | **Debug + Editor + API dla AI** | hierarchia, atrybuty, statystyki, konsola; edytor sceny; API: AI dodaje obiekt, zmienia parametr, podgląd od razu | to jest „Warsztat” |
 
 ## Co już mamy
@@ -73,10 +73,10 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | Scripts | zachowania: `js/behaviors/` (koło na szynie, okręt na wodzie, lot) — [opis](../behaviors/README.md) |
 | Graphics + FX | `js/render/` (wygląd kamery, filtry, widzenie; poziom jakości `quality.js`, ustawienia grafiki gracza `game-graphics.js`) |
 | Input | `js/engine/input.js` — czynności z klawiszami z ustawień gracza (`js/core/settings.js`, `settings.keys`) |
-| Physics | prawa środowisk w zachowaniach (`js/behaviors/`): bryły sztywne na lądzie (przedmioty `land/items.js`, odłamki budynków `land/destruct/` — połączone `land/bodies-link.js`), deformacja blachy `land/deform/`, fizyka maszyn i obwody `land/mech/` |
+| Physics | prawa środowisk w zachowaniach (`js/behaviors/`): bryły sztywne na lądzie (jeden świat przedmiotów i odłamków budynków `land/items.js`; przeguby XPBD `land/mech/rigid.js`), deformacja blachy `land/deform/`, fizyka maszyn i obwody `land/mech/` |
 | Audio | `js/audio/` (mikser, MusicKit, SfxKit, VoiceKit, słuchanie modeli), dźwięk w scenie `js/scene/sounds.js`, dźwięki UI `js/gameui/sounds.js` |
 | UI i Debug | `ui/shell/` (okna, `LabPerf`, konsola, `LabLog`, karta ładowania) |
-| Jobs/Workers | wątki nauki w laboratoriach języka, obrazów i SDF Walkers (`js/labs/walkers/train-worker.js`); fizyka odłamków (`land/destruct/physics-worker.js`) i deformacji (`land/deform/shell-worker.js`) we własnych wątkach |
+| Jobs/Workers | wątki nauki w laboratoriach języka, obrazów i SDF Walkers (`js/labs/walkers/train-worker.js`); fizyka deformacji (`land/deform/shell-worker.js`) we własnym wątku |
 | Scene (dane) | `js/scene/scene-data.js` (format `gamelab-scene`), prefabrykaty `js/scene/prefabs.js` — [opis](../scene/README.md) |
 | Zasoby z nazwą | `js/scene/assets.js` — ustawienia zapisane w laboratoriach pod nazwą (morze z laboratorium wody), scena trzyma nazwę |
 | API dla AI | `js/scene/api.js` — polecenia JSON na scenie (zakładka API w konsoli edytora, `window.sceneApi`); błędy ze stałym kodem i polem, próba na sucho i paczka „wszystko albo nic” |

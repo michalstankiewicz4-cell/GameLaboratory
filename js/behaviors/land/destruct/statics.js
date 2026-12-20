@@ -8,7 +8,6 @@
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { fracture } from './patterns.js';
 import { MATS } from '../../../models/houses/materials.js';
-import { makeBody } from './physics.js';
 import { bounds, touching } from '../../../models/houses/geom2d.js';
 
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _v = new THREE.Vector3(), _n = new THREE.Vector3();
@@ -95,7 +94,7 @@ export function createStatics(C) {
       const g = C.geoOf(part, part.poly), M = C.cellMatrix(part, null, g); M.decompose(_p, _q, _v);
       C.batches.remove(part.handle);
       const D = MATS[part.mat], m = Math.max(0.1, part.vol * D.density * (D.solidFactor || 1));
-      const b = makeBody({ p: _p, q: _q, m, pts: g.userData.pts, r: g.userData.r, A: part.a * 0.5, restitution: 0.1 });
+      const b = C.makeBody({ p: _p, q: _q, m, pts: g.userData.pts, r: g.userData.r, A: part.a * 0.5, restitution: 0.1 });
       part.handle = null; part.state = 'falling';
       Object.assign(b, { kind: 'part', mat: part.mat, part, size: C.sizeOf(part.poly, part.t), vol: part.vol, handle: C.batches.add(g, part.mat, M, C.tintOf(part)), geo: g, born: C.simT });
       b.onLand = (bb, speed) => { if (speed > 2.2 || bb.age > 6) shatterBody(bb, speed); };

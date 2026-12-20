@@ -110,10 +110,15 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
 - [x] **Wiki w menu Pomoc** — jest (0.165.0, `wiki/index.html`, `docs/tools/wiki.md`): wpisy zbierane z silnika,
   miniatury ze zrzutów, teksty o technologiach. Język wiki (właściciel, 2026-11-27): proste zwroty objaśniane
   analogiami, przykładami i porównaniami, a obok nich nazwy fachowe.
-- [ ] **Wspólny silnik brył sztywnych na lądzie** (właściciel, 2026-11-27): jeden świat brył zamiast dwóch połączonych
-  (przedmioty `land/items.js` — impulsy, SAT, krok 1/240 s; odłamki budynków `land/destruct/physics.js` — narożniki,
-  wiatr; dziś łącznik `land/bodies-link.js`), z powłokami deformacji jako bryłami miękkimi. Wyniki laboratoriów
-  (przedmioty, maszyny złomowiska, przeładowarka, zniszczenie, deformacja) porównane przed i po.
+- [ ] **Wspólny silnik brył sztywnych na lądzie** (właściciel, 2026-11-27): jeden świat brył zamiast dwóch połączonych,
+  z powłokami deformacji jako bryłami miękkimi. Wyniki laboratoriów (przedmioty, maszyny złomowiska, przeładowarka,
+  zniszczenie, deformacja) porównane przed i po.
+  Etap 1 — przedmioty i odłamki (właściciel, 2026-12-20: na bazie `land/items.js`, „potem ulepszymy”) — zrobiony
+  w 0.191.0: odłamki DestructKit to bryły wypukłe `addHull` (otoczka narożników `land/convex.js`, pełny tensor
+  bezwładności); dawne `destruct/physics.js`, wątek `physics-worker.js` i łącznik `bodies-link.js` usunięte. Przedmioty
+  bez zmian (sterty złomowiska `tools/junkyard-piles.mjs` — wynik identyczny co do bitu). Gruz między sobą się nie
+  zderza (grupa `debris`, jak przedtem). Dalej: gruz na gruzie (koszt par — pomiar), przeguby `land/mech/rigid.js`,
+  deformacja jako bryły miękkie; wątek fizyki — razem z maszynami, chwytakiem i pojazdem.
   Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik
   identyczny); osobny wątek — razem z maszynami, chwytakiem i pojazdem (liczą się w tym samym kroku), przy tym silniku.
   Trzeci silnik (2026-12-18, z Tornado.io): bryły sztywne XPBD `land/mech/rigid.js` (Strandbeest, później Pascaline) — ma to,

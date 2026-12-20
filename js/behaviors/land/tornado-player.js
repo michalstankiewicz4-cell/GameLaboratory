@@ -53,7 +53,7 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
     hold(t);
     const p = t.ref.p, dx = p.x - P.x, dz = p.z - P.z;
     t.eat = { t: 0, dur: 0.6 + Math.min(0.8, t.size * 0.25), a: Math.atan2(dz, dx), r: Math.max(0.3, Math.hypot(dx, dz)), y0: p.y - gy(P.x, P.z),
-      s0: t.src === 'item' ? (t.ref.mesh ? t.ref.mesh.scale.clone() : null) : t.ref.scale || 1 };
+      s0: t.src === 'item' ? (t.ref.mesh ? t.ref.mesh.scale.clone() : null) : t.ref.shrink ?? 1 };
     P.eating.push(t);
   }
   function startLift(t) {
@@ -77,7 +77,7 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
     for (let k = 0; k < 6; k++) { const a = k * 1.047; pts.push(Math.cos(a) * 0.4, -h * 0.4, Math.sin(a) * 0.4, Math.cos(a) * tr.R * 0.8, h * 0.3, Math.sin(a) * tr.R * 0.8); }
     pts.push(0, h * 0.6, 0);
     const b = destruct.addObject(at, { m: Math.round(3.5 * h * h), pts: new Float32Array(pts), r: h * 0.6, A: h * tr.R * 0.9, size: h, vol: h * tr.R * tr.R * 0.25, kind: 'tree', sleep: false, name: 'tree',
-      onSync: (bb) => { root.quaternion.copy(bb.q); root.position.copy(_o.set(0, -h * 0.4, 0).applyQuaternion(bb.q)).add(bb.p); root.scale.setScalar(s0 * (bb.scale || 1)); } });
+      onSync: (bb) => { root.quaternion.copy(bb.q); root.position.copy(_o.set(0, -h * 0.4, 0).applyQuaternion(bb.q)).add(bb.p); root.scale.setScalar(s0 * (bb.shrink ?? 1)); } });
     b.tree = tr; b.eatSize = h * 0.35; b.v.set(0, 3, 0); tr.body = b;
     return bodyOf(b);
   }
@@ -103,7 +103,7 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
       else if (canLift(t) && d < P.R * 1.6 + 2 && P.held.length < c) startLift(t);
       else if (d < P.R * 2.2) wake();
     };
-    if (items) for (const it of [...items.list]) if (!it.held && !it.fixed) consider(itemOf(it), () => items.wake(it));
+    if (items) for (const it of [...items.list]) if (!it.held && !it.fixed && !it.owner) consider(itemOf(it), () => items.wake(it));
     if (destruct) for (const b of destruct.bodies) if (b.state !== 'held' && b.state !== 'static') consider(bodyOf(b), () => destruct.wake(b));
     // drzewa: wyrwane, potem niesione albo zjedzone
     if (destruct) for (const tr of trees) {
@@ -122,7 +122,7 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
       o.p.set(P.x + Math.cos(e.a) * r, g0 + e.y0 + f * f * (P.R * 3 + 6), P.z + Math.sin(e.a) * r);
       _q.setFromEuler(_e.set(dt * 7, dt * 9, dt * 5)); o.q.multiply(_q);
       if (t.src === 'item') { if (e.s0 && o.mesh) o.mesh.scale.copy(e.s0).multiplyScalar(1 - 0.85 * f); }
-      else { o.scale = e.s0 * (1 - 0.85 * f); o.moved = true; }
+      else { o.shrink = e.s0 * (1 - 0.85 * f); o.moved = true; }
       if (f >= 1) { P.eating.splice(i, 1); gone(t); grow(t); }
     }
     // niesione: krążą w wirze; gdy trąba urośnie, zjada je
@@ -145,7 +145,7 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
     let bi = 0; P.held.forEach((t, i) => { if (t.m > P.held[bi].m) bi = i; });
     const t = P.held.splice(bi, 1)[0], o = t.ref;
     t.orbit = null; noPick.set(o, P.time + 2.5);
-    if (t.src === 'item') { o.held = false; items.wake(o); } else { o.state = 'active'; o.thrown = true; o.sleepT = 0; }
+    if (t.src === 'item') { o.held = false; items.wake(o); } else { o.state = 'active'; o.thrown = true; }
     const speed = 20 + P.R * 2, d = point.clone().sub(o.p), L = d.length(), tf = Math.max(0.15, L / speed);
     o.v.copy(d).divideScalar(tf); o.v.y += 0.5 * G * tf;
     o.w.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(4);

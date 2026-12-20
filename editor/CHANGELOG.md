@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.86.0 — 2026-12-20
+
+### Nowe
+- ▶ Graj: odłamki budynków z części i przedmioty złomowiska w jednym świecie brył — odłamki zderzają się z przedmiotami,
+  maszynami i pojazdami (dawniej łącznik dwóch światów). Szczegóły: główny `CHANGELOG.md`, program 0.191.0.
+
 ## 0.85.1 — 2026-12-19
 
 ### Poprawione

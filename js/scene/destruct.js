@@ -3,7 +3,7 @@
 // edytora (▶ Graj) i gier. Trąba powietrzna / tornado z pogody sceny (stage.tornado, stage.windAt) niszczy części
 // w promieniu 3 rdzeni, a lekkie odłamki unosi; część bez podparcia spada. Do pierwszego uszkodzenia widać model
 // prefabrykatu (houseModel z js/models/houses/house-model.js albo budynek CityKit), potem części świata (onReveal chowa model).
-//   createSceneDestruct({ scene, groundAt, windAt, tornado }) → { addHouse(house, built, { x, y, z, rot, scale }), hud(bld), frame(dt), stop() }
+//   createSceneDestruct({ scene, groundAt, windAt, tornado, items }) → { addHouse(house, built, { x, y, z, rot, scale }), hud(bld), frame(dt), stop() }
 //   destructBehavior                       wpis zachowania dla js/scene/behaviors.js (BEHAVIORS.destruct)
 // Opis: docs/scene/README.md („Zniszczenie w scenie”).
 import { createWorld } from '../behaviors/land/destruct/world.js';
@@ -11,8 +11,9 @@ import { scaleHouse } from '../models/houses/housekit.js';
 
 const D2R = Math.PI / 180;
 
-export function createSceneDestruct({ scene, groundAt, windAt, tornado }) {
-  const world = createWorld(scene, { ground: (x, z) => { const h = groundAt(x, z); return h == null ? 0 : h; }, wind: (x, y, z, out) => windAt(x, y, z, out) });
+// items — wspólny świat brył sceny (js/behaviors/land/items.js): odłamki są w nim jak przedmioty; krok liczy gra przed frame()
+export function createSceneDestruct({ scene, groundAt, windAt, tornado, items = null }) {
+  const world = createWorld(scene, { ground: (x, z) => { const h = groundAt(x, z); return h == null ? 0 : h; }, wind: (x, y, z, out) => windAt(x, y, z, out), items });
   const shown = new Map();   // budynek świata → model prefabrykatu (chowany przy odsłonięciu)
   world.onReveal((bld) => { const b = shown.get(bld); if (b) b.root.visible = false; });
   return {

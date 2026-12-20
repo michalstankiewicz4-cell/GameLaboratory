@@ -29,7 +29,7 @@ Zasada (CLAUDE.md): fizyka jest prawdziwa — start, ruch, skręt i zatrzymanie 
 | napęd maszyn, fizyka, zderzenia zębów, obwód elektryczny (z Tornado.io) | `land/mech/` (`drive.js` — porty i przełożenia, `physics.js` — XPBD na kątach: luz, sprężystość, poślizg pasa, straty, `contact.js` — bryły zębów, `circuit.js` — sieci, styczniki, falownik; `engine-layout.js` — fizyka układu silnika: luz, sztywności, łańcuch, pas, śruby i luźne części, siły w łożyskach, krok klatki; zegar i czujniki: `escapement.js`, zegarek (laboratorium zegarmistrza, [`../models/watch.md`](../models/watch.md)): `lever-escapement.js` — wychwyt kotwicowy z balansem, `watch.js` — sprężyna, przekładnia, naciąg; `sensors.js`, `signal.js`, `timer-relay.js`, `pid.js`, `governor.js`, `relay.js`, `latch.js`, `battery.js`; płyny: `fluid.js`, `hydraulics.js`, `hydraulic-axis.js`, `conveyor.js`, `fountain.js`; promienie: `optics.js`, `raytrace.js`; Warsztat: `workshop/` — maszyna w ruchu `machine.js` (napęd, prąd, płyn, światło; też w scenie — zachowanie `workshop`), obwód `electric.js`, przepływ `fluid.js`, promienie `optics.js` (stół z `js/models/mech/workshop/`); złącze śrubowe: `bolted-joint.js`; opis [`../labs/mechanics.md`](../labs/mechanics.md)) | ląd | laboratorium mechaniki (tryby Maszyna i Fizyka) |
 | chemia roztworów (z Tornado.io) | `land/chem/chem.js` (jony w molach, pH z bilansu ładunków, osady z iloczynów rozpuszczalności, gazy, piana, ciepło, reakcje) | ląd | laboratorium chemiczne |
 | schnięcie tynku i farby (z Tornado.io) | `land/building/curing.js` (`GYPSUM`, `PAINT`) | ląd | laboratorium materiałów budowlanych |
-| połączenie światów brył: odłamki budynków a przedmioty (beczki, opony…) | `land/bodies-link.js` (`linkBodies(items, destruct)`: odłamki bliskie przedmiotom jako bryły ruchome w świecie przedmiotów, odrzut wraca do odłamków co krok 1/240 s; szybki przedmiot — od 7 m/s — uderza w części budynków, DestructKit `collide`; każdy świat liczy się jak dotąd) | ląd | scena (▶ Graj, gdy są budynki z części i przedmioty) |
+| jeden świat brył: odłamki budynków i przedmioty (beczki, opony…) | `land/items.js` (od 0.191.0 odłamki DestructKit są w nim bryłami wypukłymi `addHull` — zderzają się z przedmiotami, maszynami i pojazdami; szybki przedmiot — od 7 m/s — uderza w części budynków, DestructKit `collide` w `update`; dawny łącznik `land/bodies-link.js` usunięty) | ląd | scena (▶ Graj, gdy są budynki z części i przedmioty) |
 | plac budowy (z laboratorium materiałów budowlanych) | `land/building/site.js` (`createSite`: wskazywanie elementu, lica i płyty, duch elementu, lica z tynkiem i farbą, narzędzia, schnięcie — `curing.js`) | ląd | laboratorium materiałów budowlanych, edytor sceny (`build`, prefabrykat `building/site`) |
 | trąba gracza (z Tornado.io, `js/game/player.js`) | `land/tornado-player.js` (`createTornadoPlayer`: rośnie od zjadania, nosi i rzuca przedmioty świata przedmiotów i bryły świata zniszczeń, wyrywa drzewa; wygląd i wiatr — trąba sceny bazowej `stage.tornadoControl`) | ląd | edytor sceny (`tornado`, scena „Tornado nad Warszawą”) |
 
@@ -239,11 +239,23 @@ obrót, prędkość i prędkość kątowa.
 - **odrzut**: bryły ruchome zbierają impulsy, które dały przedmiotom (`o.J`, moment `o.T` względem `o.c`, z poprzedniego
   kroku) — właściciel oddaje je sobie (przeładowarka).
 
+- **bryły wypukłe z narożników** (`addHull`, 0.191.0 — wspólny świat z odłamkami budynków DestructKit): otoczka
+  wypukła punktów (`land/convex.js`: ściany, krawędzie, objętość, pełny tensor bezwładności jednorodnej bryły), własne
+  tarcie i odbicie, pole przekroju do wiatru, grupa (bryły jednej grupy nie zderzają się ze sobą — gruz DestructKit),
+  `onLand(it, prędkość)` — uderzenie o grunt szybsze niż `landSpeed` (spadająca część pęka), `tumble` — wiatr kręci
+  lekką bryłą (uproszczenie z DestructKit, bez środka parcia);
+- **rzadszy krok** (`coarseStep`, gruz: 1/60 s): bryła w grupie, do której w oknie K kroków nic spoza grupy nie może
+  dosięgnąć (inne bryły, prostopadłościany nieruchome i ruchome — z ich prędkością i zapasem; wybór na początku okna,
+  siatką 4 m), liczy się raz na okno krokiem K·h — te same prawa (grunt, wiatr, grawitacja), krok jak w świecie
+  zniszczeń; bliżej czegoś — wraca do kroku świata. Przedmioty złomowiska go nie mają (ich wynik bez zmian).
+
 Uproszczenia: walec to graniastosłup (toczy się z lekkim stukaniem ścian), opona jest walcem pełnym na zewnątrz (dziura
 tylko w bezwładności).
 
-`createItems({ ground })` → `W`: `add({ mesh, mass, half, shape, kind, at, q, rubber, anchor, meshScale, onRemove })`
+`createItems({ ground, wind, step })` → `W` (`step` — krok, domyślnie 1/240 s): `add({ mesh, mass, half, shape, kind, at, q, rubber, anchor, meshScale, onRemove })`
 (`shape`: `{ type: 'box' }` albo `{ type: 'cyl', hollow }`, oś walca — y przedmiotu),
+`addHull({ pts, mass, p, q, v, w, A, rest, mu, group, tumble, onLand, landSpeed, kind, name, onRemove, proto, extra, coarseStep })`
+(bryła wypukła; `proto` i `extra` — prototyp i pola właściciela od początku, jeden kształt obiektu dla wszystkich jego brył),
 `remove(it)`, `setScale(it, [sx, sy, sz])`, `statics(l)` / `addStatics(l)`, `kinematic(l)` / `addKinematic(l)` (bryły
 ruchome z prędkością `v`; zwracają odpięcie), `hook(f)` — `f(h)` na początku każdego kroku (pojazdy i maszyny liczą się
 w tym samym rytmie), `step(dt)`, `sync()`, `list`. OBB: `{ c, ax: [3 osie], e: [3 półwymiary], v, skip }`

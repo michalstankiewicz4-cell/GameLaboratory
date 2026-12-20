@@ -15,8 +15,8 @@ kroku.
   łopaty z blachy aluminiowej, tarcze ze sklejki (MatKit); podgląd hitboksów.
 - `js/behaviors/land/mech/rigid.js` — ogólny silnik brył sztywnych XPBD (Müller i in. 2020) bez Three.js: bryły, sworznie
   (dwa punkty styku na osi otworu), styk hitboksów z gruntem z tarciem statycznym i kinetycznym, opór w sworzniach;
-  także styk kapsuł bryła–bryła, sprężyny w sworzniach i uchwyt punktu (pod Pascaline). Trzeci silnik brył obok
-  przedmiotów (`land/items.js`) i odłamków (`land/destruct/physics.js`) — `TODO.md`, „Wspólny silnik brył sztywnych”.
+  także styk kapsuł bryła–bryła, sprężyny w sworzniach i uchwyt punktu (pod Pascaline). Drugi silnik brył obok
+  wspólnego świata przedmiotów i odłamków (`land/items.js`) — `TODO.md`, „Wspólny silnik brył sztywnych”.
 - `js/behaviors/land/mech/strandbeest.js` — maszyna w świecie brył: wiatr na paskach łopat Savoniusa i na rurach.
 - `js/scene/strandbeest.js` — prefabrykat (maszyna złożona na płaskim gruncie) i zachowanie w ▶ Graj.
 

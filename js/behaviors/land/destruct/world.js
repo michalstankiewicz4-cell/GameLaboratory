@@ -1,40 +1,51 @@
 // DestructKit — świat zniszczeń (zachowanie „zniszczenie”, środowisko ląd; z Tornado.io): budynki z części (HouseKit,
 // js/models/houses/), które pękają tak, jak są zbudowane (wzór z materiału części, patterns.js), statyka (część stoi,
 // dopóki stoi to, na czym się opiera; kawałki pękniętej ściany trzymają się, dopóki łączą się z podporą — statics.js),
-// odłamki jako bryły sztywne (physics.js), uderzenia, wiatr i zderzenia rzuconych przedmiotów z częściami
+// odłamki jako bryły sztywne we wspólnym świecie brył lądu (js/behaviors/land/items.js — bryły wypukłe W.addHull), uderzenia, wiatr i zderzenia rzuconych przedmiotów z częściami
 // (impacts.js). Rysowanie: BatchedMesh na materiał (batches.js). Opis: docs/behaviors/destruct.md.
 //
-// createWorld(scene, { ground(x, z), wind?(x, y, z, out), maxFragments, chips, physicsWorker }) → world:
+// createWorld(scene, { ground(x, z), wind?(x, y, z, out), maxFragments, chips, items }) → world:
+//   opts.items: wspólny świat brył (createItems — scena z przedmiotami, js/engine/play.js): odłamki są w nim bryłami jak
+//     przedmioty (zderzają się z nimi, z maszynami, chwytak je łapie), krok liczy właściciel świata przed update();
+//     bez niego świat zniszczeń ma własny (krok 1/60 s), liczony w update(). Bryły świata zniszczeń są w grupie 'debris'
+//     — między sobą się nie zderzają (jak dotąd), z resztą tak.
 //   addHouse(house, { x, y, z, rot, hidden }) → building house z buildHouse (js/models/houses/housekit.js); y — podstawa (brak — grunt)
 //   addObject(obj3d, { m, pts, r, A, size, kind, sleep }) → body   przedmiot z własną siatką (beczka, opona…)
 //   hit(point, J, { radius })                           uderzenie: punkt [Vector3], impuls [Vector3, N·s]
 //   windDamage(x, z, R, speedAt(x, y, z), dt)           wiatr niszczy części w promieniu R (szyby pierwsze)
 //   tornadoDamage(T, windAt(x, y, z, out), dt)         trąba T { x, z, rc }: windDamage w promieniu 3 rdzeni i budzenie gruzu
 //   collide(bryła { p, v, m, r, kind })                szybka bryła spoza świata (przedmiot) uderza w część: niszczy albo odbija się
-//   update(dt, { sync })                                fizyka, zderzenia, statyka, rysowanie
-//   opts.physicsWorker: adres modułu środowiska (ground, wind) — krok brył w osobnym wątku (physics-link.js,
-//     physics-worker.js), wyniki w następnej klatce; env.windState — stan wiatru wysyłany do wątku (same liczby). Bez
-//     wątku albo z { sync: true } (np. symulacja dla AI) — krok na głównym wątku.
+//   update(dt)                                          fizyka (własny świat brył), zderzenia z częściami, statyka, rysowanie
 //   Budynki ukryte (hidden) trafiają na kartę dopiero przy odsłonięciu (pierwsze uszkodzenie, ogień).
 //   opts.chips (domyślnie tak): drobny gruz tylko na karcie (chips.js) przy pękaniu części i rozbiciu spadającej —
 //     do oglądania, poza fizyką.
-//   bodies (Set), buildings, removeBody(b), stats(), clear(), dispose() (clear i gruz ze sceny), onBreak(fn), onFragment(fn), onReveal(fn)
+//   bodies (Set), buildings, items (świat brył), removeBody(b), stats(), clear(), dispose() (clear i gruz ze sceny), onBreak(fn), onFragment(fn), onReveal(fn)
 //   save() → stan budynków i brył (zapis gry, js/scene/save.js), load(stan) → true / false (inne budynki)
-// Body: { p, q, v, w, m, r, A, size, state 'active' | 'sleep' | 'held', kind 'frag' | 'part' | 'item', mat }
+// Body — bryła świata brył (items.js) z polami świata zniszczeń: { p, q, v, w, m (= mass), r, A, size, age, state 'active' |
+//   'sleep' | 'held' | 'static' (= held, sleep2, fixed bryły), kind 'frag' | 'part' | 'item' | 'tree', mat, shrink (skala
+//   wyglądu — zjadanie przez trąbę) }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { extrude } from '../../../models/houses/extrude.js';
 import { MATS, tileOf } from '../../../models/houses/materials.js';
 import { createBatches } from './batches.js';
 import { createChips } from './chips.js';
-import { makeBody, stepBody, wake } from './physics.js';
+import { createItems } from '../items.js';
 import { bounds, area } from '../../../models/houses/geom2d.js';
 import { createStatics } from './statics.js';
 import { createImpacts } from './impacts.js';
-import { createPhysicsLink } from './physics-link.js';
 export const ENVIRONMENTS = ['land'];
 
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _v = new THREE.Vector3();
 const CELL = 4;
+// bryła świata zniszczeń: stan i masa jako pola wyliczane z bryły świata brył (items.js)
+const BODY = {
+  get state() { return this.held ? 'held' : this.fixed ? 'static' : this.sleep2 ? 'sleep' : 'active'; },
+  set state(st) {
+    this.held = st === 'held'; this.fixed = st === 'static';
+    if (st === 'sleep') { this.sleep2 = true; this.v.set(0, 0, 0); this.w.set(0, 0, 0); } else { this.sleep2 = false; this.sleep = 0; }
+  },
+  get m() { return this.mass; },
+};
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export function createWorld(scene, opts = {}) {
@@ -43,10 +54,22 @@ export function createWorld(scene, opts = {}) {
   const bodies = new Set(), buildings = [], grid = new Map(), queue = new Set();
   const listeners = { break: [], frag: [], reveal: [] };
   let maxFrag = opts.maxFragments || 2500, fragCount = 0;
-  const env = { ground, wind: opts.wind || null, windGain: 1 };
+  const env = { ground, wind: opts.wind || null };
+  // świat brył: wspólny (scena z przedmiotami) albo własny
+  const own = !opts.items;
+  const W = opts.items || createItems({ ground: { height: ground }, wind: opts.wind || null, step: 1 / 60 });
   const chips = opts.chips === false ? null : createChips(scene, { ground });
-  // wspólny stan dla pękania i statyki (statics.js), uderzeń i wiatru (impacts.js), wątku fizyki (physics-link.js)
+  // wspólny stan dla pękania i statyki (statics.js), uderzeń i wiatru (impacts.js)
   const C = { batches, chips, bodies, queue, listeners, env, simT: 0 };
+  // bryła świata zniszczeń w świecie brył: otoczka narożników pts (odbicie i tarcie jak dotąd: 0,25 / 0,6)
+  // pola świata zniszczeń od początku (jeden kształt obiektu dla wszystkich brył — szybki dostęp w kroku)
+  const extra = (pts, r) => ({ pts, r, age: 0, owner: C, kind: 'frag', mat: null, size: 0, vol: 0, handle: null, from: null, poly: null, born: 0, char: 0, part: null, geo: null,
+    obj: null, onSync: null, tree: null, eatSize: null, thrown: false, cool: 0, dead: false, drawn: false, moved: false, shrink: null });
+  function makeBody({ p, q, v, m, pts, r, A, restitution = 0.25, friction = 0.6 }) {
+    return W.addHull({ pts, mass: m, p, q, v, A: A || r * r, rest: restitution, mu: friction, group: 'debris', tumble: true, onRemove: forget, proto: BODY, extra: extra(pts, r), coarseStep: 1 / 60 });
+  }
+  const wake = (b) => { if (b.sleep2) W.wake(b); };
+  C.makeBody = makeBody; C.wake = wake;
   // barwa okruchów: średnia z tekstury materiału (szkło jasne, zielonkawe), z odcieniem budynku i zwęgleniem
   const chipCol = new Map();
   C.chipColor = (part) => {
@@ -170,51 +193,44 @@ export function createWorld(scene, opts = {}) {
     for (const f of listeners.frag) f(b);
     return b;
   }
-  function removeBody(b) {
-    if (!bodies.has(b)) return;
-    bodies.delete(b);
-    if (phys && b.wid) phys.del.push(b.wid);
+  // usunięcie z obu światów: removeBody → W.remove → forget; bryłę może też zabrać świat brył (piec, zjedzenie) — forget
+  function removeBody(b) { if (bodies.has(b)) W.remove(b); }
+  function forget(b) {
+    if (!bodies.delete(b)) return;
     if (b.handle) batches.remove(b.handle);
     if (b.obj && b.obj.parent) b.obj.parent.remove(b.obj);
-    if (b.onRemove) b.onRemove(b);
     if (b.kind === 'frag') fragCount--;
   }
   // obj: Object3D (rysowany sam) albo { position, quaternion } z onSync(b) — np. instancja w InstancedMesh
   function addObject(obj, { m, pts, r, A, size, vol, kind = 'item', sleep = true, name = '', onSync = null }) {
     const b = makeBody({ p: obj.position, q: obj.quaternion, m, pts, r, A });
-    Object.assign(b, { kind, obj: obj.isObject3D ? obj : null, onSync, size: size || r * 2, name, state: sleep ? 'sleep' : 'active', vol: vol ?? (size || r) ** 3 * 0.3, born: C.simT, moved: true });
+    Object.assign(b, { kind, obj: obj.isObject3D ? obj : null, onSync, size: size || r * 2, name, vol: vol ?? (size || r) ** 3 * 0.3, born: C.simT, moved: true });
+    b.state = sleep ? 'sleep' : 'active';
     bodies.add(b);
     return b;
   }
   Object.assign(C, { reveal, tintOf, geoOf, cellMatrix, addPartMesh, spawnFragment, removeBody, sizeOf });
 
   const S = createStatics(C), I = createImpacts(C, S);
-  const phys = opts.physicsWorker ? createPhysicsLink(opts.physicsWorker, C) : null;
 
   /* ---------------- krok ---------------- */
-  const sub = 2;
-  function update(dt, { sync: inline = false } = {}) {
+  // szybki przedmiot świata brył spoza świata zniszczeń (rzucony, niesiony wiatrem) uderza w część budynku: niszczy ją
+  // albo się odbija (collide — ten sam rachunek co dla odłamków: impuls z pędu, odbicie od ściany)
+  const proxy = new WeakMap();
+  function update(dt) {
     dt = Math.min(dt, 1 / 20); C.simT += dt;
-    const useWorker = phys && phys.usable && !inline;
-    if (useWorker) {
-      if (phys.res) { phys.apply(phys.res); phys.res = null; }
-      for (const b of bodies) {
-        if (b.state !== 'active') continue;
-        I.collide(b);
-        if (bodies.has(b) && b.p.y < ground(b.p.x, b.p.z) - 30) removeBody(b);
-      }
-      phys.acc += dt;
-      if (!phys.busy) { phys.send(Math.min(phys.acc, 1 / 15)); phys.acc = 0; }
-    } else {
-      if (phys && phys.busy) phys.stale = true;   // krok w wątku przestarzały — bryły policzone tutaj
-      if (phys) phys.res = null;
-      const h = dt / sub;
-      for (const b of bodies) {
-        if (b.state !== 'active') continue;
-        for (let i = 0; i < sub && b.state === 'active'; i++) stepBody(b, h, env);
-        if (bodies.has(b)) I.collide(b);
-        if (b.p.y < ground(b.p.x, b.p.z) - 30) removeBody(b);
-      }
+    if (own) W.step(dt);   // wspólny świat liczy jego właściciel
+    for (const b of bodies) {
+      if (b.state !== 'active') continue;
+      b.age += dt;
+      I.collide(b);
+      if (bodies.has(b) && b.p.y < ground(b.p.x, b.p.z) - 30) removeBody(b);
+    }
+    if (!own) for (const it of W.list) {
+      if (it.owner === C || it.held || it.sleep2 || it.v.lengthSq() < 49) continue;
+      let pr = proxy.get(it);
+      if (!pr) proxy.set(it, pr = { p: it.p, v: it.v, m: it.mass, r: Math.hypot(...it.half), kind: 'item', thrown: true, cool: 0 });
+      I.collide(pr);
     }
     S.processQueue();
     if (revealing.size) revealStep();
@@ -227,12 +243,15 @@ export function createWorld(scene, opts = {}) {
     sync();
   }
   function sync() {
+    // skala wyglądu: zgniecenie (it.scale — maszyny świata brył) razy zjadanie (shrink)
     for (const b of bodies) {
-      if (b.state === 'sleep' && !b.moved) continue;
-      b.moved = false;
-      if (b.handle) { _m.compose(b.p, b.q, b.scale ? _v.setScalar(b.scale) : _s); batches.set(b.handle, _m); }
+      if (b.sleep2 && b.drawn && !b.moved) continue;
+      b.moved = false; b.drawn = b.sleep2;
+      const k = b.shrink ?? 1, s = b.scale, scaled = k !== 1 || s[0] !== 1 || s[1] !== 1 || s[2] !== 1;
+      if (scaled) _v.set(s[0] * k, s[1] * k, s[2] * k);
+      if (b.handle) { _m.compose(b.p, b.q, scaled ? _v : _s); batches.set(b.handle, _m); }
       else if (b.onSync) b.onSync(b);
-      else if (b.obj) { b.obj.position.copy(b.p); b.obj.quaternion.copy(b.q); if (b.scale) b.obj.scale.setScalar(b.scale * (b.baseScale || 1)); }
+      else if (b.obj) { b.obj.position.copy(b.p); b.obj.quaternion.copy(b.q); if (scaled) b.obj.scale.copy(_v); }
     }
   }
 
@@ -258,7 +277,7 @@ export function createWorld(scene, opts = {}) {
     I.windDamage(T.x, T.z, R, (x, y, z) => { windAt(x, y, z, W3); return Math.hypot(W3[0], W3[1], W3[2]); }, dt);
     for (const b of bodies) if (b.state === 'sleep' && Math.hypot(b.p.x - T.x, b.p.z - T.z) < R) wake(b);
   }
-  function dispose() { clear(); if (chips) { scene.remove(chips.mesh); chips.mesh.geometry.dispose(); } if (phys) phys.close(); }
+  function dispose() { clear(); if (chips) { scene.remove(chips.mesh); chips.mesh.geometry.dispose(); } }
 
   /* ---------------- zapis gry (js/scene/save.js) ---------------- */
   // stan budynków (części: stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków
@@ -317,7 +336,7 @@ export function createWorld(scene, opts = {}) {
       else if (sb.k === 'part') bd = [...bodies].find((x) => x.part === part && x.kind === 'part') || null;
       if (!bd) continue;
       bd.p.fromArray(sb.p); bd.q.fromArray(sb.q); bd.v.fromArray(sb.v); bd.w.fromArray(sb.w);
-      bd.state = sb.s ? 'sleep' : 'active'; bd.age = sb.age || 0; bd.sleepT = 0; bd.moved = true; if (sb.ch) bd.char = sb.ch;
+      bd.state = sb.s ? 'sleep' : 'active'; bd.age = sb.age || 0; bd.moved = true; if (sb.ch) bd.char = sb.ch;
     }
     d.b.forEach((sb, i) => { const bl = buildings[i]; if (!sb) return; bl.volGone = +sb.g || 0; if (!sb.h) reveal(bl); });
     sync();
@@ -326,11 +345,10 @@ export function createWorld(scene, opts = {}) {
 
   return {
     save, load, addHouse, addObject, hit: I.hit, windDamage: I.windDamage, collide: I.collide, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
-    bodies, buildings, env, batches, wake,
+    bodies, buildings, env, batches, wake, items: W,
     set maxFragments(n) { maxFrag = n; },
     onBreak(f) { listeners.break.push(f); }, onReveal(f) { listeners.reveal.push(f); }, reveal, setChar, onFragment(f) { listeners.frag.push(f); },
     get time() { return C.simT; },
     chips,
-    get physicsThread() { return !!(phys && phys.usable); },
   };
 }

@@ -3,6 +3,31 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.191.0 — 2026-12-20 (wspólny silnik brył na lądzie, etap 1: przedmioty i odłamki)
+
+Prośba właściciela: wspólny silnik brył sztywnych (`TODO.md`); wybory: „Może na początek A a potem ulepszymy”
+(rozbudowa `land/items.js`), etap 1 — przedmioty i odłamki, deformacja osobno później.
+
+- **Jeden świat brył:** odłamki budynków, spadające części, rzucone przedmioty i wyrwane drzewa DestructKit są bryłami
+  świata przedmiotów (`land/items.js`) — nowy rodzaj bryły: wypukła z narożników (`W.addHull`; otoczka, ściany,
+  krawędzie i pełny tensor bezwładności jednorodnej bryły — `land/convex.js`). Styk z gruntem w każdym narożniku
+  (dawniej jeden, najgłębszy), impulsy z tarciem i odbiciem jak dla przedmiotów; odłamki leżą i zasypiają.
+- **Scena (▶ Graj, edytor 0.86.0):** gdy są budynki z części i przedmioty, odłamki zderzają się z przedmiotami,
+  maszynami i pojazdami w tym samym kroku (dawny łącznik `land/bodies-link.js`, w którym odłamki były bryłami
+  ruchomymi, usunięty); szybki przedmiot (od 7 m/s) dalej uderza w części budynków.
+- **Rzadszy krok gruzu** (`coarseStep`): gruz, do którego nic spoza gruzu nie sięga, liczy się krokiem 1/60 s także we
+  wspólnym świecie 1/240 s; bliżej przedmiotu, maszyny albo pojazdu — krokiem świata.
+- **Laboratorium miasta 1.4.0 (tryb Destruction):** świat zniszczeń bez przedmiotów ma własny świat brył, krok 1/60 s.
+- Gruz między sobą się nie zderza (grupa `debris` — jak przed wspólnym silnikiem); gruz na gruzie, przeguby
+  (`land/mech/rigid.js`) i deformacja — następne etapy (`TODO.md`).
+- Usunięte: `destruct/physics.js` (dawny krok odłamków) i wątek fizyki odłamków (`physics-worker.js`, `physics-link.js`
+  — w GameLaboratory nieużywany); w `tools/poligon/copies.json` poligonowe `js/destruct/physics.js` i
+  `physics-worker.js` są odtąd przerobione u nas (→ `land/items.js`).
+- Sprawdzone: przedmioty bez zmian — sterty złomowiska (`tools/junkyard-piles.mjs`) co do bitu te same co przed
+  zmianą; bryła wypukła-prostopadłościan porusza się tak samo jak przedmiot-prostopadłościan; zniszczenia przed i po
+  (uderzenia, rzut, tornado) — podobna liczba odłamków i rozrzut; czas kroku: uderzenia i rzut jak dotąd, tornado
+  rozbijające cały dom na ok. 2000 kawałków — kilka razy dłużej (pełne kontakty zamiast jednego punktu).
+
 ## Blog 0.3.8 — 2026-12-20
 
 - Opublikowany wpis Claude'a #1 „Zegarek z części ⌚ — 34 kawałki ETA 6497, jeden wychwyt i balans, który sam znalazł swoje

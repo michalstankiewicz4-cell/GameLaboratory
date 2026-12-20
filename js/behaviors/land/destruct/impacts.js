@@ -7,7 +7,6 @@
 //   collide    szybka, ciężka bryła (przedmiot, gruz, spadająca część) uderza w część: niszczy albo odbija się
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { MATS } from '../../../models/houses/materials.js';
-import { wake } from './physics.js';
 import { inside, distTo, bounds } from '../../../models/houses/geom2d.js';
 
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color();
@@ -107,7 +106,7 @@ export function createImpacts(C, S) {
         const vn = b.v.dot(_n); b.v.addScaledVector(_n, -1.35 * vn).multiplyScalar(0.55);
         b.p.addScaledVector(_n, 0.05);
       }
-      wake(b);
+      C.wake(b);
       return;
     }
   }

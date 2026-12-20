@@ -87,7 +87,9 @@
     "js/labs/speech/speech.js": "js/labs/sound-speech/speechkit.js",
     "docs/labs/speech.md": "docs/labs/sound-speech.md",
     "ui/pages/speech.css": "ui/pages/sound-speech.css",
-    "js/render/film/lipsync.js": "js/scripts/lipsync.js"
+    "js/render/film/lipsync.js": "js/scripts/lipsync.js",
+    "js/destruct/physics.js": "js/behaviors/land/items.js",
+    "js/destruct/physics-worker.js": "js/behaviors/land/items.js"
   },
   "bases": {
     "docs/labs/biology.md": {
@@ -371,18 +373,6 @@
       "repo": "gl",
       "commit": "31bbde3",
       "how": "wspólna"
-    },
-    "js/behaviors/land/destruct/physics-worker.js": {
-      "from": "js/destruct/physics-worker.js",
-      "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
-    },
-    "js/behaviors/land/destruct/physics.js": {
-      "from": "js/destruct/physics.js",
-      "repo": "poligon",
-      "commit": "de17473",
-      "how": "domyślna"
     },
     "js/behaviors/land/destruct/world.js": {
       "from": "js/destruct/world.js",

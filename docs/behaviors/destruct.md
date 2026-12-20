@@ -14,8 +14,14 @@ budynki z części: HouseKit ([`../models/houses.md`](../models/houses.md)).
 - Statyka (`statics.js`): część stoi, dopóki stoi to, na czym się opiera (`need` — ułamek podpór, który musi zostać);
   kawałki pękniętej części trzymają się, dopóki łączą się (wspólną krawędzią) z podporą. Część bez podparcia spada
   w całości i pęka o ziemię.
-- Odłamki to bryły sztywne (`physics.js`: grawitacja, opór powietrza, wiatr, grunt, spoczynek); za dużo odłamków —
-  najmniejsze leżące najdłużej znikają (pył). Drobny gruz tylko do oglądania liczy karta (`chips.js`), poza fizyką.
+- Odłamki, spadające części, rzucone przedmioty i wyrwane drzewa to bryły wspólnego świata brył lądu
+  (`js/behaviors/land/items.js`, bryły wypukłe `W.addHull` — otoczka narożników i tensor bezwładności z
+  `js/behaviors/land/convex.js`; od 0.191.0): grawitacja, opór powietrza, wiatr, grunt (każdy narożnik pod gruntem to
+  punkt styku), impulsy z tarciem i odbiciem, spoczynek. W scenie z przedmiotami (▶ Graj) świat brył jest jeden:
+  odłamki zderzają się z przedmiotami, maszynami i pojazdami, chwytak je łapie. Bryły świata zniszczeń są w grupie
+  `debris` — między sobą się nie zderzają (jak przed wspólnym silnikiem; gruz na gruzie — następny etap). Gruz, do którego
+  nic spoza gruzu nie sięga, liczy się krokiem 1/60 s także we wspólnym świecie 1/240 s (`coarseStep`). Za dużo
+  odłamków — najmniejsze leżące najdłużej znikają (pył). Drobny gruz tylko do oglądania liczy karta (`chips.js`), poza fizyką.
 - Uderzenia, wiatr, zderzenia (`impacts.js`): uderzenie w punkcie (impuls, promień) zabiera wytrzymałość częściom
   w zasięgu; wiatr ponad progiem materiału niszczy części (dachówki, blacha i szyby odlatują w całości); szybka, ciężka
   bryła (rzucony przedmiot, gruz, spadająca część) niszczy część albo się od niej odbija.
@@ -36,8 +42,7 @@ budynki z części: HouseKit ([`../models/houses.md`](../models/houses.md)).
 | `world.js` | `createWorld(scene, opts)` — świat: budynki, odłamki, krok, rysowanie, liczby; składa resztę |
 | `statics.js` | pękanie części i statyka (podpory, odpadanie kawałków, spadanie, rozbicie o ziemię) |
 | `impacts.js` | uderzenie w punkcie, wiatr, zderzenia brył z częściami |
-| `physics.js` | bryła sztywna (`makeBody`, `stepBody`, `applyImpulse`, `wake`) |
-| `physics-link.js`, `physics-worker.js` | krok brył w osobnym wątku (`opts.physicsWorker` — adres modułu środowiska z `ground(x, z)` i `wind(stan, x, y, z, out)`) |
+| `../items.js`, `../convex.js` | bryły: wspólny świat brył lądu (`W.addHull`) i otoczka z narożników (dawne `physics.js` i wątek fizyki `physics-worker.js` usunięte w 0.191.0) |
 | `patterns.js` | wzory pękania wg materiału (`fracture`) |
 | `js/models/houses/geom2d.js`, `extrude.js` (w modelach) | wielokąty 2D (przycinanie, Woronoj, styk) i wyciąganie części na grubość |
 | `js/models/houses/materials.js` (w modelach) | materiały części (`MATS`, `registerMat` — np. budynki z laboratorium miasta): wygląd, gęstość, wytrzymałość, wzór pękania, palność — dane modelu, jak `js/models/junkyard/properties.js` |
@@ -46,12 +51,15 @@ budynki z części: HouseKit ([`../models/houses.md`](../models/houses.md)).
 
 ## API świata
 
-`createWorld(scene, { ground, wind, maxFragments, chips, physicsWorker })` → `{ addHouse(house, { x, z, rot, hidden }),
+`createWorld(scene, { ground, wind, maxFragments, chips, items })` (`items` — wspólny świat brył sceny; krok liczy jego
+właściciel przed `update`; bez niego świat zniszczeń ma własny, krok 1/60 s, liczony w `update`) → `{ addHouse(house, { x, z, rot, hidden }),
 addObject(obj3d, { m, pts, r, A, size, kind, sleep }), hit(punkt, J, { radius }), windDamage(x, z, R, speedAt, dt), tornadoDamage(T, windAt, dt) (trąba: promień 3 rdzeni, budzi gruz), collide(bryła) (szybka bryła spoza świata — przedmiot — uderza w część: niszczy albo się odbija),
-update(dt, { sync }), sync(), removeBody(b), stats(), clear(), query(x, z, r), breakPart, drop, reveal, setChar,
-onBreak(fn), onFragment(fn), onReveal(fn), bodies, buildings, batches, env, wake, maxFragments, time, physicsThread }`.
+update(dt) (szybkie przedmioty wspólnego świata — od 7 m/s — uderzają w części: `collide`), sync(), removeBody(b), stats(), clear(), query(x, z, r), breakPart, drop, reveal, setChar,
+onBreak(fn), onFragment(fn), onReveal(fn), bodies, buildings, batches, env, wake, items, maxFragments, time }`.
 
-Bryła: `{ p, q, v, w, m, r, A, size, state: 'active' | 'sleep' | 'held', kind: 'frag' | 'part' | 'item', mat }`.
+Bryła — bryła świata brył z polami świata zniszczeń: `{ p, q, v, w, m (= mass), r, A, size, age, state: 'active' |
+'sleep' | 'held' | 'static' (= held, sleep2, fixed bryły), kind: 'frag' | 'part' | 'item' | 'tree', mat, shrink }`
+(`shrink` — skala wyglądu, np. zjadanie przez trąbę gracza; zgniecenie przez maszynę — `scale` bryły).
 `dispose()` — jak `clear()` i drobny gruz zdjęty ze sceny (koniec gry w scenie).
 
 W scenie (edytor, ▶ Graj): zachowanie „Zniszczenie” (`js/scene/destruct.js`, opis w [`../scene/README.md`](../scene/README.md)).
