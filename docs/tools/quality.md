@@ -71,15 +71,18 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 - `mutate` (0.160.0) — pod kluczami, które strona zapisała w czystym przebiegu, **jej własny zapis z popsutymi polami**
   po kolei: `null`, `'__proto__'`, `1e300`, `0`, `-1`, zły typ (`mutate()` w `tools/quality/probe.mjs`) — trafia
   w prawdziwe pola (`cam: null`, nieznany kształt), czego ogólny obiekt `values` nie robi. Strona, która z takim
-  zapisem nie wstaje w limicie, a z czystą pamięcią wstaje — `browser/hang` (pętla bez końca albo przerwany start).
+  zapisem nie wstaje w limicie ani w dogrywce (drugi limit), a z czystą pamięcią wstaje — `browser/hang` (pętla bez końca
+  albo przerwany start); wstaje dopiero w dogrywce — `browser/slow` (ostrzeżenie: wolny start na wolnej maszynie).
 - `api` (0.160.0, `tools/quality/probe.mjs`) — rodziny z przeglądów GPT (2026-12-02, 2026-12-04): każde okno `…Api`
   strony (do jednego poziomu zagnieżdżenia, np. `CityApi.destruct.simulate`), każda metoda złymi argumentami —
   ogólnymi (`Infinity`, `1e300`, `-1`, `0`, `NaN`, `'__proto__'`, `'constructor'`, `null`, `{}`, obiekt z kluczami
   prototypu, `'x', { n: Infinity, … }`) i z **przykładów w `docs/`** (`NazwaApi.metoda(…)` z literałami): liczby
   zamienione na `Infinity` / `1e300` / `0` / `-1` / `NaN`, napisy na `'__proto__'`, liczności (`n`, `count`, `sec`,
   `power`, `density`) dopisane do obiektu. Potem zasób: `save('qualityProbe')` → zapis w `gameLab.assets.v1` popsuty
-  jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/hang` (wywołanie nie wróciło w 20 s — pętla bez
-  końca), `api/no-settle` (obietnica bez wyniku w 12 s), `api/pageerror` (wyjątek strony po wywołaniu — zatruty stan,
+  jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/hang` (wywołanie nie wróciło w 20 s ani w dogrywce
+  do 2 min — pętla bez końca), `api/slow` (ostrzeżenie: wróciło dopiero w dogrywce — ciężka praca na wolnej maszynie, np.
+  GitHub Actions z programową kartą graficzną; 2026-12-20 wszystkie „zawieszenia” z CI wracały lokalnie w sekundach),
+  `api/no-settle` (obietnica bez wyniku w 12 s), `api/pageerror` (wyjątek strony po wywołaniu — zatruty stan,
   np. NaN w pętli klatki). Rzucony błąd z opisem to dobra odpowiedź — nie jest zgłaszany; `TypeError`,
   `ReferenceError` albo przepełniony stos (rzucone lub w odrzuconej obietnicy) to awaria wnętrza — błąd
   `api/internal-error` (jedno na metodę; ostrzeżenie do 0.171.7, błąd od 0.172.1 — po poprawieniu 128 metod).

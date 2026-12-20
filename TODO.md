@@ -119,10 +119,15 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   bez zmian (sterty złomowiska `tools/junkyard-piles.mjs` — wynik identyczny co do bitu). Gruz między sobą się nie
   zderza (grupa `debris`, jak przedtem). Dalej: gruz na gruzie (koszt par — pomiar), przeguby `land/mech/rigid.js`,
   deformacja jako bryły miękkie; wątek fizyki — razem z maszynami, chwytakiem i pojazdem.
-  Zapamiętywanie impulsów (warm starting, 2026-12-20): wypróbowane — przy styku „wierzchołek w bryle” i dużych różnicach
-  mas lekkie przedmioty wylatywały (do kilkuset m/s); najpierw trwałe punkty styku (obcinanie ścian, najwyżej 4 punkty
-  na parę, ten sam punkt z kroku na krok), potem warm starting i mniej przejść. Osobna korekta wnikania (split impulse)
-  — jest (0.192.0).
+  Etap 2 (0.193.0, 2026-12-21): trwałe punkty styku — najwyżej 4 na parę, z cechą (który wierzchołek której bryły; bez
+  obcinania ścian — wierzchołki wystarczyły), i warm starting z ograniczeniem impulsu startowego (1 m/s zmiany prędkości
+  styku; bez niego puszka 13,5 g ściśnięta pod ciężkim wylatywała z 53 m/s). Wieża 10 skrzynek stoi (wcześniej się
+  przewracała), sterty złomowiska uspokajają się szybciej. Przejść zostało 8 (4 też stabilne — do decyzji, gdy liczy się
+  czas). Osobna korekta wnikania (split impulse) — jest (0.192.0).
+  Gruz na gruzie (pomiar 2026-12-21, kamienica w Node): bez grupy `debris` krok świata zniszczeń 179 ms zamiast 15 ms —
+  za drogo; zostaje grupa. Do decyzji: kolizje gruzu tylko dla dużych odłamków (np. masa ponad próg), albo tylko gdy
+  ich mniej niż N, albo osobny wątek fizyki.
+  Ponowne pękanie odłamków przy mocnym uderzeniu (propozycja A, 2026-12-20) — jeszcze nie zrobione.
   Sekcja „Fizyka” w ustawieniach sceny (właściciel, 2026-12-20: „zostawmy to na potem”): wybór dokładności, zgniatania
   (wygląd / fizyczna blacha) i solvera mechanizmów z przegubami — propozycja z rozmowy, do decyzji później.
   Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik

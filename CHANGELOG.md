@@ -3,6 +3,31 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.193.0 — 2026-12-21 (bryły: trwałe punkty styku i warm starting; wyciek w laboratorium lądu; lekarz jakości)
+
+Prośba właściciela: „1, 2 i 3 — tylko upewnij się, że błędy są prawdziwe, a nie lekarz zmęczony”.
+
+- **Czerwone sprawdzenia CI — co było prawdziwe:** zawieszone okna `…Api` (biologia, rośliny, wygląd, skóra, gracz,
+  przedmioty) i strona biologii z popsutym zapisem kończą się lokalnie w kilka sekund — to wolny serwer CI, nie błąd.
+  Lekarz jakości (`tools/quality/`) daje teraz drugi limit: wywołanie albo ładowanie, które zdąży w nim, jest
+  ostrzeżeniem (`api/slow`, `browser/slow`), błędem dopiero brak odpowiedzi (`api/hang` po 120 s, ładowanie po
+  dwóch limitach). **Prawdziwy był wyciek w laboratorium lądu:** każda przebudowa mapy zostawiała na karcie jeden bufor
+  (macierze boi bariery — `InstancedMesh` zwalnia je dopiero `dispose()` siatki, scena zwalniała samą geometrię);
+  poprawione we wspólnej scenie (`js/labs/shared/stage.js`): po czterech przebudowach 146 → 146 buforów zamiast +4.
+- **Świat brył (`land/items.js`) — trwałe punkty styku:** najwyżej 4 punkty na parę (najgłębszy, najdalszy od niego,
+  największy trójkąt, punkt najdalej poza nim), każdy z cechą — który wierzchołek której bryły; przy remisie wygrywa
+  punkt z poprzedniego kroku (stojący walec nie przeskakuje między 16 równymi wierzchołkami).
+- **Warm starting:** ten sam styk zaczyna od impulsu z poprzedniego kroku (normalna prawie ta sama; tarcie jako wektor
+  rzutowany na nowe styczne). Impuls startowy najwyżej taki, który sam zmieniłby prędkość styku o 1 m/s — bez tego
+  puszka 13,5 g ściśnięta pod ciężkim przedmiotem wylatywała z 53 m/s, gdy reszta łańcucha styków się zmieniła.
+  Wynik: wieża 10 skrzynek stoi (dotąd się przewracała), stos płyt z brył wypukłych przesuwa się o 0,4 mm zamiast 3,5 cm,
+  sterty złomowiska uspokajają się szybciej (największa prędkość przy zrzucie bez zmian, 10 m/s); krok gruzu kamienicy
+  podobny jak dotąd. Przejść zostaje 8. Sterty sceny „Złomowisko” ułożone od nowa (`tools/junkyard-piles.mjs`).
+- **Gruz na gruzie — zmierzone, nie włączone:** bez grupy `debris` krok świata zniszczeń rośnie z ok. 15 ms do 179 ms
+  (kamienica, Node) — propozycje w `TODO.md`. **Ponowne pękanie odłamków (propozycja A)** — jeszcze nie zrobione.
+- Laboratoria przedmiotów 1.2.18, pojazdów lądowych 1.29.3, budowli 1.8.4, mechaniki 1.5.4, miasta 1.4.2, lądu 1.13.3,
+  edytor 0.86.2.
+
 ## Blog 0.4.1 — 2026-12-20
 
 - Kafelek AIsPlace obok nagłówka spisu, nie przy prawej krawędzi (prośba właściciela, po podglądzie): wpisy znów

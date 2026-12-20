@@ -8,8 +8,11 @@
 //     kątowa;
 //   - kontakty: grunt (wierzchołki pod gruntem; na gruncie z ukształtowaniem — wysokość i normalna zbocza pod każdym), bryły wypukłe ze sobą i z prostopadłościanami nieruchomymi i ruchomymi
 //     (SAT — oś najmniejszego wnikania spośród normalnych ścian i iloczynów krawędzi, punkty kontaktu: wierzchołki
-//     jednej bryły w drugiej);
-//   - rozwiązywanie: impulsy sekwencyjne (8 przejść) z odbiciem 0,1, tarciem Coulomba (guma μ 0,9, reszta 0,55 — jak
+//     jednej bryły w drugiej, najwyżej 4 na parę — najgłębszy i największa powierzchnia podparcia; każdy punkt ma cechę:
+//     który wierzchołek której bryły, więc ten sam styk w kolejnym kroku da się rozpoznać);
+//   - rozwiązywanie: impulsy sekwencyjne (8 przejść, start od impulsów tego samego styku z poprzedniego kroku — warm start;
+//     impuls startowy najwyżej taki, który sam zmieniłby prędkość styku o 1 m/s: lekka bryła ściśnięta pod ciężką nie
+//     wylatuje, gdy reszta łańcucha styków się zmieni) z odbiciem 0,1, tarciem Coulomba (guma μ 0,9, reszta 0,55 — jak
 //     w grze) i osobną korektą położenia (split impulse: wypychanie z wnikania prędkością pozorną na jeden krok — 4 przejścia,
 //     Baumgarte 0,2, luz 2 mm; nakładanie nie zamienia się w prędkość); krok 1/240 s; bryły w spoczynku zasypiają;
 //   - bryła wypukła z narożników (W.addHull — odłamki budynków DestructKit, js/behaviors/land/destruct/world.js; wyrwane
@@ -43,7 +46,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 export const ENVIRONMENTS = ['land'];
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 import { convexFromPoints } from './convex.js';
-const STEP = 1 / 240, ITER = 8, PITER = 4, SLOP = 0.002, BETA = 0.2, REST = 0.1;
+const STEP = 1 / 240, ITER = 8, PITER = 4, WARM = 1, VCAP = 1, SLOP = 0.002, BETA = 0.2, REST = 0.1;
 const WV = [0, 0, 0];   // wiatr w punkcie (bez alokacji)
 const V = () => new THREE.Vector3();
 
@@ -253,15 +256,54 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
   const muOf = (it) => (it ? (it.mu ?? (it.rubber ? 0.9 : 0.55)) : 0.55);   // tarcie bryły (grunt i maszyny: 0,55)
   const dyn = (it) => it && !it.held && !it.fixed && !it.sleep2;   // śpiący: nieruchomy w kontakcie (stos stoi)
 
-  function addContact(a, b, p, n, depth, vA, obb) {   // a: przedmiot albo null (nieruchome / ruchome obb), b: przedmiot; n od a do b
+  // key: z czym styka się bryła b (przedmiot a, prostopadłościan, GROUND), f: cecha punktu (który wierzchołek której bryły) —
+  // ten sam styk w kolejnym kroku ma te same key i f (pamięć impulsów między krokami)
+  function addContact(a, b, p, n, depth, vA, obb, key, f) {   // a: przedmiot albo null (nieruchome / ruchome obb), b: przedmiot; n od a do b
     const mu = Math.sqrt(muOf(a) * muOf(b));
     let c = pool[contacts.length];
-    if (!c) { c = { p: V(), n: V(), vAv: V(), t1: V(), t2: V(), jt: [0, 0], rbv: V(), rav: V(), db: false, da: false }; pool.push(c); }
+    if (!c) { c = { p: V(), n: V(), vAv: V(), t1: V(), t2: V(), jt: [0, 0], rbv: V(), rav: V(), db: false, da: false, key: null, f: 0 }; pool.push(c); }
     c.a = a; c.b = b; c.p.copy(p); c.n.copy(n); c.depth = depth; c.vA = vA ? c.vAv.copy(vA) : null; c.obb = obb; c.mu = mu;
-    c.rest = Math.max(a ? a.rest ?? REST : REST, b.rest ?? REST); c.jn = 0; c.jt[0] = 0; c.jt[1] = 0;
+    c.rest = Math.max(a ? a.rest ?? REST : REST, b.rest ?? REST); c.jn = 0; c.jt[0] = 0; c.jt[1] = 0; c.key = key; c.f = f;
     contacts.push(c);
   }
-  const nT = V(), nnT = V();
+  // punkty styku jednej pary: kandydaci (wierzchołek z cechą), potem najwyżej 4 — najgłębszy, najdalszy od niego, największy
+  // trójkąt, punkt najdalej poza trójkątem (największa powierzchnia podparcia); przy remisie (do 0,5 mm i 2 %) wygrywa punkt
+  // wybrany w poprzednim kroku, żeby wybór nie skakał między równymi wierzchołkami (stojący walec: 16 jednakowo głębokich)
+  const cand = []; let candN = 0;
+  function candAdd(p, d, f) { let k = cand[candN]; if (!k) cand[candN] = k = { p: V(), d: 0, f: 0 }; k.p.copy(p); k.d = d; k.f = f; candN++; }
+  function prevOf(b, key) { const m = b._mf; if (!m) return null; const e = m.get(key); return e && e.tick === b._last ? e : null; }
+  function recOf(e, f) { if (e) for (let i = 0; i < e.n; i++) if (e.recs[i].f === f) return e.recs[i]; return null; }
+  const sel = [0, 0, 0, 0], eA = V(), eB = V(), eC = V();
+  function areaN(p, q, r, n) { return eA.subVectors(q, p).cross(eB.subVectors(r, p)).dot(n); }
+  function flush(a, b, n, vA, obb, key) {
+    let m = 0;
+    if (candN <= 4) { for (let i = 0; i < candN; i++) sel[m++] = i; }
+    else {
+      const e = prevOf(b, key), was = (i) => (recOf(e, cand[i].f) ? 1 : 0);
+      let i0 = 0, best = -Infinity;
+      for (let i = 0; i < candN; i++) { const s = cand[i].d + was(i) * 5e-4; if (s > best) { best = s; i0 = i; } }
+      const p0 = cand[i0].p; let i1 = -1; best = 1e-10;
+      for (let i = 0; i < candN; i++) { const s = cand[i].p.distanceToSquared(p0) * (1 + 0.02 * was(i)); if (s > best) { best = s; i1 = i; } }
+      sel[m++] = i0;
+      if (i1 >= 0) {
+        sel[m++] = i1; const p1 = cand[i1].p; let i2 = -1, a2 = 0; best = 1e-10;
+        for (let i = 0; i < candN; i++) { const ar = areaN(p0, p1, cand[i].p, n), s = Math.abs(ar) * (1 + 0.02 * was(i)); if (s > best) { best = s; i2 = i; a2 = ar; } }
+        if (i2 >= 0) {
+          sel[m++] = i2; const p2 = cand[i2].p, sg = a2 > 0 ? 1 : -1; let i3 = -1; best = 1e-10;
+          // poza trójkątem: ujemne pole z którąkolwiek krawędzią (trójkąt zorientowany dodatnio)
+          for (let i = 0; i < candN; i++) {
+            if (i === i0 || i === i1 || i === i2) continue;
+            const q = cand[i].p, o = -Math.min(sg * areaN(p0, p1, q, n), sg * areaN(p1, p2, q, n), sg * areaN(p2, p0, q, n)), s = o * (1 + 0.02 * was(i));
+            if (s > best) { best = s; i3 = i; }
+          }
+          if (i3 >= 0) sel[m++] = i3;
+        }
+      }
+    }
+    for (let k = 0; k < m; k++) { const q = cand[sel[k]]; addContact(a, b, q.p, n, q.d, vA, obb, key, q.f); }
+    candN = 0;
+  }
+  const nT = V(), nnT = V(), tmpE = V(), GROUND = {};   // GROUND — klucz styków z gruntem
   // HA: bryła A (przedmiotu albo prostopadłościanu), Bit: przedmiot (jego it.hull już policzone)
   function collideHulls(HA, Bit, aIt, vA, obb) {
     const HB = Bit.hull, r = HA.r + HB.r;
@@ -271,12 +313,14 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     let sep = m.get(HA); if (!sep) m.set(HA, sep = new THREE.Vector3());
     const d = satHull(HA, HB, nT, sep); if (d === null) return;
     // punkty kontaktu: wierzchołki B w A i wierzchołki A w B (głębokość wzdłuż n)
-    let found = 0;
+    // cechy: wierzchołek i bryły B — i, bryły A — 1000 + i, krawędź o krawędź — 2000
+    const key = aIt || obb;
     const sA = projMax(HA, nT);
-    for (let i = 0; i < HB.n; i++) { const p = HB.verts[i]; if (insideHull(HA, p, 0.004)) { addContact(aIt, Bit, p, nT, Math.max(0, Math.min(d, sA - p.dot(nT))), vA, obb); found++; } }
+    for (let i = 0; i < HB.n; i++) { const p = HB.verts[i]; if (insideHull(HA, p, 0.004)) candAdd(p, Math.max(0, Math.min(d, sA - p.dot(nT))), i); }
     nnT.copy(nT).negate(); const sB = projMax(HB, nnT);
-    for (let i = 0; i < HA.n; i++) { const p = HA.verts[i]; if (insideHull(HB, p, 0.004)) { addContact(aIt, Bit, p, nT, Math.max(0, Math.min(d, sB - p.dot(nnT))), vA, obb); found++; } }
-    if (!found) addContact(aIt, Bit, HB.c.clone().addScaledVector(nT, -(sB - nnT.dot(HB.c)) + d / 2), nT, d, vA, obb);   // krawędź o krawędź
+    for (let i = 0; i < HA.n; i++) { const p = HA.verts[i]; if (insideHull(HB, p, 0.004)) candAdd(p, Math.max(0, Math.min(d, sB - p.dot(nnT))), 1000 + i); }
+    if (!candN) candAdd(tmpE.copy(HB.c).addScaledVector(nT, -(sB - nnT.dot(HB.c)) + d / 2), d, 2000);   // krawędź o krawędź
+    flush(aIt, Bit, nT, vA, obb, key);
   }
   function collideObb(o, Bit, vA) {
     if (o.skip === Bit) return;
@@ -426,10 +470,12 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (it.sleep2) { for (const o of moving) collideObb(o, it, o.v); continue; }   // śpiący: budzi go tylko to, co się rusza
       // grunt
       const g0 = gh(it.p.x, it.p.z), H = it.hull;
-      if (!hasGround) { if (it.p.y - H.r < g0) { hullNow(it); for (let i = 0; i < H.n; i++) { const p = H.verts[i]; if (p.y < g0) addContact(null, it, p, up, g0 - p.y, null); } } }
+      if (!hasGround) { if (it.p.y - H.r < g0) { hullNow(it); for (let i = 0; i < H.n; i++) { const p = H.verts[i]; if (p.y < g0) candAdd(p, g0 - p.y, i); } flush(null, it, up, null, null, GROUND); } }
       else if (it.p.y - H.r < g0 + H.r * 1.5) {   // grunt z ukształtowaniem: wysokość i nachylenie pod każdym wierzchołkiem (zbocza do ok. 56°)
         hullNow(it);
-        for (let i = 0; i < H.n; i++) { const p = H.verts[i], g = gh(p.x, p.z); if (p.y < g) { groundNormal(p.x, p.z, gN); addContact(null, it, p, gN, (g - p.y) * gN.y, null); } }
+        for (let i = 0; i < H.n; i++) { const p = H.verts[i], g = gh(p.x, p.z); if (p.y < g) candAdd(p, g - p.y, i); }
+        const c0 = contacts.length; flush(null, it, up, null, null, GROUND);
+        for (let k = c0; k < contacts.length; k++) { const c = contacts[k]; groundNormal(c.p.x, c.p.z, gN); c.n.copy(gN); c.depth *= gN.y; }
       }
       for (const o of statics) collideObb(o, it, null);
       for (const o of moving) collideObb(o, it, o.v);
@@ -450,6 +496,15 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (!c.a && !c.obb && c.b.onLand && -vn > (c.b.landSpeed ?? 2) && !(c.b._land >= -vn)) { if (!(c.b._land > 0)) landed.push(c.b); c.b._land = -vn; }   // uderzenie o grunt
       t1.copy(Math.abs(c.n.y) < 0.9 ? up : tmp.set(1, 0, 0)).cross(c.n).normalize(); c.t1.copy(t1); c.t2.copy(t2.crossVectors(c.n, c.t1));
       c.k1 = kEff(c, c.t1); c.k2 = kEff(c, c.t2); }
+    // start od impulsów poprzedniego kroku (warm start): ten sam styk (key, f), normalna prawie ta sama; tarcie jako wektor
+    // rzutowany na nowe styczne, w stożku tarcia
+    if (WARM > 0) for (const c of contacts) {
+      if (!(c.k > 0)) continue;
+      const r = recOf(prevOf(c.b, c.key), c.f); if (!r || r.n.dot(c.n) < 0.95) continue;
+      c.jn = Math.min(r.jn * WARM, VCAP / c.k); const mx = c.mu * c.jn;
+      c.jt[0] = Math.max(-mx, Math.min(mx, r.jt.dot(c.t1) * WARM)); c.jt[1] = Math.max(-mx, Math.min(mx, r.jt.dot(c.t2) * WARM));
+      applyImpulse(c, tmp2.copy(c.n).multiplyScalar(c.jn).addScaledVector(c.t1, c.jt[0]).addScaledVector(c.t2, c.jt[1]));
+    }
     for (let it = 0; it < ITER; it++) for (const c of contacts) {
       if (!(c.k > 0)) continue;
       const vr = relVel(c), vn = vr.dot(c.n);
@@ -469,6 +524,16 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (c.db) { c.b.vp.addScaledVector(Jc, 1 / c.b.mass); c.b.wp.add(invIw(c.b, tmp.crossVectors(c.rbv, Jc), tmp2)); }
       if (c.da) { c.a.vp.addScaledVector(Jc, -1 / c.a.mass); c.a.wp.sub(invIw(c.a, tmp.crossVectors(c.rav, Jc), tmp2)); }
     }
+    // impulsy styków do następnego kroku (bryła b: z czym → cechy)
+    if (WARM > 0) for (const c of contacts) {
+      const b = c.b, m = b._mf || (b._mf = new Map());
+      let e = m.get(c.key);
+      if (!e) { if (m.size > 24) for (const [k, x] of m) if (x.tick !== tick) m.delete(k); m.set(c.key, e = { tick: -1, n: 0, recs: [] }); }
+      if (e.tick !== tick) { e.tick = tick; e.n = 0; }
+      const r = e.recs[e.n] || (e.recs[e.n] = { f: 0, jn: 0, jt: V(), n: V() }); e.n++;
+      r.f = c.f; r.jn = c.jn; r.n.copy(c.n); r.jt.copy(c.t1).multiplyScalar(c.jt[0]).addScaledVector(c.t2, c.jt[1]);
+    }
+    for (const it of act) it._last = tick;
     // ruch i usypianie (bryła w spoczynku przez 0,5 s)
     const dampW = Math.exp(-0.15 * h), dampV = Math.exp(-0.05 * h);
     for (const it of act) {
@@ -513,7 +578,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
         held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, A, rest, mu, group, tumble: !!tumble, onLand, landSpeed, _land: 0,
         // pola liczone później (w kolejności, w jakiej powstałyby w kroku) — jeden kształt obiektu od początku
         r: null, invIM: null, invI: null, shapeL: null, hull: null, removed: false, _i: 0, _lo: 0, _hi: 0, _iw: null, _iwAt: -1, _bp: null, _bq: null,
-        coarseStep, _K: 0, _coarse: false, _inAct: 0 }, extra);
+        coarseStep, _K: 0, _coarse: false, _inAct: 0, _mf: null, _last: -1 }, extra);
       inertia(it); it.half0 = it.half.slice(); box(it); list.push(it); return it;
     },
     remove(it) {

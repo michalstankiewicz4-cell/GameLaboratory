@@ -100,6 +100,8 @@ export function createStage(renderer, scene, opts = {}) {
   let hullTex = null;   // profil kadłuba z setShip — zwalniany przy następnym
   let space = false, spaceEnv = null, lightId = 'afternoon', surfaceKind = 'sea';
   let land = null;   // teren (setLand / setWorld): { T, tm, tex, btex, rtex, buoys } — mapa, siatki LandKit, tekstury; morze zna teren
+  // boje bariery: InstancedMesh — macierze instancji zwalnia dopiero mesh.dispose() (sama geometria ich nie zwalnia)
+  function dropBuoys() { scene.remove(land.buoys); land.buoys.geometry.dispose(); land.buoys.material.dispose(); land.buoys.dispose(); land.buoys = null; }
   let shore = null;   // płycizny z wysokości modelu (setShore): { T, tex } — morze zna dno, terenu się nie rysuje
   let rocks = null, rocksDef = null;   // skały na terenie (setRocks, js/models/rocks/rockfield.js)
   let veg = null, vegDef = null, lastDt = 0, windNow = 6, vegWindOwn = null;   // roślinność na terenie (setVegetation, js/models/plants/vegetation.js)
@@ -215,7 +217,7 @@ export function createStage(renderer, scene, opts = {}) {
       if (!T) {
         if (land) {
           scene.remove(land.tm.group); land.tm.group.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
-          land.tex.dispose(); land.btex.dispose(); land.rtex.a.dispose(); land.rtex.b.dispose(); if (land.buoys) { scene.remove(land.buoys); land.buoys.geometry.dispose(); }
+          land.tex.dispose(); land.btex.dispose(); land.rtex.a.dispose(); land.rtex.b.dispose(); if (land.buoys) dropBuoys();
           land = null;
           const m = water.material; water.material = seaMaterial(); m.dispose();
         }
@@ -234,7 +236,7 @@ export function createStage(renderer, scene, opts = {}) {
       if (land) {
         const sh = T.regions.share;
         WU.uIce.value.set(sh.ice > 0.001 ? 1 : 0, 18, 0.35, 0); WU.uOil.value = sh.harbour > 0.001 ? 1 : 0;
-        if (land.buoys) { scene.remove(land.buoys); land.buoys.geometry.dispose(); land.buoys = null; }
+        if (land.buoys) dropBuoys();
         if (!T.wrap && T.barrier === 'buoys') { land.buoys = barrierBuoys(T); scene.add(land.buoys); }
       } else { WU.uIce.value.set(0, 18, 0.35, 1); WU.uOil.value = 0; }
       setSea(seaDef);   // fale zawinięte z mapą albo nie

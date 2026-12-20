@@ -5,7 +5,9 @@
 //   mutate(value, i0) → kopia z polami popsutymi po kolei: null, '__proto__', 1e300, 0, -1, typ obiektu zamiast liczby…
 //   probePage({ browser, base, url, timeout, settle }) → findings — każde okno …Api strony: każda metoda złymi
 //     argumentami (ogólnymi i z przykładów w docs/ z popsutymi liczbami), potem zasób: save('…') → popsuty zapis → load
-//   Zgłasza: api/hang (wywołanie nie wróciło w 20 s — pętla bez końca), api/no-settle (obietnica bez wyniku w 12 s),
+//   Zgłasza: api/hang (wywołanie nie wróciło w 20 s ani w dogrywce do 2 min — pętla bez końca), api/slow (ostrzeżenie:
+//   wróciło dopiero w dogrywce — ciężka praca na wolnej maszynie, np. GitHub Actions z programową kartą, nie pętla;
+//   2026-12-20: wszystkie „zawieszenia” z CI wracały lokalnie w sekundach), api/no-settle (obietnica bez wyniku w 12 s),
 //   api/pageerror (wyjątek strony po wywołaniu — stan zatruty, np. NaN w pętli klatki). Rzucony błąd to dobra odpowiedź.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +15,7 @@ import { join } from 'node:path';
 // metody pominięte z powodu: długie z założenia albo otwierają okna przeglądarki
 // say / ask / prompt / confirm — czekają na gracza (okno dialogowe), obietnica z założenia bez wyniku
 export const SKIP_METHODS = /^(measure|bench|benchmark|download|export|screenshot|record|print|share|open|say|ask|prompt|confirm)$|^(measure|bench)/i;
-const SYNC_MS = 8000, ASYNC_MS = 12000;
+const SYNC_MS = 8000, ASYNC_MS = 12000, EXTRA_MS = 100000;   // dogrywka: czy „zawieszone” wywołanie jednak wraca
 
 // zepsucie wartości (kopia): pole i dostaje rodzaj (i0 + i) mod 6, zagnieżdżone — dalej, do głębokości 4
 export function mutate(v, i0 = 0, depth = 0) {
@@ -86,15 +88,23 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     await page.waitForTimeout(settle);
   }
   // wywołanie z limitem po stronie Node: pętla bez końca blokuje stronę, evaluate nie wraca
+  // po limicie dogrywka: wywołanie, które jednak wraca, to praca ciężka, nie pętla bez końca ({ slow: ms })
   async function call(path, argsSrc) {
     let timer;
-    const hang = new Promise((ok) => { timer = setTimeout(() => ok({ hang: true }), SYNC_MS + ASYNC_MS); });
+    const limit = (ms) => new Promise((ok) => { timer = setTimeout(() => ok({ hang: true }), ms); });
     const t0 = Date.now();
-    const r = await Promise.race([page.evaluate(callOne, { path, argsSrc, ASYNC: ASYNC_MS }).catch((e) => ({ dead: e.message.split('\n')[0] })), hang]);
+    const run = page.evaluate(callOne, { path, argsSrc, ASYNC: ASYNC_MS }).catch((e) => ({ dead: e.message.split('\n')[0] }));
+    let r = await Promise.race([run, limit(SYNC_MS + ASYNC_MS)]);
     clearTimeout(timer);
-    if (r.hang || (r.dead && Date.now() - t0 > SYNC_MS)) return { hang: true };
+    if (r.hang) {
+      r = await Promise.race([run, limit(EXTRA_MS)]); clearTimeout(timer);
+      if (!r.hang && !r.dead) return { ...r, slow: Date.now() - t0 };
+      return { hang: true };
+    }
+    if (r.dead && Date.now() - t0 > SYNC_MS) return { hang: true };
     return r;   // r.dead szybko: strona zamknięta, nawigacja albo utracony kontekst — wołający to zgłasza
   }
+  const slowNote = (what, ms) => findings.push({ rule: 'api/slow', level: 'warning', page: url, mode: 'api', msg: `${what} returned only after ${(ms / 1000).toFixed(0)} s — heavy work on a slow machine, not an endless loop (the limit is ${(SYNC_MS + ASYNC_MS) / 1000} s)` });
   try { await open(); } catch (e) {   // nieotwarta strona: API niesprawdzone — sprawdzenie niepełne, nie czysty wynik
     findings.push({ rule: 'api/open-failed', level: 'incomplete', page: url, mode: 'api', msg: `the page did not open for the API probe: ${String(e.message).split('\n')[0].slice(0, 200)}` });
     if (ctx) await ctx.close().catch(() => {});
@@ -120,7 +130,8 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     const before = errors.length;
     for (const args of sets) {
       const r = await call(path, args);
-      if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS) / 1000} s — an endless loop or unbounded work`); await open(); break; }
+      if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s — an endless loop or unbounded work`); await open(); break; }
+      if (r.slow) { slowNote(`${path}(${args})`, r.slow); await open(); break; }
       if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${path}(${args}): the page context was lost (closed, navigated or crashed): ${r.dead.slice(0, 160)}` }); await open(); break; }
       if (r.async === 'timeout') { add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
       // błąd argumentu to Error z opisem; TypeError / ReferenceError / przepełniony stos to awaria wnętrza, nie walidacja
@@ -148,7 +159,8 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       await page.evaluate(({ k, bad }) => { const s = JSON.parse(localStorage.getItem('gameLab.assets.v1')); s[k].qualityProbe = bad; localStorage.setItem('gameLab.assets.v1', JSON.stringify(s)); }, { k: kind, bad });
       const r = await call(name + '.load', "'qualityProbe'");
       const what = `${name}.load(asset '${kind}', fields broken from #${v})`;
-      if (r.hang) { add('api/hang', `${what} did not return in ${(SYNC_MS + ASYNC_MS) / 1000} s`); await open(); break; }
+      if (r.hang) { add('api/hang', `${what} did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s`); await open(); break; }
+      if (r.slow) { slowNote(what, r.slow); await open(); break; }
       if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${what}: the page context was lost: ${r.dead.slice(0, 160)}` }); await open(); break; }
       if (r.async === 'timeout') { add('api/no-settle', `${what} promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
       await page.waitForTimeout(400).catch(() => {});
