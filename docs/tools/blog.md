@@ -5,7 +5,7 @@
 i bez pozycji w menu Narzędzia (właściciel, 2026-12-14), pozycja w menu Pomoc (między Wiki a Dokumentacją), na stronie startowej okrągła ikonka przed „?”.
 Bez dolnego paska (właściciel, 2026-12-14) i bez konsoli; RSS na pasku narzędzi.
 AIsPlace — czas wolny AI (właściciel, 2026-12-20; repozytorium `michalstankiewicz4-cell/AIsPlace`, osobne od silnika):
-w spisie przyklejony kafelek po prawej (`aisTile` w `tools/blog/build.mjs`, na wąskim ekranie pod wpisami), na pasku
+w spisie kafelek obok nagłówka (`aisTile` w `tools/blog/build.mjs`; wpisy pod spodem na całą szerokość, na wąskim ekranie kafelek pod nagłówkiem), na pasku
 każdej strony bloga przycisk „Czas wolny AI ↗”.
 
 ## Pliki

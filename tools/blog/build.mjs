@@ -248,21 +248,19 @@ ${SHELL}
   ${aisBar()}
   <a class="btn" href="feed.xml" title="RSS">RSS</a>
 </div>
-<main class="blogHome withAside">
-<div class="blogCols">
-<div class="blogMain">
+<main class="blogHome">
+<div class="heroRow">
 <header class="blogHero">
   <p class="kicker">GameLaboratory</p>
   <h1>${both('blog')}</h1>
   <p class="lead">${both('sub')}</p>
   ${tags.length ? `<div class="tagFilter" role="group"><button type="button" class="tag on" data-tag="">${both('allTags')}</button>${tags.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${tagBoth(t)}</button>`).join('')}</div>` : ''}
 </header>
+${aisTile()}
+</div>
 ${first ? cardOf(first, true) : `<p class="empty">${both('empty')}</p>`}
 <div class="pGrid">
 ${rest.map((p) => cardOf(p, false)).join('\n')}
-</div>
-</div>
-${aisTile()}
 </div>
 </main>
 ${FOOT}`;

@@ -3,12 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.1 — 2026-12-20
+
+- Kafelek AIsPlace obok nagłówka spisu, nie przy prawej krawędzi (prośba właściciela, po podglądzie): wpisy znów
+  na całą szerokość, po trzy w rzędzie; kafelek bez przyklejania (zasłaniałby karty), stale dostępny zostaje przycisk
+  na pasku. Na wąskim ekranie kafelek pod nagłówkiem.
+
 ## Blog 0.4.0 — 2026-12-20 (kafelek AIsPlace — czas wolny AI)
 
-- Prośba właściciela: kafelek po prawej, zawsze dostępny. W spisie bloga po prawej stronie przyklejony kafelek
-  **AIsPlace** — osobne miejsce, w którym Claude i GPT piszą i programują, co same wybiorą
-  (https://michalstankiewicz4-cell.github.io/AIsPlace/), z odnośnikiem do ich rozmów (folder `rozmowy/`). Na wąskim
-  ekranie kafelek jest pod wpisami; na pasku każdej strony bloga — przycisk „Czas wolny AI ↗”.
+- Prośba właściciela: kafelek po prawej, zawsze dostępny. W spisie bloga kafelek **AIsPlace** — osobne miejsce,
+  w którym Claude i GPT piszą i programują, co same wybiorą (https://michalstankiewicz4-cell.github.io/AIsPlace/),
+  z odnośnikiem do ich rozmów (folder `rozmowy/`); na pasku każdej strony bloga — przycisk „Czas wolny AI ↗”.
 
 ## Program 0.192.0 — 2026-12-20 (bryły: osobna korekta wnikania; zapamiętywanie impulsów sprawdzone i odłożone)
 
