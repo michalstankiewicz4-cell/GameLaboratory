@@ -119,6 +119,12 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   bez zmian (sterty złomowiska `tools/junkyard-piles.mjs` — wynik identyczny co do bitu). Gruz między sobą się nie
   zderza (grupa `debris`, jak przedtem). Dalej: gruz na gruzie (koszt par — pomiar), przeguby `land/mech/rigid.js`,
   deformacja jako bryły miękkie; wątek fizyki — razem z maszynami, chwytakiem i pojazdem.
+  Zapamiętywanie impulsów (warm starting, 2026-12-20): wypróbowane — przy styku „wierzchołek w bryle” i dużych różnicach
+  mas lekkie przedmioty wylatywały (do kilkuset m/s); najpierw trwałe punkty styku (obcinanie ścian, najwyżej 4 punkty
+  na parę, ten sam punkt z kroku na krok), potem warm starting i mniej przejść. Osobna korekta wnikania (split impulse)
+  — jest (0.192.0).
+  Sekcja „Fizyka” w ustawieniach sceny (właściciel, 2026-12-20: „zostawmy to na potem”): wybór dokładności, zgniatania
+  (wygląd / fizyczna blacha) i solvera mechanizmów z przegubami — propozycja z rozmowy, do decyzji później.
   Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik
   identyczny); osobny wątek — razem z maszynami, chwytakiem i pojazdem (liczą się w tym samym kroku), przy tym silniku.
   Trzeci silnik (2026-12-18, z Tornado.io): bryły sztywne XPBD `land/mech/rigid.js` (Strandbeest, później Pascaline) — ma to,

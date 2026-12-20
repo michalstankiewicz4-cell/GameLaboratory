@@ -232,7 +232,9 @@ obrót, prędkość i prędkość kątowa.
   krawędzi), punkty kontaktu — wierzchołki jednej bryły w drugiej; prostopadłościany w skali obiektu (edytor sceny)
   rosną z nią (`obbFrom` bierze skalę z macierzy);
 - **rozwiązywanie**: impulsy sekwencyjne (8 przejść) z odbiciem 0,1, tarciem Coulomba (guma μ 0,9, reszta 0,55 — jak
-  w grze, para: średnia geometryczna) i korektą położenia (Baumgarte 0,2, luz 2 mm); tłumienie jak w grze (0,05 / 0,15);
+  w grze, para: średnia geometryczna) i osobną korektą położenia (0.192.0, *split impulse*: bryły nałożone na siebie
+  rozsuwa prędkość pozorna liczona tylko na ten krok — 4 przejścia, Baumgarte 0,2, luz 2 mm — więc nakładanie nie
+  wyrzuca ich w powietrze i nie daje odrzutu pojazdom); tłumienie jak w grze (0,05 / 0,15);
   krok 1/240 s; bryła w spoczynku przez 0,5 s zasypia (stos stoi), budzi ją to, co się rusza;
 - **zgniatanie**: `setScale` — półwymiary maleją wzdłuż osi przedmiotu (masa bez zmian, jak w grze; zgnieciony walec
   jest eliptyczny);

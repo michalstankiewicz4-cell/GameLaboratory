@@ -10,7 +10,8 @@
 //     (SAT — oś najmniejszego wnikania spośród normalnych ścian i iloczynów krawędzi, punkty kontaktu: wierzchołki
 //     jednej bryły w drugiej);
 //   - rozwiązywanie: impulsy sekwencyjne (8 przejść) z odbiciem 0,1, tarciem Coulomba (guma μ 0,9, reszta 0,55 — jak
-//     w grze) i korektą położenia (Baumgarte 0,2, luz 2 mm); krok 1/240 s; bryły w spoczynku zasypiają;
+//     w grze) i osobną korektą położenia (split impulse: wypychanie z wnikania prędkością pozorną na jeden krok — 4 przejścia,
+//     Baumgarte 0,2, luz 2 mm; nakładanie nie zamienia się w prędkość); krok 1/240 s; bryły w spoczynku zasypiają;
 //   - bryła wypukła z narożników (W.addHull — odłamki budynków DestructKit, js/behaviors/land/destruct/world.js; wyrwane
 //     drzewa): otoczka, ściany i krawędzie do SAT, tensor bezwładności jednorodnej bryły (js/behaviors/land/convex.js);
 //     własne tarcie i odbicie, pole przekroju do wiatru, grupa (dwie bryły tej samej grupy się nie zderzają — gruz
@@ -42,7 +43,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 export const ENVIRONMENTS = ['land'];
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 import { convexFromPoints } from './convex.js';
-const STEP = 1 / 240, ITER = 8, SLOP = 0.002, BETA = 0.2, REST = 0.1;
+const STEP = 1 / 240, ITER = 8, PITER = 4, SLOP = 0.002, BETA = 0.2, REST = 0.1;
 const WV = [0, 0, 0];   // wiatr w punkcie (bez alokacji)
 const V = () => new THREE.Vector3();
 
@@ -445,7 +446,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (B.held) collideHulls(B.hull, A, B, B.v); else collideHulls(A.hull, B, A, null);
     }
     // impulsy
-    for (const c of contacts) { prepare(c); c.k = kEff(c, c.n); const vn = relVel(c).dot(c.n); c.bias = BETA / hOf(c.b, h) * Math.max(0, c.depth - SLOP) - (vn < -0.5 ? c.rest * vn : 0);
+    for (const c of contacts) { prepare(c); c.k = kEff(c, c.n); const vn = relVel(c).dot(c.n); c.bias = vn < -0.5 ? -c.rest * vn : 0; c.pbias = BETA / hOf(c.b, h) * Math.max(0, c.depth - SLOP); c.jp = 0;
       if (!c.a && !c.obb && c.b.onLand && -vn > (c.b.landSpeed ?? 2) && !(c.b._land >= -vn)) { if (!(c.b._land > 0)) landed.push(c.b); c.b._land = -vn; }   // uderzenie o grunt
       t1.copy(Math.abs(c.n.y) < 0.9 ? up : tmp.set(1, 0, 0)).cross(c.n).normalize(); c.t1.copy(t1); c.t2.copy(t2.crossVectors(c.n, c.t1));
       c.k1 = kEff(c, c.t1); c.k2 = kEff(c, c.t2); }
@@ -456,14 +457,27 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       applyImpulse(c, tmp2.copy(c.n).multiplyScalar(dj));
       friction(c, c.t1, c.k1, 0); friction(c, c.t2, c.k2, 1);   // tarcie (dwie styczne), najwyżej μ·jn
     }
+    // wypychanie z wnikania osobno (split impulse): prędkość pozorna vp, wp tylko na ten krok — przesuwa bryły z nakładania,
+    // ale nie zostaje w ich prędkości (nakładanie nie wyrzuca brył w powietrze i nie wraca w impulsach następnego kroku)
+    for (let it = 0; it < PITER; it++) for (const c of contacts) {
+      if (!(c.k > 0) || !(c.pbias > 0 || c.jp > 0)) continue;
+      vb.copy(c.b.vp).add(tmp.crossVectors(c.b.wp, c.rbv)); if (c.a) vb.sub(va.copy(c.a.vp).add(tmp.crossVectors(c.a.wp, c.rav)));
+      const vn = vb.dot(c.n);
+      let dj = (c.pbias - vn) / c.k; const j0 = c.jp; c.jp = Math.max(0, j0 + dj); dj = c.jp - j0;
+      if (dj === 0) continue;
+      Jc.copy(c.n).multiplyScalar(dj);
+      if (c.db) { c.b.vp.addScaledVector(Jc, 1 / c.b.mass); c.b.wp.add(invIw(c.b, tmp.crossVectors(c.rbv, Jc), tmp2)); }
+      if (c.da) { c.a.vp.addScaledVector(Jc, -1 / c.a.mass); c.a.wp.sub(invIw(c.a, tmp.crossVectors(c.rav, Jc), tmp2)); }
+    }
     // ruch i usypianie (bryła w spoczynku przez 0,5 s)
     const dampW = Math.exp(-0.15 * h), dampV = Math.exp(-0.05 * h);
     for (const it of act) {
       if (!dyn(it)) continue;
       const hb = hOf(it, h), c = hb !== h;
-      it.p.addScaledVector(it.v, hb);
-      const wl = it.w.length();
-      if (wl > 1e-9) it.q.premultiply(qT.setFromAxisAngle(tmp.copy(it.w).multiplyScalar(1 / wl), wl * hb)).normalize();
+      it.p.addScaledVector(it.v, hb).addScaledVector(it.vp, hb);
+      tmp2.copy(it.w).add(it.wp); const wl = tmp2.length();
+      if (wl > 1e-9) it.q.premultiply(qT.setFromAxisAngle(tmp.copy(tmp2).multiplyScalar(1 / wl), wl * hb)).normalize();
+      it.vp.set(0, 0, 0); it.wp.set(0, 0, 0);
       it.w.multiplyScalar(c ? Math.exp(-0.15 * hb) : dampW); it.v.multiplyScalar(c ? Math.exp(-0.05 * hb) : dampV);   // tłumienie jak w grze (Rapier: 0,15 / 0,05)
       if (it.v.lengthSq() < 0.0025 && it.w.lengthSq() < 0.01) { it.sleep += hb; if (it.sleep > 0.5) { it.sleep2 = true; it.v.set(0, 0, 0); it.w.set(0, 0, 0); } } else it.sleep = 0;
     }
@@ -484,7 +498,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       // walec: 16 ścian bocznych dla dużych (opona, beczka), 8 dla małych (puszka, garnek)
       const sh = shape && shape.type === 'cyl' ? { type: 'cyl', hollow: shape.hollow || 0, n: shape.n || (Math.max(half[0], half[2]) > 0.15 ? 16 : 8) } : { type: 'box' };
       const it = { mesh, mass, half: half.slice(), half0: half.slice(), shape: sh, scale: [1, 1, 1], name: name || kind, kind: kind || name, variant, rubber: !!rubber, anchor, meshScale, onRemove,
-        p: new THREE.Vector3(...at), q: q ? q.clone() : (mesh ? mesh.quaternion.clone() : new THREE.Quaternion()), v: V(), w: V(), box: newObb(),
+        p: new THREE.Vector3(...at), q: q ? q.clone() : (mesh ? mesh.quaternion.clone() : new THREE.Quaternion()), v: V(), w: V(), vp: V(), wp: V(), box: newObb(),
         held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20 };
       if (at[1] == null || at.length < 3) it.p.y = gh(it.p.x, it.p.z) + half[1];
       inertia(it); box(it); list.push(it); return it;
@@ -495,7 +509,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (!(Number.isFinite(A) && A >= 0)) throw new Error('addHull: A — area ≥ 0');
       const vec = (x, what) => { const a = x && x.isVector3 ? x.toArray() : x; if (!(Array.isArray(a) && a.length === 3 && a.every(Number.isFinite))) throw new Error(`addHull: ${what} — [x, y, z]`); return new THREE.Vector3(...a); };
       const it = Object.assign(Object.create(proto || Object.prototype), { mesh: null, mass, pts0: Float64Array.from(pts || []), half: [0, 0, 0], half0: null, shape: { type: 'hull' }, scale: [1, 1, 1], name: name || kind, kind, variant: 0, rubber: false, anchor: null, meshScale: 1, onRemove,
-        p: vec(p, 'p'), q: q ? q.clone() : new THREE.Quaternion(), v: v ? vec(v, 'v') : V(), w: w ? vec(w, 'w') : V(), box: newObb(),
+        p: vec(p, 'p'), q: q ? q.clone() : new THREE.Quaternion(), v: v ? vec(v, 'v') : V(), w: w ? vec(w, 'w') : V(), vp: V(), wp: V(), box: newObb(),
         held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, A, rest, mu, group, tumble: !!tumble, onLand, landSpeed, _land: 0,
         // pola liczone później (w kolejności, w jakiej powstałyby w kroku) — jeden kształt obiektu od początku
         r: null, invIM: null, invI: null, shapeL: null, hull: null, removed: false, _i: 0, _lo: 0, _hi: 0, _iw: null, _iwAt: -1, _bp: null, _bq: null,

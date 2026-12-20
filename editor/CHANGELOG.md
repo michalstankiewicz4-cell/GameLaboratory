@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.86.1 — 2026-12-20
+
+### Poprawione
+- Sterty sceny „Złomowisko” ułożone od nowa w świecie brył z osobną korektą wnikania (nic nie odlatuje przy układaniu).
+  Szczegóły: główny `CHANGELOG.md`, program 0.192.0.
+
 ## 0.86.0 — 2026-12-20
 
 ### Nowe

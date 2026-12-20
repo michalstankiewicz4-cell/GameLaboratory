@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.192.0 — 2026-12-20 (bryły: osobna korekta wnikania; zapamiętywanie impulsów sprawdzone i odłożone)
+
+Prośba właściciela: punkt 2 z propozycji (szybsze kontakty — zapamiętywanie impulsów między krokami), „zrób to, co
+jest po prostu lepszym rozwiązaniem dla nas”.
+
+- **Świat brył (`land/items.js`) — osobna korekta wnikania (*split impulse*):** bryły nałożone na siebie (np. przedmiot
+  zrzucony na inny, odłamek w ścianie) rozsuwa prędkość pozorna liczona tylko na jeden krok (4 przejścia), a nie
+  prawdziwa prędkość. Dotąd wypychanie (Baumgarte) zostawało w ruchu bryły — energia z niczego. Sterta mieszana
+  złomowiska: największa prędkość przy zrzucaniu 10 m/s zamiast 20, nic nie odlatuje (dawniej beczka lądowała 55 m od
+  sterty), wszystko się uspokaja; czas układania i krok gruzu — podobne jak dotąd. Odrzut pojazdów i maszyn tylko
+  z prawdziwych impulsów. Sterty sceny „Złomowisko” ułożone od nowa (`tools/junkyard-piles.mjs`, edytor 0.86.1).
+- **Zapamiętywanie impulsów (warm starting) — wypróbowane i nie wdrożone:** przy naszych punktach styku (wierzchołki
+  w bryle, wielokąty o 16 ścianach) i dużych różnicach mas (puszka 13,5 g pod oponą traktora) nagromadzone impulsy
+  wyrzucały lekkie przedmioty z prędkością do kilkuset m/s, także z 8 przejściami i mniejszym udziałem impulsu. Wymaga
+  trwałych punktów styku (zestaw styku z obcinania ścian) — zapisane w `TODO.md`.
+- Laboratoria przedmiotów 1.2.17, pojazdów lądowych 1.29.2, budowli 1.8.3, mechaniki 1.5.3, miasta 1.4.1 — ten sam świat brył.
+
 ## Program 0.191.0 — 2026-12-20 (wspólny silnik brył na lądzie, etap 1: przedmioty i odłamki)
 
 Prośba właściciela: wspólny silnik brył sztywnych (`TODO.md`); wybory: „Może na początek A a potem ulepszymy”
