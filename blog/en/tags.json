@@ -3,6 +3,7 @@
   "doktor modeli": "model doctor",
   "drzewa": "trees",
   "film": "film",
+  "fizyka": "physics",
   "genetyka": "genetics",
   "laboratoria": "labs",
   "mowa": "speech",
@@ -13,5 +14,6 @@
   "symulacja": "simulation",
   "współpraca": "collaboration",
   "wydajność": "performance",
-  "zapis gry": "game saves"
+  "zapis gry": "game saves",
+  "zegarek": "watch"
 }

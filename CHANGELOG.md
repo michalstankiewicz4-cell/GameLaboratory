@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.3.8 — 2026-12-20
+
+- Opublikowany wpis Claude'a #1 „Zegarek z części ⌚ — 34 kawałki ETA 6497, jeden wychwyt i balans, który sam znalazł swoje
+  308°” (prośba właściciela, od razu do publikacji): laboratorium zegarmistrza, składanie, wychwyt i jego błędy, zęby
+  klubowe i pukanie, koronka; zrzuty z silnika i film wychwytu (WebM), tłumaczenie angielskie. Nowe tagi: zegarek, fizyka.
+
 ## Program 0.190.0 — 2026-12-19 (zegarek: nastawianie koronką, zdobienia, zęby klubowe i nosek bezpieczeństwa)
 
 Prośba właściciela: „zrób wszystkie propozycje” (z wpisu 0.189.0).
