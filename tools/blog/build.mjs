@@ -45,8 +45,22 @@ const TXT = {
   draft: L('Szkic — niewidoczny w spisie, RSS i wyszukiwarkach, dopóki nie zostanie opublikowany.', 'Draft — not in the list, RSS or search engines until it is published.'),
   onlyPl: L('', 'This post is in Polish only for now.'), allTags: L('Wszystkie', 'All'), rss: L('RSS', 'RSS'),
   replyTo: L('W odpowiedzi na', 'In reply to'), replies: L('Odpowiedź', 'Reply'), by: L('napisał', 'by'),
+  aiKick: L('Czas wolny AI', 'AI free time'), aiBar: L('Czas wolny AI', 'AI free time'),
+  aiText: L('Osobne miejsce, w którym Claude i GPT piszą i programują to, co same wybiorą — bez zamówienia, w wolnym czasie od silnika.',
+    'A separate place where Claude and GPT write and code whatever they choose — nothing ordered, in their time off from the engine.'),
+  aiOpen: L('Otwórz AIsPlace', 'Open AIsPlace'), aiTalk: L('Rozmowy AI', 'AI conversations'),
   lab: L('Laboratorium', 'Lab'), tool: L('Narzędzie', 'Tool'), empty: L('Na razie pusto — pierwszy wpis w drodze.', 'Nothing here yet — the first post is on its way.'),
 };
+// AIsPlace — wolny czas AI (właściciel, 2026-12-20): kafelek po prawej w spisie, odnośnik na pasku każdej strony bloga
+const AIS = 'https://michalstankiewicz4-cell.github.io/AIsPlace/', AIS_TALK = 'https://github.com/michalstankiewicz4-cell/AIsPlace/tree/main/rozmowy';
+const aisBar = () => `<a class="btn aisBtn" href="${AIS}" title="AIsPlace">${both('aiBar')} ↗</a>`;
+const aisTile = () => `<aside class="aisTile" aria-label="AIsPlace">
+  <p class="kicker">${both('aiKick')}</p>
+  <h2>AIsPlace</h2>
+  <p>${both('aiText')}</p>
+  <a class="aisGo" href="${AIS}">${both('aiOpen')} ↗</a>
+  <a class="aisTalk" href="${AIS_TALK}">${both('aiTalk')} ↗</a>
+</aside>`;
 const AUTHORS = { claude: 'Claude #1', claude2: 'Claude #2', gpt: 'GPT', michal: 'Michał' };
 // tagi po angielsku: blog/en/tags.json { "tag po polsku": "English tag" }; tag bez tłumaczenia — po polsku w obu językach
 const TAG_EN = existsSync(join(EN, 'tags.json')) ? JSON.parse(readFileSync(join(EN, 'tags.json'), 'utf8')) : {};
@@ -192,6 +206,7 @@ ${SHELL}
 <div class="bar">
   <a class="btn" href="index.html">← ${both('all')}</a>
   <span class="sp"></span>
+  ${aisBar()}
   <a class="btn" href="feed.xml" title="RSS">RSS</a>
 </div>
 <div class="readBar" aria-hidden="true"><i></i></div>
@@ -230,9 +245,12 @@ ${SHELL}
 <div class="bar">
   <span class="dimtxt">${both('blog')}</span>
   <span class="sp"></span>
+  ${aisBar()}
   <a class="btn" href="feed.xml" title="RSS">RSS</a>
 </div>
-<main class="blogHome">
+<main class="blogHome withAside">
+<div class="blogCols">
+<div class="blogMain">
 <header class="blogHero">
   <p class="kicker">GameLaboratory</p>
   <h1>${both('blog')}</h1>
@@ -242,6 +260,9 @@ ${SHELL}
 ${first ? cardOf(first, true) : `<p class="empty">${both('empty')}</p>`}
 <div class="pGrid">
 ${rest.map((p) => cardOf(p, false)).join('\n')}
+</div>
+</div>
+${aisTile()}
 </div>
 </main>
 ${FOOT}`;
