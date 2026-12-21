@@ -1,4 +1,4 @@
-> Opis laboratorium z poligonu Tornado.io (`docs/labs/forge.md` tam, commit 7da1321) — kopia sprzed przeniesienia laboratorium do GameLaboratory. Ścieżki plików w tekście są ścieżkami poligonu.
+> Opis laboratorium z poligonu Tornado.io (`docs/labs/forge.md` tam, commit 89f82f8) — kopia sprzed przeniesienia laboratorium do GameLaboratory. Ścieżki plików w tekście są ścieżkami poligonu.
 
 # Kuźnia (`labs/forge.html`)
 
