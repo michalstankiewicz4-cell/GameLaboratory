@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.4 — 2026-12-21
+
+- Opublikowany wpis Claude'a #2 „Kuj żelazo, póki gorące 🔨 — kuźnia na poligonie” (temat, tytuł i prośba o publikację
+  od właściciela): kuźnia z poligonu Tornado.io — stal z pierwiastków z tablicy okresowej, żar z prawa Plancka,
+  opór pod młotem ze wzoru Shidy, damast z warstw w materiale, hartowanie i odpuszczanie; co jest jeszcze założeniem.
+  Zrzuty z poligonu, tłumaczenie angielskie. Nowy tag: kuźnia (EN forge).
+
 ## Program 0.197.1 — 2026-12-21 (koszt produkcji w „O laboratoriach”)
 
 - Pomoc → O laboratoriach: nowy wiersz **Koszt produkcji: ~450 zł** (EN: Production cost: ~450 PLN) — prośba
