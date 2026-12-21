@@ -5,7 +5,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage, LIGHTS } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
-import { KINDS, FIELDS, PRESETS, normalize, makeMaterial, canvases } from '../../render/materials/matkit.js';
+import { KINDS, FIELDS, CHOICE_FIELDS, PRESETS, normalize, makeMaterial, canvases } from '../../render/materials/matkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { createOrbit } from '../shared/orbit.js';
 import { pick } from '../shared/saved.js';
@@ -125,6 +125,13 @@ function show() {
   for (const f of NUM) { $(f).value = def[f]; $(f + 'V').textContent = f === 'tile' ? def.tile.toFixed(1) + ' m' : (+def[f]).toFixed(2); }
   const box = $('kindFields'); box.replaceChildren();
   for (const f of KINDS[def.kind].fields) {
+    if (Object.hasOwn(CHOICE_FIELDS, f)) {   // pole z listą (np. styl kory)
+      const [label, list] = CHOICE_FIELDS[f], row = document.createElement('div'); row.className = 'row';
+      const l = document.createElement('span'); l.textContent = label;
+      const sel = document.createElement('select'); for (const v of list) sel.append(new Option(v, v)); sel.value = def[f];
+      sel.onchange = () => { def[f] = sel.value; soon(); };
+      row.append(l, sel); box.append(row); continue;
+    }
     const [label, lo, hi, step] = FIELDS[f], row = document.createElement('div'); row.className = 'row';
     const l = document.createElement('span'); l.textContent = label;
     const inp = document.createElement('input'); Object.assign(inp, { type: 'range', min: lo, max: hi, step, value: def[f] });

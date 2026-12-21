@@ -17,6 +17,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { textureRes, anisotropy } from '../quality.js';
 import { translucent } from '../translucency.js';
+import { BARK_STYLES, barkStyle } from './bark.js';   // kora drzew (wspólna z PlantKit i GrowKit)
 
 export const KINDS = {
   metal: { label: 'Metal (smooth or brushed)', fields: ['brushed'] },
@@ -31,7 +32,8 @@ export const KINDS = {
   plaster: { label: 'Plaster (trowel marks)', fields: ['trowel'] },
   ice: { label: 'Ice (cracks, bubbles)', fields: ['cracks'] },
   tiles: { label: 'Ceramic tiles (glaze, grout)', fields: ['tiles', 'grout', 'wave'] },   // równo ułożone, powierzchnia szkliwa lekko falista
-  grass: { label: 'Grass (blades, dry patches)', fields: ['blades'] },   // grunt sceny bazowej: plamy suchej i bujnej trawy, źdźbła
+  grass: { label: 'Grass (blades, dry patches)', fields: ['blades'] },
+  bark: { label: 'Tree bark (the plant kits\' bark)', fields: ['style'] },   // kora z js/render/materials/bark.js — ta sama co na drzewach   // grunt sceny bazowej: plamy suchej i bujnej trawy, źdźbła
 };
 export const FIELDS = {   // pola rodzajów: [opis, min, max, krok, domyślnie]
   brushed: ['Brushed (streaks)', 0, 1, 0.05, 0], panels: ['Panels per tile', 1, 6, 1, 2], rivets: ['Rivets', 0, 1, 1, 1],
@@ -41,6 +43,8 @@ export const FIELDS = {   // pola rodzajów: [opis, min, max, krok, domyślnie]
   tiles: ['Tiles per tile', 1, 12, 1, 4], grout: ['Grout width', 0.005, 0.08, 0.005, 0.025], wave: ['Surface waviness', 0, 1, 0.05, 0.4],
   blades: ['Blades', 0, 1, 0.05, 0.7],
 };
+// pola z listą (nie liczba): [opis, wartości, domyślnie]
+export const CHOICE_FIELDS = { style: ['Bark', BARK_STYLES, 'oak.old'] };
 export const DEFAULTS = {
   kind: 'plate', color: '#7c8388', color2: '#3d4246', tile: 2, seed: 1,
   roughness: 0.55, metalness: 0.8, bump: 1, wear: 0.15, dirt: 0.2, rust: 0,
@@ -66,6 +70,9 @@ export const PRESETS = {
   plaster: { label: 'Plaster', kind: 'plaster', color: '#d9d3c7', color2: '#b8b0a2', tile: 2, roughness: 0.9, metalness: 0, trowel: 0.6, dirt: 0.2 },
   tiles: { label: 'Ceramic tiles (white, glazed)', kind: 'tiles', color: '#efefeb', color2: '#bdbab2', tile: 0.6, roughness: 0.05, metalness: 0, bump: 1, tiles: 4, grout: 0.025, wave: 0.45, wear: 0, dirt: 0.04, rust: 0 },
   ice: { label: 'Ice', kind: 'ice', color: '#bcd7e6', color2: '#7aa3bd', tile: 3, roughness: 0.12, metalness: 0, cracks: 0.5, dirt: 0 },
+  barkOak: { label: 'Bark (oak, old)', kind: 'bark', style: 'oak.old', color: '#6b5a48', color2: '#3a3128', tile: 0.5, roughness: 0.92, metalness: 0, bump: 1, wear: 0, dirt: 0, rust: 0 },
+  barkBirch: { label: 'Bark (birch)', kind: 'bark', style: 'birch.old', color: '#e8e6de', color2: '#2a2826', tile: 0.5, roughness: 0.85, metalness: 0, bump: 1, wear: 0, dirt: 0, rust: 0 },
+  barkCrape: { label: 'Bark (crape myrtle, peeling)', kind: 'bark', style: 'crape.old', color: '#c88a5c', color2: '#8f8b80', tile: 0.5, roughness: 0.8, metalness: 0, bump: 1, wear: 0, dirt: 0, rust: 0 },
   grass: { label: 'Grass', kind: 'grass', color: '#617040', color2: '#8f8a55', tile: 3, roughness: 0.95, metalness: 0, bump: 0.6, wear: 0, dirt: 0.15, rust: 0, blades: 0.7 },
 };
 
@@ -107,7 +114,7 @@ function makeCells(seed, N) {
 export function normalize(def = {}) {
   if (!def || typeof def !== 'object') def = {};
   const k = typeof def.kind === 'string' && Object.hasOwn(KINDS, def.kind) ? def.kind : DEFAULTS.kind, d = { ...DEFAULTS, ...def, kind: k };   // własny rodzaj (nie '__proto__')
-  for (const f of KINDS[k].fields) { const [, lo, hi, , dv] = FIELDS[f], v = d[f] ?? dv; d[f] = clamp(typeof v === 'number' || typeof v === 'string' ? +v : dv, lo, hi); }
+  for (const f of KINDS[k].fields) { if (Object.hasOwn(CHOICE_FIELDS, f)) { const [, list, dv] = CHOICE_FIELDS[f]; if (!list.includes(d[f])) d[f] = dv; continue; } const [, lo, hi, , dv] = FIELDS[f], v = d[f] ?? dv; d[f] = clamp(typeof v === 'number' || typeof v === 'string' ? +v : dv, lo, hi); }
   const nv = (v) => (typeof v === 'number' || typeof v === 'string' ? +v : NaN);   // obiekt nie woła swojego valueOf
   for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust']) d[f] = clamp(nv(d[f]) || 0);
   d.bump = clamp(nv(d.bump), 0, 3); d.tile = clamp(nv(d.tile) || 1, 0.05, 50); d.seed = Math.max(1, Math.round(nv(d.seed) || 1));
@@ -125,6 +132,7 @@ export function generate(def0, res = 512) {
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const cells = d.kind === 'rock' || d.kind === 'ice' ? makeCells(S + 77, d.kind === 'ice' ? 5 : 4) : null;
+  const bark = d.kind === 'bark' ? barkStyle(d.style) : null;   // warstwa kory: barwa i wysokość z generatora kory, w rozdzielczości materiału
   const waves = d.kind === 'tiles' ? makeFbm(S + 97, Math.max(2, d.tiles * 2), 2) : null;   // fale szkliwa: ok. 2 garby na płytkę
   for (let y = 0, i = 0; y < res; y++) for (let x = 0; x < res; x++, i++) {
     const u = x / res, v = y / res, n = fbm(u, v), f = fine(u, v);
@@ -206,6 +214,11 @@ export function generate(def0, res = 512) {
         const blade = clamp((Math.max(b1, b2, b3) - 0.6) * 5) * d.blades;
         const dry = clamp((n - 0.55) * 2.5);
         put(i, shade(mix(c1, c2, dry * 0.45 + (f - 0.5) * 0.2), 0.72 + blade * 0.5), 0.45 + blade * 0.3 + (n - 0.5) * 0.03, d.roughness * (1 - blade * 0.1), d.metalness);
+        break;
+      }
+      case 'bark': {
+        const bx = Math.min(bark.W - 1, Math.floor(u * bark.W)), by = Math.min(bark.H - 1, Math.floor(v * bark.H)), j = by * bark.W + bx;
+        put(i, [bark.rgba[j * 4] / 255, bark.rgba[j * 4 + 1] / 255, bark.rgba[j * 4 + 2] / 255], clamp(0.5 + bark.height[j] * 0.5), d.roughness * (0.92 + (n - 0.5) * 0.16), d.metalness);
         break;
       }
       case 'ice': {

@@ -9,7 +9,8 @@
 // impostors' baking (none) and the shadow pass (same sway), so shadows move with the trees.
 import * as THREE from '../../../vendor/three/three.module.js';
 
-import { lcg as rng } from '../../core/rng.js';   // generator z ziarnem (js/core/rng.js)
+import { lcg as rng } from '../../core/rng.js';
+import { plantBark } from '../../render/materials/bark.js';   // kora gatunków: MatKit   // generator z ziarnem (js/core/rng.js)
 import { translucent } from '../../render/translucency.js';
 export { rng };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -352,55 +353,13 @@ export function leafTexture(kind) {
 }
 
 // Bark: tileable 256 × 512, u around the stem, v up it.
-const BARK_DRAW = {
-  spruce: { base: [52, 30, 22], plates: true, contrast: 0.45 },
-  pine: { base: [70, 52, 40], furrows: true, contrast: 0.55 },
-  birch: { base: [222, 220, 210], lenticels: true, contrast: 0.12 },
-  oak: { base: [72, 66, 58], furrows: true, contrast: 0.7 },
-  palm: { base: [104, 84, 60], diamonds: true, contrast: 0.5 },
-  acacia: { base: [70, 58, 48], furrows: true, contrast: 0.45 },
-  juniper: { base: [92, 58, 40], shreds: true, contrast: 0.5 },
-  hazel: { base: [112, 92, 72], lenticels: true, contrast: 0.2 },
-  hawthorn: { base: [96, 88, 78], furrows: true, contrast: 0.45 },
-  blackthorn: { base: [44, 36, 34], plates: true, contrast: 0.4 },
-  mugo: { base: [78, 72, 66], plates: true, contrast: 0.5 },
-  creosote: { base: [112, 106, 96], furrows: true, contrast: 0.3 },
-  thornbush: { base: [118, 110, 98], shreds: true, contrast: 0.35 },
-  saguaro: { base: [70, 100, 58], ribs: 16, contrast: 0.35 },
-  opuntia: { base: [74, 108, 56], contrast: 0.2 },
-  larch: { base: [96, 56, 40], furrows: true, plates: true, contrast: 0.55 },
-  dwarfbirch: { base: [92, 50, 40], lenticels: true, contrast: 0.25 },
-  baobab: { base: [148, 132, 120], furrows: true, contrast: 0.22 },
-  coconut: { base: [128, 120, 106], rings: true, contrast: 0.3 },
-  banana: { base: [104, 112, 58], streaks: true, contrast: 0.35 },
-  treefern: { base: [62, 44, 32], shreds: true, diamonds: true, contrast: 0.5 },
-  kapok: { base: [112, 110, 100], furrows: true, contrast: 0.2 },
-};
 const _barkTex = {};
+// kora gatunku: z MatKit (js/render/materials/bark.js — cechy BARK_DRAW, ten sam wynik co dotąd)
 export function barkTexture(kind) {
   kind = kind || 'juniper';   // plants without woody stems (ferns, dwarf shrubs, grass): their few stems take juniper bark
   if (_barkTex[kind]) return _barkTex[kind];
-  const W = 256, H = 512, [c, g] = cnv(W, H), d = g.createImageData(W, H), r = rng(kind.length * 131 + 7), B = BARK_DRAW[kind];
-  const N = 64, n1 = Array.from({ length: N * N }, () => r());
-  const vn = (x, y, s) => { x = x / s; y = y / s; const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, a = (i, j) => n1[(((j % N) + N) % N) * N + (((i % N) + N) % N)];
-    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (a(xi, yi) * (1 - sx) + a(xi + 1, yi) * sx) * (1 - sy) + (a(xi, yi + 1) * (1 - sx) + a(xi + 1, yi + 1) * sx) * sy; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let v = 0.5 + (vn(x, y, 16) - 0.5) * 0.5 + (vn(x, y, 5) - 0.5) * 0.3;
-    if (B.furrows) { const f = Math.abs(Math.sin((x + vn(x, y, 40) * 60) / W * Math.PI * 7)); v *= 0.45 + 0.75 * Math.pow(f, 0.6); }
-    if (B.plates) { const f = vn(x * 1.4, y * 0.8, 9); v *= 0.6 + 0.6 * f; }
-    if (B.shreds) { const f = Math.abs(Math.sin((x + vn(x, y, 60) * 40) / W * Math.PI * 14)); v *= 0.6 + 0.5 * f; }
-    if (B.rings) { const f = (y % 26) / 26; v *= 0.72 + 0.35 * Math.min(1, Math.abs(f - 0.5) * 4); }   // coconut: leaf scars ringing the trunk
-    if (B.streaks) { const f = vn(x * 3, y * 0.15, 8); v *= 0.6 + 0.6 * f; if (vn(x, y, 30) > 0.68) v *= 0.55; }   // banana: lengthwise streaks, brown blotches
-    if (B.ribs) { const f = Math.cos(x / W * Math.PI * 2 * B.ribs); v *= 0.62 + 0.38 * (0.5 + 0.5 * f); if (f > 0.85 && (y % 22) < 3) v = 1.6; }   // ribs, the areoles on their crests
-    if (B.diamonds) { const u = ((x / W * 6 + y / H * 4) % 1 + 1) % 1, w = ((x / W * 6 - y / H * 4) % 1 + 1) % 1; v *= 0.45 + 0.9 * Math.min(1, Math.min(u, 1 - u, w, 1 - w) * 5); }
-    let [R, G, Bc] = B.base, k = 1 + (v - 0.5) * 2 * B.contrast;
-    if (B.lenticels && kind === 'birch') {                              // birch: black horizontal lenticels and dark patches
-      const l = vn(x * 0.25, y * 3, 6), p = vn(x, y, 50);
-      if (l > 0.72) k *= 0.25; if (p > 0.7) k *= 0.35 + (1 - p) * 1.5;
-    } else if (B.lenticels) { if (vn(x * 0.3, y * 2.5, 5) > 0.78) k *= 1.5; }   // hazel: pale lenticels on smooth bark
-    const i = (y * W + x) * 4; d.data[i] = Math.min(255, R * k); d.data[i + 1] = Math.min(255, G * k); d.data[i + 2] = Math.min(255, Bc * k); d.data[i + 3] = 255;
-  }
-  g.putImageData(d, 0, 0);
+  const b = plantBark(kind), [c, g] = cnv(b.W, b.H);
+  g.putImageData(new ImageData(b.rgba, b.W, b.H), 0, 0);
   return (_barkTex[kind] = tex(c, true));
 }
 

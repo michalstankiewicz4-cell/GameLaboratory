@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.196.0 — 2026-12-21 (kora drzew w MatKit)
+
+Właściciel: „czy korę drzew można zrobić jako powierzchnię, jak metal, i żeby drzewo z niej korzystało bez psucia”.
+
+- **Kora — jedno miejsce:** generatory kory GrowKit (dąb młody i stary, lagerstremia, brzoza z grubą korą u nasady)
+  i PlantKit (kora 22 gatunków z cech: bruzdy, płyty, łuski, pierścienie, smugi, żebra, romby, przetchlinki) przeniesione
+  do MatKit (`js/render/materials/bark.js`) bez zmian w liczeniu: wszystkie 36 tekstur kory identyczne co do piksela
+  (suma kontrolna przed i po), drzewa w laboratoriach wyglądają jak dotąd. Kity robią z warstw tylko tekstury
+  i mapę normalnych.
+- **MatKit:** rodzaj powierzchni „bark” (pole `style` — warstwa kory) i gotowe „Bark (oak, old)”, „Bark (birch)”,
+  „Bark (crape myrtle, peeling)”; w laboratorium materiałów 1.4.0 pole z listą stylów. Następny krok: jedna kora
+  z parametrami dla obu kitów (porównanie na zrzutach drzew w różnym wieku).
+
 ## Program 0.195.0 — 2026-12-21 (odłamki pękają ponownie)
 
 Punkt 3 z propozycji (właściciel: „1, 2 i 3”): ponowne pękanie odłamków przy mocnym uderzeniu.

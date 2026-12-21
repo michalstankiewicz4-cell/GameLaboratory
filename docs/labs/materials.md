@@ -17,7 +17,10 @@ przesuwania (okno Światło) — nierówności widać w świetle bocznym.
   (`pores`), `brick` (`bricks`), `paper` (`fibres`), `fabric` (`threads`), `plaster` (`trowel`), `tiles` (glazura: `tiles` — kafli w kafelku, `grout` — szerokość fugi, `wave` — falistość
   powierzchni kafli; kafle równo ułożone, zaokrąglone brzegi, gotowy „Ceramic tiles (white, glazed)”), `ice` (`cracks`),
   `grass` (trawa: `blades` — źdźbła, trzy warstwy cienkich kresek, plamy suchej trawy w barwie `color2`; gotowy „Grass” —
-  grunt sceny bazowej, który dokłada zmienność w położeniu świata).
+  grunt sceny bazowej, który dokłada zmienność w położeniu świata), `bark` (kora drzew: `style` — warstwa kory
+  z `js/render/materials/bark.js`, tej samej, z której biorą korę GrowKit — `oak.old`, `oak.young`, `crape.*`, `birch.*`
+  z grubą korą u nasady `birch.rough` — i PlantKit — `plant.<gatunek>`; gotowe „Bark (oak, old)”, „Bark (birch)”,
+  „Bark (crape myrtle, peeling)”; właściciel, 2026-12-21: kora jako powierzchnia, jak metal).
 - `color`, `color2` — barwa główna i druga (fugi, słoje, zaprawa, metal pod farbą…); `tile` — ile metrów ma jeden
   kafelek (powtórzenia na modelu); `roughness`, `metalness`, `bump` (siła nierówności).
 - **Starzenie:** `wear` — rysy, a na farbie odpryski do gołego metalu; `dirt` — brud w zagłębieniach i plamami;
