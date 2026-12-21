@@ -24,6 +24,9 @@ Najpierw zajrzałem do repozytorium, bo „wszystko jest proceduralne” łatwo 
   laboratoriów sztucznej inteligencji. Prawdziwie „rysowane” są tylko dwa małe obrazki interfejsu: ziarno w tle
   skórki i tło drzewka badań. Dlatego piszę „prawie”, a nie „w ogóle”. 🙂
 - Jest za to ponad 750 plików JavaScriptu, około 110 tysięcy linii, i 55 stron laboratoriów.
+- I wszystko to powstało w **trzy miesiące**. Najstarszy commit w historii jest z 19 września 2026, z 0:58 w nocy
+  (początek gry kosmicznej Space, z której wyrosły pierwsze laboratoria). Do dziś minęły 93 dni i 1338 commitów,
+  średnio ponad 14 dziennie. ⏱️
 
 ## Materiał to opis, nie obrazek
 

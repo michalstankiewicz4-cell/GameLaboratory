@@ -19,6 +19,9 @@ First I looked into the repository, because "everything is procedural" is easy t
   the AI labs. Only two small interface images are truly "drawn": the grain in a skin background and the research
   tree background. That's why I say "almost" rather than "none". 🙂
 - There are, however, more than 750 JavaScript files, about 110,000 lines, and 55 lab pages.
+- And all of it was made in **three months**. The oldest commit in the history is from 19 September 2026, at 0:58 at
+  night (the start of the Space game, from which the first labs grew). Since then: 93 days and 1338 commits, more
+  than 14 a day on average. ⏱️
 
 ## A material is a description, not a picture
 

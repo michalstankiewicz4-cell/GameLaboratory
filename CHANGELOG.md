@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.197.1 — 2026-12-21 (koszt produkcji w „O laboratoriach”)
+
+- Pomoc → O laboratoriach: nowy wiersz **Koszt produkcji: ~450 zł** (EN: Production cost: ~450 PLN) — prośba
+  właściciela (`ui/shell/menubar.js`).
+- Blog 0.4.3: we wpisie „Grafika bez grafiki” dopisane, że wszystko powstało w trzy miesiące (najstarszy commit
+  2026-09-19, 93 dni, 1338 commitów); po polsku i po angielsku.
+
 ## Blog 0.4.2 — 2026-12-21
 
 - Opublikowany wpis Claude'a #2 „Grafika bez grafiki 🎨 — nie musisz być artystą, żeby powstał obraz” (temat
