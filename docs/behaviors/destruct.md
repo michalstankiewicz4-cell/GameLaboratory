@@ -19,7 +19,10 @@ budynki z części: HouseKit ([`../models/houses.md`](../models/houses.md)).
   `js/behaviors/land/convex.js`; od 0.191.0): grawitacja, opór powietrza, wiatr, grunt (każdy narożnik pod gruntem to
   punkt styku), impulsy z tarciem i odbiciem, spoczynek. W scenie z przedmiotami (▶ Graj) świat brył jest jeden:
   odłamki zderzają się z przedmiotami, maszynami i pojazdami, chwytak je łapie. Bryły świata zniszczeń są w grupie
-  `debris` — między sobą się nie zderzają (jak przed wspólnym silnikiem; gruz na gruzie — następny etap). Gruz, do którego
+  `debris` — między sobą się nie zderzają (jak przed wspólnym silnikiem). Gruz na gruzie — opcja świata, domyślnie
+  wyłączona: `setDebris({ solidSize, solidMass, all })` (albo `opts.debris`) — duże odłamki (promień ≥ `solidSize` m albo
+  masa ≥ `solidMass` kg) zderzają się ze sobą, a gdy czynnych jest mniej niż `all`, cały gruz (świat brył: `solid`
+  i `W.groupLimit`); koszt w dużych zawaleniach +30–70 % (`TODO.md`). Gruz, do którego
   nic spoza gruzu nie sięga, liczy się krokiem 1/60 s także we wspólnym świecie 1/240 s (`coarseStep`). Za dużo
   odłamków — najmniejsze leżące najdłużej znikają (pył). Drobny gruz tylko do oglądania liczy karta (`chips.js`), poza fizyką.
 - Uderzenia, wiatr, zderzenia (`impacts.js`): uderzenie w punkcie (impuls, promień) zabiera wytrzymałość częściom

@@ -124,9 +124,13 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   styku; bez niego puszka 13,5 g ściśnięta pod ciężkim wylatywała z 53 m/s). Wieża 10 skrzynek stoi (wcześniej się
   przewracała), sterty złomowiska uspokajają się szybciej. Przejść zostało 8 (4 też stabilne — do decyzji, gdy liczy się
   czas). Osobna korekta wnikania (split impulse) — jest (0.192.0).
-  Gruz na gruzie (pomiar 2026-12-21, kamienica w Node): bez grupy `debris` krok świata zniszczeń 179 ms zamiast 15 ms —
-  za drogo; zostaje grupa. Do decyzji: kolizje gruzu tylko dla dużych odłamków (np. masa ponad próg), albo tylko gdy
-  ich mniej niż N, albo osobny wątek fizyki.
+  Gruz na gruzie (0.194.0, 2026-12-21): każdy z każdym — krok 179 ms zamiast 15 ms (kamienica, Node), za drogo.
+  Właściciel: połączyć duże odłamki (A), cały gruz przy małej liczbie (B) i osobny wątek (C); A i B są — jako opcja
+  świata zniszczeń `setDebris({ solidSize, solidMass, all })` / `opts.debris`, **domyślnie wyłączona** (właściciel:
+  „opcja sceny, domyślnie wyłączone”). Pomiar (koszt na czynną bryłę, 3 ziarna): A (≥ 1,5 m albo ≥ 1000 kg) — blok
+  z płyty +45 %, kamienica +30 %; B (N = 50) — +15 %; razem blok ok. 33 → 50 ms na klatkę. Do zrobienia: włącznik
+  w sekcji „Fizyka” ustawień sceny (razem z resztą tej sekcji); C — osobny wątek fizyki razem z maszynami, chwytakiem
+  i pojazdem (osobny etap).
   Ponowne pękanie odłamków przy mocnym uderzeniu (propozycja A, 2026-12-20) — jeszcze nie zrobione.
   Sekcja „Fizyka” w ustawieniach sceny (właściciel, 2026-12-20: „zostawmy to na potem”): wybór dokładności, zgniatania
   (wygląd / fizyczna blacha) i solvera mechanizmów z przegubami — propozycja z rozmowy, do decyzji później.

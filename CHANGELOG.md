@@ -3,6 +3,22 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.194.0 — 2026-12-21 (gruz na gruzie — opcja świata zniszczeń, domyślnie wyłączona)
+
+Właściciel: połączyć A (duże odłamki), B (cały gruz, gdy go mało) i C (osobny wątek); po pomiarze — „opcja sceny,
+domyślnie wyłączone”.
+
+- **Świat brył (`land/items.js`):** bryła `solid` zderza się z innymi `solid` swojej grupy (trzecia lista w szukaniu par;
+  rzadszy krok tylko z dala od innych dużych), `W.groupLimit(grupa, n)` — poniżej n czynnych brył grupa zderza się
+  w całości (z zapasem 25 %, tryb nie skacze co krok). Bez tych ustawień wynik co do bitu jak dotąd (sterty
+  złomowiska, zawalenie kamienicy).
+- **DestructKit:** `setDebris({ solidSize, solidMass, all })` / `opts.debris` — odłamki o promieniu ≥ `solidSize` albo
+  masie ≥ `solidMass` zderzają się ze sobą (płyty i belki układają się na sobie, drobnica dalej przez nie przenika),
+  a przy mniej niż `all` czynnych — cały gruz; złe wartości — błąd z opisem. Domyślnie wszystko wyłączone.
+- **Pomiar** (koszt na czynną bryłę, 3 ziarna, Node): A (1,5 m / 1000 kg) — blok z płyty +45 %, kamienica +30 %;
+  B (50) — +15 %; razem w zawaleniu bloku ok. 33 → 50 ms na klatkę. Włącznik w ustawieniach sceny — z sekcją
+  „Fizyka” (`TODO.md`); osobny wątek fizyki (C) — osobny etap.
+
 ## Program 0.193.0 — 2026-12-21 (bryły: trwałe punkty styku i warm starting; wyciek w laboratorium lądu; lekarz jakości)
 
 Prośba właściciela: „1, 2 i 3 — tylko upewnij się, że błędy są prawdziwe, a nie lekarz zmęczony”.

@@ -4,7 +4,7 @@
 // odłamki jako bryły sztywne we wspólnym świecie brył lądu (js/behaviors/land/items.js — bryły wypukłe W.addHull), uderzenia, wiatr i zderzenia rzuconych przedmiotów z częściami
 // (impacts.js). Rysowanie: BatchedMesh na materiał (batches.js). Opis: docs/behaviors/destruct.md.
 //
-// createWorld(scene, { ground(x, z), wind?(x, y, z, out), maxFragments, chips, items }) → world:
+// createWorld(scene, { ground(x, z), wind?(x, y, z, out), maxFragments, chips, items, debris }) → world:
 //   opts.items: wspólny świat brył (createItems — scena z przedmiotami, js/engine/play.js): odłamki są w nim bryłami jak
 //     przedmioty (zderzają się z nimi, z maszynami, chwytak je łapie), krok liczy właściciel świata przed update();
 //     bez niego świat zniszczeń ma własny (krok 1/60 s), liczony w update(). Bryły świata zniszczeń są w grupie 'debris'
@@ -16,6 +16,9 @@
 //   tornadoDamage(T, windAt(x, y, z, out), dt)         trąba T { x, z, rc }: windDamage w promieniu 3 rdzeni i budzenie gruzu
 //   collide(bryła { p, v, m, r, kind })                szybka bryła spoza świata (przedmiot) uderza w część: niszczy albo odbija się
 //   update(dt)                                          fizyka (własny świat brył), zderzenia z częściami, statyka, rysowanie
+//   setDebris({ solidSize, solidMass, all })            gruz na gruzie (też opts.debris; 0 — wyłączone, domyślnie wszystko):
+//     odłamki o promieniu ≥ solidSize [m] albo masie ≥ solidMass [kg] zderzają się ze sobą (drobnica nie), a gdy
+//     czynnych odłamków jest mniej niż all — cały gruz; w dużych zawaleniach drożej (TODO.md, „Gruz na gruzie”)
 //   Budynki ukryte (hidden) trafiają na kartę dopiero przy odsłonięciu (pierwsze uszkodzenie, ogień).
 //   opts.chips (domyślnie tak): drobny gruz tylko na karcie (chips.js) przy pękaniu części i rozbiciu spadającej —
 //     do oglądania, poza fizyką.
@@ -58,6 +61,21 @@ export function createWorld(scene, opts = {}) {
   // świat brył: wspólny (scena z przedmiotami) albo własny
   const own = !opts.items;
   const W = opts.items || createItems({ ground: { height: ground }, wind: opts.wind || null, step: 1 / 60 });
+  // gruz na gruzie (właściciel, 2026-12-21: opcja sceny, domyślnie wyłączona): duże odłamki zderzają się ze sobą,
+  // a przy małej liczbie czynnych — cały gruz; koszt w dużych zawaleniach — TODO.md, „Gruz na gruzie”
+  const deb = { solidSize: 0, solidMass: 0, all: 0 };
+  const isSolid = (m, r) => (deb.solidSize > 0 && r >= deb.solidSize) || (deb.solidMass > 0 && m >= deb.solidMass);
+  function setDebris(o = {}) {
+    if (!o || typeof o !== 'object') throw new Error('setDebris: obiekt { solidSize, solidMass, all }');
+    for (const k of ['solidSize', 'solidMass', 'all']) {
+      if (!Object.hasOwn(o, k)) continue;
+      const v = o[k]; if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`setDebris: ${k} — liczba ≥ 0 (0 — wyłączone)`);
+      deb[k] = v;
+    }
+    W.groupLimit('debris', Math.round(deb.all));
+    for (const b of bodies) b.solid = isSolid(b.m, b.r);
+  }
+  if (opts.debris) setDebris(opts.debris);
   const chips = opts.chips === false ? null : createChips(scene, { ground });
   // wspólny stan dla pękania i statyki (statics.js), uderzeń i wiatru (impacts.js)
   const C = { batches, chips, bodies, queue, listeners, env, simT: 0 };
@@ -66,7 +84,7 @@ export function createWorld(scene, opts = {}) {
   const extra = (pts, r) => ({ pts, r, age: 0, owner: C, kind: 'frag', mat: null, size: 0, vol: 0, handle: null, from: null, poly: null, born: 0, char: 0, part: null, geo: null,
     obj: null, onSync: null, tree: null, eatSize: null, thrown: false, cool: 0, dead: false, drawn: false, moved: false, shrink: null });
   function makeBody({ p, q, v, m, pts, r, A, restitution = 0.25, friction = 0.6 }) {
-    return W.addHull({ pts, mass: m, p, q, v, A: A || r * r, rest: restitution, mu: friction, group: 'debris', tumble: true, onRemove: forget, proto: BODY, extra: extra(pts, r), coarseStep: 1 / 60 });
+    return W.addHull({ pts, mass: m, p, q, v, A: A || r * r, rest: restitution, mu: friction, group: 'debris', solid: isSolid(m, r), tumble: true, onRemove: forget, proto: BODY, extra: extra(pts, r), coarseStep: 1 / 60 });
   }
   const wake = (b) => { if (b.sleep2) W.wake(b); };
   C.makeBody = makeBody; C.wake = wake;
@@ -344,7 +362,7 @@ export function createWorld(scene, opts = {}) {
   }
 
   return {
-    save, load, addHouse, addObject, hit: I.hit, windDamage: I.windDamage, collide: I.collide, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
+    save, load, setDebris, addHouse, addObject, hit: I.hit, windDamage: I.windDamage, collide: I.collide, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
     bodies, buildings, env, batches, wake, items: W,
     set maxFragments(n) { maxFrag = n; },
     onBreak(f) { listeners.break.push(f); }, onReveal(f) { listeners.reveal.push(f); }, reveal, setChar, onFragment(f) { listeners.frag.push(f); },

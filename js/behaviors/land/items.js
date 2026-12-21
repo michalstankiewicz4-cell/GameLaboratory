@@ -28,12 +28,14 @@
 //     mass, mesh, held, heat, temp, … }; anchor — gdzie siatka ma początek (ułamek półwymiarów, np. [0, −1, 0] — spód),
 //     meshScale — skala siatki poza zgnieceniem, onRemove(it) — zamiast odpięcia siatki (np. edytor: ukrycie);
 //     shape: { type: 'box' } (domyślnie) albo { type: 'cyl', hollow: rWew/rZew } — oś walca to y przedmiotu
-//   W.addHull({ pts, mass, p, q, v, w, A, rest, mu, group, tumble, onLand, landSpeed, kind, name, proto, extra }) → bryła wypukła
+//   W.addHull({ pts, mass, p, q, v, w, A, rest, mu, group, solid, tumble, onLand, landSpeed, kind, name, proto, extra }) → bryła wypukła
 //     (pts — narożniki względem środka ciężkości [x, y, z, …]; onLand(it, prędkość) — uderzenie o grunt szybsze niż landSpeed,
 //     domyślnie 2 m/s, po kroku; tumble — wiatr kręci lekką bryłą jak w DestructKit; proto — prototyp bryły (np. pola
 //     wyliczane właściciela), extra — jego pola od początku: wszystkie bryły jednego właściciela mają ten sam kształt
 //     obiektu, a silnik JS szybki dostęp do pól; coarseStep — rzadszy krok bryły w grupie, gdy nic spoza grupy jej nie
-//     dosięgnie (gruz: 1/60 s))
+//     dosięgnie (gruz: 1/60 s)); group — bryły jednej grupy nie zderzają się ze sobą (gruz), chyba że obie są solid
+//     (duże odłamki — zawsze krokiem świata) albo grupa ma mniej czynnych brył niż limit W.groupLimit(grupa, n)
+//   W.groupLimit(grupa, n) — poniżej n czynnych (nieuśpionych) brył grupa zderza się w całości (powyżej 1,25·n — znów nie)
 //   W.remove(it), W.setScale(it, [sx, sy, sz]) (przedmiot z it.deform(s) → true: zgniecenie rysuje deformacja blachy), W.statics(lista OBB) / W.addStatics(lista) → odpięcie,
 //   W.kinematic(lista OBB z prędkością v) / W.addKinematic(lista) → odpięcie
 //   W.step(dt), W.sync() — siatki z brył; W.list — przedmioty
@@ -172,7 +174,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
   const obbHulls = new WeakMap();   // bryła wypukła prostopadłościanu nieruchomego / ruchomego (przeliczana raz na krok)
   let stamp = 0;                     // numer kroku: bryła prostopadłościanu liczona raz na krok, nie dla każdego przedmiotu
   const pool = [];                   // kontakty wielokrotnego użytku (bez tworzenia obiektów w każdym kroku)
-  const order = [], active = [], activeG = [], pairs = [];   // szukanie par: przedmioty po osi x (sweep and prune); activeG — w grupach
+  const order = [], active = [], activeG = [], activeS = [], pairs = [];   // szukanie par: przedmioty po osi x (sweep and prune); activeG — w grupach, activeS — duże w grupach
   const landed = [];   // uderzenia o grunt w kroku (onLand po kroku)
 
   function inertia(it) {   // tensor bryły (w jej układzie, przekątny) — odwrotność
@@ -361,10 +363,10 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
   }
   // pary przedmiotów do sprawdzenia: przedziały [x − r, x + r] po osi x (kolejność z poprzedniego kroku, sortowanie
   // przez wstawianie — prawie posortowane), potem w kolejności listy (i < j), jak przy sprawdzaniu każdej pary
-  let sweepAx = 'x', groupsN = 0, freeN = 0, fresh = false, tick = 0, coarseN = 0;
+  let sweepAx = 'x', groupsN = 0, freeN = 0, solidN = 0, fresh = false, tick = 0, coarseN = 0;
   const act = [], actP = [];   // bryły liczone w tym kroku (bez czekających w rzadszym kroku); actP — z nich te, które mogą mieć pary
   const NONE = [];
-  const groupSet = new Set();
+  const groupSet = new Set(), gLimit = new Map(), gCount = new Map(), gFull = new Set();
   function candidatePairs(act) {
     // kolejność z poprzedniego kroku; zmiana składu (dodane, usunięte, bryły w rzadszym kroku) — od nowa, sortowaniem
     // stabilnym (ten sam wynik co przez wstawianie, bez kosztu n² przy wielu bryłach)
@@ -377,20 +379,28 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     if (fresh && order.length > 64) { order.sort((a, b) => a._lo - b._lo); fresh = false; }
     else { fresh = false; for (let i = 1; i < order.length; i++) { const x = order[i]; let j = i - 1; while (j >= 0 && order[j]._lo > x._lo) { order[j + 1] = order[j]; j--; } order[j + 1] = x; } }
     // bryły w grupie (gruz) nie zderzają się z bryłami tej samej grupy: osobna lista czynnych, przeglądana tylko przez
-    // bryły spoza grupy (albo z innej grupy) — kupa gruzu nie daje par każdy z każdym
-    active.length = 0; activeG.length = 0; pairs.length = 0;
+    // bryły spoza grupy (albo z innej grupy) — kupa gruzu nie daje par każdy z każdym; _gx — grupa wykluczenia w tym kroku
+    // (null: bryła zderza się ze wszystkimi — bez grupy albo grupa poniżej limitu); bryły solid tej samej grupy zderzają się
+    // ze sobą — trzecia lista (duże odłamki: płyty i belki układają się na sobie, drobnica dalej przez nie przenika)
+    active.length = 0; activeG.length = 0; activeS.length = 0; pairs.length = 0;
     const n = act.length;
     const pair = (a, it) => { if ((a.sleep2 || a.held) && (it.sleep2 || it.held)) return; pairs.push(a._i < it._i ? a._i * n + it._i : it._i * n + a._i); };   // dwa śpiące — bez pary
     for (const it of order) {
       let w = 0; for (let k = 0; k < active.length; k++) if (active[k]._hi >= it._lo) active[w++] = active[k];
       active.length = w;
       for (const a of active) pair(a, it);
-      if (!it.group || groupsN > 1) {   // lista grupy czyszczona tylko wtedy, gdy się ją przegląda (przedziały rosną po osi)
+      if (!it._gx || groupsN > 1) {   // lista grupy czyszczona tylko wtedy, gdy się ją przegląda (przedziały rosną po osi)
         w = 0; for (let k = 0; k < activeG.length; k++) if (activeG[k]._hi >= it._lo) activeG[w++] = activeG[k];
         activeG.length = w;
-        for (const a of activeG) if (a.group !== it.group) pair(a, it);
+        for (const a of activeG) if (a._gx !== it._gx) pair(a, it);
       }
-      (it.group ? activeG : active).push(it);
+      if (it._gx && it.solid) {
+        w = 0; for (let k = 0; k < activeS.length; k++) if (activeS[k]._hi >= it._lo) activeS[w++] = activeS[k];
+        activeS.length = w;
+        for (const a of activeS) if (a._gx === it._gx) pair(a, it);
+        activeS.push(it);
+      }
+      (it._gx ? activeG : active).push(it);
     }
     pairs.sort((x, y) => x - y);
     return pairs;
@@ -410,18 +420,18 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
   }
   function buildGrid(T) {
     gridTick = tick; cellGrid.clear();
-    for (const o of list) if (!o.coarseStep || !o.group) { const r = o.hull.r + o.v.length() * T; gridAdd(o.p.x, o.p.z, r, { p: o.p, r, g: o.group }); }
-    for (const o of statics) gridAdd(o.c.x, o.c.z, o.e[0] + o.e[1] + o.e[2], { p: o.c, r: o.e[0] + o.e[1] + o.e[2], g: null });
-    for (const o of moving) { const r = o.e[0] + o.e[1] + o.e[2] + (o.v ? o.v.length() * T : 0); gridAdd(o.c.x, o.c.z, r, { p: o.c, r, g: null }); }
+    for (const o of list) if (!o.coarseStep || !o._gx || o.solid) { const r = o.hull.r + o.v.length() * T; gridAdd(o.p.x, o.p.z, r, { p: o.p, r, g: o._gx, s: o.solid }); }
+    for (const o of statics) gridAdd(o.c.x, o.c.z, o.e[0] + o.e[1] + o.e[2], { p: o.c, r: o.e[0] + o.e[1] + o.e[2], g: null, s: false });
+    for (const o of moving) { const r = o.e[0] + o.e[1] + o.e[2] + (o.v ? o.v.length() * T : 0); gridAdd(o.c.x, o.c.z, r, { p: o.c, r, g: null, s: false }); }
   }
   function isolated(it, T) {
-    if (it.held || it.fixed || !it.group) return false;
+    if (it.held || it.fixed || !it._gx) return false;
     const r = it.hull.r + it.v.length() * T + 0.5 * G * T * T + 0.05;
     // bryły innej grupy w świecie: też ich rzadszy krok (lista w siatce tylko bez coarseStep); inne grupy z rzadszym — nie
     if (groupsN > 1) return false;
     for (let i = Math.floor((it.p.x - r) / CELL); i <= Math.floor((it.p.x + r) / CELL); i++) for (let j = Math.floor((it.p.z - r) / CELL); j <= Math.floor((it.p.z + r) / CELL); j++) {
       const a = cellGrid.get(cellKey(i, j)); if (!a) continue;
-      for (const o of a) { if (o.g && o.g === it.group) continue; const d = r + o.r; if (o.p.distanceToSquared(it.p) < d * d) return false; }
+      for (const o of a) { if (o.p === it.p || (o.g && o.g === it._gx && !(o.s && it.solid))) continue; const d = r + o.r; if (o.p.distanceToSquared(it.p) < d * d) return false; }
     }
     return true;
   }
@@ -429,8 +439,15 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
 
   function substep(h) {
     stamp++; tick++;
-    groupSet.clear(); freeN = 0; coarseN = 0;
-    for (const it of list) { if (it.group) groupSet.add(it.group); else freeN++; if (it.coarseStep) coarseN++; }
+    groupSet.clear(); freeN = 0; coarseN = 0; solidN = 0;
+    if (gLimit.size) {   // grupy z limitem: liczba czynnych brył, z zapasem 25 % (tryb nie skacze co krok)
+      gCount.clear(); for (const it of list) if (it.group && !it.sleep2 && gLimit.has(it.group)) gCount.set(it.group, (gCount.get(it.group) || 0) + 1);
+      for (const [g, n] of gLimit) { const c = gCount.get(g) || 0; if (c < n) gFull.add(g); else if (c > n * 1.25) gFull.delete(g); }
+    }
+    for (const it of list) {
+      it._gx = it.group && !gFull.has(it.group) ? it.group : null;
+      if (it._gx) { groupSet.add(it._gx); if (it.solid) solidN++; } else freeN++; if (it.coarseStep) coarseN++;
+    }
     groupsN = groupSet.size;
     // bryły tego kroku: bez rzadszego kroku — wszystkie (wynik przedmiotów jak dotąd)
     act.length = 0;
@@ -483,7 +500,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     // pary: bez brył w rzadszym kroku (z definicji nic ich nie dosięga)
     let PA = act; if (coarseN) { actP.length = 0; for (const it of act) if (!it._coarse) actP.push(it); PA = actP; }
     const n = PA.length;
-    for (const key of (freeN || groupsN > 1 ? candidatePairs(PA) : NONE)) {   // wszystkie bryły w jednej grupie: par nie ma
+    for (const key of (freeN || groupsN > 1 || solidN > 1 ? candidatePairs(PA) : NONE)) {   // wszystkie bryły w jednej grupie: par nie ma
       const A = PA[Math.floor(key / n)], B = PA[key % n];
       if ((A.held || A.sleep2) && (B.held || B.sleep2)) continue;
       if (A.held && B.held) continue;
@@ -564,18 +581,18 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       const sh = shape && shape.type === 'cyl' ? { type: 'cyl', hollow: shape.hollow || 0, n: shape.n || (Math.max(half[0], half[2]) > 0.15 ? 16 : 8) } : { type: 'box' };
       const it = { mesh, mass, half: half.slice(), half0: half.slice(), shape: sh, scale: [1, 1, 1], name: name || kind, kind: kind || name, variant, rubber: !!rubber, anchor, meshScale, onRemove,
         p: new THREE.Vector3(...at), q: q ? q.clone() : (mesh ? mesh.quaternion.clone() : new THREE.Quaternion()), v: V(), w: V(), vp: V(), wp: V(), box: newObb(),
-        held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20 };
+        held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, group: null, solid: false, _gx: null };
       if (at[1] == null || at.length < 3) it.p.y = gh(it.p.x, it.p.z) + half[1];
       inertia(it); box(it); list.push(it); return it;
     },
-    addHull({ pts, mass, p, q = null, v = null, w = null, A = 0, rest = REST, mu = 0.55, group = null, tumble = false, onLand = null, landSpeed = 2, kind = 'hull', name = null, onRemove = null, proto = null, extra = null, coarseStep = 0 }) {
+    addHull({ pts, mass, p, q = null, v = null, w = null, A = 0, rest = REST, mu = 0.55, group = null, solid = false, tumble = false, onLand = null, landSpeed = 2, kind = 'hull', name = null, onRemove = null, proto = null, extra = null, coarseStep = 0 }) {
       if (!(Number.isFinite(coarseStep) && coarseStep >= 0 && coarseStep <= 0.1)) throw new Error('addHull: coarseStep — seconds 0…0.1');
       if (!(Number.isFinite(mass) && mass > 0)) throw new Error('addHull: mass — a number > 0');
       if (!(Number.isFinite(A) && A >= 0)) throw new Error('addHull: A — area ≥ 0');
       const vec = (x, what) => { const a = x && x.isVector3 ? x.toArray() : x; if (!(Array.isArray(a) && a.length === 3 && a.every(Number.isFinite))) throw new Error(`addHull: ${what} — [x, y, z]`); return new THREE.Vector3(...a); };
       const it = Object.assign(Object.create(proto || Object.prototype), { mesh: null, mass, pts0: Float64Array.from(pts || []), half: [0, 0, 0], half0: null, shape: { type: 'hull' }, scale: [1, 1, 1], name: name || kind, kind, variant: 0, rubber: false, anchor: null, meshScale: 1, onRemove,
         p: vec(p, 'p'), q: q ? q.clone() : new THREE.Quaternion(), v: v ? vec(v, 'v') : V(), w: w ? vec(w, 'w') : V(), vp: V(), wp: V(), box: newObb(),
-        held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, A, rest, mu, group, tumble: !!tumble, onLand, landSpeed, _land: 0,
+        held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, A, rest, mu, group, solid: !!solid, _gx: null, tumble: !!tumble, onLand, landSpeed, _land: 0,
         // pola liczone później (w kolejności, w jakiej powstałyby w kroku) — jeden kształt obiektu od początku
         r: null, invIM: null, invI: null, shapeL: null, hull: null, removed: false, _i: 0, _lo: 0, _hi: 0, _iw: null, _iwAt: -1, _bp: null, _bq: null,
         coarseStep, _K: 0, _coarse: false, _inAct: 0, _mf: null, _last: -1 }, extra);
@@ -591,6 +608,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (it.mesh) { if (it.deform && it.deform(s)) it.mesh.scale.setScalar(it.meshScale); else it.mesh.scale.set(s[0] * it.meshScale, s[1] * it.meshScale, s[2] * it.meshScale); }
     },
     wake(it) { it.sleep2 = false; it.sleep = 0; },
+    groupLimit(g, n) { if (!(n >= 0) || !Number.isFinite(n)) throw new Error('groupLimit: n — liczba ≥ 0'); if (n > 0) gLimit.set(g, n); else { gLimit.delete(g); gFull.delete(g); } },
     stepSize: step,
     hook(f) { hooks.push(f); return () => { const i = hooks.indexOf(f); if (i >= 0) hooks.splice(i, 1); }; },
     get moving() { return moving; },
