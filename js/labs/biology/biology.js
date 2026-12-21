@@ -14,6 +14,8 @@ import { growTree, cutWound } from '../../models/plants/growkit/grow.js';
 import { createTreeView } from '../../models/plants/growkit/mesh.js';
 import { loadState } from '../shared/saved.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { barkSwitch } from '../shared/bark-switch.js';   // kora: dawna / nowa (porównanie)
+barkSwitch();
 import { T, LOC, translateDom } from '../building-materials/lang.js';
 import { GENES, CODE, speciesDNA, allowed, fixDNA, okDNA, dnaCode, parseCode, randomDNA, mutateDNA, fromDNA } from '../../models/plants/growkit/dna.js';
 

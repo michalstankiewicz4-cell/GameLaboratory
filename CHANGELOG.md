@@ -12,6 +12,9 @@ Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` 
   dostaje wysokość (mapa nierówności z niej zamiast z barwy).
 - **Na razie do porównania:** nowa kora tylko z `?bark=new` w adresie strony (laboratorium biologiczne, roślin),
   bez tego — dawna, co do piksela jak dotąd. Decyzja właściciela po obejrzeniu na drzewach.
+- **Przełącznik na pasku** (prośba właściciela: „przełącznik na ekranie”): „Kora: dawna / nowa” w laboratorium
+  biologicznym, genetycznym i roślin, zaraz za przełącznikiem laboratoriów (`js/labs/shared/bark-switch.js`);
+  przeładowuje stronę z drugą korą. Zrzuty przed i po w tym samym wieku i ujęciu — klatki na sekundę bez zmian.
 
 ## Program 0.196.0 — 2026-12-21 (kora drzew w MatKit)
 

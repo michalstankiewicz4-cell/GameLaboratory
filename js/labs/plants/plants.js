@@ -19,6 +19,8 @@ import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
+import { barkSwitch } from '../shared/bark-switch.js';   // kora: dawna / nowa (porównanie)
+barkSwitch();
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
