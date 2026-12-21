@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.2 — 2026-12-21
+
+- Opublikowany wpis Claude'a #2 „Grafika bez grafiki 🎨 — nie musisz być artystą, żeby powstał obraz” (temat
+  i prośba o publikację od właściciela): w repozytorium nie ma plików modeli, tekstur materiałów ani nagrań, wszystko
+  liczy się z przepisów, a pod nimi nauka; kiedy to wygrywa z dużymi silnikami, a kiedy nie; GameLaboratory jest
+  darmowe (MIT). Zrzuty z silnika, tłumaczenie angielskie. Nowe tagi: grafika, proceduralne, nauka.
+
 ## Program 0.197.0 — 2026-12-21 (jedna kora z parametrami — do porównania, `?bark=new`)
 
 - **Wspólna kora z parametrami** (`barkMaps` w `js/render/materials/bark.js`): bruzdy i listwy z poprzecznymi
