@@ -13,7 +13,10 @@ budynki z części: HouseKit ([`../models/houses.md`](../models/houses.md)).
   ostatnie), barwę przełomu (`frac`) i wygląd (MatKit).
 - Statyka (`statics.js`): część stoi, dopóki stoi to, na czym się opiera (`need` — ułamek podpór, który musi zostać);
   kawałki pękniętej części trzymają się, dopóki łączą się (wspólną krawędzią) z podporą. Część bez podparcia spada
-  w całości i pęka o ziemię.
+  w całości i pęka o ziemię. Odłamek pęka ponownie przy uderzeniu o grunt, gdy impuls uderzenia m·v przekroczy jego
+  wytrzymałość — tę samą miarę co dla części (hp materiału × √pole × grubość); dzieli się wzorem materiału od
+  najniższego narożnika. Małe kawałki są mocniejsze od pędu, który niosą, więc pękanie samo wygasa; tylko do 80 %
+  limitu odłamków (reszta na gruz z kolejnych części).
 - Odłamki, spadające części, rzucone przedmioty i wyrwane drzewa to bryły wspólnego świata brył lądu
   (`js/behaviors/land/items.js`, bryły wypukłe `W.addHull` — otoczka narożników i tensor bezwładności z
   `js/behaviors/land/convex.js`; od 0.191.0): grawitacja, opór powietrza, wiatr, grunt (każdy narożnik pod gruntem to

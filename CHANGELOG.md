@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.195.0 — 2026-12-21 (odłamki pękają ponownie)
+
+Punkt 3 z propozycji (właściciel: „1, 2 i 3”): ponowne pękanie odłamków przy mocnym uderzeniu.
+
+- **DestructKit:** odłamek, który uderzy o grunt z impulsem m·v większym niż jego wytrzymałość, pęka wzorem swojego
+  materiału od najniższego narożnika (cegły z kawałka muru, mniejsze płaty betonu, drzazgi). Wytrzymałość — ta sama
+  miara co dla części budynku (hp materiału × √pole × grubość), nic nie dobrane pod efekt; małe kawałki są mocniejsze
+  od pędu, który niosą, więc pękanie samo wygasa. Kawałki dostają prędkość odłamka, okruchy lecą z miejsca uderzenia.
+- Tylko do 80 % limitu odłamków (2500): po przekroczeniu limitu najstarszy leżący gruz znika, więc reszta zostaje na
+  gruz z kolejnych części. Koszt na czynną bryłę bez zmian; dom „kostka” w laboratorium miasta po 6 uderzeniach:
+  2384 odłamki zamiast 1124.
+- Laboratorium miasta 1.5.0, edytor 0.87.0 (scena „Tornado nad Warszawą”).
+
 ## Program 0.194.0 — 2026-12-21 (gruz na gruzie — opcja świata zniszczeń, domyślnie wyłączona)
 
 Właściciel: połączyć A (duże odłamki), B (cały gruz, gdy go mało) i C (osobny wątek); po pomiarze — „opcja sceny,

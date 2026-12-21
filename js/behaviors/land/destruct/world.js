@@ -36,9 +36,10 @@ import { createItems } from '../items.js';
 import { bounds, area } from '../../../models/houses/geom2d.js';
 import { createStatics } from './statics.js';
 import { createImpacts } from './impacts.js';
+import { fracture } from './patterns.js';
 export const ENVIRONMENTS = ['land'];
 
-const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _v = new THREE.Vector3();
+const _m = new THREE.Matrix4(), _mf = new THREE.Matrix4(), _mt = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _v = new THREE.Vector3();
 const CELL = 4;
 // bryła świata zniszczeń: stan i masa jako pola wyliczane z bryły świata brył (items.js)
 const BODY = {
@@ -50,6 +51,7 @@ const BODY = {
   get m() { return this.mass; },
 };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const REFRAC_SHARE = 0.8;   // ponowne pękanie odłamków — do tej części limitu maxFragments
 
 export function createWorld(scene, opts = {}) {
   const ground = opts.ground || (() => 0);
@@ -206,10 +208,36 @@ export function createWorld(scene, opts = {}) {
     const b = makeBody({ p: _p, q: _q, v: vel, m, pts: g.userData.pts, r: g.userData.r, A: Math.max(a * 0.6, part.t * size) });
     b.w.set((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4).multiplyScalar(opts2.spin ?? 1);
     Object.assign(b, { kind: 'frag', mat: part.mat, size, vol: a * part.t, handle: batches.add(g, part.mat, M, tintOf(part)), from: part, poly, born: C.simT, char: part.char || 0 });   // poly — zapis gry
+    b.onLand = refracture;
     bodies.add(b); fragCount++;
     part.bld.volGone += a * part.t;
     for (const f of listeners.frag) f(b);
     return b;
+  }
+  // ponowne pękanie odłamka przy uderzeniu o grunt (właściciel, 2026-12-21, propozycja A): ta sama miara wytrzymałości
+  // co dla części budynku (hp materiału × √pole × grubość — hpMax w addHouse) wobec impulsu uderzenia m·v; kawałek
+  // dzieli się wzorem swojego materiału od najniższego narożnika, jak spadająca część (statics.js, shatterBody).
+  // Małe kawałki są mocniejsze od pędu, który niosą — pękanie samo wygasa. Tylko do 80 % limitu odłamków: reszta
+  // zostaje na gruz z kolejnych części (po przekroczeniu limitu najstarszy leżący gruz znika).
+  function refracture(b, speed) {
+    if (b.dead || b.kind !== 'frag' || !b.from || !b.poly || fragCount >= REFRAC_SHARE * maxFrag) return;
+    const part = b.from, D = MATS[part.mat], a = b.vol / part.t;
+    const hp = D.hp * Math.sqrt(Math.max(0.15, a)) * 0.75 * clamp(part.t / 0.25, 0.35, 1.6), J = b.m * speed;
+    if (J < hp) return;
+    // układ kawałka po uderzeniu: macierz bryły minus przesunięcie do środka wielokąta (jak w spawnFragment)
+    const g = geoOf(part, b.poly), c = g.userData.c; g.dispose();
+    _mf.compose(b.p, b.q, _s).multiply(_mt.makeTranslation(-c[0], -c[1], 0));
+    let low = b.poly[0], ly = Infinity;
+    for (const q of b.poly) { _p.set(q[0], q[1], 0).applyMatrix4(_mf); if (_p.y < ly) { ly = _p.y; low = q; } }
+    const power = clamp((J - hp) / hp + 0.35, 0.25, 1);
+    const cells = fracture({ poly: b.poly, pattern: D.pattern, pat: { ...(D.pat || {}), ...(part.spec.pat || {}) }, seed: part.spec.seed + 13 }, low, power, Math.floor(C.simT * 1000));
+    if (cells.length < 2 || fragCount - 1 + cells.length > REFRAC_SHARE * maxFrag) return;
+    const v = b.v.clone(), at = b.p.clone(), M0 = part.M.clone(), I0 = part.Minv.clone();
+    b.dead = true; removeBody(b); part.bld.volGone -= b.vol;   // kawałki dopiszą swoją objętość
+    part.M.copy(_mf); part.Minv.copy(_mf).invert();
+    for (const cl of cells) spawnFragment(part, cl.poly, v.clone().add(_v.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).multiplyScalar(1.5 * power)), { spin: 0.8 });
+    part.M.copy(M0); part.Minv.copy(I0);
+    if (chips) chips.burst(at, v.multiplyScalar(0.2), { n: clamp(Math.round(a * 10 * power), 4, 60), color: C.chipColor(part), size: C.chipSize(part.mat), spread: 2 * power, up: 2 * power, radius: Math.min(1.2, b.r * 0.6) });
   }
   // usunięcie z obu światów: removeBody → W.remove → forget; bryłę może też zabrać świat brył (piec, zjedzenie) — forget
   function removeBody(b) { if (bodies.has(b)) W.remove(b); }

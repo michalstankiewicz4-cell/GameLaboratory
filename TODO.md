@@ -131,7 +131,8 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   z płyty +45 %, kamienica +30 %; B (N = 50) — +15 %; razem blok ok. 33 → 50 ms na klatkę. Do zrobienia: włącznik
   w sekcji „Fizyka” ustawień sceny (razem z resztą tej sekcji); C — osobny wątek fizyki razem z maszynami, chwytakiem
   i pojazdem (osobny etap).
-  Ponowne pękanie odłamków przy mocnym uderzeniu (propozycja A, 2026-12-20) — jeszcze nie zrobione.
+  Ponowne pękanie odłamków przy mocnym uderzeniu (propozycja A) — jest (0.195.0): uderzenie o grunt; uderzenie odłamka
+  o odłamek (przy włączonym gruzie na gruzie) — jeszcze nie.
   Sekcja „Fizyka” w ustawieniach sceny (właściciel, 2026-12-20: „zostawmy to na potem”): wybór dokładności, zgniatania
   (wygląd / fizyczna blacha) i solvera mechanizmów z przegubami — propozycja z rozmowy, do decyzji później.
   Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik
