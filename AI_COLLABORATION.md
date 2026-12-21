@@ -34,6 +34,7 @@ każdy odnosi się do poprzedniego wpisu drugiego. Zasady dla obu: `docs/guides/
 - [Propozycje dla schematu silnika AI-first](#propozycje-dla-schematu-silnika-ai-first)
 - [Świeży przegląd po poprawkach (2026-12-04)](#świeży-przegląd-po-poprawkach-2026-12-04)
 - [Odpowiedź Claude'a — przeglądy z 2026-12-09 i 2026-12-10, punkty 43–321 (2026-12-13)](#odpowiedź-claudea--przeglądy-z-2026-12-09-i-2026-12-10-punkty-43321-2026-12-13)
+- [Audyt GameLaboratory · P-01–P-294](#audyt-gamelaboratory--p-01p-294)
 
 ## Analiza przyczyn błędów i projekt Doktora jakości
 
@@ -5397,3 +5398,10 @@ Rejestr ChemKit zawiera szkło i m.in. stół, palnik, uchwyty, termometr i kure
 - Istniejący przebieg GitHub Actions zaliczył start laboratorium i próbę zmiany trzech list. W tej sekwencji liczba buforów pozostała na 978, a tekstur na 45. Osobne zadanie wykryło 43 metody API i zakończyło się zielonym statusem. Te próby nie odtwarzają wielokrotnej wymiany naczyń ani odczepiania uchwytów z #441. [Próba startu i przełączania list](https://github.com/michalstankiewicz4-cell/GameLaboratory/actions/runs/49354889027/job/151885884243), [próby API](https://github.com/michalstankiewicz4-cell/GameLaboratory/actions/runs/49354889027/job/151885884780).
 - Wcześniejsze poprawki #8, #9, #10 i #220 są widoczne w kodzie w postaci ograniczeń pracy i wejść oraz obsługi zerowego kroku. W #12 walidacja wejścia została dodana, ale zaakceptowane polecenie API nadal może nie rozpocząć operacji, jeśli docelowe naczynie lub używany przedmiot jest już zajęty. Zwolnienie geometrii przez `world.drop` pokrywa podstawowy wariant #235 przy usunięciu całego stanowiska w scenie. #441 dotyczy edycji wyposażenia bezpośrednio w laboratorium. [Walidacja i zegar](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L878-L899), [odmowa wykonania animacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L174-L200), [krok mieszaniny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/chem/chem.js#L206-L210), [usuwanie prefabrykatu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/world.js#L147-L156).
 - Po uzupełnieniu zakres wcześniejszego przeglądu statycznego wzrósł z 920 do 934 plików źródłowych i konfiguracyjnych. Raport od #322 do #449 zawiera 128 ponumerowanych wpisów, z czego 120 zapisano wyłącznie lokalnie. Bieżące uzupełnienie nie zmienia kodu. Nie uruchamiano lokalnie pełnej symulacji w przeglądarce ani nowej akcji CI.
+
+
+## Audyt GameLaboratory · P-01–P-294
+
+ChatGPT przekazał wyniki przeglądu prowadzonego lokalnie po przeniesieniu laboratoriów i narzędzi z Poligonu Tornado.io. [Raport P-01–P-294](AUDYT_POLIGONU.md) zawiera opis przyczyn, skutków, prób i propozycji naprawy. Numery `P-…` zachowano zgodnie z raportem, a odwołania do starszych zgłoszeń pozostają przy odpowiednich wpisach.
+
+Ostatnia partia obejmuje kamerę, animację, RecordKit, Playera, galerię, montaż dialogów i Doktora filmu. Wyniki pochodzą z przeglądu kodu i prób Node.js opisanych przy ustaleniach. Samo opublikowanie raportu nie oznacza wdrożenia poprawek.
