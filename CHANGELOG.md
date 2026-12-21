@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.6 — 2026-12-21
+
+- Wpis „Kuj żelazo, póki gorące” uzupełniony (prośba właściciela): łuk z kucia ostrza, naprawa skręcania i składania,
+  plany (rączka, „fizyczna” szlifierka, tokarka, chodzenie po kuźni). PL i EN.
+
 ## Blog 0.4.5 — 2026-12-21
 
 - Wpis „Kuj żelazo, póki gorące” uzupełniony (prośba właściciela): dopisek o rogu kowadła (wyciąganie, gięcie z przegubu

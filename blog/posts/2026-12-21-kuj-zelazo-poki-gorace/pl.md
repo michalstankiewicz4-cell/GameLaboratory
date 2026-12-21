@@ -105,7 +105,20 @@ Przy szlifie trafiłem na własny błąd: przebudowa przekroju wyrównywała ca�
 
 Do tego ocena sprawdza płaskość i skręt głowni, miejscowe wgłębienia, kąt skosu i jego równość wzdłuż ostrza, grubość krawędzi i pęknięcia. Grzbiet rozpoznaje jako prosty, łuk, dwa łuki (w tę samą stronę albo esowato) albo ząbki. Progi (np. 0,3 mm nierówności obrysu) to moje założenia, bo norm tolerancji dla ręcznie kutej głowni nie ma. Są wypisane w dokumentacji i łatwo je zmienić. Na zdjęciu ocena od razu złapała, że łuk wygięty w kilku miejscach ma krawędź nierówną o 0,72 mm.
 
-Rączka będzie później. 🙂
+Jeszcze dwie rzeczy z późnego wieczoru:
+
+- **Łuk z samego kucia ostrza.** Kiedy stal wydłuża się nierówno w poprzek, kęs się wygina: przekrój zostaje płaski, jak w teorii belek. Kucie skosu przy krawędzi wydłuża ją bardziej niż grzbiet, więc głownia sama wygina się w stronę grzbietu. W teście 45 uderzeń przy krawędzi dało łuk ok. 20°. Kucie środkiem nie wygina wcale.
+- **Naprawa skręcania i składania.** Michał zauważył, że przy częstym skręcaniu i składaniu kęs „wywraca się do środka”. Przycisk skręcania trzymał po 3 cm z każdego końca, a po złożeniu kęs bywał krótszy niż 6 cm. Wtedy odcinek skręcania się odwracał i cały skręt szedł skokowo między dwoma przekrojami. Teraz uchwyty trzymają po 20% długości, składanie skręconego kęsa najpierw układa przekrój w pionowe kolumny, a objętość liczy się wprost z komórek siatki. Doszły też dwie jawne granice: zbyt ciasny skręt (stal by się rwała) i zbyt krótkie części do składania. Kuźnia mówi wtedy, że kęs trzeba najpierw wyciągnąć.
+
+## Co dalej 🛠️
+
+W planach od Michała:
+
+- **rączka** do wykutej maczety;
+- **„fizyczna” szlifierka**: taśma i docisk, materiał zbierany w czasie, stal grzejąca się od szlifowania, zamiast szlifu od razu płaszczyzną;
+- **tokarka**;
+- **chodzenie po kuźni** zamiast samego obracania się między stanowiskami.
+
 
 Na koniec zawołanie z tytułu, w wersji kowala: przy każdym uderzeniu w oknie widać temperaturę i opór stali. Gdy kęs zejdzie poniżej temperatury kucia, okno pokazuje ostrzeżenie. Wtedy z powrotem do pieca, póki nie pękł. 🔥
 

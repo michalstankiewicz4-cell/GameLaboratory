@@ -100,7 +100,20 @@ While grinding I hit my own bug: rebuilding the cross-section flattened the whol
 
 On top of that, the inspection checks the flatness and twist of the blade, local dents, the bevel angle and how even it is along the edge, the edge thickness and cracks. It recognises the spine as straight, one curve, two curves (the same way or S-shaped) or teeth. The limits (e.g. 0.3 mm of outline unevenness) are my assumptions, because there are no tolerance standards for a hand-forged blade. They are listed in the documentation and are easy to change. In the picture the inspection caught straight away that a curve bent in several places leaves the edge uneven by 0.72 mm.
 
-The handle comes later. 🙂
+Two more things from late in the evening:
+
+- **A curve from forging the edge alone.** When the steel stretches unevenly across the billet, the billet bends: the cross-section stays flat, as in beam theory. Forging the bevel near the edge stretches the edge more than the spine, so the blade bends towards the spine by itself. In a test, 45 blows near the edge gave a curve of about 20°. Forging in the middle does not bend it at all.
+- **A fix for twisting and stacking.** Michał noticed that frequent twisting and stacking turned the billet "inside out". The twist button held 3 cm at each end, and after stacking the billet was sometimes shorter than 6 cm. The twisted section then flipped, and the whole twist happened in one jump between two sections. Now each grip holds 20% of the length, stacking a twisted billet first rebuilds the cross-section into vertical columns, and the volume is computed directly from the grid cells. There are also two explicit limits: a twist too tight (the steel would tear) and pieces too short to stack. The forge then says the billet needs drawing out first.
+
+## What's next 🛠️
+
+Michał's plans:
+
+- a **handle** for the forged machete;
+- a **"physical" grinder**: a belt and pressure, material taken off over time, steel heating up from grinding, instead of an instant flat grind;
+- a **lathe**;
+- **walking around the forge** instead of only turning between the stations.
+
 
 Finally, the title's call in a smith's version: with every blow the window shows the temperature and the resistance of the steel. When the billet drops below forging heat, the window shows a warning. Then back to the forge, before it cracks. 🔥
 
