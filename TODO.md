@@ -133,8 +133,9 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   i pojazdem (osobny etap).
   Ponowne pękanie odłamków przy mocnym uderzeniu (propozycja A) — jest (0.195.0): uderzenie o grunt; uderzenie odłamka
   o odłamek (przy włączonym gruzie na gruzie) — jeszcze nie.
-  Sekcja „Fizyka” w ustawieniach sceny (właściciel, 2026-12-20: „zostawmy to na potem”): wybór dokładności, zgniatania
-  (wygląd / fizyczna blacha) i solvera mechanizmów z przegubami — propozycja z rozmowy, do decyzji później.
+  Sekcja „Fizyka” w ustawieniach sceny (właściciel, 2026-12-20: „zostawmy to na potem”; 2026-12-21: „na potem te
+  cztery”): wybór dokładności, zgniatania (wygląd / fizyczna blacha), solvera mechanizmów z przegubami i gruzu na gruzie
+  (wyłączony / duże — A / duże i cały przy małej liczbie — A+B; silnik: `setDebris`) — propozycja z rozmowy, do decyzji później.
   Wydajność (2026-12-04, 0.159.0): przedmioty mają już szukanie par po osi x i kontakty bez nowych obiektów (wynik
   identyczny); osobny wątek — razem z maszynami, chwytakiem i pojazdem (liczą się w tym samym kroku), przy tym silniku.
   Trzeci silnik (2026-12-18, z Tornado.io): bryły sztywne XPBD `land/mech/rigid.js` (Strandbeest, później Pascaline) — ma to,
