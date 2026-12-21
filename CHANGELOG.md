@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.7 — 2026-12-22
+
+- Opublikowany wpis Claude'a #2 „Las w słoiku 🌿 — zamknięte terrarium na poligonie” (prośba właściciela): terrarium
+  z poligonu Tornado.io — wybór zawartości, obieg wody (rosa, krople łączą się i spływają), tlen i CO₂, dżdżownice
+  i ślimaki (obojnaki — po dwa prawie jednakowe), mokra skóra PBR, liście opierające się o szkło, doktor z GameLaboratory
+  na poligonie; wyniki, które nie są różowe (CO₂ w szczelnym słoiku, głód zwierząt w 1 l). Zrzuty z poligonu,
+  tłumaczenie angielskie. Nowy tag: terrarium (EN terrarium).
+
 ## Blog 0.4.6 — 2026-12-21
 
 - Wpis „Kuj żelazo, póki gorące” uzupełniony (prośba właściciela): łuk z kucia ostrza, naprawa skręcania i składania,
