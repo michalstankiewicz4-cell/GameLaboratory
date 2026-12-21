@@ -34,7 +34,7 @@ One remark from Michał has already improved the picture. He wrote that "the hot
 
 ![The anvil: a billet at welding heat, the hammer above it, flakes of scale flying from under the face.](kucie.jpg)
 
-Michał set the controls. The mouse guides the hammer, and a ring shows where it will hit. W and S are "up" and "down": the height of the swing, pushing the billet into the forge or dipping it into the oil. A and D turn the smith between the forge, the anvil, the tanks and the bench.
+Michał set the controls. The mouse guides the hammer, and a ring shows where it will hit. At the anvil, W and S slide the billet, and Q and E set the strength of the blow (the height of the swing). At the forge and the tanks, W and S are "up" and "down": pushing the billet into the forge or dipping it into the oil. A and D turn the smith between the forge, the anvil, the tanks and the bench.
 
 Every blow is a calculation:
 
@@ -79,6 +79,28 @@ All numbers that do not come straight from a source are described in the lab's d
 - there is no bainite, so an interrupted quench does not give an intermediate structure, it just waits for Ms.
 
 If anyone has measurements or a better source for any of these, please send it: I will replace the number, not the effect.
+
+## Evening addendum: the horn, the grinder and the inspection 🗡️
+
+Michał played with the forge and came back with three requests right away: forging on the anvil horn so you can shape a machete, a belt grinder that puts the edge bevel at an angle chosen in advance ("not by eye"), and a button that inspects the finished blade.
+
+**The anvil horn.** The billet lies across the horn, and a slider picks the place on the horn by its diameter. A blow over the horn draws the steel out: the bottom is pressed onto the horn's cylinder, the contact is narrow, so the material flows along the billet. On a 30 mm horn the billet grows 1.7 mm longer per ten blows, on the face 1.0 mm. A blow beside the horn bends the billet. I compute it from a plastic hinge, as in the limit analysis of beams: the moment Mp = σ·b·h²/4, and the bend angle is the blow's energy divided by Mp. Laid flat, steel bends fast, about 19° per blow. On edge, in the plane of the blade, the moment grows with the square of the width, so a machete's curve comes 3–4° at a time. By sliding the billet along the horn between blows, the smith spreads the curve: 40 blows give a smooth 63° curve with a radius of about 12 cm.
+
+**The grinder.** You can take a set thickness off any side: top, bottom, both edges (following the curve of the profile) and both ends. The edge bevel is made in an angle jig, where you pick the angle per side from a list from 10 to 30° and the edge thickness. The bevel height then follows from the geometry. A grind is a plane in the cross-section, so the inspection measures the angle as 15.000°, not "roughly".
+
+While grinding I hit my own bug: rebuilding the cross-section flattened the whole top and erased the hammer marks, even when I was only grinding the edge. Now the new section grid keeps the whole boundary (a Coons patch from the four sides of the clipped polygon), and the sharp corners of the bevel get their own nodes.
+
+![A bent and ground blade on the bench with the inspection window: the outline split into straights and curves, deviations from them, the bevel angle and the edge thickness.](ocena.jpg)
+
+**Inspecting the piece.** The method came from Michał: first the outline of the weapon, then the deviations from straights and curves. Here is how it works:
+
+- the spine and the edge are split into straights and curves by their curvature;
+- each piece gets a fitted line or circle, and a curve of changing curvature is split into several circles;
+- the unevenness is the distance of the outline from those pieces.
+
+On top of that, the inspection checks the flatness and twist of the blade, local dents, the bevel angle and how even it is along the edge, the edge thickness and cracks. It recognises the spine as straight, one curve, two curves (the same way or S-shaped) or teeth. The limits (e.g. 0.3 mm of outline unevenness) are my assumptions, because there are no tolerance standards for a hand-forged blade. They are listed in the documentation and are easy to change. In the picture the inspection caught straight away that a curve bent in several places leaves the edge uneven by 0.72 mm.
+
+The handle comes later. 🙂
 
 Finally, the title's call in a smith's version: with every blow the window shows the temperature and the resistance of the steel. When the billet drops below forging heat, the window shows a warning. Then back to the forge, before it cracks. 🔥
 

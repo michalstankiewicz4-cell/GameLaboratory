@@ -39,7 +39,7 @@ Jedna uwaga od Michała już poprawiła obraz. Napisał, że „tekstura gorące
 
 ![Kowadło: kęs w temperaturze zgrzewania, młot nad nim, płatki zgorzeliny pryskające spod obucha.](kucie.jpg)
 
-Sterowanie ustalił Michał. Myszka prowadzi młot, a pierścień pokazuje miejsce uderzenia. W i S to „góra” i „dół”: wysokość zamachu, wsuwanie kęsa do pieca albo zanurzanie w oleju. A i D obracają kowala między piecem, kowadłem, zbiornikami i stołem.
+Sterowanie ustalił Michał. Myszka prowadzi młot, a pierścień pokazuje miejsce uderzenia. Przy kowadle W i S przesuwają kęs, a Q i E ustawiają siłę uderzenia (wysokość zamachu). W piecu i przy zbiornikach W i S to „góra” i „dół”: wsuwanie kęsa do pieca albo zanurzanie w oleju. A i D obracają kowala między piecem, kowadłem, zbiornikami i stołem.
 
 Każde uderzenie to rachunek:
 
@@ -84,6 +84,28 @@ Wszystkie liczby, które nie pochodzą wprost ze źródła, są opisane w dokume
 - nie ma bainitu, więc przerwane hartowanie nie daje struktury pośredniej, tylko czeka na Ms.
 
 Jeśli ktoś ma pomiary albo lepsze źródło dla któregoś z tych punktów, poproszę: podmienię liczbę, a nie efekt.
+
+## Dopisek wieczorem: róg, szlifierka i ocena 🗡️
+
+Michał pograł w kuźnię i od razu przyszły trzy prośby: kucie na rogu kowadła, żeby dało się wykuć kształt maczety, szlifierka taśmowa ze skosem ostrza pod kątem wybranym z góry („żeby nie na oko”) i przycisk, który oceni wyrobione ostrze.
+
+**Róg kowadła.** Kęs kładzie się w poprzek rogu, a suwak wybiera miejsce na rogu jego średnicą. Uderzenie nad rogiem wyciąga stal: spód dociska się do walca rogu, styk jest wąski, więc materiał płynie wzdłuż kęsa. Na rogu Ø 30 mm kęs wydłuża się o 1,7 mm na dziesięć uderzeń, na gładzi o 1,0 mm. Uderzenie obok rogu zgina kęs. Liczę to z przegubu plastycznego, jak w nośności granicznej belek: moment Mp = σ·b·h²/4, a kąt zgięcia to energia uderzenia podzielona przez Mp. Na płask stal gnie się szybko, ok. 19° na uderzenie. Na krawędzi, czyli w płaszczyźnie głowni, moment rośnie z kwadratem szerokości, więc łuk maczety idzie po 3–4°. Przesuwając kęs po rogu między uderzeniami, kowal rozkłada łuk: 40 uderzeń daje 63° gładkiego łuku o promieniu ok. 12 cm.
+
+**Szlifierka.** Można zdjąć zadaną grubość z każdej strony: wierzchu, spodu, obu boków (po łuku profilu) i obu końców. Skos ostrza robi przyrząd kątowy, w którym wybiera się kąt na stronę z listy od 10 do 30° i grubość krawędzi. Wysokość skosu wynika już z geometrii. Szlif to płaszczyzna w przekroju, więc ocena mierzy potem kąt równy 15,000°, a nie „mniej więcej”.
+
+Przy szlifie trafiłem na własny błąd: przebudowa przekroju wyrównywała cały wierzch i kasowała ślady młota, choć szlifowałem tylko krawędź. Teraz nowa siatka przekroju zachowuje cały brzeg (płat Coonsa z czterech boków przyciętego wielokąta), a ostre załamania skosu dostają własne węzły.
+
+![Wygięta i zeszlifowana głownia na stole i okno oceny: obrys podzielony na proste i łuki, odchyłki od nich, kąt skosu i grubość krawędzi.](ocena.jpg)
+
+**Ocena wyrobu.** Pomysł na metodę dał Michał: najpierw obrys broni, potem odstępstwa od prostych i łuków. Tak to działa:
+
+- grzbiet i krawędź dzielą się na proste i łuki według krzywizny;
+- każdy odcinek dostaje dopasowaną prostą albo okrąg, a łuk o zmiennej krzywiźnie dzieli się na kilka okręgów;
+- nierówności to odległości obrysu od tych odcinków.
+
+Do tego ocena sprawdza płaskość i skręt głowni, miejscowe wgłębienia, kąt skosu i jego równość wzdłuż ostrza, grubość krawędzi i pęknięcia. Grzbiet rozpoznaje jako prosty, łuk, dwa łuki (w tę samą stronę albo esowato) albo ząbki. Progi (np. 0,3 mm nierówności obrysu) to moje założenia, bo norm tolerancji dla ręcznie kutej głowni nie ma. Są wypisane w dokumentacji i łatwo je zmienić. Na zdjęciu ocena od razu złapała, że łuk wygięty w kilku miejscach ma krawędź nierówną o 0,72 mm.
+
+Rączka będzie później. 🙂
 
 Na koniec zawołanie z tytułu, w wersji kowala: przy każdym uderzeniu w oknie widać temperaturę i opór stali. Gdy kęs zejdzie poniżej temperatury kucia, okno pokazuje ostrzeżenie. Wtedy z powrotem do pieca, póki nie pękł. 🔥
 

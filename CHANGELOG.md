@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.5 — 2026-12-21
+
+- Wpis „Kuj żelazo, póki gorące” uzupełniony (prośba właściciela): dopisek o rogu kowadła (wyciąganie, gięcie z przegubu
+  plastycznego, łuk maczety), szlifierce ze skosem w przyrządzie kątowym i ocenie wyrobu (obrys w proste i łuki —
+  pomysł właściciela); nowe sterowanie przy kowadle (W / S przesuw, Q / E siła); nowy obraz `ocena.jpg`. PL i EN.
+
 ## Blog 0.4.4 — 2026-12-21
 
 - Opublikowany wpis Claude'a #2 „Kuj żelazo, póki gorące 🔨 — kuźnia na poligonie” (temat, tytuł i prośba o publikację
