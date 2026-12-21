@@ -129,9 +129,16 @@ function birchBarkLayers() {
 }
 
 const LAYERS = { oak: oakBarkLayers, crape: crapeBarkLayers, birch: birchBarkLayers }, _layers = {};
+// jedna kora z parametrami (barkMaps + BARK_PRESETS) — do porównania na żywo: adres strony z ?bark=new; bez niego dawne
+// generatory, dopóki właściciel nie zdecyduje (2026-12-21)
+const _q = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search).get('bark') : null;
+export const BARK_UNIFIED = _q === 'new';
 export function barkLayers(style) {
   if (!Object.hasOwn(LAYERS, style)) throw new Error(`barkLayers: style — one of ${Object.keys(LAYERS).join(', ')}`);
-  return _layers[style] || (_layers[style] = LAYERS[style]());
+  if (_layers[style]) return _layers[style];
+  if (!BARK_UNIFIED) return (_layers[style] = LAYERS[style]());
+  const out = {}; for (const l of ['old', 'young', 'rough']) if (Object.hasOwn(BARK_PRESETS, style + '.' + l)) out[l] = barkMaps(BARK_PRESETS[style + '.' + l]);
+  return (_layers[style] = out);
 }
 
 /* ---------------- kora gatunków PlantKit ---------------- */
@@ -162,6 +169,7 @@ export const BARK_DRAW = {
 
 const _plant = {};
 export function plantBark(kind) {
+  if (BARK_UNIFIED && Object.hasOwn(BARK_PRESETS, 'plant.' + kind)) return _plant[kind] || (_plant[kind] = barkMaps(BARK_PRESETS['plant.' + kind]));
   kind = kind || 'juniper';   // plants without woody stems (ferns, dwarf shrubs, grass): their few stems take juniper bark
   if (_plant[kind]) return _plant[kind];
   const W = 256, H = 512, d = px(W, H), r = lcg(kind.length * 131 + 7), B = BARK_DRAW[kind];
@@ -197,11 +205,145 @@ export function barkStyle(style) {
   const [a, b] = String(style).split('.');
   if (a === 'plant') {
     if (!Object.hasOwn(BARK_DRAW, b)) throw new Error('barkStyle: unknown plant bark ' + b);
-    const p = plantBark(b), h = new Float32Array(p.W * p.H);
+    const p = plantBark(b); if (p.height) return p;
+    const h = new Float32Array(p.W * p.H);
     for (let i = 0; i < h.length; i++) h[i] = (p.rgba[i * 4] * 0.3 + p.rgba[i * 4 + 1] * 0.59 + p.rgba[i * 4 + 2] * 0.11) / 255;
     return { W: p.W, H: p.H, rgba: p.rgba, height: h };
   }
   const L = barkLayers(a);
   if (!Object.hasOwn(L, b)) throw new Error('barkStyle: unknown layer ' + style);
   return L[b];
+}
+
+/* ---------------- jedna kora z parametrami ---------------- */
+// barkMaps(p) → { W, H, rgba, height, ns } — kora z cech (wszystkie wzory powtarzalne na torusie, z ziarnem):
+//   base, deep        barwa powierzchni i dna bruzd [0–255]; contrast — zmienność jasności
+//   furrows           listwy na szerokość kafla (0 — gładka); warp — krętość listew; sharp — wąskie bruzdy (0–1);
+//   depth             głębokość bruzd; plates — poprzeczne pęknięcia listew na długość kafla (płyty)
+//   streaks           podłużne smugi (0–1); fine — drobna chropowatość
+//   peel              łuszczenie płatami (0–1); peelColors — barwy kolejnych warstw spod spodu; peelScale — wielkość płatów
+//   lenticels         przetchlinki: gęstość (0–1); lentRows — rzędy na długość; lentDark — ciemne (1) albo jasne (0);
+//                     lentWidth — grubość kreski (ułamek rzędu)
+//   lichen            porosty na grzbietach (0–1)
+//   warts             wypukłe plamki (przetchlinki młodej kory, brodawki): gęstość (0–1); wartAspect — wydłużenie wzdłuż pnia
+//                     (1 — okrągłe), wartColor — ich barwa
+//   spots, spotColor  płaty odchodzącej kory z barwą spodu (0–1); patches — ciemniejsze plamy starszej kory (0–1)
+//   bands             pasma drugiej barwy (band) na grzbietach — biała kora między czarnymi płytami brzozy (0–1)
+//   rings, ribs       pierścienie (blizny liści palm) i żebra (kaktusy) — liczba na kafel; diamonds — romby (nasady liści);
+//                     areoles — rzędy areoli z cierniami na grzbietach żeber (na długość kafla)
+//   scales            łuski (komórki Woronoja: świerk, kosodrzewina, tarnina) — ile łusek na szerokość kafla
+//   ns                siła mapy normalnych; W, H — rozmiar; seed
+export const BARK_DEFAULTS = {
+  W: 512, H: 512, seed: 1, base: [120, 112, 98], deep: [50, 44, 36], contrast: 0.15,
+  furrows: 0, warp: 0.9, sharp: 0.5, depth: 1, plates: 0, streaks: 0, fine: 0.12,
+  peel: 0, peelColors: null, peelScale: 6, lenticels: 0, lentRows: 26, lentDark: 1, lentWidth: 0.05,
+  lichen: 0, warts: 0, wartAspect: 1, wartColor: [200, 170, 130], spots: 0, spotColor: [214, 168, 136], patches: 0, bands: 0, band: [196, 194, 186], rings: 0, ribs: 0, areoles: 0, diamonds: 0, scales: 0, ns: 4,
+};
+export function barkMaps(p0 = {}) {
+  const p = { ...BARK_DEFAULTS, ...p0 }, W = p.W, H = p.H, S = p.seed * 1000;
+  const rgba = new Uint8ClampedArray(W * H * 4), height = new Float32Array(W * H);
+  const n1 = tileNoise(16, S + 11), n2 = tileNoise(64, S + 12), n3 = tileNoise(8, S + 13), nl = tileNoise(12, S + 14), nc = tileNoise(32, S + 15);
+  const m1 = tileNoise(32, S + 21), pa = tileNoise(6, S + 31), pb = tileNoise(12, S + 32), pw = tileNoise(4, S + 34), lx = tileNoise(16, S + 54);
+  const cells = p.scales > 0 ? tileCells(Math.round(p.scales), Math.round(p.scales * 2 * H / W), S + 77) : null;
+  const PC = p.peelColors || [p.base, p.deep], w1 = tileNoise(64, S + 23), w2 = tileNoise(32, S + 52);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = x / W, v = y / H, fine = n2(u * 64, v * 64) - 0.5;
+    let k = 1, hh = fine * p.fine;                                     // jasność i wysokość powierzchni
+    let col = p.base;
+    // bruzdy i listwy (płyty z poprzecznych pęknięć)
+    if (p.furrows > 0) {
+      const warp = (n3(u * 8, v * 8) - 0.5) * p.warp + (n1(u * 16, v * 16) - 0.5) * 0.25 * p.warp;
+      const xr = u * p.furrows + warp, c = Math.floor(xr), fr = xr - c;
+      let tri = 1 - Math.abs(fr - 0.5) * 2; const lo = 0.36 * p.sharp;
+      tri = Math.min(1, Math.max(0, (tri - lo) / Math.max(0.05, 1 - 2 * lo))); tri = tri * tri * (3 - 2 * tri);
+      let crack = 0;
+      if (p.plates > 0) { const cr = ((v * p.plates + ((c * 0.618) % 1) + (n1(c * 3.1, v * 16) - 0.5) * 0.25) % 1 + 1) % 1; crack = Math.exp(-Math.pow((cr - 0.5) / 0.035, 2)) * (0.5 + 0.5 * n3(c * 2, v * 8)); }
+      const ridge = tri * (1 - crack * 0.8);
+      hh += (ridge - 0.5) * p.depth;
+      col = mixC(p.deep, p.base, ridge);
+      if (p.lichen > 0) { const li = Math.max(0, nl(u * 12, v * 12) - 0.55) * 2.2 * ridge * p.lichen; col = mixC(col, [160, 166, 128], Math.min(1, li)); }
+      if (p.bands > 0 && ridge > 0.5 && n1(u * 24, v * 6) > 1 - 0.28 * p.bands) col = p.band;
+    }
+    // łuski: krawędzie komórek to szczeliny, środki wypukłe
+    if (cells) { const e = cells(u, v), sc = Math.min(1, e / 0.12), dome = Math.min(1, e / 0.5); hh += (sc * 0.6 + dome * 0.4 - 0.5) * p.depth * 0.6; col = mixC(p.deep, col, 0.35 + 0.65 * sc); }
+    // podłużne smugi
+    if (p.streaks > 0) { const st = m1(u * 32, v * 4) - 0.5; k *= 1 + st * 0.4 * p.streaks; hh += st * 0.15 * p.streaks; }
+    // łuszczenie płatami: progi szumu rozciągniętego wzdłuż pnia dzielą korę na warstwy
+    if (p.peel > 0) {
+      const s = p.peelScale, a = pa(u * s, v * s / 2 + (pw(u * 4, v * 4) - 0.5) * 0.8), b = pb(u * s * 2, v * s);
+      const t = (a * 0.75 + b * 0.25) * (PC.length + 1.2) - 0.6, L = Math.max(0, Math.min(PC.length - 1, Math.floor(t))), edge = Math.abs(t - Math.round(t));
+      col = mixC(col, PC[L], p.peel); hh += (L * 0.06 - Math.exp(-edge * 40) * 0.04) * p.peel; k *= 1 - Math.exp(-edge * 30) * 0.18 * p.peel;
+    }
+    // płaty odchodzącej kory i ciemniejsze plamy starszej
+    if (p.patches > 0 && n1(u * 8, v * 2) < 0.3 * p.patches) { k *= 0.87; }
+    if (p.spots > 0) { const pe = w2(u * 32, v * 8); if (pe > 1 - 0.18 * p.spots) { col = p.spotColor; hh += 0.08; } else k *= 1 - (1 - pe) * 0.08; }
+    // wypukłe plamki: przetchlinki młodej kory, brodawki
+    if (p.warts > 0) { const wv = w1(u * 64, v * 64 * p.wartAspect); if (wv > 1 - 0.2 * p.warts) { const t = Math.min(1, (wv - (1 - 0.2 * p.warts)) * 5 + 0.4); col = mixC(col, p.wartColor, t); hh += 0.5 * t; } }
+    // przetchlinki: krótkie poziome kreski w rzędach
+    if (p.lenticels > 0) {
+      const row = (v * p.lentRows + (n1(u * 8, v * 8) - 0.5) * 0.6) % 1, lenX = lx(u * 16, Math.floor(v * p.lentRows) * 3.7);
+      const lent = Math.exp(-Math.pow((row - 0.5) / p.lentWidth, 2)) * (lenX > 1 - 0.38 * p.lenticels ? 1 : 0);
+      if (lent > 0) { col = p.lentDark ? mixC(col, [30, 28, 26], Math.min(1, lent * 1.2)) : mixC(col, [Math.min(255, col[0] * 1.5), Math.min(255, col[1] * 1.45), Math.min(255, col[2] * 1.4)], lent); hh += (p.lentDark ? -0.5 : 0.6) * lent; }
+    }
+    if (p.rings > 0) { const f = (v * p.rings) % 1; k *= 0.72 + 0.35 * Math.min(1, Math.abs(f - 0.5) * 4); hh -= Math.max(0, 0.25 - Math.abs(f - 0.5)) * 0.8; }
+    if (p.ribs > 0) { const f = Math.cos(u * Math.PI * 2 * p.ribs); k *= 0.62 + 0.38 * (0.5 + 0.5 * f); hh += f * 0.25; if (p.areoles > 0 && f > 0.85 && (v * p.areoles) % 1 < 0.14) { col = [235, 228, 200]; k = 1; hh += 0.2; } }
+    if (p.diamonds > 0) { const a = ((u * 6 + v * 4) % 1 + 1) % 1, b = ((u * 6 - v * 4) % 1 + 1) % 1, dm = Math.min(1, Math.min(a, 1 - a, b, 1 - b) * 5); k *= 0.45 + 0.9 * dm * p.diamonds + (1 - p.diamonds) * 0.55; hh += (dm - 0.5) * 0.3 * p.diamonds; }
+    // zmienność jasności i ciepła
+    k *= 1 + ((n1(u * 16, v * 16) - 0.5) * 0.5 + (nc(u * 32, v * 32) - 0.5) * 0.3) * 2 * p.contrast + fine * 0.1;
+    const i = y * W + x, o = i * 4;
+    rgba[o] = col[0] * k; rgba[o + 1] = col[1] * k; rgba[o + 2] = col[2] * k; rgba[o + 3] = 255;
+    height[i] = hh;
+  }
+  return { W, H, rgba, height, ns: p.ns };
+}
+// komórki Woronoja na torusie: NX × NY komórek; zwraca odległość od krawędzi (w komórkach)
+function tileCells(NX, NY, seed) {
+  const r = lcg(seed), pts = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) pts.push([(i + r()) / NX, (j + r()) / NY]);
+  return (u, v) => {
+    const ci = Math.floor(u * NX), cj = Math.floor(v * NY); let d1 = 9, d2 = 9;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const ii = ((ci + di) % NX + NX) % NX, jj = ((cj + dj) % NY + NY) % NY, q = pts[jj * NX + ii];
+      const dx = (q[0] + ((ci + di) - ii) / NX - u) * NX, dy = (q[1] + ((cj + dj) - jj) / NY - v) * NY, d = Math.hypot(dx, dy);
+      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+    }
+    return d2 - d1;
+  };
+}
+function mixC(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+
+// gotowe kory: warstwy GrowKit (dąb, lagerstremia, brzoza) i kora gatunków PlantKit — parametry barkMaps dobrane tak,
+// żeby wyglądały jak dotychczasowe generatory (porównanie kafelków i drzew, 2026-12-21)
+export const BARK_PRESETS = {
+  'oak.old': { W: 1024, H: 1024, base: [170, 153, 129], deep: [52, 45, 37], furrows: 5, warp: 0.9, sharp: 0.5, depth: 1, plates: 7, lichen: 1, contrast: 0.12, fine: 0.12, ns: 6 },
+  'oak.young': { W: 512, H: 512, base: [124, 120, 100], streaks: 1, warts: 1, wartAspect: 0.25, wartColor: [194, 170, 130], contrast: 0.08, fine: 0.1, ns: 3 },
+  'crape.old': { W: 1024, H: 1024, base: [226, 212, 186], peel: 1, peelScale: 6, peelColors: [[226, 212, 186], [182, 112, 66], [150, 146, 134], [128, 136, 112], [204, 150, 104]], contrast: 0.06, fine: 0.05, ns: 3 },
+  'crape.young': { W: 256, H: 256, base: [136, 84, 62], streaks: 1, contrast: 0.08, fine: 0.05, ns: 2 },
+  'birch.old': { W: 1024, H: 1024, base: [228, 226, 218], lenticels: 1, lentRows: 26, lentDark: 1, spots: 1, spotColor: [214, 168, 136], patches: 1, contrast: 0.03, fine: 0.02, ns: 4 },
+  'birch.young': { W: 256, H: 256, base: [118, 70, 52], streaks: 0.6, warts: 1.1, wartAspect: 1, wartColor: [178, 120, 92], contrast: 0.06, fine: 0.05, ns: 3 },
+  'birch.rough': { W: 512, H: 512, base: [74, 68, 62], deep: [34, 32, 30], furrows: 6, warp: 1.2, sharp: 0.35, depth: 1.2, bands: 1, band: [196, 194, 186], contrast: 0.08, fine: 0.1, ns: 6 },
+};
+const PK = {  // cechy dawnej kory PlantKit
+  spruce: { base: [52, 30, 22], plates: true, contrast: 0.45 }, pine: { base: [70, 52, 40], furrows: true, contrast: 0.55 },
+  birch: { base: [222, 220, 210], lenticels: true, contrast: 0.12 }, oak: { base: [72, 66, 58], furrows: true, contrast: 0.7 },
+  palm: { base: [104, 84, 60], diamonds: true, contrast: 0.5 }, acacia: { base: [70, 58, 48], furrows: true, contrast: 0.45 },
+  juniper: { base: [92, 58, 40], shreds: true, contrast: 0.5 }, hazel: { base: [112, 92, 72], lenticels: true, contrast: 0.2 },
+  hawthorn: { base: [96, 88, 78], furrows: true, contrast: 0.45 }, blackthorn: { base: [44, 36, 34], plates: true, contrast: 0.4 },
+  mugo: { base: [78, 72, 66], plates: true, contrast: 0.5 }, creosote: { base: [112, 106, 96], furrows: true, contrast: 0.3 },
+  thornbush: { base: [118, 110, 98], shreds: true, contrast: 0.35 }, saguaro: { base: [70, 100, 58], ribs: 16, contrast: 0.35 },
+  opuntia: { base: [74, 108, 56], contrast: 0.2 }, larch: { base: [96, 56, 40], furrows: true, plates: true, contrast: 0.55 },
+  dwarfbirch: { base: [92, 50, 40], lenticels: true, contrast: 0.25 }, baobab: { base: [148, 132, 120], furrows: true, contrast: 0.22 },
+  coconut: { base: [128, 120, 106], rings: true, contrast: 0.3 }, banana: { base: [104, 112, 58], streaks: true, contrast: 0.35 },
+  treefern: { base: [62, 44, 32], shreds: true, diamonds: true, contrast: 0.5 }, kapok: { base: [112, 110, 100], furrows: true, contrast: 0.2 },
+};
+// cechy PlantKit → parametry: bruzdy 7 na obwód, płyty, łuski (gęste wąskie bruzdy), pierścienie (co 26 px z 512)
+for (const [k, b] of Object.entries(PK)) {
+  const dk = (s) => b.base.map((c) => Math.round(c * s));
+  BARK_PRESETS['plant.' + k] = { W: 256, H: 512, base: dk(1 + b.contrast * 0.4), deep: dk(Math.max(0.2, 1 - b.contrast * 1.2)), contrast: b.contrast * 0.5,
+    furrows: b.furrows ? 7 : b.shreds ? 14 : 0, sharp: b.shreds ? 0.3 : 0.5, depth: b.furrows || b.shreds ? 1 : 0, plates: b.plates ? 9 : 0,
+    lenticels: b.lenticels ? (k === 'birch' ? 1 : 0.5) : 0, lentDark: k === 'birch' ? 1 : 0, lentRows: k === 'birch' ? 30 : 20,
+    rings: b.rings ? 20 : 0, ribs: b.ribs || 0, diamonds: b.diamonds ? 1 : 0, streaks: b.streaks ? 1 : 0, ns: 3 };
+  if (b.plates && !b.furrows) Object.assign(BARK_PRESETS['plant.' + k], { plates: 0, scales: 6, depth: 0.9 });
+  if (b.plates && b.furrows) Object.assign(BARK_PRESETS['plant.' + k], { plates: 0, scales: 5, depth: 0.8 });
+  if (b.ribs) BARK_PRESETS['plant.' + k].areoles = 23;
+  if (b.lenticels) Object.assign(BARK_PRESETS['plant.' + k], k === 'birch' ? { patches: 1 } : { lenticels: 1, lentRows: 60, lentWidth: 0.16 });
 }

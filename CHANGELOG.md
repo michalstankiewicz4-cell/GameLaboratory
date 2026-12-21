@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.197.0 — 2026-12-21 (jedna kora z parametrami — do porównania, `?bark=new`)
+
+- **Wspólna kora z parametrami** (`barkMaps` w `js/render/materials/bark.js`): bruzdy i listwy z poprzecznymi
+  pęknięciami (płyty), łuski (komórki Woronoja), łuszczenie płatami w kolejnych barwach, przetchlinki (ciemne albo
+  jasne kreski), wypukłe plamki i brodawki, płaty odchodzącej kory, porosty, pasma, pierścienie, żebra z areolami,
+  romby, smugi — każda kora to zestaw liczb (`BARK_PRESETS`): 7 warstw GrowKit i 22 gatunki PlantKit. Kora PlantKit
+  dostaje wysokość (mapa nierówności z niej zamiast z barwy).
+- **Na razie do porównania:** nowa kora tylko z `?bark=new` w adresie strony (laboratorium biologiczne, roślin),
+  bez tego — dawna, co do piksela jak dotąd. Decyzja właściciela po obejrzeniu na drzewach.
+
 ## Program 0.196.0 — 2026-12-21 (kora drzew w MatKit)
 
 Właściciel: „czy korę drzew można zrobić jako powierzchnię, jak metal, i żeby drzewo z niej korzystało bez psucia”.

@@ -362,6 +362,19 @@ export function barkTexture(kind) {
   g.putImageData(new ImageData(b.rgba, b.W, b.H), 0, 0);
   return (_barkTex[kind] = tex(c, true));
 }
+// wysokość kory gatunku (szarość) — mapa nierówności materiału; kora bez wysokości — jej barwa jak dotąd
+const _barkBump = {};
+export function barkBump(kind) {
+  kind = kind || 'juniper';
+  if (_barkBump[kind]) return _barkBump[kind];
+  const b = plantBark(kind); if (!b.height) return barkTexture(kind);
+  let lo = Infinity, hi = -Infinity; for (const v of b.height) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const [c, g] = cnv(b.W, b.H), d = g.createImageData(b.W, b.H), k = 255 / Math.max(1e-6, hi - lo);
+  for (let i = 0; i < b.height.length; i++) { const v = (b.height[i] - lo) * k; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; }
+  g.putImageData(d, 0, 0);
+  const t = tex(c, true); t.colorSpace = THREE.NoColorSpace;   // wysokość, nie barwa
+  return (_barkBump[kind] = t);
+}
 
 /* ---------------- geometry builder ---------------- */
 class Geo {
@@ -912,7 +925,7 @@ const AUTUMN = {
 };
 export function plantMaterials(id, wu) {
   const S = SPECIES[id], bt = barkTexture(S.bark), lt = leafTexture(S.leaf);
-  const bark = new THREE.MeshStandardMaterial({ map: bt, bumpMap: bt, bumpScale: 2.0, roughness: 0.92, metalness: 0 });
+  const bark = new THREE.MeshStandardMaterial({ map: bt, bumpMap: barkBump(S.bark), bumpScale: 2.0, roughness: 0.92, metalness: 0 });
   const leaf = new THREE.MeshStandardMaterial({ map: lt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 1, metalness: 0, envMapIntensity: 0.7 });
   addWind(bark, wu, false); addWind(leaf, wu, true, S.deciduous ? AUTUMN[id] : '');
   translucent(leaf, { amount: 0.5, tint: [1.1, 1.25, 0.55] });   // liść pod słońce: żółtozielony (js/render/translucency.js)
