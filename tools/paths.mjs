@@ -7,7 +7,8 @@
 // 2. Wzmianki — ścieżka w `odwrotnych apostrofach` albo w linku markdown w docs/*.md, CLAUDE.md, plikach README
 //    i komentarzach kodu, zaczynająca się od folderu repozytorium (js/, labs/, tools/, docs/, ui/, vendor/, assets/,
 //    fonts/): ostrzeżenie, gdy jej nie ma (tekst wskazuje donikąd). Historia (CHANGELOG.md, docs/history/) jest pomijana:
-//    opisuje przeszłość celowo; plan kopiowania z poligonu (docs/guides/poligon.md) — pliki poligonu i przyszłe.
+//    opisuje przeszłość celowo; plan kopiowania z poligonu (docs/guides/poligon.md) i opisy laboratoriów poligonu
+//    (docs/poligon/) — pliki poligonu i przyszłe.
 //    Wyniki narzędzi (tools/out/) nie są sprawdzane.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, relative, normalize, sep } from 'node:path';
@@ -19,7 +20,7 @@ const SKIP_DIRS = new Set(['.git', 'node_modules', 'vendor', '__pycache__', 'out
 // teksty historyczne (zapis stanu z chwili napisania): dzienniki zmian, historia, przeglądy kodu innych AI w
 // AI_COLLABORATION.md, opublikowane wpisy bloga; plan kopiowania z poligonu nazywa pliki poligonu i ścieżki, które
 // powstaną dopiero po skopiowaniu
-const SKIP_TEXT = [join('docs', 'history'), join('docs', 'AUDIT.md'), join('docs', 'guides', 'poligon.md'), 'AI_COLLABORATION.md', 'blog'];
+const SKIP_TEXT = [join('docs', 'history'), join('docs', 'AUDIT.md'), join('docs', 'guides', 'poligon.md'), join('docs', 'poligon'), 'AI_COLLABORATION.md', 'blog'];
 const isHistory = (r) => r === 'CHANGELOG.md' || r.endsWith(`${sep}CHANGELOG.md`) || SKIP_TEXT.some((s) => r.startsWith(s) || r === s);
 // identyfikatory reguł kontroli jakości (np. `js/proto-in`) wyglądają jak ścieżki — to nie są wzmianki o plikach
 const RULE_IDS = new Set(['tools/quality/static.mjs', 'tools/quality.mjs'].flatMap((f) => {

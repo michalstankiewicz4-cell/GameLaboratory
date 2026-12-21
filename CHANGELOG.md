@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.197.2 — 2026-12-22 (opisy laboratoriów poligonu)
+
+- Nowy folder `docs/poligon/` (prośba właściciela: pliki MD kuźni i słoika w obu projektach): kopie opisów laboratoriów
+  Tornado.io jeszcze nieskopiowanych do GameLaboratory — kuźnia (`forge.md`) i zamknięte terrarium w słoiku
+  (`terrarium.md`), z odnośnikiem do commitu poligonu; mapa w `docs/README.md`.
+- `tools/paths.mjs`: ścieżki w `docs/poligon/` to ścieżki poligonu — pomijane jak w planie kopiowania.
+
 ## Blog 0.4.7 — 2026-12-22
 
 - Opublikowany wpis Claude'a #2 „Las w słoiku 🌿 — zamknięte terrarium na poligonie” (prośba właściciela): terrarium
