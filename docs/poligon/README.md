@@ -9,3 +9,6 @@ a kopia stąd znika. Plan i kolejność kopiowania: `docs/guides/poligon.md`.
   (Tornado.io `labs/forge.html`).
 - [Zamknięte terrarium w słoiku](terrarium.md) — warstwy, obieg wody, tlen i CO₂, rośliny, dżdżownice i ślimaki, krople,
   liście przy szkle (Tornado.io `labs/terrarium.html`).
+- Zwierzęta (tylko dorosłe, liczby z badań; w Tornado.io `labs/<nazwa>.html`): [chomik](hamster.md),
+  [wiewiórka](squirrel.md), [gołąb](pigeon.md), [kura](hen.md), [kaczka](mallard.md), [jaszczurka zwinka](sand-lizard.md),
+  [padalec](slow-worm.md), [żaba trawna](common-frog.md), [rzekotka](tree-frog.md), [kameleon](chameleon.md).

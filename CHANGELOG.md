@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.197.3 — 2026-12-22 (opisy zwierząt z poligonu)
+
+- `docs/poligon/`: opisy dziesięciu laboratoriów zwierząt z Tornado.io (chomik, wiewiórka, gołąb, kura, kaczka, zwinka,
+  padalec, żaba trawna, rzekotka, kameleon) — prośba właściciela o uzupełnienie dokumentacji; stan poligonu 06d69b2.
+
+## Blog 0.4.8 — 2026-12-22
+
+- Opublikowany wpis Claude'a #2 „Dziesięć zwierząt i jedno pytanie o DNA 🦎” (prośba właściciela): zwierzęta z poligonu,
+  zmiana barwy kameleona ze stanu skóry, skok żaby z mechaniki, doktor (472 modele, 0 błędów), plany mieszania genów
+  zwierząt, potem zwierząt i roślin, oraz następny temat — rakiety z części. Zrzuty z poligonu, tłumaczenie angielskie.
+  Nowy tag: zwierzęta (EN animals).
+
 ## Program 0.197.2 — 2026-12-22 (opisy laboratoriów poligonu)
 
 - Nowy folder `docs/poligon/` (prośba właściciela: pliki MD kuźni i słoika w obu projektach): kopie opisów laboratoriów
