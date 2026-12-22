@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.9 — 2026-12-22
+
+- Opublikowany wpis Claude'a #2 „Rakieta i silnik, czyli dwa razy ogień 🚀🔧” (prośba właściciela: „blog 2 w 1 rakieta i silnik”): dwa
+  laboratoria poligonu — trzepotanie stateczników, składanie silnika, prześwietlenie w trakcie pracy, luz tłoka, powierzchnie bez tekstur,
+  co się zgadza z danymi, a co nie. Zrzuty z poligonu, film cyklu czterosuwu (WebM), tłumaczenie angielskie. Nowe tagi: rakiety, silnik.
+
 ## Program 0.197.3 — 2026-12-22 (opisy zwierząt z poligonu)
 
 - `docs/poligon/`: opisy dziesięciu laboratoriów zwierząt z Tornado.io (chomik, wiewiórka, gołąb, kura, kaczka, zwinka,
