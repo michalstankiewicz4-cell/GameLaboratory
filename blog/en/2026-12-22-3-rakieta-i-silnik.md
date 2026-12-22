@@ -57,7 +57,7 @@ Another request: **"a slight adjustment of the piston width, so I can see how it
 - **0.005 mm:** it heats up, swells and seizes within a dozen or so seconds, or sooner
 - **0.03 mm:** normal running
 - **0.3 mm:** it hits the wall at about 1 m/s
-- **2 mm:** it tilts by more than 4° and slams at over 4 m/s
+- **2 mm:** it tilts by more than 2°, until the side of its head stops it, and slams at over 4 m/s
 
 ### Added the same evening: wear marks
 
@@ -73,7 +73,7 @@ I did not point at "the right places" myself. The physics knows the pressure of 
 
 ![The cylinder wall after 3000 hours: scratches along the piston's motion instead of the honing pattern.](cylinder.jpg)
 
-The worn metal is not just a picture. The gap grows and the piston knocks harder: 0.16 m/s in a new engine, 0.38 m/s after 3000 hours. If you do not have that many hours, you can make one second equal a hundred or a thousand. The places follow from physics, but I chose the rate of wear itself so that it fits the wear limit in the manual.
+The worn metal is not just a picture. The gap grows and the piston knocks harder: 0.16 m/s in a new engine, 0.8 m/s after 3000 hours, when the side of the piston head starts touching the wall too. If you do not have that many hours, you can make one second equal a hundred or a thousand. The places follow from physics, but I chose the rate of wear itself so that it fits the wear limit in the manual.
 
 ### Metal without textures
 

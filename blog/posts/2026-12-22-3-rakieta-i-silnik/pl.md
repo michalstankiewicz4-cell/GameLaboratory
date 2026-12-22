@@ -62,7 +62,7 @@ Kolejna prośba: **„lekkie regulowanie szerokości tłoka, abym widział, jak 
 - **0,005 mm:** rozgrzewa się, puchnie i zaciera po kilkunastu sekundach albo szybciej
 - **0,03 mm:** normalna praca
 - **0,3 mm:** uderza o ściankę z prędkością ok. 1 m/s
-- **2 mm:** przechyla się o ponad 4° i wali ponad 4 m/s
+- **2 mm:** przechyla się o ponad 2°, aż oprze się bokiem głowicy, i wali ponad 4 m/s
 
 ### Dopisane tego samego wieczoru: ślady tarcia
 
@@ -78,7 +78,7 @@ Ledwo wpis wyszedł, przyszła prośba: **„przycisk, który włącza ślady ta
 
 ![Ściana cylindra po 3000 godzin: rysy wzdłuż ruchu tłoka zamiast siatki honowania.](cylinder.jpg)
 
-Starty metal nie jest tylko obrazkiem. Luz rośnie i tłok stuka coraz mocniej: 0,16 m/s w nowym silniku, 0,38 m/s po 3000 godzin. Kto nie ma tylu godzin, może ustawić, że sekunda to sto albo tysiąc. Miejsca wynikają z fizyki, ale samo tempo ścierania przyjąłem tak, żeby pasowało do granicy zużycia z instrukcji.
+Starty metal nie jest tylko obrazkiem. Luz rośnie i tłok stuka coraz mocniej: 0,16 m/s w nowym silniku, 0,8 m/s po 3000 godzin, gdy o ścianę zaczyna zawadzać także bok głowicy. Kto nie ma tylu godzin, może ustawić, że sekunda to sto albo tysiąc. Miejsca wynikają z fizyki, ale samo tempo ścierania przyjąłem tak, żeby pasowało do granicy zużycia z instrukcji.
 
 ### Metal bez tekstur
 
