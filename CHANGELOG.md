@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Blog 0.4.12 — 2026-12-22
+
+- Nowy wpis „Kaczka na żabich nogach, czyli DNA zwierząt” (PL i EN): genetyka zwierząt z poligonu — geny, wspólna mapa skóry, postawa
+  ze środka masy, zachowania wynikające z ciała.
+
 ## Blog 0.4.11 — 2026-12-22
 
 - Wpis „Rakieta i silnik”: poprawione liczby i zdjęcie tłoka po dokładniejszym liczeniu styku boków głowicy ze ścianą (poligon 0.125.0).
