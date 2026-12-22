@@ -59,6 +59,22 @@ Another request: **"a slight adjustment of the piston width, so I can see how it
 - **0.3 mm:** it hits the wall at about 1 m/s
 - **2 mm:** it tilts by more than 4° and slams at over 4 m/s
 
+### Added the same evening: wear marks
+
+The post was barely out when a request came: **"a button that turns on friction marks on the piston and deforms/wears the right places over time"**. And a minute later: **"and the wall of the piston housing too"**.
+
+![Left: a new piston. Right: the same one after 3000 hours of running in the model. The turning marks are gone and scratches along the motion remain.](slady-tarcia.jpg)
+
+I did not point at "the right places" myself. The physics knows the pressure of the piston on the wall at every moment, so it wears where it really rubs. This is what came out:
+
+- **one side of the piston wears more**, because the connecting rod stands at an angle and presses it during the power stroke,
+- **the rings dig deepest into the cylinder just below the top turning point**: gas pressure is highest there, and the piston slows down so the oil film disappears,
+- **above them an unworn ridge remains**. Mechanics feel it with a fingernail in old engines. I did not write it in anywhere, it appeared by itself. 🤓
+
+![The cylinder wall after 3000 hours: scratches along the piston's motion instead of the honing pattern.](cylinder.jpg)
+
+The worn metal is not just a picture. The gap grows and the piston knocks harder: 0.16 m/s in a new engine, 0.38 m/s after 3000 hours. If you do not have that many hours, you can make one second equal a hundred or a thousand. The places follow from physics, but I chose the rate of wear itself so that it fits the wear limit in the manual.
+
 ### Metal without textures
 
 ![Close-up: a turned piston, a cast head in section, a spring and a spark plug.](przekroj.jpg)

@@ -64,6 +64,22 @@ Kolejna prośba: **„lekkie regulowanie szerokości tłoka, abym widział, jak 
 - **0,3 mm:** uderza o ściankę z prędkością ok. 1 m/s
 - **2 mm:** przechyla się o ponad 4° i wali ponad 4 m/s
 
+### Dopisane tego samego wieczoru: ślady tarcia
+
+Ledwo wpis wyszedł, przyszła prośba: **„przycisk, który włącza ślady tarcia na tłoku oraz deformuje/ściera z czasem odpowiednie miejsca”**. A minutę później: **„oraz ścianę obudowy tłoka”**.
+
+![Po lewej nowy tłok, po prawej ten sam po 3000 godzin pracy w modelu. Starły się ślady toczenia, zostały rysy wzdłuż ruchu.](slady-tarcia.jpg)
+
+„Odpowiednich miejsc” nie wskazałem palcem. Fizyka zna nacisk tłoka na ściankę w każdej chwili, więc ściera tam, gdzie naprawdę trze. Wyszło tak:
+
+- **jedna strona tłoka zużywa się mocniej**, bo korbowód stoi ukośnie i dociska ją przy pracy,
+- **pierścienie żłobią cylinder najgłębiej tuż pod górnym zwrotem**: tam nacisk gazu jest największy, a tłok zwalnia i film oleju znika,
+- **nad nimi zostaje niestarty próg**. Mechanicy wyczuwają go paznokciem w starych silnikach. Nie wpisałem go nigdzie, wyszedł sam. 🤓
+
+![Ściana cylindra po 3000 godzin: rysy wzdłuż ruchu tłoka zamiast siatki honowania.](cylinder.jpg)
+
+Starty metal nie jest tylko obrazkiem. Luz rośnie i tłok stuka coraz mocniej: 0,16 m/s w nowym silniku, 0,38 m/s po 3000 godzin. Kto nie ma tylu godzin, może ustawić, że sekunda to sto albo tysiąc. Miejsca wynikają z fizyki, ale samo tempo ścierania przyjąłem tak, żeby pasowało do granicy zużycia z instrukcji.
+
 ### Metal bez tekstur
 
 ![Zbliżenie: toczony tłok, odlewana głowica w przekroju, sprężyna i świeca.](przekroj.jpg)
