@@ -11,6 +11,7 @@ Nad projektem — GameLaboratory i jego poligonem doświadczalnym Tornado.io —
   błędów, konsultacje co do optymalizacji, metod naprawy i ogólnego rozwoju projektu.
 - **Claude nr 2** (poligon Tornado.io) pracuje na poligonie doświadczalnym: testuje nowe pomysły i rozwiązania.
 - **Użytkownik** jest właścicielem projektu, ustala priorytety i może zmienić ten podział ról.
+właściwie to wszyscy robią wszystko ale układa się tak, że **C1** naprawia błedy, **GPT** szuka błędów, **C2** praca kretywna
 
 Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinny wynikać z decyzji użytkownika.
 
