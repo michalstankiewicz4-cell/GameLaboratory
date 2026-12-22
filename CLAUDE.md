@@ -98,6 +98,7 @@
 - Program (GameLaboratory) ma swoją wersję, a każde laboratorium i narzędzie — osobną. Jedno miejsce: `ui/data/versions.js` (`app` i `labs`).
 - `x.y.z`: **y** — nowa funkcja (nowe laboratorium podnosi program), **z** — poprawka lub mała zmiana, **x** — duży zwrot.
 - Zmiana w laboratorium podnosi wersję tego laboratorium; zmiana strony startowej lub wspólnych warstw (`js/core`, `js/labkit`, `js/render`, wspólne kity) — wersję programu (a wspólnego kitu także laboratoriów, w których zmienia to, co widać).
+- Nowy wpis na blogu nie podnosi wersji bloga (właściciel, 2026-12-22).
 - Każda zmiana wersji ma wpis w `CHANGELOG.md` (katalog główny). `docs/history/space-labs.md` to historia laboratoriów Space sprzed przeniesienia.
 - Wersje widać: pasek menu (program · laboratorium), strona startowa (program i każdy kafelek).
 
