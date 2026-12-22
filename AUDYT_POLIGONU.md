@@ -4,10 +4,10 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ## Punkt wznowienia audytu
 
-- Ustalenia P-01–P-294 są zapisane niżej. Kolejny numer to **P-295**. Starsze zgłoszenia przeniesione z pliku współpracy zachowują swoje numery.
+- Ustalenia P-01–P-398 są zapisane niżej. Kolejny numer to **P-399**. Starsze zgłoszenia przeniesione z pliku współpracy zachowują swoje numery.
 - Przy kontynuacji sprawdzić, czy `main` zmienił się od badanego commita. Każde nowe zgłoszenie powiązać z badaną wersją, ścieżką, skutkiem i sposobem weryfikacji. Zapisywać potwierdzone ustalenia w tym pliku po kilku zgłoszeniach oraz przed każdą przerwą.
 - Przegląd przeniesień można pogłębić próbami pełnych ścieżek w przeglądarce. Dalej sprawdzać pozostały kod GameLaboratory zgodnie z dokumentacją. Zakres już wykonanej kontroli znajduje się na końcu raportu.
-- Opublikowany zakres obejmuje P-01–P-294.
+- Opublikowany zakres obejmuje P-01–P-398.
 
 ## Ustalenia
 
@@ -2066,6 +2066,7 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-279 · Całka skokowej prędkości dodaje drogę w chwili ruszenia
 
+- **Powiązanie**  Ponowna weryfikacja [P-128](#p-128--całkowanie-skoku-prędkości-dodaje-drogę-w-chwili-skoku) na późniejszym commicie. Liczyć jako jeden problem.
 - **Kod**  [próbkowanie ścieżki skokowej](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/anim.js#L18-L26), [użycie końcowej wartości w regule Simpsona](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/anim.js#L43-L53).
 - **Przyczyna i skutek**  Dla interpolacji `step` wartość zmienia się dokładnie na granicy klucza. Simpson bierze nową wartość na końcu poprzedniego przedziału, więc część przyszłej prędkości trafia do całki przed rozpoczęciem właściwego ruchu.
 - **Potwierdzenie w Node.js**  Dla prędkości 0 do 1 s i 60 od tej chwili droga w `0.999999 s` wyniosła 0. W `1 s` wyniosła już `0.083333`, a w `1.5 s` `30.083333`. Ciągła całka powinna dać odpowiednio 0, 0 i 30.
@@ -2176,6 +2177,737 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Potwierdzenie w Node.js**  Dla projektu z wyłączonym pasażerem i jedną kwestią pasażera w ujęciu kod ścieżki audio zwrócił jedno źródło głosu. Mechanizm budowy obsady pomija model dla `on: false`.
 - **Propozycja**  Zdefiniować, czy kwestia wyłączonego aktora ma zostać pominięta, oznaczona przez Doktora albo jawnie włączona jako głos spoza kadru. Stosować tę samą decyzję do audio, napisów i podglądu.
 
+## Dalsza kontrola studia, kamery i ścieżek od P-295
+
+### P-295 · Kliknięcie krótkiego ujęcia z przenikaniem może pokazać inne ujęcie
+
+- **Kod**  [zaznaczanie po kliknięciu ścieżki ujęć](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L81-L91), [wyszukiwanie ujęcia w czasie filmu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L238-L245).
+- **Przyczyna i skutek**  Po kliknięciu oś czasu ustawia zaznaczenie na wybranym ujęciu, a głowicę przesuwa o pełny czas jego przenikania. Jeśli przejście jest dłuższe od ujęcia, głowica wypada już w następnej pozycji montażu.
+- **Potwierdzenie w Node.js**  Drugie ujęcie zaczynało się w 4 s, trwało 1 s i miało przenikanie 4 s. Kliknięcie ustawiło `sel: 1` i czas 8,001 s, który EditKit przypisał do trzeciego ujęcia.
+- **Propozycja**  Wyznaczać czas kliknięcia wewnątrz zakresu ujęcia, zachowując możliwość podglądu przejścia. Sprawdzić także ujęcie o minimalnej długości.
+
+### P-296 · Pierwszy ruch krawędzi usuwa element przechwytujący wskaźnik
+
+- **Kod**  [tworzenie i podmiana elementów ujęć](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L81-L91), [przechwytywanie wskaźnika i aktualizacja czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L122-L126), [przebudowa osi czasu po zmianie projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L146-L151).
+- **Przyczyna i skutek**  Przy przeciąganiu uchwyt przyjmuje przechwycenie wskaźnika. Pierwsze `pointermove` wywołuje `changedProject(false)`, które i tak buduje od nowa wszystkie ujęcia i handlery. Kolejne zdarzenia mogą stracić aktywny uchwyt, a zakończenie gestu może nie trafić do jego callbacku.
+- **Potwierdzenie w Node.js**  Po pierwszym wywołaniu `pointermove` długość zmieniła się z 4 na ok. 5,29 s, a element mający uchwyt zniknął z drzewa kontrolowanego DOM. Przechwytywania na prawdziwym urządzeniu nie sprawdzano.
+- **Propozycja**  Przenieść uchwyt przechwytujący na stały element osi albo utrzymać węzeł DOM do końca gestu. Aktualizować szerokość podglądu podczas ruchu, a przebudowę wykonać po zwolnieniu wskaźnika.
+
+### P-297 · Dodanie kolejnej domyślnej kwestii zaznacza wcześniejszy dialog
+
+- **Kod**  [dodawanie i wyszukiwanie nowej kwestii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L318-L325), [edycja zaznaczonej kwestii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L326-L333).
+- **Przyczyna i skutek**  Nowa kwestia ma domyślną treść `Nowa kwestia.`. Po sortowaniu kod wybiera pierwszy rekord o tej treści. Jeśli wcześniejszy rekord wciąż ma ten tekst, formularz otwiera go do edycji zamiast nowej pozycji.
+- **Potwierdzenie w Node.js**  Do projektu z domyślną kwestią w sekundzie 0 dodano drugą w sekundzie 3. Zaznaczenie wskazało indeks 0.
+- **Propozycja**  Zachować uchwyt do nowo utworzonego rekordu przy sortowaniu albo nadać kwestiom trwałe ID. Używać tej tożsamości również dla zaznaczenia na osi i w formularzu.
+
+### P-298 · Zmiana czasu kwestii może przekierować dalszą edycję na inną kwestię
+
+- **Kod**  [normalizacja zmienionego projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L146-L150), [zaznaczenie i edycja przez indeks](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L318-L337), [sortowanie kwestii po czasie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L103-L107).
+- **Przyczyna i skutek**  Formularz przechowuje indeks zaznaczonej kwestii. Po zmianie czasu `changedProject(false)` normalizuje i sortuje listę, ale zostawia indeks oraz istniejące kontrolki. Kolejne pola mogą już zapisywać do innego rekordu.
+- **Potwierdzenie w Node.js**  Po przesunięciu `Different` z 1 s do 5 s wcześniejszy indeks wskazywał `Nowa kwestia.` z 3 s. Przycisk formularza nadal pokazywał `Different` z 1 s.
+- **Propozycja**  Śledzić tożsamość edytowanej kwestii po zmianie kolejności, a następnie odświeżać listę, formularz i zaznaczenie we wspólnym przebiegu.
+
+### P-299 · Niepoprawny zapis dziennika może zablokować inicjalizację studia
+
+- **Kod**  [odczyt i początkowe renderowanie dziennika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L498-L513), [późniejszy start API i widoku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L529-L575).
+- **Przyczyna i skutek**  Kod sprawdza poprawność tekstu JSON, lecz nie sprawdza wartości po odczycie. `showJournal()` rusza przed rejestracją API i odczytuje pola wpisów. Zapis z niepełnym rekordem lub `null` przerywa inicjalizację.
+- **Potwierdzenie w Node.js**  Zastępczy magazyn zwrócił prawidłowy składniowo zapis `[null]`. Pierwszy przebieg `showJournal()` rzucił przy odczycie `ok`.
+- **Propozycja**  Po odczycie wymagać tablicy i zachować rekordy o poprawnym schemacie. Brak lub błąd wpisu dziennika nie powinien powstrzymywać otwarcia studia.
+
+### P-300 · Eksport storyboardu może połączyć stare klatki z nazwą i kadrem nowego projektu
+
+- **Kod**  [tworzenie listy klatek oraz późniejszy eksport PNG](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L480-L493).
+- **Przyczyna i skutek**  Okno zamyka listę wygenerowanych klatek w callbacku przycisku eksportu. Nazwę oraz proporcje obrazu pobiera dopiero przy pobieraniu z bieżącego projektu. Zmiana projektu w otwartym studiu może opisać poprzednie klatki nowym tytułem i zmienić ich skalowanie.
+- **Potwierdzenie w Node.js**  Kontrolowany storyboard zawierał `A-1` i `A-2`. Przed pobraniem ustawiono `Film B` i proporcje 1:1. Nagłówek i nazwa pobrania wskazywały `Film B`, a arkusz wykorzystał nowe proporcje przy starych klatkach.
+- **Propozycja**  Zapamiętywać nazwę oraz proporcje przy generowaniu storyboardu i używać tej samej migawki w oknie i eksporcie. Oznaczyć podgląd jako nieaktualny po zmianie projektu, jeśli ma reprezentować bieżący stan.
+
+### P-301 · Scenariusz ponad limit może zmienić projekt i dopiero potem przerwać import
+
+- **Kod**  [kompilacja listy ujęć bez wspólnego limitu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/script.js#L58-L67), [ograniczenie projektu do 200 ujęć](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L89-L92), [wczytanie projektu przed samokadrowaniem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L454-L469), [odczyt ujęcia przez samokadrowanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/tools.js#L26-L29).
+- **Przyczyna i skutek**  Kompilator wylicza instrukcje samokadrowania dla każdej pozycji. Studio wczytuje projekt, który po normalizacji ma najwyżej 200 ujęć, i dopiero wtedy próbuje samokadrować według pierwotnej listy. Przekroczony indeks może przerwać operację po zastąpieniu aktywnego projektu.
+- **Potwierdzenie w Node.js**  Scenariusz 201 ujęć bez ogniskowej dał załadowany projekt z 200 ujęciami. Kontrolowany callback otrzymał następnie indeks 200, dla którego nie było ujęcia. W rzeczywistej funkcji `autoFrame()` dostęp do `E.L[k]` jest bez sprawdzenia.
+- **Propozycja**  Walidować lub obcinać ujęcia razem z instrukcjami przed wczytaniem. Zastosować projekt dopiero po poprawnym przygotowaniu całości albo wyświetlić czytelny błąd limitu przed zmianą stanu.
+
+### P-302 · Nieudane wczytanie miniatury blokuje pobranie całego storyboardu
+
+- **Kod**  [ładowanie miniatur i warunek pobrania PNG](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L487-L494).
+- **Przyczyna i skutek**  Eksport liczy wyłącznie zdarzenia `onload`. Jeśli choć jeden obraz nie zostanie odczytany, licznik nie dochodzi do zera. Brakuje ścieżki błędu i informacji dla użytkownika.
+- **Potwierdzenie w Node.js**  Arkusz z dwiema klatkami nie wygenerował pobrania po wczytaniu pierwszego obrazu. Drugi obraz nie miał procedury `onerror`. Po kontrolnym wywołaniu obu `onload` pobranie zadziałało.
+- **Propozycja**  Obsłużyć nieudaną miniaturę. Można narysować pusty kafel i skończyć arkusz albo przerwać eksport z numerem wadliwej klatki.
+
+### P-303 · Dziennik może zgłosić błąd po udanej zmianie projektu przez API
+
+- **Kod**  [serializacja argumentów polecenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L500-L505), [wywołanie operacji przed zapisaniem dziennika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L564-L570).
+- **Przyczyna i skutek**  Argumenty są serializowane dopiero po wykonaniu polecenia. Jeśli zawierają cykliczne odwołanie w polu, które polecenie może pominąć, zapis dziennika rzuca wyjątek. Kontroler zgłasza porażkę mimo skutku wcześniejszej operacji.
+- **Potwierdzenie w Node.js**  W kontrolowanym API polecenie `load` wykonało zmianę raz i zwróciło sukces. Otaczająca je rzeczywista funkcja dziennika rzuciła `Converting circular structure to JSON` przy serializacji przekazanego obiektu.
+- **Propozycja**  Uodpornić dziennik na argumenty nieobsługiwane przez JSON albo walidować je przed wykonaniem. Błąd zapisu dziennika powinien pozwolić zachować prawidłowy wynik już wykonanego polecenia.
+
+### P-304 · Studio potwierdza skopiowanie dziennika mimo odmowy schowka
+
+- **Kod**  [komunikat kopiowania dziennika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L507-L512).
+- **Przyczyna i skutek**  Obsługa Copy wywołuje `writeText()`, pomija jego odrzucenie i od razu pokazuje potwierdzenie. Komunikat pojawia się też przy braku interfejsu schowka.
+- **Potwierdzenie w Node.js**  Kontrolowany schowek odrzucił zapis, a Studio pokazało `0 poleceń — skopiowano`.
+- **Propozycja**  Pokazywać potwierdzenie dopiero po udanym zapisie. W razie odmowy pozostawić dziennik dostępny do skopiowania i pokazać komunikat o wyniku.
+
+### P-305 · Polecenie doszlifowania kamery może przekroczyć żądaną liczbę podklatek
+
+- **Kod**  [liczba dodawanych podklatek w przebiegu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/film-camera.js#L90-L104), [pętla doszlifowania i obliczanie limitu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/film-camera.js#L293-L299).
+- **Przyczyna i skutek**  `refine()` kontroluje liczbę podklatek przed rozpoczęciem każdej iteracji. `renderFrame(true)` dodaje cały blok z ustawień, nawet gdy do celu brakuje jednej próbki. Ten sam błąd pozwala przekroczyć limit 64 nowych podklatek w wywołaniu.
+- **Potwierdzenie w Node.js**  Przy 20 dotychczasowych podklatkach i bloku po 4 `refine(21)` dodało 4 i zakończyło się na 24.
+- **Propozycja**  Przekazywać do renderowania rozmiar ostatniego bloku ograniczony pozostałą liczbą podklatek i sprawdzać granicę zarówno celu, jak i maksymalnej pracy jednego wywołania.
+
+### P-306 · Po zmianie kierunku samochód może stać na końcu trasy z włączonym cofaniem
+
+- **Kod**  [całkowanie prędkości i ograniczenie pozycji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/set.js#L94-L106), [pozycja auta, sterowanie i obrót kół](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/set.js#L112-L125).
+- **Przyczyna i skutek**  Nieograniczona w czasie całka nadal powiększa przebyty dystans po osiągnięciu końca otwartej trasy. Odwrócenie prędkości najpierw musi odjąć nadmiar dystansu. W tym czasie `speedAt()` zgłasza cofanie, lecz współrzędna na trasie wciąż pozostaje przy końcu.
+- **Potwierdzenie w Node.js**  Dla trasy o długości 10 m auto osiągnęło koniec po 1 s. Po zmianie z 10 m/s na −5 m/s w sekundzie 2 prędkość wynosiła −5 m/s, ale obliczana pozycja pozostała na 10 m aż do sekundy 4.
+- **Propozycja**  Nie gromadzić nadmiaru drogi podczas wypychania poza granicę. Liczyć położenie z ograniczeniem wzdłuż kolejnych odcinków czasu, tak aby zmiana kierunku natychmiast rozpoczęła ruch.
+
+### P-307 · Uszkodzony typ pojedynczego urządzenia blokuje start laboratorium kamery
+
+- **Kod**  [odczyt i uzupełnianie parametrów urządzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L30-L43), [sprawdzanie pól najwyższego poziomu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/shared/saved.js#L11-L21).
+- **Przyczyna i skutek**  Zewnętrzne pole `rigs` przechodzi walidację, gdy jest obiektem. Wpis pojedynczego urządzenia może nadal mieć typ liczbowy lub tekstowy. Inicjalizacja próbuje dopisać pola do takiej wartości i przerywa start.
+- **Potwierdzenie w Node.js**  Z prawidłowym `{rigs: {tracking: {side: 4}}}` inicjalizacja zwróciła `side: 4`. Dla `{rigs: {tracking: 1}}` rzeczywisty kod odczytu rzucił przy dopisaniu `side`.
+- **Propozycja**  Sprawdzać typ każdego wpisu osobno. Budować nowy obiekt parametrów z dopuszczonych pól i wartości domyślnych.
+
+### P-308 · Studio może zastosować do symulacji inną prędkość niż zwraca API
+
+- **Kod**  [normalizacja po zmianie projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L146-L151), [kolejność zapisu klucza i zmiany świata](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L547-L550), [dopuszczalny zakres kluczy świata](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L98-L103).
+- **Przyczyna i skutek**  `worldKey()` przekazuje zmienioną ścieżkę do świata przed normalizacją. Normalizacja potem ogranicza wartości albo usuwa klucze z niedozwolonym czasem i podmienia projekt. Stan zwracany przez API może różnić się od przekazanego do ruchu pojazdu.
+- **Potwierdzenie w Node.js**  Dla `worldKey('speed', 1, 300)` funkcja aktualizacji świata otrzymała 300, a zapis po normalizacji wyniósł 160. Klucz w 40 000 s trafił do tej samej aktualizacji, mimo że wynik pominął go całkowicie.
+- **Propozycja**  Walidować ścieżkę przed zmianą świata albo najpierw przygotować jeden znormalizowany projekt i z niego aktualizować zarówno zapis, jak i silnik.
+
+### P-309 · Skrócenie ujęcia pozostawia klucze rysowane poza jego zakresem
+
+- **Kod**  [pozycjonowanie kluczy na osi czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L94-L99), [edycja długości ujęcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L180-L186), [zachowanie ścieżek podczas normalizacji i próbkowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L56-L83).
+- **Przyczyna i skutek**  Po zmianie długości normalizacja zachowuje wszystkie klucze toru w ogólnym zakresie czasu, również leżące za końcem ujęcia. Ich znaczniki wypadają na sąsiednie ujęcia, chociaż API dodawania kluczy wymaga czasu z zakresu edytowanego ujęcia.
+- **Potwierdzenie w Node.js**  Po skróceniu ujęcia z torem o kluczach w 0 i 4 s do 1 s obydwa klucze pozostały. Próbka w 0,999 s wyniosła około 5,75 przy późniejszym kluczu 20, a oś oblicza pozycję drugiego znacznika jako 4 s po początku ujęcia.
+- **Propozycja**  Ustalić, czy skrócenie ma zachować ukryte klucze, przyciąć je, czy proporcjonalnie przesunąć. W przypadku zachowania starych kluczy oznaczyć je poza zakresem i nie rysować w sąsiednim ujęciu.
+
+### P-310 · Doktor ścieżek traktuje komentarze i przykładowy tekst jak aktywne ładowania
+
+- **Kod**  [rozpoznawanie ładowań wyrażeniem regularnym](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L29-L31), [skanowanie surowej treści plików](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L51-L59).
+- **Przyczyna i skutek**  Skaner analizuje surowy tekst. Rozpoznaje znaczniki z komentarzy HTML oraz zapisy importu z komentarzy i napisów JavaScript. Tryb `--strict` może z tego powodu przerwać weryfikację poprawnej strony.
+- **Potwierdzenie w Node.js**  W katalogu prób kontrola wskazała trzy nieużywane pliki z komentarza HTML, komentarza JS i napisu JavaScript. Sama ich obecność dała błędy ładowania.
+- **Propozycja**  Pomijać komentarze i rozpoznawać składnię właściwą dla formatu. Testować prawdziwe ładowanie oraz identyczny zapis w komentarzu lub tekście.
+
+### P-311 · Doktor ścieżek rozwiązuje zasoby HTML z pominięciem elementu base
+
+- **Kod**  [wybór katalogu rozwiązywania ścieżki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L39-L47), [katalog HTML przekazany do kontroli](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L51-L59).
+- **Przyczyna i skutek**  Kontrola używa katalogu pliku HTML. Gdy dokument wyznacza inny bazowy adres przez `<base href>`, przeglądarka używa go dla ścieżek względnych, a narzędzie nadal sprawdza poprzedni katalog.
+- **Potwierdzenie w Node.js**  `labs/view.html` z `<base href="../assets/">` i `src="good.js"` otrzymał błąd mimo obecności `assets/good.js`. Wcześniejszy punkt #284 opisuje inny przypadek dawnych reguł wyboru katalogu.
+- **Propozycja**  Rozwiązywać odwołania HTML na podstawie pierwszego obowiązującego `base` i adresu dokumentu. Ścieżki importów modułów nadal liczyć względem pliku modułu.
+
+### P-312 · Doktor może przeoczyć brak pliku o dłuższym rozszerzeniu
+
+- **Kod**  [dopasowanie prefiksu rozszerzenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L29-L31), [weryfikacja skróconej ścieżki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L52-L59).
+- **Przyczyna i skutek**  Rozpoznawanie adresu nie wymaga granicy po rozszerzeniu. Skaner może odciąć końcową część nazwy i sprawdzić istnienie innego pliku.
+- **Potwierdzenie w Node.js**  Dla `src="assets/only.js.map"` w katalogu istniał wyłącznie `assets/only.js`. Kontrola z `--strict` zgłosiła zero błędów ładowania. Przypadek różni się od P-38, w którym cały adres pliku o nieobsługiwanym formacie wypadał z kontroli.
+- **Propozycja**  Odczytać całe pole adresu przed klasyfikacją formatu. Usuwać zapytanie i fragment dopiero po odczytaniu adresu, a istnienie sprawdzać dla pełnej nazwy.
+
+### P-313 · Nowe wykluczenie dokumentacji poligonu wycisza sąsiednie ścieżki
+
+- **Kod**  [wykluczenia według początku ścieżki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L19-L24), [pomijanie dokumentów przed kontrolą](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L61-L69).
+- **Przyczyna i skutek**  Wyjątek dla katalogu `docs/poligon` jest stosowany przez `startsWith()`. Dlatego pomija również pliki i katalogi o nazwie zaczynającej się od tego prefiksu, niezależnie od tego, czy należą do celowo wyłączonej dokumentacji.
+- **Potwierdzenie w Node.js**  Błędny odnośnik z `docs/plain.md` zgłoszono. Identyczny przypadek w `docs/poligonette.md` nie trafił do wyniku, podobnie jak właściwie pomijany `docs/poligon/forge.md`.
+- **Propozycja**  Sprawdzać nazwę samego katalogu albo początek zakończony separatorem ścieżki. Wykluczenia pojedynczych plików porównywać z całą ścieżką.
+
+### P-314 · Zmiana urządzenia kamery usuwa animację obiektywu i korekcji barw
+
+- **Kod**  [obsługa zmiany urządzenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L179-L185), [ścieżki wspólne dla wszystkich urządzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L42-L46), [zachowanie ścieżek zgodnych z definicją ujęcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L73-L83).
+- **Przyczyna i skutek**  Obsługa selektora zeruje wszystkie tory animacji, także niezależne od urządzenia. Zmiana prowadzenia kamery może bez komunikatu skasować wykonaną pracę nad ogniskową, ostrością i kolorem.
+- **Potwierdzenie w Node.js**  Ujęcie miało klucze `lens.focal`, `params.height` i `grade.exposure`. Zmiana z `tracking` na `tripod` usunęła wszystkie trzy ścieżki.
+- **Propozycja**  Zachować ścieżki wspólne dla obu typów. Usuwać tylko parametry właściwe poprzedniemu urządzeniu, których nowe urządzenie nie obsługuje.
+
+### P-315 · Otwarta konsola pokazuje wpis wycofany już z dziennika
+
+- **Kod**  [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L31-L40) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L141-L161).
+- **Przyczyna i skutek**  Przy dodawaniu wpisu `LabLog` wyrzuca najstarszy rekord po przekroczeniu 600. Konsola przy aktywnym filtrze pomija nowe wpisy z innej kategorii i pozostawia w tabeli rekord wycofany przez dziennik. Licznik kategorii i liczba widocznych wierszy rozchodzą się.
+- **Potwierdzenie w Node.js**  Otworzyłem filtr ostrzeżeń przy dwóch ostrzeżeniach. Po dodaniu 599 wpisów `info` rejestr i licznik obejmowały jedno ostrzeżenie, a konsola nadal miała dwa wiersze.
+- **Propozycja**  Przekazywać konsoli informację o usuniętym wpisie albo uzgadniać wiersze filtrowanej listy z aktualnym `LabLog.entries` po zmianie bufora.
+
+### P-316 · Wyczyszczenie dziennika przez API może podwoić kolejny wpis
+
+- **Kod**  [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L33-L40) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L71-L78) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L150-L161).
+- **Przyczyna i skutek**  Po `LabLog.clear()` konsola nadal trzyma poprzednią kategorię. Kolejny wpis z innej kategorii powoduje przełączenie filtra na `all` i pełną przebudowę z tym wpisem. Subskrypcja po powrocie z przebudowy dokłada go ponownie. Przycisk `Clear` konsoli sam odświeża widok.
+- **Potwierdzenie w Node.js**  Przy aktywnym filtrze ostrzeżeń wywołałem `LabLog.clear()` i dodałem jeden komunikat. W rejestrze był jeden rekord, a w konsoli dwa identyczne wiersze.
+- **Propozycja**  Powiadamiać subskrybentów także o wyczyszczeniu. Po zmianie kategorii przez `syncKinds()` wykonać tylko pełne odświeżenie.
+
+### P-317 · Ponowna rejestracja zakładki konsoli zostawia duplikat
+
+- **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L113-L134).
+- **Przyczyna i skutek**  `addTab()` dopisuje przycisk i panel przy każdej rejestracji, a mapa przechowuje tylko ostatni panel dla danego identyfikatora. Stary panel zostaje w DOM i przestaje podlegać przełączaniu widoczności.
+- **Potwierdzenie w Node.js**  Dodałem zakładkę `api`, otworzyłem ją i zarejestrowałem ponownie pod tym samym identyfikatorem. Oba przyciski były aktywne i oba panele widoczne.
+- **Propozycja**  Sprawdzać unikalność identyfikatorów przed montażem albo zastępować panel, przycisk i callback jako komplet. Zarezerwować `log` dla konsoli.
+
+### P-318 · Zapamiętana zakładka konsoli zależy od kolejności rejestracji
+
+- **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L113-L134) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L183-L198).
+- **Przyczyna i skutek**  Każde `addPane()` od razu wykonuje `showTab(st.tab)`. Jeśli zapamiętanej zakładki jeszcze nie zamontowano, zapis zostaje zastąpiony przez `log`, zanim pętla dojdzie do właściwej zakładki.
+- **Potwierdzenie w Node.js**  Przy zapisanym `tab: "b"` kolejka `a, b` przywróciła `log`. Kolejka `b, a` przywróciła `b` przy identycznych ustawieniach.
+- **Propozycja**  Najpierw zamontować kolejkę, potem jednorazowo przywrócić wybraną zakładkę. Zachować zapamiętany identyfikator dla dodatków rejestrowanych z opóźnieniem.
+
+### P-319 · Otwarcie zakładki przez API odświeża również poprzednią zakładkę
+
+- **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L120-L134) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L163-L169).
+- **Przyczyna i skutek**  `open(id)` najpierw wywołuje `show(true)`, które uruchamia callback obecnej zakładki, a potem `showTab(id)`, które uruchamia callback docelowy. Powtórne otwarcie tej samej zakładki uruchamia jej odświeżenie dwa razy.
+- **Potwierdzenie w Node.js**  Przejście z `a` do `b` zwróciło kolejność callbacków `a, b`. Następne `open("b")` zwróciło `b, b`.
+- **Propozycja**  Ustalić zakładkę docelową przed otwarciem i uruchomić jej `onShow` raz.
+
+### P-320 · Własne statystyki modelu odłączają standardowe pola wydajności
+
+- **Kod**  [ui/shell/perf.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/perf.js#L19-L31) · [ui/shell/perf.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/perf.js#L65-L82).
+- **Przyczyna i skutek**  `modelRows()` podmienia zawartość siatki ze statystykami modelu. Następne `model()` nadal zapisuje wyniki do pierwotnych elementów, które zostały odłączone od panelu.
+- **Potwierdzenie w Node.js**  Po `modelRows([["Custom", 8]])` podałem do `model()` siatkę z jednym trójkątem. Panel nadal wyświetlał `Custom 8`, choć obliczenia aktualizowały odłączone węzły.
+- **Propozycja**  Przy powrocie do `model()` przywrócić standardową siatkę albo utrzymywać osobne widoki dla obu trybów.
+
+### P-321 · Słownik fragmentów pomija wpisy rozpoczynające się wielką literą
+
+- **Kod**  [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/i18n.js#L32-L36) · [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/i18n.js#L41-L52) · [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/i18n.js#L105-L109).
+- **Przyczyna i skutek**  Obsługa dopasowania przewiduje zmianę wielkości pierwszej litery przez `flip()`, ale wzorzec rejestruje tylko dosłowne klucze. Gdy fragment ma w zdaniu inną pierwszą literę, funkcja zamieniająca nigdy go nie otrzymuje.
+- **Potwierdzenie w Node.js**  Po dodaniu `warning → ostrzeżenie` jako fragmentu `warning after launch` zostało częściowo przetłumaczone. `Warning after launch` pozostało bez zmiany.
+- **Propozycja**  Zbudować wzorzec z obiema wersjami pierwszej litery i zachować dopasowanie dokładne jako nadrzędne przy kolizji kluczy.
+
+### P-322 · Druga operacja ładowania usuwa postęp nadal trwającej pierwszej
+
+- **Kod**  [ui/shell/loader.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/loader.js#L65-L81).
+- **Przyczyna i skutek**  `LabLoad.run()` usuwa bieżącą kartę, a callback starszej operacji wykonuje kroki tylko wtedy, gdy nadal ma aktywną kartę. Po zakończeniu nowszego zadania nie ma karty reprezentującej starsze zadanie. Znikają również jego kolejne kroki z dziennika.
+- **Potwierdzenie w Node.js**  Uruchomiłem dwie kontrolowane obietnice i zakończyłem drugą jako pierwszą. Nakładka zaczęła znikać, choć pierwsza obietnica nadal czekała. W dzienniku zabrakło końcowego kroku i czasu pierwszej operacji.
+- **Propozycja**  Przypisać raportowanie do konkretnej operacji i przy zakończeniu przywracać kartę kolejnej trwającej operacji. Jeśli zadania mają działać wyłącznie sekwencyjnie, wymusić kolejkę.
+
+### P-323 · Zwinięte okno pulpitu ma pustą zakładkę w mobilnej szufladzie
+
+- **Kod**  [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L224-L248) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L261-L266) · [ui/shell/windows.css](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.css#L30-L34) · [ui/shell/windows.css](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.css#L120-L126).
+- **Przyczyna i skutek**  Przejście do wąskiego układu przenosi okno z klasą `folded` i dodaje `docked`. W szufladzie ta kombinacja ukrywa treść, a osobna reguła ukrywa nagłówek z przyciskiem rozwijania. Wybranie zakładki lub wykonanie `LabWindows.show()` zostawia zwinięcie bez zmian.
+- **Potwierdzenie w Node.js**  Rozpocząłem od zapisanego `folded: true`, przełączyłem układ na wąski i otworzyłem okno z API. Wybrany panel miał klasy `folded docked drSel`. Reguły CSS nadal ukrywają jego treść i nagłówek.
+- **Propozycja**  W szufladzie zawsze pokazywać treść wybranego okna. Zachować zapisane zwinięcie jako preferencję dla szerokiego panelu.
+
+### P-324 · Po zwężeniu okna oba boczne panele mogą zasłonić widok sceny
+
+- **Kod**  [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L168-L177) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L292-L311) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L367-L375) · [ui/shell/windows.css](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.css#L39-L45).
+- **Przyczyna i skutek**  Szerokości paneli są ograniczane do 45% przy odczycie zapisu i podczas przeciągania. Zdarzenie `resize` przelicza marginesy sceny z istniejących szerokości CSS, które pozostają w pikselach. Powyżej progu mobilnego oba panele mogą zajmować więcej niż cała dostępna szerokość.
+- **Potwierdzenie w Node.js**  Przy 1200 px wczytałem zapis po 540 px na panel, potem zmniejszyłem szerokość do 800 px i wywołałem `layoutView()`. Zmienne pozostały na 540 px, mimo że pojedynczy limit wynosił już 360 px.
+- **Propozycja**  Ograniczać szerokość zależnie od okna, najlepiej w CSS lub przy każdej zmianie rozmiaru. Trzymać preferowaną szerokość oddzielnie od bieżącego ograniczenia.
+
+### P-325 · Wadliwy wpis jednego okna przerywa zapis otwarcia lub zwinięcia
+
+- **Kod**  [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L38-L44) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L66-L72) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L125-L143) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L150-L166).
+- **Przyczyna i skutek**  Kontrola `load()` sprawdza typ głównej mapy. Pojedynczy rekord, np. `info: 4`, przechodzi i jest później używany jako obiekt. `show()` zdąży zmienić widoczność okna, a przy zapisie rzuca wyjątek. Ten sam wzorzec występuje przy zwijaniu i zmianie przypięcia.
+- **Potwierdzenie w Node.js**  Wczytałem `{"__v":2,"info":4}` i zamknąłem `info` przez API. Widoczność się zmieniła, zapis pozostał identyczny, a operacja rzuciła `Cannot create property 'open' on number '4'`.
+- **Propozycja**  Wczytywać wyłącznie rekordy o poprawnym kształcie i zapewnić wspólny sposób pobierania lub inicjowania rekordu danego okna.
+
+### P-326 · Wybór motywu nie działa przy zablokowanym magazynie
+
+- **Kod**  [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L59-L75) · [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L399-L413).
+- **Przyczyna i skutek**  `setTheme()` przechwytuje błąd zapisu, po czym `applyTheme()` odczytuje wybór z tego samego magazynu. Odczyt awaryjny zwraca `auto`, więc wybrany motyw nie obowiązuje nawet na aktualnej stronie.
+- **Potwierdzenie w Node.js**  Zablokowałem odczyt i zapis, ustawiłem preferencję systemową na ciemną i wywołałem `setTheme('day')`. Dokument pozostał w `night`, a zdarzenie o zmianie na `day` się nie pojawiło.
+- **Propozycja**  Utrzymywać bieżący wybór w pamięci strony i traktować zapis jako próbę zachowania go między wizytami. Uwzględnić też systemowy motyw w trybie `auto`.
+
+### P-327 · Przycisk języka przeładowuje stronę bez zastosowania wybranej opcji
+
+- **Kod**  [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L29-L52) · [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L418-L427).
+- **Przyczyna i skutek**  Jeśli `setItem()` nie działa, jego wyjątek jest ignorowany. `reloadLang()` usuwa parametr `lang` i przeładowuje stronę, więc następny start nie ma źródła, z którego mógłby odczytać wybraną opcję. Może również porzucić jawny język zapisany w otwartym linku.
+- **Potwierdzenie w Node.js**  Przy `?lang=pl#part`, zablokowanym magazynie i polskim języku przeglądarki kliknięcie opcji angielskiej nawigowało do `#part`. Kolejny odczyt nadal dał `pl`.
+- **Propozycja**  Jeśli zapis jawnego języka się nie uda, przekazać wybraną wartość przez `?lang=...` i zachować pozostałe parametry oraz fragment adresu.
+
+### P-328 · Wywołanie `LabConsole.open()` przed montażem gubi żądanie
+
+- **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L12-L26) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L183-L198).
+- **Przyczyna i skutek**  Konsola przyjmuje rejestrację zakładek przed `DOMContentLoaded`, ale `open()` działa tylko po ustawieniu `openTab`. Scenariusz rejestracji zakładki i natychmiastowego otwarcia zależy od stanu gotowości dokumentu.
+- **Potwierdzenie w Node.js**  Przy `readyState = 'loading'` dodałem zakładkę `api`, wywołałem `open('api')` i dostarczyłem `DOMContentLoaded`. Konsola pozostała zamknięta z wybraną zakładką `log`.
+- **Propozycja**  Kolejkować żądanie otwarcia do końca montażu i realizować je po zarejestrowaniu zakładek.
+
+### P-329 · Błąd odbiorcy ustawień zatrzymuje dostarczanie już zapisanej zmiany
+
+- **Kod**  [js/core/settings.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/settings.js#L109-L126).
+- **Przyczyna i skutek**  Stan jest zapisywany i rozsyłany w tej samej funkcji. Wyjątek jednego subskrybenta przerywa pętlę. Kolejni odbiorcy, np. renderer, mogą zachować starsze wartości, choć `store.data` jest już zmienione, a wywołujący dostał wyjątek.
+- **Potwierdzenie w Node.js**  Dodałem dwóch odbiorców i zmieniłem `audio.master`. Pierwszy rzucił, drugi nie dostał wywołania, a stan zawierał nową wartość `0.3`.
+- **Propozycja**  Rozsyłać zmianę do wszystkich odbiorców niezależnie od pojedynczego wyjątku. Raportować błąd odbiorcy z zachowaniem informacji, że zapis nastąpił.
+
+### P-330 · Wadliwy rekord wewnątrz historii zatrzymuje Doktora jakości
+
+- **Kod**  [tools/quality/history.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/quality/history.mjs#L22-L34) · [tools/quality/history.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/quality/history.mjs#L50-L63).
+- **Przyczyna i skutek**  `loadHistory()` sprawdza, czy `items` jest mapą, bez sprawdzania rekordów wewnątrz. Późniejsze iteracje zakładają, że każda jej wartość ma pole `status`. Uszkodzony wpis wystarcza do przerwania kolejnego przebiegu, również przy pustej liście nowych zgłoszeń.
+- **Potwierdzenie w Node.js**  Zapisałem historię w obsługiwanym formacie z pojedynczym `items.broken = null`. Moduł ją przyjął, a próba aktualizacji zakończyła się błędem odczytu `status`.
+- **Propozycja**  Walidować wersję i każdy rekord `items` oraz `rules` podczas odczytu. Pominąć niepoprawne rekordy z informacją diagnostyczną albo jawnie odrzucić plik przed rozpoczęciem raportowania.
+
+### P-331 · Wadliwe parametry ujęć mogą zatrzymać start albo zepsuć stan kamery
+
+- **Powiązanie**  Błąd przy starcie potwierdza [P-307](#p-307--uszkodzony-typ-pojedynczego-urządzenia-blokuje-start-laboratorium-kamery). Oddzielny przypadek w P-331 dotyczy podmiany mapy przez `FilmCameraApi.set()`.
+- **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L25-L43) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L162-L181) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L279-L287).
+- **Przyczyna i skutek**  Odczyt zapisu zatwierdza kształt `rigs` tylko na najwyższym poziomie. Rekord konkretnego ujęcia może być liczbą, do której kod próbuje wpisać wartości domyślne. Ścieżka `FilmCameraApi.set()` także pozwala podmienić całą mapę `rigs` bez uzupełnienia wymaganych rekordów. Próba odświeżenia parametrów może wtedy przerwać wywołanie po zapisaniu błędnej mapy.
+- **Potwierdzenie w Node.js**  Wczytałem zapis z `rigs.tracking = 1`, który rzucił błąd podczas wypełniania parametru. Poprawny obiekt zachował zapisany dystans. Osobna próba `set({ rigs: {} })` pozostawiła pustą mapę i zgłosiła wyjątek w odbiorcy parametrów.
+- **Propozycja**  Użyć wspólnej funkcji normalizacji zapisu i API, składającej kompletną mapę z wartości domyślnych i zatwierdzonych pól. Alternatywnie wykluczyć `rigs` z `set()` i udostępniać zmianę ujęć wyłącznie przez istniejące `rig()`.
+
+### P-332 · API kamery po zapisaniu ręcznej ostrości zwraca poprzedni dystans
+
+- **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L78-L93) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L279-L303).
+- **Przyczyna i skutek**  `set()` od razu zwraca `state()`, a `state()` i `dof()` opierają się na `lastFocus` odświeżanym przez render. Przy wstrzymanej pętli oba odczyty są stare do kolejnego jawnego renderowania.
+- **Potwierdzenie w Node.js**  Przy ręcznej ostrości 12 m wywołałem `set({ focus: 40 })`. Ustawienie wynosiło 40 m, a wynik polecenia i `dof().focus` nadal zwracały 12 m.
+- **Propozycja**  W trybie ręcznym zwracać bieżącą wartość z ustawień. Dla autofocusa obliczać dystans z bieżącej pozycji lub jawnie opisać pole jako wartość ostatniej klatki.
+
+### P-333 · Zmiana ustawień w trakcie nagrania może trafić do części filmu
+
+- **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L90-L104) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L153-L161) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L205-L231) · [js/render/film/record.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/record.js#L49-L60).
+- **Przyczyna i skutek**  Nagrywanie kopiuje wymiary, czas i liczbę klatek, a kolejne wywołania `drawFrame()` nadal odczytują żywy stan obiektywu, ujęcia i jakości podklatek. Kontrolki nagrania blokują jedynie przycisk startu. Po zmianie w trakcie kodowania późniejsze klatki mogą mieć inne parametry, mimo że to samo nagranie nadal trwa.
+- **Potwierdzenie w Node.js**  Zatrzymałem próbny enkoder między dwiema klatkami. Zmieniłem ogniskową z 35 na 85 mm i liczbę podklatek z 16 na 1. Pierwsza i druga klatka dostały różne wartości, a nagranie zostało zgłoszone jako zakończone.
+- **Propozycja**  Zamrozić dane renderu i dźwięku dla całego eksportu. Jeśli laboratorium ma blokować edycję, zastosować tę ochronę również do publicznych metod API.
+
+### P-334 · Doktor ocenia położenie skryptu dziennika bez sprawdzenia kolejności wykonania
+
+- **Kod**  [tools/quality/static.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/quality/static.mjs#L141-L151) · [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L4-L9) · [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L42-L53).
+- **Przyczyna i skutek**  Reguła `html/log-first` przepuszcza pierwszy znacznik `script`, jeśli pasuje jego `src`. Jeśli dziennik ma `defer`, wcześniejszy w działaniu zwykły skrypt bez `defer` może zdążyć zgłosić błąd. Poprawny synchroniczny zapis `src` z apostrofami jest z kolei odrzucany.
+- **Potwierdzenie w Node.js**  Reguła zwróciła zero zgłoszeń dla dziennika z `defer` przed synchronicznym skryptem. Dla synchronicznego dziennika z adresem w apostrofach zwróciła jedno zgłoszenie.
+- **Propozycja**  Rozpoznawać atrybuty znacznika niezależnie od sposobu cytowania i sprawdzać, czy dziennik jest synchronicznym skryptem wykonującym się przed pozostałym kodem.
+
+### P-335 · Lista galerii pobiera zawartość wszystkich nagrań razem z opisami
+
+- **Kod**  [js/render/film/library.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/library.js#L1-L5) · [js/render/film/library.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/library.js#L14-L18) · [js/tools/player/player.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/tools/player/player.js#L188-L194) · [js/tools/player/player.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/tools/player/player.js#L244-L247).
+- **Przyczyna i skutek**  `listFilms()` wykonuje `getAll()` po pełnych rekordach z plikami wideo. Usuwa `blob` z wyników dopiero w JS. Samo otwarcie lub odświeżenie galerii żąda więc rekordów wszystkich filmów, mimo że odtwarzanie i pobieranie mogą pobrać pojedyncze nagranie osobno.
+- **Potwierdzenie w Node.js**  Z rejestrującym interfejsem IndexedDB potwierdziłem, że odczyt listy wywołał jedno pełne `getAll()` i otrzymał pole `blob` dwóch rekordów przed zwróceniem samych opisów. Zużycie pamięci przeglądarki nie było mierzone.
+- **Propozycja**  Przenieść opisy do osobnego magazynu i trzymać pliki pod tym samym identyfikatorem. W kolejnej wersji bazy zmigrować dotychczasowe rekordy, a nowe zapisywać razem w jednej transakcji.
+
+### P-336 · Wolna kamera przyjmuje przez API dystans spoza zakresu sterowania
+
+- **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L60-L67) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L192-L197) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L282-L291).
+- **Przyczyna i skutek**  Sterowanie myszą ogranicza odległość do 2,5–200 m i pochylenie do określonego przedziału. `FilmCameraApi.orbit()` sprawdza jedynie skończoność liczb. Ujemna odległość przenosi kamerę na drugą stronę celu, a dodatkowy obrót po takim poleceniu używa przypadkowo wprowadzonego kąta.
+- **Potwierdzenie w Node.js**  `orbit(0, 91, 0)` zwróciło pochylenie 91 radianów i odległość 0. `orbit(1, 0, -12)` zachowało ujemny dystans. Obie wartości trafiły do stanu używanego przy wyznaczaniu pozycji kamery.
+- **Propozycja**  Współdzielić ograniczenia pochylenia i dystansu między myszą i API. W dokumentacji `orbit()` wskazać jednostki kąta i sposób zwracania odrzuconych wartości.
+
+### P-337 · Ugryzienie przeskalowanej bryły usuwa bloki poza zadanym promieniem
+
+- **Kod**  [js/models/blocks/blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/blocks/blockkit.js#L205-L231).
+- **Przyczyna i skutek**  `bite()` przelicza środek ugryzienia do współrzędnych lokalnych bryły, ale używa promienia świata w lokalnym porównaniu odległości. Po powiększeniu bryły zakres usunięcia rośnie razem z nią, choć żądany promień w metrach nie zmienił się.
+- **Potwierdzenie w Node.js**  Na rzeczywistym modelu Three.js ze skalą 3 wywołanie z promieniem 1,2 m usunęło cztery bloki, w tym trzy o środkach 3 m od punktu ugryzienia.
+- **Propozycja**  Porównywać odległości środków bloków w układzie świata. Dla skalowania równomiernego można przeliczyć promień na jednostki lokalne przed wyznaczeniem zakresu siatki.
+
+### P-338 · Promień wskazywania może ominąć przecięty narożnik wokselu
+
+- **Kod**  [js/models/blocks/blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/blocks/blockkit.js#L205-L216) · [js/models/blocks/blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/blocks/blockkit.js#L232-L237) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L88-L95).
+- **Przyczyna i skutek**  `raycast()` sprawdza dyskretne punkty w odstępach połowy boku wokselu. Krótszy odcinek przecięcia przy narożniku może mieścić się między próbkami. Kliknięcie może przez to nie trafić w bryłę albo wskazać następny blok.
+- **Potwierdzenie w Node.js**  Dla boku 1 m `isSolid()` potwierdziło przecięcie promienia w chwilach 0,33–0,39 m. `raycast()` zwróciło `null`, ponieważ próby w 0 i 0,5 m wypadły poza bryłą.
+- **Propozycja**  Przechodzić komórki w kolejności przecięć z płaszczyznami siatki. Zwracać pierwszy zajęty woksel do granicy zasięgu.
+
+### P-339 · Oddziaływanie wody i lawy zależy od kolejności zapisu kropel
+
+- **Kod**  [js/behaviors/space/liquids.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/liquids.js#L102-L129) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L159-L174).
+- **Przyczyna i skutek**  Każda para jest liczona raz. Wzór wybiera zasięg, odległość spoczynkową i siłę odpychania z rodzaju kropli o niższym indeksie. Przy różnych ustawieniach wody i lawy ta sama konfiguracja może otrzymać inną siłę po zamianie kolejności powstania kropel.
+- **Potwierdzenie w Node.js**  Przy odległości 0,3 m oraz zasięgach 0,2 m dla wody i 1 m dla lawy zapis od wody dał zerową siłę. Po zamianie kolejności rodzajów wartość siły wyniosła około 0,0016 na kroplę.
+- **Propozycja**  Wyznaczać parametry kontaktu symetrycznie z obu materiałów. Sprawdzić tę samą parę w obu kolejnościach.
+
+### P-340 · Chmura gazu rośnie ponad ustawiony rozmiar maksymalny
+
+- **Kod**  [js/behaviors/space/gases.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/gases.js#L87-L100) · [js/behaviors/space/gases.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/gases.js#L140-L155).
+- **Przyczyna i skutek**  Warunek wzrostu sprawdza bieżący rozmiar, po czym dodaje cały krok. Gdy do granicy brakuje mniej niż jeden krok, wynik zostaje powyżej granicy. Losowanie rozmiaru początkowego także nie uwzględnia `maxSize`.
+- **Potwierdzenie w Node.js**  Dla limitu 1,9 m, z rozmiarem 1,85 m i krokiem wzrostu 0,2 m, po dwóch wywołaniach `step()` cząstka miała 2,05 m.
+- **Propozycja**  Ograniczyć do `maxSize` zarówno rozmiar początkowy, jak i każdy dodatni krok wzrostu.
+
+### P-341 · Szybkie cząstki mogą przejść przez pełny woksel
+
+- **Kod**  [js/behaviors/space/liquids.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/liquids.js#L141-L152) · [js/behaviors/space/gases.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/gases.js#L156-L166) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L159-L174).
+- **Przyczyna i skutek**  Ruch cieczy i gazu sprawdza zajętość tylko w punkcie docelowym. Po zwiększeniu prędkości albo przy przyciąganiu cząstka może zacząć i zakończyć krok po przeciwnych stronach przeszkody, bez odbicia.
+- **Potwierdzenie w Node.js**  W rzeczywistym module cieczy kropla ruszyła z −0,1 m o 0,5 m przy zajętym odcinku 0–0,2 m. Zakończyła krok przy 0,4 m bez zmiany prędkości.
+- **Propozycja**  Sprawdzać zajęte komórki wzdłuż odcinka ruchu albo dzielić krok według rozmiaru wokselu i zatrzymywać się przy pierwszym kontakcie.
+
+### P-342 · Zmiana ustawień kropli pomija zwolnienie bufora instancji
+
+- **Kod**  [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L63-L71) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L171-L175) · [js/behaviors/space/liquids.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/liquids.js#L41-L68).
+- **Przyczyna i skutek**  `makeFx()` usuwa siatki kropel i zwalnia ich geometrię oraz materiał, ale nie wywołuje `InstancedMesh.dispose()`. Bufor macierzy należy do siatki, więc zwolnienie geometrii nie wystarcza do jego sprzątnięcia w rendererze.
+- **Potwierdzenie w Node.js**  Podpiąłem zdarzenia `dispose` do dwóch rzeczywistych siatek Three.js i ich geometrii. Ścieżka używana przy zmianie ustawień zgłosiła dwa zwolnienia geometrii oraz zero zwolnień instancji. Pamięci GPU nie mierzono.
+- **Propozycja**  Po odłączeniu siatki wywołać jej `dispose()` i zachować odrębne zwalnianie geometrii i materiału.
+
+### P-343 · Zmiana konstrukcji podczas podnoszenia zatrzymuje animację laboratorium
+
+- **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L127) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L194-L197) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L211-L225) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L261-L266) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L297-L300).
+- **Przyczyna i skutek**  Przy zmianie modelu pozostaje aktywna faza `jack.phase`. Następna klatka wywołuje `stepJack()` na wybranym modelu, nawet gdy ten nie ma wymiarów platformy. Odczyt `st.dim.draught` rzuca przed zaplanowaniem kolejnej klatki.
+- **Potwierdzenie w Node.js**  Przekazałem funkcji z kodu aktywną fazę `legs down` i model bez `dim` odpowiadający nabrzeżu. Próba zakończyła się błędem odczytu `draught`.
+- **Propozycja**  Kończyć lub zawieszać fazę przy zmianie konstrukcji i wykonywać `stepJack()` tylko dla modelu udostępniającego mechanizm podnoszenia.
+
+### P-344 · Pływająca platforma unosi kadłub bez zamocowanych nóg
+
+- **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L148-L154) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L263-L269) · [js/models/structures/offshore/super300.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/offshore/super300.js#L184-L205).
+- **Przyczyna i skutek**  Model ustawia kadłub i nogi jako osobne grupy. Po zakończeniu opuszczania na wodę funkcja klatki dodaje wysokość fali wyłącznie do kadłuba. Podniesione nogi pozostają na stałej wysokości, więc ich położenie względem kadłuba zmienia się z falą.
+- **Potwierdzenie w Node.js**  Zbudowałem Super 300 z zastępczym materiałem i płótnem oznakowania. Przy fali 2 m kadłub przeszedł z −4 na −2,4 m. Wysokość nogi pozostała 1,5 m.
+- **Propozycja**  Stosować to samo unoszenie do kadłuba i nóg w konfiguracji holowania, np. przekazując chwilową wysokość do istniejącej funkcji `pose()`.
+
+### P-345 · Zmiana presetu kamery kończy obrót przed osiągnięciem docelowego kąta
+
+- **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L241-L245) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L270-L275).
+- **Przyczyna i skutek**  Przejście interpoluje pozycję celu, odległość, azymut i pochylenie. Warunek zakończenia uwzględnia wyłącznie cel i odległość. Preset różniący się samym kątem zostaje zwolniony po pierwszym kroku.
+- **Potwierdzenie w Node.js**  Przy identycznych celu i odległości ustawiłem oczekiwany azymut π i pochylenie 0,6. Po 16 ms były to około 0,195 i 0,037 rad, a `orbit.want` było już `null`.
+- **Propozycja**  Uwzględniać różnice kątów w decyzji o zakończeniu i ustawiać końcowe wartości w momencie dojścia do zadanych tolerancji.
+
+### P-346 · Ścianka szczelna nabrzeża wystaje poza zadany koniec
+
+- **Kod**  [js/models/structures/coastal/quay.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/quay.js#L38-L49) · [js/models/structures/coastal/quay.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/quay.js#L65-L75) · [js/models/structures/coastal/quay.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/quay.js#L116-L118).
+- **Przyczyna i skutek**  Pętla blachy rozpoczyna kolejny pełny profil nawet przy `z === z1`. Każdy profil sięga do `z + 1,2 m`. Wymiary deklarowane i zaznaczona krawędź nabrzeża zatrzymują się na `z1`.
+- **Potwierdzenie w Node.js**  Dla nabrzeża o długości 60 m skrzynka siatki ściany rozciągała się od −30 do 31,2 m. Kotwice deklarują koniec przy 30 m.
+- **Propozycja**  Przycinać ostatni profil do `z1` i nie tworzyć kolejnego, jeśli na początku iteracji nie ma już odcinka do pokrycia.
+
+### P-347 · Mapa wysokości falochronu przypisuje wysokość wąskiej ściany całej płycie
+
+- **Kod**  [js/models/structures/coastal/breakwater.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/breakwater.js#L104-L130) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L155-L158).
+- **Przyczyna i skutek**  W wariancie kesonowym wyższy mur znajduje się przy krawędzi. `heightAt()` zwraca `wallTop` dla prawie całej szerokości kesonu. Mapa podawana morzu zawyża powierzchnię przy środku modelu.
+- **Potwierdzenie w Node.js**  Promień pionowy przez środek siatki przeciął płytę na około 3,4 m. `heightAt(0, 0)` zwróciło 6 m przy tych samych ustawieniach.
+- **Propozycja**  Wyznaczać wysokość osobno dla płyty, muru i pozostałych części na podstawie wspólnego przekroju geometrii.
+
+### P-348 · Nieprawidłowy czas lotu może uszkodzić widok laboratorium skali
+
+- **Kod**  [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L310-L339).
+- **Przyczyna i skutek**  `flyTo()` podstawia domyślne 3 s jedynie dla wartości fałszywych. Tekst pozostaje czasem lotu, a ujemna liczba przesuwa postęp wstecz. Kolejne kroki zapisują wartości do kamery, choć polecenie powinno zostać odrzucone przed zmianą widoku.
+- **Potwierdzenie w Node.js**  Dla `flyTo('B', 'slow')` jeden krok zapisał `NaN` do środka i skali widoku. Dla czasu −1 postęp po 0,5 s był ujemny.
+- **Propozycja**  Wymagać skończonego, dodatniego czasu albo jawnie obsłużyć 0 jako natychmiastowy skok. Przy błędnym argumencie zachować dotychczasowe kadrowanie.
+
+### P-349 · Trwający lot kamery nadpisuje ręczne przesunięcie w laboratorium skali
+
+- **Kod**  [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L274-L298) · [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L313-L338) · [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L348-L354).
+- **Przyczyna i skutek**  Obsługa gestów modyfikuje widok, lecz nie zatrzymuje `flight`. Najbliższa klatka oblicza położenie i zoom ze stanu zapamiętanego w chwili rozpoczęcia animacji, nadpisując działanie użytkownika.
+- **Potwierdzenie w Node.js**  Po uruchomieniu `flyTo()` przeciągnąłem widok. `cy` wzrosło do około 3,90, a następny krok lotu przywrócił 0 mimo aktywnego przeciągania.
+- **Propozycja**  Anulować lot przy ręcznym przesunięciu, zmianie zoomu i poleceniach natychmiastowego kadrowania.
+
+### P-350 · Zatrzymany start maszyny może ponownie otworzyć demonstrację złomowiska
+
+- **Kod**  [js/labs/structures/junk-work.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/junk-work.js#L35-L48) · [js/labs/structures/junk-work.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/junk-work.js#L97-L128) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L126).
+- **Przyczyna i skutek**  `start()` sprawdza numer żądania po załadowaniu zestawu przedmiotów lub drugiej maszyny. `stop()` wywołuje `clear()` bez zmiany numeru. Po przejściu do zwykłej konstrukcji oczekujący start może nadal uznać się za aktualny i utworzyć świat przedmiotów oraz panel demonstracji.
+- **Potwierdzenie w Node.js**  Wstrzymałem ładowanie zestawu. Po `stop()` świat i panel zniknęły. Po zakończeniu oczekującego ładowania wróciły świat, jedna maszyna i widoczny panel.
+- **Propozycja**  Unieważniać poprzednie żądania w `stop()` przed sprzątaniem. Sprawdzić zatrzymanie zarówno przed otrzymaniem zestawu, jak i w trakcie ładowania drugiej maszyny.
+
+### P-351 · Przebudowa falochronu pomija zwolnienie jego siatek instancji
+
+- **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L83-L89) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L128) · [js/models/structures/coastal/breakwater.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/breakwater.js#L84-L98) · [js/models/structures/coastal/breakwater.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/breakwater.js#L119-L124) · [js/render/dispose.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/dispose.js#L19-L31).
+- **Przyczyna i skutek**  Przebudowa usuwa poprzedni model i wywołuje `geometry.dispose()` dla siatek. Instancjonowany pancerz falochronu ma własny bufor macierzy. Sprzątanie samej geometrii nie uruchamia zwolnienia instancji.
+- **Potwierdzenie w Node.js**  Model kesonowy w małej próbie zawierał siatkę 506 instancji. Przy procedurze sprzątania z laboratorium odnotowałem jedno zwolnienie jej geometrii i zero zwolnień instancji.
+- **Propozycja**  Korzystać ze wspólnego `disposeObject()` przy usuwaniu konstrukcji i zachować materiały współdzielone przez StructKit.
+
+### P-352 · Przebudowa Super 300 nie zwalnia tekstury oznakowania lądowiska
+
+- **Kod**  [js/models/structures/offshore/super300.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/offshore/super300.js#L50-L53) · [js/models/structures/offshore/super300.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/offshore/super300.js#L111-L125) · [js/models/structures/parts.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/parts.js#L133-L146) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L128).
+- **Przyczyna i skutek**  Każda budowa tworzy nową teksturę lądowiska z canvasu i przypisuje ją do nowego materiału. Przy usunięciu konstrukcji laboratorium zwalnia tylko geometrię. Zasoby unikalne dla modelu nie trafiają do sprzątania.
+- **Potwierdzenie w Node.js**  Zarejestrowałem `dispose` tekstury lądowiska z rzeczywistego modelu z zastępczym canvasem. Po wykonaniu sprzątania z laboratorium tekstura nie zgłosiła zwolnienia.
+- **Propozycja**  Oznaczyć teksturę jako własność modelu i użyć wspólnego sprzątania z uwzględnieniem materiału tworzonego dla danej instancji.
+
+### P-353 · Nieudana przebudowa Bloków pozostawia opis nowej bryły przy starym modelu
+
+- **Kod**  [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L72-L82) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L195-L204) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L213-L224).
+- **Przyczyna i skutek**  `BlocksApi.build()` podmienia opis i kontrolki przed zakończeniem budowy. Przy błędzie stary model nadal istnieje, a publiczne metody korzystają z dwóch różnych stanów. Zapis nazwany skopiuje opis, którego nie zbudowano.
+- **Potwierdzenie w Node.js**  Wymusiłem błąd buildera. `BlocksApi.body` zwróciło nowy opis, a `counts()` nadal zwracało 64 bloki wody ze starej, widocznej bryły.
+- **Propozycja**  Budować z lokalnej kopii kandydackich ustawień. Po sukcesie jednocześnie przełączyć model, opis i kontrolki. Przy błędzie zachować poprzednią konfigurację.
+
+### P-354 · Nasyp ziemny w laboratorium struktur jest otwierany w trybie morza
+
+- **Kod**  [js/models/structures/index.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/index.js#L7-L17) · [js/models/structures/earthworks/embankment.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/earthworks/embankment.js#L1-L8) · [js/models/structures/earthworks/embankment.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/earthworks/embankment.js#L58-L65) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L79-L82) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L128) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L155-L158) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L194-L197).
+- **Przyczyna i skutek**  Rejestr dodaje nasyp do listy konstrukcji. Laboratorium wybiera ląd wyłącznie dla modeli z prefiksem `junk:`. Nasyp dostaje więc morze na wysokości podstawy i widoczne dno, mimo że zwraca dane gruntu lądowego.
+- **Potwierdzenie w Node.js**  Rzeczywisty builder nasypu zwrócił `ground`, a wykonanie ścieżki zwykłej konstrukcji wybrało `setSurface('sea', 0)` i pozostawiło widoczne dno.
+- **Propozycja**  Wybierać ląd lub morze z metadanych konstrukcji. Przypisać nasypowi również kadry i kontrolki właściwe dla modelu ziemnego.
+
+### P-355 · Porównanie obrazu A/B używa rozmiaru ekranu podczas renderowania do mniejszej tekstury
+
+- **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L200-L228).
+- **Przyczyna i skutek**  Przebieg z podziałem pobiera rozmiar płótna i ustawia prostokąty obu połówek w jego jednostkach także dla jawnego `target`. Przy mniejszym buforze prawa połowa może w całości wypaść poza jego obszar. W zwykłym renderowaniu na ekran rozmiar płótna jest właściwy.
+- **Potwierdzenie w Node.js**  Z rejestrującym interfejsem renderera dla płótna 800 × 600, DPR 2 i celu 400 × 200 oba przebiegi otrzymały viewport 1600 × 1200. Prawy obszar zaczynał się w x = 800, poza celem.
+- **Propozycja**  Wyznaczać obszar podziału z aktualnego celu renderowania. Dla tekstur pracować w ich fizycznych pikselach i przywracać stan prostokątów po przebiegu.
+
+### P-356 · Ustawienie zasięgu widzenia nie skraca zasięgu kamery izometrycznej ani widoku z góry
+
+- **Kod**  [js/render/game-graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/game-graphics.js#L73-L79) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L281-L294) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L350-L354) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L359-L364).
+- **Przyczyna i skutek**  Ustawienia zmieniają `far` kamery perspektywicznej. Gra renderuje widoki `iso` i `top` przy użyciu odrębnej kamery, której daleka płaszczyzna zostaje na 6000 m. Ograniczenie może więc wpływać na zasięg perspektywy, ale nie na faktycznie wyświetlany widok ortograficzny.
+- **Potwierdzenie w Node.js**  Po zastosowaniu `view: 0.5` rzeczywista kamera perspektywiczna miała `far = 3000`, a kamera utworzona przez `syncView()` nadal miała `far = 6000`.
+- **Propozycja**  Przeliczać daleką płaszczyznę także dla kamery ortograficznej względem jej skali bazowej i odświeżać ją przy zmianie opcji.
+
+### P-357 · Sklejanie siatek zrównuje materiały z różnym ustawieniem alphaHash
+
+- **Kod**  [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L28-L59) · [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L142-L149) · [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L178-L188).
+- **Przyczyna i skutek**  Podpis porównuje flagi i wartości materiału, ale pomija `alphaHash`. Przy zgodnych pozostałych polach dwie części są rysowane materiałem pierwszej i tracą własny sposób obsługi alfa.
+- **Potwierdzenie w Node.js**  Dwie siatki ze standardowymi materiałami różniącymi się tylko `alphaHash` trafiły do jednego proxy. Druga miała `true`, proxy użyło `false` z pierwszej.
+- **Propozycja**  Dodać `alphaHash` do podpisu oraz sprawdzenia zmiany właściwości materiału. Dla mniej typowych trybów renderowania można zachować osobne siatki.
+
+### P-358 · Czas ponownego sklejenia obiektu zmienia się wraz z odświeżaniem ekranu
+
+- **Kod**  [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L23-L25) · [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L154-L176) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L314-L321) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L344-L349).
+- **Przyczyna i skutek**  Sklejanie w każdej narysowanej klatce dodaje do licznika umowne `1/60 s`, choć pętla świata zna rzeczywisty odstęp między klatkami. Oczekiwanie trzysekundowe trwa około sześciu sekund przy 30 FPS i około półtorej sekundy przy 120 FPS.
+- **Potwierdzenie w Node.js**  Po przesunięciu części nie wróciła ona do proxy po 100 aktualizacjach. Sklejenie ponowiło się po około 181 aktualizacjach. Przeliczenie tej liczby dla dwóch częstotliwości daje różne czasy.
+- **Propozycja**  Przekazywać do `merge.update()` rzeczywisty czas klatki lub porównywać znaczniki czasu, zachowując obecną tolerancję ruchu.
+
+### P-359 · Wyjątek cienia jednej części zostaje na innych instancjach tej samej siatki
+
+- **Kod**  [js/engine/instancing.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/instancing.js#L18-L28) · [js/engine/instancing.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/instancing.js#L31-L48) · [js/engine/instancing.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/instancing.js#L59-L75).
+- **Przyczyna i skutek**  Kubełek grupuje wyłącznie geometrię i materiał. Jego flaga `castShadow` jest ustawiana przy tworzeniu na podstawie pierwszej części. Inna część z tą samą geometrią i materiałem dziedziczy jej zachowanie. Usunięcie pierwszej nie zmienia flagi istniejącego kubełka.
+- **Potwierdzenie w Node.js**  Dwa rzeczywiste meshe ze wspólną geometrią i materiałem miały przeciwne ustawienia cienia. Powstał jeden kubełek bez cieni. Po usunięciu części bez cienia ostatnia instancja nadal go nie rzucała.
+- **Propozycja**  Włączyć efektywne ustawienia cienia do klucza kubełka i przeliczać członkostwo po ich zmianie.
+
+### P-360 · Wadliwy zapis wyniku pomiaru zatrzymuje renderowanie panelu kosztów grafiki
+
+- **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L26-L35) · [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L140-L149).
+- **Przyczyna i skutek**  Odczyt zapisu sprawdza poprawność JSON, ale przyjmuje dowolne pola sceny. Formatowanie `base`, kosztów i daty zakłada prawidłowe typy. Pojedynczy rekord może przerwać odświeżenie kosztów po wczytaniu sceny.
+- **Potwierdzenie w Node.js**  Przy zapisie `{base: 'fast', items: {}}` funkcja panelu rzuciła `ms.toFixed is not a function`.
+- **Propozycja**  Walidować każdy rekord pomiaru przy odczycie. Pomiary ze złą datą lub niefinitywnymi liczbami pominąć i umożliwić ich ponowne zebranie.
+
+### P-361 · Ponowne zgłoszenie identycznego rozmiaru niepotrzebnie wymienia bufor obrazu
+
+- **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L175-L190) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L277-L296).
+- **Przyczyna i skutek**  `LookPipeline.resize()` zwalnia i tworzy cel także wtedy, gdy szerokość, wysokość, DPR, MSAA i ustawienie głębi pozostają identyczne. Silnik wywołuje `resize()` ze zdarzenia okna i z obserwatora elementu, więc to samo przeliczenie może wymienić bufor bez zmiany jego parametrów.
+- **Potwierdzenie w Node.js**  Dwa wywołania dla 800 × 600 przy DPR 2 dały bufor 1600 × 1200. Drugie zgłosiło `dispose` i zwróciło inny obiekt bufora.
+- **Propozycja**  Porównywać rzeczywisty rozmiar i ustawienia celu przed realokacją. Nadal odnotowywać logiczny rozmiar widoku potrzebny do kolejnej zmiany skali.
+
+### P-362 · Awaria jednego przebiegu porównania A/B pozostawia włączone przycięcie obrazu
+
+- **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L218-L227).
+- **Przyczyna i skutek**  `setScissorTest(false)` jest wykonywane dopiero po narysowaniu obu części. Wyjątek jednego przebiegu zostawia przycinanie do jednej połowy. Kolejny przebieg na ekran może zacząć pracę z tym ograniczeniem.
+- **Potwierdzenie w Node.js**  Wymusiłem błąd renderera podczas pierwszej połowy porównania. Po wyjściu funkcji test przycięcia pozostał włączony z prostokątem 400 × 600 na płótnie 800 × 600.
+- **Propozycja**  Przywracać stan przycięcia i viewport w `finally`, także jeśli zawiedzie pierwszy przebieg.
+
+### P-363 · Uproszczenie modelu usuwa jego cele morfowania
+
+- **Kod**  [js/render/simplify.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/simplify.js#L13-L24) · [js/render/simplify.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/simplify.js#L30-L44) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L134-L145).
+- **Przyczyna i skutek**  Generator uproszczenia kopiuje bazowe atrybuty i indeks. Pomija `morphAttributes` oraz tryb morfowania względnego. Po zastosowaniu wyniku deformacja animowana przestaje wpływać na daleką siatkę. To inny etap niż sklejanie siatek z wcześniejszego przeglądu.
+- **Potwierdzenie w Node.js**  Rzeczywista siatka Three.js z jednym względnym morfem pozycji została uproszczona z 3456 do 96 indeksów. Wynik nie miał żadnego morfu i dostał domyślne `morphTargetsRelative: false`.
+- **Propozycja**  Zachować morfy przy mapowaniu wierzchołków albo pomijać tę optymalizację dla geometrii morfowanych, dopóki uproszczarka nie zachowuje ich kontraktu.
+
+### P-364 · Światła prefabrykatu znikają na trzecim poziomie szczegółowości
+
+- **Kod**  [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L102-L114) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L134-L145).
+- **Przyczyna i skutek**  `tinyOf()` usuwa światła z uproszczonej kopii, zakładając, że zostają w zwykłym modelu dalekim. Gdy zaczyna się rysować `tiny`, cały model daleki dostaje `visible = false`. Światła pozostają w tej niewidocznej gałęzi.
+- **Potwierdzenie w Node.js**  Dla instancjonowanego modelu ze światłem w wersji `far` krok LOD włączył `tiny` i wyłączył rodzica światła. Sama flaga lampy nadal była `true`, ale światło nie było osiągalne przez zwykły przebieg widocznych obiektów.
+- **Propozycja**  Trzymać trwałe źródła światła poza grupami przełączanymi przez LOD lub jawnie przenosić je do odpowiedniego poziomu. Jeśli wyłączanie jest zamierzone, ustalić osobny próg i opisać ten wybór.
+
+### P-365 · Pomiar maksymalnej rozdzielczości zapisuje zerowy koszt bez porównania rozdzielczości
+
+- **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L101-L111) · [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L114-L131) · [js/render/game-graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/game-graphics.js#L55-L61).
+- **Przyczyna i skutek**  `maxRes` jest opcją automatycznego skalowania i trafia do listy pomiarów. Każda próbka wymusza jednak `resMode: 'manual'` i ten sam `scale`, więc zmiana samego `maxRes` nie może zmienić rozmiaru bufora. Wyliczona różnica pokazuje wahania pomiaru, a nie koszt skali.
+- **Potwierdzenie w Node.js**  Rejestr dwóch konfiguracji pokazał zmianę `maxRes` z 1,5 na 0,75 przy stałej skali 1,75 i trybie ręcznym. Kontrolowany licznik zwrócił `0 ms`.
+- **Propozycja**  Porównać obie wartości jako rzeczywistą skalę renderowania lub wykluczyć `maxRes` z pomiaru pojedynczej klatki i opisać jego wpływ jako ograniczenie regulatora.
+
+### P-366 · Zagnieżdżony przebieg obrazu porzuca poprzednio aktywny cel renderowania
+
+- **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L200-L209) · [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L218-L228) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L350-L354).
+- **Przyczyna i skutek**  `LookPipeline.render()` nadpisuje aktywny cel swoim buforem. Po narysowaniu do jawnego `target` kończy zawsze z aktywnym ekranem. Kolejny krok wywołującego może trafić na ekran zamiast do uprzednio wybranego bufora.
+- **Potwierdzenie w Node.js**  Ustawiłem aktywny bufor 32 × 16 i uruchomiłem potok z wynikiem do innego bufora 64 × 32. Po wywołaniu wcześniejszy bufor nie był aktywny, a renderer miał `null`.
+- **Propozycja**  Przechowywać poprzedni cel i przywracać go w `finally`, łącznie z aktywną ścianą i poziomem mipmapy, jeśli renderer ich używa.
+
+### P-367 · Dwukrotny start świata uruchamia dwie niezależne pętle klatek
+
+- **Kod**  [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L313-L322) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L348-L356) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L393-L399).
+- **Przyczyna i skutek**  `world.start()` za każdym razem zamawia klatkę. Poprzedni łańcuch wywołań nadal działa, oba współdzielą znacznik czasu oraz jedno pole z identyfikatorem oczekującej klatki. Scena i symulacja mogą być wywoływane wielokrotnie przy jednym odświeżeniu.
+- **Potwierdzenie w Node.js**  Wywołałem `start()` dwa razy, a potem dostarczyłem jeden zestaw callbacków klatki. Scena wyrenderowała się dwa razy i pozostały dwa oczekujące callbacki.
+- **Propozycja**  Utrzymywać jedną zaplanowaną pętlę. Ponowne wywołanie może zmienić callback świata bez uruchamiania drugiego renderowania.
+
+### P-368 · Wyjątek renderowania zatrzymuje dalsze klatki świata
+
+- **Kod**  [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L310-L322) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L348-L357).
+- **Przyczyna i skutek**  Pętla chroni wywołanie zachowań, a przy błędzie renderowania przywraca `matrixWorldAutoUpdate`. Następna klatka jest jednak zamawiana dopiero po zakończeniu rysowania, więc pojedynczy wyjątek w obrazie zatrzymuje działający świat.
+- **Potwierdzenie w Node.js**  Zastępczy renderer rzucił kontrolowany błąd. Flaga automatycznej aktualizacji macierzy wróciła do `true`, a kolejka nie zawierała następnej klatki.
+- **Propozycja**  Obsłużyć wyjątek renderowania na poziomie pętli. Po błędzie przemijającym kontynuować, a przy utracie kontekstu lub powtarzalnej awarii przejść do jawnego stanu diagnostycznego.
+
+### P-369 · Dwa warianty przestrzeni barw mają ten sam klucz skompilowanego programu
+
+- **Kod**  [js/core/three-global.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/three-global.js#L25-L41) · [vendor/three/three.module.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/vendor/three/three.module.js#L7681-L7689) · [vendor/three/three.module.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/vendor/three/three.module.js#L18261-L18289) · [vendor/three/three.core.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/vendor/three/three.core.js#L21595-L21606).
+- **Przyczyna i skutek**  Wspólny wrapper odczytuje `userData.linearOutput`, aby zdecydować, czy dopisać konwersję barw. Domyślny klucz Three.js bierze tekst funkcji `onBeforeCompile`, który pozostaje taki sam po zmianie flagi. Dwa materiały z tym samym shaderem mogą użyć programu wariantu, który został skompilowany jako pierwszy.
+- **Potwierdzenie w Node.js**  Dwa rzeczywiste materiały stworzone przez `three-global.js` miały identyczne klucze. Po wywołaniu procedury kompilacji sam tekst shadera był różny. Jeden zawierał konwersję `pow()`, drugi jej nie miał. Nie renderowano obrazu GPU.
+- **Propozycja**  Uwzględnić tryb przestrzeni barw w `customProgramCacheKey()` i żądać aktualizacji materiału przy jego zmianie.
+
+### P-370 · API opcji grafiki potwierdza ustawienie wartości, którą normalizator odrzucił
+
+- **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L175-L185) · [js/core/graphics-options.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/graphics-options.js#L41-L45) · [js/core/settings.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/settings.js#L53-L67).
+- **Przyczyna i skutek**  `GraphicsApi.set()` wylicza `ok` tylko z nieznanych nazw pól. Znana nazwa ze złą wartością przechodzi do normalizatora, który przywraca wartość domyślną. Agent może potraktować wynik jako zastosowanie całego polecenia.
+- **Potwierdzenie w Node.js**  Wywołanie `set({msaa: 3})` zwróciło `ok: true`, a w danych nadal było `msaa: 4`.
+- **Propozycja**  Weryfikować wartości według katalogu przed zapisem lub jawnie zwracać odrzucone oraz zmienione przez normalizację pola.
+
+### P-371 · Nieznane ID sceny w API grafiki uruchamia pierwszy wpis katalogu
+
+- **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L45-L56) · [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L168-L184).
+- **Przyczyna i skutek**  `GraphicsApi.scene()` korzysta z funkcji otwierania sceny, która podstawia pierwszy wpis, gdy identyfikatora nie znaleziono. Wywołujący może więc przez pomyłkę zmienić bieżącą scenę i mierzyć koszt innego świata.
+- **Potwierdzenie w Node.js**  `scene('no-such-scene')` zakończyło się bez wyjątku, uruchomiło `harbour` i zapisało to ID jako bieżący wybór.
+- **Propozycja**  Odrzucać nieznany identyfikator przed zmianą ustawień. Wartość domyślną wybierać tylko przy inicjalizacji strony lub przy jawnym żądaniu.
+
+### P-372 · Zmiana klatki w trakcie rysowania może skasować piksele w innej klatce
+
+- **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L137-L169) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L282-L284).
+- **Przyczyna i skutek**  Początek gestu zapamiętuje kopię bieżącej klatki. Ruch wskaźnika ponownie odczytuje indeks `shown`. Po zmianie klatki ten sam gest używa kopii starej klatki do odrysowania nowej. Dotyczy zwłaszcza linii i prostokąta.
+- **Potwierdzenie w Node.js**  Rozpocząłem linię w klatce A, przełączyłem na B i przesunąłem wskaźnik. Linia pojawiła się w B, a niezależny zielony piksel klatki B został usunięty.
+- **Propozycja**  Powiązać gest z klatką i narzędziem od chwili naciśnięcia. Przy zmianie klatki anulować gest albo zatwierdzić go na klatce źródłowej.
+
+### P-373 · Eksport PNG może podpisać pierwszą klatkę nazwą drugiej i nowym generatorem
+
+- **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L219-L226) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L282-L284).
+- **Przyczyna i skutek**  Obraz i skala są wybierane przy kliknięciu. Nazwa pliku i numer klatki są odczytywane dopiero w callbacku `toBlob()`. W tym czasie odtwarzanie lub inna kontrolka może zmienić `shown`, tryb albo źródło obrazu.
+- **Potwierdzenie w Node.js**  Do kodowania trafiła czerwona pierwsza klatka generatora `fire`. Po przełączeniu na drugą klatkę i `planet` ten sam obraz dostał nazwę `planet-4x4-f2@2x.png`.
+- **Propozycja**  Obliczać pełną nazwę w chwili wyboru klatki do eksportu i przekazywać ją razem z obrazem do callbacku.
+
+### P-374 · Zmniejszanie obrazu wybiera przezroczystość razem z pojedynczymi kolorami
+
+- **Kod**  [js/render/pixel/core.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/core.js#L139-L150) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L12-L16).
+- **Przyczyna i skutek**  Każdy kolor ma osobny licznik, a przezroczystość konkuruje z nimi jak kolejny kolor. Jeśli głosy pikseli kryjących rozkładają się na kilka odcieni, przezroczystość może wygrać mimo kryjącej większości. Przy remisie kolejność próbek może też decydować o wyjściowym kolorze.
+- **Potwierdzenie w Node.js**  Próbka 3 × 3 miała pięć kryjących pikseli w pięciu różnych kolorach i cztery przezroczyste. Wynik jednego piksela miał alfa 0.
+- **Propozycja**  Najpierw głosować nad kryciem niezależnie od RGB. W obszarze uznanym za kryjący wybierać kolor wyłącznie wśród kryjących próbek.
+
+### P-375 · Doktor pikseli uznaje obraz z niską alfą za pusty i pomija naprawę przezroczystości
+
+- **Kod**  [js/render/pixel/doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/doctor.js#L16-L26) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L37-L47).
+- **Przyczyna i skutek**  Wstępny zbiór obrazu obejmuje piksele od alfa 128. Gdy wszystkie piksele mają alfę 1–127, funkcja zwraca `empty` przed kontrolą półprzezroczystości. Znika przycisk poprawki przewidziany dla pikseli z takim błędem.
+- **Potwierdzenie w Node.js**  Pełna klatka 16 × 16 o alfa 127 zwróciła tylko `empty`. Ustalenie nie miało funkcji naprawy.
+- **Propozycja**  Sprawdzać półprzezroczyste piksele przed wczesnym zwrotem. Rozróżnić obraz całkowicie przezroczysty od obrazu wymagającego jawnego usunięcia lub utwardzenia alfy.
+
+### P-376 · Dodawanie klatek pozwala stworzyć rysunek, którego własny format już nie zapisze
+
+- **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L176-L196) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L289-L291) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L52-L62).
+- **Przyczyna i skutek**  `Nowa klatka` i `Duplikuj` nie sprawdzają limitu 64 z formatu dokumentu. Następna zmiana może być widoczna w pamięci, lecz wykracza poza to, co zapis i eksport tekstu potrafią przyjąć. To wcześniejsza granica niż znany błąd samego komunikatu ostrzegawczego.
+- **Potwierdzenie w Node.js**  Z jednej klatki wykonałem 64 operacje dodania. W pamięci było 65 klatek, a `toText()` odrzuciło dokument z komunikatem o limicie 64.
+- **Propozycja**  Zablokować dodawanie i powielanie przy limicie lub zwiększyć limit spójnie we wszystkich ścieżkach. Przy blokadzie zostawić aktywną klatkę i historię bez zmian.
+
+### P-377 · Lustrzane rysowanie pomija operację wypełnienia
+
+- **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L137-L159) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L14-L17).
+- **Przyczyna i skutek**  Pędzel, gumka i figury przechodzą przez `plot()`, które odbija współrzędną. Wypełnienie zapisuje kolory bezpośrednio w `flood()` i pomija opcję lustra. Dwa podobne obszary przedzielone linią pozostają niesymetryczne.
+- **Potwierdzenie w Node.js**  Na obrazie 8 × 4 oddzieliłem dwa puste obszary ciemną kolumną. Wypełnienie z zaznaczoną opcją lustra zmieniło lewy obszar, a odpowiadający mu piksel po prawej pozostał przezroczysty.
+- **Propozycja**  Dla włączonego lustra ustalać początek wypełnienia po obu stronach. Sprawdzić również przypadek, w którym oba punkty należą do jednego obszaru.
+
+### P-378 · Podgląd animacji gubi upływ czasu przy każdym przejściu klatki
+
+- **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L103-L108) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L265-L270) · [labs/pixel.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/labs/pixel.html#L111-L116).
+- **Przyczyna i skutek**  Pętla przesuwa animację najwyżej o jedną klatkę i zeruje licznik, zamiast odjąć faktycznie wykorzystany czas. Po przekroczeniu progu reszta kroku ginie. Różnica narasta na ekranach, których częstotliwość nie jest wielokrotnością FPS animacji.
+- **Potwierdzenie w Node.js**  Przy 60 równomiernych odświeżeniach w sekundę podgląd ustawiony na 24 FPS wykonał 20 przejść. Przy jednym kroku o długości 450 ms i 12 FPS wykonał tylko jeden.
+- **Propozycja**  Zachowywać resztę akumulatora albo wyliczać aktualny indeks z czasu animacji. Przy dłuższej przerwie ograniczać pracę do narysowania klatki docelowej.
+
+### P-379 · Generator planety zwraca pustą animację dla dozwolonego rozmiaru 4 × 4
+
+- **Kod**  [js/render/pixel/generators.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/generators.js#L29-L50) · [labs/pixel.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/labs/pixel.html#L94-L98) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L7-L15).
+- **Przyczyna i skutek**  Wzór promienia odejmuje 2 od połowy krótszej krawędzi. Na najmniejszym rozmiarze promień wynosi zero, więc próbki nie trafiają do tarczy. Edytor nadal może prezentować poprawnie zbudowaną liczbę pustych klatek.
+- **Potwierdzenie w Node.js**  Dwie klatki planety w 4 × 4 miały zero nieprzezroczystych kolorów. Te same parametry przy 8 × 8 dały niepusty obraz w obu klatkach.
+- **Propozycja**  Skalować margines razem z rozmiarem albo zapewnić dodatni promień minimalny. Dodać próbę wszystkich generatorów dla minimalnej obsługiwanej rozdzielczości.
+
+### P-380 · Raport Doktora pozostaje przypisany do poprzedniej klatki podczas odtwarzania
+
+- **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L92-L125) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L37-L47).
+- **Przyczyna i skutek**  Automatyczne odtwarzanie zmienia `shown` i wywołuje `draw()` bez odświeżenia diagnozy. Przycisk `Show` korzysta ze starych współrzędnych, a `Fix` użyje starej reguły na klatce wskazywanej obecnie przez `shown`.
+- **Potwierdzenie w Node.js**  Doktor wykrył piksel o alfa 200 w pierwszej klatce. Po przejściu do drugiej przycisk nadal wskazywał to samo pole, gdzie alfa wynosiła 255.
+- **Propozycja**  Wiązać widoczną diagnozę z numerem klatki i przyciski z analizowaną klatką. Podczas odtwarzania można ukryć akcje do czasu zatrzymania na bieżącym obrazie.
+
+### P-381 · Nieudany przebieg 3D Pixel Studio omija sprzątanie zasobów
+
+- **Kod**  [js/render/pixel/render3d.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/render3d.js#L149-L161) · [js/render/pixel/render3d.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/render3d.js#L166-L193).
+- **Przyczyna i skutek**  Sprzątanie znajdujące się za pętlą renderowania działa po sukcesie. Wyjątek w odczycie pikseli lub rysowaniu omija zwolnienie celu, geometrii oraz materiałów i może zostawić aktywny prywatny bufor w rendererze współdzielonym przez następny render. Różni się to od wcześniejszej usterki zwalniania po udanym przebiegu, która już ma poprawkę.
+- **Potwierdzenie w Node.js**  W próbie z rzeczywistymi obiektami Three.js udana ścieżka zgłosiła po jednym zwolnieniu geometrii, materiału i celu. Gdy zastępczy renderer rzucił przy rysowaniu, liczniki się nie zmieniły, a cel nadal był aktywny.
+- **Propozycja**  Zwalniać zasoby utworzone do danej próby w `finally` i przywracać poprzedni cel renderera. Utrzymać dotychczasowe zasady własności tekstur współdzielonych.
+
+### P-382 · Niepełna tablica konwersji lub palety przechodzi normalizację ArtKit
+
+- **Kod**  [js/render/art/artkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/art/artkit.js#L387-L404) · [js/render/art/artkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/art/artkit.js#L477-L504).
+- **Przyczyna i skutek**  Walidacja używa `every()` i `map()`, które pomijają brakujące pozycje w tablicach JavaScript. Pętla wykonywania konwersji lub wyszukiwanie kolorów trafia później na `undefined`. Dotyczy wywołania z obiektem JS, ponieważ zwykły JSON nie ma luk w tablicach.
+- **Potwierdzenie w Node.js**  Tablica konwersji z jedną pustą pozycją przeszła `normalize()` i rzuciła przy odczycie `kind`. Paleta z pustym pierwszym kolorem i białym drugim rzuciła przy odczycie pierwszej składowej koloru.
+- **Propozycja**  Sprawdzać każdą pozycję według indeksu lub jawnie odrzucać rzadkie tablice przed zaakceptowaniem specyfikacji.
+
+### P-383 · Dopasowanie obrazu w bardzo małym podglądzie może obrócić go o 180°
+
+- **Kod**  [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/art/art.js#L120-L132) · [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/art/art.js#L144-L151).
+- **Przyczyna i skutek**  `fit()` odejmuje stały margines 24 px od obu wymiarów i nie ogranicza dolnej granicy skali. Gdy miejsce na podgląd jest węższe od marginesu, ujemna skala odwraca obie osie obrazu. Obliczenie punktu kliknięcia używa tego samego powiększenia.
+- **Potwierdzenie w Node.js**  Dla podglądu 10 × 20 px i obrazu 1024 × 768 dopasowanie dało skalę około −0,01367.
+- **Propozycja**  Pominąć dopasowanie przy zerowym rozmiarze kontenera. Przy dodatnim rozmiarze ograniczyć margines i zapewnić dodatnią, skończoną skalę.
+
+### P-384 · Ekspertyza nadpisuje podgląd po powrocie do malowania
+
+- **Kod**  [js/labs/art/art.js:217–219](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L217-L219), [js/labs/art/art.js:249–269](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L249-L269), [js/labs/art/art.js:276–281](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L276-L281).
+- **Przyczyna i skutek**  `examInit()` czeka na skrypty i później wywołuje `exMake()` bez sprawdzenia aktualnego trybu. Zaplanowana klatka `show3dSoon()` tak samo wywołuje `exShow()` niezależnie od trybu. Widok Ekspertyzy może się pojawić w zakładce malowania.
+- **Potwierdzenie w Node.js**  Zatrzymałem obietnicę ładowania, przeszedłem do malowania, a potem dokończyłem ładowanie. Podgląd został nadpisany przy `mode === 'paint'`. Osobne wywołanie odłożone na następną klatkę dało ten sam przebieg.
+- **Propozycja**  Unieważniać zlecenia po zmianie trybu i warunkować zapis obrazu oraz komunikatu aktualnym trybem i numerem operacji.
+
+### P-385 · API Ekspertyzy różnie obsługuje nieznany widok
+
+- **Kod**  [js/labs/art/art.js:189–196](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L189-L196), [js/render/art/exam/exam.js:94–105](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/exam.js#L94-L105), [js/render/art/exam/views.js:80–92](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/views.js#L80-L92).
+- **Przyczyna i skutek**  API akceptuje dowolny łańcuch w `views`. W przypadku obrazu nieznana nazwa zwraca `undefined`, a w przypadku popiersia jest przekazywana do renderera i może dać mylący wynik.
+- **Potwierdzenie w Node.js**  `exam({views:['missing']})` z rzeczywistym `getView()` i atrapami zależności UI zgłosiło `TypeError` przy `toDataURL`. Kod popiersia przyjmuje dowolną nazwę i wybiera oświetlenie na podstawie porównań z kilkoma znanymi wartościami.
+- **Propozycja**  Sprawdzić żądane widoki na liście dostępnej dla danego rodzaju i zgłaszać niezależny od renderera błąd z dostępnymi nazwami.
+
+### P-386 · Ekspertyza wyświetla cofnięcie ostatniego odznaczenia oznaki
+
+- **Kod**  [js/labs/art/art.js:232–245](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L232-L245), [js/render/art/exam/exam.js:75–88](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/exam.js#L75-L88), [js/render/art/exam/profiles.js:23–29](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/profiles.js#L23-L29).
+- **Przyczyna i skutek**  Odznaczenie ostatniej oznaki wysyła `tells: []`. Zgodnie z dokumentacją brak zaznaczenia uruchamia losowanie z profilu. Formularz nie odróżnia tego trybu od ręcznego wyboru, więc po odznaczeniu ostatniej kratki widoczny wybór sam się zmienia. API traktuje pustą listę identycznie jak brak listy.
+- **Potwierdzenie w Node.js**  Rzeczywiste `make()` i `newPaint5()` z podstawionym profilem diagnostycznym zwróciły `['uv']` dla `tells: []` po przejściu przez gałąź losowania.
+- **Propozycja**  Rozróżnić brak ustawienia od jawnej pustej listy. Gdy dany profil wymaga oznaki, UI i API powinny podać ten wymóg przy próbie jej usunięcia.
+
+### P-387 · Przejściowy błąd ładowania blokuje Ekspertyzę do odświeżenia
+
+- **Kod**  [js/labs/art/art.js:223–230](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L223-L230).
+- **Przyczyna i skutek**  W `examReady` na stałe zostaje odrzucona obietnica. Następne otwarcie trybu odzyskuje ten sam błąd, nawet kiedy skrypt jest znowu dostępny.
+- **Potwierdzenie w Node.js**  Po udanym `exam.js` i symulowanym jednorazowym błędzie `util.js` drugie wywołanie zwróciło tę samą odrzuconą obietnicę. Liczba prób pobrania pozostała równa 2.
+- **Propozycja**  Śledzić osobno poprawnie załadowane skrypty. Ponawiać tylko nieudaną część sekwencji, aby nie wykonywać drugi raz klasycznych skryptów z deklaracjami globalnymi.
+
+### P-388 · ArtKit po cichu zastępuje brakujący obraz pejzażem
+
+- **Kod**  [js/render/art/artkit.js:64–71](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/artkit.js#L64-L71), [js/render/art/artkit.js:110–125](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/artkit.js#L110-L125), [js/render/art/artkit.js:506–513](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/artkit.js#L506-L513).
+- **Przyczyna i skutek**  Publiczne `render(spec, { image })` deleguje rysowanie bez sprawdzenia, czy dla `subject: 'image'` przekazano plik. Wywołujący dostaje pejzaż i specyfikację nadal wskazującą na własny obraz.
+- **Potwierdzenie w Node.js**  Rejestr wywołań Canvas 2D dla kodu `drawSubject()` zawierał identyczne 273 operacje dla `image` bez obrazu oraz `landscape` o tym samym ziarnie.
+- **Propozycja**  Weryfikować dostępność obrazu w publicznym rendererze. Zwrócić błąd z parametrem wymaganym dla tego tematu.
+
+### P-389 · Powiększenie klatek Zombie przesuwa stopy względem pivotu
+
+- **Kod**  [js/labs/zombies/zombies.js:41–61](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L41-L61), [js/labs/zombies/zombies.js:103–109](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L103-L109), [labs/zombies.html:56–65](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/labs/zombies.html#L56-L65).
+- **Przyczyna i skutek**  Położenie stóp na małej klatce jest liczone według dokładnego stosunku `px / frame`. Powiększenie bierze całkowity mnożnik i wyrównuje klatkę do dołu. JSON deklaruje pierwotny pivot, więc oba etapy potrafią go wyznaczyć na różnych wysokościach.
+- **Potwierdzenie w Node.js**  Ustawienia `px=192`, `frame=256`, `foot=40`. Znacznik 30 jednostek od dolnej krawędzi klatki roboczej trafił do wiersza 226, a JSON ustawił pivot w odległości 40 px od krawędzi. Różnica wyniosła 10 px.
+- **Propozycja**  Wyznaczać współrzędną pivotu przy tym samym przeskalowaniu, którego używa `upscale()`, oraz jawnie wyrównać wynik do zamierzonego pivotu.
+
+### P-390 · Wyczyszczenie Columns psuje arkusz Zombie i jego JSON
+
+- **Kod**  [labs/zombies.html:62–65](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/labs/zombies.html#L62-L65), [js/labs/zombies/zombies.js:97–97](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L97-L97), [js/labs/zombies/zombies.js:103–110](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L103-L110), [js/labs/zombies/zombies.js:220–228](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L220-L228), [js/render/pixel/core.js:162–166](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/pixel/core.js#L162-L166).
+- **Przyczyna i skutek**  Zdarzenie `change` zapisuje puste pole jako `0`, pomijając `min=1`. Wyliczenie siatki daje zerową szerokość i nieskończoną wysokość. JSON ma `null` tam, gdzie importer potrzebuje poprawnych wymiarów i współrzędnych.
+- **Potwierdzenie w Node.js**  Rzeczywista funkcja `bind()` zapisała `0`, `sheet()` zwróciło wymiary `0 × Infinity`, a `meta()` po serializacji miało `height: null` i `sprites[0].x: null`.
+- **Propozycja**  Walidować wszystkie pola liczbowe w obsłudze zmian, zachować ostatnią poprawną wartość dla pustego pola i odrzucać niewłaściwą liczbę kolumn w funkcji `sheet()`.
+
+### P-391 · GIF Zombie gubi cienkie elementy zależnie od położenia
+
+- **Kod**  [js/labs/zombies/zombies.js:114–118](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L114-L118).
+- **Przyczyna i skutek**  Eksport realistycznego GIF zmniejsza klatki dwukrotnie, pobierając wyłącznie lewy górny piksel z każdego bloku 2 × 2. Cienki element może zniknąć lub migotać przy przesunięciu o piksel.
+- **Potwierdzenie w Node.js**  Jednopikselowa pionowa linia w kolumnie 0 dała dwa nieprzezroczyste piksele. Ta sama linia przesunięta do kolumny 1 dała całkowicie przezroczystą klatkę.
+- **Propozycja**  Użyć wszystkich próbek z bloku, ważąc kolor pokryciem alfa, i dobrać próg dla cienkich detali wyjściowego GIF-a.
+
+### P-392 · Zaokrąglenie czasu GIF zmienia długość animacji
+
+- **Kod**  [js/labs/zombies/zombies.js:114–118](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L114-L118), [js/render/pixel/gif.js:20–34](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/pixel/gif.js#L20-L34).
+- **Przyczyna i skutek**  Koder każdej klatce nadaje to samo opóźnienie po zaokrągleniu do setnej sekundy. Różnica względem żądanego FPS rośnie wraz z liczbą klatek.
+- **Potwierdzenie w Node.js**  Dwanaście klatek wyeksportowanych z `delay = 1000 / 24` miało w pliku po 40 ms, łącznie 480 ms. Zadane 24 FPS daje 500 ms.
+- **Propozycja**  Zaokrąglać czasy granic kolejnych klatek i zapisywać ich różnice. Wtedy ułamki rozkładają się po klatkach i suma jest możliwie bliska zadanej.
+
+### P-393 · Równoległe rendery Zombie przejmują od siebie kamerę i rozmiar
+
+- **Kod**  [js/models/human/zombie/zombie.js:345–386](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L345-L386), [js/models/human/zombie/zombie.js:387–402](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L387-L402), [js/models/human/zombie/zombie.js:412–430](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L412-L430), [js/models/human/zombie/zombie.js:442–455](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L442-L455).
+- **Przyczyna i skutek**  Generator ustawia jedną globalną scenę, kamerę i rozmiar canvasu na początku zadania. Oddaje sterowanie między etapami, choć dalsze kroki zależą od tych wartości i od aktywnej pozy GPU. Równoległe wywołania publicznego `renderZombieAsync()` mogą mieszać ze sobą parametry.
+- **Potwierdzenie w Node.js**  Użyłem oryginalnego generatora i kamer Three.js z rejestratorem renderera. Zadanie `8 px, 0°` po przepleceniu z `16 px, 90°` rysowało z rozmiarem 16 i kamerą drugiego zadania. Dalsze próbki pierwszej klatki również korzystały z pozy drugiego zadania.
+- **Propozycja**  Kolejkować korzystanie ze współdzielonego etapu albo przypisać scenę, kamerę i próbnik do zadania. Pokryć testem przeplatającym dwa różne kierunki oraz rozmiary.
+
+### P-394 · Anulowane zadanie Zombie wciąż może kompilować GPU i liczyć siatkę
+
+- **Kod**  [js/models/human/zombie/zombie.js:442–455](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L442-L455), [js/models/human/zombie/zombie-gpu.js:171–173](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie-gpu.js#L171-L173).
+- **Przyczyna i skutek**  Pierwszy odczyt `cancelled()` następuje po inicjalizacji i pierwszym `yield` generatora. Unieważnione zadanie może rozpocząć najdroższe kroki i wysłać opóźniony komunikat o swoim postępie.
+- **Potwierdzenie w Node.js**  Dla `cancelled()` stale zwracającego `true` kod najpierw zgłosił kompilację, wywołał podstawioną kompilację, przeszedł do etapu siatki i dopiero potem zwrócił `null`.
+- **Propozycja**  Sprawdzać anulowanie przed komunikatem i przygotowaniem GPU, po każdym oczekiwaniu oraz przed kolejnym kosztownym krokiem.
+
+### P-395 · Odrzucony tryb GPU Zombie nie zwalnia utworzonego renderera
+
+- **Kod**  [js/models/human/zombie/zombie-gpu.js:155–173](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie-gpu.js#L155-L173).
+- **Przyczyna i skutek**  Renderer powstaje przed sprawdzeniem rozszerzenia `EXT_color_buffer_float`. Ścieżka błędu nie zwalnia go ani nie zapamiętuje wyniku sprawdzenia. Kolejne próby na tym samym urządzeniu powtarzają tworzenie renderera.
+- **Potwierdzenie w Node.js**  Atrapa renderera bez rozszerzenia została utworzona trzykrotnie przy trzech próbach. `dispose()` nie wywołano ani razu. Pomiar liczby kontekstów w przeglądarce pozostaje niewykonany.
+- **Propozycja**  Zwalniać renderer i jego kontekst przy niepowodzeniu inicjalizacji. Rozważyć przechowanie wyniku sprawdzenia do zmiany urządzenia lub kontekstu.
+
+### P-396 · Koder ZIP obcina pola długości bez zgłoszenia błędu
+
+- **Kod**  [js/render/pixel/zip.js:5–24](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/pixel/zip.js#L5-L24).
+- **Przyczyna i skutek**  Moduł ogólny wpisuje długość nazwy i liczbę plików do 16-bitowych pól bez walidacji. Przy przepełnieniu zapisuje uszkodzone nagłówki. Wbudowany eksport Zombie używa znacznie mniejszych wartości.
+- **Potwierdzenie w Node.js**  W ZIP z 65 536 małymi wpisami zapisano liczbę plików `0`, choć katalog centralny zawierał dane. Nazwa z 65 536 bajtów UTF-8 też miała zadeklarowaną długość `0`.
+- **Propozycja**  Przed wygenerowaniem nagłówków sprawdzać długości w bajtach, liczbę wpisów oraz rozmiary i przesunięcia. Duże archiwa wymagają ZIP64 albo jawnego komunikatu o limicie.
+
+### P-397 · Ekspertyza banknotu dziedziczy kąt z poprzedniego wywołania API
+
+- **Kod**  [js/labs/art/art.js:189–196](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L189-L196), [js/render/art/exam/exam.js:91–104](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/exam.js#L91-L104), [docs/labs/art.md:65–68](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/docs/labs/art.md#L65-L68).
+- **Przyczyna i skutek**  `ArtApi.exam()` pozostawia globalne `ArtExam.tilt`, gdy w specyfikacji brakuje `tilt`. Widok normalny banknotu czyta tę wartość przy rysowaniu warstwy optycznej. Dwie identyczne specyfikacje mogą dać różny wynik zależnie od kolejności zleceń.
+- **Potwierdzenie w Node.js**  Przy tym samym ziarnie i rodzaju, bez `tilt`, rejestrator widoku najpierw otrzymał `0°`. Po pośrednim wywołaniu z `tilt: 75` oryginalna specyfikacja otrzymała `75°`.
+- **Propozycja**  Dla publicznego zlecenia stosować jawny kąt domyślny i synchronizować z nim suwak i etykietę. Wyrównać zakres walidacji API do udokumentowanego zakresu 0–90°.
+
+### P-398 · PNG w Sztuce może zawierać poprzedni obraz z nazwą nowych ustawień
+
+- **Kod**  [js/labs/art/art.js:40–49](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L40-L49), [js/labs/art/art.js:90–111](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L90-L111), [js/labs/art/art.js:153–158](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L153-L158).
+- **Przyczyna i skutek**  Zmiana specyfikacji ustawia nowe wartości od razu, lecz render malowania jest opóźniony lub nadal trwa. Eksport pobiera aktualnie widoczne płótno, a nazwę składa już z nowych wartości. Użytkownik może zapisać inny obraz, niż sugeruje plik.
+- **Potwierdzenie w Node.js**  Pomiędzy modyfikacją specyfikacji a odświeżeniem płótna podstawiłem stary pejzaż i aktywny temat `portrait`. Obsługa eksportu nadała staremu obrazowi nazwę `art-portrait-oil-7.png`.
+- **Propozycja**  Powiązać płótno z ostatnią pomyślnie namalowaną specyfikacją. Pobierać je razem albo poczekać z eksportem na zakończenie renderu wybranych ustawień.
+
 ## Dalsza kontrola GameLaboratory
 
 - Zegarmistrz, narzędzia diagnostyczne, renderowanie, reguły, stan gry, pogoda i edytor. Ustalenia P-36–P-59. Ponowną weryfikację starszych #331, #334 i #400 oznaczono odwołaniem do wcześniejszego numeru.
@@ -2195,3 +2927,13 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - P-227–P-251 obejmują TreeKit i laboratorium drzewek, widżety i menu gry, mikser, MusicKit i MIDI, nagrywanie w laboratorium dźwięku, VoiceKit, SfxKit oraz ścieżkę audio filmu. Przypadki odtworzono w Node.js na modułach lub wskazanych funkcjach projektu, zależnie od ścieżki z kontrolowanym DOM, Web Audio, rejestratorem, zegarem, importem plików lub rzeczywistym Three.js. W P-246 powtórzono wcześniejsze spostrzeżenie o przekroczeniu limitu z P-119 i sprawdzono jego skutek dla ponownego importu. Kolejne odczyty `main` wskazały [869290e](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/869290e6129fcd9e18b7a9d41944afa4aa4022e7). Pełnego przebiegu w przeglądarce nie wykonano. Kolejny przegląd można zacząć od pozostałych ścieżek laboratorium efektów oraz powiązań dźwięku obiektów ze sceną.
 - P-252–P-276 obejmują EffectKit i laboratorium efektów, efekty dźwiękowe i źródła sceny, SpeechKit, VoiceKit, obie ścieżki laboratorium mowy oraz wspólne ustawienia audio. Przypadki odtworzono w Node.js na modułach lub wskazanych funkcjach projektu, zależnie od ścieżki z rzeczywistym Three.js, kontrolowanym DOM, Web Audio, rejestratorem, kolejką mowy lub magazynem. W próbie P-259 tymczasowa sonda odczytywała tablice wewnętrzne. Nie wykonywano pełnego przebiegu w przeglądarce ani odsłuchu i pomiaru GPU. `main` wskazywał [a640996](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/a6409960d28edd4fbec4b085e588cc9c04e82ef5). Różnica względem [869290e](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/869290e6129fcd9e18b7a9d41944afa4aa4022e7) obejmowała blog, changelog i listę wersji. Kolejny przegląd można zacząć od pozostałych ścieżek filmu i publicznych wywołań SpeechKit.
 - P-277–P-294 obejmują ścieżki kamery, animację, podklatki i kompozytor, RecordKit, Playera i galerię IndexedDB, montaż dialogów, ScriptKit i Doktora filmu. Przypadki odtworzono w Node.js na modułach lub wskazanych funkcjach projektu, zależnie od ścieżki z rzeczywistym Three.js oraz kontrolowanym rendererem, kodekami, DOM, magazynem lub zegarem. Ponowienie P-131 sprawdziło też ujemną odległość ostrości między poprawnymi kluczami. Nie liczono go jako nowego zgłoszenia. P-292 dotyczy osobno braku ostrzeżenia Doktora dla przypadku montażu z P-129. Pełny przebieg przeglądarkowy, pomiar GPU i eksport rzeczywistego pliku pozostają bez weryfikacji. Odczyty `main` wskazały [a640996](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/a6409960d28edd4fbec4b085e588cc9c04e82ef5). Kolejną kontrolę można rozpocząć od osi czasu w studiu i dalszych ścieżek storyboardu.
+- P-295–P-314 obejmują oś czasu, dialog, storyboard, dziennik i API Studia filmowego, zapisy i API kamery, ruch auta oraz Doktora ścieżek. Próby wykonano w Node.js na modułach lub wskazanych funkcjach projektu, zależnie od ścieżki z kontrolowanym DOM, plikami, magazynem lub rendererem. P-296 potwierdza podmianę elementu DOM. Zachowanie rzeczywistego przechwytywania wskaźnika oraz pełny przebieg przeglądarkowy pozostają bez weryfikacji. Początkowa kontrola odwołuje się do [a640996](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/a6409960d28edd4fbec4b085e588cc9c04e82ef5). Końcowy odczyt `main` wskazał [7e1c5f8](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/7e1c5f8809a4d1adafe169b0a4350779e0ba327c), a porównanie wykazało zmianę Doktora ścieżek bez zmian w badanym kodzie filmu.
+
+- P-315–P-336 obejmują 22 ustalenia dotyczące konsoli, wspólnych paneli i ustawień, tłumaczeń, karty ładowania, Doktora jakości, laboratorium kamery filmowej i galerii Playera. Próby wykonano w Node.js na modułach lub wskazanych funkcjach projektu, zależnie od ścieżki z kontrolowanym DOM, magazynem, symulowanym IndexedDB i zastępczym enkoderem. Nie wykonywano pełnego przebiegu w przeglądarce ani pomiarów wykorzystania pamięci lub rzeczywistego kodowania MP4. Odczyty `main` na początku, w trakcie i na końcu wskazały [7e1c5f8](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/7e1c5f8809a4d1adafe169b0a4350779e0ba327c). P-279 został oznaczony jako ponowna weryfikacja P-128.
+
+- P-337–P-354 obejmują 18 ustaleń w BlockKit, symulacji cieczy i gazu, laboratorium Bloków, laboratorium struktur nadwodnych i złomowiska oraz laboratorium skali. Przypadki odtworzono w Node.js na modułach lub wskazanych funkcjach projektu, korzystając z Three.js i zależnie od ścieżki z zastępczymi materiałami, płótnem oznakowania, zdarzeniami lub kontrolowanym ładowaniem. Nie wykonywano pełnego przebiegu przeglądarkowego ani pomiarów pamięci GPU. `main` na początku i na końcu wskazał [7e1c5f8](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/7e1c5f8809a4d1adafe169b0a4350779e0ba327c). Opisy Kuźni i Terrarium w ostatnim commicie dotyczą wersji z Poligonu. Na tej wersji GameLaboratory nie ma stron `labs/forge.html` i `labs/terrarium.html`.
+- P-355–P-371 obejmują 17 ustaleń w potoku renderowania, kamerze ortograficznej, instancjonowaniu, sklejaniu, poziomach detalu, cyklu klatek i API laboratorium Opcji grafiki. Próby wykonano w Node.js na modułach lub wskazanych funkcjach projektu, zależnie od ścieżki z rzeczywistym Three.js, rejestrującym interfejsem renderera, kontrolowanym zegarem klatek lub magazynem. Nie uruchamiano pełnego renderowania WebGL ani pomiarów czasu GPU i wielkości paczki produkcyjnej. `main` na początku i na końcu wskazał [7e1c5f8](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/7e1c5f8809a4d1adafe169b0a4350779e0ba327c).
+- P-372–P-383 obejmują 12 ustaleń w Pixel Studio, generatorach obrazu, Doktorze pikseli i laboratorium Sztuki. Próby w Node.js dotyczyły zapisu klatek, sterowania ich edycją, przezroczystości, podglądu, odmierzania czasu i walidacji konwersji. Odczyty `main` przy sprawdzaniu wskazały [7e1c5f8](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/7e1c5f8809a4d1adafe169b0a4350779e0ba327c).
+- P-384–P-398 obejmują 15 nowych ustaleń w Ekspertyzie, ArtKit, generatorze Zombie oraz koderach GIF i ZIP. Przypadki odtworzono w Node.js na modułach lub wskazanych funkcjach projektu, zależnie od ścieżki z kontrolowanym DOM, Canvas 2D, plikiem PNG, zegarem i atrapą WebGL lub z rzeczywistymi obiektami Three.js. Pełny przebieg interfejsu w przeglądarce i pomiar zasobów GPU pozostają bez weryfikacji. Początkowy i końcowy odczyt `main` wskazały [e70874a](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/e70874a604646bba6d17a654635fa7eef7060fa4). [Porównanie sześciu commitów](https://github.com/michalstankiewicz4-cell/GameLaboratory/compare/7e1c5f8809a4d1adafe169b0a4350779e0ba327c...e70874a604646bba6d17a654635fa7eef7060fa4) obejmuje treści bloga, dokumentację, manifest wersji, changelog, mapę serwisu i obrazy. Kod objęty tą kontrolą się w nich nie zmienił.
+- Ponowiona weryfikacja wcześniejszego #435. Kontrolowane kodowanie PNG zatrzymało `exportAll()` po złożeniu arkusza. Zmiana liczby kolumn z 6 na 4 oraz ziarna z 1 na 2 dała PNG o szerokości 24 px w katalogu `Zombie_1`, JSON z szerokością 16 px w katalogu `Zombie_2` i nazwę tekstury odwołującą się do poprzedniego ziarna. Utrzymano wcześniejszy numer. [Eksport ZIP](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L119-L139).
+- Kolejna kontrola od P-399.
