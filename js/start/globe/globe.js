@@ -17,7 +17,9 @@ import { buildSight } from './sight.js';
 const { LANG, t, CATALOG } = window.LabMenu, PL = LANG === 'pl';
 const NEAR = 4e4;   // niżej kamera ląduje przy miejscu
 const LAND_AT = 6e5, PUSHES = 3, YAW = 0.65;   // YAW — z której strony kamera podchodzi do miejsca
-const FAR = innerWidth > 900 ? 1.72e7 : 2.2e7, HOME = { lat: 40, lon: 14, d: FAR, yaw: 0, pitch: 1.5 };
+const MARGIN = 38, SIDE_W = 260;   // MARGIN — ok. 1 cm od góry i dołu okna (właściciel, 2026-12-23); SIDE_W — boczna kolumna
+const HOME = { lat: 40, lon: 14, d: 1.7e7, yaw: 0, pitch: 1.5707 };
+let FAR = HOME.d;   // orbita: cała Ziemia w oknie, liczone z jego wielkości (fit)
 
 /* ---------------- miejsca: katalog + js/start/globe/places.js ---------------- */
 const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
@@ -53,6 +55,10 @@ const cam = createCamera(camera, { size: () => [W, H], uniforms: U, home: HOME }
 function fit() {
   W = Math.max(1, host.clientWidth); H = Math.max(1, host.clientHeight);
   renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); cam.touch();
+  // na wysokość okna z marginesem; w wąskim oknie ogranicza szerokość (na telefonie brzegi globu wychodzą za ekran)
+  const was = FAR, r = Math.max(60, Math.min(H / 2 - MARGIN, W > 900 ? (W - SIDE_W) / 2 - 10 : W * 0.6));
+  FAR = cam.distanceFor(r); HOME.d = FAR;
+  if (Math.abs(goal.d / was - 1) < 1e-3) { goal.d = FAR; if (!cam.flying()) V.d = FAR; }
 }
 new ResizeObserver(fit).observe(host);
 
@@ -85,7 +91,7 @@ async function load(i) {
 function orbit({ home = false, d = FAR } = {}) {
   const p = !home && at >= 0 ? places[at] : HOME;
   at = -1; side.update(-1);
-  cam.flyTo({ lat: p.lat, lon: p.lon, d, up: 0, yaw: 0, pitch: 1.5 });
+  cam.flyTo({ lat: p.lat, lon: p.lon, d, up: 0, yaw: 0, pitch: HOME.pitch });
   history.replaceState(null, '', location.pathname + location.search);
 }
 function enter(i) { frame.enter(i); }
@@ -94,7 +100,7 @@ function pick(list) {
   if (list.length === 1) { visit(list[0].i); return; }
   const m = list.reduce((s, p) => s.map((x, k) => x + p.v[k]), [0, 0, 0]), n = Math.hypot(...m), c = m.map((x) => x / n), [lat, lon] = latLon(c);
   at = -1; side.update(-1);
-  cam.flyTo({ lat, lon, d: Math.max(NEAR * 1.5, Math.min(V.d * 0.45, Math.max(...list.map((p) => angle(p.v, c))) * RE * 4.2)), yaw: 0, pitch: 1.5 }, 1.1);
+  cam.flyTo({ lat, lon, d: Math.max(NEAR * 1.5, Math.min(V.d * 0.45, Math.max(...list.map((p) => angle(p.v, c))) * RE * 4.2)), yaw: 0, pitch: HOME.pitch }, 1.1);
 }
 
 /* ---------------- światło: Słońce świeci na tę stronę, na którą patrzysz ---------------- */

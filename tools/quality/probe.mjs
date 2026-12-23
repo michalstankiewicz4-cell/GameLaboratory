@@ -80,7 +80,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
   let ctx, page, errors = [];
   async function open() {
     if (ctx) await ctx.close().catch(() => {});
-    ctx = await openContext(browser, { viewport: { width: 1280, height: 800 } }, { rest: 4 });
+    ctx = await openContext(browser, { viewport: { width: 1280, height: 800 } }, { sync: false });
     page = await ctx.newPage(); errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('dialog', (d) => d.dismiss().catch(() => {}));

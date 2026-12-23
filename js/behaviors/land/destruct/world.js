@@ -111,6 +111,7 @@ export function createWorld(scene, opts = {}) {
     }
   }
   function query(x, z, r, out = new Set()) {
+    if (!(Math.abs(x) + Math.abs(z) + r < 1e7)) return out;   // poza światem (także NaN): przy ogromnych liczbach i++ nic nie zmienia
     for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
       const a = grid.get(i * 73856093 ^ j * 19349663); if (!a) continue;
       for (const p of a) if (p.state === 'intact' || p.state === 'broken') {

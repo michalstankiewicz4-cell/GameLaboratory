@@ -13,6 +13,9 @@ export function createCamera(camera, { size, uniforms: U, home }) {
   const V = { ...home, up: 0 }, goal = { ...home, up: 0 };
   let fly = null, shift = 0, dirty = true;
 
+  /** odległość, z której cała Ziemia ma na ekranie promień px pikseli */
+  const distanceFor = (px) => RE / Math.sin(Math.atan(px / (size()[1] / 2) * Math.tan(camera.fov * D2R / 2))) - RE;
+
   function flyTo(o, seconds) {
     const a = { ...V }, b = { ...goal, up: 0, ...o }, va = vec(a.lat, a.lon), vb = vec(b.lat, b.lon), ang = angle(va, vb);
     b.yaw = a.yaw + ((b.yaw - a.yaw + Math.PI * 9) % TAU) - Math.PI;   // obrót krótszą drogą
@@ -68,7 +71,7 @@ export function createCamera(camera, { size, uniforms: U, home }) {
 
   const metresPerPixel = () => 2 * V.d * Math.tan(camera.fov * D2R / 2) / size()[1];
   return {
-    V, goal, flyTo, step,
+    V, goal, flyTo, step, distanceFor,
     flying: () => !!fly,
     landing: () => !!fly && fly.b.d < 5000,
     stop() { if (fly) { fly = null; Object.assign(goal, V); } },

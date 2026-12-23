@@ -25,7 +25,8 @@ stron, więc następna strona czekała na nią do 25 minut i zadania przekracza�
 - każda próba (strona × tryb) ma własną przeglądarkę, zamykaną razem z procesem karty (`closeNow`; zwykłe zamknięcie czeka na kartę do 30 s);
 - pełny obraz rysuje tylko przebieg `clean`. Pozostałe próby nie patrzą na obraz, więc otwierają stronę przez `openContext`
   (`tools/shared/headless.mjs`): najwyżej 300 tys. trójkątów na klatkę, dalsze rysowanie przepada. Bufory, tekstury i shadery
-  powstają tak samo, a każda klatka czeka, aż karta skończy poprzednią. (Dąb laboratorium biologicznego to 7,3 mln trójkątów, w Chromium 153 z CI — 15 s na klatkę.)
+  powstają tak samo, a każda klatka czeka, aż karta skończy poprzednią (próby API — bez czekania, bo mierzą czas
+  obietnic). (Dąb laboratorium biologicznego to 7,3 mln trójkątów, w Chromium 153 z CI — 15 s na klatkę.)
 
 Raport: `tools/out/quality/report.md` (do czytania) i `report.json` (dla automatyzacji); na ekranie — podsumowanie
 i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport każdego z 6 zadań jest artefaktem `quality-report-<n>`.
@@ -115,9 +116,10 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
   trzyma macierze kopii poza geometrią: zwalnia je dopiero `mesh.dispose()` (wspólny `disposeObject` to robi, także mapy
   cieni świateł, tekstury kości szkieletów i tekstury własne modelu — `texture.userData.owned`). Wolne laboratorium
   (próbna zmiana mierzy czas) dostaje mniej pozycji na listę, żeby cztery obejścia zmieściły się w budżecie strony
-  (1,5 × `--timeout`, najmniej 60 s); lista, która otwiera inną stronę — bez porównania i bez zgłoszenia. Laboratorium
+  (1,5 × `--timeout`, najmniej 60 s); gdy i to za długo (przebudowa po kilkanaście sekund) — mniej list; lista, która otwiera inną stronę — bez porównania i bez zgłoszenia. Laboratorium
   miasta (0.173.3): tekstura wracała na kartę w przebiegu cieni three.js po zwolnieniu — `disposeLate` w
-  `js/render/dispose.js` (`docs/guides/gotchas.md`, „Freeing GPU memory”). Strona bez list — nic do sprawdzenia. W dzienniku: liczniki po każdym obejściu.
+  `js/render/dispose.js` (`docs/guides/gotchas.md`, „Freeing GPU memory”). Podejrzenie potwierdzają cztery dalsze obejścia (0.198.1): w laboratorium efektów liczba żywych
+  wybuchów w chwili pomiaru jest przypadkowa. Strona bez list — nic do sprawdzenia. W dzienniku: liczniki po każdym obejściu.
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są
   dla rodzin, które wróciły co najmniej w kilku miejscach.
 - Zbiera: wyjątki strony (`browser/pageerror`), błędy konsoli (`browser/console-error`), odpowiedzi ≥ 400 i nieudane

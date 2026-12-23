@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.198.1 — 2026-12-23
+
+- Ziemia na stronie startowej wypełnia okno prawie na całą wysokość, z marginesem ok. 1 cm (prośba właściciela); w wąskim oknie ogranicza ją szerokość.
+- Uszkodzony zapis gry z trąbą powietrzną (np. prędkość 1e300) nie zawiesza już sceny: wartości są sprawdzane i przycinane do granic gry.
+- Roślina z DNA zaczynająca od nasiona nie zgłasza już błędu przy pierwszej klatce (puste tablice kory w GrowKit, `mesh.js`).
+- Automatyczne sprawdzanie: ciężkie strony rysują mniej trójkątów i czekają na kartę; wyciek zgłaszany dopiero po potwierdzeniu w kolejnych przejściach.
+
 ## Program 0.198.0 — 2026-12-23 (glob na stronie startowej)
 
 - Strona startowa ma przełącznik „Glob” / „UI” (prośba właściciela, sprawdzone wcześniej na poligonie). Glob to prawdziwa Ziemia z miejscami

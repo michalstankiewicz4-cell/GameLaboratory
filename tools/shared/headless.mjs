@@ -5,7 +5,7 @@
 //   serve(root = ROOT) → Promise<{ srv, base }> — base: 'http://127.0.0.1:<port>/'
 //   loadPlaywright() → moduł playwright | null
 //   launch() → Promise<Browser> — Chromium z SwiftShader (błąd z poleceniem instalacji, gdy brak Playwright)
-//   openContext(browser, opcje, { rest }) → kontekst strony z lekką kartą (dla prób, które nie patrzą na obraz)
+//   openContext(browser, opcje, { sync }) → kontekst strony z lekką kartą (dla prób, które nie patrzą na obraz)
 //   closeNow(browser) — zamyka od razu, także gdy karta jeszcze rysuje
 //   hold(fn, ms, step) — czekanie na warunek po stronie Node (zwraca true, gdy spełniony przed czasem)
 import http from 'node:http';
@@ -55,13 +55,13 @@ export async function launch() {
 // Lekka karta — dla prób, które nie patrzą na obraz (zepsute zapisy, API, wyciek). Pełny obraz sprawdza przebieg „clean”.
 //  - W jednej klatce karta dostaje najwyżej `max` trójkątów, dalsze wywołania rysowania przepadają. Bufory, tekstury
 //    i shadery powstają tak samo, a programowa karta nie rysuje dębu z 7 mln trójkątów (Chromium z CI: 15 s na klatkę).
-//  - Klatka czeka, aż karta skończy poprzednią. Chromium bez okna zgłasza kolejne klatki także wtedy, gdy karta nie nadąża,
+//  - `sync` (domyślnie): klatka czeka, aż karta skończy poprzednią. Chromium bez okna zgłasza kolejne klatki także wtedy, gdy karta nie nadąża,
 //    a zaległości rosły do minut. gl.finish() tylko wysyła polecenia; naprawdę czeka dopiero odczyt piksela.
-//  - `rest`: po ciężkiej klatce (ponad 0,1 s) przerwa tyle razy dłuższa od niej, żeby strona miała czas na wywołania z zewnątrz.
+//    Próby API tego nie włączają: mierzą czas odpowiedzi obietnic, a te często czekają na kilka klatek.
 const MAX_TRIANGLES = 300000;
-function lightCard({ max, rest }) {
+function lightCard({ max, sync }) {
   const all = [], px = new Uint8Array(4), get = HTMLCanvasElement.prototype.getContext;
-  let left = max, t0 = 0, busy = false, until = 0, last = 0;
+  let left = max, busy = false;
   HTMLCanvasElement.prototype.getContext = function (kind, ...a) {
     const c = get.call(this, kind, ...a);
     if (c && kind === 'webgl2' && !all.some((r) => r.deref() === c)) all.push(new WeakRef(c));
@@ -79,23 +79,13 @@ function lightCard({ max, rest }) {
     c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, px);
     c.bindFramebuffer(c.READ_FRAMEBUFFER, fb); c.bindBuffer(c.PIXEL_PACK_BUFFER, pb);
   }
-  const raf = window.requestAnimationFrame.bind(window), gone = new Set();
-  const end = () => {
-    busy = false; left = max; for (const r of all) { const c = r.deref(); if (c) wait(c); }
-    const ms = performance.now() - t0; until = rest && ms > 100 ? performance.now() + Math.min(4000, ms * rest) : 0;
-  };
-  const run = (id, fn) => raf((t) => {
-    if (gone.delete(id)) return;
-    if (performance.now() < until) { setTimeout(run, until - performance.now(), id, fn); return; }
-    if (!busy) { busy = true; t0 = performance.now(); queueMicrotask(end); }
-    fn(t);
-  });
-  window.requestAnimationFrame = (fn) => { run(++last, fn); return last; };
-  window.cancelAnimationFrame = (id) => { if (id > 0 && id <= last) gone.add(id); };
+  const raf = window.requestAnimationFrame.bind(window);
+  const end = () => { busy = false; left = max; if (sync) for (const r of all) { const c = r.deref(); if (c) wait(c); } };
+  window.requestAnimationFrame = (fn) => raf((t) => { if (!busy) { busy = true; queueMicrotask(end); } fn(t); });
 }
-export async function openContext(browser, opts = {}, { rest = 0 } = {}) {
+export async function openContext(browser, opts = {}, { sync = true } = {}) {
   const ctx = await browser.newContext(opts);
-  await ctx.addInitScript(lightCard, { max: MAX_TRIANGLES, rest });
+  await ctx.addInitScript(lightCard, { max: MAX_TRIANGLES, sync });
   return ctx;
 }
 /** zamknięcie bez czekania na kartę: zwykłe trwa do 30 s, gdy programowa karta dorysowuje zaległe klatki */

@@ -21,6 +21,8 @@ import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/u
 
 export const ENVIRONMENTS = ['land'];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// granice wartości w zapisie gry: położenie (m), prędkość (m/s), zjedzona objętość (m³) i masa (kg), czas (s), liczniki
+const SAVE_MAX = { x: 1e5, z: 1e5, vx: 200, vz: 200, V: 1e6, eatenMass: 1e12, time: 1e8, eaten: 1e9, thrown: 1e9 }, SIGNED = new Set(['x', 'z', 'vx', 'vz']);
 export const radiusOf = (V) => 1.2 + 1.0 * Math.cbrt(Math.max(0, V));
 
 export function createTornadoPlayer({ control, groundAt = () => 0, items = null, destruct = null, trees = [], x = 0, z = 0 }) {
@@ -179,8 +181,9 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
   }
   function load(d, ctx) {
     if (!d) return;
-    for (const k of ['x', 'z', 'vx', 'vz', 'V', 'eatenMass', 'time']) if (Number.isFinite(+d[k])) P[k] = +d[k];
-    P.eaten = +d.eaten || 0; P.thrown = +d.thrown || 0; P.R = radiusOf(P.V);
+    // tylko liczby w granicach gry: zapis z prędkością 1e300 wynosił trąbę poza każdą siatkę i pętla wiatru nie miała końca
+    for (const k of Object.keys(SAVE_MAX)) if (typeof d[k] === 'number' && Number.isFinite(d[k])) P[k] = clamp(d[k], SIGNED.has(k) ? -SAVE_MAX[k] : 0, SAVE_MAX[k]);
+    P.eaten = Math.floor(P.eaten); P.thrown = Math.floor(P.thrown); P.R = radiusOf(P.V);
     for (const i of Array.isArray(d.trees) ? d.trees : []) { const tr = trees[i]; if (tr) { tr.alive = false; tr.eaten = true; tr.root.visible = false; } }
     for (const i of Array.isArray(d.held) ? d.held : []) { const it = ctx && ctx.item ? ctx.item(i) : null; if (it && !it.removed && P.held.length < cap()) startLift(itemOf(it)); }
     for (const i of Array.isArray(d.eating) ? d.eating : []) { const it = ctx && ctx.item ? ctx.item(i) : null; if (it && !it.removed && !it.held) startEat(itemOf(it)); }

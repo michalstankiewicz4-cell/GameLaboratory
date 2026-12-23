@@ -4,7 +4,8 @@
 // tryb): cztery pełne obejścia tej samej drogi. Pierwsze wypełnia pamięci podręczne (czasem i drugie — efekty tworzone
 // przy pierwszym użyciu, strzały w locie), dalej stan powinien stać — wzrost po każdym z dwóch ostatnich obejść to
 // obiekty, których przebudowa nie zwalnia.
-//   leak/gpu — po drugim, trzecim i czwartym obejściu przybywało za każdym razem więcej niż próg (każdy rodzaj osobno);
+//   leak/gpu — po drugim, trzecim i czwartym obejściu przybywało za każdym razem więcej niż próg (każdy rodzaj osobno),
+//     a cztery dalsze obejścia to potwierdziły;
 //   leak/no-switch — sprawdzenie nie ruszyło (niepełne); strona bez list do przełączania — nic do sprawdzenia, bez zgłoszenia.
 //   probeLeak({ browser, base, url, timeout, log }) → findings
 import { openContext } from '../shared/headless.mjs';
@@ -54,25 +55,35 @@ export async function probeLeak({ browser, base, url, timeout = 60000, log = () 
       // mniej pozycji na listę, żeby cztery obejścia zmieściły się w budżecie strony — droga każdego obejścia ta sama
       const t0 = performance.now(); await pick(sel[0], (start[0] + 1) % sel[0].options.length); await pick(sel[0], start[0]);
       const per = (performance.now() - t0) / 2;
+      // przebudowa po kilkanaście sekund (bryły z bloków): mniej list, najmniej jedna
+      while (sel.length > 1 && per * PASSES * 3 * sel.length > BUDGET * 1.5) sel.pop();
       const picks = Math.max(sel.length * 3, Math.floor(BUDGET / per / PASSES));
       let cnt = MAX_OPTIONS; while (cnt > 2 && sel.reduce((a, s) => a + Math.min(cnt, s.options.length) + 1, 0) > picks) cnt--;
-      for (let p = 0; p < PASSES; p++) {
+      const pass = async () => {
         for (let n = 0; n < sel.length; n++) {
           const s = sel[n], cnt0 = Math.min(cnt, s.options.length);
           for (let i = 0; i < cnt0; i++) if (!s.options[i].disabled) await pick(s, i);
           await pick(s, start[n]);   // z powrotem — ten sam stan na końcu każdego obejścia
         }
         snaps.push({ ...window.__glLive });
+      };
+      for (let p = 0; p < PASSES; p++) await pass();
+      // rośnie po każdym obejściu? Laboratorium efektów ma w chwili pomiaru raz mniej, raz więcej żywych wybuchów, więc
+      // podejrzenie potwierdzają cztery dalsze obejścia: wyciek jest wtedy zawsze powyżej wszystkich poprzednich
+      const lim = (v) => Math.max(4, Math.round(v * 0.02)), grew = (k) => [1, 2].every((i) => snaps[i + 1][k] - snaps[i][k] > lim(snaps[i][k]));
+      let leaks = Object.keys(snaps[0]).filter(grew);
+      if (leaks.length) {
+        for (let p = 0; p < PASSES; p++) await pass();
+        const top = (k) => Math.max(...snaps.slice(1, PASSES).map((x) => x[k]));
+        leaks = leaks.filter((k) => Math.min(...snaps.slice(PASSES).map((x) => x[k])) > top(k) + lim(top(k)));
       }
-      return { snaps, cnt, lists: sel.map((s) => s.id || s.name || s.options[0].text) };
+      return { snaps, leaks, cnt, lists: sel.map((s) => s.id || s.name || s.options[0].text) };
     }, { MAX_SELECTS, MAX_OPTIONS, PASSES, WAIT, BUDGET: Math.max(60000, timeout * 1.5) });
     if (r.none) note = ' — no lists to switch';
     else {   // bez list do przełączania — nic do sprawdzenia (bez zgłoszenia)
       note = ` — ${r.lists.length} list(s) × ${r.cnt}, buffers ${r.snaps.map((x) => x.buffer).join('→')}, textures ${r.snaps.map((x) => x.texture).join('→')}`;
-      const [, a, b, c] = r.snaps;
-      for (const k of Object.keys(c)) {
-        const lim = (v) => Math.max(4, Math.round(v * 0.02));
-        if (b[k] - a[k] > lim(a[k]) && c[k] - b[k] > lim(b[k])) add('leak/gpu', `${k}s: ${a[k]} → ${b[k]} → ${c[k]} — growing after every identical pass over the lists ${r.lists.join(', ')}: something rebuilt is not disposed`);
+      for (const k of r.leaks) {
+        add('leak/gpu', `${k}s: ${r.snaps.map((x) => x[k]).join(' → ')} — growing after every identical pass over the lists ${r.lists.join(', ')}: something rebuilt is not disposed`);
       }
     }
   } catch (e) {
