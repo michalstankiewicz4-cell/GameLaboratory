@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.198.0 — 2026-12-23 (glob na stronie startowej)
+
+- Strona startowa ma przełącznik „Glob” / „UI” (prośba właściciela, sprawdzone wcześniej na poligonie). Glob to prawdziwa Ziemia z miejscami
+  wszystkich 54 laboratoriów i 12 gotowych scen; z bliska stoją tam modele silnika (prefabrykaty sceny), a laboratorium wczytuje się dopiero po
+  wejściu. UI to dotychczasowe kafelki.
+- Kosmos i wszystko, co nie ma miejsca na Ziemi, stoi na kosmodromie Wostocznyj w Rosji: tam trzymamy rzeczy do decyzji.
+- Kod strony startowej wyszedł z `index.html` do `js/start/`, Ziemia do `js/envs/space/earth/` (z Tornado.io). `GlobeApi` dla AI, opis
+  `docs/guides/start-page.md`, skróty w Pomoc → Klawiszologia. Domek i logo laboratorium otwartego z globu wracają do globu.
+- Automatyczne sprawdzanie (nie przechodziło od 2026-12-21): każda próba ma własną przeglądarkę, bo zaległe klatki ciężkiej strony blokowały
+  następne do 25 minut; próby, które nie patrzą na obraz, pomijają najcięższe
+  rysowanie; więcej równoległych części. Opis: `docs/tools/quality.md`.
+- Schemat silnika (menu Pomoc): w bloku „Render” dopisane warstwy (prośba właściciela). Na telefonie ikony strony startowej nie zasłaniają
+  już wyszukiwarki.
+
 ## Blog 0.4.11 — 2026-12-22
 
 - Wpis „Rakieta i silnik”: poprawione liczby i zdjęcie tłoka po dokładniejszym liczeniu styku boków głowicy ze ścianą (poligon 0.125.0).

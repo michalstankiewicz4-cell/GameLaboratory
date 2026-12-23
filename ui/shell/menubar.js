@@ -212,7 +212,7 @@ function engineMap() {
   const pipe = el("div", "emPipe");
   [["Rules", t("game rules in the scene: when → if → then, numbers, win and lose, behaviour signals (player roles: planned)", "reguły gry w scenie: gdy → jeśli → wtedy, liczby, wygrana i przegrana, sygnały zachowań (role graczy: w planie)"), "part"], [t("Behaviours", "Zachowania"), t("drive, sail, fly, thrust, orbit, land, build, grapple loader, junkyard machines, destruction of buildings (the weather's tornado), the engine layout (drive, physics, circuit; mouse on the models)", "jazda, pływanie, lot, ciąg, orbita, lądowanie, budowa, przeładowarka, maszyny złomowiska, zniszczenie budynków (tornado z pogody), układ silnika (napęd, fizyka, obwód; mysz na modelach)")],
     [t("Physics", "Fizyka"), t("of the environment: vacuum, water, land; rail; rigid bodies on land (items: tumbling, rolling, stacking; debris of buildings); sheet-metal deformation; machine physics (backlash, elasticity, belt slip) and electric circuits", "środowiska: próżnia, woda, ląd; szyny; bryły sztywne na lądzie (przedmioty: przewracanie, toczenie, stosy; odłamki budynków); deformacja blachy; fizyka maszyn (luz, sprężystość, poślizg pasa) i obwody elektryczne"), "part"], [t("Animation", "Animacje"), t("idle; bending in a shader", "postój; wyginanie w shaderze"), "part"],
-    ["Render", t("Three.js r186 · quality level (LOD, textures, effects, water, range, shadows) · baked facades with parallax", "Three.js r186 · poziom jakości (LOD, tekstury, efekty, woda, zasięg, cienie) · wypalone fasady z paralaksą")], [t("Camera look", "Wygląd kamery"), t("tone, glow, lens, space effects", "ton, poświata, obiektyw, efekty kosmosu")], [t("screen", "ekran")]]
+    ["Render", t("Three.js r186 · quality level (LOD, textures, effects, water, range, shadows) · layers (what the camera draws) · baked facades with parallax", "Three.js r186 · poziom jakości (LOD, tekstury, efekty, woda, zasięg, cienie) · warstwy (co rysuje kamera) · wypalone fasady z paralaksą")], [t("Camera look", "Wygląd kamery"), t("tone, glow, lens, space effects", "ton, poświata, obiektyw, efekty kosmosu")], [t("screen", "ekran")]]
     .forEach(([a, b, st], i, all) => { if (i) pipe.appendChild(arrow("▶")); pipe.appendChild(node(i === all.length - 1 ? "emScreen" : "", a, b, st)); });
   eng.appendChild(pipe);
   const over = el("div", "emOver");
@@ -369,6 +369,8 @@ function help() {
 
 const bar = el("div"); bar.id = "labMenu"; bar.lang = LANG;
 const home = el("a", "lmHome"); home.href = ROOT + "index.html"; home.title = t("Start screen", "Strona startowa");
+// a page opened from the globe (index.html, js/start/globe/frame.js) sits in a frame: back to the globe, not a second globe inside
+home.addEventListener("click", (e) => { let g = null; try { g = window.parent !== window && window.parent.GlobeHome; } catch (err) { /* another site's frame */ } if (g) { e.preventDefault(); g(); } });
 home.append(el("span", "lmMark"), el("span", "lmBrand", "GameLaboratory"));
 bar.appendChild(home);
 const menus = [["options", t("Options", "Opcje"), options], ["tools", t("Tools", "Narzędzia"), tools], ["scenes", t("Scenes", "Sceny"), scenes], ["help", t("Help", "Pomoc"), help]];

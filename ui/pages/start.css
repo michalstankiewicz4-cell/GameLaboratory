@@ -166,7 +166,7 @@ body::before{ content:""; position:fixed; z-index:4; top:0; height:72px; inset-i
 .topSearch svg{ flex:none; width:17px; height:17px; }
 .topSearch input{ flex:1; min-width:0; height:100%; border:0; background:none; outline:none; color:var(--head); font:14px var(--font); }
 .topSearch input::placeholder{ color:var(--dim); }
-@media (max-width:900px){ .topSearch{ inset-inline-start:68px; width:calc(100vw - 84px - 170px); } }
+@media (max-width:900px){ .topSearch{ inset-inline-start:68px; width:calc(100vw - 84px - 214px); } }
 /* a narrow screen (up to 900 px): ☰ beside the search opens the side menu as a drawer from the edge, over a dimmed page */
 .sideTog, .sideBack{ display:none; }
 @media (max-width:900px){
