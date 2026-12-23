@@ -56,7 +56,8 @@
     "labs/building.html": "labs/building-materials.html",
     "ui/pages/building.css": "ui/pages/building-materials.css",
     "docs/labs/building.md": "docs/labs/building-materials.md",
-    "tools/doctor/common.js": "tools/doctor/sources/common.js"
+    "tools/doctor/common.js": "tools/doctor/sources/common.js",
+    "js/render/launch/earth-sky.js": "js/envs/space/earth/earth-sky.js"
   },
   "adapted": {
     "js/core/stage.js": "js/labs/shared/lab-stage.js",
@@ -89,7 +90,15 @@
     "ui/pages/speech.css": "ui/pages/sound-speech.css",
     "js/render/film/lipsync.js": "js/scripts/lipsync.js",
     "js/destruct/physics.js": "js/behaviors/land/items.js",
-    "js/destruct/physics-worker.js": "js/behaviors/land/items.js"
+    "js/destruct/physics-worker.js": "js/behaviors/land/items.js",
+    "js/globe/globe.js": "js/start/globe/",
+    "js/globe/places.js": "js/start/globe/places.js",
+    "js/globe/sights.js": "js/start/globe/sight.js",
+    "js/globe/start.js": "js/start/start.js",
+    "js/globe/drawer.js": "js/start/drawer.js",
+    "js/globe/ui-view.js": "js/start/tiles.js",
+    "docs/globe.md": "docs/guides/start-page.md",
+    "js/behaviors/launch/earth.js": "js/envs/space/earth/site.js"
   },
   "bases": {
     "docs/labs/biology.md": {
