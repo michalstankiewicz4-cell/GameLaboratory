@@ -9,10 +9,12 @@
 //       tools/quality/probe.mjs) — strona, która wtedy nie wstaje w limicie, to browser/hang; 'api' — próby złymi
 //       danymi okien …Api i ich zasobów (probe.mjs); 'saves' — gotowe sceny na stronie gry: wczytanie zapisów gry
 //       z popsutymi częściami (saves.mjs); 'leak' — laboratoria: wyciek obiektów WebGL przy przełączaniu list (leak.mjs)
+// Każdy przebieg ma własną przeglądarkę: proces karty graficznej jest w Chromium wspólny dla wszystkich stron, więc
+// niedokończona praca ciężkiej strony wstrzymywała następne.
 // Serwer plików i Chromium: tools/shared/headless.mjs.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { serve, loadPlaywright, GL_ARGS, PLAYWRIGHT_HINT } from '../shared/headless.mjs';
+import { serve, loadPlaywright, openContext, closeNow, GL_ARGS, PLAYWRIGHT_HINT } from '../shared/headless.mjs';
 import { mutate, probePage } from './probe.mjs';
 import { probeSaves } from './saves.mjs';
 import { probeLeak } from './leak.mjs';
@@ -49,8 +51,9 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   const pw = loadPlaywright();
   if (!pw) return { error: PLAYWRIGHT_HINT, findings: [], runs: [], skipped: [] };
   // serwer i Chromium: błąd startu — sprawdzenie niepełne (kod 2) z raportem, nie wyjątek narzędzia; zawsze sprzątane
-  let srv = null, base = '', browser = null;
-  try { ({ srv, base } = await serve(root)); browser = await pw.chromium.launch({ args: GL_ARGS }); }
+  const launch = () => pw.chromium.launch({ args: GL_ARGS });
+  let srv = null, base = '';
+  try { ({ srv, base } = await serve(root)); await (await launch()).close(); }
   catch (e) { if (srv) srv.close(); return { error: `could not start the server or Chromium: ${e.message}`, findings: [], runs: [], skipped: [] }; }
   const findings = [], runs = [], skipped = [];
   const queue = [];
@@ -68,6 +71,10 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   const seenValues = new Map(); // strona → { klucz: wartość } z czystego przebiegu (dla 'mutate')
   const cleanOk = new Set();    // strony, które w czystym przebiegu wstały w limicie
   async function one(job) {
+    const browser = await launch();
+    try { await check(job, browser); } finally { await closeNow(browser); }
+  }
+  async function check(job, browser) {
     if (job.mode === 'saves' || job.mode === 'leak') {
       if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: job.mode, why: 'the clean run did not start (reported there)' }); return; }
       const t0 = Date.now(), limit = SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout;
@@ -85,7 +92,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       runs.push({ page: job.url, mode: 'api', status, ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
       const bad = got.filter((f) => f.level !== 'warning').length, warn = got.length - bad;   // ostrzeżenia (api/internal-error) nie są porażką strony
-      if (bad) log(`FAIL api    ${job.url} (${bad}${warn ? `, +${warn} warning(s)` : ''})`); else if (warn) log(`warn api    ${job.url} (${warn} warning(s))`);
+      if (bad) log(`FAIL api    ${job.url} (${bad}${warn ? `, +${warn} warning(s)` : ''})`); else if (warn) log(`warn api    ${job.url} (${warn} warning(s))`); else log(`ok   api    ${job.url}`);
       return;
     }
     const limit = SLOW_PAGES[job.url] ? Math.max(SLOW_PAGES[job.url][0], timeout * 2) : timeout;
@@ -95,7 +102,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       for (const [k, v] of Object.entries(seenValues.get(job.url) || {})) { let o; try { o = JSON.parse(v); } catch { continue; } if (o && typeof o === 'object') put[k] = JSON.stringify(mutate(o)); }
       if (!Object.keys(put).length) { skipped.push({ page: job.url, mode: 'mutate', why: 'the clean run saved nothing to break' }); return; }
     }
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const size = { viewport: { width: 1280, height: 800 } }, ctx = job.mode === 'clean' ? await browser.newContext(size) : await openContext(browser, size);
     const keys = job.mode === 'clean' ? [] : [...new Set([...keysOf(root, job.lab), ...(seenKeys.get(job.url) || [])])];
     if (job.mode === 'mutate') {
       await ctx.addInitScript((put) => {
@@ -139,7 +146,6 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     findings.push(...got);
     const bad = got.filter((f) => f.level !== 'warning').length;
     log(`${status === 'ok' && !bad ? (got.length ? 'warn' : 'ok  ') : 'FAIL'} ${job.mode.padEnd(6)} ${job.url}${got.length ? ` (${got.length})` : ''}`);
-    await ctx.close();
   }
   // czyste przebiegi najpierw (zbierają klucze dla zepsutych), potem reszta. Strony zwykłe — jobs naraz; ciężkie
   // (gotowe sceny w edytorze, SLOW_PAGES) — pojedynczo: kilka dużych scen naraz na programowej karcie graficznej gubi
@@ -156,7 +162,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   } catch (e) {
     findings.push({ level: 'incomplete', rule: 'browser/crashed', page: '', msg: `the browser run stopped: ${e.message}` });
   } finally {
-    await browser.close().catch(() => {}); srv.close();
+    srv.close();
   }
   return { findings, runs, skipped, slow: Object.entries(SLOW_PAGES).filter(([u]) => pages.some((p) => p.url === u)).map(([page, [ms, why]]) => ({ page, ms, why })) };
 }

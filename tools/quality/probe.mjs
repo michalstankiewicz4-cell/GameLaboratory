@@ -11,6 +11,7 @@
 //   api/pageerror (wyjątek strony po wywołaniu — stan zatruty, np. NaN w pętli klatki). Rzucony błąd to dobra odpowiedź.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { openContext } from '../shared/headless.mjs';
 
 // metody pominięte z powodu: długie z założenia albo otwierają okna przeglądarki
 // say / ask / prompt / confirm — czekają na gracza (okno dialogowe), obietnica z założenia bez wyniku
@@ -79,7 +80,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
   let ctx, page, errors = [];
   async function open() {
     if (ctx) await ctx.close().catch(() => {});
-    ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    ctx = await openContext(browser, { viewport: { width: 1280, height: 800 } }, { rest: 4 });
     page = await ctx.newPage(); errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('dialog', (d) => d.dismiss().catch(() => {}));

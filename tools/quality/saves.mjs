@@ -8,6 +8,7 @@
 //   save/pageerror — wyjątek strony w klatkach po wczytaniu (np. NaN dalej w pętli gry);
 //   save/no-save — gra nie zapisała się (sprawdzenie tej sceny niepełne).
 //   probeSaves({ browser, base, scene, timeout, log }) → findings
+import { openContext } from '../shared/headless.mjs';
 import { mutate } from './probe.mjs';
 
 const KINDS = [0, 1, 2, 5];   // indeksy rodzajów popsucia w mutate(): null, '__proto__', 1e300, zły typ
@@ -17,7 +18,7 @@ const INTERNAL = /\b(TypeError|ReferenceError)\b|is not a function|Cannot read p
 export async function probeSaves({ browser, base, scene, timeout = 60000, log = () => {} }) {
   const url = `play.html?scene=${scene}`, page0 = `editor/index.html?scene=${scene}`;
   const out = [], add = (rule, msg, level = 'error') => out.push({ rule, level, page: page0, mode: 'saves', msg: String(msg).slice(0, 400) });
-  const ctx = await browser.newContext({ viewport: { width: 1100, height: 700 }, bypassCSP: true });   // popsucie w stronie — new Function z mutate()
+  const ctx = await openContext(browser, { viewport: { width: 1100, height: 700 }, bypassCSP: true });   // popsucie w stronie — new Function z mutate()
   const page = await ctx.newPage();
   let errs = [], tally = { ok: 0, rejected: 0 }, note = '';
   page.on('pageerror', (e) => errs.push(e.message));

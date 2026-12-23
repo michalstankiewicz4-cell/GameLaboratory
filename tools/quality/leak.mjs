@@ -7,6 +7,8 @@
 //   leak/gpu — po drugim, trzecim i czwartym obejściu przybywało za każdym razem więcej niż próg (każdy rodzaj osobno);
 //   leak/no-switch — sprawdzenie nie ruszyło (niepełne); strona bez list do przełączania — nic do sprawdzenia, bez zgłoszenia.
 //   probeLeak({ browser, base, url, timeout, log }) → findings
+import { openContext } from '../shared/headless.mjs';
+
 const MAX_SELECTS = 3, MAX_OPTIONS = 6, PASSES = 4, WAIT = 350;
 
 // licznik w stronie: przed jej skryptami, na prototypach obu kontekstów WebGL
@@ -26,7 +28,7 @@ function hookGL() {
 
 export async function probeLeak({ browser, base, url, timeout = 60000, log = () => {} }) {
   const out = [], add = (rule, msg, level = 'error') => out.push({ rule, level, page: url, mode: 'leak', msg: String(msg).slice(0, 400) });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const ctx = await openContext(browser, { viewport: { width: 1280, height: 800 } });
   await ctx.addInitScript(hookGL);
   const page = await ctx.newPage();
   let note = '';
@@ -51,7 +53,8 @@ export async function probeLeak({ browser, base, url, timeout = 60000, log = () 
       // czas jednej zmiany (próbna zmiana pierwszej listy tam i z powrotem): wolne laboratorium (teren, sceny) dostaje
       // mniej pozycji na listę, żeby cztery obejścia zmieściły się w budżecie strony — droga każdego obejścia ta sama
       const t0 = performance.now(); await pick(sel[0], (start[0] + 1) % sel[0].options.length); await pick(sel[0], start[0]);
-      const per = (performance.now() - t0) / 2, picks = Math.max(sel.length * 3, Math.floor(BUDGET / per / PASSES));
+      const per = (performance.now() - t0) / 2;
+      const picks = Math.max(sel.length * 3, Math.floor(BUDGET / per / PASSES));
       let cnt = MAX_OPTIONS; while (cnt > 2 && sel.reduce((a, s) => a + Math.min(cnt, s.options.length) + 1, 0) > picks) cnt--;
       for (let p = 0; p < PASSES; p++) {
         for (let n = 0; n < sel.length; n++) {

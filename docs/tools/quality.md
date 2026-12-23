@@ -14,12 +14,21 @@ node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, ty
 ```
 
 `--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
-podzielona na 4 równoległe zadania (`matrix.shard`), po 2 strony naraz, z limitem 150 s (tryby `clean,values,json,mutate`; próby API — osobne zadanie `quality-api` w 8 częściach, zapisy gry i wyciek — `quality-saves-leak` w 4, strona po stronie) — programowa karta graficzna
-runnera GitHub jest kilka razy wolniejsza niż lokalna (cały przebieg w jednym zadaniu: ok. 43 min i przekroczone limity
-na zwykłych stronach). Lokalnie całość trwa ok. 11 min.
+podzielona na równoległe zadania z limitem 150 s na stronę: `quality` (tryby `clean,values,json,mutate`) w 6 częściach, po 2
+strony naraz, `quality-api` (próby API) w 8 i `quality-saves-leak` (zapisy gry i wyciek) w 8, strona po stronie — programowa
+karta graficzna runnera GitHub jest kilka razy wolniejsza niż lokalna.
+
+**Zaległe klatki** (naprawione w 0.198.0). Chromium bez okna zgłasza kolejne klatki także wtedy, gdy programowa karta nie
+nadąża z rysowaniem. Przy ciężkiej stronie (drzewa GrowKit) rosła kolejka, a proces karty jest w Chromium jeden dla wszystkich
+stron, więc następna strona czekała na nią do 25 minut i zadania przekraczały limit czasu. Dlatego:
+
+- każda próba (strona × tryb) ma własną przeglądarkę, zamykaną razem z procesem karty (`closeNow`; zwykłe zamknięcie czeka na kartę do 30 s);
+- pełny obraz rysuje tylko przebieg `clean`. Pozostałe próby nie patrzą na obraz, więc otwierają stronę przez `openContext`
+  (`tools/shared/headless.mjs`): najwyżej 300 tys. trójkątów na klatkę, dalsze rysowanie przepada. Bufory, tekstury i shadery
+  powstają tak samo, a każda klatka czeka, aż karta skończy poprzednią. (Dąb laboratorium biologicznego to 7,3 mln trójkątów, w Chromium 153 z CI — 15 s na klatkę.)
 
 Raport: `tools/out/quality/report.md` (do czytania) i `report.json` (dla automatyzacji); na ekranie — podsumowanie
-i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport każdego z 4 zadań jest artefaktem `quality-report-<n>`.
+i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport każdego z 6 zadań jest artefaktem `quality-report-<n>`.
 
 ## Kod wyjścia — zielony znaczy „sprawdzone”
 
@@ -138,7 +147,7 @@ miejscach. Zakres przebiegu: reguły statyczne liczą się jako sprawdzone, gdy 
 się otworzyły (`status: ok`). Historia ma własne samosprawdzenie (nowy → trwały → zniknięty → powracający; niesprawdzony
 nie znika) — gdy nie przejdzie, przebieg kończy się kodem 2. Zapamiętanych przebiegów — 100 ostatnich.
 
-W CI historia każdego z 4 zadań jest w pamięci podręcznej GitHub Actions (`quality-history-<n>-…`: odtworzenie
+W CI historia każdego z 6 zadań jest w pamięci podręcznej GitHub Actions (`quality-history-<n>-…`: odtworzenie
 najnowszej przed sprawdzeniem, zapis po nim — także po nieudanym) i w artefakcie `quality-report-<n>`.
 
 ## Znane wyjątki
