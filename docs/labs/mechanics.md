@@ -538,7 +538,9 @@ ten sam kod co w Warsztacie; [`../scene/README.md`](../scene/README.md)). Budowa
   szara albo czarna, wypukły ekran za szkłem, pokrętła, wyłącznik z diodą, podstawa obrotowo-uchylna; obraz
   `js/render/video/crt.js`: luminofor P1 / P3 / P4 albo kolorowy, linie skanowania, poświata, powidok; włączenie
   rozmagnesowuje kineskop — drgania, rozjechane kanały RGB, kolorowe plamy, jak w ProtoPort; dźwięk — zdarzenie
-  `degauss`, SfxKit). Przedmioty: monitor CRT (przekątna, luminofor, obudowa).
+  `degauss`, SfxKit). Przedmioty: monitor CRT (przekątna, luminofor, obudowa,
+  na ekranie: terminal albo twarz). Twarz (`js/render/video/crt-face.js`): oczy, brwi i usta z sześcioma minami; nazwy min te
+  same co w twarzy LifeKit, więc skrypt ruchu ust i dialogi mogą nią sterować; „Mówi” — usta z planu mowy SpeechKit, bez dźwięku.
 - Obraz: `js/render/video/feed.js` — kamera wirtualna w źrenicy obiektywu (kąt z przetwornika i ogniskowej) renderuje scenę do
   tekstury 640 × 360 (half float, kolor liniowy) 25 razy na sekundę; na czas renderu ekran monitora jest chowany.
 - Maszyna i Fizyka (`video-station.js`): kamera f = 12 mm przed zegarem (z boku, nie zasłania widoku „Zegar”), wycelowana

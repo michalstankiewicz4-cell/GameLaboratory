@@ -202,3 +202,10 @@ Its eyes and mouth are ours, cut into its surface (it has none open);
 the smile's and the jaw's pull is wider on it (`SOFT`), fading in under
 the mouth line so its few long lip triangles don't crease.
 
+## Oczy (1.5.0)
+
+Materiał gałki ocznej `js/render/skin/eye.js` (`makeEye({ iris, pupil, seed })`, `pupilOf(materiał, mm)`, `pupilFor(luksy)`):
+tęczówka leży w głębi za rogówką — promień patrzenia załamuje się na rogówce (1,336) i trafia w płaszczyznę tęczówki, więc
+z boku źrenica przesuwa się jak w prawdziwym oku. Włókna, kołnierzyk, ciemny rąbek, białko z żyłkami ku brzegom; odbija mokra
+rogówka (clearcoat). Wymiary: gałka 24 mm, tęczówka 12 mm, źrenica 2–8 mm (suwak **Źrenica**, domyślnie 4 mm). Ten sam materiał
+w obu stylach. `pupilFor` — średnica źrenicy z oświetlenia (Moon i Spencer 1944); samoczynnej reakcji na światło jeszcze nie ma.

@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.200.0 — 2026-12-24 (materiały i twarze do filmu)
+
+Druga część przygotowań do blogów w postaci filmu.
+
+- **Żywe oko** (`js/render/skin/eye.js`): tęczówka w głębi za rogówką, włókna, źrenica 2–8 mm, mokry połysk. Wszyscy ludzie LifeKit,
+  także w filmie. Laboratorium człowieka 1.5.0: suwak Źrenica.
+- **Twarz na ekranie kineskopu** (`js/render/video/crt-face.js`): sześć min, mrugnięcia, spojrzenie, usta sterowane tak samo jak
+  twarz człowieka. Laboratorium mechaniki 1.6.0: monitor CRT → Na ekranie, Mina, Mówi.
+- **Lakier i miód** w MatKit: warstwa lakieru na każdym materiale, miód barwiący się z grubością. Laboratorium materiałów 1.5.0:
+  gotowe Miód, Drewno lakierowane, Lakier samochodowy.
+- Nowe oczy widać też w laboratoriach: mowy 1.1.2, kamery filmowej 0.6.1, studia filmowego 0.6.2 i w playerze 0.3.2.
+
 ## Program 0.199.0 — 2026-12-24 (obraz do wnętrz i filmu)
 
 Pierwsza część przygotowań do blogów w postaci filmu (właściciel: „rozbijemy na części, umieścimy w odpowiednich labach i będziemy składać”).

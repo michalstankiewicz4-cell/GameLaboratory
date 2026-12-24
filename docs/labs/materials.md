@@ -25,6 +25,10 @@ przesuwania (okno Światło) — nierówności widać w świetle bocznym.
   kafelek (powtórzenia na modelu); `roughness`, `metalness`, `bump` (siła nierówności).
 - **Starzenie:** `wear` — rysy, a na farbie odpryski do gołego metalu; `dirt` — brud w zagłębieniach i plamami;
   `rust` — plamy rdzy i zacieki w dół (szorstka, nie metaliczna).
+- **Lakier:** `coat` (0–1) — gładka bezbarwna warstwa na wierzchu, `coatRough` — jej szorstkość; błyszczy równo nad słojami i matową
+  farbą. Gotowe „Lacquered wood (mahogany)”, „Lacquered paint (car body)”.
+- **Miód** (`honey`: `clear` — przejrzystość, `thick` — grubość warstwy w metrach, `bubbles`): światło przechodzi (współczynnik
+  załamania 1,49), a barwa pogłębia się z grubością. Lakier i miód to `MeshPhysicalMaterial`; miód rysuje scenę dodatkowo raz na klatkę.
 - `seed` — ziarno: ten sam opis i ziarno dają ten sam materiał.
 
 Gotowe (`PRESETS`): blacha, stal szczotkowana, zardzewiała stal, malowany kadłub, aluminium, miedź, złoto, deski,

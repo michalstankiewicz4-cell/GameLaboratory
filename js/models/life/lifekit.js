@@ -24,6 +24,7 @@
      LifeKit.util                      { rng, sweep, skeleton, merge, skinned, mat, ... }
    ======================================================================= */
 import { THREE } from '../../core/three-global.js';
+import { makeEye } from '../../render/skin/eye.js';
 import { mulberry32nz as rng } from '../../core/rng.js';   // generator z ziarnem (js/core/rng.js)
 window.LifeKit = (function () {
 "use strict";
@@ -380,20 +381,6 @@ function hairCanvas(seed) {
   }
   return c;
 }
-// an eye: the sclera, the iris and the pupil around the front pole (v near 1)
-function eyeCanvas(iris) {
-  const W = 128, H = 128, [c, x] = canvas(W, H);
-  x.fillStyle = "#e9e3da"; x.fillRect(0, 0, W, H);
-  // a real iris is ~12 mm across on a 24 mm eyeball: the top 17% of the map
-  const g = x.createLinearGradient(0, 0, 0, H * 0.17);
-  g.addColorStop(0, "#050505"); g.addColorStop(0.4, "#050505"); g.addColorStop(0.46, iris); g.addColorStop(0.9, iris); g.addColorStop(1, "#2a2420");
-  x.fillStyle = g; x.fillRect(0, 0, W, H * 0.17);
-  for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.12})`; x.fillRect(Math.random() * W, H * 0.075 + Math.random() * H * 0.08, 1, 2); }
-  // a few veins at the edges
-  x.strokeStyle = "rgba(170,60,60,0.12)";
-  for (let i = 0; i < 10; i++) { x.beginPath(); x.moveTo(Math.random() * W, H); x.lineTo(Math.random() * W, H * 0.55); x.stroke(); }
-  return c;
-}
 // a material cache per creature (disposed with it); skinned and rigid
 // copies differ only in .skinning (r128 needs the flag on the material)
 function materials(opts) {
@@ -428,8 +415,10 @@ function materials(opts) {
       hairMap = hairMap || T(tex(hairCanvas(7), [6, 2], true));
       return get("hair" + hex, skinned, () => new THREE.MeshStandardMaterial({ color: color(hex), map: hairMap, roughness: 0.72, metalness: 0, envMapIntensity: 0.35 }));
     },
-    eye(iris) {
-      return get("eye" + iris, false, () => new THREE.MeshStandardMaterial({ map: T(tex(eyeCanvas(iris), [1, 1], true)), roughness: 0.12, metalness: 0, envMapIntensity: 1 }));
+    // the eye: the iris behind the cornea, a real pupil in millimetres (js/render/skin/eye.js); smooth in every style
+    eye(iris, pupil = 4) {
+      const m = get("eye" + iris + "/" + pupil, false, () => makeEye({ iris, pupil }));
+      m.flatShading = false; return m;
     },
     // the skin's tone through vertex colours (lips, brows, cheeks on a head)
     // (morph: the mesh has morph targets — r128 needs the flags on the material)

@@ -39,7 +39,7 @@ function rbox(w, h, d, r, bevel = 0.004, hole = null) {
   return new THREE.ExtrudeGeometry(s, { depth: Math.max(0.001, d - 2 * bevel), bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 8 }).translate(0, 0, bevel);
 }
 
-export function crtMonitor({ inch = 14, phosphor = 'green', shell = 'beige', base = true, name } = {}) {
+export function crtMonitor({ inch = 14, phosphor = 'green', shell = 'beige', base = true, name, fps = 15 } = {}) {
   const diag = inch * 0.0254 * 0.9, W = diag * 0.8, H = diag * 0.6;   // obszar widoczny 4 : 3
   const M = shellMat(shell), g = new THREE.Group();
   g.name = name || (EN ? `CRT monitor ${inch}″` : `Monitor kineskopowy ${inch}″`);
@@ -57,7 +57,7 @@ export function crtMonitor({ inch = 14, phosphor = 'green', shell = 'beige', bas
   const tb = mesh(taper, M.plastic); tb.position.z = -0.05 - depth * 0.31; back.add(tb);
   const neck = mesh(rbox(bw * 0.42, bh * 0.45, depth * 0.25, 0.03, 0.008), M.plastic); neck.position.set(0, bh * 0.08, -0.05 - depth * 0.62 - depth * 0.25 + 0.02); back.add(neck);
   // ekran: wycinek kuli (wypukły), obraz jako świecenie, szkło z połyskiem
-  const crt = typeof document !== 'undefined' ? createCrt({ w: 512, h: 384, phosphor }) : null;
+  const crt = typeof document !== 'undefined' ? createCrt({ w: 512, h: 384, phosphor, fps }) : null;
   const sg = new THREE.PlaneGeometry(W, H, 24, 18), Rs = diag * 1.6;
   { const p = sg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sqrt(Rs * Rs - x * x - y * y) - Rs); } sg.computeVertexNormals(); }
   const scr = new THREE.MeshPhysicalMaterial({ color: 0x0b0d0c, roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, emissive: 0xffffff, emissiveIntensity: 1.1, emissiveMap: crt ? crt.texture : null });

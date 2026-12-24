@@ -6,7 +6,7 @@ window.LabPL.add({
   "Sneak": "Skradanie", "Sad": "Smutek", "Angry": "Złość", "Nod": "Kiwanie głową", "Shake the head": "Kręcenie głową", "Wave": "Machanie", "zombie": "zombie", "attack": "atak", "aim": "celowanie",
   "Build (slim → heavy)": "Budowa (szczupła → ciężka)", "Frame (hips → shoulders)": "Sylwetka (biodra → ramiona)", "Very light": "Bardzo jasna", "Brown": "Brązowa",
   "Zombie (grey-green)": "Zombie (szarozielona)", "Corpse (waxy)": "Zwłoki (woskowa)", "Buzz cut": "Na jeża", "Ponytail": "Kucyk", "Dark brown": "Ciemny brąz", "Auburn": "Kasztanowe",
-  "Blond": "Blond", "Grey": "Siwe", "Hazel": "Piwne", "Blue": "Niebieskie", "Flight suit": "Kombinezon lotniczy", "Mannequin": "Manekin", "Suit colour": "Kolor kombinezonu",
+  "Blond": "Blond", "Grey": "Siwe", "Hazel": "Piwne", "Pupil": "Źrenica", "Blue": "Niebieskie", "Flight suit": "Kombinezon lotniczy", "Mannequin": "Manekin", "Suit colour": "Kolor kombinezonu",
   "Station blue": "Stacyjny niebieski", "Graphite": "Grafitowy", "Survey white": "Biel zwiadowcy", "Torn and filthy": "Podarty i brudny", "Smooth": "Gładka", "Low-poly": "Low-poly",
   "Face": "Twarz", "Head": "Głowa", "The bust's own (1:1)": "Własna popiersia (1:1)", "Fitted to our grid": "Dopasowana do naszej siatki", "Blink, left": "Mrugnięcie, lewe",
   "Blink, right": "Mrugnięcie, prawe", "Eye wide, left": "Szeroko otwarte oko, lewe", "Eye wide, right": "Szeroko otwarte oko, prawe", "Smile, left": "Uśmiech, lewy",

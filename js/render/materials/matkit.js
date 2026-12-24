@@ -12,7 +12,7 @@
 //   makeMaterial(def, { res, tile, sync }) → { material: MeshStandardMaterial, textures, maps, dispose() } — mapy liczone
 //     w wątkach (tekstury dostają je chwilę później; texturesReady() — gdy wszystkie gotowe); sync: true — od razu
 //     tile — ile metrów ma jeden kafelek (domyślnie def.tile); materiał.userData.tile — do ustawienia powtórzeń UV;
-//     papier prześwieca pod światło (js/render/translucency.js)
+//     papier prześwieca pod światło (js/render/translucency.js); lakier (coat > 0) i miód — MeshPhysicalMaterial
 //   canvases(maps) → { albedo, normal, rough, metal, ao } — podglądy map (canvas 2D)
 import * as THREE from '../../../vendor/three/three.module.js';
 import { textureRes, anisotropy } from '../quality.js';
@@ -32,6 +32,7 @@ export const KINDS = {
   plaster: { label: 'Plaster (trowel marks)', fields: ['trowel'] },
   ice: { label: 'Ice (cracks, bubbles)', fields: ['cracks'] },
   tiles: { label: 'Ceramic tiles (glaze, grout)', fields: ['tiles', 'grout', 'wave'] },   // równo ułożone, powierzchnia szkliwa lekko falista
+  honey: { label: 'Honey (thick clear syrup)', fields: ['clear', 'thick', 'bubbles'] },   // światło przechodzi i barwi się z grubością (prawo Lamberta–Beera)
   grass: { label: 'Grass (blades, dry patches)', fields: ['blades'] },
   bark: { label: 'Tree bark (the plant kits\' bark)', fields: ['style'] },   // kora z js/render/materials/bark.js — ta sama co na drzewach   // grunt sceny bazowej: plamy suchej i bujnej trawy, źdźbła
 };
@@ -41,13 +42,14 @@ export const FIELDS = {   // pola rodzajów: [opis, min, max, krok, domyślnie]
   grains: ['Grains', 0, 1, 0.05, 0.5], pores: ['Pores', 0, 1, 0.05, 0.4], bricks: ['Brick rows per tile', 2, 16, 1, 8],
   fibres: ['Fibres', 0, 1, 0.05, 0.5], threads: ['Threads per tile', 8, 96, 4, 48], trowel: ['Trowel marks', 0, 1, 0.05, 0.5],
   tiles: ['Tiles per tile', 1, 12, 1, 4], grout: ['Grout width', 0.005, 0.08, 0.005, 0.025], wave: ['Surface waviness', 0, 1, 0.05, 0.4],
-  blades: ['Blades', 0, 1, 0.05, 0.7],
+  blades: ['Blades', 0, 1, 0.05, 0.7], clear: ['Transparency', 0, 1, 0.05, 0.9], thick: ['Thickness (m)', 0.005, 0.5, 0.005, 0.06], bubbles: ['Bubbles', 0, 1, 0.05, 0.3],
 };
 // pola z listą (nie liczba): [opis, wartości, domyślnie]
 export const CHOICE_FIELDS = { style: ['Bark', BARK_STYLES, 'oak.old'] };
 export const DEFAULTS = {
   kind: 'plate', color: '#7c8388', color2: '#3d4246', tile: 2, seed: 1,
   roughness: 0.55, metalness: 0.8, bump: 1, wear: 0.15, dirt: 0.2, rust: 0,
+  coat: 0, coatRough: 0.05,   // lakier: gładka bezbarwna warstwa na wierzchu (0 — bez) i jej szorstkość
 };
 export const PRESETS = {
   plate: { label: 'Steel plate', kind: 'plate', color: '#7c8388', color2: '#3d4246', tile: 2, roughness: 0.5, metalness: 0.85, wear: 0.2, dirt: 0.25, panels: 2, rivets: 1 },
@@ -70,6 +72,9 @@ export const PRESETS = {
   plaster: { label: 'Plaster', kind: 'plaster', color: '#d9d3c7', color2: '#b8b0a2', tile: 2, roughness: 0.9, metalness: 0, trowel: 0.6, dirt: 0.2 },
   tiles: { label: 'Ceramic tiles (white, glazed)', kind: 'tiles', color: '#efefeb', color2: '#bdbab2', tile: 0.6, roughness: 0.05, metalness: 0, bump: 1, tiles: 4, grout: 0.025, wave: 0.45, wear: 0, dirt: 0.04, rust: 0 },
   ice: { label: 'Ice', kind: 'ice', color: '#bcd7e6', color2: '#7aa3bd', tile: 3, roughness: 0.12, metalness: 0, cracks: 0.5, dirt: 0 },
+  honey: { label: 'Honey', kind: 'honey', color: '#e89a1c', color2: '#c26a08', tile: 0.5, roughness: 0.04, metalness: 0, bump: 0.25, clear: 0.65, thick: 0.06, bubbles: 0.3, wear: 0, dirt: 0, rust: 0 },
+  lacquered: { label: 'Lacquered wood (mahogany)', kind: 'wood', color: '#7a3b1e', color2: '#3a160b', tile: 1.5, roughness: 0.55, metalness: 0, bump: 0.5, planks: 3, grain: 0.7, wear: 0, dirt: 0, rust: 0, coat: 1, coatRough: 0.04 },
+  carPaint: { label: 'Lacquered paint (car body)', kind: 'paint', color: '#8c1f1a', color2: '#5a5f63', tile: 1, roughness: 0.42, metalness: 0.35, bump: 0.15, wear: 0, dirt: 0, rust: 0, coat: 1, coatRough: 0.03 },
   barkOak: { label: 'Bark (oak, old)', kind: 'bark', style: 'oak.old', color: '#6b5a48', color2: '#3a3128', tile: 0.5, roughness: 0.92, metalness: 0, bump: 1, wear: 0, dirt: 0, rust: 0 },
   barkBirch: { label: 'Bark (birch)', kind: 'bark', style: 'birch.old', color: '#e8e6de', color2: '#2a2826', tile: 0.5, roughness: 0.85, metalness: 0, bump: 1, wear: 0, dirt: 0, rust: 0 },
   barkCrape: { label: 'Bark (crape myrtle, peeling)', kind: 'bark', style: 'crape.old', color: '#c88a5c', color2: '#8f8b80', tile: 0.5, roughness: 0.8, metalness: 0, bump: 1, wear: 0, dirt: 0, rust: 0 },
@@ -116,7 +121,7 @@ export function normalize(def = {}) {
   const k = typeof def.kind === 'string' && Object.hasOwn(KINDS, def.kind) ? def.kind : DEFAULTS.kind, d = { ...DEFAULTS, ...def, kind: k };   // własny rodzaj (nie '__proto__')
   for (const f of KINDS[k].fields) { if (Object.hasOwn(CHOICE_FIELDS, f)) { const [, list, dv] = CHOICE_FIELDS[f]; if (!list.includes(d[f])) d[f] = dv; continue; } const [, lo, hi, , dv] = FIELDS[f], v = d[f] ?? dv; d[f] = clamp(typeof v === 'number' || typeof v === 'string' ? +v : dv, lo, hi); }
   const nv = (v) => (typeof v === 'number' || typeof v === 'string' ? +v : NaN);   // obiekt nie woła swojego valueOf
-  for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust']) d[f] = clamp(nv(d[f]) || 0);
+  for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust', 'coat', 'coatRough']) d[f] = clamp(nv(d[f]) || 0);
   d.bump = clamp(nv(d.bump), 0, 3); d.tile = clamp(nv(d.tile) || 1, 0.05, 50); d.seed = Math.max(1, Math.round(nv(d.seed) || 1));
   if (typeof d.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color)) d.color = DEFAULTS.color;
   if (typeof d.color2 !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color2)) d.color2 = DEFAULTS.color2;
@@ -214,6 +219,12 @@ export function generate(def0, res = 512) {
         const blade = clamp((Math.max(b1, b2, b3) - 0.6) * 5) * d.blades;
         const dry = clamp((n - 0.55) * 2.5);
         put(i, shade(mix(c1, c2, dry * 0.45 + (f - 0.5) * 0.2), 0.72 + blade * 0.5), 0.45 + blade * 0.3 + (n - 0.5) * 0.03, d.roughness * (1 - blade * 0.1), d.metalness);
+        break;
+      }
+      case 'honey': {   // gęsty, gładki: smugi jaśniejszego i ciemniejszego, drobne pęcherzyki powietrza
+        const swirl = fbm(u + fine(u, v, 2) * 0.05, v * 1.0, 3), bub = d.bubbles > 0 && fine(u * 2, v * 2, 2) > 0.93 - d.bubbles * 0.12 ? 1 : 0;
+        const own = mix(c1, c2, clamp(swirl * 1.4 - 0.35));
+        put(i, mix(own, [1, 0.97, 0.9], 0.72 * d.clear + bub * 0.1), 0.5 + (n - 0.5) * 0.06 + bub * 0.05, d.roughness, 0);   // barwę daje głównie grubość warstwy, nie powierzchnia
         break;
       }
       case 'bark': {
@@ -328,8 +339,13 @@ export function makeMaterial(def, { res: res0 = 512, tile, sync = false } = {}) 
       done: (r) => { map.image.data.set(r.albedo); normalMap.image.data.set(r.normal); orm.image.data.set(r.orm); map.needsUpdate = normalMap.needsUpdate = orm.needsUpdate = true; } };
     waiting.add(job.id); queue.push(job); pump();
   }
-  const material = new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap: orm, metalnessMap: orm, aoMap: orm, roughness: 1, metalness: 1, aoMapIntensity: 1 });
+  const phys = d.coat > 0 || d.kind === 'honey';   // lakier i miód potrzebują pełnego modelu PBR; reszta zostaje przy tańszym
+  const material = new THREE[phys ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial']({ map, normalMap, roughnessMap: orm, metalnessMap: orm, aoMap: orm, roughness: 1, metalness: 1, aoMapIntensity: 1 });
   material.userData.tile = tile || d.tile; material.userData.matDef = d;
+  if (d.coat > 0) { material.clearcoat = d.coat; material.clearcoatRoughness = d.coatRough; }   // własna gładka normalna: wierzch lakieru równy nad słojami
+  if (d.kind === 'honey') {   // miód: współczynnik załamania 1,49; barwa pogłębia się z grubością warstwy
+    material.transmission = d.clear; material.ior = 1.49; material.thickness = d.thick; material.attenuationColor = new THREE.Color(d.color); material.attenuationDistance = 0.05;
+  }
   if (d.kind === 'paper') translucent(material, { amount: 0.35, tint: [1, 0.97, 0.9] });   // kartka pod światło (js/render/translucency.js)
   const textures = { map, normalMap, orm };
   // mapy w liczbach (podgląd map, wypalanie): przy generowaniu w wątku — policzone tutaj dopiero, gdy ktoś o nie zapyta

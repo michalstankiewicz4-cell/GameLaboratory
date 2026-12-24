@@ -18,7 +18,7 @@
 
    API
      LifeKit.face.EXPRESSIONS                 the targets' names
-     LifeKit.face.build({ F, tone, hair, hairHex, irisHex, mats, detail })
+     LifeKit.face.build({ F, tone, hair, hairHex, irisHex, pupil (mm), mats, detail })
        → { group, set(name, v), base, names, update(t, dt, state), gaze(yaw, pitch) }
      state: { lively (blinks, glances), talk, gait } — base values (the
      lab's sliders) plus the lively motion on top. */
@@ -417,8 +417,8 @@ function buildFace(o) {
   // ---------- the eyes, the ears ----------
   const eyes = [], lids = [];
   [1, -1].forEach((sg) => {
-    const eg = o.lowpoly ? new THREE.SphereGeometry(R_EYE, 10, 8) : new THREE.SphereGeometry(R_EYE, 28, 20); eg.rotateX(Math.PI / 2);
-    const e = new THREE.Mesh(eg, mats.eye(o.irisHex)); e.position.set(sg * L.ex, L.ey, ez); group.add(e); eyes.push(e);
+    const eg = o.lowpoly ? new THREE.SphereGeometry(R_EYE, 16, 12) : new THREE.SphereGeometry(R_EYE, 28, 20); eg.rotateX(Math.PI / 2);
+    const e = new THREE.Mesh(eg, mats.eye(o.irisHex, o.pupil)); e.position.set(sg * L.ex, L.ey, ez); group.add(e); eyes.push(e);
     if (o.ownEyes) {
       // a made head's lids: shells on the eyeball, the upper one turning down
       // over it to blink (its own openings stay as made)

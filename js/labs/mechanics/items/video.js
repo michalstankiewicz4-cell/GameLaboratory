@@ -5,6 +5,9 @@ import * as OK from '../../../models/mech/optics/index.js';
 import { num, kg, portsOf } from './util.js';
 import { crtMonitor } from '../../../models/mech/video/crt.js';
 import { crtText } from '../../../render/video/crt.js';
+import { createCrtFace } from '../../../render/video/crt-face.js';
+import { speak } from '../../../audio/speech/speechkit.js';
+import { mouthAt } from '../../../scripts/lipsync.js';
 import { T } from '../lang.js';
 
 // treść ekranu CRT w laboratorium: tekst terminala, wykres i migający kursor
@@ -18,6 +21,23 @@ function crtDemo(m) {
   });
 }
 
+// twarz na ekranie: mina, spojrzenie i — z włączoną mową — usta z planu wypowiedzi (SpeechKit; próba bez dźwięku)
+const FACE_LINE = 'Dzień dobry. Jestem twarzą na kineskopie i potrafię mówić po polsku.';
+let facePlan = null;
+function crtFaceDemo(m, p) {
+  const crt = m.userData.crt; if (!crt) return;
+  const face = createCrtFace({ color: crt.ink }).mood(p.mood), rest = Object.fromEntries(['jawOpen', 'mouthPucker', 'mouthSmileLeft', 'mouthSmileRight'].map((k) => [k, face.get(k)]));
+  if (p.talk === 'on' && !facePlan) facePlan = speak(FACE_LINE).plan;
+  crt.draw((c, w, h, t) => {
+    if (p.talk === 'on') {   // w kółko, z przerwą 1,2 s
+      const a = mouthAt(facePlan, t % (facePlan.end + 1.2));
+      face.set('jawOpen', Math.max(rest.jawOpen, a.jawOpen)).set('mouthPucker', a.mouthPucker);
+      for (const s of ['Left', 'Right']) face.set('mouthSmile' + s, Math.min(1, rest['mouthSmile' + s] + a.mouthSmile));
+    }
+    face.gaze(0.25 * Math.sin(t * 0.5), 0.08 * Math.sin(t * 0.37)).draw(c, w, h, t);
+  });
+}
+
 export const VIDEO = [
   {
     id: 'crt', name: 'Monitor kineskopowy (CRT)', group: 'Wideo',
@@ -25,9 +45,12 @@ export const VIDEO = [
       { key: 'inch', label: 'Przekątna', type: 'select', options: [[12, '12"'], [14, '14"'], [17, '17"'], [21, '21"']], def: 14 },
       { key: 'phosphor', label: 'Luminofor', type: 'select', options: [['green', 'P1 zielony'], ['amber', 'P3 bursztynowy'], ['white', 'P4 biały'], ['rgb', 'kolorowy']], def: 'green' },
       { key: 'shell', label: 'Obudowa', type: 'select', options: [['beige', 'beżowa'], ['grey', 'szara'], ['black', 'czarna']], def: 'beige' },
+      { key: 'show', label: 'Na ekranie', type: 'select', options: [['terminal', 'terminal'], ['face', 'twarz']], def: 'terminal' },
+      { key: 'mood', label: 'Mina', type: 'select', options: [['calm', 'spokojna'], ['happy', 'wesoła'], ['surprised', 'zdziwiona'], ['sad', 'smutna'], ['angry', 'zła'], ['doubt', 'powątpiewająca']], def: 'happy' },
+      { key: 'talk', label: 'Mówi', type: 'select', options: [['off', 'nie'], ['on', 'tak']], def: 'off' },
     ],
     build(p) {
-      const g = crtMonitor({ inch: +p.inch, phosphor: p.phosphor, shell: p.shell }), u = g.userData; crtDemo(g);
+      const g = crtMonitor({ inch: +p.inch, phosphor: p.phosphor, shell: p.shell, fps: p.show === 'face' ? 30 : 15 }), u = g.userData; if (p.show === 'face') crtFaceDemo(g, p); else crtDemo(g);
       let t = 0; u.setOn(false); u.setOn(true);   // włączenie — rozmagnesowanie kineskopu
       return { group: g, rest: true, update() {}, tick(dt) { t += dt; u.tick(t, dt); }, view: { yaw: 0.35, pitch: 0.12 },
         info: [['Przekątna', `${p.inch}" (obraz 4 : 3, ${num(u.W * 1000, 0)} × ${num(u.H * 1000, 0)} mm)`], ['Luminofor', p.phosphor], ['Obraz', 'linie skanowania, poświata, powidok; rozmagnesowanie przy włączeniu'], ['Dźwięk', 'rozmagnesowanie — zdarzenie modelu (SfxKit)']],

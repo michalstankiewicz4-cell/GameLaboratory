@@ -118,7 +118,7 @@ function fillPresets() {
 }
 Object.entries(KINDS).forEach(([id, k]) => $('kind').append(new Option(k.label, id)));
 Object.entries(LIGHTS).forEach(([id, l]) => $('light').append(new Option(l.label, id)));
-const NUM = ['tile', 'roughness', 'metalness', 'bump', 'wear', 'dirt', 'rust'];
+const NUM = ['tile', 'roughness', 'metalness', 'bump', 'coat', 'coatRough', 'wear', 'dirt', 'rust'];
 function show() {
   $('kind').value = def.kind; $('color').value = def.color; $('color2').value = def.color2; $('seed').value = def.seed;
   $('colorV').textContent = def.color; $('color2V').textContent = def.color2;

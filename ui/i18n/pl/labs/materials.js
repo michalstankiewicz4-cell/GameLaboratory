@@ -17,4 +17,9 @@ window.LabPL.add({
   "Maps": "Mapy", "Normal": "Normalne", "Occlusion": "Zacienienie", "Tiled 3 × 3": "Kafelki 3 × 3", "Click a map to save it as PNG. Tiled: the colour map repeated — no seams.": "Kliknij mapę, żeby zapisać ją jako PNG. Kafelki: powtórzona mapa koloru — bez szwów.",
   "Save as PNG": "Zapisz jako PNG", "The same description and seed give the same material.": "Ten sam opis i ziarno dają ten sam materiał.",
 });
+window.LabPL.add({
+  "Honey (thick clear syrup)": "Miód (gęsty, przejrzysty)", "Honey": "Miód", "Lacquered wood (mahogany)": "Drewno lakierowane (mahoń)", "Lacquered paint (car body)": "Lakier samochodowy",
+  "Transparency": "Przejrzystość", "Thickness (m)": "Grubość (m)", "Bubbles": "Pęcherzyki", "Lacquer": "Lakier", "Lacquer layer": "Warstwa lakieru", "Lacquer roughness": "Szorstkość lakieru",
+  "A smooth clear layer on top: it shines even over rough wood or matt paint.": "Gładka bezbarwna warstwa na wierzchu: błyszczy nawet na szorstkim drewnie i matowej farbie.",
+});
 window.LabPL.add({ "Steel plate": "Blacha stalowa" }, { frag: true });

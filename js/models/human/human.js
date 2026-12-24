@@ -36,6 +36,7 @@ const PARAMS = () => [
     { key: "hair", name: "Hair", choices: ["Short", "Buzz cut", "Ponytail", "None"], value: 0 },
     { key: "hairColor", name: "Hair colour", choices: HAIRS.map((x) => x[0]), value: 1 },
     { key: "eyes", name: "Eyes", choices: EYES.map((x) => x[0]), value: 0 },
+    { key: "pupil", name: "Pupil", min: 2, max: 8, step: 0.1, value: 4, fmt: (v) => v.toFixed(1) + " mm" },
     { key: "outfit", name: "Outfit", choices: ["Flight suit", "Mannequin"], value: 0 },
     { key: "suit", name: "Suit colour", choices: SUITS.map((x) => x[0]), value: 0 },
     { key: "style", name: "Style", choices: ["Smooth", "Low-poly"], value: 0 },
@@ -248,7 +249,7 @@ function head(bone, H, s, sh, F, P, mats, tone, hairHex, irisHex, det, bust, var
   hg.scale.setScalar(sh);
   hg.rotation.x = bust ? 0 : 0.13;           // our sculpt: the face a little down (the made head stands upright already)
   bone.add(hg);
-  const face = LK.face.build(Object.assign({ F, tone, hair: P.hair, hairHex, irisHex, mats, detail: det, lowpoly: P.style === 1 ? 760 : 0 },
+  const face = LK.face.build(Object.assign({ F, tone, hair: P.hair, hairHex, irisHex, pupil: P.pupil, mats, detail: det, lowpoly: P.style === 1 ? 760 : 0 },
     // the head's own triangles (1:1, only scaled), its ears, no lip bulge of ours; its
     // surface (a field of radii) still gives the eyes their depth and the hair its shape
     variant === "made" ? { baseFn: bust.shape, features: 0, layout: bust.layout, eyeZ: bust.eyeZ, F: Object.assign({}, F, { lips: 0 }), mesh: { V: bust.V, T: bust.T, s: 1 }, ears: false, ownEyes: true }

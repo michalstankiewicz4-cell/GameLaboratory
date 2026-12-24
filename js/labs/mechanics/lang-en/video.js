@@ -7,6 +7,7 @@ export const VIDEO = {
 "P3 bursztynowy": "P3 amber",
 "P4 biały": "P4 white",
 "kolorowy": "colour",
+"Na ekranie": "On the screen", "terminal": "terminal", "twarz": "face", "Mina": "Expression", "spokojna": "calm", "wesoła": "happy", "zdziwiona": "surprised", "smutna": "sad", "zła": "angry", "powątpiewająca": "doubtful", "Mówi": "Speaking",
 "beżowa": "beige",
 "szara": "grey",
 "czarna": "black",
