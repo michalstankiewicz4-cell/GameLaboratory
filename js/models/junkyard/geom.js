@@ -1,6 +1,7 @@
 // Narzędzia geometrii dla modeli budowanych kodem (bez DOM — działają też w Node, w doktorze modeli).
 // Wszystko w metrach, oś Y w górę. Zamknięte bryły są zawsze zwracane ścianami na zewnątrz (orientOutward).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { splitByAxis } from '../../render/materials/metric-uv.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -244,12 +245,11 @@ export function roundedBox(w, h, d, r = 0.01, seg = 2) {
 /** UV w metrach (rzut na płaszczyznę ściany wg największej składowej normalnej) — tekstury o stałej skali. */
 export function uvMeters(g, tile = 1, off = [0, 0]) {
   if (!g.attributes.normal) g.computeVertexNormals();
-  const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  const axes = splitByAxis(g), p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
-    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
     let u, v;
-    if (ay >= ax && ay >= az) { u = p.getX(i); v = -p.getZ(i) * Math.sign(n.getY(i) || 1); }
-    else if (ax >= az) { u = -p.getZ(i) * Math.sign(n.getX(i)); v = p.getY(i); }
+    if (axes[i] === 1) { u = p.getX(i); v = -p.getZ(i) * Math.sign(n.getY(i) || 1); }
+    else if (axes[i] === 0) { u = -p.getZ(i) * Math.sign(n.getX(i)); v = p.getY(i); }
     else { u = p.getX(i) * Math.sign(n.getZ(i)); v = p.getY(i); }
     uv[i * 2] = u / tile + off[0]; uv[i * 2 + 1] = v / tile + off[1];
   }

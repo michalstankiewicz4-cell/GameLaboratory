@@ -6,10 +6,11 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { materials } from './materials.js';
 import { TAU, mesh, box, cylX, cylY, coilGeometry, merge, at, tubeAlong } from './geo.js';
 
-// geometria cewki w bazie (oś wiązki x, styczna v, kierunek promieniowy u): obrys w płaszczyźnie (x, v), grubość wzdłuż u
+// geometria cewki w bazie (oś wiązki x, styczna v, kierunek promieniowy −u — baza prawoskrętna, inaczej cewka wychodzi na
+// lewą stronę): obrys w płaszczyźnie (x, v), grubość wzdłuż u
 function coilAt(a, b, r, w, t, u, v, r0) {
   const g = coilGeometry(a, b, r, w, t);
-  const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), v, u).setPosition(u.clone().multiplyScalar(r0));
+  const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), v, u.clone().negate()).setPosition(u.clone().multiplyScalar(r0));
   return g.applyMatrix4(m);
 }
 // końcówki cewki: dwie szyny miedziane i przyłącza wody z wężykami (do góry)

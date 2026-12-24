@@ -4,7 +4,7 @@
 // Wielkość świecącej powierzchni podaje model: light.userData.lampSize (promień, m) — z niej wynika miękkość cienia
 // (softLamp, js/render/shadows.js).
 // createLampShadows(root, { max = 4, map = 512, still = true, renderer }) → { lamps, active, update(camera), refresh(), setMax(n), dispose() }
-//   root — grupa z lampami (SpotLight, PointLight); max — najwięcej lamp z cieniem naraz (0 — bez cieni);
+//   root — grupa z lampami (SpotLight, PointLight; bez tych z userData.noShadow — poświata ekranu, neonu); max — najwięcej lamp z cieniem naraz (0 — bez cieni);
 //   renderer — do zwalniania map (bez niego mapy świateł punktowych zostają na karcie); still — nic się nie rusza: mapy tylko na żądanie; update co klatkę (wybór lamp najwyżej co 0,25 s)
 import * as THREE from '../../vendor/three/three.module.js';
 import { softLamp, dropShadowMap } from './shadows.js';
@@ -13,7 +13,7 @@ export const MAX_LAMPS = 4;
 const EVERY = 250, KEEP = 0.8;   // ms; lampa już wybrana liczy się jak o 20 % bliższa (bez przeskakiwania na granicy)
 
 export function createLampShadows(root, { max = MAX_LAMPS, map = 512, still = true, renderer = null } = {}) {
-  const lamps = []; root.traverse((o) => { if (o.isPointLight || o.isSpotLight) lamps.push(o); });
+  const lamps = []; root.traverse((o) => { if ((o.isPointLight || o.isSpotLight) && !o.userData.noShadow) lamps.push(o); });
   const was = new Map(lamps.map((l) => [l, l.castShadow])), eye = new THREE.Vector3(), p = new THREE.Vector3();
   let n = 0, active = new Set(), last = -Infinity;
   const clampMax = (v) => Math.max(0, Math.min(MAX_LAMPS, lamps.length, Math.round(Number.isFinite(v) ? v : 0)));

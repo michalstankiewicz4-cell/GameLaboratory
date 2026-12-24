@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.88.0 — 2026-12-24
+
+### Dodane
+- Rodzina modeli „Studio filmowe”: stół, fotele, ekran, neon, softbox, reflektor, kamery; całe studio w rodzinie Wnętrza.
+  Szczegóły: główny `CHANGELOG.md`, program 0.201.0.
+
 ## 0.86.1 — 2026-12-20
 
 ### Poprawione

@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.201.0 — 2026-12-24 (studio filmowe i doktor na wszystkich modelach)
+
+Trzecia część przygotowań do blogów w postaci filmu.
+
+- **Studio filmowe** — laboratorium wnętrz 0.5.0: stół z dwoma fotelami, ekran między prowadzącymi, neon, softboxy, reflektory
+  Fresnela i cztery kamery. Przyciski Kamera 1–4 pokazują obraz z obiektywów, z prawdziwą ogniskową i głębią ostrości.
+  Modele studia są też osobno, w kategoriach: meble, ekrany i napisy, światła, kamery. W edytorze sceny 0.88.0 — nowa rodzina
+  „Studio filmowe”, a całe studio w rodzinie Wnętrza.
+- **Doktor modeli 1.21.0**: zbadane 650 modeli, każde zgłoszenie dziury i migotania sprawdzone obrazem. Doktor nauczył się
+  odróżniać kilka rodzajów fałszywych alarmów (`docs/tools/doctor.md`) i bada też wnętrza oraz studio.
+- Prawdziwe błędy poprawione we wspólnych częściach:
+  - kadłuby statków miały rufę obróconą do środka i otwarty dziób (laboratorium pojazdów wodnych 1.6.15),
+  - kołnierze i cewki akceleratora były wywrócone na lewą stronę (atomowe 0.2.3, wnętrza),
+  - pnie i kaktusy były otwarte od góry (rośliny 1.12.8),
+  - wzór tekstury rozciągał się na zaokrągleniach (pojazdy lądowe 1.29.4, budynki bazy 1.5.5, mechanika 1.6.1),
+  - kołnierze sąsiednich rur w laboratorium akceleratora wchodziły w siebie.
+
 ## Program 0.200.1 — 2026-12-24 (mapy cieni lamp zwalniane z karty)
 
 - Laboratorium wnętrz 0.4.1: zmiana cieni albo modelu nie zostawia już na karcie map cieni starych lamp (ok. 6 MB na lampę za

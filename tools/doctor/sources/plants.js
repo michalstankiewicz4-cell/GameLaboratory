@@ -11,7 +11,7 @@ export const models = SPECIES_IDS.map((id) => ({
     const root = new THREE.Group(); root.name = SPECIES[id].name;
     if (p.bark) { const m = new THREE.Mesh(p.bark, mats.bark); m.name = 'bark'; root.add(m); }
     if (p.leaf) { const m = new THREE.Mesh(p.leaf, mats.leaf); m.name = 'leaves'; root.add(m); }
-    return { root, measured: countDraw(root), opts: {} };
+    return { root, measured: countDraw(root), opts: { ground: 0 } };
   },
 }));
 

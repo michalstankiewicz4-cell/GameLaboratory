@@ -31,6 +31,7 @@
   <select id="model" data-tip="Interior" data-tip-pl="Wnętrze">
     <option value="tiled" data-pl="Pokój z kafelkami">Tiled room</option>
     <option value="accel" data-pl="Laboratorium akceleratora">Accelerator laboratory</option>
+    <option value="film" data-pl="Studio filmowe">Film studio</option>
   </select>
   <span class="sp"></span>
   <span class="dimtxt" id="status"></span>
@@ -39,11 +40,14 @@
   <h2 class="stdName" data-pl="Wnętrza">Interiors</h2>
   <p class="stdText" data-pl="Zamknięty pokój wyłożony białą, błyszczącą glazurą: kafle 15 cm ułożone równo, z fugą, o lekko falistej powierzchni; sufit tynkowany z ciepłymi panelami świetlnymi i płytka woda na całej podłodze, która odbija pokój. Wymiary, wysokość, głębokość wody i panele — w oknie Pokój. W scenie: model Pokój z kafelkami (Wnętrza), gotowa scena Pokój z kafelkami i wodą.">A closed room lined with glossy white glaze: 15 cm tiles laid evenly with grout, their surface slightly wavy; a plaster ceiling with warm light panels and shallow water over the whole floor, reflecting the room. Size, height, water depth and panels — in the Room window. In a scene: the Tiled room model (Interiors), the ready scene Tiled room with water.</p>
   <p class="stdText" data-pl="Podziemne laboratorium akceleratora: sala pomiarowa z biurkami konsoli i monitorami kineskopowymi, szafami z przyrządami i końcem linii wiązki (komora tarczy, detektor), sklepiony tunel akceleratora z linią wiązki, korytkami kabli i rurami oraz krótki korytarz wykuty w skale. Klik w ekran monitora — przybliżenie (Esc albo drugi klik — z powrotem), klik w wyłącznik — zasilanie; włączenie rozmagnesowuje kineskop.">An underground accelerator laboratory: a measurement room with console desks and CRT monitors, instrument racks and the end of the beam line (target chamber, detector), a vaulted accelerator tunnel with the beam line, cable trays and pipes, and a short corridor cut in the rock. Click a monitor screen — zoom in (Esc or a second click — back), click the power switch — power; switching on degausses the tube.</p>
+  <p class="stdText" data-pl="Studio filmowe do rozmów przy stole: stół z dwoma fotelami, ekran między prowadzącymi, softboxy, reflektory pod sufitem i cztery kamery. Przyciski kamer w oknie Kamera pokazują obraz z ich obiektywów. Pod wnętrzami na liście są modele studia w kategoriach: meble, ekrany i napisy, światła, kamery.">A film studio for talks at a table: a table with two chairs, a screen between the hosts, softboxes, spotlights under the ceiling and four cameras. The camera buttons in the Camera window show the picture from their lenses. Below the interiors the list has the studio's models by category: furniture, screens and signs, lights, cameras.</p>
   <p class="note" data-pl="Dla AI: InteriorsApi w konsoli.">For AI: InteriorsApi in the console.</p>
 </aside>
 <aside class="panel" data-window="room" data-title="Settings" data-title-pl="Ustawienia">
   <div id="params"></div>
   <div class="btns"><button type="button" id="defaults" data-pl="Domyślne">Defaults</button><button type="button" id="flash" data-pl="Strzał w tarczę" hidden>Fire at the target</button></div>
+  <p class="note" id="filmNote" data-pl="Kamery stoją po stronie widzów, więc prowadzący nie zamieniają się stronami przy cięciu." hidden>The cameras stand on the viewers' side, so the hosts never swap sides at a cut.</p>
+  <p class="note" id="singleNote" data-pl="Pojedynczy model nie ma ustawień. Wymiary i liczba części — na pasku i w oknie Wydajność." hidden>A single model has no settings. Its size and parts are on the bar and in the Performance window.</p>
   <p class="note" id="roomNote" data-pl="Wymiary co 15 cm — w rogach całe kafle. Głębokość wody 0 — podłoga sucha.">Sizes in steps of 15 cm — whole tiles in the corners. Water depth 0 — a dry floor.</p>
 </aside>
 <aside class="panel" data-window="image" data-title="Image" data-title-pl="Obraz">

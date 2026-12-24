@@ -13,6 +13,10 @@ import { loadState } from '../shared/saved.js';
 import { LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { buildTiledRoom, DEFAULTS, PARAMS } from '../../models/interiors/tiled-room.js';
 import { buildAcceleratorLab, DEFAULTS as ACC_DEFAULTS, PARAMS as ACC_PARAMS } from '../../models/interiors/accelerator-lab.js';
+import { buildFilmStudio, DEFAULTS as FILM_DEFAULTS, PARAMS as FILM_PARAMS } from '../../models/interiors/film-studio.js';
+import { STUDIO_CATS, STUDIO_MODELS } from '../../models/studio/index.js';
+import { dispose as disposeStudio } from '../../models/studio/common.js';
+import { SENSORS, ASPECTS, frameOnSensor, fov, apertureDiameter } from '../../render/film/lens.js';
 import { monitorOf, createFocus } from '../../render/video/screen-focus.js';
 import { hearModel } from '../../audio/model-sounds.js';
 import { ROOM_LOOK } from './look.js';
@@ -33,16 +37,19 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const num = (v, d) => v.toLocaleString(PL ? 'pl-PL' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // dwa modele: stan każdego osobno (pokój — dawny klucz v1, bez zmian; laboratorium akceleratora — własny)
-const KEY = 'gameLab.interiors.v1', KEY_ACC = 'gameLab.interiors.accel.v1', KEY_MODEL = 'gameLab.interiors.model';
+const KEY = 'gameLab.interiors.v1', KEY_ACC = 'gameLab.interiors.accel.v1', KEY_FILM = 'gameLab.interiors.film.v1', KEY_MODEL = 'gameLab.interiors.model';
 const rangeIn = (P) => (k) => (v) => { const p = P.find((q) => q[0] === k); return !!p && v >= p[3] && v <= p[4]; };   // brak reguły — nie przechodzi
 const MODELS = {
   tiled: { params: PARAMS, defaults: DEFAULTS, state: null, key: KEY },
   accel: { params: ACC_PARAMS, defaults: Object.fromEntries(ACC_PARAMS.map((p) => [p[0], ACC_DEFAULTS[p[0]]])), state: null, key: KEY_ACC },
+  film: { params: FILM_PARAMS, defaults: FILM_DEFAULTS, state: null, key: KEY_FILM },
 };
-for (const m of Object.values(MODELS)) m.state = loadState(m.key, { ...m.defaults }, Object.fromEntries(m.params.map((p) => [p[0], rangeIn(m.params)(p[0])])));
-let model = 'tiled'; try { const v = localStorage.getItem(KEY_MODEL); if (v === 'accel' || v === 'tiled') model = v; } catch { /* tryb prywatny */ }
+// pojedyncze modele studia (StudioKit), każdy na gładkiej podłodze — bez ustawień, w kategoriach na liście
+for (const m of STUDIO_MODELS) MODELS['studio:' + m.id] = { params: [], defaults: {}, state: null, key: 'gameLab.interiors.single', single: m };
+for (const m of Object.values(MODELS)) m.state = m.single ? {} : loadState(m.key, { ...m.defaults }, Object.fromEntries(m.params.map((p) => [p[0], rangeIn(m.params)(p[0])])));
+let model = 'tiled'; try { const v = localStorage.getItem(KEY_MODEL); if (typeof v === 'string' && Object.hasOwn(MODELS, v)) model = v; } catch { /* tryb prywatny */ }
 const cur = () => MODELS[model], S = () => cur().state;
-const save = () => { try { localStorage.setItem(cur().key, JSON.stringify(S())); localStorage.setItem(KEY_MODEL, model); } catch { /* tryb prywatny */ } };
+const save = () => { try { if (!cur().single) localStorage.setItem(cur().key, JSON.stringify(S())); localStorage.setItem(KEY_MODEL, model); } catch { /* tryb prywatny */ } };
 
 /* ---------------- scena: bez gruntu, nieba i słońca (wnętrze) ---------------- */
 if (window.LabLoad) window.LabLoad.step(T('Scene', 'Scena'), 0.3);
@@ -50,8 +57,10 @@ const stage = createLabStage($('view'), { far: 200, near: 0.03, surface: 'none' 
 const { scene, camera, base, look } = stage;
 base.setSkyMode('space'); base.sun.intensity = 0; base.sun.castShadow = false; base.hemi.intensity = 0;
 const ACC_LOOK = { exposure: 1.0, autoExposure: 0, tone: 1, contrast: 1.06, saturation: 1.0, vibrance: 0.05, temperature: -0.04, tint: 0, bloom: 0.55, vignette: 0.3, grain: 0.06, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0.15, sharpen: 0.1 };
+const FILM_LOOK = { exposure: 1.0, autoExposure: 0, tone: 1, contrast: 1.08, saturation: 1.05, vibrance: 0.1, temperature: -0.02, tint: 0, bloom: 0.35, vignette: 0.25, grain: 0.05, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0, sharpen: 0.1 };
 function applyLook() {
-  if (model === 'tiled') { look.set({ ...LOOK_DEFAULTS, ...ROOM_LOOK.data }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: ROOM_LOOK.data.exposure }, 'B'); }
+  if (model === 'film' || cur().single) { look.set({ ...LOOK_DEFAULTS, ...FILM_LOOK }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: FILM_LOOK.exposure }, 'B'); }
+  else if (model === 'tiled') { look.set({ ...LOOK_DEFAULTS, ...ROOM_LOOK.data }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: ROOM_LOOK.data.exposure }, 'B'); }
   else { look.set({ ...LOOK_DEFAULTS, ...ACC_LOOK }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: ACC_LOOK.exposure }, 'B'); }
 }
 
@@ -74,7 +83,16 @@ $('shadows').addEventListener('change', () => { I.shadows = $('shadows').value; 
 for (const k of ['ao', 'aoRadius']) $(k).addEventListener('input', () => { I[k] = +$(k).value; imageChanged(); });
 
 /* ---------------- wnętrze ---------------- */
-let room = null, monitors = [];
+let room = null, monitors = [], onAir = -1;   // onAir — numer kamery studia, z której patrzymy (−1 — kamera wolna)
+// pojedynczy model: tło bezcieniowe (podłoga przechodzi łukiem w ścianę), softbox z przodu i światło z tyłu (model lampy świeci sam)
+function buildSingle(m) {
+  const group = new THREE.Group(), cove = [[0, 0], [5.5, 0], ...Array.from({ length: 12 }, (_, i) => { const a = (i + 1) / 12 * Math.PI / 2; return [5.5 + 2 * Math.sin(a), 2 - 2 * Math.cos(a)]; }), [7.5, 9]].map(([x, y]) => new THREE.Vector2(x, y)),
+    floor = new THREE.Mesh(new THREE.LatheGeometry(cove.reverse(), 96), new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.85 })); floor.receiveShadow = true; group.add(floor);
+  const it = m.build(); it.group.position.y = m.lift || 0; group.add(it.group);
+  const lamp = (x, y, z, cd, size) => { const l = new THREE.SpotLight(0xfff4e6, cd, 0, 0.7, 0.7, 2); l.position.set(x, y, z); l.target.position.set(0, m.y, 0); l.userData.lampSize = size; group.add(l, l.target); };
+  lamp(-2.4, 3.4, 2.8, 95, 0.35); lamp(2.6, 3, -2.4, 60, 0.2); group.add(new THREE.HemisphereLight(0xdfe6ee, 0x55504a, 1.5));
+  return { group, it, tick(t, dt) { if (it.tick) it.tick(t, dt); }, dispose() { disposeStudio(it.group); floor.geometry.dispose(); floor.material.dispose(); } };
+}
 const focus = createFocus(camera);
 function build() {
   if (lampShadows) { lampShadows.dispose(); lampShadows = null; }
@@ -86,6 +104,16 @@ function build() {
     const tiles = Math.round((s.w * s.d + 2 * (s.w + s.d) * s.h) / 0.0225);
     $('status').textContent = `${num(s.w, 2)} × ${num(s.d, 2)} × ${num(s.h, 2)} m · ${T('water', 'woda')} ${Math.round(s.water * 100)} cm`;
     if (window.LabPerf) window.LabPerf.modelRows([[T('Floor', 'Podłoga'), `${num(s.w * s.d, 1)} m²`], [T('Tiles', 'Kafle'), num(tiles, 0)], [T('Water', 'Woda'), `${num(s.w * s.d * s.water * 1000, 0)} l`], [T('Light panels', 'Panele świetlne'), String(s.panels * s.panels)]]);
+  } else if (cur().single) {
+    const m = cur().single; room = buildSingle(m); scene.add(room.group);
+    let tris = 0, parts = 0; room.it.group.traverse((q) => { if (q.isMesh) { parts++; tris += (q.geometry.index ? q.geometry.index.count : q.geometry.attributes.position.count) / 3 * (q.isInstancedMesh ? q.count : 1); } });
+    const b = new THREE.Box3().setFromObject(room.it.group), v = b.getSize(new THREE.Vector3());
+    $('status').textContent = `${T(STUDIO_CATS[m.cat].label, STUDIO_CATS[m.cat].labelPl)} · ${num(v.x, 2)} × ${num(v.y, 2)} × ${num(v.z, 2)} m`;
+    if (window.LabPerf) window.LabPerf.modelRows([[T('Model', 'Model'), T(m.name, m.namePl)], [T('Parts', 'Części'), String(parts)], [T('Triangles', 'Trójkąty'), num(Math.round(tris), 0)]]);
+  } else if (model === 'film') {
+    room = buildFilmStudio(s); scene.add(room.group); room.setLive(onAir);
+    $('status').textContent = `${num(s.w, 1)} × ${num(s.d, 1)} × ${num(s.h, 1)} m · ${T('4 cameras', '4 kamery')}`;
+    if (window.LabPerf) window.LabPerf.modelRows([[T('Cameras', 'Kamery'), String(room.cameras.length)], [T('Lamps with shadows', 'Lampy z cieniem'), '4']]);
   } else {
     room = buildAcceleratorLab({ ...ACC_DEFAULTS, ...s }); scene.add(room.group);
     for (const c of room.consoles) { const m = c.monitor; monitors.push(m); hearModel(m); m.userData.setOn(false); m.userData.setOn(true); }   // treść ekranów — domyślna z modelu
@@ -109,13 +137,15 @@ function paramsUI() {
     inp.addEventListener('input', () => { S()[k] = +inp.value; out.textContent = fmt(k, S()[k]); save(); rebuild(); });
     return el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), inp, out);
   }));
-  $('roomNote').hidden = model !== 'tiled'; $('flash').hidden = model !== 'accel';
+  $('roomNote').hidden = model !== 'tiled'; $('filmNote').hidden = model !== 'film'; $('singleNote').hidden = !cur().single; $('defaults').hidden = !!cur().single; $('flash').hidden = model !== 'accel';
 }
 $('defaults').addEventListener('click', () => { Object.assign(S(), cur().defaults); save(); paramsUI(); rebuild(); });
 // strzał w tarczę: błysk w komorze próżniowej (AccelKit — rozbłysk, poświata przez okna, iskry, światło na sali)
 $('flash').addEventListener('click', () => { if (room && room.beamline) room.beamline.flash(1, 3); });
+// lista: wnętrza ze strony, a pod nimi modele studia — każda kategoria osobną grupą
+$('model').append(...Object.entries(STUDIO_CATS).map(([c, x]) => { const og = el('optgroup', { label: `${T('Studio', 'Studio')}: ${T(x.label, x.labelPl).toLowerCase()}` }); og.append(...STUDIO_MODELS.filter((m) => m.cat === c).map((m) => el('option', { value: 'studio:' + m.id, textContent: T(m.name, m.namePl) }))); return og; }));
 $('model').value = model;
-$('model').addEventListener('change', () => { model = $('model').value; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); });
+$('model').addEventListener('change', () => { model = $('model').value; onAir = -1; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); });
 
 /* ---------------- kamera ---------------- */
 const orbit = createOrbit({ target: new THREE.Vector3(0, 1.5, 0), dist: 14, yaw: 0.7, pitch: 0.6, distMin: 0.3, distMax: 80, pitchMin: -1.2 }).watchKeys();
@@ -125,6 +155,14 @@ const camList = () => {
     outside: [T('Outside', 'Z zewnątrz'), () => ({ t: [0, s.h / 2, 0], dist: Math.max(s.w, s.d) * 1.5, yaw: 0.7, pitch: 0.6 })],
     inside: [T('Inside', 'W środku'), () => ({ t: [0, 1.65, 0], dist: Math.min(s.w, s.d) * 0.3, yaw: 0.25, pitch: 0.05 })],
   };
+  if (cur().single) { const m = cur().single; return {
+    front: [T('Front', 'Przód'), () => ({ t: [0, m.y, 0], dist: m.dist, yaw: 0.45, pitch: 0.16 })], side: [T('Side', 'Bok'), () => ({ t: [0, m.y, 0], dist: m.dist, yaw: Math.PI / 2, pitch: 0.1 })],
+    back: [T('Back', 'Tył'), () => ({ t: [0, m.y, 0], dist: m.dist, yaw: Math.PI - 0.5, pitch: 0.16 })], top: [T('Top', 'Góra'), () => ({ t: [0, m.y, 0], dist: m.dist, yaw: 0.2, pitch: 1.2 })],
+  }; }
+  if (model === 'film') return {
+    outside: [T('Outside', 'Z zewnątrz'), () => ({ t: [0, 1, 1.2], dist: s.d * 1.35, yaw: 0.6, pitch: 0.62 })], inside: [T('Studio floor', 'Z planu'), () => ({ t: [0, 1.2, 0.2], dist: 4.6, yaw: 0.5, pitch: 0.13 })],
+    ...Object.fromEntries(room.cameras.map((c, i) => [c.id, [T(c.name, c.namePl), () => ({ cam: i })]])),
+  };
   const Tn = s.tunnel;
   return {
     outside: [T('Overview', 'Całość'), () => ({ t: [Tn / 2 + 2, 0, 0], dist: Tn * 1.6 + 10, yaw: 0.5, pitch: 0.8 })],
@@ -133,15 +171,32 @@ const camList = () => {
     rock: [T('Rock corridor', 'Korytarz w skale'), () => ({ t: [-1.35, 1.4, -2.5], dist: 3.2, yaw: 0.12, pitch: 0.05 })],
   };
 };
-const setCam = (id) => { const c = camList()[id]; if (!c) return; const v = c[1](); if (focus.active) focus.back(); orbit.target.set(...v.t); Object.assign(orbit, { dist: v.dist, yaw: v.yaw, pitch: v.pitch }); };
+// obraz z kamery studia: kadr z obiektywu modelu (Super 35, 16 : 9), głębia ostrości z ogniskowej i przysłony;
+// pozostałych kamer w tym obrazie nie widać. Przeciągnięcie albo ruch klawiszami wraca do kamery wolnej.
+const FRAME = frameOnSensor(SENSORS.s35, ASPECTS['16:9'].a), FREE_FOV = camera.fov, lp = new THREE.Vector3();
+function goLive(i) {
+  onAir = model === 'film' && room && room.cameras && room.cameras[i] ? i : -1;
+  if (room && room.setLive) { room.setLive(onAir); room.hideCameras(onAir >= 0); }
+  if (onAir < 0) { look.setDof(null); if (camera.fov !== FREE_FOV) { camera.fov = FREE_FOV; camera.updateProjectionMatrix(); } if (camera.near !== 0.03) { camera.near = 0.03; camera.updateProjectionMatrix(); } }
+}
+function placeLive(time) {
+  const c = room.cameras[onAir]; if (c.id === 'dolly') room.dolly(Math.sin(time * 0.35));   // przejazd tam i z powrotem w 18 s
+  c.lens.updateWorldMatrix(true, false); camera.matrixWorld.copy(c.lens.matrixWorld).decompose(camera.position, camera.quaternion, camera.scale); camera.scale.set(1, 1, 1);
+  // kadr 16 : 9 mieści się w widoku o dowolnych proporcjach (widać trochę więcej u góry albo po bokach)
+  const h = 2 * Math.atan(Math.max(Math.tan(fov(c.focal, FRAME.h) / 2), Math.tan(fov(c.focal, FRAME.w) / 2) / camera.aspect)) * 180 / Math.PI;
+  if (Math.abs(camera.fov - h) > 1e-4) { camera.fov = h; camera.updateProjectionMatrix(); }
+  look.setDof({ aperture: apertureDiameter(c.focal, c.stop), focus: Math.max(0.3, lp.copy(c.target).distanceTo(camera.position)) });
+}
+const setCam = (id) => { const c = camList()[id]; if (!c) return; const v = c[1](); if (focus.active) focus.back(); goLive(v.cam ?? -1); if (v.cam !== undefined) return; orbit.target.set(...v.t); Object.assign(orbit, { dist: v.dist, yaw: v.yaw, pitch: v.pitch }); };
 function camsUI() { $('cams').replaceChildren(...Object.entries(camList()).map(([id, [label]]) => { const b = el('button', { type: 'button', textContent: label }); b.onclick = () => setCam(id); return b; })); }
 const cv = stage.renderer.domElement;
 let drag = null, moved = 0;
 cv.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); if (!focus.active) orbit.rotate(dx, dy); drag = [e.clientX, e.clientY]; });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); if (onAir >= 0 && moved > 5) { const p = camera.position.clone(); goLive(-1); const d = p.sub(orbit.target); orbit.dist = Math.max(1, d.length()); orbit.yaw = Math.atan2(d.x, d.z); orbit.pitch = Math.asin(d.y / orbit.dist); }
+  if (!focus.active && onAir < 0) orbit.rotate(dx, dy); drag = [e.clientX, e.clientY]; });
 cv.addEventListener('pointerup', (e) => { if (drag && moved < 5) click(e); });
 onGestureEnd(cv, () => { drag = null; });
-cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!focus.active) orbit.zoomBy(e.deltaY); }, { passive: false });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); if (!focus.active && onAir < 0) orbit.zoomBy(e.deltaY); }, { passive: false });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && focus.active) focus.back(); });
 // klik: wyłącznik monitora — zasilanie; ekran — przybliżenie (drugi klik w ten sam ekran — z powrotem)
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -160,20 +215,20 @@ function click(e) {
 let last = performance.now(), t = 0;
 function loop(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; t += dt;   // pierwsza klatka: bez ujemnego kroku
-  if (!focus.update(dt)) { orbit.moveKeys(dt, 1); orbit.place(camera); }
+  if (onAir >= 0) placeLive(t); else if (!focus.update(dt)) { orbit.moveKeys(dt, 1); orbit.place(camera); }
   if (room) room.tick(t, dt);   // zmarszczki wody, monitory, diody
   if (lampShadows) { camera.updateMatrixWorld(); lampShadows.update(camera); }
   stage.render(dt);
   requestAnimationFrame(loop);
 }
 
-// InteriorsApi — dla AI i testów: model('tiled' | 'accel'), get() — ustawienia bieżącego modelu, set({ … }) — tylko
+// InteriorsApi — dla AI i testów: model('tiled' | 'accel' | 'film' | 'studio:<model>') — bez argumentu bieżący, get() — ustawienia bieżącego modelu, set({ … }) — tylko
 // poprawne wartości (w granicach PARAMS modelu), defaults(), view(id), views(), params — opis suwaków; monitory
 // image({ shadows: 'off' | 'sharp' | 'soft', ao: 0…1, aoRadius: 0,05…2 m }) — okno Obraz (bez argumentu — stan);
 // (laboratorium akceleratora): monitors() → [{ role, on }], power(i, on), degauss(i), zoom(i | null), flash(siła 0…1) — strzał w tarczę
 window.InteriorsApi = {
   get params() { return cur().params.map(([key, label, labelPl, min, max, step]) => ({ key, label, labelPl, min, max, step })); },
-  model(id) { if (id === undefined) return model; if (typeof id !== 'string' || !Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; $('model').value = id; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
+  model(id) { if (id === undefined) return model; if (typeof id !== 'string' || !Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; onAir = -1; $('model').value = id; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
   get: () => ({ model, ...S() }),
   set(o = {}) {
     // cała zmiana sprawdzona przed zapisem: własny klucz stanu (nie „constructor”), liczba w zakresie suwaka

@@ -48,6 +48,7 @@ const ICONS = {
   building: 'M3 20h18M3 20v-4h8v4M13 20v-4h8v4M7 16v-4h10v4M3 12h4M17 12h4M11 12V8h6v4',   // mur z cegieł (materiały budowlane)
   chem: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9',   // kolba stożkowa (chemia)
   interiors: 'M3 21V5l9-2l9 2v16zM3 12h18M9 5v16M15 5v16',   // ściana z kafelkami (wnętrza)
+  studio: 'M3 9h11v9H3zM14 12l6-3v9l-6-3M6 9l2-4h4',   // kamera (studio filmowe)
   workshop: 'M3 16h18M5 16v5M19 16v5M12 15a5.5 5.5 0 1 0 0-11a5.5 5.5 0 1 0 0 11M12 11a1.5 1.5 0 1 0 0-3a1.5 1.5 0 1 0 0 3',   // tarcza piły nad stołem (warsztat)
 };
 function familyIcon(f) {

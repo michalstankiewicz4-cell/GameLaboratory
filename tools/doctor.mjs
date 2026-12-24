@@ -75,7 +75,7 @@ async function main() {
     pg.on('pageerror', (e) => errs.push('pageerror ' + e.message));
     pg.on('console', (m) => { if (m.type() === 'error') errs.push('error ' + m.text()); });
     await pg.goto(`${base}tools/doctor.html?all=1` + (only ? `&only=${only}` : ''));
-    await pg.waitForFunction('window.doctorReport && window.doctorReport.done', null, { timeout: 900000 });
+    await pg.waitForFunction('window.doctorReport && window.doctorReport.done', null, { timeout: 3600000 });
     rep = await pg.evaluate('window.doctorReport');
     if (flag('--shots')) {
       for (const mid of Object.keys(rep.models)) {

@@ -46,6 +46,35 @@ Monitory: klik w ekran — przybliżenie (`js/render/video/screen-focus.js`; Esc
 w wyłącznik — zasilanie; włączenie rozmagnesowuje kineskop (ekran: `js/render/video/crt.js`, dźwięk — zdarzenie
 modelu `degauss`, SfxKit).
 
+## Studio filmowe (`js/models/interiors/film-studio.js`)
+
+`buildFilmStudio({ w = 8, d = 8, h = 3.6, screen = 2 })` → `{ group, table, chairs, screen, sign, cameras, marks, lights,
+setLive(i), hideCameras(on), dolly(u), tick(t, dt), dispose(), info }`. Studio do rozmów przy stole (blogi w postaci filmu —
+właściciel, 2026-12-24: „Gpt i claude przy stole z ekranem”, kamery rozstawione „jak w rzeczywistości”).
+
+- **Plan**: stół z dwoma fotelami, na ścianie ekran 16 : 9 między prowadzącymi, nad nim neon, po bokach listwy orzechowe,
+  za ekranem filc. Miejsca prowadzących: `marks.A`, `marks.B` (fotel, obrót, wysokość oczu 1,2 m).
+- **Światło**: dwa softboxy z przodu i dwa reflektory Fresnela od tyłu na rurach pod sufitem — dokładnie cztery lampy
+  z cieniem. Ekran i neon świecą bez cieni (`userData.noShadow` — pomija je `js/render/lamp-shadows.js`). Światło odbite od
+  ścian zastępuje jedno słabe światło ogólne (uproszczenie).
+- **Kamery** (Super 35, 16 : 9): 1 — cały stół, 30 mm, f/4; 2 i 3 — zbliżenia prowadzących A i B, 70 mm, f/2,8; 4 — wózek na
+  torze 3,2 m, 40 mm, f/2,8. Stoją po jednej stronie osi rozmowy, więc prowadzący nie zamieniają się stronami przy cięciu.
+  Widok kamery bierze położenie z obiektywu modelu (`lens`), kąt z ogniskowej, głębię ostrości z przysłony; pozostałych
+  kamer w tym obrazie nie widać, na antenie świeci czerwona lampka. Przeciągnięcie wraca do kamery wolnej.
+
+### Modele studia (`js/models/studio/`, StudioKit)
+
+Każdy osobno na liście modeli, w kategoriach (`STUDIO_CATS`, `STUDIO_MODELS` w `index.js` — nowy model = wpis tam):
+
+| Kategoria | Modele |
+|---|---|
+| Meble (`furniture.js`) | stół prowadzących, fotel obrotowy (rdzawy, morski) |
+| Ekrany i napisy (`screens.js`, `lights.js`) | ekran ścienny (`draw(fn, klatki)` — własna treść; domyślnie plansza kontrolna), neon z dowolnym napisem |
+| Światła (`lights.js`) | softbox na statywie, reflektor Fresnela na rurę (`aim(x, y, z)`, `setOn(0…1)`) |
+| Kamery (`cameras.js`) | na statywie, na wózku (`aim`, `setLive`, `setAt`) |
+
+W scenie edytora: rodzina „Studio filmowe” (`studio/…`), a całe studio — `interiors/film-studio` w rodzinie Wnętrza.
+
 ## Okna
 
 - **Opis**.
@@ -53,7 +82,7 @@ modelu `degauss`, SfxKit).
   akceleratora: długość tunelu i korytarza, ziarno skały; Domyślne. Model — lista na pasku.
 - **Obraz** — cienie lamp (brak, ostre, miękkie; `js/render/lamp-shadows.js` — cztery lampy najbliżej kamery) i zakamarki
   (okluzja otoczenia: siła i zasięg w metrach; `js/render/screen-ao.js`). Zapis `gameLab.interiors.image.v1`.
-- **Kamera** — pokój: Z zewnątrz i W środku; laboratorium akceleratora: Całość, Laboratorium, Tunel, Korytarz w skale; przeciąganie — obrót, kółko — odległość, W A S D — przesuwanie.
+- **Kamera** — pokój: Z zewnątrz i W środku; laboratorium akceleratora: Całość, Laboratorium, Tunel, Korytarz w skale; studio: Z zewnątrz, Z planu i kamery 1–4; pojedynczy model: Przód, Bok, Tył, Góra; przeciąganie — obrót, kółko — odległość, W A S D — przesuwanie.
 - **Wydajność** — z modelem: podłoga (m²), liczba kafli, woda (litry), panele.
 
 ## Dla AI

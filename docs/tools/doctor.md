@@ -57,7 +57,7 @@ wskazywał jedną część.
 | `nan` | błąd | pozycje, które nie są liczbami |
 | `inverted` | błąd | zamknięta bryła zbudowana na lewą stronę |
 | `facing` | błąd | otwarta powierzchnia ze ścianami do środka (z zewnątrz prześwituje) |
-| `seethrough` | błąd | dziura: patrząc z zewnątrz widać tył jednostronnej ściany |
+| `seethrough` | błąd | dziura: patrząc z zewnątrz (we wnętrzu — od środka) widać tył jednostronnej ściany |
 | `arc` | ostrzeżenie | linia ognia działa trafia we własny model w zakresie obrotu (`opts.mounts`) |
 | `zfight` | ostrzeżenie | ściany dwóch części w jednej płaszczyźnie — migoczą; tylko tam, gdzie widać (nie wewnątrz trzeciej zamkniętej bryły) i nie wtedy, gdy żadna z dwóch nie zapisuje głębi |
 | `floating` | ostrzeżenie | część niczego nie dotyka |
@@ -168,6 +168,17 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
 
 ## Zmiany
 
+- **2026-12-24 (v1.21.0)** — przegląd wszystkich modeli (właściciel: „sprawdzić doktorem wszystko i czy błędy są prawdziwe”).
+  Zgłoszenia `zfight` i `seethrough` porównane z obrazem: kolor każdego trójkąta przy minimalnie zmienionej głębi (czy
+  piksele zmieniają trójkąt) i tył ścian na czerwono z 48 kierunków. Skutki, wszystkie ogólne:
+  - zamknięta bryła rozpoznawana z siatki (każda krawędź tyle samo razy w obie strony), nie tylko z typu geometrii —
+    `inverted` widzi też toczone i sklejone części, a `facing` nie myli się na cienkich ściankach,
+  - `zfight` zgłasza tylko ściany, które da się zobaczyć: z miejsca styku musi wyjść wolny promień (15 % wielkości modelu,
+    we wnętrzu 0,5 m),
+  - wnętrza (`opts.interior`): dziur szuka się z punktów w środku; punkt za ścianą jest pomijany; `facing` nie działa,
+  - części na warstwie, której kamera nie rysuje (bryły zderzeń), i siatki druciane nie są badane,
+  - `floating` przy `opts.ground`: rzecz stojąca sama na gruncie nie wisi,
+  - rośliny PlantKit i maszyny złomowiska stoją na gruncie; nowe źródła: wnętrza i studio filmowe.
 - **2026-12-14 (v1.16.0)** — testy `uvstretch` (tekstura ściśnięta, rozciągnięta albo rozmazana na części powierzchni)
   i `uvsmear` (cała część rozciągnięta w jedną stronę).
 - **2026-12-14 (v1.15.0)** — przecięty agat (`rocks/agate-…`, 18 modeli, czysto), `userData.doctorSkip`, `find` bez

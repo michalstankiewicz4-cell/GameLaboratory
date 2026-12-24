@@ -101,11 +101,13 @@ function hullGeometry(L, W, D, F, sharp = 1, NZ = 28, NA = 14) {
     pos.push(pos[r], F, pos[r + 2], pos[l], F, pos[l + 2]); uv.push(i / NZ * L / 6, 0, i / NZ * L / 6, 1);
   }
   for (let i = 0; i < NZ; i++) { const a = deck0 + i * 2, b = a + 2; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-  // the transom: the stern's flat end
-  const t0 = pos.length / 3;
-  pos.push(0, F, -L / 2); uv.push(0.5, 0.5);
-  for (let j = 0; j <= NA; j++) { pos.push(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]); uv.push(j / NA, 0); }
-  for (let j = 0; j < NA; j++) idx.push(t0, t0 + 2 + j, t0 + 1 + j);
+  // the flat ends, facing out: the transom at the stern and, on a blunt hull, the bow plate (a sharp bow closes to an edge)
+  for (const i of [0, NZ]) {
+    const t0 = pos.length / 3, r0 = i * row;
+    pos.push(0, F, i ? L / 2 : -L / 2); uv.push(0.5, 0.5);
+    for (let j = 0; j <= NA; j++) { const k = (r0 + j) * 3; pos.push(pos[k], pos[k + 1], pos[k + 2]); uv.push(j / NA, 0); }
+    for (let j = 0; j < NA; j++) { if (i) idx.push(t0, t0 + 2 + j, t0 + 1 + j); else idx.push(t0, t0 + 1 + j, t0 + 2 + j); }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));

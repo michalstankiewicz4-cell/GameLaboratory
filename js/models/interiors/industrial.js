@@ -57,7 +57,7 @@ export function wall(w, h, holes = [], mat) {
 // ościeże otworu w ścianie o grubości t (cztery pasy wokół otworu), opcjonalnie rama z kątownika
 export function reveal(u0, v0, u1, v1, t, mat) {
   const g = new THREE.Group(), w = u1 - u0, h = v1 - v0;
-  const add = (geo, x, y, z) => { const m = mesh(geo, mat); m.position.set(x, y, z); g.add(m); };
+  const add = (geo, x, y, z) => { const m = mesh(geo, mat); m.position.set(x, y, z - 0.001); g.add(m); };   // 1 mm za licem ściany, żeby krawędź nie migotała
   add(new THREE.BoxGeometry(w, 0.001, t), u0 + w / 2, v1, -t / 2);
   if (v0 > 0.001) add(new THREE.BoxGeometry(w, 0.001, t), u0 + w / 2, v0, -t / 2);
   add(new THREE.BoxGeometry(0.001, h, t), u0, v0 + h / 2, -t / 2);
@@ -70,7 +70,7 @@ export function fluorescent({ len = 1.25, light = true, intensity = LAMP_CD } = 
   const M = materials(), g = new THREE.Group(); g.name = 'fluorescent lamp';
   const body = mesh(new THREE.BoxGeometry(len, 0.07, 0.24), M.steel); body.position.y = -0.035; g.add(body);
   const dif = mesh(new THREE.BoxGeometry(len - 0.04, 0.01, 0.2), M.diffuser, false); dif.position.y = -0.072; g.add(dif);
-  for (let i = 1; i < 8; i++) { const b = mesh(new THREE.BoxGeometry(0.004, 0.018, 0.2), M.steel, false); b.position.set(-len / 2 + 0.02 + i * (len - 0.04) / 8, -0.08, 0); g.add(b); }
+  for (let i = 1; i < 8; i++) { const b = mesh(new THREE.BoxGeometry(0.004, 0.018, 0.206), M.steel, false); b.position.set(-len / 2 + 0.02 + i * (len - 0.04) / 8, -0.08, 0); g.add(b); }
   if (light) { const L = new THREE.PointLight(COOL, intensity, 0, 2); L.position.y = -0.2; L.name = 'lamp'; L.userData.lampSize = 0.25; g.add(L); }
   return g;
 }
@@ -112,17 +112,17 @@ export function pipeRun({ len = 4, pipes, bracketEvery = 1.5, flangesEvery = 3 }
   for (const p of list) {
     const t = mesh(new THREE.CylinderGeometry(p.r, p.r, len, 16).rotateZ(Math.PI / 2), p.mat); t.position.set(len / 2, p.y, p.z); g.add(t);
     if (p.r >= 0.03) for (let x = flangesEvery; x < len - 0.2; x += flangesEvery) {   // kołnierze ze śrubami na grubych rurach
-      const f = mesh(new THREE.CylinderGeometry(p.r * 1.9, p.r * 1.9, 0.03, 24).rotateZ(Math.PI / 2), p.mat); f.position.set(x, p.y, p.z); g.add(f);
+      const f = mesh(new THREE.CylinderGeometry(p.r * 1.46, p.r * 1.46, 0.03, 24).rotateZ(Math.PI / 2), p.mat); f.position.set(x, p.y, p.z); g.add(f);
       const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.007, 0.007, 0.055, 6).rotateZ(Math.PI / 2), M.steel, 8);
-      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; bolts.setMatrixAt(k, new THREE.Matrix4().makeTranslation(x, p.y + Math.cos(a) * p.r * 1.55, p.z + Math.sin(a) * p.r * 1.55)); }
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; bolts.setMatrixAt(k, new THREE.Matrix4().makeTranslation(x, p.y + Math.cos(a) * p.r * 1.23, p.z + Math.sin(a) * p.r * 1.23)); }
       bolts.castShadow = true; g.add(bolts);
     }
   }
   const ymin = Math.min(...list.map((p) => p.y - p.r)), ymax = Math.max(...list.map((p) => p.y + p.r)), zmax = Math.max(...list.map((p) => p.z + p.r));
   for (let x = 0.4; x < len; x += bracketEvery) {
     const strut = mesh(new THREE.BoxGeometry(0.04, ymax - ymin + 0.08, 0.04), M.steel); strut.position.set(x, (ymin + ymax) / 2, 0.02); g.add(strut);
-    for (const yy of [...new Set(list.map((p) => p.y))]) { const arm = mesh(new THREE.BoxGeometry(0.04, 0.02, zmax + 0.02), M.steel); arm.position.set(x, yy - 0.05, zmax / 2); g.add(arm); }
-    for (const p of list) { const cl = mesh(new THREE.TorusGeometry(p.r + 0.004, 0.004, 6, 16).rotateY(Math.PI / 2), M.steel, false); cl.position.set(x, p.y, p.z); g.add(cl); }
+    for (const yy of [...new Set(list.map((p) => p.y))]) { const arm = mesh(new THREE.BoxGeometry(0.036, 0.02, zmax + 0.02), M.steel); arm.position.set(x, yy - 0.05, zmax / 2); g.add(arm); }
+    for (const p of list) { const ct = p.r < 0.01 ? 0.002 : 0.004, cl = mesh(new THREE.TorusGeometry(p.r + ct, ct, 6, 16).rotateY(Math.PI / 2), M.steel, false); cl.position.set(x, p.y, p.z); g.add(cl); }
   }
   return g;
 }

@@ -1,6 +1,7 @@
 // MechKit — materiały (MatKit), dane fizyczne części (userData.phys: PHYS, G_MAT, MOTOR_ELEC), faza przekładni
 // planetarnej, narzędzia geometrii (walce, UV).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { evenLathe } from '../../render/materials/metric-uv.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
 
 export const STEEL_RHO = 7850, BRASS_RHO = 8500, IRON_RHO = 7200, ALU_RHO = 2700;
@@ -80,7 +81,7 @@ export function extrude(shape, w, bevel = 0.0006, curve = 24) {
 }
 export function uvScale(g, s) { const uv = g.attributes.uv; if (uv) { for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * s, uv.getY(i) * s); } return g; }
 export const cyl = (r, len, seg = 32, r2 = r) => uvScale(new THREE.CylinderGeometry(r2, r, len, seg).rotateZ(-Math.PI / 2), 1);   // wzdłuż +x (r na −x… r2 na +x)
-export const lathe = (pts, seg = 48) => uvScale(new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(r, x)), seg).rotateZ(-Math.PI / 2), 3);
+export const lathe = (pts, seg = 48) => uvScale(evenLathe(new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(r, x)), seg)).rotateZ(-Math.PI / 2), 3);
 export const mesh = (g, m, shadow = true) => { const o = new THREE.Mesh(g, m); o.castShadow = shadow; o.receiveShadow = true; return o; };
 export const circlePath = (r, n = 40, x = 0, y = 0) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, TAU, true); return p; };
 // otwór z rowkiem na wpust (wpust b ≈ r/2, głębokość r/4)

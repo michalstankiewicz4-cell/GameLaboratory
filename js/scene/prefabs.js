@@ -37,6 +37,8 @@ import { buildChemSetup } from './chemistry.js';
 import { buildWorkshopScene } from './workshop.js';
 import { buildTiledRoom } from '../models/interiors/tiled-room.js';
 import { buildAcceleratorLab } from '../models/interiors/accelerator-lab.js';
+import { buildFilmStudio } from '../models/interiors/film-studio.js';
+import { STUDIO_MODELS } from '../models/studio/index.js';
 import { buildAccelerator } from '../models/accelerator/index.js';
 import { crtMonitor } from '../models/mech/video/crt.js';
 import { PARTS as VEHICLE_PARTS, partParams } from '../models/mech/vehicle-parts.js';
@@ -73,6 +75,7 @@ export const FAMILIES = {
   chem: { label: 'Chemistry', labelPl: 'Chemia' },
   gear: { label: 'Hero items (light)', labelPl: 'Przedmioty bohatera (światło)' },
   interiors: { label: 'Interiors', labelPl: 'Wnętrza' },
+  studio: { label: 'Film studio', labelPl: 'Studio filmowe' },
   workshop: { label: 'Workshop', labelPl: 'Warsztat' },
   weather: { label: 'Weather', labelPl: 'Pogoda' },
 };
@@ -305,6 +308,9 @@ add('interiors/accelerator-lab', 'Accelerator laboratory', 'interiors', 'land', 
   for (const c of r.consoles) c.monitor.userData.setOn(true);
   return { root: r.group, kit: r, dispose: () => r.dispose(), tick: (t, dt) => r.tick(t, dt) };
 });
+// studio filmowe: całe wnętrze (rodzina Wnętrza) i jego modele osobno (rodzina Studio filmowe; js/models/studio/)
+add('interiors/film-studio', 'Film studio', 'interiors', 'land', 'labs/interiors.html', () => { const r = buildFilmStudio(); return { root: r.group, kit: r, dispose: () => r.dispose(), tick: (t, dt) => r.tick(t, dt) }; });
+STUDIO_MODELS.forEach((m) => add('studio/' + m.id, m.name, 'studio', 'land', 'labs/interiors.html', () => { const r = m.build(); return { root: r.group, kit: r, dispose: null, ...(r.tick ? { tick: (t, dt) => r.tick(t, dt) } : {}) }; }));
 // linia wiązki akceleratora (AccelKit) — sama, na posadzce; monitor kineskopowy (VideoKit) na blacie
 add('mech/accelerator-line', 'Accelerator beam line', 'mech', 'land', 'labs/atoms.html', () => { const b = buildAccelerator(); return { root: b.group, kit: b, dispose: null, tick: (t, dt) => b.update(t, dt) }; });
 // części pojazdów z laboratorium mechaniki (Przedmioty → Części pojazdów): ten sam przepis co w pojazdach RoadKit;

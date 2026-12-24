@@ -249,11 +249,12 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
 - [x] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`), zrobione 2026-11-30 (wszystkie laboratoria i narzędzia pisane po angielsku). Zostaje: dane modeli (opisy, dane techniczne, źródła) — po polsku w danych modelu; teksty widoczne dopiero w innych trybach i modelach — uzupełniać z `LabPL.missing()`.
 
 ## Modele — błędy znalezione przez doktora (po stronie gry, chyba że doktor nauczy się je naprawiać)
-- [ ] Dziury: talerz anteny (haven), kadłuby (skimmer, barka, amfibia), półkula (scout). (Kadłub swarmera to był fałszywy alarm — nierówna skala, doktor 1.5.1.)
-- [ ] Migotanie zlicowanych ścian z teksturą: hauler, crawler; z Tornado.io (laboratorium mechaniki): hamulec tarczowy `mech/brake-1` (`mech/brake` już bez migotania — wzorzec doktora), falownik 7,5 kW (`mech/vfd-1`).
-- [ ] Wiszące części: scribe (korona), constructor, scout, skimmer, amfibia.
+Stan po pełnym przeglądzie 2026-12-24 (doktor 1.21.0, 650 modeli); dziury i migotanie porównane z obrazem.
+
+- [ ] Dziury: talerz anteny (haven) i półkula (scout) niewidoczne od środka; wieżowce Chłodna 51, Chmielna 69, Rondo ONZ 1, Złota 44 — wąskie szczeliny w elewacji i attyce.
+- [ ] Migotanie zlicowanych ścian: hauler (ten sam materiał, prawie niewidoczne), `mech/brake-1`, prasa złomu (pasy i tłoczyska na płycie), wieżowce (Chłodna 51, Chmielna 69, Emilii Plater 49, Jerozolimskie 54, Złota 44), kilka styków linii akceleratora.
+- [ ] Wiszące części: scribe (korona), constructor (lampa), scout (antena), skimmer (kabina), amfibia (głowica).
 - [ ] Orzeł: działko 40 mm zasłonięte w części łuku.
-- [ ] Rośliny (PlantKit): otwarte końce pni i gałęzi — doktor widzi tył kory przez otwór (`seethrough`; pień w ziemi, końce gałęzi w liściach). Stan wzorca 2026-12-04: 20 z 29 gatunków (drzewa, palmy, akacja, baobab, puchowiec, paproć drzewiasta, bananowiec, jałowiec, głóg, tarnina, kreozot, kolcowój, brzoza karłowata, saguaro, opuntia; bez tego — krzewinki, paproć, kosodrzewina, leszczyna, łoboda, spinifeks, ostnica, trzcina).
 
 ## Grafika (do oceny)
 - [ ] Mgławica w tle laboratorium ciał niebieskich ciemniejsza po przejściu na grafikę Battle.

@@ -100,8 +100,9 @@ function visibleInTree(o) { for (; o; o = o.parent) if (!o.visible) return false
 // a mesh with several materials is examined only when all of them are solid: one transparent group drops the whole mesh
 // (its solid triangles too) — no model has such a mesh yet (docs/tools/doctor.md)
 function isSolid(o) {
+  if (!(o.layers.mask & 1)) return false;   // not on the layer cameras draw (collision solids, js/core/layers.js)
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !visibleInTree(o) || o.userData.doctorSkip) return false;   // doctorSkip: kształt z shadera (np. włosy) — geometria nic nie mówi
-  return matsOf(o).every((m) => m && m.visible !== false && SOLID_MATS.some((k) => m[k]) && !(m.transparent && m.opacity < 0.95)
+  return matsOf(o).every((m) => m && m.visible !== false && !m.wireframe && SOLID_MATS.some((k) => m[k]) && !(m.transparent && m.opacity < 0.95)
     && m.blending !== THREE.AdditiveBlending);
 }
 export function partName(o, i = 0) {
@@ -130,6 +131,29 @@ function allowed(o, check) {
 }
 function closedShape(g) {
   if (g.userData && g.userData.closed) return true;
+  if (typeKnownClosed(g)) return true;
+  let r = SEALED.get(g); if (r === undefined) SEALED.set(g, r = sealed(g)); return r;
+}
+// a closed, consistently wound shape found from the triangles alone (lathes closed on themselves, merged or hand-made
+// geometry): with vertices at the same place joined, every edge is used as often one way as the other. Its signed volume
+// then says for sure whether it is inside-out, so it does not need the ray test for open surfaces
+const SEALED = new WeakMap();
+function sealed(g) {
+  const pos = g.attributes.position, idx = g.index ? g.index.array : null, count = idx ? idx.length : pos ? pos.count : 0;
+  if (count < 12 || count > 900000) return false;
+  if (g.drawRange && (g.drawRange.start > 0 || g.drawRange.count < count)) return false;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const q = g.boundingBox.getSize(new THREE.Vector3()).length() * 1e-5; if (!(q > 0)) return false;
+  const ids = new Map(), at = new Int32Array(pos.count), b = g.boundingBox.min;
+  for (let i = 0; i < pos.count; i++) { const k = Math.round((pos.getX(i) - b.x) / q) + ',' + Math.round((pos.getY(i) - b.y) / q) + ',' + Math.round((pos.getZ(i) - b.z) / q); let j = ids.get(k); if (j === undefined) ids.set(k, j = ids.size); at[i] = j; }
+  const N = ids.size, edges = new Map();
+  for (let k = 0; k + 2 < count; k += 3) {
+    const t = [0, 1, 2].map((c) => at[idx ? idx[k + c] : k + c]); if (t[0] === t[1] || t[1] === t[2] || t[2] === t[0]) continue;
+    for (let c = 0; c < 3; c++) { const a = t[c], d = t[(c + 1) % 3], key = Math.min(a, d) * N + Math.max(a, d); const n = (edges.get(key) || 0) + (a < d ? 1 : -1); if (n) edges.set(key, n); else edges.delete(key); }
+  }
+  return edges.size === 0;
+}
+function typeKnownClosed(g) {
   if (!CLOSED.has(g.type)) return g.type === 'CylinderGeometry' && g.parameters && !g.parameters.openEnded && (g.parameters.thetaLength == null || g.parameters.thetaLength >= Math.PI * 2 - 1e-6);
   const p = g.parameters || {};
   if (g.type === 'SphereGeometry') return (p.phiLength == null || p.phiLength >= Math.PI * 2 - 1e-6) && (p.thetaLength == null || p.thetaLength >= Math.PI - 1e-6);
@@ -400,7 +424,7 @@ export function examine(root, opts = {}) {
   // facing: for open one-sided surfaces, cast a ray from each sampled face along its normal and one against it;
   // a face whose front is boxed in by the model while its back looks out to open space points inward
   t = performance.now();
-  if (run.has('facing')) {
+  if (run.has('facing') && !opts.interior) {   // a room's shell faces inward by design; seethrough looks at it from inside
     const solidAll = meshes.filter((m) => !m.nan);
     const cand = solidAll.filter((m) => !closedShape(m.g) && m.tris >= 20 && matsOf(m.o).every((x) => x.side === THREE.FrontSide));
     if (cand.length) {
@@ -458,7 +482,33 @@ export function examine(root, opts = {}) {
     };
     // an orthographic grid of rays per view direction, over the model's bounding sphere
     const G = opts.seeGrid || 96, R = L / 2, uu = new THREE.Vector3(), vv = new THREE.Vector3();
-    for (const d0 of dirs) {
+    const see = (minRay = 0) => {
+      const h = firstHit();
+      if (!h || !h.face || h.distance < minRay) return null;
+      const mats = matsOf(h.object), mat = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex || 0] : h.object.material;
+      if (!mats.length || sides.get(mat) !== THREE.FrontSide) return null;
+      // the normal matrix (inverse transpose), not the matrix itself: under a non-uniform scale the matrix tilts a
+      // normal off its face; for a mirrored piece this is already the drawn side (the face normal goes through the mirror too)
+      let nm = normalMats.get(h.object); if (!nm) normalMats.set(h.object, nm = new THREE.Matrix3().getNormalMatrix(h.object.matrixWorld));
+      nw.copy(h.face.normal).applyMatrix3(nm).normalize();
+      return { o: h.object, back: nw.dot(dir) > 0.05 };
+    };
+    const count = (s) => { const map = s.back ? back : front; map.set(s.o, (map.get(s.o) || 0) + 1); };
+    // a room (opts.interior): it is looked at from inside, its walls have one side — the rays go out in all directions
+    // from a grid of points in it. A point that is not in the room — inside a piece or behind a wall, where back sides are all around — is skipped
+    if (opts.interior) {
+      const S = all.getSize(new THREE.Vector3()), lo = all.min, NR = opts.seeRays || 1500, NX = 6, NY = 3;
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) for (let k = 0; k < NX; k++) {
+        from.set(lo.x + S.x * (i + 0.5) / NX, lo.y + S.y * (j + 0.5) / NY, lo.z + S.z * (k + 0.5) / NX).applyMatrix4(root.matrixWorld);
+        const seen = []; let bad = 0;   // bad: back sides seen
+        for (let q = 0; q < NR; q++) {   // even directions over the sphere (golden spiral)
+          const y = 1 - (q + 0.5) / NR * 2, r = Math.sqrt(1 - y * y), a = q * Math.PI * (3 - Math.sqrt(5)); dir.set(Math.cos(a) * r, y, Math.sin(a) * r); ray.set(from, dir); ray.far = L * 3;
+          const s = see(1e-4); if (!s) continue; seen.push(s); if (s.back) bad++;
+        }
+        if (bad > seen.length * 0.25) continue;
+        for (const s of seen) count(s);
+      }
+    } else for (const d0 of dirs) {
       uu.set(0, 1, 0); if (Math.abs(d0.y) > 0.9) uu.set(1, 0, 0);
       uu.sub(vv.copy(d0).multiplyScalar(uu.dot(d0))).normalize(); vv.crossVectors(d0, uu);
       dir.copy(d0).negate();
@@ -469,22 +519,13 @@ export function examine(root, opts = {}) {
         if (from.y < opts.ground) continue;
         if (dir.y < -1e-6) ray.far = Math.min(ray.far, (from.y - opts.ground) / -dir.y);
       }
-      const h = firstHit();
-      if (!h || !h.face) continue;
-      const mats = matsOf(h.object), mat = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex || 0] : h.object.material;
-      if (!mats.length || sides.get(mat) !== THREE.FrontSide) continue;
-      // the normal matrix (inverse transpose), not the matrix itself: under a non-uniform scale the matrix tilts a
-      // normal off its face; for a mirrored piece this is already the drawn side (the face normal goes through the mirror too)
-      let nm = normalMats.get(h.object); if (!nm) normalMats.set(h.object, nm = new THREE.Matrix3().getNormalMatrix(h.object.matrixWorld));
-      nw.copy(h.face.normal).applyMatrix3(nm).normalize();
-      const map = nw.dot(dir) > 0.05 ? back : front;
-      map.set(h.object, (map.get(h.object) || 0) + 1);
+      const s = see(); if (s) count(s);
       }
     }
     sides.forEach((side, x) => { x.side = side; });
     back.forEach((n, o) => {
       const f = front.get(o) || 0, m = meshes.find((q) => q.o === o);
-      if (m && n >= 5) add('seethrough', [m], `${n} of ${n + f} outside views of this piece look at its back side: a hole or a missing cap`);
+      if (m && n >= 5) add('seethrough', [m], `${n} of ${n + f} ${opts.interior ? 'inside' : 'outside'} views of this piece look at its back side: a hole or a missing cap`);
     });
   }
   lap('seethrough', t);
@@ -566,6 +607,24 @@ export function examine(root, opts = {}) {
       }
       return false;
     };
+    // can the spot be looked at? Rays leave it over the half-space its faces look into; it counts as visible when one of
+    // them gets clear of the model by 15 % of its size (0.5 m in a room). Faces pressed against another piece, or the
+    // underside of something lying low over the ground, are seen by nobody. Both sides of every face stop a ray
+    let zTrees = null; const zRay = new THREE.Raycaster(), zo = new THREE.Vector3(), zd = new THREE.Vector3(), ze = new THREE.Vector3(), zq = new THREE.Vector3(), zn = new THREE.Vector3(), free = opts.interior ? 0.5 : 0.15 * L;
+    const ZDIRS = Array.from({ length: 26 }, (_, i) => { const y = 0.06 + 0.94 * (i + 0.5) / 26, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5)); return [Math.cos(a) * r, y, Math.sin(a) * r]; });
+    const seen = (pt, nr, u, v) => {
+      if (!zTrees) { const list = meshes.map((m) => m.o); root.traverse((o) => { if (o.isInstancedMesh && visibleInTree(o) && o.count && o.count < 5000 && !o.userData.doctorSkip && (o.layers.mask & 1) && matsOf(o).every((x) => x && !(x.transparent && x.opacity < 0.95))) list.push(o); }); zTrees = list.map(triTree); }
+      zn.copy(pt).addScaledVector(nr, 1e-5 * L); zo.copy(zn).applyMatrix4(root.matrixWorld);
+      for (const [a, b, c] of ZDIRS) {
+        zq.copy(zn).addScaledVector(u, a).addScaledVector(nr, b).addScaledVector(v, c).applyMatrix4(root.matrixWorld); zd.subVectors(zq, zo).normalize();
+        zRay.set(zo, zd); let clear = true;
+        if (opts.ground != null && zd.y < -1e-6 && (zo.y - opts.ground) / -zd.y < free) continue;
+        for (const tr of zTrees) { if (!tr.box.containsPoint(zo)) { const h = zRay.ray.intersectBox(tr.box, ze); if (!h || ze.distanceTo(zo) > free) continue; } if (tr.hit(zRay.ray, free)) { clear = false; break; } }
+        if (clear) return true;
+      }
+      return false;
+    };
+    const known = new Map();   // pair → true once one of its spots was seen, or how many spots in vain
     const flat = (m, k, out) => { triVerts(m, k, v0, v1, v2); [v0, v1, v2].forEach((p, i) => { out[i * 2] = p.dot(ax); out[i * 2 + 1] = p.dot(ay); }); };
     buckets.forEach((b) => {
       if (b.length < 2) return;
@@ -588,6 +647,8 @@ export function examine(root, opts = {}) {
             const d = v0.dot(nn);
             zp.copy(nn).multiplyScalar(d).addScaledVector(ax, c[0]).addScaledVector(ay, c[1]);
             if (buried(zp, meshes[p.mi], meshes[qq.mi])) continue;
+            const st = known.get(key) || 0;
+            if (st !== true) { if (st >= 120) continue; if (seen(zp, nn, ax, ay)) known.set(key, true); else { known.set(key, st + 1); continue; } }
           }
           pairs.set(key, (pairs.get(key) || 0) + 1); if (!planes.has(key)) planes.set(key, [p.nx, p.ny, p.nz, meshes[p.mi].W, p, meshes[p.mi]]);
         }
@@ -648,6 +709,8 @@ export function examine(root, opts = {}) {
     sorted.filter((g) => g !== main).forEach((g) => {
       let gap = Infinity;
       const gb = new THREE.Box3(); g.forEach((m) => gb.union(m.box));
+      // standing on the ground by itself (a control cabinet beside its machine): held, not floating
+      if (opts.ground != null && gb.min.y <= opts.ground + Math.max(0.002, tol * 0.25)) return;
       main.forEach((m) => { gap = Math.min(gap, gb.distanceToPoint(m.box.clampPoint(gb.getCenter(v0), v1))); });
       add('floating', g, 'touches nothing of the main body (gap ≈ ' + (gap < 1 ? (gap * 100).toFixed(0) + ' cm' : gap.toFixed(2) + ' m') + ', ' + (gap / L * 100).toFixed(2) + ' % of the model)');
     });

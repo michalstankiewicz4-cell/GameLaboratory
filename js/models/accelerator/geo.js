@@ -2,12 +2,17 @@
 // w jedną (śruby kołnierza, żeberka, uchwyty — jedna siatka zamiast dziesiątek), zaokrąglony prostokąt, rura wzdłuż
 // ścieżki. Model nie wie, w jakim jest środowisku; jednostki: metry.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { evenLathe } from '../../render/materials/metric-uv.js';
 
 export const TAU = Math.PI * 2;
 export const mesh = (g, m, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; return o; };
 // obrys [[r, x], …] obrócony wokół osi x (oś wiązki)
+// obrys zamknięty (koniec = początek albo oba końce na osi) może być podany w dowolnym kierunku: gdy objętość wychodzi
+// ujemna, jest odwracany, żeby ściany patrzyły na zewnątrz
 export function latheX(pts, seg = 48) {
-  const g = new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(Math.max(r, 1e-5), x)), seg);
+  const a = pts[0], b = pts[pts.length - 1], closed = (a[0] === b[0] && a[1] === b[1]) || (a[0] < 1e-6 && b[0] < 1e-6);
+  if (closed) { let V = 0; for (let i = 1; i < pts.length; i++) { const [r0, x0] = pts[i - 1], [r1, x1] = pts[i]; V += (r0 * r0 + r0 * r1 + r1 * r1) * (x1 - x0); } if (V < 0) pts = [...pts].reverse(); }
+  const g = evenLathe(new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(Math.max(r, 1e-5), x)), seg));
   return g.rotateZ(-Math.PI / 2);   // oś y tokarki → oś x
 }
 export const cylX = (r, len, seg = 32, r2 = r) => new THREE.CylinderGeometry(r2, r, len, seg).rotateZ(-Math.PI / 2);   // wzdłuż +x (r na −x)

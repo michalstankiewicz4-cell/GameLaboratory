@@ -11,6 +11,7 @@ export const models = MODELS.map((m, i) => ({
   id: 'junkyard/' + m.id, label: m.name, sub: `land · JunkKit · ${m.group}`, family: 'junkyard',
   build: () => { if (mods[i].loadError) throw new Error(`could not load: ${mods[i].loadError.message}`); const root = mods[i].build(0); root.updateMatrixWorld(true); 
     const opts = { ...(mods[i].info?.doctor || {}) };
+    if (m.group !== 'items' && opts.ground === undefined) opts.ground = 0;   // maszyny, otoczenie i pojazd stoją na gruncie
     if (mods[i].colliders) opts.colliders = colliderBoxes(mods[i].colliders());
     return { root, measured: countDraw(root), opts };
   },

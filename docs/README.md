@@ -73,7 +73,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Budowle | `labs/structures.html` | [labs/structures.md](labs/structures.md), [labs/structures/coastal.md](labs/structures/coastal.md), [labs/structures/super300.md](labs/structures/super300.md) |
 | | Miasto (CityKit: budynki, wypalone fasady z paralaksą) | `labs/city.html`, `js/models/city/`, `js/models/houses/` | [labs/city.md](labs/city.md), [models/city.md](models/city.md), [models/houses.md](models/houses.md) |
 | | Ulice (StreetKit: przekroje, skrzyżowania, sygnalizatory, latarnie, znaki, wiadukty, tunele, kładki, parkingi) | `labs/streets.html`, `js/models/streets/` | [labs/streets.md](labs/streets.md), [models/streets.md](models/streets.md) |
-| | Wnętrza (pokój z kafelkami: glazura, panele świetlne, woda z odbiciem; podziemne laboratorium akceleratora: sala z monitorami CRT, tunel z linią wiązki, korytarz w skale) | `labs/interiors.html`, `js/models/interiors/` | [labs/interiors.md](labs/interiors.md) |
+| | Wnętrza (pokój z kafelkami: glazura, panele świetlne, woda z odbiciem; podziemne laboratorium akceleratora: sala z monitorami CRT, tunel z linią wiązki, korytarz w skale; studio filmowe z czterema kamerami i jego modele osobno) | `labs/interiors.html`, `js/models/interiors/`, `js/models/studio/` | [labs/interiors.md](labs/interiors.md) |
 | | Rośliny | `labs/plants.html` | [labs/plants.md](labs/plants.md) |
 | | Biologia (GrowKit: drzewo rośnie rok po roku, przycinanie) | `labs/biology.html`, `js/models/plants/growkit/` | [labs/biology.md](labs/biology.md) |
 | | Genetyka (rośliny z jednego DNA: geny, mutacja, DNA gatunku) | `labs/genetics.html`, `js/models/plants/growkit/dna.js` | [labs/genetics.md](labs/genetics.md) |

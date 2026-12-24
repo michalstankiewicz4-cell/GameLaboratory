@@ -1,5 +1,6 @@
   // ===================== Tekstury proceduralne =====================
 import { valueNoise } from '../../core/noise.js';   // szum wartości (js/core/noise.js)
+import { splitByAxis } from '../../render/materials/metric-uv.js';
 const THREE = window.THREE;
   // Technika z ShipKit (laboratorium Space): jeden układ rysowany naraz na kilku płótnach —
   // kolor, szorstkość i wypukłość — więc ciemna spoina jest też wgłębiona i bardziej matowa.
@@ -228,12 +229,12 @@ const THREE = window.THREE;
   // góra — u, v w poziomie co `tile` (dzięki temu pasy i brud „od dołu” pasują do wysokości bryły)
   function fitUV(geo, tile = 2) {
     geo.computeBoundingBox(); const bb = geo.boundingBox, H = (bb.max.y - bb.min.y) || 1;
-    const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
-    if (!uv || !n) return geo;
+    if (!geo.attributes.uv || !geo.attributes.normal) return geo;
+    const axes = splitByAxis(geo), p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
-      if (ay > ax && ay > az) uv.setXY(i, x / tile, z / tile);
-      else if (az >= ax) uv.setXY(i, (n.getZ(i) > 0 ? x : -x) / tile, (y - bb.min.y) / H);
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = axes[i];
+      if (a === 1) uv.setXY(i, x / tile, z / tile);
+      else if (a === 2) uv.setXY(i, (n.getZ(i) > 0 ? x : -x) / tile, (y - bb.min.y) / H);
       else uv.setXY(i, (n.getX(i) > 0 ? -z : z) / tile, (y - bb.min.y) / H);
     }
     uv.needsUpdate = true; return geo;
