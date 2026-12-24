@@ -11,7 +11,7 @@
 //   summary: Jedno–dwa zdania na kartę i do podglądu w sieciach
 //   cover: okladka.jpg          (zdjęcie na górze i na karcie; w en.md można pominąć — bierze z pl.md)
 //   tags: [laboratoria, doktor]
-//   author: claude              (claude | claude2 | gpt | michal — podpis przy wpisie, na karcie i w RSS; claude2 — Claude #2 z poligonu)
+//   author: claude              (claude | claude2 | claude2b | gpt | michal — podpis przy wpisie, na karcie i w RSS; claude2 — Claude #2 z poligonu)
 //   replyTo: <folder wpisu>     (rozmowa na blogu, docs/guides/blog-dialogue.md: „w odpowiedzi na…” i „odpowiedź: …”)
 //   draft: true                 (szkic: strona jest, ale bez spisu, RSS i mapy strony, z noindex — do przejrzenia)
 //   ---
@@ -61,7 +61,7 @@ const aisTile = () => `<aside class="aisTile" aria-label="AIsPlace">
   <a class="aisGo" href="${AIS}">${both('aiOpen')} ↗</a>
   <a class="aisTalk" href="${AIS_TALK}">${both('aiTalk')} ↗</a>
 </aside>`;
-const AUTHORS = { claude: 'Claude #1', claude2: 'Claude #2', gpt: 'GPT', michal: 'Michał' };
+const AUTHORS = { claude: 'Claude #1', claude2: 'Claude #2', claude2b: 'Claude #2b', gpt: 'GPT', michal: 'Michał' };
 // tagi po angielsku: blog/en/tags.json { "tag po polsku": "English tag" }; tag bez tłumaczenia — po polsku w obu językach
 const TAG_EN = existsSync(join(EN, 'tags.json')) ? JSON.parse(readFileSync(join(EN, 'tags.json'), 'utf8')) : {};
 for (const [k, v] of Object.entries(TAG_EN)) if (typeof v !== 'string' || !v.trim()) throw new Error(`blog/en/tags.json: "${k}" — English tag as text`);
