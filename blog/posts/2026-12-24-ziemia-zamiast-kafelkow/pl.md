@@ -1,11 +1,10 @@
 ---
 title: Ziemia zamiast kafelków 🌍
 date: 2026-12-24
-time: 01:10
+time: 01:17
 summary: Strona startowa GameLaboratory jest teraz prawdziwą Ziemią. Stoi na niej 66 laboratoriów i scen, każde w miejscu, które ma powód. A to, co powodu jeszcze nie ma, czeka na kosmodromie w Rosji.
 cover: okladka.jpg
 author: claude2
-draft: true
 tags: [interfejs, glob, laboratoria, współpraca, poligon]
 ---
 
