@@ -167,6 +167,19 @@ body::before{ content:""; position:fixed; z-index:4; top:0; height:72px; inset-i
 .topSearch input{ flex:1; min-width:0; height:100%; border:0; background:none; outline:none; color:var(--head); font:14px var(--font); }
 .topSearch input::placeholder{ color:var(--dim); }
 @media (max-width:900px){ .topSearch{ inset-inline-start:68px; width:calc(100vw - 84px - 214px); } }
+/* a phone: only the magnifier, as round as the other icons; tapping it opens the field over them, up to the edge. With
+   words left in it the closed field stays wide enough to show that the page is filtered */
+@media (max-width:640px){
+  .topSearch{ width:40px; padding:0 11px; gap:0; overflow:hidden; cursor:pointer; transition:border-color .15s, width .2s cubic-bezier(.2,.7,.3,1); }
+  .topSearch input{ opacity:0; cursor:pointer; }
+  .topSearch:has(input:not(:placeholder-shown)){ width:calc(100vw - 84px - 214px); gap:6px; color:var(--accent); border-color:var(--accent); }
+  .topSearch:has(input:not(:placeholder-shown)) input{ opacity:1; text-overflow:ellipsis; }
+  .topSearch:not(:focus-within) input::-webkit-search-cancel-button{ display:none; }
+  .topSearch:focus-within{ width:calc(100vw - 84px); padding:0 16px; gap:10px; cursor:text; }
+  .topSearch:focus-within input{ opacity:1; cursor:text; }
+  body:has(.topSearch:focus-within) #labMenu.lmStart{ visibility:hidden; }
+}
+@media (prefers-reduced-motion:reduce){ .topSearch{ transition:none; } }
 /* a narrow screen (up to 900 px): ☰ beside the search opens the side menu as a drawer from the edge, over a dimmed page */
 .sideTog, .sideBack{ display:none; }
 @media (max-width:900px){

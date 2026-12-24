@@ -17,7 +17,9 @@ import { buildSight } from './sight.js';
 const { LANG, t, CATALOG } = window.LabMenu, PL = LANG === 'pl';
 const NEAR = 4e4;   // niżej kamera ląduje przy miejscu
 const LAND_AT = 6e5, PUSHES = 3, YAW = 0.65;   // YAW — z której strony kamera podchodzi do miejsca
-const MARGIN = 38, SIDE_W = 260;   // MARGIN — ok. 1 cm od góry i dołu okna (właściciel, 2026-12-23); SIDE_W — boczna kolumna
+// MARGIN — ok. 1 cm od dołu okna i od paska wyszukiwania u góry (właściciel, 2026-12-23 i 24); TOP — dolna krawędź paska
+// (.topSearch w ui/pages/start.css); SIDE_W — boczna kolumna
+const MARGIN = 38, TOP = 56, SIDE_W = 260;
 const HOME = { lat: 40, lon: 14, d: 1.7e7, yaw: 0, pitch: 1.5707 };
 let FAR = HOME.d;   // orbita: cała Ziemia w oknie, liczone z jego wielkości (fit)
 
@@ -51,12 +53,12 @@ const fill = new THREE.HemisphereLight(0xa9c4ee, 0x5a5648, 0.35);
 scene.add(sun, sun.target, fill);
 
 let W = 1, H = 1;
-const cam = createCamera(camera, { size: () => [W, H], uniforms: U, home: HOME }), { V, goal } = cam;
+const cam = createCamera(camera, { size: () => [W, H], uniforms: U, home: HOME, drop: TOP / 2 }), { V, goal } = cam;
 function fit() {
   W = Math.max(1, host.clientWidth); H = Math.max(1, host.clientHeight);
   renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); cam.touch();
   // na wysokość okna z marginesem; w wąskim oknie ogranicza szerokość (na telefonie brzegi globu wychodzą za ekran)
-  const was = FAR, r = Math.max(60, Math.min(H / 2 - MARGIN, W > 900 ? (W - SIDE_W) / 2 - 10 : W * 0.6));
+  const was = FAR, r = Math.max(60, Math.min((H - TOP) / 2 - MARGIN, W > 900 ? (W - SIDE_W) / 2 - 10 : W * 0.6));
   FAR = cam.distanceFor(r); HOME.d = FAR;
   if (Math.abs(goal.d / was - 1) < 1e-3) { goal.d = FAR; if (!cam.flying()) V.d = FAR; }
 }
@@ -170,7 +172,7 @@ document.querySelector('.side .brand').addEventListener('click', (e) => { if (!s
 let last = performance.now(), idle = 0, stopped = false;
 function draw() {
   light(); renderer.render(scene, camera);
-  marks.draw(V.d > 6000 ? side.list() : [], at, camera, U.uE.value.elements, [W, H]);
+  marks.draw(V.d > 6000 ? side.list() : [], at, camera, U.uE.value.elements, [W, H], W > 900 ? SIDE_W : 0);
 }
 function loop(now) {
   requestAnimationFrame(loop);

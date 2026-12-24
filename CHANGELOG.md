@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.198.3 — 2026-12-24 (strona startowa: trzy poprawki globu)
+
+- Na telefonie wyszukiwarka jest lupą, która po dotknięciu rozwija się nad ikonami (wcześniej zostawało na nią miejsce na dwie litery).
+  Gdy zostaje w niej fraza, zamknięte pole jest pomarańczowe: widać, że strona jest przefiltrowana.
+- Nazwy znaczników globu nie są ucinane przez prawą krawędź: stają po lewej stronie kropki albo się chowają, gdy nie mieszczą się wcale.
+- Glob ma margines od paska wyszukiwania, nie od góry okna, więc pasek go nie zasłania.
+
 ## Program 0.198.2 — 2026-12-24 (kora bez cięć)
 
 Właściciel: „obydwie wersje trochę się odcinają na połączeniach”, „nadal niektóre są przesunięte”.

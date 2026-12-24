@@ -51,7 +51,9 @@ pojawia się tam samo, więc nigdy nie znika z globu.
 
 ## Obsługa
 
-Z orbity Ziemia zajmuje okno prawie na całą wysokość, z marginesem ok. 1 cm (`MARGIN` w `globe.js`, liczone przy każdej zmianie okna).
+Z orbity Ziemia zajmuje okno prawie na całą wysokość, z marginesem ok. 1 cm od dołu okna i od paska wyszukiwania (`MARGIN`, `TOP` w `globe.js`,
+liczone przy każdej zmianie okna). Nazwa, która wyszłaby za prawą krawędź, staje po lewej stronie znacznika. Na telefonie wyszukiwarka to sama
+lupa: dotknięcie rozwija ją na szerokość paska.
 Przeciąganie obraca glob, a na miejscu pozwala się rozejrzeć. Kółko albo dwa palce przybliżają; blisko znacznika samo przybliżanie prowadzi na
 miejsce, a na miejscu jeszcze bliżej otwiera laboratorium. Enter — wejście, Esc — orbita. Wyszukiwarka obejmuje nazwy, opisy, frazy i miejsca.
 Bliskie sobie miejsca łączą się w znacznik z liczbą. Znaczniki są zwykłymi przyciskami, więc działają z klawiatury.

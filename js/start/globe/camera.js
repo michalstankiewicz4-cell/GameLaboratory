@@ -1,7 +1,7 @@
 // Glob — kamera (js/start/globe/camera.js): patrzy na miejsce (szerokość, długość) z odległości d, z obrotem yaw
 // i nachyleniem pitch; up — wysokość celu nad ziemią. Przelot idzie po kole wielkim, a odległość zmienia się w skali
 // logarytmicznej (z orbity do kilku metrów), z łukiem w górę na dłuższych trasach.
-//   createCamera(camera, { size, earth }) → { V — stan, goal — cel, flyTo(o, sekundy), step(dt) → czy coś się zmieniło,
+//   createCamera(camera, { size, uniforms, home, drop — o ile pikseli niżej stoi glob widziany z orbity }) → { V — stan, goal — cel, flyTo(o, sekundy), step(dt) → czy coś się zmieniło,
 //     flying(), stop(), pan(dx, dy), look(dx, dy) }
 import { RE, D2R, site, vec, latLon, angle, dot } from '../../envs/space/earth/site.js';
 
@@ -9,9 +9,9 @@ export const wrap = (a) => ((a + 540) % 360) - 180;
 const smooth = (x) => x * x * (3 - 2 * x), TAU = Math.PI * 2;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function createCamera(camera, { size, uniforms: U, home }) {
+export function createCamera(camera, { size, uniforms: U, home, drop = 0 }) {
   const V = { ...home, up: 0 }, goal = { ...home, up: 0 };
-  let fly = null, shift = 0, dirty = true;
+  let fly = null, shift = 0, lower = drop, dirty = true;
 
   /** odległość, z której cała Ziemia ma na ekranie promień px pikseli */
   const distanceFor = (px) => RE / Math.sin(Math.atan(px / (size()[1] / 2) * Math.tan(camera.fov * D2R / 2))) - RE;
@@ -57,8 +57,10 @@ export function createCamera(camera, { size, uniforms: U, home }) {
     camera.lookAt(0, V.up, 0);
     const aside = W > 900 ? (near ? -58 : 126) : 0, was = shift;
     shift += (aside - shift) * (fly ? Math.min(1, dt * 3) : 1);
-    if (shift !== was) dirty = true;
-    camera.setViewOffset(W, H, -shift, 0, W, H); camera.updateMatrixWorld();
+    const down = near ? 0 : drop, wasDown = lower;   // na orbicie pod paskiem wyszukiwania, przy miejscu na środku
+    lower += (down - lower) * (fly ? Math.min(1, dt * 3) : 1);
+    if (shift !== was || lower !== wasDown) dirty = true;
+    camera.setViewOffset(W, H, -shift, -lower, W, H); camera.updateMatrixWorld();
     // położenie kamery dla shadera Ziemi (kilometry, js/envs/space/earth/earth-sky.js)
     const x = F.ecef([1, 0, 0]), y = F.ecef([0, 1, 0]), z = F.ecef([0, 0, 1]);
     U.uE.value.set(x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]);

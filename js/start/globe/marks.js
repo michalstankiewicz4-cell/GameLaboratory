@@ -1,7 +1,8 @@
 // Glob — znaczniki miejsc (js/start/globe/marks.js): przyciski nad płótnem, więc działają też z klawiatury i z czytnikiem
-// ekranu. Bliskie sobie miejsca łączą się w jeden znacznik z liczbą; nazwy, które by się nakładały, chowają się. Dymek jak
+// ekranu. Bliskie sobie miejsca łączą się w jeden znacznik z liczbą; nazwa, która wyszłaby za prawą krawędź, staje po lewej
+// stronie znacznika, a nazwy, które by się nakładały albo nie mieszczą się wcale, chowają się. Dymek jak
 // przy kafelku (.tileTip, ui/pages/start.css).
-//   createMarks(host, { pick(miejsca), categoryName }) → { draw(lista, wybrane, kamera, uniformy, [W, H]), hideTip() }
+//   createMarks(host, { pick(miejsca), categoryName }) → { draw(lista, wybrane, kamera, uniformy, [W, H], lewa krawędź), hideTip() }
 import { RE } from '../../envs/space/earth/site.js';
 import { el } from './dom.js';
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -43,7 +44,7 @@ export function createMarks(host, { pick, categoryName }) {
     b.addEventListener('pointerleave', hideTip);
     host.append(b); pool.push(b);
   }
-  function draw(list, chosen, camera, E, [W, H]) {
+  function draw(list, chosen, camera, E, [W, H], left = 0) {
     const marks = groups(visible(list, camera, E, W, H), chosen), taken = [];
     while (pool.length < marks.length) button();
     pool.forEach((b, i) => {
@@ -54,11 +55,12 @@ export function createMarks(host, { pick, categoryName }) {
       if (b.lastChild.textContent !== name) { b.lastChild.textContent = name; b.setAttribute('aria-label', many ? b.places.map((r) => r.name).join(', ') : `${p.name}, ${p.place}`); }
       b.firstChild.textContent = many ? o.list.length : '';
       const w = name.length * 7 + 44;
-      const crowded = many || marks.some((q) => q !== o && q.x > o.x - 14 && q.x < o.x + w && Math.abs(q.y - o.y) < ROW - 2)
-        || taken.some(([x, y, l]) => Math.abs(y - o.y) < ROW && x < o.x + w && x + l > o.x);
-      if (!crowded) taken.push([o.x, o.y, w]);
-      b.classList.toggle('noName', crowded);
-      b.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px)`;
+      const flip = !many && o.x + w > W, x0 = flip ? o.x - w : o.x, x1 = x0 + w;   // pas zajęty przez nazwę
+      const crowded = many || x0 < left || marks.some((q) => q !== o && q.x > x0 - (flip ? 0 : 14) && q.x < x1 + (flip ? 14 : 0) && Math.abs(q.y - o.y) < ROW - 2)
+        || taken.some(([x, y, l]) => Math.abs(y - o.y) < ROW && x < x1 && x + l > x0);
+      if (!crowded) taken.push([x0, o.y, w]);
+      b.classList.toggle('noName', crowded); b.classList.toggle('flip', flip);
+      b.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px)${flip ? ' translateX(calc(24px - 100%))' : ''}`;   // 24 px — szerokość samej kropki
     });
   }
 

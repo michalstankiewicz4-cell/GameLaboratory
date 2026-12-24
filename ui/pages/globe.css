@@ -18,6 +18,7 @@ body[data-view="globe"] .onUi, body[data-view="ui"] .onGlobe { display: none; }
 .gMark.many i { inline-size: 24px; block-size: 24px; margin: 0; background: var(--card); color: var(--head); border-color: var(--accent); }
 .gMark:hover i, .gMark:focus-visible i, .gMark.on i { transform: scale(1.25); }
 .gMark span { padding: 4px 9px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); box-shadow: var(--shadowSoft); }
+.gMark.flip { flex-direction: row-reverse; }   /* the name to the left of the dot, at the right edge */
 .gMark.noName span { display: none; }
 .gMark:hover { z-index: 3; }
 .gMark:hover span { display: inline; }
