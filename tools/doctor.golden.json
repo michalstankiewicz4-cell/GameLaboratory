@@ -6160,7 +6160,7 @@
     14.58,
     8.85
    ],
-   "triangles": 139758
+   "triangles": 140376
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6180,7 +6180,7 @@
     14.83,
     9.34
    ],
-   "triangles": 676214
+   "triangles": 676930
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6253,7 +6253,7 @@
     5.78,
     5.12
    ],
-   "triangles": 397426
+   "triangles": 397546
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6262,7 +6262,8 @@
  },
  "plants/crape-1-2.6": {
   "counts": {
-   "uvsmear": 1
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -6275,7 +6276,8 @@
    "triangles": 8091
   },
   "where": {
-   "uvsmear": "b91b7182"
+   "uvsmear": "b91b7182",
+   "uvstretch": "b91b7182"
   }
  },
  "plants/crape-1-20.05": {
@@ -6291,7 +6293,7 @@
     8.38,
     8.19
    ],
-   "triangles": 500099
+   "triangles": 501137
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6311,7 +6313,7 @@
     8.77,
     8.89
    ],
-   "triangles": 1783218
+   "triangles": 1784418
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6331,7 +6333,7 @@
     2.64,
     1.77
    ],
-   "triangles": 13327
+   "triangles": 13347
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6351,7 +6353,7 @@
     3.38,
     2.75
    ],
-   "triangles": 108658
+   "triangles": 108700
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6371,7 +6373,7 @@
     5.55,
     4.77
    ],
-   "triangles": 376696
+   "triangles": 376794
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6380,7 +6382,8 @@
  },
  "plants/crape-2-2.6": {
   "counts": {
-   "uvsmear": 1
+   "uvsmear": 1,
+   "uvstretch": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -6393,7 +6396,8 @@
    "triangles": 7973
   },
   "where": {
-   "uvsmear": "b91b7182"
+   "uvsmear": "b91b7182",
+   "uvstretch": "b91b7182"
   }
  },
  "plants/crape-2-20.05": {
@@ -6409,7 +6413,7 @@
     8.12,
     8.01
    ],
-   "triangles": 561110
+   "triangles": 562240
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6429,7 +6433,7 @@
     8.54,
     8.77
    ],
-   "triangles": 1929513
+   "triangles": 1930901
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6449,7 +6453,7 @@
     2.64,
     1.56
    ],
-   "triangles": 15050
+   "triangles": 15060
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6527,7 +6531,7 @@
     4.86,
     3.25
    ],
-   "triangles": 148007
+   "triangles": 148105
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6547,7 +6551,7 @@
     1.99,
     2.11
    ],
-   "triangles": 119769
+   "triangles": 119821
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6556,8 +6560,7 @@
  },
  "plants/gmo-S___BDT__-0.58": {
   "counts": {
-   "uvsmear": 1,
-   "uvstretch": 1
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -6570,8 +6573,7 @@
    "triangles": 1533
   },
   "where": {
-   "uvsmear": "b91b7182",
-   "uvstretch": "b91b7182"
+   "uvsmear": "b91b7182"
   }
  },
  "plants/gmo-W_W_WWTRW-8.36": {
@@ -6587,7 +6589,7 @@
     8.64,
     4.36
    ],
-   "triangles": 414590
+   "triangles": 414710
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6812,7 +6814,7 @@
     4.41,
     2.9
    ],
-   "triangles": 41625
+   "triangles": 41713
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6832,7 +6834,7 @@
     7.48,
     5.34
    ],
-   "triangles": 251124
+   "triangles": 251602
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6852,7 +6854,7 @@
     11.11,
     9.92
    ],
-   "triangles": 415807
+   "triangles": 423257
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6872,7 +6874,7 @@
     11.37,
     10.5
    ],
-   "triangles": 2200278
+   "triangles": 2208798
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6928,7 +6930,7 @@
     4.63,
     3.79
    ],
-   "triangles": 49849
+   "triangles": 49953
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6948,7 +6950,7 @@
     7.79,
     7.12
    ],
-   "triangles": 287819
+   "triangles": 288325
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6968,7 +6970,7 @@
     11.25,
     12.35
    ],
-   "triangles": 531147
+   "triangles": 541031
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -6988,7 +6990,7 @@
     11.55,
     12.85
    ],
-   "triangles": 2813359
+   "triangles": 2824193
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7026,7 +7028,7 @@
     6,
     4.87
    ],
-   "triangles": 112126
+   "triangles": 112296
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7117,7 +7119,7 @@
     2.48,
     3.21
    ],
-   "triangles": 98462
+   "triangles": 98748
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7155,7 +7157,7 @@
     2.51,
     3.27
    ],
-   "triangles": 247113
+   "triangles": 247349
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7175,7 +7177,7 @@
     2.51,
     3.27
    ],
-   "triangles": 153406
+   "triangles": 153708
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7263,8 +7265,7 @@
  },
  "plants/sunflower-1-0.45": {
   "counts": {
-   "uvsmear": 1,
-   "uvstretch": 1
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -7277,14 +7278,12 @@
    "triangles": 877
   },
   "where": {
-   "uvsmear": "b91b7182",
-   "uvstretch": "b91b7182"
+   "uvsmear": "b91b7182"
   }
  },
  "plants/sunflower-1-0.58": {
   "counts": {
-   "uvsmear": 1,
-   "uvstretch": 1
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 4,
@@ -7297,14 +7296,12 @@
    "triangles": 4773
   },
   "where": {
-   "uvsmear": "b91b7182",
-   "uvstretch": "b91b7182"
+   "uvsmear": "b91b7182"
   }
  },
  "plants/sunflower-1-0.68": {
   "counts": {
-   "uvsmear": 1,
-   "uvstretch": 1
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -7317,8 +7314,7 @@
    "triangles": 4413
   },
   "where": {
-   "uvsmear": "b91b7182",
-   "uvstretch": "b91b7182"
+   "uvsmear": "b91b7182"
   }
  },
  "plants/thistle-1-0.7": {
@@ -7437,8 +7433,7 @@
  },
  "plants/tulip-1-1.32": {
   "counts": {
-   "uvsmear": 1,
-   "uvstretch": 1
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -7451,14 +7446,12 @@
    "triangles": 414
   },
   "where": {
-   "uvsmear": "b91b7182",
-   "uvstretch": "b91b7182"
+   "uvsmear": "b91b7182"
   }
  },
  "plants/tulip-1-2.4": {
   "counts": {
-   "uvsmear": 1,
-   "uvstretch": 1
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 3,
@@ -7471,14 +7464,12 @@
    "triangles": 286
   },
   "where": {
-   "uvsmear": "b91b7182",
-   "uvstretch": "b91b7182"
+   "uvsmear": "b91b7182"
   }
  },
  "plants/wheat-1-0.4": {
   "counts": {
-   "uvsmear": 1,
-   "uvstretch": 1
+   "uvsmear": 1
   },
   "fingerprint": {
    "drawCalls": 2,
@@ -7491,8 +7482,7 @@
    "triangles": 596
   },
   "where": {
-   "uvsmear": "b91b7182",
-   "uvstretch": "b91b7182"
+   "uvsmear": "b91b7182"
   }
  },
  "plants/wheat-1-0.46": {
@@ -7544,7 +7534,7 @@
     9.96,
     5.07
    ],
-   "triangles": 569380
+   "triangles": 569626
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7564,7 +7554,7 @@
     12.29,
     8.03
    ],
-   "triangles": 319572
+   "triangles": 320420
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7584,7 +7574,7 @@
     12.64,
     8.53
    ],
-   "triangles": 1591863
+   "triangles": 1592777
   },
   "where": {
    "uvsmear": "b91b7182",

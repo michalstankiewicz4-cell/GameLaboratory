@@ -134,6 +134,11 @@ macierzysta) wystawała brzegiem poza jej korę, więc od boku widać było wnę
 otwarte. Teraz gałąź boczna ma denko na początku, płaski koniec po cięciu ma denko, a wierzchołek pędu kończy się szpicem.
 Wszystkie 13 modeli są czyste, kora ma ok. 15 % trójkątów więcej (dąb 7, 40 lat: 598 tys. zamiast 520 tys.).
 
+Połączenia (2026-12-24): oś wyrastająca z końca innej osi (przedłużenie, widełki) przejmuje jej średnicę, ramę i v
+tekstury (`endF`, `endA`), więc kora biegnie bez cięcia; kora nasady gałęzi bocznej przechodzi z kory rodzica na odcinku
+2,5 promienia rodzica; gałęzie od 1 cm promienia mają kołnierz (`hasCollar`). Tekstura kory musi się składać bez szwu:
+okres szumu = liczba komórek na kafel (`tileNoise` w `bark.js`).
+
 ## Przycinanie (biologia 0.2.0)
 
 Zamówienie (właściciel, 2026-12-16): drzewo za każdym razem wychodzi to samo; symulacja wzrostu i odrastania po

@@ -11,12 +11,14 @@
 import { lcg } from '../../core/rng.js';
 
 const px = (W, H) => ({ data: new Uint8ClampedArray((W || 0) * (H ?? W) * 4) });   // jak ImageData: data Uint8ClampedArray
-// szum wartości powtarzalny na torusie o okresie P komórek (GrowKit)
+// szum wartości powtarzalny na torusie o okresie P komórek (GrowKit). Kafel kory składa się bez szwu tylko wtedy, gdy
+// okres szumu równa się liczbie komórek na kafel — szum rozciągnięty (np. u · 6, v · 3) podaje krótszy okres osi:
+// PX, PY ≤ P, liczby całkowite (właściciel, 2026-12-22: kora ucięta poziomą linią co powtórzenie tekstury)
 function tileNoise(P, seed) {
   const r = lcg(seed), g = new Float32Array(P * P); for (let i = 0; i < g.length; i++) g[i] = r();
-  return (x, y) => {
+  return (x, y, PX = P, PY = P) => {
     const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-    const a = (i, j) => g[(((j % P) + P) % P) * P + (((i % P) + P) % P)];
+    const a = (i, j) => g[(((j % PY) + PY) % PY) * P + (((i % PX) + PX) % PX)];
     return (a(xi, yi) * (1 - sx) + a(xi + 1, yi) * sx) * (1 - sy) + (a(xi, yi + 1) * (1 - sx) + a(xi + 1, yi + 1) * sx) * sy;
   };
 }
@@ -30,7 +32,7 @@ function oakBarkLayers() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / H;
     const warp = (n3(u * 8, v * 8) - 0.5) * 0.9 + (n1(u * 16, v * 16) - 0.5) * 0.25;
-    const xr = u * RIDGES + warp, col = Math.floor(xr), fr = xr - col;
+    const xr = u * RIDGES + warp, c0 = Math.floor(xr), fr = xr - c0, col = ((c0 % RIDGES) + RIDGES) % RIDGES;   // ta sama listwa po obu stronach kafla
     let tri = 1 - Math.abs(fr - 0.5) * 2;                                  // 0 w bruździe, 1 na grzbiecie
     tri = Math.min(1, Math.max(0, (tri - 0.18) / 0.5)); tri = tri * tri * (3 - 2 * tri);
     // poprzeczne pęknięcia listew (płyty) — inne w każdej listwie
@@ -52,7 +54,7 @@ function oakBarkLayers() {
   const m1 = tileNoise(32, 21), m2 = tileNoise(8, 22), m3 = tileNoise(64, 23);
   for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
     const u = x / w, v = y / w;
-    const streak = m1(u * 32, v * 4) - 0.5, len = m3(u * 64, v * 16);
+    const streak = m1(u * 32, v * 4, 32, 4) - 0.5, len = m3(u * 64, v * 16, 64, 16);
     const lent = len > 0.8 ? (len - 0.8) * 5 : 0;
     const hh = streak * 0.15 + lent * 0.6 + (m2(u * 8, v * 8) - 0.5) * 0.1;
     hy[y * w + x] = hh;
@@ -71,10 +73,10 @@ function crapeBarkLayers() {
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / W;
     // płaty wydłużone wzdłuż pnia: szum rozciągnięty w pionie, progi dzielą korę na plamy
-    const a = n1(u * 6, v * 3 + (n4(u * 4, v * 4) - 0.5) * 0.8), b = n2(u * 12, v * 6);
+    const a = n1(u * 6, v * 3 + (n4(u * 4, v * 4) - 0.5) * 0.8, 6, 3), b = n2(u * 12, v * 6, 12, 6);
     const layer = Math.min(4, Math.floor((a * 0.75 + b * 0.25) * 6.2 - 0.6));
     const k = Math.max(0, layer), col = COLS[k], edge = Math.abs(((a * 0.75 + b * 0.25) * 6.2 - 0.6) - Math.round((a * 0.75 + b * 0.25) * 6.2 - 0.6));
-    const fine = (n3(u * 48, v * 24) - 0.5);
+    const fine = (n3(u * 48, v * 24, 48, 24) - 0.5);
     h[y * W + x] = k * 0.06 + fine * 0.05 - Math.exp(-edge * 40) * 0.04;
     const shade = 1 + fine * 0.12 - Math.exp(-edge * 30) * 0.18;
     const o = (y * W + x) * 4; d.data[o] = col[0] * shade; d.data[o + 1] = col[1] * shade; d.data[o + 2] = col[2] * shade; d.data[o + 3] = 255;
@@ -82,7 +84,7 @@ function crapeBarkLayers() {
   const old = layer(d, W, W, h, 3);
   const w = 256, hy = new Float32Array(w * w), d2 = px(w, w), m1 = tileNoise(16, 41), m2 = tileNoise(64, 42);
   for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-    const u = x / w, v = y / w, st = m1(u * 16, v * 4) - 0.5, fine = m2(u * 64, v * 64) - 0.5;
+    const u = x / w, v = y / w, st = m1(u * 16, v * 4, 16, 4) - 0.5, fine = m2(u * 64, v * 64) - 0.5;
     hy[y * w + x] = st * 0.1 + fine * 0.05;
     const o = (y * w + x) * 4; d2.data[o] = 136 + st * 30 + fine * 14; d2.data[o + 1] = 84 + st * 18; d2.data[o + 2] = 62 + st * 12; d2.data[o + 3] = 255;
   }
@@ -98,7 +100,7 @@ function birchBarkLayers() {
     // przetchlinki: krótkie poziome kreski (wzdłuż obwodu = u), gęste rzędy
     const row = (v * 26 + (n1(u * 8, v * 8) - 0.5) * 0.6) % 1, lenX = nl(u * 16, Math.floor(v * 26) * 3.7);
     const lent = Math.exp(-Math.pow((row - 0.5) / 0.05, 2)) * (lenX > 0.62 ? 1 : 0);
-    const peel = n2(u * 32, v * 8), patch = n1(u * 8, v * 2), crack = Math.max(0, n3(u * 64, v * 16) - 0.8) * 4;
+    const peel = n2(u * 32, v * 8, 32, 8), patch = n1(u * 8, v * 2, 8, 2), crack = Math.max(0, n3(u * 64, v * 16, 64, 16) - 0.8) * 4;
     let R = 232, G = 230, B = 222;
     R -= (1 - peel) * 18; G -= (1 - peel) * 16; B -= (1 - peel) * 10;
     if (patch < 0.3) { R -= 30; G -= 28; B -= 22; }                     // starsza, szarawa kora
@@ -110,7 +112,7 @@ function birchBarkLayers() {
   const old = layer(d, W, W, h, 4);
   const w = 256, hy = new Float32Array(w * w), d2 = px(w, w), m1 = tileNoise(16, 61), m2 = tileNoise(64, 62);
   for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-    const u = x / w, v = y / w, wart = m2(u * 64, v * 64) > 0.78 ? 1 : 0, st = m1(u * 16, v * 4) - 0.5;
+    const u = x / w, v = y / w, wart = m2(u * 64, v * 64) > 0.78 ? 1 : 0, st = m1(u * 16, v * 4, 16, 4) - 0.5;
     hy[y * w + x] = wart * 0.4 + st * 0.05;
     const o = (y * w + x) * 4; d2.data[o] = 118 + st * 20 + wart * 60; d2.data[o + 1] = 70 + st * 12 + wart * 50; d2.data[o + 2] = 52 + st * 8 + wart * 40; d2.data[o + 3] = 255;
   }
@@ -118,8 +120,8 @@ function birchBarkLayers() {
   // gruba kora u nasady: czarne, głęboko spękane płyty, między nimi pasma białej
   const W3 = 512, h3 = new Float32Array(W3 * W3), d3 = px(W3, W3), q1 = tileNoise(6, 71), q2 = tileNoise(24, 72);
   for (let y = 0; y < W3; y++) for (let x = 0; x < W3; x++) {
-    const u = x / W3, v = y / W3, xr = u * 6 + (q1(u * 6, v * 3) - 0.5) * 1.2, fr = xr - Math.floor(xr), ridge = 1 - Math.abs(fr - 0.5) * 2;
-    const white = q2(u * 24, v * 6) > 0.72 ? 1 : 0, k = Math.min(1, Math.max(0, (ridge - 0.2) / 0.6));
+    const u = x / W3, v = y / W3, xr = u * 6 + (q1(u * 6, v * 3, 6, 3) - 0.5) * 1.2, fr = xr - Math.floor(xr), ridge = 1 - Math.abs(fr - 0.5) * 2;
+    const white = q2(u * 24, v * 6, 24, 6) > 0.72 ? 1 : 0, k = Math.min(1, Math.max(0, (ridge - 0.2) / 0.6));
     h3[y * W3 + x] = k * 0.6 + (q2(u * 24, v * 24) - 0.5) * 0.1;
     let R = 34 + 40 * k, G = 32 + 36 * k, B = 30 + 32 * k; if (white && k > 0.5) { R = 196; G = 194; B = 186; }
     const o = (y * W3 + x) * 4; d3.data[o] = R; d3.data[o + 1] = G; d3.data[o + 2] = B; d3.data[o + 3] = 255;
@@ -243,17 +245,18 @@ export function barkMaps(p0 = {}) {
   const p = { ...BARK_DEFAULTS, ...p0 }, W = p.W, H = p.H, S = p.seed * 1000;
   const rgba = new Uint8ClampedArray(W * H * 4), height = new Float32Array(W * H);
   const n1 = tileNoise(16, S + 11), n2 = tileNoise(64, S + 12), n3 = tileNoise(8, S + 13), nl = tileNoise(12, S + 14), nc = tileNoise(32, S + 15);
-  const m1 = tileNoise(32, S + 21), pa = tileNoise(6, S + 31), pb = tileNoise(12, S + 32), pw = tileNoise(4, S + 34), lx = tileNoise(16, S + 54);
+  const m1 = tileNoise(32, S + 21), ps = Math.max(2, 2 * Math.round(p.peelScale / 2)), pa = tileNoise(ps, S + 31), pb = tileNoise(2 * ps, S + 32), pw = tileNoise(4, S + 34), lx = tileNoise(16, S + 54);
   const cells = p.scales > 0 ? tileCells(Math.round(p.scales), Math.round(p.scales * 2 * H / W), S + 77) : null;
-  const PC = p.peelColors || [p.base, p.deep], w1 = tileNoise(64, S + 23), w2 = tileNoise(32, S + 52);
+  const PC = p.peelColors || [p.base, p.deep], w1 = tileNoise(64, S + 23), w2 = tileNoise(32, S + 52), nb = tileNoise(24, S + 16);
+  const F = Math.round(p.furrows), wy = Math.max(1, Math.round(64 * p.wartAspect));   // całkowite: kafel bez szwu
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / H, fine = n2(u * 64, v * 64) - 0.5;
     let k = 1, hh = fine * p.fine;                                     // jasność i wysokość powierzchni
     let col = p.base;
     // bruzdy i listwy (płyty z poprzecznych pęknięć)
-    if (p.furrows > 0) {
+    if (F > 0) {
       const warp = (n3(u * 8, v * 8) - 0.5) * p.warp + (n1(u * 16, v * 16) - 0.5) * 0.25 * p.warp;
-      const xr = u * p.furrows + warp, c = Math.floor(xr), fr = xr - c;
+      const xr = u * F + warp, c0 = Math.floor(xr), fr = xr - c0, c = ((c0 % F) + F) % F;
       let tri = 1 - Math.abs(fr - 0.5) * 2; const lo = 0.36 * p.sharp;
       tri = Math.min(1, Math.max(0, (tri - lo) / Math.max(0.05, 1 - 2 * lo))); tri = tri * tri * (3 - 2 * tri);
       let crack = 0;
@@ -262,26 +265,26 @@ export function barkMaps(p0 = {}) {
       hh += (ridge - 0.5) * p.depth;
       col = mixC(p.deep, p.base, ridge);
       if (p.lichen > 0) { const li = Math.max(0, nl(u * 12, v * 12) - 0.55) * 2.2 * ridge * p.lichen; col = mixC(col, [160, 166, 128], Math.min(1, li)); }
-      if (p.bands > 0 && ridge > 0.5 && n1(u * 24, v * 6) > 1 - 0.28 * p.bands) col = p.band;
+      if (p.bands > 0 && ridge > 0.5 && nb(u * 24, v * 6, 24, 6) > 1 - 0.28 * p.bands) col = p.band;
     }
     // łuski: krawędzie komórek to szczeliny, środki wypukłe
     if (cells) { const e = cells(u, v), sc = Math.min(1, e / 0.12), dome = Math.min(1, e / 0.5); hh += (sc * 0.6 + dome * 0.4 - 0.5) * p.depth * 0.6; col = mixC(p.deep, col, 0.35 + 0.65 * sc); }
     // podłużne smugi
-    if (p.streaks > 0) { const st = m1(u * 32, v * 4) - 0.5; k *= 1 + st * 0.4 * p.streaks; hh += st * 0.15 * p.streaks; }
+    if (p.streaks > 0) { const st = m1(u * 32, v * 4, 32, 4) - 0.5; k *= 1 + st * 0.4 * p.streaks; hh += st * 0.15 * p.streaks; }
     // łuszczenie płatami: progi szumu rozciągniętego wzdłuż pnia dzielą korę na warstwy
     if (p.peel > 0) {
-      const s = p.peelScale, a = pa(u * s, v * s / 2 + (pw(u * 4, v * 4) - 0.5) * 0.8), b = pb(u * s * 2, v * s);
+      const a = pa(u * ps, v * ps / 2 + (pw(u * 4, v * 4) - 0.5) * 0.8, ps, ps / 2), b = pb(u * ps * 2, v * ps, 2 * ps, ps);
       const t = (a * 0.75 + b * 0.25) * (PC.length + 1.2) - 0.6, L = Math.max(0, Math.min(PC.length - 1, Math.floor(t))), edge = Math.abs(t - Math.round(t));
       col = mixC(col, PC[L], p.peel); hh += (L * 0.06 - Math.exp(-edge * 40) * 0.04) * p.peel; k *= 1 - Math.exp(-edge * 30) * 0.18 * p.peel;
     }
     // płaty odchodzącej kory i ciemniejsze plamy starszej
-    if (p.patches > 0 && n1(u * 8, v * 2) < 0.3 * p.patches) { k *= 0.87; }
-    if (p.spots > 0) { const pe = w2(u * 32, v * 8); if (pe > 1 - 0.18 * p.spots) { col = p.spotColor; hh += 0.08; } else k *= 1 - (1 - pe) * 0.08; }
+    if (p.patches > 0 && n1(u * 8, v * 2, 8, 2) < 0.3 * p.patches) { k *= 0.87; }
+    if (p.spots > 0) { const pe = w2(u * 32, v * 8, 32, 8); if (pe > 1 - 0.18 * p.spots) { col = p.spotColor; hh += 0.08; } else k *= 1 - (1 - pe) * 0.08; }
     // wypukłe plamki: przetchlinki młodej kory, brodawki
-    if (p.warts > 0) { const wv = w1(u * 64, v * 64 * p.wartAspect); if (wv > 1 - 0.2 * p.warts) { const t = Math.min(1, (wv - (1 - 0.2 * p.warts)) * 5 + 0.4); col = mixC(col, p.wartColor, t); hh += 0.5 * t; } }
+    if (p.warts > 0) { const wv = w1(u * 64, v * wy, 64, Math.min(64, wy)); if (wv > 1 - 0.2 * p.warts) { const t = Math.min(1, (wv - (1 - 0.2 * p.warts)) * 5 + 0.4); col = mixC(col, p.wartColor, t); hh += 0.5 * t; } }
     // przetchlinki: krótkie poziome kreski w rzędach
     if (p.lenticels > 0) {
-      const row = (v * p.lentRows + (n1(u * 8, v * 8) - 0.5) * 0.6) % 1, lenX = lx(u * 16, Math.floor(v * p.lentRows) * 3.7);
+      const row = (v * p.lentRows + (n1(u * 8, v * 8, 8, 8) - 0.5) * 0.6) % 1, lenX = lx(u * 16, Math.floor(v * p.lentRows) * 3.7);
       const lent = Math.exp(-Math.pow((row - 0.5) / p.lentWidth, 2)) * (lenX > 1 - 0.38 * p.lenticels ? 1 : 0);
       if (lent > 0) { col = p.lentDark ? mixC(col, [30, 28, 26], Math.min(1, lent * 1.2)) : mixC(col, [Math.min(255, col[0] * 1.5), Math.min(255, col[1] * 1.45), Math.min(255, col[2] * 1.4)], lent); hh += (p.lentDark ? -0.5 : 0.6) * lent; }
     }

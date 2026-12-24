@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.198.2 — 2026-12-24 (kora bez cięć)
+
+Właściciel: „obydwie wersje trochę się odcinają na połączeniach”, „nadal niektóre są przesunięte”.
+
+- **Szew tekstury kory** (`js/render/materials/bark.js`): wzory rozciągnięte wzdłuż pnia nie składały się góra z dołem,
+  więc kora była ucięta poziomą linią co pół metra. Okres szumu równa się teraz liczbie komórek na kafel: skok barwy na
+  szwie lagerstremii 38 → 0,4, grubej kory brzozy 34 → 0. Poprawione w nowej korze (wszystkie gatunki) i w dawnej
+  korze GrowKit; dawna kora PlantKit nadal ma szew.
+- **Połączenia gałęzi GrowKit** (`mesh.js`): pęd, który przejmuje oś po zamarciu przewodnika albo w widełkach, zaczyna
+  się średnicą i ramą tekstury rodzica; kora nasady gałęzi bocznej przechodzi płynnie z kory rodzica; grube gałęzie
+  mają kołnierz u nasady. Wzorzec doktora modeli odświeżony dla roślin.
+- Laboratoria: biologiczne 0.13.6, genetyczne 0.2.5, roślin 1.12.7, materiałów 1.4.1.
+
 ## Program 0.198.1 — 2026-12-23
 
 - Ziemia na stronie startowej wypełnia okno prawie na całą wysokość, z marginesem ok. 1 cm (prośba właściciela); w wąskim oknie ogranicza ją szerokość.
