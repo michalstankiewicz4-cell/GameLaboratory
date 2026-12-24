@@ -200,7 +200,8 @@ Przy ostrych cieniach (`gfx.shadowSoft` wyłączone) ta sama lampa daje cień os
 
 Światło punktowe rysuje mapę sześć razy, a materiał mieści 16 tekstur — `js/render/lamp-shadows.js`
 (`createLampShadows(root)`) wybiera najwyżej 4 lampy najbliżej kamery i liczy ich mapy tylko raz (nieruchome wnętrze).
-Rozmiar lampy podaje model: `light.userData.lampSize`.
+Rozmiar lampy podaje model: `light.userData.lampSize`. Mapę zwalniać przez `dropShadowMap(light, renderer)`: samo
+`shadow.map.dispose()` zostawia na karcie sześcienną teksturę głębi światła punktowego (Three r186).
 
 Sprawdzenie (stół z przedmiotami, 960 × 600, średnia różnica od wzorca — 96 ostrych cieni z lampy przesuwanej po jej tarczy,
 w stopniach 0–255): światło punktowe 0,19 (cień ostry 0,43), reflektor 0,24 (0,46).

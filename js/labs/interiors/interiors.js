@@ -92,7 +92,7 @@ function build() {
     $('status').textContent = T(`Tunnel ${s.tunnel} m · beam line ${num(room.beamline.length, 1)} m · rock corridor ${s.corridor} m`, `Tunel ${s.tunnel} m · linia wiązki ${num(room.beamline.length, 1)} m · korytarz w skale ${s.corridor} m`);
     if (window.LabPerf) window.LabPerf.modelRows([[T('Beam line', 'Linia wiązki'), `${num(room.beamline.length, 1)} m`], [T('Monitors', 'Monitory'), String(monitors.length)], [T('Room', 'Sala'), `${room.info.room[0]} × ${room.info.room[1]} m`]]);
   }
-  lampShadows = createLampShadows(room.group, { max: I.shadows === 'off' ? 0 : 4 });   // wnętrze stoi: mapa każdej lampy raz
+  lampShadows = createLampShadows(room.group, { max: I.shadows === 'off' ? 0 : 4, renderer: stage.renderer });   // wnętrze stoi: mapa każdej lampy raz
 }
 const REBUILD_MS = 150;
 let pending = false, lastBuild = -Infinity;

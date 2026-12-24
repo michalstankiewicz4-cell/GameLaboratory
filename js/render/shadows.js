@@ -270,16 +270,26 @@ function patchLamps() {
 }
 export const LAMP_SHADOWS_READY = patchLamps();
 
+// dropShadowMap(light, renderer) — zwalnia mapę cienia światła. Three r186 przy zwalnianiu mapy światła punktowego nie
+// usuwa z karty jej sześciennej tekstury głębi (setupDepthTexture tworzy ją poza rejestrem tekstur) — przy boku 512 to
+// ok. 6 MB na lampę za każdym razem; tu usuwana wprost.
+export function dropShadowMap(light, renderer = null) {
+  const s = light && light.shadow; if (!s || !s.map) return;
+  const dt = s.map.depthTexture, raw = renderer && light.isPointLight && dt ? renderer.properties.get(dt).__webglTexture : null;
+  s.map.dispose(); s.map = null;
+  if (raw) { const gl = renderer.getContext(); if (gl.isTexture(raw)) gl.deleteTexture(raw); renderer.resetState(); }
+}
+
 // softLamp(light, { size, map, near, far, still }) — cień lampy (SpotLight, PointLight): size — promień świecącej
 //   powierzchni [m], map — bok mapy (światło punktowe: ściana sześcianu), near — najbliższa przeszkoda [m], far — zasięg
-//   cienia [m] (domyślnie zasięg światła albo 30 m), still — mapa liczona tylko na żądanie (light.shadow.needsUpdate = true)
-export function softLamp(light, { size = 0.05, map = light.isPointLight ? 512 : 1024, near = 0.05, far = 0, still = false } = {}) {
+//   cienia [m] (domyślnie zasięg światła albo 30 m), renderer — do zwolnienia poprzedniej mapy, still — mapa liczona tylko na żądanie (light.shadow.needsUpdate = true)
+export function softLamp(light, { size = 0.05, map = light.isPointLight ? 512 : 1024, near = 0.05, far = 0, still = false, renderer = null } = {}) {
   if (!light || !(light.isSpotLight || light.isPointLight)) throw new Error('softLamp: a SpotLight or a PointLight');
   for (const [k, v, lo, hi] of [['size', size, 0.0005, 2], ['map', map, 64, 4096], ['near', near, 0.0005, 5], ['far', far, 0, 2000]]) if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`softLamp: ${k} — a number from ${lo} to ${hi}`);
   const s = light.shadow; light.castShadow = true;
   s.radius = -size; s.bias = -0.0012 * near; s.normalBias = 0.004;   // bias (tylko ostry cień): zapis głębi zależy od near — ok. 1 cm na 3 m
   s.camera.near = near; s.camera.far = far || light.distance || 30; s.camera.updateProjectionMatrix();
-  if (s.mapSize.x !== map) { s.mapSize.set(map, map); if (s.map) { s.map.dispose(); s.map = null; } }
+  if (s.mapSize.x !== map) { s.mapSize.set(map, map); dropShadowMap(light, renderer); }
   s.autoUpdate = !still; s.needsUpdate = true;
   return light;
 }
@@ -326,7 +336,7 @@ export function createSun(color = 0xffffff, intensity = 1) { return new StageSun
 export function applyShadows({ renderer, scene, sun }, { level = SHADOW_DEFAULT.level, soft = SHADOW_DEFAULT.soft } = {}) {
   const L = SHADOW_LEVELS[level] || SHADOW_LEVELS.high, useSoft = soft && SOFT_SHADOWS_READY;
   if (sun && sun.isSunLight) {
-    if (sun.shadow.mapSize.x !== L.map) { sun.shadow.mapSize.set(L.map, L.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    if (sun.shadow.mapSize.x !== L.map) { sun.shadow.mapSize.set(L.map, L.map); dropShadowMap(sun, renderer); }
     sun.userData.shadowDist = L.dist; sun.userData.farMinR = farMinR(L);
     sun.shadow.camera.far = L.dist;
     sun.shadow.radius = useSoft ? MAX_TEXELS + 1 : 2;   // wcięcie kafelków kaskad w mapie: filtr nie czyta sąsiedniej kaskady
@@ -335,10 +345,10 @@ export function applyShadows({ renderer, scene, sun }, { level = SHADOW_DEFAULT.
     const type = useSoft ? THREE.BasicShadowMap : THREE.PCFShadowMap;
     if (renderer.shadowMap.type !== type) {
       renderer.shadowMap.type = type; renderer.shadowMap.needsUpdate = true;
-      if (sun && sun.shadow && sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      dropShadowMap(sun, renderer);
       if (scene) scene.traverse((o) => {
         // mapy lamp liczone na żądanie mają inny rodzaj tekstury przy cieniu ostrym i miękkim — od nowa
-        if (o.isLight && o.shadow && o.shadow.map && o !== sun) { o.shadow.map.dispose(); o.shadow.map = null; o.shadow.needsUpdate = true; }
+        if (o.isLight && o.shadow && o.shadow.map && o !== sun) { dropShadowMap(o, renderer); o.shadow.needsUpdate = true; }
         const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; });
       });
     }

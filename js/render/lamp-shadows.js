@@ -3,16 +3,16 @@
 // przelicza shaderów; mapa nieruchomego wnętrza liczy się raz, gdy lampa wchodzi do wyboru (albo po refresh()).
 // Wielkość świecącej powierzchni podaje model: light.userData.lampSize (promień, m) — z niej wynika miękkość cienia
 // (softLamp, js/render/shadows.js).
-// createLampShadows(root, { max = 4, map = 512, still = true }) → { lamps, active, update(camera), refresh(), setMax(n), dispose() }
+// createLampShadows(root, { max = 4, map = 512, still = true, renderer }) → { lamps, active, update(camera), refresh(), setMax(n), dispose() }
 //   root — grupa z lampami (SpotLight, PointLight); max — najwięcej lamp z cieniem naraz (0 — bez cieni);
-//   still — nic się nie rusza: mapy tylko na żądanie; update co klatkę (wybór lamp najwyżej co 0,25 s)
+//   renderer — do zwalniania map (bez niego mapy świateł punktowych zostają na karcie); still — nic się nie rusza: mapy tylko na żądanie; update co klatkę (wybór lamp najwyżej co 0,25 s)
 import * as THREE from '../../vendor/three/three.module.js';
-import { softLamp } from './shadows.js';
+import { softLamp, dropShadowMap } from './shadows.js';
 
 export const MAX_LAMPS = 4;
 const EVERY = 250, KEEP = 0.8;   // ms; lampa już wybrana liczy się jak o 20 % bliższa (bez przeskakiwania na granicy)
 
-export function createLampShadows(root, { max = MAX_LAMPS, map = 512, still = true } = {}) {
+export function createLampShadows(root, { max = MAX_LAMPS, map = 512, still = true, renderer = null } = {}) {
   const lamps = []; root.traverse((o) => { if (o.isPointLight || o.isSpotLight) lamps.push(o); });
   const was = new Map(lamps.map((l) => [l, l.castShadow])), eye = new THREE.Vector3(), p = new THREE.Vector3();
   let n = 0, active = new Set(), last = -Infinity;
@@ -23,7 +23,7 @@ export function createLampShadows(root, { max = MAX_LAMPS, map = 512, still = tr
     const list = lamps.map((l) => ({ l, d: p.setFromMatrixPosition(l.matrixWorld).distanceTo(eye) * (active.has(l) ? KEEP : 1) })).sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.l);
     const next = new Set(list);
     for (const l of active) if (!next.has(l)) l.castShadow = false;
-    for (const l of list) if (!active.has(l)) softLamp(l, { size: l.userData.lampSize ?? 0.05, map, still });
+    for (const l of list) if (!active.has(l)) softLamp(l, { size: l.userData.lampSize ?? 0.05, map, still, renderer });
     active = next;
   }
   return {
@@ -31,6 +31,6 @@ export function createLampShadows(root, { max = MAX_LAMPS, map = 512, still = tr
     update(camera) { const now = performance.now(); if (now - last < EVERY) return; last = now; pick(camera); },
     refresh() { for (const l of active) l.shadow.needsUpdate = true; },   // po zmianie wnętrza
     setMax(v) { n = clampMax(v); last = -Infinity; },
-    dispose() { for (const l of lamps) { l.castShadow = was.get(l); if (l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null; } } active.clear(); },
+    dispose() { for (const l of lamps) { l.castShadow = was.get(l); dropShadowMap(l, renderer); } active.clear(); },
   };
 }

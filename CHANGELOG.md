@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.200.1 — 2026-12-24 (mapy cieni lamp zwalniane z karty)
+
+- Laboratorium wnętrz 0.4.1: zmiana cieni albo modelu nie zostawia już na karcie map cieni starych lamp (ok. 6 MB na lampę za
+  każdym razem). Three r186 nie usuwa sześciennej mapy głębi światła punktowego, więc robi to `dropShadowMap` (`js/render/shadows.js`).
+
 ## Program 0.200.0 — 2026-12-24 (materiały i twarze do filmu)
 
 Druga część przygotowań do blogów w postaci filmu.
