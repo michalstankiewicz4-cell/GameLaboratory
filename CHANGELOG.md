@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.199.0 — 2026-12-24 (obraz do wnętrz i filmu)
+
+Pierwsza część przygotowań do blogów w postaci filmu (właściciel: „rozbijemy na części, umieścimy w odpowiednich labach i będziemy składać”).
+
+- **Miękkie cienie lamp** (`js/render/shadows.js` — `softLamp`, wybór lamp `js/render/lamp-shadows.js`): ostre przy styku, rozmyte
+  dalej, tym bardziej, im większa lampa. Dotąd tak działało tylko słońce. Dla reflektorów i świateł punktowych.
+- **Zakamarki** (okluzja otoczenia, `js/render/screen-ao.js`): kąty, szczeliny i miejsca styku dostają mniej światła z otoczenia.
+  Opcja grafiki gry `ambientOcclusion`, domyślnie wyłączona.
+- **Szybka głębia ostrości** (`js/render/film/fast-dof.js`): rozmycie z jednego obrazu zamiast z podklatek.
+- Laboratorium wnętrz 0.4.0: okno Obraz (cienie lamp: brak, ostre, miękkie; zakamarki: siła i zasięg). Lampy wnętrz znają
+  wielkość swojej świecącej powierzchni.
+- Laboratorium kamery filmowej 0.6.0: w oknie Obiektyw wybór rozmycia — dokładne albo szybkie (podgląd); nagranie zawsze dokładne.
+- Przełączenie cieni ostre / miękkie odświeża też mapy lamp liczone na żądanie. Laboratorium grafiki 1.0.5: nowa opcja na liście.
+
 ## Program 0.198.3 — 2026-12-24 (strona startowa: trzy poprawki globu)
 
 - Na telefonie wyszukiwarka jest lupą, która po dotknięciu rozwija się nad ikonami (wcześniej zostawało na nią miejsce na dwie litery).

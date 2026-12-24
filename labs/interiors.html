@@ -46,6 +46,12 @@
   <div class="btns"><button type="button" id="defaults" data-pl="Domyślne">Defaults</button><button type="button" id="flash" data-pl="Strzał w tarczę" hidden>Fire at the target</button></div>
   <p class="note" id="roomNote" data-pl="Wymiary co 15 cm — w rogach całe kafle. Głębokość wody 0 — podłoga sucha.">Sizes in steps of 15 cm — whole tiles in the corners. Water depth 0 — a dry floor.</p>
 </aside>
+<aside class="panel" data-window="image" data-title="Image" data-title-pl="Obraz">
+  <div class="row"><span data-pl="Cienie lamp">Lamp shadows</span><select id="shadows"></select><output></output></div>
+  <div class="row"><span data-pl="Zakamarki">Dark corners</span><input type="range" id="ao" min="0" max="1" step="0.05"><output id="aoV"></output></div>
+  <div class="row"><span data-pl="Zasięg">Reach</span><input type="range" id="aoRadius" min="0.05" max="2" step="0.05"><output id="aoRadiusV"></output></div>
+  <p class="note" data-pl="Miękki cień jest ostry przy styku i rozmywa się dalej, tym bardziej, im większa lampa. Cień rzucają cztery lampy najbliżej kamery. Zakamarki: kąty i miejsca styku dostają mniej światła z otoczenia. Czas klatki pokazuje okno Wydajność.">A soft shadow is sharp where things touch and blurs further out, the more the larger the lamp. The four lamps nearest the camera cast shadows. Dark corners: corners and places where things meet get less light from around. The Performance window shows the frame time.</p>
+</aside>
 <aside class="panel" data-std="camera">
   <div class="btns" id="cams"></div>
   <p class="note" data-pl="Przeciągnij — obrót, kółko — odległość, W A S D — przesuwanie. Z zewnątrz ściany są przezroczyste: widać wnętrze.">Drag — orbit, wheel — distance, W A S D — move. From outside the walls are see-through: you look into the room.</p>

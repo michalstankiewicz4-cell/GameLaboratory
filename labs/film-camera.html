@@ -59,11 +59,12 @@
   <div class="btns" id="stopBtns"></div>
   <label class="chk"><input type="checkbox" id="af"> <span data-en="Focus follows the car">Ostrość za autem (śledzenie)</span></label>
   <div class="row"><span data-en="Focus">Ostrość</span><input type="range" id="focus" min="0" max="1000" step="1"><output id="focusV"></output></div>
+  <div class="row"><span data-en="Blur">Rozmycie</span><select id="depth"></select><output></output></div>
   <div class="row"><span data-en="Angle of view">Kąt widzenia</span><b id="fovTxt">—</b><output></output></div>
   <div class="row"><span data-en="Depth of field">Głębia ostrości</span><b id="dof">—</b><output></output></div>
   <div class="row"><span data-en="Hyperfocal">Hiperfokalna</span><b id="hyper">—</b><output></output></div>
   <label class="chk"><input type="checkbox" id="guides"> <span data-en="Rule-of-thirds lines">Linie trójpodziału</span></label>
-  <p class="note" data-en="The angle of view from the focal length and the frame width on the sensor. Depth of field from thin-lens formulas, with the circle of confusion typical of the sensor (Super 35: 0.025 mm). Moving the focus by hand turns following off.">Kąt widzenia z ogniskowej i szerokości kadru na sensorze. Głębia ostrości ze wzorów soczewki cienkiej, przy krążku rozproszenia typowym dla sensora (Super 35: 0,025 mm). Ręczne przesunięcie ostrości wyłącza śledzenie.</p>
+  <p class="note" data-en="The angle of view from the focal length and the frame width on the sensor. Depth of field from thin-lens formulas, with the circle of confusion typical of the sensor (Super 35: 0.025 mm). Moving the focus by hand turns following off. Fast blur: one picture instead of sub-frames, without motion blur — for setting up a shot; recordings are always exact.">Kąt widzenia z ogniskowej i szerokości kadru na sensorze. Głębia ostrości ze wzorów soczewki cienkiej, przy krążku rozproszenia typowym dla sensora (Super 35: 0,025 mm). Ręczne przesunięcie ostrości wyłącza śledzenie. Rozmycie szybkie: jeden obraz zamiast podklatek, bez rozmycia ruchu — do ustawiania ujęcia; nagranie jest zawsze dokładne.</p>
 </aside>
 <aside class="panel" data-window="shutter" data-title="Shutter" data-title-pl="Migawka" data-side="right">
   <div class="row"><span data-en="Frame rate">Klatki</span><select id="rate"></select><output></output></div>

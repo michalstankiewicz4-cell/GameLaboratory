@@ -22,14 +22,16 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const KEY = 'gameLab.filmCamera.v1';
 const FPS = [24, 25, 30, 48, 60];
 
+// głębia ostrości: dokładna — z podklatek (też rozmycie ruchu); szybka — jeden obraz rozmyty z głębi (js/render/film/fast-dof.js)
+const DEPTH = { exact: T('dokładne', 'exact'), fast: T('szybkie', 'fast') };
 const DEFAULTS = {
-  rig: 'tracking', sensor: 's35', aspect: '2.39', focal: 35, stop: 2.8, af: true, focus: 12, fps: 24, angle: 180, samples: 8, res: 0.75, refine: true, guides: true,
+  rig: 'tracking', sensor: 's35', aspect: '2.39', focal: 35, stop: 2.8, af: true, focus: 12, depth: 'exact', fps: 24, angle: 180, samples: 8, res: 0.75, refine: true, guides: true,
   speed: 60, paint: 0, lights: true, tornado: 0.6, weather: 'overcast', sunEl: 18, sunAz: 230, rigs: {},
   recFrom: 0, recLen: 8, recW: 1920, recRate: 16, recSamples: 16, recAudio: true,
 };
 const CHOICES = {
   rig: RIG_IDS, sensor: Object.keys(SENSORS), aspect: Object.keys(ASPECTS), weather: Object.keys(WEATHER),
-  focal: (v) => v >= 8 && v <= 600, stop: (v) => v >= 0.95 && v <= 32, focus: (v) => v >= 0.3 && v <= 1000, fps: (v) => FPS.includes(v), angle: (v) => v >= 0 && v <= 360,
+  depth: Object.keys(DEPTH), focal: (v) => v >= 8 && v <= 600, stop: (v) => v >= 0.95 && v <= 32, focus: (v) => v >= 0.3 && v <= 1000, fps: (v) => FPS.includes(v), angle: (v) => v >= 0 && v <= 360,
   samples: (v) => Number.isInteger(v) && v >= 1 && v <= 64, res: (v) => v >= 0.25 && v <= 1, speed: (v) => v >= 0 && v <= 160, paint: (v) => Number.isInteger(v) && v >= 0 && v < POLONEZ.paints.length,
   tornado: (v) => v >= 0 && v <= 1, recFrom: (v) => v >= 0 && v <= 3600, recLen: (v) => v >= 0.5 && v <= 600, recW: (v) => Object.hasOwn(RESOLUTIONS, String(v)),
   recRate: (v) => Object.hasOwn(BITRATES, String(v)), recSamples: (v) => Number.isInteger(v) && v >= 1 && v <= 256, recAudio: (v) => typeof v === 'boolean', sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, rigs: (v) => !!v && typeof v === 'object' && !Array.isArray(v),
@@ -84,7 +86,7 @@ function focusDistance(p) {
 const shoot = createShoot(renderer);
 const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const NEAR = 0.05, FAR = 4000;
-let lastFocus = S.focus;
+let lastFocus = S.focus, fastNow = false;
 
 // out: { w, h, samples } — klatka do nagrania: dokładnie kadr filmu (bez pasów), w rozmiarze pliku
 function renderFrame(add = false, out = null) {
@@ -96,6 +98,16 @@ function renderFrame(add = false, out = null) {
   camera.projectionMatrix.makePerspective(-F.tanW * NEAR, F.tanW * NEAR, F.tanH * NEAR, -F.tanH * NEAR, NEAR, FAR); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   stage.prepare(camera);
   stage.follow(subject(t).position, 70);
+  // szybki podgląd: jeden obraz sceny i rozmycie z głębi — bez rozmycia ruchu; nagranie i doszlifowanie zawsze dokładne
+  if (S.depth === 'fast' && !out && !add) {
+    stage.look.setScale(S.res); stage.look.setDof({ aperture: apertureDiameter(S.focal, S.stop), focus });
+    stage.sky.position.copy(camera.position); renderer.shadowMap.needsUpdate = true;
+    if (window.LabPerf) window.LabPerf.begin(renderer);
+    stage.look.render(scene, camera);
+    if (window.LabPerf) window.LabPerf.end(renderer);
+    fastNow = true; hud(F, focus); return 1;
+  }
+  fastNow = false; stage.look.setDof(null); stage.look.setScale(1);
   if (out) shoot.resize(out.w, out.h); else { const pr = renderer.getPixelRatio(); shoot.resize(F.vs.w * pr * S.res, F.vs.h * pr * S.res); }
   if (window.LabPerf) window.LabPerf.begin(renderer);
   const n = shoot.render(scene, {
@@ -130,7 +142,7 @@ function hud(F, focus) {
   $('dof').textContent = `${fmtM(d.near)} – ${fmtM(d.far)}`;
   $('hyper').textContent = fmtM(hyperfocal(S.focal, S.stop, c));
   $('fovTxt').textContent = `${(F.hfov * 180 / Math.PI).toFixed(1)}° × ${(F.vfov * 180 / Math.PI).toFixed(1)}°`;
-  $('status').textContent = `${shoot.count} ${T('podkl.', 'sub-fr.')} · ${Math.round(S.res * 100)} % · ${tk(ASPECTS[S.aspect].label).split(' (')[0]}`;
+  $('status').textContent = `${fastNow ? T('szybkie rozmycie', 'fast blur') : `${shoot.count} ${T('podkl.', 'sub-fr.')}`} · ${Math.round(S.res * 100)} % · ${tk(ASPECTS[S.aspect].label).split(' (')[0]}`;
 }
 // kod czasowy jak na kamerze: godziny:minuty:sekundy:klatki
 const tc = (s) => { const f = Math.floor(s * S.fps + 1e-6), fr = f % S.fps, sec = Math.floor(f / S.fps); return [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60, fr].map((x) => String(x).padStart(2, '0')).join(':'); };
@@ -140,6 +152,7 @@ const opt = (sel, entries) => sel.replaceChildren(...entries.map(([k, l]) => el(
 opt($('rig'), RIG_IDS.map((k) => [k, tk(RIGS[k].label)]));
 opt($('sensor'), Object.entries(SENSORS).map(([k, s]) => [k, `${tk(s.label)} (${s.w} × ${s.h} mm)`]));
 opt($('aspect'), Object.entries(ASPECTS).map(([k, s]) => [k, tk(s.label)]));
+opt($('depth'), Object.entries(DEPTH));
 opt($('rate'), FPS.map((f) => [String(f), `${f} ${T('kl./s', 'fps')}`]));
 opt($('weather'), Object.entries(WEATHER).map(([k, w]) => [k, weatherName(k, w)]));
 opt($('paint'), POLONEZ.paints.map(([n], i) => [String(i), tk(n)]));
@@ -155,7 +168,7 @@ for (const k of Object.keys(SL)) {
   const inp = $(k); if (!inp) continue;
   inp.oninput = () => { S[k] = fromSlider(k, +inp.value); if (k === 'focus') S.af = false; if (k === 'sunEl' || k === 'sunAz') sky(); if (k === 'tornado') setTornado(); changed(); };
 }
-for (const k of ['rig', 'sensor', 'aspect', 'weather']) $(k).onchange = () => { S[k] = $(k).value; if (k === 'weather') sky(); changed(k === 'rig'); };
+for (const k of ['rig', 'sensor', 'aspect', 'weather', 'depth']) $(k).onchange = () => { S[k] = $(k).value; if (k === 'weather') sky(); changed(k === 'rig'); };
 $('rate').onchange = () => { S.fps = +$('rate').value; changed(); };
 $('paint').onchange = () => { S.paint = +$('paint').value; set.setPaint(S.paint); changed(); };
 for (const k of ['af', 'refine', 'guides', 'lights']) $(k).onchange = () => { S[k] = $(k).checked; changed(); };
@@ -173,7 +186,7 @@ function rigParams() {
   }));
 }
 function show(rebuildRig = true) {
-  for (const k of ['rig', 'sensor', 'aspect', 'weather']) $(k).value = S[k];
+  for (const k of ['rig', 'sensor', 'aspect', 'weather', 'depth']) $(k).value = S[k];
   $('rate').value = String(S.fps); $('paint').value = String(S.paint);
   for (const k of ['af', 'refine', 'guides', 'lights']) $(k).checked = S[k];
   for (const [k, f] of Object.entries(SL)) { const inp = $(k); if (!inp) continue; inp.value = toSlider(k, k === 'focus' ? (S.af ? lastFocus : S.focus) : S[k]); $(k + 'V').textContent = f(k === 'focus' && S.af ? +lastFocus.toFixed(2) : S[k]); }
@@ -268,12 +281,12 @@ function loop(now) {
     if (playing) t += dt;
     set.stepTornado(playing ? dt : 0, camera);
     if (playing || dirty) { renderFrame(false); dirty = false; }
-    else if (S.refine && shoot.count < 256) renderFrame(true);   // zatrzymany obraz: kolejne podklatki — coraz gładsza głębia i ruch
+    else if (S.refine && S.depth === 'exact' && shoot.count < 256) renderFrame(true);   // zatrzymany obraz: kolejne podklatki — coraz gładsza głębia i ruch
   }
   requestAnimationFrame(loop);
 }
 
-// FilmCameraApi: set({ rig, sensor, aspect, focal, stop, af, focus, fps, angle, samples, res, speed, … }), rig(id, params),
+// FilmCameraApi: set({ rig, sensor, aspect, focal, stop, af, focus, depth ('exact' | 'fast'), fps, angle, samples, res, speed, … }), rig(id, params),
 // seek(t), pause(on), frame(add) — jedna klatka bez pętli, refine(n) — dołożenie n podklatek, state(), dof(),
 // record() — nagranie MP4 z ustawień okna Nagranie (recFrom, recLen, recW, recRate, recSamples, recAudio) → { size, url, … }
 window.FilmCameraApi = {
@@ -299,7 +312,7 @@ window.FilmCameraApi = {
     return { added: k, samples: shoot.count };
   },
   play(on = true) { playing = !!on; show(false); },
-  state: () => ({ t, playing, rig: S.rig, focal: S.focal, stop: S.stop, focus: lastFocus, af: S.af, fps: S.fps, angle: S.angle, exposure: exposureTime(S.angle, S.fps), samples: shoot.count, car: car.group.position.toArray() }),
+  state: () => ({ t, playing, rig: S.rig, focal: S.focal, stop: S.stop, focus: lastFocus, af: S.af, fps: S.fps, angle: S.angle, exposure: exposureTime(S.angle, S.fps), depth: S.depth, samples: shoot.count, car: car.group.position.toArray() }),
   dof() { const c = SENSORS[S.sensor].coc; return { ...depthOfField(S.focal, S.stop, c, lastFocus), coc: c, focus: lastFocus }; },
   record: () => record(), stopRecording() { if (rec) rec.abort(); return !!rec; },
   objects: () => ({ scene, car, stage, shoot, set }),

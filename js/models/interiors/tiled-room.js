@@ -121,7 +121,7 @@ export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h,
   for (const [x, z] of spots) {
     const f = new THREE.Mesh(frameGeo, M.frame); f.position.set(x, h - 0.025, z); f.name = 'panel frame'; group.add(f);
     const g = new THREE.Mesh(diffGeo, M.diffuser); g.rotation.x = Math.PI / 2; g.position.set(x, h - 0.051, z); g.name = 'panel'; group.add(g);
-    const L = new THREE.PointLight(WARM, LAMP_CD, 0, 2); L.position.set(x, h - 0.25, z); L.name = 'lamp'; group.add(L);
+    const L = new THREE.PointLight(WARM, LAMP_CD, 0, 2); L.position.set(x, h - 0.25, z); L.name = 'lamp'; L.userData.lampSize = PANEL / 2; group.add(L);
   }
   // woda: lustro płaszczyzny (Reflector rysuje pokój z odbitej kamery), nie zatrzymuje gracza (userData.noCollide)
   let mirror = null;

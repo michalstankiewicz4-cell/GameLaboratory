@@ -38,6 +38,9 @@ filmu (pisane po polsku, jak na poligonie — kity zostają takie same, żeby ko
 - Ostrość: śledzenie auta (odległość do jego środka wzdłuż osi obiektywu) albo ręcznie. Kamery na aucie mają własny
   punkt: na masce — kierowca (albo droga, gdy kamera patrzy przed auto), oczy kierowcy — droga 25 m przed autem.
 
+**Rozmycie**: dokładne (podklatki, z rozmyciem ruchu — domyślne) albo szybkie (jeden obraz rozmyty z głębi, bez rozmycia ruchu;
+`js/render/film/fast-dof.js`) — do ustawiania ujęcia. Nagranie i doszlifowanie zawsze dokładne. API: `set({ depth: 'exact' | 'fast' })`.
+
 ## Klatka z podklatek (ShootKit)
 
 Każda podklatka bierze jedną chwilę z czasu otwarcia migawki i jeden punkt z otworu przysłony (średnica f/N):

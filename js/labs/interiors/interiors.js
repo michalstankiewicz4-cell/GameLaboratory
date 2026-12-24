@@ -4,6 +4,7 @@
 // z monitorami CRT, tunel z linią wiązki, korytarz w skale). Okna: Opis, Ustawienia (PARAMS modelu), Kamera (widoki
 // modelu), Wydajność. Monitory: klik w ekran — przybliżenie (js/render/video/screen-focus.js), klik w wyłącznik —
 // zasilanie (włączenie rozmagnesowuje kineskop; dźwięk — zdarzenie modelu, js/audio/model-sounds.js).
+// Okno Obraz: cienie lamp (brak, ostre, miękkie — js/render/lamp-shadows.js) i przyciemnienie zakamarków (look.setAO).
 // Wygląd kamery pokoju — ten sam co w gotowej scenie (js/labs/interiors/look.js). Dla AI: InteriorsApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createLabStage } from '../shared/lab-stage.js';
@@ -15,6 +16,7 @@ import { buildAcceleratorLab, DEFAULTS as ACC_DEFAULTS, PARAMS as ACC_PARAMS } f
 import { monitorOf, createFocus } from '../../render/video/screen-focus.js';
 import { hearModel } from '../../audio/model-sounds.js';
 import { ROOM_LOOK } from './look.js';
+import { createLampShadows } from '../../render/lamp-shadows.js';
 import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
@@ -46,17 +48,36 @@ const save = () => { try { localStorage.setItem(cur().key, JSON.stringify(S()));
 if (window.LabLoad) window.LabLoad.step(T('Scene', 'Scena'), 0.3);
 const stage = createLabStage($('view'), { far: 200, near: 0.03, surface: 'none' });
 const { scene, camera, base, look } = stage;
-base.setSkyMode('space'); base.sun.intensity = 0; base.hemi.intensity = 0;
+base.setSkyMode('space'); base.sun.intensity = 0; base.sun.castShadow = false; base.hemi.intensity = 0;
 const ACC_LOOK = { exposure: 1.0, autoExposure: 0, tone: 1, contrast: 1.06, saturation: 1.0, vibrance: 0.05, temperature: -0.04, tint: 0, bloom: 0.55, vignette: 0.3, grain: 0.06, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0.15, sharpen: 0.1 };
 function applyLook() {
   if (model === 'tiled') { look.set({ ...LOOK_DEFAULTS, ...ROOM_LOOK.data }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: ROOM_LOOK.data.exposure }, 'B'); }
   else { look.set({ ...LOOK_DEFAULTS, ...ACC_LOOK }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: ACC_LOOK.exposure }, 'B'); }
 }
 
+/* ---------------- obraz: cienie lamp i zakamarki ---------------- */
+const SHADOWS = { off: T('Off', 'Brak'), sharp: T('Sharp', 'Ostre'), soft: T('Soft', 'Miękkie') };
+const KEY_IMAGE = 'gameLab.interiors.image.v1', IMAGE_DEF = { shadows: 'soft', ao: 0.7, aoRadius: 0.5 };
+const IMAGE_OK = { shadows: (v) => typeof v === 'string' && Object.hasOwn(SHADOWS, v), ao: (v) => v >= 0 && v <= 1, aoRadius: (v) => v >= 0.05 && v <= 2 };
+const I = loadState(KEY_IMAGE, { ...IMAGE_DEF }, IMAGE_OK);
+let lampShadows = null;
+function applyImage() {
+  base.setShadows({ soft: I.shadows === 'soft' });
+  if (lampShadows) lampShadows.setMax(I.shadows === 'off' ? 0 : 4);
+  look.setAO(I.ao, I.aoRadius);
+  $('shadows').value = I.shadows; $('ao').value = I.ao; $('aoV').textContent = I.ao > 0 ? `${Math.round(I.ao * 100)} %` : T('off', 'wył.');
+  $('aoRadius').value = I.aoRadius; $('aoRadiusV').textContent = `${num(I.aoRadius, 2)} m`;
+}
+const imageChanged = () => { try { localStorage.setItem(KEY_IMAGE, JSON.stringify(I)); } catch { /* tryb prywatny */ } applyImage(); };
+$('shadows').replaceChildren(...Object.entries(SHADOWS).map(([k, l]) => el('option', { value: k, textContent: l })));
+$('shadows').addEventListener('change', () => { I.shadows = $('shadows').value; imageChanged(); });
+for (const k of ['ao', 'aoRadius']) $(k).addEventListener('input', () => { I[k] = +$(k).value; imageChanged(); });
+
 /* ---------------- wnętrze ---------------- */
 let room = null, monitors = [];
 const focus = createFocus(camera);
 function build() {
+  if (lampShadows) { lampShadows.dispose(); lampShadows = null; }
   if (room) { scene.remove(room.group); room.dispose(); }
   monitors = []; if (focus.active) focus.back();
   const s = S();
@@ -71,6 +92,7 @@ function build() {
     $('status').textContent = T(`Tunnel ${s.tunnel} m · beam line ${num(room.beamline.length, 1)} m · rock corridor ${s.corridor} m`, `Tunel ${s.tunnel} m · linia wiązki ${num(room.beamline.length, 1)} m · korytarz w skale ${s.corridor} m`);
     if (window.LabPerf) window.LabPerf.modelRows([[T('Beam line', 'Linia wiązki'), `${num(room.beamline.length, 1)} m`], [T('Monitors', 'Monitory'), String(monitors.length)], [T('Room', 'Sala'), `${room.info.room[0]} × ${room.info.room[1]} m`]]);
   }
+  lampShadows = createLampShadows(room.group, { max: I.shadows === 'off' ? 0 : 4 });   // wnętrze stoi: mapa każdej lampy raz
 }
 const REBUILD_MS = 150;
 let pending = false, lastBuild = -Infinity;
@@ -140,12 +162,14 @@ function loop(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; t += dt;   // pierwsza klatka: bez ujemnego kroku
   if (!focus.update(dt)) { orbit.moveKeys(dt, 1); orbit.place(camera); }
   if (room) room.tick(t, dt);   // zmarszczki wody, monitory, diody
+  if (lampShadows) { camera.updateMatrixWorld(); lampShadows.update(camera); }
   stage.render(dt);
   requestAnimationFrame(loop);
 }
 
 // InteriorsApi — dla AI i testów: model('tiled' | 'accel'), get() — ustawienia bieżącego modelu, set({ … }) — tylko
 // poprawne wartości (w granicach PARAMS modelu), defaults(), view(id), views(), params — opis suwaków; monitory
+// image({ shadows: 'off' | 'sharp' | 'soft', ao: 0…1, aoRadius: 0,05…2 m }) — okno Obraz (bez argumentu — stan);
 // (laboratorium akceleratora): monitors() → [{ role, on }], power(i, on), degauss(i), zoom(i | null), flash(siła 0…1) — strzał w tarczę
 window.InteriorsApi = {
   get params() { return cur().params.map(([key, label, labelPl, min, max, step]) => ({ key, label, labelPl, min, max, step })); },
@@ -159,6 +183,13 @@ window.InteriorsApi = {
     save(); paramsUI(); build(); return bad.length ? { ok: false, bad, state: { ...S() } } : { ok: true, state: { ...S() } };
   },
   defaults() { Object.assign(S(), cur().defaults); save(); paramsUI(); build(); return { ...S() }; },
+  image(o) {
+    if (o === undefined) return { ...I, lamps: lampShadows ? lampShadows.active.length : 0 };
+    if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error("InteriorsApi.image: an object, e.g. { shadows: 'soft', ao: 0.7, aoRadius: 0.5 }");
+    const bad = Object.entries(o).filter(([k, v]) => !Object.hasOwn(IMAGE_OK, k) || typeof v !== typeof IMAGE_DEF[k] || !IMAGE_OK[k](v)).map(([k]) => k);
+    if (bad.length) return { ok: false, bad, state: { ...I } };
+    Object.assign(I, o); imageChanged(); return { ok: true, state: { ...I } };
+  },
   views: () => Object.keys(camList()),
   view(id = 'outside') { if (typeof id !== 'string' || !Object.hasOwn(camList(), id)) return { ok: false, views: Object.keys(camList()) }; setCam(id); return { ok: true }; },
   monitors: () => (room && room.consoles ? room.consoles.map((c) => ({ role: c.role, on: c.monitor.userData.on })) : []),
@@ -168,6 +199,6 @@ window.InteriorsApi = {
   zoom(i) { if (i == null) { focus.back(); return { ok: true }; } const m = Number.isInteger(i) ? monitors[i] : null; if (!m) return { ok: false, error: 'monitor index 0…' + (monitors.length - 1) }; focus.to(m); return { ok: true }; },
 };
 
-applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]);
+applyLook(); paramsUI(); applyImage(); build(); camsUI(); setCam(Object.keys(camList())[0]);
 if (window.LabLoad) window.LabLoad.step(T('Room', 'Pokój'), 1);
 requestAnimationFrame(loop);

@@ -13,6 +13,12 @@
 // Odczyty mapy cieni w pętlach (PCSS, cień ostry) z jawnym poziomem 0 (textureLod): mapa nie ma mipmap, a zwykły odczyt
 // w pętli o zmiennej liczbie przejść (kaskady) daje na Windows (ANGLE, Direct3D) ostrzeżenie X3595 o pochodnych.
 // Daleka kaskada rysuje tylko rzucających cień o promieniu od ~2 tekseli (userData.farMinR); drobne — tylko bliska.
+// Lampy (reflektory i światła punktowe) — miękki cień od lampy o prawdziwej wielkości: półcień rośnie z odległością od
+// przeszkody i z rozmiarem świecącej powierzchni. Włącza się osobno na każdej lampie: softLamp(light, { size }) — promień
+// świecącej powierzchni w metrach; do shadera idzie jako ujemny shadow.radius (dodatni zostaje zwykłym filtrem w tekselach).
+// Próbka mapy porównywana jest z płaszczyzną ścianki, na którą pada światło, a nie z głębią samego punktu — szeroki filtr
+// nie zacienia ściany nią samą (bez plam na powierzchniach pochylonych do lampy). Przy ostrych cieniach (PCFShadowMap)
+// ta sama lampa daje cień ostry. Wybór lamp w pobliżu kamery: js/render/lamp-shadows.js.
 // Bias liczony w metrach z rozdzielczości każdej kaskady (shadow.bias z laboratorium nie jest tu potrzebny — kaskady
 // mają inną skalę głębi niż jedna mapa); normalBias — metry wzdłuż normalnej, jak dotąd.
 import * as THREE from '../../vendor/three/three.module.js';
@@ -29,17 +35,21 @@ export const SHADOW_DEFAULT = { level: 'high', soft: true };
 // półcień: szerokość = odległość od przeszkody × SPREAD (tarcza słońca 0,53° → 0,0093; × 1,5 — rozpraszanie w powietrzu)
 const SPREAD = 0.014, SEARCH = 1.2, MAX_TEXELS = 24;
 
+/* ---------------- shader: wspólne dla słońca i lamp ---------------- */
+const COMMON = /* glsl */`
+		float gameLabIGN( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
+		vec2 gameLabVogel( int i, int n, float phi ) {
+			float r = sqrt( ( float( i ) + 0.5 ) / float( n ) ), t = float( i ) * 2.399963229728653 + phi;
+			return vec2( cos( t ), sin( t ) ) * r;
+		}
+`;
+
 /* ---------------- shader: getSunShadow podmieniony w ShaderChunk (raz, przy imporcie) ---------------- */
 const SUN_SHADOW = /* glsl */`
 	#if NUM_SUN_LIGHT_SHADOWS > 0
 		// GameLaboratory (js/render/shadows.js): skala kaskady z jej macierzy — uv na metr (x, y) i głębia na metr (z)
 		vec3 gameLabCascadeScale( mat4 m ) {
 			return vec3( length( vec3( m[ 0 ][ 0 ], m[ 1 ][ 0 ], m[ 2 ][ 0 ] ) ), length( vec3( m[ 0 ][ 1 ], m[ 1 ][ 1 ], m[ 2 ][ 1 ] ) ), length( vec3( m[ 0 ][ 2 ], m[ 1 ][ 2 ], m[ 2 ][ 2 ] ) ) );
-		}
-		float gameLabIGN( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
-		vec2 gameLabVogel( int i, int n, float phi ) {
-			float r = sqrt( ( float( i ) + 0.5 ) / float( n ) ), t = float( i ) * 2.399963229728653 + phi;
-			return vec2( cos( t ), sin( t ) ) * r;
 		}
 		#if defined( SHADOWMAP_TYPE_BASIC )
 		// miękki cień (PCSS): szukanie przeszkód wokół punktu, półcień z odległości przeszkoda → punkt, filtr tej szerokości
@@ -139,6 +149,107 @@ const BASIC_SHADOW = /* glsl */`
 		}
 `;
 
+/* ---------------- shader: miękki cień lamp (reflektor, światło punktowe) ---------------- */
+// N — normalna ścianki (świat), size — promień świecącej powierzchni (m). Szukanie przeszkód w stożku od lampy do punktu,
+// półcień = size × (odległość punktu − przeszkody) / przeszkody — jak z tarczy tej wielkości. LAMP_MAX — największy kąt filtru (rad).
+const LAMP_MAX = 0.16, LAMP_SEARCH = 16, LAMP_TAPS = 24;
+const LAMP_SHADOW = /* glsl */`
+	#if defined( SHADOWMAP_TYPE_BASIC ) && NUM_SPOT_LIGHT_SHADOWS > 0
+		uniform mat4 spotLightMatrix[ NUM_SPOT_LIGHT_COORDS ];
+		float gameLabSpotShadow( sampler2D shadowMap, mat4 m, vec2 mapSize, float intensity, float size, vec4 coord, vec3 N ) {
+			if ( coord.w <= 0.0 ) return 1.0;
+			vec2 uv = coord.xy / coord.w;
+			if ( uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0 || coord.z > coord.w ) return 1.0;
+			// z macierzy lampy: osie, skala (uv na radian w osi) i zapis głębi d = A + B / z
+			vec4 r0 = vec4( m[ 0 ][ 0 ], m[ 1 ][ 0 ], m[ 2 ][ 0 ], m[ 3 ][ 0 ] ), r1 = vec4( m[ 0 ][ 1 ], m[ 1 ][ 1 ], m[ 2 ][ 1 ], m[ 3 ][ 1 ] );
+			vec4 r2 = vec4( m[ 0 ][ 2 ], m[ 1 ][ 2 ], m[ 2 ][ 2 ], m[ 3 ][ 2 ] ), r3 = vec4( m[ 0 ][ 3 ], m[ 1 ][ 3 ], m[ 2 ][ 3 ], m[ 3 ][ 3 ] );
+			float A = dot( r2.xyz, r3.xyz ), B = r2.w - A * r3.w;
+			vec3 X = r0.xyz - 0.5 * r3.xyz, Y = r1.xyz - 0.5 * r3.xyz;
+			vec2 k = vec2( length( X ), length( Y ) );
+			float z = coord.w;
+			vec3 n = vec3( dot( N, X ) / k.x, dot( N, Y ) / k.y, dot( N, r3.xyz ) );   // normalna w układzie lampy
+			vec2 q0 = ( uv - 0.5 ) / k;
+			float den0 = dot( n, vec3( q0, 1.0 ) );                                       // płaszczyzna: z(q) = z · den0 / den(q)
+			float cs = clamp( abs( den0 ) / length( vec3( q0, 1.0 ) ), 0.2, 1.0 ), texel = 1.0 / ( k.x * mapSize.x );
+			float bias = ( 0.0008 + texel * ( 0.4 + 0.8 * sqrt( 1.0 - cs * cs ) / cs ) ) * z;   // teksel mapy na pochyłej ściance
+			float phi = gameLabIGN( gl_FragCoord.xy ) * PI2;
+			float search = clamp( 1.3 * size / z, 2.0 * texel, GL_LAMP_MAX );   // przeszkody od ok. 0,45 odległości do punktu
+			float sum = 0.0, cnt = 0.0;
+			for ( int i = 0; i < GL_LAMP_SEARCH; i ++ ) {
+				vec2 o = gameLabVogel( i, GL_LAMP_SEARCH, phi ) * search;
+				float den = dot( n, vec3( q0 + o, 1.0 ) ), zp = abs( den ) > 1e-4 ? z * clamp( den0 / den, 0.6, 1.6 ) : z;
+				float zs = B / ( textureLod( shadowMap, uv + o * k, 0.0 ).r - A );
+				if ( zs < zp - bias ) { sum += zs; cnt += 1.0; }
+			}
+			if ( cnt < 0.5 ) return 1.0;
+			float zb = sum / cnt, pen = clamp( size * ( z - zb ) / ( zb * z ), 1.2 * texel, GL_LAMP_MAX ), lit = 0.0;
+			for ( int i = 0; i < GL_LAMP_TAPS; i ++ ) {
+				vec2 o = gameLabVogel( i, GL_LAMP_TAPS, phi + 1.7 ) * pen;
+				float den = dot( n, vec3( q0 + o, 1.0 ) ), zp = abs( den ) > 1e-4 ? z * clamp( den0 / den, 0.6, 1.6 ) : z;
+				float zs = B / ( textureLod( shadowMap, uv + o * k, 0.0 ).r - A );
+				lit += step( zp - bias, zs );
+			}
+			return mix( 1.0, lit / float( GL_LAMP_TAPS ), intensity );
+		}
+	#endif
+	#if defined( SHADOWMAP_TYPE_BASIC ) && NUM_POINT_LIGHT_SHADOWS > 0
+		// odległość od lampy (m) zapisana w mapie sześciennej w kierunku dir (jednostkowym)
+		float gameLabCubeDist( samplerCube shadowMap, vec3 dir, float n, float f ) {
+			float d = textureLod( shadowMap, dir, 0.0 ).r;
+			#ifdef USE_REVERSED_DEPTH_BUFFER
+				d = 1.0 - d;
+			#endif
+			vec3 a = abs( dir );
+			return n * f / ( f - d * ( f - n ) ) / max( a.x, max( a.y, a.z ) );
+		}
+		float gameLabPointShadow( samplerCube shadowMap, vec2 mapSize, float intensity, float size, vec3 P, float n, float f, vec3 N ) {
+			float r = length( P );
+			if ( r >= f || r <= n ) return 1.0;
+			vec3 dir = P / r, t = normalize( cross( dir, abs( dir.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 ) ) ), b = cross( dir, t );
+			float dn = dot( dir, N ), cs = clamp( abs( dn ), 0.2, 1.0 ), texel = 2.0 / mapSize.x;
+			float bias = ( 0.0008 + texel * ( 0.4 + 0.8 * sqrt( 1.0 - cs * cs ) / cs ) ) * r;
+			float phi = gameLabIGN( gl_FragCoord.xy ) * PI2;
+			float search = clamp( 1.3 * size / r, 2.0 * texel, GL_LAMP_MAX );
+			float sum = 0.0, cnt = 0.0;
+			for ( int i = 0; i < GL_LAMP_SEARCH; i ++ ) {
+				vec2 o = gameLabVogel( i, GL_LAMP_SEARCH, phi ) * search;
+				vec3 d = normalize( dir + t * o.x + b * o.y );
+				float den = dot( d, N ), rp = abs( den ) > 1e-4 ? r * clamp( dn / den, 0.6, 1.6 ) : r;   // odległość do płaszczyzny ścianki
+				float rs = gameLabCubeDist( shadowMap, d, n, f );
+				if ( rs < rp - bias ) { sum += rs; cnt += 1.0; }
+			}
+			if ( cnt < 0.5 ) return 1.0;
+			float rb = sum / cnt, pen = clamp( size * ( r - rb ) / ( rb * r ), 1.2 * texel, GL_LAMP_MAX ), lit = 0.0;
+			for ( int i = 0; i < GL_LAMP_TAPS; i ++ ) {
+				vec2 o = gameLabVogel( i, GL_LAMP_TAPS, phi + 1.7 ) * pen;
+				vec3 d = normalize( dir + t * o.x + b * o.y );
+				float den = dot( d, N ), rp = abs( den ) > 1e-4 ? r * clamp( dn / den, 0.6, 1.6 ) : r;
+				lit += step( rp - bias, gameLabCubeDist( shadowMap, d, n, f ) );
+			}
+			return mix( 1.0, lit / float( GL_LAMP_TAPS ), intensity );
+		}
+	#endif
+`.replace(/GL_LAMP_MAX/g, LAMP_MAX.toFixed(3)).replace(/GL_LAMP_SEARCH/g, String(LAMP_SEARCH)).replace(/GL_LAMP_TAPS/g, String(LAMP_TAPS));
+
+// wywołania w pętli świateł: lampa z rozmiarem (ujemny shadowRadius) idzie do miękkiego cienia, reszta — jak dotąd
+const POINT_CALL = 'getPointShadow( pointShadowMap[ i ], pointLightShadow.shadowMapSize, pointLightShadow.shadowIntensity, pointLightShadow.shadowBias, pointLightShadow.shadowRadius, vPointShadowCoord[ i ], pointLightShadow.shadowCameraNear, pointLightShadow.shadowCameraFar )';
+const SPOT_CALL = 'getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowIntensity, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] )';
+const LAMP_NORMAL = /* glsl */`
+#if defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_BASIC ) && ( NUM_POINT_LIGHT_SHADOWS > 0 || NUM_SPOT_LIGHT_SHADOWS > 0 )
+	// normalna ścianki z pochodnych położenia (poza warunkami i pętlami)
+	vec3 gameLabFaceNormal = inverseTransformDirection( normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ), viewMatrix );
+#endif
+IncidentLight directLight;`;
+const lampCalls = `
+#if defined( SHADOWMAP_TYPE_BASIC )
+	#define GAMELAB_POINT_SHADOW( i, s ) ( s.shadowRadius < 0.0 ? gameLabPointShadow( pointShadowMap[ i ], s.shadowMapSize, s.shadowIntensity, - s.shadowRadius, vPointShadowCoord[ i ].xyz, s.shadowCameraNear, s.shadowCameraFar, gameLabFaceNormal ) : getPointShadow( pointShadowMap[ i ], s.shadowMapSize, s.shadowIntensity, s.shadowBias, s.shadowRadius, vPointShadowCoord[ i ], s.shadowCameraNear, s.shadowCameraFar ) )
+	#define GAMELAB_SPOT_SHADOW( i, s ) ( s.shadowRadius < 0.0 ? gameLabSpotShadow( spotShadowMap[ i ], spotLightMatrix[ i ], s.shadowMapSize, s.shadowIntensity, - s.shadowRadius, vSpotLightCoord[ i ], gameLabFaceNormal ) : getShadow( spotShadowMap[ i ], s.shadowMapSize, s.shadowIntensity, s.shadowBias, s.shadowRadius, vSpotLightCoord[ i ] ) )
+#else
+	#define GAMELAB_POINT_SHADOW( i, s ) getPointShadow( pointShadowMap[ i ], s.shadowMapSize, s.shadowIntensity, s.shadowBias, max( s.shadowRadius, 0.5 ), vPointShadowCoord[ i ], s.shadowCameraNear, s.shadowCameraFar )
+	#define GAMELAB_SPOT_SHADOW( i, s ) getShadow( spotShadowMap[ i ], s.shadowMapSize, s.shadowIntensity, s.shadowBias, max( s.shadowRadius, 0.5 ), vSpotLightCoord[ i ] )
+#endif
+`;
+
 function patch() {
   const C = THREE.ShaderChunk, src = C.shadowmap_pars_fragment;
   if (src.includes('gameLabCascadeScale')) return true;
@@ -146,10 +257,32 @@ function patch() {
   // ostatnia (zwykła) wersja getShadow — dla BasicShadowMap
   const e = src.lastIndexOf('\t#else\n\t\tfloat getShadow( sampler2D shadowMap', a), f = src.indexOf('\t#endif\n\t#if NUM_SUN_LIGHT_SHADOWS > 0\n\t\tfloat getSunShadow(', e);
   if (a < 0 || b < 0 || e < 0 || f < 0) { console.warn('shadows.js: Three shadow chunk changed — soft sun shadows off'); return false; }
-  C.shadowmap_pars_fragment = src.slice(0, e) + '\t#else\n' + BASIC_SHADOW + src.slice(f, a) + SUN_SHADOW + src.slice(b);
+  C.shadowmap_pars_fragment = src.slice(0, e) + '\t#else\n' + BASIC_SHADOW + src.slice(f, a) + COMMON + SUN_SHADOW + LAMP_SHADOW + src.slice(b);
   return true;
 }
 export const SOFT_SHADOWS_READY = patch();
+function patchLamps() {
+  const C = THREE.ShaderChunk, s = C.lights_fragment_begin;
+  if (s.includes('gameLabFaceNormal')) return true;
+  if (!SOFT_SHADOWS_READY || !s.includes(POINT_CALL) || !s.includes(SPOT_CALL) || !s.includes('IncidentLight directLight;')) { console.warn('shadows.js: Three light chunk changed — soft lamp shadows off'); return false; }
+  C.lights_fragment_begin = lampCalls + s.replace('IncidentLight directLight;', LAMP_NORMAL).replace(POINT_CALL, 'GAMELAB_POINT_SHADOW( UNROLLED_LOOP_INDEX, pointLightShadow )').replace(SPOT_CALL, 'GAMELAB_SPOT_SHADOW( UNROLLED_LOOP_INDEX, spotLightShadow )');
+  return true;
+}
+export const LAMP_SHADOWS_READY = patchLamps();
+
+// softLamp(light, { size, map, near, far, still }) — cień lampy (SpotLight, PointLight): size — promień świecącej
+//   powierzchni [m], map — bok mapy (światło punktowe: ściana sześcianu), near — najbliższa przeszkoda [m], far — zasięg
+//   cienia [m] (domyślnie zasięg światła albo 30 m), still — mapa liczona tylko na żądanie (light.shadow.needsUpdate = true)
+export function softLamp(light, { size = 0.05, map = light.isPointLight ? 512 : 1024, near = 0.05, far = 0, still = false } = {}) {
+  if (!light || !(light.isSpotLight || light.isPointLight)) throw new Error('softLamp: a SpotLight or a PointLight');
+  for (const [k, v, lo, hi] of [['size', size, 0.0005, 2], ['map', map, 64, 4096], ['near', near, 0.0005, 5], ['far', far, 0, 2000]]) if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`softLamp: ${k} — a number from ${lo} to ${hi}`);
+  const s = light.shadow; light.castShadow = true;
+  s.radius = -size; s.bias = -0.0012 * near; s.normalBias = 0.004;   // bias (tylko ostry cień): zapis głębi zależy od near — ok. 1 cm na 3 m
+  s.camera.near = near; s.camera.far = far || light.distance || 30; s.camera.updateProjectionMatrix();
+  if (s.mapSize.x !== map) { s.mapSize.set(map, map); if (s.map) { s.map.dispose(); s.map = null; } }
+  s.autoUpdate = !still; s.needsUpdate = true;
+  return light;
+}
 
 /* ---------------- słońce: SunLight z celem (target), jak DirectionalLight ---------------- */
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _s = new THREE.Sphere();
@@ -203,7 +336,11 @@ export function applyShadows({ renderer, scene, sun }, { level = SHADOW_DEFAULT.
     if (renderer.shadowMap.type !== type) {
       renderer.shadowMap.type = type; renderer.shadowMap.needsUpdate = true;
       if (sun && sun.shadow && sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-      if (scene) scene.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); });
+      if (scene) scene.traverse((o) => {
+        // mapy lamp liczone na żądanie mają inny rodzaj tekstury przy cieniu ostrym i miękkim — od nowa
+        if (o.isLight && o.shadow && o.shadow.map && o !== sun) { o.shadow.map.dispose(); o.shadow.map = null; o.shadow.needsUpdate = true; }
+        const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; });
+      });
     }
   }
 }

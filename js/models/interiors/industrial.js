@@ -64,13 +64,14 @@ export function reveal(u0, v0, u1, v1, t, mat) {
   add(new THREE.BoxGeometry(0.001, h, t), u1, v0 + h / 2, -t / 2);
   return g;
 }
+// (lampy: userData.lampSize — promień świecącej powierzchni w metrach, miękkość cienia: js/render/lamp-shadows.js)
 // oprawa świetlówkowa 2 × 1,2 m na suficie: obudowa, raster, klosz świecący, światło punktowe pod nią
 export function fluorescent({ len = 1.25, light = true, intensity = LAMP_CD } = {}) {
   const M = materials(), g = new THREE.Group(); g.name = 'fluorescent lamp';
   const body = mesh(new THREE.BoxGeometry(len, 0.07, 0.24), M.steel); body.position.y = -0.035; g.add(body);
   const dif = mesh(new THREE.BoxGeometry(len - 0.04, 0.01, 0.2), M.diffuser, false); dif.position.y = -0.072; g.add(dif);
   for (let i = 1; i < 8; i++) { const b = mesh(new THREE.BoxGeometry(0.004, 0.018, 0.2), M.steel, false); b.position.set(-len / 2 + 0.02 + i * (len - 0.04) / 8, -0.08, 0); g.add(b); }
-  if (light) { const L = new THREE.PointLight(COOL, intensity, 0, 2); L.position.y = -0.2; L.name = 'lamp'; g.add(L); }
+  if (light) { const L = new THREE.PointLight(COOL, intensity, 0, 2); L.position.y = -0.2; L.name = 'lamp'; L.userData.lampSize = 0.25; g.add(L); }
   return g;
 }
 // lampa ścienna w koszu (tunel): oprawa hermetyczna z osłoną z prętów
@@ -79,7 +80,7 @@ export function bulkhead({ light = true, intensity = LAMP_CD * 0.7 } = {}) {
   const base = mesh(new THREE.BoxGeometry(0.34, 0.12, 0.08), M.steel); g.add(base);
   const glass = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.3, 16).rotateZ(Math.PI / 2), M.diffuser, false); glass.position.z = 0.06; g.add(glass);
   for (let i = 0; i < 5; i++) { const r = mesh(new THREE.TorusGeometry(0.055, 0.004, 4, 16).rotateY(Math.PI / 2), M.steel, false); r.position.set(-0.12 + i * 0.06, 0, 0.06); g.add(r); }
-  if (light) { const L = new THREE.PointLight(COOL, intensity, 0, 2); L.position.z = 0.25; L.name = 'lamp'; g.add(L); }
+  if (light) { const L = new THREE.PointLight(COOL, intensity, 0, 2); L.position.z = 0.25; L.name = 'lamp'; L.userData.lampSize = 0.09; g.add(L); }
   return g;
 }
 // korytko kablowe (siatkowe, ocynkowane) wzdłuż x od 0 do len, szerokość w, z wiązką kabli; na wspornikach do ściany (−z)

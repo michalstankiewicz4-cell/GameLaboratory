@@ -51,13 +51,15 @@ modelu `degauss`, SfxKit).
 - **Opis**.
 - **Ustawienia** — pokój: szerokość, głębokość, wysokość (co 15 cm), głębokość wody, paneli w rzędzie; laboratorium
   akceleratora: długość tunelu i korytarza, ziarno skały; Domyślne. Model — lista na pasku.
+- **Obraz** — cienie lamp (brak, ostre, miękkie; `js/render/lamp-shadows.js` — cztery lampy najbliżej kamery) i zakamarki
+  (okluzja otoczenia: siła i zasięg w metrach; `js/render/screen-ao.js`). Zapis `gameLab.interiors.image.v1`.
 - **Kamera** — pokój: Z zewnątrz i W środku; laboratorium akceleratora: Całość, Laboratorium, Tunel, Korytarz w skale; przeciąganie — obrót, kółko — odległość, W A S D — przesuwanie.
 - **Wydajność** — z modelem: podłoga (m²), liczba kafli, woda (litry), panele.
 
 ## Dla AI
 
 `InteriorsApi.model('tiled' | 'accel')`, `get()`, `set({ … })` (tylko znane pola w granicach `PARAMS` bieżącego modelu;
-odrzucone w `bad`), `defaults()`, `views()`, `view(id)`, `params` (opis suwaków); laboratorium akceleratora:
+odrzucone w `bad`), `defaults()`, `views()`, `view(id)`, `image({ shadows: 'off' | 'sharp' | 'soft', ao, aoRadius })` (bez argumentu — stan), `params` (opis suwaków); laboratorium akceleratora:
 `monitors()`, `power(i, on)`, `degauss(i)`, `zoom(i | null)`, `flash(siła)` — strzał w tarczę (błysk w komorze; też przycisk w oknie Ustawienia).
 
 ## W scenie

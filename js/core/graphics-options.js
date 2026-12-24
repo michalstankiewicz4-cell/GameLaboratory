@@ -53,6 +53,8 @@ export const GRAPHICS_OPTIONS = [
     tiers: { min: false, normal: true, max: true }, auto: false },
   { id: 'contactShadows', group: 'shadows', kind: 'toggle', label: 'Contact shadows (where things touch)', labelPl: 'Cienie kontaktowe (przy styku)', def: true, cost: 'medium', needs: 'shadows',
     tiers: { min: false, normal: true, max: true }, hint: 'Darkens gaps under and next to objects that the shadow map is too coarse for.', hintPl: 'Przyciemnia szczeliny pod przedmiotami i tuż obok nich — tam, gdzie mapa cieni jest za gruba.' },
+  { id: 'ambientOcclusion', group: 'shadows', kind: 'toggle', label: 'Dark corners (ambient occlusion)', labelPl: 'Ciemniejsze zakamarki (okluzja otoczenia)', def: false, cost: 'medium',
+    hint: 'Corners, gaps and places where things meet get less light from around.', hintPl: 'Kąty, szczeliny i miejsca styku dostają mniej światła z otoczenia.' },
   { id: 'translucency', group: 'shadows', kind: 'toggle', label: 'Light through leaves and paper', labelPl: 'Światło przez liście i papier', def: true, cost: 'low', needs: 'shadows',
     tiers: { min: false, normal: true, max: true } },
   { id: 'smallShadows', group: 'shadows', kind: 'toggle', label: 'Small parts cast shadows', labelPl: 'Drobne części rzucają cień', def: true, cost: 'low', needs: 'shadows',

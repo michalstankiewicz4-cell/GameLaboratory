@@ -189,6 +189,42 @@ rysuje (perspektywa albo ortograficzna). Ograniczenie: to przyciemnienie gotoweg
 w miejscu już zacienionym przyciemnia trochę dalej (jak cień otoczenia); bez wygładzania w czasie widać drobny szum.
 Włączony w świecie edytora i gry (`js/engine/world.js`), opcja gry `contactShadows`; laboratoria — bez niego.
 
+### Miękkie cienie lamp (0.199.0)
+
+`js/render/shadows.js` — `softLamp(light, { size, map, near, far, still })` włącza cień reflektora albo światła punktowego;
+`size` to promień świecącej powierzchni w metrach. Półcień = `size × (z − z_przeszkody) / (z_przeszkody × z)` — jak z tarczy
+tej wielkości: ostry przy styku, szerszy dalej i przy większej lampie. 16 próbek szukania przeszkód, 24 próbki filtru,
+najwyżej 0,16 rad. Próbka porównywana jest z płaszczyzną ścianki (normalna z pochodnych położenia), więc szeroki filtr nie
+zacienia ściany nią samą. Rozmiar idzie do shadera jako ujemny `shadow.radius`; lampy z dodatnim działają jak dotąd.
+Przy ostrych cieniach (`gfx.shadowSoft` wyłączone) ta sama lampa daje cień ostry.
+
+Światło punktowe rysuje mapę sześć razy, a materiał mieści 16 tekstur — `js/render/lamp-shadows.js`
+(`createLampShadows(root)`) wybiera najwyżej 4 lampy najbliżej kamery i liczy ich mapy tylko raz (nieruchome wnętrze).
+Rozmiar lampy podaje model: `light.userData.lampSize`.
+
+Sprawdzenie (stół z przedmiotami, 960 × 600, średnia różnica od wzorca — 96 ostrych cieni z lampy przesuwanej po jej tarczy,
+w stopniach 0–255): światło punktowe 0,19 (cień ostry 0,43), reflektor 0,24 (0,46).
+
+### Zakamarki — okluzja otoczenia (0.199.0)
+
+`js/render/screen-ao.js`, `look.setAO(siła, promień w metrach)` — z głębi obrazu, metodą horyzontów (GTAO, Jimenez i in. 2016):
+w połowie rozdzielczości, 2 płaszczyzny × 2 strony × 5 kroków, wygładzenie 4 × 4 omijające krawędzie. Próbki zawsze ze środka
+piksela głębi — inaczej podłoga oglądana pod kątem ma pasy. Opcja gry `ambientOcclusion` (domyślnie wyłączona; siła `AO = 0,7`,
+promień 0,5 m). Ograniczenia: widzi tylko to, co na obrazie; szkło i woda są pomijane; przyciemnia gotowy obraz, więc także
+światło lamp.
+
+### Szybka głębia ostrości (0.199.0)
+
+`js/render/film/fast-dof.js`, `look.setDof({ aperture, focus } | null)` — jedno rysowanie sceny i rozmycie z głębi, krążek
+rozproszenia z tej samej soczewki cienkiej co w dokładnej kamerze (`shoot.js`). Małe krążki (do 6 pikseli) wprost z pełnego
+obrazu, większe z połowy rozdzielczości (48 próbek). Przyciemnienie zakamarków nakładane jest przed rozmyciem, cień kontaktowy
+jest wtedy wyłączony. Bez rozmycia ruchu.
+
+Różnica od wzorca (256 podklatek, ta sama miara): otwór 5 cm — 0,49 i 0,53 (8 podklatek: 0,46 w pierwszym ujęciu); otwór
+20 cm — 1,27 (8 podklatek: 1,28). Czas klatki tej sceny na karcie programowej (SwiftShader, bez prawdziwej karty): zwykła ok. 320 ms,
+z zakamarkami ok. 365 ms, z głębią ok. 495 ms, dokładna z 8 podklatek ok. 2020 ms. Na prawdziwej karcie proporcje mogą być inne —
+sprawdzać oknem Wydajność.
+
 ### Światło przez liście i papier (0.158.0)
 
 `js/render/translucency.js` — `translucent(material, { amount, tint })` dokłada w `RE_Direct_Physical` światło
