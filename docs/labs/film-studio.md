@@ -20,6 +20,7 @@ w studiu” niżej). Plan drogi (drzewa, Polonez, trąba) wspólny z kamerą: `j
 | `js/labs/film-studio/set-studio.js` | plan „studio”: prowadzący, ekran, cztery kamery — ten sam interfejs co droga |
 | `js/labs/film-studio/host-moves.js`, `pigeon-actor.js`, `screen-slides.js` | chodzenie prowadzącego, gołąb, slajdy |
 | `js/audio/voice/voice-pack.js`, `assets/voices/` | nagrane głosy odcinków (`docs/tools/voice.md`) |
+| `assets/films/` | gotowe odcinki jako MP4, do linkowania i na bloga (skompresowane: H.264, CRF 27); player ich nie używa — liczy film z danych |
 | `tools/film/build.mjs` | scenariusz `<nazwa>.script.json` → gotowy film |
 | `js/render/film/films/` | gotowe filmy w studiu jako projekty (przykłady `SAMPLES`) |
 
