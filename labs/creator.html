@@ -24,6 +24,7 @@
 <script src="../ui/shell/envswitch.js"></script>
 <div class="bar">
   <div class="envSwitch groupSwitch" data-group="life"></div>
+  <select class="lab" id="subject" title="What is on the stage"><option value="">Creature editor</option></select>
   <span class="sp"></span>
 </div>
 <div class="foot"><span id="fps" data-auto></span><span class="sp"></span><span>GameLaboratory</span></div>
@@ -33,6 +34,20 @@
   <div class="hudPanel">
     <div id="hudTitle" class="stdName">CREATOR</div>
     <div id="stats"></div>
+  </div>
+</div>
+<div data-window="character" data-title="Character" data-title-pl="Postać">
+  <div class="hudPanel">
+    <div class="secHd first">WHAT IT DOES</div>
+    <div class="prow"><span>Gesture</span><select class="lab" id="cGesture"></select></div>
+    <label class="chk"><input type="checkbox" id="cSit"><span>Sitting on the studio chair</span></label>
+    <div class="secHd">SPEECH (POLISH)</div>
+    <textarea class="lab" id="cText" maxlength="400" spellcheck="false" lang="pl"></textarea>
+    <div class="twoBtns"><button class="tBtn" id="cSay">SAY IT</button><button class="tBtn" id="cHush">STOP</button></div>
+    <div class="secHd">PARTS</div>
+    <label class="sl"><span>Take apart</span><b id="cExV">0%</b></label>
+    <input type="range" id="cEx" min="0" max="1" step="0.01" value="0">
+    <div class="prow"><span>Show</span><select class="lab" id="cPart"></select></div>
   </div>
 </div>
 <div id="hud" data-window="spine" data-title="Body" data-title-pl="Ciało">
@@ -106,7 +121,10 @@
   </div>
 </div>
 <div class="hudPanel" data-std="camera">
-  <div class="twoBtns">
+  <div class="threeBtns hidden" id="cCams">
+    <button class="tBtn" data-cam="whole">WHOLE</button><button class="tBtn" data-cam="face">FACE</button><button class="tBtn" data-cam="back">BACK</button>
+  </div>
+  <div class="twoBtns" id="eCams">
     <button class="tBtn on" id="vSide" title="The camera from the side (best for dragging)">SIDE VIEW</button>
     <button class="tBtn" id="vFree" title="Turn the camera freely">FREE VIEW</button>
   </div>

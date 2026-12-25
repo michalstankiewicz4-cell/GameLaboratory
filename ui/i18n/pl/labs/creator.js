@@ -13,3 +13,8 @@ window.LabPL.add({
   "CREATOR": "EDYTOR", "Paste a design here, then LOAD again": "Wklej tu projekt, potem znowu WCZYTAJ", "Back": "Wstecz", "Forward": "Dalej",
 });
 window.LabPL.add({ "Point": "Punkt", "of": "z" }, { frag: true });
+window.LabPL.add({
+  "What is on the stage": "Co stoi na scenie", "Creature editor": "Edytor stworów", "WHAT IT DOES": "CO ROBI", "Gesture": "Gest", "Sitting on the studio chair": "Siedzi na fotelu ze studia",
+  "SPEECH (POLISH)": "MOWA (PO POLSKU)", "SAY IT": "POWIEDZ", "STOP": "STOP", "PARTS": "CZĘŚCI", "Take apart": "Rozłóż na części", "Show": "Pokaż", "Parts": "Części",
+  "WHOLE": "CAŁOŚĆ", "FACE": "TWARZ", "BACK": "TYŁ",
+});

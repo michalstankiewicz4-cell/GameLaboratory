@@ -3,6 +3,11 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.0 — 2026-12-25
+
+### Dodane
+- Rodzina modeli „Postacie”: robot-zegarmistrz. Szczegóły: główny `CHANGELOG.md`, program 0.202.0.
+
 ## 0.88.0 — 2026-12-24
 
 ### Dodane

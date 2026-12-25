@@ -15,14 +15,17 @@ const isMatKit = (m) => !!(m && m.userData && m.userData.matDef);
 
 // oś rzutu z normalnej: 0 — x, 1 — y, 2 — z (kolejność jak w metricUV: przy remisie poziome, potem ±X)
 const axisOf = (x, y, z) => { const a = Math.abs(x), b = Math.abs(y), c = Math.abs(z); return b >= a && b >= c ? 1 : a >= c ? 0 : 2; };
-// Osobne kopie wierzchołków dla każdego kierunku rzutu trójkątów (kierunek z sumy normalnych trójkąta); zwraca oś rzutu
+// Osobne kopie wierzchołków dla każdego kierunku rzutu trójkątów (kierunek z samej ściany, nie z wygładzonych normalnych: na ostrej
+// krawędzi bryły toczonej normalna jest pośrednia i rzut wypadałby wzdłuż ściany; trójkąt bez pola — suma normalnych); zwraca oś rzutu
 // każdego wierzchołka. Dla każdego rzutu pudełkowego (też fitUV wagonów, uvMeters złomowiska, jaskinie). Ponowne wywołanie
 // niczego nie zmienia. Geometria z celami morfu albo bez rozdzielania — osie z normalnych wierzchołków.
 export function splitByAxis(g) {
-  const ix = g.index, n = g.attributes.normal, N = ix ? ix.count : g.attributes.position.count, at = (k) => (ix ? ix.getX(k) : k), src = [], axes = [], ids = new Map(), out = [];
+  const ix = g.index, n = g.attributes.normal, ps = g.attributes.position, N = ix ? ix.count : g.attributes.position.count, at = (k) => (ix ? ix.getX(k) : k), src = [], axes = [], ids = new Map(), out = [];
   if (g.userData.splitUV === false || Object.keys(g.morphAttributes).length || Object.values(g.attributes).some((b) => b.isInterleavedBufferAttribute)) return Array.from({ length: n.count }, (_, i) => axisOf(n.getX(i), n.getY(i), n.getZ(i)));
   for (let k = 0; k < N; k += 3) {
-    const t = [at(k), at(k + 1), at(k + 2)]; let x = 0, y = 0, z = 0; for (const i of t) { x += n.getX(i); y += n.getY(i); z += n.getZ(i); }
+    const t = [at(k), at(k + 1), at(k + 2)]; const ax = ps.getX(t[0]), ay = ps.getY(t[0]), az = ps.getZ(t[0]), ux = ps.getX(t[1]) - ax, uy = ps.getY(t[1]) - ay, uz = ps.getZ(t[1]) - az, vx = ps.getX(t[2]) - ax, vy = ps.getY(t[2]) - ay, vz = ps.getZ(t[2]) - az;
+    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    if (Math.hypot(x, y, z) < 1e-12) { x = y = z = 0; for (const i of t) { x += n.getX(i); y += n.getY(i); z += n.getZ(i); } }
     const a = axisOf(x, y, z); for (const i of t) { const key = i * 3 + a; let j = ids.get(key); if (j === undefined) { ids.set(key, j = src.length); src.push(i); axes.push(a); } out.push(j); }
   }
   // nic do rozdzielenia: wierzchołki zostają na swoich miejscach

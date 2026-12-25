@@ -1,4 +1,5 @@
 import { themeBackdrop, drawStudioFloor } from "../shared/backdrop.js";
+import { createCharacterStage, CHARACTERS, GESTURES } from './character.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 // The creature editor's own script (labs/creator.html): a design (LifeKit
 // design.js) built into a creature, handles to shape it, and its walk.
@@ -94,13 +95,14 @@ function onPlane(e) {
   ray.setFromCamera(mouse, camera); return ray.ray.intersectPlane(plane, hit) ? hit : null;
 }
 view.addEventListener("pointerdown", (e) => {
-  if (state.mode !== "edit" || e.button !== 0) return;
+  if (chars.id || state.mode !== "edit" || e.button !== 0) return;
   const h = pick(e); if (!h) return;
   drag = Object.assign({ shift: cre.handles.shift }, h); controls.enabled = false;
   if (h.kind === "spine") state.sel = h.i; else state.leg = h.k;
   showSel(); drawHandles(); e.preventDefault();
 });
 window.addEventListener("pointermove", (e) => {
+  if (chars.id) return;
   if (!drag) { view.style.cursor = state.mode === "edit" && pick(e) ? "grab" : ""; return; }
   const p = onPlane(e); if (!p) return;
   if (drag.kind === "spine") {
@@ -116,7 +118,7 @@ window.addEventListener("pointermove", (e) => {
 const endDrag = () => { if (drag) { drag = null; controls.enabled = true; dirty = true; } };
 onGestureEnd(window, endDrag); onFocusLoss(endDrag);
 view.addEventListener("wheel", (e) => {
-  if (state.mode !== "edit") return;
+  if (chars.id || state.mode !== "edit") return;
   const h = pick(e); if (!h || h.kind !== "spine") return;
   e.preventDefault(); e.stopPropagation();
   const q = design.spine[h.i]; q.r = Math.max(0.01, Math.min(0.6, q.r * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
@@ -214,6 +216,40 @@ function frameCamera() {
   camera.position.set(span * 2.1, Math.max(...ys) * 0.6, zc + 0.01);
 }
 
+// ---------- characters (js/models/characters/): the hosts of the film blogs, whole and part by part ----------
+// PL — the page's language, the characters' names come in both
+const PL = !!(window.LabMenu && window.LabMenu.LANG === "pl"), CKEY = "creatorLab.character", camOf = { whole: [[0.9, 1.25, 3.6], [0, 0.85, 0]], face: [[0.25, 0, 1.05], [0, 0, 0.02]], back: [[-1.1, 1.35, -3.4], [0, 0.85, 0]] };
+const chars = createCharacterStage({ scene, onChange: showCharacter });
+const opt = (v, text) => { const o = document.createElement("option"); o.value = v; o.textContent = text; return o; };
+CHARACTERS.forEach((c) => $("subject").append(opt(c.id, PL ? c.namePl : c.name)));
+Object.entries(GESTURES).forEach(([k, [en, pl]]) => $("cGesture").append(opt(k, PL ? pl : en)));
+$("cText").value = "Dzień dobry. Jestem Klod i składam rzeczy z małych części. A tę puszkę znalazłem na złomowisku.";
+let partsOf = "";
+function showCharacter() {
+  const on = !!chars.id, S = chars.state;
+  $("subject").value = chars.id; $("hud").classList.toggle("offStage", on); $("opt").classList.toggle("offStage", on); document.querySelector('[data-window="character"]').classList.toggle("offStage", !on);
+  $("cCams").classList.toggle("hidden", !on); $("eCams").classList.toggle("hidden", on); $("hint").classList.toggle("hidden", on);
+  if (cre) cre.group.visible = !on; handles.visible = !on;
+  if (!on) { partsOf = ""; if (cre) { showStats(); $("hudTitle").textContent = design.name.toUpperCase(); } return; }
+  if (partsOf !== chars.id) { partsOf = chars.id; $("cPart").replaceChildren(opt("", PL ? "Wszystkie części" : "All parts"), ...chars.kit.parts.map((p) => opt(p.id, PL ? p.namePl : p.name))); }
+  $("cGesture").value = S.gesture; $("cSit").checked = S.sit; $("cPart").value = S.part; $("cEx").value = S.explode; $("cExV").textContent = pc(S.explode); LabKit.paintSlider($("cEx"));
+  const c = CHARACTERS.find((x) => x.id === chars.id); $("hudTitle").textContent = (PL ? c.namePl : c.name).toUpperCase(); window.LabPerf.model(chars.kit.group);
+  $("stats").textContent = ""; [["Parts", chars.kit.parts.length], ["Height", chars.kit.info.height.toFixed(2) + " m"]].forEach(([k, v]) => { const r = document.createElement("div"); r.className = "row"; const a = document.createElement("span"); a.textContent = k; const b = document.createElement("b"); b.textContent = v; r.append(a, b); $("stats").appendChild(r); });
+}
+function charCamera(id) {
+  chars.tick(t); const [p, a] = camOf[id], o = id === "face" ? chars.kit.eye() : new THREE.Vector3(); controls.target.set(...a).add(o); camera.position.set(...p).add(o);
+  if (id !== "face" && chars.state.explode > 0.3) camera.position.sub(controls.target).multiplyScalar(1.7).add(controls.target);
+}
+const setSubject = (id) => { chars.set(id); try { localStorage.setItem(CKEY, id); } catch (e) { /* storage blocked */ } if (id) { chars.tick(t); charCamera("whole"); } else { if (cre) drawHandles(); frameCamera(); } };
+$("subject").addEventListener("change", () => setSubject($("subject").value));
+$("cGesture").addEventListener("change", () => chars.do({ gesture: $("cGesture").value }));
+$("cSit").addEventListener("change", () => chars.do({ sit: $("cSit").checked }));
+$("cEx").addEventListener("input", () => chars.do({ explode: +$("cEx").value }));
+$("cPart").addEventListener("change", () => chars.do({ part: $("cPart").value }));
+$("cSay").addEventListener("click", () => chars.say($("cText").value));
+$("cHush").addEventListener("click", () => chars.hush());
+[...$("cCams").children].forEach((b) => b.addEventListener("click", () => charCamera(b.dataset.cam)));
+
 // ---------- the loop ----------
 renderer.info.autoReset = false;
 function resize() { renderer.setSize(VS().w, VS().h, false); camera.aspect = VS().w / VS().h; camera.updateProjectionMatrix(); }
@@ -222,8 +258,9 @@ const clock = new THREE.Timer();
 let t = 0;
 function frame() {
   const t0 = performance.now(), dt = Math.min(clock.update().getDelta(), 0.05); t += dt;
-  if (dirty && performance.now() - lastBuild > 60) rebuild();
-  if (state.mode === "play") {
+  if (!chars.id && dirty && performance.now() - lastBuild > 60) rebuild();
+  if (chars.id) chars.tick(t);
+  else if (state.mode === "play") {
     cre.animate(t, dt, { gait: state.gait, speed: state.speed, layers: { look: state.look, low: state.low } });
     if (state.gait !== "idle") floorTex.offset.y -= (cre.ls ? cre.ls.spd : state.speed) * dt / 5;
   }
@@ -232,6 +269,9 @@ function frame() {
   LabPerf.end(renderer, performance.now() - t0);   // the Performance window (ui/shell/perf.js)
   requestAnimationFrame(frame);
 }
-resize(); rebuild(); showSel(); frameCamera(); frame();
-window.creatorLab = { state, backdrop, get design() { return design; }, get creature() { return cre; }, camera, controls, setMode, rebuild: () => { dirty = true; } };
+resize(); rebuild(); showSel(); frameCamera(); showCharacter();
+try { const c = localStorage.getItem(CKEY); if (c && chars.ids.includes(c)) setSubject(c); } catch (e) { /* storage blocked */ }
+frame();
+// character(id) — a character on the stage ('' — back to the creature), act({ gesture, sit, explode, part }), say(text)
+window.creatorLab = { character: (id) => { if (id === undefined) return chars.id; setSubject(id); return chars.id; }, characters: () => chars.ids.slice(), act: (o) => { chars.do(o); return { ...chars.state }; }, say: (text) => chars.say(text), hush: chars.hush, face: () => { if (chars.id) charCamera("face"); }, state, backdrop, get design() { return design; }, get creature() { return cre; }, camera, controls, setMode, rebuild: () => { dirty = true; } };
 })();

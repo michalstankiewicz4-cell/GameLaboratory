@@ -453,6 +453,46 @@
    "triangles": 24
   }
  },
+ "characters/robot-watchmaker": {
+  "counts": {
+   "hidden": 2,
+   "speck": 2
+  },
+  "fingerprint": {
+   "drawCalls": 100,
+   "materials": 15,
+   "size": [
+    0.68,
+    1.64,
+    0.3
+   ],
+   "triangles": 100463
+  },
+  "where": {
+   "hidden": "f0ed04f5",
+   "speck": "a60afe09"
+  }
+ },
+ "characters/robot-watchmaker-sitting": {
+  "counts": {
+   "hidden": 2,
+   "speck": 1
+  },
+  "fingerprint": {
+   "drawCalls": 100,
+   "materials": 15,
+   "size": [
+    0.49,
+    1.33,
+    0.63
+   ],
+   "triangles": 100463
+  },
+  "where": {
+   "hidden": "f0ed04f5",
+   "speck": "928302cc"
+  }
+ },
  "chem/attach-burette": {
   "counts": {},
   "fingerprint": {
@@ -2680,7 +2720,6 @@
    "sliver": 5,
    "speck": 16,
    "uvsmear": 5,
-   "uvstretch": 1,
    "zfight": 6
   },
   "fingerprint": {
@@ -2699,28 +2738,31 @@
    "sliver": "c35bd84d",
    "speck": "6655079a",
    "uvsmear": "8f35eb30",
-   "uvstretch": "3a1b4ab4",
    "zfight": "ef3a21f1"
   }
  },
  "interiors/film-studio": {
   "counts": {
+   "hidden": 2,
    "sliver": 13,
-   "speck": 4
+   "speck": 16,
+   "zfight": 1
   },
   "fingerprint": {
-   "drawCalls": 380,
-   "materials": 29,
+   "drawCalls": 480,
+   "materials": 44,
    "size": [
     8,
     3.6,
     8
    ],
-   "triangles": 139434
+   "triangles": 239897
   },
   "where": {
+   "hidden": "f0ed04f5",
    "sliver": "4de040a9",
-   "speck": "9718e7c3"
+   "speck": "1dac12a5",
+   "zfight": "8773b2c0"
   }
  },
  "interiors/tiled-room": {

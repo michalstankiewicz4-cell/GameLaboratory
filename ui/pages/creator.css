@@ -8,3 +8,5 @@
 #pairs .tBtn{ height:26px; min-width:44px; font-size:12px; }
 textarea.lab{ height:110px; width:100%; padding:6px; font-family:monospace; font-size:11px; resize:vertical; }
 #sel{ font-size:13px; color:var(--dim); margin:4px 0; }
+#cText{ height:74px; font-family:inherit; font-size:13px; }
+.chk{ display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; cursor:pointer; }

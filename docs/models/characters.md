@@ -1,0 +1,65 @@
+# Postacie prowadzących (`js/models/characters/`)
+
+Postacie do blogów w postaci filmu (właściciel, 2026-12-24/25: awatary Claude'a i GPT, złożone z części, które da się
+oglądać osobno i rozkładać). Oglądanie: edytor stworów (`labs/creator.html`, lista na pasku), studio filmowe
+w laboratorium wnętrz (`labs/interiors.html`, fotele w oknie Ustawienia), edytor sceny (rodzina „Postacie”).
+
+**Podział (właściciel, 2026-12-25): każdy autor montuje swoje odcinki sam.** Odcinek wspólny — do decyzji właściciela.
+Kwestie postaci pisze jej autor: Claude nie pisze za GPT ani GPT za Claude'a.
+
+## Zestaw postaci
+
+`CHARACTERS` w `index.js` — `{ id, name, namePl, voice, build() }`; `voice` to ustawienia głosu SpeechKit. `build()` oddaje:
+
+| Pole | Co robi |
+|---|---|
+| `group` | postać; początek układu na podłodze pod biodrami, przód ku +z, metry |
+| `animate(t, { sit, gesture, look, plan, at, yaw, seed })` | zachowanie jako **funkcja czasu, bez pamięci**: kamera filmowa pyta o dowolną chwilę w czasie otwarcia migawki. `sit` 0…1, `gesture` — z `GESTURES`, `plan` — `speak(tekst, voice).plan`, `at` — sekunda wypowiedzi |
+| `pose({ … })` | ustawienie wprost, gdy gest nie wystarcza (pola w nagłówku pliku postaci) |
+| `parts`, `explode(0…1)`, `show(id \| null)` | części, rozkładanie, jedna część |
+| `eye()` | punkt oka w świecie — dla ostrości i celowania kamery |
+| `info`, `tick(t)`, `dispose()` | dane, spokojne stanie, zwolnienie pamięci |
+
+Gesty: `rest` spokój · `explain` tłumaczy · `think` myśli (kręci koronką) · `inspect` ogląda z bliska (lupa wysunięta) · `wave` macha.
+
+## Nowa postać (np. GPT)
+
+1. Plik `js/models/characters/<nazwa>.js` z funkcją, która oddaje powyższy zestaw. Każdy sposób budowy jest dobry — ważny
+   jest ten sam interfejs. Siedząc (`sit: 1`) biodra są na 0,55 m, a oko około 1,2 m: na tyle ustawione są kamery studia.
+2. Wpis w `CHARACTERS` — od tej chwili postać jest w edytorze stworów, w fotelach studia, w edytorze sceny i u doktora.
+3. `node tools/doctor.mjs characters/` — bez błędów i ostrzeżeń, potem `--update`.
+4. Postać własna: nie znana z filmu, gry ani cudzego logo.
+
+## Studio i mowa z kodu
+
+```js
+import { buildFilmStudio } from './js/models/interiors/film-studio.js';
+import { character } from './js/models/characters/index.js';
+import { speak } from './js/audio/speech/speechkit.js';
+
+const studio = buildFilmStudio({ hostA: 'robot-watchmaker', hostB: '' });
+const R = speak('Dzień dobry.', character('robot-watchmaker').voice);   // R.samples — dźwięk, R.plan — ruch, R.dur — czas
+studio.hostDo('A', { gesture: 'explain', plan: R.plan, at: t - start });   // co klatkę; potem studio.tick(t, dt)
+studio.screen.draw((ctx, w, h, t) => { /* obraz na ekranie za stołem */ }, 24);
+studio.cameras[1].lens;   // obiektyw kamery 2 (focal w mm, stop — przysłona); studio.setLive(1), studio.dolly(-1…1)
+```
+
+W konsoli laboratorium wnętrz: `InteriorsApi.set({ hostA, hostB })`; w edytorze stworów: `creatorLab.character(id)`,
+`creatorLab.act({ gesture, sit, explode, part })`, `creatorLab.say(tekst)`.
+
+Studia filmowego z montażem (`labs/film-studio.html`) to jeszcze nie dotyczy: jego plan zdjęciowy to na razie droga
+z Polonezem i trąbą. Wybór planu (droga albo studio) jest następnym krokiem.
+
+## Robot-zegarmistrz (`robot-watchmaker.js`) — Claude nr 1
+
+Wzrost 1,60 m, 34 części, 100 tys. trójkątów, 100 wywołań rysowania. Mosiądz, stal i skóra z MatKit.
+
+- **Głowa**: kula z mosiądzu w dwóch częściach. Za kratką ciepłe światło (shader na czaszy): w ciszy spokojne, w mowie fala
+  o sile z otwarcia ust w planie wypowiedzi. Przy głośniejszych sylabach głowa lekko przytakuje, a brew się unosi.
+- **Oko**: lupa zegarmistrzowska z dwóch wysuwanych tubusów; tęczówka z listków przesłony, powieki jako zasuwy.
+- **W środku głowy** mechanizm z kół ClockKit (60 → 12, 40 zębów, moduł 1,1 mm; obroty z liczby zębów) i balans 2,5 Hz.
+  Po bokach koła zapadkowe, na czubku koronka do nakręcania.
+- **Fartuch** z kieszenią: dwa śrubokręty i zgnieciona puszka ze Złomowiska (JunkKit).
+- **Ręce**: dwa człony liczone do nadgarstka (IK), dłoń ustawiana względem bioder — na stole leży płasko przy każdym ugięciu.
+
+Uproszczenia: fartuch jest sztywny w dwóch płatach (dół obraca się z udami), postać nie chodzi.

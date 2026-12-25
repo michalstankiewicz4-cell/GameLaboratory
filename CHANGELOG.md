@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.202.0 — 2026-12-25 (pierwszy prowadzący: robot-zegarmistrz)
+
+- **Postacie prowadzących** (`js/models/characters/`, opis `docs/models/characters.md`) — pierwsza to robot-zegarmistrz, awatar
+  Claude'a: kulista głowa z ciepłym światłem, które faluje w mowie, wysuwana lupa zamiast oka, mechanizm zegarowy w środku
+  i zgnieciona puszka w kieszeni fartucha. Pięć gestów, siadanie, mowa po polsku; wszystko jako funkcja czasu, pod film.
+- **Edytor stworów 1.6.0**: lista na pasku — edytor albo postać. Postać można rozłożyć na 34 części, obejrzeć jedną
+  i kazać jej coś powiedzieć.
+- **Laboratorium wnętrz 0.6.0**: w fotelach studia filmowego siadają prowadzący (okno Ustawienia).
+- **Edytor sceny 0.89.0**: rodzina „Postacie”.
+- Tekstury: kierunek rzutu bierze się ze ściany trójkąta, nie z wygładzonych normalnych (`metric-uv.js`). `mergeStatic` scala
+  na życzenie także siatki z materiałami MatKit.
+
 ## Program 0.201.0 — 2026-12-24 (studio filmowe i doktor na wszystkich modelach)
 
 Trzecia część przygotowań do blogów w postaci filmu.

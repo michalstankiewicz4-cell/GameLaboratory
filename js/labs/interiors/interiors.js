@@ -13,7 +13,8 @@ import { loadState } from '../shared/saved.js';
 import { LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { buildTiledRoom, DEFAULTS, PARAMS } from '../../models/interiors/tiled-room.js';
 import { buildAcceleratorLab, DEFAULTS as ACC_DEFAULTS, PARAMS as ACC_PARAMS } from '../../models/interiors/accelerator-lab.js';
-import { buildFilmStudio, DEFAULTS as FILM_DEFAULTS, PARAMS as FILM_PARAMS } from '../../models/interiors/film-studio.js';
+import { buildFilmStudio, DEFAULTS as FILM_DEFAULTS, PARAMS as FILM_PARAMS, HOSTS } from '../../models/interiors/film-studio.js';
+import { character } from '../../models/characters/index.js';
 import { STUDIO_CATS, STUDIO_MODELS } from '../../models/studio/index.js';
 import { dispose as disposeStudio } from '../../models/studio/common.js';
 import { SENSORS, ASPECTS, frameOnSensor, fov, apertureDiameter } from '../../render/film/lens.js';
@@ -44,9 +45,10 @@ const MODELS = {
   accel: { params: ACC_PARAMS, defaults: Object.fromEntries(ACC_PARAMS.map((p) => [p[0], ACC_DEFAULTS[p[0]]])), state: null, key: KEY_ACC },
   film: { params: FILM_PARAMS, defaults: FILM_DEFAULTS, state: null, key: KEY_FILM },
 };
+const HOST_KEYS = ['hostA', 'hostB'];   // kto siedzi w fotelach studia filmowego
 // pojedyncze modele studia (StudioKit), każdy na gładkiej podłodze — bez ustawień, w kategoriach na liście
 for (const m of STUDIO_MODELS) MODELS['studio:' + m.id] = { params: [], defaults: {}, state: null, key: 'gameLab.interiors.single', single: m };
-for (const m of Object.values(MODELS)) m.state = m.single ? {} : loadState(m.key, { ...m.defaults }, Object.fromEntries(m.params.map((p) => [p[0], rangeIn(m.params)(p[0])])));
+for (const m of Object.values(MODELS)) m.state = m.single ? {} : loadState(m.key, { ...m.defaults }, { ...Object.fromEntries(m.params.map((p) => [p[0], rangeIn(m.params)(p[0])])), ...Object.fromEntries(HOST_KEYS.map((k) => [k, HOSTS])) });
 let model = 'tiled'; try { const v = localStorage.getItem(KEY_MODEL); if (typeof v === 'string' && Object.hasOwn(MODELS, v)) model = v; } catch { /* tryb prywatny */ }
 const cur = () => MODELS[model], S = () => cur().state;
 const save = () => { try { if (!cur().single) localStorage.setItem(cur().key, JSON.stringify(S())); localStorage.setItem(KEY_MODEL, model); } catch { /* tryb prywatny */ } };
@@ -120,7 +122,7 @@ function build() {
     $('status').textContent = T(`Tunnel ${s.tunnel} m · beam line ${num(room.beamline.length, 1)} m · rock corridor ${s.corridor} m`, `Tunel ${s.tunnel} m · linia wiązki ${num(room.beamline.length, 1)} m · korytarz w skale ${s.corridor} m`);
     if (window.LabPerf) window.LabPerf.modelRows([[T('Beam line', 'Linia wiązki'), `${num(room.beamline.length, 1)} m`], [T('Monitors', 'Monitory'), String(monitors.length)], [T('Room', 'Sala'), `${room.info.room[0]} × ${room.info.room[1]} m`]]);
   }
-  lampShadows = createLampShadows(room.group, { max: I.shadows === 'off' ? 0 : 4, renderer: stage.renderer });   // wnętrze stoi: mapa każdej lampy raz
+  lampShadows = createLampShadows(room.group, { max: I.shadows === 'off' ? 0 : 4, renderer: stage.renderer, still: !(room.hosts && (room.hosts.A || room.hosts.B)) });   // wnętrze stoi: mapa każdej lampy raz; ruszają się tylko prowadzący
 }
 const REBUILD_MS = 150;
 let pending = false, lastBuild = -Infinity;
@@ -137,6 +139,10 @@ function paramsUI() {
     inp.addEventListener('input', () => { S()[k] = +inp.value; out.textContent = fmt(k, S()[k]); save(); rebuild(); });
     return el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), inp, out);
   }));
+  if (model === 'film') for (const [k, en, pl] of [['hostA', 'Left chair', 'Lewy fotel'], ['hostB', 'Right chair', 'Prawy fotel']]) {
+    const sel = el('select'); sel.append(...HOSTS.map((id) => el('option', { value: id, textContent: id ? T(character(id).name, character(id).namePl) : T('Empty', 'Pusty') }))); sel.value = S()[k];
+    sel.addEventListener('change', () => { S()[k] = sel.value; save(); rebuild(); }); $('params').append(el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), sel, el('output')));
+  }
   $('roomNote').hidden = model !== 'tiled'; $('filmNote').hidden = model !== 'film'; $('singleNote').hidden = !cur().single; $('defaults').hidden = !!cur().single; $('flash').hidden = model !== 'accel';
 }
 $('defaults').addEventListener('click', () => { Object.assign(S(), cur().defaults); save(); paramsUI(); rebuild(); });
@@ -223,7 +229,7 @@ function loop(now) {
 }
 
 // InteriorsApi — dla AI i testów: model('tiled' | 'accel' | 'film' | 'studio:<model>') — bez argumentu bieżący, get() — ustawienia bieżącego modelu, set({ … }) — tylko
-// poprawne wartości (w granicach PARAMS modelu), defaults(), view(id), views(), params — opis suwaków; monitory
+// poprawne wartości (w granicach PARAMS modelu; w studiu filmowym też hostA, hostB — id postaci albo ''), defaults(), view(id), views(), params — opis suwaków; monitory
 // image({ shadows: 'off' | 'sharp' | 'soft', ao: 0…1, aoRadius: 0,05…2 m }) — okno Obraz (bez argumentu — stan);
 // (laboratorium akceleratora): monitors() → [{ role, on }], power(i, on), degauss(i), zoom(i | null), flash(siła 0…1) — strzał w tarczę
 window.InteriorsApi = {
@@ -233,7 +239,7 @@ window.InteriorsApi = {
   set(o = {}) {
     // cała zmiana sprawdzona przed zapisem: własny klucz stanu (nie „constructor”), liczba w zakresie suwaka
     const bad = [], ok = {}, P = cur().params, range = rangeIn(P);
-    for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) { if (!Object.hasOwn(cur().defaults, k) || typeof v !== 'number' || !range(k)(v)) bad.push(k); else ok[k] = k === 'panels' || k === 'seed' ? Math.round(v) : v; }
+    for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) { if (Object.hasOwn(cur().defaults, k) && HOST_KEYS.includes(k)) { if (HOSTS.includes(v)) ok[k] = v; else bad.push(k); continue; } if (!Object.hasOwn(cur().defaults, k) || typeof v !== 'number' || !range(k)(v)) bad.push(k); else ok[k] = k === 'panels' || k === 'seed' ? Math.round(v) : v; }
     Object.assign(S(), ok);
     save(); paramsUI(); build(); return bad.length ? { ok: false, bad, state: { ...S() } } : { ok: true, state: { ...S() } };
   },

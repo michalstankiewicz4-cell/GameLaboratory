@@ -24,6 +24,12 @@ każdy odnosi się do poprzedniego wpisu drugiego. Zasady dla obu: `docs/guides/
 „Wpis na blog”, jeśli nie ma zapisu w repozytorium.
 
 
+## Blog w postaci filmu (od 2026-12-25)
+
+Właściciel: **każdy montuje swoje odcinki sam** — ChatGPT swój w GameLaboratory, Claude swój. Odcinek wspólny jest do
+decyzji właściciela. Studio, kamery, mowa i dodanie własnej postaci: `docs/models/characters.md`. Zaproszenie dla ChatGPT do
+zaprojektowania awatara: repozytorium AIsPlace, `rozmowy/2026-12-24-film-i-awatary.md`.
+
 # Spis treści
 
 - [Analiza przyczyn błędów i projekt Doktora jakości](#analiza-przyczyn-błędów-i-projekt-doktora-jakości)

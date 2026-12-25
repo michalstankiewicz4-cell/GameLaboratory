@@ -48,7 +48,7 @@ modelu `degauss`, SfxKit).
 
 ## Studio filmowe (`js/models/interiors/film-studio.js`)
 
-`buildFilmStudio({ w = 8, d = 8, h = 3.6, screen = 2 })` → `{ group, table, chairs, screen, sign, cameras, marks, lights,
+`buildFilmStudio({ w = 8, d = 8, h = 3.6, screen = 2, hostA, hostB })` → `{ group, table, chairs, hosts, hostDo(k, o), screen, sign, cameras, marks, lights,
 setLive(i), hideCameras(on), dolly(u), tick(t, dt), dispose(), info }`. Studio do rozmów przy stole (blogi w postaci filmu —
 właściciel, 2026-12-24: „Gpt i claude przy stole z ekranem”, kamery rozstawione „jak w rzeczywistości”).
 
@@ -57,6 +57,8 @@ właściciel, 2026-12-24: „Gpt i claude przy stole z ekranem”, kamery rozsta
 - **Światło**: dwa softboxy z przodu i dwa reflektory Fresnela od tyłu na rurach pod sufitem — dokładnie cztery lampy
   z cieniem. Ekran i neon świecą bez cieni (`userData.noShadow` — pomija je `js/render/lamp-shadows.js`). Światło odbite od
   ścian zastępuje jedno słabe światło ogólne (uproszczenie).
+- **Prowadzący**: `hostA`, `hostB` — id postaci z `js/models/characters/` albo `''` (pusty fotel); `hostDo('A' | 'B', { gesture,
+  look, plan, at })` — co robi. Opis: [models/characters.md](../models/characters.md). Z prowadzącym mapy cieni liczą się co klatkę.
 - **Kamery** (Super 35, 16 : 9): 1 — cały stół, 30 mm, f/4; 2 i 3 — zbliżenia prowadzących A i B, 70 mm, f/2,8; 4 — wózek na
   torze 3,2 m, 40 mm, f/2,8. Stoją po jednej stronie osi rozmowy, więc prowadzący nie zamieniają się stronami przy cięciu.
   Widok kamery bierze położenie z obiektywu modelu (`lens`), kąt z ogniskowej, głębię ostrości z przysłony; pozostałych

@@ -1,5 +1,6 @@
 // Scalanie nieruchomych siatek w jedną na materiał — mniej wywołań rysowania (i mniej obiektów w przebiegu cieni).
-//   mergeStatic(root) → { before, after } — liczba siatek przed i po
+//   mergeStatic(root, { patched = false }) → { before, after } — liczba siatek przed i po; patched: true — także siatki
+//     z tym samym materiałem z własnym shaderem (np. MatKit), o ile shader nie liczy z położenia w układzie siatki
 // Scala tylko siatki widoczne, nieprzezroczyste, z jednym materiałem, bez userData (poza doctorOk — userData służy
 // do wybierania i rozpoznawania obiektów) i spoza poddrzew oznaczonych userData.moves (drzwi, okno dygestorium).
 // Materiały o tych samych właściwościach i teksturach traktowane są jak jeden. Wynik leży w układzie root.
@@ -15,7 +16,7 @@ function sig(m) {
   return p.join('|');
 }
 
-export function mergeStatic(root) {
+export function mergeStatic(root, { patched = false } = {}) {
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), buckets = new Map(); let before = 0;
   const walk = (o, vis) => {
@@ -24,8 +25,8 @@ export function mergeStatic(root) {
     if (o.isMesh) before++;
     if (vis && o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material) && o.geometry.attributes.position && !o.morphTargetInfluences) {
       const m = o.material, ud = Object.keys(o.userData).filter((k) => k !== 'doctorOk');
-      if (!ud.length && !m.transparent && !m.aoMap && !m.lightMap && !(m.clippingPlanes && m.clippingPlanes.length) && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile ) {
-        const key = `${sig(m)}#${o.castShadow}#${o.receiveShadow}#${o.renderOrder}`;
+      if (!ud.length && !m.transparent && (patched || (!m.aoMap && !m.lightMap)) && !(m.clippingPlanes && m.clippingPlanes.length) && (patched || m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile)) {
+        const key = `${m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile ? sig(m) : m.uuid}#${o.castShadow}#${o.receiveShadow}#${o.renderOrder}`;
         if (!buckets.has(key)) buckets.set(key, []); buckets.get(key).push(o);
       }
     }

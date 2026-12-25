@@ -132,6 +132,9 @@ it's "the creature editor" — no game names.)
   (drag; the wheel: thickness), teal leg points (drag along the spine —
   the nearest point of the body's curve). Rebuilt at most every 60 ms
   while dragging. EDIT shows the rest pose with handles, PLAY the walk.
+- **Characters** (the owner's call, 2026-12-25): the list on the bar also has the hosts of the film blogs
+  (`js/models/characters/`, `js/labs/creator/character.js`) — whole, taken apart, one part alone, gestures, sitting on the
+  studio chair, Polish speech. How they are built and how to add one: [models/characters.md](../models/characters.md).
 - **Next stages**: a library of parts (heads, jaws, horns, ears, tails,
   spikes, fins, wings), placed anywhere; arms that don't walk; painting
   the skin; the designs into the game as life forms.

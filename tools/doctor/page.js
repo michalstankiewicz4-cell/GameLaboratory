@@ -21,6 +21,7 @@ import { models as mechModels } from './sources/mech.js';
 import { models as chemModels } from './sources/chem.js';
 import { models as buildingModels } from './sources/building-materials.js';
 import { models as interiorModels } from './sources/interiors.js';
+import { models as characterModels } from './sources/characters.js';
 import { models as studioModels } from './sources/studio.js';
 import { models as workshopModels } from './sources/workshop.js';
 import { models as watchModels } from './sources/watch.js';
@@ -33,7 +34,7 @@ const params = new URLSearchParams(location.search);
 const ONLY = params.get('only') || '';
 
 /* ---------------- the models ---------------- */
-const MODELS = [...spaceModels(), ...seaModels, ...trainModels, ...roadModels, ...tramModels, ...airModels, ...weaponModels, ...junkModels, ...cityModels, ...plantModels, ...rockModels, ...houseModels, ...streetModels, ...mechModels, ...chemModels, ...buildingModels, ...workshopModels, ...studioModels, ...interiorModels, ...watchModels, ...testModels];
+const MODELS = [...spaceModels(), ...seaModels, ...trainModels, ...roadModels, ...tramModels, ...airModels, ...weaponModels, ...junkModels, ...cityModels, ...plantModels, ...rockModels, ...houseModels, ...streetModels, ...mechModels, ...chemModels, ...buildingModels, ...workshopModels, ...studioModels, ...characterModels, ...interiorModels, ...watchModels, ...testModels];
 
 /* ---------------- examining ---------------- */
 const report = { done: false, models: {} };

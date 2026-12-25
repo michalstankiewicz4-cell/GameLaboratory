@@ -12,7 +12,8 @@ export function talkTable({ w = 2.4, d = 0.9, h = 0.75 } = {}) {
   // kształt w płaszczyźnie (x, −z): po obrocie wygięcie wychodzi ku +z (do kamer)
   const top = mesh(new THREE.ExtrudeGeometry(s, { depth: 0.032, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.004, bevelSegments: 3, curveSegments: 40 }).rotateX(Math.PI / 2), M.walnut, 0, h - 0.004, 0); top.name = 'top'; g.add(top);
   for (const x of [-w * 0.3, w * 0.3]) {
-    g.add(mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.018, 48), M.black, x, 0.009, 0)); g.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, h - 0.07, 32), M.black, x, 0.018 + (h - 0.07) / 2, 0));
+    // mały kołnierz przykręcony do podłogi: pod stołem jest miejsce na nogi prowadzących
+    g.add(mesh(new THREE.CylinderGeometry(0.115, 0.12, 0.018, 48), M.black, x, 0.009, 0)); for (let i = 0; i < 4; i++) { const a = (i + 0.5) * Math.PI / 2; g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.008, 6), M.steel, x + Math.cos(a) * 0.088, 0.021, Math.sin(a) * 0.088)); } g.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, h - 0.07, 32), M.black, x, 0.018 + (h - 0.07) / 2, 0));
     g.add(mesh(rbox(0.36, 0.012, 0.5, 0.004), M.black, x, h - 0.046, 0));
   }
   // osłona: listwy orzechowe na łuku, na dwóch poziomych szynach przykręconych pod blatem

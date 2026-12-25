@@ -222,7 +222,7 @@ function drawerOpen(on) {
   drKey = ""; layoutView();
 }
 // the windows that can show now: open, and not hidden by the page (H, or a window only for another mode)
-const shown = (w) => w.open && !w.el.hidden && !w.el.querySelector(":scope > .hidden-panel, :scope > .panel[hidden]");
+const shown = (w) => w.open && !w.el.hidden && !w.el.querySelector(":scope > .hidden-panel, :scope > .offStage, :scope > .panel[hidden]");
 function drawerTabs() {
   const vis = wins.filter(shown);
   if (!vis.some((w) => w.id === drSel)) drSel = vis.length ? vis[0].id : null;
@@ -293,7 +293,7 @@ function layoutView() {
   // a dock whose windows are all hidden (H — .hidden-panel on the panel inside, or a panel the page hid itself; CSS :has
   // cannot nest) goes away, so the
   // view takes its place
-  for (const d of Object.values(docks)) d.classList.toggle("noWins", ![...d.children].some((w) => w.classList.contains("labWin") && !w.hidden && !w.querySelector(":scope > .hidden-panel, :scope > .panel[hidden]")));
+  for (const d of Object.values(docks)) d.classList.toggle("noWins", ![...d.children].some((w) => w.classList.contains("labWin") && !w.hidden && !w.querySelector(":scope > .hidden-panel, :scope > .offStage, :scope > .panel[hidden]")));
   for (const side in docks) dockTabs(side);
   // a panel takes its width and the gap before it (the panels float with a gap from the window's edge)
   const G = GAP(), vis = (side) => { const d = docks[side]; return d && getComputedStyle(d).display !== "none" ? d.getBoundingClientRect().width + G : 0; };

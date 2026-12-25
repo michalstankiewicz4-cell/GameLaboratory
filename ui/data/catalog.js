@@ -663,11 +663,11 @@ window.GameLabCatalog =
       "name": "Creature editor",
       "namePl": "Edytor stworów",
       "doc": "docs/labs/life.md",
-      "desc": "Build a creature: drag its spine into shape, give it pairs of legs anywhere — it walks, on any number of legs.",
-      "descPl": "Zbuduj stwora: wygnij jego kręgosłup, daj mu pary nóg gdziekolwiek — chodzi, na dowolnej liczbie nóg.",
+      "desc": "Build a creature: drag its spine into shape, give it pairs of legs anywhere — it walks, on any number of legs. The hosts of the film blogs are here too: whole, taken apart, talking.",
+      "descPl": "Zbuduj stwora: wygnij jego kręgosłup, daj mu pary nóg gdziekolwiek — chodzi, na dowolnej liczbie nóg. Są tu też prowadzący blogów w postaci filmu: w całości, rozłożeni na części, mówiący.",
       "kind": "lab",
       "kit": "LifeKit",
-      "phrases": ["życie", "stwory", "chód", "nogi"],
+      "phrases": ["życie", "stwory", "chód", "nogi", "robot"],
       "saved": ["creatorLab."],
       "art": {
         "bg": ["#203a2e", "#0b1611"],
@@ -1339,6 +1339,7 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "robot": "robot",
     "zegarek": "watch",
     "wychwyt": "escapement",
     "składanie": "assembly",
