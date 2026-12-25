@@ -917,6 +917,24 @@
       "commit": "1a545c8",
       "how": "wspólna"
     },
+    "js/models/life/birdkit.js": {
+      "from": "js/models/life/birdkit.js",
+      "repo": "poligon",
+      "commit": "069b9b7",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/pigeon.js": {
+      "from": "js/models/life/creatures/pigeon.js",
+      "repo": "poligon",
+      "commit": "069b9b7",
+      "how": "kopia"
+    },
+    "js/models/life/move/bird.js": {
+      "from": "js/models/life/move/bird.js",
+      "repo": "poligon",
+      "commit": "069b9b7",
+      "how": "kopia"
+    },
     "js/models/mech/clock/dial.js": {
       "from": "js/models/mech/clock/dial.js",
       "repo": "gl",
