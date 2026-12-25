@@ -94,6 +94,10 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   materiały i potok obrazu, fizyka, ładowanie zasobów, testy, dokumentacja i API) i porównać z GameLaboratory; wynik —
   lista propozycji do decyzji właściciela (co możemy u siebie zoptymalizować, poprawić albo czym się zainspirować),
   bez wprowadzania zmian przed decyzją.
+- [ ] **Renderowanie odcinków w GitHub Actions** (właściciel, 2026-12-25 — na potem): zadanie liczy klatki filmu ze studia,
+  składa z dźwiękiem, kompresuje i zapisuje sam mały MP4 w `assets/films/` — duży plik nie trafia do historii repo.
+  Punkt odniesienia: „Gołąb w studiu” (68 s, 960×540, bez karty graficznej) — około 6–7 s na klatkę na jednym rdzeniu,
+  czyli około 3 godzin; klatki nie zależą od siebie, więc film można dzielić między równoległe zadania.
 - [ ] **Ruch ust w oknie dialogowym UI gry** (właściciel, 2026-12-19 — na potem): postać w scenie mówi ustami — okno
   dialogowe (`js/gameui/`, głosy VoiceKit) podaje plan wypowiedzi (`say().plan`) skryptowi „ruch ust”
   (`js/scripts/lipsync.js`) przypiętemu do twarzy LifeKit tej postaci.
