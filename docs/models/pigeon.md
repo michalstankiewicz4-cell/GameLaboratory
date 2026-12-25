@@ -1,6 +1,11 @@
 # Gołąb
 
-`labs/pigeon.html` — dorosły gołąb skalny (*Columba livia*), dzika forma gołębia miejskiego. Właściciel, 2026-12-22:
+Model z poligonu (Tornado.io, `docs/labs/pigeon.md`; kopia 2026-12-25 pod odcinek „Gołąb w studiu”). W GameLaboratory nie ma
+jeszcze jego laboratorium: gra w studiu filmowym (`js/labs/film-studio/pigeon-actor.js`), a laboratorium i sterowanie opisane
+niżej są na poligonie. Tutaj: BirdKit `js/models/life/birdkit.js`, dane `js/models/life/creatures/pigeon.js`, ruch
+`js/models/life/move/bird.js`.
+
+`labs/pigeon.html` (poligon) — dorosły gołąb skalny (*Columba livia*), dzika forma gołębia miejskiego. Właściciel, 2026-12-22:
 „może teraz ptaka, chyba gołąb jest najbardziej popularny i opisany”.
 
 ## Obsługa

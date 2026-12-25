@@ -116,6 +116,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Transformator (poziomy szczegółów, strefy trafień) | `labs/transform.html` | [labs/transform.md](labs/transform.md) |
 | Wiki (modele, materiały, powierzchnie, filtry, pogoda, woda, biomy, efekty, zachowania, dźwięki, kity, technologie — ze zrzutami) | `wiki/index.html`, `tools/wiki/` | [tools/wiki.md](tools/wiki.md) |
 | Kopiowanie z poligonu: raport (nowe, zmienione tylko tam, po obu stronach), kopia, łączenie trzystronne, bazy | `tools/poligon.mjs`, `tools/poligon/` | [tools/poligon.md](tools/poligon.md) |
+| Nagrane głosy odcinków (Piper) i film ze scenariusza | `tools/voice/build.mjs`, `tools/film/build.mjs` | [tools/voice.md](tools/voice.md) |
 | Player filmów (MP4 i projekty studia na żywo, galeria) | `tools/player.html` | [tools/player.md](tools/player.md) |
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
 | Kontrola kitów | `tools/kitcheck.html` | sprawdza modele kitów Space z wzorcem `tools/kitcheck.golden.json`, potem otwiera każde laboratorium z katalogu (`ui/data/catalog.js`; `?labs=a.html,b.html` — tylko te) i zbiera błędy; bez laboratoriów do otwarcia — FAIL |

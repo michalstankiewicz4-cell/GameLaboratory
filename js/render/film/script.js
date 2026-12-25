@@ -9,7 +9,7 @@
 // Odcinek w studiu (world: { set: 'studio' }): ujęcie to kamera (camera: 1…4 albo wide, closeA, closeB, rail) i to, co się
 // w nim mówi — długość ujęcia wynika z długości mowy (options.seconds(kwestia) → s; bez niej szacunek z liczby znaków).
 import { SAMPLE, HOST_ROLES } from './edit.js';
-import { rigsOf } from './rigs.js';
+import { RIGS, rigsOf } from './rigs.js';
 
 // plan → wysokość kadru (m) na odległość, w jakiej jest temat: osoba (głowa, pierś, pas…), auto, trąba
 export const SIZES = {
@@ -48,30 +48,38 @@ function pickRig(size, on) {
 }
 
 // odcinek w studiu: kwestie jedna za drugą w czasie akcji, cięcia tam, gdzie kończą się ujęcia (kwestia może przejść przez cięcie)
-const CAMERA = { 1: 'wide', 2: 'closeA', 3: 'closeB', 4: 'rail' };
+const CAMERA = { 1: 'wide', 2: 'closeA', 3: 'closeB', 4: 'rail', 5: 'fly' }, AIM = { A: 0, B: 1, screen: 2, table: 3, pigeon: 4, sheet: 5, body: 6 };
+const side = (v) => (/^(hostB|B)$/.test(v) ? 'hostB' : 'hostA');
 function compileStudio(s, W, seconds) {
   const all = (Array.isArray(s.scenes) ? s.scenes.flatMap((x) => (x && Array.isArray(x.shots) ? x.shots : [])) : Array.isArray(s.shots) ? s.shots : []).filter((x) => x && typeof x === 'object');
   if (!all.length) throw new Error('compileScript: brak ujęć (scenes[].shots[] albo shots[])');
-  const notes = [], shots = [], lines = [], titles = [], slides = [], rigs = rigsOf('studio'), text = (v) => typeof v === 'string' && v.trim();
+  const notes = [], shots = [], lines = [], titles = [], slides = [], places = [], looks = [], pigeon = [], rigs = rigsOf('studio'), text = (v) => typeof v === 'string' && v.trim();
   const length = (l) => { const x = seconds ? seconds(l) : NaN; return Number.isFinite(x) && x > 0 ? x : Math.max(0.6, (l.say || l.text).length / 14); };
   let Tw = 0, busy = 0;   // początek ujęcia i koniec ostatniej kwestii
   all.forEach((x, k) => {
     const c = Object.hasOwn(CAMERA, x.camera) ? CAMERA[x.camera] : x.camera, first = (Array.isArray(x.say) ? x.say : [])[0], other = first && /^(hostB|B)$/.test(first.who);
     const rig = rigs.includes(c) ? c : other ? 'closeB' : first ? 'closeA' : 'wide'; if (x.camera != null && rig !== c) notes.push(`Ujęcie ${k + 1}: nie znam „${x.camera}” — ${rig}`);
-    let t = Math.max(Tw + 0.45, busy);
+    let t = Math.max(Tw + (Number.isFinite(x.lead) ? x.lead : 0.45), busy);
+    const when = (v) => Tw + (Number.isFinite(v && v.at) ? v.at : 0), many = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+    for (const p of many(x.place)) places.push(typeof p === 'string' ? { at: Tw, who: 'hostA', to: p } : { at: when(p), who: side(p.who), to: p.to });
+    for (const p of many(x.look)) looks.push(typeof p === 'string' ? { at: Tw, who: 'hostA', look: p } : { at: when(p), who: side(p.who), look: p.look });
+    for (const p of many(x.pigeon)) pigeon.push({ ...p, at: when(p) });
     (Array.isArray(x.say) ? x.say : []).filter((l) => l && text(l.text)).forEach((l) => {
       const q = { who: /^(hostB|B)$/.test(l.who) ? 'hostB' : 'hostA', text: l.text, say: text(l.say) ? l.say : '', gesture: l.gesture, look: l.look, sub: l.sub !== false };
       t = Number.isFinite(l.at) && l.at >= 0 ? Tw + l.at : lines.length && t < busy + 0.01 ? busy + (Number.isFinite(l.pause) ? l.pause : 0.35) : t + (Number.isFinite(l.pause) ? l.pause : 0);
       lines.push({ ...q, at: t }); t += length(q); busy = Math.max(busy, t);
     });
     const dur = Math.max(0.5, Number.isFinite(x.dur) && x.dur > 0 ? x.dur : first ? busy - Tw + (Number.isFinite(x.hold) ? x.hold : 0.4) : 4), anim = {}, params = {};
-    for (const p of ['pan', 'tilt']) if (Number.isFinite(x[p])) params[p] = x[p];
+    // liczba — na stałe, para — ruch od–do, lista par [s, wartość] — klucze; „ease” — krzywa ruchu
+    const move = (key, v) => { const f = RIGS[rig].params.find((q) => q[0] === key); if (!f) return; if (Number.isFinite(v)) params[key] = v; else if (Array.isArray(v) && v.length) { const K = v.every(Number.isFinite) ? v.map((w, i) => ({ t: v.length > 1 ? dur * i / (v.length - 1) : 0, v: w })) : v.filter((q) => Array.isArray(q) && q.every(Number.isFinite)).map(([a, b]) => ({ t: a, v: b })); if (K.length) { params[key] = K[0].v; anim['params.' + key] = { ease: x.ease || 'smooth', keys: K }; } } };
+    if (rig === 'fly') { if (Object.hasOwn(AIM, x.aim)) params.aim = AIM[x.aim]; if (Array.isArray(x.pos)) x.pos.slice(0, 3).forEach((v, i) => move('xyz'[i], v)); }
+    for (const p of ['pan', 'tilt', 'roll', 'shake']) move(p, x[p]);
     if (rig === 'rail' && Number.isFinite(x.track)) params.track = x.track;
     if (rig === 'rail' && Array.isArray(x.track) && x.track.length === 2) anim['params.track'] = { ease: 'smooth', keys: [{ t: 0, v: x.track[0] }, { t: dur, v: x.track[1] }] };
     const lens = { focus: 'auto' }; if (Number.isFinite(x.lens)) lens.focal = x.lens; if (Number.isFinite(x.stop)) lens.stop = x.stop;
     if (Array.isArray(x.lens) && x.lens.length === 2) { lens.focal = x.lens[0]; anim['lens.focal'] = { ease: 'smooth', keys: [{ t: 0, v: x.lens[0] }, { t: dur, v: x.lens[1] }] }; }
     const tin = low(x.in), tout = low(x.out), grade = GRADES[low(x.grade)] || (x.grade && typeof x.grade === 'object' ? x.grade : {});
-    shots.push({ name: x.name || `Kamera ${rigs.indexOf(rig) + 1}`, dur, rig, params, lens, grade, anim, in: { type: /dissolve|przenik/.test(tin) ? 'dissolve' : /fade|czer/.test(tin) ? 'fade' : 'cut', dur: Number.isFinite(x.inDur) ? x.inDur : 1 }, out: { type: /fade|czer/.test(tout) ? 'fade' : 'cut', dur: Number.isFinite(x.outDur) ? x.outDur : 1.5 } });
+    shots.push({ name: x.name || `Kamera ${rigs.indexOf(rig) + 1}`, dur, rig, params, lens, grade, anim, in: { type: /dissolve|przenik/.test(tin) ? 'dissolve' : /fade|czer/.test(tin) ? 'fade' : 'cut', dur: Number.isFinite(x.inDur) ? x.inDur : 1 }, out: { type: /fade|czer/.test(tout) ? 'fade' : 'cut', dur: Number.isFinite(x.outDur) ? x.outDur : /fade|czer/.test(tout) ? 1.5 : 1 } });
     if (x.slide && typeof x.slide === 'object') slides.push({ ...x.slide, at: Tw + (Number.isFinite(x.slide.at) ? x.slide.at : 0) });
     for (const kind of ['title', 'caption', 'credits']) if (text(x[kind])) titles.push({ text: x[kind], at: Tw + 0.5, dur: Math.max(1, Math.min(kind === 'credits' ? 60 : 4, dur - 0.8)), kind });
     Tw += dur;
@@ -79,7 +87,7 @@ function compileStudio(s, W, seconds) {
   notes.push(`${shots.length} ujęć, ${Tw.toFixed(1)} s; ${lines.length} kwestii, ${slides.length} slajdów, ${titles.length} napisów.`);
   const H = W.hosts && typeof W.hosts === 'object' ? W.hosts : {};
   return { notes, frame: [], project: { title: s.title || 'Odcinek', fps: s.fps || 24, aspect: s.aspect || '16:9', sensor: s.sensor || 'ff', angle: s.angle ?? 180,   // kamery studia ustawione pod pełną klatkę
-    world: { set: 'studio', studio: { hostA: H.A, hostB: H.B, slides } }, shots, titles, lines, audio: s.audio || { voice: 1 } } };
+    world: { set: 'studio', studio: { hostA: H.A, hostB: H.B, voice: W.voice, sheet: W.sheet, slides, places, looks, pigeon } }, shots, titles, lines, audio: s.audio || { voice: 1 } } };
 }
 
 export function compileScript(s, { seconds = null } = {}) {

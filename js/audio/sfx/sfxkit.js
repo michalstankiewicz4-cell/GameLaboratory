@@ -26,7 +26,8 @@ export const SOUNDS = {
   impact: { label: 'Impact', labelPl: 'Uderzenie', cat: 'impact', params: { material: P('Material (metal · wood · heavy · chain)', 0, 3, 1, 0), strength: P('Strength', 0.05, 1, 0.01, 0.7) } },
   crunch: { label: 'Crushing', labelPl: 'Zgniatanie', cat: 'impact', params: { material: P('Material (can · scrap · paper)', 0, 2, 1, 1), strength: P('Strength', 0.1, 1, 0.01, 0.7) } },
   hit: { label: 'Shell hit', labelPl: 'Trafienie', cat: 'impact', params: { armour: P('Armour', 0, 1, 0.01, 0.5), strength: P('Strength', 0, 1, 0.01, 0.6) } },
-  bird: { label: 'Bird', labelPl: 'Ptak', cat: 'nature', params: { species: P('Species (sparrow · tit · blackbird · gull · crow · owl)', 0, 5, 1, 2), pitch: P('Pitch', 0.7, 1.4, 0.01, 1) } },
+  wings: { label: 'Wing beats', labelPl: 'Uderzenia skrzydeł', cat: 'nature', params: { beats: P('Beats', 1, 20, 1, 7), rate: P('Beats per second', 3, 14, 0.1, 8) } },
+  bird: { label: 'Bird', labelPl: 'Ptak', cat: 'nature', params: { species: P('Species (sparrow · tit · blackbird · gull · crow · owl · pigeon)', 0, 6, 1, 2), pitch: P('Pitch', 0.7, 1.4, 0.01, 1) } },
   door: { label: 'Door / hatch', labelPl: 'Drzwi / właz', cat: 'mech', params: { kind: P('Kind (car · hatch · bus · wooden)', 0, 3, 1, 0), action: P('Action (open · close)', 0, 1, 1, 1), force: P('Force', 0.1, 1, 0.01, 0.6) } },
   hydraulic: { label: 'Hydraulics / servo', labelPl: 'Hydraulika / serwo', cat: 'mech', params: { time: P('Time (s)', 0.3, 6, 0.1, 2), pitch: P('Pitch', 0.5, 2, 0.01, 1), lock: P('Lock at the end', 0, 1, 0.01, 0.6) } },
   ui: { label: 'Interface', labelPl: 'Interfejs', cat: 'ui', params: { kind: P('Kind (click · bell · repair · alarm · blip · tick · relay · open · close · key · confirm · deny)', 0, 11, 1, 0), pitch: P('Pitch', 0.5, 2, 0.01, 1), level: P('Level', 0.1, 1.5, 0.01, 1) } },
@@ -172,6 +173,14 @@ const ONE = {
     partials(ctx, out, t, [[310, 1, 0.5], [770, 0.6, 0.35], [1390, 0.4, 0.25]], 0.25 * k * p.armour, 0.05, p.strength);
     return 0.8;
   },
+  wings(ctx, out, t, p) {   // klaśnięcia skrzydeł przy starcie: krótki szum piór w dół pasma i miękkie uderzenie powietrza
+    for (let i = 0; i < p.beats; i++) {
+      const tt = t + i / p.rate, d = 0.07, s = src(ctx), b = filt(ctx, 'bandpass', 900, 0.8), g = ctx.createGain(), v = 0.22 * (0.75 + 0.25 * Math.cos(i * 2.1)) * Math.min(1, (p.beats - i) / 3 + 0.4);
+      b.frequency.setValueAtTime(1500, tt); b.frequency.exponentialRampToValueAtTime(420, tt + d); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v, tt + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, tt + d);
+      s.connect(b); b.connect(g); g.connect(out); s.start(tt, (i * 0.137) % 0.8); s.stop(tt + d + 0.02); tone(ctx, out, tt, 130, 0.06, v * 0.6, 'sine', 70);
+    }
+    return p.beats / p.rate + 0.15;
+  },
   bird(ctx, out, t, p) {
     const k = p.pitch, sp = Math.round(p.species);
     const chirp = (tt, f0, f1, dur, g = 0.12, type = 'sine') => tone(ctx, out, tt, f0 * k, dur, g, type, f1 * k);
@@ -197,6 +206,15 @@ const ONE = {
         o.connect(bp); bp.connect(g); g.connect(out); o.start(tt); o.stop(tt + d + 0.05);
       }
       return n * 0.55;
+    }
+    if (sp === 6) {   // gołąb: gruchanie — niski, zaokrąglony ton z drżeniem gardła, który w środku sylaby idzie w górę
+      let tt = t; for (const [d, f0, f1, r] of [[0.32, 290, 330, 24], [0.62, 320, 385, 27], [0.4, 350, 280, 22]]) {
+        const o = ctx.createOscillator(), o2 = ctx.createOscillator(), h = gainN(ctx, 0.16), g = ctx.createGain(), am = ctx.createOscillator(), ag = gainN(ctx, 0.42), tr = gainN(ctx, 0.58);
+        for (const [q, m] of [[o, 1], [o2, 2]]) { q.frequency.setValueAtTime(f0 * k * m, tt); q.frequency.linearRampToValueAtTime(f1 * k * m, tt + d * 0.55); q.frequency.linearRampToValueAtTime(f0 * 0.93 * k * m, tt + d); q.start(tt); q.stop(tt + d + 0.05); }
+        am.frequency.setValueAtTime(r, tt); am.frequency.linearRampToValueAtTime(r * 0.8, tt + d); am.connect(ag); ag.connect(tr.gain); am.start(tt); am.stop(tt + d + 0.05);
+        g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.2, tt + d * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, tt + d); o.connect(tr); o2.connect(h); h.connect(tr); tr.connect(g); g.connect(out); tt += d + 0.07;
+      }
+      return tt - t + 0.1;
     }
     // sowa: hu… huu
     for (const [dt, d] of [[0, 0.35], [0.6, 0.9]]) { const o = ctx.createOscillator(), g = ctx.createGain(), tt = t + dt; o.frequency.setValueAtTime(390 * k, tt); o.frequency.linearRampToValueAtTime(360 * k, tt + d);
@@ -438,6 +456,12 @@ export function loopInto(ctx, out, d0) {
   if (!SOUNDS[d.sound] || !SOUNDS[d.sound].loop) throw new Error(`SfxKit.loopInto: „${d.sound}” nie jest dźwiękiem ciągłym`);
   const inner = LOOP[d.sound](ctx, out, d.params); inner.set(d.params);
   return { set(params = {}) { d.params = normalizeSound({ sound: d.sound, params: { ...d.params, ...params } }).params; inner.set(d.params); }, tick: (t) => inner.tick(t), nodes: inner.nodes };
+}
+
+/** Dźwięk jednorazowy do podanego kontekstu i wyjścia w chwili t (ścieżka filmu liczona offline) → długość (s). */
+export function oneInto(ctx, out, t, d0) {
+  const d = normalizeSound(typeof d0 === 'string' ? { sound: d0 } : d0); if (!ONE[d.sound]) throw new Error(`SfxKit.oneInto: „${d.sound}” nie jest dźwiękiem jednorazowym`);
+  return ONE[d.sound](ctx, out, t, d.params);
 }
 
 /* ---------------- odtwarzanie ---------------- */

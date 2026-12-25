@@ -97,3 +97,9 @@
 #boardGrid figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--dim); }
 #boardGrid figcaption b { color: var(--head); font-size: 13px; font-weight: 500; }
 #boardGrid figcaption i { color: var(--text); }
+/* studio: miejsca prowadzących i gołąb — chwila, wybór, usunięcie */
+#actionBox .event { display: flex; gap: 4px; align-items: center; margin-block: 3px; }
+#actionBox .event input[type="number"] { inline-size: 5em; flex: none; }
+#actionBox .event select { flex: 1; min-inline-size: 0; }
+#actionBox .event button.x { padding-inline: 7px; color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+#actionBox input[type="text"] { inline-size: 100%; box-sizing: border-box; min-inline-size: 0; }

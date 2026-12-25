@@ -75,6 +75,8 @@ export function doctorFilm(E, P) {
     if (subj && out0 > N / 2) add('ostrzeżenie', k, x.start, tx(`${SUBJECTS[subj].toLowerCase()} przez większość ujęcia poza kadrem`, `the ${tk(SUBJECTS[subj]).toLowerCase()} is out of the frame for most of the shot`));
     if (blurry > N / 2) add('ostrzeżenie', k, x.start, tx('ostrość ręczna obok tematu przez większość ujęcia (temat poza głębią ostrości)', 'manual focus misses the subject for most of the shot (the subject is outside the depth of field)'));
     if (jump) add('ostrzeżenie', k, x.start, tx('auto przeskakuje na trasie (koniec odcinka jazdy w kółko) — zmień start albo czas akcji', 'the car jumps on the route (the end of the round-and-round stretch) — change the start or the action time'));
+    // skok prowadzącego z fotela albo na fotel w środku ujęcia (dobry jest tylko na cięciu)
+    if (studio) for (const who of ['hostA', 'hostB']) if (set.headOf(who)) for (const t of set.jumps(who)) if (t > x.world + 0.05 && t < x.world + s.dur - 0.05) add('ostrzeżenie', k, x.start + t - x.world, tx(`${SUBJECTS[who]} przeskakuje między fotelem a miejscem stojącym w środku ujęcia — przenieś zmianę na cięcie`, `${tk(SUBJECTS[who])} jumps between the chair and a standing place in the middle of the shot — move the change to a cut`));
     // zbliżenie pustego fotela
     if (studio && subj && !set.headOf(subj)) add('błąd', k, x.start, tx(`${SUBJECTS[subj]}: fotel jest pusty`, `${tk(SUBJECTS[subj])}: the chair is empty`));
     const m = mids[0];
@@ -84,7 +86,8 @@ export function doctorFilm(E, P) {
   for (let i = 1; i < views.length; i++) {
     const a = views[i - 1], b = views[i]; if (!b.cut) continue;
     if (studio) {   // kamery studia stoją po jednej stronie osi i pod różnymi kątami — skok daje tylko ta sama kamera z prawie tym samym planem
-      const zoom = b.shot.lens.focal / a.shot.lens.focal; if (a.shot.rig === b.shot.rig && zoom > 0.8 && zoom < 1.25) add('ostrzeżenie', b.k, L[b.k].start, tx('skok montażowy: cięcie na tę samą kamerę z prawie tym samym planem', 'a jump cut: a cut to the same camera with nearly the same shot size'));
+      const zoom = b.shot.lens.focal / a.shot.lens.focal; const from = (v) => v.pose.position.clone().sub(v.car).setY(0).normalize(), turned = Math.acos(Math.max(-1, Math.min(1, from(a).dot(from(b))))) * 180 / Math.PI;   // ruchoma kamera: liczy się, skąd patrzy i na co
+      if (a.shot.rig === b.shot.rig && zoom > 0.8 && zoom < 1.25 && (a.shot.rig !== 'fly' || (turned < 30 && a.shot.params.aim === b.shot.params.aim))) add('ostrzeżenie', b.k, L[b.k].start, tx('skok montażowy: cięcie na tę samą kamerę z prawie tym samym planem', 'a jump cut: a cut to the same camera with nearly the same shot size'));
       continue;
     }
     const da = a.pose.position.clone().sub(a.car).setY(0).normalize(), db = b.pose.position.clone().sub(b.car).setY(0).normalize();
@@ -97,6 +100,7 @@ export function doctorFilm(E, P) {
   }
   // dialog
   for (const l of set.lines) {
+    if (studio && P.world.studio.voice && !l.recorded) add('ostrzeżenie', null, E.filmOf(l.at) ?? 0, tx(`kwestia „${l.text.slice(0, 40)}” nie ma nagrania — mówi ją głos liczony (nagranie: tools/voice/build.mjs)`, `the line “${l.text.slice(0, 40)}” has no recording — the computed voice speaks it (to record: tools/voice/build.mjs)`));
     if (studio && !set.headOf(l.who)) add('błąd', null, E.filmOf(l.at) ?? 0, tx(`kwestię „${l.text.slice(0, 40)}” mówi pusty fotel`, `the line “${l.text.slice(0, 40)}” is spoken by an empty chair`));
     const f = E.filmOf(l.at);
     if (f == null) { add('ostrzeżenie', null, 0, tx(`kwestia „${l.text}” (akcja ${l.at.toFixed(1)} s) nie wypada w żadnym ujęciu`, `the line “${l.text}” (action ${l.at.toFixed(1)} s) falls in no shot`)); continue; }

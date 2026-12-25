@@ -11,13 +11,16 @@
 //        focus — odległość ostrości (m), tanW, tanH — połowa kadru widoku na odległość 1 m, cx, cy — przesunięcie
 //        środka widoku (przesuw obiektywu, w tych samych jednostkach; + w prawo / w górę), near, far,
 //        pose(time) → { position, quaternion } — świat i kamera w chwili time (laboratorium ustawia, co się rusza),
+//        ao — { k, radius } przyciemnienie zakamarków każdej podklatki (js/render/screen-ao.js) albo null,
 //        maxAdd — najwięcej podklatek łącznie przy doszlifowaniu, onSub(camera, first) — przed każdą podklatką (first:
 //        pierwsza w tym wywołaniu) }
 import * as THREE from '../../../vendor/three/three.module.js';
 
+import { createScreenAO } from '../screen-ao.js';
+
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 // średnia bieżąca: nowa = poprzednia + (podklatka − poprzednia) / (k + 1) — wartości nie rosną, half float wystarcza
-const MIX = 'precision highp float;uniform sampler2D tPrev,tNew;uniform float wNew;varying vec2 vUv;void main(){gl_FragColor=vec4(mix(texture2D(tPrev,vUv).rgb,texture2D(tNew,vUv).rgb,wNew),1.);}';
+const MIX = 'precision highp float;uniform sampler2D tPrev,tNew,tAO;uniform float wNew,kAO;varying vec2 vUv;void main(){vec3 c=texture2D(tNew,vUv).rgb;if(kAO>0.)c*=mix(1.,texture2D(tAO,vUv).r,kAO);gl_FragColor=vec4(mix(texture2D(tPrev,vUv).rgb,c,wNew),1.);}';
 const SHOW = 'precision highp float;uniform sampler2D t;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(t,vUv).rgb,1.);}';
 
 // ciągi o małej rozbieżności: R2 (punkt w otworze), złoty podział (chwila), Halton 2 i 3 (ułamek piksela)
@@ -40,11 +43,11 @@ export function createShoot(renderer) {
   const cam = new THREE.PerspectiveCamera();
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false;
   const qScene = new THREE.Scene(); qScene.add(quad); const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const mixMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: MIX, uniforms: { tPrev: { value: null }, tNew: { value: null }, wNew: { value: 1 } }, depthTest: false, depthWrite: false });
+  const mixMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: MIX, uniforms: { tPrev: { value: null }, tNew: { value: null }, wNew: { value: 1 }, tAO: { value: null }, kAO: { value: 0 } }, depthTest: false, depthWrite: false });
   const showMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SHOW, uniforms: { t: { value: null } }, depthTest: false, depthWrite: false });
   // obraz klatki do potoku kamery: scena z jednym prostokątem na cały ekran
   const show = new THREE.Scene(), showQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), showMat); showQuad.frustumCulled = false; show.add(showQuad);
-  let sub = null, accA = null, accB = null, W = 0, H = 0, msaa = -1, k = 0;
+  let ao = null, sub = null, accA = null, accB = null, W = 0, H = 0, msaa = -1, k = 0;
   const right = new THREE.Vector3(), up = new THREE.Vector3();
 
   function resize(w, h) {
@@ -56,11 +59,12 @@ export function createShoot(renderer) {
     accA = new THREE.WebGLRenderTarget(W, H, o); accB = new THREE.WebGLRenderTarget(W, H, o);
     msaa = -1;   // podklatka — przy następnej klatce
   }
-  function ensureSub(samples) {
+  function ensureSub(samples, depth) {
     const want = samples < 4 ? 4 : 0;   // mało podklatek — wygładzanie sprzętowe; dużo — wystarczy przesuwanie o ułamek piksela
-    if (sub && msaa === want && sub.width === W && sub.height === H) return;
+    if (sub && msaa === want && !!sub.depthTexture === depth && sub.width === W && sub.height === H) return;
     if (sub) sub.dispose();
     sub = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: want, depthBuffer: true });
+    if (depth) { sub.depthTexture = new THREE.DepthTexture(W, H); sub.depthTexture.type = THREE.FloatType; if (!ao) ao = createScreenAO(renderer); ao.resize(W, H); }
     msaa = want;
   }
   function blend() {
@@ -83,6 +87,7 @@ export function createShoot(renderer) {
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     if (o.onSub) o.onSub(cam, j === o.first);
     renderer.setRenderTarget(sub); renderer.render(scene, cam);
+    mixMat.uniforms.kAO.value = o.ao ? o.ao.k : 0; if (o.ao) mixMat.uniforms.tAO.value = ao.render(sub.depthTexture, cam, { radius: o.ao.radius });
     blend();
   }
   return {
@@ -93,7 +98,7 @@ export function createShoot(renderer) {
       if (!accA) return 0;
       const n = Math.max(1, Math.min(256, Math.round(o.samples || 1)));
       if (!o.add) k = 0;
-      ensureSub(o.add ? Math.max(n, k) : n);
+      ensureSub(o.add ? Math.max(n, k) : n, !!o.ao);
       const todo = o.add ? Math.max(0, Math.min(n, (o.maxAdd || 256) - k)) : n;
       o.first = k;
       const prev = renderer.getRenderTarget();
@@ -102,6 +107,6 @@ export function createShoot(renderer) {
       showMat.uniforms.t.value = accA.texture;
       return todo;
     },
-    dispose() { for (const rt of [sub, accA, accB]) if (rt) rt.dispose(); mixMat.dispose(); showMat.dispose(); quad.geometry.dispose(); showQuad.geometry.dispose(); },
+    dispose() { if (ao) ao.dispose(); for (const rt of [sub, accA, accB]) if (rt) rt.dispose(); mixMat.dispose(); showMat.dispose(); quad.geometry.dispose(); showQuad.geometry.dispose(); },
   };
 }

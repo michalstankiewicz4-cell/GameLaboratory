@@ -18,6 +18,9 @@ w studiu” niżej). Plan drogi (drzewa, Polonez, trąba) wspólny z kamerą: `j
 | `js/labs/film-studio/film-studio.js` | laboratorium: oś czasu, okna, pętla, nagranie, `FilmStudioApi` |
 | `js/labs/film-camera/set.js` | plan „droga” (wspólny z kamerą filmową) |
 | `js/labs/film-studio/set-studio.js` | plan „studio”: prowadzący, ekran, cztery kamery — ten sam interfejs co droga |
+| `js/labs/film-studio/host-moves.js`, `pigeon-actor.js`, `screen-slides.js` | chodzenie prowadzącego, gołąb, slajdy |
+| `js/audio/voice/voice-pack.js`, `assets/voices/` | nagrane głosy odcinków (`docs/tools/voice.md`) |
+| `tools/film/build.mjs` | scenariusz `<nazwa>.script.json` → gotowy film |
 | `js/render/film/films/` | gotowe filmy w studiu jako projekty (przykłady `SAMPLES`) |
 
 ## Czas filmu i czas akcji
@@ -89,6 +92,19 @@ tylko plan, którego film używa.
   akurat filmuje; po cięciu głowa odwraca się do następnej), `partner`, `screen` albo `table`. Kto słucha, patrzy na
   mówiącego. Głos jest tak samo głośny z każdej kamery, jak z mikrofonu przy ubraniu.
 - **`say`** — zapis do wymowy, gdy różni się od napisu: `"text": "Jestem Claude"`, `"say": "Jestem Klod"`. Działa też na drodze.
+- **Nagrany głos** (`world.studio.voice` — nazwa folderu w `assets/voices/`): prawdziwa mowa z syntezatora Piper, z czasem każdej
+  głoski, więc usta idą za nią dokładnie. Kwestia bez nagrania mówi głosem liczonym (SpeechKit), a lekarz filmu to zgłasza.
+- **Kamera ruchoma** (`rig: "fly"`): miejsce `x`, `y`, `z` z kluczy i cel `aim` (0 prowadzący A, 1 — B, 2 ekran, 3 stół, 4 gołąb,
+  5 kartka, 6 cała postać); `pan`, `tilt`, `roll` przesuwają cel w kadrze, `shake` — ujęcie z ręki.
+- **Gdzie jest prowadzący** (`places`: `{ at, who, to }`): `chair`, `screen`, `side`, `front`. Między miejscami stojącymi idzie; z fotela
+  i na fotel przenosi go cięcie (zmianę dać na początek ujęcia — inaczej lekarz filmu ostrzega). `looks` (`{ at, who, look }`) —
+  spojrzenie poza kwestią; do `look` doszły `pigeon` i `sheet`.
+- **Gołąb** (`pigeon`: `{ at, do, to, coo }`): `do` — `stand`, `peck`, `walk` (po stole), `fly`, `gone`; `to` — `table`, `tableLeft`, `tableRight`,
+  `screen`, `chair`, `head`, `shoulder`, `away`; `coo` — grucha. Model i źródła: `docs/models/pigeon.md`. Ruch ptaka liczy się raz,
+  w stałym kroku, i jest zapamiętany, więc każda chwila filmu daje zawsze ten sam obraz.
+- **Kartka z rysunkiem Michała** (`sheet: false` — bez niej) leży na stole; gest `show` bierze ją do ręki. Portret jest wymyślony.
+- **Światło i obraz**: mosiądz i ekran odbijają studio (mapa otoczenia liczona raz ze środka studia), reflektory zostawiają smugi
+  i świecący kurz (`js/render/effects/light-beam.js`), a zakamarki przyciemnia GTAO liczone w każdej podklatce.
 - **Slajdy** (`world.studio.slides`: `{ at, title, text, image }`): obraz na ekranie od swojej chwili akcji do następnego
   slajdu; `image` — plik z `assets/` (jpg, png, webp). Przed pierwszym slajdem — tytuł filmu.
 
@@ -107,8 +123,12 @@ Pola ujęcia: `camera` (1–4 albo nazwa), `say` (kwestie; `pause` — przerwa p
 (bez niego — z mowy; krótsze niż mowa — głos przechodzi przez cięcie), `hold` (chwila po ostatnim słowie, 0,4 s), `lens`
 (mm albo para — zoom), `track`, `pan`, `tilt`, `stop`, `slide`, `grade`, `in`, `out`, `title`, `caption`, `credits`.
 
-Podklatki kamery filmowej nie liczą zaciemnienia zakamarków (GTAO), które ma laboratorium wnętrz: film ma miękkie cienie
-lamp, ale odrobinę jaśniejsze kąty.
+W scenariuszu także: `camera: 5` (albo `"fly"`) z `pos: [x, y, z]` i `aim` (`"A"`, `"B"`, `"screen"`, `"table"`, `"pigeon"`, `"sheet"`, `"body"`);
+każda z liczb może być parą albo listą — wtedy to ruch przez całe ujęcie (`ease`: `smooth`, `flow`, `linear`). `place`, `look`, `pigeon` —
+zdarzenia w ujęciu (`at` od jego początku), `lead` — cisza przed pierwszą kwestią, `world.voice` — nagrany głos.
+
+**Kolejność pracy nad odcinkiem:** `js/render/film/films/<nazwa>.script.json` → `node tools/voice/build.mjs <ten plik> <głos>` →
+`node tools/film/build.mjs <nazwa>` → wpis w `SAMPLES` (`js/render/film/edit.js`) → lekarz filmu. Przykład: `pigeon.script.json`.
 
 ## Narzędzia AI
 

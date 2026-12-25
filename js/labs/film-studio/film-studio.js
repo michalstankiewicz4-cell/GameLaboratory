@@ -14,8 +14,9 @@ import { loadState, pick } from '../shared/saved.js';
 import { POLONEZ } from '../film-camera/set.js';
 import { SENSORS, ASPECTS, STOPS, frameOnSensor, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
 import { RIGS, rigsOf, rigDefaults, PATH_DEFAULT } from '../../render/film/rigs.js';
-import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine, normalizeSlide, SETS, rolesOf, tracksOf, GAZES } from '../../render/film/edit.js';
+import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine, normalizeSlide, SETS, rolesOf, tracksOf, GAZES, PLACES, BIRD_DO, BIRD_SPOTS, normalizeStudio } from '../../render/film/edit.js';
 import { CHARACTER_LIST, GESTURES, listed } from '../../models/characters/list.js';
+import { loadPack, packNow, packName, lineOf } from '../../audio/voice/voice-pack.js';
 import { speak } from '../../audio/speech/speechkit.js';
 import { TONES, HAIR, SUITS } from '../film-camera/cast.js';
 import { sample, setKey, keyAt, normalizeTrack, EASES } from '../../render/film/anim.js';
@@ -43,7 +44,8 @@ const TLH = () => ($('timeline') ? $('timeline').offsetHeight : 0);
 const E = createFilmEngine($('view'), { project: () => P, inset: TLH });
 const { stage, scene, camera, renderer, shootA, shootB, comp } = E;
 let set = null;   // plan zdjęciowy projektu (droga albo studio)
-const applyWorld = () => { E.load(); set = E.set; E.ready().then(() => { dirty = true; }); };
+const applyWorld = () => { E.load(); set = E.set; E.ready().then(() => { set = E.set; dirty = true; if (ready0) buildTimeline(); }); };
+let ready0 = false;   // okna i oś czasu zbudowane
 const inStudio = () => P.world.set === 'studio';
 const filmOf = (w) => E.filmOf(w);
 let lastInfo = null;
@@ -193,7 +195,8 @@ function showShot() {
   const cont = el('input', { type: 'checkbox', checked: s.world === null }), wt = el('input', { type: 'number', min: 0, max: 36000, step: 0.5, value: s.world ?? L[sel].world, disabled: s.world === null });
   cont.onchange = () => { cur().world = cont.checked ? null : L[sel].world; changedProject(); };
   wt.onchange = () => set1((x) => { x.world = +wt.value; });
-  const params = RIGS[s.rig].params.map(([k, label, lo, hi, step, , unit]) => {
+  const params = RIGS[s.rig].params.map(([k, label, lo, hi, step, , unit, names]) => {
+    if (names) { const c = el('select'); opt(c, names.map((n, i) => [String(i), n])); c.value = String(Math.round(s.params[k])); c.onchange = () => set1((x) => { x.params[k] = +c.value; }); return row(label, c); }
     if (lo === 0 && hi === 1 && step === 1) { const c = el('input', { type: 'checkbox', checked: !!s.params[k] }); c.onchange = () => set1((x) => { x.params[k] = c.checked ? 1 : 0; }); return el('label', { className: 'chk' }, c, document.createTextNode(' ' + tk(label))); }
     return shotKeyed('params.' + k, label, lo, hi, step, (v) => `${+(+v).toFixed(2)} ${unit}`, () => (s.rig === 'path' && k === 'progress' && !cur().anim['params.progress'] ? localNow() / cur().dur : cur().params[k]), (v) => { cur().params[k] = v; dirty = true; });
   });
@@ -296,6 +299,21 @@ function slidesUI() {
     const del = el('button', { type: 'button', textContent: tx('Usuń slajd', 'Remove the slide') }); del.onclick = () => { P.world.studio.slides.splice(selSlide, 1); selSlide = -1; up(); };
     kids.push(row(tx('Akcja (s)', 'Action (s)'), at0), row(tx('Tytuł', 'Title'), title), text, row(tx('Obrazek', 'Picture'), image), el('div', { className: 'btns' }, del));
   }
+  // co się dzieje w studiu: chwila akcji i wybór; lista porządkuje się sama
+  const events = (title, key, fresh, fields) => {
+    const put = (l) => { P.world.studio = normalizeStudio({ ...P.world.studio, [key]: l }); up(); }, all = P.world.studio[key], b = el('button', { type: 'button', textContent: tx('+ Dodaj w tej chwili', '+ Add at this moment') }); b.onclick = () => put([...all, { at: snap(worldNow()), ...fresh }]);
+    kids.push(el('h3', { textContent: title }), ...all.map((e, i) => {
+      const at0 = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: e.at }); at0.onchange = () => put(all.map((q, j) => (j === i ? { ...q, at: +at0.value } : q)));
+      const sels = fields.map(([f, names]) => { const s0 = el('select'); opt(s0, Object.entries(names)); s0.value = e[f]; s0.onchange = () => put(all.map((q, j) => (j === i ? { ...q, [f]: s0.value } : q))); return s0; }), x = el('button', { type: 'button', className: 'x', textContent: '×', title: tx('Usuń', 'Remove') }); x.onclick = () => put(all.filter((_, j) => j !== i));
+      return el('div', { className: 'event' }, at0, ...sels, x);
+    }), el('div', { className: 'btns' }, b));
+  };
+  events(tx('Gdzie jest prowadzący', 'Where the host is'), 'places', { who: 'hostA', to: 'front' }, [['who', HOST_SUBJECTS], ['to', PLACES]]);
+  events(tx('Gołąb', 'The pigeon'), 'pigeon', { do: 'fly', to: 'table' }, [['do', BIRD_DO], ['to', { '': '—', ...BIRD_SPOTS }]]);
+  const sh = el('input', { type: 'checkbox', checked: W.sheet }); sh.onchange = () => { P.world.studio.sheet = sh.checked; up(); };
+  const vo = el('input', { type: 'text', value: W.voice, maxLength: 60, placeholder: tx('głos liczony', 'computed voice') }); vo.onchange = () => { P.world.studio.voice = vo.value.trim(); up(); };
+  kids.push(el('h3', { textContent: tx('Rekwizyty i głos', 'Props and voice') }), el('label', { className: 'chk' }, sh, document.createTextNode(' ' + tx('Kartka z rysunkiem na stole', 'The sheet with a drawing on the table'))), row(tx('Nagrany głos', 'Recorded voice'), vo),
+    el('p', { className: 'note', textContent: tx('Prowadzący przechodzi pieszo między miejscami stojącymi; z fotela i na fotel przenosi go cięcie. Kartkę bierze do ręki gest „Pokazuje kartkę”. Nagrany głos: folder w assets/voices/ (robi go tools/voice/build.mjs); kwestie bez nagrania mówi głos liczony w przeglądarce.', 'The host walks between standing places; a cut takes him from the chair and back. The “Showing a sheet” gesture picks up the sheet. Recorded voice: a folder in assets/voices/ (made by tools/voice/build.mjs); lines without a recording use the voice computed in the browser.') }));
   kids.push(el('p', { className: 'note', textContent: tx('Slajd jest na ekranie od swojej chwili akcji do następnego; przed pierwszym — tytuł filmu. Obrazek: ścieżka pliku z GameLaboratory (assets/…).', 'A slide stays on the screen from its action time to the next one; before the first — the film title. Picture: the path of a GameLaboratory file (assets/…).') }));
   return kids;
 }
@@ -499,8 +517,10 @@ $('recBar').onclick = () => { if (window.LabWindows) window.LabWindows.show('rec
 
 /* ---------------- scenariusz, lekarz filmu, storyboard, dziennik ---------------- */
 // scenariusz (JSON ze słowami filmowymi) → projekt; ujęcia bez obiektywu — samokadrowanie, trąba z oczu kierowcy — spojrzenie
-function buildScript(json) {
-  const heard = json && json.world && json.world.set === 'studio' ? (l) => { const H = json.world.hosts || {}, c = listed(l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker'); return speak(l.say || l.text, c ? c.voice : { hz: 118, size: 1 }).plan.end; } : null;
+// odcinek z nagranym głosem: najpierw nagranie (długości kwestii), potem montaż — wtedy wynik przychodzi przez Promise
+function buildScript(json) { const v = json && json.world && json.world.set === 'studio' ? json.world.voice : null; return packName(v) && packNow(v) === undefined ? loadPack(v).then(() => assemble(json)) : assemble(json); }
+function assemble(json) {
+  const heard = json && json.world && json.world.set === 'studio' ? (l) => { const H = json.world.hosts || {}, c = listed(l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker'); const rec = lineOf(packNow(json.world.voice), l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker', l.say || l.text); if (rec) return rec.dur; return speak(l.say || l.text, c ? c.voice : { hz: 118, size: 1 }).plan.end; } : null;
   const { project, notes, frame } = compileScript(json, { seconds: heard });
   load(project);
   for (const f of frame) {
@@ -513,8 +533,8 @@ function buildScript(json) {
 $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2);
 $('scriptSample').onclick = () => { $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2); };
 $('scriptStudio').onclick = () => { $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE_STUDIO, null, 2); };
-$('scriptBuild').onclick = () => {
-  try { const r = buildScript(JSON.parse($('scriptText').value)); $('scriptNotes').replaceChildren(...r.notes.map((n) => el('li', { textContent: kitMsg(n) }))); }
+$('scriptBuild').onclick = async () => {
+  try { const r = await buildScript(JSON.parse($('scriptText').value)); $('scriptNotes').replaceChildren(...r.notes.map((n) => el('li', { textContent: kitMsg(n) }))); }
   catch (e) { $('scriptNotes').replaceChildren(el('li', { className: 'bad', textContent: tx('Błąd: ', 'Error: ') + kitMsg(e.message) })); }
 };
 // lekarz filmu
@@ -622,7 +642,7 @@ for (const name of ['load', 'seek', 'select', 'set', 'key', 'worldKey', 'ease', 
 applyWorld(); set.setWorld(L[0].world);
 for (let i = 0; i < 40; i++) set.stepTornado(0.25, camera);   // trąba od razu widoczna
 showShot(); showTitles(); showFilm(); showAction(); showCast(); showLines(); recInfo();
-requestAnimationFrame(() => { buildTimeline(); dirty = true; });
+requestAnimationFrame(() => { ready0 = true; buildTimeline(); dirty = true; });
 if (window.LabLoad) window.LabLoad.step(tx('Gotowe', 'Ready'), 1);
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }

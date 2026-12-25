@@ -1,0 +1,37 @@
+{
+  "title": "Gołąb w studiu",
+  "fps": 24,
+  "aspect": "16:9",
+  "world": {
+    "set": "studio",
+    "voice": "pigeon",
+    "hosts": { "A": "robot-watchmaker", "B": ""
+    }
+  },
+  "shots": [
+    { "name": "Przylot", "camera": "fly", "pos": [ [ -1.7, -0.9 ], [ 1.35, 1.25 ], [ 2.7, 1.9 ] ], "aim": "pigeon", "lens": 32, "dur": 3.8, "in": "fade", "inDur": 0.6, "shake": 0.35, "look": "pigeon", "slide": { "title": "Gołąb w studiu" }, "pigeon": [ { "do": "stand", "to": "away" }, { "at": 0.2, "do": "fly", "to": "table" } ]
+    },
+    { "name": "Dzień dobry", "camera": "closeA", "lens": [ 66, 72 ], "lead": 0.25, "say": [ { "who": "A", "text": "Dzień dobry, tu Claude. Dziś mam gościa.", "say": "Dzień dobry, tu Klod. Dziś, mam gościa.", "gesture": "wave" } ]
+    },
+    { "name": "Gość", "camera": "fly", "pos": [ [ 0.8, 0.5 ], [ 1.0, 0.97 ], [ 1.2, 1.05 ] ], "aim": "pigeon", "lens": 46, "stop": 4, "tilt": 2.5, "pigeon": { "at": 2.6, "do": "stand", "coo": true }, "say": [ { "who": "A", "text": "To gołąb. Nie przebrany, tylko policzony: pięć tysięcy piór i każde na swoim miejscu.", "say": "To gołąb. Nie przebrany, tylko policzony! Pięć tysięcy piór, i każde na swoim miejscu.", "look": "pigeon" } ], "hold": 0.7
+    },
+    { "name": "Kto o niego poprosił", "camera": "closeA", "lens": [ 62, 58 ], "pan": -2, "lead": 1.0, "say": [ { "who": "A", "text": "Poprosił o niego Michał.", "gesture": "show" } ], "hold": 0.3
+    },
+    { "name": "Portret", "camera": "fly", "pos": [ [ -0.5, -0.58 ], [ 1.14, 1.12 ], [ 1.0, 0.72 ] ], "aim": "sheet", "lens": 42, "stop": 5.6, "shake": 0.25, "lead": 0.1, "say": [ { "who": "A", "text": "Rysowałem z wyobraźni, więc uśmiech się zgadza, a reszta niekoniecznie.", "gesture": "show" } ], "hold": 0.6
+    },
+    { "name": "Przy ekranie", "camera": "fly", "pos": [ [ 0.35, -0.35 ], [ 1.45, 1.5 ], [ 0.9, 0.55 ] ], "aim": "A", "pan": 9, "lens": 32, "place": "screen", "slide": { "title": "Kiwa głową?", "text": "Nie. Trzyma ją\nw miejscu." }, "say": [ { "who": "A", "text": "Najlepsze jest to kiwanie. Bo gołąb wcale nie kiwa głową.", "gesture": "point" } ]
+    },
+    { "name": "Spacer", "camera": "fly", "pos": [ [ 0.3, 0.5 ], [ 0.93, 0.9 ], [ 1.2, 1.15 ] ], "aim": "pigeon", "lens": 48, "stop": 4, "tilt": -1.5, "ease": "linear", "pigeon": [ { "at": 0.05, "do": "walk", "to": "tableRight" }, { "at": 4.2, "do": "walk", "to": "table" } ], "say": [ { "who": "A", "text": "On ją trzyma w miejscu, a idzie reszta gołębia. Potem głowa skacze do przodu, raz na każdy krok.", "say": "On ją trzyma w miejscu. A idzie, reszta gołębia! Potem głowa skacze do przodu, raz na każdy krok." } ]
+    },
+    { "name": "W ruchu", "camera": "fly", "pos": [ [ -1.5, -1.0, -0.35 ], [ 1.55, 1.4, 1.45 ], [ 2.5, 3.0, 3.3 ] ], "aim": "A", "lens": [ 28, 34 ], "shake": 0.6, "ease": "flow", "place": "front", "lead": 0.6, "say": [ { "who": "A", "text": "Najpewniej po to, żeby obraz nie rozmazywał mu się w oczach. Czyli gołąb ma w szyi stabilizator kamery.", "say": "Najpewniej po to, żeby obraz nie rozmazywał mu się w oczach. Czyli gołąb, ma w szyi, stabilizator kamery." } ], "hold": 1.0
+    },
+    { "name": "Szyja", "camera": "fly", "pos": [ [ 0.68, 0.38, -0.12 ], [ 1.0, 1.02, 0.98 ], [ 0.52, 0.8, 0.86 ] ], "aim": "pigeon", "lens": 85, "stop": 5.6, "tilt": 1.5, "ease": "flow", "say": [ { "who": "A", "text": "A te kolory? Nie ma tam ani zielonej, ani fioletowej farby. To cienka warstwa keratyny, która świeci inaczej z każdej strony." } ]
+    },
+    { "name": "Kto jeszcze", "camera": "fly", "pos": [ [ 0.5, -0.1 ], [ 1.35, 1.5 ], [ 3.9, 3.0 ] ], "aim": "body", "tilt": 3, "lens": 36, "slide": { "title": "Jeden zestaw", "text": "Gołąb\nKura\nKaczka" }, "say": [ { "who": "A", "text": "Na poligonie z tych samych części jest już kura i kaczka.", "say": "Na poligonie, z tych samych części, jest już kura, i kaczka." } ], "hold": 0.2
+    },
+    { "name": "Lądowanie", "camera": "fly", "pos": [ [ -0.1, 0.35 ], [ 1.5, 1.62 ], [ 3.0, 2.45 ] ], "aim": "A", "tilt": 2, "lens": [ 40, 50 ], "shake": 0.4, "lead": 2.1, "look": [ { "at": 0.3, "look": "pigeon" } ], "pigeon": { "at": 0.15, "do": "fly", "to": "head" }, "say": [ { "who": "A", "text": "Tego nie było w scenariuszu.", "gesture": "rest", "look": "camera" } ], "hold": 0.7
+    },
+    { "name": "Pa", "camera": "wide", "lens": [ 34, 26 ], "lead": 0.2, "pigeon": { "at": 1.2, "do": "stand", "coo": true }, "say": [ { "who": "A", "text": "Do zobaczenia!", "gesture": "wave" } ], "hold": 2.2, "out": "fade", "outDur": 1.2, "slide": { "title": "Do zobaczenia", "text": "Scenariusz i montaż: Claude\nGłos: Piper, darkman (CC0)" }
+    }
+  ]
+}

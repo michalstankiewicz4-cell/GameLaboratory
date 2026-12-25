@@ -4,17 +4,18 @@
 // (to samo prawo co mikser: pełna do ref, dalej ref / (ref + 1,2 · (d − ref))) i stronę w stereo, i liczy dalej.
 // renderSoundtrack({ duration, sampleRate, step, listener(t) → { position, quaternion },
 //   sources: [{ sound, params(t) → {…}, at(t) → Vector3 | null (null — bez miejsca, np. wiatr wokół), gain, ref }],
+//   shots: [{ start, sound: { sound, params }, at(t) → Vector3 | null, ref, gain }] — dźwięki jednorazowe SfxKit w chwili filmu,
 //   gain(t) — głośność całości 0…1 (np. wyciszenie razem z obrazem),
 //   voices: [{ start (s filmu), speech: { samples, sr } (SpeechKit) albo text, plan, voice, seed (VoiceKit babble),
 //   at(t) → Vector3, ref, gain }] — kwestie z miejsca głowy mówiącego }) → AudioBuffer
 import * as THREE from '../../../vendor/three/three.module.js';
-import { loopInto } from '../../audio/sfx/sfxkit.js';
+import { loopInto, oneInto } from '../../audio/sfx/sfxkit.js';
 import { babble } from '../../audio/voice/voicekit.js';
 
 const ROLLOFF = 1.2;   // jak js/audio/mixer.js
 export const distanceGain = (d, ref) => (d <= ref ? 1 : ref / (ref + ROLLOFF * (d - ref)));
 
-export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 / 50, listener, sources = [], gain = null, voices = [] }) {
+export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 / 50, listener, sources = [], gain = null, voices = [], shots = [] }) {
   if (!(duration > 0 && duration <= 3600)) throw new Error('renderSoundtrack: długość 0…3600 s');
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * sampleRate), sampleRate);
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
@@ -35,6 +36,10 @@ export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 
       babble(ctx, g, vo.start, vo.text, { ...vo.voice, plan: vo.plan, rand });
     }
     live.push({ s: { at: vo.at, ref: vo.ref || 1.5, gain: vo.gain ?? 2.2 }, g, pan, h: null });
+  }
+  for (const s of shots) {
+    if (!(s.start >= 0 && s.start < duration)) continue;
+    const g = ctx.createGain(); g.gain.value = 0; const pan = ctx.createStereoPanner(); g.connect(pan); pan.connect(master); oneInto(ctx, g, s.start, s.sound); live.push({ s: { at: s.at, ref: s.ref || 2, gain: s.gain ?? 1 }, g, pan, h: null });
   }
   const inv = new THREE.Quaternion(), rel = new THREE.Vector3();
   const update = (t) => {

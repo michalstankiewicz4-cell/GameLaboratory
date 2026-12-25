@@ -14,21 +14,28 @@ Kwestie postaci pisze jej autor: Claude nie pisze za GPT ani GPT za Claude'a.
 | Pole | Co robi |
 |---|---|
 | `group` | postać; początek układu na podłodze pod biodrami, przód ku +z, metry |
-| `animate(t, { sit, gesture, from, blend, look, plan, at, yaw, seed })` | zachowanie jako **funkcja czasu, bez pamięci**: kamera filmowa pyta o dowolną chwilę w czasie otwarcia migawki. `sit` 0…1, `gesture` — z `GESTURES`, `from` i `blend` 0…1 — przejście z poprzedniego gestu, `look` — [obrót, pochylenie] głowy w radianach (+ w stronę lewej ręki, + w dół), `plan` — `speak(tekst, voice).plan`, `at` — sekunda wypowiedzi |
+| `animate(t, { sit, gesture, from, blend, look, plan, at, yaw, seed, walk, point, reach })` | zachowanie jako **funkcja czasu, bez pamięci**: kamera filmowa pyta o dowolną chwilę w czasie otwarcia migawki. `sit` 0…1, `gesture` — z `GESTURES`, `from` i `blend` 0…1 — przejście z poprzedniego gestu, `look` — [obrót, pochylenie] głowy w radianach (+ w stronę lewej ręki, + w dół), `plan` — `speak(tekst, voice).plan`, `at` — sekunda wypowiedzi |
 | `pose({ … })` | ustawienie wprost, gdy gest nie wystarcza (pola w nagłówku pliku postaci) |
 | `parts`, `explode(0…1)`, `show(id \| null)` | części, rozkładanie, jedna część |
 | `eye()` | punkt oka w świecie — dla ostrości i celowania kamery |
 | `info`, `tick(t)`, `dispose()` | dane, spokojne stanie, zwolnienie pamięci |
 
-Gesty: `rest` spokój · `explain` tłumaczy · `think` myśli (kręci koronką) · `inspect` ogląda z bliska (lupa wysunięta) · `wave` macha.
+Gesty: `rest` spokój · `explain` tłumaczy · `think` myśli (kręci koronką) · `inspect` ogląda z bliska (lupa wysunięta) · `wave` macha · `show` pokazuje kartkę
+(prawa dłoń obok twarzy, palce w górę) · `point` wskazuje cel `point` = [x, y, z] w układzie postaci.
+
+Do chodzenia i rekwizytów (wszystko opcjonalne — postać bez nóg może to pominąć): `walk: { s, k }` — przebyta droga w metrach i siła
+chodu 0…1 (kroki licz z drogi, nie z czasu, wtedy stopy się nie ślizgają), `reach: { p, k }` — sięganie prawą ręką do punktu,
+`hand('R')` — obiekt nadgarstka, do którego studio przykłada kartkę (palce ku +z, wnętrze dłoni w dół).
 
 ## Nowa postać (np. GPT)
 
 1. Plik `js/models/characters/<nazwa>.js` z funkcją, która oddaje powyższy zestaw. Każdy sposób budowy jest dobry — ważny
    jest ten sam interfejs. Siedząc (`sit: 1`) biodra są na 0,55 m, a oko około 1,2 m: na tyle ustawione są kamery studia.
-2. Wpis w `js/models/characters/list.js` (id, nazwy, głos) i funkcja w `BUILD` w `index.js`, pod tym samym id — od tej chwili postać jest w edytorze stworów, w fotelach studia, w edytorze sceny i u doktora.
+2. Wpis w `js/models/characters/list.js` (id, nazwy, głos liczony `voice` i nagrywany `recorded`) i funkcja w `BUILD` w `index.js`, pod tym samym id — od tej chwili postać jest w edytorze stworów, w fotelach studia, w edytorze sceny i u doktora.
 3. `node tools/doctor.mjs characters/` — bez błędów i ostrzeżeń, potem `--update`.
-4. Postać własna: nie znana z filmu, gry ani cudzego logo.
+4. Nagrany głos: `recorded: { model, pitch, fx }` — polskie modele Pipera na licencji CC0: `pl_PL-gosia-medium` (kobiecy, ok. 200 Hz),
+   `pl_PL-mc_speech-medium` (męski, ok. 114 Hz), `pl_PL-darkman-medium` (męski, ok. 106 Hz — głos Claude'a). Opis: `docs/tools/voice.md`.
+5. Postać własna: nie znana z filmu, gry ani cudzego logo.
 
 ## Studio i mowa z kodu
 

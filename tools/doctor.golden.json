@@ -9639,6 +9639,19 @@
    "sliver": "7e9cc2ac"
   }
  },
+ "studio/sheet-michal": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 2,
+   "size": [
+    0.15,
+    0.21,
+    0.01
+   ],
+   "triangles": 464
+  }
+ },
  "studio/softbox": {
   "counts": {
    "sliver": 2

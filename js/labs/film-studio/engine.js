@@ -84,14 +84,14 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     const f = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quaternion);
     return Math.max(0.3, set.subject(world).position.clone().sub(p.position).dot(f));
   }
-  function shootOne(shoot, v, R, add, samples) {
+  function shootOne(shoot, v, R, add, samples, bh) {
     // ujęcie z klatek kluczowych w chwili klatki; podklatki — w swojej chwili (ruch urządzenia rozmywa się poprawnie)
     const base = v.shot, shot = shotAt(base, v.local); set.pov(shot.rig === 'pov');   // z oczu kierowcy — bez jego głowy
     const O = optics(R, shot), p = poseOf(shot, v.world), focus = focusOf(shot, v.world, p);
     return { n: shoot.render(scene, {
-      t: v.world, exposure: exposureTime(P().angle, P().fps), samples, add, maxAdd: 256,
+      t: v.world, ao: set.ao || null, exposure: exposureTime(P().angle, P().fps), samples, add, maxAdd: 256,
       aperture: apertureDiameter(shot.lens.focal, shot.lens.stop), focus, ...O, near: NEAR, far: FAR,
-      pose: (tt) => poseOf(shotAt(base, v.local + tt - v.world), tt), onSub: (c, first) => { stage.sky.position.copy(c.position); if (first) { if (set.prepare) set.prepare(c); renderer.shadowMap.needsUpdate = true; } },
+      pose: (tt) => poseOf(shotAt(base, v.local + tt - v.world), tt), onSub: (c, first) => { stage.sky.position.copy(c.position); if (first) { if (set.prepare) set.prepare(c, bh); renderer.shadowMap.needsUpdate = true; } },
     }), p, O, focus, shot };
   }
   // klatka filmu w chwili T: o — { add (doszlifowanie), out ({ w, h } — plik), samples, res (ułamek rozdzielczości podglądu) }
@@ -101,8 +101,8 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     shootA.resize(bw, bh); if (r.b) shootB.resize(bw, bh);
     tornadoAt(r.a.world); set.tornadoPos(r.a.world); set.stepTornado(0, camera);   // trąba w miejscu z chwili akcji (także po przewinięciu)
     if (window.LabPerf) window.LabPerf.begin(renderer);
-    if (r.b) shootOne(shootB, r.b, R, add, samples);
-    const A = shootOne(shootA, r.a, R, add, samples);
+    if (r.b) shootOne(shootB, r.b, R, add, samples, bh);
+    const A = shootOne(shootA, r.a, R, add, samples, bh);
     // kamera sceny w pozycji ujęcia A: słońce na ekranie, kopuła nieba, cień wokół auta
     camera.position.copy(A.p.position); camera.quaternion.copy(A.p.quaternion); camera.updateMatrixWorld(true);
     camera.projectionMatrix.makePerspective((-A.O.tanW + A.O.cx) * NEAR, (A.O.tanW + A.O.cx) * NEAR, (A.O.tanH + A.O.cy) * NEAR, (-A.O.tanH + A.O.cy) * NEAR, NEAR, FAR);
@@ -123,6 +123,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     const p = P(), fps = p.fps, idx = (tt) => Math.max(0, Math.min(poses.length - 1, Math.floor(tt * fps + 1e-6)));
     return renderSoundtrack({ duration: poses.length / fps, listener: (tt) => poses[idx(tt)], gain: (tt) => 1 - fades[idx(tt)],
       sources: set.sounds((tt) => worlds[idx(tt)], { weather: p.world.weather, tornado: p.world.tornado, gains: p.audio }),
+      shots: set.hits ? set.hits(filmOf) : [],
       voices: p.audio.voice > 0 ? set.voices((tt) => worlds[idx(tt)], filmOf, p.audio.voice) : [] });
   }
   // ścieżka dźwiękowa całego filmu bez rysowania (player: dźwięk liczony z góry, kilka sekund)

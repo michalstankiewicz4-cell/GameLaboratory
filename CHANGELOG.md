@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.0 — 2026-12-25 („Gołąb w studiu”)
+
+- **„Gołąb w studiu”** — pierwszy odcinek Claude'a (68 s): w przykładach studia filmowego i w playerze 0.5.0.
+- **Prawdziwa mowa**: kwestie czyta Piper, ten sam syntezator co w filmie „Miód i Śruby” (`tools/voice/build.mjs`, `docs/tools/voice.md`).
+  Usta idą za czasem każdej głoski.
+- **Studio filmowe 0.8.0**: kamera ruchoma (kran, z ręki), prowadzący wstaje i chodzi, na stole może być żywy gołąb i leży kartka
+  z rysunkiem Michała, którą prowadzący bierze do ręki. Wszystko w oknie Akcja.
+- **Obraz studia**: metal i ekran odbijają otoczenie, reflektory zostawiają smugi w powietrzu, zakamarki są przyciemnione.
+- **Gołąb** (BirdKit) skopiowany z poligonu: chód z trzymaniem głowy, lot, połysk szyi. Opis: `docs/models/pigeon.md`.
+- **Edytor stworów 1.7.0**: robot ma dwa nowe gesty — pokazuje kartkę i wskazuje. **Efekty dźwiękowe 1.5.0**: gruchanie gołębia
+  i uderzenia skrzydeł. **Laboratorium wnętrz 0.7.0**: kartka z rysunkiem w kategorii Rekwizyty.
+- Napisy z długich kwestii dzielą się na znakach przestankowych.
+
 ## Program 0.203.0 — 2026-12-25 (odcinek w studiu)
 
 - **Studio filmowe (montaż) 0.7.0**: drugi plan zdjęciowy — nasze studio ze stołem, ekranem i czterema kamerami (okno Akcja

@@ -16,6 +16,7 @@ import { CHARACTER_LIST, GESTURES } from '../../models/characters/list.js';
 import { ASPECTS, SENSORS } from './lens.js';
 import { normalizeTrack, sample } from './anim.js';
 import { CAMERA_TEST } from './films/camera-test.js';
+import { PIGEON } from './films/pigeon.js';
 
 export const TRANSITIONS_IN = { cut: 'Cięcie', dissolve: 'Przenikanie', fade: 'Z czerni' };
 export const TRANSITIONS_OUT = { cut: 'Cięcie', fade: 'Do czerni' };
@@ -29,7 +30,10 @@ export const SETS = { road: 'Droga (Polonez, trąba)', studio: 'Studio filmowe (
 export const HOST_ROLES = { hostA: 'Prowadzący A', hostB: 'Prowadzący B' };
 export const rolesOf = (set) => (set === 'studio' ? HOST_ROLES : ROLES);
 export const tracksOf = (set) => (set === 'studio' ? { voice: TRACKS.voice } : TRACKS);   // w studiu cisza poza głosem
-export const GAZES = { camera: 'W kamerę', partner: 'Na rozmówcę', screen: 'Na ekran', table: 'Na stół' };
+export const GAZES = { camera: 'W kamerę', partner: 'Na rozmówcę', screen: 'Na ekran', table: 'Na stół', pigeon: 'Na gołębia', sheet: 'Na kartkę' };
+export const PLACES = { chair: 'W fotelu', screen: 'Przy ekranie', side: 'Obok stołu', front: 'Przed stołem' };
+export const BIRD_DO = { stand: 'Stoi', peck: 'Dziobie', walk: 'Idzie do', fly: 'Leci do', gone: 'Nie ma go' };
+export const BIRD_SPOTS = { table: 'Stół, środek', tableLeft: 'Stół, z lewej', tableRight: 'Stół, z prawej', screen: 'Na ekranie', chair: 'Na oparciu fotela B', head: 'Na głowie prowadzącego A', shoulder: 'Na ramieniu prowadzącego A', away: 'Poza kadrem' };
 export const MOODS = { none: 'Spokojnie', smile: 'Uśmiech', surprised: 'Zaskoczenie', afraid: 'Strach', angry: 'Złość', sad: 'Smutek' };
 const ACTOR = { on: true, height: 1.78, build: 0.4, tone: 1, hairColor: 1, suit: 0, seed: 3, hz: 118, size: 1 };
 export function normalizeActor(a, d) {
@@ -45,13 +49,19 @@ export function normalizeLine(l = {}, set = 'road') {
   const roles = rolesOf(set), who = typeof l.who === 'string' && Object.hasOwn(roles, l.who) ? l.who : typeof l.who === 'string' && Object.hasOwn(SWAP, l.who) ? SWAP[l.who] : Object.keys(roles)[0];
   return { who, say: str(l.say, 300, ''), ...(set === 'studio' ? { gesture: oneOf(l.gesture, GESTURES, 'explain'), look: oneOf(l.look, GAZES, 'camera') } : {}), at: num(l.at, 0, 36000, 0), text: str(l.text, 300, '…'), mood: oneOf(l.mood, MOODS, 'none'), sub: typeof l.sub === 'boolean' ? l.sub : true };
 }
-// studio: kto siedzi ('' — pusty fotel) i co jest na ekranie ({ at — czas akcji, title, text (wiersze), image — obrazek z assets/ })
+// studio: kto siedzi ('' — pusty fotel), nagrany głos odcinka (voice — folder w assets/voices/), gdzie prowadzący jest (places),
+// na co patrzy poza kwestiami (looks), co robi gołąb (pigeon), czy na stole leży kartka z rysunkiem (sheet) i co jest na ekranie ({ at — czas akcji, title, text (wiersze), image — obrazek z assets/ })
 const HOST = (v, d) => (v === '' || CHARACTER_LIST.some((c) => c.id === v) ? v : d);
 const IMAGE = /^assets\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.(?:jpg|jpeg|png|webp)$/;
 export const normalizeSlide = (s) => { s = s && typeof s === 'object' ? s : {}; return { at: num(s.at, 0, 36000, 0), title: str(s.title, 80, ''), text: str(s.text, 400, ''), image: typeof s.image === 'string' && s.image.length < 200 && IMAGE.test(s.image) ? s.image : '' }; };
 export function normalizeStudio(s) {
   s = s && typeof s === 'object' ? s : {};
-  return { hostA: HOST(s.hostA, 'robot-watchmaker'), hostB: HOST(s.hostB, ''), slides: (Array.isArray(s.slides) ? s.slides : []).slice(0, 100).map(normalizeSlide).sort((a, b) => a.at - b.at) };
+  const time = (l, f) => (Array.isArray(l) ? l : []).slice(0, 200).map((x) => f(x && typeof x === 'object' ? x : {})).sort((a, b) => a.at - b.at), who = (v) => oneOf(v, HOST_ROLES, 'hostA');
+  return { hostA: HOST(s.hostA, 'robot-watchmaker'), hostB: HOST(s.hostB, ''), voice: typeof s.voice === 'string' && s.voice.length <= 60 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.voice) ? s.voice : '', sheet: s.sheet !== false,
+    places: time(s.places, (x) => ({ at: num(x.at, 0, 36000, 0), who: who(x.who), to: oneOf(x.to, PLACES, 'chair') })),
+    looks: time(s.looks, (x) => ({ at: num(x.at, 0, 36000, 0), who: who(x.who), look: oneOf(x.look, GAZES, 'camera') })),
+    pigeon: time(s.pigeon, (x) => ({ at: num(x.at, 0, 36000, 0), do: oneOf(x.do, BIRD_DO, 'stand'), to: oneOf(x.to, BIRD_SPOTS, ''), coo: x.coo === true })),
+    slides: (Array.isArray(s.slides) ? s.slides : []).slice(0, 100).map(normalizeSlide).sort((a, b) => a.at - b.at) };
 }
 // trasy auta: punkty [x, z] (m) toru środka auta; droga — prosto prawym pasem w kółko (bez punktów)
 export const ROUTES = {
@@ -62,7 +72,7 @@ export const ROUTES = {
 // parametry ujęcia, które mogą mieć klatki kluczowe: [ścieżka, opis, min, max, krok, jednostka]
 export function animPaths(shot) {
   return [['lens.focal', 'Ogniskowa', 8, 600, 1, 'mm'], ['lens.focus', 'Ostrość', 0.3, 1000, 0.1, 'm'], ['lens.stop', 'Przysłona', 0.95, 32, 0.1, 'f/'],
-    ...RIGS[shot.rig].params.filter(([, , lo, hi, step]) => !(lo === 0 && hi === 1 && step === 1)).map(([k, l, lo, hi, step, , u]) => ['params.' + k, l, lo, hi, step, u]),
+    ...RIGS[shot.rig].params.filter(([, , lo, hi, step, , , names]) => !names && !(lo === 0 && hi === 1 && step === 1)).map(([k, l, lo, hi, step, , u]) => ['params.' + k, l, lo, hi, step, u]),
     ...Object.keys(GRADE).map((k) => ['grade.' + k, { exposure: 'Ekspozycja', temperature: 'Temperatura', tint: 'Odcień', contrast: 'Kontrast', saturation: 'Nasycenie' }[k], GRADE_RANGE[k][0], GRADE_RANGE[k][1], 0.01, ''])];
 }
 const pt3 = (p) => Array.isArray(p) && p.length === 3 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 5000);
@@ -237,7 +247,7 @@ export const SAMPLE_FILM = {
   ],
   audio: { voice: 1, engine: 1, wind: 1, tornado: 1 },
 };
-export const SAMPLES = { cameraTest: ['Próba kamery (Claude w studiu)', CAMERA_TEST], film: ['Łowcy burz (cały film)', SAMPLE_FILM], storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN], talk: ['Rozmowa w Polonezie (obsada, dialog)', SAMPLE_TALK] };
+export const SAMPLES = { pigeon: ['Gołąb w studiu (Claude, odcinek 1)', PIGEON], cameraTest: ['Próba kamery (Claude w studiu)', CAMERA_TEST], film: ['Łowcy burz (cały film)', SAMPLE_FILM], storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN], talk: ['Rozmowa w Polonezie (obsada, dialog)', SAMPLE_TALK] };
 // punkty trasy auta z projektu (null — prosto drogą w kółko)
 export function routeOf(world) {
   if (world.route === 'custom') return world.points.length >= 2 ? world.points : null;
@@ -271,12 +281,17 @@ const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 *
 
 // kwestia jako napisy: wiersze do max znaków, najwyżej dwa naraz; czas kwestii (end) dzielony po liczbie znaków
 export function subtitles(text, at, end, max = 46) {
-  const rows = []; let row = '';
-  for (const w of text.split(/\s+/)) { if (row && row.length + 1 + w.length > max) { rows.push(row); row = w; } else row = row ? row + ' ' + w : w; }
-  if (row) rows.push(row);
+  // karty: do dwóch wierszy; gdy karta jest już w połowie pełna, kończy się na znaku przestankowym, a nie w środku zdania
+  const words = text.split(/\s+/).filter(Boolean), packs = []; let cur = [];
+  const len = (w) => w.join(' ').length, fits = (w) => { let n = 1, r = 0; for (const x of w) { if (r && r + 1 + x.length > max) { n++; r = x.length; } else r += (r ? 1 : 0) + x.length; } return n <= 2; };
+  for (const w of words) {
+    if (cur.length && !fits([...cur, w])) { let k = cur.length; for (let i = cur.length; i > 0; i--) if (/[.,:;!?…]$/.test(cur[i - 1]) && len(cur.slice(0, i)) > max * 0.7) { k = i; break; } packs.push(cur.slice(0, k)); cur = cur.slice(k); }
+    cur.push(w);
+  }
+  if (cur.length) packs.push(cur);
   // dwa wiersze podobnej długości, najchętniej po znaku przestankowym, bez jednoliterowego słowa na końcu pierwszego
   const even = (s) => { const w = s.split(' '); let best = s, e = Infinity; for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), q = Math.max(a.length, b.length) + (w[i - 1].length < 2 ? 8 : /[.,:;!?…]$/.test(w[i - 1]) ? -6 : 0); if (Math.max(a.length, b.length) <= max && q < e) { e = q; best = a + '\n' + b; } } return best; };
-  const cards = []; for (let i = 0; i < rows.length; i += 2) cards.push(i + 1 < rows.length ? even(rows[i] + ' ' + rows[i + 1]) : rows[i]);
+  const cards = packs.map((w) => (len(w) > max ? even(w.join(' ')) : w.join(' ')));
   const all = cards.reduce((a, c) => a + c.length, 0) || 1; let t = at;
   return cards.map((c, i) => { const d = end * c.length / all, o = { text: c, at: t, dur: d + (i === cards.length - 1 ? 0.7 : 0), kind: 'subtitle' }; t += d; return o; });
 }

@@ -109,6 +109,16 @@ RIGS.wide = studioRig(0, 'Kamera 1: cały stół', 'Kamera studia na statywie, n
 RIGS.closeA = studioRig(1, 'Kamera 2: prowadzący A', 'Zbliżenie prowadzącego w lewym fotelu.', { focal: 70, stop: 2.8 });
 RIGS.closeB = studioRig(2, 'Kamera 3: prowadzący B', 'Zbliżenie prowadzącego w prawym fotelu.', { focal: 70, stop: 2.8 });
 RIGS.rail = studioRig(3, 'Kamera 4: na wózku', 'Kamera na torze przed stołem: miejsce na torze z kluczy to przejazd, a kamera cały czas celuje w środek stołu.', { focal: 40, stop: 2.8 }, [['track', 'Miejsce na torze', -1, 1, 0.01, 0, '']]);
+// ruchoma kamera studia (kran, steadicam, z ręki): miejsce i cel z kluczy, więc każdy ruch to klatki kluczowe
+export const AIMS = ['Prowadzący A', 'Prowadzący B', 'Ekran', 'Stół', 'Gołąb', 'Kartka', 'Prowadzący, cała postać'];
+RIGS.fly = { set: 'studio', lens: { focal: 35, stop: 2.8 }, label: 'Kamera ruchoma', note: 'Kamera na kranie albo w ręce operatora: miejsce w studiu z suwaków, a ruch z ich kluczy. Cały czas celuje w wybrany cel; obrót przesuwa go w kadrze, drżenie daje ujęcie z ręki.',
+  params: [['x', 'W bok', -3.6, 3.6, 0.05, 1.2, 'm'], ['y', 'Wysokość', 0.3, 3.3, 0.05, 1.5, 'm'], ['z', 'W głąb', -2.3, 5, 0.05, 2.4, 'm'], ['aim', 'Celuje w', 0, AIMS.length - 1, 1, 0, '', AIMS],
+    ['pan', 'Obrót w bok', -60, 60, 0.5, 0, '°'], ['tilt', 'Obrót w górę', -40, 40, 0.5, 0, '°'], ['roll', 'Przechylenie', -30, 30, 0.5, 0, '°'], ['shake', 'Drżenie', 0, 3, 0.05, 0, '°']],
+  pose(t, c, P) {
+    const [a, b, r] = shake(t, 0.9), k = P.shake * Math.PI / 180, d = Math.PI / 180, e = V.set(P.x + a * 0.012 * P.shake, P.y + b * 0.01 * P.shake, P.z + r * 0.008 * P.shake).clone(), p = lookPose(e, c.target(Math.round(P.aim), t));
+    p.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(UP, -P.pan * d + a * k)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(P.tilt * d + b * k, 0, P.roll * d + r * k * 0.6, 'YXZ'))); return p;
+  },
+  focusAt: (t, c, P, p) => c.ahead(c.target(Math.round(P.aim), t), p) };
 export const RIG_IDS = Object.keys(RIGS);
 export const rigsOf = (set) => RIG_IDS.filter((k) => k !== 'free' && (RIGS[k].set || 'road') === set);
 // ścieżka domyślna (względem auta): od tyłu z lewej, nad dachem, przed maskę i na prawy bok
