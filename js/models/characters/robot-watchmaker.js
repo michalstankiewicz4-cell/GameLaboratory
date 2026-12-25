@@ -7,6 +7,7 @@
 //     lean (tułów w przód), feet (rad — cofnięcie goleni na siedząco), loupe 0…1 (wysunięcie), lid 0…1 (1 — zamknięte), brow −1…1, talk 0…1 (siła fali), handL / handR
 //     { p: [x, y, z] nadgarstka w układzie bioder, r: [x, y, z] (rad), curl 0…1 }, t — czas (koła, fala)
 //   animate(t, { sit, gesture, plan, at, seed }) — zachowanie jako funkcja czasu, bez pamięci (film pyta o dowolną chwilę):
+//     from, blend 0…1 — przejście z gestu from do gesture (0 — jeszcze from); look — [obrót, pochylenie] dodane do ruchu głowy;
 //     plan — plan ust SpeechKit / VoiceKit, at — chwila w wypowiedzi (s); gesture: jeden z GESTURES
 //   explode(k) — części rozsunięte (0 — złożony, 1 — rozłożony); show(id) — tylko jedna część (null — wszystkie)
 // Metry, y w górę, przód ku +z; początek układu na podłodze pod biodrami. Stoi: 1,60 m, siedzi na fotelu 0,47 m: oko 1,2 m.
@@ -20,9 +21,10 @@ import { ratchet } from '../mech/clock/ratchet.js';
 import { build as crushedCan } from '../junkyard/items/can-crushed.js';
 import { mouthAt } from '../../scripts/lipsync.js';
 import { blinkAt } from '../../render/video/crt-face.js';
+import { GESTURES, listed } from './list.js';
 
-export const info = { id: 'robot-watchmaker', name: 'Claude, a watchmaker', namePl: 'Claude, zegarmistrz', version: '1.0.0', height: 1.6 };
-export const GESTURES = { rest: ['Rest', 'Spokój'], explain: ['Explaining', 'Tłumaczy'], think: ['Thinking', 'Myśli'], inspect: ['Looking closely', 'Ogląda z bliska'], wave: ['Waving', 'Macha'] };
+export const info = { id: 'robot-watchmaker', name: listed('robot-watchmaker').name, namePl: listed('robot-watchmaker').namePl, version: '1.1.0', height: 1.6 };
+export { GESTURES };
 const D = { ankle: 0.075, shin: 0.4, thigh: 0.38, hipX: 0.085, shX: 0.19, shY: 0.375, arm: 0.26, fore: 0.25, neck: 0.44, head: 0.62, seat: 0.55, R: 0.125 };
 const STAND = D.ankle + D.shin + D.thigh, WARM = 0xffa04a, PI = Math.PI, TAU = PI * 2, rad = (d) => d * PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fin = (v, d) => (Number.isFinite(v) ? v : d), mix = (a, b, k) => a + (b - a) * k, sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -227,6 +229,8 @@ export function buildRobot({ light = true } = {}) {
   const hand = (h, d) => { const o = h && typeof h === 'object' ? h : {}, vec = (a, b) => (Array.isArray(a) && a.length === 3 && a.every(Number.isFinite) ? a : b); return { p: vec(o.p, d.p), r: vec(o.r, d.r), curl: fin(o.curl, d.curl) }; };
   const restHand = (s, sit) => ({ p: [mix(s * 0.235, s * 0.12, sit), mix(-0.09, 0.235, sit), mix(0.03, 0.31, sit)], r: [mix(1.35, 0, sit), mix(0, -s * 0.5, sit), 0], curl: mix(0.35, 0.18, sit) });
   const ex = new Map(slide.map(([j]) => [j, new THREE.Vector3()]));   // przesunięcie stawów przy rozkładaniu
+  // średnia dwóch ustawień (liczby i listy liczb; pola tylko w jednym — z drugiej strony spoczynek 0)
+  const between = (a, b, k) => { const r = {}; for (const f of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[f], y = b[f]; r[f] = Array.isArray(x) || Array.isArray(y) ? (x || y).map((_, i) => mix(x ? x[i] : 0, y ? y[i] : 0, k)) : typeof (x ?? y) === 'number' ? mix(x ?? (f === 'pupil' ? 0.3 : 0), y ?? (f === 'pupil' ? 0.3 : 0), k) : x && y && typeof x === 'object' ? between(x, y, k) : y ?? x; } return r; };
   let cur = {}, lift = 0;
   function pose(p = {}) {
     cur = p; const sit = clamp(fin(p.sit, 0), 0, 1), t = fin(p.t, 0), lk = Array.isArray(p.look) ? p.look : [0, 0], fb = clamp(fin(p.feet, 0.2), -0.3, 0.7), drop = Math.asin(clamp((D.seat - D.ankle - D.shin * Math.cos(fb)) / D.thigh, -0.9, 0.9));
@@ -252,17 +256,21 @@ export function buildRobot({ light = true } = {}) {
   const loud = (plan, at, w) => { let s = 0; for (let i = -3; i <= 3; i++) s += mouthAt(plan, at + i / 3 * w).jawOpen; return s / 7 / 0.4; };
   const okPlan = (pl) => !!pl && Array.isArray(pl.ev) && Number.isFinite(pl.end);
   function animate(t, o = {}) {
-    t = fin(t, 0); const sit = clamp(fin(o.sit, 0), 0, 1), seed = fin(o.seed, 1), ge = Object.hasOwn(GESTURES, o.gesture) ? o.gesture : 'rest', says = okPlan(o.plan) && Number.isFinite(o.at) && o.at > -0.1 && o.at < o.plan.end + 0.3;
+    t = fin(t, 0); const sit = clamp(fin(o.sit, 0), 0, 1), seed = fin(o.seed, 1), known = (v) => (typeof v === 'string' && Object.hasOwn(GESTURES, v) ? v : 'rest'), says = okPlan(o.plan) && Number.isFinite(o.at) && o.at > -0.1 && o.at < o.plan.end + 0.3;
     const mo = says ? mouthAt(o.plan, o.at) : null, talk = says ? clamp(mo.jawOpen / 0.5, 0, 1) : 0, beat = says ? clamp(loud(o.plan, o.at, 0.14), 0, 1) : 0, on = says ? sm((o.at + 0.1) / 0.4) * sm((o.plan.end + 0.3 - o.at) / 0.4) : 0;
-    const sw = (f, a, ph) => a * Math.sin(t * f + ph + seed), L = restHand(1, sit), Rh = restHand(-1, sit), up = mix(0.02, 0, sit);
-    const p = { t, sit, talk, round: mo ? mo.mouthPucker : 0, lean: 0.02 + sw(0.6, 0.012, 0), twist: sw(0.37, 0.03, 1), look: [sw(0.41, 0.09, 2) + sw(0.93, 0.03, 0), sw(0.53, 0.035, 1) + beat * 0.07 * on], tilt: sw(0.29, 0.04, 3), lid: blinkAt(t, seed + 3), brow: 0.15 + beat * 0.55 * on, loupe: 0.12, gaze: [sw(0.7, 0.05, 0), sw(0.5, 0.03, 2)], handL: L, handR: Rh, yaw: o.yaw };
+    const sw = (f, a, ph) => a * Math.sin(t * f + ph + seed), up = mix(0.02, 0, sit);
+    // ustawienie dla jednego gestu; przejście między gestami to średnia dwóch ustawień
+    const act = (ge) => {
+    const L = restHand(1, sit), Rh = restHand(-1, sit), p = { t, sit, talk, round: mo ? mo.mouthPucker : 0, lean: 0.02 + sw(0.6, 0.012, 0), twist: sw(0.37, 0.03, 1), look: [sw(0.41, 0.09, 2) + sw(0.93, 0.03, 0), sw(0.53, 0.035, 1) + beat * 0.07 * on], tilt: sw(0.29, 0.04, 3), lid: blinkAt(t, seed + 3), brow: 0.15 + beat * 0.55 * on, loupe: 0.12, gaze: [sw(0.7, 0.05, 0), sw(0.5, 0.03, 2)], handL: L, handR: Rh, yaw: o.yaw };
     if (Array.isArray(o.look)) { p.look[0] += fin(o.look[0], 0); p.look[1] += fin(o.look[1], 0); }
     const to = (h, P, r, c) => { h.p = P; h.r = r; h.curl = c; };
     if (ge === 'explain') { const k = 0.5 + 0.5 * Math.sin(t * 2.1 + seed), k2 = 0.5 + 0.5 * Math.sin(t * 1.7 + seed + 1.3); to(Rh, [-0.2 - 0.05 * k, 0.33 + up + 0.05 * k + 0.03 * beat, 0.33], [-0.55 - 0.2 * k, 0.35, 1.1 + 0.2 * k], 0.15 + 0.2 * k2); if (k2 > 0) to(L, [0.17 + 0.03 * k2, 0.27 + up + 0.05 * k2, 0.33], [-0.25 * k2, -0.4, -0.7 * k2], 0.2); p.tilt += 0.06; }
     if (ge === 'think') { to(Rh, [-0.05, 0.43, 0.205], [-1.05, 0.5, 0.55], 0.55 + 0.1 * Math.sin(t * 3)); p.look[0] += 0.22; p.look[1] -= 0.16; p.tilt += 0.13; p.browTilt = 0.5; p.brow = 0.5; p.gaze = [0.14, 0.16]; p.wind = t * 1.4; p.loupe = 0.05; }
     if (ge === 'inspect') { to(Rh, [-0.045, 0.4, 0.36], [-0.7, 0.25, 0.9], 0.62); to(L, [0.07, 0.31 + up, 0.3], [-0.2, -0.5, -1.1], 0.4); p.look[1] += 0.3; p.loupe = 0.9 + sw(0.8, 0.08, 0); p.lean += 0.12; p.brow = -0.3; p.pupil = 0.42; }
     if (ge === 'wave') { to(Rh, [-0.29, 0.54, 0.17], [-1.45, 0, 0.35 * Math.sin(t * 7)], 0.04); p.look[0] -= 0.08; p.tilt += 0.08; p.brow = 0.8; }
-    pose(p);
+    return p; };
+    const to1 = act(known(o.gesture)), k = o.from === undefined ? 1 : sm(clamp(fin(o.blend, 1), 0, 1));
+    pose(k < 1 ? between(act(known(o.from)), to1, k) : to1);
   }
 
   /* ---------------- rozkładanie i oglądanie części ---------------- */

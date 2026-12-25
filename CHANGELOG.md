@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.203.0 — 2026-12-25 (odcinek w studiu)
+
+- **Studio filmowe (montaż) 0.7.0**: drugi plan zdjęciowy — nasze studio ze stołem, ekranem i czterema kamerami (okno Akcja
+  → Plan). Prowadzący mówią, gestykulują i patrzą w kamerę, która akurat filmuje; na ekranie za nimi są slajdy. Film z drogą
+  zostaje bez zmian, a po przełączeniu planu wraca taki, jaki był.
+- **Scenariusz odcinka** w JSON: długość ujęć wynika z długości mowy (`docs/labs/film-studio.md`, „Odcinek w studiu”).
+- **„Próba kamery”** — pierwszy krótki odcinek z robotem-zegarmistrzem (49 s), w przykładach studia i w playerze 0.4.0.
+- Kwestia może mieć osobny zapis do wymowy („Claude” — „Klod”). Napisy z kwestii dzielą się na najwyżej dwa wiersze i znikają
+  z cięciem.
+- SpeechKit: tekst bez głosek (np. samo „…”) to krótka pauza; wcześniej kwestia z takim tekstem kończyła się błędem (laboratorium
+  mowy 1.1.3).
+- Postacie: gesty przechodzą płynnie jeden w drugi; spis nazw i głosów osobno od modeli (`js/models/characters/list.js`).
+
 ## Program 0.202.0 — 2026-12-25 (pierwszy prowadzący: robot-zegarmistrz)
 
 - **Postacie prowadzących** (`js/models/characters/`, opis `docs/models/characters.md`) — pierwsza to robot-zegarmistrz, awatar

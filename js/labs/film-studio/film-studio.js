@@ -3,18 +3,20 @@
 // miejsca, napisy końcowe), ścieżki dźwięku (silnik, wiatr, trąba) i zapis całego filmu do MP4. Projekt to dane
 // (EditKit js/render/film/edit.js) — zapisany w przeglądarce, do pobrania i wczytania jako JSON.
 // Animacja: klatki kluczowe parametrów ujęcia (◆ przy suwaku) i akcji (prędkość auta, trąba), trasa auta (kierowca),
-// ścieżka kamery (AnimKit, PathKit). Plan zdjęciowy wspólny z kamerą filmową (js/labs/film-camera/set.js). Dla AI: FilmStudioApi.
+// ścieżka kamery (AnimKit, PathKit). Plan zdjęciowy: droga, wspólna z kamerą filmową (js/labs/film-camera/set.js), albo studio z prowadzącymi (set-studio.js). Dla AI: FilmStudioApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER } from '../shared/lab-stage.js';
 import { createFilmEngine } from './engine.js';
 import { saveFilm } from '../../render/film/library.js';
-import { compileScript, SCRIPT_SAMPLE, SIZES, SUBJECTS } from '../../render/film/script.js';
+import { compileScript, SCRIPT_SAMPLE, SCRIPT_SAMPLE_STUDIO, SIZES, SUBJECTS, HOST_SUBJECTS, subjectsOf } from '../../render/film/script.js';
 import { autoFrame, aimTornado, doctorFilm, storyboard } from './tools.js';
 import { loadState, pick } from '../shared/saved.js';
 import { POLONEZ } from '../film-camera/set.js';
 import { SENSORS, ASPECTS, STOPS, frameOnSensor, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
-import { RIGS, RIG_IDS, rigDefaults, PATH_DEFAULT } from '../../render/film/rigs.js';
-import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine } from '../../render/film/edit.js';
+import { RIGS, rigsOf, rigDefaults, PATH_DEFAULT } from '../../render/film/rigs.js';
+import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine, normalizeSlide, SETS, rolesOf, tracksOf, GAZES } from '../../render/film/edit.js';
+import { CHARACTER_LIST, GESTURES, listed } from '../../models/characters/list.js';
+import { speak } from '../../audio/speech/speechkit.js';
 import { TONES, HAIR, SUITS } from '../film-camera/cast.js';
 import { sample, setKey, keyAt, normalizeTrack, EASES } from '../../render/film/anim.js';
 import { canRecord, frameSize, RESOLUTIONS, BITRATES } from '../../render/film/record.js';
@@ -28,7 +30,7 @@ const FPS = [24, 25, 30, 48, 60];
 const DEFAULTS = { samples: 4, res: 0.6, refine: true, guides: false, recW: 1920, recRate: 16, recSamples: 16, recAudio: true, frameSize: 'MS', frameOn: 'car' };
 const CHOICES = { samples: (v) => Number.isInteger(v) && v >= 1 && v <= 64, res: (v) => v >= 0.25 && v <= 1, refine: (v) => typeof v === 'boolean', guides: (v) => typeof v === 'boolean',
   recW: (v) => Object.hasOwn(RESOLUTIONS, String(v)), recRate: (v) => Object.hasOwn(BITRATES, String(v)), recSamples: (v) => Number.isInteger(v) && v >= 1 && v <= 256, recAudio: (v) => typeof v === 'boolean',
-  frameSize: ['ECU', 'CU', 'MCU', 'MS', 'MLS', 'WS', 'EWS'], frameOn: ['car', 'driver', 'passenger', 'tornado'] };
+  frameSize: ['ECU', 'CU', 'MCU', 'MS', 'MLS', 'WS', 'EWS'], frameOn: [...Object.keys(SUBJECTS), ...Object.keys(HOST_SUBJECTS)] };
 const S = loadState(KEY, DEFAULTS, CHOICES);
 const saveUI = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 let P = (() => { try { const raw = localStorage.getItem(PKEY); return normalizeProject(raw ? JSON.parse(raw) : SAMPLE); } catch { return normalizeProject(SAMPLE); } })();
@@ -39,8 +41,10 @@ let selLine = -1, sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, 
 if (window.LabLoad) window.LabLoad.step(tx('Plan zdjęciowy', 'Film set'), 0.3);
 const TLH = () => ($('timeline') ? $('timeline').offsetHeight : 0);
 const E = createFilmEngine($('view'), { project: () => P, inset: TLH });
-const { stage, scene, camera, renderer, set, shootA, shootB, comp } = E;
-const applyWorld = () => E.load();
+const { stage, scene, camera, renderer, shootA, shootB, comp } = E;
+let set = null;   // plan zdjęciowy projektu (droga albo studio)
+const applyWorld = () => { E.load(); set = E.set; E.ready().then(() => { dirty = true; }); };
+const inStudio = () => P.world.set === 'studio';
 const filmOf = (w) => E.filmOf(w);
 let lastInfo = null;
 function renderAt(Tf, { add = false } = {}) {
@@ -102,9 +106,9 @@ function buildTimeline() {
     d.style.insetInlineStart = (y.start + key.t - y.world) * k + 'px'; d.onpointerdown = () => { T = y.start + key.t - y.world; playing = false; dirty = true; }; ks.push(d);
   }
   keys.replaceChildren(...ks);
-  $('tlLines').replaceChildren(...set.lines.map((l, i) => {
+  $('tlLines').replaceChildren(...(set ? set.lines : []).map((l, i) => {
     const at0 = filmOf(l.at); if (at0 == null) return null;
-    const b = el('div', { className: 'tlLine ' + l.who + (i === selLine ? ' sel' : ''), textContent: `${tk(ROLES[l.who])[0]}: ${l.text}`, title: `${tk(ROLES[l.who])} (${tx('akcja', 'action')} ${l.at.toFixed(2)} s): ${l.text}` });
+    const b = el('div', { className: 'tlLine ' + l.who + (i === selLine ? ' sel' : ''), textContent: `${roleMark(l.who)}: ${l.text}`, title: `${roleName(l.who)} (${tx('akcja', 'action')} ${l.at.toFixed(2)} s): ${l.text}` });
     b.style.insetInlineStart = at0 * k + 'px'; b.style.inlineSize = Math.max(4, l.plan.end * k) + 'px';
     b.onpointerdown = () => { selLine = i; T = at0 + Math.min(0.5, l.plan.end / 2); playing = false; dirty = true; showLines(); buildTimeline(); };
     return b;
@@ -117,6 +121,8 @@ function buildTimeline() {
   }));
   playhead();
 }
+const roleName = (who) => { const h = who === 'hostA' || who === 'hostB' ? listed(P.world.studio[who]) : null; return h ? tx(h.namePl, h.name) : tk(rolesOf(P.world.set)[who]); };
+const roleMark = (who) => (who === 'hostA' ? 'A' : who === 'hostB' ? 'B' : roleName(who)[0]);
 function playhead() { const k = pps(); $('tlHead').style.insetInlineStart = (4 + T * k) + 'px'; }
 const snap = (x) => Math.round(x * P.fps) / P.fps;
 function dragEdge(e, x) {
@@ -181,8 +187,8 @@ function showShot() {
   animated = animated.filter((f) => f.world);
   const s = P.shots[sel], cur = () => P.shots[sel], set1 = (fn) => { fn(cur()); changedProject(false); };   // zawsze bieżące ujęcie (projekt po zmianie jest czyszczony od nowa)
   const name = el('input', { type: 'text', value: s.name, maxLength: 60 }); name.onchange = () => set1((x) => { x.name = name.value; });
-  const rig = el('select'); opt(rig, RIG_IDS.filter((k) => k !== 'free').map((k) => [k, RIGS[k].label])); rig.value = s.rig;
-  rig.onchange = () => { cur().rig = rig.value; cur().params = rigDefaults(rig.value); cur().anim = {}; changedProject(); };
+  const rig = el('select'); opt(rig, rigsOf(P.world.set).map((k) => [k, RIGS[k].label])); rig.value = s.rig;
+  rig.onchange = () => { cur().rig = rig.value; cur().params = rigDefaults(rig.value); cur().anim = {}; if (RIGS[rig.value].lens) cur().lens = { ...RIGS[rig.value].lens, focus: 'auto' }; changedProject(); };
   const dur = el('input', { type: 'number', min: 0.25, max: 600, step: 0.25, value: s.dur }); dur.onchange = () => set1((x) => { x.dur = +dur.value; });
   const cont = el('input', { type: 'checkbox', checked: s.world === null }), wt = el('input', { type: 'number', min: 0, max: 36000, step: 0.5, value: s.world ?? L[sel].world, disabled: s.world === null });
   cont.onchange = () => { cur().world = cont.checked ? null : L[sel].world; changedProject(); };
@@ -214,7 +220,7 @@ function showShot() {
   $('shotBox').replaceChildren(
     el('h3', { textContent: tx(`Ujęcie ${sel + 1} z ${P.shots.length}`, `Shot ${sel + 1} of ${P.shots.length}`) }), row(tx('Nazwa', 'Name'), name), row(tx('Urządzenie', 'Rig'), rig), el('p', { className: 'note', textContent: tk(RIGS[s.rig].note) }), ...params, ...pathBox,
     row(tx('Długość', 'Length'), dur, el('output', { textContent: 's' })), el('label', { className: 'chk' }, cont, document.createTextNode(' ' + tx('Akcja ciągła (od końca poprzedniego)', 'Continuous action (from the end of the previous one)'))), row(tx('Czas akcji', 'Action time'), wt, el('output', { textContent: 's' })),
-    el('h3', { textContent: tx('Obiektyw', 'Lens') }), focal, row(tx('Przysłona', 'Aperture'), stop), el('label', { className: 'chk' }, af, document.createTextNode(' ' + tx('Ostrość za autem (śledzenie)', 'Focus follows the car'))), focus, frameRow(),
+    el('h3', { textContent: tx('Obiektyw', 'Lens') }), focal, row(tx('Przysłona', 'Aperture'), stop), el('label', { className: 'chk' }, af, document.createTextNode(' ' + (inStudio() ? tx('Ostrość na prowadzącego', 'Focus on the host') : tx('Ostrość za autem (śledzenie)', 'Focus follows the car')))), focus, frameRow(),
     el('h3', { textContent: tx('Przejścia', 'Transitions') }), row(tx('Na początku', 'At the start'), tin), row(tx('Czas', 'Time'), tinD, el('output', { textContent: 's' })), row(tx('Na końcu', 'At the end'), tout), row(tx('Czas', 'Time'), toutD, el('output', { textContent: 's' })),
     el('h3', { textContent: tx('Korekcja barwna', 'Colour grading') }), ...grade, el('div', { className: 'btns' }, gReset),
     el('p', { className: 'note', textContent: tx('◇ przy suwaku — klatka kluczowa w chwili głowicy (◆ — jest; kliknięcie usuwa). Gdy parametr ma klucze, suwak pokazuje wartość z nich, a przesunięcie zmienia klucz w tej chwili.', '◇ by a slider — a keyframe at the playhead (◆ — there is one; a click removes it). When a parameter has keys, the slider shows their value, and moving it changes the key at this moment.') }));
@@ -223,7 +229,7 @@ function showShot() {
 // samokadrowanie zaznaczonego ujęcia: plan i temat → ogniskowa z odległości kamery w połowie ujęcia
 function frameRow() {
   const size = el('select'); opt(size, Object.entries(SIZES).map(([k, v]) => [k, v.label])); size.value = S.frameSize || 'MS';
-  const on = el('select'); opt(on, Object.entries(SUBJECTS)); on.value = S.frameOn || 'car';
+  const on = el('select'); const subs = subjectsOf(P.world.set); opt(on, Object.entries(subs)); on.value = Object.hasOwn(subs, S.frameOn) ? S.frameOn : Object.keys(subs)[0];
   const go = el('button', { type: 'button', textContent: tx('Kadruj', 'Frame'), title: tx('Ogniskowa, przy której temat wypełnia kadr w tym planie (odległość kamery w połowie ujęcia)', 'The focal length at which the subject fills the frame in this shot size (camera distance halfway through the shot)') });
   const note = el('p', { className: 'note' });
   go.onclick = () => {
@@ -237,10 +243,12 @@ function frameRow() {
 // okno Akcja: trasa auta, prędkość i trąba (klucze w czasie świata), lakier, światła
 function showAction() {
   animated = animated.filter((f) => !f.world);
-  const W = () => P.world;
+  const W = () => P.world, plan = el('select'); opt(plan, Object.entries(SETS)); plan.value = P.world.set; plan.onchange = () => changeSet(plan.value);
+  const planRow = row(tx('Plan', 'Set'), plan); for (const id of ['weather', 'sunEl', 'sunAz']) $(id).disabled = inStudio();
+  if (inStudio()) { $('actionBox').replaceChildren(planRow, ...slidesUI()); return; }
   const route = el('select'); opt(route, Object.entries(ROUTES).map(([k, r]) => [k, r.label])); route.value = P.world.route;
   route.onchange = () => { W().route = route.value; W().start = null; applyWorld(); changedProject(); showAction(); };
-  const kids = [row(tx('Trasa', 'Route'), route)];
+  const kids = [planRow, row(tx('Trasa', 'Route'), route)];
   if (P.world.route === 'custom') {
     const ta = el('textarea', { rows: 5, value: P.world.points.map((p) => p.join(' ')).join('\n'), title: tx('Punkt w wierszu: x z (m)', 'A point per line: x z (m)') });
     ta.onchange = () => { W().points = ta.value.split('\n').map((l) => l.trim().split(/[\s,;]+/).map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite)); applyWorld(); changedProject(false); };
@@ -265,6 +273,32 @@ function showAction() {
     el('p', { className: 'note', textContent: tx('Prędkość, trąba i jej miejsce (od osi drogi: ujemne — po lewej przy jeździe w +z; wzdłuż drogi: z w metrach): ◇ — klatka kluczowa w czasie akcji pod głowicą. Kierowca jedzie po trasie z prędkością z kluczy (ujemna — cofanie); skręt kół z krzywizny trasy, światła stopu przy hamowaniu.', 'Speed, the tornado and its place (from the road axis: negative — on the left when driving towards +z; along the road: z in metres): ◇ — a keyframe in action time under the playhead. The driver drives along the route at the speed from the keys (negative — reversing); the wheels steer from the curvature of the route, brake lights when braking.') }));
   $('actionBox').replaceChildren(...kids);
 }
+// zmiana planu: film z drugiego planu wraca taki, jaki był (do zamknięcia strony), a bez niego — te same ujęcia w nowym planie
+const parked = {};
+function changeSet(id) {
+  if (id === P.world.set) return;
+  parked[P.world.set] = P; load(parked[id] || { ...P, world: { ...P.world, set: id } });
+}
+// slajdy na ekranie studia: kiedy (czas akcji), tytuł, tekst, obrazek z assets/
+let selSlide = -1;
+function slidesUI() {
+  const W = P.world.studio, list = W.slides; if (selSlide >= list.length) selSlide = -1;
+  const up = () => { applyWorld(); changedProject(false); showAction(); };
+  const add = el('button', { type: 'button', textContent: tx('+ Slajd', '+ Slide') }); add.onclick = () => { const at = snap(worldNow()); list.push(normalizeSlide({ at, title: tx('Nowy slajd', 'New slide') })); list.sort((a, b) => a.at - b.at); selSlide = list.findIndex((s) => s.at === at); up(); };
+  const kids = [el('h3', { textContent: tx('Ekran na ścianie', 'The screen on the wall') }), el('div', { className: 'tlList' }, ...list.map((s, i) => { const b = el('button', { type: 'button', className: i === selSlide ? 'on' : '', textContent: `${s.at.toFixed(1)} s · ${(s.title || s.text || s.image || '—').split('\n')[0].slice(0, 28)}` });
+    b.onclick = () => { selSlide = i; const f = filmOf(s.at); if (f != null) { T = f + 0.5; playing = false; dirty = true; } showAction(); }; return b; })), el('div', { className: 'btns' }, add)];
+  if (selSlide >= 0) {
+    const s = list[selSlide], cur = () => P.world.studio.slides[selSlide];
+    const at0 = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: s.at }); at0.onchange = () => { cur().at = +at0.value; up(); };
+    const title = el('input', { type: 'text', value: s.title, maxLength: 80 }); title.onchange = () => { cur().title = title.value; up(); };
+    const text = el('textarea', { rows: 3, value: s.text, maxLength: 400 }); text.onchange = () => { cur().text = text.value; up(); };
+    const image = el('input', { type: 'text', value: s.image, maxLength: 200, placeholder: 'assets/…' }); image.onchange = () => { cur().image = image.value.trim(); up(); };
+    const del = el('button', { type: 'button', textContent: tx('Usuń slajd', 'Remove the slide') }); del.onclick = () => { P.world.studio.slides.splice(selSlide, 1); selSlide = -1; up(); };
+    kids.push(row(tx('Akcja (s)', 'Action (s)'), at0), row(tx('Tytuł', 'Title'), title), text, row(tx('Obrazek', 'Picture'), image), el('div', { className: 'btns' }, del));
+  }
+  kids.push(el('p', { className: 'note', textContent: tx('Slajd jest na ekranie od swojej chwili akcji do następnego; przed pierwszym — tytuł filmu. Obrazek: ścieżka pliku z GameLaboratory (assets/…).', 'A slide stays on the screen from its action time to the next one; before the first — the film title. Picture: the path of a GameLaboratory file (assets/…).') }));
+  return kids;
+}
 // okno Klucze: ścieżki zaznaczonego ujęcia i akcji — krzywa, klucze (kliknięcie — przewinięcie, × — usunięcie)
 function showKeys() {
   const s = P.shots[sel], labels = Object.fromEntries(animPaths(s).map(([k, l, , , , u]) => [k, [l, u]]));
@@ -284,6 +318,7 @@ function showKeys() {
   for (const [k, tr] of ent) out.push(block(labels[k] ? labels[k][0] : k, tr, (t) => L[sel].start + t, (x) => { if (x) P.shots[sel].anim[k] = x; else delete P.shots[sel].anim[k]; dirty = true; }, (v) => `${+v.toFixed(2)} ${labels[k] ? labels[k][1] : ''}`));
   out.push(el('h3', { textContent: tx('Akcja (czas świata)', 'Action (world time)') }));
   const W = P.world, toFilmW = (w) => { const x = L.find((y) => w >= y.world && w < y.world + y.shot.dur); return x ? x.start + (w - x.world) : null; };
+  if (inStudio()) { $('keysBox').replaceChildren(...out.slice(0, -1)); return; }
   if (W.speedKeys) out.push(block(tx('Prędkość auta', 'Car speed'), W.speedKeys, toFilmW, (x) => { W.speedKeys = x; applyWorld(); }, (v) => `${Math.round(v)} km/h`));
   if (W.tornadoKeys) out.push(block(tx('Trąba', 'Tornado'), W.tornadoKeys, toFilmW, (x) => { W.tornadoKeys = x; }, (v) => `${Math.round(v * 100)} %`));
   const twPath = () => set.tornadoPath({ x: W.tornadoX, z: W.tornadoZ, xKeys: W.tornadoXKeys, zKeys: W.tornadoZKeys });
@@ -295,6 +330,11 @@ function showKeys() {
 // okno Obsada: kierowca i pasażer (LifeKit — Człowiek II), głos, wsiadanie
 function showCast() {
   const kids = [];
+  if (inStudio()) {   // kto siedzi w fotelach
+    for (const [who, label] of Object.entries(HOST_SUBJECTS)) { const s0 = el('select'); opt(s0, [['', tx('Pusty fotel', 'Empty chair')], ...CHARACTER_LIST.map((c) => [c.id, tx(c.namePl, c.name)])]); s0.value = P.world.studio[who]; s0.onchange = () => { P.world.studio[who] = s0.value; applyWorld(); changedProject(false); buildTimeline(); }; kids.push(row(label, s0)); }
+    kids.push(el('p', { className: 'note', textContent: tx('A — lewy fotel, B — prawy. Głos należy do postaci. Postacie: laboratorium stworów, opis docs/models/characters.md.', 'A — the left chair, B — the right. The voice belongs to the character. Characters: the creature lab, described in docs/models/characters.md.') }));
+    $('castBox').replaceChildren(...kids); return;
+  }
   for (const role of Object.keys(ROLES)) {
     const A = () => P.world.actors[role], a = A(), up = () => { applyWorld(); changedProject(false); };
     const on = el('input', { type: 'checkbox', checked: a.on }); on.onchange = () => { A().on = on.checked; up(); showCast(); };
@@ -318,21 +358,28 @@ function showCast() {
 // okno Dialog: kwestie w czasie akcji — kto, kiedy, tekst, nastrój, napis
 function showLines() {
   if (selLine >= P.lines.length) selLine = -1;
-  const list = P.lines.map((l, i) => { const b = el('button', { type: 'button', className: i === selLine ? 'on' : '', textContent: `${l.at.toFixed(1)} s · ${tk(ROLES[l.who])}: ${l.text.slice(0, 26)}` });
+  const list = P.lines.map((l, i) => { const b = el('button', { type: 'button', className: i === selLine ? 'on' : '', textContent: `${l.at.toFixed(1)} s · ${inStudio() ? roleMark(l.who) : roleName(l.who)}: ${l.text.slice(0, 26)}` });
     b.onclick = () => { selLine = i; const f = filmOf(l.at); if (f != null) { T = f; playing = false; dirty = true; } showLines(); buildTimeline(); }; return b; });
   const add = el('button', { type: 'button', textContent: tx('+ Kwestia', '+ Line') });
-  add.onclick = () => { P.lines.push(normalizeLine({ who: 'driver', at: snap(worldNow()), text: 'Nowa kwestia.', mood: 'none', sub: true })); P.lines.sort((a, b) => a.at - b.at); selLine = P.lines.findIndex((l) => l.text === 'Nowa kwestia.'); applyWorld(); changedProject(false); showLines(); };
+  add.onclick = () => { P.lines.push(normalizeLine({ who: Object.keys(rolesOf(P.world.set))[0], at: snap(worldNow()), text: 'Nowa kwestia.', mood: 'none', sub: true }, P.world.set)); P.lines.sort((a, b) => a.at - b.at); selLine = P.lines.findIndex((l) => l.text === 'Nowa kwestia.'); applyWorld(); changedProject(false); showLines(); };
   const kids = [el('div', { className: 'tlList' }, ...list), el('div', { className: 'btns' }, add)];
   if (selLine >= 0) {
     const cur = () => P.lines[selLine], l = cur(), up = () => { applyWorld(); changedProject(false); buildTimeline(); };
-    const who = el('select'); opt(who, Object.entries(ROLES)); who.value = l.who; who.onchange = () => { cur().who = who.value; up(); };
+    const who = el('select'); opt(who, Object.entries(rolesOf(P.world.set))); who.value = l.who; who.onchange = () => { cur().who = who.value; up(); };
     const atI = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: l.at }); atI.onchange = () => { cur().at = +atI.value; up(); };
     const text = el('input', { type: 'text', value: l.text, maxLength: 300 }); text.onchange = () => { cur().text = text.value; up(); };
+    const say = el('input', { type: 'text', value: l.say, maxLength: 300, placeholder: tx('jak w napisie', 'as in the subtitle') }); say.onchange = () => { cur().say = say.value; up(); };
     const mood = el('select'); opt(mood, Object.entries(MOODS)); mood.value = l.mood; mood.onchange = () => { cur().mood = mood.value; up(); };
+    let manner = [row(tx('Nastrój', 'Mood'), mood)];
+    if (inStudio()) {
+      const ges = el('select'); opt(ges, Object.entries(GESTURES).map(([k, [en, pl]]) => [k, tx(pl, en)])); ges.value = l.gesture; ges.onchange = () => { cur().gesture = ges.value; up(); };
+      const eyes = el('select'); opt(eyes, Object.entries(GAZES)); eyes.value = l.look; eyes.onchange = () => { cur().look = eyes.value; up(); };
+      manner = [row(tx('Gest', 'Gesture'), ges), row(tx('Patrzy', 'Looks'), eyes)];
+    }
     const sub = el('input', { type: 'checkbox', checked: l.sub }); sub.onchange = () => { cur().sub = sub.checked; up(); };
     const del = el('button', { type: 'button', textContent: tx('Usuń kwestię', 'Remove the line') }); del.onclick = () => { P.lines.splice(selLine, 1); selLine = -1; up(); showLines(); };
     const ln = set.lines[selLine];
-    kids.push(el('h3', { textContent: tx('Kwestia', 'Line') }), row(tx('Kto', 'Who'), who), row(tx('Akcja (s)', 'Action (s)'), atI), text, row(tx('Nastrój', 'Mood'), mood), el('label', { className: 'chk' }, sub, document.createTextNode(' ' + tx('Napis na dole', 'Subtitle at the bottom'))),
+    kids.push(el('h3', { textContent: tx('Kwestia', 'Line') }), row(tx('Kto', 'Who'), who), row(tx('Akcja (s)', 'Action (s)'), atI), text, row(tx('Wymowa', 'Pronunciation'), say), ...manner, el('label', { className: 'chk' }, sub, document.createTextNode(' ' + tx('Napis na dole', 'Subtitle at the bottom'))),
       el('p', { className: 'note', textContent: ln ? tx(`Wypowiedź: ${ln.plan.end.toFixed(2)} s, ${ln.plan.ev.filter((e) => e.k === 'v').length} sylab.`, `Utterance: ${ln.plan.end.toFixed(2)} s, ${ln.plan.ev.filter((e) => e.k === 'v').length} syllables.`) : '' }), el('div', { className: 'btns' }, del));
   }
   $('linesBox').replaceChildren(...kids);
@@ -359,7 +406,7 @@ function showFilm() {
   $('pAngle').value = P.angle; $('pAngleV').textContent = `${P.angle}° (${shutterText(exposureTime(P.angle, P.fps))})`;
   $('weather').value = P.world.weather; for (const k of ['sunEl', 'sunAz']) { $(k).value = P.world[k]; $(k + 'V').textContent = P.world[k] + '°'; }
   $('pLen').textContent = tx(`${P.shots.length} ujęć · ${total.toFixed(2)} s · ${Math.round(total * P.fps)} klatek`, `${P.shots.length} shots · ${total.toFixed(2)} s · ${Math.round(total * P.fps)} frames`);
-  $('audioBox').replaceChildren(...Object.entries(TRACKS).map(([k, label]) => row(label, ...slider(0, 2, 0.05, P.audio[k], (v) => (v > 0 ? `${Math.round(v * 100)} %` : tx('wył.', 'off')), (v) => { P.audio[k] = v; saveP(); }))));
+  $('audioBox').replaceChildren(...Object.entries(tracksOf(P.world.set)).map(([k, label]) => row(label, ...slider(0, 2, 0.05, P.audio[k], (v) => (v > 0 ? `${Math.round(v * 100)} %` : tx('wył.', 'off')), (v) => { P.audio[k] = v; saveP(); }))));
 }
 opt($('pFps'), FPS.map((f) => [String(f), `${f} ${tx('kl./s', 'fps')}`])); opt($('pAspect'), Object.entries(ASPECTS).map(([k, a]) => [k, a.label])); opt($('pSensor'), Object.entries(SENSORS).map(([k, s]) => [k, s.label]));
 opt($('pSample'), Object.entries(SAMPLES).map(([k, [l]]) => [k, l])); opt($('weather'), Object.entries(WEATHER).map(([k, w]) => [k, weatherName(k, w)]));
@@ -453,7 +500,8 @@ $('recBar').onclick = () => { if (window.LabWindows) window.LabWindows.show('rec
 /* ---------------- scenariusz, lekarz filmu, storyboard, dziennik ---------------- */
 // scenariusz (JSON ze słowami filmowymi) → projekt; ujęcia bez obiektywu — samokadrowanie, trąba z oczu kierowcy — spojrzenie
 function buildScript(json) {
-  const { project, notes, frame } = compileScript(json);
+  const heard = json && json.world && json.world.set === 'studio' ? (l) => { const H = json.world.hosts || {}, c = listed(l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker'); return speak(l.say || l.text, c ? c.voice : { hz: 118, size: 1 }).plan.end; } : null;
+  const { project, notes, frame } = compileScript(json, { seconds: heard });
   load(project);
   for (const f of frame) {
     if (f.aimTornado) { const r = aimTornado(E, P, f.k); notes.push(tx(`Ujęcie ${f.k + 1}: spojrzenie na trąbę ${r.look}°${r.clipped ? ' (dalej niż 60° w bok — obcięte)' : ''}`, `Shot ${f.k + 1}: a look at the tornado ${r.look}°${r.clipped ? ' (more than 60° to the side — clipped)' : ''}`)); }
@@ -464,6 +512,7 @@ function buildScript(json) {
 }
 $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2);
 $('scriptSample').onclick = () => { $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2); };
+$('scriptStudio').onclick = () => { $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE_STUDIO, null, 2); };
 $('scriptBuild').onclick = () => {
   try { const r = buildScript(JSON.parse($('scriptText').value)); $('scriptNotes').replaceChildren(...r.notes.map((n) => el('li', { textContent: kitMsg(n) }))); }
   catch (e) { $('scriptNotes').replaceChildren(el('li', { className: 'bad', textContent: tx('Błąd: ', 'Error: ') + kitMsg(e.message) })); }
@@ -545,6 +594,7 @@ window.FilmStudioApi = {
     P.shots[k].anim[path] = setKey(P.shots[k].anim[path] || null, t, v); changedProject(); return P.shots[k].anim[path];
   },
   worldKey(which, t, v) {
+    if (inStudio()) throw new Error('FilmStudioApi.worldKey: the studio set has no car or tornado');
     const WK = { speed: 'speedKeys', tornado: 'tornadoKeys', tornadoX: 'tornadoXKeys', tornadoZ: 'tornadoZKeys' }, f = typeof which === 'string' && Object.hasOwn(WK, which) ? WK[which] : null; if (!f) throw new Error("FilmStudioApi.worldKey: 'speed', 'tornado', 'tornadoX' or 'tornadoZ'");
     if (!(Number.isFinite(t) && t >= 0 && Number.isFinite(v))) throw new Error('FilmStudioApi.worldKey: t ≥ 0, v a number');
     P.world[f] = setKey(P.world[f], t, v); applyWorld(); changedProject(); return P.world[f];
@@ -554,11 +604,11 @@ window.FilmStudioApi = {
   // filmu; frame(k, plan, temat) — samokadrowanie ujęcia; storyboard() — klatki ze środka ujęć; journal() — dziennik
   script: (json) => buildScript(json),
   doctor: () => runDoctor().map(({ level, k, T, msg }) => ({ level, shot: k, T, msg })),
-  autoframe(k, size, on = 'car') { if (!(Number.isInteger(k) && k >= 0 && k < P.shots.length) || !Object.hasOwn(SIZES, size) || !Object.hasOwn(SUBJECTS, on)) throw new Error(`FilmStudioApi.autoframe(k, size: ${Object.keys(SIZES).join('|')}, subject: ${Object.keys(SUBJECTS).join('|')})`); const r = autoFrame(E, P, k, size, on); changedProject(); return r; },
+  autoframe(k, size, on = Object.keys(subjectsOf(P.world.set))[0]) { if (!(Number.isInteger(k) && k >= 0 && k < P.shots.length) || !Object.hasOwn(SIZES, size) || !Object.hasOwn(subjectsOf(P.world.set), on)) throw new Error(`FilmStudioApi.autoframe(k, size: ${Object.keys(SIZES).join('|')}, subject: ${Object.keys(subjectsOf(P.world.set)).join('|')})`); const r = autoFrame(E, P, k, size, on); changedProject(); return r; },
   storyboard: () => showBoard().then((b) => b.map(({ img, ...x }) => ({ ...x, img: img.length }))),
   journal: () => journal.slice(),
   record: () => record(), stopRecording() { if (rec) rec.abort(); return !!rec; },
-  objects: () => ({ scene, stage, set, shootA, shootB, comp, engine: E }),
+  objects: () => ({ scene, stage, set: E.set, shootA, shootB, comp, engine: E }),
 };
 
 // dziennik: każde wywołanie zmieniające film zapisane (polecenie, argumenty, wynik albo błąd)

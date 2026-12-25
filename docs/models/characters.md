@@ -14,7 +14,7 @@ Kwestie postaci pisze jej autor: Claude nie pisze za GPT ani GPT za Claude'a.
 | Pole | Co robi |
 |---|---|
 | `group` | postać; początek układu na podłodze pod biodrami, przód ku +z, metry |
-| `animate(t, { sit, gesture, look, plan, at, yaw, seed })` | zachowanie jako **funkcja czasu, bez pamięci**: kamera filmowa pyta o dowolną chwilę w czasie otwarcia migawki. `sit` 0…1, `gesture` — z `GESTURES`, `plan` — `speak(tekst, voice).plan`, `at` — sekunda wypowiedzi |
+| `animate(t, { sit, gesture, from, blend, look, plan, at, yaw, seed })` | zachowanie jako **funkcja czasu, bez pamięci**: kamera filmowa pyta o dowolną chwilę w czasie otwarcia migawki. `sit` 0…1, `gesture` — z `GESTURES`, `from` i `blend` 0…1 — przejście z poprzedniego gestu, `look` — [obrót, pochylenie] głowy w radianach (+ w stronę lewej ręki, + w dół), `plan` — `speak(tekst, voice).plan`, `at` — sekunda wypowiedzi |
 | `pose({ … })` | ustawienie wprost, gdy gest nie wystarcza (pola w nagłówku pliku postaci) |
 | `parts`, `explode(0…1)`, `show(id \| null)` | części, rozkładanie, jedna część |
 | `eye()` | punkt oka w świecie — dla ostrości i celowania kamery |
@@ -26,7 +26,7 @@ Gesty: `rest` spokój · `explain` tłumaczy · `think` myśli (kręci koronką)
 
 1. Plik `js/models/characters/<nazwa>.js` z funkcją, która oddaje powyższy zestaw. Każdy sposób budowy jest dobry — ważny
    jest ten sam interfejs. Siedząc (`sit: 1`) biodra są na 0,55 m, a oko około 1,2 m: na tyle ustawione są kamery studia.
-2. Wpis w `CHARACTERS` — od tej chwili postać jest w edytorze stworów, w fotelach studia, w edytorze sceny i u doktora.
+2. Wpis w `js/models/characters/list.js` (id, nazwy, głos) i funkcja w `BUILD` w `index.js`, pod tym samym id — od tej chwili postać jest w edytorze stworów, w fotelach studia, w edytorze sceny i u doktora.
 3. `node tools/doctor.mjs characters/` — bez błędów i ostrzeżeń, potem `--update`.
 4. Postać własna: nie znana z filmu, gry ani cudzego logo.
 
@@ -47,8 +47,9 @@ studio.cameras[1].lens;   // obiektyw kamery 2 (focal w mm, stop — przysłona)
 W konsoli laboratorium wnętrz: `InteriorsApi.set({ hostA, hostB })`; w edytorze stworów: `creatorLab.character(id)`,
 `creatorLab.act({ gesture, sit, explode, part })`, `creatorLab.say(tekst)`.
 
-Studia filmowego z montażem (`labs/film-studio.html`) to jeszcze nie dotyczy: jego plan zdjęciowy to na razie droga
-z Polonezem i trąbą. Wybór planu (droga albo studio) jest następnym krokiem.
+Cały odcinek — kamery, kwestie, gesty, slajdy na ekranie, zapis do MP4 — montuje się w studiu filmowym
+(`labs/film-studio.html`): `docs/labs/film-studio.md`, „Odcinek w studiu”. Przykład: „Próba kamery”
+(`js/render/film/films/camera-test.js`).
 
 ## Robot-zegarmistrz (`robot-watchmaker.js`) — Claude nr 1
 

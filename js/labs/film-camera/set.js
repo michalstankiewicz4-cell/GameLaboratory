@@ -38,7 +38,7 @@ export function engineAt(speed) {
 // z0 — gdzie jest auto w chwili 0 (m wzdłuż drogi)
 export function createSet(stage, { speed = () => 60, lights = () => true, paint = 0, z0 = -70 } = {}) {
   const Z0 = z0;
-  const { scene } = stage;
+  const world = stage.scene, scene = new THREE.Group(); scene.name = 'road set'; world.add(scene);   // cały plan w jednej grupie (studio filmowe ma też drugi plan: set-studio.js)
   // grunt: płaski grunt sceny bazowej (js/labs/shared/lab-stage.js, groundY −0,03 — minimalnie pod drogą: obie na y = 0
   // migotały, droga przegrywała z gruntem w głębi)
   const LANE = -PROFILES.village.laneW / 2;   // prawy pas przy jeździe w +Z (+X to lewa strona auta)
@@ -75,8 +75,8 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
     const key = JSON.stringify(actors);
     if (key !== SC.key) { cast.build('driver', actors.driver); cast.build('passenger', actors.passenger); }
     SC = { key, enter, lines: lines.map((l) => {
-      const a = actors[l.who] || ACTOR_DEFAULT, voice = { hz: a.hz, size: Math.min(1.3, a.size) }, k = l.text + '|' + JSON.stringify(voice);
-      if (!said.has(k)) { if (said.size > 200) said.clear(); said.set(k, speak(l.text, voice)); }
+      const a = actors[l.who] || ACTOR_DEFAULT, voice = { hz: a.hz, size: Math.min(1.3, a.size) }, words = l.say || l.text, k = words + '|' + JSON.stringify(voice);
+      if (!said.has(k)) { if (said.size > 200) said.clear(); said.set(k, speak(words, voice)); }
       const r = said.get(k);
       return { ...l, voice, plan: r.plan, speech: { samples: r.samples, sr: r.sr } };
     }), actors };
@@ -127,9 +127,14 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
     tornadoPos(t);
   }
   const ctx = { subject, get body() { return car.body; }, eye };
-  const envOf = () => ({ at: twAt, groundAt: () => 0, isWater: () => false, light: stage.light ? Math.min(1, stage.light.day + 0.2) : 1, fog: scene.fog });
+  const envOf = () => ({ at: twAt, groundAt: () => 0, isWater: () => false, light: stage.light ? Math.min(1, stage.light.day + 0.2) : 1, fog: world.fog });
+  // plan w kadrze (niebo, słońce, grunt) albo schowany
+  function show(on) {
+    scene.visible = on; if (!on) return;
+    stage.base.setSkyMode('day'); stage.base.setSurface('land', -0.03); stage.base.sun.castShadow = true;
+  }
   return {
-    car, tornado, TWIST, tornadoPath, tornadoPos, LANE, wind, eye, ctx, subject, setWorld, engineAt, drive, speedAt, cast, script, pov, get lines() { return SC.lines; },
+    kind: 'road', show, car, tornado, TWIST, tornadoPath, tornadoPos, LANE, wind, eye, ctx, subject, setWorld, engineAt, drive, speedAt, cast, script, pov, get lines() { return SC.lines; },
     reset(t = 0) { lastT = t; },
     setPaint(i) { if (POLONEZ.paints[i]) car.setPaint(POLONEZ.paints[i][1]); },
     setTornado(s) { tornado.set(s > 0 ? { strength: s, kind: 'land' } : null); },

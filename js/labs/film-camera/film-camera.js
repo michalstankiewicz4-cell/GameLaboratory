@@ -10,11 +10,12 @@ import { loadState, pick } from '../shared/saved.js';
 import { createSet, POLONEZ } from './set.js';
 import { SENSORS, ASPECTS, PRIMES, STOPS, fov, frameOnSensor, depthOfField, hyperfocal, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
 import { createShoot } from '../../render/film/shoot.js';
-import { RIGS, RIG_IDS, rigDefaults, lookPose } from '../../render/film/rigs.js';
+import { RIGS, rigsOf, rigDefaults, lookPose } from '../../render/film/rigs.js';
 import { recordMovie, canRecord, frameSize, RESOLUTIONS, BITRATES } from '../../render/film/record.js';
 import { renderSoundtrack } from '../../render/film/sound.js';
 import { T, tk, kitMsg, translateDom, weatherName } from './lang.js';
 import { onGestureEnd } from '../../core/gesture.js';
+const RIG_IDS = ['free', ...rigsOf('road')];   // plan tego laboratorium to droga (kamery studia są w studiu filmowym)
 
 translateDom();
 const $ = (id) => document.getElementById(id);
@@ -293,7 +294,7 @@ window.FilmCameraApi = {
   rigs: Object.fromEntries(RIG_IDS.map((k) => [k, { label: RIGS[k].label, params: RIGS[k].params.map((p) => p[0]) }])),
   set(o = {}) { if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('FilmCameraApi.set: an object of settings, e.g. { focal: 50, stop: 2.8 }'); const bad = pick(S, DEFAULTS, o, CHOICES); if (o.weather !== undefined || o.sunEl !== undefined || o.sunAz !== undefined) sky(); if (o.tornado !== undefined) setTornado(); if (o.paint !== undefined) set.setPaint(S.paint); changed(true); return { ...this.state(), rejected: bad }; },
   rig(id, params = {}) {
-    if (typeof id !== 'string' || !Object.hasOwn(RIGS, id)) throw new Error(`FilmCameraApi.rig: no shot "${String(typeof id === 'string' ? id : typeof id)}" (there are: ${RIG_IDS.join(', ')})`);
+    if (typeof id !== 'string' || !RIG_IDS.includes(id)) throw new Error(`FilmCameraApi.rig: no shot "${String(typeof id === 'string' ? id : typeof id)}" (there are: ${RIG_IDS.join(', ')})`);
     if (!params || typeof params !== 'object') throw new Error('FilmCameraApi.rig: params is an object { name: number }');
     S.rig = id; const P = S.rigs[id], bad = [];
     for (const [k, val] of Object.entries(params)) { const d = RIGS[id].params.find((p) => p[0] === k); if (d && Number.isFinite(val) && val >= d[2] && val <= d[3]) P[k] = val; else bad.push(k); }

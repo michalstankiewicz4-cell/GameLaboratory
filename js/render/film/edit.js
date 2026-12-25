@@ -6,11 +6,16 @@
 // Animacja: klatki kluczowe ujęcia (shot.anim: { 'lens.focal': ścieżka, 'params.height': …, 'grade.exposure': … } — czas
 // od początku ujęcia) i akcji (world.speedKeys — prędkość auta w km/h, world.tornadoKeys — siła trąby; czas świata),
 // trasa auta (world.route: droga prosto, zawracanie albo własne punkty world.points), ścieżka kamery (shot.path).
+// Plan zdjęciowy (world.set): 'road' — droga z Polonezem i trąbą, 'studio' — studio filmowe z prowadzącymi przy stole
+// (world.studio: hostA, hostB — postacie w fotelach, slides — obrazy na ekranie w czasie akcji); kwestia w studiu ma gest
+// (gesture) i spojrzenie (look). say — zapis do wymowy, gdy różni się od napisu (np. „Klod” — „Claude”).
 // normalizeProject(p) → projekt tylko z poprawnymi polami; layout(p) → ujęcia z czasem filmu i świata;
 // at(p, T) → { a, b, mix, fade, k } — co widać w chwili T; drawTitles(ctx2d, rect, p, T) — napisy na płótnie.
-import { RIGS, RIG_IDS, rigDefaults } from './rigs.js';
+import { RIGS, rigDefaults, rigsOf } from './rigs.js';
+import { CHARACTER_LIST, GESTURES } from '../../models/characters/list.js';
 import { ASPECTS, SENSORS } from './lens.js';
 import { normalizeTrack, sample } from './anim.js';
+import { CAMERA_TEST } from './films/camera-test.js';
 
 export const TRANSITIONS_IN = { cut: 'Cięcie', dissolve: 'Przenikanie', fade: 'Z czerni' };
 export const TRANSITIONS_OUT = { cut: 'Cięcie', fade: 'Do czerni' };
@@ -20,6 +25,11 @@ export const GRADE_RANGE = { exposure: [-3, 3], temperature: [-1, 1], tint: [-1,
 export const TRACKS = { voice: 'Dialog', engine: 'Silnik Poloneza', wind: 'Wiatr', tornado: 'Trąba' };
 // obsada (LifeKit, js/labs/film-camera/cast.js) i kwestie: who — driver | passenger, at — czas akcji (świata), mood, sub — napis
 export const ROLES = { driver: 'Kierowca', passenger: 'Pasażer' };
+export const SETS = { road: 'Droga (Polonez, trąba)', studio: 'Studio filmowe (stół, ekran)' };
+export const HOST_ROLES = { hostA: 'Prowadzący A', hostB: 'Prowadzący B' };
+export const rolesOf = (set) => (set === 'studio' ? HOST_ROLES : ROLES);
+export const tracksOf = (set) => (set === 'studio' ? { voice: TRACKS.voice } : TRACKS);   // w studiu cisza poza głosem
+export const GAZES = { camera: 'W kamerę', partner: 'Na rozmówcę', screen: 'Na ekran', table: 'Na stół' };
 export const MOODS = { none: 'Spokojnie', smile: 'Uśmiech', surprised: 'Zaskoczenie', afraid: 'Strach', angry: 'Złość', sad: 'Smutek' };
 const ACTOR = { on: true, height: 1.78, build: 0.4, tone: 1, hairColor: 1, suit: 0, seed: 3, hz: 118, size: 1 };
 export function normalizeActor(a, d) {
@@ -29,9 +39,19 @@ export function normalizeActor(a, d) {
     suit: int(a.suit, 6, d.suit), seed: int(a.seed, 1000, d.seed), hz: num(a.hz, 60, 320, d.hz), size: num(a.size, 0.7, 1.4, d.size) };
 }
 export const ACTORS_DEFAULT = { driver: { ...ACTOR }, passenger: { ...ACTOR, on: false, height: 1.68, build: 0.3, hairColor: 4, suit: 3, seed: 8, hz: 205, size: 0.86 } };
-export function normalizeLine(l = {}) {
+const SWAP = { driver: 'hostA', passenger: 'hostB', hostA: 'driver', hostB: 'passenger' };
+export function normalizeLine(l = {}, set = 'road') {
   l = l && typeof l === 'object' ? l : {};
-  return { who: oneOf(l.who, ROLES, 'driver'), at: num(l.at, 0, 36000, 0), text: str(l.text, 300, '…'), mood: oneOf(l.mood, MOODS, 'none'), sub: typeof l.sub === 'boolean' ? l.sub : true };
+  const roles = rolesOf(set), who = typeof l.who === 'string' && Object.hasOwn(roles, l.who) ? l.who : typeof l.who === 'string' && Object.hasOwn(SWAP, l.who) ? SWAP[l.who] : Object.keys(roles)[0];
+  return { who, say: str(l.say, 300, ''), ...(set === 'studio' ? { gesture: oneOf(l.gesture, GESTURES, 'explain'), look: oneOf(l.look, GAZES, 'camera') } : {}), at: num(l.at, 0, 36000, 0), text: str(l.text, 300, '…'), mood: oneOf(l.mood, MOODS, 'none'), sub: typeof l.sub === 'boolean' ? l.sub : true };
+}
+// studio: kto siedzi ('' — pusty fotel) i co jest na ekranie ({ at — czas akcji, title, text (wiersze), image — obrazek z assets/ })
+const HOST = (v, d) => (v === '' || CHARACTER_LIST.some((c) => c.id === v) ? v : d);
+const IMAGE = /^assets\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.(?:jpg|jpeg|png|webp)$/;
+export const normalizeSlide = (s) => { s = s && typeof s === 'object' ? s : {}; return { at: num(s.at, 0, 36000, 0), title: str(s.title, 80, ''), text: str(s.text, 400, ''), image: typeof s.image === 'string' && s.image.length < 200 && IMAGE.test(s.image) ? s.image : '' }; };
+export function normalizeStudio(s) {
+  s = s && typeof s === 'object' ? s : {};
+  return { hostA: HOST(s.hostA, 'robot-watchmaker'), hostB: HOST(s.hostB, ''), slides: (Array.isArray(s.slides) ? s.slides : []).slice(0, 100).map(normalizeSlide).sort((a, b) => a.at - b.at) };
 }
 // trasy auta: punkty [x, z] (m) toru środka auta; droga — prosto prawym pasem w kółko (bez punktów)
 export const ROUTES = {
@@ -53,9 +73,9 @@ const num = (v, lo, hi, d) => (Number.isFinite(v) && v >= lo && v <= hi ? v : d)
 const str = (v, max, d) => (typeof v === 'string' ? v.slice(0, max) : d);
 const oneOf = (v, obj, d) => (typeof v === 'string' && Object.hasOwn(obj, v) ? v : d);
 
-export function normalizeShot(s = {}, i = 0) {
+export function normalizeShot(s = {}, i = 0, set = 'road') {
   s = s && typeof s === 'object' ? s : {};
-  const rig = typeof s.rig === 'string' && RIG_IDS.includes(s.rig) && s.rig !== 'free' ? s.rig : 'tracking';
+  const rig = typeof s.rig === 'string' && rigsOf(set).includes(s.rig) ? s.rig : set === 'studio' ? 'wide' : 'tracking', own = RIGS[rig].lens || { focal: 35, stop: 2.8 };
   const d = rigDefaults(rig), P = s.params && typeof s.params === 'object' ? s.params : {};
   const params = Object.fromEntries(RIGS[rig].params.map(([k, , lo, hi]) => [k, num(P[k], lo, hi, d[k])]));
   const L = s.lens && typeof s.lens === 'object' ? s.lens : {}, G = s.grade && typeof s.grade === 'object' ? s.grade : {};
@@ -63,7 +83,7 @@ export function normalizeShot(s = {}, i = 0) {
   const o = {
     name: str(s.name, 60, `Ujęcie ${i + 1}`), dur: num(s.dur, 0.25, 600, 4), world: s.world === null || s.world === undefined ? null : num(s.world, 0, 36000, null),
     rig, params,
-    lens: { focal: num(L.focal, 8, 600, 35), stop: num(L.stop, 0.95, 32, 2.8), focus: L.focus === 'auto' || L.focus === undefined ? 'auto' : num(L.focus, 0.3, 1000, 'auto') },
+    lens: { focal: num(L.focal, 8, 600, own.focal), stop: num(L.stop, 0.95, 32, own.stop), focus: L.focus === 'auto' || L.focus === undefined ? 'auto' : num(L.focus, 0.3, 1000, 'auto') },
     grade: Object.fromEntries(Object.entries(GRADE).map(([k, dv]) => [k, num(G[k], GRADE_RANGE[k][0], GRADE_RANGE[k][1], dv)])),
     in: { type: oneOf(tin.type, TRANSITIONS_IN, 'cut'), dur: num(tin.dur, 0.04, 10, 1) },
     out: { type: oneOf(tout.type, TRANSITIONS_OUT, 'cut'), dur: num(tout.dur, 0.04, 10, 1) },
@@ -88,14 +108,14 @@ export function normalizeTitle(t = {}) {
 }
 export function normalizeProject(p = {}) {
   p = p && typeof p === 'object' ? p : {};
-  const shots = (Array.isArray(p.shots) ? p.shots : []).slice(0, 200).map(normalizeShot);
-  if (!shots.length) shots.push(normalizeShot({}, 0));
+  const W = p.world && typeof p.world === 'object' ? p.world : {}, set = oneOf(W.set, SETS, 'road');
+  const shots = (Array.isArray(p.shots) ? p.shots : []).slice(0, 200).map((s, i) => normalizeShot(s, i, set));
+  if (!shots.length) shots.push(normalizeShot({}, 0, set));
   const A = p.audio && typeof p.audio === 'object' ? p.audio : {};
-  const W = p.world && typeof p.world === 'object' ? p.world : {};
   return {
     title: str(p.title, 120, 'Bez tytułu'), fps: FPS.includes(p.fps) ? p.fps : 24, aspect: oneOf(p.aspect, ASPECTS, '2.39'), sensor: oneOf(p.sensor, SENSORS, 's35'),
     angle: num(p.angle, 0, 360, 180),
-    world: { speed: num(W.speed, 0, 160, 60), paint: Number.isInteger(W.paint) && W.paint >= 0 && W.paint < 7 ? W.paint : 0, lights: typeof W.lights === 'boolean' ? W.lights : true,
+    world: { set, studio: normalizeStudio(W.studio), speed: num(W.speed, 0, 160, 60), paint: Number.isInteger(W.paint) && W.paint >= 0 && W.paint < 7 ? W.paint : 0, lights: typeof W.lights === 'boolean' ? W.lights : true,
       tornado: num(W.tornado, 0, 1, 0.6), weather: typeof W.weather === 'string' ? W.weather.slice(0, 20) : 'overcast', sunEl: num(W.sunEl, -6, 70, 18), sunAz: num(W.sunAz, 0, 360, 230),
       route: oneOf(W.route, ROUTES, 'road'), points: Array.isArray(W.points) ? W.points.filter(pt2).slice(0, 200) : [], start: W.start === undefined || W.start === null ? null : num(W.start, -800, 5000, null),
       speedKeys: normalizeTrack(W.speedKeys, -40, 160), tornadoKeys: normalizeTrack(W.tornadoKeys, 0, 1),
@@ -103,7 +123,7 @@ export function normalizeProject(p = {}) {
       actors: { driver: normalizeActor(W.actors && W.actors.driver, ACTORS_DEFAULT.driver), passenger: normalizeActor(W.actors && W.actors.passenger, ACTORS_DEFAULT.passenger) },
       enter: W.enter === undefined || W.enter === null ? null : num(W.enter, 0, 36000, null) },
     shots, titles: (Array.isArray(p.titles) ? p.titles : []).slice(0, 200).map(normalizeTitle),
-    lines: (Array.isArray(p.lines) ? p.lines : []).slice(0, 200).map(normalizeLine).sort((a, b) => a.at - b.at),
+    lines: (Array.isArray(p.lines) ? p.lines : []).slice(0, 200).map((l) => normalizeLine(l, set)).sort((a, b) => a.at - b.at),
     audio: Object.fromEntries(Object.keys(TRACKS).map((k) => [k, num(A[k], 0, 2, 1)])),
   };
 }
@@ -217,7 +237,7 @@ export const SAMPLE_FILM = {
   ],
   audio: { voice: 1, engine: 1, wind: 1, tornado: 1 },
 };
-export const SAMPLES = { film: ['Łowcy burz (cały film)', SAMPLE_FILM], storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN], talk: ['Rozmowa w Polonezie (obsada, dialog)', SAMPLE_TALK] };
+export const SAMPLES = { cameraTest: ['Próba kamery (Claude w studiu)', CAMERA_TEST], film: ['Łowcy burz (cały film)', SAMPLE_FILM], storm: ['Łowcy burz — próba', SAMPLE], uturn: ['Zawracanie (animacja)', SAMPLE_UTURN], talk: ['Rozmowa w Polonezie (obsada, dialog)', SAMPLE_TALK] };
 // punkty trasy auta z projektu (null — prosto drogą w kółko)
 export function routeOf(world) {
   if (world.route === 'custom') return world.points.length >= 2 ? world.points : null;
@@ -248,6 +268,18 @@ export function at(p, T, L = layout(p)) {
   return r;
 }
 const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+// kwestia jako napisy: wiersze do max znaków, najwyżej dwa naraz; czas kwestii (end) dzielony po liczbie znaków
+export function subtitles(text, at, end, max = 46) {
+  const rows = []; let row = '';
+  for (const w of text.split(/\s+/)) { if (row && row.length + 1 + w.length > max) { rows.push(row); row = w; } else row = row ? row + ' ' + w : w; }
+  if (row) rows.push(row);
+  // dwa wiersze podobnej długości, najchętniej po znaku przestankowym, bez jednoliterowego słowa na końcu pierwszego
+  const even = (s) => { const w = s.split(' '); let best = s, e = Infinity; for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), q = Math.max(a.length, b.length) + (w[i - 1].length < 2 ? 8 : /[.,:;!?…]$/.test(w[i - 1]) ? -6 : 0); if (Math.max(a.length, b.length) <= max && q < e) { e = q; best = a + '\n' + b; } } return best; };
+  const cards = []; for (let i = 0; i < rows.length; i += 2) cards.push(i + 1 < rows.length ? even(rows[i] + ' ' + rows[i + 1]) : rows[i]);
+  const all = cards.reduce((a, c) => a + c.length, 0) || 1; let t = at;
+  return cards.map((c, i) => { const d = end * c.length / all, o = { text: c, at: t, dur: d + (i === cards.length - 1 ? 0.7 : 0), kind: 'subtitle' }; t += d; return o; });
+}
 
 // napisy na płótnie 2D w prostokącie kadru rect = { x, y, w, h } (piksele płótna); przenikanie 0,35 s na wejściu i wyjściu
 export function drawTitles(g, rect, p, T, font = '"Space Grotesk", system-ui, sans-serif') {

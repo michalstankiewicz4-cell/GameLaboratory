@@ -4,6 +4,9 @@
 // ctx: { subject(t) → { position, forward } — śledzony obiekt w chwili t (pozycja środka, kierunek jazdy),
 //        body — Object3D, do którego przypina się kamera na pojeździe (jego macierz świata już w chwili t),
 //        eye, seatLook — oczy i punkt patrzenia kierowcy w układzie nadwozia }.
+// Ujęcia z polem set: 'studio' — cztery kamery studia filmowego (js/models/interiors/film-studio.js) na jego planie
+// (js/labs/film-studio/set-studio.js), z ctx: { camera(i, { track }) → { position, quaternion }, focus(i, pose) → m };
+// lens — ogniskowa i przysłona, z którymi kamera tam stoi. Bez set — plan drogi. rigsOf(set) — ujęcia planu.
 // P: parametry ujęcia (RIGS[id].params: [klucz, opis, min, max, krok, domyślnie, jednostka]).
 // focusAt(t, ctx, P, pose) — odległość ostrości przy śledzeniu, gdy ujęcie ma własną (kamera na aucie: kierowca albo droga);
 // bez niej śledzenie ostrzy na śledzony obiekt.
@@ -94,7 +97,20 @@ export const RIGS = {
     },
     focusAt: () => 25 },   // ostrość na drogę przed autem
 };
+// kamery studia: obiektyw prawdziwej kamery z modelu, operator może ją obrócić (w bok, w górę)
+const studioRig = (i, label, note, lens, extra = []) => ({ set: 'studio', lens, label, note,
+  params: [...extra, ['pan', 'Obrót w bok', -30, 30, 0.5, 0, '°'], ['tilt', 'Obrót w górę', -20, 20, 0.5, 0, '°']],
+  pose(t, c, P) {
+    const p = c.camera(i, P), r = Math.PI / 180;   // w bok — wokół pionu (+ w prawo), w górę — wokół osi poziomej kamery
+    return { position: p.position.clone(), quaternion: new THREE.Quaternion().setFromAxisAngle(UP, -P.pan * r).multiply(p.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), P.tilt * r)) };
+  },
+  focusAt: (t, c, P, p) => c.focus(i, p) });
+RIGS.wide = studioRig(0, 'Kamera 1: cały stół', 'Kamera studia na statywie, na wprost stołu: obaj prowadzący i ekran za nimi.', { focal: 30, stop: 4 });
+RIGS.closeA = studioRig(1, 'Kamera 2: prowadzący A', 'Zbliżenie prowadzącego w lewym fotelu.', { focal: 70, stop: 2.8 });
+RIGS.closeB = studioRig(2, 'Kamera 3: prowadzący B', 'Zbliżenie prowadzącego w prawym fotelu.', { focal: 70, stop: 2.8 });
+RIGS.rail = studioRig(3, 'Kamera 4: na wózku', 'Kamera na torze przed stołem: miejsce na torze z kluczy to przejazd, a kamera cały czas celuje w środek stołu.', { focal: 40, stop: 2.8 }, [['track', 'Miejsce na torze', -1, 1, 0.01, 0, '']]);
 export const RIG_IDS = Object.keys(RIGS);
+export const rigsOf = (set) => RIG_IDS.filter((k) => k !== 'free' && (RIGS[k].set || 'road') === set);
 // ścieżka domyślna (względem auta): od tyłu z lewej, nad dachem, przed maskę i na prawy bok
 export const PATH_DEFAULT = [[6, 2.5, -14], [9, 4, -4], [6, 6, 8], [-2, 5, 14], [-9, 3, 6]];
 export const rigDefaults = (id) => Object.fromEntries((RIGS[id].params || []).map((p) => [p[0], p[5]]));

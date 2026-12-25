@@ -20,9 +20,12 @@ export function wallScreen({ w = 2.2, bright = 1.1 } = {}) {
   // światło ekranu na twarzach i stole: tylko przed ekran (ekran nie oświetla sam siebie), gaśnie ku krawędzi jak płaska
   // świecąca powierzchnia; średnia jasność obrazu jest umiarkowana
   const L = new THREE.SpotLight(0xdfe8ff, 0.8 * w, 6, 1.45, 1, 2); L.position.z = 0.02; L.target.position.z = 1; g.add(L.target); L.name = 'screen light'; L.userData.noShadow = true; g.add(L);
-  let fn = bars, on = true, acc = 1, fps = 15;
+  let fn = bars, on = true, acc = 1, fps = 15, shown = null;
   return { group: g, canvas: cv, size: [w, h], light: L,
-    draw(f, rate = 15) { if (f !== null && typeof f !== 'function') throw new Error('screen.draw: a function (ctx, w, h, t) or null'); fn = f || bars; fps = rate; acc = 1; },
+    draw(f, rate = 15) { if (f !== null && typeof f !== 'function') throw new Error('screen.draw: a function (ctx, w, h, t) or null'); fn = f || bars; fps = rate; acc = 1; shown = null; },
+    // obraz z chwili t (film: ta sama chwila — ten sam obraz, bez pamięci); drugi raz ta sama klatka — bez rysowania
+    showAt(t) { const k = Math.floor(t * fps + 1e-6); if (k === shown || !on) return; shown = k; cx.save(); fn(cx, 1280, 720, k / fps); cx.restore(); tex.needsUpdate = true; },
+    setBright(v) { if (Number.isFinite(v) && v >= 0 && v <= 10) { bright = v; if (on) mat.emissiveIntensity = v; } },   // jasność obrazu (1,1 — jak w sali)
     setOn(v) { on = !!v; mat.emissiveIntensity = on ? bright : 0; L.visible = on; },
-    tick(t, dt = 0.016) { acc += dt; if (!on || acc < 1 / fps) return; acc = 0; cx.save(); fn(cx, 1280, 720, t); cx.restore(); tex.needsUpdate = true; } };
+    tick(t, dt = 0.016) { acc += dt; if (!on || acc < 1 / fps) return; acc = 0; shown = null; cx.save(); fn(cx, 1280, 720, t); cx.restore(); tex.needsUpdate = true; } };
 }

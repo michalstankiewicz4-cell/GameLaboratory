@@ -6,7 +6,10 @@
 // (auto albo przeciąganie „3>12”), kolor (ciepły, zimny, wyblakły, noc, dramatyczny), przejścia, kwestie i napisy.
 // compileScript(s) → { project, notes, frame: [{ k, size, on }] } — frame: ujęcia do samokadrowania (ogniskowa z planu
 // i odległości kamery od tego, na kogo patrzy — liczy studio, bo potrzebuje świata).
-import { SAMPLE } from './edit.js';
+// Odcinek w studiu (world: { set: 'studio' }): ujęcie to kamera (camera: 1…4 albo wide, closeA, closeB, rail) i to, co się
+// w nim mówi — długość ujęcia wynika z długości mowy (options.seconds(kwestia) → s; bez niej szacunek z liczby znaków).
+import { SAMPLE, HOST_ROLES } from './edit.js';
+import { rigsOf } from './rigs.js';
 
 // plan → wysokość kadru (m) na odległość, w jakiej jest temat: osoba (głowa, pierś, pas…), auto, trąba
 export const SIZES = {
@@ -19,6 +22,11 @@ export const SIZES = {
   EWS: { label: 'Bardzo ogólny (EWS)', person: 6, car: 30, tornado: 2600 },
 };
 export const SUBJECTS = { car: 'Auto', driver: 'Kierowca', passenger: 'Pasażer', tornado: 'Trąba' };
+// na kogo w studiu; subjectsOf(plan) — tematy planu zdjęciowego
+export const HOST_SUBJECTS = HOST_ROLES;
+export const subjectsOf = (set) => (set === 'studio' ? HOST_SUBJECTS : SUBJECTS);
+const PERSON = ['driver', 'passenger', 'hostA', 'hostB'];
+export const kindOf = (on) => (PERSON.includes(on) ? 'person' : on === 'tornado' ? 'tornado' : 'car');
 const FROM = { tripod: 'tripod', statyw: 'tripod', dolly: 'dolly', wozek: 'dolly', 'wózek': 'dolly', crane: 'crane', kran: 'crane', drone: 'drone', dron: 'drone',
   handheld: 'handheld', 'z ręki': 'handheld', tracking: 'tracking', 'z auta': 'tracking', hood: 'hood', maska: 'hood', pov: 'pov', path: 'path', 'ścieżka': 'path' };
 const LENS = { wide: 18, szeroki: 18, normal: 35, normalny: 35, tele: 85, 'długi': 85 };
@@ -39,10 +47,46 @@ function pickRig(size, on) {
   return { ECU: 'tracking', CU: 'tracking', MCU: 'tracking', MS: 'tracking', MLS: 'tripod', WS: 'tripod', EWS: 'drone' }[size] || 'tracking';
 }
 
-export function compileScript(s) {
+// odcinek w studiu: kwestie jedna za drugą w czasie akcji, cięcia tam, gdzie kończą się ujęcia (kwestia może przejść przez cięcie)
+const CAMERA = { 1: 'wide', 2: 'closeA', 3: 'closeB', 4: 'rail' };
+function compileStudio(s, W, seconds) {
+  const all = (Array.isArray(s.scenes) ? s.scenes.flatMap((x) => (x && Array.isArray(x.shots) ? x.shots : [])) : Array.isArray(s.shots) ? s.shots : []).filter((x) => x && typeof x === 'object');
+  if (!all.length) throw new Error('compileScript: brak ujęć (scenes[].shots[] albo shots[])');
+  const notes = [], shots = [], lines = [], titles = [], slides = [], rigs = rigsOf('studio'), text = (v) => typeof v === 'string' && v.trim();
+  const length = (l) => { const x = seconds ? seconds(l) : NaN; return Number.isFinite(x) && x > 0 ? x : Math.max(0.6, (l.say || l.text).length / 14); };
+  let Tw = 0, busy = 0;   // początek ujęcia i koniec ostatniej kwestii
+  all.forEach((x, k) => {
+    const c = Object.hasOwn(CAMERA, x.camera) ? CAMERA[x.camera] : x.camera, first = (Array.isArray(x.say) ? x.say : [])[0], other = first && /^(hostB|B)$/.test(first.who);
+    const rig = rigs.includes(c) ? c : other ? 'closeB' : first ? 'closeA' : 'wide'; if (x.camera != null && rig !== c) notes.push(`Ujęcie ${k + 1}: nie znam „${x.camera}” — ${rig}`);
+    let t = Math.max(Tw + 0.45, busy);
+    (Array.isArray(x.say) ? x.say : []).filter((l) => l && text(l.text)).forEach((l) => {
+      const q = { who: /^(hostB|B)$/.test(l.who) ? 'hostB' : 'hostA', text: l.text, say: text(l.say) ? l.say : '', gesture: l.gesture, look: l.look, sub: l.sub !== false };
+      t = Number.isFinite(l.at) && l.at >= 0 ? Tw + l.at : lines.length && t < busy + 0.01 ? busy + (Number.isFinite(l.pause) ? l.pause : 0.35) : t + (Number.isFinite(l.pause) ? l.pause : 0);
+      lines.push({ ...q, at: t }); t += length(q); busy = Math.max(busy, t);
+    });
+    const dur = Math.max(0.5, Number.isFinite(x.dur) && x.dur > 0 ? x.dur : first ? busy - Tw + (Number.isFinite(x.hold) ? x.hold : 0.4) : 4), anim = {}, params = {};
+    for (const p of ['pan', 'tilt']) if (Number.isFinite(x[p])) params[p] = x[p];
+    if (rig === 'rail' && Number.isFinite(x.track)) params.track = x.track;
+    if (rig === 'rail' && Array.isArray(x.track) && x.track.length === 2) anim['params.track'] = { ease: 'smooth', keys: [{ t: 0, v: x.track[0] }, { t: dur, v: x.track[1] }] };
+    const lens = { focus: 'auto' }; if (Number.isFinite(x.lens)) lens.focal = x.lens; if (Number.isFinite(x.stop)) lens.stop = x.stop;
+    if (Array.isArray(x.lens) && x.lens.length === 2) { lens.focal = x.lens[0]; anim['lens.focal'] = { ease: 'smooth', keys: [{ t: 0, v: x.lens[0] }, { t: dur, v: x.lens[1] }] }; }
+    const tin = low(x.in), tout = low(x.out), grade = GRADES[low(x.grade)] || (x.grade && typeof x.grade === 'object' ? x.grade : {});
+    shots.push({ name: x.name || `Kamera ${rigs.indexOf(rig) + 1}`, dur, rig, params, lens, grade, anim, in: { type: /dissolve|przenik/.test(tin) ? 'dissolve' : /fade|czer/.test(tin) ? 'fade' : 'cut', dur: Number.isFinite(x.inDur) ? x.inDur : 1 }, out: { type: /fade|czer/.test(tout) ? 'fade' : 'cut', dur: Number.isFinite(x.outDur) ? x.outDur : 1.5 } });
+    if (x.slide && typeof x.slide === 'object') slides.push({ ...x.slide, at: Tw + (Number.isFinite(x.slide.at) ? x.slide.at : 0) });
+    for (const kind of ['title', 'caption', 'credits']) if (text(x[kind])) titles.push({ text: x[kind], at: Tw + 0.5, dur: Math.max(1, Math.min(kind === 'credits' ? 60 : 4, dur - 0.8)), kind });
+    Tw += dur;
+  });
+  notes.push(`${shots.length} ujęć, ${Tw.toFixed(1)} s; ${lines.length} kwestii, ${slides.length} slajdów, ${titles.length} napisów.`);
+  const H = W.hosts && typeof W.hosts === 'object' ? W.hosts : {};
+  return { notes, frame: [], project: { title: s.title || 'Odcinek', fps: s.fps || 24, aspect: s.aspect || '16:9', sensor: s.sensor || 'ff', angle: s.angle ?? 180,   // kamery studia ustawione pod pełną klatkę
+    world: { set: 'studio', studio: { hostA: H.A, hostB: H.B, slides } }, shots, titles, lines, audio: s.audio || { voice: 1 } } };
+}
+
+export function compileScript(s, { seconds = null } = {}) {
   if (!s || typeof s !== 'object') throw new Error('compileScript: scenariusz to obiekt JSON (opis: docs/labs/film-studio.md, „Scenariusz”)');
   const notes = [], frame = [], note = (k, m) => notes.push(k == null ? m : `Ujęcie ${k + 1}: ${m}`);
   const W = s.world && typeof s.world === 'object' ? s.world : {};
+  if (W.set === 'studio') return compileStudio(s, W, seconds);
   const world = { route: W.route || 'road', start: W.start ?? null, weather: W.weather || 'overcast', tornado: W.tornado ?? 0.7, sunEl: W.sunEl ?? 18, sunAz: W.sunAz ?? 230,
     lights: W.lights ?? true, paint: W.paint ?? 0, enter: W.enter ?? null, actors: W.cast || W.actors || { driver: { on: true }, passenger: { on: !!W.passenger } } };
   // prędkość: liczba (km/h) albo pary [czas akcji, km/h]
@@ -96,7 +140,7 @@ export function compileScript(s) {
     if (Number.isFinite(x.at)) { shot.world = x.at; Tw = x.at; }
     if (rig === 'path' && Array.isArray(x.path)) shot.path = x.path;
     shots.push(shot);
-    for (const l of Array.isArray(x.say) ? x.say : []) if (l && typeof l.text === 'string') lines.push({ who: l.who === 'passenger' ? 'passenger' : 'driver', at: Tw + (Number.isFinite(l.at) ? l.at : 0.3), text: l.text, mood: l.mood || 'none', sub: l.sub !== false });
+    for (const l of Array.isArray(x.say) ? x.say : []) if (l && typeof l.text === 'string') lines.push({ who: l.who === 'passenger' ? 'passenger' : 'driver', at: Tw + (Number.isFinite(l.at) ? l.at : 0.3), text: l.text, say: l.say, mood: l.mood || 'none', sub: l.sub !== false });
     if (typeof x.title === 'string') titles.push({ text: x.title, at: Tf + 0.5, dur: Math.max(1.5, dur - 1), kind: 'title' });
     if (typeof x.caption === 'string' || x.heading) titles.push({ text: x.caption || x.heading, at: Tf + 0.4, dur: Math.min(3, dur - 0.5), kind: 'caption' });
     if (typeof x.credits === 'string') titles.push({ text: x.credits, at: Tf + 0.5, dur: Math.max(1.5, dur - 1), kind: 'credits' });
@@ -110,7 +154,7 @@ export function compileScript(s) {
 // ogniskowa (mm), przy której temat o planie size zajmuje kadr z odległości d (m): wysokość kadru = plan,
 // f = wysokość kadru na sensorze × d / wysokość kadru w świecie
 export function focalFor(size, on, d, sensorFrameH) {
-  const kind = on === 'driver' || on === 'passenger' ? 'person' : on === 'tornado' ? 'tornado' : 'car';
+  const kind = kindOf(on);
   const h = SIZES[size] ? SIZES[size][kind] : SIZES.MS[kind];
   return Math.max(10, Math.min(600, Math.round(sensorFrameH * d / h)));
 }
@@ -126,5 +170,16 @@ export const SCRIPT_SAMPLE = {
       { shot: 'CU', on: 'passenger', dur: 3.5, focus: '0.8>1.7', say: [{ who: 'passenger', text: 'Tam… patrz!', mood: 'surprised', at: 0.5 }] },
       { shot: 'WS', on: 'tornado', from: 'pov', look: -40, dur: 4.5, out: 'fade', grade: 'dramatic' },
     ] },
+  ],
+};
+
+// krótki odcinek w studiu: długości ujęć z mowy
+export const SCRIPT_SAMPLE_STUDIO = {
+  title: 'Odcinek — próba', fps: 24, aspect: '16:9',
+  world: { set: 'studio', hosts: { A: 'robot-watchmaker', B: '' } },
+  shots: [
+    { camera: 'rail', track: [-0.6, 0.2], dur: 4, in: 'fade', title: 'ODCINEK PRÓBNY', slide: { title: 'Odcinek próbny' } },
+    { camera: 'closeA', say: [{ who: 'A', text: 'Dzień dobry. To jest próba studia.', gesture: 'wave' }] },
+    { camera: 'wide', slide: { title: 'Ekran', text: 'Tu pojawiają się slajdy.' }, say: [{ who: 'A', text: 'Na ekranie za mną pojawiają się slajdy.', look: 'screen' }], out: 'fade' },
   ],
 };

@@ -46,6 +46,8 @@ export function speak(text, voice = {}, o = {}) {
   const v = normalizeSpeechVoice(voice);
   const tr = transcribe(text);
   const sch = schedule(tr, v);
+  // tekst bez głosek („…”, sam znak) — krótka pauza zamiast błędu
+  if (!sch.ph.length) { sch.ph.push({ s: '_', t0: 0, t1: 0.3, w: -1, word: '', phrase: 0, gain: 0, rd: 0 }); sch.end = 0.3; }
   const r = render(sch, v, { sr: o.sr || 44100 });
   return {
     samples: r.samples, sr: r.sr, dur: sch.end, ipa: tr.ipa, sampa: tr.sampa, transcription: tr,

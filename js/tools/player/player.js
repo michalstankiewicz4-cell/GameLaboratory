@@ -37,7 +37,7 @@ async function playProject(p, label) {
   stopAll();
   P = normalizeProject(p); total = duration(P); fps = P.fps; T = 0;
   msg(tx(`Wczytywanie „${P.title}”…`, `Loading “${P.title}”…`));
-  const e = await engine(); e.load(); mode = 'live'; view.classList.add('live'); view.classList.remove('mp4');
+  const e = await engine(); e.load(); await e.ready(); mode = 'live'; view.classList.add('live'); view.classList.remove('mp4');
   for (let i = 0; i < 40; i++) e.stepTornado(0.25);
   $('title').textContent = label || P.title;
   dirty = true; icons();

@@ -70,11 +70,11 @@
 /* dialog */
 #tlLines .tlLine { position: absolute; inset-block: 3px; overflow: hidden; padding-inline: 5px; line-height: 17px; white-space: nowrap; border-radius: 5px; font-size: 10px; color: var(--head); cursor: pointer;
   background: rgba(120, 170, 255, 0.16); border: 1px solid rgba(120, 170, 255, 0.45); }
-#tlLines .tlLine.passenger { background: rgba(160, 230, 150, 0.14); border-color: rgba(160, 230, 150, 0.45); }
+#tlLines .tlLine.passenger, #tlLines .tlLine.hostB { background: rgba(160, 230, 150, 0.14); border-color: rgba(160, 230, 150, 0.45); }
 #tlLines .tlLine.sel { box-shadow: inset 0 0 0 1px var(--accent); }
-#linesBox .tlList { display: flex; flex-direction: column; gap: 4px; margin-block-end: 6px; }
-#linesBox .tlList button { text-align: start; }
-#linesBox .tlList button.on { border-color: var(--accent); color: var(--accent); }
+#linesBox .tlList, #actionBox .tlList { display: flex; flex-direction: column; gap: 4px; margin-block-end: 6px; }
+#linesBox .tlList button, #actionBox .tlList button { text-align: start; }
+#linesBox .tlList button.on, #actionBox .tlList button.on { border-color: var(--accent); color: var(--accent); }
 #linesBox input[type="text"] { inline-size: 100%; box-sizing: border-box; margin-block: 4px; }
 #linesBox input[type="number"], #castBox input[type="number"] { inline-size: 6em; }
 /* narzędzia AI: scenariusz, lekarz, dziennik, storyboard */

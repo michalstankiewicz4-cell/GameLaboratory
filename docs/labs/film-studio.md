@@ -2,7 +2,8 @@
 
 Drugi krok studia filmowego (plan właściciela, 2026-12-14: film „Łowcy burz”). Montaż filmu z ujęć kamery filmowej
 (`docs/labs/film-camera.md`) na osi czasu, z przejściami, korekcją barwną, napisami i dźwiękiem; cały film do MP4.
-Plan zdjęciowy (droga, drzewa, Polonez, trąba) wspólny z kamerą: `js/labs/film-camera/set.js` (auto w chwili 0 —
+Plan zdjęciowy wybiera się w oknie Akcja (`world.set`): droga albo studio filmowe z prowadzącymi przy stole („Odcinek
+w studiu” niżej). Plan drogi (drzewa, Polonez, trąba) wspólny z kamerą: `js/labs/film-camera/set.js` (auto w chwili 0 —
 300 m przed środkiem drogi).
 
 ## Pliki
@@ -15,7 +16,9 @@ Plan zdjęciowy (droga, drzewa, Polonez, trąba) wspólny z kamerą: `js/labs/fi
 | `js/labs/film-studio/tools.js` | samokadrowanie, spojrzenie na trąbę, storyboard, lekarz filmu |
 | `js/render/film/script.js` | ScriptKit: scenariusz słowami filmowymi → projekt |
 | `js/labs/film-studio/film-studio.js` | laboratorium: oś czasu, okna, pętla, nagranie, `FilmStudioApi` |
-| `js/labs/film-camera/set.js` | plan zdjęciowy (wspólny z kamerą filmową) |
+| `js/labs/film-camera/set.js` | plan „droga” (wspólny z kamerą filmową) |
+| `js/labs/film-studio/set-studio.js` | plan „studio”: prowadzący, ekran, cztery kamery — ten sam interfejs co droga |
+| `js/render/film/films/` | gotowe filmy w studiu jako projekty (przykłady `SAMPLES`) |
 
 ## Czas filmu i czas akcji
 
@@ -73,6 +76,40 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
   jest w kadrze. W nagraniu głos z miejsca głowy mówiącego.
 - W ujęciu „Oczy kierowcy” głowa kierowcy jest ukryta.
 
+## Odcinek w studiu
+
+Plan `world.set: "studio"` to studio filmowe z laboratorium wnętrz (`js/models/interiors/film-studio.js`). Budowany jest
+tylko plan, którego film używa.
+
+- **Kamery** (`rig`): `wide` — 1, cały stół; `closeA` — 2, prowadzący A; `closeB` — 3, prowadzący B; `rail` — 4, na wózku
+  (`params.track` −1…1; klucze to przejazd). Każdą można obrócić (`params.pan`, `params.tilt`) i zmienić jej ogniskową.
+  Ostrość „auto” idzie na oczy prowadzącego. Kamery są ustawione pod pełną klatkę (`sensor: "ff"`).
+- **Prowadzący** (`world.studio.hostA`, `hostB`; `""` — pusty fotel): postacie z `docs/models/characters.md`, z własnym głosem.
+- **Kwestie** (`lines`, `who`: `hostA` | `hostB`): `gesture` — gest postaci na czas kwestii; `look` — `camera` (kamera, która
+  akurat filmuje; po cięciu głowa odwraca się do następnej), `partner`, `screen` albo `table`. Kto słucha, patrzy na
+  mówiącego. Głos jest tak samo głośny z każdej kamery, jak z mikrofonu przy ubraniu.
+- **`say`** — zapis do wymowy, gdy różni się od napisu: `"text": "Jestem Claude"`, `"say": "Jestem Klod"`. Działa też na drodze.
+- **Slajdy** (`world.studio.slides`: `{ at, title, text, image }`): obraz na ekranie od swojej chwili akcji do następnego
+  slajdu; `image` — plik z `assets/` (jpg, png, webp). Przed pierwszym slajdem — tytuł filmu.
+
+Najprościej pisać odcinek jako scenariusz (okno Scenariusz → „Przykład: studio”, `FilmStudioApi.script(json)`): kwestie
+układają się jedna za drugą, a **długość ujęcia wynika z długości mowy**.
+
+```json
+{ "title": "Odcinek", "aspect": "16:9", "world": { "set": "studio", "hosts": { "A": "robot-watchmaker", "B": "" } },
+  "shots": [
+    { "camera": "rail", "track": [-0.6, 0.2], "dur": 4, "in": "fade", "slide": { "title": "Odcinek" } },
+    { "camera": "closeA", "lens": [80, 90], "say": [{ "who": "A", "text": "Dzień dobry!", "gesture": "wave" }] },
+    { "camera": "wide", "say": [{ "who": "A", "text": "Popatrzmy na ekran.", "look": "screen" }], "out": "fade" } ] }
+```
+
+Pola ujęcia: `camera` (1–4 albo nazwa), `say` (kwestie; `pause` — przerwa przed, `at` — chwila od początku ujęcia), `dur`
+(bez niego — z mowy; krótsze niż mowa — głos przechodzi przez cięcie), `hold` (chwila po ostatnim słowie, 0,4 s), `lens`
+(mm albo para — zoom), `track`, `pan`, `tilt`, `stop`, `slide`, `grade`, `in`, `out`, `title`, `caption`, `credits`.
+
+Podklatki kamery filmowej nie liczą zaciemnienia zakamarków (GTAO), które ma laboratorium wnętrz: film ma miękkie cienie
+lamp, ale odrobinę jaśniejsze kąty.
+
 ## Narzędzia AI
 
 - **Scenariusz** (okno Scenariusz, `FilmStudioApi.script(json)`, ScriptKit `js/render/film/script.js`): ujęcia słowami
@@ -92,7 +129,7 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
 - **Lekarz filmu** (`doctor()`): kilka chwil każdego ujęcia — kamera pod ziemią, w aucie (poza maską i oczami
   kierowcy), temat poza kadrem, ostrość ręczna obok tematu (poza głębią ostrości), ujęcia krótsze niż 1 s, przenikanie
   dłuższe niż poprzednie ujęcie, auto przeskakujące na trasie; między ujęciami z cięciem — reguła 30° (skok montażowy)
-  i 180° (oś akcji); kwestie poza kadrem albo urwane cięciem; wsiadanie w jadące auto; napisy po końcu filmu.
+  i 180° (oś akcji); kwestie poza kadrem albo urwane cięciem; wsiadanie w jadące auto; napisy po końcu filmu. W studiu: zbliżenie pustego fotela, kwestia pustego fotela, cięcie na tę samą kamerę z tym samym planem.
 - **Dziennik poleceń** (`journal()`): każde wywołanie zmieniające film — polecenie, argumenty, wynik albo błąd
   (sesja karty).
 
@@ -100,7 +137,8 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
 
 ```json
 { "title": "…", "fps": 24, "aspect": "2.39", "sensor": "s35", "angle": 180,
-  "world": { "speed": 60, "paint": 0, "lights": true, "tornado": 0.6, "weather": "overcast", "sunEl": 18, "sunAz": 230,
+  "world": { "set": "road|studio", "studio": { "hostA": "robot-watchmaker", "hostB": "", "slides": [] },
+             "speed": 60, "paint": 0, "lights": true, "tornado": 0.6, "weather": "overcast", "sunEl": 18, "sunAz": 230,
              "route": "road|uturn|custom", "points": [[-1.45, -60], [-1.45, 40]], "start": null,
              "speedKeys": { "ease": "smooth", "keys": [{ "t": 0, "v": 50 }, { "t": 7, "v": 15 }] }, "tornadoKeys": null,
              "actors": { "driver": { "on": true, "height": 1.78, "build": 0.4, "tone": 1, "hairColor": 1, "suit": 0, "seed": 3, "hz": 118, "size": 1 },
@@ -111,7 +149,7 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
                "in": { "type": "cut|dissolve|fade", "dur": 1 }, "out": { "type": "cut|fade", "dur": 1 },
                "path": [[6, 2.5, -14], [9, 4, -4]], "anim": { "lens.focal": { "ease": "smooth", "keys": [{ "t": 0, "v": 28 }, { "t": 9, "v": 55 }] } } } ],
   "titles": [ { "text": "…", "at": 1, "dur": 3, "kind": "title|subtitle|caption|credits" } ],
-  "lines": [ { "who": "driver|passenger", "at": 5.2, "text": "No to jedziemy.", "mood": "none|smile|surprised|afraid|angry|sad", "sub": true } ],
+  "lines": [ { "who": "driver|passenger", "at": 5.2, "text": "No to jedziemy.", "say": "", "mood": "none|smile|surprised|afraid|angry|sad", "sub": true } ],
   "audio": { "voice": 1, "engine": 1, "wind": 1, "tornado": 1 } }
 ```
 

@@ -14,6 +14,7 @@ import { LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { buildTiledRoom, DEFAULTS, PARAMS } from '../../models/interiors/tiled-room.js';
 import { buildAcceleratorLab, DEFAULTS as ACC_DEFAULTS, PARAMS as ACC_PARAMS } from '../../models/interiors/accelerator-lab.js';
 import { buildFilmStudio, DEFAULTS as FILM_DEFAULTS, PARAMS as FILM_PARAMS, HOSTS } from '../../models/interiors/film-studio.js';
+import { STUDIO_LOOK } from '../../render/film/studio-look.js';
 import { character } from '../../models/characters/index.js';
 import { STUDIO_CATS, STUDIO_MODELS } from '../../models/studio/index.js';
 import { dispose as disposeStudio } from '../../models/studio/common.js';
@@ -59,9 +60,8 @@ const stage = createLabStage($('view'), { far: 200, near: 0.03, surface: 'none' 
 const { scene, camera, base, look } = stage;
 base.setSkyMode('space'); base.sun.intensity = 0; base.sun.castShadow = false; base.hemi.intensity = 0;
 const ACC_LOOK = { exposure: 1.0, autoExposure: 0, tone: 1, contrast: 1.06, saturation: 1.0, vibrance: 0.05, temperature: -0.04, tint: 0, bloom: 0.55, vignette: 0.3, grain: 0.06, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0.15, sharpen: 0.1 };
-const FILM_LOOK = { exposure: 1.0, autoExposure: 0, tone: 1, contrast: 1.08, saturation: 1.05, vibrance: 0.1, temperature: -0.02, tint: 0, bloom: 0.35, vignette: 0.25, grain: 0.05, ca: 0, distortion: 0, droplets: 0, dirt: 0, glare: 0, sharpen: 0.1 };
 function applyLook() {
-  if (model === 'film' || cur().single) { look.set({ ...LOOK_DEFAULTS, ...FILM_LOOK }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: FILM_LOOK.exposure }, 'B'); }
+  if (model === 'film' || cur().single) { look.set({ ...LOOK_DEFAULTS, ...STUDIO_LOOK }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: STUDIO_LOOK.exposure }, 'B'); }
   else if (model === 'tiled') { look.set({ ...LOOK_DEFAULTS, ...ROOM_LOOK.data }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: ROOM_LOOK.data.exposure }, 'B'); }
   else { look.set({ ...LOOK_DEFAULTS, ...ACC_LOOK }, 'A'); look.set({ ...LOOK_DEFAULTS, exposure: ACC_LOOK.exposure }, 'B'); }
 }
