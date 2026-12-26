@@ -547,7 +547,7 @@ Dopasowanie:
 
 Wspólne DNA roślin (mieszanie cech gatunków) — w GameLaboratory scena edytora Genetyka: `docs/scene/genetics.md`.
 
-Lista pomysłów do zrobienia (z grzybami): `TODO.md` poligonu Tornado.io.
+Lista pomysłów do zrobienia (z grzybami): `TODO.md`, „Biologia i genetyka roślin” (do 2026-12-26 na poligonie).
 
 Nasze laboratorium roślin (PlantKit) to inne modele (rośliny sceny nie rosną) — bez łączenia bez decyzji właściciela.
 

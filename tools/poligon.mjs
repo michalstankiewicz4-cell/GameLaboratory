@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Kopiowanie z poligonu (Tornado.io) do GameLaboratory: co jest nowe, co zmieniło się tylko tam, co po obu stronach.
-// Poligon zostaje bez zmian (kopiujemy, nie przenosimy). Plan i decyzje: docs/guides/poligon.md, opis: docs/tools/poligon.md.
+// Narzędzie nie zmienia poligonu. Plan i decyzje: docs/guides/poligon.md, opis: docs/tools/poligon.md.
 //   node tools/poligon.mjs ../tornado.io                 # raport (nowe, tylko poligon, obie strony, przerobione)
 //   node tools/poligon.mjs ../tornado.io --all           # także takie same i nowsze u nas
 //   node tools/poligon.mjs ../tornado.io --json          # raport jako JSON

@@ -2,7 +2,8 @@
 
 Porównuje poligon (repozytorium Tornado.io, sklonowane obok) z GameLaboratory i pomaga kopiować: pokazuje, co jest nowe,
 co zmieniło się tylko na poligonie, a co po obu stronach, łączy pliki trzystronnie na właściwej bazie i zapisuje
-pochodzenie kopii. Poligonu nie zmienia (właściciel, 2026-12-18: kopiujemy, nie przenosimy). Plan, decyzje i kolejność:
+pochodzenie kopii. Poligonu nie zmienia (skopiowane laboratoria skasowano tam osobno, 2026-12-26; bazy w `copies.json` zostają, bo
+narzędzie czyta je z historii git). Plan, decyzje i kolejność:
 `docs/guides/poligon.md`.
 
 ## Użycie

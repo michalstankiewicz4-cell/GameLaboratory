@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.3 — 2026-12-26 (sprawdzenie po skasowaniu laboratoriów z poligonu)
+
+- **Kamera filmowa 0.6.2, studio filmowe 0.8.1, laboratorium chemiczne 0.5.4**: w motywie dziennym napisy na ciemnych nakładkach (karta
+  postępu nagrywania, skala obrazu termicznego) są znowu czytelne. Poprawka była na poligonie od 23 grudnia i nie trafiła do kopii.
+- Porównane wszystkie 311 plików skasowanych z poligonu: kod jest tu taki sam albo nowszy, ta poprawka była jedyną brakującą.
+- Dokumentacja: opisy 12 dokumentów laboratoriów poligonu, których tu jeszcze nie było (`docs/poligon/`), pomysły na biologię i genetykę
+  roślin przeniesione z `TODO.md` poligonu, zasady kopiowania po skasowaniu.
+
 ## Program 0.204.2 — 2026-12-26 (porządki po poligonie)
 
 - Film „Łowcy burz” (1:21, 14 MB) jest w `assets/films/`, obok „Gołębia w studiu”. Wcześniej leżał na poligonie.

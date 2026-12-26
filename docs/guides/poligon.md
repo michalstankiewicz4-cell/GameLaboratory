@@ -1,12 +1,18 @@
 # Kopiowanie z poligonu (Tornado.io)
 
 Plan dla sesji pracującej w GameLaboratory: co z poligonu (repozytorium `michalstankiewicz4-cell/Tornado.io`) skopiować
-do nas, w jakiej kolejności, jak dopasować do budowy silnika i jak sprawdzić, że nic się nie zepsuło. **Kopiujemy, nie
-przenosimy** (właściciel, 2026-12-18): poligon zostaje bez zmian i dalej na nim się pracuje.
+do nas, w jakiej kolejności, jak dopasować do budowy silnika i jak sprawdzić, że nic się nie zepsuło. **Kopiujemy**
+(właściciel, 2026-12-18): samo kopiowanie nie zmienia poligonu. Skopiowane laboratoria kasuje się tam osobno, na prośbę właściciela.
 
 **2026-12-26 (właściciel):** skopiowane laboratoria — pozycje 2–10, a także mechanika, ulice, materiały budowlane, zniszczenia, deformacja
 i minerały — są skasowane z poligonu, razem z częściami, których nic więcej tam nie używa. Zostały wspólne części (np. GrowKit,
 DestructKit gry). Ostatni commit poligonu z nimi: `5ed4bbd`. Film „Łowcy burz” jest odtąd tutaj: `assets/films/lowcy-burz.mp4`.
+Od tej chwili te laboratoria mają jedną wersję, naszą: poprawki i nowe pomysły robi się tutaj.
+
+Sprawdzone po skasowaniu (0.204.3): z 311 skasowanych plików kod jest u nas taki sam albo nowszy. Brakowało tylko barwy napisów
+na ciemnych nakładkach w trzech arkuszach. **Przed następnym kasowaniem** z poligonu: raport narzędzia i dla każdego kasowanego
+pliku rodzaj „takie same”, „nowsze u nas” albo „przerobione”; „zmienione na poligonie” i „po obu stronach” najpierw połączyć.
+Dawną wersję porównuje się na klonie poligonu cofniętym do starego commita (`git checkout 5ed4bbd`), podanym narzędziu zamiast `../tornado.io`.
 
 Plan przeniesiony z `docs/do-przeniesienia.md` poligonu (2026-12-18), który teraz tylko tu odsyła. Stan plików nie jest
 tu wypisany ręcznie, bo szybko się starzeje — daje go narzędzie:

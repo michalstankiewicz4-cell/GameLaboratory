@@ -175,6 +175,44 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
 - [ ] **Grawitacja statków w kosmosie** (propozycja do decyzji): statki w scenie przyciągane przez ciała niebieskie,
   jak orbity.
 
+## Biologia i genetyka roślin (z `TODO.md` poligonu, przeniesione 2026-12-26)
+
+Propozycje z rozmów, które właściciel kazał zapisać (2026-12-16). Laboratoria `labs/biology.html` i `labs/genetics.html`.
+
+Nowe rośliny i części:
+- **Grzyby** (pomysł właściciela, 2026-12-16). Najpierw research: grzybnia w glebie, owocniki (kapelusz, blaszki albo
+  rurki, trzon), pora i warunki owocnikowania (wilgoć, temperatura), mikoryza z drzewami (np. z dębem i brzozą).
+  Prawdopodobnie osobny model, jak rośliny zielne.
+- Sosna: okółki gałęzi co rok.
+- Żołędzie i inne owoce drzew.
+- Korzenie.
+
+Środowisko:
+- Wiatr: kołysanie gałęzi i drganie liści.
+- Las: kilka drzew w jednej siatce cienia (konkurencja o światło).
+- Siedlisko: żyzność i woda w glebie.
+- Uproszczone drzewa oglądane z daleka, żeby w grze dało się pokazać cały las (pamięć i rysowanie).
+
+Przycinanie:
+- Poradnik krok po kroku: formowanie młodego drzewa, podkrzesywanie, redukcja korony, z oceną cięcia.
+- Opadanie odciętej gałęzi.
+- Próchnica pod złym cięciem (przebarwienie drewna w przekroju).
+- Reguły cięcia z badań dla brzozy, wierzby i róży (dziś `noPrune`).
+- Lagerstremia: po ogłowieniu kwitnienie powinno się opóźnić nawet o miesiąc.
+
+Dopasowanie:
+- Wierzba: korona bardziej zaokrąglona przy tej samej wysokości.
+- Dzika róża: liczby basitonii i odnawiania pędów (`basal.lam`, `q`, `life`) z pomiarów, gdy się znajdą.
+- Okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają. Wyszarzyć je albo dać własne ustawienia,
+  np. liczbę pędów.
+
+Genetyka:
+- Krzyżowanie dwóch roślin: każdy gen losowo od jednego z rodziców (jest w scenie Genetyka; w laboratorium jest jedna roślina).
+- Mutacja jednego genu (jest w scenie Genetyka).
+- Galeria zapisanych DNA.
+- Więcej genów: osobno barwy liścia jesienią i osobno wielkość liścia (dziś w genie liścia razem z kształtem).
+- Grzyby jako gatunek w DNA, gdy powstaną (nowa litera w `CODE`, allele w `GENES`).
+
 ## Pełne połączenie laboratoriów — przekształcenie w silnik (właściciel, 2026-11-13)
 Cel: każde laboratorium jest edytorem jednej części silnika, a jego wynik trafia do sceny (i do gier) jako prefabrykat
 albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.65.0):
