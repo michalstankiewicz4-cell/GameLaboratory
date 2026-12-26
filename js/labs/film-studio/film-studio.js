@@ -237,6 +237,7 @@ function frameRow() {
   const note = el('p', { className: 'note' });
   go.onclick = () => {
     S.frameSize = size.value; S.frameOn = on.value; saveUI();
+    try { notRecording(); } catch (e) { note.textContent = e.message; return; }
     const r = on.value === 'tornado' && P.shots[sel].rig === 'pov' ? aimTornado(E, P, sel) : null;
     const f = autoFrame(E, P, sel, size.value, on.value);
     changedProject(); note.textContent = `${tk(SIZES[f.size].label)}: ${f.focal} mm ${tx('z', 'from')} ${f.distance.toFixed(1)} m${r ? `, ${tx('spojrzenie', 'look')} ${r.look}°${r.clipped ? tx(' (trąba dalej w bok niż 60°)', ' (the tornado is more than 60° to the side)') : ''}` : ''}.`;
@@ -270,7 +271,7 @@ function showAction() {
   const twZ = keyed({ label: tx('Trąba wzdłuż drogi', 'Tornado along the road'), lo: -1100, hi: 1100, step: 5, fmt: (v) => `${Math.round(v)} m`, now: () => snap(worldNow()), base: () => W().tornadoZ, setBase: (v) => { W().tornadoZ = v; twPath(); dirty = true; },
     track: () => W().tornadoZKeys, put: (tr) => { W().tornadoZKeys = tr; twPath(); dirty = true; } });
   animated.slice(-4).forEach((f) => { f.world = true; });
-  const paint = el('select'); opt(paint, POLONEZ.paints.map(([n], i) => [String(i), n])); paint.value = String(P.world.paint); paint.onchange = () => { W().paint = +paint.value; set.setPaint(W().paint); changedProject(false); };
+  const paint = el('select'); opt(paint, POLONEZ.paints.map(([n], i) => [String(i), n])); paint.value = String(P.world.paint); paint.onchange = () => { W().paint = +paint.value; if (rec) applyWorld(); else set.setPaint(W().paint); changedProject(false); };
   const lights = el('input', { type: 'checkbox', checked: P.world.lights }); lights.onchange = () => { W().lights = lights.checked; changedProject(false); };
   kids.push(sp, tw, twX, twZ, row(tx('Lakier', 'Paint'), paint), el('label', { className: 'chk' }, lights, document.createTextNode(' ' + tx('Światła mijania', 'Dipped headlights'))),
     el('p', { className: 'note', textContent: tx('Prędkość, trąba i jej miejsce (od osi drogi: ujemne — po lewej przy jeździe w +z; wzdłuż drogi: z w metrach): ◇ — klatka kluczowa w czasie akcji pod głowicą. Kierowca jedzie po trasie z prędkością z kluczy (ujemna — cofanie); skręt kół z krzywizny trasy, światła stopu przy hamowaniu.', 'Speed, the tornado and its place (from the road axis: negative — on the left when driving towards +z; along the road: z in metres): ◇ — a keyframe in action time under the playhead. The driver drives along the route at the speed from the keys (negative — reversing); the wheels steer from the curvature of the route, brake lights when braking.') }));
@@ -440,7 +441,9 @@ $('pSave').onclick = () => { const b = new Blob([JSON.stringify(P, null, 2)], { 
 $('pLoad').onclick = () => $('pFile').click();
 $('pFile').onchange = async () => { const f = $('pFile').files[0]; if (!f) return; try { load(JSON.parse(await f.text())); $('pMsg').textContent = tx(`Wczytano „${P.title}”.`, `Loaded “${P.title}”.`); } catch (e) { $('pMsg').textContent = tx('To nie jest projekt filmu (JSON): ', 'This is not a film project (JSON): ') + e.message; } $('pFile').value = ''; };
 $('pSampleGo').onclick = () => { const [l, p] = SAMPLES[$('pSample').value]; load(p); $('pMsg').textContent = tx(`Wczytano przykład „${l}”.`, `Loaded the example “${tk(l)}”.`); };
-function load(p) { P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; T = 0; applyWorld(); changedProject(); }
+// w czasie nagrania: bez podmiany projektu i bez narzędzi, które rysują tym samym silnikiem
+function notRecording() { if (rec) throw new Error(tx('Trwa nagrywanie — przerwij je albo poczekaj do końca.', 'Recording is in progress — stop it or wait until it ends.')); }
+function load(p) { notRecording(); P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; T = 0; applyWorld(); changedProject(); }
 // okno Podgląd
 for (const [k, f] of [['samples', (v) => String(v)], ['res', (v) => Math.round(v * 100) + ' %']]) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = f(S[k]); dirty = true; saveUI(); }; }
 for (const k of ['refine', 'guides']) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; dirty = true; saveUI(); }; }
@@ -465,13 +468,14 @@ if (window.LabView && window.LabView.onChange) window.LabView.onChange(() => { d
 /* ---------------- nagranie całego filmu ---------------- */
 let rec = null;
 const even = (x) => Math.round(x / 2) * 2;
+const BUSY = ['pLoad', 'pSampleGo', 'scriptBuild', 'docRun', 'boardBtn'];   // przyciski zablokowane w czasie nagrania
 async function record() {
   if (rec) return null;
   if (!canRecord()) { $('recMsg').textContent = tx('Ta przeglądarka nie ma WebCodecs — nagrywanie działa w Chrome, Edge i Firefox 130+.', 'This browser has no WebCodecs — recording works in Chrome, Edge and Firefox 130+.'); return null; }
   const { w, h } = frameSize(+S.recW, ASPECTS[P.aspect].a), fps = P.fps, n = Math.max(1, Math.round(total * fps));
   const ac = new AbortController(); rec = { abort: () => ac.abort() };
   const was = { T, playing };
-  playing = false; $('recGo').disabled = true; $('recBar').disabled = true; $('recStop').disabled = false; $('recLink').hidden = true; prog.hidden = false;
+  playing = false; $('recGo').disabled = true; $('recBar').disabled = true; $('recStop').disabled = false; for (const b of BUSY) $(b).disabled = true; $('recLink').hidden = true; prog.hidden = false;
   const msg = (x) => { $('recMsg').textContent = x; prog.lastChild.textContent = x; };
   const started = performance.now();
   let poster = null;
@@ -482,6 +486,7 @@ async function record() {
         if (i === Math.max(1, Math.round(N * 0.4)) && !poster) poster = thumb(renderer.domElement, 320);   // okładka do galerii
       },
       onAudio: () => msg(tx('Dźwięk…', 'Sound…')) });
+    $('recStop').disabled = true;   // plik gotowy — zostaje tylko zapis
     const d = new Date(), z = (x) => String(x).padStart(2, '0'), base = (P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-') || 'film';
     const name = `${base}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.mp4`, url = URL.createObjectURL(r.blob), a = $('recLink');
     if (a.href) URL.revokeObjectURL(a.href);
@@ -498,7 +503,8 @@ async function record() {
     return { error: e.message || String(e) };
   } finally {
     T = was.T; playing = was.playing; dirty = true; rec = null; prog.hidden = true;
-    $('recGo').disabled = false; $('recBar').disabled = false; $('recStop').disabled = true;
+    $('recGo').disabled = false; $('recBar').disabled = false; $('recStop').disabled = true; for (const b of BUSY) $(b).disabled = false;
+    set = E.set; buildTimeline(); recInfo();   // zmiany zrobione w czasie nagrania
   }
 }
 // miniatura płótna (JPEG, szerokość w px) — okładka filmu w galerii
@@ -521,6 +527,7 @@ $('recBar').onclick = () => { if (window.LabWindows) window.LabWindows.show('rec
 function buildScript(json) { const v = json && json.world && json.world.set === 'studio' ? json.world.voice : null; return packName(v) && packNow(v) === undefined ? loadPack(v).then(() => assemble(json)) : assemble(json); }
 function assemble(json) {
   const heard = json && json.world && json.world.set === 'studio' ? (l) => { const H = json.world.hosts || {}, c = listed(l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker'); const rec = lineOf(packNow(json.world.voice), l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker', l.say || l.text); if (rec) return rec.dur; return speak(l.say || l.text, c ? c.voice : { hz: 118, size: 1 }).plan.end; } : null;
+  notRecording();
   const { project, notes, frame } = compileScript(json, { seconds: heard });
   load(project);
   for (const f of frame) {
@@ -539,6 +546,7 @@ $('scriptBuild').onclick = async () => {
 };
 // lekarz filmu
 function runDoctor() {
+  notRecording();
   const r = doctorFilm(E, P); dirty = true;
   $('docList').replaceChildren(...r.map((d) => { const b = el('button', { type: 'button', className: 'doc ' + (d.level === 'błąd' ? 'err' : d.level === 'ostrzeżenie' ? 'warn' : 'info'), textContent: `${d.k != null ? (d.k + 1) + '. ' : ''}${d.msg}` });
     b.onclick = () => { if (d.k != null) { sel = d.k; showShot(); } T = Math.max(0, Math.min(total - 1e-3, d.T || 0)); playing = false; dirty = true; buildTimeline(); }; return b; }));
@@ -548,6 +556,7 @@ function runDoctor() {
 $('docRun').onclick = () => runDoctor();
 // storyboard: klatka ze środka każdego ujęcia na arkuszu; pobieranie jako PNG
 async function showBoard() {
+  notRecording();
   $('board').hidden = false; $('boardGrid').replaceChildren(el('p', { className: 'note', textContent: tx('Liczenie klatek…', 'Computing frames…') }));
   const b = await storyboard(E, P); dirty = true;
   $('boardGrid').replaceChildren(...b.map((x) => el('figure', { className: 'sb' }, el('img', { src: x.img, alt: '' }),
@@ -601,7 +610,7 @@ window.FilmStudioApi = {
   load(p) { if (!p || typeof p !== 'object') throw new Error('FilmStudioApi.load: a project is an object (format: docs/labs/film-studio.md)'); load(p); return this.project(); },
   seek(t) { if (!(Number.isFinite(t) && t >= 0)) throw new Error('FilmStudioApi.seek: film time in seconds ≥ 0'); T = Math.min(t, total - 1e-3); dirty = true; return { T, ...at(P, T, L) }; },
   play(on = true) { setPlay(!!on); }, pause(on = true) { running = !on; },
-  frame(add = false) { renderAt(T, { add }); return { T, samples: shootA.count }; },
+  frame(add = false) { notRecording(); renderAt(T, { add }); return { T, samples: shootA.count }; },
   select(k) { if (!(Number.isInteger(k) && k >= 0 && k < P.shots.length)) throw new Error(`FilmStudioApi.select: shot 0…${P.shots.length - 1}`); sel = k; changedProject(); return P.shots[k]; },
   layout: () => L.map((x) => ({ k: x.k, name: x.shot.name, start: x.start, end: x.end, world: x.world })),
   set(o = {}) { const bad = pick(S, DEFAULTS, o, CHOICES); dirty = true; saveUI(); recInfo(); return { ...S, rejected: bad }; },
@@ -624,7 +633,7 @@ window.FilmStudioApi = {
   // filmu; frame(k, plan, temat) — samokadrowanie ujęcia; storyboard() — klatki ze środka ujęć; journal() — dziennik
   script: (json) => buildScript(json),
   doctor: () => runDoctor().map(({ level, k, T, msg }) => ({ level, shot: k, T, msg })),
-  autoframe(k, size, on = Object.keys(subjectsOf(P.world.set))[0]) { if (!(Number.isInteger(k) && k >= 0 && k < P.shots.length) || !Object.hasOwn(SIZES, size) || !Object.hasOwn(subjectsOf(P.world.set), on)) throw new Error(`FilmStudioApi.autoframe(k, size: ${Object.keys(SIZES).join('|')}, subject: ${Object.keys(subjectsOf(P.world.set)).join('|')})`); const r = autoFrame(E, P, k, size, on); changedProject(); return r; },
+  autoframe(k, size, on = Object.keys(subjectsOf(P.world.set))[0]) { if (!(Number.isInteger(k) && k >= 0 && k < P.shots.length) || !Object.hasOwn(SIZES, size) || !Object.hasOwn(subjectsOf(P.world.set), on)) throw new Error(`FilmStudioApi.autoframe(k, size: ${Object.keys(SIZES).join('|')}, subject: ${Object.keys(subjectsOf(P.world.set)).join('|')})`); notRecording(); const r = autoFrame(E, P, k, size, on); changedProject(); return r; },
   storyboard: () => showBoard().then((b) => b.map(({ img, ...x }) => ({ ...x, img: img.length }))),
   journal: () => journal.slice(),
   record: () => record(), stopRecording() { if (rec) rec.abort(); return !!rec; },

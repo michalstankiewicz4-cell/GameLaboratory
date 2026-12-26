@@ -43,13 +43,14 @@ export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, 
   const muxer = new Muxer({ target, fastStart: 'in-memory', firstTimestampBehavior: 'offset',
     video: { codec: v.mux, width, height, frameRate: fps },
     ...(a ? { audio: { codec: a.mux, numberOfChannels: 2, sampleRate: a.config.sampleRate } } : {}) });
+  const stopped = () => { if (signal && signal.aborted) throw new DOMException('Przerwano nagrywanie', 'AbortError'); };
   let fail = null;
   const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { fail = e; } });
   enc.configure(v.config);
   const dur = 1e6 / fps, key = Math.max(1, Math.round(fps * 2));   // klatka kluczowa co 2 s (przewijanie w odtwarzaczu)
   try {
     for (let i = 0; i < frames; i++) {
-      if (signal && signal.aborted) throw new DOMException('Przerwano nagrywanie', 'AbortError');
+      stopped();
       if (fail) throw fail;
       const canvas = await drawFrame(i);
       const vf = new VideoFrame(canvas, { timestamp: Math.round(i * dur), duration: Math.round(dur) });
@@ -61,12 +62,15 @@ export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, 
     await enc.flush();
   } finally { if (enc.state !== 'closed') enc.close(); }
   if (fail) throw fail;
+  stopped();   // przerwać można do samego końca: też w czasie dźwięku
   // dźwięk: AudioBuffer w kawałkach po 1024 próbki (planarnie, float32)
   if (a) {
     if (typeof audio === 'function') audio = await audio();
+    stopped();
     if (audio.numberOfChannels !== 2 || audio.sampleRate !== a.config.sampleRate) throw new Error('recordMovie: dźwięk stereo 48 kHz');
     let afail = null;
     const ae = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: (e) => { afail = e; } });
+    try {
     ae.configure(a.config);
     const ch = audio.numberOfChannels, sr = audio.sampleRate, N = audio.length, chans = Array.from({ length: ch }, (_, c) => audio.getChannelData(c));
     for (let s = 0; s < N; s += 1024) {
@@ -74,11 +78,13 @@ export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, 
       for (let c = 0; c < ch; c++) data.set(chans[c].subarray(s, s + n), c * n);
       const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round(s / sr * 1e6), data });
       ae.encode(ad); ad.close();
-      if (ae.encodeQueueSize > 16) await tick();
+      if (ae.encodeQueueSize > 16) { await tick(); stopped(); }
     }
-    await ae.flush(); ae.close();
+    await ae.flush();
+    } finally { if (ae.state !== 'closed') ae.close(); }
     if (afail) throw afail;
   }
+  stopped();
   muxer.finalize();
   return { blob: new Blob([target.buffer], { type: 'video/mp4' }), video: v.config.codec, audio: a ? a.config.codec : null, frames, seconds: frames / fps };
 }

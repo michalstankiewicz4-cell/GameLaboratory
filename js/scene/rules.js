@@ -80,13 +80,17 @@ export function normalizeRules(d) {
   const hud = (Array.isArray(d.hud) ? d.hud : []).map((x) => str(x, 31)).filter((x) => x === 'time' || Object.hasOwn(vars, x));   // własne pola (nie „constructor” z prototypu)
   const taken = new Set();
   const list = (Array.isArray(d.list) ? d.list : []).filter((r) => r && typeof r === 'object').slice(0, 200).map((r, i) => {
-    const when = cleanTest(r.when, TRIGGERS) || { start: true };
-    const iff = (Array.isArray(r.if) ? r.if : r.if ? [r.if] : []).map((x) => cleanTest(x, CONDITIONS)).filter(Boolean);
+    // brak „when” — reguła startowa; „when” albo „if” podane, ale nie do odczytania (literówka, every: 0) — reguła
+    // wyłączona i oznaczona (bad), żeby pomyłka nie zmieniła jej w bezwarunkową. Oznaczenie zdejmuje włączenie (bez off)
+    const w = cleanTest(r.when, TRIGGERS), when = w || { start: true };
+    const given = Array.isArray(r.if) ? r.if : r.if ? [r.if] : [], tests = given.map((x) => cleanTest(x, CONDITIONS)), iff = tests.filter(Boolean);
+    const bad = [...(r.when != null && !w ? ['when'] : []), ...tests.flatMap((x, j) => (x ? [] : ['if ' + (j + 1)]))];
+    if (r.off && Array.isArray(r.bad)) for (const x of r.bad.slice(0, 20)) if (/^(when|if \d{1,3})$/.test(x) && !bad.includes(x)) bad.push(x);
     const then = (Array.isArray(r.then) ? r.then : r.then ? [r.then] : []).map(cleanEffect).filter(Boolean);
     // nazwa jedna na regułę (włącz / wyłącz, API i zapis gry szukają reguły po nazwie): powtórzona dostaje „(2)”, „(3)”…
     let name = str(r.name, 56) || 'Rule ' + (i + 1); for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${str(r.name, 56) || 'Rule ' + (i + 1)} (${k})`;
     taken.add(name.toLowerCase());
-    return { name, when, ...(iff.length ? { if: iff } : {}), then, ...(r.once ? { once: true } : {}), ...(r.off ? { off: true } : {}) };
+    return { name, when, ...(iff.length ? { if: iff } : {}), then, ...(r.once ? { once: true } : {}), ...(r.off || bad.length ? { off: true } : {}), ...(bad.length ? { bad } : {}) };
   });
   const use = (Array.isArray(d.use) ? d.use : []).map((x) => str(x, 40)).filter(Boolean);
   if (!list.length && !Object.keys(vars).length && !use.length) return null;
@@ -118,6 +122,7 @@ export function checkRules(scene, { signalsOf = () => null, scenes = null } = {}
   const enabledBy = new Set();
   for (const r of R.list) for (const e of r.then) if (e.enable) enabledBy.add(e.enable.toLowerCase());
   for (const r of R.list) {
+    if (r.bad) { add('error', 'rule-unreadable', r, `Rule "${r.name}": ${r.bad.join(', ')} — not a known trigger or condition (or a wrong value), so the rule is switched off; correct it and switch the rule on`); continue; }
     test(r, r.when); (r.if || []).forEach((c) => test(r, c));
     for (const e of r.then) {
       if (e.add != null) varOk(r, e.add); if (e.set != null) varOk(r, e.set);
@@ -198,7 +203,7 @@ export function createRuleRun(rules, hooks) {
     else if (e.set != null) setVar(e.set, e.value);
     else if (e.enable != null || e.disable != null) {
       const n = (e.enable ?? e.disable).toLowerCase(), t = R.list.find((x) => x.name.toLowerCase() === n); if (!t) return;
-      if (e.enable != null) { off.delete(t); if (t.when.start) fire(t, 'enabled'); } else off.add(t);
+      if (e.enable != null) { if (t.bad) return; off.delete(t); if (t.when.start) fire(t, 'enabled'); } else off.add(t);
     } else if (e.next != null) {
       if (ended) return;
       const keep = Object.fromEntries((e.keep || []).filter((k) => Object.hasOwn(vars, k)).map((k) => [k, vars[k]]));

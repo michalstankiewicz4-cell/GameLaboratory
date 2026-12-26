@@ -5,7 +5,7 @@
 //   setSky({ weather, sunEl, sunAz }) → światło (light), follow(target, radius) — cień wokół punktu, render(dt),
 //   prepare(cam) — niebo, mapa otoczenia i słońce na ekranie przed własnym rysowaniem (kamera filmowa rysuje sama,
 //   z podklatek — js/render/film/shoot.js — i woła tylko to; bez kroku czasu: chmury stoją, obraz zależy tylko od chwili),
-//   resize(), size() }
+//   resize(), hold(bool) — rozmiar płótna trzyma nagranie, size() }
 // surface: 'land' (płaski grunt na wysokości groundY) albo 'none' (bez gruntu i wody — wnętrze z własną podłogą).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage } from './stage.js';
@@ -25,7 +25,9 @@ export function createLabStage(viewEl, { far = 6000, near = 0.05, surface = 'lan
   const base = createStage(renderer, scene, { skyRadius: Math.min(6000, far * 0.6) });
   base.setSurface(surface, groundY);   // cienie: kaskady sceny bazowej (js/render/shadows.js)
   let last = performance.now(), light = null;
-  const resize = () => fitTo(renderer, camera, look);
+  // hold(true) — rozmiar płótna trzyma nagranie filmu (zmiana okna albo paneli nie zmienia klatek pliku); hold(false) wraca do widoku
+  let held = false;
+  const resize = () => { if (!held) fitTo(renderer, camera, look); };
   addEventListener('resize', resize); resize();
   return {
     renderer, scene, camera, look, base, sun: base.sun, sky: base.sky,
@@ -45,7 +47,7 @@ export function createLabStage(viewEl, { far = 6000, near = 0.05, surface = 'lan
       look.render(scene, camera);
       if (window.LabPerf) window.LabPerf.end(renderer);
     },
-    resize,
+    resize, hold(on) { held = !!on; if (!held) resize(); },
     size: viewSize,
   };
 }

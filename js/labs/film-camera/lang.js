@@ -76,6 +76,8 @@ const MSG = [
   [/^(\d+) ujęć, ([\d.]+) s; (\d+) kwestii, (\d+) slajdów, (\d+) napisów\.$/, '$1 shots, $2 s; $3 lines, $4 slides, $5 titles.'],
   [/^compileScript: scenariusz to obiekt JSON .*$/, 'compileScript: a screenplay is a JSON object (see docs/labs/film-studio.md, “Screenplay”)'],
   [/^compileScript: brak ujęć .*$/, 'compileScript: no shots (scenes[].shots[] or shots[])'],
+  [/^Film z dźwiękiem może mieć najwyżej (\d+) min \(ten ma ([\d.]+) min\).*$/, 'A film with sound can be at most $1 min long (this one: $2 min) — shorten it or turn the sound off.'],
+  [/^Nagrywanie już trwa\.$/, 'Recording is already in progress.'],
   [/^Ta przeglądarka nie ma WebCodecs.*$/, 'This browser has no WebCodecs (VideoEncoder) — recording works in Chrome, Edge, Firefox 130+.'],
   [/^Przeglądarka nie koduje obrazu (\d+) × (\d+) .*$/, 'The browser does not encode a $1 × $2 picture (H.264, VP9 or AV1) — try a smaller resolution.'],
   [/^Ta przeglądarka nie ma IndexedDB$/, 'This browser has no IndexedDB'],

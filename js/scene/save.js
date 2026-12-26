@@ -68,16 +68,16 @@ export function normalizeSave(d) {
   };
 }
 // światy w zapisie: przedmioty — lista wpisów z rodzajem albo obiektem i z liczbami położenia, obrotu i prędkości
-// (zły wpis odpada), gone — teksty; reszta (zniszczenia) jak była — jej wczytanie sprawdza się samo
+// (zły wpis to null: miejsce na liście zostaje, bo chwytak i inne zachowania wskazują przedmioty numerem), gone — teksty; reszta (zniszczenia) jak była — jej wczytanie sprawdza się samo
 function worldsOf(w) {
   const out = { ...w };
   if ('items' in w) {
     const d = w.items && typeof w.items === 'object' && !Array.isArray(w.items) ? w.items : {};
     const nums = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === 'number' && Number.isFinite(x));
     out.items = {
-      list: (Array.isArray(d.list) ? d.list : []).filter((s) => s && typeof s === 'object' && (typeof s.o === 'string' || typeof s.kind === 'string')
+      list: (Array.isArray(d.list) ? d.list : []).map((s) => (s && typeof s === 'object' && (typeof s.o === 'string' || typeof s.kind === 'string')
         && nums(s.p, 3) && nums(s.q, 4) && nums(s.v, 3) && nums(s.w, 3) && (s.scale == null || (nums(s.scale, 3) && s.scale.every((x) => x >= 0.01 && x <= 100)))
-        && (s.mass == null || (typeof s.mass === 'number' && s.mass > 0 && s.mass <= 1e7)) && (s.local == null || (nums(s.local, 3) && nums(s.qRel, 4)))),
+        && (s.mass == null || (typeof s.mass === 'number' && s.mass > 0 && s.mass <= 1e7)) && (s.local == null || (nums(s.local, 3) && nums(s.qRel, 4))) ? s : null)),
       gone: (Array.isArray(d.gone) ? d.gone : []).filter((x) => typeof x === 'string'),
     };
   }

@@ -37,8 +37,9 @@ export function history(repo) {
   return out;
 }
 
-/** Treść wersji pliku (blob) jako tekst. */
-export const cat = (repo, blob) => gitBuf(repo, ['cat-file', 'blob', blob]).toString('utf8');
+/** Treść wersji pliku (blob): bajty (kopia — także obrazy i dźwięki) albo tekst (porównania). */
+export const catBuf = (repo, blob) => gitBuf(repo, ['cat-file', 'blob', blob]);
+export const cat = (repo, blob) => catBuf(repo, blob).toString('utf8');
 
 /** Blob pliku w podanym commicie (null — nie było go tam). */
 export function blobAt(repo, commit, path) {

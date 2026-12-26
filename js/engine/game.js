@@ -53,26 +53,30 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
   // mają numery: gdy w trakcie czekania na kity przyjdzie następne (upuszczony plik) albo gra zostanie zwolniona
   // (dispose), starsze kończy się błędem „superseded” / „disposed” i nie dotyka świata — świat i tytuł są zawsze
   // z najnowszej sceny
-  let disposed = false, loadNo = 0;
+  let disposed = false, loadNo = 0, opening = 0, startAfter = false;   // startAfter — start() w trakcie wczytywania: gra rusza na nowej scenie
   const alive = () => { if (disposed) throw new Error('this game was disposed — create a new one with createGame()'); };
   async function load(data) {
     alive();
     const s = normalize(typeof data === 'string' ? JSON.parse(data) : data);   // rzuca błąd, gdy to nie scena
     const no = ++loadNo;
-    play.stop();
-    if (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady()) await loadSpace();
+    play.stop(); startAfter = false;
+    if (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady()) { opening = no; try { await loadSpace(); } finally { if (opening === no) opening = 0; } }
     alive();
     if (no !== loadNo) throw Object.assign(new Error('superseded by a newer load()'), { superseded: true });
     store.scene = s; store.selectedId = null;
     world.syncObjects(); world.syncEnv(); frame();
+    if (startAfter) { startAfter = false; play.start(); }
     return s;
   }
+  // w trakcie wczytywania świat ma jeszcze poprzednią scenę — start czeka na nową
+  const waiting = () => opening > 0 && opening === loadNo;   // czeka najnowsze wczytanie, nie porzucone
+  const start = () => { alive(); if (waiting()) startAfter = true; else play.start(); };
   world.afterAsync = () => frame();
   world.start((dt, time) => { play.frame(dt, time); orbit.update(); if (onFrame) onFrame(dt, time); });   // onFrame — strona gry po klatce gry, przed obrazem (np. własna kamera)
 
   return {
     load, frame,
-    start: () => { alive(); play.start(); }, stop: () => play.stop(), toggle: () => { alive(); play.toggle(); },
+    start, stop: () => { startAfter = false; play.stop(); }, toggle: () => { alive(); if (waiting()) startAfter = !startAfter; else play.toggle(); },
     dispose() {
       if (disposed) return; disposed = true; loadNo++;
       play.dispose(); orbit.dispose(); world.dispose(); events.clear();

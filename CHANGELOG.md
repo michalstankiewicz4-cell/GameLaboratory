@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.4 — 2026-12-26 (błędy z audytu GPT: wszystkie oznaczone „wysoki”)
+
+Sprawdzone 14 zgłoszeń „wysoki” z `AUDYT_POLIGONU.md`: wszystkie prawdziwe (P-01 naprawione już w 0.204.1). Przy okazji naprawione cztery
+powiązane: P-35, P-101, P-107, P-284. Każde powtórzone na starym kodzie i sprawdzone po zmianie.
+
+- **Reguły gry** (P-49, P-101): literówka w wyzwalaczu albo warunku nie zmienia reguły w bezwarunkową. Taka reguła jest wyłączona,
+  a lekarz sceny pokazuje błąd `rule-unreadable`; polecenia API `rule` i `rules` od razu zwracają błąd.
+- **Zapis gry** (P-30, P-46, P-76, P-107): zniszczenia wracają do właściwego budynku także po zmianie kolejności obiektów; budynek
+  o innej liczbie części zostaje cały i jest o tym ostrzeżenie; uszkodzony wpis nie przepina chwytaka na inny przedmiot.
+- **Gra** (P-58): start w trakcie wczytywania czeka na nową scenę, zamiast ruszać na poprzedniej.
+- **Złomowisko** (P-63): odłamek budynku w prasie to przeszkoda (tłok staje i cofa się), nie zatrzymuje już gry.
+- **Studio filmowe 0.8.2, kamera filmowa 0.6.3** (P-04, P-05, P-34): przerwać nagranie można do końca, także w czasie dźwięku; zmiany
+  w edytorze i rozmiar okna nie trafiają do nagrywanego filmu; film z dźwiękiem dłuższy niż 60 min jest odrzucany przed pierwszą klatką.
+- **Player filmów 0.5.1** (P-06, P-35, P-284): dźwięk i plik starszego wyboru nie zastępują nowszego.
+- **Biologia 0.13.8, genetyka 0.2.7** (P-02): starsze liczenie nie podmienia nowszego drzewa.
+- **Laboratorium chemiczne 0.5.5** (P-48): zapis stanowiska pod nazwą zachowuje stojaki, palnik i wybrany pokaz.
+- **Narzędzie poligonu** (P-19): `--copy` kopiuje obrazy i dźwięki bajt w bajt. Żaden plik w repozytorium nie był uszkodzony.
+
 ## Program 0.204.3 — 2026-12-26 (sprawdzenie po skasowaniu laboratoriów z poligonu)
 
 - **Kamera filmowa 0.6.2, studio filmowe 0.8.1, laboratorium chemiczne 0.5.4**: w motywie dziennym napisy na ciemnych nakładkach (karta

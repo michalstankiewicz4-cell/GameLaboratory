@@ -17,11 +17,13 @@ import { createComposite } from '../../render/film/composite.js';
 import { layout, at, duration, drawTitles, routeOf, shotAt, subtitles } from '../../render/film/edit.js';
 import { sample } from '../../render/film/anim.js';
 import { recordMovie } from '../../render/film/record.js';
-import { renderSoundtrack } from '../../render/film/sound.js';
+import { renderSoundtrack, checkSoundLength } from '../../render/film/sound.js';
 
 const NEAR = 0.05, FAR = 4000;
 export function createFilmEngine(view, { project, inset = () => 0 }) {
-  const P = () => project();
+  // w czasie nagrania silnik czyta kopię projektu z chwili startu (taken) — zmiany w edytorze czekają na koniec (later)
+  let taken = null, later = null;
+  const P = () => taken || project();
   const stage = createLabStage(view, { far: FAR, near: 0.1, groundY: -0.03 });   // płaski grunt sceny bazowej (trawa MatKit) tuż pod drogą
   const { scene, camera, renderer } = stage;
   renderer.shadowMap.autoUpdate = false;   // mapa cienia raz na wywołanie ShootKit (pierwsza podklatka)
@@ -38,6 +40,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
 
   // świat z projektu: niebo, trąba, lakier, kierowca na trasie, obsada i kwestie
   function load() {
+    if (taken) { later = 'load'; return; }
     const p = P(); L = layout(p); total = duration(p); lastTw = -1;
     useSet(p.world.set);
     if (set.kind === 'studio') { set.script({ studio: p.world.studio, lines: p.lines, title: p.title, layout: L }); return; }
@@ -46,7 +49,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     set.script({ actors: p.world.actors, enter: p.world.enter, lines: p.lines });
     set.tornadoPath({ x: p.world.tornadoX, z: p.world.tornadoZ, xKeys: p.world.tornadoXKeys, zKeys: p.world.tornadoZKeys });
   }
-  const relayout = () => { L = layout(P()); total = duration(P()); if (set && set.shots) set.shots(L); };
+  const relayout = () => { if (taken) { later = later || 'relayout'; return; } L = layout(P()); total = duration(P()); if (set && set.shots) set.shots(L); };
   // chwila filmu, w której akcja (czas świata w) jest w kadrze po raz pierwszy (albo null)
   const filmOf = (w) => { const x = L.find((y) => w >= y.world && w < y.world + y.shot.dur); return x ? x.start + (w - x.world) : null; };
   // napisy z kwestii (sub): od chwili filmu, w której kwestia zaczyna się w kadrze, przez czas wypowiedzi
@@ -128,6 +131,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
   }
   // ścieżka dźwiękowa całego filmu bez rysowania (player: dźwięk liczony z góry, kilka sekund)
   function soundtrackFor() {
+    checkSoundLength(total);   // za długi film: od razu, a nie po policzeniu kamery każdej klatki
     const p = P(), n = Math.max(1, Math.round(total * p.fps)), poses = [], fades = [], worlds = [];
     set.reset(L[0].world);
     for (let i = 0; i < n; i++) { const f = poseAt(i / p.fps); poses.push({ position: f.pose.position.clone(), quaternion: f.pose.quaternion.clone() }); fades.push(f.r.fade); worlds.push(f.r.a.world); }
@@ -135,9 +139,12 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
   }
   // cały film do MP4: renderer w wymiarach pliku, klatka po klatce, potem dźwięk; potem widok wraca
   async function record({ width, height, samples = 16, bitrate = 16e6, audio = true, signal = null, onProgress = null, onAudio = null }) {
+    if (taken) throw new Error('Nagrywanie już trwa.');
+    if (audio) checkSoundLength(total);   // przed pierwszą klatką, a nie po policzeniu całego obrazu
+    taken = JSON.parse(JSON.stringify(project()));
     const p = P(), fps = p.fps, n = Math.max(1, Math.round(total * fps)), pr = renderer.getPixelRatio();
     const rec = { poses: [], fades: [], worlds: [] };
-    renderer.setPixelRatio(1); renderer.setSize(width, height, false); stage.look.resize(width, height);
+    stage.hold(true); renderer.setPixelRatio(1); renderer.setSize(width, height, false); stage.look.resize(width, height);
     try {
       await ready(); set.reset(L[0].world);
       return await recordMovie({ width, height, fps, frames: n, bitrate, signal, onProgress,
@@ -149,11 +156,14 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
         },
         audio: audio ? () => { if (onAudio) onAudio(); return soundtrack(rec); } : null,
       });
-    } finally { renderer.setPixelRatio(pr); stage.resize(); }
+    } finally {
+      renderer.setPixelRatio(pr); stage.hold(false);
+      taken = null; const w = later; later = null; if (w === 'load') load(); else if (w) relayout();
+    }
   }
   return {
     stage, get set() { return set; }, ready, scene, camera, renderer, shootA, shootB, comp,
-    load, relayout, get L() { return L; }, get total() { return total; }, filmOf, lineTitles, renderAt, poseAt, soundtrack, soundtrackFor, record, frameRect,
+    load, relayout, get recording() { return !!taken; }, get L() { return L; }, get total() { return total; }, filmOf, lineTitles, renderAt, poseAt, soundtrack, soundtrackFor, record, frameRect,
     stepTornado: (dt) => set.stepTornado(dt, camera),
   };
 }

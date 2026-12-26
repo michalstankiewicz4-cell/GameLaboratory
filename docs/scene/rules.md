@@ -75,6 +75,10 @@ Nazwy pól po angielsku, jak reszta formatu sceny (`env`, `objects`, `prefab`); 
 
 ### Wyzwalacze — `when`
 
+Bez pola `when` reguła rusza na starcie. Gdy `when` albo `if` jest podane, ale nie da się go odczytać (literówka w nazwie, `every: 0`),
+reguła jest wyłączona i dostaje pole `bad` (np. `["when", "if 2"]`). Po poprawieniu trzeba ją włączyć (`off: false`). Skutek `enable`
+innej reguły jej nie włączy.
+
 | Wyzwalacz | Przykład | Skąd silnik to wie |
 |---|---|---|
 | start gry | `{ "start": true }` | pętla gry (▶ Graj) |

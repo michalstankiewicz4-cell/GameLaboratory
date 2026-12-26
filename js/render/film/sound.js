@@ -15,8 +15,11 @@ import { babble } from '../../audio/voice/voicekit.js';
 const ROLLOFF = 1.2;   // jak js/audio/mixer.js
 export const distanceGain = (d, ref) => (d <= ref ? 1 : ref / (ref + ROLLOFF * (d - ref)));
 
+export const SOUND_MAX = 3600;   // najdłuższa ścieżka dźwiękowa (s)
+export function checkSoundLength(s) { if (!(s > 0 && s <= SOUND_MAX)) throw new Error(`Film z dźwiękiem może mieć najwyżej ${SOUND_MAX / 60} min (ten ma ${(s / 60).toFixed(1)} min) — skróć go albo wyłącz dźwięk.`); }
+
 export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 / 50, listener, sources = [], gain = null, voices = [], shots = [] }) {
-  if (!(duration > 0 && duration <= 3600)) throw new Error('renderSoundtrack: długość 0…3600 s');
+  checkSoundLength(duration);
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * sampleRate), sampleRate);
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
   const master = ctx.createGain(); master.gain.value = 0.8; master.connect(comp); comp.connect(ctx.destination);

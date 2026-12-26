@@ -129,6 +129,8 @@ export class Crusher {
       let best = null;
       for (const e of worst.list) {
         const k = [0, 1, 2].reduce((m, i) => (Math.abs(e.ax[i].dot(this.a)) > Math.abs(e.ax[m].dot(this.a)) ? i : m), 0);
+        // bryła spoza złomowiska (odłamek budynku, część) nie ma danych zgniatania — jest przeszkodą: tłok staje i cofa się
+        if (!Object.hasOwn(this.kit.mods, e.it.kind)) continue;
         const info = this.kit.info(e.it.kind), key = 'xyz'[k], min = info.minScale[key], s = e.it.scale[k];
         if (s <= min + 1e-3) continue;
         const harden = 1 + 3 * (1 - s) / Math.max(0.05, 1 - min);

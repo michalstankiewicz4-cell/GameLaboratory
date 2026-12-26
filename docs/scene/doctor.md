@@ -43,6 +43,7 @@ w edytorze, w API dla AI i w grach. Zrobiony w 0.60.0 (dawny punkt 7 planu rozbi
 | `rule-var` | błąd / ostrz. | liczba gry spoza `rules.vars` (w regule albo w `hud`) | — |
 | `rule-ref` | błąd | reguła włącza albo wyłącza regułę, której nie ma | — |
 | `rule-scene` | błąd | skutek „następna scena” wskazuje scenę, której nie ma wśród gotowych | — |
+| `rule-unreadable` | błąd | wyzwalacz albo warunek nie do odczytania (literówka, zła wartość) — reguła wyłączona, dopóki nie zostanie poprawiona i włączona | — |
 | `rule-empty` / `rule-never` | ostrz. | reguła bez skutków; reguła wyłączona na start, której nic nie włącza | — |
 | `rule-object-ambiguous` | ostrz. | kilka obiektów o nazwie, którą wskazuje reguła — reguła bierze pierwszy | — |
 | `rule-time-range` | ostrz. | warunek czasu `[od, do]` z początkiem po końcu — nigdy nie zachodzi | — |

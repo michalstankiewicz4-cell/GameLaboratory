@@ -88,7 +88,7 @@ export const ASSET_KINDS = {
   voice: { label: 'Voice', labelPl: 'Głos', lab: 'labs/sound-speech.html', keys: ['label', 'mode', 'lang', 'voice', 'rate', 'pitch', 'hz', 'size', 'speed', 'melody', 'breath', 'fx'] },
   mechpart: { label: 'Vehicle part', labelPl: 'Część pojazdu', lab: 'labs/mechanics.html', keys: ['part', 'params'] },   // część z laboratorium mechaniki (js/models/mech/vehicle-parts.js): { part, params }
   machine: { label: 'Workshop machine', labelPl: 'Maszyna z Warsztatu', lab: 'labs/mechanics.html', keys: ['parts', 'links', 'rpm', 'brake'] },   // zapis Warsztatu (js/labs/mechanics/workshop/parts.js)
-  chemistry: { label: 'Chemistry bench', labelPl: 'Stanowisko chemiczne', lab: 'labs/chemistry.html', keys: ['v', 'st', 'th', 'stir'] },   // zapis laboratorium chemicznego (js/scene/chemistry.js)
+  chemistry: { label: 'Chemistry bench', labelPl: 'Stanowisko chemiczne', lab: 'labs/chemistry.html', keys: ['v', 'st', 'th', 'stir', 'racks', 'burner', 'demo'] },   // zapis laboratorium chemicznego (js/scene/chemistry.js)
   masonry: { label: 'Masonry', labelPl: 'Mur', lab: 'labs/building-materials.html', keys: ['els'] },   // lista elementów BuildKit (js/models/building/builder.js)
   graphics: { label: 'Graphics options set', labelPl: 'Zestaw opcji grafiki', lab: 'labs/graphics.html', keys: ['options', 'costs'] },   // które opcje gra pokazuje graczowi (js/core/graphics-options.js)
   blocks: { label: 'Block body', labelPl: 'Bryła z bloków', lab: 'labs/blocks.html', keys: ['shape', 'radius', 'voxel', 'seed', 'text', 'layers', 'mats', 'matRefs'] },

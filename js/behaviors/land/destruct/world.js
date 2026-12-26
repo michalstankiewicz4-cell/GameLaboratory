@@ -23,7 +23,7 @@
 //   opts.chips (domyślnie tak): drobny gruz tylko na karcie (chips.js) przy pękaniu części i rozbiciu spadającej —
 //     do oglądania, poza fizyką.
 //   bodies (Set), buildings, items (świat brył), removeBody(b), stats(), clear(), dispose() (clear i gruz ze sceny), onBreak(fn), onFragment(fn), onReveal(fn)
-//   save() → stan budynków i brył (zapis gry, js/scene/save.js), load(stan) → true / false (inne budynki)
+//   save() → stan budynków i brył (zapis gry, js/scene/save.js), load(stan, { sameScene, skip(tekst) }) → true / false (inne budynki; skip — pominięty budynek)
 // Body — bryła świata brył (items.js) z polami świata zniszczeń: { p, q, v, w, m (= mass), r, A, size, age, state 'active' |
 //   'sleep' | 'held' | 'static' (= held, sleep2, fixed bryły), kind 'frag' | 'part' | 'item' | 'tree', mat, shrink (skala
 //   wyglądu — zjadanie przez trąbę) }
@@ -125,9 +125,9 @@ export function createWorld(scene, opts = {}) {
   /* ---------------- budynki ---------------- */
   // hidden: części niewidoczne, dopóki budynek nie dostanie pierwszego uszkodzenia (gra pokazuje do tego czasu model
   // z laboratorium miasta; onReveal mówi, kiedy go schować)
-  function addHouse(house, { x = 0, y = null, z = 0, rot = 0, hidden = false } = {}) {   // y: podstawa budynku; null — grunt pod x, z
+  function addHouse(house, { x = 0, y = null, z = 0, rot = 0, hidden = false, id = null } = {}) {   // y: podstawa budynku; null — grunt pod x, z; id — obiekt sceny (zapis gry)
     const bM = new THREE.Matrix4().compose(new THREE.Vector3(x, Number.isFinite(y) ? y : ground(x, z), z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), _s);
-    const bld = { house, x, z, rot, M: bM, parts: [], tint: house.tint ? new THREE.Color(house.tint) : null, vol0: 0, volGone: 0, hidden };
+    const bld = { id, house, x, z, rot, M: bM, parts: [], tint: house.tint ? new THREE.Color(house.tint) : null, vol0: 0, volGone: 0, hidden };
     for (const sp of house.parts) {
       const M = new THREE.Matrix4().compose(new THREE.Vector3(...sp.pos), new THREE.Quaternion(...sp.quat), _s).premultiply(bM);
       const a = Math.abs(area(sp.poly)), D = MATS[sp.mat];
@@ -334,7 +334,7 @@ export function createWorld(scene, opts = {}) {
     const bi = new Map(buildings.map((b, i) => [b, i])), pi = new Map();
     for (const bl of buildings) bl.parts.forEach((p, i) => pi.set(p, i));
     const ref = (part) => (part && bi.has(part.bld) ? [bi.get(part.bld), pi.get(part)] : null);
-    const b = buildings.map((bl) => ({ h: !!bl.hidden && !revealing.has(bl), g: r4(bl.volGone), p: bl.parts.map((p) => (p.state === 'intact' && !p.char && p.hp >= p.hpMax ? 0
+    const b = buildings.map((bl) => ({ ...(bl.id != null ? { o: String(bl.id) } : {}), h: !!bl.hidden && !revealing.has(bl), g: r4(bl.volGone), p: bl.parts.map((p) => (p.state === 'intact' && !p.char && p.hp >= p.hpMax ? 0
       : { s: p.state, hp: r4(p.hp), ...(p.char ? { ch: r4(p.char) } : {}), ...(p.state === 'broken' ? { c: p.cells.map((c) => ({ poly: poly4(c.poly), c: c.c.map(r4), a: r4(c.a), hp: r4(c.hp), on: c.on })) } : {}) })) }));
     const f = [];
     for (const bd of bodies) {
@@ -351,19 +351,34 @@ export function createWorld(scene, opts = {}) {
   const vec = (a, n) => Array.isArray(a) && a.length === n && a.every(fin);
   const poly = (pl) => Array.isArray(pl) && pl.length >= 3 && pl.length <= 256 && pl.every((q) => vec(q, 2));
   function validSave(d) {
-    if (!d || !Array.isArray(d.b) || d.b.length !== buildings.length || (d.f != null && !Array.isArray(d.f))) return false;
+    if (!d || !Array.isArray(d.b) || (d.f != null && !Array.isArray(d.f))) return false;
     const partOk = (sp) => !sp || (typeof sp === 'object' && (sp.hp == null || fin(sp.hp)) && (sp.ch == null || fin(sp.ch))
       && (sp.s !== 'broken' || sp.c == null || (Array.isArray(sp.c) && sp.c.every((c) => c && poly(c.poly) && vec(c.c, 2) && fin(c.a) && fin(c.hp)))));
     if (!d.b.every((sb) => !sb || (typeof sb === 'object' && (!Array.isArray(sb.p) || sb.p.every(partOk))))) return false;
     return (d.f || []).every((sb) => sb && Array.isArray(sb.r) && sb.r.length === 2 && sb.r.every(Number.isInteger)
       && vec(sb.p, 3) && vec(sb.q, 4) && vec(sb.v, 3) && vec(sb.w, 3) && (sb.k !== 'frag' || poly(sb.poly)) && (sb.age == null || fin(sb.age)));
   }
-  function load(d) {
+  // budynek z zapisu → budynek świata: po id obiektu sceny (kolejność obiektów mogła się zmienić). Zapis bez id (starszy)
+  // pasuje tylko do tej samej sceny i tej samej liczby budynków. Inna liczba części — to już inny budynek
+  function matchSave(d, sameScene, skip) {
+    const byId = d.b.every((sb) => !sb || typeof sb.o === 'string') && buildings.every((b) => b.id != null), out = [];
+    if (!byId && (!sameScene || d.b.length !== buildings.length)) return null;
+    d.b.forEach((sb, i) => {
+      if (!sb || !Array.isArray(sb.p)) return;
+      const bl = byId ? buildings.find((b) => String(b.id) === sb.o) : buildings[i];
+      if (!bl) skip(`building ${sb.o}: not in the scene any more`);
+      else if (sb.p.length !== bl.parts.length) skip(`building ${sb.o ?? i + 1}: ${bl.parts.length} parts now, ${sb.p.length} in the save — left undamaged`);
+      else out[i] = bl;
+    });
+    return out;
+  }
+  function load(d, { sameScene = true, skip = () => {} } = {}) {
     if (!validSave(d)) return false;
+    const of = matchSave(d, sameScene, skip); if (!of) return false;
     C.simT = +d.t || 0;
     const falling = [];
     d.b.forEach((sb, i) => {
-      const bl = buildings[i]; if (!sb || !Array.isArray(sb.p) || sb.p.length !== bl.parts.length) return;
+      const bl = of[i]; if (!bl) return;
       sb.p.forEach((sp, j) => {
         if (!sp) return;
         const part = bl.parts[j];
@@ -377,7 +392,7 @@ export function createWorld(scene, opts = {}) {
     });
     for (const part of falling) { if (!part.handle) part.handle = addPartMesh(part, part.poly, tintOf(part)).h; S.drop(part); }
     for (const sb of d.f || []) {
-      const bl = buildings[sb.r[0]], part = bl && bl.parts[sb.r[1]]; if (!part) continue;
+      const bl = of[sb.r[0]], part = bl && bl.parts[sb.r[1]]; if (!part) continue;
       let bd = null;
       if (sb.k === 'frag' && Array.isArray(sb.poly)) bd = spawnFragment(part, sb.poly, new THREE.Vector3());
       else if (sb.k === 'part') bd = [...bodies].find((x) => x.part === part && x.kind === 'part') || null;
@@ -385,7 +400,7 @@ export function createWorld(scene, opts = {}) {
       bd.p.fromArray(sb.p); bd.q.fromArray(sb.q); bd.v.fromArray(sb.v); bd.w.fromArray(sb.w);
       bd.state = sb.s ? 'sleep' : 'active'; bd.age = sb.age || 0; bd.moved = true; if (sb.ch) bd.char = sb.ch;
     }
-    d.b.forEach((sb, i) => { const bl = buildings[i]; if (!sb) return; bl.volGone = +sb.g || 0; if (!sb.h) reveal(bl); });
+    d.b.forEach((sb, i) => { const bl = of[i]; if (!bl) return; bl.volGone = +sb.g || 0; if (!sb.h) reveal(bl); });
     sync();
     return true;
   }

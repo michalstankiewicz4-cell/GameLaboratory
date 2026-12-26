@@ -71,6 +71,7 @@ const simOpts = () => ({ years: S.years, seed: S.seed, apical: [S.apical0, S.api
 // liczenie na tej stronie (BiologyApi, testy — od razu, bez czekania)
 function regrow() {
   if (worker) { worker.terminate(); worker = null; if (cancelJob) cancelJob(); }   // liczenie w wątku jest już nieaktualne
+  jobId++;   // liczenie skończone, ale jeszcze niepokazane, też jest nieaktualne
   const t0 = performance.now();
   applyTree(growTree(spNow(), simOpts()), performance.now() - t0);
 }
@@ -79,20 +80,21 @@ let worker = null, cancelJob = null, jobId = 0;
 function growAsync(onProgress) {
   if (worker) { worker.terminate(); worker = null; if (cancelJob) cancelJob(); }
   return new Promise((resolve, reject) => {
-    const species = S.species, dna = GEN ? { ...S.dna } : null, spJob = spNow(), id = ++jobId, t0 = performance.now();
+    const species = S.species, dna = GEN ? { ...S.dna } : null, spJob = spNow(), id = ++jobId, t0 = performance.now(), opts = { ...simOpts() };
+    opts.cuts = [...opts.cuts];   // parametry z chwili zlecenia
     let w;
     try { w = new Worker(new URL('../../models/plants/growkit/grow-worker.js', import.meta.url), { type: 'module' }); }
-    catch { const t = growTree(spJob, simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); return; }
+    catch { const t = growTree(spJob, opts); resolve({ id, tree: t, ms: performance.now() - t0 }); return; }
     worker = w; cancelJob = () => { cancelJob = null; reject(Object.assign(new Error('cancelled'), { cancelled: true })); };
     const end = () => { w.terminate(); if (worker === w) { worker = null; cancelJob = null; } };
     w.onmessage = (e) => {
       const d = e.data; if (d.id !== id) return;
       if (d.progress) { if (onProgress) onProgress(...d.progress); return; }
       end();
-      if (d.error) reject(new Error(d.error)); else { d.tree.sp = spJob; resolve({ tree: d.tree, ms: performance.now() - t0 }); }
+      if (d.error) reject(new Error(d.error)); else { d.tree.sp = spJob; resolve({ id, tree: d.tree, ms: performance.now() - t0 }); }
     };
-    w.onerror = (ev) => { ev.preventDefault(); end(); try { const t = growTree(spJob, simOpts()); resolve({ tree: t, ms: performance.now() - t0 }); } catch (err) { reject(err); } };
-    w.postMessage({ id, species, dna, opts: simOpts() });
+    w.onerror = (ev) => { ev.preventDefault(); end(); try { const t = growTree(spJob, opts); resolve({ id, tree: t, ms: performance.now() - t0 }); } catch (err) { reject(err); } };
+    w.postMessage({ id, species, dna, opts });
   });
 }
 let started = false;
@@ -119,7 +121,9 @@ const regrowUi = (title = T('Drzewo rośnie', 'The tree is growing'), after = nu
   const go = async (step) => {
     try {
       const r = await growAsync((y, Y, n) => step(T(`Rok ${y} z ${Y} · ${int(n)} metamerów`, `Year ${y} of ${Y} · ${int(n)} metamers`), 0.05 + 0.85 * y / Y));
-      await step(T('Budowa modelu', 'Building the model'), 0.92); applyTree(r.tree, r.ms); if (after) after();
+      await step(T('Budowa modelu', 'Building the model'), 0.92);
+      if (r.id !== jobId) return;   // w tym czasie policzono nowsze drzewo
+      applyTree(r.tree, r.ms); if (after) after();
     } catch (err) { if (!err.cancelled) throw err; }
   };
   return window.LabLoad && window.LabLoad.run ? window.LabLoad.run(title, go) : go(() => Promise.resolve());

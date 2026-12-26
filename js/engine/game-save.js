@@ -33,6 +33,7 @@ function itemsLoad(d, items, runs, kit, root, warn) {
   for (const id of d.gone || []) { const it = byObj.get(id); if (it && !it.removed) items.remove(it); }
   const map = [];
   (d.list || []).forEach((s, i) => {
+    if (!s) { warn.push(`item no. ${i + 1}: damaged entry in the save — skipped`); return; }
     let it = s.o ? byObj.get(s.o) : null;
     if (s.o && !it) { warn.push(`item ${s.o}: not in the scene any more`); return; }
     if (!it) {
@@ -79,15 +80,15 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
 /* ---------------- odtwarzanie ---------------- */
 // zapis już sprawdzony (normalizeSave); gra świeżo uruchomiona. → [ostrzeżenia] (scena zmieniona od zapisu, pominięte części)
 export function applySave(S, g) {
-  const warn = [];
-  if (S.scene.hash && S.scene.hash !== sceneHash(g.scene)) warn.push('the scene changed since the save — what no longer matches is skipped');
+  const warn = [], sameScene = !S.scene.hash || S.scene.hash === sceneHash(g.scene);
+  if (!sameScene) warn.push('the scene changed since the save — what no longer matches is skipped');
   let ctx = { item: () => null };
   if (S.worlds.items) {
     if (g.items) { const map = itemsLoad(S.worlds.items, g.items, g.runs, g.kit, g.root, warn); ctx = { item: (i) => map[i] || null }; }
     else warn.push('the junkyard items: no items world in this scene');
   }
   if (S.worlds.destruct) {
-    if (!g.destruct || !g.destruct.world.load(S.worlds.destruct)) warn.push('the destruction: the buildings differ from the save, or the save is damaged');
+    if (!g.destruct || !g.destruct.world.load(S.worlds.destruct, { sameScene, skip: (t) => warn.push(t) })) warn.push('the destruction: the buildings differ from the save, or the save is damaged');
   }
   for (const [id, o] of Object.entries(S.objects)) {
     const r = g.runs.find((x) => x.obj.id === id);

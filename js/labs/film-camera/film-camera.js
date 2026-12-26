@@ -224,7 +224,7 @@ async function record() {
   const was = { t, playing, pr: renderer.getPixelRatio() };
   $('recGo').disabled = true; $('recStop').disabled = false; $('recLink').hidden = true; prog.hidden = false;
   const msg = (x) => { $('recMsg').textContent = x; prog.lastChild.textContent = x; };
-  renderer.setPixelRatio(1); renderer.setSize(w, h, false); stage.look.resize(w, h);
+  stage.hold(true); renderer.setPixelRatio(1); renderer.setSize(w, h, false); stage.look.resize(w, h);
   const started = performance.now();
   try {
     set.reset(t0);
@@ -256,7 +256,7 @@ async function record() {
     if (e.name !== 'AbortError' && window.LabLog) window.LabLog.add('error', T('Nagrywanie MP4: ', 'MP4 recording: ') + (e.message || e));
     return { error: e.message || String(e) };
   } finally {
-    renderer.setPixelRatio(was.pr); stage.resize();
+    renderer.setPixelRatio(was.pr); stage.hold(false);
     t = was.t; playing = was.playing; set.reset(t); dirty = true; rec = null; prog.hidden = true;
     $('recGo').disabled = false; $('recStop').disabled = true;
   }

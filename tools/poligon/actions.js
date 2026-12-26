@@ -1,7 +1,7 @@
 // Czynności zmieniające pliki GameLaboratory: kopia, łączenie, zapis bazy w copies.json. Poligonu nie zmieniają.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cat, head } from './git.js';
+import { catBuf, head } from './git.js';
 import { compareFile, merge, KINDS } from './compare.js';
 import { saveManifest } from './paths.js';
 
@@ -16,7 +16,7 @@ export function copy(ctx, p) {
   if (row.kind !== 'new' && row.kind !== 'poligon') throw new Error(`${p}: ${KINDS[row.kind]} — kopia nadpisałaby zmiany GameLaboratory${row.kind === 'both' ? '; użyj --merge' : ''}`);
   const dst = join(ctx.lab.repo, row.gl);
   mkdirSync(dirname(dst), { recursive: true });
-  writeFileSync(dst, cat(ctx.tn.repo, ctx.tn.tree.get(p)));
+  writeFileSync(dst, catBuf(ctx.tn.repo, ctx.tn.tree.get(p)));
   mark(ctx, row);
   return row;
 }

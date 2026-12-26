@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.1 — 2026-12-26
+
+### Naprawione
+- Reguła z nieczytelnym wyzwalaczem albo warunkiem jest wyłączona i oznaczona (`bad`), a lekarz sceny pokazuje błąd. Wcześniej
+  działała bezwarunkowo. Szczegóły: główny `CHANGELOG.md`, program 0.204.4.
+
 ## 0.89.0 — 2026-12-25
 
 ### Dodane

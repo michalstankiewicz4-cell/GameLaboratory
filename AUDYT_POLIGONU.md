@@ -2,6 +2,13 @@
 
 Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu według planu migracji. [Plan Poligonu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/docs/guides/poligon.md).
 
+## Stan napraw
+
+Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem). Bez znaku: jeszcze
+niesprawdzone.
+
+- 2026-12-26: 18 z 398 naprawionych, w tym wszystkie 14 oznaczonych „wysoki”; nieprawdziwych 0; do sprawdzenia 380.
+
 ## Punkt wznowienia audytu
 
 - Ustalenia P-01–P-398 są zapisane niżej. Kolejny numer to **P-399**. Starsze zgłoszenia przeniesione z pliku współpracy zachowują swoje numery.
@@ -13,6 +20,8 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ### P-01 · Biologia · Wybór gałęzi zwraca metamer nr 0 **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.1 (2026-12-26): gałąź pod kliknięciem ma swój numer.
+
 - **Kod**  [`js/models/plants/growkit/mesh.js:594`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/models/plants/growkit/mesh.js#L594), [`js/labs/biology/biology.js:291`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/biology/biology.js#L291).
 - **Przyczyna**  przypisanie `VN[v] = i` znalazło się na końcu komentarza. Tablica `Int32Array` zawiera więc zera. Wierzchołki zaślepek kopiują te same zera z kory.
 - Skutek: kliknięcie w korę gałęzi może wskazać pierwszy metamer zamiast klikniętej gałęzi, również podczas wyboru miejsca cięcia.
@@ -20,6 +29,8 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 - **Propozycja**  przywrócić przypisanie jako osobną instrukcję. Sprawdzić identyfikatory dwóch gałęzi oraz zaślepek na drzewie o znanym ziarnie.
 
 ### P-02 · Biologia · Starsze zadanie może nadpisać nowsze drzewo **[wysoki]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): zlecenia mają numer, starsze drzewo nie jest pokazywane. Próba w Chromium: przed 171 metamerów starego drzewa, po 184 nowego.
 
 - **Kod**  [`js/labs/biology/biology.js:70`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/biology/biology.js#L70), [`js/labs/biology/biology.js:115`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/biology/biology.js#L115), [`ui/shell/loader.js:65`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/ui/shell/loader.js#L65).
 - **Przyczyna**  po odpowiedzi workera jego uchwyt jest czyszczony, a interfejs oddaje sterowanie na czas wyświetlenia komunikatu „Budowa modelu”. W tym oknie synchroniczne `BiologyApi.grow()` zdąży podmienić drzewo, po czym starsze zadanie bez sprawdzenia aktualności podmienia je z powrotem. Dotyczy też powiązanej funkcji `after`.
@@ -35,6 +46,8 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ### P-04 · Film · Anulowanie po ostatniej klatce nadal kończy eksport **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): przerwanie sprawdzane też przy dźwięku i przed złożeniem pliku, oba enkodery zamykane, przycisk „Przerwij” gaśnie, gdy plik jest gotowy.
+
 - **Kod**  [`js/render/film/record.js:50`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/render/film/record.js#L50), [`js/labs/film-camera/film-camera.js:217`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-camera/film-camera.js#L217), [`js/labs/film-studio/film-studio.js:414`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/film-studio.js#L414), [`js/labs/film-studio/film-studio.js:450`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/film-studio.js#L450).
 - **Przyczyna**  sygnał przerwania jest czytany tylko przy wejściu w kolejną iterację obrazu. Przy aktywnym przycisku „Przerwij” końcowe opróżnianie enkodera, przygotowanie i kodowanie dźwięku oraz zapis mogą przebiec do końca.
 - **Weryfikacja**  test `recordMovie` ze stubami WebCodecs wywołał przerwanie podczas przygotowania dźwięku i nadal dostał `Blob` typu `video/mp4`. Studio traktuje ten wynik jako sukces, próbuje go zapisać do galerii i uruchamia pobranie.
@@ -42,12 +55,16 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ### P-05 · Studio filmu · Eksport czyta projekt i renderer modyfikowane przez edytor **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): nagranie czyta kopię projektu i trzyma rozmiar płótna; wczytanie projektu, storyboard i lekarz czekają na koniec. Próba: przed klatki 1280×536, 480×200 i 330×510, po tylko 1280×536.
+
 - **Kod**  [`js/labs/film-studio/engine.js:77`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/engine.js#L77), [`js/labs/film-studio/engine.js:101`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/engine.js#L101), [`js/labs/film-studio/engine.js:115`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/engine.js#L115), [`js/labs/film-studio/film-studio.js:481`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/film-studio.js#L481), [`js/labs/film-studio/film-studio.js:530`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/film-studio.js#L530), [`js/labs/film-studio/tools.js:107`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/tools.js#L107).
 - **Przyczyna**  eksport ustala FPS i liczbę klatek na wejściu, ale każda klatka i dźwięk korzystają z bieżącego projektu. Zmiany osi czasu i `FilmStudioApi.load()` pozostają dostępne. Storyboard korzysta z tego samego renderera i zmienia jego rozmiar, oddając sterowanie w trakcie pracy.
 - **Weryfikacja z podstawionym wywołaniem enkodera**  po zmianie projektu między dwiema klatkami ta sama sesja zaczęła rysować projekt B przy FPS projektu A. Kod storyboardu i globalnego nasłuchu rozmiaru również pozwala zmienić wymiary wspólnego płótna. [`js/labs/shared/lab-stage.js:28`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/shared/lab-stage.js#L28).
 - **Propozycja**  osobny renderer i migawka projektu albo jedna blokada współdzielonego silnika, respektowana przez UI i API. W teście podczas eksportu spróbować wczytać drugi projekt, uruchomić storyboard i zmienić rozmiar widoku.
 
 ### P-06 · Player filmów · Starsza ścieżka audio zastępuje ścieżkę nowego filmu **[wysoki]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): wybór filmu ma numer. Próba: przed film B dostawał dźwięk A, po tylko swój.
 
 - **Kod**  [`js/tools/player/player.js:28`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/tools/player/player.js#L28), [`js/tools/player/player.js:36`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/tools/player/player.js#L36), [`js/tools/player/player.js:65`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/tools/player/player.js#L65), [`js/tools/player/player.js:245`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/tools/player/player.js#L245).
 - **Przyczyna**  `playProject` zapisuje wynik `soundtrackFor()` i uruchamia odtwarzanie po każdym zakończeniu. W międzyczasie można wybrać inny projekt albo MP4.
@@ -137,6 +154,8 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ### P-19 · Narzędzie Poligonu · Kopiowanie pliku binarnego zmienia bajty **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): kopia z surowych bajtów. Próba na `assets/og-image.jpg`: przed 120 810 → 219 976 B, po bez zmian. Pliki w repozytorium nie były uszkodzone.
+
 - `cat()` zawsze dekoduje treść Git jako UTF-8. `--copy` używa tej samej funkcji do wszystkich plików i zapisuje po dekodowaniu tekst. Dowolny obraz lub dźwięk zawierający bajty niedozwolone w UTF-8 może się uszkodzić, mimo komunikatu o poprawnej kopii i zapisania nowej bazy.
 - Próba wykonująca rzeczywiste funkcje dekodowania i zapisu na atrapionym odczycie bloba zamieniła bajty `89` i `FF` na `EF BF BD` w pliku docelowym.
 - Przy kopiowaniu użyć surowego bufora z Git. Tekst dekodować dopiero przy różnicach tekstowych. Zweryfikować kopię grafiki przez porównanie bajtów. [`tools/poligon/git.js:40`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/git.js#L40), [`tools/poligon/actions.js:14`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/actions.js#L14), [`tools/poligon.mjs:43`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon.mjs#L43).
@@ -203,6 +222,8 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ### P-30 · DestructKit · Odczyt zapisu o innej liczbie części może częściowo zmienić scenę i zwrócić sukces **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): budynek o innej liczbie części jest pomijany w całości, z ostrzeżeniem.
+
 Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 - Walidacja sprawdza liczbę budynków, ale nie porównuje liczby rekordów części z rzeczywistymi budynkami. Pętla odtwarzania pomija cały niedopasowany zestaw części. Następna pętla mimo to zmienia stan zniszczenia i odsłania budynek. Można otrzymać sukces, procent zniszczeń ze starego zapisu i niezmienione części nowego modelu.
@@ -229,11 +250,15 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-34 · Film · Długi projekt jest dopuszczony do eksportu, a błąd dźwięku pojawia się po wyrenderowaniu obrazu **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): długość sprawdzana przed pierwszą klatką (limit 60 min z dźwiękiem).
+
 - Montaż dopuszcza do 200 ujęć i do 600 s na ujęcie. Przy włączonym dźwięku eksport najpierw renderuje i koduje wszystkie klatki. Dopiero potem `renderSoundtrack()` odrzuca czas ponad godzinę. Przy poprawnie wczytanym długim projekcie użytkownik może stracić czas renderowania i nie dostać pliku.
 - Próba z podstawionym wywołaniem enkodera przyjęła zadanie na 100 800 klatek. Walidacja odrzuciła długość dopiero po przejściu do funkcji dźwięku.
 - Zweryfikować granice dźwięku i budżet eksportu przed pierwszą klatką. Pokazać wspólny limit na etapie konfiguracji eksportu. Zbierać przebieg kamery i dźwięku tylko wtedy, gdy rzeczywiście będzie użyty. [`js/render/film/edit.js:64`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/render/film/edit.js#L64), [`js/render/film/edit.js:91`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/render/film/edit.js#L91), [`js/labs/film-studio/engine.js:115`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/film-studio/engine.js#L115), [`js/render/film/record.js:50`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/render/film/record.js#L50), [`js/render/film/sound.js:17`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/render/film/sound.js#L17).
 
 ### P-35 · Player filmów · Przygotowanie dźwięku dla długiego projektu alokuje tabelę kamer, zanim sprawdzi limit **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): ta sama kontrola przed zebraniem kamery każdej klatki.
 
 - `soundtrackFor()` synchronicznie oblicza pozycję i obrót kamery dla każdej klatki, po czym dopiero wywołuje funkcję ograniczającą dźwięk do 3600 s. Dla projektu mieszczącego się w formacie montażu przygotowanie może długo blokować odtwarzacz, nawet jeśli dźwięk zostanie potem odrzucony. Ścieżka Playera przechwytuje błąd i może odtwarzać obraz bez dźwięku, więc może zastosować taki tryb wcześniej.
 - Próba siedmiu dziesięciominutowych ujęć przy 24 kl./s zarejestrowała 100 800 wywołań obliczania kamery przed odrzuceniem dźwięku.
@@ -301,6 +326,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-46 · Zapis gry · Wynik wskutek kolejności rekordów może przypisać chwytakowi inny przedmiot **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): zły wpis zostawia puste miejsce, numery się nie przesuwają.
+
 - `itemsSave()` buduje indeksy referencji względem oryginalnej listy. `normalizeSave()` usuwa niepoprawne rekordy fizyki przez `filter()`, które przesuwa pozycje następnych wpisów. Wczytanie buduje mapę indeksów już z przesuniętej listy. Gdy zepsuty wpis występuje przed poprawnym, zapisane odwołanie chwytaka lub innego zachowania może wskazać trzeci przedmiot albo zostać pominięte, mimo że właściwy przedmiot został odtworzony.
 - Próba rzeczywistej normalizacji usunęła niepoprawne A z `[A,B,C]`. Odwołanie `1`, które wskazywało B, pozostało bez zmian i wskazało C.
 - Zachować oryginalne indeksy przez puste miejsca albo jawne pole. Alternatywnie używać trwałych identyfikatorów w nowej wersji formatu, a dla starszych danych przeliczać indeksy przy normalizacji. [`js/engine/game-save.js:18`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game-save.js#L18), [`js/engine/game-save.js:31`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game-save.js#L31), [`js/engine/game-save.js:84`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game-save.js#L84), [`js/scene/save.js:72`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/save.js#L72).
@@ -313,11 +340,15 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-48 · Chemia · Zapis nazwany porzuca stojaki, stan palnika i wybrany pokaz **[wysoki]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): zapis nazwany zachowuje `racks`, `burner` i `demo`.
+
 - Migawka zawiera `racks`, `burner` i `demo`. Zwykła sesja zapisuje całą migawkę. Przy zapisie nazwanym rejestr typu `chemistry` zachowuje jedynie `v`, `st`, `th` i `stir`. Wczytanie zasobu nie odbuduje stojaków i powiązań naczyń z gniazdami, przyjmie wyłączony palnik oraz nie przywróci zapisanego wyboru pokazu.
 - Próba rzeczywistego `saveAsset()` i `getAsset()` zapisała i zwróciła tylko cztery pola `v`, `st`, `th`, `stir`.
 - Zsynchronizować wykaz zachowywanych pól z formatem migawki. Przetestować pełny obieg przez zapis sesji, zapis nazwany i prefabrykat sceny. Próba może używać pustych naczyń. [`js/labs/chemistry/bench-save.js:27`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chemistry/bench-save.js#L27), [`js/labs/chemistry/bench-save.js:115`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chemistry/bench-save.js#L115), [`js/scene/assets.js:89`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/assets.js#L89), [`js/scene/assets.js:126`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/assets.js#L126).
 
 ### P-49 · Reguły sceny · Wadliwy wyzwalacz może zmienić się w regułę wykonywaną przy starcie **[wysoki]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): reguła wyłączona i oznaczona `bad`, lekarz: `rule-unreadable`, API zwraca błąd.
 
 - Normalizacja używa `{ start: true }` zarówno przy braku wyzwalacza, jak i dla jawnie podanego, którego nie można odczytać. Literówka w nazwie pola lub niepoprawne `every: 0` może więc zamienić planowane zachowanie okresowe w jednorazowe działanie przy otwarciu sceny. Doktor widzi już znormalizowane `start` i nie ma informacji o pierwotnej pomyłce.
 - Rzeczywista normalizacja zamieniła `every: 0` na `start: true`, a wykonawca wykonał skutek przy starcie.
@@ -372,6 +403,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 - Przy obecnym UID oprzeć klucz na UID i odczytać stare warianty prefiksu w próbie migracji. Zachować ścieżkę opartą na nazwie dla scen bez UID. [`js/scene/save.js:38`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/save.js#L38), [`js/scene/save.js:88`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/save.js#L88), [`js/engine/play.js:101`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/play.js#L101).
 
 ### P-58 · Silnik gry · Start w trakcie przygotowywania sceny uruchamia poprzedni zestaw zachowań **[wysoki]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): `start()` w trakcie wczytywania czeka na nową scenę.
 
 - `game.load()` zatrzymuje grę przed oczekiwaniem na moduły kosmosu. W czasie oczekiwania publiczne `game.start()` nadal uruchamia grę na poprzedniej scenie. Po rozwiązaniu importu `load()` zmienia dane i modele, bez ponownego stopu lub przebudowy zachowań. `createPlay` może nadal trzymać zachowania poprzednich obiektów razem z referencjami do odłączonych modeli.
 - Izolowana próba wykonała rzeczywisty kod `load()` ze wstrzymanym importem. Po uruchomieniu gry w międzyczasie podmiana zakończyła się z modelem świata B i zachowaniami A.
@@ -459,6 +492,8 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 - **Propozycja**  Oddzielić usunięcie fizycznej bryły od logicznego zakończenia istnienia części. Pochłonięcie, usunięcie przez maszynę i rozbicie powinny aktualizować część oraz objętość zniszczeń dokładnie raz. Sprawdzić zapis przed i po pochłonięciu.
 
 ### P-63 · Złomowisko · Odłamek w komorze prasy może zatrzymać pętlę gry **[wysoki]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): bryła spoza złomowiska jest przeszkodą: tłok staje i cofa się.
 
 - **Kod**  [Gruz dodawany do wspólnego świata w `world.js:66`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L66-L69), [dobór zawartości komory i parametrów prasowania w `crusher.js`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/machines/crusher.js#L74-L86), [odczyt parametrów bez sprawdzenia rodzaju](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/machines/crusher.js#L123-L138), [mapa modeli przedmiotów w `junk-items.js:16`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/junk-items.js#L16-L22).
 - **Przyczyna i skutek**  Prasa pobiera bryły bez względu na ich pochodzenie. Gdy szczelina jest mniejsza niż zawartość wybranej kolumny, szuka parametrów zgniatania także dla `frag` lub `part`. Tych rodzajów nie ma w mapie modeli złomowiska. Odczyt `mods[kind].info` rzuca wyjątek w kroku fizyki.
@@ -564,6 +599,8 @@ W spisie zachowań pozycja DestructKit nadal odsyła do usuniętego `land/destru
 - **Propozycja**  Zapisywać identyfikator obiektu sceny. Odczytywać stary format indeksowy tylko przy potwierdzonym dopasowaniu sceny albo zachować widoczność i zgłosić niezgodność. Sprawdzić przestawienie i usunięcie drzewa.
 
 ### P-76 · Zniszczenia · Po zmianie kolejności sceny uszkodzenia trafiają do innego budynku **[wysoki]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): budynki w zapisie po id obiektu; starszy zapis bez id tylko do niezmienionej sceny.
 
 - **Kod**  [Zapis budynków i odłamków według indeksu w `world.js:286–299`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L286-L299), [odczyt według tego samego indeksu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L306-L343), [gra kontynuuje odczyt przy zmienionym skrócie sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/engine/game-save.js#L80-L91).
 - **Przyczyna i skutek**  Budynki i części są dopasowywane pozycyjnie. Dwa identyczne budynki, które po edycji zamieniły się miejscami na liście, nadal spełniają warunki liczby budynków i części. Odczyt przenosi uszkodzenia na niewłaściwy obiekt i zgłasza sukces. P-30 dotyczy niezgodnej liczby części, a ten przypadek przechodzi również jej kontrolę.
@@ -796,6 +833,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-101 · Literówka w warunku może uruchomić regułę przy starcie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): razem z P-49.
+
 - **Kod**  [Rozpoznanie i odfiltrowanie warunków](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L39-L43), [normalizacja `if`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L82-L89), [sprawdzenie reguły przed wykonaniem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L162-L175).
 - **Przyczyna i skutek**  Normalizacja usuwa nierozpoznane warunki z `if`. Jeżeli odpadną wszystkie, reguła działa bezwarunkowo. Usunięty wpis znika również z danych, które sprawdza Doktor sceny. Dotyczy też listy, w której jeden błędny warunek był konieczny obok poprawnych.
 - **Potwierdzenie w Node.js**  Przy `keys = 0` warunek `{var: 'keys', op: '>=', value: 1}` blokował przyznanie nagrody. Po zamianie klucza `var` na `vra` ta sama reguła przyznawała nagrodę natychmiast. `checkRules()` w obu przypadkach zwracał pustą listę.
@@ -837,6 +876,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Planować kolejne chwile rysowania w oparciu o docelowy interwał i przenosić niedopasowanie na następną klatkę. Przy dłuższych przerwach ograniczyć nadrabianie zaległości. Sprawdzić kombinacje, w których odświeżanie nie jest wielokrotnością limitu.
 
 ### P-107 · Uszkodzony wpis zapisu może przepiąć chwytak na inny przedmiot
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): razem z P-46.
 
 - **Kod**  [Filtrowanie listy podczas normalizacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/save.js#L70-L82), [odtworzenie i rozwiązywanie indeksów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/game-save.js#L31-L48), [zapis i odczyt stanu chwytaka](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/grapple.js#L309-L320).
 - **Przyczyna i skutek**  Zapisane stany chwytaka i innych zachowań odwołują się do indeksów listy przedmiotów. `normalizeSave()` usuwa błędne wpisy przez `filter()` i przesuwa kolejne pozycje, podczas gdy zapisane odwołania zachowują poprzednie indeksy. Może to przypisać chwytakowi inną bryłę bez ostrzeżenia.
@@ -2101,6 +2142,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Rozstrzygać przed renderowaniem, czy wymagane audio jest obsługiwane. Przekazywać wyraźne ostrzeżenie o eksporcie bez dźwięku albo zgłaszać błąd, gdy ścieżka jest wymagana.
 
 ### P-284 · Wolny odczyt starszego JSON-u może zastąpić nowszy film w Playerze
+
+> ✅ **Prawdziwe, naprawione** w 0.204.4 (2026-12-26): razem z P-06; zostaje plik wybrany później.
 
 - **Kod**  [asynchroniczne otwieranie plików i przeciąganie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/tools/player/player.js#L203-L215).
 - **Przyczyna i skutek**  Player nie sprawdza aktualności odczytu po `await f.text()`. Nowszy film może zostać otwarty i wyświetlony w trakcie odczytu wcześniejszego pliku, a wcześniejszy projekt zastępuje go zaraz po zakończeniu odczytu.

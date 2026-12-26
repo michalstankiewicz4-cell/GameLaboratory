@@ -113,6 +113,12 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   // liczby tylko jako liczby JSON (bez zamiany null, "", true, "12" na liczbę — zły typ to błąd, nie inna zmiana sceny)
   const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
   const vec3 = (v, what) => (Array.isArray(v) && v.length === 3 && v.every(isNum) ? v.slice() : fail(`${what} must be [x, y, z] numbers`, 'bad-type', what));
+  // reguły podane w poleceniu: nieczytelne „when” albo „if” to błąd polecenia, a nie po cichu wyłączona reguła
+  // (reguła już wcześniej tak oznaczona i wyłączona przechodzi — można poprawić inną)
+  const readable = (list, given) => {
+    const src = (Array.isArray(given) ? given : []).filter((r) => r && typeof r === 'object');
+    list.forEach((r, k) => { if (r.bad && !(src[k] && src[k].off && src[k].bad)) fail(`rule "${r.name}": ${r.bad.join(', ')} — not a known trigger or condition, or a wrong value (when: ${TRIGGERS.join(', ')}; if: ${CONDITIONS.join(', ')})`, 'invalid', r.bad[0].split(' ')[0]); });
+  };
   const num = (v, what) => (isNum(v) ? v : fail(`${what} must be a number`, 'bad-type', what));
   function target(c) {
     const S = store.scene;
@@ -355,6 +361,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const next = c.set !== undefined ? c.set : { ...cur, ...Object.fromEntries(keys.map((k) => [k, c[k]])) };
       const r = next == null ? null : normalizeRules(next);
       if (next != null && c.set !== undefined && !r && (next.list || []).length) fail('no valid rule in set.list (see {"cmd":"help"} — rules)', 'invalid', 'set');
+      if (r && (c.set !== undefined || c.list !== undefined)) readable(r.list, next.list);
       store.setRules(r); return { rules: r };
     },
     rule: (c) => {
@@ -364,9 +371,10 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       if (ops.length > 1) fail(`one of: add, remove, set (given: ${ops.join(', ')}) — use a list of commands`, 'conflict', ops[1]);
       if (c.add) { if (!c.add.then) fail('add: { name, when, then: [ … ] }', 'missing', 'add'); list.push(c.add); }
       else if (c.remove != null) list.splice(byName(c.remove), 1);
-      else if (c.set != null) { const i = byName(c.set); const patch = {}; for (const k of ['when', 'if', 'then', 'once', 'off', 'newName']) if (c[k] !== undefined) patch[k === 'newName' ? 'name' : k] = c[k]; list[i] = { ...list[i], ...patch }; }
+      else if (c.set != null) { const i = byName(c.set); const patch = {}; for (const k of ['when', 'if', 'then', 'once', 'off', 'newName']) if (c[k] !== undefined) patch[k === 'newName' ? 'name' : k] = c[k]; const was = (list[i].bad || []).filter((x) => patch[x.split(' ')[0]] === undefined); list[i] = { ...list[i], ...patch, bad: was }; if (!was.length) delete list[i].bad; }
       else fail('one of: add, remove, set', 'missing');
-      const r = normalizeRules({ ...cur, list }); store.setRules(r);
+      const r = normalizeRules({ ...cur, list }); if (r && c.remove == null) readable(r.list, list);
+      store.setRules(r);
       return { rules: r ? r.list.map((x) => x.name) : [], ...(c.add && r ? { rule: r.list[r.list.length - 1] } : {}) };
     },
     signals: (c) => {

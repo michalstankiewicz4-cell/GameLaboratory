@@ -44,7 +44,7 @@ na scenie**, nie scena — dane sceny się nie zmieniają.
 | `weather` | czas zmiennej pogody (cykl i cyklon są deterministyczne — wczytanie przewija je naprzód) i wymuszenia `force()` (chwila, pogoda, czas przejścia — wczytanie przewija do każdego i wymusza je znowu) | `js/scene/weather.js` (`save`, `restore`) |
 | `objects` | stan zachowania każdego obiektu | zachowania — `save()` / `load(stan)` |
 | `worlds.items` | przedmioty złomowiska: ze sceny (po id obiektu) i powstałe w grze (sztabki, zgniecione puszki — rodzaj, wariant, masa): położenie, obrót, prędkości, zgniecenie, ciepło, sen, trzymanie w chwytaku; przedmioty zabrane | `js/engine/game-save.js` |
-| `worlds.destruct` | budynki z części: stan każdej części (stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków (do 3000) | `js/behaviors/land/destruct/world.js` (`save()` / `load()`) |
+| `worlds.destruct` | budynki z części: stan każdej części (stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków (do 3000); budynek po id obiektu sceny (`o`), zapis bez id — tylko do niezmienionej sceny; budynek o innej liczbie części jest pomijany z ostrzeżeniem | `js/behaviors/land/destruct/world.js` (`save()` / `load()`) |
 | `ui` | drzewka ulepszeń UI gry i punkty, z których się je kupuje | `js/gameui/` (`ui.tree(nazwa).toJSON()` / `load()`) |
 
 ### Stan zachowań
@@ -77,7 +77,8 @@ Urządzenia ControlKit (`js/models/mech/controls.js`, lustro, monitor) mają `ap
 - Zablokowana pamięć przeglądarki (ciasteczka i dane stron wyłączone): gra działa bez zapisów — lista slotów pusta,
   zapis zwraca błąd.
 - Wczytanie: świat przedmiotów z zapisu jest sprawdzany (`normalizeSave`: wpisy z liczbami położenia, obrotu
-  i prędkości; zły wpis odpada); błąd w trakcie odtwarzania zatrzymuje grę i zwraca `{ ok: false, error }` — gra nie
+  i prędkości; zły wpis jest pomijany z ostrzeżeniem, a jego miejsce na liście zostaje, bo zachowania wskazują
+  przedmioty numerem); błąd w trakcie odtwarzania zatrzymuje grę i zwraca `{ ok: false, error }` — gra nie
   zostaje wczytana w połowie.
 - Sloty: `auto` (zapis automatyczny), `quick` (szybki zapis, F5) i `1`…`n` (gracz; n z ustawień sceny).
 - Plik: zapis z API (`{"cmd":"save","data":true}`, `game.save(slot, napis, true)`) to obiekt `gamelab-save` — można go
