@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.1 — 2026-12-26 (wskazywanie gałęzi, głowa ptaka w zakręcie)
+
+- **Laboratorium biologiczne 0.13.7 i genetyczne 0.2.6**: „✂ Wskaż gałąź” wskazuje klikniętą gałąź. Od 2026-12-18 numer gałęzi nie
+  zapisywał się w siatce kory, więc zaznaczała się inna.
+- **Gołąb**: w zakręcie w locie głowa zostaje prawie pozioma (6° przy przechyle 29°); miała odwrócony znak i pochylała się o 53°. Odcinek
+  „Gołąb w studiu” bez zmian, bo gołąb leci w nim na wprost.
+
 ## Program 0.204.0 — 2026-12-25 („Gołąb w studiu”)
 
 - **„Gołąb w studiu”** — pierwszy odcinek Claude'a (68 s): w przykładach studia filmowego i w playerze 0.5.0.

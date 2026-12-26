@@ -615,7 +615,7 @@ export function createTreeView(tree) {
           P[v * 3] = cx + nx * r; P[v * 3 + 1] = cy + ny * r; P[v * 3 + 2] = cz + nz * r;
           Nn[v * 3] = nx; Nn[v * 3 + 1] = ny; Nn[v * 3 + 2] = nz;
           U[v * 2] = s / sides * Uc; U[v * 2 + 1] = along / 0.5;
-          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; M[v] = !sp.noPrune && n.regrow && t >= n.regrow ? 1 : 0;   // gatunki bez przycinania: odrosty od nasady bez znaku VN[v] = i;
+          A[v * 3] = old; A[v * 3 + 1] = dead; A[v * 3 + 2] = fresh; M[v] = !sp.noPrune && n.regrow && t >= n.regrow ? 1 : 0; VN[v] = i;   // gatunki bez przycinania: odrosty od nasady bez znaku
           if (j > 0 && s < sides) { const b0 = v - sides - 1; I[ix++] = b0; I[ix++] = b0 + 1; I[ix++] = v + 1; I[ix++] = b0; I[ix++] = v + 1; I[ix++] = v; }
           v++;
         }
