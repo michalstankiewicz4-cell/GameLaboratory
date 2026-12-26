@@ -1,15 +1,16 @@
 // DestructKit — uderzenia, wiatr i zderzenia brył z częściami (część świata zniszczeń, world.js).
 //   createImpacts(C, S) → { hit(point, J, { radius }), windDamage(x, z, R, speedAt, dt), collide(body) }
-//   C: wspólny stan świata (world.js): query, reveal, tintOf, batches, simT; S: pękanie i statyka (statics.js)
+//   C: wspólny stan świata (world.js): query, reveal, colorOf, batches, simT, frame; S: pękanie i statyka (statics.js)
 //   hit        uderzenie: punkt [Vector3], impuls [Vector3, N·s]; cała część traci wytrzymałość (z odległością), pęka
 //              przy zerze; pęknięta — kawałki w zasięgu odpadają. Zwraca liczbę pęknięć.
 //   windDamage wiatr niszczy części w promieniu R ponad progiem materiału (szyby pierwsze, ściany ostatnie)
-//   collide    szybka, ciężka bryła (przedmiot, gruz, spadająca część) uderza w część: niszczy albo odbija się
+//   collide    szybka, ciężka bryła (przedmiot, gruz, spadająca część) uderza w część: niszczy albo odbija się;
+//              liczy się cała droga bryły w tej klatce (dt), więc szybka nie przeskoczy cienkiej ściany
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { MATS } from '../../../models/houses/materials.js';
 import { inside, distTo, bounds } from '../../../models/houses/geom2d.js';
 
-const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color();
+const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3();
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const xr = (p) => { const b = bounds(p.poly); return [b[0], b[2]]; };
 const yr = (p) => { const b = bounds(p.poly); return [b[1], b[3]]; };
@@ -47,14 +48,8 @@ export function createImpacts(C, S) {
     }
     return broke;
   }
-  // uszkodzona, jeszcze cała część ciemnieje (rysy) — lekka podpowiedź, że zaraz pęknie
-  function tintDamage(part) {
-    if (!part.handle) return;
-    const k = clamp(part.hp / part.hpMax, 0, 1), base = C.tintOf(part);
-    _c.setRGB(1, 1, 1); if (base) _c.copy(base);
-    _c.multiplyScalar(0.72 + 0.28 * k);
-    C.batches.color(part.handle, _c);
-  }
+  // uszkodzona, jeszcze cała część ciemnieje (barwa — colorOf w world.js)
+  function tintDamage(part) { if (part.handle) C.batches.color(part.handle, C.colorOf(part)); }
 
   const windSet = new Set();
   function windDamage(x, z, R, speedAt, dt) {
@@ -83,32 +78,63 @@ export function createImpacts(C, S) {
     }
   }
 
-  const colSet = new Set();
-  function collide(b) {
-    const sp = b.v.length();
-    if (sp < 7 || b.m < 0.3 || (b.cool || 0) > C.simT) return;
-    colSet.clear(); C.query(b.p.x, b.p.z, b.r, colSet);
-    for (const part of colSet) {
-      if (b.kind !== 'item' && C.simT - b.born < 0.35) return;   // świeży kawałek leży jeszcze na murze, z którego wypadł
-      if (b.p.y < part.aabb[1] - b.r || b.p.y > part.aabb[4] + b.r) continue;
-      _p.copy(b.p).applyMatrix4(part.Minv);
-      if (Math.abs(_p.z) > part.t / 2 + b.r * 0.55) continue;
-      if (!inside(part.poly, _p.x, _p.y, b.r * 0.35)) continue;
-      if (part.state === 'broken' && !part.cells.some((c) => c.on && inside(c.poly, _p.x, _p.y, b.r * 0.35))) continue;
-      // gruz to luźne kawałki (kruszy się przy uderzeniu) — uderza słabiej niż lity przedmiot
-      const J = b.v.clone().multiplyScalar(b.m * (b.thrown ? 0.9 : b.kind === 'frag' ? 0.2 : b.kind === 'part' ? 0.5 : 0.9));
-      const before = part.state;
-      hit(b.p, J, { radius: clamp(b.r * 1.3, 0.45, 1.6) });
-      b.cool = C.simT + 0.12;
-      if (part.state !== before || part.state === 'gone') b.v.multiplyScalar(0.65);
-      else {
-        _n.set(0, 0, 1).transformDirection(part.M); if (_n.dot(b.v) > 0) _n.negate();
-        const vn = b.v.dot(_n); b.v.addScaledVector(_n, -1.35 * vn).multiplyScalar(0.55);
-        b.p.addScaledVector(_n, 0.05);
-      }
-      C.wake(b);
-      return;
+  // droga bryły w tej klatce: od położenia z poprzedniej klatki; bryła, która dopiero się pojawiła (nowa, wczytana,
+  // puszczona) — z prędkości; bez dt (wywołanie z zewnątrz) — samo położenie
+  const _a = new THREE.Vector3(), _la = new THREE.Vector3(), _lb = new THREE.Vector3(), _hit = new THREE.Vector3();
+  function pathStart(b, dt) {
+    if (b.seen === C.frame - 1 && b.from0) _a.copy(b.from0); else _a.copy(b.p).addScaledVector(b.v, -(dt || 0));
+    if (dt) { (b.from0 || (b.from0 = new THREE.Vector3())).copy(b.p); b.seen = C.frame; }
+  }
+  // pierwsze miejsce drogi (_la → _lb, układ części; ułamek 0…1), w którym bryła dotyka części: warstwa |z| ≤ zr i wielokąt
+  // (pęknięta część — kawałek, który jeszcze stoi) poszerzone o bryłę; −1 — nie dotyka
+  function contactAt(part, zr, pad) {
+    const dz = _lb.z - _la.z; let s0 = 0, s1 = 1;
+    if (Math.abs(dz) > 1e-9) { const u = (-zr - _la.z) / dz, w = (zr - _la.z) / dz; s0 = Math.max(0, Math.min(u, w)); s1 = Math.min(1, Math.max(u, w)); } else if (Math.abs(_la.z) > zr) return -1;
+    if (s0 > s1) return -1;
+    const len = Math.hypot(_lb.x - _la.x, _lb.y - _la.y) * (s1 - s0), n = clamp(Math.ceil(len / Math.max(0.05, pad)), 1, 32);
+    for (let i = 0; i <= n; i++) {
+      const s = s0 + (s1 - s0) * i / n, x = _la.x + (_lb.x - _la.x) * s, y = _la.y + (_lb.y - _la.y) * s;
+      if (inside(part.poly, x, y, pad) && (part.state !== 'broken' || part.cells.some((c) => c.on && inside(c.poly, x, y, pad)))) return s;
     }
+    return -1;
+  }
+
+  const colSet = new Set();
+  function collide(b, dt = 0) {
+    const sp = b.v.length();
+    if (sp < 7 || b.m < 0.3) return;
+    pathStart(b, dt);
+    if ((b.cool || 0) > C.simT) return;
+    if (b.kind !== 'item' && C.simT - b.born < 0.35) return;   // świeży kawałek leży jeszcze na murze, z którego wypadł
+    colSet.clear(); C.query((_a.x + b.p.x) / 2, (_a.z + b.p.z) / 2, b.r + Math.max(Math.abs(_a.x - b.p.x), Math.abs(_a.z - b.p.z)) / 2, colSet);
+    const y0 = Math.min(_a.y, b.p.y), y1 = Math.max(_a.y, b.p.y);
+    let part = null, at = 2, side = 0;
+    for (const q of colSet) {
+      if (y1 < q.aabb[1] - b.r || y0 > q.aabb[4] + b.r) continue;
+      _la.copy(_a).applyMatrix4(q.Minv); _lb.copy(b.p).applyMatrix4(q.Minv);
+      const zr = q.t / 2 + b.r * 0.55, pad = b.r * 0.35, s = contactAt(q, zr, pad);
+      if (s < 0 || s >= at) continue;
+      // strona ściany, po której jest środek bryły; ściana odpycha tylko to, co się do niej zbliża. Wejście bokiem
+      // (od góry, przez krawędź) — zawsze uderzenie
+      const sd = _la.z >= 0 ? 1 : -1, edge = s > 0 && Math.abs(_la.z) <= zr;
+      if (!edge && sd * _n.set(0, 0, 1).transformDirection(q.M).dot(b.v) >= 0) continue;
+      part = q; at = s; side = sd;
+    }
+    if (!part) return;
+    _hit.copy(_a).lerp(b.p, at);
+    // gruz to luźne kawałki (kruszy się przy uderzeniu) — uderza słabiej niż lity przedmiot
+    const J = b.v.clone().multiplyScalar(b.m * (b.thrown ? 0.9 : b.kind === 'frag' ? 0.2 : b.kind === 'part' ? 0.5 : 0.9));
+    const before = part.state;
+    hit(_hit, J, { radius: clamp(b.r * 1.3, 0.45, 1.6) });
+    b.cool = C.simT + 0.12;
+    if (part.state !== before || part.state === 'gone') b.v.multiplyScalar(0.65);
+    else {
+      _n.set(0, 0, side).transformDirection(part.M);
+      const vn = b.v.dot(_n); if (vn < 0) b.v.addScaledVector(_n, -1.35 * vn);
+      b.v.multiplyScalar(0.55);
+      b.p.copy(_hit).addScaledVector(_n, 0.05); if (b.from0) b.from0.copy(b.p);   // zostaje po swojej stronie
+    }
+    C.wake(b);
   }
   return { hit, windDamage, collide };
 }

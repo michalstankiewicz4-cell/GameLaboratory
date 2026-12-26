@@ -3,7 +3,7 @@
 // łączą się (wspólną krawędzią) z podporą; część bez podparcia (need — ułamek podpór, który musi zostać) spada w całości
 // i pęka o ziemię.
 //   createStatics(C) → { breakPart, settle, detachCell, gone, supported, drop, processQueue }
-//   C: wspólny stan świata (world.js): batches, chips, bodies, queue, listeners, simT, reveal, tintOf, geoOf,
+//   C: wspólny stan świata (world.js): batches, chips, bodies, queue, listeners, simT, reveal, tintOf, colorOf, geoOf,
 //      cellMatrix, addPartMesh, spawnFragment, removeBody, sizeOf, chipColor, chipSize
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { fracture } from './patterns.js';
@@ -96,7 +96,7 @@ export function createStatics(C) {
       const D = MATS[part.mat], m = Math.max(0.1, part.vol * D.density * (D.solidFactor || 1));
       const b = C.makeBody({ p: _p, q: _q, m, pts: g.userData.pts, r: g.userData.r, A: part.a * 0.5, restitution: 0.1 });
       part.handle = null; part.state = 'falling';
-      Object.assign(b, { kind: 'part', mat: part.mat, part, size: C.sizeOf(part.poly, part.t), vol: part.vol, handle: C.batches.add(g, part.mat, M, C.tintOf(part)), geo: g, born: C.simT });
+      Object.assign(b, { kind: 'part', mat: part.mat, part, size: C.sizeOf(part.poly, part.t), vol: part.vol, handle: C.batches.add(g, part.mat, M, C.colorOf(part)), geo: g, born: C.simT });
       b.onLand = (bb, speed) => { if (speed > 2.2 || bb.age > 6) shatterBody(bb, speed); };
       C.bodies.add(b);
       for (const d of part.dependents) C.queue.add(d);
@@ -108,7 +108,7 @@ export function createStatics(C) {
   // spadająca część rozbija się o ziemię: kawałki z prędkością bryły
   function shatterBody(b, speed) {
     const part = b.part; if (!part || b.dead) return;
-    b.dead = true; C.removeBody(b);
+    b.dead = true; part.state = 'gone'; C.removeBody(b);
     // układ części po upadku: macierz bryły minus przesunięcie do środka ciężkości
     const c = b.geo.userData.c;
     part.M.compose(b.p, b.q, _s).multiply(_m.makeTranslation(-c[0], -c[1], 0)); part.Minv.copy(part.M).invert();
@@ -117,7 +117,6 @@ export function createStatics(C) {
     for (const q of part.poly) { _p.set(q[0], q[1], 0).applyMatrix4(part.M); if (_p.y < ly) { ly = _p.y; low = q; } }
     const D = MATS[part.mat], power = clamp(speed / 9, 0.3, 1);
     const cells = fracture({ poly: part.poly, pattern: D.pattern, pat: D.pat || {}, seed: part.spec.seed + 7 }, low, power, 3);
-    part.state = 'gone';
     if (C.chips) C.chips.burst(b.p, b.v.clone().multiplyScalar(0.2), { n: clamp(Math.round(part.a * 10 * power), 8, 120), color: C.chipColor(part), size: C.chipSize(part.mat), spread: 2 * power, up: 2.5 * power, radius: Math.min(1.5, b.r * 0.6) });
     for (const cl of cells) C.spawnFragment(part, cl.poly, b.v.clone().multiplyScalar(0.25).add(_n.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).multiplyScalar(1.5 * power)), { spin: 0.8 });
   }

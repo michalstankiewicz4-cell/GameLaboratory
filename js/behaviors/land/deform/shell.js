@@ -20,8 +20,9 @@
 //   shell.stats() → { particles, constraints, crush }, shell.particles, shell.triangles, shell.radius
 //   opts.worker: true — obliczenia w osobnym wątku (shell-worker.js): krok wraca w następnej klatce, wiele powłok liczy
 //     się równolegle; shell.pending — krok jeszcze się liczy; shell.settled() → Promise (po wysłanych krokach;
-//     dispose() i błąd wątku też ją rozwiązują)
-import { buildShell, stepShell } from './shell-core.js';
+//     dispose() też ją rozwiązuje); po błędzie wątku zlecone kroki dolicza główny wątek od ostatniego stanu z wątku,
+//     a gdy i to się nie uda — obietnica jest odrzucona z błędem
+import { buildShell, stepShell, setState } from './shell-core.js';
 import { colliders } from './box.js';
 import { createEmbedder } from './embed.js';
 export { makeBox } from './box.js';
@@ -36,31 +37,40 @@ export function createShell(simGeometries, opts = {}) {
   const E = createEmbedder(S, S.O.weld);
 
   // --- krok: na miejscu albo w wątku (wynik w następnej klatce; kroki zebrane w czasie liczenia idą razem)
-  let worker = null, busy = false, queue = [], wakeNext = false, waiters = [], asked = 0, sentTo = 0, done = 0;
+  let worker = null, busy = false, queue = [], wakeNext = false, waiters = [], asked = 0, sentTo = 0, done = 0, sent = null, last = null;
   if (opts.worker && typeof Worker !== 'undefined') {
     try {
       worker = new Worker(new URL('./shell-worker.js', import.meta.url), { type: 'module' });
       worker.onmessage = (e) => {
         if (e.data.ready) return;
-        X.set(e.data.X); S.awake = e.data.awake || queue.length > 0; busy = false; done = sentTo; E.draw();
-        waiters = waiters.filter(([n, f]) => (n <= done ? (f(), false) : true));   // kroki zlecone do tej chwili gotowe
+        X.set(e.data.X); last = { state: e.data.state, awake: e.data.awake }; sent = null; S.awake = e.data.awake || queue.length > 0; busy = false; done = sentTo; E.draw();
+        waiters = waiters.filter(([n, ok]) => (n <= done ? (ok(), false) : true));   // kroki zlecone do tej chwili gotowe
         if (queue.length) send();
       };
-      // błąd wątku: dalej liczy główny wątek (od ostatnich położeń z wątku; prędkości od zera), czekający dostają koniec
-      worker.onerror = (e) => { console.error('DeformKit: worker failed — stepping on the main thread', e.message || e); stop(); S.PREV.set(X); S.V.fill(0); };
+      // błąd wątku: dalej liczy główny wątek — od ostatniego stanu z wątku, najpierw kroki już zlecone (te bez odpowiedzi
+      // i te w kolejce), dopiero potem czekający na settled() dostają koniec
+      worker.onerror = (e) => {
+        console.error('DeformKit: worker failed — stepping on the main thread', e.message || e);
+        if (!worker) return;
+        const todo = [...(sent ? [sent] : []), { steps: queue, wake: wakeNext }]; wakeNext = false;
+        if (last) { setState(S, last.state); S.awake = last.awake; }
+        let err = null;
+        try { for (const b of todo) { if (b.wake) { S.awake = true; S.still = 0; } for (const s of b.steps) stepShell(S, s.dt, s.C); } E.draw(); } catch (x) { err = x; }
+        stop(err);
+      };
       worker.postMessage({ init: { geoms, opts } });
     } catch { worker = null; }
   }
-  // koniec wątku (dispose, błąd): obietnice settled() się rozwiązują — nikt nie czeka bez końca
-  function stop() {
+  // koniec wątku (dispose, błąd): obietnice settled() się kończą — nikt nie czeka bez końca
+  function stop(err = null) {
     if (worker) worker.terminate();
-    worker = null; busy = false; queue = []; done = asked;
-    const w = waiters; waiters = []; w.forEach(([, f]) => f());
+    worker = null; busy = false; queue = []; sent = last = null; done = asked;
+    const w = waiters; waiters = []; w.forEach(([, ok, fail]) => (err ? fail(err) : ok()));
   }
   function send() {
     // każdy krok ze swoimi zderzaczami (położenie prasy i sąsiadów z chwili zlecenia) — bez przeskoku prasy o kilka kroków
     busy = true; sentTo = asked; const steps = queue; queue = [];
-    worker.postMessage({ step: { steps, wake: wakeNext } }); wakeNext = false;
+    sent = { steps, wake: wakeNext }; worker.postMessage({ step: sent }); wakeNext = false;
   }
   function step(dt, C = {}) {
     if (!S.awake || dt <= 0) return;
@@ -77,7 +87,7 @@ export function createShell(simGeometries, opts = {}) {
     get awake() { return S.awake; },
     get threaded() { return !!worker; },
     get pending() { return busy || queue.length > 0; },   // krok w wątku jeszcze się liczy
-    settled() { const n = asked; return !worker || done >= n ? Promise.resolve() : new Promise((r) => waiters.push([n, r])); },
+    settled() { const n = asked; return !worker || done >= n ? Promise.resolve() : new Promise((ok, fail) => waiters.push([n, ok, fail])); },
     bounds: yr,
     box() { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (let i = 0; i < N * 3; i += 3) for (let k = 0; k < 3; k++) { const v = X[i + k]; if (v < b[k]) b[k] = v; if (v > b[k + 3]) b[k + 3] = v; } return b; },
     stats() { const [lo, hi] = yr(); return { particles: N, constraints: S.sA.length + S.bA.length, crush: Math.max(0, 1 - (hi - lo) / h0) }; },

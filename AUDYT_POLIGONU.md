@@ -4,10 +4,10 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ## Stan napraw
 
-Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem). Bez znaku: jeszcze
+Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-26: 18 z 398 naprawionych, w tym wszystkie 14 oznaczonych „wysoki”; nieprawdziwych 0; do sprawdzenia 380.
+- 2026-12-26: 42 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki” i 24 o zniszczeniach; nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 355.
 
 ## Punkt wznowienia audytu
 
@@ -142,11 +142,15 @@ niesprawdzone.
 
 ### P-17 · DestructKit · Worker gubi część czasu, gdy obliczenia nie nadążają **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w grze Tornado.io 0.146.2 (2026-12-26): reszta czasu czeka na następny krok (zapas do 0,25 s). W GameLaboratory tego wątku już nie ma (usunięty w 0.191.0 razem z osobną fizyką gruzu).
+
 - Pozycje odłamków w workerze są przesuwane najwyżej o 1/15 s na żądanie. Gdy oczekiwanie trwa dłużej, `update()` odmierza pełny czas w `simT`, ale po wysłaniu jednego ograniczonego kroku zeruje cały zgromadzony czas. Zegar efektów i ruch odłamków rozjeżdżają się. Pomiar w trybie workerowym może więc zależeć od obciążenia komputera.
 - Próba z pięcioma klatkami oczekiwania na odpowiedź workera dała zegar świata 0,30 s, wysłany krok 0,067 s i zerowy akumulator po wysłaniu.
 - Zachować resztę akumulatora albo rozliczać zaplanowane podkroki ze wspólnym zegarem. Jeżeli świat ma świadomie zwalniać, zastosować tę samą zasadę do fizyki i efektów. [`js/behaviors/land/destruct/world.js:196`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/world.js#L196), [`js/behaviors/land/destruct/physics-link.js:32`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/physics-link.js#L32).
 
 ### P-18 · Miasto · Błąd budowy wyrzucanych przedmiotów zamyka tę funkcję do przeładowania strony **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): odrzucona obietnica nie zostaje w pamięci: niepełny zestaw jest usuwany, a następna próba buduje przedmioty od nowa; stan `missilesState()` odróżnia budowę, gotowość i błąd.
 
 - `loadMissiles()` przechowuje obietnicę ładowania. Jeśli tworzenie modelu lub tekstur zakończy się błędem, odrzucona obietnica pozostaje w cache. Tryb zniszczeń nie obsługuje odrzucenia i odtąd zgłasza, że przedmioty nadal się budują. Przełączenie trybu zachowuje istniejący świat, więc nie próbuje ponownie.
 - Test z błędem konstruktora zwrócił tę samą odrzuconą obietnicę przy ponowieniu. Konstruktor został wywołany tylko raz.
@@ -180,6 +184,8 @@ niesprawdzone.
 
 ### P-23 · Miasto · Krótkie wywołania symulacji przesuwają świat o cały krok **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): ostatni krok ma długość reszty czasu (0,01 s → 0,01 s, wcześniej 0,033 s).
+
 - `CityApi.destruct.simulate(sec)` przy dowolnym dodatnim czasie mniejszym od 1/30 s przesuwa świat o pełne 1/30 s. Przy reszcie po wielu krokach robi to samo. Złożenie dwóch krótkich wywołań daje inny czas niż jedno wywołanie z ich sumą.
 - Test `simulate(0.01)` przekazał do symulacji pojedyncze 0,033333 s.
 - Przekazać rzeczywistą długość ostatniego kroku lub zachować jego resztę między wywołaniami i zwracać jawnie przetworzony czas. Sprawdzić przypadki 0, 0,01 s i 0,05 s. [`js/labs/city/destruct/destruct.js:126`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/city/destruct/destruct.js#L126), [`js/labs/city/destruct/destruct.js:147`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/city/destruct/destruct.js#L147).
@@ -198,6 +204,8 @@ niesprawdzone.
 
 ### P-26 · DestructKit · Zerowa siła wiatru jest zastępowana pełnym wiatrem **[niski]**
 
+> ✅ **Prawdziwe, naprawione** w grze Tornado.io 0.146.2 (2026-12-26): zero wyłącza wiatr. W GameLaboratory `windGain` już nie istnieje (usunięte w 0.191.0).
+
 - `world.env.windGain = 0` jest odczytywane przez `|| 1` we wspólnej fizyce i w wiadomości do workera. Skutkiem jest zwykłe przyspieszenie od wiatru zamiast jego wyłączenia. Wbudowany świat startuje z wartością 1. Problem ujawnia się przy zmianie udostępnionego parametru.
 - Próba rzeczywistego `stepBody` dla jednakowych warunków dała tę samą dodatnią prędkość przy `windGain` równym 0 i 1.
 - Zachować dopuszczalne zero w obu miejscach i uwzględnić je również przy obliczaniu obrotu. Sprawdzić tę samą bryłę przy wzmocnieniach 0 i 1 w obu ścieżkach. [`js/behaviors/land/destruct/physics.js:28`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/physics.js#L28), [`js/behaviors/land/destruct/physics-link.js:44`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/physics-link.js#L44), [`js/behaviors/land/destruct/world.js:327`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/world.js#L327).
@@ -209,6 +217,8 @@ niesprawdzone.
 - Czyścić oczekujące połączenie przy usunięciu części oraz przy podmianie zestawu. Przed zatwierdzeniem sprawdzić, czy oba końce należą do obecnego stołu. [`js/labs/mechanics/workshop/workshop.js:77`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L77), [`js/labs/mechanics/workshop/workshop.js:228`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L228), [`js/labs/mechanics/workshop/workshop.js:323`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L323), [`js/labs/mechanics/workshop/workshop.js:357`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L357).
 
 ### P-28 · DeformKit · Zakończenie oczekiwania po awarii oznacza również utracone kroki **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): wątek odsyła z położeniami cały stan powłoki, a po awarii główny wątek dolicza zlecone kroki od ostatniego stanu; `settled()` kończy się po nich albo odrzuca z błędem. Trwałe zgięcia też zostają (wcześniej wracały do kształtu początkowego).
 
 - Błąd workera przełącza symulację na główny wątek, lecz wspólne `stop()` usuwa oczekujące kroki i rozwiązuje wszystkie obietnice `settled()` tak jak przy powodzeniu. `run()` czeka na te obietnice, po czym liczy następne porcje. Może zwrócić stan z mniejszej liczby kroków bez informacji o przerwie w symulacji.
 - Test ręcznie wywołał błąd workera po dwóch zleceniach. `settled()` zakończyło się pomyślnie, a z trzech zleconych kroków zastosowany został tylko trzeci, wykonany po awarii.
@@ -231,6 +241,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 - Przed pierwszą zmianą wymagać zgodności liczby części i tożsamości budynku, z zachowaniem ścieżki dla zgodnych starszych zapisów. Zwrócić błąd albo jawne pominięcie przed zmianą zegara i modelu. [`js/behaviors/land/destruct/world.js:282`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/world.js#L282), [`js/behaviors/land/destruct/world.js:295`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/world.js#L295), [`js/behaviors/land/destruct/world.js:322`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/destruct/world.js#L322).
 
 ### P-31 · Miasto · Powrót z trybu zniszczeń pozostawia aktywne komendy, których świat nie jest wyświetlany **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): komendy wymagają otwartego trybu; po wyjściu odmawiają z opisem.
 
 - `leave()` czyści świat, ale zachowuje instancję. `live()` sprawdza tylko istnienie instancji, więc wywołania `build()`, `sweep()` i `simulate()` po przełączeniu na kreator nadal są przyjmowane. Budowa może umieścić obiekty w tej samej scenie i przestawić kamerę, a krok może znów sterować trąbą wspólną dla widoku.
 - W próbie `leave()` wyczyściło świat i wyłączyło tryb. Sprawdzenie `live()` nadal zwróciło ten sam świat.
@@ -472,6 +484,8 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-60 · Zniszczenia · Ściany używają promienia przedmiotu sprzed zgniecenia **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): promień i masa liczone przy każdym sprawdzeniu.
+
 - **Kod**  [Promień zastępczej bryły w `world.js:229`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L229-L234), [zmiana półwymiarów w `items.js:509`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L509-L512), [test i obszar uderzenia w `impacts.js:90`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/impacts.js#L90-L102).
 - **Przyczyna i skutek**  Świat zniszczeń raz zapisuje promień obiektu powyżej 7 m/s w `WeakMap`. Prasa może potem zmniejszyć półwymiary tego samego obiektu. Przy kolejnym rzucie kontakt ze ścianą i zasięg uszkodzeń nadal wynikają z dawnych wymiarów.
 - **Potwierdzenie w Node.js**  Po pierwszym zarejestrowaniu pocisku o półwymiarach 0,5 m zmniejszenie ich do 0,1 m nadal dawało odbicie przy środku 0,4 m od osi ściany. Świeży pocisk o półwymiarach 0,1 m i tej samej prędkości przeszedł bez zmiany kierunku.
@@ -479,12 +493,16 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-61 · Zniszczenia · Kontakt szybkiej bryły ze ścianą zależy od odstępu między klatkami **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): liczy się odcinek drogi z całej klatki i najwcześniejszy styk; ten sam ubytek wytrzymałości przy 15, 30, 60, 120 i 240 kl./s.
+
 - **Kod**  [Kolejność fizyki i zniszczeń w `play.js:407`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/engine/play.js#L407-L408), [stałe podkroki w `items.js:523`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L523-L526), [pętla kontaktów w `world.js:220`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L220-L234), [test punktu końcowego w `impacts.js:90`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/impacts.js#L90-L97).
 - **Przyczyna i skutek**  Świat brył liczy podkroki, ale wykrywanie uderzenia w stojącą część budynku odbywa się dopiero po wszystkich podkrokach i sprawdza aktualny środek. Szybki przedmiot może przejść przez cienką ścianę pomiędzy próbkami bez odbicia i bez uszkodzenia. Dotyczy też gruzu. Standalone ma tę samą kolejność wewnątrz `world.update()`.
 - **Potwierdzenie w Node.js**  Pocisk lecący z prędkością 36 m/s przez ścianę 0,1 m przy 30 kl./s przeleciał przez nią i pozostawił 1000 HP. Przy 120 kl./s odbił się i ściana zachowała około 969 HP. W obu wariantach podkrok fizyki miał długość 1/240 s.
 - **Propozycja**  Wykrywać przecięcie odcinka od poprzedniego położenia do następnego z częścią budynku powiększoną o bryłę pocisku. Użyć najwcześniejszego kontaktu do obliczenia uszkodzeń i odbicia. Porównać wynik przy kilku częstotliwościach klatek.
 
 ### P-62 · Zniszczenia · Pochłonięta część budynku wraca po wczytaniu gry **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): część zabrana w całości dostaje stan `gone`, a jej objętość wchodzi do zniszczenia dokładnie raz.
 
 - **Kod**  [Pochłonięcie w `tornado-player.js:67`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L67-L70), [usunięcie fizyki i siatki w `world.js:196`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L196-L203), [utworzenie bryły dla stanu `falling` podczas odczytu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L318-L336).
 - **Przyczyna i skutek**  Tornado zjada całą spadającą część. Usunięcie bryły nie zmienia logicznego stanu części z `falling` i nie zalicza jej objętości do zniszczeń. Zapis zachowuje stan `falling`, choć nie ma już ruchomego obiektu. Wczytanie tworzy go od nowa i zostawia przyrost rozmiaru tornada.
@@ -509,12 +527,16 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-65 · Zapis gry · Poprawny format odłamka może przejść walidację, a potem przerwać odczyt **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): wielokąty sprawdzane warunkami otoczki (do 32 wierzchołków, niezerowe pole) przed pierwszą zmianą świata, także kawałki pękniętych ścian; okruchy cieńsze niż dokładność zapisu nie są zapisywane.
+
 - **Kod**  [Kontrola zapisu i rozpoczęcie odtwarzania w `world.js:303`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L303-L339), [dwie warstwy narożników w `extrude.js:39`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/models/houses/extrude.js#L39-L44), [limit otoczki w `convex.js:13`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/convex.js#L13-L18).
 - **Przyczyna i skutek**  Walidator przyjmuje wielokąt odłamka mający do 256 wierzchołków. Ekstruzja tworzy po dwa narożniki na wierzchołek. Nowa otoczka przyjmuje najwyżej 64 punkty. Odczyt zapisu zawierającego większy odłamek może najpierw zmienić wytrzymałość i stan części, a następnie rzucić wyjątek. To konkretny przypadek w warstwie geometrii po zmianie z 0.191.0, uzupełniający #145.
 - **Potwierdzenie w Node.js**  Przed odtwarzaniem użyto części z wytrzymałością 6,24 HP. Zapis zawierający poprawne wektory i wielokąt o 33 wierzchołkach spowodował wyjątek `convexFromPoints: at most 64 points`. Wytrzymałość części była już zaktualizowana do 3,12 HP.
 - **Propozycja**  Sprawdzać zgodność wielokątów z konstruktorem geometrii przed pierwszą zmianą świata. Dla starszych zapisów zdecydować, czy przyjmować je po bezpiecznej redukcji otoczki, czy odrzucać z czytelnym powodem. Sprawdzić również układy o zerowym polu.
 
 ### P-66 · Tornado · Zgnieciony przedmiot nadal liczy się jako duży **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): wymiary przedmiotu odczytywane na bieżąco, także niesionego.
 
 - **Kod**  [Zapamiętywanie wymiarów i objętości w `tornado-player.js:35`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L30-L45), [rozpoznanie i użycie metadanych w kroku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L96-L106), [fizyczne skalowanie w `items.js:509`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L509-L512).
 - **Przyczyna i skutek**  Pierwsze rozpoznanie bryły odkłada jej rozmiar, promień i objętość w `WeakMap`. Zmiana skali tej samej bryły nie odświeża danych. Mały zgnieciony przedmiot może pozostać za duży do pochłonięcia. Po ewentualnym pochłonięciu przyrost objętości tornada także pochodziłby z dawnych wymiarów. P-60 dotyczy osobnego cache w zniszczeniach.
@@ -523,12 +545,16 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-67 · Zapis gry · Wyrwane drzewo ponownie stoi po wczytaniu **[udokumentowane ograniczenie]**
 
+> ⏸ **Prawdziwe, do decyzji właściciela** (2026-12-26): to opisane ograniczenie zapisu gry (`docs/scene/save.md`), nie usterka. Bez zmian.
+
 - **Kod**  [Odłączenie drzewa i utworzenie bryły w `tornado-player.js:73`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L73-L82), [zapis tylko zjedzonych drzew](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L170-L186), [zapis tylko brył części i odłamków w DestructKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L292-L299).
 - **Przyczyna i skutek**  Wyrwanie usuwa drzewo z listy stojących i tworzy ruchomą bryłę. Gra zapisuje identyfikatory drzew całkowicie pochłoniętych, a DestructKit pomija bryły drzew. Po wczytaniu wyrwane niewchłonięte drzewo wraca na miejsce w scenie i traci prędkość oraz relację z tornadem. Jest to aktualnie opisane ograniczenie zapisu, potwierdzone w działaniu. [Kontrakt zapisu tornada](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/docs/scene/save.md#L65).
 - **Potwierdzenie w Node.js**  Przed zapisem drzewo było wyrwane, a jedna bryła krążyła wokół tornada. Po odtworzeniu drzewo miało stan stojący, a wir i świat zniszczeń nie zawierały jego bryły.
 - **Propozycja**  Zapisać stan drzewa przy stabilnym identyfikatorze obiektu sceny. Odtworzyć pozycję, orientację i prędkość albo przywrócić uchwyt wiru zgodnie z kontraktem zapisu. Sprawdzić osobno drzewo stojące, spadające, niesione i zjedzone.
 
 ### P-68 · Zniszczenia · Gruz znika nad gruntem w głębokim zagłębieniu **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): sprzątanie używa gruntu świata brył.
 
 - **Kod**  [Dwa źródła wysokości w `play.js:284–306`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/engine/play.js#L284-L306), [`groundAt` ogranicza wynik do 0, `terrainAt` zachowuje ujemną wysokość](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/labs/shared/stage.js#L305-L313), [próg usunięcia bryły w `world.js:223`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L223-L228).
 - **Przyczyna i skutek**  Po połączeniu światów fizyka gruzu korzysta z rzeczywistej wysokości terenu oraz gruntu prefabrykatów. Sprzątanie gruzu nadal korzysta z wysokości etapu ograniczonej od dołu przez 0. Bryła spadająca w dolinę głębszą niż 30 m może zostać usunięta w powietrzu, zanim dotknie fizycznego gruntu i pęknie.
@@ -537,12 +563,16 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-69 · Zniszczenia · Bryła oddalająca się od ściany jest odbijana z powrotem do niej **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): normalna ze strony, po której jest środek bryły; reakcja tylko przy zbliżaniu się.
+
 - **Kod**  [Kontakt z pasem wokół ściany i zmiana wektora normalnej w `impacts.js:88–109`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/impacts.js#L88-L109), [wywołanie dla zwykłych przedmiotów wspólnej fizyki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L229-L234).
 - **Przyczyna i skutek**  Test dopuszcza każde ciało znajdujące się w pasie kontaktu. Normalna jest potem odwracana przeciwnie do prędkości, niezależnie od strony, na której leży środek. Nawet przedmiot, który zaczął już odlatywać od ściany, zadaje jej obrażenia i zostaje skierowany do środka. To odrębne od pomijania kontaktów między klatkami z P-61.
 - **Potwierdzenie w Node.js**  Bryła po dodatniej stronie ściany przy `z=0.15` miała składową prędkości `+12 m/s`, czyli oddalała się. Po kroku miała `−2.31 m/s`, środek przesunął się ku ścianie, a wytrzymałość ściany spadła o około 10 HP.
 - **Propozycja**  Ustalać normalną na podstawie strony ściany albo geometrii pierwszego kontaktu i przyjmować uderzenie wyłącznie dla prędkości skierowanej do powierzchni. Sprawdzić ruch w obu kierunkach po każdej stronie.
 
 ### P-70 · Zniszczenia · Wczytanie przywraca wytrzymałość ściany, ale gubi jej wygląd **[niski]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): jedna funkcja barwy części (`colorOf`) dla uderzeń, odsłonięcia, ognia i odczytu.
 
 - **Kod**  [Przyciemnienie przed pęknięciem w `impacts.js:50–56`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/impacts.js#L50-L56), [przywracanie wytrzymałości w `world.js:318–324`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L318-L324), [budowa siatki odsłanianej części](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L129-L149).
 - **Przyczyna i skutek**  Uderzenie zmniejsza HP i przyciemnia całą część jako wskazówkę przed pęknięciem. Odczyt przywraca HP, ale przy zwykłym uszkodzeniu nie przelicza barwy. Analogicznie, jeżeli pierwsze uszkodzenie nastąpi przed przygotowaniem siatki ukrytej części, jej późniejsza budowa nie uwzględnia HP. Wizualnie część wygląda zdrowo mimo mniejszej wytrzymałości.
@@ -609,6 +639,8 @@ W spisie zachowań pozycja DestructKit nadal odsyła do usuniętego `land/destru
 
 ### P-77 · Zapis gry · Chwytak po odczycie gubi trzymany gruz **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): uchwyt zapisuje też numer bryły ze świata zniszczeń i jej układ względem chwytaka.
+
 - **Kod**  [Chwytak wybiera bryłę ze wspólnego świata](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/grapple.js#L128-L140), [zapis referencji chwytaka](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/grapple.js#L309-L320), [indeksy przedmiotów sceny i spawnów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/engine/game-save.js#L18-L29), [osobny zapis zniszczeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/engine/game-save.js#L52-L63).
 - **Przyczyna i skutek**  Po wspólnej fizyce chwytak obejmuje gruz, ale zapis uchwytu nadal operuje tylko indeksami przedmiotów świata złomowiska. Odłamek i cała spadająca część są zapisane wyłącznie w DestructKit, bez wiązania z chwytakiem. Po wczytaniu bryła pozostaje w scenie jako wolny obiekt i chwytak przestaje przenosić jej ciężar.
 - **Potwierdzenie w Node.js**  Wprowadzono do rzeczywistego stanu chwytaka część budynku i standardowy przedmiot testowy. `collectSave()` zapisało obie bryły, ale w stanie uchwytu znalazła się wyłącznie referencja do przedmiotu. Weryfikacja obejmuje odczyt kontraktu i generowanie zapisu, bez pełnej próby sterowania w przeglądarce.
@@ -616,12 +648,16 @@ W spisie zachowań pozycja DestructKit nadal odsyła do usuniętego `land/destru
 
 ### P-78 · Przeładowarka · Chwytak rusza uśpioną bryłę, a jej model zostaje w miejscu **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): chwycona bryła budzi się, a trzymana jest zawsze rysowana.
+
 - **Kod**  [Przejęcie i aktualizacja położenia w `grapple.js:188–205`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/grapple.js#L188-L205), [pomijanie synchronizacji uśpionej bryły przez DestructKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L245-L254).
 - **Przyczyna i skutek**  Chwytak ustawia `held` i zmienia położenie bryły, ale nie zeruje stanu uśpienia ani nie oznacza przemieszczenia do synchronizacji DestructKit. Gdy uśpiona bryła była wcześniej narysowana, jej model pozostaje za chwytakiem mimo zmiany położenia w fizyce.
 - **Potwierdzenie w Node.js**  Przeładowarka rzeczywiście złapała uśpioną bryłę DestructKit. Po obrocie chwytaka bryła przesunęła się o około 0,62 m, a model zachował położenie startowe. Bryła przez cały czas pozostawała trzymana i nadal miała ustawione uśpienie.
 - **Propozycja**  Ujednolicić przejęcie bryły przez systemy trzymające. Przejęcie powinno kończyć uśpienie albo synchronizacja powinna uwzględniać przemieszczenie trzymanej bryły. Sprawdzić model, położenie kolizji i masę ładunku podczas złapania, transportu i wypuszczenia.
 
 ### P-79 · Wspólna fizyka · Uśpiona bryła zostaje w powietrzu po zabraniu podpory **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): usunięcie, zabranie albo zgniecenie podpory budzi to, co na niej leżało; stos spada po kolei, odległe sterty śpią dalej.
 
 - **Kod**  [Pominięcie grawitacji i statycznych kontaktów śpiącej bryły](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L419-L435), [budzenie po ruchomym kontakcie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L459-L475), [usunięcie obiektu bez obudzenia sąsiadów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L505-L507).
 - **Przyczyna i skutek**  Uśpiona bryła nie jest całkowana i nie budzi się przy samym zniknięciu przedmiotu, który ją podtrzymywał. Może nadal wisieć po usunięciu podpory przez maszynę albo inne zachowanie sceny.
@@ -810,12 +846,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-98 · Wspólna fizyka · Nowy przedmiot czeka na kontakt z gruzem do końca okna optymalizacji **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): nowa bryła przerywa okno sąsiadów; zderzenie w pierwszym podkroku w każdej fazie okna, czas okna rozliczony.
+
 - **Kod**  [Wybór odizolowanych brył na podstawie stanu okna](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/items.js#L399-L445), [wykluczenie brył w rzadszym kroku z par](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/items.js#L483-L492), [dodanie przedmiotu bez odświeżenia okna](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/items.js#L558-L570).
 - **Przyczyna i skutek**  Jeżeli w chwili wyznaczania okna obok gruzu nic nie było, jest on wyłączany z kontaktów między bryłami. Pojawienie się przedmiotu w zasięgu kolizji w trakcie tego okna nie unieważnia decyzji. Obie bryły mogą przeniknąć głębiej albo minąć się, zanim solver ponownie dopuści parę.
 - **Potwierdzenie w Node.js**  Przedmiot dodany już w obszarze kontaktu przekazywał impuls gruzowi dopiero w czwartym podkroku. Przy kroku 1/240 s w obu grupach ten sam ruch wywołał impuls w pierwszym podkroku. W chwili reakcji środki brył zdążyły zbliżyć się o dodatkowe około 5 cm.
 - **Propozycja**  Po dodaniu, teleportacji lub zmianie rozmiaru bryły unieważniać izolację sąsiednich brył. Uwzględnić to przy wyborze aktywnych kontaktów i rozliczaniu czasu. Sprawdzić przedmiot dodany w każdej fazie okna.
 
 ### P-99 · Wspólna fizyka · Zmiana ręcznego kroku zachowuje poprzednią częstotliwość aktualizacji gruzu **[niski]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): długość okna liczona z bieżącego kroku, a zaległy czas doliczany.
 
 - **Kod**  [Wyliczenie i przechowywanie mnożnika kroku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/items.js#L428-L445), [publiczne wejścia kroku fizyki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/items.js#L602-L606).
 - **Przyczyna i skutek**  Mnożnik `_K` wynika z długości pierwszego kroku. Po przejściu z `stepFixed(1/240)` na `stepFixed(1/60)` zachowuje wartość 4. Bryła z docelowym krokiem 1/60 s aktualizuje się w odstępach około 1/15 s. Zmienia to odstępy kontroli kontaktu i rozkład ruchu. Ścieżka dotyczy ręcznych wywołań o zmiennej długości.
@@ -1058,6 +1098,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-132 · Odrzucona zmiana ustawień gruzu zostawia część nowych progów
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): wszystkie pola sprawdzane przed zmianą.
+
 - **Kod**  [Walidacja i przypisywanie progów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/behaviors/land/destruct/world.js#L64-L78), [klasyfikacja nowych odłamków](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/behaviors/land/destruct/world.js#L84-L88).
 - **Przyczyna i skutek**  `setDebris()` waliduje i przypisuje pola jedno po drugim. Niepoprawne późniejsze pole przerywa operację dopiero po zmianie wcześniejszego progu. Istniejące odłamki zachowują poprzednią klasyfikację, a nowe odłamki dostają już częściowo zmienioną.
 - **Potwierdzenie w Node.js**  `setDebris({solidSize: 0.5, all: -1})` zwróciło błąd. Dwa identyczne odłamki utworzone przed wywołaniem i po nim miały odpowiednio `solid: false` i `solid: true`. Późniejsze `setDebris({all: 0})` utrwaliło przypadkowy próg także dla pierwszego.
@@ -1065,12 +1107,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-133 · Ustawienie zderzeń grupy pozostaje po zamknięciu świata zniszczeń
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): `dispose()` zdejmuje limit grupy ze wspólnego świata.
+
 - **Kod**  [Ustawienie limitu we współdzielonym świecie brył](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/behaviors/land/destruct/world.js#L61-L78), [zamykanie świata](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/behaviors/land/destruct/world.js#L282-L298), [obsługa limitu grupy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/behaviors/land/items.js#L440-L450).
 - **Przyczyna i skutek**  DestructKit ustawia limit pod stałym kluczem `debris` we wspólnym świecie brył. Zamknięcie usuwa odłamki, ale nie zwalnia konfiguracji grupy. Jeśli kolejny świat zniszczeń użyje tego samego świata brył bez opcji, jego odłamki mogą nadal zderzać się między sobą mimo domyślnego wyłączenia.
 - **Potwierdzenie w Node.js**  Utworzyłem świat z limitem `all: 10`, zamknąłem go i utworzyłem nowy z domyślną konfiguracją na tym samym `W`. Dwa zbliżające się odłamki nowego świata odbiły się i odwróciły kierunek. W świeżym `W` bez ustawienia grupy para przeszła przez siebie zgodnie z domyślną polityką.
 - **Propozycja**  Powiązać konfigurację grupy z właścicielem i wycofywać ją przy zamknięciu. Jeśli kilku właścicieli może działać równocześnie, dać im odrębne grupy lub uchwyty konfiguracji.
 
 ### P-134 · Włączenie zderzeń grupy może pozostawić odłamki poza solverem przez kilka kroków
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): zmiana zasad grupy przerywa okno; odbicie w pierwszym kroku.
 
 - **Kod**  [Zastosowanie polityki grupy i zachowanie decyzji o rzadszym kroku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/behaviors/land/items.js#L440-L463), [pomijanie brył w rzadszym kroku w testach zderzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/behaviors/land/items.js#L497-L509).
 - **Przyczyna i skutek**  Zmiana limitu od razu rozszerza listę dozwolonych par, lecz `_coarse` jest aktualizowane dopiero na granicy dotychczasowego okna. Przez resztę okna bryła może być pomijana przez solver par, mimo że nowa polityka przewiduje jej zderzenie. Problem dotyczy zmiany opcji w trakcie pracy lub zmiany liczby aktywnych odłamków.
@@ -1104,12 +1150,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-138 · Ponowne pęknięcie zastępuje zwęglenie odłamka stanem ściany
 
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): kawałki dostają zwęglenie i barwę odłamka, z którego powstały; barwa wraca też po wczytaniu.
+
 - **Kod**  [Inicjalizacja wyglądu nowego odłamka](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/behaviors/land/destruct/world.js#L203-L215), [tworzenie potomnych odłamków po uderzeniu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/behaviors/land/destruct/world.js#L222-L241).
 - **Przyczyna i skutek**  Ponowne pęknięcie przekazuje do fabryki odłamków pierwotną część budynku. Fabryka odczytuje zwęglenie i kolor właśnie z niej. Zwęglenie odłamka-rodzica przepada, więc jego nowe powierzchnie mogą nagle jaśnieć lub ciemnieć po uderzeniu.
 - **Potwierdzenie w Node.js**  Przy zwęgleniu rodzica 0,87 i pierwotnej części 0,13 wszystkie potomne odłamki pierwszej próby dostały 0,13. Objętość potomków w tej próbie była zgodna z objętością rodzica.
 - **Propozycja**  Przekazywać zwęglenie źródłowej bryły do fabryki wraz z macierzą i używać go zarówno w stanie potomka, jak i przy wyliczaniu jego barwy.
 
 ### P-139 · Błąd obserwatora odłamków zostawia część budynku w położeniu odłamka
+
+> ✅ **Prawdziwe, naprawione** w 0.204.5 (2026-12-26): układ kawałka przekazywany jako argument, a słuchacze dowiadują się po utworzeniu wszystkich kawałków.
 
 - **Kod**  [Wywołanie obserwatorów przy dodawaniu bryły](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/behaviors/land/destruct/world.js#L210-L215), [tymczasowa zmiana macierzy w ponownym pękaniu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/behaviors/land/destruct/world.js#L233-L241).
 - **Przyczyna i skutek**  Ponowne pęknięcie czasowo podmienia macierze oryginalnej części. Wyjątek z publicznego obserwatora `onFragment` przerywa pętlę przed przywróceniem macierzy. Oryginalny odłamek jest już usunięty i mogą zostać tylko niektóre odłamki potomne. Następne operacje na części otrzymują wtedy błędny układ współrzędnych.

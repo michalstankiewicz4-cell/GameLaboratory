@@ -2,7 +2,9 @@
 // — the items lab: cans, tyres, drums, newspapers, boxes, a pot) and stones from RockKit, at real size and mass.
 // Each model is built once per kind and variant (the far model, LOD 1), then cloned (shared geometry and materials).
 //   MISSILES                           { id: { name, mass, variants } }
-//   loadMissiles() → Promise           builds the models (JunkKit needs MatKit's textures)
+//   loadMissiles() → Promise           builds the models (JunkKit needs MatKit's textures); after a failure the next call
+//                                      builds them again
+//   missilesState() → 'none' | 'building' | 'ready' | 'failed'
 //   makeMissile(id, { variant }) → { obj, m, pts, r, A, size, half, name }   for world.addObject (DestructKit)
 import * as THREE from '../../../../vendor/three/three.module.js';
 import * as can from '../../../models/junkyard/items/can.js';
@@ -28,9 +30,11 @@ const ROCKS = { pebble: { size: 0.28, shape: 'pebble' }, rock: { size: 0.7, shap
 const ROCK_KINDS = ['granite', 'limestone', 'sandstone', 'basalt'];
 
 const proto = new Map();   // id:variant → { obj, m, pts, r, A, size, half }
-let ready = null;
+let ready = null, state = 'none';
+export const missilesState = () => state;
 export function loadMissiles() {
   if (ready) return ready;
+  state = 'building';
   ready = (async () => {
     for (const [id, mod] of Object.entries(JUNK)) {
       for (let v = 0; v < (mod.info.variants || 1); v++) {
@@ -47,7 +51,10 @@ export function loadMissiles() {
       geo.computeBoundingBox(); const c = geo.boundingBox.getCenter(new THREE.Vector3()); mesh.position.sub(c);
       proto.set(id + ':' + v, measure(g, rockInfo({ kind, shape: R.shape, size: R.size }, geo).mass));
     }
-  })();
+  })().then(() => { state = 'ready'; }, (e) => {   // half a set is no use: away with it, and the next call starts over
+    for (const P of proto.values()) P.obj.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+    proto.clear(); ready = null; state = 'failed'; throw e;
+  });
   return ready;
 }
 function measure(g, mass) {

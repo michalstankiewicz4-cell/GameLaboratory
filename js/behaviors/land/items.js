@@ -435,7 +435,33 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     }
     return true;
   }
-  const hOf = (it, h) => (it._coarse ? h * it._K : h);
+  // krok bryły (_hb): czas od jej ostatniego liczenia — krok świata albo całe okno; przerwane okno oddaje czas, który minął
+  const hOf = (it) => it._hb;
+  // zmiana w otoczeniu w środku okna: bryła nowa, puszczona albo chwycona (held zmieniają też inni — chwytak, trąba).
+  // Sąsiedzi w jej zasięgu wracają do kroku świata; bryły śpiące oparte o chwyconą budzą się (jak przy remove)
+  const changed = [];
+  function changes(h) {
+    for (const it of changed) {
+      if (it.held) { it.sleep2 = false; it.sleep = 0; wakeAround(it); }
+      if (coarseN && !(it._gx && !it.solid && groupsN === 1)) for (const o of list) {
+        if (o === it || !o._coarse || (it._gx && it._gx === o._gx && !(it.solid && o.solid))) continue;
+        const T = Math.max(o.coarseStep, h), d = o.hull.r + it.hull.r + (o.v.length() + it.v.length()) * T + 0.5 * G * T * T + 0.05;
+        if (o.p.distanceToSquared(it.p) < d * d) o._coarse = false;
+      }
+    }
+    changed.length = 0;
+  }
+  // śpiące bryły przy tej, która znika albo jest zabierana: mogły na niej leżeć — budzą się (dalej liczy fizyka: stoją, gdy
+  // mają inną podporę); bryły jednej grupy się nie podpierają (nie zderzają się ze sobą)
+  const free = [];   // bryły spoza grup i duże (solid) z ostatniego kroku — tylko one mogą leżeć na drobnym gruzie
+  function wakeAround(it) {
+    const r = radius(it) + 0.05, c = it.hull ? it.hull.c : it.p;   // hull.c — miejsce z ostatniego kroku (chwycona mogła już odjechać)
+    for (const o of it._gx && !it.solid && groupsN === 1 ? free : list) {
+      if (!o.sleep2 || o === it || o.removed || (it.group && it.group === o.group && !(it.solid && o.solid) && !gFull.has(it.group))) continue;
+      const d = r + radius(o); if (o.p.distanceToSquared(c) < d * d) { o.sleep2 = false; o.sleep = 0; }
+    }
+  }
+  const radius = (it) => (it.hull ? it.hull.r : Math.hypot(...it.half));
 
   function substep(h) {
     stamp++; tick++;
@@ -444,21 +470,26 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       gCount.clear(); for (const it of list) if (it.group && !it.sleep2 && gLimit.has(it.group)) gCount.set(it.group, (gCount.get(it.group) || 0) + 1);
       for (const [g, n] of gLimit) { const c = gCount.get(g) || 0; if (c < n) gFull.add(g); else if (c > n * 1.25) gFull.delete(g); }
     }
+    free.length = 0;
     for (const it of list) {
-      it._gx = it.group && !gFull.has(it.group) ? it.group : null;
-      if (it._gx) { groupSet.add(it._gx); if (it.solid) solidN++; } else freeN++; if (it.coarseStep) coarseN++;
+      const gx = it.group && !gFull.has(it.group) ? it.group : null;
+      if (gx !== it._gx) { it._gx = gx; it._coarse = false; }   // inne zasady zderzeń — okno od nowa
+      if (it._heldAt !== it.held) { it._heldAt = it.held; changed.push(it); }
+      if (it._gx) { groupSet.add(it._gx); if (it.solid) solidN++; } else freeN++; if (!it._gx || it.solid) free.push(it); if (it.coarseStep) coarseN++;
     }
     groupsN = groupSet.size;
+    if (changed.length) changes(h);
     // bryły tego kroku: bez rzadszego kroku — wszystkie (wynik przedmiotów jak dotąd)
     act.length = 0;
-    if (!coarseN) { for (const it of list) { it._inAct = tick; act.push(it); } }
+    if (!coarseN) { for (const it of list) { it._inAct = tick; it._hb = h; act.push(it); } }
     else for (const it of list) {
       if (it.coarseStep) {
-        const K = it._K || (it._K = Math.max(1, Math.round(it.coarseStep / h)));
+        const K = Math.max(1, Math.round(it.coarseStep / h));   // krok świata może się zmienić (stepFixed)
         if (K > 1 && tick % K === 0) { if (gridTick !== tick) buildGrid(K * h); it._coarse = isolated(it, K * h); }
-        else if (K === 1) it._coarse = false;
-        if (it._coarse && tick % K !== K - 1) continue;   // czeka na koniec okna
+        else if (K === 1 || it.held || it.fixed) it._coarse = false;
+        if (it._coarse && tick % K !== K - 1) { it._wait += h; continue; }   // czeka na koniec okna
       }
+      it._hb = h + it._wait; it._wait = 0;
       it._inAct = tick; act.push(it);
     }
     for (const f of hooks) f(h);
@@ -467,7 +498,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     // bryły; śpiący budzi się, gdy wiatr przesunąłby go mimo tarcia (siła ponad połowę ciężaru)
     if (wind) for (const it of act) {
       if (it.held || it.fixed) continue;
-      const hb = hOf(it, h);
+      const hb = hOf(it);
       wind(it.p.x, it.p.y, it.p.z, WV);
       if (WV[0] === 0 && WV[1] === 0 && WV[2] === 0) continue;
       const rx = WV[0] - it.v.x, ry = WV[1] - it.v.y, rz = WV[2] - it.v.z, m = Math.hypot(rx, ry, rz);
@@ -479,7 +510,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (it.tumble && m > 6) { const sp = Math.min(8, m * A / it.mass * 0.6) * hb; it.w.x += (Math.random() - 0.5) * sp; it.w.y += (Math.random() - 0.5) * sp; it.w.z += (Math.random() - 0.5) * sp; }
     }
     // grawitacja; śpiące stoją
-    for (const it of act) { if (it.sleep2) { it.v.set(0, 0, 0); it.w.set(0, 0, 0); } else if (dyn(it)) it.v.y -= G * hOf(it, h); }
+    for (const it of act) { if (it.sleep2) { it.v.set(0, 0, 0); it.w.set(0, 0, 0); if (!it._slept) { it._slept = true; it._rx = it.p.x; it._ry = it.p.y; it._rz = it.p.z; } } else if (dyn(it)) it.v.y -= G * hOf(it); }
     contacts.length = 0;
     for (const it of act) {
       pose(it);
@@ -509,7 +540,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (B.held) collideHulls(B.hull, A, B, B.v); else collideHulls(A.hull, B, A, null);
     }
     // impulsy
-    for (const c of contacts) { prepare(c); c.k = kEff(c, c.n); const vn = relVel(c).dot(c.n); c.bias = vn < -0.5 ? -c.rest * vn : 0; c.pbias = BETA / hOf(c.b, h) * Math.max(0, c.depth - SLOP); c.jp = 0;
+    for (const c of contacts) { prepare(c); c.k = kEff(c, c.n); const vn = relVel(c).dot(c.n); c.bias = vn < -0.5 ? -c.rest * vn : 0; c.pbias = BETA / hOf(c.b) * Math.max(0, c.depth - SLOP); c.jp = 0;
       if (!c.a && !c.obb && c.b.onLand && -vn > (c.b.landSpeed ?? 2) && !(c.b._land >= -vn)) { if (!(c.b._land > 0)) landed.push(c.b); c.b._land = -vn; }   // uderzenie o grunt
       t1.copy(Math.abs(c.n.y) < 0.9 ? up : tmp.set(1, 0, 0)).cross(c.n).normalize(); c.t1.copy(t1); c.t2.copy(t2.crossVectors(c.n, c.t1));
       c.k1 = kEff(c, c.t1); c.k2 = kEff(c, c.t2); }
@@ -555,11 +586,13 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     const dampW = Math.exp(-0.15 * h), dampV = Math.exp(-0.05 * h);
     for (const it of act) {
       if (!dyn(it)) continue;
-      const hb = hOf(it, h), c = hb !== h;
+      const hb = hOf(it), c = hb !== h;
       it.p.addScaledVector(it.v, hb).addScaledVector(it.vp, hb);
       tmp2.copy(it.w).add(it.wp); const wl = tmp2.length();
       if (wl > 1e-9) it.q.premultiply(qT.setFromAxisAngle(tmp.copy(tmp2).multiplyScalar(1 / wl), wl * hb)).normalize();
       it.vp.set(0, 0, 0); it.wp.set(0, 0, 0);
+      // zbudzona ruszyła z miejsca, w którym spała (ponad 5 mm): budzi śpiące, które mogły się na niej opierać (stos)
+      if (it._slept && (it.p.x - it._rx) ** 2 + (it.p.y - it._ry) ** 2 + (it.p.z - it._rz) ** 2 > 2.5e-5) { it._slept = false; wakeAround(it); }
       it.w.multiplyScalar(c ? Math.exp(-0.15 * hb) : dampW); it.v.multiplyScalar(c ? Math.exp(-0.05 * hb) : dampV);   // tłumienie jak w grze (Rapier: 0,15 / 0,05)
       if (it.v.lengthSq() < 0.0025 && it.w.lengthSq() < 0.01) { it.sleep += hb; if (it.sleep > 0.5) { it.sleep2 = true; it.v.set(0, 0, 0); it.w.set(0, 0, 0); } } else it.sleep = 0;
     }
@@ -581,7 +614,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       const sh = shape && shape.type === 'cyl' ? { type: 'cyl', hollow: shape.hollow || 0, n: shape.n || (Math.max(half[0], half[2]) > 0.15 ? 16 : 8) } : { type: 'box' };
       const it = { mesh, mass, half: half.slice(), half0: half.slice(), shape: sh, scale: [1, 1, 1], name: name || kind, kind: kind || name, variant, rubber: !!rubber, anchor, meshScale, onRemove,
         p: new THREE.Vector3(...at), q: q ? q.clone() : (mesh ? mesh.quaternion.clone() : new THREE.Quaternion()), v: V(), w: V(), vp: V(), wp: V(), box: newObb(),
-        held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, group: null, solid: false, _gx: null };
+        held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, group: null, solid: false, _gx: null, _hb: 0, _wait: 0, _heldAt: null, _slept: false, _rx: 0, _ry: 0, _rz: 0, _coarse: false };
       if (at[1] == null || at.length < 3) it.p.y = gh(it.p.x, it.p.z) + half[1];
       inertia(it); box(it); list.push(it); return it;
     },
@@ -595,14 +628,15 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
         held: false, fixed: false, sleep: 0, sleep2: false, heat: 0, temp: 20, A, rest, mu, group, solid: !!solid, _gx: null, tumble: !!tumble, onLand, landSpeed, _land: 0,
         // pola liczone później (w kolejności, w jakiej powstałyby w kroku) — jeden kształt obiektu od początku
         r: null, invIM: null, invI: null, shapeL: null, hull: null, removed: false, _i: 0, _lo: 0, _hi: 0, _iw: null, _iwAt: -1, _bp: null, _bq: null,
-        coarseStep, _K: 0, _coarse: false, _inAct: 0, _mf: null, _last: -1 }, extra);
+        coarseStep, _hb: 0, _wait: 0, _heldAt: null, _slept: false, _rx: 0, _ry: 0, _rz: 0, _coarse: false, _inAct: 0, _mf: null, _last: -1 }, extra);
       inertia(it); it.half0 = it.half.slice(); box(it); list.push(it); return it;
     },
     remove(it) {
-      const i = list.indexOf(it); if (i >= 0) list.splice(i, 1); it.removed = true; it.held = false;
+      const i = list.indexOf(it); if (i >= 0) list.splice(i, 1); it.removed = true; it.held = false; if (i >= 0) wakeAround(it);
       if (it.onRemove) it.onRemove(it); else if (it.mesh && it.mesh.parent) it.mesh.parent.remove(it.mesh);
     },
     setScale(it, s) {
+      wakeAround(it); it._heldAt = null;   // nowe wymiary: sąsiedzi jak przy nowej bryle
       it.scale = s.slice(); it.half = it.half0.map((h, k) => h * s[k]); inertia(it); it.sleep2 = false; it.sleep = 0; box(it);
       // przedmiot z deformacją blachy (it.deform — DeformKit, deform/item-deform.js): wygląd daje powłoka, model bez ściśnięcia
       if (it.mesh) { if (it.deform && it.deform(s)) it.mesh.scale.setScalar(it.meshScale); else it.mesh.scale.set(s[0] * it.meshScale, s[1] * it.meshScale, s[2] * it.meshScale); }
@@ -610,6 +644,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     wake(it) { it.sleep2 = false; it.sleep = 0; },
     groupLimit(g, n) { if (!(n >= 0) || !Number.isFinite(n)) throw new Error('groupLimit: n — liczba ≥ 0'); if (n > 0) gLimit.set(g, n); else { gLimit.delete(g); gFull.delete(g); } },
     stepSize: step,
+    groundAt: gh,   // wysokość gruntu tego świata (z nasypami i dnem) — też dla właścicieli brył
     hook(f) { hooks.push(f); return () => { const i = hooks.indexOf(f); if (i >= 0) hooks.splice(i, 1); }; },
     get moving() { return moving; },
     statics(l) { statics.length = 0; statics.push(...l); },

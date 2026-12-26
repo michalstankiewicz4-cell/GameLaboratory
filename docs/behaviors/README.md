@@ -249,7 +249,11 @@ obrót, prędkość i prędkość kątowa.
 - **rzadszy krok** (`coarseStep`, gruz: 1/60 s): bryła w grupie, do której w oknie K kroków nic spoza grupy nie może
   dosięgnąć (inne bryły, prostopadłościany nieruchome i ruchome — z ich prędkością i zapasem; wybór na początku okna,
   siatką 4 m), liczy się raz na okno krokiem K·h — te same prawa (grunt, wiatr, grawitacja), krok jak w świecie
-  zniszczeń; bliżej czegoś — wraca do kroku świata. Przedmioty złomowiska go nie mają (ich wynik bez zmian).
+  zniszczeń; bliżej czegoś — wraca do kroku świata. Nowa, puszczona albo chwycona bryła, zmiana wymiarów i zmiana zasad
+  grupy przerywają okno sąsiadów od razu; czas, który minął, bryła dolicza w następnym kroku. Długość
+  kroku świata może się zmieniać. Przedmioty złomowiska rzadszego kroku nie mają.
+- **budzenie** — śpiącą bryłę budzi też zniknięcie, zgniecenie albo zabranie (`held`) tego, o co się opierała, i odjazd zbudzonej
+  bryły spod niej (stos spada po kolei).
 
 Uproszczenia: walec to graniastosłup (toczy się z lekkim stukaniem ścian), opona jest walcem pełnym na zewnątrz (dziura
 tylko w bezwładności).

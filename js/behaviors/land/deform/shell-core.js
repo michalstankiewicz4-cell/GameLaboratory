@@ -255,6 +255,10 @@ function pin(S, P) {
   }
 }
 
+// stan zmienny powłoki poza położeniami: prędkości, długości i kształt spoczynkowy (trwałe zgięcia), obrót, liczniki
+export const getState = (S) => ({ V: S.V.slice(), sL: S.sL.slice(), bL: S.bL.slice(), REST: S.REST.slice(), q: S.q.slice(), still: S.still, relax: S.relax });
+export function setState(S, s) { for (const k of ['V', 'sL', 'bL', 'REST']) S[k].set(s[k]); S.q = s.q.slice(); S.still = s.still; S.relax = s.relax; }
+
 export function stepShell(S, dt, C = {}) {
   if (!S.awake || dt <= 0) return S.awake;
   const { O, N, X, PREV, V } = S, sub = O.substeps, h = dt / sub, g = O.gravity * h;

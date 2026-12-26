@@ -56,7 +56,11 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
     player: g.me ? g.me.obj.id : null, camera: { pos: arr(g.camera.position), target: arr(g.orbit.target) }, objects: {}, worlds: {}, ui: {} };
   let ctx = { indexOf: () => -1 };
   if (g.items) { const r = itemsSave(g.items, g.runs); S.worlds.items = r.data; ctx = { indexOf: (it) => (r.index.has(it) ? r.index.get(it) : -1) }; }
-  if (g.destruct) S.worlds.destruct = g.destruct.world.save();
+  // bryły świata zniszczeń (chwytak trzyma też gruz): numer z literą „d”, żeby nie pomylić z przedmiotem
+  if (g.destruct) {
+    const index = new Map(), items = ctx.indexOf; S.worlds.destruct = g.destruct.world.save({ index });
+    ctx = { indexOf: (it) => (index.has(it) ? 'd' + index.get(it) : items(it)) };
+  }
   for (const r of g.runs) {
     let st = null;
     try { st = r.run.save ? r.run.save(ctx) : r.run.state && Object.keys(r.run.state).length ? { state: plain(r.run.state) } : null; }
@@ -88,7 +92,9 @@ export function applySave(S, g) {
     else warn.push('the junkyard items: no items world in this scene');
   }
   if (S.worlds.destruct) {
-    if (!g.destruct || !g.destruct.world.load(S.worlds.destruct, { sameScene, skip: (t) => warn.push(t) })) warn.push('the destruction: the buildings differ from the save, or the save is damaged');
+    const index = [], item = ctx.item;
+    ctx = { item: (i) => (typeof i === 'string' && i[0] === 'd' ? index[+i.slice(1)] || null : item(i)) };
+    if (!g.destruct || !g.destruct.world.load(S.worlds.destruct, { sameScene, skip: (t) => warn.push(t), index })) warn.push('the destruction: the buildings differ from the save, or the save is damaged');
   }
   for (const [id, o] of Object.entries(S.objects)) {
     const r = g.runs.find((x) => x.obj.id === id);

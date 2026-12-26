@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.2 — 2026-12-26
+
+### Naprawione
+- Zniszczenia w ▶ Graj: szybkie przedmioty nie przelatują przez ściany, gruz spada na dno głębokich dolin, a rzeczy oparte o zabrany
+  przedmiot spadają. Zapis gry pamięta pęknięcia ścian i gruz w chwytaku. Szczegóły: główny `CHANGELOG.md`, program 0.204.5.
+
 ## 0.89.1 — 2026-12-26
 
 ### Naprawione

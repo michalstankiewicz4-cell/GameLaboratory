@@ -47,7 +47,7 @@ window.LabPL.add({   // tryb Zniszczenie (z Tornado.io) i opis budynku jako JSON
   "Six different buildings side by side — for throws and the tornado going through.": "Sześć różnych budynków obok siebie — do rzucania i przejścia trąby.",
   "Parts": "Części", "Destroyed": "Zniszczone", "Debris": "Gruz", "Moving": "W ruchu", "At rest": "W spoczynku", "Size": "Wymiary",
   "Meshes in batches": "Siatki w paczkach", "Vertices": "Wierzchołki", "Batches (materials)": "Paczki (materiały)", "Built in": "Zbudowane w",
-  "The part held — hit harder or once more": "Część wytrzymała — uderz mocniej albo jeszcze raz", "The items are still being built…": "Przedmioty jeszcze się budują…",
+  "The part held — hit harder or once more": "Część wytrzymała — uderz mocniej albo jeszcze raz", "The items could not be built — trying again…": "Nie udało się zbudować przedmiotów — próbuję jeszcze raz…", "The items are still being built…": "Przedmioty jeszcze się budują…",
   "A tornado at that point — Stop switches it off": "Trąba w tym miejscu — Stop ją wyłącza", "The tornado goes through the building": "Trąba przechodzi przez budynek",
   "Brick": "Cegła", "Plaster on brick": "Tynk na cegle", "Hollow blocks": "Pustaki", "Concrete": "Beton", "Precast panel": "Wielka płyta", "Boards": "Deski",
   "Wooden floor": "Strop drewniany", "Beam": "Belka", "Window frame": "Rama okna", "Door": "Drzwi", "Glass": "Szkło", "Roof tiles": "Dachówka",

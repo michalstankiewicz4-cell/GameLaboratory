@@ -53,7 +53,7 @@ export function createBatches(scene) {
     // batch materiału gotowy zawczasu (tekstury MatKit liczone przy ładowaniu, nie przy pierwszym kawałku)
     prepare(matId) { if (!B.has(matId)) B.set(matId, make(matId)); },
     set(h, matrix) { setM(h.b.mesh, h.iid, matrix); },
-    color(h, c) { setC(h.b.mesh, h.iid, c); },
+    color(h, c) { setC(h.b.mesh, h.iid, c || W); },   // bez barwy — biała (jak w add)
     visible(h, on) { if (h && !h.dead) h.b.mesh.setVisibleAt(h.iid, on); },
     remove(h) { if (!h || h.dead) return; h.b.mesh.deleteGeometry(h.gid); h.b.n--; h.b.dead++; h.dead = true; },
     stats() { let geoms = 0, verts = 0; for (const b of B.values()) { geoms += b.n; verts += b.usedV; } return { geoms, verts, draws: B.size }; },

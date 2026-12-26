@@ -32,7 +32,7 @@ export function createBurning({ world, fire, terrain, forest, wind = [3, 0] }) {
   const bodyBurn = (b) => b.burnt ? null : b.itemId ? ITEM_BURN[b.itemId] : b.kind === 'frag' && flam(b) ? { fuel: MATS[b.mat].burn.fuel, time: 6 + 10 * Math.min(1, b.size), ash: true } : b.kind === 'tree' ? { fuel: 'wood', time: 40 } : null;
   const isBurning = new WeakSet();
   // kawałki wypalonej części są już spalone (nie zapalają się drugi raz)
-  world.onFragment((b) => { if (b.from && b.from.char > 0.85) b.burnt = true; });
+  world.onFragment((b) => { if (b.char > 0.85) b.burnt = true; });
 
   /* ---------------- gdzie i jak duży ogień ---------------- */
   function partShape(p) {

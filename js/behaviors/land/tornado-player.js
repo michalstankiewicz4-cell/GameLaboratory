@@ -36,10 +36,15 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
 
   // opis rzeczy: przedmiot (półwymiary i masa z modelu) albo bryła świata zniszczeń
   function itemOf(it) {
-    let t = meta.get(it); if (t) return t;
-    const [hx, hy, hz] = it.half;
-    t = { src: 'item', ref: it, m: it.mass, size: 2 * Math.max(hx, hy, hz), r: Math.hypot(hx, hy, hz), vol: 8 * hx * hy * hz };
-    meta.set(it, t); return t;
+    let t = meta.get(it); if (!t) meta.set(it, t = { src: 'item', ref: it });
+    return measure(t);
+  }
+  // wymiary przedmiotu na teraz: prasa mogła go zgnieść, także niesionego
+  function measure(t) {
+    if (t.src !== 'item') return t;
+    const [hx, hy, hz] = t.ref.half;
+    t.m = t.ref.mass; t.size = 2 * Math.max(hx, hy, hz); t.r = Math.hypot(hx, hy, hz); t.vol = 8 * hx * hy * hz;
+    return t;
   }
   function bodyOf(b) {
     let t = meta.get(b); if (t) return t;
@@ -131,7 +136,7 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
     for (let i = P.held.length - 1; i >= 0; i--) {
       const t = P.held[i], o = t.ref;
       if (!alive(t)) { P.held.splice(i, 1); continue; }
-      if (canEat(t)) { P.held.splice(i, 1); t.orbit = null; startEat(t); continue; }
+      if (canEat(measure(t))) { P.held.splice(i, 1); t.orbit = null; startEat(t); continue; }
       const ob = t.orbit; ob.a += ob.spd / ob.r * dt; ob.wob += dt * 2;
       const tx = P.x + Math.cos(ob.a) * ob.r, tz = P.z + Math.sin(ob.a) * ob.r, ty = g0 + ob.h + Math.sin(ob.wob) * 0.4 + t.r * 0.5;
       const kk = 1 - Math.exp(-5 * dt);

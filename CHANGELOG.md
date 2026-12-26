@@ -3,6 +3,25 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.5 — 2026-12-26 (błędy z audytu GPT: zniszczenia)
+
+Sprawdzone 24 zgłoszenia o zniszczeniach i wspólnym świecie brył z `AUDYT_POLIGONU.md`: wszystkie prawdziwe. Każde powtórzone na starym kodzie
+i sprawdzone po zmianie. Dwa (P-17, P-26) dotyczyły kodu, którego tu już nie ma — poprawione w grze Tornado.io 0.146.2.
+
+- **Uderzenia w budynki** (P-60, P-61, P-69): szybki przedmiot nie przelatuje już przez cienką ścianę między klatkami — liczy się cała jego
+  droga, więc wynik jest taki sam przy 15 i 240 klatkach na sekundę. Ściana odpycha tylko to, co się do niej zbliża, w stronę, z której
+  przyleciało. Przedmiot zgnieciony w prasie uderza nowymi wymiarami.
+- **Gruz** (P-62, P-68, P-78, P-138, P-139): spadająca ściana zjedzona przez trąbę liczy się jako zniszczona i nie wraca z zapisu; w dolinie
+  głębszej niż 30 m gruz spada do dna; podniesiony śpiący odłamek widać tam, gdzie jest; kawałki zwęglonego odłamka zostają zwęglone.
+- **Zapis gry** (P-65, P-70, P-77): uszkodzony odłamek w zapisie jest wykrywany, zanim cokolwiek się zmieni; pęknięcia na ścianach (ciemniejszy
+  odcień) wracają po wczytaniu; chwytak dalej trzyma gruz, który trzymał.
+- **Wspólny świat brył** (P-79, P-98, P-99, P-132, P-133, P-134): po zabraniu podpory to, co na niej leżało, spada (także cały stos); nowy
+  przedmiot zderza się z gruzem od razu; ustawienia gruzu z błędem nic nie zmieniają i nie zostają po zakończonym świecie.
+- **Trąba gracza** (P-66): zgnieciony przedmiot liczy się w nowym rozmiarze.
+- **Laboratorium miasta 1.5.1** (P-18, P-23, P-31): po nieudanej budowie przedmiotów do rzucania następna próba buduje je od nowa;
+  `simulate(s)` liczy dokładnie podany czas; po wyjściu z trybu zniszczeń jego komendy odmawiają z opisem.
+- **Laboratorium przedmiotów 1.2.19** (P-28): po awarii wątku gnieciona blacha zachowuje zgięcia, a zlecone kroki dolicza główny wątek.
+
 ## Program 0.204.4 — 2026-12-26 (błędy z audytu GPT: wszystkie oznaczone „wysoki”)
 
 Sprawdzone 14 zgłoszeń „wysoki” z `AUDYT_POLIGONU.md`: wszystkie prawdziwe (P-01 naprawione już w 0.204.1). Przy okazji naprawione cztery

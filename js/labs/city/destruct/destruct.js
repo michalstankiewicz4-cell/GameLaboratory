@@ -12,7 +12,7 @@ import { tornadoWind } from '../../../envs/sky/tornado.js';
 import { HOUSES, buildHouse, matName, MAT_COL, FALSE_COL } from './houses.js';
 // po polsku nazwy i opisy budynków z katalogu (namePl, notePl — dane modelu); reszta strony — słownik ui/i18n/pl/labs/city.js
 const PL = window.LabMenu && window.LabMenu.LANG === 'pl', hName = (h) => (PL ? h.namePl : h.name);
-import { MISSILES, loadMissiles, makeMissile } from './missiles.js';
+import { MISSILES, loadMissiles, missilesState, makeMissile } from './missiles.js';
 
 export const TOOLS = { hit: 'Hit', throw: 'Throw', wind: 'Tornado' };
 export const DEFAULTS = { dType: 'cottage', dSeed: 1, dVillage: false, dTool: 'hit', impulse: 2500, radius: 0.6, missile: 'barrel', speed: 30, wind: 75, core: 4, slow: 1, maxFrag: 2500, pause: false, showMats: false };
@@ -23,7 +23,7 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
   const { L, $, el, status, save } = ui;
   for (const [k, v] of Object.entries(DEFAULTS)) if (L[k] == null || typeof L[k] !== typeof v) L[k] = v;
   if (!HOUSES[L.dType]) L.dType = 'cottage';
-  let world = null, twist = null, house = null, builtMs = 0, statT = 0, active = false, missilesReady = false;   // twist: the tornado { x, z, vx, vz, until }
+  let world = null, twist = null, house = null, builtMs = 0, statT = 0, active = false;   // twist: the tornado { x, z, vx, vz, until }
 
   function rebuild() {
     world.clear();
@@ -80,7 +80,10 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
       const n = world.hit(p, ray.ray.direction.clone().multiplyScalar(L.impulse), { radius: L.radius });
       status(n ? `Broke: ${n}` : 'The part held — hit harder or once more');
     } else if (L.dTool === 'throw') {
-      if (!missilesReady) { status('The items are still being built…'); return; }
+      if (missilesState() !== 'ready') {   // po błędzie — próba od nowa
+        status(missilesState() === 'failed' ? 'The items could not be built — trying again…' : 'The items are still being built…');
+        prepareMissiles(); return;
+      }
       const it = makeMissile(L.missile, { variant: Math.floor(Math.random() * 4) });
       const from = camera.position.clone().addScaledVector(ray.ray.direction, 2);
       it.obj.position.copy(from); scene.add(it.obj);
@@ -135,20 +138,23 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
     if (dt > 0) world.update(dt); else world.sync();
   }
 
-  // świat zniszczeń istnieje po otwarciu trybu: wcześniej — błąd z opisem (nie TypeError na null)
-  const live = () => { if (!world) throw new Error('destruct: open the destruction mode first — CityApi.mode("destruct")'); return world; };
+  // komendy działają, gdy tryb jest otwarty: przed otwarciem i po wyjściu z niego — błąd z opisem
+  const live = () => { if (!world || !active) throw new Error('destruct: open the destruction mode first — CityApi.mode("destruct")'); return world; };
   const api = {
     types: Object.fromEntries(Object.entries(HOUSES).map(([k, v]) => [k, v.name])),
     build(type, seed) { live(); if (type != null && !(typeof type === 'string' && Object.hasOwn(HOUSES, type))) throw new Error(`build: type — one of ${Object.keys(HOUSES).join(', ')}`); if (seed != null && !(Number.isInteger(seed) && seed >= 1)) throw new Error('build: seed — a whole number ≥ 1'); if (type) L.dType = type; if (Number.isInteger(seed) && seed >= 1) L.dSeed = seed; L.dVillage = false; $('dType').value = L.dType; $('dSeed').value = L.dSeed; rebuild(); frameCam(); return world.stats(); },
     village() { live(); L.dVillage = true; rebuild(); frameCam(); return world.stats(); },
     hit(p, j, radius = 0.6) { live(); return world.hit(new THREE.Vector3(...vec(p, 3, 'hit: point')), new THREE.Vector3(...vec(j, 3, 'hit: impulse')), { radius: num(radius, 'hit: radius', 0.01, 20) }); },
-    sweep: () => { live(); return sweep(); }, stop,
+    sweep: () => { live(); return sweep(); }, stop: () => { live(); return stop(); },
     tornadoAt(x, z) { live(); x = num(x, 'tornadoAt x', -1e4, 1e4); z = num(z, 'tornadoAt z', -1e4, 1e4); twist = { x, z, vx: 0, vz: 0, until: Infinity }; },
-    // a simulation without drawing: seconds of game time in 1/30 s steps (the tornado, the wind, the debris)
-    simulate(sec = 1) { live(); sec = toNum(sec); if (!(Number.isFinite(sec) && sec >= 0 && sec <= 120)) throw new Error('simulate: seconds 0–120'); for (let t = 0; t < sec; t += 1 / 30) simStep(1 / 30); return world.stats(); },
+    // a simulation without drawing: seconds of game time in steps of 1/30 s and the rest (the tornado, the wind, the debris)
+    simulate(sec = 1) { live(); sec = toNum(sec); if (!(Number.isFinite(sec) && sec >= 0 && sec <= 120)) throw new Error('simulate: seconds 0–120'); for (let left = sec; left > 1e-9; left -= 1 / 30) simStep(Math.min(left, 1 / 30)); return world.stats(); },
     stats: () => live().stats(),
     get world() { return world; },
   };
+
+  // rzucane przedmioty: błąd budowy zostaje w dzienniku, następna próba — przy rzucie albo ponownym wejściu w tryb
+  function prepareMissiles() { loadMissiles().catch((e) => console.error('City Lab: items to throw — ' + e.message)); }
 
   return {
     api,
@@ -157,8 +163,8 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
       if (!world) {
         TC.drive(null);
         world = createWorld(scene, { ground: () => 0, wind: (x, y, z, out) => (twist && TC.state ? tornadoWind(TC.state, x, y, z, out) : (out[0] = out[1] = out[2] = 0, out)) });
-        loadMissiles().then(() => { missilesReady = true; });
       }
+      prepareMissiles();
       setTool(L.dTool); rebuild(); frameCam();
     },
     leave() { active = false; if (world) { stop(); world.clear(); } TC.release(); status(''); },

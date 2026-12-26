@@ -307,17 +307,17 @@ export function createGrapple(model, { x = 0, z = 0, yaw = 0, ground = null, sce
     addItem({ mesh, mass, half, shape, name, kind, at, rubber }) { return W.add({ mesh, mass, half, shape, name, kind, at: [at[0], null, at[2]], rubber }); },
     step(dt, c = {}) { ctl = c; if (own) W.step(dt); },
     // zapis gry (js/scene/save.js): stan jazdy, hydrauliki, wahadła, szczęk i zawieszenia; trzymane przedmioty jako indeksy
-    // świata przedmiotów (ctx.indexOf / ctx.item — gra liczy je raz dla całego zapisu)
+    // świata przedmiotów albo brył świata zniszczeń (ctx.indexOf / ctx.item — gra liczy je raz dla całego zapisu; −1 — brak)
     save(ctx = null) {
       return { drive: plain(drive.state), arm: plain(arm), jaws: plain(jaws), closed, susp: plain(susp), spin, wheelSpin,
-        pend: [pivot, pivotPrev, bob, bobPrev, bobV, bobA].map((v) => plain(v)), held: ctx ? [...held].map((it) => ctx.indexOf(it)).filter((i) => i >= 0) : [] };
+        pend: [pivot, pivotPrev, bob, bobPrev, bobV, bobA].map((v) => plain(v)), held: ctx ? [...held].map((it) => ctx.indexOf(it)).filter((i) => i !== -1) : [] };
     },
     load(d, ctx = null) {
       put(drive.state, d.drive); put(arm, d.arm); put(jaws, d.jaws); put(susp, d.susp);
       closed = !!d.closed; spin = +d.spin || 0; wheelSpin = +d.wheelSpin || 0;
       (d.pend || []).forEach((v, i) => { const t = [pivot, pivotPrev, bob, bobPrev, bobV, bobA][i]; if (t && Array.isArray(v)) t.fromArray(v); });
       for (const it of held) it.held = false; held.clear();
-      if (ctx) for (const i of d.held || []) { const it = ctx.item(i); if (it) { it.held = true; held.add(it); } }
+      if (ctx) for (const i of d.held || []) { const it = ctx.item(i); if (it && it.local && it.qRel) { it.held = true; held.add(it); } }
       poseArm(); g.sync();
     },
     dispose() {

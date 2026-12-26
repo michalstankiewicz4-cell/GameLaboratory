@@ -75,7 +75,7 @@ modelu się nie gniecie.
 `worker: true`: każda powłoka w swoim wątku, liczą się równolegle; wynik kroku w następnej klatce. Każdy krok idzie do
 wątku ze swoimi zderzaczami (położenie prasy i sąsiadów z chwili zlecenia). Kto składa kilka powłok (laboratorium), robi
 nowy krok dopiero, gdy `shell.pending` jest fałszywe we wszystkich — prasa i sąsiedzi zawsze sprzed jednego kroku, bez
-przeskoków. `settled()` → Promise po wysłanych krokach; `dispose()` i błąd wątku też ją rozwiązują (po błędzie wątku powłoka liczy się dalej w głównym wątku, od ostatnich położeń, bez prędkości).
+przeskoków. `settled()` → Promise po wysłanych krokach; `dispose()` też ją rozwiązuje. Po błędzie wątku powłoka liczy się dalej w głównym wątku od ostatniego stanu z wątku (położenia, prędkości, trwałe zgięcia — wątek odsyła je z każdym wynikiem) i najpierw dolicza zlecone kroki; gdy to się nie uda, obietnica jest odrzucona.
 
 ## API powłoki
 

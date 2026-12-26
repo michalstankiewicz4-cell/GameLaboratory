@@ -57,7 +57,7 @@ i odtwarza go w miejscu. Fizyka zostaje prawdziwa: wczytanie ustawia stan symula
 | okręt, chodzenie, orbita | stan symulacji (`state`) |
 | lot, jazda, mała jednostka, ciąg, lądowanie | stan symulacji + dźwignia gazu, zanurzenie (nurek), czas animacji, część robocza (drzwi, właz, rampa), przełączane akcje statku |
 | budowa | postęp budowy |
-| przeładowarka | jazda, hydraulika (obrót, wysięgnik, ramię, ugięcie), wahadło chwytaka, szczęki, zawieszenie, trzymane przedmioty |
+| przeładowarka | jazda, hydraulika (obrót, wysięgnik, ramię, ugięcie), wahadło chwytaka, szczęki, zawieszenie, trzymane przedmioty (indeks) i gruz (`d` + numer bryły w `worlds.destruct.f`) |
 | przedmiot | — (w `worlds.items`) |
 | maszyna złomowiska | zgniatarki: stan prasy i drzwi, licznik; piec na papier: liczniki; piec indukcyjny: zasilanie, przechył, kąpiel (objętość, skład); linia odlewnicza: metal w formach, położenie form, krople w rynnie, rozdzielacz |
 | zniszczenie | — (w `worlds.destruct`) |

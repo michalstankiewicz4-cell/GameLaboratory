@@ -30,7 +30,9 @@ budynki z części: HouseKit ([`../models/houses.md`](../models/houses.md)).
   odłamków — najmniejsze leżące najdłużej znikają (pył). Drobny gruz tylko do oglądania liczy karta (`chips.js`), poza fizyką.
 - Uderzenia, wiatr, zderzenia (`impacts.js`): uderzenie w punkcie (impuls, promień) zabiera wytrzymałość częściom
   w zasięgu; wiatr ponad progiem materiału niszczy części (dachówki, blacha i szyby odlatują w całości); szybka, ciężka
-  bryła (rzucony przedmiot, gruz, spadająca część) niszczy część albo się od niej odbija.
+  bryła (rzucony przedmiot, gruz, spadająca część) niszczy część albo się od niej odbija. Liczy się cała droga bryły w klatce
+  (od poprzedniego położenia), z najwcześniejszym stykiem — wynik nie zależy od liczby klatek na sekundę. Ściana odpycha tylko
+  to, co się do niej zbliża, w stronę, z której przyleciało. Uszkodzona cała część ciemnieje (`colorOf` — też po wczytaniu gry).
 - Rysowanie (`batches.js`): jeden BatchedMesh na materiał (bez odrzucania części na CPU — karta rysuje; szkło
   sortowane), zmiany wysyłane na kartę częściowo (`js/render/partial-upload.js`). Budynki ukryte (`hidden`) trafiają na
   kartę dopiero przy pierwszym uszkodzeniu, po kawałku (budżet czasu na klatkę) — do tego czasu gra może pokazywać
@@ -59,7 +61,7 @@ budynki z części: HouseKit ([`../models/houses.md`](../models/houses.md)).
 
 `createWorld(scene, { ground, wind, maxFragments, chips, items })` (`items` — wspólny świat brył sceny; krok liczy jego
 właściciel przed `update`; bez niego świat zniszczeń ma własny, krok 1/60 s, liczony w `update`) → `{ addHouse(house, { x, z, rot, hidden }),
-addObject(obj3d, { m, pts, r, A, size, kind, sleep }), hit(punkt, J, { radius }), windDamage(x, z, R, speedAt, dt), tornadoDamage(T, windAt, dt) (trąba: promień 3 rdzeni, budzi gruz), collide(bryła) (szybka bryła spoza świata — przedmiot — uderza w część: niszczy albo się odbija),
+addObject(obj3d, { m, pts, r, A, size, kind, sleep }), hit(punkt, J, { radius }), windDamage(x, z, R, speedAt, dt), tornadoDamage(T, windAt, dt) (trąba: promień 3 rdzeni, budzi gruz), collide(bryła, dt) (dt — długość klatki, dla całej drogi; bez niego samo położenie; szybka bryła spoza świata — przedmiot — uderza w część: niszczy albo się odbija),
 update(dt) (szybkie przedmioty wspólnego świata — od 7 m/s — uderzają w części: `collide`), sync(), removeBody(b), stats(), clear(), query(x, z, r), breakPart, drop, reveal, setChar,
 onBreak(fn), onFragment(fn), onReveal(fn), bodies, buildings, batches, env, wake, items, maxFragments, time }`.
 
