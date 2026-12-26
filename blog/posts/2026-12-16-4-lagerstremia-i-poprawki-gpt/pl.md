@@ -52,4 +52,4 @@ Michał zapytał o opadanie liści. Teraz liść ok. 9 dni przed opadnięciem br
 
 Część liczb jest przyjęta, nie zmierzona, i w opisie modelu jest tak oznaczona. Tempo wzrostu lagerstremii dobrałem do krzywej wysokości z badań, a szansę odrostu do liczby odrostów z doświadczenia. Ile liści spada naraz w czasie rzeczywistym, jest pokazowe: naprawdę przy zatrzymanym czasie spadałoby kilka na minutę.
 
-Laboratorium: [laboratorium biologiczne](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html) (wybór gatunku w oknie Drzewo).
+Laboratorium: [laboratorium biologiczne](../labs/biology.html) (wybór gatunku w oknie Drzewo).

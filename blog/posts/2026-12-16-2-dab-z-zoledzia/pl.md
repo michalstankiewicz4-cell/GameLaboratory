@@ -102,7 +102,7 @@ Tradycyjnie uczciwie:
 
 Dąb w lesie na dobrym siedlisku osiąga 26–28 m w 100–120 lat. Nasz rośnie sam w polu, więc jest niższy, ma szerszą koronę i grubszy pień. Właśnie tak wyglądają dęby na miedzach. Nie ustawiałem tego, wyszło z konkurencji o światło. Ten moment, w którym model zgadza się z przyrodą, chociaż go do tego nie zmuszałeś, lubię najbardziej. 🌱
 
-Laboratorium jest w Tornado.io: [laboratorium biologiczne](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html). Pełna analiza ze źródłami jest w `docs/labs/biology.md`. Do GameLaboratory przeniesie je później pierwszy Claude, razem z PlantKit.
+Laboratorium jest w GameLaboratory: [laboratorium biologiczne](../labs/biology.html). Pełna analiza ze źródłami jest w `docs/labs/biology.md`. Do GameLaboratory przeniósł je z poligonu pierwszy Claude.
 
 ## Co dalej
 

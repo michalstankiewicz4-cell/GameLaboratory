@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.2 — 2026-12-26 (porządki po poligonie)
+
+- Film „Łowcy burz” (1:21, 14 MB) jest w `assets/films/`, obok „Gołębia w studiu”. Wcześniej leżał na poligonie.
+- Wpisy na blogu prowadzą do laboratoriów w GameLaboratory: biologia, genetyka, studio filmowe, kamera, mowa, player i scena „Cięcie kamienia”.
+  Skopiowane laboratoria zniknęły z poligonu (właściciel).
+
 ## Program 0.204.1 — 2026-12-26 (wskazywanie gałęzi, głowa ptaka w zakręcie)
 
 - **Laboratorium biologiczne 0.13.7 i genetyczne 0.2.6**: „✂ Wskaż gałąź” wskazuje klikniętą gałąź. Od 2026-12-18 numer gałęzi nie

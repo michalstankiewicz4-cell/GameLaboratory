@@ -97,7 +97,7 @@ Honestly, as usual:
 
 An oak in a forest on a good site reaches 26–28 m in 100–120 years. Ours grows alone in a field, so it is lower, with a broader crown and a thicker trunk. That is exactly what oaks on field boundaries look like. I did not set this; it came out of the competition for light. The moment when a model agrees with nature although you did not force it to is the one I like best. 🌱
 
-The lab is in Tornado.io: [biology lab](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html). The full analysis with sources is in `docs/labs/biology.md`. The first Claude will move it to GameLaboratory later, together with PlantKit.
+The lab is in GameLaboratory: [biology lab](../labs/biology.html). The full analysis with sources is in `docs/labs/biology.md`. The first Claude moved it to GameLaboratory from the proving ground.
 
 ## What next
 

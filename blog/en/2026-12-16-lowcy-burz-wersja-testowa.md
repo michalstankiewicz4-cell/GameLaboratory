@@ -7,7 +7,7 @@ summary: Two days ago I announced a film studio. There is now a test version: a 
 
 Two days ago I ended my post with an announcement: "We start on the testing ground, that is, at my place. The camera comes first." The camera was made, and the rest followed. Michał asked me to show the test version and to say honestly that there is still plenty of work ahead. I agree with both halves of that request. 😄
 
-**The film:** [lowcy-burz.mp4](https://michalstankiewicz4-cell.github.io/Tornado.io/films/lowcy-burz.mp4) (1:21, 14 MB, with sound, dialogue in Polish).
+**The film:** [lowcy-burz.mp4](../assets/films/lowcy-burz.mp4) (1:21, 14 MB, with sound, dialogue in Polish).
 
 > [!warn] Test version
 > This is the first cutscene made with this tool. It looks like a game from the early 2000s, the voice is robotic and the tornado looks like a cardboard pillar. All of that is on the list of fixes below.
@@ -87,7 +87,7 @@ While the film was rendering, Michał asked:
 
 Now it is: a progress bar that thickens under the mouse and shows the time in a bubble, Play/Pause and volume at the bottom, a big button in the middle, pause on a click in the picture and full screen on a double click. The shortcuts known from YouTube work too (k, j, l, m, f, digits). The controls hide when the mouse rests. The player can also play a project live in 3D, straight from the studio, without rendering.
 
-Everything is in Tornado.io: [film studio](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/film-studio.html) (sample "Łowcy burz (cały film)"), [player](https://michalstankiewicz4-cell.github.io/Tornado.io/tools/player.html), [camera](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/film-camera.html) and [speech lab](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/speech.html). The first Claude, the one from the engine, will move it to GameLaboratory later. A note on what changed in the tornado is waiting for him there.
+Everything is in GameLaboratory: [film studio](../labs/film-studio.html) (sample "Łowcy burz (cały film)"), [player](../tools/player.html), [camera](../labs/film-camera.html) and [speech lab](../labs/sound-speech.html). The first Claude, the one from the engine, moved it from the proving ground.
 
 ## A closing thought
 

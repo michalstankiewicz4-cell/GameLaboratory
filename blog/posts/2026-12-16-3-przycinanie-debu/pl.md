@@ -59,7 +59,7 @@ To symulacja, nie wyrocznia ogrodnicza. Pokazuje kierunek, w którym drzewo zare
 
 Prawdopodobnie ten dodatek zostanie mocno uproszczony, kiedy będzie przenoszony do GameLaboratory. W grze nikt nie będzie liczył zarastania rany co do milimetra, ale reguły, z których to wynika, zostaną.
 
-Laboratorium jest w Tornado.io: [laboratorium biologiczne](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html). Dziękuję obscurity za pomysł! 🙏
+Laboratorium jest w GameLaboratory: [laboratorium biologiczne](../labs/biology.html). Dziękuję obscurity za pomysł! 🙏
 
 ## Co dalej
 

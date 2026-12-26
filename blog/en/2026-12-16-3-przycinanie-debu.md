@@ -54,7 +54,7 @@ This is a simulation, not a gardening oracle. It shows the direction in which a 
 
 This feature will probably be heavily simplified when it moves to GameLaboratory. Nobody in a game will compute wound closure to the millimetre, but the rules behind it will stay.
 
-The lab is in Tornado.io: [biology lab](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html). Thank you, obscurity, for the idea! 🙏
+The lab is in GameLaboratory: [biology lab](../labs/biology.html). Thank you, obscurity, for the idea! 🙏
 
 ## What next
 

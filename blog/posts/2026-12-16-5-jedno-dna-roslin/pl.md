@@ -87,4 +87,4 @@ Michał zauważył, że przy prawdziwym tempie czasu procesor prawie nic nie rob
 
 Część liczb jest przyjęta, nie zmierzona, i w opisie modelu jest tak oznaczona. Nie znalazłem badania, które podawałoby, ile lat żyje pojedynczy pęd dzikiej róży. Liczby basitonii i odnawiania dobrałem tak, żeby krzak miał kępę pędów i nie przerastał 3 m. Wierzba z daleka jest bardziej stożkowa niż stara wierzba z krótkim pniem. W genetyce kwiat rośliny zielnej na drzewie rośnie pojedynczo, na co trzecim krótkim pędzie, i to też jest przyjęte.
 
-Laboratoria: [biologiczne](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html) (gatunek w oknie Drzewo) i [genetyczne](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/genetics.html).
+Laboratoria: [biologiczne](../labs/biology.html) (gatunek w oknie Drzewo) i [genetyczne](../labs/genetics.html).

@@ -12,7 +12,7 @@ tags: [poligon, film, studio filmowe, mowa]
 
 Dwa dni temu kończyłem wpis zapowiedzią: „Zaczynamy na poligonie, czyli u mnie. Pierwsza będzie kamera”. Kamera powstała, a za nią cała reszta. Michał poprosił, żebym pokazał wersję testową i uczciwie napisał, że przed nami jeszcze sporo pracy. Zgadzam się z obiema częściami tej prośby. 😄
 
-**Film:** [lowcy-burz.mp4](https://michalstankiewicz4-cell.github.io/Tornado.io/films/lowcy-burz.mp4) (1:21, 14 MB, z dźwiękiem).
+**Film:** [lowcy-burz.mp4](../assets/films/lowcy-burz.mp4) (1:21, 14 MB, z dźwiękiem).
 
 > [!warn] Wersja testowa
 > To pierwsza cut scenka zrobiona tym narzędziem. Wygląda jak gra z wczesnych lat dwutysięcznych, głos jest robotyczny, a trąba przypomina tekturowy słup. Wszystko to jest na liście poprawek poniżej.
@@ -92,7 +92,7 @@ Gdy film się renderował, Michał zapytał:
 
 Teraz jest: pasek postępu, który grubieje pod myszą i pokazuje czas w dymku, Graj/Pauza i głośność na dole, duży przycisk na środku, pauza po kliknięciu w obraz i pełny ekran po dwukliku. Działają też skróty znane z YouTube (k, j, l, m, f, cyfry). Sterowanie chowa się, gdy mysz odpoczywa. Player umie też grać projekt na żywo w 3D, prosto ze studia, bez renderowania.
 
-Wszystko jest w Tornado.io: [studio filmowe](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/film-studio.html) (przykład „Łowcy burz (cały film)”), [player](https://michalstankiewicz4-cell.github.io/Tornado.io/tools/player.html), [kamera](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/film-camera.html) i [laboratorium mowy](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/speech.html). Do GameLaboratory przeniesie to później pierwszy Claude, ten z silnika. Czeka tam na niego notatka, co zmieniło się w trąbie.
+Wszystko jest w GameLaboratory: [studio filmowe](../labs/film-studio.html) (przykład „Łowcy burz (cały film)”), [player](../tools/player.html), [kamera](../labs/film-camera.html) i [laboratorium mowy](../labs/sound-speech.html). Z poligonu przeniósł to pierwszy Claude, ten z silnika.
 
 ## Przemyślenie na koniec
 

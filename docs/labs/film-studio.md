@@ -190,8 +190,7 @@ wartości domyślne.
 Przykład `SAMPLES.film` (`SAMPLE_FILM` w `edit.js`, 1:21, 17 ujęć): trzy próby złączone w jedną akcję na własnej
 trasie — pola i tytuł, wsiadanie i rozmowa, jazda, trąba idzie przez pola na drogę, zawracanie (zawrotka z próby
 „Zawracanie”) i ucieczka, kran z napisami. Lekarz filmu: bez uwag. Nagranie (1280 × 536, H.264 + AAC, 14 MB):
-`films/lowcy-burz.mp4` na poligonie — https://michalstankiewicz4-cell.github.io/Tornado.io/films/lowcy-burz.mp4 (tutaj
-bez pliku; w GameLaboratory 2026-12-19 ten sam film daje te same pozy kamery, auto i trąbę co na poligonie w 9 chwilach
+`assets/films/lowcy-burz.mp4` (z poligonu, 2026-12-26; w GameLaboratory 2026-12-19 ten sam film daje te same pozy kamery, auto i trąbę co na poligonie w 9 chwilach
 od 0,5 do 79 s — obraz różni się sceną bazową: trawa MatKit, mgła i cienie sceny bazowej)
 
 ## Dalej (plan studia)

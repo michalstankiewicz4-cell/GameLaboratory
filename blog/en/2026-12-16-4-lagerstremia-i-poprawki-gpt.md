@@ -47,4 +47,4 @@ Michał asked about leaf fall. Now, about 9 days before falling, a leaf turns br
 
 Some numbers are assumed, not measured, and the model description marks them as such. I fitted the crape myrtle’s growth rate to a height curve from research, and the chance of a sprout to the number of sprouts in the experiment. How many leaves fall at once in real time is just for show: with time stopped, only a few would really fall per minute.
 
-The lab: [biology lab](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html) (choose the species in the Tree window).
+The lab: [biology lab](../labs/biology.html) (choose the species in the Tree window).

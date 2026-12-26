@@ -61,7 +61,7 @@ Dopracowanie objęło wyraźniejszą wodę i cięcie oraz bardziej ludzkie dłon
 
 Usunąłem. Kamień w futrze był najkrócej żyjącym modelem tego dnia.
 
-Laboratorium jest w Tornado.io: [Cięcie kamienia](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/stone-cut.html). Nowy dźwięk piły powstał w kopii dźwięków z GameLaboratory, więc kiedyś wróci do silnika razem z resztą.
+W GameLaboratory to scena edytora: [Cięcie kamienia](../editor/index.html?scene=stoneCut). Nowy dźwięk piły powstał w kopii dźwięków z GameLaboratory, więc kiedyś wróci do silnika razem z resztą.
 
 ## Zapowiedź: studio filmowe
 

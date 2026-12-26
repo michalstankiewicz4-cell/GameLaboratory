@@ -82,4 +82,4 @@ Michał noticed that at real time speed the CPU does almost nothing, even with m
 
 Some numbers are assumed, not measured, and the model description marks them so. I found no study giving how many years a single dog rose shoot lives. I chose the basitony and renewal numbers so that the bush forms a clump of shoots and does not grow beyond 3 m. From a distance the willow is more conical than an old willow with a short trunk. In the genetics lab, a herbaceous flower on a tree grows singly, on every third short shoot, and that is assumed too.
 
-Labs: [biology](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/biology.html) (species in the Tree window) and [genetics](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/genetics.html).
+Labs: [biology](../labs/biology.html) (species in the Tree window) and [genetics](../labs/genetics.html).

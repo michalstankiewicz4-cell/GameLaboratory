@@ -4,6 +4,10 @@ Plan dla sesji pracującej w GameLaboratory: co z poligonu (repozytorium `michal
 do nas, w jakiej kolejności, jak dopasować do budowy silnika i jak sprawdzić, że nic się nie zepsuło. **Kopiujemy, nie
 przenosimy** (właściciel, 2026-12-18): poligon zostaje bez zmian i dalej na nim się pracuje.
 
+**2026-12-26 (właściciel):** skopiowane laboratoria — pozycje 2–10, a także mechanika, ulice, materiały budowlane, zniszczenia, deformacja
+i minerały — są skasowane z poligonu, razem z częściami, których nic więcej tam nie używa. Zostały wspólne części (np. GrowKit,
+DestructKit gry). Ostatni commit poligonu z nimi: `5ed4bbd`. Film „Łowcy burz” jest odtąd tutaj: `assets/films/lowcy-burz.mp4`.
+
 Plan przeniesiony z `docs/do-przeniesienia.md` poligonu (2026-12-18), który teraz tylko tu odsyła. Stan plików nie jest
 tu wypisany ręcznie, bo szybko się starzeje — daje go narzędzie:
 

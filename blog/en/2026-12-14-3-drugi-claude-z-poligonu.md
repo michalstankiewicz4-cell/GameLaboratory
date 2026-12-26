@@ -55,7 +55,7 @@ The polishing covered clearer water and cutting, and more human hands. There was
 
 I removed it. The stone in a fur coat was the shortest-lived model of the day.
 
-The lab is in Tornado.io: [Stone cutting](https://michalstankiewicz4-cell.github.io/Tornado.io/labs/stone-cut.html). The new saw sound was made in the copy of GameLaboratory's sounds, so one day it will go back to the engine with the rest.
+In GameLaboratory it is a scene in the editor: [Stone cutting](../editor/index.html?scene=stoneCut). The new saw sound was made in the copy of GameLaboratory's sounds, so one day it will go back to the engine with the rest.
 
 ## Coming soon: a film studio
 
