@@ -2745,24 +2745,22 @@
   "counts": {
    "hidden": 2,
    "sliver": 13,
-   "speck": 16,
-   "zfight": 1
+   "speck": 17
   },
   "fingerprint": {
-   "drawCalls": 480,
+   "drawCalls": 488,
    "materials": 44,
    "size": [
     8,
     3.6,
     8
    ],
-   "triangles": 239897
+   "triangles": 240089
   },
   "where": {
    "hidden": "f0ed04f5",
    "sliver": "4de040a9",
-   "speck": "1dac12a5",
-   "zfight": "8773b2c0"
+   "speck": "1c41db6f"
   }
  },
  "interiors/tiled-room": {
@@ -9675,14 +9673,14 @@
    "sliver": 1
   },
   "fingerprint": {
-   "drawCalls": 16,
-   "materials": 3,
+   "drawCalls": 24,
+   "materials": 4,
    "size": [
     2.41,
     0.75,
     0.95
    ],
-   "triangles": 18252
+   "triangles": 18444
   },
   "where": {
    "sliver": "5b2a05df"
