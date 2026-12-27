@@ -11,7 +11,7 @@ import { halfExtents, shapeOf, propsOf } from '../../models/junkyard/properties.
 
 export const ENVIRONMENTS = ['land'];
 let texP = null;
-const textures = () => { if (typeof document === 'undefined') return; (texP || (texP = import('../../models/junkyard/textures.js'))).then((t) => t.applyTextures()); };
+const textures = () => { if (typeof document === 'undefined') return; (texP || (texP = import('../../models/junkyard/textures.js').catch((e) => { texP = null; throw e; }))).then((t) => t.applyTextures()); };
 
 export async function itemKit() {
   const mods = {};

@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.6 — 2026-12-27 (pilnowanie naprawionych błędów)
+
+Prośba właściciela: żeby błędy z audytu GPT, które już naprawiliśmy, nie wróciły po cichu.
+
+- **Doktor modeli 1.22.0**: nowa kontrola `body` — czy z części budynku da się zrobić bryłę do fizyki (najwyżej 64 narożniki, niezerowa
+  objętość). Wszystkie budynki przechodzą; bez tej kontroli błąd wyszedłby dopiero, gdy część odpadnie w grze.
+- **Próby naprawionych błędów** (`tools/quality/tests/`): 27 bez przeglądarki (ok. 3 s, przy każdej kontroli statycznej) i 8 na stronach.
+  Każda na kodzie sprzed naprawy wykazuje swój błąd; wyjątkiem jest P-65b, która pilnuje przyszłych budynków.
+- **Nowa reguła `js/cached-reject`**: nieudane wczytanie zapamiętane na zawsze. Znalazła 5 miejsc, wszystkie poprawione:
+  **laboratorium sztuki 1.3.14** (Ekspertyza po błędzie sieci wczytuje się przy następnej próbie, P-387), tekstury złomowiska
+  (scena i przedmioty), przełącznik widoku strony startowej, rzeźby w Ekspertyzie.
+- **Nowa próba „dwie szybkie zmiany”** (`race`): przełącza listy laboratorium raz za razem i sprawdza, czy zostało to, co wybrano na końcu.
+- GitHub: nowe zadanie `quality-tests-race` w 6 częściach.
+
 ## Program 0.204.5 — 2026-12-26 (błędy z audytu GPT: zniszczenia)
 
 Sprawdzone 24 zgłoszenia o zniszczeniach i wspólnym świecie brył z `AUDYT_POLIGONU.md`: wszystkie prawdziwe. Każde powtórzone na starym kodzie

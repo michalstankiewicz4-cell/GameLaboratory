@@ -26,6 +26,8 @@
 //   clash      in an assembly (opts.components): a piece of one model enters a closed piece of ANOTHER model    warning
 //              deeper than opts.clashDepth (bolt head in a stand, part through a housing) — models must not
 //              interpenetrate; touching and fits (shaft in its bore) are fine
+//   body       a physics body cannot be built from its corners (opts.bodies): more than 64 of them, or they span no      error
+//              volume — in the game this would throw only when the piece breaks off
 //   hidden     a piece entirely inside another one — drawn for nothing (a see-through one hides nothing)  info
 //   speck      a piece too small to ever be seen — a draw call (or triangles) for nothing     info
 //   sliver     long, thin triangles that shade badly (needles)                                info
@@ -56,13 +58,16 @@
 //   opts.budget      { triangles, drawCalls, measured: { triangles, drawCalls } } for "budget"
 //   opts.colliders   [{ at: [x,y,z], half: [hx,hy,hz], rot?: [rx,ry,rz], name? }] — the model's collider boxes in its
 //                    own frame, for "pierce"; opts.pierceOk(a, b) → true for crossings that are meant
+//   opts.bodies      [{ name, pts, mesh? }] — convex bodies the game makes of the model's pieces (pts: [x, y, z, …] corners),
+//                    for "body": built for real with js/behaviors/land/convex.js
 //   opts.components  [Object3D] — the separate models of an assembly (scene) for "clash"; a piece belongs to the nearest
 //                    listed ancestor; opts.clashDepth (default 0.3 mm), opts.clashOk(compA, compB) → true when meant;
 //                    userData.clashWith = [name suffixes] on a part — it may enter only those models (a pin in a bore)
 import * as THREE from '../../vendor/three/three.module.js';
+import { convexFromPoints } from '../../js/behaviors/land/convex.js';
 
-export const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'dangling', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'uvstretch', 'hidden', 'speck', 'sliver', 'uvsmear'];
-export const SEVERITY = { nan: 'error', inverted: 'error', facing: 'error', seethrough: 'error', arc: 'warning', zfight: 'warning', floating: 'warning', dangling: 'warning', waterline: 'warning', poke: 'warning', budget: 'warning', pierce: 'warning', clash: 'warning', uvstretch: 'warning', hidden: 'info', speck: 'info', sliver: 'info', uvsmear: 'info' };
+export const CHECKS = ['nan', 'inverted', 'facing', 'seethrough', 'arc', 'zfight', 'floating', 'dangling', 'waterline', 'poke', 'budget', 'pierce', 'clash', 'body', 'uvstretch', 'hidden', 'speck', 'sliver', 'uvsmear'];
+export const SEVERITY = { nan: 'error', body: 'error', inverted: 'error', facing: 'error', seethrough: 'error', arc: 'warning', zfight: 'warning', floating: 'warning', dangling: 'warning', waterline: 'warning', poke: 'warning', budget: 'warning', pierce: 'warning', clash: 'warning', uvstretch: 'warning', hidden: 'info', speck: 'info', sliver: 'info', uvsmear: 'info' };
 export const ABOUT = {
   nan: 'positions that are not numbers (broken maths)',
   inverted: 'closed shape built inside-out: its outside is culled',
@@ -77,6 +82,7 @@ export const ABOUT = {
   budget: 'over the per-ship budget of the game',
   pierce: 'a collider passes right through a thin one (things moving along it stop there)',
   clash: 'a piece of one model enters another model of the assembly',
+  body: 'a physics body cannot be built from this piece',
   uvstretch: 'the texture converges (squeezed) or is pulled out (stretched, smeared) on part of the surface',
   uvsmear: 'the whole piece\'s texture stretched one way (UVs not in metres)',
   hidden: 'piece entirely inside another, drawn for nothing',
@@ -918,6 +924,20 @@ export function examine(root, opts = {}) {
     }
   }
   lap('clash', t);
+
+  // body: every convex body the game would make of the pieces is built for real (once per shape); one that cannot be built
+  // is a mistake of the model — in the game it would show only when the piece breaks off
+  t = performance.now();
+  if (run.has('body') && opts.bodies) {
+    const known = new Map();
+    for (const b of opts.bodies) {
+      const p = b.pts, key = Array.from(p, (x, i) => (x - p[i % 3]).toFixed(5)).join();   // the same shape elsewhere: the same answer
+      if (!known.has(key)) { let err = ''; try { convexFromPoints(p, 1); } catch (e) { err = e.message.replace(/^\w+: /, ''); } known.set(key, err); }
+      const err = known.get(key); if (!err || (!opts.ignoreAllow && b.mesh && allowed(b.mesh, 'body'))) continue;
+      findings.push({ check: 'body', severity: SEVERITY.body, parts: [b.name], detail: `no physics body: ${err} (it has ${p.length / 3} corners)`, meshes: b.mesh ? [b.mesh] : [], src: [] });
+    }
+  }
+  lap('body', t);
 
   // hidden: every sampled vertex inside another closed piece
   t = performance.now();

@@ -9709,6 +9709,7 @@
  "test/bench": {
   "counts": {
    "arc": 1,
+   "body": 1,
    "budget": 1,
    "clash": 1,
    "dangling": 1,
@@ -9739,6 +9740,7 @@
   },
   "where": {
    "arc": "fa44eb87",
+   "body": "27d86749",
    "budget": "811c9dc5",
    "clash": "43c6a0b9",
    "dangling": "78fee19a",

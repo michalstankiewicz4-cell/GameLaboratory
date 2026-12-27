@@ -128,6 +128,29 @@ export const RULES = [
     },
   },
   {
+    id: 'js/cached-reject', level: 'error',
+    what: 'a promise kept for the next calls (if (x) return x; x = …; x ||= import(…)) is forgotten when it fails — otherwise one failed load blocks the feature until the page is reloaded',
+    applies: (p) => /\.m?js$/.test(p),
+    check(src) {
+      const c = code(src), out = [];
+      // przypisanie obietnicy: import(), fetch(), new Promise, Promise.all, natychmiast wywołana funkcja async
+      for (const m of c.matchAll(/([\w$]+(?:\[[^\]\n]+\])?)\s*(\|\|=|\?\?=|=)\s*(?:import\(|fetch\(|new Promise\(|Promise\.all\(|\(\s*async\b)/g)) {
+        const x = m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), pre = c.slice(Math.max(0, m.index - 900), m.index);
+        if (/\b(?:const|let|var)\s+$/.test(pre)) continue;   // świeża zmienna, nie pamięć
+        const kept = m[2] !== '=' || new RegExp(`if\\s*\\(\\s*!?${x}\\s*\\)|${x}\\s*(?:\\|\\||\\?\\?)\\s*\\(?\\s*$`).test(pre); if (!kept) continue;
+        // po błędzie zapomniana: x = null / undefined albo delete x, w catch, w drugiej funkcji then albo w finally
+        if (new RegExp(`(?:catch|finally|=>)[^;]{0,120}(?:;[^;]{0,120}){0,3}(?:\\b${x}\\s*=\\s*(?:null|undefined)|delete\\s+${x})`).test(c.slice(m.index))) continue;
+        out.push({ line: lineOf(c, m.index), msg: `${m[1]}: a failed promise is kept for good — forget it on failure (.catch((e) => { ${m[1]} = null; throw e; }))` });
+      }
+      return out;
+    },
+    samples: {
+      bad: ["let ready = null;\nexport function load() {\n  if (ready) return ready;\n  ready = (async () => { await one(); })();\n  return ready;\n}", "loaded[v] ||= import(VIEWS[v]);", "(tex || (tex = import(P))).then((t) => t.go());"],
+      good: ["let ready = null;\nexport function load() {\n  if (!ready) ready = (async () => { await one(); })().catch((e) => { ready = null; throw e; });\n  return ready;\n}",
+        "loaded[v] ||= import(VIEWS[v]).catch((e) => { delete loaded[v]; throw e; });", "const mod = await import(P);", "if (busy) return; busy = (async () => { await work(); })(); try { await busy; } finally { busy = null; }"],
+    },
+  },
+  {
     id: 'html/inline-style', level: 'error',
     what: 'no style= attributes and no <style> blocks in pages (CSP style-src \'self\'; styles via CSSOM or the page stylesheet)',
     applies: (p) => p.endsWith('.html'),

@@ -32,7 +32,7 @@ export async function setView(v, remember = true) {
     keep(v);
     if (v === 'ui' && location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
-  loaded[v] ||= import(VIEWS[v]);
+  loaded[v] ||= import(VIEWS[v]).catch((e) => { delete loaded[v]; throw e; });   // nieudany widok: następny wybór próbuje od nowa
   try {
     const view = await loaded[v];
     if (document.body.dataset.view === v) view.show();

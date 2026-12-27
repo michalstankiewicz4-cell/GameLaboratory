@@ -18,6 +18,8 @@ import { serve, loadPlaywright, openContext, closeNow, GL_ARGS, PLAYWRIGHT_HINT 
 import { mutate, probePage } from './probe.mjs';
 import { probeSaves } from './saves.mjs';
 import { probeLeak } from './leak.mjs';
+import { probeRace, raceSelfTest } from './race.mjs';
+import { probeTests, PAGE_TESTS } from './tests/pages.mjs';
 
 export { loadPlaywright };
 // strony celowo pominięte (z powodem — trafia do raportu)
@@ -47,7 +49,7 @@ function keysOf(root, lab) {
   return [...keys];
 }
 
-export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
+export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak', 'tests', 'race'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
   const pw = loadPlaywright();
   if (!pw) return { error: PLAYWRIGHT_HINT, findings: [], runs: [], skipped: [] };
   // serwer i Chromium: błąd startu — sprawdzenie niepełne (kod 2) z raportem, nie wyjątek narzędzia; zawsze sprzątane
@@ -63,7 +65,8 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     for (const mode of modes) {
       // zapisy gry — tylko gotowe sceny; wyciek — tylko laboratoria (inne strony tych trybów nie mają)
       if (mode === 'saves' && !p.url.startsWith('editor/index.html?scene=')) continue;
-      if (mode === 'leak' && !p.lab) continue;
+      if ((mode === 'leak' || mode === 'race') && !p.lab) continue;
+      if (mode === 'tests' && !PAGE_TESTS.some((t) => t.page === p.url)) continue;   // próby naprawionych błędów — strony, które je mają
       queue.push({ ...p, mode });
     }
   }
@@ -75,12 +78,12 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     try { await check(job, browser); } finally { await closeNow(browser); }
   }
   async function check(job, browser) {
-    if (job.mode === 'saves' || job.mode === 'leak') {
+    if (['saves', 'leak', 'tests', 'race'].includes(job.mode)) {
       if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: job.mode, why: 'the clean run did not start (reported there)' }); return; }
       const t0 = Date.now(), limit = SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout;
       const got = job.mode === 'saves'
         ? await probeSaves({ browser, base, scene: job.url.split('scene=')[1], timeout: limit, log })
-        : await probeLeak({ browser, base, url: job.url, timeout: limit, log });
+        : await { leak: probeLeak, tests: probeTests, race: probeRace }[job.mode]({ browser, base, url: job.url, timeout: limit, log });
       runs.push({ page: job.url, mode: job.mode, status: got.some((f) => f.level === 'incomplete') ? 'incomplete' : 'ok', ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
       return;
@@ -151,9 +154,12 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   // (gotowe sceny w edytorze, SLOW_PAGES) — pojedynczo: kilka dużych scen naraz na programowej karcie graficznej gubi
   // kontekst WebGL (błędy shaderów „VALIDATE_STATUS false”) i przekracza czasy — to byłby błąd środowiska, nie strony
   // próby API też pojedynczo: obok innych stron programowa karta graficzna wydłuża budowy ponad limit obietnicy (12 s)
-  const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url] || j.mode === 'api' || j.mode === 'saves' || j.mode === 'leak';
+  const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url] || ['api', 'saves', 'leak', 'tests', 'race'].includes(j.mode);
   const runAll = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await one(list[i++]); })); };
   try {
+    if (queue.some((j) => j.mode === 'race')) {   // próba, która nie widzi własnej złej próbki, nie może dać zielonego wyniku
+      const b = await launch(); try { for (const msg of await raceSelfTest(b)) findings.push({ level: 'incomplete', rule: 'quality/self-test', page: '', mode: 'race', msg }); } finally { await closeNow(b); }
+    }
     for (const clean of [true, false]) {
       const part = queue.filter((j) => (j.mode === 'clean') === clean);
       await runAll(part.filter((j) => !heavy(j)), jobs);

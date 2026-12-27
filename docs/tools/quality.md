@@ -9,13 +9,14 @@ każdej strony, także z zepsutym zapisem w pamięci przeglądarki.
 node tools/quality.mjs                    # całość: statyczna + przeglądarka
 node tools/quality.mjs --static           # tylko statyczna (kilka sekund, bez Playwright)
 node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, tylko strony z tym fragmentem adresu
-  --modes=clean,values,json,mutate,api   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --out=tools/out/quality
+  --modes=clean,values,json,mutate,api,saves,leak,tests,race   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --out=tools/out/quality
   --history=tools/out/quality/history.json   --no-history
+node tools/quality/tests/run.mjs --only=P-61   # jedna próba naprawionego błędu, z liczbami
 ```
 
 `--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
 podzielona na równoległe zadania z limitem 150 s na stronę: `quality` (tryby `clean,values,json,mutate`) w 6 częściach, po 2
-strony naraz, `quality-api` (próby API) w 8 i `quality-saves-leak` (zapisy gry i wyciek) w 8, strona po stronie — programowa
+strony naraz, `quality-api` (próby API) w 8 i `quality-saves-leak` (zapisy gry i wyciek) w 8, `quality-tests-race` (próby naprawionych błędów i dwie szybkie zmiany) w 6, strona po stronie — programowa
 karta graficzna runnera GitHub jest kilka razy wolniejsza niż lokalna.
 
 **Zaległe klatki** (naprawione w 0.198.0). Chromium bez okna zgłasza kolejne klatki także wtedy, gdy programowa karta nie
@@ -54,6 +55,7 @@ wszystkie laboratoria sama — tu są otwierane bezpośrednio). Pominięte bywaj
 | `js/proto-in` | sprawdzenie klucza z zewnątrz przez `in` w tabeli (`k in DEFAULTS`, `v in list`, `x in TYPES`) — przepuszcza „constructor”, „toString” (przegląd GPT 2026-12-04: 3 laboratoria i 2 kity) | `Object.hasOwn(tabela, klucz)` |
 | `labs/measure-cleanup` | pomiar kosztu w laboratorium (`$('measure').onclick`, `async function measure…`) z `await`, ale bez `runMeasure()` / `finally` (przegląd GPT 2026-12-04: woda, wygląd, filtry, opcje grafiki) | `runMeasure({ button, undo }, async () => …)` z `js/labs/shared/measure.js`: jeden pomiar naraz, okna zamrożone, sprzątanie zawsze |
 | `repo/js-only` | plik `.py` w repozytorium (poza `vendor/`) — projekt jest w JavaScript (dwa skrypty zostały po przeniesieniu narzędzi w 0.146.0) | narzędzie w Node (`tools/*.mjs`) |
+| `js/cached-reject` | obietnica zapamiętana dla następnych wywołań (`if (x) return x; x = …`, `x \|\|= import(…)`), której po błędzie nikt nie zapomina: jedno nieudane wczytanie blokuje funkcję do odświeżenia strony (audyt GPT, P-18, P-387; przy wprowadzeniu znalazła 5 miejsc) | `.catch((e) => { x = null; throw e; })` |
 | `html/inline-style` | `style=` albo `<style>` w stronach (CSP `style-src 'self'`) | klasa w arkuszu strony albo CSSOM |
 | `html/log-first` | pierwszy skrypt strony to nie `ui/shell/log.js` (dziennik ma złapać błędy od początku; `ld+json` się nie liczy) | `log.js` przed `versions.js` |
 | `catalog/coverage` | strona `labs/*.html` spoza `ui/data/catalog.js` albo plik katalogu, którego nie ma | wpis w katalogu |
@@ -63,6 +65,18 @@ tymczasowe. Reguła, która nie przechodzi własnych próbek, daje kod 2: narzę
 
 Wzorce są celowo proste (tekst, bez drzewa składni); komentarze nie liczą się jak kod. Pliki `tools/quality/` są
 wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale nie ze składni.
+
+## Próby naprawionych błędów (`tools/quality/tests/`)
+
+Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
+`tests/regression`. Losowość ma ziarno, więc wynik jest zawsze ten sam.
+
+- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha) i `state.mjs` (zapisy, reguły gry, nagrywanie) — bez
+  przeglądarki, ok. 3 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
+  i `Worker` (`env.mjs`). `node tools/quality/tests/run.mjs [folder] [--only=P-61]` — `folder` to inna kopia repozytorium.
+- `pages.mjs` — to, co wymaga strony (biologia, film, player, gra, miasto): tryb `tests` części w przeglądarce.
+- **Nowa próba:** wpis `{ id, name, run }`; `t.ok(warunek, opis z liczbami)`. Najpierw uruchomić ją na kopii sprzed naprawy
+  (`git worktree add ../przed <commit>`) — musi zgłosić błąd. Próba, która przechodzi także tam, niczego nie pilnuje.
 
 ## Część w przeglądarce (`tools/quality/browser.mjs`)
 
@@ -120,6 +134,13 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
   miasta (0.173.3): tekstura wracała na kartę w przebiegu cieni three.js po zwolnieniu — `disposeLate` w
   `js/render/dispose.js` (`docs/guides/gotchas.md`, „Freeing GPU memory”). Podejrzenie potwierdzają cztery dalsze obejścia (0.198.1): w laboratorium efektów liczba żywych
   wybuchów w chwili pomiaru jest przypadkowa. Strona bez list — nic do sprawdzenia. W dzienniku: liczniki po każdym obejściu.
+- `tests` — próby naprawionych błędów, które wymagają strony (`tools/quality/tests/pages.mjs`, wyżej).
+- `race` (0.204.6, `tools/quality/race.mjs`) — rodzina „starszy wynik zastępuje nowszy” (audyt GPT: P-02, P-06, P-21, P-53,
+  P-121, P-284): do 4 list wyboru laboratorium, na każdej A i zaraz potem B — naraz i w trzech chwilach liczenia A. Zostać ma B.
+  Stan rozpoznaje po liczbie narysowanych wierzchołków w klatce i po tekście okien; najpierw spokojnie B, A, B, a podpis liczy się
+  tylko wtedy, gdy B wyszło dwa razy tak samo i inaczej niż A (losowe i ruchome widoki odpadają same). Stan jak po A, powtórzony
+  dwa razy, to `race/stale`. Nie widzi: zmian spoza list (przyciski, pliki, API — na to są próby `tests`), różnic samego koloru
+  ani dźwięku. Strona próbna z tym błędem musi wypaść (samosprawdzenie). W dzienniku: które listy dało się porównać.
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są
   dla rodzin, które wróciły co najmniej w kilku miejscach.
 - Zbiera: wyjątki strony (`browser/pageerror`), błędy konsoli (`browser/console-error`), odpowiedzi ≥ 400 i nieudane

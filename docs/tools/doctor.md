@@ -67,6 +67,7 @@ wskazywał jedną część.
 | `budget` | ostrzeżenie | model przekracza budżet gry (`opts.budget`) |
 | `pierce` | ostrzeżenie | zderzacz przechodzi na wylot przez cienki zderzacz — np. zsyp przez ściankę kosza: to, co się zsuwa, staje na ściance (`opts.colliders`) |
 | `clash` | ostrzeżenie | w złożeniu (`opts.components` — osobne modele sceny) część jednego modelu wchodzi w zamkniętą bryłę innego głębiej niż `opts.clashDepth` (domyślnie 0,3 mm) — np. łeb śruby w podporze, część przez obudowę; szczegóły niżej |
+| `body` | błąd | z części nie da się zrobić bryły do fizyki: ponad 64 narożniki albo zerowa objętość (`opts.bodies` — narożniki brył, które gra robi z części; doktor buduje je naprawdę, `js/behaviors/land/convex.js`). W grze wyszłoby to dopiero, gdy część odpadnie. Działa dla budynków z części (HouseKit); budynki Warszawy, z tysiącami części, sprawdza próba P-65b (`docs/tools/quality.md`) |
 | `uvstretch` | ostrzeżenie | tekstura na części zbiega się albo rozciąga (biegun, ściśnięty środek, zagłębienie, wybrzuszenie); tylko w porównaniu z resztą części; szczegóły niżej |
 | `hidden` | info | część w całości wewnątrz innej (nieprzezroczystej — przez przezroczystą ją widać) |
 | `speck` | info | część za mała, by ją zobaczyć |

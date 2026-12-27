@@ -220,12 +220,13 @@ let raf3 = 0; function show3dSoon() { if (!raf3) raf3 = requestAnimationFrame(()
 const EX0 = { kind: 'painting', seed: 1, artist: '', profile: '', tells: null, view: 'normal' };
 let mode = 'paint', ex = (() => { try { return { ...EX0, ...JSON.parse(localStorage.getItem(KEY + '.exam') || 'null') }; } catch { return { ...EX0 }; } })(), exObj = null, examReady = null;
 const exSave = () => { try { localStorage.setItem(KEY + '.exam', JSON.stringify(ex)); localStorage.setItem(KEY + '.mode', mode); } catch { /* private mode */ } };
+const examDone = new Set();   // wczytane skrypty: po błędzie następna próba bierze tylko brakujące (klasycznych nie wolno wykonać drugi raz)
 function loadExam() {
   if (examReady) return examReady;
   const base = new URL('../js/render/art/exam/', location.href).href;
-  const one = (f) => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = base + f; sc.onload = ok; sc.onerror = () => no(new Error('cannot load ' + f)); document.body.append(sc); });
+  const one = (f) => (examDone.has(f) ? null : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = base + f; sc.onload = () => { examDone.add(f); ok(); }; sc.onerror = () => { sc.remove(); no(new Error('cannot load ' + f)); }; document.body.append(sc); }));
   examReady = (async () => { await import('../../core/three-global.js'); window.GameLabRng = await import('../../core/rng.js'); await one('exam.js');   // skrypty klasyczne ekspertyzy: generatory z ziarnem przez window.GameLabRng (import w nich nie działa)
- for (const f of window.ArtExam.SCRIPTS) if (f !== 'exam.js') await one(f); })();
+ for (const f of window.ArtExam.SCRIPTS) if (f !== 'exam.js') await one(f); })().catch((e) => { examReady = null; throw e; });
   return examReady;
 }
 const VIEW_NAMES = { normal: 'Normal', raking: 'Raking light', uv: 'UV', ir: 'Infrared', xray: 'X-ray', crackview: 'Craquelure', back: 'Back', trans: 'Transmitted light', edge: 'Edge', wmbath: 'Watermark bath' };

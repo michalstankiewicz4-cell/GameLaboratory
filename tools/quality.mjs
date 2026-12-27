@@ -3,13 +3,14 @@
 // z 2026-12-02 i jego analiza, AI_COLLABORATION.md). Dwie części:
 //   statyczna — składnia każdego pliku JS (moduł ES naprawdę jako moduł, tools/quality/syntax-worker.mjs), reguły
 //     z próbkami (tools/quality/static.mjs: gest bez anulowania, klawisze bez utraty fokusu, wynik saveAsset(),
-//     style= w stronach, log.js pierwszy) i zakres katalogu;
+//     style= w stronach, log.js pierwszy, nieudane wczytanie zapamiętane na zawsze), zakres katalogu i próby
+//     naprawionych błędów bez przeglądarki (tools/quality/tests/run.mjs);
 //   w przeglądarce — każda strona z katalogu × czysta pamięć / zepsute wartości / uszkodzony JSON
 //     (tools/quality/browser.mjs; Playwright).
 // Wynik: tools/out/quality/report.json i report.md, podsumowanie na ekranie. Kod wyjścia: 0 — sprawdzony cały zakres,
 // bez błędów; 1 — błędy; 2 — kontrola niepełna (reguła nie przeszła własnych próbek, brak Playwright, żadnych stron,
 // strona się nie otworzyła albo nie skończyła ładowania). Zielony wynik nigdy nie znaczy „nic nie sprawdzono”.
-//   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json,mutate,api,saves,leak] [--jobs=4]
+//   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json,mutate,api,saves,leak,tests,race] [--jobs=4]
 //                          [--settle=2500] [--timeout=60000] [--shard=1/4] [--out=tools/out/quality]
 //   --shard=i/n — tylko co n-ta strona katalogu, od i-tej (CI dzieli przeglądarkę na n równoległych zadań);
 //   --timeout — limit ładowania strony [ms] (wolniejsza maszyna, np. GitHub Actions — dłuższy)
@@ -25,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { RULES, runRules, selfTest, jsFiles, htmlPages, isModule, catalogFindings, jsOnlyFindings } from './quality/static.mjs';
 import { runBrowser, pagesFromCatalog } from './quality/browser.mjs';
+import { PAGE_TESTS } from './quality/tests/pages.mjs';
 import { loadHistory, updateHistory, historySelfTest } from './quality/history.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,6 +52,13 @@ function syntax(files) {
   const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', join(ROOT, 'tools/quality/syntax-worker.mjs')], { input: JSON.stringify(list), maxBuffer: 64 << 20 });
   if (r.status !== 0) throw new Error('syntax worker failed: ' + String(r.stderr).slice(0, 400));
   return JSON.parse(String(r.stdout)).map((x) => ({ rule: 'js/syntax', level: 'error', file: x.file.slice(ROOT.length + 1), line: x.line, msg: x.message }));
+}
+// próby naprawionych błędów (osobny proces: podstawiają atrapy document i Worker); bez wyniku — sprawdzenie niepełne
+function regressions() {
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/quality/tests/run.mjs'), '--json'], { maxBuffer: 64 << 20, timeout: 300000 });
+  let list; try { list = JSON.parse(String(r.stdout)); } catch { throw new Error('the regression tests did not finish: ' + (String(r.stderr).trim().split('\n')[0] || r.signal || 'no output').slice(0, 300)); }
+  if (!list.length) throw new Error('no regression tests ran');
+  return { n: list.length, findings: list.filter((t) => !t.ok).map((t) => ({ rule: 'tests/regression', level: 'error', file: t.file, line: 0, msg: `${t.id} ${t.name}: ${t.lines.filter((l) => !l.good).map((l) => l.info).join('; ')}`.slice(0, 500) })) };
 }
 // próbki reguły składni: plik z błędem musi wypaść, poprawny moduł — przejść
 function syntaxSelfTest() {
@@ -77,9 +86,10 @@ const CAT = catalog();
 if (doStatic) {
   const js = jsFiles(ROOT), html = htmlPages(ROOT);
   const st = [...syntax(js), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT), ...jsOnlyFindings(ROOT)];
-  findings.push(...st);
-  report.static = { files: js.length + html.length, js: js.length, html: html.length, rules: ['js/syntax', ...RULES.map((r) => r.id), 'catalog/coverage'], findings: st.length };
-  say(`static: ${js.length} JS files, ${html.length} pages, ${report.static.rules.length} rules — ${st.length} finding(s)`);
+  let tests = { n: 0, findings: [] }; try { tests = regressions(); } catch (e) { incomplete.push({ rule: 'tests/no-run', msg: e.message }); }
+  st.push(...tests.findings); findings.push(...st);
+  report.static = { files: js.length + html.length, js: js.length, html: html.length, rules: ['js/syntax', ...RULES.map((r) => r.id), 'catalog/coverage', 'tests/regression'], tests: tests.n, findings: st.length };
+  say(`static: ${js.length} JS files, ${html.length} pages, ${report.static.rules.length} rules, ${tests.n} regression tests — ${st.length} finding(s)`);
 }
 if (doBrowser) {
   const want = arg('pages', '').split(',').filter(Boolean);
@@ -87,7 +97,7 @@ if (doBrowser) {
   const pages = pagesFromCatalog(CAT).filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
   if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
   else {
-    const MODES = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak'];
+    const MODES = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak', 'tests', 'race'];
     const modes = arg('modes', MODES.join(',')).split(',').map((s) => s.trim()), badModes = modes.filter((m) => !MODES.includes(m));
     const jobs = Number(arg('jobs', 4));
     // zła konfiguracja to sprawdzenie niepełne (kod 2), nie PASS z pustą albo inną kontrolą
@@ -102,7 +112,7 @@ if (doBrowser) {
       // pokrycie: każda strona × tryb — przebieg albo jawny powód pominięcia
       if (!b.error) {
         const done = new Set([...b.runs.map((r) => `${r.page}|${r.mode}`), ...b.skipped.map((s) => `${s.page}|${s.mode || '*'}`)]);
-        const fits = (p, m) => (m === 'saves' ? p.url.startsWith('editor/index.html?scene=') : m === 'leak' ? !!p.lab : true);   // tryby tylko dla scen / laboratoriów
+        const fits = (p, m) => (m === 'saves' ? p.url.startsWith('editor/index.html?scene=') : m === 'leak' || m === 'race' ? !!p.lab : m === 'tests' ? PAGE_TESTS.some((t) => t.page === p.url) : true);   // tryby tylko dla scen / laboratoriów
         const miss = pages.flatMap((p) => modes.filter((m) => fits(p, m) && !done.has(`${p.url}|${m}`) && !done.has(`${p.url}|*`)).map((m) => `${p.url} [${m}]`));
         if (miss.length) incomplete.push({ rule: 'browser/not-run', msg: `${miss.length} page × mode not run and not skipped: ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? '…' : ''}` });
       }

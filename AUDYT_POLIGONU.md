@@ -4,10 +4,10 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 
 ## Stan napraw
 
-Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Bez znaku: jeszcze
+Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-26: 42 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki” i 24 o zniszczeniach; nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 355.
+- 2026-12-27: 43 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki” i 24 o zniszczeniach; nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 354.
 
 ## Punkt wznowienia audytu
 
@@ -2918,6 +2918,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Rozróżnić brak ustawienia od jawnej pustej listy. Gdy dany profil wymaga oznaki, UI i API powinny podać ten wymóg przy próbie jej usunięcia.
 
 ### P-387 · Przejściowy błąd ładowania blokuje Ekspertyzę do odświeżenia
+
+> ✅ **Prawdziwe, naprawione** w 0.204.6 (2026-12-27): nieudana próba nie zostaje w pamięci, a następna wczytuje tylko brakujące skrypty.
 
 - **Kod**  [js/labs/art/art.js:223–230](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L223-L230).
 - **Przyczyna i skutek**  W `examReady` na stałe zostaje odrzucona obietnica. Następne otwarcie trybu odzyskuje ten sam błąd, nawet kiedy skrypt jest znowu dostępny.

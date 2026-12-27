@@ -77,6 +77,8 @@ export function testBench() {
     root, measured: { triangles: 999999, drawCalls: 999, materials: 4 },
     opts: { components: [clashA, clashB], mounts: [{ name: 'test gun', group: mount, train: mount, guns: [gun], arc: 90 }], waterline: true, below: (n) => n.startsWith('hull'),
       hullSide: (z) => (Math.abs(z) < 10 ? 2 : -1), deck: () => 2, budget: { triangles: 1000, drawCalls: 10, measured: { triangles: 999999, drawCalls: 999 } },
+      // bodies for "body": a slab with 33 corners a side — over the limit of 64 (found), with 32 — fits (not found)
+      bodies: [33, 32].map((n) => ({ name: `slab with ${n} corners a side`, pts: Array.from({ length: n }, (_, i) => [0.05, -0.05].flatMap((z) => [Math.cos(i / n * 2 * Math.PI), Math.sin(i / n * 2 * Math.PI), z])).flat() })),
       // colliders for "pierce": a sloped chute through the middle of a wall (found), two sheets overlapping at a corner
       // and a wall standing on a floor (not found)
       colliders: [{ at: [0, 1, 0], half: [0.02, 1, 1], name: 'test wall' }, { at: [0, 1.2, 0], half: [1, 0.02, 0.6], rot: [0, 0, -0.5], name: 'test chute' },

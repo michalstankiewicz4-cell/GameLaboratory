@@ -15,13 +15,14 @@
     "over the per-ship budget of the game": "ponad budżet gry na okręt",
     "a collider passes right through a thin one (things moving along it stop there)": "zderzacz przechodzi na wylot przez cienki (to, co się po nim porusza, tam staje)",
     "a piece of one model enters another model of the assembly": "część jednego modelu wchodzi w inny model zestawu",
+    "a physics body cannot be built from this piece": "z tej części nie da się zrobić bryły do fizyki",
     "piece entirely inside another, drawn for nothing": "część w całości wewnątrz innej, rysowana na darmo",
     "piece too small to ever be seen": "część za mała, żeby ją kiedykolwiek zobaczyć",
     "needle triangles that shade badly": "trójkąty-igły, które źle się cieniują",
   };
   const d = { ...checks };
   const names = { nan: "nan", inverted: "inverted", facing: "facing", seethrough: "seethrough", arc: "arc", zfight: "zfight", floating: "floating", dangling: "dangling",
-    waterline: "waterline", poke: "poke", budget: "budget", pierce: "pierce", clash: "clash", hidden: "hidden", speck: "speck", sliver: "sliver" };
+    waterline: "waterline", poke: "poke", budget: "budget", pierce: "pierce", clash: "clash", body: "body", hidden: "hidden", speck: "speck", sliver: "sliver" };
   // "name — description" in the list of checks
   const order = Object.keys(names), desc = Object.keys(checks);
   order.forEach((n, i) => { d[n + " — " + desc[i]] = n + " — " + checks[desc[i]]; });
