@@ -10,7 +10,8 @@
 //   raceSelfTest(browser) → [niepowodzenia] — strona próbna z tym błędem musi wypaść, taka sama z numerem żądania — przejść
 import { openContext } from '../shared/headless.mjs';
 
-const MAX_SELECTS = 4, GAPS = [0, 0.35, 0.65, 0.9];   // przerwa przed drugą zmianą: ułamek czasu, jaki zajmuje pierwsza (także tuż przed jej końcem)
+const MAX_SELECTS = 4, PATIENCE = 20000,   // najdłuższe czekanie na spokój po jednej zmianie (ms; ciężka strona na wolnej maszynie liczy klatkę sekundami)
+   GAPS = [0, 0.35, 0.65, 0.9];   // przerwa przed drugą zmianą: ułamek czasu, jaki zajmuje pierwsza (także tuż przed jej końcem)
 
 // licznik wierzchołków w klatce: przed skryptami strony, na prototypach obu kontekstów
 function hookDraws() {
@@ -46,7 +47,7 @@ export async function probeRace({ browser, base, url, timeout = 60000, log = () 
     await page.goto(base + url, { waitUntil: 'domcontentloaded', timeout });
     await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout }).catch(() => {});
     await page.waitForTimeout(1500);
-    const r = await page.evaluate(async ({ MAX_SELECTS, GAPS, BUDGET }) => {
+    const r = await page.evaluate(async ({ MAX_SELECTS, GAPS, BUDGET, PATIENCE }) => {
       const t0 = performance.now(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
       const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
       const lists = [...document.querySelectorAll('.bar select, [data-window] select, .panel select, select')]
@@ -58,7 +59,7 @@ export async function probeRace({ browser, base, url, timeout = 60000, log = () 
       // stan spokojny: bez karty ładowania i podpis bez zmian przez 1,25 s (strona może liczyć po cichu) albo koniec cierpliwości
       const settle = async () => {
         const t = performance.now(); await wait(250); let a = sign(), took = 0, quiet = 0;
-        for (let i = 0; i < 80; i++) { await wait(250); if (document.querySelector('.labLoad')) { took = performance.now() - t; quiet = 0; continue; }
+        for (let i = 0; i < 80 && performance.now() - t < PATIENCE; i++) { await wait(250); if (document.querySelector('.labLoad')) { took = performance.now() - t; quiet = 0; continue; }
           const b = sign(), e = eq(a, b); a = b; if (e.draw && e.text) { if (++quiet >= 5) break; } else { quiet = 0; took = performance.now() - t; } }
         return Object.assign(a, { took: Math.max(took, 120) });   // took — do ostatniej zmiany na stronie
       };
@@ -70,7 +71,7 @@ export async function probeRace({ browser, base, url, timeout = 60000, log = () 
         if (other == null) continue;
         for (const [A, B] of [[first, other], [other, first]]) {   // wolniejszy może być każdy z dwóch
           if (late()) break;
-          pick(s, B); const b1 = await settle(); pick(s, A); const a1 = await settle(); pick(s, B); const b2 = await settle();
+          pick(s, B); const b1 = await settle(); if (late()) break; pick(s, A); const a1 = await settle(); if (late()) break; pick(s, B); const b2 = await settle();
           const same = eq(b1, b2), diff = eq(a1, b1), use = ['draw', 'text'].filter((k) => same[k] && !diff[k] && b1[k]);
           if (!use.length) continue;
           done.push(s.id || s.name || s.options[0].text);
@@ -85,7 +86,7 @@ export async function probeRace({ browser, base, url, timeout = 60000, log = () 
         if (s.isConnected && s.selectedIndex !== first) { pick(s, first); await settle(); }
       }
       return { stale, done: [...new Set(done)], lists: lists.map((s) => s.id || s.name || s.options[0].text) };
-    }, { MAX_SELECTS, GAPS, BUDGET: Math.min(90000, Math.max(60000, timeout)) });
+    }, { MAX_SELECTS, GAPS, PATIENCE, BUDGET: Math.min(90000, Math.max(60000, timeout)) });
     if (r.none) note = ' — no lists to switch';
     else {
       note = ` — compared: ${r.done.join(', ') || 'nothing (random or moving views)'} of ${r.lists.join(', ')}`;

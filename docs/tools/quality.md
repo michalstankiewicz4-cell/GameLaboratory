@@ -140,7 +140,8 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   Stan rozpoznaje po liczbie narysowanych wierzchołków w klatce i po tekście okien; najpierw spokojnie B, A, B, a podpis liczy się
   tylko wtedy, gdy B wyszło dwa razy tak samo i inaczej niż A (losowe i ruchome widoki odpadają same). Stan jak po A, powtórzony
   dwa razy, to `race/stale`. Nie widzi: zmian spoza list (przyciski, pliki, API — na to są próby `tests`), różnic samego koloru
-  ani dźwięku. Strona próbna z tym błędem musi wypaść (samosprawdzenie). W dzienniku: które listy dało się porównać.
+  ani dźwięku. Strona próbna z tym błędem musi wypaść (samosprawdzenie). Po jednej zmianie
+  czeka na spokój najwyżej 20 s, a na całą stronę ma 90 s (ciężka strona na wolnej maszynie kończy z tym, co zdążyła). W dzienniku: które listy dało się porównać.
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są
   dla rodzin, które wróciły co najmniej w kilku miejscach.
 - Zbiera: wyjątki strony (`browser/pageerror`), błędy konsoli (`browser/console-error`), odpowiedzi ≥ 400 i nieudane
