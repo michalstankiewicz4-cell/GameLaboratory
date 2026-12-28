@@ -9,10 +9,14 @@
 //   wróciło dopiero w dogrywce — ciężka praca na wolnej maszynie, np. GitHub Actions z programową kartą, nie pętla;
 //   2026-12-20: wszystkie „zawieszenia” z CI wracały lokalnie w sekundach; wynik takiego wywołania jest oceniany jak każdy
 //   inny, a po drugim wolnym metoda jest porzucana), api/context-lost (niepełne: strona zamknięta albo przerwana), api/no-settle (obietnica bez wyniku w 12 s),
-//   api/pageerror (wyjątek strony po wywołaniu — stan zatruty, np. NaN w pętli klatki). Rzucony błąd to dobra odpowiedź.
+//   api/pageerror (wyjątek strony po wywołaniu — stan zatruty, np. NaN w pętli klatki),
+//   api/not-finite (na kartę poszła macierz z NaN albo nieskończonością, a przed wywołaniem nie szła), api/fraction
+//   (ostrzeżenie: ustawienie, którego suwak ma całkowity krok, przyjęło ułamek). Rzucony błąd to dobra odpowiedź.
+//   probeSelfTest(browser, base, root) → [niepowodzenia]
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { openContext } from '../shared/headless.mjs';
+import { SAMPLE, withSample } from './sample.mjs';
 
 // metody pominięte z powodu: długie z założenia albo otwierają okna przeglądarki
 // say / ask / prompt / confirm — czekają na gracza (okno dialogowe), obietnica z założenia bez wyniku
@@ -37,7 +41,7 @@ export function mutate(v, i0 = 0, depth = 0) {
 
 // przykłady wywołań z dokumentacji: NazwaApi.metoda(argumenty literalne)
 let docExamples = null;
-function examples(root) {
+export function examples(root) {
   if (docExamples) return docExamples;
   docExamples = new Map();
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.md')) for (const m of readFileSync(p, 'utf8').matchAll(/\b([A-Z][A-Za-z]+Api(?:\.[a-zA-Z]+)+)\(([^()`]*(?:\[[^\]`]*\][^()`]*)*)\)/g)) { const k = m[1]; if (!docExamples.has(k)) docExamples.set(k, new Set()); docExamples.get(k).add(m[2]); } } };
@@ -57,6 +61,43 @@ function listMethods() {
     }
   }
   return out;
+}
+
+// licznik macierzy z liczbami, które nie są skończone (kamera, położenia) — przed skryptami strony
+function hookMatrices() {
+  window.__badMatrix = 0;
+  for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    const f = C && C.prototype.uniformMatrix4fv; if (!f) continue;
+    C.prototype.uniformMatrix4fv = function (at, t, v, ...r) { for (let i = 0; i < 16; i++) if (!Number.isFinite(v[i])) { window.__badMatrix++; break; } return f.call(this, at, t, v, ...r); };
+  }
+}
+const badMatrices = () => window.__badMatrix || 0;
+// ustawienia okna …Api: state() / get() albo to, co oddaje set({}); pole, którego suwak ma całkowity krok i tę samą wartość
+// (te same jednostki), dostaje w próbie pół więcej: { pole: przyjęta wartość } dla tych, które ułamek zostawiły
+async function fractions({ name }) {
+  const api = window[name], read = async () => { try { const s = await (typeof api.state === 'function' ? api.state() : typeof api.get === 'function' ? api.get() : api.set({})); return s && typeof s === 'object' ? s : {}; } catch { return {}; } };
+  const s0 = await read(), took = {}, whole = (e) => e && e.matches && e.matches('input[type=range], input[type=number]') && Number.isInteger(+(e.step || 1)) && Number.isInteger(+(e.min || 0));
+  for (const k of Object.keys(s0).filter((x) => Number.isInteger(s0[x]) && s0[x] !== 0).slice(0, 12)) {
+    const e = document.getElementById(k); if (!whole(e) || +e.value !== s0[k]) continue;
+    const v = s0[k] + 0.5 <= +(e.max || Infinity) ? s0[k] + 0.5 : s0[k] - 0.5; try { await api.set({ [k]: v }); } catch { continue; }
+    if ((await read())[k] === v) took[k] = v; try { await api.set({ [k]: s0[k] }); } catch { /* zostaje */ }
+  }
+  return took;
+}
+
+// strona próbna: ułamkowa liczba pasów i kamera z luką w tablicy; good — obie sprawdzone
+const sample = (good) => `<!doctype html><input type="range" id="lanes" min="1" max="6" step="1" value="2"><canvas id="c"></canvas><script>
+const gl = c.getContext('webgl2'), S = { lanes: 2 }, at = [0, 0, 0]; let T = at;
+window.SampleApi = { state: () => ({ ...S }), set(o) { if (o === null || typeof o !== 'object') throw new Error('an object'); if (Object.hasOwn(o, 'lanes')) { if (typeof o.lanes !== 'number' || !(o.lanes >= 1 && o.lanes <= 6) || (${good} && !Number.isInteger(o.lanes))) throw new Error('lanes'); S.lanes = o.lanes; } },
+  view(t) { if (!Array.isArray(t) || t.length !== 3 || !(${good} ? Array.from(t) : t).every(Number.isFinite)) throw new Error('view'); T = [...t]; } };
+const draw = () => { gl.uniformMatrix4fv(null, false, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, T[0], T[1], T[2], 1])); requestAnimationFrame(draw); }; draw();</script>`;
+export async function probeSelfTest(browser, base, root) {
+  const fails = [];
+  for (const good of [false, true]) {
+    const f = await probePage({ browser: withSample(browser, sample(good)), base, url: SAMPLE, root, timeout: 30000, settle: 300 });
+    for (const rule of ['api/not-finite', 'api/fraction']) if (f.some((x) => x.rule === rule) === good) fails.push(`${rule}: ${good ? 'flagged its good sample' : 'missed its bad sample'}`);
+  }
+  return fails;
 }
 
 // w stronie: jedno wywołanie; obietnica — czeka najwyżej ASYNC_MS
@@ -82,10 +123,11 @@ const storageBack = ({ kept }) => { try { const o = JSON.parse(kept); for (const
 export async function probePage({ browser, base, url, root, timeout = 60000, settle = 1500, log = () => {} }) {
   const findings = [], ex = examples(root);
   const add = (rule, msg) => findings.push({ rule, level: 'error', page: url, mode: 'api', msg: String(msg).slice(0, 400) });
-  let ctx, page, errors = [], start = null;   // start — pamięć przeglądarki zaraz po otwarciu: z nią zaczyna każda metoda
+  let ctx, page, errors = [], matrix0 = 0, start = null;   // start — pamięć przeglądarki zaraz po otwarciu: z nią zaczyna każda metoda
   async function open() {
     if (ctx) await ctx.close().catch(() => {});
     ctx = await openContext(browser, { viewport: { width: 1280, height: 800 } }, { sync: false });
+    await ctx.addInitScript(hookMatrices);
     page = await ctx.newPage(); errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -93,7 +135,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     // karta ładowania wciąż jest: laboratorium się buduje, API może jeszcze nie być — nie „brak metod”, tylko nieotwarta strona
     await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout }).catch(() => { throw new Error(`the loading card did not go away in ${timeout / 1000} s`); });
     await page.waitForTimeout(settle);
-    start = await page.evaluate(storageNow).catch(() => null);
+    start = await page.evaluate(storageNow).catch(() => null); matrix0 = +await page.evaluate(badMatrices).catch(() => 0) || 0;
   }
   // wywołanie z limitem po stronie Node: pętla bez końca blokuje stronę, evaluate nie wraca
   // po limicie dogrywka: wywołanie, które jednak wraca, to praca ciężka, nie pętla bez końca ({ slow: ms })
@@ -119,7 +161,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
   const methods = await page.evaluate(listMethods);
   if (!methods.length) { await ctx.close(); return findings; }
   log(`api  ${url}: ${methods.length} methods`);
-  const GENERIC = ['Infinity', '1e300', '-1', '0', 'NaN', "'__proto__'", "'constructor'", 'null', '{}', '{ constructor: 5, toString: 5, valueOf: 5 }', "'x', Infinity", "'x', { n: Infinity, sec: Infinity }"];
+  const GENERIC = ['Infinity', '1e300', '-1', '0', 'NaN', "'__proto__'", "'constructor'", 'null', '{}', '{ constructor: 5, toString: 5, valueOf: 5 }', "'x', Infinity", "'x', { n: Infinity, sec: Infinity }", "'x', null", '[0, , 0]', '[0, , 0], 1, 0, 0.3'];   // opcje null i tablica z luką: audyt GPT #349, #364
   const BIG = 'n: Infinity, count: Infinity, sec: Infinity, power: Infinity, density: Infinity, ';   // liczności w obiekcie z przykładu
   let internal = null;
   const INTERNAL = (r) => r.name === 'TypeError' || r.name === 'ReferenceError' || (r.name === 'RangeError' && /call stack|array length/i.test(r.threw ?? r.msg ?? ''));
@@ -134,6 +176,8 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       for (const num of ['Infinity', '1e300', '0', '-1', 'NaN']) { const s = src.replace(/(?<![\w.'"])-?\d+(\.\d+)?(e[+-]?\d+)?(?![\w'"])/g, num); if (s !== src) sets.push(s); }
       const s2 = src.replace(/'[^']*'/g, "'__proto__'"); if (s2 !== src) sets.push(s2);
       if (src.includes('{')) sets.push(src.replace('{', '{ ' + BIG));
+      if (src.trim()) sets.push(src + ', null');   // dobry argument i opcje null
+      const s3 = src.replace(/(\[\s*-?[\d.]+\s*,)\s*-?[\d.]+(\s*,)/, '$1$2'); if (s3 !== src) sets.push(s3);   // luka w wektorze
     }
     let before = errors.length, slow = 0;
     // błędy strony zebrane od ostatniego otwarcia (przed nowym otwarciem — inaczej przepadają)
@@ -159,7 +203,16 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     if (internal) findings.push({ rule: 'api/internal-error', level: 'error', page: url, mode: 'api', msg: `${internal.slice(0, 300)} — a bad argument should get an Error with a description` });
     internal = null;
     await page.waitForTimeout(400).catch(() => {});
-    if (pageErrors(`${path}(bad arguments)`)) await reopen();
+    if (pageErrors(`${path}(bad arguments)`)) { await reopen(); continue; }
+    // stan z NaN nie zawsze rzuca wyjątek: obraz znika, a macierze idą na kartę zepsute (strona, która miała je od startu, bez oceny)
+    if (!matrix0 && +await page.evaluate(badMatrices).catch(() => 0) > 0) { add('api/not-finite', `after ${path}(bad arguments) a matrix with NaN or infinity goes to the graphics card — check every number (js/labs/shared/args.js) before changing the state`); await reopen(); }
+  }
+  // całkowite ustawienia: ułamek przyjęty, choć suwak ma krok 1
+  for (const name of [...new Set(methods.map((m) => m.split('.')[0]))].filter((n) => methods.includes(n + '.set'))) {
+    if (start) await page.evaluate(storageBack, { kept: start }).catch(() => {});
+    let timer; const took = await Promise.race([page.evaluate(fractions, { name }).catch(() => null), new Promise((ok) => { timer = setTimeout(() => ok({ hang: true }), EXTRA_MS); })]); clearTimeout(timer);
+    if (took && took.hang === true) { findings.push({ rule: 'api/slow', level: 'warning', page: url, mode: 'api', msg: `${name}.set with fractions did not finish in ${EXTRA_MS / 1000} s — whole-number settings not checked` }); break; }
+    for (const [k, v] of Object.entries(took || {})) findings.push({ rule: 'api/fraction', level: 'warning', page: url, mode: 'api', msg: `${name}.set({ ${k}: ${v} }) was accepted, but its slider has whole steps — a count needs Number.isInteger` });
   }
   // zasoby: save → popsuty zapis → load (te same rodzaje zepsucia co ustawienia)
   for (const name of [...new Set(methods.map((m) => m.split('.')[0]))]) {

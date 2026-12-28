@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.16 — 2026-12-28 (kontrola jakości: cztery nowe sprawdzenia)
+
+Rodziny błędów, które wróciły w drugim audycie GPT. Laboratoria nie były nimi jeszcze badane w przeglądarce.
+
+- **Dwie szybkie zmiany** obejmują teraz także dwa pliki wybrane jeden po drugim i dwa wywołania API naraz, również w edytorze i na stronie gry.
+- **Próba API** podaje też opcje `null` i wektor z luką, zauważa obraz zepsuty przez NaN i ułamek przyjęty tam, gdzie suwak ma całkowity krok.
+- **Wyciek** liczy także niezwolnione materiały (ostrzeżenie).
+- **Dwie reguły statyczne**: progi `smoothstep` rosnąco i zapis PNG tylko przez `js/labs/shared/png.js`.
+- Tryby `race`, `leak` i `api` sprawdzają najpierw same siebie na stronie ze znanym błędem.
+
 ## Program 0.204.15 — 2026-12-28 (128 zgłoszeń z drugiego audytu GPT)
 
 Punkty #322–#449 z `AI_COLLABORATION.md` nie miały odpowiedzi. Wszystkie były prawdziwe: 18 naprawiły już wcześniejsze wersje, a 110

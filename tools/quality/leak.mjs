@@ -6,9 +6,12 @@
 // obiekty, których przebudowa nie zwalnia.
 //   leak/gpu — po drugim, trzecim i czwartym obejściu przybywało za każdym razem więcej niż próg (każdy rodzaj osobno),
 //     a cztery dalsze obejścia to potwierdziły;
+//   leak/material — ostrzeżenie: tak samo rośnie liczba materiałów Three.js narysowanych i nie zwolnionych (dispose). Karta ich
+//     nie liczy (programy są wspólne), ale każdy trzyma swój program i wpis w rendererze — N-356, N-358, N-380;
 //   leak/no-switch — sprawdzenie nie ruszyło (niepełne); strona bez list do przełączania — nic do sprawdzenia, bez zgłoszenia.
-//   probeLeak({ browser, base, url, timeout, log }) → findings
+//   probeLeak({ browser, base, url, timeout, log }) → findings; leakSelfTest(browser, base) → [niepowodzenia]
 import { openContext } from '../shared/headless.mjs';
+import { SAMPLE, withSample } from './sample.mjs';
 
 const MAX_SELECTS = 3, MAX_OPTIONS = 6, PASSES = 4, WAIT = 350;
 
@@ -27,6 +30,29 @@ function hookGL() {
   }
 }
 
+// materiały: renderer słucha „dispose” każdego materiału, który pierwszy raz rysuje — od tej chwili do dispose() żyje
+async function hookMaterials() {
+  try {
+    const { Material } = await import(new URL('/vendor/three/three.module.js', location.href).href), P = Material.prototype, add = P.addEventListener, end = P.dispose, on = new WeakSet(), live = window.__glLive;
+    live.material = 0;
+    P.addEventListener = function (type, fn) { if (type === 'dispose' && !on.has(this)) { on.add(this); live.material++; } return add.call(this, type, fn); };
+    P.dispose = function () { if (on.delete(this)) live.material--; return end.call(this); };
+  } catch { /* strona bez Three.js — bez licznika */ }
+}
+
+// strona próbna: każda zmiana listy buduje trzy bryły od nowa; good — stare materiały zwolnione
+const sample = (good) => `<!doctype html><select id="s"><option>a</option><option>b</option><option>c</option></select><script type="module">
+import * as T from '/vendor/three/three.module.js'; const R = new T.WebGLRenderer(), S = new T.Scene(), C = new T.PerspectiveCamera(50, 1, 0.1, 10); C.position.z = 5; document.body.append(R.domElement);
+const build = () => { for (const m of [...S.children]) { S.remove(m); m.geometry.dispose(); if (${good}) m.material.dispose(); } for (let i = 0; i < 3; i++) S.add(new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial())); }; build(); s.onchange = build; R.setAnimationLoop(() => R.render(S, C));</script>`;
+export async function leakSelfTest(browser, base) {
+  const fails = [];
+  for (const good of [false, true]) {
+    const f = await probeLeak({ browser: withSample(browser, sample(good)), base, url: SAMPLE, timeout: 30000 }), hit = f.some((x) => x.rule === 'leak/material');
+    if (good ? f.length : !hit || f.length > 1) fails.push(`leak/material: ${good ? 'flagged its good sample' : 'missed its bad sample'}${f[0] ? ` (${f[0].rule}: ${f[0].msg.slice(0, 120)})` : ''}`);
+  }
+  return fails;
+}
+
 export async function probeLeak({ browser, base, url, timeout = 60000, log = () => {} }) {
   const out = [], add = (rule, msg, level = 'error') => out.push({ rule, level, page: url, mode: 'leak', msg: String(msg).slice(0, 400) });
   const ctx = await openContext(browser, { viewport: { width: 1280, height: 800 } });
@@ -37,6 +63,7 @@ export async function probeLeak({ browser, base, url, timeout = 60000, log = () 
     await page.goto(base + url, { waitUntil: 'domcontentloaded', timeout });
     await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout }).catch(() => {});
     await page.waitForTimeout(1500);
+    await page.evaluate(hookMaterials);
     const r = await page.evaluate(async ({ MAX_SELECTS, MAX_OPTIONS, PASSES, WAIT, BUDGET }) => {
       // listy: widoczne, 2+ pozycje, bez wyboru języka i jakości zapisu; pasek narzędzi najpierw, potem panele
       const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
@@ -81,8 +108,9 @@ export async function probeLeak({ browser, base, url, timeout = 60000, log = () 
     }, { MAX_SELECTS, MAX_OPTIONS, PASSES, WAIT, BUDGET: Math.max(60000, timeout * 1.5) });
     if (r.none) note = ' — no lists to switch';
     else {   // bez list do przełączania — nic do sprawdzenia (bez zgłoszenia)
-      note = ` — ${r.lists.length} list(s) × ${r.cnt}, buffers ${r.snaps.map((x) => x.buffer).join('→')}, textures ${r.snaps.map((x) => x.texture).join('→')}`;
+      note = ` — ${r.lists.length} list(s) × ${r.cnt}, buffers ${r.snaps.map((x) => x.buffer).join('→')}, textures ${r.snaps.map((x) => x.texture).join('→')}${r.snaps[0].material == null ? '' : `, materials ${r.snaps.map((x) => x.material).join('→')}`}`;
       for (const k of r.leaks) {
+        if (k === 'material') { add('leak/material', `materials drawn and not disposed: ${r.snaps.map((x) => x[k]).join(' → ')} — growing after every identical pass over the lists ${r.lists.join(', ')}: a rebuild disposes geometry but not its own materials`, 'warning'); continue; }
         add('leak/gpu', `${k}s: ${r.snaps.map((x) => x[k]).join(' → ')} — growing after every identical pass over the lists ${r.lists.join(', ')}: something rebuilt is not disposed`);
       }
     }

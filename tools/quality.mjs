@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { RULES, runRules, selfTest, jsFiles, htmlPages, isModule, catalogFindings, jsOnlyFindings } from './quality/static.mjs';
 import { runBrowser, pagesFromCatalog } from './quality/browser.mjs';
+import { raceFits } from './quality/race.mjs';
 import { PAGE_TESTS } from './quality/tests/pages.mjs';
 import { loadHistory, updateHistory, historySelfTest } from './quality/history.mjs';
 import { scripts } from './shared/html.mjs';
@@ -137,7 +138,7 @@ if (doBrowser) {
       // pokrycie: każda strona × tryb — przebieg albo jawny powód pominięcia
       if (!b.error) {
         const done = new Set([...b.runs.map((r) => `${r.page}|${r.mode}`), ...b.skipped.map((s) => `${s.page}|${s.mode || '*'}`)]);
-        const fits = (p, m) => (m === 'saves' ? p.url.startsWith('editor/index.html?scene=') : m === 'leak' || m === 'race' ? !!p.lab : m === 'tests' ? PAGE_TESTS.some((t) => t.page === p.url) : true);   // tryby tylko dla scen / laboratoriów
+        const fits = (p, m) => (m === 'saves' ? p.url.startsWith('editor/index.html?scene=') : m === 'leak' ? !!p.lab : m === 'race' ? raceFits(p) : m === 'tests' ? PAGE_TESTS.some((t) => t.page === p.url) : true);   // tryby tylko dla scen / laboratoriów
         const miss = pages.flatMap((p) => modes.filter((m) => fits(p, m) && !done.has(`${p.url}|${m}`) && !done.has(`${p.url}|*`)).map((m) => `${p.url} [${m}]`));
         if (miss.length) incomplete.push({ rule: 'browser/not-run', msg: `${miss.length} page × mode not run and not skipped: ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? '…' : ''}` });
       }

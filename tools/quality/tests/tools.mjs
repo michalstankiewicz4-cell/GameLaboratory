@@ -117,6 +117,13 @@ export default async function tests(env) {
       const a = await probe((n) => (n === 1 ? new Promise(() => {}) : Promise.resolve({ ok: true }))); t.ok(a.rules.includes('api/after-history') && !a.rules.includes('api/hang'), `zawiesza się tylko po wcześniejszych: ${a.rules}`); const b = await probe(() => new Promise(() => {})); t.ok(b.rules.includes('api/hang'), `zawiesza się zawsze: ${b.rules}`);
       const back = []; await fast(() => probePage({ browser: fakeBrowser(async (arg, P, fn) => (fn.name === 'listMethods' ? ['A.save', 'A.look'] : fn.name === 'storageNow' ? '{"a":"1"}' : (arg && arg.kept && back.push(arg.kept), arg && arg.path ? { ok: true } : false))), base: '', url: 'labs/a.html', root, settle: 0 })); t.ok(back.length === 2, `pamięć przywracana przed metodą: ${back.length} z 2`);
     } },
+    { id: 'Q-race', name: 'dwie szybkie zmiany: edytor i strona gry też są sprawdzane, para argumentów z przykładów w docs', async run(t) {
+      const { raceFits: F, callPairs: P } = await imp('tools/quality/race.mjs'); t.ok(F({ url: 'labs/a.html', lab: 'a' }) && F({ url: 'editor/index.html', lab: null }) && F({ url: 'play.html', lab: null }) && !F({ url: 'index.html', lab: null }), 'strony');
+      t.ok(JSON.stringify(P(["{ seed: 3 }"])) === '["{ seed: 3 }","{ seed: 4 }"]' && P(["'a'", "'b'", "'c'"]).length === 2 && P(["'nazwa'"]) === null && P(['{ …}']) === null && P(["{ color: '#6d6a66' }"]) === null, 'pary: ' + JSON.stringify(P(['{ seed: 3 }'])));
+    } },
+    { id: 'Q-static', name: 'reguły progów smoothstep i zapisu PNG: próbki i zakres plików', async run(t) {
+      const { RULES } = await imp('tools/quality/static.mjs'); for (const id of ['glsl/smoothstep-order', 'js/png-save']) { const R = RULES.find((x) => x.id === id); t.ok(R && R.samples.bad.every((s) => R.check(s).length) && !R.samples.good.some((s) => R.check(s).length), id); t.ok(R && R.applies('js/a/b.js') && !R.applies('tools/quality/static.mjs') && !R.applies('js/labs/shared/png.js') === (id === 'js/png-save'), id + ': pliki'); }
+    } },
     { id: 'N-324', name: 'próba wycieku: lista otwierająca inną stronę to pominięcie z powodem, nie „ok”', async run(t) {
       const { probeLeak } = await imp('tools/quality/leak.mjs'), F = await probeLeak({ browser: fakeBrowser(async () => { throw new Error('Execution context was destroyed, most likely because of a navigation'); }), base: '', url: 'labs/a.html' }); t.ok(typeof F.skip === 'string' && !F.length, `wynik: ${F.skip || 'bez śladu'}`);
     } },

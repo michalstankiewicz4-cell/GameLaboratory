@@ -57,6 +57,8 @@ wszystkie laboratoria sama — tu są otwierane bezpośrednio). Pominięte bywaj
 | `input/focus-keys` | klawisze trzymane (`keydown` + `keyup`) bez puszczenia po utracie fokusu | `onFocusLoss(fn)` z `js/core/gesture.js` (skrypt klasyczny: `blur`) |
 | `assets/save-result` | `saveAsset()` / `removeAsset()` w pozycji instrukcji — wynik przepada, a przeglądarka mogła odmówić zapisu (od 0.160.0 `removeAsset` też zwraca `false`) | sprawdzić wynik (`if (!saveAsset(…))`, `if (!removeAsset(…))`), zasoby sceny — `installAssets()` |
 | `js/proto-in` | sprawdzenie klucza z zewnątrz przez `in` w tabeli (`k in DEFAULTS`, `v in list`, `x in TYPES`) — przepuszcza „constructor”, „toString” (przegląd GPT 2026-12-04: 3 laboratoria i 2 kity) | `Object.hasOwn(tabela, klucz)` |
+| `glsl/smoothstep-order` | `smoothstep(a, b, x)` z progami nierosnąco w shaderze (audyt GPT #397, #405: 69 miejsc) — wynik nieokreślony, różny na różnych kartach | `1.0 - smoothstep(mniejszy, większy, x)` |
+| `js/png-save` | `toBlob()` poza `js/labs/shared/png.js` (audyt GPT #415, #436) — nieudane kodowanie daje `null` | `pngBlob()` / `savePNG()` z `js/labs/shared/png.js` |
 | `labs/measure-cleanup` | pomiar kosztu w laboratorium (`$('measure').onclick`, `async function measure…`) z `await`, ale bez `runMeasure()` / `finally` (przegląd GPT 2026-12-04: woda, wygląd, filtry, opcje grafiki) | `runMeasure({ button, undo }, async () => …)` z `js/labs/shared/measure.js`: jeden pomiar naraz, okna zamrożone, sprzątanie zawsze |
 | `repo/js-only` | plik `.py` w repozytorium (poza `vendor/`) — projekt jest w JavaScript (dwa skrypty zostały po przeniesieniu narzędzi w 0.146.0) | narzędzie w Node (`tools/*.mjs`) |
 | `js/cached-reject` | obietnica zapamiętana dla następnych wywołań (`if (x) return x; x = …`, `x \|\|= import(…)`), której po błędzie nikt nie zapomina: jedno nieudane wczytanie blokuje funkcję do odświeżenia strony (audyt GPT, P-18, P-387; przy wprowadzeniu znalazła 5 miejsc) | `.catch((e) => { x = null; throw e; })` |
@@ -115,6 +117,10 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   np. NaN w pętli klatki). Rzucony błąd z opisem to dobra odpowiedź — nie jest zgłaszany; `TypeError`,
   `ReferenceError` albo przepełniony stos (rzucone lub w odrzuconej obietnicy) to awaria wnętrza — błąd
   `api/internal-error` (jedno na metodę; ostrzeżenie do 0.171.7, błąd od 0.172.1 — po poprawieniu 128 metod).
+  Od 0.204.16 (audyt GPT #349, #359, #364) także opcje `null` przy dobrym argumencie i wektor z luką (`[0, , 0]`), a do tego:
+  `api/not-finite` (błąd: po złym argumencie na kartę idzie macierz z NaN albo nieskończonością — obraz znika bez wyjątku;
+  strona, która miała takie od startu, bez oceny) i `api/fraction` (ostrzeżenie: `set()` przyjęło ułamek w ustawieniu, którego
+  suwak ma całkowity krok).
   Argumenty sprawdzają pomocniki `js/labs/shared/args.js`. Pominięte z założenia
   długie metody: `SKIP_METHODS` (`measure…`, `bench…`, `download`, `export`, `screenshot`, `record`, `print`, `share`,
   `open`). Strona bez okna `…Api` — bez prób.
@@ -140,14 +146,23 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   miasta (0.173.3): tekstura wracała na kartę w przebiegu cieni three.js po zwolnieniu — `disposeLate` w
   `js/render/dispose.js` (`docs/guides/gotchas.md`, „Freeing GPU memory”). Podejrzenie potwierdzają cztery dalsze obejścia (0.198.1): w laboratorium efektów liczba żywych
   wybuchów w chwili pomiaru jest przypadkowa. Strona bez list — nic do sprawdzenia. W dzienniku: liczniki po każdym obejściu.
+  Od 0.204.16 liczy też materiały Three.js narysowane i nie zwolnione (`hookMaterials`): wzrost po każdym obejściu to
+  `leak/material` (ostrzeżenie — karta tego nie liczy, bo programy są wspólne, ale renderer trzyma każdy wpis; audyt GPT #356,
+  #358, #380).
 - `tests` — próby naprawionych błędów, które wymagają strony (`tools/quality/tests/pages.mjs`, wyżej).
 - `race` (0.204.6, `tools/quality/race.mjs`) — rodzina „starszy wynik zastępuje nowszy” (audyt GPT: P-02, P-06, P-21, P-53,
   P-121, P-284): do 4 list wyboru laboratorium, na każdej A i zaraz potem B — naraz i w trzech chwilach liczenia A. Zostać ma B.
   Stan rozpoznaje po liczbie narysowanych wierzchołków w klatce i po tekście okien; najpierw spokojnie B, A, B, a podpis liczy się
   tylko wtedy, gdy B wyszło dwa razy tak samo i inaczej niż A (losowe i ruchome widoki odpadają same). Stan jak po A, powtórzony
-  dwa razy, to `race/stale`. Wynik liczy się dopiero po trzech nowych klatkach (0.204.9: wolna maszyna pokazywała jeszcze poprzedni wybór). Nie widzi: zmian spoza list (przyciski, pliki, API — na to są próby `tests`), różnic samego koloru
+  dwa razy, to `race/stale`. Wynik liczy się dopiero po trzech nowych klatkach (0.204.9: wolna maszyna pokazywała jeszcze poprzedni wybór). Nie widzi: zmian przyciskami (na to są próby `tests`), różnic samego koloru
   ani dźwięku. Strona próbna z tym błędem musi wypaść (samosprawdzenie). Po jednej zmianie
   czeka na spokój najwyżej 20 s, a na całą stronę ma 90 s (ciężka strona na wolnej maszynie kończy z tym, co zdążyła). W dzienniku: które listy dało się porównać.
+  Od 0.204.16 także **pliki** (`race/file`: w polu pliku A, który czyta się 0,9 s dłużej, i zaraz B; obrazy, teksty, a `.json` tam,
+  gdzie są próbne pliki — `JSON_FILES`; inne pola wymienia dziennik) i **okna …Api** (`race/api`: dwa wywołania naraz metody oddającej
+  obietnicę, argumenty z przykładów w `docs/`, do 4 metod). Pliki i API sprawdza też na stronie edytora i gry (`raceFits`).
+  Własny czas: pliki 45 s, API 60 s na stronę.
+- Samosprawdzenie: tryby `race`, `leak` i `api` najpierw badają małą stronę próbną ze znanym błędem i taką samą bez błędu;
+  próba, która się na nich myli, daje wynik niepełny (`quality/self-test`).
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są
   dla rodzin, które wróciły co najmniej w kilku miejscach.
 - Zbiera: wyjątki strony (`browser/pageerror`), błędy konsoli (`browser/console-error`), odpowiedzi ≥ 400 i nieudane

@@ -152,6 +152,29 @@ export const RULES = [
     },
   },
   {
+    // audyt GPT #397, #405 (2026-12-14): 69 miejsc w 21 plikach — GLSL nie określa wyniku, gdy pierwszy próg nie jest mniejszy
+    id: 'glsl/smoothstep-order', level: 'error',
+    what: 'smoothstep(edge0, edge1, x) in a shader needs edge0 < edge1 — otherwise the result is undefined (it differs between cards); a falling mask is 1.0 - smoothstep(lo, hi, x)',
+    applies: (p) => /^(js|editor\/js)\/.*\.m?js$/.test(p),
+    check(src) {
+      const c = code(src), out = [];
+      for (const m of c.matchAll(/(?<![\w.])smoothstep\(\s*(-?(?:\d+\.\d*|\.\d+))\s*,\s*(-?(?:\d+\.\d*|\.\d+))\s*,/g)) if (+m[1] >= +m[2]) out.push({ line: lineOf(c, m.index), msg: `smoothstep(${m[1]}, ${m[2]}, …) — write 1.0 - smoothstep(${m[2]}, ${m[1]}, …)` });
+      return out;
+    },
+    samples: {
+      bad: ['const f = `float a = smoothstep(1.0, 0.25, d);`;', 'x = "c *= smoothstep(0.5, -0.1, r)";', '`smoothstep(0.5, 0.5, x)`'],
+      good: ['const f = `float a = 1.0 - smoothstep(0.25, 1.0, d);`;', '`smoothstep(-0.4, 0.1, depth)`', '// smoothstep(1.0, 0.0, x) in a comment', '`smoothstep(a, b, x)`'],
+    },
+  },
+  {
+    // audyt GPT #415, #436: osiem eksportów PNG bez obsługi nieudanego kodowania (toBlob daje null)
+    id: 'js/png-save', level: 'error',
+    what: 'canvas.toBlob() gives null when encoding fails — save pictures through pngBlob() / savePNG() from js/labs/shared/png.js, which report it',
+    applies: (p) => /^(js|editor\/js|ui)\/.*\.m?js$/.test(p) && p !== 'js/labs/shared/png.js',
+    check(src) { const c = code(src); return [...c.matchAll(/\.toBlob\s*\(/g)].map((m) => ({ line: lineOf(c, m.index), msg: 'toBlob() outside js/labs/shared/png.js — use pngBlob() or savePNG()' })); },
+    samples: { bad: ['cv.toBlob((b) => { a.href = URL.createObjectURL(b); });'], good: ["await savePNG(cv, 'x.png', say);", 'const b = await pngBlob(cv);', '// cv.toBlob(f) in a comment'] },
+  },
+  {
     id: 'html/inline-style', level: 'error',
     what: 'no style= attributes and no <style> blocks in pages (CSP style-src \'self\'; styles via CSSOM or the page stylesheet)',
     applies: (p) => p.endsWith('.html'),

@@ -15,10 +15,10 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve, loadPlaywright, openContext, closeNow, GL_ARGS, PLAYWRIGHT_HINT } from '../shared/headless.mjs';
-import { mutate, probePage } from './probe.mjs';
+import { mutate, probePage, probeSelfTest } from './probe.mjs';
 import { probeSaves } from './saves.mjs';
-import { probeLeak } from './leak.mjs';
-import { probeRace, raceSelfTest } from './race.mjs';
+import { probeLeak, leakSelfTest } from './leak.mjs';
+import { probeRace, raceFits, raceSelfTest } from './race.mjs';
 import { probeTests, PAGE_TESTS } from './tests/pages.mjs';
 
 export { loadPlaywright };
@@ -67,7 +67,8 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     for (const mode of modes) {
       // zapisy gry — tylko gotowe sceny; wyciek — tylko laboratoria (inne strony tych trybów nie mają)
       if (mode === 'saves' && !p.url.startsWith('editor/index.html?scene=')) continue;
-      if ((mode === 'leak' || mode === 'race') && !p.lab) continue;
+      if (mode === 'leak' && !p.lab) continue;
+      if (mode === 'race' && !raceFits(p)) continue;   // laboratoria i strony, które wczytują pliki (edytor, strona gry)
       if (mode === 'tests' && !PAGE_TESTS.some((t) => t.page === p.url)) continue;   // próby naprawionych błędów — strony, które je mają
       queue.push({ ...p, mode });
     }
@@ -86,7 +87,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       const t0 = Date.now(), limit = SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout;
       const got = job.mode === 'saves'
         ? await probeSaves({ browser, base, scene: job.url.split('scene=')[1], timeout: limit, log })
-        : await { leak: probeLeak, tests: probeTests, race: probeRace }[job.mode]({ browser, base, url: job.url, timeout: limit, log });
+        : await { leak: probeLeak, tests: probeTests, race: probeRace }[job.mode]({ browser, base, url: job.url, root, timeout: limit, log });
       if (got.skip) { skipped.push({ page: job.url, mode: job.mode, why: got.skip }); return; }   // nic nie zmierzono — nie „ok”
       runs.push({ page: job.url, mode: job.mode, status: got.some((f) => f.level === 'incomplete') ? 'incomplete' : 'ok', ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
@@ -162,8 +163,9 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   const heavy = (j) => j.url.startsWith('editor/index.html?scene=') || !!SLOW_PAGES[j.url] || ['api', 'saves', 'leak', 'tests', 'race'].includes(j.mode);
   const runAll = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await one(list[i++]); })); };
   try {
-    if (queue.some((j) => j.mode === 'race')) {   // próba, która nie widzi własnej złej próbki, nie może dać zielonego wyniku
-      const b = await launch(); try { for (const msg of await raceSelfTest(b)) findings.push({ level: 'incomplete', rule: 'quality/self-test', page: '', mode: 'race', msg }); } finally { await closeNow(b); }
+    // próba, która nie widzi własnej złej próbki, nie może dać zielonego wyniku
+    for (const [mode, test] of Object.entries({ race: raceSelfTest, leak: leakSelfTest, api: probeSelfTest })) if (queue.some((j) => j.mode === mode)) {
+      const b = await launch(); try { for (const msg of await test(b, base, root)) findings.push({ level: 'incomplete', rule: 'quality/self-test', page: '', mode, msg }); } finally { await closeNow(b); }
     }
     for (const clean of [true, false]) {
       const part = queue.filter((j) => (j.mode === 'clean') === clean);
