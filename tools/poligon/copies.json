@@ -88,7 +88,12 @@
     "docs/labs/tree-frog.md": "docs/labs/frogs/tree-frog.md",
     "js/world/meadow.js": "js/envs/land/scenery/meadow.js",
     "js/world/square.js": "js/envs/land/scenery/square.js",
-    "ui/pages/oak-beauty.css": "ui/pages/beauty.css"
+    "ui/pages/oak-beauty.css": "ui/pages/beauty.css",
+    "js/behaviors/launch/earth.js": "js/behaviors/space/launch/earth.js",
+    "js/behaviors/launch/flight.js": "js/behaviors/space/launch/flight.js",
+    "js/behaviors/launch/forecast.js": "js/behaviors/space/launch/forecast.js",
+    "js/behaviors/launch/forecast-worker.js": "js/behaviors/space/launch/forecast-worker.js",
+    "js/behaviors/launch/vehicles.js": "js/behaviors/space/launch/vehicles.js"
   },
   "adapted": {
     "js/core/stage.js": "js/labs/shared/lab-stage.js",
@@ -129,7 +134,6 @@
     "js/globe/drawer.js": "js/start/drawer.js",
     "js/globe/ui-view.js": "js/start/tiles.js",
     "docs/globe.md": "docs/guides/start-page.md",
-    "js/behaviors/launch/earth.js": "js/envs/space/earth/site.js",
     "labs/pigeon.html": "labs/birds.html",
     "labs/hen.html": "labs/birds.html",
     "labs/mallard.html": "labs/birds.html",
@@ -144,6 +148,36 @@
     "js/labs/hamster/hamster.js": "js/labs/rodents/hamster.js"
   },
   "bases": {
+    "assets/earth/coast-andoya.png": {
+      "from": "assets/earth/coast-andoya.png",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "assets/earth/coast-canaveral.png": {
+      "from": "assets/earth/coast-canaveral.png",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "assets/earth/coast-kourou.png": {
+      "from": "assets/earth/coast-kourou.png",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "assets/earth/coast-mahia.png": {
+      "from": "assets/earth/coast-mahia.png",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "assets/earth/coast-ustka.png": {
+      "from": "assets/earth/coast-ustka.png",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "docs/labs/animal-genetics.md": {
       "from": "docs/labs/animal-genetics.md",
       "repo": "poligon",
@@ -216,6 +250,12 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "docs/labs/fireworks.md": {
+      "from": "docs/labs/fireworks.md",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "docs/labs/frogs/common-frog.md": {
       "from": "docs/labs/common-frog.md",
       "repo": "poligon",
@@ -239,6 +279,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "docs/labs/launch.md": {
+      "from": "docs/labs/launch.md",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "docs/labs/mechanics.md": {
       "from": "docs/labs/mechanics.md",
@@ -286,6 +332,12 @@
       "from": "docs/labs/slow-worm.md",
       "repo": "poligon",
       "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/rocket.md": {
+      "from": "docs/labs/rocket.md",
+      "repo": "poligon",
+      "commit": "d729dc9",
       "how": "kopia"
     },
     "docs/labs/rodents/hamster.md": {
@@ -522,6 +574,24 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/behaviors/land/fireworks/catalog.js": {
+      "from": "js/behaviors/fireworks/catalog.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/land/fireworks/design.js": {
+      "from": "js/behaviors/fireworks/design.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/land/fireworks/show.js": {
+      "from": "js/behaviors/fireworks/show.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/behaviors/land/items.js": {
       "from": "js/world/items.js",
       "repo": "poligon",
@@ -605,6 +675,60 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/behaviors/land/rocket/aero.js": {
+      "from": "js/behaviors/rocket/aero.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/land/rocket/flight.js": {
+      "from": "js/behaviors/rocket/flight.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/land/rocket/parts.js": {
+      "from": "js/behaviors/rocket/parts.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/space/launch/earth.js": {
+      "from": "js/behaviors/launch/earth.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/space/launch/flight.js": {
+      "from": "js/behaviors/launch/flight.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/space/launch/forecast-worker.js": {
+      "from": "js/behaviors/launch/forecast-worker.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/space/launch/forecast.js": {
+      "from": "js/behaviors/launch/forecast.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/behaviors/space/launch/vehicles.js": {
+      "from": "js/behaviors/launch/vehicles.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/core/pool.js": {
+      "from": "js/core/pool.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "js/envs/land/scenery/meadow.js": {
       "from": "js/world/meadow.js",
@@ -804,6 +928,18 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "js/labs/fireworks/creator.js": {
+      "from": "js/labs/fireworks/creator.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/labs/fireworks/fireworks.js": {
+      "from": "js/labs/fireworks/fireworks.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/labs/frogs/common-frog.js": {
       "from": "js/labs/common-frog/common-frog.js",
       "repo": "poligon",
@@ -821,6 +957,18 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/labs/launch/charts.js": {
+      "from": "js/labs/launch/charts.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/labs/launch/launch.js": {
+      "from": "js/labs/launch/launch.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "js/labs/mechanics/automation.js": {
       "from": "js/labs/mechanics/automation.js",
@@ -1032,6 +1180,12 @@
       "commit": "9857342",
       "how": "kopia"
     },
+    "js/labs/rocket/rocket.js": {
+      "from": "js/labs/rocket/rocket.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/labs/rodents/hamster.js": {
       "from": "js/labs/hamster/hamster.js",
       "repo": "poligon",
@@ -1188,6 +1342,18 @@
       "commit": "9671e1c",
       "how": "wspólna"
     },
+    "js/models/fireworks/barge.js": {
+      "from": "js/models/fireworks/barge.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/models/fireworks/beach.js": {
+      "from": "js/models/fireworks/beach.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/models/houses/extrude.js": {
       "from": "js/destruct/extrude.js",
       "repo": "poligon",
@@ -1259,6 +1425,18 @@
       "repo": "gl",
       "commit": "1a545c8",
       "how": "wspólna"
+    },
+    "js/models/launch/rockets.js": {
+      "from": "js/models/launch/rockets.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/models/launch/site.js": {
+      "from": "js/models/launch/site.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "js/models/life/birdkit.js": {
       "from": "js/models/life/birdkit.js",
@@ -1662,6 +1840,18 @@
       "commit": "c2d2efa",
       "how": "wspólna"
     },
+    "js/models/rocket/rocket-mesh.js": {
+      "from": "js/models/rocket/rocket-mesh.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/models/rocket/site.js": {
+      "from": "js/models/rocket/site.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/models/rocks/agate.js": {
       "from": "js/models/rocks/agate.js",
       "repo": "poligon",
@@ -1794,6 +1984,24 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "js/render/fireworks/post.js": {
+      "from": "js/render/fireworks/post.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/render/fireworks/stars.js": {
+      "from": "js/render/fireworks/stars.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/render/launch/jet.js": {
+      "from": "js/render/launch/jet.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/render/materials/matkit.js": {
       "from": "js/render/materials/matkit.js",
       "repo": "poligon",
@@ -1853,6 +2061,12 @@
       "repo": "gl",
       "commit": "1a545c8",
       "how": "wspólna"
+    },
+    "js/render/rocket/plume.js": {
+      "from": "js/render/rocket/plume.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "js/render/sea/look.js": {
       "from": "js/render/sea/look.js",
@@ -1962,6 +2176,12 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "labs/fireworks.html": {
+      "from": "labs/fireworks.html",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "labs/frogs.html": {
       "from": "labs/common-frog.html",
       "repo": "poligon",
@@ -2004,6 +2224,12 @@
       "commit": "d729dc9",
       "how": "kopia"
     },
+    "labs/orbital-rocket.html": {
+      "from": "labs/orbital-rocket.html",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "labs/pigeon-beauty.html": {
       "from": "labs/pigeon-beauty.html",
       "repo": "poligon",
@@ -2016,6 +2242,12 @@
       "commit": "9857342",
       "how": "kopia"
     },
+    "labs/rocket.html": {
+      "from": "labs/rocket.html",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "labs/rodents.html": {
       "from": "labs/hamster.html",
       "repo": "poligon",
@@ -2026,6 +2258,12 @@
       "from": "labs/speech.html",
       "repo": "poligon",
       "commit": "6f82917",
+      "how": "kopia"
+    },
+    "labs/sounding-rocket.html": {
+      "from": "labs/sounding-rocket.html",
+      "repo": "poligon",
+      "commit": "d729dc9",
       "how": "kopia"
     },
     "labs/streets.html": {
@@ -2160,6 +2398,12 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "ui/pages/fireworks.css": {
+      "from": "ui/pages/fireworks.css",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "ui/pages/genetics.css": {
       "from": "ui/pages/genetics.css",
       "repo": "poligon",
@@ -2171,6 +2415,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "ui/pages/launch.css": {
+      "from": "ui/pages/launch.css",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "ui/pages/mechanics.css": {
       "from": "ui/pages/mechanics.css",
@@ -2194,6 +2444,12 @@
       "from": "ui/pages/player.css",
       "repo": "poligon",
       "commit": "6f82917",
+      "how": "kopia"
+    },
+    "ui/pages/rocket.css": {
+      "from": "ui/pages/rocket.css",
+      "repo": "poligon",
+      "commit": "d729dc9",
       "how": "kopia"
     },
     "ui/pages/sound-speech.css": {
