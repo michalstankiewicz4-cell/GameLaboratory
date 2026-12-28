@@ -122,7 +122,8 @@ export class Orbs {
       const p = o.group.position;
       v.subVectors(o.to, p);
       const d = v.length();
-      if (d <= c.speed) {
+      const v0 = Math.max(c.speed, 0.01);   // prędkość 0: leci bardzo wolno, ale doleci
+      if (d <= v0) {
         p.copy(o.to);
         o.done = true;
         onBurst?.(o);
@@ -131,7 +132,7 @@ export class Orbs {
       }
       // the tail: sparks along the way it just flew
       const from = p.clone();
-      p.addScaledVector(v, c.speed / d);
+      p.addScaledVector(v, v0 / d);
       // (fewer sparks with less effects, Settings → Graphics)
       const sparks = Math.max(1, Math.round(c.tailPerFrame * (this.scale ?? 1)));
       for (let k = 0; k < sparks; k++) this.spark(v.copy(from).lerp(p, k / sparks));

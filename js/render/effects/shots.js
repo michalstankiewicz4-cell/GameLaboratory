@@ -90,8 +90,9 @@ export class Shots {
    * (`targetPos(shot, out)` may move it); at it they hit: `onHit(shot)` and a flash.
    */
   update(onHit, targetPos = null) {
-    const c = this.cfg;
+    const c = this.cfg, v0 = Math.max(c.speed, this.voxel * 0.01);   // prędkość 0: strzał leci bardzo wolno, ale doleci
     for (const s of this.list) {
+      s.speed = Math.max(s.speed, v0);
       if (targetPos) targetPos(s, s.to);
       const p = s.group.position;
       const d = SHOT_D.subVectors(s.to, p), dist = d.length();
@@ -107,9 +108,9 @@ export class Shots {
       p.addScaledVector(d, s.speed / dist);
       s.flown += s.speed;
       // 5% faster for every voxel flown
-      s.speed = c.speed * Math.pow(c.accel, s.flown / this.voxel);
+      s.speed = v0 * Math.pow(c.accel, s.flown / this.voxel);
       // the cap and wake grow with the speed
-      const k = Math.min(3, s.speed / c.speed);
+      const k = Math.min(3, s.speed / v0);
       const r = c.shockRadius * (0.8 + 0.2 * k);
       s.cap.scale.set(r, r, c.shockLength * (0.7 + 0.3 * k)); // longer as it speeds up
       s.cap.position.z = c.shotSize[2] / 2 + r * 0.25; // just ahead of the tip

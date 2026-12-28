@@ -148,11 +148,10 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
       fx.hole.update(fx.debris); fx.debris.update(); fx.bolt.update(camera); fx.zap.update(camera);
     },
     // soczewki (czarne dziury, kule cieczy) potrzebują obrazu sceny: rysują ją do celu i zaginają; bez nich — zwykły obraz
-    render(renderer, sc, camera, draw) {
-      const lenses = fx.bubble.lenses().map((l) => ({ ...l, pos: l.pos.clone().multiplyScalar(scale), radius: l.radius * scale }));
-      const H = fx.hole, keep = H.holes.map((h) => h.pos.clone()), size = H.cfg.size;
-      H.holes.forEach((h) => h.pos.multiplyScalar(scale)); H.cfg.size = size * scale;
-      try { H.render(renderer, sc, camera, lenses, null, draw); } finally { H.holes.forEach((h, i) => h.pos.copy(keep[i])); H.cfg.size = size; }
+    // others — zestawy, których soczewki rysują się w tym samym przebiegu (jeden przebieg na klatkę)
+    lenses: () => ({ drops: fx.bubble.lenses().map((l) => ({ ...l, pos: l.pos.clone().multiplyScalar(scale), radius: l.radius * scale })), holes: fx.hole.holes.map((h) => ({ pos: h.pos.clone().multiplyScalar(scale), size: fx.hole.cfg.size * scale, s: fx.hole.strength(h) })) }),
+    render(renderer, sc, camera, draw, others = []) {
+      const all = [api, ...others].map((k) => k.lenses()); fx.hole.render(renderer, sc, camera, all.flatMap((l) => l.drops), null, draw, all.flatMap((l) => l.holes));
     },
     set(kind, values) { Object.assign(S[kind], values); make(); },
     counts: () => ({ shot: fx.shot.list.length, orb: fx.orb.list.length, debris: fx.debris.count, bolt: fx.bolt.bolts.length, zap: fx.zap.list.length, bubble: fx.bubble.list.length, hole: fx.hole.holes.length, ...fx.swarm.counts(), ...fx.land.counts, smoke: fx.smokes.length, sparks: fx.damage.counts.sparks, explosion: fx.damage.counts.blasts, scorch: fx.marks.filter((m) => m.kind === 'scorch').length, ember: fx.marks.filter((m) => m.kind === 'ember').length }),   // każdy rodzaj osobno
@@ -164,11 +163,12 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
 
 // Strzał pojazdu jako efekt: { from, to, dir } (świat, metry; np. model.onShot ShipKit) → opcje play() dla rodzaju
 // efektu — strzał, kula plazmy, kula cieczy lecą od lufy do celu; błyskawica i piorun łańcuchowy — ścieżka lufa → cel;
-// odłamki i czarna dziura — u celu.
+// odłamki, dym, iskry, wybuch, znaki i czarna dziura — u celu; kierunek — normalna trafienia (s.normal), a bez niej w stronę strzału.
 export function shotOptions(kind, s) {
   const p = (q) => (q && q.toArray ? q.toArray() : q);
   if (kind === 'bolt' || kind === 'zap') return { path: [p(s.from), p(s.to)] };
-  if (kind === 'debris') return { at: p(s.to), dir: s.dir ? p(s.dir).map((x) => -x) : undefined };
+  if (['debris', 'smoke', 'sparks', 'smokeLand', 'sparksLand', 'explosion'].includes(kind)) return { at: p(s.to), dir: s.dir ? p(s.dir).map((x) => -x) : undefined };
+  if (kind === 'scorch' || kind === 'ember') { const n = p(s.normal), a = p(s.from), b = p(s.to); return { at: b, dir: n || (s.dir ? p(s.dir).map((x) => -x) : a.map((x, i) => x - b[i])) }; }
   if (kind === 'hole' || kind === 'field' || kind === 'marker' || kind === 'portal' || kind === 'scan') return { at: p(s.to) };
   if (kind === 'warp') return { from: p(s.from), dir: s.dir ? p(s.dir) : undefined, to: p(s.to) };
   return { from: p(s.from), to: p(s.to) };
@@ -194,7 +194,7 @@ export function createEffectLibrary(scene, getAsset) {
     shot(choice, s) { const e = entry(choice); return e.kit.play(e.kind, shotOptions(e.kind, s)); },
     step(camera) { kits.forEach((e) => e.kit.step(camera)); },
     get lensing() { return [...kits.values()].some((e) => e.kit.lensing); },
-    render(renderer, sc, camera, draw) { const e = [...kits.values()].find((x) => x.kit.lensing); if (e) e.kit.render(renderer, sc, camera, draw); else draw(null); },
+    render(renderer, sc, camera, draw) { const [e, ...more] = [...kits.values()].filter((x) => x.kit.lensing).map((x) => x.kit); if (e) e.render(renderer, sc, camera, draw, more); else draw(null); },
     forget(choice) { const e = kits.get(choice); if (e) { e.kit.dispose(); kits.delete(choice); } },   // zasób zapisany na nowo
     clear() { kits.forEach((e) => e.kit.clear()); },
     dispose() { kits.forEach((e) => e.kit.dispose()); kits.clear(); },

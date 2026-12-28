@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.10 — 2026-12-28 (błędy z audytu GPT: materiały, grafika, efekty)
+
+Sprawdzone 29 zgłoszeń z `AUDYT_POLIGONU.md`: 28 prawdziwych i naprawionych, każde z próbą, jedno nieprawdziwe (P-365). Doktor modeli
+bez zmian, scena Port wygląda tak samo. Laboratoria **materiałów 1.5.1**, **efektów 1.4.15** i **grafiki 1.0.7**.
+
+- **Materiały**: zapis pod nazwą zachowuje wszystkie ustawienia (płytki, styl kory, lakier, miód, trawa). Tekst zamiast liczby nie psuje
+  już oświetlenia. Siatki o wspólnej geometrii i grupy materiałów mają każda swój rozmiar kafelka.
+- **Obraz**: porównanie A/B działa też przy rysowaniu do mniejszej tekstury, a błąd w połowie klatki nie zostawia przyciętego obrazu ani
+  ukrytej czarnej dziury. Zasięg widzenia działa w izometrii i w widoku z góry. Powiększona część odzyskuje cień.
+- **Efekty**: spalenizna, dym, iskry i wybuch po strzale są u celu, a nie w początku sceny. Kilka soczewek naraz rysuje się razem. Strzał
+  z zerową prędkością dolatuje.
+- **API grafiki**: zła wartość i nieznana scena są zgłaszane i niczego nie zmieniają.
+- **Sprawdzenia na GitHubie**: przy wypchnięciu tylko szybkie (ok. minuty), pełna kontrola w przeglądarce na życzenie
+  (Actions → Check → Run workflow).
+
 ## Program 0.204.9 — 2026-12-28 (błędy z audytu GPT: film)
 
 Sprawdzone 45 zgłoszeń o filmie z `AUDYT_POLIGONU.md`: wszystkie prawdziwe, każde z próbą, która na starym kodzie wykazuje błąd. Gotowe

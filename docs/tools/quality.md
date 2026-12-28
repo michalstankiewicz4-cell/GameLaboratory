@@ -14,6 +14,9 @@ node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, ty
 node tools/quality/tests/run.mjs --only=P-61   # jedna próba naprawionego błędu, z liczbami
 ```
 
+W CI (`check.yml`) przy każdym wypchnięciu idzie tylko część bez przeglądarki (`--static`, ok. minuty). Zadania z przeglądarką
+(ok. 45 min) ruszają na życzenie (właściciel, 2026-12-28): Actions → Check → Run workflow albo `gh workflow run check.yml`.
+
 `--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
 podzielona na równoległe zadania z limitem 150 s na stronę: `quality` (tryby `clean,values,json,mutate`) w 6 częściach, po 2
 strony naraz, `quality-api` (próby API) w 8 i `quality-saves-leak` (zapisy gry i wyciek) w 8, `quality-tests-race` (próby naprawionych błędów i dwie szybkie zmiany) w 6, strona po stronie — programowa
@@ -71,7 +74,7 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
 `tests/regression`. Losowość ma ziarno, więc wynik jest zawsze ten sam.
 
-- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania) i `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria) — bez
+- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania) `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria) i `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty) — bez
   przeglądarki, ok. 3 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
   i `Worker` (`env.mjs`). `node tools/quality/tests/run.mjs [folder] [--only=P-61]` — `folder` to inna kopia repozytorium.
 - `pages.mjs` — to, co wymaga strony (biologia, film, player, gra, miasto): tryb `tests` części w przeglądarce.

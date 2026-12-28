@@ -32,7 +32,10 @@ const settings = createSettings('gameLab.graphics.settings.v1');
 const S = { scene: 'harbour', pick: null, ...read(KEY, {}) };
 if (!SCENES.some((s) => s.id === S.scene)) S.scene = 'harbour';
 const save = () => write(KEY, { scene: S.scene, pick: S.pick });
-let costs = read(COSTS, {});
+// pomiary: tylko pełne wpisy (data i liczby) — popsuty zapis znika i można zmierzyć od nowa
+const nums = (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(v))) : {});
+const costOk = (c) => c && typeof c === 'object' && typeof c.at === 'string' && Number.isFinite(c.base) && c.base > 0;
+let costs = Object.fromEntries(Object.entries(read(COSTS, {})).filter(([, c]) => costOk(c)).map(([k, c]) => [k, { at: c.at, base: c.base, items: nums(c.items), presets: nums(c.presets), gpu: typeof c.gpu === 'string' ? c.gpu : '' }]));
 
 /* ---------------- gra: scena edytora w silniku ---------------- */
 const game = createGame($('view'), { status: () => {} });
@@ -175,12 +178,18 @@ let measuring = false;   // pomiar ustawia rozdzielczość sam — rozdzielczoś
 window.GraphicsApi = {
   options: () => optionsFor(has).map((o) => o.id),
   get: () => ({ ...settings.data.gfx }),
-  set(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of graphics options'); const own = (k) => Object.hasOwn(OPTION, k), bad = Object.keys(o).filter((k) => !own(k)); settings.update((d) => { for (const [k, v] of Object.entries(o)) if (own(k)) d.gfx[k] = v; }); return { ok: !bad.length, ...(bad.length ? { unknown: bad } : {}), gfx: { ...settings.data.gfx } }; },
+  // zła nazwa (unknown) i zła wartość (rejected) — bez zmian, reszta wchodzi
+  set(o = {}) {
+    if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of graphics options');
+    const own = (k) => Object.hasOwn(OPTION, k), good = (k) => own(k) && sanitize({ gfx: { [k]: o[k] } }).gfx[k] === o[k], bad = Object.keys(o).filter((k) => !own(k)), rejected = Object.keys(o).filter((k) => own(k) && !good(k));
+    settings.update((d) => { for (const [k, v] of Object.entries(o)) if (good(k)) d.gfx[k] = v; });
+    return { ok: !bad.length && !rejected.length, ...(bad.length ? { unknown: bad } : {}), ...(rejected.length ? { rejected } : {}), gfx: { ...settings.data.gfx } };
+  },
   preset(p) { const v = typeof p === 'string' && Object.hasOwn(GFX_PRESETS, p) ? GFX_PRESETS[p] : null; if (!v) return { ok: false, error: `no preset "${typeof p === 'string' ? p : typeof p}" (${Object.keys(GFX_PRESETS).join(', ')})` }; settings.update((d) => { for (const [k, x] of Object.entries(v)) if (k !== 'label' && k !== 'labelPl') d.gfx[k] = x; }); return { ok: true }; },
   measure,
   save: (name, ids) => ({ saved: saveSet(name, ids) }),
   saved: () => listAssets('graphics'),
-  scene: (id) => openScene(id),
+  scene: async (id) => { if (!SCENES.some((s) => s.id === id)) throw new Error(`scene: no scene "${typeof id === 'string' ? id : typeof id}" (there are: ${SCENES.map((s) => s.id).join(', ')})`); $('scene').value = id; return openScene(id); },
   defaults: () => ({ ...DEFAULTS.gfx }),
 };
 openScene(S.scene);

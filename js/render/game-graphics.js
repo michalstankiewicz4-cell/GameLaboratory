@@ -32,12 +32,14 @@ export function refresh(scene, gfx, maxAniso = 8) {
     }
     if (!o.isMesh) return;
     // cienie drobnych części: małe siatki nie rzucają cienia (wraca, gdy jakość pozwala)
-    if (o.userData.gfxCast === undefined && o.castShadow) {
+    // klasa z obecnego rozmiaru w świecie (model można powiększyć później); siatka, której model sam wyłączył cień, zostaje bez
+    const known = o.userData.gfxCast;
+    if ((known === undefined && o.castShadow) || known === 'small' || (known === 'big' && o.castShadow)) {
       const g = o.geometry; if (g && !g.boundingSphere) g.computeBoundingSphere();
       // rozmiar w świecie: skala siatki razem ze skalą rodziców (obiekt sceny skaluje grupę modelu)
-      if (g && g.boundingSphere) o.updateWorldMatrix(true, false);
+      if (g && g.boundingSphere && known === undefined) o.updateWorldMatrix(true, false);   // dalej macierze świata aktualizuje rysowanie
       const r = g && g.boundingSphere ? g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() : 1;
-      o.userData.gfxCast = r < SMALL ? 'small' : 'big';
+      o.userData.gfxCast = r < SMALL ? 'small' : 'big'; if (known === 'small' && r >= SMALL) o.castShadow = true;
     }
     if (o.userData.gfxCast === 'small') o.castShadow = QUALITY.smallShadows;
     // filtrowanie tekstur (jakość tekstur)

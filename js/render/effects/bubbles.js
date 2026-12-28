@@ -42,13 +42,14 @@ export class Bubbles {
       b.age++;
       if (targetPos) targetPos(b, b.to);
       const d = this._d.subVectors(b.to, b.pos), dist = d.length();
-      if (dist <= c.speed) {
+      const v0 = Math.max(c.speed, 0.01);   // prędkość 0: leci bardzo wolno, ale doleci
+      if (dist <= v0) {
         b.pos.copy(b.to);
         b.done = true;
         onHit?.(b);
         continue;
       }
-      b.pos.addScaledVector(d, c.speed / dist);
+      b.pos.addScaledVector(d, v0 / dist);
     }
     this.list = this.list.filter((b) => !b.done);
   }

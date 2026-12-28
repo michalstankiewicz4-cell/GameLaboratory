@@ -215,8 +215,9 @@ export class LookPipeline {
   }
   resize(w, h) {
     this.w = w; this.h = h;
-    if (this.rt) this.rt.dispose();
     const rw = Math.max(2, Math.round(w * this.scale * this.r.getPixelRatio())), rh = Math.max(2, Math.round(h * this.scale * this.r.getPixelRatio()));
+    if (this.rt && this.rt.width === rw && this.rt.height === rh && this.rt.samples === this.samples && !!this.rt.depthTexture === this._depth) return;   // ten sam bufor
+    if (this.rt) this.rt.dispose();
     this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true });
     if (this._depth) { this.rt.depthTexture = new THREE.DepthTexture(rw, rh); this.rt.depthTexture.type = THREE.FloatType; }
     this.rt.texture.generateMipmaps = true; this.rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -231,13 +232,18 @@ export class LookPipeline {
     for (const m of [this.mat, this.matB]) m.uniforms.sunScreen.value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, Math.max(0, vis) * (this.sunVisible ?? 1));
   }
   // target: where the finished picture goes (null: the screen) — e.g. a render target for a pass after this one
+  // stan renderera (cel, przycięcie, widok) i ukryta soczewka wracają zawsze — także po błędzie w połowie klatki
   render(scene, camera, target = null) {
+    const r = this.r, prev = [r.getRenderTarget(), r.getActiveCubeFace(), r.getActiveMipmapLevel()];
+    try { this._draw(scene, camera, target); } finally { r.setRenderTarget(...prev); if (this._lensOff) { this._lensOff.visible = true; this._lensOff = null; } }
+  }
+  _draw(scene, camera, target) {
     const t = performance.now() / 1000; this.mat.uniforms.time.value = t; this.matB.uniforms.time.value = t;
     // efekty kosmosu (js/render/space-fx.js): soczewkowanie czarnej dziury, flara słońca — this.space = { lens, flare }
     const sp = this.space && (this.space.lens || this.space.flare) ? this.space : null;
     if (sp && !this.fx) this.fx = createSpaceFx(this.r);
     const lensOn = sp ? this.fx.lensOn(camera, sp.lens) : false;
-    if (lensOn) sp.lens.object.visible = false;
+    if (lensOn) { this._lensOff = sp.lens.object; sp.lens.object.visible = false; }
     this.r.setRenderTarget(this.rt); this.r.render(scene, camera);
     let tex = (sp && this.fx.render(scene, camera, this.rt, { lens: sp.lens, lensOn, flare: sp.flare })) || this.rt.texture;
     // przyciemnienie zakamarków i szybka głębia ostrości — z głębi narysowanej klatki
@@ -254,15 +260,16 @@ export class LookPipeline {
       if (k > 0 || aoTex) { u.proj.value.copy(camera.projectionMatrix); u.projInv.value.copy(camera.projectionMatrixInverse); if (k > 0) u.sunView.value.copy(this._sv); }
     }
     this.r.setRenderTarget(target);
-    const sz = this.r.getSize(new THREE.Vector2()), W = sz.x, H = sz.y;            // CSS pixels, as setScissor expects
-    if (this.split > 0) {
-      const x = Math.round(W * this.split);
-      this.r.setScissorTest(true);
-      this.quad.material = this.matB; this.r.setScissor(0, 0, x, H); this.r.setViewport(0, 0, W, H); this.r.render(this.scene, this.cam);
-      this.quad.material = this.mat; this.r.setScissor(x, 0, W - x, H); this.r.render(this.scene, this.cam);
-      this.r.setScissorTest(false);
-    } else { this.quad.material = this.mat; this.r.render(this.scene, this.cam); }
-    if (target) this.r.setRenderTarget(null);
+    if (!(this.split > 0)) { this.quad.material = this.mat; this.r.render(this.scene, this.cam); return; }
+    // A/B: dwie połowy; w teksturze — w jej pikselach (przycięcie celu), na ekranie — w pikselach CSS
+    const r = this.r, sz = target ? { x: target.width, y: target.height } : r.getSize(new THREE.Vector2()), W = sz.x, H = sz.y, x = Math.round(W * this.split), halves = [[this.matB, 0, x], [this.mat, x, W - x]];
+    if (target) {
+      const on = target.scissorTest, box = target.scissor.clone();
+      try { for (const [m, x0, w] of halves) { target.scissorTest = true; target.scissor.set(x0, 0, w, H); r.setRenderTarget(target); this.quad.material = m; r.render(this.scene, this.cam); } } finally { target.scissorTest = on; target.scissor.copy(box); }
+    } else {
+      const on = r.getScissorTest(), box = r.getScissor(new THREE.Vector4()), port = r.getViewport(new THREE.Vector4());
+      try { r.setScissorTest(true); r.setViewport(0, 0, W, H); for (const [m, x0, w] of halves) { r.setScissor(x0, 0, w, H); this.quad.material = m; r.render(this.scene, this.cam); } } finally { r.setScissorTest(on); r.setScissor(box); r.setViewport(port); }
+    }
   }
 }
 

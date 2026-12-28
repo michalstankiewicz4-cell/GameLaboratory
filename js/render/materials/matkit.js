@@ -17,7 +17,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { textureRes, anisotropy } from '../quality.js';
 import { translucent } from '../translucency.js';
-import { BARK_STYLES, barkStyle } from './bark.js';   // kora drzew (wspólna z PlantKit i GrowKit)
+import { BARK_STYLES, barkStyle, BARK_UNIFIED } from './bark.js';   // kora drzew (wspólna z PlantKit i GrowKit)
 
 export const KINDS = {
   metal: { label: 'Metal (smooth or brushed)', fields: ['brushed'] },
@@ -34,7 +34,7 @@ export const KINDS = {
   tiles: { label: 'Ceramic tiles (glaze, grout)', fields: ['tiles', 'grout', 'wave'] },   // równo ułożone, powierzchnia szkliwa lekko falista
   honey: { label: 'Honey (thick clear syrup)', fields: ['clear', 'thick', 'bubbles'] },   // światło przechodzi i barwi się z grubością (prawo Lamberta–Beera)
   grass: { label: 'Grass (blades, dry patches)', fields: ['blades'] },
-  bark: { label: 'Tree bark (the plant kits\' bark)', fields: ['style'] },   // kora z js/render/materials/bark.js — ta sama co na drzewach   // grunt sceny bazowej: plamy suchej i bujnej trawy, źdźbła
+  bark: { label: 'Tree bark (the plant kits\' bark)', fields: ['style'], ownColors: true },   // kora z js/render/materials/bark.js — ta sama co na drzewach   // grunt sceny bazowej: plamy suchej i bujnej trawy, źdźbła
 };
 export const FIELDS = {   // pola rodzajów: [opis, min, max, krok, domyślnie]
   brushed: ['Brushed (streaks)', 0, 1, 0.05, 0], panels: ['Panels per tile', 1, 6, 1, 2], rivets: ['Rivets', 0, 1, 1, 1],
@@ -119,10 +119,12 @@ function makeCells(seed, N) {
 export function normalize(def = {}) {
   if (!def || typeof def !== 'object') def = {};
   const k = typeof def.kind === 'string' && Object.hasOwn(KINDS, def.kind) ? def.kind : DEFAULTS.kind, d = { ...DEFAULTS, ...def, kind: k };   // własny rodzaj (nie '__proto__')
-  for (const f of KINDS[k].fields) { if (Object.hasOwn(CHOICE_FIELDS, f)) { const [, list, dv] = CHOICE_FIELDS[f]; if (!list.includes(d[f])) d[f] = dv; continue; } const [, lo, hi, , dv] = FIELDS[f], v = d[f] ?? dv; d[f] = clamp(typeof v === 'number' || typeof v === 'string' ? +v : dv, lo, hi); }
+  for (const f of KINDS[k].fields) { if (Object.hasOwn(CHOICE_FIELDS, f)) { const [, list, dv] = CHOICE_FIELDS[f]; if (!list.includes(d[f])) d[f] = dv; continue; } const [, lo, hi, , dv] = FIELDS[f], v = d[f] ?? dv; const x = typeof v === 'number' || typeof v === 'string' ? +v : dv; d[f] = clamp(Number.isFinite(x) ? x : dv, lo, hi); }
   const nv = (v) => (typeof v === 'number' || typeof v === 'string' ? +v : NaN);   // obiekt nie woła swojego valueOf
-  for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust', 'coat', 'coatRough']) d[f] = clamp(nv(d[f]) || 0);
-  d.bump = clamp(nv(d.bump), 0, 3); d.tile = clamp(nv(d.tile) || 1, 0.05, 50); d.seed = Math.max(1, Math.round(nv(d.seed) || 1));
+  // tekst, który nie jest liczbą — wartość domyślna; puste pole (null) — 0
+  const fin = (f) => { const x = nv(d[f]); return Number.isFinite(x) ? x : d[f] == null ? 0 : DEFAULTS[f]; };
+  for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust', 'coat', 'coatRough']) d[f] = clamp(fin(f));
+  d.bump = d.bump == null ? DEFAULTS.bump : clamp(fin('bump'), 0, 3); d.tile = clamp(nv(d.tile) || 1, 0.05, 50); d.seed = Math.max(1, Math.round(nv(d.seed) || 1));
   if (typeof d.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color)) d.color = DEFAULTS.color;
   if (typeof d.color2 !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color2)) d.color2 = DEFAULTS.color2;
   return d;
@@ -313,8 +315,8 @@ let jobId = 0, idle = [], onIdle = [];
 function pump() {
   while (queue.length && (idle.length || workers.length < POOL)) {
     let w = idle.pop();
-    if (!w) {
-      w = new Worker(new URL('./matkit-worker.js', import.meta.url), { type: 'module' });
+    if (!w) {   // wątek nie zna adresu strony: wariant kory (?bark=new) dostaje w swoim adresie
+      w = new Worker(new URL('./matkit-worker.js' + (BARK_UNIFIED ? '?bark=new' : ''), import.meta.url), { type: 'module' });
       w.onmessage = (e) => { const job = w.job; w.job = null; idle.push(w); job.done(e.data); waiting.delete(job.id); pump(); if (!waiting.size) { onIdle.forEach((f) => f()); onIdle = []; } };
       w.onerror = (e) => { const job = w.job; w.job = null; idle.push(w); if (job) { job.fail(e); waiting.delete(job.id); } pump(); if (!waiting.size) { onIdle.forEach((f) => f()); onIdle = []; } };
       workers.push(w);

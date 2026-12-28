@@ -20,7 +20,7 @@ let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null');
 // w granicach suwaków (zły zapis — domyślne; nieznany kształt wykładał start laboratorium)
 const L_DEF = { src: 'preset:plate', def: null, shape: 'sphere', light: 'afternoon', res: 512, sunEl: 35, sunAz: 140, spin: true };
 const L = { ...L_DEF };
-pick(L, L_DEF, saved && typeof saved === 'object' ? saved : {}, { shape: ['sphere', 'box', 'plate', 'cylinder', 'knot', 'all'], light: Object.keys(LIGHTS), res: [256, 512, 1024, 2048], sunEl: (v) => v >= 2 && v <= 88, sunAz: (v) => v >= 0 && v <= 360, src: (v) => /^(preset|asset):/.test(v) });
+pick(L, L_DEF, saved && typeof saved === 'object' ? saved : {}, { shape: ['sphere', 'box', 'plate', 'cylinder', 'knot', 'all'], light: Object.keys(LIGHTS), res: [256, 512, 1024, 2048], sunEl: (v) => v >= 2 && v <= 88, sunAz: (v) => v >= 0 && v <= 360, src: (v) => v === '' || /^(preset|asset):/.test(v) });   // '' — własny materiał, bez wybranego gotowego
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
 let def; try { def = normalize(L.def || PRESETS.plate); } catch { def = normalize(PRESETS.plate); }
@@ -123,20 +123,21 @@ function show() {
   $('kind').value = def.kind; $('color').value = def.color; $('color2').value = def.color2; $('seed').value = def.seed;
   $('colorV').textContent = def.color; $('color2V').textContent = def.color2;
   for (const f of NUM) { $(f).value = def[f]; $(f + 'V').textContent = f === 'tile' ? def.tile.toFixed(1) + ' m' : (+def[f]).toFixed(2); }
+  for (const f of ['color', 'color2']) $(f).closest('.row').hidden = !!KINDS[def.kind].ownColors;   // kora bierze barwy ze swojego stylu
   const box = $('kindFields'); box.replaceChildren();
   for (const f of KINDS[def.kind].fields) {
     if (Object.hasOwn(CHOICE_FIELDS, f)) {   // pole z listą (np. styl kory)
       const [label, list] = CHOICE_FIELDS[f], row = document.createElement('div'); row.className = 'row';
       const l = document.createElement('span'); l.textContent = label;
       const sel = document.createElement('select'); for (const v of list) sel.append(new Option(v, v)); sel.value = def[f];
-      sel.onchange = () => { def[f] = sel.value; soon(); };
+      sel.onchange = () => { def[f] = sel.value; custom(); soon(); };
       row.append(l, sel); box.append(row); continue;
     }
     const [label, lo, hi, step] = FIELDS[f], row = document.createElement('div'); row.className = 'row';
     const l = document.createElement('span'); l.textContent = label;
     const inp = document.createElement('input'); Object.assign(inp, { type: 'range', min: lo, max: hi, step, value: def[f] });
     const out = document.createElement('output'); out.textContent = def[f];
-    inp.oninput = () => { def[f] = +inp.value; out.textContent = inp.value; soon(); };
+    inp.oninput = () => { def[f] = +inp.value; out.textContent = inp.value; custom(); soon(); };
     row.append(l, inp, out); box.append(row);
   }
   $('name').value = L.src.startsWith('asset:') ? L.src.slice(6) : '';

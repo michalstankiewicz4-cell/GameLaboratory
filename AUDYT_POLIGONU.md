@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-28: 178 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 90 o scenie i grze i 45 o filmie; nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 219.
+- 2026-12-28: 206 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 90 o scenie i grze, 45 o filmie i 28 o materiałach, grafice i efektach; nieprawdziwych 1 (P-365); do decyzji właściciela 1 (P-67); do sprawdzenia 190.
 
 ## Punkt wznowienia audytu
 
@@ -1364,12 +1364,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-152 · Zapis materiału gubi wybrany styl kory
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): zasób materiału zapisuje wszystkie pola MatKit, także styl kory (przy okazji lakier: `coat`, `coatRough`).
+
 - **Kod**  [Definicja stylu i domyślnego wyboru](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L38-L51), [zapis w laboratorium materiałów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/materials/materials.js#L154-L160), [lista pól zasobu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/assets.js#L66-L76), [filtrowanie przy zapisie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/assets.js#L126-L134).
 - **Przyczyna i skutek**  MatKit rozpoznaje `style`, lecz wspólny magazyn materiałów pomija to pole. Po odczycie materiał wraca do domyślnego stylu `oak.old`. Problem dotyczy także scen korzystających z zapisanego materiału.
 - **Potwierdzenie w Node.js**  `saveAsset()` zwróciło sukces dla kory `birch.rough`. `getAsset()` zachowało rodzaj i ziarno, ale zwróciło obiekt bez stylu. Ponowna normalizacja wybrała `oak.old`.
 - **Propozycja**  Dodać styl do zapisywanego formatu materiału. Sprawdzić zapis i odczyt dwóch różnych stylów oraz zachowanie starszego zapisu bez pola.
 
 ### P-153 · MatKit może wygenerować inną korę na wątku strony i w workerze
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): wątek dostaje wariant kory w swoim adresie.
 
 - **Kod**  [Wybór generatora według adresu wykonującego kontekstu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/bark.js#L131-L141), [adres workera i treść zlecenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L294-L315), [generowanie map w workerze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit-worker.js#L3-L9).
 - **Przyczyna i skutek**  Strona z `?bark=new` wybiera nową korę. Worker jest uruchamiany z adresem pliku bez parametru strony, a wiadomość zawiera wyłącznie opis materiału i rozdzielczość. Podgląd synchroniczny może pokazać inny wygląd niż mapa wyliczana w tle na komputerach używających puli workerów.
@@ -1378,12 +1382,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-154 · Kolory wybrane dla kory nie zmieniają jej mapy barwy
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): barwy kory wynikają ze stylu, więc przy tym rodzaju kontrolki barw są schowane, a opis to mówi.
+
 - **Kod**  [Normalizacja kolorów materiału](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L114-L123), [użycie gotowej palety kory](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L217-L223), [ustawienia materiałów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/docs/labs/materials.md#L19-L30).
 - **Przyczyna i skutek**  Rodzaj `bark` przyjmuje pola `color` i `color2`, ale generator pobiera wszystkie trzy kanały koloru wyłącznie z gotowej mapy stylu. Użytkownik może zmieniać kolory materiału w laboratorium i zapisać ustawienia bez obserwowalnej zmiany mapy barwy.
 - **Potwierdzenie w Node.js**  W próbach o rozdzielczości 32 × 32 zamiana pary kolorów białego i czarnego nie zmieniła żadnego bajtu albedo. Zmiana ziarna zmieniała szorstkość, a bazowy rysunek i wysokość pozostawały takie same.
 - **Propozycja**  Związać kolory z paletą wybranego stylu albo ukryć te kontrolki dla kory i opisać, które parametry są zależne od stylu.
 
 ### P-155 · Zapis płytek gubi liczbę płytek, szerokość fugi i falowanie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): płytki zachowują liczbę, fugę i falistość; próba pilnuje, żeby nowe pole MatKit trafiło też do zapisu.
 
 - **Kod**  [Pola rodzaju płytek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L22-L47), [lista zapisanych pól materiału](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/assets.js#L66-L76), [filtrowanie zasobu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/assets.js#L126-L134).
 - **Przyczyna i skutek**  Lista pól magazynu materiałów pomija `tiles`, `grout` i `wave`. Po zapisaniu płytki otrzymują domyślną siatkę, fugę i falowanie. Ta sama przyczyna dotyczy stylu kory opisanego w P-152, ale tutaj tracone są trzy ustawienia innego rodzaju materiału.
@@ -1392,12 +1400,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-156 · Po odświeżeniu własny materiał wygląda na wybrany preset
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): własny materiał zapisuje się bez nazwy gotowego, także po zmianie pola rodzaju.
+
 - **Kod**  [Początkowy stan laboratorium i filtr zapisu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/materials/materials.js#L17-L26), [lista źródeł i ustawienie jej wartości](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/materials/materials.js#L109-L118), [oznaczenie stanu własnego pustym źródłem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/materials/materials.js#L144-L155).
 - **Przyczyna i skutek**  Edycja własnej definicji oznacza `src` pustym napisem. Walidator przy starcie akceptuje tylko nazwy z prefiksem `preset:` albo `asset:`. Definicja niestandardowa jest przywracana, lecz wybór w UI wraca do stalowego presetu, co sugeruje inny materiał niż ten widoczny.
 - **Potwierdzenie w Node.js**  Po odczycie `src: ""` z własną korą rzeczywista logika startu zwróciła `src: "preset:plate"` i `def.kind: "bark"`. Nazwany preset nadal miał zgodne źródło i definicję.
 - **Propozycja**  Akceptować pusty napis jako poprawny zapis stanu własnego. Przy starcie zachować sprawdzenie, czy źródło rzeczywiście występuje na liście.
 
 ### P-157 · Nienumeryczna siła wypukłości daje czarną mapę normalnych
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): tekst, który nie jest liczbą, daje wartość domyślną.
 
 - **Kod**  [Rzutowanie i ograniczanie parametrów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L114-L123), [kodowanie wektorów mapy normalnych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L271-L279).
 - **Przyczyna i skutek**  Zły tekst trafia do rzutowania liczbowego. Ograniczanie zakresu nie zamienia `NaN` na wartość domyślną. Przy `bump` obliczenia normalnych dają wtedy `NaN`, a zapis do tablicy bajtów zamienia kanały na zera. Opis materiału może przejść normalizację bez sygnału błędu i dostać uszkodzone oświetlenie.
@@ -1408,6 +1420,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-158 · Wspólna geometria przyjmuje rozmiar kafelka pierwszej siatki
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): wspólna geometria zostaje wspólna tylko wtedy, gdy siatkom pasują te same UV; inne dostają kopię.
+
 - **Kod**  [Wybór materiału i pomijanie kolejnych użyć geometrii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/metric-uv.js#L12-L26), [podział UV przez rozmiar kafelka](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/metric-uv.js#L32-L42).
 - **Przyczyna i skutek**  `metricUV()` modyfikuje geometrię w miejscu i przelicza ją tylko raz na wywołanie. Gdy dwie siatki dzielą geometrię, ale mają różne rozmiary kafelka lub skale, obie dostają UV pierwszej siatki. Zmiana kolejności dzieci może więc zmienić wygląd obu.
 - **Potwierdzenie w Node.js**  Dwie siatki współdzieliły sześcian szeroki na 2 m. Z kafelkami 1 m i 2 m po pierwszym przeliczeniu obie dostały 2 powtórzenia na ścianę. Po odwróceniu kolejności dzieci obie dostały 1 powtórzenie.
@@ -1415,12 +1429,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-159 · Grupy materiałowe jednej siatki używają tego samego rozmiaru kafelka
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): każda grupa materiału ma swój kafelek, a wierzchołek wspólny dla dwóch grup jest rozdzielany.
+
 - **Kod**  [Pobranie pierwszego materiału MatKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/metric-uv.js#L17-L25), [obsługa grup i wyliczenie UV](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/metric-uv.js#L26-L42).
 - **Przyczyna i skutek**  Algorytm sprawdza, czy dana grupa używa MatKit, ale przez całą siatkę dzieli współrzędne przez rozmiar kafelka pierwszego materiału MatKit. Podmiana materiału w jednym gnieździe może ustawić złą skalę faktury w pozostałych gniazdach.
 - **Potwierdzenie w Node.js**  Dwie ściany sześcianu z kafelkami 1 m i 2 m otrzymały po 2 powtórzenia. Dla ściany z kafelkiem 2 m oczekiwane było jedno.
 - **Propozycja**  Wyznaczać parametry UV dla grupy materiałowej. Gdy wierzchołek należy do grup wymagających różnych UV, rozdzielić go przed zapisem atrybutów.
 
 ### P-160 · Przeliczenie UV materiału MatKit zmienia też siatkę z własnym mapowaniem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): siatka z własnym mapowaniem zostaje przy oryginalnych UV.
 
 - **Kod**  [Warunek dla materiału i modyfikacja geometrii w miejscu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/metric-uv.js#L16-L31), [podmiana atrybutu UV](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/metric-uv.js#L32-L43).
 - **Przyczyna i skutek**  Siatka z własną teksturą jest pomijana przez iterację, ale jeśli jej geometria jest współdzielona z siatką MatKit, późniejsze przeliczenie nadpisuje wspólny atrybut UV. Może to zmienić położenie znaku lub tekstury, której projekt zakłada oryginalne UV.
@@ -1438,6 +1456,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-162 · Powiększona siatka może pozostać bez cienia jako mały detal
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): klasa części liczy się z obecnego rozmiaru w świecie przy każdym odświeżeniu.
+
 - **Kod**  [Zapamiętywanie klasy rozmiaru siatki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/game-graphics.js#L32-L41), [okresowe odświeżanie parametrów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/game-graphics.js#L19-L25).
 - **Przyczyna i skutek**  Klasyfikacja małych części jest obliczana raz, z aktualną skalą świata, i zostaje w `userData.gfxCast`. Późniejsze przeskalowanie obiektu lub jego rodzica nie zmienia tej klasy. Przy wyłączonych cieniach detali powiększony obiekt może nadal nie rzucać cienia.
 - **Potwierdzenie w Node.js**  Sześcian o boku 0,2 m został wyłączony jako mały detal. Po zwiększeniu skali ×10 i odświeżeniu nadal nie rzucał cienia. Nowo dodany sześcian o tych samych wymiarach po skalowaniu został sklasyfikowany jako duży i rzucał cień.
@@ -1453,6 +1473,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Wyliczać promień rzutem punktu odsuniętego w przestrzeni kamery albo obsłużyć oba typy projekcji osobno. Odrzucać wynik o nieskończonych składowych.
 
 ### P-164 · Wyjątek rysowania może trwale ukryć obiekt soczewkujący
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): ukryta soczewka wraca także po błędzie w połowie klatki.
 
 - **Kod**  [Tymczasowe ukrycie soczewki przed rysowaniem sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/sea/look.js#L200-L210), [ponowne pokazywanie w kolejnym przebiegu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/space-fx.js#L84-L98).
 - **Przyczyna i skutek**  Obiekt zostaje ukryty, by nie zasłaniać obrazu bazowego. Jeśli renderer rzuci wyjątek przed następnym przebiegiem, widoczność nie jest przywracana. Kolejna klatka rozpoznaje ukryty obiekt jako nieaktywną soczewkę, więc sam potok nie wraca do poprzedniego stanu.
@@ -1844,6 +1866,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-214 · Uproszczony LOD zatrzymuje starą geometrię po zmianie wierzchołków w miejscu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): pamięć uproszczeń jest ważna dla wersji atrybutów.
+
 - **Kod**  [Pamięć uproszczeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/simplify.js#L11-L19), [przechowanie wyniku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/simplify.js#L34-L44), [wykorzystanie przez świat](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/world.js#L134-L145).
 - **Przyczyna i skutek**  Uproszczenie jest zapamiętane według obiektu geometrii i liczby komórek. Późniejsza zmiana atrybutu położenia tego samego obiektu nie unieważnia wpisu. Najdalsza wersja może dostać siatkę z wcześniejszego stanu.
 - **Potwierdzenie w Node.js**  Po zwiększeniu szerokości źródła ×3 w miejscu kolejne uproszczenie zwróciło ten sam obiekt o rozpiętości X około 7,31 m. Uproszczenie nowej kopii z aktualnymi wierzchołkami dało około 24,23 m.
@@ -2134,6 +2158,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-252 · Wybór spalenizny jako efektu strzału rysuje ją w początku sceny
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): spalenizna i ognik są u celu, na powierzchni; tak samo dym, iskry i wybuch, które miały ten sam błąd.
+
 - **Kod**  [pozycja i normalna znaku na powierzchni](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/effects.js#L119-L125), [zamiana strzału na dane efektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/effects.js#L165-L174), [wywołanie efektu strzału](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/engine/world.js#L301-L309).
 - **Przyczyna i skutek**  `shotOptions()` przekazuje spaleniznom i ognikom tylko `from` i `to`. Kod obu efektów potrzebuje `at` i `dir`, więc wybiera początek sceny oraz własny kierunek zamiast położenia i orientacji powierzchni trafienia.
 - **Potwierdzenie w Node.js**  Rzeczywista biblioteka efektów w Three.js po strzale z `[2, 2, 2]` do `[10, 4, 8]` dodała kotwicę spalenizny w `[0, 0, 0]`.
@@ -2141,12 +2167,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-253 · Biblioteka sceny rysuje soczewki tylko z jednego aktywnego efektu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): soczewki wszystkich zestawów rysują się w jednym przebiegu.
+
 - **Kod**  [przekazywanie soczewek bieżącego zestawu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/effects.js#L150-L155), [wybór pierwszego zestawu z soczewką](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/effects.js#L181-L198).
 - **Przyczyna i skutek**  Efekty różnych rodzajów lub zasobów mogą działać w osobnych zestawach. Renderowanie wykrywa aktywność wszystkich, lecz do rysowania wybiera pierwszy zestaw z soczewką. Soczewki kolejnych zestawów nie otrzymują przebiegu, dopóki wcześniejszy ma aktywną soczewkę.
 - **Potwierdzenie w Node.js**  Biblioteka przy jednoczesnej czarnej dziurze i kuli cieczy wysłała do kontrolowanego przebiegu jedną dziurę oraz zero kul. Obie instancje utworzono przez rzeczywisty EffectKit.
 - **Propozycja**  Zebrać soczewki ze wszystkich aktywnych zestawów w jednostkach sceny i przekazać je razem do renderera. Przetestować dwie kolejności uruchomienia i dwa zapisane warianty tego samego efektu.
 
 ### P-254 · Nazwa gotowego efektu przesłania zapis użytkownika o tej samej nazwie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): nazwa gotowego efektu jest przy zapisie odrzucana, z wyjaśnieniem.
 
 - **Kod**  [zapis i odczyt dowolnej nazwy w laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/effects/effects.js#L155-L172), [rozwiązywanie nazwy w scenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/effects.js#L181-L194).
 - **Przyczyna i skutek**  Laboratorium pozwala zapisać ustawienia pod nazwą istniejącego typu i odczytać je z magazynu. Biblioteka sceny przy tej samej nazwie wybiera typ wbudowany przed odczytaniem magazynu.
@@ -2180,12 +2210,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-258 · Wyczyść może natychmiast odtworzyć efekt z oczekującej zmiany suwaka
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): Wyczyść wprowadza czekającą zmianę od razu, ale bez pokazu.
+
 - **Kod**  [odłożone przeliczenie i demonstracja](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/effects/effects.js#L119-L120), [obsługa wyczyszczenia i resetu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/effects/effects.js#L147-L151).
 - **Przyczyna i skutek**  Zmiana parametru ustawia odliczanie do przebudowy i ponownego odtworzenia. Przycisk czyści aktualne efekty, lecz nie anuluje oczekującego działania. W efekcie wyczyszczony podgląd sam zapełnia się ponownie przy wyłączonym auto.
 - **Potwierdzenie w Node.js**  Po zmianie parametru i kliknięciu Clear liczba efektów wynosiła zero. Jedno wykonanie odłożonego callbacku uruchomiło `orb` przy `auto: false`.
 - **Propozycja**  Zachować zmianę parametrów, ale wyłączyć odłożony podgląd po Clear. Jeśli potrzebna jest przebudowa, wykonać ją bez uruchamiania demonstracji.
 
 ### P-259 · Holowanie zachowuje punkty odłamków po zakończeniu każdego efektu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): punkty holowania mają stałe miejsca i nie przybywa ich z każdym pokazem.
 
 - **Kod**  [wspólne tablice odłamków](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/swarm-fx.js#L66-L69), [dodawanie punktów holowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/swarm-fx.js#L83-L89), [wygasanie efektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/swarm-fx.js#L109-L115), [czyszczenie efektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/swarm-fx.js#L147-L156).
 - **Przyczyna i skutek**  Przy każdym holowaniu do `frag.cells` i `frag.fragOf` dopisywanych jest 120 rekordów. Wygaśnięcie usuwa aktywne holowanie, lecz obie tablice nadal trzymają punkty oraz odwołania do odłamka. Sprzątanie aktywnych efektów tego zestawu również ich nie usuwa.
@@ -2194,12 +2228,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-260 · Czarna dziura i kula cieczy mają nieprawidłowy promień w kamerze ortograficznej
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): wysokość kadru liczona także dla rzutu równoległego.
+
 - **Kod**  [rzutowanie i wyliczenie obu promieni](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/black-holes.js#L110-L145), [wybór kamery przekazywanej efektom](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/engine/world.js#L350-L355).
 - **Przyczyna i skutek**  Przebieg EffectKit oblicza promienie z kąta `camera.fov`, który występuje w kamerze perspektywicznej. Kamera ortograficzna również trafia do tego przebiegu, lecz wymaga skali wynikającej z macierzy projekcji.
 - **Potwierdzenie w Node.js**  Z rzeczywistą kamerą ortograficzną Three.js uniformy promienia obu soczewek otrzymały `NaN`. Po zamianie na kamerę perspektywiczną wyniki były skończone. Jest to osobny przebieg od efektów kosmicznych opisanych w P-163.
 - **Propozycja**  Uwzględnić perspektywę i ortografię przy rzutowaniu promienia, w tym powiększenie kamery, i odrzucać promienie niepoprawne przed przekazaniem do shadera.
 
 ### P-261 · Zerowa prędkość strzału pozostawia pocisk w scenie ze skalą NaN
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): najmniejsza prędkość większa od zera, więc pocisk dolatuje; tak samo kula plazmy i kula cieczy.
 
 - **Kod**  [zakres dopuszczających zero parametrów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/effects/effects.js#L21-L31), [suwak z dolną granicą zero](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/effects/effects.js#L110-L114), [ruch i skala efektu strzału](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/effects/shots.js#L92-L127).
 - **Przyczyna i skutek**  Pole `shot.speed` może mieć zero. Przy celu leżącym dalej pocisk stoi w miejscu, a skala poświaty i smugi używa ilorazu dwóch zer. Kolejne uruchomienia mogą pozostawiać w scenie następne takie efekty.
@@ -2951,12 +2989,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-355 · Porównanie obrazu A/B używa rozmiaru ekranu podczas renderowania do mniejszej tekstury
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): podział A/B liczony w pikselach celu.
+
 - **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L200-L228).
 - **Przyczyna i skutek**  Przebieg z podziałem pobiera rozmiar płótna i ustawia prostokąty obu połówek w jego jednostkach także dla jawnego `target`. Przy mniejszym buforze prawa połowa może w całości wypaść poza jego obszar. W zwykłym renderowaniu na ekran rozmiar płótna jest właściwy.
 - **Potwierdzenie w Node.js**  Z rejestrującym interfejsem renderera dla płótna 800 × 600, DPR 2 i celu 400 × 200 oba przebiegi otrzymały viewport 1600 × 1200. Prawy obszar zaczynał się w x = 800, poza celem.
 - **Propozycja**  Wyznaczać obszar podziału z aktualnego celu renderowania. Dla tekstur pracować w ich fizycznych pikselach i przywracać stan prostokątów po przebiegu.
 
 ### P-356 · Ustawienie zasięgu widzenia nie skraca zasięgu kamery izometrycznej ani widoku z góry
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): zasięg widzenia działa też w izometrii i w widoku z góry.
 
 - **Kod**  [js/render/game-graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/game-graphics.js#L73-L79) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L281-L294) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L350-L354) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L359-L364).
 - **Przyczyna i skutek**  Ustawienia zmieniają `far` kamery perspektywicznej. Gra renderuje widoki `iso` i `top` przy użyciu odrębnej kamery, której daleka płaszczyzna zostaje na 6000 m. Ograniczenie może więc wpływać na zasięg perspektywy, ale nie na faktycznie wyświetlany widok ortograficzny.
@@ -2992,12 +3034,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-360 · Wadliwy zapis wyniku pomiaru zatrzymuje renderowanie panelu kosztów grafiki
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): z zapisu pomiarów zostają tylko pełne wpisy.
+
 - **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L26-L35) · [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L140-L149).
 - **Przyczyna i skutek**  Odczyt zapisu sprawdza poprawność JSON, ale przyjmuje dowolne pola sceny. Formatowanie `base`, kosztów i daty zakłada prawidłowe typy. Pojedynczy rekord może przerwać odświeżenie kosztów po wczytaniu sceny.
 - **Potwierdzenie w Node.js**  Przy zapisie `{base: 'fast', items: {}}` funkcja panelu rzuciła `ms.toFixed is not a function`.
 - **Propozycja**  Walidować każdy rekord pomiaru przy odczycie. Pomiary ze złą datą lub niefinitywnymi liczbami pominąć i umożliwić ich ponowne zebranie.
 
 ### P-361 · Ponowne zgłoszenie identycznego rozmiaru niepotrzebnie wymienia bufor obrazu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): ten sam rozmiar i ustawienia zostawiają bufor.
 
 - **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L175-L190) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L277-L296).
 - **Przyczyna i skutek**  `LookPipeline.resize()` zwalnia i tworzy cel także wtedy, gdy szerokość, wysokość, DPR, MSAA i ustawienie głębi pozostają identyczne. Silnik wywołuje `resize()` ze zdarzenia okna i z obserwatora elementu, więc to samo przeliczenie może wymienić bufor bez zmiany jego parametrów.
@@ -3006,12 +3052,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-362 · Awaria jednego przebiegu porównania A/B pozostawia włączone przycięcie obrazu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): przycięcie i widok wracają także po błędzie.
+
 - **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L218-L227).
 - **Przyczyna i skutek**  `setScissorTest(false)` jest wykonywane dopiero po narysowaniu obu części. Wyjątek jednego przebiegu zostawia przycinanie do jednej połowy. Kolejny przebieg na ekran może zacząć pracę z tym ograniczeniem.
 - **Potwierdzenie w Node.js**  Wymusiłem błąd renderera podczas pierwszej połowy porównania. Po wyjściu funkcji test przycięcia pozostał włączony z prostokątem 400 × 600 na płótnie 800 × 600.
 - **Propozycja**  Przywracać stan przycięcia i viewport w `finally`, także jeśli zawiedzie pierwszy przebieg.
 
 ### P-363 · Uproszczenie modelu usuwa jego cele morfowania
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): geometria z celami morfu nie jest upraszczana.
 
 - **Kod**  [js/render/simplify.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/simplify.js#L13-L24) · [js/render/simplify.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/simplify.js#L30-L44) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L134-L145).
 - **Przyczyna i skutek**  Generator uproszczenia kopiuje bazowe atrybuty i indeks. Pomija `morphAttributes` oraz tryb morfowania względnego. Po zastosowaniu wyniku deformacja animowana przestaje wpływać na daleką siatkę. To inny etap niż sklejanie siatek z wcześniejszego przeglądu.
@@ -3029,12 +3079,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-365 · Pomiar maksymalnej rozdzielczości zapisuje zerowy koszt bez porównania rozdzielczości
 
+> ❌ **Nieprawdziwe** (sprawdzone 2026-12-28): `maxRes` jest na liście opcji wyłączonych z pomiaru (`MEASURABLE` w `graphics.js`), także w wersji sprzed audytu, więc pomiar go nie liczy.
+
 - **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L101-L111) · [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L114-L131) · [js/render/game-graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/game-graphics.js#L55-L61).
 - **Przyczyna i skutek**  `maxRes` jest opcją automatycznego skalowania i trafia do listy pomiarów. Każda próbka wymusza jednak `resMode: 'manual'` i ten sam `scale`, więc zmiana samego `maxRes` nie może zmienić rozmiaru bufora. Wyliczona różnica pokazuje wahania pomiaru, a nie koszt skali.
 - **Potwierdzenie w Node.js**  Rejestr dwóch konfiguracji pokazał zmianę `maxRes` z 1,5 na 0,75 przy stałej skali 1,75 i trybie ręcznym. Kontrolowany licznik zwrócił `0 ms`.
 - **Propozycja**  Porównać obie wartości jako rzeczywistą skalę renderowania lub wykluczyć `maxRes` z pomiaru pojedynczej klatki i opisać jego wpływ jako ograniczenie regulatora.
 
 ### P-366 · Zagnieżdżony przebieg obrazu porzuca poprzednio aktywny cel renderowania
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): poprzedni cel (ze ścianą i poziomem) wraca po każdej klatce.
 
 - **Kod**  [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L200-L209) · [js/render/sea/look.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/sea/look.js#L218-L228) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L350-L354).
 - **Przyczyna i skutek**  `LookPipeline.render()` nadpisuje aktywny cel swoim buforem. Po narysowaniu do jawnego `target` kończy zawsze z aktywnym ekranem. Kolejny krok wywołującego może trafić na ekran zamiast do uprzednio wybranego bufora.
@@ -3070,12 +3124,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-370 · API opcji grafiki potwierdza ustawienie wartości, którą normalizator odrzucił
 
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): zła wartość wraca w `rejected` i nie zmienia ustawienia.
+
 - **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L175-L185) · [js/core/graphics-options.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/graphics-options.js#L41-L45) · [js/core/settings.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/settings.js#L53-L67).
 - **Przyczyna i skutek**  `GraphicsApi.set()` wylicza `ok` tylko z nieznanych nazw pól. Znana nazwa ze złą wartością przechodzi do normalizatora, który przywraca wartość domyślną. Agent może potraktować wynik jako zastosowanie całego polecenia.
 - **Potwierdzenie w Node.js**  Wywołanie `set({msaa: 3})` zwróciło `ok: true`, a w danych nadal było `msaa: 4`.
 - **Propozycja**  Weryfikować wartości według katalogu przed zapisem lub jawnie zwracać odrzucone oraz zmienione przez normalizację pola.
 
 ### P-371 · Nieznane ID sceny w API grafiki uruchamia pierwszy wpis katalogu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.10 (2026-12-28): nieznana scena to błąd z listą scen.
 
 - **Kod**  [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L45-L56) · [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/graphics/graphics.js#L168-L184).
 - **Przyczyna i skutek**  `GraphicsApi.scene()` korzysta z funkcji otwierania sceny, która podstawia pierwszy wpis, gdy identyfikatora nie znaleziono. Wywołujący może więc przez pomyłkę zmienić bieżącą scenę i mierzyć koszt innego świata.

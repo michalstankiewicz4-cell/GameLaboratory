@@ -2,8 +2,9 @@
 // mieć współrzędne tekstury w metrach. Modele budowane z prymitywów (pudła, walce, scalone części) mają UV 0…1 na
 // ścianę — metricUV przelicza je rzutem pudełkowym: każdy wierzchołek dostaje dwie współrzędne położenia (w metrach,
 // ze skalą siatki w świecie) prostopadłe do najbardziej pionowej / poziomej osi swojej normalnej, podzielone przez
-// `tile` materiału. Tylko siatki z materiałem MatKit (material.userData.matDef); geometria wspólna dla kilku siatek —
-// raz. Siatka z kilkoma materiałami (grupy geometrii): wierzchołki grup bez MatKit zachowują swoje UV (np. wierzch
+// `tile` materiału. Tylko siatki z materiałem MatKit (material.userData.matDef); geometria wspólna dla kilku siatek
+// zostaje wspólna, gdy pasują im te same UV — inny kafelek, inna skala albo siatka z własnym mapowaniem dostaje kopię.
+// Siatka z kilkoma materiałami (grupy geometrii): każda grupa ma swój kafelek, wierzchołki grup bez MatKit zachowują swoje UV (np. wierzch
 // lądowiska z oznakowaniem na teksturze 0…1, boki z blachy MatKit). Wołane po zbudowaniu modelu (przed dodaniem do sceny albo po — liczy z matrixWorld korzenia).
 // Słoje drewna biegną w MatKit wzdłuż u (poziomo); listwa albo deska stojąca: geometry.userData.grain = 'y' — pionowo.
 // Gładkie bryły (poduszka, zaokrąglone pudło, toczone części): trójkąt z wierzchołkami rzutowanymi na różne ściany
@@ -44,39 +45,59 @@ export function evenLathe(g) {
   return g;
 }
 
+// Grupy materiałów z różnym kafelkiem (albo bez MatKit) na wspólnym wierzchołku: osobne kopie wierzchołka dla każdego kafelka.
+// Zwraca kafelek każdego wierzchołka (0 — grupa bez MatKit: UV bez zmian).
+function splitByTile(g, mats) {
+  const ix = g.index, N = ix ? ix.count : g.attributes.position.count, at = (k) => (ix ? ix.getX(k) : k), tiles = new Float32Array(g.attributes.position.count).fill(-1), of = new Float32Array(N).fill(-1); let clash = false;
+  for (const gr of g.groups) { const m = mats[gr.materialIndex], tile = isMatKit(m) ? m.userData.tile || 1 : 0; for (let k = gr.start; k < Math.min(N, gr.start + gr.count); k++) { of[k] = tile; const i = at(k); if (tiles[i] >= 0 && tiles[i] !== tile) clash = true; tiles[i] = Math.max(tiles[i], tile); } }
+  if (!clash || !ix || g.userData.splitUV === false || Object.keys(g.morphAttributes).length || Object.values(g.attributes).some((b) => b.isInterleavedBufferAttribute)) return tiles;
+  const ids = new Map(), src = [], own = [], out = []; for (let k = 0; k < N; k++) { const i = at(k), key = i + '|' + of[k]; let j = ids.get(key); if (j === undefined) { ids.set(key, j = src.length); src.push(i); own.push(of[k]); } out.push(j); }
+  for (const [name, b] of Object.entries(g.attributes)) { const s = b.itemSize, A = new b.array.constructor(src.length * s); src.forEach((i, j) => { for (let c = 0; c < s; c++) A[j * s + c] = b.array[i * s + c]; }); g.setAttribute(name, new THREE.BufferAttribute(A, s, b.normalized)); }
+  g.setIndex(out); return own;
+}
+
 export function metricUV(root) {
-  const done = new WeakSet(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
+  const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3(), M = new THREE.Matrix4();
   root.updateMatrixWorld(true);
-  const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert(), users = new Map();   // geometria → { klucz UV → siatki }
   root.traverse((o) => {
-    if (!o.isMesh || !o.geometry) return;
-    const mats = Array.isArray(o.material) ? o.material : [o.material], m = mats.find(isMatKit);
-    if (!m) return;
-    const g = o.geometry; if (done.has(g)) return; done.add(g);
-    if (!g.attributes.position) return;
-    if (!g.attributes.normal) g.computeVertexNormals();
-    const axes = Array.isArray(o.material) ? null : splitByAxis(g), p = g.attributes.position;
-    const n = g.attributes.normal, tile = m.userData.tile || 1;
-    // skala siatki względem korzenia modelu (części przeskalowane w modelu: metry z tej skali)
-    new THREE.Matrix4().multiplyMatrices(rootInv, o.matrixWorld).decompose(pos, quat, scl);
-    const upright = g.userData.grain === 'y', old = g.attributes.uv, uv = new Float32Array(p.count * 2);
-    let keep = null;   // wierzchołki tylko z grup bez MatKit — UV bez zmian
-    if (old && Array.isArray(o.material) && g.groups.length) {
-      keep = new Uint8Array(p.count).fill(1); const ix = g.index;
-      for (const gr of g.groups) if (isMatKit(o.material[gr.materialIndex])) for (let k = gr.start; k < gr.start + gr.count; k++) keep[ix ? ix.getX(k) : k] = 0;
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+    const list = Array.isArray(o.material), mats = list ? o.material : [o.material]; let key = 'own';   // bez MatKit: własne UV
+    if (mats.some(isMatKit)) {
+      // skala siatki względem korzenia modelu (części przeskalowane w modelu: metry z tej skali)
+      M.multiplyMatrices(rootInv, o.matrixWorld).decompose(pos, quat, scl);
+      key = JSON.stringify([scl.toArray().map((x) => +x.toFixed(4)), list, mats.map((m) => (isMatKit(m) ? m.userData.tile || 1 : 0))]);
     }
-    for (let i = 0; i < p.count; i++) {
-      if (keep && keep[i]) { uv[i * 2] = old.getX(i); uv[i * 2 + 1] = old.getY(i); continue; }
-      const x = p.getX(i) * scl.x, y = p.getY(i) * scl.y, z = p.getZ(i) * scl.z;
-      const ax = axes ? +(axes[i] === 0) : Math.abs(n.getX(i)), ay = axes ? +(axes[i] === 1) : Math.abs(n.getY(i)), az = axes ? +(axes[i] === 2) : Math.abs(n.getZ(i));
-      let u, v;
-      if (ay >= ax && ay >= az) { u = x; v = z; }        // poziome: wierzch i spód
-      else if (ax >= az) { u = z; v = y; }               // ściana zwrócona w ±X
-      else { u = x; v = y; }                             // ściana zwrócona w ±Z
-      if (upright && ay < Math.max(ax, az)) [u, v] = [v, u];
-      uv[i * 2] = u / tile; uv[i * 2 + 1] = v / tile;
-    }
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const per = users.get(o.geometry) || new Map(); users.set(o.geometry, per); if (per.has(key)) per.get(key).meshes.push(o); else per.set(key, { meshes: [o], scale: scl.clone() });
   });
+  // wspólna geometria zostaje wspólna, dopóki wszystkim pasują te same UV; inny kafelek, inna skala albo siatka z własnym
+  // mapowaniem — osobna kopia
+  for (const [geo, per] of users) {
+    let free = !per.has('own');
+    for (const [key, { meshes, scale }] of per) {
+      if (key === 'own') continue;
+      let g = geo; if (!free) { g = geo.clone(); meshes.forEach((o) => { o.geometry = g; }); } free = false;
+      project(g, meshes[0].material, scale);
+    }
+  }
   return root;
+}
+function project(g, material, scl) {
+  if (!g.attributes.normal) g.computeVertexNormals();
+  const list = Array.isArray(material), first = (list ? material : [material]).find(isMatKit);
+  const axes = list ? null : splitByAxis(g), tiles = list && g.groups.length ? splitByTile(g, material) : null, p = g.attributes.position;
+  const n = g.attributes.normal, tile0 = first.userData.tile || 1;
+  const upright = g.userData.grain === 'y', old = g.attributes.uv, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    if (tiles && old && tiles[i] <= 0) { uv[i * 2] = old.getX(i); uv[i * 2 + 1] = old.getY(i); continue; }   // wierzchołek grupy bez MatKit
+    const x = p.getX(i) * scl.x, y = p.getY(i) * scl.y, z = p.getZ(i) * scl.z, tile = tiles && tiles[i] > 0 ? tiles[i] : tile0;
+    const ax = axes ? +(axes[i] === 0) : Math.abs(n.getX(i)), ay = axes ? +(axes[i] === 1) : Math.abs(n.getY(i)), az = axes ? +(axes[i] === 2) : Math.abs(n.getZ(i));
+    let u, v;
+    if (ay >= ax && ay >= az) { u = x; v = z; }        // poziome: wierzch i spód
+    else if (ax >= az) { u = z; v = y; }               // ściana zwrócona w ±X
+    else { u = x; v = y; }                             // ściana zwrócona w ±Z
+    if (upright && ay < Math.max(ax, az)) [u, v] = [v, u];
+    uv[i * 2] = u / tile; uv[i * 2 + 1] = v / tile;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }

@@ -86,7 +86,8 @@ export function createSwarmEffects(root, S) {
         if (kind === 'tow') {   // bryła holowana: punkty na kuli `size` wokół celu
           e.f = { id: fragId++, pos: e.to.clone(), dead: false, cells: [] };
           const n = 120, r = o.size != null ? o.size : c.size;
-          for (let k = 0; k < n; k++) { const y = 1 - (2 * k + 1) / n, rr = Math.sqrt(1 - y * y), a = k * 2.399963; frag.fragOf[frag.cells.length] = e.f.id; e.f.cells.push(frag.cells.length); frag.cells.push({ f: e.f, o: new THREE.Vector3(Math.cos(a) * rr * r, y * r, Math.sin(a) * rr * r) }); }
+          const base = i * n;   // punkty mają stałe miejsca swojego statku — kolejne holowania ich nie dokładają
+          for (let k = 0; k < n; k++) { const y = 1 - (2 * k + 1) / n, rr = Math.sqrt(1 - y * y), a = k * 2.399963; frag.fragOf[base + k] = e.f.id; e.f.cells.push(base + k); frag.cells[base + k] = ({ f: e.f, o: new THREE.Vector3(Math.cos(a) * rr * r, y * r, Math.sin(a) * rr * r) }); }
         }
         live[kind].push(e); return true;
       }
@@ -148,7 +149,7 @@ export function createSwarmEffects(root, S) {
     play, step,
     counts: () => ({ ...Object.fromEntries(Object.entries(live).map(([k, a]) => [k, a.length])), warp: h.trails.length + Array.from(h.warpT).filter((x) => x > 0).length, scan: scans.list.length }),
     // znaczniki i portale mają własne grupy w scenie i zasoby — zdjęte i zwolnione, nie tylko zapomniane
-    clear() { for (const e of live.marker) e.m.dispose(); for (const e of live.portal) e.p.dispose(); for (const k of Object.keys(live)) live[k] = []; scans.clear(); h.warpT.fill(0); h.trails.length = 0; },
+    clear() { for (const e of live.marker) e.m.dispose(); for (const e of live.portal) e.p.dispose(); for (const k of Object.keys(live)) live[k] = []; frag.cells.length = frag.fragOf.length = 0; scans.clear(); h.warpT.fill(0); h.trails.length = 0; },
     // przebudowa zestawu: jak clear, a do tego zasoby własne — kula fal skanu i tekstury wiązek (makeBeams; geometrie
     // i materiały wiązek zwalnia sprzątanie root)
     dispose() {

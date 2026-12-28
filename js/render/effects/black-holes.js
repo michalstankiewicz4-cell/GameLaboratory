@@ -107,9 +107,10 @@ export class BlackHoles {
    */
   // draw(target) (nieobowiązkowe, laboratorium efektów): rysuje scenę do celu (null — ekran), np. przez potok kamery
   // LookPipeline; bez niego — renderer.render jak w grze
-  render(renderer, scene, camera, drops = [], hidden = null, draw = null) {
+  // holes (nieobowiązkowe): [{ pos, size, s }] — dziury z kilku zestawów naraz (biblioteka efektów sceny); bez nich — własne
+  render(renderer, scene, camera, drops = [], hidden = null, draw = null, holes = this.holes) {
     const paint = (t) => { if (draw) { draw(t); return; } renderer.setRenderTarget(t); renderer.render(scene, camera); if (t) renderer.setRenderTarget(null); };
-    if (!this.any && !drops.length) {
+    if (!holes.length && !drops.length) {
       paint(null);
       return;
     }
@@ -121,16 +122,18 @@ export class BlackHoles {
     }
     this.pass ||= makeLensPass();
     const u = this.pass.material.uniforms;
-    const aspect = size.x / size.y, tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+    const aspect = size.x / size.y, ortho = !!camera.isOrthographicCamera, tanHalf = ortho ? 0 : Math.tan((camera.fov * Math.PI) / 360);
+    // wysokość kadru w odległości dist (rzut równoległy — ta sama wszędzie, także za kamerą)
+    const high = (dist) => (ortho ? (camera.top - camera.bottom) / camera.zoom : -dist * tanHalf * 2);
     let n = 0;
-    for (const h of this.holes) {
-      const s = this.strength(h);
+    for (const h of holes) {
+      const s = h.s ?? this.strength(h);
       if (s <= 0 || n >= MAX) continue;
       const p = this._p.copy(h.pos).project(camera);
       const dist = this._v.copy(h.pos).applyMatrix4(camera.matrixWorldInverse).z;
-      if (dist >= 0) continue; // behind the camera
+      if (dist >= 0 && !ortho) continue; // behind the camera
       // the Einstein radius on screen, in units of the screen height
-      const re = (this.cfg.size * s) / (-dist * tanHalf * 2);
+      const re = ((h.size ?? this.cfg.size) * s) / high(dist);
       u.holes.value[n].set((p.x + 1) / 2, (p.y + 1) / 2, re, s);
       n++;
     }
@@ -139,8 +142,8 @@ export class BlackHoles {
       if (m >= MAX_DROPS || hidden?.(d.pos)) continue;
       const p = this._p.copy(d.pos).project(camera);
       const dist = this._v.copy(d.pos).applyMatrix4(camera.matrixWorldInverse).z;
-      if (dist >= 0) continue;
-      u.drops.value[m].set((p.x + 1) / 2, (p.y + 1) / 2, d.radius / (-dist * tanHalf * 2), d.phase);
+      if (dist >= 0 && !ortho) continue;
+      u.drops.value[m].set((p.x + 1) / 2, (p.y + 1) / 2, d.radius / high(dist), d.phase);
       m++;
     }
     if (n === 0 && m === 0) {

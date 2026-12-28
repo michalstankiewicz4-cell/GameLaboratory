@@ -117,7 +117,9 @@ function showFields() {
   }
 }
 let soonT = 0;
-function changed() { save(); clearTimeout(soonT); soonT = setTimeout(() => { remake(); if (!L.auto) demo(L.kind); }, 150); }
+function changed() { save(); clearTimeout(soonT); soonT = setTimeout(() => { soonT = 0; remake(); if (!L.auto) demo(L.kind); }, 150); }
+// Wyczyść: czekająca zmiana suwaka wchodzi od razu, ale bez pokazu
+function clearAll() { if (soonT) { clearTimeout(soonT); soonT = 0; remake(); } fx.clear(); }
 function showAll() {
   $('kind').value = L.kind; $('auto').checked = L.auto; $('scale').value = L.scale; $('scaleV').textContent = L.scale + ' m';
   showFields(); fillSaved(); showList();
@@ -147,7 +149,7 @@ function showList() {
 $('scale').oninput = () => { L.scale = +$('scale').value; $('scaleV').textContent = L.scale + ' m'; changed(); };
 $('auto').onchange = () => { L.auto = $('auto').checked; save(); };
 $('fire').onclick = () => demo(L.kind);
-$('clearFx').onclick = () => fx.clear();
+$('clearFx').onclick = () => clearAll();
 $('resetFx').onclick = () => { L.values[L.kind] = clone(FX_DEFAULTS[L.kind]); save(); showFields(); remake(); demo(L.kind); };
 addEventListener('keydown', (e) => { if (e.code === 'Space' && !(e.target.closest && e.target.closest('input, select, textarea, button'))) { e.preventDefault(); demo(L.kind); } });
 
@@ -160,6 +162,7 @@ function fillSaved() {
 function saveFx(n) {
   if (n != null && typeof n !== 'string') throw new Error('the effect name is a text');
   n = String(n || '').trim(); if (!n) throw new Error('give the effect a name');
+  if (Object.hasOwn(FX_KINDS, n)) throw new Error(`"${n}" is the name of a ready effect — pick another (a scene would play the ready one)`);
   if (!saveAsset('effect', n, { kind: L.kind, scale: L.scale, values: clone(L.values[L.kind]) })) throw new Error('the browser did not let me save'); L.savedAs = n; save(); fillSaved(); return n;
 }
 function loadFx(n) {
@@ -188,7 +191,7 @@ window.EffectsApi = {
     for (const [k, v] of Object.entries(values || {})) L.values[kind][k] = clone(v); L.kind = kind; save(); showAll(); remake(); return clone(L.values[kind]); },   // tylko znane pola efektu, w granicach suwaków (inaczej błąd i bez zmian)
   scale: (s) => { if (s != null) { L.scale = num(s, 'scale', SCALE_MIN, SCALE_MAX); save(); showAll(); remake(); } return L.scale; },
   save: (name) => ({ saved: saveFx(name) }), load: (name) => loadFx(name), saved: () => listAssets('effect'),
-  counts: () => fx.counts(), clear: () => fx.clear(),
+  counts: () => fx.counts(), clear: () => clearAll(),
 };
 function apiTab() {
   if (!window.LabConsole) return;

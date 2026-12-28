@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.204.9",
+  app: "0.204.10",
   labs: {
     "labs/vehicles-space.html": "1.11.9",
     "labs/bodies.html": "1.5.11",
@@ -39,10 +39,10 @@
     "labs/pixel.html": "1.2.9",
     "labs/art.html": "1.3.14",
     "labs/gameui.html": "1.11.0",
-    "labs/graphics.html": "1.0.6",
+    "labs/graphics.html": "1.0.7",
     "labs/trees.html": "1.1.10",
     "labs/items.html": "1.2.19",
-    "labs/materials.html": "1.5.0",
+    "labs/materials.html": "1.5.1",
     "labs/interiors.html": "0.7.0",
     "labs/atoms.html": "0.2.3",
     "labs/chemistry.html": "0.5.5",
@@ -50,7 +50,7 @@
     "labs/chem-models.html": "0.4.3",
     "labs/building-materials.html": "0.3.13",
     "labs/blocks.html": "1.2.13",
-    "labs/effects.html": "1.4.14",
+    "labs/effects.html": "1.4.15",
     "labs/effects-land.html": "1.0.18",
     "labs/zombies.html": "1.2.7",
     "labs/film-camera.html": "0.6.4",

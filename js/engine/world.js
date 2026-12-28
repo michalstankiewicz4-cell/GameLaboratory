@@ -295,6 +295,7 @@ export function createWorld(container, store, onWarn) {
   function syncView() {
     if (viewMode === 'perspective') { view = camera; return; }
     if (!ortho) ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -1500, 6000);
+    ortho.far = 6000 * QUALITY.view;   // zasięg widzenia z ustawień, jak w kamerze perspektywicznej
     const t = viewTarget ? viewTarget() : tmpT.set(0, 0, 0), d = Math.max(2, camera.position.distanceTo(t)), half = d * Math.tan(camera.fov * D2R / 2);
     ortho.position.copy(camera.position); ortho.quaternion.copy(camera.quaternion);
     ortho.top = half; ortho.bottom = -half; ortho.left = -half * camera.aspect; ortho.right = half * camera.aspect;
