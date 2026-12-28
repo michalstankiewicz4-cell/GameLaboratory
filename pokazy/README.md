@@ -6,7 +6,7 @@ Piętnaście osobnych scen w przeglądarce, które powstały jako artefakty Clau
 z plików GameLaboratory, a GameLaboratory z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; GameLaboratory ma r186).
 Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/start/globe/places.js` i `ui/data/catalog.js`, kategoria „Pokazy”), w nowym oknie.
 
-Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu” osobno, tego samego dnia). Różnice wobec kopii: nazwy zapisów w przeglądarce (`gameLab.pokazy.…`), adresy w opisie,
+Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu” osobno, tego samego dnia; dalej rozwijana już tylko tutaj). Różnice wobec kopii: nazwy zapisów w przeglądarce (`gameLab.pokazy.…`), adresy w opisie,
 `buduj.mjs` zamiast `buduj.py` i bez skryptów w Pythonie, bo repozytorium jest tylko w JavaScripcie. Skrypty są w historii git: commit `75565ae`.
 
 | Folder | Co to jest | Technika |
@@ -19,7 +19,7 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
 | [`golab/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/golab/) | Gołąb miejski ze stadkiem | three.js |
 | [`dab/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/dab/) | Dąb od żołędzia, z tempem czasu i porami roku | three.js |
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek; po polsku i angielsku | samo WebGL 2 |
-| [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Przepływ krwi w powiększeniu: krwinki czerwone, białe i trombocyty, w rytmie serca; po polsku i angielsku | samo WebGL 2 |
+| [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
@@ -63,6 +63,12 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
   serce bije w zwykłym tempie (70 na minutę), choć ruch komórek jest zwolniony, a w prawdziwej żyłce puls jest już prawie wygładzony; przed kamerą
   krwinki robią wolne miejsce (`kam`), a „Przekrój” chowa te przed płaszczyzną cięcia. Język z przeglądarki (polski albo angielski), przełącznik PL / EN
   na dole; teksty w `jezyk.js`. Zapisuje `gameLab.pokazy.krew.jezyk` i `.jakosc`.
+  Widok „Osocze” (`osocze.js`, 1 jednostka = 1 nm, sześcian 160 nm, który się powtarza): kształty białek ze struktur PDB — albumina 2BXG (człowiek),
+  przeciwciało IgG4 5DK3 (człowiek; to lek pembrolizumab, budowa jak naszych przeciwciał), fibrynogen 1EI3 (kura; pełnego ludzkiego nie było skąd pobrać).
+  Jedna kulka = jeden aminokwas (atom Cα, promień 0,4 nm), siatki w trzech poziomach szczegółów w `dane/bialka.bin`, spis w `bialka-dane.js`. Liczba sztuk
+  ze stężeń: 42, 11 i 3 g/l, czyli 1558 albumin, 186 przeciwciał i 22 fibrynogeny. Ruch to ruchy Browna ze współczynników dyfuzji, zwolnione 100 mln razy.
+  Uproszczenia: barwy są umowne (białka są mniejsze od fali światła), białka się nie wyginają, z globulin jest tylko IgG, nie widać wody, soli
+  ani cząstek tłuszczu, a na początku po jednym białku każdego rodzaju stoi przodem do kamery.
 - `dane/` — tekstury, siatki, dźwięk. `narzedzia/` — skrypty, którymi te dane powstały; ścieżki w nich wskazują pliki źródłowe,
   których w repozytorium nie ma, więc to zapis metody, nie gotowe polecenie.
 - Bez budowania: strona działa wprost z plików, ale przez serwer (np. `python3 -m http.server` w katalogu repozytorium), nie z dysku.
@@ -76,4 +82,5 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: główny [`LICENSE`](../LICENSE), część 4.
+- `krew/dane/bialka.bin`: z Protein Data Bank (CC0): 2BXG, 5DK3, 1EI3.
 - Reszta (pszczoła, pelikan, gołąb, dąb, komórki, krew, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt, Kreska) jest liczona kodem.

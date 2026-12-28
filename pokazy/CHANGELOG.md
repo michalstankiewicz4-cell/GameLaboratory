@@ -3,6 +3,7 @@
 ## 2026-12-28
 
 - „Krew w powiększeniu”: nowy pokaz.
+- „Krew w powiększeniu”: widok „Osocze” z albuminą, globuliną i fibrynogenem w prawdziwej skali.
 - „Pod mikroskopem”: wersja angielska, język z przeglądarki i przełącznik PL / EN.
 - „Ziemia”: mapa Księżyca z NASA zamiast pliku o nieznanym pochodzeniu.
 - „Siedem sposobów na kształt”: nowy pokaz w jednym pliku.

@@ -1,6 +1,7 @@
 /* Obraz: samo WebGL 2. Krwinki czerwone to jedna siatka dysku wyginana wielomianem z ruch.js, światło gaśnie w krwi według jej gęstości,
    na końcu cienie przy styku, głębia ostrości i barwa. */
 import { R } from './ruch.js';
+import { rysownik } from './osocze.js';
 const WSP = `#version 300 es
 precision highp float; precision highp sampler3D;
 uniform mat4 uVP; uniform vec3 uC,uCT,uL; uniform vec4 uF; uniform float uPu,uSx,uT,uBok; uniform vec4 uKl; uniform sampler3D uDen;
@@ -97,9 +98,9 @@ vec3 po(vec2 u){ return vec3((u*2.-1.)*uTan,-1.)*textureLod(uA,u,0.).a; }
 void main(){ vec3 p=po(v); float z=-p.z; if(z>150.){ o=vec4(1); return; } vec3 a=po(v+vec2(uPx.x,0))-p,b=p-po(v-vec2(uPx.x,0)),c=po(v+vec2(0,uPx.y))-p,d=p-po(v-vec2(0,uPx.y)); vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d)); float s=0.,f=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283; float r=clamp(uSk/z,3.,90.);
   for(int i=0;i<14;i++){ float k=(float(i)+.5)/14.,t=f+float(i)*2.39996; vec3 q=po(v+vec2(cos(t),sin(t))*sqrt(k)*r*uPx)-p; float l=dot(q,q); s+=max(dot(q,n)-.04*z*.02-.06,0.)/(l+.35)*(1.-smoothstep(1.2,3.6,sqrt(l))); } o=vec4(clamp(1.-s*.30,0.,1.)); }`;
 const F_GL = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uA,uO; uniform vec2 uPx; uniform float uOs,uAp,uMx; out vec4 o;
+precision highp float; in vec2 v; uniform sampler2D uA,uO; uniform vec2 uPx; uniform float uOs,uAp,uMx; uniform vec3 uKA; out vec4 o;
 float co(float d){ return min(abs(1./uOs-1./d)*uAp,uMx); }
-vec4 cz(vec2 u){ vec4 c=textureLod(uA,u,0.); vec2 q=uPx*2.; float a=(textureLod(uO,u+q*vec2(-.75,-.25),0.).r+textureLod(uO,u+q*vec2(.25,-.75),0.).r+textureLod(uO,u+q*vec2(.75,.25),0.).r+textureLod(uO,u+q*vec2(-.25,.75),0.).r)*.25; c.rgb*=mix(vec3(.30,.10,.09),vec3(1),a); return c; }
+vec4 cz(vec2 u){ vec4 c=textureLod(uA,u,0.); vec2 q=uPx*2.; float a=(textureLod(uO,u+q*vec2(-.75,-.25),0.).r+textureLod(uO,u+q*vec2(.25,-.75),0.).r+textureLod(uO,u+q*vec2(.75,.25),0.).r+textureLod(uO,u+q*vec2(-.25,.75),0.).r)*.25; c.rgb*=mix(uKA,vec3(1),a); return c; }
 void main(){ vec4 c=cz(v); float r0=co(c.a); vec3 s=c.rgb; float w=1.; float f=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283; float rm=0.; for(int i=0;i<8;i++){ float t=float(i)*.785; rm=max(rm,co(textureLod(uA,v+vec2(cos(t),sin(t))*uPx*uMx*.6,0.).a)); } rm=max(rm*.98,r0);
   if(rm>.7) for(int i=0;i<44;i++){ float k=sqrt((float(i)+.5)/44.),t=f+float(i)*2.39996; float r=k*rm; vec4 q=cz(v+vec2(cos(t),sin(t))*r*uPx); float cq=co(q.a); if(q.a>c.a) cq=min(cq,r0*1.6+.3); float g=smoothstep(r-1.2,r+.4,cq)/(1.+cq*cq*.10); s+=q.rgb*g*(1.+.10*r0); w+=g*(1.+.10*r0); if(i==0) { s-=c.rgb*(1.-1./(1.+r0*r0*.10)); w-=1.-1./(1.+r0*r0*.10); } }
   o=vec4(s/w,1.); }`;
@@ -134,7 +135,10 @@ export function obraz(plotno) {
     const h2 = [Math.ceil(w / 2), Math.ceil(h / 2)], h8 = [Math.ceil(w / 8), Math.ceil(h / 8)]; C = { ms: { fb, rb: [a, d], w, h }, sc: cel(w, h), ao: cel(...h2, gl.R8, gl.RED, gl.UNSIGNED_BYTE), os: cel(w, h), j1: cel(Math.ceil(w / 4), Math.ceil(h / 4)), j2: cel(...h8), j3: cel(...h8) }; }
   const pelny = (c) => { gl.bindFramebuffer(gl.FRAMEBUFFER, c ? c.fb : null); gl.viewport(0, 0, c ? c.w : W, c ? c.h : H); gl.bindVertexArray(PUS); gl.drawArrays(gl.TRIANGLES, 0, 3); };
 
-  /* K: opis klatki z kadr.js, S: stan krwinek */
+  /* osocze ma własne modele (osocze.js), a koniec obrazu wspólny */
+  let OS = null; const wczytaj = (bufor) => { OS = rysownik({ gl, prog, gotowy, uzyj, ust, V_P }, bufor); };
+  function rysujOs(K, S) { gl.bindFramebuffer(gl.FRAMEBUFFER, C.ms.fb); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); OS.rysuj(K, S, PUS); koniec(K); }
+  /* K: opis klatki z app.js, S: stan krwinek */
   function rysuj(K, S) {
     gl.bindTexture(gl.TEXTURE_3D, den.tex); if (S.nowe) { gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, 96, 20, 20, gl.RED, gl.UNSIGNED_BYTE, S.g); S.nowe = false; }
     for (const l of LOD) l.ile = 0; const { L, sx, vp, c } = K, q = S.q, wid = (x, y, z, r) => { const g = K.gie(x), X = x - c[0], Y = y * K.pu + g[0] - c[1], Z = z * K.pu + g[1] - c[2], w = vp[3] * X + vp[7] * Y + vp[11] * Z; if (w < -r) return -1; const a = Math.abs(vp[0] * X + vp[4] * Y + vp[8] * Z), b = Math.abs(vp[1] * X + vp[5] * Y + vp[9] * Z); return a > w + r * K.sx2 || b > w + r * K.sy2 ? -1 : Math.max(w, 0); };
@@ -147,11 +151,14 @@ export function obraz(plotno) {
     if (PLY.ile) { uzyj(PR.pl); ust(U); gl.bindBuffer(gl.ARRAY_BUFFER, PLY.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, PLY.d, 0, PLY.ile * 8); gl.bindVertexArray(PLY.vao); gl.drawElementsInstanced(gl.TRIANGLES, PLY.n, gl.UNSIGNED_SHORT, 0, PLY.ile); }
     uzyj(PR.bi); ust(U); gl.bindVertexArray(kula.vao); for (let i = 0; i < S.b.length; i += 9) { let x = S.b[i] - sx; x -= L * Math.round(x / L); for (let k = -1; k < 2; k++) { const xx = x + k * L; if (Math.abs(xx) > 160 || wid(xx, S.b[i + 1], S.b[i + 2], 9) < 0) continue; ust({ uB: [xx, S.b[i + 1], S.b[i + 2], S.b[i + 3]], uRo: S.b[i + 4], uKa: Math.atan2(S.b[i + 2], S.b[i + 1]), uQ: S.b.subarray(i + 5, i + 9) }); gl.drawElements(gl.TRIANGLES, kula.n, gl.UNSIGNED_SHORT, 0); } }
     uzyj(PR.sc); ust({ ...U, uTr: 0 }); gl.bindVertexArray(WAL.vao); gl.drawElements(gl.TRIANGLES, WAL.n, gl.UNSIGNED_INT, 0); if (K.kl[3] > 0) { ust({ uTr: 1 }); gl.bindVertexArray(CIE.vao); gl.drawElements(gl.TRIANGLES, CIE.n, gl.UNSIGNED_INT, 0); }
+    koniec(K);
+  }
+  function koniec(K) {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, C.ms.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, C.sc.fb); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.disable(gl.DEPTH_TEST); const px = [1 / W, 1 / H];
     uzyj(PR.ao); ust({ uA: C.sc, uPx: px, uTan: K.tan, uSk: H / 2 / K.tan[1] * 2.6 }); pelny(C.ao);
-    uzyj(PR.gl); ust({ uA: C.sc, uO: C.ao, uPx: px, uOs: K.ostro, uAp: K.ap * H, uMx: H * .032 }); pelny(C.os);
+    uzyj(PR.gl); ust({ uA: C.sc, uO: C.ao, uPx: px, uOs: K.ostro, uAp: K.ap * H, uMx: H * .032, uKA: K.os ? [.42, .22, .10] : [.30, .10, .09] }); pelny(C.os);
     uzyj(PR.ja); ust({ uA: C.os, uPx: [2 / W, 2 / H], uPr: .85 }); pelny(C.j1); ust({ uA: C.j1, uPx: [4 / W, 4 / H], uPr: 0 }); pelny(C.j2); ust({ uA: C.j2, uPx: [14 / W, 14 / H], uPr: 0 }); pelny(C.j3); ust({ uA: C.j3, uPx: [20 / W, 20 / H], uPr: 0 }); pelny(C.j2);
     uzyj(PR.ko); ust({ uA: C.os, uJ: C.j2, uT: K.t % 7, uBl: K.jas }); pelny(null);
   }
-  return { rozmiar, rysuj, gl, licz: () => [...LOD.map((l) => l.ile), PLY.ile] };
+  return { rozmiar, rysuj, rysujOs, wczytaj, liczOs: () => OS && OS.licz(), gl, licz: () => [...LOD.map((l) => l.ile), PLY.ile] };
 }

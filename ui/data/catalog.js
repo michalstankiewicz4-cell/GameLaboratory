@@ -1561,13 +1561,15 @@ window.GameLabCatalog =
       "name": "Blood, magnified",
       "namePl": "Krew w powiększeniu",
       "doc": "pokazy/README.md",
-      "desc": "Inside a tiny vein: red cells, white cells and platelets at true scale, flowing to the heartbeat.",
-      "descPl": "Wnętrze małej żyłki: krwinki czerwone, białe i trombocyty w prawdziwej skali, płynące w rytmie serca.",
+      "desc": "Inside a tiny vein: red cells, white cells and platelets at true scale, flowing to the heartbeat, and the proteins of blood plasma.",
+      "descPl": "Wnętrze małej żyłki: krwinki czerwone, białe i trombocyty w prawdziwej skali, płynące w rytmie serca, i białka osocza.",
       "kind": "lab",
       "kit": "WebGL 2",
       "phrases": [
         "krew",
         "krwinki",
+        "osocze",
+        "białka",
         "serce",
         "komórki",
         "mikroskop",
@@ -2212,6 +2214,8 @@ window.GameLabCatalog =
     "linia": "line",
     "kreskówka": "cartoon",
     "krew": "blood",
+    "osocze": "plasma",
+    "białka": "proteins",
     "serce": "heart",
     "krwinki": "blood cells"
   }

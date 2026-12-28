@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.208.0 — 2026-12-28 (krew: osocze i jego białka)
+
+- **Pokaz „Krew w powiększeniu”**: nowy widok **Osocze** w skali tysiąc razy mniejszej. Albumina (kształt serca), globulina (przeciwciało, litera Y)
+  i fibrynogen (czynnik I) mają kształty z prawdziwych struktur z Protein Data Bank, prawdziwe rozmiary, stężenia i ruchy Browna.
+- Podpis „Osocze” w przekroju naczynia. Podpisy same szukają wolnego miejsca, więc nie zasłaniają siebie nawzajem ani krwinek.
+- `LICENSE`: wpis o strukturach białek (CC0).
+- Pokaz jest teraz tylko tutaj, z poligonu został skasowany (właściciel).
+
 ## Program 0.207.0 — 2026-12-28 (pokaz „Krew w powiększeniu”)
 
 - **Nowy pokaz** `pokazy/krew/` z poligonu, w nowym oknie: żyłka o średnicy 40 µm w prawdziwej skali, krwinki czerwone, białe i trombocyty w rytmie serca.

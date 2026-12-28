@@ -44,6 +44,9 @@ Maps and data
   (github.com/Bowserinator/Periodic-Table-JSON), whose own files are published under CC BY-SA 3.0.
 - Nuclides (data/nuclides/) — NUBASE2020 and AME2020, CC BY 3.0, part 5.
 - Stars and constellations (kraina-wulkanu/dane/niebo/) — d3-celestial, BSD 3-Clause, part 3.
+- Plasma proteins (pokazy/krew/dane/bialka.bin) — shapes computed from Protein Data Bank entries 2BXG (human albumin),
+  5DK3 (human IgG4 antibody) and 1EI3 (chicken fibrinogen); PDB archive data are CC0 1.0. Papers: Ghuman et al., J. Mol. Biol. 353 (2005);
+  Scapin et al., Nat. Struct. Mol. Biol. 22 (2015); Yang et al., PNAS 97 (2000).
 - Earth showcase (pokazy/ziemia/dane/) — several sources, part 4.
 
 Data the networks learn from
