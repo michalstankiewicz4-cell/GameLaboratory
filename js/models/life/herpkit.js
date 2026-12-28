@@ -171,7 +171,7 @@ function build(D, P, opts) {
 
   const uni = D.uniforms ? D.uniforms({ THREE, S, r }) : {}; uni.uSeed = { type: "float", value: (P.seed * 7.31) % 100 }; uni.uScale = { type: "float", value: 1 / s };
   const geo = skin.geometry(); if (D.dynamic) geo.setAttribute("aC", new THREE.BufferAttribute(new Float32Array(skin.count * 2), 2).setUsage(THREE.DynamicDrawUsage));
-  const mat = mats.own("skin", true, () => skinMaterial(D, uni)), { meshes, skeleton } = U.skinned(group, skel, [{ geo, mat }]);
+  const mat = mats.own("skin", true, (T) => { for (const u of Object.values(uni)) if (u.type === "sampler2D") T(u.value); return skinMaterial(D, uni); }), { meshes, skeleton } = U.skinned(group, skel, [{ geo, mat }]);
   // połączenie części gubi własne atrybuty — skóra ma jedną część, więc bierzemy ją bez łączenia
   const mesh = meshes[0]; if (!mesh.geometry.attributes.aS || (D.dynamic && !mesh.geometry.attributes.aC)) mesh.geometry = geo; mesh.name = "skin"; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
 

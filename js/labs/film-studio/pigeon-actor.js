@@ -1,4 +1,4 @@
-// Gołąb na planie „studio”: prawdziwy model (BirdKit, dane docs/models/pigeon.md) i jego ruch, sterowany listą poleceń
+// Gołąb na planie „studio”: prawdziwy model (BirdKit, dane docs/labs/birds/pigeon.md) i jego ruch, sterowany listą poleceń
 // w czasie akcji. Ruch ptaka ma pamięć (prędkość, faza kroku, rozglądanie), a film pyta o dowolną chwilę — dlatego liczy się
 // raz, w stałym kroku 1/60 s, i zapisuje stan każdego kroku; chwila t to stan sprzed niej i dokładna reszta czasu.
 // createPigeon(spots) → { group, script(moves), at(t), where(t) → Vector3 (bez liczenia ptaka), dispose() }

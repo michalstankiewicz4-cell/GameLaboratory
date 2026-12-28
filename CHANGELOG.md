@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.206.0 — 2026-12-28 (przeprowadzka z poligonu: zwierzęta)
+
+- **Cztery laboratoria zwierząt** z dziesięciu stron poligonu: Ptaki (gołąb, kura, kaczka), Gryzonie (chomik, wiewiórka), Gady (zwinka,
+  padalec, kameleon) i Żaby (trawna, rzekotka). Gatunek wybiera się na pasku, bez wczytywania strony od nowa, i każdy pamięta swoje
+  ustawienia. Modele i ruch są takie same jak na poligonie.
+- **Genetyka zwierząt**: jedno DNA dziesięciu gatunków, osobne laboratorium.
+- **API** tych laboratoriów (`BirdsApi`, `RodentsApi`, `ReptilesApi`, `FrogsApi`, `AnimalGeneticsApi`) odrzuca złe argumenty z opisem błędu.
+- **Doktor modeli** 1.23.0: 42 pozy zwierząt i mieszanek z DNA. Kontrola „facing” nie przeskakuje już części cienkich jak włos (zgłaszała
+  odwrócone ściany wąsów, które są dobre).
+- **LifeKit**: usunięte stworzenie zwalnia też pamięć karty po piórach, cieniu sierści i tablicy barw kameleona (przy zmianie zwierzęcia
+  zostawała na karcie).
+- **Pokaz „Pod mikroskopem”**: język z przeglądarki (polski albo angielski) i przełącznik PL / EN.
+
 ## Program 0.205.2 — 2026-12-28 (wszystkie licencje w jednym pliku)
 
 - **`LICENSE`** zawiera teraz licencje wszystkich cudzych części: listę i pełne teksty ze źródłami i autorami. Osobne pliki z folderów

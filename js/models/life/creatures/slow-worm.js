@@ -1,5 +1,5 @@
 /* LifeKit — padalec zwyczajny (Anguis fragilis), dorosły: beznoga jaszczurka. Dane gatunku dla HerpKit
-   (js/models/life/herpkit.js). Liczby, źródła i założenia: docs/labs/slow-worm.md. Długości w metrach. */
+   (js/models/life/herpkit.js). Liczby, źródła i założenia: docs/labs/reptiles/slow-worm.md. Długości w metrach. */
 import { HerpKit } from '../herpkit.js';
 
 const NF = 25, NT = 28, Y = 0.0046, step = 0.0064;
@@ -13,7 +13,7 @@ export const SLOW_WORM = {
   skin: { type: "keel", around: 26, rough: 0.34, coat: 0.5, coatRough: 0.16, bump: 0.000035, vary: 0.07, groove: 0.20, env: 0.55 },
   glsl: `vec3 pattern(vec3 p0, vec3 n, float part, vec4 id) { vec3 p = p0 * uScale; float up = n.y;
     vec3 c = mix(vec3(0.190, 0.098, 0.042), vec3(0.290, 0.165, 0.078), ns(vec3(p.xy * 500.0, p.z * 60.0) + uSeed));
-    c = mix(c, vec3(0.105, 0.070, 0.045), smoothstep(0.55, 0.10, up) * 0.55); c = mix(c, vec3(0.060, 0.052, 0.048), smoothstep(-0.25, -0.65, up) * 0.8);
+    c = mix(c, vec3(0.105, 0.070, 0.045), (1.0 - smoothstep(0.10, 0.55, up)) * 0.55); c = mix(c, vec3(0.060, 0.052, 0.048), (1.0 - smoothstep(-0.65, -0.25, up)) * 0.8);
     c = mix(c, vec3(0.07, 0.045, 0.03), (1.0 - smoothstep(0.02, 0.05, abs(p.x) / 0.0046)) * smoothstep(0.8, 0.95, up) * 0.5);
     c = mix(c, vec3(0.05, 0.035, 0.025), (1.0 - smoothstep(0.00008, 0.00022, abs(p.y - 0.0036))) * smoothstep(0.1512, 0.1525, p.z)); return c; }`,
   pose: { mode: "snake", wave: 0.38, theta: 0.85, eyeYaw: 0.06, eyePitch: 0.04 },

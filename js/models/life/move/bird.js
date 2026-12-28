@@ -1,5 +1,5 @@
 /* LifeKit — ptak: chód z kiwaniem głową, dziobanie, lot z machaniem i szybowanie (js/models/life/move/bird.js).
-   Opis, źródła i założenia: docs/labs/pigeon.md.
+   Opis, źródła i założenia: docs/labs/birds/pigeon.md.
 
    Chód: częstość kroków rośnie liniowo z prędkością, głowa kiwa się raz na krok — w fazie trzymania stoi w miejscu
    w przestrzeni (cofa się względem ciała dokładnie z prędkością chodu), w fazie wyrzutu przeskakuje do przodu; wyrzut

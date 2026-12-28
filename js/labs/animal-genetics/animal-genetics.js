@@ -8,7 +8,7 @@ import { GENES, CODE, NAMES, ALL, BIRDS, allowed, speciesDNA, fixDNA, dnaCode, p
 import { GeneActs } from '../../models/life/move/gene-acts.js';
 import { LifeKit } from '../../models/life/lifekit.js';
 import { animalLab } from '../shared/animal-lab.js';
-import { T } from '../building/lang.js';
+import { T } from '../building-materials/lang.js';
 
 const $ = (id) => document.getElementById(id), START = 'WGWWWWRWW';
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
@@ -18,9 +18,12 @@ const hops = (c) => { const P = c.donors.G.D.pose; return !c.legless && !!P && P
 
 const goText = (v, num) => { const c = animal(); if (!c) return ''; const q = move.speedOf(c, v); return hops(c) ? `${num(q * 100, 0)} cm` : `${num(q * 3.6, q < 0.1 ? 2 : 1)} km/h`; };
 
-animalLab({ id: 'gene-animal', api: 'AnimalGeneticsApi', window: 'genes', fresh: true, defaults: { act: 'auto', dna: START, go: 0.35, fly: 0.3 }, checks: { dna: (v) => typeof v === 'string' && !!parseCode(v) },
-  acts: { auto: { range: [0, 1, 0.01], key: 'go', fmt: (v, num) => goText(v, num) }, stand: {}, go: { range: [0, 1, 0.01], key: 'go', fmt: (v, num) => goText(v, num) },
-    fly: { range: [0, 1, 0.01], key: 'fly', air: true, fmt: (v, num) => { const c = animal(); return c && c.info.stall ? `${num(move.flySpeed(c, v) * 3.6, 0)} km/h` : ''; } } },
+const ANIMAL = { id: 'gene-animal', tab: ['Zwierzę', 'Animal'], name: ['Zwierzęta z jednego DNA', 'Animals from one DNA'],
+  text: ['Dziesięć gatunków ma tu wspólne dziewięć genów, a każdy gen pochodzi w całości od jednego z nich — nic pośredniego i nic wymyślonego. Postawy się nie wybiera: wynika z długości nóg, a u dwunożnych ze środka masy. Chód jest przeliczany na nowe nogi.',
+    'Ten species share nine genes, and every gene comes whole from one of them — nothing in between and nothing invented. The posture is not chosen: it follows from the leg lengths and, on two legs, from the centre of mass. The gait is recalculated for the new legs.'],
+  fresh: true, defaults: { act: 'auto', dna: START, go: 0.35, fly: 0.3 }, checks: { dna: (v) => typeof v === 'string' && !!parseCode(v) },
+  acts: { auto: { name: ['Samo', 'On its own'], title: ['Zwierzę samo wybiera, co robi: zachowania, na które pozwala jego ciało, chodzenie, a ze skrzydłami także lot', 'The animal chooses for itself: behaviours its body allows, walking and, with wings, flying'], range: [0, 1, 0.01], key: 'go', fmt: (v, num) => goText(v, num) }, stand: { name: ['Stoi', 'Stands'] }, go: { name: ['Idzie', 'Moves'], range: [0, 1, 0.01], key: 'go', fmt: (v, num) => goText(v, num) },
+    fly: { name: ['Leci', 'Flies'], range: [0, 1, 0.01], key: 'fly', air: true, fmt: (v, num) => { const c = animal(); return c && c.info.stall ? `${num(move.flySpeed(c, v) * 3.6, 0)} km/h` : ''; } } },
   // promień skrętu rośnie z wielkością zwierzęcia
   curv: { get ground() { const c = animal(); return c ? 1 / (8 * c.trunkLen * c.scale + 0.5) : 0.4; }, air: 1 / 22 },
   sizeOf: (c) => { const h = c.rig.root.position.y * c.scale + c.trunkLen * c.scale * Math.sin(Math.max(0, c.st[0].f)), body = c.trunkLen * c.scale, z = Math.max(0.62 * c.info.length, 1.7 * h, 1.9 * body) / 0.30; return [z, Math.max(0.02, 0.62 * h / z)]; },
@@ -33,7 +36,8 @@ animalLab({ id: 'gene-animal', api: 'AnimalGeneticsApi', window: 'genes', fresh:
     const c = animal(), mv = q.v > 0.005, G = q.G || {}; if (q.gait === 'fly') return [[T('Uderzenia skrzydeł na sekundę', 'Wingbeats per second'), num(q.wf, 1)], [T('Wysokość', 'Height'), `${num(q.h, 1)} m`]];
     if (c && hops(c)) return [[T('Długość skoku', 'Jump length'), S.act !== 'stand' ? `${num(G.len * 100, 0)} cm` : '—'], [T('Najwyżej w skoku', 'Highest point'), G.top ? `${num(G.top * 100, 0)} cm` : '—']];
     const r = [[c && c.legless ? T('Fale na sekundę', 'Waves per second') : T('Kroki na sekundę', 'Strides per second'), mv ? num(G.f, 1) : '—'], [T('Długość kroku', 'Stride length'), mv ? `${num(G.len * 1000, 0)} mm` : '—']]; if (c && !c.legless) r.push([T('Stopa na ziemi', 'Foot on the ground'), mv ? `${num(G.duty * 100, 0)}%` : '—']); return r;
-  } });
+  } };
+animalLab({ api: 'AnimalGeneticsApi', key: 'animal-genetics', window: 'genes', species: [ANIMAL] });
 
 /* ---------------- okno Geny ---------------- */
 const Api = window.AnimalGeneticsApi, say = (t) => { $('dnaWhy').textContent = t; }, code = () => dnaCode(parseCode(S.dna) || speciesDNA('hamster'));
@@ -51,6 +55,6 @@ $('dnaFrom').append(...ALL.map((k) => el('option', { value: k, textContent: `${C
 $('dnaRandom').onclick = () => setDNA(randomDNA(), T('Wylosowany zestaw genów.', 'Random set of genes.'));
 $('dnaLike').onclick = () => { const k = $('dnaFrom').value; if (ALL.includes(k)) setDNA(speciesDNA(k), `${T('DNA gatunku', 'Species DNA')}: ${nameOf(k)}.`); };
 $('dnaCode').onchange = () => { const d = parseCode($('dnaCode').value); if (d) setDNA(d, T('DNA z zapisu.', 'DNA from the code.')); else { say(T(`Zły zapis: ${GENES.length} znaków, litery gatunków (${Object.values(CODE).join(' ')}) albo „-”, geny pasujące do siebie.`, `Wrong code: ${GENES.length} characters, species letters (${Object.values(CODE).join(' ')}) or “-”, genes that fit together.`)); $('dnaCode').value = code(); } };
-const act0 = Api.act; Api.act = (a, v) => { if (a === 'fly' && !animal().rig.wing) return; act0(a, v); };
-Object.assign(Api, { dna(v) { const d = typeof v === 'string' ? parseCode(v) : v && fixDNA(v); if (!d) throw new Error('AnimalGeneticsApi.dna: złe DNA'); return setDNA(d); }, random() { return setDNA(randomDNA()); }, repertoire: () => GeneActs.repertoire(animal()).map((a) => a.id), play(id) { if (S.act !== 'auto') Api.act('stand'); return GeneActs.play(animal(), id); }, genes: () => { const d = parseCode(S.dna); return GENES.map((g) => ({ key: g.key, name: T(...g.name), value: d[g.key], allowed: allowed(g.key, d) })); }, species: () => ({ ...CODE }) });
+const act0 = Api.act; Api.act = (a, v) => { if (a === 'fly' && !animal().rig.wing) throw new Error('act fly: this body has no wings'); return act0(a, v); };
+Object.assign(Api, { dna(v) { const d = typeof v === 'string' ? parseCode(v) : v && fixDNA(v); if (!d) throw new Error(`dna: ${GENES.length} characters (${Object.values(CODE).join(' ')} or -) or an object of genes`); return setDNA(d); }, random() { return setDNA(randomDNA()); }, repertoire: () => GeneActs.repertoire(animal()).map((a) => a.id), play(id) { if (!GeneActs.ACTS.some((a) => a.id === id)) throw new Error(`play: one of ${GeneActs.ACTS.map((a) => a.id).join(', ')}`); if (S.act !== 'auto') Api.act('stand'); return GeneActs.play(animal(), id); }, genes: () => { const d = parseCode(S.dna); return GENES.map((g) => ({ key: g.key, name: T(...g.name), value: d[g.key], allowed: allowed(g.key, d) })); }, species: () => ({ ...CODE }) });
 if (S.act === 'fly' && !animal().rig.wing) Api.act('stand'); ui();

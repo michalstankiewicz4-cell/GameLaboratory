@@ -77,6 +77,12 @@ export const PLACES = {
   'labs/lang.html': [50.68, 20.11, 'Nagłowice, Poland', 'Nagłowice', 'home of Mikołaj Rej, who wrote in Polish on purpose', 'dom Mikołaja Reja: „iż Polacy nie gęsi…”', house('city/house')],
   'labs/img.html': [43.70, -72.29, 'Hanover, USA', 'Hanover, USA', 'the 1956 Dartmouth workshop on artificial intelligence', 'tu w 1956 roku ruszyły badania nad sztuczną inteligencją', house('city/house')],
 
+  // zwierzęta z poligonu
+  'labs/birds.html': [53.87, 21.70, 'Masuria, Poland', 'Mazury', 'the lake district', 'kraina jezior', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[WOOD, 30, 10, 80]] }],
+  'labs/rodents.html': [50.78, 15.60, 'Giant Mountains, Poland', 'Karkonosze', 'spruce forests', 'świerkowe lasy', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[CONIFER, 36, 10, 80], [['rocks/granite'], 10, 5, 40]] }],
+  'labs/reptiles.html': [-13.32, 48.27, 'Nosy Be, Madagascar', 'Nosy Be, Madagaskar', 'the island of panther chameleons', 'wyspa kameleonów lamparcich', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[['plants/palm', 'plants/banana', 'plants/treefern'], 30, 10, 80]] }],
+  'labs/frogs.html': [51.55, 17.35, 'Barycz Valley, Poland', 'Dolina Baryczy', 'ponds full of tree frogs', 'stawy pełne rzekotek', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[WOOD, 24, 10, 80]] }],
+  'labs/animal-genetics.html': [55.86, -3.20, 'Roslin, Scotland', 'Roslin, Szkocja', 'where Dolly the sheep was made', 'tu powstała owca Dolly', works('grass')],
   // pokazy (pokazy/, kraina-wulkanu/): osobne projekty, otwierają się w nowym oknie; miejsca z globu Tornado.io
   'kraina-wulkanu/index.html': [63.63, -19.62, 'Eyjafjallajökull, Iceland', 'Eyjafjallajökull, Islandia', 'a volcano under a glacier', 'wulkan pod lodowcem', { d: 26, up: 2.5, soil: 'stone', items: [], scatter: [[['rocks/basalt'], 30, 2, 26]] }],
   'pokazy/ziemia/index.html': [31.20, 29.92, 'Alexandria, Egypt', 'Aleksandria, Egipt', 'where Eratosthenes worked out the Earth’s circumference', 'tu Eratostenes obliczył obwód Ziemi', house('city/tenement', ['plants/palm'], 'sand')],

@@ -1,6 +1,6 @@
 /* LifeKit — kura zielononóżka kuropatwiana (Gallus gallus domesticus), dorosła kura: dane gatunku dla BirdKit
    (js/models/life/birdkit.js). Właściciel, 2026-12-22: „jakiś gryzoń, kura, i jeszcze jakiś ptak”. Liczby, źródła
-   i założenia: docs/labs/hen.md. Długości w jednostkach wielkości gołębia: metry = wartość · u. */
+   i założenia: docs/labs/birds/hen.md. Długości w jednostkach wielkości gołębia: metry = wartość · u. */
 import { THREE } from '../../../core/three-global.js';
 import { BirdKit } from '../birdkit.js';
 const hex = (h) => new THREE.Color(h), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

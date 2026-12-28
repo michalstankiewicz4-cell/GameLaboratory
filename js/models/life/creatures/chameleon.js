@@ -1,10 +1,10 @@
 /* LifeKit — kameleon lamparci (Furcifer pardalis), dorosły samiec: dane gatunku dla HerpKit (js/models/life/herpkit.js).
    Właściciel, 2026-12-22: „dodajmy też kameleona, bo ciekawi mnie algorytm na animację zmiany kolorów do otoczenia”.
-   Barwa skóry: js/behaviors/life/chameleon-skin.js. Liczby, źródła i założenia: docs/labs/chameleon.md. W metrach.
+   Barwa skóry: js/behaviors/land/life/chameleon-skin.js. Liczby, źródła i założenia: docs/labs/reptiles/chameleon.md. W metrach.
    Zero wysokości to wierzch gałęzi, po której idzie. */
 import { THREE } from '../../../core/three-global.js';
 import { HerpKit } from '../herpkit.js';
-import { grid, NA, NM, createSkin, stepSkin } from '../../../behaviors/life/chameleon-skin.js';
+import { grid, NA, NM, createSkin, stepSkin } from '../../../behaviors/land/life/chameleon-skin.js';
 
 const RB = 0.011, NT = 22, tail = Array.from({ length: NT }, (_, i) => [0.0545 - i * 0.00023, -0.0620 - i * 0.0080]);
 const F = { r: 0.0021, grip: RB, claw: 0.0030 };

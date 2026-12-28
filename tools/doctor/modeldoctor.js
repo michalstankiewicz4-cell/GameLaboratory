@@ -462,8 +462,10 @@ export function examine(root, opts = {}) {
           nn.crossVectors(e1.subVectors(v1, v0), e2.subVectors(v2, v0)); if (nn.lengthSq() < 1e-12 * L * L) continue;
           nn.applyMatrix3(nmat).normalize(); c.copy(v0).add(v1).add(v2).divideScalar(3).applyMatrix4(root.matrixWorld);
           // rays start just off the face: 0.2 % of the model, at most 1 cm and 0.5 % of the piece — a thin part (a kerb on
-          // a 40 m street, the wall of a bottle on a laboratory bench) must not be stepped over
-          const front = hits(o.copy(c).addScaledVector(nn, off), nn), back = hits(o.copy(c).addScaledVector(nn, -off), nn.clone().negate());
+          // a 40 m street, the wall of a bottle on a laboratory bench) must not be stepped over — nor a hair: at most half
+          // the triangle's shortest edge
+          const s = Math.max(1e-5 * L, Math.min(off, 0.5 * Math.min(e1.length(), e2.length(), v1.distanceTo(v2))));
+          const front = hits(o.copy(c).addScaledVector(nn, s), nn), back = hits(o.copy(c).addScaledVector(nn, -s), nn.clone().negate());
           if (front && !back) inward++; else if (!front && back) outward++;
         }
         if (inward >= 5 && inward > outward * 2) add('facing', [m], `${inward} of ${inward + outward} sampled faces point inward (reverse the triangle winding)`);

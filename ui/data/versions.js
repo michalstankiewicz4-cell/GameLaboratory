@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.205.2",
+  app: "0.206.0",
   labs: {
     "labs/vehicles-space.html": "1.11.9",
     "labs/bodies.html": "1.5.11",
@@ -56,7 +56,7 @@
     "labs/film-camera.html": "0.6.4",
     "labs/film-studio.html": "0.8.3",
     "tools/player.html": "0.5.2",
-    "tools/doctor.html": "1.22.3",
+    "tools/doctor.html": "1.23.0",
     "labs/transform.html": "1.4.1",
     "tools/kitcheck.html": "1.0.13",
     "tools/graphics-options.html": "1.0.3",
@@ -71,6 +71,11 @@
     "labs/img.html": "0.29.9",
     "labs/caves.html": "1.3.11",
     "labs/gear.html": "1.2.7",
+    "labs/birds.html": "0.1.0",
+    "labs/rodents.html": "0.1.0",
+    "labs/reptiles.html": "0.1.0",
+    "labs/frogs.html": "0.1.0",
+    "labs/animal-genetics.html": "0.1.0",
   },
   };
   window.GameLabVersions = V;

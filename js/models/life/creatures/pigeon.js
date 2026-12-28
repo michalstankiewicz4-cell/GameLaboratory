@@ -1,5 +1,5 @@
 /* LifeKit — gołąb skalny (miejski), Columba livia, dorosły: dane gatunku dla BirdKit (js/models/life/birdkit.js).
-   Właściciel, 2026-12-22: „może teraz ptaka, chyba gołąb”. Liczby, źródła i założenia: docs/labs/pigeon.md. Wymiary
+   Właściciel, 2026-12-22: „może teraz ptaka, chyba gołąb”. Liczby, źródła i założenia: docs/labs/birds/pigeon.md. Wymiary
    w metrach (gołąb jest miarą zestawu: u = 1), y i z tułowia liczone od stawu biodrowego. */
 import { THREE } from '../../../core/three-global.js';
 import { BirdKit } from '../birdkit.js';

@@ -37,4 +37,4 @@ button[aria-pressed=true]{background:#f3f6f7;color:#10161a;border-color:#f3f6f7}
 #bar{right:12px;top:auto;bottom:calc(var(--uih,250px) + 22px);padding:7px 10px}}
 @media (prefers-reduced-motion:reduce){.hud,.lab,#load{transition:none}}
 #lab em{font-style:normal}
-#stn{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#stn,#jez{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}

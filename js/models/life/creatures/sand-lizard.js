@@ -1,6 +1,6 @@
 /* LifeKit — jaszczurka zwinka (Lacerta agilis), dorosły samiec w szacie godowej: dane gatunku dla HerpKit
    (js/models/life/herpkit.js). Właściciel, 2026-12-22: „jaszczurki x2 i żaba x2”. Liczby, źródła i założenia:
-   docs/labs/sand-lizard.md. Długości w metrach. */
+   docs/labs/reptiles/sand-lizard.md. Długości w metrach. */
 import { HerpKit } from '../herpkit.js';
 
 const tail = Array.from({ length: 10 }, (_, i) => [0.0108 - i * 0.0006, -0.0290 - i * 0.0104]);
@@ -18,7 +18,7 @@ export const SAND_LIZARD = {
   eye: { at: [0.0050, 0.0158, 0.0405], r: 0.0016, iris: "#a8762c", up: 0.1, fwd: 0.25, open: 0.78 }, throat: { at: [0.0120, 0.0330], len: 0.009 },
   skin: { type: "keel", around: 52, rough: 0.55, coat: 0.25, coatRough: 0.35, bump: 0.00009, vary: 0.13, groove: 0.42 }, claw: "#4a3d2c",
   // boki zielone z oczkami, grzbiet brązowy z jasną linią i ciemnymi plamami, brzuch żółtozielony w czarne kropki
-  glsl: `vec3 pattern(vec3 p0, vec3 n, float part, vec4 id) { vec3 p = p0 * uScale; float up = n.y, tail = smoothstep(-0.028, -0.050, p.z), x = abs(p.x);
+  glsl: `vec3 pattern(vec3 p0, vec3 n, float part, vec4 id) { vec3 p = p0 * uScale; float up = n.y, tail = (1.0 - smoothstep(-0.050, -0.028, p.z)), x = abs(p.x);
     vec3 green = vec3(0.115, 0.235, 0.032), brown = vec3(0.170, 0.095, 0.045), light = vec3(0.50, 0.42, 0.24), dark = vec3(0.030, 0.022, 0.014), belly = vec3(0.42, 0.47, 0.17);
     float back = smoothstep(0.50, 0.66, up + 0.05 * (ns(p * 900.0) - 0.5)); vec3 c = mix(green * mix(vec3(0.75, 0.8, 0.8), vec3(1.45, 1.2, 1.3), ns(p * 420.0) * 0.6 + 0.4 * hs2(id.xy).y), brown, back);
     if (part < 0.5) {
@@ -26,12 +26,12 @@ export const SAND_LIZARD = {
       c = mix(c, light, (1.0 - smoothstep(0.00035, 0.00065, x)) * smoothstep(0.6, 0.8, up) * step(0.22, fract(z * 1.3)) * on * 0.85);                                      // jasna linia przez środek grzbietu
       float sp = length(vec2(f * 1.25, (up - 0.86) * 4.4)); c = mix(c, dark, (1.0 - smoothstep(0.36, 0.46, sp)) * on); c = mix(c, light, (1.0 - smoothstep(0.07, 0.13, sp)) * on);   // plamy grzbietu z jasnym środkiem
       float f2 = fract(z + 0.5) - 0.5, oc = length(vec2(f2 * 1.1, (up - 0.30) * 2.6)); c = mix(c, dark, (1.0 - smoothstep(0.30, 0.42, oc)) * on * 0.85); c = mix(c, vec3(0.62, 0.62, 0.45), (1.0 - smoothstep(0.08, 0.14, oc)) * on);   // oczka na boku
-      float bl = smoothstep(-0.30, -0.50, up); c = mix(c, belly, bl); c = mix(c, dark, bl * step(0.80, hs2(id.xy + 3.0).x) * 0.8);
-      c = mix(c, mix(brown * 1.2, vec3(0.32, 0.26, 0.15), smoothstep(0.2, -0.6, up)), tail);
+      float bl = (1.0 - smoothstep(-0.50, -0.30, up)); c = mix(c, belly, bl); c = mix(c, dark, bl * step(0.80, hs2(id.xy + 3.0).x) * 0.8);
+      c = mix(c, mix(brown * 1.2, vec3(0.32, 0.26, 0.15), (1.0 - smoothstep(-0.6, 0.2, up))), tail);
       float hd = smoothstep(0.031, 0.035, p.z); c = mix(c, mix(green * 0.95, brown * 1.15, smoothstep(0.55, 0.8, up)), hd * (1.0 - bl)); 
       float ear = length(vec2((p.z - 0.0322) * 1.0, (p.y - 0.0138) * 0.8)) ; c = mix(c, dark, (1.0 - smoothstep(0.0009, 0.0013, ear)) * step(0.004, x));
       float mouth = abs(p.y - (0.0118 + 0.03 * max(0.0, 0.045 - p.z))); c = mix(c, dark, (1.0 - smoothstep(0.0001, 0.00028, mouth)) * smoothstep(0.0355, 0.037, p.z) * 0.8);
-    } else { c = mix(green * 0.85, brown * 1.1, smoothstep(0.35, 0.7, up)); c = mix(c, dark, smoothstep(0.62, 0.7, ns(p * 1100.0)) * 0.7); c = mix(c, belly, smoothstep(-0.2, -0.6, up)); }
+    } else { c = mix(green * 0.85, brown * 1.1, smoothstep(0.35, 0.7, up)); c = mix(c, dark, smoothstep(0.62, 0.7, ns(p * 1100.0)) * 0.7); c = mix(c, belly, (1.0 - smoothstep(-0.6, -0.2, up))); }
     return c; }`,
   pose: { mode: "sprawl", off: [0.5, 0, 0, 0.5], acc: 6, vMin: 0.06, vRef: 0.5, reach: 0.034, bend: 0.36, trunk: 4, rise: 0.0006, low: 0.0034, tailAmp: 0.75, tailLag: 0.55, tailDrop: 0.02, lift: 0.0042, out: 0.35, peel: 0.9, headUp: -0.18, breath: 40, throatAmp: 0.0006, throatHz: 1.6, eyeYaw: 0.12, eyePitch: 0.08,
     // pomiary jaszczurek: Sceloporus clarkii 3,4 → 5,8 Hz (krok 80 → 143 mm), lacertidy 11,7 Hz i podparcie 0,27 przy 1,7 m/s

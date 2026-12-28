@@ -56,7 +56,7 @@ function shakeHz(c) { return 4.3 * Math.pow(Math.max(1e-3, c.info.mass) / 30, -0
 /** co to ciało potrafi: [{ id, name, p }] */
 function repertoire(c) { return ACTS.map((a) => ({ id: a.id, name: a.name, p: a.can(c) })).filter((a) => a.p); }
 /** zacznij zachowanie (null — koniec) */
-function play(c, id) { const S = c.q; if (!S) return false; const a = LIST[id], p = a && a.can(c); S.beh = p ? { id, a, p, t: 0, T: a.dur(c) } : null; return !!p; }
+function play(c, id) { const S = c.q; if (!S) return false; const a = Object.hasOwn(LIST, id) ? LIST[id] : null, p = a && a.can(c); S.beh = p ? { id, a, p, t: 0, T: a.dur(c) } : null; return !!p; }
 /** chwila zachowania: poprawki do ruchu */
 function step(c, S, t, dt) { const b = S.beh; if (!b) return null; b.t += dt; if (b.t >= b.T) { S.beh = null; return null; } return b.a.apply(c, b.p, b.t / b.T, t); }
 /** tryb „Sam”: na zmianę zachowania z repertuaru, chwile stania, chodzenie, a ze skrzydłami także lot */

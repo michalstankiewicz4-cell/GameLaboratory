@@ -1,5 +1,5 @@
 /* LifeKit — rzekotka drzewna (Hyla arborea), dorosła: dane gatunku dla HerpKit (js/models/life/herpkit.js).
-   Właściciel, 2026-12-22: „jaszczurki x2 i żaba x2”. Liczby, źródła i założenia: docs/labs/tree-frog.md. Długości w metrach. */
+   Właściciel, 2026-12-22: „jaszczurki x2 i żaba x2”. Liczby, źródła i założenia: docs/labs/frogs/tree-frog.md. Długości w metrach. */
 import { HerpKit } from '../herpkit.js';
 
 export const TREE_FROG = {
@@ -16,8 +16,8 @@ export const TREE_FROG = {
   glsl: `vec3 pattern(vec3 p0, vec3 n, float part, vec4 id) { vec3 p = p0 * uScale / 0.56; float up = n.y, x = abs(p.x);
     float fine = ns(p * 700.0 + uSeed); vec3 green = mix(vec3(0.150, 0.360, 0.035), vec3(0.215, 0.460, 0.055), fine), dark = vec3(0.055, 0.032, 0.018), belly = vec3(0.72, 0.70, 0.60), c = green;
     if (part < 0.5) {   // zielony grzbiet, biały brzuch, między nimi ciemna smuga od nozdrza przez oko do pachwiny, z pętlą przy pachwinie
-      float y = 0.0205 + 0.0040 * smoothstep(-0.004, 0.014, p.z) + 0.0030 * smoothstep(0.012, 0.022, p.z) - 0.0065 * smoothstep(0.028, 0.041, p.z) - 0.0035 * smoothstep(-0.008, -0.028, p.z), loop = 0.0060 * exp(-pow((p.z + 0.0165) / 0.0030, 2.0)), d = p.y - y; c = mix(belly * (0.92 + 0.12 * fine), green, smoothstep(-0.0012, -0.0008, d));
-      float w = mix(0.0008, 0.0016, smoothstep(0.034, 0.020, p.z)); c = mix(c, vec3(0.62, 0.60, 0.42), (1.0 - smoothstep(0.0002, 0.0005, abs(d - w - 0.0004 - loop))) * 0.8); c = mix(c, dark, (1.0 - smoothstep(-0.0002, 0.0002, d - w - loop)) * smoothstep(-w - 0.0004, -w, d));
+      float y = 0.0205 + 0.0040 * smoothstep(-0.004, 0.014, p.z) + 0.0030 * smoothstep(0.012, 0.022, p.z) - 0.0065 * smoothstep(0.028, 0.041, p.z) - 0.0035 * (1.0 - smoothstep(-0.028, -0.008, p.z)), loop = 0.0060 * exp(-pow((p.z + 0.0165) / 0.0030, 2.0)), d = p.y - y; c = mix(belly * (0.92 + 0.12 * fine), green, smoothstep(-0.0012, -0.0008, d));
+      float w = mix(0.0008, 0.0016, (1.0 - smoothstep(0.020, 0.034, p.z))); c = mix(c, vec3(0.62, 0.60, 0.42), (1.0 - smoothstep(0.0002, 0.0005, abs(d - w - 0.0004 - loop))) * 0.8); c = mix(c, dark, (1.0 - smoothstep(-0.0002, 0.0002, d - w - loop)) * smoothstep(-w - 0.0004, -w, d));
     } else { c = mix(belly * vec3(0.95, 0.85, 0.60), green, smoothstep(-0.10, 0.12, up)); if (part > 2.5) c = vec3(0.50, 0.46, 0.22); }
     return c; }`,
   pose: { mode: "hop", sit: 0.36, low: 0.00476, angle: 0.75, push: 0.042, rest: 0.9, landT: 0.16, jump: 0.4, tuck: 0.0112, reachF: 0.0056, bounce: 0.00168, breath: 60, throatAmp: 0.00123, throatHz: 2.2, eyeYaw: 0.10, eyePitch: 0.08 },

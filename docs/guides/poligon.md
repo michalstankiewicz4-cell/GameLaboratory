@@ -228,6 +228,13 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
 - Kategorie (właściciel, 2026-12-28): to, co otwiera się w nowym oknie — Pokazy i Poligon; to, co ma nasze UI — Poligon.
 - Zmienione tylko: nazwy zapisów `tornado.…` → `gameLab.…`, adresy, `buduj.py` → `buduj.mjs`; bez skryptów `*.py` (reguła `repo/js-only`).
 
+### 12. Zwierzęta i ich genetyka — ✅ 2026-12-28, GameLaboratory 0.206.0
+
+- Dziesięć gatunków w czterech laboratoriach (właściciel: „niektóre labo można łączyć, np. rzekotka i żaba”): ptaki, gryzonie, gady, żaby.
+  Genetyka zwierząt została osobno. Commit samej kopii: `5bc5778`.
+- `animal-lab.js` prowadzi teraz listę gatunków i przełącza je w miejscu; opisy gatunków leżą w folderze laboratorium.
+- Modele i ruch bez zmian: siatki i macierze dziesięciu gatunków są takie same jak na poligonie (porównane sumy kontrolne).
+
 ## Czego nie kopiować
 
 Kod gry Tornado.io (`js/game/`, `index.html`), pliki współpracy (`docs/gamelaboratory-fixes.md`,

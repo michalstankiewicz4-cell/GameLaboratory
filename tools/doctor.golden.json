@@ -19,6 +19,557 @@
    "uvstretch": "67d656a2"
   }
  },
+ "animals/chameleon-stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 11,
+   "materials": 5,
+   "size": [
+    0.05,
+    0.1,
+    0.2
+   ],
+   "triangles": 56712
+  }
+ },
+ "animals/chameleon-walk": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 11,
+   "materials": 5,
+   "size": [
+    0.06,
+    0.13,
+    0.24
+   ],
+   "triangles": 56712
+  }
+ },
+ "animals/common-frog-fly": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.06,
+    0.09,
+    0.16
+   ],
+   "triangles": 20224
+  }
+ },
+ "animals/common-frog-land": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.09,
+    0.03,
+    0.08
+   ],
+   "triangles": 20224
+  }
+ },
+ "animals/common-frog-push": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.09,
+    0.08
+   ],
+   "triangles": 20224
+  }
+ },
+ "animals/common-frog-sit": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.09,
+    0.04,
+    0.07
+   ],
+   "triangles": 20224
+  }
+ },
+ "animals/dna-CCCCCCCCC": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 8,
+   "size": [
+    0.09,
+    0.06,
+    0.14
+   ],
+   "triangles": 28256
+  }
+ },
+ "animals/dna-DTTDDDDTD": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 10,
+   "size": [
+    0.33,
+    0.2,
+    0.38
+   ],
+   "triangles": 131260
+  }
+ },
+ "animals/dna-GWWGWGWCG": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 9,
+   "size": [
+    0.12,
+    0.24,
+    0.29
+   ],
+   "triangles": 92692
+  }
+ },
+ "animals/dna-KKKKKKKKK": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 41,
+   "materials": 12,
+   "size": [
+    0.16,
+    0.38,
+    0.44
+   ],
+   "triangles": 112336
+  }
+ },
+ "animals/dna-KZZLZLZZK": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 12,
+   "materials": 6,
+   "size": [
+    0.34,
+    0.28,
+    0.93
+   ],
+   "triangles": 31400
+  }
+ },
+ "animals/dna-LGKKDKKKL": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 45,
+   "materials": 13,
+   "size": [
+    0.04,
+    0.16,
+    0.16
+   ],
+   "triangles": 104936
+  }
+ },
+ "animals/dna-P00CWZLPC": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 10,
+   "materials": 6,
+   "size": [
+    0.1,
+    0.12,
+    0.4
+   ],
+   "triangles": 19784
+  }
+ },
+ "animals/dna-PCWWWWWCP": {
+  "counts": {
+   "uvsmear": 1
+  },
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 11,
+   "size": [
+    0.05,
+    0.08,
+    0.22
+   ],
+   "triangles": 30848
+  },
+  "where": {
+   "uvsmear": "336b65b8"
+  }
+ },
+ "animals/dna-RKKWDCTGR": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 40,
+   "materials": 12,
+   "size": [
+    0.04,
+    0.06,
+    0.05
+   ],
+   "triangles": 59344
+  }
+ },
+ "animals/dna-TTTTTTTTT": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 4,
+   "size": [
+    0.09,
+    0.05,
+    0.07
+   ],
+   "triangles": 24984
+  }
+ },
+ "animals/dna-WGWWWWRWW": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 32,
+   "materials": 11,
+   "size": [
+    0.43,
+    0.14,
+    0.37
+   ],
+   "triangles": 55624
+  }
+ },
+ "animals/dna-ZZZZZZZZZ": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 12,
+   "materials": 5,
+   "size": [
+    0.06,
+    0.02,
+    0.18
+   ],
+   "triangles": 30440
+  }
+ },
+ "animals/hamster-run": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 8,
+   "size": [
+    0.09,
+    0.06,
+    0.15
+   ],
+   "triangles": 33832
+  }
+ },
+ "animals/hamster-sleep": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 8,
+   "size": [
+    0.09,
+    0.08,
+    0.14
+   ],
+   "triangles": 33832
+  }
+ },
+ "animals/hamster-stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 8,
+   "size": [
+    0.09,
+    0.07,
+    0.15
+   ],
+   "triangles": 33832
+  }
+ },
+ "animals/hamster-walk": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 8,
+   "size": [
+    0.09,
+    0.06,
+    0.15
+   ],
+   "triangles": 33832
+  }
+ },
+ "animals/hen-peck": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 41,
+   "materials": 12,
+   "size": [
+    0.13,
+    0.37,
+    0.42
+   ],
+   "triangles": 107208
+  }
+ },
+ "animals/hen-stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 41,
+   "materials": 12,
+   "size": [
+    0.13,
+    0.38,
+    0.43
+   ],
+   "triangles": 107208
+  }
+ },
+ "animals/hen-walk": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 41,
+   "materials": 12,
+   "size": [
+    0.14,
+    0.36,
+    0.43
+   ],
+   "triangles": 107208
+  }
+ },
+ "animals/mallard-fly": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 43,
+   "materials": 12,
+   "size": [
+    0.74,
+    0.3,
+    0.47
+   ],
+   "triangles": 120452
+  }
+ },
+ "animals/mallard-stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 43,
+   "materials": 12,
+   "size": [
+    0.13,
+    0.27,
+    0.41
+   ],
+   "triangles": 120452
+  }
+ },
+ "animals/mallard-swim": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 43,
+   "materials": 12,
+   "size": [
+    0.13,
+    0.32,
+    0.41
+   ],
+   "triangles": 120452
+  }
+ },
+ "animals/mallard-walk": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 43,
+   "materials": 12,
+   "size": [
+    0.13,
+    0.26,
+    0.43
+   ],
+   "triangles": 120452
+  }
+ },
+ "animals/pigeon-fly": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 38,
+   "materials": 11,
+   "size": [
+    0.46,
+    0.23,
+    0.32
+   ],
+   "triangles": 97916
+  }
+ },
+ "animals/pigeon-glide": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 38,
+   "materials": 11,
+   "size": [
+    0.55,
+    0.1,
+    0.33
+   ],
+   "triangles": 97916
+  }
+ },
+ "animals/pigeon-peck": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 38,
+   "materials": 11,
+   "size": [
+    0.08,
+    0.17,
+    0.29
+   ],
+   "triangles": 97916
+  }
+ },
+ "animals/pigeon-stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 38,
+   "materials": 11,
+   "size": [
+    0.08,
+    0.2,
+    0.26
+   ],
+   "triangles": 97916
+  }
+ },
+ "animals/pigeon-walk": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 38,
+   "materials": 11,
+   "size": [
+    0.08,
+    0.2,
+    0.31
+   ],
+   "triangles": 97916
+  }
+ },
+ "animals/sand-lizard-run": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 11,
+   "materials": 4,
+   "size": [
+    0.06,
+    0.02,
+    0.18
+   ],
+   "triangles": 23408
+  }
+ },
+ "animals/sand-lizard-stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 11,
+   "materials": 4,
+   "size": [
+    0.06,
+    0.02,
+    0.18
+   ],
+   "triangles": 23408
+  }
+ },
+ "animals/slow-worm-crawl": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.04,
+    0.01,
+    0.3
+   ],
+   "triangles": 12920
+  }
+ },
+ "animals/squirrel-run": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 9,
+   "size": [
+    0.13,
+    0.14,
+    0.37
+   ],
+   "triangles": 37592
+  }
+ },
+ "animals/squirrel-sit": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 9,
+   "size": [
+    0.13,
+    0.21,
+    0.23
+   ],
+   "triangles": 37592
+  }
+ },
+ "animals/squirrel-stand": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 20,
+   "materials": 9,
+   "size": [
+    0.13,
+    0.19,
+    0.32
+   ],
+   "triangles": 37592
+  }
+ },
+ "animals/tree-frog-fly": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.03,
+    0.05,
+    0.09
+   ],
+   "triangles": 25840
+  }
+ },
+ "animals/tree-frog-sit": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.05,
+    0.02,
+    0.04
+   ],
+   "triangles": 25840
+  }
+ },
  "building/board-larch": {
   "counts": {},
   "fingerprint": {

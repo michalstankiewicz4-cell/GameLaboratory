@@ -1,4 +1,4 @@
-/* LifeKit — chód małego gryzonia (js/models/life/move/rodent.js). Opis i źródła: docs/labs/hamster.md → „Chód”.
+/* LifeKit — chód małego gryzonia (js/models/life/move/rodent.js). Opis i źródła: docs/labs/rodents/hamster.md → „Chód”.
 
    quad.js jest dla dużych zwierząt (krok ≥ 0,35 s, śródstopie uniesione); mały gryzoń robi 3–8 kroków na sekundę na
    ugiętych nogach i stawia całą stopę. Tu z prędkości wynika wszystko: długość kroku i czas wymachu z pomiarów myszy

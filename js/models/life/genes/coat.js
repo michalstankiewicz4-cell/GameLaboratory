@@ -6,7 +6,7 @@
 import { THREE } from '../../../core/three-global.js';
 import { HerpKit } from '../herpkit.js';
 import { donor, S_TAIL } from './donors.js';
-import { REST } from '../../../behaviors/life/chameleon-skin.js';
+import { REST } from '../../../behaviors/land/life/chameleon-skin.js';
 
 const TAU = Math.PI * 2, SIZE = { mammal: [768, 192], bird: [512, 96], herp: [1024, 256] }, half = () => 0.5;
 const enc = (v) => { v = Math.max(0, Math.min(1, v)); return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }, dec = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });

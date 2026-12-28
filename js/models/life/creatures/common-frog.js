@@ -1,5 +1,5 @@
 /* LifeKit — żaba trawna (Rana temporaria), dorosła: dane gatunku dla HerpKit (js/models/life/herpkit.js).
-   Właściciel, 2026-12-22: „jaszczurki x2 i żaba x2”. Liczby, źródła i założenia: docs/labs/common-frog.md. Długości w metrach. */
+   Właściciel, 2026-12-22: „jaszczurki x2 i żaba x2”. Liczby, źródła i założenia: docs/labs/frogs/common-frog.md. Długości w metrach. */
 import { HerpKit } from '../herpkit.js';
 
 export const COMMON_FROG = {
@@ -13,7 +13,7 @@ export const COMMON_FROG = {
     foot: { r: 0.0011, arch: 0.04, web: 0.72, toes: [[-0.62, 0.01100], [-0.32, 0.01650], [-0.05, 0.02250], [0.16, 0.02900], [0.45, 0.02150]] } },
   eye: { at: [0.0096, 0.0300, 0.0238], r: 0.0040, iris: "#8a5a1c", metal: 0.15, slit: 0.72, up: 0.25, fwd: 0.40, open: 0.9 }, throat: { at: [0.0150, 0.0230], len: 0.012 },
   skin: { type: "smooth", around: 60, rough: 0.42, coat: 0.5, env: 0.5, coatRough: 0.18, bump: 0.00005, vary: 0.05, groove: 0.0, extraRelief: true },
-  glsl: `float foldAt(vec3 p, vec3 n) { float want = mix(0.0098, 0.0072, smoothstep(0.012, -0.022, p.z)), d = abs(abs(p.x) - want); return (1.0 - smoothstep(0.0006, 0.0013, d)) * smoothstep(0.35, 0.6, n.y) * smoothstep(-0.024, -0.016, p.z) * (1.0 - smoothstep(0.012, 0.016, p.z)); }
+  glsl: `float foldAt(vec3 p, vec3 n) { float want = mix(0.0098, 0.0072, (1.0 - smoothstep(-0.022, 0.012, p.z))), d = abs(abs(p.x) - want); return (1.0 - smoothstep(0.0006, 0.0013, d)) * smoothstep(0.35, 0.6, n.y) * smoothstep(-0.024, -0.016, p.z) * (1.0 - smoothstep(0.012, 0.016, p.z)); }
   float extraRelief(vec3 p0, vec3 n, float part) { return part < 0.5 ? foldAt(p0 * uScale, n) * 0.0006 : 0.0; }
   vec3 pattern(vec3 p0, vec3 n, float part, vec4 id) { vec3 p = p0 * uScale; float up = n.y, x = abs(p.x);
     float big = ns(p * 170.0 + uSeed), fine = ns(p * 900.0 + 9.0); vec3 base = mix(vec3(0.185, 0.100, 0.032), vec3(0.290, 0.175, 0.060), fine), dark = vec3(0.045, 0.028, 0.015), belly = vec3(0.56, 0.52, 0.36), c = base;
@@ -22,9 +22,9 @@ export const COMMON_FROG = {
       float fold = foldAt(p, n); c = mix(c, vec3(0.42, 0.30, 0.13), fold * 0.75);                               // jaśniejsze fałdy grzbietowo-boczne
       float m = smoothstep(0.0145, 0.0165, p.z) * (1.0 - smoothstep(0.0285, 0.0300, p.z)) * (1.0 - smoothstep(0.0030, 0.0042, abs(p.y - (0.0245 + (p.z - 0.022) * 0.10)))) * step(0.010, x); c = mix(c, dark, m * 0.92);   // ciemna plama skroniowa za okiem
       float drum = length(vec2(p.z - 0.0172, p.y - 0.0243)); c = mix(c, vec3(0.16, 0.10, 0.05), (1.0 - smoothstep(0.0018, 0.0023, drum)) * step(0.012, x));
-      c = mix(c, belly * (0.85 + 0.3 * fine), smoothstep(-0.22, -0.50, up)); c = mix(c, vec3(0.30, 0.22, 0.13), smoothstep(-0.22, -0.5, up) * smoothstep(0.60, 0.75, ns(p * 260.0)) * 0.6);
+      c = mix(c, belly * (0.85 + 0.3 * fine), (1.0 - smoothstep(-0.50, -0.22, up))); c = mix(c, vec3(0.30, 0.22, 0.13), (1.0 - smoothstep(-0.5, -0.22, up)) * smoothstep(0.60, 0.75, ns(p * 260.0)) * 0.6);
       c = mix(c, dark, (1.0 - smoothstep(0.00015, 0.00045, abs(p.y - (0.0180 + 0.16 * max(0.0, 0.036 - p.z) * 0.2)))) * smoothstep(0.017, 0.020, p.z) * 0.75);
-    } else { float l = p0.x * uScale; float bars = smoothstep(0.35, 0.62, sin(abs(l) * (part > 1.5 ? 560.0 : 760.0) + 1.6 * big)); c = mix(c, dark, bars * smoothstep(-0.2, 0.2, up) * 0.75); c = mix(c, belly * 0.9, smoothstep(-0.25, -0.6, up)); if (part > 2.5) c = vec3(0.27, 0.19, 0.10); }
+    } else { float l = p0.x * uScale; float bars = smoothstep(0.35, 0.62, sin(abs(l) * (part > 1.5 ? 560.0 : 760.0) + 1.6 * big)); c = mix(c, dark, bars * smoothstep(-0.2, 0.2, up) * 0.75); c = mix(c, belly * 0.9, (1.0 - smoothstep(-0.6, -0.25, up))); if (part > 2.5) c = vec3(0.27, 0.19, 0.10); }
     return c; }`,
   pose: { mode: "hop", sit: 0.36, low: 0.0085, angle: 0.73, push: 0.075, rest: 0.9, landT: 0.16, jump: 0.45, tuck: 0.02, reachF: 0.01, bounce: 0.003, breath: 60, throatAmp: 0.0022, throatHz: 2.2, eyeYaw: 0.10, eyePitch: 0.08 },
 };

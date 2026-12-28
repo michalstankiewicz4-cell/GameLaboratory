@@ -1,5 +1,5 @@
 /* LifeKit — wiewiórka pospolita (Sciurus vulgaris), dorosła: dane gatunku dla MammalKit (js/models/life/mammalkit.js).
-   Właściciel, 2026-12-22: „jakiś gryzoń proszę jeszcze”. Liczby, źródła i założenia: docs/labs/squirrel.md. W metrach. */
+   Właściciel, 2026-12-22: „jakiś gryzoń proszę jeszcze”. Liczby, źródła i założenia: docs/labs/rodents/squirrel.md. W metrach. */
 import { THREE } from '../../../core/three-global.js';
 import { MammalKit } from '../mammalkit.js';
 const hex = (h) => new THREE.Color(h), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

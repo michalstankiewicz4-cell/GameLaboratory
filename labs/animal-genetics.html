@@ -4,12 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title data-en="Animal genetics — animals from one DNA in 3D | Tornado.io">Genetyka zwierząt — zwierzęta z jednego DNA w 3D | Tornado.io</title>
-<meta name="description" content="Tornado.io: zwierzę złożone z dziewięciu genów dziesięciu gatunków — chomika, wiewiórki, gołębia, kury, kaczki, zwinki, padalca, dwóch żab i kameleona. Pokrój, nogi, skrzydła, głowa, ogon, pokrycie, barwy i chód; postawa wynika ze środka masy.">
+<title data-en="Animal genetics — animals from one DNA in 3D | GameLaboratory">Genetyka zwierząt — zwierzęta z jednego DNA w 3D | GameLaboratory</title>
+<meta name="description" content="GameLaboratory: zwierzę złożone z dziewięciu genów dziesięciu gatunków — chomika, wiewiórki, gołębia, kury, kaczki, zwinki, padalca, dwóch żab i kameleona; pokrój, nogi, skrzydła, głowa, ogon, pokrycie, barwy i chód, a postawa wynika ze środka masy.">
+<link rel="canonical" href="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/animal-genetics.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Animal genetics — animals from one DNA in 3D">
+<meta property="og:description" content="One DNA for ten animals: body plan, limbs or wings, head, tail, covering, colours and gait, each gene whole from one species; posture follows from the legs and the centre of mass.">
+<meta property="og:url" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/labs/animal-genetics.html">
+<meta property="og:image" content="https://michalstankiewicz4-cell.github.io/GameLaboratory/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../assets/favicon-32.png">
 <link rel="stylesheet" href="../ui/style/sea.css">
 <link rel="stylesheet" href="../ui/ui.css">
-<link rel="stylesheet" href="../ui/pages/animal.css">
+<link rel="stylesheet" href="../ui/pages/animals.css">
 <link rel="stylesheet" href="../ui/pages/animal-genetics.css">
 </head>
 <!-- Laboratorium genetyczne zwierząt (js/labs/animal-genetics/animal-genetics.js): DNA js/models/life/genes/dna.js, zestaw js/models/life/genekit.js. -->
@@ -22,8 +29,8 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
-  <div class="seg" id="acts"><button type="button" data-a="auto" title="Zwierzę samo wybiera, co robi: zachowania, na które pozwala jego ciało, chodzenie, a ze skrzydłami także lot" data-title-en="The animal chooses for itself: behaviours its body allows, walking and, with wings, flying" data-en="On its own">Samo</button><button type="button" data-a="stand" data-en="Stands">Stoi</button><button type="button" data-a="go" data-en="Moves">Idzie</button><button type="button" data-a="fly" data-en="Flies">Leci</button></div>
-  <label class="spd"><span data-en="Speed">Prędkość</span> <input type="range" id="speed" min="0" max="1" step="0.01"> <output id="speedOut"></output></label>
+  <div class="seg" id="acts"></div>
+  <label class="spd"><span id="speedName"></span> <input type="range" id="speed" min="0" max="1" step="0.01"> <output id="speedOut"></output></label>
   <div class="seg" id="camSeg"><button type="button" data-c="persp" title="Kamera z perspektywą, idzie i skręca ze zwierzęciem" data-title-en="Perspective camera, follows and turns with the animal" data-en="Normal">Normalna</button><button type="button" data-c="iso" title="Rzut izometryczny: bez perspektywy, stały kąt" data-title-en="Isometric projection: no perspective, a fixed angle" data-en="Iso">Izo</button></div>
   <button type="button" id="bones" title="Kreski kości i kropki stawów na wierzchu pokrycia" data-title-en="Bone lines and joint dots drawn over the covering" data-en="Skeleton">Szkielet</button>
   <button type="button" id="fit" title="Kamera na całe zwierzę" data-title-en="Camera on the whole animal" data-en="Whole view">Całe zwierzę</button>
@@ -31,8 +38,8 @@
   <span class="dimtxt" id="status"></span>
 </div>
 <aside class="panel" data-std="info">
-  <h2 class="stdName" data-en="Animals from one DNA">Zwierzęta z jednego DNA</h2>
-  <p class="stdText" data-en="Ten species share nine genes, and every gene comes whole from one of them — nothing in between and nothing invented. The posture is not chosen: it follows from the leg lengths and, on two legs, from the centre of mass. The gait is recalculated for the new legs.">Dziesięć gatunków ma tu wspólne dziewięć genów, a każdy gen pochodzi w całości od jednego z nich — nic pośredniego i nic wymyślonego. Postawy się nie wybiera: wynika z długości nóg, a u dwunożnych ze środka masy. Chód jest przeliczany na nowe nogi.</p>
+  <h2 class="stdName" id="aniName"></h2>
+  <p class="stdText" id="aniText"></p>
   <div id="aniInfo"></div>
 </aside>
 <aside class="panel" data-window="genes" data-title="Genes" data-title-pl="Geny" data-side="left">
@@ -56,7 +63,7 @@
 <div class="foot">
   <span id="fps"></span>
   <span class="sp"></span>
-  <span>Tornado.io</span>
+  <span>GameLaboratory</span>
 </div>
 <script src="../ui/shell/perf.js"></script>
 <script src="../ui/shell/labwin.js"></script>

@@ -107,7 +107,7 @@ tylko plan, którego film używa.
   i na fotel przenosi go cięcie (zmianę dać na początek ujęcia — inaczej lekarz filmu ostrzega). `looks` (`{ at, who, look }`) —
   spojrzenie poza kwestią; do `look` doszły `pigeon` i `sheet`.
 - **Gołąb** (`pigeon`: `{ at, do, to, coo }`): `do` — `stand`, `peck`, `walk` (po stole), `fly`, `gone`; `to` — `table`, `tableLeft`, `tableRight`,
-  `screen`, `chair`, `head`, `shoulder`, `away`; `coo` — grucha. Model i źródła: `docs/models/pigeon.md`. Ruch ptaka liczy się raz,
+  `screen`, `chair`, `head`, `shoulder`, `away`; `coo` — grucha. Model i źródła: `docs/labs/birds/pigeon.md`. Ruch ptaka liczy się raz,
   w stałym kroku, i jest zapamiętany, więc każda chwila filmu daje zawsze ten sam obraz.
 - **Kartka z rysunkiem Michała** (`sheet: false` — bez niej) leży na stole; gest `show` bierze ją do ręki. Portret jest wymyślony.
 - **Światło i obraz**: mosiądz i ekran odbijają studio (mapa otoczenia liczona raz ze środka studia), reflektory zostawiają smugi

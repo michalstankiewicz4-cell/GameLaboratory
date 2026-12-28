@@ -63,7 +63,29 @@
     "ui/pages/building.css": "ui/pages/building-materials.css",
     "docs/labs/building.md": "docs/labs/building-materials.md",
     "tools/doctor/common.js": "tools/doctor/sources/common.js",
-    "js/render/launch/earth-sky.js": "js/envs/space/earth/earth-sky.js"
+    "js/render/launch/earth-sky.js": "js/envs/space/earth/earth-sky.js",
+    "js/labs/shared/bird-lab.js": "js/labs/birds/bird.js",
+    "js/labs/chameleon/surroundings.js": "js/labs/reptiles/surroundings.js",
+    "ui/pages/animal.css": "ui/pages/animals.css",
+    "js/labs/pigeon/pigeon.js": "js/labs/birds/pigeon.js",
+    "docs/labs/pigeon.md": "docs/labs/birds/pigeon.md",
+    "js/labs/hen/hen.js": "js/labs/birds/hen.js",
+    "docs/labs/hen.md": "docs/labs/birds/hen.md",
+    "js/labs/mallard/mallard.js": "js/labs/birds/mallard.js",
+    "docs/labs/mallard.md": "docs/labs/birds/mallard.md",
+    "docs/labs/hamster.md": "docs/labs/rodents/hamster.md",
+    "js/labs/squirrel/squirrel.js": "js/labs/rodents/squirrel.js",
+    "docs/labs/squirrel.md": "docs/labs/rodents/squirrel.md",
+    "js/labs/sand-lizard/sand-lizard.js": "js/labs/reptiles/sand-lizard.js",
+    "docs/labs/sand-lizard.md": "docs/labs/reptiles/sand-lizard.md",
+    "js/labs/slow-worm/slow-worm.js": "js/labs/reptiles/slow-worm.js",
+    "docs/labs/slow-worm.md": "docs/labs/reptiles/slow-worm.md",
+    "js/labs/chameleon/chameleon.js": "js/labs/reptiles/chameleon.js",
+    "docs/labs/chameleon.md": "docs/labs/reptiles/chameleon.md",
+    "js/labs/common-frog/common-frog.js": "js/labs/frogs/common-frog.js",
+    "docs/labs/common-frog.md": "docs/labs/frogs/common-frog.md",
+    "js/labs/tree-frog/tree-frog.js": "js/labs/frogs/tree-frog.js",
+    "docs/labs/tree-frog.md": "docs/labs/frogs/tree-frog.md"
   },
   "adapted": {
     "js/core/stage.js": "js/labs/shared/lab-stage.js",
@@ -104,13 +126,49 @@
     "js/globe/drawer.js": "js/start/drawer.js",
     "js/globe/ui-view.js": "js/start/tiles.js",
     "docs/globe.md": "docs/guides/start-page.md",
-    "js/behaviors/launch/earth.js": "js/envs/space/earth/site.js"
+    "js/behaviors/launch/earth.js": "js/envs/space/earth/site.js",
+    "labs/pigeon.html": "labs/birds.html",
+    "labs/hen.html": "labs/birds.html",
+    "labs/mallard.html": "labs/birds.html",
+    "labs/hamster.html": "labs/rodents.html",
+    "labs/squirrel.html": "labs/rodents.html",
+    "labs/sand-lizard.html": "labs/reptiles.html",
+    "labs/slow-worm.html": "labs/reptiles.html",
+    "labs/chameleon.html": "labs/reptiles.html",
+    "labs/common-frog.html": "labs/frogs.html",
+    "labs/tree-frog.html": "labs/frogs.html",
+    "ui/pages/hamster.css": "ui/pages/animals.css",
+    "js/labs/hamster/hamster.js": "js/labs/rodents/hamster.js"
   },
   "bases": {
+    "docs/labs/animal-genetics.md": {
+      "from": "docs/labs/animal-genetics.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "docs/labs/biology.md": {
       "from": "docs/labs/biology.md",
       "repo": "poligon",
       "commit": "6f82917",
+      "how": "kopia"
+    },
+    "docs/labs/birds/hen.md": {
+      "from": "docs/labs/hen.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/birds/mallard.md": {
+      "from": "docs/labs/mallard.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/birds/pigeon.md": {
+      "from": "docs/labs/pigeon.md",
+      "repo": "poligon",
+      "commit": "9857342",
       "how": "kopia"
     },
     "docs/labs/building-materials.md": {
@@ -149,6 +207,18 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "docs/labs/frogs/common-frog.md": {
+      "from": "docs/labs/common-frog.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/frogs/tree-frog.md": {
+      "from": "docs/labs/tree-frog.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "docs/labs/genetics.md": {
       "from": "docs/labs/genetics.md",
       "repo": "poligon",
@@ -171,6 +241,36 @@
       "from": "docs/labs/rocks.md",
       "repo": "poligon",
       "commit": "45180e0",
+      "how": "kopia"
+    },
+    "docs/labs/reptiles/chameleon.md": {
+      "from": "docs/labs/chameleon.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/reptiles/sand-lizard.md": {
+      "from": "docs/labs/sand-lizard.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/reptiles/slow-worm.md": {
+      "from": "docs/labs/slow-worm.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/rodents/hamster.md": {
+      "from": "docs/labs/hamster.md",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "docs/labs/rodents/squirrel.md": {
+      "from": "docs/labs/squirrel.md",
+      "repo": "poligon",
+      "commit": "9857342",
       "how": "kopia"
     },
     "docs/labs/sound-speech.md": {
@@ -503,23 +603,35 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "js/labs/birds/bird.js": {
+      "from": "js/labs/shared/bird-lab.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/birds/hen.js": {
+      "from": "js/labs/hen/hen.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/birds/mallard.js": {
+      "from": "js/labs/mallard/mallard.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/birds/pigeon.js": {
+      "from": "js/labs/pigeon/pigeon.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/labs/building-materials/building-materials.js": {
       "from": "js/labs/building/building.js",
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
-    },
-    "js/labs/chameleon/chameleon.js": {
-      "from": "js/labs/chameleon/chameleon.js",
-      "repo": "poligon",
-      "commit": "9857342",
-      "how": "kopia"
-    },
-    "js/labs/chameleon/surroundings.js": {
-      "from": "js/labs/chameleon/surroundings.js",
-      "repo": "poligon",
-      "commit": "9857342",
-      "how": "kopia"
     },
     "js/labs/chem-models/catalog.js": {
       "from": "js/labs/chem-models/catalog.js",
@@ -563,12 +675,6 @@
       "commit": "de17473",
       "how": "domyślna"
     },
-    "js/labs/common-frog/common-frog.js": {
-      "from": "js/labs/common-frog/common-frog.js",
-      "repo": "poligon",
-      "commit": "9857342",
-      "how": "kopia"
-    },
     "js/labs/film-camera/cast.js": {
       "from": "js/labs/film-camera/cast.js",
       "repo": "poligon",
@@ -605,14 +711,14 @@
       "commit": "6f82917",
       "how": "kopia"
     },
-    "js/labs/hamster/hamster.js": {
-      "from": "js/labs/hamster/hamster.js",
+    "js/labs/frogs/common-frog.js": {
+      "from": "js/labs/common-frog/common-frog.js",
       "repo": "poligon",
       "commit": "9857342",
       "how": "kopia"
     },
-    "js/labs/hen/hen.js": {
-      "from": "js/labs/hen/hen.js",
+    "js/labs/frogs/tree-frog.js": {
+      "from": "js/labs/tree-frog/tree-frog.js",
       "repo": "poligon",
       "commit": "9857342",
       "how": "kopia"
@@ -622,12 +728,6 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
-    },
-    "js/labs/mallard/mallard.js": {
-      "from": "js/labs/mallard/mallard.js",
-      "repo": "poligon",
-      "commit": "9857342",
-      "how": "kopia"
     },
     "js/labs/mechanics/automation.js": {
       "from": "js/labs/mechanics/automation.js",
@@ -767,26 +867,44 @@
       "commit": "45180e0",
       "how": "kopia"
     },
-    "js/labs/pigeon/pigeon.js": {
-      "from": "js/labs/pigeon/pigeon.js",
+    "js/labs/reptiles/chameleon.js": {
+      "from": "js/labs/chameleon/chameleon.js",
       "repo": "poligon",
       "commit": "9857342",
       "how": "kopia"
     },
-    "js/labs/sand-lizard/sand-lizard.js": {
+    "js/labs/reptiles/sand-lizard.js": {
       "from": "js/labs/sand-lizard/sand-lizard.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/reptiles/slow-worm.js": {
+      "from": "js/labs/slow-worm/slow-worm.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/reptiles/surroundings.js": {
+      "from": "js/labs/chameleon/surroundings.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/rodents/hamster.js": {
+      "from": "js/labs/hamster/hamster.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/rodents/squirrel.js": {
+      "from": "js/labs/squirrel/squirrel.js",
       "repo": "poligon",
       "commit": "9857342",
       "how": "kopia"
     },
     "js/labs/shared/animal-lab.js": {
       "from": "js/labs/shared/animal-lab.js",
-      "repo": "poligon",
-      "commit": "9857342",
-      "how": "kopia"
-    },
-    "js/labs/shared/bird-lab.js": {
-      "from": "js/labs/shared/bird-lab.js",
       "repo": "poligon",
       "commit": "9857342",
       "how": "kopia"
@@ -809,22 +927,10 @@
       "commit": "b2ff721",
       "how": "wspólna"
     },
-    "js/labs/slow-worm/slow-worm.js": {
-      "from": "js/labs/slow-worm/slow-worm.js",
-      "repo": "poligon",
-      "commit": "9857342",
-      "how": "kopia"
-    },
     "js/labs/sound-speech/speechkit.js": {
       "from": "js/labs/speech/speech.js",
       "repo": "poligon",
       "commit": "6f82917",
-      "how": "kopia"
-    },
-    "js/labs/squirrel/squirrel.js": {
-      "from": "js/labs/squirrel/squirrel.js",
-      "repo": "poligon",
-      "commit": "9857342",
       "how": "kopia"
     },
     "js/labs/streets/streets.js": {
@@ -832,12 +938,6 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
-    },
-    "js/labs/tree-frog/tree-frog.js": {
-      "from": "js/labs/tree-frog/tree-frog.js",
-      "repo": "poligon",
-      "commit": "9857342",
-      "how": "kopia"
     },
     "js/models/atoms/elements-chem.js": {
       "from": "js/models/atoms/elements-chem.js",
@@ -1631,6 +1731,12 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "labs/birds.html": {
+      "from": "labs/pigeon.html",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "labs/building-materials.html": {
       "from": "labs/building.html",
       "repo": "poligon",
@@ -1673,6 +1779,12 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "labs/frogs.html": {
+      "from": "labs/common-frog.html",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "labs/genetics.html": {
       "from": "labs/genetics.html",
       "repo": "poligon",
@@ -1695,6 +1807,18 @@
       "from": "labs/rocks.html",
       "repo": "poligon",
       "commit": "45180e0",
+      "how": "kopia"
+    },
+    "labs/reptiles.html": {
+      "from": "labs/sand-lizard.html",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "labs/rodents.html": {
+      "from": "labs/hamster.html",
+      "repo": "poligon",
+      "commit": "9857342",
       "how": "kopia"
     },
     "labs/sound-speech.html": {
@@ -1763,7 +1887,7 @@
       "commit": "9857342",
       "how": "kopia"
     },
-    "ui/pages/animal.css": {
+    "ui/pages/animals.css": {
       "from": "ui/pages/animal.css",
       "repo": "poligon",
       "commit": "9857342",

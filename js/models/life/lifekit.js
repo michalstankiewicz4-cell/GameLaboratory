@@ -497,7 +497,11 @@ function build(id, params, opts) {
   };
   c.dispose = () => {
     const bones = new Set();
-    c.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isSkinnedMesh && o.skeleton) bones.add(o.skeleton); });
+    c.group.traverse((o) => {
+      if (o.geometry) o.geometry.dispose(); if (o.isSkinnedMesh && o.skeleton) bones.add(o.skeleton);
+      if (o.isInstancedMesh) o.dispose();   // the instance matrices and colours (feathers) are freed with the mesh, not the geometry
+      for (const k of ['customDepthMaterial', 'customDistanceMaterial']) if (o[k]) o[k].dispose();   // the fur's own shadow material
+    });
     bones.forEach((s) => s.dispose());   // the bone texture lives on the skeleton, not on the geometry
     if (c.mats) c.mats.dispose();
     if (c.group.parent) c.group.parent.remove(c.group);

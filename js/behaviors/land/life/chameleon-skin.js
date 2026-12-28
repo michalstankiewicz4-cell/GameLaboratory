@@ -1,5 +1,5 @@
-/* Skóra kameleona — barwa z budowy skóry i dopasowanie do otoczenia (js/behaviors/life/chameleon-skin.js; bez Three.js).
-   Opis, źródła i założenia: docs/labs/chameleon.md.
+/* Skóra kameleona — barwa z budowy skóry i dopasowanie do otoczenia (js/behaviors/land/life/chameleon-skin.js; bez Three.js).
+   Opis, źródła i założenia: docs/labs/reptiles/chameleon.md.
 
    Warstwy od góry: żółty (i w prążkach czerwony) barwnik → komórki z siecią nanokryształów guaniny → melanina.
    - Kryształy: odstęp a (1 = spoczynek, 1,3 = najbardziej rozsunięte) przesuwa odbijaną długość fali: λ = 500 nm · a.
