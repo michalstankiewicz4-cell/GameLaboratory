@@ -46,8 +46,9 @@ if (START) document.documentElement.lang = LANG;
 const PL = LANG === "pl";
 // after a language is chosen: the page again, without ?lang= — reloaded when the address stays the same (an address
 // with only a #section differs in nothing else, and going to it would only scroll, not load the page in the new language)
-function reloadLang() {
-  const u = new URL(location.href); u.searchParams.delete("lang");
+// (keep: the choice could not be stored — it goes in the address instead)
+function reloadLang(keep = null) {
+  const u = new URL(location.href); if (keep) u.searchParams.set("lang", keep); else u.searchParams.delete("lang");
   if (u.href === location.href) location.reload(); else location.href = u.href;
 }
 const t = (en, pl) => (PL ? pl : en);   // the bar's own words
@@ -58,7 +59,9 @@ const t = (en, pl) => (PL ? pl : en);   // the bar's own words
 // own colours (a canvas) listens to the "gamelab-theme" event on window (detail: "day" | "night").
 const THEME_KEY = "gamelab.theme";
 let themeBtn = null;   // the sun / moon on the bar (below)
-const themeChoice = () => { try { const v = localStorage.getItem(THEME_KEY); return v === "day" || v === "night" ? v : "auto"; } catch (e) { return "auto"; } };
+const storedTheme = () => { try { const v = localStorage.getItem(THEME_KEY); return v === "day" || v === "night" ? v : "auto"; } catch (e) { return "auto"; } };
+let themeSel = storedTheme();   // the choice on this page; the storage keeps it for the next one (when it can)
+const themeChoice = () => themeSel;
 const sysLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
 const themeNow = () => { const c = themeChoice(); return c !== "auto" ? c : sysLight && sysLight.matches ? "day" : "night"; };
 function applyTheme() {
@@ -67,12 +70,13 @@ function applyTheme() {
   window.dispatchEvent(new CustomEvent("gamelab-theme", { detail: th }));
 }
 function setTheme(v) {
+  themeSel = v === "day" || v === "night" ? v : "auto";
   try { if (v === "auto") localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch (e) { /* storage blocked: this page only */ }
   applyTheme(); if (themeBtn) themeIcon();
 }
 applyTheme();
 if (sysLight && sysLight.addEventListener) sysLight.addEventListener("change", () => { if (themeChoice() === "auto") { applyTheme(); if (themeBtn) themeIcon(); } });
-window.addEventListener("storage", (e) => { if (e.key === THEME_KEY) { applyTheme(); if (themeBtn) themeIcon(); } });   // another tab chose
+window.addEventListener("storage", (e) => { if (e.key === THEME_KEY || e.key === null) { themeSel = storedTheme(); applyTheme(); if (themeBtn) themeIcon(); } });   // another tab chose
 // the side panels' widths, early: the scene keeps room for the panels from the first frame (ui/shell/windows.css, before
 // ui/shell/windows.js runs at the end of the page) — the same widths windows.js keeps (gamelab.dockw; 240 px … 45 %)
 try {
@@ -424,8 +428,8 @@ themeIcon();
     t("Language: ", "Język: ") + LNAME[choice] + t(" — click: ", " — kliknij: ") + LNAME[next]);
   lang.append(el("span", "lmLangCode", choice === "auto" ? "AUTO" : choice.toUpperCase()));
   lang.addEventListener("click", () => {
-    try { if (next === "auto") localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, next); } catch (e) { /* storage blocked */ }
-    reloadLang();
+    let kept = true; try { if (next === "auto") localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, next); } catch (e) { kept = false; /* storage blocked */ }
+    reloadLang(kept || next === "auto" ? null : next);
   });
   const help = bar.querySelector('.lmTop[data-menu="help"]');   // the Help menu: its button becomes the icon, it opens the same menu
   iconBtn(help.querySelector("button"), ICO("M9 16.2A7.2 7.2 0 1 0 9 1.8a7.2 7.2 0 0 0 0 14.4ZM6.9 6.9a2.2 2.2 0 1 1 3 2c-.6.3-.9.8-.9 1.4v.4M9 13v.1"), t("Help", "Pomoc"));

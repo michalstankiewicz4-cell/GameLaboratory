@@ -73,6 +73,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   const seenKeys = new Map();   // strona → klucze, które zapisała w czystym przebiegu
   const seenValues = new Map(); // strona → { klucz: wartość } z czystego przebiegu (dla 'mutate')
   const cleanOk = new Set();    // strony, które w czystym przebiegu wstały w limicie
+  const cleanGood = new Set();  // z nich te bez żadnego błędu — tylko przy nich zawieszenie można przypisać popsutemu zapisowi
   async function one(job) {
     const browser = await launch();
     try { await check(job, browser); } finally { await closeNow(browser); }
@@ -130,7 +131,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout: limit }).catch(() => { status = 'load-timeout'; });
       // popsuty zapis, czysty przebieg wstał: dogrywka (drugi limit) — strona, która jednak wstaje, jest tylko wolna
       // (ciężkie laboratorium na wolnej maszynie; 2026-12-20 biologia: lokalnie 21 s z zapisem i bez), nie zawieszona
-      if (status === 'load-timeout' && job.mode !== 'clean' && cleanOk.has(job.url)) {
+      if (status === 'load-timeout' && job.mode !== 'clean' && cleanGood.has(job.url)) {
         const late = await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout: limit }).then(() => true, () => false);
         if (late) { status = 'ok'; got.push({ rule: 'browser/slow', level: 'warning', page: job.url, mode: job.mode, msg: `with broken saved data the loading card went away only after ${((Date.now() - t0) / 1000).toFixed(0)} s (limit ${limit / 1000} s) — a slow start, not a hang` }); }
       }
@@ -140,10 +141,10 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
         seenKeys.set(job.url, Object.keys(saved)); seenValues.set(job.url, saved);
       }
     } catch (e) { status = 'goto-failed'; add('browser/goto-failed', e.message.split('\n')[0]); }
-    if (job.mode === 'clean' && status === 'ok') cleanOk.add(job.url);
+    if (job.mode === 'clean' && status === 'ok') { cleanOk.add(job.url); if (!got.length) cleanGood.add(job.url); }
     // popsuty zapis, a czysty przebieg wstał: strona zawieszona (pętla bez końca) albo przerwana przez zły zapis
-    if (status === 'load-timeout' && job.mode !== 'clean' && cleanOk.has(job.url)) got.push({ rule: 'browser/hang', level: 'error', page: job.url, mode: job.mode, msg: `with broken saved data the loading card did not go away in ${2 * limit / 1000} s (it does with clean storage)` });
-    else if (status === 'load-timeout') got.push({ rule: 'browser/load-timeout', level: 'incomplete', page: job.url, mode: job.mode, msg: `the loading card did not go away in ${limit / 1000} s` });
+    if (status === 'load-timeout' && job.mode !== 'clean' && cleanGood.has(job.url)) got.push({ rule: 'browser/hang', level: 'error', page: job.url, mode: job.mode, msg: `with broken saved data the loading card did not go away in ${2 * limit / 1000} s (it does with clean storage)` });
+    else if (status === 'load-timeout') got.push({ rule: 'browser/load-timeout', level: 'incomplete', page: job.url, mode: job.mode, msg: `the loading card did not go away in ${limit / 1000} s${job.mode !== 'clean' && cleanOk.has(job.url) ? ' (the clean start had errors of its own, so the saved data is not to blame for sure)' : ''}` });
     if (status === 'goto-failed') got[got.length - 1].level = 'incomplete';
     runs.push({ page: job.url, mode: job.mode, status, ms: Date.now() - t0, keys: keys.length, errors: got.length });
     findings.push(...got);

@@ -28,7 +28,7 @@ function mount(perf) {
   const mh = el("h3", "stdModelHd", t("Model", "Model")); mh.hidden = g2.hidden = true;   // shown once the lab reports its model
   perf.append(el("h3", null, t("Rendering", "Renderowanie")), g1, graph, legend, mh, g2);
   if (own.childNodes.length) perf.append(own);
-  cells = Object.assign(c1, c2); cells.modelGrid = g2; cells.modelHd = mh;
+  cells = Object.assign(c1, c2); cells.modelGrid = g2; cells.modelHd = mh; cells.std = [...g2.childNodes]; cells.own = false;   // the standard rows, back after a lab's own (modelRows)
 }
 function drawGraph() {
   const w = graph.width, h = graph.height;
@@ -65,6 +65,7 @@ window.LabPerf = {
   model(group, buildMs) {
     if (!cells || !group) return;
     cells.modelHd.hidden = cells.modelGrid.hidden = false;
+    if (cells.own) { cells.modelGrid.replaceChildren(...cells.std); cells.own = false; }
     let tris = 0, verts = 0, meshes = 0; const mats = new Set(), tex = new Set();
     group.traverse((o) => {
       if (!o.isMesh && !o.isPoints && !o.isLine) return;
@@ -79,6 +80,7 @@ window.LabPerf = {
   modelRows(rows) {
     if (!cells) return;
     cells.modelHd.hidden = cells.modelGrid.hidden = false;
+    cells.own = true;
     cells.modelGrid.replaceChildren(...rows.flatMap(([k, v]) => [el("span", null, k), el("b", null, String(v))]));
   },
 };

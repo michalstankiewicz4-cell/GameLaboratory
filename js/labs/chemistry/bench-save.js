@@ -27,7 +27,7 @@ export function createBenchSave(C) {
   function snapshot() {
     const G = glassOf(), ix = (v) => G.indexOf(v);
     return {
-      v: G.map((v) => ({ gid: v.gid, pos: v.pos.toArray().map((x) => +x.toFixed(4)), onBurner: v.onBurner, T: +v.mix.T.toFixed(2), zones: v.mix.zones.map((z) => ({ V: z.V, n: z.n, s: z.s, sed: z.sed })), total: v.mix.total, orgs: v.mix.orgs.map((b) => ({ V: b.V, n: b.n })), cover: !!v.cover, mgN0: v.mix.mgN0, foamV: v.foamV,
+      v: G.map((v) => ({ gid: v.gid, pos: (v.anim && v.anim.dest || v.pos).toArray().map((x) => +x.toFixed(4)), onBurner: v.onBurner, T: +v.mix.T.toFixed(2), zones: v.mix.zones.map((z) => ({ V: z.V, n: z.n, s: z.s, sed: z.sed })), total: v.mix.total, orgs: v.mix.orgs.map((b) => ({ V: b.V, n: b.n })), cover: !!v.cover, mgN0: v.mix.mgN0, foamV: v.foamV,
         stopper: v.stopper ? { kind: v.stopper.kind, to: v.stopper.to ? ix(byId(v.stopper.to)) : -1, n: v.stopper.nHead } : null, open: v.burette ? v.burette.open : 0, cake: v.cake || null, onV: v.onV ? ix(byId(v.onV)) : -1, cond: v.cond ? { mode: v.cond.mode, to: v.cond.to ? ix(byId(v.cond.to)) : -1, water: v.cond.water } : null, head: v.head || null,
         metals: v.metals.map((p) => ({ sym: p.sym, m: p.m, mi: p.mi, T: +p.T.toFixed(2), liq: p.liq, nuc: p.nuc, ox: p.ox, x: p.x, z: p.z, form: p.form, am: p.am, tree: p.tree, treeK: p.treeK, coat: p.coat, coatCol: p.coatCol })), ash: v.ash, hgVap: v.hgVap || 0 })),
       st: rigs.stands.map((st) => ({ pos: st.pos.toArray(), yaw: st.yaw, atts: st.atts.map((a) => ({ kind: a.kind, h: a.h, yaw: a.yaw, holds: a.holds ? ix(byId(a.holds)) : -1 })) })),

@@ -116,7 +116,7 @@ MODELS.push({ id: 'heat/stirrer', cat: 'heat', name: 'Mieszadło magnetyczne z g
 // destylacja i sączenie
 MODELS.push({ id: 'distill/condenser', cat: 'distill', name: 'Kolba okrągłodenna z chłodnicą Liebiga', nameEn: 'Round-bottom flask with a Liebig condenser',
   opts: [{ key: 'mode', name: 'Układ', nameEn: 'Set-up', type: 'select', def: 'distill', values: [['distill', 'destylacja', 'distillation'], ['reflux', 'pod chłodnicą zwrotną', 'reflux'], ['column', 'destylacja frakcyjna (kolumna Vigreux)', 'fractional distillation (Vigreux column)']] }, { key: 'water', name: 'Woda w płaszczu', nameEn: 'Water in the jacket', type: 'check', def: true }],
-  build(o) { const g = glassware('rbf250'), root = G(g.group); g.group.add(corkRing()); const c = buildDistill({ neck: new THREE.Vector3(0, g.rim.y, 0), dir: new THREE.Vector3(1, 0, 0), mode: o.mode, water: !!o.water }); root.add(c.group); return { root, data: glassData(g) }; } });
+  build(o) { const g = glassware('rbf250'), root = G(g.group); g.group.add(corkRing()); const c = buildDistill({ neck: new THREE.Vector3(0, g.rim.y, 0), dir: new THREE.Vector3(1, 0, 0), mode: o.mode, water: !!o.water }); root.add(c.group); return { root, dispose: c.dispose, data: glassData(g) }; } });
 MODELS.push({ id: 'distill/filter', cat: 'distill', name: 'Sączek z bibuły (składany)', nameEn: 'Folded filter paper', opts: [], build() { const f = filterPaper(0.0455, 0.0755); f.position.y = 0.08; return { root: G(f), data: [['Średnica', 'Diameter', '≈ 125 mm (rozłożony)']] }; } });
 // elektrochemia
 MODELS.push({ id: 'electro/electrode', cat: 'electro', name: 'Elektroda z zaciskiem', nameEn: 'Electrode with a clip',

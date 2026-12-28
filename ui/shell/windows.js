@@ -37,9 +37,11 @@
 "use strict";
 const MENU_H = 32, TOP = MENU_H + 52, KEY = "gamelab.windows:" + location.pathname.replace(/^.*\/(labs|tools)\//, "$1/");
 const lang = () => (window.LabMenu && window.LabMenu.LANG) || "en";
-const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };   // tylko obiekt (5, "tekst", true — od nowa)
+const isRec = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (!isRec(o)) return {}; for (const k in o) if (k !== "__v" && !isRec(o[k])) delete o[k]; return o; } catch (e) { return {}; } };   // tylko obiekt, a w nim tylko obiekty (5, "tekst", true — od nowa)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked: lasts this visit */ } };
 const state = load(), wins = [];
+const rec = (id) => (isRec(state[id]) ? state[id] : (state[id] = {}));   // a window's record: { open, x, y, folded, docked }
 // the switch Windows | Panels is gone (2026-11-30): windows it left floating go back into the panels once
 if (state.__v !== 2) { for (const k in state) if (state[k] && typeof state[k] === "object") delete state[k].docked; state.__v = 2; save(); }
 let zTop = 20;
@@ -68,7 +70,7 @@ function show(w, open) {
   if (open) reveal(w);
   if (narrow() && open) { drSel = w.id; drawerOpen(true); }
   if (open && !w.docked) { front(w); requestAnimationFrame(() => clamp(w)); }
-  (state[w.id] = state[w.id] || {}).open = open; save();
+  rec(w.id).open = open; save();
 }
 
 // icons before a window's title (owner, 2026-11-30): the standard windows have theirs; a lab's window may name one with
@@ -117,7 +119,7 @@ function make(body) {
     const up = () => {
       head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up);
       el.classList.remove("dragging"); clamp(w);
-      w.fresh = null; const b = el.getBoundingClientRect(); Object.assign(state[id] = state[id] || {}, { x: Math.round(b.left), y: Math.round(b.top) }); save();
+      w.fresh = null; const b = el.getBoundingClientRect(); Object.assign(rec(id), { x: Math.round(b.left), y: Math.round(b.top) }); save();
     };
     head.addEventListener("pointermove", move); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
     e.preventDefault();
@@ -140,7 +142,7 @@ function setFolded(w, on, quiet) {
   w.fold.textContent = on ? "▾" : "▴";
   w.fold.title = on ? (PL() ? "Rozwiń" : "Unfold") : (PL() ? "Zwiń" : "Fold");
   w.fold.setAttribute("aria-expanded", on ? "false" : "true");
-  if (!quiet) { (state[w.id] = state[w.id] || {}).folded = on; save(); }
+  if (!quiet) { rec(w.id).folded = on; save(); }
 }
 function pinTitle(w) {
   w.pin.title = w.docked ? (PL() ? "Odepnij: okno pływające" : "Undock: a floating window")
@@ -149,7 +151,7 @@ function pinTitle(w) {
 // into the side panel (in the page's order) or back to a floating window where it stood
 function setDocked(w, on, quiet) {
   w.docked = on; w.el.classList.toggle("docked", on);
-  if (narrow() && drawer) { w.el.classList.add("docked"); pinTitle(w); if (!quiet) { (state[w.id] = state[w.id] || {}).docked = on; save(); } return; }   // in the drawer until the screen is wide again
+  if (narrow() && drawer) { w.el.classList.add("docked"); pinTitle(w); if (!quiet) { rec(w.id).docked = on; save(); } return; }   // in the drawer until the screen is wide again
   if (on) {
     const d = dock(w.side), after = wins.slice(wins.indexOf(w) + 1).find((x) => x.docked && x.side === w.side && x.el.parentNode === d);
     d.insertBefore(w.el, after ? after.el : null);
@@ -163,18 +165,19 @@ function setDocked(w, on, quiet) {
     if (w.open) { front(w); requestAnimationFrame(() => clamp(w)); }
   }
   pinTitle(w);
-  if (!quiet) { (state[w.id] = state[w.id] || {}).docked = on; save(); }
+  if (!quiet) { rec(w.id).docked = on; save(); }
 }
 // the panels' widths: dragged by the grip on a panel's inner edge (--dockL, --dockR on <html>; the same on every page,
 // kept in this browser: gamelab.dockw { left, right }); 240 px up to 45 % of the window
 const DW_KEY = "gamelab.dockw", DW_MIN = 240;
 const dockW = (() => { try { return JSON.parse(localStorage.getItem(DW_KEY) || "{}") || {}; } catch (e) { return {}; } })();
 const dwMax = () => Math.max(DW_MIN, Math.round(innerWidth * 0.45));
-function setDockW(side, w) {
-  dockW[side] = Math.round(Math.min(dwMax(), Math.max(DW_MIN, w)));
-  document.documentElement.style.setProperty(side === "left" ? "--dockL" : "--dockR", dockW[side] + "px");
-}
-for (const side of ["left", "right"]) if (dockW[side] > 0) setDockW(side, dockW[side]);
+// dockW — the widths chosen; what the panels get follows the window (a narrower one takes them down to 45 %, a wider one
+// gives them back)
+function applyDockW(side) { if (dockW[side] > 0) document.documentElement.style.setProperty(side === "left" ? "--dockL" : "--dockR", Math.round(Math.min(dwMax(), Math.max(DW_MIN, dockW[side]))) + "px"); }
+function setDockW(side, w) { dockW[side] = Math.round(Math.min(dwMax(), Math.max(DW_MIN, w))); applyDockW(side); }
+for (const side of ["left", "right"]) applyDockW(side);
+addEventListener("resize", () => { applyDockW("left"); applyDockW("right"); layoutView(); });
 function grip(side) {
   const g = document.createElement("div"); g.className = "labDockGrip " + side; g.hidden = true;
   g.title = PL() ? "Przeciągnij, by zmienić szerokość panelu (dwuklik: domyślna)" : "Drag to resize the panel (double-click: default)";
@@ -223,18 +226,25 @@ function drawerOpen(on) {
 }
 // the windows that can show now: open, and not hidden by the page (H, or a window only for another mode)
 const shown = (w) => w.open && !w.el.hidden && !w.el.querySelector(":scope > .hidden-panel, :scope > .offStage, :scope > .panel[hidden]");
+// a row of tabs: the buttons stay (their classes and names follow), so the one chosen from the keyboard keeps the focus
+function tabButtons(bar, tabs, sel, pick) {
+  const have = new Map([...bar.children].map((b) => [b.dataset.key, b])), want = tabs.map((x) => {
+    let b = have.get(x.key);
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.key = x.key; b.addEventListener("click", () => pick(x.key)); }
+    if (b.textContent !== x.label) b.textContent = x.label;
+    b.className = x.key === sel ? "on" : ""; b.setAttribute("aria-selected", x.key === sel ? "true" : "false");
+    return b;
+  });
+  for (const b of have.values()) if (!want.includes(b)) b.remove();
+  want.forEach((b, i) => { if (bar.children[i] !== b) bar.insertBefore(b, bar.children[i] || null); });
+}
 function drawerTabs() {
   const vis = wins.filter(shown);
   if (!vis.some((w) => w.id === drSel)) drSel = vis.length ? vis[0].id : null;
   const key = vis.map((w) => w.id + ":" + w.title()).join("|") + "#" + drSel;
-  if (key === drKey) return; drKey = key;   // rebuilt only on a change: the classes below would wake the observer again
+  if (key === drKey) return; drKey = key;   // only on a change: the classes below would wake the observer again
   drawer.classList.toggle("empty", !vis.length);
-  drTabs.replaceChildren(...vis.map((w) => {
-    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = w.title();
-    b.className = w.id === drSel ? "on" : ""; b.setAttribute("aria-selected", w.id === drSel ? "true" : "false");
-    b.addEventListener("click", () => { drSel = w.id; drKey = ""; drawerOpen(true); });
-    return b;
-  }));
+  tabButtons(drTabs, vis.map((w) => ({ key: w.id, label: w.title() })), drSel, (id) => { drSel = id; drKey = ""; drawerOpen(true); });
   for (const w of wins) w.el.classList.toggle("drSel", w.id === drSel);
 }
 function applyNarrow() {
@@ -278,12 +288,7 @@ function dockTabs(side) {
   if (bar.hidden === on) bar.hidden = !on;
   d.classList.toggle("tabbed", on);
   for (const w of wins) if (w.el.parentNode === d) w.el.classList.toggle("tabOff", on && !groups.find((g) => g.key === sel).wins.includes(w));
-  bar.replaceChildren(...(on ? groups.map((g) => {
-    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = g.label;
-    b.className = g.key === sel ? "on" : ""; b.setAttribute("aria-selected", g.key === sel ? "true" : "false");
-    b.addEventListener("click", () => { state[sk] = { key: g.key }; save(); tabKeys[side] = ""; dockTabs(side); d.scrollTop = 0; });
-    return b;
-  }) : []));
+  tabButtons(bar, on ? groups : [], sel, (k) => { state[sk] = { key: k }; save(); tabKeys[side] = ""; dockTabs(side); d.scrollTop = 0; });
 }
 
 // the free middle between the panels (and the console under it): CSS variables and LabView for the pages that fit their view
@@ -390,7 +395,7 @@ function init() {
 window.LabWindows = {
   list: () => wins.map((w) => ({ id: w.id, title: w.title, open: w.open })),
   // open but behind another tab: brought into sight, not closed
-  toggle: (id) => { const w = wins.find((x) => x.id === id); if (!w) return; if (w.open && w.el.classList.contains("tabOff")) reveal(w); else show(w, !w.open); },
+  toggle: (id) => { const w = wins.find((x) => x.id === id); if (!w) return; if (w.open && narrow() && drawer && (w.id !== drSel || !drawer.classList.contains("open"))) show(w, true); else if (w.open && !narrow() && w.el.classList.contains("tabOff")) reveal(w); else show(w, !w.open); },
   show: (id, open = true) => { const w = wins.find((x) => x.id === id); if (w) show(w, open); },
   dock: (id, on = true) => { const w = wins.find((x) => x.id === id); if (w) { setDocked(w, on); syncSwitch(); } },
 };

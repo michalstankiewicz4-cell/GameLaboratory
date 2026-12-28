@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.13 — 2026-12-28 (błędy z audytu GPT: laboratoria, wspólne okna i narzędzia)
+
+Naprawionych 51 zgłoszeń z `AUDYT_POLIGONU.md`, wszystkie prawdziwe, każde z próbą. Zostały tylko te o UI gry. Edytor sceny **0.89.7**.
+
+- **Okna**: na telefonie przełącznik pokazuje okno schowane za inną kartą zamiast je zamykać, a zwinięte okno ma tam treść. Boczne
+  panele zwężają się razem z oknem przeglądarki. Karty dają się przełączać z klawiatury bez gubienia miejsca.
+- **Konsola**: lista zgadza się z dziennikiem, karta pamiętana z poprzedniej wizyty wraca, a otwarcie przed startem konsoli nie przepada.
+- **Wygląd i język** da się zmienić także wtedy, gdy przeglądarka blokuje pamięć.
+- **Ładowanie**: dwie długie czynności naraz mają każda swoją kartę postępu.
+- **Chemia 0.5.6** i **gra chemiczna 0.11.2**: probówka po przelewaniu zostaje w swoim gnieździe, sprzęt z szafki zapisuje się na
+  blacie, a jedno dotknięcie blatu stawia go w tym miejscu. **Modele chemii 0.4.4**: chłodnica nie zostawia pamięci na karcie.
+- **Materiały budowlane 0.3.14**: zdjęta cegła zabiera swój tynk, a cegła dodana przez API zostaje po odświeżeniu.
+- **Mechanika 1.6.3**: nowe pliki w radiu grają od razu, warsztat nie łączy części z wyczyszczonego stołu.
+- **Zegarmistrz 0.2.1**: zegarek rusza dopiero z ostatnią częścią na miejscu, a rozłożony wygląda jak nowy.
+- **Narzędzia**: sprawdzanie ścieżek widzi brakujące obrazy i filmy, a nie czepia się komentarzy. Kontrola jakości mówi wprost, gdy
+  czegoś nie sprawdziła, i nie myli wolnej awarii z wolną pracą. **Doktor modeli 1.22.1** zgłasza pusty wpis `clashWith`.
+- **Blog**: godziny wpisów zgadzają się także w dniu zmiany czasu.
+
 ## Program 0.204.12 — 2026-12-28 (błędy z audytu GPT: pojazdy, lot, chodzenie, bryły sztywne)
 
 Naprawionych 27 zgłoszeń z `AUDYT_POLIGONU.md`, wszystkie prawdziwe, każde z próbą. Do tego jeden błąd spoza audytu, w sterowaniu

@@ -6,7 +6,8 @@
    The most important things that happen on the page: errors (also uncaught ones and files that failed to load), warnings, the console's
    messages, and the loading card's steps and times (ui/shell/loader.js). The first script on every page, so nothing
    early is missed. window.LabLog: entries (oldest first; each: time, level, msg, page), add(level, message),
-   on(listener) → off(), clear().
+   on(listener) → off() — listener(entry, dropped): the new entry and the oldest one it pushed out (or null); after clear()
+   listener(null, null); clear().
    ======================================================================= */
 (function () {
 "use strict";
@@ -28,16 +29,17 @@ if (window.LabLog) return;
   const save = () => { clearTimeout(saveT); saveT = 0; try { sessionStorage.setItem(KEY, JSON.stringify(entries.map((e) => ({ time: e.time.toISOString(), level: e.level, msg: e.msg.slice(0, 600), page: e.page })))); } catch (e) { /* full or blocked */ } };
   addEventListener("pagehide", save);
   const text = (a) => (a instanceof Error ? a.message : typeof a === "object" && a !== null ? (() => { try { return JSON.stringify(a); } catch (e) { return String(a); } })() : String(a));
+  const tell = (e, dropped) => subs.forEach((f) => { try { f(e, dropped); } catch (err) { /* a listener's own trouble */ } });
   const LabLog = window.LabLog = {
     entries,
     add(level, msg) {
       const e = { time: new Date(), level, msg: String(msg).slice(0, 4000), page };
-      entries.push(e); if (entries.length > MAX) entries.shift();
+      entries.push(e); const dropped = entries.length > MAX ? entries.shift() : null;
       if (!saveT) saveT = setTimeout(save, 400);
-      subs.forEach((f) => { try { f(e); } catch (err) { /* a listener's own trouble */ } });
+      tell(e, dropped);
     },
     on(f) { subs.add(f); return () => subs.delete(f); },
-    clear() { entries.length = 0; save(); },
+    clear() { entries.length = 0; save(); tell(null, null); },
   };
   for (const level of ["error", "warn", "info", "log"]) {
     const orig = console[level];

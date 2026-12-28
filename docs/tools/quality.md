@@ -17,6 +17,7 @@ node tools/quality/tests/run.mjs --only=P-61   # jedna próba naprawionego błę
 W CI (`check.yml`) przy każdym wypchnięciu idzie tylko część bez przeglądarki (`--static`, ok. minuty). Zadania z przeglądarką
 (ok. 45 min) ruszają na życzenie (właściciel, 2026-12-28): Actions → Check → Run workflow albo `gh workflow run check.yml`.
 
+Zła wartość (`--pages` z frazą bez strony, `--shard`, `--timeout`, `--settle`) — sprawdzenie niepełne, nic nie jest otwierane.
 `--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
 podzielona na równoległe zadania z limitem 150 s na stronę: `quality` (tryby `clean,values,json,mutate`) w 6 częściach, po 2
 strony naraz, `quality-api` (próby API) w 8 i `quality-saves-leak` (zapisy gry i wyciek) w 8, `quality-tests-race` (próby naprawionych błędów i dwie szybkie zmiany) w 6, strona po stronie — programowa
@@ -51,7 +52,7 @@ wszystkie laboratoria sama — tu są otwierane bezpośrednio). Pominięte bywaj
 
 | Reguła | Szuka | Poprawka |
 |---|---|---|
-| `js/syntax` | błąd składni w każdym pliku JS (`js/`, `editor/js/`, `ui/`, `tools/`); moduł ES (plik z `import` / `export`) parsowany naprawdę jako moduł — `node --check plik.js` w Node 22 przepuszcza błąd w module | — |
+| `js/syntax` | błąd składni w każdym pliku JS (`js/`, `editor/js/`, `ui/`, `tools/`); moduł ES (plik z `import` / `export`) parsowany naprawdę jako moduł — `node --check plik.js` w Node 22 przepuszcza błąd w module; plik podłączony na stronie jako skrypt klasyczny — jako skrypt (na dwa sposoby — oba) | — |
 | `input/gesture-cancel` | gest (`pointerdown` z `pointermove` albo przechwyceniem) bez drogi przerwania | `onGestureEnd(el, fn)` z `js/core/gesture.js` (skrypt klasyczny: `pointercancel`) |
 | `input/focus-keys` | klawisze trzymane (`keydown` + `keyup`) bez puszczenia po utracie fokusu | `onFocusLoss(fn)` z `js/core/gesture.js` (skrypt klasyczny: `blur`) |
 | `assets/save-result` | `saveAsset()` / `removeAsset()` w pozycji instrukcji — wynik przepada, a przeglądarka mogła odmówić zapisu (od 0.160.0 `removeAsset` też zwraca `false`) | sprawdzić wynik (`if (!saveAsset(…))`, `if (!removeAsset(…))`), zasoby sceny — `installAssets()` |
@@ -74,8 +75,8 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
 `tests/regression`. Losowość ma ziarno, więc wynik jest zawsze ten sam.
 
-- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa) i `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne) — bez
-  przeglądarki, ok. 3 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
+- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa), `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne) i `tools.mjs` (ścieżki, kontrola jakości, poligon, blog, doktor — na małej kopii repozytorium) — bez
+  przeglądarki, ok. 20 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
   i `Worker` (`env.mjs`). `node tools/quality/tests/run.mjs [folder] [--only=P-61]` — `folder` to inna kopia repozytorium.
 - `pages.mjs` — to, co wymaga strony (biologia, film, player, gra, miasto): tryb `tests` części w przeglądarce.
 - **Nowa próba:** wpis `{ id, name, run }`; `t.ok(warunek, opis z liczbami)`. Najpierw uruchomić ją na kopii sprzed naprawy
@@ -108,7 +109,8 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   `power`, `density`) dopisane do obiektu. Potem zasób: `save('qualityProbe')` → zapis w `gameLab.assets.v1` popsuty
   jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/hang` (wywołanie nie wróciło w 20 s ani w dogrywce
   do 2 min — pętla bez końca), `api/slow` (ostrzeżenie: wróciło dopiero w dogrywce — ciężka praca na wolnej maszynie, np.
-  GitHub Actions z programową kartą graficzną; 2026-12-20 wszystkie „zawieszenia” z CI wracały lokalnie w sekundach),
+  GitHub Actions z programową kartą graficzną; 2026-12-20 wszystkie „zawieszenia” z CI wracały lokalnie w sekundach;
+  wynik takiego wywołania jest oceniany jak każdy inny), `api/context-lost` (niepełne: strona zamknięta albo przerwana),
   `api/no-settle` (obietnica bez wyniku w 12 s), `api/pageerror` (wyjątek strony po wywołaniu — zatruty stan,
   np. NaN w pętli klatki). Rzucony błąd z opisem to dobra odpowiedź — nie jest zgłaszany; `TypeError`,
   `ReferenceError` albo przepełniony stos (rzucone lub w odrzuconej obietnicy) to awaria wnętrza — błąd
@@ -123,7 +125,8 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   `'__proto__'`, `1e300`, zły typ). Dobra odpowiedź: wczytanie albo `{ ok: false, error }` z opisem. Zgłasza
   `save/internal-error` (TypeError i podobne — rzucone albo w opisie błędu `restore()`; także gdy poprawny zapis nie
   wczyta się po popsutych), `save/pageerror` (wyjątek w klatkach po wczytaniu), `save/no-save` (gra się nie zapisała —
-  niepełne). W dzienniku: liczba części, wczytanych i odrzuconych zapisów.
+  niepełne), `save/partial` (po 6 zgłoszeniach dalsze popsute zapisy pominięte — niepełne; dobry zapis na końcu jest
+  sprawdzany zawsze). W dzienniku: liczba części, wczytanych i odrzuconych zapisów.
 - `leak` (0.172.1, `tools/quality/leak.mjs`) — rodzina „przebudowa nie zwalnia karty graficznej” (przeglądy GPT
   2026-12-02 i 2026-12-10, około 40 punktów): każde laboratorium z licznikiem żywych obiektów WebGL (create… minus
   delete… buforów, tekstur, buforów ramki i renderbuforów, na prototypach `WebGLRenderingContext` i
@@ -156,7 +159,8 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
 ## Historia wyników (`tools/quality/history.mjs`)
 
 Każdy błąd i ostrzeżenie dostaje klucz: reguła + miejsce (plik bez numeru wiersza albo strona z trybem) + komunikat bez
-liczb — przesunięty wiersz albo inna liczba w treści to ten sam wynik. Plik historii (domyślnie
+liczb — przesunięty wiersz albo inna liczba w treści to ten sam wynik. Nieudane żądania (`browser/http`) zachowują kod
+i ścieżkę. Kilka takich samych miejsc w jednym pliku ma jeden klucz z liczbą: gdy się zmieni, raport pokazuje „2 → 1”. Plik historii (domyślnie
 `tools/out/quality/history.json`, `--history=…`; `--no-history` — bez niej) pamięta przy każdym kluczu pierwsze i ostatnie
 wykrycie, liczbę przebiegów, w których był, i ile razy wracał. Raport (sekcja **History**) i linia na ekranie dzielą
 wyniki przebiegu na:
@@ -181,7 +185,7 @@ najnowszej przed sprawdzeniem, zapis po nim — także po nieudanym) i w artefak
 
 `tools/quality/allow.json`: `[{ "rule": "…", "where": "fragment strony albo pliku", "match": "fragment komunikatu",
 "why": "powód" }]` — pasujący błąd trafia do raportu jako „Allowed” z powodem, nie psuje wyniku. Każdy wpis to dług:
-lepiej naprawić przyczynę.
+lepiej naprawić przyczynę. Zła lista (nie tablica, wpis bez reguły albo powodu) to sprawdzenie niepełne.
 
 ## Nowa reguła
 

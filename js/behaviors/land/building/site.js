@@ -6,7 +6,7 @@
 //   createSite({ group, slab, builder }) → {
 //     pick(ray, withFinish) → { point, normal, el, fin } | null     trafienie: element, lico z tynkiem albo płyta
 //     ghost(sel | null), showGhost(kandydat)                        duch elementu (zielony — można, czerwony — nie)
-//     surfaces (Map lico → { f, used: { kg, l }, … }), surfaceFor(cegła, N), tool(trafienie, dt, narzędzie, { thick, rgb }) → { why, s }
+//     surfaces (Map lico → { f, used: { kg, l }, … }), surfaceFor(cegła, N), remove(element) — zdjęcie razem z jego tynkiem, tool(trafienie, dt, narzędzie, { thick, rgb }) → { why, s }
 //     endStroke(), tick(dtSim), finishArea() → { plaster, paint, wet, kg, l }, clearFinish() }
 //   sel: { kind: 'brick', type, fmt, rot } | { kind: 'board', species, t, w, L, rot, edge } | { kind: 'floor', type, rot }
 import * as THREE from '../../../../vendor/three/three.module.js';
@@ -86,6 +86,17 @@ export function createSite({ group, slab, builder: B }) {
     group.add(f.mesh);
     const s = { key, sig, f, u0, v0, U, V, N, used: { kg: 0, l: 0 } }; if (old) s.used = old.used; SURF.set(key, s); return s;
   }
+  // element zdjęty z muru razem z tynkiem i farbą na jego licu: lica, na których leżał, dostają nową maskę podłoża,
+  // a lico bez cegieł znika (tynk nad pozostałymi cegłami zostaje)
+  function remove(e) {
+    const hit = e.kind === 'brick' ? [...SURF.values()].filter((s) => Math.abs(faceOf(e, s.N) - (s.N.x ? s.f.origin.x : s.f.origin.z)) < 0.002) : [];
+    B.remove(e);
+    for (const s of hit) {
+      const c = s.N.x ? s.f.origin.x : s.f.origin.z, q = B.els.find((x) => x.kind === 'brick' && Math.abs(faceOf(x, s.N) - c) < 0.002);
+      if (stroke && stroke.s === s) stroke = null;
+      if (q) surfaceFor(q, s.N); else { group.remove(s.f.mesh); s.f.dispose(); SURF.delete(s.key); }
+    }
+  }
   // narzędzie w trafieniu (pociągnięcie: kierunek z poprzedniego punktu); why — dlaczego nie działa (po polsku, jak finish.js)
   let stroke = null;
   function tool(h, dt, name, { thick = 0.01, rgb = [239, 233, 220] } = {}) {
@@ -106,5 +117,5 @@ export function createSite({ group, slab, builder: B }) {
     return { plaster, paint, wet, kg, l };
   }
   function clearFinish() { for (const s of SURF.values()) { group.remove(s.f.mesh); s.f.dispose(); } SURF.clear(); }
-  return { pick, ghost, showGhost, surfaces: SURF, surfaceFor, tool, endStroke: () => { stroke = null; }, tick, finishArea, clearFinish, axisN, faceOf };
+  return { pick, ghost, showGhost, surfaces: SURF, surfaceFor, remove, tool, endStroke: () => { stroke = null; }, tick, finishArea, clearFinish, axisN, faceOf };
 }

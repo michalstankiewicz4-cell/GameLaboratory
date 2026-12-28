@@ -28,6 +28,7 @@ import { RULES, runRules, selfTest, jsFiles, htmlPages, isModule, catalogFinding
 import { runBrowser, pagesFromCatalog } from './quality/browser.mjs';
 import { PAGE_TESTS } from './quality/tests/pages.mjs';
 import { loadHistory, updateHistory, historySelfTest } from './quality/history.mjs';
+import { scripts } from './shared/html.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -42,13 +43,27 @@ function catalog() {
   vm.runInContext(readFileSync(join(ROOT, 'ui/data/catalog.js'), 'utf8'), ctx);
   return ctx.window.GameLabCatalog;
 }
+// lista wyjątków: zły plik albo wpis — sprawdzenie niepełne, reszta wpisów działa (raport powstaje zawsze)
 function allowList() {
-  const f = join(ROOT, 'tools/quality/allow.json');
-  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : [];
+  const f = join(ROOT, 'tools/quality/allow.json'), bad = (msg) => { incomplete.push({ rule: 'quality/bad-config', msg: `tools/quality/allow.json: ${msg}` }); return []; };
+  if (!existsSync(f)) return [];
+  let l; try { l = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { return bad(e.message); }
+  if (!Array.isArray(l)) return bad('a list of { rule, where?, match?, why }');
+  const str = (x) => typeof x === 'string' && x.trim() !== '', opt = (x) => x === undefined || str(x);
+  return l.filter((x, i) => (x && str(x.rule) && str(x.why) && opt(x.where) && opt(x.match)) || (bad(`entry ${i} — { rule, where?, match?, why } as texts`), false));
 }
 // składnia: osobny proces z vm.SourceTextModule (parsowanie bez wykonania)
-function syntax(files) {
-  const list = files.map((f) => ({ file: join(ROOT, f), module: isModule(readFileSync(join(ROOT, f), 'utf8')) }));
+// jak strona ładuje plik: <script src> — skrypt klasyczny albo moduł (także oba); import / export w pliku — moduł
+function loadedAs(pages) {
+  const out = new Map();
+  for (const p of pages) for (const s of scripts(readFileSync(join(ROOT, p), 'utf8'))) {
+    if (!s.src || /^(\w+:|\/\/)/.test(s.src)) continue;
+    const f = relative(ROOT, resolve(ROOT, dirname(p), s.src.replace(/[?#].*$/, ''))); (out.get(f) || out.set(f, new Set()).get(f)).add(s.type === 'module' ? 'module' : 'script');
+  }
+  return out;
+}
+function syntax(files, pages) {
+  const by = loadedAs(pages), list = files.map((f) => ({ file: join(ROOT, f), as: [...new Set([...(by.get(f) || []), ...(isModule(readFileSync(join(ROOT, f), 'utf8')) ? ['module'] : [])])] }));
   const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', join(ROOT, 'tools/quality/syntax-worker.mjs')], { input: JSON.stringify(list), maxBuffer: 64 << 20 });
   if (r.status !== 0) throw new Error('syntax worker failed: ' + String(r.stderr).slice(0, 400));
   return JSON.parse(String(r.stdout)).map((x) => ({ rule: 'js/syntax', level: 'error', file: x.file.slice(ROOT.length + 1), line: x.line, msg: x.message }));
@@ -66,11 +81,14 @@ function syntaxSelfTest() {
   try {
     writeFileSync(join(d, 'bad.js'), "import x from './" + "x.js';\nconst a = () => { x(); // comment eats the brace }\n");
     writeFileSync(join(d, 'good.js'), "import x from './" + "x.js';\nexport const a = () => x();\n");
-    const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', join(ROOT, 'tools/quality/syntax-worker.mjs')], { input: JSON.stringify([{ file: join(d, 'bad.js'), module: true }, { file: join(d, 'good.js'), module: true }]) });
+    for (const n of ['await.js', 'await.mjs', 'await-any.js']) writeFileSync(join(d, n), 'await Promise.resolve();\n');   // na najwyższym poziomie: tylko w module
+    const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', join(ROOT, 'tools/quality/syntax-worker.mjs')], { input: JSON.stringify([{ file: join(d, 'bad.js'), as: ['module'] }, { file: join(d, 'good.js'), as: ['module'] }, { file: join(d, 'await.js'), as: ['script'] }, { file: join(d, 'await.mjs'), as: ['module'] }, { file: join(d, 'await-any.js'), as: [] }]) });
     const got = JSON.parse(String(r.stdout || '[]')).map((x) => x.file);
     const fails = [];
     if (!got.includes(join(d, 'bad.js'))) fails.push('js/syntax: missed its bad sample');
     if (got.includes(join(d, 'good.js'))) fails.push('js/syntax: flagged its good sample');
+    if (!got.includes(join(d, 'await.js'))) fails.push('js/syntax: passed a top-level await in a classic script');
+    if (got.includes(join(d, 'await.mjs')) || got.includes(join(d, 'await-any.js'))) fails.push('js/syntax: flagged a top-level await in a module');
     return fails;
   } finally { rmSync(d, { recursive: true, force: true }); }
 }
@@ -85,7 +103,7 @@ for (const f of [...self, ...selfHist]) incomplete.push({ rule: 'quality/self-te
 const CAT = catalog();
 if (doStatic) {
   const js = jsFiles(ROOT), html = htmlPages(ROOT);
-  const st = [...syntax(js), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT), ...jsOnlyFindings(ROOT)];
+  const st = [...syntax(js, html), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT), ...jsOnlyFindings(ROOT)];
   let tests = { n: 0, findings: [] }; try { tests = regressions(); } catch (e) { incomplete.push({ rule: 'tests/no-run', msg: e.message }); }
   st.push(...tests.findings); findings.push(...st);
   report.static = { files: js.length + html.length, js: js.length, html: html.length, rules: ['js/syntax', ...RULES.map((r) => r.id), 'catalog/coverage', 'tests/regression'], tests: tests.n, findings: st.length };
@@ -93,20 +111,27 @@ if (doStatic) {
 }
 if (doBrowser) {
   const want = arg('pages', '').split(',').filter(Boolean);
-  const shard = /^(\d+)\/(\d+)$/.exec(arg('shard', '1/1')) || [0, 1, 1], si = +shard[1] - 1, sn = Math.max(1, +shard[2]);
-  const pages = pagesFromCatalog(CAT).filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
-  if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
+  // zła konfiguracja to sprawdzenie niepełne (kod 2), nie PASS z pustą albo inną kontrolą
+  const conf = (msg) => incomplete.push({ rule: 'browser/bad-config', msg }), n0 = incomplete.length;
+  const shard = /^(\d+)\/(\d+)$/.exec(arg('shard', '1/1')), si = shard ? +shard[1] - 1 : 0, sn = shard ? +shard[2] : 1, settle = Number(arg('settle', '2500') || NaN), limit = Number(arg('timeout', '60000') || NaN);
+  if (!shard || si < 0 || sn < 1 || si >= sn) conf(`--shard=i/n with 1 ≤ i ≤ n (got ${arg('shard', '')})`);
+  if (!(Number.isFinite(settle) && settle >= 0)) conf(`--settle: milliseconds ≥ 0 (got ${arg('settle', '')})`);
+  if (!(Number.isFinite(limit) && limit > 0)) conf(`--timeout: milliseconds > 0 (got ${arg('timeout', '')})`);
+  const listed = pagesFromCatalog(CAT), lost = want.filter((w) => !listed.some((p) => p.url.includes(w)));
+  if (lost.length) conf(`--pages: no page matches ${lost.map((w) => `"${w}"`).join(', ')}`);
+  const pages = listed.filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
+  if (incomplete.length > n0) { /* zła konfiguracja: nic nie uruchomione */ }
+  else if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
   else {
     const MODES = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak', 'tests', 'race'];
     const modes = arg('modes', MODES.join(',')).split(',').map((s) => s.trim()), badModes = modes.filter((m) => !MODES.includes(m));
     const jobs = Number(arg('jobs', 4));
-    // zła konfiguracja to sprawdzenie niepełne (kod 2), nie PASS z pustą albo inną kontrolą
     if (badModes.length) incomplete.push({ rule: 'browser/bad-config', msg: `unknown --modes: ${badModes.map((m) => `"${m}"`).join(', ')} (modes: ${MODES.join(', ')})` });
     else if (!Number.isInteger(jobs) || jobs < 1) incomplete.push({ rule: 'browser/bad-config', msg: `--jobs must be a whole number ≥ 1 (got ${arg('jobs', 4)})` });
     else {
       say(`browser: ${pages.length} pages × ${modes.length} modes (${modes.join(', ')})`);
       if (sn > 1) say(`shard ${si + 1}/${sn}`);
-      const b = await runBrowser({ root: ROOT, pages, modes, jobs, settle: +arg('settle', 2500), timeout: +arg('timeout', 60000), log: say });
+      const b = await runBrowser({ root: ROOT, pages, modes, jobs, settle, timeout: limit, log: say });
       if (b.error) incomplete.push({ rule: 'browser/unavailable', msg: b.error });
       for (const f of b.findings) (f.level === 'incomplete' ? incomplete : findings).push(f);
       // pokrycie: każda strona × tryb — przebieg albo jawny powód pominięcia
@@ -138,7 +163,8 @@ const HIST = flag('no-history') ? null : resolve(ROOT, arg('history', join(OUT, 
 let hist = null;
 if (HIST && !selfHist.length) {
   const scope = { static: doStatic && !self.length, pages: new Set(((report.browser && report.browser.runs) || []).filter((r) => r.status === 'ok').map((r) => `${r.page} [${r.mode}]`)) };
-  const r = updateHistory(loadHistory(HIST), { findings: [...errors, ...warnings], scope, at: report.started, code });
+  const old = loadHistory(HIST); if (old.dropped) say(`history: ${old.dropped} broken record(s) in ${shown(HIST)} skipped`);
+  const r = updateHistory(old, { findings: [...errors, ...warnings], scope, at: report.started, code });
   writeFileSync(HIST, JSON.stringify(r.history, null, 1));
   hist = r;
   report.history = { file: HIST, ...Object.fromEntries(Object.entries(r.classes).map(([k, l]) => [k, l.map((x) => ({ rule: x.rule, where: x.where, msg: x.msg, first: x.first, last: x.last, runs: x.runs }))])), runs: r.history.runs.length };
@@ -153,14 +179,14 @@ const md = [`# Quality check — ${report.started}`, '',
   ...(hist ? historyMd(hist) : [])];
 writeFileSync(join(OUT, 'report.md'), md.join('\n'));
 
-if (hist) { const c = hist.classes; say(`history: ${c.new.length} new, ${c.returning.length} returning, ${c.persisting.length} persisting, ${c.gone.length} gone, ${c.unchecked.length} not checked this time · ${hist.history.runs.length} run(s) in ${shown(HIST)}`); }
+if (hist) { const c = hist.classes; say(`history: ${c.new.length} new, ${c.returning.length} returning, ${c.persisting.length} persisting${c.persisting.some((x) => x.was !== x.count) ? ` (${c.persisting.filter((x) => x.was !== x.count).map((x) => `${x.rule} ${x.where}: ${x.was} → ${x.count}`).slice(0, 3).join('; ')})` : ''}, ${c.gone.length} gone, ${c.unchecked.length} not checked this time · ${hist.history.runs.length} run(s) in ${shown(HIST)}`); }
 for (const f of [...incomplete, ...errors]) say(`${f.level === 'error' ? 'ERROR' : 'INCOMPLETE'} ${f.rule} ${where(f)} — ${f.msg}`);
 say(`${['PASS', 'FAIL', 'INCOMPLETE'][code]} — ${errors.length} error(s), ${warnings.length} warning(s), ${incomplete.length} incomplete, ${allowed.length} allowed · report: ${shown(join(OUT, 'report.md'))}`);
 process.exit(code);
 
 // historia w raporcie: podział wyników tego przebiegu i statystyka reguł (od początku historii)
 function historyMd({ history: h, classes: c }) {
-  const line = (x) => `- \`${x.rule}\` ${x.where} — ${String(x.msg).slice(0, 160)} (first ${x.first.slice(0, 10)}, ${x.runs} run(s)${x.returns ? `, came back ${x.returns}×` : ''})`;
+  const line = (x) => `- \`${x.rule}\` ${x.where} — ${String(x.msg).slice(0, 160)} (first ${x.first.slice(0, 10)}, ${x.runs} run(s)${x.was && x.was !== x.count ? `, places ${x.was} → ${x.count}` : x.count > 1 ? `, ${x.count} places` : ''}${x.returns ? `, came back ${x.returns}×` : ''})`;
   const part = (title, l, note) => (l.length ? [`### ${title} (${l.length})`, '', ...(note ? [note, ''] : []), ...l.slice(0, 50).map(line), ...(l.length > 50 ? [`- … ${l.length - 50} more (report.json)`] : []), ''] : []);
   const rules = Object.entries(h.rules).sort((a, b) => b[1].total - a[1].total);
   return ['## History', '', `${h.runs.length} run(s) recorded. New — never seen; returning — seen, gone and back; persisting — also in the previous check; gone — its place was checked this time and it is not there; not checked — its place was not checked this time (absent is not fixed).`, '',

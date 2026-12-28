@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.7 — 2026-12-28
+
+### Naprawione
+- Plac budowy: zdjęta cegła zabiera swój tynk i farbę, tynk nad pozostałymi cegłami zostaje.
+- Okna, konsola, motyw i karta ładowania: poprawki wspólne z laboratoriami. Szczegóły: główny `CHANGELOG.md`, program 0.204.13.
+
 ## 0.89.6 — 2026-12-28
 
 ### Naprawione

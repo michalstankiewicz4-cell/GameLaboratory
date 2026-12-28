@@ -105,7 +105,7 @@
   window.LabPL = {
     add(dict, { frag = false } = {}) {
       for (const [k, v] of Object.entries(dict)) { exact.set(k, v); polish.add(v); if (frag) frags.set(k, v); }
-      if (frag) fragRx = new RegExp([...frags.keys()].sort((a, b) => b.length - a.length).map((k) => `(?<![\\p{L}])${esc(k)}(?![\\p{L}])`).join("|"), "gu");
+      if (frag) fragRx = new RegExp([...new Set([...frags.keys()].flatMap((k) => [k, flip(k)]))].sort((a, b) => b.length - a.length).map((k) => `(?<![\\p{L}])${esc(k)}(?![\\p{L}])`).join("|"), "gu");
       cache.clear(); missing.clear(); gen++;   // texts seen before this dictionary: again, from the page's own text
       if (document.body) start();
     },

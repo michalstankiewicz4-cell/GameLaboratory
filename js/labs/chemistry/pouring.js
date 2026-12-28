@@ -17,10 +17,11 @@ export function createPouring(C) {
   /* ---------------- ruch naczyń (animacje) ---------------- */
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
   // przelot: z pozycji a do b łukiem nad stołem (bezpieczna wysokość), w czasie dur
-  function flight(v, to, toQuat, dur = 1.1, then) {
+  // wait — ile sekund naczynie stoi, zanim ruszy (już zajęte: v.anim)
+  function flight(v, to, toQuat, dur = 1.1, then, wait = 0) {
     const from = v.pos.clone(), fq = v.quat.clone(), lift = Math.max(from.y, to.y) + 0.12 + (v.reagent ? 0.05 : 0);
-    v.anim = { kind: 'fly', t: 0, dur, step(dt) {
-      this.t += dt; const f = Math.min(1, this.t / this.dur), e = ease(f);
+    v.anim = { kind: 'fly', t: -wait, dur, step(dt) {
+      this.t += dt; if (this.t < 0) return; const f = Math.min(1, this.t / this.dur), e = ease(f);
       v.pos.lerpVectors(from, to, e); v.pos.y = from.y + (to.y - from.y) * e + Math.sin(Math.PI * e) * (lift - Math.max(from.y, to.y));
       v.quat.slerpQuaternions(fq, toQuat || fq, e);
       if (f >= 1) { v.anim = null; if (then) then(); }

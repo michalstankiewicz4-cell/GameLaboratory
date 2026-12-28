@@ -131,7 +131,7 @@ cv.addEventListener('pointerup', (e) => {
   pointer(e);
   if (S.mode !== 'build') return;
   const h = pick();
-  if (e.button === 2) { if (h && h.el) { B.remove(h.el); qty(); persist(); drawHint(); } return; }
+  if (e.button === 2) { if (h && h.el) { site.remove(h.el); qty(); persist(); drawHint(); } return; }
   if (e.button === 0 && anchoring) { setAnchor(h); return; }
   if (e.button === 0 && placing) { const c = h ? hinted(B.candidate(h, sel())) : null; if (c && c.ok) { B.place(c); qty(); persist(); drawHint(); hover = pick(); cand = hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); } else if (c) status(T(c.why, WHYB_EN[c.why] || c.why)); }
 });
@@ -145,7 +145,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') { rot = (rot + 1) % 4; refreshCand(); }
   if (e.code === 'KeyF') { edge = !edge; makeGhost(); refreshCand(); }
   if (e.code === 'Escape') { placing = !placing; makeGhost(); refreshCand(); status(placing ? '' : T('Układanie przerwane — Esc wznawia.', 'Placing paused — Esc resumes.')); }
-  if ((e.code === 'Delete' || e.code === 'Backspace') && hover && hover.el) { B.remove(hover.el); qty(); persist(); hover = null; refreshCand(); }
+  if ((e.code === 'Delete' || e.code === 'Backspace') && hover && hover.el) { site.remove(hover.el); qty(); persist(); drawHint(); hover = null; refreshCand(); }
   if (e.code === 'KeyH') document.querySelectorAll('[data-window]').forEach((p) => p.classList.toggle('hidden-panel'));
 });
 function refreshCand() { cand = placing && hover ? hinted(B.candidate(hover, sel())) : null; showGhost(cand); }
@@ -320,7 +320,7 @@ const api = window.BuildingApi = {
   at(x, y, z, nx = 0, ny = 1, nz = 0) { [x, y, z] = pt(x, y, z, 'at'); [nx, ny, nz] = nrm(nx, ny, nz, 'at'); const o = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(nx, ny, nz), 0.3); ray.set(o, new THREE.Vector3(-nx, -ny, -nz).normalize()); const h = pick(true); return h; },
   place(x, y, z, nx, ny, nz) { const h = this.at(x, y, z, nx, ny, nz), c = h ? hinted(B.candidate(h, sel())) : null; if (c && c.ok) { B.place(c); qty(); persist(); drawHint(); return { ok: true, hint: !!c.hint, fmt: c.fmt, rot: c.rot }; } return { ok: false, why: c ? c.why : 'brak trafienia' }; },
   // cegła w polu siatki — ta sama kontrola co myszą (wolne pola, podparcie, kolizje): odmowa → { ok: false, why }
-  brick(i, j, k, o = {}) { if (![i, j, k].every(Number.isInteger)) return { ok: false, why: 'i, j, k must be whole numbers' }; const fmt = BK.FORMATS[o.fmt] ? +o.fmt : 1, r = ((o.rot | 0) % 4 + 4) % 4, [nx, nz] = B.footprint(fmt, r), c = B.validate({ kind: 'brick', type: BK.BRICKS[o.type] ? o.type : 'full', fmt, rot: r, i, j, k, nx, nz }); if (!c.ok) return { ok: false, why: c.why }; B.place(c); qty(); return B.els.length; },
+  brick(i, j, k, o = {}) { if (![i, j, k].every(Number.isInteger)) return { ok: false, why: 'i, j, k must be whole numbers' }; const fmt = BK.FORMATS[o.fmt] ? +o.fmt : 1, r = ((o.rot | 0) % 4 + 4) % 4, [nx, nz] = B.footprint(fmt, r), c = B.validate({ kind: 'brick', type: BK.BRICKS[o.type] ? o.type : 'full', fmt, rot: r, i, j, k, nx, nz }); if (!c.ok) return { ok: false, why: c.why }; B.place(c); qty(); persist(); drawHint(); return B.els.length; },
   example: () => { example(); return B.els.length; },
   bond(name, o = {}) { o = optsOf(o, 'bond'); if (typeof name !== 'string' || !Object.hasOwn(BONDS, name)) throw new Error(`bond: one of ${Object.keys(BONDS).join(', ')}`); S.bond = name; Object.assign(S, o); save(); catUI(); drawHint(); return hintSlots().length; },
   list: () => B.els.filter((e) => e.kind === 'brick').map((e) => ({ i: e.i, j: e.j, k: e.k, nx: e.nx, nz: e.nz, fmt: e.fmt })),

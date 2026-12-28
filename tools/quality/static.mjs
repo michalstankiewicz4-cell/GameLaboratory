@@ -7,6 +7,7 @@
 // Składnia (js/syntax) jest osobno — liczy ją proces z vm (tools/quality/syntax-worker.mjs).
 import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { scripts } from '../shared/html.mjs';
 
 const SKIP = new Set(['vendor', 'node_modules', '.git', 'out', '__pycache__']);
 function walk(root, dir, test, out = []) {
@@ -163,15 +164,17 @@ export const RULES = [
   },
   {
     id: 'html/log-first', level: 'error',
-    what: 'ui/shell/log.js is the first script of every page (the console log catches errors from the start)',
+    what: 'ui/shell/log.js is the first script of every page and runs at once — no defer, async or type="module" (the console log catches errors from the start)',
     applies: (p) => p.endsWith('.html') && p !== 'play.html',
     check(src) {
       // pierwszy skrypt z kodem (dane strukturalne ld+json się nie liczą)
-      const first = /<script\b(?![^>]*type="application\/ld\+json")[^>]*>/i.exec(src.replace(/<!--[\s\S]*?-->/g, ''));
-      if (!first) return [];
-      return /src="[^"]*ui\/shell\/log\.js"/.test(first[0]) ? [] : [{ line: lineOf(src, src.indexOf(first[0])), msg: `first script is ${first[0]} — ui/shell/log.js must come first` }];
+      const first = scripts(src)[0]; if (!first) return [];
+      const log = /(^|\/)ui\/shell\/log\.js([?#]|$)/.test(first.src || ''), line = lineOf(src, first.index);
+      if (!log) return [{ line, msg: `first script is ${first.tag} — ui/shell/log.js must come first` }];
+      return first.type === 'classic' && !first.defer && !first.async ? [] : [{ line, msg: `${first.tag} — ui/shell/log.js must run at once, before the other scripts (no defer, async or type="module")` }];
     },
-    samples: { bad: ['<script src="ui/data/' + 'versions.js"></script><script src="ui/shell/' + 'log.js"></script>'], good: ['<script src="../ui/shell/' + 'log.js"></script><script src="../ui/data/' + 'catalog.js"></script>'] },
+    samples: { bad: ['<script src="ui/data/' + 'versions.js"></script><script src="ui/shell/' + 'log.js"></script>', '<script defer src="ui/shell/' + 'log.js"></script><script src="ui/data/' + 'versions.js"></script>'],
+      good: ['<script src="../ui/shell/' + 'log.js"></script><script src="../ui/data/' + 'catalog.js"></script>', "<script type='application/ld+json'>{}</script><script src='ui/shell/" + "log.js'></script>"] },
   },
 ];
 

@@ -27,7 +27,7 @@ export function mergeInto(ctx, p) {
   const row = compareFile(ctx, p);
   if (row.kind !== 'both') throw new Error(`${p}: ${KINDS[row.kind]} — łączenie tylko dla plików zmienionych po obu stronach`);
   const r = merge(ctx, row.base, p, row.gl);
-  if (r.conflicts < 0) throw new Error(`${p}: git merge-file — błąd`);
+  if (r.conflicts < 0) throw new Error(`${p}: git merge-file — ${r.why}; plik bez zmian`);
   writeFileSync(join(ctx.lab.repo, row.gl), r.text);
   return { ...row, conflicts: r.conflicts };
 }

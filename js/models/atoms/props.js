@@ -16,7 +16,7 @@ export function props(q) {
   const r = BY_Z.get(e.Z) || [];
   let redox = null;
   if (r[8]) { const [ion, n, E] = r[8]; redox = n ? { ion, n, E, label: `${e.symbol}${sup(ion.slice(e.symbol.length))}/${e.symbol}` } : { ion: null, n: 0, E, label: ion }; }
-  const o = Object.freeze({ ...e, cpMol: r[1] ?? null, ea: r[2] ?? null, ie: [r[3] ?? null, r[4] ?? null, r[5] ?? null], radius: r[6] ?? null, ox: r[7] || null, redox, look: r[9] || null, lookEn: r[10] || null, color: r[11] || null });
+  const o = Object.freeze({ ...e, cpMol: r[1] ?? null, ea: r[2] ?? null, ie: Object.freeze([r[3] ?? null, r[4] ?? null, r[5] ?? null]), radius: r[6] ?? null, ox: Array.isArray(r[7]) ? Object.freeze(r[7].slice()) : r[7] || null, redox: redox && Object.freeze(redox), look: r[9] || null, lookEn: r[10] || null, color: r[11] || null });
   CACHE.set(e.Z, o); return o;
 }
 export const allProps = () => ELEMENTS.map((e) => props(e.Z));

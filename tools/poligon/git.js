@@ -46,11 +46,21 @@ export function blobAt(repo, commit, path) {
   try { return execFileSync('git', ['-C', repo, 'rev-parse', `${commit}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
 }
 
-/** Hash treści pliku z dysku liczony jak git (blob), bez zapisywania do repozytorium; null — brak pliku. */
+/** Hash treści pliku z dysku liczony jak git (blob), bez zapisywania do repozytorium; null — brak pliku. Końce wierszy
+ *  CRLF (Git na Windows): liczy sam git, z ustawieniami i atrybutami tej ścieżki — tak, jak plik trafiłby do repozytorium. */
 export function workBlob(repo, path) {
   const p = join(repo, path);
   let st; try { st = statSync(p); } catch { return null; }
   if (!st.isFile()) return null;
   const buf = readFileSync(p);
+  if (buf.includes('\r\n')) return git(repo, ['hash-object', '--', path]).trim();
   return createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+}
+
+/** Tekst pliku z dysku tak, jak widzi go git (CRLF zamienione na LF, gdy git by je zamienił). */
+export function workText(repo, path) {
+  const buf = readFileSync(join(repo, path)), text = buf.toString('utf8');
+  if (!buf.includes('\r\n')) return text;
+  const raw = createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+  return raw === workBlob(repo, path) ? text : text.replace(/\r\n/g, '\n');
 }

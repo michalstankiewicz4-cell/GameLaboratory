@@ -12,7 +12,7 @@ import { listAssets } from '../../../scene/assets.js';
 import { T } from '../lang.js';
 import { portsOf } from './util.js';
 
-let player = null, files = [], last = { on: false, volume: 0.5, band: 0, dial: 0.06 }, playing = '', note = '';   // wskazówka na pierwszej stacji
+let player = null, files = [], filesN = 0, last = { on: false, volume: 0.5, band: 0, dial: 0.06 }, playing = '', note = '';   // wskazówka na pierwszej stacji
 function itemDial(k, m) { return m > 1 ? 0.06 + 0.88 * k / (m - 1) : 0.5; }
 const P = () => player || (player = createRadio());
 const SNAP = 0.045;   // jak blisko nazwy na skali trzeba nastroić (jednostki skali)
@@ -33,7 +33,7 @@ function follow(s) {
   if (!s.on) { if (playing) { p.stop(); playing = ''; } note = T('wyłączone', 'off'); return; }
   const B = bands(), it = radioModel && radioModel.userData.item(s.band, s.dial);
   if (!it || it.off > SNAP) { if (playing) { p.stop(); playing = ''; } note = T('między stacjami', 'between stations'); return; }
-  const key = s.band + ':' + it.index + ':' + (s.band === 3 ? files.length : '');
+  const key = s.band + ':' + it.index + ':' + (s.band === 3 ? filesN : '');
   if (key === playing) return;
   const src = B[s.band].src(it.index); playing = key;
   if (!src) { p.stop(); note = it.name; return; }
@@ -49,7 +49,7 @@ export const AUDIO = [
       const inp = el('input', { type: 'file', accept: 'audio/*', multiple: true });
       const info = el('p', { className: 'note', textContent: files.length ? `${files.length} ${T('plików', 'files')}` : T('Pliki grają tylko w tej karcie — nie są nigdzie wysyłane.', 'Files play only in this tab — they are not sent anywhere.') });
       inp.onchange = () => {
-        files = [...inp.files].filter((f) => f.type.startsWith('audio/') || /\.(mp3|ogg|oga|wav|flac|m4a|aac|opus)$/i.test(f.name)).slice(0, 12);
+        files = [...inp.files].filter((f) => f.type.startsWith('audio/') || /\.(mp3|ogg|oga|wav|flac|m4a|aac|opus)$/i.test(f.name)).slice(0, 12); filesN++;   // nowa lista — nowy klucz odtwarzania, także przy tej samej liczbie plików
         info.textContent = `${files.length} ${T('plików na zakresie GRAM.', 'files on the PHONO band')}`;
         if (radioModel) { radioModel.userData.setBands(bands()); radioModel.userData.set({ on: true, band: 3, dial: itemDial(0, files.length) }); follow(radioModel.userData.state); }
       };

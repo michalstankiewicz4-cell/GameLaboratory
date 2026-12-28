@@ -56,7 +56,7 @@ export function createInput(C) {
       drag.v.onV = null;
       const p0 = benchPoint(); if (!p0) return; const p = onSurface(p0, 0.08, 0.08, 0.06);
       // probówka nad wolnym gniazdem stojaka — wchodzi do niego
-      if (drag.v.gid === 'tube') { const s = freeSlotNear(p, drag.v); if (s) { putInRack(drag.v, s.r, s.i); return; } if (drag.v.inRack) { drag.v.inRack.r.tubes.delete(drag.v.inRack.i); drag.v.inRack = null; } }
+      if (drag.v.gid === 'tube') { const s = freeSlotNear(p, drag.v); if (s) { putInRack(drag.v, s.r, s.i); return; } C.unrack(drag.v); }
       if (racks.some((r) => Math.abs(p.x - r.pos.x) < 0.1 + radiusOf(drag.v) && Math.abs(p.z - r.pos.z) < 0.05 + radiusOf(drag.v))) return;
       const nearB = Math.hypot(p.x - TRIPOD.x, p.z - TRIPOD.z) < 0.09, ms = stirrers.find((m) => Math.hypot(p.x - m.pos.x, p.z - m.pos.z) < 0.07);
       const q = nearB ? TRIPOD.clone() : ms ? ms.pos.clone().setY(ms.pos.y + STIRRER.top) : p.setY(TOP); if (!nearB && q.distanceTo(BURNER_POS) < 0.13) return;

@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-28: 320 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 91 o scenie i grze, 45 o filmie, 28 o materiałach, grafice i efektach oraz 61 o lądzie, wodzie, ulicach, budowlach, blokach, pikselach, sztuce i zombie, 25 o dźwięku, 27 o pojazdach, locie, chodzeniu i bryłach sztywnych; nieprawdziwych 2 (P-352, P-365); do sprawdzenia 76.
+- 2026-12-28: 371 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 91 o scenie i grze, 45 o filmie, 28 o materiałach, grafice i efektach oraz 61 o lądzie, wodzie, ulicach, budowlach, blokach, pikselach, sztuce i zombie, 25 o dźwięku, 27 o pojazdach, locie, chodzeniu i bryłach sztywnych, 51 o laboratoriach, wspólnych oknach i narzędziach; nieprawdziwych 2 (P-352, P-365); do sprawdzenia 25.
 
 ## Punkt wznowienia audytu
 
@@ -93,12 +93,16 @@ niesprawdzone.
 
 ### P-09 · Tryb gry chemii · Stawianie sprzętu wymaga ruchu wskaźnika przed dotknięciem blatu **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): miejsce wyznacza samo dotknięcie i chwila puszczenia, a wskaźnik jest przechwycony.
+
 - **Kod**  [`js/labs/chemistry/play.js:120`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chemistry/play.js#L120), [`js/labs/chemistry/play.js:126`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chemistry/play.js#L126), [`js/labs/chemistry/play.js:270`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chemistry/play.js#L270), [`js/labs/chemistry/play.js:294`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chemistry/play.js#L294).
 - **Przyczyna**  wybór sprzętu zaczyna przenoszenie z `pl: null`. Ścieżka `pointerdown` w trybie stawiania ustawia tylko flagę, a `pointerup` wykorzystuje zapamiętany wynik z ostatniego `pointermove`. Dotknięcie i puszczenie w jednym miejscu nie wyznaczają położenia, więc zatwierdzenie kończy się bez przestawienia sprzętu. Gdy wartość istnieje, przycisk zatwierdza stary podgląd mimo zmiany punktu w końcowym zdarzeniu.
 - **Weryfikacja**  wykonanie rzeczywistych procedur zdarzeń w izolacji zakończyło stawianie z zerem zatwierdzonych pozycji.
 - **Propozycja**  podczas zatwierdzenia wyznaczać współrzędne z tego samego zdarzenia i obsłużyć przechwycenie oraz anulowanie wskaźnika. Testować wybór pustej zlewki i jedno dotknięcie blatu bez ruchu.
 
 ### P-10 · Laboratorium modeli chemii · Przebudowy chłodnicy pomijają zwalnianie jej materiałów **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): katalog przekazuje `dispose` chłodnicy, a podgląd (także „wszystkie”) go woła. Wspólne szkło zostaje.
 
 - **Kod**  [`js/labs/chem-models/chem-models.js:58`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chem-models/chem-models.js#L58), [`js/labs/chem-models/chem-models.js:126`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chem-models/chem-models.js#L126), [`js/labs/chem-models/catalog.js:118`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chem-models/catalog.js#L118), [`js/models/chem/distill.js:25`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/models/chem/distill.js#L25), [`js/models/chem/distill.js:69`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/models/chem/distill.js#L69).
 - **Przyczyna**  konstruktor ma `dispose()` zwalniające własne materiały. Katalog przekazuje podglądowi samą grupę, więc przełączenie modelu lub wariantu odłącza ją i zwalnia tylko geometrię. To ścieżka osobnego podglądu modeli, niezależna od starego #441 w pracowni chemicznej.
@@ -125,12 +129,16 @@ niesprawdzone.
 
 ### P-13 · Doktor modeli · Pusta końcówka w `clashWith` wycisza wszystkie kolizje części **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): pusty wpis niczego nie zwalnia i jest zgłaszany.
+
 - **Kod**  [`tools/doctor/modeldoctor.js:833`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/doctor/modeldoctor.js#L833), [`tools/doctor/modeldoctor.js:844`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/doctor/modeldoctor.js#L844).
 - **Przyczyna**  wpis sprawdzany jest tylko pod kątem typu. Każda nazwa pasuje do `endsWith('')`, więc pusty identyfikator staje się zgodą na kolizję ze wszystkimi komponentami.
 - **Weryfikacja**  rzeczywisty `examine()` zgłosił jedno przenikanie dwóch brył. Z `clashWith: ['']` zgłosił zero. Z `ignoreAllow: true` zgłosił ponownie jedno.
 - **Propozycja**  odrzucać puste wpisy (w tym same odstępy), pokazywać wadliwy wpis w diagnostyce i przetestować jawny wyjątek obok nowej, niepowiązanej kolizji.
 
 ### P-14 · AtomKit · Zmiana wyniku `props()` modyfikuje kolejne odczyty **[niski]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): listy i obiekt `redox` są skopiowane i zamrożone.
 
 - **Kod**  [`js/models/atoms/props.js:13`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/models/atoms/props.js#L13), [`js/labs/chemistry/elements.js:53`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/chemistry/elements.js#L53).
 - **Przyczyna**  `Object.freeze` chroni obiekt główny. Tablice `ie`, `ox` i obiekt `redox` pozostają zapisywalne, a pamięć podręczna zwraca tę samą instancję wszystkim odbiorcom w obrębie strony.
@@ -180,6 +188,8 @@ niesprawdzone.
 
 ### P-20 · Narzędzie Poligonu · Porównanie CRLF z bazą Git błędnie wykrywa miejscową zmianę **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): plik z CRLF liczy sam Git (`hash-object`), a łączenie dostaje tekst w tej samej postaci.
+
 - Klucz pliku GameLaboratory jest liczony z surowej treści katalogu roboczego. Przy wypisaniu CRLF przez Git na Windows identyczny funkcjonalnie plik różni się od zapisu LF w bazie. Zmiana wyłącznie w Poligonie może wpaść do kategorii „obie strony”, a podgląd porównania może sugerować konflikty.
 - Porównanie `workBlob` z identyfikatorem `git hash-object` wykazało różne wyniki dla tekstu CRLF i tej samej treści LF.
 - Wyliczać identyfikator treści przez Git z uwzględnieniem atrybutów właściwej ścieżki i użyć tego samego widoku treści dla porównania oraz łączenia. Sprawdzić czysty checkout z normalizacją końca linii i drugi checkout z faktyczną zmianą. [`tools/poligon/git.js:48`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/git.js#L48), [`tools/poligon/compare.js:36`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/compare.js#L36).
@@ -193,6 +203,8 @@ niesprawdzone.
 - Powiązać zmianę kadru z identyfikatorem rebuild i wersją operacji kamery albo ustawić kadr przy zastosowaniu nowego modelu przed oczekiwaniem na kompilację. [`js/labs/minerals/minerals.js:161`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/minerals/minerals.js#L161), [`js/labs/minerals/minerals.js:193`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/minerals/minerals.js#L193), [`js/labs/minerals/minerals.js:202`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/minerals/minerals.js#L202).
 
 ### P-22 · Materiały budowlane · Cegła dodana przez API znika po przeładowaniu strony **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): `brick()` zapisuje stan i odświeża podpowiedź.
 
 - `BuildingApi.brick()` aktualizuje model i licznik, ale nie zapisuje stanu sesji. `place()` i `fillHint()` robią to bezpośrednio. Jeżeli po wywołaniu `brick()` nastąpi przeładowanie przed inną operacją zapisującą, wczyta się starszy mur.
 - Test rzeczywistej metody ze stubem budowniczego odnotował jedną dodaną cegłę i zero wywołań zapisu.
@@ -208,11 +220,15 @@ niesprawdzone.
 
 ### P-24 · Mechanika · Wymiana plików radia na listę tej samej długości pozostawia poprzedni utwór **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): klucz odtwarzania ma numer listy plików.
+
 - Dla zakresu GRAM identyfikator odtwarzania składa się z pasma, numeru utworu i liczby plików. Wybranie pliku A, a następnie pliku B w tej samej pozycji i przy tej samej długości listy, zostawia identyczny klucz. Funkcja `follow()` kończy się przed przekazaniem nowego źródła odtwarzaczowi.
 - Próba dwóch jednoelementowych list A i B odnotowała tylko jedno przekazanie źródła, pliku A.
 - Po podmianie biblioteki unieważnić klucz albo użyć generacji listy. Przetestować wymianę jednego pliku na drugi bez przesuwania wskazówki. [`js/labs/mechanics/items/audio.js:31`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/items/audio.js#L31), [`js/labs/mechanics/items/audio.js:48`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/items/audio.js#L48).
 
 ### P-25 · Materiały budowlane · Po usunięciu cegieł istniejące lico nie jest od razu aktualizowane **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): `site.remove()` zdejmuje cegłę razem z jej tynkiem, a lico bez cegieł znika. Używa go też scena.
 
 - Kopiowanie wykończenia podczas odbudowy siatki uwzględnia obecnie maskę podłoża, zgodnie ze starszym #223. Jednak samo usunięcie cegły myszą albo klawiaturą pozostawia lico w `SURF`. `surfaceFor()` liczy maskę dopiero wtedy, gdy jest ponownie wywołana. Przycisk usunięcia cegły nie doprowadza do tego, więc tynk może pozostać bez podłoża i być trafiany przez narzędzie z aktualnego widoku.
 - Próba procedury usuwania zdjęła ostatnią cegłę, a w mapie lica nadal została powierzchnia ze starym wykończeniem.
@@ -228,6 +244,8 @@ niesprawdzone.
 
 ### P-27 · Warsztat mechaniki · Łączenie może użyć części z wyczyszczonego stołu **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): usunięcie części i wyczyszczenie stołu kasują oczekujące łączenie, przeciąganie i trzymany przycisk.
+
 - `startLink()` zachowuje obiekt źródłowy w `linkFrom`. Usunięcie tej części i `clear()` nie kasują odwołania. Następne kliknięcie przekazuje do `link()` nieistniejące już źródło. Funkcja próbuje dopasować części lub utworzyć zapis połączenia, mimo że jednego elementu nie ma na stole.
 - Test uruchomił oczekujące łączenie, wyczyścił stół i kliknął nowy element. Wywołanie nadal otrzymało usunięte źródło.
 - Czyścić oczekujące połączenie przy usunięciu części oraz przy podmianie zestawu. Przed zatwierdzeniem sprawdzić, czy oba końce należą do obecnego stołu. [`js/labs/mechanics/workshop/workshop.js:77`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L77), [`js/labs/mechanics/workshop/workshop.js:228`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L228), [`js/labs/mechanics/workshop/workshop.js:323`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L323), [`js/labs/mechanics/workshop/workshop.js:357`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/mechanics/workshop/workshop.js#L357).
@@ -241,6 +259,8 @@ niesprawdzone.
 - Zachować ostatni potwierdzony stan i jawnie rozliczyć kroki, które nie doszły do skutku. Jeżeli nie da się ich wiarygodnie odtworzyć, zwrócić stan nieukończony lub przerwanie. Odróżnić koniec świata od przełączenia sposobu liczenia. [`js/behaviors/land/deform/shell.js:43`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/deform/shell.js#L43), [`js/behaviors/land/deform/shell.js:54`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/deform/shell.js#L54), [`js/behaviors/land/deform/shell.js:80`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/deform/shell.js#L80), [`js/labs/items/deform/deform.js:134`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/items/deform/deform.js#L134).
 
 ### P-29 · Chemia · Animacja probówki może pozostawić sprzeczne informacje o zajętości stojaka **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): w ruchu gniazdo zostaje przy probówce. Po odłożeniu gdzie indziej zwalnia się z obu stron, a zwolnić je może tylko jego właściciel.
 
 - Pętla stojaka usuwa wpis `r.tubes`, kiedy probówka ma aktywną animację, lecz zostawia `v.inRack`. Po końcu animacji wpis stojaka nie wraca. Zapis obserwuje stojak jako pusty, a naczynie nadal wskazuje poprzednie gniazdo. Późniejsze przeniesienie starej probówki usuwa wpis tego gniazda nawet wtedy, gdy trafiła do niego już inna probówka.
 - W próbie dwóch pustych probówek przeniesienie pierwszej usunęło zapis gniazda zajętego przez drugą, chociaż druga nadal wskazywała to gniazdo.
@@ -266,11 +286,15 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-32 · Narzędzie Poligonu · Awaria procesu Git nie trafia do obsługi błędów łączenia **[niski]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): awaria Gita to błąd z powodem, a plik zostaje bez zmian.
+
 - `spawnSync` przy braku możliwości uruchomienia Git zwraca błąd i `status: null`. Warunek `status < 0 || status > 127` nie wychwytuje tego stanu. Podgląd wyświetla „konflikty: null”. Przy zapisie polecenie próbuje użyć brakującego stdout i kończy się błędem zapisu. Ma to znaczenie zwłaszcza w razie awarii po odczytaniu historii, w trakcie grupowego łączenia.
 - Test z nieistniejącym programem, na rzeczywistej funkcji diagnostyki, zwrócił `text: undefined, conflicts: null`.
 - Najpierw obsłużyć `error`, zakończenie sygnałem i `status` bez liczby. Zapisywać plik dopiero po uzyskaniu tekstu. [`tools/poligon/compare.js:24`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/compare.js#L24), [`tools/poligon/actions.js:26`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/actions.js#L26), [`tools/poligon/report.js:11`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/report.js#L11).
 
 ### P-33 · Chemia · Zapis w chwili wyjmowania sprzętu z szafki odtwarza go pod blatem **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): wyjmowanie z szafki jest jedną czynnością od początku. Wymuszony zapis bierze miejsce docelowe.
 
 - Dodanie naczynia z szafki ustawia je pod blatem i opóźnia `flight()` o 350 ms. W tym czasie naczynie nie ma jeszcze animacji, więc `busy()` zezwala na zapis. Migawka utrwala położenie pod blatem, choć użytkownik wybrał miejsce na blacie. Po wczytaniu naczynie zachowuje tę pozycję i nie ma już ruchu, który miał je przenieść.
 - W próbie po wybraniu wysokości blatu 1 m stan do zapisu zawierał położenie na wysokości 0,22 m bez aktywnej animacji. Po usunięciu naczynia timer nadal przekazał je do procedury ruchu.
@@ -294,11 +318,15 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-36 · Zegarmistrz · Rozłożenie mechanizmu zostawia ustawienia ruchomych części z ostatniego użycia **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): rozłożenie przywraca obroty wewnątrz części, sprężyny i stronę mechanizmu.
+
 - `reset()` porzuca symulację, zeruje liczbę części i położenie wskaźnika wysunięcia koronki. `layOut()` ustawia położenie i obrót grup części. Nie przywraca wewnętrznych obrotów kół, wskazówek, stanu geometrii sprężyny aktualizowanych przez `pose()`. Po rozłożeniu pętla omija `pose()`, więc stan przygotowanych do składania modeli zależy od poprzedniego naciągu i nastawy.
 - Izolowana próba na rzeczywistych procedurach rozkładania przeniosła część na matę i wyzerowała postęp. Wewnętrzny obrót koła pozostał na wartości 1,625 rad.
 - Przy rozkładaniu przywracać model do pozycji początkowej razem z jego stanem wewnętrznym. Porównać macierz położenia części na macie przy pierwszym otwarciu oraz po złożeniu, nastawie i rozłożeniu. [`js/labs/watchmaker/watchmaker.js:129`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/watchmaker/watchmaker.js#L129), [`js/labs/watchmaker/watchmaker.js:170`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/watchmaker/watchmaker.js#L170), [`js/labs/watchmaker/watchmaker.js:212`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/watchmaker/watchmaker.js#L212), [`js/labs/watchmaker/watchmaker.js:310`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/watchmaker/watchmaker.js#L310).
 
 ### P-37 · Zegarmistrz · Symulacja wystartuje, zanim ostatnia część dotrze do mechanizmu **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): fizyka rusza, gdy ostatnia część jest na miejscu. `assemble()` nadal składa od razu.
 
 - `place(true)` zalicza część przed animacją montażu. Po ostatnim kliknięciu tworzy instancję zegarka, a pętla pozwala jej działać, mimo że ostatnia część wciąż jest w tablicy `fly`. API i przyciski od razu przyjmują nakręcanie i nastawianie. Prowadzi to do niespójności między stanem mechanizmu na ekranie a stanem dostępnym dla automatyzacji.
 - Test ostatniego kroku montażu wywołał start zegarka, gdy część miała nadal rodzica poza mechanizmem i była wpisana do kolejki lotu.
@@ -306,17 +334,23 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-38 · Doktor ścieżek · Zwykłe formaty grafik i wideo mogą wypaść z kontroli ładowania **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): sprawdzane są wszystkie formaty i atrybuty źródeł (`src`, `srcset`, `poster`, `href`, `data`).
+
 - Kontrola CSS wybiera z zamkniętej listy rozszerzeń. Nie obejmuje m.in. `webp`, `avif` i `webm`. Kontrola HTML szuka też jedynie `script[src]` i `link[href]`, więc brakujący `img[src]` lub `video[src]` może przejść po uruchomieniu `--strict`. To inny przypadek niż wcześniejszy #388 dotyczący spacji przy znaku równości.
 - Uruchomienie rzeczywistego narzędzia `--strict` na stronie z nieistniejącymi obrazem WebP, filmem WebM i tłem AVIF zakończyło się kodem 0 i liczbą 0 przerwanych ładowań.
 - Dla obsługiwanych atrybutów odczytywać cały adres i sprawdzać, czy jego lokalny cel istnieje. Dodać standardowe atrybuty źródeł mediów i przykłady z poprawną oraz brakującą grafiką WebP. [`tools/paths.mjs:29`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/paths.mjs#L29), [`tools/paths.mjs:50`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/paths.mjs#L50), [`tools/paths.mjs:74`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/paths.mjs#L74).
 
 ### P-39 · Doktor jakości · Raport zapisu zaniża liczbę części, które mogły nie zostać sprawdzone **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): po limicie zgłoszeń przebieg jest niepełny (`save/partial`) i nie zamyka wpisów historii.
+
 - Limit zgłoszeń wewnątrz pętli przerywa tylko sprawdzanie wariantów danego pola. Kolejne pole wciąż wykona pierwszą próbę, po której pozostałe warianty mogą zostać pominięte. Podsumowanie podaje liczbę wszystkich wybranych części, bez informacji, które warianty zostały przerwane. Ten sam przebieg klasyfikuje scenę jako w pełni sprawdzoną na potrzeby historii, więc starszy błąd z pominiętego wariantu może przejść do „znikniętych”.
 - Próba z trzema polami i czterema wariantami mogła wykonać 12 sprawdzeń. Wykonała 7, w tym 1 dla ostatniego pola. Wynik nie zawierał znacznika niepełności.
 - Rejestrować wykonane pary pole–wariant. Po osiągnięciu limitu zgłoszeń zachować pokrycie prób albo oznaczyć przebieg jako częściowy i nie używać go do zamykania nieobecnych wpisów historii. [`tools/quality/saves.mjs:43`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/quality/saves.mjs#L43), [`tools/quality/saves.mjs:57`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/quality/saves.mjs#L57), [`tools/quality/browser.mjs:75`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/quality/browser.mjs#L75), [`tools/quality.mjs:130`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/quality.mjs#L130).
 
 ### P-40 · Doktor jakości · Klasyczny skrypt jest akceptowany, jeśli parsuje się jako moduł **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): sposób ładowania bierze się ze stron. Plik podłączony na dwa sposoby musi przejść oba.
 
 - Typ wykonania jest wyznaczany z treści JavaScript. Dla źródła bez `import` i `export` pracownik najpierw próbuje parsować jako moduł i akceptuje sukces nawet wtedy, gdy plik jest w HTML podłączony przez klasyczne `<script src>`. Na przykład `await` na najwyższym poziomie jest wtedy poprawny dla analizatora, ale przeglądarka nie uruchomi klasycznego skryptu.
 - Proces pracownika przyjął plik `await Promise.resolve();`. Ten sam plik przekazany do rzeczywistego parsera klasycznego `vm.Script` zgłosił `SyntaxError`.
@@ -347,6 +381,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 - Używać maski warstw jako części klucza i ustawiać ją na proxy. Śledzić zmianę maski w czasie działania albo kwalifikować wyłącznie warstwę domyślną. [`js/engine/merging.js:59`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/merging.js#L59), [`js/engine/merging.js:107`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/merging.js#L107), [`js/engine/merging.js:143`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/merging.js#L143).
 
 ### P-44 · Historia Doktora jakości · Dwa miejsca tego samego błędu w pliku zlewają się w jedno **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): historia pamięta liczbę takich samych miejsc i pokazuje jej zmianę (2 → 1).
 
 - Klucz historii pomija numer wiersza i normalizuje liczby w komunikacie. Gdy w jednym pliku są dwa niezależne naruszenia z identycznym komunikatem, drugi wpis tylko zwiększa licznik tej samej pozycji. Naprawa jednego wystąpienia nie pojawia się w „znikniętych”, bo pozostałe wystąpienie utrzymuje wspólny wpis jako obecny. Sama suma znalezisk może się zgadzać, ale historia poszczególnych miejsc jest niepełna.
 - Dwa zgłoszenia testowe, z wierszy 2 i 24, utworzyły pierwszy wpis o liczności 2. Po usunięciu jednego drugi nadal był obecny, a historia miała 0 wpisów zamkniętych.
@@ -870,12 +906,16 @@ W trakcie audytu `main` przeszedł na [`ed0c59b`](https://github.com/michalstank
 
 ### P-93 · Blog · Godzina w RSS może przesunąć się o dzień przy zmianie czasu letniego **[niski]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): przesunięcie strefy obowiązuje dokładnie w tej chwili. Godziny, której nie było, generator nie przyjmuje.
+
 - **Kod**  [Wyliczenie przesunięcia strefy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/ed0c59bb098aacc0aff8918447828d0c20fffd99/tools/blog/build.mjs#L30-L37), [godzina w metadanych wpisu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/ed0c59bb098aacc0aff8918447828d0c20fffd99/tools/blog/build.mjs#L165-L167), [data publikacji w RSS](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/ed0c59bb098aacc0aff8918447828d0c20fffd99/tools/blog/build.mjs#L271-L279).
 - **Przyczyna i skutek**  Godzina wpisu jest deklarowana w polskim czasie lokalnym. Generator najpierw używa jej jako godziny UTC, żeby wyznaczyć przesunięcie Warszawy. W pobliżu przejścia na czas letni może to dać przesunięcie z innej strony zmiany. Generator przyjmuje też czas lokalny przypadający w pominiętej godzinie.
 - **Potwierdzenie w Node.js**  Dla wpisu z 29 marca 2026 r. o 01:30 generator zapisał `2026-03-29T01:30+02:00` i datę RSS 28 marca o 23:30 UTC. Poprawne przesunięcie o 01:30 czasu lokalnego to +01:00, czyli 29 marca o 00:30 UTC. Zapis 02:30, którego tego dnia nie było w Warszawie, również został przyjęty.
 - **Propozycja**  Konwertować podaną godzinę jako czas ścienny w `Europe/Warsaw` i odrzucać godziny nieistniejące. Dla godziny powtarzanej jesienią ustalić wybór wystąpienia albo pozwolić autorowi doprecyzować przesunięcie.
 
 ### P-94 · Blog · Dwa wpisy mogą zostać wzajemnie oznaczone jako swoje odpowiedzi **[niski]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): kółko odpowiedzi to błąd, a kolejność spisu jest jedna, niezależna od folderów.
 
 - **Kod**  [Sortowanie i weryfikacja `replyTo`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/ed0c59bb098aacc0aff8918447828d0c20fffd99/tools/blog/build.mjs#L121-L132), [wytwarzanie odnośników wątku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/ed0c59bb098aacc0aff8918447828d0c20fffd99/tools/blog/build.mjs#L169-L172).
 - **Przyczyna i skutek**  Walidacja wykrywa bezpośrednie wskazanie wpisu na siebie, lecz przyjmuje cykle między różnymi wpisami. Oba wpisy mogą jednocześnie pokazywać drugi jako rodzica i odpowiedź. Komparator spisu również staje się niespójny, ponieważ dla tej samej pary w obu kierunkach preferuje wpis, który uznaje drugi za rodzica.
@@ -902,12 +942,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-96 · Doktor jakości · Powolna awaria API jest traktowana jak ostrzeżenie o wydajności **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): wynik wolnego wywołania jest oceniany jak każdy inny. Czas to osobna uwaga.
+
 - **Kod**  [Odpowiedź przyjęta po dodatkowym czasie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/probe.mjs#L90-L107), [klasyfikacja i reset kontekstu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/probe.mjs#L118-L144), [analogiczne obciążenie zasobu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/probe.mjs#L155-L167).
 - **Przyczyna i skutek**  Po dodatkowym czasie wynik ma flagę `slow` także wtedy, gdy zawiera wyjątek lub nierozwiązaną obietnicę. Pętla najpierw obsługuje `slow` i odtwarza kontekst. To omija analizę wyjątku, kasuje przechwycone błędy strony i pomija pozostałe argumenty metody. Raport może uznać awarię za zwykłą wolną pracę.
 - **Potwierdzenie w Node.js**  Z zegarem i przeglądarką zastąpionymi kontrolowanymi interfejsami rzeczywisty `probePage()` dostał po 25 s `TypeError` oraz zdarzenie błędu strony. Jedynym wynikiem było ostrzeżenie `api/slow`, a metoda została wywołana tylko raz.
 - **Propozycja**  Traktować czas jako dodatkowy wymiar wyniku. Najpierw zaklasyfikować stan zakończenia i zapisać zebrane błędy, a dopiero potem dodać ostrzeżenie o czasie lub zmienić kontekst.
 
 ### P-97 · Doktor jakości · Utrata strony w dodatkowym oknie czasu wygląda jak zawieszenie **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): utrata strony zostaje utratą strony, z prawdziwym czasem.
 
 - **Kod**  [Przekształcenie odrzucenia ewaluacji i obsługa granicy czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/probe.mjs#L92-L105), [rozróżnianie zawieszenia i utraty kontekstu przez pętlę](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/probe.mjs#L130-L136).
 - **Przyczyna i skutek**  Po 20 s Doktor przechodzi do dodatkowego oczekiwania. Jeśli ewaluacja w tym czasie zwróci `dead`, funkcja natychmiast zamienia go na `hang`. Raport przypisuje metodzie brak odpowiedzi przez pełne 120 s, choć wcześniej otrzymał informację o utracie kontekstu.
@@ -973,6 +1017,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-103 · Doktor uznaje przebieg z błędem startu za podstawę diagnozy zawieszenia
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): zawieszenie jest przypisane zapisowi tylko wtedy, gdy czysty start nie miał błędów.
+
 - **Kod**  [Rejestrowanie błędów strony](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/browser.mjs#L110-L120), [zapis podstawy porównania i klasyfikacja](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/browser.mjs#L128-L141).
 - **Przyczyna i skutek**  Jeżeli karta ładowania zniknie, przebieg `clean` zasila `cleanOk` także po wyjątku w kodzie startowym. Późniejsze przekroczenie czasu w `values` może wówczas otrzymać `browser/hang` z wyjaśnieniem, że strona startuje z czystym magazynem. Sam przebieg kontrolny zawiera już błąd, więc Doktor nie ma potwierdzenia prawidłowego startu.
 - **Potwierdzenie w Node.js**  Uruchomiłem rzeczywisty `runBrowser()` z kontrolowanym interfejsem Playwright. W pierwszej próbie `clean` zakończył się ze statusem `ok` i jednym `browser/pageerror`. `values` zgłosił `browser/hang`, tak samo jak w próbie z bezbłędnym `clean`. W obu testach `values` dwukrotnie przekroczył limit.
@@ -988,6 +1034,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Rozdzielić budżet pracy renderera od przerwy wymuszonej przez limiter. Przy ograniczonej częstotliwości oprzeć powrót jakości na zmierzonym czasie pracy albo ostrożnie próbować wyższego poziomu, z wycofaniem po pogorszeniu płynności.
 
 ### P-105 · Doktor pomija wyjątki z końcowego wczytania prawidłowego zapisu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): po ostatnim wczytaniu jest ta sama chwila na klatki i odczyt wyjątków.
 
 - **Kod**  [Bufor zdarzeń wyjątku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/saves.mjs#L19-L24), [kontrola po uszkodzonych danych i ostatnie przywrócenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/saves.mjs#L49-L73).
 - **Przyczyna i skutek**  Każde wczytanie zmienionych danych ma okno na wykonanie kilku klatek i odczyt bufora `pageerror`. Końcowa próba z poprawnymi danymi sprawdza tylko wartość zwracaną przez `restore()` i od razu zamyka kontekst. Wyjątek ze zdarzenia strony po odtworzeniu może zostać pominięty, mimo że końcowa próba służy wykryciu popsutego stanu gry.
@@ -1066,6 +1114,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-114 · Limit zgłoszeń Doktora zapisu nie zatrzymuje prób następnych pól
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): limit kończy obie pętle, a dobry zapis jest sprawdzany zawsze.
+
 - **Kod**  [Pętle po polach i rodzajach próby](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/saves.mjs#L42-L46), [rejestrowanie błędów i warunek limitu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/saves.mjs#L55-L67).
 - **Przyczyna i skutek**  Po osiągnięciu sześciu zgłoszeń zwykłe `break` kończy tylko wewnętrzną pętlę po rodzajach próby. Każde następne pole nadal dostaje pierwszą próbę i może dopisać kolejne zgłoszenie. Zwiększa to czas i rozmiar raportu oraz przypadkowo zmienia pokrycie rodzajów po osiągnięciu limitu.
 - **Potwierdzenie w Node.js**  Rzeczywisty `probeSaves()` z interfejsem testowym zwrócił 16 zgłoszeń w 16 próbach dla 12 pól, gdy każda próba zgłaszała jeden wyjątek. Prawidłowy zapis kontrolny nadal został wczytany na końcu.
@@ -1136,6 +1186,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Obliczać klucz docelowy przed sprawdzaniem istnienia. Używać tej samej normalizacji przy instalacji i zapisie, tak żeby wariant nazwy nie omijał ochrony istniejącego zasobu.
 
 ### P-123 · Historia Doktora scala różne błędy HTTP na tej samej stronie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): nieudane żądania mają w kluczu kod i ścieżkę.
 
 - **Kod**  [Normalizacja komunikatów i klucz zgłoszenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/history.mjs#L17-L20), [scalanie wyników i ustalenie, co zniknęło](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/history.mjs#L36-L54), [tworzenie komunikatu z kodem i adresem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/tools/quality/browser.mjs#L110-L115).
 - **Przyczyna i skutek**  Historia usuwa wszystkie liczby z komunikatu. Tym samym usuwa rozróżnienie między kodami odpowiedzi i nazwami numerowanych zasobów. Dwie różne awarie stają się jednym wpisem. Jeśli naprawiono jedną, historia może przedstawić obie jako jeden trwający problem.
@@ -1314,6 +1366,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-142 · Doktor pomija niedopasowaną część filtra stron i zalicza pozostałą część
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): każda fraza `--pages` musi pasować do jakiejś strony.
+
 - **Kod**  [Filtrowanie stron po dowolnej podanej frazie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/tools/quality.mjs#L84-L89), [sprawdzenie pokrycia już przefiltrowanej listy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/tools/quality.mjs#L102-L109).
 - **Przyczyna i skutek**  Wykrywana jest wyłącznie całkowicie pusta lista. Jeśli podano dwie frazy i jedna jest błędna, Doktor wykonuje tylko znalezioną część i może zgłosić pełny sukces bez informacji o pominięciu.
 - **Potwierdzenie w Node.js**  Oryginalny skrypt CLI uruchomiony na małym katalogu z kontrolowanym interfejsem przeglądarki zwrócił kod 0 dla `--pages=labs/a,typo`. Raport zawierał wyłącznie `labs/a.html` i nie oznaczył kontroli jako niepełnej.
@@ -1321,12 +1375,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-143 · Błędne parametry podziału lub limitu czasu nie są odrzucane przez Doktora
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): zły `--shard`, `--timeout` albo `--settle` to sprawdzenie niepełne.
+
 - **Kod**  [Domyślna wartość po błędzie składni podziału](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/tools/quality.mjs#L84-L88), [walidacja konfiguracji i przekazanie czasów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/tools/quality.mjs#L90-L99).
 - **Przyczyna i skutek**  Błędny `--shard` jest zamieniany na `1/1`. Z kolei `--timeout` i `--settle` są przekazywane bez sprawdzenia zakresu i skończoności liczby. Można uruchomić inną część lub przekazać silnikowi nieprawidłowy limit mimo deklaracji, że zła konfiguracja oznacza niepełną kontrolę.
 - **Potwierdzenie w Node.js**  `--shard=typo` uruchomił cały katalog i zwrócił kod 0. Próba z `--timeout=typo --settle=-1` przekazała interfejsowi testowemu odpowiednio `NaN` i −1 oraz nie zgłosiła błędu konfiguracji. Nie badano reakcji przeglądarki na takie wartości.
 - **Propozycja**  Wymagać całkowitego numeru części i jej liczby w relacji `1 ≤ i ≤ n`, dodatniego skończonego timeoutu oraz skończonego nieujemnego czasu stabilizacji. Rozróżnić brak argumentu i podaną nieprawidłową wartość.
 
 ### P-144 · Błędny kształt listy wyjątków może usunąć cały wynik kontroli
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): zła lista wyjątków jest zgłoszona, a raport powstaje.
 
 - **Kod**  [Wczytanie listy wyjątków bez sprawdzenia typu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/tools/quality.mjs#L43-L46), [przetwarzanie wyników i zapis raportu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/tools/quality.mjs#L114-L136).
 - **Przyczyna i skutek**  Poprawny składniowo JSON z obiektem w miejscu listy przechodzi odczyt. Narzędzie wywołuje `allow.find()` dopiero wtedy, gdy rzeczywiście znajdzie błąd. W takim przebiegu proces przerywa się przed zapisaniem raportu, a przebieg bez błędów może tę złą konfigurację zaliczyć.
@@ -1609,6 +1667,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-175 · Opcje zamykają otwarte okno schowane za inną kartą na telefonie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): w szufladzie przełącznik pokazuje zasłonięte okno. Zamyka tylko to, które widać.
+
 - **Kod**  [Stan kart w wąskiej szufladzie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/ui/shell/windows.js#L224-L248), [publiczne przełączenie okna](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/ui/shell/windows.js#L390-L395), [otwieranie okna](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/ui/shell/windows.js#L66-L72).
 - **Przyczyna i skutek**  Kontrakt przełącznika przewiduje pokazanie okna, gdy otwarte okno jest zasłonięte przez inną kartę. Wykrywa wyłącznie klasę `tabOff` z panelu szerokiego. Szuflada używa wyboru `drSel`, więc wywołanie `toggle()` dla jej nieaktywnej karty może zamknąć okno i zapisać ten wybór.
 - **Potwierdzenie w Node.js**  Publiczny przełącznik uruchomiony z izolowanym DOM oraz dwiema otwartymi kartami A i B zamknął B po wywołaniu `toggle('B')`, gdy wybrana była A.
@@ -1624,6 +1684,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Rozróżnić geometryczne zagłębienie, podparcie i stabilne lądowanie. HUD i reguły powinny bazować na stanie podparcia lub lądowania, zgodnie z kontraktem.
 
 ### P-177 · Zmiana karty szuflady usuwa przycisk z fokusem klawiatury
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): przyciski kart zostają te same, zmienia się tylko ich stan. Dotyczy też szerokich paneli.
 
 - **Kod**  [Tworzenie kart szuflady i przełączanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/ui/shell/windows.js#L216-L238), [przebudowa kart szerokich paneli](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/ui/shell/windows.js#L273-L286).
 - **Przyczyna i skutek**  Zmiana wyboru przelicza klucz listy i wymienia wszystkie przyciski kart przez `replaceChildren()`. Jeśli użytkownik uaktywnił kartę klawiaturą, dotychczasowy przycisk z fokusem znika. Nowy odpowiednik nie otrzymuje fokusu.
@@ -2799,12 +2861,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-310 · Doktor ścieżek traktuje komentarze i przykładowy tekst jak aktywne ładowania
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): komentarze i zwykłe napisy to nie ładowania.
+
 - **Kod**  [rozpoznawanie ładowań wyrażeniem regularnym](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L29-L31), [skanowanie surowej treści plików](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L51-L59).
 - **Przyczyna i skutek**  Skaner analizuje surowy tekst. Rozpoznaje znaczniki z komentarzy HTML oraz zapisy importu z komentarzy i napisów JavaScript. Tryb `--strict` może z tego powodu przerwać weryfikację poprawnej strony.
 - **Potwierdzenie w Node.js**  W katalogu prób kontrola wskazała trzy nieużywane pliki z komentarza HTML, komentarza JS i napisu JavaScript. Sama ich obecność dała błędy ładowania.
 - **Propozycja**  Pomijać komentarze i rozpoznawać składnię właściwą dla formatu. Testować prawdziwe ładowanie oraz identyczny zapis w komentarzu lub tekście.
 
 ### P-311 · Doktor ścieżek rozwiązuje zasoby HTML z pominięciem elementu base
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): adresy strony liczą się od `<base>`.
 
 - **Kod**  [wybór katalogu rozwiązywania ścieżki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L39-L47), [katalog HTML przekazany do kontroli](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L51-L59).
 - **Przyczyna i skutek**  Kontrola używa katalogu pliku HTML. Gdy dokument wyznacza inny bazowy adres przez `<base href>`, przeglądarka używa go dla ścieżek względnych, a narzędzie nadal sprawdza poprzedni katalog.
@@ -2813,12 +2879,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-312 · Doktor może przeoczyć brak pliku o dłuższym rozszerzeniu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): sprawdzany jest cały adres.
+
 - **Kod**  [dopasowanie prefiksu rozszerzenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L29-L31), [weryfikacja skróconej ścieżki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L52-L59).
 - **Przyczyna i skutek**  Rozpoznawanie adresu nie wymaga granicy po rozszerzeniu. Skaner może odciąć końcową część nazwy i sprawdzić istnienie innego pliku.
 - **Potwierdzenie w Node.js**  Dla `src="assets/only.js.map"` w katalogu istniał wyłącznie `assets/only.js`. Kontrola z `--strict` zgłosiła zero błędów ładowania. Przypadek różni się od P-38, w którym cały adres pliku o nieobsługiwanym formacie wypadał z kontroli.
 - **Propozycja**  Odczytać całe pole adresu przed klasyfikacją formatu. Usuwać zapytanie i fragment dopiero po odczytaniu adresu, a istnienie sprawdzać dla pełnej nazwy.
 
 ### P-313 · Nowe wykluczenie dokumentacji poligonu wycisza sąsiednie ścieżki
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): wykluczenie obejmuje folder albo plik, nie początek nazwy.
 
 - **Kod**  [wykluczenia według początku ścieżki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L19-L24), [pomijanie dokumentów przed kontrolą](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/paths.mjs#L61-L69).
 - **Przyczyna i skutek**  Wyjątek dla katalogu `docs/poligon` jest stosowany przez `startsWith()`. Dlatego pomija również pliki i katalogi o nazwie zaczynającej się od tego prefiksu, niezależnie od tego, czy należą do celowo wyłączonej dokumentacji.
@@ -2836,12 +2906,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-315 · Otwarta konsola pokazuje wpis wycofany już z dziennika
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): wpis wycofany z dziennika znika też z listy.
+
 - **Kod**  [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L31-L40) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L141-L161).
 - **Przyczyna i skutek**  Przy dodawaniu wpisu `LabLog` wyrzuca najstarszy rekord po przekroczeniu 600. Konsola przy aktywnym filtrze pomija nowe wpisy z innej kategorii i pozostawia w tabeli rekord wycofany przez dziennik. Licznik kategorii i liczba widocznych wierszy rozchodzą się.
 - **Potwierdzenie w Node.js**  Otworzyłem filtr ostrzeżeń przy dwóch ostrzeżeniach. Po dodaniu 599 wpisów `info` rejestr i licznik obejmowały jedno ostrzeżenie, a konsola nadal miała dwa wiersze.
 - **Propozycja**  Przekazywać konsoli informację o usuniętym wpisie albo uzgadniać wiersze filtrowanej listy z aktualnym `LabLog.entries` po zmianie bufora.
 
 ### P-316 · Wyczyszczenie dziennika przez API może podwoić kolejny wpis
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): wyczyszczenie dziennika odświeża konsolę, a wpis nie pojawia się dwa razy.
 
 - **Kod**  [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L33-L40) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L71-L78) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L150-L161).
 - **Przyczyna i skutek**  Po `LabLog.clear()` konsola nadal trzyma poprzednią kategorię. Kolejny wpis z innej kategorii powoduje przełączenie filtra na `all` i pełną przebudowę z tym wpisem. Subskrypcja po powrocie z przebudowy dokłada go ponownie. Przycisk `Clear` konsoli sam odświeża widok.
@@ -2850,12 +2924,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-317 · Ponowna rejestracja zakładki konsoli zostawia duplikat
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): ponowna rejestracja zastępuje kartę. `log` jest zastrzeżone.
+
 - **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L113-L134).
 - **Przyczyna i skutek**  `addTab()` dopisuje przycisk i panel przy każdej rejestracji, a mapa przechowuje tylko ostatni panel dla danego identyfikatora. Stary panel zostaje w DOM i przestaje podlegać przełączaniu widoczności.
 - **Potwierdzenie w Node.js**  Dodałem zakładkę `api`, otworzyłem ją i zarejestrowałem ponownie pod tym samym identyfikatorem. Oba przyciski były aktywne i oba panele widoczne.
 - **Propozycja**  Sprawdzać unikalność identyfikatorów przed montażem albo zastępować panel, przycisk i callback jako komplet. Zarezerwować `log` dla konsoli.
 
 ### P-318 · Zapamiętana zakładka konsoli zależy od kolejności rejestracji
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): karty montują się razem, a zapamiętana wraca także wtedy, gdy strona doda ją później.
 
 - **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L113-L134) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L183-L198).
 - **Przyczyna i skutek**  Każde `addPane()` od razu wykonuje `showTab(st.tab)`. Jeśli zapamiętanej zakładki jeszcze nie zamontowano, zapis zostaje zastąpiony przez `log`, zanim pętla dojdzie do właściwej zakładki.
@@ -2864,12 +2942,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-319 · Otwarcie zakładki przez API odświeża również poprzednią zakładkę
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): karta odświeża się raz.
+
 - **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L120-L134) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L163-L169).
 - **Przyczyna i skutek**  `open(id)` najpierw wywołuje `show(true)`, które uruchamia callback obecnej zakładki, a potem `showTab(id)`, które uruchamia callback docelowy. Powtórne otwarcie tej samej zakładki uruchamia jej odświeżenie dwa razy.
 - **Potwierdzenie w Node.js**  Przejście z `a` do `b` zwróciło kolejność callbacków `a, b`. Następne `open("b")` zwróciło `b, b`.
 - **Propozycja**  Ustalić zakładkę docelową przed otwarciem i uruchomić jej `onShow` raz.
 
 ### P-320 · Własne statystyki modelu odłączają standardowe pola wydajności
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): zwykłe statystyki modelu wracają po własnych.
 
 - **Kod**  [ui/shell/perf.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/perf.js#L19-L31) · [ui/shell/perf.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/perf.js#L65-L82).
 - **Przyczyna i skutek**  `modelRows()` podmienia zawartość siatki ze statystykami modelu. Następne `model()` nadal zapisuje wyniki do pierwotnych elementów, które zostały odłączone od panelu.
@@ -2878,12 +2960,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-321 · Słownik fragmentów pomija wpisy rozpoczynające się wielką literą
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): fragment pasuje z wielkiej i małej litery.
+
 - **Kod**  [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/i18n.js#L32-L36) · [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/i18n.js#L41-L52) · [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/i18n.js#L105-L109).
 - **Przyczyna i skutek**  Obsługa dopasowania przewiduje zmianę wielkości pierwszej litery przez `flip()`, ale wzorzec rejestruje tylko dosłowne klucze. Gdy fragment ma w zdaniu inną pierwszą literę, funkcja zamieniająca nigdy go nie otrzymuje.
 - **Potwierdzenie w Node.js**  Po dodaniu `warning → ostrzeżenie` jako fragmentu `warning after launch` zostało częściowo przetłumaczone. `Warning after launch` pozostało bez zmiany.
 - **Propozycja**  Zbudować wzorzec z obiema wersjami pierwszej litery i zachować dopasowanie dokładne jako nadrzędne przy kolizji kluczy.
 
 ### P-322 · Druga operacja ładowania usuwa postęp nadal trwającej pierwszej
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): każde ładowanie ma swoją kartę i dziennik. Po nowszym wraca karta starszego.
 
 - **Kod**  [ui/shell/loader.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/loader.js#L65-L81).
 - **Przyczyna i skutek**  `LabLoad.run()` usuwa bieżącą kartę, a callback starszej operacji wykonuje kroki tylko wtedy, gdy nadal ma aktywną kartę. Po zakończeniu nowszego zadania nie ma karty reprezentującej starsze zadanie. Znikają również jego kolejne kroki z dziennika.
@@ -2892,12 +2978,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-323 · Zwinięte okno pulpitu ma pustą zakładkę w mobilnej szufladzie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): w szufladzie okno zawsze ma treść, a zwinięcie zostaje dla szerokiego ekranu.
+
 - **Kod**  [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L224-L248) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L261-L266) · [ui/shell/windows.css](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.css#L30-L34) · [ui/shell/windows.css](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.css#L120-L126).
 - **Przyczyna i skutek**  Przejście do wąskiego układu przenosi okno z klasą `folded` i dodaje `docked`. W szufladzie ta kombinacja ukrywa treść, a osobna reguła ukrywa nagłówek z przyciskiem rozwijania. Wybranie zakładki lub wykonanie `LabWindows.show()` zostawia zwinięcie bez zmian.
 - **Potwierdzenie w Node.js**  Rozpocząłem od zapisanego `folded: true`, przełączyłem układ na wąski i otworzyłem okno z API. Wybrany panel miał klasy `folded docked drSel`. Reguły CSS nadal ukrywają jego treść i nagłówek.
 - **Propozycja**  W szufladzie zawsze pokazywać treść wybranego okna. Zachować zapisane zwinięcie jako preferencję dla szerokiego panelu.
 
 ### P-324 · Po zwężeniu okna oba boczne panele mogą zasłonić widok sceny
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): panele zwężają się z oknem do 45 %, a po poszerzeniu wracają do wybranej szerokości.
 
 - **Kod**  [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L168-L177) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L292-L311) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L367-L375) · [ui/shell/windows.css](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.css#L39-L45).
 - **Przyczyna i skutek**  Szerokości paneli są ograniczane do 45% przy odczycie zapisu i podczas przeciągania. Zdarzenie `resize` przelicza marginesy sceny z istniejących szerokości CSS, które pozostają w pikselach. Powyżej progu mobilnego oba panele mogą zajmować więcej niż cała dostępna szerokość.
@@ -2906,12 +2996,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-325 · Wadliwy wpis jednego okna przerywa zapis otwarcia lub zwinięcia
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): popsuty wpis okna jest pomijany przy odczycie.
+
 - **Kod**  [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L38-L44) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L66-L72) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L125-L143) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/windows.js#L150-L166).
 - **Przyczyna i skutek**  Kontrola `load()` sprawdza typ głównej mapy. Pojedynczy rekord, np. `info: 4`, przechodzi i jest później używany jako obiekt. `show()` zdąży zmienić widoczność okna, a przy zapisie rzuca wyjątek. Ten sam wzorzec występuje przy zwijaniu i zmianie przypięcia.
 - **Potwierdzenie w Node.js**  Wczytałem `{"__v":2,"info":4}` i zamknąłem `info` przez API. Widoczność się zmieniła, zapis pozostał identyczny, a operacja rzuciła `Cannot create property 'open' on number '4'`.
 - **Propozycja**  Wczytywać wyłącznie rekordy o poprawnym kształcie i zapewnić wspólny sposób pobierania lub inicjowania rekordu danego okna.
 
 ### P-326 · Wybór motywu nie działa przy zablokowanym magazynie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): wybór motywu działa na stronie także bez zapisu.
 
 - **Kod**  [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L59-L75) · [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L399-L413).
 - **Przyczyna i skutek**  `setTheme()` przechwytuje błąd zapisu, po czym `applyTheme()` odczytuje wybór z tego samego magazynu. Odczyt awaryjny zwraca `auto`, więc wybrany motyw nie obowiązuje nawet na aktualnej stronie.
@@ -2920,12 +3014,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-327 · Przycisk języka przeładowuje stronę bez zastosowania wybranej opcji
 
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): język, którego nie da się zapisać, idzie w adresie. Reszta adresu zostaje.
+
 - **Kod**  [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L29-L52) · [ui/shell/menubar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/menubar.js#L418-L427).
 - **Przyczyna i skutek**  Jeśli `setItem()` nie działa, jego wyjątek jest ignorowany. `reloadLang()` usuwa parametr `lang` i przeładowuje stronę, więc następny start nie ma źródła, z którego mógłby odczytać wybraną opcję. Może również porzucić jawny język zapisany w otwartym linku.
 - **Potwierdzenie w Node.js**  Przy `?lang=pl#part`, zablokowanym magazynie i polskim języku przeglądarki kliknięcie opcji angielskiej nawigowało do `#part`. Kolejny odczyt nadal dał `pl`.
 - **Propozycja**  Jeśli zapis jawnego języka się nie uda, przekazać wybraną wartość przez `?lang=...` i zachować pozostałe parametry oraz fragment adresu.
 
 ### P-328 · Wywołanie `LabConsole.open()` przed montażem gubi żądanie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): żądanie otwarcia czeka na zbudowanie konsoli.
 
 - **Kod**  [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L12-L26) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/console.js#L183-L198).
 - **Przyczyna i skutek**  Konsola przyjmuje rejestrację zakładek przed `DOMContentLoaded`, ale `open()` działa tylko po ustawieniu `openTab`. Scenariusz rejestracji zakładki i natychmiastowego otwarcia zależy od stanu gotowości dokumentu.
@@ -2942,6 +3040,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Rozsyłać zmianę do wszystkich odbiorców niezależnie od pojedynczego wyjątku. Raportować błąd odbiorcy z zachowaniem informacji, że zapis nastąpił.
 
 ### P-330 · Wadliwy rekord wewnątrz historii zatrzymuje Doktora jakości
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): złe wpisy historii są pomijane, z informacją ile.
 
 - **Kod**  [tools/quality/history.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/quality/history.mjs#L22-L34) · [tools/quality/history.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/quality/history.mjs#L50-L63).
 - **Przyczyna i skutek**  `loadHistory()` sprawdza, czy `items` jest mapą, bez sprawdzania rekordów wewnątrz. Późniejsze iteracje zakładają, że każda jej wartość ma pole `status`. Uszkodzony wpis wystarcza do przerwania kolejnego przebiegu, również przy pustej liście nowych zgłoszeń.
@@ -2977,6 +3077,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Zamrozić dane renderu i dźwięku dla całego eksportu. Jeśli laboratorium ma blokować edycję, zastosować tę ochronę również do publicznych metod API.
 
 ### P-334 · Doktor ocenia położenie skryptu dziennika bez sprawdzenia kolejności wykonania
+
+> ✅ **Prawdziwe, naprawione** w 0.204.13 (2026-12-28): dziennik musi być zwykłym, pierwszym skryptem, w dowolnym cudzysłowie.
 
 - **Kod**  [tools/quality/static.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/tools/quality/static.mjs#L141-L151) · [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L4-L9) · [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/ui/shell/log.js#L42-L53).
 - **Przyczyna i skutek**  Reguła `html/log-first` przepuszcza pierwszy znacznik `script`, jeśli pasuje jego `src`. Jeśli dziennik ma `defer`, wcześniejszy w działaniu zwykły skrypt bez `defer` może zdążyć zgłosić błąd. Poprawny synchroniczny zapis `src` z apostrofami jest z kolei odrzucany.

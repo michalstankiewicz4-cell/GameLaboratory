@@ -7,7 +7,8 @@
      0..1); awaiting it lets the card be drawn before the next step's work blocks the page.
    - LabLoad.run(title, async (step) => { await step('Heightmap', 0.1); …; await step('Sea', 0.8); … }) shows the
      card over a running lab while something long is done, then fades it. A function that reports no steps gets a
-     bar that runs back and forth. Returns the function's result.
+     bar that runs back and forth. Returns the function's result. Two at once: the newer one's card is on top; when it ends,
+     the older one's comes back until that one is done too.
    Every finished card and every step is written to the console window (ui/shell/console.js) with its time.
    The card's title may carry its Polish in data-pl (<b data-pl="Ładowanie laboratorium…">Loading the lab…</b>): with
    Polish chosen on the menu bar it is shown at once, also on pages with their own Polish (no dictionary there); the card's
@@ -19,6 +20,7 @@ const log = (msg) => { if (window.LabLog) window.LabLog.add("load", msg); };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
 const PL = window.LabMenu && window.LabMenu.LANG === "pl";
 const L = (en) => (!PL ? en : { "Loading the page": "Ładowanie strony", "Building the scene": "Budowanie sceny", "Drawing the first frame": "Rysowanie pierwszej klatki", "Ready": "Gotowe" }[en] || en.replace(/^Loading /, "Ładowanie "));
+let ops = [];     // the cards of the running LabLoad.run() calls, oldest first
 let cur = null;   // the card that is up: { el, title, step, bar, pct, own (the lab reports its steps), t0, last }
 
 function take(card) {
@@ -62,12 +64,15 @@ if (start) {
   }
 }
 
+function report(c, name, frac) {
+  c.own = true; show(c, name, frac);
+  if (name && name !== c.last) { c.last = name; log(`${c.title.replace(/…$/, "")} · ${name}`); }
+  return frames();
+}
 window.LabLoad = {
   step(name, frac) {
     if (!cur) return Promise.resolve();
-    cur.own = true; show(cur, name, frac);
-    if (name && name !== cur.last) { cur.last = name; log(`${cur.title.replace(/…$/, "")} · ${name}`); }
-    return frames();
+    return report(cur, name, frac);
   },
   done() { if (cur) { show(cur, L("Ready"), 1); fade(cur); cur = null; } },
   async run(title, fn) {
@@ -75,10 +80,13 @@ window.LabLoad = {
     bar.append(el("i")); box.append(el("i", "labSpin"), el("b", null, title), el("span", "labLoadStep"), bar); c.append(box);
     if (cur) { cur.el.remove(); cur = null; }
     document.body.append(c);
-    const me = cur = take(c); me.own = true;
+    const me = cur = take(c); me.own = true; ops.push(me);
     await frames();
-    try { return await fn((name, frac) => (cur === me ? window.LabLoad.step(name, frac) : Promise.resolve())); }
-    finally { if (cur === me) { show(me, L("Ready"), 1); fade(me); cur = null; } }
+    try { return await fn((name, frac) => report(me, name, frac)); }
+    finally {
+      ops = ops.filter((o) => o !== me); show(me, L("Ready"), 1); fade(me);
+      if (cur === me || !cur) { cur = ops[ops.length - 1] || null; if (cur && !cur.el.isConnected) document.body.append(cur.el); }
+    }
   },
 };
 })();

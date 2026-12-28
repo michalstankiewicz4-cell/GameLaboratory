@@ -8,6 +8,10 @@ import { part, copy } from './env.mjs';
 export default async function tests(env) {
   const { root, imp, THREE } = env;
   return [
+    { id: 'P-14', name: 'właściwości pierwiastka: odbiorca nie zmieni ich innym', async run(t) {
+      const { props } = await imp('js/models/atoms/props.js'), e = props('Na'), was = JSON.stringify(e); for (const f of [() => { e.ie[0] = 1; }, () => e.ox && e.ox.push(9), () => { if (e.redox) e.redox.E = 5; }]) try { f(); } catch { /* zamrożone */ }
+      t.ok(JSON.stringify(props(11)) === was, `po próbie zmiany: ie ${props(11).ie}, redox ${props(11).redox && props(11).redox.E}`); t.ok(props('Fe').ie.every(Number.isFinite), 'dane czytelne');
+    } },
     { id: 'P-46', name: 'uszkodzony wpis w zapisie nie przesuwa numerów przedmiotów (też P-107)', async run(t) {
       const { normalizeSave } = await imp('js/scene/save.js'), it = (o, p) => ({ o, p, q: [0, 0, 0, 1], v: [0, 0, 0], w: [0, 0, 0] });
       const s = normalizeSave({ format: 'gamelab-save', version: 1, scene: {}, worlds: { items: { list: [it('A', [null, 0, 0]), it('B', [0, 0, 0]), it('C', [0, 0, 0])] } } }), x = s.worlds.items.list[1];

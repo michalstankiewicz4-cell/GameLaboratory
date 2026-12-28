@@ -1,10 +1,10 @@
 // Porównanie poligonu z GameLaboratory: każdy plik poligonu dostaje rodzaj i, przy zmianach po obu stronach,
 // próbę łączenia trzystronnego (git merge-file na bazie z base.js).
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cat, workBlob } from './git.js';
+import { cat, workBlob, workText } from './git.js';
 import { mapPath, skipped } from './paths.js';
 import { findBase, adaptedBase, distance } from './base.js';
 
@@ -20,16 +20,22 @@ export const KINDS = {
   'adapted-same': 'przerobione u nas — poligon bez zmian',
 };
 
-/** Łączenie trzystronne: { text, conflicts } (conflicts — liczba miejsc ze znacznikami, −1 — błąd). */
+/** Wynik git merge-file: { text, conflicts } — conflicts: liczba miejsc ze znacznikami; −1 — git się nie uruchomił albo
+ *  przerwał (wtedy text null i why). */
+export function mergeResult(r) {
+  const ok = !r.error && !r.signal && Number.isInteger(r.status) && r.status >= 0 && r.status <= 127 && typeof r.stdout === 'string';
+  return ok ? { text: r.stdout, conflicts: r.status } : { text: null, conflicts: -1, why: r.error ? r.error.message : r.signal ? `przerwany (${r.signal})` : String(r.stderr || '').trim().split('\n')[0] || `kod ${r.status}` };
+}
+/** Łączenie trzystronne: jak mergeResult. */
 export function merge(ctx, base, p, gl) {
   const dir = mkdtempSync(join(tmpdir(), 'poligon-'));
   try {
     const f = (n, s) => { const x = join(dir, n); writeFileSync(x, s); return x; };
-    const ours = f('gl', readFileSync(join(ctx.lab.repo, gl), 'utf8'));
+    const ours = f('gl', workText(ctx.lab.repo, gl));
     const b = f('base', cat(base.repo === 'gl' ? ctx.lab.repo : ctx.tn.repo, base.blob));
     const theirs = f('tn', cat(ctx.tn.repo, ctx.tn.tree.get(p)));
     const r = spawnSync('git', ['merge-file', '-p', '-L', 'GameLaboratory', '-L', `baza ${base.repo} ${base.commit}`, '-L', 'poligon', ours, b, theirs], { encoding: 'utf8', maxBuffer: 1 << 30 });
-    return { text: r.stdout, conflicts: r.status < 0 || r.status > 127 ? -1 : r.status };
+    return mergeResult(r);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 

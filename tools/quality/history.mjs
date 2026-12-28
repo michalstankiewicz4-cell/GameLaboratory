@@ -6,7 +6,7 @@
 //   nie sprawdzano (filtr --pages, --static, inny shard, strona się nie otworzyła) — „nieobecny” to nie „naprawiony”.
 // Do tego statystyka każdej reguły: pierwsze i ostatnie wykrycie, w ilu przebiegach coś znalazła, ile razy razem, w ilu
 // miejscach. Plik: tools/out/quality/history.json (lokalnie; w CI — pamięć podręczna GitHub Actions, osobno dla shardu).
-//   loadHistory(path) → historia (pusta, gdy pliku nie ma albo jest uszkodzony)
+//   loadHistory(path) → historia (pusta, gdy pliku nie ma albo jest uszkodzony; wpisy złego kształtu pominięte — dropped)
 //   updateHistory(h, { findings, scope, at, code }) → { history, classes: { new, returning, persisting, gone, unchecked } }
 //     findings — błędy i ostrzeżenia przebiegu; scope — { static: bool, pages: Set('strona [tryb]') } — co sprawdzono
 import { readFileSync, existsSync } from 'node:fs';
@@ -14,10 +14,12 @@ import { readFileSync, existsSync } from 'node:fs';
 export const HISTORY_FORMAT = 'gamelab-quality-history';
 const RUNS_KEPT = 100;
 
-// miejsce bez numeru wiersza (wiersze się przesuwają), komunikat bez liczb i adresów serwera
+// miejsce bez numeru wiersza (wiersze się przesuwają), komunikat bez liczb i adresów serwera; nieudane żądania (browser/http)
+// zostają z kodem i ścieżką — 404 scene1.json i 500 scene2.json to dwa błędy. Dwa takie same miejsca w jednym pliku mają
+// jeden klucz: historia pamięta ich liczbę (count) i pokazuje, gdy się zmieni (was)
 export const placeOf = (f) => (f.page ? `${f.page} [${f.mode}]` : f.file || '');
-const norm = (msg) => String(msg || '').replace(/https?:\/\/127\.0\.0\.1:\d+\//g, '').replace(/\d+(\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 200);
-export const keyOf = (f) => `${f.rule}|${placeOf(f)}|${norm(f.msg)}`;
+const norm = (msg, exact) => String(msg || '').replace(/https?:\/\/127\.0\.0\.1:\d+\//g, '').replace(...(exact ? [/[?][^\s:]*/g, ''] : [/\d+(\.\d+)?/g, '#'])).replace(/\s+/g, ' ').trim().slice(0, 200);
+export const keyOf = (f) => `${f.rule}|${placeOf(f)}|${norm(f.msg, f.rule === 'browser/http')}`;
 
 export function loadHistory(path) {
   const empty = { format: HISTORY_FORMAT, version: 1, runs: [], items: {}, rules: {} };
@@ -26,7 +28,11 @@ export function loadHistory(path) {
     const h = JSON.parse(readFileSync(path, 'utf8'));
     const map = (x) => !!x && typeof x === 'object' && !Array.isArray(x);   // null i tablica to nie mapa wpisów
     if (!h || h.format !== HISTORY_FORMAT || !map(h.items) || !Array.isArray(h.runs)) return empty;
-    return { ...empty, ...h, rules: map(h.rules) ? h.rules : {} };
+    // każdy wpis z polami, na których liczy updateHistory; inne pominięte (ile — dropped, do raportu)
+    let dropped = 0; const str = (...a) => a.every((x) => typeof x === 'string');
+    const keep = (o, ok) => Object.fromEntries(Object.entries(map(o) ? o : {}).filter(([, x]) => (map(x) && ok(x)) || (dropped++, false)));
+    const items = keep(h.items, (x) => str(x.rule, x.where, x.msg, x.first, x.last) && (x.status === 'present' || x.status === 'gone')), rules = keep(h.rules, (x) => str(x.first) && Number.isFinite(x.runs) && Number.isFinite(x.total));
+    return { ...empty, runs: h.runs.filter(map), items, rules, ...(dropped ? { dropped } : {}) };
   } catch { return empty; }
 }
 
@@ -34,6 +40,7 @@ export function loadHistory(path) {
 const checked = (it, scope) => (it.page ? scope.pages.has(it.where) : scope.static);
 
 export function updateHistory(h, { findings, scope, at = new Date().toISOString(), code = 0 }) {
+  delete h.dropped;   // to o odczycie, nie o zapisie
   const classes = { new: [], returning: [], persisting: [], gone: [], unchecked: [] };
   const now = new Map();
   for (const f of findings) { const k = keyOf(f); const x = now.get(k); if (x) x.count++; else now.set(k, { f, count: 1 }); }
@@ -41,11 +48,11 @@ export function updateHistory(h, { findings, scope, at = new Date().toISOString(
   for (const [k, { f, count }] of now) {
     const it = h.items[k];
     const rec = { key: k, rule: f.rule, level: f.level, where: placeOf(f), msg: f.msg, ...(f.page ? { page: true } : {}), ...(f.line ? { line: f.line } : {}) };
-    if (!it) { h.items[k] = { ...rec, first: at, last: at, runs: 1, status: 'present' }; classes.new.push({ ...h.items[k], count }); continue; }
-    const back = it.status === 'gone';
-    Object.assign(it, rec, { last: at, runs: (it.runs || 0) + 1, status: 'present' });
+    if (!it) { h.items[k] = { ...rec, first: at, last: at, runs: 1, count, status: 'present' }; classes.new.push({ ...h.items[k] }); continue; }
+    const back = it.status === 'gone', was = back ? 0 : it.count || count;
+    Object.assign(it, rec, { count, last: at, runs: (it.runs || 0) + 1, status: 'present' });
     if (back) { it.returns = (it.returns || 0) + 1; delete it.goneAt; }
-    (back ? classes.returning : classes.persisting).push({ ...it, count });
+    (back ? classes.returning : classes.persisting).push({ ...it, was });
   }
   // nieobecne: zniknęły tylko tam, gdzie sprawdzono
   for (const [k, it] of Object.entries(h.items)) {
@@ -78,5 +85,10 @@ export function historySelfTest() {
   if (r.classes.gone.length !== 2) fails.push('quality/history: checked and absent should be gone');
   r = updateHistory(h, { findings: [f], scope: S, at: '4' }); h = r.history;
   if (r.classes.returning.length !== 1 || h.rules['x/y'].runs !== 3) fails.push('quality/history: a gone finding that comes back is returning; rule runs counted');
+  const http = [{ rule: 'browser/http', level: 'error', page: 'labs/a.html', mode: 'clean', msg: '404 generated/scene1.json' }, { rule: 'browser/http', level: 'error', page: 'labs/a.html', mode: 'clean', msg: '500 generated/scene2.json' }], P = { static: true, pages: new Set(['labs/a.html [clean]']) };
+  r = updateHistory(loadHistory(null), { findings: [...http, f, { ...f, line: 24 }], scope: P, at: '1' });
+  if (r.classes.new.length !== 3) fails.push('quality/history: two failed files are two findings');
+  r = updateHistory(r.history, { findings: [http[1], f], scope: P, at: '2' });
+  if (r.classes.gone.length !== 1 || !r.classes.persisting.some((x) => x.was === 2 && x.count === 1)) fails.push('quality/history: one of two equal places fixed should show as 2 → 1');
   return fails;
 }

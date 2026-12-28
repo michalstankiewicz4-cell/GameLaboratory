@@ -82,7 +82,7 @@ export const buildingBehavior = {
         if (type === 'down') {
           const h = site.pick(local(origin, dir), !!t.tool); if (!h) return false;
           if (t.sel) { const c2 = B.candidate(h, t.sel(S)); if (c2 && c2.ok) { B.place(c2); say(''); } else say(c2 ? c2.why : ''); site.showGhost(null); }
-          else if (t.id === 'remove') { if (h.el) B.remove(h.el); }
+          else if (t.id === 'remove') { if (h.el) site.remove(h.el); }
           else { working = performance.now(); site.endStroke(); say(site.tool(h, 0.05, t.id, { thick, rgb }).why); }
           return true;
         }

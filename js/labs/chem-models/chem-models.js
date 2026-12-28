@@ -55,7 +55,8 @@ function boxOf(root) {
   root.traverse((x) => { if (!x.isMesh || x.isSprite || !vis(x) || !x.geometry.attributes.position || !x.geometry.attributes.position.count) return; if (!x.geometry.boundingBox) x.geometry.computeBoundingBox(); b.copy(x.geometry.boundingBox).applyMatrix4(x.matrixWorld); box.union(b); });
   return box.isEmpty() ? box.setFromCenterAndSize(root.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(0.05, 0.05, 0.05)) : box;
 }
-function dispose(root) { root.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); }
+// geometrie zawsze; własne materiały zwalnia ten, kto je zrobił (built.dispose — wspólne szkło i metale zostają)
+function dispose(built) { built.root.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); if (built.dispose) built.dispose(); }
 function measure(root) {
   let parts = 0, tris = 0; const mats = new Set();
   root.traverse((x) => { if (!x.isMesh || !x.visible) return; parts++; const g = x.geometry, n = g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0); tris += n * (x.isInstancedMesh ? x.count : 1); (Array.isArray(x.material) ? x.material : [x.material]).forEach((q) => mats.add(q)); });
@@ -64,7 +65,7 @@ function measure(root) {
 }
 function show(id) {
   const m = MODELS.find((q) => q.id === id) || MODELS[0]; S.id = m.id; save();
-  if (cur) { turn.remove(cur.built.root); dispose(cur.built.root); }
+  if (cur) { turn.remove(cur.built.root); dispose(cur.built); }
   const o = optsOf(m), built = m.build(o, T);
   // na blacie: dół bryły na wysokości talerza
   turn.add(built.root); built.root.position.set(0, 0, 0); built.root.updateMatrixWorld(true);
@@ -84,7 +85,7 @@ let allItems = [];
 let allView = null;
 const BIG = (sz) => sz.y > 0.6 || sz.x > 0.7;
 function buildAll() {
-  for (const it of allItems) { allRoot.remove(it.root); dispose(it.root); } allItems = [];
+  for (const it of allItems) { allRoot.remove(it.root); dispose(it.built); } allItems = [];
   let x = -1.3, z = -0.12, rowD = 0, fx = bench.size[0] / 2 + 0.15;
   const onBench = new THREE.Box3(), wallZ = -bench.size[1] / 2 - 0.12;
   for (const m of MODELS) {
@@ -96,7 +97,7 @@ function buildAll() {
       r.position.set(x - box.min.x + 0.01, -(box.min.y - TOP), z - box.min.z); x += sz.x + 0.04; rowD = Math.max(rowD, sz.z);
       r.updateMatrixWorld(true); onBench.union(boxOf(r));
     }
-    r.traverse((q) => { q.userData.modelId = m.id; }); allItems.push({ m, root: r, tick: b.tick });
+    r.traverse((q) => { q.userData.modelId = m.id; }); allItems.push({ m, root: r, built: b, tick: b.tick });
   }
   const c = onBench.getCenter(new THREE.Vector3()), R = onBench.getSize(new THREE.Vector3()).length() / 2;
   allView = { target: c, dist: Math.min(4, Math.max(0.5, R * 1.25)), yaw: 0, pitch: 0.75 };

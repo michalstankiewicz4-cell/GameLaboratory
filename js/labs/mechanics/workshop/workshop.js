@@ -74,7 +74,9 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     return broken.length ? T(`Rozłączono ${broken.length} połączeń zębatych / łańcuchowych z innymi częściami.`, `Disconnected ${broken.length} gear / chain links to other parts.`) : '';
   }
   function dropLink(l) { const i = links.indexOf(l); if (i >= 0) links.splice(i, 1); if (l.visual) { group.remove(l.visual); disposeObject(l.visual, { materials: false }); l.visual = null; } dirty = true; }
-  function remove(pt) { links.filter((l) => l.a === pt || l.b === pt).forEach(dropLink); group.remove(pt.pivot); disposeObject(pt.pivot, { materials: false }); parts.splice(parts.indexOf(pt), 1); if (sel === pt) sel = null; dirty = true; }
+  function remove(pt) { links.filter((l) => l.a === pt || l.b === pt).forEach(dropLink); group.remove(pt.pivot); disposeObject(pt.pivot, { materials: false }); parts.splice(parts.indexOf(pt), 1); if (sel === pt) sel = null; forget(pt); dirty = true; }
+  // część znika ze stołu (bez argumentu — wszystkie): łączenie, przeciąganie i trzymany przycisk o niej nie pamiętają
+  function forget(pt) { if (!pt || linkFrom === pt) linkFrom = null; if (!pt || (dragging && dragging.pt === pt)) dragging = null; if (!pt || pressing === pt) pressing = null; }
 
   /* ---------------- łączenie (część s dopasowana do t) ---------------- */
   const parallel = (a, b) => a.rot % 2 === b.rot % 2;
@@ -225,7 +227,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   }
   // część wstawiana, jeszcze nie na stole: zdjęta i zwolniona (Esc, nowe wstawianie, wyczyszczenie stołu, przykład)
   function dropPlace() { if (!place) return; group.remove(place.pivot); disposeObject(place.pivot, { materials: false }); place = null; }
-  function clear(doSave = true) { dropPlace(); for (const l of [...links]) dropLink(l); ELC.clear(); FLU.clear(); OPT.clear(); for (const p of [...parts]) { group.remove(p.pivot); disposeObject(p.pivot, { materials: false }); } parts.length = 0; sel = null; nextId = 1; running = false; dirty = true; if (doSave) { save(); buildUI(); } }
+  function clear(doSave = true) { dropPlace(); for (const l of [...links]) dropLink(l); ELC.clear(); FLU.clear(); OPT.clear(); for (const p of [...parts]) { group.remove(p.pivot); disposeObject(p.pivot, { materials: false }); } parts.length = 0; sel = null; forget(); nextId = 1; running = false; dirty = true; if (doSave) { save(); buildUI(); } }
   // przykład przesuwu: silnik → sprzęgło → wał na łożyskach → tarcza korbowa → korbowód → suwak; obok zębnik z listwą na drugim wale (pas 1 : 2)
   function exampleLin() {
     clear(false);

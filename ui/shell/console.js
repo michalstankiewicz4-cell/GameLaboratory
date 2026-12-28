@@ -6,18 +6,19 @@
    (gamelab.console). Loaded by ui/shell/menubar.js on every lab and tool page; its look: ui/shell/console.css.
    Tabs: the log is the first; a page adds its own with window.LabConsole.addTab({ id, title, titlePl, el, onShow })
    (e.g. the scene editor's API tab), callable before the console is built — or, before this script has loaded, pushed to window.LabConsoleTabs;
-   LabConsole.open(id) opens one. */
+   LabConsole.open(id) opens one (called before the console is built: opened then). A tab registered again under the same id
+   replaces the old one; "log" is the console's own. */
 (function () {
 "use strict";
 const LOG = window.LabLog;
 if (!LOG || document.querySelector(".labConsole")) return;
 // tabs added by the page: kept until the console is built, then shown at once
 const extra = (window.LabConsoleTabs || []).slice();   // tabs a page queued before this script ran
-let addPane = null, openTab = null;
+let addPane = null, openTab = null, wantOpen = null;
 let setFilter = null, toggleWin = null;
 window.LabConsole = {
-  addTab(spec) { extra.push(spec); if (addPane) addPane(spec); },
-  open(id) { if (openTab) openTab(id); },
+  addTab(spec) { if (!spec || !spec.id || spec.id === "log") throw new Error('LabConsole.addTab: an id other than "log"'); if (addPane) addPane(spec); else extra.push(spec); },
+  open(id) { if (openTab) openTab(id); else wantOpen = { id }; },
   // the text filter's row: shown or hidden (OPTIONS → Console, ui/shell/menubar.js); kept with the console's settings
   filterOn: () => st.filter !== false,
   // open / close (OPTIONS → Console, the start page's console button); the page hears "labconsole:show" (detail: open)
@@ -74,7 +75,8 @@ function build() {
       const on = v === st.kind; k.b.classList.toggle("on", on); k.b.setAttribute("aria-selected", on ? "true" : "false");
       k.n.textContent = c[v] || 0; k.b.hidden = !c[v] && v !== "all";   // no entries of this kind: no tab
     }
-    if (kindBtn[st.kind].b.hidden) { st.kind = "all"; save(); syncKinds(); render(); }
+    if (kindBtn[st.kind].b.hidden) { st.kind = "all"; save(); render(); return true; }   // drawn anew, with the entry that caused it
+    return false;
   }
   const q = el("input"); q.type = "search"; q.placeholder = t("Filter…", "Filtr…"); q.value = st.q; q.setAttribute("aria-label", t("Filter", "Filtr"));
   const clear = el("button", "btn", t("Clear", "Wyczyść")); clear.type = "button";
@@ -111,27 +113,29 @@ function build() {
   document.body.append(win);
 
   // tabs: the log, then the page's own (only shown when there is more than one)
-  const panes = { log: body }, onShow = {};
+  // the tab chosen by the user is kept (st.tab) even when this page has not registered it (yet): cur is the one shown
+  const panes = { log: body }, onShow = {}, btns = {}; let cur = "log";
   const tabBtn = (id, label) => {
     const b = el("button", "lcTab", label); b.type = "button"; b.dataset.tab = id; b.setAttribute("role", "tab");
-    b.onclick = () => showTab(id); tabs.append(b);
+    b.onclick = () => showTab(id); tabs.append(b); btns[id] = b;
   };
   tabBtn("log", t("Console", "Konsola"));   // przełącznik Konsola | API | Skrypty (karty strony)
-  function showTab(id) {
-    if (!panes[id]) id = "log";
-    st.tab = id; save();
+  function pickTab(id) {
+    cur = id = panes[id] ? id : "log";
     Object.entries(panes).forEach(([k, p]) => { p.hidden = k !== id; });
     [...tabs.children].forEach((b) => b.classList.toggle("on", b.dataset.tab === id));
     tabs.hidden = tabs.childElementCount < 2; title.hidden = !tabs.hidden;   // z kartami tytułem są zakładki
-    if (id === "log") render(); else if (onShow[id]) onShow[id]();
   }
+  const refresh = () => { if (cur === "log") render(); else if (onShow[cur]) onShow[cur](); };
+  function showTab(id) { st.tab = panes[id] ? id : "log"; save(); pickTab(st.tab); refresh(); }
   addPane = (spec) => {
-    const pane = el("div", "lcBody lcPane"); pane.append(spec.el); pane.hidden = true; win.append(pane);
-    panes[spec.id] = pane; onShow[spec.id] = spec.onShow;
-    tabBtn(spec.id, (PL && spec.titlePl) || spec.title);
-    showTab(st.tab);
+    const label = (PL && spec.titlePl) || spec.title, old = panes[spec.id];
+    if (old) { old.replaceChildren(spec.el); btns[spec.id].textContent = label; }
+    else { const pane = el("div", "lcBody lcPane"); pane.append(spec.el); pane.hidden = true; win.append(pane); panes[spec.id] = pane; tabBtn(spec.id, label); }
+    onShow[spec.id] = spec.onShow;
+    pickTab(st.tab === spec.id ? spec.id : cur); if (cur === spec.id && !win.hidden) refresh();   // the kept tab, registered later: shown now
   };
-  openTab = (id) => { show(true); showTab(id); };
+  openTab = (id) => { st.tab = panes[id] ? id : "log"; pickTab(st.tab); show(true); };   // refreshed once, by show()
 
   // the button, on the right of the bar
   const bar = document.querySelector("body > .bar");
@@ -140,8 +144,9 @@ function build() {
 
   // the entries, newest first
   const match = (e) => (st.kind === "all" || e.level === st.kind) && (!st.q || (e.msg + " " + e.level + " " + (e.page || "")).toLowerCase().includes(st.q.toLowerCase()));
+  const entryOf = new WeakMap();   // row → its entry
   const row = (e) => {
-    const r = el("div", "lcRow lc-" + e.level);
+    const r = el("div", "lcRow lc-" + e.level); entryOf.set(r, e);
     // the kind as its icon (the same as on its tab); its name in the tooltip
     const k = el("span", "lcIco lk-" + e.level); k.innerHTML = ICON[e.level] || ICON.log; k.title = LABEL[e.level] || e.level;
     r.append(k, el("span", "lcTime", stamp(e.time)), el("span", "lcPage", e.page || ""), el("span", "lcMsg", e.msg));
@@ -152,13 +157,15 @@ function build() {
     list.replaceChildren(...shown.map(row));
     syncKinds();
   }
-  LOG.on((e) => {
-    if (!win.hidden) syncKinds();
-    if (win.hidden || !match(e)) return;
+  LOG.on((e, dropped) => {
+    if (win.hidden) return;
+    if (!e) { render(); return; }   // the log was cleared
+    if (dropped && list.lastChild && entryOf.get(list.lastChild) === dropped) list.lastChild.remove();   // gone from the log: gone from the list
+    if (syncKinds() || !match(e)) return;
     list.prepend(row(e)); while (list.childElementCount > 400) list.lastChild.remove();
   });
   q.oninput = () => { st.q = q.value; save(); render(); };
-  clear.onclick = () => { LOG.clear(); render(); };   // also forgets the log kept for this tab; render() resets the counts on the tabs
+  clear.onclick = () => LOG.clear();   // also forgets the log kept for this tab; the list follows (LOG.on)
 
   // open, close, place
   const place = () => {
@@ -166,7 +173,7 @@ function build() {
     const x = Math.min(Math.max(st.x, 8 - 300), innerWidth - 80), y = Math.min(Math.max(st.y, 36), innerHeight - 40);
     win.style.left = x + "px"; win.style.top = y + "px"; win.style.right = "auto";
   };
-  const show = (on) => { st.open = on; win.hidden = !on; btn.classList.toggle("on", on); save(); dispatchEvent(new CustomEvent("labconsole:show", { detail: on })); if (on) { place(); if (st.tab === "log") render(); else if (onShow[st.tab]) onShow[st.tab](); } if (window.LabView) window.LabView.update(); };
+  const show = (on) => { st.open = on; win.hidden = !on; btn.classList.toggle("on", on); save(); dispatchEvent(new CustomEvent("labconsole:show", { detail: on })); if (on) { place(); refresh(); } if (window.LabView) window.LabView.update(); };
   // window or panel: docked at the bottom between the side panels, or floating. Its own pin (st.dock: true / false);
   // without a choice it docks when the lab's windows are in the panels (ui/shell/windows.js, body.lmPanels)
   const docked = () => (st.dock == null ? document.body.classList.contains("lmPanels") : st.dock);
@@ -183,8 +190,8 @@ function build() {
   btn.onclick = () => show(win.hidden);
   toggleWin = () => show(win.hidden);
   close.onclick = () => show(false);
-  extra.forEach(addPane); showTab(st.tab);
-  show(st.open);
+  extra.filter((x) => x && x.id && x.id !== "log").forEach(addPane); pickTab(st.tab);
+  if (wantOpen) openTab(wantOpen.id); else show(st.open);
   head.addEventListener("pointerdown", (e) => {
     if (e.target === close || e.target === pin || e.target.closest(".lcTabs") || win.classList.contains("lcDocked")) return;
     const r = win.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;

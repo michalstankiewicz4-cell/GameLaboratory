@@ -30,18 +30,19 @@
 .labWinFold{display:none;width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--dim);font:12px var(--font);cursor:pointer}
 .labWinFold:hover{background:var(--field);color:var(--accent)}
 .labWin.docked .labWinFold{display:block}
-.labWin.docked.folded > .labWinBody{display:none}
+/* only in a panel: the narrow screen's drawer shows the whole window (it has no title there to unfold it by) */
+.labDock > .labWin.docked.folded > .labWinBody{display:none}
 .labWin.docked .labWinHead{cursor:pointer}
 .labWin.docked .labWinHead:hover .labWinTitle{color:var(--head)}
 /* the side panels (window or panel: ui/shell/windows.js; owner, 2026-11-30): two cards from the toolbar to the info bar,
    a gap from the edges (--gap), rounded corners (--rp), a soft shadow; a docked window is a section of the card (its
    title a heading that folds it, a thin line under it), the card scrolls; tabs at its top when the side has many windows */
-.labDock{position:fixed;z-index:19;top:calc(var(--menuH) + var(--barH) + var(--gap));bottom:calc(var(--footH) + var(--gap));width:var(--dockL,330px);
+.labDock{position:fixed;z-index:19;top:calc(var(--menuH) + var(--barH) + var(--gap));bottom:calc(var(--footH) + var(--gap));width:min(var(--dockL,330px), max(240px, 45vw));
   box-sizing:border-box;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;background:var(--card);border:1px solid var(--line);
   border-radius:var(--rp);box-shadow:var(--shadow)}
 .labDock::-webkit-scrollbar-track{margin-block:14px}
 .labDock.left{left:var(--gap);animation:labDockInL .22s cubic-bezier(.2,.7,.3,1)}
-.labDock.right{right:var(--gap);width:var(--dockR,300px);animation:labDockInR .22s cubic-bezier(.2,.7,.3,1)}
+.labDock.right{right:var(--gap);width:min(var(--dockR,300px), max(240px, 45vw));animation:labDockInR .22s cubic-bezier(.2,.7,.3,1)}
 body.lmNoBar .labDock{top:calc(var(--menuH) + var(--gap))}
 /* tabs at the top of a panel (one group of windows at a time), staying in place while the panel scrolls */
 .labDockTabs{position:sticky;top:0;z-index:2;flex:none;display:flex;flex-wrap:wrap;gap:4px;padding:8px 8px 7px;background:var(--card);
@@ -95,7 +96,7 @@ body.viewFits.lmNoFoot :is(#view, .viewLayer){bottom:calc(var(--gap) + var(--vie
 /* while the page loads (before ui/shell/windows.js has docked the windows, body.lmWinReady): the view keeps room for both
    panels at their widths (--dockL, --dockR — set early by ui/shell/menubar.js), so it does not jump when they appear */
 @media (min-width:641px){
-  body.viewFits:not(.lmWinReady) :is(#view, .viewLayer){left:calc(var(--dockL,330px) + 2 * var(--gap));right:calc(var(--dockR,300px) + 2 * var(--gap))}
+  body.viewFits:not(.lmWinReady) :is(#view, .viewLayer){left:calc(min(var(--dockL,330px), max(240px, 45vw)) + 2 * var(--gap));right:calc(min(var(--dockR,300px), max(240px, 45vw)) + 2 * var(--gap))}
 }
 /* a narrow screen: the view across the whole width, flush with the bars and the drawer (no card) */
 body.lmNarrow{--gap:0px;--rp:0px}

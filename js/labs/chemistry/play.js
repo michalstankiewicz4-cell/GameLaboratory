@@ -105,7 +105,7 @@ export function mountPlay(C) {
   function applyVessel(v, pl) {
     if (v.heldBy) C.rigs.release(v);
     v.onV = null;
-    if (v.inRack && pl.kind !== 'rack') { v.inRack.r.tubes.delete(v.inRack.i); v.inRack = null; }
+    if (pl.kind !== 'rack') C.unrack(v);
     if (pl.kind === 'rack') { C.putInRack(v, pl.s.r, pl.s.i); return; }
     if (pl.kind === 'funnelOn') { v.onV = pl.o.id; return; }
     v.onBurner = pl.kind === 'tripod';
@@ -275,8 +275,8 @@ export function mountPlay(C) {
   cv.addEventListener('pointerdown', (e) => {
     closeMenu(); if (pop.shown) pop.close();
     C.pointer(e);
-    if (placing && carry && e.button === 0) { press = { placing: true }; return; }
     cv.setPointerCapture(e.pointerId);
+    if (placing && carry && e.button === 0) { press = { placing: true }; updateCarry(e); return; }   // dotknięcie bez ruchu też wskazuje miejsce
     const o = pickAny();
     press = { btn: e.button, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), o, moved: false };
     if (e.button === 0 && canCarry(o)) press.timer = setTimeout(() => { if (press && !press.moved && !carry && press.o === o) startCarry(o); }, 260);
@@ -294,7 +294,7 @@ export function mountPlay(C) {
   onGestureEnd(cv, (e, { cancelled }) => {
     const p = press; press = null; if (p && p.timer) clearTimeout(p.timer);
     if (cancelled) { if (carry && !placing) { carry = null; dropGhost(); showTip(''); cv.style.cursor = ''; } return; }
-    if (carry) { if (placing) { if (!p || !p.placing) return; placing = null; } endCarry(); return; }
+    if (carry) { if (placing) { if (!p || !p.placing) return; placing = null; } if (e && e.clientX != null) updateCarry(e); endCarry(); return; }   // miejsce z chwili puszczenia
     if (!p || p.moved) return;
     if (p.btn === 2) { openMenu(e.clientX, e.clientY, p.o); return; }
     if (p.btn === 0) choose(p.o);

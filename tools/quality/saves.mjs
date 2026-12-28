@@ -6,13 +6,16 @@
 //   save/internal-error — wczytanie skończyło się TypeError / ReferenceError / przepełnionym stosem (także w opisie
 //     błędu, który restore() zwraca) — zapis nie został sprawdzony przed użyciem;
 //   save/pageerror — wyjątek strony w klatkach po wczytaniu (np. NaN dalej w pętli gry);
-//   save/no-save — gra nie zapisała się (sprawdzenie tej sceny niepełne).
+//   save/no-save — gra nie zapisała się (sprawdzenie tej sceny niepełne);
+//   save/partial — po MAX_FOUND zgłoszeniach dalsze popsute zapisy tej sceny pominięte (niepełne: historia nie uznaje
+//     wtedy nieobecnych błędów za naprawione); zapis poprawny na końcu jest sprawdzany zawsze.
 //   probeSaves({ browser, base, scene, timeout, log }) → findings
 import { openContext } from '../shared/headless.mjs';
 import { mutate } from './probe.mjs';
 
 const KINDS = [0, 1, 2, 5];   // indeksy rodzajów popsucia w mutate(): null, '__proto__', 1e300, zły typ
 const MAX_PARTS = 12;         // najwyżej tyle części zapisu na scenę (czas przebiegu)
+const MAX_FOUND = 6;          // jedna scena — najwyżej tyle zgłoszeń z popsutych zapisów
 const INTERNAL = /\b(TypeError|ReferenceError)\b|is not a function|Cannot read propert|Cannot set propert|is not iterable|Cannot convert|Maximum call stack|Invalid array length|is not a constructor/;
 
 export async function probeSaves({ browser, base, scene, timeout = 60000, log = () => {} }) {
@@ -41,7 +44,8 @@ export async function probeSaves({ browser, base, scene, timeout = 60000, log = 
     }, MAX_PARTS);
     if (parts.error) { add('save/no-save', `the game did not save: ${parts.error}`, 'incomplete'); return out; }
     if (errs.length) { add('save/pageerror', `before loading: ${errs[0]}`); errs = []; }
-    for (const path of parts.parts) {
+    let done = 0; const all = parts.parts.length * KINDS.length;
+    broken: for (const path of parts.parts) {
       for (const k of KINDS) {
         const res = await page.evaluate(async ({ path, k, src }) => {
           const S = JSON.parse(JSON.stringify(window.__qSave));
@@ -54,18 +58,19 @@ export async function probeSaves({ browser, base, scene, timeout = 60000, log = 
           await new Promise((ok) => setTimeout(ok, 350));   // kilka klatek gry po wczytaniu
           return { ok: !!(r && r.ok), error: r && r.error ? String(r.error) : '' };
         }, { path, k, src: mutate.toString() });
-        if (res.ok) tally.ok++; else tally.rejected++;
+        done++; if (res.ok) tally.ok++; else tally.rejected++;
         const where = `${path.join('.')} (${['null', "'__proto__'", '1e300', '0', '-1', 'a wrong type'][k]})`;
         if (res.threw) add('save/internal-error', `game.restore threw with a broken ${where}: ${res.threw}`);
         else if (!res.ok && INTERNAL.test(res.error)) add('save/internal-error', `loading a save with a broken ${where} failed inside: ${res.error}`);
         if (errs.length) { add('save/pageerror', `after loading a save with a broken ${where}: ${errs[0]}`); errs = []; }
-        if (out.filter((f) => f.rule !== 'save/no-save').length >= 6) break;   // jedna scena — najwyżej kilka zgłoszeń
+        if (out.length >= MAX_FOUND && done < all) { add('save/partial', `stopped after ${out.length} findings: ${done} of ${all} broken saves tried`, 'incomplete'); break broken; }
       }
     }
     // na koniec zapis poprawny: musi się wczytać (sprawdzenie, że popsute wczytania nie zostawiły gry w złym stanie)
-    const fin = await page.evaluate(() => { try { const r = window.game.restore(JSON.parse(JSON.stringify(window.__qSave))); return r && r.ok ? '' : String(r && r.error); } catch (e) { return `${e.name}: ${e.message}`; } });
+    const fin = await page.evaluate(async () => { try { const r = window.game.restore(JSON.parse(JSON.stringify(window.__qSave))); if (!(r && r.ok)) return String(r && r.error); await new Promise((ok) => setTimeout(ok, 350)); return ''; } catch (e) { return `${e.name}: ${e.message}`; } });
     if (fin) add('save/internal-error', `the good save did not load after the broken ones: ${fin}`);
-    note = ` — ${parts.parts.length} part(s), loaded ${tally.ok}, refused ${tally.rejected}`;
+    if (errs.length) { add('save/pageerror', `after loading the good save at the end: ${errs[0]}`); errs = []; }
+    note = ` — ${parts.parts.length} part(s), ${done} of ${all} broken saves, loaded ${tally.ok}, refused ${tally.rejected}`;
   } catch (e) {
     add('save/no-save', `the scene did not open or start: ${String(e.message).split('\n')[0]}`, 'incomplete');
   } finally {

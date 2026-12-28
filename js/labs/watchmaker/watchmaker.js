@@ -73,6 +73,10 @@ function setXray(on) {
   for (const m of xrayMats) { m.transparent = S.xray; m.opacity = S.xray ? 0.22 : 1; m.depthWrite = !S.xray; m.needsUpdate = true; }
 }
 
+// części tak, jak wyszły z budowy: obroty i przesunięcia wewnątrz nich (koła, wskazówki, sprężyny) przed pierwszym ruchem
+const fresh = mv.parts.flatMap((p) => { const L = []; p.obj.traverse((o) => { if (o !== p.obj) L.push([o, o.position.clone(), o.quaternion.clone()]); }); return L; });
+function relax() { for (const [o, p, q] of fresh) { o.position.copy(p); o.quaternion.copy(q); } mv.rig.hairspring.update(0); mv.rig.barrel.coil.setWind(0); shownWind = -1; crownSpin.a = 0; }
+
 /* ---------------- mata: części rozłożone w kolejności kroków ---------------- */
 const benchRoot = new THREE.Group(); scene.add(benchRoot);
 const slots = new Map();
@@ -150,7 +154,7 @@ function place(anim = true) {
   if (anim) fly.push({ p, from, t: -(movePose.t < 1 ? 0.6 : 0) });
   else { root.add(p.obj); p.obj.position.copy(p.home.position); p.obj.quaternion.copy(p.home.quaternion); }
   if (!anim && p.id !== 'mainplate') setSide(side, false);
-  marker(); steps(); if (S.placed === PARTS.length) startWatch();
+  marker(); steps(); startWatch();
   return true;
 }
 function stepFly(dt) {
@@ -164,10 +168,12 @@ function stepFly(dt) {
     const e = Math.min(1, f.t), s = e * e * (3 - 2 * e), to = homeWorld(f.p);
     f.p.obj.position.lerpVectors(f.from.position, to.position, s); f.p.obj.position.y += Math.sin(Math.PI * s) * 0.05;
     f.p.obj.quaternion.slerpQuaternions(f.from.quaternion, to.quaternion, s);
-    if (e >= 1) { root.add(f.p.obj); f.p.obj.position.copy(f.p.home.position); f.p.obj.quaternion.copy(f.p.home.quaternion); fly.splice(i, 1); if (!fly.length) setSide(side, true); }
+    if (e >= 1) { root.add(f.p.obj); f.p.obj.position.copy(f.p.home.position); f.p.obj.quaternion.copy(f.p.home.quaternion); fly.splice(i, 1); if (!fly.length) { setSide(side, true); startWatch(); } }
   }
 }
-function reset() { S.placed = 0; save(); watch = null; pull.t = pull.to = 0; document.body.classList.remove('wmSet'); $('crown').textContent = T('Wyciągnij koronkę', 'Pull crown out'); layOut(); status(T('Kliknij podświetloną część.', 'Click the highlighted part.')); }
+// wszystkie części naraz: bez lotu, także te, które właśnie lecą
+function assembleAll() { while (next()) place(false); while (fly.length) { const { p } = fly.pop(); root.add(p.obj); p.obj.position.copy(p.home.position); p.obj.quaternion.copy(p.home.quaternion); } setSide(side, false); startWatch(); }
+function reset() { S.placed = 0; save(); watch = null; side = 'top'; relax(); pull.t = pull.to = 0; document.body.classList.remove('wmSet'); $('crown').textContent = T('Wyciągnij koronkę', 'Pull crown out'); layOut(); status(T('Kliknij podświetloną część.', 'Click the highlighted part.')); }
 
 /* ---------------- podświetlenie następnej części ---------------- */
 const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 8, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf47d50, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -185,6 +191,7 @@ function marker() {
 let shownWind = -1;
 function startWatch() {
   if (S.placed < PARTS.length) { watch = null; return; }
+  if (fly.length) return;   // ostatnia część jeszcze leci — fizyka ruszy, gdy będzie na miejscu
   if (!watch) watch = createWatch({ G: mv.G, layout: mv.L, frame: mv.F, J, wind: 0 });
   status(T('Zegarek złożony. Nakręć go koronką (przycisk „Nakręć” albo kliknięcie koronki).', 'The watch is assembled. Wind it with the crown (the “Wind” button or click the crown).'));
 }
@@ -321,7 +328,7 @@ function loop(now) {
 }
 
 /* ---------------- kontrolki ---------------- */
-$('assemble').onclick = () => { while (next()) place(false); fit('movement'); };
+$('assemble').onclick = () => { assembleAll(); fit('movement'); };
 $('reset').onclick = () => reset();
 $('flip').onclick = () => { if (!fly.length) setSide(side === 'top' ? 'dial' : 'top'); };
 $('wind').onclick = () => wind(5);
@@ -343,7 +350,7 @@ window.WatchmakerApi = {
     if (id != null) { text(id, 'place: part id', 40); if (id !== p.id) throw new Error(`place: next part is "${p.id}", not "${id}"`); }
     place(true); return p.id;
   },
-  assemble() { while (next()) place(false); return S.placed; },
+  assemble() { assembleAll(); return S.placed; },
   reset() { reset(); return 0; },
   side(s) { setSide(oneOf(s, ['top', 'dial'], 'side')); return side; },
   xray(on) { setXray(!!on); return S.xray; },

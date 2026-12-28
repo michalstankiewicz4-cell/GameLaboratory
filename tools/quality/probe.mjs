@@ -7,7 +7,8 @@
 //     argumentami (ogólnymi i z przykładów w docs/ z popsutymi liczbami), potem zasób: save('…') → popsuty zapis → load
 //   Zgłasza: api/hang (wywołanie nie wróciło w 20 s ani w dogrywce do 2 min — pętla bez końca), api/slow (ostrzeżenie:
 //   wróciło dopiero w dogrywce — ciężka praca na wolnej maszynie, np. GitHub Actions z programową kartą, nie pętla;
-//   2026-12-20: wszystkie „zawieszenia” z CI wracały lokalnie w sekundach), api/no-settle (obietnica bez wyniku w 12 s),
+//   2026-12-20: wszystkie „zawieszenia” z CI wracały lokalnie w sekundach; wynik takiego wywołania jest oceniany jak każdy
+//   inny, a po drugim wolnym metoda jest porzucana), api/context-lost (niepełne: strona zamknięta albo przerwana), api/no-settle (obietnica bez wyniku w 12 s),
 //   api/pageerror (wyjątek strony po wywołaniu — stan zatruty, np. NaN w pętli klatki). Rzucony błąd to dobra odpowiedź.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -100,10 +101,8 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     if (r.hang) {
       r = await Promise.race([run, limit(EXTRA_MS)]); clearTimeout(timer);
       if (!r.hang && !r.dead) return { ...r, slow: Date.now() - t0 };
-      return { hang: true };
     }
-    if (r.dead && Date.now() - t0 > SYNC_MS) return { hang: true };
-    return r;   // r.dead szybko: strona zamknięta, nawigacja albo utracony kontekst — wołający to zgłasza
+    return r.dead ? { ...r, ms: Date.now() - t0 } : r;   // r.dead: strona zamknięta, nawigacja albo utracony kontekst — wołający to zgłasza
   }
   const slowNote = (what, ms) => findings.push({ rule: 'api/slow', level: 'warning', page: url, mode: 'api', msg: `${what} returned only after ${(ms / 1000).toFixed(0)} s — heavy work on a slow machine, not an endless loop (the limit is ${(SYNC_MS + ASYNC_MS) / 1000} s)` });
   try { await open(); } catch (e) {   // nieotwarta strona: API niesprawdzone — sprawdzenie niepełne, nie czysty wynik
@@ -128,20 +127,24 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       const s2 = src.replace(/'[^']*'/g, "'__proto__'"); if (s2 !== src) sets.push(s2);
       if (src.includes('{')) sets.push(src.replace('{', '{ ' + BIG));
     }
-    const before = errors.length;
+    let before = errors.length, slow = 0;
+    // błędy strony zebrane od ostatniego otwarcia (przed nowym otwarciem — inaczej przepadają)
+    const pageErrors = (what) => { const bad = errors[before]; before = errors.length; if (bad !== undefined) add('api/pageerror', `after ${what}: ${bad.slice(0, 200)}`); return bad !== undefined; };
+    const reopen = async () => { await open(); before = 0; };
     for (const args of sets) {
       const r = await call(path, args);
-      if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s — an endless loop or unbounded work`); await open(); break; }
-      if (r.slow) { slowNote(`${path}(${args})`, r.slow); await open(); break; }
-      if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${path}(${args}): the page context was lost (closed, navigated or crashed): ${r.dead.slice(0, 160)}` }); await open(); break; }
-      if (r.async === 'timeout') { add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
+      if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s — an endless loop or unbounded work`); await reopen(); break; }
+      if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${path}(${args}): the page context was lost after ${(r.ms / 1000).toFixed(1)} s (closed, navigated or crashed): ${r.dead.slice(0, 160)}` }); await reopen(); break; }
+      if (r.async === 'timeout') { add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s`); pageErrors(`${path}(${args})`); await reopen(); break; }
       // błąd argumentu to Error z opisem; TypeError / ReferenceError / przepełniony stos to awaria wnętrza, nie walidacja
       if (!internal && (r.threw != null || r.async === 'rejected') && INTERNAL(r)) internal = `${path}(${args}) → ${r.name}: ${r.threw ?? r.msg}`;
+      // wolne: wynik już oceniony; czas — osobna uwaga, dalej na świeżej stronie
+      if (r.slow) { slowNote(`${path}(${args})`, r.slow); const left = sets.length - sets.indexOf(args) - 1; pageErrors(`${path}(${args})`); await reopen(); if (++slow > 1 && left) { findings.push({ rule: 'api/slow', level: 'warning', page: url, mode: 'api', msg: `${path}: ${left} more argument set(s) not tried after two slow calls` }); break; } }
     }
     if (internal) findings.push({ rule: 'api/internal-error', level: 'error', page: url, mode: 'api', msg: `${internal.slice(0, 300)} — a bad argument should get an Error with a description` });
     internal = null;
     await page.waitForTimeout(400).catch(() => {});
-    if (errors.length > before) { add('api/pageerror', `after ${path}(bad arguments): ${errors[before].slice(0, 200)}`); await open(); }
+    if (pageErrors(`${path}(bad arguments)`)) await reopen();
   }
   // zasoby: save → popsuty zapis → load (te same rodzaje zepsucia co ustawienia)
   for (const name of [...new Set(methods.map((m) => m.split('.')[0]))]) {
@@ -161,10 +164,10 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       const r = await call(name + '.load', "'qualityProbe'");
       const what = `${name}.load(asset '${kind}', fields broken from #${v})`;
       if (r.hang) { add('api/hang', `${what} did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s`); await open(); break; }
-      if (r.slow) { slowNote(what, r.slow); await open(); break; }
       if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${what}: the page context was lost: ${r.dead.slice(0, 160)}` }); await open(); break; }
       if (r.async === 'timeout') { add('api/no-settle', `${what} promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
       await page.waitForTimeout(400).catch(() => {});
+      if (r.slow) slowNote(what, r.slow);
       if (errors.length > before) { add('api/pageerror', `after ${what}: ${errors[before].slice(0, 200)}`); await open(); break; }
     }
   }

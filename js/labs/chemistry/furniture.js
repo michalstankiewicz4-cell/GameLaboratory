@@ -15,7 +15,7 @@ export function createFurniture(C) {
     MERGED: () => MERGED, addRack: () => addRack, air: () => air, airStats: () => airStats, cabHold: () => cabHold,
     emit: () => emit, faceV: () => faceV, freeSlotNear: () => freeSlotNear, fromCupboard: () => fromCupboard,
     hoodFan: () => hoodFan, hoodUI: () => hoodUI, onSurface: () => onSurface, pickRack: () => pickRack,
-    putInRack: () => putInRack, racks: () => racks, removeRack: () => removeRack, stepAir: () => stepAir },
+    putInRack: () => putInRack, racks: () => racks, removeRack: () => removeRack, stepAir: () => stepAir, unrack: () => unrack },
     { cabHold: (v) => { cabHold = v; }, hoodFan: (v) => { hoodFan = v; } });
 
   /* ---------------- meble: dygestorium, szafa na odczynniki, szafki pod blatem, stojaki na probówki ---------------- */
@@ -47,7 +47,16 @@ export function createFurniture(C) {
     air.step(cdt, hoodFan ? HOOD.Q : 0);
     cabHold = Math.max(0, cabHold - dt); const want = S.cabOpen || cabHold > 0 ? 1 : 0; if (CAB.open !== want) CAB.setOpen(CAB.open + Math.sign(want - CAB.open) * Math.min(Math.abs(want - CAB.open), dt * 1.5));
     for (const cb of bench.cupboards) { cb.hold = Math.max(0, (cb.hold || 0) - dt); const w = cb.hold > 0 ? 1 : 0; if (cb.open !== w) cb.setOpen(cb.open + Math.sign(w - cb.open) * Math.min(Math.abs(w - cb.open), dt * 1.8)); }
-    for (const r of racks) for (const [i, vid] of r.tubes) { const v = C.byId(vid); if (!v || v.anim || v.heldBy || (C.drag && C.drag.v === v) || !v.inRack || v.inRack.r !== r) { r.tubes.delete(i); continue; } v.pos.copy(slotPos(r, i)); v.home.copy(v.pos); }
+    // probówka w gnieździe stoi w nim i jedzie ze stojakiem. W ruchu (przelewanie, przeciąganie) gniazdo zostaje jej;
+    // po ruchu, który skończył się gdzie indziej (np. nad palnikiem), zwalnia się z obu stron
+    for (const r of racks) for (const [i, vid] of [...r.tubes]) {
+      const v = C.byId(vid); if (!v || !v.inRack || v.inRack.r !== r || v.inRack.i !== i) { r.tubes.delete(i); continue; }
+      if (v.heldBy) { unrack(v); continue; }
+      if (v.anim) { v.inRack.moved = true; continue; }
+      if (C.drag && C.drag.v === v) continue;
+      const q = slotPos(r, i); if (v.inRack.moved) { v.inRack.moved = false; if (v.pos.distanceTo(q) > 0.02) { unrack(v); continue; } }
+      v.pos.copy(q); v.home.copy(v.pos);
+    }
   }
   // zapas szkła w szafkach pod blatem (dekoracja) i wyjmowanie nowego naczynia z najbliższej szafki
   for (const cb of bench.cupboards) {
@@ -58,7 +67,8 @@ export function createFurniture(C) {
   function fromCupboard(v, spot) {
     const cb = bench.cupboards.reduce((a, c) => (Math.abs(c.x - spot.x) < Math.abs(a.x - spot.x) ? c : a), bench.cupboards[0]); cb.hold = 2.2;
     v.pos.set(cb.x, cb.y + cb.floors[0], cb.z + 0.12); v.home.copy(v.pos); v.group.position.copy(v.pos);
-    setTimeout(() => C.flight(v, spot, new THREE.Quaternion(), 1.0, () => { v.home.copy(spot); }), 350);
+    // drzwiczki otwierają się 0,35 s, potem lot; to jedna czynność od początku (zapis czeka, a wymuszony bierze cel)
+    C.flight(v, spot, new THREE.Quaternion(), 1.0, () => { v.home.copy(spot); }, 0.35); v.anim.dest = spot.clone();
   }
   // stojaki na probówki: gniazda (lokalnie), probówki trzymane w gniazdach
   const racks = []; let nextR = 1;
@@ -69,7 +79,9 @@ export function createFurniture(C) {
     return r;
   }
   const slotPos = (r, i) => new THREE.Vector3(r.pos.x + r.obj.slots[i].x, r.pos.y + r.obj.base, r.pos.z + r.obj.slots[i].z);
-  function putInRack(v, r, i) { if (v.inRack) v.inRack.r.tubes.delete(v.inRack.i); v.inRack = { r, i }; r.tubes.set(i, v.id); v.pos.copy(slotPos(r, i)); v.home.copy(v.pos); v.onBurner = false; }
+  // wyjęcie z gniazda: wpis stojaka znika tylko wtedy, gdy należy do tej probówki
+  function unrack(v) { if (!v.inRack) return; const { r, i } = v.inRack; if (r.tubes.get(i) === v.id) r.tubes.delete(i); v.inRack = null; }
+  function putInRack(v, r, i) { unrack(v); v.inRack = { r, i }; r.tubes.set(i, v.id); v.pos.copy(slotPos(r, i)); v.home.copy(v.pos); v.onBurner = false; }
   function freeSlotNear(p, v) { let best = null, bd = 0.018; for (const r of racks) r.obj.slots.forEach((s, i) => { const q = slotPos(r, i), d = Math.hypot(q.x - p.x, q.z - p.z); const occ = r.tubes.get(i); if (d < bd && (!occ || occ === v.id)) { bd = d; best = { r, i }; } }); return best; }
   function pickRack() { const hits = C.ray.intersectObjects(racks.map((r) => r.obj.group), true); for (const h of hits) { const r = racks.find((x) => x.id === h.object.userData.rackId); if (r) return r; } return null; }
   function removeRack(r) { for (const [, vid] of r.tubes) { const v = C.byId(vid); if (v) v.inRack = null; } scene.remove(r.obj.group); racks.splice(racks.indexOf(r), 1); }

@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from '
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { markdown, frontMatter } from './markdown.mjs';
+import { warsawOffset, orderPosts } from './order.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BLOG = join(ROOT, 'blog'), POSTS = join(BLOG, 'posts'), EN = join(BLOG, 'en');
@@ -28,12 +29,6 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const MONTHS = { pl: ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
 const dateText = (d, l, t) => { const [y, m, day] = d.split('-').map(Number); return (l === 'pl' ? `${day} ${MONTHS.pl[m - 1]} ${y}` : `${day} ${MONTHS.en[m - 1]} ${y}`) + (t ? `, ${t}` : ''); };
-// strefa czasu polskiego w danym dniu (+01:00 zimą, +02:00 latem) — do datetime i RSS
-const warsawOffset = (d, t) => {
-  const at = new Date(`${d}T${t || '12:00'}:00Z`);
-  const n = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Warsaw', timeZoneName: 'longOffset' }).formatToParts(at).find((x) => x.type === 'timeZoneName').value;
-  return n === 'GMT' ? '+00:00' : n.slice(3);
-};
 const isoOf = (p) => (p.time ? `${p.date}T${p.time}${warsawOffset(p.date, p.time)}` : p.date);
 const L = (pl, en) => ({ pl, en });
 const TXT = {
@@ -106,6 +101,7 @@ function readPosts() {
     for (const k of ['title', 'date', 'summary']) if (!m[k]) throw new Error(`blog/posts/${slug}/pl.md: "${k}" missing in the header`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date)) throw new Error(`blog/posts/${slug}/pl.md: date as YYYY-MM-DD`);
     if (m.time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(m.time))) throw new Error(`blog/posts/${slug}/pl.md: time as HH:MM (Polish time)`);
+    if (m.time !== undefined) try { warsawOffset(m.date, String(m.time)); } catch (e) { throw new Error(`blog/posts/${slug}/pl.md: time — ${e.message}`); }
     const src = (p) => (/^(https?:|\.\.\/|\/)/.test(p) ? p : `posts/${slug}/${p}`);
     for (const p of [m.cover].filter(Boolean)) if (!existsSync(join(dir, p))) throw new Error(`blog/posts/${slug}: cover ${p} not found`);
     if (m.author !== undefined && !Object.hasOwn(AUTHORS, m.author)) throw new Error(`blog/posts/${slug}/pl.md: author — one of ${Object.keys(AUTHORS).join(', ')}`);
@@ -118,15 +114,13 @@ function readPosts() {
     }
     posts.push(out);
   }
-  // najnowszy pierwszy
-  // ten sam dzień: odpowiedź nad wpisem, na który odpowiada, potem późniejsza godzina wyżej, na końcu kolejność folderów
-  posts.sort((a, b) => b.date.localeCompare(a.date) || (a.replyTo === b.slug ? -1 : b.replyTo === a.slug ? 1 : 0) || (b.time || '').localeCompare(a.time || '') || a.slug.localeCompare(b.slug));
   // rozmowa: replyTo musi wskazywać istniejący wpis; odpowiedzi zbierane przy wpisie, na który odpowiadają
+  for (const p of posts) if (p.replyTo === p.slug) throw new Error(`blog/posts/${p.slug}/pl.md: replyTo points at itself`);
+  posts.splice(0, posts.length, ...orderPosts(posts));
   for (const p of posts) p.replies = [];
   for (const p of posts) if (p.replyTo) {
     const q = posts.find((x) => x.slug === p.replyTo);
     if (!q) throw new Error(`blog/posts/${p.slug}/pl.md: replyTo ${p.replyTo} — no such post`);
-    if (q === p) throw new Error(`blog/posts/${p.slug}/pl.md: replyTo points at itself`);
     p.parent = q; if (!p.draft || q.draft) q.replies.push(p);
   }
   for (const q of posts) q.replies.reverse();   // najstarsza odpowiedź pierwsza

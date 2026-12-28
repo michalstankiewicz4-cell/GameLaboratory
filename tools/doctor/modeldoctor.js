@@ -902,7 +902,10 @@ export function examine(root, opts = {}) {
     const nameOf = (c) => c.name || (c.userData && c.userData.part) || 'model';
     // userData.clashWith = ['.j', 'crank'] on a part (or an ancestor): it may enter only models whose name ends with one
     // of these — e.g. a crank pin in the rods' bushings; a clash with any other model is still reported (Tornado.io)
-    const fitsInto = (o, comp) => { const n = nameOf(comp); for (let p = o; p && p !== comp; p = p.parent) { const w = p.userData && p.userData.clashWith; if (Array.isArray(w) && w.some((x) => typeof x === 'string' && n.endsWith(x))) return true; } return false; };
+    const badWith = new Set();
+    const fitsInto = (o, comp) => { const n = nameOf(comp); for (let p = o; p && p !== comp; p = p.parent) { const w = p.userData && p.userData.clashWith; if (Array.isArray(w) && w.some((x) => typeof x === 'string' && x.trim() && n.endsWith(x))) return true; } return false; };
+    // an empty entry would fit every name: it allows nothing and is reported
+    for (const { m } of list) { let bad = null; for (let p = m.o; p && !bad; p = p === root ? null : p.parent) { const w = p.userData && p.userData.clashWith; if (w !== undefined && (!Array.isArray(w) || w.some((x) => typeof x !== 'string' || !x.trim()))) bad = p; } if (bad && !badWith.has(bad)) { badWith.add(bad); add('clash', [m], `userData.clashWith on ${bad.name || 'a part'} — a list of names (an empty entry is ignored)`); } }
     const seen = new Set();
     for (const A of list) for (const B of list) {
       if (A.c === B.c || !closedShape(B.m.g)) continue;
