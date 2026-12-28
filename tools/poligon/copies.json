@@ -93,7 +93,8 @@
     "js/behaviors/launch/flight.js": "js/behaviors/space/launch/flight.js",
     "js/behaviors/launch/forecast.js": "js/behaviors/space/launch/forecast.js",
     "js/behaviors/launch/forecast-worker.js": "js/behaviors/space/launch/forecast-worker.js",
-    "js/behaviors/launch/vehicles.js": "js/behaviors/space/launch/vehicles.js"
+    "js/behaviors/launch/vehicles.js": "js/models/launch/vehicles.js",
+    "js/behaviors/rocket/parts.js": "js/models/rocket/parts.js"
   },
   "adapted": {
     "js/core/stage.js": "js/labs/shared/lab-stage.js",
@@ -415,7 +416,7 @@
     "js/audio/sfx/sfxkit.js": {
       "from": "js/audio/sfx/sfxkit.js",
       "repo": "poligon",
-      "commit": "7913f61",
+      "commit": "d729dc9",
       "how": "kopia"
     },
     "js/audio/speech/g2p.js": {
@@ -688,12 +689,6 @@
       "commit": "d729dc9",
       "how": "kopia"
     },
-    "js/behaviors/land/rocket/parts.js": {
-      "from": "js/behaviors/rocket/parts.js",
-      "repo": "poligon",
-      "commit": "d729dc9",
-      "how": "kopia"
-    },
     "js/behaviors/space/launch/earth.js": {
       "from": "js/behaviors/launch/earth.js",
       "repo": "poligon",
@@ -714,12 +709,6 @@
     },
     "js/behaviors/space/launch/forecast.js": {
       "from": "js/behaviors/launch/forecast.js",
-      "repo": "poligon",
-      "commit": "d729dc9",
-      "how": "kopia"
-    },
-    "js/behaviors/space/launch/vehicles.js": {
-      "from": "js/behaviors/launch/vehicles.js",
       "repo": "poligon",
       "commit": "d729dc9",
       "how": "kopia"
@@ -1438,6 +1427,12 @@
       "commit": "d729dc9",
       "how": "kopia"
     },
+    "js/models/launch/vehicles.js": {
+      "from": "js/behaviors/launch/vehicles.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/models/life/birdkit.js": {
       "from": "js/models/life/birdkit.js",
       "repo": "poligon",
@@ -1839,6 +1834,12 @@
       "repo": "gl",
       "commit": "c2d2efa",
       "how": "wspólna"
+    },
+    "js/models/rocket/parts.js": {
+      "from": "js/behaviors/rocket/parts.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "js/models/rocket/rocket-mesh.js": {
       "from": "js/models/rocket/rocket-mesh.js",

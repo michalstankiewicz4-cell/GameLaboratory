@@ -1317,6 +1317,74 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/rocket.html",
+      "cat": "poligon",
+      "name": "Model rocket",
+      "namePl": "Rakieta modelarska",
+      "doc": "docs/labs/rocket.md",
+      "desc": "Build a model rocket from parts in a hangar and launch it in Earth's atmosphere: certified thrust curves, drag and stability, wind, stress, fin flutter, heat and thermal expansion, breakage and a parachute. The camera flies behind the rocket.",
+      "descPl": "Złóż rakietę modelarską z części w hangarze i odpal ją w ziemskiej atmosferze: certyfikowane krzywe ciągu, opór i stateczność, wiatr, naprężenia, trzepotanie stateczników, ciepło i rozszerzalność, zniszczenia i spadochron. Kamera leci za rakietą.",
+      "kind": "lab",
+      "kit": "RocketKit",
+      "phrases": ["rakieta", "silnik", "lot", "spadochron", "hangar"],
+      "saved": ["gameLab.rocket."],
+      "art": {
+        "bg": ["#9cc3dd", "#3f6f8f"],
+        "svg": "<path d=\"M100 14Q114 34 114 52V86H86V52Q86 34 100 14Z\" fill=\"#f3efe6\"/><path d=\"M100 14Q110 28 112.5 42H87.5Q90 28 100 14Z\" fill=\"#d8472b\"/><path d=\"M86 66L68 94H86ZM114 66L132 94H114Z\" fill=\"#d8472b\"/><path d=\"M93 88H107L103 108L100 116L97 108Z\" fill=\"#ffb454\"/>"
+      }
+    },
+    {
+      "file": "labs/sounding-rocket.html",
+      "cat": "poligon",
+      "name": "Sounding rocket",
+      "namePl": "Rakieta sondażowa",
+      "doc": "docs/labs/launch.md",
+      "desc": "A rocket modelled on the Polish AMBER 2K: solid boosters, a hybrid motor, fins, Mach 4 heating, weightlessness above 100 km and a parachute landing. The sky is computed from the ground to the blackness of space.",
+      "descPl": "Rakieta na wzór polskiego Bursztyna 2K: silniki pomocnicze, silnik hybrydowy, stateczniki, nagrzewanie przy Mach 4, nieważkość nad 100 km i powrót na spadochronie. Niebo liczone od ziemi po czerń kosmosu.",
+      "kind": "lab",
+      "kit": "LaunchKit",
+      "phrases": ["rakieta", "kosmos", "nieważkość", "atmosfera", "spadochron"],
+      "saved": ["gameLab.launch.sounding."],
+      "art": {
+        "bg": ["#0b1a3a", "#5d97cf"],
+        "svg": "<path d=\"M0 100Q100 62 200 100V120H0Z\" fill=\"#2d6fa8\"/><path d=\"M0 100Q100 62 200 100\" fill=\"none\" stroke=\"#bfe0ff\" stroke-width=\"2.5\"/><g transform=\"rotate(14 100 56)\"><path d=\"M100 8Q106 20 106 30V78H94V30Q94 20 100 8Z\" fill=\"#f1eee6\"/><path d=\"M100 8Q106 20 106 30H94Q94 20 100 8Z\" fill=\"#d0432a\"/><path d=\"M94 62L84 80H94ZM106 62L116 80H106Z\" fill=\"#c9c6bd\"/><path d=\"M96 79H104L100 106Z\" fill=\"#ffc163\"/></g>"
+      }
+    },
+    {
+      "file": "labs/orbital-rocket.html",
+      "cat": "poligon",
+      "name": "Orbital rocket",
+      "namePl": "Rakieta orbitalna",
+      "doc": "docs/labs/launch.md",
+      "desc": "A two-stage rocket modelled on Electron puts a satellite into orbit: nine engines, steering by nozzles, stage separation, fairing, orbit circularisation above a turning Earth with real continents and city lights.",
+      "descPl": "Rakieta dwuczłonowa na wzór Electrona wynosi satelitę: dziewięć silników, sterowanie dyszami, rozdzielenie członów, osłona ładunku i ukołowienie orbity nad obracającą się Ziemią z prawdziwymi kontynentami i światłami miast.",
+      "kind": "lab",
+      "kit": "LaunchKit",
+      "phrases": ["rakieta", "orbita", "satelita", "kosmos", "Ziemia"],
+      "saved": ["gameLab.launch.orbital."],
+      "art": {
+        "bg": ["#050914", "#0e1f3f"],
+        "svg": "<circle cx=\"100\" cy=\"150\" r=\"84\" fill=\"#2766a0\"/><path d=\"M52 92Q74 78 92 86T118 96Q104 112 84 108T52 92ZM128 76Q146 80 158 96Q142 100 128 90Z\" fill=\"#5f8a4e\"/><circle cx=\"100\" cy=\"150\" r=\"85\" fill=\"none\" stroke=\"#a9d6ff\" stroke-width=\"2.5\"/><path d=\"M14 74Q100 -14 186 74\" fill=\"none\" stroke=\"#ffb454\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/><g transform=\"translate(100 31) rotate(8)\"><rect x=\"-7\" y=\"-7\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#d9a441\"/><rect x=\"-33\" y=\"-5\" width=\"23\" height=\"10\" fill=\"#3f6fd0\"/><rect x=\"10\" y=\"-5\" width=\"23\" height=\"10\" fill=\"#3f6fd0\"/></g>"
+      }
+    },
+    {
+      "file": "labs/fireworks.html",
+      "cat": "poligon",
+      "name": "Fireworks",
+      "namePl": "Fajerwerki",
+      "doc": "docs/labs/fireworks.md",
+      "desc": "A night show from a barge by the sea: fifteen ready-made fireworks, colours from chemical elements, stars with drag and wind, shadows and light on the beach, reflections in the waves and a bang that arrives late.",
+      "descPl": "Nocny pokaz z barki nad morzem: piętnaście gotowych fajerwerków, barwy z pierwiastków, gwiazdki z oporem i wiatrem, światło i cienie na plaży, odbicia w falach i huk, który dociera z opóźnieniem.",
+      "kind": "lab",
+      "kit": "FireworksKit",
+      "phrases": ["fajerwerki", "pokaz", "noc", "sylwester", "morze"],
+      "saved": ["gameLab.fireworks."],
+      "art": {
+        "bg": ["#050a1c", "#1a2747"],
+        "svg": "<g stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M89.2 42.0L110.0 42.0\" stroke=\"#ff5a4a\"/><path d=\"M88.3 46.3L107.6 54.2\" stroke=\"#ff5a4a\"/><path d=\"M85.9 49.9L100.6 64.6\" stroke=\"#ff5a4a\"/><path d=\"M82.3 52.3L90.2 71.6\" stroke=\"#ff5a4a\"/><path d=\"M78.0 53.2L78.0 74.0\" stroke=\"#ff5a4a\"/><path d=\"M73.7 52.3L65.8 71.6\" stroke=\"#ff5a4a\"/><path d=\"M70.1 49.9L55.4 64.6\" stroke=\"#ff5a4a\"/><path d=\"M67.7 46.3L48.4 54.2\" stroke=\"#ff5a4a\"/><path d=\"M66.8 42.0L46.0 42.0\" stroke=\"#ff5a4a\"/><path d=\"M67.7 37.7L48.4 29.8\" stroke=\"#ff5a4a\"/><path d=\"M70.1 34.1L55.4 19.4\" stroke=\"#ff5a4a\"/><path d=\"M73.7 31.7L65.8 12.4\" stroke=\"#ff5a4a\"/><path d=\"M78.0 30.8L78.0 10.0\" stroke=\"#ff5a4a\"/><path d=\"M82.3 31.7L90.2 12.4\" stroke=\"#ff5a4a\"/><path d=\"M85.9 34.1L100.6 19.4\" stroke=\"#ff5a4a\"/><path d=\"M88.3 37.7L107.6 29.8\" stroke=\"#ff5a4a\"/><path d=\"M84.0 42.0L95.0 42.0\" stroke=\"#fff1c9\"/><path d=\"M82.8 45.5L91.8 52.0\" stroke=\"#fff1c9\"/><path d=\"M79.8 47.7L83.3 58.2\" stroke=\"#fff1c9\"/><path d=\"M76.2 47.7L72.7 58.2\" stroke=\"#fff1c9\"/><path d=\"M73.2 45.5L64.2 52.0\" stroke=\"#fff1c9\"/><path d=\"M72.0 42.0L61.0 42.0\" stroke=\"#fff1c9\"/><path d=\"M73.2 38.5L64.2 32.0\" stroke=\"#fff1c9\"/><path d=\"M76.2 36.3L72.7 25.8\" stroke=\"#fff1c9\"/><path d=\"M79.8 36.3L83.3 25.8\" stroke=\"#fff1c9\"/><path d=\"M82.8 38.5L91.8 32.0\" stroke=\"#fff1c9\"/><path d=\"M149.3 34.0L163.0 34.0\" stroke=\"#5fa0ff\"/><path d=\"M148.4 37.7L160.2 44.5\" stroke=\"#5fa0ff\"/><path d=\"M145.7 40.4L152.5 52.2\" stroke=\"#5fa0ff\"/><path d=\"M142.0 41.4L142.0 55.0\" stroke=\"#5fa0ff\"/><path d=\"M138.3 40.4L131.5 52.2\" stroke=\"#5fa0ff\"/><path d=\"M135.6 37.7L123.8 44.5\" stroke=\"#5fa0ff\"/><path d=\"M134.7 34.0L121.0 34.0\" stroke=\"#5fa0ff\"/><path d=\"M135.6 30.3L123.8 23.5\" stroke=\"#5fa0ff\"/><path d=\"M138.3 27.6L131.5 15.8\" stroke=\"#5fa0ff\"/><path d=\"M142.0 26.6L142.0 13.0\" stroke=\"#5fa0ff\"/><path d=\"M145.7 27.6L152.5 15.8\" stroke=\"#5fa0ff\"/><path d=\"M148.4 30.3L160.2 23.5\" stroke=\"#5fa0ff\"/></g><path d=\"M0 96H200V120H0Z\" fill=\"#0d2036\"/><path d=\"M78 94V74M142 94V58\" stroke=\"#ffb454\" stroke-width=\"1.5\" stroke-dasharray=\"2 4\"/><g fill=\"#ff5a4a\" opacity=\".55\"><rect x=\"62\" y=\"101\" width=\"32\" height=\"2\"/><rect x=\"68\" y=\"107\" width=\"20\" height=\"2\"/></g><rect x=\"133\" y=\"102\" width=\"19\" height=\"2\" fill=\"#5fa0ff\" opacity=\".6\"/><path d=\"M88 94H134L128 100H94Z\" fill=\"#c9d2da\"/>"
+      }
+    },
+    {
       "file": "kraina-wulkanu/index.html",
       "blank": true,
       "cat": "shows",
@@ -1984,6 +2052,15 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "rakieta": "rocket",
+    "spadochron": "parachute",
+    "hangar": "hangar",
+    "nieważkość": "weightlessness",
+    "satelita": "satellite",
+    "fajerwerki": "fireworks",
+    "pokaz": "show",
+    "noc": "night",
+    "sylwester": "New Year’s Eve",
     "kora": "bark",
     "liście": "leaves",
     "rynek": "town square",

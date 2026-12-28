@@ -243,6 +243,14 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
 - `js/world/meadow.js` i `square.js` → `js/envs/land/scenery/`. Potok kamery dostał przejścia `setMid`; z poligonu zostaje do wzięcia
   bufor szablonu (`setStencil`), potrzebny dopiero silnikowi spalinowemu.
 
+### 14. Rakiety i fajerwerki — ✅ 2026-12-29, GameLaboratory 0.210.0
+
+- Dane projektów (`parts.js`, `vehicles.js`) są u nas w modelach (`js/models/rocket/`, `js/models/launch/`), fizyka je czyta. Rakieta modelarska
+  jest zachowaniem lądu (`js/behaviors/land/rocket/`), duże rakiety — kosmosu (`js/behaviors/space/launch/`). Wyniki lotów bez zmian.
+- Rakieta modelarska stoi na wspólnej scenie bazowej; duże rakiety i fajerwerki mają własny renderer i niebo z `js/envs/space/earth/`.
+- Pula wątków `js/core/pool.js`, studio z lamp `js/labs/shared/studio-env.js` (potrzebne też silnikowi spalinowemu), dźwięki `rocketmotor`,
+  `bigrocket` i `firework` w SfxKit. Napis na dużych rakietach: GAMELAB zamiast TORNADO.
+
 ## Czego nie kopiować
 
 Kod gry Tornado.io (`js/game/`, `index.html`), pliki współpracy (`docs/gamelaboratory-fixes.md`,

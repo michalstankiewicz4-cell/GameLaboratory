@@ -1,5 +1,5 @@
 /* Fajerwerki — gwiazdki, smugi i iskry (js/render/fireworks/stars.js). Karta liczy tor każdej z danych początkowych (wzór w
-   js/behaviors/fireworks/show.js), procesor wysyła je tylko raz, w chwili rozprysku.
+   js/behaviors/land/fireworks/show.js), procesor wysyła je tylko raz, w chwili rozprysku.
      createStars(uN) → { group, star(o), spark(o), update(t, wind, px), clear() } — px: wysokość widoku w pikselach / (2·tan(fov/2)) */
 import * as THREE from '../../../vendor/three/three.module.js';
 const NS = 9000, NK = 190000, SEG = 14;

@@ -1,5 +1,5 @@
 // Wykresy i mapa dla dużych rakiet (js/labs/launch/charts.js) — rysowane na zwykłym canvasie.
-import { num } from '../building/lang.js';
+import { num } from '../building-materials/lang.js';
 export function plot(c, sets, tmax) {
   const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H); g.font = '20px monospace'; g.strokeStyle = 'rgba(140,150,160,.25)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { const y = 30 + i / 4 * (H - 56); g.beginPath(); g.moveTo(8, y); g.lineTo(W - 8, y); g.stroke(); }
   sets.forEach((s, k) => { const m = Math.max(1e-6, ...s.pts.map((p) => p[1])) * 1.08; g.strokeStyle = s.col; g.lineWidth = 3; g.beginPath(); s.pts.forEach(([t, v], i) => { const x = 8 + t / tmax * (W - 16), y = H - 26 - Math.max(0, v) / m * (H - 56); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.fillStyle = s.col; g.fillText(`${s.name} ${num(m / 1.08, m > 20 ? 0 : 1)} ${s.unit}`, 10 + k * W * 0.48, 20); }); g.fillStyle = '#8a94a0'; const e = tmax > 600 ? `${num(tmax / 60, 1)} min` : `${num(tmax, 0)} s`; g.textAlign = 'right'; g.fillText(e, W - 8, H - 5); g.textAlign = 'left'; g.fillText('0', 8, H - 5);

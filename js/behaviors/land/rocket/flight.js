@@ -1,11 +1,11 @@
-/* Rakieta modelarska — lot (js/behaviors/rocket/flight.js; bez Three.js): bryły sztywne w 3D, siły liczone osobno dla
+/* Rakieta modelarska — lot (js/behaviors/land/rocket/flight.js; bez Three.js): bryły sztywne w 3D, siły liczone osobno dla
    głowicy, pasków korpusu i każdego statecznika, prowadnica, wiatr z turbulencją, spadochron na linkach, zderzenie z ziemią;
    wytrzymałość (ściskanie i zginanie korpusu, zginanie i klejenie stateczników, trzepotanie), ciepło i rozszerzalność.
    Opis, źródła i założenia: docs/labs/rocket.md.
 
    createFlight(design) → sim: { t, phase, bodies, chute, links, events, load, heat, max, step(dt), run(sek) }
    Bryła: { x środek masy, v, q [x,y,z,w] (oś rakiety = lokalne +y), L moment pędu, ids zbiór części, y0…y1 odcinek korpusu, rev } */
-import { geometry, massOf, thrust, warm, T0, MATS } from './parts.js';
+import { geometry, massOf, thrust, warm, T0, MATS } from '../../../models/rocket/parts.js';
 import { atmosphere, finCNa, dragParts, flutterSpeed } from './aero.js';
 
 export const GRAV = 9.80665;

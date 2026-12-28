@@ -4,14 +4,14 @@
 //   makeCradle(mats) → Group (dwie podpórki na stole) · foldedChute(G) → Mesh
 import * as THREE from '../../../vendor/three/three.module.js';
 import { worldUV } from '../workshop/stone-saw.js';
-import { grassMaterial } from '../../world/ground.js';
+import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
 
 const add = (p, geo, mat, name, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; m.name = name; p.add(m); return m; };
 const box = (p, w, h, d, mat, name, x, y, z, tile = 0.8) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); worldUV(g, tile); g.translate(-x, -y, -z); return add(p, g, mat, name, x, y, z); };
 
 export function makeFields(R = 5600) {
-  const g = new THREE.PlaneGeometry(2 * R, 2 * R, 1, 1).rotateX(-Math.PI / 2), uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < 4; i++) uv.setXY(i, p.getX(i) / 1.1, p.getZ(i) / 1.1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(1), 3));
-  const m = grassMaterial({ tile: 3 }).clone(); m.map = grassMaterial().map; m.onBeforeCompile = (sh) => {
+  const g = new THREE.PlaneGeometry(2 * R, 2 * R, 1, 1).rotateX(-Math.PI / 2), uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < 4; i++) uv.setXY(i, p.getX(i) / 1.1, p.getZ(i) / 1.1);
+  const m = makeMaterial(PRESETS.grass, { res: 1024 }).material; m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vXZ = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vXZ; float fh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float fn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(fh(i), fh(i+vec2(1,0)), f.x), mix(fh(i+vec2(0,1)), fh(i+vec2(1,1)), f.x), f.y); }`).replace('#include <color_fragment>', `#include <color_fragment>

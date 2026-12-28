@@ -1,5 +1,7 @@
 # Rakieta modelarska
 
+Z Tornado.io (GameLaboratory 0.210.0).
+
 `labs/rocket.html` — rakieta z części w hangarze i lot w ziemskiej atmosferze. Właściciel, 2026-12-22: „budowanie rakiet z części
 w ziemskiej atmosferze, prawdziwa fizyka, realistyczne efekty, rozszerzalność termiczna i inne, model zniszczeń, wytrzymałości
 i deformacji”, a potem „zacznijmy od modelarskiej i dalej w/g propozycji”: gotowe części z suwakami, hangar, start z kamerą lecącą za
@@ -7,9 +9,9 @@ rakietą.
 
 | Plik | Co robi |
 |---|---|
-| `js/behaviors/rocket/parts.js` | materiały, silniki, projekt (`normalize`), wymiary i masy (`geometry`, `massOf`) |
-| `js/behaviors/rocket/aero.js` | powietrze, środek parcia, opór, prędkość trzepotania |
-| `js/behaviors/rocket/flight.js` | lot brył w 3D, wytrzymałość, ciepło, wyrzut, spadochron, ziemia (`createFlight`, `forecast`); bez Three.js |
+| `js/models/rocket/parts.js` | materiały, silniki, projekt (`normalize`), wymiary i masy (`geometry`, `massOf`) |
+| `js/behaviors/land/rocket/aero.js` | powietrze, środek parcia, opór, prędkość trzepotania |
+| `js/behaviors/land/rocket/flight.js` | lot brył w 3D, wytrzymałość, ciepło, wyrzut, spadochron, ziemia (`createFlight`, `forecast`); bez Three.js |
 | `js/models/rocket/rocket-mesh.js`, `site.js` | części, czasza; hangar, wyrzutnia, pola |
 | `js/render/rocket/plume.js` | płomień, dym, iskry |
 | `js/labs/rocket/rocket.js` | strona, kamera, okna, dźwięk (`rocketmotor` w SfxKit) |
@@ -22,6 +24,7 @@ rakietą.
 - **Kamera** (na pasku): za rakietą; z ziemi — widz 9,4 m od wyrzutni, obraca się i przybliża obiektywem; z boku — leci obok, widać smugę
   dymu; pokładowa — przy korpusie między statecznikami, patrzy w dół. Kamera pokładowa nie ma masy ani oporu.
 - **Naprężenia:** niebieski 0, czerwony 100% wytrzymałości. **Temperatura:** 0–120 °C. **Ugięcie ×20** powiększa tylko obraz.
+- Scena: wspólna scena bazowa (`js/labs/shared/lab-stage.js`), trawa z MatKit, drzewa z ForestKit; promień łąki i barwy działek w `site.js`.
 - Dla AI: `RocketApi` — `set`, `mode`, `launch`, `advance`, `frame`, `pause`, `view`, `cam`, `explode`, `state`, `forecast`, `sim`.
 
 ## Co liczy

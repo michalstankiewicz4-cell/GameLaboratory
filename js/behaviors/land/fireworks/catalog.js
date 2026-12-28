@@ -1,4 +1,4 @@
-/* Fajerwerki — gotowe wzory jako dane (js/behaviors/fireworks/catalog.js; bez Three.js). Kreator ma używać tych samych pól.
+/* Fajerwerki — gotowe wzory jako dane (js/behaviors/land/fireworks/catalog.js; bez Three.js). Kreator ma używać tych samych pól.
    Barwę daje pierwiastek w gwiazdce (COL — światło w układzie liniowym); to są kolory świecenia, nie składy mieszanin.
    Wzór: { id, name, note, kind: shell (kula z moździerza) | fountain | candle | cake | show, layers | … }
    Warstwa (rozkładana w chwili rozprysku): shape sphere | ring | heart | palm, n gwiazdek, r ułamek promienia rozprysku, life (s),

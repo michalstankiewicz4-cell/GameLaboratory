@@ -1,8 +1,11 @@
-/* Duże rakiety — Ziemia i powietrze (js/behaviors/launch/earth.js; bez Three.js). Opis i źródła: docs/labs/launch.md.
+/* Duże rakiety — Ziemia i powietrze (js/behaviors/space/launch/earth.js; bez Three.js). Opis i źródła: docs/labs/launch.md.
    Układ: początek na wyrzutni, x — wschód, y — góra, z — południe; obraca się razem z Ziemią, więc w ruchu są siły Coriolisa
    i odśrodkowa. Środek Ziemi: [0, −RE, 0]. Metry, kilogramy, sekundy, kelwiny. */
-export const RE = 6371000, MU = 3.986004418e14, OMEGA = 7.2921159e-5, G0 = 9.80665, RA = 287.053, J2 = 1.08263e-3;
-export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => mul(a, 1 / (len(a) || 1));
+import { RE, dot, site as place } from '../../../envs/space/earth/site.js';
+
+export { RE, dot };
+export const MU = 3.986004418e14, OMEGA = 7.2921159e-5, G0 = 9.80665, RA = 287.053, J2 = 1.08263e-3;
+export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => mul(a, 1 / (len(a) || 1));
 export function rot(q, v) { const [x, y, z, w] = q, a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; }
 /** kwaternion obracający +y na kierunek d */
 export function aim(d) { const c = 1 + d[1]; if (c < 1e-9) return [1, 0, 0, 0]; const q = [d[2], 0, -d[0], c], n = Math.hypot(...q); return q.map((k) => k / n); }
@@ -20,8 +23,7 @@ export function air(h) {
 export const up = (x) => unit([x[0], x[1] + RE, x[2]]), alt = (x) => { const y = x[1], s = x[0] * x[0] + x[2] * x[2] + y * y + 2 * RE * y; return s / (Math.sqrt(RE * RE + s) + RE); };   // dokładna też blisko ziemi
 /** miejsce startu: wektor obrotu Ziemi i przeliczenia na szerokość i długość */
 export function site(lat, lon) {
-  const f = lat * Math.PI / 180, l = lon * Math.PI / 180, W = [0, OMEGA * Math.sin(f), -OMEGA * Math.cos(f)], E = [-Math.sin(l), Math.cos(l), 0], U = [Math.cos(f) * Math.cos(l), Math.cos(f) * Math.sin(l), Math.sin(f)], N = [-Math.sin(f) * Math.cos(l), -Math.sin(f) * Math.sin(l), Math.cos(f)], axis = mul(W, 1 / OMEGA);
-  const ecef = (v) => [E[0] * v[0] + U[0] * v[1] - N[0] * v[2], E[1] * v[0] + U[1] * v[1] - N[1] * v[2], E[2] * v[0] + U[2] * v[1] - N[2] * v[2]], local = (v) => [dot(E, v), dot(U, v), -dot(N, v)];
+  const f = lat * Math.PI / 180, W = [0, OMEGA * Math.sin(f), -OMEGA * Math.cos(f)], axis = mul(W, 1 / OMEGA), { ecef, local } = place(lat, lon);
   return { lat, lon, W, axis, ecef, local, geo(x) { const r = ecef([x[0], x[1] + RE, x[2]]), R = len(r); return [Math.asin(r[2] / R) * 180 / Math.PI, Math.atan2(r[1], r[0]) * 180 / Math.PI]; } };
 }
 /** przyspieszenie w układzie obracającym się: ciążenie (ze spłaszczeniem J2), Coriolis, odśrodkowa */

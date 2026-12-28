@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.209.0",
+  app: "0.210.0",
   labs: {
     "labs/vehicles-space.html": "1.11.9",
     "labs/bodies.html": "1.5.11",
@@ -15,7 +15,7 @@
     "labs/buildings.html": "1.5.5",
     "labs/vehicles-land.html": "1.29.6",
     "labs/sound.html": "1.4.7",
-    "labs/sound-effects.html": "1.5.2",
+    "labs/sound-effects.html": "1.6.0",
     "labs/sound-speech.html": "1.1.5",
     "labs/creator.html": "1.7.0",
     "labs/life.html": "1.6.3",
@@ -56,7 +56,7 @@
     "labs/film-camera.html": "0.6.4",
     "labs/film-studio.html": "0.8.3",
     "tools/player.html": "0.5.2",
-    "tools/doctor.html": "1.23.0",
+    "tools/doctor.html": "1.24.0",
     "labs/transform.html": "1.4.1",
     "tools/kitcheck.html": "1.0.13",
     "tools/graphics-options.html": "1.0.3",
@@ -80,6 +80,10 @@
     "labs/oak-beauty.html": "0.1.0",
     "labs/city-pigeon.html": "0.1.0",
     "labs/pigeon-beauty.html": "0.1.0",
+    "labs/rocket.html": "0.1.0",
+    "labs/sounding-rocket.html": "0.1.0",
+    "labs/orbital-rocket.html": "0.1.0",
+    "labs/fireworks.html": "0.1.0",
   },
   };
   window.GameLabVersions = V;

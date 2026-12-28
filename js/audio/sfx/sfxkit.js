@@ -20,6 +20,7 @@ export const CATS = { boom: ['Explosions and shots', 'Wybuchy i strzały'], wate
   weather: ['Weather', 'Pogoda'], nature: ['Nature', 'Przyroda'], machine: ['Machines and city', 'Maszyny i miasto'], mech: ['Mechanisms', 'Mechanizmy'], ui: ['Interface', 'Interfejs'] };
 export const SOUNDS = {
   explosion: { label: 'Explosion', labelPl: 'Wybuch', cat: 'boom', params: { size: P('Size', 0, 1, 0.01, 0.6), distance: P('Distance', 0, 1, 0.01, 0.2), debris: P('Debris', 0, 1, 0.01, 0.5) } },
+  firework: { label: 'Firework', labelPl: 'Fajerwerk', cat: 'boom', params: { kind: P('Kind (lift · burst · crackle · whistle)', 0, 3, 1, 1), size: P('Size', 0, 1, 0.01, 0.5), distance: P('Distance', 0, 1, 0.01, 0.3) } },
   gunshot: { label: 'Gunshot / cannon', labelPl: 'Strzał / działo', cat: 'boom', params: { calibre: P('Calibre', 0, 1, 0.01, 0.2), distance: P('Distance', 0, 1, 0.01, 0.1), room: P('Echo', 0, 1, 0.01, 0.3) } },
   thunder: { label: 'Thunder', labelPl: 'Grzmot', cat: 'weather', params: { distance: P('Distance', 0, 1, 0.01, 0.4) } },
   splash: { label: 'Splash', labelPl: 'Plusk', cat: 'water', params: { size: P('Size', 0, 1, 0.01, 0.5) } },
@@ -45,12 +46,14 @@ export const SOUNDS = {
   squeal: { label: 'Wheel on rail (squeal)', labelPl: 'Koło na szynie (pisk)', cat: 'machine', loop: true, params: { strength: P('Strength', 0, 1, 0.01, 0.5) } },
   degauss: { label: 'CRT degauss', labelPl: 'Rozmagnesowanie kineskopu', cat: 'machine', params: { time: P('Time (s)', 0.6, 4, 0.1, 2), thunk: P('Relay thunk', 0, 1, 0.01, 0.7), level: P('Level', 0.1, 1.5, 0.01, 1) } },
   stonesaw: { label: 'Wet stone saw', labelPl: 'Piła do kamienia na mokro', cat: 'machine', loop: true, params: { rpm: P('Blade (rpm)', 0, 3000, 10, 2900), load: P('Cutting (load)', 0, 1, 0.01, 0), water: P('Water', 0, 1, 0.01, 0.6) } },
+  bigrocket: { label: 'Large rocket', labelPl: 'Duża rakieta', cat: 'machine', loop: true, params: { thrust: P('Thrust', 0, 1, 0.01, 0.8), near: P('Closeness', 0, 1, 0.01, 0.5) } },
+  rocketmotor: { label: 'Small rocket motor', labelPl: 'Mały silnik rakietowy', cat: 'machine', loop: true, params: { thrust: P('Thrust', 0, 1, 0.01, 0.5) } },
   hum: { label: 'Electric hum', labelPl: 'Buczenie prądu', cat: 'machine', loop: true, params: { freq: P('Mains (Hz)', 50, 60, 10, 50), level: P('Level', 0, 1, 0.01, 0.4) } },
 };
 export const SOUND_IDS = Object.keys(SOUNDS);
 // odległość pełnej głośności [m] dźwięku w miejscu (dalej cichnie jak 1/odległość): głośne słychać daleko, ciche —
 // z bliska; reszta 6 m
-export const REF = { explosion: 40, thunder: 60, gunshot: 25, hit: 12, impact: 8, crunch: 10, pump: 6, turbine: 25, rail: 15, splash: 10, bird: 10, ui: 3, door: 8, hydraulic: 8, degauss: 4,
+export const REF = { explosion: 40, firework: 60, thunder: 60, gunshot: 25, hit: 12, impact: 8, crunch: 10, pump: 6, turbine: 25, rail: 15, splash: 10, bird: 10, ui: 3, door: 8, hydraulic: 8, degauss: 4,
   engine: 10, stonesaw: 4, fire: 6, sea: 30, wind: 30, rain: 30, stream: 10, crickets: 10, city: 40, squeal: 15 };
 export const refOf = (id) => REF[id] || 6;
 export const defaults = (id) => Object.fromEntries(Object.entries((SOUNDS[id] || {}).params || {}).map(([k, v]) => [k, v[4]]));
@@ -121,6 +124,13 @@ const ONE = {
     const n = Math.round(p.debris * (8 + sz * 22));   // odłamki opadające
     for (let i = 0; i < n; i++) noiseHit(ctx, o, t + 0.3 + Math.random() * (1 + sz * 2), 1500 + Math.random() * 3500, 3, 0.03 + Math.random() * 0.05, 0.08 + Math.random() * 0.12);
     return 3 + sz * 4;
+  },
+  // fajerwerk: wystrzał z moździerza (głuche „bum”), wybuch z echem, trzaski, gwizd
+  firework(ctx, out, t, p) {
+    const o = far(ctx, out, p.distance), s = p.size; if (p.kind < 0.5) { burst(ctx, o, t, { kind: 'brown', freq: 260 - s * 110, dur: 0.35 + s * 0.3, gain: 0.8, attack: 0.004, sweep: 0.4 }); tone(ctx, o, t, 95 - s * 35, 0.3 + s * 0.2, 0.6, 'sine', 38); return 1.2; }
+    if (p.kind < 1.5) { burst(ctx, o, t, { freq: 2600, type: 'highpass', dur: 0.06, gain: 0.45 * (1 - p.distance * 0.7), attack: 0.001 }); burst(ctx, o, t, { kind: 'brown', freq: 520 - s * 300, dur: 0.6 + s * 0.8, gain: 1, attack: 0.003, sweep: 0.3 }); tone(ctx, o, t, 82 - s * 34, 0.5 + s * 0.5, 0.75, 'sine', 24); for (const [d, g] of [[0.38, 0.22], [0.83, 0.13], [1.5, 0.07]]) burst(ctx, o, t + d, { kind: 'brown', freq: 170, dur: 1.1 + s, gain: g * (0.6 + s), attack: 0.12, rate: 0.6 }); return 4 + s; }
+    if (p.kind < 2.5) { const n = Math.round(26 + s * 60); for (let i = 0; i < n; i++) noiseHit(ctx, o, t + Math.random() ** 0.8 * (0.9 + s), 1800 + Math.random() * 4200, 2.5, 0.012 + Math.random() * 0.03, 0.10 + Math.random() * 0.2); return 2.5; }
+    tone(ctx, o, t, 1500 + s * 900, 1.1, 0.10, 'sine', 3400 + s * 600); return 1.6;
   },
   gunshot(ctx, out, t, p) {   // Battle: gun(cal) — szum z opadającym filtrem i niskie uderzenie; trzask i pogłos
     const o = far(ctx, out, p.distance), c = p.calibre;
@@ -414,7 +424,20 @@ const LOOP = {
     const sq = filt(ctx, 'bandpass', o.frequency.value, 8), g2 = gainN(ctx, 0); o.connect(sq); sq.connect(g2); g2.connect(out); o.start(); lfo.start();
     return { set(q) { p = q; const t = ctx.currentTime; g1.gain.setTargetAtTime(p.strength * 0.25, t, 0.1); g2.gain.setTargetAtTime(p.strength * p.strength * 0.12, t, 0.1); }, tick() {}, nodes: [s, o, lfo] };
   },
-  // nowy (Tornado.io, do przeniesienia do GameLaboratory): piła do kamienia na mokro — silnik indukcyjny (buczenie
+  // silnik na czarny proch: szeroki syk gazów z dyszy i niższy, nierówny huk spalania
+  rocketmotor(ctx, out, p) {
+    const g = gainN(ctx, 1); g.connect(out); const w = src(ctx, 'white', true), hp = filt(ctx, 'highpass', 900, 0.5), hg = gainN(ctx, 0), b = src(ctx, 'brown', true), bp = filt(ctx, 'bandpass', 180, 0.6), bg = gainN(ctx, 0), m = src(ctx, 'pink', true), mp = filt(ctx, 'bandpass', 1100, 0.5), mg = gainN(ctx, 0);
+    w.connect(hp); hp.connect(hg); hg.connect(g); b.connect(bp); bp.connect(bg); bg.connect(g); m.connect(mp); mp.connect(mg); mg.connect(g); for (const n of [w, b, m]) n.start();
+    const apply = (tc = 0.03) => { const t = ctx.currentTime, k = Math.sqrt(p.thrust); hg.gain.setTargetAtTime(0.22 * k, t, tc); hp.frequency.setTargetAtTime(700 + 1500 * k, t, tc); bg.gain.setTargetAtTime(1.1 * k, t, tc); bp.frequency.setTargetAtTime(110 + 160 * k, t, tc); mg.gain.setTargetAtTime(0.5 * k, t, tc); };
+    apply(0.001); return { set(q) { p = q; apply(); }, tick() {}, nodes: [w, b, m] };
+  },
+  // duża rakieta: niski huk mieszania się strumienia z powietrzem i trzaski (strome fronty ciśnienia); z daleka zostają niskie tony
+  bigrocket(ctx, out, p) {
+    const g = gainN(ctx, 1); g.connect(out); const b = src(ctx, 'brown', true), lp = filt(ctx, 'lowpass', 160, 0.7), bg = gainN(ctx, 0), m = src(ctx, 'pink', true), mp = filt(ctx, 'lowpass', 900, 0.4), mg = gainN(ctx, 0), N = Math.floor(ctx.sampleRate * 3), buf = ctx.createBuffer(1, N, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < 260; i++) { const o = Math.floor(Math.random() * (N - 900)), a = 0.25 + Math.random() ** 3 * 0.75, n = 120 + Math.random() * 700; for (let k = 0; k < n; k++) d[o + k] += a * (1 - 2.2 * k / n) * Math.exp(-3 * k / n); } const c = ctx.createBufferSource(); c.buffer = buf; c.loop = true; const cp = filt(ctx, 'lowpass', 2600, 0.5), cg = gainN(ctx, 0);
+    b.connect(lp); lp.connect(bg); bg.connect(g); m.connect(mp); mp.connect(mg); mg.connect(g); c.connect(cp); cp.connect(cg); cg.connect(g); for (const n of [b, m, c]) n.start(); const apply = (tc = 0.08) => { const t = ctx.currentTime, k = Math.sqrt(p.thrust), q = p.near; bg.gain.setTargetAtTime(1.5 * k, t, tc); lp.frequency.setTargetAtTime(90 + 170 * q, t, tc); mg.gain.setTargetAtTime(0.55 * k * (0.15 + 0.85 * q), t, tc); mp.frequency.setTargetAtTime(250 + 2200 * q, t, tc); cg.gain.setTargetAtTime(0.5 * k * (0.2 + 0.8 * q), t, tc); cp.frequency.setTargetAtTime(500 + 5000 * q, t, tc); };
+    apply(0.001); return { set(q) { p = q; apply(); }, tick() {}, nodes: [b, m, c] };
+  },
+  // piła do kamienia na mokro — silnik indukcyjny (buczenie
   // 100 Hz z sieci 50 Hz i składowa obrotowa n/60 z harmonicznymi), szum wentylatora silnika, „śpiew” tarczy (wysoki
   // ton rośnie z obrotami), szlifowanie kamienia ziarnem diamentowym (szum w paśmie 2,5–6 kHz, chropowaty — modulacja
   // nieregularna; obroty spadają lekko pod obciążeniem), syk i chlupot wody z dysz i z tarczy

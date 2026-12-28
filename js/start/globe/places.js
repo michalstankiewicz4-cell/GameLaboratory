@@ -88,6 +88,11 @@ export const PLACES = {
   'labs/oak-beauty.html': [50.988, 20.650, 'Zagnańsk, Poland', 'Zagnańsk', 'home of the Bartek oak', 'tu rośnie dąb Bartek', { d: 52, up: 8, soil: 'grass', items: [], scatter: [[['plants/oak'], 24, 4, 90]] }],
   'labs/city-pigeon.html': [45.434, 12.338, 'Venice, Italy', 'Wenecja, Włochy', 'the pigeons of St Mark’s Square', 'gołębie z placu św. Marka', { d: 90, up: 8, soil: 'stone', items: [['city/tenement', -26, -22, 40], ['city/tenement', 26, -22, 320], ['city/tenement', 0, 34, 180]], scatter: [] }],
   'labs/pigeon-beauty.html': [51.508, -0.128, 'London, England', 'Londyn, Anglia', 'Trafalgar Square was famous for its pigeons', 'plac Trafalgar słynął z gołębi', { d: 90, up: 8, soil: 'stone', items: [['city/tenement', -26, -22, 40], ['city/tenement', 26, -22, 320], ['city/tenement', 0, 34, 180]], scatter: [] }],
+  // rakiety i fajerwerki z poligonu
+  'labs/rocket.html': [50.35, 19.52, 'Błędów Desert, Poland', 'Pustynia Błędowska', 'plenty of room to land', 'dużo miejsca na lądowanie', { d: 40, up: 4, soil: 'sand', items: [], scatter: [[['plants/pine', 'plants/birch'], 26, 14, 90]] }],
+  'labs/sounding-rocket.html': [69.294, 16.02, 'Andøya, Norway', 'Andøya, Norwegia', 'a sounding-rocket range', 'poligon rakiet sondażowych', { d: 34, up: 3, soil: 'stone', items: [], scatter: [[['rocks/granite'], 26, 4, 50]] }],
+  'labs/orbital-rocket.html': [-39.262, 177.864, 'Māhia, New Zealand', 'Māhia, Nowa Zelandia', 'where Electron lifts off', 'stąd startuje Electron', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[['plants/treefern'], 24, 12, 80]] }],
+  'labs/fireworks.html': [54.58, 16.86, 'Ustka, Poland', 'Ustka', 'the show over the Baltic', 'pokaz nad Bałtykiem', thing('marine/barge', 34, 3, 'water')],
   // pokazy (pokazy/, kraina-wulkanu/): osobne projekty, otwierają się w nowym oknie; miejsca z globu Tornado.io
   'kraina-wulkanu/index.html': [63.63, -19.62, 'Eyjafjallajökull, Iceland', 'Eyjafjallajökull, Islandia', 'a volcano under a glacier', 'wulkan pod lodowcem', { d: 26, up: 2.5, soil: 'stone', items: [], scatter: [[['rocks/basalt'], 30, 2, 26]] }],
   'pokazy/ziemia/index.html': [31.20, 29.92, 'Alexandria, Egypt', 'Aleksandria, Egipt', 'where Eratosthenes worked out the Earth’s circumference', 'tu Eratostenes obliczył obwód Ziemi', house('city/tenement', ['plants/palm'], 'sand')],

@@ -10,3 +10,4 @@
 .stats.meters meter { inline-size: 100%; }
 #events { max-block-size: 190px; overflow-y: auto; }
 #events .ev { margin-block: 2px; font-size: 12px; }
+.tBtn:disabled { opacity: .5; cursor: default; }

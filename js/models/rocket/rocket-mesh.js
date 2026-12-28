@@ -1,12 +1,12 @@
 // Rakieta modelarska — obraz (RocketKit, js/models/rocket/rocket-mesh.js): części w prawdziwych wymiarach z danych
-// js/behaviors/rocket/parts.js. Układ: y wzdłuż osi, 0 — koniec korpusu, G.total — czubek głowicy.
+// js/models/rocket/parts.js. Układ: y wzdłuż osi, 0 — koniec korpusu, G.total — czubek głowicy.
 //   rocketMaterials(G) → { nose, tube, fin, …, set({ mode, … }) } — materiały jednego projektu (wspólne odkształcenia w shaderze)
 //   buildBody(G, M, body) → Group z częściami bryły (body: { ids, y0, y1, finPiece }); części mają name i userData.part
 //   buildCanopy(G) → { group, update(sim) } — czasza, linki i guma łącząca
 // Odkształcenia: ugięcie korpusu (uBend), zgnieciony koniec z fałdami (uCrush), skręcanie statecznika (uTwist).
 // Tryby widoku: 0 wygląd, 1 naprężenia (tablica uSt wzdłuż korpusu), 2 temperatura (uTemp części).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { noseR } from '../../behaviors/rocket/parts.js';
+import { noseR } from './parts.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), NS = 24;
 const add = (g, geo, mat, name, part) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = true; if (part) m.userData.part = part; g.add(m); return m; };

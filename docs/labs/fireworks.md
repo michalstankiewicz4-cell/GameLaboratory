@@ -1,18 +1,19 @@
 # Fajerwerki
 
+Z Tornado.io (GameLaboratory 0.210.0).
+
 `labs/fireworks.html` — nocny pokaz z barki, na tej samej mapie co duże rakiety. Właściciel, 2026-12-23: „jak są rakiety to i mogą być
 fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden z gotowych fajerwerków”, potem „światło i cienie powinny być
-<3” i „kreator budowy i składu fajerwerka ze snapowaniem, ale i żeby można było lekko przesuwać i dowolnie”. Wyrzutnie do kreatora —
-następny etap (`TODO.md`).
+<3” i „kreator budowy i składu fajerwerka ze snapowaniem, ale i żeby można było lekko przesuwać i dowolnie”.
 
 | Plik | Co robi |
 |---|---|
-| `js/behaviors/fireworks/catalog.js` | wzory jako dane (`FW`), barwy (`COL`), kaliber → wysokość i średnica |
-| `js/behaviors/fireworks/show.js` | przebieg: wystrzał, lot, rozprysk, iskry, trzaski (`createShow`); bez Three.js |
+| `js/behaviors/land/fireworks/catalog.js` | wzory jako dane (`FW`), barwy (`COL`), kaliber → wysokość i średnica |
+| `js/behaviors/land/fireworks/show.js` | przebieg: wystrzał, lot, rozprysk, iskry, trzaski (`createShow`); bez Three.js |
 | `js/render/fireworks/stars.js` | gwiazdki, smugi, iskry — tor liczy karta z danych początkowych |
 | `js/render/fireworks/post.js` | poświata i krzywa jasności |
 | `js/models/fireworks/barge.js`, `beach.js` | barka z wyrzutniami, plaża z łodzią, koszami, ostrogami i trawą |
-| `js/behaviors/fireworks/design.js` | kreator: projekt jako dane, magnes, zamiana na wzór dla `show.js` |
+| `js/behaviors/land/fireworks/design.js` | kreator: projekt jako dane, magnes, zamiana na wzór dla `show.js` |
 | `js/labs/fireworks/creator.js` | kreator: pracownia z kulą, mysz, klawisze, okno |
 | `js/labs/fireworks/fireworks.js` | strona: światło, woda, kamery, dźwięk, okna |
 
@@ -22,7 +23,7 @@ następny etap (`TODO.md`).
   odpalać, zanim zgaśnie poprzedni. **Powtarzaj** odpala od nowa.
 - **Kamera:** z plaży, z drona (dookoła), z barki. Tempo ¼× i 1×.
 - Okno **Noc**: miejsce, wiatr, słońce pod horyzontem, chmury, dym.
-- Dla AI: `FireworksApi` — `list`, `set`, `choose`, `launch`, `advance`, `frame`, `pause`, `clear`, `view`, `ready`, `state`.
+- Dla AI: `FireworksApi` — `list`, `set`, `choose`, `launch`, `advance`, `frame`, `pause`, `clear`, `view`, `ready`, `state`, `creator` (kreator: `design`, `load`, `add`, `tool`, `magnet`, `plane`, `nudge`, `undo`…).
 
 ## Kreator
 

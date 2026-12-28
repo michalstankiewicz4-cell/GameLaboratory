@@ -1,4 +1,4 @@
-/* Duże rakiety — projekty (js/behaviors/launch/vehicles.js). Człon (unit): { id, y0, y1 miejsce w stosie, r promień, off przesunięcie w bok,
+/* Duże rakiety — projekty (js/models/launch/vehicles.js). Człon (unit): { id, y0, y1 miejsce w stosie, r promień, off przesunięcie w bok,
    dry masa pusta, prop paliwo, tank [y0, y1], liquid, eng, fins, nose długość stożka, skin powłoka }. Skąd liczby i co przyjęte: docs/labs/launch.md. */
 export const SITES = { andoya: { name: ['Andøya, Norwegia', 'Andøya, Norway'], lat: 69.294, lon: 16.02, az: 310 }, ustka: { name: ['Ustka, Polska', 'Ustka, Poland'], lat: 54.58, lon: 16.86, az: 0 }, kourou: { name: ['Kourou, Gujana Francuska', 'Kourou, French Guiana'], lat: 5.24, lon: -52.77, az: 60 }, canaveral: { name: ['Canaveral, USA', 'Canaveral, USA'], lat: 28.56, lon: -80.58, az: 90 }, mahia: { name: ['Māhia, Nowa Zelandia', 'Māhia, New Zealand'], lat: -39.262, lon: 177.864, az: 150 } };
 // E, st — moduł i wytrzymałość (Pa), al — rozszerzalność, soft — temperatura, przy której zostaje połowa wytrzymałości, melt — koniec materiału (K), eps — emisyjność

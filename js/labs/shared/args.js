@@ -9,6 +9,10 @@
 //   own(TABLE, k, 'reagent')       // własny klucz tablicy (nie '__proto__', nie 'constructor') → TABLE[k]
 //   found(x, 'vessel "3"')         // wynik wyszukiwania: brak — błąd → x
 //   vec(a, 3, 'target')            // lista n skończonych liczb → kopia
+//   bool(v, 'pause')               // true albo false
+//   fields(S, DEF, o, CH, 'set')   // zmiana pól stanu S (jak pick z saved.js), ale nieznane albo złe pole — błąd, a stan bez zmian
+
+import { pick } from './saved.js';
 
 // liczba z liczby albo tekstu z liczbą; inny typ (obiekt, null, tablica) — NaN, bez wołania jego toString / valueOf
 export const toNum = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
@@ -39,3 +43,10 @@ export function vec(a, n, what) {   // Array.from: luka w tablicy to też błąd
   return a.slice();
 }
 export const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+export function bool(v, what) { if (typeof v !== 'boolean') throw new Error(`${what}: true or false`); return v; }
+export function fields(S, defaults, o, choices, what) {
+  if (!isObj(o)) throw new Error(`${what}: an object with fields to change`);
+  const next = { ...S }, bad = pick(next, defaults, o, choices);
+  if (bad.length) throw new Error(`${what}: unknown field or value out of range — ${bad.join(', ')}`);
+  return Object.assign(S, next);
+}

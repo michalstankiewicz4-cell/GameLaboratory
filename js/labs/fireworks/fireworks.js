@@ -1,28 +1,30 @@
 // Fajerwerki (właściciel, 2026-12-23: „jak są rakiety to i mogą być fajerwerki z pięknymi efektami graficznymi w nocy, na początek
-// wybieramy jeden z gotowych”): nocny pokaz z barki, na tej samej mapie co duże rakiety. Wzory i przebieg js/behaviors/fireworks/ (bez
-// Three.js), gwiazdki i poświata js/render/fireworks/, barka js/models/fireworks/, Ziemia i niebo js/render/launch/earth-sky.js.
-// Opis, źródła, założenia: docs/labs/fireworks.md. Dla AI: FireworksApi. Kreator — TODO.md.
+// wybieramy jeden z gotowych”): nocny pokaz z barki, na tej samej mapie co duże rakiety. Wzory i przebieg js/behaviors/land/fireworks/ (bez
+// Three.js), gwiazdki i poświata js/render/fireworks/, barka js/models/fireworks/, Ziemia i niebo js/envs/space/earth/earth-sky.js.
+// Opis, źródła, założenia: docs/labs/fireworks.md. Dla AI: FireworksApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
-import { SITES } from '../../behaviors/launch/vehicles.js';
-import { site as makeSite } from '../../behaviors/launch/earth.js';
+import { SITES } from '../../models/launch/vehicles.js';
+import { site as makeSite } from '../../envs/space/earth/site.js';
 import { createCreator } from './creator.js';
-import { FW, COL, CAL, byId as readyId, heightOf, spreadOf } from '../../behaviors/fireworks/catalog.js';
-import { createShow, pathAt } from '../../behaviors/fireworks/show.js';
-import { createEarthSky } from '../../render/launch/earth-sky.js';
+import { FW, COL, CAL, byId as readyId, heightOf, spreadOf } from '../../behaviors/land/fireworks/catalog.js';
+import { createShow, pathAt } from '../../behaviors/land/fireworks/show.js';
+import { createEarthSky } from '../../envs/space/earth/earth-sky.js';
 import { createTrail } from '../../render/launch/jet.js';
 import { createStars } from '../../render/fireworks/stars.js';
 import { createPost, fullscreen } from '../../render/fireworks/post.js';
 import { buildBarge, DECK } from '../../models/fireworks/barge.js';
 import { buildBeach, sandH } from '../../models/fireworks/beach.js';
 import { mergeStatic } from '../../render/merge-static.js';
+import { onGestureEnd } from '../../core/gesture.js';
 import { play, start } from '../../audio/sfx/sfxkit.js';
-import { loadState, pick } from '../shared/saved.js';
-import { T, num, translateDom } from '../building/lang.js';
+import { loadState } from '../shared/saved.js';
+import { num as argNum, oneOf, bool as argBool, fields as setFields, isObj } from '../shared/args.js';
+import { T, num, translateDom } from '../building-materials/lang.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
-const KEY = 'tornado.fireworks.v1', TEMPO = [0.25, 1], CAMS = { beach: ['Z plaży', 'From the beach'], drone: ['Z drona', 'From a drone'], barge: ['Z barki', 'From the barge'] }, SEA = { ustka: 5, andoya: 310, kourou: 40, canaveral: 85, mahia: 130 };   // SEA — kierunek otwartej wody (azymut)
+const KEY = 'gameLab.fireworks.v1', TEMPO = [0.25, 1], CAMS = { beach: ['Z plaży', 'From the beach'], drone: ['Z drona', 'From a drone'], barge: ['Z barki', 'From the barge'] }, SEA = { ustka: 5, andoya: 310, kourou: 40, canaveral: 85, mahia: 130 };   // SEA — kierunek otwartej wody (azymut)
 const STATE = { fw: 'peony', a: 'sr', b: 'cu', cal: 125, site: 'ustka', wind: 3, cover: 12, sunEl: -6, cam: 'beach', tempo: 1, sound: true, repeat: false, smoke: true, first: true }, bool = [true, false];
 const CH = { fw: [...FW.map((f) => f.id), 'mine'], a: Object.keys(COL), b: Object.keys(COL), cal: CAL, site: Object.keys(SEA), wind: (v) => v >= 0 && v <= 12, cover: (v) => v >= 0 && v <= 100, sunEl: (v) => v >= -30 && v <= -2, cam: Object.keys(CAMS), tempo: TEMPO, sound: bool, repeat: bool, smoke: bool, first: bool };
 const S = loadState(KEY, STATE, CH), save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
@@ -48,8 +50,8 @@ const water = new THREE.Mesh(new THREE.CircleGeometry(4500, 96).rotateX(-Math.PI
 vec2 wv(vec2 p, float s, float v) { return texture(uN, vec3(p / s + vec2(uT * v, uT * v * 0.6), uT * 0.035)).rg - 0.5; }
 void main() { float sh = dot(vW.xz, uF) + uD; if (sh < -30.0) discard; vec3 V = cameraPosition - vW; float dist = length(V); V /= dist; float far = smoothstep(60.0, 1200.0, dist), jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec2 n = wv(vW.xz, 31.0, 0.018) * 0.16 + wv(vW.zx * vec2(1.0, 1.4), 9.0, 0.045) * 0.26 + wv(vW.xz * vec2(1.0, 0.8), 2.3, 0.13) * 0.34 * (1.0 - far * 0.8) + wv(vW.zx, 0.55, 0.4) * 0.22 * (1.0 - smoothstep(8.0, 120.0, dist));
  // fala ma nachylenia we wszystkie strony — promień odbija się w wielu kierunkach naraz, stąd długie smugi światła
- float fd = length(uFo - vW), calm = smoothstep(-2.0, 14.0, sh); vec2 vh = normalize(V.xz + 1e-5); vec3 c = vec3(0.0); float W = 0.0; for (int i = 0; i < 10; i++) { float k = (float(i) + jit) / 10.0 * 2.0 - 1.0, w = exp(-k * k * 1.6); vec2 s = n + vh * k * 0.30 + vec2(-vh.y, vh.x) * (fract(float(i) * 0.618 + jit) - 0.5) * 0.045; vec3 N = normalize(vec3(s.x, 1.0, s.y)); float nv = dot(N, V); W += w; if (nv <= 0.01) continue; vec3 R = reflect(-V, N); if (R.y <= 0.0) continue; vec4 q = uP * vec4(vW + R * fd, 1.0); if (q.w <= 0.0) continue; vec2 u = q.xy / q.w * 0.5 + 0.5; float e = smoothstep(0.0, 0.04, u.x) * smoothstep(1.0, 0.96, u.x) * smoothstep(0.0, 0.02, u.y) * smoothstep(1.0, 0.96, u.y); c += min(textureLod(tM, clamp(u, 0.0, 1.0), 2.0).rgb, vec3(9.0)) * w * e * (0.02 + 0.98 * pow(1.0 - nv, 5.0)); } c = c / W * 3.4 * calm;
- c += uL * (0.003 + 0.05 * smoothstep(0.62, 0.8, texture(uN, vec3(vW.xz / 3.1, uT * 0.02)).r) * smoothstep(9.0, 1.0, sh) * smoothstep(-6.0, 0.0, sh + 3.0 * sin(uT * 0.5 + vW.x * 0.02 + n.x * 9.0)) * 14.0); gl_FragColor = vec4(c * smoothstep(4500.0, 2500.0, dist), 1.0); }` })); water.renderOrder = -500; water.frustumCulled = false; scene.add(water);
+ float fd = length(uFo - vW), calm = smoothstep(-2.0, 14.0, sh); vec2 vh = normalize(V.xz + 1e-5); vec3 c = vec3(0.0); float W = 0.0; for (int i = 0; i < 10; i++) { float k = (float(i) + jit) / 10.0 * 2.0 - 1.0, w = exp(-k * k * 1.6); vec2 s = n + vh * k * 0.30 + vec2(-vh.y, vh.x) * (fract(float(i) * 0.618 + jit) - 0.5) * 0.045; vec3 N = normalize(vec3(s.x, 1.0, s.y)); float nv = dot(N, V); W += w; if (nv <= 0.01) continue; vec3 R = reflect(-V, N); if (R.y <= 0.0) continue; vec4 q = uP * vec4(vW + R * fd, 1.0); if (q.w <= 0.0) continue; vec2 u = q.xy / q.w * 0.5 + 0.5; float e = smoothstep(0.0, 0.04, u.x) * (1.-smoothstep(0.96,1.0, u.x)) * smoothstep(0.0, 0.02, u.y) * (1.-smoothstep(0.96,1.0, u.y)); c += min(textureLod(tM, clamp(u, 0.0, 1.0), 2.0).rgb, vec3(9.0)) * w * e * (0.02 + 0.98 * pow(1.0 - nv, 5.0)); } c = c / W * 3.4 * calm;
+ c += uL * (0.003 + 0.05 * smoothstep(0.62, 0.8, texture(uN, vec3(vW.xz / 3.1, uT * 0.02)).r) * (1.-smoothstep(1.0,9.0, sh)) * smoothstep(-6.0, 0.0, sh + 3.0 * sin(uT * 0.5 + vW.x * 0.02 + n.x * 9.0)) * 14.0); gl_FragColor = vec4(c * (1.-smoothstep(2500.0,4500.0, dist)), 1.0); }` })); water.renderOrder = -500; water.frustumCulled = false; scene.add(water);
 const shown = () => { if (shown.ok) return; shown.ok = true; draw(); if (window.LabLoad) window.LabLoad.done(); }; setTimeout(shown, 6000);
 
 /* ---------------- miejsce i kierunki ---------------- */
@@ -68,7 +70,7 @@ const show = createShow({ star: stars.star, spark: stars.spark, wind, face: () =
 function fire() { if (mode === 'build') { if (!mine) return; S.fw = 'mine'; save(); setMode('show'); settings(); buttons(); } show.launch(S.fw === 'mine' ? mine || FW[0] : S.fw, { a: S.a, b: S.b, cal: S.cal, from: port }); holdT = 0; }
 
 /* ---------------- kamera ---------------- */
-const orb = { beach: { yaw: 0, pitch: 0, k: 1 }, drone: { yaw: 0.6, pitch: -0.22, k: 1 }, barge: { yaw: 0.5, pitch: 0, k: 1 } }, cv = renderer.domElement; let drag = null; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { if (mode === 'build') return; cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; const o = orb[S.cam], q = S.cam === 'drone' ? 0.005 : 0.0025; o.yaw -= (e.clientX - drag[0]) * q; o.pitch = Math.max(-1.2, Math.min(1.4, o.pitch + (e.clientY - drag[1]) * q)); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('wheel', (e) => { if (mode === 'build') return; e.preventDefault(); const o = orb[S.cam]; o.k = Math.max(0.3, Math.min(2.6, o.k * Math.exp(e.deltaY * 0.0008))); }, { passive: false });
+const orb = { beach: { yaw: 0, pitch: 0, k: 1 }, drone: { yaw: 0.6, pitch: -0.22, k: 1 }, barge: { yaw: 0.5, pitch: 0, k: 1 } }, cv = renderer.domElement; let drag = null; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { if (mode === 'build') return; cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; const o = orb[S.cam], q = S.cam === 'drone' ? 0.005 : 0.0025; o.yaw -= (e.clientX - drag[0]) * q; o.pitch = Math.max(-1.2, Math.min(1.4, o.pitch + (e.clientY - drag[1]) * q)); drag = [e.clientX, e.clientY]; }); onGestureEnd(cv, () => { drag = null; }); cv.addEventListener('wheel', (e) => { if (mode === 'build') return; e.preventDefault(); const o = orb[S.cam]; o.k = Math.max(0.3, Math.min(2.6, o.k * Math.exp(e.deltaY * 0.0008))); }, { passive: false });
 const calNow = () => { const f = byId(S.fw); return f.kind === 'show' ? 150 : S.cal; };
 function cam() {
   const o = orb[S.cam], f = byId(S.fw), H = f.kind === 'shell' || f.kind === 'show' ? heightOf(calNow()) : f.kind === 'fountain' ? 20 : 105, R = f.kind === 'fountain' ? 12 : spreadOf(calNow()) / 2, tall = camera.aspect < 0.9; let fov = 58, look, up = [0, 1, 0]; const mix = (a, b, c) => [A[0] * a + F[0] * c, b, A[2] * a + F[2] * c];
@@ -80,7 +82,8 @@ function cam() {
 
 /* ---------------- klatka ---------------- */
 const CLIP = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)]; let skyN = 0;
-function draw() {
+function draw() { if (window.LabPerf) window.LabPerf.begin(renderer); paint(); if (window.LabPerf) window.LabPerf.end(renderer); }
+function paint() {
   if (mode === 'build') { renderer.info.reset(); if (creator.dirty) { renderer.shadowMap.needsUpdate = true; creator.dirty = false; } renderer.setRenderTarget(post.target); renderer.setClearColor(0x0a0d12, 1); renderer.render(creator.scene, creator.camera); post.render({ exposure: 0.95, bloom: 0.05 }); return; }
   const H = renderer.domElement.height, px = H / 2 / Math.tan(camera.fov * Math.PI / 360), t = show.t; renderer.info.reset(); stars.update(t, wind(), px, !show.busy && t - (show.last ?? 0) > 0.1); if (show.busy) show.last = t; trail.update(t); trail.U.uW.value.set(...wind()); trail.U.uO.value.set(0, 0, 0); WU.uT.value = t; 
   let lit = false; { const a = (t - near.t) / near.life; near.l.intensity = a >= 0 && a < 3 ? near.I * Math.exp(-a * 2.2) * (0.9 + 0.1 * Math.sin(t * 61)) : 0; if (near.l.intensity > 1) lit = true; }
@@ -112,11 +115,20 @@ function settings() {
   if (f.kind !== 'show') { if (!mono) box.append(swatch(sel('a', T('Barwa 1', 'Colour 1'), Object.keys(COL), (v) => T(...COL[v].name)), S.a)); if (!monoB) box.append(swatch(sel('b', T('Barwa 2', 'Colour 2'), Object.keys(COL), (v) => T(...COL[v].name)), S.b)); } if (f.kind === 'shell') box.append(sel('cal', T('Kaliber', 'Calibre'), CAL, (v) => `${v} mm`), el('p', { className: 'note', textContent: T(`Pęka na ok. ${num(heightOf(S.cal), 0)} m, średnica ok. ${num(spreadOf(S.cal), 0)} m.`, `Bursts at about ${num(heightOf(S.cal), 0)} m, about ${num(spreadOf(S.cal), 0)} m across.`) }));
   const env = () => { skyKey = ''; envDirty = true; }; $('envSet').replaceChildren(sel('site', T('Miejsce', 'Site'), Object.keys(SEA), (v) => T(...SITES[v].name)), range('wind', T('Wiatr', 'Wind'), 0, 12, 0.5, 'm/s', 1), range('sunEl', T('Słońce pod horyzontem', 'Sun below the horizon'), -30, -2, 1, '°', 0, env), range('cover', T('Chmury', 'Clouds'), 0, 100, 1, '%', 0, env)); $('envSet').querySelector('select').addEventListener('change', setSite); const ck = el('input', { type: 'checkbox', checked: S.smoke }); ck.onchange = () => { S.smoke = ck.checked; save(); }; $('envSet').append(el('label', { className: 'chk' }, ck, T('Dym po wybuchach', 'Smoke after the bursts')));
 }
-function localStorageHas() { try { return !!localStorage.getItem('tornado.fireworks.design.v1'); } catch { return false; } }
+function localStorageHas() { try { return !!localStorage.getItem('gameLab.fireworks.design.v1'); } catch { return false; } }
 function buttons() { for (const [k, b] of cards) b.classList.toggle('on', k === S.fw); $('fwSel').value = S.fw; $('camSel').value = S.cam; $('build').classList.toggle('on', mode === 'build'); $('fire').textContent = mode === 'build' ? T('Odpal projekt', 'Launch design') : T('Odpal', 'Launch'); $('fire').disabled = mode === 'build' && !mine; for (const q of ['fwSel', 'camSel', 'repeat']) $(q).disabled = mode === 'build'; $('repeat').classList.toggle('on', S.repeat); $('sound').classList.toggle('on', S.sound); for (const b of $('tempo').children) b.classList.toggle('on', +b.dataset.v === S.tempo); }
 function telemetry() { const [a, b] = stars.counts(); $('status').textContent = mode === 'build' ? T('Kreator', 'Creator') : T(...byId(S.fw).name); const p = $('stats'); if (p) p.replaceChildren(...[[T('Gwiazdki', 'Stars'), num(a, 0)], [T('Iskry', 'Sparks'), num(b, 0)], [T('Wywołania rysowania', 'Draw calls'), num(renderer.info.render.calls, 0)]].flatMap(([x, y]) => [el('span', { textContent: x }), el('b', { textContent: y })])); }
 creator = createCreator({ renderer, canvas: cv, onChange: () => { mine = creator.firework(); buttons(); } }); mine = creator.firework(); buildPick(); if (S.fw === 'mine' || localStorageHas()) mineCard(); for (const [k, n] of Object.entries(CAMS)) $('camSel').append(el('option', { value: k, textContent: T(...n) })); for (const v of TEMPO) { const b = el('button', { type: 'button', textContent: v === 0.25 ? '¼×' : `${v}×` }); b.dataset.v = v; b.onclick = () => { S.tempo = v; save(); buttons(); }; $('tempo').append(b); }
 let seaS = null; const sea = () => { if (S.sound && !seaS && running) seaS = start({ sound: 'sea', params: { strength: 0.16 } }, { gain: 0.3 }); if (!S.sound && seaS) { seaS.stop(0.6); seaS = null; } }; $('fire').onclick = () => { sea(); fire(); }; $('fwSel').onchange = () => choose($('fwSel').value); $('camSel').onchange = () => { S.cam = $('camSel').value; save(); }; $('build').onclick = () => setMode(mode === 'build' ? 'show' : 'build'); $('repeat').onclick = () => { S.repeat = !S.repeat; holdT = 9; save(); buttons(); }; $('sound').onclick = () => { S.sound = !S.sound; sea(); save(); buttons(); };
 addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); sea(); fire(); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && seaS) { seaS.stop(0.3); seaS = null; } });
 setSite(); settings(); buttons(); telemetry(); requestAnimationFrame(loop); if (S.first && innerWidth > 900) { S.first = false; save(); addEventListener('load', () => { if (window.LabWindows) window.LabWindows.show('pick'); }); }
-window.FireworksApi = { creator, mode: setMode, fire, list: () => FW.map((f) => f.id), set(o) { pick(S, STATE, o, CH); save(); setSite(); settings(); buttons(); return { ...S }; }, choose, launch: (id, o) => show.launch(id || (S.fw === 'mine' ? mine || FW[0] : S.fw), { a: S.a, b: S.b, cal: S.cal, from: port, ...o }), pause(on) { running = !on; last = performance.now(); }, advance(sec) { for (let t = 0; t < sec - 1e-9; t += 1 / 60) update(1 / 60 / S.tempo); telemetry(); }, frame() { cam(); draw(); }, clear() { show.clear(); stars.clear(); trail.clear(); }, view(yaw, pitch, k = 1) { Object.assign(orb[S.cam], { yaw, pitch, k }); }, ready: () => sky.ready, state: () => ({ ...S, t: show.t, busy: show.busy, counts: stars.counts() }) };
+// FireworksApi — dla AI; argumenty sprawdzane przed zmianą stanu (opis: docs/labs/fireworks.md); creator — pracownia (js/labs/fireworks/creator.js)
+const API = 'FireworksApi', ids = () => [...FW.map((f) => f.id), ...(mine ? ['mine'] : [])];
+window.FireworksApi = {
+  creator: creator.api, mode(m) { setMode(oneOf(m, ['show', 'build'], `${API}.mode mode`)); return mode; }, fire: () => fire(), list: () => FW.map((f) => f.id),
+  set(o) { setFields(S, STATE, o, CH, `${API}.set`); save(); setSite(); settings(); buttons(); return { ...S }; }, choose(id) { choose(oneOf(id, ids(), `${API}.choose firework`)); return id; },
+  launch(id = S.fw === 'mine' && !mine ? 'peony' : S.fw, o = {}) { oneOf(id, ids(), `${API}.launch firework`); if (!isObj(o)) throw new Error('FireworksApi.launch: options — an object { a, b, cal }'); const q = { a: S.a, b: S.b, cal: S.cal, ...o }; for (const k of ['a', 'b']) oneOf(q[k], Object.keys(COL), `${API}.launch ${k}`); oneOf(q.cal, CAL, `${API}.launch cal`); show.launch(id === 'mine' ? mine : id, { a: q.a, b: q.b, cal: q.cal, from: port }); return id; },
+  pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; }, advance(sec) { sec = argNum(sec, `${API}.advance seconds`, 0, 120); for (let t = 0; t < sec - 1e-9; t += 1 / 60) update(1 / 60 / S.tempo); telemetry(); },
+  frame() { cam(); draw(); }, clear() { show.clear(); stars.clear(); trail.clear(); }, view(yaw, pitch, k = 1) { yaw = argNum(yaw, `${API}.view yaw`, -10, 10); pitch = argNum(pitch, `${API}.view pitch`, -1.2, 1.4); k = argNum(k, `${API}.view k`, 0.3, 2.6); Object.assign(orb[S.cam], { yaw, pitch, k }); },
+  ready: () => sky.ready, state: () => ({ ...S, t: show.t, busy: show.busy, counts: stars.counts() }),
+};

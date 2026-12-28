@@ -1,26 +1,28 @@
 // Duże rakiety (właściciel, 2026-12-23: „większe rakiety: sondażowa, potem orbitalna”, „pamiętaj o grafice”): jedna strona dla obu,
-// rodzaj z <body data-kind="sounding|orbital">. Fizyka js/behaviors/launch/ (bez Three.js), modele js/models/launch/, Ziemia i niebo
-// js/render/launch/earth-sky.js, płomień i dym js/render/launch/jet.js. Liczby, źródła, założenia: docs/labs/launch.md. Dla AI: LaunchApi.
+// rodzaj z <body data-kind="sounding|orbital">. Fizyka js/behaviors/space/launch/ (bez Three.js), modele i dane projektów js/models/launch/, Ziemia i niebo
+// js/envs/space/earth/earth-sky.js, płomień i dym js/render/launch/jet.js. Liczby, źródła, założenia: docs/labs/launch.md. Dla AI: LaunchApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
-import { DEF, RANGE, CHOICE, SITES, MATS, normalize } from '../../behaviors/launch/vehicles.js';
-import { RE, MU, add, mul, dot, cross, len, unit, rot, up, air } from '../../behaviors/launch/earth.js';
-import { createLaunch } from '../../behaviors/launch/flight.js';
-import { forecast } from '../../behaviors/launch/forecast.js';
+import { DEF, RANGE, CHOICE, SITES, MATS, normalize } from '../../models/launch/vehicles.js';
+import { RE, MU, add, mul, dot, cross, len, unit, rot, up, air } from '../../behaviors/space/launch/earth.js';
+import { createLaunch } from '../../behaviors/space/launch/flight.js';
+import { forecast } from '../../behaviors/space/launch/forecast.js';
 import { launchMaterials, buildUnit, buildChute } from '../../models/launch/rockets.js';
 import { makePad } from '../../models/launch/site.js';
-import { createEarthSky } from '../../render/launch/earth-sky.js';
+import { createEarthSky } from '../../envs/space/earth/earth-sky.js';
 import { createJet, createTrail } from '../../render/launch/jet.js';
 import { mergeStatic } from '../../render/merge-static.js';
 import { makePool } from '../../core/pool.js';
+import { onGestureEnd } from '../../core/gesture.js';
 import { play, start } from '../../audio/sfx/sfxkit.js';
-import { loadState, pick } from '../shared/saved.js';
-import { T, num, translateDom } from '../building/lang.js';
+import { loadState } from '../shared/saved.js';
+import { num as argNum, oneOf, bool as argBool, fields as setFields } from '../shared/args.js';
+import { T, num, translateDom } from '../building-materials/lang.js';
 import { drawMap, plot } from './charts.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
-const KIND = document.body.dataset.kind === 'orbital' ? 'orbital' : 'sounding', ORB = KIND === 'orbital', KEY = `tornado.launch.${KIND}.v1`, R = RANGE[KIND], C = CHOICE[KIND], TEMPO = ORB ? [1, 5, 20, 100, 500] : [0.25, 1, 5, 20, 60];
+const KIND = document.body.dataset.kind === 'orbital' ? 'orbital' : 'sounding', ORB = KIND === 'orbital', KEY = `gameLab.launch.${KIND}.v1`, R = RANGE[KIND], C = CHOICE[KIND], TEMPO = ORB ? [1, 5, 20, 100, 500] : [0.25, 1, 5, 20, 60];
 const CAMS = { chase: ['Za rakietą', 'Behind the rocket'], ground: ['Z ziemi', 'From the ground'], side: ['Z boku', 'From the side'], board: ['Pokładowa', 'On board'], far: ['Cały lot', 'Whole flight'] }, VIEWS = { look: ['Wygląd', 'Look'], stress: ['Naprężenia', 'Stress'], temp: ['Temperatura', 'Temperature'] };
 const TABS = ORB ? { st1: [['Człon 1', 'Stage 1'], ['engines', 'thrust', 'throttle', 'prop1']], st2: [['Człon 2', 'Stage 2'], ['prop2', 'fairing']], orbit: [['Orbita', 'Orbit'], ['payload', 'alt', 'inc', 'kick']], body: [['Kadłub', 'Body'], ['mat', 'skin']], cond: [['Warunki', 'Conditions'], ['site', 'wind', 'jet', 'windTo', 'cover', 'sunEl', 'sunAz']] }
   : { nose: [['Głowica', 'Nose'], ['payload', 'noseMat', 'noseR']], core: [['Silnik główny', 'Main motor'], ['coreProp', 'coreThrust', 'mat', 'skin']], boost: [['Pomocnicze', 'Boosters'], ['boosters', 'boostProp', 'boostThrust']], fins: [['Stateczniki', 'Fins'], ['span', 'chord', 'finT', 'cant']], rec: [['Powrót', 'Recovery'], ['sepAlt', 'drogue', 'main', 'chute']], cond: [['Warunki', 'Conditions'], ['site', 'elev', 'wind', 'jet', 'windTo', 'cover', 'sunEl', 'sunAz']] };
@@ -44,7 +46,7 @@ const floorD = new THREE.Mesh(new THREE.CircleGeometry(2500, 64).rotateX(-Math.P
 
 /* ---------------- budowa ---------------- */
 function drop(o) { if (!o) return; o.removeFromParent(); o.traverse((q) => { if (q.geometry && !q.userData.keep) q.geometry.dispose(); }); }
-const pool = makePool({ url: new URL('../../behaviors/launch/forecast-worker.js', import.meta.url), work: forecast });
+const pool = makePool({ url: new URL('../../behaviors/space/launch/forecast-worker.js', import.meta.url), work: forecast });
 function rebuild() {
   const D = design(); for (const j of jets) scene.add(j.mesh); for (const v of views.values()) v.removeFromParent(); for (const g of units.values()) drop(g); units.clear(); if (M) M.dispose(); drop(pad && pad.group); F = createLaunch(KIND, D); M = launchMaterials(F.V); M.view({ mode: Object.keys(VIEWS).indexOf(S.view) }); M.xray(S.xray); for (const u of F.V.units) units.set(u.id, buildUnit(u, F.V, M)); pad = makePad(F.V, F.rail, F.dir, SM); for (const c of [...pad.group.children]) if (!c.userData.moves) mergeStatic(c); pad.group.add(floorD, floorS); scene.add(pad.group); if (rebuild.site !== D.site) { rebuild.site = D.site; const bd = pad.beam || mul(F.dir, -1), dv = ORB ? unit(add(cross(F.dir, [0, 1, 0]), F.dir, 0.35)) : mul(bd, -1), sd = cross(F.dir, [0, 1, 0]); front = dv; orb.chase.yaw = Math.atan2(dot(dv, sd), -dot(dv, F.dir)) + (ORB ? -0.05 : 0.35); } reset(); sky.load(D.site).then(() => { coastImg = SU.uCoast.value.image; envKey = ''; drawMaps(true); });
   const e = F.site.ecef, a = e([1, 0, 0]), b = e([0, 1, 0]), c = e([0, 0, 1]); SU.uE.value.set(a[0], b[0], c[0], a[1], b[1], c[1], a[2], b[2], c[2]); fc = null; showForecast(); clearTimeout(rebuild.t); rebuild.t = setTimeout(() => pool.run([{ kind: KIND, D }], (r) => { fc = r; showForecast(); drawMaps(true); }), 250);
@@ -79,7 +81,7 @@ function boom(p, v, big) { bang = 1; for (let i = 0; i < (big ? 160 : 40); i++) 
 
 /* ---------------- kamera ---------------- */
 const orb = { chase: { yaw: ORB ? 0.7 : 0.55, pitch: 0.04, k: 1 }, ground: { yaw: 0, pitch: 0, k: 1 }, side: { yaw: 0, pitch: 0.06, k: 1 }, board: { yaw: 0, pitch: 0, k: 1 }, far: { yaw: ORB ? 0.75 : 0, pitch: 0.35, k: 1 } }, camS = { ready: false, d: 5, look: null, mid: 0 }; let camAbs = [0, 0, 0], fovN = 50;
-const cv = renderer.domElement; let drag = null; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; const o = orb[S.cam]; o.yaw -= (e.clientX - drag[0]) * 0.006; o.pitch = Math.max(-1.35, Math.min(1.5, o.pitch + (e.clientY - drag[1]) * 0.005)); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('wheel', (e) => { e.preventDefault(); const o = orb[S.cam]; o.k = Math.max(0.12, Math.min(12, o.k * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+const cv = renderer.domElement; let drag = null; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; const o = orb[S.cam]; o.yaw -= (e.clientX - drag[0]) * 0.006; o.pitch = Math.max(-1.35, Math.min(1.5, o.pitch + (e.clientY - drag[1]) * 0.005)); drag = [e.clientX, e.clientY]; }); onGestureEnd(cv, () => { drag = null; }); cv.addEventListener('wheel', (e) => { e.preventDefault(); const o = orb[S.cam]; o.k = Math.max(0.12, Math.min(12, o.k * Math.exp(e.deltaY * 0.001))); }, { passive: false });
 /** poziomy układ w miejscu rakiety: u — pion, f — kierunek lotu nad ziemią, s — bok */
 function frame() { const b = F.main, u = up(b.x); let f = add(b.v, u, -dot(b.v, u)); if (len(f) < 30 || F.h < 500) f = F.dir; f = unit(add(f, u, -dot(f, u))); return { u, f, s: cross(f, u) }; }
 function place(eye, target, upv, fov, near, far) { camAbs = eye; if (S.cam === 'ground' || S.cam === 'far') { /* początek układu zostaje w rakiecie */ } camera.position.set(...rel(eye)); camera.up.set(...upv); camera.lookAt(...rel(target)); if (Math.abs(camera.fov - fov) > 1e-4 || Math.abs(camera.near / near - 1) > 0.01 || camera.far !== far) { camera.fov = fov; camera.near = near; camera.far = far; camera.updateProjectionMatrix(); } fovN = fov; }
@@ -131,7 +133,7 @@ function advance(dt) {   // dt — sekundy lotu
 }
 const shown = () => { if (shown.ok) return; shown.ok = true; draw(); if (window.LabLoad) window.LabLoad.done(); }; setTimeout(shown, 6000);
 let manual = false; function update(dt, sim) { realT += dt; advance(sim); O = F.main.x.slice(); sync(dt); poll(); cam(dt); effects(sim); trail.update(simT); }
-function draw() { light(); lines(); pad.group.position.set(...rel([0, 0, 0])); const d = len(camAbs); pad.group.visible = d < 6e4 && S.cam !== 'far'; for (const v of views.values()) if (S.cam === 'far') v.visible = false; trail.mesh.visible = S.cam !== 'far' && F.h < 2e5; for (const j of jets) if (S.cam === 'far') j.mesh.visible = false; renderer.info.reset(); renderer.render(scene, camera); }
+function draw() { light(); lines(); pad.group.position.set(...rel([0, 0, 0])); const d = len(camAbs); pad.group.visible = d < 6e4 && S.cam !== 'far'; for (const v of views.values()) if (S.cam === 'far') v.visible = false; trail.mesh.visible = S.cam !== 'far' && F.h < 2e5; for (const j of jets) if (S.cam === 'far') j.mesh.visible = false; renderer.info.reset(); if (window.LabPerf) window.LabPerf.begin(renderer); renderer.render(scene, camera); if (window.LabPerf) window.LabPerf.end(renderer); }
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt, dt * S.tempo); draw(); if (++tick % 8 === 0) telemetry(); if (tick % 30 === 0 && F.phase !== 'pad') { drawChart(); drawMaps(); } }
 
 /* ---------------- okna ---------------- */
@@ -174,4 +176,13 @@ for (const [k, n] of Object.entries(CAMS)) $('camSel').append(el('option', { val
 $('fire').onclick = fire; $('xray').onclick = () => { S.xray = !S.xray; M.xray(S.xray); save(); buttons(); }; $('sound').onclick = () => { S.sound = !S.sound; if (!S.sound) quiet(); save(); buttons(); };
 addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); fire(); } }); document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
 rebuild(); buildSettings(); buttons(); telemetry(); const loopAudio = setInterval(() => { if (running) audio(); }, 60); void loopAudio; requestAnimationFrame(loop);
-window.LaunchApi = { set(o) { pick(S, STATE, o, CH); const D = design(); for (const q in DEF[KIND]) S[q] = D[q]; save(); rebuild(); buildSettings(); buttons(); return { ...S }; }, launch: fire, cam: setCam, tempo: setTempo, viewMode: setView, xray(on) { S.xray = !!on; M.xray(S.xray); buttons(); }, pause(on) { running = !on; last = performance.now(); }, view(yaw, pitch, k = 1) { Object.assign(orb[S.cam], { yaw, pitch, k }); camS.ready = false; }, advance(sec, dt = 1 / 30) { manual = true; for (let t = 0; t < sec - 1e-9; t += dt) update(Math.min(dt, sec - t), Math.min(dt, sec - t)); manual = false; telemetry(); drawChart(); drawMaps(); }, frame() { cam(0.016); effects(0); draw(); }, state: () => ({ ...S, phase: F.phase, tm: F.tm, h: F.h, v: F.v, max: F.max, events: F.events.map((e) => [e.id, +e.t.toFixed(1)]) }), forecast: () => fc, sim: () => F, ready: () => sky.ready };
+// LaunchApi — dla AI; argumenty sprawdzane przed zmianą stanu (opis: docs/labs/launch.md). advance(s, dt) — sekundy lotu, najwyżej 20 tys. kroków
+const API = 'LaunchApi';
+window.LaunchApi = {
+  set(o) { setFields(S, STATE, o, CH, `${API}.set`); const D = design(); for (const q in DEF[KIND]) S[q] = D[q]; save(); rebuild(); buildSettings(); buttons(); return { ...S }; },
+  launch: () => fire(), cam(c) { setCam(oneOf(c, Object.keys(CAMS), `${API}.cam camera`)); return c; }, tempo(v) { setTempo(oneOf(v, TEMPO, `${API}.tempo tempo`)); return v; }, viewMode(v) { setView(oneOf(v, Object.keys(VIEWS), `${API}.viewMode view`)); return v; },
+  xray(on = true) { S.xray = argBool(on, `${API}.xray`); M.xray(S.xray); buttons(); return on; }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
+  view(yaw, pitch, k = 1) { yaw = argNum(yaw, `${API}.view yaw`, -10, 10); pitch = argNum(pitch, `${API}.view pitch`, -1.35, 1.5); k = argNum(k, `${API}.view k`, 0.12, 12); Object.assign(orb[S.cam], { yaw, pitch, k }); camS.ready = false; },
+  advance(sec, dt = 1 / 30) { sec = argNum(sec, `${API}.advance seconds`, 0, 20000); dt = argNum(dt, `${API}.advance dt`, Math.max(0.001, sec / 20000), 5); manual = true; try { for (let t = 0; t < sec - 1e-9; t += dt) update(Math.min(dt, sec - t), Math.min(dt, sec - t)); } finally { manual = false; } telemetry(); drawChart(); drawMaps(); },
+  frame() { cam(0.016); effects(0); draw(); }, state: () => ({ ...S, phase: F.phase, tm: F.tm, h: F.h, v: F.v, max: F.max, events: F.events.map((e) => [e.id, +e.t.toFixed(1)]) }), forecast: () => fc, sim: () => F, ready: () => sky.ready,
+};

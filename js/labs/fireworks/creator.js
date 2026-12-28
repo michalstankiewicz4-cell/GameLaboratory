@@ -1,17 +1,19 @@
 // Kreator fajerwerków (właściciel, 2026-12-23: „kreator budowy i składu fajerwerka ze snapowaniem, ale i żeby można było lekko przesuwać
 // i dowolnie”): przezroczysta kula na stole, gwiazdki rozkładane na płaszczyźnie pracy, magnes w trzech stopniach, wsypywanie garści.
-// Dane i magnes: js/behaviors/fireworks/design.js. createCreator({ renderer, canvas, onLaunch }) → { scene, camera, active, enter, leave, update, firework, … }
+// Dane i magnes: js/behaviors/land/fireworks/design.js. createCreator({ renderer, canvas, onChange }) → { scene, camera, active, enter, leave, update, firework, api }
 import * as THREE from '../../../vendor/three/three.module.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
-import { studioEnv } from '../engine/shop.js';
-import { COL } from '../../behaviors/fireworks/catalog.js';
-import { SHAPES, COUNT, FX, PLANES, GRID_R, GRID_A, MAX_STARS, EXAMPLE, inBall, normalizeDesign, normalizeItem, itemPoints, starsIn, count, snap, toFirework } from '../../behaviors/fireworks/design.js';
-import { T, num } from '../building/lang.js';
+import { onGestureEnd } from '../../core/gesture.js';
+import { studioEnv } from '../shared/studio-env.js';
+import { COL } from '../../behaviors/land/fireworks/catalog.js';
+import { SHAPES, COUNT, FX, PLANES, GRID_R, GRID_A, MAX_STARS, EXAMPLE, inBall, normalizeDesign, normalizeItem, itemPoints, starsIn, count, snap, toFirework } from '../../behaviors/land/fireworks/design.js';
+import { num as argNum, int, oneOf, vec, isObj } from '../shared/args.js';
+import { T, num } from '../building-materials/lang.js';
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
-const KEY = 'tornado.fireworks.design.v1', LIB = 'tornado.fireworks.designs.v1', read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* prywatny tryb */ } };
+const KEY = 'gameLab.fireworks.design.v1', LIB = 'gameLab.fireworks.designs.v1', read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* prywatny tryb */ } };
 const TOOLS = { move: ['Przesuwaj', 'Move'], ...SHAPES }, MAGNET = { strong: ['Mocny', 'Strong'], soft: ['Lekki', 'Light'], off: ['Wyłączony', 'Off'] }, Y0 = 1.42;   // Y0 — środek kuli nad blatem
 
-export function createCreator({ renderer, canvas, onChange = () => {}, onLaunch = () => {} }) {
+export function createCreator({ renderer, canvas, onChange = () => {} }) {
   let d = normalizeDesign(read(KEY) || EXAMPLE), sel = d.items.length ? d.items[d.items.length - 1].id : null, tool = 'move', mag = 'soft', plane = 'front', off = 0, undo = [], redo = [], dirty = true, active = false, brush = 0.12; const cur = { a: 'sr', b: 'sr', fx: 'plain', n: 36 };
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.05, 60), S = { yaw: 0.35, pitch: 0.16, dist: 5.2, ty: null, tp: null }; let envDone = false;
   /* ---------- pracownia ---------- */
@@ -54,7 +56,7 @@ export function createCreator({ renderer, canvas, onChange = () => {}, onLaunch 
     if (drag.size) { const c = cast(e, off); if (!c) return; let r = Math.hypot(...c.map((v, i) => v - drag.c[i])); if (r < 0.05) return; const m = alt(e); if (m !== 'off') { const q = Math.round(r * 10) / 10; if (m === 'strong' || Math.abs(q - r) < 0.022) r = Math.max(0.1, q); } drag.size.r = Math.min(1, r); rebuild(); say(T(`Promień ${num(drag.size.r, 2)}`, `Radius ${num(drag.size.r, 2)}`)); return; }
     const q = drag.it, c = cast(e, q.p[PLANES[plane].w]); if (!c) return; const s = snap(inBall(c.map((v, i) => v + drag.d[i])), plane, q.shape === 'pour' ? [] : others(q.id), q.shape === 'pour' && mag === 'strong' ? 'off' : alt(e)); q.p = s.p; showMark(s); rebuild();
   });
-  const end = () => { if (!active || !drag) return; const w = drag; drag = null; mark.visible = false; if (w.orbit) return; if (w.pour && !w.pour.pts.length) d.items.pop(); commit(); }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); canvas.addEventListener('pointerleave', () => { if (!drag) ghost.visible = false; });
+  const end = () => { if (!active || !drag) return; const w = drag; drag = null; mark.visible = false; if (w.orbit) return; if (w.pour && !w.pour.pts.length) d.items.pop(); commit(); }; onGestureEnd(canvas, end); canvas.addEventListener('pointerleave', () => { if (!drag) ghost.visible = false; });
   canvas.addEventListener('wheel', (e) => { if (!active) return; e.preventDefault(); if (e.shiftKey) { setOff(off - Math.sign(e.deltaY || e.deltaX) * 0.05); return; } S.dist = Math.max(2.6, Math.min(8.5, S.dist * Math.exp(e.deltaY * 0.0009))); }, { passive: false });
   addEventListener('keydown', (e) => { if (!active || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const k = e.key, z = e.shiftKey ? 0.05 : 0.01, c = e.ctrlKey || e.metaKey; const A = { ArrowLeft: () => nudge(-z, 0, 0), ArrowRight: () => nudge(z, 0, 0), ArrowUp: () => nudge(0, z, 0), ArrowDown: () => nudge(0, -z, 0), PageUp: () => nudge(0, 0, z), PageDown: () => nudge(0, 0, -z), Delete: del, Backspace: del, Escape: () => { sel = null; setTool('move'); rebuild(); } }; if (c && k.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) go(redo, undo); else go(undo, redo); } else if (c && k.toLowerCase() === 'y') { e.preventDefault(); go(redo, undo); } else if (c && k.toLowerCase() === 'd') { e.preventDefault(); dup(); } else if (!c && A[k]) { e.preventDefault(); A[k](); } });
   /* ---------- okno ---------- */
@@ -72,8 +74,18 @@ export function createCreator({ renderer, canvas, onChange = () => {}, onLaunch 
       h(T('Projekt', 'Design')), (() => { const o = el('meter', { min: 0, max: MAX_STARS, value: count(d) }); return row(T('Gwiazdki', 'Stars'), o, el('output', { textContent: `${count(d)} / ${MAX_STARS}` })); })(), el('div', { className: 'seg wrap' }, bt(T('Cofnij', 'Undo'), () => go(undo, redo), !undo.length, 'Ctrl+Z'), bt(T('Ponów', 'Redo'), () => go(redo, undo), !redo.length, 'Ctrl+Y'), bt(T('Opróżnij', 'Empty'), () => change(() => { d.items = []; sel = null; }), !d.items.length)), lib()); void P;
   }
   function lib() { const L = (read(LIB) || []).map(normalizeDesign).filter((q) => q.items.length), name = el('input', { type: 'text', maxLength: 40, value: d.name, placeholder: T('Nazwa', 'Name') }), g = el('div', { className: 'crLib' }); name.onchange = () => { d.name = name.value.trim(); write(KEY, d); onChange(d); }; const b = el('button', { type: 'button', className: 'tBtn', textContent: T('Zapisz', 'Save'), disabled: !d.items.length }); b.onclick = () => { d.name = name.value.trim() || T(`Projekt ${L.length + 1}`, `Design ${L.length + 1}`); write(LIB, [JSON.parse(pack()), ...L.filter((q) => q.name !== d.name)].slice(0, 30)); write(KEY, d); onChange(d); panel(); say(T('Zapisane w tej przeglądarce.', 'Saved in this browser.')); }; g.append(el('div', { className: 'crSave' }, name, b)); for (const q of L) { const o = el('button', { type: 'button', className: 'tBtn', textContent: q.name }), x = el('button', { type: 'button', className: 'tBtn', textContent: '×', title: T('Usuń zapis', 'Delete this save'), ariaLabel: T(`Usuń zapis ${q.name}`, `Delete save ${q.name}`) }); o.onclick = () => change(() => { d = normalizeDesign(q); sel = null; }); x.onclick = () => { write(LIB, L.filter((w) => w !== q)); panel(); }; g.append(el('div', { className: 'crSave' }, o, x)); } return g; }
+  // dla AI (FireworksApi.creator): te same czynności co w oknie; argumenty sprawdzane przed zmianą
+  const API = 'creator', needItem = (o, w) => { if (!isObj(o)) throw new Error(`${API}.${w}: an object`); return o; };
+  const api = {
+    design: () => JSON.parse(pack()), load(o) { needItem(o, 'load'); change(() => { d = normalizeDesign(o); sel = null; }); return count(d); }, select(i) { sel = d.items[int(i, `${API}.select index`, 0, Math.max(0, d.items.length - 1))]?.id ?? null; rebuild(); panel(); return sel; },
+    add(o) { const q = normalizeItem(needItem(o, 'add')); if (!q) throw new Error(`${API}.add: shape — one of ${Object.keys(SHAPES).join(', ')} (pour needs pts)`); change(() => { addItem(o); }); return count(d); },
+    tool(t) { setTool(oneOf(t, Object.keys(TOOLS), `${API}.tool`)); return t; }, magnet(m) { mag = oneOf(m, Object.keys(MAGNET), `${API}.magnet`); panel(); return m; }, plane(p) { setPlane(oneOf(p, Object.keys(PLANES), `${API}.plane`)); return p; },
+    nudge(u, v, w = 0) { nudge(argNum(u, `${API}.nudge u`, -2, 2), argNum(v, `${API}.nudge v`, -2, 2), argNum(w, `${API}.nudge w`, -2, 2)); }, undo: () => go(undo, redo), redo: () => go(redo, undo),
+    screen(p) { const q = vec(p, 3, `${API}.screen point`), r = canvas.getBoundingClientRect(); v3.set(q[0], q[1] + Y0, q[2]).project(camera); return [r.left + (v3.x + 1) / 2 * r.width, r.top + (1 - v3.y) / 2 * r.height]; },
+  };
   rebuild();
   return { scene, camera, get active() { return active; }, get dirty() { return dirty; }, set dirty(v) { dirty = v; }, enter() { active = true; if (!envDone) { scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.5; envDone = true; } setTool(tool); rebuild(); }, leave() { active = false; drag = null; canvas.classList.remove('grab', 'cross'); },
     update(dt, aspect) { if (drag && drag.pour) { drag.acc = (drag.acc || 0) + dt; while (drag.acc > 0.035) { drag.acc -= 0.035; sprinkle(drag.pour, drag.c); rebuild(); } } if (sayT > 0 && (sayT -= dt) <= 0) $('crSay').textContent = ''; const k = Math.min(1, dt * 6); if (S.ty !== null) { S.yaw += (S.ty - S.yaw) * k; S.pitch += (S.tp - S.pitch) * k; if (Math.abs(S.ty - S.yaw) + Math.abs(S.tp - S.pitch) < 0.002) S.ty = S.tp = null; } camera.aspect = aspect; camera.fov = 34; const f = S.dist * Math.max(1, 1.15 / aspect), y = Y0 - 0.14, cp = Math.cos(S.pitch); camera.position.set(Math.sin(S.yaw) * cp * f, Math.max(0.15, y + Math.sin(S.pitch) * f), Math.cos(S.yaw) * cp * f); camera.lookAt(0, y, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); },
-    firework: () => (d.items.length ? toFirework(d) : null), design: () => JSON.parse(pack()), load(o) { change(() => { d = normalizeDesign(o); sel = null; }); }, select(i) { sel = d.items[i] ? d.items[i].id : null; rebuild(); panel(); }, add(o) { change(() => { addItem(o); }); }, tool: setTool, magnet(m) { mag = m; panel(); }, plane: setPlane, nudge, undo: () => go(undo, redo), redo: () => go(redo, undo), screen(p) { const r = canvas.getBoundingClientRect(); v3.set(p[0], p[1] + Y0, p[2]).project(camera); return [r.left + (v3.x + 1) / 2 * r.width, r.top + (1 - v3.y) / 2 * r.height]; }, launch: onLaunch };
+    firework: () => (d.items.length ? toFirework(d) : null), api,
+  };
 }

@@ -1,4 +1,4 @@
-/* Rakieta modelarska — powietrze, opór i siły (js/behaviors/rocket/aero.js). Wzory: Barrowman i dokumentacja OpenRocket
+/* Rakieta modelarska — powietrze, opór i siły (js/behaviors/land/rocket/aero.js). Wzory: Barrowman i dokumentacja OpenRocket
    (Niskanen 2013); trzepotanie: NACA TN 4197. Opis: docs/labs/rocket.md. */
 const GG = 9.80665, RA = 287.05;
 export function atmosphere(h, Tg, pg) { const T = Tg - 0.0065 * h, p = pg * (T / Tg) ** (GG / RA / 0.0065), mu = 1.458e-6 * T ** 1.5 / (T + 110.4); return { T, p, rho: p / (RA * T), a: Math.sqrt(1.4 * RA * T), mu, k: 0.0257 * (T / 293) ** 0.8 }; }

@@ -1,4 +1,4 @@
-/* Fajerwerki — przebieg pokazu (js/behaviors/fireworks/show.js; bez Three.js). Gwiazdka leci według jawnego wzoru (opór proporcjonalny
+/* Fajerwerki — przebieg pokazu (js/behaviors/land/fireworks/show.js; bez Three.js). Gwiazdka leci według jawnego wzoru (opór proporcjonalny
    do prędkości, ciążenie, wiatr), więc karta graficzna liczy ją sama z danych początkowych:
      x(t) = x0 + (v0 − u)·(1 − e^(−kt))/k + u·t ,  u = wiatr + ciążenie/k
    createShow({ star, spark, on, wind }) → { t, launch(fw, opts), advance(dt), clear(), busy }

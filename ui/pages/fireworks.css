@@ -29,3 +29,4 @@
 .crSay { min-block-size: 1.3em; margin: 0 0 6px; font-size: 12px; color: var(--accent); }
 .crSave { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-block-end: 4px; }
 .crSave input { min-inline-size: 0; }
+#crBox .tBtn:disabled { opacity: .5; cursor: default; }

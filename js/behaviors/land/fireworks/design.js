@@ -1,4 +1,4 @@
-/* Kreator fajerwerków — projekt jako dane (js/behaviors/fireworks/design.js; bez Three.js). To zabawa układem i barwą: projekt mówi tylko,
+/* Kreator fajerwerków — projekt jako dane (js/behaviors/land/fireworks/design.js; bez Three.js). To zabawa układem i barwą: projekt mówi tylko,
    gdzie w umownej kuli o promieniu 1 leżą gwiazdki i jak świecą. Nie opisuje prawdziwej budowy ani składów i tak ma zostać.
    Projekt: { name, items: [{ id, shape, p: [x, y, z], r, n, rx, ry, a, b, fx, pts }] } — x w prawo, y w górę, z do widza.
      shape: dot (jedna gwiazdka) | ring | sphere | heart | pour (wsypana garść, pts — miejsca względem p)

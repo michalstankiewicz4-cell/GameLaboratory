@@ -1,18 +1,20 @@
 # Duże rakiety: sondażowa i orbitalna
 
+Z Tornado.io (GameLaboratory 0.210.0). Ziemia i niebo są wspólne z globem strony startowej.
+
 `labs/sounding-rocket.html` i `labs/orbital-rocket.html` — właściciel, 2026-12-23: „większe rakiety: sondażowa, potem orbitalna”
 i „pamiętaj o grafice”. Obie strony mają wspólny kod (`js/labs/launch/launch.js`), rodzaj podaje `data-kind` na `<body>`.
 
 | Plik | Co robi |
 |---|---|
-| `js/behaviors/launch/earth.js` | Ziemia: atmosfera USA 1976, ciążenie ze spłaszczeniem, Coriolis, orbita, miejsca, wiatr |
-| `js/behaviors/launch/vehicles.js` | projekty: człony, masy, silniki, materiały, zakresy suwaków |
-| `js/behaviors/launch/flight.js` | lot brył w 3D, sterowanie, rozdzielenia, ciepło, naprężenia, spadochrony (`createLaunch`, `flyAll`); bez Three.js |
-| `js/behaviors/launch/forecast.js`, `forecast-worker.js` | prognoza: cały lot policzony z góry w osobnym wątku |
+| `js/behaviors/space/launch/earth.js` | Ziemia: atmosfera USA 1976, ciążenie ze spłaszczeniem, Coriolis, orbita, miejsca, wiatr |
+| `js/models/launch/vehicles.js` | projekty: człony, masy, silniki, materiały, zakresy suwaków |
+| `js/behaviors/space/launch/flight.js` | lot brył w 3D, sterowanie, rozdzielenia, ciepło, naprężenia, spadochrony (`createLaunch`, `flyAll`); bez Three.js |
+| `js/behaviors/space/launch/forecast.js`, `forecast-worker.js` | prognoza: cały lot policzony z góry w osobnym wątku |
 | `js/models/launch/rockets.js`, `site.js` | człony z wnętrzem, czasza; stanowiska startowe |
-| `js/render/launch/earth-sky.js` | Ziemia, powietrze, chmury, słońce i gwiazdy — jeden shader od gruntu po orbitę |
+| `js/envs/space/earth/earth-sky.js` | Ziemia, powietrze, chmury, słońce i gwiazdy — jeden shader od gruntu po orbitę |
 | `js/render/launch/jet.js` | płomień liczony w objętości, dym |
-| `assets/earth/`, `tools/earth/build-earth.py` | obrazy Ziemi i skrypt, który je robi |
+| `assets/earth/` | obrazy Ziemi i linie brzegowe pięciu miejsc startu (skrypt w Pythonie, który je robi, jest na poligonie) |
 
 ## Obsługa
 

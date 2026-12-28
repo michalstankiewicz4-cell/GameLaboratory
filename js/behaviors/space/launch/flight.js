@@ -1,9 +1,9 @@
-/* Duże rakiety — lot (js/behaviors/launch/flight.js; bez Three.js). Bryły sztywne nad kulistą, obracającą się Ziemią: ciąg zależny od
+/* Duże rakiety — lot (js/behaviors/space/launch/flight.js; bez Three.js). Bryły sztywne nad kulistą, obracającą się Ziemią: ciąg zależny od
    ciśnienia, siły powietrza osobno na czubek, pasy kadłuba i każdy statecznik, wychylane dysze, człony, spadochrony, ciepło, naprężenia.
    createLaunch(kind, projekt) → S: { t, tm (od zapłonu), phase, bodies, main, events, heat, load, max, ignite(), step(), advance(s) }
    Bryła: { x środek masy, v, q (oś = lokalne +y), L kręt, units, y0, y1, cg, m, It, Ir }. Opis i założenia: docs/labs/launch.md. */
 import { RE, MU, G0, OMEGA, add, mul, dot, cross, len, unit, rot, aim, air, up, alt, site, gravity, orbit, windProfile } from './earth.js';
-import { vehicle } from './vehicles.js';
+import { vehicle } from '../../../models/launch/vehicles.js';
 const D2R = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), NS = 14;
 const beta = (M) => Math.sqrt(Math.max(0.12, Math.abs(M * M - 1)));
 

@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.210.0 — 2026-12-29 (przeprowadzka z poligonu: rakiety i fajerwerki)
+
+- **Rakieta modelarska**: składanie z części w hangarze i lot — ciąg, opór, wiatr, naprężenia, trzepotanie stateczników, ciepło, zniszczenia,
+  spadochron. Stoi na wspólnej scenie laboratoriów, z naszą trawą i drzewami.
+- **Rakieta sondażowa** (na wzór Bursztyna 2K) i **rakieta orbitalna** (na wzór Electrona): cały lot nad prawdziwą Ziemią, prognoza, mapa.
+- **Fajerwerki**: piętnaście wzorów nad morzem i kreator własnych.
+- Laboratorium efektów dźwiękowych 1.6.0: silnik małej rakiety, duża rakieta i fajerwerk.
+- Doktor modeli 1.24.0: 26 modeli rakiet, stanowisk, barki i plaży; bez błędów i ostrzeżeń.
+
 ## Program 0.209.0 — 2026-12-28 (przeprowadzka z poligonu: dęby i gołębie)
 
 - **Dąb z symulacji**: 70 lat wzrostu na łące, od żołędzia. Gałęzie i liście z naszej symulacji, kora, światło i pory roku z pokazu „Dąb”.

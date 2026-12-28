@@ -3234,6 +3234,39 @@
    "triangles": 78000
   }
  },
+ "fireworks/barge": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 108,
+   "materials": 8,
+   "size": [
+    26,
+    7.21,
+    9
+   ],
+   "triangles": 9144
+  }
+ },
+ "fireworks/beach": {
+  "counts": {
+   "sliver": 1,
+   "speck": 1
+  },
+  "fingerprint": {
+   "drawCalls": 197,
+   "materials": 7,
+   "size": [
+    520,
+    5.17,
+    74.11
+   ],
+   "triangles": 115200
+  },
+  "where": {
+   "sliver": "b26fac7d",
+   "speck": "52b0d3ff"
+  }
+ },
  "houses/barn": {
   "counts": {},
   "fingerprint": {
@@ -3739,6 +3772,222 @@
     1.79
    ],
    "triangles": 32272
+  }
+ },
+ "launch/boost0": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 4,
+   "size": [
+    0.17,
+    2.1,
+    0.17
+   ],
+   "triangles": 4088
+  },
+  "where": {
+   "sliver": "9560744c"
+  }
+ },
+ "launch/chute": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    2.44,
+    4.94,
+    2.44
+   ],
+   "triangles": 576
+  }
+ },
+ "launch/core": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 25,
+   "materials": 8,
+   "size": [
+    0.69,
+    2.57,
+    0.69
+   ],
+   "triangles": 8100
+  }
+ },
+ "launch/core-big": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 25,
+   "materials": 8,
+   "size": [
+    0.99,
+    3.57,
+    0.99
+   ],
+   "triangles": 8100
+  },
+  "where": {
+   "sliver": "6824827f"
+  }
+ },
+ "launch/fair": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 2,
+   "size": [
+    1.2,
+    2.5,
+    1.2
+   ],
+   "triangles": 8856
+  },
+  "where": {
+   "sliver": "56f6d83c"
+  }
+ },
+ "launch/kick": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 15,
+   "materials": 5,
+   "size": [
+    0.9,
+    0.44,
+    0.9
+   ],
+   "triangles": 10888
+  }
+ },
+ "launch/nose": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.23,
+    0.95,
+    0.23
+   ],
+   "triangles": 6848
+  }
+ },
+ "launch/nose-blunt": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.23,
+    0.95,
+    0.23
+   ],
+   "triangles": 6320
+  }
+ },
+ "launch/pad-orbital": {
+  "counts": {
+   "sliver": 1,
+   "speck": 1
+  },
+  "fingerprint": {
+   "drawCalls": 685,
+   "materials": 8,
+   "size": [
+    76.8,
+    32.24,
+    154
+   ],
+   "triangles": 18112
+  },
+  "where": {
+   "sliver": "42bc699d",
+   "speck": "a82efcbc"
+  }
+ },
+ "launch/pad-sounding": {
+  "counts": {
+   "sliver": 3,
+   "speck": 1
+  },
+  "fingerprint": {
+   "drawCalls": 204,
+   "materials": 8,
+   "size": [
+    55.81,
+    24.18,
+    74.2
+   ],
+   "triangles": 4800
+  },
+  "where": {
+   "sliver": "95242d87",
+   "speck": "0e32da57"
+  }
+ },
+ "launch/payload": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 15,
+   "materials": 8,
+   "size": [
+    0.23,
+    1.2,
+    0.23
+   ],
+   "triangles": 3228
+  }
+ },
+ "launch/payload-sat": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 10,
+   "materials": 5,
+   "size": [
+    0.52,
+    0.76,
+    0.44
+   ],
+   "triangles": 620
+  }
+ },
+ "launch/s1": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 34,
+   "materials": 9,
+   "size": [
+    1.2,
+    11.47,
+    1.2
+   ],
+   "triangles": 33880
+  },
+  "where": {
+   "sliver": "6824827f"
+  }
+ },
+ "launch/s2": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 13,
+   "materials": 7,
+   "size": [
+    1.2,
+    3.74,
+    1.2
+   ],
+   "triangles": 13324
   }
  },
  "linkage/strandbeest": {
@@ -8440,6 +8689,141 @@
    "speck": "3debb423",
    "uvsmear": "dedc0de2",
    "uvstretch": "97ac49dc"
+  }
+ },
+ "rocket/big": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 29,
+   "materials": 10,
+   "size": [
+    0.18,
+    0.7,
+    0.18
+   ],
+   "triangles": 73588
+  }
+ },
+ "rocket/chute": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.02,
+    0.07,
+    0.02
+   ],
+   "triangles": 784
+  }
+ },
+ "rocket/cradle": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0.2,
+    0.08,
+    0.05
+   ],
+   "triangles": 424
+  },
+  "where": {
+   "sliver": "3b3e18e8"
+  }
+ },
+ "rocket/d12": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 24,
+   "materials": 9,
+   "size": [
+    0.08,
+    0.48,
+    0.1
+   ],
+   "triangles": 49100
+  }
+ },
+ "rocket/default": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 26,
+   "materials": 10,
+   "size": [
+    0.08,
+    0.48,
+    0.1
+   ],
+   "triangles": 49740
+  }
+ },
+ "rocket/foil": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 26,
+   "materials": 10,
+   "size": [
+    0.08,
+    0.48,
+    0.1
+   ],
+   "triangles": 49740
+  }
+ },
+ "rocket/hangar": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 56,
+   "materials": 24,
+   "size": [
+    7,
+    4.4,
+    5.8
+   ],
+   "triangles": 2104
+  }
+ },
+ "rocket/nose": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "triangles": 4800
+  }
+ },
+ "rocket/pad": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 12,
+   "materials": 4,
+   "size": [
+    0.66,
+    1.02,
+    2.4
+   ],
+   "triangles": 2684
+  }
+ },
+ "rocket/rear": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 8,
+   "size": [
+    0.08,
+    0.16,
+    0.06
+   ],
+   "triangles": 19032
   }
  },
  "rocks/agate-amethyst-123": {

@@ -1,26 +1,29 @@
 // Rakieta modelarska (właściciel, 2026-12-22: „budowanie rakiet z części w ziemskiej atmosferze, prawdziwa fizyka,
 // realistyczne efekty, rozszerzalność termiczna i inne, model zniszczeń, wytrzymałości i deformacji”; „zacznijmy od
 // modelarskiej i dalej w/g propozycji”): hangar z częściami na suwakach, potem start z kamerą lecącą za rakietą.
-// Fizyka: js/behaviors/rocket/ (parts, aero, flight), modele js/models/rocket/, dym i płomień js/render/rocket/plume.js.
+// Fizyka: js/behaviors/land/rocket/ (aero, flight), części i modele js/models/rocket/, dym i płomień js/render/rocket/plume.js.
 // Liczby, źródła, założenia: docs/labs/rocket.md. Dla AI: RocketApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage, WEATHER } from '../../core/stage.js';
+import { createLabStage, WEATHER } from '../shared/lab-stage.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
-import { DEFAULTS, RANGE, CHOICE, MATS, MOTORS, SHAPES, PROFILES, normalize, geometry, massOf, warm } from '../../behaviors/rocket/parts.js';
-import { atmosphere, pressureCenter, flutterSpeed } from '../../behaviors/rocket/aero.js';
-import { createFlight, forecast } from '../../behaviors/rocket/flight.js';
+import { DEFAULTS, RANGE, CHOICE, MATS, MOTORS, SHAPES, PROFILES, normalize, geometry, massOf, warm } from '../../models/rocket/parts.js';
+import { atmosphere, pressureCenter, flutterSpeed } from '../../behaviors/land/rocket/aero.js';
+import { createFlight, forecast } from '../../behaviors/land/rocket/flight.js';
 import { rocketMaterials, buildBody, buildCanopy } from '../../models/rocket/rocket-mesh.js';
 import { makeFields, makeHangar, makePad, makeCradle, foldedChute } from '../../models/rocket/site.js';
 import { createPlume } from '../../render/rocket/plume.js';
-import { createTrees } from '../../game/trees.js';
+import { Forest, plantLight } from '../../models/plants/forestkit.js';
+import { windUniforms } from '../../models/plants/plantkit.js';
+import { onGestureEnd } from '../../core/gesture.js';
 import { play, start } from '../../audio/sfx/sfxkit.js';
-import { loadState, pick } from '../shared/saved.js';
-import { T, num, translateDom } from '../building/lang.js';
+import { loadState } from '../shared/saved.js';
+import { num as argNum, oneOf, bool as argBool, fields as setFields } from '../shared/args.js';
+import { T, num, translateDom } from '../building-materials/lang.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
-const KEY = 'tornado.rocket.v1', TEMPO = [[0.1, '⅒×'], [0.25, '¼×'], [1, '1×'], [4, '4×']], CAMS = { chase: ['Za rakietą', 'Behind the rocket'], ground: ['Z ziemi', 'From the ground'], side: ['Z boku', 'From the side'], board: ['Pokładowa', 'On board'] }, VIEWS = { look: ['Wygląd', 'Look'], stress: ['Naprężenia', 'Stress'], temp: ['Temperatura', 'Temperature'] };
+const KEY = 'gameLab.rocket.v1', TEMPO = [[0.1, '⅒×'], [0.25, '¼×'], [1, '1×'], [4, '4×']], CAMS = { chase: ['Za rakietą', 'Behind the rocket'], ground: ['Z ziemi', 'From the ground'], side: ['Z boku', 'From the side'], board: ['Pokładowa', 'On board'] }, VIEWS = { look: ['Wygląd', 'Look'], stress: ['Naprężenia', 'Stress'], temp: ['Temperatura', 'Temperature'] };
 const STATE = { ...DEFAULTS, tab: 'nose', view: 'look', cam: 'chase', tempo: 1, amp: 1, sound: true, weather: 'fair', sunEl: 42 };
 const CH = { ...CHOICE, tab: ['nose', 'tube', 'fins', 'motor', 'chute', 'cond'], view: Object.keys(VIEWS), cam: Object.keys(CAMS), tempo: TEMPO.map((q) => q[0]), amp: [1, 20], weather: Object.keys(WEATHER), sunEl: (v) => v >= 3 && v <= 65 }; for (const k in RANGE) CH[k] = (v) => v >= RANGE[k][0] && v <= RANGE[k][1];
 const S = loadState(KEY, STATE, CH), save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
@@ -28,13 +31,19 @@ const design = () => normalize(S), sun = () => { const W = WEATHER[S.weather] ||
 const absorb = (c) => { const q = new THREE.Color(c); return 0.25 + 0.65 * (1 - (0.3 * q.r + 0.59 * q.g + 0.11 * q.b)); };   // pochłanianie słońca z jasności farby
 
 /* ---------------- scena ---------------- */
-const stage = createStage($('view'), { far: 6000, shadow: 2048 }), { scene, camera, renderer } = stage; camera.near = 0.02; camera.updateProjectionMatrix(); stage.sun.shadow.normalBias = 0.0012; stage.sun.shadow.bias = -0.0003;
+const stage = createLabStage($('view'), { far: 6000, near: 0.02, surface: 'none' }), { scene, camera, renderer } = stage; stage.sun.shadow.normalBias = 0.0012;
 const mat = (p, o = {}, r = 512) => makeMaterial({ ...PRESETS[p], ...o }, { res: r }).material, solid = (c, r, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 const SM = { floor: mat('concrete', { color: '#8d8a82', color2: '#65625b', dirt: 0.4 }), wall: mat('plaster', { color: '#c9c2b2', color2: '#a59d8b' }), bench: mat('planks', { color: '#b39a75', color2: '#94795a', planks: 1, tile: 2.6, grain: 0.35, wear: 0.15, dirt: 0.2 }, 1024), beam: solid(0xa58a62, 0.82), gate: mat('hull', { color: '#55695d', color2: '#33423a', tile: 1.8, wear: 0.15 }), roof: mat('hull', { color: '#6a4034', color2: '#43271f', tile: 1.5 }), steel: mat('brushed', {}, 256), paint: solid(0x2c2f33, 0.5, 0.4), black: solid(0x141516, 0.8), wireR: solid(0xb02a20, 0.6), lamp: new THREE.MeshStandardMaterial({ color: 0x2f4a3c, roughness: 0.45, metalness: 0.3, side: THREE.DoubleSide }), mat: solid(0x2d5a4a, 0.85), boxes: [solid(0xb08a5c, 0.9), solid(0x9c3b2c, 0.8), solid(0x2f4f78, 0.8), solid(0xc9a43a, 0.8)] }; SM.plank = SM.bench;
 const fields = makeFields(); scene.add(fields); const hangar = makeHangar(SM); scene.add(hangar.group); const lamp = new THREE.PointLight(0xffe2b8, 5, 9, 2); lamp.position.set(...hangar.lampAt); scene.add(lamp);
-const trees = (() => { let s = 77; const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }, L = [], sp = ['birch', 'oak', 'pine', 'spruce', 'birch', 'oak']; for (let row = 0; row < 9; row++) { const a = r() * 6.28, d = 130 + r() * 420, cx = Math.cos(a) * d, cz = Math.sin(a) * d, n = 9 + Math.floor(r() * 9), dir = -0.35 + (r() < 0.5 ? 1.57 : 0); for (let i = 0; i < n; i++) { const x = cx + Math.cos(dir) * i * (8 + r() * 7) + (r() - 0.5) * 6, z = cz + Math.sin(dir) * i * (8 + r() * 7) + (r() - 0.5) * 6; if (Math.hypot(x, z) > 90) L.push({ x, z, species: sp[Math.floor(r() * sp.length)], seed: Math.floor(r() * 999), scale: 0.6 + r() * 0.4 }); } } return createTrees(scene, L, () => 0); })();
+// drzewa na miedzach: pełne modele blisko kamery, dalej obrazki (ForestKit); wiatr ten sam co w locie
+const treeWind = windUniforms(), treeLight = plantLight(), trees = new Forest(renderer, scene, { wind: treeWind, light: treeLight }); trees.nearDist = 650; let treeT = 0;
+{ let s = 77; const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }, L = [], sp = ['birch', 'oak', 'pine', 'spruce', 'birch', 'oak'];
+  for (let row = 0; row < 9; row++) { const a = r() * 6.28, d = 130 + r() * 420, cx = Math.cos(a) * d, cz = Math.sin(a) * d, n = 9 + Math.floor(r() * 9), dir = -0.35 + (r() < 0.5 ? 1.57 : 0); for (let i = 0; i < n; i++) { const x = cx + Math.cos(dir) * i * (8 + r() * 7) + (r() - 0.5) * 6, z = cz + Math.sin(dir) * i * (8 + r() * 7) + (r() - 0.5) * 6; if (Math.hypot(x, z) > 90) { const id = sp[Math.floor(r() * sp.length)], seed = Math.floor(r() * 999); L.push({ id, x, y: -0.15, z, yaw: (seed * 2.39) % 6.283, v: seed % 3, s: 0.6 + r() * 0.4 }); } } }
+  trees.set(L); }
+function windTrees(dt) { treeWind.uTime.value += dt; treeWind.uWind.value = Math.min(1.4, S.wind / 10); treeWind.uWindDir.value.set(1, 0); if ((treeT -= dt) <= 0) { treeT = 0.25; trees.update(camera); } }
 const plume = createPlume(scene);
-function setSky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: 205 }); scene.fog.density = 0.0004; }
+function setSky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: 205 }); scene.fog.density = 0.0004;
+  const h = stage.hemi, sun = stage.sun, e = scene.environmentIntensity; treeLight.uSunDir.value.copy(stage.sunDir); treeLight.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI); treeLight.uSkyCol.value.copy(h.color).multiplyScalar(h.intensity / Math.PI + e * 0.9); treeLight.uGroundCol.value.copy(h.groundColor).multiplyScalar(h.intensity / Math.PI + e * 0.45); treeLight.uFogCol.value.copy(scene.fog.color); treeLight.uFogDen.value = scene.fog.density; }
 
 /* ---------------- rakieta: projekt w hangarze i lot ---------------- */
 let G, M, F = null, mode = 'hangar', hang = null, pad = null, canopy = null, fc = null, explode = 0, exGoal = 0, time = 0, hist = [], evN = 0, sel = '';
@@ -90,7 +99,7 @@ function pollEvents() { while (evN < F.events.length) { const e = F.events[evN++
 const orb = { hangar: { yaw: 0.28, pitch: 0.24, k: 1 } }, VIEW0 = { chase: [0.6, 0.06], ground: [0, 0], side: [Math.PI, 0], board: [0, 0] }; for (const k in VIEW0) orb[k] = { yaw: VIEW0[k][0], pitch: VIEW0[k][1], k: 1 };
 const orbNow = () => orb[mode === 'hangar' ? 'hangar' : S.cam], EYE = new THREE.Vector3(4.2, 1.65, -8.4), look = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);   // EYE — widz przy wyrzutni, ok. 9,4 m
 function lens(fov, near) { if (Math.abs(camera.fov - fov) > 1e-4 || Math.abs(camera.near / near - 1) > 0.02) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); } } let camD = 1.5, camR = 0; const aimP = new THREE.Vector3(), tmp = new THREE.Vector3();
-const cv = renderer.domElement; let drag = null; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; const o = orbNow(); o.yaw -= (e.clientX - drag[0]) * 0.006; o.pitch = Math.max(-1.2, Math.min(1.5, o.pitch + (e.clientY - drag[1]) * 0.005)); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('wheel', (e) => { e.preventDefault(); const o = orbNow(); o.k = Math.max(0.15, Math.min(8, o.k * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+const cv = renderer.domElement; let drag = null; cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; const o = orbNow(); o.yaw -= (e.clientX - drag[0]) * 0.006; o.pitch = Math.max(-1.2, Math.min(1.5, o.pitch + (e.clientY - drag[1]) * 0.005)); drag = [e.clientX, e.clientY]; }); onGestureEnd(cv, () => { drag = null; }); cv.addEventListener('wheel', (e) => { e.preventDefault(); const o = orbNow(); o.k = Math.max(0.15, Math.min(8, o.k * Math.exp(e.deltaY * 0.001))); }, { passive: false });
 // z ziemi: widz stoi w miejscu, obraca się za rakietą i przybliża obiektywem, żeby zajmowała podobną część kadru
 function camGround(o, dt) {
   const b = F.main, C = F.chute, d = tmp.set(...b.x).distanceTo(EYE), open = C && !b.down && C.open > 0.3 ? 1 : 0; camR += (open - camR) * Math.min(1, dt * 1.2);
@@ -120,7 +129,7 @@ function advance(dt) { // dt — czas symulacji
   time += dt; plumeT += dt; if (mode !== 'pad') return; acc += dt; let n = 0; while (acc >= 0.001 && n++ < 400) { F.step(0.001); acc -= 0.001; if (F.lit && !F.landed && F.t - F.tIgn - (hist.length ? hist[hist.length - 1][0] : -1) > 0.05) hist.push([F.t - F.tIgn, F.main.x[1], F.V, F.load.util]); } if (n > 400) acc = 0; sync(); effects(dt); pollEvents();
 }
 function draw(dt = 0.016) {
-  if (mode === 'hangar') { explodeStep(Math.min(1, dt * 5)); M.temps({ nose: S.temp + 273.15, tube: S.temp + 273.15, fin: S.temp + 273.15, motor: S.temp + 273.15 }); } cam(dt); const p = mode === 'hangar' ? aimP : tmp.set(...F.main.x); stage.follow(p, mode === 'hangar' ? 3.6 : Math.max(0.9, camD * (S.cam === 'chase' || S.cam === 'side' ? orb[S.cam].k : 1) * 0.8)); lamp.visible = mode === 'hangar'; mCG.visible = mCP.visible = mode === 'hangar' && explode < 0.05; trees.wind(Math.min(1.4, S.wind / 10), 90); trees.tick(dt); const L = stage.light; plume.update(plumeT, F ? [S.wind * 0.75 + F.wind[0] * 0.25, 0, F.wind[2] * 0.5] : [0, 0, 0], L ? { ...L, sunDir: stage.sunDir } : null, renderer.domElement.height * 1.1); stage.render();
+  if (mode === 'hangar') { explodeStep(Math.min(1, dt * 5)); M.temps({ nose: S.temp + 273.15, tube: S.temp + 273.15, fin: S.temp + 273.15, motor: S.temp + 273.15 }); } cam(dt); const p = mode === 'hangar' ? aimP : tmp.set(...F.main.x); stage.follow(p, mode === 'hangar' ? 3.6 : Math.max(0.9, camD * (S.cam === 'chase' || S.cam === 'side' ? orb[S.cam].k : 1) * 0.8)); lamp.visible = mode === 'hangar'; mCG.visible = mCP.visible = mode === 'hangar' && explode < 0.05; windTrees(dt); const L = stage.light; plume.update(plumeT, F ? [S.wind * 0.75 + F.wind[0] * 0.25, 0, F.wind[2] * 0.5] : [0, 0, 0], L ? { ...L, sunDir: stage.sunDir } : null, renderer.domElement.height * 1.1); stage.render(dt);
 }
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; advance(dt * S.tempo); draw(dt); if (++tick % 8 === 0) telemetry(); if (tick % 40 === 0 && mode === 'pad') drawChart(); }
 
@@ -169,10 +178,20 @@ function fire() { if (mode !== 'pad') return; if (F.lit) { newFlight(); quiet();
 $('go').onclick = () => setMode(mode === 'hangar' ? 'pad' : 'hangar'); $('fire').onclick = fire; $('explode').onclick = () => { exGoal = exGoal ? 0 : 1; buttons(); }; $('amp').onclick = () => { S.amp = S.amp > 1 ? 1 : 20; save(); buttons(); }; $('sound').onclick = () => { S.sound = !S.sound; if (!S.sound) quiet(); save(); buttons(); };
 addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); fire(); } });
 
-// API: set({ pola projektu i widoku }), mode('hangar' | 'pad'), launch(), advance(s), frame(), pause(bool), view(yaw, pitch, k),
-// cam('chase' | 'ground' | 'side' | 'board'), explode(bool), state(), forecast(), sim()
-window.RocketApi = { set(o) { pick(S, STATE, o, CH); const D = design(); for (const q in DEFAULTS) S[q] = D[q]; save(); setSky(); rebuild(); buildSettings(); buttons(); M.set({ mode: Object.keys(VIEWS).indexOf(S.view) }); return { ...S }; }, mode: setMode, launch: fire, advance(sec) { for (let t = 0; t < sec - 1e-9; t += 1 / 60) advance(Math.min(1 / 60, sec - t)); telemetry(); drawChart(); }, frame(dt = 0.016) { draw(dt); }, pause(on) { running = !on; last = performance.now(); }, view(yaw, pitch, k = 1) { Object.assign(orbNow(), { yaw, pitch, k }); camD = (0.75 + G.total * 1.3) * (1 + camR * 1.9) * Math.max(1, 1.35 / camera.aspect); }, cam: setCam, explode(on) { exGoal = explode = on ? 1 : 0; buttons(); }, state: () => ({ ...S, mode, max: F && F.max, events: F && F.events, h: F && F.main.x[1] }), forecast: () => forecast(design(), sun()).max, sim: () => F };
+// RocketApi — dla AI; argumenty sprawdzane przed zmianą stanu (błąd z opisem): set({ pola projektu i widoku }), mode('hangar' | 'pad'),
+// launch(), advance(s ≤ 120), frame(), pause(bool), view(yaw, pitch, k), cam('chase' | 'ground' | 'side' | 'board'), explode(bool), state(),
+// forecast(), sim()
+const API = 'RocketApi';
+window.RocketApi = {
+  set(o) { setFields(S, STATE, o, CH, `${API}.set`); const D = design(); for (const q in DEFAULTS) S[q] = D[q]; save(); setSky(); rebuild(); buildSettings(); buttons(); M.set({ mode: Object.keys(VIEWS).indexOf(S.view) }); return { ...S }; },
+  mode(m) { setMode(oneOf(m, ['hangar', 'pad'], `${API}.mode mode`)); return mode; }, launch: () => fire(),
+  advance(sec) { sec = argNum(sec, `${API}.advance seconds`, 0, 120); for (let t = 0; t < sec - 1e-9; t += 1 / 60) advance(Math.min(1 / 60, sec - t)); telemetry(); drawChart(); },
+  frame(dt = 0.016) { draw(dt = argNum(dt, `${API}.frame dt`, 0, 1)); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
+  view(yaw, pitch, k = 1) { yaw = argNum(yaw, `${API}.view yaw`, -10, 10); pitch = argNum(pitch, `${API}.view pitch`, -1.2, 1.5); k = argNum(k, `${API}.view k`, 0.15, 8); Object.assign(orbNow(), { yaw, pitch, k }); camD = (0.75 + G.total * 1.3) * (1 + camR * 1.9) * Math.max(1, 1.35 / camera.aspect); },
+  cam(c) { setCam(oneOf(c, Object.keys(CAMS), `${API}.cam camera`)); return c; }, explode(on = true) { exGoal = explode = argBool(on, `${API}.explode`) ? 1 : 0; buttons(); return on; },
+  state: () => ({ ...S, mode, max: F && F.max, events: F && F.events, h: F && F.main.x[1] }), forecast: () => forecast(design(), sun()).max, sim: () => F,
+};
 setSky(); rebuild(); buildSettings(); buttons(); telemetry();
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
-(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'tornado.rocket.windows.v1'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (d) return; for (const w of ['info', 'perf']) W.show(w, false); W.show('rocket', true); W.show('flight', true); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } })();
+(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'gameLab.rocket.windows.v1'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (d) return; for (const w of ['info', 'perf']) W.show(w, false); W.show('rocket', true); W.show('flight', true); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } })();
 requestAnimationFrame(loop);

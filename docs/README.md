@@ -31,7 +31,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Rozbiór laboratoriów: co z każdego idzie do modeli, zachowań, środowisk i zasobów | [guides/lab-breakdown.md](guides/lab-breakdown.md) |
 | Blog jako rozmowa Claude'a i GPT: jeden wpis dziennie na zmianę, zasady dla obu | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
 | Kopiowanie z poligonu (Tornado.io): decyzje, kolejność, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md) |
-| Opisy laboratoriów poligonu jeszcze nieskopiowanych: kuźnia, terrarium, rakiety, fajerwerki, silnik, gra strategiczna, losowość, blackjack | [poligon/README.md](poligon/README.md) |
+| Opisy laboratoriów poligonu jeszcze nieskopiowanych: kuźnia, terrarium, silnik, gra strategiczna, losowość, blackjack | [poligon/README.md](poligon/README.md) |
 | Pokazy z poligonu (`pokazy/`, `kraina-wulkanu/`): 15 osobnych projektów w nowym oknie | [../pokazy/README.md](../pokazy/README.md), [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) |
 | Strandbeest w scenie: maszyna krocząca z wiatru, bryły sztywne XPBD z przegubami (`js/behaviors/land/mech/rigid.js`) | [scene/strandbeest.md](scene/strandbeest.md) |
 | Pascaline w scenie: maszyna licząca Pascala, rysik myszą, styk kapsuł, przeniesienia | [scene/pascaline.md](scene/pascaline.md) |
@@ -99,6 +99,9 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Nasz dąb z upiększeniami (laboratorium biologiczne w trybie `oak`) | `labs/oak-beauty.html`, `js/render/nature/`, `js/envs/land/scenery/meadow.js` | [labs/oak-beauty.md](labs/oak-beauty.md) |
 | | Gołąb miejski z danych (stadko na rynku) | `labs/city-pigeon.html`, `js/labs/city-pigeon/` | [labs/city-pigeon.md](labs/city-pigeon.md) |
 | | Nasz gołąb z upiększeniami | `labs/pigeon-beauty.html`, `js/render/nature/`, `js/envs/land/scenery/square.js` | [labs/pigeon-beauty.md](labs/pigeon-beauty.md) |
+| | Rakieta modelarska (części, lot, zniszczenia) | `labs/rocket.html`, `js/models/rocket/`, `js/behaviors/land/rocket/` | [labs/rocket.md](labs/rocket.md) |
+| | Duże rakiety: sondażowa i orbitalna | `labs/sounding-rocket.html`, `labs/orbital-rocket.html`, `js/models/launch/`, `js/behaviors/space/launch/` | [labs/launch.md](labs/launch.md) |
+| | Fajerwerki (pokaz i kreator) | `labs/fireworks.html`, `js/models/fireworks/`, `js/behaviors/land/fireworks/` | [labs/fireworks.md](labs/fireworks.md) |
 | | Zestawy zwierząt: BirdKit, MammalKit, HerpKit, GeneKit | `js/models/life/` | [models/life.md](models/life.md) |
 | Materiały i grafika | Materiały (MatKit: PBR, starzenie) | `labs/materials.html`, `js/render/materials/` | [labs/materials.md](labs/materials.md) |
 | | Atomy (AtomKit: tablica Mendelejewa, model atomu; nuklidy NUBASE2020 i reakcje jądrowe; akcelerator AccelKit) | `labs/atoms.html`, `js/models/atoms/`, `js/models/accelerator/`, `js/behaviors/nuclear/` | [labs/atoms.md](labs/atoms.md), [models/atoms.md](models/atoms.md), [models/accelerator.md](models/accelerator.md), [behaviors/nuclear.md](behaviors/nuclear.md) |

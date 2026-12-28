@@ -1,4 +1,4 @@
-/* Rakieta modelarska — części i dane (js/behaviors/rocket/parts.js; bez Three.js). Liczby, źródła i założenia:
+/* Rakieta modelarska — części i dane (js/models/rocket/parts.js; bez Three.js). Liczby, źródła i założenia:
    docs/labs/rocket.md. Jednostki SI (metry, kg, N, Pa, K); projekt w polach design() — milimetry i gramy, jak na suwakach.
    Oś rakiety: y od końca korpusu (0) do czubka głowicy. */
 export const T0 = 293.15;   // temperatura montażu (20 °C): wymiary na suwakach są przy niej
