@@ -121,8 +121,8 @@ async function loadData() {
     box.append(b, cv); $('gallery').appendChild(box);
   });
   const ul = document.createElement('ul');
-  [['manifest.json', 'lista kategorii i parametry danych'], ['LICENCJA.txt', 'źródło i licencja (CC BY 4.0)'], ...catData.map(c => [c.file, `${c.name}: ${c.count} ${COLOR ? 'obrazków' : 'rysunków'} w siatce po ${man.cols} w wierszu`])].forEach(([f, d]) => {
-    const li = document.createElement('li'), a = document.createElement('a'); a.href = `../data/${DIR}/` + f; a.target = '_blank'; a.rel = 'noopener';
+  [['manifest.json', 'lista kategorii i parametry danych'], ['LICENSE', COLOR ? 'źródło (CIFAR-10), część 7' : 'źródło i licencja (CC BY 4.0), część 6'], ...catData.map(c => [c.file, `${c.name}: ${c.count} ${COLOR ? 'obrazków' : 'rysunków'} w siatce po ${man.cols} w wierszu`])].forEach(([f, d]) => {
+    const li = document.createElement('li'), a = document.createElement('a'); a.href = f === 'LICENSE' ? window.LabMenu.REPO + f : `../data/${DIR}/` + f; a.target = '_blank'; a.rel = 'noopener';
     const code = document.createElement('code'); code.textContent = f; a.appendChild(code); li.append(a, ' — ' + d); ul.appendChild(li);
   });
   const p = document.createElement('p'); p.className = 'note';

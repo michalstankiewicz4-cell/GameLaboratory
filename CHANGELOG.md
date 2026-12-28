@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.205.2 — 2026-12-28 (wszystkie licencje w jednym pliku)
+
+- **`LICENSE`** zawiera teraz licencje wszystkich cudzych części: listę i pełne teksty ze źródłami i autorami. Osobne pliki z folderów
+  (`vendor/`, `data/`, pokazy) są usunięte. Doszły mp4-muxer, szum webgl-noise, czcionka Roboto Condensed, dane do nauki sieci,
+  nuklidy, dwie głowy ze Sketchfab i nagrane głosy.
+- **Laboratoria języka i obrazów**: linki do źródeł prowadzą do tego pliku. Link w stopce laboratorium obrazów był zepsuty, a przy
+  zdjęciach CIFAR-10 stała licencja rysunków Quick, Draw!.
+
 ## Program 0.205.1 — 2026-12-28 (Pokazy jako osobna sekcja)
 
 - **Strona startowa, widok „UI”**: Pokazy mają własną sekcję i pozycję w bocznym menu, między Laboratoriami a Narzędziami.

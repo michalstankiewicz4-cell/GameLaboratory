@@ -22,30 +22,684 @@ SOFTWARE.
 
 ---
 
-Third-party parts keep their own licences:
+Third-party parts keep their own licences. This one file holds all of them: the list, then the full
+texts, sources and authors (parts 1–10).
 
 Code
-- Three.js — MIT: vendor/three/ (LICENSE-three), pokazy/lib/three-0.180/, pokazy/lib/three-0.187/
-  and kraina-wulkanu/lib/ (LICENSE in each folder).
+- Three.js — MIT, part 1: vendor/three/, pokazy/lib/three-0.180/, pokazy/lib/three-0.187/, kraina-wulkanu/lib/.
+- mp4-muxer (vendor/mp4-muxer/) — MIT, part 1.
+- webgl-noise, 3D simplex noise (js/models/bodies/bodykit.js) — MIT, part 1.
 
 Fonts
-- fonts/: Space Grotesk, IBM Plex Mono, Antonio, Oswald — SIL Open Font License 1.1.
+- fonts/: Space Grotesk, IBM Plex Mono, Antonio, Oswald, Roboto Condensed — SIL Open Font License 1.1, part 2.
 
 Maps and data
-- Warsaw buildings (js/models/city/landmarks/osm-data.js) — © OpenStreetMap contributors, ODbL 1.0.
+- Warsaw buildings (js/models/city/landmarks/osm-data.js) — © OpenStreetMap contributors, ODbL 1.0
+  (https://opendatacommons.org/licenses/odbl/1-0/).
 - assets/earth/ — NASA Blue Marble and Black Marble images, Natural Earth coastlines (public domain).
 - assets/war/ — Natural Earth, NOAA ETOPO1 (public domain); elevation grid taken from
   linad3d/contourlines (MIT).
-- Chemical elements (js/models/atoms/elements-data.js) — plain facts about the elements, which
+- Chemical elements (js/models/atoms/elements-data.js, elements-chem.js) — plain facts about the elements, which
   copyright does not cover. Taken from Periodic-Table-JSON
   (github.com/Bowserinator/Periodic-Table-JSON), whose own files are published under CC BY-SA 3.0.
-- Stars and constellations (kraina-wulkanu/dane/niebo/) — d3-celestial, BSD 3-Clause, see LICENSE there.
-- Earth scene (pokazy/ziemia/dane/) — several sources, listed in LICENCJE.md there.
+- Nuclides (data/nuclides/) — NUBASE2020 and AME2020, CC BY 3.0, part 5.
+- Stars and constellations (kraina-wulkanu/dane/niebo/) — d3-celestial, BSD 3-Clause, part 3.
+- Earth showcase (pokazy/ziemia/dane/) — several sources, part 4.
+
+Data the networks learn from
+- data/img/ — Quick, Draw! (Google), CC BY 4.0, part 6.
+- data/img-color/ — CIFAR-10, no licence of its own, part 7.
+- data/lang/grabinski/ — short stories by Stefan Grabiński from Wolne Lektury, public domain, part 8.
+- data/lang/wikipedia/ — articles of the Polish Wikipedia, CC BY-SA 4.0, part 9.
+- data/lang/rozmowy/ — dialogues written by Claude, CC0, part 10.
 
 People and voices
+- Head (js/models/human/data/human-head.js) — "Low-poly Human Head" by Chermiful (https://sketchfab.com/Chermiful),
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changed.
+- Head and neck (js/models/human/data/bust-head.js) — "Lowpoly face model" by void (https://sketchfab.com/void22),
+  CC BY 4.0, changed.
 - Base mesh in pokazy/czlowiek/ and pokazy/twarz/ — MakeHuman, CC0. The person is invented.
 - Motion in pokazy/czlowiek/ — the data used in this project was obtained from mocap.cs.cmu.edu.
   The database was created with funding from NSF EIA-0196217. It may be used in products, but the
   motion data itself may not be resold, even in converted form.
-- Recorded voices (pokazy/miod-i-sruby/dane/audio.mp3, kraina-wulkanu/dane/odglosy.mp3) — made with
+- Recorded voices (assets/voices/, pokazy/miod-i-sruby/dane/audio.mp3, kraina-wulkanu/dane/odglosy.mp3) — made with
   the Piper synthesizer, voices "gosia" and "darkman" (CC0 datasets).
+
+==============================================================================
+1. MIT License: Three.js, mp4-muxer, webgl-noise
+==============================================================================
+
+Copyright © 2010-2026 three.js authors
+  vendor/three/, pokazy/lib/three-0.187/, kraina-wulkanu/lib/; pokazy/lib/three-0.180/ (© 2010-2025)
+Copyright (c) 2023 Vanilagy
+  vendor/mp4-muxer/
+Copyright (C) 2011 by Ashima Arts (Simplex noise)
+Copyright (C) 2011 by Stefan Gustavson (Classic noise)
+  3D simplex noise in js/models/bodies/bodykit.js
+
+The MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+2. SIL Open Font License 1.1: fonts/
+==============================================================================
+
+Space Grotesk: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+Antonio: Copyright 2013 The Antonio Project Authors (https://github.com/googlefonts/antonioFont)
+Oswald: Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+Roboto Condensed: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+==============================================================================
+3. Stars and constellations: kraina-wulkanu/dane/niebo/ and the stars in pokazy/ziemia/dane/ (BSD 3-Clause)
+==============================================================================
+
+Gwiazdy i linie gwiazdozbiorów: d3-celestial 0.7.35, https://github.com/ofrohn/d3-celestial (wybór i polskie nazwy dodane).
+
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+==============================================================================
+4. Earth showcase: pokazy/ziemia/dane/
+==============================================================================
+
+- Mapa powierzchni: NASA Blue Marble, kafelki z pakietu `@freetiler/nasa-bluemarble` (MIT); bieguny, światła miast, chmury i rzeźba z obrazów w repozytorium [franky-adl/threejs-earth](https://github.com/franky-adl/threejs-earth).
+- Księżyc: mapa barw `lroc_color_poles_2k.tif` z [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (2019, autor wizualizacji Ernie Wright), złożona ze zdjęć sondy
+  Lunar Reconnaissance Orbiter. Podpis: NASA's Scientific Visualization Studio. Zmniejszona do 1024 × 512 i zamieniona na odcienie szarości. Pobrana przez kopię
+  w repozytorium [RussGuo/silkify](https://github.com/RussGuo/silkify/blob/main/examples/CREDITS.md) i porównana z drugą, w c2-x/ap2-solar-system: ta sama mapa.
+- Granice: `world-atlas` (ISC), dane Natural Earth; polskie nazwy krajów: `i18n-iso-countries` (MIT).
+- Wiatr: dane NOAA z [mapbox/webgl-wind](https://github.com/mapbox/webgl-wind) (ISC, tekst niżej).
+- Gwiazdy: [ofrohn/d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD, część 3).
+
+mapbox/webgl-wind:
+
+ISC License
+
+Copyright (c) 2016, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+==============================================================================
+5. Nuclides and elements: data/nuclides/, js/models/atoms/
+==============================================================================
+
+Dane nuklidów laboratorium atomowego (nubase2020.json)
+
+Źródło: NUBASE2020 — ocena właściwości jąder atomowych w stanie podstawowym i izomerycznym:
+  F.G. Kondev, M. Wang, W.J. Huang, S. Naimi, G. Audi, „The NUBASE2020 evaluation of nuclear physics properties”,
+  Chinese Physics C 45, 030001 (2021), doi:10.1088/1674-1137/abddae.
+Masy (nadwyżki masy) — z oceny AME2020: W.J. Huang, M. Wang, F.G. Kondev, G. Audi, S. Naimi, Chin. Phys. C 45, 030002
+  (2021); M. Wang i in., Chin. Phys. C 45, 030003 (2021).
+Licencja artykułów i tabel: Creative Commons Attribution 3.0 (CC BY 3.0) — wolno kopiować i przetwarzać z podaniem źródła.
+
+Co jest w pliku: tylko stany podstawowe (bez izomerów): Z, A, nadwyżka masy (keV, z oznaczeniem oszacowań
+z systematyki), czas połowicznego rozpadu (s), rodzaje rozpadu z udziałami (%), rozpowszechnienie w przyrodzie (%),
+rok odkrycia. Robi to skrypt tools/atoms/build-nuclides.mjs z pliku nubase_4.mas20.txt.
+
+Tablica pierwiastków (js/models/atoms/elements-data.js): fakty o pierwiastkach z zestawienia Periodic-Table-JSON
+(github.com/Bowserinator/Periodic-Table-JSON), nazwy polskie według nazewnictwa IUPAC przyjętego przez PTChem;
+skrypt tools/atoms/build-elements.mjs.
+
+==============================================================================
+6. Drawings for the image lab: data/img/ (CC BY 4.0)
+==============================================================================
+
+RYSUNKI DO NAUKI LABORATORIUM OBRAZÓW: ŹRÓDŁO I LICENCJA
+========================================================
+
+Źródło: Quick, Draw! Dataset (Google LLC)
+https://github.com/googlecreativelab/quickdraw-dataset
+Rysunki narysowali uczestnicy gry Quick, Draw! (https://quickdraw.withgoogle.com).
+
+LICENCJA
+--------
+Zbiór Quick, Draw! jest udostępniony na licencji Creative Commons Uznanie autorstwa 4.0
+(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/deed.pl
+Pliki PNG w folderze data/img/ są utworem zależnym i również są na licencji CC BY 4.0.
+
+ZMIANY WOBEC ORYGINAŁU
+----------------------
+Z każdej z 12 kategorii wzięto pierwsze 2000 rysunków z plików „numpy_bitmap”
+(rysunki 28×28 w skali szarości). Każdy rysunek:
+- pomniejszono do 16×16 (średnia z obszaru),
+- wzmocniono kreski (×1,6, bo pomniejszenie je rozjaśnia),
+- sprowadzono do 16 odcieni (0 = tło, 15 = kreska),
+- odwrócono kolory przy zapisie (ciemna kreska na jasnym tle).
+Rysunki ułożono w siatkę po 50 w wierszu, jeden plik PNG na kategorię.
+Robi to skrypt tools/img/build-quickdraw.mjs (pobrano 1 listopada 2026).
+
+KATEGORIE
+---------
+kot (cat), dom (house), drzewo (tree), ryba (fish), samochód (car), słońce (sun),
+kwiat (flower), rower (bicycle), jabłko (apple), gwiazda (star), czaszka (skull),
+księżyc (moon)
+
+Dotyczy to wyłącznie plików w folderze data/img/.
+
+==============================================================================
+7. Colour pictures for the image lab: data/img-color/
+==============================================================================
+
+OBRAZKI W KOLORZE DO NAUKI LABORATORIUM OBRAZÓW: ŹRÓDŁO
+=======================================================
+
+Źródło: CIFAR-10 (Alex Krizhevsky, Vinod Nair, Geoffrey Hinton; University of Toronto)
+https://www.cs.toronto.edu/~kriz/cifar.html
+Zbiór 60 000 kolorowych zdjęć 32×32 w 10 kategoriach, wybranych ze zbioru „80 Million Tiny Images”.
+Pliki pobrano z kopii w postaci JPEG: https://github.com/YoongiKim/CIFAR-10-images (2 listopada 2026).
+
+Autorzy proszą o cytowanie przy korzystaniu ze zbioru:
+  Alex Krizhevsky, „Learning Multiple Layers of Features from Tiny Images”, 2009.
+  https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf
+Zbiór nie ma osobnej licencji; jest powszechnie używany do badań i nauki. Zdjęcia pochodzą z internetu
+i mogą należeć do różnych autorów — pliki służą tu wyłącznie do nauki sieci w laboratorium.
+
+ZMIANY WOBEC ORYGINAŁU
+----------------------
+Z każdej kategorii wzięto pierwsze 600 zdjęć ze zbioru treningowego. Każde zdjęcie:
+- przycięto do środkowego pasa 32×20 (wiersze 6–25), bo obrazek ma proporcje 64:40,
+- powiększono ×2 do 64×40 (bicubic),
+- sprowadzono do 256 kolorów wspólnej palety (median cut z próbki wszystkich kategorii, bez ditheringu).
+Obrazki ułożono w siatkę po 25 w wierszu, jeden plik PNG z paletą na kategorię. Paleta jest też
+w manifest.json. Robi to skrypt tools/img/build-cifar.mjs.
+
+KATEGORIE
+---------
+samolot (airplane), samochód (automobile), ptak (bird), kot (cat), jeleń (deer), pies (dog),
+żaba (frog), koń (horse), statek (ship), ciężarówka (truck)
+
+==============================================================================
+8. Texts for the language lab: data/lang/grabinski/ (public domain)
+==============================================================================
+
+TEKSTY PRZYKŁADOWE LABORATORIUM JĘZYKA: ŹRÓDŁO I LICENCJA
+===========================================================
+
+Utwory: Stefan Grabiński (1887–1936), 43 nowele i opowiadania.
+Źródło: Wolne Lektury (https://wolnelektury.pl), projekt Fundacji Wolne Lektury
+(wcześniej Fundacja Nowoczesna Polska).
+
+STATUS PRAWNY
+-------------
+Wszystkie utwory w folderze data/lang/grabinski/ są w domenie publicznej (autor zmarł w 1936 r.),
+co potwierdza nota w każdym pliku: „Ten utwór jest w domenie publicznej”.
+
+Materiały dodatkowe Wolnych Lektur (przypisy, motywy literackie) są udostępnione
+na Licencji Wolnej Sztuki 1.3: https://artlibre.org/licence/lal/pl/
+Pliki TXT w folderze data/lang/grabinski/ ich nie zawierają; pełne wydania z przypisami są na
+stronach utworów podanych niżej.
+
+Fundacja Wolne Lektury zastrzega sobie prawa do wydania krytycznego zgodnie
+z art. 99(2) ustawy o prawie autorskim i prawach pokrewnych.
+
+Zasady wykorzystania Wolnych Lektur: https://wolnelektury.pl/info/zasady-wykorzystania/
+
+ZACHOWANIE INFORMACJI
+---------------------
+Pliki TXT w folderze data/lang/grabinski/ są niezmienionymi kopiami plików TXT pobranych z wolnelektury.pl
+(29 października 2026). Każdy zawiera na końcu oryginalną notę Wolnych Lektur:
+informację o licencji, wydawcy, podstawie tekstu, osobach, które opracowały
+tekst, a w części plików także informację o „Planie współpracy z Polonią
+i Polakami za granicą w 2014 roku” realizowanym za pośrednictwem MSZ. Noty te
+muszą pozostać w plikach przy dalszym udostępnianiu.
+
+Strona laboratorium pomija notę (tekst po linii „-----”) i linię z numerem ISBN
+tylko w pamięci przeglądarki, przy wczytywaniu tekstu do nauki sieci, bo nie są
+częścią utworu. Same pliki pozostają bez zmian.
+
+Dotyczy to wyłącznie plików tekstowych w folderze data/lang/grabinski/.
+
+LISTA UTWORÓW
+-------------
+- Biały wyrak — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-bialy-wyrak/  (plik: grabinski-ksiega-ognia-bialy-wyrak.txt)
+- Błędny pociąg — https://wolnelektury.pl/katalog/lektura/grabinski-bledny-pociag/  (plik: grabinski-bledny-pociag.txt)
+- Czad — https://wolnelektury.pl/katalog/lektura/grabinski-czad/  (plik: grabinski-czad.txt)
+- Czerwona Magda — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-czerwona-magda/  (plik: grabinski-ksiega-ognia-czerwona-magda.txt)
+- Demon ruchu — https://wolnelektury.pl/katalog/lektura/grabinski-demon-ruchu/  (plik: grabinski-demon-ruchu.txt)
+- Dziedzina — https://wolnelektury.pl/katalog/lektura/grabinski-dziedzina/  (plik: grabinski-dziedzina.txt)
+- Dziwna stacja — https://wolnelektury.pl/katalog/lektura/grabinski-dziwna-stacja/  (plik: grabinski-dziwna-stacja.txt)
+- Fałszywy alarm — https://wolnelektury.pl/katalog/lektura/grabinski-falszywy-alarm/  (plik: grabinski-falszywy-alarm.txt)
+- Gebrowie — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-gebrowie/  (plik: grabinski-ksiega-ognia-gebrowie.txt)
+- Głucha przestrzeń — https://wolnelektury.pl/katalog/lektura/grabinski-glucha-przestrzen/  (plik: grabinski-glucha-przestrzen.txt)
+- Klątwa — https://wolnelektury.pl/katalog/lektura/grabinski-z-wyjatkow-w-pomrokach-wiary-klatwa/  (plik: grabinski-z-wyjatkow-w-pomrokach-wiary-klatwa.txt)
+- Kochanka Szamoty — https://wolnelektury.pl/katalog/lektura/grabinski-niesamowita-opowiesc-kochanka-szamoty/  (plik: grabinski-niesamowita-opowiesc-kochanka-szamoty.txt)
+- Maszynista Grot — https://wolnelektury.pl/katalog/lektura/grabinski-maszynista-grot/  (plik: grabinski-maszynista-grot.txt)
+- Muzeum dusz czyśćcowych — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-muzeum-dusz-czysccowych/  (plik: grabinski-ksiega-ognia-muzeum-dusz-czysccowych.txt)
+- Na tropie — https://wolnelektury.pl/katalog/lektura/grabinski-niesamowita-opowiesc-na-tropie/  (plik: grabinski-niesamowita-opowiesc-na-tropie.txt)
+- Namiętność — https://wolnelektury.pl/katalog/lektura/grabinski-namietnosc/  (plik: grabinski-namietnosc.txt)
+- Nietykalny — https://wolnelektury.pl/katalog/lektura/grabinski-nietykalny/  (plik: grabinski-nietykalny.txt)
+- Pirotechnik — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-pirotechnik/  (plik: grabinski-ksiega-ognia-pirotechnik.txt)
+- Po stycznej — https://wolnelektury.pl/katalog/lektura/grabinski-na-wzgorzu-roz-po-stycznej/  (plik: grabinski-na-wzgorzu-roz-po-stycznej.txt)
+- Podzwonne — https://wolnelektury.pl/katalog/lektura/grabinski-z-wyjatkow-w-pomrokach-wiary-podzwonne/  (plik: grabinski-z-wyjatkow-w-pomrokach-wiary-podzwonne.txt)
+- Pomsta ziemi — https://wolnelektury.pl/katalog/lektura/grabinski-z-wyjatkow-w-pomrokach-wiary/  (plik: grabinski-z-wyjatkow-w-pomrokach-wiary.txt)
+- Pożarowisko — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-pozarowisko/  (plik: grabinski-ksiega-ognia-pozarowisko.txt)
+- Problemat Czelawy — https://wolnelektury.pl/katalog/lektura/grabinski-problemat-czelawy/  (plik: grabinski-problemat-czelawy.txt)
+- Projekcje — https://wolnelektury.pl/katalog/lektura/grabinski-namietnosc-projekcje/  (plik: grabinski-namietnosc-projekcje.txt)
+- Przed drogą daleką — https://wolnelektury.pl/katalog/lektura/grabinski-niesamowita-opowiesc-przed-droga-daleka/  (plik: grabinski-niesamowita-opowiesc-przed-droga-daleka.txt)
+- Przypadek — https://wolnelektury.pl/katalog/lektura/grabinski-przypadek/  (plik: grabinski-przypadek.txt)
+- Puszczyk — https://wolnelektury.pl/katalog/lektura/grabinski-z-wyjatkow-w-pomrokach-wiary-puszczyk/  (plik: grabinski-z-wyjatkow-w-pomrokach-wiary-puszczyk.txt)
+- Płomienne gody — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-plomienne-gody/  (plik: grabinski-ksiega-ognia-plomienne-gody.txt)
+- Saturnin Sektor — https://wolnelektury.pl/katalog/lektura/grabinski-saturnin-sektor/  (plik: grabinski-saturnin-sektor.txt)
+- Smoluch — https://wolnelektury.pl/katalog/lektura/grabinski-smoluch/  (plik: grabinski-smoluch.txt)
+- Spojrzenie — https://wolnelektury.pl/katalog/lektura/grabinski-niesamowita-opowiesc-spojrzenie/  (plik: grabinski-niesamowita-opowiesc-spojrzenie.txt)
+- Sygnały — https://wolnelektury.pl/katalog/lektura/grabinski-sygnaly/  (plik: grabinski-sygnaly.txt)
+- Szalona zagroda — https://wolnelektury.pl/katalog/lektura/grabinski-z-wyjatkow-w-pomrokach-wiary-szalona-zagroda/  (plik: grabinski-z-wyjatkow-w-pomrokach-wiary-szalona-zagroda.txt)
+- Szary pokój — https://wolnelektury.pl/katalog/lektura/grabinski-szary-pokoj/  (plik: grabinski-szary-pokoj.txt)
+- Ultima Thule — https://wolnelektury.pl/katalog/lektura/grabinski-ultima-thule/  (plik: grabinski-ultima-thule.txt)
+- W domu Sary — https://wolnelektury.pl/katalog/lektura/grabinski-niesamowita-opowiesc-w-domu-sary/  (plik: grabinski-niesamowita-opowiesc-w-domu-sary.txt)
+- W willi nad morzem — https://wolnelektury.pl/katalog/lektura/grabinski-na-wzgorzu-roz-w-willi-nad-morzem/  (plik: grabinski-na-wzgorzu-roz-w-willi-nad-morzem.txt)
+- Wampir — https://wolnelektury.pl/katalog/lektura/grabinski-z-wyjatkow-w-pomrokach-wiary-wampir/  (plik: grabinski-z-wyjatkow-w-pomrokach-wiary-wampir.txt)
+- Zemsta żywiołaków — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-zemsta-zywiolakow/  (plik: grabinski-ksiega-ognia-zemsta-zywiolakow.txt)
+- Zez — https://wolnelektury.pl/katalog/lektura/grabinski-na-wzgorzu-roz-zez/  (plik: grabinski-na-wzgorzu-roz-zez.txt)
+- Zielone Świątki — https://wolnelektury.pl/katalog/lektura/grabinski-ksiega-ognia-zielone-swiatki/  (plik: grabinski-ksiega-ognia-zielone-swiatki.txt)
+- Ślepy tor — https://wolnelektury.pl/katalog/lektura/grabinski-slepy-tor/  (plik: grabinski-slepy-tor.txt)
+- Świadek Materna — https://wolnelektury.pl/katalog/lektura/grabinski-swiadek-materna/  (plik: grabinski-swiadek-materna.txt)
+
+==============================================================================
+9. Texts for the language lab: data/lang/wikipedia/ (CC BY-SA 4.0)
+==============================================================================
+
+TEKSTY PRZYKŁADOWE LABORATORIUM JĘZYKA: WIKIPEDIA, ŹRÓDŁO I LICENCJA
+=====================================================================
+
+Zawartość: 42 artykuły z polskiej Wikipedii (https://pl.wikipedia.org),
+wybranych z listy „Artykuły na medal” po kilka z różnych dziedzin; razem ok. 1,16 mln znaków.
+Pobrano 29 października 2026.
+
+LICENCJA
+--------
+Teksty Wikipedii są udostępnione na licencji Creative Commons Uznanie
+autorstwa – Na tych samych warunkach 4.0 (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/deed.pl
+
+Pliki TXT w folderze data/lang/wikipedia/ są utworami zależnymi od tych
+artykułów i również są udostępnione na licencji CC BY-SA 4.0. Przy dalszym
+udostępnianiu należy zachować tę część pliku LICENSE (autorstwo, źródło, licencja, zmiany).
+
+AUTORZY
+-------
+Autorami artykułów są wolontariusze Wikipedii. Pełna lista autorów każdego
+artykułu znajduje się w jego historii edycji (linki niżej). Link „wersja użyta”
+prowadzi do dokładnie tej wersji artykułu, z której powstał plik.
+
+ZMIANY WOBEC ORYGINAŁU
+----------------------
+Z każdego artykułu zachowano tylko tytuł, akapity tekstu i nagłówki sekcji.
+Usunięto: tabele i infoboksy, ilustracje i ich podpisy, przypisy i odsyłacze
+do nich, wzory, listy, a także sekcje od „Przypisy”, „Uwagi”, „Bibliografia”,
+„Zobacz też” lub „Linki zewnętrzne” do końca artykułu. Formatowanie zamieniono
+na zwykły tekst. Treści akapitów nie zmieniano.
+
+Dotyczy to wyłącznie plików tekstowych w folderze data/lang/wikipedia/.
+
+LISTA ARTYKUŁÓW
+---------------
+- Afera Cambridge Analytica (Polityka i prawo)
+  plik: afera-cambridge-analytica.txt
+  artykuł: https://pl.wikipedia.org/wiki/Afera_Cambridge_Analytica
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=81049743
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Afera_Cambridge_Analytica&action=history
+- Algorytm Earleya (Informatyka)
+  plik: algorytm-earleya.txt
+  artykuł: https://pl.wikipedia.org/wiki/Algorytm_Earleya
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=77024567
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Algorytm_Earleya&action=history
+- Bitwa pod Radzyminem (1920) (= Historia najnowsza)
+  plik: bitwa-pod-radzyminem-1920.txt
+  artykuł: https://pl.wikipedia.org/wiki/Bitwa_pod_Radzyminem_%281920%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80790517
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Bitwa_pod_Radzyminem_%281920%29&action=history
+- Cerkiew Opieki Matki Bożej w Sławatyczach (= Architektura sakralna)
+  plik: cerkiew-opieki-matki-bozej-w-slawatyczach.txt
+  artykuł: https://pl.wikipedia.org/wiki/Cerkiew_Opieki_Matki_Bo%C5%BCej_w_S%C5%82awatyczach
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=79715067
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Cerkiew_Opieki_Matki_Bo%C5%BCej_w_S%C5%82awatyczach&action=history
+- Copán (Archeologia)
+  plik: copan.txt
+  artykuł: https://pl.wikipedia.org/wiki/Cop%C3%A1n
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=79616357
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Cop%C3%A1n&action=history
+- Efekt Dopplera (Fizyka)
+  plik: efekt-dopplera.txt
+  artykuł: https://pl.wikipedia.org/wiki/Efekt_Dopplera
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80619442
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Efekt_Dopplera&action=history
+- Efekt potwierdzenia (Psychologia)
+  plik: efekt-potwierdzenia.txt
+  artykuł: https://pl.wikipedia.org/wiki/Efekt_potwierdzenia
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80582094
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Efekt_potwierdzenia&action=history
+- Fonologia i fonetyka języka angielskiego (Językoznawstwo)
+  plik: fonologia-i-fonetyka-jezyka-angielskiego.txt
+  artykuł: https://pl.wikipedia.org/wiki/Fonologia_i_fonetyka_j%C4%99zyka_angielskiego
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80202026
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Fonologia_i_fonetyka_j%C4%99zyka_angielskiego&action=history
+- Główny Szlak Karpacki (Geografia)
+  plik: glowny-szlak-karpacki.txt
+  artykuł: https://pl.wikipedia.org/wiki/G%C5%82%C3%B3wny_Szlak_Karpacki
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80701363
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=G%C5%82%C3%B3wny_Szlak_Karpacki&action=history
+- Historia Gryfic (= Historia lokalna)
+  plik: historia-gryfic.txt
+  artykuł: https://pl.wikipedia.org/wiki/Historia_Gryfic
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80930255
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Historia_Gryfic&action=history
+- Historia oświaty w Trzebiatowie (Oświata)
+  plik: historia-oswiaty-w-trzebiatowie.txt
+  artykuł: https://pl.wikipedia.org/wiki/Historia_o%C5%9Bwiaty_w_Trzebiatowie
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80882216
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Historia_o%C5%9Bwiaty_w_Trzebiatowie&action=history
+- Huragan na Kubie (1910) (= Meteorologia)
+  plik: huragan-na-kubie-1910.txt
+  artykuł: https://pl.wikipedia.org/wiki/Huragan_na_Kubie_%281910%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80355169
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Huragan_na_Kubie_%281910%29&action=history
+- Ida (film) (Film)
+  plik: ida-film.txt
+  artykuł: https://pl.wikipedia.org/wiki/Ida_%28film%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80882892
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Ida_%28film%29&action=history
+- Kerygmat (Religia)
+  plik: kerygmat.txt
+  artykuł: https://pl.wikipedia.org/wiki/Kerygmat
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80939466
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Kerygmat&action=history
+- Kumak dalekowschodni (= Batrachologia)
+  plik: kumak-dalekowschodni.txt
+  artykuł: https://pl.wikipedia.org/wiki/Kumak_dalekowschodni
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=75168034
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Kumak_dalekowschodni&action=history
+- Kuropaty (= Architektura sepulkralna)
+  plik: kuropaty.txt
+  artykuł: https://pl.wikipedia.org/wiki/Kuropaty
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80021183
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Kuropaty&action=history
+- Kurpie Białe (Socjologia kultury)
+  plik: kurpie-biale.txt
+  artykuł: https://pl.wikipedia.org/wiki/Kurpie_Bia%C5%82e
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80619998
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Kurpie_Bia%C5%82e&action=history
+- Max Rothmann (Nauka)
+  plik: max-rothmann.txt
+  artykuł: https://pl.wikipedia.org/wiki/Max_Rothmann
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=79509507
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Max_Rothmann&action=history
+- Mirror’s Edge (= Gry komputerowe)
+  plik: mirrors-edge.txt
+  artykuł: https://pl.wikipedia.org/wiki/Mirror%E2%80%99s_Edge
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80894905
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Mirror%E2%80%99s_Edge&action=history
+- Modraszek telejus (= Entomologia)
+  plik: modraszek-telejus.txt
+  artykuł: https://pl.wikipedia.org/wiki/Modraszek_telejus
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=78617288
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Modraszek_telejus&action=history
+- Olędrzy (= Historia nowożytna)
+  plik: oledrzy.txt
+  artykuł: https://pl.wikipedia.org/wiki/Ol%C4%99drzy
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80922850
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Ol%C4%99drzy&action=history
+- Pacyfikacja Michniowa (== Druga wojna światowa)
+  plik: pacyfikacja-michniowa.txt
+  artykuł: https://pl.wikipedia.org/wiki/Pacyfikacja_Michniowa
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=81027524
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Pacyfikacja_Michniowa&action=history
+- Pas Kuipera (Astronomia)
+  plik: pas-kuipera.txt
+  artykuł: https://pl.wikipedia.org/wiki/Pas_Kuipera
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80449562
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Pas_Kuipera&action=history
+- Piotr Fijas (Sport)
+  plik: piotr-fijas.txt
+  artykuł: https://pl.wikipedia.org/wiki/Piotr_Fijas
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=79279886
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Piotr_Fijas&action=history
+- Pomian (herb szlachecki) (Heraldyka)
+  plik: pomian-herb-szlachecki.txt
+  artykuł: https://pl.wikipedia.org/wiki/Pomian_%28herb_szlachecki%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80053417
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Pomian_%28herb_szlachecki%29&action=history
+- Prawo Hardy’ego-Weinberga (Biologia)
+  plik: prawo-hardyego-weinberga.txt
+  artykuł: https://pl.wikipedia.org/wiki/Prawo_Hardy%E2%80%99ego-Weinberga
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=77768686
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Prawo_Hardy%E2%80%99ego-Weinberga&action=history
+- Rosja w Konkursie Piosenki Eurowizji (= Imprezy kulturalne)
+  plik: rosja-w-konkursie-piosenki-eurowizji.txt
+  artykuł: https://pl.wikipedia.org/wiki/Rosja_w_Konkursie_Piosenki_Eurowizji
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80735418
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Rosja_w_Konkursie_Piosenki_Eurowizji&action=history
+- Stanisław Moskal (1935–2019) (Literatura)
+  plik: stanislaw-moskal-19352019.txt
+  artykuł: https://pl.wikipedia.org/wiki/Stanis%C5%82aw_Moskal_%281935%E2%80%932019%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=81068123
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Stanis%C5%82aw_Moskal_%281935%E2%80%932019%29&action=history
+- Szczętki (Zoologia)
+  plik: szczetki.txt
+  artykuł: https://pl.wikipedia.org/wiki/Szcz%C4%99tki
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80097803
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Szcz%C4%99tki&action=history
+- Tablice pamiątkowe Tchorka w Warszawie (Sztuki plastyczne)
+  plik: tablice-pamiatkowe-tchorka-w-warszawie.txt
+  artykuł: https://pl.wikipedia.org/wiki/Tablice_pami%C4%85tkowe_Tchorka_w_Warszawie
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80894017
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Tablice_pami%C4%85tkowe_Tchorka_w_Warszawie&action=history
+- Tkacz (ptak) (= Ornitologia)
+  plik: tkacz-ptak.txt
+  artykuł: https://pl.wikipedia.org/wiki/Tkacz_%28ptak%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80336698
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Tkacz_%28ptak%29&action=history
+- Ulica Aleksandrowska w Łodzi (= Urbanistyka)
+  plik: ulica-aleksandrowska-w-lodzi.txt
+  artykuł: https://pl.wikipedia.org/wiki/Ulica_Aleksandrowska_w_%C5%81odzi
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=79623562
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Ulica_Aleksandrowska_w_%C5%81odzi&action=history
+- Vader (Muzyka)
+  plik: vader.txt
+  artykuł: https://pl.wikipedia.org/wiki/Vader
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80719440
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Vader&action=history
+- Weronika Rosati (Sztuka)
+  plik: weronika-rosati.txt
+  artykuł: https://pl.wikipedia.org/wiki/Weronika_Rosati
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=81026219
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Weronika_Rosati&action=history
+- William Hawkins (kupiec) (Kultura i społeczeństwo)
+  plik: william-hawkins-kupiec.txt
+  artykuł: https://pl.wikipedia.org/wiki/William_Hawkins_%28kupiec%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=79711293
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=William_Hawkins_%28kupiec%29&action=history
+- Wojskowość w Polsce średniowiecznej (= Średniowiecze)
+  plik: wojskowosc-w-polsce-sredniowiecznej.txt
+  artykuł: https://pl.wikipedia.org/wiki/Wojskowo%C5%9B%C4%87_w_Polsce_%C5%9Bredniowiecznej
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80602562
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Wojskowo%C5%9B%C4%87_w_Polsce_%C5%9Bredniowiecznej&action=history
+- Wołanie o prawa kobiety (Filozofia)
+  plik: wolanie-o-prawa-kobiety.txt
+  artykuł: https://pl.wikipedia.org/wiki/Wo%C5%82anie_o_prawa_kobiety
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=78828163
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Wo%C5%82anie_o_prawa_kobiety&action=history
+- Współczynnik korelacji rang Spearmana (Matematyka)
+  plik: wspolczynnik-korelacji-rang-spearmana.txt
+  artykuł: https://pl.wikipedia.org/wiki/Wsp%C3%B3%C5%82czynnik_korelacji_rang_Spearmana
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=76919067
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Wsp%C3%B3%C5%82czynnik_korelacji_rang_Spearmana&action=history
+- Wydawnictwo Polskie R. Wegnera (Gospodarka)
+  plik: wydawnictwo-polskie-r-wegnera.txt
+  artykuł: https://pl.wikipedia.org/wiki/Wydawnictwo_Polskie_R._Wegnera
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80089640
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Wydawnictwo_Polskie_R._Wegnera&action=history
+- Zamach stanu w Hondurasie (2009) (== Okres powojenny)
+  plik: zamach-stanu-w-hondurasie-2009.txt
+  artykuł: https://pl.wikipedia.org/wiki/Zamach_stanu_w_Hondurasie_%282009%29
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=78191780
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Zamach_stanu_w_Hondurasie_%282009%29&action=history
+- Zamek w Mińsku (= Architektura świecka)
+  plik: zamek-w-minsku.txt
+  artykuł: https://pl.wikipedia.org/wiki/Zamek_w_Mi%C5%84sku
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=76899487
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=Zamek_w_Mi%C5%84sku&action=history
+- Żółw szylkretowy (= Herpetologia)
+  plik: zolw-szylkretowy.txt
+  artykuł: https://pl.wikipedia.org/wiki/%C5%BB%C3%B3%C5%82w_szylkretowy
+  wersja użyta: https://pl.wikipedia.org/w/index.php?oldid=80875443
+  autorzy (historia edycji): https://pl.wikipedia.org/w/index.php?title=%C5%BB%C3%B3%C5%82w_szylkretowy&action=history
+
+==============================================================================
+10. Dialogues for the language lab: data/lang/rozmowy/ (CC0)
+==============================================================================
+
+ROZMOWY DO DOSTRAJANIA: ŹRÓDŁO I LICENCJA
+=========================================
+
+Plik data/lang/rozmowy/rozmowy.txt zawiera 140 krótkich dialogów w formacie:
+
+  Ty: …
+  Sieć: …
+
+Rozmowy są oddzielone pustą linią. Napisał je Claude (model językowy firmy Anthropic)
+29 października 2026, specjalnie dla Laboratorium języka w repozytorium NeuroLabPA.
+To tekst oryginalny, nie przepisany z żadnego źródła.
+
+LICENCJA
+--------
+Domena publiczna: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/deed.pl
+
+Można go dowolnie kopiować, zmieniać i wykorzystywać, także do nauki innych sieci,
+bez obowiązku podawania autora.
+
+UWAGI
+-----
+Kwestie „Sieci” są pisane z perspektywy małej sieci z tego laboratorium: skromnie,
+krótko, bez podawania faktów o świecie. Dzięki temu dostrojona sieć nie uczy się
+udawać, że coś wie.

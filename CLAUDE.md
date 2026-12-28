@@ -38,6 +38,7 @@
 - `docs/` — dokumentacja w układzie kodu (mapa: `docs/README.md`): `docs/labs/` (laboratoria), `docs/models/` (modele), `docs/scene/` (silnik sceny), `docs/behaviors/` (zachowania), `docs/tools/` (narzędzia), `docs/guides/` (przewodniki — dla AI korzystającego z silnika `docs/guides/ai.md`, renderowanie, pułapki), `docs/history/` (historia sprzed przeniesienia: laboratoria Space, SDF Walkers, artchecker).
 - Nazwy plików i folderów małymi literami, słowa łączone myślnikiem (`solar-system.js`, `vehicles-water.html`); w kodzie nazwy mówią, co robią teraz (np. `LabKit.imageEffects`, `LabView.size`).
 - `pokazy/` i `kraina-wulkanu/` — pokazy z poligonu (właściciel, 2026-12-28): osobne projekty z własnym wyglądem i własnym three.js, bez naszych plików; my też z nich nie korzystamy. W katalogu mają `blank` (otwierają się w nowym oknie), kategorię Pokazy (`shows`) i dodatkowo Poligon (`also: ["poligon"]`). Laboratorium z poligonu z naszym UI dostaje kategorię Poligon (`cat: "poligon"`). Kontrola jakości tylko je otwiera (tryb `clean`). Opis: `pokazy/README.md`, `kraina-wulkanu/README.md`.
+- Licencje cudzych części tylko w głównym pliku `LICENSE` (właściciel, 2026-12-28): lista i pełne teksty w numerowanych częściach, bez plików z licencją w folderach. Nowa cudza część (biblioteka, czcionka, dane, model) = wpis tam.
 
 ## Fizyka
 

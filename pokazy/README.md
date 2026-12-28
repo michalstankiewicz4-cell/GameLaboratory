@@ -65,5 +65,5 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28. Różnice wobec kopii: 
 - `czlowiek/`, `twarz/`: siatka bazowa MakeHuman (CC0), osoba wymyślona; ruch w `czlowiek/` z bazy CMU Motion Capture
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
-- `ziemia/`: [`ziemia/dane/LICENCJE.md`](ziemia/dane/LICENCJE.md).
+- `ziemia/`: główny [`LICENSE`](../LICENSE), część 4.
 - Reszta (pszczoła, pelikan, gołąb, dąb, komórki, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt, Kreska) jest liczona kodem.

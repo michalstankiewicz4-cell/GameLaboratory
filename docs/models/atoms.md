@@ -4,7 +4,7 @@
   block, cat, predicted, config, phase, density, melt, boil, en, col, row, shells }`; `element(Z)`, `bySymbol('Fe')`,
   `elementName(Z, pl)`, `CATS` (kategorie z nazwą EN/PL i barwą kafelka), `PARTICLES` (proton, neutron, elektron),
   `nuclideLabel(Z, A)` (⁴He, ²³⁸U, n, e⁻). Dane w `elements-data.js` (wygenerowane: `tools/atoms/build-elements.mjs`;
-  źródło i licencja w `data/nuclides/LICENCJA.txt`).
+  źródło i licencja w głównym `LICENSE`).
 - `elements-chem.js` — właściwości chemiczne pierwiastków (molowa pojemność cieplna, powinowactwo elektronowe, energie
   jonizacji, promień, stopnie utlenienia, potencjał standardowy, wygląd i barwa substancji prostej; wygenerowane:
   `tools/atoms/build-elements-chem.mjs` z Periodic-Table-JSON, CC BY-SA 3.0), `props.js` — `props(Z)`, `allProps()`,

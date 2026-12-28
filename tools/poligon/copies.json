@@ -24,7 +24,11 @@
     "ui/pages/stone-cut.css",
     "js/world/ground.js",
     "pokazy/*.py",
-    "kraina-wulkanu/*.py"
+    "kraina-wulkanu/*.py",
+    "pokazy/*/LICENSE",
+    "pokazy/ziemia/dane/LICENCJE.md",
+    "kraina-wulkanu/*/LICENSE",
+    "vendor/three/LICENSE-three"
   ],
   "prefixes": [
     [
@@ -1728,12 +1732,6 @@
       "repo": "gl",
       "commit": "1a545c8",
       "how": "wspólna"
-    },
-    "vendor/mp4-muxer/LICENSE": {
-      "from": "vendor/mp4-muxer/LICENSE",
-      "repo": "poligon",
-      "commit": "6f82917",
-      "how": "kopia"
     },
     "vendor/mp4-muxer/README.md": {
       "from": "vendor/mp4-muxer/README.md",

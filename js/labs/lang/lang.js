@@ -145,7 +145,7 @@ async function loadExample() {
     loadText(texts.join('\n\n'), `${set.label}, ${plural(n, ...unit)}`);
     const note = document.createElement('span');
     note.append(`Przykład: ${plural(n, ...unit)} (${set.files.slice(0, 4).map(f => '„' + f.title + '”').join(', ')}${n > 4 ? '…' : ''}). ${set.note} `);
-    const a = document.createElement('a'); a.href = '../data/lang/' + set.license; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Źródło i licencja.';
+    const a = document.createElement('a'); a.href = window.LabMenu.REPO + 'LICENSE'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Źródło i licencja.';
     note.append(a, ' ' + $('dataNote').textContent);
     $('dataNote').replaceChildren(note);
   } catch (e) {

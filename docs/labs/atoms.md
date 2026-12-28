@@ -13,7 +13,7 @@ niebo kosmosu, własne światło i posadzka w trybie Akcelerator). Ustawienia: `
 | Skrypt (okna, kamera, API) | `js/labs/atoms/atoms.js` |
 | Pierwiastki (AtomKit, dane) | `js/models/atoms/elements.js` (+ `elements-data.js`, wygenerowane: `tools/atoms/build-elements.mjs`) |
 | Model atomu | `js/models/atoms/atom.js` — [../models/atoms.md](../models/atoms.md) |
-| Nuklidy i reakcje | `js/behaviors/nuclear/` — [../behaviors/nuclear.md](../behaviors/nuclear.md); dane `data/nuclides/nubase2020.json` (`tools/atoms/build-nuclides.mjs`, licencja `data/nuclides/LICENCJA.txt`) |
+| Nuklidy i reakcje | `js/behaviors/nuclear/` — [../behaviors/nuclear.md](../behaviors/nuclear.md); dane `data/nuclides/nubase2020.json` (`tools/atoms/build-nuclides.mjs`, licencja w głównym `LICENSE`) |
 | Rysowanie tablicy i mapy nuklidów (płótno 2D, też na ekranach CRT) | `js/render/atoms/table.js` |
 | Akcelerator (AccelKit) | `js/models/accelerator/` — [../models/accelerator.md](../models/accelerator.md) |
 

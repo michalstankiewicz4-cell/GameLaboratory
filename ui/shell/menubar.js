@@ -472,5 +472,5 @@ if (me) {
 document.body.appendChild(dlg);
 
 // the game's version, for "About"
-window.LabMenu = { ITEMS: { LABS, TOOLS }, CATALOG: CAT, ROOT, MENU_H, APP_VERSION, VERSIONS: V, version: null, LANG, t, theme: themeNow, setTheme };
+window.LabMenu = { ITEMS: { LABS, TOOLS }, CATALOG: CAT, ROOT, REPO, MENU_H, APP_VERSION, VERSIONS: V, version: null, LANG, t, theme: themeNow, setTheme };
 })();
