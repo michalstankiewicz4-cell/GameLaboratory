@@ -529,8 +529,8 @@ function start() {
   let saving = false; const chosen = () => grid.list.filter((q) => q.box.checked);
   function picked() { const m = chosen().length; $('sk').disabled = !m || saving; $('sk').textContent = m ? `Zapisz zaznaczone (${m})` : 'Zapisz zaznaczone'; $('sz').textContent = m === grid.list.length ? 'Odznacz wszystkie' : 'Zaznacz wszystkie'; }
   $('gr').onchange = picked; $('sz').onclick = () => { const on = chosen().length < grid.list.length; grid.list.forEach((q) => { q.box.checked = on; }); picked(); };
-  try { const v = JSON.parse(localStorage.getItem('tornado.pokazy.pikselowy-spacer.podpisy')); if (v) { $('na').value = v[0]; $('sy').value = v[1]; } } catch { }
-  $('na').oninput = $('sy').onchange = () => { caption(); try { localStorage.setItem('tornado.pokazy.pikselowy-spacer.podpisy', JSON.stringify([$('na').value, $('sy').value])); } catch { } };
+  try { const v = JSON.parse(localStorage.getItem('gameLab.pokazy.pikselowy-spacer.podpisy')); if (v) { $('na').value = v[0]; $('sy').value = v[1]; } } catch { }
+  $('na').oninput = $('sy').onchange = () => { caption(); try { localStorage.setItem('gameLab.pokazy.pikselowy-spacer.podpisy', JSON.stringify([$('na').value, $('sy').value])); } catch { } };
   let sheetUrl = '', sheetName = '', sheetBlob = null;
   async function sheet() {
     const an = [...$('an').querySelectorAll('input:checked')].map((x) => x.value), ki = DIR.filter((d, i) => $('ki').querySelector(`input[value="${i}"]`).checked), n = +$('o6').value, b = $('ge');

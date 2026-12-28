@@ -14,11 +14,11 @@ export function createSide(places, { visit, enter, orbit, changed, categoryName 
 
   function filter() {
     const words = fold(search.value.trim()).split(/\s+/).filter(Boolean);
-    list = places.filter((p) => (!cat || p.cat === cat) && words.every((w) => p.text.includes(w)));
+    list = places.filter((p) => (!cat || p.cats.includes(cat)) && words.every((w) => p.text.includes(w)));
     draw(); changed();
   }
   function categories() {
-    return [...Object.keys(CATALOG.cats), 'scenes'].map((id) => [id, places.filter((p) => p.cat === id).length]).filter(([, n]) => n).map(([id, n]) => {
+    return [...Object.keys(CATALOG.cats), 'scenes'].map((id) => [id, places.filter((p) => p.cats.includes(id)).length]).filter(([, n]) => n).map(([id, n]) => {
       const b = el('button', cat === id ? 'on' : ''); b.type = 'button'; b.dataset.cat = id; b.title = `${categoryName(id)}: ${n}`;
       b.append(el('span', 'dot'), categoryName(id));
       b.addEventListener('click', () => { cat = cat === id ? null : id; filter(); });
@@ -51,8 +51,9 @@ export function createSide(places, { visit, enter, orbit, changed, categoryName 
       art.style.background = `linear-gradient(135deg, ${p.art.bg[0]}, ${p.art.bg[1]})`;
       art.innerHTML = `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fb4ff"/></linearGradient></defs>${p.art.svg.replace(/url\(#g\)/g, 'url(#gg)')}</svg>`;
     }
-    const go = el('a', 'primary', p.scene ? t('Open the scene →', 'Otwórz scenę →') : t('Enter the lab →', 'Wejdź do laboratorium →')), back = el('a', '', t('To orbit', 'Na orbitę'));
-    go.href = p.file; go.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); enter(p.i); });
+    const go = el('a', 'primary', p.scene ? t('Open the scene →', 'Otwórz scenę →') : p.blank ? t('Open the showcase ↗', 'Otwórz pokaz ↗') : t('Enter the lab →', 'Wejdź do laboratorium →')), back = el('a', '', t('To orbit', 'Na orbitę'));
+    go.href = p.file; if (p.blank) { go.target = '_blank'; go.rel = 'noopener'; }
+    go.addEventListener('click', (e) => { if (p.blank || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); enter(p.i); });
     back.href = '#'; back.addEventListener('click', (e) => { e.preventDefault(); orbit(); });
     cta.append(go, back);
     txt.append(el('h1', '', p.name), el('p', 'where', `${p.place} · ${p.why}`), el('p', 'lead', p.desc), cta);
@@ -62,7 +63,7 @@ export function createSide(places, { visit, enter, orbit, changed, categoryName 
   function hint() {
     $('hint').textContent = at < 0
       ? t(`Drag to turn the globe. ${touch ? 'Pinching' : 'The wheel'} zooms, a marker takes you there.`, `Przeciągnij, żeby obrócić glob. ${touch ? 'Rozsunięcie palców' : 'Kółko'} przybliża, kliknięcie znacznika prowadzi na miejsce.`)
-      : t('Drag to look around. Zoom in once more to go in.', 'Przeciągnij, żeby się rozejrzeć. Przybliż jeszcze raz, żeby wejść.');
+      : places[at].blank ? t('Drag to look around.', 'Przeciągnij, żeby się rozejrzeć.') : t('Drag to look around. Zoom in once more to go in.', 'Przeciągnij, żeby się rozejrzeć. Przybliż jeszcze raz, żeby wejść.');
   }
 
   search.addEventListener('input', () => { if (active()) filter(); });

@@ -23,7 +23,7 @@ const Q = {
   high: { name: 'Wysoka', scale: 1, max: 1, grass: 1, litter: 1, trees: 1, lod: [32, 84], sh: [2048, 2048, 2048], ao: true, rays: 9, blur: 7 },
   ultra: { name: 'Ultra', scale: 1, max: 1.5, grass: 1.5, litter: 1.5, trees: 1.15, lod: [46, 120], sh: [4096, 4096, 2048], ao: true, rays: 14, blur: 10 },
 };
-let saved; try { saved = localStorage.getItem('tornado.pokazy.skraj-lasu.jakosc'); } catch { }
+let saved; try { saved = localStorage.getItem('gameLab.pokazy.skraj-lasu.jakosc'); } catch { }
 const phone = matchMedia('(pointer:coarse)').matches, qName = Q[saved] ? saved : phone ? 'low' : 'mid', opt = Q[qName];
 const say = (t, f) => { $('msg').textContent = t; if (f != null) $('bar').style.width = `${f * 100}%`; };
 
@@ -79,7 +79,7 @@ async function boot() {
   const play = () => { player.active = true; document.body.classList.add('on'); audio.start(); if (!phone) { try { renderer.domElement.requestPointerLock()?.catch?.(() => { }); } catch { } } };
   $('go').onclick = play; renderer.domElement.addEventListener('click', () => { if (player.active && !phone && !locked()) play(); });
   document.addEventListener('pointerlockchange', () => { if (!locked() && player.active && !phone) { player.active = false; document.body.classList.remove('on'); $('go').textContent = 'Wróć na ścieżkę'; } });
-  document.querySelectorAll('[data-q]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.q === qName); b.onclick = () => { try { localStorage.setItem('tornado.pokazy.skraj-lasu.jakosc', b.dataset.q); } catch { } location.reload(); }; });
+  document.querySelectorAll('[data-q]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.q === qName); b.onclick = () => { try { localStorage.setItem('gameLab.pokazy.skraj-lasu.jakosc', b.dataset.q); } catch { } location.reload(); }; });
   addEventListener('keydown', e => { if (e.code === 'KeyM') audio.toggle(); if (e.code === 'KeyH') $('hud').hidden = !$('hud').hidden; if (e.code === 'KeyF') { const f = post.lens.fx; f.value = f.value ? 0 : 1; post.lens.k.value = f.value ? 0.42 : 0.05; } });
 
   // zegar kamery i pilnowanie płynności: obraz schodzi z rozdzielczości, zanim zacznie rwać

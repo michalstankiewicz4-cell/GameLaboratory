@@ -1,1 +1,4 @@
-[]
+[
+  { "rule": "browser/console-error", "where": "kraina-wulkanu/", "match": "WebGPU", "why": "pokaz działa tylko z WebGPU, którego przeglądarka kontroli nie ma: strona mówi o tym sama" },
+  { "rule": "browser/console-error", "where": "pokazy/skraj-lasu/", "match": "WebGPU", "why": "pokaz działa tylko z WebGPU, którego przeglądarka kontroli nie ma: strona mówi o tym sama" }
+]

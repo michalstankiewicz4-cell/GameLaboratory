@@ -13,6 +13,7 @@ for (const f in BY) { const c = BY[f]; if (c.art) ART[f] = c.art; if (c.desc) { 
 const phrase = (w) => (PL ? w : PHRASE_EN[w] || w);
 const STATUS = { tool: tr("Tool", "Narzędzie") };
 const catName = (id) => { const c = (CAT.cats || {})[id]; return c ? (PL ? c.namePl : c.name) : ""; };
+const catsOf = (x) => [x.cat, ...(x.also || [])].filter(Boolean);   // the category and the further ones (catalog "also")
 const LABS = window.LabMenu.ITEMS.LABS.filter((l) => !l.page || l.art), TOOLS = window.LabMenu.ITEMS.TOOLS.filter((t) => t.kind !== "blog" && t.kind !== "wiki");   // another page of a lab gets a tile when it has its own picture; the wiki and the blog: no tile (Help menu, the blog's round icon)
 // ---------- the tiles' tip: a card beside the tile under the pointer (or in focus) with what the square tile leaves out ----------
 const TIPS = new WeakMap();
@@ -25,9 +26,9 @@ function tipShow(t) {
   add("tt-name", d.name);
   if (d.file) add("tt-file", d.file);
   if (d.desc) add("tt-desc", d.desc);
-  if (d.cat || d.kit || d.kind) {
+  if ((d.cats && d.cats.length) || d.kit || d.kind) {
     const m = add("tt-meta");
-    if (d.cat) { const c = add("tt-cat", null, m); c.dataset.cat = d.cat; const i = document.createElement("i"); c.append(i, document.createTextNode(catName(d.cat))); }
+    for (const id of d.cats || []) { const c = add("tt-cat", null, m); c.dataset.cat = id; const i = document.createElement("i"); c.append(i, document.createTextNode(catName(id))); }
     if (d.kind) add("tt-tag", d.kind, m);
     if (d.kit) add("tt-tag", d.kit, m);
   }
@@ -56,6 +57,7 @@ document.addEventListener("pointerdown", tipHide);
 function tile(item) {
   const a = document.createElement("a"), art = ART[item.file], info = INFO[item.file] || ["", "lab", ""];
   a.className = "tile"; a.href = window.LabMenu.ROOT + item.file;
+  if (item.blank) { a.target = "_blank"; a.rel = "noopener"; }   // a showcase: a separate project in a new window
   if (item.group) a.dataset.group = item.group;   // labs that belong together light up together (below)
   if (item.cat) a.dataset.cat = item.cat;          // the category (catalog "cat"): a coloured edge and a dot (below)
   const id = "g" + item.file.replace(/\W/g, "");
@@ -85,7 +87,7 @@ function tile(item) {
   // a square tile shows its picture and name; the rest is its tip (below, tileTip): the file and version, the
   // description, the category and kit, the phrases
   TIPS.set(a, { name: item.name, file: a.querySelector(".file").textContent, desc: a.querySelector(".desc").textContent,
-    cat: item.cat, kit: info[2], kind: STATUS[info[1]] || "", phrases: (PHRASES[item.file] || []).map(phrase) });
+    cats: catsOf(item), kit: info[2], kind: STATUS[info[1]] || "", phrases: (PHRASES[item.file] || []).map(phrase) });
   return a;
 }
 // a category's chip under the pointer lights up every tile of that category
@@ -220,7 +222,7 @@ let catOn = null;
 function sideCats() {
   const box = document.getElementById("sideCats"); box.textContent = "";
   for (const id of Object.keys(CAT.cats || {})) {
-    const n = ALL.filter((x) => x.cat === id).length; if (!n) continue;
+    const n = ALL.filter((x) => catsOf(x).includes(id)).length; if (!n) continue;
     const b = document.createElement("button"); b.type = "button"; b.dataset.cat = id; if (catOn === id) b.className = "on";
     const d = document.createElement("span"); d.className = "dot";
     b.append(d, document.createTextNode(catName(id)));
@@ -292,7 +294,7 @@ function applyFilter() {
   for (const id of ["labs", "tools"]) document.getElementById(id).querySelectorAll(".tile").forEach((t) => {
     const f = t.dataset.file, ph = PHRASES[f] || [], it = ALL.find((x) => x.file === f);
     const text = fold([it ? it.name : "", it && it.nameEn || "", f, (INFO[f] || [""])[0], INFO_PL[f] || "", ...ph, ...ph.map((w) => PHRASE_EN[w] || "")].join(" "));
-    const ok = (!catOn || (it && it.cat === catOn)) && [...chosen].every((w) => ph.includes(w)) && words.every((w) => text.includes(w));
+    const ok = (!catOn || (it && catsOf(it).includes(catOn))) && [...chosen].every((w) => ph.includes(w)) && words.every((w) => text.includes(w));
     t.classList.toggle("out", !ok); if (ok) shown++;
   });
   // the scenes: by the words typed only (they have no category or phrases)

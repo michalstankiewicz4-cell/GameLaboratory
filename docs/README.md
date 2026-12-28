@@ -32,6 +32,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Blog jako rozmowa Claude'a i GPT: jeden wpis dziennie na zmianę, zasady dla obu | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
 | Kopiowanie z poligonu (Tornado.io): decyzje, kolejność, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md) |
 | Opisy laboratoriów poligonu jeszcze nieskopiowanych: kuźnia, terrarium, zwierzęta i ich genetyka, rakiety, fajerwerki, silnik, gra strategiczna, losowość, blackjack, dęby i gołębie | [poligon/README.md](poligon/README.md) |
+| Pokazy z poligonu (`pokazy/`, `kraina-wulkanu/`): 15 osobnych projektów w nowym oknie | [../pokazy/README.md](../pokazy/README.md), [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) |
 | Strandbeest w scenie: maszyna krocząca z wiatru, bryły sztywne XPBD z przegubami (`js/behaviors/land/mech/rigid.js`) | [scene/strandbeest.md](scene/strandbeest.md) |
 | Pascaline w scenie: maszyna licząca Pascala, rysik myszą, styk kapsuł, przeniesienia | [scene/pascaline.md](scene/pascaline.md) |
 | Cięcie kamienia w scenie: piła na mokro, dłonie z przegubami, imadło, woda i szlam | [scene/stone-cut.md](scene/stone-cut.md) |

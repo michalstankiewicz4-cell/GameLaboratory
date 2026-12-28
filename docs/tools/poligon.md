@@ -51,7 +51,8 @@ Kolejność szukania:
 ## `tools/poligon/copies.json`
 
 - `defaultBase` — commit poligonu, od którego liczy się „domyślna” baza;
-- `skip` — pliki i foldery poligonu pomijane (kod gry, pliki współpracy, własne rejestry poligonu: wersje, katalog);
+- `skip` — pliki i foldery poligonu pomijane (kod gry, pliki współpracy, własne rejestry poligonu: wersje, katalog); `folder/*.py` — pliki z tym
+  rozszerzeniem w folderze i niżej (skrypty pokazów w Pythonie: nasze repozytorium jest tylko w JavaScripcie);
   wpis z `/` na końcu — cały folder;
 - `prefixes` — przedrostki ścieżek poligon → u nas (pierwszy, pod którym plik u nas jest; nowy plik — pierwszy pasujący);
 - `files` — pojedyncze pliki o innej ścieżce u nas;

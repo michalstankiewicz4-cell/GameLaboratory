@@ -88,7 +88,7 @@ h2::after{ content:""; flex:1; height:1px; background:var(--line); order:1; }
 [data-cat]{ --cat:var(--dim); }
 [data-cat="vehicles"]{ --cat:var(--cat-vehicles); } [data-cat="space"]{ --cat:var(--cat-space); }
 [data-cat="world"]{ --cat:var(--cat-world); } [data-cat="geology"]{ --cat:var(--cat-geology); } [data-cat="machines"]{ --cat:var(--cat-machines); } [data-cat="life"]{ --cat:var(--cat-life); }
-[data-cat="matter"]{ --cat:var(--cat-matter); } [data-cat="ui"]{ --cat:var(--cat-ui); } [data-cat="film"]{ --cat:var(--cat-film); }
+[data-cat="matter"]{ --cat:var(--cat-matter); } [data-cat="ui"]{ --cat:var(--cat-ui); } [data-cat="film"]{ --cat:var(--cat-film); } [data-cat="poligon"]{ --cat:var(--cat-poligon); } [data-cat="shows"]{ --cat:var(--cat-shows); }
 [data-cat="voxels"]{ --cat:var(--cat-voxels); } [data-cat="effects"]{ --cat:var(--cat-effects); } [data-cat="ai"]{ --cat:var(--cat-ai); } [data-cat="tools"]{ --cat:var(--cat-tools); }
 .tile[data-cat]{ border-top:3px solid color-mix(in srgb, var(--cat) 75%, transparent); }
 .tag.cat{ display:inline-flex; align-items:center; gap:6px; cursor:help; color:var(--cat); border-color:color-mix(in srgb, var(--cat) 45%, transparent);

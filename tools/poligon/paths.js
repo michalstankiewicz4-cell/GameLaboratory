@@ -19,7 +19,7 @@ export function saveManifest(m) {
 }
 
 /** Czy plik poligonu pominąć (kod gry, pliki współpracy, własne rejestry poligonu). Wpis z „/” na końcu — cały folder. */
-export const skipped = (m, p) => m.skip.some((s) => (s.endsWith('/') ? p.startsWith(s) : p === s));
+export const skipped = (m, p) => m.skip.some((s) => { const [a, b] = s.split('*'); return b !== undefined ? p.startsWith(a) && p.endsWith(b) : s.endsWith('/') ? p.startsWith(s) : p === s; });   // folder/, plik albo folder/*.py (rozszerzenie w folderze i niżej)
 
 /** Ścieżka w GameLaboratory dla pliku poligonu: { gl, kind } — kind 'file' (kopia) albo 'adapted' (przerobiony,
  *  tylko do porównania). Kolejność: pojedyncze pliki, przerobione, przedrostki (pierwszy, który ma plik w GL),

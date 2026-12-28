@@ -69,8 +69,8 @@ export function createMarks(host, { pick, categoryName }) {
   function showTip(b, p) {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const meta = el('div', 'tt-meta'), cat = el('div', 'tt-cat'), words = el('div', 'tt-phrases'), ver = VERSIONS.labs[p.file];
-      cat.dataset.cat = p.cat; cat.append(el('i'), categoryName(p.cat)); meta.append(cat); if (p.kit) meta.append(el('div', 'tt-tag', p.kit));
+      const meta = el('div', 'tt-meta'), words = el('div', 'tt-phrases'), ver = VERSIONS.labs[p.file];
+      for (const id of p.cats) { const cat = el('div', 'tt-cat'); cat.dataset.cat = id; cat.append(el('i'), categoryName(id)); meta.append(cat); } if (p.kit) meta.append(el('div', 'tt-tag', p.kit));
       for (const w of p.phrases.slice(0, 8)) words.append(el('div', 'tt-phrase', PL ? w : (CATALOG.phraseEn || {})[w] || w));
       tip.replaceChildren(el('div', 'tt-name', p.name), el('div', 'tt-file', p.file + (ver ? ` · v${ver}` : '')), el('div', 'tt-desc', `${p.place} — ${p.why}.`), el('div', 'tt-desc', p.desc), meta, words, el('div', 'tt-go', t('Fly there →', 'Leć do tego miejsca →')));
       tip.classList.add('on');

@@ -13,6 +13,7 @@ export function createFrame(places, { opened, closed }) {
 
   function enter(i, push = true) {
     if (open >= 0) return;
+    if (places[i].blank) { if (push) window.open(url(places[i].file), '_blank', 'noopener'); return; }   // pokaz: osobny projekt bez domku, w nowym oknie
     const p = places[i], f = el('iframe'); open = i; clearTimeout(timer);
     f.title = p.name; f.allow = 'fullscreen; autoplay'; f.src = url(p.file);
     f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch { /* inna strona w ramce */ } });

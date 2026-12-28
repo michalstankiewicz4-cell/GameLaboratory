@@ -1,6 +1,6 @@
 /* ===== język: polski i angielski =====
    W kodzie są teksty polskie, a tutaj ich tłumaczenia. Następny język to kolejny słownik. */
-const KLUCZ='tornado.pokazy.siedem-sposobow.jezyk',EN={
+const KLUCZ='gameLab.pokazy.siedem-sposobow.jezyk',EN={
   'Siedem sposobów na kształt':'Seven Ways to a Shape','Nikt tu nie modeluje ręcznie. Podajesz warunki, a kształt wychodzi z nich sam.':'Nothing here is modelled by hand. You set the conditions, and the shape follows from them.',
   'Widok 3D':'3D view','Język':'Language','Ta przeglądarka nie obsługuje WebGL 2.':'This browser does not support WebGL 2.','Karta graficzna przerwała pracę. Odśwież stronę.':'The graphics card stopped working. Reload the page.',
   '1. Kształt z sił':'1. Shape from forces','Podajesz, na czym coś stoi i co dźwiga. Program liczy naprężenia i zabiera materiał stamtąd, gdzie nic nie robi. Tak samo oszczędza kość.':'You say what something stands on and what it carries. The program works out the stresses and removes material where it does nothing. Bone saves material the same way.',

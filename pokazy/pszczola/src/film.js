@@ -146,7 +146,7 @@ function setMode(m) { if (m === 'fly') { startFly(); setPlay(true); } else { st.
 function wire() {
   const wake = () => { idleT = performance.now(); document.body.classList.remove('idle'); }; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake); wake();
   $('play').onclick = () => setPlay(!st.playing); $('seek').oninput = (e) => { if (st.mode === 'fly') setMode('film'); seek(e.target.value / 1000 * DUR); st.dirty = true; }; $('fly').onclick = () => { setMode(st.mode === 'fly' ? 'film' : 'fly'); $('fly').blur(); };
-  $('q').onchange = (e) => { setQuality(e.target.value); try { localStorage.setItem('tornado.pokazy.pszczola.jakosc', Q.mode); } catch (_) {} e.target.blur(); };
+  $('q').onchange = (e) => { setQuality(e.target.value); try { localStorage.setItem('gameLab.pokazy.pszczola.jakosc', Q.mode); } catch (_) {} e.target.blur(); };
   $('snd').onclick = () => { const on = !(snd && snd.on); try { sound(on); $('snd').textContent = on ? 'Wycisz' : 'Dźwięk'; } catch (e) { $('snd').textContent = 'Brak dźwięku'; } }; $('full').onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); p?.catch?.(() => {}); };
   const G = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']; addEventListener('keydown', (e) => { if (st.mode === 'fly' && G.includes(e.code)) { keys.add(e.code); e.preventDefault(); } else if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && st.mode === 'film') { setPlay(!st.playing); e.preventDefault(); } else if (e.code === 'Escape' && st.mode === 'fly') setMode('film'); }); addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   addEventListener('pointermove', (e) => { if (st.mode !== 'fly') return; if (e.pointerType === 'mouse') { const f = (x) => Math.sign(x) * Math.max(0, Math.abs(x) - .06) * 1.15; fly.mx = f(e.clientX / innerWidth * 2 - 1); fly.my = -f(e.clientY / innerHeight * 2 - 1); } else if (fly.touch) { fly.mx = clamp((e.clientX - fly.touch[0]) / 90, -1, 1); fly.my = clamp((fly.touch[1] - e.clientY) / 90, -1, 1); } });
@@ -155,12 +155,12 @@ function wire() {
 }
 async function boot() {
   try {
-    await prog(.12, 'Wypalam chmury'); bakeClouds(); bakeEnv(); await prog(.3, 'Stawiam kamienice'); cityMeshes(); await prog(.5, 'Sieję łąkę'); let q = 'auto'; try { q = localStorage.getItem('tornado.pokazy.pszczola.jakosc') || q; } catch (e) {} if (!['auto', 'high', 'ultra'].includes(q)) q = 'auto'; $('q').value = q; setQuality(q);
+    await prog(.12, 'Wypalam chmury'); bakeClouds(); bakeEnv(); await prog(.3, 'Stawiam kamienice'); cityMeshes(); await prog(.5, 'Sieję łąkę'); let q = 'auto'; try { q = localStorage.getItem('gameLab.pokazy.pszczola.jakosc') || q; } catch (e) {} if (!['auto', 'high', 'ultra'].includes(q)) q = 'auto'; $('q').value = q; setQuality(q);
     await prog(.62, 'Kompiluję światło i cienie'); setFilm(0, 1 / 60); camera.updateMatrixWorld(); if (!window.__fixed) await renderer.compileAsync(scene, camera); await prog(.9, 'Budzę pszczołę');
     if (!window.__fixed) for (const t of [30, 50, 61, 0]) { seek(t); draw(true); } else { seek(0); } wire(); ready = true; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(3); setPlay(false); st.dirty = true; } document.body.classList.add('on');
     if (!window.__fixed) requestAnimationFrame((n) => { lastT = n; requestAnimationFrame(loop); });
   } catch (e) { console.error(e); $('lt').textContent = 'Nie udało się uruchomić WebGL 2 w tej przeglądarce: ' + e.message; }
 }
 window.__bee = { seek, draw, st, renderer, setFilm, camera, bee, B, scene, setFly, startFly, reflOn, Q, resize, U, PU, SHOTS, setQuality, adapt, AD, RT, sun, sunNear };
-renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ready = false; try { localStorage.setItem('tornado.pokazy.pszczola.jakosc', 'auto'); } catch (_) {} document.body.classList.remove('on'); $('lt').textContent = 'Karta graficzna przerwała rysowanie. Odśwież stronę: wrócę do jakości Auto.'; });
+renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ready = false; try { localStorage.setItem('gameLab.pokazy.pszczola.jakosc', 'auto'); } catch (_) {} document.body.classList.remove('on'); $('lt').textContent = 'Karta graficzna przerwała rysowanie. Odśwież stronę: wrócę do jakości Auto.'; });
 boot();

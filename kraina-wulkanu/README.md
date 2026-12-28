@@ -3,10 +3,13 @@
 Realistyczny krajobraz 1:1 w przeglądarce: 49 × 98 km gór, jeziora, rzeki, pustyni, lodowca, kanionu i wybuchającego wulkanu, z cyklem doby,
 czterema porami roku i pogodą. Bez życia: rośliny i zwierzęta dojdą osobno.
 
-Strona: https://michalstankiewicz4-cell.github.io/Tornado.io/kraina-wulkanu/
+Strona: https://michalstankiewicz4-cell.github.io/GameLaboratory/kraina-wulkanu/
 
-**Osobny projekt w osobnym folderze** (właściciel, 2026-12-24): nic tu nie korzysta z plików poligonu i poligon nie korzysta z niczego stąd.
-Ma własne three.js (r188, poligon ma r186), własny wygląd, wersję, [`CHANGELOG.md`](CHANGELOG.md) i listę zadań [`TODO.md`](TODO.md).
+**Osobny projekt w osobnym folderze** (właściciel, 2026-12-24): nic tu nie korzysta z plików GameLaboratory i GameLaboratory nie korzysta z niczego stąd.
+Ma własne three.js (r188, GameLaboratory ma r186), własny wygląd, wersję, [`CHANGELOG.md`](CHANGELOG.md) i listę zadań [`TODO.md`](TODO.md).
+
+Skopiowana z poligonu (Tornado.io `9857342`) 2026-12-28. Repozytorium GameLaboratory jest tylko w JavaScripcie, więc skryptów `*.py`, które wymienia
+ten opis (wypiekanie terenu, doktor, zrzuty, odgłosy), tu nie ma: są w historii git, commit `75565ae`. Gotowe dane, które policzyły, są w `dane/` i `src/`.
 
 ## Uruchomienie
 
@@ -134,7 +137,7 @@ Stan 2026-12-26: 70 miejsc, 1467 kafli terenu, 4157 głazów, rzeki i jeziorka p
 
 ## Zapisy przeglądarki
 
-Tylko `tornado.kraina.info` (czy okienko informacji jest otwarte).
+Tylko `gameLab.kraina.info` (czy okienko informacji jest otwarte).
 
 ## Niebo
 

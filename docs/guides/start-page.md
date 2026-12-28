@@ -45,6 +45,9 @@ Miejsce ma mieć powód. Widok to dane: `d` — odległość kamery, `up` — wy
 obrotem i skalą, `scatter` — rośliny i skały wokół (drzewa nie stają między kamerą a środkiem), `fire` — ogień. Nie powstają tu osobne modele:
 czego nie ma w `js/scene/prefabs.js`, tego nie ma na globie.
 
+Pokaz (`blank` w katalogu: `pokazy/`, `kraina-wulkanu/`) otwiera się w nowym oknie, tylko przyciskiem albo Enterem: samo przybliżanie go nie otwiera,
+bo przeglądarka zablokowałaby okno. Kategorie dodatkowe (`also` w katalogu) działają w filtrach obu widoków.
+
 **Rzeczy do decyzji** (właściciel): laboratorium albo scena bez wpisu trafia na kosmodrom Wostocznyj w Rosji, do pierścienia wokół niego
 (`PARKING`). Stoi tam teraz kosmos: pojazdy kosmiczne, ciała niebieskie, układy, skala, moduły bazy i efekty. Nowe laboratorium z katalogu
 pojawia się tam samo, więc nigdy nie znika z globu.

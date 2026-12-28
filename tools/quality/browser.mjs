@@ -32,11 +32,12 @@ const JUNK = { w: 1e9, h: 'x', mode: 'zzz', kind: 'zzz', scale: -1e9, size: 'x',
   objects: [null], camera: { pos: 'x' }, env: 7, rules: 'x', settings: [], audio: { music: 'x' }, keys: null, saved: 'x', cycle: 3, power: 'x' };
 
 // które tryby ma strona: zapisy gry — gotowe sceny; wyciek — laboratoria; szybkie zmiany — laboratoria i strony, które wczytują
-// pliki (edytor, strona gry); próby naprawionych błędów — strony, które je mają
-export const fits = (p, mode) => (mode === 'saves' ? p.url.startsWith('editor/index.html?scene=') : mode === 'leak' ? !!p.lab : mode === 'race' ? raceFits(p) : mode === 'tests' ? PAGE_TESTS.some((t) => t.page === p.url) : true);
+// pliki (edytor, strona gry); próby naprawionych błędów — strony, które je mają; pokazy (`blank` w katalogu: osobne projekty,
+// bez naszych okien i zapisów) — tylko czyste otwarcie
+export const fits = (p, mode) => (mode === 'saves' ? p.url.startsWith('editor/index.html?scene=') : mode === 'leak' ? !!p.lab : mode === 'race' ? raceFits(p) : p.show ? mode === 'clean' : mode === 'tests' ? PAGE_TESTS.some((t) => t.page === p.url) : true);
 export function pagesFromCatalog(catalog) {
   const out = [{ url: 'index.html', lab: null }];
-  for (const l of catalog.labs) out.push({ url: l.file, lab: (/^labs\/([^/?]+)\.html/.exec(l.file) || [])[1] || null });
+  for (const l of catalog.labs) out.push({ url: l.file, lab: (/^labs\/([^/?]+)\.html/.exec(l.file) || [])[1] || null, ...(l.blank ? { show: true } : {}) });
   for (const t of catalog.tools) out.push({ url: t.file, lab: null });
   for (const s of catalog.scenes || []) out.push({ url: `editor/index.html?scene=${s.id}`, lab: null });
   const seen = new Set();

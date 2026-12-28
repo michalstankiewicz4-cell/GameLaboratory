@@ -107,6 +107,7 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   `tools/shared/headless.mjs`.
 - Trzy przebiegi na stronę, każdy w czystym kontekście przeglądarki:
   - `clean` — pusta pamięć; zapamiętuje klucze `gameLab.…`, które strona sama zapisała;
+    Pokazy (`blank` w katalogu) mają tylko ten tryb: to osobne projekty bez naszych okien i zapisów;
   - `values` — pod kluczami strony (literały `gameLab.…` w `js/labs/<lab>/`, klucze z przebiegu `clean` i wspólny
     magazyn zasobów `gameLab.assets.v1`) obiekt złych typów i zakresów;
   - `json` — pod tymi kluczami uszkodzony JSON.

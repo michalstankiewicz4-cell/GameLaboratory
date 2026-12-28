@@ -49,5 +49,5 @@ for (const b of seg.children) b.addEventListener('click', () => { scrollTo(0, 0)
 for (const a of document.querySelectorAll('[data-view-to]')) a.addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, 0); setView(a.dataset.viewTo); });
 
 // adres miejsca (#labs/water.html, #editor/index.html?scene=harbour) otwiera glob niezależnie od zapamiętanego widoku
-const place = /^#(labs|editor)\//.test(location.hash), last = saved();
+const place = /^#(labs|editor|pokazy|kraina-wulkanu)\//.test(location.hash), last = saved();
 setView(!place && Object.hasOwn(VIEWS, last || '') ? last : 'globe', false);

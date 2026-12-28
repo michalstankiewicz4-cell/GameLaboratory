@@ -34,6 +34,8 @@
   --bio:#a6d65a;       /* grupa biologii (biologia · genetyka): poświata w menu, podświetlenie kafelków — zieleń młodego liścia */
   --film:#f0be4e;      /* grupa filmu (kamera · studio): poświata w menu, podświetlenie kafelków — bursztyn taśmy filmowej */
   --cat-film:#f0be4e;  /* film (kamera filmowa, studio filmowe) */
+  --cat-poligon:#b9c24a; /* z poligonu (Tornado.io) */
+  --cat-shows:#e07ad6; /* pokazy (pokazy/, kraina-wulkanu/): osobne projekty w nowym oknie */
   --cat-effects:#ff7a5c;
   /* odznaki efektów (laboratorium efektów): lot, w miejscu, punktowy, obszarowy */
   --badge-flight:#ffb35a;
@@ -100,6 +102,8 @@
   --bio:#5e8f1c;
   --film:#b5841a;
   --cat-film:#b5841a;
+  --cat-poligon:#7f8a1e;
+  --cat-shows:#b0459f;
   --cat-voxels:#2f93d6;
   --cat-tools:#7d8896;
   --cat-wiki:#b98d12;

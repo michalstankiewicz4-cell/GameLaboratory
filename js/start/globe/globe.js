@@ -31,7 +31,7 @@ const items = [...labs, ...scenes], where = placesFor(items.map((q) => q.file));
 const places = items.map((c, i) => {
   const p = where[i];
   return {
-    ...p, i, cat: c.cat, scene: c.scene, art: c.art, img: c.img || (c.art && c.art.img), kit: c.kit, phrases: c.phrases || [],
+    ...p, i, cat: c.cat, cats: [c.cat, ...(c.also || [])], scene: c.scene, blank: !!c.blank, art: c.art, img: c.img || (c.art && c.art.img), kit: c.kit, phrases: c.phrases || [],
     name: PL ? c.namePl : c.name, desc: PL ? c.descPl : c.desc, place: t(p.en, p.pl), why: t(p.whyEn, p.whyPl), v: vec(p.lat, p.lon),
     text: fold([c.name, c.namePl, p.en, p.pl, c.desc, c.descPl, c.file, ...(c.phrases || [])].join(' ')),
   };
@@ -131,7 +131,7 @@ function zoom(f) {
   cam.touch();
   if (at >= 0 && goal.d < NEAR) {   // przy miejscu: dalej w przód — wejście, w tył — orbita
     const d = places[at].sight.d;
-    if (f < 1 && goal.d <= d * 0.62) { if (++push > PUSHES) { push = 0; enter(at); } return; }
+    if (f < 1 && goal.d <= d * 0.62) { if (places[at].blank) return; if (++push > PUSHES) { push = 0; enter(at); } return; }   // pokaz otwiera nowe okno, więc tylko przyciskiem
     push = 0; goal.d *= f; if (goal.d > d * 14) orbit({ d: 2.2e6 });
     return;
   }

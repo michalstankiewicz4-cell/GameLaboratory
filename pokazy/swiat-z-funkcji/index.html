@@ -455,7 +455,7 @@ function start(){
   const SL=['k','a','f','N','tf','tt','tn','tb','ts'],nf=(v,d)=>lang==='pl'?v.toFixed(d).replace('.',','):v.toFixed(d),vals=()=>{const w={k:nf(P.k,1),a:nf(P.a,2),f:Math.round(P.f*100)+'%',N:P.N,tf:nf(P.tf,1)+'°',tt:P.tt+'°',tn:nf(P.tn,2),tb:Math.round(P.tb*100)+'%',ts:P.ts<.17?L10('wiosna','spring'):P.ts<.52?L10('lato','summer'):P.ts<.9?L10('jesień','autumn'):L10('zima','winter')};for(const k of SL)$('o'+k).textContent=w[k]};
   function info(){$('n').textContent=L10('kroków: ','steps: ')+steps;$('tl').textContent=lN?L10('liści: ','leaves: ')+lN.toLocaleString(lang==='pl'?'pl-PL':'en-US'):''}
   function setLang(l){lang=l;root.lang=l;root.dataset.l=l;$('lpl').setAttribute('aria-pressed',l==='pl');$('len').setAttribute('aria-pressed',l==='en');cv.setAttribute('aria-label',L10('Model 3D, który można obracać i przybliżać','3D model you can rotate and zoom'));$('msg').textContent=err?L10(...err):L10('Przeciągnij, żeby obrócić. Kółko albo dwa palce przybliżają wskazane miejsce.','Drag to rotate. Use the wheel or two fingers to zoom in on a spot.');label();vals();info()}
-  for(const l of['pl','en'])$('l'+l).onclick=()=>{setLang(l);try{localStorage.setItem('tornado.pokazy.swiat-z-funkcji.jezyk',l)}catch{}keep()};
+  for(const l of['pl','en'])$('l'+l).onclick=()=>{setLang(l);try{localStorage.setItem('gameLab.pokazy.swiat-z-funkcji.jezyk',l)}catch{}keep()};
   function show_(o){obj=o;root.dataset.o=o;cam=cams[o];stage=stages[o];$('oj').setAttribute('aria-pressed',o==='j');$('ot').setAttribute('aria-pressed',o==='t');Object.assign(mode,want());mode.grow=1;pick(stage)}
   for(const o of['j','t'])$('o'+o).onclick=()=>{const n=obj!==o;halt();show_(o);if(n&&o==='t')mode.grow=0};
   for(const k of SL)$(k).oninput=(e)=>{P[k]=+e.target.value;vals();if(k==='N'){for(let i=0;i<14;i++)step();info()}keep()};
@@ -475,7 +475,7 @@ function start(){
   cv.addEventListener('webglcontextlost',(e)=>{e.preventDefault();msg('Karta graficzna przerwała pracę. Odśwież stronę.','The graphics card stopped working. Reload the page.')});
   const hot=window.claude&&window.claude.hot,state=()=>({P:{...P},obj,stages:{...stages},cams,lang});function keep(){hot&&hot.snapshot&&hot.snapshot(state)}
   /* język: najpierw wybór na przełączniku, potem język przeglądarki */
-  const auto=()=>{let l=null;try{l=localStorage.getItem('tornado.pokazy.swiat-z-funkcji.jezyk')}catch{}return l==='pl'||l==='en'?l:/^pl/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'pl':'en'};
+  const auto=()=>{let l=null;try{l=localStorage.getItem('gameLab.pokazy.swiat-z-funkcji.jezyk')}catch{}return l==='pl'||l==='en'?l:/^pl/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'pl':'en'};
   const boot=(s)=>{s=s||{};if(s.P)Object.assign(P,s.P);if(s.cam)Object.assign(cams.j,s.cam);if(s.cams)for(const o of['j','t'])Object.assign(cams[o],s.cams[o]);if(s.stages)Object.assign(stages,s.stages);else if(s.stage>=0)stages.j=s.stage;for(const k of SL)$(k).value=P[k];show_('t');show_(s.obj==='t'?'t':'j');setLang(s.lang==='pl'||s.lang==='en'?s.lang:auto())};if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
   const loop=(n)=>{requestAnimationFrame(loop);const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){playing+=dt;const i=AT.filter((a)=>playing>=a).length-1;if(i!==stage)pick(i);if(playing>14)halt()}if(!window.__stop)frame(dt)};
   window.jaszczurka={frame,mode,get cam(){return cam},P,pick,box,tb,mor,show:show_,set time(v){time=v},snap(){const q=want();Object.assign(mode,q);mode.grow=mode.bud=1}};

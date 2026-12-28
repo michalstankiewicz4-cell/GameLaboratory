@@ -222,6 +222,12 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
 - Sprawdzenie: liczby wzrostu jak wyżej, ten sam wygląd w kilku chwilach (`BiologyApi.at`), praca w wątku.
 - Nasze laboratorium roślin (PlantKit) to inne modele (rośliny sceny nie rosną) — nie łączyć bez decyzji właściciela.
 
+### 11. Pokazy w nowym oknie (`pokazy/`, `kraina-wulkanu/`) — ✅ 2026-12-28, GameLaboratory 0.205.0 (początek „wielkiej przeprowadzki”)
+
+- Skopiowane całe foldery z poligonu `9857342` (commit samej kopii: `75565ae`), jako osobne projekty: własny wygląd i three.js zostają.
+- Kategorie (właściciel, 2026-12-28): to, co otwiera się w nowym oknie — Pokazy i Poligon; to, co ma nasze UI — Poligon.
+- Zmienione tylko: nazwy zapisów `tornado.…` → `gameLab.…`, adresy, `buduj.py` → `buduj.mjs`; bez skryptów `*.py` (reguła `repo/js-only`).
+
 ## Czego nie kopiować
 
 Kod gry Tornado.io (`js/game/`, `index.html`), pliki współpracy (`docs/gamelaboratory-fixes.md`,

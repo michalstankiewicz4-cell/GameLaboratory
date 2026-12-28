@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.205.0 — 2026-12-28 (przeprowadzka z poligonu: pokazy)
+
+- **15 pokazów z Tornado.io**: Kraina wulkanu, Ziemia, Skraj lasu, Dąb, Lot pszczoły, Pelikan różowy, Gołąb miejski, Człowiek, Twarz, Pod
+  mikroskopem, Świat z funkcji, Siedem sposobów na kształt, Pikselowy spacer, Kreska, Miód i Śruby. To osobne projekty z własnym wyglądem
+  (`pokazy/`, `kraina-wulkanu/`) i otwierają się w nowym oknie. Kraina wulkanu i Skraj lasu potrzebują WebGPU.
+- **Dwie nowe kategorie**: Pokazy i Poligon. Pokazy należą do obu.
+- **Glob**: każdy pokaz ma swoje miejsce, jak na poligonie; Człowiek stoi w Laetoli, a Pikselowy spacer w Uji, bo dawne miejsca są u nas zajęte.
+
 ## Program 0.204.18 — 2026-12-28 (pierwsza pełna kontrola nowym układem)
 
 Pełna kontrola na GitHubie (33 min zamiast 44) zgłosiła 11 błędów i 8 ostrzeżeń. Sześć błędów było w laboratoriach, pięć w samych próbach.
