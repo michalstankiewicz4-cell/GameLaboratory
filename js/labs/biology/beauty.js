@@ -1,6 +1,6 @@
 // Upiększenia graficzne naszego dębu (labs/oak-beauty.html — laboratorium biologiczne w trybie data-mode="oak"). Drzewo, materiały,
 // liście i tło zostają osobnymi częściami, a upiększenia dokładają się do nich z zewnątrz; każde można wyłączyć:
-//   kora — js/render/nature/bark-relief.js · liście — leaf-light.js · łąka — js/world/meadow.js · smugi — sun-shafts.js ·
+//   kora — js/render/nature/bark-relief.js · liście — leaf-light.js · łąka — js/envs/land/scenery/meadow.js · smugi — sun-shafts.js ·
 //   pył i śnieg — air.js · zakamarki, głębia ostrości, barwy — potok kamery js/render/sea/look.js
 // createBeauty({ stage, ground, mount, sway }) → { viewOpts(), tree(view, tree, wiek, info), frame(dt, { age, dist, wind }), all(bool), set(k, v), state }
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -11,21 +11,23 @@ import { barkRelief, barkDepth } from '../../render/nature/bark-relief.js';
 import { leafLight, leafDepth, LEAF_ALPHA } from '../../render/nature/leaf-light.js';
 import { createSunShafts } from '../../render/nature/sun-shafts.js';
 import { createAir } from '../../render/nature/air.js';
-import { createMeadow } from '../../world/meadow.js';
+import { createMeadow } from '../../envs/land/scenery/meadow.js';
 import { loadState } from '../shared/saved.js';
+import { beautySwitches } from '../shared/beauty-switches.js';
+import { T } from '../building-materials/lang.js';
 
-const KEY = 'tornado.oakbeauty.v1';
-// [klucz, nazwa, opis]
+const KEY = 'gameLab.oak-beauty.v1';
+// [klucz, nazwa, name, opis, description]
 export const PARTS = [
-  ['branches', 'Gładkie gałęzie', 'Oś i kierunek pierścieni wygładzone, więcej boków; gałąź idzie dalej najgrubszym odgałęzieniem'],
-  ['bark', 'Kora z bruzdami', 'Bruzdy, mech i porosty liczone dla każdego piksela, bez powtarzającego się kafla'],
-  ['leaves', 'Liście w świetle', 'Wiatr, jaśniejsza zieleń, ciemniejszy środek korony'],
-  ['meadow', 'Łąka', 'Trawa 3D, kwiaty, pagórki i las w oddali'],
-  ['shafts', 'Smugi słońca', 'Światło w mgiełce między gałęziami'],
-  ['air', 'Pył i śnieg', 'Pył w słońcu, zimą padający śnieg i śnieg na gałęziach'],
-  ['shade', 'Cienie w zakamarkach', 'Mniej światła tam, gdzie powierzchnie się stykają'],
-  ['focus', 'Głębia ostrości', 'Ostre drzewo, miękkie tło i pierwszy plan'],
-  ['grade', 'Ciepłe barwy', 'Kontrast, poświata, winieta i lekkie ziarno'],
+  ['branches', 'Gładkie gałęzie', 'Smooth branches', 'Oś i kierunek pierścieni wygładzone, więcej boków; gałąź idzie dalej najgrubszym odgałęzieniem', 'The axis and the rings are smoothed, with more sides; a branch goes on along its thickest fork'],
+  ['bark', 'Kora z bruzdami', 'Furrowed bark', 'Bruzdy, mech i porosty liczone dla każdego piksela, bez powtarzającego się kafla', 'Furrows, moss and lichen computed for every pixel, with no repeating tile'],
+  ['leaves', 'Liście w świetle', 'Leaves in the light', 'Wiatr, jaśniejsza zieleń, ciemniejszy środek korony', 'Wind, a brighter green, a darker middle of the crown'],
+  ['meadow', 'Łąka', 'Meadow', 'Trawa 3D, kwiaty, pagórki i las w oddali', '3D grass, flowers, hills and a forest in the distance'],
+  ['shafts', 'Smugi słońca', 'Sun shafts', 'Światło w mgiełce między gałęziami', 'Light in the haze between the branches'],
+  ['air', 'Pył i śnieg', 'Dust and snow', 'Pył w słońcu, zimą padający śnieg i śnieg na gałęziach', 'Dust in the sun; in winter falling snow and snow on the branches'],
+  ['shade', 'Cienie w zakamarkach', 'Contact shade', 'Mniej światła tam, gdzie powierzchnie się stykają', 'Less light where surfaces meet'],
+  ['focus', 'Głębia ostrości', 'Depth of field', 'Ostre drzewo, miękkie tło i pierwszy plan', 'A sharp tree, a soft background and foreground'],
+  ['grade', 'Ciepłe barwy', 'Warm colours', 'Kontrast, poświata, winieta i lekkie ziarno', 'Contrast, glow, vignette and light grain'],
 ];
 const DEF = Object.fromEntries(PARTS.map(([k]) => [k, true]));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -47,20 +49,14 @@ export function createBeauty({ stage, ground, mount, rebuild }) {
       scene.fog.color.copy(L.fog); if (S.meadow) { scene.fog.color.lerp(sun.color, 0.10 * L.day); scene.fog.density = Math.max(fog0, 0.0052); } else scene.fog.density = fog0;
     }
     if (seen) alpha(seen);
-    look.set(S.grade ? { ...LOOK_PRESETS.clean, ...GRADE } : LOOK_PRESETS.clean); if (stage.light) look.set({ exposure: (S.grade ? GRADE.exposure : LOOK_PRESETS.clean.exposure) * (1 + 2.6 * (1 - stage.light.day)) });
-    for (const [k, b] of boxes) b.checked = S[k]; if (allBox) { const n = PARTS.filter(([k]) => S[k]).length; allBox.checked = n === PARTS.length; allBox.indeterminate = n > 0 && n < PARTS.length; }
+    look.set(S.grade ? { ...LOOK_PRESETS.clean, ...GRADE } : LOOK_PRESETS.clean);
+    boxes.show();
   }
-  function set(k, v) { const was = S.branches; S[k] = v; save(); apply(); if (was !== S.branches) rebuild(); }
-  function all(v) { const was = S.branches; for (const [k] of PARTS) S[k] = v; save(); apply(); if (was !== S.branches) rebuild(); }
-
-  /* ---------- okno ---------- */
-  const boxes = new Map(); let allBox = null;
-  const row = (name, title, on) => { const l = document.createElement('label'), i = document.createElement('input'); l.className = 'chk'; l.title = title; i.type = 'checkbox'; i.onchange = () => on(i.checked); l.append(i, ' ' + name); mount.append(l); return i; };
-  allBox = row('Wszystkie', 'Z upiększeniami albo dąb taki jak w laboratorium biologicznym', all); allBox.parentElement.classList.add('all');
-  for (const [k, name, title] of PARTS) boxes.set(k, row(name, title, (v) => set(k, v)));
+  const change = (o) => { const was = S.branches; Object.assign(S, o); save(); apply(); if (was !== S.branches) rebuild(); };
+  const boxes = beautySwitches({ mount, parts: PARTS, state: S, change, all: T('Z upiększeniami albo dąb taki jak w laboratorium biologicznym', 'With the extras, or the oak as in the biology lab') });
 
   return {
-    state: S, set, all, apply, groundAt: (x, z) => meadow.height(x, z),
+    state: S, api: boxes.api, groundAt: (x, z) => meadow.height(x, z),
     sky() { fog0 = scene.fog.density; apply(); },   // po zmianie pogody: stage.setSky ustawiło światło i mgłę od nowa
     viewOpts: () => ({ fine: S.branches }),
     // po każdej przebudowie widoku drzewa: dopisanie do materiałów (raz na widok) i wymiary dla wiatru, korony i łąki

@@ -1,13 +1,11 @@
 # Nasz dąb z upiększeniami (`labs/oak-beauty.html`)
 
-> Kopia opisu z poligonu Tornado.io (`docs/labs/oak-beauty.md`, 5c8c08f). Ścieżki plików są ścieżkami poligonu.
-
 Odwrotność [Dębu z symulacji](oak.md) (prośba właściciela, 2026-12-25): tam jest ładna scena, do której trafiły nasze dane; tu jest **nasz dąb
 z laboratorium biologicznego taki, jaki jest** — z symulacji, rozbity na korę, liście i tło, z przycinaniem i wykresem — a upiększenia graficzne
 dokładają się do niego z zewnątrz.
 
 Strona to laboratorium biologiczne (`js/labs/biology/biology.js`) w trybie `data-mode="oak"`: tylko dąb, okno **Upiększenia**, własny zapis
-(`tornado.oakbeauty.tree.v1`, przełączniki `tornado.oakbeauty.v1`). Dane, źródła i przycinanie: [`biology.md`](biology.md).
+(`gameLab.oak-beauty.tree.v1`, przełączniki `gameLab.oak-beauty.v1`). Dane, źródła i przycinanie: [`biology.md`](biology.md).
 
 ## Upiększenia
 
@@ -18,14 +16,14 @@ Każde ma przełącznik. „Wszystkie” wyłączone — widok jak w laboratoriu
 | Gładkie gałęzie | `js/models/plants/growkit/mesh.js` (`createTreeView(tree, { fine: true })`) | oś i pierścienie wygładzone (poza miejscami cięć), więcej boków, gałąź idzie dalej najgrubszym odgałęzieniem |
 | Kora z bruzdami | `js/render/nature/bark-relief.js` | bruzdy, mech i porosty liczone dla każdego piksela, bez kafla; głębokość z promienia gałęzi. Wymaga gładkich gałęzi |
 | Liście w świetle | `js/render/nature/leaf-light.js` | wiatr, jaśniejsza zieleń, ciemniejszy środek korony, liście z daleka bez czarnych obwódek |
-| Łąka | `js/world/meadow.js` | trawa 3D, kwiaty, pagórki i las w oddali, z porami roku; wzory ze sceny `labs/oak.html` |
-| Smugi słońca | `js/render/nature/sun-shafts.js` | światło w mgiełce, z mapy cieni słońca |
+| Łąka | `js/envs/land/scenery/meadow.js` | trawa 3D, kwiaty, pagórki i las w oddali, z porami roku; wzory ze sceny `labs/oak.html` |
+| Smugi słońca | `js/render/nature/sun-shafts.js` | światło w mgiełce, z mapy cieni słońca (kaskady sceny bazowej czyta `js/render/nature/sun-map.js`) |
 | Pył i śnieg | `js/render/nature/air.js` | pył w słońcu, zimą padający śnieg i śnieg na gałęziach |
 | Cienie w zakamarkach | `js/render/screen-ao.js` | mniej światła tam, gdzie powierzchnie się stykają |
 | Głębia ostrości | `js/render/film/fast-dof.js` | ostre drzewo, miękkie tło i pierwszy plan |
 | Ciepłe barwy | `js/render/sea/look.js` | słońce, kontrast, poświata, winieta, lekkie ziarno |
 
-Spis, okno i sterowanie: `js/labs/biology/beauty.js` (`PARTS`). Wspólne pomocniki (wiatr, szum, dopisywanie do shadera): `js/render/nature/parts.js`.
+Spis i sterowanie: `js/labs/biology/beauty.js` (`PARTS`), okno z przełącznikami: `js/labs/shared/beauty-switches.js` (wspólne z gołębiem). Wspólne pomocniki (wiatr, szum, dopisywanie do shadera): `js/render/nature/parts.js`.
 
 ## Co się nie zmienia
 

@@ -1,16 +1,14 @@
 # Nasz gołąb z upiększeniami (`labs/pigeon-beauty.html`)
 
-> Kopia opisu z poligonu Tornado.io (`docs/labs/pigeon-beauty.md`, 5c8c08f). Ścieżki plików są ścieżkami poligonu.
-
 Odwrotność [Gołębia miejskiego z danych](city-pigeon.md) (prośba właściciela, 2026-12-25): tu jest **nasz gołąb z laboratorium taki, jaki jest** — dane,
 budowa z BirdKit, chód i lot bez zmian — a upiększenia graficzne dokładają się do niego z zewnątrz. Tak samo jak [Nasz dąb z upiększeniami](oak-beauty.md).
 
 Strona to wspólne laboratorium zwierzęcia (`js/labs/shared/animal-lab.js`) z własną sceną z `js/labs/pigeon-beauty/pigeon-beauty.js`. Dane i źródła:
-[`pigeon.md`](pigeon.md). Własny zapis: `tornado.pigeonbeauty.v1` (przełączniki) i `tornado.pigeonbeauty.lab.v1`.
+[`birds/pigeon.md`](birds/pigeon.md). Własny zapis: `gameLab.pigeon-beauty.extras.v1` (przełączniki), `gameLab.pigeon-beauty.v1` i `gameLab.pigeon-beauty.pigeon.v1` (laboratorium).
 
 ## Upiększenia
 
-Każde ma przełącznik. „Wszystkie” wyłączone — widok jak w laboratorium gołębia.
+Każde ma przełącznik. „Wszystkie” wyłączone — widok jak w laboratorium ptaków.
 
 | Przełącznik | Plik | Co robi |
 |---|---|---|
@@ -19,7 +17,7 @@ Każde ma przełącznik. „Wszystkie” wyłączone — widok jak w laboratoriu
 | Gładki połysk szyi | jak wyżej | ta sama warstwa keratyny co w danych; kąt patrzenia liczy się od powierzchni szyi, więc barwa płynie, a nie skacze z pióra na pióro |
 | Żywe oko | jak wyżej | promienista tęczówka, błysk na rogówce, powieki i mruganie |
 | Łuski na nogach | jak wyżej | tarczki na skoku i palcach, pudrowa woskówka |
-| Rynek | `js/world/square.js` | bruk, kamienice, fontanna, drzewa, niebo; wzory z pokazu „Gołąb miejski” |
+| Rynek | `js/envs/land/scenery/square.js` | bruk, kamienice, fontanna, drzewa, niebo; wzory z pokazu „Gołąb miejski” |
 | Smugi słońca | `js/render/nature/sun-shafts.js` | światło w mgiełce, z mapy cienia rynku (działa z rynkiem) |
 | Pył w słońcu | `js/render/nature/air.js` | drobinki pod światło (działa z rynkiem) |
 | Cienie w zakamarkach | `js/render/screen-ao.js` | mniej światła tam, gdzie pióra się stykają (promień 14 mm) |

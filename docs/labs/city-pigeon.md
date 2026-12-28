@@ -1,11 +1,9 @@
 # Gołąb miejski z danych (`labs/city-pigeon.html`)
 
-> Kopia opisu z poligonu Tornado.io (`docs/labs/city-pigeon.md`, 5c8c08f). Ścieżki plików są ścieżkami poligonu.
-
 Druga wersja pokazu „Gołąb miejski” (`pokazy/golab/`; prośba właściciela, 2026-12-25): **wygląd z pokazu, ptak z danych naukowych** laboratorium
-gołębia, w naszym UI. Tak samo jak [Dąb z symulacji](oak.md). Pokaz zostaje bez zmian.
+ptaków, w naszym UI. Tak samo jak [Dąb z symulacji](oak.md). Pokaz zostaje bez zmian.
 
-Kod: `js/labs/city-pigeon/` (kopia `pokazy/golab/src/` z osobnym commitem, potem zmiany), strona `labs/city-pigeon.html`, `ui/pages/city-pigeon.css`.
+Z Tornado.io (GameLaboratory 0.209.0). Kod: `js/labs/city-pigeon/` (kopia `pokazy/golab/src/` z osobnym commitem, potem zmiany), strona `labs/city-pigeon.html`, `ui/pages/city-pigeon.css`.
 
 | Plik | Co |
 |---|---|
@@ -17,7 +15,7 @@ Kod: `js/labs/city-pigeon/` (kopia `pokazy/golab/src/` z osobnym commitem, potem
 
 ## Co jest z danych, a co z pokazu
 
-Liczby i źródła: [`pigeon.md`](pigeon.md). Założenia opisane tam obowiązują też tutaj.
+Liczby i źródła: [`birds/pigeon.md`](birds/pigeon.md). Założenia opisane tam obowiązują też tutaj.
 
 | Z danych (`creatures/pigeon.js`, BirdKit, `move/bird.js`) | Z pokazu |
 |---|---|

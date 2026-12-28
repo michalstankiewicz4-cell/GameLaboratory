@@ -27,8 +27,8 @@ function particles(n, vs, fs, blend = THREE.NormalBlending, extra = {}) {
   m.frustumCulled = false; m.layers.set(2); m.renderOrder = 9; m.userData.max = n; scene.add(m); return m;
 }
 const DROP_FS = `void main(){ float r=dot(vQ,vQ); if(r>1.) discard; vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.);
-  float rim=smoothstep(.25,.95,r); vec3 sk=skyBase(normalize(vec3(V.x,.35-vQ.y*.6,V.z))); float hl=smoothstep(.20,.0,length(vQ-vec2(.32,.42))); float cau=smoothstep(.55,.0,length(vQ+vec2(.25,.40)));
-  vec3 c=sk*(.55+.35*rim)+vec3(1.,.82,.55)*vSun*(hl*5.+cau*(.5+1.6*g)+pow(g,5.)*2.2+.18); c=fogMix(c,V,length(vP-cameraPosition),cameraPosition.y); gl_FragColor=vec4(c,vA*min(.16+.62*rim+hl+cau*.35*vSun,1.)*smoothstep(1.,.75,r)); }`;
+  float rim=smoothstep(.25,.95,r); vec3 sk=skyBase(normalize(vec3(V.x,.35-vQ.y*.6,V.z))); float hl=(1.-smoothstep(.0,.20,length(vQ-vec2(.32,.42)))); float cau=(1.-smoothstep(.0,.55,length(vQ+vec2(.25,.40))));
+  vec3 c=sk*(.55+.35*rim)+vec3(1.,.82,.55)*vSun*(hl*5.+cau*(.5+1.6*g)+pow(g,5.)*2.2+.18); c=fogMix(c,V,length(vP-cameraPosition),cameraPosition.y); gl_FragColor=vec4(c,vA*min(.16+.62*rim+hl+cau*.35*vSun,1.)*(1.-smoothstep(.75,1.,r))); }`;
 seed(1);
 const jets = particles(11000, `
 void main(){ float ty=iB.x, t, y0; vec3 p,v; float g=21.; float a=iA.x*6.2832; vec3 c=vec3(${FOUNT.x.toFixed(1)},0.,${FOUNT.z.toFixed(1)}); float life; float s=.011+.034*iA.w*iA.w*iA.w; vA=.85;
@@ -51,14 +51,14 @@ function splashAt(p, vel, t, pow = 1, n = 150) {
   }
   iA.needsUpdate = iB.needsUpdate = true;
 }
-const DUST_FS = `uniform float uAmt; void main(){ float r=length(vQ); if(r>1.) discard; vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.); float e=smoothstep(1.,.82,r)*(.62+.38*smoothstep(.4,.95,r)); vec3 c=vec3(1.,.74,.40)*vSun*(.35+1.1*pow(g,3.)+5.*pow(g,14.))+vec3(.12,.13,.13); gl_FragColor=vec4(c*vA*e*uAmt,0.); }`;
+const DUST_FS = `uniform float uAmt; void main(){ float r=length(vQ); if(r>1.) discard; vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.); float e=(1.-smoothstep(.82,1.,r))*(.62+.38*smoothstep(.4,.95,r)); vec3 c=vec3(1.,.74,.40)*vSun*(.35+1.1*pow(g,3.)+5.*pow(g,14.))+vec3(.12,.13,.13); gl_FragColor=vec4(c*vA*e*uAmt,0.); }`;
 const wrapVS = (S, sz, sp) => `void main(){ vec3 b=vec3(${S[0]},${S[1]},${S[2]}); vec2 w=wind(uCam.xz)*.9+vec2(.12,.05); vec3 dr=vec3(w.x*0.+.42,0.,.18)*uTime*${sp}+vec3(sin(uTime*.7+iB.x*30.),sin(uTime*.53+iB.y*30.),cos(uTime*.61+iB.z*30.))*${sp}*.35;
-  vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=smoothstep(.5,.36,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z))); vA*=smoothstep(0.,.3,q.y-(q.z>30.?wmap(q.xz).r:0.)); vA*=.55+.45*sin(uTime*2.+iB.w*40.); spr(q,vec3(0.),${sz}*(.45+iB.w*iB.w),0.); }`;
+  vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=(1.-smoothstep(.36,.5,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z)))); vA*=smoothstep(0.,.3,q.y-(q.z>30.?wmap(q.xz).r:0.)); vA*=.55+.45*sin(uTime*2.+iB.w*40.); spr(q,vec3(0.),${sz}*(.45+iB.w*iB.w),0.); }`;
 const dustAmt = { uAmt: { value: 7 } }, dustA = particles(1800, wrapVS([9, 6, 9], .0062, '.35'), DUST_FS, THREE.AdditiveBlending, dustAmt), dustB = particles(2200, wrapVS([60, 30, 60], .024, '1.1'), DUST_FS, THREE.AdditiveBlending, dustAmt);
 // mgiełka przy fontannie; tęcza wychodzi z kąta 42° od punktu przeciwsłonecznego
 const mist = particles(70, `void main(){ float l=2.6; float t=fract(uTime/l+iA.y); float a=iA.x*6.2832; float r=mix(4.,9.,iA.z); vec3 q=vec3(${FOUNT.x.toFixed(1)}+cos(a)*r,2.+t*3.5+iA.w*7.*step(.5,iB.x),${FOUNT.z.toFixed(1)}+sin(a)*r)+vec3(1.4,0.,.6)*t; vA=.075*sin(t*3.1416); spr(q,vec3(0.),2.2+2.*t,0.); }`,
   `void main(){ float r=length(vQ); vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.), an=degrees(acos(clamp(dot(V,-SUN),-1.,1.))); float x=(an-39.5)/3.6; vec3 rb=clamp(vec3(1.-abs(x-.92)*2.4,1.-abs(x-.52)*2.6,1.-abs(x-.10)*2.6),0.,1.)*step(0.,x+.5);
-  vec3 c=(vec3(.42,.46,.52)+vec3(1.,.8,.55)*vSun*(.45+2.2*pow(g,4.)))+rb*vSun*4.; c=fogMix(c,V,length(vP-cameraPosition),cameraPosition.y); gl_FragColor=vec4(c,vA*smoothstep(1.,.0,r)); }`);
+  vec3 c=(vec3(.42,.46,.52)+vec3(1.,.8,.55)*vSun*(.45+2.2*pow(g,4.)))+rb*vSun*4.; c=fogMix(c,V,length(vP-cameraPosition),cameraPosition.y); gl_FragColor=vec4(c,vA*(1.-smoothstep(.0,1.,r))); }`);
 { // kurtyny wody spadające z mis
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U }, vertexShader: 'varying vec2 vUv; varying vec3 vP; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `uniform float uTime; varying vec2 vUv; varying vec3 vP; ${NOISE} ${SKY} ${SUNVIS} void main(){ float t=1.-vUv.y; float s=vn(vec2(vUv.x*170.,sqrt(t+.03)*9.-uTime*4.2)), s2=vn(vec2(vUv.x*420.,sqrt(t+.03)*16.-uTime*6.)); float a=smoothstep(.30+.38*t,.85,s*.65+s2*.45); vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.); float sv=sunVis(vP); vec3 c=skyBase(vec3(V.x,.4,V.z))*.80+vec3(1.,.82,.55)*sv*(.5+s2*.8+2.4*pow(g,4.)); c=fogMix(c,V,length(vP-cameraPosition),cameraPosition.y); gl_FragColor=vec4(c,a*.72*smoothstep(1.2,3.2,length(vP-cameraPosition))); }` });

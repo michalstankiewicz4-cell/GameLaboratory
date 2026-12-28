@@ -83,6 +83,11 @@ export const PLACES = {
   'labs/reptiles.html': [-13.32, 48.27, 'Nosy Be, Madagascar', 'Nosy Be, Madagaskar', 'the island of panther chameleons', 'wyspa kameleonów lamparcich', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[['plants/palm', 'plants/banana', 'plants/treefern'], 30, 10, 80]] }],
   'labs/frogs.html': [51.55, 17.35, 'Barycz Valley, Poland', 'Dolina Baryczy', 'ponds full of tree frogs', 'stawy pełne rzekotek', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[WOOD, 24, 10, 80]] }],
   'labs/animal-genetics.html': [55.86, -3.20, 'Roslin, Scotland', 'Roslin, Szkocja', 'where Dolly the sheep was made', 'tu powstała owca Dolly', works('grass')],
+  // dęby i gołębie z poligonu
+  'labs/oak.html': [52.234, 16.936, 'Rogalin, Poland', 'Rogalin', 'the Rogalin oaks on the meadows by the Warta', 'dęby rogalińskie na nadwarciańskich łąkach', { d: 52, up: 8, soil: 'grass', items: [], scatter: [[['plants/oak'], 30, 4, 90]] }],
+  'labs/oak-beauty.html': [50.988, 20.650, 'Zagnańsk, Poland', 'Zagnańsk', 'home of the Bartek oak', 'tu rośnie dąb Bartek', { d: 52, up: 8, soil: 'grass', items: [], scatter: [[['plants/oak'], 24, 4, 90]] }],
+  'labs/city-pigeon.html': [45.434, 12.338, 'Venice, Italy', 'Wenecja, Włochy', 'the pigeons of St Mark’s Square', 'gołębie z placu św. Marka', { d: 90, up: 8, soil: 'stone', items: [['city/tenement', -26, -22, 40], ['city/tenement', 26, -22, 320], ['city/tenement', 0, 34, 180]], scatter: [] }],
+  'labs/pigeon-beauty.html': [51.508, -0.128, 'London, England', 'Londyn, Anglia', 'Trafalgar Square was famous for its pigeons', 'plac Trafalgar słynął z gołębi', { d: 90, up: 8, soil: 'stone', items: [['city/tenement', -26, -22, 40], ['city/tenement', 26, -22, 320], ['city/tenement', 0, 34, 180]], scatter: [] }],
   // pokazy (pokazy/, kraina-wulkanu/): osobne projekty, otwierają się w nowym oknie; miejsca z globu Tornado.io
   'kraina-wulkanu/index.html': [63.63, -19.62, 'Eyjafjallajökull, Iceland', 'Eyjafjallajökull, Islandia', 'a volcano under a glacier', 'wulkan pod lodowcem', { d: 26, up: 2.5, soil: 'stone', items: [], scatter: [[['rocks/basalt'], 30, 2, 26]] }],
   'pokazy/ziemia/index.html': [31.20, 29.92, 'Alexandria, Egypt', 'Aleksandria, Egipt', 'where Eratosthenes worked out the Earth’s circumference', 'tu Eratostenes obliczył obwód Ziemi', house('city/tenement', ['plants/palm'], 'sand')],

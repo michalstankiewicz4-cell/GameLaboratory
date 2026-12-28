@@ -1,12 +1,10 @@
 # Dąb z symulacji (`labs/oak.html`)
 
-> Kopia opisu z poligonu Tornado.io (`docs/labs/oak.md`, 5c8c08f). Ścieżki plików są ścieżkami poligonu.
-
 Druga wersja pokazu „Dąb” (`pokazy/dab/`; prośba właściciela, 2026-12-25): **wygląd z pokazu, drzewo z danych naukowych**
 laboratorium biologicznego, w naszym UI. Pokaz zostaje bez zmian. Na razie całość jest jedną sceną; na wspólne części (materiał kory,
 liście, światło, shadery) nie jest rozbita, tak jak chciał właściciel.
 
-Kod: `js/labs/oak/` (kopia `pokazy/dab/src/` z osobnym commitem, potem zmiany), strona `labs/oak.html`, `ui/pages/oak.css`.
+Z Tornado.io (GameLaboratory 0.209.0). Kod: `js/labs/oak/` (kopia `pokazy/dab/src/` z osobnym commitem, potem zmiany), strona `labs/oak.html`, `ui/pages/oak.css`.
 
 | Plik | Co |
 |---|---|
@@ -36,7 +34,7 @@ biologicznym przy ziarnie 1 i domyślnych parametrach.
   i kilka GB pamięci. Pokaz dochodził do 400 lat, bo kształt miał z gotowych wzorów.
 - Jesień jest żółtobrązowa i brązowa, bez czerwieni.
 - Bruzdy kory z bliska nie mają schodków z pikseli: nachylenie liczy się osobno dla każdego piksela.
-- three.js r186 z poligonu zamiast r180.
+- three.js r186 (nasze) zamiast r180.
 
 ## Jak to działa
 

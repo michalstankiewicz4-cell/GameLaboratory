@@ -3,9 +3,9 @@
 //   createMeadow() → { group, height(x, z) [m], setSeason({ leaf, autumn, fall, litter, dry, snow, flowers }), setTree({ crown, height,
 //     trunk }), update(camera, dist), quality(0…1), dispose() }
 // W środku liczy się w jednostkach 1/3 m (skala wzorów z pokazu); grupa ma skalę 1/3.
-import * as THREE from '../../vendor/three/three.module.js';
-import { deform, instanced } from '../render/nature/parts.js';
-import { translucent } from '../render/translucency.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
+import { deform, instanced } from '../../../render/nature/parts.js';
+import { translucent } from '../../../render/translucency.js';
 
 const V3 = THREE.Vector3, C = (h) => new THREE.Color(h), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sst = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 let _s = 1337; const seed = (n) => { _s = n >>> 0; };

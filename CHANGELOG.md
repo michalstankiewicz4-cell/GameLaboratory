@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.209.0 — 2026-12-28 (przeprowadzka z poligonu: dęby i gołębie)
+
+- **Dąb z symulacji**: 70 lat wzrostu na łące, od żołędzia. Gałęzie i liście z naszej symulacji, kora, światło i pory roku z pokazu „Dąb”.
+- **Nasz dąb z upiększeniami**: laboratorium biologiczne z dębem i dziewięcioma upiększeniami, każde z własnym przełącznikiem (bruzdy kory,
+  łąka, smugi słońca, śnieg, głębia ostrości i inne). Przycinanie i wykres działają jak zwykle.
+- **Gołąb miejski z danych**: stadko na rynku; wymiary, pióra, chód i lot z danych laboratorium ptaków.
+- **Nasz gołąb z upiększeniami**: ptak z laboratorium i jedenaście upiększeń, z rynkiem w tle.
+- Laboratorium biologiczne 0.13.10: ten sam skrypt prowadzi teraz także „Nasz dąb z upiększeniami”; widok i drzewa laboratorium bez zmian.
+- Łąka, rynek, smugi słońca i pył działają też z cieniami naszej wspólnej sceny. Okna tych laboratoriów są po polsku i angielsku.
+
 ## Program 0.208.0 — 2026-12-28 (krew: osocze i jego białka)
 
 - **Pokaz „Krew w powiększeniu”**: nowy widok **Osocze** w skali tysiąc razy mniejszej. Albumina (kształt serca), globulina (przeciwciało, litera Y)

@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.208.0",
+  app: "0.209.0",
   labs: {
     "labs/vehicles-space.html": "1.11.9",
     "labs/bodies.html": "1.5.11",
@@ -33,7 +33,7 @@
     "labs/plants.html": "1.12.9",
     "labs/rocks.html": "1.4.0",
     "labs/minerals.html": "0.1.4",
-    "labs/biology.html": "0.13.9",
+    "labs/biology.html": "0.13.10",
     "labs/genetics.html": "0.2.8",
     "labs/look.html": "1.8.17",
     "labs/pixel.html": "1.2.11",
@@ -76,6 +76,10 @@
     "labs/reptiles.html": "0.1.0",
     "labs/frogs.html": "0.1.0",
     "labs/animal-genetics.html": "0.1.0",
+    "labs/oak.html": "0.1.0",
+    "labs/oak-beauty.html": "0.1.0",
+    "labs/city-pigeon.html": "0.1.0",
+    "labs/pigeon-beauty.html": "0.1.0",
   },
   };
   window.GameLabVersions = V;

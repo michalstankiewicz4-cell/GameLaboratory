@@ -5,6 +5,8 @@ doszły kolejne gatunki:
 - drzewa i krzewy, liczone wspólnym modelem z polami gatunku: lagerstremia, brzoza, wierzba płacząca, dzika róża;
 - rośliny zielne, liczone osobnym modelem w sezonie: słonecznik, pszenica jara, tulipan, oset, życica.
 
+Ten sam skrypt prowadzi stronę „Nasz dąb z upiększeniami” (`labs/oak-beauty.html`, tryb `data-mode="oak"`, opis [`oak-beauty.md`](oak-beauty.md)).
+
 GrowKit: `js/models/plants/growkit/`:
 - `species.js` — dane gatunków;
 - `grow.js` — symulacja drzew i krzewów;

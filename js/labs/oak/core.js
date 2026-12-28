@@ -228,7 +228,7 @@ const skyMat = new THREE.ShaderMaterial({
 });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), skyMat); sky.frustumCulled = false; sky.renderOrder = 5; scene.add(sky);
 function bakeEnv() {
-  const s = new THREE.Scene(), m = sky.clone(); m.material = skyMat.clone(); m.material.uniforms.uCl.value = cloudRT.texture; m.material.uniforms.uDisc.value = 0; m.scale.setScalar(5); 
+  const s = new THREE.Scene(), m = sky.clone(); skyMat.uniforms.uCl.value = null; m.material = skyMat.clone(); m.material.uniforms.uCl.value = skyMat.uniforms.uCl.value = cloudRT.texture; m.material.uniforms.uDisc.value = 0; m.scale.setScalar(5); 
   m.material.vertexShader = 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
   const gr = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40).rotateX(-Math.PI / 2).translate(0, -.35, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(.20, .17, .115) }));
   s.add(m, gr); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(s, .02, .1, 20).texture; scene.environmentIntensity = .85;

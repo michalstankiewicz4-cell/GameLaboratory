@@ -1,19 +1,20 @@
-// Nasz gołąb z upiększeniami (prośba właściciela, 2026-12-25): laboratorium gołębia (dane, budowa, chód i lot bez zmian) i upiększenia
-// graficzne dokładane z zewnątrz, każde z własnym przełącznikiem. Pióra i skóra: js/render/nature/bird-look.js, rynek: js/world/square.js,
+// Nasz gołąb z upiększeniami (prośba właściciela, 2026-12-25): laboratorium ptaków (dane, budowa, chód i lot bez zmian) i upiększenia
+// graficzne dokładane z zewnątrz, każde z własnym przełącznikiem. Pióra i skóra: js/render/nature/bird-look.js, rynek: js/envs/land/scenery/square.js,
 // smugi, pył: js/render/nature/, zakamarki, ostrość, barwy: js/render/sea/look.js. Opis: docs/labs/pigeon-beauty.md. Dla AI: PigeonApi (+ beauty).
 import * as THREE from '../../../vendor/three/three.module.js';
-import '../../models/life/creatures/pigeon.js';
-import { birdLab } from '../shared/bird-lab.js';
+import pigeon from '../birds/pigeon.js';
+import { animalLab } from '../shared/animal-lab.js';
+import { beautySwitches } from '../shared/beauty-switches.js';
 import { loadState } from '../shared/saved.js';
-import { T } from '../building/lang.js';
+import { T } from '../building-materials/lang.js';
 import { AutoResolution, LOOK_PRESETS } from '../../render/sea/look.js';
 import { NATURE } from '../../render/nature/parts.js';
 import { birdLook } from '../../render/nature/bird-look.js';
 import { createSunShafts } from '../../render/nature/sun-shafts.js';
 import { createAir } from '../../render/nature/air.js';
-import { createSquare } from '../../world/square.js';
+import { createSquare } from '../../envs/land/scenery/square.js';
 
-const KEY = 'tornado.pigeonbeauty.v1', RING = 22, CENTER = new THREE.Vector3(RING, 0, 0);   // środek koła, po którym lata gołąb
+const KEY = 'gameLab.pigeon-beauty.extras.v1', RING = 22, CENTER = new THREE.Vector3(RING, 0, 0);   // środek koła, po którym lata gołąb
 // [klucz, nazwa, name, opis, description]
 export const PARTS = [
   ['feathers', 'Pióra z promieniami', 'Barbed feathers', 'Promienie i stosina na każdym piórze, cień u nasady, słońce przez lotki', 'Barbs and a shaft on every feather, shade at the base, sun through the flight feathers'],
@@ -29,7 +30,7 @@ export const PARTS = [
   ['grade', 'Ciepłe barwy', 'Warm colours', 'Cieplejsze słońce, kontrast, poświata, winieta', 'A warmer sun, contrast, glow, vignette'],
 ];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = (a) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-const PLAIN = { ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.1, vignette: 0.25, grain: 0.03 };   // obraz laboratorium gołębia
+const PLAIN = { ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.1, vignette: 0.25, grain: 0.03 };   // obraz laboratorium ptaków
 const GRADE = { ...PLAIN, exposure: 1.04, contrast: 1.16, saturation: 1.08, vibrance: 0.15, temperature: 0.045, bloom: 0.5, vignette: 0.42, grain: 0.08, sharpen: 0.2 };
 const S = loadState(KEY, Object.fromEntries(PARTS.map(([k]) => [k, true])), {}), curv = { ground: 1 / 2.5, air: 1 / RING }, on = Object.fromEntries(['feathers', 'soft', 'gloss', 'eye', 'legs'].map((k) => [k, { value: 1 }]));
 let beauty = null;
@@ -45,12 +46,10 @@ function setup({ scene, renderer, look, sun, fill, sunDir, ground, walker, orbit
     sun.color.copy(base.sun); if (S.grade) sun.color.multiply(WARM); sun.intensity = base.i * (S.grade ? 1.22 : 1); fill.intensity = base.fill;
     if (sq) { const key = L + S.grade; if (key !== lit) { lit = key; square.light(L, sunDir, sun); } scene.background = null; scene.fog = new THREE.Fog(square.fog(), 14, 150); } else { scene.background = base.bg; scene.fog = base.fog; }
     look.setMid(shafts ? shafts.pass : null, !!(sq && S.shafts)); if (air) air.group.visible = !!(sq && S.air); look.setAO(S.shade ? 0.7 : 0, 0.014); if (!S.focus) look.setDof(null); look.set(S.grade ? GRADE : PLAIN);
-    for (const [k, b] of boxes) b.checked = S[k]; const n = PARTS.filter(([k]) => S[k]).length; allBox.checked = n === PARTS.length; allBox.indeterminate = n > 0 && n < PARTS.length;
+    boxes.show();
   }
-  const set = (k, v) => { S[k] = v; save(); apply(); }, all = (v) => { for (const [k] of PARTS) S[k] = v; save(); apply(); };
-  const mount = document.getElementById('beauty'), boxes = new Map(), row = (name, title, f) => { const l = document.createElement('label'), i = document.createElement('input'); l.className = 'chk'; l.title = title; i.type = 'checkbox'; i.onchange = () => f(i.checked); l.append(i, ' ' + name); mount.append(l); return i; };
-  const allBox = row(T('Wszystkie', 'All'), T('Z upiększeniami albo gołąb taki jak w laboratorium', 'With the extras, or the pigeon as in the lab'), all); allBox.parentElement.classList.add('all'); for (const [k, pl, en, d, de] of PARTS) boxes.set(k, row(T(pl, en), T(d, de), (v) => set(k, v)));
-  beauty = { state: S, set, all, square: () => square };
+  const boxes = beautySwitches({ mount: document.getElementById('beauty'), parts: PARTS, state: S, change: (o) => { Object.assign(S, o); save(); apply(); }, all: T('Z upiększeniami albo gołąb taki jak w laboratorium', 'With the extras, or the pigeon as in the lab') });
+  beauty = boxes;
   const f0 = new THREE.Vector3();
   return {
     light(k) { Object.assign(base, { kind: k, i: sun.intensity, fill: fill.intensity, bg: scene.background, fog: scene.fog }); base.sun.copy(sun.color); lit = ''; apply(); },
@@ -69,13 +68,7 @@ function setup({ scene, renderer, look, sun, fill, sunDir, ground, walker, orbit
   };
 }
 
-const FLY = [6, 20, 0.5];   // m/s
-birdLab({ id: 'pigeon', key: 'pigeonbeauty.lab', api: 'PigeonApi', size: 1, curv, setup, window: 'beauty', defaults: { act: 'walk', walk: 0.3, fly: 11 },
-  acts: { stand: {}, peck: {}, walk: { range: [0.1, 0.7, 0.01], key: 'walk' }, fly: { range: FLY, key: 'fly', air: true }, glide: { range: FLY, key: 'fly', air: true } } });
+const Api = animalLab({ api: 'PigeonApi', key: 'pigeon-beauty', window: 'beauty', species: [{ ...pigeon, name: ['Nasz gołąb z upiększeniami', 'Our pigeon, beautified'], curv, setup }] });
 
 // upiększenia: beauty() — stan; beauty(true | false) — wszystkie; beauty({ feathers: false, … }) — wybrane
-window.PigeonApi.beauty = (o) => {
-  if (typeof o === 'boolean') beauty.all(o);
-  else if (o !== undefined) { if (!o || typeof o !== 'object') throw new Error('PigeonApi.beauty: true, false albo { część: true | false }'); for (const [k, v] of Object.entries(o)) if (!Object.hasOwn(S, k) || typeof v !== 'boolean') throw new Error(`PigeonApi.beauty: ${Object.keys(S).join(', ')} — true albo false`); for (const [k, v] of Object.entries(o)) beauty.set(k, v); }
-  return { ...S };
-};
+Api.beauty = (o) => beauty.api(o, (m) => { throw new Error(`beauty: ${m}`); });

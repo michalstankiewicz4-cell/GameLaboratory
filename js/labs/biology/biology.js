@@ -1,7 +1,7 @@
 // Laboratorium biologiczne: wzrost drzewa (GrowKit js/models/plants/growkit/) — symulacja rok po roku z modelu
 // samoorganizującego się drzewa, wygląd w chwili t (wiek + pora roku), wykres wysokości i pierśnicy z wiekiem
 // na tle krzywej z literatury, przycinanie (dąb, lagerstremia). Dla AI: BiologyApi { grow, at, season, play, state,
-// view, select, cut, cuts, uncut, zoom, newTree, branches, axis, camera, setCamera, stats, frame }.
+// view, select, cut, cuts, uncut, zoom, newTree, branches, axis, camera, setCamera, stats, frame }, w labs/oak-beauty.html też beauty.
 // Z Tornado.io (poligon 0.106); u nas: wspólna scena bazowa laboratoriów (js/labs/shared/lab-stage.js — grunt sceny
 // bazowej zamiast trawy poligonu), zapis gameLab.biology.v1, języki PL / EN (lang.js laboratorium materiałów
 // budowlanych). Laboratorium genetyczne (labs/genetics.html, <body data-mode="genetics">) to ta sama strona z rośliną
@@ -24,7 +24,9 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 // laboratorium genetyczne (labs/genetics.html): ta sama strona, roślina z DNA
 const GEN = document.body.dataset.mode === 'genetics';
-const KEY = GEN ? 'gameLab.genetics.v1' : 'gameLab.biology.v1';
+// nasz dąb z upiększeniami (labs/oak-beauty.html): ta sama strona i to samo drzewo, tylko dąb, a grafikę dokłada beauty.js
+const OAK = document.body.dataset.mode === 'oak', beautyKit = OAK ? await import('./beauty.js') : null;
+const KEY = GEN ? 'gameLab.genetics.v1' : OAK ? 'gameLab.oak-beauty.tree.v1' : 'gameLab.biology.v1';
 const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
 const int = (v) => v.toLocaleString(LOC);
 const MONTHS = T('styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień', 'January February March April May June July August September October November December').split(' ');
@@ -47,9 +49,9 @@ const CUT_KINDS = { bud: T('Skrócenie nad pąkiem', 'Heading cut above a bud'),
 const okCut = (c) => c && typeof c === 'object' && Number.isFinite(c.t) && c.t >= 0 && c.t <= 70 && Number.isInteger(c.node) && c.node >= 0
   && Number.isFinite(c.pos) && c.pos >= 0 && c.pos <= 1 && Object.hasOwn(CUT_KINDS, c.kind) && Number.isFinite(c.angle) && c.angle >= -60 && c.angle <= 60;
 const DNA0 = { ...speciesDNA('oak'), leaf: 'birch', flower: 'rose' };   // pierwsza roślina laboratorium genetycznego: dąb z liśćmi brzozy i kwiatami róży
-const S = loadState(KEY, { ...(GEN ? { ...DEF(fromDNA(DNA0)), dna: DNA0, age: 12.47 } : { ...DEF(SPECIES.oak), age: 40.6 }), speed: 1, leaves: true, autoCam: true, weather: 'fair', sunEl: 38, sunAz: 215, cuts: [], cutKind: 'bud', cutAngle: 0 }, {
+const S = loadState(KEY, { ...(GEN ? { ...DEF(fromDNA(DNA0)), dna: DNA0, age: 12.47 } : { ...DEF(SPECIES.oak), age: 40.6 }), speed: 1, leaves: true, autoCam: true, weather: OAK ? 'clear' : 'fair', sunEl: OAK ? 24 : 38, sunAz: OAK ? 70 : 215, cuts: [], cutKind: 'bud', cutAngle: 0 }, {
   cuts: (v) => Array.isArray(v) && v.length <= 200 && v.every(okCut), cutKind: Object.keys(CUT_KINDS), cutAngle: (v) => v >= -60 && v <= 60,
-  species: GEN ? ['gmo'] : Object.keys(SPECIES), dna: okDNA, weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, speed: (v) => v > 0 && v <= 16,
+  species: GEN ? ['gmo'] : OAK ? ['oak'] : Object.keys(SPECIES), dna: okDNA, weather: Object.keys(WEATHER), sunEl: (v) => v >= -6 && v <= 70, sunAz: (v) => v >= 0 && v <= 360, speed: (v) => v > 0 && v <= 16,
   age: (v) => v >= 0 && v <= 70,
   ...Object.fromEntries(PARAMS.map(([k, , lo, hi]) => [k, (v) => v >= lo && v <= hi])),
 });
@@ -63,7 +65,9 @@ const { scene, camera, renderer } = stage;
 /* ---------------- drzewo ---------------- */
 let tree = null, view = null, info = null, dirty = true, simMs = 0;
 // widok w chwili S.age; ukrytych liści nie buduje (tylko je liczy)
-const upd = () => { const r = view.update(S.age, { leaves: S.leaves }); if (view.leaves) view.leaves.visible = S.leaves; return r; };
+// upiększenia; zmiana siatki gałęzi buduje widok od nowa z tego samego drzewa
+const beauty = OAK ? beautyKit.createBeauty({ stage, ground: stage.base.ground, mount: $('beauty'), rebuild: () => { if (tree) applyTree(tree, simMs); } }) : null;
+const upd = () => { const r = view.update(S.age, { leaves: S.leaves }); if (view.leaves) view.leaves.visible = S.leaves; if (beauty) beauty.tree(view, tree, S.age, r); return r; };
 // limit metamerów: przy skrajnych parametrach (70 lat, duży zasób, bez samooczyszczania) drzewo ma ponad milion
 // metamerów i kilka GB pamięci; symulacja kończy się wtedy na roku, w którym limit przekroczono — i mówi o tym
 const MAX_NODES = 600000;
@@ -103,7 +107,7 @@ function applyTree(t, ms) {
   // zaznaczenie wskazuje metamer starego drzewa — w nowym ten numer to inna gałąź albo nic
   if (sel) { sel = null; showSel(); $('selInfo').textContent = SEL_HINT; }
   if (view) { scene.remove(view.group); view.dispose(); }   // kora, liście, materiały — tekstury są wspólne, zostają
-  view = createTreeView(tree); scene.add(view.group);
+  view = createTreeView(tree, beauty ? beauty.viewOpts() : {}); scene.add(view.group);
   $('age').max = String(tree.years - 0.001);
   if (S.age > tree.years - 0.001) S.age = tree.years - 0.4;
   setAge(S.age);   // suwak i napis wieku — także gdy nowe drzewo ma mniej lat (inny gatunek)
@@ -473,7 +477,8 @@ const WEATHER_PL = { clear: 'Bezchmurnie', fair: 'Cumulusy pięknej pogody', bro
 $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: T(WEATHER_PL[k] || w.label || k, w.label || k) })));
 $('weather').value = S.weather; $('weather').onchange = () => { S.weather = $('weather').value; sky(); save(); };
 for (const k of ['sunEl', 'sunAz']) { $(k).value = S[k]; $(k + 'V').textContent = S[k] + '°'; $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = S[k] + '°'; sky(); save(); }; }
-function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sunAz }); }
+function sky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: S.sunAz }); if (beauty) beauty.sky(); }
+const beautyFrame = (dt) => { if (beauty) beauty.frame(dt, { age: S.age, dist: camera.position.distanceTo(orbit.target), wind: WEATHER[S.weather].wind, trunk: Math.hypot(orbit.target.x, orbit.target.z) < 1 && view && view.frame(0) ? view.frame(0).r / 1.6 : 0 }); };
 
 /* ---------------- pętla ---------------- */
 let last = performance.now(), statT = 0, buildT = 0;
@@ -489,10 +494,11 @@ function loop(now) {
   view.tick(dt, playing ? S.speed : 0);   // spadające liście (czas rzeczywisty)
   moveKeys(dt);
   camera.position.set(orbit.target.x + orbit.dist * Math.sin(orbit.yaw) * Math.cos(orbit.pitch), orbit.target.y + orbit.dist * Math.sin(orbit.pitch), orbit.target.z + orbit.dist * Math.cos(orbit.yaw) * Math.cos(orbit.pitch));
-  if (camera.position.y < 0.15) camera.position.y = 0.15;
+  { const g = beauty && beauty.state.meadow ? beauty.groundAt(camera.position.x, camera.position.z) : 0; if (camera.position.y < g + 0.15) camera.position.y = g + 0.15; }
   camera.lookAt(orbit.target);
   const h = info ? info.height : 5;
   stage.follow(ORIGIN, Math.max(6, h * 1.2));
+  beautyFrame(dt);
   stage.render(dt);
   if (now - statT > 400) { statT = now; statsRows(); chart(); save(); }
   requestAnimationFrame(loop);
@@ -526,11 +532,12 @@ const API = {
     const p = objArg('grow', arg);
     const known = new Set(['species', ...PARAMS.map(([k]) => k)]);
     for (const k of Object.keys(p)) if (!known.has(k)) fail('grow', `unknown field "${k}" (${[...known].join(', ')})`);
+    if (OAK && p.species !== undefined && p.species !== 'oak') fail('grow', 'this page has only the oak');
     if (p.species !== undefined && GEN) fail('grow', 'in the genetics lab the species comes from dna()');
     if (p.species !== undefined && (typeof p.species !== 'string' || !Object.hasOwn(SPECIES, p.species))) fail('grow', `species — ${Object.keys(SPECIES).join(', ')}`);
     const vals = {};
     for (const [k, , lo, hi, step] of PARAMS) if (Object.hasOwn(p, k)) { vals[k] = numIn('grow', k, p[k], lo, hi); if (Number.isInteger(step) && !Number.isInteger(vals[k])) fail('grow', `${k} must be a whole number`); }
-    if (p.species !== undefined) { Object.assign(S, DEF(SPECIES[p.species])); S.cuts = []; $('species').value = S.species; }   // inny gatunek: jego parametry domyślne, cięcia znikają
+    if (p.species !== undefined) { Object.assign(S, DEF(SPECIES[p.species])); S.cuts = []; if ($('species')) $('species').value = S.species; }   // inny gatunek: jego parametry domyślne, cięcia znikają
     Object.assign(S, vals);
     fill(); save(); regrow(); setAge(S.age); info = upd(); dirty = false; return this.state();
   },
@@ -580,5 +587,10 @@ const API = {
   uncut(i) { if (!Number.isInteger(i) || i < 0 || i >= S.cuts.length) fail('uncut', `a cut number 0…${S.cuts.length - 1}`); S.cuts.splice(i, 1); save(); regrow(); setAge(S.age); info = upd(); return S.cuts.length; },
   zoom(i = 'sel') { if (i === 'sel') { zoomSel(); return true; } if (!Number.isInteger(i) || i < 0 || i >= S.cuts.length) fail('zoom', "a cut number or 'sel'"); zoomCut(i); return true; },
   newTree(seed) { const v = seed === undefined ? 1 + Math.floor(Math.random() * 998) : seed; if (!Number.isInteger(v) || v < 1 || v > 999) fail('newTree', 'seed 1…999'); S.seed = v; S.cuts = []; fill(); save(); regrow(); setAge(S.age); info = upd(); return v; },
-  frame() { stage.render(0); return renderer.domElement.toDataURL('image/png'); },
+  // upiększenia (tylko labs/oak-beauty.html): beauty() — stan; beauty(true | false) — wszystkie; beauty({ bark: false, … }) — wybrane
+  beauty(o) {
+    if (!beauty) fail('beauty', 'only in labs/oak-beauty.html');
+    return beauty.api(o, (m) => fail('beauty', m));
+  },
+  frame() { beautyFrame(0); stage.render(0); return renderer.domElement.toDataURL('image/png'); },
 };

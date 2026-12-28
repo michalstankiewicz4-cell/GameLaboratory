@@ -1249,6 +1249,74 @@ window.GameLabCatalog =
       "art": { "bg": ["#cdbb8d", "#6d5c3c"], "svg": "<path d=\"M136 84Q176 70 168 34Q160 20 150 30Q158 60 128 72Z\" fill=\"#6fae3a\"/><path d=\"M50 66Q60 50 78 58Q112 50 138 74Q140 90 120 92H78Q62 86 50 74Z\" fill=\"#7fc044\"/><path d=\"M52 72Q70 72 84 88H78Q62 86 50 74Z\" fill=\"#efece0\"/><path d=\"M66 54L68 30L76 52Z\" fill=\"#8a4a2a\"/><circle cx=\"64\" cy=\"62\" r=\"3.4\" fill=\"#0b0b0b\"/><path d=\"M84 66Q110 60 150 92Q112 96 90 84Z\" fill=\"#9aa8ba\"/><path d=\"M112 90L104 108H122L126 88Z\" fill=\"#c0622f\"/>" }
     },
     {
+      "file": "labs/oak.html",
+      "cat": "poligon",
+      "name": "Oak from the simulation",
+      "namePl": "Dąb z symulacji",
+      "doc": "docs/labs/oak.md",
+      "desc": "An oak on a meadow from the acorn to 70 years: every branch and every leaf comes from the growth simulation of the biology lab, the look from the “Oak” show. Seasons, falling leaves, snow, bark drawn for every pixel.",
+      "descPl": "Dąb na łące od żołędzia do 70 lat: każda gałąź i każdy liść pochodzą z symulacji wzrostu z laboratorium biologicznego, a wygląd z pokazu „Dąb”. Pory roku, opadanie liści, śnieg, kora liczona dla każdego piksela.",
+      "kind": "lab",
+      "kit": "GrowKit",
+      "phrases": ["dąb", "drzewo", "wzrost", "żołądź", "pory roku", "kora", "liście"],
+      "saved": ["gameLab.oak."],
+      "art": {
+        "bg": ["#d9a866", "#4a3a22"],
+        "svg": "<path d=\"M92 104Q98 80 94 56H108Q104 80 112 104Z\" fill=\"#4e3a28\"/><circle cx=\"100\" cy=\"38\" r=\"26\" fill=\"#7a8a34\"/><circle cx=\"72\" cy=\"50\" r=\"18\" fill=\"#a8802c\"/><circle cx=\"130\" cy=\"48\" r=\"19\" fill=\"#93852f\"/><ellipse cx=\"156\" cy=\"94\" rx=\"7\" ry=\"9\" fill=\"#a8683a\"/><path d=\"M147 89Q156 78 165 89Z\" fill=\"#5c4228\"/>"
+      }
+    },
+    {
+      "file": "labs/oak-beauty.html",
+      "cat": "poligon",
+      "name": "Our oak, beautified",
+      "namePl": "Nasz dąb z upiększeniami",
+      "doc": "docs/labs/oak-beauty.md",
+      "desc": "The oak of the biology lab — the same tree from the growth simulation, with pruning and charts — plus nine graphic extras switched one by one: furrowed bark, leaves in wind and light, a meadow, sun shafts, dust and snow, contact shadows, depth of field, warm colours.",
+      "descPl": "Dąb z laboratorium biologicznego — to samo drzewo z symulacji wzrostu, z przycinaniem i wykresem — i dziewięć upiększeń włączanych osobno: kora z bruzdami, liście na wietrze i w świetle, łąka, smugi słońca, pył i śnieg, cienie w zakamarkach, głębia ostrości, ciepłe barwy.",
+      "kind": "lab",
+      "kit": "GrowKit",
+      "phrases": ["dąb", "drzewo", "wzrost", "pory roku", "kora", "liście", "łąka"],
+      "saved": ["gameLab.oak-beauty."],
+      "art": {
+        "bg": ["#a9cfe6", "#6f9a34"],
+        "svg": "<path d=\"M0 84Q60 66 110 80T200 76V120H0Z\" fill=\"#8fae3c\"/><path d=\"M94 100Q98 78 95 54H107Q104 78 110 100Z\" fill=\"#6a5038\"/><circle cx=\"101\" cy=\"36\" r=\"25\" fill=\"#5fa03a\"/><circle cx=\"76\" cy=\"50\" r=\"17\" fill=\"#4c8a30\"/><circle cx=\"128\" cy=\"48\" r=\"18\" fill=\"#74b545\"/><path d=\"M150 0L96 120H128L196 0Z\" fill=\"#fff3c4\" opacity=\".28\"/><circle cx=\"40\" cy=\"98\" r=\"3\" fill=\"#e4371c\"/><circle cx=\"58\" cy=\"106\" r=\"3\" fill=\"#e4371c\"/><circle cx=\"152\" cy=\"102\" r=\"3\" fill=\"#8a6be0\"/>"
+      }
+    },
+    {
+      "file": "labs/city-pigeon.html",
+      "cat": "poligon",
+      "name": "City pigeon from data",
+      "namePl": "Gołąb miejski z danych",
+      "doc": "docs/labs/city-pigeon.md",
+      "desc": "A pigeon and its small flock on a square with a fountain. The look comes from the “City pigeon” show; the size, feathers, colours, neck gloss, head-bobbing walk and flight come from the data of the birds lab. It walks, pecks crumbs, coos, preens, bathes, dozes and flies.",
+      "descPl": "Gołąb i jego stadko na rynku z fontanną. Wygląd pochodzi z pokazu „Gołąb miejski”, a wymiary, pióra, barwy, połysk szyi, chód z kiwaniem głową i lot z danych laboratorium ptaków. Chodzi, je okruszki, grucha, czyści pióra, kąpie się, drzemie i lata.",
+      "kind": "lab",
+      "kit": "BirdKit",
+      "phrases": ["zwierzęta", "ptak", "gołąb", "pióra", "lot", "gruchanie", "stado", "rynek"],
+      "saved": ["gameLab.city-pigeon."],
+      "art": {
+        "bg": ["#e0b873", "#7a5a44"],
+        "svg": "<path d=\"M0 92H200V120H0Z\" fill=\"#6d5a50\"/><path d=\"M20 98H60M80 104H130M150 98H190\" stroke=\"#54443c\" stroke-width=\"3\"/><path d=\"M150 20H186V92H150Z\" fill=\"#c97b57\"/><path d=\"M158 32H166V46H158ZM172 32H180V46H172Z\" fill=\"#fff3c4\"/><path d=\"M70 58Q96 46 130 76L158 94L124 92Q96 104 74 90Z\" fill=\"#a3abb6\"/><path d=\"M104 66L114 88M120 74L130 90\" stroke=\"#1c1e22\" stroke-width=\"6\"/><path d=\"M64 42Q78 50 80 76Q70 82 66 70Z\" fill=\"#2f8f6a\"/><path d=\"M66 66Q76 74 78 84Q70 86 66 76Z\" fill=\"#8b4a94\"/><circle cx=\"66\" cy=\"38\" r=\"10\" fill=\"#4d5662\"/><circle cx=\"63\" cy=\"36\" r=\"2.6\" fill=\"#e8701a\"/><path d=\"M57 38L46 42L57 42Z\" fill=\"#33363b\"/><path d=\"M94 98V110M108 98V110\" stroke=\"#c4484c\" stroke-width=\"4\"/>"
+      }
+    },
+    {
+      "file": "labs/pigeon-beauty.html",
+      "cat": "poligon",
+      "name": "Our pigeon, beautified",
+      "namePl": "Nasz gołąb z upiększeniami",
+      "doc": "docs/labs/pigeon-beauty.md",
+      "desc": "The rock dove of the birds lab — the same bird, walk and flight from published data — plus eleven graphic extras switched one by one: barbed feathers, down and breeze, smooth neck gloss, a living eye, scaly legs, a town square, sun shafts, dust, contact shade, depth of field, warm colours.",
+      "descPl": "Gołąb skalny z laboratorium ptaków — ten sam ptak, chód i lot z danych — i jedenaście upiększeń włączanych osobno: pióra z promieniami, puch i wiatr, gładki połysk szyi, żywe oko, łuski na nogach, rynek, smugi słońca, pył, cienie w zakamarkach, głębia ostrości, ciepłe barwy.",
+      "kind": "lab",
+      "kit": "BirdKit",
+      "phrases": ["zwierzęta", "ptak", "gołąb", "pióra", "skrzydła", "lot", "rynek"],
+      "saved": ["gameLab.pigeon-beauty."],
+      "art": {
+        "bg": ["#9cc0de", "#8f8478"],
+        "svg": "<path d=\"M0 90H200V120H0Z\" fill=\"#a59a8c\"/><path d=\"M150 0L90 120H124L196 0Z\" fill=\"#fff3c4\" opacity=\".28\"/><path d=\"M70 58Q96 46 134 80L166 102L128 98Q96 110 74 92Z\" fill=\"#c3cad2\"/><path d=\"M104 68L116 92M122 76L132 94\" stroke=\"#24262c\" stroke-width=\"6\"/><path d=\"M64 42Q78 50 80 76Q70 82 66 70Z\" fill=\"#3fae5a\"/><path d=\"M66 64Q78 72 79 86Q70 88 66 76Z\" fill=\"#b06ab8\"/><circle cx=\"66\" cy=\"38\" r=\"10\" fill=\"#5b6572\"/><circle cx=\"63\" cy=\"36\" r=\"3\" fill=\"#ff8a2a\"/><circle cx=\"62.4\" cy=\"35.4\" r=\"1\" fill=\"#fff\"/><path d=\"M57 38L46 42L57 42Z\" fill=\"#33363b\"/><path d=\"M96 102V113M110 102V113\" stroke=\"#d9564c\" stroke-width=\"4\"/>"
+      }
+    },
+    {
       "file": "kraina-wulkanu/index.html",
       "blank": true,
       "cat": "shows",
@@ -1916,6 +1984,11 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "kora": "bark",
+    "liście": "leaves",
+    "rynek": "town square",
+    "gruchanie": "cooing",
+    "stado": "flock",
     "skrzydła": "wings",
     "pływanie": "swimming",
     "kura": "hen",

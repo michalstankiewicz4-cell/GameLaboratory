@@ -4,9 +4,9 @@
 //     far — „światło” z mapą cienia rynku dla smug i pyłu ({ shadow, color, intensity }), update(camera), dispose() }
 // W środku liczy się w jednostkach 0,3 m (skala wzorów z pokazu); grupa ma skalę 0,3. Rynek ma 60 × 60 m; pas 20–25 m od środka jest pusty,
 // bo tamtędy lata ptak (promień 22 m).
-import * as THREE from '../../vendor/three/three.module.js';
-import { NATURE, NOISE, WIND, hook, swap, deform, instanced } from '../render/nature/parts.js';
-import { translucent } from '../render/translucency.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
+import { NATURE, NOISE, WIND, hook, swap, deform, instanced } from '../../../render/nature/parts.js';
+import { translucent } from '../../../render/translucency.js';
 
 const U = 0.3, HALF = 100, V3 = THREE.Vector3, C = (h) => new THREE.Color(h), lerp = (a, b, t) => a + (b - a) * t;
 let _s = 1337; const seed = (n) => { _s = n >>> 0; };

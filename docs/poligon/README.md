@@ -16,9 +16,5 @@ a kopia stąd znika. Plan i kolejność kopiowania: `docs/guides/poligon.md`.
 - [Gra strategiczna](war.md) — sześć armii na prawdziwej mapie Europy (`labs/war.html`).
 - [Losowość](randomness.md) — rzut kostką, π z wykałaczek (`labs/randomness.html`).
 - [Blackjack](blackjack.md) — nauka liczenia kart (`labs/blackjack.html`).
-- Dęby: [z symulacji](oak.md) (`labs/oak.html`), [nasz z upiększeniami](oak-beauty.md) (`labs/oak-beauty.html`). Zwykły dąb jest u nas
-  w laboratorium biologicznym.
-- Gołębie: [miejski z danych](city-pigeon.md) (`labs/city-pigeon.html`), [nasz z upiększeniami](pigeon-beauty.md) (`labs/pigeon-beauty.html`).
-  Zwykły gołąb jest u nas w laboratorium ptaków (`docs/labs/birds/pigeon.md`).
 
 Laboratoria skopiowane do nas wcześniej są od 2026-12-26 skasowane z poligonu; ich opisy są w `docs/labs/` i `docs/scene/`.

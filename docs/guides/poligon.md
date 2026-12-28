@@ -235,6 +235,14 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
 - `animal-lab.js` prowadzi teraz listę gatunków i przełącza je w miejscu; opisy gatunków leżą w folderze laboratorium.
 - Modele i ruch bez zmian: siatki i macierze dziesięciu gatunków są takie same jak na poligonie (porównane sumy kontrolne).
 
+### 13. Dęby i gołębie — ✅ 2026-12-28, GameLaboratory 0.209.0
+
+- Dąb z symulacji i gołąb miejski z danych mają własny renderer i scenę; zmienione tylko zapisy, strony i drobiazgi (progi w shaderach, gesty).
+- Nasz dąb to nasze laboratorium biologiczne w trybie `data-mode="oak"` (wspólna scena bazowa), a nasz gołąb — wspólna strona zwierząt.
+  Siatka drzewa `createTreeView(tree, { fine: true })` połączona z naszą; bez `fine` wynik jest taki jak wcześniej.
+- `js/world/meadow.js` i `square.js` → `js/envs/land/scenery/`. Potok kamery dostał przejścia `setMid`; z poligonu zostaje do wzięcia
+  bufor szablonu (`setStencil`), potrzebny dopiero silnikowi spalinowemu.
+
 ## Czego nie kopiować
 
 Kod gry Tornado.io (`js/game/`, `index.html`), pliki współpracy (`docs/gamelaboratory-fixes.md`,

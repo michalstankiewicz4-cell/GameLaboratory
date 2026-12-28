@@ -85,7 +85,10 @@
     "js/labs/common-frog/common-frog.js": "js/labs/frogs/common-frog.js",
     "docs/labs/common-frog.md": "docs/labs/frogs/common-frog.md",
     "js/labs/tree-frog/tree-frog.js": "js/labs/frogs/tree-frog.js",
-    "docs/labs/tree-frog.md": "docs/labs/frogs/tree-frog.md"
+    "docs/labs/tree-frog.md": "docs/labs/frogs/tree-frog.md",
+    "js/world/meadow.js": "js/envs/land/scenery/meadow.js",
+    "js/world/square.js": "js/envs/land/scenery/square.js",
+    "ui/pages/oak-beauty.css": "ui/pages/beauty.css"
   },
   "adapted": {
     "js/core/stage.js": "js/labs/shared/lab-stage.js",
@@ -195,6 +198,12 @@
       "commit": "af569ab",
       "how": "kopia"
     },
+    "docs/labs/city-pigeon.md": {
+      "from": "docs/labs/city-pigeon.md",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "docs/labs/film-camera.md": {
       "from": "docs/labs/film-camera.md",
       "repo": "poligon",
@@ -241,6 +250,24 @@
       "from": "docs/labs/rocks.md",
       "repo": "poligon",
       "commit": "45180e0",
+      "how": "kopia"
+    },
+    "docs/labs/oak-beauty.md": {
+      "from": "docs/labs/oak-beauty.md",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "docs/labs/oak.md": {
+      "from": "docs/labs/oak.md",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "docs/labs/pigeon-beauty.md": {
+      "from": "docs/labs/pigeon-beauty.md",
+      "repo": "poligon",
+      "commit": "d729dc9",
       "how": "kopia"
     },
     "docs/labs/reptiles/chameleon.md": {
@@ -579,6 +606,18 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/envs/land/scenery/meadow.js": {
+      "from": "js/world/meadow.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "js/envs/land/scenery/square.js": {
+      "from": "js/world/square.js",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "js/envs/sky/skykit.js": {
       "from": "js/envs/sky/skykit.js",
       "repo": "gl",
@@ -606,7 +645,7 @@
     "js/labs/biology/biology.js": {
       "from": "js/labs/biology/biology.js",
       "repo": "poligon",
-      "commit": "6f82917",
+      "commit": "d729dc9",
       "how": "kopia"
     },
     "js/labs/birds/bird.js": {
@@ -1602,7 +1641,7 @@
     "js/models/plants/growkit/mesh.js": {
       "from": "js/models/plants/growkit/mesh.js",
       "repo": "poligon",
-      "commit": "6f82917",
+      "commit": "d729dc9",
       "how": "kopia"
     },
     "js/models/plants/growkit/species.js": {
@@ -1857,18 +1896,6 @@
       "commit": "6f82917",
       "how": "kopia"
     },
-    "js/world/meadow.js": {
-      "from": "js/world/meadow.js",
-      "repo": "poligon",
-      "commit": "d729dc9",
-      "how": "kopia"
-    },
-    "js/world/square.js": {
-      "from": "js/world/square.js",
-      "repo": "poligon",
-      "commit": "d729dc9",
-      "how": "kopia"
-    },
     "labs/animal-genetics.html": {
       "from": "labs/animal-genetics.html",
       "repo": "poligon",
@@ -2067,6 +2094,12 @@
       "commit": "9857342",
       "how": "kopia"
     },
+    "ui/pages/beauty.css": {
+      "from": "ui/pages/oak-beauty.css",
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
+    },
     "ui/pages/biology.css": {
       "from": "ui/pages/biology.css",
       "repo": "poligon",
@@ -2149,12 +2182,6 @@
       "from": "ui/pages/rocks.css",
       "repo": "poligon",
       "commit": "45180e0",
-      "how": "kopia"
-    },
-    "ui/pages/oak-beauty.css": {
-      "from": "ui/pages/oak-beauty.css",
-      "repo": "poligon",
-      "commit": "d729dc9",
       "how": "kopia"
     },
     "ui/pages/oak.css": {
