@@ -3,6 +3,17 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.17 — 2026-12-28 (szybsze sprawdzanie)
+
+Te same kontrole i próbki, mniej czekania.
+
+- **Doktor modeli 1.22.3** bada wszystkie modele dwa razy szybciej (z 9,2 do 4,5 min), z tym samym wynikiem: kontrola ścian odwróconych do
+  środka szuka trafień w drzewie trójkątów zamiast sprawdzać każdy.
+- **`node tools/quality.mjs --changed`** otwiera tylko strony, których dotyczy zmiana.
+- **Pełna kontrola na GitHubie** ma 18 części równych według zmierzonych czasów, a na końcu jeden raport z jedną historią. Strony
+  z nienaprawionym błędem i najbliższe zmianie idą pierwsze.
+- Reguły statyczne widzą też kod po komentarzu z gwiazdką (`kinds/*.js`), który wcześniej chował go przed nimi. Nowych błędów tam nie ma.
+
 ## Program 0.204.16 — 2026-12-28 (kontrola jakości: cztery nowe sprawdzenia)
 
 Rodziny błędów, które wróciły w drugim audycie GPT. Laboratoria nie były nimi jeszcze badane w przeglądarce.

@@ -377,7 +377,7 @@ function triTree(o) {
   function hit(r, far) {
     if (!T) return null;
     const ox = r.origin.x, oy = r.origin.y, oz = r.origin.z, dx = r.direction.x, dy = r.direction.y, dz = r.direction.z;
-    const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
+    const ix = 1 / (dx || 1e-30), iy = 1 / (dy || 1e-30), iz = 1 / (dz || 1e-30);   // promień wzdłuż osi po ścianie pudełka: 0 · ∞ to NaN i pudełko by przepadło
     let best = far, bi = -1; const stack = [0];
     while (stack.length) {
       const nd = nodes[stack.pop()];
@@ -435,6 +435,9 @@ export function examine(root, opts = {}) {
   });
   lap('inverted', t);
 
+  // bounding-volume trees of the pieces' triangles in world space (facing, seethrough): built once, when first needed
+  const treeOf = new Map(), tree = (o) => { let x = treeOf.get(o); if (!x) treeOf.set(o, x = triTree(o)); return x; };
+
   // facing: for open one-sided surfaces, cast a ray from each sampled face along its normal and one against it;
   // a face whose front is boxed in by the model while its back looks out to open space points inward
   t = performance.now();
@@ -442,11 +445,14 @@ export function examine(root, opts = {}) {
     const solidAll = meshes.filter((m) => !m.nan);
     const cand = solidAll.filter((m) => !closedShape(m.g) && m.tris >= 20 && matsOf(m.o).every((x) => x.side === THREE.FrontSide));
     if (cand.length) {
-      const objs = solidAll.map((m) => m.o), saved = new Map();
-      objs.forEach((o) => matsOf(o).forEach((x) => { if (!saved.has(x)) saved.set(x, x.side); x.side = THREE.DoubleSide; }));
+      const trees = solidAll.map((m) => tree(m.o)), at = new THREE.Vector3();
       const ray = new THREE.Raycaster(), c = new THREE.Vector3(), nn = new THREE.Vector3(), o = new THREE.Vector3();
       const nmat = new THREE.Matrix3().getNormalMatrix(root.matrixWorld);   // wierzchołki w układzie korzenia, promienie w świecie
-      const gy = opts.ground, hits = (from, dir) => { ray.set(from, dir); ray.far = L * 2; return ray.intersectObjects(objs, false).length + (gy != null && dir.y < -1e-6 && from.y >= gy - 1e-4 ? 1 : 0); };   // the ground stops a ray going down
+      // does a ray meet anything (both sides of every face)? yes or no is enough, so the first piece hit ends the search
+      const gy = opts.ground, hits = (from, dir) => {
+        if (gy != null && dir.y < -1e-6 && from.y >= gy - 1e-4) return true;   // the ground stops a ray going down
+        ray.set(from, dir); return trees.some((t) => (t.box.containsPoint(from) || ray.ray.intersectBox(t.box, at)) && t.hit(ray.ray, L * 2));
+      };
       for (const m of cand) {
         const step = Math.max(1, Math.floor(m.tris / 48));
         const off = Math.max(1e-5 * L, Math.min(0.002 * L, 0.01, 0.005 * m.box.getSize(v0).length()));
@@ -458,11 +464,10 @@ export function examine(root, opts = {}) {
           // rays start just off the face: 0.2 % of the model, at most 1 cm and 0.5 % of the piece — a thin part (a kerb on
           // a 40 m street, the wall of a bottle on a laboratory bench) must not be stepped over
           const front = hits(o.copy(c).addScaledVector(nn, off), nn), back = hits(o.copy(c).addScaledVector(nn, -off), nn.clone().negate());
-          if (front > 0 && back === 0) inward++; else if (front === 0 && back > 0) outward++;
+          if (front && !back) inward++; else if (!front && back) outward++;
         }
         if (inward >= 5 && inward > outward * 2) add('facing', [m], `${inward} of ${inward + outward} sampled faces point inward (reverse the triangle winding)`);
       }
-      saved.forEach((side, x) => { x.side = side; });
     }
   }
   lap('facing', t);
@@ -478,7 +483,7 @@ export function examine(root, opts = {}) {
     objs.forEach((o) => matsOf(o).forEach((x) => { if (!sides.has(x)) sides.set(x, x.side); x.side = THREE.DoubleSide; }));   // so backs are hit too
     // the first hit, the same as intersectObjects(objs)[0] (both sides of every face, as the check sets them), found
     // through a bounding-volume tree of each piece's triangles in world space instead of testing every triangle
-    const trees = objs.map(triTree), entry = new THREE.Vector3(), order = [];
+    const trees = objs.map(tree), entry = new THREE.Vector3(), order = [];
     const firstHit = () => {
       order.length = 0;
       for (let i = 0; i < trees.length; i++) {

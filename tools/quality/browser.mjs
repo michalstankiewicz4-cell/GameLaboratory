@@ -31,6 +31,9 @@ const JUNK = { w: 1e9, h: 'x', mode: 'zzz', kind: 'zzz', scale: -1e9, size: 'x',
   items: 'x', layers: [null, 5], list: {}, els: 'x', screens: 5, hud: 'x', map: null, water: 7, sky: [], weather: 5, look: 'x', version: 1e9,
   objects: [null], camera: { pos: 'x' }, env: 7, rules: 'x', settings: [], audio: { music: 'x' }, keys: null, saved: 'x', cycle: 3, power: 'x' };
 
+// które tryby ma strona: zapisy gry — gotowe sceny; wyciek — laboratoria; szybkie zmiany — laboratoria i strony, które wczytują
+// pliki (edytor, strona gry); próby naprawionych błędów — strony, które je mają
+export const fits = (p, mode) => (mode === 'saves' ? p.url.startsWith('editor/index.html?scene=') : mode === 'leak' ? !!p.lab : mode === 'race' ? raceFits(p) : mode === 'tests' ? PAGE_TESTS.some((t) => t.page === p.url) : true);
 export function pagesFromCatalog(catalog) {
   const out = [{ url: 'index.html', lab: null }];
   for (const l of catalog.labs) out.push({ url: l.file, lab: (/^labs\/([^/?]+)\.html/.exec(l.file) || [])[1] || null });
@@ -49,7 +52,7 @@ function keysOf(root, lab) {
   return [...keys];
 }
 
-export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak', 'tests', 'race'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
+export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak', 'tests', 'race'], jobs = 4, settle = 2500, timeout = 60000, selfTest = true, log = () => {} }) {
   // psuje się to, co zapisał czysty przebieg — bez niego nie ma czego psuć, więc wchodzi do planu sam
   if (modes.includes('mutate') && !modes.includes('clean')) modes = ['clean', ...modes];
   const pw = loadPlaywright();
@@ -64,12 +67,8 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   for (const p of pages) {
     const why = SKIP_PAGES[p.url] || null;
     if (why) { skipped.push({ page: p.url, why }); continue; }
-    for (const mode of modes) {
-      // zapisy gry — tylko gotowe sceny; wyciek — tylko laboratoria (inne strony tych trybów nie mają)
-      if (mode === 'saves' && !p.url.startsWith('editor/index.html?scene=')) continue;
-      if (mode === 'leak' && !p.lab) continue;
-      if (mode === 'race' && !raceFits(p)) continue;   // laboratoria i strony, które wczytują pliki (edytor, strona gry)
-      if (mode === 'tests' && !PAGE_TESTS.some((t) => t.page === p.url)) continue;   // próby naprawionych błędów — strony, które je mają
+    for (const mode of p.modes || modes) {   // p.modes — tryby tej strony w tej części (tools/quality/plan.mjs)
+      if (!fits(p, mode)) continue;
       queue.push({ ...p, mode });
     }
   }
@@ -164,9 +163,10 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   const runAll = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await one(list[i++]); })); };
   try {
     // próba, która nie widzi własnej złej próbki, nie może dać zielonego wyniku
-    for (const [mode, test] of Object.entries({ race: raceSelfTest, leak: leakSelfTest, api: probeSelfTest })) if (queue.some((j) => j.mode === mode)) {
+    for (const [mode, test] of Object.entries({ race: raceSelfTest, leak: leakSelfTest, api: probeSelfTest })) if (selfTest && queue.some((j) => j.mode === mode)) {
       const b = await launch(); try { for (const msg of await test(b, base, root)) findings.push({ level: 'incomplete', rule: 'quality/self-test', page: '', mode, msg }); } finally { await closeNow(b); }
     }
+    log('self-test done');
     for (const clean of [true, false]) {
       const part = queue.filter((j) => (j.mode === 'clean') === clean);
       await runAll(part.filter((j) => !heavy(j)), jobs);

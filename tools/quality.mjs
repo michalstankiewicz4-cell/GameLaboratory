@@ -12,22 +12,28 @@
 // strona się nie otworzyła albo nie skończyła ładowania). Zielony wynik nigdy nie znaczy „nic nie sprawdzono”.
 //   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json,mutate,api,saves,leak,tests,race] [--jobs=4]
 //                          [--settle=2500] [--timeout=60000] [--shard=1/4] [--out=tools/out/quality]
-//   --shard=i/n — tylko co n-ta strona katalogu, od i-tej (CI dzieli przeglądarkę na n równoległych zadań);
+//                          [--changed[=commit]] [--first=historia] [--merge=folder]
+//   --shard=i/n — część i z n: zadania (strona × tryb) rozdzielone po równo według czasów z poprzedniej kontroli
+//     (tools/quality/plan.mjs, times.json); samosprawdzenie prób w przeglądarce robi część 1;
+//   --changed — tylko strony, których dotyczą zmiany (tools/quality/changed.mjs): niezapisane w gicie albo, gdy ich nie ma,
+//     ostatni commit; --changed=<commit> — wszystko od niego;
+//   --first=ścieżka — historia, z której bierze kolejność: strony z nienaprawionym błędem idą pierwsze (domyślnie --history);
+//   --merge=folder — składa raporty części (report.json w podfolderach) w jeden, z jedną historią; brak części — niepełne
 //   --timeout — limit ładowania strony [ms] (wolniejsza maszyna, np. GitHub Actions — dłuższy)
 //   --history=ścieżka — plik historii (domyślnie <out>/history.json); --no-history — bez historii
 // Historia (tools/quality/history.mjs): każdy błąd z pierwszym i ostatnim wykryciem i liczbą przebiegów; podział na nowe,
 // powracające, trwałe, zniknięte (miejsce sprawdzone) i niesprawdzone; statystyka reguł.
 // Wyjątki ze znanym powodem: tools/quality/allow.json. Opis: docs/tools/quality.md.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { RULES, runRules, selfTest, jsFiles, htmlPages, isModule, catalogFindings, jsOnlyFindings } from './quality/static.mjs';
-import { runBrowser, pagesFromCatalog } from './quality/browser.mjs';
-import { raceFits } from './quality/race.mjs';
-import { PAGE_TESTS } from './quality/tests/pages.mjs';
+import { runBrowser, pagesFromCatalog, fits } from './quality/browser.mjs';
+import { changedFiles, touched } from './quality/changed.mjs';
+import { plan, inOrder, badPages, loadTimes } from './quality/plan.mjs';
 import { loadHistory, updateHistory, historySelfTest } from './quality/history.mjs';
 import { scripts } from './shared/html.mjs';
 
@@ -36,6 +42,7 @@ const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=
 const flag = (k) => process.argv.includes(`--${k}`);
 const onlyStatic = flag('static'), onlyBrowser = flag('browser');
 const doStatic = !onlyBrowser || onlyStatic, doBrowser = !onlyStatic || onlyBrowser;
+const MERGE = arg('merge', null), changed = process.argv.find((x) => x === '--changed' || x.startsWith('--changed='));
 const OUT = resolve(ROOT, arg('out', 'tools/out/quality'));
 const shown = (p) => { const r = relative(ROOT, p); return r.startsWith('..') ? p : r; };   // ścieżka do wypisania: względna, gdy w repozytorium
 
@@ -110,7 +117,8 @@ if (doStatic) {
   report.static = { files: js.length + html.length, js: js.length, html: html.length, rules: ['js/syntax', ...RULES.map((r) => r.id), 'catalog/coverage', 'tests/regression'], tests: tests.n, findings: st.length };
   say(`static: ${js.length} JS files, ${html.length} pages, ${report.static.rules.length} rules, ${tests.n} regression tests — ${st.length} finding(s)`);
 }
-if (doBrowser) {
+if (MERGE != null) merge(resolve(ROOT, MERGE));
+else if (doBrowser) {
   const want = arg('pages', '').split(',').filter(Boolean);
   // zła konfiguracja to sprawdzenie niepełne (kod 2), nie PASS z pustą albo inną kontrolą
   const conf = (msg) => incomplete.push({ rule: 'browser/bad-config', msg }), n0 = incomplete.length;
@@ -120,8 +128,14 @@ if (doBrowser) {
   if (!(Number.isFinite(limit) && limit > 0)) conf(`--timeout: milliseconds > 0 (got ${arg('timeout', '')})`);
   const listed = pagesFromCatalog(CAT), lost = want.filter((w) => !listed.some((p) => p.url.includes(w)));
   if (lost.length) conf(`--pages: no page matches ${lost.map((w) => `"${w}"`).join(', ')}`);
-  const pages = listed.filter((p) => !want.length || want.some((w) => p.url.includes(w))).filter((_, i) => i % sn === si);
+  let pages = listed.filter((p) => !want.length || want.some((w) => p.url.includes(w))), near = null;
+  if (changed) try {
+    const files = changedFiles(ROOT, changed.slice('--changed='.length)), r = touched(ROOT, listed, files); near = r.near; pages = pages.filter((p) => near.has(p.url));
+    report.changed = { files, pages: pages.map((p) => p.url), everything: r.all };
+    say(`changed: ${files.length} file(s) → ${pages.length} page(s)${r.all.length ? ` — every page, because no page is seen to load ${r.all.slice(0, 3).join(', ')}` : pages.length && pages.length < 12 ? ': ' + pages.map((p) => p.url).join(', ') : ''}`);
+  } catch (e) { conf(`--changed: ${String(e.stderr || e.message).trim().split('\n')[0]}`); }
   if (incomplete.length > n0) { /* zła konfiguracja: nic nie uruchomione */ }
+  else if (!pages.length && changed) { say('changed: nothing to open in the browser'); report.browser = { pages: 0, modes: [], runs: [], skipped: [], slow: [], shard: `${si + 1}/${sn}` }; }
   else if (!pages.length) incomplete.push({ rule: 'browser/no-pages', msg: `no pages to open${want.length ? ` for --pages=${want.join(',')}` : ''}` });
   else {
     const MODES = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak', 'tests', 'race'];
@@ -130,19 +144,21 @@ if (doBrowser) {
     if (badModes.length) incomplete.push({ rule: 'browser/bad-config', msg: `unknown --modes: ${badModes.map((m) => `"${m}"`).join(', ')} (modes: ${MODES.join(', ')})` });
     else if (!Number.isInteger(jobs) || jobs < 1) incomplete.push({ rule: 'browser/bad-config', msg: `--jobs must be a whole number ≥ 1 (got ${arg('jobs', 4)})` });
     else {
+      const part = plan(pages, modes, { shards: sn, times: loadTimes(), fits })[si];
+      pages = inOrder(part, { near, bad: badPages(resolve(ROOT, arg('first', arg('history', join(OUT, 'history.json'))))) });
       say(`browser: ${pages.length} pages × ${modes.length} modes (${modes.join(', ')})`);
-      if (sn > 1) say(`shard ${si + 1}/${sn}`);
-      const b = await runBrowser({ root: ROOT, pages, modes, jobs, settle, timeout: limit, log: say });
+      if (!pages.length) say('no task for this part: there are fewer tasks than parts');
+      if (sn > 1) say(`shard ${si + 1}/${sn} — about ${Math.round(part.seconds / 60)} min on the GitHub runner`);
+      const b = await runBrowser({ root: ROOT, pages, modes: modes.includes('mutate') && !modes.includes('clean') ? ['clean', ...modes] : modes, jobs, settle, timeout: limit, selfTest: si === 0, log: say });
       if (b.error) incomplete.push({ rule: 'browser/unavailable', msg: b.error });
       for (const f of b.findings) (f.level === 'incomplete' ? incomplete : findings).push(f);
       // pokrycie: każda strona × tryb — przebieg albo jawny powód pominięcia
       if (!b.error) {
         const done = new Set([...b.runs.map((r) => `${r.page}|${r.mode}`), ...b.skipped.map((s) => `${s.page}|${s.mode || '*'}`)]);
-        const fits = (p, m) => (m === 'saves' ? p.url.startsWith('editor/index.html?scene=') : m === 'leak' ? !!p.lab : m === 'race' ? raceFits(p) : m === 'tests' ? PAGE_TESTS.some((t) => t.page === p.url) : true);   // tryby tylko dla scen / laboratoriów
-        const miss = pages.flatMap((p) => modes.filter((m) => fits(p, m) && !done.has(`${p.url}|${m}`) && !done.has(`${p.url}|*`)).map((m) => `${p.url} [${m}]`));
+        const miss = pages.flatMap((p) => p.modes.filter((m) => fits(p, m) && !done.has(`${p.url}|${m}`) && !done.has(`${p.url}|*`)).map((m) => `${p.url} [${m}]`));
         if (miss.length) incomplete.push({ rule: 'browser/not-run', msg: `${miss.length} page × mode not run and not skipped: ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? '…' : ''}` });
       }
-      report.browser = { pages: pages.length, modes, runs: b.runs, skipped: b.skipped, slow: b.slow || [] };
+      report.browser = { pages: pages.length, modes, runs: b.runs, skipped: b.skipped, slow: b.slow || [], shard: `${si + 1}/${sn}` };
     }
   }
 }
@@ -184,6 +200,21 @@ if (hist) { const c = hist.classes; say(`history: ${c.new.length} new, ${c.retur
 for (const f of [...incomplete, ...errors]) say(`${f.level === 'error' ? 'ERROR' : 'INCOMPLETE'} ${f.rule} ${where(f)} — ${f.msg}`);
 say(`${['PASS', 'FAIL', 'INCOMPLETE'][code]} — ${errors.length} error(s), ${warnings.length} warning(s), ${incomplete.length} incomplete, ${allowed.length} allowed · report: ${shown(join(OUT, 'report.md'))}`);
 process.exit(code);
+
+// raporty części pełnej kontroli w jeden: wyniki, przebiegi i braki razem; brakująca albo popsuta część — sprawdzenie niepełne
+function merge(dir) {
+  const got = new Set(), B = { pages: 0, modes: [], runs: [], skipped: [], slow: [], shard: 'merged' }, urls = new Set(); let of = 0;
+  const lost = (msg) => incomplete.push({ rule: 'browser/shard-missing', msg });
+  for (const n of existsSync(dir) ? readdirSync(dir).sort() : []) {
+    const f = join(dir, n, 'report.json'); if (!existsSync(f)) continue;
+    let r; try { r = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { lost(`${n}: ${e.message}`); continue; }
+    for (const k of ['errors', 'warnings', 'allowed']) findings.push(...(r[k] || [])); incomplete.push(...(r.incomplete || []));
+    const b = r.browser; if (!b) continue; const m = /^(\d+)\/(\d+)$/.exec(b.shard || ''); if (m) { got.add(+m[1]); of = Math.max(of, +m[2]); }
+    B.runs.push(...b.runs); B.skipped.push(...b.skipped); for (const x of b.slow) if (!B.slow.some((y) => y.page === x.page)) B.slow.push(x); for (const x of b.modes) if (!B.modes.includes(x)) B.modes.push(x); for (const x of b.runs) urls.add(x.page);
+  }
+  if (!of) lost(`no shard reports in ${shown(dir)}`); else for (let i = 1; i <= of; i++) if (!got.has(i)) lost(`shard ${i}/${of} left no report — its pages were not checked`);
+  B.pages = urls.size; report.browser = B; say(`merged: ${got.size} of ${of} shard(s), ${B.runs.length} runs on ${B.pages} pages`);
+}
 
 // historia w raporcie: podział wyników tego przebiegu i statystyka reguł (od początku historii)
 function historyMd({ history: h, classes: c }) {

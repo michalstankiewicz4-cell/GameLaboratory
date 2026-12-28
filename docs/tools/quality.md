@@ -9,7 +9,7 @@ każdej strony, także z zepsutym zapisem w pamięci przeglądarki.
 node tools/quality.mjs                    # całość: statyczna + przeglądarka
 node tools/quality.mjs --static           # tylko statyczna (kilka sekund, bez Playwright)
 node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, tylko strony z tym fragmentem adresu
-  --modes=clean,values,json,mutate,api,saves,leak,tests,race   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --out=tools/out/quality
+  --modes=clean,values,json,mutate,api,saves,leak,tests,race   --jobs=4   --settle=2500   --timeout=60000   --shard=1/4   --changed[=commit]   --out=tools/out/quality
   --history=tools/out/quality/history.json   --no-history
 node tools/quality/tests/run.mjs --only=P-61   # jedna próba naprawionego błędu, z liczbami
 ```
@@ -18,10 +18,25 @@ W CI (`check.yml`) przy każdym wypchnięciu idzie tylko część bez przegląda
 (ok. 45 min) ruszają na życzenie (właściciel, 2026-12-28): Actions → Check → Run workflow albo `gh workflow run check.yml`.
 
 Zła wartość (`--pages` z frazą bez strony, `--shard`, `--timeout`, `--settle`) — sprawdzenie niepełne, nic nie jest otwierane.
-`--shard=i/n` — co n-ta strona katalogu od i-tej; `--timeout` — limit ładowania strony [ms]. W CI przeglądarka jest
-podzielona na równoległe zadania z limitem 150 s na stronę: `quality` (tryby `clean,values,json,mutate`) w 6 częściach, po 2
-strony naraz, `quality-api` (próby API) w 8 i `quality-saves-leak` (zapisy gry i wyciek) w 8, `quality-tests-race` (próby naprawionych błędów i dwie szybkie zmiany) w 6, strona po stronie — programowa
-karta graficzna runnera GitHub jest kilka razy wolniejsza niż lokalna.
+`--timeout` — limit ładowania strony [ms].
+
+**Tylko to, co zmienione** (`--changed`, 0.204.17, `tools/quality/changed.mjs`): narzędzie idzie od każdej strony po plikach,
+które ona wczytuje (skrypty, arkusze, importy, wątki, ścieżki w napisach, także złożone: `./kinds/${id}.js`), i otwiera tylko
+strony, które dochodzą do zmienionych plików. Bez wartości — zmiany niezapisane w gicie, a gdy ich nie ma, ostatni commit;
+`--changed=<commit>` — wszystko od niego. Plik, do którego nie prowadzi żadna strona, oznacza badanie wszystkich. Numery
+wersji, opisy i narzędzia wiersza poleceń nie wpływają na strony. Zwykłe użycie po zmianie:
+`node tools/quality.mjs --changed`.
+
+**Kolejność**: najpierw strony, które przy ostatniej kontroli miały nienaprawiony błąd (historia, `--first=ścieżka`), potem
+najbliższe zmianie.
+
+**Pełna kontrola na GitHubie** (na życzenie, `gh workflow run check.yml`; `-f since=<commit>` — tylko strony, których dotyczą
+zmiany od niego): zadania (strona × tryb) są rozdzielone na 18 części równych według czasu z poprzedniej kontroli
+(`--shard=i/n`, `tools/quality/plan.mjs`, `tools/quality/times.json`), z limitem 150 s na stronę — programowa karta graficzna
+runnera GitHub jest kilka razy wolniejsza niż lokalna. Lekkie tryby idą po dwie strony naraz, ciężkie pojedynczo. Zadanie
+`quality-report` składa części w jeden raport z jedną historią (`--merge=folder`); część bez raportu to wynik niepełny.
+Samosprawdzenie prób w przeglądarce robi część 1. Po pełnej kontroli warto odświeżyć czasy:
+`gh run view <numer> --log > dziennik.txt && node tools/quality/times.mjs dziennik.txt`.
 
 **Zaległe klatki** (naprawione w 0.198.0). Chromium bez okna zgłasza kolejne klatki także wtedy, gdy programowa karta nie
 nadąża z rysowaniem. Przy ciężkiej stronie (drzewa GrowKit) rosła kolejka, a proces karty jest w Chromium jeden dla wszystkich

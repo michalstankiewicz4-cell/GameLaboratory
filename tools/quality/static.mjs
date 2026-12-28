@@ -26,7 +26,8 @@ export const isModule = (src) => /^\s*(import|export)\s/m.test(src);
 const lineOf = (src, i) => src.slice(0, i).split('\n').length;
 // tekst bez komentarzy i napisów w komentarzach (żeby słowo w komentarzu nie liczyło się jak kod); długość i wiersze bez zmian
 function code(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:\\'"`])\/\/[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length));
+  // co pierwsze, to komentarz: „/*” w komentarzu do końca wiersza (np. sources/*.js) nie otwiera bloku i nie chowa kodu
+  return src.replace(/(^|[^:\\'"`])\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, a) => (a === undefined ? m.replace(/[^\n]/g, ' ') : a + ' '.repeat(m.length - a.length)));
 }
 
 export const RULES = [
