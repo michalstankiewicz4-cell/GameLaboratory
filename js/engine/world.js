@@ -109,7 +109,12 @@ export function createWorld(container, store, onWarn) {
       // instancje: trzeci poziom — bardzo daleko (3 × próg) wersja daleka uproszczona (js/render/simplify.js), wspólna dla kopii
       const tiny = r.inst && want && (r.showTiny ? d > T * 2.7 : d > T * 3.3);
       if (r.far && tiny !== !!r.showTiny) {
-        if (tiny && !r.tiny) { r.tiny = tinyOf(r.far); r.root.add(r.tiny); inst.add(r.tiny); }
+        if (tiny && !r.tiny) {
+          r.tiny = tinyOf(r.far); r.root.add(r.tiny); inst.add(r.tiny);
+          // światła wersji dalekiej przechodzą do własnej grupy: świecą także wtedy, gdy rysuje się „tiny”, a daleka jest ukryta
+          const lights = []; r.far.traverse((m) => { if (m.isLight) lights.push(m); });
+          if (lights.length) { r.farLights = new THREE.Group(); r.farLights.name = 'far lights'; r.root.add(r.farLights); r.root.updateMatrixWorld(true); lights.forEach((l) => r.farLights.attach(l)); }
+        }
         r.showTiny = tiny; r.far.visible = r.showFar && !tiny; if (r.tiny) r.tiny.visible = tiny;
       }
       if (want === r.showFar) return;
@@ -129,6 +134,7 @@ export function createWorld(container, store, onWarn) {
       }
       r.showFar = want; r.near.visible = !want; if (r.far) r.far.visible = want && !r.showTiny;
       if (!want && r.tiny) { r.showTiny = false; r.tiny.visible = false; }
+      if (r.farLights) r.farLights.visible = want;
     });
   }
   // wersja bardzo daleka: kopia wersji dalekiej (te same materiały i układ) z uproszczoną geometrią
@@ -136,9 +142,9 @@ export function createWorld(container, store, onWarn) {
     const t = far.clone(true), src = [], dst = [], lights = []; t.name = (far.name || 'far') + ' (tiny)';
     far.traverse((m) => src.push(m)); t.traverse((m) => dst.push(m));
     dst.forEach((m, i) => {
-      if (m.isLight) { lights.push(m); return; }   // światła modelu zostają w wersji dalekiej (bez podwójnych)
+      if (m.isLight || m.name === 'instances pick') { lights.push(m); return; }   // światła modelu są jedne (bez podwójnych, updateLod)
       if (!m.isMesh || m.isInstancedMesh || !m.geometry) return;
-      if (inst.has(far, src[i])) m.visible = true;   // ukryta przez instancje — w kopii widoczna (instancje ukryją ją same)
+      const layers = inst.layersOf(far, src[i]); if (layers != null) m.layers.mask = layers | 0;   // rysowana instancją — kopia dostaje warstwy modelu (instancje przejmą ją same)
       m.geometry = simplified(m.geometry);
     });
     lights.forEach((l) => l.removeFromParent());
@@ -198,9 +204,11 @@ export function createWorld(container, store, onWarn) {
     const on = env.surface === 'underground' && env.cave !== CAVE_NONE, def = on && env.cave ? getAsset('cave', env.cave) : null;
     if (on && env.cave && !def && onWarn) onWarn('cave:' + env.cave);
     const key = on ? JSON.stringify(def || {}) : 'null';
-    if (key === lastCave) return; lastCave = key;
-    if (caveTerrain) { scene.remove(caveTerrain.group); caveTerrain.dispose(); caveTerrain = null; }
-    if (on) { caveTerrain = buildCave(def || {}); caveTerrain.group.name = 'cave terrain'; scene.add(caveTerrain.group); }
+    if (key === lastCave) return;
+    const next = on ? buildCave(def || {}) : null;   // najpierw nowa: nieudana budowa zostawia poprzednią i ponawia się przy następnej zmianie
+    if (caveTerrain) { scene.remove(caveTerrain.group); caveTerrain.dispose(); }
+    caveTerrain = next; lastCave = key;
+    if (next) { next.group.name = 'cave terrain'; scene.add(next.group); }
   }
   function syncSpace(env) {
     if (env.surface === 'underground') { stage.setSkyMode('space'); if (skyBody) skyBody.group.visible = false; return; }   // w jaskini: bez nieba
@@ -236,7 +244,7 @@ export function createWorld(container, store, onWarn) {
     if (env.surface === 'land' && env.land && !landDef && onWarn) onWarn('land:' + env.land);
     if (landKey !== lastLand) {
       if (landDef && landDef.map && landDef.map.planet && !spaceReady()) { later(); return; }   // ląd z planety: najpierw BodyKit
-      lastLand = landKey; stage.setLand(landDef);
+      stage.setLand(landDef); lastLand = landKey;   // klucz dopiero po udanej budowie
     }
     stage.setSurface(env.surface === 'land' || env.surface === 'space' || env.surface === 'underground' ? env.surface : 'sea');
     // roślinność: zasób „vegetation” z laboratorium roślin na terenie lądu (bez terenu — nic); brak zasobu — ostrzeżenie
@@ -311,16 +319,33 @@ export function createWorld(container, store, onWarn) {
   // błąd w grze (zachowanie, reguła, UI) nie zatrzymuje rysowania: klatka gry odpada, świat rysuje się dalej; ten sam
   // błąd w konsoli raz (nie co klatkę)
   const failed = new Set();
-  let drawn = 0;
+  const once = (what, e) => { const k = String(e && e.stack || e); if (!failed.has(k) && failed.size < 50) { failed.add(k); console.error(what, e); } };
+  // rysowanie: błąd przemijający gubi jedną klatkę; gdy obraz nie udaje się DRAW_FAILS razy pod rząd, świat staje
+  // i mówi o tym w dzienniku (world.start() rusza go od nowa)
+  const DRAW_FAILS = 120;
+  let due = 0, bad = 0;
   function frame(now) {
     if (!alive) return;
-    // limit klatek gracza (Opcje → Grafika, gfx.fpsCap): klatka za wcześnie — tylko następne wywołanie
+    raf = requestAnimationFrame(frame);
+    // limit klatek gracza (Opcje → Grafika, gfx.fpsCap): terminy co 1/limit s, więc niedopasowanie do odświeżania ekranu
+    // przechodzi na następną klatkę i średnio wychodzi tyle, ile ustawiono; po dłuższej przerwie — od nowa, bez nadrabiania
     const cap = world.gameGfx && world.gameGfx.fpsCap;
-    if (cap && now - drawn < 1000 / cap - 1) { raf = requestAnimationFrame(frame); return; }
-    drawn = now;
-    const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
+    if (cap) {
+      const every = 1000 / cap; if (due - now > every || now - due > every) due = now;
+      if (now < due - 1) return;
+      due += every;
+    }
+    try { draw(now); bad = 0; }
+    catch (e) {
+      once('frame failed', e);
+      if (++bad >= DRAW_FAILS) { cancelAnimationFrame(raf); raf = 0; const t = `The picture stopped: ${bad} frames in a row failed (${e && e.message})`; if (window.LabLog) window.LabLog.add('error', t); else console.error(t); }
+    }
+  }
+  function draw(now) {
+    const real = Math.min(1, Math.max(0, now - last) / 1000), dt = Math.min(0.05, real); last = now;   // real — prawdziwy odstęp, dt — krok gry
     const t = stage.update(dt, camera);
-    if (before) try { before(dt, t); } catch (e) { const k = String(e && e.stack || e); if (!failed.has(k) && failed.size < 50) { failed.add(k); console.error('game frame failed', e); } }
+    if (before) try { before(dt, t); } catch (e) { once('game frame failed', e); }
+    if (!alive) return;   // gra zamknęła świat w swojej klatce
     // kosmos: słońce w scenie (ciało „Sol”) jest źródłem światła — ciała niebieskie oświetla jego położenie, statki
     // światło sceny z jego kierunku (od środka kadru); czarna dziura w scenie — soczewkowanie, słońce — flara i promienie
     // (efekty kosmosu potoku kamery, js/render/space-fx.js)
@@ -347,15 +372,15 @@ export function createWorld(container, store, onWarn) {
     while (fxAcc >= FX_STEP && fxN < 6) { fxLib.step(camera); built.forEach((r) => r.dmg && r.dmg.step()); dmgFx.step(); fxAcc -= FX_STEP; fxN++; }
     if (fxN === 6) fxAcc = 0;
     inst.update();   // macierze świata i instancje (po zachowaniach i LOD, przed rysowaniem)
-    merge.update();  // sklejone części: co się ruszyło, wypada; reszta jedną siatką na materiał
+    merge.update(real);  // sklejone części: co się ruszyło, wypada; reszta jedną siatką na materiał
     if (window.LabPerf) window.LabPerf.begin(renderer);   // okno Wydajność i dolny pasek (edytor)
     syncView();   // kamera rysująca: perspektywa albo rzut ortograficzny (iso, z góry)
     // macierze świata policzyło już inst.update() — renderer nie przechodzi drzewa sceny drugi raz
     scene.matrixWorldAutoUpdate = false;
     try { if (fxLib.lensing) fxLib.render(renderer, scene, view, (target) => look.render(scene, view, target)); else look.render(scene, view); } finally { scene.matrixWorldAutoUpdate = true; }
     if (window.LabPerf) window.LabPerf.end(renderer);
-    raf = requestAnimationFrame(frame);
   }
+  let drawOwner = null;   // para (geometria, materiał…) instancji → obiekt, któremu liczy się jej wywołanie; na czas jednego badania
   const world = {
     renderer, scene, camera, root, built, stage, look, merge, pending, syncObjects, syncPlaces, syncEnv, bounds, effect,
     get weatherNow() { return weatherNow; },
@@ -385,16 +410,19 @@ export function createWorld(container, store, onWarn) {
     partsOf: (o) => { const r = current(o); return r && r.parts ? r.parts.map((l) => worldBox(l, o)) : null; },
     // przestrzeń ładunkowa modelu (kit.cargo, np. skrzynia śmieciarki) w świecie: luźna bryła w niej to ładunek, nie zderzenie
     cargoOf: (o) => { const r = current(o); return r && r.cargo ? r.cargo.map((l) => worldBox(l, o)) : null; },
-    // model rysowany instancjami: trójkąty jak zawsze, wywołania rysowania — raz na model (liczy je pierwszy obiekt prefabrykatu)
+    // model rysowany instancjami: trójkąty jak zawsze, wywołania rysowania — raz na parę geometria i materiał
+    // (liczy je pierwszy obiekt, który ją ma) i osobno części, które przestały być wspólne
     costOf: (o) => {
       const r = current(o); if (!r) return null;
       if (!r.inst) return r.cost;
-      let first = null; for (const x of built.values()) if (x.prefab === r.prefab) { first = x; break; }
-      return { tris: r.cost.tris, draws: first === r ? inst.keys(r.near).size : 0 };
+      if (!drawOwner) { drawOwner = new Map(); for (const x of built.values()) if (x.inst) for (const k of inst.keys(x.near)) if (!drawOwner.has(k)) drawOwner.set(k, x); queueMicrotask(() => { drawOwner = null; }); }
+      let draws = inst.alone(r.near); for (const k of inst.keys(r.near)) if (drawOwner.get(k) === r) draws++;
+      return { tris: r.cost.tris, draws };
     },
     instances: () => inst.stats(),   // { objects, draws, instances } — rysowanie instancjami (okno Wydajność, testy)
     size: (id) => (built.get(id) || {}).size || 10,
-    start(beforeFrame) { before = beforeFrame; raf = requestAnimationFrame((t) => { last = t; frame(t); }); },
+    // ponowne wywołanie zmienia tylko beforeFrame — pętla klatek jest jedna
+    start(beforeFrame) { before = beforeFrame; if (raf || !alive) return; bad = 0; raf = requestAnimationFrame((t) => { last = t; frame(t); }); },
     // koniec świata na stronie (game.dispose()): pętla klatek staje, słuchacze rozmiaru odpięte, modele, otoczenie
     // i efekty zwolnione z karty graficznej, kontekst WebGL oddany, płótno zdjęte ze strony
     dispose() {

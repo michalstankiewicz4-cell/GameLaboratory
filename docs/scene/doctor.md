@@ -38,6 +38,7 @@ w edytorze, w API dla AI i w grach. Zrobiony w 0.60.0 (dawny punkt 7 planu rozbi
 | `duplicate-name` | uwaga | kilka obiektów o tej samej nazwie (API potrzebuje `id`) | — |
 | `cost` | ostrz. | trójkąty albo wywołania rysowania ponad budżet (domyślnie 2 mln, 1500), z trzema najcięższymi obiektami | — |
 | `not-built` | uwaga | modele jeszcze niezbudowane albo zmienione od budowy (także w próbie na sucho), z nazwami: obrysy i koszt pominięte | — |
+| `sound-layers` | błąd / ostrz. | zapisane tło dźwiękowe z warstwami o nieznanych dźwiękach (błąd — nic nie zagra) | dźwięk zdjęty, gdy milczy |
 | `material-slot` | ostrz. | materiał podany dla gniazda, którego model nie ma | wpis zdjęty |
 | `rule-object` | błąd | reguła gry wskazuje obiekt, którego nie ma w scenie ([rules.md](rules.md)) | — |
 | `rule-signal` | błąd | reguła czeka na sygnał, którego zachowanie obiektu nie zgłasza | — |

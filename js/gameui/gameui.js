@@ -280,6 +280,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     show: (id) => { if (typeof id !== 'string') throw new Error('show: a screen id — a text'); const ok = screens.show(id); hud.visible = !screens.open; return ok; },
     back: () => screens.back(), hide: () => screens.hide(),
     open(id) { const w = wins.get(id); if (!w) return false; if (w.el.hidden) snd.play('open'); w.el.hidden = false; drawWin(id); emit('window', id); return true; },
+    get asking() { return !!dlgDone && dlg._choices > 0; },   // dialog czeka na wybór (cyfry są jego)
     close(id) { const w = wins.get(id); if (w && !w.el.hidden) { w.el.hidden = true; snd.play('close'); } },
     toggle(id) { const w = wins.get(id); if (!w) return false; return w.el.hidden ? ui.open(id) : (ui.close(id), true); },
     tree: (name) => (treeOf(name) || {}).state || null, buy: (name, id) => buyTree(name, id),

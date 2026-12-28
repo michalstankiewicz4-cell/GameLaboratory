@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.4 — 2026-12-28
+
+### Naprawione
+- Dodanie placu budowy nie kończy się już wyjątkiem w konsoli.
+- Lekarz sceny zgłasza zapisane tła dźwiękowe z nieznanymi dźwiękami i dobrze liczy koszt modeli rysowanych instancjami.
+- ▶ Graj: sterowanie stoi na pauzie, cyfry w dialogu nie ruszają gracza, limit klatek działa na każdym ekranie. Szczegóły: główny
+  `CHANGELOG.md`, program 0.204.8.
+
 ## 0.89.3 — 2026-12-28
 
 ### Naprawione

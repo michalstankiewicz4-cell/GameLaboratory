@@ -19,7 +19,7 @@
 //   def: { length, width, height, mass?, power?, maxSpeed, accel, turnRadius, maxDepth?, foils?: { speed, height },
 //          wheels?: bool, azimuth?: bool, float?: [[x, z], …] (punkty pod kadłubem) }
 //   c: { throttle −1…1, steer −1…1 (dodatni — w lewo), dive (zadana głębokość, m) }
-//   env: { surface(x, z) → poziom wody, floor(x, z) → wysokość dna albo gruntu (nieobowiązkowe) }
+//   env: { surface(x, z) → poziom wody albo null (nie ma wody — brzeg: niesie tylko ta część kadłuba, która jest nad wodą), floor(x, z) → wysokość dna albo gruntu (nieobowiązkowe) }
 //   state: x, z, yaw, u, v, r, y (linia wodna kadłuba), vy, pitch, roll, depth (zanurzenie poniżej powierzchni),
 //          lift (0…1, na płatach), onLand (0…1), speed (= u)
 // Układ jednostki: +z dziób, +x lewa burta, y = 0 linia wodna kadłuba (jak modele MarineKit).
@@ -70,14 +70,16 @@ export function createCraft(def, { x = 0, z = 0, yaw = 0, y = 0 } = {}) {
   function sub(h, c, env) {
     const surf = env && env.surface ? env.surface : () => 0, floorF = env && env.floor ? env.floor : null;
     const pts = D.float, ws = pts.map(([px, pz]) => surf(...world(px, pz)));
-    const wp = fit(pts, ws), water = wp.a;
+    // część punktów kadłuba może być nad brzegiem: płaszczyzna wody z mokrych punktów, wyporność według ich udziału
+    const wetIdx = ws.map((w, i) => (w != null && w > -1e6 ? i : -1)).filter((i) => i >= 0), share = wetIdx.length / pts.length;
+    const wp = share === 1 ? fit(pts, ws) : share > 0 ? fit(wetIdx.map((i) => pts[i]), wetIdx.map((i) => ws[i])) : { a: -1e9, b: 0, c: 0 }, water = wp.a;
     const waveP = -Math.atan(wp.c), waveR = Math.atan(wp.b);
     // grunt pod kołami / dno pod kadłubem
     let ground = -1e9, gp = null;
     if (floorF) { gp = fit(pts, pts.map(([px, pz]) => floorF(...world(px, pz)))); ground = gp.a; }
     // --- pion: wyporność, płaty, pędniki pionowe, kontakt z gruntem ---
     const imm = clamp(water - s.y + D.T0, 0, D.H);                // zanurzenie kadłuba (m)
-    const buoy = RHO * G * D.Awp * imm;
+    const buoy = RHO * G * D.Awp * imm * share;
     const submerged = D.maxDepth ? clamp((water - s.y) / Math.max(D.H - D.T0, 0.3), 0, 1) : 0;
     let Fy = buoy - D.mass * G - 2 * zeta * wH * D.mass * s.vy * (imm > 0 ? 1 : 0.1);
     // płaty: nośność, dopóki są w wodzie (zanikają przy powierzchni)
@@ -102,7 +104,7 @@ export function createCraft(def, { x = 0, z = 0, yaw = 0, y = 0 } = {}) {
     // --- przegłębienie i przechył: momenty prostujące wodnicy (albo gruntu pod kołami) do płaszczyzny pod spodem ---
     const onGround = N > 0.3 * D.mass * G;
     const tp = onGround && gp ? -Math.atan(gp.c) : waveP, tr = onGround && gp ? Math.atan(gp.b) : waveR;
-    const kp = onGround ? D.mass * 400 : RHO * G * D.Iwl * Math.max(imm / D.H, 0.15), kr = onGround ? D.mass * 400 : RHO * G * D.Iwt * Math.max(imm / D.H, 0.15);
+    const kp = onGround ? D.mass * 400 : RHO * G * D.Iwl * Math.max(imm / D.H, 0.15) * Math.max(share, 0.25), kr = onGround ? D.mass * 400 : RHO * G * D.Iwt * Math.max(imm / D.H, 0.15) * Math.max(share, 0.25);
     const settle = 1 - 0.7 * s.lift;                               // na płatach kadłub nad falą
     const bowUp = -Math.min(Math.abs(s.u) / D.vmax, 1) * 0.05 * Math.sign(s.u) * (1 - s.lift);   // dziób unosi się pod parą
     const heel = D.maxDepth && submerged > 0.5 ? (c.steer || 0) * Math.abs(s.u) / D.vmax * 0.15 : 0;

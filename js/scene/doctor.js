@@ -96,6 +96,9 @@ export function checkScene(scene, ctx) {
     if (o.sound && ctx.soundNames && !ctx.soundNames.includes(o.sound))
       add('error', 'missing-asset', o, `No sound or ambience "${o.sound}" (save one in the sound effects lab): it is silent in play`, { cmd: 'set', id: o.id, sound: '' });
 
+    const sp = o.sound && ctx.soundProblem ? ctx.soundProblem(o.sound) : null;
+    if (sp) add(sp.silent ? 'error' : 'warn', 'sound-layers', o, `The ambience "${o.sound}" ${sp.bad.length ? `has layers with unknown sounds: ${sp.bad.join(', ')}` : 'has no layers'}${sp.silent ? ' — it is silent in play' : ''} (the sound effects lab)`, sp.silent ? { cmd: 'set', id: o.id, sound: '' } : null);
+
     // zachowanie: wybrane, a nie pasuje do modelu; działa w innym środowisku niż scena
     if (o.behavior && !ctx.behaviorsFor(o.prefab).includes(o.behavior))
       add('error', 'behavior-misfit', o, `The behaviour "${o.behavior}" does not fit ${p.label} (fits: ${ctx.behaviorsFor(o.prefab).join(', ') || 'none'})`, { cmd: 'set', id: o.id, behavior: '' });

@@ -182,14 +182,16 @@ export function createTornadoPlayer({ control, groundAt = () => 0, items = null,
       held: P.held.filter((t) => t.src === 'item').map((t) => (ctx && ctx.indexOf ? ctx.indexOf(t.ref) : -1)).filter((i) => i >= 0),
       // zjadane w chwili zapisu: po wczytaniu zjadanie zaczyna się od nowa z miejsca, w którym są (i tak znikną)
       eating: P.eating.filter((t) => t.src === 'item').map((t) => (ctx && ctx.indexOf ? ctx.indexOf(t.ref) : -1)).filter((i) => i >= 0),
-      trees: trees.map((tr, i) => (tr.eaten ? i : -1)).filter((i) => i >= 0) };
+      trees: trees.map((tr, i) => (tr.eaten ? tr.id ?? i : null)).filter((x) => x != null) };   // drzewo po id obiektu sceny (bez id — numer na liście)
   }
   function load(d, ctx) {
     if (!d) return;
     // tylko liczby w granicach gry: zapis z prędkością 1e300 wynosił trąbę poza każdą siatkę i pętla wiatru nie miała końca
     for (const k of Object.keys(SAVE_MAX)) if (typeof d[k] === 'number' && Number.isFinite(d[k])) P[k] = clamp(d[k], SIGNED.has(k) ? -SAVE_MAX[k] : 0, SAVE_MAX[k]);
     P.eaten = Math.floor(P.eaten); P.thrown = Math.floor(P.thrown); P.R = radiusOf(P.V);
-    for (const i of Array.isArray(d.trees) ? d.trees : []) { const tr = trees[i]; if (tr) { tr.alive = false; tr.eaten = true; tr.root.visible = false; } }
+    // starsze zapisy mają numery na liście drzew — znaczą to samo tylko w niezmienionej scenie
+    const same = !ctx || ctx.sameScene !== false;
+    for (const i of Array.isArray(d.trees) ? d.trees : []) { const tr = typeof i === 'string' ? trees.find((x) => x.id === i) : same ? trees[i] : null; if (tr) { tr.alive = false; tr.eaten = true; tr.root.visible = false; } }
     for (const i of Array.isArray(d.held) ? d.held : []) { const it = ctx && ctx.item ? ctx.item(i) : null; if (it && !it.removed && P.held.length < cap()) startLift(itemOf(it)); }
     for (const i of Array.isArray(d.eating) ? d.eating : []) { const it = ctx && ctx.item ? ctx.item(i) : null; if (it && !it.removed && !it.held) startEat(itemOf(it)); }
   }

@@ -20,7 +20,7 @@
 //
 // createSceneSounds({ positionOf(id) → [x, y, z] | null }) → { start(objects, runs), frame(runs), stop(), shot(s),
 //   damage(e), effect(e), model(e), play(nazwa, at) }; runs — zachowania gry ({ obj, id, run, input }) z js/engine/play.js.
-import { SOUNDS, SOUND_IDS, AMBIENCES, refOf, play as playSound, start as startSound, ambience as startAmbience } from '../audio/sfx/sfxkit.js';
+import { SOUNDS, SOUND_IDS, AMBIENCES, normalizeAmbience, refOf, play as playSound, start as startSound, ambience as startAmbience } from '../audio/sfx/sfxkit.js';
 import { getAsset, listAssets } from './assets.js';
 
 // odległość pełnej głośności dźwięku — SfxKit refOf (głośne słychać daleko); tło miejsca — obszar
@@ -32,9 +32,16 @@ export function soundOf(name, get = getAsset) {
   if (SOUNDS[name]) return { kind: 'sound', def: { sound: name } };
   if (AMBIENCES[name]) return { kind: 'ambience', def: AMBIENCES[name] };
   const s = get('sound', name); if (s && SOUNDS[s.sound]) return { kind: 'sound', def: s };
-  // zapisane tło: tylko warstwy będące obiektami (uszkodzony zapis z null w liście przerywał start dźwięku gry)
-  const a = get('ambience', name); if (a && Array.isArray(a.layers)) { const layers = a.layers.filter((l) => l && typeof l === 'object' && !Array.isArray(l)); if (layers.length) return { kind: 'ambience', def: { ...a, layers } }; }
+  // zapisane tło: tylko warstwy, które SfxKit zagra (bez nich to nie jest źródło dźwięku)
+  const a = get('ambience', name); if (a) { const { layers } = normalizeAmbience(a); if (layers.length) return { kind: 'ambience', def: { ...a, layers } }; }
   return null;
+}
+/** Co jest nie tak z zapisanym tłem (lekarz sceny): { bad: [nazwy dźwięków, których nie ma], silent: true — nic nie zagra } albo null. */
+export function soundProblem(name, get = getAsset) {
+  if (!name || SOUNDS[name] || AMBIENCES[name] || get('sound', name)) return null;
+  const a = get('ambience', name); if (!a) return null;
+  const all = Array.isArray(a.layers) ? a.layers : [], bad = [...new Set(all.map((l) => (l && typeof l === 'object' && typeof l.sound === 'string' ? l.sound : '?')).filter((s) => !Object.hasOwn(SOUNDS, s)))];
+  const silent = !normalizeAmbience(a).layers.length; return bad.length || silent ? { bad, silent } : null;
 }
 /** Zasięg dźwięku obiektu [m] — odległość pełnej głośności: pole „soundRange” albo domyślna rodzaju (SfxKit refOf; tło
  *  miejsca — 15 m); null — obiekt bez dźwięku. Dalej cichnie (granica słyszalności — mixer.audible). */
@@ -108,6 +115,8 @@ const LOUD = new Set(['explosion', 'gunshot', 'thunder']);
 export function createSceneSounds({ positionOf, get = getAsset, onLoud = null }) {
   let sources = [], engines = [], voiced = [], live = false;   // voiced: zachowania z własnym dźwiękiem (run.sound — maszyny, przeładowarka)   // live: w grze (dźwięki modeli tylko wtedy — po „Stop” części wracają na miejsce po cichu)
   const near = (id) => positionOf(id) || [0, 0, 0];
+  // jedno źródło, które nie ruszy, to wpis w dzienniku i cisza w tym miejscu — reszta dźwięków i gra idą dalej
+  const attempt = (what, f) => { try { return f(); } catch (err) { if (window.LabLog) window.LabLog.add('warn', `Sound: ${what} — ${err.message}`); return null; } };
   function effectSound(kind, e) {
     const m = EFFECT_SOUNDS[kind]; if (!m) return;
     const at = pt(m.from ? e.from : m.path ? (e.path || [])[0] : e.at) || pt(e.to) || pt(e.from); if (!at) return;
@@ -121,14 +130,14 @@ export function createSceneSounds({ positionOf, get = getAsset, onLoud = null })
       this.stop(); live = true;
       for (const o of objects) {
         const s = soundOf(o.sound, get); if (!s) continue;
-        const at = near(o.id), ref = rangeOf(o, get), h = s.kind === 'sound' ? startSound(s.def, { at, ref, every: [4, 12] }) : startAmbience(s.def, { at, ref });
-        sources.push({ id: o.id, h });
+        const at = near(o.id), ref = rangeOf(o, get), h = attempt(`${o.name || o.id}: ${o.sound}`, () => (s.kind === 'sound' ? startSound(s.def, { at, ref, every: [4, 12] }) : startAmbience(s.def, { at, ref })));
+        if (h) sources.push({ id: o.id, h });
       }
       for (const r of runs) {
         const f = ENGINES[r.id]; if (!f) continue;
         const eng = engineOf(r.b && r.b.kit), e0 = f(r.run.hud(), eng, r.input || {});
-        const h = startSound({ sound: e0.sound, params: e0.params }, { at: near(r.obj.id), ref: refOf(e0.sound), bus: 'sfx', gain: e0.level ?? 1 });
-        engines.push({ r, f, h, eng, crashed: false });
+        const h = attempt(`${r.obj.name}: ${e0.sound}`, () => startSound({ sound: e0.sound, params: e0.params }, { at: near(r.obj.id), ref: refOf(e0.sound), bus: 'sfx', gain: e0.level ?? 1 }));
+        if (h) engines.push({ r, f, h, eng, crashed: false });
       }
       for (const r of runs) if (r.run.sound) voiced.push({ r, loops: new Map() });
     },
@@ -142,20 +151,24 @@ export function createSceneSounds({ positionOf, get = getAsset, onLoud = null })
         if (h.crashed && !e.crashed && p) { playSound({ sound: 'explosion', params: { size: 0.7, distance: 0.1, debris: 0.7 } }, { at: p, ref: refOf('explosion') }); if (onLoud) onLoud('crash'); }
         e.crashed = !!h.crashed;
       }
-      // dźwięk zachowania: ciągłe po kluczu (start przy pierwszym głośnym, cisza = poziom 0), jednorazowe od razu
+      // dźwięk zachowania: ciągłe po kluczu (start przy pierwszym głośnym, cisza = poziom 0 albo brak klucza; inny dźwięk
+      // pod tym samym kluczem — nowy generator), jednorazowe od razu
       for (const v of voiced) {
-        const d = v.r.run.sound(); if (!d) continue;
+        const d = v.r.run.sound() || {}, seen = new Set((d.loops || []).map((l) => l.key));
+        for (const [key, q] of v.loops) if (!seen.has(key)) q.h.set({}, 0);
         const p = positionOf(v.r.obj.id) || [0, 0, 0];
         for (const l of d.loops || []) {
-          let h = v.loops.get(l.key);
+          let q = v.loops.get(l.key);
           const at = l.at || p;
-          if (!h && l.level > 0) { h = startSound({ sound: l.sound, params: l.params }, { at, ref: refOf(l.sound), bus: 'sfx', gain: 0 }); v.loops.set(l.key, h); }
+          if (q && q.sound !== l.sound) { q.h.stop(0.3); v.loops.delete(l.key); q = null; }
+          if (!q && l.level > 0) { const n = attempt(`${v.r.obj.name}: ${l.sound}`, () => startSound({ sound: l.sound, params: l.params }, { at, ref: refOf(l.sound), bus: 'sfx', gain: 0 })); if (n) v.loops.set(l.key, (q = { h: n, sound: l.sound })); }
+          const h = q && q.h;
           if (h) { h.move(at); h.set(l.params || {}, l.level); }
         }
-        for (const x of d.shots || []) { try { playSound(x, { at: x.at || p, ref: refOf(x.sound), gain: x.gain ?? 1 }); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Sound: ' + err.message); } }
+        for (const x of d.shots || []) { try { playSound(x, { at: x.at || p, ref: refOf(x.sound) }); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Sound: ' + err.message); } }
       }
     },
-    stop() { live = false; for (const s of sources) s.h.stop(0.6); for (const e of engines) e.h.stop(0.4); for (const v of voiced) for (const h of v.loops.values()) h.stop(0.3); sources = []; engines = []; voiced = []; },
+    stop() { live = false; for (const s of sources) s.h.stop(0.6); for (const e of engines) e.h.stop(0.4); for (const v of voiced) for (const q of v.loops.values()) q.h.stop(0.3); sources = []; engines = []; voiced = []; },
     // strzał statku (ShipKit onShot: { from, to, dir }) z efektem obiektu (pole „shot”)
     // (rodzaj efektu albo zapisany efekt; rodzaj bez dźwięku — zwykły strzał)
     shot(s, choice = 'shot') { const k = EFFECT_SOUNDS[choice] ? choice : (get('effect', choice) || {}).kind; effectSound(EFFECT_SOUNDS[k] ? k : 'shot', s); },

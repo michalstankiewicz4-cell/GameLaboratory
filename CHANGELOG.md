@@ -3,6 +3,24 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.8 — 2026-12-28 (błędy z audytu GPT: świat gry, pogoda, dźwięk, zachowania)
+
+Sprawdzone 44 zgłoszenia z `AUDYT_POLIGONU.md`: wszystkie prawdziwe, każde z próbą, która na starym kodzie wykazuje błąd. Porównane sceny
+Port, Warsztat i Złomowisko: te same liczby siatek i trójkątów, a zrzuty Złomowiska bez różnic. **Edytor sceny 0.89.4**, laboratoria
+**wyglądu 1.8.16**, **filtrów 0.6.13** i **grafiki 1.0.6** (automatyczna rozdzielczość).
+
+- **Plac budowy** (poza audytem): dodanie go w edytorze kończyło się wyjątkiem w konsoli, bo pusta zaprawa nie ma wierzchołków.
+- **Płynność**: limit 60 kl./s daje teraz 60 także na ekranach 75 i 144 Hz (dawniej 37 i 48). Grafika AUTO wraca do wyższej jakości, gdy
+  komputer znów nadąża. Błąd w jednej klatce nie zatrzymuje obrazu.
+- **Rysowanie**: części z inną warstwą, cieniem, przezroczystością albo testem głębokości nie zlewają się z innymi; ukryta część znika też
+  z instancji; światła dalekich modeli nie gasną.
+- **Sterowanie**: na pauzie gaz i podwozie się nie zmieniają, cyfra w dialogu nie uruchamia czynności gracza, drugi palec nie puszcza
+  tego, co trzyma pierwszy.
+- **Pogoda i dźwięk**: wczytana gra ma ten sam dalszy ciąg pogody, a cyklon z zasobu znów ma wiatr i niebo. Dźwięki maszyn cichną, gdy
+  powinny; jedno zepsute źródło nie ucisza reszty.
+- **Zachowania**: samolot na płaskowyżu stoi na ziemi, łódź częściowo nad brzegiem nie traci całej wyporności, przeskalowany Strandbeest
+  chodzi po gruncie, orbity liczą się w dobrej kolejności, trąba po wczytaniu pamięta właściwe drzewa.
+
 ## Program 0.204.7 — 2026-12-28 (błędy z audytu GPT: logika sceny)
 
 Sprawdzone 46 zgłoszeń o regułach gry, zapisie, API sceny i edytorze z `AUDYT_POLIGONU.md`: wszystkie prawdziwe. Każde ma próbę, która na

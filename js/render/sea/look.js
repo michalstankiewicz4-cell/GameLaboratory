@@ -268,14 +268,22 @@ export class LookPipeline {
 
 // Render scale that follows the frame time: down in 0.1 steps after 1.5 s of slow frames, up in 0.05 steps after
 // 4 s of fast ones, never below `min`; a pause after every change so it does not flicker between two values.
+// A frame limiter or the screen's refresh hides how fast the machine could go: frames that keep the pace exactly (avg
+// close to `target`) say nothing about spare power. After 4 s of them the scale tries one step up (a probe); when that
+// makes frames slow it goes back down as usual and the next try of that scale waits twice as long (up to 64 times).
 export class AutoResolution {
-  constructor({ target = 16.7, min = 0.5, max = 1 } = {}) { Object.assign(this, { target, min, max }); this.avg = target; this.slow = 0; this.fast = 0; this.hold = 0; this.scale = max; }
+  constructor({ target = 16.7, min = 0.5, max = 1 } = {}) { Object.assign(this, { target, min, max }); this.avg = target; this.slow = 0; this.fast = 0; this.even = 0; this.wait = 1; this.probe = 0; this.wall = Infinity; this.hold = 0; this.scale = max; }
   update(dtMs) {
     this.avg += (Math.min(dtMs, 200) - this.avg) * 0.08;
     const dt = dtMs / 1000; this.hold = Math.max(0, this.hold - dt);
+    if (this.probe && (this.probe -= dt) <= 0) { this.probe = 0; if (this.scale >= this.wall) { this.wall = Infinity; this.wait = 1; } }   // the last probe held (wall — the scale that failed before)
+    this.even = this.steady ? this.even + dt : 0;
     if (this.avg > this.target * 1.12) { this.slow += dt; this.fast = 0; } else if (this.avg < this.target * 0.8) { this.fast += dt; this.slow = 0; } else { this.slow = this.fast = 0; }
-    if (!this.hold && this.slow > 1.5 && this.scale > this.min) { this.scale = Math.max(this.min, +(this.scale - 0.1).toFixed(2)); this.hold = 2; this.slow = 0; }
+    if (!this.hold && this.slow > 1.5 && this.scale > this.min) { this.scale = Math.max(this.min, +(this.scale - 0.1).toFixed(2)); this.hold = 2; this.slow = 0; if (this.probe) { this.wait = Math.min(64, this.wait * 2); this.wall = Math.min(this.wall, this.scale + 0.1); this.probe = 0; } }
     if (!this.hold && this.fast > 4 && this.scale < this.max) { this.scale = Math.min(this.max, +(this.scale + 0.05).toFixed(2)); this.hold = 3; this.fast = 0; }
+    else if (!this.hold && this.even > 4 * (this.scale + 0.05 >= this.wall - 1e-6 ? this.wait : 1) && this.scale < this.max) { this.scale = Math.min(this.max, +(this.scale + 0.05).toFixed(2)); this.hold = 3; this.even = 0; this.probe = 8; }
     return this.scale;
   }
+  // frames keep the pace: not slow, not visibly fast
+  get steady() { return this.avg >= this.target * 0.8 && this.avg <= this.target * 1.06; }
 }

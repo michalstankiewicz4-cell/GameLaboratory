@@ -14,6 +14,7 @@ import { makeMaterial } from '../render/materials/matkit.js';
 import { buildPascaline, DIM } from '../models/mech/pascaline/pascaline.js';
 import { buildPascalineMeshes } from '../models/mech/pascaline/pascaline-mesh.js';
 import { createPascaline } from '../behaviors/land/mech/pascaline.js';
+import { bodyRows } from '../behaviors/land/mech/rigid.js';
 import { disposeObject } from '../render/dispose.js';
 
 // język strony (przycisk języka na pasku menu): czytelnik HUD i czynności w ▶ Graj
@@ -77,6 +78,8 @@ export const pascalineBehavior = {
     const shown = () => (mode === 'sub' ? 999 - P.value() : P.value());
     const pad = (v) => String(v).padStart(3, '0');
     function setMode(m) { mode = m; meshes.setBar(m); }
+    // rysik jest jeden: gest myszy kończy się, zanim weźmie go ręka skryptowa (dalszy ruch i puszczenie już nic nie robią)
+    function letGo() { if (!writing) return; const w = P.stylus.want; P.stylus.set(w[0], w[2], false); writing = false; }
     build();
     return {
       state: {},
@@ -91,12 +94,12 @@ export const pascalineBehavior = {
         if (type === 'down') { const p = onPlane(origin, dir); if (P.hand.busy || !nearWheel(p)) return false; writing = true; P.stylus.set(p.x, p.z, true); return true; }
         if (!writing) return false;
         if (type === 'move') { const p = onPlane(origin, dir); if (p) P.stylus.set(p.x, p.z, true); }
-        else { const w = P.stylus.want; P.stylus.set(w[0], w[2], false); writing = false; }
+        else letGo();
         return true;
       },
       hover(origin, dir) { const p = onPlane(origin, dir); if (p && !P.hand.busy && !writing) P.stylus.set(p.x, p.z, false); return nearWheel(p); },
       actions: () => [{ id: 'zero', label: tl('Zeruj', 'Zero'), kind: 'once' }, { id: 'sub', label: tl('Pasek odejmowania', 'Subtraction bar'), kind: 'toggle', on: mode === 'sub' }],
-      act(id, on) { if (id === 'zero') { if (!P.hand.busy) P.hand.zero(); } else if (id === 'sub') setMode((on != null ? !!on : mode !== 'sub') ? 'sub' : 'add'); },
+      act(id, on) { if (id === 'zero') { if (!P.hand.busy) { letGo(); P.hand.zero(); } } else if (id === 'sub') setMode((on != null ? !!on : mode !== 'sub') ? 'sub' : 'add'); },
       hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [[tl('okienka', 'windows'), `${pad(shown())}${mode === 'sub' ? tl(' (dopełnienie do 9)', ' (9s)') : ''}`], [tl('koła', 'wheels'), pad(P.value())], [tl('rysik', 'stylus'), P.stylus.down ? `${P.stylus.force.toFixed(1)} N` : tl('w górze', 'up')]] }),
       signals: () => ({ busy: P.hand.busy }),
       reset() {
@@ -108,14 +111,14 @@ export const pascalineBehavior = {
       save: () => ({ mode, b: P.world.bodies.map((b) => [...b.x, ...b.q, ...b.v, ...b.w].map((v) => +v.toPrecision(9))) }),
       load(d) {
         const B = P.world.bodies;
-        if (!d || !Array.isArray(d.b) || d.b.length !== B.length || !d.b.every((r) => Array.isArray(r) && r.length === 13 && r.every(Number.isFinite))) return;
-        P.hand.clear();
-        d.b.forEach((r, i) => { const b = B[i]; for (let j = 0; j < 3; j++) { b.x[j] = b.px[j] = r[j]; b.v[j] = r[7 + j]; b.w[j] = r[10 + j]; } for (let j = 0; j < 4; j++) b.q[j] = b.pq[j] = r[3 + j]; });
+        const rows = d && bodyRows(d.b, B.length); if (!rows) return;
+        P.hand.clear(); writing = false;
+        rows.forEach((r, i) => { const b = B[i]; for (let j = 0; j < 3; j++) { b.x[j] = b.px[j] = r[j]; b.v[j] = r[7 + j]; b.w[j] = r[10 + j]; } for (let j = 0; j < 4; j++) b.q[j] = b.pq[j] = r[3 + j]; });
         setMode(d.mode === 'sub' ? 'sub' : 'add'); acc = 0; sync();
       },
       // dla AI i testów: okienka, stan kół, cyfry kolumn, ręka zajęta, rysik
       info: () => ({ shown: shown(), value: P.value(), digits: P.digits(), mode, busy: P.hand.busy, stylusDown: P.stylus.down, force: P.stylus.force }),
-      dial(c, n) { if (Number.isInteger(c) && c >= 0 && c < 3 && Number.isInteger(n) && n >= 0 && n <= 9) P.hand.dial(c, n); },
+      dial(c, n) { if (Number.isInteger(c) && c >= 0 && c < 3 && Number.isInteger(n) && n >= 0 && n <= 9) { letGo(); P.hand.dial(c, n); } },
     };
   },
 };

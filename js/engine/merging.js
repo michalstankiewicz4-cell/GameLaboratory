@@ -7,7 +7,7 @@
 // siatka przy wskazywaniu promieniem oddaje trafienia oryginałów (wskazywanie myszą, chodzenie po powierzchni,
 // kliknięcia w maszynach — `h.object` to oryginalna część, jak dotąd).
 // Część wypada ze sklejenia sama, gdy: rusza się względem modelu (drzwi, koło, wskazówka), znika albo pojawia się
-// (`visible`, także rodzica), dostaje inny materiał lub geometrię, zmienia wierzchołki (deformacja), cień. Ruchoma część
+// (`visible`, także rodzica), dostaje inny materiał lub geometrię, zmienia dane geometrii (deformacja), cień, warstwę. Ruchoma część
 // wraca po 3 s bezruchu. Grupa, z której część wypadła, skleja się od nowa w następnych klatkach (najwyżej ~150 tys.
 // wierzchołków na klatkę) — do tego czasu jej części rysują się same, więc obraz się nie zmienia.
 // Nie skleja: siatek przezroczystych, z wieloma materiałami, instancji, siatek ze szkieletem lub morfami, z własnym
@@ -16,7 +16,7 @@
 // wywołanie) i oznaczonych `userData.noMerge` (sama siatka albo jej rodzic).
 //   createMerging(scene) → { add(group), remove(group), update(), stats(), enabled, dispose() }
 //     add(group) — części modelu do sklejania (bez instancji modelu); remove(group) — z powrotem
-//     update() — raz na klatkę przed rysowaniem, po policzeniu macierzy świata
+//     update(dt) — raz na klatkę przed rysowaniem, po policzeniu macierzy świata; dt — prawdziwy czas od poprzedniej klatki [s]
 //     enabled — false: wszystko rysuje się osobno (pomiary)
 import * as THREE from '../../vendor/three/three.module.js';
 
@@ -38,15 +38,15 @@ function mergeable(m) {
 // ten sam podpis, więc części z osobnymi, a takimi samymi materiałami sklejają się razem (sklejona siatka rysuje się
 // materiałem pierwszej). Podpis liczony co klatkę (raz na materiał): zmiana barwy jednej części (lampka) — wypada.
 const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'bumpMap', 'alphaMap', 'envMap', 'lightMap', 'displacementMap'];
-const NUM = ['roughness', 'metalness', 'emissiveIntensity', 'opacity', 'alphaTest', 'side', 'bumpScale', 'aoMapIntensity', 'envMapIntensity', 'lightMapIntensity', 'displacementScale', 'displacementBias', 'polygonOffsetFactor', 'polygonOffsetUnits'];
-const FLAG = ['flatShading', 'vertexColors', 'wireframe', 'fog', 'depthTest', 'depthWrite', 'colorWrite', 'polygonOffset', 'toneMapped', 'visible'];
+const NUM = ['depthFunc', 'blending', 'blendSrc', 'blendDst', 'blendEquation', 'shadowSide', 'roughness', 'metalness', 'emissiveIntensity', 'opacity', 'alphaTest', 'side', 'bumpScale', 'aoMapIntensity', 'envMapIntensity', 'lightMapIntensity', 'displacementScale', 'displacementBias', 'polygonOffsetFactor', 'polygonOffsetUnits'];
+const FLAG = ['transparent', 'alphaHash', 'alphaToCoverage', 'premultipliedAlpha', 'dithering', 'forceSinglePass', 'stencilWrite', 'flatShading', 'vertexColors', 'wireframe', 'fog', 'depthTest', 'depthWrite', 'colorWrite', 'polygonOffset', 'toneMapped', 'visible'];
 let sigMemo = new Map();
 function sigOf(mat) {
   let s = sigMemo.get(mat);
   if (s !== undefined) return s;
   let ud = ''; try { ud = JSON.stringify(mat.userData); } catch { ud = null; }
   const defs = mat.defines ? Object.keys(mat.defines).filter((k) => k !== 'STANDARD') : [];
-  if (mat.type !== 'MeshStandardMaterial' || mat.onBeforeCompile !== baseCompile || ud === null || defs.length || mat.clippingPlanes) s = mat.uuid;
+  if (mat.type !== 'MeshStandardMaterial' || mat.onBeforeCompile !== baseCompile || ud === null || defs.length || mat.clippingPlanes || mat.stencilWrite) s = mat.uuid + (mat.transparent ? 't' : '');   // przezroczysty przestaje się nadawać (mergeable)
   else {
     s = 'S' + ud + mat.color.getHexString() + mat.emissive.getHexString() + (mat.normalScale ? mat.normalScale.x + ',' + mat.normalScale.y : '');
     for (const k of TEX) s += '|' + (mat[k] ? mat[k].uuid : '');
@@ -99,6 +99,16 @@ function mergeGeo(list) {
   return out;
 }
 
+// dane geometrii skopiowane do sklejonej siatki: wszystkie atrybuty i indeks (tablica obiektów i suma ich wersji)
+function track(x) {   // (geometria bez wierzchołków — np. pusta zaprawa placu budowy — też tu wchodzi)
+  const g = x.m.geometry, r = x.refs; let n = 0, v = 0, same = true;
+  for (const k in g.attributes) { const a = g.attributes[k]; if (r[n] !== a) { r[n] = a; same = false; } n++; v += a.version; }
+  if (r[n] !== g.index) { r[n] = g.index; same = false; } n++; if (g.index) v += g.index.version;
+  if (r.length !== n) { r.length = n; same = false; }
+  const changed = !same || v !== x.ver; x.ver = v; return changed;
+}
+const HIDDEN = (1 << LAYER) >>> 0, maskOf = (m) => m.layers.mask >>> 0;
+
 export function createMerging(scene) {
   const groups = new Map();   // grupa modelu → { members: [x], buckets: Map(klucz → b), inv }
   const tmp = new THREE.Matrix4();
@@ -107,11 +117,11 @@ export function createMerging(scene) {
   function hide(x, on) {   // oryginał poza rysowaniem (na warstwie LAYER) albo z powrotem
     if (on === x.hidden) return;
     x.hidden = on;
-    if (on) { x.layers0 = x.m.layers.mask; x.m.layers.set(LAYER); } else x.m.layers.mask = x.layers0;
+    if (on) x.m.layers.set(LAYER); else x.m.layers.mask = x.layers0 | 0;   // layers0 — warstwy, które chce model
   }
   function snap(x) {
-    const m = x.m; x.mat = m.material; x.geo = m.geometry; x.ver = m.geometry.attributes.position.version;
-    x.cast = m.castShadow; x.recv = m.receiveShadow; x.ok = mergeable(m); x.sig = x.ok ? sigOf(m.material) : null; x.key = x.ok ? keyOf(m) : null;
+    const m = x.m; x.mat = m.material; x.geo = m.geometry; track(x);
+    x.cast = m.castShadow; x.recv = m.receiveShadow; x.ok = mergeable(m); x.sig = x.ok ? sigOf(m.material) : null; x.key = x.ok ? keyOf(m) + '|' + x.layers0 : null;
   }
   // widoczna w modelu: ona i rodzice aż do grupy modelu (grupę ukrywa LOD — wtedy znika też sklejona siatka)
   function shown(m, root) { for (let p = m; p && p !== root; p = p.parent) if (!p.visible) return false; return true; }
@@ -122,7 +132,7 @@ export function createMerging(scene) {
     root.traverse((m) => {
       if (!m.isMesh || m.userData.mergedProxy) return;
       for (let p = m; p && p !== root.parent; p = p.parent) if (p.userData.noMerge) return;
-      const x = { m, rel: new THREE.Matrix4(), hidden: false, layers0: m.layers.mask, out: false, still: 0, bucket: null, vis: true, fresh: true };
+      const x = { m, rel: new THREE.Matrix4(), hidden: false, layers0: maskOf(m), refs: [], ver: 0, out: false, still: 0, bucket: null, vis: true, fresh: true };
       snap(x); G.members.push(x);
     });
     groups.set(root, G);
@@ -145,27 +155,33 @@ export function createMerging(scene) {
     proxy.name = 'merged ' + (b.list[0].m.material.name || b.list[0].m.material.type) + ' ×' + b.list.length;
     proxy.castShadow = b.list[0].m.castShadow; proxy.receiveShadow = b.list[0].m.receiveShadow;
     proxy.userData.mergedProxy = true; proxy.userData.gfxCast = 'merged';   // js/render/game-graphics.js: nie przestawia cienia
-    proxy.matrixAutoUpdate = false;
+    proxy.matrixAutoUpdate = false; proxy.layers.mask = b.list[0].layers0 | 0;
     proxy.raycast = (rc, hits) => { if (b.proxy === proxy && proxy.visible) for (const x of b.list) if (x.hidden) x.m.raycast(rc, hits); };
     G.root.add(proxy); proxy.updateMatrixWorld(true);
     return proxy;
   }
 
-  function update() {
+  function update(dt = 1 / 60) {
     if (!enabled) return;
-    let budget = BUDGET; const dt = 1 / 60; sigMemo = new Map();
+    let budget = BUDGET; sigMemo = new Map();
     for (const G of groups.values()) {
       if (!G.root.parent) continue;
       G.inv.copy(G.root.matrixWorld).invert();
       // zmiany części: ruch względem modelu, widoczność, materiał, geometria, wierzchołki, cienie
       for (const x of G.members) {
         const m = x.m;
+        // warstwy zmienione przez model — także wtedy, gdy oryginał stoi na warstwie LAYER (enable / disable: zmienione bity)
+        const mask = maskOf(m), base = x.hidden ? HIDDEN : x.layers0;
+        if (mask !== base) {
+          x.layers0 = (x.hidden && (mask & HIDDEN) ? x.layers0 ^ (mask ^ HIDDEN) : mask) >>> 0;
+          if (x.hidden) m.layers.set(LAYER);
+          const k0 = x.key; snap(x); if (k0) dirty(G, k0); if (x.key) dirty(G, x.key); x.fresh = true;
+        }
         if (m.material !== x.mat || m.geometry !== x.geo || m.castShadow !== x.cast || m.receiveShadow !== x.recv || (x.ok && sigOf(m.material) !== x.sig)) {
           const k0 = x.key; snap(x); if (k0) dirty(G, k0); if (x.key) dirty(G, x.key); x.fresh = true;
         }
         if (!x.ok) continue;
-        const pv = m.geometry.attributes.position.version;
-        if (pv !== x.ver) { x.ver = pv; x.out = true; x.still = 0; dirty(G, x.key); continue; }   // wierzchołki się zmieniają: rysuje się sama
+        if (track(x)) { x.out = true; x.still = 0; dirty(G, x.key); continue; }   // dane się zmieniają: rysuje się sama
         const vis = shown(m, G.root);
         if (vis !== x.vis) { x.vis = vis; dirty(G, x.key); }
         tmp.multiplyMatrices(G.inv, m.matrixWorld);
@@ -173,7 +189,7 @@ export function createMerging(scene) {
         x.rel.copy(tmp);
         if (x.fresh) { x.fresh = false; if (!x.bucket && !x.out) dirty(G, x.key); continue; }
         if (moved) { x.still = 0; if (!x.out) { x.out = true; dirty(G, x.key); } }
-        else if (x.out && (x.still += dt) > STILL && pv === x.ver) { x.out = false; dirty(G, x.key); }
+        else if (x.out && (x.still += dt) > STILL) { x.out = false; dirty(G, x.key); }
       }
       // grupy do sklejenia od nowa (w ramach budżetu wierzchołków na klatkę)
       for (const [key, b] of [...G.buckets, ...newKeys(G)]) {

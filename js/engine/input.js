@@ -10,12 +10,12 @@ import { onFocusLoss } from '../core/gesture.js';
 
 export function createInput(getKeys = () => DEFAULTS.keys) {
   const down = new Set();   // wciśnięte kody
-  let range = [0, 1], thr = 0, gear = true, flaps = false, on = false, lever = true;   // lever: false — pedał (samochód)
+  let range = [0, 1], thr = 0, gear = true, flaps = false, on = false, still = false, lever = true;   // lever: false — pedał (samochód)
   const keys = () => ({ ...DEFAULTS.keys, ...(getKeys() || {}) });
   const life = new AbortController();   // dispose(): słuchacze odpinają się razem
 
   addEventListener('keydown', (e) => {
-    if (!on || (e.target.closest && e.target.closest('input, select, textarea'))) return;
+    if (!on || still || (e.target.closest && e.target.closest('input, select, textarea'))) return;
     const k = keys(), acts = Object.keys(k).filter((a) => k[a] === e.code); if (!acts.length) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (!e.repeat) { if (acts.includes('gear')) gear = !gear; if (acts.includes('flaps')) flaps = !flaps; }
@@ -26,7 +26,9 @@ export function createInput(getKeys = () => DEFAULTS.keys) {
 
   return {
     // nowy gracz: dźwignia tam, gdzie stoi w modelu (na postoju zero), podwozie wypuszczone, klapy schowane
-    reset(b, thr0 = 0) { range = (b && b.throttle) || [0, 1]; lever = !b || b.lever !== false; thr = Math.max(range[0], Math.min(range[1], thr0)); gear = true; flaps = false; down.clear(); on = true; },
+    reset(b, thr0 = 0) { range = (b && b.throttle) || [0, 1]; lever = !b || b.lever !== false; thr = Math.max(range[0], Math.min(range[1], thr0)); gear = true; flaps = false; down.clear(); on = true; still = false; },
+    // pauza i menu: pojazdem się nie steruje — klawisze puszczone, dźwignia, podwozie i klapy zostają, jak były
+    pause(p) { p = !!p; if (p === still) return; still = p; down.clear(); },
     release() { on = false; down.clear(); },
     dispose() { on = false; down.clear(); life.abort(); offFocus(); },
     read(dt) {

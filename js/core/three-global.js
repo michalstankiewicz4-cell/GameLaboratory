@@ -33,6 +33,8 @@ class ShaderMaterial extends T.ShaderMaterial {
       if (i > 0) sh.fragmentShader = sh.fragmentShader.slice(0, i) + "  gl_FragColor.rgb = pow(max(gl_FragColor.rgb, vec3(0.0)), vec3(2.2));\n" + sh.fragmentShader.slice(i);
     };
   }
+  // the flag changes the shader text, so it is part of the program key (after a change on a compiled material: needsUpdate)
+  customProgramCacheKey() { return super.customProgramCacheKey() + (this.userData.linearOutput ? '|linear' : '|srgb'); }
 }
 
 const THREE = Object.assign({}, T, { ShaderMaterial, OrbitControls });

@@ -10,6 +10,8 @@
 // i tylna (lustrzana, B po stronie +x) — razem 12 nóg; rama z rur stalowych; na obu końcach wału wirnik Savoniusa
 // (dwie łopaty półwalcowe z blachy aluminiowej) — wiatr obraca wał, wał porusza nogi. Rury PCV Ø 32 mm jak u Jansena.
 //
+// scaleStrandbeest(model, s) — cała maszyna s razy większa (obiekt sceny ze skalą): długości, promienie i przekroje × s,
+//   masy × s³, momenty bezwładności × s⁵, opór lepki tulei × s³ (promień³ · długość / luz); zmienia model w miejscu
 // buildStrandbeest({ scale, ground }) → { parts: [{ key, kind, leg, m, I, x, q, colliders, pts (punkty w układzie
 //   bryły do rysowania), tubes, … }], pins: [{ a, b, p, axis, half }], rotors: [{ part, buckets }], info }
 // Liczby w metrach i kilogramach; współrzędne: x — wzdłuż marszu, y — w górę, z — w bok (oś wału). Nogi „przednie”
@@ -172,4 +174,22 @@ export function buildStrandbeest({ scale = 1.5, ground = () => 0, x0 = 0, z0 = 0
   for (const pn of pins) { shift(pn.p); for (const q of pn.points || []) shift(q); }
   const mass = parts.reduce((a, p) => a + p.m, 0);
   return { parts, pins, info: { legs: li, mass, axisY: axisY + lift, foot, scale, stride: 0.68 * scale, duty: 0.4, phases, zs, shaftHalf, rotorR, rotorW } };
+}
+
+export function scaleStrandbeest(model, s) {
+  if (s === 1) return model;
+  const seen = new Set(), pt = (v) => { if (!v || seen.has(v)) return; seen.add(v); for (let i = 0; i < 3; i++) v[i] *= s; };   // punkty bywają wspólne
+  for (const p of model.parts) {
+    p.m *= s ** 3; p.I = p.I.map((v) => v * s ** 5); pt(p.x); pt(p.axisPt);
+    for (const c of p.colliders) { pt(c.p); c.r *= s; }
+    p.segs = (p.segs || []).map(([a, b, sec, ...rest]) => { pt(a); pt(b); return [a, b, { ...(sec || PVC), D: (sec || PVC).D * s, t: (sec || PVC).t * s }, ...rest]; });
+    (p.jointPts || []).forEach(pt);
+    if (p.buckets) for (const b of p.buckets) for (const k of ['zc', 'w', 'rb', 'cx']) b[k] *= s;
+    if (p.kind === 'crank') { p.rotorR *= s; p.rotorW *= s; }
+    if (p.kind === 'frame') { p.zE *= s; p.bearings = p.bearings.map((z) => z * s); }
+  }
+  for (const pn of model.pins) { pt(pn.p); (pn.points || []).forEach(pt); if (pn.half) pn.half *= s; pn.damping *= s ** 3; }
+  const i = model.info; i.mass *= s ** 3; i.zs = i.zs.map((z) => z * s);
+  for (const k of ['axisY', 'foot', 'scale', 'stride', 'shaftHalf', 'rotorR', 'rotorW']) i[k] *= s;
+  return model;
 }

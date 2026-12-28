@@ -87,6 +87,7 @@ export function createPlay(store, world, controls, actions, events) {
   // klawisze 1…9 i 0: akcje gracza po kolei — 0 to dziesiąta (lista w linii stanu po starcie)
   addEventListener('keydown', (e) => {
     if (!runs.length || !me || !me.run.actions || e.repeat || (e.target.closest && e.target.closest('input, select, textarea'))) return;
+    if (playUI.ui && playUI.ui.asking) return;   // cyfra wybiera odpowiedź w dialogu
     const n = e.key === '0' ? 10 : +e.key; if (!(n >= 1 && n <= 10)) return;
     const a = me.run.actions()[n - 1]; if (!a) return;
     e.preventDefault(); act(me.obj.id, a.id);
@@ -246,15 +247,17 @@ export function createPlay(store, world, controls, actions, events) {
   }, L);
   // mysz w grze: zachowania z pointer() (układ silnika: wyłączniki, przyciski, pokrętła) łapią klik przed kamerą
   const cv = world.renderer.domElement, pray = new THREE.Raycaster(), pndc = new THREE.Vector2();
-  let grabbed = null, py = 0;
+  let grabbed = null, finger = null, py = 0;   // finger — wskaźnik, który trzyma część (drugi palec jej nie rusza ani nie puszcza)
   const rayOf = (e) => { const r = cv.getBoundingClientRect(); pndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); pray.setFromCamera(pndc, world.viewCamera || world.camera); return pray.ray; };   // kamera rysująca (rzut iso i z góry — ortograficzna)
   cv.addEventListener('pointerdown', (e) => {
     if (!runs.length || e.button !== 0) return;
+    if (grabbed) { e.stopImmediatePropagation(); return; }
     const r = rayOf(e), hit = runs.find((x) => x.run.pointer && x.run.pointer('down', r.origin, r.direction, 0));
     if (!hit) return;
-    grabbed = hit; py = e.clientY; controls.orbit.enabled = false; cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); e.preventDefault();
+    grabbed = hit; finger = e.pointerId; py = e.clientY; controls.orbit.enabled = false; cv.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); e.preventDefault();
   }, { capture: true, ...L });
   cv.addEventListener('pointermove', (e) => {
+    if (grabbed && e.pointerId !== finger) { e.stopImmediatePropagation(); return; }
     if (grabbed) { const r = rayOf(e); grabbed.run.pointer('move', r.origin, r.direction, e.clientY - py); py = e.clientY; e.stopImmediatePropagation(); return; }
     if (runs.length) { const r = rayOf(e); cv.classList.toggle('grab', runs.some((x) => x.run.hover && x.run.hover(r.origin, r.direction))); }
   }, { capture: true, ...L });
@@ -267,7 +270,7 @@ export function createPlay(store, world, controls, actions, events) {
     if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;   // skok wskaźnika przy łapaniu (przeglądarka) — nie ruch ręki
     const k = 0.0022 * settings.data.mouse.rotSens; lookX += e.movementX * k; lookY += e.movementY * k;
   }, L);
-  const letGo = (e) => { if (!grabbed) return; grabbed.run.pointer('up'); grabbed = null; controls.orbit.enabled = true; if (e) e.stopImmediatePropagation(); };
+  const letGo = (e) => { if (!grabbed || (e && e.pointerId !== finger)) return; grabbed.run.pointer('up'); grabbed = finger = null; controls.orbit.enabled = true; if (e) e.stopImmediatePropagation(); };
   const offGesture = onGestureEnd(cv, letGo, { capture: true });
 
   // opts.player — kim gra gracz (wczytanie zapisu); bez niego — wybrany obiekt albo pierwszy z zachowaniem
@@ -315,6 +318,18 @@ export function createPlay(store, world, controls, actions, events) {
       return run && { obj: o, id, b, run };
     }).filter(Boolean);
     runs.sort((a, b) => bodyRank(b.obj.prefab) - bodyRank(a.obj.prefab));   // środki orbit przed ciałami, które wokół nich krążą
+    // wskazany środek może mieć tę samą albo niższą rangę: zależne ciało liczy się zawsze po nim (koło orbit nie ma
+    // początku — zostaje kolejność rang i wpis w dzienniku; wcześniej zgłasza je lekarz sceny)
+    if (runs.some((r) => r.run.center)) {
+      const done = new Set(), path = new Set(), out = [];
+      const visit = (r) => {
+        if (done.has(r)) return;
+        if (path.has(r)) { if (window.LabLog) window.LabLog.add('warn', `Orbit: ${r.obj.name} is in a circle of orbits`); return; }
+        path.add(r); const c = r.run.center && runs.find((x) => x.obj.id === r.run.center); if (c) visit(c);
+        path.delete(r); if (!done.has(r)) { done.add(r); out.push(r); }
+      };
+      runs.forEach(visit); runs = out;
+    }
     if (!runs.length) { actions.status(t('play.none')); return; }
     // gracz steruje wybranym (gdy ma zachowanie), inaczej pierwszym
     me = runs.find((r) => r.obj.id === (player || store.selectedId)) || runs[0];
@@ -400,12 +415,14 @@ export function createPlay(store, world, controls, actions, events) {
     if (!runs.length) return;
     lastT = time;
     weather.frame(dt);   // pogoda niezależna od reszty klatki
-    const c = input.read(dt);
-    if (look) { c.lookX = lookX; c.lookY = lookY; lookX = lookY = 0; }   // obrót głowy od ostatniej klatki
     // menu UI gry otwarte: na starcie — menu, w trakcie — pauza; zamknięte — gra (po końcu stan się nie zmienia)
     if (phase !== 'ended') { const open = held || !!(playUI.ui && playUI.ui.menuOpen); setPhase(open ? (phase === 'menu' ? 'menu' : 'paused') : 'playing'); }
+    const moving = !frozen && (phase === 'playing' || phase === 'ended');   // menu i pauza: zachowania i reguły stoją; po końcu z rules.end 'stop' — też
+    input.pause(!moving);
+    const c = input.read(moving ? dt : 0);
+    if (look) { c.lookX = lookX; c.lookY = lookY; lookX = lookY = 0; }   // obrót głowy od ostatniej klatki
     if (held) { lookX = lookY = 0; c.lookX = c.lookY = 0; }   // wstrzymana: mysz nie obraca głowy
-    if (!frozen && (phase === 'playing' || phase === 'ended')) {   // menu i pauza: zachowania i reguły stoją; po końcu z rules.end 'stop' — też
+    if (moving) {
       runs.forEach((r) => { r.input = r === me ? c : {}; r.run.step(dt, r.input, time); });
       if (items) { items.step(dt); items.sync(); JUNK_KIT.glow(items); if (machines.length) LIQUID_TIME.value += dt; }
       if (destruct) destruct.frame(dt);   // po kroku świata brył: zderzenia z częściami budynków, statyka

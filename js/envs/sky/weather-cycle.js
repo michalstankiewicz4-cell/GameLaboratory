@@ -11,8 +11,9 @@
 // createWeatherCycle(opts) → {
 //   step(dt) → liczby pogody (i weather — bliższa z dwóch pogód; tornado — { strength, kind } w burzy, gdy wypadło), params, time,
 //   now → { from, to, u } (u 0…1 — postęp przejścia; 0 — trwa pogoda from),
-//   upcoming(n) → [{ weather, at, until }] (s od teraz: początek i koniec przejścia do tej pogody),
+//   upcoming(n) → [{ weather, at, until }] (s od teraz: początek i koniec przejścia do tej pogody; samo patrzenie nic nie zmienia),
 //   force(id, change?) — przejście do pogody teraz (przez change s), dalej po tabeli,
+//   save() / load(stan) → true | false — zapis gry: czas, kolejka pogód i miejsce w losowaniu (dalszy ciąg bez zmian),
 //   set(opts) — nowe ustawienia (od tej samej chwili; po force() wymuszone przejście zostaje), reset(), opts }
 import { WEATHER } from './skykit.js';
 
@@ -76,6 +77,10 @@ function cleanOpts(O) {
 }
 export function createWeatherCycle(opts = {}) {
   let O = cleanOpts({ ...clone(CYCLE_DEFAULTS), ...clone(opts && typeof opts === 'object' ? opts : {}) });
+  // los z licznikiem: n-ta liczba mulberry32 zależy tylko od ziarna i n, więc miejsce w ciągu da się zapisać i odtworzyć
+  let nr = 0, nt = 0;
+  const at = (seed, n) => rng((seed + Math.imul(n, 0x6D2B79F5)) | 0);
+  function seedAt(a, b) { const f = at(O.seed, a), g = at((O.seed * 7919 + 13) >>> 0, b); nr = a; nt = b; rand = () => { nr++; return f(); }; trand = () => { nt++; return g(); }; }
   let rand, trand, segs, time = 0, params, forced = false;   // trand: osobny los trąb (ta sama kolejność pogód co bez nich); forced — po force()
   function pickNext(id) {
     const row = (Object.hasOwn(O.table, id) && O.table[id]) || {}, ids = Object.keys(row).filter((k) => Object.hasOwn(WEATHER, k) && Number.isFinite(row[k]) && row[k] > 0);
@@ -99,7 +104,7 @@ export function createWeatherCycle(opts = {}) {
     if (i > 0) { segs.splice(0, i); i = 0; }   // minione odcinki nie są potrzebne
     return segs[0];
   }
-  function reset() { forced = false; rand = rng(O.seed); trand = rng((O.seed * 7919 + 13) >>> 0); segs = []; time = 0; push(typeof O.start === 'string' && Object.hasOwn(WEATHER, O.start) ? O.start : 'fair', 0); }
+  function reset() { forced = false; seedAt(0, 0); segs = []; time = 0; push(typeof O.start === 'string' && Object.hasOwn(WEATHER, O.start) ? O.start : 'fair', 0); }
   function evaluate() {
     const s = current(), u = time <= s.holdEnd ? 0 : (time - s.holdEnd) / (s.end - s.holdEnd);
     params = u <= 0 ? { ...s.from } : blend(s.from, only(WEATHER[s.next]), u, O.fronts);
@@ -116,17 +121,28 @@ export function createWeatherCycle(opts = {}) {
     step(dt = 0) { dt = +dt; if (Number.isFinite(dt) && dt > 0) time += Math.min(dt, 86400); evaluate(); return { ...params }; },   // krok skończony, najwyżej doba
     upcoming(n = 6) {
       n = Math.round(+n); if (!(n >= 1 && n <= 50)) throw new Error('upcoming: 1–50 weathers');
-      current(); ensure(n + 1);
-      return segs.slice(0, n).map((g) => ({ weather: g.next, at: Math.max(0, g.holdEnd - time), until: g.end - time }));
+      current(); const keep = segs.slice(), a = nr, b = nt; ensure(n + 1);   // prognoza na kopii: kolejka i los zostają, jak były
+      const out = segs.slice(0, n).map((g) => ({ weather: g.next, at: Math.max(0, g.holdEnd - time), until: g.end - time }));
+      segs = keep; seedAt(a, b); return out;
     },
     force(id, change) {
       if (typeof id !== 'string' || !Object.hasOwn(WEATHER, id)) throw new Error(`no weather "${typeof id === 'string' ? id : typeof id}" (${Object.keys(WEATHER).join(', ')})`);
       if (change != null && !(typeof change === 'number' && Number.isFinite(change) && change >= 1 && change <= 36000)) throw new Error('force: change 1–36 000 s');
       const s = current(), name = time <= s.holdEnd ? s.weather : s.next;
       const dur = Math.max(1, change != null ? +change : between(rand, O.change));
-      segs = [{ weather: name, from: only(params), start: time, holdEnd: time, end: time + dur, next: id }];
+      segs = [{ weather: name, from: only(params), start: time, holdEnd: time, end: time + dur, next: id, tornado: 0 }];
       push(id, time + dur); forced = true;
       evaluate(); return api.now;
+    },
+    save() { current(); return { time, forced, n: [nr, nt], segs: segs.map((g) => ({ ...g, from: { ...g.from } })) }; },
+    load(d) {
+      const fin = Number.isFinite, own = (id) => typeof id === 'string' && Object.hasOwn(WEATHER, id);
+      const ok = d && typeof d === 'object' && fin(d.time) && d.time >= 0 && d.time < 1e12 && Array.isArray(d.n) && d.n.length === 2 && d.n.every((x) => Number.isInteger(x) && x >= 0) && Array.isArray(d.segs) && d.segs.length > 0 && d.segs.length <= 2000
+        && d.segs.every((g, i) => g && own(g.weather) && own(g.next) && fin(g.start) && fin(g.holdEnd) && fin(g.end) && g.start <= g.holdEnd && g.holdEnd < g.end && fin(g.tornado) && g.from && PARAMS.every((k) => fin(g.from[k])) && (!i || g.start === d.segs[i - 1].end));
+      if (!ok || !(d.time < d.segs[d.segs.length - 1].end)) return false;
+      time = d.time; forced = !!d.forced; seedAt(d.n[0], d.n[1]);
+      segs = d.segs.map((g) => ({ weather: g.weather, from: only(g.from), start: g.start, holdEnd: g.holdEnd, end: g.end, next: g.next, tornado: g.tornado }));
+      evaluate(); return true;
     },
     // nowe ustawienia od tej samej chwili: przebieg z ziarna odtworzony do obecnego czasu; po force() — wymuszone
     // przejście zostaje (bieżący odcinek), dalsze odcinki już z nowych ustawień

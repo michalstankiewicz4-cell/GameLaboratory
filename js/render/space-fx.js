@@ -62,11 +62,12 @@ const tmpV = new THREE.Vector3();
 // położenie kuli na ekranie: xy (uv), z — promień (wysokości ekranu); false — za kamerą albo poza kadrem (jak PostKit)
 export function sphereOnScreen(camera, pos, radius, out, margin = 0) {
   tmpV.copy(pos).applyMatrix4(camera.matrixWorldInverse);
-  if (tmpV.z > -radius * 0.5) return false;
-  const dist = -tmpV.z; tmpV.applyMatrix4(camera.projectionMatrix);
+  const ortho = !!camera.isOrthographicCamera;   // rzut z góry i izometria: wielkość nie zależy od odległości, a obraz sięga też za kamerę
+  if (!ortho && tmpV.z > -radius * 0.5) return false;
+  const dist = ortho ? 1 : -tmpV.z; tmpV.applyMatrix4(camera.projectionMatrix);
   if (Math.abs(tmpV.x) > 1 + margin || Math.abs(tmpV.y) > 1 + margin) return false;
-  out.set(tmpV.x * 0.5 + 0.5, tmpV.y * 0.5 + 0.5, radius / (dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / 2);
-  return true;
+  out.set(tmpV.x * 0.5 + 0.5, tmpV.y * 0.5 + 0.5, radius * camera.projectionMatrix.elements[5] / dist / 2);   // elements[5]: połowa wysokości kadru na jednostkę (oba rodzaje kamer, z zoomem)
+  return Number.isFinite(out.x + out.y + out.z);
 }
 
 export function createSpaceFx(renderer) {

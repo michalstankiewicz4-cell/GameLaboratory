@@ -8,9 +8,10 @@
 //   strandbeestBehavior                                                       wpis zachowania (BEHAVIORS.strandbeest)
 // Opis: docs/scene/README.md („Strandbeest w scenie”).
 import * as THREE from '../../vendor/three/three.module.js';
-import { buildStrandbeest } from '../models/mech/linkage/strandbeest.js';
+import { buildStrandbeest, scaleStrandbeest } from '../models/mech/linkage/strandbeest.js';
 import { buildStrandbeestMeshes } from '../models/mech/linkage/strandbeest-mesh.js';
 import { createStrandbeest } from '../behaviors/land/mech/strandbeest.js';
+import { bodyRows } from '../behaviors/land/mech/rigid.js';
 import { disposeObject } from '../render/dispose.js';
 
 // język strony (przycisk języka na pasku menu): czytelnik HUD i czynności w ▶ Graj
@@ -45,13 +46,16 @@ export const strandbeestBehavior = {
   create(obj, built, world) {
     const k = built.kit || {}; if (!k.model || !k.meshes) return null;
     const root = built.root, groups = k.meshes.groups;
+    // skala obiektu: fizyka liczy maszynę s razy większą w metrach świata, a części wyglądu stoją w układzie korzenia
+    // (przeskalowanym) — ich położenia dzielone przez s
+    const s = root.scale.x > 0 ? root.scale.x : 1;
     const base = root.position.clone(), yaw = root.rotation.y, cy = Math.cos(yaw), sy = Math.sin(yaw);
     const ground = localGround(world.terrainAt || (() => 0), base, cy, sy);
     const start = new Map(Object.entries(groups).map(([key, g]) => [key, { p: g.position.clone(), q: g.quaternion.clone() }]));
     let sim = null, x0 = null, acc = 0, walking = false;
     const ww = [0, 0, 0], wt = [0, 0, 0], wind = [0, 0, 0];
     function build() {
-      sim = createStrandbeest({ ground, model: buildStrandbeest({ scale: SCALE, ground: ground.height }) });
+      sim = createStrandbeest({ ground, model: scaleStrandbeest(buildStrandbeest({ scale: SCALE, ground: s === 1 ? ground.height : (x, z) => ground.height(x * s, z * s) / s }), s) });
       x0 = sim.frame.x.slice(); acc = 0;
       sync();
     }
@@ -59,7 +63,7 @@ export const strandbeestBehavior = {
     function sync() {
       const d = [sim.frame.x[0] - x0[0], 0, sim.frame.x[2] - x0[2]];
       root.position.set(base.x + d[0] * cy + d[2] * sy, base.y, base.z - d[0] * sy + d[2] * cy);
-      for (const b of sim.world.bodies) { const g = groups[b.part.key]; if (!g) continue; g.position.set(b.x[0] - d[0], b.x[1], b.x[2] - d[2]); g.quaternion.set(b.q[0], b.q[1], b.q[2], b.q[3]); }
+      for (const b of sim.world.bodies) { const g = groups[b.part.key]; if (!g) continue; g.position.set((b.x[0] - d[0]) / s, b.x[1] / s, (b.x[2] - d[2]) / s); g.quaternion.set(b.q[0], b.q[1], b.q[2], b.q[3]); }
     }
     // wiatr w punkcie ramy: pogoda + trąba i cyklon (świat) → układ maszyny
     function windLocal() {
@@ -81,7 +85,8 @@ export const strandbeestBehavior = {
         sync();
       },
       hud: () => ({ speed: 0, unit: '', throttle: 0, machine: [[tl('wiatr', 'wind'), `${Math.hypot(wind[0], wind[2]).toFixed(1)} m/s`], [tl('wał', 'shaft'), `${Math.round(rpm())} ${tl('obr/min', 'rpm')}`], [tl('marsz', 'walk'), `${sim.state.speed.toFixed(2)} m/s`]] }),
-      signals: () => { const v = Math.abs(sim.state.speed); walking = v > (walking ? 0.1 : 0.2); return { walking }; },
+      signals: () => { const v = Math.abs(sim.frame.v[0]);   // prędkość ramy — także zaraz po wczytaniu, przed pierwszym krokiem
+        walking = v > (walking ? 0.1 : 0.2); return { walking }; },
       reset() {
         root.position.copy(base);
         for (const [key, s] of start) { const g = groups[key]; g.position.copy(s.p); g.quaternion.copy(s.q); }
@@ -90,10 +95,10 @@ export const strandbeestBehavior = {
       save: () => ({ x0: x0.slice(), b: sim.world.bodies.map((b) => [...b.x, ...b.q, ...b.v, ...b.w].map((v) => +v.toPrecision(9))), walking }),
       load(d) {
         const B = sim.world.bodies;
-        if (!d || !Array.isArray(d.b) || d.b.length !== B.length || !d.b.every((r) => Array.isArray(r) && r.length === 13 && r.every(Number.isFinite))) return;
-        d.b.forEach((r, i) => { const b = B[i]; for (let j = 0; j < 3; j++) { b.x[j] = b.px[j] = r[j]; b.v[j] = r[7 + j]; b.w[j] = r[10 + j]; } for (let j = 0; j < 4; j++) b.q[j] = b.pq[j] = r[3 + j]; });   // w miejscu: świat brył trzyma te tablice
+        const rows = d && bodyRows(d.b, B.length); if (!rows) return;
+        rows.forEach((r, i) => { const b = B[i]; for (let j = 0; j < 3; j++) { b.x[j] = b.px[j] = r[j]; b.v[j] = r[7 + j]; b.w[j] = r[10 + j]; } for (let j = 0; j < 4; j++) b.q[j] = b.pq[j] = r[3 + j]; });   // w miejscu: świat brył trzyma te tablice
         if (Array.isArray(d.x0) && d.x0.length === 3 && d.x0.every(Number.isFinite)) x0 = d.x0.slice();
-        walking = !!d.walking; acc = 0; sync();
+        walking = !!d.walking; acc = 0; sim.state.speed = sim.frame.v[0]; sync();
       },
       // dla AI i testów: obroty wału, prędkość i droga marszu, stopy na gruncie, rozjazd sworzni, wiatr w układzie maszyny
       info: () => ({ rpm: rpm(), speed: sim.state.speed, dist: sim.state.dist, feet: sim.state.feet, gap: sim.state.gap, wind: wind.slice() }),

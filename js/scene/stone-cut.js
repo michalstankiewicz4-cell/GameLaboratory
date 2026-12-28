@@ -324,6 +324,7 @@ export const stoneCutBehavior = {
 
     /* woda: dysze, rozbryzg z cięcia, krople z kamienia (wszystko w układzie prefabrykatu) */
     const D = Array.from({ length: NDROP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: 0, life: -1, floor: 0 }));
+    const clearDrops = () => { for (const o of D) o.life = -1; for (let i = 0; i < NDROP; i++) drops.setMatrixAt(i, _m.makeScale(0, 0, 0)); drops.instanceMatrix.needsUpdate = true; };   // stan i obraz razem
     const spawn = (p, v, r, floor, drip = false) => { const o = D.find((x) => x.life < 0); if (!o) return; o.p.copy(p); o.v.copy(v); o.r = r; o.life = 0; o.floor = floor; o.drip = drip; };
     const MUD = { water: 0, hands: 0 }, TUB0 = { dist: 0.035, col: new THREE.Color(0x9a9c90) }, TUB1 = { dist: 0.004, col: new THREE.Color(0xd9d8d0) }, MILK = new THREE.Color(0xc4c3bb);
     function mudWater(m) { MUD.water = m; const w = k.tub.material, q = Math.min(1, m * 1.5); w.transmission = 1 - 0.8 * q; w.color.setRGB(1, 1, 1).lerp(MILK, q); w.attenuationDistance = TUB0.dist + (TUB1.dist - TUB0.dist) * q; w.attenuationColor.copy(TUB0.col).lerp(TUB1.col, q); w.roughness = 0.02 + 0.1 * q; }
@@ -485,7 +486,7 @@ export const stoneCutBehavior = {
       if (stone.vise) stone.vise.group.visible = S.hold === 'vise';
       t = 0; rps = 0; cutDone = false; wetness = 0; cutLoad = 0; yawOff = pitchOff = 0; tableMin = 1;
       mudWater(0); MUD.hands = 0; MUD_U.uMud.value = 0; deposit.clear();
-      for (const o of D) o.life = -1;
+      clearDrops();
       Object.assign(SELF, { z: Z0, motor: false, lift: 0, liftTo: 0, grip: false, clamp: 0, touched: false, msg: '', msgT: 0, act: null, hand: { R: null, L: null } });
       root.updateMatrixWorld(true); inv.copy(root.matrixWorld).invert();
       if (S.ctrl === 'self') stepSelf(0, 0); else step(0, 0); lookCur.copy(lookAt);
@@ -568,7 +569,6 @@ export const stoneCutBehavior = {
         for (const h of halves()) { h.holder.matrix.copy(onTable(h, 0)); h.holder.matrixWorldNeedsUpdate = true; }
         KERF.kOn.value = 0;
         for (const j of jets) j.update(0, { origin: new THREE.Vector3(), dir: new THREE.Vector3(0, -1, 0), v: 0, floorY: 0, on: false, g: G });
-        for (let i = 0; i < NDROP; i++) drops.setMatrixAt(i, _m.makeScale(0, 0, 0)); drops.instanceMatrix.needsUpdate = true;
         for (const a of arms) a.group.visible = false;
       },
     };

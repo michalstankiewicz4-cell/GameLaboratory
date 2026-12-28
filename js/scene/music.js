@@ -60,6 +60,6 @@ export function createSceneMusic({ get = getAsset } = {}) {
       drop(calm); calm = null; now = p ? name : '';
       if (p) { calm = make(p); if (!inAction) calm.start(); }
     },
-    stop() { drop(calm); drop(act); calm = act = null; inAction = false; now = ''; },
+    stop() { drop(calm); drop(act); calm = act = null; actParams = null; until = 0; inAction = false; now = ''; },
   };
 }

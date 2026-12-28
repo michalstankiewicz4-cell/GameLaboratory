@@ -5,7 +5,7 @@
 // (koniec symulacji, lato); w ▶ Graj zachowanie „Wzrost” prowadzi ją od nasiona rok po roku (wiek i pora roku z czasu
 // sceny: tempo w latach na sekundę), ze skokami do pór roku.
 //   buildDnaPlant(code) → { root, kit, dispose }        prefabrykat 'plants/dna' (zły albo pusty zapis — DNA_DEFAULT)
-//   kit: { dna, name, nameEn, years, ready(), onReady(fn), setAge(t), age(), tick(dt, speed), stats(), error }
+//   kit: { dna, name, nameEn, years, ready(), onReady(fn) — fn(kit, null) gotowa, fn(kit, tekst) błąd albo „removed”; raz, setAge(t), age(), tick(dt, speed), stats(), error }
 //   dnaGrowBehavior                                     zachowanie „Wzrost” (id dnaGrow)
 // Opis: docs/scene/genetics.md.
 import * as THREE from '../../vendor/three/three.module.js';
@@ -28,11 +28,13 @@ export function buildDnaPlant(code) {
   root.userData.noMerge = true;   // drzewo przebudowuje geometrię z wiekiem — bez sklejania (js/engine/merging.js)
   let tree = null, view = null, worker = null, gone = false, age = showAge(opts.years), shown = -1, error = null;
   const waiting = [];
+  const settle = (err) => { while (waiting.length) waiting.shift()(kit, err); };   // każdy czekający dostaje wynik: gotowa, błąd albo usunięta
+  const failed = (err) => { if (gone) return; error = String(err && err.message || err); settle(error); };
   function done(t) {
     if (gone) return;
     t.sp = sp; tree = t; view = createTreeView(tree); root.add(view.group);
     show(true);
-    while (waiting.length) waiting.shift()(kit);
+    settle(null);
   }
   function show(force) {
     if (!view || (!force && Math.abs(age - shown) < 1e-4)) return;
@@ -40,17 +42,17 @@ export function buildDnaPlant(code) {
     view.group.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });   // nowe siatki po przebudowie
   }
   // liczenie w wątku (strona odpowiada); bez wątków — na stronie
-  const sync = () => { try { done(growTree(sp, opts)); } catch (err) { error = String(err && err.message || err); } };
+  const sync = () => { try { done(growTree(sp, opts)); } catch (err) { failed(err); } };
   try {
     worker = new Worker(new URL('../models/plants/growkit/grow-worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = (e) => { const m = e.data; if (m.progress) return; worker.terminate(); worker = null; if (m.error) error = m.error; else done(m.tree); };
+    worker.onmessage = (e) => { const m = e.data; if (m.progress) return; worker.terminate(); worker = null; if (m.error) failed(m.error); else done(m.tree); };
     worker.onerror = (ev) => { ev.preventDefault(); if (worker) worker.terminate(); worker = null; sync(); };
     worker.postMessage({ id: 1, species: 'gmo', dna, opts });
   } catch { worker = null; sync(); }
   const kit = {
     dna: dnaCode(dna), name: sp.name, nameEn: sp.nameEn, years: opts.years, get error() { return error; },
     ready: () => !!view,
-    onReady(fn) { if (view) fn(kit); else waiting.push(fn); },
+    onReady(fn) { if (view) fn(kit, null); else if (error || gone) fn(kit, error || 'removed'); else waiting.push(fn); },
     age: () => age,
     showAge: () => showAge(opts.years),
     // wiek w latach (ułamek — pora roku); przebudowa modelu tylko przy zmianie
@@ -59,7 +61,7 @@ export function buildDnaPlant(code) {
     stats() { return tree ? tree.stats[Math.min(tree.stats.length - 1, Math.floor(age))] : null; },
     phen: () => sp.phen,
   };
-  const dispose = () => { gone = true; if (worker) { worker.terminate(); worker = null; } if (view) { root.remove(view.group); view.dispose(); view = null; } };
+  const dispose = () => { gone = true; settle('removed'); if (worker) { worker.terminate(); worker = null; } if (view) { root.remove(view.group); view.dispose(); view = null; } };
   return { root, kit, dispose };
 }
 

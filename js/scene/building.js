@@ -91,7 +91,8 @@ export const buildingBehavior = {
         working = 0; site.endStroke(); return true;
       },
       actions: () => TOOLS.map((t) => ({ id: t.id, label: lang === 'pl' ? t.labelPl : t.label, kind: 'toggle', on: S.tool === t.id })),
-      act(id) { if (!TOOLS.some((t) => t.id === id)) return; S.tool = id; ghostOn(); say(''); },
+      act(id) { if (!TOOLS.some((t) => t.id === id)) return; if (id !== S.tool) { working = 0; site.endStroke(); }   // rozpoczęte pociągnięcie należy do poprzedniego narzędzia
+        S.tool = id; ghostOn(); say(''); },
       hud: () => {
         const q = B.quantities(), f = site.finishArea(), bricks = Object.values(q.bricks).reduce((a, b) => a + b, 0);
         return { speed: 0, unit: '', machine: [['tool', (lang === 'pl' ? cur().labelPl : cur().label)], ['elements', String(B.els.length)], ['bricks', bricks.toFixed(bricks % 1 ? 2 : 0)], ['plaster', `${f.plaster.toFixed(2)} m²`], ['paint', `${f.paint.toFixed(2)} m²`], ...(S.why ? [['!', S.why]] : [])] };

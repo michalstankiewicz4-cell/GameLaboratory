@@ -59,7 +59,7 @@ function slotMaterial(def, old) {
   const base = baseMaterial(def);
   if (old.side === base.side) return base;
   const k = JSON.stringify(def) + '|' + textureRes(512) + '|' + old.side;
-  if (!SIDED.has(k)) { const m = base.clone(); m.side = old.side; SIDED.set(k, m); }   // clone: te same tekstury
+  if (!SIDED.has(k)) { const m = base.clone(); m.side = old.side; m.onBeforeCompile = base.onBeforeCompile; m.customProgramCacheKey = base.customProgramCacheKey; m.userData = { ...base.userData }; SIDED.set(k, m); }   // clone: te same tekstury; funkcji shadera (przeświecanie papieru) i ich danych sam nie kopiuje
   return SIDED.get(k);
 }
 

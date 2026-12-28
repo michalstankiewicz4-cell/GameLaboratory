@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-28: 89 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach i 46 o logice sceny (reguły, zapis, API, edytor); nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 308.
+- 2026-12-28: 133 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach i 90 o scenie i grze (reguły, zapis, API, edytor, świat, pogoda, dźwięk, zachowania); nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 264.
 
 ## Punkt wznowienia audytu
 
@@ -73,12 +73,16 @@ niesprawdzone.
 
 ### P-07 · Strandbeest · Fizyczny grunt i ruch rozmijają się z modelem po zmianie skali **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): fizyka liczy maszynę tyle razy większą, ile wynosi skala obiektu (długości, masy × s³, bezwładności × s⁵), na tym samym gruncie, który widać.
+
 - **Kod**  [`js/engine/world.js:158`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/world.js#L158), [`js/engine/play.js:308`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/play.js#L308), [`js/scene/strandbeest.js:31`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/strandbeest.js#L31), [`js/scene/strandbeest.js:48`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/strandbeest.js#L48), [`js/scene/strandbeest.js:59`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/strandbeest.js#L59).
 - **Przyczyna**  silnik ustawia skalę korzenia zgodnie z obiektem sceny, lecz zachowanie przelicza grunt i ruch korzenia z uwzględnieniem wyłącznie położenia i obrotu wokół pionu. Rysowane części dziedziczą skalę korzenia.
 - **Weryfikacja**  w izolowanej próbie zachowania na terenie o nachyleniu 0,2 skala 2 dała dla tego samego lokalnego punktu wysokość 0,2 używaną przez symulator i wysokość świata 0,4 pod renderowanym punktem. Przesunięcie korzenia śledzonego przez kamerę również pomija skalę.
 - **Propozycja**  przeliczyć współrzędne gruntu, przesunięcia i prędkości między światem i układem modelu, a do modelu fizycznego przekazać spójną skalę. Porównać skalę 1 i 2 na tym samym terenie.
 
 ### P-08 · Scena cięcia kamienia · Restart ukrywa krople w stanie symulacji, ale pozostawia je na ekranie **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): jedno czyszczenie puli kropel: stan i obraz razem, przy „Od nowa” i po grze.
 
 - **Kod**  [`js/scene/stone-cut.js:383`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/stone-cut.js#L383), [`js/scene/stone-cut.js:480`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/stone-cut.js#L480), [`js/scene/stone-cut.js:546`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/stone-cut.js#L546), [`js/scene/stone-cut.js:562`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/stone-cut.js#L562).
 - **Przyczyna**  „Od nowa”, zmiana trybu i wymiana modelu oznaczają krople jako nieaktywne. Pętla od razu pomija ich wpisy, więc widoczne macierze instancji pozostają do czasu ponownego użycia danej kropli. Czyszczenie macierzy istnieje w `reset()` wywoływanym przy wyjściu z gry.
@@ -108,6 +112,8 @@ niesprawdzone.
 
 ### P-12 · Scena genetyki · Nieudany wzrost pozostawia oczekujących bez zakończenia **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): `onReady` dostaje wynik zawsze: gotowa, tekst błędu albo „removed”.
+
 - **Kod**  [`js/scene/genetics.js:29`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/genetics.js#L29), [`js/scene/genetics.js:43`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/genetics.js#L43), [`js/scene/genetics.js:50`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/genetics.js#L50), [`js/scene/genetics.js:94`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/genetics.js#L94).
 - **Przyczyna**  udany wzrost opróżnia kolejkę `onReady`. Po końcowym błędzie workera albo nieudanym liczeniu awaryjnym zapisywany jest tylko tekst błędu. Dotychczasowe i nowe subskrypcje pozostają w kolejce. Usunięcie obiektu podczas liczenia też nie kończy oczekiwania. HUD potrafi odczytać komunikat o błędzie.
 - **Weryfikacja ze sterowaną odpowiedzią workera**  stan zawierał błąd, a żaden z dwóch subskrybentów nie został wywołany, również po usunięciu obiektu. W osobnej próbie Chromium zwykła roślina z DNA poprawnie przeszła przez workera do stanu gotowego.
@@ -128,6 +134,8 @@ niesprawdzone.
 - **Propozycja**  kopiować i zamrozić kolekcje przy budowie rekordu, zgodnie ze sposobem ochrony tablicy `shells` w AtomKit. Zachować format odczytów.
 
 ### P-15 · Pascaline · Zerowanie i przeciąganie mogą sterować tym samym rysikiem jednocześnie **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): zerowanie i wybieranie cyfry kończą najpierw gest myszy.
 
 - **Kod**  [`js/scene/pascaline.js:89`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/pascaline.js#L89), [`js/scene/pascaline.js:98`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/pascaline.js#L98), [`js/behaviors/land/mech/pascaline.js:68`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/mech/pascaline.js#L68), [`js/engine/play.js:78`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/play.js#L78).
 - **Przyczyna**  rozpoczęcie gestu sprawdza zajętość ręki, a akcja zerowania nie sprawdza trwającego gestu. Po zaplanowaniu zerowania obsługa ruchu i puszczenia wskaźnika nadal zapisuje cel tego samego rysika.
@@ -308,17 +316,23 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-41 · Scalanie siatek · Zmiana normalnych bez zmiany położenia nie trafia do scalonego obrazu **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): śledzone są wszystkie atrybuty i indeks geometrii, nie tylko położenia.
+
 - Scalona siatka ma własną kopię normalnych, UV i kolorów. Odświeżanie śledzi tylko wersję atrybutu `position`. Kod, który zmienia istniejący bufor normalnych lub kolorów i oznacza go `needsUpdate`, aktualizuje oryginalną siatkę, ale ona pozostaje ukryta, a widoczny obiekt nadal ma stary bufor. Dotyczy atrybutów geometrii, niezależnie od wcześniejszych #285–#287 dotyczących reprezentacji, transformacji stycznych i morfów.
 - Rzeczywisty moduł scalania zachował normalną X = 1 w proxy po zmianie bufora oryginału na wartość około 0,255.
 - Śledzić wersje wszystkich kopiowanych buforów oraz indeksu. Przy zmianie czasowo rysować oryginał lub przeliczyć podmieniany atrybut. [`js/engine/merging.js:62`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/merging.js#L62), [`js/engine/merging.js:112`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/merging.js#L112), [`js/engine/merging.js:160`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/merging.js#L160).
 
 ### P-42 · Instancjonowanie · Zmiana widoczności pojedynczej siatki jest kasowana w następnej klatce **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): instancje chowają oryginał na osobnej warstwie, więc `visible` należy do modelu.
+
 - Optymalizacja ukrywa oryginały przez `visible = false`. Aktualizacja ustawia `visible` od nowa i dla kopii sprawdza widoczność wyłącznie przodków. Kod zachowania może schować dziecko, ale jego kopia pozostanie w paczce. Kiedy to samo dziecko przejdzie na osobny materiał, optymalizacja z kolei wymusi jego widoczność.
 - Rzeczywisty moduł pozostawił jedną kopię po ukryciu dziecka. Po podmianie materiału przywrócił widoczność ręcznie ukrytego oryginału.
 - Oddzielić widoczność nadaną przez scenę od ukrycia oryginału na potrzeby renderowania. Dodać próbę jednej części ukrywanej, pokazywanej i zmieniającej materiał przy widocznym rodzicu. [`js/engine/instancing.js:20`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/instancing.js#L20), [`js/engine/instancing.js:50`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/instancing.js#L50), [`js/engine/instancing.js:60`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/instancing.js#L60).
 
 ### P-43 · Scalanie siatek · Proxy przenosi obiekty na domyślną warstwę renderowania **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): warstwa jest częścią klucza, sklejona siatka ją dostaje, a zmiana w czasie gry wyjmuje część.
 
 - Kwalifikacja i klucz nie biorą pod uwagę maski warstw. Po połączeniu oryginały trafiają na warstwę 31, a proxy ma domyślną warstwę 0. Siatki przeznaczone dla osobnej kamery mogą pojawić się w kamerze głównej albo zniknąć z kamery, która miała je pokazywać. Nawet dwie siatki z identyczną niestandardową maską doświadczają tej zmiany.
 - Dwie siatki na warstwie 4 (maska 16) utworzyły proxy z maską 1, czyli warstwą 0.
@@ -372,11 +386,15 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-50 · Plac budowy · Zmiana narzędzia podczas gestu może skierować ruch do nieobsługiwanej szczotki **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): zmiana narzędzia kończy rozpoczęte pociągnięcie.
+
 - Gest tynkowania zapisuje tylko czas ostatniego ruchu. Kolejny ruch odczytuje bieżące narzędzie, także wtedy, gdy aktywowano cegłę lub usuwanie przez akcję sceny. `pointer('move')` przekazuje identyfikator takiego narzędzia do `site.tool()`. Stan gestu nie jest zamykany podczas zmiany narzędzia, a interfejs przestaje odpowiadać temu, co rozpoczęło się przy wciśnięciu.
 - W próbie z podstawioną funkcją narzędzia `pointer('down')` przekazał `apply`, a ruch w tym samym geście po zmianie wyboru przekazał `brick`.
 - Zapamiętać narzędzie w stanie rozpoczętego gestu albo zakończyć poprzedni gest przy zmianie wyboru. Użyć wspólnej ścieżki czyszczenia dla odrzuconego trafienia i zmiany narzędzia. [`js/scene/building.js:80`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/building.js#L80), [`js/scene/building.js:93`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/building.js#L93), [`js/behaviors/land/building/site.js:91`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/behaviors/land/building/site.js#L91).
 
 ### P-51 · Pogoda sceny · Przewinięcie ponad dobę desynchronizuje zegar i rzeczywiste parametry cyklu **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): długie przejście pogody idzie w krokach po dobie.
 
 - `createSceneWeather.advance(s)` dodaje całe `s` do czasu używanego w zapisie i do dat wymuszeń, a następnie woła `cycle.step(s)` raz. Cykl ogranicza pojedynczy krok do 86 400 s. Odtworzenie zapisu, w którym od początku lub od poprzedniego wymuszenia minęło więcej niż doba, może podać poprawny licznik i pogodę z wcześniejszej pory. To ścieżka cyklu pogody, odrębna od wcześniej opisanego cyklonu #421.
 - Próba z rzeczywistym cyklem i zestawem pogód z projektu dała licznik 172 800 s w obu wariantach. Pojedyncze wywołanie zakończyło się pogodą `rain`, dwa wywołania po 86 400 s pogodą `broken`.
@@ -407,6 +425,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 - Zachować domyślną pozycję i cel kamery, gdy brakuje któregokolwiek poprawnego punktu albo odległość między nimi jest zerowa. Weryfikować również przy aktualizacji dynamiki odtwarzania. [`js/scene/save.js:55`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/save.js#L55), [`js/engine/game-save.js:108`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game-save.js#L108).
 
 ### P-55 · Silnik świata · Koszt instancji nie uwzględnia różnych materiałów kopii tego samego prefabrykatu **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): wywołania rysowania liczą się raz na parę geometria i materiał, a części z własnym materiałem osobno.
 
 - Doktor dostaje koszt rysowania wyłącznie od pierwszego obiektu danego prefabrykatu. Faktyczne paczki tworzone są według pary geometria–materiał. Jeśli dwie kopie prefabrykatu używają innych materiałów gniazd albo własne zachowania zmieniły część materiałów, świat może rysować więcej paczek. Statystyka budżetu przyjmuje zero dodatkowych wywołań dla każdej kolejnej kopii.
 - Dwie kopie tego samego prefabrykatu z różnymi materiałami utworzyły dwie rzeczywiste paczki, a funkcja kosztu zwróciła łącznie jedno wywołanie.
@@ -618,12 +638,16 @@ W spisie zachowań pozycja DestructKit nadal odsyła do usuniętego `land/destru
 
 ### P-72 · Strandbeest i Pascaline · Zerowy obrót z zapisu zatruwa fizykę **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): wspólne sprawdzanie zapisu brył: zerowy obrót odrzuca cały zapis przed zmianą.
+
 - **Kod**  [Odczyt w Strandbeest](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/scene/strandbeest.js#L89-L96), [odczyt w Pascaline](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/scene/pascaline.js#L107-L114), [normalizacja obrotu w podkroku XPBD](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/mech/rigid.js#L189-L200).
 - **Przyczyna i skutek**  Oba zachowania akceptują każdy zestaw czterech skończonych składowych obrotu, łącznie z samymi zerami. W następnym kroku solver normalizuje zerowy kwaternion i dzieli przez zero. Stan mechanizmu przyjmuje wartości `NaN`.
 - **Potwierdzenie w Node.js**  Podmiana obrotu jednej ruchomej bryły na cztery zera w zapisie Strandbeest i Pascaline spowodowała osobno niefinitywne wartości po jednym kroku. W Pascaline sprawdzono prawdziwe zachowanie i symulację z pominięciem siatek.
 - **Propozycja**  Wspólnie walidować rekordy brył przy odczycie. Odrzucać zerowe obroty i normalizować skończone, niezerowe obroty przed skopiowaniem do fizyki. Sprawdzić całe zestawy danych przed zmianą którejkolwiek bryły.
 
 ### P-73 · Strandbeest · Odczyt zapisu chwilowo gasi sygnał marszu **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): sygnał marszu czyta prędkość ramy, więc działa zaraz po wczytaniu.
 
 - **Kod**  [Sygnał oraz odczyt stanu w `scene/strandbeest.js:83–99`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/scene/strandbeest.js#L83-L99), [diagnostyka symulacji jest przeliczana dopiero w `step()`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/mech/strandbeest.js#L71-L79).
 - **Przyczyna i skutek**  Odczyt ustawia prędkości brył oraz zapamiętaną flagę `walking`. Stan diagnostyczny symulacji nadal wskazuje prędkość 0. Wywołanie `signals()` przed pierwszym pełnym krokiem traktuje maszynę jak stojącą i nadpisuje przywróconą flagę. Przy prędkości między progami histerezy 0,1 i 0,2 m/s może to utrzymać błędny sygnał także po następnym kroku.
@@ -638,6 +662,8 @@ W spisie zachowań pozycja DestructKit nadal odsyła do usuniętego `land/destru
 - **Propozycja**  Przy niezerowym przenikaniu wyznaczyć normalną z iloczynu wektorowego osi albo z poprzedniego położenia. Dla osi równoległych lub kapsuł zdegenerowanych ustalić stabilny kierunek zastępczy. Sprawdzić przypadek przecinających się osi i ruch przechodzący przez tę pozycję.
 
 ### P-75 · Tornado · Zapis może ukryć niewłaściwe drzewo po zmianie sceny **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): zjedzone drzewa zapisują się po id obiektu; stare numery działają tylko w niezmienionej scenie.
 
 - **Kod**  [Lista drzew zawiera identyfikatory sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/scene/tornado.js#L35-L41), [zapis i odczyt pozycji na liście w `tornado-player.js:170–186`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L170-L186), [gra kontynuuje odczyt po zmianie sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/engine/game-save.js#L80-L96).
 - **Przyczyna i skutek**  Zapis identyfikuje pochłonięte drzewa indeksem w aktualnie zbudowanej liście roślin. Po przestawieniu obiektów na liście sceny, usunięciu rośliny albo dodaniu wcześniejszej pozycji indeks może wskazać inne drzewo. Po wczytaniu znika niewłaściwy obiekt.
@@ -759,6 +785,8 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 - **Propozycja**  Zachować uchwyty stałych oscylatorów i zatrzymać je przy końcowym zwalnianiu odtwarzacza po wyciszeniu. Sprawdzić wiele zmian utworu w tym samym kontekście, zachowując możliwość pauzy i wznowienia.
 
 ### P-87 · Muzyka sceny · Zatrzymany odtwarzacz może wznowić muzykę akcji **[niski]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): zatrzymanie czyści też muzykę akcji.
 
 - **Kod**  [Konfiguracja i uruchamianie akcji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/music.js#L38-L51), [zatrzymanie bez wyczyszczenia konfiguracji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/music.js#L56-L62).
 - **Przyczyna i skutek**  `stop()` usuwa aktywne odtwarzacze i resetuje flagę, lecz zachowuje parametry akcji poprzedniej sceny. Późniejsze `action()` może z nich utworzyć kolejny odtwarzacz. Standardowe wywołania silnika są osłonięte sprawdzeniem, czy gra trwa. Problem dotyczy cyklu życia samego kontrolera, jeśli wywołujący zachowa jego uchwyt.
@@ -932,6 +960,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-104 · Grafika AUTO nie odzyskuje jakości przy limicie klatek
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): przy równych klatkach AUTO próbuje wyższej jakości i wycofuje się, gdy zwalnia; nieudana próba wydłuża czas do następnej.
+
 - **Kod**  [Odrzucanie klatek przez limiter](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/world.js#L313-L322), [czas klatki i progi presetu AUTO](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/auto-graphics.js#L18-L34), [progi automatycznej rozdzielczości](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/sea/look.js#L233-L241).
 - **Przyczyna i skutek**  Adaptacja mierzy odstęp między dopuszczonymi klatkami, w tym czas czekania narzucony przez limiter. Przy celu 60 FPS i limicie 60 FPS odbudowa rozdzielczości wymaga średniego odstępu poniżej około 13,3 ms, a podniesienie presetu poniżej 11,7 ms. Limiter dopuszcza klatki dopiero po około 15,7 ms. Jeżeli obciążenie już spadło, obraz może nadal pozostać na obniżonym poziomie.
 - **Potwierdzenie w Node.js**  Rzeczywiste moduły AUTO i `AutoResolution` z symulowanym zegarem po wolnym okresie zeszły do 0,5× i presetu `min`. Przy następnych 90 s szybkich klatek i limicie 60 FPS zostały na 0,5× i `min`. Bez limitu doszły do 1× i `max`. Test odwzorowuje warunek przyjęcia klatki, bez pomiarów sprzętowych.
@@ -945,6 +975,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Po ostatnim `restore()` oczekiwać porównywalnego okna stabilizacji albo kilku potwierdzonych klatek. Zarejestrować zebrane wyjątki jako błąd końcowej ścieżki poprawnego zapisu.
 
 ### P-106 · Limiter traci część klatek na ekranach z niedopasowanym odświeżaniem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): limit liczy terminy klatek, więc 60 daje 60 także na ekranie 75 i 144 Hz.
 
 - **Kod**  [Przyjęcie klatki i aktualizacja jej czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/world.js#L313-L322), [dostępne wartości limitu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/core/graphics-options.js#L38-L42).
 - **Przyczyna i skutek**  Po każdej narysowanej klatce limiter rozpoczyna odmierzanie od rzeczywistej chwili tej klatki. Zaokrąglenie do kolejnego wystąpienia `requestAnimationFrame` kumuluje się w każdej iteracji. Nawet przy dostatecznej wydajności ustawienie 60 może dać około 48 klatek na ekranie 144 Hz i około 37,5 na ekranie 75 Hz. Obniżony rytm wejścia do gry wpływa także na pomiar grafiki AUTO.
@@ -987,6 +1019,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-111 · Cyfra wybiera odpowiedź w dialogu i jednocześnie wykonuje akcję gracza
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): gdy dialog czeka na wybór, cyfry są jego.
+
 - **Kod**  [Skróty akcji gracza](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/play.js#L86-L92), [cyfry w dialogu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/gameui.js#L242-L249), [uruchomienie nakładki po rejestracji skrótów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/play.js#L330-L337).
 - **Przyczyna i skutek**  Obydwa moduły słuchają globalnego `keydown`. Handler akcji gracza nie weryfikuje aktywnego dialogu, a `preventDefault()` w żadnym z nich nie zatrzymuje drugiego nasłuchu. Wybór odpowiedzi może więc jednocześnie uruchomić pierwszą akcję aktywnego obiektu, np. jego przełącznik lub mechanizm.
 - **Potwierdzenie w Node.js**  Niezmienione ciała obu handlerów uruchomione w kolejności rejestracji dla jednego `keydown` z cyfrą 1 wykonały akcję obiektu i callback odpowiedzi 0. Z samym handlerem dialogu wykonana została tylko odpowiedź.
@@ -1021,12 +1055,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-115 · Zapis po wymuszeniu pogody nie odtwarza dalszej sekwencji
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): zapis trzyma stan cyklu (kolejka pogód i miejsce w losowaniu), a prognoza liczy się na kopii.
+
 - **Kod**  [Zapis i odtwarzanie wymuszeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/weather.js#L49-L62), [generowanie prognozy i wymuszenie przejścia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/envs/sky/weather-cycle.js#L102-L129).
 - **Przyczyna i skutek**  Gdy `force(id)` sam losuje długość przejścia, zapis pamięta wylosowaną liczbę, a odczyt przekazuje ją jako parametr i pomija to losowanie. Stan generatora po odczycie jest inny. Dodatkowo odczyt prognozy przygotowuje kolejne odcinki, zużywając losowania. Wymuszenie usuwa tak przygotowane odcinki, a odczyt zapisu nie wie, że użytkownik wcześniej sprawdził prognozę.
 - **Potwierdzenie w Node.js**  Przed zapisem dla ziarna 42 po wymuszeniu burzy bez podania czasu kolejne typy to burza, deszcz, zachmurzenie i deszcz. Po wczytaniu to burza, deszcz, przejaśnienia i bezchmurnie. Podanie czasu jawnie odtwarzało sekwencję w próbie bez wcześniejszego podglądu prognozy, lecz po podglądzie prognozy przed wymuszeniem sekwencje znów się różniły.
 - **Propozycja**  Zapisywać stan generatorów razem z kolejką pogody albo przechowywać dane wystarczające do wiernego odtworzenia harmonogramu. Prognozę liczyć na kopii stanu generatora i kolejki. Dodać próby zapisu dla wymuszenia z czasem i bez oraz z odczytem prognozy przed wymuszeniem.
 
 ### P-116 · Na pauzie nadal można przestawić zapamiętaną dźwignię gazu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): na pauzie i w menu sterowanie stoi: klawisze puszczone, dźwignia, podwozie i klapy bez zmian.
 
 - **Kod**  [Przyjmowanie klawiszy i integracja dźwigni](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/input.js#L17-L34), [odczyt wejścia przed rozpoznaniem pauzy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/play.js#L395-L411).
 - **Przyczyna i skutek**  Klatka odczytuje wejście również wtedy, gdy symulacja stoi. `input.read(dt)` zmienia położenie zapamiętywanej dźwigni, a obsługa klawiszy przełącza także podwozie lub klapy. Po wznowieniu pojazd może dostać nastawę zmienioną jeszcze na pauzie.
@@ -1093,12 +1131,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-125 · Wczytanie pogody może przesunąć jej zegar poza czas zapisany w grze
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): wymuszenia późniejsze niż czas zapisu są pomijane.
+
 - **Kod**  [Przewijanie wyłącznie naprzód](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/weather.js#L16-L25), [filtrowanie i odtwarzanie wymuszeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/weather.js#L57-L63).
 - **Przyczyna i skutek**  Odczyt dopuszcza czas wymuszenia większy od zapisanego `elapsed`. Po odtworzeniu takiego wpisu końcowa korekta jest ujemna, a `advance()` ją pomija. Przyszłe wymuszenie zaczyna działać od razu, a kolejny zapis utrwala przesunięty zegar.
 - **Potwierdzenie w Node.js**  Odczyt `elapsed: 3` z wymuszeniem burzy w t = 20 s rozpoczął przejście do burzy. Następny zapis miał już `elapsed: 20`.
 - **Propozycja**  Ustalić poprawny czas końcowy przed odtwarzaniem. Odrzucać albo jawnie pomijać wpisy z przyszłości i sprawdzać, czy wynikowy zegar zgadza się z zapisem.
 
 ### P-126 · Odrzucone polecenie pogody może włączyć wyłączony cykl
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): odrzucone wymuszenie nie włącza cyklu.
 
 - **Kod**  [Tworzenie cyklu przed wykonaniem polecenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/weather.js#L49-L55), [sprawdzanie argumentów wymuszenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/envs/sky/weather-cycle.js#L122-L129).
 - **Przyczyna i skutek**  Przy zasobie bez aktywnego cyklu `force()` od razu przypisuje nowy cykl, a dopiero potem sprawdza pogodę i długość przejścia. Po błędzie cykl pozostaje przypisany i zaczyna działać w następnych klatkach.
@@ -1375,6 +1417,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-161 · Podmiana materiału na papier gubi przeświecanie przy zmianie strony rysowania
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): wariant strony materiału dostaje też funkcje shadera i ich dane.
+
 - **Kod**  [Tworzenie klonu dla innej strony materiału](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/materials.js#L56-L63), [włączenie przeświecania papieru](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/materials/matkit.js#L329-L336), [funkcje kompilacji dodawane przez przeświecanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/translucency.js#L33-L44).
 - **Przyczyna i skutek**  Przy innej stronie rysowania niż w materiale bazowym silnik klonuje papier, aby zachować ustawienie gniazda. Kopia Three.js zachowuje pole w `userData`, ale nie zachowuje podpiętej funkcji kompilowania shadera. Model z dwustronnym gniazdem może więc pokazać papier pozbawiony przeświecania.
 - **Potwierdzenie w Node.js**  `applyMaterials()` z `preset:paper` dodało uniform przeświecania w próbie z jednostronnym gniazdem. W próbie z dwustronnym gniazdem pole diagnostyczne nadal istniało, ale funkcja kompilacji nie dodała uniformu ani własnego klucza programu.
@@ -1388,6 +1432,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Przechowywać deklarację modelu o rzucaniu cienia oddzielnie od chwilowej klasy rozmiaru. Przeliczać klasę przy zmianie skali świata lub geometrii.
 
 ### P-163 · Kosmiczne efekty otrzymują promień NaN z kamery ortograficznej
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): promień liczy się z macierzy rzutu, dla obu rodzajów kamer.
 
 - **Kod**  [Wyświetlanie widoków z góry i izometrycznego](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/world.js#L350-L365), [rzut kuli i użycie wyniku przez efekty](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/space-fx.js#L61-L69), [wykorzystanie promienia soczewki i flary](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/render/space-fx.js#L85-L105).
 - **Przyczyna i skutek**  Pozycja jest rzutowana przez macierz kamery, ale promień na ekranie jest zawsze liczony z perspektywicznego pola `fov`. Kamera ortograficzna go nie ma. Funkcja zgłasza sukces z promieniem `NaN`. Warunek rysowania soczewki przepuszcza wtedy zwykły obraz, a flara może dostać błędny uniform.
@@ -1517,6 +1563,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-181 · Jednostka traci całą wyporność przy próbkach z brzegu i wody
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): brak wody to osobny stan: płaszczyzna z mokrych punktów, wyporność według ich udziału.
+
 - **Kod**  [Znacznik lądu w adapterze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L211-L224), [dopasowanie płaszczyzny i wyporność](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/water/craft.js#L58-L100).
 - **Przyczyna i skutek**  Adapter zamienia brak wody na −1e9. Gdy funkcja dostarczy taki znacznik w części punktów kadłuba, dopasowanie traktuje go jak rzeczywistą wysokość wody. Średnia wychodzi setki milionów metrów pod kadłubem, a krzywa zanurzenia ścina całe wsparcie wypornościowe do zera. Wystąpienie zależy od źródła powierzchni podającego brak wody na części próbek.
 - **Potwierdzenie w Node.js**  Próba z punktami dziobu nad wodą i rufy bez wody już w pierwszym podkroku dała takie samo przyspieszenie pionowe jak pełny brak wody. Przy wszystkich punktach nad wodą prędkość pionowa pozostała zerowa.
@@ -1545,12 +1593,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-185 · Samolot na wyniesionej płycie startuje w scenie z prędkością przelotową
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): start z ziemi rozpoznaje wysokość nad gruntem pod samolotem, nie nad zerem sceny.
+
 - **Kod**  [Wybór trybu startu samolotu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L116-L133), [wysokość gruntu przekazywana do zachowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/play.js#L292-L296), [dane Spitfire’a](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/models/air/spitfire.js#L14-L25).
 - **Przyczyna i skutek**  Adapter rozpoznaje start z gruntu przez test absolutnej wysokości `obj.pos[1] < 3`. Jeśli samolot stoi na podniesionym terenie i jego wysokość jest odpowiednio ustawiona, adapter uznaje go za już lecący i wpisuje domyślną prędkość przelotową. Gałąź startu z gruntu umieszcza model na wysokości `rest.y` mierzonej od zera sceny.
 - **Potwierdzenie w Node.js**  Kontrolny Spitfire ustawiony na wysokości 1,71 m nad płaskim zerowym gruntem miał zerową prędkość początkową. Przy tej samej wysokości względem płyty wyniesionej o 12 m dostał około 97 m/s. Samolot w gałęzi startu z gruntu pod poziomem płyty rozbił się w pierwszej klatce.
 - **Propozycja**  Wyznaczać wysokość względem lokalnego gruntu i ustawienie podwozia przed wyborem trybu startu. Pozycję statku na płycie oprzeć na jej wysokości oraz na `rest.y`.
 
 ### P-186 · Aktywny cyklon w grze traci flagę, od której zależy jego wiatr i niebo
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): cyklon z zasobu zachowuje pole `on`.
 
 - **Kod**  [Start cyklonu z zasobu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/weather.js#L26-L45), [domyślne `on: false`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/sky/cyclone.js#L28-L33), [wybór aktywnego pola w scenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/shared/stage.js#L344-L351), [połączenie pogody z zasobem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/world.js#L223-L229).
 - **Przyczyna i skutek**  Uruchomienie zapisanej pogody wyjmuje pole `on` z danych przekazywanych do symulatora. Symulator przywraca domyślne `false` i wysyła tę wartość wraz z nastawami pogody. Silnik nadpisuje nią pole z zasobu. Moduł sceny uzależnia fizyczny wiatr i dodatkowe chmury cyklonu od właśnie tej flagi.
@@ -1601,12 +1653,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-193 · Drugi palec może przesunąć i zakończyć gest przejęty przez pierwszy
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): część trzyma ten palec, który ją złapał; inne jej nie ruszają ani nie puszczają.
+
 - **Kod**  [Przejęcie i przenoszenie gestu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/play.js#L244-L256), [zakończenie i deduplikacja zdarzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/play.js#L267-L268), [identyfikatory w module gestów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/core/gesture.js#L13-L24).
 - **Przyczyna i skutek**  Silnik zapamiętuje obsługiwane zachowanie i wysokość Y wskaźnika. Nie wiąże ich z parametrem `pointerId` przechwyconego dotyku. Ruch lub puszczenie innego dotyku na płótnie może zatem sterować elementem albo zwolnić przejęcie i ponownie uruchomić kontroler kamery.
 - **Potwierdzenie w Node.js**  Funkcje silnika z rejestrującym interfejsem zdarzeń dostały rozpoczęcie wskaźnika 1, ruch wskaźnika 2 o 35 px oraz puszczenie wskaźnika 2. Zachowanie odebrało ruch o 35 px i zakończenie, a silnik zwolnił gest pierwszego palca.
 - **Propozycja**  Zapamiętać identyfikator właściciela gestu i filtrować według niego ruch, dodatkowe naciśnięcia i zakończenie. Zwolnienie kamery powiązać z zakończeniem gestu właściciela.
 
 ### P-194 · Orbita o jawnie wskazanym środku może użyć jego pozycji z poprzedniej klatki
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): zachowania orbit liczą się po swoich środkach, także wskazanych ręcznie.
 
 - **Kod**  [Wybór środka i odczyt jego pozycji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L315-L341), [sortowanie zachowań według rangi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/play.js#L307-L316), [krok zachowań w ustalonej kolejności](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/play.js#L395-L409).
 - **Przyczyna i skutek**  Jawne `orbit.around` pozwala wskazać ciało o tej samej lub niższej randze. Silnik wyznacza kolejność aktualizacji tylko według rangi prefabrykatów. Gdy orbitujący środek jest po obiekcie zależnym, zależny model składa bieżący ruch względny z pozycją środka sprzed jego kroku.
@@ -1722,6 +1778,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-208 · Błąd budowy terenu lub jaskini blokuje ponowienie tych samych ustawień
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): klucz lądu i jaskini zapisuje się po udanej budowie, a nowa jaskinia powstaje przed usunięciem poprzedniej (jaskinia: sprawdzona w kodzie, ląd: próbą).
+
 - **Kod**  [Pamiętanie konfiguracji jaskini](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/world.js#L195-L202), [ustawianie terenu po zmianie zasobu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/world.js#L231-L240).
 - **Przyczyna i skutek**  Obie ścieżki zapisują klucz konfiguracji przed ukończeniem budowy. Po wyjątku klucz informuje, że świat jest aktualny. Jaskinia dodatkowo usuwa poprzedni model przed przygotowaniem nowego.
 - **Potwierdzenie w Node.js**  W próbie z jednorazową awarią `setLand()` ponowne wywołanie dla dokładnie tych ustawień nie wywołało budowy drugi raz. W próbie jaskini pierwsza wersja została zwolniona, budowa drugiej rzuciła wyjątek, a następna synchronizacja nie dodała żadnej jaskini.
@@ -1747,6 +1805,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-211 · Sklejanie zrównuje materiały z innym testem głębokości
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): funkcja testu głębokości i inne pola stanu materiału są w podpisie.
+
 - **Kod**  [Pola podpisu materiału](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/merging.js#L37-L59), [materiał zastępczej siatki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/merging.js#L142-L149).
 - **Przyczyna i skutek**  Podpis sklejanego materiału obejmuje włączenie testu głębokości, ale pomija konkretną funkcję testu. Siatki z różnymi sposobami porównywania głębokości trafiają do jednego rysowania i obie przejmują funkcję pierwszej.
 - **Potwierdzenie w Node.js**  Dwie siatki Three.js z `LessDepth` i `AlwaysDepth` zostały sklejone w dwie części jednej siatki zastępczej. Jej materiał miał `LessDepth`, więc druga część utraciła `AlwaysDepth`.
@@ -1754,12 +1814,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-212 · Włączenie przezroczystości materiału może uczynić przezroczystą również drugą sklejoną część
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): przezroczystość jest w podpisie, więc jej włączenie wyjmuje część.
+
 - **Kod**  [Warunek sklejalności](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/merging.js#L28-L35), [podpis i śledzenie zmian](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/merging.js#L40-L59) oraz [krok aktualizacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/merging.js#L154-L169).
 - **Przyczyna i skutek**  Początkowa kontrola odrzuca przezroczyste materiały. Późniejsze porównanie podpisu pomija pole `transparent`. Zmiana tego pola bez zamiany materiału i bez jednoczesnej zmiany pozostałych właściwości pozostawia siatkę w dotychczasowym połączeniu.
 - **Potwierdzenie w Node.js**  Dwie siatki ze sklonowanymi materiałami zostały sklejone. Ustawienie wyłącznie `transparent = true` na pierwszym materiale pozostawiło obie części w siatce zastępczej, która stała się przezroczysta. Zmiana dodatkowo śledzonego `opacity` spowodowała oczekiwane rozłączenie.
 - **Propozycja**  Przeliczać sklejalność, gdy zmienia się któreś z pól używanych przez jej warunek. Dodać próbę samej zmiany `transparent` bez podmiany materiału.
 
 ### P-213 · Instancje gubią warstwę renderowania podaną na modelu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): instancje grupują się także według warstw i je dostają.
 
 - **Kod**  [Klucz grupy instancji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/instancing.js#L14-L29), [tworzenie i aktualizacja InstancedMesh](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/instancing.js#L39-L74).
 - **Przyczyna i skutek**  Grupowanie stosuje tylko parę materiału i geometrii. Zastępcza siatka pozostaje na domyślnej warstwie nawet wtedy, gdy źródła korzystają z odrębnych warstw widoku. Taki zamiennik może pokazać obiekty kamerze niewłaściwej warstwy i ukryć je właściwej.
@@ -1828,6 +1892,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Zapisywać tożsamość wersji reguły i odrzucać kolejkę po zmianie jej instrukcji albo przechowywać oczekujące skutki wraz z danymi potrzebnymi do bezpiecznego, zgodnego odtworzenia.
 
 ### P-221 · Pętla dźwiękowa nadal gra po usunięciu jej ze stanu zachowania
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): dźwięk, którego klucza nie ma w stanie zachowania, cichnie i wraca razem z kluczem.
 
 - **Kod**  [Aktualizacja pętli zachowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/sounds.js#L145-L158), [kontrakt źródeł dźwięku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/sounds.js#L13-L22).
 - **Przyczyna i skutek**  Aktualizacja ustawia poziom tylko uchwytom wymienionym w bieżącym wyniku. Gdy stan zwraca pustą listę pętli albo `null`, stary uchwyt nadal gra z poprzednią głośnością i pozycją. Dostawcy, którzy stale zwracają każdy klucz i ustawiają poziom 0, omijają ten przypadek.
@@ -2075,12 +2141,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-255 · Jednorazowy dźwięk zachowania stosuje głośność dwukrotnie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): głośność jednorazowego dźwięku mnoży się raz.
+
 - **Kod**  [przekazywanie gain przy dźwięku zachowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/scene/sounds.js#L145-L155), [mnożenie głośności opisu i opcji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/sfx/sfxkit.js#L451-L458).
 - **Przyczyna i skutek**  Kod przekazuje `gain` jako część opisu i ponownie jako opcję odtwarzania. SfxKit mnoży te dwa pola, więc wartość 0,5 staje się 0,25 jeszcze przed ustawieniami szyny i tłumieniem przestrzennym.
 - **Potwierdzenie w Node.js**  Rzeczywisty SfxKit dla jednorazowego dźwięku zachowania z `gain: 0.5` ustawił wzmocnienie wyjściowe 0,25 w kontrolowanym Web Audio.
 - **Propozycja**  Podawać głośność z zachowania tylko w jednym miejscu. Pozostawić mnożenie dla rzeczywiście niezależnej głośności opisu i dodatkowej skali wywołania.
 
 ### P-256 · Zmiana rodzaju dźwięku pod stałym kluczem pętli zostawia stary generator
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): inny dźwięk pod tym samym kluczem uruchamia nowy generator.
 
 - **Kod**  [wybór i aktualizacja uchwytu po kluczu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/scene/sounds.js#L145-L158), [rodzaj generatora ustalany przy starcie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/sfx/sfxkit.js#L469-L488).
 - **Przyczyna i skutek**  Kontroler pętli rozpoznaje uchwyt wyłącznie po `key`. Kolejna klatka może podać inny `sound` pod tym kluczem. Wtedy stary generator otrzyma parametry nowego i zachowa swój wcześniejszy rodzaj.
@@ -2138,12 +2208,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-264 · Nieudany start jednego źródła zostawia wcześniej uruchomiony dźwięk sceny
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): źródło, które nie ruszyło, trafia do dziennika, reszta gra dalej.
+
 - **Kod**  [kolejność startu źródeł i silników](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/scene/sounds.js#L108-L133), [aktualizacja i sprzątanie uchwytów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/scene/sounds.js#L136-L158), [start dźwięku w grze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/engine/play.js#L329-L340).
 - **Przyczyna i skutek**  Kontroler ustawia stan aktywny i kolejno uruchamia uchwyty. Jeśli któreś źródło rzuci wyjątek, pętla kończy się bez zatrzymania dotychczasowych. Kolejne źródła są pominięte, a gra może mieć częściowo uruchomione audio.
 - **Potwierdzenie w Node.js**  W kontrolowanym audio start `wind` się udał, start następnego `rain` zgłosił błąd, a trzecie źródło nie otrzymało wywołania. `playing` pozostało prawdziwe. Dopiero osobne `stop()` wyłączyło `wind`.
 - **Propozycja**  Ustalić, czy pojedynczy błąd ma pominąć źródło i pozwolić grze działać dalej. W przypadku przerwania zatrzymać uchwyty utworzone w tym przebiegu i przywrócić spójny stan kontrolera.
 
 ### P-265 · Scena traktuje tło bez odtwarzalnych warstw jak działające źródło
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): tło bez dźwięków, które da się zagrać, nie jest źródłem; lekarz sceny podaje nieznane nazwy (`sound-layers`).
 
 - **Kod**  [rozpoznanie tła oraz wyliczenie zasięgu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/scene/sounds.js#L29-L44), [rejestracja uchwytu źródła](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/scene/sounds.js#L120-L125), [odrzucanie nieznanych typów warstw](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/sfx/sfxkit.js#L512-L526).
 - **Przyczyna i skutek**  Odczyt sceny sprawdza jedynie, czy warstwy są obiektami. SfxKit później odrzuca wpisy z nieznanymi dźwiękami. W efekcie brak dźwięku można zobaczyć jako przyjęte źródło z zasięgiem i bez informacji o wadliwej nazwie.
@@ -2801,6 +2875,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-357 · Sklejanie siatek zrównuje materiały z różnym ustawieniem alphaHash
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): `alphaHash` jest w podpisie materiału.
+
 - **Kod**  [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L28-L59) · [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L142-L149) · [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L178-L188).
 - **Przyczyna i skutek**  Podpis porównuje flagi i wartości materiału, ale pomija `alphaHash`. Przy zgodnych pozostałych polach dwie części są rysowane materiałem pierwszej i tracą własny sposób obsługi alfa.
 - **Potwierdzenie w Node.js**  Dwie siatki ze standardowymi materiałami różniącymi się tylko `alphaHash` trafiły do jednego proxy. Druga miała `true`, proxy użyło `false` z pierwszej.
@@ -2808,12 +2884,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-358 · Czas ponownego sklejenia obiektu zmienia się wraz z odświeżaniem ekranu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): czas bezruchu liczy się prawdziwym czasem klatki.
+
 - **Kod**  [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L23-L25) · [js/engine/merging.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/merging.js#L154-L176) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L314-L321) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L344-L349).
 - **Przyczyna i skutek**  Sklejanie w każdej narysowanej klatce dodaje do licznika umowne `1/60 s`, choć pętla świata zna rzeczywisty odstęp między klatkami. Oczekiwanie trzysekundowe trwa około sześciu sekund przy 30 FPS i około półtorej sekundy przy 120 FPS.
 - **Potwierdzenie w Node.js**  Po przesunięciu części nie wróciła ona do proxy po 100 aktualizacjach. Sklejenie ponowiło się po około 181 aktualizacjach. Przeliczenie tej liczby dla dwóch częstotliwości daje różne czasy.
 - **Propozycja**  Przekazywać do `merge.update()` rzeczywisty czas klatki lub porównywać znaczniki czasu, zachowując obecną tolerancję ruchu.
 
 ### P-359 · Wyjątek cienia jednej części zostaje na innych instancjach tej samej siatki
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): cień części jest w kluczu instancji i śledzony.
 
 - **Kod**  [js/engine/instancing.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/instancing.js#L18-L28) · [js/engine/instancing.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/instancing.js#L31-L48) · [js/engine/instancing.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/instancing.js#L59-L75).
 - **Przyczyna i skutek**  Kubełek grupuje wyłącznie geometrię i materiał. Jego flaga `castShadow` jest ustawiana przy tworzeniu na podstawie pierwszej części. Inna część z tą samą geometrią i materiałem dziedziczy jej zachowanie. Usunięcie pierwszej nie zmienia flagi istniejącego kubełka.
@@ -2850,6 +2930,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-364 · Światła prefabrykatu znikają na trzecim poziomie szczegółowości
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): światła wersji dalekiej mają własną grupę i świecą też na trzecim poziomie szczegółów.
+
 - **Kod**  [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L102-L114) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L134-L145).
 - **Przyczyna i skutek**  `tinyOf()` usuwa światła z uproszczonej kopii, zakładając, że zostają w zwykłym modelu dalekim. Gdy zaczyna się rysować `tiny`, cały model daleki dostaje `visible = false`. Światła pozostają w tej niewidocznej gałęzi.
 - **Potwierdzenie w Node.js**  Dla instancjonowanego modelu ze światłem w wersji `far` krok LOD włączył `tiny` i wyłączył rodzica światła. Sama flaga lampy nadal była `true`, ale światło nie było osiągalne przez zwykły przebieg widocznych obiektów.
@@ -2871,6 +2953,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-367 · Dwukrotny start świata uruchamia dwie niezależne pętle klatek
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): drugie `start()` zmienia tylko funkcję klatki, pętla jest jedna.
+
 - **Kod**  [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L313-L322) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L348-L356) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L393-L399).
 - **Przyczyna i skutek**  `world.start()` za każdym razem zamawia klatkę. Poprzedni łańcuch wywołań nadal działa, oba współdzielą znacznik czasu oraz jedno pole z identyfikatorem oczekującej klatki. Scena i symulacja mogą być wywoływane wielokrotnie przy jednym odświeżeniu.
 - **Potwierdzenie w Node.js**  Wywołałem `start()` dwa razy, a potem dostarczyłem jeden zestaw callbacków klatki. Scena wyrenderowała się dwa razy i pozostały dwa oczekujące callbacki.
@@ -2878,12 +2962,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-368 · Wyjątek renderowania zatrzymuje dalsze klatki świata
 
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): błąd rysowania gubi jedną klatkę; po 120 z rzędu świat staje i mówi o tym w dzienniku.
+
 - **Kod**  [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L310-L322) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/engine/world.js#L348-L357).
 - **Przyczyna i skutek**  Pętla chroni wywołanie zachowań, a przy błędzie renderowania przywraca `matrixWorldAutoUpdate`. Następna klatka jest jednak zamawiana dopiero po zakończeniu rysowania, więc pojedynczy wyjątek w obrazie zatrzymuje działający świat.
 - **Potwierdzenie w Node.js**  Zastępczy renderer rzucił kontrolowany błąd. Flaga automatycznej aktualizacji macierzy wróciła do `true`, a kolejka nie zawierała następnej klatki.
 - **Propozycja**  Obsłużyć wyjątek renderowania na poziomie pętli. Po błędzie przemijającym kontynuować, a przy utracie kontekstu lub powtarzalnej awarii przejść do jawnego stanu diagnostycznego.
 
 ### P-369 · Dwa warianty przestrzeni barw mają ten sam klucz skompilowanego programu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.8 (2026-12-28): przestrzeń barw jest w kluczu programu.
 
 - **Kod**  [js/core/three-global.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/three-global.js#L25-L41) · [vendor/three/three.module.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/vendor/three/three.module.js#L7681-L7689) · [vendor/three/three.module.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/vendor/three/three.module.js#L18261-L18289) · [vendor/three/three.core.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/vendor/three/three.core.js#L21595-L21606).
 - **Przyczyna i skutek**  Wspólny wrapper odczytuje `userData.linearOutput`, aby zdecydować, czy dopisać konwersję barw. Domyślny klucz Three.js bierze tekst funkcji `onBeforeCompile`, który pozostaje taki sam po zmianie flagi. Dwa materiały z tym samym shaderem mogą użyć programu wariantu, który został skompilowany jako pierwszy.

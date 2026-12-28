@@ -34,6 +34,19 @@ function rotInv(q, v, o) { const c = [-q[0], -q[1], -q[2], q[3]]; return rot(c, 
 const cross = (a, b, o) => { const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0]; o[0] = x; o[1] = y; o[2] = z; return o; };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
+// zapis brył z pliku: n wierszy po 13 liczb (położenie, obrót, prędkości); obrót niezerowy — oddany jako jednostkowy.
+// → wiersze albo null (cały zapis odrzucony, zanim cokolwiek się zmieni)
+export function bodyRows(rows, n) {
+  if (!Array.isArray(rows) || rows.length !== n) return null;
+  const out = [];
+  for (const r of rows) {
+    if (!Array.isArray(r) || r.length !== 13 || !r.every(Number.isFinite)) return null;
+    const l = Math.hypot(r[3], r[4], r[5], r[6]); if (!(l > 1e-6) || !Number.isFinite(l)) return null;
+    out.push([...r.slice(0, 3), r[3] / l, r[4] / l, r[5] / l, r[6] / l, ...r.slice(7)]);
+  }
+  return out;
+}
+
 export function createRigid({ gravity = 9.81, substeps = 30, ground }) {
   const bodies = [], pins = [], contacts = [], springs = [], targets = [];
   const stats = { contacts: 0, gap: 0, fn: 0, t: 0, clamped: 0 };

@@ -117,8 +117,10 @@ export const BEHAVIORS = {
       const k = built.kit || {}, info = k.def || k.info || {};
       const F = info.flight, mass = info.mass || 2700;
       if (!F) return null;
-      const rest = info.rest || { y: 2, pitch: 0 }, onGround = obj.pos[1] < 3;
-      const sim = createFlight(F, mass, { p: [obj.pos[0], onGround ? rest.y : obj.pos[1], obj.pos[2]], yaw: obj.rot[1] * D2R, pitch: onGround ? -rest.pitch : 0 });
+      // na ziemi stoi ten, kto stoi nisko nad gruntem pod sobą (nie nad zerem sceny: lotnisko bywa na płaskowyżu)
+      const g0 = (world.groundAt ? world.groundAt(obj.pos[0], obj.pos[2]) : 0) || 0;
+      const rest = info.rest || { y: 2, pitch: 0 }, onGround = obj.pos[1] - g0 < 3;
+      const sim = createFlight(F, mass, { p: [obj.pos[0], onGround ? g0 + rest.y : obj.pos[1], obj.pos[2]], yaw: obj.rot[1] * D2R, pitch: onGround ? -rest.pitch : 0 });
       const s = sim.state, root = built.root;
       if (!onGround) { const fwd = sim.qRot(s.q, [0, 0, 1]), v0 = (info.maxSpeed || 120) * 0.6; s.v = fwd.map((x) => x * v0); }   // w powietrzu: start w locie
       let thr = onGround ? 0 : 0.7, tAcc = 0; const work = workPart(k);
@@ -213,7 +215,8 @@ export const BEHAVIORS = {
       const sim = createCraft(craftDef(def), { x: obj.pos[0], z: obj.pos[2], yaw: obj.rot[1] * D2R, y: obj.pos[1] });
       const s = sim.state, root = built.root;
       // woda (z falami) i grunt / dno ze sceny bazowej; bez wody — sam grunt (amfibia jedzie, reszta leży)
-      const env = { surface: (x, z) => { const w = world.waterAt ? world.waterAt(x, z) : 0; return w == null ? -1e9 : w; },
+      const env = { surface: (x, z) => { return world.waterAt ? world.waterAt(x, z) : 0; },   // null — tu nie ma wody
+       
         floor: (x, z) => { const g = world.terrainAt ? world.terrainAt(x, z) : -30; return g == null ? -1e9 : g; }, wind: world.windAt || null };
       let tAcc = 0, dive = 0, lever = 0; const work = workPart(k);
       return {

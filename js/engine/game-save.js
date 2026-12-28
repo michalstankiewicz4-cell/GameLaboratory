@@ -86,14 +86,14 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
 export function applySave(S, g) {
   const warn = [], sameScene = !S.scene.hash || S.scene.hash === sceneHash(g.scene);
   if (!sameScene) warn.push('the scene changed since the save — what no longer matches is skipped');
-  let ctx = { item: () => null };
+  let ctx = { item: () => null, sameScene };
   if (S.worlds.items) {
-    if (g.items) { const map = itemsLoad(S.worlds.items, g.items, g.runs, g.kit, g.root, warn); ctx = { item: (i) => map[i] || null }; }
+    if (g.items) { const map = itemsLoad(S.worlds.items, g.items, g.runs, g.kit, g.root, warn); ctx = { ...ctx, item: (i) => map[i] || null }; }
     else warn.push('the junkyard items: no items world in this scene');
   }
   if (S.worlds.destruct) {
     const index = [], item = ctx.item;
-    ctx = { item: (i) => (typeof i === 'string' && i[0] === 'd' ? index[+i.slice(1)] || null : item(i)) };
+    ctx = { ...ctx, item: (i) => (typeof i === 'string' && i[0] === 'd' ? index[+i.slice(1)] || null : item(i)) };
     if (!g.destruct || !g.destruct.world.load(S.worlds.destruct, { sameScene, skip: (t) => warn.push(t), index })) warn.push('the destruction: the buildings differ from the save, or the save is damaged');
   }
   for (const [id, o] of Object.entries(S.objects)) {
