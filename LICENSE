@@ -27,6 +27,9 @@ Third-party parts keep their own licences:
   kraina-wulkanu/lib/ — MIT, LICENSE in each folder.
 - Fonts (fonts/: Space Grotesk, IBM Plex Mono, Antonio, Oswald) — SIL Open Font License 1.1.
 - Map data of the Warsaw buildings (js/models/city/landmarks/osm-data.js) — © OpenStreetMap contributors, ODbL 1.0.
+- assets/earth/ — NASA Blue Marble and Black Marble images, Natural Earth coastlines (public domain).
+- Chemical elements (js/models/atoms/elements-data.js) — plain facts about the elements, which copyright does not cover. Taken
+  from Periodic-Table-JSON (github.com/Bowserinator/Periodic-Table-JSON), whose own files are published under CC BY-SA 3.0.
 - Stars and constellations (kraina-wulkanu/dane/niebo/) — d3-celestial, BSD 3-Clause, see LICENSE there.
 - Earth showcase (pokazy/ziemia/dane/) — several sources, listed in LICENCJE.md there.
 - Base mesh in pokazy/czlowiek/ and pokazy/twarz/ — MakeHuman, CC0. The person is invented.
