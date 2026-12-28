@@ -10,6 +10,7 @@
 // Części (z Tornado.io, podzielone na pliki): surfaces.js (nawierzchnie, przekroje), geom.js (geometria tras),
 // street.js (ulica, skrzyżowanie), signals.js, lamps.js, signs.js, viaduct.js, furniture.js (słupki, barierki, ekrany),
 // mileposts.js, parking.js, tunnels.js (tunele, rampa), footbridge.js, subway.js. Opis: docs/models/streets.md.
+export { disposeStreet } from './geom.js';
 export { PROFILES, SLABS, SURFACES, surface } from './surfaces.js';
 export { alongStreet, buildCrossing, buildStreet } from './street.js';
 export { SIGNAL_STATES, SIGNAL_TIMES, buildTrafficLight, signalAt } from './signals.js';

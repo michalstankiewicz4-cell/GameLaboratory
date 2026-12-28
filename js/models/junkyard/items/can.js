@@ -49,8 +49,7 @@ function lidParts(lod) {
   hole.closePath();
   const hg = new THREE.ShapeGeometry(hole, lod ? 4 : 12);
   place(hg, [0, yL + 0.0002, 0], [-Math.PI / 2, 0, 0]);
-  const dark = new THREE.MeshStandardMaterial({ color: '#050505', roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  dark.name = 'otwór';
+  const dark = holeMat();
   const hm = part('otwór wlewu', hg, dark); hm.castShadow = false; hm.userData.castShadow = false; out.push(hm);   // userData: wyjątek zostaje w scenie (prefabrykat, instancje)
   if (lod) return out;
   // nit
@@ -69,6 +68,13 @@ function lidParts(lod) {
   place(tg, [0, yL + 0.0012, 0], [-Math.PI / 2 - 0.05, 0, 0]);
   out.push(part('języczek', tg, mat('aluminium')));
   return out;
+}
+
+// materiał otworu: jeden dla wszystkich puszek, jak mat() — nowy przy każdej budowie zostawał w rendererze
+let HOLE = null;
+function holeMat() {
+  if (!HOLE) { HOLE = new THREE.MeshStandardMaterial({ color: '#050505', roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); HOLE.name = 'otwór'; }
+  return HOLE;
 }
 
 export function buildCan(variant = 0, lod = 0, wallSteps = 2, segs = null) {

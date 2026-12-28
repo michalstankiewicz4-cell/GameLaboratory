@@ -88,7 +88,7 @@ let junkSeq = 0, murk = false;   // murk: the fog has the underwater colour
 async function rebuildJunk() {
   const seq = ++junkSeq, e = junkEntry(S.id.slice(5)); if (!e) return;
   const t0 = performance.now(), mod = await e.load(); if (seq !== junkSeq) return;
-  if (st) { scene.remove(st.group); disposeObject(st.group, { materials: false }); }
+  if (st) { scene.remove(st.group); disposeObject(st.group, { materials: !st.junk }); }   // structures build their own materials; JunkKit's are shared
   const g = mod.build(0); junkTextures();
   const b0 = new THREE.Box3().setFromObject(g); g.position.y -= b0.min.y;
   const parts = {}; g.children.forEach((c, i) => { parts[c.name || `part ${i + 1}`] = c; });
@@ -122,7 +122,7 @@ function rebuild() {
   if (isJunk(S.id)) { rebuildJunk(); return; }
   junkSeq++;   // a junkyard machine still loading must not replace this structure when it arrives
   junkCams = null; work.stop();
-  if (st) { scene.remove(st.group); disposeObject(st.group, { materials: false }); }
+  if (st) { scene.remove(st.group); disposeObject(st.group, { materials: !st.junk }); }   // structures build their own materials; JunkKit's are shared
   const t0 = performance.now();
   S.depth = S.depths[S.id] ?? S.depth; $('depth').value = S.depth; $('depthV').textContent = S.depth + ' m';
   const P = structureParams(S.id), own = S.params[S.id] || (S.params[S.id] = Object.fromEntries(P.map((q) => [q.key, q.def])));

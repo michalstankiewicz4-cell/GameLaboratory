@@ -116,8 +116,9 @@ export function surface(id) {
     const d = SURFACES[id];
     const m = d.slab ? slabMaterial(d.slab) : makeMaterial(d, { res: 512 }).material;
     if (!d.slab) m.userData.tile = d.tile;
-    matCache.set(id, m);
+    m.userData.shared = true; matCache.set(id, m);
   }
   return matCache.get(id);
 }
 export const paint = new THREE.MeshStandardMaterial({ color: 0xe8e8e2, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+paint.userData.shared = true;

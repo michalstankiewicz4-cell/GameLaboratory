@@ -76,7 +76,7 @@ export function metricUV(root) {
     let free = !per.has('own');
     for (const [key, { meshes, scale }] of per) {
       if (key === 'own') continue;
-      let g = geo; if (!free) { g = geo.clone(); meshes.forEach((o) => { o.geometry = g; }); } free = false;
+      let g = geo; if (!free) { g = geo.clone(); g.userData = { ...geo.userData }; delete g.userData.shared; meshes.forEach((o) => { o.geometry = g; }); } free = false;   // kopia należy do tego modelu — zwalnia się z nim
       project(g, meshes[0].material, scale);
     }
   }
@@ -99,5 +99,8 @@ function project(g, material, scl) {
     if (upright && ay < Math.max(ax, az)) [u, v] = [v, u];
     uv[i * 2] = u / tile; uv[i * 2 + 1] = v / tile;
   }
+  // te same UV co były (geometria wspólna kitu przy następnej budowie) — bufor zostaje: podmieniony atrybut nie zwalnia
+  // się sam, a dispose() geometrii widzi tylko nowy (wyciek w laboratorium atomowym: 8 buforów na każdą budowę linii)
+  if (old && !old.isInterleavedBufferAttribute && old.itemSize === 2 && old.array instanceof Float32Array && old.array.length === uv.length && uv.every((x, i) => x === old.array[i])) return;
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }

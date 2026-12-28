@@ -11,7 +11,7 @@ import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { loadState, pick } from '../shared/saved.js';
-import { PROFILES, SURFACES, signalAt, SIGNAL_STATES, SIGNAL_TIMES, LAMPS, BOLLARDS, RAILS, NOISE, PARKING } from '../../models/streets/streetkit.js';
+import { PROFILES, SURFACES, disposeStreet, signalAt, SIGNAL_STATES, SIGNAL_TIMES, LAMPS, BOLLARDS, RAILS, NOISE, PARKING } from '../../models/streets/streetkit.js';
 import { SCENES } from './scenes.js';
 import { buildSample } from './build.js';
 import { createGround } from './ground.js';
@@ -64,7 +64,7 @@ const parkType = () => (S.parking !== 'none' ? S.parking : SCENES[S.scene].parki
 let lights = [], lamps = [];
 function rebuild() {
   for (const l of lamps) l.dispose(); for (const l of lights) l.tl.dispose();   // own materials of each lamp and traffic light; the surfaces are shared
-  holder.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); holder.clear();
+  disposeStreet(holder); holder.clear();
   const t0 = performance.now(), sc = SCENES[S.scene], P = profile();
   const out = buildSample({ S, sc, P, holder, ground, parkType }), r = out.r;
   lights = out.lights; lamps = out.lamps; lampsLit = null;

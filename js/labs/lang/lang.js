@@ -131,13 +131,16 @@ async function loadManifest() {
   sets.forEach(s => sel.add(new Option(s.name, s.id)));
   sel.add(new Option('Krótki tekst Claude\'a (do pokazania uczenia na pamięć)', 'builtin'));
 }
+let loadSeq = 0;   // numer wczytywania: wolniejsze, wcześniejsze wczytanie nie podmienia tekstu wybranego później
 async function loadExample() {
+  const seq = ++loadSeq;
   const id = $('sampleSet').value, set = sets.find(s => s.id === id);
   if (!set) { loadText(SAMPLE_TEXT, 'przykład (Claude)'); return; }
   $('useSample').disabled = $('sampleSet').disabled = true;
   try {
     $('dataNote').textContent = 'Wczytuję teksty…';
     const texts = await Promise.all(set.files.map(async f => { const r = await fetch('../data/lang/' + set.dir + f.file, { cache: 'force-cache' }); if (!r.ok) throw 0; const t = await r.text(); return set.strip === 'wolnelektury' ? stripFooter(t) : t; }));
+    if (seq !== loadSeq) return;
     const n = set.files.length, unit = set.strip === 'wolnelektury' ? ['utwór', 'utwory', 'utworów'] : ['artykuł', 'artykuły', 'artykułów'];
     loadText(texts.join('\n\n'), `${set.label}, ${plural(n, ...unit)}`);
     const note = document.createElement('span');
@@ -146,14 +149,15 @@ async function loadExample() {
     note.append(a, ' ' + $('dataNote').textContent);
     $('dataNote').replaceChildren(note);
   } catch (e) {
-    loadText(SAMPLE_TEXT, 'przykład (Claude)');
+    if (seq === loadSeq) loadText(SAMPLE_TEXT, 'przykład (Claude)');
   } finally { $('useSample').disabled = $('sampleSet').disabled = false; }
 }
 $('useSample').addEventListener('click', loadExample);
 $('files').addEventListener('change', async e => {
   const files = [...e.target.files]; e.target.value = '';
   if (!files.length) return;
-  const texts = await Promise.all(files.map(f => f.text()));
+  const seq = ++loadSeq, texts = await Promise.all(files.map(f => f.text()));
+  if (seq !== loadSeq) return;
   loadText(texts.join('\n\n'), files.length === 1 ? files[0].name : `${files.length} pliki`);
 });
 

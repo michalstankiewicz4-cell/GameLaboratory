@@ -32,7 +32,7 @@ export function createApi(C) {
   const api = window.ChemApi = {
     demo: (id) => { prepDemo(id); return glassOf().map((v) => v.id); },
     saved: () => listAssets('chemistry'), saveAs: (n) => saveSetup(text(n, 'saveAs: name', 40)), load: (n) => loadSetup(text(n, 'load: name', 40)),   // stanowisko pod nazwą (zasób „chemistry”)
-    step: (i) => { const D = DEMOS[S.demo]; if (!C.demoObj || !D || !D.steps[i] || busy()) return false; D.steps[i][1](C.demoObj); C.demoDone.add(i); demoUI(); return true; },
+    step: (i) => { const D = DEMOS[S.demo]; i = toNum(i); if (!C.demoObj || !D || !Number.isInteger(i) || !D.steps[i] || busy()) return false; D.steps[i][1](C.demoObj); C.demoDone.add(i); demoUI(); return true; },
     add: (gid, x, z) => { own(GLASS, gid, 'add: glassware'); return addGlass(gid, x !== undefined ? benchPos(x, z) : undefined).id; },
     list: () => vessels.filter((v) => !v.reagent).map((v) => ({ id: v.id, name: v.name, pos: v.pos.toArray().map((x) => +x.toFixed(3)), ml: +(v.mix.V * 1000).toFixed(2), T: +v.mix.T.toFixed(1), pH: v.mix.pH(), onBurner: v.onBurner })),
     select: (id) => { select(byId(id)); return !!C.selected; },

@@ -2,6 +2,7 @@
 // oznakowanie (line), siatki z tablic (geo, mesh); wyposażenie wzdłuż trasy: stanowiska (stations), instancje (inst),
 // rury (tubeAlong), przekroje prowadzone po linii (sweep), zaślepki (capEnd), tekstury z płótna (canvasTex), materiały (kitMat).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { disposeObject } from '../../render/dispose.js';
 
 // próbki linii: punkty co ~step m, z kierunkiem i normalną (w lewo) w płaszczyźnie xz
 // punkty [x, z] albo [x, z, y] — trzecia liczba to wysokość trasy (wiadukty, zjazdy); normalna zawsze pozioma
@@ -115,4 +116,10 @@ export function capEnd(S, end, o0, o1, y0, y1, m) {
   const I = n.x * q.t.x * d + n.z * q.t.z * d > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
   return mesh(geo(P, N, U, I), m);
 }
-export function kitMat(id, make) { if (!kitMats.has(id)) kitMats.set(id, make()); return kitMats.get(id); }
+export function kitMat(id, make) { if (!kitMats.has(id)) { const m = make(); m.userData.shared = true; kitMats.set(id, m); } return kitMats.get(id); }
+// zwolnienie ulicy, znaku, barierki…: geometrie, instancje i materiały własne modelu (tarcze znaków, pasy barierek); wspólne
+// materiały kitu (kitMat, nawierzchnie, farba — userData.shared) zostają na następną budowę
+export function disposeStreet(root) {
+  const keep = new Set(); root.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.userData.shared) keep.add(m); });
+  return disposeObject(root, { keep });
+}

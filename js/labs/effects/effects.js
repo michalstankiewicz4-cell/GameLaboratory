@@ -2,7 +2,7 @@
 // sceny bazowej (js/labs/shared/stage.js: niebo kosmosu, słońce). Dwa znaczniki — skąd (A) i dokąd (B); w tle bryła
 // z bloków, żeby było widać, jak czarna dziura i kula cieczy zaginają obraz. Efekty liczą się stałym krokiem 1/60 s.
 // Okna: Opis, Efekty (lista), Efekt (skala, liczby efektu, zapis pod nazwą — zasób „effect”), Wydajność. Dla AI: EffectsApi.
-import { num, own, isObj } from '../shared/args.js';
+import { num, own, isObj, vec } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitControls.js';
 import { createStage } from '../shared/stage.js';
@@ -181,10 +181,16 @@ onAssetsChange(fillSaved);
 
 /* ---------------- dla AI ---------------- */
 // EffectsApi: play(kind, { from, to | at, dir | path }) — punkty [x, y, z]; set(kind, liczby); save(nazwa) — zasób „effect”
+// opcje play(): punkty i kierunki — trzy skończone liczby, path — lista punktów, reszta — skończone liczby (NaN w położeniu gasi obraz)
+function playOk(o) {
+  for (const k of ['from', 'to', 'at', 'dir', 'vel', 'toward']) if (o[k] != null) vec(o[k], 3, `play: ${k}`);
+  if (o.path != null) { if (!Array.isArray(o.path)) throw new Error('play: path — a list of points [x, y, z]'); Array.from(o.path).forEach((p, i) => vec(p, 3, `play: path ${i}`)); }
+  for (const k of ['n', 'color', 'strength', 'radius', 'size', 'frames', 'load', 'ground']) if (o[k] != null) num(o[k], `play: ${k}`);
+}
 window.EffectsApi = {
   kinds: Object.fromEntries(Object.entries(FX_KINDS).map(([k, x]) => [k, { needs: x.needs, badges: x.badges }])), badges: Object.keys(FX_BADGES),
   find: (...badges) => Object.keys(FX_KINDS).filter((k) => badges.every((b) => FX_KINDS[k].badges.includes(b))),   // efekty z tymi odznakami
-  play: (kind, opts) => { own(FX_KINDS, kind, 'play: effect'); if (opts != null && !isObj(opts)) throw new Error('play: options — an object'); return opts ? fx.play(kind, opts) : demo(kind); },
+  play: (kind, opts) => { own(FX_KINDS, kind, 'play: effect'); if (opts != null && !isObj(opts)) throw new Error('play: options — an object'); if (opts) playOk(opts); return opts ? fx.play(kind, opts) : demo(kind); },
   get: (kind = L.kind) => { own(FX_KINDS, kind, 'get: effect'); return clone(L.values[kind]); },
   set: (kind, values) => { own(FX_KINDS, kind, 'set: effect'); if (values != null && !isObj(values)) throw new Error('set: values — an object'); const bad = Object.entries(values || {}).filter(([k, v]) => !Object.hasOwn(FX_DEFAULTS[kind], k) || !fxOk(k, FX_DEFAULTS[kind][k], v)).map(([k]) => k);
     if (bad.length) throw new Error(`effect "${kind}": unknown or out of range — ${bad.join(', ')} (numbers 0 … 4 × default, colours 0 … 0xffffff)`);   // nic nie zmienia

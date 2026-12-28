@@ -76,7 +76,8 @@ const badMatrices = () => window.__badMatrix || 0;
 // (te same jednostki), dostaje w próbie pół więcej: { pole: przyjęta wartość } dla tych, które ułamek zostawiły
 async function fractions({ name }) {
   const api = window[name], read = async () => { try { const s = await (typeof api.state === 'function' ? api.state() : typeof api.get === 'function' ? api.get() : api.set({})); return s && typeof s === 'object' ? s : {}; } catch { return {}; } };
-  const s0 = await read(), took = {}, whole = (e) => e && e.matches && e.matches('input[type=range], input[type=number]') && Number.isInteger(+(e.step || 1)) && Number.isInteger(+(e.min || 0));
+  const s0 = await read(), took = {}, whole = (e) => e && e.matches && e.matches('input[type=range], input[type=number]') && Number.isInteger(+(e.step || 1)) && Number.isInteger(+(e.min || 0))
+    && !/\d\s*(°|%|[µmck]?m|km\/h|m\/s|m?s|min|h|[kM]?Hz|[kMGT]?eV|m?g|kg|t|[kM]?N|[kM]?Pa|[kM]?W|m?[AV]|K|Nm|N·m)(?![\p{L}\d])/u.test((e.parentElement || e).textContent);   // wielkość z jednostką (30 m, 180°) — ułamek jest dobry; liczba sztuk jednostki nie ma
   for (const k of Object.keys(s0).filter((x) => Number.isInteger(s0[x]) && s0[x] !== 0).slice(0, 12)) {
     const e = document.getElementById(k); if (!whole(e) || +e.value !== s0[k]) continue;
     const v = s0[k] + 0.5 <= +(e.max || Infinity) ? s0[k] + 0.5 : s0[k] - 0.5; try { await api.set({ [k]: v }); } catch { continue; }
@@ -86,9 +87,9 @@ async function fractions({ name }) {
 }
 
 // strona próbna: ułamkowa liczba pasów i kamera z luką w tablicy; good — obie sprawdzone
-const sample = (good) => `<!doctype html><input type="range" id="lanes" min="1" max="6" step="1" value="2"><canvas id="c"></canvas><script>
-const gl = c.getContext('webgl2'), S = { lanes: 2 }, at = [0, 0, 0]; let T = at;
-window.SampleApi = { state: () => ({ ...S }), set(o) { if (o === null || typeof o !== 'object') throw new Error('an object'); if (Object.hasOwn(o, 'lanes')) { if (typeof o.lanes !== 'number' || !(o.lanes >= 1 && o.lanes <= 6) || (${good} && !Number.isInteger(o.lanes))) throw new Error('lanes'); S.lanes = o.lanes; } },
+const sample = (good) => `<!doctype html><p><input type="range" id="lanes" min="1" max="6" step="1" value="2"></p><p><input type="range" id="angle" min="0" max="90" step="1" value="30"> 30°</p><canvas id="c"></canvas><script>
+const gl = c.getContext('webgl2'), S = { lanes: 2, angle: 30 }, at = [0, 0, 0]; let T = at;
+window.SampleApi = { state: () => ({ ...S }), set(o) { if (o === null || typeof o !== 'object') throw new Error('an object'); if (Object.hasOwn(o, 'lanes')) { if (typeof o.lanes !== 'number' || !(o.lanes >= 1 && o.lanes <= 6) || (${good} && !Number.isInteger(o.lanes))) throw new Error('lanes'); S.lanes = o.lanes; } if (Number.isFinite(o.angle)) S.angle = o.angle; },
   view(t) { if (!Array.isArray(t) || t.length !== 3 || !(${good} ? Array.from(t) : t).every(Number.isFinite)) throw new Error('view'); T = [...t]; } };
 const draw = () => { gl.uniformMatrix4fv(null, false, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, T[0], T[1], T[2], 1])); requestAnimationFrame(draw); }; draw();</script>`;
 export async function probeSelfTest(browser, base, root) {

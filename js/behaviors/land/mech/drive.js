@@ -145,7 +145,9 @@ export function createDrive() {
   const probeVia = (e) => { const f = (tm) => e.rel(evalAngles(tm).get(e.a), e.b.theta); return (f(1e-3) - f(-1e-3)) / 2e-3; };
 
   // krok dynamiki (stały, kilka podkroków na klatkę)
-  function step(dt, { rpm = 0, brake = 0, Tmax = 18, slip = 0.06, rated = 1450 } = {}) {
+  function step(dt, opts = {}) {
+    if (!opts || typeof opts !== 'object') throw new Error('drive.step: options — an object { rpm, brake, Tmax, slip, rated }');
+    const { rpm = 0, brake = 0, Tmax = 18, slip = 0.06, rated = 1450 } = opts;
     // krok 0–1 s (najwyżej 240 podkroków): Infinity dawało pętlę bez końca
     if (typeof dt !== 'number' || !Number.isFinite(dt) || dt < 0 || dt > 1) throw new Error('drive.step: dt — seconds 0–1');
     for (const [k, v] of Object.entries({ rpm, brake, Tmax, slip, rated })) if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`drive.step: ${k} — a finite number`);

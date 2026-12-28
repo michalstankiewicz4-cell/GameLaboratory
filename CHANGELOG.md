@@ -3,6 +3,20 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.18 — 2026-12-28 (pierwsza pełna kontrola nowym układem)
+
+Pełna kontrola na GitHubie (33 min zamiast 44) zgłosiła 11 błędów i 8 ostrzeżeń. Sześć błędów było w laboratoriach, pięć w samych próbach.
+
+- **Laboratorium atomowe**: każde przejście na linię wiązki zostawiało na karcie graficznej 8 buforów. `metricUV` nie podmienia już
+  mapowania wspólnych części, gdy wychodzi takie samo.
+- **Ulice i budowle**: przebudowa zwalnia też materiały zrobione dla tej ulicy lub budowli (tarcze znaków, pasy barierek, kadłub platformy).
+  Puszki mają jeden wspólny materiał otworu.
+- **Laboratorium języka**: wolniej czytany plik nie zastępuje już tekstu wybranego po nim.
+- **API**: `EffectsApi.play` odrzuca punkty i liczby, które nie są skończone. `ChemApi.step` i `MechanicsApi.drive.step` nie kończą się
+  błędem wewnętrznym przy złym argumencie.
+- **Kontrola jakości**: pięć prób działania czeka na stan strony zamiast stałego czasu (na wolnej maszynie zgłaszały błąd, którego nie było).
+  Ułamek przy wielkości z jednostką (30,5 m, 180,5°) nie jest już ostrzeżeniem. Podział na części ma czasy z tej kontroli.
+
 ## Program 0.204.17 — 2026-12-28 (szybsze sprawdzanie)
 
 Te same kontrole i próbki, mniej czekania.

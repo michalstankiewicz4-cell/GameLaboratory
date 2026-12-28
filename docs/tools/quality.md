@@ -135,7 +135,7 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   Od 0.204.16 (audyt GPT #349, #359, #364) także opcje `null` przy dobrym argumencie i wektor z luką (`[0, , 0]`), a do tego:
   `api/not-finite` (błąd: po złym argumencie na kartę idzie macierz z NaN albo nieskończonością — obraz znika bez wyjątku;
   strona, która miała takie od startu, bez oceny) i `api/fraction` (ostrzeżenie: `set()` przyjęło ułamek w ustawieniu, którego
-  suwak ma całkowity krok).
+  suwak ma całkowity krok; wielkość z jednostką przy suwaku — 30 m, 180° — może być ułamkiem, więc bez uwagi).
   Argumenty sprawdzają pomocniki `js/labs/shared/args.js`. Pominięte z założenia
   długie metody: `SKIP_METHODS` (`measure…`, `bench…`, `download`, `export`, `screenshot`, `record`, `print`, `share`,
   `open`). Strona bez okna `…Api` — bez prób.
