@@ -29,8 +29,10 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const KEY = 'gameLab.structures.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
 const S = { id: STRUCTURE_IDS[0], depth: 60, air: 18, jspeed: 400, canti: 0, cranes: false, weather: 'fair', time: 'Day', params: {}, moor: true, ...(saved || {}) };
-S.params = S.params || {};
-{ const q = new URLSearchParams(location.search).get('structure'); if (q) S.id = q; }   // „Open in the lab” from the scene editor
+if (!S.params || typeof S.params !== 'object') S.params = {};
+const known = (id) => STRUCTURE_IDS.includes(id) || (typeof id === 'string' && id.startsWith('junk:') && JUNK.some((m) => m.id === id.slice(5) && (m.group === 'machines' || m.group === 'world')));
+if (!known(S.id)) S.id = STRUCTURE_IDS[0];   // a structure removed from the program or a damaged save
+{ const q = new URLSearchParams(location.search).get('structure'); if (q && known(q)) S.id = q; else if (q && window.LabLog) window.LabLog.add('warn', `No structure "${q}"`); }   // „Open in the lab” from the scene editor
 S.depths = { super300: 60, quay: 11, breakwater: 11, ...(S.depths || {}) };     // each structure keeps its own water depth
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
@@ -162,7 +164,7 @@ function bakeShore() {
 // ORP Błyskawica moored alongside the quay (starboard side to, on fenders), with bow, stern and spring lines
 let moored = null, lines = null;
 function placeShip() {
-  if (lines) { scene.remove(lines); lines.geometry.dispose(); lines = null; }
+  if (lines) { scene.remove(lines); lines.geometry.dispose(); lines.material.dispose(); lines = null; }
   const want = S.id === 'quay' && S.moor;
   if (!want) { if (moored) moored.visible = false; return; }
   if (!moored) { moored = transformShip('blyskawica').lod; moored.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(moored); }

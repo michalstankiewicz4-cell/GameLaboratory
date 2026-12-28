@@ -13,6 +13,7 @@ import { createStage } from '../shared/stage.js';
 import { createCraft, craftDef } from '../../behaviors/water/craft.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { seaVariant, readSave } from '../shared/lab-saves.js';
 import { disposeObject } from '../../render/dispose.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -66,9 +67,9 @@ scene.add(sea);
 const pick = (o) => { const r = { ...o }; delete r.label; return r; };
 let waterSrc = 'plain';
 function waterLabSettings() {
-  let saved = null; try { saved = JSON.parse(localStorage.getItem('gameLab.water.v1') || 'null'); } catch { saved = null; }
-  return { sea: 'moderate', ...pick(SEAS.moderate), dir: 30, look: 'atlantic', ...pick(LOOKS.atlantic), reflect: 1, clear: false,
-    current: 0, oil: 0, lava: 0, iceCover: 0, floe: 18, freeboard: 0.35, ...(saved && saved.A) };
+  const saved = readSave('gameLab.water.v1');
+  return seaVariant(saved && saved.A, { sea: 'moderate', ...pick(SEAS.moderate), dir: 30, look: 'atlantic', ...pick(LOOKS.atlantic), reflect: 1, clear: false,
+    current: 0, oil: 0, lava: 0, iceCover: 0, floe: 18, freeboard: 0.35 });   // sprawdzanie wspólne z laboratorium wody
 }
 function setWater(src) {
   waterSrc = src;

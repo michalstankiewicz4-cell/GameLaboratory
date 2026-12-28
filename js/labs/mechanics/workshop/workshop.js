@@ -19,6 +19,8 @@ import { createWorkshopSim } from '../../../behaviors/land/mech/workshop/machine
 import { T, tr } from '../lang.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../../scene/assets.js';   // maszyna pod nazwą (zasób „machine”)
 import { disposeObject } from '../../../render/dispose.js';
+import { dropVisual } from '../../../models/mech/workshop/links.js';
+import { onGestureEnd, onFocusLoss } from '../../../core/gesture.js';
 
 const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), KEY = 'gameLab.mechanics.workshop', GRID = 0.01;
 const snap = (v) => Math.round(v / GRID) * GRID;
@@ -73,7 +75,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
     broken.forEach(dropLink);
     return broken.length ? T(`Rozłączono ${broken.length} połączeń zębatych / łańcuchowych z innymi częściami.`, `Disconnected ${broken.length} gear / chain links to other parts.`) : '';
   }
-  function dropLink(l) { const i = links.indexOf(l); if (i >= 0) links.splice(i, 1); if (l.visual) { group.remove(l.visual); disposeObject(l.visual, { materials: false }); l.visual = null; } dirty = true; }
+  function dropLink(l) { const i = links.indexOf(l); if (i >= 0) links.splice(i, 1); dropVisual(l.visual); l.visual = null; dirty = true; }
   function remove(pt) { links.filter((l) => l.a === pt || l.b === pt).forEach(dropLink); group.remove(pt.pivot); disposeObject(pt.pivot, { materials: false }); parts.splice(parts.indexOf(pt), 1); if (sel === pt) sel = null; forget(pt); dirty = true; }
   // część znika ze stołu (bez argumentu — wszystkie): łączenie, przeciąganie i trzymany przycisk o niej nie pamiętają
   function forget(pt) { if (!pt || linkFrom === pt) linkFrom = null; if (!pt || (dragging && dragging.pt === pt)) dragging = null; if (!pt || pressing === pt) pressing = null; }
@@ -184,7 +186,7 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   // obrys połączenia (łańcuch, pas, korbowód — parts.js); kable elektryczne układa electric.js przy przeliczeniu
   function buildVisual(l) {
     if (l.kind !== 'crank' && l.kind !== 'chain' && l.kind !== 'belt') return;
-    if (l.visual) group.remove(l.visual);
+    dropVisual(l.visual);
     const v = linkVisual(l); l.visual = v.visual; l.rod = v.rod; l.phaseK = v.phaseK; if (v.visual) group.add(v.visual);
   }
 
@@ -417,7 +419,12 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
       if (pt.b.fl === 'bucket') { const b = el('button', { type: 'button', textContent: 'Wylej do zbiornika' }); b.onclick = () => { const m = FLU.pourBack(pt, parts.filter((p) => p.b.fl === 'tank')); msg = m === false ? T('Na stole nie ma zbiornika.', 'There is no tank on the table.') : T(`Wylano ${fmt(m * 1000, 2)} l do zbiornika.`, `Poured ${fmt(m * 1000, 2)} l into the tank.`); buildUI(); }; kids.push(el('div', { className: 'btns' }, b)); }
       if (pt.b.el === 'btn') {
         const b = el('button', { type: 'button', textContent: pt.b.kind === 'estop' ? (pt.b.api.latched ? 'Odblokuj grzybek' : 'Wciśnij grzybek') : 'Naciśnij (przytrzymaj)' });
-        b.onpointerdown = () => { pressDev(pt, true); if (pt.b.kind === 'estop') buildUI(); }; b.onpointerup = b.onpointerleave = () => { if (pressing === pt) pressDev(pt, false); };
+        // puszcza też gest przerwany (pointercancel), utrata okna i przebudowa panelu pod palcem — słucha całe okno
+        b.onpointerdown = () => {
+          pressDev(pt, true); if (pt.b.kind === 'estop') { buildUI(); return; }
+          const up = () => { offs.forEach((f) => f()); if (pressing === pt) pressDev(pt, false); }, offs = [onGestureEnd(window, up, { capture: true }), onFocusLoss(up)];
+          b.onpointerleave = up;
+        };
         kids.push(el('div', { className: 'btns' }, b));
       }
       const lk = el('button', { type: 'button', textContent: linkFrom ? 'Wskaż drugą część…' : 'Połącz z… (L)', className: linkFrom ? 'on' : '' }); lk.onclick = startLink;

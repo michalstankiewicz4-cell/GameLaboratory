@@ -31,7 +31,7 @@ const overlap = (a, b, e) => a[0] - e < b[3] && b[0] - e < a[3] && a[1] - e < b[
 export function createDeformMode({ scene, camera, canvas, orbit, ui }) {
   const { S, $, el, status, save } = ui;
   const holder = new THREE.Group(); holder.visible = false; scene.add(holder);
-  let mats = null, barrel = null, set = { rigs: [], presses: [], walls: [] }, lifting = false, acc = 0, statT = 0, active = false;
+  let mats = null, barrel = null, set = { rigs: [], presses: [], walls: [] }, lifting = false, acc = 0, statT = 0, active = false, entry = 0, manual = false;   // entry: number of the last entering (an older one waiting for its files gives up); manual: run() has the steps
   const preview = createPreview(scene), grab = createGrab(camera, canvas);
 
   async function ready() {
@@ -132,14 +132,14 @@ export function createDeformMode({ scene, camera, canvas, orbit, ui }) {
     state: () => set.rigs.map((r) => ({ set: r.set.label, press: +r.press.y.toFixed(3), stop: +r.press.stop.toFixed(3), ...r.shell.stats(), awake: r.shell.awake })),
     get rigs() { return set.rigs; },
     // run(seconds) → Promise: the steps one by one, each waiting for the barrels' threads; 0–60 s on a call
-    async run(sec = 1) { sec = toNum(sec); if (!(Number.isFinite(sec) && sec >= 0 && sec <= 60)) throw new Error('run: seconds 0–60'); for (let t = 0; t < sec; t += H) { simStep(H); await Promise.all(set.rigs.map((r) => r.shell.settled())); } return this.state(); },
+    async run(sec = 1) { sec = toNum(sec); if (!(Number.isFinite(sec) && sec >= 0 && sec <= 60)) throw new Error('run: seconds 0–60'); if (manual) throw new Error('run: another run is still going'); manual = true; const mine = set; try { await Promise.all(mine.rigs.map((r) => r.shell.settled())); for (let k = 0, n = Math.round(sec / H); k < n; k++) { if (set !== mine) throw new Error('run: stopped — the set-up has changed'); simStep(H); await Promise.all(mine.rigs.map((r) => r.shell.settled())); } } finally { manual = false; acc = 0; } return this.state(); },
     alpha(a) { a = toNum(a); if (!(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error('alpha: 0–1'); S.dAlpha = a; $('dAlpha').value = a; $('dAlphaV').textContent = fmtAlpha(a); applyAlpha(); save(); return a; },
   };
 
   return {
     api, cams, get grab() { return grab; },
-    async enter() { active = true; await ready(); holder.visible = true; setScene(S.dScene); },
-    leave() { active = false; dispose(); holder.visible = false; preview.build(null, false); status(''); },
+    async enter() { const no = ++entry; active = true; await ready(); if (no !== entry) return; holder.visible = true; setScene(S.dScene); },
+    leave() { entry++; active = false; dispose(); holder.visible = false; preview.build(null, false); status(''); },
     // a click (not a drag) on the view: grab or let go
     click(e) { if (grab.current) { grab.release(); status('Let go'); } else if (grab.pick(e, set.rigs)) status('The barrel is stuck to the pointer — click to let go'); },
     move(e) { grab.aim(e); },
@@ -147,7 +147,7 @@ export function createDeformMode({ scene, camera, canvas, orbit, ui }) {
       // a new step only when every barrel has finished the last one (the press and the neighbours a barrel sees are always
       // from one step back); when the threads cannot keep up, the simulation slows down instead of drifting apart
       acc += dt; let n = 0;
-      while (acc >= H && n < 3 && !set.rigs.some((r) => r.shell.pending)) { simStep(H); acc -= H; n++; }
+      while (!manual && acc >= H && n < 3 && !set.rigs.some((r) => r.shell.pending)) { simStep(H); acc -= H; n++; }
       if (acc > H) acc = H;   // no catching up
       if ((statT += dt) > 0.25) { statT = 0; stats(); }
       preview.sync(grab.current);

@@ -10,6 +10,7 @@ import { createBench } from '../../../js/models/chem/bench.js';
 import { createStand, attachment, ATTACH } from '../../../js/models/chem/stand.js';
 import { thermometer, stopcock, rubberStopper, spatula, stirrer, stirBar } from '../../../js/models/chem/instruments.js';
 import { corkRing, filterPaper, splint } from '../../../js/models/chem/distill.js';
+import { buildChemSetup } from '../../../js/scene/chemistry.js';
 import { MODELS as CHEM_MODELS, defaults as chemDefaults } from '../../../js/labs/chem-models/catalog.js';
 
 const G = (...objs) => { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); return g; };
@@ -43,6 +44,19 @@ export const models = [
   one('splint', 'Łuczywko', () => splint().group),
   one('bench', 'Stół laboratoryjny z półkami', () => createBench().group),
 ];
+
+// zmontowane stanowisko z zapisu laboratorium (prefabrykat sceny chem/setup): miejsca z doświadczeń laboratorium
+// (biureta, destylacja, sączenie, woda wapienna) po ustawieniu — uchwyty, chłodnica w położeniu roboczym, korek z rurką
+const TOP = 0.9, vessel = (gid, pos, more = {}) => ({ gid, pos, zones: [], ...more }), stand = (x, z, kind, h, holds) => ({ pos: [x, TOP, z], yaw: 0, atts: [{ kind, h, yaw: 0, holds }] });
+const flask = (mode, to) => vessel('rbf250', [0.62, 1.1117, 0.06], { cond: { mode, to, water: true } }), clamp = stand(0.47, 0.105, 'clamp', 0.31848, 0);
+const SETUPS = {
+  burette: ['biureta nad kolbą z termometrem', { v: [vessel('burette', [0.035, 1.16, 0.025]), vessel('flask250', [0.035, TOP, 0.025])], st: [stand(-0.05, 0.07, 'burette', 0.56, 0)], th: [{ in: 1, pos: [-0.9, TOP, 0.12], T: 20 }] }],
+  distill: ['destylacja nad palnikiem', { v: [flask('distill', 1), vessel('flask250', [0.9559, TOP, 0.2084])], st: [clamp] }],
+  reflux: ['chłodnica zwrotna nad palnikiem', { v: [flask('reflux', -1)], st: [clamp] }],
+  filter: ['sączenie: lejek w pierścieniu', { v: [vessel('flask250', [-0.1, TOP, 0.12]), vessel('funnel', [-0.1, 1.01, 0.12])], st: [stand(-0.22, 0.165, 'ring', 0.25847, 1)] }],
+  tube: ['korek z rurką do zlewki', { v: [vessel('flask250', [-0.12, TOP, 0.08], { stopper: { kind: 'tube', to: 1 } }), vessel('beaker250', [0.14, TOP, 0.1])] }],
+};
+for (const [id, [label, D]] of Object.entries(SETUPS)) models.push({ id: `chem/setup-${id}`, label: `Stanowisko — ${label}`, sub: 'land · ChemKit', family: 'chem', build: () => done(G(buildChemSetup(D).group)) });
 
 // laboratorium modeli sprzętu chemicznego — każdy model z katalogu (js/labs/chem-models/catalog.js; z Tornado.io):
 // ustawienia domyślne i każdy wariant pól wyboru (do 12 wartości — np. każdy metal w słoiku, każda elektroda, każde

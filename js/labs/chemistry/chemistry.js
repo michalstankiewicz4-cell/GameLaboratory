@@ -47,7 +47,8 @@ import { jarContents, createMetalVisual } from '../../render/chem/metal-pieces.j
 import { createSparks } from '../../render/chem/sparks.js';
 import { loadState } from '../shared/saved.js';
 import { createRigs } from '../../behaviors/land/chem/rigs.js';
-import { BURNER_AT, vesselShell, newMixture, refillMix, shelfReagents, solidsOf } from '../../scene/chemistry.js';
+import { BURNER_AT, vesselShell, newMixture, refillMix, shelfReagents, solidsOf, BENCH_MAX } from '../../scene/chemistry.js';
+import { disposeObject } from '../../render/dispose.js';
 import { spatula as makeSpatula, tweezers as makeTweezers, pasteur as makePasteur, stirrer as makeStirrer, STIRRER, stirBar } from '../../models/chem/instruments.js';
 import { corkRing, filterPaper } from '../../models/chem/distill.js';
 import { translateDom, T, num } from '../building-materials/lang.js';
@@ -70,7 +71,7 @@ const C = {};   // kontekst laboratorium: części widzą nawzajem swoje nazwy (
 share(C, { $: () => $, BURNER_POS: () => BURNER_POS, KEY: () => KEY, PIP_REST: () => PIP_REST, PLAY: () => PLAY,
     S: () => S, SPAT_REST: () => SPAT_REST, TOP: () => TOP, TRIPOD: () => TRIPOD, TWZ_REST: () => TWZ_REST,
     UP: () => UP, addGlass: () => addGlass, addStirrer: () => addStirrer, bench: () => bench, burner: () => burner,
-    burnerOn: () => burnerOn, byId: () => byId, camera: () => camera, el: () => el, falling: () => falling,
+    burnerOn: () => burnerOn, byId: () => byId, camera: () => camera, dropGlass: () => dropGlass, el: () => el, falling: () => falling,
     flameSalt: () => flameSalt, flameTest: () => flameTest, foam: () => foam, freeSpot: () => freeSpot,
     glassOf: () => glassOf, heldMat: () => heldMat, heldPiece: () => heldPiece, hooks: () => hooks, lit: () => lit,
     makeVessel: () => makeVessel, metalJar: () => metalJar, onStirrer: () => onStirrer, pip: () => pip,
@@ -197,7 +198,9 @@ function refill(v) {
 }
 const glassOf = () => vessels.filter((v) => !v.reagent);
 const byId = (id) => vessels.find((v) => v.id === id);
-function removeVessel(v) { rigs.release(v); setCondenser(v, null); for (const o of vessels) { if (o.onV === v.id) o.onV = null; if (o.cond && o.cond.to === v.id) o.cond.to = null; } for (const th of rigs.thermos) if (th.in === v.id) rigs.lay(th); rigs.setStopper(v, null); for (const o of vessels) if (o.stopper && o.stopper.to === v.id) o.stopper.to = null; if (v.cakeMesh) { v.cakeMesh.geometry.dispose(); v.cakeMesh.material.dispose(); } world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); if (selected === v) select(null); vesselUI(); }
+// model naczynia zdjęty ze stołu: geometrie i bufory instancji zwolnione (materiały są wspólne, poza sączkiem)
+function dropGlass(v) { if (v.cakeMesh) v.cakeMesh.material.dispose(); world.remove(v.group); disposeObject(v.group, { materials: false }); vessels.splice(vessels.indexOf(v), 1); }
+function removeVessel(v) { rigs.release(v); setCondenser(v, null); for (const o of vessels) { if (o.onV === v.id) o.onV = null; if (o.cond && o.cond.to === v.id) o.cond.to = null; } for (const th of rigs.thermos) if (th.in === v.id) rigs.lay(th); rigs.setStopper(v, null); for (const o of vessels) if (o.stopper && o.stopper.to === v.id) o.stopper.to = null; dropGlass(v); if (selected === v) select(null); vesselUI(); }
 
 // półki: butelki (dolna), wkraplacze i słoiki (górna)
 const shelfV = [];
@@ -245,7 +248,7 @@ function freeSpot(r) {
   }
   return new THREE.Vector3(0, TOP, 0.3);
 }
-function addGlass(gid, pos) { const v = makeVessel(gid, { pos: pos || freeSpot(GLASS[gid].D / 2) }); select(v); return v; }
+function addGlass(gid, pos) { if (glassOf().length >= BENCH_MAX.vessels) throw new Error(T(`Na stole mieści się najwyżej ${BENCH_MAX.vessels} naczyń.`, `The bench holds at most ${BENCH_MAX.vessels} vessels.`)); const v = makeVessel(gid, { pos: pos || freeSpot(GLASS[gid].D / 2) }); select(v); return v; }
 
 /* ---------------- ruch naczyń: lot, przelewanie strugą, krople, sypanie, palnik, mieszanie, łyżeczka (pouring.js) ---------------- */
 createPouring(C);

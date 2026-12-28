@@ -83,6 +83,8 @@ function labCard(file, lang) {
     kick: (c.kind === 'tool' ? TXT.tool : TXT.lab)[lang] };
 }
 
+// dzień z kalendarza: 2026-02-30 i 2026-13-01 mają dobry kształt, ale data w RSS i na stronie wyszłaby inna
+const realDay = (d) => { const t = new Date(d + 'T00:00:00Z'); return !Number.isNaN(+t) && t.toISOString().slice(0, 10) === d; };
 function readPosts() {
   if (!existsSync(POSTS)) return [];
   const posts = [];
@@ -100,6 +102,7 @@ function readPosts() {
     const m = v.pl.meta;
     for (const k of ['title', 'date', 'summary']) if (!m[k]) throw new Error(`blog/posts/${slug}/pl.md: "${k}" missing in the header`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date)) throw new Error(`blog/posts/${slug}/pl.md: date as YYYY-MM-DD`);
+    if (!realDay(m.date)) throw new Error(`blog/posts/${slug}/pl.md: date ${m.date} — no such day in the calendar`);
     if (m.time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(m.time))) throw new Error(`blog/posts/${slug}/pl.md: time as HH:MM (Polish time)`);
     if (m.time !== undefined) try { warsawOffset(m.date, String(m.time)); } catch (e) { throw new Error(`blog/posts/${slug}/pl.md: time — ${e.message}`); }
     const src = (p) => (/^(https?:|\.\.\/|\/)/.test(p) ? p : `posts/${slug}/${p}`);
@@ -121,7 +124,8 @@ function readPosts() {
   for (const p of posts) if (p.replyTo) {
     const q = posts.find((x) => x.slug === p.replyTo);
     if (!q) throw new Error(`blog/posts/${p.slug}/pl.md: replyTo ${p.replyTo} — no such post`);
-    p.parent = q; if (!p.draft || q.draft) q.replies.push(p);
+    if (!q.draft || p.draft) p.parent = q;   // opublikowany wpis nie prowadzi do szkicu
+    if (!p.draft || q.draft) q.replies.push(p);
   }
   for (const q of posts) q.replies.reverse();   // najstarsza odpowiedź pierwsza
   // tłumaczenie bez wpisu — błąd (literówka w nazwie pliku nie może zniknąć po cichu)
@@ -166,7 +170,8 @@ const threadLink = (q, k, lang) => `<a class="tLink ${k}" href="${q.slug}.html">
 const thread = (p, lang) => (p.parent || p.replies.length ? `<nav class="thread">${p.parent ? threadLink(p.parent, 'up', lang) : ''}${p.replies.map((q) => threadLink(q, 'down', lang)).join('')}</nav>` : '');
 
 function postPage(p, i, list) {
-  const pl = p.langs.pl, newer = list[i - 1], older = list[i + 1];
+  const near = (step) => { let j = i + step; while (list[j] && list[j].draft && !p.draft) j += step; return list[j]; };   // sąsiedzi opublikowanego — tylko opublikowani
+  const pl = p.langs.pl, newer = near(-1), older = near(1);
   const og = `<meta property="og:type" content="article">
 <meta property="og:title" content="${esc(pl.title)}">
 <meta property="og:description" content="${esc(pl.summary)}">

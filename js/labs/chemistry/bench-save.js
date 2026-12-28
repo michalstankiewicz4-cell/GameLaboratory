@@ -5,7 +5,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { ENV } from '../../behaviors/land/chem/env.js';
 import { bubble } from '../../behaviors/land/chem/chem.js';
 import { restorePiece, METALS } from '../../behaviors/land/chem/metals.js';
-import { cleanBench, restoreMix } from '../../scene/chemistry.js';
+import { cleanBench, restoreMix, benchLost, BENCH_MAX } from '../../scene/chemistry.js';
 import { T, num } from '../building-materials/lang.js';
 import { listAssets, saveAsset, getAsset, removeAsset } from '../../scene/assets.js';
 import { share } from './context.js';
@@ -57,10 +57,12 @@ export function createBenchSave(C) {
     for (const r0 of D.racks || []) { const r = addRack(new THREE.Vector3(...r0.pos)); for (const [i, k] of r0.tubes) if (V[k] && i < r.obj.slots.length && !r.tubes.has(i)) putInRack(V[k], r, i); }
     for (const m0 of D.stir || []) { const m = addStirrer(new THREE.Vector3(...m0.pos)); m.speed = m0.speed; m.heat = m0.heat; } stirUI();
     C.burnerOn = D.burner; burnerUI(); if (D.demo && DEMOS[D.demo]) { S.demo = D.demo; $('demo').value = D.demo; }
-    C.demoObj = null; demoUI(); select(V.find(Boolean) || null);
+    noDemo(); select(V.find(Boolean) || null);
     return true;
   }
-  function clearBench() { C.clearCell(); C.elecUI(); for (const r of [...racks]) removeRack(r); for (const v of glassOf()) { rigs.setStopper(v, null); C.setCondenser(v, null); world.remove(v.group); vessels.splice(vessels.indexOf(v), 1); } rigs.clear(); for (const m of [...stirrers]) removeStirrer(m); C.selStand = null; standUI(); select(null); foam.clear(); steam.clear(); C.burnerOn = false; burnerUI(); }
+  // pokaz odłożony: jego naczyń już nie ma, więc i zrobione kroki się nie liczą
+  function noDemo() { C.demoObj = null; C.demoDone = new Set(); demoUI(); }
+  function clearBench() { C.stopWork(); C.clearCell(); C.elecUI(); for (const r of [...racks]) removeRack(r); for (const v of glassOf()) { rigs.setStopper(v, null); C.setCondenser(v, null); } rigs.clear(); for (const v of glassOf()) C.dropGlass(v); for (const m of [...stirrers]) removeStirrer(m); C.selStand = null; standUI(); select(null); foam.clear(); steam.clear(); C.burnerOn = false; burnerUI(); }
   function prepDemo(id) { if (busy()) return; const D = typeof id === 'string' && Object.hasOwn(DEMOS, id) ? DEMOS[id] : null; if (!D) return; clearBench(); S.demo = id; $('demo').value = id; save(); C.demoObj = D.setup(); C.demoDone = new Set(); S.speed = 1; $('speed').value = '1'; demoUI(); setCam(CAMS[Object.keys(CAMS)[0]]); }
   function demoUI() {
     const D = DEMOS[S.demo]; if (!D) { $('demoBox').replaceChildren(); return; }
@@ -70,18 +72,17 @@ export function createBenchSave(C) {
     kids.push(st); $('demoBox').replaceChildren(...kids);
   }
   $('demo').replaceChildren(...Object.entries(DEMOS).map(([k, D]) => opt(k, T(D.name, D.nameEn)))); $('demo').value = S.demo;
-  $('demo').onchange = () => { S.demo = $('demo').value; save(); C.demoObj = null; demoUI(); };
+  $('demo').onchange = () => { S.demo = $('demo').value; save(); noDemo(); };
   $('prep').onclick = () => prepDemo($('demo').value);
   $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('speed').value; save(); };
-  $('clear').onclick = () => { if (!busy()) { clearBench(); C.demoObj = null; demoUI(); } };
+  $('clear').onclick = () => { if (!busy()) { clearBench(); noDemo(); } };
   // wyczyść wszystko: stół (jak wyżej), a do tego pełne butelki i słoiki, powietrze pracowni, ogień, rozprysk oleju,
   // łuczywko, lampa UV i termowizja wyłączone, czas × 1 od zera, dygestorium i szafa jak na początku
   function clearAll() {
-    for (const v of vessels) v.anim = null;
-    clearBench(); C.demoObj = null; demoUI();
+    clearBench(); noDemo();
     for (const v of shelfV) { if (v.reagent) refill(v); else if (v.metalJar) v.stockG = METALS[v.metalJar].stock; v.pos.copy(v.home); v.quat.identity(); }
     for (const f of C.fires.values()) { scene.remove(f.a, f.b, f.light); f.a.material.dispose(); f.b.material.dispose(); } C.fires.clear();
-    C.oilSpray.life.fill(0); falling.clear && falling.clear(); for (const k in air.c) air.c[k] = 0;
+    C.oilSpray.life.fill(0); for (const k in air.c) air.c[k] = 0;
     C.splState = 'cold'; C.splintUI && C.splintUI(); if (C.scope) C.scope.api.reset();
     C.setUV(0); if ($('thermo').value) { $('thermo').value = ''; $('thermo').onchange(); }
     S.speed = 1; $('speed').value = '1'; C.simT = 0;
@@ -115,17 +116,23 @@ export function createBenchSave(C) {
   function saveSetup(n) {
     n = String(n || '').trim(); if (!n) throw new Error(T('podaj nazwę stanowiska', 'give the setup a name'));
     if (busy()) throw new Error(T('poczekaj, aż skończy się poprzednia czynność', 'wait until the previous action finishes'));
-    if (!saveAsset('chemistry', n, snapshot())) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save'));
+    const D = snapshot(); if (benchLost(D)) throw new Error(T(`za dużo sprzętu, żeby zapisać całość: najwyżej ${BENCH_MAX.vessels} naczyń, ${BENCH_MAX.stands} statywów po ${BENCH_MAX.holders} uchwytów, ${BENCH_MAX.thermos} termometrów, ${BENCH_MAX.stirrers} mieszadeł i ${BENCH_MAX.racks} stojaków`, `too much equipment to save it all: at most ${BENCH_MAX.vessels} vessels, ${BENCH_MAX.stands} stands with ${BENCH_MAX.holders} holders each, ${BENCH_MAX.thermos} thermometers, ${BENCH_MAX.stirrers} stirrers and ${BENCH_MAX.racks} racks`));
+    if (!saveAsset('chemistry', n, D)) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save'));
     fillSaved(n); return n;
   }
+  let lost = 0;   // ile sprzętu z ostatnio wczytanego zapisu pominięto (zły wpis albo ponad limit)
   function loadSetup(n) {
     const a = getAsset('chemistry', n); if (!a) throw new Error(T(`nie ma zapisanego stanowiska „${n}”`, `no saved setup "${n}"`));
     if (busy()) throw new Error(T('poczekaj, aż skończy się poprzednia czynność', 'wait until the previous action finishes'));
-    clearBench(); C.demoObj = null; restore(a); demoUI(); persist(true); $('saveName').value = n; return glassOf().length;
+    // najpierw sprawdzony zapis, potem stół: zły zasób nie kasuje bieżącej pracy, a przerwane odtwarzanie ją przywraca
+    const D = cleanBench(a); if (!D) throw new Error(T(`stanowisko „${n}” jest uszkodzone — stół zostaje bez zmian`, `the setup "${n}" is damaged — the bench stays as it is`));
+    const before = snapshot(); clearBench(); noDemo();
+    try { restore(D); } catch (e) { clearBench(); restore(before); throw new Error(T(`nie udało się odtworzyć stanowiska „${n}” (${e.message}) — wróciło poprzednie`, `the setup "${n}" could not be rebuilt (${e.message}) — the previous one is back`)); }
+    lost = benchLost(a, D); persist(true); $('saveName').value = n; return glassOf().length;
   }
   fillSaved();
   $('saveSetup').onclick = () => { try { const n = saveSetup($('saveName').value); status(T(`Zapisano „${n}”.`, `Saved "${n}".`)); } catch (e) { status(e.message); } };
-  $('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; try { loadSetup(n); status(T(`Wczytano „${n}”.`, `Loaded "${n}".`)); } catch (e) { status(e.message); } };
+  $('savedSel').onchange = () => { const n = $('savedSel').value; if (!n) return; try { loadSetup(n); status(T(`Wczytano „${n}”.`, `Loaded "${n}".`) + (lost ? T(` Pominięte: ${lost} (uszkodzone albo ponad limit).`, ` Left out: ${lost} (damaged or over the limit).`) : '')); } catch (e) { status(e.message); } };
   $('delSetup').onclick = () => { const n = $('savedSel').value || $('saveName').value.trim(); if (!n) return; if (!removeAsset('chemistry', n)) { status(T('Nie usunięto: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana).', 'Not deleted: the browser did not let me save (storage full or blocked).')); return; } fillSaved(); status(T(`Usunięto „${n}”.`, `Deleted "${n}".`)); };
 
   function select(v) {

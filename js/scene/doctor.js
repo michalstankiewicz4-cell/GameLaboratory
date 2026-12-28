@@ -74,7 +74,7 @@ export function checkScene(scene, ctx) {
   // muzyka (env.music, env.musicAction): nastrój, piosenka albo zasób „music” — js/scene/music.js
   for (const f of ['music', 'musicAction']) if (S.env[f] && ctx.musicNames && !ctx.musicNames.includes(S.env[f]))
     add('error', 'missing-asset', null, `Environment ${f}: no music "${S.env[f]}" (save one in the music lab; "" — none): silent in play`, { cmd: 'env', [f]: '' });
-  if (surf === 'underground') asset('cave', 'cave', 'cave lab');
+  if (surf === 'underground') asset('cave', 'cave', 'cave lab', (n) => n === 'none');   // „none” — podziemie bez jaskini (wnętrze)
   asset('sky', 'sky', 'celestial bodies lab', (n) => n === 'day' || (n.startsWith('preset:') && (!(ctx.skyPresets || []).length || ctx.skyPresets.includes(n.slice(7)))));
   if (S.env.light && !(ctx.lights || []).includes(S.env.light) && !A.list('weather').includes(S.env.light))
     add('error', 'missing-asset', null, `Environment light: no ready light or weather asset "${S.env.light}" (save one in the look lab)`, { cmd: 'env', light: (ctx.lights || ['afternoon'])[0] });

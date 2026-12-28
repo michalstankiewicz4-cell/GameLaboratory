@@ -24,6 +24,7 @@ let net=null,netStats=null;
 const MIN_TOTAL=16,MIN_EACH=4;
 let trainToken=0,training=null,cvCache=null;
 function retrain(){
+  const tok=++trainToken;training=null;   // every retrain ends the one before it, also when there are too few ratings to start
   // ratings marked stale described a rendering bug that has since been fixed
   const rated=sourceFilter(ratings.filter(r=>typeof r.good==='boolean'&&!r.stale));
   const src=document.getElementById('trainOn').value;
@@ -40,7 +41,7 @@ function retrain(){
   for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
   // re-measured every 5 new ratings so a click never waits on 5 extra trainings
   const needCV=!cvCache||rated.length-cvCache.n>=5;
-  const tok=++trainToken,m=createNet(FEAT_N,HIDDEN,1),anim=hudOpen()&&!reduced;
+  const m=createNet(FEAT_N,HIDDEN,1),anim=hudOpen()&&!reduced;
   const finish=(cv)=>{
     if(tok!==trainToken)return;
     if(cv!=null)cvCache={n:rated.length,cv};

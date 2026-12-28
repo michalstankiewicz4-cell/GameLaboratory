@@ -230,8 +230,12 @@ function savePlant(n) {
   if (!saveAsset('plant', n, Object.fromEntries(PLANT_KEYS.map((k) => [k, S[k]])))) throw new Error('the browser did not let me save'); S.savedAs = n; save(); fillSaved(); return n;
 }
 function loadPlant(n) {
-  if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('plant', n); if (!a || !SPECIES[a.species]) throw new Error(`no saved plant "${n}"`);
-  pick(S, S_DEF, Object.fromEntries(PLANT_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
+  if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('plant', n); if (!a || typeof a !== 'object') throw new Error(`no saved plant "${n}"`);
+  // tylko poprawne pola, w kopii — zły zapis nie miesza się z obecnym okazem
+  const next = { ...S }, bad = pick(next, S_DEF, Object.fromEntries(PLANT_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
+  if (typeof a.species !== 'string' || !Object.hasOwn(SPECIES, a.species)) bad.unshift('species');
+  if (bad.length) throw new Error(`saved plant "${n}" has bad fields: ${[...new Set(bad)].join(', ')}`);
+  Object.assign(S, next);
   S.savedAs = n; $('saveName').value = n; $('species').value = S.species; $('seed').value = S.seed;
   for (const k of ['size', 'detail', 'season']) { $(k).value = S[k]; $(k + 'V').textContent = RANGES[k][0](+S[k]); }
   wind.uSeason.value = S.season; save(); fillSaved(); if (S.mode !== 'specimen') setMode('specimen'); buildSpecimen(); return a;
@@ -239,7 +243,7 @@ function loadPlant(n) {
 $('saveName').value = S.savedAs || '';
 $('savePlant').onclick = () => { try { const n = savePlant($('saveName').value); window.LabLog && window.LabLog.add('info', `Saved: ${n} (asset "plant")`); } catch (e) { if (window.LabLog) window.LabLog.add('warn', e.message); $('saveName').focus(); } };
 $('delPlant').onclick = () => { const n = $('savedSel').value; if (!n) return; if (!removeAsset('plant', n)) { (window.LabLog && window.LabLog.add('warn', 'Not deleted: the browser did not let me save (storage full or blocked).')); return; } if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); };
-$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadPlant(n); };
+$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) try { loadPlant(n); } catch (e) { if (window.LabLog) window.LabLog.add('warn', e.message); fillSaved(); } };
 onAssetsChange(fillSaved); fillSaved();
 /* ---------------- save the landscape's plants: the "vegetation" asset — forests and grass on a scene's land terrain ---------------- */
 const vegOf = () => ({ density: S.density, grass: S.grass, grassR: S.grassR, lod: S.lod, impostors: S.impostors, season: S.season, seed: S.mapSeed });

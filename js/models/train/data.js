@@ -5,6 +5,7 @@
 // Jednostki: metry, kilogramy, N/m.
 
 // tor
+export const MAX_SAMPLES = 200000;   // najwięcej próbek jednego toru (400 km co 2 m) — oś (path.js) i szyny (path-track.js)
 export const RAIL_HALF = 0.7535;          // oś szyny od osi toru (1435/2 + 72/2 mm)
 export const BTB = 0.68;                  // połowa rozstawu wewnętrznych powierzchni kół (1360 mm)
 export const SLEEPER_TOP = -0.172;        // wierzch podkładu (główka szyny = 0)

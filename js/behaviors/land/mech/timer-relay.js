@@ -10,7 +10,8 @@ export function createTimerRelay({ fn = 'E', T = 2, Un = 230 } = {}) {
   const st = { fn, T, powered: false, t: 0, closed: false, b1: false, phase: 'czeka' };
   return {
     state: st,
-    set(o) { Object.assign(st, o); st.t = 0; },
+    // nastawy z pokręteł: zmiana funkcji zaczyna od nowa (czas od zera, styk otwarty), zmiana czasu działa w trakcie odliczania
+    set({ fn = st.fn, T = st.T } = {}) { if (fn !== st.fn) { st.fn = fn; st.t = 0; st.closed = false; } st.T = T; },
     tick(dt, U, b1 = false) {
       const p = U >= 0.85 * Un;
       if (p !== st.powered) { st.powered = p; st.t = 0; }

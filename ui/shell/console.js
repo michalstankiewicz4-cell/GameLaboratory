@@ -30,7 +30,11 @@ const PL = window.LabMenu && window.LabMenu.LANG === "pl";
 const t = (en, pl) => (PL ? pl : en);
 const KEY = "gamelab.console";
 let st = { open: false, x: null, y: null, kind: "all", q: "", tab: "log" };
-try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* storage blocked */ }
+try {
+  const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+  if (o && typeof o === "object" && !Array.isArray(o)) st = Object.assign(st, o, { q: typeof o.q === "string" ? o.q : "", kind: ["all", "error", "warn", "load", "info", "log"].includes(o.kind) ? o.kind : "all", tab: typeof o.tab === "string" ? o.tab : "log",
+    x: Number.isFinite(o.x) ? o.x : null, y: Number.isFinite(o.y) ? o.y : null });   // a broken save falls back to the defaults field by field
+} catch (e) { /* storage blocked */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ } };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const KINDS = [["all", t("All", "Wszystko")], ["error", t("Errors", "Błędy")], ["warn", t("Warnings", "Ostrzeżenia")],

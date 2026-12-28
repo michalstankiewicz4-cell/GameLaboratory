@@ -87,11 +87,11 @@ export async function probeLeak({ browser, base, url, timeout = 60000, log = () 
       }
     }
   } catch (e) {
-    if (/Execution context was destroyed|navigation/i.test(e.message)) note = ' — a list opens another page: nothing to compare';   // lista-nawigacja (np. wybór obrazu przez adres)
+    if (/Execution context was destroyed|navigation/i.test(e.message)) { note = ' — a list opens another page: nothing to compare'; if (!out.length) out.skip = 'a list opens another page: the counters were not compared'; }   // lista-nawigacja (np. wybór obrazu przez adres)
     else add('leak/no-switch', `the leak check did not run: ${String(e.message).split('\n')[0]}`, 'incomplete');
   } finally {
     await ctx.close();
   }
-  log(`${out.some((f) => f.level === 'error') ? 'FAIL' : 'ok  '} leak   ${url}${out.filter((f) => f.level === 'error').length ? ` (${out.length})` : ''}${note}`);
+  log(`${out.some((f) => f.level === 'error') ? 'FAIL' : out.skip ? 'skip' : 'ok  '} leak   ${url}${out.filter((f) => f.level === 'error').length ? ` (${out.length})` : ''}${note}`);
   return out;
 }

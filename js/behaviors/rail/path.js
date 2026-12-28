@@ -2,19 +2,21 @@
 // Ścieżka (punkty osi toru) jest przepróbkowana co `step` m i wygładzona, potem zamieniona na ciąg łuków i prostych
 // (łuk z każdego punktu w kierunku stycznej wygładzonej osi trafia dokładnie w kolejny punkt) — szyny są ich równoległymi kopiami w odległości ±RAIL_HALF od osi. Ten sam opis toru dostaje
 // fizyka (odcinki szyn do kontaktu koło–szyna) i grafika (path-track.js: szyny, podkłady).
-import { RAIL_HALF } from "../../models/train/data.js";
+import { MAX_SAMPLES, RAIL_HALF } from "../../models/train/data.js";
 
 // pts: [[x, z] lub [x, z, y]…] — oś toru; zwraca { base (odcinki szyn do createSim), segs (oś: łuki i proste),
 //   station(s) → { px, pz, tx, tz }, height(s), L, routes }
 export function pathTrack(pts, { step = 2, smooth = 4 } = {}) {
   // złe wejście — opisowy błąd, nie pętla bez końca (krok 0 → nieskończenie wiele próbek)
   if (!Array.isArray(pts) || pts.length < 2 || !pts.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) throw new Error('pathTrack: pts — at least two points [x, z] with finite numbers');
+  { const i = pts.findIndex((p) => p[2] != null && !Number.isFinite(p[2])); if (i >= 0) throw new Error(`pathTrack: pts[${i}] — the height (third number) must be a finite number`); }
   if (!(Number.isFinite(step) && step > 0)) throw new Error('pathTrack: step must be a finite number > 0 (m)');
   // przepróbkowanie po długości
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const L0 = cum[cum.length - 1];
   if (!(L0 > 0)) throw new Error('pathTrack: the path has no length (all points in one place)');
   const n = Math.max(2, Math.round(L0 / step)), Q = [];
+  if (!(n <= MAX_SAMPLES)) throw new Error(`pathTrack: ${L0.toFixed(0)} m every ${step} m is more than ${MAX_SAMPLES} samples — use a larger step`);
   let j = 0;
   for (let k = 0; k <= n; k++) {
     const s = L0 * k / n; while (j < pts.length - 2 && cum[j + 1] < s) j++;

@@ -18,7 +18,7 @@ const rockModels = Object.keys(ROCK_KINDS).flatMap((kind) => Object.keys(ROCK_SH
 
 const agateModels = Object.keys(AGATE_KINDS).flatMap((k) => [[7, 1], [123, 1], [7, 0.6]].map(([seed, detail]) => ({
   id: `rocks/agate-${k}-${seed}${detail !== 1 ? '-d' + detail : ''}`, label: `${AGATE_KINDS[k].name} (stone ${seed}, detail ${detail})`, sub: 'minerals · AgateKit', family: 'rocks',
-  build: () => { const root = makeAgate({ kind: k, seed, detail }).group; return { root, measured: countDraw(root), opts: { planeEps: 0.0002 } }; },
+  build: () => { const a = makeAgate({ kind: k, seed, detail }), root = a.group; return { root, dispose: () => a.dispose(), measured: countDraw(root), opts: { planeEps: 0.0002 } }; },
 })));
 
 export const models = rockModels.concat(agateModels);

@@ -15,7 +15,7 @@ import { sceneHas } from '../core/graphics-options.js';
 
 export function createPlayUI(store, world, events, settings = null) {
   let ui = null, offs = [], tAcc = 0, time = 0;
-  const S = {};
+  let S = {};
   function start(meName) {
     stop();
     const name = store.scene.env.ui; if (!name) return null;
@@ -24,7 +24,7 @@ export function createPlayUI(store, world, events, settings = null) {
     // Opcje → Grafika: tylko opcje, które mają sens w tej scenie (kosmos, morze, cienie słońca)
     const surface = store.scene.env.surface, has = sceneHas({ surface, space: !!world.stage.space, sea: !!(world.stage.water && world.stage.water.visible), shadows: surface !== 'underground', cameraChoice: store.scene.env.cameraChoice === true });
     let def; try { def = normalizeUI(a, { has }); } catch (e) { if (window.LabLog) window.LabLog.add('error', 'Game UI: ' + e.message); return null; }
-    time = 0; Object.assign(S, { player: { name: meName }, scene: { name: store.scene.name, surface: store.scene.env.surface, objects: store.scene.objects.length }, time: 0, radar: [], settings: {} });
+    time = 0; tAcc = 0; S = { player: { name: meName }, scene: { name: store.scene.name, surface: store.scene.env.surface, objects: store.scene.objects.length }, time: 0, radar: [], settings: {} };   // nowy stan: wynik i liczby reguł poprzedniej gry nie przechodzą
     ui = createGameUI(world.renderer.domElement.parentElement || document.getElementById('view'), def, { state: S, settings });   // Opcje: grafika i sterowanie gracza
     ui.on((act, arg, more) => {
       if (act === 'quit') { if (api.onQuit) api.onQuit(); }

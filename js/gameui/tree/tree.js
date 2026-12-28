@@ -174,23 +174,25 @@ export class TreeState {
   }
 }
 
-// najtańsza droga do każdego osiągalnego węzła: Map id → { cost, steps }. „Wszyscy rodzice” — suma dróg rodziców,
+// najtańsza droga do każdego osiągalnego węzła: Map id → { cost, steps, buy — kupione węzły }. „Wszyscy rodzice” — drogi
+// rodziców razem, wspólny przodek raz (każdy rodzic ma swoją najtańszą drogę, więc przy wyborze dróg to przybliżenie),
 // „którykolwiek” — najtańsza (przy równej cenie krótsza); rozgałęzienie bez kosztu i kroku. Od rdzenia, węzeł z najtańszą
 // drogą pierwszy (jak u Dijkstry, z sumą dla „wszystkich” — Knuth 1977), więc pętla niczego nie psuje
 function waysOf(t) {
-  const done = new Map(), better = (a, b) => a.cost < b.cost || (a.cost === b.cost && a.steps < b.steps), left = new Set(t.nodes.filter((n) => !n.soon));
-  for (const n of left) if (n.kind === 'core') { done.set(n.id, { cost: 0, steps: 0 }); left.delete(n); }
-  for (;;) {
-    let pick = null, best = null;
-    for (const n of left) {
-      const ps = n.parents.map((p) => done.get(p)); if (!ps.length || (n.all ? ps.some((p) => !p) : !ps.some(Boolean))) continue;
-      const r = n.all ? { cost: ps.reduce((a, p) => a + p.cost, 0), steps: Math.max(...ps.map((p) => p.steps)) } : ps.filter(Boolean).reduce((a, p) => (better(p, a) ? p : a));
-      const w = n.kind === 'hub' ? r : { cost: r.cost + priceOf(n, 0), steps: r.steps + 1 };
-      if (!best || better(w, best)) { best = w; pick = n; }
-    }
-    if (!pick) return done;
-    done.set(pick.id, best); left.delete(pick);
-  }
+  const done = new Map(), better = (a, b) => a.cost < b.cost || (a.cost === b.cost && a.steps < b.steps), left = new Map(t.nodes.filter((n) => !n.soon).map((n) => [n.id, n]));
+  const kids = new Map(), next = new Map(), price = new Map(t.nodes.map((n) => [n.id, priceOf(n, 0)]));   // next — węzły o znanej już drodze, jeszcze nie zatwierdzone
+  for (const n of left.values()) for (const p of n.parents) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(n); }
+  const look = (n) => {
+    const ps = n.parents.map((p) => done.get(p)); if (!ps.length || (n.all ? ps.some((p) => !p) : !ps.some(Boolean))) return;
+    // „wszyscy rodzice”: suma różnych węzłów ich dróg — wspólny przodek kupuje się raz
+    let r = n.all ? null : ps.filter(Boolean).reduce((a, p) => (better(p, a) ? p : a));
+    if (n.all) { const buy = new Set(); for (const p of ps) for (const id of p.buy) buy.add(id); let cost = 0; for (const id of buy) cost += price.get(id); r = { cost, steps: Math.max(...ps.map((p) => p.steps)), buy }; }
+    next.set(n.id, n.kind === 'hub' ? r : { cost: r.cost + price.get(n.id), steps: r.steps + 1, buy: new Set(r.buy).add(n.id) });
+  };
+  const settle = (id, w) => { done.set(id, w); left.delete(id); next.delete(id); for (const k of kids.get(id) || []) if (left.has(k.id)) look(k); };
+  for (const n of [...left.values()]) if (n.kind === 'core') settle(n.id, { cost: 0, steps: 0, buy: new Set() });
+  while (next.size) { let id = null; for (const [k, w] of next) if (id === null || better(w, next.get(id))) id = k; settle(id, next.get(id)); }
+  return done;
 }
 
 // liczby drzewka: węzły (wszystkie, do kupienia, „wkrótce”), poziomy, koszt całości (wszystkie poziomy), najdroższa
@@ -202,8 +204,8 @@ export function treeStats(t) {
   const all = (n) => { let c = 0; for (let k = 0; k < n.levels; k++) c += priceOf(n, k); return c; };
   let longest = null, dearest = null;
   for (const n of buyable) { const r = reach(n.id); if (!isFinite(r.cost)) continue;
-    if (!longest || r.steps > longest.steps) longest = { id: n.id, ...r };
-    if (!dearest || r.cost > dearest.cost) dearest = { id: n.id, ...r }; }
+    if (!longest || r.steps > longest.steps) longest = { id: n.id, cost: r.cost, steps: r.steps };
+    if (!dearest || r.cost > dearest.cost) dearest = { id: n.id, cost: r.cost, steps: r.steps }; }
   return { nodes: t.nodes.length, buyable: buyable.length, soon: t.nodes.filter((n) => n.soon).length,
     levels: buyable.reduce((a, n) => a + n.levels, 0), total: buyable.reduce((a, n) => a + all(n), 0), longest, dearest };
 }

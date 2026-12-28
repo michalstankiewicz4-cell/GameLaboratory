@@ -10,6 +10,7 @@ import { METALS, nice, ashMass, METAL_EQ } from '../../behaviors/land/chem/metal
 import { AIR_LIMITS } from '../../behaviors/land/chem/air.js';
 import { STIRRER } from '../../models/chem/instruments.js';
 import { ATTACH } from '../../models/chem/stand.js';
+import { BENCH_MAX } from '../../scene/chemistry.js';
 import { T, num } from '../building-materials/lang.js';
 import { share } from './context.js';
 
@@ -29,7 +30,7 @@ export function createWindows(C) {
   const statRows = (rows) => el('div', { className: 'stats' }, ...rows.flatMap(([a, b]) => [el('span', { textContent: a }), typeof b === 'string' ? el('b', { textContent: b }) : b]));
   function glassUI() {
     const ids = ['beaker100', 'beaker250', 'beaker600', 'flask250', 'flask500', 'rbf250', 'cylinder100', 'funnel', 'tube'];
-    const btn = (t, fn) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = fn; return b; };
+    const btn = (t, fn) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { try { fn(); } catch (e) { status(e.message); } }; return b; };
     $('glassCat').replaceChildren(
       el('h3', { className: 'chemH', textContent: T('Szkło', 'Glassware') }),
       el('div', { className: 'chemGrid' }, ...ids.map((k) => btn(T(GLASS[k].name, GLASS[k].nameEn), () => { const spot = freeSpot(GLASS[k].D / 2), v = addGlass(k, spot); if (hooks.placed) hooks.placed(v); else fromCupboard(v, spot); }))),
@@ -87,7 +88,7 @@ export function createWindows(C) {
       const del = el('button', { type: 'button', textContent: T('Zdejmij uchwyt', 'Remove clamp') }); del.onclick = () => { const v = a.holds && byId(a.holds); rigs.removeAtt(st, a); if (v && v.burette) removeVessel(v); standUI(); };
       kids.push(el('div', { className: 'chemRow' }, el('span', { textContent: T('Wysokość', 'Height') }), hh, ho), el('div', { className: 'chemRow' }, el('span', { textContent: T('Obrót', 'Turn') }), ay, ao), el('div', { className: 'chemRow' }, el('span', { textContent: T('Trzyma', 'Holds') }), hs), el('div', { className: 'btns' }, del));
     }
-    const add = (k) => { const b = el('button', { type: 'button', textContent: `+ ${T(ATTACH[k].name, ATTACH[k].nameEn)}` }); b.onclick = () => { const top = st.atts.reduce((m, a) => Math.max(m, a.h), 0.1); rigs.addAtt(st, k, { h: Math.min(0.55, top + 0.12) }); standUI(); }; return b; };
+    const add = (k) => { const b = el('button', { type: 'button', textContent: `+ ${T(ATTACH[k].name, ATTACH[k].nameEn)}`, disabled: st.atts.length >= BENCH_MAX.holders }); b.onclick = () => { const top = st.atts.reduce((m, a) => Math.max(m, a.h), 0.1); rigs.addAtt(st, k, { h: Math.min(0.55, top + 0.12) }); standUI(); }; return b; };
     const rm = el('button', { type: 'button', textContent: T('Zabierz statyw', 'Take the stand away') }); rm.onclick = () => { for (const a of st.atts) { const v = a.holds && byId(a.holds); if (v && v.burette) removeVessel(v); } rigs.removeStand(st); C.selStand = null; standUI(); vesselUI(); };
     kids.push(el('div', { className: 'btns' }, add('clamp'), add('burette'), add('ring')), el('div', { className: 'btns' }, rm));
     kids.push(el('p', { className: 'note', textContent: T('Łącznik krzyżowy przesuwa się po pręcie (wysokość) i obraca wokół niego. Łapa chwyta kolbę za szyjkę, zlewkę i probówkę za ściankę; pierścień z siatką nad palnikiem grzeje jak trójnóg; w łapie do biuret — biureta.', 'The boss head slides along the rod (height) and turns around it. The clamp grips a flask by the neck, a beaker or a tube by the wall; a ring with gauze over the burner heats like the tripod; the burette clamp holds a burette.') }));

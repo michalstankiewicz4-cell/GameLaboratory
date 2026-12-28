@@ -54,13 +54,13 @@ vec3 skyColor(vec3 d) {
   vec3 col = h > 0.0 ? mix(uSkyHor, zen, pow(clamp(h, 0.0, 1.0), 0.5)) : mix(uSkyHor, uSkyLow, clamp(-h * 6.0, 0.0, 1.0));
   // dawn and dusk: a warm band along the horizon under the sun, fading up and away from it
   vec2 hz = normalize(d.xz + 1e-5), sz = normalize(uSkySun.xz + 1e-5);
-  col += uSkyGlow * (pow(max(dot(hz, sz), 0.0), 3.0) * 0.8 + 0.2) * smoothstep(0.45, 0.0, h) * step(-0.02, h);
+  col += uSkyGlow * (pow(max(dot(hz, sz), 0.0), 3.0) * 0.8 + 0.2) * (1.0 - smoothstep(0.0, 0.45, h)) * step(-0.02, h);
   // night: stars (hidden by cloud and near the horizon) and the moon
 #ifndef SKY_NO_STARS
   if (uSkyNight.x > 0.0 && h > 0.02) {
     vec2 sp = vec2(atan(d.z, d.x), asin(clamp(h, -1.0, 1.0))) * 160.0, ci = floor(sp), cf = fract(sp) - 0.5;
     float st = skHash(ci), mag = skHash(ci + 17.3);
-    float star = step(0.988, st) * smoothstep(0.12, 0.02, length(cf)) * (0.3 + 1.7 * mag * mag) * smoothstep(0.0, 0.2, h);
+    float star = step(0.988, st) * (1.0 - smoothstep(0.02, 0.12, length(cf))) * (0.3 + 1.7 * mag * mag) * smoothstep(0.0, 0.2, h);
     col += vec3(0.85, 0.9, 1.0) * star * uSkyNight.x;
   }
 #endif
@@ -87,10 +87,10 @@ vec3 skyColor(vec3 d) {
     float a = atan(d.x, d.z);
     float cell = skFbm(vec2(a * 2.2 + uCloudOff.x * 0.15, 3.1));
     float streak = skNoise(vec2(a * 260.0, h * 6.0 + uCloudOff.y * 2.0));
-    float curtain = smoothstep(0.42, 0.7, cell) * smoothstep(0.32, 0.01, h) * uSkyFog.z;
+    float curtain = smoothstep(0.42, 0.7, cell) * (1.0 - smoothstep(0.01, 0.32, h)) * uSkyFog.z;
     col = mix(col, uSkyHor * 0.62 + vec3(0.02), curtain * (0.55 + 0.25 * streak));
   }
-  col += uSkySunCol * (pow(s, 1800.0) * 60.0 * through * smoothstep(-0.012, 0.004, uSkySun.y) * smoothstep(0.35, 0.0, uSkyFog.z) + pow(s, 12.0) * 0.35 * (0.4 + 0.6 * through) * (1.0 - uSkyFog.z * 0.7));   // rain cloud hides the sun
+  col += uSkySunCol * (pow(s, 1800.0) * 60.0 * through * smoothstep(-0.012, 0.004, uSkySun.y) * (1.0 - smoothstep(0.0, 0.35, uSkyFog.z)) + pow(s, 12.0) * 0.35 * (0.4 + 0.6 * through) * (1.0 - uSkyFog.z * 0.7));   // rain cloud hides the sun
   // fog: the path through a fog layer of height uSkyFog.y; the sun shows as a pale disc through thin fog
   if (uSkyFog.x > 0.0) {
     float path = uSkyFog.y / max(h, 0.015);

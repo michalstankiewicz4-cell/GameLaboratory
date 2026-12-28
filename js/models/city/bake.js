@@ -31,10 +31,13 @@ export function wallMaps(def, res = 256) {
   return m;
 }
 
+// największy kafelek: bok 4096 px i 4 mln pikseli (trzy mapy RGBA ≈ 48 MB) — szerszy moduł dostaje mniejszą gęstość
+export const TILE_SIDE = 4096, TILE_PX = 4096 * 1024;
+export function tilePpm(wm, hm, ppm) { return Math.min(ppm, TILE_SIDE / wm, TILE_SIDE / hm, Math.sqrt(TILE_PX / (wm * hm))); }
 /** Kafelek komórki key: mapy (Uint8Array RGBA) i wymiary. */
-export function bakeTile(L, key, { ppm = 64 } = {}) {
-  const S = L.S, feats = L.cells[key] || [], [wm, hm] = tileSize(L, key);
-  const w = Math.max(8, Math.round(wm * ppm / 4) * 4), h = Math.max(8, Math.round(hm * ppm / 4) * 4), N = w * h;
+export function bakeTile(L, key, { ppm: ppm0 = 64 } = {}) {
+  const S = L.S, feats = L.cells[key] || [], [wm, hm] = tileSize(L, key), ppm = tilePpm(wm, hm, ppm0);
+  const w = Math.max(8, Math.floor(wm * ppm / 4 + (ppm < ppm0 ? 0 : 0.5)) * 4), h = Math.max(8, Math.floor(hm * ppm / 4 + (ppm < ppm0 ? 0 : 0.5)) * 4), N = w * h;
   const [zlo0, zhi0] = depthRange(feats), zlo = zlo0, zhi = Math.max(zhi0, zlo + 0.01);
   const M = matTable(S), wall = wallMaps(S.wall, 256), wr = wall.res, tile = S.wall.tile || 2;
   const Z = new Float32Array(N), Zn = new Float32Array(N), ID = new Uint8Array(N), MAT = new Array(N);

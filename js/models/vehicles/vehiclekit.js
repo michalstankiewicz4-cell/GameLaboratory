@@ -367,7 +367,7 @@ function makeDust(color = 0xb08a64) {
       void main(){ vA = clamp(1.0 - aAge / 1.8, 0.0, 1.0); vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_PointSize = (90.0 + aAge * 380.0) / max(-mv.z, 0.5); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 uColor; uniform float uLight; varying float vA;
-      void main(){ float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)) * vA * 0.5; if (a < 0.005) discard; gl_FragColor = vec4(uColor * uLight, a); }`,
+      void main(){ float a = (1.0 - smoothstep(0.0, 0.5, length(gl_PointCoord - 0.5))) * vA * 0.5; if (a < 0.005) discard; gl_FragColor = vec4(uColor * uLight, a); }`,
     transparent: true, depthWrite: false,
   });
   const points = new THREE.Points(geo, mat);

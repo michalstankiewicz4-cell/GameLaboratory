@@ -11,6 +11,8 @@ import { REAGENTS, FLAME_SALTS, bubble } from '../../behaviors/land/chem/chem.js
 import { METALS } from '../../behaviors/land/chem/metals.js';
 import { ELECTRODES } from '../../behaviors/land/chem/electro.js';
 import { STIRRER } from '../../models/chem/instruments.js';
+import { ATTACH } from '../../models/chem/stand.js';
+import { BENCH_MAX } from '../../scene/chemistry.js';
 import { listAssets } from '../../scene/assets.js';
 
 export function createApi(C) {
@@ -30,7 +32,7 @@ export function createApi(C) {
   const api = window.ChemApi = {
     demo: (id) => { prepDemo(id); return glassOf().map((v) => v.id); },
     saved: () => listAssets('chemistry'), saveAs: (n) => saveSetup(text(n, 'saveAs: name', 40)), load: (n) => loadSetup(text(n, 'load: name', 40)),   // stanowisko pod nazwą (zasób „chemistry”)
-    step: (i) => { const D = DEMOS[S.demo]; if (!C.demoObj || !D.steps[i]) return false; D.steps[i][1](C.demoObj); C.demoDone.add(i); demoUI(); return true; },
+    step: (i) => { const D = DEMOS[S.demo]; if (!C.demoObj || !D || !D.steps[i] || busy()) return false; D.steps[i][1](C.demoObj); C.demoDone.add(i); demoUI(); return true; },
     add: (gid, x, z) => { own(GLASS, gid, 'add: glassware'); return addGlass(gid, x !== undefined ? benchPos(x, z) : undefined).id; },
     list: () => vessels.filter((v) => !v.reagent).map((v) => ({ id: v.id, name: v.name, pos: v.pos.toArray().map((x) => +x.toFixed(3)), ml: +(v.mix.V * 1000).toFixed(2), T: +v.mix.T.toFixed(1), pH: v.mix.pH(), onBurner: v.onBurner })),
     select: (id) => { select(byId(id)); return !!C.selected; },
@@ -54,27 +56,29 @@ export function createApi(C) {
       sec = toNum(sec); dt = toNum(dt);
       if (!(Number.isFinite(sec) && sec >= 0 && sec <= 3600)) throw new Error('wait: seconds 0–3600');
       if (!(Number.isFinite(dt) && dt >= 1 / 240 && dt <= 1)) throw new Error('wait: dt 1/240–1 s');
-      const n = Math.ceil(sec / dt); if (n > 1e5) throw new Error('wait: too many steps (sec / dt over 100 000)');
-      for (let i = 0; i < n; i++) simStep(dt); vesselUI(); return C.simT;
+      const n = Math.ceil(sec / dt - 1e-9); if (n > 1e5) throw new Error('wait: too many steps (sec / dt over 100 000)');
+      for (let i = 0; i < n; i++) simStep(i < n - 1 ? dt : sec - dt * (n - 1));   // ostatni krok — tyle, ile zostało
+      vesselUI(); return C.simT;
     },
     state: (id) => { const v = byId(id); if (!v) return null; const r = v.mix.report(); return { ...r, foamV: v.foamV, foam: foam.count, total: v.mix.total, look: v.mix.look(v.mix.main), zones: v.mix.zones.length, onBurner: v.onBurner }; },
     _v: (id) => byId(id),
     sel: () => (C.selected ? C.selected.id : null),
     screen: (vid, dy = 0.03) => { const v = vOf(vid), p = v.pos.clone().add(new THREE.Vector3(0, argNum(dy, 'screen: dy', -1, 1), 0)).project(camera), r = cv.getBoundingClientRect(); return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; },
-    stand: (x, z, atts = []) => { const p = benchPos(x, z); if (!Array.isArray(atts)) throw new Error('stand: atts — a list'); const st = newStand(atts.map((a) => [a && a.kind, +(a && a.h), +(a && a.yaw) || 0]), p.setZ(p.z + 0.05)); return st.id; },
+    stand: (x, z, atts = []) => { const p = benchPos(x, z); if (!Array.isArray(atts)) throw new Error('stand: atts — a list'); if (atts.length > BENCH_MAX.holders) throw new Error(`stand: at most ${BENCH_MAX.holders} holders`); const st = newStand(atts.map((a) => { own(ATTACH, a && a.kind, 'stand: holder kind'); return [a.kind, a.h === undefined ? 0.3 : argNum(a.h, 'stand: h', 0.03, 0.58), a.yaw === undefined ? 0 : argNum(a.yaw, 'stand: yaw', -100, 100)]; }), p.setZ(p.z + 0.05)); return st.id; },
     burette: (x, z) => { const o = newBuretteStand(benchPos(x, z)); return { stand: o.st.id, burette: o.b.id }; },
     hold: (standId, i, vid) => { const st = standOf(standId), a = found(Number.isInteger(i) ? st.atts[i] : null, `hold: holder ${i} of the stand`), ok = rigs.hold(st, a, vOf(vid)); standUI(); vesselUI(); return ok; },
     att: (standId, i, o = {}) => {   // wysokość i obrót uchwytu: skończone liczby (inne pola nie wchodzą)
       const st = rigs.stands.find((s) => s.id === standId), a = st && Number.isInteger(i) ? st.atts[i] : null; if (!a) return null;
-      for (const k of ['h', 'yaw']) if (isObj(o) && Object.hasOwn(o, k)) { const v = toNum(o[k]); if (!Number.isFinite(v)) throw new Error(`att ${k}: a finite number`); a[k] = v; }
+      // obie wartości sprawdzone przed zmianą; wysokość w granicach pręta, jak suwak
+      const has = (k) => isObj(o) && Object.hasOwn(o, k), h = has('h') ? argNum(o.h, 'att h', 0.03, 0.58) : a.h, yaw = has('yaw') ? argNum(o.yaw, 'att yaw', -100, 100) : a.yaw; a.h = h; a.yaw = yaw;
       return { h: a.h, yaw: a.yaw };
     },
     thermo: (vid) => { vOf(vid); const th = rigs.thermos.find((o) => !o.in) || rigs.addThermo(freeSpot(0.03)); rigs.insert(th, byId(vid)); return th.id; },
     reading: (vid) => { const v = vOf(vid), th = rigs.thermoIn(v); return { thermo: th ? th.T : null, burette: v.burette ? rigs.buretteReading(v) : null, P: v.stopper ? v.stopper.P : null }; },
     stopper: (vid, kind, to = null) => { const v = vOf(vid); rigs.setStopper(v, kind, to); return !!v.stopper; },
-    tap: (vid, open) => { const b = found(vOf(vid).burette, 'tap: a burette in this vessel'); b.open = !!open; return b.open; },
+    tap: (vid, open) => { const b = found(vOf(vid).burette, 'tap: a burette in this vessel'); b.open = typeof open === 'boolean' ? +open : argNum(open, 'tap: open', 0, 1); return b.open; },   // true / false albo stopień otwarcia 0–1
     save: () => { persist(true); return localStorage.getItem(SAVE).length; },
-    clear: () => { clearBench(); return true; },
+    clear: () => { clearBench(); return true; },   // także w trakcie przelewania: praca przerwana, struga wolna
     condenser: (vid, mode, to = null) => { setCondenser(vOf(vid), mode, to); return true; },
     receiver: (vid) => { receiverUnder(vOf(vid)); return true; },
     funnelIn: (fid, vid) => { const f = vOf(fid); vOf(vid); rigs.release(f); f.onV = vid; return true; },

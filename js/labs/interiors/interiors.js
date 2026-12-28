@@ -96,7 +96,9 @@ function buildSingle(m) {
   return { group, it, tick(t, dt) { if (it.tick) it.tick(t, dt); }, dispose() { disposeStudio(it.group); floor.geometry.dispose(); floor.material.dispose(); } };
 }
 const focus = createFocus(camera);
+let pending = null;   // odłożona przebudowa (rebuild)
 function build() {
+  pending = null;   // ta budowa zastępuje odłożoną (suwak sprzed zmiany wnętrza)
   if (lampShadows) { lampShadows.dispose(); lampShadows = null; }
   if (room) { scene.remove(room.group); room.dispose(); }
   monitors = []; if (focus.active) focus.back();
@@ -125,10 +127,10 @@ function build() {
   lampShadows = createLampShadows(room.group, { max: I.shadows === 'off' ? 0 : 4, renderer: stage.renderer, still: !(room.hosts && (room.hosts.A || room.hosts.B)) });   // wnętrze stoi: mapa każdej lampy raz; ruszają się tylko prowadzący
 }
 const REBUILD_MS = 150;
-let pending = false, lastBuild = -Infinity;
+let lastBuild = -Infinity;
 const rebuild = () => {
-  if (pending) return; pending = true;
-  setTimeout(() => requestAnimationFrame(() => { pending = false; lastBuild = performance.now(); build(); }), Math.max(0, REBUILD_MS - (performance.now() - lastBuild)));
+  if (pending) return; const mine = pending = {};
+  setTimeout(() => requestAnimationFrame(() => { if (pending !== mine) return; lastBuild = performance.now(); build(); }), Math.max(0, REBUILD_MS - (performance.now() - lastBuild)));
 };
 
 // okno Ustawienia: suwaki z PARAMS modelu

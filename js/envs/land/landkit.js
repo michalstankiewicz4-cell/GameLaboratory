@@ -304,7 +304,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
   // detail noise fades out with distance before it gets finer than a pixel (no shimmering, no moiré)
   float fd = length(cameraPosition - vLandP);
   float n0 = lnFbm(q * 0.006), n1 = lnFbm(q * 0.035);
-  float n2 = mix(0.5, lnFbm(q * 0.31), smoothstep(3500.0, 900.0, fd)), n3 = mix(0.5, lnNoise(q * 2.3), smoothstep(320.0, 60.0, fd));
+  float n2 = mix(0.5, lnFbm(q * 0.31), (1.0 - smoothstep(900.0, 3500.0, fd))), n3 = mix(0.5, lnNoise(q * 2.3), (1.0 - smoothstep(60.0, 320.0, fd)));
   float rel = hh / max(uRelief, 1.0);
   vec3 sand = vec3(0.72, 0.64, 0.48) * (0.9 + 0.2 * n2), wetSand = vec3(0.42, 0.37, 0.29);
   // muted northern vegetation: grass, heather and dry patches, mottled at three scales
@@ -315,28 +315,28 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
   vec3 scrub = mix(vec3(0.27, 0.25, 0.18), vec3(0.2, 0.2, 0.14), n2) * (0.8 + 0.3 * n3);
   vec3 rock = mix(vec3(0.18, 0.18, 0.17), vec3(0.3, 0.28, 0.25), n1) * (0.8 + 0.3 * n3) * (0.85 + 0.3 * n2);
   vec3 snow = vec3(0.92, 0.94, 0.97);
-  vec3 bed = mix(vec3(0.55, 0.5, 0.38), vec3(0.2, 0.22, 0.2), smoothstep(-4.0, -40.0, hh));
+  vec3 bed = mix(vec3(0.55, 0.5, 0.38), vec3(0.2, 0.22, 0.2), (1.0 - smoothstep(-40.0, -4.0, hh)));
   float rough = 0.95;
   vec3 c;
-  if (hh < 0.0) { c = mix(bed, rock * 0.6, smoothstep(0.75, 0.55, up) * 0.6); rough = 0.85; }
+  if (hh < 0.0) { c = mix(bed, rock * 0.6, (1.0 - smoothstep(0.55, 0.75, up)) * 0.6); rough = 0.85; }
   else {
     float beach = smoothstep(4.5 + n2 * 2.5, 1.5, hh) * smoothstep(0.82, 0.93, up);
     float veg = smoothstep(0.7, 0.86, up + (n1 - 0.5) * 0.12) * (1.0 - smoothstep(0.45, 0.75, rel + n1 * 0.12));
     float snowy = smoothstep(0.62, 0.8, rel + n1 * 0.15) * smoothstep(0.55, 0.75, up) * smoothstep(280.0, 420.0, hh);   // only on real heights
     rk = (1.0 - veg) * (1.0 - snowy);
     c = rock;
-    c = mix(c, mix(scrub, grass, smoothstep(0.5, 0.2, rel)), veg);
+    c = mix(c, mix(scrub, grass, (1.0 - smoothstep(0.2, 0.5, rel))), veg);
     c = mix(c, snow, snowy);
     c = mix(c, sand, beach);
-    float wet = smoothstep(1.4, 0.3, hh) * beach;
+    float wet = (1.0 - smoothstep(0.3, 1.4, hh)) * beach;
     c = mix(c, wetSand, wet); rough = mix(0.95, 0.35, wet);
     sd = beach * (1.0 - wet * 0.5);
     // scree and gravel at the foot of rock faces: moderately steep ground below the cliffs, patchy
-    float scree = smoothstep(0.6, 0.72, up) * smoothstep(0.92, 0.82, up) * smoothstep(0.3, 0.55, n2 + (n1 - 0.5) * 0.4) * (1.0 - snowy) * (1.0 - beach);
+    float scree = smoothstep(0.6, 0.72, up) * (1.0 - smoothstep(0.82, 0.92, up)) * smoothstep(0.3, 0.55, n2 + (n1 - 0.5) * 0.4) * (1.0 - snowy) * (1.0 - beach);
     vec3 gravel = mix(vec3(0.33, 0.32, 0.3), vec3(0.47, 0.45, 0.42), n3) * (0.8 + 0.3 * lnNoise(q * 4.7));
     c = mix(c, gravel, scree * 0.75); rk = max(rk, scree * 0.85);
     // mud on flat shores of the north (not every shore is a beach): dark, wet, in patches along the water
-    float mud = smoothstep(2.2, 0.4, hh) * smoothstep(0.86, 0.95, up) * smoothstep(0.42, 0.62, lnNoise(q * 0.018 + 2.7));
+    float mud = (1.0 - smoothstep(0.4, 2.2, hh)) * smoothstep(0.86, 0.95, up) * smoothstep(0.42, 0.62, lnNoise(q * 0.018 + 2.7));
     c = mix(c, vec3(0.2, 0.17, 0.13) * (0.85 + 0.3 * n3), mud * 0.85); rough = mix(rough, 0.45, mud); sd *= 1.0 - mud; soft = max(soft, mud);
     c *= 0.82 + 0.18 * smoothstep(0.5, 0.95, up);                                     // steeper ground reads darker (soil, shadowed gullies)
     vec4 bw = uBiomeOn > 0.5 ? texture2D(tBiome, q / uLand.x) : vec4(1.0, 0.0, 0.0, 0.0);
@@ -353,21 +353,21 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
       vec3 field = fh < 0.14 ? vec3(0.5, 0.45, 0.27) : fh < 0.24 ? vec3(0.4, 0.35, 0.23) : fh < 0.32 ? vec3(0.3, 0.25, 0.18) : mix(meadow, vec3(0.25, 0.32, 0.12), lnHash(fc + 3.1));
       field = mix(meadow, field, 0.8);
       vec2 fe = abs(fract(fq / FS) - 0.5);
-      float hedge = smoothstep(0.47, 0.495, max(fe.x, fe.y)) * smoothstep(2500.0, 400.0, fd);   // hedges and tracks between the fields
+      float hedge = smoothstep(0.47, 0.495, max(fe.x, fe.y)) * (1.0 - smoothstep(400.0, 2500.0, fd));   // hedges and tracks between the fields
       field = mix(field * (0.92 + 0.12 * n2), vec3(0.14, 0.18, 0.08), hedge * 0.6);
       float farm = smoothstep(0.96, 0.99, up) * smoothstep(3.0, 6.0, hh) * smoothstep(0.3, 0.55, lnNoise(q * 0.0011 + 4.0));
       cp = mix(meadow, field, farm);
-      cp = mix(cp, rock * 1.1, smoothstep(0.8, 0.6, up) * 0.6);
+      cp = mix(cp, rock * 1.1, (1.0 - smoothstep(0.6, 0.8, up)) * 0.6);
       beachP = smoothstep(2.4 + n2 * 1.2, 0.9, hh) * smoothstep(0.82, 0.93, up);       // lowland: only a narrow beach at the water
-      cp = mix(cp, sand, beachP); cp = mix(cp, wetSand, smoothstep(1.4, 0.3, hh) * beachP);
+      cp = mix(cp, sand, beachP); cp = mix(cp, wetSand, (1.0 - smoothstep(0.3, 1.4, hh)) * beachP);
       // desert: warm sand with wind ripples, dark desert varnish on the flat stony plateaus, red-brown rock on cliffs
       vec3 sandD = mix(vec3(0.6, 0.43, 0.26), vec3(0.7, 0.53, 0.33), n1) * (0.88 + 0.16 * n2);
       sandD *= 0.85 + 0.15 * smoothstep(0.75, 0.97, up);                                   // slip faces a little darker
-      sandD *= 1.0 + 0.05 * sin(dot(q, vec2(0.83, 0.55)) * 2.6 + n2 * 9.0) * smoothstep(160.0, 30.0, fd);   // ripples, only close up
+      sandD *= 1.0 + 0.05 * sin(dot(q, vec2(0.83, 0.55)) * 2.6 + n2 * 9.0) * (1.0 - smoothstep(30.0, 160.0, fd));   // ripples, only close up
       vec3 rockD = mix(vec3(0.46, 0.3, 0.2), vec3(0.6, 0.42, 0.28), n1) * (0.8 + 0.3 * n3) * (0.85 + 0.3 * n2);
       vec3 varnish = mix(vec3(0.38, 0.28, 0.2), vec3(0.3, 0.22, 0.16), n2);
       cd = mix(sandD, varnish, smoothstep(0.25, 0.4, rel) * smoothstep(0.9, 0.97, up) * 0.75);
-      cd = mix(cd, rockD, smoothstep(0.85, 0.62, up));
+      cd = mix(cd, rockD, (1.0 - smoothstep(0.62, 0.85, up)));
       cd = mix(cd, wetSand * vec3(1.05, 0.98, 0.9), wet);
       }
       // taiga: moss and needles on the forest floor, pale lichen in patches, rock on steep ground, snow from a lower line
@@ -390,7 +390,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
         cu = mix(cu, gravel, smoothstep(0.78, 0.9, n3 * 0.5 + n1 * 0.5) * 0.6);
         vec2 pq = q / 9.0 + (vec2(lnNoise(q * 0.21), lnNoise(q * 0.21 + 4.0)) - 0.5) * 0.6;
         vec2 pf = abs(fract(pq) - 0.5);
-        cu *= 1.0 - 0.28 * smoothstep(0.42, 0.5, max(pf.x, pf.y)) * smoothstep(160.0, 25.0, fd);   // the troughs between the polygons
+        cu *= 1.0 - 0.28 * smoothstep(0.42, 0.5, max(pf.x, pf.y)) * (1.0 - smoothstep(25.0, 160.0, fd));   // the troughs between the polygons
         cu = mix(rock, cu, smoothstep(0.62, 0.8, up));
         cu = mix(cu, snow, smoothstep(0.7, 0.84, n0 + n2 * 0.25) * smoothstep(0.75, 0.9, up) * 0.85);
         cu = mix(cu, sand * 0.85, beach); cu = mix(cu, wetSand, wet);
@@ -398,7 +398,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
       // mountains: alpine meadows with flowers low down, scree and rock higher, snow from a lower line
       if (bw2.g > 0.004) {
         vec3 meadowA = mix(vec3(0.2, 0.3, 0.1), vec3(0.32, 0.4, 0.15), n1) * (0.8 + 0.3 * n2);
-        meadowA = mix(meadowA, vec3(0.62, 0.56, 0.32), smoothstep(0.86, 0.96, lnNoise(q * 3.1)) * smoothstep(80.0, 10.0, fd) * 0.35);
+        meadowA = mix(meadowA, vec3(0.62, 0.56, 0.32), smoothstep(0.86, 0.96, lnNoise(q * 3.1)) * (1.0 - smoothstep(10.0, 80.0, fd)) * 0.35);
         float vegA = smoothstep(0.72, 0.86, up) * (1.0 - smoothstep(0.35, 0.55, rel + n1 * 0.1));
         ca = mix(mix(rock, gravel, 0.5 * smoothstep(0.3, 0.6, n2)), meadowA, vegA);
         ca = mix(ca, snow, smoothstep(0.5, 0.65, rel + n1 * 0.12) * smoothstep(0.5, 0.72, up) * smoothstep(120.0, 220.0, hh));
@@ -409,16 +409,16 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
         cs = mix(vec3(0.5, 0.43, 0.24), vec3(0.42, 0.4, 0.2), n1) * (0.85 + 0.25 * n2);
         cs = mix(cs, vec3(0.3, 0.33, 0.15), smoothstep(0.6, 0.8, n0) * 0.45);
         cs = mix(cs, vec3(0.3, 0.24, 0.17), smoothstep(0.7, 0.86, n2) * 0.35);
-        cs = mix(cs, vec3(0.38, 0.3, 0.2), smoothstep(0.92, 0.76, up) * 0.7);
+        cs = mix(cs, vec3(0.38, 0.3, 0.2), (1.0 - smoothstep(0.76, 0.92, up)) * 0.7);
         float bS = smoothstep(2.4 + n2 * 1.2, 0.9, hh) * smoothstep(0.82, 0.93, up);
-        cs = mix(cs, sand, bS); cs = mix(cs, wetSand, smoothstep(1.4, 0.3, hh) * bS);
+        cs = mix(cs, sand, bS); cs = mix(cs, wetSand, (1.0 - smoothstep(0.3, 1.4, hh)) * bS);
       }
       // savanna: tall tan grass, red laterite soil in patches and tracks, pinkish-grey granite on the domes
       if (bw2.a > 0.004) {
         cv = mix(vec3(0.58, 0.48, 0.26), vec3(0.5, 0.44, 0.22), n1) * (0.85 + 0.25 * n2);
         cv = mix(cv, mix(vec3(0.52, 0.27, 0.15), vec3(0.62, 0.35, 0.2), n3), smoothstep(0.66, 0.82, n2 + (n1 - 0.5) * 0.3) * 0.7);
         vec3 rockV = mix(vec3(0.45, 0.4, 0.36), vec3(0.58, 0.52, 0.47), n1) * (0.8 + 0.3 * n3);
-        cv = mix(cv, rockV, smoothstep(0.85, 0.65, up));
+        cv = mix(cv, rockV, (1.0 - smoothstep(0.65, 0.85, up)));
         cv = mix(cv, sand, beach * 0.8); cv = mix(cv, wetSand, wet);
       }
       // wetlands: sedges, brown peat, bright sphagnum moss and standing water in pools (dark, glossy)
@@ -439,7 +439,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
         cr = mix(cr, mix(vec3(0.48, 0.2, 0.1), vec3(0.58, 0.28, 0.14), n3), smoothstep(0.76, 0.9, n2 + (n1 - 0.5) * 0.3) * 0.65);
         cr = mix(rock * vec3(0.75, 0.82, 0.7), cr, smoothstep(0.32, 0.5, up));                // the forest holds even steep slopes: rock only on cliffs
         float bR = smoothstep(3.0 + n2 * 1.5, 1.0, hh) * smoothstep(0.82, 0.93, up);
-        cr = mix(cr, vec3(0.86, 0.82, 0.7) * (0.92 + 0.12 * n2), bR); cr = mix(cr, vec3(0.56, 0.52, 0.42), smoothstep(1.2, 0.3, hh) * bR);
+        cr = mix(cr, vec3(0.86, 0.82, 0.7) * (0.92 + 0.12 * n2), bR); cr = mix(cr, vec3(0.56, 0.52, 0.42), (1.0 - smoothstep(0.3, 1.2, hh)) * bR);
         sdR = bR;
       }
       // volcanoes: black cinder and ash, red-brown scoria in patches, dark lava fields with a ropy surface close up,
@@ -447,11 +447,11 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
       if (bw3.b > 0.004) {
         vec3 ash = mix(vec3(0.07, 0.065, 0.065), vec3(0.16, 0.15, 0.14), n1) * (0.85 + 0.3 * n3);
         float flow = smoothstep(0.5, 0.62, lnNoise(q * 0.004 + 6.1) * 0.7 + lnNoise(q * 0.02) * 0.3);   // lobes of younger lava
-        vec3 lava = mix(vec3(0.05, 0.05, 0.055), vec3(0.11, 0.1, 0.1), n2) * (1.0 + 0.25 * sin(dot(q, vec2(0.7, 0.4)) * 3.0 + n2 * 12.0) * smoothstep(120.0, 20.0, fd));
+        vec3 lava = mix(vec3(0.05, 0.05, 0.055), vec3(0.11, 0.1, 0.1), n2) * (1.0 + 0.25 * sin(dot(q, vec2(0.7, 0.4)) * 3.0 + n2 * 12.0) * (1.0 - smoothstep(20.0, 120.0, fd)));
         co = mix(ash, lava, flow * smoothstep(0.85, 0.95, up));
         co = mix(co, mix(vec3(0.3, 0.13, 0.08), vec3(0.42, 0.2, 0.12), n3), smoothstep(0.72, 0.88, n2 + (n0 - 0.5) * 0.4) * 0.6);
-        co = mix(co, vec3(0.3, 0.29, 0.27) * (0.8 + 0.3 * n1), smoothstep(0.85, 0.7, up) * 0.6);
-        co = mix(co, vec3(0.14, 0.2, 0.07) * (0.8 + 0.4 * n2), smoothstep(0.62, 0.8, n0) * smoothstep(0.12, 0.04, rel) * (1.0 - flow) * 0.7);
+        co = mix(co, vec3(0.3, 0.29, 0.27) * (0.8 + 0.3 * n1), (1.0 - smoothstep(0.7, 0.85, up)) * 0.6);
+        co = mix(co, vec3(0.14, 0.2, 0.07) * (0.8 + 0.4 * n2), smoothstep(0.62, 0.8, n0) * (1.0 - smoothstep(0.04, 0.12, rel)) * (1.0 - flow) * 0.7);
         co = mix(co, snow, smoothstep(0.75, 0.9, rel + n1 * 0.1) * smoothstep(0.55, 0.75, up) * smoothstep(300.0, 450.0, hh));
         co = mix(co, vec3(0.12, 0.11, 0.1), beach * 0.8);                                  // black sand
       }
@@ -471,7 +471,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
       leaves = mix(leaves, vec3(0.45, 0.26, 0.07), uSeason * 0.6 * smoothstep(0.4, 0.8, n3));
       vec3 litter = mix(leaves, needles, fo.g);
       // close up: single needles, leaves and twigs as a fine speckle (fades out by ~40 m)
-      float sp = mix(0.5, lnNoise(q * 13.0) * 0.6 + lnNoise(q * 37.0 + 3.3) * 0.4, smoothstep(40.0, 5.0, fd));
+      float sp = mix(0.5, lnNoise(q * 13.0) * 0.6 + lnNoise(q * 37.0 + 3.3) * 0.4, (1.0 - smoothstep(5.0, 40.0, fd)));
       litter *= 0.7 + 0.6 * sp;
       litter = mix(litter, mix(vec3(0.12, 0.19, 0.06), vec3(0.2, 0.26, 0.09), n1) * (0.8 + 0.4 * sp), smoothstep(0.55, 0.8, n2) * 0.5);
       c = mix(c, litter, lit * 0.9); soft = max(soft, lit); rk *= 1.0 - lit * 0.6;
@@ -484,7 +484,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
   // the ground — tufts and stones, stronger and sharper on rock — so the shape of the ground reads under any light
   float le = uLand.x / uLand.y;
   vec3 lnN = normalize(vec3(landH(vLandP.xz - vec2(le, 0.0)) - landH(vLandP.xz + vec2(le, 0.0)), 2.0 * le, landH(vLandP.xz - vec2(0.0, le)) - landH(vLandP.xz + vec2(0.0, le))));
-  float mk = smoothstep(260.0, 30.0, fd);
+  float mk = (1.0 - smoothstep(30.0, 260.0, fd));
   if (mk > 0.0) {
     float amp = mix(0.35, 1.2, rk) * mk * (1.0 - 0.5 * soft) * (1.0 - 0.6 * sd);
     #define LN_MICRO(p) ((lnFbm((p) * 0.18) * 0.9 + lnFbm((p) * 0.7 + 5.3) * 0.3 + lnNoise((p) * 2.6) * mix(0.05, 0.12, rk)) * amp)
@@ -492,7 +492,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
     lnN = normalize(lnN + vec3(m0 - mx, 0.0, m0 - mz) / 0.2);
     // sand: wind ripples ~12 cm apart across a west-south-west wind and grains — the slope of the ripples directly
     // (too fine for the differences above), only within ~35 m
-    float rs = sd * smoothstep(35.0, 6.0, fd);
+    float rs = sd * (1.0 - smoothstep(6.0, 35.0, fd));
     if (rs > 0.0) {
       // sinuous, breaking crests: the phase wanders at two scales, the ripples fade in and out in patches
       vec2 rd = vec2(0.83, 0.55); float ph = dot(q, rd) * 52.0 + lnNoise(q * 0.9) * 6.0 + lnNoise(q * 3.1 + 1.7) * 2.5;

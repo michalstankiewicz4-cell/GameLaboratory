@@ -9,6 +9,7 @@
 //   layHose(l, { group })          wąż przezroczysty od przyłącza do przyłącza (FluidKit clearHose) — dodany do group
 //   fitPour(l, setPos)             dysza nad środkiem wiadra (przesunięcie stojaka dyszy)
 //   layLinks(parts, links, { group, TOP })   wszystkie kable i węże maszyny (maszyna z zapisu, js/models/mech/workshop/parts.js)
+import { disposeObject } from '../../../render/dispose.js';
 import * as THREE from '../../../../vendor/three/three.module.js';
 import * as CK from '../controls.js';
 import * as FK from '../fluid/index.js';
@@ -36,6 +37,12 @@ function cablePort(pt, toward, TOP) {
   const n = Math.abs(d.x) > Math.abs(d.z) ? new THREE.Vector3(Math.sign(d.x) || 1, 0, 0) : new THREE.Vector3(0, 0, Math.sign(d.z) || 1);
   const p = new THREE.Vector3(n.x ? (n.x > 0 ? b.max.x : b.min.x) + n.x * 0.002 : C.x, Math.min(b.max.y - 0.01, TOP + 0.03), n.z ? (n.z > 0 ? b.max.z : b.min.z) + n.z * 0.002 : C.z);
   return { p, n, out: 0.05 };
+}
+// kabel, wąż albo inny obrys połączenia schodzi ze stołu: geometria i jego własne materiały (userData.own); wspólne zostają
+export function dropVisual(g) {
+  if (!g) return;
+  g.removeFromParent(); disposeObject(g, { materials: false });
+  for (const r of g.userData.own || []) r.dispose();
 }
 export function layCable(l, { group, TOP }) {
   const s = specOf(l), Ca = new THREE.Box3().setFromObject(l.a.pivot).getCenter(new THREE.Vector3()), Cb = new THREE.Box3().setFromObject(l.b.pivot).getCenter(new THREE.Vector3());

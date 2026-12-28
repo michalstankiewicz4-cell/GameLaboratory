@@ -213,7 +213,7 @@ export function createPlay(store, world, controls, actions, events) {
       return { ok: false, error: String((e && e.message) || e) };
     }
     gameT = S.time; autoT = 0;
-    input.reset(BEHAVIORS[me.id], me.run.hud().throttle);
+    input.reset(BEHAVIORS[me.id], me.run.hud().throttle, me.run.switches ? me.run.switches() : null);
     last.copy(me.b.root.position);
     readSignals(true);
     if (S.phase === 'ended' && rules && rules.ended) setPhase('ended');

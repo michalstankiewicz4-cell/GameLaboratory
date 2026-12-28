@@ -237,7 +237,7 @@ function giantRingMaterial(U) {
           dens *= smoothstep(-0.25, 0.25, clump) * 1.3;
           vec2 cell = floor(vec2(a * 140.0, r * 90.0));
           vec3 hc = hash33(vec3(cell, uSeed.x));
-          float chunk = step(0.94, hc.x) * smoothstep(0.35, 0.0, length(fract(vec2(a * 140.0, r * 90.0)) - 0.5 - (hc.yz - 0.5) * 0.4));
+          float chunk = step(0.94, hc.x) * (1.0 - smoothstep(0.0, 0.35, length(fract(vec2(a * 140.0, r * 90.0)) - 0.5 - (hc.yz - 0.5) * 0.4)));
           dens = max(dens, chunk * 0.9 * step(0.05, ringDensity(r)));   // chunks only inside the belt
           tint = mix(vec3(1.0), vec3(1.6, 1.65, 1.75), chunk * step(0.05, ringDensity(r)));
         }

@@ -70,7 +70,7 @@ export class Gases {
           if (r > 1.0) discard;
           // a wisp: soft at the edge, torn by its own churning noise
           float n = lqFbm(vec3(uv * 1.6, vSeed * 13.0) + vec3(uTime * 0.12, -uTime * 0.08, uTime * 0.05));
-          float a = smoothstep(1.0, 0.15, r) * smoothstep(0.3, 0.72, n) * uOpacity;
+          float a = (1.0 - smoothstep(0.15, 1.0, r)) * smoothstep(0.3, 0.72, n) * uOpacity;
           if (a < 0.01) discard;
           gl_FragColor = vec4(vColor * (0.75 + 0.5 * n), a);
         }`,

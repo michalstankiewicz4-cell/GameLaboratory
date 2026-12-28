@@ -13,7 +13,10 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.speech.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const L = { src: 'preset:villager', voice: null, text: 'Hello, traveller. The bridge is closed today. Will you take the long way round?', ...(saved || {}) };
+const L = { src: 'preset:villager', voice: null, text: 'Hello, traveller. The bridge is closed today. Will you take the long way round?', ...(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}) };
+if (typeof L.text !== 'string') L.text = '';
+// źródło głosu z zapisu: nic, gotowy głos albo istniejący zapisany — inaczej własny (pusty wybór)
+if (typeof L.src !== 'string' || !(L.src === '' || (L.src.startsWith('preset:') && Object.hasOwn(VOICE_PRESETS, L.src.slice(7))) || (L.src.startsWith('asset:') && getAsset('voice', L.src.slice(6))))) L.src = '';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
 let voice = normalizeVoice(L.voice || VOICE_PRESETS.villager), current = null;

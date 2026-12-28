@@ -79,7 +79,7 @@ void main(){
   float n2 = fbm(vec2(vUv.x * 5.0 - vSeed.z * 7.0, y * 4.0 - uTime * 3.6));
   float wdt = 0.78 * pow(max(0.0, 1.0 - y), 0.8) * (0.7 + 0.4 * n);       // zwęża się ku górze, poszarpany brzeg; nigdy do brzegu kwadratu
   float xx = abs(x + (n - 0.5) * 0.9 * y);
-  float m = smoothstep(wdt, wdt * 0.3, xx) * smoothstep(0.0, 0.18, y) * (1.0 - smoothstep(0.45, 0.95, y + (n2 - 0.5) * 0.6)) * smoothstep(1.0, 0.8, abs(x));
+  float m = smoothstep(wdt, wdt * 0.3, xx) * smoothstep(0.0, 0.18, y) * (1.0 - smoothstep(0.45, 0.95, y + (n2 - 0.5) * 0.6)) * (1.0 - smoothstep(0.8, 1.0, abs(x)));
   if (m < 0.01) discard;
   float k = clamp(m * (1.05 - y * 0.8) * (1.0 - vT * 0.85) * (0.65 + 0.3 * vPow) + (n2 - 0.5) * 0.2, 0.0, 1.0);
   vec3 c = fireRamp(k) * vTint * (0.4 + 1.25 * k * k) * uGlow;               // wiele języków nakłada się (mieszanie addytywne)
@@ -112,7 +112,7 @@ varying vec2 vUv; varying float vT; varying vec4 vSeed; varying vec3 vCol;
 void main(){
   vec2 c = vUv - 0.5; float d = length(c) * 2.0;
   float n = fbm(vUv * 3.0 + vSeed.xy * 9.0 + vec2(0.0, -uTime * 0.15));
-  float puff = smoothstep(1.0, 0.25, d + (n - 0.5) * 0.8);
+  float puff = (1.0 - smoothstep(0.25, 1.0, d + (n - 0.5) * 0.8));
   if (puff < 0.01) discard;
   // światło: góra kłębu jaśniejsza (niebo), dół świeżego dymu podświetlony ogniem
   vec3 col = vCol * mix(0.55, 1.15, vUv.y) * (0.25 + 0.75 * uLight) * uSky;
@@ -141,7 +141,7 @@ varying float vT; varying float vF;
 void main(){
   vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard;
   float k = (1.0 - vT) * vF;
-  gl_FragColor = vec4(fireRamp(0.35 + 0.6 * k) * (2.0 + 3.0 * k) * smoothstep(0.5, 0.1, d), 1.0);
+  gl_FragColor = vec4(fireRamp(0.35 + 0.6 * k) * (2.0 + 3.0 * k) * (1.0 - smoothstep(0.1, 0.5, d)), 1.0);
 }`;
 
 /* ---------------- pule cząstek ---------------- */

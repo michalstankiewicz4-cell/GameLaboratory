@@ -34,7 +34,7 @@ function media(alt, src, o) {
 }
 
 export function markdown(text, o = {}) {
-  const lines = text.replace(/\r/g, '').split('\n'), out = [], toc = [], ids = new Set();
+  const lines = text.replace(/\r/g, '').split('\n'), out = [], toc = [], ids = o.ids || new Set();   // cytat i ramka (niżej) mają wspólny spis identyfikatorów z całością
   let i = 0, words = 0;
   const count = (s) => { words += (s.match(/\S+/g) || []).length; };
   const para = (buf) => { if (!buf.length) return; const t = buf.join(' '); count(t); out.push(`<p>${inline(t, o)}</p>`); };
@@ -75,7 +75,7 @@ export function markdown(text, o = {}) {
       const buf = []; while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
       const k = /^\[!(note|tip|warn)\]\s*(.*)$/i.exec(buf[0] || '');
       const body = (k ? [k[2], ...buf.slice(1)] : buf).join('\n').trim();
-      const inner = markdown(body, o); words += inner.words;
+      const inner = markdown(body, { ...o, ids }); words += inner.words;
       if (k) { const kind = k[1].toLowerCase(); out.push(`<aside class="callout ${kind}"><span class="ci" aria-hidden="true">${{ note: 'i', tip: '★', warn: '!' }[kind]}</span><div>${inner.html}</div></aside>`); }
       else out.push(`<blockquote>${inner.html}</blockquote>`);
       continue;

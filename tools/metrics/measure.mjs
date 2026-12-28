@@ -34,11 +34,12 @@ function walk(root, skip, dir = root, out = []) {
 
 // zmiany z gita: ile commitów w okresie dotknęło każdego pliku (ścieżki względem root)
 function churnOf(root, since) {
-  const r = spawnSync('git', ['-C', root, 'log', `--since=${since}`, '--format=%x00', '--name-only', '--relative', '--no-renames', '--', '.'], { encoding: 'utf8', maxBuffer: 256 << 20 });
+  const r = spawnSync('git', ['-C', root, 'log', `--since=${since}`, '--format=%x01', '-z', '--name-only', '--relative', '--no-renames', '--', '.'], { encoding: 'utf8', maxBuffer: 256 << 20 });
   if (r.status !== 0) return { ok: false, why: String(r.stderr || 'git not available').trim().split('\n')[0], map: new Map(), commits: 0 };
   const map = new Map(); let commits = 0;
-  for (const block of r.stdout.split('\0')) {
-    const files = block.split('\n').map((x) => x.trim()).filter(Boolean);
+  // -z: nazwy bez cudzysłowów i kodów (polskie znaki, spacje), każda zakończona bajtem zero; \x01 — początek commita
+  for (const block of r.stdout.split('\x01')) {
+    const files = block.split('\0').map((x) => x.replace(/^\n+/, '')).filter(Boolean);
     if (!files.length) continue;
     commits++;
     for (const f of new Set(files)) map.set(f, (map.get(f) || 0) + 1);

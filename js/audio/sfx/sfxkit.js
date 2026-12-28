@@ -540,7 +540,8 @@ export function normalizeAmbience(a = {}) {
     const s = normalizeSound({ sound: l.sound, params: l.params });
     const fin = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && Number.isFinite(+v) ? +v : d);   // NaN, tekst → wartość domyślna
     const out = { sound: s.sound, params: s.params, level: Math.max(0, Math.min(1.5, fin(l.level ?? 1, 1))) };
-    if (!SOUNDS[l.sound].loop) { const e = Array.isArray(l.every) ? l.every : [4, 12]; out.every = [Math.min(600, Math.max(0.5, fin(e[0], 4) || 4)), Math.min(600, Math.max(1, fin(e[1], 12) || 12))]; out.spread = Math.max(0, Math.min(1, fin(l.spread ?? 0.7, 0.7))); }
+    if (!SOUNDS[l.sound].loop) { const e = Array.isArray(l.every) ? l.every : [4, 12]; out.every = [Math.min(600, Math.max(0.5, fin(e[0], 4) || 4)), Math.min(600, Math.max(1, fin(e[1], 12) || 12))].sort((a, b) => a - b);   // od–do rosnąco: inaczej start() wziąłby domyślny odstęp
+      out.spread = Math.max(0, Math.min(1, fin(l.spread ?? 0.7, 0.7))); }
     return out;
   });
   return { layers };

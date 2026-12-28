@@ -29,7 +29,7 @@ const DEFAULTS = { bollards: false, bollardType: 'steel', rails: false, railType
 const CHOICES = { scene: Object.keys(SCENES), profile: Object.keys(PROFILES), road: Object.keys(SURFACES).filter((k) => !SURFACES[k].slab), walk: Object.keys(SURFACES),   // jezdnia: bez płyt chodnikowych (jak lista w oknie)
   lampType: Object.keys(LAMPS), lampsOn: ['auto', 'on', 'off'],
   parking: ['none', ...Object.keys(PARKING)], bollardType: Object.keys(BOLLARDS), railType: Object.keys(RAILS), noiseType: Object.keys(NOISE), signal: ['cycle', ...Object.keys(SIGNAL_STATES)], weather: Object.keys(WEATHER),
-  lanes: (v) => v >= 1 && v <= 6, laneW: (v) => v >= 2 && v <= 5, walkW: (v) => v >= 0 && v <= 10, curbH: (v) => v >= 0 && v <= 0.4, corner: (v) => v >= 0 && v <= 30, noiseH: (v) => v >= 1 && v <= 10, lampEvery: (v) => v >= 5 && v <= 100 };
+  lanes: (v) => Number.isInteger(v) && v >= 1 && v <= 6, laneW: (v) => v >= 2 && v <= 5, walkW: (v) => v >= 0 && v <= 10, curbH: (v) => v >= 0 && v <= 0.4, corner: (v) => v >= 0 && v <= 30, noiseH: (v) => v >= 1 && v <= 10, lampEvery: (v) => v >= 5 && v <= 100 };
 const S = loadState(KEY, DEFAULTS, CHOICES);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
@@ -63,6 +63,7 @@ function profile() {
 const parkType = () => (S.parking !== 'none' ? S.parking : SCENES[S.scene].parking ? 'perpendicular' : null);
 let lights = [], lamps = [];
 function rebuild() {
+  for (const l of lamps) l.dispose(); for (const l of lights) l.tl.dispose();   // own materials of each lamp and traffic light; the surfaces are shared
   holder.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); holder.clear();
   const t0 = performance.now(), sc = SCENES[S.scene], P = profile();
   const out = buildSample({ S, sc, P, holder, ground, parkType }), r = out.r;

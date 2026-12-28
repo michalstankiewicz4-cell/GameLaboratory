@@ -5,6 +5,7 @@ import { num, isObj } from '../shared/args.js';
 import { SUBJECTS, TECHNIQUES, SURFACES, CONVERSIONS, FORMATS, PALETTES, VIEWS, DEFAULTS, normalize, render, MAX_CONVERT } from '../../render/art/artkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { savePNG } from '../shared/png.js';
 // Examine: objects from the art examination engine (js/render/art/exam/, classic scripts, loaded on first use) —
 // a painting by a fictional artist or a stamp, coin, banknote, manuscript; original or forgery; views under the lamps
 
@@ -82,7 +83,16 @@ $('cvAdd').onclick = () => { if (spec.convert.length >= MAX_CONVERT) { if (windo
 $('cvClear').onclick = () => { spec.convert = []; showConversions(); paintSoon(0); };
 
 // own image: a file or a paste
-async function takeImage(blob) { if (!blob) { $('status').textContent = 'That image cannot be read'; return; } try { image = await createImageBitmap(blob); spec.subject = 'image'; show(); paintSoon(0); } catch (e) { $('status').textContent = 'That image cannot be read: ' + e.message; } }
+// the picture chosen last wins, however long the others take to decode; a replaced one is let go once no painting uses it
+let takeNo = 0;
+async function takeImage(blob) {
+  const no = ++takeNo; if (!blob) { $('status').textContent = 'That image cannot be read'; return; }
+  try {
+    const bmp = await createImageBitmap(blob); if (no !== takeNo) { bmp.close(); return; }
+    const old = image; image = bmp; if (old && old.close) Promise.resolve(painting).catch(() => {}).then(() => old.close());
+    spec.subject = 'image'; show(); paintSoon(0);
+  } catch (e) { if (no === takeNo) $('status').textContent = 'That image cannot be read: ' + e.message; }
+}
 $('file').onchange = () => { const f = $('file').files[0]; if (f) takeImage(f); };
 // a picture pasted in the examination is not taken
 addEventListener('paste', (e) => { if (mode !== 'paint' || (e.target.closest && e.target.closest('textarea, input'))) return; const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/')); if (it) { e.preventDefault(); takeImage(it.getAsFile()); } });
@@ -155,7 +165,7 @@ addEventListener('resize', () => { if (fitted) { if (autoFit) fit(); else place(
 $('png').onclick = () => {
   const c = mode === 'exam' ? exObj && $('pic') : pic; if (!c || !c.width) return;   // obraz razem ze swoimi ustawieniami, nie z tymi, które dopiero czekają
   const name = mode === 'exam' ? `exam-${ex.kind}-${ex.profile || 'original'}-${ex.seed}-${ex.view}.png` : `art-${picSpec.subject}-${picSpec.technique}-${picSpec.seed}.png`;
-  c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+  savePNG(c, name, (t) => { $('status').textContent = t; });
 };
 $('specCopy').onclick = async () => { $('specText').value = JSON.stringify(spec, null, 1); try { await navigator.clipboard.writeText($('specText').value); $('specMsg').textContent = 'Copied.'; } catch { $('specMsg').textContent = 'Copy it from the box.'; } };
 $('specApply').onclick = () => { try { spec = normalize(JSON.parse($('specText').value)); show(); paintSoon(0); $('specMsg').textContent = 'Applied.'; } catch (e) { $('specMsg').textContent = 'Not a valid spec: ' + e.message; } };

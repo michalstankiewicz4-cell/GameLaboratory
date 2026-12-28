@@ -1,4 +1,5 @@
 // StreetKit — latarnie uliczne (buildLamp).
+import { disposeObject } from '../../render/dispose.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { geo } from './geom.js';
 import { steel } from './signals.js';
@@ -53,6 +54,7 @@ export function buildLamp(type = 'modern') {
   g.add(light, light.target);
   return {
     group: g, light,
+    dispose() { disposeObject(g); },   // geometria i materiały tej latarni (żadne nie są wspólne)
     on(v = true) { glass.emissiveIntensity = v ? (type === 'old' ? 2.4 : 2) : 0; light.intensity = v ? T.h * T.h * (type === 'park' ? 0.9 : type === 'double' ? 2 : 1.3) : 0; },
   };
 }

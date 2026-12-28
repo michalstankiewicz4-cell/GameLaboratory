@@ -3,6 +3,31 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.15 — 2026-12-28 (128 zgłoszeń z drugiego audytu GPT)
+
+Punkty #322–#449 z `AI_COLLABORATION.md` nie miały odpowiedzi. Wszystkie były prawdziwe: 18 naprawiły już wcześniejsze wersje, a 110
+naprawia ta. Prawie każdy ma próbę `N-…` w `tools/quality/tests/`, która na poprzedniej wersji wykazuje błąd. Edytor sceny
+**0.89.9**.
+
+- **Popsuty zapis nie zatrzymuje strony**: filtry 0.6.14, woda 1.5.11, ląd 1.13.5, pojazdy wodne 1.6.18 i lądowe 1.29.6, mowa 1.1.5,
+  opcje grafiki 1.0.8, drzewka 1.1.12, budowle 1.8.7, rośliny 1.12.9, a także szerokość paneli i konsola.
+- **Laboratoria AI**: język 0.24.8, obrazy 0.29.8 i SDF Walkers 0.23.14 nie gubią końca treningu, a Stop działa też w trakcie pobierania.
+- **Zapis obrazów PNG** jest jeden, wspólny (`js/labs/shared/png.js`), z komunikatem, gdy się nie uda: sztuka 1.3.16, miasto 1.5.3,
+  materiały 1.5.2, skóra 0.1.3, Pixel Studio 1.2.11, zombie 1.2.9.
+- **Chemia 0.5.7**: uszkodzony zapis nie kasuje stołu, pełne naczynie nie blokuje pracy, kurek przyjmuje wartości 0–1, a limity sprzętu
+  obowiązują już przy dodawaniu.
+- **Mechanika 1.6.4**: bariera B3 mierzy obroty tak samo przy każdej liczbie klatek, przekaźnik po zmianie funkcji liczy od nowa, wyjście
+  stycznika nie zasili naraz falownika i silnika, a przycisk w panelu puszcza także po przerwanym dotyku.
+- **Pozostałe laboratoria**: bloki 1.2.15 wczytują zapisane materiały, mury 0.3.15 sprawdzają kolizje i układają cegły w dowolnej
+  kolejności, jaskinie 1.3.11 kończą wczytanie po zbudowaniu, przedmioty 1.2.20 mają dokładną ręczną próbę prasy; poprawki także w
+  minerałach 0.1.4, wnętrzach 0.7.1, ulicach 1.0.14, efektach dźwiękowych 1.5.2 i UI gry 1.11.2.
+- **Gra i silnik**: samolot pamięta podwozie i klapy, nowa gra nie pokazuje wyniku poprzedniej, światło stopu działa na wstecznym,
+  kamera wideo ma 25 kl./s także na ekranie 60 Hz, a tekstury powstają nawet bez wątków. Shadery: 69 progów `smoothstep` w dobrej kolejności
+  (obraz bez zmian, wynik pewny na każdej karcie).
+- **Narzędzia**: doktor modeli 1.22.2 bada każdy kanał UV i pięć zmontowanych stanowisk chemicznych, zwalnia zbadane modele i nie zgłasza już
+  fałszywie szklanych półek ani ścianek małych butelek. Kontrola jakości nie uznaje za sprawdzone tego, czego nie zmierzyła. Blog sprawdza
+  datę z kalendarzem i nie prowadzi do szkiców, a metryki widzą pliki z polskimi znakami.
+
 ## Program 0.204.14 — 2026-12-28 (błędy z audytu GPT: UI gry i drzewka)
 
 Ostatnie 25 zgłoszeń z `AUDYT_POLIGONU.md`, wszystkie prawdziwe, każde z próbą. Audyt jest zamknięty: z 398 zgłoszeń naprawionych

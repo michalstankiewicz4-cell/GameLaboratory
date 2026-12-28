@@ -27,16 +27,21 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
 // zapisane ustawienia: bryła przez normalizeBody, ciecze i gaz — kształt i typy z wartości domyślnych, liczby skończone
 // i nieujemne (js/labs/shared/saved.js), materiały — tylko wybory „preset:” / „asset:”
-const L = { body: normalizeBody((saved && saved.body) || {}), biteR: 2, mats: {}, liquids: mergeKnown(LIQUIDS, saved && saved.liquids, (k, v) => typeof v !== 'number' || v >= 0), gas: mergeKnown(GAS, saved && saved.gas, (k, v) => typeof v !== 'number' || v >= 0), savedAs: '' };
+const L = { body: normalizeBody((saved && saved.body) || {}), biteR: 2, mats: {}, own: {}, liquids: mergeKnown(LIQUIDS, saved && saved.liquids, (k, v) => typeof v !== 'number' || v >= 0), gas: mergeKnown(GAS, saved && saved.gas, (k, v) => typeof v !== 'number' || v >= 0), savedAs: '' };
 if (saved && Number.isFinite(saved.biteR) && saved.biteR >= 0.5 && saved.biteR <= 6) L.biteR = saved.biteR;
-if (saved && saved.mats && typeof saved.mats === 'object') for (const [k, v] of Object.entries(saved.mats)) if (KINDS[k] && typeof v === 'string' && /^(preset|asset):/.test(v)) L.mats[k] = v;
+// wybory materiałów („preset:” / „asset:”) i opisy materiałów zapisane z bryłą — tylko poprawne (zapis strony i zasób „blocks”)
+const isSolid = (k) => Object.hasOwn(KINDS, k) && KINDS[k].state === 'solid', entries = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o) : []);
+const cleanRefs = (o) => Object.fromEntries(entries(o).filter(([k, v]) => isSolid(k) && typeof v === 'string' && /^(preset|asset):/.test(v)));
+const cleanOwn = (o) => Object.fromEntries(entries(o).filter(([k, v]) => isSolid(k) && v && typeof v === 'object' && !Array.isArray(v) && typeof v.kind === 'string'));
+if (saved) { L.mats = cleanRefs(saved.mats); L.own = cleanOwn(saved.own); }
 if (saved && typeof saved.savedAs === 'string') L.savedAs = saved.savedAs;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
 // materiał rodzaju: zapisany w laboratorium materiałów (zasób „material”), gotowy MatKit albo domyślny rodzaju
-const matOf = (k, mats = L.mats) => { const v = mats[k]; if (!v) return null; if (v.startsWith('asset:')) return getAsset('material', v.slice(6)); return PRESETS[v.slice(7)] || null; };
+// opis zapisany z bryłą (own) ma pierwszeństwo: bryła wygląda jak przy zapisie, także gdy zasób się zmienił albo go nie ma
+const matOf = (k, mats = L.mats, own = L.own) => { if (own[k]) return own[k]; const v = mats[k]; if (!v) return null; if (v.startsWith('asset:')) return getAsset('material', v.slice(6)); return PRESETS[v.slice(7)] || null; };
 // materiały tej bryły (opisy MatKit) — idą do BlockKit z bryłą (def.mats) i do zapisanego zasobu
-function matsNow(mats = L.mats) { const o = {}; for (const k of Object.keys(KINDS)) if (KINDS[k].state === 'solid') { const m = matOf(k, mats); if (m) o[k] = { ...m }; } return o; }
+function matsNow(mats = L.mats, own = L.own) { const o = {}; for (const k of Object.keys(KINDS)) if (KINDS[k].state === 'solid') { const m = matOf(k, mats, own); if (m) o[k] = { ...m }; } return o; }
 
 /* ---------------- scena ---------------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -72,9 +77,9 @@ function makeFx() {
 }
 // next — opis i materiały, które dopiero mają wejść: zastępują obecne po udanej budowie (błąd zostawia i bryłę, i opis)
 async function rebuild(next = null) {
-  const t0 = performance.now(), work = async () => buildBody({ ...(next ? next.body : L.body), mats: matsNow(next ? next.mats : L.mats) });
+  const t0 = performance.now(), work = async () => buildBody({ ...(next ? next.body : L.body), mats: next ? matsNow(next.mats, next.own) : matsNow() });
   const b = window.LabLoad ? await window.LabLoad.run('Building the body…', work) : await work();
-  if (next) { L.body = next.body; L.mats = next.mats; }
+  if (next) { L.body = next.body; L.mats = next.mats; L.own = next.own; }
   if (body) { scene.remove(body.group); body.dispose(); }
   body = b; scene.add(body.group);
   stage.fitShadow(new THREE.Vector3(), body.bound);
@@ -147,8 +152,9 @@ function showKinds() {
       ctl = document.createElement('select'); ctl.append(new Option('Default (' + (K.mat.label || K.mat.kind) + ')', ''));
       const g1 = document.createElement('optgroup'); g1.label = 'Ready'; Object.entries(PRESETS).forEach(([id, p]) => g1.append(new Option(p.label, 'preset:' + id))); ctl.append(g1);
       if (saved.length) { const g2 = document.createElement('optgroup'); g2.label = 'Saved'; saved.forEach((n) => g2.append(new Option(n, 'asset:' + n))); ctl.append(g2); }
-      ctl.value = L.mats[k] || '';
-      ctl.onchange = () => { if (ctl.value) L.mats[k] = ctl.value; else delete L.mats[k]; soon(0); };
+      if (L.own[k]) ctl.append(new Option('Saved with the body', 'own'));
+      ctl.value = L.own[k] ? 'own' : L.mats[k] || '';
+      ctl.onchange = () => { if (ctl.value === 'own') return; delete L.own[k]; if (ctl.value) L.mats[k] = ctl.value; else delete L.mats[k]; soon(0); };
     } else { ctl = document.createElement('span'); ctl.className = 'dimtxt'; ctl.textContent = K.state === 'gas' ? 'comes loose as a cloud' : 'comes loose as droplets'; }
     const out = document.createElement('output'); out.id = 'cnt-' + k;
     row.append(l, ctl, out); box.append(row);
@@ -204,11 +210,11 @@ function loadBody(n) {
   if (typeof n !== 'string') throw new Error('load: the body name is a text');
   const a = getAsset('blocks', n); if (!a) throw new Error(`no saved body "${n}"`);
   const { mats, matRefs, ...b } = a;
-  return rebuild({ body: normalizeBody(b), mats: { ...(matRefs || {}) } }).then(() => { L.savedAs = n; $('saveName').value = n; save(); showBody(); showKinds(); showCounts(); fillSaved(); });
+  return rebuild({ body: normalizeBody(b), mats: cleanRefs(matRefs), own: cleanOwn(mats) }).then(() => { L.savedAs = n; $('saveName').value = n; save(); showBody(); showKinds(); showCounts(); fillSaved(); });
 }
 $('saveBody').onclick = () => { try { const n = saveBody($('saveName').value); status(`Saved: ${n} (asset "blocks").`); } catch (e) { status(e.message); } };
 $('delBody').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved body first.'); return; } if (!removeAsset('blocks', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
-$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadBody(n).then(() => status(`Loaded: ${n}.`)); };
+$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) loadBody(n).then(() => status(`Loaded: ${n}.`)).catch((e) => { status(e.message); fillSaved(); }); };
 onAssetsChange(fillSaved);
 $('rebuild').onclick = () => rebuild();
 $('clearFx').onclick = () => { liquids.clear(); gases.clear(); fx.clear(); showCounts(); };
@@ -216,7 +222,7 @@ $('clearFx').onclick = () => { liquids.clear(); gases.clear(); fx.clear(); showC
 /* ---------------- dla AI ---------------- */
 // BlocksApi: build(bryła) — kształt, rozmiar, blok, ziarno, warstwy; bite([x, y, z], r) → co wypadło; counts(); loose()
 window.BlocksApi = {
-  build: async (b) => { await rebuild({ body: normalizeBody({ ...L.body, ...b }), mats: L.mats }); showBody(); save(); return { ...L.body, counts: body.counts() }; },
+  build: async (b) => { await rebuild({ body: normalizeBody({ ...L.body, ...b }), mats: L.mats, own: L.own }); showBody(); save(); return { ...L.body, counts: body.counts() }; },
   bite: (p, r = 2) => bite(new THREE.Vector3(...vec(p, 3, 'bite: point')), num(r, 'bite: radius', 0.01, 1000)),
   counts: () => body.counts(), loose: () => ({ droplets: liquids.count, gas: gases.count }),
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, x]) => [k, x.state])), where: Object.keys(WHERE), shapes: Object.keys(SHAPES),

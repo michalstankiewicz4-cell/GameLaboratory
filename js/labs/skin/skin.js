@@ -11,6 +11,7 @@ import { createOrbit } from '../shared/orbit.js';
 import { pick } from '../shared/saved.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { savePNG } from '../shared/png.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -100,7 +101,7 @@ function build() {
       };
       const long = res >= 1024 || def.kind === 'fur';
       if (long && window.LabLoad) await window.LabLoad.run('Generating the surface…', work); else await work();
-      status(`${KINDS[def.kind].label} · ${res} px · ${Math.round(performance.now() - t0)} ms`);
+      status(`${KINDS[surface.def.kind].label} · ${res} px · ${Math.round(performance.now() - t0)} ms`);
       $('jsonText').value = JSON.stringify(def, null, 1);
       L.def = def; save();
       window.LabPerf.model(holder, Math.round(performance.now() - t0));
@@ -173,7 +174,7 @@ function drawMaps() {
   $('maps').replaceChildren(...Object.entries(lastCanvases).map(([k, c]) => {
     const fig = el('figure', { className: 'mapTile', title: 'Save as PNG' }), cap = el('figcaption', { textContent: MAP_NAMES[k] });
     c.className = 'mapImg'; fig.append(c, cap);
-    fig.onclick = () => c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `skin-${def.kind}-${k}-${def.seed}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+    const file = `skin-${surface.def.kind}-${k}-${surface.def.seed}.png`; fig.onclick = () => savePNG(c, file, status);   // nazwa z tej budowy, nie z ustawień, które dopiero czekają
     return fig;
   }));
 }

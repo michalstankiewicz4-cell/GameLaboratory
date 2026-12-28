@@ -52,9 +52,10 @@ function build(fn) {
   const names = need.length <= 3 ? need.map((o) => o.name).join(', ') : need.slice(0, 2).map((o) => o.name).join(', ') + ' ' + t('load.more', { n: need.length - 2 });
   return window.LabLoad.run(t('load.building', { names }), async (st) => {
     if (space) { await st(t('load.space'), 0.1); await loadSpace(); }
-    await st(t('load.models'), 0.2); world.syncObjects(); world.syncEnv(); controls.attach(); panels.renderProps(); await st(t('load.done'), 1);
+    await st(t('load.models'), 0.2); world.syncObjects(); world.syncEnv(); controls.attach(); panels.renderProps(); scriptsOf = undefined; showScripts(); await st(t('load.done'), 1);
   });
 }
+let scriptsOf = undefined;   // co pokazują panele Skrypty i Części (showScripts)
 let placeNo = 0;   // numer wyboru modułu do ustawienia (actions.place)
 const actions = {
   status, build,
@@ -134,9 +135,9 @@ store.on((what) => {
 });
 // panele Skrypty i Części na dole (ui/shell/scripts.js, parts.js; przełącznik Konsola | API | Skrypty | Części): skrypty zaznaczonego obiektu
 // (kit.scripts modelu — animacje, światła; w grze także fizyka jego zachowania) i biblioteka
-let scriptsOf = undefined;
 function showScripts() {
-  const o = store.selected, id = o ? o.id : null; if (id === scriptsOf) return; scriptsOf = id;
+  // od nowa przy innym obiekcie, nazwie, modelu albo materiałach; samo przesuwanie nic nie zmienia
+  const o = store.selected, id = o ? JSON.stringify([o.id, o.name, o.prefab, o.asset || '', o.materials || 0, o.dna || '']) : null; if (id === scriptsOf) return; scriptsOf = id;
   if (!window.LabScripts) return;
   window.LabScripts.show(o ? { title: o.name, get: () => { const k = world.kitOf(o.id); return k && k.scripts ? k.scripts.describe() : []; }, library: SCRIPT_LIBRARY } : { title: t('scripts.none'), get: () => [], empty: t('scripts.pick'), library: SCRIPT_LIBRARY });
   // panel Części (ui/shell/parts.js): części ze wspólnych przepisów i materiały MatKit zaznaczonego obiektu, z ich laboratoriami

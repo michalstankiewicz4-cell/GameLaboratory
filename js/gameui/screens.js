@@ -103,12 +103,13 @@ export function createScreens(root, { onAction, getState, setState }) {
       if (current) draw(current);
     };
     const stop = () => { removeEventListener('keydown', onKey, true); waiting = null; };
-    waiting = () => { stop(); if (current) draw(current); };
+    waiting = () => { stop(); if (current) draw(current); }; waiting.stop = stop; waiting.on = current;
     addEventListener('keydown', onKey, true);
   }
   const fill = (s) => String(s).replace(/\{([\w.]+)\}/g, (m, path) => { const v = pick(getState(), path); return v == null ? '' : typeof v === 'number' ? String(+v.toFixed(2)) : String(v); });
   function draw(id) {
     const d = defs[id]; if (!d) return false;
+    if (waiting && waiting.on !== id) waiting.stop();   // inny ekran: następny klawisz nie jest już przypisaniem
     el.dataset.screen = id; el.dataset.layout = d.layout || (history.length ? 'center' : 'side');
     marks = [];
     const items = (d.items || []).map(row);
@@ -134,7 +135,7 @@ export function createScreens(root, { onAction, getState, setState }) {
   function back() { while (history.length && !defs[history[history.length - 1]]) history.pop(); if (history.length) { current = history.pop(); draw(current); onAction('screen', current, 'back'); } else hide(); }   // 'back' — dźwięk powrotu
   function hide() { const was = !el.hidden; if (waiting) waiting(); el.hidden = true; current = null; history.length = 0; onAction('resume', null, was ? 'closed' : ''); }   // 'closed' — menu było otwarte (dźwięk)
   return {
-    el, show, back, hide,
+    el, show, back, hide, dispose() { if (waiting) waiting.stop(); },   // koniec UI: bez czekania na klawisz
     // ekran, którego nie ma w nowej definicji, znika też z historii cofania
     build(screens = {}) { defs = screens; history.splice(0, history.length, ...history.filter((id) => defs[id])); if (current && !defs[current]) hide(); else if (current) draw(current); },
     get current() { return current; },

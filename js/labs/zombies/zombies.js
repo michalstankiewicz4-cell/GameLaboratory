@@ -7,6 +7,7 @@ import { PixelImage, autoPalette, quantize, outline, removeOrphans, modeDownsamp
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { zip } from '../../render/pixel/zip.js';
 import { pick, rangeChoices } from '../shared/saved.js';
+import { pngBlob, savePNG } from '../shared/png.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -16,7 +17,7 @@ let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null');
 const S_DEF = { style: 'pixel', engine: 'gpu', frame: 512, frames: 12, cols: 6, anim: 'shamble', dir: 0, pitch: 6, lightAz: -35, lightEl: 40, foot: 9, ppu: 100, px: 96, colours: 24, outline: 'selout', zoom: 1, fps: 10 };
 const S = { ...S_DEF };
 // pola liczbowe strony: puste albo spoza zakresu — zostaje ostatnia dobra wartość; klatki i kolumny całkowite
-const LIMITS = rangeChoices(Object.keys(S_DEF)); for (const k of ['frames', 'cols']) { const c = LIMITS[k]; LIMITS[k] = (v) => Number.isInteger(v) && (!c || c(v)); }
+const LIMITS = rangeChoices(Object.keys(S_DEF), (k) => (k === 'fps' ? 'animFps' : k)); for (const k of ['frames', 'cols']) { const c = LIMITS[k]; LIMITS[k] = (v) => Number.isInteger(v) && (!c || c(v)); }
 pick(S, S_DEF, saved && saved.S, { ...LIMITS, style: ['pixel', 'real'], engine: ['gpu', 'cpu'], frame: [256, 512, 1024], outline: ['selout', 'dark', 'none'],
   anim: Object.keys(ANIMS), dir: DIRS, zoom: (v) => v > 0 && v <= 16 });
 if (saved && saved.S && !saved.S.engine) { S.style = 'pixel'; S.engine = 'gpu'; }   // settings from before the renderer menu: the new defaults
@@ -66,7 +67,7 @@ function upscale(g, size, foot) {
 }
 
 /* ---------------- preview ---------------- */
-let frames = [], shown = 0, busy = 0, job = 0, exporting = false, dirty = true, rendering = false;
+let frames = [], shown = 0, busy = 0, job = 0, exporting = false, dirty = true, rendering = false, touched = false;   // dirty — klatki nie są z obecnych ustawień (także do końca nowego renderu), touched — zmiana w czasie renderu
 // the loader over the preview: a spinner, what is being made, and a bar filling frame by frame — or, when nothing is
 // rendering and the settings changed, a note and the Start render button
 function loader(on, text = '', done = 0, total = 1, idle = false) {
@@ -76,20 +77,20 @@ function loader(on, text = '', done = 0, total = 1, idle = false) {
 }
 // nothing renders by itself: a change marks the frames out of date and shows Start render
 function changed() {
-  dirty = true; $('start').classList.add('due');
+  dirty = touched = true; $('start').classList.add('due');
   if (!rendering && !exporting) loader(true, frames.length ? 'Settings changed — the frames are out of date.' : 'Ready. Choose a zombie and press Start render.', 0, 1, true);
 }
 function run() {
   clearTimeout(busy); if (exporting) return;
-  dirty = false; rendering = true; $('start').classList.remove('due');
+  dirty = true; touched = false; rendering = true; $('start').classList.remove('due');
   const my = ++job; loader(true, 'Preparing…', 0, 1);
   busy = setTimeout(async () => {
     const t0 = performance.now();
     try {
-      const fr = await make(S.dir, S.anim, (d, n, what) => { if (what === 'compile') { loader(true, 'Preparing the GPU renderer: the first time it compiles (about 20 s on Windows), then the browser keeps it.', 0, 1); return; } const f = Math.min(n, Math.floor(d) + 1); loader(true, `Rendering frame ${f} of ${n}`, d, n); $('status').textContent = `rendering ${f} / ${n}…`; }, () => my !== job);
+      const fr = await make(S.dir, S.anim, (d, n, what) => { if (my !== job) return; if (what === 'compile') { loader(true, 'Preparing the GPU renderer: the first time it compiles (about 20 s on Windows), then the browser keeps it.', 0, 1); return; } const f = Math.min(n, Math.floor(d) + 1); loader(true, `Rendering frame ${f} of ${n}`, d, n); $('status').textContent = `rendering ${f} / ${n}…`; }, () => my !== job);
       if (!fr || my !== job) return;
-      rendering = false; frames = fr; $('status').textContent = `${frames.length} frames · ${S.frame}×${S.frame} · ${S.style === 'real' ? 'realistic' : 'pixel art ' + S.px + ' px'} · ${((performance.now() - t0) / 1000).toFixed(1)} s`;
-    } catch (e) { rendering = false; $('status').textContent = 'error: ' + e.message; console.error(e); loader(true, 'Error: ' + e.message + (S.engine === 'gpu' ? ' — try the CPU renderer.' : ''), 0, 1, true); return; }
+      rendering = false; dirty = touched; frames = fr; $('status').textContent = `${frames.length} frames · ${S.frame}×${S.frame} · ${S.style === 'real' ? 'realistic' : 'pixel art ' + S.px + ' px'} · ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+    } catch (e) { if (my !== job) return; rendering = false; $('status').textContent = 'error: ' + e.message; console.error(e); loader(true, 'Error: ' + e.message + (S.engine === 'gpu' ? ' — try the CPU renderer.' : ''), 0, 1, true); return; }
     if (dirty) changed(); else loader(false); shown = 0; draw(); drawSheet();
   }, 60);
 }
@@ -112,17 +113,19 @@ function meta(name, n, dir, anim) {
     sprites: Array.from({ length: n }, (_, k) => ({ name: `${name}_${String(k).padStart(2, '0')}`, x: (k % cols) * S.frame, y: H - (Math.floor(k / cols) + 1) * S.frame, w: S.frame, h: S.frame })),
     zombie: Z };
 }
-const pngBytes = (img) => new Promise((res) => toCanvas(img, 1).toBlob(async (b) => res(new Uint8Array(await b.arrayBuffer())), 'image/png'));
+const pngBytes = async (img) => new Uint8Array(await (await pngBlob(toCanvas(img, 1))).arrayBuffer());
 function download(data, name, type) { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type })), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 const fresh = () => { if (dirty || !frames.length) { $('status').textContent = 'Press Start render first — the frames are out of date.'; return false; } return true; };
-async function exportSheet() { if (!fresh()) return; const name = tag(S.dir, S.anim); download(await pngBytes(sheet(frames, S.cols)), name + '.png', 'image/png'); }
+async function exportSheet() { if (!fresh()) return; await savePNG(toCanvas(sheet(frames, S.cols), 1), tag(S.dir, S.anim) + '.png', (t) => { $('status').textContent = t; }); }
 function exportJSON() { if (!fresh()) return; const name = tag(S.dir, S.anim);   // opis tylko do świeżych klatek (jak PNG i GIF)
   download(JSON.stringify(meta(name, frames.length, S.dir, S.anim), null, 1), name + '.json', 'application/json'); }
 function exportGIF() { if (!fresh()) return; download(encodeGIF(frames.map((f) => (S.style === 'real' ? halve(f) : f)), { delay: 1000 / S.fps }), tag(S.dir, S.anim) + '.gif', 'image/gif'); }
 async function exportAll() {
-  const btn = $('all'); btn.disabled = true; const files = []; exporting = true; job++;
+  const btn = $('all'); btn.disabled = true; const files = []; clearTimeout(busy); rendering = false; exporting = true; job++;   // trwający podgląd ustępuje eksportowi
   // błąd w trakcie (render, PNG, pakowanie): przycisk, stan eksportu i karta ładowania i tak wracają
   let ok = false;
+  // paczka z jednych ustawień: panele czekają, aż się skończy (PNG, JSON i nazwy muszą opisywać to samo)
+  const held = [...document.querySelectorAll('.panel input, .panel select, .panel button, .bar select, .bar button[data-e]')].filter((e) => !e.disabled); held.forEach((e) => { e.disabled = true; });
   try {
     const anims = $('allAnims').checked ? Object.keys(ANIMS) : [S.anim];
     let k = 0;
@@ -136,7 +139,7 @@ async function exportAll() {
     download(zip(files), `Zombie_${Z.seed}.zip`, 'application/zip');
     ok = true;
   } catch (e) { $('status').textContent = 'ZIP export failed: ' + e.message; if (window.LabLog) window.LabLog.add('error', e.stack || e.message); }
-  finally { loader(false); exporting = false; btn.disabled = false; }
+  finally { held.forEach((e) => { e.disabled = false; }); loader(false); exporting = false; btn.disabled = false; }
   if (ok) $('status').textContent = `${files.length} files in Zombie_${Z.seed}.zip`;
   if (dirty) changed();
 }
@@ -232,7 +235,7 @@ bind('frames', 'frames', null); bind('frame', 'frame', null); bind('cols', 'cols
 bind('pitch', 'pitch', (v) => v + '°'); bind('lightAz', 'lightAz', (v) => v + '°'); bind('lightEl', 'lightEl', (v) => v + '°');
 bind('foot', 'foot', (v) => v + ' px'); bind('ppu', 'ppu', null, true, () => {});
 bind('px', 'px', (v) => v + ' px'); bind('colours', 'colours', (v) => v); bind('outline', 'outline', null, false);
-bind('fps', 'fps', (v) => v + ' fps', true, () => {});
+bind('animFps', 'fps', (v) => v + ' fps', true, () => {});
 $('seed').onchange = () => { Z = randomZombie(Math.max(1, +$('seed').value | 0)); zombieUI(); save(); changed(); };
 $('another').onclick = () => { Z = randomZombie(1 + Math.floor(Math.random() * 99999)); zombieUI(); save(); changed(); };
 $('start').onclick = $('startIn').onclick = () => run();

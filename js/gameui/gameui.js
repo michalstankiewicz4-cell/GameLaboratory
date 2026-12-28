@@ -83,6 +83,7 @@ export function normalizeUI(d, ctx = {}) {
     if ('steps' in o && !Array.isArray(o.steps)) delete o.steps; else if (o.steps) o.steps = o.steps.map(String);
     for (const k of ['low', 'fade']) if (k in o && !Number.isFinite(o[k])) delete o[k];
     if ('max' in o && !Number.isFinite(o.max) && typeof o.max !== 'string') delete o.max;
+    if (o.type === 'log' && 'max' in o && !(Number.isInteger(o.max) && o.max >= 1 && o.max <= 500)) delete o.max;   // dziennik: liczba wpisów
     if ('digits' in o && digitsOf(o.digits) !== o.digits) delete o.digits;
     return o;
   }) : [];
@@ -197,7 +198,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
   const text = (x) => (x == null || typeof x === 'object' ? '—' : String(x));   // wartość ze stanu gry jako napis
   function winBody(w, keep) {
     return (w.body || []).map((b, i) => {
-      if (b.type === 'tree') { if (!keep[i]) keep[i] = treeBlock(b); keep[i].update(); return keep[i]; }
+      if (b.type === 'tree') { const el = keep[i] || treeBlock(b); if (el.update) { keep[i] = el; el.update(); } return el; }   // bez drzewka — sam komunikat; drzewko zapisane później pojawi się przy odświeżeniu
       if (b.type === 'text') return h('p', {}, b.text || '');
       if (b.type === 'value') { const x = pick(S, b.bind); return h('div', { class: 'st' }, h('span', {}, b.label || b.bind), h('b', {}, (typeof x === 'number' ? +x.toFixed(2) : x ?? '—') + (b.unit ? ' ' + b.unit : ''))); }
       if (b.type === 'stats') { const o0 = pick(S, b.bind), o = o0 && typeof o0 === 'object' ? o0 : {}; return h('div', { class: 'gStats' }, Object.entries(o).map(([k, v]) => h('div', { class: 'st' }, h('span', {}, k), h('b', {}, String(v))))); }
@@ -300,7 +301,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     get settings() { return settings; },
     get menuOpen() { return screens.open; }, get screen() { return screens.current; },
     // koniec UI kończy też rozmowę: czekający ui.say() dostaje −1 (anulowanie), pisanie i głos stają
-    destroy() { finishTyping(); if (dlgDone) dlgDone(-1); snd.stopVoice(); if (keys) removeEventListener('keydown', onKey); if (offSettings) offSettings(); ro.disconnect(); for (const w of wins.values()) w.keep.forEach((k) => k && k.dispose && k.dispose()); root.remove(); listeners.clear(); },
+    destroy() { screens.dispose(); finishTyping(); if (dlgDone) dlgDone(-1); snd.stopVoice(); if (keys) removeEventListener('keydown', onKey); if (offSettings) offSettings(); ro.disconnect(); for (const w of wins.values()) w.keep.forEach((k) => k && k.dispose && k.dispose()); root.remove(); listeners.clear(); },
   };
   ui.load(def);
   return ui;

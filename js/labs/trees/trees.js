@@ -22,7 +22,9 @@ const TREE_KEYS = ['format', 'version', 'name', 'view', 'background', 'points', 
 let L = { tree: null, source: 'sample:Hive Hunger', mode: 'edit', tool: 'select', addKind: 'trait', budget: 500, levels: {}, nextId: 1 };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.tree) L = { ...L, ...s }; } catch { /* nic zapisanego */ }
 if (Array.isArray(L.owned)) { L.levels = Object.fromEntries(L.owned.map((id) => [id, 1])); delete L.owned; }   // zapis z 1.0.0
-L.tree = normalizeTree(L.tree || SAMPLES['Hive Hunger']);
+// popsuty zapis (albo z nowszej wersji): przykład zamiast strony, która nie wstaje; zapis zostaje, dopóki czegoś się nie zmieni
+let savedBad = ''; try { L.tree = normalizeTree(L.tree || SAMPLES['Hive Hunger']); } catch (e) { savedBad = e.message; L = { ...L, tree: normalizeTree(SAMPLES['Hive Hunger']), source: 'sample:Hive Hunger', levels: {} }; }
+if (!L.levels || typeof L.levels !== 'object' || Array.isArray(L.levels)) L.levels = {};
 let saveT = 0;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(L)); } catch { /* pełno */ } }, 200); };
 const status = (t) => { $('status').textContent = t; };
@@ -339,3 +341,4 @@ if (window.LabConsole) apiTab(); else addEventListener('load', apiTab);
 /* ---------------- start ---------------- */
 onAssetsChange(() => { fillTreeSel(); fillBg(); });
 rebuildStates(); makeView(); fillTreeSel(); showTreeForm(); setMode(L.mode); showNode();
+if (savedBad) { status('The saved tree could not be read — a sample is open instead.'); if (window.LabLog) window.LabLog.add('warn', `Saved tree (${STORE}): ${savedBad}`); }

@@ -8,6 +8,7 @@ const clockText = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.
 
 // createLog({ max, fade }) → { el, add(msg, kind), clear() }; fade [s] — wpis znika po czasie (0 — zostaje)
 export function createLog({ max = 60, fade = 0 } = {}) {
+  max = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : 60;
   const list = h('ol', { class: 'gLog' });
   function add(msg, kind = 'info') {
     const k = KINDS.includes(kind) ? kind : 'info';

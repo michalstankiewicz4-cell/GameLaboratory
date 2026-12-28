@@ -75,10 +75,14 @@ async function callOne({ path, argsSrc, ASYNC }) {
   } catch (e) { return { threw: String(e && e.message || e).slice(0, 120), name: (e && e.name) || '' }; }
 }
 
+// pamięć przeglądarki strony: odczyt i przywrócenie (metoda nie dostaje zasobów zapisanych przez wcześniejsze)
+const storageNow = () => { try { return JSON.stringify(localStorage); } catch { return null; } };
+const storageBack = ({ kept }) => { try { const o = JSON.parse(kept); for (const k of Object.keys(localStorage)) if (!Object.hasOwn(o, k)) localStorage.removeItem(k); for (const k of Object.keys(o)) if (localStorage.getItem(k) !== o[k]) localStorage.setItem(k, o[k]); } catch { /* bez pamięci */ } };
+
 export async function probePage({ browser, base, url, root, timeout = 60000, settle = 1500, log = () => {} }) {
   const findings = [], ex = examples(root);
   const add = (rule, msg) => findings.push({ rule, level: 'error', page: url, mode: 'api', msg: String(msg).slice(0, 400) });
-  let ctx, page, errors = [];
+  let ctx, page, errors = [], start = null;   // start — pamięć przeglądarki zaraz po otwarciu: z nią zaczyna każda metoda
   async function open() {
     if (ctx) await ctx.close().catch(() => {});
     ctx = await openContext(browser, { viewport: { width: 1280, height: 800 } }, { sync: false });
@@ -86,8 +90,10 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.goto(base + url, { waitUntil: 'domcontentloaded', timeout });
-    await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout }).catch(() => {});
+    // karta ładowania wciąż jest: laboratorium się buduje, API może jeszcze nie być — nie „brak metod”, tylko nieotwarta strona
+    await page.waitForFunction(() => !document.querySelector('.labLoad'), null, { timeout }).catch(() => { throw new Error(`the loading card did not go away in ${timeout / 1000} s`); });
     await page.waitForTimeout(settle);
+    start = await page.evaluate(storageNow).catch(() => null);
   }
   // wywołanie z limitem po stronie Node: pętla bez końca blokuje stronę, evaluate nie wraca
   // po limicie dogrywka: wywołanie, które jednak wraca, to praca ciężka, nie pętla bez końca ({ slow: ms })
@@ -117,9 +123,11 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
   const BIG = 'n: Infinity, count: Infinity, sec: Infinity, power: Infinity, density: Infinity, ';   // liczności w obiekcie z przykładu
   let internal = null;
   const INTERNAL = (r) => r.name === 'TypeError' || r.name === 'ReferenceError' || (r.name === 'RangeError' && /call stack|array length/i.test(r.threw ?? r.msg ?? ''));
+  try {
   for (const path of methods) {
     const name = path.split('.').pop();
     if (SKIP_METHODS.test(name)) continue;
+    if (start) await page.evaluate(storageBack, { kept: start }).catch(() => {});
     const sets = [...GENERIC];
     for (const src of ex.get(path) || []) {
       sets.push(src);
@@ -131,11 +139,18 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
     // błędy strony zebrane od ostatniego otwarcia (przed nowym otwarciem — inaczej przepadają)
     const pageErrors = (what) => { const bad = errors[before]; before = errors.length; if (bad !== undefined) add('api/pageerror', `after ${what}: ${bad.slice(0, 200)}`); return bad !== undefined; };
     const reopen = async () => { await open(); before = 0; };
+    // limit przekroczony: to samo wywołanie na świeżej stronie — błąd tylko wtedy, gdy się powtarza; inaczej zależał od
+    // tego, co zrobiły wcześniejsze wywołania (osobna uwaga: pomiar nie ustalił przyczyny)
+    const again = async (args, bad) => {
+      await reopen(); const r = await call(path, args), same = bad(r); await reopen();
+      if (!same) findings.push({ rule: 'api/after-history', level: 'warning', page: url, mode: 'api', msg: `${path}(${args}) went over the time limit only after earlier calls; on a fresh page it returned — the cause was not established` });
+      return same;
+    };
     for (const args of sets) {
       const r = await call(path, args);
-      if (r.hang) { add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s — an endless loop or unbounded work`); await reopen(); break; }
+      if (r.hang) { if (await again(args, (x) => x.hang)) add('api/hang', `${path}(${args}) did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s, also on a fresh page — an endless loop or unbounded work`); break; }
       if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${path}(${args}): the page context was lost after ${(r.ms / 1000).toFixed(1)} s (closed, navigated or crashed): ${r.dead.slice(0, 160)}` }); await reopen(); break; }
-      if (r.async === 'timeout') { add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s`); pageErrors(`${path}(${args})`); await reopen(); break; }
+      if (r.async === 'timeout') { pageErrors(`${path}(${args})`); if (await again(args, (x) => x.hang || x.async === 'timeout')) add('api/no-settle', `${path}(${args}) promise not settled in ${ASYNC_MS / 1000} s, also on a fresh page`); break; }
       // błąd argumentu to Error z opisem; TypeError / ReferenceError / przepełniony stos to awaria wnętrza, nie walidacja
       if (!internal && (r.threw != null || r.async === 'rejected') && INTERNAL(r)) internal = `${path}(${args}) → ${r.name}: ${r.threw ?? r.msg}`;
       // wolne: wynik już oceniony; czas — osobna uwaga, dalej na świeżej stronie
@@ -170,6 +185,9 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       if (r.slow) slowNote(what, r.slow);
       if (errors.length > before) { add('api/pageerror', `after ${what}: ${errors[before].slice(0, 200)}`); await open(); break; }
     }
+  }
+  } catch (e) {   // strona nie otworzyła się ponownie w trakcie prób: reszta metod niesprawdzona
+    findings.push({ rule: 'api/open-failed', level: 'incomplete', page: url, mode: 'api', msg: `the page did not open again during the API probe: ${String(e.message).split('\n')[0].slice(0, 200)}` });
   }
   await ctx.close().catch(() => {});
   return findings;

@@ -4,7 +4,9 @@ importScripts('engine.js', 'wasm.js', 'gpu.js', 'bpe.js');
 let tmask = null, ftSaved = null;   // maska celów (dostrajanie do rozmowy) i odłożone dane głównego tekstu
 const tgt = i => tmask && !tmask[i] ? -1 : tokens[i];
 let tokens = null, V = 0, chars = [], nTrain = 0, valIdx = null, nlIdx = 0, dataLabel = '', tok = null, topIdx = [], cpt = 1;
-let running = null;                 // aktualny trening: {kind, stop}
+let running = null, ftWant = false;  // aktualny trening: { kind, stop — kończy się wynikiem, drop — nowe dane: kończy się bez wyniku }; ftWant — dostrajanie zaraz ruszy
+const ended = job => { if (running === job) running = null; };
+function dropped(job) { ended(job); post({ type: 'dropped', kind: job.kind }); }
 const models = {};                  // wytrenowane modele, do próbek, zapisu i porównań
 
 const post = m => self.postMessage(m);
@@ -310,7 +312,7 @@ function tfEvalXY(T, from, to, S = 32) {
 }
 async function trainTFGPU(hp) {
   const eng = await getGPU(), m = buildTransformer(hp, chars), job = { kind: 'transformer', stop: false };
-  running = job; models.transformer = m; m.label = dataLabel;
+  running = job; models.transformer = m; m.label = dataLabel; m.tok = tok;   // podział tekstu, na którym się uczy (jak w trainLoop)
   const T = hp.ctx, S = 32, g = new GPUTransformer(eng, m, hp.batch, S);
   const vXY = tfEvalXY(T, nTrain + 1, tokens.length, S), tXY = tfEvalXY(T, 1, nTrain, S);
   const evalLoss = async ({ X, Y }) => { const r = await g.evalRows(X, Y); let l = 0, n = 0; for (let b = 0; b < S; b++) for (let t = T >> 1; t < T; t++) { l += r[b * T + t]; n++; } return l / n; };
@@ -332,13 +334,14 @@ async function trainTFGPU(hp) {
     post({ ...msg, ...base() });
     await new Promise(r => setTimeout(r, 0));           // miejsce na wiadomość „stop”
   }
+  if (job.drop) return dropped(job);
   let val = await evalLoss(vXY), restored = false;
   if (val < best.val - 1e-4) best = { val, step };
   else if (val > best.val + .01) { g.restore(); val = best.val; restored = true; }
   await g.pull();
   m.val = val; m.step = step; m.bestStep = best.step;
   post({ type: 'done', ...base(), val, train: await evalLoss(tXY), restored, sample: sampleText(m, '', .8, 300), stopped: job.stop, hp, ...extras() });
-  running = null;
+  ended(job);
 }
 // Zgodność: ten sam start i ta sama porcja tekstu na CPU i GPU, jeden krok nauki, porównanie wyników.
 async function gpuSelfTest() {
@@ -430,6 +433,7 @@ function trainLoop(m, hp, fns) {
   };
   report(true, true);
   const tick = () => {
+    if (job.drop) { dropped(job); return; }
     if (job.stop || step >= hp.steps) { finish(); return; }
     const t0 = now(), s0 = step;
     while (now() - t0 < 60 && step < hp.steps) {
@@ -454,7 +458,7 @@ function trainLoop(m, hp, fns) {
     m.val = val; m.step = step; m.bestStep = best.step;
     post({ type: 'done', kind: slot, step, train: fns.train(), val, params: m.count, bestStep: best.step, bestVal: best.val, restored,
       sample: sampleText(m, fns.prompt || '', .8, 300), stopped: job.stop, hp, ms, device: devName, ...fns.extras() });
-    running = null;
+    ended(job);
     if (fns.done) fns.done();
   };
   setTimeout(tick, 0);
@@ -547,15 +551,15 @@ function importModel(j, allow) {
 self.onmessage = e => {
   const m = e.data;
   try {
-    if (m.cmd === 'data') { if (running) running.stop = true; ftSaved = null; tmask = null; post({ type: 'ready', ...setData(m.text, m.chars, m.label, m.unit) }); }
-    else if (m.cmd === 'finetune') { if (running) running.stop = true; setTimeout(() => { try { finetune(m.base, m.hp, m.dialog); } catch (err) { restoreData(); post({ type: 'error', msg: String(err.message || err) }); } }, 0); }
+    if (m.cmd === 'data') { if (running) running.stop = running.drop = true; ftWant = false; ftSaved = null; tmask = null; post({ type: 'ready', ...setData(m.text, m.chars, m.label, m.unit) }); }
+    else if (m.cmd === 'finetune') { if (running) running.stop = true; ftWant = true; setTimeout(() => { if (!ftWant) { post({ type: 'dropped', kind: 'chat' }); return; } ftWant = false; try { finetune(m.base, m.hp, m.dialog); } catch (err) { restoreData(); post({ type: 'error', msg: String(err.message || err) }); } }, 0); }
     else if (m.cmd === 'chat') post({ type: 'chat', id: m.id, text: chatReply(m.slot, m.history, m.temp), unknown: models[m.slot] ? unknownChars(models[m.slot], m.history) : [] });
     else if (m.cmd === 'train') {
       if (running) running.stop = true;
       restoreData();
       if (m.kind === 'bigram') trainBigram(); else if (m.kind === 'mlp') trainMLP(m.hp); else if (m.kind === 'transformer') { if (m.hp.device === 'gpu') trainTFGPU(m.hp).catch(err => { running = null; post({ type: 'error', msg: 'GPU: ' + (err && err.message || err) }); }); else trainTF(m.hp); } else trainRNN(m.hp);
     }
-    else if (m.cmd === 'stop') { if (running) running.stop = true; }
+    else if (m.cmd === 'stop') { ftWant = false; if (running) running.stop = true; }
     else if (m.cmd === 'sample') {
       const model = models[m.kind];
       post({ type: 'sample', id: m.id, kind: m.kind, text: model ? sampleText(model, m.prompt, m.temp, m.len) : null, unknown: model ? unknownChars(model, m.prompt) : [] });

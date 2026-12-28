@@ -11,6 +11,7 @@ import { rigScene } from './scenes/rig.js';
 import { trainScene } from './scenes/train.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { mergeKnown } from '../shared/saved.js';
 import { disposeObject } from '../../render/dispose.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { runMeasure } from '../shared/measure.js';
@@ -30,8 +31,10 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const pick = (o) => { const r = { ...o }; delete r.label; return r; };
 const KEY = 'gameLab.filters.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const S = { scene: SCENES[0].id, light: 'afternoon', look: pick(LOOK_PRESETS.cinematic), preset: 'cinematic', fov: 40, perf: { scale: 1, autoRes: false, aa: true, shadows: true }, ...(saved || {}) };
-S.look = { ...LOOK_DEFAULTS, ...S.look };
+// zapis: typy z wartości domyślnych, liczby w granicach suwaków, wybory z tabel; złe pole — domyślne
+const LIM = { fov: [20, 95], 'perf.scale': [0.4, 1], 'look.tone': [0, 2], 'look.autoExposure': [0, 1], ...Object.fromEntries(SLIDERS.map(([k, , lo, hi]) => ['look.' + k, [lo, hi]])) };
+const S = mergeKnown({ scene: SCENES[0].id, light: 'afternoon', look: { ...LOOK_DEFAULTS, ...pick(LOOK_PRESETS.cinematic) }, preset: 'cinematic', profile: '', fov: 40, perf: { scale: 1, autoRes: false, aa: true, shadows: true } }, saved,
+  (p, v) => (LIM[p] ? v >= LIM[p][0] && v <= LIM[p][1] : p === 'scene' ? SCENES.some((s) => s.id === v) : p === 'light' ? Object.hasOwn(LIGHTS, v) : true));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 // profiles: named looks — "look" assets (js/scene/assets.js), chosen in the bar here, in the scene editor and the skins lab
 let profiles = {};

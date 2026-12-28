@@ -117,11 +117,11 @@ function make(body) {
     head.setPointerCapture(e.pointerId); el.classList.add("dragging");
     const move = (ev) => place(w, ev.clientX - dx, Math.max(MENU_H + 4, ev.clientY - dy));
     const up = () => {
-      head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up);
+      head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up); head.removeEventListener("lostpointercapture", up);
       el.classList.remove("dragging"); clamp(w);
       w.fresh = null; const b = el.getBoundingClientRect(); Object.assign(rec(id), { x: Math.round(b.left), y: Math.round(b.top) }); save();
     };
-    head.addEventListener("pointermove", move); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
+    head.addEventListener("pointermove", move); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up); head.addEventListener("lostpointercapture", up);
     e.preventDefault();
   });
   // where it stands: remembered, or where the panel stood
@@ -170,7 +170,7 @@ function setDocked(w, on, quiet) {
 // the panels' widths: dragged by the grip on a panel's inner edge (--dockL, --dockR on <html>; the same on every page,
 // kept in this browser: gamelab.dockw { left, right }); 240 px up to 45 % of the window
 const DW_KEY = "gamelab.dockw", DW_MIN = 240;
-const dockW = (() => { try { return JSON.parse(localStorage.getItem(DW_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+const dockW = (() => { const w = {}; try { const o = JSON.parse(localStorage.getItem(DW_KEY) || "{}"); if (isRec(o)) for (const k of ["left", "right"]) if (Number.isFinite(o[k])) w[k] = o[k]; } catch (e) { /* storage blocked or broken */ } return w; })();
 const dwMax = () => Math.max(DW_MIN, Math.round(innerWidth * 0.45));
 // dockW — the widths chosen; what the panels get follows the window (a narrower one takes them down to 45 %, a wider one
 // gives them back)
@@ -187,10 +187,10 @@ function grip(side) {
     const move = (ev) => { setDockW(side, (side === "left" ? ev.clientX : innerWidth - ev.clientX) - GAP()); layoutView(); };
     const end = () => {
       g.classList.remove("on"); document.body.classList.remove("lmResizing");
-      g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", end); g.removeEventListener("pointercancel", end);
+      g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", end); g.removeEventListener("pointercancel", end); g.removeEventListener("lostpointercapture", end);
       try { localStorage.setItem(DW_KEY, JSON.stringify(dockW)); } catch (err) { /* storage blocked */ }
     };
-    g.addEventListener("pointermove", move); g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end); g.addEventListener("lostpointercapture", end);
   });
   g.addEventListener("dblclick", () => {
     delete dockW[side]; document.documentElement.style.removeProperty(side === "left" ? "--dockL" : "--dockR");

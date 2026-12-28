@@ -11,7 +11,7 @@
 //   TOP — wysokość blatu w świecie; fx — grupa na strumień (rysowany we współrzędnych świata; domyślnie group)
 import * as THREE from '../../../../../vendor/three/three.module.js';
 import { T } from '../../../../models/mech/common.js';
-import { FLUID_KINDS, HOSE_DI as DI, portWorld as wp, layHose, fitPour } from '../../../../models/mech/workshop/links.js';
+import { FLUID_KINDS, HOSE_DI as DI, portWorld as wp, layHose, fitPour, dropVisual } from '../../../../models/mech/workshop/links.js';
 import { FLUIDS, G, pipe, ballArea } from '../fluid.js';
 import { createJet } from '../../../../render/fluid/liquid.js';
 
@@ -48,11 +48,11 @@ export function createFluids({ group, TOP, name, fx = group }) {
   }
   function lay(l) {   // wąż (model: js/models/mech/workshop/links.js)
     if (!hoses.has(l) && l.visual && l.visual.parent === group) { hoses.set(l, l.visual); return l.visual; }   // ułożony już z modelem (maszyna w scenie, buildMachine)
-    const old = hoses.get(l); if (old) group.remove(old);
+    dropVisual(hoses.get(l));
     const h = layHose(l, { group }); hoses.set(l, h); return h;
   }
   function build(parts, links) {
-    for (const [l, h] of hoses) if (!links.includes(l)) { group.remove(h); hoses.delete(l); }
+    for (const [l, h] of hoses) if (!links.includes(l)) { dropVisual(h); hoses.delete(l); }
     for (const [pt, j] of jets) if (!parts.includes(pt)) { fx.remove(j.group); j.dispose(); jets.delete(pt); }
     for (const pt of [...st.keys()]) if (!parts.includes(pt)) st.delete(pt);
     links.filter((l) => l.kind === 'hose').forEach(lay);

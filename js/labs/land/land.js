@@ -6,8 +6,8 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { LOOKS } from '../../envs/water/waterkit.js';
-import { sampleHeight, SHAPES, TERRAIN_DEFAULTS } from '../../envs/land/landkit.js';
-import { generateWorld, regionAt, LAYOUTS, WORLD_DEFAULTS, BODY_ORDER, CHART, BIOMES, BIOME_ORDER, BIOME_CHART, biomeTexture, biomeAt } from '../../envs/land/regionkit.js';
+import { sampleHeight, SHAPES } from '../../envs/land/landkit.js';
+import { generateWorld, regionAt, LAYOUTS, BODY_ORDER, CHART, BIOMES, BIOME_ORDER, BIOME_CHART, biomeTexture, biomeAt } from '../../envs/land/regionkit.js';
 import { WATER_BODIES } from '../../envs/water/waterkit.js';
 import { transformShip } from '../../models/ships-sea/transform.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
@@ -19,16 +19,14 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
-import { mergeKnown, domLimit } from '../shared/saved.js';
+import { landSave, landMap, landWater, readSave } from '../shared/lab-saves.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const KEY = 'gameLab.land.v1';
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-// zapis: kształt i typy z wartości domyślnych, liczby w granicach suwaków, wybory z list (js/labs/shared/saved.js)
-const S_DEF = { map: { ...TERRAIN_DEFAULTS, planet: '' }, water: { ...WORLD_DEFAULTS }, sky: { weather: 'fair', sunEl: 24, sunAz: 210 }, sail: true, cam: 'Chase' };
-const S = mergeKnown(S_DEF, saved, domLimit);
+// zapis: kształt i typy z wartości domyślnych, liczby w granicach suwaków, wybory z tabel (js/labs/shared/lab-saves.js)
+const S = landSave(readSave(KEY));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 /* ---------------- renderer, sky, light ---------------- */
@@ -265,7 +263,7 @@ $('landSave').onclick = () => {
 };
 $('landLoad').onclick = () => {
   const n = $('landList').value, a = n && getAsset('land', n); if (!a || typeof a !== 'object') return;
-  S.map = mergeKnown({ ...TERRAIN_DEFAULTS, planet: '' }, a.map, domLimit); S.water = mergeKnown(WORLD_DEFAULTS, a.water, domLimit);   // złe pola — domyślne (blend 1e16 nie zawiesi generatora)
+  S.map = landMap(a.map); S.water = landWater(a.water);   // złe pola — domyślne (blend 1e16 nie zawiesi generatora)
   for (const [k, f] of Object.entries(fmts)) { $(k).value = S.map[k]; $(k + 'V').textContent = f(S.map[k]); }
   for (const [k, f] of Object.entries(wfmt)) { $(k).value = S.water[k]; $(k + 'V').textContent = f(S.water[k]); }
   for (const k of ['shape', 'size', 'res', 'barrier']) $(k).value = String(S.map[k]);

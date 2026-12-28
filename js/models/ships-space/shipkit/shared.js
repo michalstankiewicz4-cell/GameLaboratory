@@ -96,7 +96,7 @@ function makeParticleMaterial(U) {
       varying float vLife;
       void main(){
         float d = length(gl_PointCoord - 0.5);
-        float a = smoothstep(0.5, 0.0, d) * (1.0 - vLife) * 0.6;
+        float a = (1.0 - smoothstep(0.0, 0.5, d)) * (1.0 - vLife) * 0.6;
         vec3 col = mix(vec3(1.0, 0.85, 0.6), vec3(0.4, 0.5, 1.0), vLife);
         gl_FragColor = vec4(col * a, a);
       }`,

@@ -12,7 +12,7 @@ import { share } from './context.js';
 export function createPouring(C) {
   const { SPAT_REST, TOP, TRIPOD, UP, falling, freeSpot, radiusOf, refill, scene, shelfV, spat, status, vessels } = C;
   share(C, { addReagent: () => addReagent, buretteJet: () => buretteJet, busy: () => busy, ease: () => ease,
-    flight: () => flight, pour: () => pour, stir: () => stir, toBurner: () => toBurner });
+    flight: () => flight, pour: () => pour, stir: () => stir, stopWork: () => stopWork, toBurner: () => toBurner });
 
   /* ---------------- ruch naczyń (animacje) ---------------- */
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
@@ -32,6 +32,14 @@ export function createPouring(C) {
   // przelewanie: źródło nad celem, obrót wokół dzióbka; ml — ile przelać (Infinity — wszystko)
   const jets = [createJet({ d: 0.006 }), createJet({ d: 0.006 })]; for (const j of jets) scene.add(j.group);
   const buretteJet = createJet({ d: 0.0014, drops: 60 }); scene.add(buretteJet.group);
+  // przerwanie pracy (czyszczenie stołu z API): naczynia stają, struga wolna, krople i narzędzia odkładane
+  function stopWork() {
+    for (const v of vessels) if (v.anim) { v.anim = null; v.pos.copy(v.home); v.quat.identity(); if (v.reagent) refill(v); }
+    for (const j of jets) { if (j.busy) j.update(1 / 60, { origin: new THREE.Vector3(), dir: new THREE.Vector3(0, -1, 0), v: 0, on: false }); j.busy = false; }
+    if (C.spatAnim) { C.spatAnim = null; spat.position.copy(SPAT_REST); }
+    falling.clear();
+  }
+  const roomIn = (v) => v.g.volMax - v.mix.Vtot / 1000 >= 4e-6;
   function pour(src, dst, ml, done) {
     if (src.anim || dst.anim) return status(T('Naczynie jest w ruchu.', 'The vessel is moving.'));
     if (src.mix.Vtot <= 1e-6) return status(T('W naczyniu nic nie ma.', 'The vessel is empty.'));
@@ -40,6 +48,7 @@ export function createPouring(C) {
     if (src.burette) return status(T('Z biurety ciecz wypływa kurkiem.', 'Liquid leaves a burette through the stopcock.'));
     if (src.cond || dst.cond) return status(T('Najpierw zdejmij chłodnicę.', 'Take the condenser off first.'));
     if (dst.lying) return status(T('Wstaw lejek w pierścień statywu albo w naczynie.', 'Put the funnel into a stand ring or into a vessel.'));
+    if (dst.g.def.kind !== 'funnel' && !roomIn(dst)) return status(T('Naczynie, do którego lejesz, jest pełne.', 'The vessel you pour into is full.'));
     if (src.g.def.kind === 'funnel') return status(T('Z lejka ciecz przecieka przez sączek.', 'Liquid leaves a funnel through the filter.'));
     const jet = jets.find((j) => !j.busy) || jets[0]; jet.busy = true;
     const want = Math.min(ml / 1000, src.mix.Vtot), dstC = dst.pos.clone().setY(dst.pos.y + dst.g.rim.y);
@@ -50,7 +59,7 @@ export function createPouring(C) {
     const spoutW = dstC.clone().addScaledVector(u, dst.g.rim.r * 0.55).add(new THREE.Vector3(0, 0.02 + src.g.def.D * 0.55, 0));
     const poseAt = (th) => { const q = qYaw.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -th)); const p = spoutW.clone().sub(src.g.spout.clone().applyQuaternion(q)); return { p, q }; };
     const home = src.pos.clone(), homeQ = src.quat.clone(), start = poseAt(0.35);
-    let poured = 0, th = 0.35, phase = 'tilt', still = 0;
+    let poured = 0, th = 0.35, phase = 'tilt', still = 0, waited = 0;
     const b = src.g.def.kind === 'beaker' ? 0.012 : src.g.def.kind === 'cylinder' ? 0.008 : src.g.rim.r * 1.1;
     flight(src, start.p, start.q, 1.0, () => {
       src.anim = { kind: 'pour', step(dt) {
@@ -60,6 +69,8 @@ export function createPouring(C) {
         Q = Math.min(Q, src.mix.Vtot / 1000 / Math.max(dt, 1e-3), (want - poured) / 1000 / Math.max(dt, 1e-3));
         // w celu musi być miejsce (lejek: czekamy, aż ciecz przecieknie przez sączek)
         const room = dst.g.volMax - dst.mix.Vtot / 1000, full = room < 4e-6; if (full) Q = 0;
+        // pełne zwykłe naczynie nic już nie przyjmie: koniec z tym, co weszło; lejek przecieka — czeka się najwyżej minutę bez przepływu
+        waited = full ? waited + dt : 0; if (phase === 'tilt' && full && (dst.g.def.kind !== 'funnel' || waited > 60)) phase = 'back';
         if (phase === 'tilt') {
           const target = 2.5e-5 * Math.max(0.3, Math.min(1.6, src.mix.Vtot * 1000 / 100));   // m³/s — ok. 25 ml/s
           th += (full ? -0.4 : Q < target ? 0.75 : -0.25) * dt * (Q > target * 2 ? 3 : 1); th = Math.min(1.53, Math.max(0.3, th));

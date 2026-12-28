@@ -196,24 +196,32 @@ function triVerts(m, t, a, b, c) {
   a.fromArray(m.W, i0 * 3);
   if (m.mirrored) { c.fromArray(m.W, i1 * 3); b.fromArray(m.W, i2 * 3); } else { b.fromArray(m.W, i1 * 3); c.fromArray(m.W, i2 * 3); }
 }
-// uvstretch: the texture channel the piece's maps read (texture.channel → 'uv', 'uv1'…), −1 without a UV texture
-function texChannel(o) {
-  for (const mat of matsOf(o)) if (mat) for (const k of Object.keys(mat)) {
+// uvstretch: the texture channels the piece's maps read (texture.channel → 'uv', 'uv1'…), each with the triangles whose
+// material reads it (null — all of them); empty without a UV texture
+function texChannels(o, tris) {
+  const mats = matsOf(o), use = new Map();
+  mats.forEach((mat, i) => { if (mat) for (const k of Object.keys(mat)) {
     const t = mat[k];
-    if (t && t.isTexture && !t.isCubeTexture && k !== 'envMap' && t.mapping === THREE.UVMapping) return t.channel || 0;
-  }
-  return -1;
+    if (t && t.isTexture && !t.isCubeTexture && k !== 'envMap' && t.mapping === THREE.UVMapping) { const ch = t.channel || 0; if (!use.has(ch)) use.set(ch, new Set()); use.get(ch).add(i); }
+  } });
+  const groups = o.geometry.groups;
+  return [...use].map(([ch, set]) => {
+    if (!Array.isArray(o.material) || !groups.length || mats.every((_, i) => set.has(i))) return { ch, on: null };
+    const on = new Uint8Array(tris);
+    for (const g of groups) if (set.has(g.materialIndex || 0)) on.fill(1, Math.floor(g.start / 3), Math.min(tris, Math.floor((g.start + g.count) / 3)));
+    return { ch, on };
+  });
 }
 // per triangle: the map from the surface (in its own plane, metres) to UV, A = D·P⁻¹; its singular values σ1 ≥ σ2;
 // density √(σ1σ2) = √(UV area / area), one-way stretch σ1 / σ2. Squeezed / stretched against the area-weighted median
 // of its UV island (one continuous textured surface, at least UV_ISLAND triangles)
 const UV_DENSE = 3, UV_ANISO = 4, UV_AREA = 0.005, UV_ISLAND = 8;
-function uvStretch(m, L) {
-  const ch = texChannel(m.o); if (ch < 0) return null;
+function uvStretch(m, L, { ch, on }) {
   const uv = m.g.attributes[ch ? 'uv' + ch : 'uv']; if (!uv) return null;
   const T = m.tris, area = new Float64Array(T), rho = new Float64Array(T), ani = new Float64Array(T);
   const u = new Float32Array(6); let tot = 0, uvTot = 0;
   for (let k = 0; k < T; k++) {
+    if (on && !on[k]) continue;   // another material: this channel is not read here
     const i0 = m.idx ? m.idx[k * 3] : k * 3, i1 = m.idx ? m.idx[k * 3 + 1] : k * 3 + 1, i2 = m.idx ? m.idx[k * 3 + 2] : k * 3 + 2;
     v0.fromArray(m.W, i0 * 3); v1.fromArray(m.W, i1 * 3); v2.fromArray(m.W, i2 * 3);
     e1.subVectors(v1, v0); e2.subVectors(v2, v0); n.crossVectors(e1, e2);
@@ -441,14 +449,15 @@ export function examine(root, opts = {}) {
       const gy = opts.ground, hits = (from, dir) => { ray.set(from, dir); ray.far = L * 2; return ray.intersectObjects(objs, false).length + (gy != null && dir.y < -1e-6 && from.y >= gy - 1e-4 ? 1 : 0); };   // the ground stops a ray going down
       for (const m of cand) {
         const step = Math.max(1, Math.floor(m.tris / 48));
+        const off = Math.max(1e-5 * L, Math.min(0.002 * L, 0.01, 0.005 * m.box.getSize(v0).length()));
         let inward = 0, outward = 0;
         for (let k = 0; k < m.tris; k += step) {
           triVerts(m, k, v0, v1, v2);
           nn.crossVectors(e1.subVectors(v1, v0), e2.subVectors(v2, v0)); if (nn.lengthSq() < 1e-12 * L * L) continue;
           nn.applyMatrix3(nmat).normalize(); c.copy(v0).add(v1).add(v2).divideScalar(3).applyMatrix4(root.matrixWorld);
-          // rays start just off the face: 0.2 % of the model, at most 1 cm — a thin part (a kerb on a 40 m street) must not be
-          // stepped over
-          const off = Math.min(0.002 * L, 0.01), front = hits(o.copy(c).addScaledVector(nn, off), nn), back = hits(o.copy(c).addScaledVector(nn, -off), nn.clone().negate());
+          // rays start just off the face: 0.2 % of the model, at most 1 cm and 0.5 % of the piece — a thin part (a kerb on
+          // a 40 m street, the wall of a bottle on a laboratory bench) must not be stepped over
+          const front = hits(o.copy(c).addScaledVector(nn, off), nn), back = hits(o.copy(c).addScaledVector(nn, -off), nn.clone().negate());
           if (front > 0 && back === 0) inward++; else if (front === 0 && back > 0) outward++;
         }
         if (inward >= 5 && inward > outward * 2) add('facing', [m], `${inward} of ${inward + outward} sampled faces point inward (reverse the triangle winding)`);
@@ -682,13 +691,13 @@ export function examine(root, opts = {}) {
     });
     // see-through solids hold what touches them (a cap on a cut-away housing, a contact under a clear cover) — like
     // instances they join the sweep and are never reported. Only closed shapes that are things: not rod-like (a beam,
-    // a jet: middle size under 1/8 of the longest), not additive glows, not faint volumes (opacity under 0.2)
+    // a jet: both cross sizes alike and the middle one under 1/8 of the longest), not additive glows, not faint volumes (opacity under 0.2)
     root.traverse((o) => {
       if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !visibleInTree(o) || isSolid(o) || !o.geometry || !o.geometry.attributes.position) return;
       if (!closedShape(o.geometry) || matsOf(o).some((x) => !x || x.visible === false || x.blending === THREE.AdditiveBlending || (x.transparent && x.opacity < 0.2))) return;
       o.geometry.computeBoundingBox();
       const bb = o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld)), s = bb.getSize(v0).toArray().sort((a, b) => a - b);
-      if (s[1] < s[2] / 8) return;
+      if (s[1] < s[2] / 8 && s[0] > s[1] / 8) return;   // a rod has two small sizes; a thin wide sheet (a glass shelf) is a thing
       ibox.push(bb);
     });
     const boxes = meshes.map((m) => m.box).concat(ibox), grown = boxes.map((b) => b.clone().expandByScalar(tol));
@@ -986,9 +995,12 @@ export function examine(root, opts = {}) {
   t = performance.now();
   if (run.has('uvstretch') || run.has('uvsmear')) meshes.forEach((m) => {
     if (m.box.getSize(v0).length() < 0.01 * L) return;   // a piece under 1 % of the model: its texture is not seen
-    const r = uvStretch(m, L); if (!r) return;
-    if (r.local && run.has('uvstretch')) add('uvstretch', [m], r.local, r.extra);
-    if (r.smear && run.has('uvsmear')) add('uvsmear', [m], r.smear, r.extra);
+    for (const c of texChannels(m.o, m.tris)) {
+      const r = uvStretch(m, L, c), at = c.ch ? ` [uv${c.ch}]` : ''; if (!r) continue;
+      r.extra.channel = c.ch;
+      if (r.local && run.has('uvstretch')) add('uvstretch', [m], r.local + at, r.extra);
+      if (r.smear && run.has('uvsmear')) add('uvsmear', [m], r.smear + at, r.extra);
+    }
   });
   lap('uvstretch', t);
 

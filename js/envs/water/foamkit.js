@@ -48,7 +48,7 @@ uniform vec4 uFoamLook;  // wind direction x, z, wind rows 0..1, -
 vec4 foamMapAt(vec2 q) {
   if (uFoamWin.w < 0.5) return vec4(0.0);
   vec2 uv = (q - uFoamWin.xy) / uFoamWin.z;
-  float inside = smoothstep(0.0, 0.06, uv.x) * smoothstep(1.0, 0.94, uv.x) * smoothstep(0.0, 0.06, uv.y) * smoothstep(1.0, 0.94, uv.y);
+  float inside = smoothstep(0.0, 0.06, uv.x) * (1.0 - smoothstep(0.94, 1.0, uv.x)) * smoothstep(0.0, 0.06, uv.y) * (1.0 - smoothstep(0.94, 1.0, uv.y));
   if (inside <= 0.0) return vec4(0.0);
   return vec4(texture2D(tFoamMap, uv).rgb * inside, inside);
 }
@@ -111,7 +111,7 @@ void main() {
   for (int i = 0; i < ${MAX_STAMPS}; i++) { if (i >= uStampN) break;
     vec4 st = uStamp[i], sk = uStampK[i]; float d = length(q - st.xy) / st.z;
     if (d < 1.6) {
-      float disc = smoothstep(1.0, 0.25, d) * (0.6 + 0.4 * n), ring = exp(-pow((d - 1.0) * 5.0, 2.0)) * sk.z;
+      float disc = (1.0 - smoothstep(0.25, 1.0, d)) * (0.6 + 0.4 * n), ring = exp(-pow((d - 1.0) * 5.0, 2.0)) * sk.z;
       a = max(a, disc * sk.x); s = max(s, max(disc, ring) * sk.y);
     }
   }

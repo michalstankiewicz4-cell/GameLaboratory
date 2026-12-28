@@ -26,7 +26,8 @@ export function createInput(getKeys = () => DEFAULTS.keys) {
 
   return {
     // nowy gracz: dźwignia tam, gdzie stoi w modelu (na postoju zero), podwozie wypuszczone, klapy schowane
-    reset(b, thr0 = 0) { range = (b && b.throttle) || [0, 1]; lever = !b || b.lever !== false; thr = Math.max(range[0], Math.min(range[1], thr0)); gear = true; flaps = false; down.clear(); on = true; still = false; },
+    // (sw — { gear, flaps } z wczytanej gry: przełączniki takie, jak przy zapisie)
+    reset(b, thr0 = 0, sw = null) { range = (b && b.throttle) || [0, 1]; lever = !b || b.lever !== false; thr = Math.max(range[0], Math.min(range[1], thr0)); gear = !sw || sw.gear !== false; flaps = !!(sw && sw.flaps); down.clear(); on = true; still = false; },
     // pauza i menu: pojazdem się nie steruje — klawisze puszczone, dźwignia, podwozie i klapy zostają, jak były
     pause(p) { p = !!p; if (p === still) return; still = p; down.clear(); },
     release() { on = false; down.clear(); },

@@ -343,7 +343,7 @@ function makeWake() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_PointSize = (aKind > 0.5 ? 60.0 + aAge * 120.0 : 120.0 + aAge * 260.0) / max(-mv.z, 0.5); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform float uLight; varying float vA; varying float vK;
-      void main(){ float a = smoothstep(0.5, 0.1, length(gl_PointCoord - 0.5)) * vA * (vK > 0.5 ? 0.6 : 0.45); if (a < 0.005) discard;
+      void main(){ float a = (1.0 - smoothstep(0.1, 0.5, length(gl_PointCoord - 0.5))) * vA * (vK > 0.5 ? 0.6 : 0.45); if (a < 0.005) discard;
         gl_FragColor = vec4(vec3(0.95, 0.98, 1.0) * uLight, a); }`,
     transparent: true, depthWrite: false,
   });

@@ -422,6 +422,12 @@ worker.onmessage = e => {
   if (m.type === 'imgFrame') { if (m.id === imId) drawBig(m.img); return; }
   if (m.type === 'imagined') { if (m.id === imId) showImagined(m); return; }
   if (m.type !== 'progress' && m.type !== 'done') return;
+  // koniec treningu dotyczy całej strony (przyciski, lista modeli, porównanie), także gdy na ekranie jest inny krok
+  if (m.type === 'done') {
+    training = false; have.add(m.kind); delete accRes[m.kind]; $('train').disabled = false; $('stop').disabled = true; $('gen').disabled = !have.has(cur);
+    runs.push({ kind: m.kind, label: LABEL(m.kind, hpValues(m.kind)), params: m.params, val: m.val, stats: m.stats, ms: m.ms, device: m.device });
+    renderCmp(); renderAnswers(); askGuess();
+  }
   if (m.kind !== cur) return;
   if (m.train != null) series.train.push([m.step, m.train]);
   const v2 = m.kind === 'gan' ? (m.stats && m.stats.d) : m.val;
@@ -432,9 +438,7 @@ worker.onmessage = e => {
   if (m.frames) { lastFrames = m.frames; renderInner(); }
   if (m.wviz) { wviz = m.wviz; if (graphView === 'neurons') renderGraph(); }
   if (m.type === 'done') {
-    training = false; have.add(m.kind); delete accRes[m.kind]; $('train').disabled = false; $('stop').disabled = true; $('gen').disabled = false;
-    runs.push({ kind: m.kind, label: LABEL(m.kind, hpValues(m.kind)), params: m.params, val: m.val, stats: m.stats, ms: m.ms, device: m.device });
-    renderCmp(); renderInner(); renderImagine(); renderAnswers(); askGuess();
+    renderInner(); renderImagine();
   }
 };
 function renderMetrics(m) {

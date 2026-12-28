@@ -46,7 +46,7 @@ export function createPlacer(world, store, actions, { t }) {
     for (const o of S.objects) {
       if (!o.prefab.startsWith('base/')) continue;
       const od = window.BaseKit.MODULES.find((m) => 'base/' + m.id === o.prefab); if (!od) continue;
-      if (Math.hypot(o.pos[0] - at.x, o.pos[2] - at.z) < R + od.footprint) return 'close:' + o.name;
+      if (Math.hypot(o.pos[0] - at.x, o.pos[2] - at.z) < R + od.footprint * (o.scale > 0 ? o.scale : 1)) return 'close:' + o.name;
     }
     return '';
   }
@@ -71,6 +71,7 @@ export function createPlacer(world, store, actions, { t }) {
     if (!click) return;
     e.stopImmediatePropagation();   // nie wybieraj obiektu pod kursorem
     if (btn === 2) { stop(); return; }
+    move(e);   // miejsce z tego kliknięcia, nie z ostatniego ruchu (pierwsze kliknięcie, dotyk)
     if (!cur.at || cur.why) { say(); return; }
     const p = cur.prefab, at = cur.at, rot = cur.rot;
     // jedno postawienie — jeden krok cofania (dodanie i obrót razem)

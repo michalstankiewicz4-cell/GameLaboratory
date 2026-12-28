@@ -69,7 +69,7 @@ function makeEyeMaterial(U) {
         float phi = atan(vP.z, vP.y);
         float rings = 0.5 + 0.5 * sin(ang * 30.0 - uTime * 3.0);
         float spokes = 0.5 + 0.5 * sin(phi * 24.0 + uTime * 0.5);
-        float iris = smoothstep(0.95, 0.5, ang);
+        float iris = (1.0 - smoothstep(0.5, 0.95, ang));
         float pupil = smoothstep(0.14, 0.2, ang);
         vec3 amber = vec3(1.0, 0.68, 0.24), teal = vec3(0.25, 0.9, 0.8);
         vec3 irisCol = mix(amber, teal, smoothstep(0.25, 0.85, ang)) * (0.6 + 0.4 * rings) * (0.85 + 0.15 * spokes);
@@ -104,7 +104,7 @@ function makeBeamMaterial(U) {
       void main(){
         float edge = pow(abs(dot(normalize(vN), normalize(vView))), 2.0);
         float dash = step(0.35, fract(vUv.y * 14.0 - uTime * 6.0));
-        float fade = smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.85, vUv.y);
+        float fade = smoothstep(0.0, 0.12, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y));
         float a = edge * (0.55 + 0.45 * dash) * fade * uOn;
         gl_FragColor = vec4(vec3(1.0, 0.45, 0.2) * a * 2.4 + vec3(a * edge * 0.7), 1.0);
       }`,

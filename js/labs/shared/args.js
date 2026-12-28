@@ -34,8 +34,8 @@ export function own(table, k, what) {
   return table[k];
 }
 export function found(x, what) { if (x == null) throw new Error(`${what}: not found`); return x; }
-export function vec(a, n, what) {
-  if (!Array.isArray(a) || a.length !== n || !a.every((x) => typeof x === 'number' && Number.isFinite(x))) throw new Error(`${what}: a list of ${n} finite numbers`);
+export function vec(a, n, what) {   // Array.from: luka w tablicy to też błąd (every ją pomija)
+  if (!Array.isArray(a) || a.length !== n || !Array.from(a).every((x) => typeof x === 'number' && Number.isFinite(x))) throw new Error(`${what}: a list of ${n} finite numbers`);
   return a.slice();
 }
 export const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);

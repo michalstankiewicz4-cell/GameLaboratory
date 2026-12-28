@@ -27,7 +27,7 @@ export function makeRig({ wheels, body, wheelbase, track, lamps, door, steerMax 
     wheels.forEach((w, i) => { sy += hs[i]; sx += w.x; sz += w.z; sxx += w.x * w.x; szz += w.z * w.z; sxy += w.x * hs[i]; szy += w.z * hs[i]; });
     const n = wheels.length, mx = sx / n, mz = sz / n, my = sy / n;
     const gx = (sxy - n * mx * my) / Math.max(1e-6, sxx - n * mx * mx), gz = (szy - n * mz * my) / Math.max(1e-6, szz - n * mz * mz);
-    const accel = (speed - st.lastSpeed) / Math.max(1e-3, dt); st.lastSpeed = speed;
+    const accel = (speed - st.lastSpeed) / Math.max(1e-3, dt), slowing = (Math.abs(st.lastSpeed) - Math.abs(speed)) / Math.max(1e-3, dt); st.lastSpeed = speed;   // slowing — ubywa szybkości, także przy cofaniu
     st.ax += (accel - st.ax) * Math.min(1, 6 * dt);
     const lat = speed * speed * Math.tan(ang) / wheelbase;   // przyspieszenie boczne v²/R
     st.lat += (lat - st.lat) * Math.min(1, 6 * dt);
@@ -44,7 +44,7 @@ export function makeRig({ wheels, body, wheelbase, track, lamps, door, steerMax 
     }
     // światła
     if (lamps) {
-      const L = opts.lights ? 1 : 0, br = opts.brake || (accel < -2.5 && Math.abs(speed) > 0.5) ? 1 : 0, rev = speed < -0.2 ? 1 : 0;
+      const L = opts.lights ? 1 : 0, br = opts.brake || (slowing > 2.5 && Math.abs(speed) > 0.5) ? 1 : 0, rev = speed < -0.2 ? 1 : 0;
       st.blink = (st.blink + dt) % 0.8; const on = st.blink < 0.4;
       lamps.set({ lights: L, brake: br, reverse: rev, left: (opts.indicator === 'left' || opts.indicator === 'hazard') && on, right: (opts.indicator === 'right' || opts.indicator === 'hazard') && on });
     }

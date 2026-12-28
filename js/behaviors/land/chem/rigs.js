@@ -16,6 +16,7 @@ import { createStand, attachment, ATTACH, ROD } from '../../../models/chem/stand
 import { thermometer, stopcock, rubberStopper, bentTube } from '../../../models/chem/instruments.js';
 import { buretteZero } from '../../../models/chem/glassware.js';
 import { gasVolume } from './chem.js';
+import { disposeObject } from '../../../render/dispose.js';
 
 const RG = 8.314, P0 = 101325;
 export function createRigs(ctx) {
@@ -23,6 +24,8 @@ export function createRigs(ctx) {
   const stands = [], thermos = [], loose = [];
   let nextS = 1, nextA = 1, nextT = 1;
   const root = new THREE.Group(); scene.add(root);
+  // model, który odpada (uchwyt pod inną średnicę, nowa rurka, korek): zdjęty i jego geometrie zwolnione; materiały są wspólne
+  const drop = (o) => { if (!o) return; if (o.parent) o.parent.remove(o); disposeObject(o, { materials: false }); };
 
   /* ---------------- statywy ---------------- */
   function addStand(pos, yaw = 0) {
@@ -35,7 +38,7 @@ export function createRigs(ctx) {
     st.atts.push(a); rebuild(st, a); place(st); return a;
   }
   function rebuild(st, a) {
-    if (a.obj) st.group.remove(a.obj.group);
+    if (a.obj) drop(a.obj.group);
     const v = a.holds ? byId(a.holds) : null;
     a.grip = v ? 2 * v.g.outerR(gripY(v)) : 0.03;
     a.obj = attachment(a.kind, { grip: a.grip }); a.obj.group.traverse((o) => { if (o.isMesh) o.userData.standId = st.id; });
@@ -43,8 +46,8 @@ export function createRigs(ctx) {
     // lejek w pierścieniu: bez siatki
     if (v && v.g.def.kind === 'funnel') a.obj.group.traverse((o) => { if (o.isMesh && (o === a.obj.group.userData.ceramic || o.userData.doctorOk === 'seethrough')) o.visible = false; });
   }
-  function removeAtt(st, a) { if (a.holds) release(byId(a.holds)); st.group.remove(a.obj.group); st.atts.splice(st.atts.indexOf(a), 1); }
-  function removeStand(st) { for (const a of [...st.atts]) removeAtt(st, a); root.remove(st.group); stands.splice(stands.indexOf(st), 1); }
+  function removeAtt(st, a) { if (a.holds) release(byId(a.holds)); drop(a.obj.group); st.atts.splice(st.atts.indexOf(a), 1); }
+  function removeStand(st) { for (const a of [...st.atts]) removeAtt(st, a); drop(st.group); stands.splice(stands.indexOf(st), 1); }
   // wysokość chwytu na naczyniu (lokalnie, od podstawy)
   function gripY(v) {
     const k = v.g.def.kind, r = v.g.rim.y;
@@ -117,7 +120,7 @@ export function createRigs(ctx) {
 
   /* ---------------- korki ---------------- */
   function setStopper(v, kind, to = null) {
-    if (v.stopper) { v.g.group.remove(v.stopper.mesh); if (v.stopper.tube) root.remove(v.stopper.tube); v.stopper = null; }
+    if (v.stopper) { drop(v.stopper.mesh); drop(v.stopper.tube); v.stopper = null; }
     if (!kind) return;
     const rn = v.g.rim.r - v.g.def.t / 2, mesh = rubberStopper(rn, kind === 'tube' ? 1 : 0); mesh.position.y = v.g.rim.y;
     mesh.traverse((o) => { if (o.isMesh) o.userData.vid = v.id; });
@@ -136,7 +139,7 @@ export function createRigs(ctx) {
   function updateTube(v) {
     const s = v.stopper; if (!s || s.kind !== 'tube') return;
     const pts = tubePath(v), key = pts.map((p) => p.toArray().map((x) => x.toFixed(3)).join(',')).join('|'); if (key === s.key) return;
-    s.key = key; if (s.tube) root.remove(s.tube); s.tube = bentTube(pts); root.add(s.tube); s.outlet = pts[pts.length - 1];
+    s.key = key; drop(s.tube); s.tube = bentTube(pts); root.add(s.tube); s.outlet = pts[pts.length - 1];
   }
   // gaz z naczynia (mol/s) przy szczelnym korku albo przez rurkę; zwraca dodatkowe bąble dla naczynia docelowego
   function stopperGas(v, ev, cdt, dt) {
@@ -159,7 +162,7 @@ export function createRigs(ctx) {
   function pop(v) {
     const s = v.stopper, Vh = Math.max(2e-6, v.g.volMax - v.mix.Vtot / 1000), dV = Math.max(0, (s.P - P0) / P0 * Vh);
     const p = new THREE.Vector3(0, v.g.rim.y, 0).applyQuaternion(v.quat).add(v.pos), m = rubberStopper(v.g.rim.r - v.g.def.t / 2, 0);
-    m.position.copy(p); root.add(m); v.g.group.remove(s.mesh);
+    m.position.copy(p); root.add(m); drop(s.mesh); drop(s.tube);
     loose.push({ mesh: m, v: new THREE.Vector3((Math.random() - 0.5) * 0.6, 3 + Math.sqrt((s.P - P0) / 1e4), (Math.random() - 0.5) * 0.6), w: new THREE.Vector3(Math.random() * 12, Math.random() * 8, Math.random() * 12), rest: false });
     v.stopper = null; v.burst = dV; status(T(`Korek wystrzelił przy ${(s.P / 1e5).toFixed(2).replace('.', ',')} bar!`, `The stopper popped at ${(s.P / 1e5).toFixed(2)} bar!`));
   }
@@ -210,8 +213,8 @@ export function createRigs(ctx) {
   }
   function clear() {
     for (const st of [...stands]) removeStand(st);
-    for (const th of [...thermos]) { if (th.group.parent) th.group.parent.remove(th.group); } thermos.length = 0;
-    for (const o of loose) root.remove(o.mesh); loose.length = 0;
+    for (const th of [...thermos]) drop(th.group); thermos.length = 0;
+    for (const o of loose) drop(o.mesh); loose.length = 0;
   }
   return { stands, thermos, addStand, addAtt, removeAtt, removeStand, attFrame, heldPose, hold, release, nearAtt, place, gripY,
     addThermo, insert, lay, thermoIn, setStopper, stopperGas, updateTube, makeBurette, buretteReading, fillToZero, stepBurette, step, clear, root };

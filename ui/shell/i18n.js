@@ -26,7 +26,7 @@
     "labs/materials", "labs/art", "labs/pixel", "labs/blocks", "labs/effects", "labs/effects-land",
     "labs/gameui", "labs/graphics", "labs/trees", "labs/sound", "labs/sound-effects", "labs/sound-speech",
     "labs/transform", "tools/doctor", "tools/kitcheck", "tools/graphics-options"]);
-  const exact = new Map(), frags = new Map(), cache = new Map(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
+  const exact = new Map(), frags = new Map(), cache = new Map(), bare = new Set(), missing = new Set(), polish = new Set();   // polish: the translations (not missing)
   let fragRx = null;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const flip = (s) => (s[0] === s[0].toUpperCase() ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
@@ -47,10 +47,11 @@
       for (const sep of [" · ", " → ", " — "]) if (r === undefined && s.includes(sep)) r = s.split(sep).map((p) => tr(p, true)).join(sep);
       if (r === undefined) { const m = /^(\D*?[\p{L})])(\s*[:=]?\s*[-+−±~≈×(#]?\s*\d[\s\S]*)$/u.exec(s); if (m) { const h = word(m[1]); if (h !== undefined) r = h + m[2]; } }
       if (r === undefined && fragRx) { const f = s.replace(fragRx, (x) => caseAs(x, frags.get(x) ?? frags.get(flip(x)))); if (f !== s) r = f; }
-      if (r === undefined) { r = s; if (!part && !polish.has(s) && !/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(s) && /\p{L}{3}/u.test(s.replace(/\b(fps|ms|px|km|kn|MB|GPU)\b/g, ""))) missing.add(s); }   // already Polish or only numbers and units — not missing
-      if (cache.size > 5000) cache.clear();
+      if (r === undefined) { r = s; if (!polish.has(s) && !/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(s) && /\p{L}{3}/u.test(s.replace(/\b(fps|ms|px|km|kn|MB|GPU)\b/g, ""))) bare.add(s); }   // already Polish or only numbers and units — not missing
+      if (cache.size > 5000) { cache.clear(); bare.clear(); }
       cache.set(s, r);
     }
+    if (!part && bare.has(s)) missing.add(s);   // also when it was first seen as a piece of a list
     if (r === s) return src;
     const a = src.indexOf(s); return src.slice(0, a) + r + src.slice(a + s.length);
   }
@@ -106,7 +107,7 @@
     add(dict, { frag = false } = {}) {
       for (const [k, v] of Object.entries(dict)) { exact.set(k, v); polish.add(v); if (frag) frags.set(k, v); }
       if (frag) fragRx = new RegExp([...new Set([...frags.keys()].flatMap((k) => [k, flip(k)]))].sort((a, b) => b.length - a.length).map((k) => `(?<![\\p{L}])${esc(k)}(?![\\p{L}])`).join("|"), "gu");
-      cache.clear(); missing.clear(); gen++;   // texts seen before this dictionary: again, from the page's own text
+      cache.clear(); bare.clear(); missing.clear(); gen++;   // texts seen before this dictionary: again, from the page's own text
       if (document.body) start();
     },
     tr,

@@ -11,7 +11,7 @@
 // createElectrics({ group, TOP, name }) → { build(parts, links), tick(dt, { running, rpm }), trip(), cableKind, stats, warn }
 import * as CK from '../../../../models/mech/controls.js';
 import { T } from '../../../../models/mech/common.js';
-import { ELEC_KINDS, elOf, specOf, layCable } from '../../../../models/mech/workshop/links.js';
+import { ELEC_KINDS, elOf, specOf, layCable, dropVisual } from '../../../../models/mech/workshop/links.js';
 import { createCircuit } from '../circuit.js';
 
 export { ELEC_KINDS, specOf };   // rodzaje kabli i ich opis — z modelu (kable po blacie)
@@ -29,6 +29,7 @@ export function cableKind(s, t, links) {
     if (kind === 'pwr' && e === 'k' && mine(pt, 'pwr', elOf(pt === s ? t : s)).length) return T('Stycznik ma już taki przewód.', 'The contactor already has such a cable.');
   }
   if (kind === 'mot' && [a, b].includes('k') && links.some((l) => l.kind === 'pwr' && [l.a, l.b].includes(a === 'k' ? s : t) && [l.a, l.b].some((p) => elOf(p) === 'vfd'))) return T('Wyjście stycznika zasila już falownik.', 'The contactor output already feeds an inverter.');
+  if (kind === 'pwr' && [a, b].includes('k') && [a, b].includes('vfd') && mine(a === 'k' ? s : t, 'mot').length) return T('Wyjście stycznika zasila już silnik.', 'The contactor output already feeds a motor.');   // te same zaciski, niezależnie od kolejności
   return { kind };
 }
 export function createElectrics({ group, TOP, name }) {
@@ -38,12 +39,12 @@ export function createElectrics({ group, TOP, name }) {
   const feeds = new Map(), sup = new Map();   // odbiornik (silnik, pompa) → zasilanie { mode, vfd | via }; stan zasilania w klatce { on, f, U }
   function lay(l) {   // kabel po blacie (model: js/models/mech/workshop/links.js)
     if (!cables.has(l) && l.visual && l.visual.parent === group) { cables.set(l, l.visual); return l.visual; }   // ułożony już z modelem (maszyna w scenie, buildMachine)
-    const old = cables.get(l); if (old) group.remove(old);
+    dropVisual(cables.get(l));
     const g = layCable(l, { group, TOP }); cables.set(l, g); return g;
   }
   // lista połączeń z grafu części
   function build(parts, links) {
-    for (const [l, g] of cables) if (!links.includes(l)) { group.remove(g); cables.delete(l); }
+    for (const [l, g] of cables) if (!links.includes(l)) { dropVisual(g); cables.delete(l); }
     const el = links.filter((l) => ELEC_KINDS.includes(l.kind)); el.forEach(lay);
     warn = []; c = createCircuit();
     devs = parts.filter((p) => p.def.role === 'elec'); srcs = devs.filter((p) => p.b.el === 'src'); vfds = devs.filter((p) => p.b.el === 'vfd');
@@ -152,5 +153,5 @@ export function createElectrics({ group, TOP, name }) {
     for (const p of devs) { const v = d.dev && d.dev[p.id]; if (v && p.b.api && p.b.api.load) p.b.api.load(v); }
     for (const k of ks) { const v = d.ks && d.ks[k.pt.id]; if (v) { k.on = !!v.on; k.t = +v.t || 0; k.u = +v.u || 0; } }
   }
-  return { save, load, build, tick, trip, stats, supply: (pt) => sup.get(pt) || null, fed: (pt) => feeds.has(pt), get warn() { return warn; }, get feed() { return feed; }, clear() { for (const g of cables.values()) group.remove(g); cables.clear(); c = null; feed = null; feeds.clear(); sup.clear(); devs = []; ks = []; vfds = []; srcs = []; } };
+  return { save, load, build, tick, trip, stats, supply: (pt) => sup.get(pt) || null, fed: (pt) => feeds.has(pt), get warn() { return warn; }, get feed() { return feed; }, clear() { for (const g of cables.values()) dropVisual(g); cables.clear(); c = null; feed = null; feeds.clear(); sup.clear(); devs = []; ks = []; vfds = []; srcs = []; } };
 }

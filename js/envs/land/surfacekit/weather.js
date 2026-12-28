@@ -72,8 +72,8 @@ varying float vA; varying float vSeed;
 void main(){
   vec2 pc = gl_PointCoord - 0.5;
   float a = uKind < 0.5
-    ? smoothstep(0.07, 0.0, abs(pc.x)) * smoothstep(0.5, 0.2, abs(pc.y))     // a rain streak
-    : smoothstep(0.5, 0.15, length(pc));                                      // a flake, a grain
+    ? (1.0 - smoothstep(0.0, 0.07, abs(pc.x))) * (1.0 - smoothstep(0.2, 0.5, abs(pc.y)))     // a rain streak
+    : (1.0 - smoothstep(0.15, 0.5, length(pc)));                                      // a flake, a grain
   vec3 c = uCol * uLight;
   if (fract(vSeed * 91.3) < uEmbers) c = vec3(1.0, 0.42, 0.1) * 2.5;          // embers glow on their own
   if (a * vA < 0.01) discard;

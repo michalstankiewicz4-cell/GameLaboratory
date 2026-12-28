@@ -144,7 +144,7 @@ void main(){
   }
   if (dirt > 0.0) {                                          // smudges on the lens, seen where bright light hits them
     float sm = smoothstep(0.45, 0.85, noise(uv * 5.0 + 1.3) * 0.6 + noise(uv * 17.0) * 0.4);
-    float bright = dot(bl, vec3(0.33)) * 6.0 + (sunScreen.z > 0.0 ? smoothstep(0.7, 0.0, distance(uv, sunScreen.xy)) * sunScreen.z * 0.6 : 0.0);
+    float bright = dot(bl, vec3(0.33)) * 6.0 + (sunScreen.z > 0.0 ? (1.0 - smoothstep(0.0, 0.7, distance(uv, sunScreen.xy))) * sunScreen.z * 0.6 : 0.0);
     col += vec3(1.0, 0.96, 0.9) * sm * bright * dirt * 0.8;
   }
   if (glare > 0.0 && sunScreen.z > 0.0) {                    // sun: horizontal streak, halo and ghosts towards the centre
@@ -170,7 +170,7 @@ void main(){
     col = mix(vec3(l), col, 1.0 + vibrance * (1.0 - cs)); }
   col = (col - 0.5) * contrast + 0.5;
   if (vignette > 0.0) col *= 1.0 - smoothstep(0.25, 1.05, length(q * vec2(1.0, 0.85)) * 1.25) * vignette * 0.75;
-  if (distortion > 0.0) { vec2 e = abs(uv - 0.5) * 2.0; col *= smoothstep(1.02, 0.96, max(e.x, e.y)); }   // black beyond the glass
+  if (distortion > 0.0) { vec2 e = abs(uv - 0.5) * 2.0; col *= (1.0 - smoothstep(0.96, 1.02, max(e.x, e.y))); }   // black beyond the glass
   if (grain > 0.0) col += (hash(vUv * res + fract(time) * 91.0) - 0.5) * grain * 0.09 * (1.2 - l);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;

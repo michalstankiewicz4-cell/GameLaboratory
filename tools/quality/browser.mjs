@@ -50,6 +50,8 @@ function keysOf(root, lab) {
 }
 
 export async function runBrowser({ root, pages, modes = ['clean', 'values', 'json', 'mutate', 'api', 'saves', 'leak', 'tests', 'race'], jobs = 4, settle = 2500, timeout = 60000, log = () => {} }) {
+  // psuje się to, co zapisał czysty przebieg — bez niego nie ma czego psuć, więc wchodzi do planu sam
+  if (modes.includes('mutate') && !modes.includes('clean')) modes = ['clean', ...modes];
   const pw = loadPlaywright();
   if (!pw) return { error: PLAYWRIGHT_HINT, findings: [], runs: [], skipped: [] };
   // serwer i Chromium: błąd startu — sprawdzenie niepełne (kod 2) z raportem, nie wyjątek narzędzia; zawsze sprzątane
@@ -85,6 +87,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       const got = job.mode === 'saves'
         ? await probeSaves({ browser, base, scene: job.url.split('scene=')[1], timeout: limit, log })
         : await { leak: probeLeak, tests: probeTests, race: probeRace }[job.mode]({ browser, base, url: job.url, timeout: limit, log });
+      if (got.skip) { skipped.push({ page: job.url, mode: job.mode, why: got.skip }); return; }   // nic nie zmierzono — nie „ok”
       runs.push({ page: job.url, mode: job.mode, status: got.some((f) => f.level === 'incomplete') ? 'incomplete' : 'ok', ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
       return;
@@ -103,6 +106,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     // własny zapis strony z popsutymi polami (bez zapisu — nic do psucia: pominięte jawnie, przed otwarciem kontekstu)
     const put = {};
     if (job.mode === 'mutate') {
+      if (!cleanOk.has(job.url)) { skipped.push({ page: job.url, mode: 'mutate', why: 'the clean run did not start (reported there)' }); return; }
       for (const [k, v] of Object.entries(seenValues.get(job.url) || {})) { let o; try { o = JSON.parse(v); } catch { continue; } if (o && typeof o === 'object') put[k] = JSON.stringify(mutate(o)); }
       if (!Object.keys(put).length) { skipped.push({ page: job.url, mode: 'mutate', why: 'the clean run saved nothing to break' }); return; }
     }

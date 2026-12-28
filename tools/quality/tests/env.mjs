@@ -21,7 +21,7 @@ export async function createEnv(root) {
   // płótno: rysowanie nic nie robi, odczyt obrazu oddaje puste piksele
   const ctx = () => new Proxy({}, { get: (_, k) => (k === 'canvas' ? {} : (...a) => (/create|get/.test(String(k)) ? { data: new Uint8ClampedArray(4 * Math.max(1, a[2] || a[0] || 1) * Math.max(1, a[3] || a[1] || 1)), addColorStop() {} } : undefined)) });
   const el = () => ({ getContext: ctx, width: 1, height: 1, style: {}, addEventListener() {} });
-  globalThis.document ||= { createElement: el, createElementNS: el, addEventListener() {} };
+  globalThis.document ||= { createElement: el, createElementNS: el, addEventListener() {}, removeEventListener() {} };
   const imp = (p) => import(pathToFileURL(join(root, p)).href);
   const THREE = await imp('vendor/three/three.module.js');
   // błędy konsoli, których próba oczekuje, nie zaśmiecają wyniku

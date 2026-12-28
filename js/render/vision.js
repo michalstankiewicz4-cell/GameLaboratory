@@ -31,11 +31,11 @@ void main(){
     vec3 ph = mix(vec3(0.32, 1.0, 0.42), vec3(0.86, 0.94, 1.0), white);      // green phosphor, or white (newer tubes)
     c = ph * l * 1.1;
     float r = length(p) / 0.48;                                               // the round field of the eyepiece
-    c *= smoothstep(1.0, 0.86, r) * (1.0 - 0.35 * r * r);
+    c *= (1.0 - smoothstep(0.86, 1.0, r)) * (1.0 - 0.35 * r * r);
   } else if (mode > 1.5) {                              // binoculars
     vec2 q = p; float d1 = length(q - vec2(-0.2, 0.0)), d2 = length(q - vec2(0.2, 0.0));
     float r = min(d1, d2) / 0.44;
-    float m = smoothstep(1.0, 0.9, r);
+    float m = (1.0 - smoothstep(0.9, 1.0, r));
     c *= m * (1.0 - 0.3 * r * r);
     c = mix(c, c * vec3(0.98, 1.0, 1.03), 0.5);                               // a slightly cool coated lens
     if (reticle > 0.5) {

@@ -75,7 +75,7 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
 `tests/regression`. Losowość ma ziarno, więc wynik jest zawsze ten sam.
 
-- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa), `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne), `tools.mjs` (ścieżki, kontrola jakości, poligon, blog, doktor — na małej kopii repozytorium) i `gameui.mjs` (drzewka ulepszeń) — bez
+- `numbered.mjs` (punkty #322–#449 z `AI_COLLABORATION.md`, numery `N-…`; próby stron z tymi numerami — `pages.mjs`, narzędzi — `tools.mjs`), `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa), `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne), `tools.mjs` (ścieżki, kontrola jakości, poligon, blog, doktor — na małej kopii repozytorium) i `gameui.mjs` (drzewka ulepszeń) — bez
   przeglądarki, ok. 20 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
   i `Worker` (`env.mjs`). `node tools/quality/tests/run.mjs [folder] [--only=P-61]` — `folder` to inna kopia repozytorium.
 - `pages.mjs` — to, co wymaga strony (biologia, film, player, gra, miasto): tryb `tests` części w przeglądarce.
@@ -107,7 +107,7 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   prototypu, `'x', { n: Infinity, … }`) i z **przykładów w `docs/`** (`NazwaApi.metoda(…)` z literałami): liczby
   zamienione na `Infinity` / `1e300` / `0` / `-1` / `NaN`, napisy na `'__proto__'`, liczności (`n`, `count`, `sec`,
   `power`, `density`) dopisane do obiektu. Potem zasób: `save('qualityProbe')` → zapis w `gameLab.assets.v1` popsuty
-  jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/hang` (wywołanie nie wróciło w 20 s ani w dogrywce
+  jak w `mutate` (6 wariantów) → `load('qualityProbe')`. Zgłasza: `api/after-history` (limit przekroczony tylko po wcześniejszych wywołaniach, na świeżej stronie już nie — uwaga), `api/hang` (wywołanie nie wróciło w 20 s ani w dogrywce
   do 2 min — pętla bez końca), `api/slow` (ostrzeżenie: wróciło dopiero w dogrywce — ciężka praca na wolnej maszynie, np.
   GitHub Actions z programową kartą graficzną; 2026-12-20 wszystkie „zawieszenia” z CI wracały lokalnie w sekundach;
   wynik takiego wywołania jest oceniany jak każdy inny), `api/context-lost` (niepełne: strona zamknięta albo przerwana),

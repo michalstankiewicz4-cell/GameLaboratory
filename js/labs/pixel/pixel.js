@@ -13,6 +13,7 @@ import { encodeGIF } from '../../render/pixel/gif.js';
 import { SPRITES } from '../../render/pixel/sprites.js';
 import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { savePNG } from '../shared/png.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -26,7 +27,7 @@ const S_DEF = {
 };
 const INT = ['w', 'h', 'autoN', 'zoom', 'fps', 'seed', 'frames', 'steps', 'ss', 'gSeed', 'gFrames'];
 const CHOICES = {
-  ...rangeChoices(['w', 'h', 'autoN', 'ditherK', 'zoom', 'fps', 'seed', 'frames', 'yaw', 'pitch', 'zoom3d', 'lightAz', 'lightEl', 'steps', 'contrast', 'hueShift', 'ambient', 'ss', 'inner', 'gSeed', 'gFrames']),
+  ...rangeChoices(['w', 'h', 'autoN', 'ditherK', 'zoom', 'fps', 'seed', 'frames', 'yaw', 'pitch', 'zoom3d', 'lightAz', 'lightEl', 'steps', 'contrast', 'hueShift', 'ambient', 'ss', 'inner', 'gSeed', 'gFrames'], (k) => (k === 'fps' ? 'animFps' : k)),   // „fps” na stronie to licznik klatek w dolnym pasku
   mode: ['3d', 'gen', 'draw'], palette: ownKey(PALETTES), dither: ['none', 'bayer2', 'bayer4'], outline: ['none', 'dark', 'selout'],
   sub: (v) => SUBJECT_IDS.includes(v), gen: (v) => GENERATOR_IDS.includes(v),
   gp: (v) => Object.values(v).every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 6.29),
@@ -84,7 +85,8 @@ function run() {
   }, 60);
 }
 function afterFrames() { doctorView = null; if (S.mode === 'draw') drawStatus(); doctor(); draw(); }
-function drawStatus() { $('status').textContent = `drawing · ${frames.length} frame${frames.length > 1 ? 's' : ''} · ${frames[0].w}×${frames[0].h} · ${colorsOf(frames).length} colours`; }
+let notSaved = '';   // dlaczego ostatnia zmiana rysunku nie jest zapisana
+function drawStatus() { $('status').textContent = `drawing · ${frames.length} frame${frames.length > 1 ? 's' : ''} · ${frames[0].w}×${frames[0].h} · ${colorsOf(frames).length} colours${notSaved ? ' · ' + notSaved : ''}`; }
 
 /* ---------------- preview ---------------- */
 const view = $('stage'), vg = view.getContext('2d');
@@ -172,7 +174,8 @@ view.addEventListener('contextmenu', (e) => { if (S.mode === 'draw') e.preventDe
 function afterEdit() { doc.frames = frames; saveDoc(); drawStatus(); doctor(); draw(); }
 // a drawing with more colours than the text format holds is not saved over the last good one (a warning in the console)
 function saveDoc() {
-  let t; try { t = toText(); } catch (e) { if (window.LabLog) LabLog.warn('Drawing not saved: ' + e.message); return; }
+  let t; try { t = toText(); } catch (e) { const m = 'Drawing not saved: ' + e.message + ' (the last saved version stays)'; if (window.LabLog) window.LabLog.add('warn', m); notSaved = m; return; }
+  notSaved = '';
   try { localStorage.setItem(KEY + '.doc', JSON.stringify(t)); } catch { /* full or private */ }
 }
 // text format: { w, h, palette: { char: '#hex' }, frames: [[row strings]] } — '.' is empty
@@ -223,7 +226,7 @@ function download(blob, name) { const a = el('a', { href: URL.createObjectURL(bl
 const baseName = () => (S.mode === '3d' ? S.sub + (S.option ? '-' + S.option : '') : S.mode === 'gen' ? S.gen : 'drawing') + `-${frames[0].w}x${frames[0].h}`;
 function exportPNG(which) {
   const sc = +$('exScale').value, k = shown % frames.length, img = which === 'sheet' ? sheet(frames) : frames[k], name = `${baseName()}${which === 'sheet' ? '-sheet' : '-f' + (k + 1)}@${sc}x.png`;   // nazwa z chwili kliknięcia, razem z obrazem
-  toCanvas(img, sc).toBlob((b) => download(b, name), 'image/png');
+  savePNG(toCanvas(img, sc), name, (t) => { $('status').textContent = t; });
 }
 function exportGIF() { const sc = +$('exScale').value; download(new Blob([encodeGIF(frames, { delay: 1000 / S.fps, scale: sc })], { type: 'image/gif' }), `${baseName()}@${sc}x.gif`); }
 
@@ -269,12 +272,12 @@ const bind = (id, key, fmt = (v) => v, num = true, after = run) => {
 };
 bind('palette', 'palette', undefined, false); bind('autoN', 'autoN', (v) => v); bind('dither', 'dither', undefined, false); bind('ditherK', 'ditherK', (v) => Math.round(v * 100) + ' %');
 bind('outline', 'outline', undefined, false); bind('corners', 'corners'); bind('orphans', 'orphans'); bind('perfect', 'perfect');
-bind('zoom', 'zoom', (v) => v + '×', true, draw); bind('fps', 'fps', (v) => v + ' fps', true, () => {});
+bind('zoom', 'zoom', (v) => v + '×', true, draw); bind('animFps', 'fps', (v) => v + ' fps', true, () => {});
 bind('sub', 'sub', undefined, false, () => { subjectUI(); run(); }); bind('option', 'option', undefined, false); bind('seed', 'seed'); bind('frames', 'frames'); bind('anim', 'anim', undefined, false);
 bind('yaw', 'yaw', (v) => v + '°'); bind('pitch', 'pitch', (v) => v + '°'); bind('zoom3d', 'zoom3d', (v) => v.toFixed(2) + '×'); bind('lightAz', 'lightAz', (v) => v + '°'); bind('lightEl', 'lightEl', (v) => v + '°');
 bind('steps', 'steps', (v) => v); bind('contrast', 'contrast', (v) => v.toFixed(2)); bind('hueShift', 'hueShift', (v) => v.toFixed(2)); bind('ambient', 'ambient', (v) => Math.round(v * 100) + ' %'); bind('ss', 'ss', (v) => v + '×'); bind('inner', 'inner', (v) => (v ? v.toFixed(3) : 'off'));
 bind('gen', 'gen', undefined, false, () => { S.gFrames = GENERATORS[S.gen].frames; $('gFrames').value = S.gFrames; genUI(); run(); }); bind('gSeed', 'gSeed'); bind('gFrames', 'gFrames');
-for (const id of ['w', 'h']) $(id).addEventListener('change', () => { S[id] = Math.max(4, Math.min(256, +$(id).value | 0)); syncRes(); save(); if (S.mode === 'draw') { pushUndo(); doc.frames = doc.frames.map((f) => fit(f, S.w, S.h)); frames = doc.frames; afterFrames(); } else run(); });
+for (const id of ['w', 'h']) $(id).addEventListener('change', () => { S[id] = Math.max(4, Math.min(256, +$(id).value | 0)); syncRes(); save(); if (S.mode === 'draw') { pushUndo(); doc.frames = doc.frames.map((f) => fit(f, S.w, S.h)); frames = doc.frames; saveDoc(); afterFrames(); } else run(); });
 $('sizes').replaceChildren(...[16, 24, 32, 48, 64, 96, 128].map((n) => el('button', { type: 'button', textContent: n, onclick: () => { S.w = S.h = n; syncRes(); save(); $('w').dispatchEvent(new Event('change')); } })));
 $('views').replaceChildren(...[['Front', 0, 0], ['¾', 35, 20], ['Side', 90, 0], ['Isometric', 45, 30], ['Top-down ¾', 0, 55], ['Top', 0, 89]].map(([t, y, p]) => el('button', { type: 'button', textContent: t, onclick: () => { S.yaw = y; S.pitch = p; $('yaw').value = y; $('pitch').value = p; $('yawV').textContent = y + '°'; $('pitchV').textContent = p + '°'; save(); run(); } })));
 $('newSeed').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 9999); $('seed').value = S.seed; save(); run(); };
@@ -290,12 +293,14 @@ $('tools').replaceChildren(...TOOLS.map(([t, label]) => el('button', { type: 'bu
 $('tools').children[0].classList.add('on');
 $('color').value = doc.color; $('color').oninput = () => { doc.color = $('color').value; if (!doc.palette.includes(doc.color)) doc.palette.push(doc.color); swatches(); };
 const full = () => { if (doc.frames.length < TEXT_FRAMES) return false; $('status').textContent = `a drawing holds at most ${TEXT_FRAMES} frames`; return true; };   // więcej nie zmieści zapis
-$('fAdd').onclick = () => { if (full()) return; pushUndo(); doc.frames.splice(shown + 1, 0, new PixelImage(S.w, S.h)); frames = doc.frames; shown++; afterEdit(); };
+$('fAdd').onclick = () => { if (full()) return; pushUndo(); doc.frames.splice(shown + 1, 0, new PixelImage(frames[0].w, frames[0].h)); frames = doc.frames; shown++; afterEdit(); };
 $('fDup').onclick = () => { if (full()) return; pushUndo(); doc.frames.splice(shown + 1, 0, frames[shown].clone()); frames = doc.frames; shown++; afterEdit(); };
 $('fDel').onclick = () => { if (doc.frames.length < 2) return; pushUndo(); doc.frames.splice(shown, 1); frames = doc.frames; shown = Math.max(0, shown - 1); afterEdit(); };
-$('clear').onclick = () => { pushUndo(); frames[shown] = new PixelImage(S.w, S.h); doc.frames = frames; afterEdit(); };
-$('undo').onclick = () => { if (!undo.length) return; redo.push(doc.frames.map((f) => f.clone())); doc.frames = undo.pop(); frames = doc.frames; shown = Math.min(shown, frames.length - 1); afterEdit(); };
-$('redo').onclick = () => { if (!redo.length) return; undo.push(doc.frames.map((f) => f.clone())); doc.frames = redo.pop(); frames = doc.frames; afterEdit(); };
+$('clear').onclick = () => { pushUndo(); frames[shown] = new PixelImage(frames[0].w, frames[0].h); doc.frames = frames; afterEdit(); };
+// po cofnięciu zmiany rozmiaru wymiary w oknie są znów wymiarami rysunku
+const sizeOfDoc = () => { if (S.w === frames[0].w && S.h === frames[0].h) return; S.w = frames[0].w; S.h = frames[0].h; syncRes(); save(); };
+$('undo').onclick = () => { if (!undo.length) return; redo.push(doc.frames.map((f) => f.clone())); doc.frames = undo.pop(); frames = doc.frames; sizeOfDoc(); shown = Math.min(shown, frames.length - 1); afterEdit(); };
+$('redo').onclick = () => { if (!redo.length) return; undo.push(doc.frames.map((f) => f.clone())); doc.frames = redo.pop(); frames = doc.frames; sizeOfDoc(); afterEdit(); };
 $('onion').onchange = draw;
 $('loadSample').onclick = () => { fromText(SPRITES[$('sample').value]); };
 $('textOut').onclick = () => { try { $('text').value = JSON.stringify(toText(), null, 1); $('textMsg').textContent = ''; } catch (e) { $('textMsg').textContent = 'Not exported: ' + e.message; } };

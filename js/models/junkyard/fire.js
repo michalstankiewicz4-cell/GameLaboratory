@@ -23,7 +23,7 @@ export class Fire {
           float s = uSmoke > 0.5 ? (0.4 + t * 1.6) : (1.0 - t) * (0.6 + aSeed.x * 0.6);
           gl_PointSize = (t < 0.0 || t > 1.0) ? 0.0 : uSize * s / -mv.z; }`,
       fragmentShader: `varying float vT; uniform float uSmoke; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard;
-        float a = smoothstep(0.5, 0.0, d);
+        float a = (1.0 - smoothstep(0.0, 0.5, d));
         vec3 col = uSmoke > 0.5 ? vec3(0.22, 0.21, 0.2) : mix(vec3(1.0, 0.85, 0.4), vec3(0.9, 0.2, 0.02), vT);
         gl_FragColor = vec4(col, a * (uSmoke > 0.5 ? 0.35 * (1.0 - vT) : (1.0 - vT) * 0.9)); }`,
     });

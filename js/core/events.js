@@ -13,17 +13,17 @@ export function createEvents({ log } = {}) {
   const subs = new Map(), past = [];
   const list = (name) => { if (!subs.has(name)) subs.set(name, new Set()); return subs.get(name); };
   const bus = {
-    on(name, fn) { list(name).add(fn); return () => list(name).delete(fn); },
+    on(name, fn) { list(name).add(fn); return () => { const s = subs.get(name); if (s) { s.delete(fn); if (!s.size) subs.delete(name); } }; },
     once(name, fn) { const off = bus.on(name, (d, n) => { off(); fn(d, n); }); return off; },
     emit(name, data = {}) {
       past.push({ name, data: copy(data), t: Date.now() }); if (past.length > 200) past.shift();
       if (log) { try { log(name, data); } catch (e) { console.error(`event "${name}": the log failed`, e); } }   // dziennik jest dodatkiem: zdarzenie idzie dalej
       // błąd jednego słuchacza nie zatrzymuje pozostałych ani klatki, która wysłała zdarzenie (trafia do konsoli)
-      for (const fn of [...list(name), ...list('*')]) {
+      for (const fn of [...(subs.get(name) || []), ...(subs.get('*') || [])]) {
         try { fn(data, name); } catch (e) { console.error(`event "${name}": a listener failed`, e); }
       }
     },
-    history: (n = 20) => past.slice(-n).map((e) => ({ ...e, data: copy(e.data) })),
+    history: (n = 20) => past.slice(Math.max(0, past.length - (Number.isFinite(+n) ? Math.max(0, Math.floor(+n)) : 20))).map((e) => ({ ...e, data: copy(e.data) })),
     // wszystkie subskrypcje zdjęte (koniec gry: zdarzenie wysłane później nie trafia do zwolnionego świata)
     clear() { subs.clear(); },
   };

@@ -138,7 +138,8 @@ export function createSettings(key = 'gamelab.settings.v1') {
   // (nieznana część — błąd bez zmiany: literówka nie kasuje wszystkich ustawień)
   st.reset = (part) => {
     if (part != null && !Object.hasOwn(DEFAULTS, part)) throw new Error(`settings.reset: unknown part "${part}" (${Object.keys(DEFAULTS).join(', ')} or nothing for all)`);
-    st.update((d) => { if (part != null) d[part] = clone(DEFAULTS[part]); else Object.assign(d, clone(DEFAULTS)); });
+    const d = clone(st.data); if (part != null) d[part] = clone(DEFAULTS[part]); else Object.assign(d, clone(DEFAULTS));
+    put(sanitize(d));   // bez custom(): powrót do domyślnych to nie ręczna zmiana presetu
   };
   st.onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };
   return st;

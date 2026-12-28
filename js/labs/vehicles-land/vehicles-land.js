@@ -15,8 +15,8 @@ import { createLander, landerDef } from "../../behaviors/land/lander.js";
 import { SPACE_NUMBERS } from "../../scene/behaviors.js";
 import { WEATHER } from "../../envs/sky/skykit.js";
 import { LOOKS } from "../../envs/water/waterkit.js";
-import { sampleHeight, TERRAIN_DEFAULTS } from "../../envs/land/landkit.js";
-import { WORLD_DEFAULTS } from "../../envs/land/regionkit.js";
+import { sampleHeight } from "../../envs/land/landkit.js";
+import { landSave, readSave } from "../shared/lab-saves.js";
 import { hearModel } from "../../audio/model-sounds.js";
 import { mixer } from "../../audio/mixer.js";
 import { createRailSounds } from "../../audio/rail-sounds.js";
@@ -383,9 +383,7 @@ function frame() {
 }
 // the land lab's settings saved in this browser (gameLab.land.v1: map, water, weather; its defaults if nothing is saved)
 function landLabSaved() {
-  let saved = null; try { saved = JSON.parse(localStorage.getItem("gameLab.land.v1") || "null"); } catch { saved = null; }
-  return { map: { ...TERRAIN_DEFAULTS, ...(saved && saved.map) }, water: { ...WORLD_DEFAULTS, ...(saved && saved.water) },
-    sky: { weather: "fair", sunEl: 24, sunAz: 210, ...(saved && saved.sky) } };
+  return landSave(readSave("gameLab.land.v1"));   // checked as in the land lab (js/labs/shared/lab-saves.js)
 }
 // where to start on the land lab's map: land 0.5–6 m above the sea, by the water, nearest the middle (a spiral search)
 function startSpot(T) {

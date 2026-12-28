@@ -123,13 +123,14 @@ export const BEHAVIORS = {
       const sim = createFlight(F, mass, { p: [obj.pos[0], onGround ? g0 + rest.y : obj.pos[1], obj.pos[2]], yaw: obj.rot[1] * D2R, pitch: onGround ? -rest.pitch : 0 });
       const s = sim.state, root = built.root;
       if (!onGround) { const fwd = sim.qRot(s.q, [0, 0, 1]), v0 = (info.maxSpeed || 120) * 0.6; s.v = fwd.map((x) => x * v0); }   // w powietrzu: start w locie
-      let thr = onGround ? 0 : 0.7, tAcc = 0; const work = workPart(k);
+      let thr = onGround ? 0 : 0.7, tAcc = 0, gear = true, flaps = false; const work = workPart(k);
       return {
         state: s,
         step(dt, c) {
           if (c.throttle != null) thr = Math.max(0, Math.min(1, c.throttle));
+          if (c.gear != null) gear = c.gear !== false; if (c.flaps != null) flaps = !!c.flaps;   // przełączniki zostają, gdy sterowanie o nich nie mówi
           const ctrl = { throttle: thr, elevator: c.elevator || 0, aileron: -(c.aileron || 0), rudder: -(c.rudder || 0),   // fizyka: dodatnie w lewo; klawisze: → i E w prawo
-            flaps: c.flaps ? 1 : 0, gear: c.gear === false ? 0 : 1, brake: c.brake || 0 };
+            flaps: flaps ? 1 : 0, gear: gear ? 1 : 0, brake: c.brake || 0 };
           const n = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / n;   // stały mały krok fizyki
           const gh = world.groundAt || (() => 0);   // teren z laboratorium lądu albo poziom 0
           const env = { g: world.gravity ?? G, rho: world.airDensity ?? AIR };   // planeta
@@ -142,8 +143,8 @@ export const BEHAVIORS = {
         reset() { if (k.update) for (let i = 0; i < 200; i++) k.update(0, 0.05, { throttle: 0, gear: true, flaps: 0 }); },
         hud: () => ({ speed: s.ias * 3.6, unit: 'km/h', alt: s.p[1], throttle: thr, stall: s.stall, crashed: s.crashed, onGround: s.onGround }),
         signals: () => ({ moving: s.V > MOVING, airborne: !s.onGround && !s.crashed, stall: !!s.stall, crashed: !!s.crashed }),
-        save: () => saveOf(s, { thr, t: tAcc }, work),
-        load(d) { loadInto(s, d, work); if (d.thr != null) thr = +d.thr; if (d.t != null) tAcc = +d.t; },
+        save: () => saveOf(s, { thr, t: tAcc, gear, flaps }, work), switches: () => ({ gear, flaps }),
+        load(d) { loadInto(s, d, work); if (d.thr != null) thr = +d.thr; if (d.t != null) tAcc = +d.t; gear = d.gear !== false; flaps = d.flaps === true; },
       };
     },
   },

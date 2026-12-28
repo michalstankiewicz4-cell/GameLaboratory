@@ -500,6 +500,8 @@ export function biomeAt(T, x, z) {
 // (layout 'planet' with map.heights { h, ice } — the ground of a planet, js/envs/land/planet.js)
 export function generateWorld(map, water = {}) {
   const o = { ...WORLD_DEFAULTS, ...water }, t0 = performance.now();
+  // siatka map.res × map.res: przed pierwszą tablicą (brak pola — z TERRAIN_DEFAULTS)
+  if (map.res !== undefined && !(Number.isFinite(map.res) && map.res >= 2 && map.res <= 4096)) throw new Error(`terrain: res — 2 to 4096 texels a side (got ${map.res})`);
   let T, R;
   if (o.layout === 'planet' && map.heights) {
     // ląd z planety (js/envs/land/planet.js): wysokości gotowe; morze otwarte, gdzie zamarznięte — lód; bez rzek

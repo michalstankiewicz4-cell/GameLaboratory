@@ -20,6 +20,7 @@ import { createDestructMode } from './destruct/destruct.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { savePNG } from '../shared/png.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -149,7 +150,7 @@ function drawMaps() {
   box.replaceChildren(...Object.entries(tileCanvases(t)).map(([name, c]) => {
     const fig = el('figure', { className: 'mapTile', title: `${name} · ${t.w} × ${t.h} px (${fm(t.wm, 2)} × ${fm(t.hm, 2)} m) — save as PNG` });
     c.className = 'mapImg'; fig.append(c, el('figcaption', { textContent: name }));
-    fig.onclick = () => c.toBlob((bl) => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `city-${spec.type}-${sel.value.replace(':', '-')}-${name.split(' ')[0].toLowerCase()}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+    const file = `city-${spec.type}-${sel.value.replace(':', '-')}-${name.split(' ')[0].toLowerCase()}.png`; fig.onclick = () => savePNG(c, file, status);
     return fig;
   }));
 }
@@ -347,7 +348,7 @@ addEventListener('keydown', (e) => {
 // CityApi: make(opis) — zbuduj (zwraca opis po sprawdzeniu); spec — obecny opis; types — rodzaje; footprints — obrysy;
 // info — liczby budynku; save(nazwa) — zasób „building”; night(0…1) — pora: noc, okna świecą
 window.CityApi = {
-  make: async (d) => { spec = normalizeSpec(d && d.landmark && LANDMARK_IDS.includes(d.landmark) ? { ...landmarkStyle(d.landmark), ...d } : d); L.src = spec.landmark ? 'osm:' + spec.landmark : 'type:' + spec.type; $('type').value = L.src; L.lodAt = 0; show(); await rebuild(); if (buildErr) throw buildErr; aimCam('corner'); return JSON.parse(JSON.stringify(spec)); },   // błąd budowy — odrzucona obietnica
+  make: async (d) => { const mine = spec = normalizeSpec(d && d.landmark && LANDMARK_IDS.includes(d.landmark) ? { ...landmarkStyle(d.landmark), ...d } : d); L.src = spec.landmark ? 'osm:' + spec.landmark : 'type:' + spec.type; $('type').value = L.src; L.lodAt = 0; show(); await rebuild(); if (spec !== mine) throw new Error('make: replaced by a newer building before this one was shown'); if (buildErr) throw buildErr; aimCam('corner'); return JSON.parse(JSON.stringify(mine)); },   // błąd budowy albo zastąpienie nowszym żądaniem — odrzucona obietnica
   get spec() { return JSON.parse(JSON.stringify(spec)); },
   types: Object.fromEntries(TYPE_IDS.map((k) => [k, TYPES[k].label])),
   landmarks: Object.fromEntries(LANDMARK_IDS.map((k) => [k, landmarkInfo(k).name])),

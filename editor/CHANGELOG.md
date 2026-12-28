@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.9 — 2026-12-28
+
+### Naprawione
+- Ostatnia zmiana zapisuje się także przy zamykaniu strony, a przy dwóch plikach wczytuje się wybrany później.
+- Moduł bazy staje w miejscu kliknięcia i liczy skalę sąsiada, a panel skryptów pokazuje nową nazwę obiektu.
+- Lekarz sceny przyjmuje podziemie bez jaskini. Szczegóły: główny `CHANGELOG.md`, program 0.204.15.
+
 ## 0.89.8 — 2026-12-28
 
 ### Naprawione

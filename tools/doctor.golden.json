@@ -1936,6 +1936,126 @@
    "sliver": "f27d6def"
   }
  },
+ "chem/setup-burette": {
+  "counts": {
+   "sliver": 3,
+   "speck": 2,
+   "uvsmear": 4,
+   "uvstretch": 1
+  },
+  "fingerprint": {
+   "drawCalls": 838,
+   "materials": 595,
+   "size": [
+    4.83,
+    2.7,
+    2.34
+   ],
+   "triangles": 578256
+  },
+  "where": {
+   "sliver": "5f57a11a",
+   "speck": "582887c6",
+   "uvsmear": "84fd8331",
+   "uvstretch": "087c657d"
+  }
+ },
+ "chem/setup-distill": {
+  "counts": {
+   "sliver": 2,
+   "speck": 1,
+   "uvsmear": 2,
+   "uvstretch": 1
+  },
+  "fingerprint": {
+   "drawCalls": 850,
+   "materials": 594,
+   "size": [
+    4.83,
+    2.7,
+    2.53
+   ],
+   "triangles": 588642
+  },
+  "where": {
+   "sliver": "eca6902e",
+   "speck": "0ea19ec7",
+   "uvsmear": "60d7001a",
+   "uvstretch": "087c657d"
+  }
+ },
+ "chem/setup-filter": {
+  "counts": {
+   "sliver": 3,
+   "speck": 1,
+   "uvsmear": 2,
+   "uvstretch": 1
+  },
+  "fingerprint": {
+   "drawCalls": 815,
+   "materials": 593,
+   "size": [
+    4.83,
+    2.7,
+    2.44
+   ],
+   "triangles": 575938
+  },
+  "where": {
+   "sliver": "30c799e1",
+   "speck": "0ea19ec7",
+   "uvsmear": "60d7001a",
+   "uvstretch": "087c657d"
+  }
+ },
+ "chem/setup-reflux": {
+  "counts": {
+   "sliver": 2,
+   "speck": 1,
+   "uvsmear": 2,
+   "uvstretch": 1
+  },
+  "fingerprint": {
+   "drawCalls": 829,
+   "materials": 581,
+   "size": [
+    4.83,
+    2.6,
+    2.38
+   ],
+   "triangles": 561702
+  },
+  "where": {
+   "sliver": "eca6902e",
+   "speck": "0ea19ec7",
+   "uvsmear": "60d7001a",
+   "uvstretch": "087c657d"
+  }
+ },
+ "chem/setup-tube": {
+  "counts": {
+   "sliver": 3,
+   "speck": 2,
+   "uvsmear": 2,
+   "uvstretch": 1
+  },
+  "fingerprint": {
+   "drawCalls": 806,
+   "materials": 588,
+   "size": [
+    4.83,
+    2.7,
+    2.42
+   ],
+   "triangles": 580974
+  },
+  "where": {
+   "sliver": "2168cd65",
+   "speck": "7be63609",
+   "uvsmear": "60d7001a",
+   "uvstretch": "087c657d"
+  }
+ },
  "chem/spatula": {
   "counts": {},
   "fingerprint": {

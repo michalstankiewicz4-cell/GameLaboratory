@@ -90,7 +90,7 @@ export function clearHose({ a, da, b, db, di = 0.012, wall = 0.003, fluid = 'wat
   };
   place();
   g.children.filter((o) => o.userData.fit).forEach((f) => f.traverse((o) => { if (o.isMesh) o.userData.doctorOk = 'floating'; }));   // króćce łączy przezroczysty wąż (doktor nie widzi go jako bryły)
-  g.userData = { di, wall, L, path, mass: L * Math.PI * (ro * ro - di * di / 4) * 1300, fluid,
+  g.userData = { own: [pvc, braid.t, braidM.material, liq.normalMap, liq, bub.material], di, wall, L, path, mass: L * Math.PI * (ro * ro - di * di / 4) * 1300, fluid,
     setFlow: (vel, isFull = true) => { v = vel; full = isFull; core.visible = full; },
     tick: (dt) => { s += v * dt; liq.normalMap.offset.y = (-s / 0.02) % 1; place(); },
     ports: { a: port(EN ? 'End A (hose barb)' : 'Koniec A (króciec z karbami)', DOMAIN.fluid, 'króciec'), b: port(EN ? 'End B (hose barb)' : 'Koniec B (króciec z karbami)', DOMAIN.fluid, 'króciec') } };

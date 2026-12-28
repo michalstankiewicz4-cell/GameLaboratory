@@ -100,7 +100,7 @@ function loadText(text, label) {
 // bo błąd na literę da się porównać między jednostkami.
 function sendData() {
   if (!corpus) return;
-  unitInfo = null; reachDone.length = 0; have.clear(); for (const k in extras) delete extras[k];
+  dropFinetune(); unitInfo = null; reachDone.length = 0; have.clear(); for (const k in extras) delete extras[k];
   $('train').disabled = true; resetLearn(); renderTokView();
   worker.postMessage({ cmd: 'data', text: corpus, chars: vocab.chars, label: dataLabel, unit: $('unit').value });
 }
@@ -224,7 +224,8 @@ function gpuNote() {
   else notice(`Karta graficzna niedostępna: ${gpuState.msg}. Liczę na procesorze.`);
 }
 // ---------- nauka ----------
-let series = { train: [], val: [] }, live = null, training = false;
+let series = { train: [], val: [] }, live = null, training = false, ftNo = 0, ftWait = false;   // ftWait — dostrajanie czeka na plik rozmów (jeszcze nie w wątku), ftNo — numer prośby
+const idle = () => { training = false; $('train').disabled = !unitInfo; $('stop').disabled = true; };
 const extras = {};                     // ostatnie wizualizacje z wątku, osobno dla każdego kroku
 const reachDone = [];                  // zakończone pomiary zasięgu pamięci, do porównania RNN i GRU
 const have = new Set();                // kroki, dla których istnieje model (wytrenowany albo wczytany)
@@ -254,14 +255,17 @@ $('train').addEventListener('click', () => {
 });
 let dialogText = null;
 async function startFinetune() {
-  const hp = hpValues('chat');
+  const hp = hpValues('chat'), no = ++ftNo; ftWait = true;
   $('sample').textContent = 'Dostrajam: sieć zaczyna od tego, co umie po nauce na tekście bazowym…';
   try {
-    if (!dialogText) dialogText = await (await fetch('../data/lang/rozmowy/rozmowy.txt')).text();
+    if (!dialogText) { const r = await fetch('../data/lang/rozmowy/rozmowy.txt'); if (!r.ok) throw new Error('HTTP ' + r.status); dialogText = await r.text(); }
+    if (no !== ftNo) return;   // w czasie pobierania: Stop albo inny tekst
+    ftWait = false;
     worker.postMessage({ cmd: 'finetune', base: hp.base, hp, dialog: dialogText });
-  } catch (e) { showErr('Nie udało się wczytać rozmów (data/lang/rozmowy/rozmowy.txt). Strona musi być otwarta przez serwer.'); training = false; $('train').disabled = false; $('stop').disabled = true; }
+  } catch (e) { if (no !== ftNo) return; ftWait = false; showErr('Nie udało się wczytać rozmów (data/lang/rozmowy/rozmowy.txt). Strona musi być otwarta przez serwer.'); idle(); }
 }
-$('stop').addEventListener('click', () => worker.postMessage({ cmd: 'stop' }));
+function dropFinetune() { if (!ftWait) return false; ftNo++; ftWait = false; idle(); return true; }
+$('stop').addEventListener('click', () => { if (dropFinetune()) $('sample').textContent = 'Zatrzymane, zanim nauka się zaczęła.'; else worker.postMessage({ cmd: 'stop' }); });
 $('temp').addEventListener('input', () => $('tempOut').textContent = (+$('temp').value).toFixed(1).replace('.', ','));
 let sampleId = 0;
 $('gen').addEventListener('click', () => worker.postMessage({ cmd: 'sample', kind: cur, prompt: $('prompt').value, temp: +$('temp').value, len: 400, id: ++sampleId }));
@@ -280,7 +284,7 @@ function selectStep(kind) { cur = kind; renderSteps(); renderExplain(); renderHP
 
 worker.onmessage = e => {
   const m = e.data;
-  if (m.type === 'error') { showErr(m.msg); training = false; $('train').disabled = false; $('stop').disabled = true; chatBusy(false); return; }
+  if (m.type === 'error') { showErr(m.msg); idle(); chatBusy(false); return; }
   if (m.type === 'ftinfo') { ftInfo = m; notice(`Rozmowy: ${m.conv} dialogów (${m.conv - m.val} do nauki, ${m.val} do sprawdzania), ${m.tokens.toLocaleString('pl')} jednostek tekstu, z czego ${m.learn.toLocaleString('pl')} to kwestie Sieci.`); return; }
   if (m.type === 'chat') { chatAnswer(m); return; }
   if (m.type === 'tokprogress') { $('paramNote').textContent = `Buduję słownik tokenów: ${m.r} / ${m.n} sklejeń…`; return; }
@@ -309,8 +313,16 @@ worker.onmessage = e => {
     if (m.same && m.val != null) { runs.push({ kind: m.kind, label: runLabel(m.kind, m.hp || {}) + unitLabel() + ' · wczytany', params: m.params, val: pc(m.val), sample: m.sample }); renderCmp(); }
     return;
   }
+  if (m.type === 'dropped') { idle(); return; }   // trening na poprzednim tekście: przerwany bez wyniku
   if (m.type !== 'progress' && m.type !== 'done') return;
-  if (m.kind !== cur) return;
+  // koniec treningu dotyczy całej strony (przyciski, lista modeli, porównanie), także gdy na ekranie jest inny krok
+  if (m.type === 'done') {
+    idle(); have.add(m.kind); $('gen').disabled = $('saveModel').disabled = !have.has(cur);
+    if (m.reach) { reachDone.push({ label: runLabel(m.kind, m.hp), r: m.reach }); if (reachDone.length > 4) reachDone.shift(); }
+    runs.push({ kind: m.kind, label: runLabel(m.kind, m.hp || hpValues(m.kind)) + unitLabel(), params: m.params, val: pc(m.val), sample: m.sample, stopped: m.stopped, ms: m.ms, device: m.device });
+    renderCmp();
+  }
+  if (m.kind !== cur) { if (m.heat || m.emb || m.reach || m.neurons || m.attn) extras[m.kind] = { ...(extras[m.kind] || {}), ...pickExtras(m) }; return; }
   if (m.train != null) series.train.push([m.step, m.train]);
   if (m.val != null && (!series.val.length || series.val[series.val.length - 1][0] !== m.step)) series.val.push([m.step, m.val]);
   live = m;
@@ -318,12 +330,7 @@ worker.onmessage = e => {
   drawChart(); renderMetrics(m);
   if (m.sample) $('sample').textContent = m.sample;
   if (m.type === 'done') {
-    training = false; have.add(m.kind);
-    $('train').disabled = false; $('stop').disabled = true; $('gen').disabled = false; $('saveModel').disabled = false;
     if (m.restored) notice(`Pod koniec błąd sprawdzający zaczął rosnąć, więc zostawiłem wersję sieci z kroku ${m.bestStep.toLocaleString('pl')} (najlepszą). Tak działa „wczesne zatrzymanie”.`);
-    if (m.reach) { reachDone.push({ label: runLabel(m.kind, m.hp), r: m.reach }); if (reachDone.length > 4) reachDone.shift(); drawViz(); }
-    runs.push({ kind: m.kind, label: runLabel(m.kind, m.hp || hpValues(m.kind)) + unitLabel(), params: m.params, val: pc(m.val), sample: m.sample, stopped: m.stopped, ms: m.ms, device: m.device });
-    renderCmp();
   }
 };
 function pickExtras(m) { const o = {}; ['heat', 'emb', 'reach', 'neurons', 'attn'].forEach(k => { if (m[k]) o[k] = m[k]; }); if (m.hp) o.hp = m.hp; return o; }

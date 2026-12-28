@@ -3,7 +3,7 @@
 // pathTrack) — fizyka i grafika mają ten sam tor. Moduł ES z three r186 (vendor).
 // buildPathTrack(track, { lift, sleepers, ballast }) → Group; lift — główka szyny nad osią toru z track.height(s) [m].
 import * as THREE from '../../../../vendor/three/three.module.js';
-import { RAIL_HALF, SL } from '../../train/data.js';
+import { MAX_SAMPLES, RAIL_HALF, SL } from '../../train/data.js';
 import { railProfile, BALLAST } from './profile.js';
 
 let mats = null;
@@ -20,6 +20,8 @@ export function pathTrackMaterials() {
 
 // stacje wzdłuż osi: co `step` m na łukach, końce na prostych
 function stations(track, step) {
+  const all = track.segs.reduce((a, g) => a + (g.kind === 'line' ? 1 : Math.max(1, Math.ceil(g.len / step))), 1);
+  if (!(all <= MAX_SAMPLES)) throw new Error(`buildPathTrack: step ${step} m gives more than ${MAX_SAMPLES} stations — use a larger step`);
   const out = [];
   for (const g of track.segs) {
     const n = g.kind === 'line' ? 1 : Math.max(1, Math.ceil(g.len / step));

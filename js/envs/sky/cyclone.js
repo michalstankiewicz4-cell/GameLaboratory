@@ -109,8 +109,16 @@ export function cycloneWind(C0, t, out = [0, 0, 0], A0 = null) {
 }
 // numbers handed out: a copy with its own vectors and nested settings — changing it does not reach the cyclone
 const copyOf = (p) => ({ ...p, windDir: [...p.windDir], cyclone: { ...p.cyclone }, tornado: p.tornado && { ...p.tornado } });
+// ustawienia zasobu (scena): złe pole — domyślne, z wpisem w dzienniku; set() z API zgłasza błąd
+function soundOpts(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
+  const out = { ...o }, bad = [];
+  for (const k of [...Object.keys(RANGES), 'category', 'hemisphere']) if (k in out) { if (out[k] == null) { delete out[k]; continue; } try { checkCyclone({ [k]: out[k] }); } catch { delete out[k]; bad.push(k); } }
+  if (bad.length && typeof window !== 'undefined' && window.LabLog) window.LabLog.add('warn', `cyclone: ${bad.join(', ')} — not a valid value, the default is used`);
+  return out;
+}
 export function createCyclone(opts = {}) {
-  let C = opt(opts), time = C.t || 0, params = cycloneWeather(C, time);
+  let C = opt(soundOpts(opts)), time = C.t || 0, params = cycloneWeather(C, time);
   return {
     get opts() { return { ...C, t: time }; },
     get time() { return time; }, set time(v) { time = Math.max(0, v); params = cycloneWeather(C, time); },

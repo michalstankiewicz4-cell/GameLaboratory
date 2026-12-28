@@ -1,4 +1,5 @@
 // StreetKit — sygnalizator świetlny (buildTrafficLight) i cykl świateł (signalAt).
+import { disposeObject } from '../../render/dispose.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { geo } from './geom.js';
 
@@ -69,6 +70,7 @@ export function buildTrafficLight({ arm = 0, height = 3.2, backplate = true } = 
   const on = { red: ['red'], redYellow: ['red', 'yellow'], green: ['green'], yellow: ['yellow'], yellowBlink: ['yellow'], off: [] };
   const api = {
     group: g, head, state: 'off',
+    dispose() { disposeObject(g); },   // geometria i materiały tego sygnalizatora (żadne nie są wspólne)
     set(state, t = 0) {
       api.state = state;
       const lit = state === 'yellowBlink' && (t % 1.2) > 0.6 ? [] : on[state] || [];

@@ -11,6 +11,7 @@ export function createPID({ Kp = 0.005, Ti = 1.5, Td = 0, N = 10, min = 0, max =
     step(pv, dt) {
       st.pv = pv; st.e = st.sv - pv;
       if (!st.auto) { st.out = Math.max(min, Math.min(max, st.manual)); st.I = st.out - st.Kp * st.e; lastPv = pv; st.D = 0; st.P = st.Kp * st.e; return st.out; }
+      if (!(dt > 0 && Number.isFinite(dt))) return st.out;   // bez kroku czasu: bez różniczkowania i całkowania
       const dpv = lastPv === null ? 0 : (pv - lastPv) / dt; lastPv = pv;
       const a = st.Td > 0 ? st.Td / (st.Td + st.N * dt) : 0;
       st.D = a * st.D - (1 - a) * st.Kp * st.Td * dpv;

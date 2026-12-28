@@ -329,7 +329,7 @@ export function createWorld(scene, opts = {}) {
     for (const b of [...bodies]) removeBody(b);
     // odsłanianie porcjami przerwane: budynki z kolejki należą do starego świata
     for (const bld of revealing) { bld.shown = null; bld.pending = null; } revealing.clear();
-    batches.clear(); buildings.length = 0; grid.clear(); queue.clear(); fragCount = 0;
+    batches.clear(); buildings.length = 0; grid.clear(); queue.clear(); fragCount = 0; if (chips) chips.clear();
   }
   // koniec świata (scena po Stop): wszystko jak clear() i drobny gruz zdjęty ze sceny
   // trąba / tornado T ({ x, z, rc }): wiatr windAt(x, y, z, out) niszczy części w promieniu trzech rdzeni (szyby
@@ -342,7 +342,7 @@ export function createWorld(scene, opts = {}) {
     for (const b of bodies) if (b.state === 'sleep' && Math.hypot(b.p.x - T.x, b.p.z - T.z) < R) wake(b);
   }
   function dispose() { clear(); if (!own) W.groupLimit('debris', 0);   // limit był ustawieniem tego świata
-    if (chips) { scene.remove(chips.mesh); chips.mesh.geometry.dispose(); } }
+    if (chips) chips.dispose(); }
 
   /* ---------------- zapis gry (js/scene/save.js) ---------------- */
   // stan budynków (części: stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków

@@ -131,6 +131,7 @@ export function normalizeSpec(s0 = {}) {
   if (out.groundH < 2.4) { out.ground.front = out.ground.sides = 'wall'; out.ground.entrances = 0; }   // niski parter (część z mapy): mur
   if (!out.footprint.arm) out.footprint.arm = Math.min(out.footprint.w, out.footprint.d) * 0.4;
   out.bay = Math.max(out.bay, out.window.style === 'punched' ? out.window.w + 0.4 : 1);
+  out.window.sill = Math.min(out.window.sill, out.floorH - 0.15 - 0.4);   // miejsce na najniższe okno (0,4 m) nad parapetem
   out.window.h = Math.min(out.window.h, out.floorH - out.window.sill - 0.15);
   if (out.window.style !== 'punched') out.window.w = out.bay;
   return out;

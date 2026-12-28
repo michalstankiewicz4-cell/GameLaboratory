@@ -14,6 +14,7 @@ import { GLSL_SKY } from '../../envs/sky/skykit.js';
 import { createStage } from '../shared/stage.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { seaVariant, readSave } from '../shared/lab-saves.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { runMeasure } from '../shared/measure.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -58,8 +59,7 @@ const DEFAULTS = {
 };
 function pick(o) { const r = { ...o }; delete r.label; return r; }
 const KEY = 'gameLab.water.v1';
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const V = { A: { ...DEFAULTS.A, ...(saved && saved.A) }, B: { ...DEFAULTS.B, ...(saved && saved.B) } };
+const saved = readSave(KEY), V = { A: seaVariant(saved && saved.A, DEFAULTS.A), B: seaVariant(saved && saved.B, DEFAULTS.B) };   // złe pola — domyślne (js/labs/shared/lab-saves.js)
 // no shore: a one-texel map 1 km deep, so the sea's shallows code sees open water everywhere
 const OPEN = { size: 1000, res: 1, wrap: true, depth: 1000, relief: 0, barrier: 'none', h: new Float32Array([-1000]) }, openTex = heightTexture(OPEN);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(V)); } catch { /* private mode */ } };
@@ -119,7 +119,7 @@ function shore(v, p) {
     setLand(v.u, OPEN, openTex); return;
   }
   const opt = { width: p.width, wall: p.wall, steep: p.steep, depth: p.depth, meander: p.meander, seed: 7 }, key = JSON.stringify(opt);
-  if (key === v.bankKey) { if (v.terrain) v.terrain.group.visible = true; return; }
+  if (key === v.bankKey) { clearTimeout(v.bankTimer); v.bankWant = key; if (v.terrain) v.terrain.group.visible = true; return; }
   clearTimeout(v.bankTimer); v.bankWant = key;
   v.bankTimer = setTimeout(() => window.LabLoad.run('Shaping the banks…', async (step) => {   // a second or so: the loading card
     await step('The channel and its banks', 0.2);
@@ -400,7 +400,7 @@ $('assetSave').onclick = () => {
 };
 $('assetLoad').onclick = () => {
   const n = $('assetList').value, a = n && getAsset('sea', n); if (!a) return;
-  Object.assign(V[edit], a, { sea: 'custom', look: 'custom' }); $('assetName').value = n; fillUI(); changed();
+  Object.assign(V[edit], seaVariant(a, DEFAULTS[edit]), { sea: 'custom', look: 'custom' }); $('assetName').value = n; fillUI(); changed();
   $('assetNote').textContent = `Loaded "${n}" into variant ${edit}.`;
 };
 $('assetDel').onclick = () => { const n = $('assetList').value; if (!n) return; if (!removeAsset('sea', n)) { $('assetNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillAssets(); $('assetNote').textContent = `Deleted "${n}".`; };

@@ -110,7 +110,7 @@ const AGE_FRAG = /* glsl */`
     float chip = smoothstep(0.45, 0.72, edge + (n2 - 0.5) * 0.55) * age * uChip;
     c = mix(c, mix(vec3(0.33, 0.18, 0.1), vec3(0.3, 0.3, 0.31), n1), chip); metal = mix(metal, 0.55, chip * 0.5);
     if (uKind == 2) {
-      float salt = smoothstep(0.38, 0.65, P.y) * smoothstep(2.0, 0.9, P.y) * smoothstep(0.42, 0.75, n2) * age * uSalt * vert;
+      float salt = smoothstep(0.38, 0.65, P.y) * (1.0 - smoothstep(0.9, 2.0, P.y)) * smoothstep(0.42, 0.75, n2) * age * uSalt * vert;
       c = mix(c, vec3(0.8, 0.79, 0.74), salt * 0.6);
       if (P.y < 0.42) {
         c = mix(c, c * 1.12 + 0.03, 0.4 * age);

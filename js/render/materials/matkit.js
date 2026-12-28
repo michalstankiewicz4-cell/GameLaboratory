@@ -311,14 +311,23 @@ const dataTex = (data, res, srgb) => {
 const canWork = typeof window !== 'undefined' && typeof Worker !== 'undefined';
 const CORES = canWork ? navigator.hardwareConcurrency || 2 : 0, POOL = CORES >= 3 ? Math.min(4, CORES - 1) : 0;   // bez wolnego rdzenia — od razu, jak dotąd
 const workers = [], queue = [], waiting = new Set();
-let jobId = 0, idle = [], onIdle = [];
+let jobId = 0, idle = [], onIdle = [], broken = false;   // broken — wątku nie da się uruchomić: reszta liczona od razu
+const settled = () => { if (!waiting.size) { onIdle.forEach((f) => f()); onIdle = []; } };
+function here(job) { try { const m = generate(job.def, job.res); job.done({ albedo: new Uint8Array(m.albedo.buffer.slice(0)), normal: normalData(m), orm: ormData(m) }); } catch (e) { job.fail(e); } waiting.delete(job.id); }
 function pump() {
+  if (broken) { while (queue.length) here(queue.shift()); settled(); return; }
   while (queue.length && (idle.length || workers.length < POOL)) {
     let w = idle.pop();
     if (!w) {   // wątek nie zna adresu strony: wariant kory (?bark=new) dostaje w swoim adresie
-      w = new Worker(new URL('./matkit-worker.js' + (BARK_UNIFIED ? '?bark=new' : ''), import.meta.url), { type: 'module' });
-      w.onmessage = (e) => { const job = w.job; w.job = null; idle.push(w); job.done(e.data); waiting.delete(job.id); pump(); if (!waiting.size) { onIdle.forEach((f) => f()); onIdle = []; } };
-      w.onerror = (e) => { const job = w.job; w.job = null; idle.push(w); if (job) { job.fail(e); waiting.delete(job.id); } pump(); if (!waiting.size) { onIdle.forEach((f) => f()); onIdle = []; } };
+      try { w = new Worker(new URL('./matkit-worker.js' + (BARK_UNIFIED ? '?bark=new' : ''), import.meta.url), { type: 'module' }); } catch { broken = true; pump(); return; }
+      w.onmessage = (e) => { const job = w.job; w.job = null; w.works = true; idle.push(w); job.done(e.data); waiting.delete(job.id); pump(); settled(); };
+      w.onerror = (e) => {
+        const job = w.job; w.job = null;
+        if (!w.works) {   // plik wątku się nie wczytał: nie wraca do puli, zadanie liczone tutaj
+          broken = true; workers.splice(workers.indexOf(w), 1); w.terminate(); if (job) here(job); pump(); return;
+        }
+        idle.push(w); if (job) { job.fail(e); waiting.delete(job.id); } pump(); settled();
+      };
       workers.push(w);
     }
     const job = queue.shift(); w.job = job; w.postMessage({ def: job.def, res: job.res });
@@ -331,7 +340,7 @@ const fill = (res, r, g, b) => { const a = new Uint8Array(res * res * 4); for (l
 export function makeMaterial(def, { res: res0 = 512, tile, sync = false } = {}) {
   const res = textureRes(res0);   // jakość tekstur silnika (js/render/quality.js): niska — połowa rozdzielczości
   let maps = null, d, map, normalMap, orm;
-  if (sync || !POOL) {
+  if (sync || !POOL || broken) {
     maps = generate(def, res); d = maps.def;
     map = dataTex(new Uint8Array(maps.albedo.buffer.slice(0)), res, true); normalMap = dataTex(normalData(maps), res); orm = dataTex(ormData(maps), res);
   } else {

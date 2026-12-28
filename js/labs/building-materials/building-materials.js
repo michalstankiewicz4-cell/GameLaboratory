@@ -240,13 +240,15 @@ function saveMasonry(n) {
   if (!saveAsset('masonry', n, { els: encodeElements(B.els) })) throw new Error(T('przeglądarka nie pozwoliła zapisać', 'the browser did not let me save'));
   fillSaved(n); return n;
 }
+// elementy z zapisu, które się nie zmieściły (kolizja, brak podparcia) — wpis w dzienniku
+function told(put, all) { if (put < all && window.LabLog) window.LabLog.add('warn', T(`Mur z zapisu: pominięto ${all - put} z ${all} elementów (kolizja albo brak podparcia).`, `Saved masonry: ${all - put} of ${all} elements left out (collision or no support).`)); }
 function loadMasonry(n) {
   if (typeof n !== 'string') throw new Error(T('nazwa muru — tekst', 'the masonry name is a text'));
   const a = getAsset('masonry', n); if (!a) throw new Error(T(`nie ma zapisanego muru „${n}”`, `no saved masonry "${n}"`));
   // zły zapis — błąd przed wyczyszczeniem (bieżący mur zostaje)
   if (!Array.isArray(a.els) || a.els.length > 20000 || !a.els.every(elementOk)) throw new Error(T(`zapis muru „${n}” jest uszkodzony`, `saved masonry "${n}" is damaged`));
   B.clear(); site.clearFinish();
-  placeElements(B, a.els); qty(); persist(); drawHint(); $('saveName').value = n; return B.els.length;
+  told(placeElements(B, a.els), a.els.length); qty(); persist(); drawHint(); $('saveName').value = n; return B.els.length;
 }
 fillSaved();
 $('saveMasonry').onclick = () => { try { const n = saveMasonry($('saveName').value); status(T(`Zapisano „${n}”.`, `Saved "${n}".`)); } catch (e) { status(e.message); } };
@@ -268,7 +270,7 @@ function persist() { try { localStorage.setItem(KEY + '.els', JSON.stringify(enc
 function restore() {
   let L = null; try { L = JSON.parse(localStorage.getItem(KEY + '.els') || 'null'); } catch { L = null; }
   if (!Array.isArray(L)) return false;
-  placeElements(B, L);
+  told(placeElements(B, L), L.length);
   return true;
 }
 

@@ -22,20 +22,28 @@ export function screenPose(monitor, camera, margin = 1.12) {
   return { target, normal, position: target.clone().addScaledVector(normal, dist) };
 }
 export function createFocus(camera) {
-  let from = null, goal = null, k = 0, dir = 0, near0 = null;
+  let home = null, from = null, goal = null, turned = false,   // home — widok sprzed przybliżenia; from → goal — bieżące przejście
+    k = 0, dir = 0, near0 = null;
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), fwd = new THREE.Vector3();
+  const pose = () => { camera.getWorldDirection(fwd); return { position: camera.position.clone(), target: camera.position.clone().add(fwd) }; };
+  const here = () => ({ position: pos.clone(), target: look.clone() });   // miejsce w trakcie przejścia
   const st = {
     get active() { return !!goal; },
     monitor: null,
     to(monitor) {
       const p = screenPose(monitor, camera);
-      if (!goal) { camera.getWorldDirection(fwd); from = { position: camera.position.clone(), target: camera.position.clone().add(fwd) }; k = 0; }
-      goal = p; st.monitor = monitor; dir = 1;
+      if (!goal) { home = from = pose(); pos.copy(from.position); look.copy(from.target); k = 0; }
+      else if (st.monitor !== monitor || turned) { from = here(); k = 0; }   // z monitora na monitor: przejście od miejsca, w którym jest kamera
+      goal = p; st.monitor = monitor; dir = 1; turned = false;
       if (near0 === null) near0 = camera.near;
       const want = Math.max(0.005, Math.min(near0, p.position.distanceTo(p.target) * 0.25));
       if (camera.near !== want) { camera.near = want; camera.updateProjectionMatrix(); }
     },
-    back() { if (goal) dir = -1; },
+    back() {
+      if (!goal || dir < 0) return;
+      if (from !== home) { goal = here(); from = home; k = 1; turned = true; }   // powrót zawsze do widoku sprzed przybliżenia
+      dir = -1;
+    },
     // → true: kamerę ustawia przybliżenie (pętla nie rusza jej sama)
     update(dt) {
       if (!goal) return false;
@@ -44,7 +52,7 @@ export function createFocus(camera) {
       pos.lerpVectors(from.position, goal.position, e); look.lerpVectors(from.target, goal.target, e);
       camera.position.copy(pos); camera.lookAt(look);
       if (dir < 0 && k === 0) {
-        goal = null; st.monitor = null;
+        goal = null; st.monitor = null; turned = false;
         if (near0 !== null) { camera.near = near0; camera.updateProjectionMatrix(); near0 = null; }
         return true;
       }

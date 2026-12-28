@@ -131,6 +131,7 @@ function setUI() {
   const r = el('input', { type: 'range', min: SIZE[0] * 100, max: SIZE[1] * 100, step: 1, value: Math.round(S.size * 100) }), out = el('output', { textContent: `${Math.round(S.size * 100)} cm` });
   r.oninput = () => { out.textContent = `${r.value} cm`; }; r.onchange = () => { S.size = +r.value / 100; save(); rebuild(); };
   const q = el('select', {}); for (const [v, pl, en] of DETAILS) q.append(el('option', { value: v, textContent: T(pl, en) }));
+  if (!DETAILS.some(([v]) => v === S.detail)) q.append(el('option', { value: S.detail, textContent: `${T('własna', 'custom')} (${String(+S.detail.toFixed(2)).replace('.', T(',', '.'))})` }));   // wartość z API spoza listy
   q.value = String(S.detail); q.onchange = () => { S.detail = +q.value; save(); rebuild(); };
   const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { const v = Math.max(1, Math.min(99999, Math.round(+seed.value || 1))); S.seed = v; save(); rebuild(); };
   $('rockSet').replaceChildren(el('h3', { textContent: T('Odmiana', 'Kind') }), kinds,
@@ -213,7 +214,7 @@ window.MineralsApi = {
     Object.assign(S, n); save(); build(); if (o.light !== undefined) setLight(o.light); if (o.fit !== false) fit(); else viewNo++;
     return this.state();
   },
-  state: () => ({ rest: cur && cur.halves.map((h) => { h.holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h.built.group.getObjectByName('rind'), true); return { minY: +(b.min.y - TOP).toFixed(5), x: [+b.min.x.toFixed(4), +b.max.x.toFixed(4)], z: [+b.min.z.toFixed(4), +b.max.z.toFixed(4)] }; }), pedR: +(VELVET * ped.scale.x).toFixed(3), kind: S.kind, seed: S.seed, size: S.size, halves: S.halves, light: S.light, tris: cur && cur.tris, data: cur && cur.data.map(([pl, , v]) => [pl, v]) }),
+  state: () => ({ rest: cur && cur.halves.map((h) => { h.holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h.built.group.getObjectByName('rind'), true); return { minY: +(b.min.y - TOP).toFixed(5), x: [+b.min.x.toFixed(4), +b.max.x.toFixed(4)], z: [+b.min.z.toFixed(4), +b.max.z.toFixed(4)] }; }), pedR: +(VELVET * ped.scale.x).toFixed(3), kind: S.kind, seed: S.seed, size: S.size, detail: S.detail, halves: S.halves, light: S.light, tris: cur && cur.tris, data: cur && cur.data.map(([pl, , v]) => [pl, v]) }),
   view(target, dist = 0.4, yaw = 0, pitch = 0.3) {
     const t = target == null ? null : vec(target, 3, 'target'), d = num(dist, 'dist', 0.05, 2), y = num(yaw, 'yaw', -1e3, 1e3), p = num(pitch, 'pitch', -0.1, 1.45);
     viewNo++; if (t) orbit.target.set(...t); Object.assign(orbit, { dist: d, yaw: y, pitch: p });

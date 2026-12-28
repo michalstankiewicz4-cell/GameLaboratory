@@ -11,6 +11,7 @@ import { createOrbit } from '../shared/orbit.js';
 import { pick } from '../shared/saved.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { savePNG } from '../shared/png.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -179,7 +180,7 @@ function drawMaps() {
     const fig = document.createElement('figure'); fig.className = 'mapTile'; fig.title = 'Save as PNG';
     const cap = document.createElement('figcaption'); cap.textContent = MAP_NAMES[k];
     c.className = 'mapImg'; fig.append(c, cap);
-    fig.onclick = () => c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `material-${def.kind}-${k}-${def.seed}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+    const d = mat.maps.def || def, file = `material-${d.kind}-${k}-${d.seed}.png`; fig.onclick = () => savePNG(c, file, status);   // nazwa z tej budowy, nie z ustawień, które dopiero czekają
     return fig;
   }));
 }

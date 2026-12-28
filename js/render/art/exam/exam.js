@@ -48,8 +48,10 @@ const AREA={};   // opisy obszarów do bramek narzędzi (js/core/tools.js gry) �
   const floor=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:0x0b1628,roughness:.95}));floor.rotation.x=-Math.PI/2;scene.add(floor);
   const wall=new T.Mesh(new T.PlaneGeometry(30,8),new T.MeshStandardMaterial({color:0x081222,roughness:1}));wall.position.set(0,4,-3.5);scene.add(wall);
   let b=null,of=null;
+  // popiersie, które odpada: geometrie, trzy zestawy materiałów (dzienny, UV, RTG) i ich tekstury
+  const free=b=>{const M=new Set([b.mat,b.uvMat,b.xMat]);for(const r of[b.root,b.plinth])r.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[]))M.add(m)});for(const m of M)if(m){for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose()}};
   return{
-   set(p){if(of===p)return;if(b){scene.remove(b.root,b.plinth);b.line&&(b.line.visible=false)}b=buildBust(p,2);scene.add(b.root,b.plinth);of=p},
+   set(p){if(of===p)return;if(b){scene.remove(b.root,b.plinth);free(b)}b=buildBust(p,2);scene.add(b.root,b.plinth);of=p},
    render(v){const c=ArtExam.cam,ctr=b.center;
     b.outer.forEach(m=>m.material=v==='uv'?b.uvMat:v==='xray'?b.xMat:b.mat);b.inner.visible=v==='xray';b.decal.visible=v==='normal';b.plinth.visible=v!=='xray';
     scene.background=new T.Color(v==='uv'?0x05030a:v==='xray'?0x000000:0x0a1426);hemi.intensity=(v==='normal'?0.75:0.05)*L;dir.intensity=(v==='normal'?1.15:0.05)*L;fill.intensity=(v==='normal'?0.4:0)*L;floor.visible=wall.visible=v!=='xray';

@@ -36,10 +36,10 @@ const COLOR = /* glsl */`
   float aa = max(fwidth(r), 0.012);
   ir = mix(vec3(0.0035), ir, smoothstep(pu - aa, pu + aa, r));
   // białko: cieplejsze i różowsze ku brzegom, cienkie żyłki
-  float side = smoothstep(0.8, -0.15, e.z), an = atan(e.y, e.x) / 6.2831853 + 0.5;
+  float side = (1.0 - smoothstep(-0.15, 0.8, e.z)), an = atan(e.y, e.x) / 6.2831853 + 0.5;
   vec3 sc = mix(vec3(0.80, 0.77, 0.72), vec3(0.70, 0.48, 0.42), side * 0.55);
   float vein = pow(1.0 - abs(eyeN(an + 0.012 * eyeN(an, e.z * 9.0, 40.0), e.z * 1.7, 26.0) * 2.0 - 1.0), 14.0);
-  sc = mix(sc, vec3(0.55, 0.12, 0.10), vein * smoothstep(0.75, 0.2, e.z) * 0.5);
+  sc = mix(sc, vec3(0.55, 0.12, 0.10), vein * (1.0 - smoothstep(0.2, 0.75, e.z)) * 0.5);
   diffuseColor.rgb = mix(sc, ir, front * (1.0 - smoothstep(0.98, 1.04, r)));
 }
 `;

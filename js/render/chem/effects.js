@@ -91,7 +91,7 @@ export function createSteam(max = 900) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aA', new THREE.BufferAttribute(al, 1)); geo.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uScale: { value: 600 } },
     vertexShader: 'attribute float aA; attribute float aS; varying float vA; uniform float uScale; void main(){ vA = aA; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aS * uScale / -mv.z; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); float a = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vec3(0.95), a * a * vA); }' });
+    fragmentShader: 'varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); float a = (1.0 - smoothstep(0.0, 0.5, r)); gl_FragColor = vec4(vec3(0.95), a * a * vA); }' });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 30; pts.userData.doctorOk = ['clash', 'seethrough'];
   const P = []; let seed = 4; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
   function emit(origin, r, rate, dt) { let n = rate * dt; while (n > 0 && P.length < max) { if (n < 1 && Math.random() > n) break; n -= 1; const a = Math.random() * 6.28, rr = r * Math.sqrt(Math.random()); P.push({ p: new THREE.Vector3(origin.x + Math.sin(a) * rr, origin.y, origin.z + Math.cos(a) * rr), v: new THREE.Vector3(rnd() * 0.03, 0.12 + Math.random() * 0.1, rnd() * 0.03), t: 0, life: 1.6 + Math.random() * 1.6, s: 0.006 + Math.random() * 0.01 }); } }
@@ -119,5 +119,6 @@ export function createFalling(max = 300) {
       for (const d of L) { const sp = Math.abs(d.v.y), st = 1 + Math.min(1.5, sp * 0.4); sc.set(d.r / Math.sqrt(st), d.r * st, d.r / Math.sqrt(st)); m4.compose(d.p, q, sc); mesh.setMatrixAt(o, m4); mesh.instanceColor.setXYZ(o, ...d.col); o++; }
       mesh.count = o; mesh.instanceMatrix.needsUpdate = true; if (o) mesh.instanceColor.needsUpdate = true;
     },
+    clear() { L.length = 0; mesh.count = 0; },   // krople w locie znikają (bez onHit)
     get busy() { return L.length > 0; } };
 }

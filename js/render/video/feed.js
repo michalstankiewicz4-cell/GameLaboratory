@@ -20,6 +20,7 @@ export function createFeed({ renderer, scene, w = 640, h = 360, fps = 25 } = {})
     try { renderer.xr.enabled = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, vcam); }
     finally { renderer.setRenderTarget(prev); renderer.toneMapping = tm; renderer.xr.enabled = xr; hide.forEach((o, i) => { o.visible = vis[i]; }); }
   }
-  function update(dt, cam, hide) { acc += dt; if (acc < 1 / fps) return false; acc = 0; render(cam, hide); return true; }
+  // reszta czasu zostaje (25 kl./s także przy 60 Hz strony); po dłuższej przerwie — jedna klatka, bez nadrabiania
+  function update(dt, cam, hide) { acc += dt; if (acc < 1 / fps) return false; acc %= 1 / fps; render(cam, hide); return true; }
   return { texture: rt.texture, vcam, update, render, dispose: () => rt.dispose() };
 }

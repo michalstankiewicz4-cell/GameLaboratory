@@ -158,7 +158,8 @@ export function plain(v, seen = new WeakSet()) {
   return o;
 }
 // pogoda z zapisu: elapsed tylko jako skończona liczba ≥ 0 (1e999 w JSON-ie to Infinity — cyklon dałby NaN)
-function weatherOf(w) { const e = w.elapsed; if (!(typeof e === 'number' && Number.isFinite(e) && e >= 0)) delete w.elapsed; return w; }
+// — nowy obiekt: zapis podany przez wywołującego zostaje nietknięty
+function weatherOf({ elapsed: e, ...w }) { return typeof e === 'number' && Number.isFinite(e) && e >= 0 ? { ...w, elapsed: e } : w; }
 // klucze, które w obiekcie JS nie są zwykłymi polami: przypisanie zmieniłoby prototyp (__proto__ — także globalny
 // Object.prototype przez rekurencję) — zapis z pliku ich nie ustawia
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);

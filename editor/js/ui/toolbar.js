@@ -8,6 +8,9 @@ export function createToolbar(store, controls, actions) {
   const setMode = (m) => { controls.setMode(m); [...$('mode').children].forEach((b) => b.classList.toggle('on', b.dataset.m === m)); };
   [...$('mode').children].forEach((b) => b.addEventListener('click', () => setMode(b.dataset.m)));
 
+  // numer wyboru sceny (plik, gotowa, nowa, cofnięcie, API, ▶ Graj): wolniejszy odczyt starszego wyboru nie nadpisuje nowszego
+  let openNo = 0;
+  store.on((what) => { if (what === 'scene') openNo++; }); actions.play.onChange((on) => { if (on) openNo++; });
   $('newScene').addEventListener('click', () => { store.reset(t('scene.newName')); controls.frameAll(); actions.status(t('status.new')); });
   $('saveFile').addEventListener('click', () => {
     const S = store.scene, blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), a = document.createElement('a');
@@ -24,8 +27,9 @@ export function createToolbar(store, controls, actions) {
     installAssets(sc.assets);   // zasoby sceny (pogoda z tornadem…)
     // kadr po zbudowaniu modeli (przed budową scena nie ma jeszcze obrysu)
     // komunikat po zbudowaniu; błąd budowy (odrzucona obietnica) — komunikat błędu i dziennik, nie „otwarto”
-    const fail = (e) => { actions.status(t('status.openFail', { msg: (e && e.message) || String(e) })); if (window.LabLog) window.LabLog.add('error', 'Scene: ' + ((e && e.stack) || e)); };
-    try { Promise.resolve(actions.build(() => { store.load(sc.build(name)); controls.frameAll(); })).then(() => { controls.frameAll(); actions.status(t('status.sceneLoaded', { name })); }, fail); } catch (e) { fail(e); }
+    let no = ++openNo; const mine = () => no === openNo;
+    const fail = (e) => { if (mine()) actions.status(t('status.openFail', { msg: (e && e.message) || String(e) })); if (window.LabLog) window.LabLog.add('error', 'Scene: ' + ((e && e.stack) || e)); };
+    try { Promise.resolve(actions.build(() => { store.load(sc.build(name)); no = openNo; controls.frameAll(); })).then(() => { if (!mine()) return; controls.frameAll(); actions.status(t('status.sceneLoaded', { name })); }, fail); } catch (e) { fail(e); }
   };
   list.addEventListener('change', () => {
     const sc = SCENES.find((x) => x.id === list.value); list.value = ''; list.blur(); if (sc) openScene(sc);
@@ -55,8 +59,9 @@ export function createToolbar(store, controls, actions) {
   });
   $('fileIn').addEventListener('change', async () => {
     const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
-    try { const data = JSON.parse(await f.text()); await Promise.resolve(actions.build(() => { store.load(data); controls.frameAll(); })); controls.frameAll(); actions.status(t('status.opened', { file: f.name })); }
-    catch (e) { actions.status(t('status.openFail', { msg: e.message })); if (window.LabLog) window.LabLog.add('error', 'Scene file: ' + e.message); }
+    let no = ++openNo; const mine = () => no === openNo;
+    try { const text = await f.text(); if (!mine()) return; const data = JSON.parse(text); await Promise.resolve(actions.build(() => { store.load(data); no = openNo; controls.frameAll(); })); if (!mine()) return; controls.frameAll(); actions.status(t('status.opened', { file: f.name })); }
+    catch (e) { if (mine()) actions.status(t('status.openFail', { msg: e.message })); if (window.LabLog) window.LabLog.add('error', 'Scene file: ' + e.message); }
   });
 
   addEventListener('keydown', (e) => {

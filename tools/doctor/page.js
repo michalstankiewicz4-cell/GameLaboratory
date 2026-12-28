@@ -27,6 +27,7 @@ import { models as workshopModels } from './sources/workshop.js';
 import { models as watchModels } from './sources/watch.js';
 import { models as testModels } from './sources/test-bench.js';
 import { onGestureEnd } from '../../js/core/gesture.js';
+import { disposeObject } from '../../js/render/dispose.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -40,6 +41,8 @@ const MODELS = [...spaceModels(), ...seaModels, ...trainModels, ...roadModels, .
 const report = { done: false, models: {} };
 window.doctorReport = report;
 const built = {};
+// zbadany model odchodzi: zasoby jego i jego źródła (dispose z budowy); wspólne tekstury i siatki karta wczyta znowu przy rysowaniu
+function dropBuilt(id) { const b = built[id]; if (!b) return; delete built[id]; if (b.root.parent) b.root.parent.remove(b.root); if (b.dispose) b.dispose(); disposeObject(b.root); }
 const budget = () => ({ triangles: +$('bTri').value, drawCalls: +$('bCalls').value });
 
 function examineModel(m) {
@@ -160,7 +163,7 @@ $('errOnly').onclick = () => setChecks((c) => SEVERITY[c] !== 'info');
 const bindRange = (id, fmt) => { const r = $(id), o = $(id + 'V'); const f = () => { o.textContent = fmt(+r.value); }; r.addEventListener('input', f); f(); };
 bindRange('tol', (v) => (v * 100).toFixed(1) + '%'); bindRange('bTri', (v) => (v / 1000) + 'k'); bindRange('bCalls', (v) => v);
 $('rerun').onclick = () => open(current ? current.id : MODELS[0].id, true);
-$('all').onclick = () => { for (const k of Object.keys(built)) delete built[k]; for (const k of Object.keys(report.models)) delete report.models[k]; if (shown) { scene.remove(shown); shown = null; } runAll(current && current.id); };
+$('all').onclick = () => { restoreMaterials(); shown = null; for (const k of Object.keys(built)) dropBuilt(k); for (const k of Object.keys(report.models)) delete report.models[k]; runAll(current && current.id); };
 $('copy').onclick = async () => {
   const txt = JSON.stringify(report, null, 1);
   try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Report copied (' + Math.round(txt.length / 1024) + ' kB).'; } catch { $('copied').textContent = 'Clipboard blocked: the report is in window.doctorReport.'; }
@@ -228,7 +231,7 @@ function summary() {
 }
 async function open(id, again) {
   const m = MODELS.find((x) => x.id === id) || MODELS[0];
-  if (again) { restoreMaterials(); if (shown) { scene.remove(shown); shown = null; } delete built[m.id]; delete report.models[m.id]; }
+  if (again) { restoreMaterials(); if (shown) { scene.remove(shown); shown = null; } dropBuilt(m.id); delete report.models[m.id]; }
   if (!built[m.id]) {
     $('status').textContent = `examining ${m.label}…`;
     await new Promise((r) => setTimeout(r, 30));

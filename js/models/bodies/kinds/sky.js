@@ -98,7 +98,7 @@ void main(){
     float beams = exp(-abs(c.x) * 60.0) * exp(-c.y * c.y * 16.0) + exp(-abs(c.y) * 60.0) * exp(-c.x * c.x * 16.0);
     a = exp(-r * r * 140.0) + beams * 0.6 * vPulse + exp(-r * r * 30.0) * 0.25 * vPulse;
   } else {
-    a = smoothstep(0.5, 0.05, r);
+    a = (1.0 - smoothstep(0.05, 0.5, r));
   }
   gl_FragColor = vec4(vColor * a, 1.0);
 }`;

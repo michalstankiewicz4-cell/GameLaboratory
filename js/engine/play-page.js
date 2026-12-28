@@ -32,9 +32,9 @@ const game = createGame($('view'), {
     installAssets(sc.assets);
     const s = sc.build(catalogName(sc.id));
     if (s.rules && keep) for (const [k, v] of Object.entries(keep)) if (k in s.rules.vars) s.rules.vars[k] = v;
-    await open(s, { editorHref: 'editor/index.html?scene=' + sc.id });
+    if (!await open(s, { editorHref: 'editor/index.html?scene=' + sc.id })) return;   // nie wczytała się albo w tym czasie wybrano inną: adres i gra należą do tamtej
     history.replaceState(null, '', '?scene=' + sc.id);
-    if (ready) game.start();
+    game.start();
   },
   onPlay(on) {
     card.hidden = on;
@@ -45,19 +45,21 @@ window.game = game;
 
 const catalogName = (id) => { const c = window.GameLabCatalog && window.GameLabCatalog.scenes.find((s) => s.id === id); return c ? (lang === 'pl' ? c.namePl || c.name : c.name) : id; };
 let opening = 0;   // numer ostatniego open(): starsze po swoich await nie ruszają już karty (scena już inna)
-async function open(data, { editorHref = 'editor/index.html' } = {}) {
-  const my = ++opening;
+// → true, gdy ta scena jest wczytana i nadal aktualna; my — numer zajęty wcześniej (wybór pliku, zanim się odczyta)
+async function open(data, { editorHref = 'editor/index.html', my = ++opening } = {}) {
   ready = false; go.hidden = true; card.hidden = false; msg.textContent = t('game.loading');
   try {
     const s = await game.load(data);
     await Promise.race([texturesReady(), new Promise((ok) => setTimeout(ok, 20000))]);   // tekstury MatKit z wątków (najwyżej 20 s)
-    if (my !== opening) return;
+    if (my !== opening) return false;
     title.textContent = s.name; document.title = s.name + ' | GameLaboratory';
     msg.textContent = ''; go.textContent = t('game.start'); go.hidden = false; ready = true;
     edit.hidden = !editorHref; if (editorHref) edit.href = editorHref;
+    return true;
   } catch (e) {
-    if ((e && e.superseded) || my !== opening) return;   // w trakcie przyszła następna scena — kartę ustawia jej wczytanie
+    if ((e && e.superseded) || my !== opening) return false;   // w trakcie przyszła następna scena — kartę ustawia jej wczytanie
     title.textContent = 'GameLaboratory'; msg.textContent = t('game.bad', { error: e.message });
+    return false;
   }
 }
 go.addEventListener('click', () => { go.blur(); game.start(); });
@@ -65,7 +67,12 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && game.playing && !game.takesEscape()) { e.preventDefault(); game.stop(); }
 });
 // plik sceny: wybrany albo upuszczony
-async function fromFile(f) { if (f) open(await f.text(), { editorHref: null }); }
+async function fromFile(f) {
+  if (!f) return;
+  const my = ++opening; let text;   // liczy się plik wybrany ostatnio, nie odczytany ostatnio
+  try { text = await f.text(); } catch (e) { if (my === opening) { card.hidden = false; go.hidden = true; ready = false; msg.textContent = t('game.bad', { error: e.message }); } return; }
+  if (my === opening) open(text, { editorHref: null, my });
+}
 $('file').addEventListener('change', () => { const f = $('file').files[0]; $('file').value = ''; fromFile(f); });
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
 addEventListener('dragleave', () => document.body.classList.remove('drop'));

@@ -17,7 +17,7 @@ export function attachScripts(root, defs, { materials = {}, wheels = [], sound =
   };
   const channels = {}, physics = new Map();
   const list = defs.map((d, i) => {
-    const def = d && typeof d.script === 'string' && Object.hasOwn(SCRIPTS, d.script) ? SCRIPTS[d.script] : null; if (!def) throw new Error(`script: unknown script "${d.script}"`);
+    const def = d && typeof d.script === 'string' && Object.hasOwn(SCRIPTS, d.script) ? SCRIPTS[d.script] : null; if (!def) throw new Error(d && typeof d === 'object' ? `script: unknown script "${d.script}" (entry ${i})` : `script: entry ${i} is not an object { script, … }`);
     return { id: d.id || `${d.script}-${i}`, def, cfg: d, run: def.create(ctx, d), on: true };
   });
   return {

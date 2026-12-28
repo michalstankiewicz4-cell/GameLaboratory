@@ -19,7 +19,7 @@ const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnima
 const log = (msg) => { if (window.LabLog) window.LabLog.add("load", msg); };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
 const PL = window.LabMenu && window.LabMenu.LANG === "pl";
-const L = (en) => (!PL ? en : { "Loading the page": "Ładowanie strony", "Building the scene": "Budowanie sceny", "Drawing the first frame": "Rysowanie pierwszej klatki", "Ready": "Gotowe" }[en] || en.replace(/^Loading /, "Ładowanie "));
+const L = (en) => (!PL ? en : { "Loading the page": "Ładowanie strony", "Building the scene": "Budowanie sceny", "Drawing the first frame": "Rysowanie pierwszej klatki", "Ready": "Gotowe", "Stopped by an error": "Przerwane błędem" }[en] || en.replace(/^Loading /, "Ładowanie "));
 let ops = [];     // the cards of the running LabLoad.run() calls, oldest first
 let cur = null;   // the card that is up: { el, title, step, bar, pct, own (the lab reports its steps), t0, last }
 
@@ -35,8 +35,8 @@ function show(c, name, frac) {
   if (name != null && c.step) c.step.textContent = name;
   if (frac != null && c.bar) { const p = Math.max(0, Math.min(1, frac)); c.bar.style.width = (p * 100).toFixed(1) + "%"; c.pct.textContent = Math.round(p * 100) + " %"; }
 }
-function fade(c) {
-  log(`${c.title.replace(/…$/, "")}: ready in ${Math.round(performance.now() - c.t0)} ms`);
+function fade(c, failed = false) {
+  log(`${c.title.replace(/…$/, "")}: ${failed ? "stopped by an error after" : "ready in"} ${Math.round(performance.now() - c.t0)} ms`);
   c.el.style.opacity = "0"; setTimeout(() => c.el.remove(), 700);
 }
 
@@ -81,10 +81,11 @@ window.LabLoad = {
     if (cur) { cur.el.remove(); cur = null; }
     document.body.append(c);
     const me = cur = take(c); me.own = true; ops.push(me);
+    let ok = false;
     await frames();
-    try { return await fn((name, frac) => report(me, name, frac)); }
+    try { const r = await fn((name, frac) => report(me, name, frac)); ok = true; return r; }
     finally {
-      ops = ops.filter((o) => o !== me); show(me, L("Ready"), 1); fade(me);
+      ops = ops.filter((o) => o !== me); if (ok) show(me, L("Ready"), 1); else show(me, L("Stopped by an error")); fade(me, !ok);
       if (cur === me || !cur) { cur = ops[ops.length - 1] || null; if (cur && !cur.el.isConnected) document.body.append(cur.el); }
     }
   },

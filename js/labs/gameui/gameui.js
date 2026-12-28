@@ -222,8 +222,16 @@ onAssetsChange(() => { fillDefSel(); fillSkinSel(); fillVoices(); });
 // GameUIApi: load(def) — definicja 'gamelab-ui'; set(stan) — stan gry (łączony); show(ekran) / hide(); open(okno);
 // say({ who, text, choices }) → Promise<wybór>; log(tekst, rodzaj); banner(tekst, podpis); def — obecna definicja;
 // tree(nazwa), buy(nazwa, węzeł) — drzewka w oknach gry
+// zmiana stanu gry z API: pola statku dokładane do obecnych; zła wartość — błąd przed zmianą
+function merged(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('set: an object with the state fields');
+  if (!Object.hasOwn(s, 'ship')) return { ...state, ...s };
+  if (!s.ship || typeof s.ship !== 'object' || Array.isArray(s.ship)) throw new Error('set: ship — an object { hull, energy, speed… }');
+  for (const [k, v] of Object.entries(s.ship)) if (typeof (state.ship || {})[k] === 'number' && !(typeof v === 'number' && Number.isFinite(v))) throw new Error(`set: ship.${k} — a number`);
+  return { ...state, ...s, ship: { ...state.ship, ...s.ship } };
+}
 window.GameUIApi = {
-  load: (d) => { apply(d); return ui.def; }, set: (s) => { state = { ...state, ...s }; ui.set(state); syncSliders(); return state; },
+  load: (d) => { apply(d); return ui.def; }, set: (s) => { state = merged(s); ui.set(state); syncSliders(); return state; },
   show: (id) => ui.show(id), hide: () => ui.hide(), open: (id) => ui.open(id), close: (id) => ui.close(id),
   say: (o) => ui.say(o), log: (m, k) => ui.log(m, k), banner: (t, s) => ui.banner(t, s),
   // drzewka w oknach (blok tree): tree('nazwa') — poziomy, wydane, efekty; buy('nazwa', 'węzeł') — kupno za punkty ze stanu

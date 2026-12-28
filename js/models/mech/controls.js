@@ -404,14 +404,15 @@ export function cable({ points, cores = 5, mm2 = 2.5, color = 'grey', name } = {
   const L = curve.getLength(), seg = Math.max(16, Math.round(L / 0.01));
   const mat = new THREE.MeshStandardMaterial({ color: color === 'black' ? 0x1c1d1f : color === 'orange' ? 0xd86a1c : 0x8f9396, roughness: 0.62 });
   const g = new THREE.Group(); g.name = name || `Przewód ${cores}×${String(mm2).replace('.', ',')} mm²`;
+  const gland = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 });
   const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, D / 2, 14, false), mat); tube.castShadow = true; g.add(tube);
   for (const t of [0, 1]) {   // dławiki na końcach (wejście do urządzenia)
     const p = curve.getPoint(t), d = curve.getTangent(t);
-    const gl = new THREE.Mesh(new THREE.CylinderGeometry(D / 2 + 0.0025, D / 2 + 0.0035, 0.012, 6), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 }));
+    const gl = new THREE.Mesh(new THREE.CylinderGeometry(D / 2 + 0.0025, D / 2 + 0.0035, 0.012, 6), gland);
     gl.position.copy(p); gl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); g.add(gl);
   }
   const R = 0.0178 * L / mm2;   // Ω na żyłę (Cu, 20 °C)
-  Object.assign(g.userData, { cores, mm2, len: L, D, R, mass: L * (cores * mm2 * 8.9e-3 + Math.PI * D * 0.001 * 1400) });
+  Object.assign(g.userData, { own: [mat, gland], cores, mm2, len: L, D, R, mass: L * (cores * mm2 * 8.9e-3 + Math.PI * D * 0.001 * 1400) });
   return g;
 }
 

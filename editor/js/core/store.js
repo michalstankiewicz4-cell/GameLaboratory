@@ -23,7 +23,9 @@ export function createStore(firstScene) {
   let muted = 0;   // próba na sucho trwa: bez słuchaczy i zapisu
   let held = null;   // atomic trwa: rodzaje zmian czekające na wynik (Set)
   const emit = (what) => { if (muted) return; if (held) { held.add(what); return; } subs.forEach((f) => f(what)); if (what !== 'select') persist(); };
-  const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* pełne albo zablokowane */ } }, 300); };
+  const write = () => { clearTimeout(saveT); saveT = 0; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* pełne albo zablokowane */ } };
+  const persist = () => { clearTimeout(saveT); saveT = setTimeout(write, 300); };
+  if (typeof addEventListener === 'function') addEventListener('pagehide', () => { if (saveT) write(); });   // zmiana tuż przed zamknięciem albo odświeżeniem strony
   const find = (id) => S.objects.find((o) => o.id === id) || null;
   // historia: stany sceny (JSON) przed zmianą
   const past = [], future = [], MAX = 100, MERGE_MS = 800;

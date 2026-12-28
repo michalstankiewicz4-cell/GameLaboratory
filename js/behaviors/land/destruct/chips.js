@@ -3,7 +3,7 @@
 // czas narodzin); lot liczy shader: rzut z oporem powietrza (prędkość maleje wykładniczo, spadek dąży do prędkości
 // granicznej), obrót słabnący, na ziemi zostaje (wysokość gruntu z miejsca narodzin), pod koniec życia zapada się.
 // Jeden InstancedMesh na cały świat, bufor w kółko (najstarsze okruchy ustępują nowym).
-//   createChips(scene, { max, ground }) → { burst(at, vel, { n, color, size, spread, up }), update(time), count }
+//   createChips(scene, { max, ground }) → { burst(at, vel, { n, color, size, spread, up }), update(time), clear(), dispose(), count }
 //     at — Vector3, vel — średnia prędkość [Vector3], color — THREE.Color, size — średni rozmiar okrucha (m)
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { touchAttr } from '../../../render/partial-upload.js';
@@ -70,5 +70,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     burst, mesh,
     update(time) { now = time; U.uTime.value = time; },
     get count() { return used; },
+    clear() { head = used = mesh.count = 0; },
+    dispose() { scene.remove(mesh); geo.dispose(); mat.dispose(); mesh.dispose(); },   // geometria, materiał i bufor instancji
   };
 }

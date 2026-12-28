@@ -31,6 +31,7 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const settings = createSettings('gameLab.graphics.settings.v1');
 const S = { scene: 'harbour', pick: null, ...read(KEY, {}) };
 if (!SCENES.some((s) => s.id === S.scene)) S.scene = 'harbour';
+S.pick = Array.isArray(S.pick) ? S.pick.filter((x) => typeof x === 'string' && Object.hasOwn(OPTION, x)) : null;   // popsuty wybór — jak brak wyboru
 const save = () => write(KEY, { scene: S.scene, pick: S.pick });
 // pomiary: tylko pełne wpisy (data i liczby) — popsuty zapis znika i można zmierzyć od nowa
 const nums = (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([, v]) => Number.isFinite(v))) : {});

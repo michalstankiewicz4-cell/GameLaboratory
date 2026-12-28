@@ -61,7 +61,7 @@ export function createBuilder({ group }) {
     c.box = brickBox(c);
     if (k < 0) return { ...c, ok: false, why: 'Pod płytą nie da się murować.' };
     for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) if (cells.has(key(i0 + a, j0 + b, k))) return { ...c, ok: false, why: 'Tu już leży cegła.' };
-    if (k > 0) { let sup = 0; for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) if (cells.has(key(i0 + a, j0 + b, k - 1))) sup++; if (!sup) return { ...c, ok: false, why: 'Cegła nie ma podparcia — pod nią musi być cegła niższej warstwy.' }; c.support = sup / (nx * nz); }
+    if (k > 0) { let sup = 0; for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) if (cells.has(key(i0 + a, j0 + b, k - 1))) sup++; if (!sup) return { ...c, ok: false, unsupported: true, why: 'Cegła nie ma podparcia — pod nią musi być cegła niższej warstwy.' }; c.support = sup / (nx * nz); }
     if (overlaps(c.box)) return { ...c, ok: false, why: 'Koliduje z innym elementem.' };
     return { ...c, ok: true };
   }
@@ -71,7 +71,18 @@ export function createBuilder({ group }) {
     const snap = (v) => Math.round(v / 0.01) * 0.01, cx = snap(hit.point.x), cz = snap(hit.point.z), y0 = hit.point.y;
     const box = new THREE.Box3(new THREE.Vector3(cx - sx / 2, y0, cz - sz / 2), new THREE.Vector3(cx + sx / 2, y0 + sy, cz + sz / 2));
     const c = { kind: 'board', species: sel.species, t, w, L, rot: sel.rot, edge: !!sel.edge, box, pos: new THREE.Vector3(cx, y0 + sy / 2, cz) };
-    if (overlaps(box)) return { ...c, ok: false, why: 'Koliduje z innym elementem.' };
+    return checkBoard(c);
+  }
+  // deska i posadzka na swoim miejscu: kolizje i wysokość (ręką i z zapisu)
+  function checkBoard(c) {
+    if (c.box.min.y < -0.001) return { ...c, ok: false, why: 'Deska nie leży pod płytą.' };
+    if (overlaps(c.box)) return { ...c, ok: false, why: 'Koliduje z innym elementem.' };
+    return { ...c, ok: true };
+  }
+  function checkFloor(c) {
+    const F = BK.FLOORS[c.type];
+    if (Math.abs(c.pos.y) > 0.001) return { ...c, ok: false, why: 'Posadzkę układa się na płycie.' };
+    if (overlaps(c.box.clone().expandByScalar(Math.max(0, F.joint / 2 - 0.0002)))) return { ...c, ok: false, why: 'Koliduje z innym elementem (z fugą).' };
     return { ...c, ok: true };
   }
   function floorCand(hit, sel) {
@@ -83,8 +94,7 @@ export function createBuilder({ group }) {
     const sx = rx ? F.W : F.L, sz = rx ? F.L : F.W;
     const box = new THREE.Box3(new THREE.Vector3(cx - sx / 2, 0, cz - sz / 2), new THREE.Vector3(cx + sx / 2, F.t, cz + sz / 2));
     const c = { kind: 'floor', type: sel.type, rot: sel.rot, box, pos: new THREE.Vector3(cx, 0, cz) };
-    if (overlaps(box.clone().expandByScalar(Math.max(0, F.joint / 2 - 0.0002)))) return { ...c, ok: false, why: 'Koliduje z innym elementem (z fugą).' };
-    return { ...c, ok: true };
+    return checkFloor(c);
   }
 
   /* ---------------- stawianie i usuwanie ---------------- */
@@ -164,7 +174,7 @@ export function createBuilder({ group }) {
     q.mortarKg = mortarL * BK.MORTAR.dryKgPerL; q.mortarMass = mortarL / 1000 * BK.MORTAR.rho;
     return q;
   }
-  return { candidate, validate, place, remove, clear, quantities, rebuildMortar, els, cells, mortarMesh, brickBox, footprint };
+  return { candidate, validate, checkBoard, checkFloor, place, remove, clear, quantities, rebuildMortar, els, cells, mortarMesh, brickBox, footprint };
 }
 
 /* ---------------- dane: lista elementów (zapis w laboratorium, zasób „masonry”, prefabrykat sceny) ---------------- */
@@ -187,20 +197,27 @@ export function elementOk(q) {
   return false;
 }
 // stawia elementy z listy (niepoprawne pomija — elementOk); zwraca liczbę postawionych
+// te same zasady co przy układaniu ręką: bez kolizji, posadzka na wierzchu płyty (z fugą), deska nie pod płytą; cegła, której
+// podpora stoi na liście dalej, czeka na nią (na końcu, warstwami od dołu)
 export function placeElements(B, list) {
-  let n = 0;
-  for (const q of Array.isArray(list) ? list : []) {
+  let n = 0; const later = [];
+  const all = Array.isArray(list) ? list : [];
+  for (let i = 0; i < all.length + later.length; i++) {
+    if (i === all.length) later.sort((a, b) => a.c - b.c);
+    const q = i < all.length ? all[i] : later[i - all.length];
     if (!elementOk(q)) continue;
     if (q.k === 'b') {
       // ta sama kontrola co przy murowaniu ręką (nad płytą, wolne pole, podparcie, bez kolizji) — zły zapis nie postawi cegły w powietrzu
       const [nx, nz] = B.footprint(q.fmt, q.rot), c = B.validate({ kind: 'brick', type: q.type, fmt: q.fmt, rot: q.rot, i: q.i, j: q.j, k: q.c, nx, nz });
-      if (c.ok && B.place(c)) n++;
+      if (c.ok) { if (B.place(c)) n++; } else if (c.unsupported && i < all.length) later.push(q);
     } else if (q.k === 'd') {
       const dims = q.edge ? [q.L, q.w, q.t] : [q.L, q.t, q.w], sx = q.rot % 2 ? dims[2] : dims[0], sz = q.rot % 2 ? dims[0] : dims[2], p = new THREE.Vector3().fromArray(q.p);
-      if (B.place({ kind: 'board', species: q.species, t: q.t, w: q.w, L: q.L, rot: q.rot, edge: q.edge, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, p.y - dims[1] / 2, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, p.y + dims[1] / 2, p.z + sz / 2)) })) n++;
+      const c = B.checkBoard({ kind: 'board', species: q.species, t: q.t, w: q.w, L: q.L, rot: q.rot, edge: !!q.edge, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, p.y - dims[1] / 2, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, p.y + dims[1] / 2, p.z + sz / 2)) });
+      if (c.ok && B.place(c)) n++;
     } else if (q.k === 'f') {
       const F = BK.FLOORS[q.type], p = new THREE.Vector3().fromArray(q.p), sx = q.rot % 2 ? F.W : F.L, sz = q.rot % 2 ? F.L : F.W;
-      if (B.place({ kind: 'floor', type: q.type, rot: q.rot, ok: true, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, 0, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, F.t, p.z + sz / 2)) })) n++;
+      const c = B.checkFloor({ kind: 'floor', type: q.type, rot: q.rot, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, 0, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, F.t, p.z + sz / 2)) });
+      if (c.ok && B.place(c)) n++;
     }
   }
   return n;

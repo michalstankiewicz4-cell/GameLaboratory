@@ -54,7 +54,9 @@ function build() {
   applyView(true);
 }
 // a new cave takes a second or two: the loading card meanwhile (ui/shell/loader.js), once the sliders have stopped
-const rebuild = (() => { let t = 0; return () => { clearTimeout(t); $('status').textContent = 'generating…'; t = setTimeout(() => window.LabLoad.run('Generating the cave…', async (step) => { await step('Carving the passages and chambers', 0.3); build(); $('status').textContent = ''; }), 250); }; })();
+let waitT = 0;
+const buildNow = () => { clearTimeout(waitT); return window.LabLoad.run('Generating the cave…', async (step) => { await step('Carving the passages and chambers', 0.3); build(); $('status').textContent = ''; }); };   // → a promise: the cave is in place
+const rebuild = () => { clearTimeout(waitT); $('status').textContent = 'generating…'; waitT = setTimeout(buildNow, 250); };
 
 function applyLight() {
   const inside = S.view === 'inside';
@@ -127,15 +129,15 @@ function loadCave(n) {
   const bad = pick(next, CAVE_DEFAULTS, only, CHOICES);
   if (bad.length) throw new Error(`saved cave "${n}" has bad fields: ${bad.join(', ')}`);
   Object.assign(S, next);
-  S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; rebuild(); applyLight();
+  S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; applyLight(); return buildNow();
 }
 $('saveName').value = S.savedAs || '';
 $('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCave($('saveName').value)} (asset "cave").`; } catch (e) { $('status').textContent = e.message; } };
 $('delCave').onclick = () => { const n = $('savedSel').value; if (!n) { $('status').textContent = 'Pick a saved cave first.'; return; } if (!removeAsset('cave', n)) { $('status').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } if (S.savedAs === n) S.savedAs = ''; save(); fillSaved(); $('status').textContent = `Deleted: ${n}.`; };
-$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) try { loadCave(n); } catch (e) { $('status').textContent = e.message; } };
+$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) try { loadCave(n).catch((e) => { $('status').textContent = e.message; }); } catch (e) { $('status').textContent = e.message; } };
 onAssetsChange(fillSaved); fillSaved();
-// for AI: CaveApi.save(name) — the "cave" asset; load(name) (rebuilds the cave in place), saved(), get()
-window.CaveApi = { save: (n) => ({ saved: saveCave(n) }), load: (n) => loadCave(n), saved: () => listAssets('cave'), get: () => Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])) };
+// for AI: CaveApi.save(name) — the "cave" asset; load(name) → a promise (the cave is in place), saved(), get()
+window.CaveApi = { save: (n) => ({ saved: saveCave(n) }), load: (n) => loadCave(n).then(() => ({ loaded: n })), saved: () => listAssets('cave'), get: () => Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])) };
 
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, look); }

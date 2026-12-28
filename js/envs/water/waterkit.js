@@ -57,7 +57,10 @@ export const WATER_BODIES = {
 
 // Builds a wave set: wavelengths spread (log) around the peak, amplitudes from a falloff, directions inside the
 // spread, seeded phases; scaled so that Hs = 4·sqrt(Σ A²/2).
-export function waveSet(sea, dirDeg = 30, seed = 7) {
+export function waveSet(sea0, dirDeg = 30, seed = 7) {
+  // zły zasób albo zapis: brakujące i niemożliwe liczby — z morza umiarkowanego (długość fali 0 dawałaby NaN w całym morzu)
+  const D = SEAS.moderate, ok = (k, lo) => (Number.isFinite(sea0[k]) && sea0[k] >= lo ? sea0[k] : D[k]), sea = { Hs: ok('Hs', 0), Lp: ok('Lp', 0.1), chop: ok('chop', 0), spread: ok('spread', 0), n: ok('n', 1) };
+  if (!Number.isFinite(dirDeg)) dirDeg = 30;
   let s = seed >>> 0;
   const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   const n = Math.max(2, Math.min(MAXW, sea.n | 0)), waves = [];
@@ -439,7 +442,7 @@ export function waterMaterial(u, opt = {}) {
         float crest = smoothstep(1.0 - cCrest * 0.55, 1.15 - cCrest * 0.5, fold + noise * 0.35) * cCrest;
         float foam = clamp(crest * (1.0 - fmap.w) + shipFoam(vXZ, noise), 0.0, 1.0);   // inside the foam map's window the map draws the crests
 #ifdef LAND
-        foam = max(foam, smoothstep(1.6, 0.15, depth) * smoothstep(-0.4, 0.1, depth) * (0.55 + 0.45 * sin(uTime * 1.2 - depth * 3.0 + noise * 7.0)));   // surf
+        foam = max(foam, (1.0 - smoothstep(0.15, 1.6, depth)) * smoothstep(-0.4, 0.1, depth) * (0.55 + 0.45 * sin(uTime * 1.2 - depth * 3.0 + noise * 7.0)));   // surf
 #endif
         foam *= smoothstep(0.15, 0.55, noise + foam * 0.5);
         if (cCur > 0.01) {                                       // a river: foam streaks drawn out along the flow, more where it is shallow
@@ -449,7 +452,7 @@ export function waterMaterial(u, opt = {}) {
           float st = texture2D(tFoam, vec2(sq.x / 2.2, sq.y / 38.0)).r * 0.6 + texture2D(tFoam, vec2(sq.x / 0.9 + 0.3, sq.y / 17.0)).r * 0.4;
           float shallowK = 1.0;
 #ifdef LAND
-          shallowK = 0.35 + 0.65 * smoothstep(6.0, 1.0, depth);
+          shallowK = 0.35 + 0.65 * (1.0 - smoothstep(1.0, 6.0, depth));
 #endif
           foam = max(foam, smoothstep(0.62, 0.9, st) * min(1.0, cCur / 2.5) * shallowK * 0.75);
         }

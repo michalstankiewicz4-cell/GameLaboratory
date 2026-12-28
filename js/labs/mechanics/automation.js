@@ -56,7 +56,7 @@ export function createAutomation({ root, elecG, S, fmt, BED_TOP, Y0, motorG, eMo
   const pid = createPID({ Kp: 0.004, Ti: 1.2, Td: 0, sv: 1200 }), P = pid.state;
   const u1api = { press: (n) => { if (n === 'am') P.auto = !P.auto; if (P.auto && n === 'up') P.sv = Math.min(1500, P.sv + 50); if (P.auto && n === 'down') P.sv = Math.max(0, P.sv - 50); }, release() {}, drag() {}, tick() {} };
   const devices = [{ group: kt1, api: kt1.userData.api }, { group: u1g, api: u1api }];
-  let t = 0, lastTh1 = null, lastB3 = null;
+  let t = 0, lastTh1 = null, lastB3 = null, lastDisc = null;
   function step(dt) {
     t += dt;
     // zęby mijają czujnik szybciej niż klatki (196 Hz przy 588 obr/min) — ruch między klatkami dzielony na kroki ≤ 1/8 podziałki
@@ -67,11 +67,15 @@ export function createAutomation({ root, elecG, S, fmt, BED_TOP, Y0, motorG, eMo
     root.updateMatrixWorld(true);
     const a = b3.localToWorld(b3.userData.beamFrom.clone()), c = b3.localToWorld(b3.userData.beamTo.clone());
     ray.set(a, c.clone().sub(a).normalize()); ray.far = a.distanceTo(c);
-    const h = ray.intersectObject(blk, true)[0], was = B3.state.count; B3.update(!!h, dt);
-    if (B3.state.count > was) { if (lastB3 !== null) B3.freq = B3.freq ? B3.freq * 0.7 + 0.3 / (t - lastB3) : 1 / (t - lastB3); lastB3 = t; } else if (lastB3 !== null && t - lastB3 > 2) B3.freq = 0; b3.userData.setBeam(h ? h.distance + 0.0105 : null); sig.set('B3', B3.state.out, t);
+    const h = ray.intersectObject(blk, true)[0], was = B3.state.count;   // promień — obraz wiązki w tej klatce
+    // otwory mijają wiązkę szybciej niż klatki: droga kątowa tarczy dzielona na kroki ≤ 1/16 podziałki otworów
+    const spin = du.spin, q = spin.worldToLocal(a.add(c).multiplyScalar(0.5)), phi = Math.atan2(q.z, q.y), td = spin.rotation.x, dd = td - (lastDisc ?? td), pitch = TAU / du.vents, n3 = Math.min(2000, Math.max(1, Math.ceil(Math.abs(dd) / (pitch / 16)))); lastDisc = td;
+    for (let i = 1; i <= n3; i++) { const f = phi + dd * (1 - i / n3), off = f - Math.round(f / pitch) * pitch; B3.update(2 * rv * Math.sin(Math.abs(off) / 2) > du.d / 2 * 0.06, dt / n3); }
+    const got = B3.state.count - was;
+    if (got > 0) { if (lastB3 !== null) { const f = got / (t - lastB3); B3.freq = B3.freq ? B3.freq * 0.7 + 0.3 * f : f; } lastB3 = t; } else if (lastB3 !== null && t - lastB3 > 2) B3.freq = 0; b3.userData.setBeam(h ? h.distance + 0.0105 : null); sig.set('B3', B3.state.out, t);
   }
   // obwód (mechanics.js) wywołuje: ktTick(dt, U A1–A2) przed rozwiązaniem obwodu; aiOut(R1·10 V) — napięcie na AI falownika
-  function ktTick(dtt, U) { const ra = kt1.userData.api; KT1.state.fn = ra.fn; KT1.state.T = ra.T; KT1.tick(dtt, U); kt1.userData.setLeds(KT1.state.powered, KT1.state.closed); return KT1.state.closed; }
+  function ktTick(dtt, U) { const ra = kt1.userData.api; KT1.set({ fn: ra.fn, T: ra.T }); KT1.tick(dtt, U); kt1.userData.setLeds(KT1.state.powered, KT1.state.closed); return KT1.state.closed; }
   function aiOut(uR1, dtt) {
     if (!P.auto) P.manual = uR1;   // ręcznie: wyjście śledzi potencjometr (przejście bezuderzeniowe)
     pid.step(B2.state.rpm, dtt); sig.set('U1', P.out, t);

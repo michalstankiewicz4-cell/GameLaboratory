@@ -4805,6 +4805,8 @@ opis w `CHANGELOG.md`.
 
 ## Ponowny audyt GameLaboratory od początku (2026-12-14)
 
+**Odpowiedź Claude'a (2026-12-28):** wszystkie 128 punktów (#322–#449) sprawdzone na kodzie 0.204.14. Każdy był prawdziwy: 18 naprawiły już wcześniejsze wersje, 110 naprawia 0.204.15. Wynik jest pod każdym punktem, a powrotu błędów pilnują próby `N-…` w `tools/quality/tests/`.
+
 Punkt odniesienia pierwszej partii to commit [`3db7b45`](https://github.com/michalstankiewicz4-cell/GameLaboratory/commit/3db7b45d0e4123b4037d5702905a95b5894af235). Zakres kolejnych partii: doktorzy i kontrola jakości, rdzeń i silnik sceny, edytor i wspólne UI, laboratoria, modele i zachowania, grafika, dźwięk oraz narzędzia. Numery zgłoszeń zachowują ciągłość. Numery wycofane pozostają w raporcie.
 
 ### Partia 1. Kontrola jakości, ustawienia i Lekarz sceny
@@ -4812,131 +4814,176 @@ Punkt odniesienia pierwszej partii to commit [`3db7b45`](https://github.com/mich
 Przegląd statyczny objął `tools/quality.mjs`, moduły w `tools/quality/`, `js/core/` i ścieżkę sprawdzania ustawienia jaskini. Sprawdziłem zgłoszenia względem wcześniejszych wpisów. Wyniki opisują przepływ wynikający z kodu.
 
 322. **Samodzielny tryb `mutate` może zakończyć się zielonym raportem bez wykonania żadnej próby.** `seenValues` jest wypełniane wyłącznie przez `clean`. Gdy lista trybów zawiera tylko `mutate`, runner nie może zebrać żadnego zapisu i oznacza wszystkie strony jako pominięte z powodu „clean run saved nothing to break”, choć czystego przebiegu nie było. Kontrola pokrycia uznaje każde takie pominięcie za zaliczone. To inna sytuacja niż #277, który dotyczył faktycznie pustego wyniku przebiegu `clean`. **Naprawa.** Uruchamiać `clean` jako etap wymagany przez `mutate` albo odrzucić taką konfigurację jako `INCOMPLETE`; rozróżnić brak przebiegu od wykonanego przebiegu bez zapisów. [tools/quality/browser.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/browser.mjs#L67-L69) · [tools/quality/browser.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/browser.mjs#L91-L99) · [tools/quality/browser.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/browser.mjs#L118-L125) · [tools/quality.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality.mjs#L90-L107)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Sam `mutate` najpierw otwiera stronę czysto; gdy czysty przebieg nie wstał, powód pominięcia mówi to wprost. Próba N-322.
 
 323. **Spóźniona karta ładowania może dać fałszywe zaliczenie próby API.** `probePage.open()` ignoruje przekroczenie limitu oczekiwania na zniknięcie `.labLoad`. Następnie odczytuje listę metod. Jeśli laboratorium nadal się buduje i nie udostępniło jeszcze API, pusta lista kończy próbę bez zgłoszenia. Przy `--modes=api` nie ma nawet wcześniejszego przebiegu `clean`, który odnotowałby opóźnienie. To wariant po udanym `goto()`, podczas gdy poprzednia poprawka `api/open-failed` obsługuje odrzucone `open()`. **Naprawa.** Przekazać timeout do istniejącej ścieżki `api/open-failed` albo zgłosić osobny wynik `incomplete`, zanim narzędzie odczyta metody. [tools/quality/probe.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/probe.mjs#L78-L87) · [tools/quality/probe.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/probe.mjs#L98-L105) · [tools/quality/browser.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/browser.mjs#L81-L86)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Karta ładowania, która nie znika, to wynik niepełny `api/open-failed`, także przy ponownym otwarciu w trakcie prób. Próba N-323.
 
 324. **Nawigacja podczas próby wycieku jest raportowana jako `ok`, choć liczników nie porównano.** Gdy jedna z list powoduje zmianę strony, `probeLeak()` może trafić na utratę kontekstu wykonania. Obsługa wyjątku dopisuje tylko notatkę do konsoli i zwraca pustą listę zgłoszeń. Runner zapisuje wtedy `status: 'ok'`, co historia może uznać za podstawę do oznaczenia poprzedniego wycieku jako znikniętego. **Naprawa.** Oznaczyć nawigację jako jawne pominięcie z powodem lub `incomplete`, ewentualnie wybrać inne listy i powtórzyć próbę. Do historii podawać jako sprawdzone tylko przebiegi z kompletem pomiarów. [tools/quality/leak.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/leak.mjs#L64-L82) · [tools/quality/browser.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/browser.mjs#L71-L78) · [tools/quality.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality.mjs#L125-L131) · [tools/quality/history.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/quality/history.mjs#L50-L54)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Taka strona trafia do pominiętych z powodem, nie do „ok”. Próba N-324.
 
 325. **„Domyślna grafika” może zostawić aktywną etykietę „Własny” zamiast „Auto”.** Po ręcznym ustawieniu parametrów z zachowaniem `preset: 'auto'` i niezmienionym `autoTier` wczytanych z magazynu reset kopiuje domyślne `gfx`, ale przechodzi przez tę samą funkcję `custom()` co ręczna zmiana. Jeżeli wartość jednego z pól presetu się różni, `custom()` ponownie zapisze `preset: 'custom'`. **Naprawa.** Przy resecie grafiki zatwierdzić wartości domyślne z pominięciem wykrywania ręcznej zmiany i sprawdzić wynik z wcześniejszym `preset: 'auto'`, `autoTier: 'normal'` i zmienionym polem presetu. [js/core/settings.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/core/settings.js#L53-L67) · [js/core/settings.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/core/settings.js#L112-L126) · [js/core/graphics-options.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/core/graphics-options.js#L92-L103) · [js/core/graphics-options.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/core/graphics-options.js#L128-L136)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Powrót do ustawień domyślnych nie przełącza już „Auto” na ustawienia własne. Próba N-325.
 
 326. **Lekarz sceny uznaje „podziemie bez jaskini” za brakujący zasób.** `env.cave: 'none'` jest udokumentowanym wyborem i używa go gotowy pokój z kafelkami. Silnik wyłącza wtedy budowanie jaskini. Lekarz przekazuje jednak `none` do sprawdzenia nazw zasobów, które bez zasobu o takiej nazwie zgłasza błąd i proponuje `cave: ''`. Zastosowanie tej poprawki przywraca domyślną jaskinię obok wnętrza. **Naprawa.** Traktować `none` jako prawidłową wartość specjalną we wspólnym kontrakcie silnika, edytora i lekarza. Sprawdzić gotową scenę oraz nadal zgłaszać faktycznie nieistniejące nazwy jaskiń. [js/scene/scene-data.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/scene-data.js#L17-L19) · [editor/js/scenes/tiled-room.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/scenes/tiled-room.js#L12-L16) · [js/scene/doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/doctor.js#L61-L77) · [js/engine/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/world.js#L194-L202)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Podziemie bez jaskini (`cave: none`) jest dla lekarza poprawne, a literówka w nazwie nadal jest błędem. Próba N-326.
 
 ### Partia 2. Doktor modeli i poprawki Lekarza sceny
 
 Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, źródła skał i stanowisko testowe oraz obliczanie korekty kolizji w Lekarzu sceny. Wyniki pochodzą z analizy statycznej.
 
 327. **Ponowne badanie Doktora porzuca narysowane modele bez zwolnienia ich zasobów.** Przy „Rerun” i „Examine all” podgląd odłącza model od sceny i usuwa wpisy z `built`, po czym wywołuje nową budowę. Brakuje wywołania funkcji sprzątającej zasoby należące do wyrzucanej instancji. Przykładowo źródło agatów bierze z `makeAgate()` tylko `group`, chociaż model udostępnia `dispose()` dla swoich geometrii, materiałów, instancji i tekstur. Powtarzanie badania wyświetlanego agatu może zostawiać te zasoby w rendererze. **Naprawa.** Przenieść do wpisu budowy callback sprzątający dla danej instancji i używać go przy wymianie wyniku oraz czyszczeniu kolekcji. Dla źródeł współdzielących zasoby zwalniać wyłącznie ich własne obiekty. [tools/doctor/page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/doctor/page.js#L40-L55) · [tools/doctor/page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/doctor/page.js#L155-L160) · [tools/doctor/page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/doctor/page.js#L224-L242) · [tools/doctor/sources/rocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/doctor/sources/rocks.js#L18-L22) · [js/models/rocks/agate.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/rocks/agate.js#L278-L283)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Ponowne badanie i „Examine all” zwalniają poprzedni model, a agat także swoje zasoby. Próba N-327.
 
 328. **Doktor sprawdza UV tylko pierwszej znalezionej mapy i pomija inne używane kanały.** `texChannel()` kończy wyszukiwanie na pierwszej teksturze typu `UVMapping`. `uvStretch()` korzysta potem z jednego atrybutu UV dla całej siatki. Siatka z kilkoma materiałami albo materiał z mapami używającymi `uv` i `uv1` może mieć poprawny pierwszy kanał i zniekształcenia w drugim, a wynik ich nie pokaże. **Naprawa.** Zbierać kanały faktycznie używane przez materiał przypisany do grupy trójkątów i badać każdą taką parę grupy i kanału. Zachować identyfikator kanału w wyniku. [tools/doctor/modeldoctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/doctor/modeldoctor.js#L168-L186) · [tools/doctor/modeldoctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/doctor/modeldoctor.js#L889-L895)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Badany jest każdy kanał UV z trójkątami materiału, który go czyta; wynik podaje kanał. Próba N-328.
 
 329. **Przycisk „Popraw” może zostawić mniejszy model wewnątrz większego.** Lekarz przesuwa mniejszy obrys o szerokość części wspólnej plus 1 m. Jeżeli obrys jest całkowicie wewnątrz drugiego, wspólny odcinek jest szerokością mniejszego obiektu i nie mówi, jak daleko ma on do wyjścia. Dla obrysów `[-1, 1]` oraz `[-10, 10]` w wybranej osi poprawka przesuwa mniejszy o 3 m, nadal w granicach większego. **Naprawa.** Wyliczyć przesunięcie z różnicy skrajnych krawędzi w obydwu kierunkach każdej rozważanej osi, wybrać najmniejsze odsunięcie gwarantujące rozdzielenie i dopiero dodać margines. [js/scene/doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/doctor.js#L157-L165) · [js/scene/doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/doctor.js#L181-L186)
+   - **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.7, P-145 w AUDYT_POLIGONU.md).
 
 
 ### Partia 3. Uruchamianie gry, wejście i stan UI
 
 330. **Pauza zatrzymuje fizykę, ale nadal przyjmuje polecenia lotu.** `createInput` zostaje włączone przez cały czas gry. Podczas otwartego menu globalny słuchacz w fazie przechwytywania nadal przełącza podwozie lub klapy i zapisuje wciśnięte klawisze, o ile fokus nie jest na polu formularza. Pętla wywołuje `input.read(dt)` przed sprawdzeniem pauzy, więc trzymany W lub S przesuwa dźwignię gazu w menu. Po zamknięciu menu samolot dostaje zmienione wejście na pierwszej klatce. **Naprawa.** Na wejściu do menu i pauzy wyczyścić wciśnięte klawisze, a przyjmowanie przełączników i zmianę gazu dopuścić tylko podczas aktywnego sterowania. Zachować ostatnią pozycję dźwigni i przełączników do wznowienia. [js/engine/input.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/input.js#L17-L35) · [js/engine/play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play.js#L395-L406) · [js/scene/behaviors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/behaviors.js#L123-L131)
+   - **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.8, P-116 w AUDYT_POLIGONU.md).
 
 331. **Zapis samolotu nie zachowuje poleceń podwozia i klap.** Przełączniki są w `createInput`, a stan zapisu zachowania `flight` zawiera dane symulacji, gaz, czas animacji i część roboczą. Wczytanie robi pierwszą klatkę z pustym sterowaniem, a następnie `input.reset()` ustawia podwozie na wysunięte i klapy na schowane. Samolot zapisany w locie z przeciwnymi ustawieniami wraca z innymi poleceniami dla fizyki i animacji. **Naprawa.** Zapisać stan przełączników sterowanego samolotu, przywrócić go przed pierwszą klatką odtwarzania i zachować dzisiejsze wartości domyślne dla starszych plików. [js/engine/input.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/input.js#L27-L44) · [js/scene/behaviors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/behaviors.js#L123-L139) · [js/engine/play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play.js#L200-L215)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zapis lotu pamięta podwozie, klapy i przełączniki. Próba N-331.
 
 332. **Odrzucone przejście do następnej sceny nadal zmienia adres strony.** `open()` broni tytułu i karty przed spóźnioną operacją i zwraca wcześniej po wykryciu nowszego wczytania. `onNext()` nie otrzymuje jednak wyniku tej operacji. Po `await` bezwarunkowo zapisuje w URL identyfikator swojej sceny, także po błędzie lub zastąpieniu jej plikiem użytkownika. Jeśli nowsza scena zdążyła ustawić wspólne `ready`, starsze przejście może ją także uruchomić. **Naprawa.** Zwracać z `open()` wynik przypisany do konkretnego żądania i aktualizować adres oraz startować grę tylko dla ostatniego zakończonego sukcesem przejścia. [js/engine/play-page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play-page.js#L26-L38) · [js/engine/play-page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play-page.js#L46-L61)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Adres zmienia się dopiero po udanym wczytaniu sceny. Próba N-332.
 
 333. **Nowe UI gry może odziedziczyć wynik poprzedniej rozgrywki.** `createPlayUI()` trzyma jeden obiekt `S` między sesjami. `start()` nadpisuje jedynie początkowe pola, a `showEnd()` dodaje `S.end` i `S.rules`. `stop()` usuwa instancję UI, lecz nie czyści danych. Po restarcie elementy powiązane z `end` mogą więc dalej pokazywać wynik poprzedniej gry. `S.rules` może zostać do pierwszej aktualizacji reguł, a w nowej scenie bez reguł nie ma kodu, który wyczyści to pole. **Naprawa.** Tworzyć nowy stan mostka przy każdym starcie, także gdy nowa definicja UI należy do innej sceny. [js/engine/play-ui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play-ui.js#L16-L29) · [js/engine/play-ui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play-ui.js#L39-L52) · [js/engine/play-ui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play-ui.js#L60-L71)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Każde uruchomienie UI gry dostaje czysty stan. Próba N-333.
 
 
 ### Partia 4. Wybór pliku i magazyn zapisów
 
 334. **Wolniejszy odczyt starszego pliku może nadpisać nowszy wybór użytkownika.** `fromFile()` najpierw czeka na `f.text()`, a dopiero później woła `open()`, które przydziela numer żądania. Jeżeli użytkownik wybierze duży plik A, po czym upuści mniejszy B, odczyt B może skończyć się wcześniej. Gdy A dojdzie do `open()`, dostanie wyższy numer, choć użytkownik wybrał go wcześniej. Błąd samego odczytu pliku również omija `catch` w `open()`. **Naprawa.** Rezerwować numer w chwili wyboru pliku i sprawdzać go po odczycie oraz obsługiwać błąd odczytu dla wciąż aktualnego żądania. [js/engine/play-page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play-page.js#L46-L61) · [js/engine/play-page.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play-page.js#L67-L72)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Liczy się plik wybrany ostatnio. Próba N-332.
 
 335. **`save('01')` tworzy slot, którego standardowy ekran zapisów nie pokazuje.** Walidacja akceptuje dowolny ciąg cyfr, którego wartość liczbowa mieści się w limicie slotów. Zapis zachowuje jednak napis `01` jako część klucza magazynu. Ekran generuje wyłącznie kanoniczne nazwy `1`, `2` itd. W efekcie API zwraca sukces, a wiersz slotu `1` nadal wygląda na pusty. **Naprawa.** Akceptować dokładnie `1`–`9`, `auto` i `quick` albo sprowadzać nazwy liczbowe do jednej postaci przed zapisem i odczytem. Przy migracji zachować starsze dane zapisane pod niekanonicznymi kluczami. [js/engine/play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play.js#L164-L179) · [js/engine/play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play.js#L222-L228) · [js/scene/save.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/save.js#L92-L100)
+   - **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.7, P-109 w AUDYT_POLIGONU.md).
 
 336. **Normalizacja pogody zmienia obiekt zapisu przekazany przez wywołującego.** `normalizeSave()` dla zwykłego obiektu przekazuje `d.weather` dalej bez kopiowania. Gdy `elapsed` jest nieprawidłowe, `weatherOf()` usuwa pole z tego samego obiektu. Właściciel danych traci więc wartość, którą mógł chcieć zachować do diagnostyki. Jeśli pole jest nieusuwalne, np. w zamrożonym obiekcie, operacja rzuca wyjątek zamiast odrzucić samo pole. **Naprawa.** Zbudować nowy obiekt pogody, kopiując poprawne pola i ewentualne wymuszenia. Utrzymać wynik normalizacji niezależnie od tego, czy wejście jest edytowalne. [js/scene/save.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/save.js#L50-L67) · [js/scene/save.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/save.js#L141-L142) · [js/engine/play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play.js#L182-L186)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Sprawdzanie zapisu pracuje na kopii pogody. Próba N-336.
 
 
 ### Partia 5. Zegar pogody i kontrolki UI gry
 
 337. **Po wczytaniu długiej rozgrywki licznik pogody i symulacja mogą wskazywać różne chwile.** `createSceneWeather.advance()` dopisuje pełny odstęp do `elapsed` i przekazuje go w jednym kroku do cyklu. `createWeatherCycle.step()` ogranicza pojedynczy krok do 86 400 s. Przy oryginalnym zapisie po 25 godzinach aktywnego cyklu bez wymuszeń odtworzenie przewinie symulację o 24 godziny, ale `elapsed` będzie wskazywać 25. Kolejny zapis zachowa rozbieżny czas. Ten sam rozjazd może wystąpić przy przerwie ponad dobę pomiędzy zapisanymi wymuszeniami. **Naprawa.** Rozdzielić ochronę pojedynczej klatki od przewijania zapisu. Odtwarzać większy odstęp w kontrolowanych porcjach albo zapisywać pozycję cyklu i generatorów bez przewijania od początku. [js/scene/weather.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/weather.js#L16-L25) · [js/scene/weather.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/weather.js#L57-L63) · [js/envs/sky/weather-cycle.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/sky/weather-cycle.js#L111-L116)
+   - **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.8, P-51 w AUDYT_POLIGONU.md).
 
 338. **Niepoprawna liczba miejsc po przecinku może przerwać aktualizację HUD.** Normalizacja definicji nie sprawdza `digits`, a element `value` przekazuje je wprost do `toFixed()`. Gdy powiązana wartość jest liczbą, `digits: -1` lub `digits: 101` powoduje `RangeError` w zwykłej aktualizacji HUD. Błąd może pojawić się dopiero po pierwszym podaniu wartości w klatce gry, więc sama definicja wygląda na przyjętą. **Naprawa.** Normalizować `digits` do całkowitej liczby w obsługiwanym przez HUD zakresie albo odrzucać niepoprawne pole podczas wczytania. [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L80-L87) · [js/gameui/hud.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/hud.js#L40-L44) · [js/gameui/hud.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/hud.js#L83-L89)
+   - **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.14).
 
 339. **Ujemny limit dziennika HUD powoduje wyjątek przy dodaniu wpisu.** `normalizeUI()` zachowuje skończone ujemne `max`. Kontrolka `log` przekazuje je do `createLog()`, gdzie pętla usuwa najstarszy element, dopóki liczba wpisów przekracza limit. Po usunięciu wszystkich wpisów warunek nadal jest prawdziwy przy `max: -1`, a `lastElementChild` jest już `null`. **Naprawa.** Walidować `max` zależnie od typu elementu. Dziennik powinien przyjmować tylko całkowity limit z rozsądnego przedziału, a jego własny kod powinien też obsłużyć pustą listę. [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L80-L87) · [js/gameui/hud.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/hud.js#L55-L58) · [js/gameui/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/log.js#L9-L18)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Limit dziennika to liczba całkowita 1–500. Próba N-339.
 
 340. **Zniszczenie UI zostawia aktywny nasłuch przypisywania klawisza.** Kliknięcie skrótu zakłada globalny `keydown` w fazie przechwytywania. Słuchacz odpina się po wciśnięciu klawisza albo przez `screens.hide()`. `createGameUI.destroy()` nie wywołuje żadnej z tych ścieżek. Jeśli gra zostanie zatrzymana lub zmieni scenę z oczekującym przypisaniem, poprzednie menu może przechwycić następny klawisz i wpisać go do starej ścieżki ustawień. **Naprawa.** Udostępnić osobne anulowanie oczekiwania bez odrysowywania i wywoływać je przy niszczeniu UI oraz przy opuszczeniu ekranu ustawień. [js/gameui/screens.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/screens.js#L89-L102) · [js/gameui/screens.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/screens.js#L122-L135) · [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L289-L295)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Koniec UI zatrzymuje oczekiwanie na klawisz. Próba N-333.
 
 
 ### Partia 6. Edytor scen i ustawianie modułów
 
 341. **Ustawianie modułu bazy ignoruje skalę już postawionych budynków.** Narzędzie porównuje odległość do sumy domyślnych promieni `footprint`. Obiekt w edytorze może być przeskalowany, więc powiększony budynek daje fałszywie poprawny podgląd i pozwala postawić nowy moduł wewnątrz jego obrysu. Pomniejszony może z kolei blokować wolne miejsce. **Naprawa.** Przemnożyć promień istniejącego modułu przez jego skalę sceny. Użyć tej samej walidacji pod kursorem i w chwili zatwierdzenia położenia. [editor/js/world/placer.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/world/placer.js#L33-L51) · [editor/js/world/controls.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/world/controls.js#L17-L25)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Odstęp od sąsiada liczy jego skalę. Próba N-341.
 
 342. **Kliknięcie może postawić moduł bazy w ostatnim miejscu ruchu wskaźnika.** `pointerup` korzysta z `cur.at` i `cur.why` wyliczonych przez poprzednie `pointermove`. Przy pierwszym kliknięciu bez poruszenia wskaźnikiem po uruchomieniu narzędzia `cur.at` jest nadal puste. Przy dotyku kolejny tap w innym miejscu może użyć pozycji poprzedniego gestu, jeśli między `pointerdown` i `pointerup` nie ma `pointermove`. Wywołanie `move(e)` następuje dopiero po postawieniu modelu. **Naprawa.** Przy zatwierdzeniu obliczyć położenie z bieżącego zdarzenia i ponownie zweryfikować teren oraz kolizje przed zmianą sceny. [editor/js/world/placer.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/world/placer.js#L58-L78) · [editor/js/world/placer.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/world/placer.js#L86-L90) · [editor/js/world/placer.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/world/placer.js#L102-L108)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Moduł staje w miejscu tego kliknięcia. Próba N-341.
 
 343. **Edytor może zakończyć import zgodnie z kolejnością odczytu plików zamiast ich wyboru.** Listener `change` oczekuje na `f.text()`, po czym bez sprawdzenia aktualności wykonuje `store.load()`. Użytkownik może wtedy wybrać następny plik lub nową scenę. Wcześniejszy plik, którego odczyt skończy się później, zastąpi nowszy wybór. Komunikaty po opóźnionej budowie również nie sprawdzają, której sceny dotyczą. Dotyczy edytora, niezależnie od ścieżki strony gry z #334. **Naprawa.** Ujednolicić numerowanie żądań dla pliku, nowej i gotowej sceny oraz sprawdzać aktualność bezpośrednio przed zmianą stanu i po zakończeniu budowy. [editor/js/ui/toolbar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/ui/toolbar.js#L9-L12) · [editor/js/ui/toolbar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/ui/toolbar.js#L18-L32) · [editor/js/ui/toolbar.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/ui/toolbar.js#L56-L60) · [editor/js/main.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/main.js#L45-L56)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Wczytuje się plik wybrany ostatnio. Próba N-343.
 
 
 ### Partia 7. Wspólne okna i panele
 
 344. **Nieliczbowy zapis szerokości może uniemożliwić zmianę rozmiaru paneli.** `gamelab.dockw` jest odczytywany bez kontroli kształtu. Jeżeli w magazynie znajduje się poprawny JSON będący liczbą, np. `5`, próba zapisania `dockW.left` zachodzi na wartości prostej w trybie ścisłym i przerywa obsługę suwaka. Zwykła zmiana szerokości nie ma wtedy jak zastąpić wadliwego zapisu. To inny klucz niż poprawiony wcześniej zapis położenia okien z #64. **Naprawa.** Wczytywać wyłącznie zwykły obiekt i kopiować do niego tylko skończone szerokości poszczególnych paneli. [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/windows.js#L36-L44) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/windows.js#L170-L190)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Szerokość paneli z zapisu jest sprawdzana, a zgubiony wskaźnik kończy zmianę. Próba N-344.
 
 345. **Po utracie przechwycenia wskaźnika panel może pozostać w stanie zmiany szerokości.** Uchwyt zakłada tymczasowe listenery i klasę `lmResizing`, które usuwa tylko na `pointerup` i `pointercancel`. Utrata przechwycenia może nastąpić bez dostarczenia tych zdarzeń do uchwytu. Podobnie zachowuje się przeciąganie odpiętych okien. **Naprawa.** Sprzątać również na `lostpointercapture` i powiązać listenery z identyfikatorem aktywnego wskaźnika. Samo sprzątanie powinno być bezpieczne przy kilkukrotnym wywołaniu. [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/windows.js#L110-L124) · [ui/shell/windows.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/windows.js#L178-L191) · [js/core/gesture.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/core/gesture.js#L1-L8)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Szerokość paneli z zapisu jest sprawdzana, a zgubiony wskaźnik kończy zmianę. Próba N-344.
 
 346. **Niepoprawny typ zapisanego filtra konsoli przerywa wyświetlanie dziennika.** Konsola scala zapisane dane bez walidacji `q`. Jeśli `q` jest niezerową liczbą lub obiektem, filtr odczytuje z niego `toLowerCase()` i rzuca podczas `render()`. Gdy zostanie odtworzona otwarta konsola, wyjątek może przerwać też przypinanie dalszych kontrolek. **Naprawa.** Przy odczycie uznawać `q` tylko za tekst, a pozostałe ustawienia normalizować według ich typów. [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/console.js#L28-L36) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/console.js#L141-L160) · [ui/shell/console.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/console.js#L169-L187)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zapis konsoli jest sprawdzany pole po polu. Próba N-344.
 
 347. **Panele Skrypty i Części mogą pokazywać dane sprzed zmiany zaznaczonego modelu.** `showScripts()` porównuje wyłącznie ID. Przy zmianie prefabrykatu lub materiału zachowuje ono wartość, więc otwarty panel nie odrysuje się po aktualizacji świata. Zmiana nazwy również zostawia stary tytuł. Callbacki w panelach potrafią odczytać bieżący model, lecz trzeba je wywołać, np. ponownie otwierając kartę. **Naprawa.** Odświeżać na zmianę nazwy, przebudowę zaznaczonego modelu oraz zmianę jego materiałów, bez odrysowywania przy samym przesuwaniu. [editor/js/core/store.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/core/store.js#L78-L92) · [editor/js/main.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/main.js#L124-L145) · [ui/shell/parts.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/parts.js#L56-L64)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zmiana nazwy obiektu odświeża tytuł panelu skryptów. Próba N-343.
 
 
 ### Partia 8. Minerały i rośliny
 
 348. **Szczegółowość ustawiona przez API może pozostawić pusty wybór w oknie Kamień.** API i zapis przyjmują dowolną wartość w zakresie 0,5–1,5, a lista zawiera wyłącznie 0,6, 1 i 1,4. Po `set({detail: 1.2})` model używa nowej wartości, ale `q.value = '1.2'` nie pasuje do żadnej opcji. Pusty wybór wróci również po odświeżeniu strony. `state()` pomija samo pole `detail`, więc agent nie może go odczytać z deklarowanego stanu. **Naprawa.** Zachować ciągły zakres API jako suwak lub dodać do listy aktywną wartość własną. Uwzględnić `detail` w `state()`. [js/labs/minerals/minerals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/minerals/minerals.js#L21-L26) · [js/labs/minerals/minerals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/minerals/minerals.js#L128-L140) · [js/labs/minerals/minerals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/minerals/minerals.js#L198-L216)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Wartość z API spoza listy pojawia się na niej jako „własna”, a `state()` podaje `detail`. Próba N-348.
 
 349. **Przesłana bezpośrednio tablica z luką przechodzi kontrolę wektora kamery.** `vec()` sprawdza długość i wywołuje `every()`, które nie odwiedza brakujących pozycji. Zwrócona kopia nadal ma lukę. `MineralsApi.view()` rozwija wynik przy ustawianiu `orbit.target`; luka staje się `undefined` i trafia do obliczeń kamery. Ścieżka dotyczy wywołania JavaScript, ponieważ zwykły JSON nie ma luk w tablicach. **Naprawa.** Sprawdzać wszystkie oczekiwane indeksy i odrzucać brakującą lub nieskończoną współrzędną przed zmianą widoku. [js/labs/shared/args.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/shared/args.js#L36-L40) · [js/labs/minerals/minerals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/minerals/minerals.js#L215-L219) · [js/labs/shared/orbit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/shared/orbit.js#L19-L25)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Luka w tablicy to błąd z opisem. Próba N-349.
 
 350. **Wczytanie rośliny może po cichu połączyć pola z zasobu i poprzedniego okazu.** `loadPlant()` stosuje `pick()` bezpośrednio do aktywnego stanu i ignoruje listę odrzuconych pól. Zasób z poprawnym gatunkiem, ale uszkodzonym rozmiarem lub szczegółowością, może zostać oznaczony jako wczytany, chociaż część ustawień pozostała po poprzednim okazie. Ponowny zapis pod tą nazwą utrwala mieszany wynik. **Naprawa.** Sprawdzić dane w kopii i przy uszkodzonych polach przerwać wczytanie z opisem albo jawnie wstawić wartości domyślne. `loadVeg()` w tym samym pliku ma już pierwszą z tych ścieżek. [js/labs/shared/saved.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/shared/saved.js#L16-L22) · [js/labs/plants/plants.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/plants/plants.js#L226-L240) · [js/labs/plants/plants.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/plants/plants.js#L253-L263)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zapis sprawdzany w kopii; złe pola to błąd, a okaz zostaje. Próba N-350.
 
 
 ### Partia 9. Filtry, Woda i Ląd
 
 351. **Zapis `perf: null` przerywa start Laboratorium filtrów.** Dane z pamięci są scalane na najwyższym poziomie. `look` dostaje osobne uzupełnienie domyślnych wartości, lecz `perf` może zostać w całości nadpisane przez `null`. Pierwszy odczyt `obj[key]` w `bindRange('scale', S.perf, …)` przerywa inicjalizację przed uruchomieniem renderowania. Wcześniejszy #41 opisywał analogiczny problem na innej stronie, Laboratorium wyglądu. **Naprawa.** Normalizować zagnieżdżone ustawienia filtrów według typu i zakresów, używając domyślnych danych także dla wadliwego `perf`. [js/labs/filters/filters.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/filters/filters.js#L28-L35) · [js/labs/filters/filters.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/filters/filters.js#L134-L143) · [js/labs/filters/filters.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/filters/filters.js#L183-L189)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zapis filtrów jest scalany z zakresami, więc strona wstaje. Próba N-351.
 
 352. **Powrót do już zbudowanego brzegu nie anuluje oczekującej przebudowy innego brzegu.** Dla kanału o zestawie parametrów A zmiana na B ustawia `bankWant` i planuje budowę. Jeśli przed jej rozpoczęciem wróci się do A, `shore()` trafia w ścieżkę `key === v.bankKey` i wychodzi bez zmiany `bankWant` oraz bez anulowania timera. Zadanie B może później zamontować teren B, choć kontrolki ponownie pokazują A. Poprawka starego przypadku z otwartym oceanem nie obejmuje tego powrotu do buforowanego kanału. **Naprawa.** Uaktualnić zamiar najnowszego wyboru i anulować nieaktualny timer również przed zwrotem z gałęzi używającej istniejącego brzegu. [js/labs/water/water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/water/water.js#L113-L133)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Powrót do gotowego brzegu nie zostawia zapisanego. Próba N-353.
 
 353. **Laboratorium wody może zatrzymać start przez wartość `Hs` zapisaną jako tekst.** Warianty A i B są scalane z lokalnym JSON-em bez kontroli pól. `fillUI()` formatuje `Hs` po konwersji do liczby, lecz następnie `seaText()` wykonuje `V[id].Hs.toFixed(1)` na surowej wartości. Nawet zapis `Hs: '2'` przerywa inicjalizację. Podobny odczyt występuje dla prądu wody. **Naprawa.** Przed zmianą wariantu normalizować liczby i wybory tak samo dla lokalnych ustawień oraz nazwanych zasobów, uzupełniając brakujące wartości z odpowiadających im domyślnych wariantów. [js/labs/water/water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/water/water.js#L55-L65) · [js/labs/water/water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/water/water.js#L355-L369) · [js/labs/water/water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/water/water.js#L401-L405) · [js/labs/water/water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/water/water.js#L539-L543)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zapis morza jest sprawdzany przed użyciem. Próba N-353.
 
 354. **Wybrana planeta jest wczytywana z pamięci przed wypełnieniem listy dopuszczalnych planet.** `mergeKnown(..., domLimit)` uruchamia się na początku modułu, kiedy `#planet` nie ma jeszcze opcji. Wtedy `domLimit()` przepuszcza dowolny tekst. Dopiero pod koniec modułu powstaje lista planet. Nieznana zapisana nazwa może dać pustą listę wyboru i niezłapaną porażkę `generateShown()` po starcie, choć grunt zastępczy początkowo został zbudowany. **Naprawa.** Walidować `map.planet` względem `PLANETS` niezależnie od gotowości DOM, a niepoprawne dane zastąpić generatorem z czytelnym statusem. [labs/land.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/labs/land.html#L39-L44) · [js/labs/land/land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/land/land.js#L25-L32) · [js/labs/shared/saved.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/shared/saved.js#L37-L45) · [js/labs/land/land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/land/land.js#L410-L416) · [js/envs/land/planet.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/land/planet.js#L60-L67)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Nieznana planeta z zapisu daje domyślną. Próba N-354.
 
 
 ### Partia 10. Warsztat mechaniczny i przewody
 
 355. **Połączenie wyjścia stycznika z falownikiem i silnikiem zależy od kolejności dodania kabli.** `cableKind()` odrzuca przewód silnikowy ze stycznika, jeśli wcześniej podłączono do niego falownik. Gdy najpierw podłączony jest silnik, a potem falownik, gałąź przewodu zasilającego nie wykonuje odwrotnego sprawdzenia. Obwód przypisuje wtedy obydwa przewody do tych samych zacisków wyjściowych stycznika, choć pierwszy wariant interfejs odrzuca. **Naprawa.** Sprawdzać zajętość tego samego zestawu zacisków niezależnie od typu nowego kabla i kolejności dodawania, o ile połączenie równoległe ma pozostać niedozwolone. [js/behaviors/land/mech/workshop/electric.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/mech/workshop/electric.js#L19-L32) · [js/behaviors/land/mech/workshop/electric.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/mech/workshop/electric.js#L72-L81) · [js/labs/mechanics/workshop/workshop.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/workshop/workshop.js#L82-L89)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zajęte wyjście stycznika daje odmowę przy każdej kolejności kabli. Próba N-355.
 
 356. **Przebudowa obwodu Warsztatu podmienia kable bez zwalniania ich geometrii i materiałów.** `build()` uruchamia `lay()` dla każdego połączenia elektrycznego. Gdy kabel już istnieje, funkcja odpina starą grupę i tworzy nową. `ControlKit.cable()` tworzy osobny materiał i geometrię rurki oraz dławików, więc po kilku przesunięciach części działający renderer może nadal trzymać zasoby wcześniejszych kabli. Ręczne odłączenie zwalnia geometrię przez `dropLink()`, ale wskutek `materials: false` zostawia lokalne materiały kabli. **Naprawa.** Nadać przewodowi własną funkcję zwalniania całego zestawu i używać jej przy przebudowie, usuwaniu i czyszczeniu. Jeśli końce kabla i jego typ się nie zmieniły, zachować istniejący model. [js/behaviors/land/mech/workshop/electric.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/mech/workshop/electric.js#L34-L48) · [js/models/mech/workshop/links.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/mech/workshop/links.js#L40-L46) · [js/models/mech/controls.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/mech/controls.js#L401-L414) · [js/labs/mechanics/workshop/workshop.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/workshop/workshop.js#L74-L77) · [js/labs/mechanics/workshop/workshop.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/workshop/workshop.js#L319-L335)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Kabel i wąż zwalniają siatki i własne materiały przy przebudowie, usunięciu i czyszczeniu. Próba N-355.
 
 
 ### Partia 11. Miasto i Ulice
 
 357. **Równoległe żądania `CityApi.make()` mogą dostać opis innego modelu.** Nowa kolejka czeka na zakończenie ostatniej przebudowy, więc naprawia zbyt wczesne rozwiązanie obietnicy. Jednak wszystkie żądania posługują się jednym `spec` i `buildErr`. Przy dwóch różnych `make()` wywołanie A może poczekać na model B i zwrócić jego opis albo jego błąd. Komentarz nad kolejką obiecuje statystyki budynku, o który prosił dany wywołujący. **Naprawa.** Powiązać specyfikację i wynik z własnym żądaniem. Jeżeli pozostaje polityka „ostatnie żądanie wygrywa”, starszym wywołaniom zwracać jawne zastąpienie. [js/labs/city/city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/city/city.js#L53-L87) · [js/labs/city/city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/city/city.js#L346-L355)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Starsze żądanie dostaje błąd „zastąpione nowszym”, nie opis innego budynku. Próba N-357.
 
 358. **Przebudowy próbki Ulic pozostawiają materiały poszczególnych latarni i sygnalizatorów.** `rebuild()` zwalnia tylko geometrię. Fabryki latarni i sygnalizatorów tworzą własne materiały, m.in. soczewki i szyby z regulowaną emisją. Przy zmianach sceny lub liczby lamp stare materiały odłączonych modeli nie dostają `dispose()`. **Naprawa.** Zwalniać materiały należące do wyrzucanej instancji lampy lub sygnalizatora, zachowując materiały nawierzchni wspólne dla wielu próbek. [js/labs/streets/streets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/streets/streets.js#L63-L76) · [js/models/streets/lamps.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/streets/lamps.js#L19-L25) · [js/models/streets/signals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/streets/signals.js#L54-L67)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Latarnia i sygnalizator mają `dispose()`, a przebudowa z niego korzysta. Próba N-358.
 
 359. **API i zapis ustawień dopuszczają ułamkową liczbę pasów ruchu.** `CHOICES.lanes` sprawdza jedynie zakres, więc przechodzi np. 2,5. Model oblicza szerokość jezdni jako iloczyn tej liczby i szerokości pojedynczego pasa, a oznakowanie wybiera na podstawie liczby pasów. Interfejs statystyk wyświetla to wprost jako 2,5 pasa. **Naprawa.** Wymagać całkowitej liczby pasów od 1 do 6 zarówno przy odczycie, jak i dla `StreetsApi.set()`. [js/labs/streets/streets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/streets/streets.js#L26-L33) · [js/labs/streets/streets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/streets/streets.js#L65-L74) · [js/labs/streets/streets.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/streets/streets.js#L174-L183) · [js/models/streets/street.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/streets/street.js#L7-L24)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Tylko całkowite 1–6, w zapisie i w API. Próba N-358.
 
 
 ### Partia 12. Deformacja, Jaskinie i Wnętrza
 
 360. **Spóźnione wejście do trybu Deformacja może ponownie pokazać prasy w trybie Przedmiot.** `enter()` ustawia `active`, po czym czeka na `ready()` i dynamiczny import beczki. Gdy w czasie oczekiwania użytkownik przełączy tryb, `leave()` ukrywa i opróżnia grupę. Kontynuacja `enter()` nie sprawdza aktualności i po imporcie znowu pokazuje grupę, buduje prasy i zmienia widok. **Naprawa.** Zweryfikować generację wejścia po `await`. Zmiana trybu powinna unieważniać oczekujące wejście również wtedy, gdy użytkownik zdąży ponownie wybrać Deformację. [js/labs/items/items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/items/items.js#L213-L232) · [js/labs/items/deform/deform.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/items/deform/deform.js#L31-L44) · [js/labs/items/deform/deform.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/items/deform/deform.js#L139-L145)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Spóźnione wejście w tryb rezygnuje. Próba N-360.
 
 361. **Ręczne `deform.run()` konkuruje z aktywną pętlą symulacji.** W trybie Deformacja strona wywołuje `deform.frame(dt)` w każdej klatce. `run()` wykonuje te same kroki, a pomiędzy nimi oddaje sterowanie w oczekiwaniu na workery. Brak wspólnej blokady pozwala pętli animacji albo drugiemu wywołaniu `run()` przesunąć prasy dodatkowo. Wynik ręcznej próby zależy od czasu klatek i może objąć więcej kroków niż zadano. **Naprawa.** Na czas ręcznej próby przejąć wyłączną kontrolę nad krokiem fizyki, zwolnić ją w `finally` i jednoznacznie zakończyć próbę po zmianie planszy. [js/labs/items/items.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/items/items.js#L174-L180) · [js/labs/items/deform/deform.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/items/deform/deform.js#L64-L87) · [js/labs/items/deform/deform.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/items/deform/deform.js#L127-L153)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Na czas `run()` pętla strony nie rusza symulacji; druga próba i zmiana planszy w trakcie dają błąd. Próba N-360.
 
 362. **`CaveApi.load()` kończy się, zanim jaskinia zostanie zbudowana.** Funkcja zapisuje parametry i zleca `rebuild()`, które zwraca identyfikator timera. `loadCave()` nie zwraca obietnicy, a jej wywołanie przez API kończy się jeszcze przed uruchomieniem timera. `get()` od razu pokaże nowy stan, podczas gdy renderowany model nadal jest stary. Ewentualny wyjątek budowy nie wraca do wywołania API. **Naprawa.** Rozdzielić opóźnienie suwaków od drogi programowego wczytania, która powinna zwracać wynik po podmianie modelu lub odrzucić obietnicę przy błędzie. [js/labs/caves/caves.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/caves/caves.js#L44-L57) · [js/labs/caves/caves.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/caves/caves.js#L123-L138)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). `load()` zwraca obietnicę spełnioną po zbudowaniu jaskini. Próba N-362.
 
 363. **Zaplanowana przebudowa Wnętrz może zresetować stan świeżo otwartego modelu.** Zmiana suwaka odkłada `build()` do późniejszej klatki. Zmiana rodzaju wnętrza w międzyczasie buduje nowe wnętrze od razu, lecz nie unieważnia starego zadania. Gdy timer dojdzie do wykonania, `build()` odczyta już nowy rodzaj, ponownie go zbuduje i może zamknąć zbliżenie albo przywrócić początkowe ustawienia monitora. **Naprawa.** Unieważnić oczekujące przebudowy po zmianie modelu i po jawnej budowie przez API, albo wiązać zadanie z modelem i generacją, z których powstało. [js/labs/interiors/interiors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/interiors/interiors.js#L59-L80) · [js/labs/interiors/interiors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/interiors/interiors.js#L84-L96) · [js/labs/interiors/interiors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/interiors/interiors.js#L150-L159)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Budowa od razu unieważnia odłożoną. Próba N-363.
 
 
 ### Partia 13. Laboratoria dźwięku
 
 364. **`SfxApi.start()` przyjmuje `null` jako opcje i kończy się błędem destrukturyzacji.** Wspólny lokalny walidator `opts()` traktuje `null` tak jak brak argumentu, ale przekazuje go dalej bez zamiany na `undefined` albo `{}`. Parametry `start()` i `play()` w SfxKit mają destrukturyzację z domyślną wartością tylko dla `undefined`. Ten sam kłopot dotyczy więc obu funkcji i pojawia się przed zwróceniem opisu wyniku. **Naprawa.** Normalizować brak opcji na granicy API albo jawnie odrzucać `null` z komunikatem o argumencie. [js/labs/sound-effects/sound-effects.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/sound-effects/sound-effects.js#L145-L150) · [js/audio/sfx/sfxkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/audio/sfx/sfxkit.js#L414-L435)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). `null` znaczy brak opcji. Próba N-364.
 
 365. **Zapis niepoprawnego wyboru źródła głosu może zatrzymać inicjalizację Laboratorium mowy.** Lokalny JSON jest scalany bez sprawdzenia `L.src`, a `show()` zakłada, że ma on metodę `startsWith()`. Poprawny składniowo zapis `src: null` lub liczba powodują wyjątek, zanim panel zostanie w pełni odświeżony. **Naprawa.** Normalizować `src` na starcie do pustego wyboru, znanego presetu lub istniejącego zapisanego głosu. [js/labs/sound-speech/sound-speech.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/sound-speech/sound-speech.js#L13-L18) · [js/labs/sound-speech/sound-speech.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/sound-speech/sound-speech.js#L42-L51) · [js/labs/sound-speech/sound-speech.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/sound-speech/sound-speech.js#L112-L118)
+   - **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zły wybór z zapisu wraca do domyślnego. Próba N-365.
 
 366. **Nagrywanie muzyki pozostawia każdy utworzony plik w pamięci karty.** Callback `rec.onstop` tworzy adres obiektowy dla `Blob` i otwiera pobranie, lecz nigdy go nie unieważnia. Po zakończeniu pobierania przeglądarka nadal ma aktywny adres, a wielokrotne lub długie nagrania gromadzą dane do zamknięcia strony. Eksport MIDI w tym samym pliku ma już prawidłowe zwalnianie adresu. **Naprawa.** Unieważnić URL z opóźnieniem po rozpoczęciu pobrania, tak jak w eksporcie MIDI. [js/labs/sound/sound.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/sound/sound.js#L104-L119) · [js/labs/sound/sound.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/sound/sound.js#L131-L139)
+   - **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.11).
 
 
 ### Partia 14 — konfiguracja grafiki, Pixel Studio i UI gry
@@ -4945,17 +4992,25 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. Grafika odczytuje zapisane `pick` i koszty bez sprawdzenia typów. Obiekt w `pick` trafia do `new Set`, a napis w zapisanym koszcie do `.toFixed()`. Obie ścieżki mogą przerwać `drawOptions()` podczas otwierania sceny. Oczyszczać `pick` do listy znanych identyfikatorów albo `null`, a koszty wykorzystywać tylko wtedy, gdy są skończonymi liczbami.
 [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/graphics/graphics.js#L26-L35) · [js/labs/graphics/graphics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/graphics/graphics.js#L70-L95)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zły wybór z zapisu wraca do domyślnego. Próba N-367.
+
 #### #368 — Pixel Studio rozjeżdża rozmiar rysunku przy zmianie płótna i cofnięciu
 **Waga:** średnia. Zmiana rozmiaru zapisuje nowe wymiary, a klatki dopasowane do nowego płótna zostają w pamięci. Przy zwężeniu i ponownym poszerzeniu bez innej edycji przeładowanie przywraca piksele obcięte w trakcie tej sesji. Cofnięcie zmiany rozmiaru przywraca klatki, lecz zostawia nowe `S.w` i `S.h`. Opcja dodania klatki używa wtedy rozmiaru pól ustawień, co pozwala zapisać dokument z wierszami o różnych wymiarach. Zapisywać dokument po zmianie rozmiaru oraz przywracać wymiary i kontrolki z danymi klatek przy undo i redo.
 [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/pixel/pixel.js#L275-L293) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/pixel/pixel.js#L317-L323) · [js/render/pixel/core.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/pixel/core.js#L169-L174)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Cofnięcie przywraca także rozmiar rysunku. Próba N-424.
 
 #### #369 — ostrzeżenie o limicie zapisu rysunku samo rzuca wyjątek
 **Waga:** średnia. Po przekroczeniu 64 klatek lub limitu kolorów `toText()` zgłasza błąd. Obsługa wywołuje `LabLog.warn()`, którego dziennik nie udostępnia. Przerywa to `afterEdit()` przed odświeżeniem widoku. Użyć `LabLog.add('warn', ...)` albo `console.warn(...)` oraz pokazać w istniejącej kontrolce zapisu, że pozostaje ostatnia zapisana wersja.
 [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/pixel/pixel.js#L170-L185) · [ui/shell/log.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/log.js#L31-L45)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Nieudany zapis pokazuje komunikat zamiast wyjątku. Próba N-424.
+
 #### #370 — częściowa aktualizacja statku przez `GameUIApi.set()` usuwa pozostałe wartości
 **Waga:** średnia. Aktualizacja `{ ship: { hull: 50 } }` zastępuje cały `state.ship` pomimo opisu operacji jako łączenia stanu. Pola prędkości i energii stają się `undefined`, a kontrolki mogą pokazać `NaN`. `ship: null` dodatkowo przerwie synchronizację po zmianie stanu. Połączyć pola znanej gałęzi `ship` i sprawdzić wynik przed przekazaniem go do UI.
 [js/labs/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/gameui/gameui.js#L184-L189) · [js/labs/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/gameui/gameui.js#L215-L226)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Podane pola łączą się z obecnymi, a zły typ to błąd. Próba N-370.
 
 ### Partia 15 — trening języka i obrazów, SDF Walkers i Struktury
 
@@ -4963,21 +5018,31 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** wysoka. W Języku i w Obrazach klikanie kart modelu jest dostępne w trakcie treningu. Komunikat `done` dla poprzedniej karty zostaje odrzucony przez `m.kind !== cur` przed wyłączeniem `training`, uzupełnieniem `have` i odblokowaniem przycisków. Powrót na poprzednią kartę po zakończeniu treningu nie powtarza komunikatu. Aktualizować stan zadania i dostępnych modeli według identyfikatora uruchomienia niezależnie od karty, a do kontrolek i wykresów stosować dane bieżącej karty.
 [js/labs/lang/lang.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/lang.js#L279-L327) · [js/labs/img/img.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/img/img.js#L143-L151) · [js/labs/img/img.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/img/img.js#L424-L438)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Koniec treningu trafia do modelu, który się uczył. Próba N-371.
+
 #### #372 — Stop nie anuluje dostrajania w trakcie pobierania dialogów
 **Waga:** średnia. `startFinetune()` już pokazuje aktywne uczenie, ale jeszcze czeka na `fetch`. Naciśnięcie Stop wysyła wiadomość, gdy worker nie ma uruchomionego zadania. Gdy plik dociera, `startFinetune()` mimo Stop zleca trening. Przechowywać identyfikator zadania od kliknięcia Ucz, anulować pobranie przy Stop albo pominąć wynik anulowanego żądania i odtworzyć stan przycisków. Sprawdzać też `response.ok`, zanim odpowiedź zostanie zapisana jako korpus rozmów.
 [js/labs/lang/lang.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/lang.js#L247-L264) · [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L547-L559)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Stop działa także przed pobraniem dialogów. Próba N-371.
 
 #### #373 — stary trening językowy może zakończyć się już na danych nowego korpusu
 **Waga:** wysoka. Komunikat `data` podmienia współdzielone tokeny i słownik zaraz po ustawieniu `stop` w workerze. Stara pętla po wykryciu tej flagi oblicza metryki końcowe i emituje `done` z poprzednim modelem. Po odpowiedzi `ready` interfejs może ponownie oznaczyć ten model jako dostępny, choć `setData()` usunęło go z mapy workera. Odróżnić zatrzymanie z zachowaniem modelu od anulowania przy zmianie danych, nie liczyć wtedy metryk końcowych i sprawdzać identyfikator generacji danych przy odbiorze.
 [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L15-L30) · [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L432-L460) · [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L547-L559) · [js/labs/lang/lang.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/lang.js#L312-L325)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Stary trening kończy się bez wyniku na nowym tekście. Próba N-373.
+
 #### #374 — SDF Walkers może pokazać stary model dla filtra bez wystarczających ocen
 **Waga:** średnia. Zmiana źródła ocen uruchamia `retrain()`. Jeżeli nowych ocen jest za mało, funkcja czyści model i kończy się przed zwiększeniem `trainToken`. Wynik poprzedniego treningu nadal przechodzi kontrolę identyfikatora i może przywrócić sieć trenowaną na innym źródle ocen. Unieważniać poprzednią pracę bez względu na liczbę ocen i czyścić stan animacji przy tym przejściu.
 [js/labs/walkers/walkers.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/walkers/walkers.js#L25-L31) · [js/labs/walkers/network.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/walkers/network.js#L25-L65)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Za mało ocen kończy także trwający trening. Próba N-374.
+
 #### #375 — nieznany identyfikator konstrukcji z URL zatrzymuje start laboratorium
 **Waga:** średnia. Parametr `structure` zastępuje `S.id` bez sprawdzenia rejestru. Nieznana konstrukcja morska powoduje odczyt `.PARAMS` z `undefined`, a nieznana nazwa złomowiska kończy przebudowę bez modelu. Po liście konstrukcji i rejestrze złomowiska zwalidować zarówno URL, jak i zapisany `id`, a dla usuniętych modeli użyć poprawnej wartości zapasowej.
 [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/structures/structures.js#L28-L34) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/structures/structures.js#L83-L89) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/structures/structures.js#L118-L126) · [js/models/structures/index.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/structures/index.js#L13-L17)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Adres i zapis są sprawdzane; nieznana budowla to domyślna i wpis w dzienniku. Próba N-375.
 
 ### Partia 16 — tokenizer, materiały i mapy
 
@@ -4985,21 +5050,31 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** wysoka. Pętla CPU przypisuje `m.tok = tok`, a `trainTFGPU()` tworzy model z listą tokenów bez tego przypisania. Generowanie z początku tekstu i kontrola nieznanych znaków używają potem tokenizera znakowego. Eksport zapisuje `tok: null`, więc po imporcie model również nie odtworzy podziału, na którym się uczył. Przypisać tokenizer wybranego korpusu przed opublikowaniem modelu i porównać kodowanie tego samego tekstu przed i po eksporcie obu ścieżek.
 [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L53-L70) · [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L311-L321) · [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L416-L419) · [js/labs/lang/worker.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/lang/worker.js#L484-L490)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Podział na tokeny zapisuje się z modelem. Próba N-376.
+
 #### #377 — laboratorium Bloków pomija zapisane opisy materiałów przy ponownym otwarciu
 **Waga:** średnia. Zapis przechowuje równocześnie `mats` oraz `matRefs`. Wczytywanie odrzuca `mats` i rozwiązuje wyłącznie referencje. Po zmianie albo usunięciu osobnego zasobu materiału zapisana bryła w laboratorium zmienia wygląd, mimo że zawiera pełny opis i BlockKit potrafi go odczytać. Przywracać zapisane opisy i traktować referencje jako informację o pochodzeniu albo udostępnić jawne odświeżenie z bieżącego zasobu. Zachować ścieżkę odczytu starszych zapisów zawierających same referencje.
 [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/blocks/blocks.js#L35-L38) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/blocks/blocks.js#L195-L205) · [js/models/blocks/blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/blocks/blockkit.js#L135-L140)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Opis materiału zapisany z bryłą ma pierwszeństwo; na liście jest „Saved with the body”. Próba N-377.
 
 #### #378 — laboratorium Bloków przy wczytywaniu używa referencji bez sprawdzenia typu
 **Waga:** średnia. Wartości `matRefs` z nazwanego zasobu trafiają bez kontroli do `L.mats`. Dodatnia liczba w referencji rodzaju stałego wystarcza do błędu na `.startsWith()` w trakcie przebudowy. Wcześniej wybrany opis bryły i nazwa zasobu zostały już zmienione i zapisane. Zastosować tę samą normalizację referencji przy starcie i imporcie oraz zatwierdzać opis dopiero po udanej budowie.
 [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/blocks/blocks.js#L24-L38) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/blocks/blocks.js#L72-L76) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/blocks/blocks.js#L200-L208)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Referencje sprawdzane tak samo na starcie i przy wczytaniu. Próba N-377.
+
 #### #379 — eksport w laboratorium Skóry może podpisać starą mapę nowym ziarnem
 **Waga:** średnia. Miniatura zawiera canvas poprzedniej budowy, a nazwa PNG jest odczytywana z globalnego `def` w późniejszym callbacku `toBlob()`. Wystarczy zmienić ziarno, zanim przygotowana zostanie nowa miniatura albo skończy się odczyt canvasu. Każda miniatura powinna przechowywać własny typ i ziarno użyte podczas jej generowania. Te same dane warto przekazywać do statusu i zapisu ukończonej budowy.
 [js/labs/skin/skin.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/skin/skin.js#L90-L105) · [js/labs/skin/skin.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/skin/skin.js#L151-L160) · [js/labs/skin/skin.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/skin/skin.js#L168-L177)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Nazwa pliku pochodzi z tej samej budowy co obraz. Próba N-436.
+
 #### #380 — przebudowa nabrzeża nie zwalnia materiału rysunku cum
 **Waga:** niska. Przy każdej zmianie ustawień wymagającej `placeShip()` poprzedni obiekt cum jest usuwany, a jego geometria zwalniana. `LineBasicMaterial` jest tworzony od nowa i nie przechodzi przez `dispose()`. Współdzielić materiał jednej instancji laboratorium albo zwalniać go przy usunięciu linii.
 [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/structures/structures.js#L160-L176)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Materiał cum jest zwalniany. Próba N-375.
 
 ### Partia 17 — odtwarzanie murów i fasady CityKit
 
@@ -5007,17 +5082,25 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. Wczytywanie cegieł korzysta już z `B.validate()`. Deski i posadzka przechodzą tylko kontrolę pól, po czym `placeElements()` przekazuje je do `B.place()` z `ok: true`. Nakładające się kafle są przyjmowane, a `p[1]` kafla może przenieść render nad płytę przy bryle kolizyjnej nadal liczonej od `y = 0`. Użyć tego samego sprawdzania kolizji i położenia dla odczytu i normalnego układania, a pominięte elementy zgłaszać w podsumowaniu importu.
 [js/models/building/builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/building/builder.js#L68-L87) · [js/models/building/builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/building/builder.js#L178-L205)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Deski i posadzka przechodzą tę samą kontrolę co przy układaniu ręką; pominięte elementy są w dzienniku. Próba N-381.
+
 #### #382 — zapisane cegły zależą od kolejności, w której występują w pliku
 **Waga:** średnia. `placeElements()` weryfikuje podparcie cegły przed zapisaniem jej w siatce. Jeżeli plik lub klient API wymienia najpierw górną warstwę, cegły są pomijane, mimo że niższa warstwa pojawia się w tej samej definicji. Nawet lista uzyskana z edytora może mieć taką kolejność dla nowej podpory dołożonej później. Odtwarzać cegły rosnąco według warstwy i rozstrzygać kolizje deterministycznie, a odrzucone po tym etapie pozycje raportować.
 [js/models/building/builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/building/builder.js#L59-L66) · [js/models/building/builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/building/builder.js#L171-L176) · [js/models/building/builder.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/building/builder.js#L189-L205)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Cegła bez podpory czeka, aż stanie jej podpora z dalszej części listy. Próba N-381.
 
 #### #383 — CityKit dopuszcza ujemną wysokość okna w poprawnie znormalizowanej definicji
 **Waga:** średnia. Dla piętra 2,4 m i parapetu 3 m końcowe `Math.min` ustala `window.h` na −0,75 m, mimo że wcześniejsza walidacja pola wymagała co najmniej 0,4 m. W modelu z oknami zwykłymi lub pasmowymi układ tworzy otwór z górną krawędzią poniżej dolnej, a siatka bliska wciąż przekazuje go konstruktorowi ościeży. Najpierw dopasować wysokość parapetu do kondygnacji, potem ograniczyć wysokość okna do pozostałego zakresu. Przy braku miejsca zwrócić czytelny błąd lub jawnie pominąć otwór.
 [js/models/city/types.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/city/types.js#L115-L135) · [js/models/city/layout.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/city/layout.js#L39-L47) · [js/models/city/mesh.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/city/mesh.js#L97-L108)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Parapet zostawia miejsce na okno 0,4 m. Próba N-383.
+
 #### #384 — wypalanie fasad nie ogranicza wymiaru ani liczby pikseli kafelka
 **Waga:** średnia. CityKit ogranicza gęstość `ppm` przez ustawienie jakości, ale mnoży ją przez rzeczywisty wymiar modułu obejmującego nawet sześć przęseł. Przy 72 m × 12 m i ustawieniu 128 px/m jeden kafel może mieć 9216 × 1536 pikseli. Same trzy mapy RGBA mają wtedy ponad 160 MiB, a wypalanie tworzy dodatkowe bufory robocze i może liczyć kilka kafli. Ustalić budżet długości boku i łącznej liczby pikseli, obniżać gęstość przed alokacją i zapisywać wyliczoną rozdzielczość w kluczu cache’u.
 [js/models/city/types.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/city/types.js#L115-L119) · [js/models/city/layout.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/city/layout.js#L133-L136) · [js/models/city/citykit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/city/citykit.js#L32-L44) · [js/models/city/bake.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/city/bake.js#L35-L42) · [js/labs/city/city.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/city/city.js#L30-L34)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Bok najwyżej 4096 px i 4 mln pikseli; szerszy moduł ma mniejszą gęstość. Próba N-383.
 
 ### Partia 18 — generator bloga, ścieżki i metryki
 
@@ -5025,21 +5108,31 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. `postPage()` bierze sąsiadów z pełnej listy. Gdy między dwoma publikacjami pojawi się szkic, karta nowszego lub starszego wpisu wskazuje na stronę szkicu, która jest generowana i dostępna pod adresem. Publiczny wątek `replyTo` podobnie może wskazać szkic jako rodzica. Dla opublikowanych wpisów wybierać sąsiadów z listy publikacji i ukrywać relację do szkicu albo zgłaszać taki konflikt przy generowaniu.
 [docs/tools/blog.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/docs/tools/blog.md#L36-L45) · [tools/blog/build.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/build.mjs#L91-L102) · [tools/blog/build.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/build.mjs#L136-L148) · [tools/blog/build.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/build.mjs#L255-L258)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Sąsiedzi i „w odpowiedzi na” tylko wśród opublikowanych. Próba N-385.
+
 #### #386 — generator bloga przyjmuje datę, której nie ma w kalendarzu
 **Waga:** niska. Wyrażenie regularne sprawdza jedynie kształt `YYYY-MM-DD`. Dla miesiąca `13` szablon wpisu pokaże `undefined`, a RSS wyemituje `Invalid Date`. Daty w rodzaju 30 lutego mogą też dać inną datę w RSS niż na stronie. Walidować datę przez porównanie wyniku konwersji UTC z oryginalnym napisem, zanim generator rozpocznie zapis stron.
 [tools/blog/build.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/build.mjs#L25-L28) · [tools/blog/build.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/build.mjs#L73-L83) · [tools/blog/build.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/build.mjs#L232-L239)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Data musi istnieć w kalendarzu. Próba N-385.
 
 #### #387 — parser bloga może nadać ten sam identyfikator nagłówkom w cytacie i w artykule
 **Waga:** niska. Cytat i ramka wywołują `markdown()` rekurencyjnie z tym samym prefiksem, a każdy przebieg ma własny `Set` identyfikatorów. Powtórzony tytuł w cytacie i w treści może wytworzyć dwa takie same `id`, więc spis treści prowadzi do pierwszego z nich. Współdzielić rejestr identyfikatorów w obrębie jednej wersji językowej albo nadać zagnieżdżonym nagłówkom odrębny prefiks.
 [tools/blog/markdown.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/markdown.mjs#L36-L55) · [tools/blog/markdown.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/blog/markdown.mjs#L73-L81)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Cytat i treść mają jeden spis identyfikatorów. Próba N-385.
+
 #### #388 — Doktor ścieżek pomija poprawny zapis HTML ze spacją przy znaku równości
 **Waga:** średnia. Wzorzec oczekuje literalnego `src=` lub `href=` i co najwyżej otwierającego cudzysłowu zaraz po znaku równości. Przy standardowym zapisie atrybutu ze spacjami wokół `=` nie wykrywa wskazanego pliku. Kontrola `--strict` może zakończyć się kodem 0 mimo nieistniejącej zależności strony. Dodać obsługę odstępów i wspólną próbkę dla zapisu bez odstępów oraz ze spacjami.
 [tools/paths.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/paths.mjs#L19-L21) · [tools/paths.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/paths.mjs#L41-L49) · [tools/paths.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/paths.mjs#L61-L64)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.13).
+
 #### #389 — metryki Git tracą zmiany plików o nazwach wymagających cudzysłowów
 **Waga:** niska. `git log --name-only` przy domyślnej konfiguracji cytuje i koduje niektóre ścieżki, m.in. zawierające polskie znaki. `churnOf()` zachowuje taki tekst jako klucz, podczas gdy `walk()` używa rzeczywistej nazwy. Raport zmienności i ranking mogą przypisać temu plikowi zero zmian. Czytać ścieżki w trybie zakończonym bajtem NUL i rozdzielać rekordy commitów bez parsowania wersji przeznaczonej do wyświetlenia.
 [tools/metrics/measure.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/metrics/measure.mjs#L22-L46) · [tools/metrics/measure.mjs](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/metrics/measure.mjs#L116-L119)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Nazwy czytane z `-z`, bez cudzysłowów. Próba N-389.
 
 ### Partia 19 — tory, orbity i roślinność instancjonowana
 
@@ -5047,21 +5140,31 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. Początkowa walidacja sprawdza `L0 > 0`, ale konstrukcja segmentów pomija każdy kawałek krótszy niż 1 mm. Dwa różne punkty odległe o 1 mm przy domyślnej interpolacji dadzą dwa kawałki po 0,5 mm i pustą tablicę `segs`. Zarówno `station()`, jak i `height()` przy pierwszym odczycie odwołają się do nieistniejącego segmentu. Po zbudowaniu osi wymagać co najmniej jednego segmentu o skończonej długości i zwracać opisowy błąd przed tworzeniem grafiki lub fizyki.
 [js/behaviors/rail/path.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/rail/path.js#L9-L23) · [js/behaviors/rail/path.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/rail/path.js#L32-L59)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.12).
+
 #### #391 — walidacja toru pozwala obliczyć nieskończenie wiele próbek z dodatniego kroku
 **Waga:** średnia. Po poprawce #310 `step` musi być skończony i dodatni, ale `L0 / step` może wyjść poza skończony zakres albo po prostu dać niepraktyczną liczbę próbek. Ta sama zależność występuje w `buildPathTrack()` przy łuku po poprawce #311. Obie funkcje powinny sprawdzić wynik dzielenia przed pętlą i stosować jawny limit próbek dla budowanej trasy.
 [js/behaviors/rail/path.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/rail/path.js#L9-L20) · [js/models/structures/railway/path-track.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/structures/railway/path-track.js#L21-L29) · [js/models/structures/railway/path-track.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/structures/railway/path-track.js#L41-L45)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Limit 200 000 próbek dla osi i dla szyn, sprawdzany przed pętlą. Próba N-391.
 
 #### #392 — niesprawdzona wysokość punktu toru zanieczyszcza geometrię i położenie pojazdu
 **Waga:** średnia. `pathTrack()` sprawdza współrzędne `x` i `z`. Trzeci element traktuje jako wysokość, ale nie sprawdza skończoności i typu. Napis może zostać sklejony w interpolacji lub dać `NaN`. `buildPathTrack()` wpisuje pochodną wysokość do wierzchołków szyny. Sprawdzać trzecią współrzędną, gdy została podana, i informować o indeksie wadliwego punktu.
 [js/behaviors/rail/path.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/rail/path.js#L7-L23) · [js/behaviors/rail/path.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/rail/path.js#L51-L59) · [js/models/structures/railway/path-track.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/structures/railway/path-track.js#L22-L35)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Wysokość musi być liczbą; błąd podaje numer punktu. Próba N-391.
+
 #### #393 — scena pozwala dwóm ciałom wybrać siebie nawzajem jako środki orbit
 **Waga:** średnia. Jawny `orbit.around` może wskazać dowolny inny obiekt i Doktor sceny sprawdza istnienie wskazania oraz wskazanie samego siebie. Cykl A → B → A przechodzi. Każda symulacja dodaje nowy wektor względny do bieżącej pozycji drugiego obiektu, więc wynik zależy od kolejności kroku i para może dryfować. Sprawdzać cykle w grafie zależności, a poprawne orbity aktualizować w kolejności wynikającej z ich środków, także dla jawnych zależności między ciałami tej samej rangi.
 [js/scene/doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/doctor.js#L142-L149) · [js/scene/behaviors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/behaviors.js#L318-L337) · [js/engine/play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play.js#L295-L314)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.7, P-207 w AUDYT_POLIGONU.md).
+
 #### #394 — końcowe czyszczenie ForestKit pomija bufor instancji dalekich roślin
 **Waga:** niska. Przy zwiększaniu pojemności `Forest.set()` wywołuje `K.far.dispose()`. Przy niszczeniu całego lasu `dispose()` zwalnia geometrię i materiał `K.far` oraz instancje bliskie, ale pomija sam daleki `InstancedMesh`. Pozostaje jego własny bufor macierzy. Dodać `K.far.dispose()` w tej samej ścieżce i zachować odrębne zwalnianie geometrii oraz materiału.
 [js/models/plants/forestkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/plants/forestkit.js#L135-L148) · [js/models/plants/forestkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/plants/forestkit.js#L175-L180) · [js/models/plants/vegetation.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/plants/vegetation.js#L171-L179)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). `K.far.dispose()` dodane. Próba N-394.
 
 ### Partia 20 — częstotliwość obrazu, kamera i noktowizja
 
@@ -5069,13 +5172,19 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** niska. Przy równych klatkach strony 60 Hz próg 40 ms jest osiągany po trzech krokach (50 ms). `update()` zeruje licznik, więc podgląd działa wtedy z częstotliwością 20 kl./s. Zachować resztę przez `acc %= period` po renderze, a przy długiej przerwie wykonać najwyżej jeden render na klatkę strony.
 [js/render/video/feed.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/video/feed.js#L8-L24) · [js/labs/mechanics/video-station.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/video-station.js#L17-L28)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Reszta czasu zostaje: 25 kl./s także przy 60 Hz. Próba N-395.
+
 #### #396 — przejście między dwoma monitorami pomija animację kamery
 **Waga:** niska. Wnętrza pozwalają wybrać drugi monitor w aktywnym przybliżeniu. `to()` podmienia cel, ale zostawia `k = 1`, więc w następnej klatce kamera przeskakuje do nowej pozycji. Zapamiętać aktualną pozę jako początek nowego przejścia i oryginalną pozycję jako osobny cel powrotu.
 [js/labs/interiors/interiors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/interiors/interiors.js#L124-L141) · [js/render/video/screen-focus.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/video/screen-focus.js#L24-L51)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Kamera jedzie między monitorami, a powrót prowadzi do widoku sprzed przybliżenia. Próba N-396.
+
 #### #397 — maski noktowizji i lornetki używają `smoothstep` z odwróconymi progami
 **Waga:** średnia. W shaderze oba przejścia mają pierwszy próg większy od drugiego, a GLSL przy `edge0 >= edge1` pozostawia wynik niezdefiniowany. Może to dawać różnice między sterownikami w zasłanianiu obrazu przy brzegach. Użyć `1.0 - smoothstep(lo, hi, r)` z rosnącymi progami w obu trybach.
 [js/render/vision.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/vision.js#L30-L39)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Progi rosną, wynik zapisany jako `1.0 - smoothstep(…)`. Próba N-405.
 
 ### Partia 21 — DestructKit i rejestr skryptów modeli
 
@@ -5083,17 +5192,25 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. Reset usuwa bryły i kolejki, lecz bufor pierścieniowy gruzu zachowuje `used`, `head` i `mesh.count`. Cząstki poprzedniego budynku pozostają w nowym układzie, aż do końca życia lub nadpisania. Dodać reset bufora w `createChips()` i wywoływać go z `world.clear()`.
 [js/behaviors/land/destruct/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/world.js#L245-L250) · [js/behaviors/land/destruct/chips.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/chips.js#L47-L56) · [js/behaviors/land/destruct/chips.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/chips.js#L64-L73)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). `world.clear()` zeruje też drobny gruz. Próba N-398.
+
 #### #399 — zamknięcie świata zwalnia tylko geometrię drobnego gruzu
 **Waga:** niska. `createChips()` tworzy osobny materiał i `InstancedMesh`. Końcowe `world.dispose()` usuwa obiekt i zwalnia jego geometrię, ale pomija materiał i bufory instancji należące do mesha. Zwrócić właścicielowi jedną funkcję `chips.dispose()` zwalniającą wszystkie trzy zasoby.
 [js/behaviors/land/destruct/chips.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/chips.js#L14-L23) · [js/behaviors/land/destruct/chips.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/chips.js#L44-L50) · [js/behaviors/land/destruct/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/world.js#L245-L261)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). `chips.dispose()` zwalnia siatkę, materiał i bufor. Próba N-398.
 
 #### #400 — zapis zniszczeń o innej liczbie części może dać fałszywy sukces wczytania
 **Waga:** średnia. `validSave()` porównuje liczbę budynków, ale akceptuje rekord z tablicą `p` o innej długości. `load()` pomija wtedy stan części budynku, nadal przywraca `volGone` i widoczność oraz zwraca `true`. Powstaje stan mieszany, a komunikat gry o niezgodnym zapisie się nie pojawia. Walidować liczby części przed pierwszą zmianą i zwracać `false` dla niezgodnego układu. Zachować jawnie zdefiniowaną obsługę starszych rekordów, jeżeli istnieje.
 [js/behaviors/land/destruct/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/world.js#L282-L309) · [js/behaviors/land/destruct/world.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/destruct/world.js#L313-L325) · [js/engine/game-save.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/game-save.js#L85-L91)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.4, P-30 w AUDYT_POLIGONU.md).
+
 #### #401 — `attachScripts()` zgłasza przypadkowy wyjątek dla pustego wpisu zamiast własnej diagnozy
 **Waga:** niska. Kod sprawdza `d` przed wyszukaniem definicji, ale przy tworzeniu komunikatu ponownie odczytuje `d.script`. Po napotkaniu `null` otrzymujemy błąd odczytu właściwości zamiast informacji, który wpis jest niepoprawny. Rozdzielić rozpoznanie wadliwego rekordu od wyszukania skryptu i uwzględnić numer rekordu w diagnozie.
 [js/scripts/runtime.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scripts/runtime.js#L11-L22)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Pusty wpis ma własny opis błędu. Próba N-401.
 
 ### Partia 22 — pomiary i automatyka Warsztatu
 
@@ -5101,13 +5218,19 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. Drugi krok automatyczny przy `dt = 0` oblicza pochodną przez dzielenie przez zero. Przy niezmienionym pomiarze dostaje `0/0`, a nawet `Td = 0` nie chroni wyniku, bo iloczyn z `NaN` pozostaje `NaN`. Stan `D` i wyjście zostają skażone w kolejnych krokach. W pętli laboratorium krok jest ograniczany od dołu do zera. W regulatorze odrzucać nieskończone i ujemne kroki, a przy zerowym kroku zachować wynik bez różniczkowania i całkowania.
 [js/behaviors/land/mech/pid.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/mech/pid.js#L6-L22) · [js/labs/mechanics/mechanics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/mechanics.js#L89-L101) · [js/labs/mechanics/items/signals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/items/signals.js#L137-L145)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Krok zerowy, ujemny lub nieskończony zostawia wyjście bez zmian. Próba N-402.
+
 #### #403 — przełączenie funkcji przekaźnika może przejąć czas i stan styku poprzedniej funkcji
 **Waga:** średnia. Przekaźnik posiada `set()` zerujący czas, ale oba stanowiska wpisują `fn` i `T` wprost do stanu. Po kilku sekundach pracy w funkcji E przejście na Wi od razu używa tego czasu i może pominąć cały impuls. Zmiana na R może odziedziczyć zamknięty styk mimo nieaktywnego B1. Ustalić semantykę zmiany funkcji i zastosować ją w jednym setterze oraz w obu stanowiskach. Zmianę długości czasu rozpatrzyć osobno, jeśli ma działać podczas odliczania.
 [js/behaviors/land/mech/timer-relay.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/mech/timer-relay.js#L9-L28) · [js/labs/mechanics/automation.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/automation.js#L73-L75) · [js/labs/mechanics/items/signals.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/items/signals.js#L90-L99)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zmiana funkcji zaczyna odliczanie od zera z otwartym stykiem, zmiana czasu działa w trakcie. Oba stanowiska używają `set()`. Próba N-403.
+
 #### #404 — czujnik otworów tarczy mierzy częstotliwość zależną od FPS
 **Waga:** średnia. B1 próbuje pozycję zębów pomiędzy klatkami. B3 robi jedno przecięcie promienia z tarczą na klatkę i zlicza przejścia, mimo że tarcza może obrócić się o kilka odstępów między otworami. Podawana prędkość wału zależy wtedy od FPS i może spaść do zera przy stałym ruchu. Próbkować B3 według przebytego kąta albo wyliczać przecięcia sektorów otworów pomiędzy kolejnymi położeniami, uwzględniając czas reakcji czujnika.
 [js/labs/mechanics/automation.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/automation.js#L39-L45) · [js/labs/mechanics/automation.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/automation.js#L59-L71) · [js/labs/mechanics/automation.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/automation.js#L81-L85) · [js/behaviors/land/mech/sensors.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/mech/sensors.js#L46-L55)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Droga kątowa tarczy dzielona na 1/16 podziałki otworów: 30, 60 i 240 kl./s dają ten sam wynik. Próba N-404.
 
 ### Partia 23 — sprawdzenie przekrojowe kodu
 
@@ -5115,15 +5238,21 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. W statycznym skanie źródeł znalazłem 53 wywołania z dwiema stałymi w odwróconej kolejności w 16 plikach. Dwa wywołania opisałem w #397. Przykłady z pozostałych miejsc obejmują obraz gruntu, pogodę, pianę, wodę i efekty ognia. Dla każdego potwierdzić, czy progi należą do GLSL, i użyć malejącej maski `1.0 - smoothstep(lo, hi, x)` z rosnącymi progami. Prosta reguła Doktora jakości może wykrywać co najmniej przypadki ze stałymi, także gdy shader jest zapisany jako napis w JS.
 [js/envs/land/landkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/land/landkit.js#L301-L331) · [js/envs/water/foamkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/water/foamkit.js#L47-L54) · [js/envs/water/waterkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/water/waterkit.js#L438-L452) · [js/render/effects/fire/firekit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/effects/fire/firekit.js#L78-L84)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Znalezionych i poprawionych 69 miejsc w 21 plikach; pilnuje ich próba. Próba N-405.
+
 ### Partia 24 — trwałość edytora i diagnostyka tłumaczeń
 
 #### #406 — zamknięcie lub przeładowanie strony może porzucić ostatnią zmianę sceny
 **Waga:** średnia. Edytor zapisuje scenę dopiero po 300 ms, a ponowne zmiany restartują timer. Brakuje końcowego opróżnienia kolejki przy opuszczaniu strony. Po edycji pola i natychmiastowym odświeżeniu może wrócić starszy stan. Oddzielić zapis natychmiastowy od timera i przy `pagehide` zsynchronizować tylko oczekujące zmiany.
 [editor/js/core/store.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/core/store.js#L15-L25) · [editor/js/core/store.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/editor/js/core/store.js#L78-L97)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zmiana zapisuje się przy zamykaniu strony. Próba N-406.
+
 #### #407 — słownik brakujących tłumaczeń może pominąć tekst wcześniej użyty jako część wiersza
 **Waga:** niska. `tr(p, true)` celowo nie raportuje segmentu listy, lecz zapisuje go w tym samym cache’u. Kiedy później taki napis pojawia się jako samodzielna etykieta, trafienie w cache omija zapis w `missing()`, nawet gdy nadal nie ma tłumaczenia. Przechowywać razem z wynikiem informację o braku tłumaczenia i liczyć zgłoszenia po uwzględnieniu kontekstu bieżącego wywołania.
 [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/i18n.js#L41-L55) · [ui/shell/i18n.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/i18n.js#L105-L114)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Brakujący tekst jest zgłaszany także po użyciu jako część wiersza. Próba N-344.
 
 ### Partia 25 — okna, drzewa i klawiatura UI gry
 
@@ -5131,17 +5260,25 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. `winBody()` dopuszcza dowolną tablicę z danych gry. Element `null` trafia do gałęzi `typeof x === 'object'`, gdzie wywołanie odczytuje `x.name` i rzuca. `ui.open()` już odsłoniło okno, a następne odświeżenia stanu powtarzają błąd. Obsłużyć `null` przed rozpakowaniem rekordu, a elementy listy renderować z jawnymi wartościami domyślnymi.
 [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L192-L205) · [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L268-L284)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.14).
+
 #### #409 — dwa okna o tym samym identyfikatorze zostawiają osierocone elementy DOM
 **Waga:** średnia. Walidacja zachowuje oba identyfikatory, także gdy `1` i `'1'` staną się tym samym tekstem. `buildWins()` dodaje oba elementy do warstwy okien, a `Map` zapamiętuje tylko ostatni. Przy następnym `load()` pierwszy element pozostaje w DOM. Odrzucać lub deduplikować id po normalizacji z czytelną diagnozą. Do sprzątania usuwać całą warstwę okien po zwolnieniu aktywnych widoków.
 [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L88-L92) · [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L204-L216)
+
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.14, P-224 w AUDYT_POLIGONU.md).
 
 #### #410 — dwa widoki tego samego drzewa mogą pokazywać inną walutę niż ta pobierana
 **Waga:** średnia. Każdy blok drzewa przekazuje do widoku własne `b.points`, ale zakup wybiera pierwszy blok ze wspólną nazwą drzewa. Przy dwóch blokach o odmiennych ścieżkach użytkownik widzi saldo jednego, a zakup obciąża drugie albo zostaje odrzucony. Sprawdzać zgodność ścieżek przy normalizacji definicji lub przekazywać do zakupu konkretny blok, z którego pochodzi kliknięcie. Wywołanie API powinno mieć w tym przypadku jednoznaczny kontrakt.
 [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L152-L186)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.14).
+
 #### #411 — zniszczenie UI nie zdejmuje przechwytywania klawisza rozpoczętej zmiany przypisania
 **Waga:** średnia. `createScreens()` zdejmuje nasłuchujący handler po wyborze klawisza albo w `hide()`. `ui.destroy()` odpina główną klawiaturę, ale pomija ten handler. Po zamknięciu gry w trakcie przypisywania następny klawisz może zostać przechwycony przez nieistniejące już UI i zmienić ustawienia. Udostępnić anulowanie przechwytywania bez rysowania widoku i wywoływać je przy `destroy()` oraz zmianie ekranu.
 [js/gameui/screens.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/screens.js#L89-L102) · [js/gameui/screens.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/screens.js#L122-L135) · [js/gameui/gameui.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/gameui.js#L291-L295)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Koniec UI zdejmuje przechwytywanie klawisza. Próba N-333.
 
 ### Partia 26 — Laboratorium sztuki i ekspertyza
 
@@ -5149,13 +5286,19 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** wysoka. Nowe żądanie przy aktywnym malowaniu czeka na ponowne `paint()`. Wcześniejszy render przed zakończeniem bezwarunkowo przypisuje `spec = out.spec`, więc kolejka może odczytać właśnie przywróconą starą specyfikację. Dotyczy też szybkich zmian w UI i równoległych `ArtApi.render()`. Przechowywać osobno żądaną specyfikację i dane ostatniego ukończonego obrazu, a rezultat zatwierdzać według identyfikatora żądania.
 [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/art/art.js#L90-L112) · [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/art/art.js#L181-L188)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.11, P-384 w AUDYT_POLIGONU.md).
+
 #### #413 — wczytanie dwóch obrazów może odwrócić kolejność wyboru, a poprzednie bitmapy nie są zamykane
 **Waga:** średnia. `takeImage()` niezależnie oczekuje na dekodowanie każdego pliku i zawsze podmienia `image` po zakończeniu. Wolniejszy pierwszy odczyt może przebić późniejszy wybór. Brakuje również `ImageBitmap.close()` dla zastąpionych i nieużytych bitmap. Zatwierdzać najnowsze zakończone żądanie właściwego trybu oraz zamykać bitmapy po zakończeniu renderu, który jeszcze z nich korzysta.
 [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/art/art.js#L84-L88) · [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/art/art.js#L97-L106)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Liczy się obraz wybrany ostatnio, a poprzednia bitmapa jest zamykana. Próba N-413.
+
 #### #414 — poprawka zwalniania rzeźb nie obejmuje sceny używanej przez Laboratorium sztuki
 **Waga:** średnia. Wcześniejsza poprawka dodała sprzątanie do `build3Scene()` w przeniesionej części gry. Laboratorium wywołuje własne `ArtExam.makeStage().set()` z `exam.js`, które tylko usuwa `b.root` i `b.plinth` przed zbudowaniem nowych. Geometrie, tekstury i materiały wybranego poprzednio popiersia, w tym alternatywne materiały UV i RTG, pozostają bez `dispose()`. Zwalniać je w rzeczywistej ścieżce podglądu laboratorium i deduplikować zasoby używane przez więcej niż jedną siatkę.
 [js/render/art/exam/exam.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/art/exam/exam.js#L42-L58) · [js/render/art/exam/exam.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/art/exam/exam.js#L82-L98) · [js/render/art/exam/sculpture3d.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/art/exam/sculpture3d.js#L94-L117)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). `free()` zwalnia także rzeźby.
 
 ### Partia 27 — arkusze animacji Zombie
 
@@ -5163,13 +5306,19 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. `canvas.toBlob()` może przekazać `null`. Callback `async` próbuje wtedy odczytać `arrayBuffer()`, a odrzucona przez callback obietnica nie jest przekazana do zewnętrznego `new Promise`. Oczekujący eksport ZIP nie dochodzi do `catch` ani `finally`, więc przycisk pozostaje nieaktywny. Zwrócić błąd z `pngBytes()` przy braku bloba lub odrzuceniu konwersji i użyć tego samego statusu w eksporcie pojedynczego arkusza.
 [js/labs/zombies/zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L102-L117) · [js/labs/zombies/zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L119-L138)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Nieudane kodowanie odrzuca obietnicę. Próba N-415.
+
 #### #416 — świeżość klatek jest oznaczana jeszcze przed zakończeniem nowego renderu
 **Waga:** średnia. `run()` czyści `dirty` jeszcze przed opóźnionym `make()`. Jeżeli są klatki z wcześniejszego renderu i klient wywoła eksport w trakcie nowego renderu albo po jego błędzie, `fresh()` daje zgodę, mimo że `frames` nadal zawiera poprzedni obraz. Metadane biorą wymiary, animację i ziarno z aktualnych ustawień. Łączyć ukończone klatki z migawką użytych ustawień i oznaczać je jako aktualne dopiero po udanym renderze.
 [js/labs/zombies/zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L73-L90) · [js/labs/zombies/zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L102-L117)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Klatka jest świeża dopiero po narysowaniu. Próba N-415.
+
 #### #417 — uruchomienie paczki ZIP może zostawić podgląd w stanie renderowania
 **Waga:** średnia. Eksport wszystkich kierunków podbija `job`, więc rozpoczęty render podglądu wychodzi przy `my !== job` przed przywróceniem `rendering`. `exportAll()` przywraca `exporting`, ale nie tę flagę. Późniejsze zmiany ustawień są wtedy traktowane jak zmiany w trakcie renderu, a instrukcja rozpoczęcia aktualnego podglądu może nie wrócić. Przy przejęciu zlecenia przez eksport anulować i zamknąć stan podglądu. Sprawdzać identyfikator zadania również przed aktualizacjami postępu i błędu.
 [js/labs/zombies/zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L65-L89) · [js/labs/zombies/zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L119-L138)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Podgląd wraca także po przerwanej paczce. Próba N-415.
 
 ### Partia 28 — karta postępu wspólna dla laboratoriów
 
@@ -5177,15 +5326,21 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. `LabLoad.run()` odrzuca obietnicę przy wyjątku w zadaniu, ale `finally` pokazuje „Gotowe” i `fade()` wpisuje `ready in …` do dziennika. Widok i log mogą więc sugerować udaną budowę, mimo że wywołujący dostał błąd. Zachować sprzątanie w `finally`, a komunikat zakończenia i wpis w dzienniku uzależnić od rzeczywistego wyniku.
 [ui/shell/loader.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/loader.js#L32-L38) · [ui/shell/loader.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/ui/shell/loader.js#L72-L82)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Po błędzie karta i dziennik mówią „Przerwane błędem”. Próba N-344.
+
 ### Partia 29 — ponowna kontrola publicznej szyny zdarzeń
 
 #### #419 — poprawka `last: 0` w dzienniku sceny omija odrębne API zdarzeń gry
 **Waga:** niska. Wcześniejszy #170 został oznaczony jako naprawiony razem z dziennikiem sceny. W przypiętej wersji `journal` rzeczywiście zwraca pustą listę dla zera, ale `createEvents().history(0)` nadal używa `past.slice(-n)` i zwraca pełną historię. Te metody mają odrębne bufory. Zastosować prawidłowe wyliczanie indeksu także do `history()` i sprawdzić publiczne wywołanie z limitem zero.
 [js/core/events.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/core/events.js#L16-L26) · [js/engine/play.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/engine/play.js#L120-L125) · [js/scene/api.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/api.js#L519-L523)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Historia zera wpisów jest pusta. Próba N-419.
+
 #### #420 — szyna zdarzeń zapełnia mapę słuchaczy nawet przy emisjach, których nikt nie słucha
 **Waga:** niska. `emit()` używa tego samego `list()` co `on()`. Dla każdej nowej nazwy `list()` tworzy pusty `Set` i przechowuje go do `clear()`. Historia jest ograniczona do 200 wpisów, ale liczba pustych zestawów może rosnąć przy dynamicznych nazwach zgłaszanych przez grę. Podczas emisji odczytywać istniejący wpis przez `Map.get()` i usuwać puste zestawy po odpięciu ostatniej subskrypcji.
 [js/core/events.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/core/events.js#L10-L26)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Nazwy bez słuchaczy nie zostają w pamięci. Próba N-419.
 
 ### Partia 30 — zapis pogody i mikser efektów
 
@@ -5193,13 +5348,19 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. `restore()` przekazuje pozostały czas do jednego `advance()`. `advance()` dopisuje cały czas do `elapsed`, ale `cyclone.step()` obcina pojedynczy krok do 86 400 s. Po przywróceniu zapisu z 48 h zegar zapisu pokazuje 48 h, a cyklon znajduje się po 24 h. Użyć osobnego ustawienia czasu absolutnego dla przywracania albo wykonać kilka kroków z zachowaniem całej różnicy i spójnym rozliczeniem czasu.
 [js/scene/weather.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/weather.js#L16-L33) · [js/scene/weather.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/weather.js#L57-L64) · [js/envs/sky/cyclone.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/sky/cyclone.js#L110-L119)
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.8).
+
 #### #422 — niepoprawne pola cyklonu nadal mogą wejść ścieżką konstruktora
 **Waga:** średnia. Poprzednia poprawka waliduje `set()`. `createCyclone()` składa surowe opcje z wartościami domyślnymi, a gra właśnie tak odczytuje zasób pogody. Nieliczbowa wartość `dist` w zasobie może dać `NaN` już podczas startu. Używać tej samej walidacji przy konstrukcji i przy aktualizacji, a przy złym zasobie raportować pole i wracać do poprawnej pogody.
 [js/envs/sky/cyclone.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/sky/cyclone.js#L33-L43) · [js/envs/sky/cyclone.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/sky/cyclone.js#L47-L62) · [js/envs/sky/cyclone.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/sky/cyclone.js#L109-L119) · [js/scene/weather.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/weather.js#L26-L35)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Pola cyklonu sprawdza też konstruktor. Próba N-422.
+
 #### #423 — normalizator tła SfxKit może zwrócić odstęp, którego odtwarzacz później nie używa
 **Waga:** niska. `normalizeAmbience()` ogranicza oba końce przedziału osobno, więc zachowuje np. `[12, 4]`. `start()` odrzuca tę kolejność i odtwarza tło z domyślnym `[3, 9]`, podczas gdy zwrócony `def` wciąż sugeruje pierwotny zakres. Normalizować parę jednym walidatorem już dla opisu i używać tej samej wartości na ekranie, w zapisie i podczas odtwarzania.
 [js/audio/sfx/sfxkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/audio/sfx/sfxkit.js#L428-L446) · [js/audio/sfx/sfxkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/audio/sfx/sfxkit.js#L474-L489)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Odstęp jest zawsze rosnąco. Próba N-423.
 
 ### Partia 31 — kontrolki i zależności stron
 
@@ -5207,19 +5368,27 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** wysoka. Obie strony umieszczają `span#fps` w stopce przed `input#fps` w ustawieniach. `getElementById('fps')` wybiera stopkę, więc logika przypina zdarzenia do niewłaściwego elementu, a suwak nie zmienia szybkości. Wspólny `rangeChoices()` również nie znajduje granic pola, bo pierwszy wynik nie jest suwakiem. Zmienić id suwaka, przypisać mu ustawienie `fps` przez jawny klucz i zachować id wymagane przez wspólne liczniki. Kontrola unikalności statycznych `id` może wykrywać podobne przypadki.
 [labs/pixel.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/labs/pixel.html#L20-L23) · [labs/pixel.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/labs/pixel.html#L111-L116) · [labs/zombies.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/labs/zombies.html#L21-L24) · [labs/zombies.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/labs/zombies.html#L50-L55) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/pixel/pixel.js#L261-L270) · [js/labs/zombies/zombies.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L220-L233)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Suwak ma własny identyfikator. Próba N-424.
+
 ### Partia 32 — ustawienia terenu i ruch pojazdów
 
 #### #425 — pojazdy lądowe omijają walidację, którą ma Laboratorium lądu
 **Waga:** średnia. Drugi czytelnik `gameLab.land.v1` bez kontroli scala `map` i `water`, przekazując wynik do `stage.setLand()`. Dla układu regionowego generator używa `map.res | 0` bez normalizacji LandKit. Błędne `res` może dać pustą siatkę albo zażądać zbyt dużej alokacji. Współdzielić normalizację danych zapisu między laboratoriami i sprawdzać budżet siatki również na wejściu `generateWorld()`.
 [js/labs/land/land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/land/land.js#L23-L32) · [js/labs/vehicles-land/vehicles-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/vehicles-land/vehicles-land.js#L385-L389) · [js/labs/vehicles-land/vehicles-land.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/vehicles-land/vehicles-land.js#L402-L411) · [js/envs/land/regionkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/land/regionkit.js#L510-L527)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Obie strony czytają zapis lądu wspólną funkcją. Próba N-425.
+
 #### #426 — pojazdy wodne mogą przyjąć nieprawidłową falę z obcego zapisu
 **Waga:** średnia. Po wybraniu morza z Laboratorium wody `waterLabSettings()` nakłada cały zapis wariantu A bez kontroli. `Lp: 0` trafia do `waveSet()`, gdzie długość i amplituda używają `L / sea.Lp`, a potem `2π / L`; powstają `NaN` i nieskończoność. Ten sam stan jest używany do unoszenia robotów. Współdzielić walidację zapisu Wody i w `waveSet()` sprawdzać dodatnią długość fali oraz skończoność parametrów.
 [js/labs/vehicles-water/vehicles-water.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/vehicles-water/vehicles-water.js#L64-L89) · [js/labs/shared/stage.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/shared/stage.js#L48-L56) · [js/envs/water/waterkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/water/waterkit.js#L58-L77)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Obie strony czytają zapis morza wspólną funkcją, a fale zawsze mają liczby. Próba N-426.
+
 #### #427 — światła stopu reagują na przyspieszanie do tyłu jak na hamowanie
 **Waga:** niska. RoadKit wyświetla cofanie według ujemnej prędkości, ale automatyczne światło stopu sprawdza sam znak `accel`. Przy zmianie z −2 do −4 m/s może zapalić stop podczas rozpędzania, a przy zwalnianiu z −4 do −2 m/s nie uwzględni spadku szybkości. Zastosować zmianę wartości bezwzględnej prędkości lub projekcję przyspieszenia na kierunek jazdy, zachowując jawne wejście hamulca.
 [js/models/road/chassis.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/road/chassis.js#L28-L34) · [js/models/road/chassis.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/road/chassis.js#L45-L50)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Stop świeci, gdy ubywa szybkości, także na wstecznym. Próba N-427.
 
 ### Partia 33 — Drzewka i tworzenie materiałów w tle
 
@@ -5227,19 +5396,27 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 **Waga:** średnia. `JSON.parse()` jest obsługiwany, ale `normalizeTree()` wywoływane jest już poza `try`. Zapis z `tree: {}` przechodzi pierwszy warunek i potem rzuca, bo nie ma tablicy `nodes`. Użytkownik traci dostęp także do przycisku nowego drzewa. Dopiero po normalizacji dołączać przywracany zapis do stanu. W razie błędu użyć przykładu i zgłosić problem z poprzednim zapisem.
 [js/labs/trees/trees.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/trees/trees.js#L18-L32) · [js/gameui/tree/tree.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/tree/tree.js#L37-L44)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Popsuty zapis otwiera przykład. Próba N-428.
+
 #### #429 — statystyka kosztu ścieżki podwójnie liczy kupionego wspólnego przodka
 **Waga:** średnia. Przy wymaganiu wszystkich rodziców `treeStats()` sumuje koszt niezależnych ścieżek, więc wspólny kupowany węzeł występujący po obu stronach jest liczony dwa razy. W typowej strukturze rombu zakup wspólnego węzła za 10, dwóch gałęzi za 20 i 30 i celu za 40 kosztuje 100. Statystyka może pokazać 110. Liczyć unikalne węzły na wybranym zestawie ścieżek i wspólnie rozstrzygać alternatywy rodziców. Gdy dokładne wyznaczenie minimum jest zbyt kosztowne, jawnie opisać przybliżenie.
 [js/gameui/tree/tree.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/tree/tree.js#L116-L127) · [js/gameui/tree/tree.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/tree/tree.js#L164-L188) · [js/labs/trees/trees.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/trees/trees.js#L279-L289)
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Wspólny przodek liczony raz. Próba N-429.
+
 #### #430 — po błędzie uruchomienia MatKit odkłada niesprawny worker z powrotem do puli
 **Waga:** średnia. `onerror` odkłada worker do `idle` także przy błędzie ładowania jego modułu. Następne zadanie może trafić do workera, który nigdy nie zainstalował obsługi wiadomości, więc `waiting` się nie opróżni i `texturesReady()` przestanie się rozwiązywać. Gdy sam konstruktor rzuci, zlecenie również zostało już dopisane do kolejki. Po błędzie uruchomienia usunąć instancję z puli, rozliczyć zadanie i przejść na synchroniczne generowanie, jeśli puli nie można uruchomić.
 [js/render/materials/matkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/materials/matkit.js#L268-L290) · [js/render/materials/matkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/materials/matkit.js#L293-L311)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Wątek, który nie wystartował, nie wraca do puli, a tekstury liczą się na stronie. Próba N-430.
 
 ### Partia 34 — sterowanie z panelu Warsztatu
 
 #### #431 — anulowanie dotyku nad przyciskiem panelu może zostawić go wciśniętego
 **Waga:** średnia. Przycisk chwilowy w panelu wywołuje `pressDev()` przy naciśnięciu i puszcza go tylko przez `pointerup` albo `pointerleave`. Wspólna obsługa `pointercancel` jest zarejestrowana na płótnie 3D, więc nie obsługuje anulowanego dotyku na przycisku panelu. Jeśli przeglądarka przejmie gest i nie wyśle końca do przycisku, stan wciśnięcia może pozostać. Podłączyć `onGestureEnd()` do przycisku i rozliczać trzymanie również przy usunięciu kontrolki podczas przebudowy panelu.
 [js/labs/mechanics/workshop/workshop.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/workshop/workshop.js#L348-L354) · [js/labs/mechanics/workshop/workshop.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/workshop/workshop.js#L416-L419) · [js/labs/mechanics/mechanics.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/mechanics/mechanics.js#L179-L193)
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Puszczenie, przerwany dotyk i utrata okna słuchane na całym oknie. Próba N-431.
 
 ### Drzewka · okna gry i normalizacja identyfikatorów
 
@@ -5251,6 +5428,8 @@ Przegląd objął stronę i runner Doktora modeli, nową ścieżkę analizy UV, 
 
 **Propozycja.** Ujednolicić kontrakt bloku drzewa dla widoku i komunikatu zastępczego, na przykład przez opcjonalne `update` w `winBody`. Doktor interfejsu może dodatkowo wskazywać niezdefiniowane drzewka. Próba kontrolna powinna otworzyć to samo okno ze znanym zasobem, nieistniejącą nazwą i zasobem o błędnym formacie.
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Okno się otwiera i mówi, którego drzewka brakuje. Próba N-333.
+
 #### #433 — Automatyczne dodanie rdzenia ponownie wprowadza duplikat `core`
 
 [Domyślny rdzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/tree/tree.js#L29-L35), [normalizacja](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/tree/tree.js#L48-L64), [indeks i poziomy gracza](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/gameui/tree/tree.js#L73-L104).
@@ -5259,6 +5438,7 @@ Jeśli definicja ma płatną cechę o `id: 'core'` i nie ma węzła o `kind: 'co
 
 **Propozycja.** Wstawiać rdzeń z wolnym identyfikatorem i zarezerwować dla niego miejsce w limicie albo zgłaszać jednoznaczny błąd kolizji. Po całej normalizacji sprawdzać unikalność identyfikatorów i limit. Przypadek regresyjny powinien zachować płatną cechę `core` jako niekupioną przy starcie.
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.14, P-119 w AUDYT_POLIGONU.md).
 
 ### Ponowne wczytanie interfejsu i eksport ZIP
 
@@ -5270,6 +5450,8 @@ Scenariusz do sprawdzenia to przejście z ekranu A na B i podmiana konfiguracji 
 
 **Propozycja.** Przy podmianie definicji usunąć niedostępne pozycje z historii, a podczas cofania wybierać tylko bieżący, istniejący cel. Wyemitować zdarzenie dopiero po narysowaniu docelowego ekranu.
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (w 0.204.14).
+
 #### #435 — PNG i JSON w eksporcie Zombie mogą opisywać różne ustawienia
 
 [Render i końcowa obróbka klatek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L41-L52), [metadane i pętla ZIP](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L102-L142), [aktywne kontrolki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/zombies/zombies.js#L220-L245).
@@ -5278,6 +5460,7 @@ Scenariusz do sprawdzenia to przejście z ekranu A na B i podmiana konfiguracji 
 
 **Propozycja.** Utrwalić konfigurację i definicję zombie przy rozpoczęciu eksportu. Czytać tę samą kopię w renderowaniu, nazewnictwie, metadanych i README. W próbie regresyjnej zmienić liczbę kolumn i ziarno podczas kodowania PNG i porównać wymiary PNG z JSON oraz pary ścieżek w archiwum.
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Na czas eksportu ustawienia są zablokowane. Próba N-415.
 
 ### Wspólna ścieżka eksportu obrazów
 
@@ -5289,6 +5472,7 @@ Każda z tych ścieżek prowadzi od callbacku `toBlob` do `URL.createObjectURL` 
 
 **Propozycja.** Jeden pomocnik JavaScript do kodowania powinien zwracać `Blob` albo zgłaszać błąd obsługiwany przez wywołujące laboratorium. Dla każdej akcji da się zasymulować `toBlob(callback)` wywołujące `callback(null)` i sprawdzić, czy UI pokazuje błąd i nadal pozwala próbować. Przy wspólnej zmianie można objąć też problem nazw z #379. W eksporcie z aktualnie wybranej klatki lub tekstury warto ustalić nazwę w chwili kliknięcia. Dziś Pixel Studio, City, Materials i Skin odczytują część nazwy dopiero po rozpoczęciu kodowania.
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Jeden wspólny zapis PNG z komunikatem o błędzie. Próba N-436.
 
 ### Wynik uruchomienia GitHub Actions · teren
 
@@ -5300,6 +5484,7 @@ Chromium na badanym commicie zmierzył wzrost liczby żywych buforów WebGL `157
 
 **Propozycja.** Wspólnie zwalniać geometrię, materiał i zasoby instancji boi przy wymianie i czyszczeniu świata. Powtórzyć test z pojedynczym wyborem planety i następnie z pełną sekwencją trzech list, aby sprawdzić, czy licznik wraca do stałego poziomu. W analogicznej ścieżce usunięcia całego terenu warto też zapewnić zwolnienie tekstury `tSky` i `customDepthMaterial`, które dziś zwalnia przebudowa, ale pomija `setWorld(null)`. [Własność materiału głębi i tekstury `tSky`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/envs/land/landkit.js#L546-L578).
 
+- **Claude:** ✅ **Prawdziwe, naprawione wcześniej** (we wcześniejszej wersji).
 
 ### Pozostałe czerwone wyniki tego samego uruchomienia CI
 
@@ -5317,6 +5502,8 @@ Chromium na badanym commicie zmierzył wzrost liczby żywych buforów WebGL `157
 Doktor uruchamia wszystkie metody i argumenty w jednej stronie. Kolejny kontekst otwiera dopiero po określonych błędach. Jednocześnie te same wartości trafiają do metod zapisujących zasoby i do późniejszych odczytów. W Plants `saveVegetation` znajduje się przed `loadVegetation`. Jeśli wcześniejsze wywołanie zapisze `x`, późniejsza próba odczytu tej samej nazwy może uruchomić prawidłowe, kosztowne generowanie krajobrazu. Wtedy komunikat Doktora wskazuje argument odczytu, choć do odtworzenia wyniku może być potrzebna historia wcześniejszych metod. Analogicznie test pogody może zostawić aktywną symulację na czas kolejnych pomiarów.
 
 **Propozycja.** Każdą metodę badać ze znanym stanem początkowym i opisać ten stan w raporcie. Przypadki celowo wieloetapowe, takie jak zapis i późniejszy odczyt, zadeklarować jako jedną próbę. Powtórzyć błąd czasu w świeżym kontekście i zapisać osobno awarię wywołania oraz przypadek, w którym pomiar nie ustalił przyczyny. Odczytane wyniki Plants i Look są przykładami, gdzie te dane pomogłyby w diagnozie.
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Każda metoda zaczyna z pamięcią przeglądarki jak po otwarciu. Przekroczony limit jest powtarzany na świeżej stronie; gdy się nie powtórzy, zostaje uwaga `api/after-history`. Próba N-323.
 
 ### Podsumowanie ponownego audytu · 14 grudnia 2026
 
@@ -5338,11 +5525,15 @@ Jeśli istniejący zasób nie ma tablicy `v`, `cleanBench` zwraca `null`, a `res
 
 **Propozycja.** Sprawdzić dane i odtworzyć nowe stanowisko przed zastąpieniem obecnego. Komunikat o udanym wczytaniu i zapis sesji powinny zależeć od zakończonego odtworzenia. Sprawdzić próbę z błędnym zasobem i istniejącą pracą na stole. [Walidacja danych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/chemistry.js#L58-L74), [odtworzenie i czyszczenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L610-L629), [wczytywanie i komunikaty](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L650-L664).
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zapis jest sprawdzany przed wyczyszczeniem stołu. Próba N-439.
+
 #### #440 — Walidator stanowiska akceptuje rekordy bez odpowiednika w katalogu sprzętu
 
 `cleanBench` sprawdza `GLASS[q.gid]` i `ATTACH[a.kind]` na zwykłych obiektach. Wartości przekazywane w zapisach muszą oznaczać własne, rzeczywiste wpisy katalogu. Dziś można otrzymać dodatni wynik sprawdzenia dla nazwy, która nie opisuje modelu. Następne etapy odczytują pola brakującej definicji, więc import może przerwać wczytywanie w laboratorium albo budowę prefabrykatu sceny.
 
 **Propozycja.** Stosować sprawdzenie własnych kluczy i typu tekstowego dla obu katalogów. Przy wczytywaniu zapisu użyć jednej walidacji przed rozpoczęciem tworzenia obiektów. Próba powinna porównać poprawną nazwę wyposażenia, obcą nazwę i nazwę dziedziczonej właściwości słownika. [Walidator stanowiska](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/chemistry.js#L58-L82), [konstruktor uchwytu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/models/chem/stand.js#L49-L60), [odtworzenie prefabrykatu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/chemistry.js#L125-L145).
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Tylko prawdziwe naczynia i uchwyty. Próba N-440.
 
 #### #441 — Powtarzanie edycji wyposażenia pozostawia stare geometrie i bufory instancji
 
@@ -5350,6 +5541,7 @@ W laboratorium `removeVessel` usuwa grupę, ale zwalnia tylko geometrię i mater
 
 **Propozycja.** Domknąć własność zasobów przez metody `dispose()` konstruktorów. Wywoływać je w jednej ścieżce usuwania oraz przed zastąpieniem uchwytu lub rurki. Współdzielone materiały powinny podlegać własnemu cyklowi życia. W Doktorze mierzyć liczbę buforów podczas powtarzanych operacji dodaj, usuń i wyczyść. [Usunięcie naczynia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L74-L93), [czyszczenie stołu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L629), [uchwyty](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/chem/rigs.js#L32-L46), [wymiana rurki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/chem/rigs.js#L118-L138), [wizualizacja naczynia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/render/chem/liquid.js#L163-L185).
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Zdejmowane części są zwalniane. Próba N-439.
 
 #### #442 — Przelewanie do pełnego zwykłego naczynia blokuje stanowisko
 
@@ -5357,11 +5549,15 @@ Faza `tilt` ustawia przepływ na zero, gdy odbiornik jest pełny. Stan końcowy 
 
 **Propozycja.** Przyjąć częściowy wynik lub odmówić przelewania do pełnego zwykłego naczynia. Czas oczekiwania na miejsce w lejku powinien mieć jawną granicę. Zwalniać strugę i stan animacji przy powodzeniu, przerwaniu i błędzie. Próba kontrolna może użyć wyłącznie wirtualnej wody i pustych modeli naczyń. [Faza przelewania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L129-L171), [blokada operacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L124), [przyciski przygotowania i czyszczenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L630-L642).
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Przelewanie kończy się, gdy naczynie jest pełne. Próba N-439.
+
 #### #443 — API kurka sprowadza każdą dodatnią wartość do pełnego otwarcia
 
 Interfejs i krok symulacji używają `b.open` jako stopnia otwarcia od 0 do 1. `ChemApi.tap` rzutuje argument na `boolean`, więc wywołanie z ułamkiem zapisuje `true`. `snapshot` umieszcza to `true` w polu `open`, lecz `cleanBench` dopuszcza tam tylko liczby skończone. Po ponownym wczytaniu kurek jest zamknięty. Dotyczy to również dotychczasowego wywołania z `true`, bez zmiany położenia między zapisem a wczytaniem.
 
 **Propozycja.** Zachować zgodność `true`/`false` jako 1/0, walidować ułamki w zakresie 0–1 oraz odczytywać logiczne `open` z wcześniejszych zapisów. Sprawdzić zapis i wczytanie pozycji zamkniętej, pośredniej i pełnej. [Suwak i skróty](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L393-L402), [API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L913-L918), [migawka](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L598-L605), [odczyt `open`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/chemistry.js#L63-L72).
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Kurek przyjmuje wartości 0–1. Próba N-440.
 
 #### #444 — Nazwany pokaz zachowuje oznaczenia kroków z poprzedniego pokazu
 
@@ -5369,12 +5565,15 @@ Zmiana listy pokazów, czyszczenie stołu i wczytanie stanowiska zerują `demoOb
 
 **Propozycja.** Czyścić oznaczenia wraz z instancją pokazu. Wspólna funkcja UI i API powinna odrzucać krok rozpoczęty podczas innej operacji i nadawać znacznik po potwierdzonym zakończeniu. [Stan pokazu i wczytanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L590-L592), [budowa listy i zmiany kontekstu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L625-L642), [publiczne API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L871-L875).
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Nowe doświadczenie zaczyna bez oznaczeń kroków. Próba N-439.
+
 #### #445 — `ChemApi.wait` przesuwa wirtualny zegar dalej niż podano
 
 Funkcja wyznacza liczbę iteracji przez `Math.ceil(sec / dt)` i także w ostatniej iteracji woła `simStep(dt)`. Czekanie o długości niepodzielnej przez `dt` trwa więc dłużej od zadanego czasu. Gdy `sec` jest mniejsze od jednego kroku, wykonywany jest cały krok. Licznik symulacji skaluje tę nadwyżkę przez prędkość, a animacje również postępują przez pełne `dt`.
 
 **Propozycja.** W ostatniej iteracji przekazywać wyłącznie pozostały czas. Przetestować dodatni czas krótszy od `dt`, niecałkowitą wielokrotność kroku i zero. Limit liczby kroków nadal chroni przed nieograniczoną pętlą z wcześniejszego #8. [Pętla `wait`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L893-L900), [krok i zegar](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L775-L785).
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Ostatni krok jest dokładny. Próba N-439.
 
 #### #446 — API czyszczenia usuwa naczynia w trakcie pracy, pozostawiając aktywne efekty
 
@@ -5382,11 +5581,15 @@ Przycisk „Wyczyść stół” odmawia działania, gdy `busy()` wykryje animacj
 
 **Propozycja.** Ujednolicić regułę przycisku i API. Jeśli API ma umożliwiać przerwanie pracy, najpierw anulować animacje, zwolnić ich strugi i wyczyścić efekty powiązane z usuwanymi obiektami. Sprawdzić czyszczenie w trakcie zwykłego przelewania wody oraz ponowne przelewanie po resecie. [Rezerwacja i zwolnienie strugi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L129-L171), [czyszczenie i warunek przycisku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L629-L642), [kroki animacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L778-L784), [API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L915-L920).
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Czyszczenie kończy też czynności i efekty. Próba N-439.
+
 #### #447 — Ustawienie uchwytu może zmienić wysokość mimo odrzucenia obrotu
 
 `ChemApi.att` zapisuje `h` bezpośrednio w pętli przed walidacją `yaw`. Gdy wysokość jest poprawna, a obrót niedozwolony, metoda rzuca błąd po częściowym zastosowaniu polecenia. Ponadto samo API akceptuje dowolną skończoną wysokość, podczas gdy suwak ogranicza ją do wymiarów statywu. `place()` zużywa tę wartość bez ograniczenia. Analogiczny rozjazd obejmuje odtwarzanie wysokości z zapisu.
 
 **Propozycja.** Wyznaczyć obie wartości przed zmianą obiektu, walidować położenie względem pręta i współdzielić reguły z suwakiem oraz odtwarzaniem. Sprawdzić poprawną zmianę dwóch pól, błąd drugiego pola i skrajne położenia. [Suwak](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L331-L341), [API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L905-L912), [pozycjonowanie uchwytu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/behaviors/land/chem/rigs.js#L53-L65), [wartości z zapisu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/chemistry.js#L75-L80).
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Obrót i wysokość sprawdzane razem, przed zmianą. Próba N-440.
 
 #### #448 — Doktor omija modele budowane dopiero w złożonym stanowisku
 
@@ -5394,11 +5597,15 @@ Rejestr ChemKit zawiera szkło i m.in. stół, palnik, uchwyty, termometr i kure
 
 **Propozycja.** Dodać do Doktora niewielkie stanowisko referencyjne bez zachowania symulacyjnego. Osobno sprawdzić dwa warianty chłodnicy w położeniu roboczym i przekazanie zasobu do `chem/setup`. [Lista prób Doktora](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/tools/doctor/sources/chem.js#L21-L44), [budowa stanowiska](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/chemistry.js#L116-L158), [rejestr prefabrykatu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/prefabs.js#L275-L280).
 
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Doktor bada pięć stanowisk z doświadczeń laboratorium (biureta, destylacja, chłodnica zwrotna, sączenie, rurka); sama chłodnica była już w katalogu modeli. Przy okazji zniknęły dwa fałszywe alarmy doktora: szklana półka i cienka ścianka małej butelki w dużym zestawie. Próba N-448.
+
 #### #449 — Zapis stanowiska może zgłosić sukces mimo późniejszego obcięcia wyposażenia
 
 `cleanBench` ogranicza odczyt do 64 naczyń oraz 32 statywów, z maksymalnie ośmioma uchwytami na statyw. Ścieżki dodawania przedmiotów i zapisu nie stosują tych granic. Można więc zapisać stanowisko z dziewiątym uchwytem i otrzymać potwierdzenie. Przy wczytaniu uchwyt znika, a używające go naczynie pozostaje w zapisanym położeniu bez podparcia. Podobnie rekordy ponad limit naczyń są pomijane, a odwołania do nich rozwiązywane jako brak celu.
 
 **Propozycja.** Ujednolicić ograniczenia tworzenia, zapisu i odczytu. Jeżeli starszy zasób nie mieści się w limicie, podać przed podmianą stołu, które elementy zostaną pominięte. Przypadek kontrolny powinien zachować osiem dopuszczalnych uchwytów i jednoznacznie obsłużyć dziewiąty. [Dodawanie uchwytów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L331-L348), [zapis sprzętu i powiązań](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L598-L607), [limity odczytu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/scene/chemistry.js#L58-L82), [zapis nazwany](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/3db7b45d0e4123b4037d5702905a95b5894af235/js/labs/chemistry/chemistry.js#L650-L654).
+
+- **Claude:** ✅ **Prawdziwe, naprawione** w 0.204.15 (2026-12-28). Limity sprzętu obowiązują przy dodawaniu i zapisie, a ubytek przy wczytaniu jest zgłaszany. Próba N-440.
 
 #### Wynik przeglądu chemii
 
