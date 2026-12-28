@@ -1,9 +1,11 @@
-// Zachowanie „ciecz w próżni” (środowisko: kosmos) — z Hive Hunger (js/three/effects/Liquids.js), obliczenia bez zmian.
+// Zachowanie „ciecz w próżni” (środowisko: kosmos) — z Hive Hunger (js/three/effects/Liquids.js), obliczenia te same, z
+// poprawkami: styk dwóch cieczy liczony z obu, a szybka kropla nie przeskakuje bloku (travel.js).
 // Krok step() = jedna klatka gry przy 60 Hz: laboratorium i scena wołają go stałym krokiem 1/60 s (jak fizyka pociągu).
 // Laboratorium: labs/blocks.html; opis: docs/labs/blocks.md.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { LIQUID_TIME, LIQUID_GLSL } from '../../render/liquid.js';
 import { Grid3D } from './grid3d.js';
+import { travel } from './travel.js';
 
 export const ENVIRONMENTS = ['space'];
 export const STEP = 1 / 60;   // s — jedna klatka gry, z którą liczy step()
@@ -104,7 +106,8 @@ export class Liquids {
     const n = this.count, P = this.pos, V = this.vel, grid = this.grid, found = grid.found, K = this.kind;
     if (!n) { this.draw(); return; }
     grid.build(P, n);
-    const cfgs = this.kinds.map((k) => this.cfg[k]), F = this.force, G = this.pullF, T = this.together;
+    // touching droplets of two liquids: the distance and the push between those of the two (the same whichever came first)
+    const cfgs = this.kinds.map((k) => this.cfg[k]), near = cfgs.map((c) => Math.min(c.rest, c.reach)), F = this.force, G = this.pullF, T = this.together;
     F.fill(0, 0, n * 3); G.fill(0, 0, n * 3); T.fill(0, 0, n);
     // every pair once: closer than `rest` apart, further (within `reach`, the same liquid) together
     for (let i = 0; i < n; i++) {
@@ -115,13 +118,14 @@ export class Liquids {
         const j = found[q], j3 = j * 3;
         const dx = P[j3] - x, dy = P[j3 + 1] - y, dz = P[j3 + 2] - z;
         const d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 > reach2 || d2 < 1e-12) continue;
+        const o = K[j] === K[i] ? c : cfgs[K[j]], rest = o === c ? c.rest : (near[K[i]] + near[K[j]]) / 2;
+        if (d2 > (o === c ? reach2 : rest * rest) || d2 < 1e-12) continue;
         const dd = Math.sqrt(d2), ux = dx / dd, uy = dy / dd, uz = dz / dd;
-        if (dd < c.rest) {
-          const f = c.push * (c.rest - dd);
+        if (dd < rest) {
+          const f = (c.push + o.push) / 2 * (rest - dd);
           F[i3] -= ux * f; F[i3 + 1] -= uy * f; F[i3 + 2] -= uz * f;
           F[j3] += ux * f; F[j3 + 1] += uy * f; F[j3 + 2] += uz * f;
-        } else if (K[j] === K[i]) {
+        } else if (o === c) {
           const f = c.cohesion * (dd - c.rest);
           G[i3] += ux * f; G[i3 + 1] += uy * f; G[i3 + 2] += uz * f; T[i]++;
           G[j3] -= ux * f; G[j3 + 1] -= uy * f; G[j3 + 2] -= uz * f; T[j]++;
@@ -141,13 +145,8 @@ export class Liquids {
     const p = { x: 0, y: 0, z: 0 };
     for (let i = 0; i < n; i++) {
       const i3 = i * 3;
-      p.x = P[i3] + V[i3]; p.y = P[i3 + 1] + V[i3 + 1]; p.z = P[i3 + 2] + V[i3 + 2];
-      // a solid voxel in the way: it stays and bounces back softly
-      if (planet && planet.alive && planet.isSolid(p)) {
-        V[i3] *= -0.3; V[i3 + 1] *= -0.3; V[i3 + 2] *= -0.3;
-        continue;
-      }
-      P[i3] = p.x; P[i3 + 1] = p.y; P[i3 + 2] = p.z;
+      // a solid voxel in the way: it stops in front of it and bounces back softly
+      if (travel(planet, P, V, i3, p)) { V[i3] *= -0.3; V[i3 + 1] *= -0.3; V[i3 + 2] *= -0.3; }
     }
     this.draw();
   }

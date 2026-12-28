@@ -3,6 +3,33 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.11 — 2026-12-28 (błędy z audytu GPT: ląd, woda, ulice, budowle, bloki, piksele, sztuka, zombie, dźwięk)
+
+Sprawdzone 87 zgłoszeń z `AUDYT_POLIGONU.md`: 86 prawdziwych i naprawionych, każde z próbą, jedno nieprawdziwe (P-352). Do tego
+P-67 na życzenie właściciela. Edytor sceny **0.89.5**.
+
+- **Zapis gry** pamięta drzewa wyrwane przez trąbę gracza: niesione, leżące, lecące i zjedzone.
+- **Woda**: łodzie i okręty czują takie fale, jakie widać, czyli słabsze na płyciźnie, w porcie, na rzece i wśród lodu. Okręt kołysze się
+  na fali w swoim miejscu, więc dwa okręty obok siebie nie ruszają się już tak samo.
+- **Ląd 1.13.4**: góry na brzegu mapy działają w każdym układzie wód. Wycinek planety ma dokładnie jej wysokości (na pustynnych planetach
+  teren wygląda przez to inaczej). Małe mapy i miejsca za krawędzią mapy nie dają błędnych liczb.
+- **Wygląd 1.8.17**: wyłączone trąby cyklonu znikają od razu.
+- **Ulice 1.0.13**: kreski linii mają dokładnie 3 m, szersza jezdnia ma linie między wszystkimi pasami, API ustawia też pogodę i słońce.
+- **Budowle 1.8.5**: zmiana budowli w trakcie podnoszenia platformy nie zatrzymuje laboratorium, nogi platformy unoszą się z kadłubem,
+  nasyp stoi na lądzie, ścianka nabrzeża kończy się tam, gdzie nabrzeże.
+- **Bloki 1.2.14**: kliknięcie trafia w każdy widoczny narożnik, szybkie krople i gaz nie przelatują przez bloki, nieudana budowa niczego
+  nie zmienia.
+- **Pixel Studio 1.2.10**: kreska nie przechodzi na inną klatkę, wypełnianie działa z lustrem, animacja trzyma zadaną prędkość, a GIF
+  zadaną długość.
+- **Sztuka 1.3.15**: PNG zawiera to, co mówi jego nazwa, a ekspertyza nie nadpisuje malowania. **Zombie 1.2.8**: stopy zawsze na linii
+  pivotu, dwa rendery naraz się nie mieszają.
+- **Muzyka 1.4.7**: MIDI ma tę samą melodię co odtwarzacz także po zmianie ziarna, a zmiany utworów nie zostawiają działających źródeł.
+- **Efekty 1.5.1**: własne tło gra też po odświeżeniu strony, źródło nie ucieka poza podkładkę.
+- **Mowa 1.1.4**: czyta minus, zera po przecinku i długie liczby. Głosy postaci wymawiają spółgłoski na końcu wyrazu, więc „kot” to nie
+  „ko”. Angielski z USA dostaje głos z USA. Nagrania zapisują się w prawdziwym formacie.
+- **Skala 1.1.15**, **minerały 0.1.3**: ręczne ustawienie widoku wygrywa z animacją. **Biologia 0.13.9**, **genetyka 0.2.8**: rosnące
+  drzewo nie zostawia pamięci na karcie. **Pojazdy wodne 1.6.16**: fale jak wyżej.
+
 ## Program 0.204.10 — 2026-12-28 (błędy z audytu GPT: materiały, grafika, efekty)
 
 Sprawdzone 29 zgłoszeń z `AUDYT_POLIGONU.md`: 28 prawdziwych i naprawionych, każde z próbą, jedno nieprawdziwe (P-365). Doktor modeli

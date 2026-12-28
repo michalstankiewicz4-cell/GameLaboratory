@@ -257,6 +257,7 @@ function placeLabels(){
 
 // ---------- controls: zoom at the cursor, drag to pan, double-click to fit ----------
 function fit(x0, x1){
+  flight = null;
   const w = window.innerWidth, h = window.innerHeight - 60;
   const halfH = Math.max(maxExtent, 2) + 3;
   view.unitsPerPx = Math.max((x1 - x0) * 1.08 / w, (x1 - x0) > 20 ? halfH * 2 / h : 0);
@@ -265,6 +266,7 @@ function fit(x0, x1){
   applyView();
 }
 function fitItem(it){
+  flight = null;
   const w = window.innerWidth, h = window.innerHeight - 60;
   const r = it.extent * 1.5;      // room for its label above
   view.unitsPerPx = Math.max(r * 2 / w, r * 2 / h);
@@ -273,7 +275,7 @@ function fitItem(it){
 }
 const canvas = renderer.domElement;
 canvas.addEventListener("wheel", function(e){
-  e.preventDefault();
+  e.preventDefault(); flight = null;   // the hand takes over from a flight
   const k = Math.exp(e.deltaY * 0.0015);
   const wx = camera.left + e.clientX * view.unitsPerPx, wy = camera.top - e.clientY * view.unitsPerPx;
   view.unitsPerPx = Math.max(0.0005, Math.min(1, view.unitsPerPx * k));
@@ -282,7 +284,7 @@ canvas.addEventListener("wheel", function(e){
   applyView();
 }, { passive: false });
 let drag = null;
-canvas.addEventListener("pointerdown", function(e){ drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointerdown", function(e){ flight = null; drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener("pointermove", function(e){
   if(!drag) return;
   view.cx = drag.cx - (e.clientX - drag.x) * view.unitsPerPx;
@@ -309,16 +311,19 @@ document.getElementById("btnFit").addEventListener("click", function(){ fit(0, r
 
 // For scripts (recordings, tests): the row and the view. flyTo(name,
 // seconds) glides the camera to one object — the zoom eased in log space,
-// so it looks even from the whole row down to a ship.
+// so it looks even from the whole row down to a ship. seconds: 3 unless given, 0 — at once.
 let flight = null;
 window.scaleLab = {
   items: items, view: view, applyView: applyView, fitAll: function(){ fit(0, rowEnd); },
   flyTo: function(name, seconds){
+    if(seconds === undefined) seconds = 3;
+    if(typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) throw new Error("flyTo: seconds — a number from 0");
     const it = items.find(function(i){ return i.name === name; });
     if(!it) return;
+    if(seconds === 0){ fitItem(it); return; }
     const r = it.extent * 1.5;
     const to = Math.max(r * 2 / window.innerWidth, r * 2 / (window.innerHeight - 60));
-    flight = { t: 0, dur: seconds || 3, from: { cx: view.cx, cy: view.cy, upp: view.unitsPerPx }, to: { cx: it.x, cy: 0, upp: to } };
+    flight = { t: 0, dur: seconds, from: { cx: view.cx, cy: view.cy, upp: view.unitsPerPx }, to: { cx: it.x, cy: 0, upp: to } };
   }
 };
 function stepFlight(dt){

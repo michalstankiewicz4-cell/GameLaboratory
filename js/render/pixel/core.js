@@ -136,17 +136,30 @@ export function pixelPerfect(img, isLine) {
   }
   o.fixed = n; return o;
 }
-// Downsample by s with the most frequent colour of each block (keeps hard edges; alpha by majority)
+// Downsample by s: first the vote for opaque or empty (half and more — opaque), then the most frequent colour among the
+// opaque pixels (keeps hard edges); equal counts go to the lower colour value, not to the order of the pixels
 export function modeDownsample(img, s) {
   if (s <= 1) return img;
   const w = Math.floor(img.w / s), h = Math.floor(img.h / s), o = new PixelImage(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const cnt = new Map();
-    for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const k = img.key(x * s + i, y * s + j); cnt.set(k, (cnt.get(k) || 0) + 1); }
-    let best = -1, bc = -1; for (const [k, c] of cnt) if (c > bc || (c === bc && k >= 0)) { bc = c; best = k; }
-    if (best >= 0) o.set(x, y, [best >> 16, (best >> 8) & 255, best & 255, 255]);
+    const cnt = new Map(); let full = 0;
+    for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const k = img.key(x * s + i, y * s + j); if (k >= 0) { full++; cnt.set(k, (cnt.get(k) || 0) + 1); } }
+    if (full * 2 < s * s) continue;
+    let best = -1, bc = 0; for (const [k, c] of cnt) if (c > bc || (c === bc && k < best)) { bc = c; best = k; }
+    o.set(x, y, [best >> 16, (best >> 8) & 255, best & 255, 255]);
   }
   return o;
+}
+// Half the size from all four pixels of a block: the mean colour of the opaque ones, opaque when at least two are —
+// a line one pixel wide stays wherever it lies
+export function halve(img) {
+  const g = new PixelImage(Math.floor(img.w / 2), Math.floor(img.h / 2));
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+    let n = 0; const c = [0, 0, 0];
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const q = img.i(x * 2 + i, y * 2 + j); if (img.data[q + 3] < 128) continue; n++; for (let k = 0; k < 3; k++) c[k] += img.data[q + k]; }
+    if (n >= 2) g.set(x, y, [...c.map((v) => Math.round(v / n)), 255]);
+  }
+  return g;
 }
 export function colorsOf(frames) { const s = new Set(); for (const f of frames) for (let i = 0; i < f.data.length; i += 4) if (f.data[i + 3] >= 128) s.add((f.data[i] << 16) | (f.data[i + 1] << 8) | f.data[i + 2]); return [...s].map((k) => [k >> 16, (k >> 8) & 255, k & 255]); }
 
@@ -161,6 +174,7 @@ export function toCanvas(img, scale = 1, canvas) {
 export function fromCanvas(c) { const g = c.getContext('2d'); const d = g.getImageData(0, 0, c.width, c.height); return new PixelImage(c.width, c.height, d.data); }
 // All frames side by side (a sprite sheet)
 export function sheet(frames, cols = frames.length) {
+  if (!(Number.isInteger(cols) && cols >= 1)) throw new Error(`sheet: columns — a whole number from 1 (got ${cols})`);
   const w = frames[0].w, h = frames[0].h, rows = Math.ceil(frames.length / cols), o = new PixelImage(w * cols, h * rows);
   frames.forEach((f, k) => { const ox = (k % cols) * w, oy = Math.floor(k / cols) * h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = f.i(x, y); if (f.data[i + 3]) o.set(ox + x, oy + y, [f.data[i], f.data[i + 1], f.data[i + 2], f.data[i + 3]]); } });
   return o;

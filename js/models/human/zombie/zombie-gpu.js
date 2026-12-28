@@ -152,12 +152,14 @@ void main() {
   gl_FragColor = vec4(d, gId, 0.0, 1.0);
 }`;
 
-let G = null;
+const NO_FLOAT = 'this graphics card cannot render to float textures — use CPU';
+let G = null, noFloat = false;   // noFloat: checked once and refused — the next try answers without a new renderer
 function gpu() {
   if (G) return G;
+  if (noFloat) throw new Error(NO_FLOAT);
   const canvas = document.createElement('canvas');
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
-  if (!r.extensions.has('EXT_color_buffer_float')) throw new Error('this graphics card cannot render to float textures — use CPU');
+  if (!r.extensions.has('EXT_color_buffer_float')) { r.dispose(); r.forceContextLoss(); noFloat = true; throw new Error(NO_FLOAT); }
   const u = {
     uJ: { value: Array.from({ length: NJ }, () => new THREE.Vector3()) }, uHeadR: { value: new THREE.Matrix3() }, uChestR: { value: new THREE.Matrix3() }, uPelvisR: { value: new THREE.Matrix3() },
     uBody: { value: new THREE.Vector4() }, uLook: { value: new THREE.Vector4() }, uOut: { value: new THREE.Vector4() }, uOut2: { value: new THREE.Vector4() }, uOut3: { value: new THREE.Vector4() },

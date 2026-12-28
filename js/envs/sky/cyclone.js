@@ -107,14 +107,16 @@ export function cycloneWind(C0, t, out = [0, 0, 0], A0 = null) {
   out[0] = A.dir[0] * A.wind * g; out[1] = 0; out[2] = A.dir[1] * A.wind * g;
   return out;
 }
+// numbers handed out: a copy with its own vectors and nested settings — changing it does not reach the cyclone
+const copyOf = (p) => ({ ...p, windDir: [...p.windDir], cyclone: { ...p.cyclone }, tornado: p.tornado && { ...p.tornado } });
 export function createCyclone(opts = {}) {
   let C = opt(opts), time = C.t || 0, params = cycloneWeather(C, time);
   return {
     get opts() { return { ...C, t: time }; },
     get time() { return time; }, set time(v) { time = Math.max(0, v); params = cycloneWeather(C, time); },
-    get params() { return { ...params }; },
+    get params() { return copyOf(params); },
     get at() { return cycloneAt(C, time); },
-    step(dt = 0) { dt = +dt; if (Number.isFinite(dt) && dt > 0) time += Math.min(dt, 86400); params = cycloneWeather(C, time); return { ...params }; },   // krok skończony, najwyżej doba (jak cykl pogody)
+    step(dt = 0) { dt = +dt; if (Number.isFinite(dt) && dt > 0) time += Math.min(dt, 86400); params = cycloneWeather(C, time); return copyOf(params); },   // krok skończony, najwyżej doba (jak cykl pogody)
     set(o = {}) { checkCyclone(o); C = opt({ ...C, ...o }); if (o.t != null) time = o.t; params = cycloneWeather(C, time); },
   };
 }

@@ -77,6 +77,8 @@ const AREA={};   // opisy obszarów do bramek narzędzi (js/core/tools.js gry) �
    const prs=kind==='painting'?PROFILES:kind==='fragment'?{forgery:{name:'Fałszerstwo (fragment)'}}:SCULPT_VARIANTS[kind]?SCULPT_VARIANTS[kind].profiles:(KINDS[kind]||{}).profiles;if(!prs)throw new Error('kind: one of painting, '+Object.keys(KINDS).join(', '));
    if(spec.profile&&!prs[spec.profile])throw new Error('profile: one of '+Object.keys(prs).join(', '));
    if((kind==='painting'||kind==='fragment')&&spec.artist&&!ARTISTS.some(a=>a.id===spec.artist))throw new Error('artist: one of '+ARTISTS.map(a=>a.id).join(', '));
+   // brak listy — losowanie z profilu; pusta lista to błąd, nie losowanie (fałszerstwo bez oznaki byłoby oryginałem)
+   if(spec.profile&&Array.isArray(spec.tells)&&!spec.tells.length)throw new Error('tells: a forgery needs at least one (leave tells out for a random set)');
    FORCE={profile:spec.profile||null,tells:spec.profile&&spec.tells&&spec.tells.length?spec.tells:null,artist:spec.artist||null};
    const three=!!SCULPT_VARIANTS[kind];
    try{if(kind==='painting'){MODE='paint5';newPaint5(r)}else if(kind==='fragment'){MODE='frag';newFrag(r)}else if(three){MODE='sculpt';SV=SCULPT_VARIANTS[kind];newSculpt(r)}else{MODE='kind';KIND=KINDS[kind];KIND.newGame(r)}}finally{FORCE=null}

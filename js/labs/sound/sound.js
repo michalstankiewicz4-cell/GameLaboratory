@@ -1,5 +1,6 @@
 // The sound lab's own script (labs/sound.html — the sound group's music): MusicKit's player through the engine's mixer
 // (js/audio/mixer.js, the music bus), its panels, the Mixer window and a picture of the sound.
+import { createRecorder } from '../shared/recorder.js';
 import { mixer } from '../../audio/mixer.js';
 import { mixerWindow } from '../shared/mixer-window.js';
 import { listAssets, getAsset, saveAsset, onAssetsChange } from '../../scene/assets.js';
@@ -102,32 +103,20 @@ window.addEventListener("keydown", (e) => {
 });
 
 // ---------- record ----------
-let rec = null, recTimer = 0;
+// one recording at a time, in the format the browser records in (js/labs/shared/recorder.js); an error frees the buttons
+let limitNow = 0;
+const recorder = createRecorder({ onState(state, info) {
+  const on = state === "rec";
+  $("recState").textContent = on ? "Recording… " + info + " s" + (limitNow ? " / " + limitNow : "") : state === "saved" ? "Saved: " + info : "Not recorded: " + info;
+  $("btnRec").textContent = on ? "■ STOP RECORDING" : "● RECORD"; $("btnRec").classList.toggle("on", on); $("btnRec60").classList.toggle("on", on && limitNow > 0);
+} });
 function startRec(limit) {
+  if (recorder.active) return;
   if (!player.playing) toggle();
-  const chunks = [];
-  rec = new MediaRecorder(player.stream, { mimeType: MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "" });
-  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-  rec.onstop = () => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(chunks, { type: "audio/webm" }));
-    a.download = "swarm-music-" + (P.song || P.scale) + "-seed" + P.seed + ".webm"; a.click();
-    $("recState").textContent = "Saved: " + a.download;
-    ["btnRec", "btnRec60"].forEach((id) => $(id).classList.remove("on"));
-    $("btnRec").textContent = "● RECORD"; rec = null;
-  };
-  rec.start(1000);
-  const t0 = performance.now();
-  recTimer = setInterval(() => {
-    const s = Math.round((performance.now() - t0) / 1000);
-    $("recState").textContent = "Recording… " + s + " s" + (limit ? " / " + limit : "");
-    if (limit && s >= limit) stopRec();
-  }, 250);
-  $("btnRec").textContent = "■ STOP RECORDING"; $("btnRec").classList.add("on");
+  limitNow = limit; recorder.start(player.stream, { name: "swarm-music-" + (P.song || P.scale) + "-seed" + P.seed, limit });
 }
-function stopRec() { clearInterval(recTimer); if (rec && rec.state !== "inactive") rec.stop(); }
-$("btnRec").addEventListener("click", () => { if (rec) stopRec(); else startRec(0); });
-$("btnRec60").addEventListener("click", () => { if (!rec) { startRec(60); $("btnRec60").classList.add("on"); } });
+$("btnRec").addEventListener("click", () => { if (recorder.active) recorder.stop(); else startRec(0); });
+$("btnRec60").addEventListener("click", () => startRec(60));
 // MIDI: the chosen song's notes (MusicKit.songMidi) — the same melody for the same seed
 $("btnMidi").addEventListener("click", () => {
   const bytes = P.song ? player.midi() : null;

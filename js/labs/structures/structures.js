@@ -21,6 +21,7 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
+import { disposeObject } from '../../render/dispose.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -85,7 +86,7 @@ let junkSeq = 0, murk = false;   // murk: the fog has the underwater colour
 async function rebuildJunk() {
   const seq = ++junkSeq, e = junkEntry(S.id.slice(5)); if (!e) return;
   const t0 = performance.now(), mod = await e.load(); if (seq !== junkSeq) return;
-  if (st) { scene.remove(st.group); st.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
+  if (st) { scene.remove(st.group); disposeObject(st.group, { materials: false }); }
   const g = mod.build(0); junkTextures();
   const b0 = new THREE.Box3().setFromObject(g); g.position.y -= b0.min.y;
   const parts = {}; g.children.forEach((c, i) => { parts[c.name || `part ${i + 1}`] = c; });
@@ -118,13 +119,14 @@ let junkCams = null;
 function rebuild() {
   if (isJunk(S.id)) { rebuildJunk(); return; }
   junkSeq++;   // a junkyard machine still loading must not replace this structure when it arrives
-  setLandMode(false); junkCams = null; work.stop();
-  if (st) { scene.remove(st.group); st.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
+  junkCams = null; work.stop();
+  if (st) { scene.remove(st.group); disposeObject(st.group, { materials: false }); }
   const t0 = performance.now();
   S.depth = S.depths[S.id] ?? S.depth; $('depth').value = S.depth; $('depthV').textContent = S.depth + ' m';
   const P = structureParams(S.id), own = S.params[S.id] || (S.params[S.id] = Object.fromEntries(P.map((q) => [q.key, q.def])));
   st = buildStructure(S.id, { detail: 1, depth: S.depth, ...own });
   buildMs = Math.round(performance.now() - t0);
+  setLandMode(!!st.ground);   // a structure that gives a ground (the embankment) stands on dry land
   scene.add(st.group);
   st.group.traverse((o) => { if (o.isMesh && !o.material.isMeshBasicMaterial) { o.castShadow = true; o.receiveShadow = true; } });
   window.LabPerf.model(st.group, buildMs);   // the Performance window's Model (ui/shell/labwin.js)
@@ -213,7 +215,7 @@ $('jackup').onclick = () => { jack.target = 'up'; jack.phase = 'legs down'; };
 $('afloat').onclick = () => { jack.target = 'float'; jack.phase = 'hull down'; };
 const REAL = 90 * 0.3048 / 3600;          // LeTourneau electric rack and pinion: about 90 ft per hour (≈ 0.0076 m/s)
 function stepJack(dt) {
-  if (!jack.phase || !st) return;
+  if (!jack.phase || !st || !st.pose) return;   // another structure is shown: the jacking waits for the rig
   const rate = REAL * S.jspeed * dt, towAir = -st.dim.draught, travel = Math.max(5, S.depth - towAir);   // metres this frame; leg travel to the seabed
   if (jack.target === 'up') {
     if (jack.phase === 'legs down') { jack.legs = Math.min(1, jack.legs + rate / travel); if (jack.legs >= 1) jack.phase = 'hull up'; }
@@ -230,6 +232,10 @@ const orbit = createOrbit({ target: new THREE.Vector3(0, 20, 0), dist: 210, yaw:
 // camera presets per structure: [label, target, distance, yaw, pitch] (yaw: 0 looks from +z, π/2 from the sea side +x)
 function camsFor() {
   if (onLand && junkCams) return junkCams;
+  if (onLand && st.ground) {
+    const b = new THREE.Box3().setFromObject(st.group), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z), at = [c.x, s.y * 0.4, c.z];
+    return [['Overview', at, r * 1.3, 0.8, 0.3], ['Front', at, r * 1.1, Math.PI, 0.1], ['Side', at, r * 1.1, Math.PI / 2, 0.1], ['High', [c.x, 0, c.z], r * 1.8, 0.6, 1.1]];
+  }
   const own = S.params[S.id] || {}, L = own.length || 200, z1 = L / 2, cope = own.cope || 2.6, crest = own.crest || 4.5;
   if (S.id === 'quay') return [['Overview', [-12, 2, 0], Math.max(160, L * 0.8), 1.1, 0.35], ['From the sea', [0, 3, 0], 95, 1.45, 0.05], ['Along the quay', [0, 4, 0], L * 0.62, 2.9, 0.07],
     ['Bollard and fender', [0, cope, -L / 2 + 15], 10, 1.0, 0.25], ['Underwater', [8, -6, 0], 45, 1.3, -0.1], ['High', [-20, 0, 0], Math.max(380, L * 1.4), 1.2, 0.9]];
@@ -264,14 +270,17 @@ function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; simT += dt;
   stepJack(dt);
   work.frame(dt);
-  // afloat: the hull rides the waves (heave only, the legs ride with it)
-  if (st && st.pose && jack.air < 0 && !jack.phase) { st.hull.position.y = jack.air + (stage.waterAt(0, 0) ?? 0) * 0.8; }
+  // afloat: the rig rides the waves (heave only) — the hull with its raised legs
+  if (st && st.pose && jack.air < 0 && !jack.phase) st.pose({ depth: S.depth, air: jack.air + (stage.waterAt(0, 0) ?? 0) * 0.8, legsDown: jack.legs });
   if (st && st.cranes && S.cranes) st.cranes.forEach((c, i) => { c.slew.rotation.y = c.yaw0 + Math.sin(simT * 0.08 + i * 2) * 0.9; c.boom.rotation.x = -0.32 - 0.25 * (0.5 + 0.5 * Math.sin(simT * 0.11 + i)); });
   if (orbit.want) {
     const k = 1 - Math.exp(-dt * 4), w = orbit.want;
     orbit.target.lerp(w.target, k); orbit.dist += (w.dist - orbit.dist) * k;
-    orbit.yaw += Math.atan2(Math.sin(w.yaw - orbit.yaw), Math.cos(w.yaw - orbit.yaw)) * k; orbit.pitch += (w.pitch - orbit.pitch) * k;
-    if (orbit.target.distanceTo(w.target) < 0.05 && Math.abs(w.dist - orbit.dist) < 0.05) orbit.want = null;
+    const turn = () => Math.atan2(Math.sin(w.yaw - orbit.yaw), Math.cos(w.yaw - orbit.yaw));
+    orbit.yaw += turn() * k; orbit.pitch += (w.pitch - orbit.pitch) * k;
+    if (orbit.target.distanceTo(w.target) < 0.05 && Math.abs(w.dist - orbit.dist) < 0.05 && Math.abs(turn()) < 0.002 && Math.abs(w.pitch - orbit.pitch) < 0.002) {
+      orbit.target.copy(w.target); orbit.dist = w.dist; orbit.yaw += turn(); orbit.pitch = w.pitch; orbit.want = null;
+    }
   }
   orbit.position(camera);
   camera.position.y = Math.max(camera.position.y, onLand ? 0.3 : -S.depth + 2);

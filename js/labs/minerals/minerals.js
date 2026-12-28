@@ -158,21 +158,23 @@ function runDoctor() {
     ...f.slice(0, 12).map((q) => el('p', { className: 'note', textContent: `${q.check} (${q.severity}): ${q.parts.slice(0, 3).join(', ')}${q.detail ? ' — ' + q.detail : ''}` })));
   info(); return { findings: res.findings.map((q) => [q.check, q.severity, q.parts.join(', '), q.detail]) };
 }
-async function rebuild() {
-  const L = window.LabLoad;
-  if (L && L.run) await L.run(T('Przecinanie kamienia…', 'Cutting the stone…'), async (step) => { await step(T('Bryła, pasma i kryształy', 'Nodule, bands and crystals'), 0.3); build(); await step(T('Kompilacja shaderów', 'Compiling shaders'), 0.8); await renderer.compileAsync(scene, camera); });
-  else build();
+// refit — kadr do nowego okazu, chyba że w czasie przebudowy ktoś ustawił widok (viewNo) albo inny okaz
+let viewNo = 0;
+async function rebuild(refit = false) {
+  const L = window.LabLoad, v = viewNo, make = () => { build(); if (refit && v === viewNo) fit(); };
+  if (L && L.run) await L.run(T('Przecinanie kamienia…', 'Cutting the stone…'), async (step) => { await step(T('Bryła, pasma i kryształy', 'Nodule, bands and crystals'), 0.3); make(); await step(T('Kompilacja shaderów', 'Compiling shaders'), 0.8); await renderer.compileAsync(scene, camera); });
+  else make();
 }
 
 /* ---------------- kamera (js/labs/shared/orbit.js) ---------------- */
 const orbit = createOrbit({ target: new THREE.Vector3(0, TOP + 0.04, 0), dist: 0.42, yaw: 0, pitch: 0.32, pitchMin: -0.1, pitchMax: 1.45, distMin: 0.05, distMax: 2, rot: 0.006, tilt: 0.005, zoom: 0.0011 }).watchKeys();
-function fit() { const s = S.size * (S.halves > 1 ? 1.7 : 1); Object.assign(orbit, { dist: Math.max(0.16, s * 3.4), yaw: 0, pitch: 0.3 }); orbit.target.set(0, TOP + S.size * 0.35, 0); }
+function fit() { viewNo++; const s = S.size * (S.halves > 1 ? 1.7 : 1); Object.assign(orbit, { dist: Math.max(0.16, s * 3.4), yaw: 0, pitch: 0.3 }); orbit.target.set(0, TOP + S.size * 0.35, 0); }
 const cv = renderer.domElement; let drag = null;
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
-cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointerdown', (e) => { viewNo++; cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; orbit.rotate(dx, dy); });
 onGestureEnd(cv, () => { drag = null; });   // koniec gestu także przy anulowaniu
-cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY); }, { passive: false });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); viewNo++; orbit.zoomBy(e.deltaY); }, { passive: false });
 const resize = () => fitTo(renderer, camera, look);
 addEventListener('resize', resize); resize();
 
@@ -190,7 +192,7 @@ function frame(now) {
 }
 function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 
-for (const b of document.querySelectorAll('#halves button')) b.onclick = () => { S.halves = +b.dataset.h; save(); rebuild().then(fit); };
+for (const b of document.querySelectorAll('#halves button')) b.onclick = () => { S.halves = +b.dataset.h; save(); rebuild(true); };
 $('reroll').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 99999); save(); rebuild(); };
 $('spin').checked = S.spin; $('spin').onchange = () => { S.spin = $('spin').checked; save(); if (!S.spin) turn.rotation.y = 0; };
 $('fit').onclick = fit;
@@ -208,13 +210,13 @@ window.MineralsApi = {
     if (o.detail !== undefined) n.detail = num(o.detail, 'detail', 0.5, 1.5);
     if (o.halves !== undefined) n.halves = int(o.halves, 'halves', 1, 2);
     if (o.light !== undefined) own(LIGHTS, o.light, 'light');
-    Object.assign(S, n); save(); build(); if (o.light !== undefined) setLight(o.light); if (o.fit !== false) fit();
+    Object.assign(S, n); save(); build(); if (o.light !== undefined) setLight(o.light); if (o.fit !== false) fit(); else viewNo++;
     return this.state();
   },
   state: () => ({ rest: cur && cur.halves.map((h) => { h.holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h.built.group.getObjectByName('rind'), true); return { minY: +(b.min.y - TOP).toFixed(5), x: [+b.min.x.toFixed(4), +b.max.x.toFixed(4)], z: [+b.min.z.toFixed(4), +b.max.z.toFixed(4)] }; }), pedR: +(VELVET * ped.scale.x).toFixed(3), kind: S.kind, seed: S.seed, size: S.size, halves: S.halves, light: S.light, tris: cur && cur.tris, data: cur && cur.data.map(([pl, , v]) => [pl, v]) }),
   view(target, dist = 0.4, yaw = 0, pitch = 0.3) {
     const t = target == null ? null : vec(target, 3, 'target'), d = num(dist, 'dist', 0.05, 2), y = num(yaw, 'yaw', -1e3, 1e3), p = num(pitch, 'pitch', -0.1, 1.45);
-    if (t) orbit.target.set(...t); Object.assign(orbit, { dist: d, yaw: y, pitch: p });
+    viewNo++; if (t) orbit.target.set(...t); Object.assign(orbit, { dist: d, yaw: y, pitch: p });
   },
   pause(on) { running = !on; }, frame: () => frame(performance.now()), doctor: () => runDoctor(),
 };

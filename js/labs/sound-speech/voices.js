@@ -7,6 +7,7 @@ import { say, silence, voices, normalizeVoice, VOICE_PRESETS } from '../../audio
 import { soundView } from '../shared/sound-view.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { mouth } from './mouth.js';
+import { createRecorder } from '../shared/recorder.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -44,7 +45,7 @@ function show() {
   for (const id of ['hz', 'size', 'melody', 'breath']) $(id).closest('.row').hidden = voice.mode === 'whisper';
   for (const [k, d, u] of NUM) { $(k).value = voice[k]; $(k + 'V').textContent = (+voice[k]).toFixed(d) + (u || ''); }
   for (const [id, k] of FX) { $(id).value = voice.fx[k]; $(id + 'V').textContent = Math.round(voice.fx[k] * 100) + ' %'; $(id).disabled = voice.mode === 'speech'; }
-  $('rec').disabled = voice.mode === 'speech';
+  $('rec').disabled = recorder.active || voice.mode === 'speech';
   $('name').value = L.src.startsWith('asset:') ? L.src.slice(6) : '';
   $('jsonText').value = JSON.stringify(voice, null, 1);
   fillVoices();
@@ -65,10 +66,12 @@ $('text').value = L.text; $('text').oninput = () => { L.text = $('text').value; 
 function speakNow() {
   const mx = mixer(); mx.unlock();
   if (current) current.stop();
+  current = null;
   const text = $('text').value.trim(); if (!text) { status('Write something to say.'); return null; }
   current = say(mx.ctx, mx.bus('voice'), text, voice, { mix: mx });
   // usta (okno Usta): plan głosu syntetycznego; szept i mowa przeglądarki nie mają planu — usta stoją
   const c = current; mouth.speak(c.plan, () => mx.ctx.currentTime - c.start);
+  if (voice.mode === 'speech' && !c.utterance) { current = null; status('This browser has no speech of its own: pick another kind of voice.'); return null; }
   status(voice.mode === 'speech' ? 'speaking (browser speech)' : `speaking · ${(current.end - mx.ctx.currentTime).toFixed(1)} s`);
   return current;
 }
@@ -77,14 +80,19 @@ $('hush').onclick = () => { silence(); if (current) current.stop(); current = nu
 addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); speakNow(); } });
 
 // nagranie następnej kwestii (głos syntetyczny i szept: wyjście miksera)
+const recorder = createRecorder({ onState(state, info) {
+  if (state !== 'rec') clearTimeout(recStop);
+  $('recState').textContent = state === 'rec' ? 'Recording…' : state === 'saved' ? 'Saved: ' + info : 'Not recorded: ' + info;
+  $('rec').disabled = state === 'rec' || voice.mode === 'speech';
+} });
+let recStop = 0;
 $('rec').onclick = () => {
+  if (recorder.active) return;
+  if (voice.mode === 'speech') { $('recState').textContent = 'The browser speaks past the mixer: this voice cannot be recorded here.'; return; }
+  if (!$('text').value.trim()) { status('Write something to say.'); return; }
   const mx = mixer(); mx.unlock();
-  const chunks = [], rec = new MediaRecorder(mx.stream, { mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '' });
-  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-  rec.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' })); a.download = `voice-${voice.mode}-${Date.now()}.webm`; a.click(); $('recState').textContent = 'Saved: ' + a.download; setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-  rec.start(250); $('recState').textContent = 'Recording…';
-  const c = speakNow(); const ms = c && c.end ? (c.end - mx.ctx.currentTime + 1.2) * 1000 : 3000;
-  setTimeout(() => rec.stop(), ms);
+  if (!recorder.start(mx.stream, { name: `voice-${voice.mode}-${Date.now()}` })) return;
+  const c = speakNow(); recStop = setTimeout(() => recorder.stop(), c && c.end ? (c.end - mx.ctx.currentTime + 1.2) * 1000 : 3000);
 };
 
 /* ---------------- zapis i opis ---------------- */
@@ -95,10 +103,11 @@ $('jsonApply').onclick = () => { try { voice = normalizeVoice(JSON.parse($('json
 $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(voice, null, 1)); $('jsonMsg').textContent = 'Copied.'; } catch { $('jsonMsg').textContent = 'Copy it from the box.'; } };
 
 /* ---------------- dla AI ---------------- */
-// VoiceApi: say(tekst, głos?) — powiedz (głos: opis VoiceKit albo bieżący); voice — bieżący opis; presets; voices(język)
+// VoiceApi: say(tekst, głos?) — powiedz (głos: opis VoiceKit albo bieżący) → { seconds } albo { browser: true } (mówi
+// przeglądarka) albo { browser: false } (przeglądarka nie ma mowy — nic nie słychać); voice — bieżący opis; presets; voices(język)
 // — głosy przeglądarki; save(nazwa) — zasób „voice”
 window.VoiceApi = {
-  say: (text, v) => { if (typeof text !== 'string' && !(typeof text === 'number' && Number.isFinite(text))) throw new Error('say: a text'); if (v != null && (typeof v !== 'object' || Array.isArray(v))) throw new Error('say: voice — an object'); if (v) { voice = normalizeVoice(v); show(); } $('text').value = String(text); const c = speakNow(); return c && c.end ? { seconds: +(c.end - mixer().ctx.currentTime).toFixed(2) } : { browser: true }; },
+  say: (text, v) => { if ((typeof text !== 'string' || !text.trim()) && !(typeof text === 'number' && Number.isFinite(text))) throw new Error('say: a text'); if (v != null && (typeof v !== 'object' || Array.isArray(v))) throw new Error('say: voice — an object'); if (v) { voice = normalizeVoice(v); show(); } $('text').value = String(text); const c = speakNow(); if (!c) return { browser: false }; return c.end ? { seconds: +(c.end - mixer().ctx.currentTime).toFixed(2) } : { browser: true }; },
   get voice() { return { ...voice, fx: { ...voice.fx } }; },
   presets: Object.fromEntries(Object.entries(VOICE_PRESETS).map(([k, p]) => [k, p.label])),
   voices: (lang) => voices(lang).map((v) => ({ name: v.name, lang: v.lang })),

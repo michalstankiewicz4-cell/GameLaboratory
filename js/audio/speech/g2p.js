@@ -36,6 +36,11 @@ export function numberWords(n) {
   const r = n % 1000; if (r) w.push(...below1000(r));
   return w.join(' ');
 }
+// same cyfry → słowa: do 12 cyfr liczba, dłuższy ciąg cyfra po cyfrze (z napisu, bez zaokrąglenia do liczby)
+const digits = (s) => [...s].map((d) => U[+d]).join(' ');
+const intWords = (s) => (s.replace(/^0+/, '').length > 12 ? digits(s) : numberWords(+s));
+// część po przecinku: zera na początku czytane po jednym („2,005” — dwa przecinek zero zero pięć)
+const fracWords = (s) => { if (s.length > 3) return digits(s); const z = /^0*/.exec(s)[0].length, r = s.slice(z); return [...Array(z).fill('zero'), ...(r ? [numberWords(+r)] : [])].join(' '); };
 const ABBR = [
   [/\bnp\./gi, 'na przykład'], [/\bitd\./gi, 'i tak dalej'], [/\bitp\./gi, 'i tym podobne'], [/\btzn\./gi, 'to znaczy'], [/\btj\./gi, 'to jest'],
   [/\bdr\b\.?/g, 'doktor'], [/\bprof\./g, 'profesor'], [/\bul\./g, 'ulica'], [/\bpl\./g, 'plac'], [/\bok\./g, 'około'], [/\bm\.in\./gi, 'między innymi'],
@@ -47,9 +52,10 @@ const LETTER = { a: 'a', ą: 'ą', b: 'be', c: 'ce', ć: 'cie', d: 'de', e: 'e',
 export function tokenize(text) {
   let s = String(text).slice(0, 4000);
   for (const [re, rep] of ABBR) s = s.replace(re, rep);
-  s = s.replace(/(\d+)[.,](\d+)/g, (m, a, b) => `${numberWords(+a)} przecinek ${b.length > 3 ? b.split('').map((d) => U[+d]).join(' ') : numberWords(+b)}`);
+  s = s.replace(/(?<![\p{L}\d])[-−–](?=\d)/gu, 'minus ');   // znak liczby; łącznik i zakres (3–5) mają przed sobą literę albo cyfrę
+  s = s.replace(/(\d+)[.,](\d+)/g, (m, a, b) => `${intWords(a)} przecinek ${fracWords(b)}`);
   s = s.replace(/(\d+):(\d{2})/g, (m, a, b) => `${numberWords(+a)} ${+b ? numberWords(+b) : 'zero zero'}`);
-  s = s.replace(/\d+/g, (m) => ' ' + numberWords(+m) + ' ');
+  s = s.replace(/\d+/g, (m) => ' ' + intWords(m) + ' ');
   s = s.replace(/\s[–—-]\s/g, ' , ').replace(/…/g, '.').replace(/(\p{L})-(\p{L})/gu, '$1 $2');
   const out = [], re = new RegExp(`([${LET}]+)|([.,!?;:])`, 'giu');
   let m;
@@ -184,7 +190,7 @@ export function transcribe(text) {
     // w, z — złączone z następnym wyrazem (jeden wyraz fonetyczny)
     for (let i = P.words.length - 2; i >= 0; i--) {
       const a = P.words[i];
-      if ((a.w === 'w' || a.w === 'z') && !a.spell) { const b = P.words[i + 1]; b.pre = a.w; b.orig = a.orig + ' ' + b.orig; P.words.splice(i, 1); }
+      if ((a.w === 'w' || a.w === 'z') && !a.spell) { const b = P.words[i + 1]; b.pre = a.w + (b.pre || ''); b.orig = a.orig + ' ' + b.orig; P.words.splice(i, 1); }
     }
     for (const W of P.words) {
       let ph = letters((W.pre ? W.pre : '') + W.w);

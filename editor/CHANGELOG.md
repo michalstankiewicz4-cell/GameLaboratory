@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.5 — 2026-12-28
+
+### Naprawione
+- ▶ Graj: okręty i łodzie czują fale w swoim miejscu, słabsze na płyciźnie i w osłoniętej wodzie, tak jak je widać.
+- Zapis gry pamięta drzewa wyrwane przez trąbę gracza.
+- Teren z górami na brzegu działa w każdym układzie wód, a wycinek planety ma jej dokładne wysokości. Szczegóły: główny `CHANGELOG.md`,
+  program 0.204.11.
+
 ## 0.89.4 — 2026-12-28
 
 ### Naprawione

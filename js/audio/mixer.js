@@ -16,7 +16,7 @@
 //   listen(pos, fwd, up)  słuchacz (zwykle kamera): położenie i kierunki [x, y, z]
 //   at(pos, nazwa, opts)  źródło w przestrzeni: PannerNode (HRTF, odległość odwrotna) do szyny — dźwięk tam podłączyć
 //   noise()            bufor białego szumu (2 s, wspólny)
-//   stream             MediaStream całości (nagrywanie: MediaRecorder)
+//   stream             MediaStream całości (nagrywanie: MediaRecorder) albo null, gdy przeglądarka go nie daje
 export const BUSES = ['music', 'ambience', 'sfx', 'voice', 'ui'];
 export const BUS_LABELS = { master: ['Master', 'Ogólna'], music: ['Music', 'Muzyka'], ambience: ['Ambience', 'Otoczenie'], sfx: ['Effects', 'Efekty'], voice: ['Speech', 'Mowa'], ui: ['Interface', 'Interfejs'] };
 // dźwięk w miejscu: głośność ref / (ref + ROLLOFF · (d − ref)) — pełna do ref [m], dalej maleje; audible(ref, poziom) —
@@ -25,26 +25,31 @@ export const ROLLOFF = 1.2;
 export const audible = (ref, level = 0.1) => ref + (ref / level - ref) / ROLLOFF;
 export const AUDIO_DEFAULTS = { master: 0.8, music: 0.7, ambience: 0.8, sfx: 0.9, voice: 1, ui: 0.7, mute: false };
 
+const vec3 = (v) => !!v && v.length >= 3 && [v[0], v[1], v[2]].every(Number.isFinite);   // trzy skończone współrzędne
 let M = null;
 export function mixer() {
   if (M) return M;
   let ctx = null, master = null, out = null, comp = null, noiseBuf = null, dest = null;
   const bus = {}, meter = {}, vol = { ...AUDIO_DEFAULTS }, data = new Float32Array(1024);
+  // kontekst jest gotowy dopiero z całym grafem: błąd w połowie nie zostawia miksera bez szyn (następne użycie próbuje od nowa)
   function build() {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    try { graph(c); } catch (e) { if (c.close) Promise.resolve(c.close()).catch(() => {}); throw e; }
+    ctx = c; apply(0);
+    const gesture = () => { if (ctx.state !== 'running') ctx.resume(); };
+    addEventListener('pointerdown', gesture, true); addEventListener('keydown', gesture, true);
+  }
+  function graph(ctx) {
     out = ctx.createGain();   // głośność całości (master × wyciszenie)
     master = ctx.createGain(); // wejście sumy szyn
     comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
     meter.master = ctx.createAnalyser(); meter.master.fftSize = 1024;
     master.connect(comp); comp.connect(out); out.connect(meter.master); meter.master.connect(ctx.destination);
-    dest = ctx.createMediaStreamDestination(); out.connect(dest);
+    try { dest = ctx.createMediaStreamDestination(); out.connect(dest); } catch { dest = null; }   // bez nagrywania gra zwyczajnie
     for (const b of BUSES) {
       bus[b] = ctx.createGain(); meter[b] = ctx.createAnalyser(); meter[b].fftSize = 1024;
       bus[b].connect(meter[b]); meter[b].connect(master);
     }
-    apply(0);
-    const gesture = () => { if (ctx.state !== 'running') ctx.resume(); };
-    addEventListener('pointerdown', gesture, true); addEventListener('keydown', gesture, true);
   }
   function apply(tc = 0.05) {
     if (!ctx) return;
@@ -78,13 +83,13 @@ export function mixer() {
     analyser(name = 'master') { ensure(); return meter[name]; },
     listen(pos, fwd = [0, 0, -1], up = [0, 1, 0]) {
       if (!ctx) return;
-      const L = ctx.listener, ok = [...pos, ...fwd, ...up].every(Number.isFinite); if (!ok) return;
+      const L = ctx.listener, ok = [pos, fwd, up].every(vec3); if (!ok) return;
       if (L.positionX) {
         const t = ctx.currentTime;
         L.positionX.setValueAtTime(pos[0], t); L.positionY.setValueAtTime(pos[1], t); L.positionZ.setValueAtTime(pos[2], t);
         L.forwardX.setValueAtTime(fwd[0], t); L.forwardY.setValueAtTime(fwd[1], t); L.forwardZ.setValueAtTime(fwd[2], t);
         L.upX.setValueAtTime(up[0], t); L.upY.setValueAtTime(up[1], t); L.upZ.setValueAtTime(up[2], t);
-      } else { L.setPosition(...pos); L.setOrientation(...fwd, ...up); }
+      } else { L.setPosition(pos[0], pos[1], pos[2]); L.setOrientation(fwd[0], fwd[1], fwd[2], up[0], up[1], up[2]); }
     },
     at(pos, name = 'sfx', { ref = 3, rolloff = ROLLOFF, max = 2000 } = {}) {
       ensure();
@@ -92,9 +97,9 @@ export function mixer() {
       M.move(p, pos); p.connect(M.bus(name)); return p;
     },
     move(p, pos) {
-      if (!pos || !pos.every(Number.isFinite)) return;
+      if (!vec3(pos)) return;
       if (p.positionX) { const t = ctx.currentTime; p.positionX.setValueAtTime(pos[0], t); p.positionY.setValueAtTime(pos[1], t); p.positionZ.setValueAtTime(pos[2], t); }
-      else p.setPosition(...pos);
+      else p.setPosition(pos[0], pos[1], pos[2]);
     },
     noise() {
       ensure();
@@ -104,7 +109,7 @@ export function mixer() {
       }
       return noiseBuf;
     },
-    get stream() { ensure(); return dest.stream; },
+    get stream() { ensure(); return dest ? dest.stream : null; },   // null — przeglądarka nie daje strumienia
   };
   return M;
 }

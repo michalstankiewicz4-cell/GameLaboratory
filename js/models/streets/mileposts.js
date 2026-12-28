@@ -6,7 +6,8 @@ import { canvasTex, kitMat, sample } from './geom.js';
 // Pikietaż drogi: słupek hektometrowy co 100 m (biały, 12 × 12 cm, 0,6 m nad ziemią, czarna cyfra hektometra 1–9
 // na ścianach zwróconych wzdłuż drogi) i kilometrowy na pełnym kilometrze (większy, z numerem kilometra).
 //   buildMilepost(km, hm) → { group }                     hm 0 — słupek kilometrowy
-//   buildMileposts(points, { offset, y, start, every }) → { group, count }   start — pikietaż (m) na początku linii
+//   buildMileposts(points, { offset, y, start, every }) → { group, count }   start — pikietaż (m) na początku linii,
+//                                                       every — wielokrotność 100 m (słupki hektometrowe)
 const postTexCache = new Map();
 function postFace(text, w, h) {
   const k = text + w + h; if (postTexCache.has(k)) return postTexCache.get(k);
@@ -29,11 +30,12 @@ export function buildMilepost(km = 0, hm = 1) {
   return { group: g };
 }
 export function buildMileposts(points, { offset = 0, y = 0, start = 0, every = 100 } = {}) {
+  if (!(every > 0) || every % 100) throw new Error(`mileposts: every — a multiple of 100 m (hectometre posts), got ${every}`);
   const S = sample(points, 0.5), g = new THREE.Group(); g.name = 'pikietaż'; const step = S.L / (S.pts.length - 1);
   let n = 0;
   for (let c = Math.ceil(start / every) * every; c <= start + S.L; c += every) {
     const q = S.pts[Math.min(S.pts.length - 1, Math.round((c - start) / step))];
-    const km = Math.floor(c / 1000), hm = Math.round((c % 1000) / 100), p = buildMilepost(km, hm % 10);
+    const km = Math.floor(c / 1000), hm = Math.round((c % 1000) / 100), p = buildMilepost(km, hm);
     p.group.position.set(q.p.x + q.nx * offset, q.p.y + y, q.p.z + q.nz * offset); p.group.rotation.y = Math.atan2(-q.t.z, q.t.x);
     g.add(p.group); n++;
   }

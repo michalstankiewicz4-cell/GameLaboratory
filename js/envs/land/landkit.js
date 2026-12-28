@@ -89,9 +89,19 @@ function erode(H, N, drops, wrap, seed) {
   }
 }
 
+// a mountain range along the edge of a bounded map (relief, depth, seed of the map) — also for RegionKit's layouts
+export function mountainEdge(h, N, { relief, depth, seed = 0 }) {
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const e = Math.min(i, j, N - 1 - i, N - 1 - j) / N, k = j * N + i; if (e >= 0.05) continue;
+    const ridge = (0.75 + 0.25 * fbm((i + 0.5) / N, (j + 0.5) / N, 16, 4, 0.5, (seed | 0) + 5)) * Math.max(relief, 250) * 1.15;
+    h[k] = Math.max(h[k], -depth + (ridge + depth) * sm(0.05, 0.0, e));
+  }
+}
 export function generateTerrain(opt = {}) {
   const o = { ...TERRAIN_DEFAULTS, ...opt }, t0 = performance.now();
   const N = o.res | 0, S = SHAPES[o.shape] || SHAPES.islands, seed = o.seed | 0;
+  if (!(N >= 2)) throw new Error(`terrain: res — at least 2 texels a side (got ${o.res})`);
   const raw = new Float32Array(N * N);
   const oct = Math.max(3, Math.min(9, Math.round(Math.log2(N / S.F)) - 1)), pers = 0.4 + o.rough * 0.22;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -105,7 +115,7 @@ export function generateTerrain(opt = {}) {
   }
   // normalise to 0..1, erode, normalise again
   let mn = Infinity, mx = -Infinity; for (const v of raw) { if (v < mn) mn = v; if (v > mx) mx = v; }
-  for (let k = 0; k < raw.length; k++) raw[k] = (raw[k] - mn) / (mx - mn);
+  for (let k = 0; k < raw.length; k++) raw[k] = (raw[k] - mn) / (mx - mn || 1);
   const drops = Math.round(o.erosion * N * N * 0.35);
   if (drops > 0) erode(raw, N, drops, o.wrap, seed + 99);
   // sea level at the quantile that gives the requested land share
@@ -126,13 +136,7 @@ export function generateTerrain(opt = {}) {
     }
   }
   // bounded map with a mountain barrier: a range along the edge
-  if (!o.wrap && o.barrier === 'mountains') {
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const e = Math.min(i, j, N - 1 - i, N - 1 - j) / N, k = j * N + i;
-      const ridge = (0.75 + 0.25 * fbm((i + 0.5) / N, (j + 0.5) / N, 16, 4, 0.5, seed + 5)) * Math.max(o.relief, 250) * 1.15;
-      h[k] = Math.max(h[k], -o.depth + (ridge + o.depth) * sm(0.05, 0.0, e));
-    }
-  }
+  if (!o.wrap && o.barrier === 'mountains') mountainEdge(h, N, o);
   let nLand = 0, maxH = -Infinity, minH = Infinity; for (const v of h) { if (v > 0) nLand++; if (v > maxH) maxH = v; if (v < minH) minH = v; }
   return { ...o, h, res: N, cell: o.size / N, landShare: nLand / h.length, maxH, minH, ms: Math.round(performance.now() - t0) };
 }
@@ -174,7 +178,7 @@ export function sampleHeight(T, x, z) {
   const N = T.res, c = T.cell;
   let fx = x / c - 0.5, fz = z / c - 0.5;
   if (!T.wrap) {
-    const out = Math.max(-fx, -fz, fx - (N - 1), fz - (N - 1), 0) * c;           // metres outside the map
+    const out = Math.hypot(Math.max(-fx, fx - (N - 1), 0), Math.max(-fz, fz - (N - 1), 0)) * c;           // metres outside the map (past a corner: straight to it, as in the shader)
     fx = Math.min(N - 1, Math.max(0, fx)); fz = Math.min(N - 1, Math.max(0, fz));
     if (out > 0) return outsideHeight(T, bilinear(T, fx, fz), out);
   }
@@ -595,8 +599,10 @@ export function terrainMeshes(T, tex, opt = {}) {
 }
 
 // Barrier buoys along the edge of a bounded map (one instanced draw call): red and black, every `spacing` metres.
+// A map too small for the line (under 120 m + one spacing) has none.
 export function barrierBuoys(T, spacing = 80) {
-  const inset = 60, L = T.size - inset * 2, per = Math.floor(L / spacing), count = per * 4;
+  if (!(Number.isFinite(spacing) && spacing > 0)) throw new Error(`barrierBuoys: spacing (m) above 0, got ${spacing}`);
+  const inset = 60, L = T.size - inset * 2, per = Math.max(0, Math.floor(L / spacing)), count = per * 4;
   const g = new THREE.CylinderGeometry(0.35, 0.9, 3.2, 10); g.translate(0, 1.0, 0);
   const top = new THREE.SphereGeometry(0.45, 10, 6); top.translate(0, 2.9, 0);
   const merged = new THREE.BufferGeometry();

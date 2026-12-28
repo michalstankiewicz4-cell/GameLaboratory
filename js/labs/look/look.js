@@ -164,10 +164,12 @@ SKY_SLIDERS.forEach((k) => $(k).addEventListener('input', () => { if (wc.on) { w
 const cyWin = cycloneWindow({
   get: () => S.sky.cyclone, set: (c) => { S.sky.cyclone = c; save(); },
   apply: (p) => {
-    if (!p) { S.sky.windDir = S.sky.seaWind = S.sky.seaSpread = null; updateSky(); return; }
+    // trąba z pogody (bez pola on) gaśnie razem z trąbami cyklonu; ustawiona ręcznie zostaje
+    const drop = () => { if (S.sky.tornado && S.sky.tornado.on == null) S.sky.tornado = null; };
+    if (!p) { S.sky.windDir = S.sky.seaWind = S.sky.seaSpread = null; drop(); showTw(); updateSky(); return; }
     const { weather, windDir, cyclone, tornado, ...num } = p;
     Object.assign(S.sky, num, { weather, windDir, cyclone: { ...cyclone, on: true } }); $('weather').value = weather;   // lista: najbliższa pogoda
-    if (cyclone.spouts) S.sky.tornado = tornado;
+    if (cyclone.spouts) S.sky.tornado = tornado; else drop();
     bolts.S.rate = S.sky.lightning; showSky(); showTw(); updateSky();
   },
   stopOthers: () => { if (wc.on) { wc.setOn(false, true); keepOn(); } },

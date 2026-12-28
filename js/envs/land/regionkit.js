@@ -14,7 +14,7 @@
 // Built to grow: the weights are layers by name, so land biomes (desert, tundra, tropical…) can follow as another set
 // of layers driving the terrain's palette, and another planet is a bundle of sky, water and biome palettes.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { fbm, generateTerrain } from './landkit.js';
+import { fbm, generateTerrain, mountainEdge, sampleHeight } from './landkit.js';
 import { WATER_BODIES, LOOKS } from '../water/waterkit.js';
 
 export const BODY_ORDER = ['ocean', 'fjord', 'lake', 'river', 'harbour', 'ice'];
@@ -416,8 +416,10 @@ function applyBiomes(T, o) {
   }
   // dunes: crests across a wind from the west-south-west, wave vector whole cycles over the map (a torus stays seamless)
   const nx = Math.max(1, Math.round(S / 330 * 0.93)), nz = Math.round(S / 330 * 0.37);
+  // a cut of a planet keeps the planet's own heights (1:1): there the biome gives only the look of the ground
+  const first = o.layout === 'planet' ? N : 0;
   const iT = B.temperate, iP = B.plains, iD = B.desert, iTa = B.taiga, iTu = B.tundra, iA = B.alpine, iS = B.steppe, iV = B.savanna, iW = B.wetland, iR = B.tropical, iO = B.volcanic;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  for (let j = first; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, o = k * K; if (h[k] <= 0 || bw[o + iT] > 0.999) continue;
     const wT = bw[o + iT], wP = bw[o + iP], wD = bw[o + iD], wTa = bw[o + iTa], wTu = bw[o + iTu], wA = bw[o + iA], wS = bw[o + iS], wV = bw[o + iV], wW = bw[o + iW], wR = bw[o + iR], wO = bw[o + iO];
     const u = (i + 0.5) / N, v = (j + 0.5) / N, t = clamp(h[k] / R, 0, 1), coast = sm(0.004, 0.05, t), h0 = h[k];
@@ -489,7 +491,7 @@ export function biomeTexture(T) {
   return first;
 }
 export function biomeAt(T, x, z) {
-  const N = T.res, K = BIOME_ORDER.length, i = clamp(Math.floor(x / T.cell), 0, N - 1), j = clamp(Math.floor(z / T.cell), 0, N - 1), k = (T.wrap ? (((j % N) + N) % N) * N + (((i % N) + N) % N) : j * N + i) * K;
+  const N = T.res, K = BIOME_ORDER.length, at = (v) => { const i = Math.floor(v / T.cell); return T.wrap ? ((i % N) + N) % N : clamp(i, 0, N - 1); }, k = (at(z) * N + at(x)) * K;
   return Object.fromEntries(BIOME_ORDER.map((b, c) => [b, T.biomes.w[k + c] || 0]));
 }
 
@@ -519,7 +521,8 @@ export function generateWorld(map, water = {}) {
   } else {
     const N = map.res | 0, S = map.size;
     R = LAYOUT_FN[o.layout](N, S, { ...map, seed: map.seed | 0 });
-    T = { ...map, wrap: false, barrier: map.barrier === 'mountains' ? 'wall' : map.barrier, shape: o.layout, h: R.h, res: N, cell: S / N };
+    T = { ...map, wrap: false, barrier: map.barrier, shape: o.layout, h: R.h, res: N, cell: S / N };
+    if (T.barrier === 'mountains') mountainEdge(T.h, N, T);
     T.biomes = applyBiomes(T, o);
   }
   fillLand(T, R.w, R.flow);
@@ -584,4 +587,20 @@ export function regionAt(T, x, z) {
   for (const [k, f] of ks) { for (let b = 0; b < NB; b++) w[b] += R.w[k * NB + b] * f; flow[0] += R.flow[k * 2] * f; flow[1] += R.flow[k * 2 + 1] * f; }
   const waves = BODY_ORDER.reduce((s, b, i) => s + WAVES[b] * w[i], 0);
   return { w: Object.fromEntries(BODY_ORDER.map((b, i) => [b, w[i]])), flow, waves };
+}
+
+// how much of the open sea's waves is left at (x, z), as in the water's shader: shallows (LandKit terrain or a shore
+// { h, res, size, … }), sheltered water and the ice (T.regions, when the map has them)
+export function calmAt(T, x, z) {
+  const dep = -sampleHeight(T, x, z); let k = 0.12 + 0.88 * sm(0.5, 16, dep);
+  if (!T.regions) return k;
+  const N = T.res, c = T.cell, w = T.regions.w; let fx = x / c - 0.5, fz = z / c - 0.5;
+  if (!T.wrap) { fx = clamp(fx, 0, N - 1); fz = clamp(fz, 0, N - 1); }
+  const x0 = Math.floor(fx), z0 = Math.floor(fz), u = fx - x0, v = fz - z0; let waves = 0, ice = 0, sum = 0;
+  for (let q = 0; q < 4; q++) {
+    const i = x0 + (q & 1), j = z0 + (q >> 1), f = (q & 1 ? u : 1 - u) * (q >> 1 ? v : 1 - v); if (!f) continue;
+    const o = ((((j % N) + N) % N) * N + (((i % N) + N) % N)) * NB;
+    for (let b = 0; b < NB; b++) { const W = w[o + b] * f; waves += W * WAVES[BODY_ORDER[b]]; ice += W * (WATER_BODIES[BODY_ORDER[b]].iceCover || 0); sum += W; }
+  }
+  return sum > 0 ? k * waves / sum * (1 - 0.75 * ice / sum) : k;
 }

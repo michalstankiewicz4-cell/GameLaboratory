@@ -17,3 +17,4 @@ window.LabPL.add({
   "Saved music: load it": "Zapisana muzyka: wczytaj", "The chosen song's notes as a .mid file: open it in any music program and give it real instruments": "Nuty wybranej piosenki jako plik .mid: otwórz w dowolnym programie muzycznym i daj im prawdziwe instrumenty",
   "This saved music is damaged.": "Ta zapisana muzyka jest uszkodzona.", "PRESS PLAY": "NACIŚNIJ GRAJ", "One line per announcement": "Jedna linia na komunikat", "the music is made live, here, from code": "muzyka powstaje na żywo, tutaj, z kodu",
 });
+window.LabPL.add({ "Recording…": "Nagrywanie…", "Saved:": "Zapisano:", "Not recorded:": "Nie nagrano:" }, { frag: true });

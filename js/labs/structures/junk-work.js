@@ -125,7 +125,8 @@ export function createJunkWork(scene) {
       $('workPanel').hidden = false;
       buttons(id);
     },
-    stop: clear,
+    // także to, co się jeszcze wczytuje, już nie wystartuje
+    stop() { seq++; clear(); },
     frame(dt) {
       if (!W) return;
       // R / F przechylają tygiel, póki wciśnięte (jak przy pulpicie w grze)

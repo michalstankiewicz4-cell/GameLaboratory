@@ -14,10 +14,19 @@ const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag)
 const pl = () => window.LabMenu && window.LabMenu.LANG === 'pl';
 const KEY = 'gameLab.soundFx.v1';
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-const L = { def: { sound: 'explosion' }, amb: 'forest', spatial: false, pos: [6, 0, -8], ...(saved || {}) };
+const L = { def: { sound: 'explosion' }, amb: 'forest', spatial: false, pos: [6, 0, -8], ...(saved && typeof saved === 'object' ? saved : {}) };
+if (!(Array.isArray(L.pos) && L.pos.length === 3 && L.pos.every(Number.isFinite))) L.pos = [6, 0, -8];
+L.spatial = L.spatial === true;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
-let def = normalizeSound(L.def), loopH = null, amb = null, ambDef = normalizeAmbience(AMBIENCES[L.amb] || AMBIENCES.forest), repeatT = 0;
+let def = normalizeSound(L.def), loopH = null, amb = null, ambDef = null, repeatT = 0;
+// tło z listy: gotowe (nazwa) albo zapisane („asset:nazwa”); nieznane — las
+function pickAmb(v) {
+  const own = typeof v === 'string' && v.startsWith('asset:') ? getAsset('ambience', v.slice(6)) : null;
+  L.amb = own || (typeof v === 'string' && Object.hasOwn(AMBIENCES, v)) ? v : 'forest';
+  ambDef = normalizeAmbience(own || AMBIENCES[L.amb]);
+}
+pickAmb(L.amb);
 
 mixerWindow($('mixerBox'));
 soundView($('view'), { hint: 'PRESS PLAY|sound made live, here, from code' });
@@ -101,8 +110,7 @@ function showAmb() {
 }
 function restartAmb() { if (amb) { amb.stop(0.3); amb = ambience(ambDef, { at: atPos() }); } }
 $('ambSel').onchange = () => {
-  const v = $('ambSel').value; L.amb = v; save();
-  ambDef = normalizeAmbience(v.startsWith('asset:') ? getAsset('ambience', v.slice(6)) : AMBIENCES[v]); $('ambName').value = v.startsWith('asset:') ? v.slice(6) : '';
+  const v = $('ambSel').value; pickAmb(v); save(); $('ambName').value = v.startsWith('asset:') ? v.slice(6) : '';
   restartAmb(); showAmb();
 };
 $('ambPlay').onclick = () => { if (amb) amb.stop(0.3); amb = ambience(ambDef, { at: atPos() }); status('ambience playing'); showAmb(); };
@@ -124,7 +132,8 @@ function showPad() {
   $('pad').style.opacity = L.spatial ? 1 : 0.45;
 }
 let padDrag = false;
-const padAt = (e) => { const r = $('pad').getBoundingClientRect(), x = ((e.clientX - r.left) / r.width * 2 - 1) * R, z = ((e.clientY - r.top) / r.height * 2 - 1) * R; L.pos = [Math.round(x * 10) / 10, 0, Math.round(z * 10) / 10]; save(); showPad(); };
+const edge = (v) => Math.max(-R, Math.min(R, v));   // wskaźnik poza podkładką — źródło na jej brzegu
+const padAt = (e) => { const r = $('pad').getBoundingClientRect(), x = edge(((e.clientX - r.left) / r.width * 2 - 1) * R), z = edge(((e.clientY - r.top) / r.height * 2 - 1) * R); L.pos = [Math.round(x * 10) / 10, 0, Math.round(z * 10) / 10]; save(); showPad(); };
 $('pad').addEventListener('pointerdown', (e) => { padDrag = true; $('pad').setPointerCapture(e.pointerId); padAt(e); });
 $('pad').addEventListener('pointermove', (e) => { if (padDrag) padAt(e); });
 onGestureEnd($('pad'), () => { if (!padDrag) return; padDrag = false; if (loopH) { loopH.stop(0.2); loopH = start(def, { at: atPos(), bus: 'ambience' }); } restartAmb(); });
@@ -143,7 +152,7 @@ $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText(
 // SfxApi: play(opis | id, { at }) — zagraj; start(opis) → uchwyt dźwięku ciągłego; ambience(opis | id) → uchwyt tła;
 // sounds — rodzaje z parametrami; ambiences — gotowe tła; stop() — cisza; save(nazwa, opis) — zasób „sound”
 // dźwięk: id z listy albo opis { sound, … }; opcje — obiekt (zły argument — błąd z opisem)
-const snd = (d, what) => { if (!(typeof d === 'string' && Object.hasOwn(SOUNDS, d)) && !(d && typeof d === 'object' && !Array.isArray(d))) throw new Error(`${what}: a sound id (${SOUND_IDS.join(', ')}) or a description { sound, … }`); };
+const snd = (d, what) => { if (!(typeof d === 'string' && Object.hasOwn(SOUNDS, d)) && !(d && typeof d === 'object' && !Array.isArray(d) && (d.sound === undefined || (typeof d.sound === 'string' && Object.hasOwn(SOUNDS, d.sound))))) throw new Error(`${what}: a sound id (${SOUND_IDS.join(', ')}) or a description { sound, … }`); };
 const opts = (o, what) => { if (o != null && (typeof o !== 'object' || Array.isArray(o))) throw new Error(`${what}: options — an object`); };
 window.SfxApi = {
   play: (d, o) => { snd(d, 'play'); opts(o, 'play'); const r = play(d, o); return { seconds: +(r.end - mixer().ctx.currentTime).toFixed(2) }; },

@@ -84,6 +84,7 @@ $('skWav').onclick = () => {
 function compute() {
   S.text = $('skText').value.trim().slice(0, 600) || EXAMPLES[0]; save();
   const t = performance.now();
+  stop();   // stara wypowiedź nie gra dalej pod nowym wykresem
   R = speak(S.text, S.voice);
   ms = performance.now() - t;
   $('skIpa').textContent = R.ipa;

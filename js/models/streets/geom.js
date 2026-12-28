@@ -14,6 +14,11 @@ export function sample(points, step = 0.5, closed = false) {
   }
   return { pts: out, L };
 }
+// miejsce trasy w odległości s [m] od początku (między próbkami — liniowo)
+export function at(S, s) {
+  const n = S.pts.length - 1, f = Math.max(0, Math.min(n, s / S.L * n)), i = Math.min(n - 1, Math.floor(f)), k = f - i, a = S.pts[i], b = S.pts[i + 1], mix = (u, v) => u + (v - u) * k;
+  return { p: a.p.clone().lerp(b.p, k), t: a.t.clone().lerp(b.t, k).normalize(), nx: mix(a.nx, b.nx), nz: mix(a.nz, b.nz), s };
+}
 // wstęga między odsunięciami a…b (m, w lewo od osi) na wysokości y; tile — metry na kafelek tekstury
 export function ribbon(S, a, b, y, tile, side = 0) {
   const P = [], N = [], U = [], I = [];
@@ -56,9 +61,11 @@ export const mesh = (g, m, shadow = true) => { const x = new THREE.Mesh(g, m); x
 export function line(S, o, w, kind, y = 0.004) {
   if (kind === 'solid') return [ribbon(S, o - w / 2, o + w / 2, y, 1)];
   const parts = [], dash = 3, gap = kind === 'dashed' ? 3 : 6;
-  let seg = [];
-  for (const q of S.pts) { const on = (q.s % (dash + gap)) < dash; if (on) seg.push(q); else if (seg.length > 1) { parts.push(ribbon({ pts: seg }, o - w / 2, o + w / 2, y, 1)); seg = []; } else seg = []; }
-  if (seg.length > 1) parts.push(ribbon({ pts: seg }, o - w / 2, o + w / 2, y, 1));
+  // kreska zaczyna się i kończy dokładnie w swoim miejscu trasy, próbki w środku prowadzą ją po łuku
+  for (let s0 = 0; s0 < S.L - 0.01; s0 += dash + gap) {
+    const s1 = Math.min(S.L, s0 + dash), seg = [at(S, s0), ...S.pts.filter((q) => q.s > s0 + 1e-3 && q.s < s1 - 1e-3), at(S, s1)];
+    parts.push(ribbon({ pts: seg }, o - w / 2, o + w / 2, y, 1));
+  }
   return parts;
 }
 

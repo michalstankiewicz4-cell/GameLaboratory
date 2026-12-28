@@ -5,7 +5,7 @@
 // fjord over its sill, harbour bay, ice edge) or mixed from the seed; the sea blends their looks, waves and currents.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
-import { heightAt, LOOKS } from '../../envs/water/waterkit.js';
+import { LOOKS } from '../../envs/water/waterkit.js';
 import { sampleHeight, SHAPES, TERRAIN_DEFAULTS } from '../../envs/land/landkit.js';
 import { generateWorld, regionAt, LAYOUTS, WORLD_DEFAULTS, BODY_ORDER, CHART, BIOMES, BIOME_ORDER, BIOME_CHART, biomeTexture, biomeAt } from '../../envs/land/regionkit.js';
 import { WATER_BODIES } from '../../envs/water/waterkit.js';
@@ -341,7 +341,7 @@ function sailStep(dt) {
   const rg = regionAt(T, ship.x, ship.z); ship.rg = rg;
   if (clearAt(ship.x + rg.flow[0] * dt, ship.z + rg.flow[1] * dt, ship.hd)) { ship.x += rg.flow[0] * dt; ship.z += rg.flow[1] * dt; }
   const fx = Math.sin(ship.hd), fz = Math.cos(ship.hd);
-  const hb = heightAt(waves(), ship.x + fx * 40, ship.z + fz * 40, simT) * rg.waves, hs = heightAt(waves(), ship.x - fx * 40, ship.z - fz * 40, simT) * rg.waves;
+  const hb = stage.waterAt(ship.x + fx * 40, ship.z + fz * 40) ?? 0, hs = stage.waterAt(ship.x - fx * 40, ship.z - fz * 40) ?? 0;
   const sp = (x, v, tg, Tn, z) => { const w = 2 * Math.PI / Tn, a = w * w * (tg - x) - 2 * z * w * v; return [x + (v + a * dt) * dt, v + a * dt]; };
   [ship.h, ship.vh] = sp(ship.h, ship.vh, (hb + hs) / 2 - 0.05, 5.5, 0.55);
   [ship.p, ship.vp] = sp(ship.p, ship.vp, Math.atan((hb - hs) / 80), 4.8, 0.5);
@@ -379,7 +379,7 @@ function placeCamera(dt) {
   }
   const yaw = ship.hd + orbit.yaw, cp = Math.cos(orbit.pitch);
   camera.position.set(ship.x + Math.sin(yaw) * cp * orbit.dist, ship.h + 8 + Math.sin(orbit.pitch) * orbit.dist, ship.z + Math.cos(yaw) * cp * orbit.dist);
-  const ground = Math.max(sampleHeight(T, camera.position.x, camera.position.z), heightAt(waves(), camera.position.x, camera.position.z, simT)) + 2;
+  const ground = Math.max(sampleHeight(T, camera.position.x, camera.position.z), stage.waterAt(camera.position.x, camera.position.z) ?? -1e9) + 2;
   if (camera.position.y < ground) camera.position.y = ground;
   camera.lookAt(ship.x, ship.h + 8, ship.z);
 }

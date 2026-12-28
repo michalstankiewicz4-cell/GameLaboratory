@@ -17,7 +17,9 @@ export function encodeGIF(frames, { delay = 100, loop = 0, scale = 1 } = {}) {
   for (let k = 0; k < size; k++) { const c = colors[k] || [0, 0, 0]; b(c[0]); b(c[1]); b(c[2]); }
   if (frames.length > 1) { b(0x21); b(0xff); b(11); str('NETSCAPE2.0'); b(3); b(1); w16(loop); b(0); }
   const nearest = (r, g, bl) => { let bi = 1, bd = Infinity; for (let k = 1; k < colors.length; k++) { const c = colors[k], d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - bl) ** 2; if (d < bd) { bd = d; bi = k; } } return bi; };
-  for (const f of frames) {
+  // delays are whole hundredths of a second: each frame ends at its own rounded moment, so the whole keeps the asked length
+  const cs = (k) => Math.round(k * delay / 10);
+  for (const [n, f] of frames.entries()) {
     const idx = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = ((Math.floor(y / scale)) * f.w + Math.floor(x / scale)) * 4;
@@ -25,7 +27,7 @@ export function encodeGIF(frames, { delay = 100, loop = 0, scale = 1 } = {}) {
       const k = (f.data[i] << 16) | (f.data[i + 1] << 8) | f.data[i + 2];
       idx[y * w + x] = map.has(k) ? map.get(k) : nearest(f.data[i], f.data[i + 1], f.data[i + 2]);
     }
-    b(0x21); b(0xf9); b(4); b((2 << 2) | 1); w16(Math.round(delay / 10)); b(0); b(0);   // disposal: restore to background; transparent index 0
+    b(0x21); b(0xf9); b(4); b((2 << 2) | 1); w16(cs(n + 1) - cs(n)); b(0); b(0);   // disposal: restore to background; transparent index 0
     b(0x2c); w16(0); w16(0); w16(w); w16(h); b(0);
     const minCode = Math.max(2, bits); b(minCode);
     const data = lzw(idx, minCode);

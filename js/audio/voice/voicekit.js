@@ -42,7 +42,10 @@ export function normalizeVoice(v0 = {}) {
 export function voices(lang) {
   if (typeof speechSynthesis === 'undefined') return [];
   const all = speechSynthesis.getVoices();
-  return lang ? all.filter((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase())) : all;
+  if (!lang) return all;
+  // ten sam język, najpierw z tym samym regionem (en-US przed en-GB; „en_US” też bywa)
+  const tag = (x) => String(x).toLowerCase().replace(/_/g, '-'), want = tag(lang), same = all.filter((v) => tag(v.lang).split('-')[0] === want.split('-')[0]);
+  return [...same.filter((v) => tag(v.lang) === want), ...same.filter((v) => tag(v.lang) !== want)];
 }
 /** Mówi tekst głosem przeglądarki; volume 0…1 (× głośność mowy z miksera, gdy podany mix). → utterance albo null. */
 export function speak(text, o = {}) {
@@ -126,13 +129,15 @@ export function planBabble(text, o = {}) {
   const syl = syllablesOf(text), ev = [];
   const sp = 1 / v.speed, fs = 1 / v.size;
   let at = 0;
+  // spółgłoska w chwili at; off — miejsce w buforze szumu
+  const cons = (c, off = null) => {
+    if (FRIC.includes(c)) { ev.push({ k: 'fric', t: at, c, hp: c === 'f' || c === 'h' ? 1800 : 4200 * fs, off: off ?? rand() * 2 }); at += 0.06 * sp; }
+    else if (PLOS.includes(c)) { ev.push({ k: 'plos', t: at, c, bp: (c === 'k' || c === 'g' ? 1800 : c === 't' || c === 'd' ? 3800 : 900) * fs, off: off ?? rand() * 2 }); at += 0.03 * sp; }
+    else if (NAS.includes(c)) { ev.push({ k: 'nas', t: at, c }); at += 0.05 * sp; }
+  };
   syl.forEach((s, i) => {
     const len = (0.11 + (s.v === 'a' || s.v === 'o' ? 0.04 : 0) + rand() * 0.04) * sp;
-    for (const c of s.c.slice(-2)) {
-      if (FRIC.includes(c)) { ev.push({ k: 'fric', t: at, c, hp: c === 'f' || c === 'h' ? 1800 : 4200 * fs, off: rand() * 2 }); at += 0.06 * sp; }
-      else if (PLOS.includes(c)) { ev.push({ k: 'plos', t: at, c, bp: (c === 'k' || c === 'g' ? 1800 : c === 't' || c === 'd' ? 3800 : 900) * fs, off: rand() * 2 }); at += 0.03 * sp; }
-      else if (NAS.includes(c)) { ev.push({ k: 'nas', t: at, c }); at += 0.05 * sp; }
-    }
+    for (const c of s.c.slice(-2)) cons(c);
     const f = VF[s.v].map((x) => x * fs * (1 + (rand() - 0.5) * 0.04));
     // intonacja: lekki spadek w zdaniu, na końcu zdania w dół (pytanie — w górę)
     const pos = i / Math.max(1, syl.length - 1), m = v.melody;
@@ -140,6 +145,7 @@ export function planBabble(text, o = {}) {
     if (s.stop) hz *= s.q ? 1 + 0.35 * m : 1 - 0.18 * m;
     ev.push({ k: 'v', t: at, len, v: s.v, hz, f });
     at += len;
+    if (s.tail) for (const c of s.tail.slice(0, 2)) cons(c, (at * 7.3) % 2);   // koniec wyrazu („kot”): miejsce w szumie z czasu, losowanie samogłosek bez zmian
     if (s.end) { const g = (s.stop ? 0.35 : s.pause ? 0.2 : 0.05 + rand() * 0.04) * sp; ev.push({ k: 'gap', t: at, len: g }); at += g; }   // przerwa między wyrazami (dłuższa po przecinku i na końcu zdania)
   });
   return { ev, end: at, voice: v, breath: rand() * 2 };
@@ -224,7 +230,10 @@ export function say(ctx, out, text, voice0 = {}, { mix = null, rand = Math.rando
     const words = String(text).split(/\s+/).filter(Boolean), n = Math.max(1, Math.round(words.length / 3));
     for (let k = 0; k < n; k++) end = murmur(ctx, loud, end, { rand, speed: v.speed, syllables: Math.min(8, 2 + Math.round(words.slice(k * 3, k * 3 + 3).join('').length / 3)) }) + 0.25 / v.speed;
   } else { plan = planBabble(text, { ...v, rand }); end = babble(ctx, fx.input, t, text, { ...v, rand, plan }); }   // ten sam rand — ten sam głos co bez planu
-  const tm = setTimeout(() => fx.dispose(), (end - ctx.currentTime + 2.5) * 1000);
+  // efekty odpinają się po końcu wypowiedzi (z wybrzmieniem) według zegara dźwięku: kontekst na pauzie czeka razem z mową
+  const until = end + 2.5; let tm = 0;
+  const tidy = () => { const left = until - ctx.currentTime; if (left > 0.01 && ctx.state !== 'closed') tm = setTimeout(tidy, Math.max(0.25, left) * 1000); else fx.dispose(); };
+  tidy();
   return { end, start: t, plan, stop() { clearTimeout(tm); fx.dispose(); } };
 }
 

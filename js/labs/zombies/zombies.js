@@ -3,7 +3,7 @@
 // the feet, 100 pixels per unit) with a JSON description and an editor script that slices them — realistic, or as
 // pixel art through the Pixel Studio pipeline (palette, majority downsampling, selective outline, clean-up).
 import { OUTFITS, ANIMS, DIRS, randomZombie, renderZombieAsync } from '../../models/human/zombie/zombie.js';
-import { PixelImage, autoPalette, quantize, outline, removeOrphans, modeDownsample, toCanvas, sheet } from '../../render/pixel/core.js';
+import { PixelImage, autoPalette, quantize, outline, removeOrphans, modeDownsample, halve, toCanvas, sheet } from '../../render/pixel/core.js';
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { zip } from '../../render/pixel/zip.js';
 import { pick, rangeChoices } from '../shared/saved.js';
@@ -15,7 +15,9 @@ let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null');
 // zapisane ustawienia i postać: tylko znane pola, swojego typu i w zakresach okna (js/labs/shared/saved.js)
 const S_DEF = { style: 'pixel', engine: 'gpu', frame: 512, frames: 12, cols: 6, anim: 'shamble', dir: 0, pitch: 6, lightAz: -35, lightEl: 40, foot: 9, ppu: 100, px: 96, colours: 24, outline: 'selout', zoom: 1, fps: 10 };
 const S = { ...S_DEF };
-pick(S, S_DEF, saved && saved.S, { ...rangeChoices(Object.keys(S_DEF)), style: ['pixel', 'real'], engine: ['gpu', 'cpu'], frame: [256, 512, 1024], outline: ['selout', 'dark', 'none'],
+// pola liczbowe strony: puste albo spoza zakresu — zostaje ostatnia dobra wartość; klatki i kolumny całkowite
+const LIMITS = rangeChoices(Object.keys(S_DEF)); for (const k of ['frames', 'cols']) { const c = LIMITS[k]; LIMITS[k] = (v) => Number.isInteger(v) && (!c || c(v)); }
+pick(S, S_DEF, saved && saved.S, { ...LIMITS, style: ['pixel', 'real'], engine: ['gpu', 'cpu'], frame: [256, 512, 1024], outline: ['selout', 'dark', 'none'],
   anim: Object.keys(ANIMS), dir: DIRS, zoom: (v) => v > 0 && v <= 16 });
 if (saved && saved.S && !saved.S.engine) { S.style = 'pixel'; S.engine = 'gpu'; }   // settings from before the renderer menu: the new defaults
 // postać z zapisu: pola i typy z postaci wzorcowej, liczby skończone w rozsądnym zakresie, kolory #rrggbb, wybory z list
@@ -49,11 +51,13 @@ async function make(dir = S.dir, anim = S.anim, onFrame = null, cancelled = null
     let g = modeDownsample(quantize(f, pal), ss);
     g = outline(g, { mode: S.outline }); if (S.outline === 'selout') g = quantize(g, pal.concat(autoPalette([g], 4)));
     g = removeOrphans(g);
-    return upscale(g, S.frame);
+    return upscale(g, S.frame, S.foot);
   });
 }
-function upscale(g, size) {                               // nearest, centred horizontally, feet kept on the pivot line
-  const k = Math.max(1, Math.floor(size / g.w)), out = new PixelImage(size, size), ox = Math.floor((size - g.w * k) / 2), oy = size - g.h * k;
+// nearest, centred horizontally, the feet on the pivot line: they are foot · g.h / size pixels above the bottom of the small
+// frame, and a whole-number scale leaves them lower than `foot` unless the size divides evenly
+function upscale(g, size, foot) {
+  const k = Math.max(1, Math.floor(size / g.w)), out = new PixelImage(size, size), ox = Math.floor((size - g.w * k) / 2), oy = size - g.h * k - Math.round(foot - foot * g.h / size * k);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const sx = Math.floor((x - ox) / k), sy = Math.floor((y - oy) / k); if (sx < 0 || sy < 0 || sx >= g.w || sy >= g.h) continue;
     const i = (sy * g.w + sx) * 4, o = (y * size + x) * 4; for (let c = 0; c < 4; c++) out.data[o + c] = g.data[i + c];
@@ -96,7 +100,7 @@ function draw() {
 }
 function drawSheet() { if (!frames.length) return; const sh = sheet(frames, S.cols); toCanvas(sh, 1, $('sheetView')); }
 let playing = true, acc = 0, last = performance.now();
-(function loop(now) { const dt = Math.max(0, now - last); last = now; if (playing && frames.length > 1) { acc += dt; if (acc > 1000 / S.fps) { acc = 0; shown = (shown + 1) % frames.length; draw(); } } requestAnimationFrame(loop); })(last);
+(function loop(now) { const dt = Math.max(0, now - last); last = now; if (playing && frames.length > 1) { acc += dt; const step = 1000 / S.fps, n = Math.floor(acc / step); if (n) { acc -= n * step; shown = (shown + n) % frames.length; draw(); } } requestAnimationFrame(loop); })(last);
 
 /* ---------------- export ---------------- */
 const tag = (dir, anim) => `${dir}deg_Zombie_${Z.seed}_${anim}`;
@@ -114,8 +118,7 @@ const fresh = () => { if (dirty || !frames.length) { $('status').textContent = '
 async function exportSheet() { if (!fresh()) return; const name = tag(S.dir, S.anim); download(await pngBytes(sheet(frames, S.cols)), name + '.png', 'image/png'); }
 function exportJSON() { if (!fresh()) return; const name = tag(S.dir, S.anim);   // opis tylko do świeżych klatek (jak PNG i GIF)
   download(JSON.stringify(meta(name, frames.length, S.dir, S.anim), null, 1), name + '.json', 'application/json'); }
-function exportGIF() { if (!fresh()) return; download(encodeGIF(frames.map((f) => (S.style === 'real' ? half(f) : f)), { delay: 1000 / S.fps }), tag(S.dir, S.anim) + '.gif', 'image/gif'); }
-function half(f) { const g = new PixelImage(f.w / 2, f.h / 2); for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const i = ((y * 2) * f.w + x * 2) * 4, o = (y * g.w + x) * 4; for (let c = 0; c < 4; c++) g.data[o + c] = f.data[i + c]; } return g; }
+function exportGIF() { if (!fresh()) return; download(encodeGIF(frames.map((f) => (S.style === 'real' ? halve(f) : f)), { delay: 1000 / S.fps }), tag(S.dir, S.anim) + '.gif', 'image/gif'); }
 async function exportAll() {
   const btn = $('all'); btn.disabled = true; const files = []; exporting = true; job++;
   // błąd w trakcie (render, PNG, pakowanie): przycisk, stan eksportu i karta ładowania i tak wracają
@@ -219,7 +222,7 @@ function zombieUI() {
 }
 function bind(id, key, fmt, num = true, after = changed) {
   const i = $(id), o = $(id + 'V'); i.value = S[key]; if (o && fmt) o.textContent = fmt(S[key]);
-  i.addEventListener(i.tagName === 'SELECT' || i.type === 'number' ? 'change' : 'input', () => { S[key] = num ? +i.value : i.value; if (o && fmt) o.textContent = fmt(S[key]); save(); styleUI(); after(); });
+  i.addEventListener(i.tagName === 'SELECT' || i.type === 'number' ? 'change' : 'input', () => { const v = num ? +i.value : i.value; if (LIMITS[key] && (i.value === '' || !LIMITS[key](v))) { i.value = S[key]; return; } S[key] = v; if (o && fmt) o.textContent = fmt(S[key]); save(); styleUI(); after(); });
 }
 function styleUI() { $('pxRows').hidden = S.style === 'real'; }
 for (const [k, t] of Object.entries(ANIMS)) $('anim').append(el('option', { value: k, textContent: t }));

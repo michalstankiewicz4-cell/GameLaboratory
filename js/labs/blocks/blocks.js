@@ -18,6 +18,7 @@ import { createEffects } from '../../render/effects/effects.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { mergeKnown } from '../shared/saved.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { disposeObject } from '../../render/dispose.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -33,9 +34,9 @@ if (saved && typeof saved.savedAs === 'string') L.savedAs = saved.savedAs;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { /* prywatny tryb */ } };
 const status = (s) => { $('status').textContent = s || ''; };
 // materiał rodzaju: zapisany w laboratorium materiałów (zasób „material”), gotowy MatKit albo domyślny rodzaju
-const matOf = (k) => { const v = L.mats[k]; if (!v) return null; if (v.startsWith('asset:')) return getAsset('material', v.slice(6)); return PRESETS[v.slice(7)] || null; };
+const matOf = (k, mats = L.mats) => { const v = mats[k]; if (!v) return null; if (v.startsWith('asset:')) return getAsset('material', v.slice(6)); return PRESETS[v.slice(7)] || null; };
 // materiały tej bryły (opisy MatKit) — idą do BlockKit z bryłą (def.mats) i do zapisanego zasobu
-function matsNow() { const o = {}; for (const k of Object.keys(KINDS)) if (KINDS[k].state === 'solid') { const m = matOf(k); if (m) o[k] = { ...m }; } return o; }
+function matsNow(mats = L.mats) { const o = {}; for (const k of Object.keys(KINDS)) if (KINDS[k].state === 'solid') { const m = matOf(k, mats); if (m) o[k] = { ...m }; } return o; }
 
 /* ---------------- scena ---------------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -64,14 +65,16 @@ loadSpace().then(() => {
 let body = null, liquids = null, gases = null;
 const fx = createEffects(scene);   // odłamki ugryzionych bloków stałych (EffectKit, js/render/effects/effects.js)
 function makeFx() {
-  if (liquids) { liquids.meshes.forEach((m) => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); }
+  if (liquids) { liquids.meshes.forEach((m) => { scene.remove(m); disposeObject(m); }); }
   if (gases) { scene.remove(gases.points); gases.points.geometry.dispose(); gases.points.material.dispose(); }
   liquids = new Liquids(scene, L.liquids, 6000);
   gases = new Gases(scene, L.gas, 4000); gases.setView(VS().h * renderer.getPixelRatio(), camera.fov);
 }
-async function rebuild() {
-  const t0 = performance.now(), work = async () => buildBody({ ...L.body, mats: matsNow() });
+// next — opis i materiały, które dopiero mają wejść: zastępują obecne po udanej budowie (błąd zostawia i bryłę, i opis)
+async function rebuild(next = null) {
+  const t0 = performance.now(), work = async () => buildBody({ ...(next ? next.body : L.body), mats: matsNow(next ? next.mats : L.mats) });
   const b = window.LabLoad ? await window.LabLoad.run('Building the body…', work) : await work();
+  if (next) { L.body = next.body; L.mats = next.mats; }
   if (body) { scene.remove(body.group); body.dispose(); }
   body = b; scene.add(body.group);
   stage.fitShadow(new THREE.Vector3(), body.bound);
@@ -200,8 +203,8 @@ function saveBody(n) {
 function loadBody(n) {
   if (typeof n !== 'string') throw new Error('load: the body name is a text');
   const a = getAsset('blocks', n); if (!a) throw new Error(`no saved body "${n}"`);
-  const { mats, matRefs, ...b } = a; L.body = normalizeBody(b); L.mats = { ...(matRefs || {}) }; L.savedAs = n; $('saveName').value = n;
-  save(); showBody(); showKinds(); fillSaved(); return rebuild();
+  const { mats, matRefs, ...b } = a;
+  return rebuild({ body: normalizeBody(b), mats: { ...(matRefs || {}) } }).then(() => { L.savedAs = n; $('saveName').value = n; save(); showBody(); showKinds(); showCounts(); fillSaved(); });
 }
 $('saveBody').onclick = () => { try { const n = saveBody($('saveName').value); status(`Saved: ${n} (asset "blocks").`); } catch (e) { status(e.message); } };
 $('delBody').onclick = () => { const n = $('savedSel').value; if (!n) { status('Pick a saved body first.'); return; } if (!removeAsset('blocks', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } if (L.savedAs === n) L.savedAs = ''; save(); fillSaved(); status(`Deleted: ${n}.`); };
@@ -213,7 +216,7 @@ $('clearFx').onclick = () => { liquids.clear(); gases.clear(); fx.clear(); showC
 /* ---------------- dla AI ---------------- */
 // BlocksApi: build(bryła) — kształt, rozmiar, blok, ziarno, warstwy; bite([x, y, z], r) → co wypadło; counts(); loose()
 window.BlocksApi = {
-  build: async (b) => { L.body = normalizeBody({ ...L.body, ...b }); showBody(); await rebuild(); return { ...L.body, counts: body.counts() }; },
+  build: async (b) => { await rebuild({ body: normalizeBody({ ...L.body, ...b }), mats: L.mats }); showBody(); save(); return { ...L.body, counts: body.counts() }; },
   bite: (p, r = 2) => bite(new THREE.Vector3(...vec(p, 3, 'bite: point')), num(r, 'bite: radius', 0.01, 1000)),
   counts: () => body.counts(), loose: () => ({ droplets: liquids.count, gas: gases.count }),
   kinds: Object.fromEntries(Object.entries(KINDS).map(([k, x]) => [k, x.state])), where: Object.keys(WHERE), shapes: Object.keys(SHAPES),

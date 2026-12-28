@@ -93,6 +93,10 @@ const fmt = { lanes: (v) => String(v), laneW: (v) => `${(+v).toFixed(2)} m`, wal
 function show() {
   $('scene').value = S.scene; $('profile').value = S.profile; $('road').value = S.road; $('walk').value = S.walk; $('marks').checked = S.marks;
   for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
+  for (const k of ['lampType', 'lampsOn', 'bollardType', 'railType', 'noiseType', 'parking', 'signal', 'weather']) $(k).value = S[k];
+  for (const k of ['lamps', 'signs', 'bollards', 'rails', 'noise', 'mileposts', 'parkDisabled']) $(k).checked = S[k];
+  $('lampEvery').value = S.lampEvery; $('lampEveryV').textContent = S.lampEvery + ' m'; $('noiseH').value = S.noiseH; $('noiseHV').textContent = S.noiseH.toFixed(1) + ' m';
+  for (const k of ['sunEl', 'sunAz']) { $(k).value = S[k]; $(k + 'V').textContent = S[k] + '°'; }
 }
 $('scene').onchange = () => { S.scene = $('scene').value; S.profile = SCENES[S.scene].profile; fromProfile(); show(); rebuild(); frame0(); };
 $('profile').onchange = () => { S.profile = $('profile').value; fromProfile(); show(); rebuild(); };
@@ -123,7 +127,7 @@ let wxNow = null;   // the variable weather's numbers (js/labs/shared/weather-cy
 function sky() { stage.setLight({ ...(wxNow || {}), weather: S.weather, sunEl: S.sunEl, sunAz: S.sunAz, moon: 0.8 }); }
 $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: w.label || k })));
 $('weather').value = S.weather; $('weather').onchange = () => { wxNow = null; S.weather = $('weather').value; sky(); save(); };
-attachWeatherCycle({ select: $('weather'), apply: (p) => { wxNow = p; sky(); }, every: 0.5 });
+const cycle = attachWeatherCycle({ select: $('weather'), apply: (p) => { wxNow = p; sky(); }, every: 0.5 });
 for (const k of ['sunEl', 'sunAz']) { $(k).value = S[k]; $(k + 'V').textContent = S[k] + '°'; $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = S[k] + '°'; sky(); save(); }; }
 addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.target.closest('input,select,textarea')) document.querySelectorAll('[data-window]').forEach((p) => p.classList.toggle('hidden-panel')); });
 
@@ -177,7 +181,7 @@ window.StreetsApi = {
   scenes: Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.label])), profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, en(v.label)])), surfaces: Object.keys(SURFACES),
   scene(id) { if (typeof id !== 'string' || !Object.hasOwn(SCENES, id)) return { ...S, rejected: ['scene'] }; $('scene').value = id; $('scene').onchange(); return { ...S }; },
   // only known fields with valid values; the rejected ones — in `rejected`
-  set(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of settings'); const { profile: pr, ...rest } = o, bad = []; if (pr !== undefined) { if (CHOICES.profile.includes(pr)) { S.profile = pr; fromProfile(); } else bad.push('profile'); } bad.push(...pick(S, DEFAULTS, rest, CHOICES)); show(); rebuild(); return { ...S, rejected: bad }; },
+  set(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of settings'); const { profile: pr, ...rest } = o, bad = []; if (pr !== undefined) { if (CHOICES.profile.includes(pr)) { S.profile = pr; fromProfile(); } else bad.push('profile'); } bad.push(...pick(S, DEFAULTS, rest, CHOICES)); if ('weather' in rest && !bad.includes('weather')) { cycle.setOn(false, true); wxNow = null; } show(); sky(); save(); rebuild(); return { ...S, rejected: bad }; },
   camera(name) { if (typeof name !== 'string' || !Object.hasOwn(CAMS, name)) throw new Error(`camera: one of ${Object.keys(CAMS).join(', ')}`); Object.assign(orbit, CAMS[name]); },
   view(target = [0, 0, 0], dist = 20, yaw = 0.5, pitch = 0.2) { target = vec(target, 3, 'view: target'); dist = argNum(dist, 'view: dist', 0.05, 2000); yaw = argNum(yaw, 'view: yaw'); pitch = argNum(pitch, 'view: pitch', -1.6, 1.6); orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
   signal(mode) { if (mode != null && !CHOICES.signal.includes(mode)) throw new Error(`signal: one of ${CHOICES.signal.join(', ')}`); if (mode != null) { S.signal = mode; $('signal').value = mode; } return lights.map((x) => x.tl.state); },

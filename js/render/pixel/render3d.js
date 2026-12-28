@@ -149,48 +149,51 @@ function renderer() {
 export function render3d(o) {
   const S = SUBJECTS[o.subject], built = S.build({ option: o.option, seed: o.seed }), g = built.group;
   const W = o.w * o.ss, H = o.h * o.ss, R = renderer(), rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
-  const scene = new THREE.Scene(); scene.add(g);
-  const anim = S.anims.includes(o.anim) ? o.anim : S.anims[0], n = Math.max(1, o.frames | 0);
-  // framing: the bounding sphere over the whole animation, so the subject does not jump between frames
-  const box = new THREE.Box3(); for (let k = 0; k < n; k++) { if (built.animate) built.animate(k / n, anim); g.updateMatrixWorld(true); box.expandByObject(g); }
-  const sph = box.getBoundingSphere(new THREE.Sphere()), r = sph.radius / Math.max(0.2, o.zoom || 1), aspect = o.w / o.h;
-  const cam = new THREE.OrthographicCamera(-r * Math.max(1, aspect), r * Math.max(1, aspect), r / Math.min(1, aspect), -r / Math.min(1, aspect), 0.01, r * 8);
-  const U = { uT: { value: 0 }, uWindAmp: { value: built.wind ? 1 : 0 }, uFar: { value: r * 8 } };
-  const pass = { albedo: new Map(), normal: new Map() };
-  const own = new Set();   // materiały zbudowanego modelu (podmieniane na przebiegi) — zwalniane na końcu z jego geometrią
-  g.traverse((m) => { if (!m.isMesh) return; [].concat(m.material).forEach((x) => own.add(x)); const wind = !!m.geometry.attributes.aWind && built.wind; for (const k of ['albedo', 'normal']) pass[k].set(m, passMaterial(m.material, k, wind, U)); });
-  const yaw = THREE.MathUtils.degToRad(o.yaw || 0), pitch = THREE.MathUtils.degToRad(o.pitch || 0);
-  const Ld = new THREE.Vector3(Math.cos(THREE.MathUtils.degToRad(o.lightEl)) * Math.sin(THREE.MathUtils.degToRad(o.lightAz)), Math.sin(THREE.MathUtils.degToRad(o.lightEl)), Math.cos(THREE.MathUtils.degToRad(o.lightEl)) * Math.cos(THREE.MathUtils.degToRad(o.lightAz)));
-  const frames = [], depths = [], buf = new Uint8Array(W * H * 4), nbuf = new Uint8Array(W * H * 4);
-  const steps = Math.max(2, o.steps | 0), contrast = o.contrast ?? 1, shift = o.hueShift ?? 0.7;
-  for (let k = 0; k < n; k++) {
-    const t = k / n;
-    if (built.animate) built.animate(t, anim); U.uT.value = anim === 'wind' ? t : 0;
-    const ya = yaw + (anim === 'turn' ? t * Math.PI * 2 : 0);
-    cam.position.set(sph.center.x + Math.sin(ya) * Math.cos(pitch) * r * 4, sph.center.y + Math.sin(pitch) * r * 4, sph.center.z + Math.cos(ya) * Math.cos(pitch) * r * 4);
-    cam.lookAt(sph.center); cam.updateMatrixWorld();
-    const Lv = Ld;                                                           // light fixed to the view (x right, y up, z towards you): classic pixel-art lighting
-    for (const [kind, out] of [['albedo', buf], ['normal', nbuf]]) {
-      g.traverse((m) => { if (m.isMesh) m.material = pass[kind].get(m); });
-      R.setRenderTarget(rt); R.setClearColor(0x000000, 0); R.clear(); R.render(scene, cam); R.readRenderTargetPixels(rt, 0, 0, W, H, out);
+  const before = R.getRenderTarget(), scene = new THREE.Scene(), pass = { albedo: new Map(), normal: new Map() }, own = new Set();   // own — materiały zbudowanego modelu (podmieniane na przebiegi)
+  try {
+    scene.add(g);
+    const anim = S.anims.includes(o.anim) ? o.anim : S.anims[0], n = Math.max(1, o.frames | 0);
+    // framing: the bounding sphere over the whole animation, so the subject does not jump between frames
+    const box = new THREE.Box3(); for (let k = 0; k < n; k++) { if (built.animate) built.animate(k / n, anim); g.updateMatrixWorld(true); box.expandByObject(g); }
+    const sph = box.getBoundingSphere(new THREE.Sphere()), r = sph.radius / Math.max(0.2, o.zoom || 1), aspect = o.w / o.h;
+    const cam = new THREE.OrthographicCamera(-r * Math.max(1, aspect), r * Math.max(1, aspect), r / Math.min(1, aspect), -r / Math.min(1, aspect), 0.01, r * 8);
+    const U = { uT: { value: 0 }, uWindAmp: { value: built.wind ? 1 : 0 }, uFar: { value: r * 8 } };
+    g.traverse((m) => { if (!m.isMesh) return; [].concat(m.material).forEach((x) => own.add(x)); const wind = !!m.geometry.attributes.aWind && built.wind; for (const k of ['albedo', 'normal']) pass[k].set(m, passMaterial(m.material, k, wind, U)); });
+    const yaw = THREE.MathUtils.degToRad(o.yaw || 0), pitch = THREE.MathUtils.degToRad(o.pitch || 0);
+    const Ld = new THREE.Vector3(Math.cos(THREE.MathUtils.degToRad(o.lightEl)) * Math.sin(THREE.MathUtils.degToRad(o.lightAz)), Math.sin(THREE.MathUtils.degToRad(o.lightEl)), Math.cos(THREE.MathUtils.degToRad(o.lightEl)) * Math.cos(THREE.MathUtils.degToRad(o.lightAz)));
+    const frames = [], depths = [], buf = new Uint8Array(W * H * 4), nbuf = new Uint8Array(W * H * 4);
+    const steps = Math.max(2, o.steps | 0), contrast = o.contrast ?? 1, shift = o.hueShift ?? 0.7;
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      if (built.animate) built.animate(t, anim); U.uT.value = anim === 'wind' ? t : 0;
+      const ya = yaw + (anim === 'turn' ? t * Math.PI * 2 : 0);
+      cam.position.set(sph.center.x + Math.sin(ya) * Math.cos(pitch) * r * 4, sph.center.y + Math.sin(pitch) * r * 4, sph.center.z + Math.cos(ya) * Math.cos(pitch) * r * 4);
+      cam.lookAt(sph.center); cam.updateMatrixWorld();
+      const Lv = Ld;                                                           // light fixed to the view (x right, y up, z towards you): classic pixel-art lighting
+      for (const [kind, out] of [['albedo', buf], ['normal', nbuf]]) {
+        g.traverse((m) => { if (m.isMesh) m.material = pass[kind].get(m); });
+        R.setRenderTarget(rt); R.setClearColor(0x000000, 0); R.clear(); R.render(scene, cam); R.readRenderTargetPixels(rt, 0, 0, W, H, out);
+      }
+      const img = new PixelImage(W, H), dep = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const si = ((H - 1 - y) * W + x) * 4, di = (y * W + x) * 4;      // GL rows are bottom-up
+        if (nbuf[si + 3] === 0) continue;
+        const nx = nbuf[si] / 127.5 - 1, ny = nbuf[si + 1] / 127.5 - 1, nz = nbuf[si + 2] / 127.5 - 1;
+        const d = Math.max(0, nx * Lv.x + ny * Lv.y + nz * Lv.z), lv = Math.min(steps - 1, Math.floor((o.ambient + (1 - o.ambient) * d) * steps));
+        const kshade = ((lv / (steps - 1)) * 2 - 1.1) * 1.6 * contrast;          // −1.8 (deep shadow) … +1.4 (highlight)
+        const c = shade([buf[si], buf[si + 1], buf[si + 2]], kshade, shift);
+        img.data[di] = c[0]; img.data[di + 1] = c[1]; img.data[di + 2] = c[2]; img.data[di + 3] = 255;
+        dep[y * W + x] = nbuf[si + 3] / 255;
+      }
+      frames.push(img); depths.push(dep);
     }
-    const img = new PixelImage(W, H), dep = new Float32Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const si = ((H - 1 - y) * W + x) * 4, di = (y * W + x) * 4;      // GL rows are bottom-up
-      if (nbuf[si + 3] === 0) continue;
-      const nx = nbuf[si] / 127.5 - 1, ny = nbuf[si + 1] / 127.5 - 1, nz = nbuf[si + 2] / 127.5 - 1;
-      const d = Math.max(0, nx * Lv.x + ny * Lv.y + nz * Lv.z), lv = Math.min(steps - 1, Math.floor((o.ambient + (1 - o.ambient) * d) * steps));
-      const kshade = ((lv / (steps - 1)) * 2 - 1.1) * 1.6 * contrast;          // −1.8 (deep shadow) … +1.4 (highlight)
-      const c = shade([buf[si], buf[si + 1], buf[si + 2]], kshade, shift);
-      img.data[di] = c[0]; img.data[di + 1] = c[1]; img.data[di + 2] = c[2]; img.data[di + 3] = 255;
-      dep[y * W + x] = nbuf[si + 3] / 255;
-    }
-    frames.push(img); depths.push(dep);
+    return { frames, depths, W, H };
+  } finally {   // także po błędzie w połowie: cel rysowania wraca, a zasoby tego renderu są zwolnione
+    R.setRenderTarget(before);
+    rt.dispose(); for (const k of ['albedo', 'normal']) for (const m of pass[k].values()) m.dispose();
+    // model zbudowany tylko do tego renderu: geometrie i materiały (tekstury bywają z pamięci podręcznej kitów — zostają)
+    scene.remove(g); g.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); own.forEach((x) => x.dispose());
   }
-  rt.dispose(); for (const k of ['albedo', 'normal']) for (const m of pass[k].values()) m.dispose();
-  // model zbudowany tylko do tego renderu: geometrie i materiały (tekstury bywają z pamięci podręcznej kitów — zostają)
-  scene.remove(g); g.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); own.forEach((x) => x.dispose());
-  return { frames, depths, W, H };
 }
 // Inner lines on the low-resolution image: where a pixel lies well behind its neighbour (a depth step), darken it.
 export function innerLines(img, depth, ss, thr = 0.02, strength = 1.6) {

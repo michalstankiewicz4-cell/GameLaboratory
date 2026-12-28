@@ -35,3 +35,5 @@ window.LabPL.add({   // tryb Mowa (SpeechKit) i okno API głosów
   "Text to say": "Tekst do powiedzenia", "Type a sentence in Polish…": "Wpisz zdanie po polsku…", "{ text, voice } as JSON.": "{ text, voice } jako JSON.",
   "Say (VoiceApi.say)": "Powiedz (VoiceApi.say)",
 });
+window.LabPL.add({ "The browser speaks past the mixer: this voice cannot be recorded here.": "Przeglądarka mówi poza mikserem: tego głosu nie da się tu nagrać.", "This browser has no speech of its own: pick another kind of voice.": "Ta przeglądarka nie ma własnej mowy: wybierz inny rodzaj głosu.", "Recording…": "Nagrywanie…" });
+window.LabPL.add({ "Saved:": "Zapisano:", "Not recorded:": "Nie nagrano:" }, { frag: true });

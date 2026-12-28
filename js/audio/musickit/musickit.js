@@ -81,11 +81,10 @@
      MusicKit.LAYERS, SCALES, NOTES
    ======================================================================= */
 import '../voice/voicekit.js';   // głos robota i szepty (window.VoiceKit)
-import { NOTES, SCALES, LAYERS, VOICES, INSTRUMENTS, DEFAULTS, PRESETS, ARRANGE, FORM, SONGS, RHYTHMS, REVERB_SEND, MOTIFS, rng, hz, clone } from './data.js';
+import { NOTES, SCALES, LAYERS, VOICES, INSTRUMENTS, DEFAULTS, PRESETS, ARRANGE, FORM, SONGS, RHYTHMS, REVERB_SEND, MOTIFS, rng, hz, clone, sane } from './data.js';
 import { composeMelody, songRng, songMidi } from './compose.js';
-// klucze pomijane przy scalaniu zmian i zakresy liczb po scaleniu (setParams — sane)
+// klucze pomijane przy scalaniu zmian (zakresy liczb po scaleniu — sane w data.js)
 const BAD_KEY = new Set(["__proto__", "constructor", "prototype"]);
-const RANGE = { volume: [0, 1.5], tempo: [20, 300], density: [0, 1], brightness: [0, 1], space: [0, 1], root: [0, 11], voiceEvery: [1, 3600] };
 
 function create(opts = {}) {
   const params = clone(DEFAULTS);
@@ -99,6 +98,7 @@ function create(opts = {}) {
   const human = (t, ms) => (warmOn() ? t + (jit() - 0.5) * (ms || 14) / 1000 : t);
   const velo = (spread) => (warmOn() ? 1 - (spread || 0.25) / 2 + jit() * (spread || 0.25) : 1);
   const N = {};                     // the graph's fixed nodes
+  const steady = [];                // oscillators that run as long as the graph (chorus, drift): stopped by dispose
   const live = { pads: [], drone: null, texture: null };
   let timer = null, playing = false, chordName = "";
   const clock = { nextChord: 0, chord: [], chordIdx: 0, progStep: 0, nextBeat: 0, beat: 0, arpOn: false, motif: MOTIFS[0],
@@ -112,17 +112,6 @@ function create(opts = {}) {
       else dst[k] = src[k];
     }
   }
-  // liczby po scaleniu: skończone i w zakresie (tempo 20–300, poziomy 0–1,5, interwał głosu 1–3600 s…), inaczej
-  // poprzednia wartość — zły zapis zasobu („music”) nie wyłoży Web Audio (60 / tempo)
-  function sane(next, prev) {
-    for (const [k, [lo, hi]] of Object.entries(RANGE)) if (!(typeof next[k] === "number" && Number.isFinite(next[k]) && next[k] >= lo && next[k] <= hi)) next[k] = prev[k];
-    if (!(typeof next.seed === "number" && Number.isFinite(next.seed))) next.seed = prev.seed;
-    if (!next.levels || typeof next.levels !== "object") next.levels = clone(prev.levels);
-    for (const l of Object.keys(prev.levels)) { const v = next.levels[l]; if (!(typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1.5)) next.levels[l] = prev.levels[l]; }
-    if (!Array.isArray(next.voiceLines) || !next.voiceLines.every((x) => typeof x === "string")) next.voiceLines = prev.voiceLines;
-    return next;
-  }
-
   // ---------- the graph ----------
   function impulse(seconds) {
     const rate = ctx.sampleRate, len = Math.floor(rate * seconds), buf = ctx.createBuffer(2, len, rate), r = rng(7), warm = warmOn();
@@ -209,7 +198,7 @@ function create(opts = {}) {
     [[0.018, 0.27, -0.7], [0.025, 0.33, 0.7]].forEach(([d, rate, side]) => {
       const dl = ctx.createDelay(0.1); dl.delayTime.value = d;
       const lfo = ctx.createOscillator(); lfo.frequency.value = rate; const lg = ctx.createGain(); lg.gain.value = 0.003;
-      lfo.connect(lg); lg.connect(dl.delayTime); lfo.start();
+      lfo.connect(lg); lg.connect(dl.delayTime); lfo.start(); steady.push(lfo);
       const p = ctx.createStereoPanner(); p.pan.value = side;
       N.bus.pads.connect(dl); dl.connect(p); p.connect(N.chorusWet);
     });
@@ -217,7 +206,7 @@ function create(opts = {}) {
     N.waves = { sawtooth: softWave("sawtooth"), square: softWave("square") };
     N.drift = [[0.071, 4], [0.113, 3]].map(([rate, cents]) => {
       const lfo = ctx.createOscillator(); lfo.frequency.value = rate; const g = ctx.createGain(); g.gain.value = cents;
-      lfo.connect(g); lfo.start(); return g;
+      lfo.connect(g); lfo.start(); steady.push(lfo); return g;
     });
     applyWarm();
   }
@@ -522,10 +511,13 @@ function create(opts = {}) {
   const songDef = () => (params.song && SONGS[params.song]) || null;
   const arrangeOf = (def, sec) => (sec ? Object.assign({}, ARRANGE[sec], def.arrange[sec]) : null);
   const progOf = (def, sec) => def.prog[sec] || def.prog.verse;
-  function beginSong(t) {
+  // the song's melody for the seed and the scale now set — the same plan as in the MIDI file
+  function melodyPlan() {
     const def = songDef(), r = songRng(params);
-    clock.s = { sec: 0, beat: 0, next: t, done: false,
-      mel: { verse: compose("verse", def.prog.verse, def.chordBars, r), chorus: compose("chorus", def.prog.chorus, def.chordBars, r) } };
+    return { verse: compose("verse", def.prog.verse, def.chordBars, r), chorus: compose("chorus", def.prog.chorus, def.chordBars, r) };
+  }
+  function beginSong(t) {
+    clock.s = { sec: 0, beat: 0, next: t, done: false, mel: melodyPlan() };
     clock.leadLast = null; clock.progStep = 0;
   }
   function songTick(now, ahead) {
@@ -820,7 +812,8 @@ function create(opts = {}) {
       N.delay.delayTime.setTargetAtTime(60 / params.tempo * 0.75, t, 0.5);
       N.revIn.gain.setTargetAtTime(0.6 + params.space * 0.6, t, 0.3);
       if (before.space !== params.space) { clearTimeout(revTimer); revTimer = setTimeout(() => { N.reverb.buffer = impulse(2 + params.space * 6); }, 250); }
-      if (before.seed !== params.seed) rand = rng(params.seed);
+      if (before.seed !== params.seed) { rand = rng(params.seed); clock.motif = MOTIFS[Math.floor(rand() * MOTIFS.length)]; }
+      if ((before.seed !== params.seed || before.scale !== params.scale) && before.song === params.song && songDef() && clock.s) clock.s.mel = melodyPlan();   // from the next bar
       if (before.progression !== JSON.stringify(params.progression)) clock.progStep = 0;
       if (before.song !== params.song) {
         if (songDef()) { if (playing) beginSong(t + 0.15); }
@@ -837,7 +830,7 @@ function create(opts = {}) {
     say(text) { speak(text); },
     // the song now playing (or chosen) as a MIDI file, with these params
     midi() { return songMidi(params); },
-    dispose() { player.stop(); setTimeout(() => { if (ctx && !opts.ctx) ctx.close(); else if (N.analyser) N.analyser.disconnect(); ctx = null; }, 3200); },
+    dispose() { player.stop(); setTimeout(() => { steady.splice(0).forEach((o) => { try { o.stop(); o.disconnect(); } catch { /* already */ } }); if (ctx && !opts.ctx) ctx.close(); else if (N.analyser) N.analyser.disconnect(); ctx = null; }, 3200); },
   };
   return player;
 }

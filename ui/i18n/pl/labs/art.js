@@ -33,3 +33,4 @@ window.LabPL.add({
   "Paint": "Malowanie",
 });
 window.LabPL.add({ "painted in": "namalowany w", "(landscape)": "(poziomo)", "(portrait)": "(pionowo)" }, { frag: true });
+window.LabPL.add({ "A forgery needs at least one tell — tick another one first.": "Fałszerstwo potrzebuje choć jednej oznaki — najpierw zaznacz inną." });

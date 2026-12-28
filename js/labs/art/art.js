@@ -18,7 +18,7 @@ const CV_PARAM = {
   edges: ['strength', 0.5, 4, 0.1, 1.5, 'Strength'], quantize: null, gray: null, sepia: null, duotone: null, invert: null,
 };
 let spec = (() => { try { return normalize(JSON.parse(localStorage.getItem(KEY) || 'null') || DEFAULTS); } catch { return normalize(DEFAULTS); } })();
-let image = null, pic = null;
+let image = null, pic = null, picSpec = null;   // picSpec — ustawienia, z których namalowano pic
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(spec)); } catch { /* private mode */ } };
 
 /* ---------------- controls ---------------- */
@@ -103,8 +103,8 @@ async function paint() {
     say('painting…');
     const t0 = performance.now(), work = async () => render(s, { image });
     const out = window.LabLoad && s.size >= 2048 ? await window.LabLoad.run('Painting the picture…', work) : await work();
-    pic = out.canvas; spec = out.spec; save();
-    $('specText').value = JSON.stringify(spec, null, 1);
+    pic = out.canvas; picSpec = { ...out.spec }; if (JSON.stringify(normalize(spec)) === JSON.stringify(s)) spec = out.spec;   // zmiana w trakcie malowania zostaje i czeka na swoje malowanie
+    save(); $('specText').value = JSON.stringify(spec, null, 1);
     if (mode !== 'paint') return;
     showCanvas(pic, `${pic.width} × ${pic.height} px · painted in ${((performance.now() - t0) / 1000).toFixed(2)} s`);
   })();
@@ -127,8 +127,9 @@ function place() {
 }
 function zoomAt(z, px, py) { autoFit = false; z = Math.max(0.05, Math.min(MAXZ, z)); ox = px - (px - ox) * z / zoom; oy = py - (py - oy) * z / zoom; zoom = z; place(); }
 function fit() {
-  const r = view.getBoundingClientRect(); if (!cv.width) return;
-  zoom = Math.min((r.width - 24) / cv.width, (r.height - 24) / cv.height); ox = (r.width - cv.width * zoom) / 2; oy = (r.height - cv.height * zoom) / 2; autoFit = true; place();
+  const r = view.getBoundingClientRect(); if (!cv.width || !(r.width > 0 && r.height > 0)) return;
+  const m = Math.min(24, r.width * 0.2, r.height * 0.2);   // w bardzo małym podglądzie margines nie może zjeść całego miejsca
+  zoom = Math.min((r.width - m) / cv.width, (r.height - m) / cv.height); ox = (r.width - cv.width * zoom) / 2; oy = (r.height - cv.height * zoom) / 2; autoFit = true; place();
 }
 view.addEventListener('wheel', (e) => { e.preventDefault(); if (is3d()) { window.ArtExam.orbit(0, 0, Math.exp(e.deltaY * 0.0012)); exShow(); return; } const r = view.getBoundingClientRect(); zoomAt(zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 let drag = null;
@@ -152,8 +153,8 @@ addEventListener('resize', () => { if (fitted) { if (autoFit) fit(); else place(
 
 /* ---------------- export and spec ---------------- */
 $('png').onclick = () => {
-  const c = $('pic'); if (!c.width) return;
-  const name = mode === 'exam' ? `exam-${ex.kind}-${ex.profile || 'original'}-${ex.seed}-${ex.view}.png` : `art-${spec.subject}-${spec.technique}-${spec.seed}.png`;
+  const c = mode === 'exam' ? exObj && $('pic') : pic; if (!c || !c.width) return;   // obraz razem ze swoimi ustawieniami, nie z tymi, które dopiero czekają
+  const name = mode === 'exam' ? `exam-${ex.kind}-${ex.profile || 'original'}-${ex.seed}-${ex.view}.png` : `art-${picSpec.subject}-${picSpec.technique}-${picSpec.seed}.png`;
   c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
 };
 $('specCopy').onclick = async () => { $('specText').value = JSON.stringify(spec, null, 1); try { await navigator.clipboard.writeText($('specText').value); $('specMsg').textContent = 'Copied.'; } catch { $('specMsg').textContent = 'Copy it from the box.'; } };
@@ -189,8 +190,10 @@ window.ArtApi = {
   async exam(s = {}) {
     if (s == null) s = {}; if (!isObj(s)) throw new Error('exam: an object { kind, seed, artist, profile, tells, views, tilt }');
     if (s.views != null && !(Array.isArray(s.views) && s.views.length && s.views.every((v) => typeof v === 'string'))) throw new Error('exam views: a list of view names');
-    if (s.tilt != null) s = { ...s, tilt: num(s.tilt, 'exam tilt', -90, 90) };
-    await loadExam(); await setMode('exam'); ex = { ...EX0, ...s, view: (s.views && s.views[0]) || 'normal' }; delete ex.views; if (s.tilt != null) { window.ArtExam.tilt = +s.tilt; $('exTilt').value = s.tilt; $('exTiltV').textContent = s.tilt + '°'; } delete ex.tilt;
+    const tilt = s.tilt != null ? num(s.tilt, 'exam tilt', 0, 90) : 0;   // bez kąta — 0, nie kąt z poprzedniego wywołania
+    await loadExam();
+    const can = window.ArtExam.info(s.kind || 'painting').views, bad = (s.views || []).filter((v) => !can.includes(v)); if (bad.length) throw new Error(`exam views: no ${bad.map((v) => `"${v}"`).join(', ')} for ${s.kind || 'painting'} (there are: ${can.join(', ')})`);
+    await setMode('exam'); ex = { ...EX0, ...s, view: (s.views && s.views[0]) || 'normal' }; delete ex.views; delete ex.tilt; window.ArtExam.tilt = tilt; $('exTilt').value = tilt; $('exTiltV').textContent = tilt + '°';
     const o = exMake(), out = {};
     for (const v of s.views || o.views) out[v] = window.ArtExam.view(v).toDataURL('image/png');
     exShow(); return { object: o, views: out };
@@ -216,9 +219,10 @@ if (window.LabConsole) apiTab(); else addEventListener('load', apiTab);
 /* ---------------- Examine (js/render/art/exam/) ---------------- */
 // rzeźby 3D: przeciąganie obraca kamerę wokół popiersia, kółko — odległość (widok rysuje ArtExam, tu tylko obraz)
 const is3d = () => mode === 'exam' && exObj && exObj.three;
-let raf3 = 0; function show3dSoon() { if (!raf3) raf3 = requestAnimationFrame(() => { raf3 = 0; exShow(); }); }
+let raf3 = 0; function show3dSoon() { if (!raf3) raf3 = requestAnimationFrame(() => { raf3 = 0; if (mode === 'exam') exShow(); }); }
 const EX0 = { kind: 'painting', seed: 1, artist: '', profile: '', tells: null, view: 'normal' };
 let mode = 'paint', ex = (() => { try { return { ...EX0, ...JSON.parse(localStorage.getItem(KEY + '.exam') || 'null') }; } catch { return { ...EX0 }; } })(), exObj = null, examReady = null;
+if (Array.isArray(ex.tells) && !ex.tells.length) ex.tells = null;   // starszy zapis: pusta lista znaczyła losowanie
 const exSave = () => { try { localStorage.setItem(KEY + '.exam', JSON.stringify(ex)); localStorage.setItem(KEY + '.mode', mode); } catch { /* private mode */ } };
 const examDone = new Set();   // wczytane skrypty: po błędzie następna próba bierze tylko brakujące (klasycznych nie wolno wykonać drugi raz)
 function loadExam() {
@@ -240,7 +244,7 @@ function exMake() {
   const box = $('exTells'); box.replaceChildren();
   if (ex.profile) for (const t of info.tells) {
     const l = document.createElement('label'), c = document.createElement('input'); l.className = 'chk'; c.type = 'checkbox'; c.checked = exObj.tells.includes(t.id);
-    c.onchange = () => { ex.tells = [...box.querySelectorAll('input')].map((q, i) => (q.checked ? info.tells[i].id : null)).filter(Boolean); exMake(); };
+    c.onchange = () => { if (![...box.querySelectorAll('input')].some((q) => q.checked)) { c.checked = true; $('status').textContent = 'A forgery needs at least one tell — tick another one first.'; return; } ex.tells = [...box.querySelectorAll('input')].map((q, i) => (q.checked ? info.tells[i].id : null)).filter(Boolean); exMake(); };
     l.append(c, ' ' + t.name); box.append(l);
   }
   $('exAbout').textContent = (exObj.three ? 'Drag to walk around the bust, wheel to come closer. ' : '') + (exObj.measure ? `Measured: ${exObj.measure.hcm} cm, ${exObj.measure.kg} kg. ` : '') + (exObj.title ? `${exObj.artistName}, “${exObj.title}”, ${exObj.year}. ` : '') + (exObj.orig ? 'Authentic — every examination agrees.' : `Forgery: ${exObj.profileName}. Gives itself away in: ${exObj.tells.length} examination(s) ticked above.`);
@@ -254,7 +258,7 @@ function exShow() {
   exSave();
 }
 async function examInit() {
-  await loadExam();
+  await loadExam(); if (mode !== 'exam') return;   // w czasie wczytywania wybrano malowanie
   const A = window.ArtExam;
   if (!$('exKind').options.length) {
     $('exKind').replaceChildren(...A.kinds().map((k) => new Option(k.label, k.id)));
@@ -277,7 +281,7 @@ function clickAt(px, py) {
 async function setMode(m) {
   mode = m; for (const b of $('modes').children) b.classList.toggle('on', b.dataset.mode === m);
   try { localStorage.setItem(KEY + '.mode', m); } catch { /* private mode */ }
-  if (m === 'exam') { try { await examInit(); } catch (e) { $('status').textContent = 'Examination: ' + e.message; if (window.LabLog) window.LabLog.add('error', e.stack || e.message); } }
+  if (m === 'exam') { try { await examInit(); } catch (e) { if (mode === 'exam') $('status').textContent = 'Examination: ' + e.message; if (window.LabLog) window.LabLog.add('error', e.stack || e.message); } }
   else if (pic) showCanvas(pic, `${pic.width} × ${pic.height} px`); else paintSoon(0);
 }
 $('modes').addEventListener('click', (e) => { const m = e.target.dataset && e.target.dataset.mode; if (m) setMode(m); });

@@ -98,7 +98,7 @@ export const BEHAVIORS = {
       return {
         state: s,
         step(dt, c, t) {
-          sim.step(dt, { throttle: c.throttle || 0, rudder: c.rudder || 0 }, world.waves, t, (x, z) => (world.isWater ? world.isWater(x, z) : world.surface === 'sea'), world.windAt || null);   // teren z laboratorium lądu: mielizny i brzeg; wiatr trąby wodnej
+          sim.step(dt, { throttle: c.throttle || 0, rudder: c.rudder || 0 }, world.waterAt ? (x, z) => world.waterAt(x, z) ?? 0 : world.waves, t, (x, z) => (world.isWater ? world.isWater(x, z) : world.surface === 'sea'), world.windAt || null);   // teren z laboratorium lądu: mielizny i brzeg; wiatr trąby wodnej
           root.position.set(s.x, s.heave + obj.pos[1], s.z);
           root.rotation.set(-s.pitch, s.th, s.roll, 'YXZ');
         },

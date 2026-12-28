@@ -367,23 +367,28 @@ function stage() {
 // returns frames as { w, h, data } with a hard alpha edge. One frame per step of the generator.
 function* frameGen(o) {
   const z = o.zombie, R0 = stage(), N = Math.max(1, o.frames | 0), size = o.size, ss = o.raw ? 1 : (o.ss || 2), W = size * ss;
-  R0.r.setSize(W, W, false);
   const n = skeleton(z), span = o.span || 2.03;
   const yaw = (o.dir || 0) * Math.PI / 180, pitch = (o.pitch ?? 6) * Math.PI / 180;
   const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), right = new THREE.Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(right).normalize();
   // orthographic camera; the ground point under the figure sits `foot` px above the bottom edge
   const centreUp = span / 2 - (o.foot ?? 9) / size * span, c = new THREE.Vector3().addScaledVector(up, centreUp);
-  R0.cam.position.copy(c).addScaledVector(back, 6); R0.cam.up.copy(up); R0.cam.lookAt(c);
-  Object.assign(R0.cam, { left: -span / 2, right: span / 2, top: span / 2, bottom: -span / 2 }); R0.cam.updateProjectionMatrix();
-  // the light turns with the camera (the sprite is lit the same way from every direction, as sprites in a 2D game are)
-  const la = (o.light?.[0] ?? -35) * Math.PI / 180, le = (o.light?.[1] ?? 40) * Math.PI / 180;
-  const L = new THREE.Vector3().addScaledVector(right, Math.sin(la) * Math.cos(le)).addScaledVector(up, Math.sin(le)).addScaledVector(back, Math.cos(la) * Math.cos(le)).normalize();
-  R0.key.position.copy(L).multiplyScalar(4); R0.key.target.position.set(0, 0.9, 0);
-  Object.assign(R0.key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 9 }); R0.key.shadow.camera.updateProjectionMatrix();
-  R0.rim.position.copy(back).multiplyScalar(-4).addScaledVector(up, 2).addScaledVector(right, -Math.sign(Math.sin(la)) * 1.5); R0.rim.target.position.set(0, 0.9, 0);
+  // scena, kamera i próbnik GPU są wspólne dla wszystkich renderów: ustawiane tuż przed użyciem, bo między krokami mógł
+  // z nich skorzystać inny (dwa rendery naraz)
+  const place = () => {
+    if (R0.r.domElement.width !== W || R0.r.domElement.height !== W) R0.r.setSize(W, W, false);
+    if (R0.out2.width !== W || R0.out2.height !== W) { R0.out2.width = W; R0.out2.height = W; }
+    R0.cam.position.copy(c).addScaledVector(back, 6); R0.cam.up.copy(up); R0.cam.lookAt(c);
+    Object.assign(R0.cam, { left: -span / 2, right: span / 2, top: span / 2, bottom: -span / 2 }); R0.cam.updateProjectionMatrix();
+    // the light turns with the camera (the sprite is lit the same way from every direction, as sprites in a 2D game are)
+    const la = (o.light?.[0] ?? -35) * Math.PI / 180, le = (o.light?.[1] ?? 40) * Math.PI / 180;
+    const L = new THREE.Vector3().addScaledVector(right, Math.sin(la) * Math.cos(le)).addScaledVector(up, Math.sin(le)).addScaledVector(back, Math.cos(la) * Math.cos(le)).normalize();
+    R0.key.position.copy(L).multiplyScalar(4); R0.key.target.position.set(0, 0.9, 0);
+    Object.assign(R0.key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 9 }); R0.key.shadow.camera.updateProjectionMatrix();
+    R0.rim.position.copy(back).multiplyScalar(-4).addScaledVector(up, 2).addScaledVector(right, -Math.sign(Math.sin(la)) * 1.5); R0.rim.target.position.set(0, 0.9, 0);
+  };
   const cols = { skin: C3(z.skin), cloth: C3(z.cloth), pants: C3(z.pants), hair: C3(z.hairCol) };
   const h = Math.max(0.0045, span / size * 1.6);                     // the mesh step: about 1.6 px of the frame
-  const g2 = R0.g2; R0.out2.width = W; R0.out2.height = W;
+  const g2 = R0.g2;
   for (let f = 0; f < N; f++) {
     const P = pose(n, z, o.anim, f / N), Fd = makeField(z, P), gpuOn = o.engine === 'gpu';
     if (gpuOn) setGPUPose(z, P);
@@ -398,6 +403,7 @@ function* frameGen(o) {
     const nv = sf.pos.length / 3, nrm = new Float32Array(nv * 3), col = new Float32Array(nv * 3), e = 0.0015;
     const T1 = [[0, 0, 0], [e, 0, 0], [-e, 0, 0], [0, e, 0], [0, -e, 0], [0, 0, e], [0, 0, -e]], t1 = new Float32Array(nv * 21);
     for (let v = 0; v < nv; v++) for (let k = 0; k < 7; k++) for (let c = 0; c < 3; c++) t1[(v * 7 + k) * 3 + c] = sf.pos[v * 3 + c] + T1[k][c];
+    if (gpuOn) setGPUPose(z, P);
     const r1 = sample(t1);
     yield { stage: 'normals' };
     const t2 = new Float32Array(nv * 9);
@@ -409,6 +415,7 @@ function* frameGen(o) {
       nrm[v * 3] = gx / gl2; nrm[v * 3 + 1] = gy / gl2; nrm[v * 3 + 2] = gz / gl2;
       for (let i = 1; i <= 3; i++) for (let c = 0; c < 3; c++) t2[(v * 3 + i - 1) * 3 + c] = sf.pos[v * 3 + c] + nrm[v * 3 + c] * 0.03 * i;
     }
+    if (gpuOn) setGPUPose(z, P);
     const r2 = sample(t2), ph = [0, 0, 0];
     for (let v = 0; v < nv; v++) {
       const x = sf.pos[v * 3], y = sf.pos[v * 3 + 1], zz = sf.pos[v * 3 + 2];
@@ -421,7 +428,7 @@ function* frameGen(o) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(sf.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(sf.idx, 1) : new THREE.Uint16BufferAttribute(sf.idx, 1));
-    R0.mesh.geometry.dispose(); R0.mesh.geometry = g;
+    place(); R0.mesh.geometry.dispose(); R0.mesh.geometry = g;
     // glowing red eyes
     const red = z.eyes === 'red', hm = new THREE.Matrix4().setFromMatrix3(P.head);
     R0.eyes.forEach((m, i) => { m.visible = red; if (!red) return; const p = new THREE.Vector3((i ? 1 : -1) * 0.033 * Fd.s, 0.114 * Fd.s, 0.088 * Fd.s).applyMatrix4(hm).add(P.pts[3]); m.position.copy(p); m.scale.setScalar(0.009 * Fd.s); });
@@ -443,13 +450,14 @@ export function renderZombie(o) { return { frames: [...frameGen(o)].filter((x) =
 // the same, a step at a time, giving the page a moment between steps (the loader moves); onFrame(done, total);
 // cancelled() → true stops early (a newer render was asked for) and returns null
 export async function renderZombieAsync(o, onFrame, cancelled) {
-  const out = [], N = Math.max(1, o.frames | 0);
-  if (o.engine === 'gpu' && !gpuReady()) { if (onFrame) onFrame(0, N, 'compile'); await new Promise((r) => setTimeout(r, 30)); await prepareGPU(); }
+  const out = [], N = Math.max(1, o.frames | 0), off = () => !!(cancelled && cancelled());
+  if (off()) return null;
+  if (o.engine === 'gpu' && !gpuReady()) { if (onFrame) onFrame(0, N, 'compile'); await new Promise((r) => setTimeout(r, 30)); if (off()) return null; await prepareGPU(); if (off()) return null; }
   for (const x of frameGen(o)) {
     if (x.stage) { if (onFrame) onFrame(out.length + 0.5, N); }
     else { out.push(x); if (onFrame) onFrame(out.length, N); }
     await new Promise((r) => setTimeout(r, 0));
-    if (cancelled && cancelled()) return null;
+    if (off()) return null;
   }
   return { frames: out };
 }

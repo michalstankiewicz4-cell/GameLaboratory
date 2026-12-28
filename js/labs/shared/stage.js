@@ -4,7 +4,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment, sunAt } from '../../envs/sky/skykit.js';
 import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, landUniforms, setLand as setLandTex, GLSL_LAND } from '../../envs/land/landkit.js';
 import { worldFor } from '../../envs/land/planet.js';
-import { generateWorld, biomeTexture, regionTextures, regionUniforms, setRegions, GLSL_REGIONS } from '../../envs/land/regionkit.js';
+import { generateWorld, biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../../envs/land/regionkit.js';
 import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../../envs/water/waterkit.js';
 import { createVegetation } from '../../models/plants/vegetation.js';
 import { createRockField } from '../../models/rocks/rockfield.js';
@@ -157,6 +157,9 @@ export function createStage(renderer, scene, opts = {}) {
     shore.tex.dispose(); shore = null;
     if (!land) { const m = water.material; water.material = seaMaterial(); m.dispose(); }
   }
+  // to samo tłumienie fal co w shaderze wody: teren albo płycizny budowli (mapa = świat + uLandOff)
+  const calm = (x, z) => { const o = WU.uLandOff.value; return calmAt(land ? land.T : shore.T, x + o.x, z + o.y); };
+  const seaAt = (x, z) => heightAt(waves, x, z, t, shift, land || shore ? calm : null);
   const stage = {
     skyU, WU, sun, hemi, water, ground, sky, setSea, setWaterDetail, get waterDetail() { return waterDetail; },
     // wiatr [m/s] dla dryfu chmur (null — stały, wolny dryf)
@@ -193,7 +196,7 @@ export function createStage(renderer, scene, opts = {}) {
         const v = def.heightAt(cx - size / 2 + (i + 0.5) * size / N, cz - size / 2 + (j + 0.5) * size / N);
         h[j * N + i] = num(v) ? v : -depth;
       }
-      const T = { size, res: N, wrap: false, depth, relief: 10, barrier: 'none', h }, tex = heightTexture(T);
+      const T = { size, res: N, cell: size / N, wrap: false, depth, relief: 10, barrier: 'none', h }, tex = heightTexture(T);
       if (shore) { shore.tex.dispose(); setLandTex(WU, T, tex); }
       else { Object.assign(WU, landUniforms(T, tex)); const m = water.material; water.material = seaMaterial({ land: GLSL_LAND }); m.dispose(); }
       WU.uLandOff.value.set(size / 2 - cx, size / 2 - cz);
@@ -311,7 +314,8 @@ export function createStage(renderer, scene, opts = {}) {
     // grunt bez wody (pojazdy lądowe): teren, dno pod wodą ujemne; płaski grunt; morze — dno głęboko (30 m);
     // kosmos — null (brak gruntu); waterLevel — poziom wody (0) albo null, gdzie wody nie ma
     terrainAt: (x, z) => (surfaceKind === 'land' ? (land ? sampleHeight(land.T, x, z) : ground.position.y) : surfaceKind === 'ground' ? ground.position.y : surfaceKind === 'sea' ? -30 : null),
-    waterAt: (x, z) => (water.visible ? heightAt(waves, x, z, t, shift) : null),   // powierzchnia wody z falami albo null
+    // powierzchnia wody z falami — takimi, jakie widać (słabsze na płyciźnie i w osłoniętych wodach) — albo null
+    waterAt: (x, z) => (water.visible ? seaAt(x, z) : null),
     waterLevel: (x, z) => (surfaceKind === 'sea' || (surfaceKind === 'land' && land) ? 0 : null),
     // woda pod punktem (okręty: mielizna, brzeg): morze — wszędzie, teren — tam, gdzie dno jest głębiej niż depth
     isWater: (x, z, depth = 2) => (surfaceKind === 'sea' ? true : surfaceKind === 'land' && land ? sampleHeight(land.T, x, z) < -depth : false),
@@ -373,8 +377,8 @@ export function createStage(renderer, scene, opts = {}) {
     setShadows(o) { shadowSet = { ...shadowSet, ...o }; applyShadows({ renderer, scene, sun }, shadowSet); },
     get shadows() { return { ...shadowSet }; },
     heightAt: (x, z) => {
-      if (land && surfaceKind === 'land') { const g = sampleHeight(land.T, x, z); return g > 0 ? g : heightAt(waves, x, z, t, shift); }
-      return water.visible ? heightAt(waves, x, z, t, shift) : ground.position.y;
+      if (land && surfaceKind === 'land') { const g = sampleHeight(land.T, x, z); return g > 0 ? g : seaAt(x, z); }
+      return water.visible ? seaAt(x, z) : ground.position.y;
     },
     // krok czasu: fale, przesunięcie, dryf chmur (laboratorium z własną kamerą woła tick, potem follow)
     tick(dt) {

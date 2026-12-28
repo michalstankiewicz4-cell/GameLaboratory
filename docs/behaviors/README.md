@@ -55,12 +55,13 @@ Hollanda z porywami, przy ziemi trochę słabszy). Bez wiru i cyklonu — zero (
 
 ## Okręt na wodzie (`water/ship.js`)
 
-`createShip(def, { x, z, th })` → `{ state, step(dt, { throttle, rudder }, waves, t, isWater) }`; `shipDef(model, extra)`
+`createShip(def, { x, z, th })` → `{ state, step(dt, { throttle, rudder }, water, t, isWater) }` (`water` — wysokość wody w punkcie świata,
+`(x, z) → m`, w scenie `stage.waterAt`, albo fale z `waveSet`); `shipDef(model, extra)`
 — liczby z modelu ShipKit (długość, szerokość, dziób, rufa) z nadpisaniem (`mass`, `power`, `vmax`, `turnR`).
 
 - Ruch w płaszczyźnie (naprzód, w bok, obrót): ciąg z mocy, opór kadłuba ∝ v² dobrany do prędkości maksymalnej,
   wstecz część ciągu; ster działa tym mocniej, im szybciej płynie woda wzdłuż kadłuba (promień cyrkulacji), z bezwładnością.
-- Pion: zanurzenie, przegłębienie i przechył idą sprężynami z tłumieniem za falami WaterKit (`heightAt`) pod kadłubem;
+- Pion: zanurzenie, przegłębienie i przechył idą sprężynami z tłumieniem za wodą pod kadłubem, w miejscu i kursie okrętu;
   na szybkości dziób się unosi, na cyrkulacji okręt przechyla się na zewnątrz.
 - Mielizna: gdy dziób, śródokręcie albo rufa są na lądzie (`isWater`), opór gruntu zatrzymuje okręt.
 - Układ: +z dziób, +x lewa burta, y = 0 wodnica; `th` — kurs (obrót wokół pionu, +z ku `(sin th, cos th)`).

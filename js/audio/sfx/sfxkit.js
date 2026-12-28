@@ -476,7 +476,8 @@ function outFor(at, bus, gain, ref) {
 export function play(d0, { at = null, bus = 'sfx', gain = 1, when = 0, ref = 0 } = {}) {
   const d = normalizeSound(typeof d0 === 'string' ? { sound: d0 } : d0), def = SOUNDS[d.sound], mx = mixer(), ctx = mx.ctx;
   mx.unlock();
-  if (def.loop) { const h = start(d, { at, ref, bus: bus === 'sfx' ? 'ambience' : bus, gain }); setTimeout(() => h.stop(), 4000); return { end: ctx.currentTime + 4, handle: h }; }
+  when = Number.isFinite(when) && when > 0 ? when : 0;
+  if (def.loop) { const h = start(d, { at, ref, bus: bus === 'sfx' ? 'ambience' : bus, gain, when }); setTimeout(() => h.stop(), (when + 4) * 1000); return { end: ctx.currentTime + when + 4, handle: h }; }
   const out = outFor(at, bus, d.gain * gain, ref), t = ctx.currentTime + 0.02 + when, len = ONE[d.sound](ctx, out, t, d.params);
   setTimeout(() => { try { out.disconnect(); if (out.pan) out.pan.disconnect(); } catch { /* już */ } }, (len + when + 1) * 1000);
   return { end: t + len };
@@ -490,12 +491,12 @@ function ensureTicker() {
 /** Dźwięk ciągły (albo tło jednorazowych co jakiś czas): → { set(params), move(at), stop(fade), playing }. */
 // odstęp tła [od, do] s: skończone, 0,2–600 s, do ≥ od (zły — domyślny [3, 9]); uchwyt zawsze gra dalej
 const everyOf = (e) => (Array.isArray(e) && e.length === 2 && e.every((v) => Number.isFinite(v) && v >= 0.2 && v <= 600) && e[1] >= e[0] ? e : null);
-export function start(d0, { at = null, bus = 'ambience', gain = 1, every = null, spread = 0, ref = 0 } = {}) {
+export function start(d0, { at = null, bus = 'ambience', gain = 1, every = null, spread = 0, ref = 0, when = 0 } = {}) {
   every = everyOf(every); spread = Number.isFinite(spread) ? Math.max(0, Math.min(1, spread)) : 0;
   const d = normalizeSound(typeof d0 === 'string' ? { sound: d0 } : d0), def = SOUNDS[d.sound], mx = mixer(), ctx = mx.ctx;
   mx.unlock();
-  const out = outFor(at, bus, 0, ref), level = () => d.gain * gain;
-  out.gain.setTargetAtTime(level(), ctx.currentTime, 0.3);
+  const out = outFor(at, bus, 0, ref), level = () => d.gain * gain, from = ctx.currentTime + (Number.isFinite(when) && when > 0 ? when : 0), now = () => Math.max(from, ctx.currentTime);   // from — cisza do tej chwili (when)
+  out.gain.setTargetAtTime(level(), from, 0.3);
   let inner = null, next = 0;
   if (def.loop) inner = LOOP[d.sound](ctx, out, d.params);
   if (inner) inner.set(d.params);
@@ -509,16 +510,16 @@ export function start(d0, { at = null, bus = 'ambience', gain = 1, every = null,
         setTimeout(() => { try { o2.disconnect(); } catch { /* już */ } }, (len + 1) * 1000);
       }
     },
-    set(params = {}, g = null) { d.params = normalizeSound({ sound: d.sound, params: { ...d.params, ...(params && typeof params === 'object' ? params : {}) } }).params; if (Number.isFinite(g) && g >= 0 && g <= 4) gain = g; if (inner) inner.set(d.params); out.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); },
+    set(params = {}, g = null) { d.params = normalizeSound({ sound: d.sound, params: { ...d.params, ...(params && typeof params === 'object' ? params : {}) } }).params; if (Number.isFinite(g) && g >= 0 && g <= 4) gain = g; if (inner) inner.set(d.params); out.gain.setTargetAtTime(level(), now(), 0.2); },
     move(p) { if (out.pan) mx.move(out.pan, p); },   // źródło w przestrzeni (at): nowe położenie
-    volume(v) { d.gain = Math.max(0, Math.min(2, +v || 0)); out.gain.setTargetAtTime(level(), ctx.currentTime, 0.2); },
+    volume(v) { d.gain = Math.max(0, Math.min(2, +v || 0)); out.gain.setTargetAtTime(level(), now(), 0.2); },
     stop(fade = 0.6) {
       if (!h.playing) return; h.playing = false; live.delete(h);
       const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(0, t, fade / 3);
       setTimeout(() => { if (inner) for (const n of inner.nodes) { try { n.stop(); } catch { /* już */ } } try { out.disconnect(); if (out.pan) out.pan.disconnect(); } catch { /* już */ } }, fade * 1000 + 200);
     },
   };
-  if (!inner) next = ctx.currentTime + Math.random() * ((every || [3, 9])[0]);
+  if (!inner) next = from + Math.random() * ((every || [3, 9])[0]);
   live.add(h); ensureTicker();
   return h;
 }
@@ -548,6 +549,12 @@ export function normalizeAmbience(a = {}) {
 export function ambience(a0, { at = null, ref = 0 } = {}) {
   const a = normalizeAmbience(typeof a0 === 'string' ? (Object.hasOwn(AMBIENCES, a0) ? AMBIENCES[a0] : null) : a0);
   const hs = a.layers.map((l) => start({ sound: l.sound, params: l.params }, { at, ref, bus: 'ambience', gain: l.level, every: l.every, spread: l.spread }));
-  return { def: a, layers: hs, set(i, level) { if (hs[i]) hs[i].set({}, level); a.layers[i].level = level; }, move(p) { hs.forEach((h) => h.move(p)); }, stop(fade = 1.2) { hs.forEach((h) => h.stop(fade)); } };
+  return { def: a, layers: hs, 
+    // poziom warstwy i (0…1.5, jak w opisie tła); zły numer albo poziom — błąd, nic się nie zmienia
+    set(i, level) {
+      if (!hs[i]) throw new Error(`ambience.set: a layer number from 0 to ${hs.length - 1}`);
+      if (!(typeof level === 'number' && Number.isFinite(level) && level >= 0 && level <= 1.5)) throw new Error('ambience.set: level — a number from 0 to 1.5');
+      hs[i].set({}, level); a.layers[i].level = level;
+    }, move(p) { hs.forEach((h) => h.move(p)); }, stop(fade = 1.2) { hs.forEach((h) => h.stop(fade)); } };
 }
 export const stopAll = (fade = 0.5) => { for (const h of [...live]) h.stop(fade); };

@@ -3,6 +3,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { LIQUID_TIME, LIQUID_GLSL } from '../../render/liquid.js';
 import { Grid3D } from './grid3d.js';
+import { travel } from './travel.js';
 
 export const ENVIRONMENTS = ['space'];
 export const STEP = 1 / 60;   // s — jedna klatka gry, z którą liczy step()
@@ -93,7 +94,7 @@ export class Gases {
     this.vel[i3] = (dir.x / l) * c.speed + (Math.random() - 0.5) * c.speed;
     this.vel[i3 + 1] = (dir.y / l) * c.speed + (Math.random() - 0.5) * c.speed;
     this.vel[i3 + 2] = (dir.z / l) * c.speed + (Math.random() - 0.5) * c.speed;
-    this.size[i] = c.size * (0.7 + Math.random() * 0.6);
+    this.size[i] = Math.min(c.maxSize, c.size * (0.7 + Math.random() * 0.6));
     this.seed[i] = Math.random();
     // its own mix of the cloud's colours
     const a = c.colors[(Math.random() * c.colors.length) | 0], b = c.colors[(Math.random() * c.colors.length) | 0], t = Math.random();
@@ -151,17 +152,12 @@ export class Gases {
       const sp = Math.hypot(V[i3], V[i3 + 1], V[i3 + 2]);
       if (!this.pulled[i] && sp > c.maxSpeed) { const k = c.maxSpeed / sp; V[i3] *= k; V[i3 + 1] *= k; V[i3 + 2] *= k; }
       this.pulled[i] = 0;
-      if (this.size[i] < c.maxSize) this.size[i] += c.grow;
+      if (this.size[i] < c.maxSize) this.size[i] = Math.min(c.maxSize, this.size[i] + c.grow);
     }
     const p = { x: 0, y: 0, z: 0 };
     for (let i = 0; i < n; i++) {
       const i3 = i * 3;
-      p.x = P[i3] + V[i3]; p.y = P[i3 + 1] + V[i3 + 1]; p.z = P[i3 + 2] + V[i3 + 2];
-      if (planet && planet.alive && planet.isSolid(p)) {
-        V[i3] *= -0.2; V[i3 + 1] *= -0.2; V[i3 + 2] *= -0.2;
-        continue;
-      }
-      P[i3] = p.x; P[i3 + 1] = p.y; P[i3 + 2] = p.z;
+      if (travel(planet, P, V, i3, p)) { V[i3] *= -0.2; V[i3 + 1] *= -0.2; V[i3 + 2] *= -0.2; }
     }
     this.draw();
   }

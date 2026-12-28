@@ -1,6 +1,6 @@
 // MusicKit · kompozycja: melodia piosenki z jej progresji (wspólna dla odtwarzacza i eksportu MIDI) i piosenka jako
 // plik MIDI (songMidi). Bez Web Audio.
-import { SCALES, ARRANGE, SONGS, RHYTHMS, MOTIFS, rng, clone } from './data.js';
+import { SCALES, ARRANGE, SONGS, RHYTHMS, MOTIFS, DEFAULTS, rng, clone, sane } from './data.js';
 
 // ---------- composing a song's melody (the player and the MIDI export) ----------
 // One cycle of a section's progression, bar by bar: [{ s, l, d }] (start
@@ -72,8 +72,9 @@ function degreeIn(d, base, st) {
 }
 function songRng(p) { return rng(p.seed * 7919 + Object.keys(SONGS).indexOf(p.song) * 101 + 1); }
 function songMidi(paramsIn) {
-  const p = clone(paramsIn), def = SONGS[p.song];
+  const def = paramsIn && SONGS[paramsIn.song];
   if (!def) return null;
+  const p = sane(clone(paramsIn), clone({ ...DEFAULTS, ...def.params }));   // te same zakresy co w odtwarzaczu (tempo 20–300…)
   const st = (SCALES[p.scale] || SCALES.aeolian).steps, n = st.length, root = 36 + p.root, lv = p.levels, Q = 480;
   const r = songRng(p), mel = { verse: composeMelody("verse", def.prog.verse, def.chordBars, r, n), chorus: composeMelody("chorus", def.prog.chorus, def.chordBars, r, n) };
   const motif = MOTIFS[Math.floor(rng(p.seed)() * MOTIFS.length)], chance = rng(p.seed + 17);

@@ -126,8 +126,10 @@ export function build({ detail = 1, depth = 11, kind = 'tetrapod', length = 180,
       const inZ = z >= z0 - 1 && z <= z1 + 1;
       const bedH = Math.max(bed, bedTop - Math.max(0, Math.abs(x) - W / 2 - 6) / 1.5 - Math.max(0, z - z1 - 12) / 1.5);   // the rubble bed's berms
       if (!inZ) return z < z0 - 6 ? bed : bedH;
-      if (x > W / 2) return Math.max(bedH, capTop + 0.5 - (x - W / 2) / 1.5);            // tetrapod berm
-      return x > -W / 2 ? wallTop : bedH;
+      if (x > W / 2 + 0.3) return Math.max(bedH, capTop + 0.5 - (x - W / 2) / 1.5);      // tetrapod berm
+      if (x < -W / 2 - 0.3) return bedH;
+      const u = x - W / 2;                                                                // the slab, and on it the wave wall on the seaward edge
+      return u < -4 ? capTop + 1.4 : u < -3 ? capTop + 1.4 + (wallTop - capTop - 1.4) * (u + 4) : u <= -0.6 ? wallTop : wallTop - 0.6 * (u + 0.6) / 0.9;
     };
   }
 

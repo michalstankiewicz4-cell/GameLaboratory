@@ -46,7 +46,7 @@ export function buildViaduct(points, profile = VIADUCT_PROFILE, { pierEvery = 24
         run.forEach((q, i) => {
           const h = Math.max(0, q.p.y - deck), a = sd * (half + B), b = sd * (half + B + h * 1.5 + 0.3);
           P.push(q.p.x + q.nx * a, q.p.y - deck, q.p.z + q.nz * a, q.p.x + q.nx * b, 0, q.p.z + q.nz * b); N.push(0, 1, 0, 0, 1, 0); U.push(0, q.s / 2, (h * 1.8) / 2, q.s / 2);
-          if (i) { const k = i * 2; if (sd > 0) I.push(k - 2, k, k - 1, k - 1, k, k + 1); else I.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+          if (i) { const k = i * 2; if (sd > 0) I.push(k - 2, k - 1, k, k - 1, k + 1, k); else I.push(k - 2, k, k - 1, k - 1, k, k + 1); }   // lico w górę
         });
         const sg = geo(P, N, U, I); sg.computeVertexNormals(); g.add(mesh(sg, grass, false));
       }

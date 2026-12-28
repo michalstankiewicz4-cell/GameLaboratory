@@ -660,6 +660,8 @@ export function createTreeView(tree) {
       if (!at || at.array !== arr) { at = new THREE.BufferAttribute(arr, size); geo.setAttribute(name, at); }
       at.needsUpdate = true; at.updateRanges.length = 0; at.addUpdateRange(0, cnt * size);
     };
+    // powiększone tablice: stare bufory karty zwalnia tylko dispose geometrii, dopóki należą do niej (przy rysowaniu wraca)
+    { const p = geo.getAttribute('position'), q = geo.getIndex(); if ((p && p.array !== P) || (q && q.array !== I)) geo.dispose(); }
     set('position', P, 3, v); set('normal', Nn, 3, v); set('uv', U, 2, v); set('aBark', A, 3, v); set('aMark', M, 1, v);
     let ia = geo.getIndex(); if (!ia || ia.array !== I) { ia = new THREE.BufferAttribute(I, 1); geo.setIndex(ia); } ia.needsUpdate = true;
     geo.setDrawRange(0, ix);

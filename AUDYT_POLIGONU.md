@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-28: 206 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 90 o scenie i grze, 45 o filmie i 28 o materiałach, grafice i efektach; nieprawdziwych 1 (P-365); do decyzji właściciela 1 (P-67); do sprawdzenia 190.
+- 2026-12-28: 293 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 91 o scenie i grze, 45 o filmie, 28 o materiałach, grafice i efektach oraz 61 o lądzie, wodzie, ulicach, budowlach, blokach, pikselach, sztuce i zombie, 25 o dźwięku; nieprawdziwych 2 (P-352, P-365); do sprawdzenia 103.
 
 ## Punkt wznowienia audytu
 
@@ -38,6 +38,8 @@ niesprawdzone.
 - **Propozycja**  wspólny numer żądania dla zadania UI i synchronicznych operacji API. Sprawdzać go zaraz przed `applyTree` i `after`. Parametry wzrostu zachować w chwili zgłoszenia, również dla ścieżki awaryjnej workera.
 
 ### P-03 · GrowKit · Zwiększenie siatki kory pozostawia stare bufory WebGL **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przed podmianą powiększonych tablic geometria zwalnia stare bufory karty. Próba: bufory po kolejnych latach wzrostu 6, 6, 6, 6, 6 i zero po usunięciu (było do 30 i 24).
 
 - **Kod**  [`js/models/plants/growkit/mesh.js:616`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/models/plants/growkit/mesh.js#L616), [`js/models/plants/growkit/mesh.js:728`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/models/plants/growkit/mesh.js#L728).
 - **Przyczyna**  przy zwiększeniu pojemności tablic podmieniane są atrybuty i indeks tej samej geometrii. Zwalnianie na końcu obejmuje bieżące atrybuty i indeks.
@@ -105,6 +107,8 @@ niesprawdzone.
 
 ### P-11 · Głosy postaci · Nagranie głosu systemowego uruchamia się mimo braku tego głosu w pliku **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przycisk był już wyłączony dla głosu przeglądarki, ale samo nagrywanie tego nie sprawdzało i zawsze zapisywało `.webm`. Teraz odmawia z opisem, a typ pliku pochodzi z rejestratora (`js/labs/shared/recorder.js`).
+
 - **Kod**  [`labs/sound-speech.html:83`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/labs/sound-speech.html#L83), [`labs/sound-speech.html:104`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/labs/sound-speech.html#L104), [`js/labs/sound-speech/voices.js:79`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/sound-speech/voices.js#L79), [`js/audio/voice/voicekit.js:217`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/audio/voice/voicekit.js#L217), [`js/audio/mixer.js:39`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/audio/mixer.js#L39).
 - **Przyczyna**  głos systemowy trafia do `speechSynthesis`, a przycisk „Record the next line” zapisuje wyłącznie strumień miksera. Istniejąca informacja pod wyborem głosu opisuje ograniczenie. Sam przycisk pozostaje jednak aktywny, a po trzech sekundach informuje o zapisaniu pliku bez wybranej wypowiedzi.
 - **Weryfikacja ze stubem Web Speech i rejestratora**  uruchomiono rejestrację strumienia miksera oraz osobną wypowiedź systemową. Interfejs wyświetlił komunikat „Recording…”.
@@ -144,6 +148,8 @@ niesprawdzone.
 
 ### P-16 · Ulice · Ustawienie pogody lub słońca przez API zostawia stare oświetlenie **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): `StreetsApi.set()` ustawia niebo i słońce, zapisuje i odświeża wszystkie kontrolki; wybrana pogoda wyłącza zmienną.
+
 - `StreetsApi.set()` zapisuje nowe wartości i przebudowuje próbkę ulicy, ale omija `sky()`. Pole pogody oraz wartości suwaków słońca też nie są synchronizowane przez `show()`. Ścieżki UI wywołują `sky()` bezpośrednio. W rezultacie API może zwrócić i zapisać ustawienie, którego scena nadal nie pokazuje.
 - Próba procedur ze źródła zapisała `rain` i 2°, ale kontrolowany stan sceny nadal miał `fair` i 32°.
 - Zastosować zaakceptowane ustawienia światła i zaktualizować kontrolki w tej samej operacji. Po zmianie pogody wyczyścić stan poprzedniego cyklu, tak jak przy zmianie listy. [`js/labs/streets/streets.js:93`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/streets/streets.js#L93), [`js/labs/streets/streets.js:122`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/streets/streets.js#L122), [`js/labs/streets/streets.js:180`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/labs/streets/streets.js#L180).
@@ -179,6 +185,8 @@ niesprawdzone.
 - Wyliczać identyfikator treści przez Git z uwzględnieniem atrybutów właściwej ścieżki i użyć tego samego widoku treści dla porównania oraz łączenia. Sprawdzić czysty checkout z normalizacją końca linii i drugi checkout z faktyczną zmianą. [`tools/poligon/git.js:48`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/git.js#L48), [`tools/poligon/compare.js:36`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/tools/poligon/compare.js#L36).
 
 ### P-21 · Minerały · Zakończenie starej przebudowy może przestawić nowszy kadr API **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): kadr ustawia się przy podmianie okazu, i tylko gdy w czasie przebudowy nikt nie ustawił widoku.
 
 - Przycisk zmiany liczby połówek po asynchronicznej kompilacji shaderów zawsze wywołuje `fit()`. W czasie kompilacji można już ustawić nowy okaz z `fit: false` albo użyć `MineralsApi.view()`. Spóźniona kontynuacja przestawia ręcznie ustawioną kamerę.
 - Próba z wstrzymaną kompilacją pokazała kolejność `ręczne ustawienie kadru → fit()` z poprzedniego kliknięcia.
@@ -581,7 +589,7 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-67 · Zapis gry · Wyrwane drzewo ponownie stoi po wczytaniu **[udokumentowane ograniczenie]**
 
-> ⏸ **Prawdziwe, do decyzji właściciela** (2026-12-26): to opisane ograniczenie zapisu gry (`docs/scene/save.md`), nie usterka. Bez zmian.
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): na życzenie właściciela: zapis trąby gracza pamięta wyrwane drzewa (niesione, zjadane, leżące i lecące) z położeniem i prędkością, a drzewa zjedzone i zgubione zostają zjedzone.
 
 - **Kod**  [Odłączenie drzewa i utworzenie bryły w `tornado-player.js:73`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L73-L82), [zapis tylko zjedzonych drzew](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/tornado-player.js#L170-L186), [zapis tylko brył części i odłamków w DestructKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/destruct/world.js#L292-L299).
 - **Przyczyna i skutek**  Wyrwanie usuwa drzewo z listy stojących i tworzy ruchomą bryłę. Gra zapisuje identyfikatory drzew całkowicie pochłoniętych, a DestructKit pomija bryły drzew. Po wczytaniu wyrwane niewchłonięte drzewo wraca na miejsce w scenie i traci prędkość oraz relację z tornadem. Jest to aktualnie opisane ograniczenie zapisu, potwierdzone w działaniu. [Kontrakt zapisu tornada](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/docs/scene/save.md#L65).
@@ -778,6 +786,8 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 - **#432 nadal występuje w 0.192.0.** Otwarcie okna z nieistniejącym drzewkiem wywołało `keep[i].update is not a function` podczas uruchomienia rzeczywistego modułu z izolowanym DOM. [Tworzenie komunikatu zastępczego i aktualizacja bloku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/gameui/gameui.js#L177-L194).
 
 ### P-86 · MusicKit · Zmiana utworu pozostawia aktywne oscylatory starego odtwarzacza **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zwolniony odtwarzacz zatrzymuje też stałe oscylatory (chorus i strojenie).
 
 - **Kod**  [Uruchomienie czterech oscylatorów efektu chorus i modulacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/audio/musickit/musickit.js#L206-L221), [zatrzymanie źródeł i zwalnianie odtwarzacza](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/audio/musickit/musickit.js#L797-L809), [sprzątanie z kontekstem miksera](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/audio/musickit/musickit.js#L837-L840), [wymiana odtwarzacza muzyki sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/music.js#L31-L41).
 - **Przyczyna i skutek**  Odtwarzacz uruchamia cztery stałe oscylatory. Ścieżka `stop()` zatrzymuje pady, dron i tło. Przy wspólnym kontekście sceny `dispose()` odłącza miernik od wyjścia, lecz nie zatrzymuje stałych generatorów. Zmiany utworu i kolejne uruchomienia gry mogą zwiększać liczbę pozostawionych źródeł.
@@ -1227,6 +1237,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-135 · Oznakowanie przerywane jest systematycznie krótsze od zadeklarowanego
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): kreska zaczyna się i kończy dokładnie w swoim miejscu trasy (3 m), próbki prowadzą ją tylko po łuku.
+
 - **Kod**  [Próbkowanie osi trasy co około 0,5 m](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/models/streets/geom.js#L8-L15), [budowa odcinków linii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/models/streets/geom.js#L55-L62).
 - **Przyczyna i skutek**  Kreskę składa się wyłącznie z próbek leżących przed granicą końca. Algorytm nie wstawia wierzchołka na samej granicy. Na prostym odcinku przy próbkach co 0,5 m regularna kreska 3 m ma 2,5 m, a odstęp rośnie o 0,5 m. Przy innej długości trasy zmienia się także błąd położenia kolejnych odcinków.
 - **Potwierdzenie w Node.js**  Z geometrii StreetKit dla prostej 24 m odczytałem zakresy kreski w metrach: 0–2,5, 6–8,5, 12–14,5 i 18–20,5.
@@ -1234,12 +1246,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-136 · Jednojezdniowa ulica o czterech pasach rysuje tylko linię środkową
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): jedna jezdnia ma linię na każdej granicy pasów. Styl linii — jak dotąd z przekroju.
+
 - **Kod**  [Przekrój jezdni i warunki dodawania linii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/models/streets/street.js#L7-L24), [opis przekroju trasy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/docs/models/streets.md#L25-L29).
 - **Przyczyna i skutek**  Dla jezdni bez pasa dzielącego rysowany jest wyłącznie separator na osi. Pętla dodająca oznakowanie między kolejnymi pasami działa tylko dla jezdni z pasem dzielącym. Zwiększenie liczby pasów bez pasa dzielącego poszerza asfalt, ale nie rozdziela pasów tego samego kierunku.
 - **Potwierdzenie w Node.js**  Przekrój miejski z czterema pasami i oznakowaniem został zbudowany przez `buildStreet()`. Środki wszystkich elementów oznakowania przerywanego leżały na osi. Nie powstały linie na granicach pozostałych pasów.
 - **Propozycja**  Rysować granice pasów na podstawie ich rzeczywistych odsunięć. Zachować odrębny styl separatora kierunków i separatorów pasów tego samego kierunku, jeśli przewiduje go profil.
 
 ### P-137 · Skrzyżowanie z przekrojem bez chodników wywołuje wyjątek
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przekrój bez poboczy buduje skrzyżowanie; naroże zostaje jezdnią.
 
 - **Kod**  [Rysowanie warstw naroża i odczyt ostatniego pasa](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/models/streets/street.js#L85-L108).
 - **Przyczyna i skutek**  Po obsłużeniu warstw naroża kod zakłada, że istnieje ostatni element `pr.strips`. Przekrój z pustą listą jest używalny do zbudowania drogi, ale wyjątek w narożu przerywa budowę skrzyżowania.
@@ -1268,12 +1284,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-140 · Skarpy nasypu pod wiaduktem mają widoczną stronę od dołu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): trójkąty skarp mają lico w górę. Skarpa była widoczna (materiał dwustronny), ale z odwróconą normalną.
+
 - **Kod**  [Indeksy trójkątów i przeliczenie normalnych skarpy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/models/streets/viaduct.js#L38-L51).
 - **Przyczyna i skutek**  Kolejność indeksów po obu stronach wiaduktu daje skarpie normalną skierowaną w dół. Zwykły jednostronny materiał odrzuca tę powierzchnię przy oglądaniu z góry, więc zamiast nasypu mogą być widoczne prześwity.
 - **Potwierdzenie w Node.js**  Dla prostego wiaduktu długości 20 m na wysokości 3 m obie siatki skarp miały składową pionową normalnej około −0,859. Ich dodatnie wysokości sięgały około 1,70 m nad grunt.
 - **Propozycja**  Odwrócić kolejność trójkątów obu skarp i sprawdzić znak normalnej przy prostym oraz zakrzywionym przebiegu.
 
 ### P-141 · Rozstaw słupków poniżej 100 m może tworzyć powtórzone oznaczenia
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): krok słupków musi być wielokrotnością 100 m, inny jest odrzucany z opisem.
 
 - **Kod**  [Obliczenie położenia i treści słupka](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/1a17225f62a64bbc3e77e24bb110d9bdc5d88db8/js/models/streets/mileposts.js#L20-L38).
 - **Przyczyna i skutek**  Położenie słupka uwzględnia pełną odległość, a napis zaokrągla ją niezależnie do hektometra. Ustawienie kroku 50 m tworzy różne stacje z tym samym oznaczeniem. Tuż przed pełnym kilometrem zaokrąglenie części hektometrowej do 10 może też podać kilometraż początku tego samego kilometra.
@@ -1341,6 +1361,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-149 · Odczyt biomu przy krawędzi mapy ignoruje jej okresowość
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): na mapie powtarzalnej odczyt biomu zawija współrzędne, na ograniczonej przycina.
+
 - **Kod**  [Przycięcie współrzędnych przed zawinięciem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/envs/land/regionkit.js#L491-L494), [okresowe próbkowanie wysokości](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/envs/land/landkit.js#L171-L187), [zawijanie tekstury biomów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/envs/land/regionkit.js#L475-L485).
 - **Przyczyna i skutek**  `biomeAt()` najpierw ogranicza indeks do brzegu mapy, a dopiero później próbuje go zawinąć. Po ograniczeniu reszta z dzielenia już go nie zmienia. Na powtarzalnej mapie JavaScript może odczytać inny biom dla równoważnych punktów, choć teren i tekstury poprawnie zawijają współrzędne.
 - **Potwierdzenie w Node.js**  Na mapie szerokiej na 20 m w punktach X = 5 i 25 m funkcja wysokości zwróciła 10 m. Odczyt biomu zwrócił odpowiednio umiarkowany i pustynny. Równoważne punkty X = 15 i −5 m także dały różne biomy.
@@ -1348,12 +1370,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-150 · Mała mapa z bojami granicznymi przerywa budowę instancji
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): mapa za mała na linię boi nie ma ich wcale; zły rozstaw jest odrzucany.
+
 - **Kod**  [Wyznaczenie liczby boi i budowa siatki instancjonowanej](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/envs/land/landkit.js#L597-L615).
 - **Przyczyna i skutek**  Stałe odsunięcie 60 m od każdego brzegu jest odejmowane niezależnie od rozmiaru mapy. Poniżej 120 m długość boku staje się ujemna, a konstruktor instancji dostaje ujemną liczbę egzemplarzy. Dotyczy bezpośredniego użycia generatora z małą mapą.
 - **Potwierdzenie w Node.js**  Dla rozmiarów 100 m i 119 m rzeczywisty generator zgłosił `RangeError` przy tworzeniu tablicy macierzy. Dla 120 m powstało zero instancji, a dla 200 m cztery.
 - **Propozycja**  Przy małej mapie dopasować odsunięcie albo utworzyć pusty wynik bez instancji. Walidować również dodatni skończony rozstaw przed obliczeniem liczby elementów.
 
 ### P-151 · Jednokomórkowy teren zwraca wysokość NaN
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): mapa o boku poniżej dwóch próbek jest odrzucana z opisem, a płaska nie dzieli przez zero.
 
 - **Kod**  [Rozmiar danych i normalizacja rozpiętości](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/envs/land/landkit.js#L92-L116), [wyliczenie wysokości i statystyk](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/envs/land/landkit.js#L118-L137).
 - **Przyczyna i skutek**  Przy jednej próbce minimum i maksimum są identyczne. Normalizacja dzieli zero przez zero. Wynik może potem trafić do próbkowania wysokości, statystyk i tekstur, mimo że generator zwraca obiekt jak dla poprawnego terenu. Dotyczy użycia generatora poza wartościami typowymi dla suwaka laboratorium.
@@ -1613,6 +1639,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-183 · Okręty stojące daleko od siebie kołyszą się, jakby były w tym samym miejscu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): okręt bierze fale w swoim miejscu i kursie, z tej samej wody co inne jednostki (`stage.waterAt`).
+
 - **Kod**  [Współrzędne próbek kołysania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/water/ship.js#L51-L63), [pozycja okrętu w scenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L94-L103), [próbki wody świata](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/shared/stage.js#L310-L317).
 - **Przyczyna i skutek**  Okręt w scenie dzieli widoczną wodę z innymi modelami. Symulator kołysania próbuje fal na osiach kadłuba w okolicy lokalnego zera, biorąc pod uwagę własne przesunięcie wzdłużne. Pomija położenie X/Z i kurs okrętu.
 - **Potwierdzenie w Node.js**  Dwa nieruchome okręty w odległości 15,71 m w kierunku rozchodzenia się kontrolnej fali miały `heave = 0` po 10 s. WaterKit w tych samych współrzędnych zwrócił odpowiednio 0 i 2 m.
@@ -1645,12 +1673,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-187 · Wyłączenie trąb w cyklonie pozostawia aktywną trąbę z poprzedniej klatki
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): wyłączenie trąb albo cyklonu gasi trąbę z pogody; ustawiona ręcznie zostaje.
+
 - **Kod**  [Parametr trąb w oknie cyklonu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/look/cyclone-window.js#L28-L42), [tworzenie i czyszczenie trąby w danych cyklonu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/sky/cyclone.js#L94-L101), [przekazanie do laboratorium wyglądu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/look/look.js#L164-L172).
 - **Przyczyna i skutek**  Po przełączeniu `spouts` na fałsz symulator zwraca pusty stan trąby. Odbiornik aktualizuje `S.sky.tornado` tylko wtedy, gdy `spouts` jest prawdziwe. Trąba przypisana przez poprzednie wywołanie pozostaje aktywna.
 - **Potwierdzenie w Node.js**  Dla nieruchomego cyklonu z okiem 25 km i odległością 50 km powstała trąba o sile 0,426. Po wyłączeniu trąb cyklon zwrócił `tornado: null`, a funkcja aplikująca w laboratorium pozostawiła wcześniejszy obiekt i siłę.
 - **Propozycja**  Przy wyłączeniu opcji usuwać trąbę utworzoną przez cyklon. Pozostawić trąby ustawione niezależnie według jawnej informacji o źródle.
 
 ### P-188 · Poza narożnikiem mapy fizyka i shader wyznaczają różną wysokość gruntu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): fizyka liczy odległość za narożnikiem mapy tak jak shader.
 
 - **Kod**  [Odległość stosowana w JS](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/land/landkit.js#L173-L191), [odległość stosowana przez shader terenu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/land/landkit.js#L237-L253).
 - **Przyczyna i skutek**  Poza mapą oba odczyty interpolują wysokość między krańcem mapy i terenem poza nią na odcinku 300 m. Odczyt JS liczy maksimum wyjścia w jednej osi. Shader używa długości wektora od narożnika do próbki. Wzdłuż pojedynczej krawędzi wzory dają tę samą odległość.
@@ -1659,6 +1691,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-189 · Płycizna i osłonięty akwen tłumią widoczne fale, lecz jednostka dostaje pełne fale
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): wysokość wody dla fizyki ma to samo tłumienie co shader: płycizna, osłonięte wody i lód (`calmAt` w RegionKit), także w laboratorium lądu.
+
 - **Kod**  [Wysokość wody z poziomu sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/shared/stage.js#L309-L317), [tłumienie wody w shaderze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/water/waterkit.js#L323-L338), [amplitudy RegionKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/land/regionkit.js#L20-L24), [woda przekazywana do jednostki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L211-L228).
 - **Przyczyna i skutek**  Geometria wody tłumi amplitudę zależnie od głębokości i typu akwenu. Zapytanie o fizyczną wysokość wody przekazuje nietłumioną falę do obliczeń wyporności. Dotyczy również nieruchomego modelu, niezależnie od przesuniętych współrzędnych kołysania dużych okrętów z P-183.
 - **Potwierdzenie w Node.js**  Kontrolna fala o wysokości 2 m dała `waterAt() = 2` nad dnem na −0,5 m. Dla tej samej fazy na płytkiej, osłoniętej wodzie przeliczenie wzoru shadera ze współczynnikiem portu 0,15 dało 0,036 m. Próbę wykonano bez WebGL, z wyłączonymi dodatkowymi składnikami lodu i śladu statku.
@@ -1666,12 +1700,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-190 · Ustawienie bariery górskiej w gotowych układach wody zamienia się w niewidzialną ścianę
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): góry na brzegu mapy buduje jedna funkcja dla każdego układu wód. Wycinek planety zostaje ze ścianą, bo ma własne wysokości.
+
 - **Kod**  [Opis opcji mapy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/docs/labs/land.md#L124-L131), [wybór bariery w laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/land/land.js#L238-L248), [normalizacja bariery w RegionKit](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/land/regionkit.js#L499-L523).
 - **Przyczyna i skutek**  Ta sama opcja w laboratorium obowiązuje przy różnych układach. Ścieżka układów takich jak estuarium podmienia `mountains` na `wall`. Nie buduje gór na granicy, a teren poza mapą schodzi do domyślnej głębokości wody.
 - **Potwierdzenie w Node.js**  Dla `barrier: mountains` i identycznych parametrów moduł zwrócił dla `single` barierę górską, ponad 222 m przy kontrolnej krawędzi i 300 m za mapą. Dla `estuary` zwrócił `wall`, około 7 m przy krawędzi i −50 m za mapą.
 - **Propozycja**  Współdzielić budowę górskiej krawędzi między obsługiwanymi układami albo wyraźnie ograniczyć dostępność opcji w interfejsie i API. Uzgodnić odczyt stanu z rzeczywistym typem bariery.
 
 ### P-191 · Biom pustynny zmienia wysokości pobrane z oryginalnego modelu planety
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): wycinek planety zachowuje wysokości planety; biom daje mu tylko wygląd gruntu.
 
 - **Kod**  [Kontrakt wycinka gruntu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/docs/labs/land.md#L176-L184), [próbkowanie i wybór biomu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/land/planet.js#L40-L67), [obróbka wysokości przez biom](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/land/regionkit.js#L417-L434), [wywołanie dla wycinka planety](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/land/regionkit.js#L499-L509).
 - **Przyczyna i skutek**  Wycinek planety ma odwzorowywać wysokości z tego samego próbnika co glob. RegionKit uruchamia jednak dla planety również kształtowanie wysokości przez biom. Biom pustynny, przypisywany m.in. dla Marsa, przekształca otrzymany profil w płaskowyże i wydmy.
@@ -1739,6 +1777,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Do ruchu użyć pełnego okna wysokości i promienia postaci, np. zamiatania kapsułą. Przy pozostaniu przy sondach dodać sprawdzenie prześwitu głowy i górnych krawędzi przeszkód.
 
 ### P-200 · Edycja wyniku podglądu cyklonu zmienia kolejne odczyty jego parametrów
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): odczyty cyklonu zwracają kopie z własnymi wektorami i ustawieniami.
 
 - **Kod**  [Obiekty i wektory w wyniku pogody](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/sky/cyclone.js#L83-L101), [odczyt parametrów i wyniki kroku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/envs/sky/cyclone.js#L110-L118), [publiczny odczyt laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/look/look.js#L188-L195).
 - **Przyczyna i skutek**  Odczyt kopiuje tylko pola najwyższego poziomu. Wektory i zagnieżdżone ustawienia nadal należą do stanu przechowywanego przez cyklon. Konsument podglądu może więc zmienić wynik kolejnego zapytania bez użycia ustawień cyklonu. Zapisane opcje i odczyty pogody mogą się wtedy wzajemnie wykluczać.
@@ -1993,6 +2033,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-229 · Synteza formantowa gubi spółgłoski na końcu słowa
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): plan mowy ma spółgłoski z końca wyrazu, w dźwięku i w ruchu ust. Wysokość samogłosek zostaje ta sama.
+
 - **Kod**  [zapis końcowych spółgłosek w sylabach](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/voice/voicekit.js#L101-L116), [tworzenie wspólnego planu mowy i ust](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/voice/voicekit.js#L124-L145).
 - **Przyczyna i skutek**  Podział tekstu zachowuje końcowe spółgłoski w `tail`, lecz plan tworzy zdarzenia tylko dla początku sylaby i samogłoski. Wyrazy różniące się końcówką mogą dać identyczny dźwięk formantowy i animację ust.
 - **Potwierdzenie w Node.js**  Przy identycznym generatorze losowym `planBabble("kot")` i `planBabble("ko")` zwróciły identyczne plany. Zdarzenia obejmowały `k`, `o` oraz przerwę.
@@ -2000,12 +2042,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-230 · Eksport MIDI dopuszcza zerowe tempo
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): eksport MIDI używa tych samych zakresów co odtwarzacz (`sane` w `data.js`).
+
 - **Kod**  [bezpośredni odczyt parametrów eksportu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/musickit/compose.js#L74-L81), [zapis zdarzenia tempa MIDI](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/musickit/compose.js#L155-L167), [walidacja tempa odtwarzacza](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/musickit/musickit.js#L88-L118).
 - **Przyczyna i skutek**  Odtwarzacz sprawdza tempo w zakresie 20–300. Eksporter utworu bierze tempo bezpośrednio z parametrów i zapisuje wynik w bajtach. Wartość zero tworzy zdarzenie o zerowym czasie ćwierćnuty.
 - **Potwierdzenie w Node.js**  Eksport `firstlight` z tempem równym 0 zapisał zdarzenie `FF 51 03 00 00 00`.
 - **Propozycja**  Użyć wspólnej walidacji tempa w odtwarzaczu i eksporterze. W próbie kontrolnej odczytać z pliku MIDI wartość dla poprawnego tempa i odrzucanych ustawień.
 
 ### P-231 · Błąd uruchomienia nagrywania zostawia mikser bez szyn
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): mikser udostępnia kontekst dopiero z całym grafem, a po błędzie próbuje od nowa. Bez nagrywania gra zwyczajnie.
 
 - **Kod**  [kolejność tworzenia grafu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/mixer.js#L28-L47), [warunek uruchomienia i dostęp do szyn](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/mixer.js#L49-L66).
 - **Przyczyna i skutek**  Mikser zapisuje `ctx` przed utworzeniem szyn i próbuje skonfigurować nagrywanie w tym samym przebiegu. Błąd tworzenia wyjścia dla nagrywania przerywa start. Kolejne wywołania widzą zapisany kontekst i zakładają, że graf już działa.
@@ -2028,12 +2074,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-234 · Nagranie muzyki dostaje rozszerzenie WebM także w innym formacie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): typ i rozszerzenie pliku pochodzą z rejestratora.
+
 - **Kod**  [wybór rejestratora i budowa pliku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/sound/sound.js#L105-L119).
 - **Przyczyna i skutek**  Jeśli przeglądarka nie obsługuje żądanej kombinacji WebM i Opus, laboratorium pozwala rejestratorowi wybrać domyślny format. Na końcu zawsze etykietuje otrzymane bajty jako `audio/webm` i zapisuje je z rozszerzeniem `.webm`.
 - **Potwierdzenie w Node.js**  Podstawiony rejestrator wybrał `audio/mp4`. Ścieżka zapisu nadal wysłała do pobrania plik `.webm` z etykietą `audio/webm`.
 - **Propozycja**  Odczytać rzeczywisty typ z rejestratora albo fragmentów nagrania i powiązać go z rozszerzeniem pliku. Przetestować wymuszony format oraz format domyślny.
 
 ### P-235 · Nieudana próba startu może zablokować następne nagranie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): błąd startu jest pokazany i nie blokuje następnego nagrania.
 
 - **Kod**  [stan rejestratora, start i oba przyciski](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/sound/sound.js#L105-L130).
 - **Przyczyna i skutek**  `rec` otrzymuje obiekt przed `rec.start()`. Gdy start rzuci wyjątek, uchwyt pozostaje przy nieaktywnym rejestratorze. Kliknięcie Record przechodzi wtedy do `stopRec()`, który pomija nieaktywny rejestrator i nie zwalnia uchwytu. Przycisk nagrania z limitem też nie podejmuje nowej próby.
@@ -2042,6 +2092,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-236 · Nagranie 60 s może zatrzymać się już po 59,75 s
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): limit liczony jest w milisekundach, zaokrąglenie tylko w napisie.
+
 - **Kod**  [zegar nagrania i porównanie z limitem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/sound/sound.js#L119-L130).
 - **Przyczyna i skutek**  Ten sam zaokrąglony czas służy do prezentacji oraz do zatrzymania nagrania. Po odczycie 59,75 s etykieta pokazuje 60 s, a warunek limitu już wywołuje `stop()`.
 - **Potwierdzenie w Node.js**  Próba z zegarem ustawionym na 59 750 ms dała odczyt `Recording… 60 s / 60` i pobranie nagrania w tym samym kroku.
@@ -2049,12 +2101,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-237 · Krótki wektor zmienia część współrzędnych słuchacza przed błędem
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): położenie słuchacza i źródła zmienia się tylko dla trzech skończonych współrzędnych.
+
 - **Kod**  [pozycja słuchacza i źródła dźwięku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/mixer.js#L79-L98).
 - **Przyczyna i skutek**  Sprawdzenie skończoności akceptuje krótsze wektory. Przypisania odbywają się kolejno, więc po zmianie `x` i `y` pole `z` otrzymuje `undefined`. Podobny warunek ma ustawianie pozycji źródła.
 - **Potwierdzenie w Node.js**  Po prawidłowej pozycji `[0, 0, 9]`, wejście `[1, 2]` spowodowało błąd przy `z` w kontrolowanym interfejsie Web Audio. Zarejestrowana pozycja w momencie błędu to `[1, 2, 9]`.
 - **Propozycja**  Przed zmianą któregokolwiek pola sprawdzić trzy składowe każdego wymaganego wektora. Dodać próby długości 0, 2 i 3 oraz wektora zawierającego nieliczbową wartość.
 
 ### P-238 · Pauza zegara audio może wyciszyć kwestię przed jej odtworzeniem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): efekty mowy odpinają się według zegara dźwięku, więc pauza ich nie ucina.
 
 - **Kod**  [harmonogram wypowiedzi i odłączenie grafu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/voice/voicekit.js#L212-L228).
 - **Przyczyna i skutek**  Start i koniec wypowiedzi są wyrażone w czasie AudioContext. Odłączenie efektów używa zegara ściennego. Jeśli AudioContext długo pozostaje zawieszony, zegar ścienny odłącza graf zanim zaplanowana mowa przejdzie przez wyjście.
@@ -2083,6 +2139,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Użyć jednej wartości do prezentacji i zatwierdzenia po zastosowaniu tych samych reguł ograniczenia oraz precyzji. Jeśli potrzebna jest precyzyjniejsza wartość, pokazać ją również w polu.
 
 ### P-242 · Po zmianie ziarna MIDI zawiera inną melodię niż odtwarzacz
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zmiana ziarna albo skali przelicza plan melodii grającego utworu. Próba: te same nuty co przy ziarnie ustawionym od początku.
 
 - **Kod**  [planowanie i użycie melodii odtwarzacza](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/musickit/musickit.js#L525-L555), [zmiana ziarna i eksport](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/musickit/musickit.js#L811-L839), [przeliczenie melodii MIDI](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/musickit/compose.js#L73-L79), [opis melodii i eksportu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/docs/labs/sound.md#L104-L124).
 - **Przyczyna i skutek**  `setParams()` po zmianie ziarna zmienia generator, ale zachowuje plan melodii bieżącego utworu. Eksport komponuje nowy plan z aktualnego ziarna. Rozbieżność obejmuje zapisane nuty melodii.
@@ -2133,12 +2191,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-249 · Zmiana poziomu warstwy tła może rozjechać opis z dźwiękiem lub rzucić wyjątek
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zły numer warstwy albo poziom to błąd z opisem i nic się nie zmienia.
+
 - **Kod**  [warunek zmiany poziomu uchwytu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/sfx/sfxkit.js#L488-L490), [normalizacja i aktualizacja warstwy tła](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/sfx/sfxkit.js#L512-L527).
 - **Przyczyna i skutek**  `ambience.set()` sprawdza istnienie uchwytu przed zmianą dźwięku, ale zawsze modyfikuje odpowiadający mu rekord. Nieistniejący indeks daje wyjątek, a odrzucony poziom trafia do opisu mimo zachowania starego wzmocnienia.
 - **Potwierdzenie w Node.js**  Tło z jedną warstwą na poziomie 0,5 po `set(2, 0.8)` zgłosiło wyjątek. Po `set(0, -1)` opis zwracał −1, a kontrolowany Web Audio zachował wzmocnienie 0,5.
 - **Propozycja**  Sprawdzać indeks i zakres raz, przed zmianą uchwytu oraz opisu. W obu przypadkach zwracać jawny wynik albo stosować tę samą znormalizowaną wartość.
 
 ### P-250 · Opóźnienie startu jest ignorowane dla dźwięku ciągłego
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): dźwięk ciągły zaczyna się i kończy z podanym opóźnieniem.
 
 - **Kod**  [rozdzielenie dźwięków jednorazowych i ciągłych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/sfx/sfxkit.js#L451-L458), [uruchomienie pętli](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/audio/sfx/sfxkit.js#L469-L478).
 - **Przyczyna i skutek**  Gałąź `play()` dla ciągłego dźwięku uruchamia pętlę od razu i zwraca koniec za cztery sekundy. Opcja `when` działa jedynie w ścieżce jednorazowej, więc ten sam sposób wywołania zachowuje się różnie po zamianie efektu na ciągły.
@@ -2203,6 +2265,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-257 · Laboratorium po odświeżeniu pokazuje własne tło, ale odtwarza las
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): start strony, lista i powrót do lasu używają jednej funkcji wyboru tła.
+
 - **Kod**  [odczyt wyboru tła i inicjalizacja](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L15-L20), [ustawienie zapisanego wyboru w selektorze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L79-L85), [odczyt zasobu dopiero po zmianie selektora](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L103-L108).
 - **Przyczyna i skutek**  Zapis trzyma wybór zasobu w postaci `asset:nazwa`. Początkowa definicja szuka tej wartości wyłącznie w gotowych tłach i przechodzi na las. Selektor przywraca nazwę zasobu bez wywołania procedury odczytu.
 - **Potwierdzenie w Node.js**  Kod inicjalizacji z `asset:Custom` i dostępnym zasobem zawierającym `rain` pozostawił zapisany wybór `asset:Custom`, ale zbudował warstwy gotowego tła z `wind`.
@@ -2246,12 +2310,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-262 · Przeciągnięcie źródła poza podkładkę ustawia je daleko poza widokiem
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): źródło nie wychodzi poza podkładkę.
+
 - **Kod**  [przeliczanie położenia i przechwytywanie wskaźnika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L118-L131).
 - **Przyczyna i skutek**  Podkładka nadal odbiera ruch wskaźnika po opuszczeniu kontenera podczas przeciągania. Przeliczenie nie ogranicza współrzędnych do jej rozmiaru. Znacznik i późniejsze położenie dla dźwięku wypadają poza zakresem pokazywanym w kontrolce.
 - **Potwierdzenie w Node.js**  Dla podkładki 100 × 100 ruch do `(200, −100)` ustawił znacznik na `left: 200%`, `top: −100%` oraz źródło `[90, 0, −90]` przy rozmiarze opisanym liczbą 30.
 - **Propozycja**  Ograniczyć współrzędne wskaźnika do granic interakcji. Stosować taki sam zakres do zapisu, położenia znacznika i położenia źródła.
 
 ### P-263 · Uszkodzony zapis pozycji zatrzymuje start laboratorium efektów dźwiękowych
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zapisana pozycja jest sprawdzana, zła wraca do domyślnej.
 
 - **Kod**  [scalanie lokalnego zapisu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L15-L20), [odczyt pozycji przez podkładkę](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L119-L125), [początkowe rysowanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L165-L168).
 - **Przyczyna i skutek**  Zapis lokalny jest scalany bez sprawdzenia formatu `pos`. `showPad()` destrukturyzuje pozycję nawet przy wyłączonej opcji przestrzennej. Zapis z `pos: null` przerywa końcową inicjalizację.
@@ -2278,12 +2346,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-266 · SpeechKit pomija znak minus podczas czytania liczb
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): minus przed liczbą jest czytany; łącznik i zakres (3–5) zostają jak dotąd.
+
 - **Kod**  [zamiana liczby na słowa](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/speech/g2p.js#L28-L37), [wyszukiwanie liczb i tokenów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/speech/g2p.js#L46-L60).
 - **Przyczyna i skutek**  Rozpoznawanie zamienia na słowa same cyfry bez poprzedzającego znaku. Sam znak minus odpada przy podziale na tokeny, więc ujemne pomiary są czytane jako dodatnie.
 - **Potwierdzenie w Node.js**  `-12` i `12` dały ten sam pojedynczy token `dwanaście` oraz identyczną transkrypcję IPA.
 - **Propozycja**  Rozpoznawać znak w kontekście liczby i zachowywać go jako `minus`. Rozróżniać znak liczby, myślnik i zapis zakresu.
 
 ### P-267 · Czytanie części dziesiętnej gubi zera i zmienia wartość liczby
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zera na początku części dziesiętnej są czytane („dwa przecinek zero zero pięć”).
 
 - **Kod**  [odczyt wartości całkowitych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/speech/g2p.js#L28-L37), [odczyt części dziesiętnej](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/speech/g2p.js#L46-L52).
 - **Przyczyna i skutek**  Dla najwyżej trzech cyfr za przecinkiem część ułamkowa jest zamieniana na liczbę całkowitą. Zera na początku tej części znikają, co może dać tę samą wymowę dla różnych wartości.
@@ -2292,12 +2364,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-268 · Bardzo długa liczba może zmienić cyfry w trybie czytania po jednej
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): ciąg dłuższy niż 12 cyfr czytany jest z napisu, cyfra po cyfrze.
+
 - **Kod**  [ścieżka czytania cyfr dla liczb od biliona](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/speech/g2p.js#L28-L37), [konwersja tekstu przed odczytem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/speech/g2p.js#L46-L52).
 - **Przyczyna i skutek**  Długa sekwencja cyfr jest najpierw zamieniana na `Number`. Traci precyzję, zanim algorytm ponownie zamieni ją na tekst i zacznie czytać po jednej cyfrze.
 - **Potwierdzenie w Node.js**  Dla `12345678901234567` dwie końcowe cyfry przeczytano jako `sześć osiem`. W tekście ostatnią cyfrą było 7.
 - **Propozycja**  Przekazywać oryginalny ciąg znaków do trybu czytania cyfr. Używać `Number` do wymowy słownej tylko w bezpiecznym, obsługiwanym zakresie.
 
 ### P-269 · Łączenie przyimków może zgubić jedną spółgłoskę z tekstu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): kilka przyimków z rzędu łączy się w kolejności.
 
 - **Kod**  [łączenie przyimków i składanie wejścia fonetycznego](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/speech/g2p.js#L173-L193).
 - **Przyczyna i skutek**  Przy dwóch kolejnych przyimkach `w` i `z` pętla najpierw przypisuje drugi do wyrazu, potem nadpisuje go pierwszym. Pole widoczne w opisie może zawierać oba, ale wejście do transkrypcji zachowuje tylko pierwszy.
@@ -2306,6 +2382,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-270 · Zmiana głosu przez SpeechApi rozjeżdża odtwarzanie z wykresem i WAV
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przeliczenie głosu zatrzymuje starą wypowiedź.
+
 - **Kod**  [przeliczenie wyniku i start konkretnego bufora](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-speech/speechkit.js#L84-L109), [rysowanie, zmiana parametrów i eksport wyniku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-speech/speechkit.js#L218-L246).
 - **Przyczyna i skutek**  `SpeechApi.set()` przelicza próbki, wykres i wynik do eksportu. Jeśli trwa wypowiedź, źródło nadal odtwarza poprzedni bufor, a usta zachowują poprzedni plan. Wykres i stan API używają już nowej wypowiedzi.
 - **Potwierdzenie w Node.js**  Po zmianie parametru kontrolowany odtwarzacz grał stary bufor z dwiema próbkami i planem `old`. Stan i eksport pobierały nowy wynik z trzema próbkami i planem `new`. Nie wywołano zatrzymania źródła.
@@ -2313,12 +2391,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-271 · VoiceApi zgłasza mowę przeglądarki również bez wypowiedzi
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): pusty tekst to błąd, a brak mowy w przeglądarce daje `{ browser: false }` i komunikat.
+
 - **Kod**  [sprawdzenie tekstu i komunikat wypowiedzi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-speech/voices.js#L65-L73), [wynik wywołania VoiceApi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-speech/voices.js#L97-L105), [brak syntezy przeglądarkowej](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/voice/voicekit.js#L47-L63).
 - **Przyczyna i skutek**  `VoiceApi.say()` zwraca `{ browser: true }` dla każdego wyniku bez czasu końca. Obejmuje to pusty tekst oraz brak systemowej syntezy, kiedy nie powstaje wypowiedź.
 - **Potwierdzenie w Node.js**  Pusty tekst i poprawny tekst w środowisku bez `speechSynthesis` zwróciły identyczne `{browser: true}`. W pierwszym przypadku status poprosił o tekst, a w drugim wyświetlił komunikat o mówieniu mimo braku wypowiedzi.
 - **Propozycja**  Wymagać niepustego tekstu i zwracać jawny wynik po sprawdzeniu `utterance`. Używać tego samego wyniku do ustawienia statusu w laboratorium.
 
 ### P-272 · Kliknięcie nagrywania głosu dwukrotnie uruchamia dwa rejestratory
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): nagrywa najwyżej jeden rejestrator naraz.
 
 - **Kod**  [zastępowanie wypowiedzi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-speech/voices.js#L65-L76), [niezależny cykl każdego nagrania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-speech/voices.js#L79-L88).
 - **Przyczyna i skutek**  Każde kliknięcie tworzy odrębny rejestrator wspólnego wyjścia. Kolejne kliknięcie zmienia wypowiedź, lecz pierwszy rejestrator do końca swojego odliczania nadal zbiera próbki. Jego zakończenie nadpisuje wspólny stan, nawet gdy kolejne nagrywanie trwa.
@@ -2336,12 +2418,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-274 · Literówka w opisie dźwięku może zapisać eksplozję zamiast wybranego efektu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): nieznany dźwięk w opisie jest odrzucany z listą.
+
 - **Kod**  [walidacja wejścia i zapis SfxApi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-effects/sound-effects.js#L143-L155), [typ zastępczy normalizacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/sfx/sfxkit.js#L55-L63).
 - **Przyczyna i skutek**  API sprawdza poprawność ID podanego jako napis, lecz dowolny obiekt przechodzi ten krok. Nieznane `sound` z opisu zostaje zamienione na domyślną eksplozję i zapisane bez informacji o zmianie.
 - **Potwierdzenie w Node.js**  `SfxApi.save('test', 'birdx')` zgłosiło błąd. `SfxApi.save('test', {sound: 'birdx'})` zwróciło sukces, a zapis miał `sound: 'explosion'`.
 - **Propozycja**  Sprawdzać ID również wewnątrz jawnego opisu. Zachować zachowanie domyślne tam, gdzie opis nie deklaruje typu i wywołanie wyraźnie go dopuszcza.
 
 ### P-275 · VoiceKit może wybrać brytyjski głos mimo ustawienia angielskiego USA
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): głos z tym samym regionem ma pierwszeństwo przed samym językiem.
 
 - **Kod**  [oddzielne opcje en-GB i en-US](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/sound-speech/voices.js#L22-L36), [filtrowanie głosów oraz wybór pierwszego](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/voice/voicekit.js#L41-L56).
 - **Przyczyna i skutek**  Lista filtruje tylko dwie pierwsze litery języka. Domyślna synteza wybiera pierwszy głos z listy i przepisuje jego język do wypowiedzi nawet wtedy, gdy później na liście znajduje się wariant dokładnie zgodny z ustawieniem.
@@ -2863,12 +2949,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-337 · Ugryzienie przeskalowanej bryły usuwa bloki poza zadanym promieniem
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): ugryzienie liczy odległość w metrach świata, także w powiększonej bryle.
+
 - **Kod**  [js/models/blocks/blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/blocks/blockkit.js#L205-L231).
 - **Przyczyna i skutek**  `bite()` przelicza środek ugryzienia do współrzędnych lokalnych bryły, ale używa promienia świata w lokalnym porównaniu odległości. Po powiększeniu bryły zakres usunięcia rośnie razem z nią, choć żądany promień w metrach nie zmienił się.
 - **Potwierdzenie w Node.js**  Na rzeczywistym modelu Three.js ze skalą 3 wywołanie z promieniem 1,2 m usunęło cztery bloki, w tym trzy o środkach 3 m od punktu ugryzienia.
 - **Propozycja**  Porównywać odległości środków bloków w układzie świata. Dla skalowania równomiernego można przeliczyć promień na jednostki lokalne przed wyznaczeniem zakresu siatki.
 
 ### P-338 · Promień wskazywania może ominąć przecięty narożnik wokselu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): promień przechodzi komórka po komórce. Próba: 291 losowych promieni, żaden nie ominął bloku.
 
 - **Kod**  [js/models/blocks/blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/blocks/blockkit.js#L205-L216) · [js/models/blocks/blockkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/blocks/blockkit.js#L232-L237) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L88-L95).
 - **Przyczyna i skutek**  `raycast()` sprawdza dyskretne punkty w odstępach połowy boku wokselu. Krótszy odcinek przecięcia przy narożniku może mieścić się między próbkami. Kliknięcie może przez to nie trafić w bryłę albo wskazać następny blok.
@@ -2877,12 +2967,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-339 · Oddziaływanie wody i lawy zależy od kolejności zapisu kropel
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): styk wody z lawą liczy się z parametrów obu cieczy, więc nie zależy od kolejności.
+
 - **Kod**  [js/behaviors/space/liquids.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/liquids.js#L102-L129) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L159-L174).
 - **Przyczyna i skutek**  Każda para jest liczona raz. Wzór wybiera zasięg, odległość spoczynkową i siłę odpychania z rodzaju kropli o niższym indeksie. Przy różnych ustawieniach wody i lawy ta sama konfiguracja może otrzymać inną siłę po zamianie kolejności powstania kropel.
 - **Potwierdzenie w Node.js**  Przy odległości 0,3 m oraz zasięgach 0,2 m dla wody i 1 m dla lawy zapis od wody dał zerową siłę. Po zamianie kolejności rodzajów wartość siły wyniosła około 0,0016 na kroplę.
 - **Propozycja**  Wyznaczać parametry kontaktu symetrycznie z obu materiałów. Sprawdzić tę samą parę w obu kolejnościach.
 
 ### P-340 · Chmura gazu rośnie ponad ustawiony rozmiar maksymalny
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): rozmiar początkowy i każdy krok wzrostu są ograniczone do `maxSize`.
 
 - **Kod**  [js/behaviors/space/gases.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/gases.js#L87-L100) · [js/behaviors/space/gases.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/gases.js#L140-L155).
 - **Przyczyna i skutek**  Warunek wzrostu sprawdza bieżący rozmiar, po czym dodaje cały krok. Gdy do granicy brakuje mniej niż jeden krok, wynik zostaje powyżej granicy. Losowanie rozmiaru początkowego także nie uwzględnia `maxSize`.
@@ -2891,12 +2985,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-341 · Szybkie cząstki mogą przejść przez pełny woksel
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): odcinek ruchu sprawdzany jest co pół bloku; cząstka zatrzymuje się przed pierwszym blokiem (`js/behaviors/space/travel.js`).
+
 - **Kod**  [js/behaviors/space/liquids.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/liquids.js#L141-L152) · [js/behaviors/space/gases.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/gases.js#L156-L166) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L159-L174).
 - **Przyczyna i skutek**  Ruch cieczy i gazu sprawdza zajętość tylko w punkcie docelowym. Po zwiększeniu prędkości albo przy przyciąganiu cząstka może zacząć i zakończyć krok po przeciwnych stronach przeszkody, bez odbicia.
 - **Potwierdzenie w Node.js**  W rzeczywistym module cieczy kropla ruszyła z −0,1 m o 0,5 m przy zajętym odcinku 0–0,2 m. Zakończyła krok przy 0,4 m bez zmiany prędkości.
 - **Propozycja**  Sprawdzać zajęte komórki wzdłuż odcinka ruchu albo dzielić krok według rozmiaru wokselu i zatrzymywać się przy pierwszym kontakcie.
 
 ### P-342 · Zmiana ustawień kropli pomija zwolnienie bufora instancji
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zmiana ustawień zwalnia też bufory instancji kropel.
 
 - **Kod**  [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L63-L71) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L171-L175) · [js/behaviors/space/liquids.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/behaviors/space/liquids.js#L41-L68).
 - **Przyczyna i skutek**  `makeFx()` usuwa siatki kropel i zwalnia ich geometrię oraz materiał, ale nie wywołuje `InstancedMesh.dispose()`. Bufor macierzy należy do siatki, więc zwolnienie geometrii nie wystarcza do jego sprzątnięcia w rendererze.
@@ -2905,12 +3003,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-343 · Zmiana konstrukcji podczas podnoszenia zatrzymuje animację laboratorium
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): podnoszenie platformy czeka, gdy pokazana jest inna budowla.
+
 - **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L127) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L194-L197) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L211-L225) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L261-L266) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L297-L300).
 - **Przyczyna i skutek**  Przy zmianie modelu pozostaje aktywna faza `jack.phase`. Następna klatka wywołuje `stepJack()` na wybranym modelu, nawet gdy ten nie ma wymiarów platformy. Odczyt `st.dim.draught` rzuca przed zaplanowaniem kolejnej klatki.
 - **Potwierdzenie w Node.js**  Przekazałem funkcji z kodu aktywną fazę `legs down` i model bez `dim` odpowiadający nabrzeżu. Próba zakończyła się błędem odczytu `draught`.
 - **Propozycja**  Kończyć lub zawieszać fazę przy zmianie konstrukcji i wykonywać `stepJack()` tylko dla modelu udostępniającego mechanizm podnoszenia.
 
 ### P-344 · Pływająca platforma unosi kadłub bez zamocowanych nóg
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): na fali kadłub i podniesione nogi unoszą się razem.
 
 - **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L148-L154) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L263-L269) · [js/models/structures/offshore/super300.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/offshore/super300.js#L184-L205).
 - **Przyczyna i skutek**  Model ustawia kadłub i nogi jako osobne grupy. Po zakończeniu opuszczania na wodę funkcja klatki dodaje wysokość fali wyłącznie do kadłuba. Podniesione nogi pozostają na stałej wysokości, więc ich położenie względem kadłuba zmienia się z falą.
@@ -2919,12 +3021,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-345 · Zmiana presetu kamery kończy obrót przed osiągnięciem docelowego kąta
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przejście kamery kończy się dopiero przy zadanych kątach i ustawia je dokładnie.
+
 - **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L241-L245) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L270-L275).
 - **Przyczyna i skutek**  Przejście interpoluje pozycję celu, odległość, azymut i pochylenie. Warunek zakończenia uwzględnia wyłącznie cel i odległość. Preset różniący się samym kątem zostaje zwolniony po pierwszym kroku.
 - **Potwierdzenie w Node.js**  Przy identycznych celu i odległości ustawiłem oczekiwany azymut π i pochylenie 0,6. Po 16 ms były to około 0,195 i 0,037 rad, a `orbit.want` było już `null`.
 - **Propozycja**  Uwzględniać różnice kątów w decyzji o zakończeniu i ustawiać końcowe wartości w momencie dojścia do zadanych tolerancji.
 
 ### P-346 · Ścianka szczelna nabrzeża wystaje poza zadany koniec
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): ostatni profil ścianki jest ucięty na końcu nabrzeża.
 
 - **Kod**  [js/models/structures/coastal/quay.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/quay.js#L38-L49) · [js/models/structures/coastal/quay.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/quay.js#L65-L75) · [js/models/structures/coastal/quay.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/quay.js#L116-L118).
 - **Przyczyna i skutek**  Pętla blachy rozpoczyna kolejny pełny profil nawet przy `z === z1`. Każdy profil sięga do `z + 1,2 m`. Wymiary deklarowane i zaznaczona krawędź nabrzeża zatrzymują się na `z1`.
@@ -2933,12 +3039,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-347 · Mapa wysokości falochronu przypisuje wysokość wąskiej ściany całej płycie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): mapa wysokości ma osobno płytę kesonu i mur przy krawędzi od morza.
+
 - **Kod**  [js/models/structures/coastal/breakwater.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/breakwater.js#L104-L130) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L155-L158).
 - **Przyczyna i skutek**  W wariancie kesonowym wyższy mur znajduje się przy krawędzi. `heightAt()` zwraca `wallTop` dla prawie całej szerokości kesonu. Mapa podawana morzu zawyża powierzchnię przy środku modelu.
 - **Potwierdzenie w Node.js**  Promień pionowy przez środek siatki przeciął płytę na około 3,4 m. `heightAt(0, 0)` zwróciło 6 m przy tych samych ustawieniach.
 - **Propozycja**  Wyznaczać wysokość osobno dla płyty, muru i pozostałych części na podstawie wspólnego przekroju geometrii.
 
 ### P-348 · Nieprawidłowy czas lotu może uszkodzić widok laboratorium skali
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zły czas lotu jest odrzucany przed zmianą widoku, a 0 to skok od razu.
 
 - **Kod**  [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L310-L339).
 - **Przyczyna i skutek**  `flyTo()` podstawia domyślne 3 s jedynie dla wartości fałszywych. Tekst pozostaje czasem lotu, a ujemna liczba przesuwa postęp wstecz. Kolejne kroki zapisują wartości do kamery, choć polecenie powinno zostać odrzucone przed zmianą widoku.
@@ -2947,12 +3057,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-349 · Trwający lot kamery nadpisuje ręczne przesunięcie w laboratorium skali
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przeciągnięcie, kółko i dopasowanie kadru przerywają lot.
+
 - **Kod**  [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L274-L298) · [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L313-L338) · [js/labs/scale/scale.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/scale/scale.js#L348-L354).
 - **Przyczyna i skutek**  Obsługa gestów modyfikuje widok, lecz nie zatrzymuje `flight`. Najbliższa klatka oblicza położenie i zoom ze stanu zapamiętanego w chwili rozpoczęcia animacji, nadpisując działanie użytkownika.
 - **Potwierdzenie w Node.js**  Po uruchomieniu `flyTo()` przeciągnąłem widok. `cy` wzrosło do około 3,90, a następny krok lotu przywrócił 0 mimo aktywnego przeciągania.
 - **Propozycja**  Anulować lot przy ręcznym przesunięciu, zmianie zoomu i poleceniach natychmiastowego kadrowania.
 
 ### P-350 · Zatrzymany start maszyny może ponownie otworzyć demonstrację złomowiska
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zatrzymanie demonstracji unieważnia także start, który jeszcze się wczytuje.
 
 - **Kod**  [js/labs/structures/junk-work.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/junk-work.js#L35-L48) · [js/labs/structures/junk-work.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/junk-work.js#L97-L128) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L126).
 - **Przyczyna i skutek**  `start()` sprawdza numer żądania po załadowaniu zestawu przedmiotów lub drugiej maszyny. `stop()` wywołuje `clear()` bez zmiany numeru. Po przejściu do zwykłej konstrukcji oczekujący start może nadal uznać się za aktualny i utworzyć świat przedmiotów oraz panel demonstracji.
@@ -2961,12 +3075,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-351 · Przebudowa falochronu pomija zwolnienie jego siatek instancji
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): poprzednia budowla zwalnia też bufory instancji (`disposeObject`).
+
 - **Kod**  [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L83-L89) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L128) · [js/models/structures/coastal/breakwater.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/breakwater.js#L84-L98) · [js/models/structures/coastal/breakwater.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/coastal/breakwater.js#L119-L124) · [js/render/dispose.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/dispose.js#L19-L31).
 - **Przyczyna i skutek**  Przebudowa usuwa poprzedni model i wywołuje `geometry.dispose()` dla siatek. Instancjonowany pancerz falochronu ma własny bufor macierzy. Sprzątanie samej geometrii nie uruchamia zwolnienia instancji.
 - **Potwierdzenie w Node.js**  Model kesonowy w małej próbie zawierał siatkę 506 instancji. Przy procedurze sprzątania z laboratorium odnotowałem jedno zwolnienie jej geometrii i zero zwolnień instancji.
 - **Propozycja**  Korzystać ze wspólnego `disposeObject()` przy usuwaniu konstrukcji i zachować materiały współdzielone przez StructKit.
 
 ### P-352 · Przebudowa Super 300 nie zwalnia tekstury oznakowania lądowiska
+
+> ❌ **Nieprawdziwe** (sprawdzone 2026-12-28): tekstura lądowiska jest jedna dla całej strony (pamięć podręczna w `parts.js`), więc przebudowa nie tworzy nowej i nie ma czego zwalniać. Sprawdza to próba P-346.
 
 - **Kod**  [js/models/structures/offshore/super300.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/offshore/super300.js#L50-L53) · [js/models/structures/offshore/super300.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/offshore/super300.js#L111-L125) · [js/models/structures/parts.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/parts.js#L133-L146) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L128).
 - **Przyczyna i skutek**  Każda budowa tworzy nową teksturę lądowiska z canvasu i przypisuje ją do nowego materiału. Przy usunięciu konstrukcji laboratorium zwalnia tylko geometrię. Zasoby unikalne dla modelu nie trafiają do sprzątania.
@@ -2975,12 +3093,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-353 · Nieudana przebudowa Bloków pozostawia opis nowej bryły przy starym modelu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): opis i materiały bryły zmieniają się dopiero po udanej budowie.
+
 - **Kod**  [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L72-L82) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L195-L204) · [js/labs/blocks/blocks.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/blocks/blocks.js#L213-L224).
 - **Przyczyna i skutek**  `BlocksApi.build()` podmienia opis i kontrolki przed zakończeniem budowy. Przy błędzie stary model nadal istnieje, a publiczne metody korzystają z dwóch różnych stanów. Zapis nazwany skopiuje opis, którego nie zbudowano.
 - **Potwierdzenie w Node.js**  Wymusiłem błąd buildera. `BlocksApi.body` zwróciło nowy opis, a `counts()` nadal zwracało 64 bloki wody ze starej, widocznej bryły.
 - **Propozycja**  Budować z lokalnej kopii kandydackich ustawień. Po sukcesie jednocześnie przełączyć model, opis i kontrolki. Przy błędzie zachować poprzednią konfigurację.
 
 ### P-354 · Nasyp ziemny w laboratorium struktur jest otwierany w trybie morza
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): budowla, która daje grunt, stoi na lądzie i ma własne kadry.
 
 - **Kod**  [js/models/structures/index.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/index.js#L7-L17) · [js/models/structures/earthworks/embankment.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/earthworks/embankment.js#L1-L8) · [js/models/structures/earthworks/embankment.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/models/structures/earthworks/embankment.js#L58-L65) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L79-L82) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L118-L128) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L155-L158) · [js/labs/structures/structures.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/structures/structures.js#L194-L197).
 - **Przyczyna i skutek**  Rejestr dodaje nasyp do listy konstrukcji. Laboratorium wybiera ląd wyłącznie dla modeli z prefiksem `junk:`. Nasyp dostaje więc morze na wysokości podstawy i widoczne dno, mimo że zwraca dane gruntu lądowego.
@@ -3142,12 +3264,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-372 · Zmiana klatki w trakcie rysowania może skasować piksele w innej klatce
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): kreska trzyma się klatki i narzędzia, od których się zaczęła.
+
 - **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L137-L169) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L282-L284).
 - **Przyczyna i skutek**  Początek gestu zapamiętuje kopię bieżącej klatki. Ruch wskaźnika ponownie odczytuje indeks `shown`. Po zmianie klatki ten sam gest używa kopii starej klatki do odrysowania nowej. Dotyczy zwłaszcza linii i prostokąta.
 - **Potwierdzenie w Node.js**  Rozpocząłem linię w klatce A, przełączyłem na B i przesunąłem wskaźnik. Linia pojawiła się w B, a niezależny zielony piksel klatki B został usunięty.
 - **Propozycja**  Powiązać gest z klatką i narzędziem od chwili naciśnięcia. Przy zmianie klatki anulować gest albo zatwierdzić go na klatce źródłowej.
 
 ### P-373 · Eksport PNG może podpisać pierwszą klatkę nazwą drugiej i nowym generatorem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): nazwa pliku powstaje razem z obrazem, w chwili kliknięcia.
 
 - **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L219-L226) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L282-L284).
 - **Przyczyna i skutek**  Obraz i skala są wybierane przy kliknięciu. Nazwa pliku i numer klatki są odczytywane dopiero w callbacku `toBlob()`. W tym czasie odtwarzanie lub inna kontrolka może zmienić `shown`, tryb albo źródło obrazu.
@@ -3156,12 +3282,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-374 · Zmniejszanie obrazu wybiera przezroczystość razem z pojedynczymi kolorami
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): najpierw głosowanie nad kryciem, potem nad kolorem; remis nie zależy od kolejności pikseli.
+
 - **Kod**  [js/render/pixel/core.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/core.js#L139-L150) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L12-L16).
 - **Przyczyna i skutek**  Każdy kolor ma osobny licznik, a przezroczystość konkuruje z nimi jak kolejny kolor. Jeśli głosy pikseli kryjących rozkładają się na kilka odcieni, przezroczystość może wygrać mimo kryjącej większości. Przy remisie kolejność próbek może też decydować o wyjściowym kolorze.
 - **Potwierdzenie w Node.js**  Próbka 3 × 3 miała pięć kryjących pikseli w pięciu różnych kolorach i cztery przezroczyste. Wynik jednego piksela miał alfa 0.
 - **Propozycja**  Najpierw głosować nad kryciem niezależnie od RGB. W obszarze uznanym za kryjący wybierać kolor wyłącznie wśród kryjących próbek.
 
 ### P-375 · Doktor pikseli uznaje obraz z niską alfą za pusty i pomija naprawę przezroczystości
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): obraz z samych słabych pikseli dostaje własną diagnozę i poprawkę.
 
 - **Kod**  [js/render/pixel/doctor.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/doctor.js#L16-L26) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L37-L47).
 - **Przyczyna i skutek**  Wstępny zbiór obrazu obejmuje piksele od alfa 128. Gdy wszystkie piksele mają alfę 1–127, funkcja zwraca `empty` przed kontrolą półprzezroczystości. Znika przycisk poprawki przewidziany dla pikseli z takim błędem.
@@ -3170,12 +3300,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-376 · Dodawanie klatek pozwala stworzyć rysunek, którego własny format już nie zapisze
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przy 64 klatkach dodawanie i powielanie jest zablokowane z komunikatem.
+
 - **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L176-L196) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L289-L291) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L52-L62).
 - **Przyczyna i skutek**  `Nowa klatka` i `Duplikuj` nie sprawdzają limitu 64 z formatu dokumentu. Następna zmiana może być widoczna w pamięci, lecz wykracza poza to, co zapis i eksport tekstu potrafią przyjąć. To wcześniejsza granica niż znany błąd samego komunikatu ostrzegawczego.
 - **Potwierdzenie w Node.js**  Z jednej klatki wykonałem 64 operacje dodania. W pamięci było 65 klatek, a `toText()` odrzuciło dokument z komunikatem o limicie 64.
 - **Propozycja**  Zablokować dodawanie i powielanie przy limicie lub zwiększyć limit spójnie we wszystkich ścieżkach. Przy blokadzie zostawić aktywną klatkę i historię bez zmian.
 
 ### P-377 · Lustrzane rysowanie pomija operację wypełnienia
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): wypełnienie z lustrem działa po obu stronach.
 
 - **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L137-L159) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L14-L17).
 - **Przyczyna i skutek**  Pędzel, gumka i figury przechodzą przez `plot()`, które odbija współrzędną. Wypełnienie zapisuje kolory bezpośrednio w `flood()` i pomija opcję lustra. Dwa podobne obszary przedzielone linią pozostają niesymetryczne.
@@ -3184,12 +3318,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-378 · Podgląd animacji gubi upływ czasu przy każdym przejściu klatki
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): reszta czasu przechodzi na następną klatkę. Próba: 24 kl./s na ekranie 60 Hz daje 120 zmian w 5 s (było 100).
+
 - **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L103-L108) · [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L265-L270) · [labs/pixel.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/labs/pixel.html#L111-L116).
 - **Przyczyna i skutek**  Pętla przesuwa animację najwyżej o jedną klatkę i zeruje licznik, zamiast odjąć faktycznie wykorzystany czas. Po przekroczeniu progu reszta kroku ginie. Różnica narasta na ekranach, których częstotliwość nie jest wielokrotnością FPS animacji.
 - **Potwierdzenie w Node.js**  Przy 60 równomiernych odświeżeniach w sekundę podgląd ustawiony na 24 FPS wykonał 20 przejść. Przy jednym kroku o długości 450 ms i 12 FPS wykonał tylko jeden.
 - **Propozycja**  Zachowywać resztę akumulatora albo wyliczać aktualny indeks z czasu animacji. Przy dłuższej przerwie ograniczać pracę do narysowania klatki docelowej.
 
 ### P-379 · Generator planety zwraca pustą animację dla dozwolonego rozmiaru 4 × 4
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): promień planety, klejnotu, mikstury i skały ma co najmniej 1 piksel; próba obejmuje wszystkie generatory dla 4 × 4.
 
 - **Kod**  [js/render/pixel/generators.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/generators.js#L29-L50) · [labs/pixel.html](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/labs/pixel.html#L94-L98) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L7-L15).
 - **Przyczyna i skutek**  Wzór promienia odejmuje 2 od połowy krótszej krawędzi. Na najmniejszym rozmiarze promień wynosi zero, więc próbki nie trafiają do tarczy. Edytor nadal może prezentować poprawnie zbudowaną liczbę pustych klatek.
@@ -3198,12 +3336,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-380 · Raport Doktora pozostaje przypisany do poprzedniej klatki podczas odtwarzania
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): przyciski diagnozy działają na klatce, którą doktor zbadał; zatrzymana klatka dostaje nową diagnozę.
+
 - **Kod**  [js/labs/pixel/pixel.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/pixel/pixel.js#L92-L125) · [docs/labs/pixel/README.md](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/docs/labs/pixel/README.md#L37-L47).
 - **Przyczyna i skutek**  Automatyczne odtwarzanie zmienia `shown` i wywołuje `draw()` bez odświeżenia diagnozy. Przycisk `Show` korzysta ze starych współrzędnych, a `Fix` użyje starej reguły na klatce wskazywanej obecnie przez `shown`.
 - **Potwierdzenie w Node.js**  Doktor wykrył piksel o alfa 200 w pierwszej klatce. Po przejściu do drugiej przycisk nadal wskazywał to samo pole, gdzie alfa wynosiła 255.
 - **Propozycja**  Wiązać widoczną diagnozę z numerem klatki i przyciski z analizowaną klatką. Podczas odtwarzania można ukryć akcje do czasu zatrzymania na bieżącym obrazie.
 
 ### P-381 · Nieudany przebieg 3D Pixel Studio omija sprzątanie zasobów
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): zasoby i cel renderera wracają także po błędzie w połowie renderu.
 
 - **Kod**  [js/render/pixel/render3d.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/render3d.js#L149-L161) · [js/render/pixel/render3d.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/pixel/render3d.js#L166-L193).
 - **Przyczyna i skutek**  Sprzątanie znajdujące się za pętlą renderowania działa po sukcesie. Wyjątek w odczycie pikseli lub rysowaniu omija zwolnienie celu, geometrii oraz materiałów i może zostawić aktywny prywatny bufor w rendererze współdzielonym przez następny render. Różni się to od wcześniejszej usterki zwalniania po udanym przebiegu, która już ma poprawkę.
@@ -3212,12 +3354,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-382 · Niepełna tablica konwersji lub palety przechodzi normalizację ArtKit
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): luka w liście przemian albo palecie jest błędem.
+
 - **Kod**  [js/render/art/artkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/art/artkit.js#L387-L404) · [js/render/art/artkit.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/art/artkit.js#L477-L504).
 - **Przyczyna i skutek**  Walidacja używa `every()` i `map()`, które pomijają brakujące pozycje w tablicach JavaScript. Pętla wykonywania konwersji lub wyszukiwanie kolorów trafia później na `undefined`. Dotyczy wywołania z obiektem JS, ponieważ zwykły JSON nie ma luk w tablicach.
 - **Potwierdzenie w Node.js**  Tablica konwersji z jedną pustą pozycją przeszła `normalize()` i rzuciła przy odczycie `kind`. Paleta z pustym pierwszym kolorem i białym drugim rzuciła przy odczycie pierwszej składowej koloru.
 - **Propozycja**  Sprawdzać każdą pozycję według indeksu lub jawnie odrzucać rzadkie tablice przed zaakceptowaniem specyfikacji.
 
 ### P-383 · Dopasowanie obrazu w bardzo małym podglądzie może obrócić go o 180°
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): margines maleje razem z podglądem, a bez miejsca dopasowania nie ma.
 
 - **Kod**  [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/art/art.js#L120-L132) · [js/labs/art/art.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/art/art.js#L144-L151).
 - **Przyczyna i skutek**  `fit()` odejmuje stały margines 24 px od obu wymiarów i nie ogranicza dolnej granicy skali. Gdy miejsce na podgląd jest węższe od marginesu, ujemna skala odwraca obie osie obrazu. Obliczenie punktu kliknięcia używa tego samego powiększenia.
@@ -3226,6 +3372,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-384 · Ekspertyza nadpisuje podgląd po powrocie do malowania
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): spóźniona ekspertyza nie rysuje, gdy wybrano malowanie.
+
 - **Kod**  [js/labs/art/art.js:217–219](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L217-L219), [js/labs/art/art.js:249–269](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L249-L269), [js/labs/art/art.js:276–281](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L276-L281).
 - **Przyczyna i skutek**  `examInit()` czeka na skrypty i później wywołuje `exMake()` bez sprawdzenia aktualnego trybu. Zaplanowana klatka `show3dSoon()` tak samo wywołuje `exShow()` niezależnie od trybu. Widok Ekspertyzy może się pojawić w zakładce malowania.
 - **Potwierdzenie w Node.js**  Zatrzymałem obietnicę ładowania, przeszedłem do malowania, a potem dokończyłem ładowanie. Podgląd został nadpisany przy `mode === 'paint'`. Osobne wywołanie odłożone na następną klatkę dało ten sam przebieg.
@@ -3233,12 +3381,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-385 · API Ekspertyzy różnie obsługuje nieznany widok
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): nieznany widok jest odrzucany z listą dostępnych, tak samo dla każdego rodzaju.
+
 - **Kod**  [js/labs/art/art.js:189–196](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L189-L196), [js/render/art/exam/exam.js:94–105](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/exam.js#L94-L105), [js/render/art/exam/views.js:80–92](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/views.js#L80-L92).
 - **Przyczyna i skutek**  API akceptuje dowolny łańcuch w `views`. W przypadku obrazu nieznana nazwa zwraca `undefined`, a w przypadku popiersia jest przekazywana do renderera i może dać mylący wynik.
 - **Potwierdzenie w Node.js**  `exam({views:['missing']})` z rzeczywistym `getView()` i atrapami zależności UI zgłosiło `TypeError` przy `toDataURL`. Kod popiersia przyjmuje dowolną nazwę i wybiera oświetlenie na podstawie porównań z kilkoma znanymi wartościami.
 - **Propozycja**  Sprawdzić żądane widoki na liście dostępnej dla danego rodzaju i zgłaszać niezależny od renderera błąd z dostępnymi nazwami.
 
 ### P-386 · Ekspertyza wyświetla cofnięcie ostatniego odznaczenia oznaki
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): ostatniej oznaki nie da się odznaczyć (komunikat), a pusta lista w API jest błędem; brak listy dalej losuje.
 
 - **Kod**  [js/labs/art/art.js:232–245](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L232-L245), [js/render/art/exam/exam.js:75–88](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/exam.js#L75-L88), [js/render/art/exam/profiles.js:23–29](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/profiles.js#L23-L29).
 - **Przyczyna i skutek**  Odznaczenie ostatniej oznaki wysyła `tells: []`. Zgodnie z dokumentacją brak zaznaczenia uruchamia losowanie z profilu. Formularz nie odróżnia tego trybu od ręcznego wyboru, więc po odznaczeniu ostatniej kratki widoczny wybór sam się zmienia. API traktuje pustą listę identycznie jak brak listy.
@@ -3256,12 +3408,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-388 · ArtKit po cichu zastępuje brakujący obraz pejzażem
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): brak obrazu dla tematu „image” jest błędem, nie pejzażem.
+
 - **Kod**  [js/render/art/artkit.js:64–71](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/artkit.js#L64-L71), [js/render/art/artkit.js:110–125](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/artkit.js#L110-L125), [js/render/art/artkit.js:506–513](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/artkit.js#L506-L513).
 - **Przyczyna i skutek**  Publiczne `render(spec, { image })` deleguje rysowanie bez sprawdzenia, czy dla `subject: 'image'` przekazano plik. Wywołujący dostaje pejzaż i specyfikację nadal wskazującą na własny obraz.
 - **Potwierdzenie w Node.js**  Rejestr wywołań Canvas 2D dla kodu `drawSubject()` zawierał identyczne 273 operacje dla `image` bez obrazu oraz `landscape` o tym samym ziarnie.
 - **Propozycja**  Weryfikować dostępność obrazu w publicznym rendererze. Zwrócić błąd z parametrem wymaganym dla tego tematu.
 
 ### P-389 · Powiększenie klatek Zombie przesuwa stopy względem pivotu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): powiększona klatka ma stopy na linii pivotu przy każdym rozmiarze piksela.
 
 - **Kod**  [js/labs/zombies/zombies.js:41–61](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L41-L61), [js/labs/zombies/zombies.js:103–109](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L103-L109), [labs/zombies.html:56–65](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/labs/zombies.html#L56-L65).
 - **Przyczyna i skutek**  Położenie stóp na małej klatce jest liczone według dokładnego stosunku `px / frame`. Powiększenie bierze całkowity mnożnik i wyrównuje klatkę do dołu. JSON deklaruje pierwotny pivot, więc oba etapy potrafią go wyznaczyć na różnych wysokościach.
@@ -3270,12 +3426,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-390 · Wyczyszczenie Columns psuje arkusz Zombie i jego JSON
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): puste albo złe pole liczbowe zostawia ostatnią dobrą wartość, a arkusz odrzuca złą liczbę kolumn.
+
 - **Kod**  [labs/zombies.html:62–65](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/labs/zombies.html#L62-L65), [js/labs/zombies/zombies.js:97–97](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L97-L97), [js/labs/zombies/zombies.js:103–110](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L103-L110), [js/labs/zombies/zombies.js:220–228](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L220-L228), [js/render/pixel/core.js:162–166](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/pixel/core.js#L162-L166).
 - **Przyczyna i skutek**  Zdarzenie `change` zapisuje puste pole jako `0`, pomijając `min=1`. Wyliczenie siatki daje zerową szerokość i nieskończoną wysokość. JSON ma `null` tam, gdzie importer potrzebuje poprawnych wymiarów i współrzędnych.
 - **Potwierdzenie w Node.js**  Rzeczywista funkcja `bind()` zapisała `0`, `sheet()` zwróciło wymiary `0 × Infinity`, a `meta()` po serializacji miało `height: null` i `sprites[0].x: null`.
 - **Propozycja**  Walidować wszystkie pola liczbowe w obsłudze zmian, zachować ostatnią poprawną wartość dla pustego pola i odrzucać niewłaściwą liczbę kolumn w funkcji `sheet()`.
 
 ### P-391 · GIF Zombie gubi cienkie elementy zależnie od położenia
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): pomniejszenie do GIF-a bierze wszystkie cztery piksele bloku.
 
 - **Kod**  [js/labs/zombies/zombies.js:114–118](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L114-L118).
 - **Przyczyna i skutek**  Eksport realistycznego GIF zmniejsza klatki dwukrotnie, pobierając wyłącznie lewy górny piksel z każdego bloku 2 × 2. Cienki element może zniknąć lub migotać przy przesunięciu o piksel.
@@ -3284,12 +3444,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-392 · Zaokrąglenie czasu GIF zmienia długość animacji
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): opóźnienia klatek wynikają z zaokrąglonych granic, więc suma zgadza się z zadaną.
+
 - **Kod**  [js/labs/zombies/zombies.js:114–118](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/zombies/zombies.js#L114-L118), [js/render/pixel/gif.js:20–34](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/pixel/gif.js#L20-L34).
 - **Przyczyna i skutek**  Koder każdej klatce nadaje to samo opóźnienie po zaokrągleniu do setnej sekundy. Różnica względem żądanego FPS rośnie wraz z liczbą klatek.
 - **Potwierdzenie w Node.js**  Dwanaście klatek wyeksportowanych z `delay = 1000 / 24` miało w pliku po 40 ms, łącznie 480 ms. Zadane 24 FPS daje 500 ms.
 - **Propozycja**  Zaokrąglać czasy granic kolejnych klatek i zapisywać ich różnice. Wtedy ułamki rozkładają się po klatkach i suma jest możliwie bliska zadanej.
 
 ### P-393 · Równoległe rendery Zombie przejmują od siebie kamerę i rozmiar
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): scena, kamera, rozmiar i poza ustawiane są tuż przed użyciem; dwa rendery naraz dają te same obrazy co osobno.
 
 - **Kod**  [js/models/human/zombie/zombie.js:345–386](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L345-L386), [js/models/human/zombie/zombie.js:387–402](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L387-L402), [js/models/human/zombie/zombie.js:412–430](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L412-L430), [js/models/human/zombie/zombie.js:442–455](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L442-L455).
 - **Przyczyna i skutek**  Generator ustawia jedną globalną scenę, kamerę i rozmiar canvasu na początku zadania. Oddaje sterowanie między etapami, choć dalsze kroki zależą od tych wartości i od aktywnej pozy GPU. Równoległe wywołania publicznego `renderZombieAsync()` mogą mieszać ze sobą parametry.
@@ -3298,12 +3462,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-394 · Anulowane zadanie Zombie wciąż może kompilować GPU i liczyć siatkę
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): odwołanie sprawdzane jest przed komunikatem, przed kompilacją i po niej.
+
 - **Kod**  [js/models/human/zombie/zombie.js:442–455](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie.js#L442-L455), [js/models/human/zombie/zombie-gpu.js:171–173](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie-gpu.js#L171-L173).
 - **Przyczyna i skutek**  Pierwszy odczyt `cancelled()` następuje po inicjalizacji i pierwszym `yield` generatora. Unieważnione zadanie może rozpocząć najdroższe kroki i wysłać opóźniony komunikat o swoim postępie.
 - **Potwierdzenie w Node.js**  Dla `cancelled()` stale zwracającego `true` kod najpierw zgłosił kompilację, wywołał podstawioną kompilację, przeszedł do etapu siatki i dopiero potem zwrócił `null`.
 - **Propozycja**  Sprawdzać anulowanie przed komunikatem i przygotowaniem GPU, po każdym oczekiwaniu oraz przed kolejnym kosztownym krokiem.
 
 ### P-395 · Odrzucony tryb GPU Zombie nie zwalnia utworzonego renderera
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): odrzucony renderer jest zwalniany, a wynik sprawdzenia zapamiętany.
 
 - **Kod**  [js/models/human/zombie/zombie-gpu.js:155–173](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/models/human/zombie/zombie-gpu.js#L155-L173).
 - **Przyczyna i skutek**  Renderer powstaje przed sprawdzeniem rozszerzenia `EXT_color_buffer_float`. Ścieżka błędu nie zwalnia go ani nie zapamiętuje wyniku sprawdzenia. Kolejne próby na tym samym urządzeniu powtarzają tworzenie renderera.
@@ -3312,6 +3480,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-396 · Koder ZIP obcina pola długości bez zgłoszenia błędu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): za długa nazwa, za dużo plików albo za duże archiwum to błąd z opisem.
+
 - **Kod**  [js/render/pixel/zip.js:5–24](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/pixel/zip.js#L5-L24).
 - **Przyczyna i skutek**  Moduł ogólny wpisuje długość nazwy i liczbę plików do 16-bitowych pól bez walidacji. Przy przepełnieniu zapisuje uszkodzone nagłówki. Wbudowany eksport Zombie używa znacznie mniejszych wartości.
 - **Potwierdzenie w Node.js**  W ZIP z 65 536 małymi wpisami zapisano liczbę plików `0`, choć katalog centralny zawierał dane. Nazwa z 65 536 bajtów UTF-8 też miała zadeklarowaną długość `0`.
@@ -3319,12 +3489,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-397 · Ekspertyza banknotu dziedziczy kąt z poprzedniego wywołania API
 
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): bez podanego kąta banknot ma 0°, suwak pokazuje to samo, a zakres API to 0–90°.
+
 - **Kod**  [js/labs/art/art.js:189–196](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L189-L196), [js/render/art/exam/exam.js:91–104](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/render/art/exam/exam.js#L91-L104), [docs/labs/art.md:65–68](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/docs/labs/art.md#L65-L68).
 - **Przyczyna i skutek**  `ArtApi.exam()` pozostawia globalne `ArtExam.tilt`, gdy w specyfikacji brakuje `tilt`. Widok normalny banknotu czyta tę wartość przy rysowaniu warstwy optycznej. Dwie identyczne specyfikacje mogą dać różny wynik zależnie od kolejności zleceń.
 - **Potwierdzenie w Node.js**  Przy tym samym ziarnie i rodzaju, bez `tilt`, rejestrator widoku najpierw otrzymał `0°`. Po pośrednim wywołaniu z `tilt: 75` oryginalna specyfikacja otrzymała `75°`.
 - **Propozycja**  Dla publicznego zlecenia stosować jawny kąt domyślny i synchronizować z nim suwak i etykietę. Wyrównać zakres walidacji API do udokumentowanego zakresu 0–90°.
 
 ### P-398 · PNG w Sztuce może zawierać poprzedni obraz z nazwą nowych ustawień
+
+> ✅ **Prawdziwe, naprawione** w 0.204.11 (2026-12-28): PNG bierze obraz razem z ustawieniami, z których go namalowano.
 
 - **Kod**  [js/labs/art/art.js:40–49](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L40-L49), [js/labs/art/art.js:90–111](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L90-L111), [js/labs/art/art.js:153–158](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/e70874a604646bba6d17a654635fa7eef7060fa4/js/labs/art/art.js#L153-L158).
 - **Przyczyna i skutek**  Zmiana specyfikacji ustawia nowe wartości od razu, lecz render malowania jest opóźniony lub nadal trwa. Eksport pobiera aktualnie widoczne płótno, a nazwę składa już z nowych wartości. Użytkownik może zapisać inny obraz, niż sugeruje plik.

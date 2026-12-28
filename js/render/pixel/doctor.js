@@ -16,13 +16,14 @@ const N8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]
 export function examine(img, { light = [-1, -1] } = {}) {
   const F = [], W = img.w, H = img.h, area = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (img.alpha(x, y) >= 128) area.push([x, y]);
+  // alpha: checked first, so a picture made only of faint pixels is not taken for an empty one
+  const semi = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = img.alpha(x, y); if (a > 0 && a < 255) semi.push([x, y]); }
+  if (!area.length && semi.length) return { score: 0, findings: [{ id: 'alpha', sev: 2, msg: `Only faint pixels (${semi.length}, all under half opacity) — the fix makes them opaque.`, px: semi, fix: (im) => hardAlpha(im, 1) }] };
   if (!area.length) return { score: 0, findings: [{ id: 'empty', sev: 2, msg: 'The image is empty.' }] };
   const L = (x, y) => { const c = img.get(x, y); return oklab(c)[0]; };
   // colours
   const cols = colorsOf([img]), size = Math.sqrt(area.length), maxC = size < 24 ? 12 : size < 48 ? 20 : 32;
   if (cols.length > maxC) F.push({ id: 'colours', sev: cols.length > maxC * 1.6 ? 2 : 1, msg: `${cols.length} colours for a sprite this size — aim for ${maxC} or fewer; similar shades can merge.`, fix: (im) => quantize(im, autoPalette([im], maxC)) });
-  // alpha
-  const semi = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = img.alpha(x, y); if (a > 0 && a < 255) semi.push([x, y]); }
   if (semi.length) F.push({ id: 'alpha', sev: 1, msg: `${semi.length} half-transparent pixels — make them opaque or empty.`, px: semi, fix: (im) => hardAlpha(im) });
   // orphans
   const orph = [];

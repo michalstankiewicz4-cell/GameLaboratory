@@ -87,10 +87,11 @@ export function gerstner(waves, x, z, t, shift = 0) {
   return [dx, dy, dz];
 }
 // Surface height above the fixed horizontal point (x, z): the Gerstner surface is shifted sideways, so invert it.
-export function heightAt(waves, x, z, t, shift = 0) {
+// calm(x, z) — the part of the waves left there (shallows, sheltered water: RegionKit calmAt), as the shader draws them
+export function heightAt(waves, x, z, t, shift = 0, calm = null) {
   let px = x, pz = z;
-  for (let i = 0; i < 3; i++) { const d = gerstner(waves, px, pz, t, shift); px = x - d[0]; pz = z - d[2]; }
-  return gerstner(waves, px, pz, t, shift)[1];
+  for (let i = 0; i < 3; i++) { const d = gerstner(waves, px, pz, t, shift), k = calm ? calm(px, pz) : 1; px = x - d[0] * k; pz = z - d[2] * k; }
+  return gerstner(waves, px, pz, t, shift)[1] * (calm ? calm(px, pz) : 1);
 }
 
 /* ---------------- GLSL ---------------- */

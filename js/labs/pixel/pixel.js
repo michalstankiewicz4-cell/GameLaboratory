@@ -103,22 +103,23 @@ function draw() {
 let playT = 0, playing = true, last = performance.now();
 function loop(now) {
   const dt = Math.max(0, now - last); last = now;
-  if (playing && frames.length > 1 && !(S.mode === 'draw' && painting)) { playT += dt; if (playT > 1000 / S.fps) { playT = 0; shown = (shown + 1) % frames.length; draw(); } }
+  if (playing && frames.length > 1 && !(S.mode === 'draw' && painting)) { playT += dt; const step = 1000 / S.fps, n = Math.floor(playT / step); if (n) { playT -= n * step; shown = (shown + n) % frames.length; draw(); } }   // reszta czasu przechodzi na następną klatkę
   requestAnimationFrame(loop);
 }
 
 /* ---------------- Pixel Doctor ---------------- */
+// the findings belong to the frame that was examined (at): Show goes to it and stops the animation, Fix mends it
 function doctor() {
-  const f = frames[shown % frames.length]; if (!f) return;
+  const at = shown % frames.length, f = frames[at]; if (!f) return;
   const r = examine(f, { light: [-1, -1] });
   $('score').textContent = r.score; $('score').className = 'score ' + (r.score >= 85 ? 'good' : r.score >= 60 ? 'mid' : 'bad');
   $('findings').replaceChildren(...(r.findings.length ? r.findings.map((x) => {
     const row = el('div', { className: 'find sev' + x.sev }, el('span', { textContent: x.msg }));
     const b = el('div', { className: 'btns' });
-    if (x.px && x.px.length) b.append(el('button', { type: 'button', textContent: 'Show', onclick: () => { doctorView = doctorView === x.px ? null : x.px; draw(); } }));
+    if (x.px && x.px.length) b.append(el('button', { type: 'button', textContent: 'Show', onclick: () => { const on = doctorView !== x.px; shown = at; setPlay(false, false); doctorView = on ? x.px : null; draw(); } }));
     if (x.fix) b.append(el('button', { type: 'button', textContent: 'Fix', onclick: () => {   // poprawka tej klatki, którą Doktor zbadał (inne klatki mają własne diagnozy)
       if (S.mode === 'draw') pushUndo();
-      frames = frames.map((fr, i) => (i === shown ? x.fix(fr) : fr)); if (S.mode === 'draw') { doc.frames = frames; saveDoc(); } afterFrames(); } }));
+      shown = at; frames = frames.map((fr, i) => (i === at ? x.fix(fr) : fr)); if (S.mode === 'draw') { doc.frames = frames; saveDoc(); } afterFrames(); } }));
     if (b.children.length) row.append(b);
     return row;
   }) : [el('div', { className: 'find ok', textContent: 'No problems found.' })]));
@@ -129,7 +130,7 @@ function doctor() {
 const doc = { frames: [new PixelImage(32, 32)], palette: ['#1a1420', '#f4f4ee', '#c8283a', '#ef7a2a', '#f7b84a', '#4f7a3a', '#8fb45a', '#3f78a8', '#8b97a8', '#5d687a'], color: '#c8283a' };
 const undo = [], redo = [];
 const pushUndo = () => { undo.push(doc.frames.map((f) => f.clone())); if (undo.length > 60) undo.shift(); redo.length = 0; };
-let tool = 'pencil', painting = false, startPx = null, preStroke = null;
+let tool = 'pencil', painting = null, startPx = null, preStroke = null;   // painting — trwająca kreska: { f — jej klatka, tool }
 const TOOLS = [['pencil', 'Pencil (B)'], ['eraser', 'Eraser (E)'], ['fill', 'Fill (G)'], ['line', 'Line (L)'], ['rect', 'Rectangle (R)'], ['picker', 'Picker (I)']];
 function swatches() {
   $('swatches').replaceChildren(...doc.palette.map((c) => { const b = el('button', { type: 'button', className: 'sw' + (c === doc.color ? ' on' : ''), title: c, onclick: () => { doc.color = c; $('color').value = c; swatches(); } }); b.style.background = c; return b; }));
@@ -153,19 +154,20 @@ view.addEventListener('pointerdown', (e) => {
   if (S.mode !== 'draw') return;
   view.setPointerCapture(e.pointerId); const [x, y] = pxAt(e), f = frames[shown], erase = tool === 'eraser' || e.button === 2;
   if (tool === 'picker') { const c = f.get(x, y); if (c && c[3]) { doc.color = toHex(c); if (!doc.palette.includes(doc.color)) doc.palette.push(doc.color); $('color').value = doc.color; swatches(); } return; }
-  pushUndo(); painting = true; startPx = [x, y]; preStroke = f.clone();
-  if (tool === 'fill') { flood(f, x, y); painting = false; afterEdit(); return; }
+  pushUndo(); painting = { f, tool }; startPx = [x, y]; preStroke = f.clone();
+  if (tool === 'fill') { flood(f, x, y); if ($('mirror').checked) flood(f, f.w - 1 - x, y); painting = null; afterEdit(); return; }
   if (tool === 'pencil' || tool === 'eraser') plot(f, x, y, erase);
   draw();
 });
 view.addEventListener('pointermove', (e) => {
   if (!painting) return;
-  const [x, y] = pxAt(e), f = frames[shown], erase = tool === 'eraser' || e.buttons === 2;
+  // kreska zostaje na klatce i przy narzędziu, od których się zaczęła — także gdy w trakcie zmieni się klatka
+  const { f, tool } = painting, [x, y] = pxAt(e), erase = tool === 'eraser' || e.buttons === 2;
   if (tool === 'pencil' || tool === 'eraser') { lineTo(f, startPx[0], startPx[1], x, y, erase); startPx = [x, y]; }
   else { f.data.set(preStroke.data); if (tool === 'line') lineTo(f, startPx[0], startPx[1], x, y, false); else { const [x0, y0] = startPx; for (let xx = Math.min(x0, x); xx <= Math.max(x0, x); xx++) { plot(f, xx, y0); plot(f, xx, y); } for (let yy = Math.min(y0, y); yy <= Math.max(y0, y); yy++) { plot(f, x0, yy); plot(f, x, yy); } } }
   draw();
 });
-onGestureEnd(view, () => { if (painting) { painting = false; afterEdit(); } });
+onGestureEnd(view, () => { if (painting) { painting = null; afterEdit(); } });
 view.addEventListener('contextmenu', (e) => { if (S.mode === 'draw') e.preventDefault(); });
 function afterEdit() { doc.frames = frames; saveDoc(); drawStatus(); doctor(); draw(); }
 // a drawing with more colours than the text format holds is not saved over the last good one (a warning in the console)
@@ -220,8 +222,8 @@ function fromText(t) {
 function download(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 const baseName = () => (S.mode === '3d' ? S.sub + (S.option ? '-' + S.option : '') : S.mode === 'gen' ? S.gen : 'drawing') + `-${frames[0].w}x${frames[0].h}`;
 function exportPNG(which) {
-  const sc = +$('exScale').value, img = which === 'sheet' ? sheet(frames) : frames[shown % frames.length];
-  toCanvas(img, sc).toBlob((b) => download(b, `${baseName()}${which === 'sheet' ? '-sheet' : '-f' + (shown + 1)}@${sc}x.png`), 'image/png');
+  const sc = +$('exScale').value, k = shown % frames.length, img = which === 'sheet' ? sheet(frames) : frames[k], name = `${baseName()}${which === 'sheet' ? '-sheet' : '-f' + (k + 1)}@${sc}x.png`;   // nazwa z chwili kliknięcia, razem z obrazem
+  toCanvas(img, sc).toBlob((b) => download(b, name), 'image/png');
 }
 function exportGIF() { const sc = +$('exScale').value; download(new Blob([encodeGIF(frames, { delay: 1000 / S.fps, scale: sc })], { type: 'image/gif' }), `${baseName()}@${sc}x.gif`); }
 
@@ -234,7 +236,7 @@ function setMode(m) {
   for (const id of ['p3dCam', 'p3dLight']) $(id).classList.toggle('hidden-panel', m !== '3d');   // the 3D model's Camera and Light windows
   $('pipe').hidden = m === 'draw';
   view.classList.toggle('drawing', m === 'draw');
-  if (m === 'draw') { playing = false; $('play').textContent = 'Play'; if (doc.frames[0].w !== S.w || doc.frames[0].h !== S.h) doc.frames = doc.frames.map((f) => fit(f, S.w, S.h)); frames = doc.frames; shown = 0; afterFrames(); }
+  if (m === 'draw') { setPlay(false); if (doc.frames[0].w !== S.w || doc.frames[0].h !== S.h) doc.frames = doc.frames.map((f) => fit(f, S.w, S.h)); frames = doc.frames; shown = 0; afterFrames(); }
   else run();
 }
 $('modes').replaceChildren(...[['3d', '3D model'], ['gen', 'Generate'], ['draw', 'Draw']].map(([m, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => setMode(m) }); b.dataset.m = m; return b; }));
@@ -263,7 +265,7 @@ const bind = (id, key, fmt = (v) => v, num = true, after = run) => {
   if (i.type === 'checkbox') { i.checked = !!S[key]; i.onchange = () => { S[key] = i.checked; save(); after(); }; return; }
   i.value = S[key]; if (o) o.textContent = fmt(S[key]);
   const ev = i.tagName === 'SELECT' || i.type === 'number' ? 'change' : 'input';
-  i.addEventListener(ev, () => { S[key] = num ? +i.value : i.value; if (o) o.textContent = fmt(S[key]); save(); after(); });
+  i.addEventListener(ev, () => { const v = num ? +i.value : i.value; if (num && (i.value === '' || (typeof CHOICES[key] === 'function' && !CHOICES[key](v)))) { i.value = S[key]; return; } S[key] = v; if (o) o.textContent = fmt(S[key]); save(); after(); });
 };
 bind('palette', 'palette', undefined, false); bind('autoN', 'autoN', (v) => v); bind('dither', 'dither', undefined, false); bind('ditherK', 'ditherK', (v) => Math.round(v * 100) + ' %');
 bind('outline', 'outline', undefined, false); bind('corners', 'corners'); bind('orphans', 'orphans'); bind('perfect', 'perfect');
@@ -279,15 +281,17 @@ $('newSeed').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 9999); $(
 $('gNew').onclick = () => { S.gSeed = 1 + Math.floor(Math.random() * 9999); $('gSeed').value = S.gSeed; save(); run(); };
 $('toDraw').onclick = () => { doc.frames = frames.map((f) => f.clone()); for (const c of colorsOf(frames).map(toHex)) if (!doc.palette.includes(c)) doc.palette.push(c); swatches(); setMode('draw'); };
 $('png').onclick = () => exportPNG('frame'); $('sheet').onclick = () => exportPNG('sheet'); $('gif').onclick = exportGIF;
-$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+function setPlay(on, check = true) { if (playing === on) return; playing = on; playT = 0; $('play').textContent = playing ? 'Pause' : 'Play'; doctorView = null; if (!on && check) doctor(); }   // zatrzymana klatka dostaje swoją diagnozę
+$('play').onclick = () => { setPlay(!playing); draw(); };
 $('prev').onclick = () => { shown = (shown + frames.length - 1) % frames.length; afterFrames(); };
 $('next').onclick = () => { shown = (shown + 1) % frames.length; afterFrames(); };
 // draw tools
 $('tools').replaceChildren(...TOOLS.map(([t, label]) => el('button', { type: 'button', textContent: label, onclick: () => { tool = t; [...$('tools').children].forEach((b, i) => b.classList.toggle('on', TOOLS[i][0] === t)); } })));
 $('tools').children[0].classList.add('on');
 $('color').value = doc.color; $('color').oninput = () => { doc.color = $('color').value; if (!doc.palette.includes(doc.color)) doc.palette.push(doc.color); swatches(); };
-$('fAdd').onclick = () => { pushUndo(); doc.frames.splice(shown + 1, 0, new PixelImage(S.w, S.h)); frames = doc.frames; shown++; afterEdit(); };
-$('fDup').onclick = () => { pushUndo(); doc.frames.splice(shown + 1, 0, frames[shown].clone()); frames = doc.frames; shown++; afterEdit(); };
+const full = () => { if (doc.frames.length < TEXT_FRAMES) return false; $('status').textContent = `a drawing holds at most ${TEXT_FRAMES} frames`; return true; };   // więcej nie zmieści zapis
+$('fAdd').onclick = () => { if (full()) return; pushUndo(); doc.frames.splice(shown + 1, 0, new PixelImage(S.w, S.h)); frames = doc.frames; shown++; afterEdit(); };
+$('fDup').onclick = () => { if (full()) return; pushUndo(); doc.frames.splice(shown + 1, 0, frames[shown].clone()); frames = doc.frames; shown++; afterEdit(); };
 $('fDel').onclick = () => { if (doc.frames.length < 2) return; pushUndo(); doc.frames.splice(shown, 1); frames = doc.frames; shown = Math.max(0, shown - 1); afterEdit(); };
 $('clear').onclick = () => { pushUndo(); frames[shown] = new PixelImage(S.w, S.h); doc.frames = frames; afterEdit(); };
 $('undo').onclick = () => { if (!undo.length) return; redo.push(doc.frames.map((f) => f.clone())); doc.frames = undo.pop(); frames = doc.frames; shown = Math.min(shown, frames.length - 1); afterEdit(); };

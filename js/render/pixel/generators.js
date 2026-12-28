@@ -33,7 +33,7 @@ export const GENERATORS = {
   planet: {
     label: 'Planet (rotating)', frames: 16, params: { hue: 3.9, land: 0.5, clouds: 0.35 },
     draw(w, h, { seed = 1, frames = 16, hue = 3.9, land = 0.5, clouds = 0.35 }) {
-      const out = blank(w, h, frames), n = vnoise(seed), r = Math.floor(Math.min(w, h) / 2) - 2, cx = w / 2, cy = h / 2, r2 = rng(seed);
+      const out = blank(w, h, frames), n = vnoise(seed), r = Math.max(1, Math.floor(Math.min(w, h) / 2) - 2), cx = w / 2, cy = h / 2, r2 = rng(seed);
       const sea = ramp(hueBase(hue, 0.11, 0.5), 4), ground = ramp(hueBase(hue + 2.2 + r2(), 0.1, 0.6), 4), cloud = ramp([236, 240, 244], 3, 0.3);
       for (let f = 0; f < frames; f++) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r, d2 = dx * dx + dy * dy; if (d2 > 1) continue;
@@ -53,7 +53,7 @@ export const GENERATORS = {
   gem: {
     label: 'Gem (sparkling)', frames: 8, params: { hue: 5.2 },
     draw(w, h, { seed = 1, frames = 8, hue = 5.2 }) {
-      const out = blank(w, h, frames), R = ramp(hueBase(hue, 0.16, 0.55), 5), cx = (w - 1) / 2, cy = (h - 1) / 2, rx = Math.floor(w / 2) - 2, ry = Math.floor(h / 2) - 2;
+      const out = blank(w, h, frames), R = ramp(hueBase(hue, 0.16, 0.55), 5), cx = (w - 1) / 2, cy = (h - 1) / 2, rx = Math.max(1, Math.floor(w / 2) - 2), ry = Math.max(1, Math.floor(h / 2) - 2);
       // a brilliant seen from the side: table (top), crown facets, the girdle, pavilion facets to the point
       const tableY = cy - ry * 0.55, girdleY = cy - ry * 0.15;
       for (let f = 0; f < frames; f++) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -75,7 +75,7 @@ export const GENERATORS = {
     label: 'Potion (bubbling)', frames: 8, params: { hue: 0.4, level: 0.65 },
     draw(w, h, { seed = 1, frames = 8, hue = 0.4, level = 0.65 }) {
       const out = blank(w, h, frames), liq = ramp(hueBase(hue, 0.17, 0.55), 4), glass = ramp([170, 200, 214], 3, 0.2), cork = ramp([150, 104, 66], 3), r2 = rng(seed);
-      const cx = (w - 1) / 2, R = Math.floor(Math.min(w, h * 0.7) / 2) - 2, by = h - 2 - R, neckW = Math.max(2, Math.round(R * 0.45)), neckTop = Math.max(1, by - R - Math.round(h * 0.2));
+      const cx = (w - 1) / 2, R = Math.max(1, Math.floor(Math.min(w, h * 0.7) / 2) - 2), by = h - 2 - R, neckW = Math.max(2, Math.round(R * 0.45)), neckTop = Math.max(1, by - R - Math.round(h * 0.2));
       const surf = by + R - level * 2 * R, bubbles = Array.from({ length: 4 }, () => [cx + (r2() - 0.5) * R, r2()]);
       for (let f = 0; f < frames; f++) {
         const im = out[f];
@@ -95,7 +95,7 @@ export const GENERATORS = {
   coin: {
     label: 'Coin (spinning)', frames: 8, params: { hue: 1.35 },
     draw(w, h, { frames = 8, hue = 1.35 }) {
-      const out = blank(w, h, frames), G = ramp(hueBase(hue, 0.13, 0.72), 5), cx = (w - 1) / 2, cy = (h - 1) / 2, r = Math.floor(Math.min(w, h) / 2) - 2;
+      const out = blank(w, h, frames), G = ramp(hueBase(hue, 0.13, 0.72), 5), cx = (w - 1) / 2, cy = (h - 1) / 2, r = Math.max(1, Math.floor(Math.min(w, h) / 2) - 2);
       for (let f = 0; f < frames; f++) {
         const k = Math.cos(f / frames * Math.PI * 2), rx = Math.max(0.6, Math.abs(k) * r);
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -131,7 +131,7 @@ export const GENERATORS = {
   rock: {
     label: 'Rock', frames: 1, params: { hue: 0.9 },
     draw(w, h, { seed = 1, hue = 0.9 }) {
-      const im = new PixelImage(w, h), R = ramp(hueBase(hue, 0.025, 0.55), 5, 0.4), n = vnoise(seed), cx = (w - 1) / 2, cy = h * 0.6, rx = w / 2 - 2, ry = h * 0.4 - 1;
+      const im = new PixelImage(w, h), R = ramp(hueBase(hue, 0.025, 0.55), 5, 0.4), n = vnoise(seed), cx = (w - 1) / 2, cy = h * 0.6, rx = Math.max(1, w / 2 - 2), ry = Math.max(1, h * 0.4 - 1);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const dx = (x - cx) / rx, dy = (y - cy) / ry, a = Math.atan2(dy, dx), rr = 0.82 + 0.25 * n(Math.cos(a) * 2 + 5, Math.sin(a) * 2 + 5);
         const d = Math.hypot(dx, dy) / rr; if (d > 1 || y > h - 2) continue;

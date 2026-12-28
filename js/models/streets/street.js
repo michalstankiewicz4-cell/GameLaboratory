@@ -17,7 +17,8 @@ export function buildStreet(points, profile = PROFILES.city, { closed = false, m
   } else g.add(mesh(ribbon(S, -half, half, 0, road.userData.tile), road, false));
   if (marks && pr.marks) {
     const lines = [];
-    if (pr.marks.center && !med && pr.lanes > 1) lines.push(...line(S, 0, 0.12, pr.marks.center));
+    // jedna jezdnia: linia na każdej granicy pasów (przy dwóch pasach — oś)
+    if (pr.marks.center && !med) for (let l = 1; l < pr.lanes; l++) lines.push(...line(S, l * pr.laneW - half, 0.12, pr.marks.center));
     if (pr.marks.center && med) for (const sd of [-1, 1]) for (let l = 1; l < pr.lanes / 2; l++) lines.push(...line(S, sd * (med / 2 + l * pr.laneW), 0.12, pr.marks.center));
     if (pr.marks.center && pr.lanes === 1) lines.push(...line(S, 0, 0.1, pr.marks.center));
     if (pr.marks.edge) for (const sd of [-1, 1]) lines.push(...line(S, sd * (half - 0.3), 0.12, 'solid'));
@@ -84,6 +85,7 @@ export function buildCrossing(profile = PROFILES.city, { arms = 4, arm = 30, cor
   g.add(mesh(sq, road, false));
   for (let i = 0; i < 4; i++) {
     const a = ALL[i], b = ALL[(i + 1) % 4], sx = a[0] + b[0], sz = a[1] + b[1], cx = sx * R0, cz = sz * R0;
+    if (!pr.strips.length) continue;   // przekrój bez poboczy: naroże zostaje jezdnią
     if (has(i) && has(i + 1)) {
       // naroże między dwoma wlotami: pasy przekroju po łuku wokół (cx, cz), od krawężnika (r = corner) do środka
       const a0 = Math.atan2(0, -sx), a1 = Math.atan2(-sz, 0);

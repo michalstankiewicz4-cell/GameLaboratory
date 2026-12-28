@@ -70,5 +70,30 @@ export default async function tests(env) {
     { id: 'P-261', name: 'strzał z zerową prędkością dolatuje, a jego kształt ma skończoną skalę', async run(t) {
       const { createEffects } = await imp('js/render/effects/effects.js'); for (const k of ['shot', 'orb', 'bubble']) { const s = new THREE.Scene(), fx = createEffects(s, { settings: { [k]: { speed: 0 } } }), cam = new THREE.PerspectiveCamera(); fx.play(k, { from: [0, 0, 0], to: [0.5, 0, 0] }); let bad = 0; for (let i = 0; i < 300; i++) { fx.step(cam); s.traverse((o) => { if (!Number.isFinite(o.scale.x + o.position.x)) bad++; }); } t.ok(!bad && fx.counts()[k] === 0, `${k}: złych skal ${bad}, zostało ${fx.counts()[k]}`); fx.dispose(); }
     } },
+    { id: 'P-374', name: 'pomniejszanie pikseli: najpierw krycie, potem kolor; doktor widzi słabe piksele (też P-375, P-379, P-390, P-391)', async run(t) {
+      const { PixelImage, modeDownsample, halve, sheet } = await imp('js/render/pixel/core.js'), { examine } = await imp('js/render/pixel/doctor.js'), { GENERATORS, GENERATOR_IDS } = await imp('js/render/pixel/generators.js');
+      const img = (rows) => { const p = new PixelImage(rows[0].length, rows.length); rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') p.set(x, y, [+c * 25, 10, 10, 255]); })); return p; };
+      t.ok(modeDownsample(img(['123', '456', '...']), 3).alpha(0, 0) === 255, 'sześć kryjących odcieni z dziewięciu daje piksel kryjący');
+      t.ok(modeDownsample(img(['12', '21']), 2).key(0, 0) === modeDownsample(img(['21', '12']), 2).key(0, 0), 'remis nie zależy od kolejności pikseli');
+      const faint = new PixelImage(8, 8); faint.set(3, 3, [200, 0, 0, 90]); const f = examine(faint).findings[0]; t.ok(f.id === 'alpha' && f.fix(faint).alpha(3, 3) === 255, `słaby piksel: ${f.id}`); t.ok(examine(new PixelImage(8, 8)).findings[0].id === 'empty', 'pusty obraz');
+      for (const id of GENERATOR_IDS) { const G = GENERATORS[id]; for (const [w, h] of [[4, 4], [5, 4]]) { const fr = G.draw(w, h, { ...G.params, seed: 3, frames: 4 }); t.ok(fr.some((q) => q.data.some((v, k) => k % 4 === 3 && v > 0)), `${id} ${w}×${h}: jest obraz`); } }
+      for (const at of [0, 1]) { const l = new PixelImage(8, 8); for (let y = 0; y < 8; y++) l.set(4 + at, y, [255, 0, 0, 255]); t.ok(typeof halve === 'function' && halve(l).alpha(2, 1) === 255, `kreska w kolumnie ${4 + at} zostaje`); }
+      for (const c of [0, NaN, 1.5]) t.ok(caught(() => sheet([new PixelImage(4, 4)], c)).e, `arkusz o ${c} kolumnach to błąd`);
+    } },
+    { id: 'P-392', name: 'GIF trwa tyle, ile zadano', async run(t) {
+      const { encodeGIF } = await imp('js/render/pixel/gif.js'), { PixelImage } = await imp('js/render/pixel/core.js'), one = new PixelImage(4, 4); one.set(1, 1, [9, 9, 9, 255]);
+      for (const [fps, n] of [[12, 24], [30, 30], [8, 16]]) { const b = encodeGIF(Array.from({ length: n }, () => one), { delay: 1000 / fps }); let sum = 0; for (let i = 0; i < b.length - 7; i++) if (b[i] === 0x21 && b[i + 1] === 0xf9 && b[i + 2] === 4) sum += b[i + 4] | (b[i + 5] << 8); t.ok(Math.abs(sum - 100 * n / fps) <= 1, `${n} klatek przy ${fps}/s: ${sum} setnych, ma być ${100 * n / fps}`); }
+    } },
+    { id: 'P-396', name: 'ZIP odmawia, gdy coś nie mieści się w polach formatu', async run(t) {
+      const { zip } = await imp('js/render/pixel/zip.js'); t.ok(caught(() => zip(Array.from({ length: 70000 }, () => ({ name: 'a', data: '' })))).e, '70 000 plików'); t.ok(caught(() => zip([{ name: 'a'.repeat(70000), data: '' }])).e, 'nazwa 70 000 bajtów'); t.ok(zip([{ name: 'a.txt', data: 'x' }]).length > 0, 'zwykłe archiwum powstaje');
+    } },
+    { id: 'P-382', name: 'luka w liście przemian i palecie to błąd, a brak obrazu nie zamienia się w pejzaż (też P-388)', async run(t) {
+      const { normalize, render } = await imp('js/render/art/artkit.js'); const pal = ['#112233']; pal[2] = '#445566'; const list = [{ kind: 'grayscale' }]; list[2] = { kind: 'grayscale' }; const kind = 'pixelate';
+      t.ok(caught(() => normalize({ convert: [{ kind: 'quantize', palette: pal }] })).e, 'paleta z luką'); list[0] = { kind }; list[2] = { kind }; t.ok(caught(() => normalize({ convert: list })).e, 'przemiany z luką'); t.ok(normalize({ convert: [{ kind }] }).convert.length === 1, 'pełna lista przechodzi');
+      const e = caught(() => render({ subject: 'image', size: 128 })).e; t.ok(e && /image/.test(e.message) && /needs/.test(e.message), `brak obrazu: ${e && e.message}`);
+    } },
+    { id: 'P-394', name: 'odwołany render zombie niczego nie zaczyna', async run(t) {
+      const { renderZombieAsync, randomZombie } = await imp('js/models/human/zombie/zombie.js'); const said = []; let r; try { r = await renderZombieAsync({ zombie: randomZombie(3), engine: 'gpu', frames: 1, size: 32, anim: 'walk' }, (...a) => said.push(a), () => true); } catch (e) { r = e.message; } t.ok(r === null && !said.length, `wynik ${r}, komunikaty ${said.length}`);
+    } },
   ];
 }

@@ -127,7 +127,7 @@ The terrain's surface besides the biomes' colours (LandKit):
 |---|---|
 | Wrap-around (torus) | The ship sails out of one edge and in at the opposite one. Land and sea continue (periodic heightmap, texture set to repeat); the waves continue too (every wave vector snapped to whole cycles over the map size). The chart shows the ship's position modulo the map. |
 | Bounded — buoy line | A line of red buoys 60 m inside the edge (one instanced draw call); the ship stops at it. |
-| Bounded — mountain range | Mountains along the edge; beyond it the terrain stays high. |
+| Bounded — mountain range | Mountains along the edge, in every layout of the waters; beyond it the terrain stays high. A planet's ground keeps its own heights, so there it is the invisible wall. |
 | Bounded — invisible wall | The ship stops 60 m inside the edge. |
 
 ## Drawing
@@ -178,7 +178,7 @@ waves, the haze thinning with the camera's height. So the scene editor shows a s
 **Ground** (Map window, first row): the generator (everything below) or a planet of BodyKit — Terra-1, Pelagia, Rime,
 Glacies, Mars, Venus, Cinder, Magma, Luna, Mercury. A planet's ground is a flat 1:1 cut at its equator
 (`js/envs/land/planet.js`): heights, seas and ice from the planet's own shader (`BodyKit.planetTerrain`), the same
-place its globe and the surface lab show; scale as in SurfaceKit (a planet of size 1 is 8 km in radius on the ground,
+place its globe and the surface lab show — the biome gives only the look of the ground, the heights stay the planet's; scale as in SurfaceKit (a planet of size 1 is 8 km in radius on the ground,
 mountains × R metres of relief). The water is open sea, frozen where the planet's sea is ice (RegionKit layout
 `planet`); the biome follows the planet (Earth-like and icy — northern, the rest — desert). Size, detail and the map
 edge apply; the generator's settings are switched off. A saved land with a planet goes to the scene editor like any

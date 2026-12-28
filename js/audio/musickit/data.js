@@ -134,4 +134,15 @@ import { mulberry32nz as rng } from '../../core/rng.js';   // generator z ziarne
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
-export { NOTES, SCALES, LAYERS, VOICES, INSTRUMENTS, DEFAULTS, PRESETS, ARRANGE, FORM, SONGS, RHYTHMS, REVERB_SEND, MOTIFS, mood, song, rng, hz, clone };
+const RANGE = { volume: [0, 1.5], tempo: [20, 300], density: [0, 1], brightness: [0, 1], space: [0, 1], root: [0, 11], voiceEvery: [1, 3600] };
+// liczby po scaleniu: skończone i w zakresie (tempo 20–300, poziomy 0–1,5, interwał głosu 1–3600 s…), inaczej
+// poprzednia wartość — zły zapis zasobu („music”) nie wyłoży Web Audio (60 / tempo)
+function sane(next, prev) {
+  for (const [k, [lo, hi]] of Object.entries(RANGE)) if (!(typeof next[k] === "number" && Number.isFinite(next[k]) && next[k] >= lo && next[k] <= hi)) next[k] = prev[k];
+  if (!(typeof next.seed === "number" && Number.isFinite(next.seed))) next.seed = prev.seed;
+  if (!next.levels || typeof next.levels !== "object") next.levels = clone(prev.levels);
+  for (const l of Object.keys(prev.levels)) { const v = next.levels[l]; if (!(typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1.5)) next.levels[l] = prev.levels[l]; }
+  if (!Array.isArray(next.voiceLines) || !next.voiceLines.every((x) => typeof x === "string")) next.voiceLines = prev.voiceLines;
+  return next;
+}
+export { NOTES, SCALES, LAYERS, VOICES, INSTRUMENTS, DEFAULTS, PRESETS, ARRANGE, FORM, SONGS, RHYTHMS, REVERB_SEND, MOTIFS, mood, song, rng, hz, clone, sane };

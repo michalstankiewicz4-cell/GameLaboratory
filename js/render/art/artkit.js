@@ -485,7 +485,7 @@ function normConvert(c) {
   for (const k of ['dark', 'light', 'ink', 'paper']) if (k in o && !(typeof o[k] === 'string' && HEX.test(o[k]))) throw new Error(`convert.${k}: a colour '#rrggbb'`);
   if ('dither' in o && !['floyd', 'bayer', 'none'].includes(o.dither)) throw new Error('convert.dither: floyd, bayer or none');
   if ('paletteName' in o && !PALETTES[o.paletteName]) throw new Error(`convert.paletteName: one of ${Object.keys(PALETTES).join(', ')}`);
-  if ('palette' in o && !(Array.isArray(o.palette) && o.palette.length <= 64 && o.palette.every((x) => typeof x === 'string' && HEX.test(x)))) throw new Error("convert.palette: up to 64 colours '#rrggbb'");
+  if ('palette' in o && !(Array.isArray(o.palette) && o.palette.length <= 64 && Array.from(o.palette).every((x) => typeof x === 'string' && HEX.test(x)))) throw new Error("convert.palette: up to 64 colours '#rrggbb'");
   return o;
 }
 export function normalize(spec = {}) {
@@ -500,11 +500,12 @@ export function normalize(spec = {}) {
   if (!PALETTES[s.palette]) throw new Error(`palette: one of ${Object.keys(PALETTES).join(', ')}`);
   if (s.convert != null && !Array.isArray(s.convert)) throw new Error('convert: a list');
   if (s.convert && s.convert.length > MAX_CONVERT) throw new Error(`convert: at most ${MAX_CONVERT} conversions`);   // każda przechodzi cały obraz
-  s.convert = (s.convert || []).map(normConvert);
+  s.convert = Array.from(s.convert || [], (c) => normConvert(c));   // luka w tablicy to też zły wpis, nie pominięty
   return s;
 }
 export function render(spec0, { image } = {}) {
   const spec = normalize(spec0);
+  if (spec.subject === 'image' && !image) throw new Error("render: the subject 'image' needs { image } — a canvas, img or ImageBitmap");
   const W = spec.aspect >= 1 ? spec.size : Math.round(spec.size * spec.aspect), H = spec.aspect >= 1 ? Math.round(spec.size / spec.aspect) : spec.size;
   const src = canvas(W, H); drawSubject(src.getContext('2d'), W, H, spec, image);
   const S = { ...sampler(src, W, H), canvas: src }, r = rng(spec.seed);

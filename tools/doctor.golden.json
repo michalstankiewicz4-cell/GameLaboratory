@@ -8877,7 +8877,7 @@
     0.17,
     48.5
    ],
-   "triangles": 4932
+   "triangles": 4962
   }
  },
  "streets/crossing-4": {
@@ -8890,7 +8890,7 @@
     0.17,
     78.5
    ],
-   "triangles": 6354
+   "triangles": 6394
   }
  },
  "streets/footbridge": {
@@ -9388,7 +9388,7 @@
     0.17,
     14.8
    ],
-   "triangles": 1830
+   "triangles": 1844
   }
  },
  "streets/street-curve": {
@@ -9401,7 +9401,7 @@
     0.17,
     39.29
    ],
-   "triangles": 2468
+   "triangles": 2502
   }
  },
  "streets/street-cycle": {
@@ -9414,7 +9414,7 @@
     0.06,
     6.4
    ],
-   "triangles": 1510
+   "triangles": 1524
   }
  },
  "streets/street-path": {

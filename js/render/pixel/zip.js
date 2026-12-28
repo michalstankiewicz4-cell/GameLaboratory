@@ -3,9 +3,13 @@ const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n+
 function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
 // files: [{ name, data: Uint8Array | string }] → Uint8Array
 export function zip(files) {
-  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const enc = new TextEncoder(), parts = [], central = [], MAX = 0xffffffff; let off = 0;
+  // plain ZIP fields are 16 and 32 bits: what does not fit is an error, not a damaged archive (no ZIP64 here)
+  if (files.length >= 0xffff) throw new Error(`zip: at most 65534 files (got ${files.length})`);
   for (const f of files) {
     const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    if (name.length > 0xffff) throw new Error(`zip: a file name longer than 65535 bytes (${name.length})`);
+    if (data.length >= MAX || off + 30 + name.length + data.length >= MAX) throw new Error('zip: the archive would be over 4 GB');
     const h = new DataView(new ArrayBuffer(30));
     h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
     h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);

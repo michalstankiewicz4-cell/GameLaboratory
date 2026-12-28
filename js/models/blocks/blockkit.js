@@ -214,25 +214,39 @@ export function buildBody(def0) {
     group, def, alive: true, bound: sh.bound || Math.hypot(halfX, halfY, halfZ), voxel: s,
     isSolid(p) { const c = cellAt(p); return c >= 0 && cell[c] > 0; },
     kindAt(p) { const c = cellAt(p); return c >= 0 && cell[c] ? KIND_IDS[cell[c] - 1] : null; },
-    // ugryzienie: bloki w kuli (punkt świata, promień m) znikają; zwraca je ze środkami (świat) — ciecze i gaz dla zachowań
+    // ugryzienie: bloki w kuli (punkt świata, promień m świata — także przy powiększonej bryle) znikają; zwraca je ze środkami (świat) — ciecze i gaz dla zachowań
     bite(p, r) {
       local.copy(p); group.worldToLocal(local);
-      const out = [], R = Math.ceil(r / s), ci = Math.floor((local.x + halfX) / s), cj = Math.floor((local.y + halfY) / s), ck = Math.floor((local.z + halfZ) / s);
+      const sc = group.getWorldScale(new THREE.Vector3()), out = [], R = Math.ceil(r / (s * Math.max(1e-6, Math.min(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z))))), ci = Math.floor((local.x + halfX) / s), cj = Math.floor((local.y + halfY) / s), ck = Math.floor((local.z + halfZ) / s);
       for (let k = ck - R; k <= ck + R; k++) for (let j = cj - R; j <= cj + R; j++) for (let i = ci - R; i <= ci + R; i++) {
         if (i < 0 || j < 0 || k < 0 || i >= NX || j >= NY || k >= NZ) continue;
         const c = at(i, j, k); if (!cell[c]) continue;
-        const x = (i + 0.5) * s - halfX, y = (j + 0.5) * s - halfY, z = (k + 0.5) * s - halfZ;
-        if ((x - local.x) ** 2 + (y - local.y) ** 2 + (z - local.z) ** 2 > r * r) continue;
-        wp.set(x, y, z); group.localToWorld(wp);
+        wp.set((i + 0.5) * s - halfX, (j + 0.5) * s - halfY, (k + 0.5) * s - halfZ); group.localToWorld(wp);
+        if (wp.distanceToSquared(p) > r * r) continue;
         out.push({ kind: KIND_IDS[cell[c] - 1], x: wp.x, y: wp.y, z: wp.z }); cell[c] = 0;
       }
       if (out.length) redraw();
       return out;
     },
-    // pierwszy blok wzdłuż promienia (krok pół bloku) — punkt świata albo null
+    // pierwszy blok wzdłuż promienia: komórka po komórce, w kolejności przecięć ze ścianami siatki (żaden narożnik nie
+    // wypada) — punkt świata tuż za ścianą bloku albo null; t — metry świata, także przy powiększonej bryle
     raycast(origin, dir, max = 500) {
-      const p = new THREE.Vector3(), d = dir.clone().normalize();
-      for (let t = 0; t < max; t += s * 0.5) { p.copy(origin).addScaledVector(d, t); if (body.isSolid(p)) return p.clone(); }
+      const d = dir.clone().normalize(), o = group.worldToLocal(origin.clone()), v = group.worldToLocal(origin.clone().add(d)).sub(o);
+      const O = [(o.x + halfX) / s, (o.y + halfY) / s, (o.z + halfZ) / s], V = [v.x / s, v.y / s, v.z / s], M = [NX, NY, NZ];   // w komórkach
+      let t0 = 0, t1 = max;
+      for (let a = 0; a < 3; a++) {   // wejście do siatki i wyjście z niej
+        if (Math.abs(V[a]) < 1e-12) { if (O[a] < 0 || O[a] >= M[a]) return null; continue; }
+        const p = -O[a] / V[a], q = (M[a] - O[a]) / V[a]; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q));
+      }
+      if (t0 > t1) return null;
+      const C = O.map((x, a) => Math.max(0, Math.min(M[a] - 1, Math.floor(x + V[a] * t0)))), step = V.map(Math.sign);
+      const next = C.map((c, a) => (step[a] ? ((step[a] > 0 ? c + 1 : c) - O[a]) / V[a] : Infinity)), per = V.map((x) => (x ? Math.abs(1 / x) : Infinity));
+      for (let t = t0; t <= t1;) {
+        const a = next[0] <= next[1] && next[0] <= next[2] ? 0 : next[1] <= next[2] ? 1 : 2, end = next[a];
+        if (cell[at(C[0], C[1], C[2])]) return origin.clone().addScaledVector(d, t + Math.min(1e-3 * Math.min(...per), Math.max(0, end - t) / 2));
+        C[a] += step[a]; if (C[a] < 0 || C[a] >= M[a]) return null;
+        t = Math.max(t, end); next[a] += per[a];
+      }
       return null;
     },
     counts() { const o = {}; for (let c = 0; c < N; c++) if (cell[c]) { const k = KIND_IDS[cell[c] - 1]; o[k] = (o[k] || 0) + 1; } return o; },

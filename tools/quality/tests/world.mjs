@@ -11,7 +11,7 @@ export function fakeAudio() {
     resume() { return Promise.resolve(); } createBuffer(c, n) { const d = new Float32Array(n); return { getChannelData: () => d, duration: n / 48000, length: n }; } createPeriodicWave() { return {}; }
     createMediaStreamDestination() { return node('dest'); } };
 }
-const withNodes = (C) => { const make = (type) => function () { const n = new C().destination; n.type = type; if (type === 'Gain') this.gains.push(n); return n; }; for (const k of ['Gain', 'Oscillator', 'BufferSource', 'BiquadFilter', 'Panner', 'StereoPanner', 'DynamicsCompressor', 'Analyser', 'WaveShaper', 'Delay', 'Convolver', 'ConstantSource', 'ChannelMerger', 'ChannelSplitter', 'IIRFilter']) C.prototype['create' + k] = make(k); return C; };
+export const withNodes = (C) => { const make = (type) => function () { const n = new C().destination; n.type = type; if (type === 'Gain') this.gains.push(n); return n; }; for (const k of ['Gain', 'Oscillator', 'BufferSource', 'BiquadFilter', 'Panner', 'StereoPanner', 'DynamicsCompressor', 'Analyser', 'WaveShaper', 'Delay', 'Convolver', 'ConstantSource', 'ChannelMerger', 'ChannelSplitter', 'IIRFilter']) C.prototype['create' + k] = make(k); return C; };
 
 export default async function tests(env) {
   const { imp, THREE, V3, root } = env;
@@ -161,6 +161,18 @@ export default async function tests(env) {
       const { createTornadoPlayer } = await imp('js/behaviors/land/tornado-player.js'), tr = (id) => ({ id, root: { visible: true, position: V3() }, x: 0, z: 0, h: 5, R: 1, alive: true }), go = (ids) => { const trees = ids.map(tr); return { trees, T: createTornadoPlayer({ control: {}, trees, x: 0, z: 0 }) }; };
       const a = go(['near', 'far']); a.trees[0].eaten = true; const s = copy(a.T.save()), b = go(['far', 'near']); b.T.load(s, {}); const gone = (q) => q.trees.filter((x) => !x.root.visible).map((x) => x.id).join(); t.ok(gone(b) === 'near', `ukryte: ${gone(b)}`);
       const c = go(['far', 'near']); c.T.load({ ...s, trees: [0] }, { sameScene: false }); t.ok(gone(c) === '', 'stary numer w zmienionej scenie pominięty'); const d = go(['near', 'far']); d.T.load({ ...s, trees: [0] }, { sameScene: true }); t.ok(gone(d) === 'near', 'stary numer w tej samej scenie działa');
+    } },
+    { id: 'P-67', name: 'wyrwane drzewo po wczytaniu jest tam, gdzie było: leży, leci albo krąży w wirze', async run(t) {
+      const { createTornadoPlayer } = await imp('js/behaviors/land/tornado-player.js'), { createWorld } = await imp('js/behaviors/land/destruct/world.js');
+      const go = () => { const D = createWorld(new THREE.Scene(), { chips: false }), trees = ['stoi', 'leży', 'leci', 'niesione', 'zjadane'].map((id, i) => { const root = new THREE.Object3D(); root.position.set(i * 400, 0, 0); return { id, root, x: i * 400, z: 0, h: 5, R: 1, alive: true }; }), T = createTornadoPlayer({ control: { drive() {}, step: () => ({ top: 50 }), release() {} }, destruct: D, trees, x: -900, z: 0 }); return { D, trees, T }; };
+      const a = go(), at = (id) => a.trees.find((x) => x.id === id), visit = (id, V) => { a.T.P.V = V; a.T.P.R = 1.2 + Math.cbrt(V); a.T.P.x = at(id).x; a.T.P.held.length = 0; a.T.step(1 / 60, [0, 0]); };
+      visit('leży', 1); a.T.P.held.length = 0; const lies = at('leży').body; lies.p.set(410, 0.5, 7); lies.q.set(0, 0, Math.SQRT1_2, Math.SQRT1_2); lies.state = 'sleep';
+      visit('leci', 1); a.T.P.held.length = 0; const flies = at('leci').body; flies.state = 'active'; flies.v.set(3, 4, 5); flies.p.set(820, 9, 0);
+      visit('niesione', 1); const kept = a.T.P.held.slice(); a.T.P.x = at('zjadane').x; a.T.P.V = 30; a.T.P.R = 4.3; a.T.P.held.length = 0; a.T.step(1 / 60, [0, 0]); a.T.P.held.push(...kept.filter((x) => x.ref === at('niesione').body)); const s = copy(a.T.save({}));
+      const b = go(); b.T.load(s, {}); b.D.sync(); const of = (id) => b.trees.find((x) => x.id === id), n = (x) => x.toArray().map((v) => +v.toFixed(2)).join(' ');
+      t.ok(of('stoi').alive && !of('stoi').body, 'stojące stoi'); t.ok(of('leży').body && of('leży').body.state === 'sleep' && n(of('leży').body.p) === '410 0.5 7' && Math.abs(of('leży').root.quaternion.z) > 0.7, `leży: ${of('leży').body ? n(of('leży').body.p) : 'stoi z powrotem'}`);
+      t.ok(of('leci').body && n(of('leci').body.v) === '3 4 5', `leci: ${of('leci').body ? n(of('leci').body.v) : 'stoi z powrotem'}`); t.ok(b.T.P.held.length === 1 && b.T.P.held[0].ref === of('niesione').body, `w wirze ${b.T.P.held.length}`); t.ok(b.T.P.eating.some((x) => x.ref === of('zjadane').body), `zjadane ${b.T.P.eating.length}`);
+      const c = go(); c.T.load({ ...s, up: [null, 5, { t: 'leży' }, { t: 'leci', p: [1e99, 0, 0], q: [0, 0, 0, 0], v: [], w: 'x' }] }, {}); t.ok(c.trees.every((x) => x.alive), 'popsute wpisy pominięte');
     } },
     { id: 'P-50', name: 'zmiana narzędzia kończy pociągnięcie po murze', async run(t) {
       const { buildBuildingSite, buildingBehavior } = await imp('js/scene/building.js').then((m) => ({ ...m, buildBuildingSite: Object.values(m).find((f) => typeof f === 'function') })), b = buildBuildingSite({}), run = buildingBehavior.create({}, { root: b.root, kit: b.kit }, {}); b.root.updateMatrixWorld(true);

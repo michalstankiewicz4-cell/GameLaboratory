@@ -65,7 +65,9 @@ export function build({ detail = 1, depth = 11, kind = 'gravity', length = 240, 
   } else if (kind === 'sheetpile') {
     // U-profile sheet piles: a corrugated wall in plan, extruded from below the bed to the capping beam
     const pts = [], pw = 0.6, dd = 0.42;
-    for (let z = z0; z <= z1 + 1e-6; z += pw * 2) pts.push([0, z], [-dd, z + pw * 0.25], [-dd, z + pw * 0.75], [0, z + pw], [0, z + pw * 1.25], [-dd * 0.02, z + pw * 2]);
+    // the last profile is cut off at the end of the quay
+    const add = ([x, z]) => { const q = pts[pts.length - 1]; if (q && q[1] >= z1 - 1e-6) return; pts.push(z <= z1 ? [x, z] : [q[0] + (x - q[0]) * (z1 - q[1]) / (z - q[1]), z1]); };
+    for (let z = z0; z < z1 - 1e-6; z += pw * 2) [[0, z], [-dd, z + pw * 0.25], [-dd, z + pw * 0.75], [0, z + pw], [0, z + pw * 1.25], [-dd * 0.02, z + pw * 2]].forEach(add);
     const shape = new THREE.Shape(); shape.moveTo(pts[0][0], pts[0][1]);
     for (const [x, z] of pts.slice(1)) shape.lineTo(x, z);
     for (let i = pts.length - 1; i >= 0; i--) shape.lineTo(pts[i][0] - 0.02, pts[i][1]);
