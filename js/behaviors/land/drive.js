@@ -90,8 +90,9 @@ export function createDrive(def, { x = 0, z = 0, yaw = 0 } = {}) {
       s.steer += clamp(want - s.steer, -D.steerRate * h, D.steerRate * h);
       // kąt znoszenia: prędkość boczna styku opony do |u| (siła zawsze przeciw znoszeniu — także na wstecznym); skręt kół
       // działa w kierunku jazdy (na wstecznym przód zarzuca w drugą stronę)
-      const ua = Math.max(Math.abs(u), 1.5), dir = u < 0 ? -1 : 1;
-      const af = dir * s.steer - Math.atan((s.v + a * s.r) / ua), ar = -Math.atan((s.v - b * s.r) / ua);
+      // przednia: poślizg styku w poprzek koła do jego toczenia — stojące koło, nawet skręcone, siły nie daje
+      const ua = Math.max(Math.abs(u), 1.5), sd = Math.sin(s.steer), cd = Math.cos(s.steer), vf = s.v + a * s.r;
+      const af = Math.atan2(u * sd - vf * cd, Math.max(Math.abs(u * cd + vf * sd), 1.5)), ar = -Math.atan((s.v - b * s.r) / ua);
       const lim = grip / 2, Fyf = clamp(Ca * af, -lim, lim), Fyr = clamp(Ca * ar, -lim, lim);
       s.slip = Math.max(Math.abs(Ca * af), Math.abs(Ca * ar)) > lim ? 1 : 0;
       Fl = Fyf * Math.cos(s.steer) + Fyr; M = a * Fyf * Math.cos(s.steer) - b * Fyr;
@@ -99,8 +100,10 @@ export function createDrive(def, { x = 0, z = 0, yaw = 0 } = {}) {
     } else {
       // gąsienice: każda ma zadaną prędkość z dźwigni ± skrętu (jak przekładnia skrętu); goni ją siłą — napęd do mocy
       // silnika (połowa na stronę), hamowanie do przyczepności (wewnętrzna gąsienica hamuje — tak skręca czołg)
-      const st = clamp(c.steer || 0, -1, 1), left = clamp(thr - st, -1, 1), right = clamp(thr + st, -1, 1);
+      // hamulec (c.brake) ma pierwszeństwo przed napędem: siła do przyczepności, najwyżej tyle, żeby gąsienica stanęła w tym kroku
+      const br = clamp(c.brake || 0, 0, 1), st = clamp(c.steer || 0, -1, 1), left = clamp(thr - st, -1, 1), right = clamp(thr + st, -1, 1);
       const side = (k, vs) => {
+        if (br > 0) { const F = grip / 2 * 0.9 * br; return clamp(-vs * D.mass / 2 / h, -F, F); }
         const want = k * D.vmax * (k < 0 ? D.reverse : 1), F = clamp((want - vs) * D.mass * 1.5, -grip / 2, grip / 2);
         if (F * vs > 0 || (Math.abs(vs) < 0.05 && F * want > 0)) {   // ciągnie w stronę ruchu — napęd, do mocy
           const P = D.power / 2; return clamp(F, -P / Math.max(Math.abs(vs), D.v0), P / Math.max(Math.abs(vs), D.v0)) * gov(vs);

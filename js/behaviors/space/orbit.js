@@ -43,6 +43,6 @@ export function createOrbit({ mu }, { rel, vel }) {
   info();
   return {
     state: s,
-    step(dt) { const n = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / n; for (let i = 0; i < n; i++) sub(h); info(); return s; },
+    step(dt) { const n = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / n; a = acc(s.rel); /* położenie mogło przyjść z zapisu */ for (let i = 0; i < n; i++) sub(h); info(); return s; },
   };
 }

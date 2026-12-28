@@ -28,7 +28,8 @@ export function createShip(def, { x = 0, z = 0, th = 0 } = {}) {
     const cs = Math.cos(s.th), sn = Math.sin(s.th); let dry = 0;
     for (const zz of [def.bow * 0.9, 0, def.stern * 0.9]) if (!isWater(s.x + sn * zz, s.z + cs * zz)) dry++;
     s.aground = dry > 0;
-    if (dry) F -= Math.sign(v) * Math.min(Math.abs(v) * m / dt * 0.02 * dry, m * 3 * dry);
+    // opór gruntu: 1,2 /s na punkt kadłuba na lądzie (przy małej prędkości), najwyżej 3 m/s² — nie zależy od długości kroku
+    if (dry) F -= Math.sign(v) * Math.min(Math.abs(v) * m * Math.min(1.2 * dry, 1 / dt), m * 3 * dry);
     s.vf += F / m * dt;
     // obrót: prędkość kątowa zadana przez ster (promień cyrkulacji), bezwładność ~ 6 s; dryf w bok tłumiony
     const rT = -s.rudder * v / def.turnR;

@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.6 — 2026-12-28
+
+### Naprawione
+- ▶ Graj, samolot: → przechyla w prawo, E skręca w prawo także w locie. Grawitacja i powietrze są z planety sceny.
+- Chodzenie: niski strop i wysoki próg terenu zatrzymują, lekkie wychylenie to wolniejszy krok.
+- Rozbity statek kosmiczny nie odlatuje, a okręt w dryfie pokazuje prędkość. Szczegóły: główny `CHANGELOG.md`, program 0.204.12.
+
 ## 0.89.5 — 2026-12-28
 
 ### Naprawione

@@ -132,7 +132,7 @@ let tramTrack = null, tramRails = null;
 function layTramRails() {
   if (tramRails) { scene.remove(tramRails); disposeObject(tramRails); }   // geometrie i materiały toru (buildPathTrack tworzy je za każdym razem)
   tramTrack = pathTrack(TRAM_LOOP.map(([x, z]) => [x, z, groundAt(x, z)]), { step: 2, smooth: 2 });
-  tramRails = buildPathTrack(tramTrack, { sleepers: true }); scene.add(tramRails);
+  tramRails = buildPathTrack(tramTrack, { sleepers: true }); tramRails.visible = !mode; scene.add(tramRails);
 }
 let railsT = 0;
 const relayTramRails = () => { clearTimeout(railsT); railsT = setTimeout(() => { if (veh && veh.kit === "tram") layTramRails(); }, 150); };
@@ -154,7 +154,7 @@ const modes = [];
 function setMode(m) {
   if (mode && mode.group) mode.group.visible = false;
   if (mode && mode !== m && mode.leave) mode.leave();   // the family stops listening to its keys
-  mode = m; if (m) tramSounds.stop();
+  mode = m; if (m) { tramSounds.stop(); if (tramRails) tramRails.visible = false; }   // tor należy do tramwaju (wraca przy jego wyborze — load)
   const on = !!m;
   ground.visible = !on && !world; if (world) stage.setSurface(on ? "none" : "land"); dust.points.visible = !on; if (veh) veh.group.visible = !on;
   $("vkPanel").classList.toggle("hidden", on);
@@ -307,7 +307,7 @@ function frame() {
     tramAcc += Math.min(dt, 1 / 20); let n = 0;
     if (!sim.broken) while (tramAcc >= RAIL_H && n < 140) { sim.step(); tramAcc -= RAIL_H; n++; if (sim.broken) break; }
     if (n >= 140) tramAcc = 0;
-    tramSounds.listen(sim, n);
+    tramSounds.listen(sim, n, groundAt);
     sim.events.length = 0;
     tramPoses(sim, groundAt, tramPose, THREE);
     const P = tramPose[0], fw = new THREE.Vector3(0, 0, 1).applyQuaternion(P.q);
@@ -320,7 +320,7 @@ function frame() {
       : { lift: state.keys.Space ? 1 : 0, throttle: input.throttle, yaw: input.steer };
     sim.step(dt, c, { g: stage.gravity, rho: stage.airDensity, ground: groundAt });
     const S = sim.state, q = S.q, fx = 2 * (q[1] * q[3] + q[0] * q[2]), fz = 1 - 2 * (q[1] * q[1] + q[2] * q[2]);
-    drv.x = S.p[0]; drv.z = S.p[2]; drv.yaw = Math.atan2(fx, fz); drv.speed = S.speed; sim.power = Math.max(c.lift || 0, c.throttle || 0);
+    drv.x = S.p[0]; drv.z = S.p[2]; drv.yaw = Math.atan2(fx, fz); drv.speed = S.speed; sim.power = S.crashed ? 0 : Math.max(c.lift || 0, c.throttle || 0);
     $("role").textContent = S.crashed ? "Crashed — touched down faster than 5 m/s. Choose the ship again." : S.onGround ? "Landed." : `Altitude ${S.alt.toFixed(0)} m · vertical ${S.vs.toFixed(1)} m/s`;
   } else if (sim && sim.kind === "air") {
     // the aircraft: W / S move the throttle lever (AUTO: taxiing power), A / D the rudder (it steers the tail wheel too),
@@ -329,7 +329,7 @@ function frame() {
     const c = { throttle: sim.lever, rudder: input.steer * (state.auto ? 0.4 : 1), elevator: 0,   // steer and rudder: positive = left (the flight physics' convention)
       aileron: 0, flaps: 0, gear: 1, brake: !state.auto && input.throttle < 0 && sim.lever < 0.05 ? 1 : 0 };
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
-    for (let i = 0; i < n; i++) sim.step(h, c, groundAt);
+    for (let i = 0; i < n; i++) sim.step(h, c, groundAt, undefined, { g: stage.gravity, rho: stage.airDensity });
     const S = sim.state;
     const q = S.q, fx = 2 * (q[1] * q[3] + q[0] * q[2]), fz = 1 - 2 * (q[1] * q[1] + q[2] * q[2]);   // nose (+z) in the world
     drv.x = S.p[0]; drv.z = S.p[2]; drv.yaw = Math.atan2(fx, fz); drv.speed = S.V;
@@ -365,7 +365,7 @@ function frame() {
   });
   dust.update(dt);
   // the camera rides along (the amphibian afloat: at its hull, not at the sea floor)
-  const vy = veh.kit === "mk" ? veh.body.position.y : veh.kit === "ship" && sim ? sim.state.p[1] : gy;
+  const vy = veh.kit === "mk" ? veh.body.position.y : veh.kit === "ship" && sim ? sim.state.p[1] : veh.kit === "air" && sim ? sim.state.p[1] - veh.def.rest.y : gy;   // samolot także w locie
   delta.set(drv.x, vy, drv.z).sub(prev.set(controls.target.x, controls.target.y - 1.5, controls.target.z));
   camera.position.add(delta); controls.target.add(delta);
   controls.update();
@@ -434,6 +434,6 @@ $("groundSrc").addEventListener("change", () => {
 rebuildGround(); applyLight(); resize(); load();
 controls.target.set(0, heightAt(0, 0) + 1.5, 0);
 frame();
-window.vehicleLab = { state, drv, G, heightAt, groundAt, setGround, get world() { return world; }, load, get veh() { return veh; }, camera, controls, applyLight, scene, sun, renderer, addMode, setMode, modes, row };
+window.vehicleLab = { state, drv, G, heightAt, groundAt, setGround, get world() { return world; }, load, get veh() { return veh; }, get sim() { return sim; }, camera, controls, applyLight, scene, sun, renderer, addMode, setMode, modes, row };
 window.dispatchEvent(new Event("vehiclelab:ready"));
 })();

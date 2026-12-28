@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.12 — 2026-12-28 (błędy z audytu GPT: pojazdy, lot, chodzenie, bryły sztywne)
+
+Naprawionych 27 zgłoszeń z `AUDYT_POLIGONU.md`, wszystkie prawdziwe, każde z próbą. Do tego jeden błąd spoza audytu, w sterowaniu
+samolotem. Edytor sceny **0.89.6**.
+
+- **Samolot**: w locie → przechyla w prawo, a E skręca w prawo (było na odwrót, na ziemi działało dobrze). Stery, lotki, klapy
+  i kółko ogonowe Spitfire'a wychylają się tak, jak działają. Nad planetą liczy się jej grawitacja i powietrze, a bez powietrza samolot
+  nie leci.
+- **Pojazdy lądowe 1.29.5**: hamulec działa na gąsienicach, sam skręt kół nie rusza stojącego auta, rozbity lądownik nie odlatuje.
+  Kamera idzie za samolotem w górę, szyny tramwaju znikają razem z nim, a jego dźwięk gra na wysokości toru.
+- **Tor**: nawrót kończy się w tym samym punkcie dla szyn i fizyki. Za krótka trasa i za ciasny łuk są zgłaszane z opisem.
+- **Chodzenie**: lekkie wychylenie to wolniejszy krok, wysoki próg terenu i niski strop zatrzymują.
+- **Okręty** (**pojazdy wodne 1.6.17**): mielizna hamuje tak samo przy każdej liczbie klatek, prędkość pokazuje też dryf.
+- **Bryły sztywne** (**budowle 1.8.6**, **miasto 1.5.2**, **mechanika 1.6.2**): tarcie jest takie samo w każdym kierunku, śpiąca bryła
+  dostaje uderzenie od razu, a usunięta przez zgniatarkę już się nie zderza.
+- **Orbita** po wczytaniu zapisu idzie dalej dokładnie tak samo.
+
 ## Program 0.204.11 — 2026-12-28 (błędy z audytu GPT: ląd, woda, ulice, budowle, bloki, piksele, sztuka, zombie, dźwięk)
 
 Sprawdzone 87 zgłoszeń z `AUDYT_POLIGONU.md`: 86 prawdziwych i naprawionych, każde z próbą, jedno nieprawdziwe (P-352). Do tego

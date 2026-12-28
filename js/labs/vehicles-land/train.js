@@ -118,7 +118,8 @@ function start(lab) {
         ["Couplers", "knuckle · chain on hook"], ["Curve radius", sim ? sim.TRACK.R + " m" : "–"],
         ["Physics step", "1/2400 s"], ["Triangles", v ? Math.round(tris(train)).toLocaleString("en-US") : "–"]];
     },
-    leave() { active = false; sounds.stop(); if (fx) fx.clear(); },
+    leave() { active = false; setFollow("");   // następne wejście zaczyna od widoku swobodnego
+      sounds.stop(); if (fx) fx.clear(); },
     update(dt) {
       active = true;
       if (follow) { offLocal.copy(cam.position).sub(controls.target); rotY(offLocal, -follow.last.yaw); }

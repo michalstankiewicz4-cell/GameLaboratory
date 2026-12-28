@@ -1,6 +1,6 @@
 // Chodzenie w pierwszej osobie (środowisko ląd; podziemie ma prawa lądu): gracz idzie tam, gdzie patrzy — W / S naprzód
 // i wstecz, A / D w bok, mysz obraca głowę (rozglądanie). Ciało: pionowy walec (promień R, wzrost HEIGHT), oczy na EYE.
-// Kontakt z tym, co stoi w scenie, przez promienie: poziome na trzech wysokościach (ściany, meble — ślizg wzdłuż
+// Kontakt z tym, co stoi w scenie, przez promienie: poziome na czterech wysokościach (ściany, meble — ślizg wzdłuż
 // powierzchni), pionowy w dół (podłoga, schodek do STEP); bez trafienia — teren sceny. Spadanie z przyspieszeniem
 // grawitacji środowiska. Siatki z userData.noCollide (np. woda) i niewidoczne nie zatrzymują.
 // Bryły zderzeń: model z userData.colliders (grupa prostych brył na warstwie COLLIDE_LAYER — kamera i cienie ich nie
@@ -14,11 +14,18 @@ import { COLLIDE_LAYER } from '../../core/layers.js';
 export { COLLIDE_LAYER };
 
 export const WALK = { SPEED: 1.4, R: 0.3, HEIGHT: 1.8, EYE: 1.65, STEP: 0.3, ACCEL: 10, PITCH: 1.45 };   // m/s chodu, m, 1/s, rad
-const HEIGHTS = [WALK.STEP + 0.05, 1.0, WALK.HEIGHT - 0.1];
+const HEIGHTS = [WALK.STEP + 0.05, 1.0, WALK.HEIGHT - 0.1, WALK.HEIGHT - 0.005];   // ostatni — czubek głowy (nisko wiszący strop)
 
 export function createWalk(start, { scene, ground = () => 0, gravity = () => 9.81, ignore = null }) {
   const s = { x: start.x, y: start.y, z: start.z, yaw: start.yaw || 0, pitch: 0, vx: 0, vz: 0, vy: 0, onGround: false, speed: 0 };
-  const ray = new THREE.Raycaster(), o = new THREE.Vector3(), dir = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const ray = new THREE.Raycaster(), o = new THREE.Vector3(), dir = new THREE.Vector3(), nrm = new THREE.Vector3(), nm3 = new THREE.Matrix3();
+  // normalna trafionej ściany w świecie (macierz normalnych — także przy nierównej skali rodziców)
+  const wallNormal = (hit) => { nrm.copy(hit.face.normal).applyNormalMatrix(nm3.getNormalMatrix(hit.object.matrixWorld)); nrm.y = 0; return nrm; };
+  // krok w poziomie: teren (funkcja wysokości) też ma limit schodka — wyższy próg zatrzymuje, zostaje ruch wzdłuż niego
+  const low = (x, z) => { const g = ground(x, z); return g == null || g - s.y <= WALK.STEP; };
+  function go2(mx, mz) {
+    if (low(s.x + mx, s.z + mz)) { s.x += mx; s.z += mz; } else if (low(s.x + mx, s.z)) { s.x += mx; s.vz = 0; } else if (low(s.x, s.z + mz)) { s.z += mz; s.vx = 0; } else s.vx = s.vz = 0;
+  }
   const skip = (obj) => {
     for (let p = obj; p; p = p.parent) { if (p === ignore || !p.visible || p.userData.noCollide) return true; if (p === scene) break; }
     return false;
@@ -40,13 +47,13 @@ export function createWalk(start, { scene, ground = () => 0, gravity = () => 9.8
       const len = Math.hypot(mx, mz); if (len < 1e-7) return;
       dir.set(mx / len, 0, mz / len); let best = null;
       for (const hh of HEIGHTS) { ray.set(o.set(s.x, s.y + hh, s.z), dir); ray.far = len + WALK.R * 5; const hit = first(); if (hit && (!best || hit.distance < best.distance)) best = hit; }
-      if (!best) { s.x += mx; s.z += mz; return; }
-      nrm.copy(best.face.normal).transformDirection(best.object.matrixWorld); nrm.y = 0;
+      if (!best) { go2(mx, mz); return; }
+      wallNormal(best);
       if (nrm.lengthSq() < 1e-6) return; nrm.normalize(); if (nrm.dot(dir) > 0) nrm.negate();
       // do ściany zostaje R w poprzek niej (promień idzie ukosem: R / cos kąta)
       const go = Math.max(0, best.distance - WALK.R / Math.max(0.2, -nrm.dot(dir)));
-      if (go >= len) { s.x += mx; s.z += mz; return; }   // ściana dalej niż ten krok
-      s.x += dir.x * go; s.z += dir.z * go;
+      if (go >= len) { go2(mx, mz); return; }   // ściana dalej niż ten krok
+      go2(dir.x * go, dir.z * go);
       const rest = len - go; mx = dir.x * rest; mz = dir.z * rest;
       const dn = mx * nrm.x + mz * nrm.z; mx -= nrm.x * dn; mz -= nrm.z * dn;   // ślizg: bez składowej w ścianę
       const hv = Math.hypot(s.vx, s.vz); if (hv > 0) { const dv = s.vx * nrm.x + s.vz * nrm.z; if (dv < 0) { s.vx -= nrm.x * dv; s.vz -= nrm.z * dv; } }
@@ -57,7 +64,7 @@ export function createWalk(start, { scene, ground = () => 0, gravity = () => 9.8
   function pushOut() {
     for (const a of AROUND) {   // na wysokości bioder (niskie przeszkody zatrzymuje moveH)
       ray.set(o.set(s.x, s.y + 1.0, s.z), a); ray.far = WALK.R * 1.5; const hit = first(); if (!hit) continue;
-      nrm.copy(hit.face.normal).transformDirection(hit.object.matrixWorld); nrm.y = 0; if (nrm.lengthSq() < 1e-6) continue;
+      wallNormal(hit); if (nrm.lengthSq() < 1e-6) continue;
       nrm.normalize(); if (nrm.dot(a) > 0) nrm.negate();
       const gap = hit.distance * -nrm.dot(a); if (gap < WALK.R) { s.x += nrm.x * (WALK.R - gap); s.z += nrm.z * (WALK.R - gap); }
     }
@@ -72,7 +79,7 @@ export function createWalk(start, { scene, ground = () => 0, gravity = () => 9.8
     state: s,
     step(dt, c) {
       s.yaw -= c.lookX || 0; s.pitch = Math.max(-WALK.PITCH, Math.min(WALK.PITCH, s.pitch - (c.lookY || 0)));
-      const f = c.forward || 0, sd = c.side || 0, n = Math.hypot(f, sd) || 1;
+      const f = c.forward || 0, sd = c.side || 0, n = Math.max(1, Math.hypot(f, sd));   // po przekątnej nie szybciej, a lekkie wychylenie — wolniej
       const sy = Math.sin(s.yaw), cy = Math.cos(s.yaw);
       // chcę iść: naprzód (−z przy yaw 0) i w prawo; prędkość dochodzi do zadanej (tarcie stóp o podłoże), w powietrzu nie
       const tx = ((-sy) * f + cy * sd) / n * WALK.SPEED, tz = ((-cy) * f - sy * sd) / n * WALK.SPEED;

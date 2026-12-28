@@ -3,7 +3,7 @@
 //   node tools/quality/tests/run.mjs [folder] [--only=P-61] [--json]
 //   folder — inny katalog GameLaboratory (np. kopia sprzed naprawy: próba powinna wtedy zgłosić błąd); domyślnie ten
 // Uruchamia je też tools/quality.mjs (część statyczna) — osobny proces, bo próby podstawiają atrapy document i Worker.
-// Kod: 0 — wszystkie przeszły, 1 — nie. Nowa próba: wpis { id, name, run(t) } w destruct.mjs, state.mjs, scene.mjs, world.mjs, film.mjs, render.mjs, terrain.mjs albo audio.mjs; t.ok(warunek,
+// Kod: 0 — wszystkie przeszły, 1 — nie. Nowa próba: wpis { id, name, run(t) } w destruct.mjs, state.mjs, scene.mjs, world.mjs, film.mjs, render.mjs, terrain.mjs, audio.mjs albo vehicles.mjs; t.ok(warunek,
 // opis z liczbami). Próby w przeglądarce: pages.mjs (tryb „tests”). Opis: docs/tools/quality.md.
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,7 @@ import film from './film.mjs';
 import render from './render.mjs';
 import terrain from './terrain.mjs';
 import audio from './audio.mjs';
+import vehicles from './vehicles.mjs';
 
 const args = process.argv.slice(2), json = args.includes('--json'), only = (args.find((a) => a.startsWith('--only=')) || '').slice(7);
 const root = resolve(args.find((a) => !a.startsWith('--')) || join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
@@ -23,7 +24,7 @@ const log = console.log, out = [];
 console.log = console.warn = () => {};   // moduły silnika; wynik wypisuje ten plik
 const env = await createEnv(root);
 let now = null; process.on('unhandledRejection', (e) => { if (now) now.push({ good: false, info: `nieobsłużony błąd: ${String((e && e.message) || e)}` }); });
-for (const [file, make] of [['destruct.mjs', destruct], ['state.mjs', state], ['scene.mjs', scene], ['world.mjs', world], ['film.mjs', film], ['render.mjs', render], ['terrain.mjs', terrain], ['audio.mjs', audio]]) for (const T of await make(env)) {
+for (const [file, make] of [['destruct.mjs', destruct], ['state.mjs', state], ['scene.mjs', scene], ['world.mjs', world], ['film.mjs', film], ['render.mjs', render], ['terrain.mjs', terrain], ['audio.mjs', audio], ['vehicles.mjs', vehicles]]) for (const T of await make(env)) {
   if (only && T.id !== only) continue;
   const lines = now = [], t = { ok: (good, info) => lines.push({ good: !!good, info }) };
   try { await T.run(t); } catch (e) { lines.push({ good: false, info: `wyjątek: ${String(e.stack || e).split('\n').slice(0, 2).join(' ')}` }); }

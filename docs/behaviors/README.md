@@ -63,7 +63,8 @@ Hollanda z porywami, przy ziemi trochę słabszy). Bez wiru i cyklonu — zero (
   wstecz część ciągu; ster działa tym mocniej, im szybciej płynie woda wzdłuż kadłuba (promień cyrkulacji), z bezwładnością.
 - Pion: zanurzenie, przegłębienie i przechył idą sprężynami z tłumieniem za wodą pod kadłubem, w miejscu i kursie okrętu;
   na szybkości dziób się unosi, na cyrkulacji okręt przechyla się na zewnątrz.
-- Mielizna: gdy dziób, śródokręcie albo rufa są na lądzie (`isWater`), opór gruntu zatrzymuje okręt.
+- Mielizna: gdy dziób, śródokręcie albo rufa są na lądzie (`isWater`), opór gruntu zatrzymuje okręt
+  (1,2 1/s na punkt na lądzie, najwyżej 3 m/s²; nie zależy od długości kroku).
 - Układ: +z dziób, +x lewa burta, y = 0 wodnica; `th` — kurs (obrót wokół pionu, +z ku `(sin th, cos th)`).
 - Stan: `x`, `z`, `th`, `vf` (prędkość naprzód, m/s), `vs`, `r`, `throttle`, `rudder` (z opóźnieniem maszyn i płetwy),
   `heave`, `pitch`, `roll`, `aground`.
@@ -100,6 +101,7 @@ długość styku), `gauge`, wymiary; brakujące wyprowadzone (moc z `accel` i `m
   skręt kół do kąta z `turnRadius`, z ograniczoną szybkością.
 - Gąsienice: każda goni zadaną prędkość (dźwignia ± skręt) — napęd do mocy (połowa na stronę), hamowanie do przyczepności
   (wewnętrzna hamuje); moment z różnicy sił minus opór skrętu μt·N·l/4 (μt 0,5), bez jazdy bokiem.
+  `brake` ma pierwszeństwo przed napędem: siła do przyczepności na każdej gąsienicy.
 - Woda: gdy grunt jest pod wodą — opór ½·ρw·Cd·A·v² i wyporność (mniejszy docisk, mniej przyczepności): pojazd lądowy
   staje sam.
 - Sterowanie `c`: `throttle` −1…1, `steer` −1…1 (dodatni — w lewo), `brake`; `ground`: `height(x, z)`, `water(x, z)`.
@@ -125,9 +127,10 @@ długość styku), `gauge`, wymiary; brakujące wyprowadzone (moc z `accel` i `m
 
 - Ciało: walec R 0,3 m, wzrost 1,8 m, oczy na 1,65 m (`WALK`); chód 1,4 m/s, prędkość dochodzi do zadanej ze stałą
   10 1/s (tarcie stóp), w powietrzu się nie zmienia; pochylenie głowy do ±83°.
-- Ściany: promienie poziome na trzech wysokościach (nad schodkiem, biodra, głowa) w kierunku ruchu — do ściany zostaje R
+- Ściany: promienie poziome na czterech wysokościach (nad schodkiem, biodra, głowa, czubek głowy) w kierunku ruchu — do ściany zostaje R
   w poprzek niej, reszta ruchu wzdłuż jej powierzchni; po ruchu osiem promieni na wysokości bioder odsuwa od bliższych
-  niż R. Podłoga: promień w dół od wysokości schodka (0,3 m) — najwyższa powierzchnia, inaczej teren sceny (`ground`).
+  niż R. Podłoga: promień w dół od wysokości schodka (0,3 m) — najwyższa powierzchnia, inaczej teren sceny (`ground`; próg
+  terenu wyższy niż schodek zatrzymuje). `forward`, `side` poniżej 1 — wolniejszy chód.
   Spadanie z grawitacją środowiska.
 - Pomija: model gracza (`ignore`), niewidoczne i `userData.noCollide` (woda pokoju z kafelkami).
 - Bryły zderzeń: model z `userData.colliders` (grupa prostych brył na warstwie `COLLIDE_LAYER` = 30, `js/core/layers.js`
@@ -144,7 +147,8 @@ Ziemi (założone).
   podpory — sprężyna (ugięcie ok. 0,15 m pod ciężarem na Ziemi) z tłumikiem, tarcie μ·N, moment z ramienia; silniczki
   manewrowe ze stabilizacją jak w „ciągu w próżni”. Krok 1/240 s.
 - `env`: `g`, `rho`, `ground(x, z)`; sterowanie `c`: `throttle`, `lift`, `pitch`, `yaw`, `roll`.
-- Stan: `p`, `v`, `q`, `w`, `speed`, `vs`, `alt`, `onGround`, `crashed` (przyziemienie szybsze niż `crashSpeed`, 5 m/s).
+- Stan: `p`, `v`, `q`, `w`, `speed`, `vs`, `alt`, `onGround` (podpory niosą ciężar), `crashed` (przyziemienie szybsze niż
+  `crashSpeed`, 5 m/s — silniki i silniczki już nie działają).
 
 ## Orbita (`space/orbit.js`)
 
@@ -159,14 +163,15 @@ prostopadle do r i do pionu.
 
 ## Lot w atmosferze (`air/flight.js`)
 
-`createFlight(def, mass, { p, yaw, pitch })` → `{ state, step(dt, c, groundH, wind), qRot }`; `def` — `info.flight`
+`createFlight(def, mass, { p, yaw, pitch })` → `{ state, step(dt, c, groundH, wind, env), qRot }`; `def` — `info.flight`
 modelu AirKit (np. [`../models/air/spitfire.md`](../models/air/spitfire.md), „Liczby lotu”).
 
 - Bryła sztywna, 6 stopni swobody; siły aerodynamiczne z prędkości względem powietrza (nośna z kąta natarcia do
   przeciągnięcia, opór profilowy, indukowany, podwozia i klap, siła boczna ze ślizgu), ciąg śmigła z mocy, momenty
   stateczności, wzniosu, tłumienia i sterów; koła na sprężynach z tłumieniem, hamulce, kółko ogonowe skręcane sterem.
 - Sterowanie `c`: `throttle` 0…1, `elevator`, `aileron`, `rudder` −1…1 (dodatnie: nos w górę, przechył w lewo, nos
-  w lewo — +x to lewe skrzydło), `flaps` 0/1, `gear` 0/1, `brake` 0…1. `groundH(x, z)` — wysokość podłoża; `wind` — wiatr [x, y, z].
+  w lewo — +x to lewe skrzydło), `flaps` 0/1, `gear` 0/1, `brake` 0…1. `groundH(x, z)` — wysokość podłoża; `wind` — wiatr [x, y, z];
+  `env` — `{ g, rho }`: grawitacja i gęstość powietrza przy gruncie (planeta; bez powietrza nie ma nośności ani ciągu).
 - Stan: `p`, `v`, `q` ([w, x, y, z]), `w`, `V`, `ias`, `alpha`, `beta`, `stall`, `onGround`, `gear`, `flap`, `crashed`
   (środek masy pod ziemią).
 - Krok fizyki powinien być mały (w scenie 1/240 s, kilka kroków na klatkę).

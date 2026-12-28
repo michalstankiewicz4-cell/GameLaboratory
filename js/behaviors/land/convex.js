@@ -57,10 +57,21 @@ export function convexFromPoints(pts, mass) {
     }
   }
   if (planes.length < 4) throw new Error('convexFromPoints: the points span no volume');
+  // obwód ściany: otoczka jej punktów w 2D (łańcuch monotoniczny, bez punktów współliniowych), w kolejności numerów
+  const corners = (pl) => {
+    if (pl.on.length < 4) return pl.on;
+    const ex = new THREE.Vector3(Math.abs(pl.n.x) < 0.6 ? 1 : 0, Math.abs(pl.n.x) < 0.6 ? 0 : 1, 0).cross(pl.n).normalize(), ey = new THREE.Vector3().crossVectors(pl.n, ex);
+    const Q = pl.on.map((m) => ({ m, x: P[m].dot(ex), y: P[m].dot(ey) })).sort((a, b) => a.x - b.x || a.y - b.y), eps = tol * scale;
+    const chain = (list) => { const h = []; for (const p of list) { while (h.length > 1) { const a = h[h.length - 2], b = h[h.length - 1]; if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) > eps) break; h.pop(); } h.push(p); } h.pop(); return h; };
+    const keep = new Set([...chain(Q), ...chain(Q.slice().reverse())].map((q) => q.m));
+    return keep.size >= 3 ? pl.on.filter((m) => keep.has(m)) : pl.on;
+  };
   // ściany jako wielokąty (punkty po kolei wokół środka ściany), objętość i całki momentów z czworościanów (0, a, b, c)
   let vol = 0, xx = 0, yy = 0, zz = 0, xy = 0, xz = 0, yz = 0;
   const c = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
   for (const pl of planes) {
+    // tylko narożniki ściany: punkty w jej środku i na krawędziach nie są obwodem
+    pl.on = corners(pl);
     c.set(0, 0, 0); for (const m of pl.on) c.add(P[m]); c.multiplyScalar(1 / pl.on.length);
     u.copy(P[pl.on[0]]).sub(c).normalize(); w.crossVectors(pl.n, u);
     const ring = pl.on.slice().sort((a, b) => { const pa = e1.copy(P[a]).sub(c), pb = e2.copy(P[b]).sub(c); return Math.atan2(pa.dot(w), pa.dot(u)) - Math.atan2(pb.dot(w), pb.dot(u)); });

@@ -30,18 +30,19 @@ export function createFlight(def, mass, { p = [0, 2, 0], yaw = 0, pitch = 0 } = 
   const I = [F.I[2], F.I[1], F.I[0]];   // względem osi ciała x (pochylenie), y (odchylenie), z (przechylenie)
 
   // c: { throttle 0..1, elevator, aileron, rudder −1..1 (dodatnie: nos w górę, przechył w lewo, nos w lewo — +x to lewe skrzydło), flaps 0/1, gear 0/1, brake 0..1 }
-  // groundH(x, z) → wysokość podłoża; wind: [x, y, z] m/s
-  function step(dt, c = {}, groundH = () => 0, wind = [0, 0, 0]) {
+  // groundH(x, z) → wysokość podłoża; wind: [x, y, z] m/s; env: { g, rho } — grawitacja i gęstość powietrza przy gruncie
+  // (planeta); bez powietrza nie ma ani sił na skrzydłach, ani ciągu śmigła
+  function step(dt, c = {}, groundH = () => 0, wind = [0, 0, 0], { g: grav = G, rho: air = RHO0 } = {}) {
     if (s.crashed) return s;
-    const qi = qInv(s.q), Fw = [0, -mass * G, 0], Tb = [0, 0, 0], Fb = [0, 0, 0];
+    const qi = qInv(s.q), Fw = [0, -mass * grav, 0], Tb = [0, 0, 0], Fb = [0, 0, 0];
     s.flap += ((c.flaps ? 1 : 0) - s.flap) * Math.min(1, 0.6 * dt);
     s.gear += ((c.gear === 0 || c.gear === false ? 0 : 1) - s.gear) * Math.min(1, 0.35 * dt); s.gearDown = s.gear > 0.95;
     // --- powietrze ---
     const va = qRot(qi, [s.v[0] - wind[0], s.v[1] - wind[1], s.v[2] - wind[2]]);
     const V = Math.hypot(va[0], va[1], va[2]); s.V = V;
-    const rho = RHO0 * Math.exp(-s.p[1] / 8500), qd = 0.5 * rho * V * V; s.ias = V * Math.sqrt(rho / RHO0);
+    const rho = air * Math.exp(-s.p[1] / 8500), qd = 0.5 * rho * V * V; s.ias = V * Math.sqrt(rho / RHO0);
     const alpha = V > 0.5 ? Math.atan2(-va[1], va[2]) : 0, betaL = V > 0.5 ? Math.asin(clamp(va[0] / V, -1, 1)) : 0;
-    s.alpha = alpha; s.beta = betaL;
+    s.alpha = alpha; s.beta = betaL; if (!(V > 0.5)) { s.stall = false; s.CL = 0; }
     if (V > 0.5) {
       const as = F.stall + 0.05 * s.flap, CLmax = F.CLmax + F.dCLflap * s.flap;
       let CL = F.CLa * (alpha - F.a0) + F.dCLflap * s.flap * 0.8;
@@ -54,18 +55,18 @@ export function createFlight(def, mass, { p = [0, 2, 0], yaw = 0, pitch = 0 } = 
       Fb[1] += L * va[2] / ayz; Fb[2] += -L * va[1] / ayz;
       Fb[0] += -D * va[0] / V; Fb[1] += -D * va[1] / V; Fb[2] += -D * va[2] / V;
       Fb[0] += -qd * F.S * 0.6 * betaL;
-      // momenty (nos w górę, przechył w prawo, nos w prawo) → osie ciała
+      // momenty (nos w górę, przechył w prawo, nos w prawo) → osie ciała; dodatnia lotka i ster — w lewo, jak kółko na ziemi
       const pUp = -s.w[0], rRight = s.w[2], yRight = -s.w[1];
       const qh = pUp * F.c / (2 * V), ph = rRight * F.b / (2 * V), rh = yRight * F.b / (2 * V);
       const eff = s.stall ? 0.4 : 1;
       const M = qd * F.S * F.c * ((F.Cm.m0 ?? 0) + F.Cm.a * alpha - F.Cm.de * 0.3 * (c.elevator || 0) * eff + F.Cm.q * qh);
-      const Lr = qd * F.S * F.b * (F.Cl.da * (c.aileron || 0) * eff + F.Cl.p * ph + 0.08 * betaL + (s.stall ? 0.02 * Math.sin(alpha * 7 + s.p[0]) : 0));
-      const N = qd * F.S * F.b * (-F.Cn.dr * (c.rudder || 0) + F.Cn.r * rh - F.Cn.beta * betaL);
+      const Lr = qd * F.S * F.b * (-F.Cl.da * (c.aileron || 0) * eff + F.Cl.p * ph + 0.08 * betaL + (s.stall ? 0.02 * Math.sin(alpha * 7 + s.p[0]) : 0));
+      const N = qd * F.S * F.b * (F.Cn.dr * (c.rudder || 0) + F.Cn.r * rh - F.Cn.beta * betaL);
       Tb[0] += -M; Tb[2] += Lr; Tb[1] += -N;
     }
     // --- śmigło: stały ciąg do ok. 25 m/s, dalej moc × sprawność / prędkość; obroty do wskaźnika ---
     const th = clamp(c.throttle ?? 0, 0, 1);
-    const T = Math.min(F.prop.Tstatic * th, F.power * th * F.prop.eta / Math.max(V, 25) * (rho / RHO0)); s.thrust = T;
+    const T = Math.min(F.prop.Tstatic * th * (air / RHO0), F.power * th * F.prop.eta / Math.max(V, 25) * (rho / RHO0)); s.thrust = T;
     Fb[2] += T; s.rpm = 600 + th * 2400;
     // moment obrotowy śmigła (śmigło w prawo patrząc od kabiny → samolot przechyla się w lewo) i P-czynnik przy starcie
     Tb[2] += -0.04 * T; Tb[1] += 0.06 * T * clamp(1 - V / 40, 0, 1);
@@ -91,7 +92,7 @@ export function createFlight(def, mass, { p = [0, 2, 0], yaw = 0, pitch = 0 } = 
       const tq = cross(r, Fwg), tb = qRot(qi, tq); Tb[0] += tb[0]; Tb[1] += tb[1]; Tb[2] += tb[2];
       if (g.belly && Math.abs(vp[1]) > 4) s.crashed = true;
     }
-    s.load = (Fb[1] + gearLoad) / (mass * G);
+    s.load = (Fb[1] + gearLoad) / (mass * (grav || G));
     // --- całkowanie (półjawny Euler) ---
     const fw = qRot(s.q, Fb);
     for (let i = 0; i < 3; i++) s.v[i] += (fw[i] + Fw[i]) / mass * dt;

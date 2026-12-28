@@ -148,6 +148,18 @@ export function createRigid({ gravity = 9.81, substeps = 30, ground }) {
     return [s0, t0];
   }
   const cpA = v3(), cpB = v3(), rA = v3(), rB = v3(), rAp = v3(), rBp = v3();
+  // osie kapsuł dokładnie się przecinają: normalna prostopadła do obu (równoległe — do jednej), w tę stronę, z której
+  // bryły przyszły (położenia sprzed podkroku), a gdy i to nic nie mówi — od środka B do środka A
+  function crossed(A, B, sa, sb) {
+    const u = [0, 1, 2].map((k) => sa.wb[k] - sa.wa[k]), v = [0, 1, 2].map((k) => sb.wb[k] - sb.wa[k]), X = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+    let n = X(u, v), l = Math.hypot(...n);
+    if (l < 1e-9) { const a = Math.hypot(...u) > 1e-9 ? u : Math.hypot(...v) > 1e-9 ? v : [1, 0, 0], k = [0, 1, 2].reduce((m, i) => (Math.abs(a[i]) < Math.abs(a[m]) ? i : m), 0); n = X(a, [0, 1, 2].map((i) => (i === k ? 1 : 0))); l = Math.hypot(...n); }
+    n = n.map((x) => x / l);
+    const was = (C, p) => { const r = v3(), q = v3(); for (let k = 0; k < 3; k++) r[k] = p[k] - C.x[k]; rotInv(C.q, r, q); rot(C.pq, q, r); return [0, 1, 2].map((k) => C.px[k] + r[k]); };
+    const pA = was(A, cpA), pB = was(B, cpB); let s = n[0] * (pA[0] - pB[0]) + n[1] * (pA[1] - pB[1]) + n[2] * (pA[2] - pB[2]);
+    if (Math.abs(s) < 1e-12) s = n[0] * (A.x[0] - B.x[0]) + n[1] * (A.x[1] - B.x[1]) + n[2] * (A.x[2] - B.x[2]);
+    return s < 0 ? n.map((x) => -x) : n;
+  }
   // styk kapsuł dwóch brył: nacisk (wypchnięcie z przenikania) i tarcie statyczne; zapamiętuje styki do tarcia kinetycznego
   function solveContacts(h) {
     let n = 0;
@@ -159,8 +171,8 @@ export function createRigid({ gravity = 9.81, substeps = 30, ground }) {
         const [s0, t0] = closestSegSeg(sa.wa, sa.wb, sb.wa, sb.wb);
         for (let k = 0; k < 3; k++) { cpA[k] = sa.wa[k] + (sa.wb[k] - sa.wa[k]) * s0; cpB[k] = sb.wa[k] + (sb.wb[k] - sb.wa[k]) * t0; }
         let nx = cpA[0] - cpB[0], ny = cpA[1] - cpB[1], nz = cpA[2] - cpB[2]; const d = Math.hypot(nx, ny, nz), pen = sa.r + sb.r - d;
-        if (pen <= 0 || d < 1e-12) continue;
-        nx /= d; ny /= d; nz /= d; _n[0] = nx; _n[1] = ny; _n[2] = nz;   // normalna od B do A
+        if (pen <= 0) continue;
+        if (d < 1e-12) [nx, ny, nz] = crossed(A, B, sa, sb); else { nx /= d; ny /= d; nz /= d; } _n[0] = nx; _n[1] = ny; _n[2] = nz;   // normalna od B do A
         // punkty styku na powierzchniach, względem środków brył
         for (let k = 0; k < 3; k++) { rA[k] = cpA[k] - _n[k] * sa.r - A.x[k]; rB[k] = cpB[k] + _n[k] * sb.r - B.x[k]; }
         const w = wGen(A, rA, _n) + wGen(B, rB, _n); if (!w) continue;

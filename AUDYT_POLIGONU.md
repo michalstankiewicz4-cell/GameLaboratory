@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-28: 293 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 91 o scenie i grze, 45 o filmie, 28 o materiałach, grafice i efektach oraz 61 o lądzie, wodzie, ulicach, budowlach, blokach, pikselach, sztuce i zombie, 25 o dźwięku; nieprawdziwych 2 (P-352, P-365); do sprawdzenia 103.
+- 2026-12-28: 320 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 91 o scenie i grze, 45 o filmie, 28 o materiałach, grafice i efektach oraz 61 o lądzie, wodzie, ulicach, budowlach, blokach, pikselach, sztuce i zombie, 25 o dźwięku, 27 o pojazdach, locie, chodzeniu i bryłach sztywnych; nieprawdziwych 2 (P-352, P-365); do sprawdzenia 76.
 
 ## Punkt wznowienia audytu
 
@@ -564,6 +564,8 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-64 · Fizyka przedmiotów · Wymieniona puszka jeszcze zderza się w tym samym podkroku **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): maszyny i pojazdy liczą się na początku podkroku, przed ustaleniem listy brył: usunięta nie bierze już udziału w kroku, a nowa liczy się od razu.
+
 - **Kod**  [Lista aktywnych brył powstaje przed wywołaniem maszyn w `items.js:385`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L385-L405), [podkrok nadal używa tej listy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L419-L445), [wymiana modelu podczas kroku prasy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/machines/crusher.js#L139-L149), [usunięcie starej i dodanie nowej bryły](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/junk-items.js#L37-L43).
 - **Przyczyna i skutek**  Maszyna wywoływana przez `W.hook()` może zastąpić całą puszkę modelem zgniecionej. Bieżący podkrok zachowuje usuniętą bryłę na liście kontaktów i pomija nową. Sąsiedni przedmiot może jeszcze dostać impuls od starej geometrii.
 - **Potwierdzenie w Node.js**  Callback podkroku usunął kostkę jadącą z prędkością 5 m/s i dodał nową bryłę poza zasięgiem. Sąsiednia kostka mimo to dostała prędkość 3,18 m/s. Nowa bryła zachowała zerową prędkość pionową w tym podkroku.
@@ -625,6 +627,8 @@ Ustalenia od P-60 dotyczą [commita `42e4dca`](https://github.com/michalstankiew
 
 ### P-71 · Wspólna fizyka · Punkt w środku ściany zmienia objętość i bezwładność otoczki **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): ściana to otoczka swoich punktów w 2D, więc punkty w środku i na krawędziach nie zmieniają objętości ani tensora.
+
 - **Kod**  [Punkty płaszczyzny w `convex.js:37–40`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/convex.js#L37-L40), [triangulacja i całkowanie w `convex.js:63–83`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/convex.js#L63-L83), [użycie tensora w `items.js:174–181`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L174-L181).
 - **Przyczyna i skutek**  Dla każdej płaszczyzny kod sortuje wszystkie leżące na niej punkty według kąta i traktuje wynik jako obwód ściany. Punkt z jej wnętrza zaburza obwód i całkowanie. Niezmieniona bryła otrzymuje błędną objętość oraz tensor zależny od kolejności danych. Aktualne prostopadłościenne pociski przekazują osiem narożników. Błąd dotyczy ogólnego wejścia `W.addHull()` i ma znaczenie przy dalszym łączeniu modeli.
 - **Potwierdzenie w Node.js**  Sześcian o boku 2 m miał objętość 8 m³. Po dodaniu środka jednej ściany wynik wyniósł 6,67 m³ przy wpisaniu punktu na początku listy oraz 7,67 m³ przy wpisaniu na końcu. W obu wariantach pojawiły się też niezerowe wyrazy pozadiagonalne w odwrotności tensora.
@@ -663,6 +667,8 @@ W spisie zachowań pozycja DestructKit nadal odsyła do usuniętego `land/destru
 - **Propozycja**  Pobierać prędkość do sygnału bezpośrednio z przywróconej bryły ramy albo od razu po odczycie odbudowywać wielkości pochodne bez kroku fizyki. Uwzględnić obie strony progów histerezy.
 
 ### P-74 · Fizyka XPBD · Kapsuły z przecinającymi się osiami nie dostają kontaktu **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): gdy osie się przecinają, normalna jest prostopadła do obu odcinków, zwrócona w stronę, z której bryły przyszły.
 
 - **Kod**  [Pominięcie kontaktu przy zerowej odległości osi w `rigid.js:145–155`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/mech/rigid.js#L145-L155), [kapsuły używane przez Pascaline](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/mech/pascaline.js#L13-L21).
 - **Przyczyna i skutek**  Solver wykrywa dodatnie przenikanie, lecz pomija kontakt, gdy najbliższe punkty osi dokładnie się pokrywają. Nie można wtedy znormalizować wektora rozdzielającego. Dokładne przecięcie osi może zostać bez reakcji, choć minimalnie przesunięte kapsuły zostają wypchnięte.
@@ -715,6 +721,8 @@ W spisie zachowań pozycja DestructKit nadal odsyła do usuniętego `land/destru
 - **Propozycja**  Budzić bryły pozostające w kontakcie z usuwaną lub przenoszoną podporą. Jeżeli kontakty nie są utrwalane, ograniczyć sprawdzanie do uśpionych brył w poprzednim obszarze podpory. Sprawdzić również stos kilku brył oraz rozłączne sterty.
 
 ### P-80 · Wspólna fizyka · Pierwszy kontakt z uśpioną bryłą nie przekazuje impulsu **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): śpiąca bryła, na którą coś jedzie, budzi się przed policzeniem impulsów i dostaje ten sam impuls co czynna. Stojąca maszyna jej nie budzi.
 
 - **Kod**  [Uśpiona bryła uznana za nieruchomą podczas rozwiązywania kontaktu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L252-L259), [przygotowanie kontaktu i masa efektywna](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L287-L308), [budzenie po rozwiązaniu impulsów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/42e4dca63de3263f21cc3df0e43133b89c7243cd/js/behaviors/land/items.js#L448-L475).
 - **Przyczyna i skutek**  Przy kolizji kinematycznego tłoka lub pojazdu ze śpiącą bryłą solver traktuje obie strony jako nieruchome i pomija impuls. Budzenie następuje dopiero po fazie impulsów. W pierwszym podkroku bryła nie reaguje, pojazd nie dostaje odrzutu, a krótki kontakt może zostać pominięty w całości.
@@ -937,6 +945,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 ## Dalsze ustalenia w 0.193.0
 
 ### P-100 · Ta sama bryła ślizga się krócej po przekątnej niż wzdłuż osi
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): tarcie to jeden impuls w płaszczyźnie styku, długości najwyżej μ·N.
 
 - **Kod**  [Ograniczenie składowych tarcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/items.js#L355-L360), [odtworzenie impulsu z pamięci kontaktu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/behaviors/land/items.js#L499-L506).
 - **Przyczyna i skutek**  Solver przycina osobno dwie składowe impulsu stycznego do `±μ·jn`. Łączny impuls może osiągnąć `√2·μ·jn`. Na jednorodnym płaskim gruncie hamowanie zależy przez to od kierunku ruchu względem osi kontaktu.
@@ -1509,12 +1519,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-165 · Tor o dodatniej długości może wrócić z pustą listą odcinków
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): za krótka trasa jest odrzucana z opisem.
+
 - **Kod**  [Próbkowanie i odczyt stacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/rail/path.js#L13-L59).
 - **Przyczyna i skutek**  Generator rozkłada krótką trasę na co najmniej dwa odcinki i usuwa odcinki krótsze niż 1 mm. Po usunięciu wszystkich zwraca obiekt mimo braku odcinka potrzebnego do odczytu stacji i wysokości.
 - **Potwierdzenie w Node.js**  Trasa `[[0,0],[0.001,0]]` zwróciła `L = 0` i puste `segs`. `station(0)` rzuciło wyjątek przy odczycie `len`. Kontrolny tor długości 2 m zwrócił prawidłowy punkt końcowy.
 - **Propozycja**  Gdy próbkowanie nie zostawiło żadnego odcinka, zgłosić opisowy błąd podczas budowania toru.
 
 ### P-166 · Zbyt ciasne zakręty mogą wygenerować szynę o ujemnej długości
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): za ciasny łuk jest odrzucany z numerem odcinka i promieniem.
 
 - **Kod**  [Odsunięcie szyn od osi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/rail/path.js#L60-L73).
 - **Przyczyna i skutek**  Gdy promień osi jest mniejszy od odsunięcia szyny, wewnętrzna szyna trafia do fizyki z ujemnym promieniem i ujemną długością. Dotyczy bardzo ciasnego toru, np. po niedokładnym imporcie osi.
@@ -1523,12 +1537,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-167 · Nawrót toru może kończyć się w dwóch różnych punktach dla grafiki i fizyki
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): łuk biegnie w stronę swojej krzywizny, ten sam dla stacji, szyn i styków.
+
 - **Kod**  [Wyznaczanie łuku i stacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/rail/path.js#L42-L69), [próbkowanie przez geometrię](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/models/structures/railway/path-track.js#L21-L35).
 - **Przyczyna i skutek**  Kod skraca kąt do przedziału od −π do π. Gdy jego znak różni się od znaku krzywizny, stacja odtwarza łuk po przeciwnej stronie, podczas gdy odcinek fizyczny używa skróconego kąta. Geometria szyn korzysta ze stacji.
 - **Potwierdzenie w Node.js**  Dla `[[0,0],[20,0],[10,5]]` z krokiem 20 m i bez wygładzania oba promienie szyn są dodatnie. Ostatni łuk ma `sg = 1` i `dth ≈ −2,387`. `station(L)` zwraca około [14,94; 7,47] zamiast [10; 5], czyli ~5,53 m od punktu końcowego.
 - **Propozycja**  Używać jednego kierunku i zakresu łuku do obliczania stacji oraz kontaktów. Jeżeli nawroty powyżej π są poza kontraktem, odrzucić taki odcinek.
 
 ### P-168 · Hamulec zachowania lądowego jest pomijany na gąsienicach
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): hamulec gąsienic ma pierwszeństwo przed napędem, siła do przyczepności, bez cofania.
 
 - **Kod**  [Kontrakt sterowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/drive.js#L18-L25), [napęd gąsienic](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/drive.js#L99-L120), [wejście laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L288-L299).
 - **Przyczyna i skutek**  Publiczna funkcja krokowa dokumentuje pole `brake`. Gałąź pojazdu gąsienicowego wylicza dążenie gąsienic do prędkości z gazu i skrętu, pomijając to pole. Klawiatura obecnego laboratorium przekazuje sam gaz i skręt.
@@ -1537,12 +1555,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-169 · Sam skręt kierownicą przesuwa stojący pojazd kołowy
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): siła przedniej osi wynika z poślizgu styku w poprzek koła, więc stojące skręcone koło jej nie daje.
+
 - **Kod**  [Model osi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/drive.js#L87-L98), [całkowanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/drive.js#L133-L145), [wejście laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L288-L299).
 - **Przyczyna i skutek**  Do kąta znoszenia przedniej osi kod dodaje kąt kół niezależnie od prędkości wzdłużnej. Minimalna wartość używana w mianowniku pozwala wytworzyć siłę boczną także przy zerowej prędkości i zerowym gazie. Sterowanie z laboratorium pozwala podać sam skręt.
 - **Potwierdzenie w Node.js**  Na płaskim podłożu po 2 s sterowania `{steer: 1}` model przesunął się o około 0,66 m i obrócił o 32°, a prędkość wzdłużna nadal wynosiła zero. Bez skrętu położenie i kurs pozostały początkowe.
 - **Propozycja**  Uzależnić wpływ ustawienia kół na siłę boczną od toczenia. Zachować wpływ bocznego poślizgu przy małej prędkości i osobny obrót gąsienic w miejscu.
 
 ### P-170 · Dźwięki tramwaju trafiają pod lub nad pojazd na nierównym terenie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): odtwarzacz dostaje wysokość toru w świecie.
 
 - **Kod**  [Źródła dźwięku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/audio/rail-sounds.js#L14-L29), [pozycja członów na terenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/rail/tram.js#L25-L34), [wywołania w laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L302-L315).
 - **Przyczyna i skutek**  Fizyka tramwaju liczy przy płaskim torze. Wizualizacja dodaje wysokość gruntu, a odtwarzacz dźwięku używa nieprzeliczonych współrzędnych zdarzeń i członów. Mikser interpretuje je jako pozycje w świecie.
@@ -1551,12 +1573,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-171 · Częściowy start dźwięku szyn zostawia odtwarzacz w stanie, z którego sam nie wraca
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): toczenie i pisk startują osobno, a nieudany start jest powtarzany.
+
 - **Kod**  [Start toczenia i pisku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/audio/rail-sounds.js#L24-L31), [wywołanie przed zaplanowaniem kolejnej klatki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L302-L312) i [koniec klatki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L378-L382).
 - **Przyczyna i skutek**  Próba startu obu źródeł jest warunkowana wyłącznie uchwytem toczenia. Jeśli start drugiego źródła zgłosi wyjątek, pierwszy uchwyt zostaje zapisany. Przy kolejnym wywołaniu nie dochodzi do ponownego startu pisku, a wywołanie metody na brakującym uchwycie zgłasza kolejny wyjątek. W laboratorium nieobsłużony wyjątek w tym miejscu pomija zaplanowanie kolejnej klatki.
 - **Potwierdzenie w Node.js**  W próbie z jednorazową awarią interfejsu SfxKit przy starcie pisku kolejny `listen()` rzucił wyjątek przy `squeal.move()`. W dzienniku wywołań brak drugiej próby startu aż do ręcznego `stop()`.
 - **Propozycja**  Uruchamiać źródła niezależnie z możliwością ponowienia albo sprzątać już utworzone uchwyty po przerwanym starcie. Izolować błąd dźwięku od pętli animacji.
 
 ### P-172 · Rozbity lądownik dalej reaguje na silniki i może odlecieć
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): rozbity lądownik nie ma silników ani silniczków. Ciężar, opór i podpory działają dalej.
 
 - **Kod**  [Oznaczanie rozbicia i krok symulacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/lander.js#L62-L97), [HUD i sterowanie laboratorium](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L316-L324), [adapter sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L268-L289).
 - **Przyczyna i skutek**  Po przekroczeniu progu uderzenia ustawia się `crashed`. Dalsze kroki nadal przykładają ciąg oraz momenty z wejścia. Laboratorium pokazuje komunikat o rozbiciu także wtedy, gdy podnoszący się statek opuszcza grunt.
@@ -1565,12 +1591,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-173 · Telemetria samolotu zachowuje przeciągnięcie i niezerowy CL przy zerowej prędkości
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): bez opływu powietrza stan nie zgłasza przeciągnięcia, a CL to 0.
+
 - **Kod**  [Aktualizacja stanu aerodynamicznego](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/air/flight.js#L39-L54), [dane Spitfire’a](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/models/air/spitfire.js#L18-L23).
 - **Przyczyna i skutek**  Po spadku prędkości względem powietrza do 0,5 m/s lub mniej zeruje się kąt natarcia, a pola `stall` i `CL` pozostają z ostatniego szybszego kroku. W tym kroku symulacja nie przykłada siły nośnej, więc wartości stanu i użyte obliczenia są niespójne.
 - **Potwierdzenie w Node.js**  Z danymi Spitfire’a krok z prędkością około 16,1 m/s dał `stall: true` i `CL ≈ 0,775`. Po wymuszeniu zerowej prędkości względem powietrza krok dał `V = 0` i `alpha = 0`, a oba pola pozostały bez zmian.
 - **Propozycja**  Przypisywać zerowe wartości telemetrii aerodynamicznej w każdym kroku poniżej progu, w tym zerowy CL i stan bez przeciągnięcia.
 
 ### P-174 · Po przełączeniu z tramwaju na osobny tryb jego szyny zostają w scenie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): tor tramwaju znika razem z nim także przy zmianie trybu.
 
 - **Kod**  [Zmiana głównego trybu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L154-L169), [widoczność toru w zwykłym wczytywaniu pojazdu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L175-L190), [wybór trybu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L225-L233).
 - **Przyczyna i skutek**  Tor jest dodany bezpośrednio do sceny, oddzielnie od grupy tramwaju. Zmiana trybu, np. na lokomotywę z własnym torem, ukrywa grupę pojazdu i teren, pomijając szyny. Zwykła zmiana pojazdu aktualizuje widoczność toru przez inną ścieżkę.
@@ -1586,6 +1616,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-176 · Lądownik zgłasza lądowanie, gdy jego podpory nie przenoszą już obciążenia
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): `onGround` tylko wtedy, gdy któraś podpora naciska na grunt.
+
 - **Kod**  [Zagłębienie, siła i stan podpór](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/lander.js#L62-L89), [sygnał `landed` dla reguł sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L280-L287).
 - **Przyczyna i skutek**  Dodatnie zagłębienie dowolnej podpory ustawia `onGround` także wtedy, gdy podpora szybko oddala się od gruntu i siła kontaktu została obcięta do zera. Adapter ogłasza `landed` przy takim stanie, o ile nie ma rozbicia.
 - **Potwierdzenie w Node.js**  Na płaskim gruncie model 4 cm poniżej wysokości pierwszego kontaktu, poruszający się w górę z prędkością 5 m/s, zgłosił `onGround: true`. Jego przyspieszenie pionowe było identyczne z przyspieszeniem kontrolnego modelu całkiem w powietrzu, 4,894 m/s².
@@ -1600,6 +1632,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-178 · Kamera pojazdów lądowych nie podąża za samolotem po starcie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): kamera idzie za samolotem także w górę.
+
 - **Kod**  [Możliwość startu i pozycja samolotu w świecie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L325-L336), [dobór wysokości celu kamery](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L367-L375).
 - **Przyczyna i skutek**  Symulacja wykorzystuje pełną pozycję samolotu, a kamera bierze z niej tylko X i Z. Dla statku kosmicznego osobna gałąź odczytuje Y symulacji. Dla samolotu po starcie cel kamery pozostaje przy gruncie.
 - **Potwierdzenie w Node.js**  Kod podążania z rzeczywistymi wektorami Three.js dał cel kamery na wysokości 1,5 m dla samolotu na wysokości 100 m nad płaskim gruntem. Ten sam stan statku kosmicznego dał cel kamery na wysokości 101,5 m.
@@ -1609,12 +1643,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-179 · Każde niezerowe wychylenie sterowania chodem daje pełną prędkość
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): dzielenie przez długość wychylenia tylko powyżej 1.
+
 - **Kod**  [Wejście i normalizacja ruchu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L9-L10), [krok ruchu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L73-L84).
 - **Przyczyna i skutek**  Zachowanie przyjmuje składowe sterowania w zakresie od −1 do 1. Dzieli obie przez ich długość również wtedy, gdy jest ona mniejsza od jedności. To usuwa informację o sile wejścia i zostawia tylko kierunek. Klawiatura dostarcza pełne wartości, a błąd dotyczy wejścia proporcjonalnego przez API.
 - **Potwierdzenie w Node.js**  Po 1 s ruchu bocznego z wartościami 0,1, 0,5 i 1 postać każdorazowo przebyła 1,254 m i osiągnęła około 1,4 m/s.
 - **Propozycja**  Dzielić wektor przez długość tylko powyżej jedności. Zachować proporcjonalną prędkość poniżej jedności i ograniczenie ruchu po przekątnej.
 
 ### P-180 · Limit schodka nie obowiązuje dla terenu pod graczem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): limit schodka obowiązuje też teren z funkcji wysokości. Wyższy próg zatrzymuje, zostaje ruch wzdłuż niego.
 
 - **Kod**  [Rozpoznawanie przeszkód i podłogi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L37-L54), [obliczanie wysokości gruntu i kontaktu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L65-L84), [dane terenu w adapterze sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L149-L164).
 - **Przyczyna i skutek**  Promień w dół startuje 0,31 m nad stopami, co ogranicza dostępny schodek z siatki. Funkcja pobiera też wysokość terenu w nowym punkcie i używa jej bez tego ograniczenia. Gdy stromy grunt jest obecny jedynie jako funkcja wysokości, postać może wejść na niego skokowo w jednym kroku.
@@ -1632,6 +1670,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-182 · Hamowanie okrętu na mieliźnie zależy od częstotliwości aktualizacji
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): opór gruntu nie zależy od długości kroku. Wartość jak dotąd przy 60 krokach na sekundę.
+
 - **Kod**  [Krok i opór na mieliźnie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/water/ship.js#L20-L36), [przekazanie kroku z gry](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L94-L106).
 - **Przyczyna i skutek**  Dolna część krzywej hamowania odbiera stały ułamek aktualnej prędkości przy każdym wywołaniu. Dlatego w tym samym czasie symulacji na mieliźnie wykonuje się więcej takich potrąceń przy mniejszych krokach.
 - **Potwierdzenie w Node.js**  Po 1 s od 10 m/s z trzema sondami na mieliźnie zostało 1,32 m/s przy 60 krokach/s oraz 2,17 m/s przy 30 krokach/s. Na głębokiej wodzie w obu próbach zostało 9,88 m/s.
@@ -1647,6 +1687,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Dla okrętu w scenie przeliczyć każdy punkt próbki na współrzędne świata i użyć tego samego źródła wody co pozostałe jednostki. Uwzględnić laboratoryjny widok z falami przesuwanymi względem nieruchomej kamery, jeśli nadal korzysta z osobnego trybu.
 
 ### P-184 · Po zapisie i odczycie pierwszy krok orbity korzysta z przyspieszenia sprzed wczytania
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): przyspieszenie jest liczone z bieżącego położenia na początku kroku.
 
 - **Kod**  [Pamięć przyspieszenia w integratorze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/space/orbit.js#L29-L46), [domyślne odtwarzanie stanu zachowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/game-save.js#L92-L99), [adapter orbity](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L330-L346).
 - **Przyczyna i skutek**  Integrator przechowuje przyspieszenie w zmiennej prywatnej. Domyślne wczytywanie odtwarza `state.rel` i `state.vel` na świeżej instancji, ale adapter nie aktualizuje zapamiętanego przyspieszenia. Pierwsze pół kroku może użyć kierunku siły z początkowej orbity.
@@ -1718,6 +1760,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-192 · Samolot stosuje ziemską atmosferę i grawitację także nad planetą bez powietrza
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): samolot dostaje grawitację i gęstość powietrza sceny. Bez powietrza nie ma nośności ani ciągu śmigła.
+
 - **Kod**  [Parametry planety](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/shared/stage.js#L301-L308), [środowisko dostarczane do zachowań](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/engine/play.js#L292-L299), [adapter lotu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L116-L135), [siły i ciąg śmigła](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/air/flight.js#L34-L69).
 - **Przyczyna i skutek**  Gra udostępnia zachowaniom grawitację i gęstość powietrza sceny. Adapter lotu przekazuje do modelu grunt i wiatr, pomijając te dwie wartości. Fizyka zawsze liczy ziemskie ciążenie i profil atmosfery, więc w próżni pozostają zarówno siły aerodynamiczne, jak i ciąg śmigła.
 - **Potwierdzenie w Node.js**  Dwa adaptery lotu z danymi Spitfire’a dostały odpowiednio 9,81 m/s² i 1,225 kg/m³ oraz 1,62 m/s² i 0 kg/m³. Po klatce 1/60 s oba zgłosiły 6276 N ciągu, tę samą prędkość wskazywaną 96,44 m/s i identyczną prędkość pionową.
@@ -1743,12 +1787,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-195 · Po powrocie do pociągu kamera śledząca przeskakuje z widoku startowego
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): wyjście z pociągu wyłącza śledzenie, więc powrót zaczyna od widoku swobodnego.
+
 - **Kod**  [Ustawianie kamery przy wyborze trybu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/vehicles-land.js#L154-L169), [wyjście i aktualizacja kamery pociągu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/labs/vehicles-land/train.js#L121-L133).
 - **Przyczyna i skutek**  Tryb pociągu zachowuje poprzednie śledzenie po ukryciu. Ponowny wybór z listy ustawia kamerę i cel na widok startowy. Pierwsza klatka interpretuje nowe przesunięcie kamery w osiach starego punktu śledzenia i przenosi cel bez przełączenia kontrolki. Wskutek przeskoku ostatnio oglądany sprzęg lub koło może mieć zupełnie inny kadr.
 - **Potwierdzenie w Node.js**  Próba z funkcjami przełączania i aktualizacji wyznaczyła cel [−1, 1.6, −50] przy wyborze pociągu i [11, 2, 34] bezpośrednio w następnym kroku o czasie zero, gdy zachowano tryb śledzenia.
 - **Propozycja**  Przy ponownym wejściu odtworzyć pełny stan kamery śledzącej albo przywrócić widok swobodny wraz z przyciskiem i danymi trybu.
 
 ### P-196 · Kółko ogonowe Spitfire’a na ekranie skręca przeciwnie do swojej osi toczenia
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): kółko w modelu skręca tak jak w fizyce. Przy okazji wyszło, że w modelu odwrotnie wychylały się też stery i klapy, a lotki szły w tę samą stronę, a w locie lotki i ster kierunku działały na odwrót (→ przechylała w lewo). Poprawione wszystko, próba `lot-ster`.
 
 - **Kod**  [Skręt stosowany do kontaktu podwozia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/air/flight.js#L80-L91), [obrót kółka modelu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/models/air/spitfire.js#L266-L287), [przekazanie wspólnego sterowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L127-L135).
 - **Przyczyna i skutek**  Fizyka i aktualizacja modelu dostają tę samą wartość steru. Fizyka obraca wektor toczenia o kąt o przeciwnym znaku niż wizualizacja pivotu. Obie ścieżki stosują obrót wokół tej samej pionowej osi dla samolotu stojącego poziomo.
@@ -1757,6 +1805,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-197 · Okręt dryfujący bokiem pokazuje prędkość zero i nie zgłasza ruchu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): wskaźnik i sygnał ruchu biorą prędkość po wodzie razem z dryfem.
+
 - **Kod**  [Dryf i aktualizacja pozycji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/water/ship.js#L36-L52), [prędkość w HUD i sygnał `moving`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L94-L106).
 - **Przyczyna i skutek**  Fizyka aktualizuje obie składowe ruchu statku, w tym dryf boczny od wiatru. Adapter wyznacza zarówno prędkość HUD, jak i warunek zdarzenia ruchu wyłącznie z prędkości wzdłużnej. Dryf bez ruchu dziobem w przód lub w tył jest ignorowany przez reguły.
 - **Potwierdzenie w Node.js**  Rzeczywisty adapter okrętu z kontrolowanym wiatrem bocznym przesunął kadłub o 10,92 m w 10 s. Przy dryfie 1,34 m/s miał `vf = 0`, wyświetlał 0 węzłów i zwracał `moving: false`.
@@ -1764,12 +1814,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-198 · Nierówna skala hierarchii zmienia reakcję postaci na identyczną ścianę
 
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): normalna ściany liczona macierzą normalnych.
+
 - **Kod**  [Przeliczanie normalnej przy ruchu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L37-L52), [przeliczanie normalnej przy odsuwaniu od ścian](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L55-L63).
 - **Przyczyna i skutek**  Kierunek normalnej trójkąta jest mnożony przez macierz świata tak, jak zwykły kierunek. Przy obróconym obiekcie pod rodzicem o nierównych skalach osi wynik może nie być prostopadły do powierzchni. Zmieniona normalna wpływa na odległość od ściany oraz na kierunek ślizgu.
 - **Potwierdzenie w Node.js**  Dla tych samych trójkątów Three.js w świecie przeprowadziłem chód wzdłuż ściany zapisanej jako obrócona siatka pod skalą (3, 1, 0.5) oraz jako geometria z wbudowaną transformacją. Odległość postaci od płaszczyzny po 2 s wyniosła odpowiednio 0,450 m i 0,303 m.
 - **Propozycja**  Przeliczać normalną macierzą normalnych świata w obu ścieżkach kolizji. Porównać przebiegi dla tej samej siatki ze skalą w hierarchii i ze skalą utrwaloną w geometrii.
 
 ### P-199 · Postać może przeniknąć głową pod stropem niższym od swojego wzrostu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.12 (2026-12-28): dodany promień na wysokości czubka głowy.
 
 - **Kod**  [Deklarowany walec i poziomy sond](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L14-L20), [promienie poziome i korekta na wysokości bioder](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/behaviors/land/walk.js#L37-L62).
 - **Przyczyna i skutek**  Walec postaci ma 1,8 m wysokości. Najwyższy promień ruchu biegnie na wysokości 1,7 m. Jeśli dolna krawędź przeszkody wypada między tymi wartościami, promienie ruchu i odsuwania przechodzą pod nią mimo nakładania się na walec postaci.

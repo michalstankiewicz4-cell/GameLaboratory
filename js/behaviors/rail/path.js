@@ -42,12 +42,14 @@ export function pathTrack(pts, { step = 2, smooth = 4 } = {}) {
     } else {
       const r = 1 / Math.abs(k), sg = Math.sign(k), cx = ax - tz * sg * r, cz = az + tx * sg * r;
       const th0 = Math.atan2(az - cz, ax - cx); let dth = Math.atan2(Q[i + 1][1] - cz, Q[i + 1][0] - cx) - th0;
-      while (dth > Math.PI) dth -= 2 * Math.PI; while (dth < -Math.PI) dth += 2 * Math.PI;
+      while (dth * sg < 0) dth += sg * 2 * Math.PI; while (Math.abs(dth) > 2 * Math.PI) dth -= sg * 2 * Math.PI;   // łuk biegnie w stronę krzywizny — ten sam dla osi, szyn i stacji (nawrót: ponad pół okręgu)
+      if (r <= RAIL_HALF + 0.1) throw new Error(`pathTrack: the curve at ${s.toFixed(1)} m (segment ${segs.length + 1}) is too tight for the rails: radius ${r.toFixed(2)} m, at least ${(RAIL_HALF + 0.1).toFixed(2)} m`);
       const len = Math.abs(dth) * r;
       segs.push({ kind: 'arc', cx, cz, r, th0, dth, sg, len, s0: s, y0: Q[i][2], y1: Q[i + 1][2] });
       s += len;
     }
   }
+  if (!segs.length) throw new Error('pathTrack: the path is too short (no segment longer than 1 mm)');
   const L = s;
   const find = (s) => { let lo = 0, hi = segs.length - 1; s = Math.max(0, Math.min(L, s)); while (lo < hi) { const m = (lo + hi + 1) >> 1; if (segs[m].s0 <= s) lo = m; else hi = m - 1; } return segs[lo]; };
   const station = (s) => {
@@ -64,10 +66,9 @@ export function pathTrack(pts, { step = 2, smooth = 4 } = {}) {
       const ox = -g.tz * side * RAIL_HALF, oz = g.tx * side * RAIL_HALF;
       base.push({ kind: 'line', ax: g.ax + ox, az: g.az + oz, dx: g.tx, dz: g.tz, len: g.len, clips: [], vOff: 0 });
     } else {
-      const r = g.r - g.sg * side * RAIL_HALF, a = g.th0, b = g.th0 + g.sg * g.dth * g.sg;   // ten sam środek, ten sam kąt
+      const r = g.r - g.sg * side * RAIL_HALF, a = g.th0;   // ten sam środek, ten sam kąt
       const th0 = Math.min(a, a + g.dth), th1 = Math.max(a, a + g.dth);
       base.push({ kind: 'arc', cx: g.cx, cz: g.cz, r, th0, th1, mid: (th0 + th1) / 2, len: (th1 - th0) * r, clips: [], vOff: 0 });
-      void b;
     }
   }
   return { base, segs, station, height, L, routes: [{ at: station, L }] };

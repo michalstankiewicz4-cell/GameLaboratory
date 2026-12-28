@@ -354,12 +354,13 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     return k;
   }
 
-  // tarcie wzdłuż stycznej t (s — która), najwyżej μ·jn
-  function friction(c, t, k, s) {
-    if (!(k > 0) || (c.jn === 0 && c.jt[s] === 0)) return;   // bez nacisku i bez dotychczasowego tarcia: impuls byłby zerem
-    const vt = relVel(c).dot(t); let djt = -vt / k; const jt0 = c.jt[s], max = c.mu * c.jn;
-    c.jt[s] = Math.max(-max, Math.min(max, jt0 + djt)); djt = c.jt[s] - jt0;
-    applyImpulse(c, fV.copy(t).multiplyScalar(djt));
+  // tarcie w płaszczyźnie styku (obie styczne razem): długość impulsu najwyżej μ·jn — tak samo w każdym kierunku
+  function friction(c) {
+    if (!(c.k1 > 0 && c.k2 > 0) || (c.jn === 0 && c.jt[0] === 0 && c.jt[1] === 0)) return;   // bez nacisku i bez dotychczasowego tarcia: impuls byłby zerem
+    const vr = relVel(c), max = c.mu * c.jn, a0 = c.jt[0], b0 = c.jt[1];
+    let a = a0 - vr.dot(c.t1) / c.k1, b = b0 - vr.dot(c.t2) / c.k2; const l = Math.hypot(a, b); if (l > max) { a *= max / l; b *= max / l; }
+    c.jt[0] = a; c.jt[1] = b;
+    applyImpulse(c, fV.copy(c.t1).multiplyScalar(a - a0).addScaledVector(c.t2, b - b0));
   }
   // pary przedmiotów do sprawdzenia: przedziały [x − r, x + r] po osi x (kolejność z poprzedniego kroku, sortowanie
   // przez wstawianie — prawie posortowane), potem w kolejności listy (i < j), jak przy sprawdzaniu każdej pary
@@ -465,6 +466,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
 
   function substep(h) {
     stamp++; tick++;
+    for (const f of hooks) f(h);   // maszyny i pojazdy najpierw: mogą zabrać bryłę albo dodać nową — skład kroku ustala się po nich
     groupSet.clear(); freeN = 0; coarseN = 0; solidN = 0;
     if (gLimit.size) {   // grupy z limitem: liczba czynnych brył, z zapasem 25 % (tryb nie skacze co krok)
       gCount.clear(); for (const it of list) if (it.group && !it.sleep2 && gLimit.has(it.group)) gCount.set(it.group, (gCount.get(it.group) || 0) + 1);
@@ -492,7 +494,6 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       it._hb = h + it._wait; it._wait = 0;
       it._inAct = tick; act.push(it);
     }
-    for (const f of hooks) f(h);
     for (const o of moving) if (o.J) { o.J.set(0, 0, 0); o.T.set(0, 0, 0); }
     // wiatr (trąba powietrzna, tornado — wind(x, y, z, out) m/s): opór powietrza 0,5·ρ·Cd·A·|v|·v na średnie pole ścian
     // bryły; śpiący budzi się, gdy wiatr przesunąłby go mimo tarcia (siła ponad połowę ciężaru)
@@ -515,7 +516,13 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
     for (const it of act) {
       pose(it);
       if (it.held) continue;
-      if (it.sleep2) { for (const o of moving) collideObb(o, it, o.v); continue; }   // śpiący: budzi go tylko to, co się rusza
+      // śpiący: budzi go tylko to, co na niego jedzie — od razu, zanim policzą się impulsy (uderzenie i odrzut w tym samym kroku)
+      const slept = it.sleep2;
+      if (slept) {
+        const c0 = contacts.length; for (const o of moving) collideObb(o, it, o.v);
+        let hit = false; for (let k = c0; k < contacts.length; k++) { const c = contacts[k]; if (c.vA && c.vA.dot(c.n) > 1e-3) hit = true; }
+        if (!hit) continue; it.sleep2 = false; it.sleep = 0;
+      }
       // grunt
       const g0 = gh(it.p.x, it.p.z), H = it.hull;
       if (!hasGround) { if (it.p.y - H.r < g0) { hullNow(it); for (let i = 0; i < H.n; i++) { const p = H.verts[i]; if (p.y < g0) candAdd(p, g0 - p.y, i); } flush(null, it, up, null, null, GROUND); } }
@@ -526,7 +533,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
         for (let k = c0; k < contacts.length; k++) { const c = contacts[k]; groundNormal(c.p.x, c.p.z, gN); c.n.copy(gN); c.depth *= gN.y; }
       }
       for (const o of statics) collideObb(o, it, null);
-      for (const o of moving) collideObb(o, it, o.v);
+      if (!slept) for (const o of moving) collideObb(o, it, o.v);
     }
     // pary: bez brył w rzadszym kroku (z definicji nic ich nie dosięga)
     let PA = act; if (coarseN) { actP.length = 0; for (const it of act) if (!it._coarse) actP.push(it); PA = actP; }
@@ -550,7 +557,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       if (!(c.k > 0)) continue;
       const r = recOf(prevOf(c.b, c.key), c.f); if (!r || r.n.dot(c.n) < 0.95) continue;
       c.jn = Math.min(r.jn * WARM, VCAP / c.k); const mx = c.mu * c.jn;
-      c.jt[0] = Math.max(-mx, Math.min(mx, r.jt.dot(c.t1) * WARM)); c.jt[1] = Math.max(-mx, Math.min(mx, r.jt.dot(c.t2) * WARM));
+      c.jt[0] = r.jt.dot(c.t1) * WARM; c.jt[1] = r.jt.dot(c.t2) * WARM; const l = Math.hypot(c.jt[0], c.jt[1]); if (l > mx) { c.jt[0] *= mx / l; c.jt[1] *= mx / l; }
       applyImpulse(c, tmp2.copy(c.n).multiplyScalar(c.jn).addScaledVector(c.t1, c.jt[0]).addScaledVector(c.t2, c.jt[1]));
     }
     for (let it = 0; it < ITER; it++) for (const c of contacts) {
@@ -558,7 +565,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
       const vr = relVel(c), vn = vr.dot(c.n);
       let dj = (-vn + c.bias) / c.k; const j0 = c.jn; c.jn = Math.max(0, j0 + dj); dj = c.jn - j0;
       applyImpulse(c, tmp2.copy(c.n).multiplyScalar(dj));
-      friction(c, c.t1, c.k1, 0); friction(c, c.t2, c.k2, 1);   // tarcie (dwie styczne), najwyżej μ·jn
+      friction(c);   // tarcie, najwyżej μ·jn
     }
     // wypychanie z wnikania osobno (split impulse): prędkość pozorna vp, wp tylko na ten krok — przesuwa bryły z nakładania,
     // ale nie zostaje w ich prędkości (nakładanie nie wyrzuca brył w powietrze i nie wraca w impulsach następnego kroku)

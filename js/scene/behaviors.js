@@ -102,8 +102,8 @@ export const BEHAVIORS = {
           root.position.set(s.x, s.heave + obj.pos[1], s.z);
           root.rotation.set(-s.pitch, s.th, s.roll, 'YXZ');
         },
-        hud: () => ({ speed: s.vf * 1.94384, unit: 'kn', throttle: s.throttle, aground: s.aground }),
-        signals: () => ({ moving: Math.abs(s.vf) > MOVING, aground: !!s.aground }),
+        hud: () => ({ speed: (s.vf < 0 ? -1 : 1) * Math.hypot(s.vf, s.vs) * 1.94384, unit: 'kn', throttle: s.throttle, aground: s.aground }),   // prędkość po wodzie, także w dryfie (ujemna — wstecz)
+        signals: () => ({ moving: Math.hypot(s.vf, s.vs) > MOVING, aground: !!s.aground }),
         reset() {},
       };
     },
@@ -132,7 +132,8 @@ export const BEHAVIORS = {
             flaps: c.flaps ? 1 : 0, gear: c.gear === false ? 0 : 1, brake: c.brake || 0 };
           const n = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / n;   // stały mały krok fizyki
           const gh = world.groundAt || (() => 0);   // teren z laboratorium lądu albo poziom 0
-          for (let i = 0; i < n; i++) sim.step(h, ctrl, gh, world.windAt ? world.windAt(s.p[0], s.p[1], s.p[2], WF) : ZERO3);   // wiatr: tornado, trąba
+          const env = { g: world.gravity ?? G, rho: world.airDensity ?? AIR };   // planeta
+          for (let i = 0; i < n; i++) sim.step(h, ctrl, gh, world.windAt ? world.windAt(s.p[0], s.p[1], s.p[2], WF) : ZERO3, env);   // wiatr: tornado, trąba
           root.position.fromArray(s.p); quatOf(s.q, root.quaternion);
           tAcc += dt; if (k.update) k.update(tAcc, dt, { ...ctrl, gear: ctrl.gear === 1, speed: s.V, work: work.on ? 1 : 0 });   // śmigło, stery, podwozie, owiewka
         },
@@ -284,7 +285,7 @@ export const BEHAVIORS = {
           const thr = c.throttle || 0; lever = thr;
           sim.step(dt, { throttle: thr, lift: c.lift || 0, pitch: c.elevator || 0, yaw: -(c.aileron || 0), roll: c.rudder || 0 }, env);
           root.position.fromArray(s.p); quatOf(s.q, root.quaternion);
-          tAcc += dt; if (k.update) k.update(tAcc, dt, { power: Math.max(0, thr, c.lift || 0) });
+          tAcc += dt; if (k.update) k.update(tAcc, dt, { power: s.crashed ? 0 : Math.max(0, thr, c.lift || 0) });
         },
         hud: () => ({ speed: s.speed, unit: 'm/s', throttle: lever, alt: s.alt, vs: s.vs, crashed: s.crashed, landed: s.onGround && !s.crashed }),
         signals: () => ({ moving: s.speed > MOVING, landed: !!s.onGround && !s.crashed, crashed: !!s.crashed }),

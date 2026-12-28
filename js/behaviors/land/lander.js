@@ -9,7 +9,8 @@
 //   - opór atmosfery ½·ρ·CdA·|v|·v (ρ z planety: Ziemia 1,225 kg/m³, Luna 0);
 //   - podpory (contacts — punkty pod kadłubem): sprężyna z tłumikiem w głąb gruntu, tarcie o grunt (μ), moment z ramienia;
 //   - silniczki manewrowe (RCS) z stabilizacją jak w „ciągu w próżni”.
-// Przyziemienie szybsze niż crashSpeed (domyślnie 5 m/s w pionie) — state.crashed (podpory złamane; fizyka liczy dalej).
+// Przyziemienie szybsze niż crashSpeed (domyślnie 5 m/s w pionie) — state.crashed: silniki i silniczki manewrowe już nie działają,
+// ciężar, opór i podpory — dalej.
 //
 // landerDef(numbers, box) — liczby statku (masa, ciąg, moment, bezwładność; js/scene/behaviors.js SPACE_NUMBERS) i jego
 //   obrys { min: [x, y, z], max: [x, y, z] } w układzie statku → def: podpory w rogach spodu, CdA z przekroju, siła
@@ -17,7 +18,7 @@
 // createLander(def, { p, yaw, pitch }) → { state, step(dt, c, env), def }
 //   c: { throttle −1…1, lift 0…1, pitch, yaw, roll −1…1, stabilize }
 //   env: { g, rho, ground(x, z) → wysokość gruntu }
-//   state: p, v, q ([w, x, y, z]), w, speed, vs (prędkość pionowa), alt (nad gruntem pod środkiem), onGround, crashed
+//   state: p, v, q ([w, x, y, z]), w, speed, vs (prędkość pionowa), alt (nad gruntem pod środkiem), onGround (podpory niosą ciężar), crashed
 import { qRot } from '../space/thrust.js';
 import { G, AIR } from '../../core/units.js';   // stałe fizyczne i skala silnika
 
@@ -49,7 +50,9 @@ export function createLander(def, { p = [0, 0, 0], yaw = 0, pitch = 0 } = {}) {
   // podpora: sprężyna ugina się ok. 0,15 m pod ciężarem na Ziemi (cztery podpory), tłumienie bliskie krytycznego
   const k = D.mass * G / (D.contacts.length * 0.15), cd = 2 * 0.8 * Math.sqrt(k * D.mass / D.contacts.length);
   let touching = false;
+  const DEAD = { stabilize: false };   // rozbity: żadnego sterowania
   function sub(h, c, env) {
+    if (s.crashed) c = DEAD;
     const g = env.g ?? G, rho = env.rho ?? AIR, ground = env.ground || (() => 0);
     const F = [0, -D.mass * g, 0], M = [0, 0, 0];
     // silniki: główny wzdłuż +z statku, podnośne wzdłuż +y statku
@@ -60,14 +63,14 @@ export function createLander(def, { p = [0, 0, 0], yaw = 0, pitch = 0 } = {}) {
     const V = Math.hypot(...s.v);
     for (let i = 0; i < 3; i++) F[i] -= 0.5 * rho * D.cda * V * s.v[i];
     // podpory na gruncie
-    let any = false;
+    let any = false, borne = false;   // borne — któraś podpora naprawdę naciska na grunt
     for (const cp of D.contacts) {
       const r = qRot(s.q, cp), x = s.p[0] + r[0], y = s.p[1] + r[1], z = s.p[2] + r[2], pen = ground(x, z) - y;
       if (pen <= 0) continue;
       any = true;
       const wW = qRot(s.q, s.w), vp = [s.v[0] + wW[1] * r[2] - wW[2] * r[1], s.v[1] + wW[2] * r[0] - wW[0] * r[2], s.v[2] + wW[0] * r[1] - wW[1] * r[0]];
       if (!touching && -vp[1] > s.impact) s.impact = -vp[1];
-      const N = Math.max(0, k * pen - cd * vp[1]);
+      const N = Math.max(0, k * pen - cd * vp[1]); if (N > 0) borne = true;
       const vt = Math.hypot(vp[0], vp[2]), ft = vt > 1e-4 ? Math.min(D.mu * N, D.mass * vt / (h * D.contacts.length)) / vt : 0;
       const f = [-vp[0] * ft, N, -vp[2] * ft];
       for (let i = 0; i < 3; i++) F[i] += f[i];
@@ -86,7 +89,7 @@ export function createLander(def, { p = [0, 0, 0], yaw = 0, pitch = 0 } = {}) {
     }
     const a = Math.hypot(s.w[0], s.w[1], s.w[2]) * h;
     if (a > 1e-9) s.q = qNorm(qMul(s.q, qAxis(s.w.map((x) => x * h / a), a)));
-    s.onGround = any;
+    s.onGround = borne;
   }
   return {
     state: s, def: D,

@@ -270,20 +270,22 @@ export function build({ detail = 1 } = {}) {
     propG.rotation.z = -st.prop;
     const blur = Math.min(1, Math.max(0, (rpm - 600) / 1400)); disc.material.opacity = 0.32 * blur; for (const c of propG.children) if (c.name === 'propeller blade') c.visible = blur < 0.85;
     st.ail += ((o.aileron || 0) - st.ail) * Math.min(1, 12 * dt); st.ele += ((o.elevator || 0) - st.ele) * Math.min(1, 12 * dt); st.rud += ((o.rudder || 0) - st.rud) * Math.min(1, 12 * dt);
-    for (const a of movers.aileron) { q.setFromAxisAngle(a.userData.axis, -a.userData.sx * st.ail * 0.35); a.quaternion.copy(q); }
-    for (const e of movers.elevator) e.rotation.x = -st.ele * 0.4;
-    for (const r of movers.rudder) r.rotation.y = st.rud * 0.45;
+    // znaki jak w fizyce lotu: dodatnie — nos w górę, przechył w lewo, nos w lewo (+x to lewe skrzydło). Krawędź spływu:
+    // lewa lotka w górę, prawa w dół (osie zawiasów są lustrzane, więc ten sam kąt), ster wysokości w górę, kierunku w lewo
+    for (const a of movers.aileron) { q.setFromAxisAngle(a.userData.axis, st.ail * 0.35); a.quaternion.copy(q); }
+    for (const e of movers.elevator) e.rotation.x = st.ele * 0.4;
+    for (const r of movers.rudder) r.rotation.y = -st.rud * 0.45;
     st.flap += ((o.flaps ? 1 : 0) - st.flap) * Math.min(1, 1.2 * dt);
     flapSnd.step(o.flaps ? 1 : 0, st.flap);
-    for (const f of movers.flap) { q.setFromAxisAngle(f.userData.axis, (f.position.x > 0 ? 1 : -1) * st.flap * 1.4); f.quaternion.copy(q); }
+    for (const f of movers.flap) { q.setFromAxisAngle(f.userData.axis, (f.position.x > 0 ? -1 : 1) * st.flap * 1.4); f.quaternion.copy(q); }
     st.gear += ((o.gear === false ? 0 : 1) - st.gear) * Math.min(1, 0.7 * dt);
     for (const g of gear) g.pivot.rotation.z = g.sx * (1 - st.gear) * 1.62;   // chowanie na zewnątrz
     gearSnd.step(o.gear === false ? 0 : 1, st.gear);
     st.hood += ((o.work ? 1 : 0) - st.hood) * Math.min(1, 2 * dt); hood.position.z = -0.55 - 0.7 * st.hood; hoodSnd.step(o.work ? 1 : 0, st.hood);
-    stick.rotation.set(-st.ele * 0.25, 0, st.ail * 0.25);
+    stick.rotation.set(-st.ele * 0.25, 0, -st.ail * 0.25);   // na siebie — nos w górę, w lewo — przechył w lewo
     exhaust.emissiveIntensity = o.lights || (o.throttle || 0) > 0.7 ? 0.6 + (o.throttle || 0) : 0;
     lightR.emissiveIntensity = lightG.emissiveIntensity = o.lights ? 2.5 : 0.2;
-    tw.rotation.y = st.rud * 0.5;
+    tw.rotation.y = -st.rud * 0.5;   // kółko za środkiem masy: w lewo skręca, wskazując w prawo (jak w fizyce)
     for (const g of gear) g.wheel.rotation.x += (o.speed || 0) / 0.34 * dt;
   }
   update(0, 0.016, { throttle: 0 });
