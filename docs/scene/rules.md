@@ -84,7 +84,7 @@ innej reguły jej nie włączy.
 | start gry | `{ "start": true }` | pętla gry (▶ Graj) |
 | czas | `{ "time": 90 }` — po 90 s; `{ "every": 10 }` — co 10 s (okres krótszy niż klatka — kilka uruchomień w klatce, najwyżej 10; reszta zaległości przepada) | zegar gry |
 | akcja obiektu | `{ "action": "fire", "object": "Ship" }` | jest: zdarzenie `action` (`js/core/events.js`) |
-| wybór w dialogu | `{ "choice": "Tak" }` | jest: zdarzenie `ui` (UI gry) |
+| wybór w dialogu | `{ "choice": "Tak" }` — tekst odpowiedzi albo jej numer od zera (`"0"`); zamknięcie okna bez wyboru nie wyzwala | jest: zdarzenie `ui` (UI gry) |
 | efekt | `{ "effect": "explosion" }` | jest: zdarzenie `effect` |
 | zbliżenie | `{ "near": "Ship", "to": "Station", "dist": 50 }`; `to` — obiekt albo `[x,y,z]` m | położenie obiektów w pętli gry |
 | oddalenie | `{ "far": "Ship", "from": "Station", "dist": 500 }` | jw. |
@@ -131,7 +131,7 @@ Te same rodzaje co wyzwalacze, które da się sprawdzić w danej chwili: `var`, 
 | przegrana | `{ "lose": "Koniec czasu" }` |
 | liczba gry | `{ "add": "score", "value": 10 }`, `{ "set": "lives", "value": 0 }` |
 | reguła | `{ "enable": "Etap 2" }`, `{ "disable": "Koniec czasu" }` |
-| opóźnienie | `{ "wait": 2 }` — następne skutki po 2 s |
+| opóźnienie | `{ "wait": 2 }` — następne skutki po 2 s od chwili wyzwolenia (albo od końca poprzedniego `wait`), niezależnie od liczby klatek |
 | polecenie API w grze | `{ "cmd": "ui", "banner": "…" }`, `{ "cmd": "effect", … }`, `{ "cmd": "sound", … }`, `{ "cmd": "music", … }`, `{ "cmd": "act", … }`, `{ "cmd": "camera", … }` — te same polecenia co w API dla AI (`js/scene/api.js`), tylko te, które działają w czasie gry |
 | zapis (punkt kontrolny) | `{ "save": "After stage 1" }` — zapis automatyczny z napisem, gdy scena chce go przy regule (`save.auto`: `rule`; [save.md](save.md)) |
 | następna scena | `{ "next": "engine", "keep": ["score"] }` — gotowa scena (id jak w `editor/js/scenes/scenes.js`); `keep` — liczby gry, które przechodzą do jej reguł (punkty między poziomami). Strona gry wczytuje ją i gra dalej; edytor zatrzymuje grę i mówi, dokąd reguła prowadzi (2026-12-02) |
@@ -147,7 +147,9 @@ ekranem końca? **Decyzja: do wyboru** — pole `end`: `'stop'` (domyślnie: gra
 2. Co klatkę, **po zachowaniach** (fizyka już policzona): zegar, zbliżenia, liczby gry; zdarzenia z szyny (akcje,
    sygnały, dialog, efekty) — od razu, gdy przyjdą.
 3. Reguła wyzwolona → warunki → skutki po kolei (z `wait`). Każde wykonanie — wpis w dzienniku (konsola) i zdarzenie
-   `rule` na szynie (API: `{"cmd":"events"}`). Skutek może od razu wyzwolić następną regułę (`set`, `add`, `enable`);
+   `rule` na szynie (API: `{"cmd":"events"}`). Skutek może od razu wyzwolić następną regułę (`set`, `add`, `enable`):
+   wykonuje się ona wtedy cała (do swojego `wait`), a dopiero po niej dalsze skutki pierwszej. Po końcu gry (`end: "stop"`)
+   i po `next` nie idzie już żaden skutek, także czekający;
    pętla reguł (np. dwie reguły startowe włączające się nawzajem) zatrzymuje się po 200 uruchomieniach w jednej
    klatce — ostrzeżenie w dzienniku (raz na grę) z nazwami reguł z pętli.
 4. Stop: wszystko wraca; reguły nie zmieniają danych sceny (tylko stan gry w pamięci).

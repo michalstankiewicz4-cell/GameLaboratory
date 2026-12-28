@@ -26,11 +26,11 @@ export function createPlayUI(store, world, events, settings = null) {
     let def; try { def = normalizeUI(a, { has }); } catch (e) { if (window.LabLog) window.LabLog.add('error', 'Game UI: ' + e.message); return null; }
     time = 0; Object.assign(S, { player: { name: meName }, scene: { name: store.scene.name, surface: store.scene.env.surface, objects: store.scene.objects.length }, time: 0, radar: [], settings: {} });
     ui = createGameUI(world.renderer.domElement.parentElement || document.getElementById('view'), def, { state: S, settings });   // Opcje: grafika i sterowanie gracza
-    ui.on((act, arg) => {
+    ui.on((act, arg, more) => {
       if (act === 'quit') { if (api.onQuit) api.onQuit(); }
       else if (act === 'restart') { if (api.onRestart) api.onRestart(); }   // ekran końca: zagraj jeszcze raz
       else if (act === 'save' || act === 'load' || act === 'continue') { if (api.onSaveAction) api.onSaveAction(act, arg); }   // zapis gry (docs/scene/save.md)
-      else if (act === 'event' || act === 'choice') events && events.emit('ui', act === 'event' ? { name: arg } : { choice: arg });
+      else if (act === 'event' || act === 'choice') events && events.emit('ui', act === 'event' ? { name: arg } : { choice: arg, ...(more != null ? { text: String(more) } : {}) });   // wybór w dialogu: numer (−1 — zamknięte bez wyboru) i tekst odpowiedzi
     });
     if (events) offs.push(events.on('action', (e) => ui && ui.log(`${e.name || e.object}: ${e.action}${e.on != null ? (e.on ? ' on' : ' off') : ''}`, e.action === 'destroy' ? 'alert' : 'info')));
     return ui;

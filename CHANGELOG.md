@@ -3,6 +3,22 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.7 — 2026-12-28 (błędy z audytu GPT: logika sceny)
+
+Sprawdzone 46 zgłoszeń o regułach gry, zapisie, API sceny i edytorze z `AUDYT_POLIGONU.md`: wszystkie prawdziwe. Każde ma próbę, która na
+starym kodzie wykazuje błąd (36 bez przeglądarki, 3 na stronach). **Edytor sceny 0.89.3**.
+
+- **Reguły gry**: skutki idą w ustalonej kolejności, a `wait` i wyzwalacze czasu nie zależą od liczby klatek na sekundę. Po końcu gry nic się
+  już nie wykonuje. Reguła na wybór w dialogu działa (tekst albo numer odpowiedzi). Zmiana nazwy reguły zmienia odwołania do niej.
+- **Zapis gry**: zmiana nazwy sceny nie gubi zapisów. Gdy stanu nie da się zebrać, zapis zwraca błąd i nie nadpisuje slotu niepełnym stanem.
+  Wczytanie nie nalicza drugi raz sygnału, który trwał w chwili zapisu, a reguły zmienione po zapisie nie kończą starych skutków.
+- **API sceny**: wyniki to kopie, paczka atomowa nie pokazuje stanów pośrednich, paczka odczytów nie kasuje Ponów, dziennik odtwarza `load`
+  w paczce. Podmiana modelu zdejmuje ustawienia, których nowy model nie obsługuje (`dropped`), a niesprawdzone gniazda materiałów są
+  oznaczone (`unchecked`).
+- **Lekarz sceny**: poprawka naprawdę rozsuwa obiekty, wykrywa koła orbit i nieznane gniazda materiałów, mówi, których obiektów nie zmierzył.
+- **Silnik**: nieudane `game.load()` wraca do poprzedniej sceny; dwa otwarte okna ustawień nie kasują sobie zmian; błąd jednego słuchacza
+  ustawień albo dziennika zdarzeń nie zatrzymuje reszty.
+
 ## Program 0.204.6 — 2026-12-27 (pilnowanie naprawionych błędów)
 
 Prośba właściciela: żeby błędy z audytu GPT, które już naprawiliśmy, nie wróciły po cichu.

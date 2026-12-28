@@ -10,7 +10,7 @@ export function createDoctorPanel(store, api, actions) {
   let timer = 0, last = null;
   function check() {
     const r = api.run({ cmd: 'check' });
-    if (!r.ok) { sum.textContent = r.error; return; }
+    if (!r.ok) { sum.textContent = r.error; last = null; list.replaceChildren(); return; }   // bez wierszy i poprawek z poprzedniego badania
     last = r; render(r);
   }
   function render(r) {

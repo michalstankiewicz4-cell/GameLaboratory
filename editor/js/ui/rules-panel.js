@@ -2,7 +2,7 @@
 // gracz, koniec gry (gra stoi albo scena żyje dalej), lista reguł: gdy (wyzwalacz) → jeśli (warunki) → wtedy (skutki),
 // gotowe wzory, JSON do podglądu i wklejenia. Każda zmiana idzie przez API (polecenie „rules”), więc Cofnij działa,
 // a reguły są sprawdzone przez normalizeRules. Listy wyboru: obiekty sceny, sygnały ich zachowań, liczby gry, reguły.
-import { TRIGGERS, CONDITIONS, EFFECTS, OPS, PLAY_CMDS } from '../../../js/scene/rules.js';
+import { TRIGGERS, CONDITIONS, EFFECTS, OPS, PLAY_CMDS, renameRule } from '../../../js/scene/rules.js';
 import { BEHAVIORS, behaviorOf } from '../../../js/scene/behaviors.js';
 import { SCENES } from '../scenes/scenes.js';
 import { saveSettingsOf } from '../../../js/scene/save.js';
@@ -120,7 +120,7 @@ export function createRulesPanel(store, api, actions) {
     box.append(el('h3', { textContent: t('rules.list') }));
     r.list.forEach((rule, i) => {
       const card = el('div', { className: 'ruleCard' + (rule.off ? ' off' : '') });
-      const name = txt(rule.name, (v) => { const old = rule.name; rule.name = v.trim() || old; for (const x of r.list) for (const e of x.then) for (const f of ['enable', 'disable']) if (e[f] === old) e[f] = rule.name; save(); }, '', 'name');
+      const name = txt(rule.name, (v) => { renameRule(r.list, rule, v); save(); }, '', 'name');
       const flag = (f, label, tip) => { const c = el('input', { type: 'checkbox', checked: !!rule[f], title: tip }); c.addEventListener('change', () => { if (c.checked) rule[f] = true; else delete rule[f]; save(); }); return el('label', { className: 'ruleFlag', title: tip }, c, label); };
       card.append(el('div', { className: 'ruleHead' }, name, flag('once', t('rules.once'), t('rules.once.tip')), flag('off', t('rules.off'), t('rules.off.tip')),
         btn('▲', () => { if (i) { r.list.splice(i - 1, 0, r.list.splice(i, 1)[0]); save(); } }, t('rules.up'), 'btn x'),

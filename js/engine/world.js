@@ -75,7 +75,7 @@ export function createWorld(container, store, onWarn) {
     const parts = solidParts(b.kit, g);              // części bryły z zderzaczy modelu (ogrodzenie, platforma…) — lekarz sceny
     const cargo = b.kit && Array.isArray(b.kit.cargo) ? b.kit.cargo.map((c) => ({ min: c.at.map((v, k) => v - c.half[k]), max: c.at.map((v, k) => v + c.half[k]) })) : null;   // przestrzeń ładunkowa (skrzynia) — lekarz sceny
     g.traverse((m) => { if (m.isMesh && !(m.material && m.material.isMeshBasicMaterial)) { m.castShadow = true; m.receiveShadow = true; } });
-    built.set(o.id, { prefab: o.prefab, key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
+    built.set(o.id, { prefab: o.prefab, asset: o.asset || '', key: keyOf(o), slots, root: g, kit: b.kit || null, tick: b.tick || null, driven: false, dispose: b.dispose, size: new THREE.Box3().setFromObject(b.root).getSize(new THREE.Vector3()).length(),
       near: b.root, far: null, farB: null, lod: !!p.lod, lodMin: p.lodMin || 40, inst: !!p.instanced, showFar: false, follows: typeof p.far === 'function',
       local: lb.isEmpty() ? null : { min: lb.min.toArray(), max: lb.max.toArray() }, parts, cargo, cost: costOf(g) });
     if (p.instanced) inst.add(b.root); else merge.add(b.root);
@@ -164,6 +164,7 @@ export function createWorld(container, store, onWarn) {
   function assetData(o) { const p = prefab(o.prefab); return p && p.assetKind && o.asset ? getAsset(p.assetKind, o.asset) : null; }
   // co wyznacza zbudowany model: prefabrykat, dane zasobu i materiały gniazd (zapis zasobu w laboratorium przebudowuje model)
   const keyOf = (o) => o.prefab + (o.dna ? '|dna:' + o.dna : '') + (o.asset ? '|' + o.asset + '|' + JSON.stringify(assetData(o)) : '') + (o.materials ? '|m:' + materialsKey(o.materials) : '');
+  const current = (o) => { const r = built.get(o.id); return r && r.key === keyOf(o) ? r : null; };   // model zbudowany z tych danych
   // modele, które trzeba zbudować (nowe, z innym prefabrykatem albo zasobem)
   const pending = () => store.scene.objects.filter((o) => { const r = built.get(o.id); return !r || r.key !== keyOf(o); });
   function syncObjects() {
@@ -376,15 +377,17 @@ export function createWorld(container, store, onWarn) {
     kitOf: (id) => (built.get(id) || {}).kit || null,   // dane zbudowanego modelu (to, co zwrócił prefabrykat jako kit)
     rootOf: (id) => (built.get(id) || {}).near || null,   // model bliski obiektu (drzewo części — panel Części edytora)
     materialSlots: (id) => (built.get(id) || {}).slots || [],   // gniazda materiałów zbudowanego modelu (pole „materials”)
+    slotsOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.asset === (o.asset || '') ? r.slots || [] : null; },   // null — tego modelu jeszcze nie zbudowano: gniazd nie zna nikt
     // lekarz sceny (js/scene/doctor.js): obrys w świecie z danych obiektu i koszt zbudowanego modelu; null — niezbudowany
-    boxOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.local ? worldBox(r.local, o) : null; },
+    // albo zbudowany z innych danych (zasób, materiały, DNA zmienione od budowy — próba na sucho nic nie buduje)
+    boxOf: (o) => { const r = current(o); return r && r.local ? worldBox(r.local, o) : null; },
     // obrysy części bryły (model z opisem zderzaczy) w świecie | null — model bez opisu porównuje się całym obrysem
-    partsOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.parts ? r.parts.map((l) => worldBox(l, o)) : null; },
+    partsOf: (o) => { const r = current(o); return r && r.parts ? r.parts.map((l) => worldBox(l, o)) : null; },
     // przestrzeń ładunkowa modelu (kit.cargo, np. skrzynia śmieciarki) w świecie: luźna bryła w niej to ładunek, nie zderzenie
-    cargoOf: (o) => { const r = built.get(o.id); return r && r.prefab === o.prefab && r.cargo ? r.cargo.map((l) => worldBox(l, o)) : null; },
+    cargoOf: (o) => { const r = current(o); return r && r.cargo ? r.cargo.map((l) => worldBox(l, o)) : null; },
     // model rysowany instancjami: trójkąty jak zawsze, wywołania rysowania — raz na model (liczy je pierwszy obiekt prefabrykatu)
     costOf: (o) => {
-      const r = built.get(o.id); if (!r || r.prefab !== o.prefab) return null;
+      const r = current(o); if (!r) return null;
       if (!r.inst) return r.cost;
       let first = null; for (const x of built.values()) if (x.prefab === r.prefab) { first = x; break; }
       return { tris: r.cost.tris, draws: first === r ? inst.keys(r.near).size : 0 };

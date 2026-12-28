@@ -31,13 +31,14 @@ w edytorze, w API dla AI i w grach. Zrobiony w 0.60.0 (dawny punkt 7 planu rozbi
 | `wrong-surface` | błąd | wszystkie modele potrzebują tej samej innej powierzchni | `env surface` |
 | `behavior-env` | ostrz. | zachowanie działa w innym środowisku niż scena (gdy model nie jest już zgłoszony jako `wrong-env`) | pasujące zachowanie, jeśli model je ma |
 | `under-ground` / `floating` | ostrz. | punkt zaczepienia modelu lądowego pod gruntem albo nad nim (więcej niż 0,6 m; teren z laboratorium lądu albo płaski grunt); okręt poza linią wody (więcej niż 1,5 m); samolot pod gruntem | położenie na gruncie / na wodzie |
-| `overlap` | ostrz. (jaskinia: uwaga) | obiekty wchodzące jeden w drugi: obrysy zachodzą na ponad 15 % mniejszego | mniejszy odsunięty w poziomie |
+| `overlap` | ostrz. (jaskinia: uwaga) | obiekty wchodzące jeden w drugi: obrysy zachodzą na ponad 15 % mniejszego | mniejszy odsunięty w poziomie poza cały obrys większego, na najbliższą wolną stronę |
 | luźne bryły | — | obiekty z zachowaniem, które leży tam, gdzie położy je fizyka (`settles: true` — „Luźny przedmiot”, złomowisko): dwie luźne bryły mogą na sobie leżeć (zachodzenie ich obrysów nie jest zgłaszane), a luźna bryła nad gruntem jest zgłaszana tylko, gdy nic pod nią nie ma — jako „uwaga”: w grze spadnie (`ctx.settles`) | — |
-| `orbit` | błąd / ostrz. | orbita wokół obiektu, którego nie ma; nic cięższego do krążenia | środek wybierany sam |
+| `orbit` | błąd / ostrz. | orbita wokół obiektu, którego nie ma; nic cięższego do krążenia; koło orbit (A wokół B, B wokół A) | środek wybierany sam |
 | `scale` | uwaga | skala poniżej 0,02 albo powyżej 50 (zachowania liczą w prawdziwych metrach) | — |
 | `duplicate-name` | uwaga | kilka obiektów o tej samej nazwie (API potrzebuje `id`) | — |
 | `cost` | ostrz. | trójkąty albo wywołania rysowania ponad budżet (domyślnie 2 mln, 1500), z trzema najcięższymi obiektami | — |
-| `not-built` | uwaga | modele jeszcze się budują (kity ze Space): obrysy i koszt pominięte | — |
+| `not-built` | uwaga | modele jeszcze niezbudowane albo zmienione od budowy (także w próbie na sucho), z nazwami: obrysy i koszt pominięte | — |
+| `material-slot` | ostrz. | materiał podany dla gniazda, którego model nie ma | wpis zdjęty |
 | `rule-object` | błąd | reguła gry wskazuje obiekt, którego nie ma w scenie ([rules.md](rules.md)) | — |
 | `rule-signal` | błąd | reguła czeka na sygnał, którego zachowanie obiektu nie zgłasza | — |
 | `rule-var` | błąd / ostrz. | liczba gry spoza `rules.vars` (w regule albo w `hud`) | — |

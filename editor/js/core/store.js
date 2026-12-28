@@ -9,7 +9,8 @@
 // seal() zamyka krok (początek przeciągania uchwytu), group(fn) — kilka zmian jako jeden krok (lista poleceń API).
 // trial(fn) — próba na sucho (API: paczka z "dry"): zmiany w fn nikogo nie powiadamiają, nie zapisują się i nie trafiają
 // do historii, a po fn scena i wybór wracają do stanu sprzed próby. atomic(fn) — wszystko albo nic: fn() → false
-// przywraca scenę, wybór i historię sprzed fn i odświeża widok (zmiany z fn mogły już dojść do świata 3D).
+// przywraca scenę, wybór i historię sprzed fn. Słuchacze dostają zmiany dopiero po fn: po udanym — każdy rodzaj raz,
+// po cofniętym — tylko 'scene' z przywróconą sceną (stanu pośredniego nie widzą).
 import { emptyScene, makeObject, normalize, clone, newId, newSceneUid } from '../../../js/scene/scene-data.js';
 
 const KEY = 'gameLab.scene.v1';
@@ -20,7 +21,8 @@ export function createStore(firstScene) {
   if (!S) S = firstScene();
   const subs = new Set();
   let muted = 0;   // próba na sucho trwa: bez słuchaczy i zapisu
-  const emit = (what) => { if (muted) return; subs.forEach((f) => f(what)); if (what !== 'select') persist(); };
+  let held = null;   // atomic trwa: rodzaje zmian czekające na wynik (Set)
+  const emit = (what) => { if (muted) return; if (held) { held.add(what); return; } subs.forEach((f) => f(what)); if (what !== 'select') persist(); };
   const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* pełne albo zablokowane */ } }, 300); };
   const find = (id) => S.objects.find((o) => o.id === id) || null;
   // historia: stany sceny (JSON) przed zmianą
@@ -50,16 +52,27 @@ export function createStore(firstScene) {
     get canUndo() { return past.length > 0; },
     get canRedo() { return future.length > 0; },
     seal() { lastKey = null; },
-    group(fn) { record(null); inGroup++; try { return fn(); } finally { inGroup--; lastKey = null; } },
+    // grupa bez zmiany sceny (same odczyty) nie zostawia kroku Cofnij i nie kasuje Ponów
+    group(fn) {
+      if (inGroup || muted) return fn();
+      const before = JSON.stringify(S), pastWas = past.slice(), futureWas = future.slice();
+      record(null); inGroup++;
+      try { return fn(); } finally {
+        inGroup--; lastKey = null;
+        if (JSON.stringify(S) === before) { past.splice(0, past.length, ...pastWas); future.splice(0, future.length, ...futureWas); }
+      }
+    },
     trial(fn) {
       const snap = JSON.stringify(S), selWas = sel; muted++;
       try { return fn(); } finally { muted--; S = JSON.parse(snap); sel = selWas; }
     },
     atomic(fn) {
       const snap = JSON.stringify(S), selWas = sel, pastWas = past.slice(), futureWas = future.slice();
-      let ok = false;
+      let ok = false; const outer = held; held = new Set();
       try { ok = this.group(fn) !== false; } catch (e) { ok = false; throw e; } finally {
-        if (!ok) { S = JSON.parse(snap); sel = selWas; past.length = 0; past.push(...pastWas); future.length = 0; future.push(...futureWas); lastKey = null; emit('scene'); }
+        const kinds = ok ? (held.has('scene') ? ['scene'] : [...held]) : ['scene']; held = outer;
+        if (!ok) { S = JSON.parse(snap); sel = selWas; past.length = 0; past.push(...pastWas); future.length = 0; future.push(...futureWas); lastKey = null; }
+        kinds.forEach(emit);
       }
       return ok;
     },
@@ -90,6 +103,8 @@ export function createStore(firstScene) {
       if (!o.sound) delete o.sound;
       if (!(o.soundRange > 0)) delete o.soundRange;
       if (!o.dna) delete o.dna;
+      if (o.behavior === undefined) delete o.behavior;
+      if (!o.orbit) delete o.orbit;
       emit(rebuild ? 'objects' : 'place');
     },
     setEnv(patch) { record('env:' + Object.keys(patch).sort().join()); Object.assign(S.env, patch); emit('env'); },

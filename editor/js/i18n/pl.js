@@ -68,6 +68,8 @@
   'bar.stop': '■ Stop',
   'bar.stop.tip': 'Powrót do edycji: modele wracają na swoje miejsca (Esc)',
   'obj.behavior': 'Zachowanie',
+  'obj.dropped': 'Nowy model tego nie obsługuje: {what} — wraca domyślne.',
+  'obj.f.behavior': 'zachowanie', 'obj.f.orbit': 'orbita', 'obj.f.asset': 'zasób', 'obj.f.materials': 'materiały', 'obj.f.shot': 'efekt strzału', 'obj.f.dna': 'geny',
   'obj.noBehavior': 'Brak (stoi w miejscu)',
   'obj.assetDefault': 'Model domyślny',
   'obj.materials': 'Materiały modelu (MatKit)',

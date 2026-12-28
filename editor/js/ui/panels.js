@@ -9,6 +9,7 @@ import { rangeOf } from '../../../js/scene/sounds.js';
 import '../../../js/scene/music.js';   // window.MusicKit — nastroje i piosenki do list muzyki
 import { audible } from '../../../js/audio/mixer.js';
 import { skyPresets, SKY_PRESET, SKY_DAY } from '../../../js/scene/space.js';
+import { misfits } from '../../../js/scene/scene-data.js';
 import { BEHAVIORS, behaviorsFor, behaviorOf, ORBIT_PERIOD } from '../../../js/scene/behaviors.js';
 import { GENES, CODE, allowed, parseCode, dnaCode, fixDNA, randomDNA, fromDNA, crossDNA, mutateDNA, speciesDNA } from '../../../js/models/plants/growkit/dna.js';
 import { SPECIES } from '../../../js/models/plants/growkit/species.js';
@@ -316,7 +317,9 @@ export function createPanels(store, actions) {
   $('oName').addEventListener('input', () => { const o = store.selected; if (o) store.update(o.id, { name: $('oName').value || prefab(o.prefab)?.label || o.prefab }); });
   $('oPrefab').addEventListener('change', () => {
     const o = store.selected; if (!o) return; const old = prefab(o.prefab), nu = prefab($('oPrefab').value);
-    actions.build(() => store.update(o.id, { prefab: nu.id, name: old && o.name === old.label ? nu.label : o.name }));   // nazwa domyślna idzie za modelem
+    const off = misfits(o, nu, behaviorsFor);   // pola, których nowy model nie obsługuje, wracają do domyślnych
+    actions.build(() => store.update(o.id, { ...off.patch, prefab: nu.id, name: old && o.name === old.label ? nu.label : o.name }));   // nazwa domyślna idzie za modelem
+    if (off.dropped.length) actions.status(t('obj.dropped', { what: off.dropped.map((k) => t('obj.f.' + k)).join(', ') }));
   });
   $('oBehavior').addEventListener('change', () => { const o = store.selected; if (o) store.update(o.id, { behavior: $('oBehavior').value }); });
   $('oShot').addEventListener('change', () => { const o = store.selected; if (o) store.update(o.id, { shot: $('oShot').value }); });

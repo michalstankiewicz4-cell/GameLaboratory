@@ -44,7 +44,8 @@ export function checkScene(scene, ctx) {
   // bez dostawcy pomiaru (ctx.boxOf / ctx.costOf) — zakres jawnie w „skipped”, pusta lista nie znaczy pełnego przeglądu
   if (!ctx.boxOf && S.objects.length) skipped.add('box');
   if (!ctx.costOf && S.objects.length) skipped.add('cost');
-  for (const o of S.objects) { const b = ctx.boxOf ? ctx.boxOf(o) : null; if (b) boxes.set(o.id, b); else if (ctx.boxOf) skipped.add('box'); }
+  const unmeasured = [];   // obiekty bez aktualnego pomiaru (niezbudowane albo zmienione od budowy)
+  for (const o of S.objects) { const b = ctx.boxOf ? ctx.boxOf(o) : null; if (b) boxes.set(o.id, b); else if (ctx.boxOf) { skipped.add('box'); if (P(o)) unmeasured.push(o); } }
   // luźne bryły (ctx.settles): podparcie — obrys innego obiektu pod spodem (wierzch najwyżej GROUND_TOL niżej, zachodzą w poziomie)
   const loose = (bid) => !!(bid && ctx.settles && ctx.settles(bid));
   const looseObj = (o) => loose(ctx.behaviorOf(o, S.env.surface));
@@ -149,6 +150,20 @@ export function checkScene(scene, ctx) {
     }
     if (o.scale > 50 || o.scale < 0.02) add('info', 'scale', o, `Unusual scale ×${o.scale}: the behaviours count in real metres`);
   }
+  // koło orbit (A wokół B, B wokół A): żadna nie ma od czego policzyć położenia
+  const mid = (o) => (ctx.behaviorOf(o, surf) === 'orbit' && o.orbit && o.orbit.around && o.orbit.around !== o.id ? S.objects.find((q) => q.id === o.orbit.around) || null : null), told = new Set();
+  for (const o of S.objects) {
+    const path = [o]; let q = mid(o);
+    while (q && !path.includes(q)) { path.push(q); q = mid(q); }
+    if (q !== o || told.has(o)) continue;   // o jest częścią koła (nie tylko do niego prowadzi); jedno zgłoszenie na koło
+    path.forEach((x) => told.add(x));
+    add('error', 'orbit', o, `The orbits go in a circle: ${[...path, o].map((x) => x.name).join(' → ')} — none of them has a centre to start from`, { cmd: 'set', id: o.id, orbit: { around: '' } });
+  }
+  // gniazda materiałów, których zbudowany model nie ma (podane przed zbudowaniem)
+  if (ctx.slotsOf) for (const o of S.objects) {
+    const slots = o.materials ? ctx.slotsOf(o) : null, bad = slots ? Object.keys(o.materials).filter((k) => !slots.includes(k)) : [];
+    if (bad.length) add('warn', 'material-slot', o, `The model has no material slot ${bad.join(', ')} (slots: ${slots.join(', ') || 'none'})`, { cmd: 'set', id: o.id, materials: Object.fromEntries(bad.map((k) => [k, ''])) });
+  }
   // cała scena w złym środowisku (każdy obiekt potrzebuje tej samej innej powierzchni): jedna poprawka — zmiana powierzchni
   if (want.length && want.length === S.objects.length && want.every((w) => w === want[0]))
     add('error', 'wrong-surface', null, `Every model here belongs on ${want[0]}, the scene is ${surf}`, { cmd: 'env', surface: want[0] });
@@ -164,7 +179,8 @@ export function checkScene(scene, ctx) {
     const vol = (q) => (q.max[0] - q.min[0]) * (q.max[1] - q.min[1]) * (q.max[2] - q.min[2]) || 1e-9;
     let frac = (ov[0] * ov[1] * ov[2]) / Math.min(vol(A1), vol(B1));
     // model z częściami (ctx.partsOf): największe zachodzenie części jednego z częściami drugiego (względem mniejszej)
-    const partsA = ctx.partsOf ? ctx.partsOf(a) : null, partsB = ctx.partsOf ? ctx.partsOf(b) : null;
+    // (pusta lista — bez pomiaru części: obrys całego modelu)
+    const parts = (o) => { const l = ctx.partsOf ? ctx.partsOf(o) : null; return l && l.length ? l : null; }, partsA = parts(a), partsB = parts(b);
     if (partsA || partsB) {
       frac = 0;
       for (const x of partsA || [A1]) for (const y of partsB || [B1]) {
@@ -179,9 +195,12 @@ export function checkScene(scene, ctx) {
       if (inCargo(a, b) || inCargo(b, a)) continue;
     }
     const pa = P(a), pb = P(b), cave = pa.family === 'caves' || pb.family === 'caves';
-    // odsuń mniejszy wzdłuż osi najmniejszego zachodzenia (w poziomie)
-    const small = vol(A1) <= vol(B1) ? a : b, big = small === a ? b : a, k = ov[0] <= ov[2] ? 0 : 2, sB = boxes.get(small.id), bB = boxes.get(big.id);
-    const dir = (sB.min[k] + sB.max[k]) >= (bB.min[k] + bB.max[k]) ? 1 : -1, pos = small.pos.slice(); pos[k] = fmt(pos[k] + dir * (ov[k] + 1));
+    // odsuń mniejszy w poziomie tak, żeby obrysy naprawdę się rozeszły (z metrem odstępu): z czterech stron najbliższa,
+    // na której nie wchodzi w inny obiekt (gdy każda zajęta — po prostu najbliższa)
+    const small = vol(A1) <= vol(B1) ? a : b, big = small === a ? b : a, sB = boxes.get(small.id), bB = boxes.get(big.id);
+    const free = ([k, d]) => !list.some((q) => { if (q === small || q === big) return false; const c = boxes.get(q.id); return [0, 1, 2].every((n) => sB.min[n] + (n === k ? d : 0) < c.max[n] && sB.max[n] + (n === k ? d : 0) > c.min[n]); });
+    const ways = [0, 2].flatMap((k) => [[k, bB.max[k] - sB.min[k] + 1], [k, bB.min[k] - sB.max[k] - 1]]).sort((p, q) => Math.abs(p[1]) - Math.abs(q[1]));
+    const [k, shift] = ways.find(free) || ways[0], pos = small.pos.slice(); pos[k] = fmt(pos[k] + shift);
     add(cave ? 'info' : 'warn', 'overlap', small, `${small.name} goes into ${big.name} (${Math.round(frac * 100)} % of the smaller one's outline)`, { cmd: 'set', id: small.id, pos });
   }
 
@@ -196,7 +215,7 @@ export function checkScene(scene, ctx) {
     if (cost.tris > B.tris) add('warn', 'cost', null, `${Math.round(cost.tris / 1000)}k triangles, the budget is ${Math.round(B.tris / 1000)}k (the heaviest: ${top})`);
     if (cost.draws > B.draws) add('warn', 'cost', null, `${cost.draws} draw calls, the budget is ${B.draws} (the heaviest: ${top})`);
   }
-  if (skipped.has('box') && ctx.boxOf) add('info', 'not-built', null, 'Some models are not built yet (kits still loading): their outlines and cost are left out');
+  if (unmeasured.length) add('info', 'not-built', null, `Not built yet, or changed since they were built: ${unmeasured.slice(0, 5).map((o) => o.name).join(', ')}${unmeasured.length > 5 ? ` and ${unmeasured.length - 5} more` : ''} — their outlines and cost are left out`);
 
   /* ---- reguły gry ---- */
   const sigOf = (o) => { if (!ctx.signals || !ctx.behaviorOf) return null; const b = ctx.behaviorOf(o, surf); return b ? ctx.signals(b) : []; };

@@ -55,6 +55,7 @@ function build(fn) {
     await st(t('load.models'), 0.2); world.syncObjects(); world.syncEnv(); controls.attach(); panels.renderProps(); await st(t('load.done'), 1);
   });
 }
+let placeNo = 0;   // numer wyboru modułu do ustawienia (actions.place)
 const actions = {
   status, build,
   groundAt: (x, z) => world.stage.groundAt(x, z),
@@ -62,8 +63,9 @@ const actions = {
   // budowa bazy: moduł bazy jako hologram pod kursorem (editor/js/world/placer.js); najpierw kity ze Space
   place(id) {
     const p = prefab(id); if (!p) return;
+    const no = ++placeNo;   // czekanie na kity: inna scena, środowisko, ▶ Graj albo następny wybór unieważnia ten (dropPlace)
     if (spaceReady()) placer.start(p);
-    else window.LabLoad.run(t('load.space'), async (st) => { await st(t('load.space'), 0.1); await loadSpace(); placer.start(p); });
+    else window.LabLoad.run(t('load.space'), async (st) => { await st(t('load.space'), 0.1); await loadSpace(); if (no === placeNo) placer.start(p); });
   },
   add(id) {
     const p = prefab(id); if (!p) return;
@@ -95,7 +97,7 @@ const api = createSceneApi({
     check: ({ budget } = {}) => checkScene(store.scene, {   // lekarz sceny: dane sceny + pomiary świata (obrysy, koszt, grunt)
       prefab, behaviorsFor, behaviorOf, behaviorEnv: (id) => (BEHAVIORS[id] || {}).env, bodyRank,
       assets: { list: listAssets }, soundNames: allSoundNames(), musicNames: musicNames(), lights: Object.keys(LIGHTS), skyPresets: skyPresets().map((p) => p.id),
-      probe: world.stage, boxOf: world.boxOf, partsOf: world.partsOf, cargoOf: world.cargoOf, costOf: world.costOf, budget, settles: (b) => !!(BEHAVIORS[b] || {}).settles, signals: (b) => (BEHAVIORS[b] || {}).signals || [], scenes: SCENES.map((s) => s.id) }),
+      probe: world.stage, boxOf: world.boxOf, partsOf: world.partsOf, cargoOf: world.cargoOf, slotsOf: world.slotsOf, costOf: world.costOf, budget, settles: (b) => !!(BEHAVIORS[b] || {}).settles, signals: (b) => (BEHAVIORS[b] || {}).signals || [], scenes: SCENES.map((s) => s.id) }),
     act: (o, action, on) => actions.play.act(o.id, action, on),
     // grunt pod punktem: teren lądu (zasób „land” albo płaski grunt), na morzu linia wody; kosmos i jaskinia — brak
     groundAt: (x, z) => { const s = store.scene.env.surface; if (s !== 'land' && s !== 'sea') return null; world.syncEnv(); return s === 'sea' ? 0 : world.stage.groundAt(x, z); },
@@ -109,7 +111,7 @@ const api = createSceneApi({
       const r = (v) => v.toArray().map((n) => +n.toFixed(2));
       return { pos: r(cam.position), target: r(orbit.target), fov: cam.fov };
     },
-    effectKinds: Object.keys(FX_KINDS), effectNeeds: (n) => { const k = FX_KINDS[n] ? n : (getAsset('effect', n) || {}).kind; return FX_KINDS[k] ? FX_KINDS[k].needs : ''; }, effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.materialSlots(o.id), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n),
+    effectKinds: Object.keys(FX_KINDS), effectNeeds: (n) => { const k = FX_KINDS[n] ? n : (getAsset('effect', n) || {}).kind; return FX_KINDS[k] ? FX_KINDS[k].needs : ''; }, effect: (e) => events.emit('effect', e), objectPos: (o) => { const r = world.objectRoot(o.id); return r ? r.position.toArray() : o.pos; }, materialSlots: (o) => world.slotsOf(o), materialChoices: () => materialChoices().map((c) => c.value), sound: (n, at) => actions.play.sounds.play(n, at), soundNames: () => allSoundNames(), music: { play: (n) => actions.play.music.play(n), action: () => actions.play.music.action() }, musicNames: () => musicNames(), gameUI: () => actions.play.ui, actionsOf: (o) => actions.play.actionsOf(o.id), events: (n) => events.history(n),
     // reguły gry: sygnały zachowania obiektu, ich stan w grze, stan gry z reguł
     signalsOf: (o) => { const b = behaviorOf(o, store.scene.env.surface); return b ? (BEHAVIORS[b].signals || []) : null; }, signalStates: (o) => actions.play.signalsOf(o.id), rulesState: () => actions.play.rules,
     save: (slot, label, data) => actions.play.tell(actions.play.save(slot, label, data)), restore: (src) => actions.play.tell(actions.play.restore(src), 'load'), saves: () => actions.play.saves() },
@@ -122,7 +124,9 @@ if (new URLSearchParams(location.search).has('doctor')) addEventListener('load',
 createToolbar(store, controls, actions);
 
 // dane → świat i okna
+actions.play.onChange(() => { placeNo++; });
 store.on((what) => {
+  if (what === 'scene' || what === 'env') placeNo++;
   if (what === 'scene' || what === 'objects') { if (!world.pending().length) world.syncObjects(); world.syncEnv(); }
   else if (what === 'place') world.syncPlaces();
   else if (what === 'env') world.syncEnv();

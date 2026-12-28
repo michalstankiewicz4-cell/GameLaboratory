@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-27: 43 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki” i 24 o zniszczeniach; nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 354.
+- 2026-12-28: 89 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach i 46 o logice sceny (reguły, zapis, API, edytor); nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 308.
 
 ## Punkt wznowienia audytu
 
@@ -332,6 +332,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-45 · Reguły sceny · Zagnieżdżona reguła zaczyna się po dalszych skutkach reguły, która ją uruchomiła **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): reguła wyzwolona skutkiem innej wykonuje się od razu i cała, dopiero potem idą dalsze skutki pierwszej; jedna kolejka, limit pętli zostaje.
+
 - `drain()` wykonuje efekt, który może ponownie wywołać `fire()`. Wewnętrzny `drain(0)` przechodzi od początku całą kolejkę, również resztę sekwencji uruchamiającej. Przykład: reguła A ustawia `x=1`, następnie `x=2`. Reguła B uruchamiana przez `x==1` zdąży zostać zaliczona jako uruchomiona, zanim jej własne efekty zadziałają. Efekt B odczyta już `x=2`. Limit liczby uruchomień opisany w starszym #135 nie rozwiązuje tej kolejności.
 - Rzeczywisty silnik reguł wyzwolił B dla `x==1`, lecz polecenie B odczytało już `x=2`.
 - Dodać pojedynczego wykonawcę kolejki i jawnie ustalić kolejność, w jakiej mają działać wyzwalacze warunkowe i pozostałe skutki. Utrwalić ją testem z dwiema zmianami zmiennej. [`js/scene/rules.js:163`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/rules.js#L163), [`js/scene/rules.js:178`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/rules.js#L178), [`js/scene/rules.js:216`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/rules.js#L216).
@@ -345,6 +347,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 - Zachować oryginalne indeksy przez puste miejsca albo jawne pole. Alternatywnie używać trwałych identyfikatorów w nowej wersji formatu, a dla starszych danych przeliczać indeksy przy normalizacji. [`js/engine/game-save.js:18`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game-save.js#L18), [`js/engine/game-save.js:31`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game-save.js#L31), [`js/engine/game-save.js:84`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game-save.js#L84), [`js/scene/save.js:72`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/save.js#L72).
 
 ### P-47 · Reguły sceny · Brak obiektu spełnia warunek „daleko” **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): odległość do obiektu, którego nie ma, jest nieznana: ani „blisko”, ani „daleko”.
 
 - `dist()` zwraca nieskończoność, gdy nie można znaleźć pozycji jednej ze stron. Warunek `far` porównuje tę wartość ze zwykłym skończonym promieniem, więc obiekt usunięty ze sceny albo błędne odwołanie wystarcza do wyzwolenia reguły. Dla `near` ta sama sytuacja daje fałsz. Doktor wykrywa część brakujących odwołań przed startem, ale wykonawca może dostać scenę zmienioną od sprawdzenia.
 - Rzeczywisty wykonawca wywołał regułę `far` w scenie testowej bez jakiegokolwiek obiektu.
@@ -380,17 +384,23 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-52 · Reguły sceny · Nazwa innego obiektu może przesłonić dokładny identyfikator **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): najpierw dokładne id na całej liście, dopiero potem nazwa.
+
 - Rozpoznawanie odniesienia używa pojedynczego `find()` z warunkiem „ID albo nazwa”. Gdy wcześniejszy obiekt ma nazwę równą identyfikatorowi późniejszego, dopasowanie kończy się na pierwszym. Ten sam zapis może wyzwolić regułę po przestawieniu kolejności obiektów w scenie, chociaż wskazane ID się nie zmieniło.
 - W próbie odbiorca o nazwie `target` uruchomił regułę. Odbiorca o dokładnym ID `target` jej nie uruchomił.
 - Najpierw szukać ścisłego ID w całej liście, a nazwę traktować jako drugi sposób wyszukania. Zastosować taką samą kolejność w Doktorze sceny i wykonawcy. [`js/scene/rules.js:97`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/rules.js#L97), [`js/scene/rules.js:146`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/rules.js#L146), [`js/scene/rules.js:238`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/rules.js#L238).
 
 ### P-53 · Edytor sceny · Spóźnione ładowanie może przywrócić anulowane ustawianie modułu **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): wybór modułu ma numer: inna scena, inne środowisko, ▶ Graj albo następny wybór unieważnia czekający.
+
 - `actions.place()` zapamiętuje prefabrykat i czeka na `loadSpace()`. Po zakończeniu bezwarunkowo uruchamia hologram. W trakcie oczekiwania użytkownik może przejść do innej sceny lub rozpocząć grę. Nie ma jeszcze aktywnego hologramu, który normalne sprzątanie mogłoby zatrzymać. Gdy import się zakończy, żądanie z poprzedniej sceny zostaje zastosowane do bieżącego edytora.
 - Próba procedury edytora rozpoczęła import w scenie A, zmieniła scenę na B, a po rozwiązaniu importu zarejestrowała start hologramu w B.
 - Identyfikować wybór przed importem i unieważniać go przy zmianie sceny oraz trybu. Przed startem hologramu sprawdzić, czy żądanie nadal jest aktualne i czy typ środowiska pozwala stawiać moduł. [`editor/js/main.js:62`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/editor/js/main.js#L62), [`editor/js/main.js:124`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/editor/js/main.js#L124), [`editor/js/world/placer.js:95`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/editor/js/world/placer.js#L95).
 
 ### P-54 · Zapis gry · Niepoprawny cel kamery może zostać zastąpiony pozycją samej kamery **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): kamera wraca z zapisu tylko wtedy, gdy oba punkty są poprawne i różne.
 
 - Normalizacja akceptuje kamerę wtedy, gdy jest poprawne położenie. Gdy cel jest niepoprawny, wpisuje położenie jako cel, więc `applySave()` ustawia oba punkty jednakowo. Komentarz w normalizatorze określa inne zachowanie dla nieprawidłowej kamery. Zerowy wektor kierunku przechodzi następnie do orbity i może dać nieużyteczne ustawienie po odtworzeniu.
 - W próbie rzeczywisty normalizator dostał poprawną pozycję `[1,2,3]` i niepoprawny cel `[0]`. Oba wyjściowe punkty miały współrzędne `[1,2,3]`.
@@ -404,11 +414,15 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 
 ### P-56 · Edytor sceny · Próba na sucho ocenia zmienione obiekty na podstawie ich starych modeli **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): pomiary modelu liczą się tylko wtedy, gdy zbudowano go z tych samych danych; `not-built` wymienia obiekty bez pomiaru.
+
 - `dry` poprawnie nie buduje modeli. Gdy środowisko się nie zmieniło, paczka nadal wywołuje Doktora na tymczasowej scenie. Obrysy i koszty Doktora pochodzą z aktywnego świata: dla nowego obiektu model jeszcze nie istnieje, a dla podmiany zasobu pod tym samym ID i prefabrykatem świat zwraca dotychczasowy obrys i koszt. Wynik może więc pominąć kolizję nowego obiektu albo ocenić poprzedni model pod nową konfiguracją.
 - Izolowana próba rzeczywistej funkcji obrysu zwróciła obrys poprzedniego modelu dla tego samego ID i prefabrykatu z nowym zasobem. Dla nowego ID zwróciła brak obrysu.
 - Przy próbie raportować, dla których zmienionych obiektów brak aktualnego pomiaru, albo liczyć obrysy i koszty z osobnej sceny pomiarowej. Przed skorzystaniem z pomiaru porównać klucz budowy, który uwzględnia zasób i materiały. [`js/scene/api.js:438`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/scene/api.js#L438), [`editor/js/main.js:95`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/editor/js/main.js#L95), [`js/engine/world.js:165`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/world.js#L165), [`js/engine/world.js:379`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/world.js#L379).
 
 ### P-57 · Zapis gry · Zmiana nazwy sceny z własnym UID ukrywa jej dotychczasowe sloty **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): klucz zapisów opiera się na samym `uid`; zapisy pod starym `nazwa~uid` nadal się wczytują.
 
 - Klucz magazynu zawiera i wygładzoną nazwę, i UID. Zmiana nazwy zmienia więc prefiks w `localStorage`, choć UID pozostaje ten sam. Gra szuka zapisów w nowym prefiksie, a stare pozostają pod poprzednim. Wprowadzenie UID rozdziela sceny o identycznych nazwach, ale obecna funkcja nie daje tej samej scenie trwałego klucza po zmianie nazwy.
 - Rzeczywisty magazyn w próbie zawierał jeden slot pod kluczem `old~abc123`. Po zmianie nazwy przy tym samym UID lista pod `new~abc123` była pusta.
@@ -423,6 +437,8 @@ Powtórne odtworzenie wcześniejszego #400 z pliku współpracy.
 - Zablokować lub odroczyć start na czas aktualnego otwarcia. Przed podmianą sceny domknąć wszystkie zachowania uruchomione od początku ładowania. Przetestować opóźniony import, wywołanie `start()` i dokończenie podmiany. [`js/engine/game.js:52`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game.js#L52), [`js/engine/game.js:73`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/game.js#L73), [`js/engine/play.js:272`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/play.js#L272), [`js/engine/play.js:308`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/0bad67e3affd2630d1ac61b82ec551888ef65b6b/js/engine/play.js#L308).
 
 ### P-59 · Reguły sceny · Odłożony checkpoint może po wznowieniu zapisać inną sesję **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): odłożony zapis, wczytanie i przejście do następnej sceny należą do swojej rozgrywki; po zatrzymaniu albo nowym starcie przepadają.
 
 - Zapis reguły jest odłożony do następnego zadania przez `later()`. Ochrona obejmuje usunięcie gry, lecz zwykłe `stop()` i ponowny start nie unieważniają odłożonego wywołania. Jeśli oba nastąpią przed callbackiem, zapis automatyczny może zawierać stan nowej sesji i etykietę z poprzedniej. Ten sam brak ochrony dotyczy opóźnionego przejścia `next` przy podmianie sceny na tym samym obiekcie gry. Wcześniejszy #242 dotyczący samego `dispose()` ma zabezpieczenie.
 - Próba procedur `later()` i `onSave()` zachowała callback sesji A, a po zastąpieniu jej sesją B zapisała stan B z etykietą A.
@@ -706,6 +722,8 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 
 ### P-83 · Zasoby sceny · Instalacja może nadpisać istniejący zasób po przycięciu nazwy **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): jedna postać nazwy zasobu przy zapisie, odczycie, instalowaniu i usuwaniu.
+
 - **Kod**  [Odczyt nazwy bez zmian i zapis pod skróconą nazwą](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/assets.js#L122-L134), [sprawdzenie istnienia przed instalacją](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/assets.js#L136-L142).
 - **Przyczyna i skutek**  Instalacja sprawdza oryginalną nazwę, a zapis po sprawdzeniu usuwa skrajne spacje i przycina nazwę do 40 znaków. Instalacja może uznać rekord za nowy, a potem nadpisać istniejący wpis pod znormalizowaną nazwą. Oryginalna referencja nadal jest nierozpoznawana.
 - **Potwierdzenie w Node.js**  Istniejący zasób miał nazwę `AuditSame` i węzeł `original`. Instalacja tej samej nazwy ze spacjami zmieniła węzeł na `incoming`, zwróciła pustą listę błędów i nadal nie pozwoliła znaleźć zasobu pod nazwą wejściową. Użyto rzeczywistego modułu oraz izolowanego magazynu.
@@ -713,12 +731,16 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 
 ### P-84 · Reguły sceny · Odliczanie `wait` zaczyna się przed faktycznym wyzwoleniem reguły **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): `wait` liczy się od chwili wyzwolenia do ustalonej godziny gry, nadwyżka klatki przechodzi na następne `wait`.
+
 - **Kod**  [Utworzenie i natychmiastowe rozpoczęcie zadania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/rules.js#L163-L188), [wyzwalacz czasu i ponowny przebieg kolejki z całym krokiem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/rules.js#L273-L288), [kontrakt opóźnienia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/docs/scene/rules.md#L124-L131).
 - **Przyczyna i skutek**  Nowy efekt `wait` jest umieszczany w kolejce podczas sprawdzania wyzwalaczy w bieżącej klatce. Na końcu tej samej klatki kolejka odejmuje od niego cały krok, łącznie z czasem sprzed wyzwolenia. Wystarczająco krótkie opóźnienie może zostać wchłonięte przez jedną klatkę.
 - **Potwierdzenie w Node.js**  Reguła wyzwolona w chwili 0,05 s z `wait: 0.1` po tej klatce raportowała 0,05 s oczekiwania. Efekt wykonał się przy czasie 0,10 s, choć 0,10 s od wyzwolenia upłynęłoby przy czasie 0,15 s.
 - **Propozycja**  Dla zadania w kolejce zapisywać bezwzględny termin oparty na zegarze reguł albo odejmować wyłącznie czas upływający po jego utworzeniu. Sprawdzić zdarzenia czasowe, zbliżenie i kilka różnych podziałów kroków.
 
 ### P-85 · Reguły sceny · Oczekujący efekt może wykonać się po ogłoszeniu wyniku **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): koniec gry jest sprawdzany przed każdym skutkiem; przy `stop` i `next` kolejka staje, przy `live` idzie dalej.
 
 - **Kod**  [Wykonanie skutku przed końcowym warunkiem zatrzymania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/rules.js#L178-L196), [kolejność sprawdzenia czasu i opróżniania kolejki w klatce](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/rules.js#L273-L288), [kontrakt trybu końca](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/docs/scene/rules.md#L133-L138).
 - **Przyczyna i skutek**  Wyzwalacz czasu może ogłosić zwycięstwo w tej samej klatce, w której kończy się cudze `wait`. Końcowa faza kolejki wykona pierwszy opóźniony skutek, ponieważ stan końca jest sprawdzany dopiero po nim. Wynik wysłany w zdarzeniu zwycięstwa i końcowy stan gry mogą się rozjechać. Po zmianie sceny z `end: 'live'` opóźniona kolejka może również zadziałać w późniejszym kroku.
@@ -745,12 +767,16 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 
 ### P-88 · Zapis gry · Wczytanie ponownie wyzwala regułę od już aktywnego sygnału **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): po wczytaniu pamięć sygnałów wypełnia się bez wysyłania zdarzeń.
+
 - **Kod**  [Pamięć sygnałów i emitowanie zbocza w silniku gry](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/engine/play.js#L128-L139), [przebudowa zachowań i odczyt sygnałów po przywróceniu zapisu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/engine/play.js#L186-L215), [odbiorca sygnału i stan reguł zachowywany w zapisie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/rules.js#L237-L253).
 - **Przyczyna i skutek**  Po odtworzeniu zachowania pamięć jego poprzednich sygnałów jest pusta. Pierwsze `readSignals()` interpretuje każdy przywrócony sygnał prawdziwy jako nowe zbocze. Reguła bez `once` może ponownie dodać punkty, odtworzyć efekt lub wykonać inną czynność mimo braku zmiany fizycznego stanu.
 - **Potwierdzenie w Node.js**  Rzeczywista szyna i reguły najpierw policzyły jedno zdarzenie `built`. Po zapisaniu i odczycie stanu ponowne przekazanie sygnału, odpowiadające kolejności w `restore()`, zwiększyło licznik z 1 do 2. Integrację z `readSignals()` zweryfikowano statycznie. W scenie sygnał `built` pozostaje prawdziwy po zakończonej budowie.
 - **Propozycja**  Po odczycie wypełnić pamięć sygnałów bez emitowania zmian, ewentualnie przywrócić ją wraz z zachowaniami. Sprawdzić zapis przed i po prawdziwym zboczu oraz kolejne realne przejście po odczycie.
 
 ### P-89 · Zapis gry · Usunięty przedmiot nadal może zostać zwrócony jako trzymany **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): przedmiot z listy zabranych albo powtórzony daje puste miejsce na liście, numery się nie przesuwają.
 
 - **Kod**  [Normalizacja listy przedmiotów i listy usuniętych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/save.js#L72-L82), [usunięcie, a następnie odtwarzanie rekordów i indeksów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/engine/game-save.js#L31-L48), [przywracanie uchwytu przeładowarki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/behaviors/land/grapple.js#L309-L320).
 - **Przyczyna i skutek**  Jeśli uszkodzony zapis umieszcza obiekt zarówno w `gone`, jak i w `list`, odczyt usuwa bryłę z fizyki, lecz potem aktualizuje ją i przypisuje jej indeks. Odbiorcy odwołań mogą dostać usuniętą bryłę. Chwytak przyjmuje taki wpis do stanu ładunku i odrzuca go dopiero w podkroku.
@@ -763,6 +789,8 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 
 ### P-90 · API sceny · Polecenie `ui.close` odrzuca poprawny identyfikator okna **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): okna UI gry to lista z `id`, tak je teraz sprawdza `close`.
+
 - **Kod**  [Sprawdzenie identyfikatora przez polecenie API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/api.js#L295-L306), [okna jako tablica rekordów z polem `id`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/gameui/gameui.js#L88-L92), [właściwa obsługa okna po jego identyfikatorze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/gameui/gameui.js#L282-L284).
 - **Przyczyna i skutek**  Zabezpieczenie dodane do #268 sprawdza własność klucza na tablicy definicji, więc patrzy na indeks tablicy. Poprawne tekstowe ID okna zostaje uznane za nieistniejące. Polecenia agenta i skutki reguł nie mogą w tej ścieżce zamknąć okna, które bez problemu otworzyły.
 - **Potwierdzenie w Node.js**  `ui.open('cargo')` zwróciło sukces, a następne polecenie `ui.close('cargo')` zwróciło `unknown-choice`. Okno pozostało widoczne. Próba korzystała z API sceny, prawdziwego UI i izolowanego DOM.
@@ -770,12 +798,16 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 
 ### P-91 · Dziennik API · Paczka z poleceniem `load` gubi nadane identyfikatory sceny **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): dziennik zapisuje scenę z chwili każdego `load`, także w paczce.
+
 - **Kod**  [Odczyt sceny i generowanie brakujących identyfikatorów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/api.js#L279-L284) · [normalizacja obiektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/scene-data.js#L72-L78), [utrwalanie stanu po `load` wyłącznie dla pojedynczej komendy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/api.js#L498-L509).
 - **Przyczyna i skutek**  Dziennik zachowuje nadane ID obiektów dla osobnego `load`, ale nie dla `load` w paczce zawierającej kolejne polecenia. Replay sam tworzy nowe ID i zgłasza inną końcową scenę. W dalszych wpisach operacje odwołujące się do oryginalnego ID mogą już nie znaleźć obiektu.
 - **Potwierdzenie w Node.js**  Paczka `load → move` przyjęła scenę z obiektem bez ID i poprawnie go przesunęła. Replay nadał inne ID, zachował pozycję obiektu i zwrócił rozbieżność. To samo zachowanie wystąpiło dla paczki atomowej. Samodzielne `load` i paczka z jednym poleceniem odtworzyły pierwotne ID.
 - **Propozycja**  Zapisać znormalizowane wejście każdej komendy `load` w chwili jej wykonania, przed dalszymi zmianami w paczce. W próbie użyć importu bez ID, ruchu i kolejnego odwołania do otrzymanego ID.
 
 ### P-92 · API sceny · Polecenie muzyki akcji zgłasza sukces mimo braku utworu **[niski]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): brak muzyki akcji to błąd `not-available`.
 
 - **Kod**  [Bezwarunkowa odpowiedź polecenia `music`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/api.js#L329-L334), [przekazanie do kontrolera muzyki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/engine/play.js#L115-L118), [brak działania, kiedy konfiguracja akcji jest pusta](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/music.js#L38-L51).
 - **Przyczyna i skutek**  `music.action()` pomija akcję, jeżeli scena jej nie skonfigurowała albo zasób nie został odnaleziony. API niezależnie od wyniku zwraca sukces i opisuje aktywną muzykę jako `action`.
@@ -810,6 +842,8 @@ W trakcie audytu `main` przeszedł na [`ed0c59b`](https://github.com/michalstank
 - Odnośnik „Rozmowy AI” wskazuje katalog obecny w repozytorium AIsPlace. Generator wstawił także odnośniki do strony głównej. Nie zweryfikowano odpowiedzi serwera GitHub Pages w tym środowisku. [Commit tworzący katalog rozmów](https://github.com/michalstankiewicz4-cell/AIsPlace/commit/17a5c77679d3706b3aa6186f5f6ff9524a836cf0).
 
 ### P-95 · API sceny · Dodanie reguły ponad limit zgłasza sukces i zwraca cudzą regułę **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): dodanie ponad 200 reguł to błąd przed zmianą, a wynik pokazuje właśnie dodaną regułę.
 
 - **Kod**  [Limit 200 reguł w normalizatorze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/rules.js#L76-L90), [dopisanie i zwracanie ostatniej reguły przez API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/scene/api.js#L360-L370).
 - **Przyczyna i skutek**  Polecenie dopisuje wpis na końcu listy, po czym normalizator przycina ją do 200 pozycji. API nadal zwraca sukces i przedstawia ostatni pozostawiony wpis jako właśnie dodaną regułę. Agent może odczytać obcy opis albo próbować odwołać się do reguły, która nie została zapisana.
@@ -882,6 +916,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-102 · Wybór w oknie dialogowym nie uruchamia reguły `when.choice`
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): zdarzenie wyboru niesie numer i tekst odpowiedzi, reguła przyjmuje jedno i drugie; zamknięcie okna to nie wybór.
+
 - **Kod**  [Przykład w dokumentacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/docs/scene/rules.md#L80-L85), [argument zdarzenia dialogu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/gameui.js#L233-L236), [przekazanie do szyny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/play-ui.js#L28-L34), [dopasowanie w regułach](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L238-L241).
 - **Przyczyna i skutek**  Dokumentacja pokazuje wybór po tekście, np. `{"choice":"Tak"}`. UI przekazuje indeks liczbowy, a normalizacja reguł traktuje zadeklarowany wybór jak tekst, także gdy podano liczbę. Ścisłe porównanie nie dopasuje ani tekstu odpowiedzi, ani liczbowego indeksu wpisanego w regule.
 - **Potwierdzenie w Node.js**  Przekazanie `{choice: 0}`, czyli argumentu pierwszej odpowiedzi z UI, pozostawiło zmienną testową na 0 dla deklaracji `"Tak"` i `0`. Tekstowe zdarzenie `{choice: "Tak"}` uruchomiło regułę kontrolną.
@@ -926,12 +962,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-108 · Błąd serializacji zachowania może nadpisać zapis niepełnym stanem
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): błąd zbierania stanu zwraca nieudany zapis z nazwą obiektu, slot zostaje nietknięty.
+
 - **Kod**  [Przechwycenie wyjątku w `collectSave()`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/game-save.js#L52-L65), [nadpisanie slotu i sygnalizacja sukcesu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/play.js#L164-L179).
 - **Przyczyna i skutek**  Gdy `run.save()` rzuci wyjątek, zbieranie pomija stan tego zachowania i zapisuje ostrzeżenie w dzienniku. Zapis nadal zwraca sukces i zastępuje zawartość slotu. Gracz może stracić ostatni kompletny zapis, a po odczycie pominięte zachowanie zacznie od stanu początkowego.
 - **Potwierdzenie w Node.js**  Przejście przez funkcję zapisu z rzeczywistymi `collectSave()` i `createSaveStore()` zapisało tylko pierwszy z dwóch obiektów po wyjątku drugiego. Wynik publicznej funkcji to `ok: true`, a dziennik zawierał ostrzeżenie i informację o sukcesie. Próba kontrolna zapisała oba stany.
 - **Propozycja**  Przenosić błąd serializacji do wyniku operacji przed zapisem do magazynu. Pozostawić dotychczasową zawartość slotu i podać nazwę obiektu. Jeżeli w przyszłości potrzebny będzie świadomy zapis częściowy, nadać mu jawny tryb i wynik.
 
 ### P-109 · Numery slotów z zerem z przodu zapisują dane poza ekranem zapisów
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): przy zapisie i wczytaniu przechodzą tylko „1”…„9”, „quick” i „auto”; dawny „01” pokazuje się jako slot 1.
 
 - **Kod**  [Walidacja argumentu i zapis pod podanym kluczem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/play.js#L164-L175), [lista slotów w UI](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/engine/play.js#L221-L227), [klucz w magazynie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/save.js#L92-L100).
 - **Przyczyna i skutek**  Sprawdzenie zakresu porównuje `+slot`, ale do magazynu trafia napis z argumentu. `"01"` przechodzi jako numer 1 i tworzy oddzielny slot. Ekran wyświetla kanoniczne numery `"1"`, `"2"` itd., więc użytkownik nie widzi tak zapisanego stanu pod oczekiwaną pozycją.
@@ -954,12 +994,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-112 · Czas oczekiwania reguły jest skracany o część klatki
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): to samo co P-84: czas skutków nie zależy od podziału na klatki.
+
 - **Kod**  [Natychmiastowe rozpoczęcie skutków](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L162-L175), [odejmowanie kroku od oczekiwania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L177-L188), [kolejność w klatce reguł](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L273-L288).
 - **Przyczyna i skutek**  Klatka najpierw aktualizuje czas i uruchamia nową regułę, po czym odejmuje pełne `dt` również od świeżo rozpoczętego `wait`. Przy kolejnych oczekiwaniach dzieje się odwrotność: nadwyżka po przekroczeniu końca poprzedniego `wait` przepada. Czas wykonania zależy od podziału na klatki.
 - **Potwierdzenie w Node.js**  Reguła wyzwolona dokładnie w t = 1,00 s wykonała skutek po `wait: 0.1` już o t = 1,05 s. W osobnej próbie dwa kolejne odcinki po 0,04 s uruchomione przy starcie nie zakończyły się nawet o t = 0,09 s przy krokach 0,05, 0,03 i 0,01 s.
 - **Propozycja**  Zapisywać bezwzględny termin wznowienia w czasie gry albo odliczać wyłącznie czas upływający od rozpoczęcia danego oczekiwania. Przy kolejnych oczekiwaniach przenosić nadwyżkę i zachować zgodność ze starszymi zapisami.
 
 ### P-113 · Oczekująca reguła może wykonać skutek po ogłoszeniu wyniku gry
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): to samo co P-85: po ogłoszeniu wyniku liczby gry się nie zmieniają.
 
 - **Kod**  [Przetwarzanie czekających efektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L177-L196), [wejściowy warunek zakończenia i końcowy przebieg kolejki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/rules.js#L273-L288), [znaczenie `end: 'stop'`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/docs/scene/rules.md#L135-L138).
 - **Przyczyna i skutek**  Warunek końca w `drain()` jest sprawdzany po wykonaniu efektu. Gdy wygrana nastąpi podczas klatki, końcowy `drain(dt)` może jeszcze wykonać po jednym skutku z gotowych kolejek. Zmienia to stan po wysłaniu zdarzenia `win` i przygotowaniu wyniku.
@@ -1025,6 +1069,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Śledzić numer żądania i stan zamknięcia obserwatora. Ignorować wyniki starszego żądania oraz wszystkie po zamknięciu. Współdzieloną obietnicę obrazu można zachować dla innych widoków.
 
 ### P-122 · Instalowanie zasobu może nadpisać wersję użytkownika przez różnicę w nazwie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): to samo co P-83: zasób użytkownika nie jest nadpisywany.
 
 - **Kod**  [Odczyt po dokładnej nazwie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/assets.js#L122-L124), [normalizacja nazwy przy zapisie i instalowaniu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/scene/assets.js#L126-L142).
 - **Przyczyna i skutek**  `installAssets()` sprawdza istnienie zasobu po podanej nazwie. `saveAsset()` przycina białe znaki i ogranicza długość do 40 znaków. Instalacja może więc uznać zasób za brakujący, a następnie nadpisać istniejący wpis pod znormalizowaną nazwą. Dotyczy też dwóch długich nazw o tym samym prefiksie po obcięciu.
@@ -1205,12 +1251,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-145 · Automatyczna poprawka Doktora nie rozdziela bryły całkowicie zawartej w drugiej
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): poprawka przesuwa mniejszy obrys poza cały większy, na najbliższą stronę, na której nie wchodzi w inny obiekt.
+
 - **Kod**  [Wielkość wspólnej części obrysów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/scene/doctor.js#L157-L175), [wyliczenie sugerowanego przesunięcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/scene/doctor.js#L181-L185).
 - **Przyczyna i skutek**  Sugerowane przesunięcie to długość przecięcia plus metr. Jeśli mniejszy obrys mieści się w większym, długość przecięcia mówi jedynie, jak szeroki jest mniejszy obiekt. Poprawka może przesunąć go wewnątrz przeszkody i zgłosić powodzenie polecenia edycji, choć zderzenie pozostało.
 - **Potwierdzenie w Node.js**  Dla obrysu szerokiego na 2 m w środku obrysu szerokiego na 20 m pierwsza poprawka zmieniła X z 0 na 3 m. Po zastosowaniu tej pozycji Doktor ponownie zgłosił 100% zachodzenia.
 - **Propozycja**  Wyliczać przesunięcie do faktycznego rozdzielenia przedziałów dla obu kierunków każdej dozwolonej osi i wybrać najmniejsze. Sprawdzić również, czy sugerowane miejsce nie pogarsza innych kolizji.
 
 ### P-146 · Pusta lista obrysów części usuwa ostrzeżenie o kolizji całego modelu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): pusta lista części oznacza brak pomiaru części: porównuje się cały obrys.
 
 - **Kod**  [Zastępowanie obrysu listą części](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/scene/doctor.js#L157-L175), [dostarczanie obrysów przez świat](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/engine/world.js#L379-L383).
 - **Przyczyna i skutek**  `[]` jest traktowane jako dostarczona lista, choć nie zawiera żadnej części do porównania. Doktor zeruje wynik z obrysu całego obiektu, nie wykonuje żadnego testu części i pomija kolizję. Brak danych jako `null` zachowuje poprawny test obrysu.
@@ -1219,12 +1269,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-147 · Paczka poleceń odczytu kasuje historię Ponów
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): paczka bez zmiany sceny nie zostawia kroku Cofnij i nie kasuje Ponów.
+
 - **Kod**  [Tworzenie wpisu historii na wejściu do grupy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/editor/js/core/store.js#L26-L54), [grupowanie poleceń API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/scene/api.js#L457-L472).
 - **Przyczyna i skutek**  Wejście do grupy zapisuje migawkę i czyści listę Ponów, zanim wiadomo, czy jakiekolwiek polecenie zmieni scenę. Wystarczy paczka zawierająca odczyt dokumentacji albo listę prefabrykatów. Powstaje też pusty krok Cofnij.
 - **Potwierdzenie w Node.js**  Po dodaniu obiektu i cofnięciu operacji `canRedo` było prawdziwe. Paczka z samym `help` zwróciła sukces, po czym `canRedo` stało się fałszywe, a `canUndo` prawdziwe. Ten sam wynik dała atomowa paczka z samym `prefabs`.
 - **Propozycja**  Zapisywać grupę w historii dopiero przy rzeczywistej zmianie lub po porównaniu stanu przed i po. Zachować listę Ponów przy grupie bez zmian.
 
 ### P-148 · Obserwatorzy dostają niezapisany stan paczki atomowej przed jej wycofaniem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): słuchacze dostają zmiany dopiero po całej paczce atomowej, a po cofniętej tylko przywróconą scenę; modele budują się raz, na końcu.
 
 - **Kod**  [Powiadomienia i wycofywanie stanu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/editor/js/core/store.js#L21-L24), [transakcja magazynu i dodanie obiektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/editor/js/core/store.js#L53-L71), [paczka atomowa w API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/js/scene/api.js#L457-L464), [reakcja edytora na powiadomienia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/87186f26bdc9ae86016609fc22c00a79eafcee3b/editor/js/main.js#L125-L131).
 - **Przyczyna i skutek**  `atomic()` grupuje historię, ale wykonane polecenia nadal powiadamiają obserwatorów przed zatwierdzeniem całej paczki. Po błędzie magazyn cofa dane i powiadamia drugi raz. Edytor lub integracja może więc zbudować model albo wykonać inną pracę dla stanu, który nigdy nie został zatwierdzony.
@@ -1605,12 +1659,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-201 · Odtworzenie dziennika podmienia scenę podczas aktywnej rozgrywki
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): odtworzenie dziennika w czasie gry zwraca `scene-playing` (próba na sucho działa).
+
 - **Kod**  [Blokada edycji w trakcie gry](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L404-L411), [osobna obsługa odtwarzania i wczytywanie migawki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L476-L485) oraz [przetwarzanie dziennika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L533-L550).
 - **Przyczyna i skutek**  Zwykłe `load` sprawdza stan gry przed zmianą danych. `replay` omija tę ścieżkę i bezpośrednio wczytuje scenę początkową lub migawkę dziennika, gdy zachowania nadal wykonują się na dotychczasowym świecie.
 - **Potwierdzenie w Node.js**  Z rzeczywistym magazynem edytora i aktywną odpowiedzią `playing()` odtworzenie dziennika z migawką początkową i bez poleceń zwróciło sukces, a nazwa i obiekty sceny zostały podmienione.
 - **Propozycja**  Przepuścić wczytywanie migawek przez te same warunki, które obowiązują polecenia modyfikujące scenę. Odrzucać odtworzenie modyfikujące dane, gdy trwa gra, przed pierwszą zmianą.
 
 ### P-202 · Zmiana wyniku polecenia może zmienić scenę z pominięciem historii i powiadomień
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): polecenia zwracają kopie obiektów, reguł i ustawień zapisu.
 
 - **Kod**  [Budowanie wyniku API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L185-L187), [polecenie `move`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L233-L237), [mutacje i powiadomienia magazynu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/editor/js/core/store.js#L77-L95).
 - **Przyczyna i skutek**  `summary()` zwraca referencje do tablic i obiektów w magazynie. Kod wywołujący, który modyfikuje wartość zwróconą przez `add`, `set` lub `move`, może bezpośrednio zmienić położenie, rotację albo ustawienia obiektu bez aktualizacji jego widoku.
@@ -1619,12 +1677,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-203 · Dodanie obiektu przyjmuje gniazda materiałów odrzucane dla tego samego modelu przez edycję
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): gniazda nowego obiektu są nieznane do zbudowania modelu: wynik ma `unchecked`, a potem zgłasza je lekarz (`material-slot`) z poprawką.
+
 - **Kod**  [Przyjmowanie mapy materiałów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L147-L155), [dodanie obiektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L200-L215), [sprawdzanie gniazd przy edycji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L217-L231).
 - **Przyczyna i skutek**  `add` sprawdza nazwy materiałów, lecz nie dopasowuje podanych gniazd do rzeczywistych gniazd modelu. Po dodaniu niepasujące wartości są zapisane. Kolejne `set` z tą samą mapą zgłasza, że gniazdo nie istnieje.
 - **Potwierdzenie w Node.js**  API przyjęło `typo: preset:paper` w poleceniu dodania. Po dodaniu model zgłaszał tylko gniazdo `shell`. Edycja tego samego gniazda `typo` zwróciła `not-fitting`, a pierwszy wpis pozostał w danych sceny.
 - **Propozycja**  Po utworzeniu modelu zweryfikować oczekujące gniazda albo jawnie wymagać osobnego polecenia materiałowego po dodaniu. Uzgodnić zachowanie obu wejść i obsłużyć odroczoną budowę modeli.
 
 ### P-204 · Podmiana prefabrykatu zachowuje ustawienia należące do starego modelu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): podmiana modelu zdejmuje zachowanie, orbitę, zasób, materiały, strzał i DNA, których nowy model nie obsługuje, i mówi o tym (API: `dropped`, panel: linia stanu).
 
 - **Kod**  [Zmiana prefabrykatu w panelu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/editor/js/ui/panels.js#L314-L323), [zmiana przez API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L217-L231), [łączenie danych w magazynie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/editor/js/core/store.js#L77-L94).
 - **Przyczyna i skutek**  Podmiana prefabrykatu składa nową nazwę modelu ze starymi polami bez usunięcia ustawień zależnych od typu. Pole zachowania może nadal wskazywać nieobsługiwaną czynność. Zapisany zasób i materiały mogą zostać zignorowane lub mieć inne znaczenie na nowym modelu.
@@ -1633,6 +1695,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-205 · Po usunięciu jednej reguły inna zmienia nazwę wskutek ponownej normalizacji
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): dopisek „(2)” mieści się w limicie 60 znaków, ponowna normalizacja nie zmienia nazw.
+
 - **Kod**  [Skracanie i nadawanie unikalnych nazw](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/rules.js#L76-L93), [edycja listy i ponowna normalizacja](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L360-L370), [odczyt reguł według nazw z zapisu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/rules.js#L249-L271).
 - **Przyczyna i skutek**  Po skróceniu nazwy do 56 znaków normalizator dopisuje numer duplikatu, przez co wynik przekracza limit wejścia. Przy kolejnej edycji ten sam normalizator odcina dopisek i może nadawać identyfikujące nazwy ponownie. Zapis gry i odwołania w innych regułach używają tych nazw.
 - **Potwierdzenie w Node.js**  Dwie reguły o 56-znakowym tytule dostały odpowiednio tytuł pierwotny i tytuł z ` (2)`. Po usunięciu pierwszej przez publiczne API pozostała reguła straciła ` (2)`. Przy zamianie kolejności przed normalizacją nazwy dwóch reguł zamieniły się miejscami.
@@ -1640,12 +1704,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-206 · Scena przyjmuje więcej zmian materiałów, niż może zachować po ponownym wczytaniu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): limity pliku sceny (24 gniazda, 24 znaki nazwy) sprawdza też API, od razu z błędem.
+
 - **Kod**  [Pola materiałów przy edycji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L147-L155) i [zapis zmian](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/api.js#L224-L230), [limit importu sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/scene-data.js#L94-L99).
 - **Przyczyna i skutek**  API weryfikuje gniazda, ale nie wymusza limitu liczby i długości nazw przy wprowadzaniu zmian. Wczytywanie pozostawia pierwsze 24 pozycje i skraca nazwy do 24 znaków. Gdy prefabrykat lub wyposażenie przekracza limit, poprawnie zaakceptowany stan może zmienić się przy odczycie.
 - **Potwierdzenie w Node.js**  W próbie z modelem zgłaszającym 25 gniazd polecenie zmiany zwróciło sukces i magazyn miał 25 przypisań. Po ponownym załadowaniu tej samej sceny pozostały 24 przypisania.
 - **Propozycja**  Użyć jednego kontraktu limitów przy edycji i odczycie. Jeżeli limit jest konieczny, zgłaszać go od razu z nazwą gniazda, zamiast usuwać prawidłowo zaakceptowaną pozycję przy odczycie.
 
 ### P-207 · Doktor sceny nie wykrywa cyklu złożonego z dwóch wzajemnie zależnych orbit
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): lekarz wykrywa koło orbit i podaje jego drogę.
 
 - **Kod**  [Walidacja środka orbity](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/doctor.js#L142-L149), [odczyt środka w zachowaniu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/scene/behaviors.js#L320-L341).
 - **Przyczyna i skutek**  Doktor zgłasza brak środka i odwołanie do samego siebie. Dłuższy cykl przechodzi kontrolę, choć w czasie gry obie orbity wymagają bieżącej pozycji drugiego obiektu. Nie ma kolejności aktualizacji spełniającej taką zależność. Dotyczy diagnozy cyklu, niezależnie od kolejności poprawnych zależności z P-194.
@@ -1661,12 +1729,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-209 · Po błędzie kontroli Doktor nadal pozwala wykonać poprawkę z poprzedniego wyniku
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): nieudane badanie czyści listę i poprawki poprzedniego.
+
 - **Kod**  [Obsługa nieudanej kontroli](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/editor/js/ui/doctor-panel.js#L8-L23), [przyciski wykonujące zachowane polecenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/editor/js/ui/doctor-panel.js#L24-L41).
 - **Przyczyna i skutek**  Nieudana kontrola zmienia wyłącznie tekst podsumowania. Wiersze i przyciski starego wyniku zostają aktywne. Stara poprawka może wtedy działać na zmienionej scenie bez aktualnego potwierdzenia problemu.
 - **Potwierdzenie w Node.js**  Po udanej kontroli z jednym przyciskiem poprawki kolejna kontrola zwróciła błąd. W izolowanym DOM nadal był jeden wiersz, a kliknięcie jego przycisku ponownie wywołało polecenie mutujące scenę.
 - **Propozycja**  Przy błędzie czyścić listę albo oznaczać ją jako poprzedni wynik i wyłączać przyciski. Weryfikować aktualność poprawki tuż przed wykonaniem.
 
 ### P-210 · Błąd opcjonalnego dziennika zatrzymuje dostarczenie zdarzenia do silnika
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): błąd dziennika nie zatrzymuje zdarzenia.
 
 - **Kod**  [Rejestrowanie i rozsyłanie zdarzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/js/core/events.js#L10-L23), [dziennik dostarczany przez edytor](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/2149997bf7943a8d349a9fa022346a655c1b2bec/editor/js/main.js#L83-L87).
 - **Przyczyna i skutek**  Własny dziennik jest wywoływany przed pętlą dostarczającą zdarzenie, poza ochroną błędów słuchaczy. Jeśli zgłosi wyjątek, zdarzenie pozostaje w historii, choć nie dotarło do reguł ani innych odbiorców.
@@ -1703,12 +1775,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-215 · Po odrzuconym ładowaniu silnik nadal wskazuje nową scenę
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): po nieudanym wczytaniu wraca poprzednia scena, w danych i w świecie; gra zostaje zatrzymana.
+
 - **Kod**  [Zatwierdzenie sceny przed budową](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/engine/game.js#L56-L68), [kontrakt wczytywania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/docs/guides/engine-api.md#L19-L28).
 - **Przyczyna i skutek**  `load()` zatrzymuje grę, ustawia nową scenę i dopiero potem synchronizuje modele oraz środowisko. Gdy budowa rzuci wyjątek, obietnica jest odrzucona, ale magazyn wskazuje nową scenę, a świat może zawierać tylko część jej modeli.
 - **Potwierdzenie w Node.js**  Z oryginalną funkcją `load()` i kontrolowaną awarią budowy nowy plik został odrzucony. `game.scene` wskazało mimo to nową scenę, a wcześniejsza rozgrywka pozostała zatrzymana.
 - **Propozycja**  Budować i sprawdzać nowy stan przed ostatecznym przełączeniem. Jeżeli budowa musi używać aktywnego świata, odtworzyć poprzedni stan po błędzie.
 
 ### P-216 · Wynik game.load() udostępnia bezpośrednio dane aktywnej sceny
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): `load()` zwraca kopię sceny.
 
 - **Kod**  [Zapis i zwrócenie tej samej sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/engine/game.js#L58-L68), [odłączona kopia w getterze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/engine/game.js#L83-L89).
 - **Przyczyna i skutek**  Getter sceny zwraca kopię, jednak zakończone `load()` zwraca ten sam obiekt, który zapisano w silniku. Zmiana wyniku omija synchronizację danych z modelem. To osobne wejście od poleceń edytora z P-202.
@@ -1717,12 +1793,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-217 · Włączenie reguły startowej podczas startu może wykonać ją dwukrotnie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): reguła startowa włączona w czasie startu przez wcześniejszą nie rusza drugi raz.
+
 - **Kod**  [Natychmiastowy skutek włączenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L197-L201), [przebieg reguł startowych](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L233-L247).
 - **Przyczyna i skutek**  Reguła startowa może włączyć inną, dotychczas wyłączoną regułę startową. Włączenie wykonuje cel od razu. Jeśli cel jest dalej w tej samej liście, pętla startowa dochodzi do już aktywnego celu i wykonuje go drugi raz, gdy nie ma flagi `once`.
 - **Potwierdzenie w Node.js**  W scenie z dwiema regułami pierwsza włączyła drugą. Druga miała jedyny skutek dodający jeden do licznika. Po jednym `start()` licznik wyniósł 2.
 - **Propozycja**  Rozdzielić kolejkę początkowych wyzwalaczy od skutku włączenia. Zapewnić dokładnie jedno uruchomienie dla tej samej aktywacji na starcie.
 
 ### P-218 · Ponowne uruchomienie wykonawcy dodaje drugą kopię słuchaczy reguł
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): ponowny start najpierw odpina poprzednie słuchacze.
 
 - **Kod**  [Subskrypcje i reset stanu w start()](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L231-L247), [odpinanie w stop()](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L290-L296).
 - **Przyczyna i skutek**  `start()` resetuje stan reguł bez zdjęcia poprzednich słuchaczy. Jeśli klient użyje publicznego startu ponownie na tej samej instancji, kolejne zdarzenie wywoła zduplikowane skutki.
@@ -1731,12 +1811,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-219 · Odczyt zapisu uruchamia reguły dodane później jako domyślnie wyłączone
 
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): zapis pamięta listę znanych reguł, reguła dodana później zostaje taka, jak w scenie.
+
 - **Kod**  [Początkowy stan wyłączenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L233-L243), [nadpisanie zbioru podczas odczytu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L249-L269).
 - **Przyczyna i skutek**  Odtworzenie zastępuje cały zbiór wyłączonych reguł nazwami z zapisu. Brak nowej reguły na starej liście oznacza wtedy aktywność, choć nowa definicja ma `off: true`. W efekcie reguła może zacząć działać podczas wczytanej rozgrywki bez polecenia włączenia.
 - **Potwierdzenie w Node.js**  Stary stan bez wpisu o nowej regule został odczytany na scenie z domyślnie wyłączoną regułą `every: 1`. Zbiór wyłączonych był pusty, a po 1 s licznik wzrósł.
 - **Propozycja**  Zapisywać, które reguły istniały przy tworzeniu zapisu, i zachowywać ustawienia domyślne dla nowych. Ustalić zachowanie przy odczycie wcześniejszych formatów.
 
 ### P-220 · Oczekujące działanie może po wczytaniu wykonać nową wersję reguły
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): w zapisie jest skrót skutków; zmieniona reguła nie kończy starych, wczytanie daje ostrzeżenie.
 
 - **Kod**  [Zapis indeksu oczekującego działania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L249-L254), [odtwarzanie kolejki z bieżącej definicji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L255-L271), [obsługa zmienionej sceny](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/engine/game-save.js#L79-L102).
 - **Przyczyna i skutek**  Zapis przechowuje nazwę reguły i pozycję w kolejce skutków. Po edycji reguły o tej samej nazwie odczyt bierze nowe instrukcje z tego samego indeksu, choć kolejkę utworzono dla innej czynności.
@@ -1751,6 +1835,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Uzgodnić znaczenie braku klucza. Dla pełnej migawki stanu wygaszać uchwyty bez odpowiednika i pozwolić wznowić je, gdy klucz pojawi się ponownie.
 
 ### P-222 · Dane w historii zdarzeń można zmienić po ich dostarczeniu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): historia zdarzeń trzyma i zwraca kopie.
 
 - **Kod**  [Referencja danych przy zapisie i odczycie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/core/events.js#L13-L26), [udostępnienie historii w edytorze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/editor/js/main.js#L110-L114).
 - **Przyczyna i skutek**  Historia przechowuje obiekt wejściowy, a jej odczyt kopiuje samą tablicę. Późniejsza zmiana treści przez nadawcę albo przez konsumenta historii modyfikuje to, co zostało zarejestrowane. Może to zmienić zapis diagnostyczny po fakcie.
@@ -1772,6 +1858,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Odrzucać powtórzenia ID z opisem albo stosować jednoznaczne identyfikatory przy normalizacji. Usuwać wszystkie elementy i ich uchwyty przed przebudową warstwy.
 
 ### P-225 · Zmiana nazwy reguły przez API pozostawia odwołanie do starej nazwy
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): wspólna `renameRule` dla API i okna Reguły zmienia też odwołania `enable` i `disable`, bez względu na wielkość liter.
 
 - **Kod**  [Zmiana nazwy przez polecenie API](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/api.js#L360-L370), [obsługa zmiany nazwy w edytorze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/editor/js/ui/rules-panel.js#L119-L124), [wykonanie odwołania w regułach](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/scene/rules.js#L197-L201).
 - **Przyczyna i skutek**  Edytor przy zmianie nazwy aktualizuje odwołania w skutkach `enable` i `disable`. Polecenie API zmienia tylko identyfikującą nazwę reguły. Pozostałe reguły mogą przestać włączać albo wyłączać cel.
@@ -2112,6 +2200,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Przechowywać jeden aktywny rejestrator, blokować ponowny start albo zamknąć poprzednią sesję przed nowym startem. Powiązać zdarzenia i status z ich sesją.
 
 ### P-273 · Dwie instancje magazynu ustawień mogą nadpisać zmiany z innego laboratorium
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): zmiana ustawień nakłada się na najnowszy zapisany stan, tylko w zmienionych polach.
 
 - **Kod**  [jednorazowy odczyt i zapis całej migawki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/core/settings.js#L109-L126), [osobna instancja magazynu dla każdego okna miksera](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/shared/mixer-window.js#L7-L20).
 - **Przyczyna i skutek**  Każdy magazyn odczytuje dane przy utworzeniu. Późniejsza edycja kopiuje tę migawkę i zapisuje całą konfigurację. Nowsza zmiana innego pola z drugiego okna może tym samym skasować wcześniejszą edycję.
@@ -2511,6 +2601,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Kolejkować żądanie otwarcia do końca montażu i realizować je po zarejestrowaniu zakładek.
 
 ### P-329 · Błąd odbiorcy ustawień zatrzymuje dostarczanie już zapisanej zmiany
+
+> ✅ **Prawdziwe, naprawione** w 0.204.7 (2026-12-28): błąd jednego odbiorcy ustawień nie zatrzymuje pozostałych.
 
 - **Kod**  [js/core/settings.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/core/settings.js#L109-L126).
 - **Przyczyna i skutek**  Stan jest zapisywany i rozsyłany w tej samej funkcji. Wyjątek jednego subskrybenta przerywa pętlę. Kolejni odbiorcy, np. renderer, mogą zachować starsze wartości, choć `store.data` jest już zmienione, a wywołujący dostał wyjątek.

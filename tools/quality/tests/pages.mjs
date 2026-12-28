@@ -1,6 +1,6 @@
 // Próby naprawionych błędów w przeglądarce (tools/quality.mjs, tryb 'tests'): tylko to, czego nie da się sprawdzić bez
 // strony. Numery — zgłoszenia z AUDYT_POLIGONU.md; na kodzie sprzed naprawy wykazują błąd (0.204.3 — biologia, film,
-// player, gra; 0.204.4 — miasto).
+// player, gra; 0.204.4 — miasto; 0.204.6 — edytor).
 //   { id, name, page — strona z katalogu, przy której próba się liczy (podział na części w CI), open? — co otworzyć,
 //     ready? — nazwa okna, na które czekać, init? — skrypt przed stroną, run — funkcja w stronie → [[warunek, opis], …] }
 //   probeTests({ browser, base, url, timeout, log }) → findings: tests/regression (dawny błąd wrócił), tests/no-run (niepełne)
@@ -54,6 +54,32 @@ export const PAGE_TESTS = [
     CityApi.mode('destruct'); for (let i = 0; i < 60 && window.__fail; i++) await wait(250); await wait(300); CityApi.mode('building'); CityApi.mode('destruct'); for (let i = 0; i < 80 && make(); i++) await wait(250); const out = [[!make(), 'przedmioty po drugiej próbie: ' + (make() || 'są')]];
     D.build('shed', 1); const w = D.world; for (const s of [0.01, 0.05, 1, 0]) { const t = w.time; D.simulate(s); out.push([Math.abs(w.time - t - s) < 1e-6, 'simulate(' + s + ') policzyło ' + (w.time - t).toFixed(4) + ' s']); }
     CityApi.mode('building'); for (const k of ['build', 'simulate', 'sweep', 'stop', 'stats']) { const m = says(() => D[k]()); out.push([/destruct/.test(m), k + ' po wyjściu z trybu: ' + (m || 'przyjęte')]); } return out;` },
+  { id: 'P-88', name: 'zapis gry: sygnał sprzed zapisu, slot „01”, błąd zbierania stanu, punkt kontrolny poprzedniej gry (też P-59, P-108, P-109)', page: 'editor/index.html', ready: 'sceneApi', run: `${cut}
+    const { play, world } = window.__editor, A = window.sceneApi, out = [];
+    A.run({ cmd: 'load', scene: { format: 'gamelab-scene', version: 1, name: 'proba', uid: 'proba1', env: { surface: 'land' }, objects: [{ id: 'm', name: 'M', prefab: 'junkyard/can-crusher', behavior: 'machine' }],
+      rules: { vars: { n: 0 }, list: [{ name: 'S', when: { signal: 'working', object: 'M' }, then: [{ add: 'n', value: 1 }] }, { name: 'C', when: { effect: 'sparks' }, then: [{ save: 'stary' }] }] } } });
+    await until(() => world.built.get('m') && !document.querySelector('.labLoad')); play.start(); await until(() => play.time > 0.1);
+    play.act('m', play.actionsOf('m').find((a) => a.kind === 'toggle').id, true); await until(() => play.rules.vars.n > 0);
+    const n = play.rules.vars.n; play.save('1', 'a'); play.restore('1'); const t0 = play.time; await until(() => play.time > t0 + 0.2); out.push([n === 1 && play.rules.vars.n === 1, 'licznik sygnału ' + n + ' → ' + play.rules.vars.n]);
+    const z = play.save('01'); out.push([!z.ok && !play.restore('01').ok, 'slot „01”: ' + (z.error || 'przyjęty')]);
+    const when = () => play.saves().find((x) => x.slot === '1').savedAt, was = when(), pos = world.camera.position, own = pos.toArray; let e = null, r = null; pos.toArray = () => { throw new Error('bum'); }; try { r = play.save('1'); } catch (x) { e = x; } pos.toArray = own;
+    out.push([!e && r && !r.ok && when() === was, 'błąd zbierania stanu: ' + (e ? 'wyjątek' : r.error)]);
+    const fx = A.run({ cmd: 'effect', effect: 'sparks', at: [0, 1, 0], dir: [0, 1, 0] }); play.stop(); play.start(); await wait(300); const late = play.saves().find((x) => x.slot === 'auto'); play.stop(); out.push([fx.ok && !late, 'zapis z poprzedniej gry: ' + (late ? late.label : 'brak')]); return out;` },
+  { id: 'P-204', name: 'edytor: podmiana modelu w panelu, lekarz po błędzie, spóźnione ustawianie modułu (też P-209, P-53)', page: 'editor/index.html', ready: 'sceneApi',
+    init: "const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => (ms === 2500 ? 0 : st(f, ms, ...a));",   // kity ze Space tylko na żądanie
+    run: `${cut}
+    const { store, world } = window.__editor, A = window.sceneApi, D = window.sceneEditor.doctor, out = [], $ = (id) => document.getElementById(id);
+    const { PREFABS } = await import('/js/scene/prefabs.js'), name = PREFABS.find((p) => p.id === 'base/hab').label, pick = () => [...document.querySelectorAll('#pickList .pickItem')].find((x) => x.title === name);
+    for (let i = 0; !pick(); i++) document.querySelectorAll('#pickFam .pickTab')[i].click(); pick().querySelector('.pickAdd').click(); await wait(0); store.reset('B'); await until(() => window.BaseKit && !document.querySelector('.labLoad')); await wait(300); out.push([!document.body.classList.contains('placing'), 'moduł wybrany w poprzedniej scenie: ' + (document.body.classList.contains('placing') ? 'ustawiany' : 'anulowany')]);
+    A.run([{ cmd: 'add', id: 'o', prefab: 'junkyard/can-crusher', behavior: 'machine' }, { cmd: 'add', id: 'p', prefab: 'junkyard/can-crusher', behavior: 'machine' }]); await until(() => world.built.get('p')); store.select('o');
+    $('oPrefab').value = 'rocks/granite'; $('oPrefab').dispatchEvent(new Event('change')); await until(() => world.built.get('o') && !world.pending().length); const o = store.find('o'); out.push([o.prefab === 'rocks/granite' && !o.behavior, 'po podmianie: ' + o.prefab + ', zachowanie ' + o.behavior]);
+    D.check(); const rows = document.querySelectorAll('#docList .docRow').length, box = world.boxOf; world.boxOf = () => { throw new Error('bum'); }; D.check(); const left = document.querySelectorAll('#docList .docRow').length; world.boxOf = box;
+    out.push([rows > 0 && left === 0, 'wierszy ' + rows + ', po nieudanym badaniu ' + left]); return out;` },
+  { id: 'P-215', name: 'nieudane wczytanie wraca do poprzedniej sceny, a wynik wczytania to kopia (też P-216)', page: 'editor/index.html', open: 'play.html', run: `
+    const { createGame } = await import('/js/engine/game.js'), { emptyScene } = await import('/js/scene/scene-data.js'), d = document.createElement('div'); d.style.width = '300px'; d.style.height = '200px'; document.body.append(d);
+    const g = createGame(d, {}), scene = (n) => ({ ...emptyScene(n), objects: [{ id: n, name: n, prefab: 'rocks/granite', pos: [0, 0, 0], rot: [0, 0, 0], scale: 1 }] }), a = await g.load(scene('A')); a.objects[0].pos[0] = 42; const x = g.scene.objects[0].pos[0];
+    const own = g.world.syncEnv; let once = true, err = ''; g.world.syncEnv = () => { if (once) { once = false; throw new Error('bum'); } own(); }; try { await g.load(scene('B')); } catch (e) { err = e.message; } const now = g.scene.name, built = [...g.world.built.keys()].join(); g.dispose(); d.remove();
+    return [[x === 0, 'zmiana wyniku load(): x w scenie ' + x], [err === 'bum' && now === 'A' && built === 'A', 'po błędzie: scena ' + now + ', w świecie ' + built]];` },
 ];
 
 export async function probeTests({ browser, base, url, timeout = 60000, log = () => {}, only = '' }) {

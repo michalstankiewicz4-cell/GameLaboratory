@@ -63,8 +63,9 @@ export function createPlay(store, world, controls, actions, events) {
   const autoGfx = createAutoGraphics({ look: world.look, settings });
   playUI.onQuit = () => stop();
   // odłożone na po klatce (zapis, wczytanie, następna scena): po dispose() nie wykonują się — strona gry już zamknięta
-  let gone = false;
-  const later = (f) => setTimeout(() => { if (!gone) f(); }, 0);
+  // i tylko w tej samej rozgrywce (session): zatrzymana albo uruchomiona od nowa gra nie dostaje zapisu ani przejścia poprzedniej
+  let gone = false, session = 0;
+  const later = (f) => { const s = session; setTimeout(() => { if (!gone && s === session) f(); }, 0); };
   playUI.onRestart = () => { stop(); start(); };
   // UI gry: akcje „save:<slot>”, „load:<slot>”, „continue” (najnowszy zapis) — po klatce (UI przebudowuje się przy wczytaniu)
   playUI.onSaveAction = (act, arg) => later(() => {
@@ -126,13 +127,14 @@ export function createPlay(store, world, controls, actions, events) {
   const gameState = () => ({ scene: store.scene, runs, me, rules, items, destruct, weather, ui: playUI.ui, camera: world.camera, orbit: controls.orbit,
     time: gameT, phase, kit: JUNK_KIT, root: world.root });
   // sygnały zachowań: signals() co klatkę; zmiana — zdarzenie „signal” { object, name, signal, on } (reguły, dziennik, API)
-  function readSignals() {
+  // silent — tylko zapamiętanie (po wczytaniu zapisu: sygnał, który trwał w chwili zapisu, to nie nowe zdarzenie)
+  function readSignals(silent = false) {
     for (const r of runs) {
       if (!r.run.signals) continue;
       const cur = r.run.signals(), was = r.sig || (r.sig = {});
       for (const k of BEHAVIORS[r.id].signals || Object.keys(cur)) {
         const on = !!cur[k]; if (on === !!was[k]) continue;
-        was[k] = on; if (events) events.emit('signal', { object: r.obj.id, name: r.obj.name, signal: k, on });
+        was[k] = on; if (events && !silent) events.emit('signal', { object: r.obj.id, name: r.obj.name, signal: k, on });
       }
     }
   }
@@ -161,17 +163,17 @@ export function createPlay(store, world, controls, actions, events) {
   }
 
   /* ---------------- zapis gry ---------------- */
+  const SLOT = /^([1-9]|auto|quick)$/;   // nazwy slotów — jedna postać (nie „01”): ekran zapisów i magazyn mówią o tym samym
   // save(slot, napis, dane?) → { ok, slot, label, bytes, data? } | { ok: false, error }
   function save(slot = 'quick', label = '', withData = false) {
     slot = String(slot);
     if (!runs.length) return { ok: false, error: 'not playing' };
     if (phase === 'ended' && store.scene.rules && store.scene.rules.end === 'stop') return { ok: false, error: t('save.ended') };
     const cfg = saveSettingsOf(store.scene);
-    if (/^\d+$/.test(slot) && !(+slot >= 1 && +slot <= cfg.slots)) return { ok: false, error: t('save.noSlot', { n: cfg.slots }) };
-    if (!/^(\d+|auto|quick)$/.test(slot)) return { ok: false, error: 'slot: "1"…"9", "quick" or "auto"' };
-    const S = collectSave(gameState(), { slot, label: label || slotName(slot) });
-    let bytes = 0;
-    try { saveStore().write(slot, S); bytes = JSON.stringify(S).length; }
+    if (!SLOT.test(slot)) return { ok: false, error: 'slot: "1"…"9", "quick" or "auto"' };
+    if (+slot > cfg.slots) return { ok: false, error: t('save.noSlot', { n: cfg.slots }) };
+    let bytes = 0, S;
+    try { S = collectSave(gameState(), { slot, label: label || slotName(slot) }); saveStore().write(slot, S); bytes = JSON.stringify(S).length; }
     catch (e) { return { ok: false, error: e && e.name === 'QuotaExceededError' ? t('save.full') : String(e.message || e) }; }
     if (events) events.emit('save', { slot, label: S.label });
     if (window.LabLog) window.LabLog.add('info', `Saved: ${slot} (${Math.round(bytes / 1024)} kB)`);
@@ -181,6 +183,7 @@ export function createPlay(store, world, controls, actions, events) {
   // restore(slot | zapis) → { ok, slot, warnings } | { ok: false, error } — gra startuje od nowa i dostaje stan z zapisu
   function restore(src) {
     let S = null;
+    if (!(src && typeof src === 'object') && !SLOT.test(String(src))) return { ok: false, error: 'slot: "1"…"9", "quick" or "auto"' };
     try { S = src && typeof src === 'object' ? normalizeSave(src) : saveStore().read(String(src)); } catch (e) { return { ok: false, error: e.message }; }
     if (!S) return { ok: false, error: t('save.none', { slot: slotName(String(src)) }), none: true };
     const player = S.player && store.scene.objects.some((o) => o.id === S.player) ? S.player : null;
@@ -211,7 +214,7 @@ export function createPlay(store, world, controls, actions, events) {
     gameT = S.time; autoT = 0;
     input.reset(BEHAVIORS[me.id], me.run.hud().throttle);
     last.copy(me.b.root.position);
-    readSignals();
+    readSignals(true);
     if (S.phase === 'ended' && rules && rules.ended) setPhase('ended');
     for (const w of warnings) if (window.LabLog) window.LabLog.add('warn', 'Load: ' + w);
     if (events) events.emit('load', { slot: S.slot, label: S.label, warnings });
@@ -270,7 +273,7 @@ export function createPlay(store, world, controls, actions, events) {
   // opts.player — kim gra gracz (wczytanie zapisu); bez niego — wybrany obiekt albo pierwszy z zachowaniem
   function start({ player = null } = {}) {
     if (runs.length) return;
-    gameT = 0; autoT = 0; autoGfx.reset();
+    session++; gameT = 0; autoT = 0; autoGfx.reset();
     // grunt sceny: teren sceny bazowej i modele, które dają grunt (kit.ground: heightAt w układzie modelu — np. nasyp
     // z rampą, js/models/structures/earthworks/embankment.js); wyżej wygrywa — koła, przedmioty i chodzenie czują nasyp
     const grounds = [];
@@ -345,7 +348,7 @@ export function createPlay(store, world, controls, actions, events) {
   }
   function stop() {
     if (!runs.length) return;
-    sounds.stop(); music.stop(); weather.stop();
+    session++; sounds.stop(); music.stop(); weather.stop();
     if (rules) { rules.stop(); rules = null; } frozen = false; end.hide(); setPhase('off');
     if (world.stage.resetTornado) world.stage.resetTornado();
     runs.forEach((r) => { if (r.run.reset) r.run.reset(); r.b.driven = false; r.b.lodFree = false; });

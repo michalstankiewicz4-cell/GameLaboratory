@@ -91,11 +91,27 @@ export function normalize(d) {
   return s;
 }
 
-// materiały obiektu: { gniazdo: wybór } — tylko teksty, najwyżej 24 gniazda; pusty — brak pola
+// podmiana modelu obiektu: pola, które nowy prefabrykat (def z rejestru) nie obsługuje → { patch (do store.update), dropped
+// (nazwy pól) }. Położenie, nazwa, skala i dźwięk są wspólne; gniazda materiałów należą do modelu, więc wracają do jego własnych
+export function misfits(o, def, behaviorsFor) {
+  const patch = {}, dropped = [], fit = behaviorsFor(def.id);
+  const drop = (k, v) => { patch[k] = v; dropped.push(k); };
+  if (o.behavior && !fit.includes(o.behavior)) drop('behavior', undefined);
+  if (o.orbit && !fit.includes('orbit')) drop('orbit', undefined);
+  if (o.asset && !def.assetKind) drop('asset', '');
+  if (o.materials) drop('materials', undefined);
+  if (o.shot && !def.shoots) drop('shot', '');
+  if (o.dna && !def.dna) drop('dna', '');
+  return { patch, dropped };
+}
+
+// materiały obiektu: { gniazdo: wybór } — tylko teksty, najwyżej MATERIAL_MAX.slots gniazd; pusty — brak pola. Te same
+// granice sprawdza API przy zmianie (js/scene/api.js)
+export const MATERIAL_MAX = { slots: 24, slot: 24, name: 48 };
 export function materialsOf(m) {
   if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
   const out = {};
-  Object.keys(m).slice(0, 24).forEach((k) => { if (typeof m[k] === 'string' && m[k]) out[String(k).slice(0, 24)] = m[k].slice(0, 48); });
+  Object.keys(m).slice(0, MATERIAL_MAX.slots).forEach((k) => { if (typeof m[k] === 'string' && m[k]) out[String(k).slice(0, MATERIAL_MAX.slot)] = m[k].slice(0, MATERIAL_MAX.name); });
   return Object.keys(out).length ? out : null;
 }
 

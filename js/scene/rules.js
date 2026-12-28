@@ -19,17 +19,23 @@
 //     js/scene/save.js, docs/scene/save.md)
 //
 //   normalizeRules(dane) → reguły poprawione albo null (pusta scena bez reguł)
+//   renameRule(lista, reguła, nazwa) → nadana nazwa: wolna (powtórzona — „(2)”), odwołania enable / disable idą za nią
 //   checkRules(scene, { signalsOf(obj) → [nazwy sygnałów] | null, scenes: [id gotowych scen] }) → [{ level, code, rule, text, object? }]
 //   createRuleRun(rules, hooks) → { start({ restore }), frame(dt), stop(), vars, time, ended, hudText(), state(), save(), load(stan) }
-//     start({ restore: true }) — bez reguł „start” (zapis gry: potem load); save() / load() — stan reguł do zapisu gry
+//     start({ restore: true }) — bez reguł „start” (zapis gry: potem load); save() / load() — stan reguł do zapisu gry;
+//     load(stan, { sameScene }) → [ostrzeżenia] (sameScene: false — scena zmieniona od zapisu)
 //     hooks: { events (szyna js/core/events.js), objects () → obiekty sceny, positionOf(id) → [x,y,z] | null,
 //              signal(id, nazwa) → bool, run(polecenie) → wynik API, onEnd({ kind, text }), onNext({ scene, keep }), onSave(napis),
 //              log(rodzaj, tekst) }
+import { sceneHash } from './save.js';
+
 export const TRIGGERS = ['start', 'time', 'every', 'action', 'choice', 'effect', 'near', 'far', 'signal', 'var'];
 export const CONDITIONS = ['var', 'near', 'far', 'signal', 'time'];
 export const EFFECTS = ['win', 'lose', 'add', 'set', 'enable', 'disable', 'wait', 'cmd', 'next', 'save'];
 export const PLAY_CMDS = ['ui', 'effect', 'sound', 'music', 'act', 'camera'];
 export const OPS = ['==', '!=', '<', '<=', '>', '>='];
+export const MAX_RULES = 200;
+const NAME_MAX = 60;
 const NAME = /^[A-Za-z_][A-Za-z0-9_]{0,30}$/;
 
 const str = (v, n = 80) => (typeof v === 'string' ? v.slice(0, n) : v == null ? '' : String(v).slice(0, n));
@@ -73,13 +79,26 @@ function cleanEffect(o) {
     default: return null;
   }
 }
+// nazwa jedna na regułę (włącz / wyłącz, API i zapis gry szukają reguły po nazwie): powtórzona dostaje „(2)”, „(3)”…
+// Dopisek mieści się w limicie, więc nazwa raz nadana nie zmienia się przy następnym sprawdzeniu
+function freeName(name, taken) {
+  const base = str(name, NAME_MAX); let n = base;
+  for (let k = 2; taken.has(n.toLowerCase()); k++) { const tail = ` (${k})`; n = base.slice(0, NAME_MAX - tail.length) + tail; }
+  return n;
+}
+// zmiana nazwy reguły z listy: inne reguły, które ją włączają albo wyłączają, wskazują dalej tę samą
+export function renameRule(list, rule, name) {
+  const old = rule.name.toLowerCase(), n = freeName(String(name ?? '').trim() || rule.name, new Set(list.filter((r) => r !== rule).map((r) => r.name.toLowerCase())));
+  for (const r of list) for (const e of r.then || []) for (const f of ['enable', 'disable']) if (typeof e[f] === 'string' && e[f].toLowerCase() === old) e[f] = n;
+  return (rule.name = n);
+}
 export function normalizeRules(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
   const vars = {};
   for (const [k, v] of Object.entries(d.vars || {})) if (NAME.test(k) && k !== 'time' && k !== '__proto__' && fin(v)) vars[k] = +v;
   const hud = (Array.isArray(d.hud) ? d.hud : []).map((x) => str(x, 31)).filter((x) => x === 'time' || Object.hasOwn(vars, x));   // własne pola (nie „constructor” z prototypu)
   const taken = new Set();
-  const list = (Array.isArray(d.list) ? d.list : []).filter((r) => r && typeof r === 'object').slice(0, 200).map((r, i) => {
+  const list = (Array.isArray(d.list) ? d.list : []).filter((r) => r && typeof r === 'object').slice(0, MAX_RULES).map((r, i) => {
     // brak „when” — reguła startowa; „when” albo „if” podane, ale nie do odczytania (literówka, every: 0) — reguła
     // wyłączona i oznaczona (bad), żeby pomyłka nie zmieniła jej w bezwarunkową. Oznaczenie zdejmuje włączenie (bez off)
     const w = cleanTest(r.when, TRIGGERS), when = w || { start: true };
@@ -87,8 +106,7 @@ export function normalizeRules(d) {
     const bad = [...(r.when != null && !w ? ['when'] : []), ...tests.flatMap((x, j) => (x ? [] : ['if ' + (j + 1)]))];
     if (r.off && Array.isArray(r.bad)) for (const x of r.bad.slice(0, 20)) if (/^(when|if \d{1,3})$/.test(x) && !bad.includes(x)) bad.push(x);
     const then = (Array.isArray(r.then) ? r.then : r.then ? [r.then] : []).map(cleanEffect).filter(Boolean);
-    // nazwa jedna na regułę (włącz / wyłącz, API i zapis gry szukają reguły po nazwie): powtórzona dostaje „(2)”, „(3)”…
-    let name = str(r.name, 56) || 'Rule ' + (i + 1); for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${str(r.name, 56) || 'Rule ' + (i + 1)} (${k})`;
+    const name = freeName(str(r.name, NAME_MAX) || 'Rule ' + (i + 1), taken);
     taken.add(name.toLowerCase());
     return { name, when, ...(iff.length ? { if: iff } : {}), then, ...(r.once ? { once: true } : {}), ...(r.off || bad.length ? { off: true } : {}), ...(bad.length ? { bad } : {}) };
   });
@@ -101,7 +119,7 @@ export function normalizeRules(d) {
 export function checkRules(scene, { signalsOf = () => null, scenes = null } = {}) {
   const R = scene.rules, out = []; if (!R) return out;
   const objs = scene.objects, names = new Set(R.list.map((r) => r.name.toLowerCase()));
-  const find = (ref) => { if (typeof ref !== 'string') return null; const n = ref.toLowerCase(); return objs.find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
+  const find = (ref) => { if (typeof ref !== 'string') return null; const n = ref.toLowerCase(); return objs.find((o) => o.id === ref) || objs.find((o) => o.name.toLowerCase() === n) || null; };   // najpierw dokładne id
   const add = (level, code, r, text, o) => out.push({ level, code, rule: r.name, text, ...(o ? { object: o.id, name: o.name } : {}) });
   const refObj = (r, ref, what) => {
     if (Array.isArray(ref)) return null; const o = find(ref);
@@ -148,18 +166,22 @@ export function createRuleRun(rules, hooks) {
   const MAX_FIRES = 200;
   const EVERY_MAX = 10;   // uruchomień jednej reguły „co n s” w jednej klatce
   let fires = 0, recent = [], loopWarned = false;
+  // chwila, od której liczą się opóźnienia (s czasu gry): zaplanowany czas wyzwalacza „time” / „every” albo koniec
+  // poprzedniego „wait”, a przy zdarzeniach — teraz. Czas skutków nie zależy więc od podziału na klatki
+  let at = 0, begun = null;   // begun — w trakcie start(): reguły startowe już włączone przez inną regułę
+  const over = () => !!ended && (R.end === 'stop' || ended.kind === 'next');   // koniec: żadnych dalszych skutków
   const objects = () => (H.objects ? H.objects() : []);
-  const find = (ref) => { if (typeof ref !== 'string' || !ref) return null; const n = ref.toLowerCase(); return objects().find((o) => o.id === ref || o.name.toLowerCase() === n) || null; };
+  const find = (ref) => { if (typeof ref !== 'string' || !ref) return null; const n = ref.toLowerCase(); const all = objects(); return all.find((o) => o.id === ref) || all.find((o) => o.name.toLowerCase() === n) || null; };   // najpierw dokładne id, potem nazwa
   const pos = (ref) => { if (Array.isArray(ref)) return ref; const o = find(ref); return o ? H.positionOf(o.id) : null; };
-  const dist = (a, b) => { const p = pos(a), q = pos(b); return p && q ? Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) : Infinity; };
+  const dist = (a, b) => { const p = pos(a), q = pos(b); return p && q ? Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) : null; };   // null — któregoś obiektu nie ma: ani blisko, ani daleko
   const cmp = (a, op, b) => (op === '==' ? a === b : op === '!=' ? a !== b : op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : a >= b);
   const val = (v) => (v === 'time' ? time : Object.hasOwn(vars, v) ? vars[v] : 0);
   const same = (ref, ev) => { if (!ref) return true; const o = find(ref); return !!o && (ev.object === o.id); };
   // warunek w tej chwili (także wyzwalacze ze stanem: near, far, signal, var — ich zbocze liczy edge)
   function holds(c) {
     if (c.var != null) return cmp(val(c.var), c.op, c.value);
-    if (c.near != null) return dist(c.near, c.to) <= c.dist;
-    if (c.far != null) return dist(c.far, c.from) > c.dist;
+    if (c.near != null) { const d = dist(c.near, c.to); return d != null && d <= c.dist; }
+    if (c.far != null) { const d = dist(c.far, c.from); return d != null && d > c.dist; }
     if (c.signal != null) { const o = find(c.object); const on = !!(o && H.signal(o.id, c.signal)); return c.value === false ? !on : on; }
     if (c.time != null) return Array.isArray(c.time) ? time >= c.time[0] && time <= c.time[1] : time >= c.time;
     return true;
@@ -176,21 +198,18 @@ export function createRuleRun(rules, hooks) {
     fired.add(r);
     log('info', `Rule "${r.name}" (${why})`);
     if (H.events) H.events.emit('rule', { name: r.name, why });
-    queue.push({ r, steps: r.then.slice(), wait: 0 });
-    drain(0);
+    const q = { r, steps: r.then.slice(), until: at }; queue.push(q);
+    run(q);   // od razu i do końca (albo do „wait”) — także gdy wyzwolił ją skutek innej reguły: widzi stan z tej chwili
   }
-  // skutki po kolei; „wait” odkłada resztę o podany czas
-  function drain(dt) {
-    for (const q of queue) {
-      if (q.wait > 0) { q.wait -= dt; if (q.wait > 0) continue; }
-      while (q.steps.length && !(q.wait > 0)) {
-        const e = q.steps.shift();
-        if (e.wait) { q.wait = e.wait; break; }
-        effect(e, q.r);
-        if (ended && (R.end === 'stop' || ended.kind === 'next')) { q.steps.length = 0; break; }
-      }
+  // skutki po kolei; „wait” odkłada resztę do chwili q.until
+  function run(q) {
+    while (q.steps.length) {
+      if (over()) { q.steps.length = 0; break; }
+      const e = q.steps.shift();
+      if (e.wait) { q.until += e.wait; q.waiting = true; return; }
+      effect(e, q.r);
     }
-    queue = queue.filter((q) => q.steps.length);
+    q.waiting = false; queue = queue.filter((x) => x !== q);
   }
   function effect(e, r) {
     if (e.win != null || e.lose != null) {
@@ -203,7 +222,8 @@ export function createRuleRun(rules, hooks) {
     else if (e.set != null) setVar(e.set, e.value);
     else if (e.enable != null || e.disable != null) {
       const n = (e.enable ?? e.disable).toLowerCase(), t = R.list.find((x) => x.name.toLowerCase() === n); if (!t) return;
-      if (e.enable != null) { if (t.bad) return; off.delete(t); if (t.when.start) fire(t, 'enabled'); } else off.add(t);
+      if (e.enable == null) off.add(t);
+      else if (!t.bad) { off.delete(t); if (t.when.start) { if (begun) begun.add(t); fire(t, 'enabled'); } }
     } else if (e.next != null) {
       if (ended) return;
       const keep = Object.fromEntries((e.keep || []).filter((k) => Object.hasOwn(vars, k)).map((k) => [k, vars[k]]));
@@ -233,20 +253,23 @@ export function createRuleRun(rules, hooks) {
       if (now && !was) fire(r, w.var != null ? `${w.var} ${w.op} ${w.value}` : w.near != null ? 'near' : 'far');
     }
   }
-  function on(name, fn) { if (H.events) offs.push(H.events.on(name, fn)); }
+  function on(name, fn) { if (H.events) offs.push(H.events.on(name, (ev) => { at = time; fn(ev); })); }
   return {
     start({ restore = false } = {}) {
+      offs.forEach((f) => f()); offs = [];   // ponowny start: jeden komplet słuchaczy
       vars = { ...R.vars }; time = 0; ended = null; queue = []; fired = new Set(); edge = new Map(); everyAt = new Map();
-      fires = 0; recent = []; loopWarned = false;
+      fires = 0; recent = []; loopWarned = false; at = 0;
       off = new Set(R.list.filter((r) => r.off));
       for (const r of R.list) if (r.when.every) everyAt.set(r, r.when.every);
       // zdarzenia szyny: akcje obiektów, wybory w dialogu, efekty, sygnały zachowań
       on('action', (ev) => { for (const r of R.list) if (r.when.action != null && (r.when.action === ev.action) && same(r.when.object, ev)) fire(r, 'action ' + ev.action); });
-      on('ui', (ev) => { if (ev.choice == null) return; for (const r of R.list) if (r.when.choice != null && r.when.choice === ev.choice) fire(r, 'choice'); });
+      // wybór: tekst odpowiedzi albo jej numer (od 0); zamknięcie okna bez wyboru (−1) to nie wybór
+      on('ui', (ev) => { if (ev.choice == null || ev.choice === -1) return; for (const r of R.list) if (r.when.choice != null && (r.when.choice === String(ev.choice) || (ev.text != null && r.when.choice === String(ev.text).slice(0, 120)))) fire(r, 'choice'); });
       on('effect', (ev) => { const k = ev.kind || ev.asset; for (const r of R.list) if (r.when.effect != null && r.when.effect === k) fire(r, 'effect ' + k); });
       on('signal', (ev) => { if (!ev.on) return; for (const r of R.list) if (r.when.signal === ev.signal && same(r.when.object, ev)) fire(r, 'signal ' + ev.signal); });
       if (restore) return;   // zapis gry: stan przyjdzie z load()
-      for (const r of R.list) if (r.when.start) fire(r, 'start');
+      begun = new Set();   // reguła startowa włączona przez wcześniejszą już ruszyła — nie drugi raz
+      try { for (const r of R.list) if (r.when.start && !begun.has(r)) fire(r, 'start'); } finally { begun = null; }
       // próg czasu 0 (albo mniej) jest już przekroczony na starcie — w klatkach („t0 < próg”) nigdy by nie zaszedł
       for (const r of R.list) if (typeof r.when.time === 'number' && r.when.time <= 0) fire(r, 'time 0 s');
       testEdges();
@@ -255,12 +278,13 @@ export function createRuleRun(rules, hooks) {
     save() {
       const nm = (r) => r.name;
       return { vars: { ...vars }, time, ended, fired: [...fired].map(nm), off: [...off].map(nm), edge: [...edge].filter(([, v]) => v).map(([r]) => r.name),
-        every: Object.fromEntries([...everyAt].map(([r, t]) => [r.name, t])), queue: queue.map((q) => ({ rule: q.r.name, at: q.r.then.length - q.steps.length, wait: q.wait })) };
+        every: Object.fromEntries([...everyAt].map(([r, t]) => [r.name, t])), known: R.list.map(nm),   // known — reguły sceny w chwili zapisu
+        queue: queue.filter((q) => q.waiting).map((q) => ({ rule: q.r.name, at: q.r.then.length - q.steps.length, wait: Math.max(0, q.until - time), then: sceneHash(q.r.then) })) };   // then — skrót skutków: zmieniona reguła nie dokończy starych
     },
     // reguły po nazwach (scena mogła się zmienić od zapisu — nieznane nazwy są pomijane); liczby — tylko te z rules.vars
     // stan z zapisu: każde pole sprawdzone osobno (zła wartość — pominięta), nic nie rzuca
-    load(d) {
-      if (!d || typeof d !== 'object') return;
+    load(d, { sameScene = true } = {}) {
+      const warn = []; if (!d || typeof d !== 'object') return warn;
       const fin = (x) => Number.isFinite(+x) && x !== null && x !== '';
       const by = (n) => (typeof n === 'string' ? R.list.find((r) => r.name === n) : undefined);
       const arr = (a) => (Array.isArray(a) ? a : []), set = (a) => new Set(arr(a).map(by).filter(Boolean));
@@ -270,27 +294,37 @@ export function createRuleRun(rules, hooks) {
       const e = d.ended;
       ended = e && typeof e === 'object' && ['win', 'lose', 'next'].includes(e.kind) ? { kind: e.kind, text: String(e.text ?? ''), rule: String(e.rule ?? ''), time: fin(e.time) ? +e.time : time } : null;
       fired = set(d.fired); off = set(d.off);
+      // reguła dodana po zapisie zostaje, jak chce scena (wyłączona — wyłączona); starsze zapisy nie mają listy known —
+      // wtedy, gdy scena się zmieniła, za dodaną uchodzi wyłączona, która się jeszcze nie wykonała
+      const known = Array.isArray(d.known) ? set(d.known) : null;
+      for (const r of R.list) if (r.off && (known ? !known.has(r) : !sameScene && !fired.has(r))) off.add(r);
       const ed = arr(d.edge); edge = new Map(R.list.map((r) => [r, ed.includes(r.name)]));
       for (const [n, t] of Object.entries(plain(d.every))) { const r = by(n); if (r && r.when.every && fin(t)) everyAt.set(r, +t); }
       queue = arr(d.queue).map((q) => { const r = q && typeof q === 'object' ? by(q.rule) : null; const at = q && Number.isInteger(q.at) && q.at >= 0 ? q.at : 0;
-        return r ? { r, steps: r.then.slice(at), wait: q && fin(q.wait) && +q.wait >= 0 ? +q.wait : 0 } : null; }).filter((q) => q && q.steps.length);
+        if (!r) return null;
+        if (q.then != null ? q.then !== sceneHash(r.then) : !sameScene) { warn.push(`rule "${r.name}": its effects changed since the save — what was waiting is dropped`); return null; }
+        return { r, steps: r.then.slice(at), until: time + (fin(q.wait) && +q.wait >= 0 ? +q.wait : 0), waiting: true }; }).filter((q) => q && q.steps.length);
+      at = time; return warn;
     },
     frame(dt) {
-      if (ended && R.end === 'stop') return;
+      if (over()) return;
       fires = 0;
       const t0 = time; time += dt;
-      for (const r of R.list) {
-        const w = r.when;
-        if (w.time != null && !Array.isArray(w.time) && t0 < w.time && time >= w.time) fire(r, `time ${w.time} s`);
-        // „co n s”: tyle uruchomień, ile okresów minęło w tej klatce (okres krótszy niż klatka — kilka), najwyżej
-        // EVERY_MAX; reszta zaległości przepada (termin przesuwa się za obecny czas), żeby nie rosła bez końca
-        if (w.every && time >= everyAt.get(r)) {
-          for (let k = 0; k < EVERY_MAX && time >= everyAt.get(r); k++) { everyAt.set(r, everyAt.get(r) + w.every); fire(r, `every ${w.every} s`); }
-          const at = everyAt.get(r); if (time >= at) everyAt.set(r, at + (Math.floor((time - at) / w.every) + 1) * w.every);
-        }
+      // co przypada na tę klatkę, po kolei według zaplanowanej chwili: wyzwalacze czasu i reguły czekające po „wait”
+      // (o tej samej chwili — najpierw wyzwalacze). „co n s”: tyle uruchomień, ile okresów minęło, najwyżej EVERY_MAX
+      const timed = R.list.filter((r) => typeof r.when.time === 'number' && t0 < r.when.time && time >= r.when.time), runs = new Map();
+      while (!over()) {
+        let due = Infinity, go = null;
+        for (const r of timed) if (r.when.time < due) { due = r.when.time; go = () => { timed.splice(timed.indexOf(r), 1); fire(r, `time ${r.when.time} s`); }; }
+        for (const [r, t] of everyAt) if (t <= time && t < due && (runs.get(r) || 0) < EVERY_MAX) { due = t; go = () => { runs.set(r, (runs.get(r) || 0) + 1); everyAt.set(r, t + r.when.every); fire(r, `every ${r.when.every} s`); }; }
+        for (const q of queue) if (q.waiting && q.until <= time + 1e-9 && q.until < due) { due = q.until; go = () => run(q); }
+        if (!go) break;
+        at = due; go();
       }
-      testEdges();
-      drain(dt);
+      // reszta zaległości „co n s” przepada (termin przesuwa się za obecny czas), żeby nie rosła bez końca
+      for (const [r, t] of everyAt) if (time >= t) everyAt.set(r, t + (Math.floor((time - t) / r.when.every) + 1) * r.when.every);
+      at = time;
+      if (!over()) testEdges();
     },
     stop() { offs.forEach((f) => f()); offs = []; queue = []; },
     get vars() { return { ...vars, time }; },

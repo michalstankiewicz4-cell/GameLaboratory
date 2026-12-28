@@ -69,6 +69,8 @@
   'bar.stop': '■ Stop',
   'bar.stop.tip': 'Back to editing: the models return to their places (Esc)',
   'obj.behavior': 'Behaviour',
+  'obj.dropped': 'The new model does not take: {what} — back to the default.',
+  'obj.f.behavior': 'behaviour', 'obj.f.orbit': 'orbit', 'obj.f.asset': 'asset', 'obj.f.materials': 'materials', 'obj.f.shot': 'shot effect', 'obj.f.dna': 'genes',
   'obj.noBehavior': 'None (stands still)',
   'obj.assetDefault': 'The default model',
   'obj.materials': 'Materials of the model (MatKit)',

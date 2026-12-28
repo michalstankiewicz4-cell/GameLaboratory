@@ -64,7 +64,7 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
   for (const r of g.runs) {
     let st = null;
     try { st = r.run.save ? r.run.save(ctx) : r.run.state && Object.keys(r.run.state).length ? { state: plain(r.run.state) } : null; }
-    catch (e) { if (window.LabLog) window.LabLog.add('warn', `Save: ${r.obj.name} — ${e.message}`); }
+    catch (e) { throw new Error(`${r.obj.name}: ${e.message}`); }   // zapis bez stanu obiektu byłby niepełny: błąd całego zapisu, slot zostaje, jaki był
     if (st != null) S.objects[r.obj.id] = { behavior: r.id, state: st };
   }
   if (g.rules) S.rules = g.rules.save();
@@ -105,7 +105,7 @@ export function applySave(S, g) {
     // zmieniona scena (brak obiektu, inne zachowanie) to ostrzeżenia wyżej
     catch (e) { throw new Error(`${r.obj.name}: ${e.message}`); }
   }
-  if (S.rules && g.rules) g.rules.load(S.rules);
+  if (S.rules && g.rules) warn.push(...g.rules.load(S.rules, { sameScene }));
   if (S.weather && g.weather) g.weather.restore(S.weather);
   const plainObj = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
   if (S.ui.trees && typeof S.ui.trees === 'object' && g.ui) {

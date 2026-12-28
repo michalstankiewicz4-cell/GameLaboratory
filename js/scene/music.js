@@ -42,12 +42,14 @@ export function createSceneMusic({ get = getAsset } = {}) {
       actParams = musicParams(env.musicAction, get);
     },
     // głośne zdarzenie: muzyka akcji (gdy jest) na ACTION_HOLD s, przedłużana kolejnymi zdarzeniami
+    // → true, gdy gra; false — scena nie ma muzyki akcji
     action(hold = ACTION_HOLD) {
-      if (!actParams) return;
+      if (!actParams) return false;
       until = clock() + hold;
-      if (inAction) return;
+      if (inAction) return true;
       inAction = true; if (calm) calm.stop();
       if (!act) act = make(clone(actParams)); act.start();
+      return true;
     },
     frame() {
       if (inAction && clock() > until) { inAction = false; if (act) act.stop(); if (calm) calm.start(); }

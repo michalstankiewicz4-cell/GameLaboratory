@@ -70,10 +70,15 @@ Urządzenia ControlKit (`js/models/mech/controls.js`, lustro, monitor) mają `ap
 
 ## Gdzie i ile
 
-- W tej przeglądarce: `localStorage`, klucz `gameLab.save.<scena>.<slot>` (scena — nazwa małymi literami z myślnikami,
-  a gdy scena ma identyfikator `uid` — także `~<uid>`; edytor i strona gry dzielą sloty tej samej sceny). `uid` dostaje
+- W tej przeglądarce: `localStorage`, klucz `gameLab.save.<scena>.<slot>` (scena — `~<uid>`, gdy ma identyfikator `uid`, więc
+  zmiana nazwy nie gubi zapisów; bez `uid` — nazwa małymi literami z myślnikami; edytor i strona gry dzielą sloty tej samej sceny). `uid` dostaje
   scena z „Nowa scena” (edytor, polecenie API `new`) i zostaje w pliku sceny — dwie różne sceny o tej samej nazwie nie
   dzielą zapisów. Sceny bez `uid` (gotowe sceny, starsze pliki) — klucz z samej nazwy, jak dotąd.
+  Zapisy pod starszym kluczem `<nazwa>~<uid>` nadal się wczytują; nowy zapis w tym slocie je zastępuje.
+- Slot ma jedną postać: `"1"`…`"9"`, `"quick"`, `"auto"` (nie `"01"`).
+- Gdy stan któregoś obiektu nie da się zebrać, zapis zwraca błąd z jego nazwą, a slot zostaje, jaki był.
+- Po wczytaniu sygnał, który trwał w chwili zapisu, nie wyzwala reguł drugi raz. Reguła dodana po zapisie zostaje taka, jak w scenie;
+  zmieniona nie kończy skutków, na które czekała (ostrzeżenie).
 - Zablokowana pamięć przeglądarki (ciasteczka i dane stron wyłączone): gra działa bez zapisów — lista slotów pusta,
   zapis zwraca błąd.
 - Wczytanie: świat przedmiotów z zapisu jest sprawdzany (`normalizeSave`: wpisy z liczbami położenia, obrotu

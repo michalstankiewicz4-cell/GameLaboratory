@@ -107,16 +107,33 @@ export const SETTINGS_SCREENS = {
 };
 
 const read = (key) => { try { const t = localStorage.getItem(key); return t ? JSON.parse(t) : null; } catch { return null; } };
-const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bez zapisu (prywatne okno) */ } };
+const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch { return false; } };   // false — bez zapisu (prywatne okno)
+// zmiana (from → to) nałożona na inny stan: tylko pola, które się zmieniły; tablice i wartości — w całości
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+function rebase(from, to, onto) {
+  const out = { ...onto };
+  for (const k of Object.keys(to)) {
+    if (isObj(to[k]) && isObj(from[k]) && isObj(onto[k])) out[k] = rebase(from[k], to[k], onto[k]);
+    else if (JSON.stringify(to[k]) !== JSON.stringify(from[k])) out[k] = to[k];
+  }
+  return out;
+}
 
 export function createSettings(key = 'gamelab.settings.v1') {
   const subs = new Set();
   const st = { key, data: sanitize(read(key)) };
-  const save = () => { write(key, st.data); subs.forEach((f) => f(st.data)); };
+  let written = true;   // ostatni zapis się udał — pamięć przeglądarki nie jest starsza od st.data
+  // zmiana idzie na najnowszy zapisany stan: inne okno (drugie laboratorium, karta) mogło w tym czasie zmienić inne pola
+  const put = (draft) => {
+    const now = written ? read(key) : null;
+    st.data = sanitize(now ? rebase(st.data, draft, sanitize(now)) : draft);
+    written = write(key, st.data);
+    for (const f of [...subs]) { try { f(st.data); } catch (e) { console.error('settings: a listener failed (the change is saved)', e); } }   // błąd jednego odbiorcy nie zatrzymuje pozostałych
+  };
   // ręczna zmiana pola presetu (nie przez sam preset ani stopień AUTO) — preset „własny”
   const custom = (draft) => { const a = st.data.gfx, b = (draft && draft.gfx) || {}; if (b.preset === a.preset && b.autoTier === a.autoTier && b.preset !== 'custom' && PRESET_KEYS.some((k) => k in b && b[k] !== a[k])) b.preset = 'custom'; return draft; };
-  st.update = (fn) => { const draft = clone(st.data); fn(draft); st.data = sanitize(custom(draft)); save(); };
-  st.set = (data) => { st.data = sanitize(custom(clone(data))); save(); };
+  st.update = (fn) => { const draft = clone(st.data); fn(draft); put(sanitize(custom(draft))); };
+  st.set = (data) => put(sanitize(custom(clone(data))));
   // reset(): wszystko; reset('gfx' | 'mouse' | 'keys' | 'audio'): jedna część
   // (nieznana część — błąd bez zmiany: literówka nie kasuje wszystkich ustawień)
   st.reset = (part) => {

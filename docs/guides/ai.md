@@ -81,7 +81,7 @@ jeden krok cofania.
   `env`, `rules`, `save`) oraz co zgłosiłby lekarz sceny (`check`; po zmianie środowiska — po zastosowaniu). Polecenia
   gry i widoku (`play`, `camera`, `effect`…) na sucho kończą się kodem `not-in-dry-run`.
 - **Wszystko albo nic:** `{ "commands": [ … ], "atomic": true }` — pierwszy błąd cofa całą paczkę (bez kroku
-  w historii), reszta poleceń dostaje `skipped`, wynik ma `rolledBack: true`. Razem z `"dry": true` — próba „czy cała
+  w historii), reszta poleceń dostaje `skipped`, wynik ma `rolledBack: true`. Modele budują się raz, po udanej paczce. Razem z `"dry": true` — próba „czy cała
   paczka przejdzie” (nieudana: `rolledBack: true`, `changes` puste — nic by się nie zmieniło). W paczce atomowej tylko
   polecenia sceny — polecenie gry lub widoku (`camera`, `effect`, `sound`, `play`…) to `not-atomic` (nie da się go cofnąć).
 - **Dziennik kroków:** każde wywołanie `run()` trafia do dziennika — polecenie (z tym, co nadał silnik: `id` dodanego

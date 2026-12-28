@@ -116,7 +116,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
   const root = h('div', { class: 'gui' });
   parent.append(root);
   let def = normalizeUI(def0), S = state;
-  const listeners = new Set(), emit = (a, arg) => listeners.forEach((f) => f(a, arg));
+  const listeners = new Set(), emit = (a, arg, more) => listeners.forEach((f) => f(a, arg, more));
   // ustawienia gry: kopia danych magazynu w stanie gry; zmiana w menu → magazyn (sanitize, zapis) → z powrotem do stanu
   const copy = (o) => JSON.parse(JSON.stringify(o));
   if (settings) S = { ...S, settings: copy(settings.data) };
@@ -231,7 +231,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     if (speed > 0) typing = setInterval(() => { i += 1; dlgText.textContent = full.slice(0, i); if (!spoken && /\S/.test(full[i - 1] || '')) snd.play('type'); if (i >= full.length) finishTyping(); }, 1000 / speed);
     else dlgText.textContent = full;
     return new Promise((res) => {
-      const end = (k) => { dlg.hidden = true; finishTyping(); dlgDone = null; if (k >= 0) snd.play('choice'); snd.stopVoice(); emit('choice', k); res(k); };
+      const end = (k) => { dlg.hidden = true; finishTyping(); dlgDone = null; if (k >= 0) snd.play('choice'); snd.stopVoice(); emit('choice', k, choices[k]); res(k); };
       dlgDone = end;
       choices.forEach((c, k) => dlgChoices.append(btn(`${k + 1}. ${c}`, () => end(k))));
       dlg.onclick = (e) => { if (e.target.closest('button')) return; if (typing) finishTyping(); else if (!choices.length) end(-1); };

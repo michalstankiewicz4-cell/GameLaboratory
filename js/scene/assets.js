@@ -119,14 +119,17 @@ const own = (o, k) => !!o && (typeof k === 'string' || typeof k === 'number') &&
 const RESERVED = new Set(['__proto__', 'constructor', 'prototype']);
 const kindOf = (kind) => (own(ASSET_KINDS, kind) ? ASSET_KINDS[kind] : (() => { throw new Error(`unknown asset kind "${typeof kind === 'string' ? kind : typeof kind}"`); })());
 
+// nazwa zasobu — jedna postać wszędzie (zapis, odczyt, instalowanie, usuwanie): bez spacji na końcach, najwyżej 40 znaków
+const nameOf = (name) => (typeof name === 'string' || typeof name === 'number' ? String(name).trim().slice(0, 40).trim() : '');
 // nazwy zasobów danego rodzaju, alfabetycznie
 export const listAssets = (kind) => { const all = readAll(); return (own(all, kind) ? Object.keys(all[kind]) : []).sort((a, b) => a.localeCompare(b)); };
-export const getAsset = (kind, name) => { const all = readAll(), a = own(all, kind) && own(all[kind], name) ? all[kind][name] : null; return a ? { ...a } : null; };
+// (starszy zapis z nazwą w innej postaci — z zewnątrz — znajdzie się pod swoją dokładną nazwą)
+export const getAsset = (kind, name) => { const all = readAll(), m = own(all, kind) ? all[kind] : null, a = own(m, name) ? m[name] : own(m, nameOf(name)) ? m[nameOf(name)] : null; return a ? { ...a } : null; };
 // zapis: tylko pola rodzaju (ASSET_KINDS[kind].keys; null — wszystkie liczby); zwraca true, gdy się udało
 export function saveAsset(kind, name, data) {
   if (name != null && typeof name !== 'string' && typeof name !== 'number') throw new Error('an asset name is a text');
   if (!data || typeof data !== 'object') throw new Error('asset data: an object');
-  const k = kindOf(kind), n = String(name ?? '').trim().slice(0, 40); if (!n) throw new Error('an asset needs a name');
+  const k = kindOf(kind), n = nameOf(name); if (!n) throw new Error('an asset needs a name');
   if (RESERVED.has(n)) throw new Error(`"${n}" cannot be an asset name`);
   const clean = {};
   if (k.keys) k.keys.forEach((f) => { if (data[f] != null) clean[f] = data[f]; });
@@ -142,7 +145,7 @@ export function installAssets(list) {
   return lost;
 }
 // true — usunięty (albo go nie było); false — przeglądarka odmówiła zapisu (zasób zostaje, jak w saveAsset)
-export function removeAsset(kind, name) { const all = readAll(); if (!own(all, kind) || !own(all[kind], name)) return true; delete all[kind][name]; return writeAll(all) !== false; }
+export function removeAsset(kind, name) { const all = readAll(), m = own(all, kind) ? all[kind] : null, n = own(m, name) ? name : nameOf(name); if (!own(m, n)) return true; delete m[n]; return writeAll(all) !== false; }
 // zmiana zasobów w innej karcie (np. zapis w laboratorium wody przy otwartym edytorze)
 // → odpięcie (słuchacz „storage” zdjęty; widok, który się zamyka, woła je)
 export function onAssetsChange(f) { const h = (e) => { if (e.key === KEY) f(); }; addEventListener('storage', h); return () => removeEventListener('storage', h); }

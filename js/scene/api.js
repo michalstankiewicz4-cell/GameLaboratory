@@ -37,7 +37,7 @@
 //   hooks        — { build(fn) — zmiana, po której trzeba zbudować modele; group(fn) — lista poleceń jako jeden krok
 //                  historii (cofnij / ponów); play(), stop(), playing(); check(opts) — lekarz sceny, js/scene/doctor.js;
 //                  groundAt(x, z) → wysokość gruntu (m; na morzu linia wody 0; null — tu nie ma gruntu: kosmos, jaskinia);
-//                  camera({ pos, target, fov }) → { pos, target, fov } — kamera widoku; materialSlots(obiekt) → gniazda
+//                  camera({ pos, target, fov }) → { pos, target, fov } — kamera widoku; materialSlots(obiekt) → gniazda (null — model jeszcze niezbudowany)
 //                  materiałów zbudowanego modelu, materialChoices() → wybory materiałów (js/scene/materials.js);
 //                  signalsOf(obiekt) → nazwy sygnałów jego zachowania, signalStates(obiekt) → { sygnał: tak / nie } w grze,
 //                  rulesState() → stan gry z reguł w grze (js/scene/rules.js);
@@ -45,10 +45,10 @@
 //                  (nieobowiązkowe)
 //   store.trial(fn), store.atomic(fn) — próba na sucho i „wszystko albo nic” (editor/js/core/store.js); bez nich paczka
 //                  z dry / atomic kończy się błędem „not-available”
-import { normalize, clone } from './scene-data.js';
+import { normalize, clone, misfits, MATERIAL_MAX } from './scene-data.js';
 import { parseCode, dnaCode, GENES, CODE } from '../models/plants/growkit/dna.js';   // pole dna roślin z DNA (genetyka)
 import { describe as graphicsCatalog, sceneHas, optionsFor } from '../core/graphics-options.js';   // opcje grafiki gry
-import { normalizeRules, TRIGGERS, CONDITIONS, EFFECTS, PLAY_CMDS } from './rules.js';
+import { normalizeRules, renameRule, MAX_RULES, TRIGGERS, CONDITIONS, EFFECTS, PLAY_CMDS } from './rules.js';
 import { normalizeSaveSettings, saveSettingsOf, AUTO_KINDS, sceneHash } from './save.js';
 
 const COMMANDS = {
@@ -107,7 +107,9 @@ export const CODES = {
 
 export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights = [], assets = { kinds: [], list: () => [] }, hooks = {} }) {
   let dry = null;   // próba na sucho: { env } — środowisko sceny na początku próby
-  const build = (fn) => (dry || !hooks.build ? fn() : hooks.build(fn));   // na sucho nic się nie buduje
+  let whole = false;   // trwa paczka atomowa: modele budują się raz, po niej (cofnięta nie zostawia budowy)
+  let loaded = [];   // sceny po wczytaniu (polecenie load) z obecnego wywołania — do dziennika
+  const build = (fn) => (dry || whole || !hooks.build ? fn() : hooks.build(fn));   // na sucho nic się nie buduje
   const fail = (error, code = 'invalid', field) => { const e = new Error(error); e.code = code; if (field != null) e.field = String(field); throw e; };
   const prefabOf = (id) => prefabs.find((p) => p.id === id) || fail(`unknown prefab "${id}" (see {"cmd":"prefabs"})`, 'unknown-prefab', 'prefab');
   // liczby tylko jako liczby JSON (bez zamiany null, "", true, "12" na liczbę — zły typ to błąd, nie inna zmiana sceny)
@@ -155,6 +157,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       if (!m || typeof m !== 'object' || Array.isArray(m)) fail('materials: { slot: material } — e.g. { "hull": "preset:rusty" }', 'bad-type', 'materials');
       p.materials = {};
       for (const k of Object.keys(m)) {
+        if (k.length > MATERIAL_MAX.slot) fail(`materials: the slot name "${k}" is longer than ${MATERIAL_MAX.slot} characters`, 'out-of-range', `materials.${k}`);
         const n = String(m[k] ?? '').slice(0, 48);
         if (n !== '' && ok && !ok.includes(n)) fail(`materials.${k}: no material "${n}" (ready: ${ok.filter((v) => v.startsWith('preset:')).join(', ')}; saved: ${ok.filter((v) => !v.startsWith('preset:')).join(', ') || 'none yet — save one in the materials lab'}; "" — the model's own)`, 'unknown-choice', `materials.${k}`);
         p.materials[k] = n;
@@ -188,9 +191,16 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     }
     return p;
   }
+  // gniazda po zmianie: puste zdjęte; więcej, niż zachowa plik sceny (MATERIAL_MAX), to błąd od razu
+  const slotsFor = (was, add) => {
+    const m = { ...was, ...add }; Object.keys(m).forEach((k) => { if (!m[k]) delete m[k]; });
+    const over = Object.keys(m).slice(MATERIAL_MAX.slots);
+    if (over.length) fail(`materials: at most ${MATERIAL_MAX.slots} slots of an object can be swapped (over: ${over.join(', ')})`, 'out-of-range', 'materials.' + over[0]);
+    return m;
+  };
   // punkt: [x, y, z] m albo obiekt (id albo nazwa) — jego położenie teraz (w grze: tam, gdzie go niesie zachowanie)
   const place = (p, f) => (Array.isArray(p) ? vec3(p, f) : (() => { const o = target(store.scene.objects.some((q) => q.id === p) ? { id: p } : { name: p }); return hooks.objectPos ? hooks.objectPos(o) : o.pos; })());
-  const summary = (o) => ({ id: o.id, name: o.name, prefab: o.prefab, pos: o.pos, rot: o.rot, scale: o.scale, ...(o.behavior != null ? { behavior: o.behavior } : {}), ...(o.orbit ? { orbit: o.orbit } : {}), ...(o.asset ? { asset: o.asset } : {}), ...(o.materials ? { materials: o.materials } : {}), ...(o.shot ? { shot: o.shot } : {}), ...(o.sound ? { sound: o.sound } : {}), ...(o.soundRange ? { soundRange: o.soundRange } : {}), ...(o.dna ? { dna: o.dna } : {}) });
+  const summary = (o) => clone({ id: o.id, name: o.name, prefab: o.prefab, pos: o.pos, rot: o.rot, scale: o.scale, ...(o.behavior != null ? { behavior: o.behavior } : {}), ...(o.orbit ? { orbit: o.orbit } : {}), ...(o.asset ? { asset: o.asset } : {}), ...(o.materials ? { materials: o.materials } : {}), ...(o.shot ? { shot: o.shot } : {}), ...(o.sound ? { sound: o.sound } : {}), ...(o.soundRange ? { soundRange: o.soundRange } : {}), ...(o.dna ? { dna: o.dna } : {}) });
 
   const run1 = {
     help: () => ({ commands: COMMANDS, codes: CODES, notes: 'Units: metres, degrees. Y is up; heading 0 looks along +Z. An object is named by "id" or "name". A list of commands runs in order (one undo step). A batch { "commands": [ … ], "dry": true } tries the commands on a copy of the scene and tells what would change; "atomic": true — all or nothing (the first error undoes the batch). A failed command returns { ok: false, code, field, error } — code is one of codes.' }),
@@ -217,8 +227,9 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
         id = String(c.id); if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) fail('id: 1–40 letters, digits, _ or -', 'bad-type', 'id');
         if (store.scene.objects.some((q) => q.id === id)) fail(`an object with id "${id}" already exists`, 'id-taken', 'id');
       }
+      if (x.materials) x.materials = slotsFor({}, { prefab: p.id, asset: x.asset }, x.materials);
       let o; build(() => { o = store.add(p.id, c.name != null ? String(c.name).slice(0, 60) : p.label, pos, id); delete x.pos; if (Object.keys(x).length) store.update(o.id, x); });
-      return { id: o.id, object: summary(o) };
+      return { id: o.id, object: summary(o), ...(x.materials ? { unchecked: ['materials'] } : {}) };   // gniazda zna dopiero zbudowany model — potem mówi o nich „check”
     },
     set: (c) => {
       const o = target(c), pf = c.prefab != null ? prefabOf(c.prefab).id : o.prefab;
@@ -227,18 +238,21 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       if (x.orbit) x.orbit = { ...(o.orbit || {}), ...x.orbit };
       // gniazda materiałów zna dopiero zbudowany model — przy zmianie prefabrykatu nie ma ich jeszcze (stare by skłamały)
       if (x.materials && x.prefab) fail('materials: change the prefab first, then set materials in the next command (slots come from the built model)', 'conflict', 'materials');
-      if (x.materials) {   // gniazda tego modelu (zbudowanego); pozostałe gniazda zostają
-        const slots = hooks.materialSlots ? hooks.materialSlots(o) : null, bad = slots && Object.keys(x.materials).filter((k) => !slots.includes(k));
+      let unchecked = false;
+      if (x.materials) {   // gniazda tego modelu (zbudowanego; null — jeszcze niezbudowany); pozostałe gniazda zostają. "" zdejmuje też wpis bez gniazda
+        const slots = hooks.materialSlots ? hooks.materialSlots(o) : null, bad = slots && Object.keys(x.materials).filter((k) => !slots.includes(k) && !(x.materials[k] === '' && o.materials && o.materials[k]));
         if (bad && bad.length) fail(`materials: ${o.name} has no slot ${bad.join(', ')} (slots: ${slots.join(', ') || 'none — its model has no MatKit materials yet'})`, 'not-fitting', 'materials');
-        const m = { ...(o.materials || {}), ...x.materials }; Object.keys(m).forEach((k) => { if (!m[k]) delete m[k]; }); x.materials = m;
+        unchecked = !slots; x.materials = slotsFor(o.materials || {}, x.materials);
       }
       if (!Object.keys(x).length) fail('nothing to change', 'missing');
-      build(() => store.update(o.id, x));
-      return { object: summary(o) };
+      // inny model: pola, których nie obsługuje, wracają do domyślnych (podane w poleceniu już sprawdził patch)
+      const off = x.prefab ? misfits(o, prefabOf(pf), behaviorsFor) : null, dropped = off ? off.dropped.filter((k) => !(k in x)) : [];
+      build(() => store.update(o.id, { ...(off ? off.patch : {}), ...x }));
+      return { object: summary(o), ...(dropped.length ? { dropped } : {}), ...(unchecked ? { unchecked: ['materials'] } : {}) };
     },
     materials: (c) => {
       const o = target(c), ok = hooks.materialChoices ? hooks.materialChoices() : [];
-      return { object: o.id, slots: hooks.materialSlots ? hooks.materialSlots(o) : [], now: o.materials || {}, ready: ok.filter((v) => v.startsWith('preset:')), saved: ok.filter((v) => !v.startsWith('preset:')) };
+      return { object: o.id, slots: (hooks.materialSlots && hooks.materialSlots(o)) || [], now: { ...o.materials }, ready: ok.filter((v) => v.startsWith('preset:')), saved: ok.filter((v) => !v.startsWith('preset:')) };
     },
     move: (c) => { const o = target(c), d = vec3(c.by, 'by'); store.update(o.id, { pos: o.pos.map((v, i) => +(v + d[i]).toFixed(3)) }); return { object: summary(o) }; },
     remove: (c) => { const o = target(c); store.remove(o.id); return { removed: o.id }; },
@@ -286,7 +300,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       if (c.uid != null && !/^[a-z0-9]{1,16}$/.test(String(c.uid))) fail('uid: 1–16 letters a-z and digits', 'bad-type', 'uid');
       store.reset(String(c.name || 'New scene'), c.uid != null ? String(c.uid) : undefined); return { scene: store.scene.name, uid: store.scene.uid };
     },
-    load: (c) => { const s = normalize(c.scene); build(() => store.load(s)); return { objects: s.objects.length }; },
+    load: (c) => { const s = normalize(c.scene); build(() => store.load(s)); loaded.push(clone(store.scene)); return { objects: s.objects.length }; },
     play: () => { if (!hooks.play) fail('play is not available here', 'not-available'); hooks.play(); return { playing: !!(hooks.playing && hooks.playing()) }; },
     stop: () => { if (hooks.stop) hooks.stop(); return { playing: false }; },
     act: (c) => {
@@ -308,7 +322,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       if (c.show != null) { if (!u.show(String(c.show))) fail(`no screen "${c.show}" (screens: ${Object.keys(u.def.screens).join(', ')})`, 'unknown-choice', 'show'); return { screen: c.show }; }
       if (c.hide) { u.hide(); return { screen: null }; }
       if (c.open != null) { if (!u.open(String(c.open))) fail(`no window "${c.open}"`, 'unknown-choice', 'open'); return { window: c.open }; }
-      if (c.close != null) { if (!Object.hasOwn(u.def.windows || {}, String(c.close))) fail(`no window "${c.close}"`, 'unknown-choice', 'close'); u.close(String(c.close)); return { closed: c.close }; }
+      if (c.close != null) { const wins = (u.def.windows || []).map((w) => w.id); if (!wins.includes(String(c.close))) fail(`no window "${c.close}" (windows: ${wins.join(', ') || 'none'})`, 'unknown-choice', 'close'); u.close(String(c.close)); return { closed: c.close }; }
       return fail('one of: say, log, banner, show, hide, open, close', 'missing');
     },
     effect: (c) => {
@@ -334,7 +348,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     },
     music: (c) => {
       if (!hooks.music || !(hooks.playing && hooks.playing())) fail('during play only: {"cmd":"play"} first', 'not-playing');
-      if (c.action) { hooks.music.action(); return { music: 'action' }; }
+      if (c.action) { if (hooks.music.action() === false) fail('the scene has no action music: set env.musicAction', 'not-available', 'action'); return { music: 'action' }; }
       if (c.play == null) fail('play (a music name, "" — silence) or action: true', 'missing', 'play');
       try { hooks.music.play(String(c.play)); } catch (e) { fail(`${e.message} (${(hooks.musicNames ? hooks.musicNames() : []).join(', ')})`, 'unknown-choice', 'play'); }
       return { music: String(c.play) };
@@ -354,7 +368,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     // reguły gry (js/scene/rules.js): odczyt, całość, części; jedna reguła; sygnały obiektu; stan gry w grze
     rules: (c) => {
       const keys = ['set', 'vars', 'hud', 'end', 'list'].filter((k) => c[k] !== undefined);
-      if (!keys.length) return { rules: store.scene.rules || null, kinds: { when: TRIGGERS, if: CONDITIONS, then: EFFECTS, cmd: PLAY_CMDS } };
+      if (!keys.length) return { rules: clone(store.scene.rules || null), kinds: { when: TRIGGERS, if: CONDITIONS, then: EFFECTS, cmd: PLAY_CMDS } };
       if (hooks.playing && hooks.playing()) fail('the scene is playing: {"cmd":"stop"} first', 'scene-playing');
       const cur = store.scene.rules || { vars: {}, hud: [], end: 'stop', list: [] };
       if (c.set != null && (typeof c.set !== 'object' || Array.isArray(c.set))) fail('set: { vars, hud, end, list } or null — no rules', 'bad-type', 'set');
@@ -362,20 +376,25 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const r = next == null ? null : normalizeRules(next);
       if (next != null && c.set !== undefined && !r && (next.list || []).length) fail('no valid rule in set.list (see {"cmd":"help"} — rules)', 'invalid', 'set');
       if (r && (c.set !== undefined || c.list !== undefined)) readable(r.list, next.list);
-      store.setRules(r); return { rules: r };
+      store.setRules(r); return { rules: clone(r) };
     },
     rule: (c) => {
-      const cur = store.scene.rules || { vars: {}, hud: [], end: 'stop', list: [] }, list = cur.list.slice();
+      const cur = store.scene.rules || { vars: {}, hud: [], end: 'stop', list: [] }, list = clone(cur.list);
       const byName = (n) => { const i = list.findIndex((r) => r.name.toLowerCase() === String(n).toLowerCase()); if (i < 0) fail(`no rule "${n}" (rules: ${list.map((r) => r.name).join(', ') || 'none'})`, 'unknown-choice', 'name'); return i; };
       const ops = ['add', 'remove', 'set'].filter((k) => c[k] != null);
       if (ops.length > 1) fail(`one of: add, remove, set (given: ${ops.join(', ')}) — use a list of commands`, 'conflict', ops[1]);
-      if (c.add) { if (!c.add.then) fail('add: { name, when, then: [ … ] }', 'missing', 'add'); list.push(c.add); }
+      if (c.add) {
+        if (typeof c.add !== 'object' || Array.isArray(c.add) || !c.add.then) fail('add: { name, when, then: [ … ] }', 'missing', 'add');
+        if (list.length >= MAX_RULES) fail(`the scene has ${MAX_RULES} rules — no room for another`, 'out-of-range', 'add');
+        list.push(clone(c.add));
+      }
       else if (c.remove != null) list.splice(byName(c.remove), 1);
-      else if (c.set != null) { const i = byName(c.set); const patch = {}; for (const k of ['when', 'if', 'then', 'once', 'off', 'newName']) if (c[k] !== undefined) patch[k === 'newName' ? 'name' : k] = c[k]; const was = (list[i].bad || []).filter((x) => patch[x.split(' ')[0]] === undefined); list[i] = { ...list[i], ...patch, bad: was }; if (!was.length) delete list[i].bad; }
+      else if (c.set != null) { const i = byName(c.set); const patch = {}; for (const k of ['when', 'if', 'then', 'once', 'off']) if (c[k] !== undefined) patch[k] = c[k]; const was = (list[i].bad || []).filter((x) => patch[x.split(' ')[0]] === undefined); list[i] = { ...list[i], ...patch, bad: was }; if (!was.length) delete list[i].bad; }
       else fail('one of: add, remove, set', 'missing');
+      if (c.set != null && c.newName !== undefined) renameRule(list, list[byName(c.set)], c.newName);   // odwołania (enable, disable) idą za nazwą
       const r = normalizeRules({ ...cur, list }); if (r && c.remove == null) readable(r.list, list);
       store.setRules(r);
-      return { rules: r ? r.list.map((x) => x.name) : [], ...(c.add && r ? { rule: r.list[r.list.length - 1] } : {}) };
+      return { rules: r ? r.list.map((x) => x.name) : [], ...(c.add && r ? { rule: clone(r.list[r.list.length - 1]) } : {}) };
     },
     signals: (c) => {
       const o = target(c), names = hooks.signalsOf ? hooks.signalsOf(o) : null;
@@ -393,9 +412,9 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     saveSettings: (c) => {
       const keys = ['slots', 'auto', 'every', 'keys'].filter((k) => c[k] !== undefined);
       if (c.set === null) { store.setSave(null); return { save: saveSettingsOf(store.scene), defaults: true }; }
-      if (!keys.length) return { save: saveSettingsOf(store.scene), auto: AUTO_KINDS };
+      if (!keys.length) return { save: clone(saveSettingsOf(store.scene)), auto: AUTO_KINDS };
       const v = normalizeSaveSettings({ ...saveSettingsOf(store.scene), ...Object.fromEntries(keys.map((k) => [k, c[k]])) });
-      store.setSave(v); return { save: v };
+      store.setSave(v); return { save: clone(v) };
     },
     save: (c) => {
       if (!hooks.save || !(hooks.playing && hooks.playing())) fail('during play only: {"cmd":"play"} first', 'not-playing');
@@ -468,7 +487,8 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const live = list.map((c) => c && c.cmd).filter((n) => LIVE.has(n));
       if (live.length) return { ok: false, code: 'not-atomic', field: 'commands', error: `an atomic batch takes scene changes only — not ${[...new Set(live)].join(', ')} (they cannot be undone; send them separately)` };
       let results = [];
-      const kept = store.atomic(() => { results = seq(list, true); return results.every((r) => r.ok); });
+      let kept = false; const go = () => { whole = true; try { kept = store.atomic(() => { results = seq(list, true); return results.every((r) => r.ok); }); } finally { whole = false; } };
+      if (hooks.build) hooks.build(go); else go();
       return { ok: kept, results, ...(kept ? {} : { rolledBack: true }) };
     }
     const results = hooks.group ? hooks.group(() => seq(list, false)) : seq(list, false);
@@ -490,6 +510,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
     if (replaying) return dispatch(input);
     const before = sceneHash(store.scene), entry = { n: ++J.seq, at: new Date().toISOString(), before };
     if (before !== J.last || J.entries.length % CHECKPOINT === CHECKPOINT - 1) entry.sync = clone(store.scene);   // zmiana poza API albo punkt kontrolny
+    loaded = [];
     const result = dispatch(input);
     entry.input = recorded(input, result); entry.result = brief(result); entry.after = J.last = sceneHash(store.scene);
     if (liveIn(input)) entry.live = true;
@@ -512,7 +533,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
       const r = res[i]; if (!c || !r || !r.ok) return;
       if (c.cmd === 'add' && r.id && c.id == null) c.id = r.id;
       if (c.cmd === 'new' && r.uid && c.uid == null) c.uid = r.uid;
-      if (c.cmd === 'load' && list.length === 1) c.scene = clone(store.scene);   // ids nadane przy wczytaniu
+      if (c.cmd === 'load' && loaded.length) c.scene = loaded.shift();   // ids nadane przy wczytaniu — scena z tej chwili, przed dalszymi poleceniami paczki
     });
     return copy;
   }
@@ -539,6 +560,7 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   }
   // odtworzenie: wpisy po kolei; porównanie wyniku (ok, kody) i skrótu sceny po każdym kroku z zapisem
   function replayCmd(c) {
+    if (c.dry !== true && hooks.playing && hooks.playing()) fail('the scene is playing: {"cmd":"stop"} first', 'scene-playing');   // odtworzenie wczytuje sceny — jak load
     const d = c.data;
     const entries = Array.isArray(d) ? d : d && typeof d === 'object' && Array.isArray(d.entries) ? d.entries : fail('data: a journal { start?, entries }, a list of entries or a list of commands', 'bad-journal', 'data');
     const steps = entries.map((e) => (e && typeof e === 'object' && 'input' in e ? e : { input: e }));

@@ -63,10 +63,16 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     if (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady()) { opening = no; try { await loadSpace(); } finally { if (opening === no) opening = 0; } }
     alive();
     if (no !== loadNo) throw Object.assign(new Error('superseded by a newer load()'), { superseded: true });
+    const was = { scene: store.scene, selectedId: store.selectedId };
     store.scene = s; store.selectedId = null;
-    world.syncObjects(); world.syncEnv(); frame();
+    try { world.syncObjects(); world.syncEnv(); frame(); }
+    catch (e) {   // budowa się nie udała: wraca poprzednia scena (dane i świat), gra zostaje zatrzymana
+      Object.assign(store, was); startAfter = false;
+      try { world.syncObjects(); world.syncEnv(); } catch (e2) { if (window.LabLog) window.LabLog.add('error', 'Scene: ' + e2.message); }
+      throw e;
+    }
     if (startAfter) { startAfter = false; play.start(); }
-    return s;
+    return JSON.parse(JSON.stringify(s));   // kopia, jak scene
   }
   // w trakcie wczytywania świat ma jeszcze poprzednią scenę — start czeka na nową
   const waiting = () => opening > 0 && opening === loadNo;   // czeka najnowsze wczytanie, nie porzucone

@@ -3,20 +3,21 @@
 //   node tools/quality/tests/run.mjs [folder] [--only=P-61] [--json]
 //   folder — inny katalog GameLaboratory (np. kopia sprzed naprawy: próba powinna wtedy zgłosić błąd); domyślnie ten
 // Uruchamia je też tools/quality.mjs (część statyczna) — osobny proces, bo próby podstawiają atrapy document i Worker.
-// Kod: 0 — wszystkie przeszły, 1 — nie. Nowa próba: wpis { id, name, run(t) } w destruct.mjs albo state.mjs; t.ok(warunek,
+// Kod: 0 — wszystkie przeszły, 1 — nie. Nowa próba: wpis { id, name, run(t) } w destruct.mjs, state.mjs albo scene.mjs; t.ok(warunek,
 // opis z liczbami). Próby w przeglądarce: pages.mjs (tryb „tests”). Opis: docs/tools/quality.md.
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createEnv } from './env.mjs';
 import destruct from './destruct.mjs';
 import state from './state.mjs';
+import scene from './scene.mjs';
 
 const args = process.argv.slice(2), json = args.includes('--json'), only = (args.find((a) => a.startsWith('--only=')) || '').slice(7);
 const root = resolve(args.find((a) => !a.startsWith('--')) || join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
 const log = console.log, out = [];
 console.log = console.warn = () => {};   // moduły silnika; wynik wypisuje ten plik
 const env = await createEnv(root);
-for (const [file, make] of [['destruct.mjs', destruct], ['state.mjs', state]]) for (const T of await make(env)) {
+for (const [file, make] of [['destruct.mjs', destruct], ['state.mjs', state], ['scene.mjs', scene]]) for (const T of await make(env)) {
   if (only && T.id !== only) continue;
   const lines = [], t = { ok: (good, info) => lines.push({ good: !!good, info }) };
   try { await T.run(t); } catch (e) { lines.push({ good: false, info: `wyjątek: ${String(e.stack || e).split('\n').slice(0, 2).join(' ')}` }); }

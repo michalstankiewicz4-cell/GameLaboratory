@@ -3,6 +3,14 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.3 — 2026-12-28
+
+### Naprawione
+- Podmiana modelu w panelu zdejmuje zachowanie, zasób, materiały i inne ustawienia, których nowy model nie obsługuje, i mówi o tym w linii stanu.
+- Moduł bazy wybrany tuż przed zmianą sceny albo ▶ Graj nie pojawia się już w nowej scenie.
+- Lekarz sceny po nieudanym badaniu nie zostawia poprawek z poprzedniego. Okno Reguły zmienia odwołania razem z nazwą reguły.
+- Paczka samych odczytów z API nie kasuje Ponów. Szczegóły: główny `CHANGELOG.md`, program 0.204.7.
+
 ## 0.89.2 — 2026-12-26
 
 ### Naprawione
