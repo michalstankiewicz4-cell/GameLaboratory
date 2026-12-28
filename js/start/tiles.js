@@ -14,7 +14,7 @@ const phrase = (w) => (PL ? w : PHRASE_EN[w] || w);
 const STATUS = { tool: tr("Tool", "Narzędzie") };
 const catName = (id) => { const c = (CAT.cats || {})[id]; return c ? (PL ? c.namePl : c.name) : ""; };
 const catsOf = (x) => [x.cat, ...(x.also || [])].filter(Boolean);   // the category and the further ones (catalog "also")
-const LABS = window.LabMenu.ITEMS.LABS.filter((l) => !l.page || l.art), TOOLS = window.LabMenu.ITEMS.TOOLS.filter((t) => t.kind !== "blog" && t.kind !== "wiki");   // another page of a lab gets a tile when it has its own picture; the wiki and the blog: no tile (Help menu, the blog's round icon)
+const PAGES = window.LabMenu.ITEMS.LABS.filter((l) => !l.page || l.art), LABS = PAGES.filter((l) => !l.blank), SHOWS = PAGES.filter((l) => l.blank), TOOLS = window.LabMenu.ITEMS.TOOLS.filter((t) => t.kind !== "blog" && t.kind !== "wiki");   // another page of a lab gets a tile when it has its own picture; the wiki and the blog: no tile (Help menu, the blog's round icon)
 // ---------- the tiles' tip: a card beside the tile under the pointer (or in focus) with what the square tile leaves out ----------
 const TIPS = new WeakMap();
 const tipEl = document.createElement("div"); tipEl.className = "tileTip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl);
@@ -119,7 +119,7 @@ function ordered(items, ids) {
 // The visits are counted by the menu bar on every lab and tool page
 // (ui/shell/menubar.js); the pin is chosen here. Nothing shows twice.
 const PIN_KEY = "labsHub.pin";
-const ALL = LABS.concat(TOOLS);
+const ALL = LABS.concat(SHOWS, TOOLS);
 const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const PIN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 1.6 14.4 5.8 12.9 6.4 10.6 8.7 10.9 12 9.4 13.5 6.9 11 3.4 14.5 2.6 13.7 2.5 13.5 6 10 3.5 7.5 5 6 8.3 6.3 10.6 4 Z" fill="currentColor"/></svg>';
 function pinButton(file) {
@@ -198,7 +198,7 @@ function remember(grid) {
   saveOrder(o);
   resetButton(grid);
 }
-function render() { quick(); fill("labs", LABS, "labs"); fill("tools", TOOLS, "tools"); applyFilter(); }
+function render() { quick(); fill("labs", LABS, "labs"); fill("shows", SHOWS, "shows"); fill("tools", TOOLS, "tools"); applyFilter(); }
 
 // ---------- SCENES: the scene editor's ready scenes (catalog "scenes"); a card opens the editor with that scene ----------
 const SCENES = CAT.scenes || [];
@@ -266,7 +266,7 @@ const fSearch = document.getElementById("fSearch"), fChips = document.getElement
 const fold = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
 function counts() {
   const c = new Map();
-  for (const it of LABS.concat(TOOLS)) for (const w of PHRASES[it.file] || []) c.set(w, (c.get(w) || 0) + 1);
+  for (const it of ALL) for (const w of PHRASES[it.file] || []) c.set(w, (c.get(w) || 0) + 1);
   return [...c.entries()].sort((a, b) => b[1] - a[1] || phrase(a[0]).localeCompare(phrase(b[0])));
 }
 function chips() {
@@ -291,7 +291,7 @@ function chips() {
 function applyFilter() {
   const q = fold(fSearch.value.trim()), words = q ? q.split(/\s+/) : [];
   let shown = 0;
-  for (const id of ["labs", "tools"]) document.getElementById(id).querySelectorAll(".tile").forEach((t) => {
+  for (const id of ["labs", "shows", "tools"]) document.getElementById(id).querySelectorAll(".tile").forEach((t) => {
     const f = t.dataset.file, ph = PHRASES[f] || [], it = ALL.find((x) => x.file === f);
     const text = fold([it ? it.name : "", it && it.nameEn || "", f, (INFO[f] || [""])[0], INFO_PL[f] || "", ...ph, ...ph.map((w) => PHRASE_EN[w] || "")].join(" "));
     const ok = (!catOn || (it && catsOf(it).includes(catOn))) && [...chosen].every((w) => ph.includes(w)) && words.every((w) => text.includes(w));
@@ -308,16 +308,18 @@ function applyFilter() {
   const active = chosen.size || words.length || catOn;
   noMatch.hidden = !active || shown > 0;
   noMatch.textContent = tr("No lab matches — clear the filter.", "Żadne laboratorium nie pasuje — wyczyść filtr.");
-  // with a filter on, the tools' heading goes when none of them is left
-  const tools = document.getElementById("tools"), anyTool = !!tools.querySelector(".tile:not(.out)");
-  tools.style.display = anyTool ? "" : "none"; tools.previousElementSibling.style.display = anyTool ? "" : "none";
+  // with a filter on, the heading of the showcases or the tools goes when none of them is left
+  for (const id of ["shows", "tools"]) {
+    const grid = document.getElementById(id), any = !!grid.querySelector(".tile:not(.out)");
+    grid.style.display = any ? "" : "none"; grid.previousElementSibling.style.display = any ? "" : "none";
+  }
 }
 fSearch.addEventListener("input", () => {
   if (!on()) return;
   chips(); applyFilter();
   // typing at the top: the first thing found comes into view (its section's heading at the top), unless it already is
   if (!fSearch.value.trim()) return;
-  const first = document.querySelector("#scenes .tile:not(.out), #labs .tile:not(.out), #tools .tile:not(.out)");
+  const first = document.querySelector("#scenes .tile:not(.out), #labs .tile:not(.out), #shows .tile:not(.out), #tools .tile:not(.out)");
   if (!first) { document.getElementById("labsSec").scrollIntoView({ behavior: "smooth" }); return; }
   const r = first.getBoundingClientRect();
   if (r.top < 84 || r.bottom > innerHeight) first.parentElement.previousElementSibling.scrollIntoView({ behavior: "smooth" });

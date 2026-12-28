@@ -3,7 +3,7 @@
 `index.html` ma dwa widoki, przełączane na górze bocznej kolumny (właściciel, 2026-12-23; pierwowzór: Tornado.io):
 
 - **Glob** — prawdziwa Ziemia, a na niej każde laboratorium i każda gotowa scena w swoim miejscu. Od niego zaczyna się nowa wizyta.
-- **UI** — kafelki: szybki dostęp, sceny, laboratoria z filtrem, narzędzia.
+- **UI** — kafelki: szybki dostęp, sceny, laboratoria z filtrem, pokazy, narzędzia.
 
 W tej samej karcie przeglądarki zostaje wybrany widok (`sessionStorage`, `labsHub.view`), więc po powrocie z laboratorium otwartego z kafelka
 wracają kafelki. Widok wczytuje się dopiero przy pierwszym włączeniu, a ukryty glob nie rysuje. Gdy przeglądarka nie ma WebGL, zostają kafelki.

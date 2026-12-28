@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.205.1 — 2026-12-28 (Pokazy jako osobna sekcja)
+
+- **Strona startowa, widok „UI”**: Pokazy mają własną sekcję i pozycję w bocznym menu, między Laboratoriami a Narzędziami.
+
 ## Program 0.205.0 — 2026-12-28 (przeprowadzka z poligonu: pokazy)
 
 - **15 pokazów z Tornado.io**: Kraina wulkanu, Ziemia, Skraj lasu, Dąb, Lot pszczoły, Pelikan różowy, Gołąb miejski, Człowiek, Twarz, Pod
