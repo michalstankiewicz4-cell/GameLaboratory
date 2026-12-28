@@ -58,15 +58,19 @@ export class RadialView {
   /** Płótno w pikselach sztuki i położenia węzłów; wołać po zmianie drzewka (głębokość, kąt, nowe węzły). */
   layout() {
     const w = Math.max(64, this.root.clientWidth), h = Math.max(64, this.root.clientHeight);
-    const P = w < 640 ? 2 : 3; this.P = P;
-    const W = Math.ceil(w / P), H = Math.ceil(h / P);
+    const nodes = this.tree.nodes;
+    this.maxDepth = Math.max(5, Math.ceil(Math.max(0, ...nodes.map((n) => n.depth))));
+    const maxSin = Math.max(1, ...nodes.map((n) => Math.abs(Math.sin((n.angle * SQ * Math.PI) / 180)) * (n.depth + R0)));
+    // pierścienie co najmniej 12 pikseli sztuki; gdy głębokie drzewko tak się nie mieści (małe okno) — drobniejszy piksel,
+    // a na końcu ciaśniejsze pierścienie: każdy węzeł zostaje na płótnie
+    const fit = (P) => { const W = Math.ceil(w / P), H = Math.ceil(h / P); return { P, W, H, ring: Math.min((H - 20 - 44) / (this.maxDepth + R0), (W / 2 - 22) / maxSin) }; };
+    let f = fit(w < 640 ? 2 : 3); while (f.ring < 12 && f.P > 1) f = fit(f.P - 1);
+    const { P, W, H } = f; this.P = P;
     this.canvas.width = W * P; this.canvas.height = H * P;
     this.canvas.style.width = `${W * P}px`; this.canvas.style.height = `${H * P}px`;   // 1 : 1 z ekranem (bez rozmycia)
     this.W = W; this.H = H;
-    const cx = W >> 1, cy = H - 20, nodes = this.tree.nodes;
-    this.maxDepth = Math.max(5, Math.ceil(Math.max(0, ...nodes.map((n) => n.depth))));
-    const maxSin = Math.max(1, ...nodes.map((n) => Math.abs(Math.sin((n.angle * SQ * Math.PI) / 180)) * (n.depth + R0)));
-    this.ring = Math.max(12, Math.min((cy - 44) / (this.maxDepth + R0), (W / 2 - 22) / maxSin));
+    const cx = W >> 1, cy = H - 20;
+    this.ring = Math.max(1, f.ring);
     this.radius = (d) => (d <= 0 ? 0 : (d + R0) * this.ring);
     this.cx = cx; this.cy = cy; this.pos = {};
     for (const n of nodes) this.pos[n.id] = this.place(n.depth, n.angle);

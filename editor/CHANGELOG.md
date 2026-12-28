@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.8 — 2026-12-28
+
+### Naprawione
+- UI gry w ▶ Graj: Esc zamyka rozmowę, drzewko w kilku oknach ma jeden budżet, a zapis gry pamięta go cały. Szczegóły: główny
+  `CHANGELOG.md`, program 0.204.14.
+
 ## 0.89.7 — 2026-12-28
 
 ### Naprawione

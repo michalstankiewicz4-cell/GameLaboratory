@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-28: 371 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 91 o scenie i grze, 45 o filmie, 28 o materiałach, grafice i efektach oraz 61 o lądzie, wodzie, ulicach, budowlach, blokach, pikselach, sztuce i zombie, 25 o dźwięku, 27 o pojazdach, locie, chodzeniu i bryłach sztywnych, 51 o laboratoriach, wspólnych oknach i narzędziach; nieprawdziwych 2 (P-352, P-365); do sprawdzenia 25.
+- 2026-12-28: 396 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 91 o scenie i grze, 45 o filmie, 28 o materiałach, grafice i efektach oraz 61 o lądzie, wodzie, ulicach, budowlach, blokach, pikselach, sztuce i zombie, 25 o dźwięku, 27 o pojazdach, locie, chodzeniu i bryłach sztywnych, 51 o laboratoriach, wspólnych oknach i narzędziach oraz 25 o UI gry i drzewkach; nieprawdziwych 2 (P-352, P-365); do sprawdzenia 0.
 
 ## Punkt wznowienia audytu
 
@@ -786,12 +786,16 @@ Pozostałe zgłoszenia zachowują odniesienia do wersji, na której je odtworzon
 
 ### P-81 · UI gry · Drugie okno drzewka pokazuje inny budżet niż ten, z którego pobiera punkty **[średni]**
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): budżet jest jeden na drzewko: ścieżka z pierwszego bloku, który ją podaje, ta sama w każdym oknie, w zakupie i w zapisie gry. Bez ścieżki — ∞.
+
 - **Kod**  [Wspólny stan drzewka i wybór pierwszego budżetu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/gameui/gameui.js#L153-L174), [budżet wyświetlany w konkretnym oknie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/gameui/gameui.js#L177-L188), [zapis tylko pierwszej ścieżki punktów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/engine/game-save.js#L67-L74).
 - **Przyczyna i skutek**  Dwa okna tego samego drzewka mogą wskazać różne ścieżki punktów. Widok wyświetla saldo własnej ścieżki, ale kliknięcie rozlicza saldo pierwszego bloku. Zapis również zachowuje jedynie pierwsze saldo. Gdy w definicji nie ma ścieżki punktów, widok pokazuje zero, a mechanizm zakupu przyjmuje nieskończony budżet.
 - **Potwierdzenie w Node.js**  Drugie okno pokazywało 22 punkty. Zakup za 3 punkty obniżył saldo pierwszego okna z 9 do 6, a drugie nadal wyświetlało 22. Zapis zawierał wyłącznie saldo pierwszego okna. Blok bez ścieżki wyświetlał 0 i pozwolił kupić węzeł. Próba korzystała z rzeczywistego UI i uproszczonego DOM.
 - **Propozycja**  Ustalić jeden budżet na nazwę drzewka i walidować jego zgodność między oknami albo przenosić ścieżkę konkretnego okna aż do rozliczenia i zapisu. Brak ścieżki powinien mieć tę samą, jawną semantykę w widoku, zakupie i zapisie.
 
 ### P-82 · UI gry · Pusta pozycja listy przerywa odświeżanie okna **[średni]**
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): puste pozycje listy są pomijane, reszta okna rysuje się dalej.
 
 - **Kod**  [Rysowanie bloku listy i widoczność okna](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/gameui/gameui.js#L192-L205), [publiczne otwarcie i odświeżenie przez ustawienie stanu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/fffcc56ed19bedbabd97d078566b85b292dee50c/js/gameui/gameui.js#L268-L285).
 - **Przyczyna i skutek**  Lista przekazana przez stan gry może zawierać pustą pozycję `null`. Wybór formatu elementu traktuje ją jak obiekt i próbuje odczytać nazwę. Otwarcie kończy się wyjątkiem już po ustawieniu widoczności. Kolejne odświeżenia tego okna mogą przerwać rysowanie pozostałych okien.
@@ -1080,6 +1084,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-110 · Escape pozostawia otwarty dialog
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): Esc zamyka rozmowę z wynikiem −1. Menu i okna zamyka dopiero następny Esc.
+
 - **Kod**  [Deklarowana obsługa Escape](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/docs/labs/gameui.md#L195-L197), [rozpoznanie klawiszy w aktywnym dialogu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/gameui.js#L242-L256).
 - **Przyczyna i skutek**  Przy aktywnym dialogu handler kończy się przed gałęzią Escape. W dialogu z opcjami klawiatura obsługuje cyfry, a w dialogu bez opcji Enter i spację. Escape nie wywołuje procedury zamknięcia ani nie zatrzymuje domyślnej obsługi.
 - **Potwierdzenie w Node.js**  Uruchomiłem niezmieniony handler z aktywnym dialogiem. Escape nie uruchomił callbacku i nie został przejęty. W tym samym dialogu klawisz 1 uruchomił callback z indeksem 0.
@@ -1143,12 +1149,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-117 · Precyzja liczby poza zakresem zatrzymuje aktualizację HUD
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): `digits` tylko całkowite 0–6, inna wartość — jak brak pola.
+
 - **Kod**  [Normalizacja danych HUD](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/gameui.js#L77-L87), [formatowanie liczb i pętla aktualizacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/hud.js#L40-L43), [wywołanie aktualizacji wszystkich widżetów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/hud.js#L81-L90).
 - **Przyczyna i skutek**  Normalizacja nie sprawdza `digits`, a widżet przekazuje to pole bezpośrednio do `toFixed()`. Wartość spoza zakresu 0–100 wyrzuca `RangeError` przy pierwszej liczbowej wartości i przerywa aktualizowanie dalszych widżetów.
 - **Potwierdzenie w Node.js**  Rzeczywisty `createHud()` z izolowanym DOM zaktualizował widżety dla `digits: 2`. Dla `digits: -1` i `101` aktualizacja zgłosiła wyjątek w formatterze pierwszego widżetu.
 - **Propozycja**  Normalizować precyzję do niewielkiego zakresu liczb całkowitych uzasadnionego przez UI. Dla błędnego pola użyć domyślnej precyzji i przekazać diagnostykę przy wczytaniu definicji.
 
 ### P-118 · Rozgałęzienie daje premię mimo komunikatu, że efekt jest ignorowany
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): premie rozgałęzień nie są liczone, tak jak mówi lekarz.
 
 - **Kod**  [Automatyczne otwieranie rozgałęzień](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L89-L98), [sumowanie efektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L130-L137), [diagnostyka `hub-cost`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L192-L203).
 - **Przyczyna i skutek**  Po otwarciu rodzica silnik dodaje rozgałęzienie do posiadanych węzłów i uwzględnia jego efekt. Doktor drzewek informuje, że koszt i efekt rozgałęzienia nie są używane. Projektant może więc zostawić na rozgałęzieniu pole, które faktycznie zmienia stan rozgrywki.
@@ -1157,6 +1167,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-119 · Automatyczne dodanie rdzenia może stworzyć drugie ID `core`
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): dodany rdzeń dostaje wolne id (`core-2`…), węzeł o id „core” zostaje zwykłym węzłem.
+
 - **Kod**  [Usuwanie duplikatów i późniejsze dodanie rdzenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L49-L64), [indeksowanie i stan początkowy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L73-L94).
 - **Przyczyna i skutek**  Normalizacja sprawdza duplikaty przed dołożeniem domyślnego rdzenia. Jeżeli import zawiera zwykłe ulepszenie o ID `core` i nie ma węzła typu `core`, mechanizm dodaje drugi wpis pod tą samą nazwą. Inicjalizacja przyznaje poziom rdzeniowi, lecz mapa węzłów przypisuje ten poziom zwykłemu ulepszeniu.
 - **Potwierdzenie w Node.js**  Po normalizacji dwa węzły miały ID `core`. `TreeState.node('core')` zwrócił ulepszenie, jego płatny efekt obowiązywał od startu, a dziecko było dostępne do kupienia. Doktor zgłosił duplikat dopiero po utworzeniu tej sprzecznej definicji.
@@ -1164,12 +1176,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-120 · Statystyki drzewek liczą drogę przez niedostępne ulepszenie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): droga w statystykach nie idzie przez „wkrótce”.
+
 - **Kod**  [Blokowanie zakupów oznaczonych `soon`](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L100-L119), [wyliczanie ścieżek i kosztu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L164-L188), [kontrola nieosiągalnych węzłów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/tree.js#L215-L219).
 - **Przyczyna i skutek**  W statystykach `soon` wyklucza węzeł z listy przedmiotów na sprzedaż, ale algorytm kosztu przechodzi przez niego do potomków. Zablokowany potomek może pojawić się w liczbie zakupów i jako najdroższa oraz najdłuższa dostępna droga.
 - **Potwierdzenie w Node.js**  Drzewko rdzeń → przyszłe ulepszenie za 10 → ulepszenie za 100 miało jedno ulepszenie na sprzedaż i najdroższą drogę za 110 według `treeStats()`. `TreeState` trzymał potomka w stanie `locked`, a Doktor zgłosił go jako `unreachable`.
 - **Propozycja**  Wspólnie obliczać osiągalność dla diagnostyki i statystyk. Jeśli potrzebny jest koszt planowanych gałęzi, wyświetlać go jako osobny wynik z uwzględnieniem niedostępnych węzłów.
 
 ### P-121 · Spóźniony wynik malowania tła trafia do zamkniętego drzewka
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): wynik ma numer prośby: spóźniony i ten po zamknięciu widoku przepada.
 
 - **Kod**  [Obietnica malowania i odłączenie obserwatora](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/tree/background.js#L10-L32), [callback przebudowy i zamykanie widoku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/gameui/gameui.js#L180-L190).
 - **Przyczyna i skutek**  `dispose()` odpina wyłącznie nasłuch zmian magazynu. Rozpoczęte malowanie dalej spełni obietnicę i wywoła `onChange()`. Dla wariantu płytki callback uruchamia `layout()` na widoku, który został zamknięty. Po ponownym zapisaniu obrazu pod tą samą nazwą stary wynik może też przejść kontrolę aktualności po samej nazwie.
@@ -2103,12 +2119,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-223 · Jedno kliknięcie presetu grafiki uruchamia zapis i odświeżanie dla każdego pola
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): preset ustawia wszystkie pola jedną zmianą (powiadomień 1 zamiast 6).
+
 - **Kod**  [Ustawianie pól presetu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/screens.js#L28-L34) i [obsługa kliknięcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/screens.js#L57-L65), [przekazanie do magazynu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/gameui.js#L119-L146), [odświeżanie grafiki w grze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/engine/play.js#L41-L51).
 - **Przyczyna i skutek**  Ekran ustawia każde pole osobnym wywołaniem, które natychmiast zapisuje ustawienia i powiadamia obserwatorów. Gra może wielokrotnie przeliczyć grafikę i środowisko podczas obsługi jednego kliknięcia. Obserwatorzy dostają też kombinacje starych i nowych ustawień przed ukończeniem zmiany.
 - **Potwierdzenie w Node.js**  Kliknięcie standardowego presetu Maksimum w izolowanym interfejsie uruchomiło 22 powiadomienia rzeczywistego magazynu. Końcowy preset był prawidłowy.
 - **Propozycja**  Przekazywać zestaw pól wraz z nazwą presetu w jednej zmianie magazynu. Przeliczać grafikę i odświeżać ekran po zatwierdzeniu całości.
 
 ### P-224 · Dwa okna o tym samym ID pozostawiają niezarządzany element interfejsu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): działa pierwsze okno o danym id, powtórzone odpada z ostrzeżeniem w dzienniku.
 
 - **Kod**  [Normalizacja ID okien](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/gameui.js#L81-L93), [budowa i usuwanie okien](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/gameui.js#L202-L216).
 - **Przyczyna i skutek**  Normalizacja pozwala zachować powtórzone ID. Oba elementy trafiają do warstwy okien, a drugie przypisanie w mapie przesłania pierwsze. Przebudowa usuwa tylko element z mapy, pozostawiając wcześniejszy w tej samej warstwie.
@@ -2126,6 +2146,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-226 · Wartość null na liście okna gry przerywa rysowanie całej listy
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): jak P-82; brak nazwy — „—”.
+
 - **Kod**  [Przyjęcie bloków listy w UI](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/gameui.js#L88-L91), [renderowanie wpisów listy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/gameui.js#L192-L205).
 - **Przyczyna i skutek**  Renderowanie uznaje każdy element typu object za rekord i odczytuje jego nazwy oraz liczności. W JavaScripcie do tej gałęzi trafia też `null`. Odczyt `x.name` rzuca wyjątek, zatrzymując przerysowanie okna także dla pozostałych pozycji.
 - **Potwierdzenie w Node.js**  Funkcja rysująca poprawnie zbudowała listę z jednym przedmiotem. Dane `[null, {name: "Part"}]` zakończyły się wyjątkiem przy odczycie `name`.
@@ -2135,12 +2157,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-227 · Wynik premii drzewka zależy od kolejności zakupów
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): liczby mają pierwszeństwo przed „włączone”, bez względu na kolejność; pomieszane rodzaje zgłasza lekarz (`mixed-effect`).
+
 - **Kod**  [dopuszczalne wartości efektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L52-L59), [zakupy i sumowanie efektów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L122-L136).
 - **Przyczyna i skutek**  Ten sam klucz może przyjąć liczbę albo `true`. Kolejna liczba nadpisuje `true`, a kolejne `true` nadpisuje sumę. Identyczny stan poziomów daje różne premie zależnie od kolejności kliknięć.
 - **Potwierdzenie w Node.js**  Dwa ulepszenia dodające `{Mixed: true}` i `{Mixed: 5}` dały `5` przy zakupie pierwszego przed drugim oraz `true` przy odwrotnej kolejności.
 - **Propozycja**  Ustalić jeden typ dla klucza efektu i zgłaszać konflikt w Doktorze albo określić stałą regułę łączenia typów niezależną od historii zakupów.
 
 ### P-228 · Import drzewka usuwa własnego rodzica przed kontrolą Doktora
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): własny rodzic zostaje po imporcie i lekarz go zgłasza (`self-parent`).
 
 - **Kod**  [normalizacja rodziców](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L52-L61), [warunek dostępności](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L98-L106), [diagnostyka własnego rodzica](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L195-L205).
 - **Przyczyna i skutek**  Normalizacja odrzuca odwołanie do samego siebie. Doktor traci możliwość wyjaśnienia błędu. Pole `all` może zacząć wymagać tylko pozostałych rodziców i wpuścić gracza do błędnie skonfigurowanej gałęzi.
@@ -2176,12 +2202,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-232 · Głęboki węzeł promienistego drzewka wypada poza małe okno
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): gdy okno jest małe, piksel grafiki maleje, aż każdy poziom się zmieści.
+
 - **Kod**  [dopuszczalna głębokość](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L52-L56), [obliczanie rozmiaru pierścienia i pozycji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/radial.js#L58-L85).
 - **Przyczyna i skutek**  Układ najpierw oblicza promień według wolnego miejsca, potem podnosi go do co najmniej 12 pikseli siatki. Głęboki węzeł może wypaść poza płótno mimo prawidłowej definicji.
 - **Potwierdzenie w Node.js**  Przy rozmiarze kontenera 320 × 240, głębokości 8 i kącie 0 środek węzła wyszedł na `y = -1`. Przy 800 × 600 ten sam węzeł był na `y = 44` siatki.
 - **Propozycja**  Zachować możliwość zmieszczenia grafu z marginesem na kafle albo udostępnić przewijanie i powiększenie, gdy kontener jest za mały. Sprawdzić dostępność kafla także w obszarze kliknięcia.
 
 ### P-233 · Kolejność węzłów wpływa na statystyki drzewka z pętlą
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): najdroższa i najdłuższa droga liczone od rdzenia najtańszym dojściem, więc pętla i kolejność nic nie zmieniają.
 
 - **Kod**  [obliczanie kosztu i zapamiętywanie drogi](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L164-L188), [kontrola pętli i osiągalności](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L207-L219).
 - **Przyczyna i skutek**  Wynik drogi wyliczonej w trakcie odwiedzania konkretnego przodka trafia do wspólnej pamięci. Przy bocznym połączeniu z rdzeniem taki wynik może nie pasować przy odrębnym obliczeniu. Doktor zgłasza pętlę w obu przypadkach, a gra wciąż pozwala wejść na gałąź od rdzenia.
@@ -2235,6 +2265,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-239 · Cofnięcie do usuniętego ekranu rozjeżdża menu ze stanem
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): historia traci usunięte ekrany, a cofanie je omija; gdy nic nie zostało, menu się zamyka.
+
 - **Kod**  [rysowanie definicji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/screens.js#L103-L113), [historia, cofanie i podmiana definicji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/screens.js#L122-L135).
 - **Przyczyna i skutek**  Po zmianie listy ekranów usunięte ID może pozostać w historii. `back()` ustawia je jako aktualne i emituje zdarzenie. Funkcja rysująca nie znajduje definicji i zostawia na ekranie poprzednią zawartość.
 - **Potwierdzenie w Node.js**  Otwarcie `a`, potem `b`, podmiana definicji na samo `b` i cofnięcie dały stan `a` oraz zdarzenie `screen, a, back`. DOM nadal pokazywał `b`.
@@ -2242,12 +2274,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-240 · Preset UI publikuje częściowo zmienioną konfigurację
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): razem z P-223: słuchacze dostają od razu komplet.
+
 - **Kod**  [publikacja pojedynczej zmiany](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/screens.js#L28-L34), [nakładanie pól presetu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/screens.js#L57-L65).
 - **Przyczyna i skutek**  Każde pole presetu osobno wywołuje `setState()`. Słuchacze mogą zobaczyć nazwę nowego presetu z wartościami starego lub zastosować część ustawień przed kolejnym powiadomieniem.
 - **Potwierdzenie w Node.js**  Preset `high` zawierał `preset`, `scale` i `shadow`. Jedno kliknięcie wysłało trzy powiadomienia. Pierwsze niosło `preset: high`, `scale: 0.5` i `shadow: false`, a dopiero ostatnie komplet nowych wartości.
 - **Propozycja**  Przygotować wspólną kopię stanu, zastosować cały preset i opublikować jedno powiadomienie. Próba ma sprawdzić wyłącznie komplet wartości docierający do obserwatora.
 
 ### P-241 · Okno ilości może zatwierdzić inną liczbę niż pokazywana
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): zatwierdzana jest liczba z pola: przyciski i „wszystko” dokładne, kółko zaokrąglone i w granicach.
 
 - **Kod**  [zaokrąglenie podglądu i zatwierdzenie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/widgets.js#L75-L90).
 - **Przyczyna i skutek**  Przyciski szybkich ilości i kółko zmieniają `amt`, ale zaokrąglają wyłącznie wartość prezentowaną w polu. Zatwierdzenie odczytuje poprzednią, precyzyjniejszą liczbę. Gracz może wykonać operację na większej lub mniejszej ilości niż widzi w potwierdzeniu.
@@ -2265,12 +2301,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-243 · Import bez komunikatu zmienia nieobsługiwaną wersję drzewka na 1
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): inna wersja niż 1 jest odrzucana z opisem.
+
 - **Kod**  [domyślna wersja i kontrola importu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L31-L44), [przyjęcie znormalizowanej definicji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/trees/trees.js#L61-L65), [komunikat importu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/trees/trees.js#L194-L199).
 - **Przyczyna i skutek**  Normalizacja sprawdza nazwę formatu i tablicę węzłów, lecz pomija jawne pole wersji. Wynik otrzymuje wersję 1 nawet dla pliku deklarującego wersję 2, co może ukryć potrzebę migracji i utratę nowych pól.
 - **Potwierdzenie w Node.js**  Wejście `{format: 'gamelab-tree', version: 2, nodes: []}` zwróciło format z `version: 1` bez błędu. Dotychczasowy import bez pola wersji również zwrócił wersję 1.
 - **Propozycja**  Rozróżniać starszy zapis bez wersji od zapisu deklarującego nieobsługiwaną wersję. Odrzucić tę drugą sytuację z komunikatem lub przeprowadzić jawną migrację.
 
 ### P-244 · Pusta lista wymaganych rodziców przepuszcza zakup mimo błędu Doktora
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): „wszyscy rodzice” wymaga przynajmniej jednego rodzica.
 
 - **Kod**  [otwieranie gałęzi i warunek rodziców](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L89-L106), [sprawdzenie oraz zakup](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L116-L125), [diagnostyka brakującego rodzica](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L197-L204).
 - **Przyczyna i skutek**  Dla `all: true` warunek `every()` zwraca prawdę na pustej liście. Doktor uznaje węzeł za nieprawidłowy i opisuje go jako niemożliwy do kupienia, a mechanizm zakupu widzi go jako dostępny. Taki stan może zostać po usunięciu ostatniego połączenia w laboratorium.
@@ -2279,12 +2319,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-245 · Statystyki drogi liczą cenę inaczej niż zakupy
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): jedna funkcja ceny dla zakupów i statystyk.
+
 - **Kod**  [cena pierwszego i następnych poziomów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L109-L125), [obliczanie kosztu drogi i wszystkich poziomów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L164-L188).
 - **Przyczyna i skutek**  Kupowanie zaokrągla cenę poziomu, podobnie jak łączna suma w statystykach. Koszt drogi dodaje surowe `n.cost`. Ułamki są dopuszczone przez normalizację, więc podana cena drogi może różnić się od wydanych punktów albo zmienić wybór najtańszej trasy.
 - **Potwierdzenie w Node.js**  Dla pojedynczego ulepszenia o cenie 2,6 `costOf()` i łączna suma wyniosły 3. Statystyki najdłuższej i najdroższej drogi podały 2,6.
 - **Propozycja**  Użyć wspólnej funkcji kosztu poziomu w zakupie, obliczaniu ceny drogi oraz obliczaniu łącznego kosztu.
 
 ### P-246 · Powtórny import poprawnego drzewka może zgubić ostatni węzeł
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): limit liczy się razem z rdzeniem, a pominięte węzły zgłasza lekarz (`too-many`).
 
 - **Kod**  [limit węzłów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L37-L38), [obcinanie tablicy i wstawienie rdzenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/gameui/tree/tree.js#L49-L64), [zapis do pliku i ponowny import](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/trees/trees.js#L186-L199).
 - **Przyczyna i skutek**  Limit jest nakładany przed dodaniem domyślnego rdzenia, więc pierwszy wynik może mieć 1001 węzłów. Ponowna normalizacja ucina końcową pozycję z tego wyniku. Diagnostyka powtórzonych ID wykorzystuje `dropped`, które nie zawiera węzłów usuniętych przez limit.
@@ -2293,12 +2337,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-247 · Potwierdzenie usunięcia może przejść na węzeł w innym drzewku
 
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): potwierdzenie pamięta węzeł, nie jego id, i znika przy zmianie drzewka.
+
 - **Kod**  [zmiana bieżącego drzewka](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/trees/trees.js#L61-L65), [gromadzenie potwierdzenia po ID](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/trees/trees.js#L147-L157).
 - **Przyczyna i skutek**  Pierwsza próba usunięcia zapamiętuje samo ID przez trzy sekundy. Wczytanie innego drzewa zmienia zaznaczenie, ale nie unieważnia potwierdzenia. Po wybraniu węzła o tym samym ID w nowym drzewku kolejny Delete może od razu go usunąć.
 - **Potwierdzenie w Node.js**  Pierwsze wywołanie `deleteNode` uzbroiło usuwanie węzła `P1`. Po podmianie definicji funkcja usunęła `P2` o tym samym ID przy jego pierwszym żądaniu. Próbę przeprowadzono na funkcji laboratorium z kontrolowaną zmianą bieżącej definicji.
 - **Propozycja**  Czyścić potwierdzenie przy zmianie drzewa. Powiązać je z konkretną definicją i węzłem, aby późniejsze wywołanie zawsze wymagało właściwego potwierdzenia.
 
 ### P-248 · Wolniejszy odczyt starszego pliku może zastąpić nowszy import drzewka
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): liczy się ostatnio wybrany plik.
 
 - **Kod**  [asynchroniczne wczytywanie pliku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/trees/trees.js#L194-L199), [zastępowanie bieżącego drzewa](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/labs/trees/trees.js#L61-L65).
 - **Przyczyna i skutek**  Po `await f.text()` każde wywołanie bezwarunkowo podstawia definicję. Gdy odczyt pierwszego pliku dobiegnie końca po odczycie drugiego, wcześniejszy wybór podmienia drzewko oraz komunikat dla użytkownika.
@@ -2551,6 +2599,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Preferować pełną zgodność języka i regionu, po normalizacji zapisu tagu. Dopiero przy jej braku dobierać głos o tym samym języku.
 
 ### P-276 · Zamknięcie dialogu bez głosu może uciąć inną mowę na stronie
+
+> ✅ **Prawdziwe, naprawione** w 0.204.14 (2026-12-28): rozmowa ucisza tylko własną, trwającą wypowiedź.
 
 - **Kod**  [zamykanie dialogu także bez głosu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/gameui/gameui.js#L225-L237), [zatrzymywanie mowy kontrolera](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/gameui/sounds.js#L33-L40), [wspólna kolejka przeglądarki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/audio/voice/voicekit.js#L47-L63).
 - **Przyczyna i skutek**  Zamknięcie każdego dialogu wywołuje `stopVoice()`. Funkcja bezwarunkowo czyści globalną kolejkę syntezy także wtedy, gdy kontroler dialogu nie ma wypowiedzi. Może to przerwać głos zgłoszony przez inny moduł tej samej strony.

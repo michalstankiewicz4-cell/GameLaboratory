@@ -4,7 +4,7 @@
 // VoiceKit na szynie mowy (głos: pole `voice` w say albo definicja UI `voices: { postać: głos }`).
 // uiSounds(() => skórka) → { play(zdarzenie), voice(tekst, głos) → { end, stop } | null, stopVoice(), on }
 import { play as playSound } from '../audio/sfx/sfxkit.js';
-import { say as sayVoice, VOICE_PRESETS, silence } from '../audio/voice/voicekit.js';
+import { say as sayVoice, VOICE_PRESETS } from '../audio/voice/voicekit.js';
 import { mixer } from '../audio/mixer.js';
 import { getAsset } from '../scene/assets.js';
 import { resolveSkin } from './skins.js';
@@ -35,8 +35,10 @@ export function uiSounds(getSkin) {
       this.stopVoice();
       const mx = mixer(); mx.unlock();
       try { speaking = sayVoice(mx.ctx, mx.bus('voice'), text, vd, { mix: mx }); } catch (err) { speaking = null; if (window.LabLog) window.LabLog.add('warn', 'UI voice: ' + err.message); }
+      const mine = speaking; if (mine && mine.utterance && mine.utterance.addEventListener) for (const k of ['end', 'error']) mine.utterance.addEventListener(k, () => { if (speaking === mine) speaking = null; });
       return speaking;
     },
-    stopVoice() { if (speaking) { try { speaking.stop(); } catch { /* już */ } speaking = null; } silence(); },
+    // tylko własna, trwająca wypowiedź: głos przeglądarki ma jedną kolejkę na całą stronę
+    stopVoice() { if (speaking) { try { speaking.stop(); } catch { /* już */ } speaking = null; } },
   };
 }

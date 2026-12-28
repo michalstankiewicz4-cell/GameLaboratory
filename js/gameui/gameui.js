@@ -42,7 +42,7 @@ import { PcbView } from './tree/pcb.js';
 import { backgroundWatcher } from './tree/background.js';
 import { TREE_SAMPLES } from './tree/samples/index.js';
 import { getAsset } from '../scene/assets.js';
-import { createHud, HUD_TYPES } from './hud.js';
+import { createHud, HUD_TYPES, digitsOf } from './hud.js';
 import { createScreens } from './screens.js';
 import { applySkin } from './skins.js';
 import { SETTINGS_SCREENS } from '../core/settings.js';
@@ -83,6 +83,7 @@ export function normalizeUI(d, ctx = {}) {
     if ('steps' in o && !Array.isArray(o.steps)) delete o.steps; else if (o.steps) o.steps = o.steps.map(String);
     for (const k of ['low', 'fade']) if (k in o && !Number.isFinite(o[k])) delete o[k];
     if ('max' in o && !Number.isFinite(o.max) && typeof o.max !== 'string') delete o.max;
+    if ('digits' in o && digitsOf(o.digits) !== o.digits) delete o.digits;
     return o;
   }) : [];
   u.windows = Array.isArray(d.windows) ? d.windows.filter((x) => obj(x) && (typeof x.id === 'string' || typeof x.id === 'number') && String(x.id)).map((x) => {
@@ -90,6 +91,8 @@ export function normalizeUI(d, ctx = {}) {
     o.body = Array.isArray(x.body) ? x.body.filter((b) => obj(b) && BODY_TYPES.includes(b.type)).map((b) => textFields({ ...b }, ['text', 'label', 'bind', 'unit', 'tree', 'points'])) : [];
     return o;
   }) : [];
+  // dwa okna o jednym id: działa pierwsze (otwieranie, klawisz i zamykanie idą po id)
+  const ids = new Set(); u.windows = u.windows.filter((w) => { if (!ids.has(w.id)) return ids.add(w.id); console.warn(`game UI "${u.name}": two windows have the id "${w.id}" — only the first one is used`); return false; });
   if (obj(d.voices)) u.voices = { ...d.voices };
   return u;
 }
@@ -161,13 +164,15 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     }
     return trees.get(name);
   }
-  // kupno węzła: punkty ze ścieżki pierwszego bloku z tym drzewkiem (jego `points`), odjęte w stanie gry
+  // budżet jest jeden na drzewko: ścieżka punktów z pierwszego bloku, który ją podaje (ta sama w każdym oknie, w zakupie
+  // i w zapisie gry); bez ścieżki — bez limitu (∞)
+  const pointsPath = (name) => { const b = def.windows.flatMap((w) => w.body || []).find((x) => x.type === 'tree' && x.tree === name && x.points); return b ? b.points : null; };
+  const budget = (name) => { const path = pointsPath(name); return path ? +pick(S, path) || 0 : Infinity; };
   const txt = (v, what) => { if (typeof v !== 'string' && !(typeof v === 'number' && Number.isFinite(v))) throw new Error(`${what}: a text`); return v; };
   function buyTree(name, id) {
     if (typeof name !== 'string' || typeof id !== 'string') throw new Error('buy: the tree name and the node id — texts');
-    const t = treeOf(name), b = def.windows.flatMap((w) => w.body || []).find((x) => x.type === 'tree' && x.tree === name);
-    if (!t) return null;
-    const path = b && b.points, pts = path ? +pick(S, path) || 0 : Infinity, cost = t.state.costOf(id);
+    const t = treeOf(name); if (!t) return null;
+    const path = pointsPath(name), pts = budget(name), cost = t.state.costOf(id);
     if (!t.state.buy(id, pts)) { snd.play('deny'); return { bought: false, state: t.state.state(id), next: cost }; }
     snd.play('buy');
     if (path) S = place(S, path, pts - cost);
@@ -177,7 +182,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
   function treeBlock(b) {
     const t = treeOf(b.tree);
     if (!t) return h('p', {}, `No tree "${b.tree}".`);
-    const pts = () => +pick(S, b.points) || 0, pl = () => (document.documentElement.lang || '').startsWith('pl');
+    const pts = () => budget(b.tree), pl = () => (document.documentElement.lang || '').startsWith('pl');
     const name = () => (pl() && t.def.points.labelPl) || t.def.points.label;
     const head = h('div', { class: 'gTreePts' }), box = h('div', { class: 'gTree' });
     const bg = backgroundWatcher(() => t.def.background, () => { if (view instanceof PcbView) view.layout(); });
@@ -189,13 +194,14 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     el.dispose = () => { view.destroy(); bg.dispose(); };
     return el;
   }
+  const text = (x) => (x == null || typeof x === 'object' ? '—' : String(x));   // wartość ze stanu gry jako napis
   function winBody(w, keep) {
     return (w.body || []).map((b, i) => {
       if (b.type === 'tree') { if (!keep[i]) keep[i] = treeBlock(b); keep[i].update(); return keep[i]; }
       if (b.type === 'text') return h('p', {}, b.text || '');
       if (b.type === 'value') { const x = pick(S, b.bind); return h('div', { class: 'st' }, h('span', {}, b.label || b.bind), h('b', {}, (typeof x === 'number' ? +x.toFixed(2) : x ?? '—') + (b.unit ? ' ' + b.unit : ''))); }
       if (b.type === 'stats') { const o0 = pick(S, b.bind), o = o0 && typeof o0 === 'object' ? o0 : {}; return h('div', { class: 'gStats' }, Object.entries(o).map(([k, v]) => h('div', { class: 'st' }, h('span', {}, k), h('b', {}, String(v))))); }
-      if (b.type === 'list') { const a0 = pick(S, b.bind), a = Array.isArray(a0) ? a0 : []; return h('ul', { class: 'gList' }, a.map((x) => h('li', {}, typeof x === 'object' ? [h('span', {}, x.name), x.n != null ? h('b', {}, '×' + x.n) : null] : String(x)))); }
+      if (b.type === 'list') { const a0 = pick(S, b.bind), a = Array.isArray(a0) ? a0 : []; return h('ul', { class: 'gList' }, a.filter((x) => x != null).map((x) => h('li', {}, typeof x === 'object' ? [h('span', {}, text(x.name)), x.n != null ? h('b', {}, '×' + text(x.n)) : null] : String(x)))); }   // pusta pozycja — pominięta
       return null;
     });
   }
@@ -243,6 +249,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
   function onKey(e) {
     if (root.hidden || (e.target.closest && e.target.closest('input, textarea, select'))) return;
     if (dlgDone) {
+      if (e.key === 'Escape') { e.preventDefault(); dlgDone(-1); return; }   // rozmowa zamknięta bez wyboru; menu i okna — dopiero następny Esc
       const n = parseInt(e.key, 10);
       if (dlg._choices && n >= 1 && n <= dlg._choices) { e.preventDefault(); dlgDone(n - 1); }
       else if (!dlg._choices && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (typing) finishTyping(); else dlgDone(-1); }

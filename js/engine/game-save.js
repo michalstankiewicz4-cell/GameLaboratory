@@ -72,8 +72,8 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
   if (g.ui) {
     const trees = {}, points = {};
     for (const b of g.ui.def.windows.flatMap((w) => w.body || [])) {
-      if (b.type !== 'tree' || trees[b.tree]) continue;
-      const t = g.ui.tree(b.tree); if (t) trees[b.tree] = t.toJSON();
+      if (b.type !== 'tree') continue;
+      if (!trees[b.tree]) { const t = g.ui.tree(b.tree); if (t) trees[b.tree] = t.toJSON(); }
       if (b.points) points[b.points] = pickPath(g.ui.state, b.points);
     }
     if (Object.keys(trees).length) S.ui = { trees, points };

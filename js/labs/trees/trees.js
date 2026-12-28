@@ -58,10 +58,12 @@ function changed({ form = true } = {}) {
   rebuildStates(); view.layout(); view.selected = L.mode === 'edit' ? (linkFrom || selected) : null;
   if (form) showNode(); showBranches(); showChecks(); showTrial(); save();
 }
+let delArm = null;   // węzeł, którego usunięcie czeka na potwierdzenie
 function setTree(def, source) {
   const t = normalizeTree(def);   // zły zapis — błąd przed zmianą (bieżące drzewko zostaje)
   L.tree = t; L.source = source; L.levels = {}; selected = null; linkFrom = null;
-  L.nextId = 1; makeView(); showTreeForm(); changed();
+  delArm = null; L.nextId = 1; makeView();   // potwierdzenie usunięcia dotyczyło poprzedniego drzewka
+  showTreeForm(); changed();
 }
 
 /* ---------------- pasek: drzewko, tryb, narzędzie ---------------- */
@@ -144,10 +146,9 @@ function linkClick(id) {
   status(k >= 0 ? `Link removed: ${byId(linkFrom).name} → ${child.name}.` : `Linked: ${byId(linkFrom).name} → ${child.name}.`);
   linkFrom = null; selected = id; changed();
 }
-let delArm = null;
 function deleteNode(id) {
   const n = byId(id); if (!n || n.kind === 'core') { status("The core can't be deleted."); return; }
-  if (delArm !== id) { delArm = id; status(`Delete ${n.name}? Once more to delete.`); setTimeout(() => { if (delArm === id) delArm = null; }, 3000); return; }
+  if (delArm !== n) { delArm = n; status(`Delete ${n.name}? Once more to delete.`); setTimeout(() => { if (delArm === n) delArm = null; }, 3000); return; }
   delArm = null; L.tree.nodes = L.tree.nodes.filter((x) => x.id !== id);
   for (const x of L.tree.nodes) x.parents = x.parents.filter((p) => p !== id);
   selected = null; changed(); status(`Deleted: ${n.name}.`);
@@ -192,9 +193,11 @@ $('exportBtn').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 $('importBtn').onclick = () => $('importFile').click();
+let importNo = 0;   // liczy się ostatnio wybrany plik — wolniejszy odczyt starszego przepada
 $('importFile').onchange = async () => {
+  const no = ++importNo;
   const f = $('importFile').files[0]; if (!f) return;
-  try { setTree(JSON.parse(await f.text()), 'new'); fillTreeSel(); status(`Imported: ${L.tree.name}.`); } catch (e) { status(`Not a tree: ${e.message}`); }
+  try { const text = await f.text(); if (no !== importNo) return; setTree(JSON.parse(text), 'new'); fillTreeSel(); status(`Imported: ${L.tree.name}.`); } catch (e) { if (no !== importNo) return; status(`Not a tree: ${e.message}`); }
   $('importFile').value = '';
 };
 

@@ -25,11 +25,17 @@ export function createScreens(root, { onAction, getState, setState }) {
   let defs = {}, current = null;
   const history = [];
 
-  function setPath(path, v) {
-    if (!safePath(path)) return;   // __proto__ i podobne — nic (ochrona prototypów)
-    const s = getState(), keys = path.split('.'), last = keys.pop();
-    const o = keys.reduce((a, k) => (a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}), s);
-    o[last] = v; setState(s);
+  const setPath = (path, v) => setPaths([[path, v]]);
+  // kilka wartości naraz (preset): stan i słuchacze dostają od razu komplet, jeden raz
+  function setPaths(list) {
+    const s = getState(), ok = list.filter(([path]) => safePath(path));   // __proto__ i podobne — nic (ochrona prototypów)
+    if (!ok.length) return;
+    for (const [path, v] of ok) {
+      const keys = path.split('.'), last = keys.pop();
+      const o = keys.reduce((a, k) => (a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}), s);
+      o[last] = v;
+    }
+    setState(s);
     marks.forEach((f) => f());   // przyciski presetów: zaznaczenie po każdej zmianie (ręczna zmiana — preset „własny”)
   }
   let marks = [];
@@ -58,7 +64,7 @@ export function createScreens(root, { onAction, getState, setState }) {
       const sets = it.presets || GFX_PRESETS;
       const ids = Object.keys(sets);
       const box = h('div', { class: 'choices' }, Object.entries(sets).map(([id, v]) => btn(L(v) || id[0].toUpperCase() + id.slice(1), () => {
-        for (const [k, x] of Object.entries(v)) if (k !== 'label' && k !== 'labelPl') setPath(it.bind + '.' + k, x);
+        setPaths(Object.entries(v).filter(([k]) => k !== 'label' && k !== 'labelPl').map(([k, x]) => [it.bind + '.' + k, x]));
         if (current) draw(current);
       })));
       const mark = () => { const now = pick(getState(), it.bind + '.preset'); [...box.children].forEach((b, i) => b.classList.toggle('on', ids[i] === now)); };   // preset, na którym jest gracz
@@ -125,11 +131,12 @@ export function createScreens(root, { onAction, getState, setState }) {
     current = id; el.hidden = false; draw(id); onAction('screen', id);
     return true;
   }
-  function back() { if (history.length) { current = history.pop(); draw(current); onAction('screen', current, 'back'); } else hide(); }   // 'back' — dźwięk powrotu
+  function back() { while (history.length && !defs[history[history.length - 1]]) history.pop(); if (history.length) { current = history.pop(); draw(current); onAction('screen', current, 'back'); } else hide(); }   // 'back' — dźwięk powrotu
   function hide() { const was = !el.hidden; if (waiting) waiting(); el.hidden = true; current = null; history.length = 0; onAction('resume', null, was ? 'closed' : ''); }   // 'closed' — menu było otwarte (dźwięk)
   return {
     el, show, back, hide,
-    build(screens = {}) { defs = screens; if (current && !defs[current]) hide(); else if (current) draw(current); },
+    // ekran, którego nie ma w nowej definicji, znika też z historii cofania
+    build(screens = {}) { defs = screens; history.splice(0, history.length, ...history.filter((id) => defs[id])); if (current && !defs[current]) hide(); else if (current) draw(current); },
     get current() { return current; },
     get open() { return !el.hidden; },
     refresh() { if (current) draw(current); },

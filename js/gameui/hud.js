@@ -19,6 +19,8 @@ export const ANCHORS = ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'];
 // dołącza dzieci bez pustych (brak podpisu, jednostki)
 const add = (el, ...kids) => el.append(...kids.filter((k) => k != null));
 
+/** Miejsca po przecinku liczby na HUD: całkowite 0–6; brak albo zła wartość — 0. */
+export const digitsOf = (x) => (Number.isInteger(x) && x >= 0 && x <= 6 ? x : 0);
 export function createHud(root) {
   const zones = Object.fromEntries(ANCHORS.map((a) => [a, h('div', { class: 'gZone ' + a })]));
   const el = h('div', { class: 'gHud' }, Object.values(zones));
@@ -39,8 +41,9 @@ export function createHud(root) {
       };
     } else if (d.type === 'value') {
       const v = h('b', { class: 'gVal' }), u = d.unit || d.unitBind ? h('span', { class: 'gUnit' }, d.unit || '') : null;
+      const digits = digitsOf(d.digits);
       add(box, label, v, u);
-      it.update = (s) => { const x = pick(s, d.bind); v.textContent = typeof x === 'number' ? x.toFixed(d.digits ?? 0) : (x ?? '—'); if (d.unitBind) u.textContent = pick(s, d.unitBind) ?? ''; };
+      it.update = (s) => { const x = pick(s, d.bind); v.textContent = typeof x === 'number' ? x.toFixed(digits) : (x ?? '—'); if (d.unitBind) u.textContent = pick(s, d.unitBind) ?? ''; };
     } else if (d.type === 'text') {
       const v = h('span', { class: 'gText' }, d.text || '');
       add(box, label, v);

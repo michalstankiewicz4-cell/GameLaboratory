@@ -62,13 +62,16 @@ Strona z UI gry linkuje `js/gameui/css/gameui.css` (CSP: style tylko z `'self'`;
   `stats` (obiekt → wiersze), `list` (napisy albo `{ name, n }`), `tree` (drzewko ulepszeń: `{ type: 'tree', tree:
   'nazwa', points: 'ścieżka' }` — zasób `tree` albo przykład o tej nazwie, widok z pola drzewka `view`; kliknięcie kupuje
   za punkty ze stanu gry i odejmuje je, akcja `buy` z `{ tree, id, level, cost, effects }`; okno z drzewkiem jest
-  szersze; `ui.tree(nazwa)` — stan gracza, `ui.buy(nazwa, węzeł)`; opis: [trees.md](trees.md)). Esc zamyka okna.
+  szersze; budżet jest jeden na drzewko — ścieżka z pierwszego bloku, który ją podaje, a bez niej bez limitu (∞);
+  `ui.tree(nazwa)` — stan gracza, `ui.buy(nazwa, węzeł)`; opis: [trees.md](trees.md)). Esc zamyka okna.
 - **Sprawdzanie** (`normalizeUI` — edytor, zasób, API, scena): ekran musi być obiektem, `items` — listą (inaczej pusta),
   pozycja — obiektem; liczby suwaka skończone, `options` / `actions` — listy, `presets` — obiekt; HUD — tylko rodzaje
-  z `HUD_TYPES`, `steps` — lista; okno potrzebuje `id`, `body` — lista bloków `text` / `value` / `stats` / `list` / `tree`.
+  z `HUD_TYPES`, `steps` — lista, `digits` — całkowite 0–6; okno potrzebuje własnego `id` (powtórzone odpada, z ostrzeżeniem
+  w dzienniku), `body` — lista bloków `text` / `value` / `stats` / `list` / `tree`.
   Zła pozycja odpada, pole złego typu — jak brak pola; wartości ze stanu gry dla `list` / `stats` innego typu — puste.
 - **Okno dialogowe:** `ui.say({ who, text, choices, side })` → wybór (indeks) albo −1; bez `who` — narrator (kursywą,
-  na środku). Tekst pisany po literze; klik, Enter albo spacja — dalej; wybory klikiem albo 1–9.
+  na środku). Tekst pisany po literze; klik, Enter albo spacja — dalej; wybory klikiem albo 1–9;
+  Esc zamyka bez wyboru (−1).
 
 ## Skórki
 
@@ -96,7 +99,7 @@ widżet sam przelicza je na swoją nakładkę). Teksty w języku gry.
 | `createCard(root, { emptyTitle, foldTitle })` | karta w prawym górnym rogu: `add(klucz, element)` — części (element zostaje gry), `show(klucz \| null, tytuł)`; zwijana ▾ |
 | `createRing(root)` | pierścień czynności: `set([{ icon, label, fn, on, dis }], po)`, `at(x, y, widoczny)` co klatkę, `hide()` |
 | `createTip(root)` | podpis przy kursorze: `tip(tekst, x, y, rodzaj)` — `ok`, `bad`, `info`, `hover`; pusty tekst chowa |
-| `createAmount(root)` | okienko ilości: `ask({ title, unit, value, max, step, digits, presets, all, wheel, ok, cancel, note, at, onOk })` — szybkie przyciski, pole liczby, kółko myszy, Enter |
+| `createAmount(root)` | okienko ilości: `ask({ title, unit, value, max, step, digits, presets, all, wheel, ok, cancel, note, at, onOk })` — szybkie przyciski, pole liczby, kółko myszy, Enter; zatwierdza dokładnie to, co widać w polu |
 | `createMenu(root)` | menu kontekstowe: `open(x, y, [{ label, fn, sub }])`, `close()` |
 | `createDock(root, { drawers, quick, onOpen })` | pasek ikon na dole: szuflady `{ id, icon, label, node }` (otwiera się jedna; jeszcze raz — zamyka) i przyciski `{ icon, label, fn }` za kreską |
 | `createToast(root)` | dymek nad paskiem: `show(tekst, sekundy)`, `step(dt)` co klatkę |

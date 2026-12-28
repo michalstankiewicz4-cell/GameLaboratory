@@ -75,7 +75,12 @@ Stan gracza: `{ levels: { id: poziom }, spent }` (`TreeState.toJSON()` / `load()
 - W edycji widok pokazuje drzewko „wszystko kupione” (kolory gałęzi), a podpowiedź — poziom, kąt, rodzaj i notatkę.
 - Sprawdzenie (`checkTree`): `duplicate-id`, `missing-parent`, `no-parent`, `self-parent`, `cycle` (błędy);
   `no-text`, `no-effect` (do kupienia, a nic nie robi), `unknown-branch`, `unreachable` (każda droga przez węzeł
-  „wkrótce” albo nieosiągalny) — ostrzeżenia; `free`, `hub-cost` — informacje.
+  „wkrótce” albo nieosiągalny), `mixed-effect` (ta sama premia raz jako liczba, raz jako „włączone” — liczy się
+  liczba), `too-many` (węzły ponad limit 1000, razem z rdzeniem — pominięte) — ostrzeżenia; `free`, `hub-cost`
+  (koszt i premia rozgałęzienia nie działają) — informacje.
+- Import (`normalizeTree`): plik w wersji innej niż 1 — błąd z opisem; brak rdzenia — dodany pod wolnym id (`core`,
+  a gdy zajęte, `core-2`…). „Wszyscy rodzice” bez rodziców nie otwiera węzła. Drogi w statystykach: najtańsze dojście
+  od rdzenia, bez węzłów „wkrótce”, w cenach zakupów.
 - Zapis pracy: `localStorage['gamelab.trees']`; zapisane drzewka: zasób z nazwą `tree` (`js/scene/assets.js`).
 
 ## W UI gry

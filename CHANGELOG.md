@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.14 — 2026-12-28 (błędy z audytu GPT: UI gry i drzewka)
+
+Ostatnie 25 zgłoszeń z `AUDYT_POLIGONU.md`, wszystkie prawdziwe, każde z próbą. Audyt jest zamknięty: z 398 zgłoszeń naprawionych
+396, nieprawdziwe 2. Edytor sceny **0.89.8**.
+
+- **UI gry 1.11.1**: to samo drzewko w dwóch oknach ma jeden budżet. Esc zamyka rozmowę. Wybór jakości grafiki to jedna zmiana, a nie
+  sześć. Cofanie w menu omija usunięte ekrany, pusta pozycja listy nie psuje okna, a rozmowa bez głosu nie ucina innej mowy.
+- **Drzewka 1.1.11**: premia nie zależy od kolejności zakupów, a rozgałęzienie jej nie daje. Statystyki liczą drogę w cenach zakupów
+  i bez węzłów „wkrótce”. Ponowny import nie gubi węzłów, nowsza wersja pliku daje jasny błąd, a potwierdzenie usunięcia nie
+  przechodzi na inne drzewko. W małym oknie mieszczą się wszystkie poziomy.
+- **Gra chemiczna 0.11.3**: okienko ilości zatwierdza dokładnie tę liczbę, którą pokazuje.
+
 ## Program 0.204.13 — 2026-12-28 (błędy z audytu GPT: laboratoria, wspólne okna i narzędzia)
 
 Naprawionych 51 zgłoszeń z `AUDYT_POLIGONU.md`, wszystkie prawdziwe, każde z próbą. Zostały tylko te o UI gry. Edytor sceny **0.89.7**.

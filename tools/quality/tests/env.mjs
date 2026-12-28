@@ -16,7 +16,7 @@ export const copy = (x) => JSON.parse(JSON.stringify(x));
 export async function createEnv(root) {
   let s = 12345; Math.random = () => { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x7fffffff; };
   const mem = new Map();
-  globalThis.window = globalThis; globalThis.addEventListener ||= () => {};
+  globalThis.window = globalThis; globalThis.addEventListener ||= () => {}; globalThis.removeEventListener ||= () => {};
   globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k), key: (i) => [...mem.keys()][i], get length() { return mem.size; } };
   // płótno: rysowanie nic nie robi, odczyt obrazu oddaje puste piksele
   const ctx = () => new Proxy({}, { get: (_, k) => (k === 'canvas' ? {} : (...a) => (/create|get/.test(String(k)) ? { data: new Uint8ClampedArray(4 * Math.max(1, a[2] || a[0] || 1) * Math.max(1, a[3] || a[1] || 1)), addColorStop() {} } : undefined)) });

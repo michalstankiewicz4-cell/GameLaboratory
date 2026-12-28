@@ -79,11 +79,13 @@ export function createAmount(root) {
     const max = Number.isFinite(o.max) ? Math.max(0, o.max) : Infinity, digits = o.digits ?? 1, fmt = o.fmt || ((x) => String(x));
     let amt = Math.min(max, Math.max(0, +o.value || 0));
     const inp = h('input', { type: 'number', min: 0, step: o.step ?? 1, value: String(amt) });
-    const set = (x) => { amt = Math.max(0, Math.min(max, +x || 0)); inp.value = String(+amt.toFixed(digits)); };
+    // pole pokazuje dokładnie to, co zostanie zatwierdzone. Kółko zaokrągla ilość do miejsc pola; szybkie wartości
+    // i „wszystko” są dokładne (exact)
+    const set = (x, exact) => { const v = Math.max(0, Math.min(max, +x || 0)), r = exact ? v : Math.min(max, +v.toFixed(digits)); amt = r; inp.value = String(r); };
     inp.oninput = () => { amt = Math.max(0, Math.min(max, +inp.value || 0)); };
     el.onwheel = (e) => { e.preventDefault(); if (o.wheel) set(o.wheel(amt, e.deltaY < 0 ? 1 : -1)); };
-    const quick = (o.presets || []).filter((x) => x <= max).map((x) => { const b = h('button', { type: 'button' }, fmt(x)); b.onclick = () => set(x); return b; });
-    if (Number.isFinite(max) && o.all) { const b = h('button', { type: 'button' }, o.all); b.onclick = () => set(max); quick.push(b); }
+    const quick = (o.presets || []).filter((x) => x <= max).map((x) => { const b = h('button', { type: 'button' }, fmt(x)); b.onclick = () => set(x, true); return b; });
+    if (Number.isFinite(max) && o.all) { const b = h('button', { type: 'button' }, o.all); b.onclick = () => set(max, true); quick.push(b); }
     const go = h('button', { type: 'button', class: 'primary' }, o.ok || 'OK'), cancel = h('button', { type: 'button' }, o.cancel || 'Cancel');
     go.onclick = () => { const a = amt; close(); if (a > 0 && o.onOk) o.onOk(a); };
     cancel.onclick = close;
