@@ -3,6 +3,23 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.204.9 — 2026-12-28 (błędy z audytu GPT: film)
+
+Sprawdzone 45 zgłoszeń o filmie z `AUDYT_POLIGONU.md`: wszystkie prawdziwe, każde z próbą, która na starym kodzie wykazuje błąd. Gotowe
+filmy (przykłady i odcinki) mają te same kwestie i napisy co dotąd. **Studio filmowe 0.8.3**, **kamera filmowa 0.6.4**, **player 0.5.2**.
+
+- **Dialog**: głos i napis są w filmie tylko wtedy, gdy film pokazuje tę chwilę. Cięcie do innej sceny je urywa, a kwestia zaczęta przed
+  ujęciem jest słyszana od środka. Kogo nie ma w aucie albo w fotelu, tego nie słychać, a lekarz filmu to zgłasza.
+- **Montaż**: klucze korekcji barwnej działają na obrazie. Przenikanie dłuższe od ujęcia kończy się razem z nim. Krzywe nie wychodzą poza
+  zakres parametru, a droga przy skokowej prędkości jest dokładna.
+- **Oś czasu i okna**: krawędź ujęcia da się przeciągnąć jednym ruchem, edycja trzyma się swojej kwestii i slajdu, zmiana urządzenia nie
+  kasuje kluczy obiektywu i korekcji.
+- **Nagrywanie**: brak kodeka dźwięku jest zgłaszany od razu, zamiast niemego pliku. W kamerze filmowej zmiana ustawień w trakcie nagrania
+  czeka na jego koniec. Błąd dźwięku nie zawiesza eksportu.
+- **Player**: przypadkowy plik JSON nie trafia do galerii, a uszkodzony wpis jej nie blokuje. Lista nagrań nie czyta całych filmów z dysku;
+  dawne nagrania przechodzą do nowej galerii same.
+- **Kontrola jakości**: próba dwóch szybkich zmian czeka na nowe klatki, bo na wolnej maszynie zgłaszała fałszywy alarm (ciała niebieskie).
+
 ## Program 0.204.8 — 2026-12-28 (błędy z audytu GPT: świat gry, pogoda, dźwięk, zachowania)
 
 Sprawdzone 44 zgłoszenia z `AUDYT_POLIGONU.md`: wszystkie prawdziwe, każde z próbą, która na starym kodzie wykazuje błąd. Porównane sceny

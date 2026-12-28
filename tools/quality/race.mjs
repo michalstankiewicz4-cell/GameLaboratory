@@ -4,6 +4,8 @@
 //   Podpis stanu: obraz — suma narysowanych wierzchołków w klatce (na prototypach WebGL), tekst — okna laboratorium bez
 //   Wydajności. Najpierw spokojnie: B, A, B; podpis liczy się tylko wtedy, gdy B wyszło dwa razy tak samo i inaczej niż A
 //   (losowe i ruchome sceny odpadają same). Potem szybko: A i B — naraz i w kilku chwilach liczenia A.
+//   Cisza liczy się w klatkach, nie w samym czasie: gdy maszyna liczy klatkę sekundami, na ekranie jest jeszcze poprzedni
+//   wybór (fałszywy alarm na maszynie CI: ciała niebieskie, 0.204.7) — bez trzech nowych klatek nie ma wyniku.
 //   race/stale — po szybkiej zmianie na B stan jest taki jak po A, powtórzone dwa razy;
 //   race/no-switch — sprawdzenie nie ruszyło (niepełne); strona bez list albo bez porównywalnych podpisów — bez zgłoszenia.
 //   probeRace({ browser, base, url, timeout, log }) → findings
@@ -15,7 +17,7 @@ const MAX_SELECTS = 4, PATIENCE = 20000,   // najdłuższe czekanie na spokój p
 
 // licznik wierzchołków w klatce: przed skryptami strony, na prototypach obu kontekstów
 function hookDraws() {
-  const s = (window.__draws = { now: 0, last: 0 });
+  const s = (window.__draws = { now: 0, last: 0, ticks: 0 });
   for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
     if (!C) continue;
     for (const [name, i, n] of [['drawArrays', 2, -1], ['drawElements', 1, -1], ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) {
@@ -23,7 +25,7 @@ function hookDraws() {
       C.prototype[name] = function (...a) { s.now += a[i] * (n < 0 ? 1 : a[n]); return f.apply(this, a); };
     }
   }
-  const tick = () => { if (s.now) { s.last = s.now; s.now = 0; } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  const tick = () => { s.ticks++; if (s.now) { s.last = s.now; s.now = 0; } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
 }
 
 // strona próbna: dwie pozycje, pierwsza liczy się dłużej; guard — wynik starszego żądania odrzucany
@@ -58,10 +60,10 @@ export async function probeRace({ browser, base, url, timeout = 60000, log = () 
       const eq = (a, b) => ({ draw: a.draw === b.draw, text: a.text === b.text });
       // stan spokojny: bez karty ładowania i podpis bez zmian przez 1,25 s (strona może liczyć po cichu) albo koniec cierpliwości
       const settle = async () => {
-        const t = performance.now(); await wait(250); let a = sign(), took = 0, quiet = 0;
+        const t = performance.now(), n0 = window.__draws.ticks, fresh = () => window.__draws.ticks - n0 >= 3; await wait(250); let a = sign(), took = 0, quiet = 0, n = n0;
         for (let i = 0; i < 80 && performance.now() - t < PATIENCE; i++) { await wait(250); if (document.querySelector('.labLoad')) { took = performance.now() - t; quiet = 0; continue; }
-          const b = sign(), e = eq(a, b); a = b; if (e.draw && e.text) { if (++quiet >= 5) break; } else { quiet = 0; took = performance.now() - t; } }
-        return Object.assign(a, { took: Math.max(took, 120) });   // took — do ostatniej zmiany na stronie
+          const b = sign(), e = eq(a, b), moved = window.__draws.ticks !== n; a = b; n = window.__draws.ticks; if (e.draw && e.text) { if (moved && fresh() && ++quiet >= 5) break; } else { quiet = 0; took = performance.now() - t; } }
+        return Object.assign(a, { took: Math.max(took, 120), fresh: fresh() });   // took — do ostatniej zmiany na stronie
       };
       const pick = (s, i) => { s.selectedIndex = i; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); };
       const stale = [], done = [], late = () => performance.now() - t0 > BUDGET;
@@ -77,7 +79,7 @@ export async function probeRace({ browser, base, url, timeout = 60000, log = () 
           done.push(s.id || s.name || s.options[0].text);
           for (const gap of GAPS) {
             if (late()) break;
-            const quick = async () => { pick(s, A); if (gap) await wait(gap * a1.took); pick(s, B); const x = await settle(), e = eq(x, a1); return use.filter((k) => e[k]); };
+            const quick = async () => { pick(s, A); if (gap) await wait(gap * a1.took); pick(s, B); const x = await settle(), e = eq(x, a1); return x.fresh ? use.filter((k) => e[k]) : []; };
             const bad = await quick(); if (!bad.length || s.selectedIndex !== B) continue;
             const again = await quick();
             if (again.length && s.selectedIndex === B) { stale.push({ list: s.id || s.name || '?', a: s.options[A].text, b: s.options[B].text, gap: Math.round(gap * a1.took), by: again }); break; }

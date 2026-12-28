@@ -14,7 +14,8 @@ import { loadState, pick } from '../shared/saved.js';
 import { POLONEZ } from '../film-camera/set.js';
 import { SENSORS, ASPECTS, STOPS, frameOnSensor, apertureDiameter, exposureTime, shutterText } from '../../render/film/lens.js';
 import { RIGS, rigsOf, rigDefaults, PATH_DEFAULT } from '../../render/film/rigs.js';
-import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine, normalizeSlide, SETS, rolesOf, tracksOf, GAZES, PLACES, BIRD_DO, BIRD_SPOTS, normalizeStudio } from '../../render/film/edit.js';
+import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine, normalizeSlide, SETS, rolesOf, tracksOf, GAZES, PLACES, BIRD_DO, BIRD_SPOTS, normalizeStudio, isProject, inDur, SHOT_DUR, WORLD_RANGE } from '../../render/film/edit.js';
+import { onGestureEnd } from '../../core/gesture.js';
 import { CHARACTER_LIST, GESTURES, listed } from '../../models/characters/list.js';
 import { loadPack, packNow, packName, lineOf } from '../../audio/voice/voice-pack.js';
 import { speak } from '../../audio/speech/speechkit.js';
@@ -36,7 +37,7 @@ const S = loadState(KEY, DEFAULTS, CHOICES);
 const saveUI = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 let P = (() => { try { const raw = localStorage.getItem(PKEY); return normalizeProject(raw ? JSON.parse(raw) : SAMPLE); } catch { return normalizeProject(SAMPLE); } })();
 const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch { /* prywatny tryb */ } };
-let selLine = -1, sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, L = layout(P), total = duration(P);
+let selLine = -1, selSlide = -1, sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, L = layout(P), total = duration(P);
 
 /* ---------------- świat i klatka (silnik filmu, wspólny z playerem) ---------------- */
 if (window.LabLoad) window.LabLoad.step(tx('Plan zdjęciowy', 'Film set'), 0.3);
@@ -44,7 +45,14 @@ const TLH = () => ($('timeline') ? $('timeline').offsetHeight : 0);
 const E = createFilmEngine($('view'), { project: () => P, inset: TLH });
 const { stage, scene, camera, renderer, shootA, shootB, comp } = E;
 let set = null;   // plan zdjęciowy projektu (droga albo studio)
-const applyWorld = () => { E.load(); set = E.set; E.ready().then(() => { set = E.set; dirty = true; if (ready0) buildTimeline(); }); };
+const applyWorld = () => { tidy(); E.load(); set = E.set; E.ready().then(() => { set = E.set; dirty = true; if (ready0) buildTimeline(); }); };
+// projekt w poprawnej postaci — zanim trafi do świata i do zapisu, więc oba mają to samo; zaznaczona kwestia i slajd zostają te
+// same, gdy lista porządkuje się po czasie
+function tidy() {
+  const follow = (list, i, norm) => (i < 0 ? i : list.map((x, k) => ({ k, at: norm(x).at })).sort((a, b) => a.at - b.at).findIndex((x) => x.k === i));
+  selLine = follow(P.lines, selLine, (l) => normalizeLine(l, P.world.set)); selSlide = follow(P.world.studio.slides, selSlide, normalizeSlide);
+  P = normalizeProject(P);
+}
 let ready0 = false;   // okna i oś czasu zbudowane
 const inStudio = () => P.world.set === 'studio';
 const filmOf = (w) => E.filmOf(w);
@@ -79,7 +87,8 @@ function hud() {
 const tc = (s) => { const f = Math.floor(s * P.fps + 1e-6), fr = f % P.fps, sec = Math.floor(f / P.fps); return [Math.floor(sec / 60), sec % 60, fr].map((x) => String(x).padStart(2, '0')).join(':'); };
 
 /* ---------------- oś czasu ---------------- */
-const pps = () => { const w = $('tlTracks').clientWidth - 8; return w / Math.max(1, total); };
+let hold = 0;   // skala osi zatrzymana na czas przeciągania krawędzi ujęcia (px na s)
+const pps = () => { if (hold) return hold; const w = $('tlTracks').clientWidth - 8; return w / Math.max(1, total); };
 function buildTimeline() {
   const k = pps(), ruler = $('tlRuler'), shots = $('tlShots'), titles = $('tlTitles'), keys = $('tlKeys');
   const step = [0.5, 1, 2, 5, 10, 30, 60].find((s) => s * k >= 48) || 60;
@@ -93,13 +102,14 @@ function buildTimeline() {
     const edge = el('i', { className: 'tlEdge', title: tx('Przeciągnij — długość ujęcia', 'Drag — the shot length') }); b.append(edge);
     b.onpointerdown = (e) => {
       if (e.target === edge) { dragEdge(e, x); return; }
-      sel = x.k; selTitle = -1; T = x.start + (s.in.type === 'dissolve' ? s.in.dur : 0) + 0.001; playing = false; dirty = true; buildTimeline(); showShot(); showTitles();
+      sel = x.k; selTitle = -1; T = Math.min(x.end - 1e-3, x.start + (s.in.type === 'dissolve' ? inDur(s) : 0) + 0.001); playing = false; dirty = true; buildTimeline(); showShot(); showTitles();
     };
     return b;
   }));
   // klucze: zaznaczone ujęcie (przeciąganie — inna chwila klucza) i akcja (prędkość, trąba — w czasie filmu, gdzie akcja jest w kadrze)
   const ks = [], x0 = L[sel];
   for (const [path, tr] of Object.entries(x0.shot.anim)) tr.keys.forEach((key, i) => {
+    if (key.t > x0.shot.dur) return;   // klucz za końcem skróconego ujęcia: zostaje (okno Klucze), ale nie leży na sąsiednim ujęciu
     const d = el('i', { className: 'tlKey', textContent: '◆', title: `${path}: ${+key.v.toFixed(2)} (${key.t.toFixed(2)} ${tx('s ujęcia', 's into the shot')})` });
     d.style.insetInlineStart = (x0.start + key.t) * k + 'px'; d.onpointerdown = (e) => dragKey(e, path, i); ks.push(d);
   });
@@ -108,13 +118,13 @@ function buildTimeline() {
     d.style.insetInlineStart = (y.start + key.t - y.world) * k + 'px'; d.onpointerdown = () => { T = y.start + key.t - y.world; playing = false; dirty = true; }; ks.push(d);
   }
   keys.replaceChildren(...ks);
-  $('tlLines').replaceChildren(...(set ? set.lines : []).map((l, i) => {
-    const at0 = filmOf(l.at); if (at0 == null) return null;
+  $('tlLines').replaceChildren(...(set ? set.lines : []).flatMap((l, i) => E.spans(l.at, l.at + l.plan.end).map((s) => {   // tam, gdzie film ją pokazuje
+    const at0 = s.start;
     const b = el('div', { className: 'tlLine ' + l.who + (i === selLine ? ' sel' : ''), textContent: `${roleMark(l.who)}: ${l.text}`, title: `${roleName(l.who)} (${tx('akcja', 'action')} ${l.at.toFixed(2)} s): ${l.text}` });
-    b.style.insetInlineStart = at0 * k + 'px'; b.style.inlineSize = Math.max(4, l.plan.end * k) + 'px';
-    b.onpointerdown = () => { selLine = i; T = at0 + Math.min(0.5, l.plan.end / 2); playing = false; dirty = true; showLines(); buildTimeline(); };
+    b.style.insetInlineStart = at0 * k + 'px'; b.style.inlineSize = Math.max(4, s.dur * k) + 'px';
+    b.onpointerdown = () => { selLine = i; T = at0 + Math.min(0.5, s.dur / 2); playing = false; dirty = true; showLines(); buildTimeline(); };
     return b;
-  }).filter(Boolean));
+  })));
   titles.replaceChildren(...P.titles.map((t, i) => {
     const b = el('div', { className: 'tlTitle ' + t.kind + (i === selTitle ? ' sel' : ''), textContent: t.text.split('\n')[0], title: `${tk(TITLE_KINDS[t.kind])}: ${t.text}` });
     b.style.insetInlineStart = t.at * k + 'px'; b.style.inlineSize = Math.max(4, t.dur * k) + 'px';
@@ -127,10 +137,15 @@ const roleName = (who) => { const h = who === 'hostA' || who === 'hostB' ? liste
 const roleMark = (who) => (who === 'hostA' ? 'A' : who === 'hostB' ? 'B' : roleName(who)[0]);
 function playhead() { const k = pps(); $('tlHead').style.insetInlineStart = (4 + T * k) + 'px'; }
 const snap = (x) => Math.round(x * P.fps) / P.fps;
+// krawędź ujęcia: w czasie przeciągania klocki tylko zmieniają miejsce i szerokość (uchwyt trzyma wskaźnik, więc musi zostać na
+// osi), a oś buduje się od nowa po puszczeniu
 function dragEdge(e, x) {
-  e.stopPropagation(); const k = pps(), x0 = e.clientX, d0 = x.shot.dur; const tgt = e.target; tgt.setPointerCapture(e.pointerId);
-  tgt.onpointermove = (m) => { P.shots[x.k].dur = Math.max(0.25, snap(d0 + (m.clientX - x0) / k)); changedProject(false); };
-  tgt.onpointerup = () => { tgt.onpointermove = tgt.onpointerup = null; changedProject(); };
+  e.stopPropagation(); const k = pps(), x0 = e.clientX, d0 = x.shot.dur, tgt = e.target; tgt.setPointerCapture(e.pointerId); hold = k;
+  tgt.onpointermove = (m) => {
+    P.shots[x.k].dur = Math.max(SHOT_DUR[0], Math.min(SHOT_DUR[1], snap(d0 + (m.clientX - x0) / k))); L = layout(P); total = duration(P); E.relayout(); T = Math.min(T, total - 1e-3); dirty = true;
+    [...$('tlShots').children].forEach((b, i) => { b.style.insetInlineStart = L[i].start * k + 'px'; b.style.inlineSize = Math.max(4, L[i].shot.dur * k) + 'px'; });
+  };
+  const off = onGestureEnd(tgt, () => { off(); tgt.onpointermove = null; hold = 0; changedProject(); });
 }
 function dragKey(e, path, i) {
   e.stopPropagation(); const k = pps(), x0 = e.clientX, tgt = e.currentTarget, tr = P.shots[sel].anim[path], key = tr.keys[i], t0 = key.t; tgt.setPointerCapture(e.pointerId); let moved = false;
@@ -152,7 +167,7 @@ $('tlRuler').onpointerdown = (e) => {
 
 /* ---------------- zmiany projektu ---------------- */
 function changedProject(rebuild = true) {
-  P = normalizeProject(P); L = layout(P); total = duration(P); E.relayout();
+  tidy(); L = layout(P); total = duration(P); E.relayout();
   sel = Math.min(sel, P.shots.length - 1); if (selTitle >= P.titles.length) selTitle = -1;
   T = Math.min(T, total - 1e-3); dirty = true; saveP();
   buildTimeline(); if (rebuild) { showShot(); showTitles(); showFilm(); showAction(); showCast(); showLines(); } else showKeys();
@@ -170,9 +185,9 @@ const worldNow = () => at(P, T, L).a.world;
 let animated = [];
 function refreshAnimated() { for (const f of animated) f(); }
 // ◆ przy suwaku: track() — ścieżka (albo null), put(tr) — zapis, now() — chwila, base() / setBase(v) — wartość bez kluczy
-function keyed({ label, lo, hi, step, fmt, now, track, put, base, setBase }) {
+function keyed({ label, lo, hi, step, fmt, now, track, put, base, setBase, range = [] }) {
   const o = el('output'), r = el('input', { type: 'range', min: lo, max: hi, step }), d = el('button', { type: 'button', className: 'key', title: tx('Klatka kluczowa w tej chwili (jeszcze raz — usuwa)', 'A keyframe at this moment (again — removes it)') });
-  const val = () => { const tr = track(); return tr ? sample(tr, now()) : base(); };
+  const val = () => { const tr = track(); return tr ? sample(tr, now(), ...range) : base(); };
   const show = () => { const v = val(); if (document.activeElement !== r) r.value = v; o.textContent = fmt(v); const tr = track(); d.classList.toggle('has', !!tr); d.classList.toggle('on', keyAt(tr, now()) >= 0); d.textContent = keyAt(tr, now()) >= 0 ? '◆' : '◇'; };
   r.oninput = () => { const v = +r.value, tr = track(); if (tr) put(setKey(tr, now(), v)); else setBase(v); o.textContent = fmt(v); };
   r.onchange = () => changedProject(false);
@@ -181,7 +196,8 @@ function keyed({ label, lo, hi, step, fmt, now, track, put, base, setBase }) {
   return el('div', { className: 'row keyed' }, el('span', { textContent: tk(label) }), r, o, d);
 }
 function shotKeyed(path, label, lo, hi, step, fmt, base, setBase) {
-  return keyed({ label, lo, hi, step, fmt, now: localNow, base, setBase,
+  const d = animPaths(P.shots[sel]).find((x) => x[0] === path);
+  return keyed({ label, lo, hi, step, fmt, now: localNow, base, setBase, range: d ? [d[2], d[3]] : [],
     track: () => P.shots[sel].anim[path] || null, put: (tr) => { if (tr) P.shots[sel].anim[path] = tr; else delete P.shots[sel].anim[path]; dirty = true; } });
 }
 // okno Ujęcie: wszystko o zaznaczonym ujęciu
@@ -190,7 +206,8 @@ function showShot() {
   const s = P.shots[sel], cur = () => P.shots[sel], set1 = (fn) => { fn(cur()); changedProject(false); };   // zawsze bieżące ujęcie (projekt po zmianie jest czyszczony od nowa)
   const name = el('input', { type: 'text', value: s.name, maxLength: 60 }); name.onchange = () => set1((x) => { x.name = name.value; });
   const rig = el('select'); opt(rig, rigsOf(P.world.set).map((k) => [k, RIGS[k].label])); rig.value = s.rig;
-  rig.onchange = () => { cur().rig = rig.value; cur().params = rigDefaults(rig.value); cur().anim = {}; if (RIGS[rig.value].lens) cur().lens = { ...RIGS[rig.value].lens, focus: 'auto' }; changedProject(); };
+  // klucze parametrów należą do urządzenia; korekcja i obiektyw — do ujęcia (kamera z własnym obiektywem bierze swój)
+  rig.onchange = () => { const own = !!RIGS[rig.value].lens; cur().anim = Object.fromEntries(Object.entries(cur().anim).filter(([k]) => k.startsWith('grade.') || (k.startsWith('lens.') && !own))); cur().rig = rig.value; cur().params = rigDefaults(rig.value); if (RIGS[rig.value].lens) cur().lens = { ...RIGS[rig.value].lens, focus: 'auto' }; changedProject(); };
   const dur = el('input', { type: 'number', min: 0.25, max: 600, step: 0.25, value: s.dur }); dur.onchange = () => set1((x) => { x.dur = +dur.value; });
   const cont = el('input', { type: 'checkbox', checked: s.world === null }), wt = el('input', { type: 'number', min: 0, max: 36000, step: 0.5, value: s.world ?? L[sel].world, disabled: s.world === null });
   cont.onchange = () => { cur().world = cont.checked ? null : L[sel].world; changedProject(); };
@@ -261,15 +278,15 @@ function showAction() {
   const start = el('input', { type: 'number', min: -800, max: 5000, step: 1, value: P.world.start ?? '', placeholder: tx('domyślnie', 'default') }); start.onchange = () => { W().start = start.value === '' ? null : +start.value; applyWorld(); changedProject(false); };
   kids.push(row(tx('Start (m trasy)', 'Start (m of the route)'), start));
   const sp = keyed({ label: tx('Prędkość', 'Speed'), lo: -40, hi: 150, step: 1, fmt: (v) => `${Math.round(v)} km/h`, now: () => snap(worldNow()), base: () => W().speed, setBase: (v) => { W().speed = v; dirty = true; },
-    track: () => W().speedKeys, put: (tr) => { W().speedKeys = tr; set.drive({ route: routeOf(W()), speedKeys: tr, start: W().start }); dirty = true; } });
+    range: WORLD_RANGE.speedKeys, track: () => W().speedKeys, put: (tr) => { W().speedKeys = tr; set.drive({ route: routeOf(W()), speedKeys: tr, start: W().start }); dirty = true; } });
   const tw = keyed({ label: tx('Trąba', 'Tornado'), lo: 0, hi: 1, step: 0.05, fmt: (v) => (v > 0 ? `${Math.round(v * 100)} %` : tx('brak', 'none')), now: () => snap(worldNow()), base: () => W().tornado, setBase: (v) => { W().tornado = v; dirty = true; },
-    track: () => W().tornadoKeys, put: (tr) => { W().tornadoKeys = tr; dirty = true; } });
+    range: WORLD_RANGE.tornadoKeys, track: () => W().tornadoKeys, put: (tr) => { W().tornadoKeys = tr; dirty = true; } });
   // położenie trąby: od osi drogi (x, ujemne — po lewej przy jeździe w +z) i wzdłuż drogi (z)
   const twPath = () => set.tornadoPath({ x: W().tornadoX, z: W().tornadoZ, xKeys: W().tornadoXKeys, zKeys: W().tornadoZKeys });
   const twX = keyed({ label: tx('Trąba od drogi', 'Tornado from the road'), lo: -1100, hi: 1100, step: 5, fmt: (v) => `${Math.round(v)} m`, now: () => snap(worldNow()), base: () => W().tornadoX, setBase: (v) => { W().tornadoX = v; twPath(); dirty = true; },
-    track: () => W().tornadoXKeys, put: (tr) => { W().tornadoXKeys = tr; twPath(); dirty = true; } });
+    range: WORLD_RANGE.tornadoXKeys, track: () => W().tornadoXKeys, put: (tr) => { W().tornadoXKeys = tr; twPath(); dirty = true; } });
   const twZ = keyed({ label: tx('Trąba wzdłuż drogi', 'Tornado along the road'), lo: -1100, hi: 1100, step: 5, fmt: (v) => `${Math.round(v)} m`, now: () => snap(worldNow()), base: () => W().tornadoZ, setBase: (v) => { W().tornadoZ = v; twPath(); dirty = true; },
-    track: () => W().tornadoZKeys, put: (tr) => { W().tornadoZKeys = tr; twPath(); dirty = true; } });
+    range: WORLD_RANGE.tornadoZKeys, track: () => W().tornadoZKeys, put: (tr) => { W().tornadoZKeys = tr; twPath(); dirty = true; } });
   animated.slice(-4).forEach((f) => { f.world = true; });
   const paint = el('select'); opt(paint, POLONEZ.paints.map(([n], i) => [String(i), n])); paint.value = String(P.world.paint); paint.onchange = () => { W().paint = +paint.value; if (rec) applyWorld(); else set.setPaint(W().paint); changedProject(false); };
   const lights = el('input', { type: 'checkbox', checked: P.world.lights }); lights.onchange = () => { W().lights = lights.checked; changedProject(false); };
@@ -284,11 +301,10 @@ function changeSet(id) {
   parked[P.world.set] = P; load(parked[id] || { ...P, world: { ...P.world, set: id } });
 }
 // slajdy na ekranie studia: kiedy (czas akcji), tytuł, tekst, obrazek z assets/
-let selSlide = -1;
 function slidesUI() {
   const W = P.world.studio, list = W.slides; if (selSlide >= list.length) selSlide = -1;
   const up = () => { applyWorld(); changedProject(false); showAction(); };
-  const add = el('button', { type: 'button', textContent: tx('+ Slajd', '+ Slide') }); add.onclick = () => { const at = snap(worldNow()); list.push(normalizeSlide({ at, title: tx('Nowy slajd', 'New slide') })); list.sort((a, b) => a.at - b.at); selSlide = list.findIndex((s) => s.at === at); up(); };
+  const add = el('button', { type: 'button', textContent: tx('+ Slajd', '+ Slide') }); add.onclick = () => { const s = normalizeSlide({ at: snap(worldNow()), title: tx('Nowy slajd', 'New slide') }), l = P.world.studio.slides; l.push(s); l.sort((a, b) => a.at - b.at); selSlide = l.indexOf(s); up(); };
   const kids = [el('h3', { textContent: tx('Ekran na ścianie', 'The screen on the wall') }), el('div', { className: 'tlList' }, ...list.map((s, i) => { const b = el('button', { type: 'button', className: i === selSlide ? 'on' : '', textContent: `${s.at.toFixed(1)} s · ${(s.title || s.text || s.image || '—').split('\n')[0].slice(0, 28)}` });
     b.onclick = () => { selSlide = i; const f = filmOf(s.at); if (f != null) { T = f + 0.5; playing = false; dirty = true; } showAction(); }; return b; })), el('div', { className: 'btns' }, add)];
   if (selSlide >= 0) {
@@ -318,13 +334,14 @@ function slidesUI() {
   kids.push(el('p', { className: 'note', textContent: tx('Slajd jest na ekranie od swojej chwili akcji do następnego; przed pierwszym — tytuł filmu. Obrazek: ścieżka pliku z GameLaboratory (assets/…).', 'A slide stays on the screen from its action time to the next one; before the first — the film title. Picture: the path of a GameLaboratory file (assets/…).') }));
   return kids;
 }
-// okno Klucze: ścieżki zaznaczonego ujęcia i akcji — krzywa, klucze (kliknięcie — przewinięcie, × — usunięcie)
+// okno Klucze: ścieżki zaznaczonego ujęcia i akcji — krzywa, klucze (kliknięcie — przewinięcie, × — usunięcie; klucz za
+// końcem skróconego ujęcia jest opisany i nie przewija do sąsiedniego)
 function showKeys() {
   const s = P.shots[sel], labels = Object.fromEntries(animPaths(s).map(([k, l, , , , u]) => [k, [l, u]]));
   const block = (title, tr, toFilm, put, fmt) => {
     const ease = el('select'); opt(ease, Object.entries(EASES)); ease.value = tr.ease; ease.onchange = () => { tr.ease = ease.value; put(tr); changedProject(false); };
     const chips = tr.keys.map((k, i) => {
-      const go = el('button', { type: 'button', textContent: `${k.t.toFixed(2)} s: ${fmt(k.v)}` }); go.onclick = () => { const f = toFilm(k.t); if (f != null) { T = f; playing = false; dirty = true; } };
+      const go = el('button', { type: 'button', textContent: `${k.t.toFixed(2)} s: ${fmt(k.v)}${toFilm(k.t) == null ? tx(' (poza ujęciem)', ' (outside the shot)') : ''}` }); go.onclick = () => { const f = toFilm(k.t); if (f != null) { T = f; playing = false; dirty = true; } };
       const x = el('button', { type: 'button', className: 'x', textContent: '×', title: tx('Usuń klucz', 'Remove the key') }); x.onclick = () => { tr.keys.splice(i, 1); put(tr.keys.length ? tr : null); changedProject(); };
       return el('span', { className: 'chip' }, go, x);
     });
@@ -334,7 +351,7 @@ function showKeys() {
   const out = [el('h3', { textContent: `${tx('Ujęcie', 'Shot')} ${sel + 1}: ${s.name}` })];
   const ent = Object.entries(s.anim);
   if (!ent.length) out.push(el('p', { className: 'note', textContent: tx('Bez kluczy — ◇ przy suwaku w oknie Ujęcie.', 'No keys — ◇ by a slider in the Shot window.') }));
-  for (const [k, tr] of ent) out.push(block(labels[k] ? labels[k][0] : k, tr, (t) => L[sel].start + t, (x) => { if (x) P.shots[sel].anim[k] = x; else delete P.shots[sel].anim[k]; dirty = true; }, (v) => `${+v.toFixed(2)} ${labels[k] ? labels[k][1] : ''}`));
+  for (const [k, tr] of ent) out.push(block(labels[k] ? labels[k][0] : k, tr, (t) => (t <= s.dur ? L[sel].start + t : null), (x) => { if (x) P.shots[sel].anim[k] = x; else delete P.shots[sel].anim[k]; dirty = true; }, (v) => `${+v.toFixed(2)} ${labels[k] ? labels[k][1] : ''}`));
   out.push(el('h3', { textContent: tx('Akcja (czas świata)', 'Action (world time)') }));
   const W = P.world, toFilmW = (w) => { const x = L.find((y) => w >= y.world && w < y.world + y.shot.dur); return x ? x.start + (w - x.world) : null; };
   if (inStudio()) { $('keysBox').replaceChildren(...out.slice(0, -1)); return; }
@@ -377,13 +394,15 @@ function showCast() {
 // okno Dialog: kwestie w czasie akcji — kto, kiedy, tekst, nastrój, napis
 function showLines() {
   if (selLine >= P.lines.length) selLine = -1;
-  const list = P.lines.map((l, i) => { const b = el('button', { type: 'button', className: i === selLine ? 'on' : '', textContent: `${l.at.toFixed(1)} s · ${inStudio() ? roleMark(l.who) : roleName(l.who)}: ${l.text.slice(0, 26)}` });
-    b.onclick = () => { selLine = i; const f = filmOf(l.at); if (f != null) { T = f; playing = false; dirty = true; } showLines(); buildTimeline(); }; return b; });
+  const list = () => P.lines.map((l, i) => { const b = el('button', { type: 'button', className: i === selLine ? 'on' : '', textContent: `${l.at.toFixed(1)} s · ${inStudio() ? roleMark(l.who) : roleName(l.who)}: ${l.text.slice(0, 26)}` });
+    b.onclick = () => { selLine = i; const f = filmOf(l.at); if (f != null) { T = f; playing = false; dirty = true; } showLines(); buildTimeline(); }; return b; }), listBox = el('div', { className: 'tlList' }, ...list());
   const add = el('button', { type: 'button', textContent: tx('+ Kwestia', '+ Line') });
-  add.onclick = () => { P.lines.push(normalizeLine({ who: Object.keys(rolesOf(P.world.set))[0], at: snap(worldNow()), text: 'Nowa kwestia.', mood: 'none', sub: true }, P.world.set)); P.lines.sort((a, b) => a.at - b.at); selLine = P.lines.findIndex((l) => l.text === 'Nowa kwestia.'); applyWorld(); changedProject(false); showLines(); };
-  const kids = [el('div', { className: 'tlList' }, ...list), el('div', { className: 'btns' }, add)];
+  add.onclick = () => { const l = normalizeLine({ who: Object.keys(rolesOf(P.world.set))[0], at: snap(worldNow()), text: 'Nowa kwestia.', mood: 'none', sub: true }, P.world.set); P.lines.push(l); P.lines.sort((a, b) => a.at - b.at); selLine = P.lines.indexOf(l); applyWorld(); changedProject(false); showLines(); };
+  const kids = [listBox, el('div', { className: 'btns' }, add)];
   if (selLine >= 0) {
-    const cur = () => P.lines[selLine], l = cur(), up = () => { applyWorld(); changedProject(false); buildTimeline(); };
+    const cur = () => P.lines[selLine], l = cur(), up = () => { applyWorld(); changedProject(false); buildTimeline(); listBox.replaceChildren(...list()); if (cur()) { atI.value = cur().at; info.textContent = said(); } };
+    const said = () => { const ln = set.lines[selLine]; return ln ? tx(`Wypowiedź: ${ln.plan.end.toFixed(2)} s, ${ln.plan.ev.filter((e) => e.k === 'v').length} sylab.`, `Utterance: ${ln.plan.end.toFixed(2)} s, ${ln.plan.ev.filter((e) => e.k === 'v').length} syllables.`) : ''; };
+    const info = el('p', { className: 'note', textContent: said() });
     const who = el('select'); opt(who, Object.entries(rolesOf(P.world.set))); who.value = l.who; who.onchange = () => { cur().who = who.value; up(); };
     const atI = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: l.at }); atI.onchange = () => { cur().at = +atI.value; up(); };
     const text = el('input', { type: 'text', value: l.text, maxLength: 300 }); text.onchange = () => { cur().text = text.value; up(); };
@@ -397,9 +416,8 @@ function showLines() {
     }
     const sub = el('input', { type: 'checkbox', checked: l.sub }); sub.onchange = () => { cur().sub = sub.checked; up(); };
     const del = el('button', { type: 'button', textContent: tx('Usuń kwestię', 'Remove the line') }); del.onclick = () => { P.lines.splice(selLine, 1); selLine = -1; up(); showLines(); };
-    const ln = set.lines[selLine];
     kids.push(el('h3', { textContent: tx('Kwestia', 'Line') }), row(tx('Kto', 'Who'), who), row(tx('Akcja (s)', 'Action (s)'), atI), text, row(tx('Wymowa', 'Pronunciation'), say), ...manner, el('label', { className: 'chk' }, sub, document.createTextNode(' ' + tx('Napis na dole', 'Subtitle at the bottom'))),
-      el('p', { className: 'note', textContent: ln ? tx(`Wypowiedź: ${ln.plan.end.toFixed(2)} s, ${ln.plan.ev.filter((e) => e.k === 'v').length} sylab.`, `Utterance: ${ln.plan.end.toFixed(2)} s, ${ln.plan.ev.filter((e) => e.k === 'v').length} syllables.`) : '' }), el('div', { className: 'btns' }, del));
+      info, el('div', { className: 'btns' }, del));
   }
   $('linesBox').replaceChildren(...kids);
 }
@@ -439,11 +457,11 @@ for (const k of ['sunEl', 'sunAz']) $(k).oninput = () => { P.world[k] = +$(k).va
 // projekt jako plik JSON
 $('pSave').onclick = () => { const b = new Blob([JSON.stringify(P, null, 2)], { type: 'application/json' }), a = el('a', { href: URL.createObjectURL(b), download: (P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-') + '.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $('pLoad').onclick = () => $('pFile').click();
-$('pFile').onchange = async () => { const f = $('pFile').files[0]; if (!f) return; try { load(JSON.parse(await f.text())); $('pMsg').textContent = tx(`Wczytano „${P.title}”.`, `Loaded “${P.title}”.`); } catch (e) { $('pMsg').textContent = tx('To nie jest projekt filmu (JSON): ', 'This is not a film project (JSON): ') + e.message; } $('pFile').value = ''; };
+$('pFile').onchange = async () => { const f = $('pFile').files[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) throw new Error(tx('brak listy ujęć (shots)', 'no list of shots')); load(p); $('pMsg').textContent = tx(`Wczytano „${P.title}”.`, `Loaded “${P.title}”.`); } catch (e) { $('pMsg').textContent = tx('To nie jest projekt filmu (JSON): ', 'This is not a film project (JSON): ') + e.message; } $('pFile').value = ''; };
 $('pSampleGo').onclick = () => { const [l, p] = SAMPLES[$('pSample').value]; load(p); $('pMsg').textContent = tx(`Wczytano przykład „${l}”.`, `Loaded the example “${tk(l)}”.`); };
 // w czasie nagrania: bez podmiany projektu i bez narzędzi, które rysują tym samym silnikiem
 function notRecording() { if (rec) throw new Error(tx('Trwa nagrywanie — przerwij je albo poczekaj do końca.', 'Recording is in progress — stop it or wait until it ends.')); }
-function load(p) { notRecording(); P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; T = 0; applyWorld(); changedProject(); }
+function load(p) { notRecording(); P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; selSlide = -1; T = 0; applyWorld(); changedProject(); }
 // okno Podgląd
 for (const [k, f] of [['samples', (v) => String(v)], ['res', (v) => Math.round(v * 100) + ' %']]) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = f(S[k]); dirty = true; saveUI(); }; }
 for (const k of ['refine', 'guides']) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; dirty = true; saveUI(); }; }
@@ -558,26 +576,31 @@ $('docRun').onclick = () => runDoctor();
 async function showBoard() {
   notRecording();
   $('board').hidden = false; $('boardGrid').replaceChildren(el('p', { className: 'note', textContent: tx('Liczenie klatek…', 'Computing frames…') }));
+  const { title, aspect } = P;   // arkusz opisuje film z chwili liczenia klatek, nie to, co jest w edytorze przy pobieraniu
   const b = await storyboard(E, P); dirty = true;
   $('boardGrid').replaceChildren(...b.map((x) => el('figure', { className: 'sb' }, el('img', { src: x.img, alt: '' }),
     el('figcaption', {}, el('b', { textContent: `${x.k + 1}. ${x.name}` }), el('span', { textContent: `${x.size ? tk(SIZES[x.size].label) + ' · ' : ''}${x.rig} · ${x.focal} mm f/${x.stop} · ${x.dur} s${x.in !== 'cut' ? ' · ' + tx('wejście', 'in') + ': ' + x.in : ''}${x.out !== 'cut' ? ' · ' + tx('wyjście', 'out') + ': ' + x.out : ''}` }),
       ...x.lines.map((l) => el('i', { textContent: l }))))));
   $('boardPng').onclick = () => {
-    const cols = 3, cw = 480, ch = Math.round(cw / ASPECTS[P.aspect].a), rowH = ch + 64, c = document.createElement('canvas'); c.width = cols * (cw + 16) + 16; c.height = Math.ceil(b.length / cols) * (rowH + 16) + 60;
-    const g = c.getContext('2d'); g.fillStyle = '#101317'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#f4efe6'; g.font = '600 22px "Space Grotesk", sans-serif'; g.fillText(`${P.title} — storyboard`, 16, 36);
-    let left = b.length; const done = () => { if (--left) return; const a = el('a', { href: c.toDataURL('image/png'), download: `${(P.title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-')}-storyboard.png` }); a.click(); };
-    b.forEach((x, i) => { const im = new Image(); im.onload = () => { const X = 16 + (i % cols) * (cw + 16), Y = 56 + Math.floor(i / cols) * (rowH + 16); g.drawImage(im, X, Y, cw, ch);
+    const cols = 3, cw = 480, ch = Math.round(cw / ASPECTS[aspect].a), rowH = ch + 64, c = document.createElement('canvas'); c.width = cols * (cw + 16) + 16; c.height = Math.ceil(b.length / cols) * (rowH + 16) + 60;
+    const g = c.getContext('2d'); g.fillStyle = '#101317'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#f4efe6'; g.font = '600 22px "Space Grotesk", sans-serif'; g.fillText(`${title} — storyboard`, 16, 36);
+    let left = b.length; const done = () => { if (--left) return; const a = el('a', { href: c.toDataURL('image/png'), download: `${(title || 'film').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().replace(/\s+/g, '-')}-storyboard.png` }); a.click(); };
+    b.forEach((x, i) => { const im = new Image(), draw = (ok) => { const X = 16 + (i % cols) * (cw + 16), Y = 56 + Math.floor(i / cols) * (rowH + 16); if (ok) g.drawImage(im, X, Y, cw, ch); else { g.fillStyle = '#23282e'; g.fillRect(X, Y, cw, ch); g.fillStyle = '#9aa3ad'; g.font = '14px "Space Grotesk", sans-serif'; g.fillText(tx('brak klatki', 'no frame'), X + 16, Y + 28); }   // nieczytelna klatka: puste pole, arkusz i tak się zapisze
+     
       g.fillStyle = '#f4efe6'; g.font = '600 15px "Space Grotesk", sans-serif'; g.fillText(`${x.k + 1}. ${x.name}`, X, Y + ch + 20);
-      g.fillStyle = '#9aa3ad'; g.font = '12px "Space Grotesk", sans-serif'; g.fillText(`${x.size ? x.size + ' · ' : ''}${x.rig} · ${x.focal} mm · ${x.dur} s`, X, Y + ch + 38); if (x.lines[0]) g.fillText(x.lines[0].slice(0, 60), X, Y + ch + 56); done(); }; im.src = x.img; });
+      g.fillStyle = '#9aa3ad'; g.font = '12px "Space Grotesk", sans-serif'; g.fillText(`${x.size ? x.size + ' · ' : ''}${x.rig} · ${x.focal} mm · ${x.dur} s`, X, Y + ch + 38); if (x.lines[0]) g.fillText(x.lines[0].slice(0, 60), X, Y + ch + 56); done(); }; im.onload = () => draw(true); im.onerror = () => draw(false); im.src = x.img; });
   };
   return b;
 }
 $('boardBtn').onclick = () => showBoard(); $('boardClose').onclick = () => { $('board').hidden = true; };
 // dziennik poleceń FilmStudioApi (tej karty): co, z czym, wynik; kopia JSON, powtórzenie
 const JKEY = 'gameLab.filmStudio.journal';
-let journal = (() => { try { return JSON.parse(sessionStorage.getItem(JKEY) || '[]'); } catch { return []; } })();
+// zapis może być cudzy albo ucięty: zostają tylko pełne wpisy
+let journal = (() => { try { const v = JSON.parse(sessionStorage.getItem(JKEY) || '[]'); return Array.isArray(v) ? v.filter((j) => j && typeof j === 'object' && typeof j.t === 'string' && typeof j.cmd === 'string' && Array.isArray(j.args)).slice(-300) : []; } catch { return []; } })();
+// argumenty do dziennika; czego JSON nie zapisze (pętla odwołań, BigInt), zostaje opisem — polecenie już się wykonało
+const plain = (args) => args.map((a) => { try { return JSON.parse(JSON.stringify(a, (k, v) => (typeof v === 'string' && v.length > 400 ? v.slice(0, 400) + '…' : v)) ?? 'null'); } catch { return `[${typeof a}]`; } });
 function logCmd(cmd, args, ok, info) {
-  journal.push({ t: new Date().toISOString(), cmd, args: JSON.parse(JSON.stringify(args, (k, v) => (typeof v === 'string' && v.length > 400 ? v.slice(0, 400) + '…' : v)) || '[]'), ok, info: info == null ? null : String(info).slice(0, 200) });
+  journal.push({ t: new Date().toISOString(), cmd, args: plain(args), ok, info: info == null ? null : String(info).slice(0, 200) });
   if (journal.length > 300) journal = journal.slice(-300);
   try { sessionStorage.setItem(JKEY, JSON.stringify(journal)); } catch { /* pełne */ }
   showJournal();
@@ -586,7 +609,10 @@ function showJournal() {
   $('jrList').replaceChildren(...journal.slice(-60).reverse().map((j) => el('li', { className: j.ok ? '' : 'bad', textContent: `${j.t.slice(11, 19)} ${j.cmd}(${JSON.stringify(j.args).slice(1, -1).slice(0, 80)})${j.ok ? '' : ' — ' + j.info}` })));
   $('jrCount').textContent = `${journal.length} ${tx('poleceń', 'commands')}`;
 }
-$('jrCopy').onclick = () => { const t = JSON.stringify(journal, null, 1); if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); $('jrCount').textContent = `${journal.length} ${tx('poleceń — skopiowano', 'commands — copied')}`; };
+$('jrCopy').onclick = async () => {
+  const n = journal.length, ok = await (async () => { await navigator.clipboard.writeText(JSON.stringify(journal, null, 1)); return true; })().catch(() => false);
+  $('jrCount').textContent = `${n} ${ok ? tx('poleceń — skopiowano', 'commands — copied') : tx('poleceń — przeglądarka nie dała dostępu do schowka', 'commands — the browser refused access to the clipboard')}`;
+};
 $('jrClear').onclick = () => { journal = []; try { sessionStorage.removeItem(JKEY); } catch { /* nic */ } showJournal(); };
 showJournal();
 

@@ -7,7 +7,7 @@ Badany commit `0bad67e3affd2630d1ac61b82ec551888ef65b6b` (`main`). Zakres audytu
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`docs/tools/quality.md`). Bez znaku: jeszcze
 niesprawdzone.
 
-- 2026-12-28: 133 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach i 90 o scenie i grze (reguły, zapis, API, edytor, świat, pogoda, dźwięk, zachowania); nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 264.
+- 2026-12-28: 178 z 398 naprawione, w tym wszystkie 14 oznaczonych „wysoki”, 24 o zniszczeniach, 90 o scenie i grze i 45 o filmie; nieprawdziwych 0; do decyzji właściciela 1 (P-67); do sprawdzenia 219.
 
 ## Punkt wznowienia audytu
 
@@ -1124,6 +1124,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-124 · Odtwarzacz zapisuje wadliwy projekt, który później przerywa budowę galerii
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): pusty wpis na liście napisów to napis domyślny; w galerii każdy wpis jest sprawdzany osobno, a uszkodzony ma swoją kartę i da się go usunąć.
+
 - **Kod**  [Normalizacja napisów i projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/edit.js#L86-L106), [odczyt galerii i import projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/tools/player/player.js#L188-L208).
 - **Przyczyna i skutek**  Import zapisuje poprawny składniowo JSON przed sprawdzeniem struktury projektu. Przykładowo pusty wpis `null` na liście napisów powoduje wyjątek podczas normalizacji. Wywołania odtwarzania i budowy galerii są asynchroniczne i nie są oczekiwane w bloku obsługi błędów importu. Wadliwy wpis pozostaje na liście i może zablokować galerię przy każdym jej odświeżeniu.
 - **Potwierdzenie w Node.js**  Przejście przez funkcję importu z rzeczywistym normalizowaniem zapisało projekt z `titles: [null]`. Obie późniejsze ścieżki zwróciły błąd odczytu `text`, a komunikat importu pozostał pusty. Próba kontrolna z pustym wpisem na liście ujęć została znormalizowana.
@@ -1149,12 +1151,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-127 · Dwie klatki kluczowe oddalone o 1 ms są różnie traktowane zależnie od czasu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): czas klucza to pełne milisekundy, a „ta sama chwila” znaczy to samo przy wczytaniu, szukaniu i wstawianiu.
+
 - **Kod**  [Zaokrąglenie i łączenie kluczy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/anim.js#L9-L16), [wstawianie i wyszukiwanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/anim.js#L36-L42).
 - **Przyczyna i skutek**  Po zaokrągleniu kluczy do milisekund kod porównuje ułamki binarne z progiem 0,001 s. Matematycznie równe różnice o 1 ms wypadają po różnych stronach progu. Wstawianie stosuje dodatkowo przeciwną stronę nierówności, więc może usunąć klucz, którego wyszukiwanie nie znalazło.
 - **Potwierdzenie w Node.js**  Normalizacja `[0, 0.001]` zachowała dwa klucze, a `[1, 1.001]` jeden. Wyszukanie klucza 0 dla czasu 0,001 zwróciło brak, ale wstawienie klucza w 0,001 usunęło klucz 0.
 - **Propozycja**  Sprowadzić czasy do całkowitych milisekund i używać tej samej definicji tożsamości klatki podczas normalizacji, wstawiania i wyszukiwania. Jeśli obie chwile mają być odrębne, łączyć tylko identyczne milisekundy.
 
 ### P-128 · Całkowanie skoku prędkości dodaje drogę w chwili skoku
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): skokowa prędkość jest całkowana dokładnie, prostokątami między kluczami.
 
 - **Kod**  [Próbkowanie skokowe](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/anim.js#L18-L26), [całkowanie metodą Simpsona](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/anim.js#L43-L52), [przeznaczenie całki dla ruchu auta](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/docs/labs/film-studio.md#L51-L55).
 - **Przyczyna i skutek**  Całkowanie włącza do poprzedniego przedziału próbkę z prawego końca już po skoku. Przy wartościach skokowych przypisuje część nowej prędkości do odcinka przed skokiem i powoduje niedokładność położenia. Tuż przed węzłem i dokładnie na nim może pojawić się skok wyniku całki.
@@ -1163,6 +1169,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-129 · Przenikanie dłuższe od ujęcia urywa się przed osiągnięciem pełnej widoczności
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): przejście trwa najwyżej tyle, ile ujęcie, więc kończy się przed następnym cięciem.
+
 - **Kod**  [Niezależna normalizacja czasu ujęcia i przejścia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/edit.js#L63-L69), [mieszanie po czasie przejścia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/edit.js#L235-L250), [opis montażu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/docs/labs/film-studio.md#L26-L31).
 - **Przyczyna i skutek**  Długość przenikania może przekraczać długość ujęcia, do którego prowadzi. Oś czasu kończy to ujęcie w trakcie mieszania. Przy następnym cięciu obraz przeskakuje, zanim nowe ujęcie stanie się w pełni widoczne.
 - **Potwierdzenie w Node.js**  W przypadku ujęcia długości 0,4 s z przenikaniem 2 s udział tego ujęcia tuż przed jego końcem wyniósł około 0,104. Po rozpoczęciu następnego ujęcia udział obrazu bieżącego skoczył do 1.
@@ -1170,12 +1178,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-130 · Klucze korekcji barwnej nie trafiają do kompozytora filmu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): kompozytor dostaje korekcję policzoną z kluczy, dla obu stron przenikania.
+
 - **Kod**  [Próbkowanie animacji ujęcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/edit.js#L78-L84), [użycie próbkowanego ujęcia przy renderowaniu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/labs/film-studio/engine.js#L66-L74), [przekazanie korekcji do kompozytora](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/labs/film-studio/engine.js#L77-L91), [udokumentowane klucze korekcji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/docs/labs/film-studio.md#L47-L50).
 - **Przyczyna i skutek**  `shootOne()` wylicza ujęcie dla bieżącego czasu, ale `renderAt()` przekazuje kompozytorowi `grade` z bazowego opisu ujęcia. Animowana ekspozycja, temperatura lub nasycenie mogą więc zmieniać się w danych osi czasu bez zmian na gotowym obrazie.
 - **Potwierdzenie w Node.js**  Dla animacji ekspozycji od 0 do 2 w czasie 2 s `shotAt()` obliczył 1 w połowie ujęcia. Wywołanie kompozytora z badanej ścieżki otrzymało 0.
 - **Propozycja**  Przekazywać korekcję z ujęć zwróconych przez `shootOne()` dla obu wejść przenikania. Sprawdzić korekcję pojedynczego ujęcia oraz dwa różne zestawy kluczy w trakcie przenikania.
 
 ### P-131 · Płynna interpolacja może wyjść poza dopuszczalne wartości parametrów animacji
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): wartość z krzywej jest przycinana do zakresu parametru, także przy prędkości i trąbie.
 
 - **Kod**  [Przycięcie wartości kluczy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/anim.js#L9-L16), [wielomian interpolacji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/anim.js#L23-L33), [przypisanie próbkowanej wartości do ujęcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/render/film/edit.js#L78-L84), [użycie parametrów obiektywu po próbkowaniu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/9a9d14134cfafc46f1709b2ad41fc2af804aaf5f/js/labs/film-studio/engine.js#L66-L73).
 - **Przyczyna i skutek**  Normalizacja ogranicza wartości samych kluczy. Płynna krzywa Hermite'a może przekroczyć dopuszczalny zakres między kluczami, a `shotAt()` przypisuje wynik bez kolejnego ograniczenia. Dotyczy również parametrów obiektywu i urządzeń, które faktycznie są używane po próbkowaniu.
@@ -2111,6 +2123,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-251 · Błąd aktualizacji dźwięku może pozostawić eksport filmu w zawieszeniu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): błąd kroku albo odmowa zatrzymania kończy ścieżkę dźwiękową błędem, a kontekst zawsze rusza dalej.
+
 - **Kod**  [aktualizacja słuchacza i źródeł](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/render/film/sound.js#L40-L54), [wstrzymanie i wznowienie renderowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/869290e6129fcd9e18b7a9d41944afa4aa4022e7/js/render/film/sound.js#L55-L65).
 - **Przyczyna i skutek**  Eksport zatrzymuje OfflineAudioContext kolejno na zadanych krokach. Błąd w aktualizacji wewnątrz `then()` pomija `resume()`. Obietnica zwracana przez `startRendering()` może wciąż oczekiwać na ukończenie zatrzymanego kontekstu.
 - **Potwierdzenie w Node.js**  Kontrolowany kontekst filmowy zatrzymał się na pierwszym kroku 0,0507 s. Callback słuchacza rzucił wyjątek, liczba wznowień wyniosła 0, a główna obietnica pozostała nierozstrzygnięta.
@@ -2307,6 +2321,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-277 · Ścieżka kamery z pokrywającymi się punktami przerywa próbkowanie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): kolejne punkty w tym samym miejscu to jeden punkt (kamera i trasa auta).
+
 - **Kod**  [sprawdzanie i zachowywanie punktów trasy](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L48-L75), [długość łuku oraz przeliczenie położenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/path.js#L7-L22).
 - **Przyczyna i skutek**  Normalizacja sprawdza poprawność poszczególnych punktów i ich liczbę. Dwa identyczne punkty przechodzą dalej. Ścieżka ma długość zero, a wyliczanie parametru w chwili początkowej daje `0 / 0`.
 - **Potwierdzenie w Node.js**  Dwa punkty `[2, 3, 4]` zostały w znormalizowanym ujęciu. Rzeczywisty PathKit z Three.js obliczył długość 0, a `at(0)` rzuciło wyjątek.
@@ -2314,12 +2330,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-278 · RecordKit przekazuje zerowy FPS do kodeka i renderera
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): liczba klatek na sekundę sprawdzana przed kodekami.
+
 - **Kod**  [Kontrola wymiarów i liczby klatek](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/record.js#L34-L41), [obliczanie znaczników czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/record.js#L47-L56).
 - **Przyczyna i skutek**  Wejście sprawdza wymiary oraz liczbę klatek, ale nie sprawdza FPS. Zależnie od kodeka zły argument zostanie zgłoszony jak brak obsługi formatu albo dojdzie aż do pierwszej klatki z nieskończonym czasem trwania i znacznikiem NaN. Normalizacja projektu filmu chroni standardowe studio i Playera. Problem dotyczy bezpośredniego wejścia RecordKit.
 - **Potwierdzenie w Node.js**  Przy FPS 0 kontrolowany kodek przyjął konfigurację, a pierwsza klatka dostała znacznik NaN i czas trwania Infinity. Dla FPS 24 ta sama ścieżka dostarczała znaczniki 0 i 41667 µs.
 - **Propozycja**  Sprawdzać skończony dodatni FPS przed badaniem kodeków. Dla niepoprawnego FPS zwracać błąd argumentu i pomijać pierwsze renderowanie.
 
 ### P-279 · Całka skokowej prędkości dodaje drogę w chwili ruszenia
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): to samo co P-128, jedna poprawka.
 
 - **Powiązanie**  Ponowna weryfikacja [P-128](#p-128--całkowanie-skoku-prędkości-dodaje-drogę-w-chwili-skoku) na późniejszym commicie. Liczyć jako jeden problem.
 - **Kod**  [próbkowanie ścieżki skokowej](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/anim.js#L18-L26), [użycie końcowej wartości w regule Simpsona](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/anim.js#L43-L53).
@@ -2329,12 +2349,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-280 · Wyjątek podczas renderowania podklatki zostawia zmieniony render target
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): cel rysowania wraca także po błędzie, a niepełna klatka nie zostaje do doszlifowania.
+
 - **Kod**  [ustawienie celu i rysowanie podklatki](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/shoot.js#L71-L86), [przywrócenie poprzedniego celu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/shoot.js#L88-L105).
 - **Przyczyna i skutek**  ShootKit zapisuje aktualny cel, ale przywraca go dopiero po wszystkich podklatkach. Jeżeli renderer lub callback rzuci wyjątek po zmianie celu, kolejne renderowanie może pisać do bufora podklatki.
 - **Potwierdzenie w Node.js**  Zastępczy renderer rzucił wyjątek podczas rysowania pierwszej podklatki. Po wyjściu funkcji jego cel różnił się od tego sprzed wywołania.
 - **Propozycja**  Przywracać poprzedni cel w `finally`. Jeżeli błąd przerwie akumulację, oznaczyć również niekompletną klatkę tak, aby dalsze próbki jej przypadkiem nie użyły.
 
 ### P-281 · Wyjątek z kodowania wideo pozostawia klatkę bez zamknięcia
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): klatka obrazu zamykana także po błędzie kodowania.
 
 - **Kod**  [tworzenie i zwalnianie klatek wideo](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/record.js#L47-L62).
 - **Przyczyna i skutek**  `VideoFrame.close()` jest wywoływane w tej samej gałęzi po `encode()`. Jeśli `encode()` rzuci wyjątek, `finally` zamyka enkoder, ale pomija klatkę, która może nadal trzymać zasoby obrazu.
@@ -2343,12 +2367,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-282 · Błąd kodowania dźwięku może zostawić otwarty enkoder i bufory
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): próbki dźwięku zamykane także po błędzie (enkoder był już zamykany od 0.204.4).
+
 - **Kod**  [cykl życia AudioEncoder i AudioData](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/record.js#L64-L81).
 - **Przyczyna i skutek**  Kod audio zamyka próbkę zaraz po `encode()`, a enkoder po `flush()`. Obie operacje są poza `finally`. Wyjątek z kodowania pozostawia klatkę i enkoder, a odrzucony `flush()` pozostawia otwarty enkoder.
 - **Potwierdzenie w Node.js**  Próba z błędem `AudioEncoder.encode()` zostawiła enkoder w `configured` i niezamknięte `AudioData`. Osobna próba z błędem `flush()` zamknęła próbkę, lecz także zostawiła enkoder w `configured`.
 - **Propozycja**  Objąć enkoder i każdą porcję danych niezależnym sprzątaniem przy błędzie i przy udanym zakończeniu.
 
 ### P-283 · Eksport z żądanym dźwiękiem może po cichu zwrócić niemy MP4
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): brak kodeka dźwięku zgłaszany przed pierwszą klatką, z radą, żeby wyłączyć dźwięk.
 
 - **Kod**  [wybór kodeka audio](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/record.js#L24-L31), [utworzenie ścieżek pliku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/record.js#L34-L45), [kodowanie i wynik eksportu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/record.js#L64-L83).
 - **Przyczyna i skutek**  Gdy żaden kodek audio nie jest dostępny, eksport nie dodaje ścieżki i zwraca sukces. Wynik programowo ma `audio: null`, choć wywołujący poprosił o audio. Pełne kodowanie obrazu może więc zakończyć się plikiem bez oczekiwanego dźwięku.
@@ -2366,12 +2394,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-285 · Player może zapisać przypadkowy JSON jako prawidłowy projekt filmu
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): plik bez listy ujęć nie jest projektem: komunikat, bez wpisu w galerii. To samo przy wczytywaniu w studiu.
+
 - **Kod**  [dodawanie pliku do galerii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/tools/player/player.js#L197-L209), [normalizacja przed odtwarzaniem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/tools/player/player.js#L36-L42), [odtwarzanie domyślnego projektu dla niepoprawnego typu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L89-L96).
 - **Przyczyna i skutek**  Po `JSON.parse()` Player zapisuje dowolną wartość do galerii i uruchamia odtwarzanie. Normalizacja zamienia proste wartości na domyślny projekt, więc użytkownik widzi generowany film i wpis w historii, choć wczytany plik projektu nie zawierał.
 - **Potwierdzenie w Node.js**  Import JSON-u składającego się z napisu `bare string` dopisał go do listy i przekazał do `playProject`. Normalizator z tej ścieżki zwraca jedno domyślne ujęcie dla wartości innej niż obiekt.
 - **Propozycja**  Sprawdzać rzeczywisty typ i minimalną strukturę projektu przed zapisaniem historii i pokazaniem odtwarzacza. Nadal przyjmować starsze projekty spełniające udokumentowany format.
 
 ### P-286 · Krótka ścieżka audio może dostać ujemny punkt startowy w Playerze
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): początek dźwięku nigdy nie jest ujemny, a za końcem ścieżki jest cisza.
 
 - **Kod**  [ograniczanie punktu startowego audio](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/tools/player/player.js#L50-L58), [użycie przy starcie i przewijaniu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/tools/player/player.js#L99-L110).
 - **Przyczyna i skutek**  Górna granica punktu startowego to `buffer.duration - 0.01`. Dla bufora krótszego niż 10 ms jest ujemna, a wartość trafia bez dodatkowego ograniczenia do `start()`. Dotyczy bezpośrednio krótkiego bufora, podczas gdy zwykły projekt filmu przyjmuje dłuższe ujęcia.
@@ -2380,12 +2412,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-287 · Montaż rozcina obraz dialogu, ale zostawia jego pełny dźwięk i napis
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): głos i napis trwają tylko tak długo, jak film pokazuje tę chwilę akcji. Cięcie, które ciągnie akcję, niczego nie ucina.
+
 - **Kod**  [mapowanie początku kwestii i czas napisów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/engine.js#L39-L43), [wydanie pełnego bufora na ścieżkę audio](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-camera/set.js#L137-L149), [czasy filmu i świata ujęć](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L228-L245).
 - **Przyczyna i skutek**  Montaż dopasowuje wyłącznie chwilę początku kwestii. Pełny bufor i czas napisu są przenoszone bez sprawdzenia, czy kolejne klatki wciąż pokazują fragment świata, w którym postać mówi. Po cięciu do innej chwili nagranie oraz napis mogą grać nad ujęciem bez mowy.
 - **Potwierdzenie w Node.js**  Dwa ujęcia po 2 s pokazywały czas świata 0–2 i 20–22. Kwestia o czasie świata 1 z planem 2 s nadal miała pełny bufor od czasu filmu 1 i podpis przez 2,7 s, także w drugim ujęciu.
 - **Propozycja**  Mapować pełny przedział czasu kwestii na widoczne odcinki montażu albo udostępnić jawny tryb pozostawiania dźwięku po cięciu. Stosować wybrane zachowanie wspólnie do dźwięku i napisów.
 
 ### P-288 · Kwestia rozpoczęta poza filmem znika mimo widocznej końcówki w ujęciu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): kwestia zaczęta przed ujęciem jest słyszana od miejsca, w którym ujęcie się zaczyna.
 
 - **Kod**  [odrzucanie kwestii według jej początku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/engine.js#L39-L43), [animacja ust podczas trwającej kwestii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-camera/set.js#L118-L122), [odrzucenie bufora bez początku w kadrze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-camera/set.js#L141-L148).
 - **Przyczyna i skutek**  Animacja ust sprawdza, czy kwestia wciąż trwa w bieżącym czasie świata. Generowanie audio i napisów sprawdza tylko, czy sam początek znajduje się w jakimkolwiek ujęciu. Kiedy montaż zaczyna się w środku wypowiedzi, usta mogą się poruszać bez związanej z nimi mowy i napisu.
@@ -2394,12 +2430,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-289 · Błąd otwarcia transakcji galerii zostawia połączenie IndexedDB
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): baza zamyka się także po błędzie otwarcia transakcji.
+
 - **Kod**  [otwieranie połączenia i dopinanie zamknięcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/library.js#L6-L16).
 - **Przyczyna i skutek**  Po otwarciu bazy transakcja oraz żądanie są tworzone przed rejestracją funkcji sprzątających. Jeśli inicjalizacja transakcji rzuci synchronicznie, obietnica się odrzuca, ale świeżo otwarte połączenie nie dostaje `close()`.
 - **Potwierdzenie w Node.js**  W kontrolowanym IndexedDB baza została otwarta, a `transaction()` rzuciło wyjątek. `listFilms()` się odrzuciło, lecz rejestr nie odnotował zamknięcia bazy.
 - **Propozycja**  Zamykać bazę także po synchronicznym błędzie otwierania transakcji lub tworzenia żądania. Dodać próbę dla błędu przed utworzeniem żądania i dla asynchronicznego przerwania.
 
 ### P-290 · Kompilator scenariusza inaczej liczy długość ujęcia niż normalizacja projektu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): scenariusz i projekt mają te same granice długości ujęcia, a zmieniona długość jest w uwagach.
 
 - **Kod**  [dopuszczalny czas w kompilatorze](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/script.js#L63-L69), [wyliczenie czasów kwestii, napisów i scen](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/script.js#L93-L106), [walidacja długości ujęcia w projekcie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L56-L69).
 - **Przyczyna i skutek**  Kompilator akceptuje m.in. ujęcie 0,23 s i od tej wartości wylicza czasy kolejnych elementów. Normalizacja projektu akceptuje co najmniej 0,25 s i zastępuje 0,23 s domyślnymi 4 s. Kwestie i napisy zachowują wcześniej policzone czasy.
@@ -2408,12 +2448,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-291 · Doktor filmu może uznać płynną jazdę za skok na trasie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): lekarz sprawdza powrót na początek odcinka jazdy w kółko, a nie odległość między próbkami.
+
 - **Kod**  [rozstaw próbek i sprawdzenie odległości](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/tools.js#L54-L69), [treść ostrzeżenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/tools.js#L72-L76).
 - **Przyczyna i skutek**  Doktor pobiera najwyżej dziewięć próbek niezależnie od długości ujęcia. Za skok uznaje każde przesunięcie powyżej 60 m między próbkami. Przy długim ujęciu i płynnej jeździe odległość naturalnie przekracza ten próg.
 - **Potwierdzenie w Node.js**  Rzeczywista procedura Doktora zgłosiła skok dla 30-sekundowego ujęcia z pozycją `z = 44 × t`, czyli stałym ruchem bez nieciągłości. Stan sceny i kamery podstawiono w próbie.
 - **Propozycja**  Sprawdzać przekroczenie granicy zapętlonej trasy bezpośrednio albo oceniać zmianę względem czasu i deklarowanej prędkości. Zagęszczać próbki niezależnie od długości ujęcia.
 
 ### P-292 · Doktor filmu pomija przenikanie dłuższe od ujęcia, które ma odsłonić
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): lekarz zgłasza też przenikanie dłuższe od ujęcia, które odsłania.
 
 - **Kod**  [warunek ostrzeżenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/tools.js#L54-L57), [przebieg przenikania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L238-L245).
 - **Przyczyna i skutek**  Kontrola porównuje czas przenikania tylko z poprzednim ujęciem. Dłuższy poprzednik pozwala pominąć przypadek, w którym krótkie aktualne ujęcie nie dochodzi do pełnej widoczności. Samo zachowanie montażu opisano wcześniej w P-129.
@@ -2422,12 +2466,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-293 · Błąd rysowania napisów pozostawia renderer z wyłączonym autoClear
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): czyszczenie i cel rysowania wracają także po błędzie warstwy napisów.
+
 - **Kod**  [stan renderera podczas warstwy napisów](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/composite.js#L56-L62).
 - **Przyczyna i skutek**  `drawOverlay()` tymczasowo wyłącza automatyczne czyszczenie i ustawia ekran jako cel renderowania. Jeśli wywołanie renderera rzuci błąd, nie wykona się przywrócenie `autoClear`. Wcześniejszy cel renderowania także nie jest zachowany.
 - **Potwierdzenie w Node.js**  Zastępczy renderer rzucił błąd przy warstwie napisów. Po wyjściu funkcji `autoClear` nadal było `false`, a wcześniejszy cel został zmieniony na `null`.
 - **Propozycja**  Przechować stan czyszczenia i cel renderowania. Przywracać oba w `finally`, zachowując możliwość renderowania napisów na ekran albo do uzgodnionego celu.
 
 ### P-294 · Wyłączony aktor może nadal mieć kwestię w ścieżce filmu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): kto jest wyłączony (albo ma pusty fotel), tego nie słychać i nie ma napisu. Kwestia zostaje w projekcie, a lekarz ją zgłasza.
 
 - **Kod**  [pominięcie modelu wyłączonego aktora](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-camera/cast.js#L40-L50), [synteza listy kwestii bez sprawdzenia obsady](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-camera/set.js#L74-L82), [tworzenie źródła głosu według roli](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-camera/set.js#L141-L148).
 - **Przyczyna i skutek**  Wyłączenie aktora usuwa go z obsady wizualnej, ale lista kwestii jest przygotowywana dla wszystkich pozycji projektu. Ścieżka audio nadal umieszcza głos przy siedzeniu tej roli. W projekcie może powstać mowa z pustego miejsca i napis przypisany nieobecnej postaci.
@@ -2438,12 +2486,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-295 · Kliknięcie krótkiego ujęcia z przenikaniem może pokazać inne ujęcie
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): kliknięcie ustawia głowicę zawsze wewnątrz klikniętego ujęcia.
+
 - **Kod**  [zaznaczanie po kliknięciu ścieżki ujęć](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L81-L91), [wyszukiwanie ujęcia w czasie filmu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L238-L245).
 - **Przyczyna i skutek**  Po kliknięciu oś czasu ustawia zaznaczenie na wybranym ujęciu, a głowicę przesuwa o pełny czas jego przenikania. Jeśli przejście jest dłuższe od ujęcia, głowica wypada już w następnej pozycji montażu.
 - **Potwierdzenie w Node.js**  Drugie ujęcie zaczynało się w 4 s, trwało 1 s i miało przenikanie 4 s. Kliknięcie ustawiło `sel: 1` i czas 8,001 s, który EditKit przypisał do trzeciego ujęcia.
 - **Propozycja**  Wyznaczać czas kliknięcia wewnątrz zakresu ujęcia, zachowując możliwość podglądu przejścia. Sprawdzić także ujęcie o minimalnej długości.
 
 ### P-296 · Pierwszy ruch krawędzi usuwa element przechwytujący wskaźnik
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): w czasie przeciągania klocki tylko zmieniają miejsce i szerokość, oś buduje się od nowa po puszczeniu.
 
 - **Kod**  [tworzenie i podmiana elementów ujęć](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L81-L91), [przechwytywanie wskaźnika i aktualizacja czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L122-L126), [przebudowa osi czasu po zmianie projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L146-L151).
 - **Przyczyna i skutek**  Przy przeciąganiu uchwyt przyjmuje przechwycenie wskaźnika. Pierwsze `pointermove` wywołuje `changedProject(false)`, które i tak buduje od nowa wszystkie ujęcia i handlery. Kolejne zdarzenia mogą stracić aktywny uchwyt, a zakończenie gestu może nie trafić do jego callbacku.
@@ -2452,12 +2504,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-297 · Dodanie kolejnej domyślnej kwestii zaznacza wcześniejszy dialog
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): zaznaczona jest dokładnie ta kwestia, którą dodano (i ten slajd).
+
 - **Kod**  [dodawanie i wyszukiwanie nowej kwestii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L318-L325), [edycja zaznaczonej kwestii](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L326-L333).
 - **Przyczyna i skutek**  Nowa kwestia ma domyślną treść `Nowa kwestia.`. Po sortowaniu kod wybiera pierwszy rekord o tej treści. Jeśli wcześniejszy rekord wciąż ma ten tekst, formularz otwiera go do edycji zamiast nowej pozycji.
 - **Potwierdzenie w Node.js**  Do projektu z domyślną kwestią w sekundzie 0 dodano drugą w sekundzie 3. Zaznaczenie wskazało indeks 0.
 - **Propozycja**  Zachować uchwyt do nowo utworzonego rekordu przy sortowaniu albo nadać kwestiom trwałe ID. Używać tej tożsamości również dla zaznaczenia na osi i w formularzu.
 
 ### P-298 · Zmiana czasu kwestii może przekierować dalszą edycję na inną kwestię
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): zaznaczenie idzie za swoją kwestią, gdy lista porządkuje się po czasie. Slajdy tak samo.
 
 - **Kod**  [normalizacja zmienionego projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L146-L150), [zaznaczenie i edycja przez indeks](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L318-L337), [sortowanie kwestii po czasie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L103-L107).
 - **Przyczyna i skutek**  Formularz przechowuje indeks zaznaczonej kwestii. Po zmianie czasu `changedProject(false)` normalizuje i sortuje listę, ale zostawia indeks oraz istniejące kontrolki. Kolejne pola mogą już zapisywać do innego rekordu.
@@ -2466,12 +2522,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-299 · Niepoprawny zapis dziennika może zablokować inicjalizację studia
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): z zapisu dziennika zostają tylko pełne wpisy.
+
 - **Kod**  [odczyt i początkowe renderowanie dziennika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L498-L513), [późniejszy start API i widoku](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L529-L575).
 - **Przyczyna i skutek**  Kod sprawdza poprawność tekstu JSON, lecz nie sprawdza wartości po odczycie. `showJournal()` rusza przed rejestracją API i odczytuje pola wpisów. Zapis z niepełnym rekordem lub `null` przerywa inicjalizację.
 - **Potwierdzenie w Node.js**  Zastępczy magazyn zwrócił prawidłowy składniowo zapis `[null]`. Pierwszy przebieg `showJournal()` rzucił przy odczycie `ok`.
 - **Propozycja**  Po odczycie wymagać tablicy i zachować rekordy o poprawnym schemacie. Brak lub błąd wpisu dziennika nie powinien powstrzymywać otwarcia studia.
 
 ### P-300 · Eksport storyboardu może połączyć stare klatki z nazwą i kadrem nowego projektu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): tytuł i proporcje arkusza są z chwili liczenia klatek.
 
 - **Kod**  [tworzenie listy klatek oraz późniejszy eksport PNG](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L480-L493).
 - **Przyczyna i skutek**  Okno zamyka listę wygenerowanych klatek w callbacku przycisku eksportu. Nazwę oraz proporcje obrazu pobiera dopiero przy pobieraniu z bieżącego projektu. Zmiana projektu w otwartym studiu może opisać poprzednie klatki nowym tytułem i zmienić ich skalowanie.
@@ -2480,12 +2540,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-301 · Scenariusz ponad limit może zmienić projekt i dopiero potem przerwać import
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): scenariusz ponad 200 ujęć jest odrzucany, zanim cokolwiek zmieni w projekcie.
+
 - **Kod**  [kompilacja listy ujęć bez wspólnego limitu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/script.js#L58-L67), [ograniczenie projektu do 200 ujęć](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/render/film/edit.js#L89-L92), [wczytanie projektu przed samokadrowaniem](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/film-studio.js#L454-L469), [odczyt ujęcia przez samokadrowanie](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/a6409960d28edd4fbec4b085e588cc9c04e82ef5/js/labs/film-studio/tools.js#L26-L29).
 - **Przyczyna i skutek**  Kompilator wylicza instrukcje samokadrowania dla każdej pozycji. Studio wczytuje projekt, który po normalizacji ma najwyżej 200 ujęć, i dopiero wtedy próbuje samokadrować według pierwotnej listy. Przekroczony indeks może przerwać operację po zastąpieniu aktywnego projektu.
 - **Potwierdzenie w Node.js**  Scenariusz 201 ujęć bez ogniskowej dał załadowany projekt z 200 ujęciami. Kontrolowany callback otrzymał następnie indeks 200, dla którego nie było ujęcia. W rzeczywistej funkcji `autoFrame()` dostęp do `E.L[k]` jest bez sprawdzenia.
 - **Propozycja**  Walidować lub obcinać ujęcia razem z instrukcjami przed wczytaniem. Zastosować projekt dopiero po poprawnym przygotowaniu całości albo wyświetlić czytelny błąd limitu przed zmianą stanu.
 
 ### P-302 · Nieudane wczytanie miniatury blokuje pobranie całego storyboardu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): nieczytelna klatka to puste pole, a arkusz i tak się zapisuje.
 
 - **Kod**  [ładowanie miniatur i warunek pobrania PNG](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L487-L494).
 - **Przyczyna i skutek**  Eksport liczy wyłącznie zdarzenia `onload`. Jeśli choć jeden obraz nie zostanie odczytany, licznik nie dochodzi do zera. Brakuje ścieżki błędu i informacji dla użytkownika.
@@ -2494,12 +2558,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-303 · Dziennik może zgłosić błąd po udanej zmianie projektu przez API
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): argument, którego nie da się zapisać w JSON, zostaje w dzienniku opisem, a wynik polecenia się nie zmienia.
+
 - **Kod**  [serializacja argumentów polecenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L500-L505), [wywołanie operacji przed zapisaniem dziennika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L564-L570).
 - **Przyczyna i skutek**  Argumenty są serializowane dopiero po wykonaniu polecenia. Jeśli zawierają cykliczne odwołanie w polu, które polecenie może pominąć, zapis dziennika rzuca wyjątek. Kontroler zgłasza porażkę mimo skutku wcześniejszej operacji.
 - **Potwierdzenie w Node.js**  W kontrolowanym API polecenie `load` wykonało zmianę raz i zwróciło sukces. Otaczająca je rzeczywista funkcja dziennika rzuciła `Converting circular structure to JSON` przy serializacji przekazanego obiektu.
 - **Propozycja**  Uodpornić dziennik na argumenty nieobsługiwane przez JSON albo walidować je przed wykonaniem. Błąd zapisu dziennika powinien pozwolić zachować prawidłowy wynik już wykonanego polecenia.
 
 ### P-304 · Studio potwierdza skopiowanie dziennika mimo odmowy schowka
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): potwierdzenie dopiero po udanym zapisie do schowka, przy odmowie komunikat.
 
 - **Kod**  [komunikat kopiowania dziennika](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-studio/film-studio.js#L507-L512).
 - **Przyczyna i skutek**  Obsługa Copy wywołuje `writeText()`, pomija jego odrzucenie i od razu pokazuje potwierdzenie. Komunikat pojawia się też przy braku interfejsu schowka.
@@ -2508,12 +2576,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-305 · Polecenie doszlifowania kamery może przekroczyć żądaną liczbę podklatek
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): ostatni blok podklatek jest krótszy, więc wychodzi dokładnie tyle, ile zażądano.
+
 - **Kod**  [liczba dodawanych podklatek w przebiegu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/film-camera.js#L90-L104), [pętla doszlifowania i obliczanie limitu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/film-camera.js#L293-L299).
 - **Przyczyna i skutek**  `refine()` kontroluje liczbę podklatek przed rozpoczęciem każdej iteracji. `renderFrame(true)` dodaje cały blok z ustawień, nawet gdy do celu brakuje jednej próbki. Ten sam błąd pozwala przekroczyć limit 64 nowych podklatek w wywołaniu.
 - **Potwierdzenie w Node.js**  Przy 20 dotychczasowych podklatkach i bloku po 4 `refine(21)` dodało 4 i zakończyło się na 24.
 - **Propozycja**  Przekazywać do renderowania rozmiar ostatniego bloku ograniczony pozostałą liczbą podklatek i sprawdzać granicę zarówno celu, jak i maksymalnej pracy jednego wywołania.
 
 ### P-306 · Po zmianie kierunku samochód może stać na końcu trasy z włączonym cofaniem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): na końcu trasy auto nie zbiera nadmiaru drogi i po zmianie kierunku od razu rusza.
 
 - **Kod**  [całkowanie prędkości i ograniczenie pozycji](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/set.js#L94-L106), [pozycja auta, sterowanie i obrót kół](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/undefined/js/labs/film-camera/set.js#L112-L125).
 - **Przyczyna i skutek**  Nieograniczona w czasie całka nadal powiększa przebyty dystans po osiągnięciu końca otwartej trasy. Odwrócenie prędkości najpierw musi odjąć nadmiar dystansu. W tym czasie `speedAt()` zgłasza cofanie, lecz współrzędna na trasie wciąż pozostaje przy końcu.
@@ -2522,6 +2594,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-307 · Uszkodzony typ pojedynczego urządzenia blokuje start laboratorium kamery
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): parametry każdego urządzenia sprawdzane osobno.
+
 - **Kod**  [odczyt i uzupełnianie parametrów urządzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L30-L43), [sprawdzanie pól najwyższego poziomu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/shared/saved.js#L11-L21).
 - **Przyczyna i skutek**  Zewnętrzne pole `rigs` przechodzi walidację, gdy jest obiektem. Wpis pojedynczego urządzenia może nadal mieć typ liczbowy lub tekstowy. Inicjalizacja próbuje dopisać pola do takiej wartości i przerywa start.
 - **Potwierdzenie w Node.js**  Z prawidłowym `{rigs: {tracking: {side: 4}}}` inicjalizacja zwróciła `side: 4`. Dla `{rigs: {tracking: 1}}` rzeczywisty kod odczytu rzucił przy dopisaniu `side`.
@@ -2529,12 +2603,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-308 · Studio może zastosować do symulacji inną prędkość niż zwraca API
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): projekt jest porządkowany przed przekazaniem do świata, więc świat i zapis mają to samo.
+
 - **Kod**  [normalizacja po zmianie projektu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L146-L151), [kolejność zapisu klucza i zmiany świata](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L547-L550), [dopuszczalny zakres kluczy świata](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L98-L103).
 - **Przyczyna i skutek**  `worldKey()` przekazuje zmienioną ścieżkę do świata przed normalizacją. Normalizacja potem ogranicza wartości albo usuwa klucze z niedozwolonym czasem i podmienia projekt. Stan zwracany przez API może różnić się od przekazanego do ruchu pojazdu.
 - **Potwierdzenie w Node.js**  Dla `worldKey('speed', 1, 300)` funkcja aktualizacji świata otrzymała 300, a zapis po normalizacji wyniósł 160. Klucz w 40 000 s trafił do tej samej aktualizacji, mimo że wynik pominął go całkowicie.
 - **Propozycja**  Walidować ścieżkę przed zmianą świata albo najpierw przygotować jeden znormalizowany projekt i z niego aktualizować zarówno zapis, jak i silnik.
 
 ### P-309 · Skrócenie ujęcia pozostawia klucze rysowane poza jego zakresem
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): klucze za końcem skróconego ujęcia zostają (wydłużenie je przywraca), są opisane w oknie Klucze i nie leżą na sąsiednim ujęciu.
 
 - **Kod**  [pozycjonowanie kluczy na osi czasu](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L94-L99), [edycja długości ujęcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L180-L186), [zachowanie ścieżek podczas normalizacji i próbkowania](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L56-L83).
 - **Przyczyna i skutek**  Po zmianie długości normalizacja zachowuje wszystkie klucze toru w ogólnym zakresie czasu, również leżące za końcem ujęcia. Ich znaczniki wypadają na sąsiednie ujęcia, chociaż API dodawania kluczy wymaga czasu z zakresu edytowanego ujęcia.
@@ -2570,6 +2648,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 - **Propozycja**  Sprawdzać nazwę samego katalogu albo początek zakończony separatorem ścieżki. Wykluczenia pojedynczych plików porównywać z całą ścieżką.
 
 ### P-314 · Zmiana urządzenia kamery usuwa animację obiektywu i korekcji barw
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): klucze obiektywu i korekcji zostają. Kamera z własnym obiektywem bierze swój obiektyw, a korekcja zostaje zawsze.
 
 - **Kod**  [obsługa zmiany urządzenia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-studio/film-studio.js#L179-L185), [ścieżki wspólne dla wszystkich urządzeń](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L42-L46), [zachowanie ścieżek zgodnych z definicją ujęcia](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/edit.js#L73-L83).
 - **Przyczyna i skutek**  Obsługa selektora zeruje wszystkie tory animacji, także niezależne od urządzenia. Zmiana prowadzenia kamery może bez komunikatu skasować wykonaną pracę nad ogniskową, ostrością i kolorem.
@@ -2692,6 +2772,8 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-331 · Wadliwe parametry ujęć mogą zatrzymać start albo zepsuć stan kamery
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): zapis i `set({ rigs })` przechodzą przez jedną funkcję, która składa komplet ujęć.
+
 - **Powiązanie**  Błąd przy starcie potwierdza [P-307](#p-307--uszkodzony-typ-pojedynczego-urządzenia-blokuje-start-laboratorium-kamery). Oddzielny przypadek w P-331 dotyczy podmiany mapy przez `FilmCameraApi.set()`.
 - **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L25-L43) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L162-L181) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L279-L287).
 - **Przyczyna i skutek**  Odczyt zapisu zatwierdza kształt `rigs` tylko na najwyższym poziomie. Rekord konkretnego ujęcia może być liczbą, do której kod próbuje wpisać wartości domyślne. Ścieżka `FilmCameraApi.set()` także pozwala podmienić całą mapę `rigs` bez uzupełnienia wymaganych rekordów. Próba odświeżenia parametrów może wtedy przerwać wywołanie po zapisaniu błędnej mapy.
@@ -2700,12 +2782,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-332 · API kamery po zapisaniu ręcznej ostrości zwraca poprzedni dystans
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): ręczna ostrość zwracana od razu z ustawień, przy śledzeniu z ostatniej klatki.
+
 - **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L78-L93) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L279-L303).
 - **Przyczyna i skutek**  `set()` od razu zwraca `state()`, a `state()` i `dof()` opierają się na `lastFocus` odświeżanym przez render. Przy wstrzymanej pętli oba odczyty są stare do kolejnego jawnego renderowania.
 - **Potwierdzenie w Node.js**  Przy ręcznej ostrości 12 m wywołałem `set({ focus: 40 })`. Ustawienie wynosiło 40 m, a wynik polecenia i `dof().focus` nadal zwracały 12 m.
 - **Propozycja**  W trybie ręcznym zwracać bieżącą wartość z ustawień. Dla autofocusa obliczać dystans z bieżącej pozycji lub jawnie opisać pole jako wartość ostatniej klatki.
 
 ### P-333 · Zmiana ustawień w trakcie nagrania może trafić do części filmu
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): nagranie czyta kopię ustawień z chwili startu, a zmiany czekają na jego koniec.
 
 - **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L90-L104) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L153-L161) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L205-L231) · [js/render/film/record.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/record.js#L49-L60).
 - **Przyczyna i skutek**  Nagrywanie kopiuje wymiary, czas i liczbę klatek, a kolejne wywołania `drawFrame()` nadal odczytują żywy stan obiektywu, ujęcia i jakości podklatek. Kontrolki nagrania blokują jedynie przycisk startu. Po zmianie w trakcie kodowania późniejsze klatki mogą mieć inne parametry, mimo że to samo nagranie nadal trwa.
@@ -2721,12 +2807,16 @@ Badana wersja to [`9a9d141`](https://github.com/michalstankiewicz4-cell/GameLabo
 
 ### P-335 · Lista galerii pobiera zawartość wszystkich nagrań razem z opisami
 
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): opisy i pliki w osobnych magazynach (wersja 2 bazy, dawne nagrania przechodzą same).
+
 - **Kod**  [js/render/film/library.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/library.js#L1-L5) · [js/render/film/library.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/render/film/library.js#L14-L18) · [js/tools/player/player.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/tools/player/player.js#L188-L194) · [js/tools/player/player.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/tools/player/player.js#L244-L247).
 - **Przyczyna i skutek**  `listFilms()` wykonuje `getAll()` po pełnych rekordach z plikami wideo. Usuwa `blob` z wyników dopiero w JS. Samo otwarcie lub odświeżenie galerii żąda więc rekordów wszystkich filmów, mimo że odtwarzanie i pobieranie mogą pobrać pojedyncze nagranie osobno.
 - **Potwierdzenie w Node.js**  Z rejestrującym interfejsem IndexedDB potwierdziłem, że odczyt listy wywołał jedno pełne `getAll()` i otrzymał pole `blob` dwóch rekordów przed zwróceniem samych opisów. Zużycie pamięci przeglądarki nie było mierzone.
 - **Propozycja**  Przenieść opisy do osobnego magazynu i trzymać pliki pod tym samym identyfikatorem. W kolejnej wersji bazy zmigrować dotychczasowe rekordy, a nowe zapisywać razem w jednej transakcji.
 
 ### P-336 · Wolna kamera przyjmuje przez API dystans spoza zakresu sterowania
+
+> ✅ **Prawdziwe, naprawione** w 0.204.9 (2026-12-28): te same granice co pod myszą, a wartość spoza zakresu wraca w `rejected`.
 
 - **Kod**  [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L60-L67) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L192-L197) · [js/labs/film-camera/film-camera.js](https://github.com/michalstankiewicz4-cell/GameLaboratory/blob/7e1c5f8809a4d1adafe169b0a4350779e0ba327c/js/labs/film-camera/film-camera.js#L282-L291).
 - **Przyczyna i skutek**  Sterowanie myszą ogranicza odległość do 2,5–200 m i pochylenie do określonego przedziału. `FilmCameraApi.orbit()` sprawdza jedynie skończoność liczb. Ujemna odległość przenosi kamerę na drugą stronę celu, a dodatkowy obrót po takim poleceniu używa przypadkowo wprowadzonego kąta.

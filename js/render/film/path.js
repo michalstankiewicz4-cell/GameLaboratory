@@ -1,11 +1,12 @@
 // PathKit — ścieżka ruchu przez punkty: krzywa Catmulla–Roma (dośrodkowa — bez pętelek przy nierównych odstępach)
 // mierzona długością łuku, więc ruch ze stałą prędkością po ścieżce jest naprawdę stały. Krzywizna ze zmiany
 // kierunku stycznej (znak: + w lewo, patrząc z góry przy jeździe wzdłuż ścieżki) — z niej skręt kół auta.
+// Kolejne punkty w tym samym miejscu to jeden punkt.
 // makePath(points [[x, y, z] | [x, z]]) → { length, at(s) → { position, tangent }, curvature(s) }; cachedPath(points)
 import * as THREE from '../../../vendor/three/three.module.js';
 
 export function makePath(points) {
-  const P = points.map((p) => (p.length === 2 ? new THREE.Vector3(p[0], 0, p[1]) : new THREE.Vector3(p[0], p[1], p[2])));
+  const P = points.filter((p, i) => !i || p.some((v, j) => v !== points[i - 1][j])).map((p) => (p.length === 2 ? new THREE.Vector3(p[0], 0, p[1]) : new THREE.Vector3(p[0], p[1], p[2])));
   if (P.length < 2) P.push(P[0].clone().add(new THREE.Vector3(0, 0, 1)));
   const curve = new THREE.CatmullRomCurve3(P, false, 'centripetal');
   curve.arcLengthDivisions = Math.max(200, P.length * 60);

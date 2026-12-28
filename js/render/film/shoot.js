@@ -102,8 +102,9 @@ export function createShoot(renderer) {
       const todo = o.add ? Math.max(0, Math.min(n, (o.maxAdd || 256) - k)) : n;
       o.first = k;
       const prev = renderer.getRenderTarget();
-      for (let i = 0; i < todo; i++) subframe(scene, o, k);
-      renderer.setRenderTarget(prev);
+      // błąd w połowie: niepełna średnia nie zostaje do doszlifowania
+      let done = false;
+      try { for (let i = 0; i < todo; i++) subframe(scene, o, k); done = true; } finally { renderer.setRenderTarget(prev); if (!done) k = 0; }
       showMat.uniforms.t.value = accA.texture;
       return todo;
     },

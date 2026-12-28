@@ -90,10 +90,10 @@ chwili (`pose(t, ctx, P) → { position, quaternion }`, parametry w `RIGS[id].pa
 
 - `set({ rig, sensor, aspect, focal, stop, af, focus, fps, angle, samples, res, refine, guides, speed, paint, lights, tornado, weather, sunEl, sunAz })` — odrzucone pola w `rejected`;
 - `rig(id, params)` — ujęcie i jego parametry (tylko znane, w zakresie); zły id — błąd z listą ujęć;
-- `orbit(yaw, pitch, dist)` — kamera wolna; `seek(t)` — czas w sekundach; `play(on)`, `pause(on)` — pętla;
+- `orbit(yaw, pitch, dist)` — kamera wolna: kąty w radianach (pitch −0,05…1,45), odległość 2,5…200 m, wartości spoza zakresu w `rejected`; `seek(t)` — czas w sekundach; `play(on)`, `pause(on)` — pętla;
 - `frame(add)` — jedna klatka bez pętli; `refine(n)` — doszlifowanie do n podklatek (najwyżej 256, w jednym wywołaniu najwyżej 64 nowe — po więcej wołać znowu; zły argument — błąd z opisem); `state()`, `dof()`;
 - `record()` — nagranie z ustawień (`recFrom`, `recLen`, `recW`, `recRate`, `recSamples`, `recAudio` przez `set`) →
-  `{ size, video, audio, frames, width, height, url, name }` albo `{ error }`; `stopRecording()`.
+  `{ size, video, audio, frames, width, height, url, name }` albo `{ error }`; `stopRecording()`. Nagranie czyta kopię ustawień z chwili startu; `seek`, `frame` i `refine` w tym czasie — błąd z opisem.
 
 ## Dalej (plan studia)
 

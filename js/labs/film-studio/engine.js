@@ -14,7 +14,7 @@ import { SENSORS, ASPECTS, frameOnSensor, apertureDiameter, exposureTime } from 
 import { createShoot } from '../../render/film/shoot.js';
 import { RIGS } from '../../render/film/rigs.js';
 import { createComposite } from '../../render/film/composite.js';
-import { layout, at, duration, drawTitles, routeOf, shotAt, subtitles } from '../../render/film/edit.js';
+import { layout, at, duration, drawTitles, routeOf, shotAt, spansOf, lineSubtitles, WORLD_RANGE } from '../../render/film/edit.js';
 import { sample } from '../../render/film/anim.js';
 import { recordMovie } from '../../render/film/record.js';
 import { renderSoundtrack, checkSoundLength } from '../../render/film/sound.js';
@@ -52,17 +52,19 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
   const relayout = () => { if (taken) { later = later || 'relayout'; return; } L = layout(P()); total = duration(P()); if (set && set.shots) set.shots(L); };
   // chwila filmu, w której akcja (czas świata w) jest w kadrze po raz pierwszy (albo null)
   const filmOf = (w) => { const x = L.find((y) => w >= y.world && w < y.world + y.shot.dur); return x ? x.start + (w - x.world) : null; };
-  // napisy z kwestii (sub): od chwili filmu, w której kwestia zaczyna się w kadrze, przez czas wypowiedzi
+  // odcinki filmu, w których widać akcję od w0 do w1 (kwestia i jej głos)
+  const spans = (w0, w1) => spansOf(L, w0, w1);
+  // napisy z kwestii (sub) mówionych przez kogoś, kto jest na planie: tak długo, jak film pokazuje mówiącego;
   // zostaje chwilę po głosie, ale znika z cięciem i przed następnym napisem
   function lineTitles() {
-    const max = Math.round(26 * ASPECTS[P().aspect].a), out = set.lines.filter((l) => l.sub && filmOf(l.at) != null).flatMap((l) => subtitles(l.text, filmOf(l.at), l.plan.end, max)).sort((a, b) => a.at - b.at);
+    const max = Math.round(26 * ASPECTS[P().aspect].a), out = set.lines.filter((l) => l.sub && set.present(l.who)).flatMap((l) => lineSubtitles(L, l, max)).sort((a, b) => a.at - b.at);
     out.forEach((t, i) => {
-      const end = t.at + t.dur, spoken = end - 0.7, next = out[i + 1], cut = L.find((x) => x.start > spoken && x.start < end);
+      const end = t.at + t.dur, next = out[i + 1], cut = L.find((x) => x.start > t.spoken - 1e-3 && x.start < end);
       t.dur = Math.max(0.3, Math.min(end, next ? next.at : Infinity, cut ? cut.start : Infinity) - t.at);
     });
     return out;
   }
-  function tornadoAt(world) { const p = P(), v = p.world.tornadoKeys ? sample(p.world.tornadoKeys, world) : p.world.tornado; if (Math.abs(v - lastTw) > 1e-3) { set.setTornado(v); lastTw = v; } return v; }
+  function tornadoAt(world) { const p = P(), v = p.world.tornadoKeys ? sample(p.world.tornadoKeys, world, ...WORLD_RANGE.tornadoKeys) : p.world.tornado; if (Math.abs(v - lastTw) > 1e-3) { set.setTornado(v); lastTw = v; } return v; }
 
   // obrazki i czcionki ekranu w studiu wczytane
   const ready = () => (set && set.ready ? set.ready() : Promise.resolve());
@@ -104,14 +106,15 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     shootA.resize(bw, bh); if (r.b) shootB.resize(bw, bh);
     tornadoAt(r.a.world); set.tornadoPos(r.a.world); set.stepTornado(0, camera);   // trąba w miejscu z chwili akcji (także po przewinięciu)
     if (window.LabPerf) window.LabPerf.begin(renderer);
-    if (r.b) shootOne(shootB, r.b, R, add, samples, bh);
+    const B = r.b ? shootOne(shootB, r.b, R, add, samples, bh) : null;
     const A = shootOne(shootA, r.a, R, add, samples, bh);
     // kamera sceny w pozycji ujęcia A: słońce na ekranie, kopuła nieba, cień wokół auta
     camera.position.copy(A.p.position); camera.quaternion.copy(A.p.quaternion); camera.updateMatrixWorld(true);
     camera.projectionMatrix.makePerspective((-A.O.tanW + A.O.cx) * NEAR, (A.O.tanW + A.O.cx) * NEAR, (A.O.tanH + A.O.cy) * NEAR, (-A.O.tanH + A.O.cy) * NEAR, NEAR, FAR);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     stage.prepare(camera); stage.follow(set.subject(r.a.world).position, 70);
-    comp.render(shootA.texture, r.a.shot.grade, r.b ? shootB.texture : null, r.b ? r.b.shot.grade : null, r.mix, r.fade, bw, bh);
+    // korekcja z klatek kluczowych tej chwili (A.shot, B.shot), nie z opisu ujęcia
+    comp.render(shootA.texture, A.shot.grade, B ? shootB.texture : null, B ? B.shot.grade : null, r.mix, r.fade, bw, bh);
     stage.look.render(comp.show, qCam);
     // napisy w kadrze (w pikselach płótna)
     const db = renderer.getDrawingBufferSize(new THREE.Vector2()), k = db.x / R.vw;
@@ -127,7 +130,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     return renderSoundtrack({ duration: poses.length / fps, listener: (tt) => poses[idx(tt)], gain: (tt) => 1 - fades[idx(tt)],
       sources: set.sounds((tt) => worlds[idx(tt)], { weather: p.world.weather, tornado: p.world.tornado, gains: p.audio }),
       shots: set.hits ? set.hits(filmOf) : [],
-      voices: p.audio.voice > 0 ? set.voices((tt) => worlds[idx(tt)], filmOf, p.audio.voice) : [] });
+      voices: p.audio.voice > 0 ? set.voices((tt) => worlds[idx(tt)], spans, p.audio.voice) : [] });
   }
   // ścieżka dźwiękowa całego filmu bez rysowania (player: dźwięk liczony z góry, kilka sekund)
   function soundtrackFor() {
@@ -163,7 +166,7 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
   }
   return {
     stage, get set() { return set; }, ready, scene, camera, renderer, shootA, shootB, comp,
-    load, relayout, get recording() { return !!taken; }, get L() { return L; }, get total() { return total; }, filmOf, lineTitles, renderAt, poseAt, soundtrack, soundtrackFor, record, frameRect,
+    load, relayout, get recording() { return !!taken; }, get L() { return L; }, get total() { return total; }, filmOf, spans, lineTitles, renderAt, poseAt, soundtrack, soundtrackFor, record, frameRect,
     stepTornado: (dt) => set.stepTornado(dt, camera),
   };
 }

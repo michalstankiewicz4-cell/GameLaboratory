@@ -22,6 +22,9 @@ export const TRANSITIONS_IN = { cut: 'Cięcie', dissolve: 'Przenikanie', fade: '
 export const TRANSITIONS_OUT = { cut: 'Cięcie', fade: 'Do czerni' };
 export const TITLE_KINDS = { title: 'Tytuł (środek, duży)', subtitle: 'Napis dialogowy (na dole)', caption: 'Podpis miejsca (w rogu)', credits: 'Napisy (środek, małe)' };
 export const GRADE = { exposure: 0, temperature: 0, tint: 0, contrast: 1, saturation: 1 };
+export const SHOTS_MAX = 200, SHOT_DUR = [0.25, 600];   // najwięcej ujęć w filmie, długość ujęcia (s)
+// zakresy kluczy akcji (world.…Keys)
+export const WORLD_RANGE = { speedKeys: [-40, 160], tornadoKeys: [0, 1], tornadoXKeys: [-1100, 1100], tornadoZKeys: [-1100, 1100] };
 export const GRADE_RANGE = { exposure: [-3, 3], temperature: [-1, 1], tint: [-1, 1], contrast: [0.5, 1.6], saturation: [0, 2] };
 export const TRACKS = { voice: 'Dialog', engine: 'Silnik Poloneza', wind: 'Wiatr', tornado: 'Trąba' };
 // obsada (LifeKit, js/labs/film-camera/cast.js) i kwestie: who — driver | passenger, at — czas akcji (świata), mood, sub — napis
@@ -75,6 +78,8 @@ export function animPaths(shot) {
     ...RIGS[shot.rig].params.filter(([, , lo, hi, step, , , names]) => !names && !(lo === 0 && hi === 1 && step === 1)).map(([k, l, lo, hi, step, , u]) => ['params.' + k, l, lo, hi, step, u]),
     ...Object.keys(GRADE).map((k) => ['grade.' + k, { exposure: 'Ekspozycja', temperature: 'Temperatura', tint: 'Odcień', contrast: 'Kontrast', saturation: 'Nasycenie' }[k], GRADE_RANGE[k][0], GRADE_RANGE[k][1], 0.01, ''])];
 }
+// kolejne punkty w tym samym miejscu to jeden punkt (ścieżka bez długości nie ma kierunku)
+const distinct = (l) => l.filter((p, i) => !i || p.some((v, j) => v !== l[i - 1][j]));
 const pt3 = (p) => Array.isArray(p) && p.length === 3 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 5000);
 const pt2 = (p) => Array.isArray(p) && p.length === 2 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 5000);
 const FPS = [24, 25, 30, 48, 60];
@@ -91,13 +96,13 @@ export function normalizeShot(s = {}, i = 0, set = 'road') {
   const L = s.lens && typeof s.lens === 'object' ? s.lens : {}, G = s.grade && typeof s.grade === 'object' ? s.grade : {};
   const tin = s.in && typeof s.in === 'object' ? s.in : {}, tout = s.out && typeof s.out === 'object' ? s.out : {};
   const o = {
-    name: str(s.name, 60, `Ujęcie ${i + 1}`), dur: num(s.dur, 0.25, 600, 4), world: s.world === null || s.world === undefined ? null : num(s.world, 0, 36000, null),
+    name: str(s.name, 60, `Ujęcie ${i + 1}`), dur: num(s.dur, ...SHOT_DUR, 4), world: s.world === null || s.world === undefined ? null : num(s.world, 0, 36000, null),
     rig, params,
     lens: { focal: num(L.focal, 8, 600, own.focal), stop: num(L.stop, 0.95, 32, own.stop), focus: L.focus === 'auto' || L.focus === undefined ? 'auto' : num(L.focus, 0.3, 1000, 'auto') },
     grade: Object.fromEntries(Object.entries(GRADE).map(([k, dv]) => [k, num(G[k], GRADE_RANGE[k][0], GRADE_RANGE[k][1], dv)])),
     in: { type: oneOf(tin.type, TRANSITIONS_IN, 'cut'), dur: num(tin.dur, 0.04, 10, 1) },
     out: { type: oneOf(tout.type, TRANSITIONS_OUT, 'cut'), dur: num(tout.dur, 0.04, 10, 1) },
-    path: Array.isArray(s.path) ? s.path.filter(pt3).slice(0, 64) : null,
+    path: Array.isArray(s.path) ? distinct(s.path.filter(pt3)).slice(0, 64) : null,
     anim: {},
   };
   if (o.path && o.path.length < 2) o.path = null;
@@ -106,20 +111,25 @@ export function normalizeShot(s = {}, i = 0, set = 'road') {
   return o;
 }
 // ujęcie w chwili local (s od początku ujęcia): wartości z klatek kluczowych; postęp na ścieżce bez kluczy — od 0 do 1
-// przez całe ujęcie
+// przez całe ujęcie; krzywa między kluczami nie wychodzi poza zakres parametru
+const ranges = {};
+const rangesOf = (s) => ranges[s.rig] || (ranges[s.rig] = Object.fromEntries(animPaths(s).map(([k, , lo, hi]) => [k, [lo, hi]])));
 export function shotAt(s, local) {
   const o = { ...s, lens: { ...s.lens }, params: { ...s.params }, grade: { ...s.grade } };
-  for (const [k, tr] of Object.entries(s.anim)) { const [g, f] = k.split('.'); o[g][f] = sample(tr, local); }
+  for (const [k, tr] of Object.entries(s.anim)) { const [g, f] = k.split('.'); o[g][f] = sample(tr, local, ...(rangesOf(s)[k] || [])); }
   if (s.rig === 'path') { if (!s.anim['params.progress']) o.params.progress = Math.max(0, Math.min(1, local / s.dur)); o.params.points = s.path; }
   return o;
 }
 export function normalizeTitle(t = {}) {
+  t = t && typeof t === 'object' ? t : {};
   return { text: str(t.text, 400, 'Napis'), at: num(t.at, 0, 36000, 0), dur: num(t.dur, 0.25, 600, 3), kind: oneOf(t.kind, TITLE_KINDS, 'title') };
 }
+// czy to w ogóle projekt filmu (plik z dysku): obiekt z listą ujęć
+export const isProject = (p) => !!p && typeof p === 'object' && Array.isArray(p.shots);
 export function normalizeProject(p = {}) {
   p = p && typeof p === 'object' ? p : {};
   const W = p.world && typeof p.world === 'object' ? p.world : {}, set = oneOf(W.set, SETS, 'road');
-  const shots = (Array.isArray(p.shots) ? p.shots : []).slice(0, 200).map((s, i) => normalizeShot(s, i, set));
+  const shots = (Array.isArray(p.shots) ? p.shots : []).slice(0, SHOTS_MAX).map((s, i) => normalizeShot(s, i, set));
   if (!shots.length) shots.push(normalizeShot({}, 0, set));
   const A = p.audio && typeof p.audio === 'object' ? p.audio : {};
   return {
@@ -127,9 +137,9 @@ export function normalizeProject(p = {}) {
     angle: num(p.angle, 0, 360, 180),
     world: { set, studio: normalizeStudio(W.studio), speed: num(W.speed, 0, 160, 60), paint: Number.isInteger(W.paint) && W.paint >= 0 && W.paint < 7 ? W.paint : 0, lights: typeof W.lights === 'boolean' ? W.lights : true,
       tornado: num(W.tornado, 0, 1, 0.6), weather: typeof W.weather === 'string' ? W.weather.slice(0, 20) : 'overcast', sunEl: num(W.sunEl, -6, 70, 18), sunAz: num(W.sunAz, 0, 360, 230),
-      route: oneOf(W.route, ROUTES, 'road'), points: Array.isArray(W.points) ? W.points.filter(pt2).slice(0, 200) : [], start: W.start === undefined || W.start === null ? null : num(W.start, -800, 5000, null),
-      speedKeys: normalizeTrack(W.speedKeys, -40, 160), tornadoKeys: normalizeTrack(W.tornadoKeys, 0, 1),
-      tornadoX: num(W.tornadoX, -1100, 1100, -520), tornadoZ: num(W.tornadoZ, -1100, 1100, 760), tornadoXKeys: normalizeTrack(W.tornadoXKeys, -1100, 1100), tornadoZKeys: normalizeTrack(W.tornadoZKeys, -1100, 1100),
+      route: oneOf(W.route, ROUTES, 'road'), points: Array.isArray(W.points) ? distinct(W.points.filter(pt2)).slice(0, 200) : [], start: W.start === undefined || W.start === null ? null : num(W.start, -800, 5000, null),
+      speedKeys: normalizeTrack(W.speedKeys, ...WORLD_RANGE.speedKeys), tornadoKeys: normalizeTrack(W.tornadoKeys, ...WORLD_RANGE.tornadoKeys),
+      tornadoX: num(W.tornadoX, -1100, 1100, -520), tornadoZ: num(W.tornadoZ, -1100, 1100, 760), tornadoXKeys: normalizeTrack(W.tornadoXKeys, ...WORLD_RANGE.tornadoXKeys), tornadoZKeys: normalizeTrack(W.tornadoZKeys, ...WORLD_RANGE.tornadoZKeys),
       actors: { driver: normalizeActor(W.actors && W.actors.driver, ACTORS_DEFAULT.driver), passenger: normalizeActor(W.actors && W.actors.passenger, ACTORS_DEFAULT.passenger) },
       enter: W.enter === undefined || W.enter === null ? null : num(W.enter, 0, 36000, null) },
     shots, titles: (Array.isArray(p.titles) ? p.titles : []).slice(0, 200).map(normalizeTitle),
@@ -263,6 +273,8 @@ export function layout(p) {
   });
 }
 export const duration = (p) => p.shots.reduce((a, s) => a + s.dur, 0);
+// przejście trwa najwyżej tyle, ile ujęcie — kończy się przed następnym cięciem
+export const inDur = (s) => Math.min(s.in.dur, s.dur), outDur = (s) => Math.min(s.out.dur, s.dur);
 // co widać w chwili T: a — ujęcie (czas świata), b — poprzednie przy przenikaniu (mix 0…1 — udział a), fade — czerń 0…1
 export function at(p, T, L = layout(p)) {
   const total = L.length ? L[L.length - 1].end : 0;
@@ -270,14 +282,44 @@ export function at(p, T, L = layout(p)) {
   let k = L.findIndex((x) => T < x.end); if (k < 0) k = L.length - 1;
   const x = L[k], s = x.shot, local = T - x.start;
   const r = { k, a: { shot: s, world: x.world + local, local }, b: null, mix: 1, fade: 0 };
-  if (s.in.type === 'dissolve' && k > 0 && local < s.in.dur) {
-    const y = L[k - 1]; r.b = { shot: y.shot, world: y.world + y.shot.dur + local, local: y.shot.dur + local }; r.mix = smooth(local / s.in.dur);
+  if (s.in.type === 'dissolve' && k > 0 && local < inDur(s)) {
+    const y = L[k - 1]; r.b = { shot: y.shot, world: y.world + y.shot.dur + local, local: y.shot.dur + local }; r.mix = smooth(local / inDur(s));
   }
-  if (s.in.type === 'fade' && local < s.in.dur) r.fade = Math.max(r.fade, 1 - local / s.in.dur);
-  if (s.out.type === 'fade' && s.dur - local < s.out.dur) r.fade = Math.max(r.fade, 1 - (s.dur - local) / s.out.dur);
+  if (s.in.type === 'fade' && local < inDur(s)) r.fade = Math.max(r.fade, 1 - local / inDur(s));
+  if (s.out.type === 'fade' && s.dur - local < outDur(s)) r.fade = Math.max(r.fade, 1 - (s.dur - local) / outDur(s));
   return r;
 }
 const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+// gdzie w filmie (L — layout) widać akcję od w0 do w1: odcinki { start — chwila filmu, from — s od w0, dur }. Każda chwila akcji
+// raz — tam, gdzie jest w kadrze pierwszy raz; ujęcia, które ciągną akcję, dają jeden odcinek. Z tego kwestie: głos i napis
+// tylko wtedy, gdy film pokazuje mówiącego w tej chwili (także od środka kwestii)
+export function spansOf(L, w0, w1) {
+  let left = [[w0, w1]]; const out = [], E = 1e-3;
+  for (const x of L) {
+    const rest = [];
+    for (const [p, q] of left) {
+      const a = Math.max(p, x.world), b = Math.min(q, x.world + x.shot.dur); if (b - a < E) { rest.push([p, q]); continue; }
+      const start = x.start + a - x.world, from = a - w0, y = out[out.length - 1];
+      if (y && Math.abs(y.start + y.dur - start) < E && Math.abs(y.from + y.dur - from) < E) y.dur = from + b - a - y.from; else out.push({ start, from, dur: b - a });
+      if (a - p >= E) rest.push([p, a]); if (q - b >= E) rest.push([b, q]);
+    }
+    left = rest;
+  }
+  return out;
+}
+// głos kwestii l dla ścieżki dźwiękowej (SoundtrackKit voices): te same odcinki; from, dur — część nagrania, którą słychać
+export const lineVoices = (l, spans, more) => spans(l.at, l.at + l.plan.end).map((s) => ({ start: s.start, text: l.text, plan: l.plan, speech: l.speech,
+  ...(s.from > 0 ? { from: s.from } : {}), ...(s.from + s.dur < l.plan.end - 1e-3 ? { dur: s.dur } : {}), ...more }));
+// napisy kwestii l ({ at, text, plan }) w czasie filmu: karty przycięte do odcinków, w których ją widać (spoken — koniec głosu,
+// dalej karta tylko dogasa)
+export function lineSubtitles(L, l, max) {
+  const cards = subtitles(l.text, 0, l.plan.end, max);
+  return spansOf(L, l.at, l.at + l.plan.end).flatMap((s) => cards.map((c, i) => {
+    const said = i + 1 < cards.length ? cards[i + 1].at : l.plan.end, a = Math.max(c.at, s.from), b = Math.min(said, s.from + s.dur); if (b - a < 1e-3) return null;
+    return { ...c, at: s.start + a - s.from, dur: b - a + (b >= said - 1e-3 ? c.at + c.dur - said : 0), spoken: s.start + b - s.from };
+  }).filter(Boolean));
+}
 
 // kwestia jako napisy: wiersze do max znaków, najwyżej dwa naraz; czas kwestii (end) dzielony po liczbie znaków
 export function subtitles(text, at, end, max = 46) {

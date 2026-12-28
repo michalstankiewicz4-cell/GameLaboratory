@@ -17,7 +17,8 @@ import { build as buildPolonez, info as POLONEZ } from '../../models/road/cars/p
 import { createTornado } from '../../envs/sky/tornado.js';
 import { WEATHER } from '../shared/lab-stage.js';
 import { makePath } from '../../render/film/path.js';
-import { sample, integral } from '../../render/film/anim.js';
+import { sample, integral, travel } from '../../render/film/anim.js';
+import { WORLD_RANGE, lineVoices } from '../../render/film/edit.js';
 import { createCast, ENTER_DUR, ACTOR_DEFAULT } from './cast.js';
 import { speak } from '../../audio/speech/speechkit.js';
 
@@ -90,7 +91,7 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
   let TW = { x: TWIST[0], z: TWIST[1], xk: null, zk: null };
   const twAt = [TWIST[0], TWIST[1]];
   function tornadoPath({ x = TWIST[0], z = TWIST[1], xKeys = null, zKeys = null } = {}) { TW = { x, z, xk: xKeys && xKeys.keys && xKeys.keys.length ? xKeys : null, zk: zKeys && zKeys.keys && zKeys.keys.length ? zKeys : null }; tornadoPos(0); }
-  function tornadoPos(t) { twAt[0] = TW.xk ? sample(TW.xk, t) : TW.x; twAt[1] = TW.zk ? sample(TW.zk, t) : TW.z; return twAt; }
+  function tornadoPos(t) { twAt[0] = TW.xk ? sample(TW.xk, t, ...WORLD_RANGE.tornadoXKeys) : TW.x; twAt[1] = TW.zk ? sample(TW.zk, t, ...WORLD_RANGE.tornadoZKeys) : TW.z; return twAt; }
   // kierowca: trasa i prędkość
   const STRAIGHT = [[LANE, -HALF], [LANE, HALF]];
   let D = null;
@@ -98,12 +99,14 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
     const pts = Array.isArray(route) && route.length >= 2 ? route : STRAIGHT;
     const path = makePath(pts), loop = pts === STRAIGHT;
     const keys = speedKeys && speedKeys.keys && speedKeys.keys.length ? speedKeys : null;
-    D = { path, loop, keys, dist: keys ? integral(keys, 1 / 3.6) : null, s0: start ?? (loop ? Z0 + HALF : 0) };
+    D = { path, loop, keys, dist: keys ? integral(keys, 1 / 3.6, ...WORLD_RANGE.speedKeys) : null, s0: start ?? (loop ? Z0 + HALF : 0) };
+    if (!loop) { D.s0 = Math.max(0, Math.min(path.length, D.s0)); if (D.dist) D.at = travel(D.dist, D.s0, path.length); else D.at = (t) => Math.max(0, Math.min(path.length, D.s0 + speed() / 3.6 * t)); }
   }
   drive({});
-  const speedAt = (t) => { const v0 = D.keys ? sample(D.keys, t) / 3.6 : speed() / 3.6; if (D.loop) return v0; const s = D.s0 + (D.dist ? D.dist(t) : v0 * t); return (s <= 0 && v0 < 0) || (s >= D.path.length && v0 > 0) ? 0 : v0; };
-  const distAt = (t) => D.s0 + (D.dist ? D.dist(t) : speed() / 3.6 * t);   // droga (m) — także dla obrotu kół
-  const along = (t) => { const s = distAt(t); return D.loop ? ((s % LOOP) + LOOP) % LOOP : Math.max(0, Math.min(D.path.length, s)); };
+  const speedAt = (t) => { const v0 = D.keys ? sample(D.keys, t, ...WORLD_RANGE.speedKeys) / 3.6 : speed() / 3.6; if (D.loop) return v0; const s = distAt(t); return (s <= 0 && v0 < 0) || (s >= D.path.length && v0 > 0) ? 0 : v0; };
+  // droga (m) — także dla obrotu kół; na trasie z końcami auto staje na końcu i po zmianie kierunku od razu rusza (travel)
+  const distAt = (t) => (D.loop ? D.s0 + (D.dist ? D.dist(t) : speed() / 3.6 * t) : D.at(t));
+  const along = (t) => { const s = distAt(t); return D.loop ? ((s % LOOP) + LOOP) % LOOP : s; };
   const subj = { position: new THREE.Vector3(), forward: new THREE.Vector3(0, 0, 1) }, q = { position: new THREE.Vector3(), tangent: new THREE.Vector3() };
   const subject = (t) => { D.path.at(along(t), q); subj.position.copy(q.position).setY(0.72); subj.forward.copy(q.tangent).setY(0).normalize(); return subj; };
   let lastT = 0;
@@ -120,12 +123,16 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
     for (const l of SC.lines) if (t >= l.at - 0.2 && t <= l.at + l.plan.end + 0.4) talk[l.who] = { plan: l.plan, at: l.at, mood: l.mood };
     for (const l of SC.lines) if (t >= l.at - 0.2 && t <= l.at + l.plan.end + 1.2 && !talk[l.who]) talk[l.who] = { plan: { ev: [], end: 0 }, at: l.at, mood: l.mood };
     cast.pose(t, { steer: Math.max(-1, Math.min(1, steer)), enter: SC.enter == null ? 1 : Math.max(0, Math.min(1, (t - SC.enter) / ENTER_DUR)), talk });
-    const rolled = D.loop ? distAt(t) : Math.max(0, Math.min(D.path.length, distAt(t)));
+    const rolled = distAt(t);
     for (const w of car.wheels) w.spin.rotation.x = rolled / w.R;
     car.group.updateMatrixWorld(true);
     wind.uTime.value = t;
     tornadoPos(t);
   }
+  // miejsce w kadrze głosu: osoby, której nie ma w aucie, nie słychać
+  const present = (who) => !!cast.actors[who];
+  // auto wraca na początek odcinka jazdy w kółko między chwilami t0 i t1
+  const wraps = (t0, t1) => D.loop && Math.floor(distAt(t0) / LOOP) !== Math.floor(distAt(t1) / LOOP);
   const ctx = { subject, get body() { return car.body; }, eye };
   const envOf = () => ({ at: twAt, groundAt: () => 0, isWater: () => false, light: stage.light ? Math.min(1, stage.light.day + 0.2) : 1, fog: world.fog });
   // plan w kadrze (niebo, słońce, grunt) albo schowany
@@ -134,23 +141,23 @@ export function createSet(stage, { speed = () => 60, lights = () => true, paint 
     stage.base.setSkyMode('day'); stage.base.setSurface('land', -0.03); stage.base.sun.castShadow = true;
   }
   return {
-    kind: 'road', show, car, tornado, TWIST, tornadoPath, tornadoPos, LANE, wind, eye, ctx, subject, setWorld, engineAt, drive, speedAt, cast, script, pov, get lines() { return SC.lines; },
+    kind: 'road', show, car, tornado, TWIST, tornadoPath, tornadoPos, LANE, wind, eye, ctx, subject, setWorld, engineAt, drive, speedAt, present, wraps, cast, script, pov, get lines() { return SC.lines; },
     reset(t = 0) { lastT = t; },
     setPaint(i) { if (POLONEZ.paints[i]) car.setPaint(POLONEZ.paints[i][1]); },
     setTornado(s) { tornado.set(s > 0 ? { strength: s, kind: 'land' } : null); },
     stepTornado(dt, camera) { tornado.update(dt, camera, envOf()); },
     // dźwięki planu dla ścieżki dźwiękowej (js/render/film/sound.js): world(t) — czas świata w chwili t filmu;
     // gains: { engine, wind, tornado } — głośności ścieżek (0 — bez)
-    // kwestie dla ścieżki dźwiękowej: filmOf(czas świata) → chwila filmu, w której kwestia zaczyna się w kadrze (albo null),
+    // kwestie dla ścieżki dźwiękowej: spans(w0, w1) → odcinki filmu, w których widać tę akcję (EditKit spansOf),
     // world(t) — czas świata w chwili t filmu; głos z miejsca głowy mówiącego (z położenia auta, bez liczenia pozy)
-    voices(world, filmOf, gain = 1) {
+    voices(world, spans, gain = 1) {
       const out = [];
       for (const l of SC.lines) {
-        const start = filmOf(l.at); if (start == null) continue;
+        if (!present(l.who)) continue;
         const local = new THREE.Vector3(l.who === 'driver' ? POLONEZ.seat.x : -POLONEZ.seat.x, 1.17, -0.1);
-        out.push({ start, text: l.text, plan: l.plan, speech: l.speech, gain: 2.2 * gain, ref: 1.5,
+        out.push(...lineVoices(l, spans, { gain: 2.2 * gain, ref: 1.5,
           at: (t) => { const s0 = subject(world(t)), side = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), s0.forward).normalize();
-            return s0.position.clone().setY(0).addScaledVector(side, local.x).addScaledVector(s0.forward, local.z).setY(local.y); } });
+            return s0.position.clone().setY(0).addScaledVector(side, local.x).addScaledVector(s0.forward, local.z).setY(local.y); } }));
       }
       return out;
     },

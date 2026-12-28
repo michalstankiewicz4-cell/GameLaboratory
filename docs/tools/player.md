@@ -5,7 +5,7 @@ pozycja 9 planu `docs/guides/poligon.md`). Strona z własnym polskim, angielski 
 
 - **Nagrania MP4**: każde nagranie ze studia trafia samo do galerii (IndexedDB „gamelab-films” w tej przeglądarce,
   `js/render/film/library.js`) z okładką (klatka z 40 % filmu), czasem, wymiarami i rozmiarem; Pobierz, Usuń
-  (drugie kliknięcie potwierdza). Pliki z dysku: Otwórz plik… albo upuszczenie na stronę (MP4 nie zapisuje się).
+  (drugie kliknięcie potwierdza). Opisy i pliki są w osobnych magazynach — lista nie czyta filmów. Pliki z dysku: Otwórz plik… albo upuszczenie na stronę (MP4 nie zapisuje się).
 - **Projekty na żywo**: przykłady, projekt ze studia (zapis przeglądarki) i wczytane pliki JSON (lista do 20) grane
   w 3D silnikiem filmu (`js/labs/film-studio/engine.js` — ten sam obraz co w studiu). Dźwięk liczony przed startem
   (kamera każdej klatki bez rysowania, SoundtrackKit offline), obraz idzie za zegarem dźwięku. Jakość: podklatki

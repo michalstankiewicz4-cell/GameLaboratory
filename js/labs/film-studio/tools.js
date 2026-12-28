@@ -9,6 +9,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { SENSORS, ASPECTS, frameOnSensor, depthOfField } from '../../render/film/lens.js';
 import { focalFor, kindOf, SIZES, subjectsOf } from '../../render/film/script.js';
+import { inDur } from '../../render/film/edit.js';
 import { RIGS } from '../../render/film/rigs.js';
 import { T as tx, tk } from '../film-camera/lang.js';
 
@@ -55,8 +56,9 @@ export function doctorFilm(E, P) {
   L.forEach((x, k) => {
     const s = x.shot, N = Math.max(3, Math.min(9, Math.round(s.dur * 2)));
     if (s.dur < 1) add('ostrzeżenie', k, x.start, tx(`ujęcie trwa ${s.dur.toFixed(2)} s — widz nie zdąży go odczytać (zwykle co najmniej 1–2 s)`, `the shot lasts ${s.dur.toFixed(2)} s — the viewer will not manage to read it (usually at least 1–2 s)`));
-    if (s.in.type === 'dissolve' && k > 0 && s.in.dur > L[k - 1].shot.dur) add('ostrzeżenie', k, x.start, tx('przenikanie dłuższe niż poprzednie ujęcie', 'a dissolve longer than the previous shot'));
-    let below = 0, inside = 0, out0 = 0, blurry = 0, jump = 0, lastP = null;
+    if (s.in.type === 'dissolve' && k > 0 && inDur(s) > L[k - 1].shot.dur) add('ostrzeżenie', k, x.start, tx('przenikanie dłuższe niż poprzednie ujęcie', 'a dissolve longer than the previous shot'));
+    if (s.in.type === 'dissolve' && k > 0 && s.in.dur > s.dur) add('ostrzeżenie', k, x.start, tx(`przenikanie (${s.in.dur} s) dłuższe niż to ujęcie — skrócone do jego długości, więc ujęcia nie widać samego`, `a dissolve (${s.in.dur} s) longer than this shot — shortened to its length, so the shot is never seen on its own`));
+    let below = 0, inside = 0, out0 = 0, blurry = 0, jump = 0, lastW = null;
     const subj = subjectOf(s), mids = [];
     for (let i = 0; i < N; i++) {
       const T = Math.min(x.end - 1e-3, x.start + (i + 0.5) / N * s.dur), f = E.poseAt(T), w = f.r.a.world, pose = f.pose, shot = f.shot;
@@ -67,7 +69,7 @@ export function doctorFilm(E, P) {
         if (!inFrame(P, pose, shot.lens.focal, p)) out0++;
         if (shot.lens.focus !== 'auto') { const d = p.distanceTo(pose.position), D = depthOfField(shot.lens.focal, shot.lens.stop, SENSORS[P.sensor].coc, shot.lens.focus); if (d < D.near || d > D.far) blurry++; }
       }
-      const cp = set.subject(w).position.clone(); if (lastP && cp.distanceTo(lastP) > 60) jump++; lastP = cp;
+      if (lastW != null && set.wraps && set.wraps(lastW, w)) jump++; lastW = w;   // powrót na początek odcinka jazdy w kółko, nie odległość — długie ujęcie też przejeżdża daleko
       if (i === Math.floor(N / 2)) mids.push({ pose, w });
     }
     if (below) add('błąd', k, x.start, tx('kamera pod ziemią', 'the camera is under the ground'));
@@ -101,10 +103,13 @@ export function doctorFilm(E, P) {
   // dialog
   for (const l of set.lines) {
     if (studio && P.world.studio.voice && !l.recorded) add('ostrzeżenie', null, E.filmOf(l.at) ?? 0, tx(`kwestia „${l.text.slice(0, 40)}” nie ma nagrania — mówi ją głos liczony (nagranie: tools/voice/build.mjs)`, `the line “${l.text.slice(0, 40)}” has no recording — the computed voice speaks it (to record: tools/voice/build.mjs)`));
-    if (studio && !set.headOf(l.who)) add('błąd', null, E.filmOf(l.at) ?? 0, tx(`kwestię „${l.text.slice(0, 40)}” mówi pusty fotel`, `the line “${l.text.slice(0, 40)}” is spoken by an empty chair`));
-    const f = E.filmOf(l.at);
-    if (f == null) { add('ostrzeżenie', null, 0, tx(`kwestia „${l.text}” (akcja ${l.at.toFixed(1)} s) nie wypada w żadnym ujęciu`, `the line “${l.text}” (action ${l.at.toFixed(1)} s) falls in no shot`)); continue; }
-    const x = L.find((y) => f >= y.start && f < y.end); if (x && f + l.plan.end > x.end + 0.05 && (L[x.k + 1] ? L[x.k + 1].world !== x.world + x.shot.dur : true)) add('info', x.k, f, tx(`kwestia „${l.text}” urwana cięciem — następne ujęcie nie ciągnie akcji`, `the line “${l.text}” is cut off by a cut — the next shot does not continue the action`));
+    // nikogo na planie: kwestia zostaje w projekcie, ale jej nie słychać i nie ma napisu
+    if (!set.present(l.who)) { add('błąd', null, E.filmOf(l.at) ?? 0, studio ? tx(`kwestię „${l.text.slice(0, 40)}” mówi pusty fotel — nie zabrzmi`, `the line “${l.text.slice(0, 40)}” is spoken by an empty chair — it will not be heard`) : tx(`kwestię „${l.text.slice(0, 40)}” mówi ktoś, kogo nie ma w aucie — nie zabrzmi`, `the line “${l.text.slice(0, 40)}” is spoken by someone who is not in the car — it will not be heard`)); continue; }
+    const seen = E.spans(l.at, l.at + l.plan.end);
+    if (!seen.length) { add('ostrzeżenie', null, 0, tx(`kwestia „${l.text}” (akcja ${l.at.toFixed(1)} s) nie wypada w żadnym ujęciu`, `the line “${l.text}” (action ${l.at.toFixed(1)} s) falls in no shot`)); continue; }
+    const last = seen[seen.length - 1], shotOf = (f) => (L.find((y) => f >= y.start - 1e-3 && f < y.end - 1e-3) || { k: null }).k;
+    if (seen[0].from > 0.05) add('info', shotOf(seen[0].start), seen[0].start, tx(`kwestia „${l.text}” zaczyna się przed ujęciem — w filmie słychać ją od ${seen[0].from.toFixed(1)} s`, `the line “${l.text}” starts before the shot — the film has it from ${seen[0].from.toFixed(1)} s on`));
+    if (last.from + last.dur < l.plan.end - 0.05) add('info', shotOf(last.start), last.start, tx(`kwestia „${l.text}” urwana cięciem — następne ujęcie nie ciągnie akcji`, `the line “${l.text}” is cut off by a cut — the next shot does not continue the action`));
   }
   // akcja
   const enter = P.world.enter;

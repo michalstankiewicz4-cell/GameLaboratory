@@ -33,7 +33,8 @@ skończyło poprzednie (ta sama jazda z innej kamery) — albo ustawiony ręczni
 
 - **Cięcie** — następne ujęcie od razu.
 - **Przenikanie** (na początku ujęcia) — przez czas przenikania poprzednie ujęcie gra dalej (akcja w nim idzie
-  dalej za jego koniec) i miesza się z bieżącym (gładko, smoothstep). Film nie wydłuża się.
+  dalej za jego koniec) i miesza się z bieżącym (gładko, smoothstep). Film nie wydłuża się. Przejście dłuższe od ujęcia
+  trwa tyle, ile ono.
 - **Z czerni** (na początku) i **do czerni** (na końcu) — obraz z czerni albo w czerń; dźwięk w nagraniu cichnie razem
   z obrazem.
 
@@ -56,9 +57,12 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
   usuwa); gdy parametr ma klucze, przesunięcie suwaka zmienia klucz w tej chwili. Podklatki liczą klucze w swojej
   chwili, więc np. ruch kranu z kluczy rozmywa się poprawnie.
 - **Krzywe** (AnimKit `js/render/film/anim.js`): łagodnie — każdy klucz to przystanek; płynnie — przez klucze bez
-  zatrzymań (Hermite z nachyleniami Catmulla–Roma); liniowo; skokowo.
+  zatrzymań (Hermite z nachyleniami Catmulla–Roma), wynik w zakresie parametru; liniowo; skokowo. Czas klucza — pełne
+  milisekundy. Klucze za końcem skróconego ujęcia zostają (okno Klucze: „poza ujęciem”); zmiana urządzenia zdejmuje tylko
+  klucze jego parametrów.
 - **Akcja** (okno Akcja, czas świata): trasa auta — prosto drogą w kółko, zawracanie albo własne punkty `world.points`;
-  prędkość z kluczy `world.speedKeys` (km/h, ujemna — cofanie) — droga to całka prędkości (Simpson co 1/120 s),
+  prędkość z kluczy `world.speedKeys` (km/h, ujemna — cofanie) — droga to całka prędkości (Simpson co 1/120 s, skokowa dokładnie),
+  na trasie z końcami auto staje na końcu i po zmianie kierunku od razu rusza,
   kierunek ze stycznej trasy, skręt kół z krzywizny (Ackermann w RoadKit), światła stopu przy hamowaniu; siła trąby
   z kluczy `world.tornadoKeys`; miejsce trąby: `world.tornadoX` (od osi drogi, m — ujemne po prawej przy jeździe w +z),
   `world.tornadoZ` (wzdłuż drogi) albo klucze `world.tornadoXKeys`, `tornadoZKeys` (okno Akcja: „Trąba od drogi”,
@@ -76,8 +80,10 @@ małe). Wejście i zejście 0,35 s. Nowa linia w tekście — kolejny wiersz.
 - **Kwestie** (`lines`, czas akcji — każda kamera filmująca tę chwilę widzi tę samą kwestię): mówione po polsku przez
   SpeechKit (`js/audio/speech/`, laboratorium mowy) głosem aktora (wysokość, krtań z okna Obsada); te same głoski prowadzą
   usta (LipsyncKit poligonu — w silniku skrypt „ruch ust” `js/scripts/lipsync.js`, `mouthAt`). Gotowe próbki trafiają do ścieżki dźwiękowej (SoundtrackKit).
-  Nastrój kwestii — wyraz twarzy. Mrugnięcia co 2,5–5,5 s z ziarna. Napis (`sub`) — tam, gdzie kwestia pierwszy raz
-  jest w kadrze. W nagraniu głos z miejsca głowy mówiącego.
+  Nastrój kwestii — wyraz twarzy. Mrugnięcia co 2,5–5,5 s z ziarna. Napis (`sub`) i głos — tam, gdzie kwestia pierwszy raz
+  jest w kadrze, i tylko tak długo, jak film pokazuje tę akcję: cięcie do innej chwili urywa je, cięcie, które ciągnie akcję —
+  nie; kwestia zaczęta przed ujęciem jest słyszana od środka (`spansOf`). Kogo nie ma w aucie (albo w fotelu), tego nie słychać.
+  W nagraniu głos z miejsca głowy mówiącego.
 - W ujęciu „Oczy kierowcy” głowa kierowcy jest ukryta.
 
 ## Odcinek w studiu
@@ -149,8 +155,8 @@ zdarzenia w ujęciu (`at` od jego początku), `lead` — cisza przed pierwszą k
   urządzenie, obiektyw, przejścia, kwestie; arkusz PNG.
 - **Lekarz filmu** (`doctor()`): kilka chwil każdego ujęcia — kamera pod ziemią, w aucie (poza maską i oczami
   kierowcy), temat poza kadrem, ostrość ręczna obok tematu (poza głębią ostrości), ujęcia krótsze niż 1 s, przenikanie
-  dłuższe niż poprzednie ujęcie, auto przeskakujące na trasie; między ujęciami z cięciem — reguła 30° (skok montażowy)
-  i 180° (oś akcji); kwestie poza kadrem albo urwane cięciem; wsiadanie w jadące auto; napisy po końcu filmu. W studiu: zbliżenie pustego fotela, kwestia pustego fotela, cięcie na tę samą kamerę z tym samym planem.
+  dłuższe niż poprzednie albo to ujęcie, auto przeskakujące na trasie; między ujęciami z cięciem — reguła 30° (skok montażowy)
+  i 180° (oś akcji); kwestie poza kadrem, urwane cięciem, zaczęte przed ujęciem albo nieobecnego; wsiadanie w jadące auto; napisy po końcu filmu. W studiu: zbliżenie pustego fotela, kwestia pustego fotela, cięcie na tę samą kamerę z tym samym planem.
 - **Dziennik poleceń** (`journal()`): każde wywołanie zmieniające film — polecenie, argumenty, wynik albo błąd
   (sesja karty).
 

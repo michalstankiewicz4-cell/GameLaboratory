@@ -35,10 +35,12 @@ export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, 
   if (!canRecord()) throw new Error('Ta przeglądarka nie ma WebCodecs (VideoEncoder) — nagrywanie działa w Chrome, Edge, Firefox 130+.');
   if (!(Number.isInteger(width) && Number.isInteger(height) && width >= 16 && height >= 16 && width % 2 === 0 && height % 2 === 0)) throw new Error('recordMovie: wymiary parzyste, co najmniej 16 px');
   if (!(Number.isInteger(frames) && frames >= 1)) throw new Error('recordMovie: liczba klatek ≥ 1');
+  if (!(Number.isFinite(fps) && fps > 0)) throw new Error('recordMovie: liczba klatek na sekundę (fps) większa od 0');
   const v = await pickVideo(width, height, fps, bitrate);
   if (!v) throw new Error(`Przeglądarka nie koduje obrazu ${width} × ${height} (H.264, VP9 ani AV1) — spróbuj mniejszej rozdzielczości.`);
   // dźwięk: gotowy AudioBuffer albo funkcja, która go policzy po obrazie (np. z pozycji kamery w nagranych klatkach)
   const a = audio ? await pickAudio(48000, 2) : null;
+  if (audio && !a) throw new Error('Przeglądarka nie koduje dźwięku (AAC ani Opus) — wyłącz dźwięk, żeby nagrać sam obraz.');
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({ target, fastStart: 'in-memory', firstTimestampBehavior: 'offset',
     video: { codec: v.mux, width, height, frameRate: fps },
@@ -54,7 +56,7 @@ export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, 
       if (fail) throw fail;
       const canvas = await drawFrame(i);
       const vf = new VideoFrame(canvas, { timestamp: Math.round(i * dur), duration: Math.round(dur) });
-      enc.encode(vf, { keyFrame: i % key === 0 }); vf.close();
+      try { enc.encode(vf, { keyFrame: i % key === 0 }); } finally { vf.close(); }
       while (enc.encodeQueueSize > 3) await new Promise((ok) => setTimeout(ok, 2));
       if (onProgress) onProgress(i + 1, frames);
       await tick();
@@ -77,7 +79,7 @@ export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, 
       const n = Math.min(1024, N - s), data = new Float32Array(n * ch);
       for (let c = 0; c < ch; c++) data.set(chans[c].subarray(s, s + n), c * n);
       const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round(s / sr * 1e6), data });
-      ae.encode(ad); ad.close();
+      try { ae.encode(ad); } finally { ad.close(); }
       if (ae.encodeQueueSize > 16) { await tick(); stopped(); }
     }
     await ae.flush();

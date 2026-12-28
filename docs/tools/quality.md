@@ -71,7 +71,7 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
 `tests/regression`. Losowość ma ziarno, więc wynik jest zawsze ten sam.
 
-- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie) i `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia) — bez
+- `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania) i `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria) — bez
   przeglądarki, ok. 3 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
   i `Worker` (`env.mjs`). `node tools/quality/tests/run.mjs [folder] [--only=P-61]` — `folder` to inna kopia repozytorium.
 - `pages.mjs` — to, co wymaga strony (biologia, film, player, gra, miasto): tryb `tests` części w przeglądarce.
@@ -139,7 +139,7 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   P-121, P-284): do 4 list wyboru laboratorium, na każdej A i zaraz potem B — naraz i w trzech chwilach liczenia A. Zostać ma B.
   Stan rozpoznaje po liczbie narysowanych wierzchołków w klatce i po tekście okien; najpierw spokojnie B, A, B, a podpis liczy się
   tylko wtedy, gdy B wyszło dwa razy tak samo i inaczej niż A (losowe i ruchome widoki odpadają same). Stan jak po A, powtórzony
-  dwa razy, to `race/stale`. Nie widzi: zmian spoza list (przyciski, pliki, API — na to są próby `tests`), różnic samego koloru
+  dwa razy, to `race/stale`. Wynik liczy się dopiero po trzech nowych klatkach (0.204.9: wolna maszyna pokazywała jeszcze poprzedni wybór). Nie widzi: zmian spoza list (przyciski, pliki, API — na to są próby `tests`), różnic samego koloru
   ani dźwięku. Strona próbna z tym błędem musi wypaść (samosprawdzenie). Po jednej zmianie
   czeka na spokój najwyżej 20 s, a na całą stronę ma 90 s (ciężka strona na wolnej maszynie kończy z tym, co zdążyła). W dzienniku: które listy dało się porównać.
 - Jednorazowe, przypadkowe błędy (np. jeden licznik czasu w jednym laboratorium) nie dostają reguł — reguły i próby są

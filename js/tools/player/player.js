@@ -2,7 +2,7 @@
 // silnikiem filmu (js/labs/film-studio/engine.js — ten sam obraz co w studiu), z dźwiękiem policzonym z góry
 // (SoundtrackKit, offline, kilka sekund) i zsynchronizowanym z obrazem. Galeria: nagrania z IndexedDB
 // (js/render/film/library.js), przykłady, projekt ze studia, wczytane pliki JSON. Dla AI: PlayerApi.
-import { normalizeProject, SAMPLES, duration } from '../../render/film/edit.js';
+import { normalizeProject, isProject, SAMPLES, duration } from '../../render/film/edit.js';
 import { listFilms, getFilm, removeFilm } from '../../render/film/library.js';
 import { loadState } from '../../labs/shared/saved.js';
 import { onGestureEnd } from '../../core/gesture.js';
@@ -56,10 +56,11 @@ function audioStart(at) {
   if (!buffer) return;
   if (!actx) { actx = new AudioContext(); gain = actx.createGain(); gain.connect(actx.destination); }
   gain.gain.value = level();
-  if (src) { try { src.stop(); } catch { /* już */ } }
+  if (src) { try { src.stop(); } catch { /* już */ } src = null; }
+  if (at >= buffer.duration) return;   // za końcem ścieżki: cisza, czas filmu idzie z zegara klatek
   src = actx.createBufferSource(); src.buffer = buffer; src.connect(gain);
   src.playbackRate.value = rate;
-  t0 = actx.currentTime - at / src.playbackRate.value; src.start(0, Math.min(at, buffer.duration - 0.01));
+  t0 = actx.currentTime - at / src.playbackRate.value; src.start(0, Math.max(0, at));
   if (actx.state === 'suspended') actx.resume();
 }
 function audioStop() { if (src) { try { src.stop(); } catch { /* już */ } src = null; } }
@@ -182,7 +183,7 @@ addEventListener('keydown', (e) => {
 video.addEventListener('ended', () => { playing = false; icons(); wake(); });
 
 /* ---------------- galeria ---------------- */
-const loadedJson = (() => { try { return JSON.parse(localStorage.getItem(JKEY) || '[]').slice(0, 20); } catch { return []; } })();
+const loadedJson = (() => { try { const v = JSON.parse(localStorage.getItem(JKEY) || '[]'); return Array.isArray(v) ? v.slice(0, 20) : []; } catch { return []; } })();
 const saveJson = () => { try { localStorage.setItem(JKEY, JSON.stringify(loadedJson)); } catch { /* za duże albo prywatny tryb */ } };
 function card({ title, sub, poster, onPlay, actions = [] }) {
   const img = poster ? el('img', { src: poster, alt: '' }) : el('div', { className: 'noPoster', textContent: '▶' });
@@ -201,7 +202,8 @@ async function gallery() {
   const proj = [];
   try { const raw = localStorage.getItem(PKEY); if (raw) { const p = normalizeProject(JSON.parse(raw)); proj.push(card({ title: `${p.title} ${tx('(ze studia)', '(from the studio)')}`, sub: `${fmt(duration(p))} · ${p.shots.length} ${tx('ujęć · na żywo', 'shots · live')}`, onPlay: () => playProject(p, p.title) })); } } catch { /* brak */ }
   for (const [k, [label, p0]] of Object.entries(SAMPLES)) { const p = normalizeProject(p0); proj.push(card({ title: tk(label), sub: `${fmt(duration(p))} · ${p.shots.length} ${tx('ujęć · przykład, na żywo', 'shots · example, live')}`, onPlay: () => playProject(p, tk(label)) })); void k; }
-  loadedJson.forEach((p0, i) => { const p = normalizeProject(p0); proj.push(card({ title: p.title, sub: `${fmt(duration(p))} · ${p.shots.length} ${tx('ujęć · wczytany plik', 'shots · loaded file')}`, onPlay: () => playProject(p, p.title),
+  // wpis, który nie jest projektem (z dawnej wersji albo popsuty zapis), ma swoją kartę i da się go usunąć — reszta galerii działa
+  loadedJson.forEach((p0, i) => { const p = isProject(p0) ? normalizeProject(p0) : null; proj.push(card({ title: p ? p.title : tx('Uszkodzony wpis', 'Damaged entry'), sub: p ? `${fmt(duration(p))} · ${p.shots.length} ${tx('ujęć · wczytany plik', 'shots · loaded file')}` : tx('to nie jest projekt filmu', 'this is not a film project'), onPlay: () => { if (p) playProject(p, p.title); },
     actions: [(() => { const b = el('button', { type: 'button', textContent: tx('Usuń z listy', 'Remove from the list') }); b.onclick = () => { loadedJson.splice(i, 1); saveJson(); gallery(); }; return b; })()] })); });
   $('recList').replaceChildren(...rec); $('projList').replaceChildren(...proj);
 }
@@ -209,9 +211,11 @@ async function gallery() {
 async function openFile(f) {
   if (!f) return;
   if (/\.json$/i.test(f.name) || f.type === 'application/json') {
-    const my = ++turn;
-    try { const p = JSON.parse(await f.text()); loadedJson.unshift(p); loadedJson.length = Math.min(loadedJson.length, 20); saveJson(); gallery(); if (my === turn) playProject(p); }
-    catch (e) { msg(tx('To nie jest projekt filmu (JSON): ', 'This is not a film project (JSON): ') + e.message); }
+    const my = ++turn; let p;
+    try { p = JSON.parse(await f.text()); if (!isProject(p)) throw new Error(tx('brak listy ujęć (shots)', 'no list of shots')); }
+    catch (e) { msg(tx('To nie jest projekt filmu (JSON): ', 'This is not a film project (JSON): ') + e.message); return; }
+    loadedJson.unshift(p); loadedJson.length = Math.min(loadedJson.length, 20); saveJson();
+    try { await gallery(); if (my === turn) await playProject(p); } catch (e) { if (my === turn) msg(tx('Nie udało się odtworzyć: ', 'Could not play it: ') + (e.message || e)); }
   } else if (/^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name)) playMp4(f, f.name);
   else msg(tx('Nieznany plik — MP4 albo projekt JSON.', 'Unknown file — MP4 or a JSON project.'));
 }

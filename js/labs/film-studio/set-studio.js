@@ -16,7 +16,7 @@ import { STUDIO_LOOK } from '../../render/film/studio-look.js';
 import { lightBeam, dustMotes } from '../../render/effects/light-beam.js';
 import { LOOK_DEFAULTS, LOOK_PRESETS } from '../../render/sea/look.js';
 import { RIGS } from '../../render/film/rigs.js';
-import { shotAt } from '../../render/film/edit.js';
+import { shotAt, lineVoices } from '../../render/film/edit.js';
 import { speak } from '../../audio/speech/speechkit.js';
 import { loadPack, packNow, lineOf } from '../../audio/voice/voice-pack.js';
 import { createPigeon } from './pigeon-actor.js';
@@ -66,6 +66,7 @@ export function createStudioSet(stage) {
   // oczy prowadzącego w chwili t: z miejsca, w którym siedzi albo stoi (bez drobnych ruchów głowy — kamera nie drży)
   function eyesAt(k, t) { const w = walks[k].at(t); return new THREE.Vector3(w.x + 0.1 * Math.sin(w.yaw), w.sit ? EYE : STAND_EYE, w.z + 0.1 * Math.cos(w.yaw)); }
   const headOf = (who, t = now) => (studio && studio.hosts[KEY[who]] ? eyesAt(KEY[who], t) : null);
+  const present = (who) => !!(studio && studio.hosts[KEY[who]]);   // z pustego fotela nic nie słychać
   const middle = (t = now) => { const a = headOf('hostA', t), b = headOf('hostB', t); return a && b ? a.add(b).multiplyScalar(0.5) : a || b || new THREE.Vector3(0, 1.2, -0.6); };
   const ahead = (at, p) => Math.max(0.3, at.clone().sub(p.position).dot(new THREE.Vector3(0, 0, -1).applyQuaternion(p.quaternion)));
   // ostrość wzdłuż osi obiektywu: zbliżenia — na oczy swojego prowadzącego, plan ogólny i wózek — na tego, kto jest w kadrze
@@ -198,7 +199,7 @@ export function createStudioSet(stage) {
     },
     prepare(cam, height) { lamps.update(cam); motes.tick(now, height); if (stage.scene.environment !== env.texture) { stage.base.setSpaceEnvironment(env.texture); stage.scene.environmentIntensity = 0.75; } },
     // mikrofony przy prowadzących: głos tak samo głośny z każdej kamery
-    voices(world, filmOf, gain = 1) { return lines.filter((l) => filmOf(l.at) != null).map((l) => ({ start: filmOf(l.at), text: l.text, plan: l.plan, speech: l.speech, gain: (l.recorded ? 1.9 : 0.85) * gain, at: null })); },
+    voices(world, spans, gain = 1) { return lines.filter((l) => present(l.who)).flatMap((l) => lineVoices(l, spans, { gain: (l.recorded ? 1.9 : 0.85) * gain, at: null })); }, present,
     // gołąb: skrzydła przy starcie, grucha, gdy dziobie albo stoi z „coo”
     hits(filmOf) {
       const out = []; if (!bird) return out;

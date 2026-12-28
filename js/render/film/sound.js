@@ -7,6 +7,7 @@
 //   shots: [{ start, sound: { sound, params }, at(t) → Vector3 | null, ref, gain }] — dźwięki jednorazowe SfxKit w chwili filmu,
 //   gain(t) — głośność całości 0…1 (np. wyciszenie razem z obrazem),
 //   voices: [{ start (s filmu), speech: { samples, sr } (SpeechKit) albo text, plan, voice, seed (VoiceKit babble),
+//   from — s od początku próbek, dur — tyle z nich (bez — do końca): kwestia ucięta montażem,
 //   at(t) → Vector3, ref, gain }] — kwestie z miejsca głowy mówiącego }) → AudioBuffer
 import * as THREE from '../../../vendor/three/three.module.js';
 import { loopInto, oneInto } from '../../audio/sfx/sfxkit.js';
@@ -33,7 +34,10 @@ export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 
     const g = ctx.createGain(); g.gain.value = 0; const pan = ctx.createStereoPanner(); g.connect(pan); pan.connect(master);
     if (vo.speech) {   // gotowe próbki (SpeechKit)
       const b = ctx.createBuffer(1, vo.speech.samples.length, vo.speech.sr); b.copyToChannel(vo.speech.samples, 0);
-      const src = ctx.createBufferSource(); src.buffer = b; src.connect(g); src.start(vo.start);
+      const src = ctx.createBufferSource(); src.buffer = b;
+      const from = vo.from || 0, end = vo.start + (vo.dur ?? Infinity), cut = ctx.createGain(), F = 0.01; src.connect(cut); cut.connect(g);   // ucięcie z krótkim przejściem — bez trzasku
+      if (from > 0) { cut.gain.setValueAtTime(0, vo.start); cut.gain.linearRampToValueAtTime(1, vo.start + F); }
+      if (end < Infinity) { cut.gain.setValueAtTime(1, Math.max(vo.start + F, end - F)); cut.gain.linearRampToValueAtTime(0, Math.max(vo.start + F, end)); src.start(vo.start, from, vo.dur + F); } else src.start(vo.start, from);
     } else {
       let x = vo.seed >>> 0 || 1; const rand = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
       babble(ctx, g, vo.start, vo.text, { ...vo.voice, plan: vo.plan, rand });
@@ -63,12 +67,13 @@ export async function renderSoundtrack({ duration, sampleRate = 48000, step = 1 
   update(0);
   const q = 128 / sampleRate;   // kontekst staje tylko na granicy bloku 128 próbek
   const end = ctx.length / sampleRate;
-  let last = 0;
+  // błąd w kroku (albo odmowa zatrzymania) kończy całość błędem; kontekst zawsze rusza dalej, więc nic nie czeka bez końca
+  let last = 0, broken = null, fail; const failed = new Promise((_, no) => { fail = (e) => { broken = e; no(e); }; }); failed.catch(() => {});
   for (let t = step; t < duration; t += step) {
     const tt = Math.round(t / q) * q;
     if (tt <= last || tt >= end) continue;   // granica bloku zaokrąglona do końca nagrania albo dwa razy ta sama — bez zatrzymania
     last = tt;
-    ctx.suspend(tt).then(() => { update(tt); ctx.resume(); });
+    ctx.suspend(tt).then(() => { try { if (!broken) update(tt); } catch (e) { fail(e); } return ctx.resume(); }).catch(fail);
   }
-  return ctx.startRendering();
+  return Promise.race([ctx.startRendering(), failed]);
 }

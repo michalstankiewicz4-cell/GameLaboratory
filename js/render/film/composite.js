@@ -49,7 +49,7 @@ export function createComposite(renderer) {
       u.tA.value = texA; g4(u.gA.value, gradeA); u.cA.value = gradeA.contrast;
       u.hasB.value = texB ? 1 : 0; u.tB.value = texB || texA; if (texB) { g4(u.gB.value, gradeB); u.cB.value = gradeB.contrast; }
       u.mixAB.value = mix; u.fade.value = fade;
-      const prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(prev);
+      const prev = renderer.getRenderTarget(); try { renderer.setRenderTarget(rt); renderer.render(scene, cam); } finally { renderer.setRenderTarget(prev); }
       showMat.map = rt.texture; showMat.needsUpdate = true;
       return rt.texture;
     },
@@ -58,7 +58,10 @@ export function createComposite(renderer) {
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; tex.dispose(); tex = mkTex(); ovMat.map = tex; ovMat.needsUpdate = true; }
       const g = canvas.getContext('2d'); g.clearRect(0, 0, w, h); const any = draw(g); tex.needsUpdate = true; return any !== false;
     },
-    drawOverlay() { const ac = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(ovScene, cam); renderer.autoClear = ac; },
+    drawOverlay() {
+      const ac = renderer.autoClear, prev = renderer.getRenderTarget();
+      try { renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(ovScene, cam); } finally { renderer.autoClear = ac; renderer.setRenderTarget(prev); }
+    },
     dispose() { if (rt) rt.dispose(); mat.dispose(); showMat.dispose(); ovMat.dispose(); tex.dispose(); },
   };
 }
