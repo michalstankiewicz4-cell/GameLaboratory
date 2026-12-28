@@ -2,6 +2,7 @@
 
 ## 2026-12-28
 
+- „Krew w powiększeniu”: nowy pokaz.
 - „Pod mikroskopem”: wersja angielska, język z przeglądarki i przełącznik PL / EN.
 - „Ziemia”: mapa Księżyca z NASA zamiast pliku o nieznanym pochodzeniu.
 - „Siedem sposobów na kształt”: nowy pokaz w jednym pliku.

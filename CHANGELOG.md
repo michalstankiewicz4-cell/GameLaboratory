@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.207.0 — 2026-12-28 (pokaz „Krew w powiększeniu”)
+
+- **Nowy pokaz** `pokazy/krew/` z poligonu, w nowym oknie: żyłka o średnicy 40 µm w prawdziwej skali, krwinki czerwone, białe i trombocyty w rytmie serca.
+  Trzy widoki, podpisy, zwolnienie, język z przeglądarki i przełącznik PL / EN. Na globie w Delfcie.
+
 ## Program 0.206.0 — 2026-12-28 (przeprowadzka z poligonu: zwierzęta)
 
 - **Cztery laboratoria zwierząt** z dziesięciu stron poligonu: Ptaki (gołąb, kura, kaczka), Gryzonie (chomik, wiewiórka), Gady (zwinka,
