@@ -401,6 +401,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/behaviors/land/life/chameleon-skin.js": {
+      "from": "js/behaviors/life/chameleon-skin.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/behaviors/land/mech/circuit.js": {
       "from": "js/behaviors/mech/circuit.js",
       "repo": "gl",
@@ -485,6 +491,12 @@
       "commit": "7913f61",
       "how": "kopia"
     },
+    "js/labs/animal-genetics/animal-genetics.js": {
+      "from": "js/labs/animal-genetics/animal-genetics.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/labs/biology/biology.js": {
       "from": "js/labs/biology/biology.js",
       "repo": "poligon",
@@ -496,6 +508,18 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/labs/chameleon/chameleon.js": {
+      "from": "js/labs/chameleon/chameleon.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/chameleon/surroundings.js": {
+      "from": "js/labs/chameleon/surroundings.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
     },
     "js/labs/chem-models/catalog.js": {
       "from": "js/labs/chem-models/catalog.js",
@@ -539,6 +563,12 @@
       "commit": "de17473",
       "how": "domyślna"
     },
+    "js/labs/common-frog/common-frog.js": {
+      "from": "js/labs/common-frog/common-frog.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/labs/film-camera/cast.js": {
       "from": "js/labs/film-camera/cast.js",
       "repo": "poligon",
@@ -575,11 +605,29 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "js/labs/hamster/hamster.js": {
+      "from": "js/labs/hamster/hamster.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/hen/hen.js": {
+      "from": "js/labs/hen/hen.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/labs/items/deform/deform.js": {
       "from": "js/labs/deformation/deformation.js",
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/labs/mallard/mallard.js": {
+      "from": "js/labs/mallard/mallard.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
     },
     "js/labs/mechanics/automation.js": {
       "from": "js/labs/mechanics/automation.js",
@@ -719,6 +767,36 @@
       "commit": "45180e0",
       "how": "kopia"
     },
+    "js/labs/pigeon/pigeon.js": {
+      "from": "js/labs/pigeon/pigeon.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/sand-lizard/sand-lizard.js": {
+      "from": "js/labs/sand-lizard/sand-lizard.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/shared/animal-lab.js": {
+      "from": "js/labs/shared/animal-lab.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/shared/bird-lab.js": {
+      "from": "js/labs/shared/bird-lab.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/labs/shared/bone-view.js": {
+      "from": "js/labs/shared/bone-view.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/labs/shared/lab-stage.js": {
       "from": "js/core/stage.js",
       "repo": "poligon",
@@ -731,10 +809,22 @@
       "commit": "b2ff721",
       "how": "wspólna"
     },
+    "js/labs/slow-worm/slow-worm.js": {
+      "from": "js/labs/slow-worm/slow-worm.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/labs/sound-speech/speechkit.js": {
       "from": "js/labs/speech/speech.js",
       "repo": "poligon",
       "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/labs/squirrel/squirrel.js": {
+      "from": "js/labs/squirrel/squirrel.js",
+      "repo": "poligon",
+      "commit": "9857342",
       "how": "kopia"
     },
     "js/labs/streets/streets.js": {
@@ -742,6 +832,12 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "js/labs/tree-frog/tree-frog.js": {
+      "from": "js/labs/tree-frog/tree-frog.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
     },
     "js/models/atoms/elements-chem.js": {
       "from": "js/models/atoms/elements-chem.js",
@@ -926,7 +1022,37 @@
     "js/models/life/birdkit.js": {
       "from": "js/models/life/birdkit.js",
       "repo": "poligon",
-      "commit": "069b9b7",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/chameleon.js": {
+      "from": "js/models/life/creatures/chameleon.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/common-frog.js": {
+      "from": "js/models/life/creatures/common-frog.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/hamster.js": {
+      "from": "js/models/life/creatures/hamster.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/hen.js": {
+      "from": "js/models/life/creatures/hen.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/mallard.js": {
+      "from": "js/models/life/creatures/mallard.js",
+      "repo": "poligon",
+      "commit": "9857342",
       "how": "kopia"
     },
     "js/models/life/creatures/pigeon.js": {
@@ -935,10 +1061,94 @@
       "commit": "069b9b7",
       "how": "kopia"
     },
+    "js/models/life/creatures/sand-lizard.js": {
+      "from": "js/models/life/creatures/sand-lizard.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/slow-worm.js": {
+      "from": "js/models/life/creatures/slow-worm.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/squirrel.js": {
+      "from": "js/models/life/creatures/squirrel.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/creatures/tree-frog.js": {
+      "from": "js/models/life/creatures/tree-frog.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/genekit.js": {
+      "from": "js/models/life/genekit.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/genes/coat.js": {
+      "from": "js/models/life/genes/coat.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/genes/dna.js": {
+      "from": "js/models/life/genes/dna.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/genes/donors.js": {
+      "from": "js/models/life/genes/donors.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/herpkit.js": {
+      "from": "js/models/life/herpkit.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/mammalkit.js": {
+      "from": "js/models/life/mammalkit.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "js/models/life/move/bird.js": {
       "from": "js/models/life/move/bird.js",
       "repo": "poligon",
       "commit": "069b9b7",
+      "how": "kopia"
+    },
+    "js/models/life/move/gene-acts.js": {
+      "from": "js/models/life/move/gene-acts.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/move/gene.js": {
+      "from": "js/models/life/move/gene.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/move/herp.js": {
+      "from": "js/models/life/move/herp.js",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "js/models/life/move/rodent.js": {
+      "from": "js/models/life/move/rodent.js",
+      "repo": "poligon",
+      "commit": "9857342",
       "how": "kopia"
     },
     "js/models/mech/clock/dial.js": {
@@ -1409,6 +1619,12 @@
       "commit": "6f82917",
       "how": "kopia"
     },
+    "labs/animal-genetics.html": {
+      "from": "labs/animal-genetics.html",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
     "labs/biology.html": {
       "from": "labs/biology.html",
       "repo": "poligon",
@@ -1540,6 +1756,18 @@
       "repo": "poligon",
       "commit": "de17473",
       "how": "domyślna"
+    },
+    "ui/pages/animal-genetics.css": {
+      "from": "ui/pages/animal-genetics.css",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
+    },
+    "ui/pages/animal.css": {
+      "from": "ui/pages/animal.css",
+      "repo": "poligon",
+      "commit": "9857342",
+      "how": "kopia"
     },
     "ui/pages/biology.css": {
       "from": "ui/pages/biology.css",
