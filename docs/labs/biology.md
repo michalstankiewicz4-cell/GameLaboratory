@@ -348,8 +348,11 @@ researchu, tylko skopiowany dąb”). Wychodziły kępy na końcach konarów, be
   liśćmi, co roku z tego samego pąka [B: Maillette 1982]. Na drzewo wypadało 70 długopędów, 715 krótkopędów i 52 gałęzie
   główne [B: Lintunen i Kaitaniemi 2010], a na gałąź 46–54 krótkopędy; gałąź główna miała średnio 0,75–1,1 m, na 10 % długości
   korony przypadało 4–6,5 gałęzi, drzewo rosło 49–54 cm na rok [B: Lintunen 2013]. Młode brzozy mają więcej długopędów niż
-  stare [B: Maillette 1982]. W modelu: pąki na całym pędzie (`activeBuds` 10), próg krótkopędu `shortMin` 0,08, pąk
-  krótkopędu żyje 8 lat (`budLife`) [P].
+  stare [B: Maillette 1982]. W modelu: pąki na całym pędzie (`activeBuds` 10), próg krótkopędu `shortMin` 0,05, pąk
+  krótkopędu żyje 15 lat (`budLife`), a pęd na gałęzi krótszy niż 0,2 m zostaje krótkopędem (`longMin` 2) [P].
+- **Współzawodnictwo gałęzi (biologia 0.16.0).** Zacienione pojedyncze gałęzie brzozy górskiej w dwa lata obumarły w 90 %, a przy
+  zacienieniu całego drzewa żadna: o losie gałęzi decyduje porównanie z resztą korony [B: Henriksson 2001; tak samo Sprugel 2002].
+  Reguła `rival`: gałąź z pnia ginie, gdy przez 2 lata ma mniej niż 0,3 światła najlepszej sąsiadki w promieniu 1 m pnia [P].
 - **Rzadka korona.** Powierzchnia liści na m² gruntu (LAI) ~4 wobec ~5,45 u dębu bezszypułkowego, liście nachylone średnio
   49° (dąb 25°), liście w dole korony potrzebują ~20 % światła (dąb ~7 %) [B: Hagemeier i Leuschner 2019]. Stąd cień
   a = (4 / 5,45) · (cos 49° / cos 25°) = 0,53 cienia dębu i próg samooczyszczania 0,025 · 20/7 = 0,07.
@@ -363,15 +366,16 @@ Wynik (ziarna 1, 2, 7) wobec pomiarów:
 
 | | model | pomiar |
 |---|---|---|
-| wysokość w 14 lat | 10,6–10,7 m | 11,3 m (13–14 lat) |
-| wysokość w 20 lat | 16,0–16,1 m | 16,4 m (19–20 lat) |
-| pierśnica w 40 lat | 41–42 cm | do 40 cm w 30–40 lat |
-| krótkopędy na długopęd | 4 (14 lat), 5–6 (25 lat), 7 (40 lat) | ~10 |
-| gałęzie główne na 10 % korony | 10 (14 lat), 15–16 (25 lat) | 4–6,5 |
-| średnia długość gałęzi głównej | 0,8–0,9 m (14 lat), 1,8–2,0 m (25 lat) | 0,75–1,1 m |
+| wysokość w 14 lat | 11,0–11,2 m | 11,3 m (13–14 lat) |
+| wysokość w 20 lat | 16,4–16,6 m | 16,4 m (19–20 lat) |
+| pierśnica w 40 lat | 38–39 cm | do 40 cm w 30–40 lat |
+| krótkopędy na długopęd | 5–6 (14 lat), 8–10 (25 lat), 14–15 (40 lat) | ~10 |
+| gałęzie główne na 10 % korony | 5–6 (14 lat), 7 (25 lat), 5–6 (40 lat) | 4–6,5 |
+| średnia długość gałęzi głównej | 1,6 m (14 lat), 3,4–3,9 m (25 lat) | 0,75–1,1 m |
 
-Nie zgadza się (do poprawienia): gałęzi głównych jest 2–3 razy za dużo, bo model liczy też najdrobniejsze, a krótkopędów za
-mało. Drzewa z badań rosły w drzewostanach, nasze stoi samo.
+Poprawione w 0.16.0: gałęzi było 2–3 razy za dużo, a krótkopędów za mało. Różnica, która została: gałęzie są dłuższe niż w badaniu.
+Szacujemy, że to skutek miejsca wzrostu: tamte drzewa rosły w drzewostanach, a nasze stoi samo i nikt mu nie zacienia boków.
+Dopasowany został też wygląd: czarna, spękana kora tylko u nasady (promień od 13–20 cm) i jaśniejsze liście [B: opis, P: liczby].
 
 Doktor: `plants/birch-…`, 5 modeli.
 
@@ -397,14 +401,14 @@ drewno po odciętej gałęzi zostaje w pniu jako nieczynne rurki (teoria rurek, 
 zostało w koronie; `doseSlow` 0,3 od każdej dawki [P, dobrane]; `dormantP` 0,15 i `dormantLife` 30 [P]. Sok (`bleed`)
 i zalecana grubość (`maxCut`) są tylko w objaśnieniach.
 
-Wynik (podkrzesanie od dołu, ziarna 1–4):
+Wynik (podkrzesanie od dołu, ziarna 1–3):
 
 | zabrane liście | przyrost pierśnicy po 2 latach | po 7 latach | badanie |
 |---|---|---|---|
-| 1/3 | 76 % | 63 % | ~75 % |
-| 2/3 | 63 % | 54 % | ~50 % |
+| 1/3 | 67 % | 59 % | ~75 % |
+| 2/3 | 72 % | 44 % | ~50 % |
 
-Rany do 10 mm zarastają w modelu całkiem, a rany 20–35 mm po 6 latach nie.
+Rany do 10 mm zarastają w modelu całkiem, a większość ran 20–35 mm po 6 latach nie.
 
 Dąb i lagerstremia liczą się bez `pipes`, jak dotąd. U nich po cięciu pień może przez kilka lat w ogóle nie przyrastać; to samo
 uproszczenie, do decyzji właściciela.
@@ -488,10 +492,14 @@ Teraz liczby i reguły pochodzą z badań wierzb płaczących:
   z 20 (`weep.buds`). Zwisający pęd ma silną kontrolę wierzchołkową (`weep.lam` 0,93 [P]), więc rośnie głównie w dół,
   a z boku ma krótkie, ulistnione pędy.
 - **Zrzucanie gałązek.** W pierwszym roku opada 7 % pędów, do trzeciego ponad połowa [B: Remphrey i Pearn 2006]. `weep.drop`:
-  0,07, potem 0,28 na rok [P od 4. roku]. Zrzucona gałązka znika od razu, nie wisi sucha.
+  0,07, dwa razy 0,28, potem 0,2 na rok [P od 4. roku]. Zrzucona gałązka znika od razu, nie wisi sucha.
 - **Światło.** Współczynnik osłabienia światła w łanie wierzby 0,37 [B: Wang i in. 2015]. Cień jednego pąka `a` 0,3 [P].
-- **Wysokość.** Im wyżej pąk, tym krótszy pęd z tego samego zasobu (`tall`: połowa na 9 m). Kierunek jest z badań (hydrauliczna
-  granica wzrostu, Ryan i Yoder 1997), liczby dobrane [P].
+- **Rozmiar.** Im dłuższa droga wody od korzeni do pąka, tym krótszy pęd z tego samego zasobu (`tall`: połowa na 11 m drogi). Kierunek jest
+  z badań (hydrauliczna granica wzrostu, Ryan i Yoder 1997), liczby dobrane [P]. Ogranicza to i wysokość, i szerokość.
+- **Konary (biologia 0.16.0).** Współzawodnictwo gałęzi jak u brzozy (`rival`): konar z pnia ginie, gdy przez 2 lata ma mniej niż 1/4
+  światła najlepszego [B: kierunek, Henriksson 2001; P: liczby].
+- **Grubość pędów (biologia 0.16.0).** Każdy metamer pędu dokłada rurki swoich liści (`taper` 1; teoria rurek, Shinozaki 1964), więc długi pęd jest u nasady
+  grubszy. Dwumetrowy pęd ma 8 mm zamiast 3 mm.
 - **Ziemia.** Pęd kończy się 0,3–0,9 m nad ziemią, a poniżej 1,8 m nie wypuszcza bocznych [P].
 - **Pień.** Rurki po zrzuconych gałązkach zostają w drewnie (`prune.pipes: 'all'`, teoria rurek, Shinozaki 1964). Bez tego pień
   przestawał grubieć.
@@ -500,21 +508,22 @@ Wynik (ziarna 1, 2 i 7) obok pomiarów:
 
 | | model | pomiar |
 |---|---|---|
-| wysokość w 8. roku | 8,3–8,5 m | 8,3 m (z nasion; ze zrzezów 17,8 m) |
-| pierśnica w 8. roku | 12–13 cm | 14,3 cm (z nasion; ze zrzezów 42 cm) |
-| wysokość po 20–25 latach | 12–14 m | 12–15 m |
+| wysokość w 8. roku | 8,8–9,0 m | 8,3 m (z nasion; ze zrzezów 17,8 m) |
+| pierśnica w 8. roku | 15–16 cm | 14,3 cm (z nasion; ze zrzezów 42 cm) |
+| wysokość po 20–25 latach | 13–14 m | 12–15 m |
 | szerokość korony po 20–25 latach | 14–17 m | 12–15 m |
-| pierśnica po 40 latach | 61–67 cm | 60–80 cm (drzewa dojrzałe) |
+| pierśnica po 40 latach | 62–79 cm | 60–80 cm (drzewa dojrzałe) |
+| wskaźnik powierzchni liści (LAI) | 2,3–3,1 (8–20 lat), 1,5–1,9 (25 lat) | poniżej 3 (korona „otwarta”) |
 
-Młoda korona jest owalna i z wiekiem coraz bardziej płacząca, jak w opisach szkółek [B: Van den Berk]. Gatunki bez nowych pól
-(dąb, lagerstremia, brzoza, róża) liczą się dokładnie jak przedtem.
+Młoda korona jest owalna i z wiekiem coraz bardziej płacząca, jak w opisach szkółek [B: Van den Berk]. Dąb, lagerstremia i róża liczą się
+dokładnie jak przedtem.
 
-Co się jeszcze nie zgadza:
-- Liści jest za mało: wskaźnik powierzchni liści 1,5–3 wobec 4,5–8 w gęstych plantacjach wierzby. Drzewo ma ich wtedy ok. 270 tys.;
-  więcej byłoby za ciężkie dla karty.
-- Konarów wyrastających z pnia jest za dużo. U prawdziwej wierzby zostaje kilka.
-- Po 30 latach korona nadal się rozrasta (18–19 m szerokości). Domyślnie laboratorium liczy 25 lat; przy ok. 30 latach zatrzymuje się na limicie
-  metamerów.
+Poprawione albo oszacowane w 0.16.0:
+- **Konary z pnia.** Po 25 latach jest ich 14–15 (było ok. 45), z tego 8–11 grubych. Nie znaleźliśmy pomiaru, ile zostaje u prawdziwej wierzby;
+  „kilka do kilkunastu” to szacunek z opisów pokroju [P].
+- **Liście.** Wcześniej porównywaliśmy je z gęstymi plantacjami (LAI 4,5–8), a to zła miara dla drzewa, które stoi samo. Szkółka Leafland zalicza *S. babylonica*
+  do koron otwartych, LAI poniżej 3, i w tym zakresie jest model. UF/IFAS nazywa tę koronę gęstą, więc źródła się różnią.
+- **Szerokość po 40 latach**: 18–19 m, nadal za duża o kilka metrów.
 
 Wygląd: kora jak u dębu (szarobrązowa, spękana). Młoda kora ma złoty odcień (`look.youngTint`), a pęd tegoroczny
 własną barwę (`look.shoot`). Liść z parametrów (`makeLeaf`, lanceta z drobnymi ząbkami) zwisa razem z pędem (`look.leafHang`)
@@ -530,7 +539,9 @@ Co mówią badania:
 - **Przyrost pnia.** Drzewa ogłowione drugi raz grubiały o 0,7 cm na rok, nieogłowione o 2,2 cm, czyli 32 % [B: Nowa Zelandia, drzewa 12–14-letnie].
 - **Próchnica** wchodzi przez kikuty i duże, poziome rany; radzi się ciąć, póki gałęzie są cienkie [B: PNW Handbook]. Rozwidlenia łatwo
   się rozłamują, bo obrączki są słabo wykształcone [B: UF/IFAS ENH-734].
-- **Zarastanie ran**: pomiarów nie znaleźliśmy. W modelu liczba dębu (2,6) [P].
+- **Zarastanie ran**: pomiarów wierzby nie znaleźliśmy, więc to szacunek. Przy tym samym przyroście rany tulipanowca, platana i brzozy, które mają
+  podobne (rozpierzchłonaczyniowe) drewno, zarosły o 19,3, 13,0 i 11,4 mm, a dębu o 26,7 mm [B: Neely 1988], czyli średnio 0,55 tempa dębu.
+  Stąd `heal` = 2,6 · 0,55 = 1,4 [P]; możliwy zakres 0,7–2,6.
 
 W modelu (`WILLOW.prune`): `dormantP` 1, `sproutFlat` 1 i `sproutP` 0,3 — pąki śpiące ruszają z każdej strony; `sproutCut` 2–10 cm — odrostów
 przybywa z grubością cięcia; `sproutPath` 20 — odrasta 20 metamerów (2 m) osi pod cięciem [liczby P].
@@ -541,11 +552,11 @@ Ogłowienie na 2 m w marcu 9. roku (ziarna 1–6):
 |---|---|---|
 | liczba pędów | 20 | ok. 20 (*S. alba*), 82–116 (*S. fragilis*) |
 | długość po 1, 2 i 3 latach | 2,0 / 3,0 / 3,4 m | 1,1 / 3,3 / 4,9 m |
-| grubość po 1, 2 i 3 latach | 3 / 7 / 14 mm | 10 / 25 / 56 mm |
-| przyrost pnia przez 4 lata | 19 % drzewa nieciętego | 32 % |
+| grubość po 1, 2 i 3 latach | 8 / 14 / 20 mm | 10 / 25 / 56 mm |
+| przyrost pnia przez 4 lata | 16 % drzewa nieciętego | 32 % |
 
-Model ma jeden pąk na 10 cm pnia, więc więcej niż 20 pędów z 2 m dać nie może, a jego odrosty są za cienkie. Podkrzesanie powyżej pierśnicy:
-po zabraniu 1/3 liści pień przyrasta o 68 % tego co drzewo niecięte, po połowie 53 %.
+Model ma jeden pąk na 10 cm pnia, więc więcej niż 20 pędów z 2 m dać nie może. Podkrzesanie powyżej pierśnicy: po zabraniu 1/3 liści pień
+przyrasta o 62 % tego co drzewo niecięte, po połowie 49 %.
 
 Doktor: `plants/willow-…`, 5 modeli, w tym jeden ogłowiony.
 
@@ -640,11 +651,7 @@ Doktor: `plants/sunflower-…`, `wheat-…`, `tulip-…`, `thistle-…`, `grass-
 
 ## Dalej (propozycje)
 
-Przycinanie:
-- poradnik krok po kroku (formowanie młodego drzewa, podkrzesywanie, redukcja korony) z oceną cięcia;
-- opadanie odciętej gałęzi;
-- próchnica pod złym cięciem (przebarwienie drewna w przekroju);
-- reguły cięcia z badań dla róży (dziś `noPrune`).
+Przycinania dalej nie rozwijamy, ani w tych gatunkach, ani w nowych (właściciel, 2026-12-29). Zostaje to, co jest.
 
 Rośliny:
 - wiatr (kołysanie gałęzi i drganie liści);
@@ -655,7 +662,7 @@ Rośliny:
 - siedlisko (żyzność, woda).
 
 Dopasowanie:
-- wierzba: mniej konarów z pnia, więcej liści, grubsze odrosty po ogłowieniu;
+- wierzba: węższa korona po 40 latach;
 - róża: liczby `basal.lam`, `q`, `life` z pomiarów, gdy się znajdą;
 - okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają.
 
@@ -695,6 +702,11 @@ Wierzba płacząca:
   https://apps.worldagroforestry.org/treedb/AFTPDFS/Salix_babylonica.PDF
 - UF/IFAS ENH-734, *Salix babylonica*: korona okrągła, gęsta, ok. 9–15 m wysoka i równie szeroka; słabe rozwidlenia.
 - Van den Berk, *Salix babylonica*: 12–15 m, młoda korona owalna, z wiekiem coraz bardziej płacząca.
+- J. Henriksson, *Differential shading of branches or whole trees: survival, growth, and reproduction*, Oecologia 126, 2001 (brzoza górska;
+  czytaliśmy streszczenie): https://link.springer.com/doi/10.1007/s004420000547
+- D. G. Sprugel, *When branch autonomy fails: Milton's Law of resource availability and allocation*, Tree Physiology 22, 2002.
+- Leafland, *Salix babylonica* (korona otwarta, LAI poniżej 3): https://leafland.co.nz/plants/salix-babylonica/
+- D. Neely, *Tree Wound Closure*, Journal of Arboriculture 14(6), 1988 (zarastanie ran dziesięciu gatunków): https://auf.isa-arbor.com/content/14/6/148
 - M. G. Ryan, B. J. Yoder, *Hydraulic limits to tree height and tree growth*, BioScience 47, 1997.
 - Odrosty *Salix fragilis* w dolinie Lahaul (tabela 1): https://publications.rmsi.in/index.php/rma/article/download/37/33/59
 - Y. Zou, X. Li, G. Yang, *Sprout Regeneration of Shrub Willows after Cutting*, Plants 9(12), 1684, 2020:

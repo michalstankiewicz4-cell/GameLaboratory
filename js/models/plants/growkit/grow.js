@@ -59,6 +59,7 @@ export function growTree(sp, o = {}) {
       r: null, Q: 0, Qb: 0, Qt: 0, n: 0, v: 0,
       regrow: par ? par.regrow : 0,   // odrost po cięciu: rok, w którym wyrósł z pąka obudzonego cięciem (dziedziczy cała gałąź)
     };
+    n.path = (par ? par.path : 0) + n.len;   // droga wody od korzenia (m)
     nodes.push(n);
     return n;
   }
@@ -210,7 +211,7 @@ export function growTree(sp, o = {}) {
     }
     for (const n of nodes) {
       if (near && !near.has(n.i)) continue;
-      if (n.dead <= year || year - n.y < 3 || n.d[1] > PR.sproutFlat || n.bud.alive || n.bud.ws) continue;
+      if (n.dead <= year || year - n.y < 3 || n.d[1] > PR.sproutFlat || (n.bud.alive && !(near && !n.bud.active)) || n.bud.ws) continue;
       const ax = rot(perp(n.d), n.d, n.bud.az || 0);
       if (PR.sproutFlat < 1 && ax[1] < 0.4) continue;              // pąk na wierzchu konaru (gatunek z sproutFlat 1 — z każdej strony pnia)
       const p = PR.sproutP * (PR.sproutLight ? budLight(n.p1, 0) : 1) * (1 + 4 * d) * cutK;
@@ -324,7 +325,7 @@ export function growTree(sp, o = {}) {
       if (!n.r) n.r = new Float32Array(YRS + 1 - n.y);
       const prev = j > 0 ? n.r[j - 1] : 0;
       if (n.dead <= year) { n.r[j] = prev; n.sum = 0; continue; }
-      let s = n.main < 0 ? r0D : 0;
+      let s = n.main < 0 ? r0D : sp.taper ? r0D * sp.taper : 0;   // taper — rurki z liści na długości pędu (teoria rurek): długi pęd jest u nasady grubszy
       if (n.main >= 0 && nodes[n.main].dead > year) s += nodes[n.main].sum;
       for (const c of n.lats) if (nodes[c].dead > year) s += nodes[c].sum;
       n.sum = s;
@@ -384,6 +385,19 @@ export function growTree(sp, o = {}) {
       if (n.Q / n.n < P.shed) n.low = (n.low || 0) + 1; else n.low = 0;
       if (n.low >= sp.shedYears) { if (PR.pipes === 'all') keepPipes(n.i); kill(n.i, year); }   // 'all' — zostają też rurki po gałęziach, które obumarły same
     }
+    // współzawodnictwo gałęzi (species.js → rival { k, years, free }): gałąź z pnia obumiera, gdy ma na metamer mniej światła niż k ×
+    // najlepsza gałąź z pnia — zasoby idą do gałęzi w słońcu, a zacieniona ginie, choć sama by wyżyła (Henriksson 2001, Sprugel 2002)
+    if (sp.rival) {
+      const V = sp.rival, C = nodes.filter((n) => n.dead > year && n.k === 0 && n.parent >= 0 && nodes[n.parent].order === 0 && nodes[n.parent].main !== n.i && year - n.y >= V.free);
+      const lost = C.map((n) => {   // span — tylko sąsiadki na pniu w tej odległości (m); bez pola — wszystkie
+        let best = 0; for (const m of C) if (!V.span || Math.abs(m.p0[1] - n.p0[1]) <= V.span) best = Math.max(best, m.Q);
+        return n.Q < V.k * best;
+      });
+      for (let i = 0; i < C.length; i++) {
+        const n = C[i]; n.lose = lost[i] ? (n.lose || 0) + 1 : 0;
+        if (n.lose >= V.years) { if (PR.pipes) keepPipes(n.i); kill(n.i, year); }
+      }
+    }
     // krzew (species.js → basal.life): pęd od nasady żyje life lat — potem obumiera nad strefą nasady, a strefa
     // z pąkami zostaje i wypuszcza nowe pędy (odnawianie krzewu od dołu)
     if (sp.basal && sp.basal.life) {
@@ -416,8 +430,9 @@ export function growTree(sp, o = {}) {
     // los pąków: ⌊v⌋ metamerów
     for (const [n, terminal, v] of grows) {
       // hydrauliczna granica wysokości (species.js → tall { h, p }): im wyżej pąk, tym krótszy pęd z tego samego zasobu; liście wyrastają dalej
-      const vh = sp.tall ? v / (1 + Math.pow(Math.max(0, n.p1[1]) / sp.tall.h, sp.tall.p)) : v;
-      const m = Math.min(sp.maxShoot, Math.floor(vh + rnd() * 0.5));
+      const vh = sp.tall ? v / (1 + Math.pow((sp.tall.path ? n.path : Math.max(0, n.p1[1])) / sp.tall.h, sp.tall.p)) : v;
+      let m = Math.min(sp.maxShoot, Math.floor(vh + rnd() * 0.5));
+      if (sp.longMin && !terminal && n.order > 0 && m < sp.longMin) m = 0;   // za słaby na długopęd — zostaje krótkopędem (brzoza: pędy są albo długie, albo krótkie)
       if (m < 1) {
         // słaby pąk: krótkopęd — rozeta liści bez wydłużenia (u dębu wewnątrz korony), pąk żyje dalej
         if (v >= sp.shortMin) { short.push({ n: n.i, y: year, k: short.length }); if (terminal) n.tipIdle = 0; else n.bud.idle = 0; continue; }

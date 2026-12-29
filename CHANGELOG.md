@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.219.0 — 2026-12-29 (brzoza i wierzba bliżej pomiarów)
+
+- **Laboratorium biologiczne 0.16.0: brzoza** ma gałęzi z pnia tyle, ile w pomiarach (było 2–3 razy za dużo), więcej krótkopędów i długie, zwisające
+  gałązki. Czarna kora jest tylko u nasady, a liście są jaśniejsze.
+- **Wierzba** ma kilkanaście konarów z pnia zamiast ok. 45, gęstszą koronę i pędy grubsze u nasady. Tempo zarastania jej ran to teraz szacunek (połowa tempa
+  dębu), z podanym zakresem.
+- Nowa reguła wzrostu: gałęzie współzawodniczą o światło i zacieniona ginie. Dąb, lagerstremia i róża bez zmian.
+- Przycinania dalej nie rozwijamy (decyzja właściciela).
+
 ## Program 0.218.0 — 2026-12-29 (wierzba płacząca z badań)
 
 - **Laboratorium biologiczne 0.15.0: wierzba płacząca od nowa** (prośba właściciela). Miała prosty maszt i wąską koronę, bo rosła według modelu dębu. Teraz

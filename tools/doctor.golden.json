@@ -7812,11 +7812,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    2.43,
-    7.98,
-    2.24
+    2.46,
+    8.48,
+    3.12
    ],
-   "triangles": 42394
+   "triangles": 62633
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7831,11 +7831,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    0.35,
-    1,
-    0.27
+    0.42,
+    1.3,
+    0.42
    ],
-   "triangles": 1159
+   "triangles": 1816
   },
   "where": {
    "uvsmear": "b91b7182"
@@ -7850,11 +7850,11 @@
    "drawCalls": 1,
    "materials": 1,
    "size": [
-    10.14,
-    20.36,
-    6.63
+    9.24,
+    21.06,
+    9.05
    ],
-   "triangles": 142026
+   "triangles": 127569
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7870,11 +7870,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    10.74,
-    20.96,
-    6.95
+    9.53,
+    21.86,
+    9.3
    ],
-   "triangles": 1056841
+   "triangles": 1354106
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -7890,11 +7890,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    6.15,
-    13.37,
-    4.11
+    5.22,
+    13.87,
+    6.32
    ],
-   "triangles": 186347
+   "triangles": 264980
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -8291,11 +8291,11 @@
    "drawCalls": 4,
    "materials": 4,
    "size": [
-    5.76,
-    8.44,
-    5.82
+    5.36,
+    8.88,
+    5.09
    ],
-   "triangles": 710264
+   "triangles": 742105
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9212,11 +9212,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    7,
-    8.94,
-    6.74
+    6.18,
+    9.65,
+    6.1
    ],
-   "triangles": 756013
+   "triangles": 822058
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9232,11 +9232,11 @@
    "drawCalls": 1,
    "materials": 1,
    "size": [
-    12.94,
-    12.2,
-    12.25
+    12.35,
+    12.96,
+    12.84
    ],
-   "triangles": 581996
+   "triangles": 626953
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9252,11 +9252,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    13.77,
-    13.08,
-    12.91
+    13.3,
+    13.1,
+    13.6
    ],
-   "triangles": 3035735
+   "triangles": 3271563
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9272,11 +9272,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    3.05,
-    5.89,
-    3.16
+    3.11,
+    5.8,
+    3.15
    ],
-   "triangles": 101873
+   "triangles": 104664
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9292,11 +9292,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    2.8,
-    7.32,
-    2.93
+    2.79,
+    7.47,
+    3.3
    ],
-   "triangles": 98052
+   "triangles": 102503
   },
   "where": {
    "uvsmear": "b91b7182",

@@ -30,7 +30,9 @@
 //                bleed [od, do] (sok z rany), maxCut (m) — opis przy brzozie; sproutPath (ile metamerów pod cięciem odrasta) — przy wierzbie
 //   weep         pędy zwisające od rzędu order: from (metamery w górę), g, k (siła i długość wygięcia); tylko wierzba: lam, buds,
 //                drop (udział zrzucanych gałązek w kolejnych latach), ground (m nad ziemią, gdzie pęd przestaje rosnąć)
-//   tall         { h (m), p }: im wyżej pąk, tym krótszy pęd — hydrauliczna granica wzrostu
+//   tall         { h (m), p, path }: im wyżej pąk (path — im dłuższa droga od korzenia), tym krótszy pęd — hydrauliczna granica wzrostu
+//   rival        { k, years, free }: współzawodnictwo gałęzi z pnia — ginie ta, która przez years lat ma < k światła najlepszej (free — wiek ochronny, span — tylko sąsiadki na pniu w tylu metrach)
+//   taper        udział rurek z liści na każdym metamerze pędu (grubszy u nasady); longMin — najkrótszy długopęd na gałęziach (metamery), słabszy zostaje krótkopędem
 //   budLife      ile lat żyje pąk boczny, który nie wyrósł (domyślnie 3)
 //   noPrune      bez przycinania w laboratorium (brak reguł cięcia z badań dla gatunku)
 //   look         wygląd: kora (bark), liść (leafShape), leafHang (składowa liścia w górę, domyślnie 0,35; ujemna — zwisa), leafRows (siatka liścia), barwy liści { young, lammas, mature, autumn, fallen }
@@ -81,18 +83,21 @@ export const CRAPE = {
 // Brzoza brodawkowata (silver birch) — drzewo pionierskie, szybko rosnące; źródła w docs/labs/biology.md → „Brzoza”
 export const BIRCH = {
   id: 'birch', name: 'Brzoza brodawkowata', nameEn: 'Silver birch', latin: 'Betula pendula', years: 40,
-  metamer: 0.1, leaves: 3, rosette: 0, shortMin: 0.08, shortLeaves: 2,  // pąk boczny daje długopęd albo krótkopęd z 2–3 liśćmi [B]; ok. 10 krótkopędów na długopęd [B: 715 i 70 na drzewo — Lintunen, Kaitaniemi 2010]; próg [P]
-  budLife: 8,                                                            // krótkopęd rośnie z tego samego pąka przez lata [B]; 8 lat [P]
+  metamer: 0.1, leaves: 3, rosette: 0, shortMin: 0.05, shortLeaves: 3, longMin: 2,  // pąk boczny daje długopęd albo krótkopęd z 2–3 liśćmi [B]; ok. 10 krótkopędów na długopęd [B: 715 i 70 na drzewo — Lintunen, Kaitaniemi 2010]; progi [P]
+  budLife: 15,                                                           // krótkopęd rośnie z tego samego pąka przez lata [B]; 15 lat [P]
   apical: [0.7, 0.5], apicalAge: 32,                                     // jeden prosty przewodnik, z wiekiem korona owalna [B]; λ [P] — dobrane do wysokości (heightRef)
-  alpha: 2.2, maxShoot: 9, firstFlush: 3, lammasAge: 40,                 // przewodnik do ~0,8–0,9 m rocznie, gałęzie średnio 0,5 m [B: Lintunen 2013]; długopędy rosną przez lato [B]; α [P]
+  alpha: 2.5, maxShoot: 9, firstFlush: 3, lammasAge: 40,                 // przewodnik do ~0,8–0,9 m rocznie, gałęzie średnio 0,5 m [B: Lintunen 2013]; długopędy rosną przez lato [B]; α [P]
   activeBuds: 10, angle: 52, divergence: 144,                            // gałęzie na całym pędzie, nie tylko przy szczycie [B: ~5 i więcej na 10 % długości korony]; kąt [P]
   tropism: [0.3, 0.45, -0.02], straight: 1.4, wobble: 0.12,              // gałęzie wznoszące się [B: korona „upward branches”]; siła [P]
+  // gałąź z pnia ginie, gdy przez 2 lata ma < 0,3 światła najlepszej sąsiadki (do 1 m wyżej albo niżej): zacienione pojedyncze gałęzie brzozy górskiej obumarły w 90 %,
+  // a przy zacienieniu całego drzewa żadna [B: Henriksson 2001]; próg i lata [P] — dobrane do 4–6,5 gałęzi na 10 % korony [B]
+  rival: { k: 0.3, years: 2, free: 3, span: 1 },
   weep: { order: 2, g: -1.8, k: 5 },                                     // cienkie gałązki zwisają z łukowatych gałęzi [B: BSBI]; siła i długość łuku [P]
   shed: 0.07, shedYears: 2, deadStays: 2,                                // liście w dole korony potrzebują ~20 % światła, u dębu ~7 % [B: Hagemeier, Leuschner 2019] → próg dębu × 20/7
   // rzadsza korona niż u dębu: LAI ~4 wobec ~5,45, liście nachylone średnio 49° wobec 25° [B: Hagemeier, Leuschner 2019]
   // → a = (4 / 5,45) · (cos 49° / cos 25°) = 0,53 cienia dębu; reszta siatki jak u dębu [P]
   shadow: { a: 0.53, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 4, up: 0.12 },
-  leonardo: 2.15, r0: 0.002,                                             // cienkie gałązki [B]; r0 dobrane do pierśnicy: najlepsze 40 cm w 30–40 lat [B: Belgia, 2021]
+  leonardo: 2.15, r0: 0.0021, taper: 0.3,                                       // cienkie gałązki [B]; r0 dobrane do pierśnicy: najlepsze 40 cm w 30–40 lat [B: Belgia, 2021]
   leaf: [0.075, 0.045],                                                  // blaszka 3–7 cm + ogonek 2–3 cm [B]
   phen: { burst: 0.31, flush: 0.06, lammas: 0.5, autumn: 0.74, fall: [0.78, 0.86], keepDryAge: 0 },   // kotki i liście w kwietniu, jesienią żółte [B]; ułamki [P]
   // cięcie (Niemistö i in. 2019; Skovsgaard i in. 2021; Tree Physiology 14, 1994) [B] — docs/labs/biology.md → „Przycinanie brzozy”:
@@ -105,11 +110,11 @@ export const BIRCH = {
   prune: { heal: 0.7, healUntil: 0.42, dose: 0, doseSlow: 0.3, pipes: true, doseFall: 1, dormantP: 0.15, dormantLife: 30, sproutP: 0.005, bleed: [0.09, 0.33], maxCut: 0.02 },
   look: {
     leafHang: -0.95,                                                     // liście zwisają: nachylenie średnio 49° (dąb 25°) [B: Hagemeier, Leuschner 2019]; liczba [P]
-    bark: 'birch', rough: [0.07, 0.14], oldR: [0.004, 0.02],              // biała już na gałęziach ~1–4 cm [B]; promienie [P]                                  // biała z czarnymi przetchlinkami, u nasady czarna, spękana [B]; promienie [P]
+    bark: 'birch', rough: [0.13, 0.2], oldR: [0.004, 0.02],              // biała już na gałęziach ~1–4 cm [B]; promienie [P]                                  // biała z czarnymi przetchlinkami, u nasady czarna, spękana [B]; promienie [P]
     leafShape: { shape: 'rhombic', petiole: 0.3, teeth: { n: 14, depth: 0.07, double: true }, veins: 6, seed: 9 },   // trójkątny do rombowego, podwójnie piłkowany, 5–6 par nerwów [B]
     leafAspect: 0.7,                                                     // 3–6 × 2–4 cm (bez ogonka) [B]
     alphaTest: 0.25,                                                     // małe liście nie znikają z daleka (obraz, nie biologia)
-    young: [0.5, 0.75, 0.25], lammas: [0.5, 0.72, 0.28], mature: [0.15, 0.32, 0.08], autumn: [0.85, 0.72, 0.12], fallen: [0.55, 0.42, 0.18],   // jasnozielone, jesienią złote [B]
+    young: [0.5, 0.75, 0.25], lammas: [0.5, 0.72, 0.28], mature: [0.28, 0.48, 0.14], autumn: [0.85, 0.72, 0.12], fallen: [0.55, 0.42, 0.18],   // jasnozielone, jesienią złote [B]
   },
   // kotki: męskie 2–4 na końcu pędu, 3–6 cm przy kwitnieniu, widoczne od lata; żeńskie 1,5–3,5 cm, wzniesione, owocostany
   // zwisające VII–IX [B]; udział pędów z kotkami, pory w roku [P]
@@ -153,24 +158,28 @@ export const ROSE = {
 };
 export const WILLOW = {
   id: 'willow', name: 'Wierzba płacząca (złota)', nameEn: 'Golden weeping willow', latin: 'Salix × sepulcralis ‘Chrysocoma’', years: 25,
-  metamer: 0.1, leaves: 5, rosette: 0, shortLeaves: 6,   // [P]
+  metamer: 0.1, leaves: 5, rosette: 0, shortLeaves: 8,   // [P]
   // Młoda korona owalna, potem coraz bardziej płacząca, okrągła, ok. 12–15 × 12–15 m; pień dzieli się nisko [B] — λ maleje z wiekiem [P]
   apical: [0.58, 0.42], apicalAge: 22,
   alpha: 6.5, maxShoot: 20, firstFlush: 20, lammasAge: 40, shortMin: 0.1,   // pęd roczny do ok. 2 m (młode pędy S. babylonica do 3 m) i wzrost bez przerwy do sierpnia [B]; α [P]
-  tall: { h: 9, p: 4 },                                                 // pędy tym krótsze, im wyżej (hydrauliczna granica wzrostu) [B: kierunek]; liczby dobrane do wysokości z pomiarów [P]
-  activeBuds: 5, budLife: 5, angle: 60, divergence: 144,                 // liście skrętoległe [B]; liczby [P]
+  // konar z pnia ginie, gdy przez 2 lata ma < 1/4 światła najlepszego (współzawodnictwo gałęzi [B: Henriksson 2001, na brzozie]; liczby [P]) —
+  // zostaje kilka–kilkanaście konarów
+  rival: { k: 0.25, years: 2, free: 4 },
+  tall: { h: 11, p: 5, path: true },                                    // pędy tym krótsze, im dłuższa droga wody od korzenia (hydrauliczna granica wzrostu) [B: kierunek]; liczby dobrane do wysokości z pomiarów [P]
+  activeBuds: 5, budLife: 12, angle: 60, divergence: 144,                 // liście skrętoległe [B]; liczby [P]
   tropism: [0.4, 0.45, 0.08], straight: 1.8, wobble: 0.12,               // konary wznoszą się łukiem [B]; siła [P]
   // Pędy boczne najpierw wzniesione, potem zwisają pod własnym ciężarem; zwisający rośnie całe lato [B]. Rusza ok. 69 % pąków
   // (40 % od razu, 29 % rok później) [B] — 14 z 20; silnie rośnie tylko koniec (kontrola wierzchołkowa 0,93 [P]), reszta to krótkie pędy z liśćmi. drop: 7 % pędów
-  // opada w 1. roku, ponad połowa do 3. roku [B], potem w tym samym tempie [P]; ground — pęd nie rośnie dalej 0,3 m nad ziemią [P]
-  weep: { order: 3, from: 1, g: -2.5, k: 8, lam: 0.93, buds: 14, ground: 0.3, drop: [0.07, 0.28, 0.28] },
-  shed: 0.06, shedYears: 2, deadStays: 2,                                // [P]
+  // opada w 1. roku, ponad połowa do 3. roku [B], potem 20 % rocznie [P]; ground — pęd nie rośnie dalej 0,3 m nad ziemią [P]
+  weep: { order: 3, from: 1, g: -2.5, k: 8, lam: 0.93, buds: 14, ground: 0.3, drop: [0.07, 0.28, 0.28, 0.2] },
+  shed: 0.04, shedYears: 2, deadStays: 2,                                // [P]
   shadow: { a: 0.3, b: 1.6, q: 8, k: 0.37, self: 0.3, cell: 0.25, spread: 0.6, room: 5, up: 0.12 },   // k — współczynnik osłabienia światła w łanie wierzby 0,37 [B]; reszta [P]
   // cięcie: bardzo silne odrastanie z każdej strony pnia — głowa po ogłowieniu na ok. 2 m daje ok. 20 pędów, a odrostów
   // przybywa z grubością cięcia [B]; po 1, 2 i 3 latach średnio 1,1, 3,3 i 4,9 m (S. fragilis) [B]. Liczby reguł [P], sprawdzone na tych danych.
-  // Czasu zarastania ran wierzby nie znaleźliśmy — heal jak u dębu [P]
-  prune: { pipes: 'all', dormantP: 1, sproutFlat: 1, sproutP: 0.3, sproutCut: [0.02, 0.1], sproutPath: 20 },
-  leonardo: 2.05, r0: 0.0016,                                            // cienkie, długie gałązki [B]; liczby [P]
+  // heal — szacunek [P]: ran wierzby nikt nie zmierzył; drzewa o podobnym drewnie (rozpierzchłonaczyniowe: tulipanowiec, platan, brzoza) zarastają
+  // średnio 0,55 tempa dębu [B: Neely 1988] → 2,6 · 0,55 = 1,4; możliwy zakres 0,7–2,6
+  prune: { heal: 1.4, pipes: 'all', dormantP: 1, sproutFlat: 1, sproutP: 0.3, sproutCut: [0.02, 0.1], sproutPath: 20 },
+  leonardo: 2.15, r0: 0.001, taper: 1,                                           // cienkie, długie gałązki [B]; liczby [P]
   leaf: [0.12, 0.016],                                                   // wąskolancetowate 8–15 × 1–2 cm, ogonek do 1 cm [B]
   phen: { burst: 0.27, flush: 0.06, lammas: 0.5, autumn: 0.8, fall: [0.83, 0.9], keepDryAge: 0 },   // liście i kotki w kwietniu [B]; jesień, ułamki [P]
   look: {

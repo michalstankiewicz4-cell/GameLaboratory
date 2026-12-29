@@ -193,16 +193,10 @@ Nowe rośliny i części:
 - Siedlisko: żyzność i woda w glebie.
 - Uproszczone drzewa oglądane z daleka, żeby w grze dało się pokazać cały las (pamięć i rysowanie).
 
-Przycinanie:
-- Poradnik krok po kroku: formowanie młodego drzewa, podkrzesywanie, redukcja korony, z oceną cięcia.
-- Opadanie odciętej gałęzi.
-- Próchnica pod złym cięciem (przebarwienie drewna w przekroju).
-- Reguły cięcia z badań dla róży (dziś `noPrune`).
-- Dąb i lagerstremia: drewno po odciętej gałęzi zostaje w pniu (`prune.pipes`, jak u brzozy) — zmieni ich wyniki po cięciu, decyzja właściciela.
-- Lagerstremia: po ogłowieniu kwitnienie powinno się opóźnić nawet o miesiąc.
+Przycinania dalej nie rozwijamy, ani w istniejących gatunkach, ani w nowych (właściciel, 2026-12-29).
 
 Dopasowanie:
-- Wierzba: mniej konarów z pnia, więcej liści, grubsze odrosty po ogłowieniu.
+- Wierzba: węższa korona po 40 latach.
 - Dzika róża: liczby basitonii i odnawiania pędów (`basal.lam`, `q`, `life`) z pomiarów, gdy się znajdą.
 - Okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają. Wyszarzyć je albo dać własne ustawienia,
   np. liczbę pędów.
