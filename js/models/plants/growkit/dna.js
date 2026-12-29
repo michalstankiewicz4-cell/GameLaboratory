@@ -75,7 +75,7 @@ export function randomDNA(rnd = Math.random) {
 
 // krótka angielska nazwa dawcy w nazwie rośliny z DNA (nameEn)
 const SHORT_EN = { oak: 'oak', crape: 'crape myrtle', birch: 'birch', willow: 'willow', rose: 'rose', sunflower: 'sunflower', wheat: 'wheat', tulip: 'tulip', thistle: 'thistle', grass: 'ryegrass' };
-const LEAF_KEYS = ['leafShape', 'leafAspect', 'alphaTest', 'leafBend', 'leafHang', 'young', 'lammas', 'mature', 'autumn', 'fallen'];
+const LEAF_KEYS = ['leafShape', 'leafAspect', 'alphaTest', 'leafBend', 'leafRows', 'leafHang', 'young', 'lammas', 'mature', 'autumn', 'fallen'];
 const BARK_KEYS = ['bark', 'rough', 'oldR', 'shoot', 'youngTint', 'dryTint'];
 const pickKeys = (o, keys) => Object.fromEntries(keys.filter((k) => o && o[k] !== undefined).map((k) => [k, o[k]]));
 const maxOf = (v) => (Array.isArray(v) ? Math.max(...v) : typeof v === 'number' ? v : 0);

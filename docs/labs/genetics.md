@@ -56,7 +56,7 @@ T tulipan, O oset, G życica, „-” brak. Przykłady:
   - na drzewie i krzewie przez `bloom`. Kwiat róży z jej `bloom`, kwiat rośliny zielnej z jej terminów w roku
     (ułamek roku), na co trzecim krótkim pędzie, pojedynczo [P];
   - na roślinie zielnej terminy kwitnienia z kalendarza pokroju, a typ, wielkość i barwy od dawcy.
-- **Bez przycinania** (`noPrune`): reguły cięcia z badań są tylko dla dębu i lagerstremii.
+- **Bez przycinania** (`noPrune`): reguły cięcia z badań są dla czystych gatunków (dąb, lagerstremia, brzoza, wierzba), nie dla mieszanek.
 - Gatunek z DNA jest zwykłym obiektem gatunku (`id: 'gmo'`). Liczy go ten sam wątek (`grow-worker.js` dostaje `dna`
   i składa gatunek sam), a gatunki naturalne liczą się jak przedtem.
 

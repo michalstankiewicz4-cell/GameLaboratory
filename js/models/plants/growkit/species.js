@@ -27,10 +27,13 @@
 //                pod nim (wzrost sympodialny)
 //   basal        odrosty z szyi korzeniowej: { h (m — strefa przy ziemi), p (szansa na metamer w strefie na rok), lean }
 //   prune        nadpisane liczby reakcji na cięcie (tabela PR w grow.js); dodatkowo heal, healUntil (rana, cutWound), pipes,
-//                bleed [od, do] (sok z rany), maxCut (m) — opis przy brzozie
+//                bleed [od, do] (sok z rany), maxCut (m) — opis przy brzozie; sproutPath (ile metamerów pod cięciem odrasta) — przy wierzbie
+//   weep         pędy zwisające od rzędu order: from (metamery w górę), g, k (siła i długość wygięcia); tylko wierzba: lam, buds,
+//                drop (udział zrzucanych gałązek w kolejnych latach), ground (m nad ziemią, gdzie pęd przestaje rosnąć)
+//   tall         { h (m), p }: im wyżej pąk, tym krótszy pęd — hydrauliczna granica wzrostu
 //   budLife      ile lat żyje pąk boczny, który nie wyrósł (domyślnie 3)
 //   noPrune      bez przycinania w laboratorium (brak reguł cięcia z badań dla gatunku)
-//   look         wygląd: kora (bark), liść (leafShape), leafHang (składowa liścia w górę, domyślnie 0,35; ujemna — zwisa), barwy liści { young, lammas, mature, autumn, fallen }
+//   look         wygląd: kora (bark), liść (leafShape), leafHang (składowa liścia w górę, domyślnie 0,35; ujemna — zwisa), leafRows (siatka liścia), barwy liści { young, lammas, mature, autumn, fallen }
 // name, nameEn, latin — nazwa polska, angielska (GameLaboratory: UI po angielsku) i łacińska; nie wpływają na wzrost.
 // Znaczniki: [B] — z badań (źródła w docs/labs/biology.md), [P] — przyjęta, do sprawdzenia.
 export const OAK = {
@@ -149,28 +152,38 @@ export const ROSE = {
   heightRef: (t) => 3 * (1 - Math.exp(-0.4 * t)),
 };
 export const WILLOW = {
-  id: 'willow', name: 'Wierzba płacząca (złota)', nameEn: 'Golden weeping willow', latin: 'Salix × sepulcralis ‘Chrysocoma’', years: 40, noPrune: true,   // bez przycinania: reguł cięcia wierzby nie badaliśmy
-  metamer: 0.1, leaves: 4, rosette: 0, shortMin: 0.3, shortLeaves: 3,   // [P]
-  apical: [0.63, 0.45], apicalAge: 15,                                  // krótki pień, korona często szersza niż wysoka [B]; λ [P]
-  alpha: 5.0, maxShoot: 14, firstFlush: 3, lammasAge: 40,                // szybko rośnie, długie pędy przez lato [B]; liczby [P]
-  activeBuds: 6, angle: 65, divergence: 144,                             // liście skrętoległe [B]; liczby [P]
-  tropism: [0.5, 0.45, 0], straight: 1.8, wobble: 0.12,                  // konary szeroko rozpostarte, łukowate [B]; siła [P]
-  weep: { order: 2, g: -3, k: 2 },                                       // gałązki i pędy zwisają prawie pionowo, często do ziemi [B]; siła [P]
-  shed: 0.01, shedYears: 2, deadStays: 2,                                // zwisające pędy w cieniu górnych nie zamierają od razu [P]
-  shadow: { a: 0.5, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 5, up: 0.12 },   // wąskie liście — rzadszy cień niż dąb [B: liście 1–2 cm szer.]; liczby [P]
-  leonardo: 2.15, r0: 0.0016,                                            // cienkie, długie gałązki [B]; liczby [P]
+  id: 'willow', name: 'Wierzba płacząca (złota)', nameEn: 'Golden weeping willow', latin: 'Salix × sepulcralis ‘Chrysocoma’', years: 25,
+  metamer: 0.1, leaves: 5, rosette: 0, shortLeaves: 6,   // [P]
+  // Młoda korona owalna, potem coraz bardziej płacząca, okrągła, ok. 12–15 × 12–15 m; pień dzieli się nisko [B] — λ maleje z wiekiem [P]
+  apical: [0.58, 0.42], apicalAge: 22,
+  alpha: 6.5, maxShoot: 20, firstFlush: 20, lammasAge: 40, shortMin: 0.1,   // pęd roczny do ok. 2 m (młode pędy S. babylonica do 3 m) i wzrost bez przerwy do sierpnia [B]; α [P]
+  tall: { h: 9, p: 4 },                                                 // pędy tym krótsze, im wyżej (hydrauliczna granica wzrostu) [B: kierunek]; liczby dobrane do wysokości z pomiarów [P]
+  activeBuds: 5, budLife: 5, angle: 60, divergence: 144,                 // liście skrętoległe [B]; liczby [P]
+  tropism: [0.4, 0.45, 0.08], straight: 1.8, wobble: 0.12,               // konary wznoszą się łukiem [B]; siła [P]
+  // Pędy boczne najpierw wzniesione, potem zwisają pod własnym ciężarem; zwisający rośnie całe lato [B]. Rusza ok. 69 % pąków
+  // (40 % od razu, 29 % rok później) [B] — 14 z 20; silnie rośnie tylko koniec (kontrola wierzchołkowa 0,93 [P]), reszta to krótkie pędy z liśćmi. drop: 7 % pędów
+  // opada w 1. roku, ponad połowa do 3. roku [B], potem w tym samym tempie [P]; ground — pęd nie rośnie dalej 0,3 m nad ziemią [P]
+  weep: { order: 3, from: 1, g: -2.5, k: 8, lam: 0.93, buds: 14, ground: 0.3, drop: [0.07, 0.28, 0.28] },
+  shed: 0.06, shedYears: 2, deadStays: 2,                                // [P]
+  shadow: { a: 0.3, b: 1.6, q: 8, k: 0.37, self: 0.3, cell: 0.25, spread: 0.6, room: 5, up: 0.12 },   // k — współczynnik osłabienia światła w łanie wierzby 0,37 [B]; reszta [P]
+  // cięcie: bardzo silne odrastanie z każdej strony pnia — głowa po ogłowieniu na ok. 2 m daje ok. 20 pędów, a odrostów
+  // przybywa z grubością cięcia [B]; po 1, 2 i 3 latach średnio 1,1, 3,3 i 4,9 m (S. fragilis) [B]. Liczby reguł [P], sprawdzone na tych danych.
+  // Czasu zarastania ran wierzby nie znaleźliśmy — heal jak u dębu [P]
+  prune: { pipes: 'all', dormantP: 1, sproutFlat: 1, sproutP: 0.3, sproutCut: [0.02, 0.1], sproutPath: 20 },
+  leonardo: 2.05, r0: 0.0016,                                            // cienkie, długie gałązki [B]; liczby [P]
   leaf: [0.12, 0.016],                                                   // wąskolancetowate 8–15 × 1–2 cm, ogonek do 1 cm [B]
   phen: { burst: 0.27, flush: 0.06, lammas: 0.5, autumn: 0.8, fall: [0.83, 0.9], keepDryAge: 0 },   // liście i kotki w kwietniu [B]; jesień, ułamki [P]
   look: {
+    leafHang: -1.3,                                                      // liście zwisają razem z pędem [B]; liczba [P]
     bark: 'oak', shoot: [0.66, 0.56, 0.16], youngTint: [1.35, 1.2, 0.55],  // kora szarobrązowa, głęboko spękana; gałązki złotożółte [B]; barwy [P]
     leafShape: { shape: 'lanceolate', petiole: 0.07, teeth: { n: 34, depth: 0.018 }, veins: 9, seed: 13 },   // drobno piłkowane, długo zaostrzone [B]
-    leafAspect: 0.16, alphaTest: 0.25,
-    young: [0.62, 0.72, 0.28], lammas: [0.55, 0.7, 0.3], mature: [0.28, 0.45, 0.18], autumn: [0.82, 0.75, 0.25], fallen: [0.55, 0.45, 0.2],   // młode żółtozielone, potem błyszczące zielone [B]; jesień [P]
+    leafAspect: 0.16, alphaTest: 0.25, leafRows: 2,                       // wąskich liści jest ~270 tys. — prostsza siatka (obraz, nie biologia)
+    young: [0.62, 0.72, 0.28], lammas: [0.55, 0.7, 0.3], mature: [0.36, 0.54, 0.2], autumn: [0.82, 0.75, 0.25], fallen: [0.55, 0.45, 0.2],   // młode żółtozielone, potem błyszczące zielone [B]; jesień [P]
   },
   // kotki z liśćmi w kwietniu, na krótkich ulistnionych pędach, 1,5–3 cm, smukłe; u 'Chrysocoma' obupłciowe [B]; udział [P]
   catkin: { female: { prob: 0.3, len: 0.03, dia: 0.006, hang: 0.4, end: 0.45, color: [0.78, 0.76, 0.3], ripe: [0.6, 0.55, 0.3] } },
   // wysokość: do 15 m (do ~22 m) w 10–20 lat [B]; krzywa ~8 m w 10 lat, ~13 m w 20 [P]
-  heightRef: (t) => 16 * Math.pow(1 - Math.exp(-0.09 * t), 1.2),
+  heightRef: (t) => 15 * Math.pow(1 - Math.exp(-0.1 * t), 1.1),
 };
 // ---------- rośliny zielne (herb.js): kalendarz rozwoju zamiast konkurencji o światło ----------
 // herb: { life, cycle { emerge, senesce, leafOff, dryStem, gone } (ułamki roku), shoots (liczba pędów albo funkcja roku),

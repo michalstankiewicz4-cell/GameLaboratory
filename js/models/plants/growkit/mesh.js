@@ -51,8 +51,9 @@ function leafMaterial(sp) {
   return m;
 }
 // liść: siatka 3 × 7 — złożona w płytkie V wzdłuż nerwu głównego, wierzchołek lekko w dół; nasada w (0,0,0), długość 1 wzdłuż +y
-function leafGeometry(bend = 0.1) {
-  const p = [], uv = [], idx = [], R = 7;
+// (rows — odcinków wzdłuż liścia; wąskim, licznym liściom wierzby wystarczą 2 — look.leafRows)
+function leafGeometry(bend = 0.1, rows = 7) {
+  const p = [], uv = [], idx = [], R = rows;
   for (let j = 0; j <= R; j++) for (let i = 0; i <= 2; i++) {
     const s = j / R, x = (i - 1) * 0.5;
     p.push(x, s, Math.abs(x) * 0.16 - bend * s * s); uv.push(i / 2, s);   // bend — łuk liścia (długie liście traw)
@@ -215,7 +216,7 @@ export function createTreeView(tree, { fine = false } = {}) {
   const group = new THREE.Group();
   const geo = new THREE.BufferGeometry(), bark = new THREE.Mesh(geo, barkMaterial(sp));
   bark.castShadow = bark.receiveShadow = true; bark.frustumCulled = false; group.add(bark);
-  const leafGeo = leafGeometry((sp.look && sp.look.leafBend) ?? 0.1), lm = leafMaterial(sp);
+  const leafGeo = leafGeometry((sp.look && sp.look.leafBend) ?? 0.1, (sp.look && sp.look.leafRows) ?? 7), lm = leafMaterial(sp);
   let leafCap = 0, leaves = null;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex(sp).map, alphaTest: (sp.look && sp.look.alphaTest) || 0.5, side: THREE.DoubleSide });
   function ensureLeaves(n) {
@@ -783,7 +784,7 @@ export function createTreeView(tree, { fine = false } = {}) {
     leaves.count = nl; leaves.instanceMatrix.needsUpdate = true; leaves.instanceColor.needsUpdate = true;
     const nlit = updateLitter(t);
     const nfl = updateFlowers(t) + updateCatkins(t) + updateHerbFlowers(t); updatePrickles();
-    return { segments: segs, leaves: nl, height, triangles: ix / 3 + (nl + nlit) * 28 + nfl * 160, flowers: nfl, litter: nlit };
+    return { segments: segs, leaves: nl, height, triangles: ix / 3 + (nl + nlit) * leafGeo.index.count / 3 + nfl * 160, flowers: nfl, litter: nlit };
   }
   // węzeł pod wierzchołkiem kory (z promienia myszy) i miejsce metameru w ostatnio narysowanej chwili
   const nodeAtVertex = (vi) => (vi >= 0 && vi < VN.length ? VN[vi] : -1);

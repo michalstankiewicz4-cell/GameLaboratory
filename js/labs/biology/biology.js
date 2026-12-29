@@ -365,6 +365,8 @@ function why() {
   if (PS.bleed) out.push(fy >= PS.bleed[0] && fy < PS.bleed[1]
     ? T('Teraz drzewo „płacze”: od lutego do rozwinięcia liści z rany płynie sok. Zwykle mu to nie szkodzi, a rany z wiosny zarastają nawet najszybciej, ale ogrodnicy radzą ciąć od późnego lata do środka zimy (RHS).', 'The tree “bleeds” now: from February until the leaves open, sap runs from the wound. It usually does no harm, and spring wounds even close fastest, but gardeners advise cutting from late summer to mid-winter (RHS).')
     : T('O tej porze sok nie płynie (płynie od lutego do rozwinięcia liści). Rany z lata i jesieni zarastają jednak wolniej niż wiosenne.', 'No sap runs at this time (it runs from February until the leaves open). Summer and autumn wounds do close more slowly than spring ones, though.'));
+  // gatunek odrastający z całego pnia pod cięciem (species.js → prune.sproutPath — wierzba)
+  if (PS.sproutPath) out.push(T('Wierzba odrasta bardzo silnie: im grubsze cięcie, tym więcej pędów, także ze starego pnia. Po ogłowieniu na wysokości ok. 2 m wyrasta głowa z ok. 20 pędów, a po 3 latach mają kilka metrów. Tempa zarastania ran wierzby nikt, o ile wiemy, nie zmierzył — w modelu jest jak u dębu.', 'The willow regrows very strongly: the thicker the cut, the more shoots, also from an old trunk. Pollarded at about 2 m it grows a head of about 20 shoots, several metres long after 3 years. As far as we know, nobody has measured how fast willow wounds close — the model uses the oak rate.'));
   if (sel && tree.nodes[sel.node]) {
     if (PS.maxCut) {
       const cn = tree.nodes[k === 'collar' || k === 'flush' ? axisStart(sel.node).i : sel.node], dd = 2 * (cn.r ? cn.r[Math.max(0, Math.min(cn.r.length - 1, Math.floor(S.age) - cn.y))] : tree.sp.r0);
@@ -382,7 +384,7 @@ $('cutKind').replaceChildren(...Object.entries(CUT_KINDS).map(([k, v]) => el('op
 $('cutKind').value = S.cutKind; $('cutKind').onchange = () => { S.cutKind = $('cutKind').value; save(); why(); };
 $('cutAngle').value = S.cutAngle; $('cutAngleV').textContent = S.cutAngle + '°';
 $('cutAngle').oninput = () => { S.cutAngle = +$('cutAngle').value; $('cutAngleV').textContent = S.cutAngle + '°'; save(); why(); placeMark(); };
-// przycinanie tylko u gatunków z regułami cięcia z badań (dąb, lagerstremia, brzoza); pozostałe (wierzba, róża, rośliny zielne —
+// przycinanie tylko u gatunków z regułami cięcia z badań (dąb, lagerstremia, brzoza, wierzba); pozostałe (róża, rośliny zielne —
 // `noPrune` albo `herb` w species.js) bez przycinania: okno nieczynne, bez wskazywania i znacznika
 function canPrune(sp) { return !(sp.herb || sp.noPrune); }
 function prunable() { return !(tree && !canPrune(tree.sp)); }
@@ -390,7 +392,7 @@ function pruneUi() {
   const on = prunable();
   if (!on) { picking = false; $('pick').classList.remove('on'); document.body.classList.remove('picking'); sel = null; showSel(); mark.visible = false; }
   $('pick').disabled = !on; $('cutKind').disabled = !on; $('cutAngle').disabled = !on;
-  $('selInfo').textContent = on ? SEL_HINT : T('Ten gatunek nie ma przycinania — reguły cięcia z badań są na razie dla dębu, lagerstremii i brzozy.', 'This species has no pruning — pruning rules from research exist so far for the oak, the crape myrtle and the birch.');
+  $('selInfo').textContent = on ? SEL_HINT : T('Ten gatunek nie ma przycinania — reguły cięcia z badań są na razie dla dębu, lagerstremii, brzozy i wierzby.', 'This species has no pruning — pruning rules from research exist so far for the oak, the crape myrtle, the birch and the willow.');
 }
 $('pick').onclick = () => { if (!prunable()) return; picking = !picking; $('pick').classList.toggle('on', picking); document.body.classList.toggle('picking', picking); };
 $('zoomSel').onclick = () => zoomSel();

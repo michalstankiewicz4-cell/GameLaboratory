@@ -8291,11 +8291,11 @@
    "drawCalls": 4,
    "materials": 4,
    "size": [
-    5.19,
-    8.64,
-    4.36
+    5.76,
+    8.44,
+    5.82
    ],
-   "triangles": 414710
+   "triangles": 710264
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9212,11 +9212,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    6.18,
-    9.96,
-    5.07
+    7,
+    8.94,
+    6.74
    ],
-   "triangles": 569626
+   "triangles": 756013
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9232,11 +9232,11 @@
    "drawCalls": 1,
    "materials": 1,
    "size": [
-    8.5,
-    12.29,
-    8.03
+    12.94,
+    12.2,
+    12.25
    ],
-   "triangles": 320420
+   "triangles": 581996
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9252,11 +9252,11 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    8.84,
-    12.64,
-    8.53
+    13.77,
+    13.08,
+    12.91
    ],
-   "triangles": 1592777
+   "triangles": 3035735
   },
   "where": {
    "uvsmear": "b91b7182",
@@ -9272,11 +9272,31 @@
    "drawCalls": 2,
    "materials": 2,
    "size": [
-    3.07,
-    5.74,
-    2.68
+    3.05,
+    5.89,
+    3.16
    ],
-   "triangles": 88996
+   "triangles": 101873
+  },
+  "where": {
+   "uvsmear": "b91b7182",
+   "uvstretch": "b91b7182"
+  }
+ },
+ "plants/willow-1-cut-11.6": {
+  "counts": {
+   "uvsmear": 1,
+   "uvstretch": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    2.8,
+    7.32,
+    2.93
+   ],
+   "triangles": 98052
   },
   "where": {
    "uvsmear": "b91b7182",

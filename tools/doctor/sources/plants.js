@@ -68,6 +68,13 @@ for (const [code, t, what] of [['D---BDR-D', 12.47, 'dąb, liście brzozy, kwiat
   grow.push({ id: `plants/gmo-${code.replace(/-/g, '_')}-${t}`, label: `DNA ${code}: ${what}`, sub: 'genetics · GrowKit', family: 'plants', build: () => treeModel(1, t, [], fromDNA(parseCode(code))) });
 for (const [t, what] of [[5.6, 'młoda, lato'], [10.3, 'kotki, wiosna'], [20.6, 'lato'], [20.05, 'zima']])
   grow.push({ id: `plants/willow-1-${t}`, label: `Wierzba płacząca 1: ${Math.floor(t)} lat (${what})`, sub, family: 'plants', build: () => treeModel(1, t, [], 'willow') });
+grow.push({ id: 'plants/willow-1-cut-11.6', label: 'Wierzba płacząca 1 ogłowiona na 2 m w marcu 9. roku: 11 lat, lato', sub, family: 'plants', build: () => {
+  const T = growTree(GROW_SPECIES.willow, { years: 10, seed: 1 }); let a = T.nodes[0];
+  while (a.main >= 0 && a.p1[1] < 2) a = T.nodes[a.main];
+  const cuts = [{ t: 9.15, node: a.i, pos: 0.1, kind: 'bud', angle: 0 }];
+  for (const n of T.nodes) if (n.order === 1 && n.y <= 8 && n.dead > 8 && T.nodes[n.parent].order === 0 && T.nodes[n.parent].main !== n.i && n.p0[1] <= 2 && n.parent < a.i) cuts.push({ t: 9.15, node: n.i, pos: 0, kind: 'collar', angle: 0 });
+  return treeModel(1, 11.6, cuts, 'willow');
+} });
 for (const [sp, name, stages] of [['sunflower', 'Słonecznik', [[0.45, 'liście'], [0.58, 'kwitnie'], [0.68, 'dojrzewa']]], ['wheat', 'Pszenica', [[0.4, 'strzelanie w źdźbło'], [0.46, 'kłos'], [0.53, 'dojrzała']]],
   ['tulip', 'Tulipan', [[0.25, 'pąk'], [1.32, 'kwitnie'], [2.4, 'torebka']]], ['thistle', 'Oset', [[0.7, 'rozeta'], [1.56, 'kwitnie'], [1.66, 'puch']]], ['grass', 'Życica', [[0.6, 'kępa'], [2.44, 'kłosy']]]])
   for (const [t, what] of stages) grow.push({ id: `plants/${sp}-1-${t}`, label: `${name} 1: ${what} (${t})`, sub, family: 'plants', build: () => treeModel(1, t, [], sp) });

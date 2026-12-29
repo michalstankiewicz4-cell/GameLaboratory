@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.218.0 — 2026-12-29 (wierzba płacząca z badań)
+
+- **Laboratorium biologiczne 0.15.0: wierzba płacząca od nowa** (prośba właściciela). Miała prosty maszt i wąską koronę, bo rosła według modelu dębu. Teraz
+  pień dzieli się na łukowate konary, a długie pędy zwisają niemal do ziemi; wysokość, grubość i szerokość są porównane z pomiarami. Opis i to, co się jeszcze nie
+  zgadza: `docs/labs/biology.md`.
+- **Przycinanie wierzby**: bardzo silne odrastanie z pnia i ogławianie — głowa z ok. 20 pędów, jak w badaniach.
+- Ogławianie u każdego gatunku: gałąź usuwana w tym samym roku nie przejmuje już prowadzenia po ściętym wierzchołku.
+- Wierzba liczy się domyślnie 25 lat (było 40), bo ma cztery razy więcej liści.
+- Genetyka roślin: mieszanki z wierzbą mają nowy pokrój. Dąb, lagerstremia, brzoza i róża bez zmian.
+
 ## Program 0.217.0 — 2026-12-29 (brzoza z badań)
 
 - **Laboratorium biologiczne 0.14.0: brzoza od nowa** (prośba właściciela). Rosła według liczb dębu; teraz ma własne, z pomiarów: długopędy i krótkopędy,

@@ -27,7 +27,7 @@ z `js/labs/building-materials/lang.js`, gatunki mają `nameEn`), koniec gestu i 
 Gatunki w kolejności opisu: dąb (cały opis do „Laboratorium”), lagerstremia, brzoza, dzika róża, wierzba płacząca,
 rośliny zielne, opadanie liści.
 
-Przycinanie mają dąb, lagerstremia i brzoza, bo dla nich są reguły cięcia z badań. Pozostałe gatunki mają
+Przycinanie mają dąb, lagerstremia, brzoza i wierzba, bo dla nich są reguły cięcia z badań. Pozostałe gatunki mają
 `noPrune` albo są roślinami zielnymi; okno Przycinanie jest wtedy nieczynne.
 
 **Liczby w tym opisie** (właściciel, 2026-12-16): każda liczba wejściowa modelu ma znacznik — **[B]** z badań (źródło
@@ -475,29 +475,79 @@ najczęściej sadzona wierzba płacząca.
 - Kotki 1,5–3 cm, smukłe, pojawiają się razem z liśćmi w kwietniu [B]; u ‘Chrysocoma’ obupłciowe [B].
 - Rośnie szybko, żyje krótko [B].
 
-Model: ten sam co dąb. Nowa reguła `weep` (pędy zwisające) w `grow.js`: pędy od rzędu `weep.order` (tu gałązki na
-konarach) mają grawitropizm, który na pierwszych `weep.k` metamerach przechodzi od wartości gatunku do `weep.g`
-(ujemny). Pęd zgina się więc od razu i zwisa; tak samo rosną jego przedłużenia w kolejnych latach i pędy z niego.
-Gatunki bez `weep` (dąb, lagerstremia, brzoza) liczą się jak przedtem.
+### Wzrost z pomiarów (biologia 0.15.0)
 
-Zwisające pędy wiszą jeden pod drugim i ocieniają się. Przy cieniu dębu prawie wszystkie zamierały. Wierzba ma
-wąskie liście, więc cień jest rzadszy: `shadow.a` 0,5 zamiast 1, pojemność woksela 5, próg samooczyszczania 0,01.
-Liczby są przyjęte [P].
+Do wersji 0.14 wierzba rosła według modelu dębu ze zmienionymi liczbami: prosty maszt, wąska korona i krótkie gałązki.
+Teraz liczby i reguły pochodzą z badań wierzb płaczących:
+- **Skąd zwisanie.** Prosty pień budują silne pędy z góry korony, które zostają mniej więcej pionowe. Pędy boczne wyrastają
+  wzniesione, a potem opadają pod własnym ciężarem [B: Remphrey i Pearn 2006, *Salix* ‘Prairie Cascade’, pomiary drzew
+  1993–2000]. Pędy płaczące wydłużają się szybciej, niż sztywnieją, i rosną całe lato; u wierzby o pędach wzniesionych wzrost
+  słabnie od czerwca [B: Genes 8(12), 359, 2017, *S. matsudana*]. W modelu: pęd roczny do 20 metamerów (ok. 2 m), zwisanie od 3. rzędu, po
+  pierwszym wzniesionym metamerze (`weep`: `order` 3, `from` 1, `k` 8); wartość `g` [P].
+- **Rozgałęzianie.** 40 % pąków rusza jeszcze w tym samym roku, 29 % w następnym [B: Remphrey i Pearn 2006]. W modelu 14 pąków
+  z 20 (`weep.buds`). Zwisający pęd ma silną kontrolę wierzchołkową (`weep.lam` 0,93 [P]), więc rośnie głównie w dół,
+  a z boku ma krótkie, ulistnione pędy.
+- **Zrzucanie gałązek.** W pierwszym roku opada 7 % pędów, do trzeciego ponad połowa [B: Remphrey i Pearn 2006]. `weep.drop`:
+  0,07, potem 0,28 na rok [P od 4. roku]. Zrzucona gałązka znika od razu, nie wisi sucha.
+- **Światło.** Współczynnik osłabienia światła w łanie wierzby 0,37 [B: Wang i in. 2015]. Cień jednego pąka `a` 0,3 [P].
+- **Wysokość.** Im wyżej pąk, tym krótszy pęd z tego samego zasobu (`tall`: połowa na 9 m). Kierunek jest z badań (hydrauliczna
+  granica wzrostu, Ryan i Yoder 1997), liczby dobrane [P].
+- **Ziemia.** Pęd kończy się 0,3–0,9 m nad ziemią, a poniżej 1,8 m nie wypuszcza bocznych [P].
+- **Pień.** Rurki po zrzuconych gałązkach zostają w drewnie (`prune.pipes: 'all'`, teoria rurek, Shinozaki 1964). Bez tego pień
+  przestawał grubieć.
 
-Wzrost: α 5,0 i λ 0,63 → 0,45 w 15 lat dobrane do krzywej wysokości (~9 m w 10 lat, ~13 m w 20 [P]): model
-10,5 / 12,4 / 14,0 m po 10 / 20 / 30 latach (krzywa 8,6 / 12,9 / 14,7). Szerokość korony podobna jak wysokość albo
-większa. Na pędach zwisających wyrasta 76–91% żywych metamerów.
+Wynik (ziarna 1, 2 i 7) obok pomiarów:
+
+| | model | pomiar |
+|---|---|---|
+| wysokość w 8. roku | 8,3–8,5 m | 8,3 m (z nasion; ze zrzezów 17,8 m) |
+| pierśnica w 8. roku | 12–13 cm | 14,3 cm (z nasion; ze zrzezów 42 cm) |
+| wysokość po 20–25 latach | 12–14 m | 12–15 m |
+| szerokość korony po 20–25 latach | 14–17 m | 12–15 m |
+| pierśnica po 40 latach | 61–67 cm | 60–80 cm (drzewa dojrzałe) |
+
+Młoda korona jest owalna i z wiekiem coraz bardziej płacząca, jak w opisach szkółek [B: Van den Berk]. Gatunki bez nowych pól
+(dąb, lagerstremia, brzoza, róża) liczą się dokładnie jak przedtem.
+
+Co się jeszcze nie zgadza:
+- Liści jest za mało: wskaźnik powierzchni liści 1,5–3 wobec 4,5–8 w gęstych plantacjach wierzby. Drzewo ma ich wtedy ok. 270 tys.;
+  więcej byłoby za ciężkie dla karty.
+- Konarów wyrastających z pnia jest za dużo. U prawdziwej wierzby zostaje kilka.
+- Po 30 latach korona nadal się rozrasta (18–19 m szerokości). Domyślnie laboratorium liczy 25 lat; przy ok. 30 latach zatrzymuje się na limicie
+  metamerów.
 
 Wygląd: kora jak u dębu (szarobrązowa, spękana). Młoda kora ma złoty odcień (`look.youngTint`), a pęd tegoroczny
-własną barwę (`look.shoot`). Domyślne wartości zostawiają dąb, lagerstremię i brzozę bez zmian. Liść z parametrów
-(`makeLeaf`, lanceta z drobnymi ząbkami), kotki tylko jednego rodzaju (pole `female`).
+własną barwę (`look.shoot`). Liść z parametrów (`makeLeaf`, lanceta z drobnymi ząbkami) zwisa razem z pędem (`look.leafHang`)
+i ma prostszą siatkę (`look.leafRows` 2). Kotki tylko jednego rodzaju (pole `female`).
 
-Przycinanie: wyłączone (`noPrune`), bo reguł cięcia wierzby nie zbadaliśmy. Doktor: `plants/willow-…`, 4 modele,
-czyste. Dąb bez zmian.
+### Przycinanie wierzby (biologia 0.15.0)
 
-Uwaga: przewodnik zostaje mocny, więc z daleka korona jest bardziej stożkowa niż u starej wierzby z krótkim pniem.
-Słabsza kontrola wierzchołkowa daje kształt bardziej zaokrąglony, ale drzewo za niskie (6–9 m po 30 latach). Do
-dalszego dopasowania.
+Co mówią badania:
+- **Odrastanie.** Bardzo silne, także ze starego pnia [B: World Agroforestry, *S. babylonica*]. Po ogłowieniu na ok. 2,5 m wyrasta głowa
+  z ok. 20 pędów [B: Rotherham 2021, *S. alba*]. Pnie *S. fragilis* o grubości 10–20 cm, ścięte na ok. 1,7–2,1 m, dały 82–116 pędów, a po trzech
+  latach zostało 51–89 (dolina Lahaul).
+- **Im grubsze cięcie, tym więcej pędów** i tym są wyższe [B: Zou i in. 2020].
+- **Przyrost pnia.** Drzewa ogłowione drugi raz grubiały o 0,7 cm na rok, nieogłowione o 2,2 cm, czyli 32 % [B: Nowa Zelandia, drzewa 12–14-letnie].
+- **Próchnica** wchodzi przez kikuty i duże, poziome rany; radzi się ciąć, póki gałęzie są cienkie [B: PNW Handbook]. Rozwidlenia łatwo
+  się rozłamują, bo obrączki są słabo wykształcone [B: UF/IFAS ENH-734].
+- **Zarastanie ran**: pomiarów nie znaleźliśmy. W modelu liczba dębu (2,6) [P].
+
+W modelu (`WILLOW.prune`): `dormantP` 1, `sproutFlat` 1 i `sproutP` 0,3 — pąki śpiące ruszają z każdej strony; `sproutCut` 2–10 cm — odrostów
+przybywa z grubością cięcia; `sproutPath` 20 — odrasta 20 metamerów (2 m) osi pod cięciem [liczby P].
+
+Ogłowienie na 2 m w marcu 9. roku (ziarna 1–6):
+
+| | model | pomiar |
+|---|---|---|
+| liczba pędów | 20 | ok. 20 (*S. alba*), 82–116 (*S. fragilis*) |
+| długość po 1, 2 i 3 latach | 2,0 / 3,0 / 3,4 m | 1,1 / 3,3 / 4,9 m |
+| grubość po 1, 2 i 3 latach | 3 / 7 / 14 mm | 10 / 25 / 56 mm |
+| przyrost pnia przez 4 lata | 19 % drzewa nieciętego | 32 % |
+
+Model ma jeden pąk na 10 cm pnia, więc więcej niż 20 pędów z 2 m dać nie może, a jego odrosty są za cienkie. Podkrzesanie powyżej pierśnicy:
+po zabraniu 1/3 liści pień przyrasta o 68 % tego co drzewo niecięte, po połowie 53 %.
+
+Doktor: `plants/willow-…`, 5 modeli, w tym jeden ogłowiony.
 
 ## Rośliny zielne (biologia 0.7.0)
 
@@ -594,7 +644,7 @@ Przycinanie:
 - poradnik krok po kroku (formowanie młodego drzewa, podkrzesywanie, redukcja korony) z oceną cięcia;
 - opadanie odciętej gałęzi;
 - próchnica pod złym cięciem (przebarwienie drewna w przekroju);
-- reguły cięcia z badań dla wierzby i róży (dziś `noPrune`).
+- reguły cięcia z badań dla róży (dziś `noPrune`).
 
 Rośliny:
 - wiatr (kołysanie gałęzi i drganie liści);
@@ -605,7 +655,7 @@ Rośliny:
 - siedlisko (żyzność, woda).
 
 Dopasowanie:
-- wierzba: korona bardziej zaokrąglona przy tej samej wysokości;
+- wierzba: mniej konarów z pnia, więcej liści, grubsze odrosty po ogłowieniu;
 - róża: liczby `basal.lam`, `q`, `life` z pomiarów, gdy się znajdą;
 - okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają.
 
@@ -638,6 +688,19 @@ Wierzba płacząca:
   pionowo, często do ziemi; liście 5–18 × 1–2,5 cm. https://vicflora.rbg.vic.gov.au/flora/taxon/1142574f-4f29-4f7b-9021-cbd4d1ed6009
 - Royal Botanic Gardens Victoria (HortFlora), *Salix babylonica*: liście 8–15 × 1–2 cm, ogonek do 1 cm, kotki 1–2,5 cm
   z liśćmi; World Agroforestry: liście 9–16 cm, kotki 1,5–3 cm, IV–V.
+- W. R. Remphrey, L. P. Pearn, *Crown architecture development in Salix ‘Prairie Cascade’, a pendulous willow*, Canadian Journal of
+  Botany 84, 2006 (czytaliśmy streszczenie): budowa korony, udział pąków, zrzucanie pędów. https://doi.org/10.1139/b06-115
+- Wzrost pędów wierzby płaczącej i zwykłej (*S. matsudana*), Genes 8(12), 359, 2017: https://pmc.ncbi.nlm.nih.gov/articles/PMC5748677/
+- World Agroforestry, *Salix babylonica*: wysokość i grubość w 8. roku, pędy do 3 m w sezonie, odrastanie, światłolubność.
+  https://apps.worldagroforestry.org/treedb/AFTPDFS/Salix_babylonica.PDF
+- UF/IFAS ENH-734, *Salix babylonica*: korona okrągła, gęsta, ok. 9–15 m wysoka i równie szeroka; słabe rozwidlenia.
+- Van den Berk, *Salix babylonica*: 12–15 m, młoda korona owalna, z wiekiem coraz bardziej płacząca.
+- M. G. Ryan, B. J. Yoder, *Hydraulic limits to tree height and tree growth*, BioScience 47, 1997.
+- Odrosty *Salix fragilis* w dolinie Lahaul (tabela 1): https://publications.rmsi.in/index.php/rma/article/download/37/33/59
+- Y. Zou, X. Li, G. Yang, *Sprout Regeneration of Shrub Willows after Cutting*, Plants 9(12), 1684, 2020:
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC7761489/
+- Przyrost ogławianych wierzb w Nowej Zelandii: https://scholars.direct/Articles/environmental-studies/aes-4-026.php?jid=environmental-studies
+- Pacific Northwest Pest Management Handbooks: próchnica wierzb, cięcie cienkich gałęzi.
 
 Rośliny zielne:
 - RHS, *Helianthus annuus*: liście 10–40 cm, koszyczki do 30 cm; KPU Plant Database: łodyga 1–3 m, ogonki 2–20 cm;

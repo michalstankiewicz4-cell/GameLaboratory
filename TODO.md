@@ -197,12 +197,12 @@ Przycinanie:
 - Poradnik krok po kroku: formowanie młodego drzewa, podkrzesywanie, redukcja korony, z oceną cięcia.
 - Opadanie odciętej gałęzi.
 - Próchnica pod złym cięciem (przebarwienie drewna w przekroju).
-- Reguły cięcia z badań dla wierzby i róży (dziś `noPrune`).
+- Reguły cięcia z badań dla róży (dziś `noPrune`).
 - Dąb i lagerstremia: drewno po odciętej gałęzi zostaje w pniu (`prune.pipes`, jak u brzozy) — zmieni ich wyniki po cięciu, decyzja właściciela.
 - Lagerstremia: po ogłowieniu kwitnienie powinno się opóźnić nawet o miesiąc.
 
 Dopasowanie:
-- Wierzba: korona bardziej zaokrąglona przy tej samej wysokości.
+- Wierzba: mniej konarów z pnia, więcej liści, grubsze odrosty po ogłowieniu.
 - Dzika róża: liczby basitonii i odnawiania pędów (`basal.lam`, `q`, `life`) z pomiarów, gdy się znajdą.
 - Okno Drzewo dla roślin zielnych: pola modelu drzewa ich nie zmieniają. Wyszarzyć je albo dać własne ustawienia,
   np. liczbę pędów.

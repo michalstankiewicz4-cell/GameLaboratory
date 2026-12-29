@@ -100,8 +100,12 @@ export function growTree(sp, o = {}) {
         else { pp.main = m.i; pp.tip = false; }
       }
       // pąki boczne: wyrosnąć mogą tylko te przy końcu pędu (dąb: pąki skupione przy szczycie)
-      m.bud.active = k >= nn - sp.activeBuds;
+      // pęd zwisający rośnie całe lato i słabiej się rozgałęzia (weep.buds — ile pąków, weep.lam — kontrola wierzchołkowa)
+      m.bud.active = k >= nn - (W && W.buds != null ? W.buds : sp.activeBuds);
+      if (W && W.lam != null) m.hang = true;
       first.push(m.i); prev = m.i;
+      // pęd zwisający dosięgnął ziemi — dalej nie rośnie (każdy na trochę innej wysokości, od ground do 3 · ground), a blisko niej (6 · ground) nie wypuszcza bocznych
+      if (W && W.ground && m.p1[1] < W.ground * 6) { m.bud.active = false; if (m.p1[1] < W.ground * (1 + 2 * hrnd(first[0] * 11 + 5, 0))) { m.tip = false; break; } }
     }
     // kwiatostan szczytowy (species.js → flower): dość długi pęd w dobrym świetle kończy się wiechą — oś nie rośnie
     // dalej, następny przyrost daje para pąków pod wiechą (wzrost sympodialny)
@@ -198,7 +202,14 @@ export function growTree(sp, o = {}) {
       if (PR.sproutCut) cutK = Math.max(cutK, Math.min(1, Math.max(0, ((c.diam || 0) - PR.sproutCut[0]) / (PR.sproutCut[1] - PR.sproutCut[0]))));
     }
     if (!on || cutK <= 0) return;
+    // sproutPath: odrosty tylko na osi pod cięciem — tyle metamerów w dół (bez pola: na całym drzewie)
+    let near = null;
+    if (PR.sproutPath) {
+      near = new Set();
+      for (const c of cuts) if (c.applied && year >= c.Y && year < c.Y + 3) for (let i = c.below ?? c.junction ?? -1, q = 0; i >= 0 && q < PR.sproutPath; i = nodes[i].parent, q++) near.add(i);
+    }
     for (const n of nodes) {
+      if (near && !near.has(n.i)) continue;
       if (n.dead <= year || year - n.y < 3 || n.d[1] > PR.sproutFlat || n.bud.alive || n.bud.ws) continue;
       const ax = rot(perp(n.d), n.d, n.bud.az || 0);
       if (PR.sproutFlat < 1 && ax[1] < 0.4) continue;              // pąk na wierzchu konaru (gatunek z sproutFlat 1 — z każdej strony pnia)
@@ -283,8 +294,10 @@ export function growTree(sp, o = {}) {
     // redukcja: tuż pod cięciem żywa gałąź boczna ≥ 1/3 grubości ciętej (ANSI A300) — przejmuje prowadzenie, pąki nie ruszają
     const rC = n.r ? n.r[Math.min(n.r.length - 1, year - 1 - n.y)] || sp.r0 : sp.r0;
     c.diam = 2 * rC;
+    // (gałąź, która w tym samym roku też będzie usunięta — ogławianie — nie przejmie prowadzenia)
+    const gone = (l) => cuts.some((q) => q !== c && q.Y === year && (q.kind === 'collar' || q.kind === 'flush') && nodes[q.node] && axisStart(q.node).i === l);
     let lead = null;
-    for (const l of P0.lats) { const L = nodes[l]; if (L.dead > year && L.removed > c.t && L.r) { const rl = L.r[Math.min(L.r.length - 1, year - 1 - L.y)] || 0; if (rl >= rC / 3 && (!lead || rl > lead.r)) lead = { i: l, r: rl }; } }
+    for (const l of P0.lats) { const L = nodes[l]; if (L.dead > year && !gone(l) && L.removed > c.t && L.r) { const rl = L.r[Math.min(L.r.length - 1, year - 1 - L.y)] || 0; if (rl >= rC / 3 && (!lead || rl > lead.r)) lead = { i: l, r: rl }; } }
     if (lead && year - n.y >= 3) {   // redukcja dotyczy starszego drewna (cięcie do bocznej, nie do pąka)
       c.reduction = true;
       for (let i = lead.i; i >= 0; i = nodes[i].main) nodes[i].order = n.order;   // gałąź przejmuje rząd osi (grawitropizm)
@@ -364,9 +377,12 @@ export function growTree(sp, o = {}) {
     }
     // samooczyszczanie: gałąź boczna z małym światłem na metamer obumiera (po shedYears takich lat)
     for (const n of nodes) {
-      if (n.dead <= year || n.parent < 0 || n.k !== 0 || nodes[n.parent].main === n.i || year - n.y < 2) continue;
+      if (n.dead <= year || n.parent < 0 || n.k !== 0 || nodes[n.parent].main === n.i || year - n.y < (n.hang && sp.weep.drop ? 1 : 2)) continue;
+      // gałązki zwisające opadają z wiekiem (weep.drop — udział zrzucanych w kolejnych latach życia)
+      if (n.hang && sp.weep.drop) { const D = sp.weep.drop; if (hrnd(n.i * 7 + 2, year) < D[Math.min(D.length - 1, year - n.y - 1)]) { keepPipes(n.i); rmTree(n.i, year - 0.1, year); continue; }   // zrzucona jesienią — nie wisi martwa
+        if (year - n.y < 2) continue; }
       if (n.Q / n.n < P.shed) n.low = (n.low || 0) + 1; else n.low = 0;
-      if (n.low >= sp.shedYears) kill(n.i, year);
+      if (n.low >= sp.shedYears) { if (PR.pipes === 'all') keepPipes(n.i); kill(n.i, year); }   // 'all' — zostają też rurki po gałęziach, które obumarły same
     }
     // krzew (species.js → basal.life): pęd od nasady żyje life lat — potem obumiera nad strefą nasady, a strefa
     // z pąkami zostaje i wypuszcza nowe pędy (odnawianie krzewu od dołu)
@@ -390,7 +406,7 @@ export function growTree(sp, o = {}) {
       const mQ = n.main >= 0 && nodes[n.main].dead > year ? nodes[n.main].Q : n.Qt;
       let lQ = n.Qb; for (const c of n.lats) if (nodes[c].dead > year) lQ += nodes[c].Q;
       // basitonia (species.js → basal.lam): przy nasadzie kontrola wierzchołkowa słaba — pędy od nasady dostają więcej
-      const L = sp.basal && sp.basal.lam != null && n.p1[1] <= sp.basal.h ? sp.basal.lam : lam;
+      const L = sp.basal && sp.basal.lam != null && n.p1[1] <= sp.basal.h ? sp.basal.lam : n.hang ? sp.weep.lam : lam;
       const den = L * mQ + (1 - L) * lQ || 1, vm = v * L * mQ / den, vl = v * (1 - L) * lQ / den;
       if (n.main >= 0) nodes[n.main].v = vm; else if (n.tip) grows.push([n, true, vm]);
       const lt = lQ || 1;
@@ -399,7 +415,9 @@ export function growTree(sp, o = {}) {
     }
     // los pąków: ⌊v⌋ metamerów
     for (const [n, terminal, v] of grows) {
-      const m = Math.min(sp.maxShoot, Math.floor(v + rnd() * 0.5));
+      // hydrauliczna granica wysokości (species.js → tall { h, p }): im wyżej pąk, tym krótszy pęd z tego samego zasobu; liście wyrastają dalej
+      const vh = sp.tall ? v / (1 + Math.pow(Math.max(0, n.p1[1]) / sp.tall.h, sp.tall.p)) : v;
+      const m = Math.min(sp.maxShoot, Math.floor(vh + rnd() * 0.5));
       if (m < 1) {
         // słaby pąk: krótkopęd — rozeta liści bez wydłużenia (u dębu wewnątrz korony), pąk żyje dalej
         if (v >= sp.shortMin) { short.push({ n: n.i, y: year, k: short.length }); if (terminal) n.tipIdle = 0; else n.bud.idle = 0; continue; }
