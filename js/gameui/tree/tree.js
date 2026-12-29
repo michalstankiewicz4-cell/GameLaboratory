@@ -153,7 +153,8 @@ export class TreeState {
     return { levels: { ...this.levels }, spent: this.spent };
   }
 
-  // { levels, spent } albo dawne { owned: [id], spent } (każdy kupiony raz)
+  // { levels, spent } albo dawne { owned: [id], spent } (każdy kupiony raz). Kupione zostaje, także gdy drzewko dostało potem
+  // wymaganie, którego gracz nie spełnia (właściciel, 2026-12-29): zmiana gry niczego mu nie zabiera
   load(d) {
     const { levels, owned, spent } = d && typeof d === 'object' ? d : {};   // zły wpis zapisu — jak pusty
     this.levels = {};

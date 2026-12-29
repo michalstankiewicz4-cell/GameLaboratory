@@ -45,5 +45,9 @@ export default async function tests(env) {
       const { backgroundWatcher } = await imp('js/gameui/tree/background.js'), { saveAsset } = await imp('js/scene/assets.js'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), save = (seed) => saveAsset('image', 'tło', { subject: 'planet', technique: 'oil', surface: 'canvas', seed, size: 64 }); save(1);
       let n = 0; const A = backgroundWatcher(() => 'tło', () => { n++; }); A.get(); A.dispose(); await wait(400); t.ok(n === 0, `po zamknięciu: ${n} wywołań`); let m = 0; const B = backgroundWatcher(() => 'tło', () => { m++; }); B.get(); save(2); B.get(); await wait(400); t.ok(m === 1, `dwa zapisy obrazu: ${m} wywołań`); B.dispose();
     } },
+    { id: 'P-527', name: 'drzewko: kupione ulepszenie zostaje, gdy drzewko dostanie nowe wymaganie', run(t) {
+      const tree = (more, parents) => K.normalizeTree({ nodes: [core, ...more, { id: 'up', parents, all: true, cost: 3, effect: { hp: 9 } }] }), a = new K.TreeState(tree([], ['core'])); t.ok(a.buy('up', 10), 'kupione w starym drzewku');
+      const b = new K.TreeState(tree([{ id: 'req', parents: ['core'], cost: 2 }], ['core', 'req'])); b.load(JSON.parse(JSON.stringify(a.toJSON()))); t.ok(b.state('up') === 'owned' && b.effects().hp === 9 && b.spent === 3 && b.state('req') === 'available', `po zmianie: ${b.state('up')}, hp ${b.effects().hp}, wydane ${b.spent}, nowe wymaganie ${b.state('req')}`);
+    } },
   ];
 }

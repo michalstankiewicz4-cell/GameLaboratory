@@ -10,7 +10,7 @@ Kontynuacja [raportu P-01–P-398](AUDYT_POLIGONU.md). Zgłoszenia opisują zach
 
 Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia: ✅ prawdziwe i naprawione, ❌ nieprawdziwe (z powodem), ⏸ do decyzji właściciela. Naprawione błędy pilnują próby w `tools/quality/tests/` (`p401.mjs`, `p529.mjs`, `scene.mjs`, `tools.mjs`); poprawki samych stron sprawdzono w kodzie i otwierając strony w przeglądarce.
 
-- 2026-12-29 (0.216.2): 210 z 211 naprawione, nieprawdziwych 0, do decyzji właściciela 1 (P-527: co zrobić z kupionym ulepszeniem, gdy zmienią się wymagania drzewka). Propozycje optymalizacji Krainy Wulkanu na końcu raportu nie są zgłoszeniami błędów i nie zostały wprowadzone.
+- 2026-12-29 (0.216.2): 210 z 211 naprawione, nieprawdziwych 0; P-527 rozstrzygnął właściciel: kupione ulepszenie zostaje, działanie bez zmian. Do decyzji: 0. Propozycje optymalizacji Krainy Wulkanu na końcu raportu nie są zgłoszeniami błędów i nie zostały wprowadzone.
 
 ## Ustalenia
 
@@ -1170,7 +1170,7 @@ Zgłoszenia sprawdza i naprawia Claude. Wynik jest pod nagłówkiem zgłoszenia:
 
 ### P-527 · Drzewko zachowuje efekt ulepszenia po zmianie jego wymaganych zależności
 
-> ⏸ **Do decyzji właściciela** (2026-12-29): prawdziwe, ale trzeba wybrać zasadę. A: kupione ulepszenie zostaje, choć drzewko ma nowe wymaganie (jak dziś). B: ulepszenie bez spełnionego wymagania znika, a punkty wracają.
+> ✅ **Rozstrzygnięte przez właściciela** (2026-12-29), działanie bez zmian: kupione ulepszenie zostaje, choć drzewko ma nowe wymaganie — zmiana gry niczego graczowi nie zabiera. Zasady pilnuje próba P-527.
 
 - **Kod**  `js/gameui/tree/tree.js:99–118, 143–173`, `js/engine/game-save.js:110–114`.
 - **Przyczyna i skutek**  Drzewko odtwarza poziomy według ID i zakresu, bez sprawdzenia aktualnej osiągalności. Jeśli po aktualizacji ten sam węzeł wymaga wcześniej niepotrzebnego zakupu, wczytany poziom działa bez niego. Pozostałe efekty lub gałęzie mogą zależeć od tego sprzecznego stanu.

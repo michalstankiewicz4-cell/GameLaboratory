@@ -60,6 +60,7 @@ Wspólny interfejs widoków: `opts = { getTree, getState, getPoints, onBuy, onPi
 - `background`: nazwa obrazu (zasób `image` z laboratorium sztuki); bez niej — tło widoku (płytka: horyzont planety).
 
 Stan gracza: `{ levels: { id: poziom }, spent }` (`TreeState.toJSON()` / `load()`; dawne `{ owned: [id] }` też się wczyta).
+Gdy drzewko zmieni się po zapisie i kupiony węzeł ma nowe wymaganie, którego gracz nie spełnia, ulepszenie i jego efekt zostają (właściciel, 2026-12-29).
 
 ## Laboratorium
 
