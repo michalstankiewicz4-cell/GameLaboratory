@@ -1,10 +1,10 @@
 // Laboratorium powierzchni ciała (labs/skin.html): SkinKit (js/render/skin/skinkit.js) — skóra, sierść, pióra, łuski —
 // na bryłach podglądu wielkości części ciała (kula jak głowa, kapsuła jak kończyna) w scenie bazowej
-// (js/labs/shared/stage.js: niebo, grunt, słońce z cieniem, odbicia z nieba). Okna: Powierzchnia (rodzaj, barwy,
+// (js/scene/stage.js: niebo, grunt, słońce z cieniem, odbicia z nieba). Okna: Powierzchnia (rodzaj, barwy,
 // ziarno, wybory i pola rodzaju, kafelek), Mapy (podglądy, PNG), JSON, Światło (słońce, wiatr dla sierści), Wydajność.
 // Dla AI: SkinApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage, LIGHTS } from '../shared/stage.js';
+import { createStage, LIGHTS } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { KINDS, FIELDS, CHOICES, PRESETS, normalize, makeSurface, canvases } from '../../render/skin/skinkit.js';
 import { createOrbit } from '../shared/orbit.js';

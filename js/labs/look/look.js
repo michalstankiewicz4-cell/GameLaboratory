@@ -9,7 +9,7 @@ import { WEATHER, sunAt } from '../../envs/sky/skykit.js';
 import { rainUniforms, rainMesh, lightning } from '../../envs/sky/rainkit.js';
 import { navLights, gunFlashes, signalLamp } from '../../models/ships-sea/lights.js';
 import { heightAt, LOOKS } from '../../envs/water/waterkit.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { weatherWindow } from './weather-window.js';
@@ -52,7 +52,7 @@ $('view').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(S.cam.fov, 1, 0.3, 9000);
 const look = new LookPipeline(renderer);
-// the shared base stage (js/labs/shared/stage.js): the same sky, light, fog and sea as the scene editor
+// the shared base stage (js/scene/stage.js): the same sky, light, fog and sea as the scene editor
 const stage = createStage(renderer, scene, { envEvery: 0.4 });
 const { skyU, WU, sun, hemi } = stage;
 Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 35, bottom: -35, near: 1, far: 420 });

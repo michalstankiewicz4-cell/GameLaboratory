@@ -37,7 +37,7 @@ game.stop();                     // modele wracają na miejsca z danych
 | `events` | szyna zdarzeń (`js/core/events.js`): `on(nazwa, f)`, `emit(nazwa, dane)` — `action` `{ object, name, action, on? }`, `ui` `{ name }` / `{ choice }`, `phase` `{ phase, from }`, `signal` `{ object, name, signal, on }`, `rule` `{ name, why }`, `var` `{ var, value }`, `effect`, `win` / `lose` `{ text, rule, vars }`, `next` `{ scene, keep, rule }`, `save` `{ slot, label }`, `load` `{ slot, label, warnings }` |
 
 Strona gry `play.html` (`js/engine/play-page.js`) to najprostsza gra na tym wejściu: `?scene=<id>` — gotowa scena edytora
-(`editor/js/scenes/scenes.js`), `?saved` — scena z edytora w tej przeglądarce (przycisk **Graj jako gra** w edytorze),
+(`js/scene/ready/scenes.js`), `?saved` — scena z edytora w tej przeglądarce (przycisk **Graj jako gra** w edytorze),
 plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window.game` — to samo API dla AI i testów.
 
 ## Moduły silnika
@@ -48,7 +48,7 @@ plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window
 | Prefabrykaty | `js/scene/prefabs.js` | `prefab(id)` → `build({ asset, detail, dna })` (`dna` — tylko prefabrykat z `dna: true`) → `{ root, kit, tick, dispose }`; `PREFABS` — lista (rodzina, powierzchnia, wersja daleka `lod`) |
 | Zasoby z nazwą | `js/scene/assets.js` | `getAsset(rodzaj, nazwa)`, `saveAsset`, `listAssets`, `ASSET_KINDS` (morze, ląd, pogoda, wygląd kamery, niebo kosmosu, UI gry, materiał, roślina, skała, układ…) — zapisane w laboratoriach |
 | Zachowania | `js/scene/behaviors.js` | `BEHAVIORS` (okręt, lot, jazda, chodzenie, ciąg, lądownik, orbita, przeładowarka, przedmiot, maszyna, bryła, zniszczenie, mechanika, Warsztat, trąba gracza, budowanie…), `behaviorOf(obiekt, powierzchnia)`; zachowanie (`signals` — lista sygnałów dla reguł gry): `create(obiekt, model, env)` → `{ step(dt, input, t), hud(), reset(), signals?(), actions?(), act?(), pointer?(typ, origin, dir, dy), hover?(origin, dir), save?(ctx), load?(stan, ctx), camera?(cam, target) }` (`camera` — kamera w oczach, gdy zachowanie ma `firstPerson`; `view: { dist, height }` — kamera za graczem na starcie gry; `pointer`: `'down'` z promieniem (zwraca `true`, gdy chwyta), potem `'move'` z promieniem i `dy`, na koniec `'up'` bez promienia — także przy anulowaniu gestu i utracie fokusu; zwolnienie musi znosić powtórzenie); `env` gry: `groundAt`, `windAt`, `items`, `destruct`, `tornadoControl` (trąba sceny bazowej), `camera`, `cameraPos`, `builtOf(id)` (model obiektu), `objects` — [opis](../behaviors/README.md) |
-| Świat 3D | `js/engine/world.js` | renderer, scena bazowa (`js/labs/shared/stage.js`: niebo, światło i pogoda, morze, ląd, jaskinia, kosmos), potok kamery (`js/render/sea/look.js`), modele z prefabrykatów z wersją daleką (LOD) i instancjami (`instancing.js`, prefabrykat z `instanced`), efekty |
+| Świat 3D | `js/engine/world.js` | renderer, scena bazowa (`js/scene/stage.js`: niebo, światło i pogoda, morze, ląd, jaskinia, kosmos), potok kamery (`js/render/sea/look.js`), modele z prefabrykatów z wersją daleką (LOD) i instancjami (`instancing.js`, prefabrykat z `instanced`), efekty |
 | Gra | `js/engine/play.js` | pętla zachowań, gracz i kamera za nim, linia stanu, dźwięk sceny, muzyka, zmienna pogoda, bryły i zniszczenia, UI gry; stan gry `play.phase` (`menu` → `playing` ⇄ `paused` → `ended`; zdarzenie `phase`) |
 | Wejście | `js/engine/input.js` | klawisze czynności z ustawień gracza (`js/core/settings.js`, `settings.keys`) → sterowanie |
 | UI gry | `js/engine/play-ui.js`, `js/gameui/` | UI gry ze sceny (`env.ui`, zasób z laboratorium UI gry): menu, HUD, okna, dialogi; stan gracza i radar |
@@ -58,7 +58,8 @@ plik `.json` — wybrany albo upuszczony. Kliknięcie: start, Esc: stop. `window
 | Materiały w scenie | `js/scene/materials.js` | pole `materials` obiektu: `{ gniazdo: 'preset:rusty' \| zasób „material” }` — podmiana materiału gniazda modelu (MatKit; pierwsza rodzina — budowle); `materialSlots`, `materialChoices`, `applyMaterials` |
 | Reguły gry | `js/scene/rules.js`, `js/engine/end-screen.js` | pole `rules` sceny: liczby gry (`vars`, `hud`), koniec (`end`), reguły gdy → jeśli → wtedy; w grze po zachowaniach, zdarzenia `signal`, `rule`, `var`, `win`, `lose`; `game.play.rules` — stan gry, `game.play.signalsOf(id)` — sygnały obiektu — [opis](../scene/rules.md) |
 | Zapis gry | `js/scene/save.js`, `js/engine/game-save.js` | pole `save` sceny (sloty, zapis automatyczny, F5 / F9); `game.save(slot, napis)`, `game.restore(slot \| zapis)`, `game.saves()`; zachowania z `save()` / `load()`; zdarzenia `save`, `load` — [opis](../scene/save.md) |
-| Teksty gry | `js/engine/i18n.js` | linia stanu po angielsku i polsku (język paska menu albo `?lang=`, `gamelab.lang`) |
+| Teksty gry | `js/engine/i18n.js`, `js/core/lang.js` | linia stanu po angielsku i polsku; język — z paska menu albo `?lang=`, `gamelab.lang` |
+| Stan jako dane | `js/core/plain.js` | `plain`, `pick`, `assignInto`, `put` — zapis i odtworzenie stanu zachowania (wektory, kwaterniony, tablice) |
 
 ## API sceny dla AI (edytor)
 

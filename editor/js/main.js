@@ -22,8 +22,8 @@ import { onAssetsChange, listAssets, getAsset, ASSET_KINDS } from '../../js/scen
 import { materialChoices } from '../../js/scene/materials.js';
 import { prefab, PREFABS } from '../../js/scene/prefabs.js';
 import { loadSpace, spaceReady, skyPresets } from '../../js/scene/space.js';
-import { harbour } from './scenes/harbour.js';
-import { SCENES } from './scenes/scenes.js';
+import { harbour } from '../../js/scene/ready/harbour.js';
+import { SCENES } from '../../js/scene/ready/scenes.js';
 import { LIBRARY as SCRIPT_LIBRARY } from '../../js/scripts/registry.js';
 import { partsOf } from '../../js/models/shared/recipes.js';   // panel Części
 
@@ -32,7 +32,7 @@ const $ = (id) => document.getElementById(id);
 const step = (n, f) => window.LabLoad && window.LabLoad.step(n, f);
 const status = (s) => { $('status').textContent = s || ''; };
 
-// pierwsza scena (pusta pamięć przeglądarki): gotowa scena „Port” (editor/js/scenes/), żeby było co oglądać
+// pierwsza scena (pusta pamięć przeglądarki): gotowa scena „Port” (js/scene/ready/), żeby było co oglądać
 const firstScene = () => harbour(t('scene.startName'));
 
 step(t('load.renderer'), 0.1);

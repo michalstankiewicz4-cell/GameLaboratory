@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: logika sceny — reguły gry, magazyn zapisów, zasoby, API sceny, magazyn edytora, lekarz sceny,
-// szyna zdarzeń, ustawienia gracza. Numery — zgłoszenia z AUDYT_POLIGONU.md. Na kodzie sprzed naprawy wykazują błąd
+// szyna zdarzeń, ustawienia gracza. Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd
 // (sprawdzone na 0.204.6, commit 22f6867).
 import { copy } from './env.mjs';
 

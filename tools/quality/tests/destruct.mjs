@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: zniszczenia (DestructKit), wspólny świat brył, chwytak, trąba, blacha. Numery — zgłoszenia
-// z AUDYT_POLIGONU.md. Każda próba na kodzie sprzed naprawy wykazuje błąd (sprawdzone na 0.204.4, commit 5bcbb3b;
+// z docs/history/audits/p001-p398.md. Każda próba na kodzie sprzed naprawy wykazuje błąd (sprawdzone na 0.204.4, commit 5bcbb3b;
 // P-63 — na 0.204.3, commit 327d9ac). P-65b pilnuje przyszłych budynków.
 import { square, ring, cube, part, copy } from './env.mjs';
 

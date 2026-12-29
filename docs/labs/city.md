@@ -3,7 +3,7 @@
 Kreator budynków dla gier: domy, kamienice, bloki, wieżowce, biurowce i markety na dowolnym obrysie, z oknami,
 wejściami, witrynami, balkonami, gzymsami i dachami rozmieszczanymi proceduralnie z krótkiego opisu. Kit: **CityKit**
 (`js/models/city/`, opis: [`../models/city.md`](../models/city.md)); strona: `js/labs/city/city.js`, arkusz
-`ui/pages/city.css`. Scena bazowa (`js/labs/shared/stage.js`): niebo, grunt, słońce z cieniem, pora dnia i pogoda.
+`ui/pages/city.css`. Scena bazowa (`js/scene/stage.js`): niebo, grunt, słońce z cieniem, pora dnia i pogoda.
 
 Osobne laboratorium — **Laboratorium budynków** (`labs/buildings.html`, BaseKit) to moduły bazy z gry kosmicznej
 (z animacjami budowy) i zostaje bez zmian.

@@ -24,7 +24,8 @@ i „pamiętaj o grafice”. Obie strony mają wspólny kod (`js/labs/launch/lau
 - **Tempo** do 60× (sondażowa) i 500× (orbitalna). **Naprężenia** 0–100% wytrzymałości, **Temperatura** 0–500 °C, **Prześwietlenie** — zbiorniki
   z ubywającym paliwem, elektronika, spadochron.
 - **Mapa:** tor przebyty, prognoza, miejsca upadku części.
-- Dla AI: `LaunchApi` — `set`, `launch`, `cam`, `tempo`, `viewMode`, `xray`, `view`, `advance`, `frame`, `pause`, `state`, `forecast`, `sim`. `set` z polami projektu stawia rakietę od nowa; samo niebo i widok nie przerywają lotu.
+- Wykresy lotu i mapa toru: `js/labs/launch/charts.js` (zwykłe płótno 2D).
+- Dla AI: `LaunchApi` — `set`, `launch`, `cam`, `tempo`, `viewMode`, `xray`, `view`, `advance`, `frame`, `pause`, `ready()` (niebo i Ziemia wczytane), `state`, `forecast`, `sim`. `set` z polami projektu stawia rakietę od nowa; samo niebo i widok nie przerywają lotu.
 
 ## Co liczy
 

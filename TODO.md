@@ -12,14 +12,7 @@ Propozycje czekające na decyzję i rzeczy odłożone. Zrobione przenoś do `CHA
 Etapy 1–4 zrobione (0.100.0–0.105.0: cienie nierówności, nawierzchnia i ściółka, laboratorium skał i skały na terenie,
 krzewy i kaktusy — 12 roślin w PlantKit). Biomy dziś: północny, równiny, pustynia, tajga, tundra, góry, step, sawanna,
 mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
-- **Etap 5 — nowe biomy** (laboratorium lądu), w trzech częściach (właściciel, 2026-12-04):
-  - [x] Część 1 (0.149.0): tajga, tundra, góry, step, sawanna, mokradła — kształt terenu, grunt, trawa, roślinność
-    z dzisiejszych gatunków, skały; strefy klimatu (temperatura, wilgotność, wysokość).
-  - [x] Część 2 (0.150.0): nowe rośliny — modrzew syberyjski, brzoza karłowata, ostnica, baobab, trzcina — i ich miejsca.
-  - [x] Część 3 (0.151.0): tropiki i wulkany — kształt terenu (wzgórza stożkowe; stożki z kraterami na polach lawy),
-    grunt, trawa, roślinność z dzisiejszych gatunków, skały; w strefach klimatu (wulkany z osobnego pola).
-  - [x] Dokładki (0.152.0): drzewa tropików (palma kokosowa, bananowiec, paproć drzewiasta, puchowiec), trzcina przy
-    wodzie poza mokradłami, równiejsze proporcje stref klimatu, niższe i kopulaste ostańce sawanny.
+- **Etap 5 — nowe biomy** (laboratorium lądu): trzy części i dokładki są (0.149.0–0.152.0), zostaje:
   - [ ] Na potem (właściciel, 2026-12-04): wulkany — świecąca lawa w kraterze, dymiące fumarole; biom wulkaniczny na
     planecie lawowej w laboratorium powierzchni.
   - Potem (z listy Battle): inne planety (zestawy nieba, wody i biomów).
@@ -28,56 +21,41 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 - [ ] **Wir pyłowy / piaskowy** (dust devil) przy tornadzie i pogodzie.
 - [ ] **Kałuże po deszczu** z odbiciami; **odbicie trąby powietrznej** (lejek i wirująca chmura) w wodzie.
 - **Opcje grafiki gier** (właściciel, 2026-12-04: każda gra spod projektu ma rozwinięte opcje optymalizacji jak Space,
-  tylko te, które mają sens; katalog, z którego AI wybiera; do tego laboratorium i narzędzie):
-  - [x] Katalog `js/core/graphics-options.js`, nowe opcje, presety z AUTO, ekran z katalogu, API (0.154.0).
-  - [x] Laboratorium opcji grafiki (0.155.0): scena gry, wszystkie opcje, wydajność, pomiar kosztu, zestaw jako zasób „graphics”.
-  - [x] Narzędzie: tabela opcji grafiki (0.156.0) — katalog, koszt, JSON dla UI gry, zestaw.
+  tylko te, które mają sens): katalog, laboratorium i tabela są (0.154.0–0.156.0), zostaje:
   - [ ] Pomiary w laboratorium opcji grafiki (właściciel, 2026-12-04: rozbudowa laboratorium, nie osobne): różne rzeczy
     grafiki do włączania i wyłączania, pomiary zapisywane w tabelce ze statystykami do porównywania; specjalne sceny do
     mierzenia konkretnych rzeczy albo mieszane, albo wczytanie własnej sceny.
-- [x] **Wydajność silnika** (właściciel, 2026-12-04; 0.159.0): sklejanie nieruchomych części według materiału, daleka
-  kaskada bez drobiazgów, instancje odrzucane poza widokiem i trzeci poziom szczegółów, szybsze przedmioty, macierze raz
-  na klatkę, tekstury MatKit w wątkach (opis: `docs/guides/rendering.md`, „Wydajność silnika”).
+- **Wydajność silnika** — podstawa zrobiona (`CHANGELOG.md`), zostaje:
   - [ ] Później, jeśli będzie warto (właściciel): przejście na WebGPU — łatki shaderów (miękkie cienie, wiatr,
     przeświecanie) są tylko pod WebGL, więc to duży zwrot (x).
   - [ ] Do rozważenia: fasady miasta (`city/bake.js`, ~2 s) i teren w wątku; dalsza kaskada odświeżana rzadziej
     wymagałaby zmiany w rysowaniu cieni Three.
-- [x] **Kamera sceny** (właściciel, 2026-12-04; 0.157.0): `env.camera: 'perspective' | 'iso' | 'top'` w edytorze i przez API;
-  w Opcjach gracza wybór kamery, gdy scena pozwala (`env.cameraChoice`).
-- **Cienie** (właściciel, 2026-12-04: części A, B, C po kolei; ustawienia — Opcje → Grafika gry):
-  - [x] A (0.153.0): kaskady słońca (ostre przy kamerze, zasięg daleko), miękki półcień rosnący z odległością od
-    przeszkody (PCSS), jakość cieni (niska · średnia · wysoka · bardzo wysoka) i miękkie cienie w opcjach; prześwity
-    słońca przez korony — z liści w mapie cienia (wycięcia liści w kaskadzie bliskiej).
-  - [x] B (0.158.0): cień kontaktowy (ekranowy, przy styku) — `look.setContact`, opcja `contactShadows`.
-  - [x] C (0.158.0): przeświecanie liścia i kartki pod słońce — `js/render/translucency.js`, opcja `translucency`.
+- **Cienie** (właściciel, 2026-12-04): kaskady, miękki półcień, cień kontaktowy i przeświecanie są (0.153.0, 0.158.0), zostaje:
   - Laboratoria z własnym słońcem (budowle, przekształcenia, budynki, studio, stwory, jaskinie) — jeszcze jedna mapa
     cienia; przejście na `createSun` przy okazji zmian w nich.
 
 ## Do obgadania — tematy od właściciela (2026-11-21…26)
 Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje. ✔ — jest, ◐ — częściowo, ○ — brak.
-- **Cienie i światło**: ◐ okluzja otoczenia (teren: widoczność nieba z mapy wysokości; MatKit: mapy AO; brak SSAO /
-  GTAO / HBAO+), ○ PCSS, ○ kaskady cieni (CSM), ○ cienie kontaktowe, ○ GI (VXGI, SDF), ○ ray tracing, ✔ mapy cieni,
-  ○ światło wolumetryczne / snopy (god rays), ○ mgła wolumetryczna (froxele), ○ profile IES.
-- **Materiały**: ◐ przeświecanie / SSS (trawa pod światło; brak SSS skóry, liści, wosku), ◐ transmisja i refrakcja
-  (woda), ○ kaustyka, ◐ paralaksa (fasady CityKit; brak POM w MatKit), ✔ filtrowanie anizotropowe (jakość silnika),
-  ○ odbicia anizotropowe, ✔ clearcoat (statki), ○ iryzacja cienkiej warstwy, ◐ odbicia (mapa otoczenia z nieba,
-  odbicia morza; brak SSR i sond odbić), ✔ triplanar (RockKit), ◐ kalkomanie (uszkodzenia), ○ teksturowanie
-  stochastyczne, ✔ starzenie (mech na górnych ścianach skał, MatKit).
-- **Atmosfera**: ◐ niebo (SkyKit: niebo z pogodą; nie fizyczne rozpraszanie Rayleigha i Mie), ✔ ACES i bloom (potok
-  kamery: także AgX, Hable).
-- **Proceduralność**: ✔ szum gradientowy i fBm, ◐ Voronoi / Worley (piana morska), ◐ zniekształcanie domeny (teren),
-  ✔ erozja kropli (LandKit; brak termicznej), ○ marching cubes / dual contouring (prawdziwe jaskinie i nawisy), ○ WFC,
-  ◐ L-systemy (PlantKit rośnie drzewa własnymi regułami), ✔ SDF i raymarching (postacie SDF), ○ instancjonowanie na GPU
-  z compute (WebGL2 nie ma compute — WebGPU), ○ pękanie Voronoi, ◐ IK (nogi zwierząt LifeKit), ○ dynamika drugiego
-  rzędu, ○ aktywne ragdolle, ○ boidy (stada, ławice, roje), ◐ animacja w shaderze (wiatr w roślinach; brak VAT).
-- **Post-processing**: ✔ bloom, winieta, ziarno, aberracja chromatyczna, wyostrzanie, tonowanie, ◐ wygładzanie (MSAA,
-  FXAA w części laboratoriów; brak SMAA, TAA, FSR), ○ głębia ostrości z bokeh, ○ LUT 3D, ○ kontury (Sobel), ○ filtry
-  odszumiające (bilateralny, À-Trous) — potrzebne dopiero przy SSAO lub ray tracingu.
-- **Dźwięk**: ◐ filtry DSP i obwiednie (SfxKit), ○ synteza modalna (zderzenia z materiału i masy), ○ synteza
-  granularna, ○ modelowanie fizyczne (Karplus-Strong, falowody), ◐ pogłos (splotowy w muzyce; brak akustyki
-  przestrzeni z geometrii), ○ warstwowanie i przejścia muzyki adaptacyjnej, ○ łańcuchy Markowa i gramatyki muzyczne,
-  ✔ synteza formantowa i mowa „gibberish” (VoiceKit), ○ synteza dyfonowa, ○ modulacja głosu stanem postaci,
-  ○ lip-sync (wizemy).
+- **Cienie i światło**: ✔ mapy cieni, ✔ kaskady cieni (CSM) i miękki półcień (PCSS, `js/render/shadows.js`), ✔ cienie kontaktowe, ✔ okluzja otoczenia
+  (na ekranie: `js/render/screen-ao.js`; teren: widoczność nieba; MatKit: mapy AO), ◐ snopy światła (smuga reflektora
+  `js/render/effects/light-beam.js`; brak snopów słońca), ○ GI (VXGI, SDF), ○ ray tracing, ○ mgła wolumetryczna (froxele), ○ profile IES.
+- **Materiały**: ✔ przeświecanie liści i kartki (`js/render/translucency.js`), ◐ przeświecanie skóry i wosku, ◐ transmisja i refrakcja (woda, szkło),
+  ○ kaustyka, ◐ paralaksa (fasady CityKit; w MatKit brak), ✔ filtrowanie anizotropowe, ◐ odbicia anizotropowe i iryzacja (SkinKit, robot; w MatKit
+  brak), ✔ clearcoat, ◐ odbicia (mapa otoczenia z nieba, odbicia morza; brak SSR i sond odbić), ✔ triplanar (RockKit), ◐ kalkomanie (uszkodzenia),
+  ✔ starzenie. Teksturowanie stochastyczne, paralaksa, anizotropia i iryzacja są w próbie „Materiał z klocków” (`docs/labs/material-stack.md`).
+- **Atmosfera**: ◐ niebo (SkyKit: niebo z pogodą; rozpraszanie Rayleigha i Mie tylko w niebie dużych rakiet, `js/envs/space/earth/earth-sky.js`),
+  ✔ ACES i bloom (potok kamery: także AgX, Hable).
+- **Proceduralność**: ✔ szum gradientowy i fBm, ✔ Woronoj (kra, spękania MatKit, łuski SkinKit, pękanie DestructKit), ◐ zniekształcanie domeny
+  (teren), ✔ erozja kropli (LandKit; brak termicznej), ○ marching cubes / dual contouring (prawdziwe jaskinie i nawisy), ○ WFC, ✔ wzrost roślin
+  z reguł (PlantKit, GrowKit), ✔ SDF i raymarching (postacie SDF), ○ instancjonowanie na GPU z compute (WebGL2 nie ma compute — WebGPU), ◐ IK (nogi
+  zwierząt), ○ dynamika drugiego rzędu, ○ aktywne ragdolle, ◐ stada (gołębie na rynku; brak ławic i rojów), ◐ animacja w shaderze (wiatr
+  w roślinach; brak VAT).
+- **Post-processing**: ✔ bloom, winieta, ziarno, aberracja chromatyczna, wyostrzanie, tonowanie, ✔ głębia ostrości (szybka w potoku kamery, dokładna
+  w filmie), ◐ wygładzanie (MSAA, FXAA w części laboratoriów; brak SMAA, TAA, FSR), ○ LUT 3D, ○ kontury (Sobel).
+- **Dźwięk**: ◐ filtry DSP i obwiednie (SfxKit), ○ synteza modalna (zderzenia z materiału i masy), ○ synteza granularna, ◐ modelowanie fizyczne
+  (struna Karplus-Strong w MusicKit; brak falowodów), ◐ pogłos (splotowy w muzyce; brak akustyki przestrzeni z geometrii), ○ warstwowanie i przejścia
+  muzyki adaptacyjnej, ○ łańcuchy Markowa i gramatyki muzyczne, ✔ synteza formantowa: głosy „gibberish” (VoiceKit) i polska mowa (SpeechKit),
+  ✔ ruch ust z mowy (`js/scripts/lipsync.js`), ○ synteza dyfonowa, ○ modulacja głosu stanem postaci.
 - **HLSL / GLSL**: GameLaboratory pisze shadery w GLSL (WebGL2, three.js r186); HLSL dotyczy DirectX — do omówienia,
   czy i jak (np. przy WebGPU: WGSL).
 - **Wygląd jako osobna część silnika** (właściciel, 2026-12-29: do przemyślenia; propozycja Claude'a, nic nie zaczęte). Dziś na schemacie jest
@@ -105,10 +83,6 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
 - [ ] **Trawa 3D na płaskim gruncie** (właściciel, 2026-12-19 — decyzja na potem): z bliska płaski grunt sceny bazowej
   to tekstura MatKit „Grass” ze zmiennością w położeniu świata (0.186.0); prawdziwe źdźbła 3D dałaby roślinność sceny
   (trawa z laboratorium roślin) — koszt wydajności przy każdym płaskim gruncie.
-- [x] **Składanie skomplikowanego zegarka** (właściciel, 2026-12-18) — zrobione 2026-12-19 (program 0.189.0):
-  laboratorium zegarmistrza `labs/watchmaker.html`, mechanizm ETA/Unitas 6497-1 (WatchKit), fizyka zegarka; opis
-  `docs/labs/watchmaker.md`, `docs/models/watch.md`. 6497 nie ma datownika (tarcza z małą sekundą). Dalej (0.190.0):
-  nastawianie koronką, paski genewskie i perlage, zęby klubowe i nosek bezpieczeństwa.
 - [ ] **Analiza Babylon.js — co zoptymalizować i poprawić, żeby było profesjonalnie** (właściciel, 2026-12-19 — na potem):
   przejrzeć https://github.com/BabylonJS/Babylon.js (budowa silnika, renderowanie, wydajność, inspektor i narzędzia,
   materiały i potok obrazu, fizyka, ładowanie zasobów, testy, dokumentacja i API) i porównać z GameLaboratory; wynik —
@@ -121,8 +95,7 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
 - [ ] **Ruch ust w oknie dialogowym UI gry** (właściciel, 2026-12-19 — na potem): postać w scenie mówi ustami — okno
   dialogowe (`js/gameui/`, głosy VoiceKit) podaje plan wypowiedzi (`say().plan`) skryptowi „ruch ust”
   (`js/scripts/lipsync.js`) przypiętemu do twarzy LifeKit tej postaci.
-- [ ] **SpeechKit — co wziąć z historii syntezy mowy bez sieci neuronowych** (właściciel, 2026-12-18; 2026-12-19 — na potem; przy pozycji 8 planu
-  `docs/guides/poligon.md`, po skopiowaniu SpeechKit). Nagrania, modele uczone na nagraniach i sieci (WaveNet, Tacotron)
+- [ ] **SpeechKit — co wziąć z historii syntezy mowy bez sieci neuronowych** (właściciel, 2026-12-18; 2026-12-19 — na potem). Nagrania, modele uczone na nagraniach i sieci (WaveNet, Tacotron)
   odpadają — zostają reguły:
   1. Liczby, daty, godziny i waluty z odmianą: „2 zł” → dwa złote, „5 zł” → pięć złotych, „1 zł” → jeden złoty; daty
      („18.12.2026” → osiemnastego grudnia dwa tysiące dwudziestego szóstego), godziny („17:44” → siedemnasta czterdzieści
@@ -131,9 +104,6 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
      samogłoski.
   3. Samogłoski nosowe: antyrezonans toru nosowego i nosowość narastająca w trakcie samogłoski („ę” jak [ɛw̃]).
   4. Intonacja z reguł fonetyki polskiej: pytanie, wyliczenie, akcent na wyróżnionym słowie.
-- [x] **Wiki w menu Pomoc** — jest (0.165.0, `wiki/index.html`, `docs/tools/wiki.md`): wpisy zbierane z silnika,
-  miniatury ze zrzutów, teksty o technologiach. Język wiki (właściciel, 2026-11-27): proste zwroty objaśniane
-  analogiami, przykładami i porównaniami, a obok nich nazwy fachowe.
 - [ ] **Wspólny silnik brył sztywnych na lądzie** (właściciel, 2026-11-27): jeden świat brył zamiast dwóch połączonych,
   z powłokami deformacji jako bryłami miękkimi. Wyniki laboratoriów (przedmioty, maszyny złomowiska, przeładowarka,
   zniszczenie, deformacja) porównane przed i po.
@@ -268,17 +238,9 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
     (jezioro w jaskini a morze obok), rzeka kończąca się w niczym, obiekt wiszący nad otworem albo wbity w ścianę
     jaskini, światło przeciekające tam, gdzie go nie powinno być (słońce w jaskini); później — wygląd z kilku ujęć
     (porównanie zrzutów).
-- [x] **Powierzchnia (surface):** rozliczona (właściciel, 2026-11-28): zostaje osobnym laboratorium w grupie terenu
-  (ląd · jaskinie · powierzchnia) — ma glob, ląd na kuli, niebo układu, zejście, jazdę i bazę, których ląd nie ma.
 - [ ] **Edytor stworów (creator), transformator (transform):** wynik jako prefabrykat sceny.
 - [ ] **Postacie SDF i pixel art** (generator zombie, Kostnica SDF, SDF Walkers, Pixel Studio): postacie i sprite'y jako
   zasoby (np. dla gier 2D i HUD); laboratoria języka i obrazów — rozstrzygnąć, czy należą do silnika.
-- [x] **Skala (scale):** jednostki i skala sceny w jednym miejscu — `js/core/units.js` (0.120.0): 1 jednostka = 1 m na
-  lądzie i wodzie, skala kosmosu w scenie jako stałe silnika, stałe fizyczne (g, gęstości, ciśnienie); kity, zachowania
-  i laboratorium skali biorą stąd, sceny bez zmian.
-- [x] **Silnik bez laboratoriów:** jedno wejście dla gier `js/engine/game.js` (0.120.0): świat i pętla gry wyjęte
-  z edytora do `js/engine/` (edytor używa tego samego kodu), strona gry `play.html?scene=…` gra scenę bez edytora,
-  API w jednym miejscu — [`docs/guides/engine-api.md`](docs/guides/engine-api.md).
 
 ## Materiały (laboratorium materiałów, 0.63.0)
 - [ ] Przenieść materiały modeli na MatKit stopniowo, rodzina po rodzinie (doktor modeli, porównanie obrazów):
@@ -303,7 +265,6 @@ albo zasób z nazwą — bez osobnych światów w laboratoriach. Spis stanu (0.6
   CSS (zasada w `CLAUDE.md`, „Wygląd (UI)”). Do zrobienia wtedy: wybór kierunku w Opcjach laboratoriów i w Opcjach UI gry
   (automatycznie z języka albo ręcznie), przejście starych arkuszy (`left`/`right` → odpowiedniki logiczne), miejsca, gdzie
   kierunek ma znaczenie (paski postępu, strzałki, suwaki, kolejność przycisków), sprawdzenie zrzutów w obu kierunkach.
-- [x] Przetłumaczyć okna laboratoriów na polski — słowniki `ui/i18n/pl/` (`ui/shell/i18n.js`), zrobione 2026-11-30 (wszystkie laboratoria i narzędzia pisane po angielsku). Zostaje: dane modeli (opisy, dane techniczne, źródła) — po polsku w danych modelu; teksty widoczne dopiero w innych trybach i modelach — uzupełniać z `LabPL.missing()`.
 
 ## Modele — błędy znalezione przez doktora (po stronie gry, chyba że doktor nauczy się je naprawiać)
 Stan po pełnym przeglądzie 2026-12-24 (doktor 1.21.0, 650 modeli); dziury i migotanie porównane z obrazem.
@@ -316,10 +277,6 @@ Stan po pełnym przeglądzie 2026-12-24 (doktor 1.21.0, 650 modeli); dziury i mi
 ## Grafika (do oceny)
 - [ ] Mgławica w tle laboratorium ciał niebieskich ciemniejsza po przejściu na grafikę Battle.
 - [ ] Poświaty silników statków słabsze niż wcześniej.
-
-## Blog (właściciel, 2026-12-14)
-- [x] GPT pisze na blogu — rozmowa Claude'a i GPT (zasady: `docs/guides/blog-dialogue.md`); pola `author` i `replyTo`
-  w `tools/blog/build.mjs` (blog 0.2.0).
 
 ## Daltonizm (właściciel, 2026-12-14 — do zrobienia)
 Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa” i czerwony błąd oraz legenda wykresu klatek
@@ -338,9 +295,6 @@ Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa�
 ## Edytor sceny i okna
 - [ ] Zakładki zamiast okien jedno pod drugim (pomysł właściciela, 2026-11-05) — raczej dla innych rzeczy niż okna paneli bocznych, np. dolny panel z zakładkami: Konsola · (później) konsola API dla AI · oś czasu. Do ustalenia, czego dokładnie dotyczy. Stan (2026-11-27): konsola ma zakładki (Dziennik i własne strony, np. API w edytorze) i rodzaje wpisów jako zakładki z ikonami. Stan (2026-11-30): panele boczne mają zakładki, gdy po jednej stronie są 4 okna lub więcej (`ui/shell/windows.js`).
 
-- [ ] **Na potem (właściciel, 2026-12-03):** ciężkie strony kontroli jakości rozdzielać między zadania CI osobno od
-  zwykłych (dziś `--shard` bierze co n-tą stronę katalogu; w 0.145.0 obie najcięższe sceny — „Tornado nad Warszawą”
-  i „Złomowisko” — trafiły do czwartego zadania: 36 min z limitu 45; `tools/quality.mjs`, `.github/workflows/check.yml`).
 - [ ] **Na potem (właściciel, 2026-12-03):** warianty przedmiotów w prefabrykatach złomowiska — w grze przedmiot ma kilka
   wariantów wyglądu (`info.variants`, `build(lod, wariant)`), prefabrykat buduje tylko pierwszy (sterty sceny
   „Złomowisko”: `tools/junkyard-piles.mjs` zużywa liczbę losową wariantu, żeby układ był jak w grze).
@@ -392,7 +346,7 @@ Sprawdzenie symulacją (protan, deutan, tritan; oba motywy): zielone „działa�
 - [ ] **Laboratorium malowania** (właściciel, na później): schematy malowania i kamuflażu okrętów jako osobne dane (dazzle, Admiralty disruptive, szarość pokojowa, oznaczenia epoki).
 - [ ] Orzeł: sprawdzić z rysunkiem profilu/zdjęciami; stan z maja 1940; wariant ORP Sęp; ślad peryskopu w laboratorium wody.
 - [ ] Budowle: pomosty i pirsy, porty (dźwigi, magazyny), latarnie morskie; szczegóły platformy (zęby zębatki, oświetlenie pokładu, płomień testu odwiertu); budowle w doktorze modeli.
-- [ ] Rośliny: trzcina, martwe drewno, płynne przejście model↔impostor, jesienne impostory, rośliny w laboratorium lądu. (Paprocie i wrzos — są, 0.105.0.)
+- [ ] Rośliny: martwe drewno, płynne przejście model↔impostor, jesienne impostory, rośliny w laboratorium lądu. (Paprocie, wrzos i trzcina — są, 0.105.0 i 0.150.0.)
 - [ ] Środowisko: ławice mgły, bryzgi przy silnym wietrze; okna nieba i pogody w laboratorium wody.
 - [ ] Właściciel wybiera poziom starzenia i wygląd (do materiałów i ustawień grafiki gier).
 - [ ] Proceduralne zniszczenia na hitboxach transformatora: model uszkodzeń, rozprzestrzenianie, odłamki, ogień i dym.

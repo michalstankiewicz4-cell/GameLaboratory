@@ -181,7 +181,7 @@ editor shows the sky, the light and the fog; rain and lightning stay in this lab
 
 ## Shared base stage (1.4.1)
 
-The lab stands on the base stage of the scene editor (`js/labs/shared/stage.js`): sky, sun, ambient light, fog, the
+The lab stands on the base stage of the scene editor (`js/scene/stage.js`): sky, sun, ambient light, fog, the
 sea and the sky environment come from it (`stage.setLight(weather)`, `stage.setSea`, `stage.setShip`), the lab adds
 only its own — rain and lightning, the ship's lights and ageing, the sea from the wind, the camera shots. The clouds
 drift with the wind (`stage.wind`). The picture is the same as before.

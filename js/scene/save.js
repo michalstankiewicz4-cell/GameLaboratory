@@ -1,5 +1,5 @@
 // Zapis stanu gry (moduł Save/Load na schemacie silnika; opis i decyzje: docs/scene/save.md). Bez Three.js i DOM:
-// format zapisu, sprawdzanie, ustawienia zapisu sceny, magazyn slotów i pomocniki do zbierania i odtwarzania stanu.
+// format zapisu, sprawdzanie, ustawienia zapisu sceny i magazyn slotów.
 // Zbiera i odtwarza gra (js/engine/play.js): zachowania (save() / load(stan)), światy przedmiotów i zniszczeń, reguły,
 // drzewka UI gry. Zapis to stan rozgrywki na scenie, nie scena — dane sceny się nie zmieniają.
 //
@@ -16,10 +16,7 @@
 //   normalizeSave(d) → zapis albo błąd (to nie zapis GameLaboratory)
 //   createSaveStore(klucz, storage?) → { list(), read(slot), write(slot, zapis), remove(slot), latest() }
 //     sloty: 'auto' (zapis automatyczny), 'quick' (F5), '1'…'9' (gracz); localStorage `gameLab.save.<scena>.<slot>`
-//   plain(v) → zwykły JSON z danych (wektory, kwaterniony, kolory — tablice; tablice liczb typowanych — tablice; bez funkcji,
-//     obiektów 3D, map i zbiorów; liczby zaokrąglone do 6 miejsc)
-//   assignInto(cel, dane) — odtworzenie w miejscu: wektory przez fromArray, tablice typowane przez set, obiekty rekurencyjnie
-//   pick(obiekt, [pola]) → plain z wybranych pól; put(obiekt, dane) — assignInto
+//   zbieranie i odtwarzanie danych (plain, pick, assignInto, put): js/core/plain.js
 export const FORMAT = 'gamelab-save', VERSION = 1;
 export const SAVE_DEFAULTS = { slots: 3, auto: ['pause', 'rule'], every: 300, keys: true };
 export const AUTO_KINDS = ['pause', 'rule', 'every'];
@@ -141,51 +138,6 @@ export function createSaveStore(key, storage = browserStorage()) {
 const whenOf = (s) => { const t = Date.parse(s); return Number.isFinite(t) ? t : -Infinity; };
 const slotOrder = (s) => (s === 'auto' ? -2 : s === 'quick' ? -1 : +s || 99);
 
-/* ---------------- zbieranie i odtwarzanie danych ---------------- */
-const round = (x) => (Number.isFinite(x) ? Math.round(x * 1e6) / 1e6 : null);
-export function plain(v, seen = new WeakSet()) {
-  if (v == null) return v ?? null;
-  const t = typeof v;
-  if (t === 'number') return round(v);
-  if (t === 'string' || t === 'boolean') return v;
-  if (t !== 'object') return undefined;
-  if (v.isVector2 || v.isVector3 || v.isVector4 || v.isQuaternion || v.isEuler || v.isColor) return v.toArray().map((x) => (typeof x === 'number' ? round(x) : x));
-  if (ArrayBuffer.isView(v)) return Array.from(v, round);
-  if (v.isObject3D || v.isMaterial || v.isBufferGeometry || v.isTexture || v instanceof Map || v instanceof Set) return undefined;
-  // seen — obiekty na bieżącej ścieżce (cykl); ten sam obiekt w dwóch polach to nie cykl — zapisany w obu
-  if (seen.has(v)) return undefined;
-  if (Array.isArray(v)) { seen.add(v); const a = v.map((x) => { const p = plain(x, seen); return p === undefined ? null : p; }); seen.delete(v); return a; }
-  const proto = Object.getPrototypeOf(v); if (proto !== Object.prototype && proto !== null) return undefined;   // instancje klas — tylko przez pick()
-  seen.add(v);
-  const o = {};
-  for (const [k, x] of Object.entries(v)) { const p = plain(x, seen); if (p !== undefined) o[k] = p; }
-  seen.delete(v);
-  return o;
-}
 // pogoda z zapisu: elapsed tylko jako skończona liczba ≥ 0 (1e999 w JSON-ie to Infinity — cyklon dałby NaN)
 // — nowy obiekt: zapis podany przez wywołującego zostaje nietknięty
 function weatherOf({ elapsed: e, ...w }) { return typeof e === 'number' && Number.isFinite(e) && e >= 0 ? { ...w, elapsed: e } : w; }
-// klucze, które w obiekcie JS nie są zwykłymi polami: przypisanie zmieniłoby prototyp (__proto__ — także globalny
-// Object.prototype przez rekurencję) — zapis z pliku ich nie ustawia
-const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-export function assignInto(t, d) {
-  if (!t || !d || typeof d !== 'object') return t;
-  for (const [k, v] of Object.entries(d)) {
-    if (UNSAFE_KEYS.has(k) || v === undefined) continue;   // brak wartości (put z pominiętym polem) — zostaje wartość z gry
-    const cur = t[k];
-    if (typeof cur === 'function') continue;
-    if (v === null && typeof cur === 'number') continue;   // Infinity i NaN zapisane jako null — zostaje wartość z gry
-    if (cur && typeof cur.fromArray === 'function' && Array.isArray(v)) { cur.fromArray(v); continue; }
-    if (ArrayBuffer.isView(cur) && Array.isArray(v)) { cur.set(v.slice(0, cur.length)); continue; }
-    if (Array.isArray(cur) && Array.isArray(v)) {
-      if (cur.length === v.length && cur.some((x) => x && typeof x === 'object')) { cur.forEach((x, i) => { if (x && typeof x === 'object' && v[i] && typeof v[i] === 'object') assignInto(x, v[i]); else cur[i] = v[i]; }); }
-      else { cur.length = 0; cur.push(...v); }
-      continue;
-    }
-    if (cur && typeof cur === 'object' && v && typeof v === 'object' && !Array.isArray(v)) { assignInto(cur, v); continue; }
-    t[k] = v;
-  }
-  return t;
-}
-export function pick(o, keys) { const out = {}; for (const k of keys) { const p = plain(o[k]); if (p !== undefined) out[k] = p; } return out; }
-export const put = (o, d) => assignInto(o, d);

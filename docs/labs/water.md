@@ -138,7 +138,7 @@ variant or deleted.
 
 ## Shared base stage (1.5.0)
 
-The lab stands on the base stage of the scene editor (`js/labs/shared/stage.js`): the SkyKit sky with clouds, the sun,
+The lab stands on the base stage of the scene editor (`js/scene/stage.js`): the SkyKit sky with clouds, the sun,
 ambient light, fog and the sky environment come from it (`stage.setLight({ weather: 'fair', sunEl, sunAz })` from the
 two sun sliders). The sea stays the lab's own — the two variants (banks, foam, spray, planar reflections) — with the
 stage's sea switched off; each variant reflects the same sky and takes the stage's light, glitter and fog. The shine is

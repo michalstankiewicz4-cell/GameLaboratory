@@ -35,6 +35,13 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 | `tools/doctor/sources/building-materials.js` | laboratorium materiałów budowlanych (BuildKit `js/models/building/`): cegły każdego rodzaju w każdym formacie, deski, posadzki; planeEps 0,2 mm |
 | `tools/doctor/sources/houses.js` | budynki z części HouseKit (każda część osobną siatką, jak przed zniszczeniem; `ground: 0`) |
 | `tools/doctor/sources/watch.js` | zegarek WatchKit (`js/models/watch/`, laboratorium zegarmistrza): każda część mechanizmu ETA/Unitas 6497-1 osobno, mechanizm bez koperty, stanowisko zegarmistrza; oś mechanizmu — pion |
+| `tools/doctor/sources/animals.js` | zwierzęta LifeKit z laboratoriów ptaków, gryzoni, gadów i żab oraz zwierzęta z DNA (GeneKit), w kilku pozach |
+| `tools/doctor/sources/characters.js` | postacie prowadzących (`js/models/characters/`): stoi, siedzi, rozłożona na części |
+| `tools/doctor/sources/interiors.js`, `studio.js` | wnętrza (badane od środka) i modele studia filmowego StudioKit |
+| `tools/doctor/sources/rockets.js` | rakieta modelarska w całości i po rozpadzie, człony dużych rakiet, fajerwerki |
+| `tools/doctor/sources/engine.js`, `forge.js`, `terrarium.js` | silnik spalinowy, kuźnia (narzędzia i kęs po obróbce), terrarium |
+| `tools/doctor/sources/tabletop.js` | losowość (kostka, wykałaczki), karty, pionki gry strategicznej |
+| `tools/doctor/sources/workshop.js` | scena cięcia kamienia: piła, imadło, dłoń z widoku pierwszej osoby |
 | `tools/doctor/sources/test-bench.js` | stanowisko testowe: model z jednym błędem na każdy test (i przypadkami, których test nie może zgłosić); `test/ground` — grunt w `zfight`; `test/glass` — szkło bez zapisu głębi w `zfight` i `hidden` |
 | `tools/doctor/sources/common.js` | wspólne: koszt rysowania (trójkąty, wywołania, materiały) |
 | `tools/doctor.mjs` | doktor bez okna (Playwright): porównuje z `tools/doctor.golden.json` |
@@ -204,7 +211,7 @@ nieprzezroczyste trójkąty (`isSolid`). Przegląd 2026-11-26: żaden model z li
   wzdłuż jednej osi (`stretched octahedron`, oktaedr × 3 wzdłuż x) — bez błędu; przed poprawką wychodziła na niej
   dziura (69 z 286 widoków). Jedyna zmiana w modelach: kadłub swarmera (skala 0,62 × 1 × 1) nie ma już dziury —
   to był fałszywy alarm (226 z 9 960 widoków pod ostrym kątem); reszta bez zmian.
-  Zgłoszone w przeglądzie ChatGPT (`AI_COLLABORATION.md`).
+  Zgłoszone w przeglądzie ChatGPT (`docs/history/audits/reviews-1-449.md`).
 - **2026-10-31 (v1.0.1)** — części lustrzane (ujemna skala, np. drugie koło zestawu kołowego): three.js rysuje je
   z odwróconą kolejnością wierzchołków, więc doktor czyta teraz ich trójkąty tak samo (`triVerts`: zamiana dwóch
   wierzchołków, gdy wyznacznik macierzy świata < 0). Dotyczy testów opartych na kierunku ściany (`zfight`,

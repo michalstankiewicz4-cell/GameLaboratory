@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- Każdy pokaz ma od dziś wersję (`ui/data/versions.js`), policzoną z wpisów niżej: 0.1.0 — pierwsza wersja, y — kolejne funkcje, z — poprawki.
 - „SCP w celi”: nowy pokaz, SCP-953 i SCP-999.
 - „SCP w celi”: SCP-096.
 - „SCP w celi”: SCP-131.

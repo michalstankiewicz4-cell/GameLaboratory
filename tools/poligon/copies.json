@@ -112,14 +112,14 @@
     "js/labs/rocks/rocks.js": "js/labs/minerals/minerals.js",
     "docs/labs/rocks.md": "docs/labs/minerals.md",
     "ui/pages/rocks.css": "ui/pages/minerals.css",
-    "labs/strandbeest.html": "editor/js/scenes/strandbeest.js",
+    "labs/strandbeest.html": "js/scene/ready/strandbeest.js",
     "js/labs/strandbeest/strandbeest.js": "js/scene/strandbeest.js",
     "docs/labs/strandbeest.md": "docs/scene/strandbeest.md",
-    "labs/pascaline.html": "editor/js/scenes/pascaline.js",
+    "labs/pascaline.html": "js/scene/ready/pascaline.js",
     "js/labs/pascaline/pascaline.js": "js/scene/pascaline.js",
     "docs/labs/pascaline.md": "docs/scene/pascaline.md",
     "js/labs/chemistry/chemistry.js": "js/labs/chemistry/",
-    "labs/stone-cut.html": "editor/js/scenes/stone-cut.js",
+    "labs/stone-cut.html": "js/scene/ready/stone-cut.js",
     "js/labs/stone-cut/stone-cut.js": "js/scene/stone-cut.js",
     "docs/labs/stone-cut.md": "docs/scene/stone-cut.md",
     "labs/speech.html": "labs/sound-speech.html",
@@ -456,19 +456,19 @@
       "commit": "6f82917",
       "how": "kopia"
     },
-    "editor/js/scenes/pascaline.js": {
+    "js/scene/ready/pascaline.js": {
       "from": "labs/pascaline.html",
       "repo": "poligon",
       "commit": "af569ab",
       "how": "kopia"
     },
-    "editor/js/scenes/stone-cut.js": {
+    "js/scene/ready/stone-cut.js": {
       "from": "labs/stone-cut.html",
       "repo": "poligon",
       "commit": "6f82917",
       "how": "kopia"
     },
-    "editor/js/scenes/strandbeest.js": {
+    "js/scene/ready/strandbeest.js": {
       "from": "labs/strandbeest.html",
       "repo": "poligon",
       "commit": "af569ab",
@@ -2172,8 +2172,8 @@
       "commit": "af569ab",
       "how": "kopia"
     },
-    "js/render/chem/liquid.js": {
-      "from": "js/render/chem/liquid.js",
+    "js/render/chem/vessel-liquid.js": {
+      "from": "js/render/chem/vessel-liquid.js",
       "repo": "poligon",
       "commit": "af569ab",
       "how": "kopia"

@@ -1,7 +1,7 @@
 // Zachowanie „gaz w próżni” (środowisko: kosmos) — z Hive Hunger (js/three/effects/Gases.js), obliczenia bez zmian.
 // Krok step() = jedna klatka gry przy 60 Hz: wołany stałym krokiem 1/60 s. Laboratorium: labs/blocks.html.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { LIQUID_TIME, LIQUID_GLSL } from '../../render/liquid.js';
+import { LIQUID_TIME, LIQUID_GLSL } from '../../render/fluid/block-liquid.js';
 import { Grid3D } from './grid3d.js';
 import { travel } from './travel.js';
 

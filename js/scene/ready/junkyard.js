@@ -7,10 +7,10 @@
 // jak w grze (akcje 1…9: start / stop, zasilanie, przechył, rozdzielacz), przedmioty spadają, toczą się i układają.
 // Zasady gry (skup, pieniądze) zostają w grze — scena ma model punktu skupu bez handlu. Gracz pieszo — wybierz go
 // w drzewie przed ▶ Graj (domyślnie steruje się przeładowarką).
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
+import { emptyScene, makeObject } from '../scene-data.js';
 import { PLACES } from './junkyard-layout.js';
 import { PILES } from './junkyard-piles.js';
-import { MODELS } from '../../../js/models/junkyard/registry.js';   // nazwy przedmiotów
+import { MODELS } from '../../models/junkyard/registry.js';   // nazwy przedmiotów
 
 const NAMES = Object.fromEntries(MODELS.map((m) => [m.id, m.name]));
 

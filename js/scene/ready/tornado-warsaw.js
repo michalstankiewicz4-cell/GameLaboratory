@@ -4,7 +4,7 @@
 // Kultury i wieżowce z laboratorium miasta (budynki z mapy, z części) w układzie jak w Tornado.io (jak na mapie,
 // odległości ściśnięte do 70 %). Trąba startuje na zachód od wioski: zjada puszki i gazety, nosi beczki i opony, rzuca
 // nimi w domy, wyrywa drzewa, a duża kruszy wieżowce. Pogoda bez tornada z nieba (trąbą steruje gracz).
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
+import { emptyScene, makeObject } from '../scene-data.js';
 
 export const TORNADO_LIGHT = 'Tornado over Warsaw';
 export const tornadoWarsawAssets = [{ kind: 'weather', name: TORNADO_LIGHT, data: { weather: 'fair', sunEl: 36, sunAz: 215 } }];

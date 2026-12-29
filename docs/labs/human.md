@@ -68,7 +68,7 @@ eye colour, outfit (a flight suit with a belt, a collar and boots — or
 the bare mannequin: smooth, no anatomy beyond the shape), the suit's
 colour, and a seed for the face.
 
-The head is a sphere sculpted by a function (`headShape`): a
+The head is a sphere sculpted by a function (`head` in `human.js`): a
 superellipsoid (squarer from the front, round in profile), a narrowing
 jaw, a flatter face, and features as small bumps and dents — the nose,
 the brow, the eye sockets, the lips, the chin, the cheekbones; vertex

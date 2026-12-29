@@ -3,7 +3,7 @@
 // a te, które powstają później albo się zmieniają, jako C.nazwa; swoje udostępnia przez share.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { watchGlass } from '../../models/chem/glassware.js';
-import { fogMaterial } from '../../render/chem/liquid.js';
+import { fogMaterial } from '../../render/chem/vessel-liquid.js';
 import { ENV } from '../../behaviors/land/chem/env.js';
 import { createCondense, stepCondense, fogOf } from '../../behaviors/land/chem/condense.js';
 import { SOLIDS, ETOH, VOLATILE, ORG, gasVolume } from '../../behaviors/land/chem/chem.js';

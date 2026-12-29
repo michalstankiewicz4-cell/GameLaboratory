@@ -1,7 +1,7 @@
 # Player filmów (`tools/player.html`)
 
 Narzędzie do oglądania filmów ze studia filmowego (`docs/labs/film-studio.md`; z poligonu Tornado.io, 2026-12-19 —
-pozycja 9 planu `docs/guides/poligon.md`). Strona z własnym polskim, angielski z `data-en` i `js/labs/film-camera/lang.js`.
+pozycja 9 kopiowania, `docs/history/poligon.md`). Strona z własnym polskim, angielski z `data-en` i `js/labs/film-camera/lang.js`.
 
 - **Nagrania MP4**: każde nagranie ze studia trafia samo do galerii (IndexedDB „gamelab-films” w tej przeglądarce,
   `js/render/film/library.js`) z okładką (klatka z 40 % filmu), czasem, wymiarami i rozmiarem; Pobierz, Usuń

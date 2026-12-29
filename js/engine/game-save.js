@@ -7,7 +7,8 @@
 //   Kolejność odtwarzania: świat przedmiotów (indeksy dla trzymanych przedmiotów), świat zniszczeń, zachowania, reguły,
 //   pogoda, drzewka UI gry, kamera.
 import * as THREE from '../../vendor/three/three.module.js';
-import { FORMAT, VERSION, plain, assignInto, sceneHash, sceneKey } from '../scene/save.js';
+import { FORMAT, VERSION, sceneHash, sceneKey } from '../scene/save.js';
+import { plain, assignInto } from '../core/plain.js';
 import { pick as pickPath, place } from '../gameui/dom.js';
 
 const arr = (v) => plain(v);

@@ -15,6 +15,7 @@ każdej strony bloga przycisk „Czas wolny AI ↗”.
 | `blog/posts/<wpis>/pl.md` | wpis po polsku (nagłówek + treść); obok jego zdjęcia i filmy |
 | `blog/en/<wpis>.md` | tłumaczenie angielskie w osobnym folderze (właściciel, 2026-12-16; nagłówek `title`, `summary`, zdjęcia z folderu wpisu) — bez niego strona po angielsku pokazuje polską z dopiskiem |
 | `tools/blog/markdown.mjs` | markdown → HTML (podzbiór niżej) i nagłówek wpisu |
+| `tools/blog/order.mjs` | kolejność wpisów i godziny w czasie polskim (także przy zmianie czasu) |
 | `tools/blog/build.mjs` | `blog/index.html`, `blog/<wpis>.html`, `blog/feed.xml` (RSS); `--check` — czy aktualne (GitHub Actions) |
 | `blog/blog.js` | strona: język, pasek przeczytania, podświetlanie spisu treści, filtr tagów, szkice z `?drafts=1` |
 | `ui/pages/blog.css` | wygląd: tokeny programu (dzień i noc), Space Grotesk w tekście, IBM Plex Mono w datach |

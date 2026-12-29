@@ -1,12 +1,12 @@
 // Streets Lab (from Tornado.io): StreetKit's samples (js/models/streets/) on the lab stage's ground under the SkyKit sky
-// (js/labs/shared/stage.js) — a straight street, a curve, crossings (4 and 3 arms), an avenue, a country road, a path,
+// (js/scene/stage.js) — a straight street, a curve, crossings (4 and 3 arms), an avenue, a country road, a path,
 // a cycle path, traffic lights, viaducts, tunnels, an underpass, a subway, footbridges, lamps and signs, bollards and
 // railings, parking spaces. The cross-section and the surfaces on sliders (Section window), the furniture in Street
 // furniture, the lights' cycle in Traffic lights. Samples: scenes.js; building one: build.js; ground: ground.js.
 // For an AI: StreetsApi.
 import { num as argNum, vec } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';

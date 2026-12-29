@@ -3,7 +3,7 @@
 // forests, copses, oases and scrub placed by biome, height, slope and water, full models near the camera and
 // impostors beyond, grass blades around the camera, all moving in the same wind).
 // Sky, light with weather, fog, flat ground, terrain with its waters and the landscape's vegetation: the labs' shared
-// base stage (js/labs/shared/stage.js — the same terrain and vegetation as a scene's land, setWorld and setVegetation).
+// base stage (js/scene/stage.js — the same terrain and vegetation as a scene's land, setWorld and setVegetation).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { LOOKS } from '../../envs/water/waterkit.js';
@@ -11,7 +11,7 @@ import { sampleHeight } from '../../envs/land/landkit.js';
 import { generateWorld, BIOMES } from '../../envs/land/regionkit.js';
 import { SPECIES, SPECIES_IDS, growPlant, plantMaterials, windUniforms } from '../../models/plants/plantkit.js';
 import { bakeImpostors, impostorMaterial, plantLight } from '../../models/plants/forestkit.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';

@@ -34,7 +34,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createDrive, driveDef } from './drive.js';
 import { createItems, obbFrom, newObb } from './items.js';
-import { plain, put } from '../../scene/save.js';
+import { plain, put } from '../../core/plain.js';
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
 import { PHYSICS } from '../../scripts/registry.js';   // wpisy fizyki w panelu Skrypty
 import { resolveColliders } from '../../models/shared/colliders.js';   // bryły zderzeń z danych modelu

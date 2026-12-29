@@ -42,6 +42,9 @@ Generator (`generate(opis, res)`) liczy na kafelku zawiniętym (szum, komórki s
 barwę, wysokość, szorstkość, metaliczność i zacienienie zagłębień (AO, z wysokości). `makeMaterial(opis, { res })` →
 `MeshStandardMaterial` z mapą barwy (sRGB), mapą normalnych (z wysokości, siła `bump`) i jedną teksturą AO /
 szorstkość / metaliczność (kanały R, G, B — jak czyta je Three.js); `material.userData.tile` — metry na kafelek.
+Kierunek nierówności: wiersz tekstury to `v` (rośnie w górę), więc zielony kanał normalnej to spadek wysokości w stronę większego `v`; na obrazku PNG
+pierwszy wiersz jest u góry, więc tam jest odwrócony (0.221.1). W rzędzie muru jest zawsze całkowita liczba cegieł (`bricks` / 2, zaokrąglone), a słoje
+drewna biegną od końca deski, więc na łączeniu kafelków nic się nie urywa (0.221.2).
 `canvases(mapy)` — podglądy map (okno Mapy: klik — PNG, „Tiled 3 × 3” — sprawdzenie, że nie ma szwów).
 Czas: kafelek 512 px ok. 0,5 s; 1024 i 2048 px — z kartą ładowania.
 
@@ -52,11 +55,11 @@ Czas: kafelek 512 px ok. 0,5 s; 1024 i 2048 px — z kartą ładowania.
 
 ## Dalej (plan)
 
-Materiały dziś powstają w wielu miejscach: ok. 30 plików modeli tworzy własne, okręty `js/render/sea/materials.js` (z Battle: brud, pokład), teren — barwy
+Na MatKit są już m.in. budowle, moduły bazy, bloki, ulice, wnętrza i maszyny. Reszta materiałów powstaje w wielu miejscach: część modeli tworzy własne, okręty `js/render/sea/materials.js` (z Battle: brud, pokład), teren — barwy
 skał LandKit, laboratorium sztuki — powierzchnie 2D (płótno, papier, drewno, pergamin, metal). Przenoszenie na MatKit
-**stopniowo**, rodzina po rodzinie, z doktorem modeli i porównaniem obrazów (podmiana zmienia wygląd). Potem: bloki
-laboratorium bloków (Hive Hunger) z materiałów, tryb 3D laboratorium sztuki (faktura farby jako mapa nierówności),
-złocenie ramy (złoto płatkowe na bolusie), wybór poziomu starzenia dla gier (`TODO.md`).
+**stopniowo**, rodzina po rodzinie, z doktorem modeli i porównaniem obrazów (podmiana zmienia wygląd). Potem: tryb 3D laboratorium sztuki (faktura farby jako mapa nierówności),
+złocenie ramy (złoto płatkowe na bolusie), wybór poziomu starzenia dla gier (`TODO.md`). Osobna próba materiału z klocków:
+[material-stack.md](material-stack.md).
 
 **Zrobione (0.120.0):** pierwsza rodzina — budowle (`js/models/structures/materials.js`): duże powierzchnie (kadłub,
 pokład, nadbudówki, dźwigi, silosy, nogi, beton, bloki falochronu, kamień, pale, nawierzchnia) to materiały MatKit

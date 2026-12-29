@@ -1,7 +1,7 @@
 # Kamera filmowa (`labs/film-camera.html`)
 
 Pierwszy krok studia filmowego (plan właściciela Tornado.io, 2026-12-14: film „Łowcy burz” na silniku; tutaj
-z poligonu Tornado.io — pozycja 9 planu `docs/guides/poligon.md`, 2026-12-19). Kamera jak na planie: obiektyw i migawka
+z poligonu Tornado.io — pozycja 9 kopiowania, `docs/history/poligon.md`, 2026-12-19). Kamera jak na planie: obiektyw i migawka
 z prawdziwej optyki, klatka z podklatek, ujęcia z typowych urządzeń filmowych. Scena: wiejska droga (StreetKit,
 przekrój „Droga wiejska”), drzewa (PlantKit), FSO Polonez 1500 (RoadKit) jadący równo prawym pasem, trąba
 (`js/envs/sky/tornado.js`) na polach ok. 900 m od drogi, niebo SkyKit, płaski grunt sceny bazowej (trawa MatKit,
@@ -94,8 +94,6 @@ chwili (`pose(t, ctx, P) → { position, quaternion }`, parametry w `RIGS[id].pa
 - `frame(add)` — jedna klatka bez pętli; `refine(n)` — doszlifowanie do n podklatek (najwyżej 256, w jednym wywołaniu najwyżej 64 nowe — po więcej wołać znowu; zły argument — błąd z opisem); `state()`, `dof()`;
 - `record()` — nagranie z ustawień (`recFrom`, `recLen`, `recW`, `recRate`, `recSamples`, `recAudio` przez `set`) →
   `{ size, video, audio, frames, width, height, url, name }` albo `{ error }`; `stopRecording()`. Nagranie czyta kopię ustawień z chwili startu; `seek`, `frame` i `refine` w tym czasie — błąd z opisem.
+- `objects()` — obiekty Three.js strony (scena, plan, zestawy zdjęciowe) do prób z konsoli.
 
-## Dalej (plan studia)
-
-Oś czasu z ujęciami i montażem, klatki kluczowe, człowiek za kierownicą, narzędzia AI
-(scenariusz w JSON) — kolejne punkty planu „Łowców burz”.
+Montaż ujęć, klatki kluczowe i scenariusz dla AI są w studiu: [film-studio.md](film-studio.md).

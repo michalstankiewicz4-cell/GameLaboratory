@@ -8,7 +8,7 @@
 //   PLANET_GROUPS                    grupy BodyKit z gruntem (planety, księżyce)
 //   PLANETS                          [{ ref: 'grupa/ciało', label, airless }] — planety i księżyce z gruntem
 //   planetAirless(ref)               bez atmosfery (niebo kosmosu nad gruntem)
-//   świat z planety ma T.atmo { airless, density, hue } — scena bazowa barwi nim niebo (js/labs/shared/stage.js)
+//   świat z planety ma T.atmo { airless, density, hue } — scena bazowa barwi nim niebo (js/scene/stage.js)
 //   planetBiome(ref)                 biom RegionKit, który najlepiej pasuje do grupy planety
 //   worldFor(renderer, map, water)   świat RegionKit: z planety (map.planet = 'grupa/ciało') albo z generatora
 import { generateWorld } from './regionkit.js';

@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.13 — 2026-12-29
+
+### Zmienione
+- Gotowe sceny są w silniku (`js/scene/ready/`), nie w folderze edytora: korzysta z nich też strona gry. W działaniu bez zmian. Szczegóły: główny
+  `CHANGELOG.md`, program 0.221.3.
+
 ## 0.89.12 — 2026-12-29
 
 ### Naprawione
@@ -93,6 +99,11 @@ Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja
 ### Dodane
 - Rodzina modeli „Studio filmowe”: stół, fotele, ekran, neon, softbox, reflektor, kamery; całe studio w rodzinie Wnętrza.
   Szczegóły: główny `CHANGELOG.md`, program 0.201.0.
+
+## 0.87.0 — 2026-12-21
+
+### Zmienione
+- ▶ Graj, scena „Tornado nad Warszawą”: odłamki budynków pękają ponownie. Szczegóły: główny `CHANGELOG.md`, program 0.195.0.
 
 ## 0.86.1 — 2026-12-20
 

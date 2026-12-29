@@ -1,7 +1,7 @@
 // SpeechKit — mowa polska z tekstu, w całości liczona w przeglądarce (bez nagrań i bez cudzych syntezatorów):
 // tekst → wymowa z reguł (g2p.js) → długości i melodia (prosody.js) → syntezator formantowy ze źródłem LF
 // (synth.js). Wynik: próbki, transkrypcja IPA, głoski w czasie, tory formantów i tonu, plan ust zgodny
-// z LipsyncKit (js/render/film/lipsync.js — te same zdarzenia co VoiceKit planBabble).
+// z LipsyncKit (js/scripts/lipsync.js — te same zdarzenia co VoiceKit planBabble).
 import { transcribe } from './g2p.js';
 import { schedule } from './prosody.js';
 import { render } from './synth.js';

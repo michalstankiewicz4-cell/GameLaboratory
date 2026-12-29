@@ -1,5 +1,5 @@
 // Strandbeest w ruchu (środowisko ląd): bryły i sworznie z modelu (js/models/mech/linkage/strandbeest.js) w świecie
-// brył sztywnych XPBD (js/behaviors/mech/rigid.js), grunt z hitboksami, wiatr.
+// brył sztywnych XPBD (js/behaviors/land/mech/rigid.js), grunt z hitboksami, wiatr.
 //
 // Napęd jest tylko jeden — wiatr. Działa siłami w punktach brył:
 //   • łopaty wirnika Savoniusa: każdy z 10 pasków łopaty dostaje siłę parcia F = ½·ρ·Cd·A·|vn|·vn wzdłuż swojej

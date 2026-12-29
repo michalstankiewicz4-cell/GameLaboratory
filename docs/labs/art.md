@@ -102,7 +102,7 @@ do 64 barw.
   powierzchnie, konwersje, formaty, palety), zakładka **API** w konsoli.
 - Ekspertyza: `await ArtApi.exam({ kind, seed, artist, profile, tells, views, tilt })` → `{ object, views: { widok: PNG } }`
   (bez `profile` — oryginał; bez `views` — wszystkie widoki), `await ArtApi.examInfo()` — obiekty,
-  `ArtApi.examInfo(kind)` — profile, zdrady, widoki (i artyści dla obrazu). W kodzie: `window.ArtExam.make(spec)`,
+  `ArtApi.defaults` — domyślny opis obrazu; `ArtApi.examInfo(kind)` — profile, zdrady, widoki (i artyści dla obrazu). W kodzie: `window.ArtExam.make(spec)`,
   `ArtExam.view(v)` → canvas, `ArtExam.micro(x, y)`.
 - Okno „Format i eksport”: zapis PNG, kopiowanie i wklejanie specu. Ustawienia w przeglądarce: `gameLab.art.v1`.
 

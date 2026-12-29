@@ -4,7 +4,7 @@ Scena z widoku pierwszej osoby: człowiek stoi przy stole warsztatowym (trochę 
 pile) z piłą do kamienia na mokro, włącza ją, przepycha agat przez tarczę, wyłącza piłę i podnosi obie połówki
 przekrojem do oczu. Wszystko w prawdziwej skali (metry, kg). Z poligonu Tornado.io (tam osobne laboratorium
 `labs/stone-cut.html`). U nas scena edytora (właściciel, 2026-12-18: gracz stoi przy pile, nie chodzi): gotowa scena
-**Cięcie kamienia** (`editor/js/scenes/stone-cut.js`, wygląd kamery „Stone-cutting workshop”), prefabrykat
+**Cięcie kamienia** (`js/scene/ready/stone-cut.js`, wygląd kamery „Stone-cutting workshop”), prefabrykat
 `workshop/stone-cut` (rodzina Warsztat), zachowanie `stoneCut` (pierwsza osoba, kamera w oczach).
 
 ## Pliki

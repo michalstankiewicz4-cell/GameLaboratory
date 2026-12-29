@@ -2,7 +2,7 @@
 // W ▶ Graj rysik prowadzi mysz: lewy przycisk na kole przy cyfrze z tarczy, przeciągnięcie zgodnie ze wskazówkami do
 // ogranicznika — koła, zapadki i przeniesienia pchają się nawzajem (bryły sztywne, styk kapsuł; js/scene/pascaline.js);
 // klawisz 1 — zerowanie, 2 — pasek odejmowania.
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
+import { emptyScene, makeObject } from '../scene-data.js';
 
 export const PASCALINE_LIGHT = 'Pascaline daylight';
 export const pascalineAssets = [{ kind: 'weather', name: PASCALINE_LIGHT, data: { weather: 'fair', sunEl: 42, sunAz: 210 } }];

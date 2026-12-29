@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.221.3 — 2026-12-29 (porządek w plikach i dokumentacji)
+
+W działaniu stron nic się nie zmienia. Laboratorium „Materiał z klocków” bez zmian.
+
+- **Zależności w jedną stronę**: silnik i scena nie biorą już niczego z laboratoriów ani edytora. Scena bazowa jest w `js/scene/stage.js` (była
+  w `js/labs/shared/`), gotowe sceny w `js/scene/ready/` (były w `editor/js/scenes/`), wygląd pokoju z kafelkami obok nich. Wspólne pomocniki zapisu
+  stanu i języka: `js/core/plain.js`, `js/core/lang.js`. Zasada jest w `docs/guides/engine-architecture.md`.
+- **Nazwy**: dwa pliki „liquid” mówią teraz, co robią (`js/render/fluid/block-liquid.js`, `js/render/chem/vessel-liquid.js`), dokumenty pociągu są po
+  angielsku jak reszta, a tabela opcji grafiki ma własny folder.
+- **Dokumentacja**: sprawdzone wszystkie pliki `.md` — odnośniki, ścieżki i nazwy z kodu. Nowy opis wspólnych części laboratoriów
+  (`docs/labs/shared.md`), uzupełnione opisy API, doktora, kontroli jakości, materiałów i skóry, tabela laboratoriów dla AI (`docs/guides/ai.md`).
+  Zamknięte przeglądy, audyty poligonu, dziennik kopiowania i teksty z gry kosmicznej są w `docs/history/`; `TODO.md` ma tylko rzeczy otwarte.
+- **Wersje pokazów**: każdy z 18 pokazów ma wersję, widoczną w opisie kafelka i na globie. Dopisany brakujący wpis edytora 0.87.0. Edytor 0.89.13.
+- Narzędzie komentarzy pomija pokazy (osobne projekty); poprawione nieaktualne ścieżki w komentarzach.
+
 ## Program 0.221.2 — 2026-12-29 (relief skóry i słoje drewna)
 
 - **SkinKit: relief skóry, łusek, piór i ran nie jest już odwrócony w pionie** — ten sam błąd co w MatKit (0.221.1). Barwy i pliki PNG map bez zmian.

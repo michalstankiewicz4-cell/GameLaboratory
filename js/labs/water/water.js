@@ -12,7 +12,7 @@ import { ASSET_KINDS, listAssets, getAsset, saveAsset, removeAsset, onAssetsChan
 import { keepTarget } from '../../render/target.js';
 import { generateWaterway, heightTexture, terrainMeshes, landUniforms, setLand, GLSL_LAND } from '../../envs/land/landkit.js';
 import { GLSL_SKY } from '../../envs/sky/skykit.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { seaVariant, readSave } from '../shared/lab-saves.js';
@@ -32,7 +32,7 @@ $('view').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 9000);
 const post = new PostPipeline(renderer);
-// the shared base stage (js/labs/shared/stage.js): the same sky (SkyKit), light, fog and sky environment as the scene
+// the shared base stage (js/scene/stage.js): the same sky (SkyKit), light, fog and sky environment as the scene
 // editor; the sea is the lab's own (two variants with banks, foam, spray, planar reflections), so the stage's sea is off
 const stage = createStage(renderer, scene);
 stage.setSurface('none');

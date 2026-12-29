@@ -1,5 +1,5 @@
 // Gotowa scena „Port” (nasza testowa; także pierwsza scena, gdy pamięć przeglądarki jest pusta): dwa okręty na morzu.
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
+import { emptyScene, makeObject } from '../scene-data.js';
 
 export function harbour(name) {
   const s = emptyScene(name);

@@ -17,7 +17,7 @@ Zasada (CLAUDE.md): fizyka jest prawdziwa — start, ruch, skręt i zatrzymanie 
 | lądowanie | `land/lander.js` | ląd | laboratorium pojazdów — ląd (statki kosmiczne), edytor sceny (statki kosmiczne nad lądem) |
 | lot w atmosferze | `air/flight.js` | ląd (powietrze nad lądem) | edytor sceny (Spitfire) |
 | koło na szynie — skład | `rail/physics.js`, `rail/rail.js` | ląd | laboratorium pojazdów — ląd (pociąg) |
-| ciecze w kosmosie | `space/liquids.js` (siatka `space/grid3d.js`, shader `js/render/liquid.js`) | kosmos | laboratorium bloków (krople wody i lawy) |
+| ciecze w kosmosie | `space/liquids.js` (siatka `space/grid3d.js`, zderzenia ze ścianą `space/travel.js`, shader `js/render/fluid/block-liquid.js`) | kosmos | laboratorium bloków (krople wody i lawy) |
 | gaz w kosmosie | `space/gases.js` | kosmos | laboratorium bloków (chmura gazu) |
 | koło na szynie — tramwaj | `rail/tram.js`, `rail/path.js` | ląd | laboratorium pojazdów — ląd (Swing na pętli toru; liczby w TramKit: `js/models/train/trams/swing.js`, `phys`) |
 | przeładowarka z chwytakiem | `land/grapple.js` (jazda: `land/drive.js`) | ląd | laboratorium pojazdów — ląd (przeładowarka JunkKit z przedmiotami ze złomowiska), edytor sceny (`grapple`) |
@@ -183,7 +183,7 @@ Fizyka z aTrain przeniesiona bez zmian (`physics.js`): bryły sztywne pudeł i z
 sprężyny, zderzaki, sprzęgi; sieć torowa z rozjazdami: `js/models/structures/railway/network.js`.
 `rail.js` — `attachRail(train, sim)` podpina symulację do składu TrainKit; `tram.js` — `createTramSim(track, info, s0)`
 dla tramwaju TramKit (człony na wózkach i podwieszone) na torze z dowolnej ścieżki (`path.js`, `pathTrack`).
-Szczegóły: [`../models/train/fizyka.md`](../models/train/fizyka.md). W edytorze sceny jeszcze nie: potrzebuje toru w scenie.
+Szczegóły: [`../models/train/physics.md`](../models/train/physics.md). W edytorze sceny jeszcze nie: potrzebuje toru w scenie.
 
 ## Przeładowarka z chwytakiem (`land/grapple.js`)
 
@@ -303,7 +303,7 @@ Maszyny liczą się w krokach świata przedmiotów (`W.hook`), wygląd (ogień, 
 
 Z Hive Hunger (0.64.0), bez grawitacji, stałym krokiem `STEP` = 1/60 s (liczby w danych są na krok). Ciecz: krople
 jednego rodzaju (woda, lawa) przyciągają się w zasięgu `reach` (spójność), odpychają bliżej niż `rest` i są tłumione
-(`damping`) — zbijają się w pływające kule; sąsiedzi szukani w siatce `grid3d.js`, wygląd — shader `js/render/liquid.js`.
+(`damping`) — zbijają się w pływające kule; sąsiedzi szukani w siatce `grid3d.js`, wygląd — shader `js/render/fluid/block-liquid.js`.
 Gaz: kłęby dryfują, rosną i rozpływają się. Liczby rodzajów: BlockKit (`LIQUIDS`, `GAS`); opis:
 [`../labs/blocks.md`](../labs/blocks.md).
 

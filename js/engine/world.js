@@ -1,4 +1,4 @@
-// Silnik GameLaboratory · świat 3D sceny (edytor sceny i strona gry play.html): renderer, scena bazowa (niebo, morze, grunt — js/labs/shared/stage.js), potok obrazu z laboratoriów
+// Silnik GameLaboratory · świat 3D sceny (edytor sceny i strona gry play.html): renderer, scena bazowa (niebo, morze, grunt — js/scene/stage.js), potok obrazu z laboratoriów
 // wodnych (js/render/sea/look.js) i modele sceny zbudowane z prefabrykatów. Odbija dane ze store: buduje brakujące
 // i zmienione modele, usuwa nieobecne, ustawia położenie, środowisko i wygląd kamery.
 // store: { scene } (dane sceny); onWarn(id) — brak zasobu albo prefabrykatu ('sea:<nazwa>', 'land:…', 'light:…', prefabrykat).
@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../render/sea/look.js';
 import { lookParams, CONTACT } from '../render/game-graphics.js';
 import { QUALITY } from '../render/quality.js';
-import { createStage, LIGHTS } from '../labs/shared/stage.js';
+import { createStage, LIGHTS } from '../scene/stage.js';
 import { prefab } from '../scene/prefabs.js';
 import { getAsset, listAssets } from '../scene/assets.js';
 import { applyMaterials, materialsKey, materialSlots } from '../scene/materials.js';

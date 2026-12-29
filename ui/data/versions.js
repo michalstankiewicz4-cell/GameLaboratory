@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.221.2",
+  app: "0.221.3",
   labs: {
     "labs/vehicles-space.html": "1.11.10",
     "labs/bodies.html": "1.5.12",
@@ -62,7 +62,7 @@
     "tools/kitcheck.html": "1.0.13",
     "tools/graphics-options.html": "1.0.3",
     "labs/filters.html": "0.6.15",
-    "editor/index.html": "0.89.12",
+    "editor/index.html": "0.89.13",
     "play.html": "0.5.5",
     "editor/index.html?doctor": "0.33.3",
     "labs/vehicles-water.html": "1.6.20",
@@ -91,6 +91,25 @@
     "labs/randomness.html": "0.1.1",
     "labs/blackjack.html": "0.1.1",
     "labs/war.html": "0.1.0",
+    // pokazy (pokazy/CHANGELOG.md, kraina-wulkanu/CHANGELOG.md)
+    "kraina-wulkanu/index.html": "0.23.0",
+    "pokazy/czlowiek/index.html": "0.1.0",
+    "pokazy/dab/index.html": "0.1.0",
+    "pokazy/fobie/index.html": "0.3.1",
+    "pokazy/golab/index.html": "0.1.1",
+    "pokazy/kreska/index.html": "0.1.1",
+    "pokazy/krew/index.html": "0.2.0",
+    "pokazy/mikroskop/index.html": "0.2.0",
+    "pokazy/miod-i-sruby/index.html": "0.1.0",
+    "pokazy/pelikan/index.html": "0.1.0",
+    "pokazy/pikselowy-spacer/index.html": "0.2.0",
+    "pokazy/pszczola/index.html": "0.1.0",
+    "pokazy/scp/index.html": "0.3.2",
+    "pokazy/siedem-sposobow/index.html": "0.2.0",
+    "pokazy/skraj-lasu/index.html": "0.1.0",
+    "pokazy/swiat-z-funkcji/index.html": "0.2.0",
+    "pokazy/twarz/index.html": "0.1.0",
+    "pokazy/ziemia/index.html": "0.1.1"
   },
   };
   window.GameLabVersions = V;

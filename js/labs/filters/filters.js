@@ -5,7 +5,7 @@ import '../../core/three-window.js';                      // pierwszy: TrainKit 
 import * as THREE from '../../../vendor/three/three.module.js';
 import { LookPipeline, AutoResolution, LOOK_PRESETS, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
-import { createStage, LIGHTS } from '../shared/stage.js';
+import { createStage, LIGHTS } from '../../scene/stage.js';
 import { shipScene } from './scenes/ship.js';
 import { rigScene } from './scenes/rig.js';
 import { trainScene } from './scenes/train.js';

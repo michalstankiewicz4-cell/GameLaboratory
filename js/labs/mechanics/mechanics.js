@@ -13,7 +13,7 @@
 // (tryb Przedmioty), items.js (katalog przedmiotów).
 import { toNum, num, own, oneOf, found, vec, isObj } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import * as MK from '../../models/mech/mechkit.js';
@@ -49,7 +49,7 @@ const S = loadState(KEY, { mode: 'items', item: 'gear', items: {}, spin: 20, rpm
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 
-// wspólna scena bazowa laboratoriów (js/labs/shared/stage.js): niebo, światło z pogodą, mgła, płaski grunt; hala
+// wspólna scena bazowa laboratoriów (js/scene/stage.js): niebo, światło z pogodą, mgła, płaski grunt; hala
 // (posadzka i lampy) — z modelu układu silnika
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });

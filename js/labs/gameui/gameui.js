@@ -1,8 +1,8 @@
 // Laboratorium UI gry (labs/gameui.html): UI gry z danych (js/gameui/gameui.js) nad sceną bazową — morze i niebo
-// (js/labs/shared/stage.js), kamera krąży powoli. Okna: Interfejs (nazwa, ekrany, HUD, okna; zapis jako zasób „ui”),
+// (js/scene/stage.js), kamera krąży powoli. Okna: Interfejs (nazwa, ekrany, HUD, okna; zapis jako zasób „ui”),
 // Skórka (tokeny; zasób „uiskin”), Stan gry (suwaki, symulacja, zdarzenia), Dialog, JSON. Dla AI: GameUIApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { createGameUI, normalizeUI, emptyUI } from '../../gameui/gameui.js';
 import { controlsPreview } from './controls-preview.js';

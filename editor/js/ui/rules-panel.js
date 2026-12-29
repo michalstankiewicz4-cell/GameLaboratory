@@ -4,7 +4,7 @@
 // a reguły są sprawdzone przez normalizeRules. Listy wyboru: obiekty sceny, sygnały ich zachowań, liczby gry, reguły.
 import { TRIGGERS, CONDITIONS, EFFECTS, OPS, PLAY_CMDS, renameRule } from '../../../js/scene/rules.js';
 import { BEHAVIORS, behaviorOf } from '../../../js/scene/behaviors.js';
-import { SCENES } from '../scenes/scenes.js';
+import { SCENES } from '../../../js/scene/ready/scenes.js';
 import { saveSettingsOf } from '../../../js/scene/save.js';
 
 const { t } = window.EditorI18n;

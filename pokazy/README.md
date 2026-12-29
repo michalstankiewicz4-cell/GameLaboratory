@@ -9,6 +9,8 @@ Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/
 Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu” osobno, tego samego dnia; dalej rozwijana już tylko tutaj). Różnice wobec kopii: nazwy zapisów w przeglądarce (`gameLab.pokazy.…`), adresy w opisie,
 `buduj.mjs` zamiast `buduj.py` i bez skryptów w Pythonie, bo repozytorium jest tylko w JavaScripcie. Skrypty są w historii git: commit `75565ae`.
 
+Wersje (0.221.3): każdy pokaz ma swoją w `ui/data/versions.js` (jak laboratoria: y — nowa funkcja, z — poprawka), a zmiany są w [CHANGELOG.md](CHANGELOG.md).
+
 | Folder | Co to jest | Technika |
 |---|---|---|
 | [`pszczola/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pszczola/) | Lot pszczoły: film i własne sterowanie | three.js |

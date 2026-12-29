@@ -12,7 +12,7 @@ node tools/comments.mjs --origin   # do tego notki o pochodzeniu z innych gier
 ```
 
 Skrypt czyta same komentarze (`//` i `/* */` w JS i CSS, `<!-- -->` w HTML, `#` i docstringi w Pythonie; kolejne
-linie `//` to jeden komentarz) we wszystkich plikach poza `vendor/`, `data/`, `assets/` i porównuje je z nazwami
+linie `//` to jeden komentarz) we wszystkich plikach poza `vendor/`, `data/`, `assets/` i pokazami (`pokazy/`, `kraina-wulkanu/` — osobne projekty) i porównuje je z nazwami
 z kodu bez komentarzy:
 
 | Rodzaj | Co zgłasza | Przykład z pierwszej inwentaryzacji |

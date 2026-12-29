@@ -5,7 +5,7 @@
 // modelu), Wydajność. Monitory: klik w ekran — przybliżenie (js/render/video/screen-focus.js), klik w wyłącznik —
 // zasilanie (włączenie rozmagnesowuje kineskop; dźwięk — zdarzenie modelu, js/audio/model-sounds.js).
 // Okno Obraz: cienie lamp (brak, ostre, miękkie — js/render/lamp-shadows.js) i przyciemnienie zakamarków (look.setAO).
-// Wygląd kamery pokoju — ten sam co w gotowej scenie (js/labs/interiors/look.js). Dla AI: InteriorsApi.
+// Wygląd kamery pokoju — ten sam co w gotowej scenie (js/scene/ready/tiled-room-look.js). Dla AI: InteriorsApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createLabStage } from '../shared/lab-stage.js';
 import { createOrbit } from '../shared/orbit.js';
@@ -21,7 +21,7 @@ import { dispose as disposeStudio } from '../../models/studio/common.js';
 import { SENSORS, ASPECTS, frameOnSensor, fov, apertureDiameter } from '../../render/film/lens.js';
 import { monitorOf, createFocus } from '../../render/video/screen-focus.js';
 import { hearModel } from '../../audio/model-sounds.js';
-import { ROOM_LOOK } from './look.js';
+import { ROOM_LOOK } from '../../scene/ready/tiled-room-look.js';
 import { createLampShadows } from '../../render/lamp-shadows.js';
 import { onGestureEnd } from '../../core/gesture.js';
 

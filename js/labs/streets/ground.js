@@ -1,4 +1,4 @@
-// Streets Lab — the ground under the samples: the lab stage's flat ground (js/labs/shared/stage.js), a ground with holes
+// Streets Lab — the ground under the samples: the lab stage's flat ground (js/scene/stage.js), a ground with holes
 // above the ramps and stairwells (the underpass and the subway), and the hill of the tunnel sample with the approaches in
 // a cutting (slopes 1 : 0.8). From Tornado.io's streets lab.
 //   createGround(scene, stageGround) → { holes(rects | null) }   rects: [[x0, x1, z0, z1]]

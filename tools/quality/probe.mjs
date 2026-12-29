@@ -1,5 +1,5 @@
 // Próby złymi danymi (tools/quality.mjs, przeglądarka) — rodziny błędów, które przegląd GPT znajdował wiele razy
-// (AI_COLLABORATION.md, 2026-12-02 i 2026-12-04): pętla bez końca albo zadanie, które się nie kończy, po złym argumencie
+// (docs/history/audits/reviews-1-449.md, 2026-12-02 i 2026-12-04): pętla bez końca albo zadanie, które się nie kończy, po złym argumencie
 // API (Infinity, 0, 1e300), klucze prototypu ('__proto__', 'constructor') przechodzące walidację, zły zapis zasobu albo
 // ustawień, który psuje laboratorium przy wczytaniu. Jednorazowe błędy nie mają tu reguł — tylko te rodziny.
 //   mutate(value, i0) → kopia z polami popsutymi po kolei: null, '__proto__', 1e300, 0, -1, typ obiektu zamiast liczby…

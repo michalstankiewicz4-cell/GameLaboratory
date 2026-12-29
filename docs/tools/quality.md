@@ -1,7 +1,7 @@
 # Kontrola jakości — `tools/quality.mjs`
 
 Jedno narzędzie w JavaScript na rodziny błędów, które już raz znaleźliśmy (przegląd GPT z 2026-12-02 i jego analiza
-w `AI_COLLABORATION.md`): przerwane gesty i klawisze, wynik zapisu pominięty po cichu, błędy składni modułów, style
+w `docs/history/audits/reviews-1-449.md`): przerwane gesty i klawisze, wynik zapisu pominięty po cichu, błędy składni modułów, style
 w stronach, kolejność dziennika, strony spoza katalogu i — w przeglądarce — wyjątki, błędy konsoli i brakujące pliki
 każdej strony, także z zepsutym zapisem w pamięci przeglądarki.
 
@@ -49,7 +49,8 @@ stron, więc następna strona czekała na nią do 25 minut i zadania przekracza�
   obietnic). (Dąb laboratorium biologicznego to 7,3 mln trójkątów, w Chromium 153 z CI — 15 s na klatkę.)
 
 Raport: `tools/out/quality/report.md` (do czytania) i `report.json` (dla automatyzacji); na ekranie — podsumowanie
-i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport każdego z 6 zadań jest artefaktem `quality-report-<n>`.
+i każdy błąd. W CI (`check.yml`, zadanie `quality`) raport każdej części jest artefaktem `quality-part-<n>`, a cały — `quality-report`; pełny tekst jest też
+w podsumowaniu przebiegu (Actions → Check).
 
 ## Kod wyjścia — zielony znaczy „sprawdzone”
 
@@ -89,10 +90,10 @@ wyłączone z reguł wzorców (zawierają wzorce błędów jako próbki), ale ni
 
 ## Próby naprawionych błędów (`tools/quality/tests/`)
 
-Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
+Każda odtwarza dawny błąd z `docs/history/audits/p001-p398.md` (numer P-…) i sprawdza, że go nie ma; błąd, który wrócił, to
 `tests/regression`. Losowość ma ziarno, więc wynik jest zawsze ten sam.
 
-- `p401.mjs`, `p529.mjs` (P-401–P-609 z `AUDYT_POLIGONU_P399_P609.md`; sceny i narzędzia z tymi numerami — `scene.mjs`, `tools.mjs`), `numbered.mjs` (punkty #322–#449 z `AI_COLLABORATION.md`, numery `N-…`; próby stron z tymi numerami — `pages.mjs`, narzędzi — `tools.mjs`), `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa), `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne), `tools.mjs` (ścieżki, kontrola jakości, poligon, blog, doktor — na małej kopii repozytorium) i `gameui.mjs` (drzewka ulepszeń) — bez
+- `p401.mjs`, `p529.mjs` (P-401–P-609 z `docs/history/audits/p399-p609.md`; sceny i narzędzia z tymi numerami — `scene.mjs`, `tools.mjs`), `numbered.mjs` (punkty #322–#449 z `docs/history/audits/reviews-1-449.md`, numery `N-…`; próby stron z tymi numerami — `pages.mjs`, narzędzi — `tools.mjs`), `destruct.mjs` (zniszczenia, świat brył, chwytak, trąba, blacha), `state.mjs` (zapisy, reguły gry, nagrywanie), `scene.mjs` (logika sceny: reguły, API, edytor, lekarz, ustawienia), `world.mjs` (świat gry, pogoda, dźwięk, zachowania), `film.mjs` (klucze, montaż, scenariusz, nagrywanie, galeria), `render.mjs` (materiały, UV, uproszczenia, potok kamery, efekty, piksele), `terrain.mjs` (ląd, fale, okręt, cyklon, ulice, budowle, bloki), `audio.mjs` (mikser, muzyka i MIDI, efekty, głosy, mowa), `vehicles.mjs` (tor, jazda, lądownik, lot, chodzenie, okręt, orbita, bryły sztywne), `tools.mjs` (ścieżki, kontrola jakości, poligon, blog, doktor — na małej kopii repozytorium) i `gameui.mjs` (drzewka ulepszeń) — bez
   przeglądarki, ok. 20 s. Uruchamia je część statyczna, w osobnym procesie (`run.mjs`), bo podstawiają atrapy `document`
   i `Worker` (`env.mjs`). `node tools/quality/tests/run.mjs [folder] [--only=P-61]` — `folder` to inna kopia repozytorium.
 - `pages.mjs` — to, co wymaga strony (biologia, film, player, gra, miasto): tryb `tests` części w przeglądarce.
@@ -100,6 +101,8 @@ Każda odtwarza dawny błąd z `AUDYT_POLIGONU.md` (numer P-…) i sprawdza, że
   (`git worktree add ../przed <commit>`) — musi zgłosić błąd. Próba, która przechodzi także tam, niczego nie pilnuje.
 
 ## Część w przeglądarce (`tools/quality/browser.mjs`)
+
+Samosprawdzenia trybów (wyciek, API) otwierają stronę próbną z `tools/quality/sample.mjs`: podaną treść z dostępem do prawdziwych plików.
 
 - Strony z katalogu: strona startowa, każde laboratorium, narzędzia, gotowe sceny w edytorze
   (`editor/index.html?scene=<id>`). Własny serwer plików (`node:http`), Chromium z Playwright (programowa karta
@@ -209,8 +212,8 @@ miejscach. Zakres przebiegu: reguły statyczne liczą się jako sprawdzone, gdy 
 się otworzyły (`status: ok`). Historia ma własne samosprawdzenie (nowy → trwały → zniknięty → powracający; niesprawdzony
 nie znika) — gdy nie przejdzie, przebieg kończy się kodem 2. Zapamiętanych przebiegów — 100 ostatnich.
 
-W CI historia każdego z 6 zadań jest w pamięci podręcznej GitHub Actions (`quality-history-<n>-…`: odtworzenie
-najnowszej przed sprawdzeniem, zapis po nim — także po nieudanym) i w artefakcie `quality-report-<n>`.
+W CI jedna historia całej kontroli jest w pamięci podręcznej GitHub Actions (`quality-history-all-…`: odtworzenie najnowszej przed sprawdzeniem, zapis
+po złożeniu części — także po nieudanym) i w artefakcie `quality-report`.
 
 ## Znane wyjątki
 

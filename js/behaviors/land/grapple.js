@@ -39,7 +39,7 @@ import { createDrive, driveDef } from './drive.js';
 import { LAYOUT } from '../../models/junkyard/vehicle/grapple-truck.js';
 import { createItems, obbFrom, newObb } from './items.js';
 import { bowMaterial } from '../../models/junkyard/vehicle/bow.js';
-import { plain, put } from '../../scene/save.js';
+import { plain, put } from '../../core/plain.js';
 
 export const ENVIRONMENTS = ['land'];
 import { G } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js

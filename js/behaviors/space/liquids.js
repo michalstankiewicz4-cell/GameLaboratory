@@ -3,7 +3,7 @@
 // Krok step() = jedna klatka gry przy 60 Hz: laboratorium i scena wołają go stałym krokiem 1/60 s (jak fizyka pociągu).
 // Laboratorium: labs/blocks.html; opis: docs/labs/blocks.md.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { LIQUID_TIME, LIQUID_GLSL } from '../../render/liquid.js';
+import { LIQUID_TIME, LIQUID_GLSL } from '../../render/fluid/block-liquid.js';
 import { Grid3D } from './grid3d.js';
 import { travel } from './travel.js';
 

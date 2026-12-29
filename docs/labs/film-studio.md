@@ -190,6 +190,7 @@ wartości domyślne.
 - `select(k)`, `layout()` — ujęcia z czasem filmu (`start`, `end`) i świata (`world`);
 - `key(k, path, t, v)` — klucz ujęcia k; `worldKey('speed' | 'tornado' | 'tornadoX' | 'tornadoZ', t, v)` — klucz akcji; `ease(k, path, rodzaj)`;
 - `set({ samples, res, refine, guides, recW, recRate, recSamples, recAudio })`; `record()`, `stopRecording()`.
+- `objects()` — obiekty Three.js strony (scena, plan, zestawy zdjęciowe) do prób z konsoli.
 
 ## Film „Łowcy burz”
 
@@ -197,8 +198,11 @@ Przykład `SAMPLES.film` (`SAMPLE_FILM` w `edit.js`, 1:21, 17 ujęć): trzy pró
 trasie — pola i tytuł, wsiadanie i rozmowa, jazda, trąba idzie przez pola na drogę, zawracanie (zawrotka z próby
 „Zawracanie”) i ucieczka, kran z napisami. Lekarz filmu: bez uwag. Nagranie (1280 × 536, H.264 + AAC, 14 MB):
 `assets/films/lowcy-burz.mp4` (z poligonu, 2026-12-26; w GameLaboratory 2026-12-19 ten sam film daje te same pozy kamery, auto i trąbę co na poligonie w 9 chwilach
-od 0,5 do 79 s — obraz różni się sceną bazową: trawa MatKit, mgła i cienie sceny bazowej)
+od 0,5 do 79 s — obraz różni się sceną bazową: trawa MatKit, mgła i cienie sceny bazowej).
+
+Wygląd obrazu studia (ekspozycja, kontrast, poświata) jest wspólny z laboratorium wnętrz: `js/render/film/studio-look.js`. Kartka z rysunkiem, rekwizyt
+prowadzącego: `js/models/studio/sheet.js`.
 
 ## Dalej (plan studia)
- Muzyka w ścieżce dźwięku —
-z MusicKit (`js/audio/musickit/`).
+
+Muzyka w ścieżce dźwięku — z MusicKit (`js/audio/musickit/`).

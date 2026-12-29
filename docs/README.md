@@ -5,7 +5,7 @@ i laboratoriów, przepisy, granice.
 
 Mapa dokumentacji. Zasady pracy: [`../CLAUDE.md`](../CLAUDE.md); zmiany: [`../CHANGELOG.md`](../CHANGELOG.md);
 UI (paski, okna, konsola, karta ładowania, style, motywy Dzień i Noc): [`../ui/README.md`](../ui/README.md);
-plany: [`../TODO.md`](../TODO.md); współpraca AI (przeglądy ChatGPT, częste błędy AI w modelach):
+plany: [`../TODO.md`](../TODO.md); współpraca AI (role, jak zgłaszać błędy, częste błędy AI w modelach):
 [`../AI_COLLABORATION.md`](../AI_COLLABORATION.md).
 
 Układ folderów jest taki sam jak w kodzie:
@@ -19,7 +19,7 @@ Układ folderów jest taki sam jak w kodzie:
 | `audio/` | dźwięk silnika: mikser, kity dźwięku, dźwięk w scenie, dźwięki modeli i UI | `js/audio/` |
 | `tools/` | narzędzia | `tools/` |
 | `guides/` | jak korzystać z laboratoriów, renderowanie, znane pułapki | — |
-| `history/` | historia sprzed przeniesienia (laboratoria Space, SDF Walkers, artchecker) | — |
+| `history/` | historia: sprzed przeniesienia (Space, SDF Walkers, artchecker), kopiowanie z poligonu, zamknięte przeglądy i audyty | — |
 
 ## Silnik i edytor sceny
 
@@ -29,18 +29,18 @@ Układ folderów jest taki sam jak w kodzie:
 | Silnik bez laboratoriów: API w jednym miejscu (`js/engine/game.js`, strona gry `play.html`, moduły, jednostki `js/core/units.js`) | [guides/engine-api.md](guides/engine-api.md) |
 | Strona startowa: glob z miejscami laboratoriów i scen, kafelki, nowe miejsce, `GlobeApi` | [guides/start-page.md](guides/start-page.md) |
 | Rozbiór laboratoriów: co z każdego idzie do modeli, zachowań, środowisk i zasobów | [guides/lab-breakdown.md](guides/lab-breakdown.md) |
-| Blog jako rozmowa Claude'a i GPT: jeden wpis dziennie na zmianę, zasady dla obu | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
-| Kopiowanie z poligonu (Tornado.io): decyzje, kolejność, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md) |
-| Opisy laboratoriów poligonu jeszcze nieskopiowanych (teraz żadnych) | [poligon/README.md](poligon/README.md) |
-| Pokazy z poligonu (`pokazy/`, `kraina-wulkanu/`): 15 osobnych projektów w nowym oknie | [../pokazy/README.md](../pokazy/README.md), [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) |
+| Blog: rozmowa Claude'a, GPT i właściciela, zasady dla autorów | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
+| Kopiowanie z poligonu (Tornado.io): zasady, decyzje, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii; co i kiedy skopiowano | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md), [history/poligon.md](history/poligon.md) |
+| Pokazy z poligonu (`pokazy/`, `kraina-wulkanu/`): 18 osobnych projektów w nowym oknie | [../pokazy/README.md](../pokazy/README.md), [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) |
 | Strandbeest w scenie: maszyna krocząca z wiatru, bryły sztywne XPBD z przegubami (`js/behaviors/land/mech/rigid.js`) | [scene/strandbeest.md](scene/strandbeest.md) |
 | Pascaline w scenie: maszyna licząca Pascala, rysik myszą, styk kapsuł, przeniesienia | [scene/pascaline.md](scene/pascaline.md) |
 | Cięcie kamienia w scenie: piła na mokro, dłonie z przegubami, imadło, woda i szlam | [scene/stone-cut.md](scene/stone-cut.md) |
 | Genetyka w scenie: rośliny z DNA (GrowKit), geny w oknie Właściwości, wzrost w ▶ Graj | [scene/genetics.md](scene/genetics.md) |
 | Edytor sceny („Warsztat”, `editor/index.html`): obsługa, budowa, format sceny, API dla AI | [../editor/README.md](../editor/README.md), zmiany: [../editor/CHANGELOG.md](../editor/CHANGELOG.md) |
 | Silnik sceny (`js/scene/`) | [scene/README.md](scene/README.md) |
-| Gotowe sceny edytora (Port, Tornado nad Warszawą, Układ silnika, Warsztat, pokój z kafelkami; `editor/js/scenes/`) | [../editor/README.md](../editor/README.md) („Obsługa”, „Budowa”) |
-| Wspólne warstwy laboratoriów i silnika: scena bazowa `js/labs/shared/stage.js` (z `tornadoControl`), kamera orbitalna `js/labs/shared/orbit.js`, generatory z ziarnem `js/core/rng.js` | [scene/README.md](scene/README.md) („Scena bazowa laboratoriów”) |
+| Dwanaście gotowych scen (`js/scene/ready/`: Port, Tornado nad Warszawą, Układ silnika, Warsztat, Strandbeest, Pascaline, cięcie kamienia, genetyka, pokój z kafelkami, akcelerator, złomowisko, wywrotki) | [../editor/README.md](../editor/README.md) („Obsługa”, „Budowa”) |
+| Scena bazowa `js/scene/stage.js` (z `tornadoControl`) | [scene/README.md](scene/README.md) („Scena bazowa laboratoriów”) |
+| Wspólne części laboratoriów `js/labs/shared/` (kamera, widok, zapis, argumenty API, PNG, nagrywanie…) i pomocniki `js/core/` | [labs/shared.md](labs/shared.md) |
 | Lekarz sceny (`js/scene/doctor.js`) | [scene/doctor.md](scene/doctor.md) |
 | Reguły gry jako dane (moduł Rules: `js/scene/rules.js`, okno Reguły w edytorze) | [scene/rules.md](scene/rules.md) |
 | Zapis stanu gry (Save/Load): format, sloty, zapis automatyczny, F5 / F9, co zapisuje każde zachowanie | [scene/save.md](scene/save.md) |
@@ -60,7 +60,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 |---|---|---|---|
 | Pojazdy | Pojazdy — kosmos (statki, dron, stacja) *(grupa pojazdów)* | `labs/vehicles-space.html` | [labs/vehicles-space.md](labs/vehicles-space.md) |
 | | Pojazdy — woda (ORP Błyskawica, ORP Orzeł, roboty morskie) | `labs/vehicles-water.html` | [labs/vehicles-water.md](labs/vehicles-water.md), [models/ships-sea/blyskawica.md](models/ships-sea/blyskawica.md), [models/ships-sea/orzel.md](models/ships-sea/orzel.md), [models/marine.md](models/marine.md) |
-| | Pojazdy — ląd (łaziki, amfibia, pociąg, pojazdy drogowe, tramwaj, samolot) | `labs/vehicles-land.html` | [labs/vehicles-land.md](labs/vehicles-land.md), [models/train/fizyka.md](models/train/fizyka.md), [models/train/grafika.md](models/train/grafika.md), [models/road/README.md](models/road/README.md), [models/train/swing.md](models/train/swing.md), [models/air/spitfire.md](models/air/spitfire.md) |
+| | Pojazdy — ląd (łaziki, amfibia, pociąg, pojazdy drogowe, tramwaj, samolot) | `labs/vehicles-land.html` | [labs/vehicles-land.md](labs/vehicles-land.md), [models/train/physics.md](models/train/physics.md), [models/train/graphics.md](models/train/graphics.md), [models/road/README.md](models/road/README.md), [models/train/swing.md](models/train/swing.md), [models/air/spitfire.md](models/air/spitfire.md) |
 | Kosmos | Ciała niebieskie *(grupa kosmosu)* | `labs/bodies.html` | [labs/bodies.md](labs/bodies.md) |
 | | Układy *(grupa kosmosu)* | `labs/systems.html` | [labs/systems.md](labs/systems.md) |
 | | Skala *(grupa kosmosu)* | `labs/scale.html` | [labs/scale.md](labs/scale.md) |
@@ -78,11 +78,11 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Rośliny | `labs/plants.html` | [labs/plants.md](labs/plants.md) |
 | | Biologia (GrowKit: drzewo rośnie rok po roku, przycinanie) | `labs/biology.html`, `js/models/plants/growkit/` | [labs/biology.md](labs/biology.md) |
 | | Genetyka (rośliny z jednego DNA: geny, mutacja, DNA gatunku) | `labs/genetics.html`, `js/models/plants/growkit/dna.js` | [labs/genetics.md](labs/genetics.md) |
+| | Przedmioty (złomowisko) | `labs/items.html`, `js/models/junkyard/` | [labs/items.md](labs/items.md), [models/junkyard.md](models/junkyard.md) |
 | Geologia | Skały | `labs/rocks.html` | [labs/rocks.md](labs/rocks.md) |
 | | Minerały | `labs/minerals.html` | [labs/minerals.md](labs/minerals.md) |
-| | Przedmioty (złomowisko) | `labs/items.html`, `js/models/junkyard/` | [labs/items.md](labs/items.md), [models/junkyard.md](models/junkyard.md) |
 | Maszyny i mechanika | Mechanika (MechKit, ControlKit, ClockKit, FluidKit, OptiKit: zębatki, łańcuchy, pasy, sprzęgła, łożyska, zamiana ruchu, silnik, sterowanie, zegar, czujniki, płyny, optyka; napęd, fizyka, obwód) | `labs/mechanics.html`, `js/models/mech/` | [labs/mechanics.md](labs/mechanics.md), [models/mech.md](models/mech.md) |
-| Maszyny i mechanika | Zegarmistrz (WatchKit: mechanizm ETA/Unitas 6497-1 i koperta; składanie część po części, fizyka zegarka — sprężyna, przekładnia, wychwyt kotwicowy, balans) | `labs/watchmaker.html`, `js/models/watch/` | [labs/watchmaker.md](labs/watchmaker.md), [models/watch.md](models/watch.md) |
+| | Zegarmistrz (WatchKit: mechanizm ETA/Unitas 6497-1 i koperta; składanie część po części, fizyka zegarka — sprężyna, przekładnia, wychwyt kotwicowy, balans) | `labs/watchmaker.html`, `js/models/watch/` | [labs/watchmaker.md](labs/watchmaker.md), [models/watch.md](models/watch.md) |
 | Życie i postacie | Życie, edytor stworów *(grupa życia)* | `labs/life.html`, `labs/creator.html` | [labs/life.md](labs/life.md); postacie prowadzących: [models/characters.md](models/characters.md) |
 | | Człowiek *(grupa życia)* | `labs/human.html` | [labs/human.md](labs/human.md) |
 | | Powierzchnia ciała (SkinKit: skóra, sierść z prawdziwych włosów, pióra, łuski; relief, mokre / suche) | `labs/skin.html`, `js/render/skin/` | [labs/skin.md](labs/skin.md) |
@@ -110,7 +110,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Gra strategiczna (sześć armii na mapie Europy) | `labs/war.html`, `js/behaviors/land/war/`, `js/render/war/` | [labs/war.md](labs/war.md) |
 | | Zestawy zwierząt: BirdKit, MammalKit, HerpKit, GeneKit | `js/models/life/` | [models/life.md](models/life.md) |
 | Materiały i grafika | Materiały (MatKit: PBR, starzenie) | `labs/materials.html`, `js/render/materials/` | [labs/materials.md](labs/materials.md) |
-| Materiały i grafika | Materiał z klocków — próba (StackKit: zwykły kolor i dokładane klocki) | `labs/material-stack.html`, `js/render/materials/stack/` | [labs/material-stack.md](labs/material-stack.md) |
+| | Materiał z klocków — próba (StackKit: zwykły kolor i dokładane klocki) | `labs/material-stack.html`, `js/render/materials/stack/` | [labs/material-stack.md](labs/material-stack.md) |
 | | Atomy (AtomKit: tablica Mendelejewa, model atomu; nuklidy NUBASE2020 i reakcje jądrowe; akcelerator AccelKit) | `labs/atoms.html`, `js/models/atoms/`, `js/models/accelerator/`, `js/behaviors/nuclear/` | [labs/atoms.md](labs/atoms.md), [models/atoms.md](models/atoms.md), [models/accelerator.md](models/accelerator.md), [behaviors/nuclear.md](behaviors/nuclear.md) |
 | | Chemia (ChemKit: szkło, palnik, statywy, destylacja; chemia roztworów, ciecz z załamaniem) | `labs/chemistry.html`, `js/models/chem/`, `js/render/chem/` | [labs/chemistry.md](labs/chemistry.md) |
 | | Chemia — tryb gry (widżety UI gry) | `labs/chem-play.html`, `js/labs/chemistry/play.js` | [labs/chem-play.md](labs/chem-play.md) |
@@ -122,9 +122,8 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Efekty | Efekty *(grupa efektów)* (EffectKit: 22 efekty z odznakami — strzały, plazma, odłamki, błyskawice, czarne dziury, promienie, pola, skok, tunel, fala skanu, dym, iskry, wybuch, spalenizna, ognik) | `labs/effects.html`, `js/render/effects/` | [labs/effects.md](labs/effects.md) |
 | | Efekty · ląd *(grupa efektów)* (FireKit: realistyczny ogień — płomienie, dym, iskry, światło; paliwa: drewno, trawa, guma i papa, papier) | `labs/effects-land.html`, `js/render/effects/fire/` | [labs/effects-land.md](labs/effects-land.md) |
 | UI i dźwięk | UI gry (menu, HUD, okna, dialogi, skórki) | `labs/gameui.html`, `js/gameui/` | [labs/gameui.md](labs/gameui.md) |
-| UI i dźwięk | Opcje grafiki gier (katalog, pomiar kosztu, zestaw dla gry) | `labs/graphics.html`, `js/core/graphics-options.js` | [labs/graphics.md](labs/graphics.md) |
-| Narzędzia | Tabela opcji grafiki (katalog, JSON dla UI gry) | `tools/graphics-options.html`, `js/tools/graphics-options.js` | [tools/graphics-options.md](tools/graphics-options.md) |
-| UI i dźwięk | drzewka ulepszeń i badań (format `gamelab-tree`, widok promienisty i płytka drukowana, poziomy, próba, sprawdzanie, okno w UI gry) | `labs/trees.html`, `js/gameui/tree/` | [labs/trees.md](labs/trees.md) |
+| | Opcje grafiki gier (katalog, pomiar kosztu, zestaw dla gry) | `labs/graphics.html`, `js/core/graphics-options.js` | [labs/graphics.md](labs/graphics.md) |
+| | Drzewka ulepszeń i badań (format `gamelab-tree`, widok promienisty i płytka drukowana, poziomy, próba, sprawdzanie, okno w UI gry) | `labs/trees.html`, `js/gameui/tree/` | [labs/trees.md](labs/trees.md) |
 | | Dźwięk *(grupa dźwięku)*: muzyka · efekty i otoczenie · mowa | `labs/sound.html`, `labs/sound-effects.html`, `labs/sound-speech.html`, `js/audio/` | [labs/sound.md](labs/sound.md), [labs/sound-effects.md](labs/sound-effects.md), [labs/sound-speech.md](labs/sound-speech.md), [audio/README.md](audio/README.md) (mikser) |
 | Film | Film *(grupa filmu)*: kamera filmowa (obiektyw, migawka, ujęcia, MP4) · studio filmowe (montaż, napisy, dialog, scenariusz dla AI) | `labs/film-camera.html`, `labs/film-studio.html`, `js/render/film/`, `js/labs/film-camera/`, `js/labs/film-studio/` | [labs/film-camera.md](labs/film-camera.md), [labs/film-studio.md](labs/film-studio.md) |
 | AI | Laboratorium języka, laboratorium obrazów | `labs/lang.html`, `labs/img.html` | [labs/walkers/README.md](labs/walkers/README.md) (wspólny dokument z SDF Walkers) |
@@ -136,13 +135,15 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Lekarz sceny | `editor/index.html?doctor` | [scene/doctor.md](scene/doctor.md) |
 | Transformator (poziomy szczegółów, strefy trafień) | `labs/transform.html` | [labs/transform.md](labs/transform.md) |
 | Wiki (modele, materiały, powierzchnie, filtry, pogoda, woda, biomy, efekty, zachowania, dźwięki, kity, technologie — ze zrzutami) | `wiki/index.html`, `tools/wiki/` | [tools/wiki.md](tools/wiki.md) |
+| Blog: wpisy z markdownu, tłumaczenia, RSS | `blog/index.html`, `tools/blog/` | [tools/blog.md](tools/blog.md) |
 | Kopiowanie z poligonu: raport (nowe, zmienione tylko tam, po obu stronach), kopia, łączenie trzystronne, bazy | `tools/poligon.mjs`, `tools/poligon/` | [tools/poligon.md](tools/poligon.md) |
 | Nagrane głosy odcinków (Piper) i film ze scenariusza | `tools/voice/build.mjs`, `tools/film/build.mjs` | [tools/voice.md](tools/voice.md) |
 | Player filmów (MP4 i projekty studia na żywo, galeria) | `tools/player.html` | [tools/player.md](tools/player.md) |
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
+| Tabela opcji grafiki (katalog, JSON dla UI gry) | `tools/graphics-options.html`, `js/tools/graphics-options/graphics-options.js` | [tools/graphics-options.md](tools/graphics-options.md) |
 | Kontrola kitów | `tools/kitcheck.html` | sprawdza modele kitów Space z wzorcem `tools/kitcheck.golden.json`, potem otwiera każde laboratorium z katalogu (`ui/data/catalog.js`; `?labs=a.html,b.html` — tylko te) i zbiera błędy; bez laboratoriów do otwarcia — FAIL |
 | Budynki z OpenStreetMap (laboratorium miasta) | `tools/city-osm.mjs`, `.github/workflows/city-osm.yml` | [models/city.md](models/city.md), „Budynki z mapy” |
-| Sprawdzenia (przy każdym wypchnięciu) | `tools/paths.mjs` (ładowane pliki — błąd; wzmianki w tekstach — ostrzeżenie, bez tekstów historycznych: dzienników zmian, `AI_COLLABORATION.md`, bloga, i bez nazw reguł kontroli jakości; zostają celowe wzmianki o plikach innych repozytoriów i planowanych), `tools/sitemap.mjs` | [../CLAUDE.md](../CLAUDE.md), „Strona startowa” |
+| Sprawdzenia (przy każdym wypchnięciu) | `tools/paths.mjs` (ładowane pliki — błąd; wzmianki w tekstach — ostrzeżenie, bez tekstów historycznych: dzienników zmian, `docs/history/`, `AI_COLLABORATION.md`, bloga, i bez nazw reguł kontroli jakości; zostają celowe wzmianki o plikach innych repozytoriów i planowanych), `tools/sitemap.mjs` | [../CLAUDE.md](../CLAUDE.md), „Strona startowa” |
 | Kontrola jakości (szybka część przy każdym wypchnięciu, przeglądarka na życzenie) | `tools/quality.mjs` — reguły z dawnych błędów (składnia modułów, gesty, klawisze, wynik zapisu, style, kolejność dziennika, katalog) i każda strona katalogu w Chromium z czystym i zepsutym zapisem; kod 2 — sprawdzenie niepełne | [tools/quality.md](tools/quality.md) |
 | Metryki kodu (informacyjnie; także gra na silniku) | `tools/metrics.mjs` — złożoność, długość i zagnieżdżenie funkcji, fan-in i fan-out, powtórzenia, zmiany z gita i hotspoty | [tools/metrics.md](tools/metrics.md) |
 | Inwentaryzacja komentarzy (co jakiś czas, z przeglądem sensu) | `tools/comments.mjs` | [tools/comments.md](tools/comments.md) |
@@ -154,15 +155,21 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 
 - Przewodnik dla AI (jak pracować, opcje i możliwości, API, przepisy): [guides/ai.md](guides/ai.md)
 - Jak korzystać z laboratoriów z Battle: [guides/using-the-labs.md](guides/using-the-labs.md)
-- Renderowanie modeli ShipKit i BodyKit, niebo: [guides/rendering.md](guides/rendering.md)
+- Renderowanie: jakość, cienie, opcje grafiki, wydajność: [guides/rendering.md](guides/rendering.md)
 - Znane pułapki: [guides/gotchas.md](guides/gotchas.md)
 - Silnik — schemat i plan (scena w środku, moduły, co już mamy): [guides/engine-architecture.md](guides/engine-architecture.md)
 - Edytor sceny („Warsztat”): [../editor/README.md](../editor/README.md)
 
 ## Historia
 
-- Laboratoria Space sprzed przeniesienia: [history/space-labs.md](history/space-labs.md)
+Zapis z chwili pisania; ścieżki i zachowanie mogą być dawne.
+
+- Laboratoria Space sprzed przeniesienia: [history/space-labs.md](history/space-labs.md), skórki: [history/skins.md](history/skins.md), rysowanie w grze:
+  [history/space-rendering.md](history/space-rendering.md), rozmiary: [history/space-scale.md](history/space-scale.md)
 - SDF Walkers (NeuroLabPA): [history/walkers.md](history/walkers.md)
 - Silnik ekspertyzy (artchecker): [history/artchecker.md](history/artchecker.md)
+- Kopiowanie z poligonu, pozycja po pozycji: [history/poligon.md](history/poligon.md)
+- Zamknięte przeglądy i audyty GPT z odpowiedziami: [punkty 1–449](history/audits/reviews-1-449.md), [P-01–P-398](history/audits/p001-p398.md),
+  [P-399–P-609](history/audits/p399-p609.md)
 
 Skrypty modeli (animacje, światła, fizyka) i panel Skrypty: [scripts/README.md](scripts/README.md).

@@ -1,5 +1,5 @@
 // Pasek narzędzi (Graj / Stop, cofnij / ponów, uchwyt, nowa scena, zapis i odczyt pliku, gotowe sceny) i klawisze edytora.
-import { SCENES } from '../scenes/scenes.js';
+import { SCENES } from '../../../js/scene/ready/scenes.js';
 import { installAssets } from '../../../js/scene/assets.js';
 const $ = (id) => document.getElementById(id);
 const { t } = window.EditorI18n;
@@ -19,7 +19,7 @@ export function createToolbar(store, controls, actions) {
     actions.status(t('status.saved'));
   });
   $('loadFile').addEventListener('click', () => $('fileIn').click());
-  // gotowe sceny (editor/js/scenes/): wybór wczytuje scenę jak plik; lista wraca do „Sceny…”
+  // gotowe sceny (js/scene/ready/): wybór wczytuje scenę jak plik; lista wraca do „Sceny…”
   const list = $('sceneList');
   for (const sc of SCENES) { const o = document.createElement('option'); o.value = sc.id; o.textContent = t('scenes.' + sc.id); list.append(o); }
   const openScene = (sc) => {

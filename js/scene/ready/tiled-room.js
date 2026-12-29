@@ -2,9 +2,9 @@
 // błyszczące kafle na ścianach i podłodze, ciepłe panele świetlne pod sufitem, płytka woda na całej podłodze odbijająca
 // pokój. Podziemie bez jaskini (env.cave 'none') i bez poświaty: światło dają tylko panele. Gracz w pierwszej osobie
 // (humans/player, zachowanie „chodzenie”): ▶ Graj — W A S D, mysz rozgląda się (kliknięcie widoku łapie wskaźnik).
-// Wygląd kamery — zasób „look” dołączony do sceny (ciepły, z poświatą paneli; js/labs/interiors/look.js).
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
-import { ROOM_LOOK } from '../../../js/labs/interiors/look.js';   // wygląd kamery — ten sam co w laboratorium wnętrz
+// Wygląd kamery — zasób „look” dołączony do sceny (ciepły, z poświatą paneli; js/scene/ready/tiled-room-look.js).
+import { emptyScene, makeObject } from '../scene-data.js';
+import { ROOM_LOOK } from './tiled-room-look.js';   // wygląd kamery — ten sam co w laboratorium wnętrz
 
 export const TILED_LOOK = ROOM_LOOK.name;
 export const tiledRoomAssets = [{ kind: 'look', name: TILED_LOOK, data: ROOM_LOOK.data }];

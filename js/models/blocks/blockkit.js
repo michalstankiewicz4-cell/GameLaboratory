@@ -2,7 +2,7 @@
 // (jak edytor wokseli Hive Hunger: skała, żelazo, woda, lawa, gaz… — „gdzie w ciele”: powierzchnia, pod powierzchnią,
 // głęboko, jądro, żyły, jeziorka; „ile”: procent), rysowane tylko bloki odsłonięte (z pustym albo przezroczystym
 // sąsiadem). Bloki stałe mają materiały z biblioteki MatKit (js/render/materials/matkit.js) w układzie świata
-// (faktura ciągnie się przez bloki), ciecze i gaz — wygląd z Hive Hunger (js/render/liquid.js). Ugryzienie zdejmuje
+// (faktura ciągnie się przez bloki), ciecze i gaz — wygląd z Hive Hunger (js/render/fluid/block-liquid.js). Ugryzienie zdejmuje
 // bloki w kuli i zwraca, co wypadło: ciecze i gaz idą do zachowań w kosmosie (js/behaviors/space/liquids.js, gases.js).
 // Laboratorium: labs/blocks.html; opis: docs/labs/blocks.md. Jednostka: metr.
 //
@@ -13,7 +13,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { buildShape, gridCells } from './shapes.js';
 import { NEIGHBORS } from './grid.js';
 import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
-import { addLiquidLook, LIQUID_TIME } from '../../render/liquid.js';
+import { addLiquidLook, LIQUID_TIME } from '../../render/fluid/block-liquid.js';
 
 // rodzaje bloków (Hive Hunger: CONFIG.voxelKinds i edytor wokseli; ze stałych — materiały MatKit). state: 'solid' |
 // 'liquid' (krople po ugryzieniu) | 'gas' (chmura po ugryzieniu); strength — ile trwa jedzenie (skała = 1)

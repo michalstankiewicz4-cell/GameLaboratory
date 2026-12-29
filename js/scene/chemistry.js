@@ -21,7 +21,7 @@ import { createBurner, hose } from '../models/chem/burner.js';
 import { createBench } from '../models/chem/bench.js';
 import { stirrer as makeStirrer } from '../models/chem/instruments.js';
 import { corkRing, buildDistill, filterPaper } from '../models/chem/distill.js';
-import { createVesselVisual } from '../render/chem/liquid.js';
+import { createVesselVisual } from '../render/chem/vessel-liquid.js';
 import { Mixture, REAGENTS, SOLIDS, SPECIES, ORG, REAGENT_CATS, reagentCat } from '../behaviors/land/chem/chem.js';
 import { METALS } from '../behaviors/land/chem/metals.js';
 import { ATTACH } from '../models/chem/stand.js';

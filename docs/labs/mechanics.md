@@ -5,7 +5,7 @@ Pliki laboratorium (`js/labs/mechanics/`): `mechanics.js` (scena, tryby, wybór,
 `js/models/mech/assemblies/engine-layout/`, fizyka układu — `js/behaviors/land/mech/engine-layout.js`; `physics-mode.js` (tryb Fizyka: okno Opis, kontrole brył zderzeń, hitboxy),
 `items-mode.js` (tryb Przedmioty: stół, ustawienia), katalog przedmiotów `items.js` (pliki w `items/`), obok łoża: zegar
 `clock.js`, automatyka `automation.js`, stanowiska `trigger.js`, `hydraulic-station.js`, `fountain-station.js`,
-`optics-station.js`; języki `lang.js`, `lang-en.js`. Scena: wspólna scena bazowa laboratoriów `js/labs/shared/stage.js` (niebo, światło z pogodą, mgła, płaski grunt), hala (posadzka i lampy) z modelu układu silnika. Strona po
+`optics-station.js`; języki `lang.js`, `lang-en.js`. Scena: wspólna scena bazowa laboratoriów `js/scene/stage.js` (niebo, światło z pogodą, mgła, płaski grunt), hala (posadzka i lampy) z modelu układu silnika. Strona po
 angielsku z tekstami polskimi w `data-pl`; dane przedmiotów i maszyny po polsku — w języku angielskim tłumaczone
 słownikiem (sekcja „Języki”). Uzupełnione z Tornado.io 2026-11-28 (mechanika 0.12.0–0.20.0: zamiana ruchu, łożyska,
 śruby, zegar, czujniki i PID, płyny, optyka; doktor — `clash`) i 2026-11-30 (mechanika 0.21.0–0.28.0: Warsztat,
@@ -362,7 +362,8 @@ odkręcanie, ruch luźnych części i siły w łożyskach — w zachowaniu `js/b
 Każda część stała ma śruby mocujące (`MechKit.bolt`, M6…M12, klasa 8.8; miejsca w danych modelu `userData.mounts` —
 oprawy łożysk, silnik, wózek nakrętki; podpory laboratorium — w narożnikach stóp). Kliknięcie śruby w trybie Maszyna
 lub Fizyka odkręca ją (albo dokręca), przycisk **Reset mocowań** dokręca wszystkie i stawia części na miejsce;
-`MechanicsApi.bolts('reset' | 'unscrew' | 'screw', nazwa)`.
+`MechanicsApi.bolts('reset' | 'unscrew' | 'screw', nazwa)`. Do prób: `boltsScreen()` — położenia łbów śrub
+na ekranie, `ratios()` — przełożenia z fizyki do porównania z kinematyką.
 
 Fizyka luźnej części (tryb Fizyka) — moment reakcji z fizyki napędu:
 - **Silnik** — moment stojana −T_m; przewraca się wokół krawędzi łap, gdy przekroczy m·g·b (15,5 kg, b = 90 mm →

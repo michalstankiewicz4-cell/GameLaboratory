@@ -9,7 +9,7 @@ import { PostPipeline } from '../../render/sea/post.js';
 import { SHIP_IDS, buildShip, shipInfo, shipView } from '../../models/ships-sea/index.js';
 import { signalLamp } from '../../models/ships-sea/lights.js';
 import { SEAS, LOOKS } from '../../envs/water/waterkit.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { createCraft, craftDef } from '../../behaviors/water/craft.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
@@ -30,7 +30,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.2, 9000);
 const post = new PostPipeline(renderer);
 
-// the shared base stage (js/labs/shared/stage.js): the same sky (SkyKit), light, fog, sea and sky environment as the
+// the shared base stage (js/scene/stage.js): the same sky (SkyKit), light, fog, sea and sky environment as the
 // scene editor; the plain glossy water below is the lab's own
 const stage = createStage(renderer, scene);
 const { sun } = stage;

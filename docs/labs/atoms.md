@@ -49,5 +49,6 @@ AtomsApi.nuclide(92, 238)                    // dane NUBASE: dm (MeV), half (s; 
 AtomsApi.bombard({ target: [98, 249], beam: [20, 48], energy: 250, current: 6.24e12, time: 86400 })
 AtomsApi.chain(118, 294)                     // łańcuch rozpadów
 AtomsApi.select(2, 4); AtomsApi.view('accel', 'quadrupole'); AtomsApi.get(); AtomsApi.set({ energy: 600 })
+AtomsApi.particles                            // pociski lekkie: masa, ładunek, nazwa
 ```
 Złe argumenty: wynik `{ ok: false, error }` (bombard) albo `{ ok: false, bad }` (set) — stan bez zmian.

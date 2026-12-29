@@ -3,7 +3,7 @@
 // three constructions (with ORP Błyskawica moored alongside if wanted) and breakwaters in three types. Each structure's
 // own settings come from its PARAMS; its height function is baked into a texture so the sea shows shallows and surf
 // along slopes and walls (the shared stage's setShore). Info panel with specifications, sources and parts.
-// Sky, light with weather, fog and sea: the labs' shared base stage (js/labs/shared/stage.js).
+// Sky, light with weather, fog and sea: the labs' shared base stage (js/scene/stage.js).
 // On land: the junkyard's machines and surroundings (JunkKit, js/models/junkyard/ — from the junkyard game, with history):
 // the sea goes away and the base stage's flat ground stands at the water line. The machines work (junk-work.js: the game's
 // machine behaviours, js/behaviors/land/machines/, on the item world js/behaviors/land/items.js).
@@ -12,7 +12,7 @@ import { STRUCTURE_IDS, buildStructure, structureInfo, structureParams } from '.
 import { transformShip } from '../../models/ships-sea/transform.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { LOOKS } from '../../envs/water/waterkit.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { MODELS as JUNK, junkEntry } from '../../models/junkyard/registry.js';
 import { applyTextures as junkTextures, setAnisotropy as junkAniso } from '../../models/junkyard/textures.js';

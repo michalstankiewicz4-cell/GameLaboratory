@@ -1,4 +1,4 @@
-// Wiki — miniatury: zrzuty z silnika na scenie bazowej laboratoriów (js/labs/shared/stage.js) w potoku kamery gry
+// Wiki — miniatury: zrzuty z silnika na scenie bazowej laboratoriów (js/scene/stage.js) w potoku kamery gry
 // (LookPipeline). shot(przepis) → data URL WebP 320 × 200. Przepisy (pole shot wpisu, tools/wiki/collect.js):
 //   prefab   — model sceny na swojej powierzchni (morze, ląd, kosmos), kamera dobrana do bryły
 //   material — kula z materiałem MatKit; skin — kula w powierzchni SkinKit (sierść z włosami)
@@ -7,7 +7,7 @@
 //   biome    — teren świata z danym biomem i jego roślinnością
 // Strony laboratoriów (page) i obrazy scen (image) robi tools/wiki/build.mjs bez tego modułu.
 import * as THREE from '../../vendor/three/three.module.js';
-import { createStage } from '../../js/labs/shared/stage.js';
+import { createStage } from '../../js/scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS, LOOK_PRESETS } from '../../js/render/sea/look.js';
 import { prefab } from '../../js/scene/prefabs.js';
 import { makeMaterial, PRESETS as MAT } from '../../js/render/materials/matkit.js';

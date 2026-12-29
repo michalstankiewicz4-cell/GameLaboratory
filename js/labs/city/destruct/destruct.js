@@ -19,7 +19,7 @@ export const DEFAULTS = { dType: 'cottage', dSeed: 1, dVillage: false, dTool: 'h
 const VILLAGE = [['cottage', -14, 6, 0.1], ['kostka', 6, 8, -0.05], ['barn', -8, -16, 0.02], ['garage', 18, -4, 1.57], ['shed', -26, -4, 0.4], ['block', 14, -26, 0]];
 
 export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stage }) {
-  const TC = stage.tornadoControl;   // trąba sceny bazowej (js/labs/shared/stage.js), sterowana stąd
+  const TC = stage.tornadoControl;   // trąba sceny bazowej (js/scene/stage.js), sterowana stąd
   const { L, $, el, status, save } = ui;
   for (const [k, v] of Object.entries(DEFAULTS)) if (L[k] == null || typeof L[k] !== typeof v) L[k] = v;
   if (!HOUSES[L.dType]) L.dType = 'cottage';

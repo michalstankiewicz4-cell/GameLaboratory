@@ -1,4 +1,4 @@
-// Dane naukowe gołębia dla sceny z pokazu: wymiary, przekroje i pióra z js/models/life/creatures/pigeon.js (źródła: docs/labs/pigeon.md),
+// Dane naukowe gołębia dla sceny z pokazu: wymiary, przekroje i pióra z js/models/life/creatures/pigeon.js (źródła: docs/labs/birds/pigeon.md),
 // a ruch — chód z kiwaniem głową, dziobanie, uderzenia skrzydeł — z js/models/life/move/bird.js. Tu tylko przeliczenie na jednostki
 // pokazu (1 jednostka = 12,8 cm) i szkielet bez siatki, którym ten ruch steruje. Liczb gatunku w tym pliku nie ma.
 import * as THREE from '../../../vendor/three/three.module.js';

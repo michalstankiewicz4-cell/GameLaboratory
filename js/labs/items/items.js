@@ -7,7 +7,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { ConvexGeometry } from '../../../vendor/three/addons/geometries/ConvexGeometry.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { pick, ownKey } from '../shared/saved.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { MODELS, junkEntry } from '../../models/junkyard/registry.js';
 import { applyTextures, setAnisotropy } from '../../models/junkyard/textures.js';
@@ -50,7 +50,7 @@ $('view').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 8000);
 const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
-// wspólna scena bazowa laboratoriów (js/labs/shared/stage.js): niebo SkyKit, światło z pogodą, mgła, płaski grunt
+// wspólna scena bazowa laboratoriów (js/scene/stage.js): niebo SkyKit, światło z pogodą, mgła, płaski grunt
 const stage = createStage(renderer, scene, { skyRadius: 4000 });
 stage.setSurface('land', 0);
 const sun = stage.sun;

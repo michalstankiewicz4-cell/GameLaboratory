@@ -17,7 +17,7 @@ import { InductionFurnace } from './induction.js';
 import { Casting, INGOT_SMALL } from './casting.js';
 import { MetalFlow } from './metal-flow.js';
 import { addModelStatics } from './statics.js';
-import { pick, put } from '../../../scene/save.js';
+import { pick, put } from '../../../core/plain.js';
 
 export const ENVIRONMENTS = ['land'];
 export const MACHINE_IDS = ['can-crusher', 'metal-crusher', 'furnace-paper', 'induction-furnace', 'casting-line'];

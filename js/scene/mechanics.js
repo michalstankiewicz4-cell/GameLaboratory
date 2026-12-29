@@ -10,7 +10,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { buildEngineLayout as buildModel } from '../models/mech/assemblies/engine-layout/engine-layout.js';
 import { createEngineLayoutPhysics } from '../behaviors/land/mech/engine-layout.js';
-import { pick, put } from './save.js';
+import { pick, put } from '../core/plain.js';
 
 const TAU = Math.PI * 2, BRAKE = 20;   // N·m na wale wyjściowym (jak domyślnie w laboratorium)
 

@@ -1,7 +1,7 @@
 # Laboratorium ulic (`labs/streets.html`)
 
 Z Tornado.io (przeniesione 2026-11-26). Próbki tras ze StreetKit ([`../models/streets.md`](../models/streets.md)) na
-gruncie sceny bazowej laboratoriów (`js/labs/shared/stage.js`: niebo SkyKit z pogodą, słońce z cieniem), żeby było
+gruncie sceny bazowej laboratoriów (`js/scene/stage.js`: niebo SkyKit z pogodą, słońce z cieniem), żeby było
 widać, jak wyglądają ulice, chodniki i drogi. Ustawienia w przeglądarce (`gameLab.streets.v1`, wczytywane ostrożnie —
 `js/labs/shared/saved.js`).
 

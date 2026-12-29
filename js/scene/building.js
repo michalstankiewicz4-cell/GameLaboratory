@@ -11,7 +11,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import * as BK from '../models/building/index.js';
 import { createSite } from '../behaviors/land/building/site.js';
-import { lang } from '../engine/i18n.js';   // język gry (akcje i komunikaty po polsku albo angielsku)
+import { lang } from '../core/lang.js';   // język gry (akcje i komunikaty po polsku albo angielsku)
 
 const SLAB = 8, SLAB_H = 0.15, SPEED = 600;
 

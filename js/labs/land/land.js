@@ -12,7 +12,7 @@ import { WATER_BODIES } from '../../envs/water/waterkit.js';
 import { transformShip } from '../../models/ships-sea/transform.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { worldFor, PLANETS } from '../../envs/land/planet.js';
 import { loadSpace, spaceReady } from '../../scene/space.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
@@ -37,7 +37,7 @@ $('view').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 40000);
 const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
-// the shared base stage (js/labs/shared/stage.js): the same sky, light, fog, sea and terrain as the scene editor —
+// the shared base stage (js/scene/stage.js): the same sky, light, fog, sea and terrain as the scene editor —
 // here a far horizon (sky 20 km, sea 16 km), the waves standing (no drift), the haze thinning with the camera's height
 const stage = createStage(renderer, scene, { envEvery: 0.4, skyRadius: 20000, seaRadius: 16000, clouds: [0.008, 0], shiftSpeed: 0, fogHeight: true });
 const { skyU, WU, sun } = stage;

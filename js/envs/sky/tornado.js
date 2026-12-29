@@ -1,7 +1,7 @@
 // Trąba powietrzna i tornado: wir powietrza od chmury do ziemi — nad wodą trąba wodna (lejek nad morzem, wodny pył
 // u podstawy), nad lądem tornado (lejek z kurzem i szczątkami); siła reguluje wszystko naraz (prędkość wiatru, szerokość
 // rdzenia, grubość lejka, ilość pyłu). Wędruje po mapie. Część pogody: pole `tornado` pogody SkyKit ({ strength 0…1,
-// kind: 'auto' | 'water' | 'land', at?: [x, z], heading?: stopnie — miejsce i kierunek startu), stage.setLight je stawia (js/labs/shared/stage.js), zmienna pogoda wywołuje je
+// kind: 'auto' | 'water' | 'land', at?: [x, z], heading?: stopnie — miejsce i kierunek startu), stage.setLight je stawia (js/scene/stage.js), zmienna pogoda wywołuje je
 // w burzy (js/envs/sky/weather-cycle.js).
 //
 // Wiatr (dla fizyki środowiska): wir Rankine'a — w rdzeniu (r < rc) obrót jak bryła sztywna, dalej słabnie jak 1/r;

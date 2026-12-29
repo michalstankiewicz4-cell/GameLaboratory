@@ -4,7 +4,7 @@
    THE LAB — the page's own script.
    Uses ShipKit's public API exclusively.
    ======================================================================= */
-import { createStage } from "../shared/stage.js";
+import { createStage } from "../../scene/stage.js";
 import { loadSpace } from "../../scene/space.js";
 import { createEffectLibrary, FX_KINDS, FX_BADGES, STEP as FX_STEP } from "../../render/effects/effects.js";
 import { DamageFx, shipDamage } from "../../render/effects/damage.js";
@@ -42,7 +42,7 @@ controls.maxDistance = 40;
 controls.autoRotate = true;
 controls.autoRotateSpeed = 0.6;
 
-// the shared base stage (js/labs/shared/stage.js), as the scene editor's space: no surface, the space sky — BodyKit's
+// the shared base stage (js/scene/stage.js), as the scene editor's space: no surface, the space sky — BodyKit's
 // sky body (Deep field, SystemKit.SKIES, loaded with js/scene/space.js), reflections from ShipKit's environment map
 // (the game's), the sun of the stage's light (no atmosphere) and its faint fill
 const stage = createStage(renderer, scene);

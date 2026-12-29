@@ -1,4 +1,4 @@
-// Próby naprawionych zgłoszeń #322–#449 z AI_COLLABORATION.md (audyt GPT z 2026-12-14): moduły bez przeglądarki.
+// Próby naprawionych zgłoszeń #322–#449 z docs/history/audits/reviews-1-449.md (audyt GPT z 2026-12-14): moduły bez przeglądarki.
 // Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.14, commit c8b419e). Strony: pages.mjs (id „N-…”).
 import vm from 'node:vm';
 import { readFileSync, readdirSync } from 'node:fs';

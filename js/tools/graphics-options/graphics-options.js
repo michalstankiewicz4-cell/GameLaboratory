@@ -2,8 +2,8 @@
 // domyślna, presety MIN / NORMAL / MAX, koszt, kiedy ma sens, czy AUTO ją zmienia w grze; koszt zmierzony
 // w laboratorium opcji grafiki (gameLab.graphics.costs.v1, na wybranej scenie). Zaznaczone opcje → JSON dla definicji
 // UI gry (screens.graphics) albo zestaw pod nazwą (zasób „graphics”).
-import { GRAPHICS_OPTIONS, GRAPHICS_GROUPS, sceneHas, optionsFor } from '../core/graphics-options.js';
-import { saveAsset } from '../scene/assets.js';
+import { GRAPHICS_OPTIONS, GRAPHICS_GROUPS, sceneHas, optionsFor } from '../../core/graphics-options.js';
+import { saveAsset } from '../../scene/assets.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => k != null && e.append(k)); return e; };

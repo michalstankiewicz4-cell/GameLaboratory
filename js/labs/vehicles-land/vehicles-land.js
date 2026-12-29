@@ -10,7 +10,7 @@ import { createTramSim, tramPoses, H as RAIL_H } from "../../behaviors/rail/tram
 import { pathTrack } from "../../behaviors/rail/path.js";
 import { buildPathTrack } from "../../models/structures/railway/path-track.js";
 import { createFlight } from "../../behaviors/air/flight.js";
-import { createStage } from "../shared/stage.js";
+import { createStage } from "../../scene/stage.js";
 import { createLander, landerDef } from "../../behaviors/land/lander.js";
 import { SPACE_NUMBERS } from "../../scene/behaviors.js";
 import { WEATHER } from "../../envs/sky/skykit.js";
@@ -48,7 +48,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
-// the shared base stage (js/labs/shared/stage.js): the same sky, light, fog, sea and terrain as the scene editor and the
+// the shared base stage (js/scene/stage.js): the same sky, light, fog, sea and terrain as the scene editor and the
 // land lab (its far horizon: sky 20 km, sea 16 km, standing waves, haze thinning with height)
 const stage = createStage(renderer, scene, { envEvery: 0.4, skyRadius: 20000, seaRadius: 16000, clouds: [0.008, 0], shiftSpeed: 0, fogHeight: true });
 stage.setSurface("none");   // the plain ground below is the lab's own

@@ -2,7 +2,7 @@
 // przekładnia planetarna, hamulec) z instalacją elektryczną i regulatorem, na płaskim gruncie, popołudnie. W ▶ Graj
 // fizyka i obwód (js/scene/mechanics.js): załącz zasilanie X0 i wyłącznik główny Q1, START, przełącznik S3 na I,
 // pokrętło potencjometru — silnik rusza; myszą na modelach.
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
+import { emptyScene, makeObject } from '../scene-data.js';
 
 export function engine(name) {
   const s = emptyScene(name);

@@ -21,7 +21,7 @@ szpatułka, palnik, łuczywko) — w `CHANGELOG.md` (0.119.2), a dla Tornado.io 
 | Palnik | `js/models/chem/burner.js` | palnik Bunsena (podstawa, rura, pierścień powietrza), płomień z shadera (niebieski ze stożkiem wewnętrznym albo świecący żółty, barwienie w próbie płomieniowej), trójnóg, siatka z ceramicznym środkiem, który się żarzy |
 | Stół | `js/models/chem/bench.js` | blat, szafki, nadstawka z półkami, zawór gazowy, podłoga, ściana |
 | Chemia | `js/behaviors/land/chem/chem.js` | jony w molach, pH z bilansu ładunków, osady z iloczynów rozpuszczalności, reakcje, ciepło, wrzenie, mieszanie stref, barwa z prawa Lamberta–Beera |
-| Ciecz | `js/render/chem/liquid.js` | bryła cieczy przecięta poziomą płaszczyzną (przy przechyleniu), menisk, materiał z załamaniem i pochłanianiem, smugi świeżego roztworu, bąble, zawiesina, osad, piana w naczyniu, wstążka Mg, proszek |
+| Ciecz | `js/render/chem/vessel-liquid.js` | bryła cieczy przecięta poziomą płaszczyzną (przy przechyleniu), menisk, materiał z załamaniem i pochłanianiem, smugi świeżego roztworu, bąble, zawiesina, osad, piana w naczyniu, wstążka Mg, proszek |
 | Efekty | `js/render/chem/effects.js` | piana wypływająca z szyjki (łańcuch kulek z dynamiką), para, krople i proszek |
 | Metale | `js/behaviors/land/chem/metals.js` | lit, sód, potas, gal, rtęć: kawałki z masą, temperaturą i udziałem fazy ciekłej, pływanie i tonięcie, reakcja z wodą i etanolem, ciepło, zapłon, wybuch, spalanie na sucho, tlenki, parowanie rtęci, przechłodzony gal |
 | Obraz metali | `js/render/chem/metal-pieces.js` | kawałek (odcięta kostka), kulka, kałuża albo metal wypełniający dno (menisk), nalot, żarzenie, płomień, tlenki na dnie; zawartość słoików z półki |
@@ -507,7 +507,7 @@ sprzęt (statywy, termometry, korki, biureta) — `js/behaviors/land/chem/rigs.j
   (lampa laboratoryjna). Pracownia gaśnie (światło dzienne, oprawy, dygestorium, niebo; płomienie świecą dalej),
   latarka w ręce przy kamerze świeci w stronę kursora. Snop jest nierównomierny (tekstura z gorącym środkiem,
   pierścieniem odbłyśnika i plamami) — ta sama tekstura daje plamę światła (SpotLight.map) i mnoży świecenie cieczy
-  w każdym punkcie (`UVU` w `js/render/chem/liquid.js`).
+  w każdym punkcie (`UVU` w `js/render/chem/vessel-liquid.js`).
 - Co świeci i jak jasno — `js/behaviors/land/chem/fluo.js`: część światła pochłonięta przez fluorofory na drodze przez
   naczynie (1 − 10^(−Σεc·L)) × wydajność kwantowa / (1 + Σ K_SV·[Q]). Barwa — pasmo emisji wokół maksimum.
   - fluoresceina: formy z pH (pKa 2,08 / 4,31 / 6,43, Φ 0,18 / 0,30 / 0,37 / 0,93) — w kwasie gaśnie;

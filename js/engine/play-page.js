@@ -1,5 +1,5 @@
 // Strona gry (play.html): silnik gra scenę bez edytora — js/engine/game.js. Skąd scena:
-//   ?scene=<id>  gotowa scena edytora (editor/js/scenes/scenes.js; nazwa z katalogu ui/data/catalog.js „scenes”),
+//   ?scene=<id>  gotowa scena edytora (js/scene/ready/scenes.js; nazwa z katalogu ui/data/catalog.js „scenes”),
 //   ?saved       scena z edytora w tej przeglądarce (gameLab.scene.v1; przycisk „Graj jako gra” w edytorze),
 //   plik .json   wybrany albo upuszczony na stronę (format gamelab-scene, js/scene/scene-data.js);
 // bez niczego — scena z edytora, jeśli jest. Kliknięcie startuje grę (i dźwięk — przeglądarka wymaga gestu), Esc
@@ -7,7 +7,7 @@
 // (gamelab.theme, gamelab.lang). API strony dla AI i testów: window.game (js/engine/game.js).
 import { createGame } from './game.js';
 import { t, lang } from './i18n.js';
-import { SCENES } from '../../editor/js/scenes/scenes.js';
+import { SCENES } from '../scene/ready/scenes.js';
 import { installAssets } from '../scene/assets.js';
 import { texturesReady } from '../render/materials/matkit.js';
 

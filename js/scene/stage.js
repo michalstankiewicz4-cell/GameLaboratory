@@ -1,19 +1,19 @@
 // Scena bazowa laboratoriów (filtry, scena) z grafiką z Battle: niebo (SkyKit) z oświetleniem i mapą otoczenia z tego
 // samego nieba, morze (WaterKit) albo płaski grunt. Sceny (scenes/*.js) stawiają na niej model.
-import * as THREE from '../../../vendor/three/three.module.js';
-import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment, sunAt } from '../../envs/sky/skykit.js';
-import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, landUniforms, setLand as setLandTex, GLSL_LAND } from '../../envs/land/landkit.js';
-import { worldFor } from '../../envs/land/planet.js';
-import { generateWorld, biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../../envs/land/regionkit.js';
-import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../../envs/water/waterkit.js';
-import { createVegetation } from '../../models/plants/vegetation.js';
-import { createRockField } from '../../models/rocks/rockfield.js';
-import { createTornado, tornadoWind } from '../../envs/sky/tornado.js';
-import { cycloneAt, cycloneWind, relOf } from '../../envs/sky/cyclone.js';
-import { createCycloneSky } from '../../envs/sky/cyclone-sky.js';
-import { G, AIR } from '../../core/units.js';   // stałe fizyczne i skala silnika
-import { createSun, applyShadows, SHADOW_DEFAULT } from '../../render/shadows.js';   // kaskady i miękki półcień
-import { makeMaterial, PRESETS as MAT_PRESETS } from '../../render/materials/matkit.js';   // trawa gruntu (MatKit)
+import * as THREE from '../../vendor/three/three.module.js';
+import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment, sunAt } from '../envs/sky/skykit.js';
+import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, landUniforms, setLand as setLandTex, GLSL_LAND } from '../envs/land/landkit.js';
+import { worldFor } from '../envs/land/planet.js';
+import { generateWorld, biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../envs/land/regionkit.js';
+import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../envs/water/waterkit.js';
+import { createVegetation } from '../models/plants/vegetation.js';
+import { createRockField } from '../models/rocks/rockfield.js';
+import { createTornado, tornadoWind } from '../envs/sky/tornado.js';
+import { cycloneAt, cycloneWind, relOf } from '../envs/sky/cyclone.js';
+import { createCycloneSky } from '../envs/sky/cyclone-sky.js';
+import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
+import { createSun, applyShadows, SHADOW_DEFAULT } from '../render/shadows.js';   // kaskady i miękki półcień
+import { makeMaterial, PRESETS as MAT_PRESETS } from '../render/materials/matkit.js';   // trawa gruntu (MatKit)
 
 // oświetlenie do sprawdzania filtrów: pogoda z SkyKit + pora dnia (55° N, koniec października, jak w laboratorium wyglądu)
 export const LIGHTS = {

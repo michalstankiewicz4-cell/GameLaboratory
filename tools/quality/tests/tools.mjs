@@ -1,5 +1,5 @@
 // Próby naprawionych błędów w narzędziach: ścieżki (tools/paths.mjs), kontrola jakości, poligon, blog i doktor modeli.
-// Numery — zgłoszenia z AUDYT_POLIGONU.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.12, commit 6bf23e9).
+// Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.12, commit 6bf23e9).
 // Narzędzia, które liczą swój katalog z położenia pliku, działają tu na małej kopii repozytorium w katalogu tymczasowym;
 // zamiast Playwright — atrapa.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -45,8 +45,8 @@ export default async function tests(env) {
     { id: 'P-311', name: 'adresy strony liczą się od <base>', async run(t) {
       let r = await paths({ 'labs/a.html': '<base href="../assets/"><script src="good.js"></script>', 'assets/good.js': '' }); t.ok(!loads(r).length, `z base: ${loads(r)}`); r = await paths({ 'labs/a.html': '<base href="../assets/"><script src="good.js"></script>', 'labs/good.js': '' }); t.ok(loads(r).length === 1, 'plik tylko obok strony: zgłoszony');
     } },
-    { id: 'P-313', name: 'wykluczenie docs/poligon nie obejmuje docs/poligonette.md', async run(t) {
-      const bad = 'patrz `js/nie-ma.js`', r = await paths({ 'docs/plain.md': bad, 'docs/poligonette.md': bad, 'docs/poligon/forge.md': bad }), L = r.out.split('\n').filter((l) => /^missing docs/.test(l)); t.ok(L.length === 2 && L.some((l) => /poligonette/.test(l)), L.map((l) => l.slice(8, 40)).join('; '));
+    { id: 'P-313', name: 'wykluczenie docs/history nie obejmuje docs/historyette.md', async run(t) {
+      const bad = 'patrz `js/nie-ma.js`', r = await paths({ 'docs/plain.md': bad, 'docs/historyette.md': bad, 'docs/history/forge.md': bad }), L = r.out.split('\n').filter((l) => /^missing docs/.test(l)); t.ok(L.length === 2 && L.some((l) => /historyette/.test(l)), L.map((l) => l.slice(8, 40)).join('; '));
     } },
     { id: 'P-334', name: 'dziennik strony: pierwszy i od razu, w dowolnym cudzysłowie', async run(t) {
       const { RULES } = await imp('tools/quality/static.mjs'), R = RULES.find((x) => x.id === 'html/log-first'), n = (s) => R.check(s).length, rest = '<script src="a.js"></script>';

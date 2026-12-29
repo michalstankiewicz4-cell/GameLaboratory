@@ -93,5 +93,5 @@ nie jest. Przełożenia działają na cały but, a wynik „siedem wystarcza” 
 
 ## API
 
-`BlackjackApi`: `set({ … })`, `deal()`, `act('hit' | 'stand' | 'double' | 'split' | 'insure' | 'skip')`, `advise()`, `simulate(N)`,
+`BlackjackApi` (`scene`, `camera` — obiekty Three.js): `set({ … })`, `deal()`, `act('hit' | 'stand' | 'double' | 'split' | 'insure' | 'skip')`, `advise()`, `simulate(N)`,
 `lesson(id)`, `state()`, `advance(s)`, `frame()`, `pause(bool)`, `view(yaw, pitch, d)`.

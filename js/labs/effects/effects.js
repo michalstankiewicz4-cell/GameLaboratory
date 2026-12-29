@@ -1,11 +1,11 @@
 // Laboratorium efektów (labs/effects.html): efekty z Hive Hunger (EffectKit, js/render/effects/effects.js) w kosmosie
-// sceny bazowej (js/labs/shared/stage.js: niebo kosmosu, słońce). Dwa znaczniki — skąd (A) i dokąd (B); w tle bryła
+// sceny bazowej (js/scene/stage.js: niebo kosmosu, słońce). Dwa znaczniki — skąd (A) i dokąd (B); w tle bryła
 // z bloków, żeby było widać, jak czarna dziura i kula cieczy zaginają obraz. Efekty liczą się stałym krokiem 1/60 s.
 // Okna: Opis, Efekty (lista), Efekt (skala, liczby efektu, zapis pod nazwą — zasób „effect”), Wydajność. Dla AI: EffectsApi.
 import { num, own, isObj, vec } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitControls.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { loadSpace } from '../../scene/space.js';
 import { createEffects, FX_DEFAULTS, FX_KINDS, FX_BADGES, STEP } from '../../render/effects/effects.js';

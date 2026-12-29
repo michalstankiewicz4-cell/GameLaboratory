@@ -1,12 +1,12 @@
 // Laboratorium bloków (labs/blocks.html): bryła z bloków (BlockKit, js/models/blocks/blockkit.js) w kosmosie sceny
-// bazowej (js/labs/shared/stage.js: niebo kosmosu, słońce, odbicia), ugryzienia kliknięciem, krople cieczy i chmury
+// bazowej (js/scene/stage.js: niebo kosmosu, słońce, odbicia), ugryzienia kliknięciem, krople cieczy i chmury
 // gazu jako zachowania w kosmosie (js/behaviors/space/liquids.js, gases.js — z Hive Hunger, stały krok 1/60 s).
 // Okna: Bryła (kształt, rozmiar, blok, ziarno, warstwy), Rodzaje bloków (materiał z laboratorium materiałów),
 // Ugryzienie i luźne (promień, liczniki, liczby cieczy i gazu), Opis, Wydajność. Dla AI: BlocksApi.
 import { num, vec } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
 import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitControls.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { loadSpace } from '../../scene/space.js';
 import { KINDS, WHERE, SHAPES, LIQUIDS, GAS, BODY_DEFAULTS, normalizeBody, buildBody } from '../../models/blocks/blockkit.js';

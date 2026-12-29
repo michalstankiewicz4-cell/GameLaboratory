@@ -2,7 +2,7 @@
 
 Maszyna krocząca Theo Jansena w skali plażowej, napędzana wiatrem — z poligonu Tornado.io (tam osobne laboratorium
 Strandbeest, poligon 0.48). U nas scena edytora (właściciel, 2026-12-18: składa się z modeli, więc to scena,
-nie laboratorium): gotowa scena **Strandbeest** (`editor/js/scenes/strandbeest.js`), prefabrykat `mech/strandbeest`,
+nie laboratorium): gotowa scena **Strandbeest** (`js/scene/ready/strandbeest.js`), prefabrykat `mech/strandbeest`,
 zachowanie `strandbeest`. Ruch wynika z dynamiki brył sztywnych — nic nie jest ustawiane kątem ani liczone z geometrii
 kroku.
 

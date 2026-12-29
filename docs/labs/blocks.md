@@ -2,7 +2,7 @@
 
 Bryły z bloków (wokseli), jak w Hive Hunger (przeniesione z historią, 0.64.0). Kit: **BlockKit**
 (`js/models/blocks/blockkit.js`, kształty `shapes.js`, siatka `grid.js`); ciecze i gaz w kosmosie — zachowania
-`js/behaviors/space/liquids.js`, `gases.js` (siatka sąsiedztwa `grid3d.js`), shader cieczy `js/render/liquid.js`;
+`js/behaviors/space/liquids.js`, `gases.js` (siatka sąsiedztwa `grid3d.js`), shader cieczy `js/render/fluid/block-liquid.js`;
 strona `js/labs/blocks/blocks.js`, arkusz `ui/pages/blocks.css`; kategoria w menu i na stronie startowej: **Woksele**. Środowisko: tylko kosmos (bez grawitacji) —
 w przełączniku woda i ląd są wyszarzone.
 
@@ -58,6 +58,7 @@ liczy je stałym krokiem 60 Hz (najwyżej 6 kroków na klatkę), niezależnie od
 
 - `BlocksApi.build(bryła)` → `{ …opis, mats, counts }` — buduje bryłę z opisu; podane `mats` (opisy MatKit) zastępują materiały wybrane w oknie. Gdy w trakcie zlecono nowszą bryłę — błąd, a zostaje nowsza.
 - `BlocksApi.bite([x, y, z], r)` → co wypadło (liczba bloków na rodzaj).
+- `BlocksApi.body` — obecna bryła (opis jak dla `build`).
 - `BlocksApi.counts()`, `BlocksApi.loose()` — bloki w bryle, luźne krople i gaz.
 - `BlocksApi.save(nazwa)`, `BlocksApi.load(nazwa)`, `BlocksApi.saved()` — zapis bryły jako zasobu `blocks`, wczytanie, lista.
 

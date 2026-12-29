@@ -23,7 +23,7 @@ fajerwerki z pięknymi efektami graficznymi w nocy, na początek wybieramy jeden
   odpalać, zanim zgaśnie poprzedni. **Powtarzaj** odpala od nowa.
 - **Kamera:** z plaży, z drona (dookoła), z barki. Tempo ¼× i 1×.
 - Okno **Noc**: miejsce, wiatr, słońce pod horyzontem, chmury, dym.
-- Dla AI: `FireworksApi` — `list`, `set`, `choose`, `launch`, `advance`, `frame`, `pause`, `clear`, `view`, `ready`, `state`, `creator` (kreator: `design`, `load`, `add`, `tool`, `magnet`, `plane`, `nudge`, `undo`…).
+- Dla AI: `FireworksApi` — `list`, `mode('show' | 'build')`, `fire()`, `set`, `choose`, `launch`, `advance`, `frame`, `pause`, `clear`, `view`, `ready`, `state`, `creator` (kreator: `design`, `load`, `add`, `tool`, `magnet`, `plane`, `nudge`, `undo`…).
 
 ## Kreator
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Sterty śmieci gotowej sceny „Złomowisko” (editor/js/scenes/junkyard.js) — układ z gry Złomowisko (repo Trash,
+// Sterty śmieci gotowej sceny „Złomowisko” (js/scene/ready/junkyard.js) — układ z gry Złomowisko (repo Trash,
 // js/world/stacks.js): po 20 sztuk każdego rodzaju w uporządkowanych stosach wokół platformy i stos mieszany (po 20
 // z każdego rodzaju w losowej kolejności, zrzucane po jednym z 5,5 m). Jak w grze, stosy układa fizyka przed startem —
 // tu raz, przy tworzeniu sceny: świat przedmiotów silnika (js/behaviors/land/items.js) z gruntem i zderzaczami
 // platformy, ogrodzenia i punktu skupu (jak zachowanie „bryła” w scenie), zrzut stosu mieszanego (6 kroków gry po 1/60 s
-// na przedmiot), potem 3 s i dalej, aż się uspokoją (do 20 s). Wynik: editor/js/scenes/junkyard-piles.js — [rodzaj, x, y, z, rx, ry, rz] (spód modelu
+// na przedmiot), potem 3 s i dalej, aż się uspokoją (do 20 s). Wynik: js/scene/ready/junkyard-piles.js — [rodzaj, x, y, z, rx, ry, rz] (spód modelu
 // i obrót YXZ w stopniach, jak obiekt sceny). Uruchomienie: node tools/junkyard-piles.mjs (deterministyczne).
 import * as THREE from '../vendor/three/three.module.js';
 import { writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { createItems } from '../js/behaviors/land/items.js';
 import { addModelStatics } from '../js/behaviors/land/machines/statics.js';
 import { MODELS } from '../js/models/junkyard/registry.js';
 import { halfExtents, shapeOf, propsOf } from '../js/models/junkyard/properties.js';
-import { PLACES, STACK_SPOTS, STACK_KINDS } from '../editor/js/scenes/junkyard-layout.js';
+import { PLACES, STACK_SPOTS, STACK_KINDS } from '../js/scene/ready/junkyard-layout.js';
 
 const mods = Object.fromEntries(await Promise.all(MODELS.map(async (m) => [m.id, await m.load()])));
 const W = createItems({ ground: { height: () => 0 } });
@@ -78,5 +78,5 @@ export const PILES = [
 ${rows.map((x) => '  ' + JSON.stringify(x)).join(',\n')},
 ];
 `;
-writeFileSync(new URL('../editor/js/scenes/junkyard-piles.js', import.meta.url), src);
+writeFileSync(new URL('../js/scene/ready/junkyard-piles.js', import.meta.url), src);
 console.log(`${W.list.length} items, ${((Date.now() - t0) / 1000).toFixed(1)} s, still moving: ${moving}, below ground: ${below}`);

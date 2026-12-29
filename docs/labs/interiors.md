@@ -2,7 +2,7 @@
 
 Wnętrza z `js/models/interiors/` na scenie bazowej laboratorium (`js/labs/shared/lab-stage.js`, powierzchnia `none`)
 bez gruntu, nieba i słońca — tak jak podziemie bez jaskini w scenie (`env.cave: "none"`): światło dają tylko lampy
-wnętrza. Wygląd kamery — ten sam co w gotowej scenie „Pokój z kafelkami i wodą” (`js/labs/interiors/look.js`: ciepły,
+wnętrza. Wygląd kamery — ten sam co w gotowej scenie „Pokój z kafelkami i wodą” (`js/scene/ready/tiled-room-look.js`: ciepły,
 z poświatą paneli). Ustawienia w przeglądarce (`gameLab.interiors.v1`, wczytywane ostrożnie — `js/labs/shared/saved.js`).
 Strona po angielsku z `data-pl` (teksty polskie).
 
@@ -95,6 +95,6 @@ odrzucone w `bad`), `defaults()`, `views()`, `view(id)`, `image({ shadows: 'off'
 
 ## W scenie
 
-Prefabrykat `interiors/accelerator-lab` (Wnętrza) i gotowa scena „Laboratorium akceleratora” (`editor/js/scenes/accelerator.js`:
+Prefabrykat `interiors/accelerator-lab` (Wnętrza) i gotowa scena „Laboratorium akceleratora” (`js/scene/ready/accelerator.js`:
 podziemie bez jaskini, gracz w sali). Prefabrykat `interiors/tiled-room` (rodzina Wnętrza; „Otwórz w laboratorium” prowadzi tutaj) — w scenie stoi pokój
 domyślny; gotowa scena `tiledRoom` z graczem w pierwszej osobie (`humans/player`, zachowanie `walk`).

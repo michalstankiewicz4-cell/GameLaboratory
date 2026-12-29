@@ -1,6 +1,6 @@
 // Próby naprawionych błędów: ląd, woda przy lądzie, okręt na falach, cyklon, ulice, budowle
 // i bloki z cieczą i gazem. Numery — zgłoszenia
-// z AUDYT_POLIGONU.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.10, commit e686622). Laboratoria: pages.mjs.
+// z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.10, commit e686622). Laboratoria: pages.mjs.
 const caught = (fn) => { try { return { v: fn() }; } catch (e) { return { e }; } };
 
 export default async function tests(env) {

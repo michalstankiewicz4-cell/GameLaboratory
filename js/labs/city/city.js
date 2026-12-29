@@ -1,5 +1,5 @@
 // Laboratorium miasta (labs/city.html): kreator budynków CityKit (js/models/city/) w scenie bazowej
-// (js/labs/shared/stage.js: niebo, grunt, słońce z cieniem, pora dnia). Okna: Budynek (obrys, kondygnacje, front,
+// (js/scene/stage.js: niebo, grunt, słońce z cieniem, pora dnia). Okna: Budynek (obrys, kondygnacje, front,
 // ziarno, zapis — zasób „building”), Fasada (mur z MatKit, przęsła, okna, balkony), Parter i gzymsy, Dach, Wypalona
 // fasada (rozdzielczość, paralaksa, odległość przełączania, podgląd map), JSON, Kamera, Światło, Wydajność.
 // Wersja: blisko (siatka), daleko (płaskie ściany z wypalonymi teksturami i paralaksą) albo z odległości jak w grze.
@@ -7,7 +7,7 @@
 // budynek z części (HouseKit albo budynek Warszawy) w świecie DestructKit — uderzenie, rzut, trąba. Dla AI: CityApi.
 import { num, text, own } from '../shared/args.js';
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { pick } from '../shared/saved.js';

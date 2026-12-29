@@ -9,7 +9,7 @@ import { itemKit } from '../../behaviors/land/junk-items.js';
 import { createMachine, connect, MACHINE_IDS, CASTING_FROM_INDUCTION } from '../../behaviors/land/machines/machines.js';
 import { junkEntry } from '../../models/junkyard/registry.js';
 import { applyTextures } from '../../models/junkyard/textures.js';
-import { LIQUID_TIME } from '../../render/liquid.js';
+import { LIQUID_TIME } from '../../render/fluid/block-liquid.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);

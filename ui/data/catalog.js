@@ -20,7 +20,7 @@
    ui/style/tokens.css --cat-<id>), also (further categories the filters find it in: "shows" — a separate project in a
    new window, "poligon" — came from the proving ground Tornado.io; a lab from there with our UI has "poligon" as its cat).
    The labs are listed in category order (the menu and the start page follow it).
-   "scenes" — the scene editor's ready scenes (editor/js/scenes/scenes.js, the same ids): the menu bar's SCENES and the
+   "scenes" — the scene editor's ready scenes (js/scene/ready/scenes.js, the same ids): the menu bar's SCENES and the
    start page's scene cards open editor/index.html?scene=<id>; img — the card's picture.
    The JSON between the markers is read by tools/sitemap.mjs — keep it JSON.
    ======================================================================= */

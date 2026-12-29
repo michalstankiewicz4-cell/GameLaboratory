@@ -10,7 +10,7 @@ import { PRESETS as MAT } from '../../js/render/materials/matkit.js';
 import { PRESETS as SKIN, KINDS as SKIN_KINDS } from '../../js/render/skin/skinkit.js';
 import { LOOK_PRESETS, LOOK_DEFAULTS } from '../../js/render/sea/look.js';
 import { WEATHER } from '../../js/envs/sky/skykit.js';
-import { LIGHTS } from '../../js/labs/shared/stage.js';
+import { LIGHTS } from '../../js/scene/stage.js';
 import { LOOKS } from '../../js/envs/water/waterkit.js';
 import { BIOMES } from '../../js/envs/land/regionkit.js';
 import { SPECIES } from '../../js/models/plants/plantkit.js';

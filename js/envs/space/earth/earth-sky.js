@@ -1,8 +1,8 @@
-/* Ziemia i niebo dla dużych rakiet (js/render/launch/earth-sky.js): jeden shader tła od wyrzutni po orbitę.
-   Kula ziemska ze zdjęć NASA i linii brzegowych Natural Earth (assets/earth/, tools/earth/build-earth.py), powietrze — rozpraszanie Rayleigha,
+/* Ziemia i niebo dla dużych rakiet (js/envs/space/earth/earth-sky.js): jeden shader tła od wyrzutni po orbitę.
+   Kula ziemska ze zdjęć NASA i linii brzegowych Natural Earth (assets/earth/, skrypt poligonu Tornado.io), powietrze — rozpraszanie Rayleigha,
    Mie i ozon liczone wzdłuż promienia, chmury w dwóch warstwach, słońce, gwiazdy, światła miast po nocnej stronie.
      createEarthSky(renderer, base) → { mesh, load(site) — wybrzeże ostatnio wybranego miejsca (gdy go nie ma — ogólna mapa Ziemi), set(o), sunAt(h, cosZ), env(renderer), dispose() }
-   Jednostki w shaderze: kilometry; układ jak w js/behaviors/launch/earth.js (x wschód, y góra, z południe), kamera podawana osobno, więc
+   Jednostki w shaderze: kilometry; układ jak w js/behaviors/space/launch/earth.js (x wschód, y góra, z południe), kamera podawana osobno, więc
    scena może być liczona względem rakiety. Bez Three.js w fizyce; tu tylko obraz. */
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { keepTarget } from '../../../render/target.js';

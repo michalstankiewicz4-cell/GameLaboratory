@@ -334,7 +334,7 @@ function tools() {
   TOOLS.filter((x) => x.kind !== "wiki" && x.kind !== "blog").forEach((t) => d.push(link(t.name, ROOT + t.file, { on: me === t, cat: t.cat })));   // the wiki and the blog are in Help
   return d;
 }
-// SCENES: the scene editor's ready scenes (catalog "scenes" — the same ids as editor/js/scenes/scenes.js); each opens
+// SCENES: the scene editor's ready scenes (catalog "scenes" — the same ids as js/scene/ready/scenes.js); each opens
 // the editor with that scene (editor/index.html?scene=<id>); the first item opens it with the last scene
 function scenes() {
   const ed = ROOT + "editor/index.html";

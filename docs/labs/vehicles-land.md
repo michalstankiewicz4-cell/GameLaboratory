@@ -103,7 +103,7 @@ idle brakes; AUTO taxis at low power. With full power and a long run it can lift
 
 ## Shared base stage (1.16.0)
 
-The page stands on the base stage of the scene editor (`js/labs/shared/stage.js`): the SkyKit sky, light, fog and sky
+The page stands on the base stage of the scene editor (`js/scene/stage.js`): the SkyKit sky, light, fog and sky
 environment come from it (the stage's afternoon; with the land lab's ground — its saved weather), with the land lab's
 far horizon (sky 20 km, sea 16 km, the camera to 40 km). **Ground → Land lab** is built by the stage (`stage.setLand`
 from what the land lab saved, `gameLab.land.v1`): terrain, a sea that knows the terrain, water regions, buoys; the

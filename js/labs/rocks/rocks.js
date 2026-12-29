@@ -3,7 +3,7 @@
 // stones, few large ones). A rock saved under a name is the "rock" asset for the scene editor. For an AI: RocksApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
-import { createStage } from '../shared/stage.js';
+import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { ROCK_KINDS, ROCK_SHAPES, ROCK_DEFAULTS, rockGeometry, rockMaterial, rockInfo } from '../../models/rocks/rockkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
@@ -36,7 +36,7 @@ $('view').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 8000);
 const look = new LookPipeline(renderer); look.set(LOOK_PRESETS.clean);
-// wspólna scena bazowa laboratoriów (js/labs/shared/stage.js): niebo SkyKit, światło z pogodą, mgła, płaski grunt
+// wspólna scena bazowa laboratoriów (js/scene/stage.js): niebo SkyKit, światło z pogodą, mgła, płaski grunt
 const stage = createStage(renderer, scene, { skyRadius: 4000 });
 stage.setSurface('land', 0);
 const sun = stage.sun; sun.shadow.normalBias = 0.006;   // kaskady sceny bazowej; zasięg — shadow.camera.far

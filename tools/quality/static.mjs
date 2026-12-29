@@ -1,5 +1,5 @@
 // Reguły statyczne narzędzia kontroli jakości (tools/quality.mjs): szukają w kodzie wzorców błędów, które już raz
-// znaleźliśmy (przegląd GPT z 2026-12-02 i jego analiza w AI_COLLABORATION.md). Każda reguła ma stały identyfikator,
+// znaleźliśmy (przegląd GPT z 2026-12-02 i jego analiza w docs/history/audits/reviews-1-449.md). Każda reguła ma stały identyfikator,
 // poziom (error — przebieg czerwony, warning — tylko w raporcie) i próbki: złą (reguła musi ją zgłosić) i dobrą (nie
 // może) — samosprawdzenie przy każdym uruchomieniu; reguła, która nie przechodzi własnych próbek, psuje przebieg (kod 2).
 //   RULES — [{ id, level, what, applies(path), check(src, path, ctx) → [{ line, msg }], samples: { bad, good } }]

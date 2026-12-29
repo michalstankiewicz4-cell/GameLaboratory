@@ -1,5 +1,5 @@
 // Katalog modeli laboratorium chemicznego (ChemKit) — wspólny dla laboratorium modeli (js/labs/chem-models/) i doktora
-// modeli (tools/doctor/sources.js). Każdy model: { id, cat, name, nameEn, opts, build(o) → { root, data, tick? } }.
+// modeli (tools/doctor/sources/chem.js). Każdy model: { id, cat, name, nameEn, opts, build(o) → { root, data, tick? } }.
 // opts: [{ key, name, nameEn, type: 'select' | 'check' | 'range', values?: [[v, pl, en]], min, max, step, def }];
 // data: [[pl, en, wartość]] — wymiary i dane z modelu (pojemność, masa szkła…); tick(dt, o) — ruch (płomień, mieszadło).
 import * as THREE from '../../../vendor/three/three.module.js';

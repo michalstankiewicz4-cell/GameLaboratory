@@ -35,7 +35,7 @@ them) and return `heightAt(x, z)` and `bounds` (the lab bakes the heights into a
   turns into blue-green murk and the legs' marine growth shows), High.
 - **Sea and light**: weather (SkyKit) and Day / Low sun / Dusk / Night — obstruction lights on the leg tops and the
   crown, green helideck perimeter lights. Sky, light with weather, fog and sea come from the labs' shared base stage
-  (`js/labs/shared/stage.js`, 1.7.8): the structure's heights are baked into the stage's sea as shallows
+  (`js/scene/stage.js`, 1.7.8): the structure's heights are baked into the stage's sea as shallows
   (`stage.setShore`: shallows, surf and calmer water in the lee, no terrain drawn); the sea is seen from below too
   (`seaBothSides`); on land (the junkyard) the stage's flat ground.
 - **Info**: name, specifications, reconstruction note, sources; **Parts** toggles every part.

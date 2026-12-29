@@ -144,8 +144,8 @@ zapisu — część stanu pominięta”, dziennik — co pominięto.
 
 ## Gdzie w kodzie
 
-- `js/scene/save.js` — format, sprawdzanie (`normalizeSave`), ustawienia sceny, magazyn slotów, pomocniki
-  (`plain`, `assignInto`, `pick`, `put`); bez Three.js i DOM.
+- `js/scene/save.js` — format, sprawdzanie (`normalizeSave`), ustawienia sceny, magazyn slotów; bez Three.js i DOM.
+- `js/core/plain.js` — zbieranie i odtwarzanie danych (`plain`, `assignInto`, `pick`, `put`), wspólne dla gry i zachowań.
 - `js/engine/game-save.js` — zbieranie i odtwarzanie (`collectSave`, `applySave`), świat przedmiotów.
 - `js/engine/play.js` — `save(slot)`, `restore(slot | zapis)`, `saves()`, zapis automatyczny, F5 / F9, akcje UI gry;
   `js/engine/game.js` — to samo w `window.game`.

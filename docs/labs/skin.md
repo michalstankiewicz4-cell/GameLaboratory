@@ -4,7 +4,7 @@
 with, generated from code — no image files. Like MatKit for models: a surface is a short description (kind, colours,
 pattern, sizes in metres, seed) and the maps are generated from it, seamless, the same every time. Shown on preview
 shapes the size of body parts (a sphere like a head, a capsule like a limb, a knot, a plate) on the labs' shared base
-stage (`js/labs/shared/stage.js`). Settings are kept in the browser (`gameLab.skin.v1`).
+stage (`js/scene/stage.js`). Settings are kept in the browser (`gameLab.skin.v1`).
 
 ## Kinds
 
@@ -33,6 +33,9 @@ mapping: the height map (R channel of the roughness texture) is traced along the
 map is read where the ray hits — so scales and feathers overlap and hide each other at an angle instead of only being
 shaded by the normal map. Depth in metres from the element size (skin: from pores and wrinkles) times *Bumps*. The
 silhouette stays the shape's own.
+
+The normal map's green channel is the drop of height towards larger `v` (up the body); on the PNG preview the first row is at the top, so there it is
+flipped (0.221.2).
 
 ## Inertia
 

@@ -1,5 +1,5 @@
 // Próby naprawionych błędów: film — klatki kluczowe, montaż, scenariusz, nagrywanie, ścieżka dźwiękowa, galeria nagrań.
-// Numery — zgłoszenia z AUDYT_POLIGONU.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.8, commit 912d509).
+// Numery — zgłoszenia z docs/history/audits/p001-p398.md. Na kodzie sprzed naprawy wykazują błąd (sprawdzone na 0.204.8, commit 912d509).
 // Studio, kamera i player w przeglądarce: pages.mjs.
 import { copy } from './env.mjs';
 

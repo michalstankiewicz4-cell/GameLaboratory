@@ -2,7 +2,7 @@
 // a każdy checkbox dokłada klocek StackKit (js/render/materials/stack/). Okno „Klocki” buduje się z BLOCKS i GROUPS, więc
 // nowy klocek nie wymaga zmian tutaj (tylko słowa w ui/i18n/pl/labs/material-stack.js). Dla AI: StackApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage, LIGHTS } from '../shared/stage.js';
+import { createStage, LIGHTS } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { BLOCKS, GROUPS, BASE, normalize, active, createStack, fieldsOf } from '../../render/materials/stack/stack.js';
 import { MATERIALS, material, differences } from '../../render/materials/stack/materials.js';

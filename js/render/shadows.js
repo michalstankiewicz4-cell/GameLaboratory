@@ -1,6 +1,6 @@
 // Cienie słońca: kaskady (SunLight z Three r186 — dwie mapy: ostra przy kamerze, druga dalej, dopasowane do widoku
 // kamery) i miękki półcień, który rośnie z odległością od przeszkody (PCSS — cień ostry przy styku, rozmyty dalej, jak
-// od prawdziwego słońca, tarcza 0,53°). Wspólne dla sceny bazowej (js/labs/shared/stage.js: edytor, gra, laboratoria
+// od prawdziwego słońca, tarcza 0,53°). Wspólne dla sceny bazowej (js/scene/stage.js: edytor, gra, laboratoria
 // na scenie bazowej) i laboratoriów z własnym słońcem.
 //
 // createSun(color, intensity) → słońce zgodne z DirectionalLight w tym, czego używa kod (position, target,

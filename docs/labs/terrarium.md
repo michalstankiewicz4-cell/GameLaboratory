@@ -3,7 +3,7 @@
 Z Tornado.io (GameLaboratory 0.211.0).
 
 Strona: `labs/terrarium.html`. Kod: symulacja `js/behaviors/land/terrarium/terrarium.js` (bez Three.js, da się
-testować w node), obraz `js/models/terrarium/terrarium-mesh.js`, laboratorium `js/labs/terrarium/terrarium.js`,
+testować w node), obraz `js/models/terrarium/terrarium-mesh.js` (dżdżownice i ślimaki: `fauna.js`), laboratorium `js/labs/terrarium/terrarium.js`,
 wygląd `ui/pages/terrarium.css`. Doktor: `node tools/doctor.mjs terrarium/`.
 
 Właściciel, 2026-12-21: „jak labo chemiczne, wybierasz zawartość, generuje się wnętrze, rośliny, ekosystem; słoik stoi

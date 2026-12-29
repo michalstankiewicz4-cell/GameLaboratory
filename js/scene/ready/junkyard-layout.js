@@ -2,7 +2,7 @@
 // brama od strony +z. Położenie obiektu sceny to spód modelu (prefabrykaty junkyard/…): platforma i ogrodzenie mają
 // fundament i słupki w gruncie (spód 0,18 m i 0,35 m pod ziemią — model jak w grze, z początkiem na poziomie gruntu),
 // maszyny stoją na wierzchu platformy (TOP = 0,56 m), pojazd 5 cm nad gruntem. Obrót w stopniach.
-// Wspólne dla sceny (editor/js/scenes/junkyard.js) i generatora stert (tools/junkyard-piles.mjs).
+// Wspólne dla sceny (js/scene/ready/junkyard.js) i generatora stert (tools/junkyard-piles.mjs).
 const TOP = 0.56;   // wierzch platformy (platform.TOP w grze)
 export const PLACES = {
   platform: { pos: [0, -0.182, 0] },

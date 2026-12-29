@@ -11,7 +11,7 @@
 // API (konsola): GraphicsApi.options(), set({ id: wartość }), preset(nazwa), measure() → wyniki, save(nazwa, ids?),
 //   saved(), scene(id)
 import { createGame } from '../../engine/game.js';
-import { SCENES } from '../../../editor/js/scenes/scenes.js';
+import { SCENES } from '../../scene/ready/scenes.js';
 import { installAssets, saveAsset, listAssets, getAsset } from '../../scene/assets.js';
 import { GRAPHICS_OPTIONS, GRAPHICS_GROUPS, GFX_PRESETS, OPTION, sceneHas, optionsFor } from '../../core/graphics-options.js';
 import { createSettings, sanitize, DEFAULTS } from '../../core/settings.js';

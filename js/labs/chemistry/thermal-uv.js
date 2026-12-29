@@ -2,7 +2,7 @@
 // Część laboratorium (chemistry.js): kontekst C (context.js) — nazwy innych części rozpakowane na początku,
 // a te, które powstają później albo się zmieniają, jako C.nazwa; swoje udostępnia przez share.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { UVU } from '../../render/chem/liquid.js';
+import { UVU } from '../../render/chem/vessel-liquid.js';
 import { UV_LAMPS, fluoOf } from '../../behaviors/land/chem/fluo.js';
 import { ENV } from '../../behaviors/land/chem/env.js';
 import { createThermal, THERMAL_CSS } from '../../render/chem/thermal.js';

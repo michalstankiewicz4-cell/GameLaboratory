@@ -1,7 +1,8 @@
 // Silnik GameLaboratory · teksty gry (linia stanu w grze: co się dzieje, prędkość, wysokość…) po angielsku i polsku.
-// Język: pasek menu (window.LabMenu.LANG — edytor, laboratoria), a bez niego (strona gry play.html) adres ?lang=,
-// wybór z przycisku języka zapisany w tej przeglądarce (gamelab.lang) albo język przeglądarki; inaczej angielski.
+// Język (js/core/lang.js): pasek menu, adres ?lang=, wybór zapisany w przeglądarce albo język przeglądarki.
 // t('klucz', { name: … }) — {name} w tekście zastępuje wartość.
+import { lang } from '../core/lang.js';
+
 const TEXT = {
   en: {
     'play.none': 'Nothing to play: no model in the scene has a behaviour.',
@@ -38,15 +39,7 @@ const TEXT = {
     'save.pause': 'Pauza', 'save.every': 'Co {s} s', 'save.ended': 'gra się skończyła', 'save.noSlot': 'ta scena ma {n} slot(y) zapisu', 'save.full': 'pamięć przeglądarki jest pełna',
   },
 };
-function pickLang() {
-  if (window.LabMenu && window.LabMenu.LANG) return window.LabMenu.LANG === 'pl' ? 'pl' : 'en';
-  let q = ''; try { q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch { /* bez adresu */ }
-  if (TEXT[q]) return q;
-  let saved = ''; try { saved = localStorage.getItem('gamelab.lang') || ''; } catch { /* zablokowane */ }
-  if (TEXT[saved]) return saved;
-  return /^pl\b/i.test(navigator.language || '') ? 'pl' : 'en';
-}
-export const lang = pickLang();
+export { lang };
 export function t(key, vars) {
   let s = (TEXT[lang] && TEXT[lang][key]) ?? TEXT.en[key] ?? key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));

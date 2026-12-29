@@ -33,7 +33,7 @@ import { tipperBehavior, dumpsiteBehavior } from './dumpsite.js';
 import { createItemDeform } from '../behaviors/land/deform/item-deform.js';
 import { buildingBehavior } from './building.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
-import { plain, put } from './save.js';
+import { plain, put } from '../core/plain.js';
 
 // złomowisko: przedmioty, maszyny i przeładowarka dzielą jeden świat przedmiotów gry (world.items — land/items.js;
 // liczy go gra raz na klatkę po zachowaniach); moduły przedmiotów (do zgniatania i odlewania sztabek) ładowane raz

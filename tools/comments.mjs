@@ -5,7 +5,7 @@
 //   node tools/comments.mjs            raport (do przejrzenia)
 //   node tools/comments.mjs --origin   także notki o pochodzeniu z innych gier (zwykle prawdziwe)
 // Czyta komentarze (// … i /* … */ w JS i CSS, <!-- … --> w HTML, # … i docstringi w Pythonie) z plików repozytorium
-// poza vendor/, data/, assets/ i sprawdza w nich:
+// poza vendor/, data/, assets/ i pokazami (osobne projekty) i sprawdza w nich:
 //   1. ścieżki plików (js/…, ui/…, labs/…, tools/…, docs/…, editor/…) — czy plik albo folder istnieje (od głównego
 //      folderu albo od folderu pliku);
 //   2. pola obiektów (LabKit.render, Player.updateScoops) — czy nazwa pola występuje w kodzie;
@@ -20,7 +20,7 @@ import { join, dirname, relative, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP_DIRS = new Set(['vendor', '.git', 'node_modules', 'data', 'assets']);
+const SKIP_DIRS = new Set(['vendor', '.git', 'node_modules', 'data', 'assets', 'pokazy', 'kraina-wulkanu']);
 const EXT = ['.js', '.mjs', '.css', '.html', '.py'];
 const W = '[\\p{L}\\p{N}\\p{M}_]', NB = `(?<!${W})`, NA = `(?!${W})`;   // litera słowa i granice słowa (Unicode)
 const rx = (s, f = 'gu') => new RegExp(s.replaceAll('\\b<', NB).replaceAll('\\b>', NA).replaceAll('\\w', W.slice(1, -1)), f);

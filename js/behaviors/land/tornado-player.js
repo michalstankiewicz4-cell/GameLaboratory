@@ -8,7 +8,7 @@
 //   drzewa    wyrywa, gdy R ≥ 0,22 wysokości drzewa (bryła świata zniszczeń); zjada, gdy R ≥ 0,58 wysokości
 // Rzeczy w zasięgu: przedmioty świata przedmiotów (land/items.js — beczki, opony, puszki; trzymane: it.held) i bryły
 // świata zniszczeń (land/destruct/ — odłamki, spadające części, wyrwane drzewa; trzymane: state 'held').
-// Trąba (wygląd i wiatr) to trąba sceny bazowej sterowana stąd (stage.tornadoControl, js/labs/shared/stage.js) — jej wiatr
+// Trąba (wygląd i wiatr) to trąba sceny bazowej sterowana stąd (stage.tornadoControl, js/scene/stage.js) — jej wiatr
 // dostają oba światy brył.
 //   createTornadoPlayer({ control, groundAt, items?, destruct?, trees?, x, z }) → {
 //     P (stan: x, z, vx, vz, V, R, eaten, eatenMass, thrown, time, held, eating), cap,

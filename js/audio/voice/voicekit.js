@@ -123,7 +123,7 @@ function syllablesOf(text) {
  *  f: [F1, F2, F3] }, spółgłoski { k: 'fric' | 'plos' | 'nas', t, c, off }, przerwy { k: 'gap', t, len }; → { ev, end, breath }.
  *  off i breath — przesunięcia w buforze szumu, losowane w tej samej kolejności co przed planem (GameLaboratory 2026-12-18:
  *  ten sam rand daje ten sam głos co dawne babble).
- *  Ten sam plan prowadzi dźwięk (babble) i usta (js/render/film/lipsync.js); rand — generator 0…1 (ziarno). */
+ *  Ten sam plan prowadzi dźwięk (babble) i usta (js/scripts/lipsync.js); rand — generator 0…1 (ziarno). */
 export function planBabble(text, o = {}) {
   const v = normalizeVoice({ ...o, mode: 'formant' }), rand = o.rand || Math.random;
   const syl = syllablesOf(text), ev = [];

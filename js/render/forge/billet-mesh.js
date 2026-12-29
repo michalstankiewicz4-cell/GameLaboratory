@@ -1,6 +1,6 @@
 // Obraz kęsa (ForgeKit): powierzchnia siatki materiału z js/behaviors/land/forge/billet.js, wygładzona (Catmull–Rom),
 // z żarem z prawa Plancka, zgorzeliną, szlifem, wzorem damastu po trawieniu i barwami nalotowymi.
-//   createBilletMesh(billet, { glowK, sub }) → { mesh, update(full), setEtch(minutes), glowAt(T) }
+//   createBilletMesh(billet, { glowK, sub }) → { mesh, update(full), glowAt(T), dispose() }
 //     glowK — ile jednostek sceny na 1 cd/m² (te same, w których światła sceny są w luksach × glowK)
 // Wzór damastu w shaderze: w (współrzędna materiału) → kolejne złożenia od ostatniego wstecz (k części: część = floor(w·k),
 // w = w·k − część) → miejsce w pierwotnym stosie → tekstura stosu (barwa warstwy po trawieniu). Styki niezgrzane —

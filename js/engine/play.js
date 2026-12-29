@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { BEHAVIORS, behaviorOf, bodyRank, JUNK_KIT } from '../scene/behaviors.js';
 import { createItems } from '../behaviors/land/items.js';
-import { LIQUID_TIME } from '../render/liquid.js';
+import { LIQUID_TIME } from '../render/fluid/block-liquid.js';
 import { createInput } from './input.js';
 import { createPlayUI } from './play-ui.js';
 import { t, lang } from './i18n.js';

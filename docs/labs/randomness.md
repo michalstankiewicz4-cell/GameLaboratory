@@ -98,6 +98,6 @@ standardowe: błąd maleje jak 1/√n, więc każda następna cyfra π kosztuje 
 
 ## API
 
-`RandomnessApi`: `set({ … })`, `mode('die' | 'picks')`, `throw()`, `series(N)`, `repeat('table' | 'air')`, `map()`, `drop(N)`, `clear()`,
+`RandomnessApi` (`scene`, `camera` — obiekty Three.js): `set({ … })`, `mode('die' | 'picks')`, `throw()`, `series(N)`, `repeat('table' | 'air')`, `map()`, `drop(N)`, `clear()`,
 `xray(bool)`, `state()`, `advance(s)`, `frame()`, `pause(bool)`, `view(yaw, pitch, d, [x, y, z])`. Ścięcia jako tekst: `cuts:
 'głębokość,kąt,kierunek;…'` dla ścianek 1–6.

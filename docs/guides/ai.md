@@ -9,7 +9,8 @@ repozytorium — [`../../CLAUDE.md`](../../CLAUDE.md); mapa wszystkich dokument�
 
 1. **Otwórz stronę.** Online: <https://michalstankiewicz4-cell.github.io/GameLaboratory/> (strona startowa: wszystkie
    laboratoria, filtr po frazach i kategoriach, gotowe sceny). Gotowa scena od razu w edytorze:
-   `editor/index.html?scene=<id>` (`harbour`, `tornadoWarsaw`, `engine`, `workshop`, `tiledRoom`, `junkyard` — lista: `scenes` w `ui/data/catalog.js`). Lokalnie: `python3 -m http.server 8000` w katalogu repozytorium, potem
+   `editor/index.html?scene=<id>` (`harbour`, `tornadoWarsaw`, `engine`, `workshop`, `strandbeest`, `pascaline`,
+   `stoneCut`, `genetics`, `tiledRoom`, `accelerator`, `junkyard`, `tippingSite` — lista: `scenes` w `ui/data/catalog.js`). Lokalnie: `python3 -m http.server 8000` w katalogu repozytorium, potem
    `http://localhost:8000/` (moduły ES — plik otwarty z dysku nie zadziała).
 2. **Sprawdź, czy strona żyje:** **Konsola** po prawej na pasku narzędzi — dziennik (`window.LabLog.entries`): błędy,
    ostrzeżenia, etapy ładowania, najnowsze na górze. Zakładka **API** w konsoli — polecenia JSON tej strony.
@@ -31,7 +32,7 @@ Jednostki: metry, stopnie, sekundy; Y w górę; kurs 0 — wzdłuż +Z. Teksty i
 
 ### Silnik to narzędzie, nie granica 🤖
 
-(Właściciel, 2026-12-03, z propozycji GPT w `AI_COLLABORATION.md`.) Silnik jest jednym z narzędzi AI, a nie listą
+(Właściciel, 2026-12-03, z propozycji GPT, `docs/history/audits/reviews-1-449.md`.) Silnik jest jednym z narzędzi AI, a nie listą
 jedynych dozwolonych rozwiązań.
 
 - **Najpierw sprawdź, co już jest:** prefabrykaty, polecenia API, zasoby z nazwą, laboratoria (`help`, `prefabs`,
@@ -52,13 +53,22 @@ jedynych dozwolonych rozwiązań.
 | Pojazdy | `vehicles-space.html` · `vehicles-water.html` · `vehicles-land.html` | statki kosmiczne, okręty i roboty morskie, pojazdy drogowe, tramwaj, pociąg, samolot, łaziki, przeładowarka — z jazdą siłami | — | — |
 | Kosmos | `bodies.html`, `systems.html`, `scale.html`, `buildings.html` | ciała niebieskie, układy, skala, moduły bazy | `sky` (niebo kosmosu) | — |
 | Świat | `water.html`, `land.html` · `caves.html` · `surface.html`, `look.html`, `filters.html` | morze, ląd (teren, wody, biomy), jaskinie, powierzchnia planety, pogoda i światło, wygląd kamery | `sea`, `land`, `cave`, `weather`, `look` | `CaveApi` |
-| Świat | `structures.html`, `city.html`, `plants.html`, `items.html` | budowle wodne, budynki miasta (także Warszawa z OpenStreetMap), rośliny i roślinność krajobrazu, przedmioty złomowiska | `building`, `plant`, `vegetation` | `CityApi`, `PlantApi`, `ItemsApi` |
-| Życie | `life.html` · `creator.html` · `human.html`, `gear.html`, `morgue.html` · `walkers.html` · `zombies.html` | zwierzęta, edytor stworów, człowiek, przedmioty bohatera (światło), głowy SDF, postacie SDF z siecią ocen, generator zombie | — | — |
-| Materia | `materials.html`, `chemistry.html`, `building-materials.html`, `art.html`, `pixel.html` | materiały PBR ze starzeniem, chemia (szkło, reakcje), materiały budowlane (cegły, tynk), obrazy i ekspertyza, pixel art | `material`, `image` | `MaterialApi`, `ChemApi`, `BuildingApi`, `ArtApi` |
-| Woksele, efekty | `blocks.html`, `effects.html` · `effects-land.html` | bryły z bloków (ciecze, gaz), efekty (strzały, wybuchy, pola, skok…), ogień na lądzie | `blocks`, `effect` | `BlocksApi`, `EffectsApi` |
-| UI | `gameui.html`, `trees.html` | UI gry (menu, HUD, okna, dialog, skórki i ich dźwięki, głosy, podgląd kontrolek), drzewka ulepszeń | `ui`, `uiskin`, `tree` | `GameUIApi`, `TreeApi` |
-| Dźwięk | `sound.html` · `sound-effects.html` · `sound-speech.html` | muzyka, efekty i tła miejsc, mowa (głosy postaci) | `music`, `sound`, `ambience`, `voice` | `SfxApi`, `VoiceApi` |
+| Świat | `structures.html`, `city.html`, `streets.html`, `interiors.html`, `items.html` | budowle wodne, budynki miasta (także Warszawa z OpenStreetMap) i zniszczenia, ulice, wnętrza (pokój z kafelkami, podziemne laboratorium, studio filmowe), przedmioty złomowiska | `building` | `CityApi`, `StreetsApi`, `InteriorsApi`, `ItemsApi` |
+| Świat | `plants.html`, `biology.html` · `genetics.html` | rośliny i roślinność krajobrazu, rośliny rosnące rok po roku, rośliny z DNA | `plant`, `vegetation` | `PlantApi`, `BiologyApi` |
+| Geologia | `rocks.html` · `minerals.html` | skały na terenie, przecięte kamienie | `rock`, `rocks` | `RocksApi`, `MineralsApi` |
+| Maszyny | `mechanics.html`, `watchmaker.html` | części maszyn, silnik, zegar, płyny, optyka, Warsztat; mechanizm zegarka | `mechpart`, `machine` | `MechanicsApi`, `WatchmakerApi` |
+| Życie | `life.html` · `creator.html` · `human.html`, `skin.html`, `gear.html`, `morgue.html` · `walkers.html` · `zombies.html` | zwierzęta, edytor stworów i prowadzących, człowiek, skóra i sierść, przedmioty bohatera (światło), głowy SDF, postacie SDF z siecią ocen, generator zombie | — | `SkinApi` |
+| Materia | `materials.html`, `material-stack.html` (próba), `atoms.html`, `chemistry.html` · `chem-play.html` · `chem-models.html`, `building-materials.html`, `art.html`, `pixel.html` | materiały PBR ze starzeniem, materiał z klocków, atomy i reakcje jądrowe, chemia (szkło, reakcje), materiały budowlane (cegły, tynk), obrazy i ekspertyza, pixel art | `material`, `chemistry`, `masonry`, `image` | `MaterialApi`, `StackApi`, `AtomsApi`, `ChemApi`, `ChemModelsApi`, `BuildingApi`, `ArtApi` |
+| Woksele, efekty | `blocks.html`, `effects.html` · `effects-land.html` | bryły z bloków (ciecze, gaz), efekty (strzały, wybuchy, pola, skok…), ogień na lądzie | `blocks`, `effect` | `BlocksApi`, `EffectsApi`, `FireApi` |
+| UI | `gameui.html`, `graphics.html`, `trees.html` | UI gry (menu, HUD, okna, dialog, skórki i ich dźwięki, głosy, podgląd kontrolek), opcje grafiki gier z pomiarem, drzewka ulepszeń | `ui`, `uiskin`, `graphics`, `tree` | `GameUIApi`, `GraphicsApi`, `TreeApi` |
+| Dźwięk | `sound.html` · `sound-effects.html` · `sound-speech.html` | muzyka, efekty i tła miejsc, mowa (polska mowa z reguł, głosy postaci) | `music`, `sound`, `ambience`, `voice` | `SfxApi`, `SpeechApi`, `VoiceApi` |
+| Film | `film-camera.html` · `film-studio.html` | kamera filmowa, montaż, scenariusz i odcinki w studiu, MP4 | — | `FilmCameraApi`, `FilmStudioApi` |
 | AI | `lang.html`, `img.html` | małe sieci języka i obrazów, uczone w przeglądarce | — | — |
+| Poligon: zwierzęta i dąb | `birds.html`, `rodents.html`, `reptiles.html`, `frogs.html`, `animal-genetics.html`, `oak.html`, `oak-beauty.html`, `city-pigeon.html`, `pigeon-beauty.html` | dziesięć gatunków z danych, zwierzę z DNA, dąb z symulacji, gołębie; wersje z upiększeniami | — | w dokumencie laboratorium (np. `BirdsApi`, `OakApi`) |
+| Poligon: lot, ogień, przyroda | `rocket.html`, `sounding-rocket.html`, `orbital-rocket.html`, `fireworks.html`, `forge.html`, `terrarium.html`, `engine.html` | rakiety z sił, fajerwerki, kucie i hartowanie, terrarium w słoiku, silnik spalinowy | — | `RocketApi`, `LaunchApi`, `FireworksApi`, `ForgeApi`, `TerrariumApi`, `EngineApi` |
+| Poligon: gry i losowość | `randomness.html`, `blackjack.html`, `war.html` | kostka i igła Buffona, nauka liczenia kart, gra strategiczna na mapie Europy | — | `RandomnessApi`, `BlackjackApi`, `WarApi` |
+
+Laboratoria z kategorii Poligon i pokazy (`pokazy/`, `kraina-wulkanu/`) nie są jeszcze częściami sceny: ogląda się je u siebie.
 
 Laboratoria bez API mają okna z suwakami i **Copy settings (JSON)** albo zapis pod nazwą. Narzędzia: **edytor sceny**
 (`editor/index.html`), **lekarz sceny** (`editor/index.html?doctor`), **doktor modeli** (`tools/doctor.html`),
@@ -92,6 +102,7 @@ jeden krok cofania.
   warianty (ten sam początek, inne polecenia) i znajdziesz krok, od którego coś poszło inaczej. Bez `"dry"` — odtworzenie
   na scenie (jeden krok cofania). Zmiany zrobione w oknach edytora dziennik zapisuje jako stan sceny przed następnym
   poleceniem; polecenia gry i widoku (`play`, `camera`…) przy odtwarzaniu są pomijane.
+
 Najważniejsze polecenia (pełna tabela: [`../../editor/README.md`](../../editor/README.md), „API dla AI”):
 
 | Polecenie | Co robi |
@@ -106,10 +117,10 @@ Najważniejsze polecenia (pełna tabela: [`../../editor/README.md`](../../editor
 | `effect { effect, from, to \| at, path }`, `sound { sound, at }`, `music { play \| action }` | efekt z laboratorium efektów, dźwięk w miejscu, muzyka w grze |
 | `ui { say: { who, text, choices, voice } \| log \| banner \| show \| open … }` | UI gry sceny (w grze) |
 | `check` | lekarz sceny: problemy i proponowane poprawki (niczego nie zmienia) |
+| `events [n]` | ostatnie zdarzenia szyny (akcje, efekty, wybory w dialogu) |
 
 Scena złożona przez API gra się też bez edytora: przycisk **Graj jako gra** albo `play.html?saved` (silnik `js/engine/game.js`,
 [engine-api.md](engine-api.md)).
-| `events [n]` | ostatnie zdarzenia szyny (akcje, efekty, wybory w dialogu) |
 
 Rodziny prefabrykatów: `sea/`, `road/`, `tram/`, `train/`, `air/`, `structures/`, `weapons/`, `space/`, `marine/`,
 `rovers/`, `plants/`, `rocks/`, `caves/`, `base/`, `bodies/`, `humans/`, `creatures/`, `blocks/`, `junkyard/`, `city/`, `houses/`
@@ -117,12 +128,13 @@ Rodziny prefabrykatów: `sea/`, `road/`, `tram/`, `train/`, `air/`, `structures/
 `building/` (mur i plac budowy z laboratorium materiałów budowlanych), `weather/` (trąba gracza).
 Zachowania (fizyka): okręt i mała jednostka na wodzie, jazda po lądzie, lot, ciąg w próżni, lądowanie, orbita, budowa,
 przeładowarka, przedmioty i maszyny złomowiska, zniszczenie budynków (tornado z pogody sceny), układ silnika (fizyka i obwód,
-obsługa myszą) — [`../behaviors/README.md`](../behaviors/README.md). Gotowe sceny do nauki: edytor → Sceny… (Port, Tornado
-z miastem, Układ silnika).
+obsługa myszą) — [`../behaviors/README.md`](../behaviors/README.md). Gotowe sceny do nauki: edytor → Sceny… (np. Port,
+Tornado nad Warszawą, Układ silnika, Strandbeest, Warsztat).
 
 ## 4. API laboratoriów
 
-Każde jest też w zakładce **API** konsoli swojego laboratorium (JSON). Wywołania asynchroniczne — `await`.
+Tu są te, które dają zasób do sceny; pozostałe (tabela w części 2) opisuje dokument laboratorium. Większość jest też w zakładce **API** konsoli
+swojego laboratorium (JSON). Wywołania asynchroniczne — `await`.
 
 | API | Laboratorium | Najważniejsze | Przykład |
 |---|---|---|---|
@@ -199,7 +211,7 @@ wybór gracza przychodzi jako zdarzenie (`events`).
   `signals`, `vars` — [`../scene/rules.md`](../scene/rules.md). Role graczy i sieć — jeszcze nie.
 - **Zapis gry** (w czasie gry): `save` (slot, napis; `data: true` — zwraca zapis), `restore` (slot albo zapis), `saves`;
   ustawienia sceny — `saveSettings` (sloty, zapis automatyczny, F5 / F9) — [`../scene/save.md`](../scene/save.md).
-- **Jeszcze nie ma:** chodu ludzi i stworów, pociągu w scenie (potrzebny tor), drugiego etapu budynków dla CityExplorer — lista: [`../../TODO.md`](../../TODO.md), plan:
+- **Jeszcze nie ma:** chodu ludzi i stworów jako zachowania (gracz w pierwszej osobie chodzi — `humans/player`), pociągu w scenie (potrzebny tor), drugiego etapu budynków dla CityExplorer — lista: [`../../TODO.md`](../../TODO.md), plan:
   [`lab-breakdown.md`](lab-breakdown.md), [`engine-architecture.md`](engine-architecture.md).
 - **Fizyka jest prawdziwa** (siły, nie skrypty): samolot z kółkiem ogonowym rozbije się, jeśli na rozbiegu nie trzymać
   steru wysokości; okręt osiądzie na mieliźnie. To wynik sił, nie błąd.

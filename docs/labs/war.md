@@ -27,7 +27,8 @@ Kraje, regiony, drogi, tory i odległości są prawdziwe. **Armie są umowne**: 
 - **Kamera:** przeciąganie — przesuwanie, prawy przycisk albo Shift — obrót i nachylenie, kółko — zbliżenie, WASD, Q / E, R / F. Od całej
   planety do 150 m nad ziemią. **Leć do…**: koszary, najbliższa walka, kolumna w drodze.
 - **Kliknięcie:** znak batalionu (nad 2,6 km) albo pojedynczy żołnierz z bliska. Okna: Wojna, Oddział, Wydarzenia, Ustawienia.
-- Dla AI: `WarApi` — `play`, `pause`, `speed`, `side`, `go`, `look`, `select`, `find`, `at`, `skip(sekundy)`, `state`, `new`.
+- Dla AI: `WarApi` — `play`, `pause`, `speed`, `side`, `go`, `look`, `select`, `find`, `at`, `skip(sekundy)`, `state`, `new`, `set({ … })` (ustawienia okien), `countries()`, `regions()`,
+  `freeze(bool)` i `frame()` (klatka od razu, do zrzutów), `ready()`.
 
 ## Mapa
 

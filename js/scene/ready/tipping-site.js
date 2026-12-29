@@ -4,9 +4,9 @@
 // w skrzyni). W ▶ Graj śmieciarki jadą po kolei: wjazd na oś, cofanie po rampie do krawędzi, klapa, wywrót, płyta
 // dopycha resztę, odjazd; następna rusza, gdy poprzednia stanie. Kamera z boku skarpy: widać śmieciarkę i miejsce,
 // w które spadają śmieci (reguła na starcie gry).
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
-import { MODELS } from '../../../js/models/junkyard/registry.js';   // nazwy przedmiotów
-import { lcg } from '../../../js/core/rng.js';
+import { emptyScene, makeObject } from '../scene-data.js';
+import { MODELS } from '../../models/junkyard/registry.js';   // nazwy przedmiotów
+import { lcg } from '../../core/rng.js';
 
 const NAMES = Object.fromEntries(MODELS.map((m) => [m.id, m.name]));
 // ładunek jednej śmieciarki: rodzaj, liczba, wysokość leżącego przedmiotu [m] (z półwymiarów zderzacza gry)

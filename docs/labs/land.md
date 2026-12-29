@@ -168,7 +168,7 @@ depth, roughness, erosion, size, resolution, edge; RegionKit waters and biome) u
 
 ## Shared base stage (1.4.1)
 
-The lab stands on the base stage of the scene editor (`js/labs/shared/stage.js`): sky, light, fog, the sea and the
+The lab stands on the base stage of the scene editor (`js/scene/stage.js`): sky, light, fog, the sea and the
 terrain come from it (`stage.setWorld(T)` builds the terrain, water regions, biomes and buoys from the generated
 world; the sea knows the terrain). The lab's options of the stage: a far horizon (sky 20 km, sea 16 km), standing
 waves, the haze thinning with the camera's height. So the scene editor shows a saved land exactly as here.

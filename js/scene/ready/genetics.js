@@ -3,7 +3,7 @@
 // te same, które bada doktor modeli: dąb z liśćmi brzozy i kwiatami róży, róża z koszyczkami słonecznika, słonecznik
 // z liśćmi brzozy i kwiatem tulipana, wierzba z kwiatami tulipana i kolcami róży. W edytorze stoją dorosłe (lato);
 // ▶ Graj — rosną od nasion rok po roku (czynności: wzrost, tempo, pory roku, od nasiona). Geny — w oknie Właściwości.
-import { emptyScene, makeObject } from '../../../js/scene/scene-data.js';
+import { emptyScene, makeObject } from '../scene-data.js';
 
 export const GENETICS_PLANTS = [
   ['D---BDR-D', 'Oak · birch leaves · rose flowers', [-9, 0, 0]],
