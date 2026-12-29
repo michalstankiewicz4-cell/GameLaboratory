@@ -1825,6 +1825,64 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "pokazy/scp/index.html",
+      "blank": true,
+      "cat": "shows",
+      "name": "SCP in containment",
+      "namePl": "SCP w celi",
+      "doc": "pokazy/README.md",
+      "desc": "SCP-953, a vixen with nine tails, and SCP-999, a friendly orange slime, each in its cell. Based on the SCP Wiki.",
+      "descPl": "SCP-953, lisica z dziewięcioma ogonami, i SCP-999, przyjazny pomarańczowy śluz, każde w swojej celi. Na podstawie SCP Wiki.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "SCP",
+        "lis",
+        "śluz",
+        "potwory",
+        "horror"
+      ],
+      "saved": [
+        "gameLab.pokazy.scp."
+      ],
+      "art": {
+        "bg": [
+          "#8a8f88",
+          "#33383a"
+        ],
+        "svg": "<g transform=\"rotate(-80 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(-60 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(-40 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(-20 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(0 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(20 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(40 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(60 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><g transform=\"rotate(80 100 88)\"><ellipse cx=\"100\" cy=\"46\" rx=\"7.5\" ry=\"30\" fill=\"#c4541c\"/><ellipse cx=\"100\" cy=\"23\" rx=\"5.5\" ry=\"9\" fill=\"#efe8dc\"/></g><path d=\"M84 100V66q0-10 16-10t16 10v34Z\" fill=\"#d8622a\"/><path d=\"M92 100V70q8 8 16 0v30Z\" fill=\"#efe8dc\"/><path d=\"M82 38l4-16 10 9h8l10-9 4 16-10 18q-8 7-16 0Z\" fill=\"#d8622a\"/><path d=\"M88 46q12 6 24 0l-5 9q-7 6-14 0Z\" fill=\"#efe8dc\"/><path d=\"M90 40l6 2M110 40l-6 2\" stroke=\"#1a1210\" stroke-width=\"2.2\"/><circle cx=\"100\" cy=\"55\" r=\"2.4\" fill=\"#1a1210\"/>"
+      }
+    },
+    {
+      "file": "pokazy/fobie/index.html",
+      "blank": true,
+      "cat": "shows",
+      "name": "Phobias",
+      "namePl": "Fobie",
+      "doc": "pokazy/README.md",
+      "desc": "Monsters made of fears: the Hollower (trypophobia, clustered holes) and the Snuffer, who puts out the light.",
+      "descPl": "Potwory zrobione z lęków: Dziuplak (trypofobia, skupiska otworów) i Gaśnik, który gasi światło.",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "phrases": [
+        "fobie",
+        "potwory",
+        "horror",
+        "strach",
+        "ciemność"
+      ],
+      "saved": [
+        "gameLab.pokazy.fobie."
+      ],
+      "art": {
+        "bg": [
+          "#4a3a22",
+          "#0d0a08"
+        ],
+        "svg": "<path d=\"M100 34L36 104h128Z\" fill=\"#e8c473\" opacity=\".38\"/><path d=\"M84 36q3-12 16-14 13 2 16 14Z\" fill=\"#2c3a34\"/><path d=\"M100 0v22\" stroke=\"#2c3a34\" stroke-width=\"2\"/><path d=\"M84 104l5-34-6-6-10 26-3 12M89 70l4-32h7l5 32 5 34M105 62l8 18-2 12\" fill=\"none\" stroke=\"#0d0b0b\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"74\" cy=\"15\" r=\"3\" fill=\"#eef0d0\"/><circle cx=\"84\" cy=\"13\" r=\"2\" fill=\"#eef0d0\"/>"
+      }
+    },
+    {
       "file": "pokazy/swiat-z-funkcji/index.html",
       "blank": true,
       "cat": "shows",
@@ -2489,6 +2547,14 @@ window.GameLabCatalog =
     "linia": "line",
     "kreskówka": "cartoon",
     "krew": "blood",
+    "SCP": "SCP",
+    "lis": "fox",
+    "śluz": "slime",
+    "potwory": "monsters",
+    "horror": "horror",
+    "fobie": "phobias",
+    "strach": "fear",
+    "ciemność": "darkness",
     "osocze": "plasma",
     "białka": "proteins",
     "serce": "heart",

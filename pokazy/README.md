@@ -1,6 +1,6 @@
 # Pokazy
 
-Piętnaście osobnych scen w przeglądarce, które powstały jako artefakty Claude'a w grudniu 2026.
+Siedemnaście osobnych scen w przeglądarce, zrobionych przez Claude'a w grudniu 2026 (większość powstała jako artefakty).
 
 **Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
 z plików GameLaboratory, a GameLaboratory z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; GameLaboratory ma r186).
@@ -20,6 +20,8 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
 | [`dab/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/dab/) | Dąb od żołędzia, z tempem czasu i porami roku | three.js |
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek; po polsku i angielsku | samo WebGL 2 |
 | [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
+| [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, i SCP-999, pomarańczowy śluz; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
+| [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia) i Gaśnik (lęk przed ciemnością); po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
@@ -82,5 +84,17 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: główny [`LICENSE`](../LICENSE), część 4.
+- `scp/`: jedna cela (`pokoj.js`) i spis SCP w `app.js` (`SPIS`); nowy SCP to plik z tym samym interfejsem co `lis.js`: `meble`, `napis`, `swiatlo`, `kamera`,
+  `krok`, `cien`, `rysuj`, `zachowania`, a do tego teksty w `jezyk.js`, wpis w `LICENSE` i numer w `guziki()`. `silnik.js`: jeden panel w suficie liczony dokładnym wzorem,
+  cienie o miękkości z wymiarów panelu, zasłanianie w kątach, głębia ostrości. SCP-953: `lis-cialo.js` buduje siatkę z prostych kształtów na kościach (wymiary lisa rudego,
+  8 kg), `lis-ruch.js` liczy pozy, chód (nogi z odwrotnej kinematyki) i ogony na sprężynach, `lis.js` rysuje futro z warstw. SCP-999: kule na sprężynach zlane w jeden
+  kształt, liczony promieniami w shaderze; światło wchodzi w głąb i gaśnie według grubości. Z opisów na SCP Wiki wzięte są: cela, futon, koce, woda, wątroba, książka
+  i wino śliwkowe jako nagrody, wymiary i masa śluzu, słodycze, dwa ramiona do uścisku i trzecie do głaskania. Od nas: wygląd celi i napisy na ścianie, barwa futra
+  zwykłego lisa. Pominięte brutalne wątki opisu SCP-953. Folder jest na licencji CC BY-SA 3.0. Zapisuje `gameLab.pokazy.scp.jezyk` i `.jakosc`.
+- `fobie/`: ten sam silnik obrazu (kopia, z lampą na kablu zamiast panelu), stary pokój w `pokoj.js`, wspólne bryły i kości w `bryla.js`. Potwory są wymyślone przez Claude'a
+  i celowo niesymetryczne (właściciel). Dziuplak (`dziuplak.js`): otwory rozrzucone losowo na skórze bez nachodzenia; w każdym shader liczy jamkę, ziarno albo oko; stopy stoją,
+  dopóki ciało nie odjedzie za daleko, i wtedy robią krok. Gaśnik (`gasnik.js`): głowa jest nad kloszem, więc widać tylko oczy; sięga do żarówki, gasi ją i zmienia miejsce
+  po ciemku. Światło ściemnia się płynnie, bez migania. Na wejściu jest ostrzeżenie z wyborem potwora, żeby nikt nie trafił na skupiska otworów przypadkiem; obrazek w katalogu
+  też ich nie pokazuje. Bryły liczą się w wątku `watek.js` (kilka sekund). Zapisuje `gameLab.pokazy.fobie.jezyk` i `.jakosc`.
 - `krew/dane/bialka.bin`: z Protein Data Bank (CC0): 2BXG, 5DK3, 1EI3.
 - Reszta (pszczoła, pelikan, gołąb, dąb, komórki, krew, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt, Kreska) jest liczona kodem.

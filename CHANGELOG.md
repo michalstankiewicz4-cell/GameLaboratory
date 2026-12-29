@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.212.0 — 2026-12-29 (pokazy „SCP w celi” i „Fobie”)
+
+- **Pokaz „SCP w celi”** (`pokazy/scp/`): cela 4 × 3 × 3 m i przełącznik SCP. **SCP-953**, lisica z dziewięcioma ogonami (futro z warstw, ogony na sprężynach;
+  siedzi, chodzi, leży), i **SCP-999**, półprzezroczysty śluz (odpoczywa, pełza, wita się, je cukierki). Na podstawie SCP Wiki, licencja CC BY-SA 3.0.
+- **Pokaz „Fobie”** (`pokazy/fobie/`): potwory z lęków, niesymetryczne. **Dziuplak** (trypofobia): pięć nierównych kończyn i ponad 3 tysiące otworów, z których
+  wyglądają oczy. **Gaśnik** (lęk przed ciemnością): gasi lampę i pojawia się gdzie indziej. Przed wejściem ostrzeżenie i wybór potwora.
+- Oba otwierają się w nowym oknie, wykrywają język przeglądarki i mają przełącznik PL / EN.
+
 ## Program 0.211.0 — 2026-12-29 (przeprowadzka z poligonu: reszta laboratoriów)
 
 - **Kuźnia**: stal z pierwiastków, piec, młot i kowadło z widoku pierwszej osoby; damast, hartowanie, szlif.

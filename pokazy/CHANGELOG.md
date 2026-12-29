@@ -1,5 +1,10 @@
 # Zmiany
 
+## 2026-12-29
+
+- „SCP w celi”: nowy pokaz, SCP-953 i SCP-999.
+- „Fobie”: nowy pokaz, Dziuplak i Gaśnik.
+
 ## 2026-12-28
 
 - „Krew w powiększeniu”: nowy pokaz.

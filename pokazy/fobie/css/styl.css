@@ -1,0 +1,33 @@
+:root{color-scheme:dark;--ink:#f2f1ec;--bg:#0e1112d9;--ln:#ffffff2e;--ak:#d9b56a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d0e;color:var(--ink);font:500 15px/1.35 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+#c:active{cursor:grabbing}
+#c:focus-visible{outline:2px solid var(--ak);outline-offset:-3px}
+#zas{position:fixed;inset:0;background:#0b0d0e;opacity:0;pointer-events:none;transition:opacity .25s}
+#zas.on{opacity:1}
+.hud{position:fixed}
+p{margin:0}
+#gora{inset-inline-start:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));width:min(300px,calc(100vw - 40px));pointer-events:none;background:var(--bg);border-radius:6px;padding:13px 16px 13px}
+#gora h1{font-size:27px;line-height:1.05;font-weight:700;margin:0 0 3px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#gora b{display:block;font-weight:600;color:var(--ak);margin-bottom:6px}
+#gora p{color:#d3d3cd;font-size:14px;text-wrap:pretty}
+#hin{left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);transform:translateX(-50%);background:var(--bg);border-radius:6px;padding:8px 13px;font-size:14px;pointer-events:none;transition:opacity .8s;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+#hin.koniec{opacity:0}
+#ui{left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:0 12px;pointer-events:none}
+#ui>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:auto}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:6px;min-height:42px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{background:#272c2e}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ak);outline-offset:2px}
+option{background:#0e1112}
+button[aria-pressed=true]{background:#eceae2;color:#14181a;border-color:#eceae2}
+#scp button{font-weight:700;font-variant-numeric:tabular-nums;min-width:112px}
+#scp button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#1c1405}
+#lad{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#0b0a09;padding:24px;text-align:center;font-size:17px}
+#lad p{max-width:34em}
+#wej{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#lad:not(.blad):not(.wejscie) p{animation:o 1.2s ease-in-out infinite alternate}
+@keyframes o{from{opacity:.45}}
+@media (max-width:900px){#hin{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 164px)}}
+@media (max-width:640px){#gora{padding:10px 13px}#gora h1{font-size:22px}#gora p{font-size:13px}button,select{padding:0 11px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){#lad p{animation:none!important}#zas{transition:none}}
