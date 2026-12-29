@@ -74,6 +74,9 @@ function sweep(sections, opts) {
   const frameAt = (T) => {
     let A2 = front.clone().addScaledVector(T, -front.dot(T));
     if (A2.lengthSq() < 1e-6) A2 = V3(0, 1, 0).addScaledVector(T, -T.y);
+    // the line runs along the front axis, straight up: the last ring's side, or z
+    if (A2.lengthSq() < 1e-6 && rings.length) { const L = rings[rings.length - 1].A2; A2 = L.clone().addScaledVector(T, -L.dot(T)); }
+    if (A2.lengthSq() < 1e-6) A2 = V3(0, 0, 1).addScaledVector(T, -T.z);
     A2.normalize();
     const A1 = new THREE.Vector3().crossVectors(A2, T).normalize();
     return [A1, A2];
@@ -158,10 +161,15 @@ function merge(geos) {
   const names = Object.keys(geos[0].attributes), out = new THREE.BufferGeometry(), idx = [];
   let base = 0;
   names.forEach((nm) => {
-    const a0 = geos[0].attributes[nm], arrs = geos.map((g) => g.attributes[nm].array);
-    const len = arrs.reduce((s, a) => s + a.length, 0), Arr = a0.array.constructor, buf = new Arr(len);
-    let o = 0; arrs.forEach((a) => { buf.set(a, o); o += a.length; });
-    out.setAttribute(nm, new THREE.BufferAttribute(buf, a0.itemSize));
+    const a0 = geos[0].attributes[nm], ats = geos.map((g) => g.attributes[nm]), Arr = a0.array.constructor;
+    if (ats.every((a) => !a.isInterleavedBufferAttribute && a.array.constructor === Arr && a.normalized === a0.normalized)) {
+      const buf = new Arr(ats.reduce((s, a) => s + a.array.length, 0)); let o = 0; ats.forEach((a) => { buf.set(a.array, o); o += a.array.length; });
+      out.setAttribute(nm, new THREE.BufferAttribute(buf, a0.itemSize, a0.normalized)); return;
+    }
+    // different kinds of numbers (e.g. normalized 0…65535 and plain 0…1): read as what they mean, into floats
+    const S = a0.itemSize, buf = new Float32Array(ats.reduce((s, a) => s + a.count, 0) * S); let o = 0;
+    ats.forEach((a) => { for (let i = 0; i < a.count; i++) for (let k = 0; k < S; k++) buf[o++] = a.getComponent(i, k); });
+    out.setAttribute(nm, new THREE.BufferAttribute(buf, S));
   });
   geos.forEach((g) => {
     const ix = g.index ? g.index.array : [...Array(g.attributes.position.count).keys()];
@@ -490,9 +498,11 @@ function build(id, params, opts) {
   c.def = def; c.params = p;
   c.phase = 0;
   const move = MOVES[(def.moves || [])[0]];
-  c.animate = (t, dt, state) => {
-    const r = move ? move.animate(c, t, dt, state || {}) : null;
-    if (c.face) c.face.update(t, dt, Object.assign({ gait: (state || {}).gait }, state));   // a face: blinks, glances, expressions
+  c.animate = (t, dt, state0) => {
+    // numbers that are not numbers would stay in the gait's memory for good: they count as not given (the move's default)
+    const state = Object.assign({}, state0); for (const k of ['speed', 'curv']) if (k in state && !Number.isFinite(state[k])) delete state[k];
+    const r = move ? move.animate(c, t, dt, state) : null;
+    if (c.face) c.face.update(t, dt, state);   // a face: blinks, glances, expressions
     return r;
   };
   c.dispose = () => {

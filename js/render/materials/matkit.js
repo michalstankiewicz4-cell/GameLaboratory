@@ -124,7 +124,7 @@ export function normalize(def = {}) {
   // tekst, który nie jest liczbą — wartość domyślna; puste pole (null) — 0
   const fin = (f) => { const x = nv(d[f]); return Number.isFinite(x) ? x : d[f] == null ? 0 : DEFAULTS[f]; };
   for (const f of ['roughness', 'metalness', 'wear', 'dirt', 'rust', 'coat', 'coatRough']) d[f] = clamp(fin(f));
-  d.bump = d.bump == null ? DEFAULTS.bump : clamp(fin('bump'), 0, 3); d.tile = clamp(nv(d.tile) || 1, 0.05, 50); d.seed = Math.max(1, Math.round(nv(d.seed) || 1));
+  d.bump = d.bump == null ? DEFAULTS.bump : clamp(fin('bump'), 0, 3); d.tile = clamp(nv(d.tile) || 1, 0.05, 50); { const s = nv(d.seed); d.seed = Number.isFinite(s) ? clamp(Math.round(s), 1, 1e9) : 1; }
   if (typeof d.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color)) d.color = DEFAULTS.color;
   if (typeof d.color2 !== 'string' || !/^#[0-9a-f]{6}$/i.test(d.color2)) d.color2 = DEFAULTS.color2;
   return d;
@@ -299,7 +299,7 @@ export function ormData(m) {
 }
 const dataTex = (data, res, srgb) => {
   const t = new THREE.DataTexture(data, res, res, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = anisotropy();
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = anisotropy(); t.userData.aniso0 = 16;   // filtrowanie zawsze według ustawień i karty (js/render/game-graphics.js), nie według jakości z chwili budowy
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
 };
 
@@ -339,15 +339,15 @@ const fill = (res, r, g, b) => { const a = new Uint8Array(res * res * 4); for (l
 
 export function makeMaterial(def, { res: res0 = 512, tile, sync = false } = {}) {
   const res = textureRes(res0);   // jakość tekstur silnika (js/render/quality.js): niska — połowa rozdzielczości
-  let maps = null, d, map, normalMap, orm;
+  let maps = null, d, map, normalMap, orm, job = null;
   if (sync || !POOL || broken) {
     maps = generate(def, res); d = maps.def;
     map = dataTex(new Uint8Array(maps.albedo.buffer.slice(0)), res, true); normalMap = dataTex(normalData(maps), res); orm = dataTex(ormData(maps), res);
   } else {
     d = normalize(def); const c = hex(d.color).map((x) => Math.round(x * 255));
     map = dataTex(fill(res, c[0], c[1], c[2]), res, true); normalMap = dataTex(fill(res, 128, 128, 255), res); orm = dataTex(fill(res, 255, Math.round(clamp(d.roughness, 0.03, 1) * 255), Math.round(d.metalness * 255)), res);
-    const job = { id: ++jobId, def, res, fail: (e) => { if (typeof window !== 'undefined' && window.LabLog) window.LabLog.add('warn', 'MatKit worker: ' + (e.message || e)); },
-      done: (r) => { map.image.data.set(r.albedo); normalMap.image.data.set(r.normal); orm.image.data.set(r.orm); map.needsUpdate = normalMap.needsUpdate = orm.needsUpdate = true; } };
+    job = { id: ++jobId, def, res, fail: (e) => { if (typeof window !== 'undefined' && window.LabLog) window.LabLog.add('warn', 'MatKit worker: ' + (e.message || e)); },
+      done: (r) => { if (job.dead) return; map.image.data.set(r.albedo); normalMap.image.data.set(r.normal); orm.image.data.set(r.orm); map.needsUpdate = normalMap.needsUpdate = orm.needsUpdate = true; } };
     waiting.add(job.id); queue.push(job); pump();
   }
   const phys = d.coat > 0 || d.kind === 'honey';   // lakier i miód potrzebują pełnego modelu PBR; reszta zostaje przy tańszym
@@ -360,7 +360,7 @@ export function makeMaterial(def, { res: res0 = 512, tile, sync = false } = {}) 
   if (d.kind === 'paper') translucent(material, { amount: 0.35, tint: [1, 0.97, 0.9] });   // kartka pod światło (js/render/translucency.js)
   const textures = { map, normalMap, orm };
   // mapy w liczbach (podgląd map, wypalanie): przy generowaniu w wątku — policzone tutaj dopiero, gdy ktoś o nie zapyta
-  return { material, textures, get maps() { return maps || (maps = generate(def, res)); }, dispose() { material.dispose(); Object.values(textures).forEach((t) => t.dispose()); } };
+  return { material, textures, get maps() { return maps || (maps = generate(def, res)); }, dispose() { if (job) { job.dead = true; const i = queue.indexOf(job); if (i >= 0) { queue.splice(i, 1); waiting.delete(job.id); settled(); } } material.dispose(); Object.values(textures).forEach((t) => t.dispose()); } };
 }
 
 // podglądy map jako canvas 2D (okno Mapy w laboratorium, eksport PNG)

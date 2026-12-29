@@ -79,7 +79,7 @@ export function mergeBoxes(list) {
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); out.userData.boxes = list.length;   // the doctor names and tests each box (tools/doctor/modeldoctor.js)
   return out;
 }
 

@@ -60,8 +60,11 @@ export function scatterRocks(T, x0, z0, x1, z1, def = {}, seed = 1) {
     const screeK = D.scree * (Math.min(1, Math.max(0, (sl - 0.35) / 0.5)) * 1.2 + beach * 0.6 + 0.06);
     const n = Math.floor(screeK * 1.5 + r());
     for (let i = 0; i < n; i++) {
-      const qx = px + (r() - 0.5) * step, qz = pz + (r() - 0.5) * step;
-      out.push({ kind, shape: 'pebble', v: Math.floor(r() * VARIANTS), x: qx, y: sampleHeight(T, wrap(qx), wrap(qz)), z: qz, s: 0.05 + 0.3 * Math.pow(r(), 2.2), yaw: r() * 6.283, gx, gz, shade: r(), scree: true });
+      const qx = px + (r() - 0.5) * step, qz = pz + (r() - 0.5) * step, v = Math.floor(r() * VARIANTS), sz = 0.05 + 0.3 * Math.pow(r(), 2.2), yaw = r() * 6.283, shade = r();
+      // po rozrzuceniu jeszcze raz: na mapie, nad wodą, nachylenie w tym miejscu
+      const wx = wrap(qx), wz = wrap(qz); if (!T.wrap && (wx < 0 || wz < 0 || wx >= size || wz >= size)) continue;
+      const y = sampleHeight(T, wx, wz); if (y < 0.3) continue;
+      out.push({ kind, shape: 'pebble', v, x: qx, y, z: qz, s: sz, yaw, gx: (sampleHeight(T, wrap(wx + e), wz) - y) / e, gz: (sampleHeight(T, wx, wrap(wz + e)) - y) / e, shade, scree: true });
     }
   }
   return out;
@@ -134,6 +137,6 @@ export function createRockField(scene) {
       if ((sortT -= dt) <= 0) { sortT = 0.5; refresh(camera); }
     },
     set visible(b) { group.visible = b; },
-    dispose() { clear(); scene.remove(group); },
+    dispose() { clear(); land = def = null; scene.remove(group); },   // potem update() nic nie robi (do następnego set)
   };
 }

@@ -547,7 +547,7 @@ function strandRoots(geometry, d, seed) {
   const cum = new Float64Array(tri), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   let area = 0;
   for (let t = 0; t < tri; t++) { a.fromBufferAttribute(pos, at(t * 3)); b.fromBufferAttribute(pos, at(t * 3 + 1)); c.fromBufferAttribute(pos, at(t * 3 + 2)); area += b.sub(a).cross(c.sub(a)).length() / 2; cum[t] = area; }
-  const perCm2 = (d.density / 4) ** 2, n = Math.max(100, Math.min(MAX_STRANDS, Math.round(area * 1e4 * perCm2)));
+  const perCm2 = (d.density / 4) ** 2, n = area > 0 ? Math.max(100, Math.min(MAX_STRANDS, Math.round(area * 1e4 * perCm2))) : 0;   // bez powierzchni — bez włosów
   const r = rng(seed), R = new Float32Array(n * 3), Nn = new Float32Array(n * 3), U = new Float32Array(n * 2), Rd = new Float32Array(n * 4), Cl = new Float32Array(n * 3);
   const p = new THREE.Vector3(), q = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
@@ -588,7 +588,7 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
   textures.inj = inj ? injTex(inj.col, true) : one([0, 0, 0, 0]); textures.injN = inj ? injTex(inj.nrm) : one([128, 128, 255, 255]); textures.injR = inj ? injTex(inj.rgh) : one([128, 0, 0, 255]);
   const injU = { tInj: { value: textures.inj }, tInjN: { value: textures.injN }, tInjR: { value: textures.injR } };
   const repeat = new THREE.Vector2(1, 1), reliefU = { value: 0 }, depth = reliefDepth(d);
-  let material = null, furU = null, under = null;
+  let material = null, furU = null, under = null, furMat = null;
   if (d.kind === 'skin') {
     material = new THREE.MeshPhysicalMaterial({ map, normalMap, normalScale: new THREE.Vector2(1, 1), roughnessMap: rm, roughness: 1, metalness: 0,
       sheen: d.scatter * 0.5, sheenColor: new THREE.Color(1, 0.55, 0.45), sheenRoughness: 0.6, clearcoat: d.oil * 0.25, clearcoatRoughness: 0.35 });
@@ -598,7 +598,7 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
     furU = { uLen: { value: d.length }, uTime: { value: 0 }, uWet: { value: d.wet }, uStrandRep: { value: new THREE.Vector2(1, 1) }, uWidth: { value: 0.0006 },
       uGrav: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uSpin: { value: new THREE.Vector3() }, uLag: { value: new THREE.Vector3() },
       tStrand: { value: textures.strand }, uRoot: { value: maps.underColor } };
-    material = d.furMode === 'strands' ? strandMaterial(map, furU) : furMaterial(map, textures.strand, furU);
+    furMat = (U) => (d.furMode === 'strands' ? strandMaterial(map, U) : furMaterial(map, textures.strand, U)); material = furMat(furU);
     under = new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0, color: new THREE.Color().setScalar(maps.underColor) });   // skóra pod sierścią
     wetten(under, d.wet); addInjuries(under, injU);
   } else if (d.kind === 'feathers') {
@@ -610,10 +610,10 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
       clearcoat: d.scaleType === 'fish' ? 0.2 : d.shine * 0.5, clearcoatRoughness: 0.25, iridescence: d.scaleType === 'fish' ? d.shine * 0.6 : 0, iridescenceIOR: 1.5, iridescenceThicknessRange: [200, 600] });
     if (d.relief === 'relief') addRelief(material, reliefU);
   }
-  addInjuries(material, injU, { uvFrom: d.kind === 'fur' && d.furMode === 'strands' ? 'aRootUv' : 'uv' });
+  const finish = (m) => { addInjuries(m, injU, { uvFrom: d.kind === 'fur' && d.furMode === 'strands' ? 'aRootUv' : 'uv' }); return m; }; finish(material);
   if (d.kind === 'skin' && d.scatter > 0) translucent(material, { amount: d.scatter * 0.45, tint: [1.1, 0.55, 0.45] });   // czerwone przeświecanie pod światło
   wetten(material, d.wet);
-  const dressed = new Set();
+  const dressed = new Set(); let mainTaken = false;   // materiał powierzchni ma pierwsza bryła; każda następna — swój (własny wiatr, ciężar i czas, te same tekstury)
   // powtórzenia mapy włosów na całe UV bryły: gęstość [na cm] × 100 × kafelek / 256 włosów w mapie, razy powtórzenia kafelka
   const strandRep = (d.density * 100 * d.tile) / 256;
   function setRepeatAll(u, v) {
@@ -624,7 +624,9 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
     reliefU.value = depth / d.tile;   // jednostka UV mapy = jeden kafelek
   }
   function dress(geometry) {
-    if (!geometry || !geometry.isBufferGeometry || !geometry.attributes.uv || !geometry.attributes.normal) throw new Error('SkinKit.dress: a BufferGeometry with normal and uv');
+    if (!geometry || !geometry.isBufferGeometry || !geometry.attributes.position || !geometry.attributes.uv || !geometry.attributes.normal) throw new Error('SkinKit.dress: a BufferGeometry with position, normal and uv');
+    const main = !mainTaken, own = furU && !main ? { ...furU, uTime: { value: 0 }, uWidth: { value: furU.uWidth.value }, uGrav: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uSpin: { value: new THREE.Vector3() }, uLag: { value: new THREE.Vector3() } } : null;
+    const U = own || furU; let mine = material; if (own) { mine = finish(furMat(own)); wetten(mine, d.wet); } if (main && furU) mainTaken = true;
     const group = new THREE.Group(), base = new THREE.Mesh(geometry, under || material);
     base.castShadow = base.receiveShadow = true; group.add(base);
     let hair = null, sg = null, nNow = 0, nFull = 0, roots = null;
@@ -644,16 +646,16 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
     if (d.kind === 'fur' && d.furMode === 'layers') {
       // geometria powłok: kopia z warstwą jako atrybutem instancji (oryginał zostaje zwykły — bryła pod sierścią)
       sg = geometry.clone(); sg.setAttribute('aShell', new THREE.InstancedBufferAttribute(new Float32Array(d.shells), 1));
-      hair = new THREE.InstancedMesh(sg, material, d.shells); nFull = d.shells;
+      hair = new THREE.InstancedMesh(sg, mine, d.shells); nFull = d.shells;
     } else if (d.kind === 'fur') {
       roots = strandRoots(geometry, d, d.seed * 7 + 3);
       sg = new THREE.PlaneGeometry(1, 1, 1, 6); sg.translate(0, 0.5, 0);
       sg.setAttribute('aRoot', new THREE.InstancedBufferAttribute(roots.R, 3)); sg.setAttribute('aNorm', new THREE.InstancedBufferAttribute(roots.Nn, 3));
       sg.setAttribute('aRootUv', new THREE.InstancedBufferAttribute(roots.U, 2)); sg.setAttribute('aRand', new THREE.InstancedBufferAttribute(roots.Rd, 4));
       sg.setAttribute('aClump', new THREE.InstancedBufferAttribute(roots.Cl, 3));
-      hair = new THREE.InstancedMesh(sg, material, roots.n); nFull = roots.n;
+      hair = new THREE.InstancedMesh(sg, mine, roots.n); nFull = roots.n;
       // szerokość wstęgi: z odstępu między włosami (gęsto — cienkie), 0,2…1,6 mm
-      furU.uWidth.value = clamp(Math.sqrt(roots.area / roots.n) * 0.7, 0.0002, 0.0016);
+      if (roots.n) U.uWidth.value = clamp(Math.sqrt(roots.area / roots.n) * 0.7, 0.0002, 0.0016);
     }
     if (hair) { hair.frustumCulled = false; hair.receiveShadow = true; hair.castShadow = false; group.add(hair); nNow = -1; setCount(nFull); }
     const item = {
@@ -661,11 +663,11 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
       // krok: czas (wiatr), wersja daleka (mniej warstw albo włosów z odległości), grawitacja i wiatr w układzie bryły
       update(dt = 0, camera = null, { wind = [0, 0, 0] } = {}) {
         if (!hair) return;
-        furU.uTime.value += dt;
+        U.uTime.value += dt;
         if (camera) {
           group.getWorldPosition(wp); const dist = camera.position.distanceTo(wp);
           const k = dist < 4 ? 1 : dist < 12 ? 0.5 : 0.25;
-          setCount(Math.max(d.furMode === 'layers' ? 3 : 100, Math.round(nFull * k)));
+          setCount(Math.min(nFull, Math.max(d.furMode === 'layers' ? 3 : 100, Math.round(nFull * k))));
         }
         base.getWorldQuaternion(qNow); q.copy(qNow).invert();
         g.set(0, -d.droop * 1.4, 0).applyQuaternion(q);
@@ -676,16 +678,16 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
           const s2 = Math.sqrt(1 - Math.min(1, dq.w * dq.w)), ang = 2 * Math.acos(Math.min(1, dq.w));
           om.set(dq.x, dq.y, dq.z).multiplyScalar(s2 > 1e-6 ? ang / s2 / dt : 0).applyQuaternion(q);   // prędkość kątowa w układzie bryły
           const sdt = Math.min(dt, 1 / 30); spring(spin, spinV, om, sdt); spring(gS, gV, g, sdt);
-          furU.uLag.value.copy(om).sub(spin).clampLength(0, 6);
-          furU.uSpin.value.copy(spin).clampLength(0, 6);
+          U.uLag.value.copy(om).sub(spin).clampLength(0, 6);
+          U.uSpin.value.copy(spin).clampLength(0, 6);
         }
-        furU.uGrav.value.copy(gS);
-        w.set(wind[0], wind[1], wind[2]).multiplyScalar(0.06).applyQuaternion(q); furU.uWind.value.copy(w);
+        U.uGrav.value.copy(gS);
+        w.set(wind[0], wind[1], wind[2]).multiplyScalar(0.06).applyQuaternion(q); U.uWind.value.copy(w);
       },
       get shells() { return d.furMode === 'layers' ? nNow : 0; },
       get strands() { return d.furMode === 'strands' && hair ? nNow : 0; },
       setRepeat: setRepeatAll,
-      dispose() { dressed.delete(item); if (sg) sg.dispose(); if (hair) hair.dispose(); },
+      dispose() { if (!dressed.delete(item)) return; if (own) mine.dispose(); else if (main) mainTaken = false; if (sg) sg.dispose(); if (hair) hair.dispose(); },
     };
     dressed.add(item);
     return item;

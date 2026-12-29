@@ -31,6 +31,7 @@ export const meshFollow = (za, zb, A, B) => { const psi = Math.atan2(-(B[0] - A[
 export function createWatch({ G, layout: L, frame: F, J, time = null, wind = null } = {}) {
   if (!G || !L || !F || !J) throw new Error('createWatch: G, layout, frame and J are required');
   for (const k of ['escape', 'fork', 'balance']) if (!(J[k] > 0) || !Number.isFinite(J[k])) throw new Error(`createWatch: J.${k} must be a positive number`);
+  if (time != null && !Number.isFinite(time)) throw new Error('createWatch: time must be a finite number of seconds from 12:00');
   const W = WHEELS;
   // bezwładność przekładni zredukowana na oś koła wychwytowego: J_i / (przełożenie do koła wychwytowego)²
   const toEsc = { fourth: W.fourth.z / W.escape.zp, third: (W.third.z / W.fourth.zp) * (W.fourth.z / W.escape.zp), centre: RATIO.escape, barrel: RATIO.escape / RATIO.barrel };

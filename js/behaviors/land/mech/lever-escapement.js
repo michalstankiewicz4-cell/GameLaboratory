@@ -261,6 +261,7 @@ export function createLeverEscapement(G, { Je, Jp, Jb, k, Q = 300, mu = 0.15, cE
     return side;
   }
   function step(dt, Te) {
+    if (!(dt > 0)) return st;   // bez upływu czasu nic się nie rusza (także rzut położeń przy styku)
     const n = Math.max(1, Math.ceil(dt / h)), hh = dt / n;
     let side = null;
     for (let s = 0; s < n; s++) {

@@ -22,7 +22,10 @@ export function createStore(firstScene) {
   const subs = new Set();
   let muted = 0;   // próba na sucho trwa: bez słuchaczy i zapisu
   let held = null;   // atomic trwa: rodzaje zmian czekające na wynik (Set)
-  const emit = (what) => { if (muted) return; if (held) { held.add(what); return; } subs.forEach((f) => f(what)); if (what !== 'select') persist(); };
+  const emit = (what) => { if (muted) return; if (held) { held.add(what); return; } if (what !== 'select') persist();
+    // zapis zaplanowany przed słuchaczami, a błąd jednego okna nie zatrzymuje pozostałych
+    subs.forEach((f) => { try { f(what); } catch (e) { if (typeof window !== 'undefined' && window.LabLog) window.LabLog.add('error', `Editor (${what}): ${(e && e.message) || e}`); console.error(e); } });
+  };
   const write = () => { clearTimeout(saveT); saveT = 0; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* pełne albo zablokowane */ } };
   const persist = () => { clearTimeout(saveT); saveT = setTimeout(write, 300); };
   if (typeof addEventListener === 'function') addEventListener('pagehide', () => { if (saveT) write(); });   // zmiana tuż przed zamknięciem albo odświeżeniem strony
@@ -65,8 +68,8 @@ export function createStore(firstScene) {
       }
     },
     trial(fn) {
-      const snap = JSON.stringify(S), selWas = sel; muted++;
-      try { return fn(); } finally { muted--; S = JSON.parse(snap); sel = selWas; }
+      const snap = JSON.stringify(S), selWas = sel, pastWas = past.slice(), futureWas = future.slice(), keyWas = lastKey, tWas = lastT; muted++;
+      try { return fn(); } finally { muted--; S = JSON.parse(snap); sel = selWas; past.splice(0, past.length, ...pastWas); future.splice(0, future.length, ...futureWas); lastKey = keyWas; lastT = tWas; }
     },
     atomic(fn) {
       const snap = JSON.stringify(S), selWas = sel, pastWas = past.slice(), futureWas = future.slice();

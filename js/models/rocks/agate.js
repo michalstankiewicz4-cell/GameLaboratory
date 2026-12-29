@@ -65,7 +65,9 @@ function shapeOf(spec) {
   const big = (d) => 1 + 0.11 * N.fbm(d.x * 1.3 + 3, d.y * 1.3, d.z * 1.3, 3) + (d.y < -0.55 ? -0.09 * (d.y + 0.55) * (d.y + 0.55) * 4 : 0);
   const fine = (d) => 0.006 * N.fbm(d.x * 22, d.y * 22 + 5, d.z * 22, 3) - 0.01 * Math.max(0, N(d.x * 46 + 9, d.y * 46, d.z * 46) - 0.28) ** 2 * 9;
   const point = (d, withFine = true) => { const k = R0 * (big(d) + (withFine ? fine(d) : 0)); return new THREE.Vector3(d.x * sc[0] * k, d.y * sc[1] * k, d.z * sc[2] * k); };
-  return { point, R0, N };
+  // czy p leży w bryle powiększonej o m: promień skorupy w kierunku p (kierunek z powrotem przez rozciągnięcie osi)
+  const q = new THREE.Vector3(), inside = (p, m = 0) => { const L = p.length(); if (L < 1e-6) return true; return L <= point(q.set(p.x / sc[0], p.y / sc[1], p.z / sc[2]).normalize()).length() + m; };
+  return { point, R0, N, inside };
 }
 
 /* ---------- pasma: tablica barw i prześwitu wzdłuż odległości od ściany ---------- */
@@ -85,7 +87,8 @@ function bandTexture(pal, thin, len, R, n = 2048) {
     // miękkie przejście na granicy pasm (~20 µm), lekkie wahanie jasności w paśmie
     c.setHex(b[2][0]); c2.setHex(nb[2][0]); const t = Math.max(0, 1 - (b[1] - x) / 0.00002) * 0.5;
     c.lerp(c2, t); const tr = b[2][1] * (1 - t) + nb[2][1] * t, w = b[3] * (1 - t) + nb[3] * t;
-    data[i * 4] = Math.min(255, c.r * 255 * w); data[i * 4 + 1] = Math.min(255, c.g * 255 * w); data[i * 4 + 2] = Math.min(255, c.b * 255 * w); data[i * 4 + 3] = tr * 255;
+    c.multiplyScalar(w).convertLinearToSRGB();   // mieszanie liniowo, w teksturze bajty sRGB (tak jest oznaczona)
+    data[i * 4] = Math.min(255, Math.round(c.r * 255)); data[i * 4 + 1] = Math.min(255, Math.round(c.g * 255)); data[i * 4 + 2] = Math.min(255, Math.round(c.b * 255)); data[i * 4 + 3] = tr * 255;
   }
   const tex = new THREE.DataTexture(data, n, 1, THREE.RGBAFormat); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
   tex.userData.owned = true;   // tego kamienia (js/render/dispose.js)
@@ -158,7 +161,8 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
   const bandTex = K.straight ? bandTexture(K.pal, K.thin, ymax - ymin + 0.02, R) : bandTexture(K.pal, K.thin, Umax, R), ly0 = K.layer ? cymin - 0.0005 : ymin, ly1 = K.layer ? Math.max(level, ly0 + 0.001) : ymax;
   // warstwy poziome: tablica tylko na wysokość strefy osadu (od dna pustki do poziomu) — dziesiątki cienkich warstewek
   const layerTex = K.layer ? bandTexture(K.layer, 0.12, ly1 - ly0, R) : bandTex;
-  const U = { agBand: { value: bandTex }, agLayer: { value: layerTex }, agUmax: { value: Umax }, agRind: { value: K.rind }, agWall: { value: wall }, agLevel: { value: level }, agY: { value: new THREE.Vector2(ly0, ly1) }, agGlow: { value: 0.12 }, agStraight: { value: K.straight ? 1 : 0 }, agChat: { value: K.chat || 0 }, agLightV: { value: new THREE.Vector3(0, 0.6, 0.8).normalize() } };
+  const lip = wall + 0.00008;   // przekrój zachodzi 0,08 mm za brzeg pustki: brzeg pustki jest łamaną, więc bez zakładki zostawałyby szczeliny
+  const U = { agBand: { value: bandTex }, agLayer: { value: layerTex }, agUmax: { value: Umax }, agRind: { value: K.rind }, agWall: { value: lip }, agLevel: { value: level }, agY: { value: new THREE.Vector2(ly0, ly1) }, agGlow: { value: 0.12 }, agStraight: { value: K.straight ? 1 : 0 }, agChat: { value: K.chat || 0 }, agLightV: { value: new THREE.Vector3(0, 0.6, 0.8).normalize() } };
   const fm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, side: THREE.FrontSide });
   fm.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -205,12 +209,8 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * gTr * agGlow;   // światło rozproszone wewnątrz prześwitującego chalcedonu\ntotalEmissiveRadiance += diffuseColor.rgb * gChat * agChat * gPol;');
   };
   fm.customProgramCacheKey = () => 'agateFace';
-  // nad pustką przekroju nie ma (trójkąty całkiem w pustce odpadają; brzeg dokładnie wycina shader)
-  if (K.cavity) {
-    const hole = (i) => fd[i] > wall && fp[i * 3 + 1] > level, keep = [];
-    for (let t = 0; t < idx.length; t += 3) if (!(hole(idx[t]) && hole(idx[t + 1]) && hole(idx[t + 2]))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
-    tris -= (idx.length - keep.length) / 3; fg.setIndex(keep);
-  }
+  // nad pustką przekroju nie ma: siatka przycięta dokładnie tam, gdzie shader przestaje rysować (doktor widzi to samo)
+  if (K.cavity) { const n = trimHollow(fg, lip, level); tris += n - idx.length / 3; }
   const face = new THREE.Mesh(fg, fm); face.name = 'face'; face.receiveShadow = true; group.add(face);
 
   /* pustka geody i kryształy kwarcu */
@@ -239,16 +239,21 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     const cm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transmission: 0.8, thickness: 0.004, ior: 1.544, attenuationColor: C.att, attenuationDistance: C.dist, vertexColors: true, side: THREE.DoubleSide });
     const im = new THREE.InstancedMesh(cgeo, cm, want), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), cpt = new THREE.Vector3(), icol = new THREE.Color(), sc = new THREE.Vector3(), jit = new THREE.Vector3();
     const center = new THREE.Vector3(0, K.level ? (level + cymax) / 2 : (cymin + cymax) / 2, -wall * 0.4), deep = new THREE.Color(0x8a70a8);
+    const foot = new THREE.Vector3(), seated = (at, dir, q, len, fat, sink) => { for (let a = 0; a < 12; a++) { foot.set(Math.sin(a * Math.PI / 3) * fat * len, a < 6 ? 0 : 0.6 * len, Math.cos(a * Math.PI / 3) * fat * len).applyQuaternion(q).add(at).addScaledVector(dir, -len * sink); if (!S.inside(foot, -0.0003)) return false; } return true; };
     for (let i = 0; i < want; i++) {
       d.set(R() * 2 - 1, R() * 2 - 1, -R()).normalize(); cavPoint(d, cpt);
       if (cpt.y < level + 0.0015) continue;
       // kierunek wzrostu: prostopadle do ściany pustki (do jej środka), z rozrzutem
       dir.copy(cpt).multiplyScalar(-1); dir.z *= 0.6; dir.normalize().add(jit.set(R() - 0.5, R() - 0.5, R() - 0.5).multiplyScalar(0.7)).normalize();
       // cały kryształ (nasada wpuszczona w ścianę, szczyt, grubość) musi zostać za płaszczyzną przekroju
-      let len = C.len[0] + (C.len[1] - C.len[0]) * R() ** 1.7; const fat = C.fat[0] + (C.fat[1] - C.fat[0]) * R(), sink = C.purple ? 0.45 : 0.3, side = Math.sqrt(Math.max(0, 1 - dir.z * dir.z));
-      for (let k = 0; k < 5; k++) { const zb = cpt.z - dir.z * len * sink, zt = zb + dir.z * len; if (Math.max(zb, zt) + fat * len * side < -0.0002) break; len *= 0.6; }
+      let len = C.len[0] + (C.len[1] - C.len[0]) * R() ** 1.7; const fat = C.fat[0] + (C.fat[1] - C.fat[0]) * R(), SK = C.purple ? 0.45 : 0.3, side = Math.sqrt(Math.max(0, 1 - dir.z * dir.z));
+      let sink = SK; for (let k = 0; k < 5; k++) { const zb = cpt.z - dir.z * len * sink, zt = zb + dir.z * len; if (Math.max(zb, zt) + fat * len * side < -0.0002) break; len *= 0.6; }
       if (Math.max(cpt.z - dir.z * len * sink, cpt.z + dir.z * len * (1 - sink)) + fat * len * side >= -0.0002 || len < C.len[0] * 0.3) continue;
-      q.setFromUnitVectors(up, dir); cpt.addScaledVector(dir, -len * sink);   // ametyst: gęsto upakowany, widać głównie szczyty
+      // nasada w skorupie: cały dolny koniec słupka co najmniej 0,3 mm pod powierzchnią kamienia — płycej, a gdy to nie starczy, mniejszy kryształ
+      q.setFromUnitVectors(up, dir); let fits = false;
+      for (let k = 0; k < 14 && !(fits = Math.max(cpt.z - dir.z * len * sink, cpt.z + dir.z * len * (1 - sink)) + fat * len * side < -0.0002 && seated(cpt, dir, q, len, fat, sink)); k++) { if (sink > SK * 0.4) sink *= 0.8; else len *= 0.8; }
+      if (!fits || len < C.len[0] * 0.3) continue;
+      cpt.addScaledVector(dir, -len * sink);   // ametyst: gęsto upakowany, widać głównie szczyty
       M.compose(cpt, q, sc.set(len * fat, len, len * fat)); im.setMatrixAt(nCryst, M);
       icol.setScalar(0.82 + R() * 0.18); if (C.purple) icol.lerp(deep, R() * 0.25);
       im.setColorAt(nCryst, icol); nCryst++;
@@ -280,11 +285,26 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     bandTex.dispose(); if (layerTex !== bandTex) layerTex.dispose();
   };
-  // kształt bryły w układzie modelu: point(d) — punkt skorupy w kierunku d; contains(p, m) — czy p leży w połówce
+  // kształt bryły w układzie modelu: point(d) — punkt skorupy z kierunku d sprzed rozciągnięcia osi (jak przy budowie); contains(p, m) — czy p leży w połówce
   // (z ≤ 0, wewnątrz skorupy) powiększonej o m (chwyt palców, styk z tarczą)
   const dd = new THREE.Vector3();
-  const shape = { point: (dir) => S.point(dd.copy(dir).normalize()), contains: (p, m = 0) => { if (p.z > m) return false; const L = p.length(); if (L < 1e-6) return true; return L <= S.point(dd.copy(p).divideScalar(L)).length() + m; } };
+  const shape = { point: (dir) => S.point(dd.copy(dir).normalize()), contains: (p, m = 0) => p.z <= m && S.inside(p, m) };
   return { group, data, tris: Math.round(tris), uniforms: U, spec, note: T(K.notePl, K.note), tick, dispose, shape };
+}
+
+// Przekrój bez pustki: z każdego trójkąta zostaje część, w której odległość od ściany (aD) nie przekracza wall albo punkt
+// leży pod poziomem warstw (level; z zapasem 0,12 mm na nierówność rysowaną shaderem). Nowe wierzchołki na przeciętych
+// krawędziach są wspólne dla sąsiadów. Zwraca liczbę trójkątów.
+function trimHollow(g, wall, level) {
+  const P = Array.from(g.attributes.position.array), D = Array.from(g.attributes.aD.array), I = g.index.array, out = [], cut = new Map(), top = level + 0.00012;
+  const fD = (i) => D[i] - wall, fY = (i) => P[i * 3 + 1] - top;
+  const mid = (a, b, f, id) => { const key = (a < b ? a + '_' + b : b + '_' + a) + id; let v = cut.get(key); if (v === undefined) { if (a > b) [a, b] = [b, a]; const t = f(a) / (f(a) - f(b)); v = D.length; for (let c = 0; c < 3; c++) P.push(P[a * 3 + c] + (P[b * 3 + c] - P[a * 3 + c]) * t); D.push(id === 'd' ? wall : D[a] + (D[b] - D[a]) * t); cut.set(key, v); } return v; };
+  const clip = (poly, f, id, s) => { const r = []; for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], fa = f(a) * s, fb = f(b) * s; if (fa <= 0) r.push(a); if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) r.push(mid(a, b, f, id)); } return r; };
+  const fan = (poly) => { for (let k = 2; k < poly.length; k++) if (poly[0] !== poly[k - 1] && poly[k - 1] !== poly[k] && poly[k] !== poly[0]) out.push(poly[0], poly[k - 1], poly[k]); };
+  for (let t = 0; t < I.length; t += 3) { const T = [I[t], I[t + 1], I[t + 2]]; if (T.every((i) => fD(i) <= 0)) { out.push(...T); continue; } fan(clip(T, fD, 'd', 1)); fan(clip(clip(T, fD, 'd', -1), fY, 'y', 1)); }
+  const n = D.length, N = new Float32Array(n * 3); for (let i = 0; i < n; i++) N[i * 3 + 2] = 1;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(D, 1)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(out); g.computeBoundingSphere();
+  return out.length / 3;
 }
 
 // półsfera jednostkowa z ≤ 0 o równej gęstości wierzchołków: pierścienie od obwodu (n punktów, kąty 2πk/n — obwód

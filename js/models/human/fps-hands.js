@@ -41,7 +41,16 @@ function taperTube(a0, b0, a1, b1, seg = 28, rows = 8, open = false) {
   g.computeVertexNormals(); return g;
 }
 
-export function makeHand({ skin, nail }) {
+// wariant materiału dłoni (kolory wierzchołków: jaśniejsze wnętrze) — podany materiał zostaje bez zmian, bo może być
+// użyty na siatce bez kolorów (przedramię, inny model); jeden wariant na materiał, zwalniany razem z nim
+const handSkins = new WeakMap();
+function handSkin(skin) {
+  let v = handSkins.get(skin); if (v) return v;
+  v = skin.clone(); v.vertexColors = true; v.onBeforeCompile = skin.onBeforeCompile; v.customProgramCacheKey = skin.customProgramCacheKey;
+  handSkins.set(skin, v); const free = () => { v.dispose(); handSkins.delete(skin); skin.removeEventListener('dispose', free); }; skin.addEventListener('dispose', free); return v;
+}
+export function makeHand({ skin: skin0, nail }) {
+  const skin = handSkin(skin0);
   const root = new THREE.Group(); root.name = 'hand'; root.matrixAutoUpdate = false;
   // kości: dłoń → kłykieć (rozstaw) → 3 paliczki w każdym palcu; kciuk: staw siodełkowy → kość śródręcza → 2 paliczki
   const bones = [], bone = (parent, name) => { const b = new THREE.Bone(); b.name = name; parent.add(b); bones.push(b); return b; };
@@ -131,7 +140,6 @@ export function makeHand({ skin, nail }) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setIndex(I); geo.computeVertexNormals();
-  skin.vertexColors = true;
   const mesh = new THREE.SkinnedMesh(geo, skin); mesh.name = 'handSkin'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   root.add(mesh); root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   // paznokcie — sztywno na ostatnich paliczkach
@@ -149,35 +157,36 @@ export function makeHand({ skin, nail }) {
   pose(cur);
   // punkty w układzie dłoni (do chwytu i przycisków): opuszki, stawy, środek wnętrza dłoni
   const points = () => {
-    const keep = root.matrix.clone(); root.matrix.identity(); root.updateMatrixWorld(true);
-    const P = (o) => o.getWorldPosition(new THREE.Vector3());
-    const out = { tips: fingers.map((F) => P(F.tip)), joints: fingers.map((F) => F.joints.map(P)), thumbTip: P(tTip), thumbJoints: tJ.map(P) };
-    root.matrix.copy(keep); root.updateMatrixWorld(true); return out;
+    root.updateWorldMatrix(true, true); const inv = root.matrixWorld.clone().invert();   // układ dłoni także pod przesuniętym rodzicem
+    const P = (o) => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv);
+    return { tips: fingers.map((F) => P(F.tip)), joints: fingers.map((F) => F.joints.map(P)), thumbTip: P(tTip), thumbJoints: tJ.map(P) };
   };
   // chwyt: palce zginają się po kolei w stawach (MCP, PIP, DIP), aż paliczek dotknie przedmiotu — inside(p, r)
   // w układzie dłoni; kciuk tak samo (insideThumb — może mieć inne granice; przeciwstawienie z ułożenia start)
   const solveGrip = (inside, start = POSES.flat, maxA = [1.45, 1.75, 1.2], insideThumb = inside) => {
     const P = { f: start.f.map((q) => q.slice()), t: start.t.slice() };
-    const keep = root.matrix.clone(); root.matrix.identity();
-    const hitsF = (fn) => (objs, r) => { root.updateMatrixWorld(true); const v = new THREE.Vector3(); for (const o of objs) { o.getWorldPosition(v); if (fn(v, r)) return true; } return false; };
+    root.updateWorldMatrix(true, false); const inv = root.matrixWorld.clone().invert(), before = cur, probes = [], v = new THREE.Vector3();
+    const hitsF = (fn) => (objs, r) => { root.updateMatrixWorld(true); for (const o of objs) if (fn(v.setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv), r)) return true; return false; };
+    const sonde = (parent, y) => { const o = new THREE.Object3D(); o.position.y = y; parent.add(o); probes.push(o); return o; }, clean = () => { for (const o of probes) o.removeFromParent(); probes.length = 0; };
     const hits = hitsF(inside), hitsT = hitsF(insideThumb);
+    try {
     fingers.forEach((F, i) => {
       // sprawdzane: koniec każdego paliczka od zginanego stawu dalej (i środek, żeby nie przeskoczyć przez cienką krawędź)
-      const probe = (k) => { const o = []; for (let q = k; q < 3; q++) { const j = F.joints[q], L = F.len * HAND.split[q]; for (const f of [0.5, 1]) { const t = new THREE.Object3D(); t.position.y = L * f; j.add(t); o.push(t); } } return o; };
+      const probe = (k) => { const o = []; for (let q = k; q < 3; q++) { const j = F.joints[q], L = F.len * HAND.split[q]; for (const f of [0.5, 1]) o.push(sonde(j, L * f)); } return o; };
       for (let k = 0; k < 3; k++) {
         const pr = probe(k); let a = P.f[i][k];
         pose(P);
-        if (hits(pr, F.r * 0.9)) { while (a > -0.35 && hits(pr, F.r * 0.9)) { a -= 0.04; F.joints[k].rotation.x = a; } }
-        else { while (a < maxA[k]) { F.joints[k].rotation.x = a + 0.03; if (hits(pr, F.r * 0.9)) break; a += 0.03; } }
+        if (hits(pr, F.r * 0.9)) { while (a > -0.35 && hits(pr, F.r * 0.9)) { a = Math.max(-0.35, a - 0.04); F.joints[k].rotation.x = a; } }
+        else { while (a < maxA[k]) { const n = Math.min(maxA[k], a + 0.03); F.joints[k].rotation.x = n; if (hits(pr, F.r * 0.9)) break; a = n; } }   // najdalej do granicy stawu
         P.f[i][k] = a; F.joints[k].rotation.x = a;
-        for (const t of pr) t.parent.remove(t);
+        clean();
       }
     });
-    { const pr = []; for (let k = 1; k < 3; k++) { const L = [T.meta, T.prox, T.dist][k]; for (const f of [0.5, 1]) { const t = new THREE.Object3D(); t.position.y = L * f; tJ[k].add(t); pr.push(t); } }
+    { const pr = []; for (let k = 1; k < 3; k++) { const L = [T.meta, T.prox, T.dist][k]; for (const f of [0.5, 1]) pr.push(sonde(tJ[k], L * f)); }
       for (const k of [1, 2, 3]) { let a = P.t[k]; pose(P); const set = (v) => { if (k === 1) tJ[0].rotation.x = v; else tJ[k - 1].rotation.x = v; };
-        while (a < 1.2) { set(a + 0.03); if (hitsT(pr, 0.011)) break; a += 0.03; } P.t[k] = a; }
-      for (const t of pr) t.parent.remove(t); }
-    root.matrix.copy(keep); pose(P); root.updateMatrixWorld(true);
+        while (a < 1.2) { const n = Math.min(1.2, a + 0.03); set(n); if (hitsT(pr, 0.011)) break; a = n; } P.t[k] = a; } }
+    } catch (e) { pose(before); throw e; } finally { clean(); }   // błąd w inside(): dłoń zostaje w poprzedniej pozie
+    pose(P); root.updateMatrixWorld(true);
     return P;
   };
   return { root, mesh, bones, pose, points, solveGrip, get current() { return cur; } };

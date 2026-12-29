@@ -157,6 +157,7 @@ function pool(n, instanced) {
   return { n, i: 0, g, org, born, seed, src, fuel, at, dirty: false };
 }
 function emit(P, s, time, fuelVec) {
+  if (!P.n) return;   // cząstki wyłączone
   const k = P.i++ % P.n;
   P.born[k] = time;
   P.org[k * 3] = s.at[0]; P.org[k * 3 + 1] = s.at[1]; P.org[k * 3 + 2] = s.at[2];

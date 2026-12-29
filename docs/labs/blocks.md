@@ -56,7 +56,7 @@ liczy je stałym krokiem 60 Hz (najwyżej 6 kroków na klatkę), niezależnie od
 
 ## Dla AI — `BlocksApi`
 
-- `BlocksApi.build(bryła)` → `{ counts }` — buduje bryłę z opisu.
+- `BlocksApi.build(bryła)` → `{ …opis, mats, counts }` — buduje bryłę z opisu; podane `mats` (opisy MatKit) zastępują materiały wybrane w oknie. Gdy w trakcie zlecono nowszą bryłę — błąd, a zostaje nowsza.
 - `BlocksApi.bite([x, y, z], r)` → co wypadło (liczba bloków na rodzaj).
 - `BlocksApi.counts()`, `BlocksApi.loose()` — bloki w bryle, luźne krople i gaz.
 - `BlocksApi.save(nazwa)`, `BlocksApi.load(nazwa)`, `BlocksApi.saved()` — zapis bryły jako zasobu `blocks`, wczytanie, lista.

@@ -6,6 +6,7 @@
 // Subjects: simple props built here (crate, barrel, chest, sword, mushroom, house, rock, adventurer with a walk
 // cycle) and the project's own models (PlantKit trees in the wind, ShipKit ships rolling on a swell).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { keepTarget } from '../target.js';
 import { PixelImage, shade } from './core.js';
 import { SPECIES, SPECIES_IDS, growPlant, leafTexture, barkTexture } from '../../models/plants/plantkit.js';
 import { SHIP_IDS, buildShip, shipInfo } from '../../models/ships-sea/index.js';
@@ -149,7 +150,7 @@ function renderer() {
 export function render3d(o) {
   const S = SUBJECTS[o.subject], built = S.build({ option: o.option, seed: o.seed }), g = built.group;
   const W = o.w * o.ss, H = o.h * o.ss, R = renderer(), rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
-  const before = R.getRenderTarget(), scene = new THREE.Scene(), pass = { albedo: new Map(), normal: new Map() }, own = new Set();   // own — materiały zbudowanego modelu (podmieniane na przebiegi)
+  const toTarget = keepTarget(R), scene = new THREE.Scene(), pass = { albedo: new Map(), normal: new Map() }, own = new Set();   // own — materiały zbudowanego modelu (podmieniane na przebiegi)
   try {
     scene.add(g);
     const anim = S.anims.includes(o.anim) ? o.anim : S.anims[0], n = Math.max(1, o.frames | 0);
@@ -189,7 +190,7 @@ export function render3d(o) {
     }
     return { frames, depths, W, H };
   } finally {   // także po błędzie w połowie: cel rysowania wraca, a zasoby tego renderu są zwolnione
-    R.setRenderTarget(before);
+    toTarget();
     rt.dispose(); for (const k of ['albedo', 'normal']) for (const m of pass[k].values()) m.dispose();
     // model zbudowany tylko do tego renderu: geometrie i materiały (tekstury bywają z pamięci podręcznej kitów — zostają)
     scene.remove(g); g.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); own.forEach((x) => x.dispose());

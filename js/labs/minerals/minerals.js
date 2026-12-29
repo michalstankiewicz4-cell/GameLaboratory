@@ -50,7 +50,7 @@ function studioEnv(kind) {
   if (kind === 'studio') { panel(3, 1.6, 0xffffff, 6, [0, 4.5, 1], [0, 0, 0]); panel(1, 3.5, 0xfff4e6, 3, [-4.5, 2, 1.5], [0, 0.5, 0]); panel(1, 3.5, 0xe8f0ff, 2.2, [4.5, 2, -1], [0, 0.5, 0]); }
   else if (kind === 'window') { panel(2.5, 3, 0xdfeaff, 9, [-4.9, 2.3, 0.5], [0, 2.3, 0.5]); panel(6, 2, 0xfff2dc, 0.8, [0, 4.9, 0], [0, 0, 0]); }
   else panel(0.8, 0.8, 0xfff0dd, 12, [1.5, 4.5, 2.5], [0, 0, 0]);
-  const rt = pmrem.fromScene(room, 0.02); room.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); return rt;
+  try { return pmrem.fromScene(room, 0.02); } finally { room.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
 }
 // podstawka: krążek z czarnego aksamitu na niskim cokole z łupka
 const PED = 0.06;
@@ -70,7 +70,8 @@ key.target.position.set(0, TOP, 0); rim.target.position.set(0, TOP + 0.05, 0);
 scene.add(key, key.target, fill, rim, rim.target);
 let envRT = null;
 function setLight(kind) {
-  S.light = kind; save(); if (envRT) envRT.dispose(); envRT = studioEnv(kind); scene.environment = envRT.texture;
+  const next = studioEnv(kind);   // najpierw nowa mapa odbić: gdy się nie uda, zostaje poprzednie światło i zapis
+  if (envRT) envRT.dispose(); envRT = next; scene.environment = envRT.texture; S.light = kind; save();
   if (scene.background && scene.background.isTexture) scene.background.dispose();   // poprzednie tło
   if (kind === 'studio') { scene.background = backdrop('#2b2d31', '#0c0d0f'); key.color.set(0xfff3e4); key.intensity = 2.6; key.position.set(-0.6, 1.1, 0.9); rim.intensity = 18; rim.position.set(0.5, 0.6, -0.8); fill.intensity = 0.25; scene.environmentIntensity = 1; }
   else if (kind === 'window') { scene.background = backdrop('#4a4f57', '#1b1d21'); key.color.set(0xfff0d6); key.intensity = 4.2; key.position.set(-1.4, 0.9, 0.35); rim.intensity = 0; fill.intensity = 0.4; scene.environmentIntensity = 0.9; }
@@ -90,22 +91,31 @@ function meshPoints(mesh, holder, every = 1) {
   for (let i = 0; i < p.count; i += every) out.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(M));
   return out;
 }
-function build() {
-  const t0 = performance.now();
+// n — zmiany ustawień: nowy okaz powstaje obok obecnego, a okaz, ustawienia i zapis zmieniają się razem, dopiero po udanej budowie
+function build(n = {}) {
+  const t0 = performance.now(), W = { ...S, ...n }, halves = [];
+  try { cutStone(W, halves); } catch (e) { for (const h of halves) h.built.dispose(); throw e; }
   if (cur) for (const h of cur.halves) { turn.remove(h.holder); h.built.dispose(); }
-  turn.rotation.y = 0; turn.updateMatrixWorld(true);
-  const spec = { kind: S.kind, seed: S.seed, size: S.size, detail: S.detail }, halves = [];
-  for (let i = 0; i < S.halves; i++) {
-    const built = makeAgate(spec, T), holder = new THREE.Group(), inner = new THREE.Group();
+  turn.rotation.y = 0; for (const h of halves) turn.add(h.holder); turn.updateMatrixWorld(true);
+  Object.assign(S, n); save(); place(halves);
+  if (window.LabPerf) window.LabPerf.model(turn, performance.now() - t0);
+}
+// połówki okazu W do tablicy halves (jeszcze poza sceną)
+function cutStone(W, halves) {
+  const spec = { kind: W.kind, seed: W.seed, size: W.size, detail: W.detail };
+  for (let i = 0; i < W.halves; i++) {
+    const built = makeAgate(spec, T); halves.push({ built }); const holder = new THREE.Group(), inner = new THREE.Group();
     // druga połówka to lustrzane odbicie pierwszej (piła zabiera tylko ok. 1–2 mm)
     if (i === 1) { built.group.scale.z = -1; inner.rotation.y = Math.PI; }
-    inner.add(built.group); holder.add(inner); turn.add(holder);
+    inner.add(built.group); holder.add(inner);
     built.group.traverse((o) => { if (o.isMesh && o.name !== 'face' && o.name !== 'quartz') o.castShadow = true; });
     // położenie: przekrój do kamery, odchylony do tyłu; dwie połówki rozłożone jak książka
-    holder.rotation.set(-TILT, S.halves > 1 ? (i === 0 ? 0.14 : -0.14) : 0, 0, 'YXZ');
+    holder.rotation.set(-TILT, W.halves > 1 ? (i === 0 ? 0.14 : -0.14) : 0, 0, 'YXZ');
     const pts = meshPoints(built.group.getObjectByName('rind'), holder);
-    halves.push({ built, holder, pts });
+    Object.assign(halves[i], { holder, pts });
   }
+}
+function place(halves) {
   // na aksamicie: najniższy punkt skorupy na blacie, połówki obok siebie wg rzeczywistego obrysu z odstępem
   const gap = 0.006, boxes = halves.map((h) => { h.holder.position.set(0, 0, 0); h.holder.updateMatrix(); const b = new THREE.Box3(); for (const v of h.pts) b.expandByPoint(v.clone().applyMatrix4(h.holder.matrix)); return b; });
   const total = boxes.reduce((s, b) => s + b.max.x - b.min.x, 0) + gap * (halves.length - 1);
@@ -121,19 +131,18 @@ function build() {
   cur = { halves, data: B.data, tris: halves.reduce((s, h) => s + h.built.tris, 0), note: B.note, R };
   setUI(); info();
   $('status').textContent = T(AGATE_KINDS[S.kind].namePl, AGATE_KINDS[S.kind].name);
-  if (window.LabPerf) window.LabPerf.model(turn, performance.now() - t0);
 }
 
 /* ---------------- okna ---------------- */
 function setUI() {
   const kinds = el('div', { className: 'kinds' });
-  for (const [id, k] of Object.entries(AGATE_KINDS)) { const b = el('button', { type: 'button', textContent: T(k.namePl, k.name), className: id === S.kind ? 'on' : '' }); b.onclick = () => { S.kind = id; save(); rebuild(); }; kinds.append(b); }
+  for (const [id, k] of Object.entries(AGATE_KINDS)) { const b = el('button', { type: 'button', textContent: T(k.namePl, k.name), className: id === S.kind ? 'on' : '' }); b.onclick = () => change({ kind: id }); kinds.append(b); }
   const r = el('input', { type: 'range', min: SIZE[0] * 100, max: SIZE[1] * 100, step: 1, value: Math.round(S.size * 100) }), out = el('output', { textContent: `${Math.round(S.size * 100)} cm` });
-  r.oninput = () => { out.textContent = `${r.value} cm`; }; r.onchange = () => { S.size = +r.value / 100; save(); rebuild(); };
+  r.oninput = () => { out.textContent = `${r.value} cm`; }; r.onchange = () => change({ size: +r.value / 100 });
   const q = el('select', {}); for (const [v, pl, en] of DETAILS) q.append(el('option', { value: v, textContent: T(pl, en) }));
   if (!DETAILS.some(([v]) => v === S.detail)) q.append(el('option', { value: S.detail, textContent: `${T('własna', 'custom')} (${String(+S.detail.toFixed(2)).replace('.', T(',', '.'))})` }));   // wartość z API spoza listy
-  q.value = String(S.detail); q.onchange = () => { S.detail = +q.value; save(); rebuild(); };
-  const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { const v = Math.max(1, Math.min(99999, Math.round(+seed.value || 1))); S.seed = v; save(); rebuild(); };
+  q.value = String(S.detail); q.onchange = () => change({ detail: +q.value });
+  const seed = el('input', { type: 'number', min: 1, max: 99999, step: 1, value: S.seed }); seed.onchange = () => { const v = Math.max(1, Math.min(99999, Math.round(+seed.value || 1))); change({ seed: v }); };
   $('rockSet').replaceChildren(el('h3', { textContent: T('Odmiana', 'Kind') }), kinds,
     el('div', { className: 'row' }, el('span', { textContent: T('Wielkość', 'Size') }), r, out),
     el('div', { className: 'row' }, el('span', { textContent: T('Kamień nr', 'Stone no.') }), seed, el('span')),
@@ -161,8 +170,10 @@ function runDoctor() {
 }
 // refit — kadr do nowego okazu, chyba że w czasie przebudowy ktoś ustawił widok (viewNo) albo inny okaz
 let viewNo = 0;
-async function rebuild(refit = false) {
-  const L = window.LabLoad, v = viewNo, make = () => { build(); if (refit && v === viewNo) fit(); };
+// zmiana z okna: gdy budowa się nie uda, kontrolki wracają do okazu, który stoi
+const change = (n, refit) => rebuild(refit, n).catch((e) => { setUI(); $('status').textContent = e.message; });
+async function rebuild(refit = false, n = {}) {
+  const L = window.LabLoad, v = viewNo, make = () => { build(n); if (refit && v === viewNo) fit(); };
   if (L && L.run) await L.run(T('Przecinanie kamienia…', 'Cutting the stone…'), async (step) => { await step(T('Bryła, pasma i kryształy', 'Nodule, bands and crystals'), 0.3); make(); await step(T('Kompilacja shaderów', 'Compiling shaders'), 0.8); await renderer.compileAsync(scene, camera); });
   else make();
 }
@@ -193,8 +204,8 @@ function frame(now) {
 }
 function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 
-for (const b of document.querySelectorAll('#halves button')) b.onclick = () => { S.halves = +b.dataset.h; save(); rebuild(true); };
-$('reroll').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 99999); save(); rebuild(); };
+for (const b of document.querySelectorAll('#halves button')) b.onclick = () => change({ halves: +b.dataset.h }, true);
+$('reroll').onclick = () => change({ seed: 1 + Math.floor(Math.random() * 99999) });
 $('spin').checked = S.spin; $('spin').onchange = () => { S.spin = $('spin').checked; save(); if (!S.spin) turn.rotation.y = 0; };
 $('fit').onclick = fit;
 
@@ -211,7 +222,7 @@ window.MineralsApi = {
     if (o.detail !== undefined) n.detail = num(o.detail, 'detail', 0.5, 1.5);
     if (o.halves !== undefined) n.halves = int(o.halves, 'halves', 1, 2);
     if (o.light !== undefined) own(LIGHTS, o.light, 'light');
-    Object.assign(S, n); save(); build(); if (o.light !== undefined) setLight(o.light); if (o.fit !== false) fit(); else viewNo++;
+    build(n); if (o.light !== undefined) setLight(o.light); if (o.fit !== false) fit(); else viewNo++;
     return this.state();
   },
   state: () => ({ rest: cur && cur.halves.map((h) => { h.holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h.built.group.getObjectByName('rind'), true); return { minY: +(b.min.y - TOP).toFixed(5), x: [+b.min.x.toFixed(4), +b.max.x.toFixed(4)], z: [+b.min.z.toFixed(4), +b.max.z.toFixed(4)] }; }), pedR: +(VELVET * ped.scale.x).toFixed(3), kind: S.kind, seed: S.seed, size: S.size, detail: S.detail, halves: S.halves, light: S.light, tris: cur && cur.tris, data: cur && cur.data.map(([pl, , v]) => [pl, v]) }),

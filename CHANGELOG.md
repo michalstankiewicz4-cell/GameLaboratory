@@ -3,6 +3,28 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.216.2 — 2026-12-29 (sprawdzone i naprawione zgłoszenia P-401–P-609)
+
+Wszystkie zgłoszenia z drugiej części audytu (`AUDYT_POLIGONU_P399_P609.md`) okazały się prawdziwe. Naprawione jest wszystko poza P-527, które czeka na decyzję
+właściciela. Najważniejsze zmiany, które widać:
+
+- **Agaty**: pasma mają barwy z palety odmian — wyraźnie jaśniejsze niż dotąd (tekstura była źle oznaczona). Kryształy nie wystają już na zewnątrz skorupy, a siatka
+  przekroju kończy się dokładnie na brzegu pustki.
+- **Studio filmowe**: prowadzący chodzą bez przeskoków, zła klatka slajdu ładuje się ponownie, światła trafiają w wskazany punkt.
+- **Ląd**: statek po wejściu na mieliznę zostaje w miejscu i da się wycofać; prąd nie przeciska go przez granicę mapy.
+- **Pojazdy wodne**: w suchym doku nie ma wody, więc roboty stoją na dnie, a okręt podwodny jest wynurzony; Q i E zmieniają głębokość nurka; każdy pojazd ma swoje lampy.
+- **Rakiety**: zmiana nieba, chmur i widoku przez API nie przerywa lotu, a prognoza należy zawsze do obecnego projektu.
+- **Fajerwerki**: kreator nie gubi gwiazdek powyżej dwustu, magnes działa jak w instrukcji, a nieudany zapis jest zgłaszany.
+- **Bloki**: gaz zamknięty w wodzie jest widoczny, tekstury różnych skal się nie mylą, a przy szybkich zmianach zostaje ostatnia bryła.
+- **Powierzchnia planet**: budynki i pojazd stoją na narysowanym gruncie, nowa planeta zaczyna suchą pogodą, baza ma limit 500 modułów z komunikatem.
+- **Jaskinie, skały, minerały**: nieudana budowa zostawia poprzedni model, a zepsuty zapis jest odrzucany z opisem.
+- **Gra i edytor**: wczytana gra zakończona pokazuje wynik, reguła z błędem w skutku jest wyłączona i zgłoszona, zapis z innej gry jest odrzucany.
+- **Kraina Wulkanu**: okienko informacji nie zasłania przycisków, a ukryty pasek nie przyjmuje kliknięć.
+- **Lekarz modeli 1.25.1** i **kontrola jakości**: lekarz bada tylko to, co karta rysuje (zakres rysowania, grupy, przekształcone kształty), i nie rozkłada
+  zwykłych brył na części. Kontrola łączy tylko raporty z tego samego planu, a zły parametr to błąd zamiast cichego pominięcia.
+
+Nowe próby pilnujące napraw: `tools/quality/tests/p401.mjs`, `p529.mjs` oraz wpisy w `scene.mjs` i `tools.mjs` (306 razem). Wersje zmienionych laboratoriów: `ui/data/versions.js`.
+
 ## Program 0.216.1 — 2026-12-29 (Krawcowa: ostrość i płynność)
 
 - **Krawcowa** (`pokazy/fobie/`): kamera obraca się w miejscu, a nie po kole, więc nie wjeżdża już do środka manekina; ostrość jest na tym, co jest na wprost; manekiny

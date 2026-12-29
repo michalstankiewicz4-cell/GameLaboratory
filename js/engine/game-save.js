@@ -22,7 +22,7 @@ function itemsSave(items, runs) {
     const o = objOf.get(it) || null; if (!o && !it.spawned) continue;
     index.set(it, list.length);
     list.push({ o, ...(o ? {} : { kind: it.kind, variant: it.variant || 0, mass: it.mass }), p: arr(it.p), q: arr(it.q), v: arr(it.v), w: arr(it.w),
-      ...(it.scale ? { scale: it.scale.slice() } : {}), heat: +(it.heat || 0).toFixed(4), temp: +(it.temp || 20).toFixed(2), ...(it.burnT ? { burnT: +it.burnT.toFixed(3) } : {}), ...(it.sleep2 ? { sleep: 1 } : {}),
+      ...(it.scale ? { scale: it.scale.slice() } : {}), heat: +(it.heat || 0).toFixed(4), temp: +(Number.isFinite(it.temp) ? it.temp : 20).toFixed(2), ...(it.burnT ? { burnT: +it.burnT.toFixed(3) } : {}), ...(it.sleep2 ? { sleep: 1 } : {}),
       ...(it.held && it.local ? { local: arr(it.local), qRel: arr(it.qRel) } : {}) });
   }
   const gone = [...objOf].filter(([it]) => it.removed).map(([, id]) => id);
@@ -99,6 +99,7 @@ export function applySave(S, g) {
   for (const [id, o] of Object.entries(S.objects)) {
     const r = g.runs.find((x) => x.obj.id === id);
     if (!r) { warn.push(`object ${id}: not in the game any more`); continue; }
+    if (!o) { warn.push(`${r.obj.name}: damaged entry in the save — skipped`); continue; }
     if (r.id !== o.behavior) { warn.push(`${r.obj.name}: the behaviour changed (${o.behavior} → ${r.id})`); continue; }
     try { if (r.run.load) r.run.load(o.state, ctx); else if (o.state && o.state.state && r.run.state) assignInto(r.run.state, o.state.state); }
     // wyjątek w odtwarzaniu stanu zachowania zostawiłby obiekt w połowie — błąd całego wczytania (gra staje, docs/scene/save.md);

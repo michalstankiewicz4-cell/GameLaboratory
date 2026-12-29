@@ -25,10 +25,14 @@ export function softbox({ size = 0.9, h = 2.3, tilt = 0.45, power = 26, color = 
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.computeVertexNormals(); const cloth = M.cloth; head.add(mesh(G, cloth));
   const dm = glow(color, 5); dm.name = 'diffuser'; const dif = mesh(rbox(size - 0.004, size - 0.004, 0.004, 0.0015, 1), dm, 0, y, z1 - 0.02, false); dif.userData.own = true; head.add(dif);
   const L = new THREE.SpotLight(color, power, 0, 0.95, 0.75, 2); L.name = 'lamp'; L.position.set(0, y, z1 + 0.01); L.target.position.set(0, y, z1 + 3); L.userData.lampSize = size * 0.5; head.add(L, L.target);
-  return { group: g, light: L, head, setOn: setOnOf([dm], L, power), aim(x, yy, z) { aimHead(g, head, x, yy, z); } };
+  return { group: g, light: L, head, setOn: setOnOf([dm], L, power), aim(x, yy, z) { aimHead(g, head, x, yy, z, y); } };
 }
-// obrót całego modelu ku punktowi i pochylenie głowicy (układ rodzica modelu)
-function aimHead(g, head, x, y, z) { const dx = x - g.position.x, dz = z - g.position.z; g.rotation.y = Math.atan2(dx, dz); head.rotation.x = Math.atan2(g.position.y + head.position.y - y, Math.hypot(dx, dz)); }
+// obrót całego modelu ku punktowi i pochylenie głowicy (układ rodzica modelu); up — o ile lampa jest nad osią obrotu
+// głowicy: oś światła, a nie oś obrotu, ma trafić w punkt
+function aimHead(g, head, x, y, z, up = 0) {
+  const dx = x - g.position.x, dz = z - g.position.z, r = Math.hypot(dx, dz), v = g.position.y + head.position.y - y;
+  g.rotation.y = Math.atan2(dx, dz); head.rotation.x = Math.atan2(v, r) + Math.asin(Math.min(1, up / Math.max(1e-6, Math.hypot(r, v))));
+}
 
 // reflektor Fresnela 200 mm: obudowa, soczewka schodkowa, skrzydełka, kabłąk; wisi na zacisku rury Ø 48 mm (początek
 // układu — oś rury)
@@ -46,7 +50,7 @@ export function fresnel({ power = 34, color = WARM, tilt = 0.7, spread = 0.42 } 
   const pr = [[0, 0.012]]; for (let i = 1; i <= 7; i++) { const r = i * 0.0143; pr.push([r - 0.001, 0.006], [r, 0.012]); } pr[pr.length - 1] = [0.1, 0.004]; pr.push([0.1, 0], [0, 0]);
   const lm = glow(color, 6); lm.name = 'Fresnel lens'; const lens = mesh(new THREE.LatheGeometry(pr.reverse().map(([a, b]) => new THREE.Vector2(a, b)), 48).rotateX(Math.PI / 2), lm, 0, 0, 0.1455, false); lens.userData.own = true; head.add(lens);
   for (const [k, w] of [[0, 0.22], [1, 0.16], [2, 0.22], [3, 0.16]]) { const f = new THREE.Group(); f.rotation.z = k * Math.PI / 2; head.add(f); const b = mesh(rbox(w, 0.15, 0.002, 0.0008, 1), M.black, 0, 0.0755, 0); const p = new THREE.Group(); p.position.set(0, 0.121, 0.147); p.rotation.x = 0.95; p.add(b); f.add(p); }
-  const L = new THREE.SpotLight(color, power, 0, spread, 0.6, 2); L.name = 'lamp'; L.position.z = 0.17; L.target.position.z = 3; L.userData.lampSize = 0.08; head.add(L, L.target);
+  const L = new THREE.SpotLight(color, power, 0, spread, 0.6, 2); L.name = 'lamp'; L.position.set(0, 0, 0.17); L.target.position.set(0, 0, 3); L.userData.lampSize = 0.08; head.add(L, L.target);
   return { group: g, light: L, head, setOn: setOnOf([lm], L, power), aim(x, y, z) { aimHead(g, head, x, y, z); } };
 }
 

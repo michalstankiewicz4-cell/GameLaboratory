@@ -51,8 +51,12 @@ function setSky(id) {
 // ---------- building the system ----------
 function rebuild(next) {
   const h = next || SK.build(state.system, { detail: state.detail });
+  endDrag();   // the handles are about to be replaced
+  // the followed body stays the same one (its data object), whatever its place in the new list
+  const followed = handle && state.focus >= 0 && handle.bodies[state.focus] ? handle.bodies[state.focus].data : null;
   if (handle) handle.dispose();
   handle = h;
+  if (state.focus >= 0) { state.focus = followed ? handle.bodies.findIndex((e) => e.data === followed) : -1; if (state.focus < 0) { glide = null; frameSystem(); } }
   scene.add(handle.root);
   handle.showLines(state.lines);
   setSky(state.system.sky);
@@ -72,6 +76,7 @@ function queueRebuild() {
   rebuildQueued = true;
   requestAnimationFrame(() => { rebuildQueued = false; rebuild(); renderEditor(); });
 }
+const MAX_ORBITS = 64;   // the same limit when adding, saving and loading
 function frameSystem() {
   const far = state.system.orbits.reduce((m, o) => Math.max(m, o.distance), 20);
   controls.target.set(0, 0, 0);
@@ -92,13 +97,16 @@ function checkSystem(sys) {
   if (!Array.isArray(sys.centers) || sys.centers.length < 1 || sys.centers.length > 3) throw new Error("centers: 1 to 3 bodies");
   sys.centers.forEach((c, i) => body(c, `centers[${i}]`, "center"));
   if (sys.orbits == null) sys.orbits = [];
-  if (!Array.isArray(sys.orbits) || sys.orbits.length > 64) throw new Error("orbits: a list (up to 64)");
+  if (!Array.isArray(sys.orbits) || sys.orbits.length > MAX_ORBITS) throw new Error(`orbits: a list (up to ${MAX_ORBITS})`);
+  if (sys.centerGap != null && !(fin(sys.centerGap) && sys.centerGap >= 0 && sys.centerGap < 1e6)) throw new Error("centerGap: a number ≥ 0");
   sys.orbits.forEach((o, i) => {
     body(o, `orbits[${i}]`, "orbit");
     if (!(fin(o.distance) && o.distance > 0 && o.distance < 1e6)) throw new Error(`orbits[${i}]: distance must be a positive number`);
+    for (const k of ["incl", "phase", "axis", "stretch"]) if (o[k] != null && !fin(o[k])) throw new Error(`orbits[${i}]: ${k} must be a number`);
+    if (o.stretch != null) o.stretch = Math.max(-SK.STRETCH, Math.min(SK.STRETCH, o.stretch));   // as far as the editor goes
     if (o.moons == null) o.moons = [];
     if (!Array.isArray(o.moons) || o.moons.length > 16) throw new Error(`orbits[${i}].moons: a list (up to 16)`);
-    o.moons.forEach((m, j) => { body(m, `orbits[${i}].moons[${j}]`, "moon"); if (!(fin(m.distance) && m.distance > 0 && m.distance < 1e5)) throw new Error(`orbits[${i}].moons[${j}]: distance must be a positive number`); });
+    o.moons.forEach((m, j) => { body(m, `orbits[${i}].moons[${j}]`, "moon"); if (!(fin(m.distance) && m.distance > 0 && m.distance < 1e5)) throw new Error(`orbits[${i}].moons[${j}]: distance must be a positive number`); if (m.phase != null && !fin(m.phase)) throw new Error(`orbits[${i}].moons[${j}]: phase must be a number`); });
   });
   return sys;
 }
@@ -146,7 +154,7 @@ function renderEditor() {
       xButton(() => { if (sys.centers.length > 1) { sys.centers.splice(i, 1); queueRebuild(); } }));
     cBox.appendChild(row);
   });
-  $("addCenter").disabled = sys.centers.length >= 3;
+  $("addCenter").disabled = sys.centers.length >= 3; $("addOrbit").disabled = sys.orbits.length >= MAX_ORBITS;
   showCenterGap();
 
   const oBox = $("orbits"); oBox.textContent = "";
@@ -180,6 +188,7 @@ $("addCenter").addEventListener("click", () => {
 });
 $("addOrbit").addEventListener("click", () => {
   const sys = state.system, last = sys.orbits[sys.orbits.length - 1];
+  if (sys.orbits.length >= MAX_ORBITS) return;
   const distance = last ? Math.round(last.distance * 1.45 * 10) / 10 : SK.centerExtent(sys) * 2.4 + 8;
   sys.orbits.push({ ref: "earthlike/terra", distance, size: 1, incl: 0, phase: sys.orbits.length * 1.9, ring: null, moons: [], values: { seed: sys.orbits.length * 11 } });
   queueRebuild();
@@ -195,7 +204,7 @@ preset.addEventListener("change", () => { if (preset.value !== "") load(SK.PRESE
 $("btnRandom").addEventListener("click", () => { preset.value = ""; load(SK.random(Math.max(1, Math.round(+$("seed").value) || 1))); });
 $("btnDice").addEventListener("click", () => { $("seed").value = Math.floor(Math.random() * 99999) + 1; $("btnRandom").click(); });
 $("btnCopy").addEventListener("click", () => {
-  const text = JSON.stringify(state.system, (k, v) => typeof v === "number" ? Math.round(v * 1000) / 1000 : v, 1);
+  const text = JSON.stringify(state.system, null, 1);   // exact: rounded, a tiny distance would become 0
   console.log(text);
   const b = $("btnCopy");
   (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject())
@@ -318,7 +327,7 @@ function buildRuler() {
     const el = document.createElement("div"); el.className = "gap";
     el.textContent = (prev == null ? "" : "Δ ") + gap.toFixed(1);
     box.appendChild(el);
-    gapEls.push({ el, at: new THREE.Vector3(tick * 3.2, 0, prev == null ? o.distance * 0.55 : (from + o.distance) / 2), show: prev != null });
+    gapEls.push({ el, at: new THREE.Vector3(tick * 3.2, 0, prev == null ? o.distance * 0.55 : (from + o.distance) / 2), show: true });
     prev = o.distance;
   });
 }
@@ -391,8 +400,9 @@ function startDrag(e, i, kind) {
 }
 window.addEventListener("pointermove", (e) => {
   if (!drag || e.pointerId !== drag.id) return;
+  const o = state.system.orbits[drag.i]; if (!o || !handle.orbits[drag.i] || handle.orbits[drag.i].data !== o) { endDrag(); return; }   // removed or not built yet
   if (!pointerRay(e).intersectPlane(dragPlane, hit)) return;
-  const o = state.system.orbits[drag.i], list = sortedOrbits(), k = list.findIndex((x) => x.i === drag.i);
+  const list = sortedOrbits(), k = list.findIndex((x) => x.i === drag.i);
   if (drag.kind === "dist") {
     // between its neighbours (orbits never pass through each other)
     const lo = k > 0 ? list[k - 1].o.distance + 1 : SK.centerExtent(state.system) * 1.3;
@@ -426,7 +436,7 @@ function showCenterGap() {
   if (document.activeElement !== s) s.value = gap;
   paint(s);
   $("cGapLbl").textContent = n === 2 ? "Distance between them" : "Distance between each two";
-  $("cGapVal").textContent = gap.toFixed(1) + (gap > hi + 0.05 ? " (past the first orbit!)" : "");
+  $("cGapVal").textContent = gap.toFixed(1) + (!SK.centerGapFits(sys, gap) ? " (past the first orbit!)" : "");
 }
 $("cGap").addEventListener("input", () => {
   const g = +$("cGap").value;
@@ -452,10 +462,11 @@ function placeCenterGap() {
   if (!show) { gapLabel.style.display = "none"; return; }
   // each pair of neighbours (a pair: one line; three: the triangle)
   const pos = gapLine.geometry.attributes.position, pairs = n === 2 ? [[0, 1]] : [[0, 1], [1, 2], [2, 0]];
-  for (let k = 0; k < 3; k++) {
-    const p = pairs[k] || pairs[0];
+  for (let k = 0; k < pairs.length; k++) {
+    const p = pairs[k];
     pos.setXYZ(k * 2, cPos[p[0]].x, cPos[p[0]].y, cPos[p[0]].z); pos.setXYZ(k * 2 + 1, cPos[p[1]].x, cPos[p[1]].y, cPos[p[1]].z);
   }
+  gapLine.geometry.setDrawRange(0, pairs.length * 2);   // a pair: one line, not three on top of each other
   pos.needsUpdate = true;
   tmpV.copy(cPos[0]).add(cPos[1]).multiplyScalar(0.5).project(camera);
   if (tmpV.z > 1) { gapLabel.style.display = "none"; return; }
@@ -585,7 +596,7 @@ function fillSaved() {
 }
 function saveSystem(n) {
   if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error("give the system a name");
-  if (!saveAsset("system", n, JSON.parse(JSON.stringify(state.system)))) throw new Error("the browser did not let me save"); fillSaved(); $("sysSaved").value = n; return n;
+  if (!saveAsset("system", n, checkSystem(JSON.parse(JSON.stringify(state.system))))) throw new Error("the browser did not let me save"); fillSaved(); $("sysSaved").value = n; return n;
 }
 function loadSystem(n) {
   if (typeof n !== 'string') throw new Error('load: the name is a text');

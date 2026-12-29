@@ -36,6 +36,7 @@ export function createShip(def, { x = 0, z = 0, th = 0 } = {}) {
     s.r += (rT - s.r) * Math.min(1, dt / 6);
     s.th += s.r * dt;
     s.vs += (-s.vs * 0.5 + s.r * v * 0.08) * dt;
+    if (dry) s.vs -= Math.sign(s.vs) * Math.min(Math.abs(s.vs) * Math.min(1.2 * dry, 1 / dt), 3 * dry) * dt;   // grunt trzyma także w bok
     const fx = Math.sin(s.th), fz = Math.cos(s.th), rx = -fz, rz = fx;
     // wiatr na burtę i nadbudówki (opór powietrza 0,5·ρ·Cd·A·|v|·v; pole: długość × ok. 0,1 długości wysokości, z dziobu
     // szerokość × ta wysokość); siła z boku przechyla okręt (moment na ramieniu połowy wysokości, wysokość metacentryczna ~0,08 B)
@@ -69,6 +70,6 @@ export function createShip(def, { x = 0, z = 0, th = 0 } = {}) {
 }
 // liczby ruchu z opisu okrętu ShipKit (gdy model nie podaje własnych)
 export function shipDef(model, extra = {}) {
-  const L = model.length || 100, B = model.beam || 10;
-  return Object.assign({ mass: 2.2e6, power: 40e6, vmax: 20, turnR: L * 3, length: L, beam: B, bow: (model.lines && model.lines.zBow) || L / 2, stern: (model.lines && model.lines.zStern) || -L / 2 }, extra);
+  const L = model.length || 100, B = model.beam || 10, at = (k, d) => (model.lines && typeof model.lines[k] === 'number' && Number.isFinite(model.lines[k]) ? model.lines[k] : d);   // zero to też miejsce
+  return Object.assign({ mass: 2.2e6, power: 40e6, vmax: 20, turnR: L * 3, length: L, beam: B, bow: at('zBow', L / 2), stern: at('zStern', -L / 2) }, extra);
 }

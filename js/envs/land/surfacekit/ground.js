@@ -38,7 +38,7 @@
                                 settings (the game's Setup; the lab: 1, on, 6)
        G.leave(), G.dispose()
      onEvent(name, data): "landed", "founded", "placed", "removed"
-     validate codes: "far" (BASE_RADIUS), "unloaded", "water", "lava", "steep", "close" (+ name); place() also "storage" (not saved)
+     validate codes: "far" (BASE_RADIUS), "unloaded", "water", "lava", "steep", "close" (+ name); place() also "storage" (not saved), "full" (MAX_MODULES)
        — frozen seas, ice caps and sheets are solid ground (the user's call, 2026-10-03)
    ======================================================================= */
 import { THREE } from '../../../core/three-global.js';
@@ -254,6 +254,7 @@ function createGround(renderer, opts = {}) {
   };
 
   G.setWorld = function ({ ref, values, skyData, key }) {
+    if ((key || ref) !== W.key) weather.reset();
     W.ref = ref; W.values = values || {}; W.skyData = skyData; W.key = key || ref;
     const [g, b] = ref.split("/"), tt = BodyKit.planetTerrain(g, b, W.values);
     W.full = tt.values; W.R = Math.max(0.15, tt.values.size) * SK.M_PER_SIZE; tt.dispose();
@@ -272,8 +273,8 @@ function createGround(renderer, opts = {}) {
   // ---------- weather ----------
   G.weatherList = () => SK.weatherFor(W.full);
   G.setWeather = (id, strength) => {
+    if (strength != null) { if (typeof strength !== "number" || !Number.isFinite(strength)) throw new Error("setWeather: the strength is a number from 0 to 1"); wxStrength = strength; }
     if (id != null) wxId = id;
-    if (strength != null) wxStrength = strength;
     weather.set(wxId, wxStrength, new THREE.Color(0.72, 0.46, 0.3).lerp(sky.horizon, 0.35));
   };
 
@@ -408,8 +409,23 @@ function createGround(renderer, opts = {}) {
     if (g.kind === "water" && !def.wet) return "water";
     return "";
   }
-  G.place = function () {
-    const b = building; if (!b || !b.dir) return null;
+  // where the hologram stands: the ground under the pointer now
+  function aim() {
+    const b = building; let hit = null;
+    if (pointer) { ray.setFromCamera(pointer, camera); hit = ray.intersectObjects(surf.meshes)[0]; }
+    b.mod.group.visible = !!hit;
+    if (!hit) { b.dir = null; b.ok = false; return false; }
+    b.dir = hit.point.clone().normalize();
+    const v = validate(b.id, b.dir); b.why = v.why; b.name = v.name || ""; b.ok = !b.why;
+    placeOnGround(b.mod.group, b.dir, buildRot);
+    b.mod.setGhostState(b.ok ? "ok" : "bad");
+    return true;
+  }
+  // ptr — the click's own position (the pointer from the last frame may be older)
+  G.place = function (ptr) {
+    const b = building; if (!b) return null;
+    if (ptr) pointer = ptr;
+    if (!aim()) return null;
     if (!b.ok) return { ok: false, why: b.why, name: b.name };
     let base = SK.bases.get(W.ref), founded = false;
     const def = BaseKit.MODULES.find((m) => m.id === b.id);
@@ -418,6 +434,7 @@ function createGround(renderer, opts = {}) {
       base = { name: "BASE", lat: ll.lat, lon: ll.lon, created: Date.now(), modules: [] };
       founded = true;
     }
+    if (base.modules.length >= SK.MAX_MODULES) return { ok: false, why: "full", name: def.name };
     const c = SK.latLonToDir(base.lat, base.lon), { east, north } = SK.tangentFrame(c);
     const off = b.dir.clone().multiplyScalar(surf.R).sub(c.clone().multiplyScalar(surf.R));
     base.modules.push({ type: b.id, e: Math.round(off.dot(east) * 10) / 10, n: Math.round(off.dot(north) * 10) / 10, rot: buildRot,
@@ -567,17 +584,7 @@ function createGround(renderer, opts = {}) {
     baseObjs.forEach((o) => { o.mod.setProgress((now - o.m.start) / o.m.dur); o.mod.update(t, dt); });
     // the building hologram follows the pointer
     if (building) {
-      const b = building;
-      let hit = null;
-      if (pointer) { ray.setFromCamera(pointer, camera); hit = ray.intersectObjects(surf.meshes)[0]; }
-      b.mod.group.visible = !!hit;
-      if (hit) {
-        b.dir = hit.point.clone().normalize();
-        const v = validate(b.id, b.dir); b.why = v.why; b.name = v.name || ""; b.ok = !b.why;
-        placeOnGround(b.mod.group, b.dir, buildRot);
-        b.mod.setGhostState(b.ok ? "ok" : "bad");
-        b.mod.update(t, dt);
-      }
+      if (aim()) building.mod.update(t, dt);
     }
     return G.info();
   };

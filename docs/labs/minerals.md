@@ -40,7 +40,8 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 - **Kryształy** — kwarc (ior 1,544) rośnie od ściany pustki ku środkowi: słupek sześciokątny z piramidą (romboedry),
   instancje z przezroczystością (transmisja, pochłanianie). Strefowość barwy wzdłuż kryształu: ametyst blady u nasady,
   najciemniejszy w szczycie (Fe³⁺ napromieniowane), kwarc mleczny u nasady, przejrzysty w szczycie. Żaden kryształ nie
-  wystaje przed płaszczyznę cięcia.
+  wystaje przed płaszczyznę cięcia ani na zewnątrz skorupy: przy cienkiej skorupie nasada siedzi płycej, a gdy to nie starczy,
+  kryształ jest mniejszy.
 - **Polerowanie** — przekrój: lakier (clearcoat 1, chropowatość 0,04) i chropowatość 0,14; brzeg skorupy na przekroju
   matowy; trochę światła rozproszonego wewnątrz prześwitującego chalcedonu.
 
@@ -84,7 +85,7 @@ rośnie, a nie z obrazka: kształt bryły, pasma, pustka i kryształy wynikają 
 
 ## Doktor modeli
 
-Połówka to prawdziwa geometria (skorupa, przekrój z wyciętą pustką, ściana pustki, kryształy) — bez płaszczyzn
+Siatka przekroju jest przycięta tą samą granicą co w shaderze (brzeg zachodzi 0,08 mm na pustkę). Połówka to prawdziwa geometria (skorupa, przekrój z wyciętą pustką, ściana pustki, kryształy) — bez płaszczyzn
 przycinania, więc doktor widzi to samo, co karta rysuje. `node tools/doctor.mjs rocks/agate` — każda odmiana, dwa kamienie,
 szczegóły 1 i 0,6 (18 modeli, czysto; `tools/doctor/sources/rocks.js`).
 

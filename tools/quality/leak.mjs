@@ -106,7 +106,7 @@ export async function probeLeak({ browser, base, url, timeout = 60000, log = () 
       }
       return { snaps, leaks, cnt, lists: sel.map((s) => s.id || s.name || s.options[0].text) };
     }, { MAX_SELECTS, MAX_OPTIONS, PASSES, WAIT, BUDGET: Math.max(60000, timeout * 1.5) });
-    if (r.none) note = ' — no lists to switch';
+    if (r.none) { note = ' — no lists to switch'; out.skip = 'no lists to switch: the counters were not compared'; }
     else {   // bez list do przełączania — nic do sprawdzenia (bez zgłoszenia)
       note = ` — ${r.lists.length} list(s) × ${r.cnt}, buffers ${r.snaps.map((x) => x.buffer).join('→')}, textures ${r.snaps.map((x) => x.texture).join('→')}${r.snaps[0].material == null ? '' : `, materials ${r.snaps.map((x) => x.material).join('→')}`}`;
       for (const k of r.leaks) {

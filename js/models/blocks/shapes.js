@@ -28,11 +28,28 @@ export function buildShape(look, s) {
   return sphere(look.radius, s);
 }
 
+/** How many cells the grid of buildShape(look, s) has (the belt: at most) — counted before anything is allocated. */
+export function gridCells(look, s) {
+  const shape = look.shape || 'sphere', cubeN = (n) => n ** 3, even = (n) => n & ~1, Rv = Math.round(look.radius / s);
+  if (shape === 'text') return cubeN(even(Math.max(((look.text || 'TEST').length * 6 - 1) * (look.pixel || 3), 7 * (look.pixel || 3), look.depth || 10) + 4));
+  if (shape === 'pair') return cubeN(even(4 * Rv + (look.gap ?? 10) + 4));
+  if (shape === 'boxes') return 0;   // a fixed small board, whatever the voxel
+  if (shape === 'belt') {
+    const R = look.radius / s, L = R * (look.length ?? 9.5), W = R * (look.width ?? 0.95), sag = L * (look.curve ?? 0.06), big = look.maxSize ?? 6, side = (half) => even(Math.ceil(half + 0.75 * big + big + 3) * 2 + 1);
+    return side(L / 2) * side(W / 2) * side((sag + (look.thick ?? 6)) / 2);
+  }
+  if (shape === 'balls') {
+    const D = look.size ?? 10, gap = look.gap ?? 6, n = look.count ?? 4, cols = look.rows ? Math.max(...look.rows.map((r) => r.length)) : Math.ceil(Math.sqrt(n)), rows = look.rows ? look.rows.length : Math.ceil(n / cols), side = (k) => even(k * D + (k - 1) * gap + 7);
+    return side(cols) * side(rows) * side(1);
+  }
+  return cubeN(2 * Rv);
+}
+
 function sphere(radius, s) {
   const Rv = Math.round(radius / s);
   const N = Rv * 2;
   return {
-    N, half: Rv * s, radius, bound: radius, surface: 'sphere',
+    N, half: Rv * s, radius, bound: (Rv + Math.sqrt(3) / 2) * s, surface: 'sphere',   // whole blocks: the centres lie within Rv
     fill(i, j, k) {
       const x = i + 0.5 - Rv, y = j + 0.5 - Rv, z = k + 0.5 - Rv;
       return x * x + y * y + z * z <= Rv * Rv ? 1 : 0;
@@ -44,7 +61,7 @@ function sphere(radius, s) {
 function cube(radius, s) {
   const Rv = Math.round(radius / s);
   const N = Rv * 2;
-  return { N, half: Rv * s, radius, bound: radius * Math.sqrt(3), surface: 'cube', fill: () => 1 };
+  return { N, half: Rv * s, radius, bound: Rv * s * Math.sqrt(3), surface: 'cube', fill: () => 1 };
 }
 
 /**

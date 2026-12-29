@@ -180,7 +180,10 @@ function fillSaved() {
 function saveRock(n) { if (n != null && typeof n !== 'string') throw new Error('the name is a text'); n = String(n || '').trim(); if (!n) throw new Error('give the rock a name'); if (!saveAsset('rock', n, spec())) throw new Error('the browser did not let me save'); fillSaved(); $('savedSel').value = n; return n; }
 function loadRock(n) {
   if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('rock', n); if (!a) throw new Error(`no saved rock "${n}"`);
-  pick(S, S_DEF, Object.fromEntries(ROCK_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
+  // na kopii: brak pola — wartość domyślna (nie z oglądanej próbki), złe pole — zapis odrzucony w całości
+  const next = { ...ROCK_DEFAULTS }, bad = pick(next, S_DEF, Object.fromEntries(ROCK_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
+  if (bad.length) throw new Error(`saved rock "${n}" has bad fields: ${bad.join(', ')}`);
+  Object.assign(S, next);
   $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed;
   for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
   if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true);
@@ -188,7 +191,7 @@ function loadRock(n) {
 }
 $('saveRock').onclick = () => { try { status(`Saved "${saveRock($('saveName').value)}".`); } catch (e) { status(e.message); } };
 $('delRock').onclick = () => { const n = $('savedSel').value; if (!n) return; if (!removeAsset('rock', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } fillSaved(); status(`Deleted "${n}".`); };
-$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) { $('saveName').value = n; loadRock(n); } };
+$('savedSel').onchange = () => { const n = $('savedSel').value; if (n) try { loadRock(n); $('saveName').value = n; } catch (e) { status(e.message); } };
 fillSaved();
 
 /* ---------------- rocks for a scene's terrain: the "rocks" asset (js/models/rocks/rockfield.js) ---------------- */

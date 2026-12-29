@@ -85,13 +85,16 @@ export function metricUV(root) {
 function project(g, material, scl) {
   if (!g.attributes.normal) g.computeVertexNormals();
   const list = Array.isArray(material), first = (list ? material : [material]).find(isMatKit);
-  const axes = list ? null : splitByAxis(g), tiles = list && g.groups.length ? splitByTile(g, material) : null, p = g.attributes.position;
-  const n = g.attributes.normal, tile0 = first.userData.tile || 1;
+  // kilka materiałów: najpierw podział według kafelków, potem według osi rzutu — kafelek wierzchołka przechodzi na jego kopie
+  let tiles = list && g.groups.length ? splitByTile(g, material) : null;
+  if (tiles) g.setAttribute('metricTile', new THREE.BufferAttribute(Float32Array.from(tiles), 1));
+  const axes = splitByAxis(g), p = g.attributes.position; if (tiles) { tiles = g.attributes.metricTile.array; g.deleteAttribute('metricTile'); }
+  const tile0 = first.userData.tile || 1;
   const upright = g.userData.grain === 'y', old = g.attributes.uv, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
     if (tiles && old && tiles[i] <= 0) { uv[i * 2] = old.getX(i); uv[i * 2 + 1] = old.getY(i); continue; }   // wierzchołek grupy bez MatKit
     const x = p.getX(i) * scl.x, y = p.getY(i) * scl.y, z = p.getZ(i) * scl.z, tile = tiles && tiles[i] > 0 ? tiles[i] : tile0;
-    const ax = axes ? +(axes[i] === 0) : Math.abs(n.getX(i)), ay = axes ? +(axes[i] === 1) : Math.abs(n.getY(i)), az = axes ? +(axes[i] === 2) : Math.abs(n.getZ(i));
+    const ax = +(axes[i] === 0), ay = +(axes[i] === 1), az = +(axes[i] === 2);
     let u, v;
     if (ay >= ax && ay >= az) { u = x; v = z; }        // poziome: wierzch i spód
     else if (ax >= az) { u = z; v = y; }               // ściana zwrócona w ±X

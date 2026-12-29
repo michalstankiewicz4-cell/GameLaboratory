@@ -26,6 +26,8 @@ export { loadPlaywright };
 export const SKIP_PAGES = { 'tools/kitcheck.html': 'opens every lab itself in frames — the labs are opened here directly' };
 // strony, które na programowej karcie graficznej ładują się dłużej niż zwykłe 30 s (z powodem — trafia do raportu)
 export const SLOW_PAGES = { 'editor/index.html?scene=tornadoWarsaw': [120000, 'the biggest scene: 9 skyscrapers from OpenStreetMap and the village, ~30–70 s on a software GPU'] };
+// jeden limit dla wszystkich trybów: dłuższy z zadanego (--timeout; dla wolnej strony — podwojonego) i własnego strony
+export const limitOf = (url, timeout) => (SLOW_PAGES[url] ? Math.max(SLOW_PAGES[url][0], timeout * 2) : timeout);
 // zły zapis: obiekt z polami, których strony używają, w złych typach i poza zakresami
 const JUNK = { w: 1e9, h: 'x', mode: 'zzz', kind: 'zzz', scale: -1e9, size: 'x', seed: 'x', name: 5, values: { a: null }, body: null, v: [null, 5],
   items: 'x', layers: [null, 5], list: {}, els: 'x', screens: 5, hud: 'x', map: null, water: 7, sky: [], weather: 5, look: 'x', version: 1e9,
@@ -84,7 +86,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   async function check(job, browser) {
     if (['saves', 'leak', 'tests', 'race'].includes(job.mode)) {
       if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: job.mode, why: 'the clean run did not start (reported there)' }); return; }
-      const t0 = Date.now(), limit = SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout;
+      const t0 = Date.now(), limit = limitOf(job.url, timeout);
       const got = job.mode === 'saves'
         ? await probeSaves({ browser, base, scene: job.url.split('scene=')[1], timeout: limit, log })
         : await { leak: probeLeak, tests: probeTests, race: probeRace }[job.mode]({ browser, base, url: job.url, root, timeout: limit, log });
@@ -95,7 +97,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     }
     if (job.mode === 'api') {
       if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: 'api', why: 'the clean run did not start (reported there)' }); return; }
-      const t0 = Date.now(), got = await probePage({ browser, base, url: job.url, root, timeout: SLOW_PAGES[job.url] ? SLOW_PAGES[job.url][0] : timeout, log });
+      const t0 = Date.now(), got = await probePage({ browser, base, url: job.url, root, timeout: limitOf(job.url, timeout), log });
       const status = got.some((f) => f.rule === 'api/open-failed') ? 'goto-failed' : 'ok';   // nieotwarta strona — nie „ok”
       runs.push({ page: job.url, mode: 'api', status, ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
@@ -103,7 +105,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
       if (bad) log(`FAIL api    ${job.url} (${bad}${warn ? `, +${warn} warning(s)` : ''})`); else if (warn) log(`warn api    ${job.url} (${warn} warning(s))`); else log(`ok   api    ${job.url}`);
       return;
     }
-    const limit = SLOW_PAGES[job.url] ? Math.max(SLOW_PAGES[job.url][0], timeout * 2) : timeout;
+    const limit = limitOf(job.url, timeout);
     // własny zapis strony z popsutymi polami (bez zapisu — nic do psucia: pominięte jawnie, przed otwarciem kontekstu)
     const put = {};
     if (job.mode === 'mutate') {
@@ -164,7 +166,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   const runAll = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await one(list[i++]); })); };
   try {
     // próba, która nie widzi własnej złej próbki, nie może dać zielonego wyniku
-    for (const [mode, test] of Object.entries({ race: raceSelfTest, leak: leakSelfTest, api: probeSelfTest })) if (selfTest && queue.some((j) => j.mode === mode)) {
+    for (const [mode, test] of Object.entries({ race: raceSelfTest, leak: leakSelfTest, api: probeSelfTest })) if (Array.isArray(selfTest) ? selfTest.includes(mode) : selfTest && queue.some((j) => j.mode === mode)) {
       const b = await launch(); try { for (const msg of await test(b, base, root)) findings.push({ level: 'incomplete', rule: 'quality/self-test', page: '', mode, msg }); } finally { await closeNow(b); }
     }
     log('self-test done');
@@ -178,5 +180,5 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
   } finally {
     srv.close();
   }
-  return { findings, runs, skipped, slow: Object.entries(SLOW_PAGES).filter(([u]) => pages.some((p) => p.url === u)).map(([page, [ms, why]]) => ({ page, ms, why })) };
+  return { findings, runs, skipped, slow: Object.entries(SLOW_PAGES).filter(([u]) => pages.some((p) => p.url === u)).map(([page, [, why]]) => ({ page, ms: limitOf(page, timeout), why })) };
 }

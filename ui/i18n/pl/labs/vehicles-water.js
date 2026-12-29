@@ -12,7 +12,7 @@ window.LabPL.add({
   "Auto": "Samo", "Dive (the diver)": "Zanurzanie (nurek)", "Work": "Praca", "W/A/S/D: steer · Q/E: dive and rise (the diver) · the camera rides along.": "W/A/S/D: sterowanie · Q/E: zanurzanie i wynurzanie (nurek) · kamera jedzie razem.",
   "Hull, decks, propellers": "Kadłub, pokłady, śruby", "Deck fittings, rails, boats": "Wyposażenie pokładu, relingi, łodzie", "Superstructure & bridge": "Nadbudówka i mostek",
   "Funnel": "Komin", "Masts & rigging": "Maszty i olinowanie", "Main battery (120 mm)": "Artyleria główna (120 mm)", "Torpedo tubes": "Wyrzutnie torped",
-  "AA (40 mm, 13.2 mm)": "Plot. (40 mm, 13,2 mm)", "Action stations": "Alarm bojowy", "Stow": "Złóż", "Signal lamp": "Lampa sygnałowa", "Message": "Wiadomość",
+  "AA (40 mm, 13.2 mm)": "Plot. (40 mm, 13,2 mm)", "Action stations": "Alarm bojowy", "Stow": "Złóż", "Signal lamp": "Lampa sygnałowa", "Message": "Wiadomość", "Nothing to send: the lamp knows the letters A–Z and the digits 0–9.": "Nie ma czego nadać: lampa zna litery A–Z i cyfry 0–9.",
   "Signal with the searchlight": "Sygnał reflektorem", "Diving": "Zanurzanie", "Surfaced": "Na powierzchni", "Decks awash": "Pokład w wodzie",
   "Periscope depth": "Głębokość peryskopowa", "Deep (40 m)": "Głęboko (40 m)", "Periscopes raised": "Peryskopy podniesione", "40 mm raised out of its well": "40 mm wysunięte ze studzienki",
   "Bow hydroplanes rigged out": "Dziobowe stery głębokości wysunięte", "Fast (real dive rate off)": "Szybko (bez prawdziwego tempa zanurzania)",

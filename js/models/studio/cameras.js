@@ -51,5 +51,6 @@ export function dollyCamera({ length = 3, h = 1.2 } = {}) {
   for (const x of [-0.3, 0.3]) for (const s of [-1, 1]) { const w = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.024, 32).rotateX(Math.PI / 2), M.rubber, x, 0.103, s * G); w.name = 'wheel'; car.add(w); car.add(mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.05, 16).rotateX(Math.PI / 2), M.steel, x, 0.103, s * (G - 0.03))); car.add(mesh(rbox(0.05, 0.075, 0.012, 0.004), M.black, x, 0.125, s * (G - 0.048))); }
   car.add(mesh(rbox(0.82, 0.03, 0.56, 0.008), M.grey, 0, 0.176, 0)); car.add(mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.07, 40), M.black, 0, 0.226, 0)); car.add(rod([0, 0.26, 0], [0, h - 0.115, 0], 0.045, M.steel, 40)); car.add(mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 40), M.black, 0, h - 0.125, 0));
   const api = rig(car, h), wheels = car.children.filter((o) => o.name === 'wheel'); let at = 0;
-  return Object.assign(api, { group: root, car, range: hl - 0.45, get at() { return at; }, setAt(x) { const v = Math.max(-(hl - 0.45), Math.min(hl - 0.45, Number.isFinite(x) ? x : 0)); at = v; car.position.x = v; for (const w of wheels) w.rotation.z = -v / 0.04; } });
+  Object.defineProperty(api, 'at', { get: () => at, enumerable: true });   // Object.assign skopiowałby wartość, nie getter
+  return Object.assign(api, { group: root, car, range: hl - 0.45, setAt(x) { const v = Math.max(-(hl - 0.45), Math.min(hl - 0.45, Number.isFinite(x) ? x : 0)); at = v; car.position.x = v; for (const w of wheels) w.rotation.z = -v / 0.04; } });
 }

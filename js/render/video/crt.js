@@ -45,7 +45,7 @@ export function createCrt({ w = 512, h = 384, phosphor = 'green', fps = 15 } = {
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, w, h);
     if (on && drawFn) {
-      cx.clearRect(0, 0, w, h); cx.save(); drawFn(cx, w, h, time); cx.restore();
+      cx.clearRect(0, 0, w, h); cx.save(); try { drawFn(cx, w, h, time); } finally { cx.restore(); }
       let amp = 0, ds = 0;
       if (dg) { const pr = Math.min(1, (time - dg.t0) / dg.dur); amp = Math.pow(1 - pr, 2.2); ds = time - dg.t0; if (pr >= 1) dg = null; }
       ctx.save();
@@ -94,6 +94,7 @@ export function createCrt({ w = 512, h = 384, phosphor = 'green', fps = 15 } = {
     get on() { return on; },
     tick(t, dt = 0.016) {
       time = t; acc += dt;
+      if (dg && time - dg.t0 >= dg.dur) { dg = null; acc = 1; }   // koniec rozmagnesowania także bez treści i przy wyłączonym
       if (on && warm < 1) warm = Math.min(1, warm + dt * 0.6);   // kineskop rozgrzewa się ok. 1,5 s
       if (acc >= 1 / (dg ? Math.max(fps, 30) : fps)) { acc = 0; frame(); }
     },

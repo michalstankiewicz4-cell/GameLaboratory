@@ -10,6 +10,7 @@
 // Lighting for the impostors and the grass comes from plantLight() (sun, sky, ground, fog) — the lab copies SkyKit's
 // light into it each time the sky changes.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { keepTarget } from '../../render/target.js';
 import { SPECIES, growPlant, plantMaterials, leafTexture, barkTexture, windUniforms } from './plantkit.js';
 import { GLSL_LAND, biomeLayers } from '../../envs/land/landkit.js';
 
@@ -49,7 +50,7 @@ export function bakeImpostors(renderer, id, { variants = 3, cell = 256, seed0 = 
   const albedo = [new THREE.MeshBasicMaterial({ map: bt }), new THREE.MeshBasicMaterial({ map: lt, alphaTest: 0.42, side: THREE.DoubleSide })];
   const normal = [NORMAL_BAKE(null), NORMAL_BAKE(lt)];
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-W / 2, W / 2, Hb / 2, -Hb / 2, 0.1, W * 4 + 10);
-  const prev = { rt: renderer.getRenderTarget(), clear: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), autoClear: renderer.autoClear, sc: renderer.getScissorTest() };
+  const prev = { toTarget: keepTarget(renderer), clear: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), autoClear: renderer.autoClear, sc: renderer.getScissorTest() };
   renderer.autoClear = false;
   for (const [rt, mats, clear] of [[rtA, albedo, 0x26301a], [rtN, normal, 0x7f7f7f]]) {
     renderer.setClearColor(clear, 0); rt.scissorTest = true;
@@ -66,7 +67,7 @@ export function bakeImpostors(renderer, id, { variants = 3, cell = 256, seed0 = 
     });
   }
   for (const rt of [rtA, rtN]) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissor.set(0, 0, rt.width, rt.height); rt.scissorTest = false; }
-  renderer.setRenderTarget(prev.rt); renderer.setClearColor(prev.clear, prev.alpha); renderer.autoClear = prev.autoClear;
+  prev.toTarget(); renderer.setClearColor(prev.clear, prev.alpha); renderer.autoClear = prev.autoClear;
   albedo.forEach((m) => m.dispose()); normal.forEach((m) => m.dispose());
   return { albedo: rtA.texture, normal: rtN.texture, W, H: Hb, variants, views, plants, targets: [rtA, rtN] };
 }

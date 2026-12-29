@@ -3,6 +3,13 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.10 — 2026-12-29
+
+### Naprawione
+- Zmiana zapisuje się także wtedy, gdy jedno z okien zgłosi błąd, a próba reguł przywraca obie historie (cofnij i ponów).
+- Zero stopni zostaje zerem, a pola podczas próby są zablokowane tak jak przed nią.
+- Reguła z błędem w skutku jest pokazana z numerem i wyłączona. Szczegóły: główny `CHANGELOG.md`, program 0.216.2.
+
 ## 0.89.9 — 2026-12-28
 
 ### Naprawione

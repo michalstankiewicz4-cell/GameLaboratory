@@ -10,6 +10,7 @@
 // Ograniczenia: bez rozmycia ruchu; za rozmytą krawędzią z przodu nie ma obrazu, więc nie prześwituje tak jak
 //   w dokładnej; krążek najwyżej MAX_BLUR wysokości obrazu (promień); szkło i woda rozmywają się jak tło za nimi.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { keepTarget } from '../target.js';
 
 export const MAX_BLUR = 0.03;   // największy promień krążka: część wysokości obrazu
 const TILE = 8, REACH = 3;      // kafel (piksele połowy), zasięg sąsiednich kafli
@@ -105,13 +106,13 @@ export function createFastDof(renderer) {
     },
     render({ color, depth, ao = null, aoStrength = 0, camera, aperture, focus }) {
       if (!T) return color;
-      const prev = renderer.getRenderTarget();
+      const toTarget = keepTarget(renderer);
       u.tColor.value = color; u.tDepth.value = depth; u.tAO.value = ao; u.useAO.value = ao ? 1 : 0; u.aoK.value = aoStrength; u.projInv.value.copy(camera.projectionMatrixInverse);
       // promień krążka na płaszczyźnie 1 m przed soczewką: (otwór / 2) · |1/focus − 1/z|; na piksele: · proj[1][1] · wysokość / 2
       u.lens.value = aperture / 2 * camera.projectionMatrix.elements[5] * T.pre.height / 2; u.focus.value = Math.max(0.01, focus);
       pass(M.pre, T.pre); u.tPre.value = T.pre.texture; pass(M.tiles, T.tiles); u.tTile.value = T.tiles.texture; pass(M.dilate, T.dil);
       u.tTile.value = T.dil.texture; pass(M.gather, T.gather); u.tPre.value = T.gather.texture; pass(M.join, T.out);
-      u.tPre.value = u.tTile.value = u.tColor.value = null; renderer.setRenderTarget(prev);
+      u.tPre.value = u.tTile.value = u.tColor.value = null; toTarget();
       return T.out.texture;
     },
     dispose() { free(); for (const m of Object.values(M)) m.dispose(); quad.geometry.dispose(); },

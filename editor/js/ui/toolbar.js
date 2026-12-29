@@ -55,7 +55,8 @@ export function createToolbar(store, controls, actions) {
   actions.play.onChange((on) => {
     playBtn.textContent = t(on ? 'bar.stop' : 'bar.play'); playBtn.title = t(on ? 'bar.stop.tip' : 'bar.play.tip'); playBtn.classList.toggle('on', on);
     histState();
-    document.querySelectorAll('#mode button, #playGame, #newScene, #saveFile, #loadFile, #sceneList, #treeWin :is(input, select, button), #propsWin :is(input, select, button)').forEach((b) => { b.disabled = on; });
+    document.querySelectorAll('#mode button, #playGame, #newScene, #saveFile, #loadFile, #sceneList, #treeWin :is(input, select, button), #propsWin :is(input, select, button)').forEach((b) => { if (on) { b.dataset.off = b.disabled ? '1' : ''; b.disabled = true; } else { b.disabled = b.dataset.off === '1'; delete b.dataset.off; } });
+    if (!on) store.select(store.selectedId);   // okna ustawiają swoje pola według obiektu (np. brak pasujących zachowań)
   });
   $('fileIn').addEventListener('change', async () => {
     const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;

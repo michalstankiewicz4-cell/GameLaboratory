@@ -298,8 +298,15 @@ function lakes(o, rooms, sample, cell, R) {
   return { water: geo(out.water), lava: geo(out.lava), glows: out.glows };
 }
 
+// liczby jaskini sprawdzone przed budową: skończone, szerokość i długość dodatnie, liczebności nieujemne
+// (cell ma własną wartość domyślną niżej)
+function checkCave(o) {
+  for (const k of ['seed', 'length', 'branches', 'width', 'winding', 'chambers', 'rough', 'drips', 'rubble', 'lakes', 'lava', 'wet', 'relief']) if (typeof o[k] !== 'number' || !Number.isFinite(o[k])) throw new Error(`cave: ${k} — a finite number (got ${String(o[k])})`);
+  for (const k of ['width', 'length']) if (!(o[k] > 0)) throw new Error(`cave: ${k} — more than 0 (got ${o[k]})`);
+  for (const k of ['branches', 'chambers', 'rough']) if (o[k] < 0) throw new Error(`cave: ${k} — 0 or more (got ${o[k]})`);
+}
 export function buildCave(opts = {}) {
-  const o = { ...CAVE_DEFAULTS, ...opts }, t0 = performance.now();
+  const o = { ...CAVE_DEFAULTS, ...opts }, t0 = performance.now(); checkCave(o);
   const sk = skeleton(o), n = noise3(o.seed);
   const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   for (const [a, b, ra, rb] of sk.segs) { const r = Math.max(ra, rb); min.min(a.clone().subScalar(r)).min(b.clone().subScalar(r)); max.max(a.clone().addScalar(r)).max(b.clone().addScalar(r)); }
@@ -366,6 +373,6 @@ export function setRock(cave, rock, { wet = cave.opts.wet, relief = cave.opts.re
   for (const m of [cave.wall, cave.extra]) {
     if (!m) continue;
     paint(m.geometry, rock, cave.opts.seed, wet);
-    m.material.dispose(); m.material = rockMaterial(rock, { wet, relief });
+    const side = m.material.side; m.material.dispose(); m.material = rockMaterial(rock, { wet, relief }); m.material.side = side;   // strona rysowania (podgląd z zewnątrz) zostaje
   }
 }

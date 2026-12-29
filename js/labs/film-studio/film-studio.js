@@ -17,7 +17,7 @@ import { RIGS, rigsOf, rigDefaults, PATH_DEFAULT } from '../../render/film/rigs.
 import { normalizeProject, normalizeShot, normalizeTitle, layout, at, duration, drawTitles, SAMPLE, SAMPLES, TRANSITIONS_IN, TRANSITIONS_OUT, TITLE_KINDS, GRADE, GRADE_RANGE, TRACKS, ROUTES, routeOf, animPaths, shotAt, ROLES, MOODS, normalizeLine, normalizeSlide, SETS, rolesOf, tracksOf, GAZES, PLACES, BIRD_DO, BIRD_SPOTS, normalizeStudio, isProject, inDur, SHOT_DUR, WORLD_RANGE } from '../../render/film/edit.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { CHARACTER_LIST, GESTURES, listed } from '../../models/characters/list.js';
-import { loadPack, packNow, packName, lineOf } from '../../audio/voice/voice-pack.js';
+import { loadPack, packNow, packName, retryPack, lineOf } from '../../audio/voice/voice-pack.js';
 import { speak } from '../../audio/speech/speechkit.js';
 import { TONES, HAIR, SUITS } from '../film-camera/cast.js';
 import { sample, setKey, keyAt, normalizeTrack, EASES } from '../../render/film/anim.js';
@@ -35,6 +35,7 @@ const CHOICES = { samples: (v) => Number.isInteger(v) && v >= 1 && v <= 64, res:
   frameSize: ['ECU', 'CU', 'MCU', 'MS', 'MLS', 'WS', 'EWS'], frameOn: [...Object.keys(SUBJECTS), ...Object.keys(HOST_SUBJECTS)] };
 const S = loadState(KEY, DEFAULTS, CHOICES);
 const saveUI = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
+let building = 0;   // numer ostatniego otwarcia filmu albo składania scenariusza
 let P = (() => { try { const raw = localStorage.getItem(PKEY); return normalizeProject(raw ? JSON.parse(raw) : SAMPLE); } catch { return normalizeProject(SAMPLE); } })();
 const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch { /* prywatny tryb */ } };
 let selLine = -1, selSlide = -1, sel = 0, selTitle = -1, T = 0, playing = false, dirty = true, L = layout(P), total = duration(P);
@@ -309,7 +310,7 @@ function slidesUI() {
     b.onclick = () => { selSlide = i; const f = filmOf(s.at); if (f != null) { T = f + 0.5; playing = false; dirty = true; } showAction(); }; return b; })), el('div', { className: 'btns' }, add)];
   if (selSlide >= 0) {
     const s = list[selSlide], cur = () => P.world.studio.slides[selSlide];
-    const at0 = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: s.at }); at0.onchange = () => { cur().at = +at0.value; up(); };
+    const at0 = el('input', { type: 'number', min: 0, max: 36000, step: 0.1, value: s.at }); at0.onchange = () => { const x = cur(), l = P.world.studio.slides; x.at = normalizeSlide({ ...x, at: +at0.value }).at; l.sort((a, b) => a.at - b.at); selSlide = l.indexOf(x); up(); };   // ekran szuka slajdu po kolei czasów
     const title = el('input', { type: 'text', value: s.title, maxLength: 80 }); title.onchange = () => { cur().title = title.value; up(); };
     const text = el('textarea', { rows: 3, value: s.text, maxLength: 400 }); text.onchange = () => { cur().text = text.value; up(); };
     const image = el('input', { type: 'text', value: s.image, maxLength: 200, placeholder: 'assets/…' }); image.onchange = () => { cur().image = image.value.trim(); up(); };
@@ -461,7 +462,7 @@ $('pFile').onchange = async () => { const f = $('pFile').files[0]; if (!f) retur
 $('pSampleGo').onclick = () => { const [l, p] = SAMPLES[$('pSample').value]; load(p); $('pMsg').textContent = tx(`Wczytano przykład „${l}”.`, `Loaded the example “${tk(l)}”.`); };
 // w czasie nagrania: bez podmiany projektu i bez narzędzi, które rysują tym samym silnikiem
 function notRecording() { if (rec) throw new Error(tx('Trwa nagrywanie — przerwij je albo poczekaj do końca.', 'Recording is in progress — stop it or wait until it ends.')); }
-function load(p) { notRecording(); P = normalizeProject(p); sel = 0; selTitle = -1; selLine = -1; selSlide = -1; T = 0; applyWorld(); changedProject(); }
+function load(p) { notRecording(); building++; P = normalizeProject(p); retryPack(P.world.studio.voice); sel = 0; selTitle = -1; selLine = -1; selSlide = -1; T = 0; applyWorld(); changedProject(); }
 // okno Podgląd
 for (const [k, f] of [['samples', (v) => String(v)], ['res', (v) => Math.round(v * 100) + ' %']]) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = f(S[k]); dirty = true; saveUI(); }; }
 for (const k of ['refine', 'guides']) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; dirty = true; saveUI(); }; }
@@ -542,7 +543,11 @@ $('recBar').onclick = () => { if (window.LabWindows) window.LabWindows.show('rec
 /* ---------------- scenariusz, lekarz filmu, storyboard, dziennik ---------------- */
 // scenariusz (JSON ze słowami filmowymi) → projekt; ujęcia bez obiektywu — samokadrowanie, trąba z oczu kierowcy — spojrzenie
 // odcinek z nagranym głosem: najpierw nagranie (długości kwestii), potem montaż — wtedy wynik przychodzi przez Promise
-function buildScript(json) { const v = json && json.world && json.world.set === 'studio' ? json.world.voice : null; return packName(v) && packNow(v) === undefined ? loadPack(v).then(() => assemble(json)) : assemble(json); }
+// (null — w tym czasie otwarto inny film albo złożono nowszy scenariusz: ten już się nie liczy)
+function buildScript(json) {
+  const v = json && json.world && json.world.set === 'studio' ? json.world.voice : null, mine = ++building;
+  return packName(v) && !packNow(v) ? loadPack(v).then(() => (mine === building ? assemble(json) : null)) : assemble(json);
+}
 function assemble(json) {
   const heard = json && json.world && json.world.set === 'studio' ? (l) => { const H = json.world.hosts || {}, c = listed(l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker'); const rec = lineOf(packNow(json.world.voice), l.who === 'hostB' ? H.B : H.A ?? 'robot-watchmaker', l.say || l.text); if (rec) return rec.dur; return speak(l.say || l.text, c ? c.voice : { hz: 118, size: 1 }).plan.end; } : null;
   notRecording();
@@ -559,7 +564,7 @@ $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2);
 $('scriptSample').onclick = () => { $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE, null, 2); };
 $('scriptStudio').onclick = () => { $('scriptText').value = JSON.stringify(SCRIPT_SAMPLE_STUDIO, null, 2); };
 $('scriptBuild').onclick = async () => {
-  try { const r = await buildScript(JSON.parse($('scriptText').value)); $('scriptNotes').replaceChildren(...r.notes.map((n) => el('li', { textContent: kitMsg(n) }))); }
+  try { const r = await buildScript(JSON.parse($('scriptText').value)); if (r) $('scriptNotes').replaceChildren(...r.notes.map((n) => el('li', { textContent: kitMsg(n) }))); }
   catch (e) { $('scriptNotes').replaceChildren(el('li', { className: 'bad', textContent: tx('Błąd: ', 'Error: ') + kitMsg(e.message) })); }
 };
 // lekarz filmu

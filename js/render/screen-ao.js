@@ -9,6 +9,7 @@
 // Ograniczenia: widzi tylko to, co jest na obrazie; przezroczyste rzeczy bez zapisu głębi (szkło, woda) pomija;
 //   potok przyciemnia nim cały obraz, także światło lamp — stąd siła poniżej 1.
 import * as THREE from '../../vendor/three/three.module.js';
+import { keepTarget } from './target.js';
 
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const HEAD = /* glsl */`
@@ -90,11 +91,11 @@ export function createScreenAO(renderer) {
     },
     render(depth, camera, { radius = 0.5 } = {}) {
       if (!a) return null;
-      const prev = renderer.getRenderTarget();
+      const toTarget = keepTarget(renderer);
       u.tDepth.value = depth; u.proj.value.copy(camera.projectionMatrix); u.projInv.value.copy(camera.projectionMatrixInverse); u.radius.value = radius;
       quad.material = mAO; renderer.setRenderTarget(a); renderer.render(scene, cam);
       u.tAO.value = a.texture; quad.material = mBlur; renderer.setRenderTarget(b); renderer.render(scene, cam); u.tAO.value = null;
-      renderer.setRenderTarget(prev);
+      toTarget();
       return b.texture;
     },
     dispose() { free(); mAO.dispose(); mBlur.dispose(); quad.geometry.dispose(); },

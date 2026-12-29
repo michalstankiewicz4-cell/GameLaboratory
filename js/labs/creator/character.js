@@ -18,8 +18,9 @@ export function createCharacterStage({ scene, onChange = () => {} }) {
     get id() { return id; }, get kit() { return kit; }, get speaking() { return !!plan; },
     set(v = '') {
       if (v !== '' && (typeof v !== 'string' || !character(v))) throw new Error(`creatorLab.character: no character "${String(v)}" (there are: ${CHARACTERS.map((c) => c.id).join(', ')}, or '' — the creature editor)`);
-      if (v === id) return; hush(); if (kit) { scene.remove(kit.group); kit.dispose(); kit = null; } id = v; state.part = '';
-      if (id) { kit = character(id).build(); scene.add(kit.group); if (!chair) { chair = studioChair({ color: 'teal' }); scene.add(chair.group); } place(); }
+      if (v === id) return;
+      const next = v ? character(v).build() : null; if (v && !chair) { chair = studioChair({ color: 'teal' }); scene.add(chair.group); }   // najpierw nowa postać: gdy się nie zbuduje, zostaje poprzednia
+      hush(); if (kit) { scene.remove(kit.group); kit.dispose(); } kit = next; id = v; state.part = ''; if (kit) { scene.add(kit.group); place(); }
       if (chair && !id) chair.group.visible = false; onChange();
     },
     do(o = {}) {

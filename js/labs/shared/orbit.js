@@ -35,9 +35,11 @@ export function createOrbit(o = {}) {
     addEventListener('keyup', (e) => held.delete(e.code)); onFocusLoss(() => held.clear());
     return orbit;
   };
+  const way = () => [(held.has('KeyW') ? 1 : 0) - (held.has('KeyS') ? 1 : 0), (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0)];
+  orbit.keysMove = () => way().some(Boolean);   // czy trzymane klawisze przesuwają teraz widok
   orbit.moveKeys = (dt, near = 0.6) => {
     if (!held.size) return;
-    const f = (held.has('KeyW') ? 1 : 0) - (held.has('KeyS') ? 1 : 0), s = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
+    const [f, s] = way();
     if (f || s) orbit.pan(f, s, Math.max(near, orbit.dist) * 0.8 * dt);
   };
   return orbit;

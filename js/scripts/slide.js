@@ -8,6 +8,7 @@ export const script = {
   create(ctx, cfg) {
     if (cfg.axis != null && !['x', 'y', 'z'].includes(cfg.axis)) throw new Error(`script ${cfg.id || this.id}: axis must be 'x', 'y' or 'z' (got "${cfg.axis}")`);
     if (typeof cfg.channel !== 'string' || !cfg.channel) throw new Error(`script ${cfg.id || this.id}: channel — the name of a channel`);
+    for (const k of ['from', 'to']) if (!Number.isFinite(cfg[k])) throw new Error(`script ${cfg.id || this.id}: ${k} — a position on the axis (a finite number)`);
     const part = ctx.part(cfg.part), axis = cfg.axis ?? 'z';
     let v = 0;
     return {

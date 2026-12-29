@@ -2,6 +2,7 @@
 // obraz otoczenia widziany z miejsca głowy, z którego liczy się średnia barwa. Barwa liczona bez światła (sam kolor
 // powierzchni): zwierzę też porównuje barwy niezależnie od pory dnia. Wzór otoczenia powtarza się co 0,5 m drogi.
 import { LifeKit } from '../../models/life/lifekit.js';
+import { keepTarget } from '../../render/target.js';
 
 export const PLACES = {
   leaves: { name: ['Liście', 'Leaves'], leaf: '#4f7a2a', bark: '#5d4a35', ground: '#4a5a2c' },
@@ -41,10 +42,10 @@ export function makeSurroundings({ THREE, scene, renderer, ground, radius, groun
     follow(z) { group.position.z = Math.round(z / REP) * REP; },
     // średnia barwa otoczenia (liniowe RGB) z obu oczu; at — miejsce głowy, yaw — kierunek zwierzęcia
     look(at, yaw, hide) {
-      const old = new Map(), vis = hide.map((h) => h.visible), bg = scene.background, fog = scene.fog, env = scene.environment, sum = [0, 0, 0], tgt = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, tone = renderer.toneMapping; hide.forEach((h) => { h.visible = false; });
+      const old = new Map(), vis = hide.map((h) => h.visible), bg = scene.background, fog = scene.fog, env = scene.environment, sum = [0, 0, 0], toTarget = keepTarget(renderer), auto = renderer.shadowMap.autoUpdate, tone = renderer.toneMapping; hide.forEach((h) => { h.visible = false; });
       flat.forEach((m, q) => { old.set(q, q.material); m.color.copy(q.material.color); q.material = m; }); scene.background = back; scene.fog = null; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping;
       for (const sg of [1, -1]) { cam.position.copy(at); cam.lookAt(at.x + sg * Math.cos(yaw), at.y - 0.25, at.z - sg * Math.sin(yaw)); cam.updateMatrixWorld(); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, 24, 24, buf); for (let i = 0; i < buf.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += buf[i + k]; }
-      renderer.setRenderTarget(tgt); renderer.shadowMap.autoUpdate = auto; renderer.toneMapping = tone; scene.background = bg; scene.fog = fog; scene.environment = env; old.forEach((m, q) => { q.material = m; }); hide.forEach((h, i) => { h.visible = vis[i]; });
+      toTarget(); renderer.shadowMap.autoUpdate = auto; renderer.toneMapping = tone; scene.background = bg; scene.fog = fog; scene.environment = env; old.forEach((m, q) => { q.material = m; }); hide.forEach((h, i) => { h.visible = vis[i]; });
       return sum.map((v) => v / (24 * 24 * 2));
     },
   };

@@ -18,8 +18,10 @@ export const script = {
       targets: [],
       update(ch, dt) {
         const on = !!ch[cfg.trigger], S = cfg.steps;
-        if (on) { for (const [c, end, up] of S) { const v = +ch[c] || 0; if (v < end - 1e-4) { ch[c] = Math.min(end, v + up * dt); step = c; return; } } step = '✓'; }
-        else { for (let i = S.length - 1; i >= 0; i--) { const [c, , , down] = S[i], v = +ch[c] || 0; if (v > 1e-4) { ch[c] = Math.max(0, v - down * dt); step = c; return; } } step = '–'; }
+        // czas, którego krok nie zużył, przechodzi na następny (wynik nie zależy od liczby klatek); kanał dochodzi dokładnie do celu
+        let left = dt;
+        if (on) { for (const [c, end, up] of S) { const v = +ch[c] || 0, need = (end - v) / up; if (need <= 0) continue; step = c; if (need > left + 1e-9) { ch[c] = v + up * left; return; } ch[c] = end; left = Math.max(0, left - need); } step = '✓'; }
+        else { for (let i = S.length - 1; i >= 0; i--) { const [c, , , down] = S[i], v = +ch[c] || 0, need = v / down; if (need <= 0) continue; step = c; if (need > left + 1e-9) { ch[c] = v - down * left; return; } ch[c] = 0; left = Math.max(0, left - need); } step = '–'; }
       },
       info: () => [['Switch', 'Przełącznik', cfg.trigger], ['Steps', 'Kroki', cfg.steps.map((s) => s[0]).join(' → ')], ['Now', 'Teraz', step]],
     };

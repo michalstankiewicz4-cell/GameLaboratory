@@ -59,10 +59,10 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
   function lineTitles() {
     const max = Math.round(26 * ASPECTS[P().aspect].a), out = set.lines.filter((l) => l.sub && set.present(l.who)).flatMap((l) => lineSubtitles(L, l, max)).sort((a, b) => a.at - b.at);
     out.forEach((t, i) => {
-      const end = t.at + t.dur, next = out[i + 1], cut = L.find((x) => x.start > t.spoken - 1e-3 && x.start < end);
-      t.dur = Math.max(0.3, Math.min(end, next ? next.at : Infinity, cut ? cut.start : Infinity) - t.at);
+      const end = Math.max(t.at + 0.3, t.at + t.dur), next = out[i + 1], cut = L.find((x) => x.start > t.spoken - 1e-3 && x.start < end);
+      t.dur = Math.min(end, next ? next.at : Infinity, cut ? cut.start : Infinity) - t.at;   // co najmniej 0,3 s, o ile zmieści się przed następnym napisem i cięciem
     });
-    return out;
+    return out.filter((t) => t.dur > 1e-3);
   }
   function tornadoAt(world) { const p = P(), v = p.world.tornadoKeys ? sample(p.world.tornadoKeys, world, ...WORLD_RANGE.tornadoKeys) : p.world.tornado; if (Math.abs(v - lastTw) > 1e-3) { set.setTornado(v); lastTw = v; } return v; }
 

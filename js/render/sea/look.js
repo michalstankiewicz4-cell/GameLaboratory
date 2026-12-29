@@ -17,6 +17,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 
 import { createSpaceFx } from '../space-fx.js';
+import { keepTarget } from '../target.js';
 import { createScreenAO } from '../screen-ao.js';
 import { createFastDof } from '../film/fast-dof.js';
 export const LOOK_DEFAULTS = {
@@ -238,8 +239,8 @@ export class LookPipeline {
   // target: where the finished picture goes (null: the screen) — e.g. a render target for a pass after this one
   // stan renderera (cel, przycięcie, widok) i ukryta soczewka wracają zawsze — także po błędzie w połowie klatki
   render(scene, camera, target = null) {
-    const r = this.r, prev = [r.getRenderTarget(), r.getActiveCubeFace(), r.getActiveMipmapLevel()];
-    try { this._draw(scene, camera, target); } finally { r.setRenderTarget(...prev); if (this._lensOff) { this._lensOff.visible = true; this._lensOff = null; } }
+    const r = this.r, toTarget = keepTarget(r);
+    try { this._draw(scene, camera, target); } finally { toTarget(); if (this._lensOff) { this._lensOff.visible = true; this._lensOff = null; } }
   }
   _draw(scene, camera, target) {
     const t = performance.now() / 1000; this.mat.uniforms.time.value = t; this.matB.uniforms.time.value = t;

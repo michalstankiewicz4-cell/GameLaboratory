@@ -25,7 +25,7 @@ rakietą.
   dymu; pokładowa — przy korpusie między statecznikami, patrzy w dół. Kamera pokładowa nie ma masy ani oporu.
 - **Naprężenia:** niebieski 0, czerwony 100% wytrzymałości. **Temperatura:** 0–120 °C. **Ugięcie ×20** powiększa tylko obraz.
 - Scena: wspólna scena bazowa (`js/labs/shared/lab-stage.js`), trawa z MatKit, drzewa z ForestKit; promień łąki i barwy działek w `site.js`.
-- Dla AI: `RocketApi` — `set`, `mode`, `launch`, `advance`, `frame`, `pause`, `view`, `cam`, `explode`, `state`, `forecast`, `sim`.
+- Dla AI: `RocketApi` — `set`, `mode`, `launch`, `advance`, `frame`, `pause`, `view`, `cam`, `explode`, `state`, `forecast`, `sim`. `set` z polami projektu stawia rakietę od nowa; samo niebo i widok nie przerywają lotu.
 
 ## Co liczy
 

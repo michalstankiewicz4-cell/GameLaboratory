@@ -70,7 +70,8 @@ export function normalize(d) {
   if (!SURFACES.includes(s.env.surface)) throw new Error(`Unknown surface "${s.env.surface}" (${SURFACES.join(' | ')}).`);
   if (!CAMERAS.includes(s.env.camera)) throw new Error(`Unknown camera "${s.env.camera}" (${CAMERAS.join(' | ')}).`);
   const ids = new Set();   // powtórzone id: następne obiekty dostają nowe (świat i zapis gry rozróżniają obiekty po id)
-  const num3 = (a, def) => (Array.isArray(a) && a.length === 3 && a.every((v) => Number.isFinite(+v)) ? a.map(Number) : def.slice());
+  // brak jednej współrzędnej (puste miejsce w tablicy, null z JSON) to zero — tak samo przed zapisem i po nim
+  const num3 = (a, def) => { const v = Array.isArray(a) && a.length === 3 ? Array.from(a, (x) => (x == null ? 0 : +x)) : []; return v.length === 3 && v.every(Number.isFinite) ? v : def.slice(); };
   s.objects = (Array.isArray(d.objects) ? d.objects : []).filter((o) => o && typeof o.prefab === 'string').map((o) => ({
     id: (() => { const was = String(o.id || ''); let id = was || newId(); while (ids.has(id)) id = newId(); ids.add(id);
       // odwołania (orbita, reguły) do powtórzonego id wskazują dalej pierwszy obiekt — ostrzeżenie zamiast cichej zmiany
@@ -84,7 +85,7 @@ export function normalize(d) {
     ...(typeof o.sound === 'string' && o.sound ? { sound: o.sound.slice(0, 40) } : {}),
     ...(+o.soundRange > 0 ? { soundRange: Math.min(2000, +o.soundRange) } : {}),
     ...(typeof o.dna === 'string' && /^[A-Za-z-]{1,24}$/.test(o.dna) ? { dna: o.dna.toUpperCase() } : {}),   // poprawność genów sprawdza model (zły zapis — roślina domyślna)
-    ...(o.orbit && typeof o.orbit === 'object' ? { orbit: { ...(typeof o.orbit.around === 'string' ? { around: o.orbit.around } : {}), ...(+o.orbit.period > 0 ? { period: +o.orbit.period } : {}) } } : {}),
+    ...(o.orbit && typeof o.orbit === 'object' ? { orbit: { ...(typeof o.orbit.around === 'string' ? { around: o.orbit.around } : {}), ...(+o.orbit.period > 0 && Number.isFinite(+o.orbit.period) ? { period: +o.orbit.period } : {}) } } : {}),
   }));
   const rules = normalizeRules(d.rules); if (rules) s.rules = rules;
   const save = normalizeSaveSettings(d.save); if (save) s.save = save;

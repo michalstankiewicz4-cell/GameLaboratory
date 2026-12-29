@@ -104,6 +104,7 @@ view.addEventListener("pointerdown", (e) => {
 window.addEventListener("pointermove", (e) => {
   if (chars.id) return;
   if (!drag) { view.style.cursor = state.mode === "edit" && pick(e) ? "grab" : ""; return; }
+  if (drag.kind === "spine" ? !design.spine[drag.i] : !design.legs[drag.k]) { endDrag(); return; }
   const p = onPlane(e); if (!p) return;
   if (drag.kind === "spine") {
     design.spine[drag.i].p = [Math.max(0.02, p.y + drag.shift), p.z];
@@ -128,7 +129,7 @@ view.addEventListener("wheel", (e) => {
 // ---------- the panels ----------
 Object.entries(DK.PRESETS).forEach(([id, d]) => {
   const b = document.createElement("button"); b.className = "tBtn"; b.textContent = d.name.toUpperCase();
-  b.addEventListener("click", () => { design = DK.clean(d); state.sel = Math.floor(design.spine.length / 2); state.leg = 0; dirty = true; showSel(); frameCamera(); });
+  b.addEventListener("click", () => { const next = DK.clean(d); endDrag(); design = next; state.sel = Math.floor(design.spine.length / 2); state.leg = 0; dirty = true; showSel(); frameCamera(); });
   $("presets").appendChild(b);
 });
 DK.COLORS.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = ["Sand", "Rust", "Dun", "Slate", "Umber", "Olive", "Steel"][i] || c; $("sColor").appendChild(o); });
@@ -171,17 +172,18 @@ function showSel() {
 $("ptAdd").addEventListener("click", () => {
   const S = design.spine, i = Math.min(state.sel, S.length - 2), a = S[i], b = S[i + 1];
   if (S.length >= 14) return;
+  endDrag();   // punkty dostają nowe numery
   S.splice(i + 1, 0, { p: [(a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2], r: (a.r + b.r) / 2, sq: (a.sq + b.sq) / 2 });
   state.sel = i + 1; dirty = true; showSel();
 });
-$("ptDel").addEventListener("click", () => { if (design.spine.length <= 3) return; design.spine.splice(state.sel, 1); state.sel = Math.min(state.sel, design.spine.length - 1); dirty = true; showSel(); });
+$("ptDel").addEventListener("click", () => { if (design.spine.length <= 3) return; endDrag(); design.spine.splice(state.sel, 1); state.sel = Math.min(state.sel, design.spine.length - 1); dirty = true; showSel(); });
 $("lgAdd").addEventListener("click", () => {
   if (design.legs.length >= 5) return;
   const last = design.legs[state.leg] || { t: 0.5, len: 0.6, thick: 0.08, spread: 0.6, knee: 1, foot: "paw" };
   design.legs.push(Object.assign({}, last, { t: Math.min(0.95, Math.max(0.05, last.t + (last.t > 0.5 ? -0.15 : 0.15))) }));
   state.leg = design.legs.length - 1; dirty = true; showSel();
 });
-$("lgDel").addEventListener("click", () => { if (!design.legs.length) return; design.legs.splice(state.leg, 1); state.leg = Math.max(0, state.leg - 1); dirty = true; showSel(); });
+$("lgDel").addEventListener("click", () => { if (!design.legs.length) return; endDrag(); design.legs.splice(state.leg, 1); state.leg = Math.max(0, state.leg - 1); dirty = true; showSel(); });
 const setMode = (mode) => {
   state.mode = mode; $("mEdit").classList.toggle("on", mode === "edit"); $("mPlay").classList.toggle("on", mode === "play");
   $("playBox").classList.toggle("hidden", mode !== "play");
@@ -195,7 +197,7 @@ $("mPlay").addEventListener("click", () => setMode("play"));
 }));
 const setView = (v) => { state.view = v; $("vSide").classList.toggle("on", v === "side"); $("vFree").classList.toggle("on", v === "free"); if (v === "side") frameCamera(); };
 $("vSide").addEventListener("click", () => setView("side"));
-$("vFree").addEventListener("click", () => { setView("free"); camera.position.add(new THREE.Vector3(-1.5, 0.6, 1.5)); });
+$("vFree").addEventListener("click", () => { if (state.view === "free") return; setView("free"); camera.position.add(new THREE.Vector3(-1.5, 0.6, 1.5)); });
 $("fCopy").addEventListener("click", () => {
   const text = JSON.stringify(design);
   (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject())
@@ -205,7 +207,7 @@ $("fCopy").addEventListener("click", () => {
 $("fLoad").addEventListener("click", () => {
   const box = $("fText");
   if (box.classList.contains("hidden") || !box.value.trim()) { box.classList.remove("hidden"); box.value = ""; box.focus(); return; }
-  try { design = DK.clean(JSON.parse(box.value)); state.sel = 0; state.leg = 0; dirty = true; showSel(); frameCamera(); box.classList.add("hidden"); }
+  try { const next = DK.clean(JSON.parse(box.value)); endDrag(); design = next; state.sel = 0; state.leg = 0; dirty = true; showSel(); frameCamera(); box.classList.add("hidden"); }
   catch (e) { box.value = "Not a design: " + e.message; }
 });
 // the camera from the side, framing the whole creature

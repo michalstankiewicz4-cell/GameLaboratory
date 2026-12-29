@@ -113,7 +113,7 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
         case 'hole': fx.hole.add(v(o.at)); return true;
         case 'smoke': fx.smokes.push({ at: v(o.at), dir: o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 1, 0), age: 0, frames: o.frames || S.smoke.frames }); return true;
         case 'sparks': fx.damage.sparks(v(o.at), o.dir ? v(o.dir).normalize() : new THREE.Vector3(0, 1, 0), count(o.n, S.sparks.n)); return true;
-        case 'smokeLand': { const p = (q, d) => (q ? (q.isVector3 ? q.toArray() : q) : d);
+        case 'smokeLand': { const p = (q, d) => (q ? (q.isVector3 ? q.toArray() : [...q]) : d);   // kopia: źródło żyje dłużej niż to wywołanie
           const load = Number.isFinite(+o.load) && o.load !== null ? Math.max(0, Math.min(1, +o.load)) : 0.5;   // obciążenie 0–1 (Infinity: emisja bez końca)
           fx.landSmokes.push({ at: p(o.at, [0, 0, 0]), vel: p(o.vel, [0, 0, 0]), load, age: 0, frames: o.frames || S.smokeLand.frames, acc: 0 }); return true; }
         case 'sparksLand': { const p = (q, d) => (q ? (q.isVector3 ? q.toArray() : q) : d), at = p(o.at, [0, 0, 0]), vel = p(o.vel, [0, 0, 0]);
@@ -149,7 +149,7 @@ export function createEffects(scene, { scale = 1, settings = {} } = {}) {
     },
     // soczewki (czarne dziury, kule cieczy) potrzebują obrazu sceny: rysują ją do celu i zaginają; bez nich — zwykły obraz
     // others — zestawy, których soczewki rysują się w tym samym przebiegu (jeden przebieg na klatkę)
-    lenses: () => ({ drops: fx.bubble.lenses().map((l) => ({ ...l, pos: l.pos.clone().multiplyScalar(scale), radius: l.radius * scale })), holes: fx.hole.holes.map((h) => ({ pos: h.pos.clone().multiplyScalar(scale), size: fx.hole.cfg.size * scale, s: fx.hole.strength(h) })) }),
+    lenses: () => ({ drops: fx.bubble.lenses().map((l) => ({ ...l, pos: l.pos.clone().multiplyScalar(scale), radius: l.radius * scale })), holes: fx.hole.holes.map((h) => ({ pos: h.pos.clone().multiplyScalar(scale), size: fx.hole.cfg.size * scale, ring: fx.hole.cfg.ringColor, s: fx.hole.strength(h) })) }),
     render(renderer, sc, camera, draw, others = []) {
       const all = [api, ...others].map((k) => k.lenses()); fx.hole.render(renderer, sc, camera, all.flatMap((l) => l.drops), null, draw, all.flatMap((l) => l.holes));
     },

@@ -10,7 +10,7 @@
 //   buildBody(def) → { group, def, isSolid(p), kindAt(p), bite(p, r) → [{ kind, x, y, z }], raycast(origin, dir, max) → punkt
 //                     | null, counts(), bound, alive, update(t), dispose() }
 import * as THREE from '../../../vendor/three/three.module.js';
-import { buildShape } from './shapes.js';
+import { buildShape, gridCells } from './shapes.js';
 import { NEIGHBORS } from './grid.js';
 import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
 import { addLiquidLook, LIQUID_TIME } from '../../render/liquid.js';
@@ -56,12 +56,12 @@ export const MAX_LAYERS = 16;
 export function normalizeBody(d = {}) {
   const b = { ...BODY_DEFAULTS, ...d };
   if (!SHAPES[b.shape]) b.shape = 'sphere';
-  b.radius = Math.max(1, Math.min(40, +b.radius || 8)); b.voxel = Math.max(0.1, Math.min(2, +b.voxel || 0.5)); b.seed = Math.max(1, Math.round(+b.seed || 1));
+  b.radius = Math.max(1, Math.min(40, +b.radius || 8)); b.voxel = Math.max(0.1, Math.min(2, +b.voxel || 0.5));
+  b.seed = Number.isFinite(+b.seed) ? Math.max(1, Math.min(2147483647, Math.round(+b.seed))) : 1;   // skończone (nieskończoność nie przechodzi przez JSON)
   b.text = typeof b.text === 'string' ? b.text.slice(0, 12) : BODY_DEFAULTS.text;
   // budżet pamięci: siatka najwyżej MAX_CELLS komórek (ok. 9 B na komórkę: rodzaj, znacznik, głębokość, kolejka — ok. 150 MB); większa — grubszy woksel
-  // para (kula i sześcian obok siebie) i kule próbne zajmują siatkę ok. 2× dłuższą w każdą stronę niż kula o tym promieniu
-  const side = (b.shape === 'pair' || b.shape === 'balls' ? 2 : 1) * 2 * b.radius / b.voxel;
-  if (side ** 3 > MAX_CELLS) b.voxel = Math.ceil(side * b.voxel / Math.cbrt(MAX_CELLS) * 100) / 100;
+  // liczba komórek z prawdziwych wymiarów siatki kształtu, z odstępami i zapasem (gridCells), przed jej utworzeniem
+  while (b.voxel < 2 && gridCells(lookOf(b), b.voxel) > MAX_CELLS) b.voxel = Math.min(2, Math.round(b.voxel * 100 + 1) / 100);
   // warstw najwyżej MAX_LAYERS (każda przechodzi całą siatkę komórek); rodzaj i miejsce — własne klucze tablic
   b.layers = (Array.isArray(b.layers) ? b.layers : BODY_DEFAULTS.layers).filter((l) => l && Object.hasOwn(KINDS, l.kind) && Object.hasOwn(WHERE, l.where)).slice(0, MAX_LAYERS).map((l) => ({ kind: l.kind, where: l.where, amount: Math.max(0, Math.min(100, +l.amount || 0)) }));
   // materiały bloków stałych tej bryły (opisy MatKit; brak — materiał domyślny rodzaju, KINDS[].mat)
@@ -69,6 +69,10 @@ export function normalizeBody(d = {}) {
     .filter(([k, v]) => KINDS[k] && KINDS[k].state === 'solid' && v && typeof v === 'object'));
   return b;
 }
+
+// opis kształtu dla buildShape
+const lookOf = (b) => ({ shape: b.shape, radius: b.radius, text: b.text, seed: b.seed, size: Math.round(b.radius * 2 / b.voxel) || 10, gap: 6,
+  rows: [[1, 2, 3], [4, 5, 6, 7]], colors: KIND_IDS.map(() => [0, 0, 0]), count: 8, max: 4 });
 
 // szum wartości 3D (warstwy: żyły, jeziorka, plamy w strefach)
 function noise3(seed) {
@@ -84,11 +88,9 @@ function noise3(seed) {
 
 export function buildBody(def0) {
   const def = normalizeBody(def0), s = def.voxel;
-  const look = { shape: def.shape, radius: def.radius, text: def.text, seed: def.seed, size: Math.round(def.radius * 2 / s) || 10, gap: 6,
-    rows: [[1, 2, 3], [4, 5, 6, 7]], colors: KIND_IDS.map((k) => [0, 0, 0]), count: 8, max: 4 };
-  const sh = buildShape(look, s);
+  const sh = buildShape(lookOf(def), s);
   const [NX, NY, NZ] = sh.dims || [sh.N, sh.N, sh.N], N = NX * NY * NZ;
-  if (N > MAX_CELLS * 1.25) throw new Error(`blocks: the grid would have ${Math.round(N / 1e6)} M cells (at most ${MAX_CELLS / 1e6} M) — a bigger voxel or a smaller body`);   // obrona: siatka kształtu większa niż szacunek
+  if (N > MAX_CELLS) throw new Error(`blocks: the grid would have ${Math.round(N / 1e6)} M cells (at most ${MAX_CELLS / 1e6} M) — a bigger voxel or a smaller body`);
   const halfX = NX * s / 2, halfY = NY * s / 2, halfZ = NZ * s / 2;
   const at = (i, j, k) => (k * NY + j) * NX + i;
   // 0 — pusto, inaczej indeks rodzaju + 1
@@ -136,12 +138,15 @@ export function buildBody(def0) {
   function materialFor(kid) {
     const K = KINDS[KIND_IDS[kid - 1]];
     if (K.state === 'solid') {
-      const m = makeMaterial(def.mats[KIND_IDS[kid - 1]] || K.mat, { res: 256 }), tile = m.material.userData.tile;
+      const m = makeMaterial(def.mats[KIND_IDS[kid - 1]] || K.mat, { res: 256 }), M = m.material, prev = M.onBeforeCompile, prevKey = M.customProgramCacheKey, tile = { value: M.userData.tile };
       // UV w układzie świata (rzut wzdłuż osi ściany): faktura ciągnie się przez sąsiednie bloki zamiast powtarzać się w każdym
-      m.material.onBeforeCompile = (sh2) => {
-        sh2.vertexShader = sh2.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+      // skala w uniformie (materiały o różnych skalach mają ten sam program), a własny shader materiału (papier: przeświecanie) zostaje
+      M.onBeforeCompile = function (sh2, r) {
+        if (prev) prev.call(this, sh2, r);
+        sh2.uniforms.blockTile = tile;
+        sh2.vertexShader = 'uniform float blockTile;\n' + sh2.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
           vec4 bwp = modelMatrix * instanceMatrix * vec4(position, 1.0); vec3 bn = abs(normal);
-          vec2 btp = (bn.x > 0.5 ? bwp.zy : (bn.y > 0.5 ? bwp.xz : bwp.xy)) / ${tile.toFixed(3)};
+          vec2 btp = (bn.x > 0.5 ? bwp.zy : (bn.y > 0.5 ? bwp.xz : bwp.xy)) / blockTile;
           #ifdef USE_MAP
           vMapUv = btp;
           #endif
@@ -158,6 +163,7 @@ export function buildBody(def0) {
           vAoMapUv = btp;
           #endif`);
       };
+      M.customProgramCacheKey = function () { return prevKey.call(this) + '|blocks'; };
       mats.push(m); return { material: m.material, geo: box };
     }
     // ciecze i gaz: wygląd z Hive Hunger (addLiquidLook) — atrybut „liquid” stały dla całej siatki, miejsce w świecie
@@ -174,13 +180,12 @@ export function buildBody(def0) {
     const lists = new Map();
     for (let k = 0; k < NZ; k++) for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
       const c = at(i, j, k), kid = cell[c]; if (!kid) continue;
-      const me = KIND_IDS[kid - 1], clear = SEE_THROUGH.has(me);
       let shown = false;
       for (const [a, b, e] of NEIGHBORS) {
         const ii = i + a, jj = j + b, kk = k + e;
         if (ii < 0 || jj < 0 || kk < 0 || ii >= NX || jj >= NY || kk >= NZ) { shown = true; break; }
         const nk = cell[at(ii, jj, kk)];
-        if (!nk || (!clear && SEE_THROUGH.has(KIND_IDS[nk - 1]))) { shown = true; break; }
+        if (!nk || (nk !== kid && SEE_THROUGH.has(KIND_IDS[nk - 1]))) { shown = true; break; }   // także styk wody z gazem; w środku jednego rodzaju — nie
       }
       if (!shown) continue;
       if (!lists.has(kid)) lists.set(kid, []);
@@ -218,8 +223,9 @@ export function buildBody(def0) {
     bite(p, r) {
       local.copy(p); group.worldToLocal(local);
       const sc = group.getWorldScale(new THREE.Vector3()), out = [], R = Math.ceil(r / (s * Math.max(1e-6, Math.min(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z))))), ci = Math.floor((local.x + halfX) / s), cj = Math.floor((local.y + halfY) / s), ck = Math.floor((local.z + halfZ) / s);
-      for (let k = ck - R; k <= ck + R; k++) for (let j = cj - R; j <= cj + R; j++) for (let i = ci - R; i <= ci + R; i++) {
-        if (i < 0 || j < 0 || k < 0 || i >= NX || j >= NY || k >= NZ) continue;
+      // tylko komórki siatki: zasięg ugryzienia przecięty z jej wymiarami
+      const i0 = Math.max(0, ci - R), i1 = Math.min(NX - 1, ci + R), j0 = Math.max(0, cj - R), j1 = Math.min(NY - 1, cj + R), k0 = Math.max(0, ck - R), k1 = Math.min(NZ - 1, ck + R);
+      for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const c = at(i, j, k); if (!cell[c]) continue;
         wp.set((i + 0.5) * s - halfX, (j + 0.5) * s - halfY, (k + 0.5) * s - halfZ); group.localToWorld(wp);
         if (wp.distanceToSquared(p) > r * r) continue;
@@ -231,6 +237,7 @@ export function buildBody(def0) {
     // pierwszy blok wzdłuż promienia: komórka po komórce, w kolejności przecięć ze ścianami siatki (żaden narożnik nie
     // wypada) — punkt świata tuż za ścianą bloku albo null; t — metry świata, także przy powiększonej bryle
     raycast(origin, dir, max = 500) {
+      const len = dir.length(); if (!(len > 0 && len < Infinity)) return null;   // bez kierunku nie ma trafienia
       const d = dir.clone().normalize(), o = group.worldToLocal(origin.clone()), v = group.worldToLocal(origin.clone().add(d)).sub(o);
       const O = [(o.x + halfX) / s, (o.y + halfY) / s, (o.z + halfZ) / s], V = [v.x / s, v.y / s, v.z / s], M = [NX, NY, NZ];   // w komórkach
       let t0 = 0, t1 = max;

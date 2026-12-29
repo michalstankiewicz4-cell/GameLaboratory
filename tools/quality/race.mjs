@@ -189,10 +189,11 @@ export async function probeRace({ browser, base, url, root = null, calls = root 
     if (c.done.length) notes.push(`API: ${c.done.join(', ')}`);
     for (const x of c.stale) add('race/api', `${x.path}(${x.a}), then ${x.gap ? `${x.gap} ms later` : 'at once'} ${x.path}(${x.b}) — the ${what(x)} is still that of the first call: ${WHY}`);
     note = notes.length ? ` — ${notes.join('; ')}` : ' — no lists, files or API calls to compare';
+    if (!out.length && !(r.done && r.done.length) && !f.done.length && !c.done.length) out.skip = 'nothing to compare (no lists, files or API calls, or only random and moving views)';   // nic nie porównano — nie „ok”
   } catch (e) {
-    if (/Execution context was destroyed|navigation/i.test(e.message)) note = ' — a list opens another page: nothing to compare';
+    if (/Execution context was destroyed|navigation/i.test(e.message)) { note = ' — a list opens another page: nothing to compare'; if (!out.length) out.skip = 'a list opens another page: the comparison was cut short'; }
     else add('race/no-switch', `the race check did not run: ${String(e.message).split('\n')[0]}`, 'incomplete');
   } finally { await ctx.close(); }
-  log(`${out.some((f) => f.level === 'error') ? 'FAIL' : 'ok  '} race   ${url}${note}`);
+  log(`${out.some((f) => f.level === 'error') ? 'FAIL' : out.skip ? 'skip' : 'ok  '} race   ${url}${note}`);
   return out;
 }

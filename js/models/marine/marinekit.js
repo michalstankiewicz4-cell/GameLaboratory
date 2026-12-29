@@ -264,7 +264,8 @@ const VESSELS = [
 function buildVessel(id, { detail = 1 } = {}) {
   const def = VESSELS.find((v) => v.id === id);
   if (!def) throw new Error("MarineKit: unknown vessel " + id);
-  const m = mats(), seg = (n = 16, min = 3) => Math.max(min, Math.round(n * detail));
+  // the lamps and the beacon shine on their own in every vessel: their materials belong to it (textures stay shared)
+  const m0 = mats(), m = { ...m0, lamp: m0.lamp.clone(), beacon: m0.beacon.clone() }, seg = (n = 16, min = 3) => Math.max(min, Math.round(n * detail));
   const group = new THREE.Group(), body = new THREE.Group();
   group.add(body);
   const parts = def.make(body, m, seg);
@@ -275,7 +276,7 @@ function buildVessel(id, { detail = 1 } = {}) {
   const tmp = new THREE.Vector3();
 
   return {
-    def, group, body, parts,
+    def, group, body, parts, own: [m.lamp, m.beacon],
     get depth() { return st.depth; }, get onLand() { return st.onLand > 0.5; },
     update(t, dt, opts = {}) {
       dt = Math.min(dt, 0.05);
@@ -304,17 +305,17 @@ function buildVessel(id, { detail = 1 } = {}) {
         st.ping = k > 0.5 ? (st.ping + dt / 2.2) % 1 : 0;
         parts.ping.scale.setScalar(1 + st.ping * 30); parts.ping.material.uniforms.opacity.value = k > 0.5 ? (1 - st.ping) * 0.5 : 0; parts.ping.visible = k > 0.5;
       }
-      // the wake: foam at the stern, spray at the bow (at the surface, under way)
+      // the wake: foam behind, spray in front (at the surface, under way); going astern the bow is the one behind
       if (opts.wake && Math.abs(speed) > 1 && (!def.maxDepth || st.depth < 1) && st.onLand < 0.5) {
-        const s = Math.abs(speed), lifted = def.id === "skimmer" ? st.lift : 0;
+        const back = speed < 0, behind = back ? parts.bow : parts.stern, ahead = back ? parts.stern : parts.bow, s = Math.abs(speed), lifted = def.id === "skimmer" ? st.lift : 0;
         // ile cząstek na punkt w tej klatce: średnio s·dt·k (część ułamkowa — losowo), bez ucinania do jednej — ta sama
         // gęstość piany i rozprysku przy każdej liczbie klatek
         const count = (rate) => { const n = rate * dt; return Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); };
-        for (const [x, z] of parts.stern) for (let k = count(s * 6); k > 0; k--) {
+        for (const [x, z] of behind) for (let k = count(s * 6); k > 0; k--) {
           tmp.set(x + (Math.random() - 0.5) * 0.6, 0, z); group.localToWorld(tmp);
           opts.wake.emit(tmp, 0, s);
         }
-        if (s > 5 && lifted < 0.6) for (const [x, z] of parts.bow) for (let k = count(s * 2); k > 0; k--) {
+        if (s > 5 && lifted < 0.6) for (const [x, z] of ahead) for (let k = count(s * 2); k > 0; k--) {
           tmp.set(x, 0, z); group.localToWorld(tmp);
           opts.wake.emit(tmp, 1, s);
         }
@@ -326,6 +327,7 @@ function disposeVessel(v) {
   if (v.group.parent) v.group.parent.remove(v.group);
   v.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
   if (v.parts.ping) v.parts.ping.material.dispose();
+  v.own.forEach((x) => x.dispose());
 }
 
 // ---------- the wake: foam on the water, spray in the air ----------

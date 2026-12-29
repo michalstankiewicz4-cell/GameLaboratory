@@ -114,12 +114,12 @@ export function createSceneApi({ store, prefabs, behaviorsFor = () => [], lights
   const prefabOf = (id) => prefabs.find((p) => p.id === id) || fail(`unknown prefab "${id}" (see {"cmd":"prefabs"})`, 'unknown-prefab', 'prefab');
   // liczby tylko jako liczby JSON (bez zamiany null, "", true, "12" na liczbę — zły typ to błąd, nie inna zmiana sceny)
   const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
-  const vec3 = (v, what) => (Array.isArray(v) && v.length === 3 && v.every(isNum) ? v.slice() : fail(`${what} must be [x, y, z] numbers`, 'bad-type', what));
-  // reguły podane w poleceniu: nieczytelne „when” albo „if” to błąd polecenia, a nie po cichu wyłączona reguła
+  const vec3 = (v, what) => (Array.isArray(v) && v.length === 3 && Array.from(v).every(isNum) ? v.slice() : fail(`${what} must be [x, y, z] numbers`, 'bad-type', what));
+  // reguły podane w poleceniu: nieczytelne „when”, „if” albo „then” to błąd polecenia, a nie po cichu wyłączona reguła
   // (reguła już wcześniej tak oznaczona i wyłączona przechodzi — można poprawić inną)
   const readable = (list, given) => {
     const src = (Array.isArray(given) ? given : []).filter((r) => r && typeof r === 'object');
-    list.forEach((r, k) => { if (r.bad && !(src[k] && src[k].off && src[k].bad)) fail(`rule "${r.name}": ${r.bad.join(', ')} — not a known trigger or condition, or a wrong value (when: ${TRIGGERS.join(', ')}; if: ${CONDITIONS.join(', ')})`, 'invalid', r.bad[0].split(' ')[0]); });
+    list.forEach((r, k) => { if (r.bad && !(src[k] && src[k].off && src[k].bad)) fail(`rule "${r.name}": ${r.bad.join(', ')} — not a known trigger, condition or effect, or a wrong value (when: ${TRIGGERS.join(', ')}; if: ${CONDITIONS.join(', ')}; then: ${EFFECTS.join(', ')})`, 'invalid', r.bad[0].split(' ')[0]); });
   };
   const num = (v, what) => (isNum(v) ? v : fail(`${what} must be a number`, 'bad-type', what));
   function target(c) {

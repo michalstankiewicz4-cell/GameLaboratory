@@ -50,13 +50,13 @@ function cleanTest(o, list) {
   switch (k) {
     case 'start': c.start = true; break;
     case 'time': if (Array.isArray(o.time) && o.time.length === 2 && o.time.every(fin)) c.time = o.time.map(Number); else if (fin(o.time)) c.time = +o.time; else return null; break;
-    case 'every': if (!(+o.every > 0)) return null; c.every = +o.every; break;
+    case 'every': if (!(+o.every > 0 && fin(o.every))) return null; c.every = +o.every; break;
     case 'action': c.action = str(o.action, 40); if (o.object) c.object = str(o.object); break;
     case 'choice': c.choice = str(o.choice, 120); break;
     case 'effect': c.effect = str(o.effect, 40); break;
     case 'near': case 'far': {
       c[k] = str(o[k]); const ref = k === 'near' ? 'to' : 'from', r = o[ref] ?? o.to ?? o.from;
-      c[ref] = Array.isArray(r) && r.length === 3 && r.every(fin) ? r.map(Number) : str(r);
+      c[ref] = Array.isArray(r) && r.length === 3 && Array.from(r).every(fin) ? r.map(Number) : str(r);
       c.dist = fin(o.dist) && +o.dist > 0 ? +o.dist : 10; break;
     }
     case 'signal': c.signal = str(o.signal, 40); c.object = str(o.object); if (o.value === false) c.value = false; break;
@@ -72,7 +72,7 @@ function cleanEffect(o) {
     case 'win': case 'lose': return { [k]: str(o[k] === true ? '' : o[k], 200) };
     case 'add': case 'set': return { [k]: str(o[k], 31), value: fin(o.value) ? +o.value : k === 'add' ? 1 : 0 };
     case 'enable': case 'disable': return { [k]: str(o[k]) };
-    case 'wait': return +o.wait > 0 ? { wait: Math.min(3600, +o.wait) } : null;
+    case 'wait': return +o.wait >= 0 ? { wait: Math.min(3600, +o.wait) } : null;
     case 'cmd': return PLAY_CMDS.includes(o.cmd) ? JSON.parse(JSON.stringify(o)) : null;
     case 'save': return { save: str(o.save === true ? '' : o.save, 60) };
     case 'next': { const keep = (Array.isArray(o.keep) ? o.keep : []).map((x) => str(x, 31)).filter((x) => NAME.test(x)); return { next: str(o.next, 40), ...(keep.length ? { keep } : {}) }; }
@@ -99,13 +99,13 @@ export function normalizeRules(d) {
   const hud = (Array.isArray(d.hud) ? d.hud : []).map((x) => str(x, 31)).filter((x) => x === 'time' || Object.hasOwn(vars, x));   // własne pola (nie „constructor” z prototypu)
   const taken = new Set();
   const list = (Array.isArray(d.list) ? d.list : []).filter((r) => r && typeof r === 'object').slice(0, MAX_RULES).map((r, i) => {
-    // brak „when” — reguła startowa; „when” albo „if” podane, ale nie do odczytania (literówka, every: 0) — reguła
+    // brak „when” — reguła startowa; „when”, „if” albo „then” podane, ale nie do odczytania (literówka, every: 0) — reguła
     // wyłączona i oznaczona (bad), żeby pomyłka nie zmieniła jej w bezwarunkową. Oznaczenie zdejmuje włączenie (bez off)
     const w = cleanTest(r.when, TRIGGERS), when = w || { start: true };
-    const given = Array.isArray(r.if) ? r.if : r.if ? [r.if] : [], tests = given.map((x) => cleanTest(x, CONDITIONS)), iff = tests.filter(Boolean);
-    const bad = [...(r.when != null && !w ? ['when'] : []), ...tests.flatMap((x, j) => (x ? [] : ['if ' + (j + 1)]))];
-    if (r.off && Array.isArray(r.bad)) for (const x of r.bad.slice(0, 20)) if (/^(when|if \d{1,3})$/.test(x) && !bad.includes(x)) bad.push(x);
-    const then = (Array.isArray(r.then) ? r.then : r.then ? [r.then] : []).map(cleanEffect).filter(Boolean);
+    const given = Array.isArray(r.if) ? r.if : r.if != null ? [r.if] : [], tests = given.map((x) => cleanTest(x, CONDITIONS)), iff = tests.filter(Boolean);
+    const effects = (Array.isArray(r.then) ? r.then : r.then ? [r.then] : []).map(cleanEffect), then = effects.filter(Boolean);   // jeden zły skutek też wyłącza regułę: reszta bez niego zrobiłaby co innego
+    const bad = [...(r.when != null && !w ? ['when'] : []), ...tests.flatMap((x, j) => (x ? [] : ['if ' + (j + 1)])), ...effects.flatMap((x, j) => (x ? [] : ['then ' + (j + 1)]))];
+    if (r.off && Array.isArray(r.bad)) for (const x of r.bad.slice(0, 20)) if (/^(when|(if|then) \d{1,3})$/.test(x) && !bad.includes(x)) bad.push(x);
     const name = freeName(str(r.name, NAME_MAX) || 'Rule ' + (i + 1), taken);
     taken.add(name.toLowerCase());
     return { name, when, ...(iff.length ? { if: iff } : {}), then, ...(r.once ? { once: true } : {}), ...(r.off || bad.length ? { off: true } : {}), ...(bad.length ? { bad } : {}) };
@@ -140,7 +140,7 @@ export function checkRules(scene, { signalsOf = () => null, scenes = null } = {}
   const enabledBy = new Set();
   for (const r of R.list) for (const e of r.then) if (e.enable) enabledBy.add(e.enable.toLowerCase());
   for (const r of R.list) {
-    if (r.bad) { add('error', 'rule-unreadable', r, `Rule "${r.name}": ${r.bad.join(', ')} — not a known trigger or condition (or a wrong value), so the rule is switched off; correct it and switch the rule on`); continue; }
+    if (r.bad) { add('error', 'rule-unreadable', r, `Rule "${r.name}": ${r.bad.join(', ')} — not a known trigger, condition or effect (or a wrong value), so the rule is switched off; correct it and switch the rule on`); continue; }
     test(r, r.when); (r.if || []).forEach((c) => test(r, c));
     for (const e of r.then) {
       if (e.add != null) varOk(r, e.add); if (e.set != null) varOk(r, e.set);
@@ -182,11 +182,11 @@ export function createRuleRun(rules, hooks) {
     if (c.var != null) return cmp(val(c.var), c.op, c.value);
     if (c.near != null) { const d = dist(c.near, c.to); return d != null && d <= c.dist; }
     if (c.far != null) { const d = dist(c.far, c.from); return d != null && d > c.dist; }
-    if (c.signal != null) { const o = find(c.object); const on = !!(o && H.signal(o.id, c.signal)); return c.value === false ? !on : on; }
+    if (c.signal != null) { const o = find(c.object), on = o ? H.signal(o.id, c.signal) : null; return on == null ? false : c.value === false ? !on : !!on; }   // nie ma obiektu albo sygnału: ani włączony, ani wyłączony
     if (c.time != null) return Array.isArray(c.time) ? time >= c.time[0] && time <= c.time[1] : time >= c.time;
     return true;
   }
-  const active = (r) => !off.has(r) && !(r.once && fired.has(r)) && !ended;
+  const active = (r) => !r.bad && !off.has(r) && !(r.once && fired.has(r)) && !ended;
   function fire(r, why) {
     if (!active(r)) return;
     if (r.if && !r.if.every(holds)) return;
@@ -297,7 +297,7 @@ export function createRuleRun(rules, hooks) {
       // reguła dodana po zapisie zostaje, jak chce scena (wyłączona — wyłączona); starsze zapisy nie mają listy known —
       // wtedy, gdy scena się zmieniła, za dodaną uchodzi wyłączona, która się jeszcze nie wykonała
       const known = Array.isArray(d.known) ? set(d.known) : null;
-      for (const r of R.list) if (r.off && (known ? !known.has(r) : !sameScene && !fired.has(r))) off.add(r);
+      for (const r of R.list) if (r.bad) off.add(r); else if (r.off && (known ? !known.has(r) : !sameScene && !fired.has(r))) off.add(r);
       const ed = arr(d.edge); edge = new Map(R.list.map((r) => [r, ed.includes(r.name)]));
       for (const [n, t] of Object.entries(plain(d.every))) { const r = by(n); if (r && r.when.every && fin(t)) everyAt.set(r, +t); }
       queue = arr(d.queue).map((q) => { const r = q && typeof q === 'object' ? by(q.rule) : null; const at = q && Number.isInteger(q.at) && q.at >= 0 ? q.at : 0;

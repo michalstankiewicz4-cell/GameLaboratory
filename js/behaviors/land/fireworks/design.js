@@ -23,7 +23,7 @@ export function normalizeItem(o = {}) {
   if (C) { it.r = clamp(fin(o.r, 0.5), 0.04, 1); it.n = Math.round(clamp(fin(o.n, 40), C[0], C[1])); it.rx = clamp(fin(o.rx, 0), -180, 180); it.ry = clamp(fin(o.ry, 0), -180, 180); }
   if (s === 'pour') { it.pts = (Array.isArray(o.pts) ? o.pts : []).filter((q) => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite)).slice(0, MAX_STARS).map((q) => q.map((v) => Math.round(clamp(v, -2, 2) * 1000) / 1000)); if (!it.pts.length) return null; } return it;
 }
-export function normalizeDesign(o = {}) { const items = []; let n = 0; for (const q of Array.isArray(o && o.items) ? o.items.slice(0, 200) : []) { const it = normalizeItem(q); if (!it) continue; const c = starsIn(it); if (n + c > MAX_STARS) continue; n += c; items.push(it); } return { name: String((o && o.name) || '').slice(0, 40), items }; }
+export function normalizeDesign(o = {}) { const items = []; let n = 0; for (const q of Array.isArray(o && o.items) ? o.items.slice(0, MAX_STARS) : []) { const it = normalizeItem(q); if (!it) continue; const c = starsIn(it); if (n + c > MAX_STARS) continue; n += c; items.push(it); } return { name: String((o && o.name) || '').slice(0, 40), items }; }
 export const starsIn = (it) => (it.shape === 'dot' ? 1 : it.shape === 'pour' ? it.pts.length : it.n), count = (d) => d.items.reduce((s, it) => s + starsIn(it), 0);
 /** miejsca gwiazdek elementu w kuli (nic nie wystaje poza promień 1) */
 export function itemPoints(it) {
@@ -39,10 +39,11 @@ export function toFirework(d) {
 /* ---------- magnes ---------- */
 export const PLANES = { front: { name: ['Przód', 'Front'], u: 0, v: 1, w: 2, su: 1, sv: 1 }, top: { name: ['Z góry', 'Top'], u: 0, v: 2, w: 1, su: 1, sv: -1 }, side: { name: ['Bok', 'Side'], u: 2, v: 1, w: 0, su: -1, sv: 1 } };
 export const GRID_R = 5, GRID_A = 24, PULL = { soft: 0.036, strong: 9, off: 0 };
-/** p — miejsce, plane — płaszczyzna pracy, others — miejsca innych elementów; zwraca { p, hit: null | 'grid' | 'item' | 'line' } */
+const PULL_ITEM = 0.06;   // do środka innego elementu — z większej odległości niż do siatki
+/** p — miejsce, plane — płaszczyzna pracy, others — miejsca innych elementów; zwraca { p, hit: null | 'grid' | 'item' | 'line' }. Odsunięcie od płaszczyzny zostaje: wynik mieści się w przekroju kuli na tej głębokości */
 export function snap(p, plane, others = [], mode = 'soft') {
-  const D = PULL[mode] ?? 0, P = PLANES[plane], q = p.slice(); if (!D) return { p: q, hit: null }; const u = p[P.u], v = p[P.v]; let best = mode === 'strong' ? 9 : D, hit = null, U = u, V = v; const tryAt = (a, b, h, lim = best) => { const d = Math.hypot(a - u, b - v); if (d < lim && d <= best) { best = d; U = a; V = b; hit = h; } };
-  for (const o of others) tryAt(o[P.u], o[P.v], 'item', Math.min(best, 0.06)); const itemHit = hit; if (!itemHit) { tryAt(0, 0, 'grid'); const r = Math.max(1, Math.min(GRID_R, Math.round(Math.hypot(u, v) * GRID_R))) / GRID_R, a = Math.round(Math.atan2(v, u) / TAU * GRID_A) / GRID_A * TAU; tryAt(Math.cos(a) * r, Math.sin(a) * r, 'grid'); }
-  if (!hit) { for (const o of [[0, 0, 0], ...others]) { if (Math.abs(o[P.u] - u) < D * 0.7) { U = o[P.u]; hit = 'line'; } if (Math.abs(o[P.v] - v) < D * 0.7) { V = o[P.v]; hit = 'line'; } } } q[P.u] = U; q[P.v] = V; return { p: inBall(q), hit };
+  const D = PULL[mode] ?? 0, P = PLANES[plane], q = p.slice(); if (!D) return { p: q, hit: null }; const u = p[P.u], v = p[P.v]; const W = clamp(p[P.w], -1, 1), R = Math.sqrt(Math.max(0, 1 - W * W)); let best = PULL_ITEM, hit = null, U = u, V = v; const tryAt = (a, b, h) => { const d = Math.hypot(a - u, b - v); if (d < best && Math.hypot(a, b) <= R + 1e-9) { best = d; U = a; V = b; hit = h; } };
+  for (const o of others) tryAt(o[P.u], o[P.v], 'item'); if (!hit) { best = mode === 'strong' ? 9 : D; tryAt(0, 0, 'grid'); const r = Math.max(1, Math.min(Math.floor(R * GRID_R + 1e-9), Math.round(Math.hypot(u, v) * GRID_R))) / GRID_R, a = Math.round(Math.atan2(v, u) / TAU * GRID_A) / GRID_A * TAU; tryAt(Math.cos(a) * r, Math.sin(a) * r, 'grid'); }
+  if (!hit) { for (const o of [[0, 0, 0], ...others]) { if (Math.abs(o[P.u] - u) < D * 0.7) { U = o[P.u]; hit = 'line'; } if (Math.abs(o[P.v] - v) < D * 0.7) { V = o[P.v]; hit = 'line'; } } } const l = Math.hypot(U, V), k = l > R ? R / l : 1; q[P.u] = U * k; q[P.v] = V * k; q[P.w] = W; return { p: q, hit };
 }
 export const EXAMPLE = { name: '', items: [{ shape: 'sphere', p: [0, 0, 0], r: 1, n: 150, a: 'cu', b: 'ti', fx: 'plain' }, { shape: 'heart', p: [0, 0, 0], r: 0.6, n: 48, a: 'sr', b: 'sr', fx: 'plain' }] };

@@ -85,12 +85,18 @@ function applySea() {
   const on = $('sea').checked;
   sea.visible = on && waterSrc === 'plain'; stage.setSurface(on && waterSrc === 'lab' ? 'sea' : 'none');
   dock.visible = blocks.visible = !on;
+  // a submarine in the dry dock stands on its blocks, surfaced: there is nothing to dive in
+  for (const b of $('dives').children) b.disabled = !on; $('fastDive').disabled = !on;
+  if (!on) setDive(0, true);
 }
 // the water's height where a robot floats (world x, z): the stage's sea with its waves, or the plain water at 0
+const DOCK = -6.5, inDock = () => !$('sea').checked;
 const waterAt = (x, z) => stage.waterAt(x, z) ?? 0;
+// what a robot floats in: the sea, or in the dry dock no water and the dock's floor
+const medium = () => (inDock() ? { surface: () => null, floor: () => DOCK } : { surface: waterAt });
 // dry dock floor (when the sea is off)
 const dock = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x6f7377, roughness: 0.95 }));
-dock.rotation.x = -Math.PI / 2; dock.position.y = -6.5; dock.receiveShadow = true; dock.visible = false;
+dock.rotation.x = -Math.PI / 2; dock.position.y = DOCK; dock.receiveShadow = true; dock.visible = false;
 scene.add(dock);
 const blocks = new THREE.Group();
 for (let z = -40; z <= 40; z += 8) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.1, 1.4), new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: 0.9 })); b.position.set(0, -4.95, z); b.castShadow = b.receiveShadow = true; blocks.add(b); }
@@ -192,7 +198,7 @@ function setSun() {
 bindRange('sun', (v) => v + '°', setSun);
 bindRange('sunAz', (v) => v + '°', setSun);
 bindRange('exp', (v) => v.toFixed(2), (v) => post.setParams({ bright: v }));
-bindRange('detail', (v) => v.toFixed(2), () => { if (robot) setRobot(robotId); else if (model) rebuild(); });
+bindRange('detail', (v) => v.toFixed(2), () => { if (robot) remakeRobot(); else if (model) rebuild(); });
 let train = 0, elev = 0, action = false;
 bindRange('train', (v) => v + '°', (v) => { train = v; applyGuns(); });
 bindRange('elev', (v) => v + '°', (v) => { elev = v; applyGuns(); });
@@ -201,7 +207,8 @@ $('action').onclick = () => { action = !action; $('action').classList.toggle('on
 $('signal').onclick = () => {
   if (!signal) return;
   if (signal.sending) { signal.stop(); $('signal').classList.remove('on'); return; }
-  signal.send(($('signalText').value || 'SOS').slice(0, 40)); $('signal').classList.add('on');
+  signal.send(($('signalText').value || 'SOS').slice(0, 40)); $('signal').classList.toggle('on', signal.sending); $('signalNote').textContent = signal.sending ? '' : 'Nothing to send: the lamp knows the letters A–Z and the digits 0–9.';
+  if (!signal.sending) return;
   const sc = shipView(shipId).signalCam;                                // from ahead, over the bridge
   if (sc) orbit.want = { target: new THREE.Vector3(...sc.target), dist: sc.dist, yaw: sc.yaw, pitch: sc.pitch };
 };
@@ -228,6 +235,7 @@ const DIVES = [
 const dive = { keel: null, want: null, pose: {}, target: {} };
 function setDive(i, now = false) {
   if (!model || !model.pose) return;
+  if (inDock()) { i = 0; now = true; }
   const [, keel, p] = DIVES[i];
   dive.want = keel(model.sub);
   dive.target = { ...p };
@@ -277,6 +285,7 @@ let craft = null;
 const wake = MK.makeWake(); scene.add(wake.points);
 const anchor = new THREE.Vector3(), lastAnchor = new THREE.Vector3();
 let wander = 0;
+const depthText = (v) => v.toFixed(0) + ' m';
 function setRobot(id) {
   if (robot) { MK.disposeVessel(robot); robot = null; }
   robotId = id;
@@ -292,17 +301,27 @@ function setRobot(id) {
   buildMs = performance.now() - t0;
   scene.add(robot.group);
   Object.assign(drv, { x: 0, z: 0, yaw: 0, speed: 0 });
-  craft = createCraft(craftDef(robot.def), { x: 0, z: 0, yaw: 0 });
-  const d = robot.def, st = MK.modelStats(robot.group);
+  const cd = craftDef(robot.def); craft = createCraft(cd, { x: 0, z: 0, yaw: 0, y: inDock() ? DOCK + cd.T0 + 0.1 : 0 });
+  const d = robot.def;
+  robotRows();
   $('robotName').textContent = d.name; $('robotRole').textContent = d.role;
   $('rWork').textContent = d.work; $('rDive').disabled = !d.maxDepth;
-  $('robotRows').replaceChildren(...[['Length × width × height', `${d.length} × ${d.width} × ${d.height} m`], ['Top speed', Math.round(d.maxSpeed * 1.944) + ' knots'],
-    ['Turns', `in ${d.turnRadius} m`], ['Cargo', d.cargo + ' t'], ['Dives to', d.maxDepth ? d.maxDepth + ' m' : '—'], ['Triangles', st.triangles.toLocaleString('en')]]
-    .map(([k, v]) => el('tr', {}, el('td', { textContent: k }), el('td', { textContent: v }))));
   document.title = `Vehicle lab · water — ${d.name} | GameLaboratory`;
   orbit.want = null; orbit.target.set(0, 1, 0); orbit.dist = d.length * 2.4 + 6; orbit.yaw = 2.4; orbit.pitch = 0.3;
   robot.body.getWorldPosition(lastAnchor);
   applyWire(); stats(); setSun();
+}
+function robotRows() {
+  const d = robot.def, st = MK.modelStats(robot.group);
+  $('robotRows').replaceChildren(...[['Length × width × height', `${d.length} × ${d.width} × ${d.height} m`], ['Top speed', Math.round(d.maxSpeed * 1.944) + ' knots'],
+    ['Turns', `in ${d.turnRadius} m`], ['Cargo', d.cargo + ' t'], ['Dives to', d.maxDepth ? d.maxDepth + ' m' : '—'], ['Triangles', st.triangles.toLocaleString('en')]]
+    .map(([k, v]) => el('tr', {}, el('td', { textContent: k }), el('td', { textContent: v }))));
+}
+// another detail: only the model is made again — the drive, the place, the pose and the camera stay
+function remakeRobot() {
+  const old = robot, t0 = performance.now(); robot = MK.buildVessel(robotId, { detail: +$('detail').value }); buildMs = performance.now() - t0;
+  for (const k of ['group', 'body']) { robot[k].position.copy(old[k].position); robot[k].quaternion.copy(old[k].quaternion); }
+  MK.disposeVessel(old); scene.add(robot.group); robotRows(); applyWire(); stats();
 }
 function robotNow() {
   const d = robot.def;
@@ -320,9 +339,9 @@ function updateRobot(dt, t) {
   } else {
     const k = rs.keys;
     input = { throttle: (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0), steer: (k.KeyA ? 1 : 0) - (k.KeyD ? 1 : 0) };
-    if (def.maxDepth && (k.KeyQ || k.KeyE)) { rs.dive = Math.max(0, Math.min(45, rs.dive + ((k.KeyQ ? 1 : 0) - (k.KeyE ? 1 : 0)) * 4 * dt)); $('rDive').value = rs.dive; $('rDive').oninput(); }
+    if (def.maxDepth && (k.KeyQ || k.KeyE)) { rs.dive = Math.max(0, Math.min(45, rs.dive + ((k.KeyQ ? 1 : 0) - (k.KeyE ? 1 : 0)) * 4 * dt)); $('rDive').value = rs.dive; $('rDiveV').textContent = depthText(rs.dive); }   // the slider only shows it (its step is 0.5 m)
   }
-  const S = craft.step(dt, { ...input, dive: rs.dive }, { surface: (x, z) => waterAt(x, z) });
+  const S = craft.step(dt, { ...input, dive: rs.dive }, medium());
   drv.x = S.x; drv.z = S.z; drv.yaw = S.yaw; drv.speed = S.speed;
   robot.group.position.set(drv.x, 0, drv.z); robot.group.rotation.y = drv.yaw;
   const cy = Math.cos(drv.yaw), sy = Math.sin(drv.yaw);
@@ -341,7 +360,7 @@ function updateRobot(dt, t) {
 $('dAuto').onclick = () => { rs.auto = true; $('dAuto').classList.add('on'); $('dKeys').classList.remove('on'); };
 $('dKeys').onclick = () => { rs.auto = false; $('dKeys').classList.add('on'); $('dAuto').classList.remove('on'); };
 bindRange('rSpeed', (v) => Math.round(v * 100) + '%', (v) => { rs.speed = v; });
-bindRange('rDive', (v) => v.toFixed(0) + ' m', (v) => { rs.dive = v; });
+bindRange('rDive', depthText, (v) => { rs.dive = v; });
 for (const [id, key, after] of [['rNight', 'night', setSun], ['rWake', 'wake'], ['rWork', 'work']])
   $(id).onclick = () => { rs[key] = !rs[key]; $(id).classList.toggle('on', rs[key]); if (after) after(); };
 addEventListener('keydown', (e) => {
@@ -412,7 +431,9 @@ function frame(now) {
     const k = 1 - Math.exp(-dt * 4), w = orbit.want;
     orbit.target.lerp(w.target, k); orbit.dist += (w.dist - orbit.dist) * k;
     if (w.yaw !== undefined) { orbit.yaw += Math.atan2(Math.sin(w.yaw - orbit.yaw), Math.cos(w.yaw - orbit.yaw)) * k; orbit.pitch += (w.pitch - orbit.pitch) * k; }
-    if (orbit.target.distanceTo(w.target) < 0.05 && Math.abs(w.dist - orbit.dist) < 0.05) orbit.want = null;
+    // there: the target, the distance and — where the view gives them — both angles
+    const turned = w.yaw === undefined || (Math.abs(Math.atan2(Math.sin(w.yaw - orbit.yaw), Math.cos(w.yaw - orbit.yaw))) < 0.003 && Math.abs(w.pitch - orbit.pitch) < 0.003);
+    if (turned && orbit.target.distanceTo(w.target) < 0.05 && Math.abs(w.dist - orbit.dist) < 0.05) { orbit.target.copy(w.target); orbit.dist = w.dist; if (w.yaw !== undefined) { orbit.yaw = w.yaw; orbit.pitch = w.pitch; } orbit.want = null; }
   }
   applyCamera();
   stage.follow(camera);   // the sky and the sea with the camera, the sky environment

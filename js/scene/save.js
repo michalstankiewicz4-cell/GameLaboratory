@@ -53,7 +53,7 @@ export function normalizeSave(d) {
   if (typeof d.version === 'number' && d.version > VERSION) throw new Error('The save is from a newer version of GameLaboratory (version ' + d.version + ').');
   if (!Number.isInteger(d.version) || d.version < 1) throw new Error('The save has no valid format version (a whole number from 1 to ' + VERSION + ').');
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  const v3 = (a) => (Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === 'number' && Number.isFinite(x)) ? a.slice() : null);   // trzy skończone liczby albo nic
+  const v3 = (a) => (Array.isArray(a) && a.length === 3 && Array.from(a).every((x) => typeof x === 'number' && Number.isFinite(x)) ? a.slice() : null);   // trzy skończone liczby albo nic
   const cp = d.camera && v3(d.camera.pos), ct = d.camera && v3(d.camera.target);
   const cam = cp && ct && Math.hypot(cp[0] - ct[0], cp[1] - ct[1], cp[2] - ct[2]) > 1e-6 ? { pos: cp, target: ct } : null;   // oba punkty dobre i różne (inaczej kamera nie ma kierunku)
   return {
@@ -65,7 +65,8 @@ export function normalizeSave(d) {
     ...(cam ? { camera: cam } : {}),   // zła kamera w zapisie: wczytanie zostawia kamerę gry
     ...(d.rules ? { rules: obj(d.rules) } : {}),
     ...(d.weather ? { weather: weatherOf(obj(d.weather)) } : {}),
-    objects: obj(d.objects), worlds: worldsOf(obj(d.worlds)), ui: obj(d.ui),
+    objects: Object.fromEntries(Object.entries(obj(d.objects)).map(([k, o]) => [k, o && typeof o === 'object' && !Array.isArray(o) && typeof o.behavior === 'string' ? o : null])),   // zły wpis (null) — pomijany z ostrzeżeniem
+    worlds: worldsOf(obj(d.worlds)), ui: obj(d.ui),
   };
 }
 // światy w zapisie: przedmioty — lista wpisów z rodzajem albo obiektem i z liczbami położenia, obrotu i prędkości
@@ -75,7 +76,7 @@ function worldsOf(w) {
   const out = { ...w };
   if ('items' in w) {
     const d = w.items && typeof w.items === 'object' && !Array.isArray(w.items) ? w.items : {};
-    const nums = (a, n) => Array.isArray(a) && a.length === n && a.every((x) => typeof x === 'number' && Number.isFinite(x));
+    const nums = (a, n) => Array.isArray(a) && a.length === n && Array.from(a).every((x) => typeof x === 'number' && Number.isFinite(x));
     const gone = (Array.isArray(d.gone) ? d.gone : []).filter((x) => typeof x === 'string'), used = new Set(gone);
     const once = (s) => { if (typeof s.o !== 'string') return true; if (used.has(s.o)) return false; used.add(s.o); return true; };
     out.items = {
@@ -95,7 +96,9 @@ const PREFIX = 'gameLab.save.';
 function browserStorage() { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } }
 export function createSaveStore(key, storage = browserStorage()) {
   const k = (slot) => PREFIX + key + '.' + slot;
-  const read1 = (n) => { try { const t = storage.getItem(n), d = t ? normalizeSave(t) : null; return d ? { n, d, bytes: t.length } : null; } catch { return null; } };   // uszkodzony, obcy albo niedostępny — pomijany
+  // zapis pod tym kluczem należy do tej sceny i tego slotu (starsze zapisy bez tych danych — przyjęte)
+  const mine = (d, slot) => { const s = d.scene.key; return (!s || s === key || (key[0] === '~' && s.endsWith(key))) && (!d.slot || (/^\d+$/.test(d.slot) ? String(+d.slot) : d.slot) === slot); };
+  const read1 = (n, slot) => { try { const t = storage.getItem(n), d = t ? normalizeSave(t) : null; return d && mine(d, slot) ? { n, d, bytes: t.length, at: whenOf(d.savedAt) } : null; } catch { return null; } };   // uszkodzony, obcy albo niedostępny — pomijany
   // zapisy tej sceny: slot → { n (klucz w pamięci), d, bytes }. Starsze klucze sceny z uid miały też nazwę („nazwa~uid”),
   // a numer slotu bywał z zerem („01”) — należą do tego samego slotu; gdy jest ich kilka, liczy się najnowszy
   function names() {
@@ -111,7 +114,7 @@ export function createSaveStore(key, storage = browserStorage()) {
   }
   function saved() {
     const out = new Map();
-    for (const { n, slot } of names()) { const r = read1(n), was = out.get(slot); if (r && (!was || r.d.savedAt > was.d.savedAt)) out.set(slot, r); }
+    for (const { n, slot } of names()) { const r = read1(n, slot), was = out.get(slot); if (r && (!was || r.at > was.at || (r.at === was.at && n === k(slot)))) out.set(slot, r); }
     return out;
   }
   const others = (slot) => names().filter((x) => x.slot === String(slot) && x.n !== k(slot)).map((x) => x.n);
@@ -131,9 +134,11 @@ export function createSaveStore(key, storage = browserStorage()) {
       return [...saved()].map(([slot, { d, bytes }]) => ({ slot, label: d.label, savedAt: d.savedAt, time: d.time, phase: d.phase, bytes }))
         .sort((a, b) => slotOrder(a.slot) - slotOrder(b.slot));
     },
-    latest() { let best = null; for (const s of this.list()) if (!best || s.savedAt > best.savedAt) best = s; return best; },
+    latest() { let best = null; for (const s of this.list()) if (!best || whenOf(s.savedAt) > whenOf(best.savedAt)) best = s; return best; },
   };
 }
+// chwila zapisu jako liczba; data nie do odczytania przegrywa z każdą dobrą
+const whenOf = (s) => { const t = Date.parse(s); return Number.isFinite(t) ? t : -Infinity; };
 const slotOrder = (s) => (s === 'auto' ? -2 : s === 'quick' ? -1 : +s || 99);
 
 /* ---------------- zbieranie i odtwarzanie danych ---------------- */

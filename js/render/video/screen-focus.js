@@ -17,16 +17,21 @@ export function screenPose(monitor, camera, margin = 1.12) {
   scr.updateWorldMatrix(true, false);
   const target = new THREE.Vector3().setFromMatrixPosition(scr.matrixWorld);
   const normal = new THREE.Vector3(0, 0, 1).transformDirection(scr.matrixWorld).normalize();
-  const H = (u.H || 0.3) * margin, W = (u.W || 0.4) * margin, fov = camera.fov * Math.PI / 180;
+  const e = scr.matrixWorld.elements, H = (u.H || 0.3) * margin * Math.hypot(e[4], e[5], e[6]), W = (u.W || 0.4) * margin * Math.hypot(e[0], e[1], e[2]), fov = camera.fov * Math.PI / 180;
   const dist = Math.max(H / 2 / Math.tan(fov / 2), W / 2 / (Math.tan(fov / 2) * camera.aspect));
   return { target, normal, position: target.clone().addScaledVector(normal, dist) };
 }
 export function createFocus(camera) {
   let home = null, from = null, goal = null, turned = false,   // home — widok sprzed przybliżenia; from → goal — bieżące przejście
-    k = 0, dir = 0, near0 = null;
+    k = 0, dir = 0, near0 = null, aspect = 0;
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), fwd = new THREE.Vector3();
   const pose = () => { camera.getWorldDirection(fwd); return { position: camera.position.clone(), target: camera.position.clone().add(fwd) }; };
   const here = () => ({ position: pos.clone(), target: look.clone() });   // miejsce w trakcie przejścia
+  const nearer = (p) => {
+    if (near0 === null) near0 = camera.near;
+    const want = Math.max(0.005, Math.min(near0, p.position.distanceTo(p.target) * 0.25));
+    if (camera.near !== want) { camera.near = want; camera.updateProjectionMatrix(); }
+  };
   const st = {
     get active() { return !!goal; },
     monitor: null,
@@ -34,10 +39,8 @@ export function createFocus(camera) {
       const p = screenPose(monitor, camera);
       if (!goal) { home = from = pose(); pos.copy(from.position); look.copy(from.target); k = 0; }
       else if (st.monitor !== monitor || turned) { from = here(); k = 0; }   // z monitora na monitor: przejście od miejsca, w którym jest kamera
-      goal = p; st.monitor = monitor; dir = 1; turned = false;
-      if (near0 === null) near0 = camera.near;
-      const want = Math.max(0.005, Math.min(near0, p.position.distanceTo(p.target) * 0.25));
-      if (camera.near !== want) { camera.near = want; camera.updateProjectionMatrix(); }
+      goal = p; st.monitor = monitor; dir = 1; turned = false; aspect = camera.aspect;
+      nearer(p);
     },
     back() {
       if (!goal || dir < 0) return;
@@ -47,6 +50,8 @@ export function createFocus(camera) {
     // → true: kamerę ustawia przybliżenie (pętla nie rusza jej sama)
     update(dt) {
       if (!goal) return false;
+      // zmiana proporcji okna w trakcie oglądania: nowy kadr tego samego ekranu, kamera dojeżdża do niego płynnie
+      if (dir > 0 && camera.aspect !== aspect) { from = here(); k = 0; goal = screenPose(st.monitor, camera); aspect = camera.aspect; nearer(goal); }
       k = Math.min(1, Math.max(0, k + dir * dt / 0.6));
       const e = k * k * (3 - 2 * k);
       pos.lerpVectors(from.position, goal.position, e); look.lerpVectors(from.target, goal.target, e);

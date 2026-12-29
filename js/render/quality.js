@@ -35,5 +35,5 @@ export function onQuality(fn) { subs.add(fn); return () => subs.delete(fn); }
 export const textureRes = (res) => Math.max(64, Math.round(res * (QUALITY.texture === 'low' ? 0.5 : 1)));
 /** Filtrowanie anizotropowe przy obecnej jakości (max — możliwości karty). */
 export const anisotropy = (max = 8) => (QUALITY.texture === 'low' ? 1 : Math.min(QUALITY.aniso, max));
-/** Liczba cząstek przy obecnej gęstości efektów (najmniej 1). */
-export const fxCount = (n) => Math.max(1, Math.round(n * QUALITY.fx));
+/** Liczba cząstek przy obecnej gęstości efektów (najmniej 1; zero zostaje zerem — cząstki wyłączone). */
+export const fxCount = (n) => (n > 0 ? Math.max(1, Math.round(n * QUALITY.fx)) : 0);

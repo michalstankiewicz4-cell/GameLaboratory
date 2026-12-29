@@ -1,5 +1,6 @@
 // Strony, których dotyczy zmiana (tools/quality.mjs, --changed): od strony po plikach, które wczytuje — skrypty, arkusze,
-// importy (także import(), wątki i ścieżki w napisach) — do zmienionych plików.
+// importy (także import(), wątki i ścieżki w napisach), skrypty wpisane w stronę, strony w ramkach, dane JSON i importy bibliotek
+// (vendor/) — do zmienionych plików.
 //   changedFiles(root, ref) → pliki: ref '' — zmiany jeszcze niezapisane w gicie, a gdy ich nie ma, ostatni commit;
 //     ref (commit, gałąź) — wszystko od niego do teraz, razem z niezapisanym; błąd gita — wyjątek
 //   touched(root, pages, files) → { near: Map(adres strony → odległość od zmiany; 0 — sama strona), all: pliki, przez które
@@ -43,16 +44,24 @@ export function touched(root, pages, files) {
     if (/^\.{1,2}\//.test(u)) return ['labs', 'tools', 'editor'].map((d) => posix.normalize(posix.join(d, u))).filter((f) => all.has(f));   // skrypt klasyczny: ścieżka liczona od strony
     return (byName.get(posix.basename(u)) || []).filter((f) => f.endsWith('/' + abs));
   };
+  const bare = (s) => s.replace(/(^|[^:\\'"`])\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '$1');   // bez komentarzy; co pierwsze: „sources/*.js” w komentarzu nie otwiera bloku
   const uses = new Map(), usesOf = (f) => {
     if (uses.has(f)) return uses.get(f);
     const out = new Set(); uses.set(f, out);
-    if (!/\.(m?js|css|html)$/.test(f) || f.startsWith('vendor/') || !existsSync(join(root, f))) return out;
-    const src = readFileSync(join(root, f), 'utf8'), add = (u) => { for (const t of targets(f, u)) if (t !== f && !t.endsWith('.html')) out.add(t); };
-    if (f.endsWith('.html')) for (const t of tags(src)) for (const k of ['src', 'href', 'poster', 'data']) { const u = t.attrs && t.attrs[k]; if (u && new RegExp(EXT + '([?#]|$)', 'i').test(u)) add(u); }
+    if (!/\.(m?js|css|html|json)$/.test(f) || !existsSync(join(root, f))) return out;
+    const src = readFileSync(join(root, f), 'utf8'), add = (u, page = false) => { for (const t of targets(f, u)) if (t !== f && t.endsWith('.html') === page) out.add(t); };
+    // biblioteka: same importy (jej napisy ze ścieżkami to przykłady i nazwy, nie pliki strony)
+    if (f.startsWith('vendor/')) { if (/js$/.test(f)) for (const m of src.matchAll(/\b(?:from|import)\s*\(?\s*(['"])([^'"\n]+)\1/g)) add(m[2]); return out; }
+    const paths = (code) => { for (const m of code.matchAll(new RegExp(String.raw`(['"\`])((?:(?!\1)[^\\\n])*?${EXT}(?:[?#](?:(?!\1)[^\\\n])*)?)\1`, 'gi'))) add(m[2]); };
+    if (f.endsWith('.html')) for (const t of tags(src)) {
+      for (const k of ['src', 'href', 'poster', 'data']) { const u = t.attrs && t.attrs[k]; if (u && new RegExp(EXT + '([?#]|$)', 'i').test(u)) add(u); }
+      const frame = t.name === 'iframe' ? t.attrs.src : t.name === 'object' ? t.attrs.data : ''; if (frame && /\.html([?#]|$)/i.test(frame)) add(frame, true);   // strona osadzona to część tej strony
+      if (t.name === 'script' && t.text.trim()) paths(bare(t.text));   // skrypt wpisany w stronę
+    }
+    if (f.endsWith('.json')) paths(src);   // sceny i spisy: ścieżki zasobów w danych
     if (f.endsWith('.css')) for (const m of src.matchAll(/url\(\s*['"]?([^'")]+)|@import\s+['"]([^'"]+)/g)) add(m[1] || m[2]);
     if (/js$/.test(f)) {
-      const code = src.replace(/(^|[^:\\'"`])\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '$1');   // co pierwsze: „sources/*.js” w komentarzu nie otwiera bloku
-      for (const m of code.matchAll(new RegExp(String.raw`(['"\`])((?:(?!\1)[^\\\n])*?${EXT}(?:[?#](?:(?!\1)[^\\\n])*)?)\1`, 'gi'))) add(m[2]);
+      paths(bare(src));
     }
     return out;
   };

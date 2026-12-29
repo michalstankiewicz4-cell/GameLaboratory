@@ -15,6 +15,7 @@
 //        maxAdd — najwięcej podklatek łącznie przy doszlifowaniu, onSub(camera, first) — przed każdą podklatką (first:
 //        pierwsza w tym wywołaniu) }
 import * as THREE from '../../../vendor/three/three.module.js';
+import { keepTarget } from '../target.js';
 
 import { createScreenAO } from '../screen-ao.js';
 
@@ -101,10 +102,10 @@ export function createShoot(renderer) {
       ensureSub(o.add ? Math.max(n, k) : n, !!o.ao);
       const todo = o.add ? Math.max(0, Math.min(n, (o.maxAdd || 256) - k)) : n;
       o.first = k;
-      const prev = renderer.getRenderTarget();
+      const toTarget = keepTarget(renderer);
       // błąd w połowie: niepełna średnia nie zostaje do doszlifowania
       let done = false;
-      try { for (let i = 0; i < todo; i++) subframe(scene, o, k); done = true; } finally { renderer.setRenderTarget(prev); if (!done) k = 0; }
+      try { for (let i = 0; i < todo; i++) subframe(scene, o, k); done = true; } finally { toTarget(); if (!done) k = 0; }
       showMat.uniforms.t.value = accA.texture;
       return todo;
     },

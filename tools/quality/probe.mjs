@@ -40,10 +40,10 @@ export function mutate(v, i0 = 0, depth = 0) {
 }
 
 // przykłady wywołań z dokumentacji: NazwaApi.metoda(argumenty literalne)
-let docExamples = null;
+const allExamples = new Map();   // katalog projektu → przykłady
 export function examples(root) {
-  if (docExamples) return docExamples;
-  docExamples = new Map();
+  if (allExamples.has(root)) return allExamples.get(root);
+  const docExamples = new Map(); allExamples.set(root, docExamples);
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.md')) for (const m of readFileSync(p, 'utf8').matchAll(/\b([A-Z][A-Za-z]+Api(?:\.[a-zA-Z]+)+)\(([^()`]*(?:\[[^\]`]*\][^()`]*)*)\)/g)) { const k = m[1]; if (!docExamples.has(k)) docExamples.set(k, new Set()); docExamples.get(k).add(m[2]); } } };
   walk(join(root, 'docs'));
   return docExamples;
@@ -68,7 +68,7 @@ function hookMatrices() {
   window.__badMatrix = 0;
   for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
     const f = C && C.prototype.uniformMatrix4fv; if (!f) continue;
-    C.prototype.uniformMatrix4fv = function (at, t, v, ...r) { for (let i = 0; i < 16; i++) if (!Number.isFinite(v[i])) { window.__badMatrix++; break; } return f.call(this, at, t, v, ...r); };
+    C.prototype.uniformMatrix4fv = function (at, t, v, ...r) { const from = r[0] || 0, to = r[1] ? from + r[1] : v.length; for (let i = from; i < to; i++) if (!Number.isFinite(v[i])) { window.__badMatrix++; break; } return f.call(this, at, t, v, ...r); };
   }
 }
 const badMatrices = () => window.__badMatrix || 0;
@@ -78,8 +78,8 @@ async function fractions({ name }) {
   const api = window[name], read = async () => { try { const s = await (typeof api.state === 'function' ? api.state() : typeof api.get === 'function' ? api.get() : api.set({})); return s && typeof s === 'object' ? s : {}; } catch { return {}; } };
   const s0 = await read(), took = {}, whole = (e) => e && e.matches && e.matches('input[type=range], input[type=number]') && Number.isInteger(+(e.step || 1)) && Number.isInteger(+(e.min || 0))
     && !/\d\s*(°|%|[µmck]?m|km\/h|m\/s|m?s|min|h|[kM]?Hz|[kMGT]?eV|m?g|kg|t|[kM]?N|[kM]?Pa|[kM]?W|m?[AV]|K|Nm|N·m)(?![\p{L}\d])/u.test((e.parentElement || e).textContent);   // wielkość z jednostką (30 m, 180°) — ułamek jest dobry; liczba sztuk jednostki nie ma
-  for (const k of Object.keys(s0).filter((x) => Number.isInteger(s0[x]) && s0[x] !== 0).slice(0, 12)) {
-    const e = document.getElementById(k); if (!whole(e) || +e.value !== s0[k]) continue;
+  for (const k of Object.keys(s0).filter((x) => Number.isInteger(s0[x]) && whole(document.getElementById(x)) && +document.getElementById(x).value === s0[x]).slice(0, 12)) {
+    const e = document.getElementById(k); if (!e) continue;
     const v = s0[k] + 0.5 <= +(e.max || Infinity) ? s0[k] + 0.5 : s0[k] - 0.5; try { await api.set({ [k]: v }); } catch { continue; }
     if ((await read())[k] === v) took[k] = v; try { await api.set({ [k]: s0[k] }); } catch { /* zostaje */ }
   }

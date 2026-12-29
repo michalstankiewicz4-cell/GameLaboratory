@@ -26,8 +26,9 @@ export const script = {
         ctx.root.updateWorldMatrix(true, true);
         a.copy(A).applyMatrix4(pa.matrixWorld); b.copy(B).applyMatrix4(pb.matrixWorld);
         g.parent.worldToLocal(a); g.parent.worldToLocal(b);
-        d.subVectors(b, a); L = d.length(); if (L < 1e-6) return;
-        g.position.copy(a); g.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / L));
+        d.subVectors(b, a); L = d.length(); g.position.copy(a);
+        if (L < 1e-6) { layStages(stages, 1e-4, 1e-4); return; }   // punkty mocowania w jednym miejscu: złożony, w ostatnim kierunku
+        g.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / L));
         layStages(stages, L, cfg.closed);
       },
       info: () => [['Length', 'Długość', L.toFixed(2) + ' m'], ['Stages', 'Stopnie', String(stages.length)], ['From', 'Od', cfg.from[0]], ['To', 'Do', cfg.to[0]]],

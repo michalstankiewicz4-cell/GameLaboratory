@@ -72,7 +72,7 @@ function spawn() {
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2, x = c + Math.cos(a) * r, z = c + Math.sin(a) * r;
       if (!T.wrap && (x < 300 || z < 300 || x > T.size - 300 || z > T.size - 300)) continue;
-      if (clearAt(x, z, a + Math.PI / 2, 12)) { ship.x = x; ship.z = z; ship.hd = a + Math.PI / 2; ship.v = 0; ship.thr = 0; ship.on = true; return true; }
+      if (clearAt(x, z, a + Math.PI / 2, 12)) { Object.assign(ship, { x, z, hd: a + Math.PI / 2, v: 0, thr: 0, rud: 0, h: stage.waterAt(x, z) ?? 0, p: 0, r: 0, vh: 0, vp: 0, vr: 0, on: true }); return true; }
     }
   }
   ship.on = false; return false;
@@ -176,7 +176,7 @@ function drawChartBase() {
 function drawChart() {
   if (!chartBase) return;
   const W = mini.width; mg.putImageData(chartBase, 0, 0);
-  const px = (x) => (wrapC(x) / T.size) * W;
+  const px = (x) => (T.wrap ? wrapC(x) / T.size : Math.max(0, Math.min(1, x / T.size))) * W;   // mapa bez zawijania: za brzegiem — na brzegu
   const cx = px(camera.position.x), cz = px(camera.position.z);
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
   mg.strokeStyle = 'rgba(255,255,255,.7)'; mg.lineWidth = 1; mg.beginPath();
@@ -322,22 +322,25 @@ function sailStep(dt) {
   ship.rud = (keys.has('KeyA') ? 1 : 0) - (keys.has('KeyD') ? 1 : 0);
   const want = [-4, 0, 6, 11, 15.5, 20][ship.thr + 1];                         // m/s per engine order (full ahead ≈ 39 kn)
   ship.v += Math.max(-dt * 0.9, Math.min(dt * 0.6, want - ship.v));
-  ship.hd += ship.rud * dt * Math.min(1, Math.abs(ship.v) / 6) * 0.045 * Math.sign(ship.v || 1);
+  const hd0 = ship.hd; ship.hd += ship.rud * dt * Math.min(1, Math.abs(ship.v) / 6) * 0.045 * Math.sign(ship.v || 1);
   let nx = ship.x + Math.sin(ship.hd) * ship.v * dt, nz = ship.z + Math.cos(ship.hd) * ship.v * dt;
+  // śruba i prąd razem, potem jedna granica mapy, głębokość i zawijanie
+  const flow = regionAt(T, ship.x, ship.z).flow; let lim = (v) => v;
   if (!T.wrap) {
-    const m = (T.barrier === 'mountains' ? 0.04 * T.size : 60) + HALF_L;
-    if (nx < m || nz < m || nx > T.size - m || nz > T.size - m) { nx = Math.min(T.size - m, Math.max(m, nx)); nz = Math.min(T.size - m, Math.max(m, nz)); ship.v *= 0.3; ship.thr = 0; say(T.barrier === 'buoys' ? 'Stopped at the buoy line (barrier)' : 'At the edge of the map (barrier)'); }
+    const m = (T.barrier === 'mountains' ? 0.04 * T.size : 60) + HALF_L; lim = (v) => Math.min(T.size - m, Math.max(m, v));
+    if (nx < m || nz < m || nx > T.size - m || nz > T.size - m) { nx = lim(nx); nz = lim(nz); ship.v *= 0.3; ship.thr = 0; say(T.barrier === 'buoys' ? 'Stopped at the buoy line (barrier)' : 'At the edge of the map (barrier)'); }
   }
-  if (!clearAt(nx, nz, ship.hd)) { ship.v = 0; ship.thr = 0; say('Aground! Reverse (S) or turn away'); nx = ship.x - Math.sin(ship.hd) * 0.6; nz = ship.z - Math.cos(ship.hd) * 0.6; }
+  const cx = lim(nx + flow[0] * dt), cz = lim(nz + flow[1] * dt);
+  if (clearAt(cx, cz, ship.hd)) { nx = cx; nz = cz; }   // prąd niesie, dopóki nie na mieliznę
+  else if (!clearAt(nx, nz, ship.hd)) { ship.v = 0; ship.thr = 0; ship.hd = hd0; nx = ship.x; nz = ship.z; say('Aground! Reverse (S) or turn away'); }   // zostaje ostatnie dobre miejsce i kurs — z niego da się wycofać
   if (T.wrap) {
     const out = nx < 0 || nz < 0 || nx >= T.size || nz >= T.size, wx = out ? wrapC(nx) : nx, wz = out ? wrapC(nz) : nz;
-    if (out) { say('Wrapped round to the opposite edge'); if (camMode === 'Free flight') free.pos.x += wx - nx; }
+    if (out) { say('Wrapped round to the opposite edge'); if (camMode === 'Free flight') { free.pos.x += wx - nx; free.pos.z += wz - nz; } }
     nx = wx; nz = wz;
   }
   ship.x = nx; ship.z = nz;
-  // the water it is in: the current carries it, sheltered water has smaller waves
+  // the water it is in: sheltered water has smaller waves
   const rg = regionAt(T, ship.x, ship.z); ship.rg = rg;
-  if (clearAt(ship.x + rg.flow[0] * dt, ship.z + rg.flow[1] * dt, ship.hd)) { ship.x += rg.flow[0] * dt; ship.z += rg.flow[1] * dt; }
   const fx = Math.sin(ship.hd), fz = Math.cos(ship.hd);
   const hb = stage.waterAt(ship.x + fx * 40, ship.z + fz * 40) ?? 0, hs = stage.waterAt(ship.x - fx * 40, ship.z - fz * 40) ?? 0;
   const sp = (x, v, tg, Tn, z) => { const w = 2 * Math.PI / Tn, a = w * w * (tg - x) - 2 * z * w * v; return [x + (v + a * dt) * dt, v + a * dt]; };

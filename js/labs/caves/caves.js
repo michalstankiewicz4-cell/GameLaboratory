@@ -42,21 +42,29 @@ const ambient = new THREE.HemisphereLight(0xb8c4d8, 0x2a2420, 0.1); scene.add(am
 const sunOver = new THREE.DirectionalLight(0xffffff, 1.1); sunOver.position.set(60, 120, 40); scene.add(sunOver);   // overview only
 
 let cave = null;
-function build() {
+// keep — the camera stays (a loaded cave), unless it would end up inside the rock
+function build(keep = false) {
+  const next = buildCave(S);   // the new one first: a failed build leaves the previous cave in place
   if (cave) { scene.remove(cave.group); cave.dispose(); }
-  cave = buildCave(S);
-  scene.add(cave.group);
+  cave = next; scene.add(cave.group);
   const st = cave.stats;
   $('caveSub').textContent = `seed ${S.seed} · ${ROCKS[S.rock].name}`;
   window.LabPerf.model(cave.group, st.ms);   // the Performance window's Model (ui/shell/labwin.js)
   $('caveStats').replaceChildren(...[['Drip stones and rocks', st.formations], ['Lakes', st.lakes], ['Grid', `${st.grid} · ${st.cell.toFixed(2)} m`]]
     .flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
-  applyView(true);
+  const stay = keep && (S.view !== 'inside' || inOpen(camera.position));
+  applyView(!stay, stay);
+}
+// is the point in the open part of the cave: the walls face inwards, so the nearest one seen from inside shows its front
+const probe = new THREE.Raycaster();
+function inOpen(p) {
+  const m = cave.wall.material, side = m.side; m.side = THREE.DoubleSide; cave.wall.updateMatrixWorld();
+  try { return [[0, 1, 0], [0, -1, 0], [1, 0, 0]].every((d) => { probe.set(p, new THREE.Vector3(...d)); const h = probe.intersectObject(cave.wall, false)[0]; return !!h && h.face.normal.dot(probe.ray.direction) < 0; }); } finally { m.side = side; }
 }
 // a new cave takes a second or two: the loading card meanwhile (ui/shell/loader.js), once the sliders have stopped
 let waitT = 0;
-const buildNow = () => { clearTimeout(waitT); return window.LabLoad.run('Generating the cave…', async (step) => { await step('Carving the passages and chambers', 0.3); build(); $('status').textContent = ''; }); };   // → a promise: the cave is in place
-const rebuild = () => { clearTimeout(waitT); $('status').textContent = 'generating…'; waitT = setTimeout(buildNow, 250); };
+const buildNow = (keep = false) => { clearTimeout(waitT); return window.LabLoad.run('Generating the cave…', async (step) => { await step('Carving the passages and chambers', 0.3); build(keep); $('status').textContent = ''; }); };   // → a promise: the cave is in place
+const rebuild = () => { clearTimeout(waitT); $('status').textContent = 'generating…'; waitT = setTimeout(() => buildNow().catch((e) => { $('status').textContent = e.message; }), 250); };
 
 function applyLight() {
   const inside = S.view === 'inside';
@@ -66,15 +74,15 @@ function applyLight() {
   sunOver.visible = !inside;
   look.set({ exposure: S.exposure });
 }
-function applyView(fresh) {
+function applyView(fresh, stay = false) {   // stay — nothing moves the camera
   const inside = S.view === 'inside';
   [...$('views').children].forEach((b) => b.classList.toggle('on', b.dataset.v === S.view));
   if (cave) for (const m of [cave.wall, cave.extra]) if (m) { m.material.side = inside ? THREE.FrontSide : THREE.DoubleSide; m.material.needsUpdate = true; }
   free.enabled = inside; orbit.enabled = !inside;
-  if (inside && cave && (fresh || !free.placed)) {
+  if (inside && cave && !stay && (fresh || !free.placed)) {
     free.place(cave.spawn, 0, 0); free.lookAt(cave.nodes[Math.min(2, cave.nodes.length - 1)]); free.placed = true;
   }
-  if (!inside && cave) {
+  if (!inside && cave && !stay) {
     const c = cave.bounds.getCenter(new THREE.Vector3()), r = cave.bounds.getSize(new THREE.Vector3()).length();
     orbit.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(0.6, 0.7, 0.8).multiplyScalar(r * 0.8)); orbit.update();
   }
@@ -124,12 +132,12 @@ function showControls() {
 // a saved cave in place: the controls, the cave and the light from the loaded values (the camera stays)
 function loadCave(n) {
   if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('cave', n); if (!a || typeof a !== 'object') throw new Error(`no saved cave "${n}"`);
-  // tylko poprawne pola (typ, zakres suwaka, znana skała) — zły zapis nie zmienia jaskini ani stanu
-  const next = Object.fromEntries(CAVE_KEYS.map((k) => [k, S[k]])), only = Object.fromEntries(CAVE_KEYS.filter((k) => Object.hasOwn(a, k)).map((k) => [k, a[k]]));
+  // tylko poprawne pola (typ, zakres suwaka, znana skała) — zły zapis nie zmienia jaskini ani stanu; brak pola — domyślne
+  const next = { ...CAVE_DEFAULTS }, only = Object.fromEntries(CAVE_KEYS.filter((k) => Object.hasOwn(a, k)).map((k) => [k, a[k]]));
   const bad = pick(next, CAVE_DEFAULTS, only, CHOICES);
   if (bad.length) throw new Error(`saved cave "${n}" has bad fields: ${bad.join(', ')}`);
   Object.assign(S, next);
-  S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; applyLight(); return buildNow();
+  S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; applyLight(); return buildNow(true);
 }
 $('saveName').value = S.savedAs || '';
 $('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCave($('saveName').value)} (asset "cave").`; } catch (e) { $('status').textContent = e.message; } };

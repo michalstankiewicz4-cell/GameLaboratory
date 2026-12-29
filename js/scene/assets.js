@@ -98,12 +98,12 @@ export const ASSET_KINDS = {
 const OLD_LOOK_KEY = 'gameLab.lookProfiles.v1';
 function readAll() {
   let all; try { all = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; }
+  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), good = (m) => Object.fromEntries(Object.entries(obj(m) ? m : {}).filter(([, v]) => obj(v)));
   try {
     const old = localStorage.getItem(OLD_LOOK_KEY);
-    if (old) { all.look = { ...(JSON.parse(old) || {}), ...(all.look || {}) }; localStorage.setItem(KEY, JSON.stringify(all)); localStorage.removeItem(OLD_LOOK_KEY); }
+    if (old && obj(all)) { all.look = { ...good(JSON.parse(old)), ...good(all.look) }; localStorage.setItem(KEY, JSON.stringify(all)); localStorage.removeItem(OLD_LOOK_KEY); }
   } catch { /* zostaje stary klucz */ }
   // magazyn zepsuty z zewnątrz (inna wersja, ręczna edycja): tylko { rodzaj: { nazwa: { … } } } — reszta odpada
-  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
   if (!obj(all)) return {};
   for (const k of Object.keys(all)) {
     if (!obj(all[k])) { delete all[k]; continue; }
@@ -140,12 +140,17 @@ export function saveAsset(kind, name, data) {
 // albo zablokowana pamięć) — wtedy scena dostaje wartości domyślne; nazwy, których nie zapisano, idą do konsoli i wyniku
 export function installAssets(list) {
   const lost = [];
-  for (const a of list || []) if (!getAsset(a.kind, a.name) && !saveAsset(a.kind, a.name, a.data)) lost.push(`${a.kind} "${a.name}"`);
-  if (lost.length) console.warn(`Scene assets not saved (browser storage full or blocked) — the scene uses the defaults for: ${lost.join(', ')}`);
+  // zły wpis (nie obiekt, nieznany rodzaj, bez nazwy) nie zatrzymuje pozostałych
+  for (const [i, a] of [...(Array.isArray(list) ? list : [])].entries()) {
+    try { if (!getAsset(a.kind, a.name) && !saveAsset(a.kind, a.name, a.data)) lost.push(`${a.kind} "${a.name}"`); }
+    catch (e) { lost.push(`entry ${i + 1} (${a && typeof a === 'object' ? e.message : 'not an object'})`); }
+  }
+  if (lost.length) console.warn(`Scene assets not saved (browser storage full or blocked, or a wrong entry) — the scene uses the defaults for: ${lost.join(', ')}`);
   return lost;
 }
 // true — usunięty (albo go nie było); false — przeglądarka odmówiła zapisu (zasób zostaje, jak w saveAsset)
 export function removeAsset(kind, name) { const all = readAll(), m = own(all, kind) ? all[kind] : null, n = own(m, name) ? name : nameOf(name); if (!own(m, n)) return true; delete m[n]; return writeAll(all) !== false; }
 // zmiana zasobów w innej karcie (np. zapis w laboratorium wody przy otwartym edytorze)
 // → odpięcie (słuchacz „storage” zdjęty; widok, który się zamyka, woła je)
-export function onAssetsChange(f) { const h = (e) => { if (e.key === KEY) f(); }; addEventListener('storage', h); return () => removeEventListener('storage', h); }
+export function onAssetsChange(f) { const h = (e) => { if (e.key === KEY || (e.key === null && (!e.storageArea || e.storageArea === localStorage))) f(); };   // bez klucza: cały magazyn wyczyszczony
+  addEventListener('storage', h); return () => removeEventListener('storage', h); }

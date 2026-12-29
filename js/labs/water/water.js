@@ -8,7 +8,8 @@ import { PostPipeline } from '../../render/sea/post.js';
 import { buildShip, SHIPS } from '../../models/ships-sea/index.js';
 import { SEAS, LOOKS, WATER_BODIES, waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, addWetHull, hullTexture, GLSL_SHIP } from '../../envs/water/waterkit.js';
 import { FoamMap, breaking } from '../../envs/water/foamkit.js';
-import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
+import { ASSET_KINDS, listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
+import { keepTarget } from '../../render/target.js';
 import { generateWaterway, heightTexture, terrainMeshes, landUniforms, setLand, GLSL_LAND } from '../../envs/land/landkit.js';
 import { GLSL_SKY } from '../../envs/sky/skykit.js';
 import { createStage } from '../shared/stage.js';
@@ -270,17 +271,21 @@ function renderReflection(v) {
   const rt = reflTarget();
   // draw the ship mirrored in the waterline (only what is above the water), on a transparent background
   const land = v.terrain && v.terrain.group.visible ? v.terrain.group : null;     // fjord walls and banks are mirrored too
-  scene.remove(shipRoot); mirror.add(shipRoot); if (land) { scene.remove(land); mirror.add(land); }
-  mirror.scale.y = -1; mirror.updateMatrixWorld(true);
-  const vis = []; scene.children.forEach((o) => { if (o !== mirror && o !== hemi && o !== sun && o !== sun.target) { vis.push([o, o.visible]); o.visible = false; } });
-  const bg = scene.background, fog = scene.fog; scene.fog = null;
-  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
-  renderer.clippingPlanes = clipBelow; renderer.shadowMap.autoUpdate = false;
-  renderer.render(scene, camera);
-  renderer.clippingPlanes = []; renderer.shadowMap.autoUpdate = true;
-  renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1);
-  vis.forEach(([o, s]) => { o.visible = s; }); scene.fog = fog; scene.background = bg;
-  mirror.remove(shipRoot); mirror.scale.y = 1; scene.add(shipRoot); if (land) { mirror.remove(land); scene.add(land); }
+  // everything changed for this pass (the scene and the renderer) comes back, also when drawing fails
+  const bg = scene.background, fog = scene.fog, vis = [], toTarget = keepTarget(renderer), cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), clip = renderer.clippingPlanes, auto = renderer.shadowMap.autoUpdate;
+  try {
+    scene.remove(shipRoot); mirror.add(shipRoot); if (land) { scene.remove(land); mirror.add(land); }
+    mirror.scale.y = -1; mirror.updateMatrixWorld(true);
+    scene.children.forEach((o) => { if (o !== mirror && o !== hemi && o !== sun && o !== sun.target) { vis.push([o, o.visible]); o.visible = false; } });
+    scene.fog = null;
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
+    renderer.clippingPlanes = clipBelow; renderer.shadowMap.autoUpdate = false;
+    renderer.render(scene, camera);
+  } finally {
+    renderer.clippingPlanes = clip; renderer.shadowMap.autoUpdate = auto; renderer.setClearColor(cc, ca); toTarget();
+    vis.forEach(([o, s]) => { o.visible = s; }); scene.fog = fog; scene.background = bg;
+    mirror.remove(shipRoot); mirror.scale.y = 1; scene.add(shipRoot); if (land) { mirror.remove(land); scene.add(land); }
+  }
   v.u.uReflTex.value = rt.texture; v.u.uRes.value.set(post.rt.width, post.rt.height);
 }
 
@@ -400,7 +405,7 @@ $('assetSave').onclick = () => {
 };
 $('assetLoad').onclick = () => {
   const n = $('assetList').value, a = n && getAsset('sea', n); if (!a) return;
-  Object.assign(V[edit], seaVariant(a, DEFAULTS[edit]), { sea: 'custom', look: 'custom' }); $('assetName').value = n; fillUI(); changed();
+  Object.assign(V[edit], seaVariant(Object.fromEntries(ASSET_KINDS.sea.keys.filter((k) => Object.hasOwn(a, k)).map((k) => [k, a[k]])), V[edit]), { sea: 'custom', look: 'custom' }); $('assetName').value = n; fillUI(); changed();
   $('assetNote').textContent = `Loaded "${n}" into variant ${edit}.`;
 };
 $('assetDel').onclick = () => { const n = $('assetList').value; if (!n) return; if (!removeAsset('sea', n)) { $('assetNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillAssets(); $('assetNote').textContent = `Deleted "${n}".`; };
@@ -496,7 +501,8 @@ function drawPass(v, x0, w, H, others) {
   if (V[v.id].planar) renderReflection(v);
   renderer.setScissorTest(x0 > 0 || w < 1);
   const rt = post.rt;
-  rt.scissor.set(Math.round(x0 * rt.width), 0, Math.round(w * rt.width), rt.height); rt.scissorTest = renderer.getScissorTest();
+  const px = Math.round(x0 * rt.width);   // both halves share one whole-pixel edge
+  rt.scissor.set(px, 0, Math.round((x0 + w) * rt.width) - px, rt.height); rt.scissorTest = renderer.getScissorTest();
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   sceneCalls += renderer.info.render.calls;

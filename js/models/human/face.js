@@ -19,7 +19,7 @@
    API
      LifeKit.face.EXPRESSIONS                 the targets' names
      LifeKit.face.build({ F, tone, hair, hairHex, irisHex, pupil (mm), mats, detail })
-       → { group, set(name, v), base, names, update(t, dt, state), gaze(yaw, pitch) }
+       → { group, set(name, v), base, names, update(t, dt, state), gaze(yaw, pitch) (held until gaze(null)), over({ name: v } | null) (a passing layer over the base: speech) }
      state: { lively (blinks, glances), talk, gait } — base values (the
      lab's sliders) plus the lively motion on top. */
 import { THREE } from '../../core/three-global.js';
@@ -494,7 +494,8 @@ function buildFace(o) {
   const baseVals = {}; EXPRESSIONS.forEach((k) => { baseVals[k] = 0; });
   const auto = {}; EXPRESSIONS.forEach((k) => { auto[k] = 0; });
   const look = { yaw: 0, pitch: 0, ty: 0, tp: 0, next: 1 }, blink = { next: 2, t: -1 };
-  const val = (k) => Math.max(0, Math.min(1, (baseVals[k] || 0) + (auto[k] || 0)));
+  let over = null;   // a passing layer in place of the base (speech): { name: value } | null
+  const val = (k) => Math.max(0, Math.min(1, ((over && over[k] != null ? over[k] : baseVals[k]) || 0) + (auto[k] || 0)));
   function apply() {
     morphed.forEach((m) => {
       const dict = m.morphTargetDictionary;
@@ -503,7 +504,10 @@ function buildFace(o) {
     // the lid shells: open at the opening's top rim (−0.6 rad), closed past the middle (−0.2)
     lids.forEach((l) => { l.up.rotation.x = -0.6 - 0.18 * val("eyeWide" + l.side) + 0.42 * val("eyeBlink" + l.side); });
   }
-  function gaze(yaw, pitch) { eyes.forEach((e) => { e.rotation.set(-pitch, yaw, 0); }); }
+  // a set gaze stays until gaze(null): only then do the glances (or looking straight ahead) take the eyes again
+  let held = null;
+  const turn = (yaw, pitch) => { eyes.forEach((e) => { e.rotation.set(-pitch, yaw, 0); }); };
+  function gaze(yaw, pitch = 0) { held = yaw == null ? null : [yaw, pitch]; if (held) turn(yaw, pitch); }
   function update(t, dt, st) {
     EXPRESSIONS.forEach((k) => { auto[k] = 0; });
     if (st.lively) {
@@ -517,11 +521,12 @@ function buildFace(o) {
       // glances: a new spot every 1–3 s, reached quickly (a saccade)
       if (t > look.next) { look.ty = (Math.random() - 0.5) * 0.5; look.tp = (Math.random() - 0.5) * 0.25; look.next = t + 1 + Math.random() * 2; }
       look.yaw += (look.ty - look.yaw) * Math.min(1, dt * 18); look.pitch += (look.tp - look.pitch) * Math.min(1, dt * 18);
-      gaze(look.yaw, look.pitch);
+      if (!held) turn(look.yaw, look.pitch);
       // running: breathing through the mouth; the brows a little alive
       if (st.gait === "run") auto.jawOpen = 0.18 + 0.08 * Math.sin(t * 6);
       auto.browInnerUp = 0.08 * Math.max(0, Math.sin(t * 0.37));
-    } else gaze(0, 0);
+    } else if (!held) turn(0, 0);
+    if (held) turn(...held);
     // the body's mood layers show on the face too (move/walk.js LAYERS)
     const Ly = st.layers || {};
     if (Ly.sad) { auto.browInnerUp += 0.7 * Ly.sad; auto.mouthFrownLeft += 0.6 * Ly.sad; auto.mouthFrownRight += 0.6 * Ly.sad; }
@@ -536,7 +541,7 @@ function buildFace(o) {
     apply();
   }
   apply();
-  const api = { group, names: EXPRESSIONS, base: baseVals, set(k, v) { baseVals[k] = v; apply(); }, update, gaze, eyes };
+  const api = { group, names: EXPRESSIONS, base: baseVals, set(k, v) { baseVals[k] = v; apply(); }, over(v) { over = v; apply(); }, update, gaze, eyes };
   // skrypty modelu (js/scripts/: ruch ust „lipsync”) znajdują twarz po nazwie części „face” i biorą jej API z userData
   group.name = group.name || 'face'; group.userData.face = api;
   return api;

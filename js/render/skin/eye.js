@@ -44,10 +44,14 @@ const COLOR = /* glsl */`
 }
 `;
 
+// uniformy należą do materiału: zwykłe skopiowanie userData nie robi z materiału oka
+const eyes = new WeakMap();
 export function makeEye({ iris = '#5b3a1d', pupil = 4, seed = 1 } = {}) {
   const u = { eyeIris: { value: new THREE.Color(typeof iris === 'string' && /^#[0-9a-f]{6}$/i.test(iris) ? iris : '#5b3a1d') }, eyePupil: { value: clampP(Number.isFinite(pupil) ? pupil : 4) }, eyeSeed: { value: Number.isFinite(seed) ? seed % 97 : 1 } };
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.38, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, specularIntensity: 0.15, envMapIntensity: 0.45 });   // odbija rogówka; połowę otoczenia zasłaniają powieki i brwi
-  m.name = 'eye'; m.userData.eye = u;
+  m.name = 'eye'; m.userData.eye = u; eyes.set(m, u);
+  // kopia z własnym shaderem i własną źrenicą (Material.clone nie przenosi onBeforeCompile)
+  m.clone = function () { const c = makeEye({ pupil: u.eyePupil.value, seed: u.eyeSeed.value }), own = c.userData.eye; own.eyeIris.value.copy(u.eyeIris.value); c.copy(this); c.userData.eye = own; return c; };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEyeP, vEyeV;')
@@ -58,8 +62,8 @@ export function makeEye({ iris = '#5b3a1d', pupil = 4, seed = 1 } = {}) {
   return m;
 }
 export function pupilOf(material, mm) {
-  const u = material && material.userData && material.userData.eye;
-  if (!u) throw new Error('pupilOf: a material from makeEye');
+  const u = material && eyes.get(material);
+  if (!u) throw new Error('pupilOf: a material from makeEye (or its clone())');
   if (!Number.isFinite(mm)) throw new Error('pupilOf: the pupil diameter in millimetres, 2…8');
   return (u.eyePupil.value = clampP(mm));
 }

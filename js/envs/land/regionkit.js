@@ -14,7 +14,7 @@
 // Built to grow: the weights are layers by name, so land biomes (desert, tundra, tropical…) can follow as another set
 // of layers driving the terrain's palette, and another planet is a bundle of sky, water and biome palettes.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { fbm, generateTerrain, mountainEdge, sampleHeight } from './landkit.js';
+import { TERRAIN_DEFAULTS, fbm, generateTerrain, mountainEdge, sampleHeight } from './landkit.js';
 import { WATER_BODIES, LOOKS } from '../water/waterkit.js';
 
 export const BODY_ORDER = ['ocean', 'fjord', 'lake', 'river', 'harbour', 'ice'];
@@ -500,8 +500,9 @@ export function biomeAt(T, x, z) {
 // (layout 'planet' with map.heights { h, ice } — the ground of a planet, js/envs/land/planet.js)
 export function generateWorld(map, water = {}) {
   const o = { ...WORLD_DEFAULTS, ...water }, t0 = performance.now();
-  // siatka map.res × map.res: przed pierwszą tablicą (brak pola — z TERRAIN_DEFAULTS)
-  if (map.res !== undefined && !(Number.isFinite(map.res) && map.res >= 2 && map.res <= 4096)) throw new Error(`terrain: res — 2 to 4096 texels a side (got ${map.res})`);
+  map = { ...TERRAIN_DEFAULTS, ...Object.fromEntries(Object.entries(map || {}).filter(([, v]) => v !== undefined)) };   // brak pola — domyślne, dla każdego układu
+  // siatka map.res × map.res: przed pierwszą tablicą
+  if (!(Number.isFinite(map.res) && map.res >= 2 && map.res <= 4096)) throw new Error(`terrain: res — 2 to 4096 texels a side (got ${map.res})`);
   let T, R;
   if (o.layout === 'planet' && map.heights) {
     // ląd z planety (js/envs/land/planet.js): wysokości gotowe; morze otwarte, gdzie zamarznięte — lód; bez rzek

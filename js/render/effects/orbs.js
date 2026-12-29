@@ -48,7 +48,7 @@ export class Orbs {
 
   /** A spark of the tail at p, drifting a little. */
   spark(p) {
-    const t = this.tail;
+    const t = this.tail; if (!t.max) return;
     const i = t.n < t.max ? t.n++ : (Math.random() * t.max) | 0;
     const j = this.cfg.tailJitter;
     t.pos.set([p.x + (Math.random() - 0.5) * j, p.y + (Math.random() - 0.5) * j, p.z + (Math.random() - 0.5) * j], i * 3);
@@ -134,7 +134,7 @@ export class Orbs {
       const from = p.clone();
       p.addScaledVector(v, v0 / d);
       // (fewer sparks with less effects, Settings → Graphics)
-      const sparks = Math.max(1, Math.round(c.tailPerFrame * (this.scale ?? 1)));
+      const sparks = c.tailPerFrame > 0 ? Math.max(1, Math.round(c.tailPerFrame * (this.scale ?? 1))) : 0;   // 0 — bez ogona
       for (let k = 0; k < sparks; k++) this.spark(v.copy(from).lerp(p, k / sparks));
       // the glow pulses
       const s = this.size * c.glowSize * (1 + 0.35 * Math.sin(this.time * c.pulse + o.phase));

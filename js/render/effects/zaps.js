@@ -33,16 +33,19 @@ export class Zaps {
     this._q = new THREE.Vector3();
   }
 
+  /** Points per jump: at least the two ends. */
+  get points() { return Math.max(1, Math.round(this.cfg.points)); }
+
   /**
    * A bolt through the ships `chain` (unit indices of `swarm`, the support ship first).
    * Returns the world points of its main path now (for destroying what lies on it).
    */
   add(swarm, chain, seed, onJump = null) {
-    const c = this.cfg, rnd = mulberry(seed);
+    const c = this.cfg, P = this.points, rnd = mulberry(seed);
     const segs = [];
     for (let k = 0; k + 1 < chain.length; k++) {
       // the bend: a few random control offsets across the jump, smoothed, zero at both ends
-      const n = c.points, ctrl = [];
+      const n = P, ctrl = [];
       for (let m = 0; m <= 4; m++) ctrl.push([(rnd() - 0.5) * 2, (rnd() - 0.5) * 2]);
       const pts = [];
       for (let m = 0; m <= n; m++) {
@@ -56,9 +59,9 @@ export class Zaps {
     }
     // branches: from random points of the main bolt, short, forking once more
     const branches = [];
-    const total = segs.length * c.points;
+    const total = segs.length * P;
     for (let k = 0; k < c.branches * segs.length; k++) {
-      const at = Math.floor(rnd() * total), seg = Math.floor(at / c.points), m = at % c.points;
+      const at = Math.floor(rnd() * total), seg = Math.floor(at / P), m = at % P;
       const make = (len, depth) => {
         const out = [[0, 0, 0]];
         let x = 0, y = 0, z = 0;
@@ -77,7 +80,7 @@ export class Zaps {
     }
     const bolt = { swarm, segs, branches, age: 0, phase: rnd() * 10, meshes: [], done: 0, onJump };
     // meshes: main (core line + glow ribbon) and every branch line (+ its sub-branch)
-    const mainN = segs.length * (c.points + 1);
+    const mainN = segs.length * (P + 1);
     bolt.main = this.makeLine(mainN, c.glowPx, 1);
     bolt.branchMeshes = [];
     for (const b of branches) {
@@ -161,7 +164,7 @@ export class Zaps {
     let bm = 0;
     for (const br of bolt.branches) {
       const f = segFrames[br.seg];
-      const base = br.seg * (c.points + 1) + br.m;
+      const base = br.seg * (this.points + 1) + br.m;
       const ox = main.pts[base * 3], oy = main.pts[base * 3 + 1], oz = main.pts[base * 3 + 2];
       const put = (shape, mesh, x0, y0, z0) => {
         shape.pts.forEach(([x, y, z], j) => {
@@ -217,7 +220,7 @@ export class Zaps {
 
   /** One frame: bolts run on, follow their ships, report finished jumps, and are gone after `life` frames. */
   update(camera) {
-    const n = this.cfg.points + 1;
+    const n = this.points + 1;
     for (const b of this.list) {
       b.age++;
       if (b.age < this.cfg.life && b.segs.every((sg) => sg.a < b.swarm.count && sg.b < b.swarm.count)) {

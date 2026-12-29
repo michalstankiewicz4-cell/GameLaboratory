@@ -4,6 +4,7 @@
 // na gotowy obraz (płótno 2D → tekstura), żeby tonemapping ich nie zmieniał.
 // createComposite(renderer) → { render(texA, gradeA, texB, gradeB, mix, fade, w, h) → tekstura HDR, overlay, drawOverlay(target) }
 import * as THREE from '../../../vendor/three/three.module.js';
+import { keepTarget } from '../target.js';
 
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const FRAG = /* glsl */`
@@ -49,7 +50,7 @@ export function createComposite(renderer) {
       u.tA.value = texA; g4(u.gA.value, gradeA); u.cA.value = gradeA.contrast;
       u.hasB.value = texB ? 1 : 0; u.tB.value = texB || texA; if (texB) { g4(u.gB.value, gradeB); u.cB.value = gradeB.contrast; }
       u.mixAB.value = mix; u.fade.value = fade;
-      const prev = renderer.getRenderTarget(); try { renderer.setRenderTarget(rt); renderer.render(scene, cam); } finally { renderer.setRenderTarget(prev); }
+      const toTarget = keepTarget(renderer); try { renderer.setRenderTarget(rt); renderer.render(scene, cam); } finally { toTarget(); }
       showMat.map = rt.texture; showMat.needsUpdate = true;
       return rt.texture;
     },
@@ -59,8 +60,8 @@ export function createComposite(renderer) {
       const g = canvas.getContext('2d'); g.clearRect(0, 0, w, h); const any = draw(g); tex.needsUpdate = true; return any !== false;
     },
     drawOverlay() {
-      const ac = renderer.autoClear, prev = renderer.getRenderTarget();
-      try { renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(ovScene, cam); } finally { renderer.autoClear = ac; renderer.setRenderTarget(prev); }
+      const ac = renderer.autoClear, toTarget = keepTarget(renderer);
+      try { renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(ovScene, cam); } finally { renderer.autoClear = ac; toTarget(); }
     },
     dispose() { if (rt) rt.dispose(); mat.dispose(); showMat.dispose(); ovMat.dispose(); tex.dispose(); },
   };

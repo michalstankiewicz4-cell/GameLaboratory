@@ -30,7 +30,7 @@ export class Debris3D {
 
   // dir (nieobowiązkowe, laboratorium efektów): kierunek wyrzutu; bez niego — od środka układu (planety) przez `at`
   emit(at, rgb, n, dir = at) {
-    const c = this.cfg;
+    const c = this.cfg; if (!(c.max >= 1)) return;   // no room: no debris
     // fewer with less effects (Settings → Graphics): n × scale, the fraction by chance
     if (this.scale < 1) { const m = n * this.scale; n = Math.floor(m) + (Math.random() < m % 1 ? 1 : 0); }
     const len = dir.length() || 1;

@@ -23,18 +23,20 @@ export function materialSlots(kit, root = null) {
   return Object.keys(m).filter((k) => isMatKit(m[k]) && (!used || used.has(m[k])));
 }
 
-// lista wyborów: gotowe materiały MatKit i zasoby z laboratorium materiałów
+// lista wyborów: gotowe materiały MatKit („preset:<id>”) i zasoby z laboratorium materiałów (nazwa; nazwa, która sama
+// zaczyna się od „preset:” albo „asset:”, dostaje przed sobą „asset:”)
 export function materialChoices() {
   return [
     ...Object.keys(PRESETS).map((id) => ({ value: 'preset:' + id, label: PRESETS[id].label })),
-    ...listAssets('material').map((name) => ({ value: name, label: name, asset: true })),
+    ...listAssets('material').map((name) => ({ value: /^(preset|asset):/.test(name) ? 'asset:' + name : name, label: name, asset: true })),
   ];
 }
 
 // opis MatKit wyboru albo null (nieznany preset, brak zasobu)
 export function materialDef(choice) {
   if (typeof choice !== 'string' || !choice) return null;
-  if (choice.startsWith('preset:')) return PRESETS[choice.slice(7)] || null;
+  if (choice.startsWith('preset:') && Object.hasOwn(PRESETS, choice.slice(7))) return PRESETS[choice.slice(7)];
+  if (choice.startsWith('asset:')) return getAsset('material', choice.slice(6)) || getAsset('material', choice) || null;
   return getAsset('material', choice) || null;
 }
 
@@ -84,5 +86,5 @@ export function applyMaterials(root, kit, choices) {
 // klucz wyglądu (świat przebudowuje model, gdy się zmieni — także po zapisie zasobu w laboratorium materiałów)
 export function materialsKey(choices) {
   if (!choices) return '';
-  return Object.keys(choices).sort().map((s) => s + '=' + choices[s] + (choices[s].startsWith('preset:') ? '' : ':' + JSON.stringify(materialDef(choices[s])))).join(',');
+  return Object.keys(choices).sort().map((s) => s + '=' + choices[s] + (choices[s].startsWith('preset:') && Object.hasOwn(PRESETS, choices[s].slice(7)) ? '' : ':' + JSON.stringify(materialDef(choices[s])))).join(',');
 }

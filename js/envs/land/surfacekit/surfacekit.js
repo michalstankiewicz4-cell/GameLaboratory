@@ -78,9 +78,9 @@ function latLonToDir(lat, lon, out = new THREE.Vector3()) {
 function dirToLatLon(d) {
   return { lat: THREE.MathUtils.radToDeg(Math.asin(Math.max(-1, Math.min(1, d.y)))), lon: THREE.MathUtils.radToDeg(Math.atan2(d.z, d.x)) };
 }
-const POLE = new THREE.Vector3(0, 1, 0), ALT = new THREE.Vector3(1, 0, 0);
 function tangentFrame(d) {
-  const east = new THREE.Vector3().crossVectors(Math.abs(d.y) > 0.999 ? ALT : POLE, d).normalize();
+  // geographic east from the longitude, right up to the pole; at the pole itself — as on the meridian 0°
+  const l = Math.hypot(d.x, d.z), east = l > 1e-9 ? new THREE.Vector3(d.z / l, 0, -d.x / l) : new THREE.Vector3(0, 0, -1);
   const north = new THREE.Vector3().crossVectors(d, east).normalize();
   return { east, north };
 }
@@ -187,7 +187,7 @@ function createSurface(renderer, ref, values) {
     meshes.splice(meshes.indexOf(tile.mesh), 1); tiles.delete(k);
   }
   const tileAngle = Math.PI / 2 / T, RING = 2;
-  const nd = new THREE.Vector3();
+  const nd = new THREE.Vector3(), gA = new THREE.Vector3(), gB = new THREE.Vector3(), gC = new THREE.Vector3();
   // the tiles within RING tiles of d, nearest first. Sampled every third of a
   // tile: towards a face's edges and corners the tiles are narrower than
   // tileAngle, and a whole-tile step would jump right over one.
@@ -218,7 +218,10 @@ function createSurface(renderer, ref, values) {
       const fx = (t.x - tile.uv0x) / tile.step, fy = (t.y - tile.uv0y) / tile.step;
       const a = Math.max(0, Math.min(GRID - 1.001, fx)), b = Math.max(0, Math.min(GRID - 1.001, fy));
       const a0 = Math.floor(a), b0 = Math.floor(b), ta = a - a0, tb = b - b0, q = b0 * GRID + a0;
-      const r = (tile.rad[q] * (1 - ta) + tile.rad[q + 1] * ta) * (1 - tb) + (tile.rad[q + GRID] * (1 - ta) + tile.rad[q + GRID + 1] * ta) * tb;
+      // the height of the drawn surface: the cell is two flat triangles (split q+1 – q+GRID), the ray along d meets one of them
+      const P = tile.mesh.geometry.attributes.position, v3 = (k, o) => o.fromBufferAttribute(P, k).add(tile.mesh.position), low = ta + tb <= 1;
+      v3(q + 1, gA); v3(q + GRID, gB).sub(gA); v3(low ? q : q + GRID + 1, gC).sub(gA); gB.cross(gC);
+      const r = gB.dot(gA) / gB.dot(d) * d.length();
       const n = Math.round(b) * GRID + Math.round(a), isSea = !!tile.sea[n], isIce = !!tile.ice[n];
       // what's underfoot: a lava world's "sea" is lava, a frozen world's is ice
       const kind = isSea ? ((v.lava || 0) >= 0.5 ? "lava" : (v.frozen || 0) >= 0.5 || isIce ? "ice" : "water") : isIce ? "ice" : "ground";
@@ -289,7 +292,7 @@ function groundMaterial(terrain, R) {
 }
 
 // ---------- bases (this browser only for now) ----------
-const KEY = "gameLab.bases";
+const KEY = "gameLab.bases", MAX_MODULES = 500;   // modules in one base: the same limit when building and when reading
 // baza z zapisu sprawdzona przy odczycie: skończone lat/lon, lista modułów znanych typów (BaseKit) ze skończonymi
 // liczbami; niepoprawne moduły pominięte, niepoprawna baza — brak bazy (wejście na powierzchnię się nie przerwie)
 const finN = (v) => typeof v === "number" && Number.isFinite(v);
@@ -297,7 +300,7 @@ function cleanBase(b) {
   if (!b || typeof b !== "object" || !finN(b.lat) || !finN(b.lon) || Math.abs(b.lat) > 90 || !Array.isArray(b.modules)) return null;
   const known = new Set(((window.BaseKit && window.BaseKit.MODULES) || []).map((m) => m.id));
   const modules = b.modules.filter((m) => m && typeof m === "object" && known.has(m.type) && finN(m.e) && finN(m.n) && Math.abs(m.e) < 1e4 && Math.abs(m.n) < 1e4 && (m.rot == null || finN(m.rot)) && (m.start == null || finN(m.start)) && (m.dur == null || finN(m.dur)))
-    .slice(0, 500);
+    .slice(0, MAX_MODULES).map((m) => ({ ...m, rot: m.rot ?? 0, start: m.start ?? 0, dur: m.dur > 0 ? m.dur : 1 }));   // an older entry without these: no turn, already built
   return { name: typeof b.name === "string" ? b.name.slice(0, 40) : "BASE", lat: b.lat, lon: b.lon, created: finN(b.created) ? b.created : Date.now(), modules };
 }
 const bases = {
@@ -324,7 +327,7 @@ function makeMarker(color = 0xf8bb56, size = 0.035) {
   return s;
 }
 
-return { M_PER_SIZE, createSurface, latLonToDir, dirToLatLon, tangentFrame, offsetDir, greatCircle, bases, makeMarker,
+return { M_PER_SIZE, MAX_MODULES, createSurface, latLonToDir, dirToLatLon, tangentFrame, offsetDir, greatCircle, bases, makeMarker,
          _faces: { dirToFaceUV, faceUVToDir } };
 })();
 

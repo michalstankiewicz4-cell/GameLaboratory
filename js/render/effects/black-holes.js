@@ -1,6 +1,7 @@
 // Czarna dziura: soczewkowanie obrazu wokół niej, przyciąganie odłamków — z Hive Hunger (js/three/effects/BlackHoles.js).
 // Obliczenia bez zmian; liczby na klatkę (60 Hz) — wspólne wejście i stały krok: effects.js (EffectKit).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { keepTarget } from '../target.js';
 const MAX = 8; // holes drawn at once
 const MAX_DROPS = 16; // liquid bubbles (splashers' shots) drawn at once
 
@@ -107,9 +108,10 @@ export class BlackHoles {
    */
   // draw(target) (nieobowiązkowe, laboratorium efektów): rysuje scenę do celu (null — ekran), np. przez potok kamery
   // LookPipeline; bez niego — renderer.render jak w grze
-  // holes (nieobowiązkowe): [{ pos, size, s }] — dziury z kilku zestawów naraz (biblioteka efektów sceny); bez nich — własne
+  // Obraz trafia do celu, który był ustawiony przed wywołaniem (zwykle ekran); cel wraca też po błędzie rysowania.
+  // holes (nieobowiązkowe): [{ pos, size, s, ring }] — dziury z kilku zestawów naraz (biblioteka efektów sceny); bez nich — własne
   render(renderer, scene, camera, drops = [], hidden = null, draw = null, holes = this.holes) {
-    const paint = (t) => { if (draw) { draw(t); return; } renderer.setRenderTarget(t); renderer.render(scene, camera); if (t) renderer.setRenderTarget(null); };
+    const toTarget = keepTarget(renderer), paint = (t) => { if (draw) { draw(t); return; } if (t) renderer.setRenderTarget(t); try { renderer.render(scene, camera); } finally { if (t) toTarget(); } };
     if (!holes.length && !drops.length) {
       paint(null);
       return;
@@ -125,16 +127,18 @@ export class BlackHoles {
     const aspect = size.x / size.y, ortho = !!camera.isOrthographicCamera, tanHalf = ortho ? 0 : Math.tan((camera.fov * Math.PI) / 360);
     // wysokość kadru w odległości dist (rzut równoległy — ta sama wszędzie, także za kamerą)
     const high = (dist) => (ortho ? (camera.top - camera.bottom) / camera.zoom : -dist * tanHalf * 2);
+    const behind = ortho ? -camera.near : 0;   // rzut równoległy: płaszczyzna bliska może leżeć za środkiem kamery
     let n = 0;
     for (const h of holes) {
       const s = h.s ?? this.strength(h);
       if (s <= 0 || n >= MAX) continue;
       const p = this._p.copy(h.pos).project(camera);
       const dist = this._v.copy(h.pos).applyMatrix4(camera.matrixWorldInverse).z;
-      if (dist >= 0 && !ortho) continue; // behind the camera
+      if (dist >= behind) continue; // behind the camera
       // the Einstein radius on screen, in units of the screen height
       const re = ((h.size ?? this.cfg.size) * s) / high(dist);
       u.holes.value[n].set((p.x + 1) / 2, (p.y + 1) / 2, re, s);
+      u.rings.value[n].set(h.ring ?? this.cfg.ringColor);
       n++;
     }
     let m = 0;
@@ -142,7 +146,7 @@ export class BlackHoles {
       if (m >= MAX_DROPS || hidden?.(d.pos)) continue;
       const p = this._p.copy(d.pos).project(camera);
       const dist = this._v.copy(d.pos).applyMatrix4(camera.matrixWorldInverse).z;
-      if (dist >= 0 && !ortho) continue;
+      if (dist >= behind) continue;
       u.drops.value[m].set((p.x + 1) / 2, (p.y + 1) / 2, d.radius / high(dist), d.phase);
       m++;
     }
@@ -154,9 +158,7 @@ export class BlackHoles {
     u.dropCount.value = m;
     u.aspect.value = aspect;
     u.tDiffuse.value = this.target.texture;
-    u.ring.value.set(this.cfg.ringColor);
-    paint(this.target);
-    renderer.setRenderTarget(null);
+    try { paint(this.target); } finally { toTarget(); }
     renderer.render(this.pass.scene, this.pass.camera);
   }
 }
@@ -168,7 +170,7 @@ function makeLensPass() {
       aspect: { value: 1 },
       count: { value: 0 },
       holes: { value: Array.from({ length: MAX }, () => new THREE.Vector4()) },
-      ring: { value: new THREE.Color() },
+      rings: { value: Array.from({ length: MAX }, () => new THREE.Color()) },
       dropCount: { value: 0 },
       drops: { value: Array.from({ length: MAX_DROPS }, () => new THREE.Vector4()) },
       tint: { value: new THREE.Color(0x9fd6ff) },
@@ -179,7 +181,7 @@ function makeLensPass() {
       uniform float aspect;
       uniform int count;
       uniform vec4 holes[${MAX}];
-      uniform vec3 ring;
+      uniform vec3 rings[${MAX}];
       uniform int dropCount;
       uniform vec4 drops[${MAX_DROPS}];
       uniform vec3 tint;
@@ -187,7 +189,7 @@ function makeLensPass() {
       void main() {
         vec2 uv = vUv;
         float dark = 0.0;
-        float glow = 0.0;
+        vec3 glow = vec3(0.0);
         for (int i = 0; i < ${MAX}; i++) {
           if (i >= count) break;
           vec4 h = holes[i];
@@ -199,7 +201,7 @@ function makeLensPass() {
           uv += (d / r) * (src - r) / vec2(aspect, 1.0);
           float horizon = re * 0.55;
           dark = max(dark, 1.0 - smoothstep(horizon * 0.92, horizon, r));
-          glow += h.w * exp(-pow((r - horizon * 1.08) / (re * 0.06 + 1e-4), 2.0)) * 0.6;
+          glow += rings[i] * h.w * exp(-pow((r - horizon * 1.08) / (re * 0.06 + 1e-4), 2.0)) * 0.6;
         }
         // liquid bubbles: an irregular wobbling drop, the picture behind seen through it upside down
         float inDrop = 0.0, rim = 0.0, shine = 0.0;
@@ -223,7 +225,7 @@ function makeLensPass() {
           }
         }
         vec3 col = texture2D(tDiffuse, clamp(uv, 0.0, 1.0)).rgb;
-        col = col * (1.0 - dark) + ring * glow;
+        col = col * (1.0 - dark) + glow;
         col = mix(col, col * tint + tint * 0.08, inDrop * 0.6) + tint * rim * 0.55 + vec3(shine);
         gl_FragColor = vec4(col, 1.0);
       }`,

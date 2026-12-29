@@ -202,7 +202,7 @@ function apply(c, p) {
 
 // state: { gait: idle | walk | run | tpose, speed, layers: { sneak, … } }
 function animate(c, t, dt, state) {
-  const gait = state.gait || "idle", want = state.speed != null ? state.speed : (GAITS[gait] || GAITS.walk).speed;
+  const gait = state.gait || "idle", want = Number.isFinite(state.speed) ? state.speed : (GAITS[gait] || GAITS.walk).speed;
   // the speed changes like a body's: 4 m/s² at most (a walk speeds up into a run)
   if (c.spd == null) c.spd = want;
   c.spd += Math.max(-4 * dt, Math.min(4 * dt, want - c.spd));

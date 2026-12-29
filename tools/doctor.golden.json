@@ -4124,7 +4124,7 @@
     3.95,
     12.6
    ],
-   "triangles": 355427
+   "triangles": 355907
   },
   "where": {
    "hidden": "3cdbb110",
@@ -9591,7 +9591,7 @@
     0.08,
     0.05
    ],
-   "triangles": 273000
+   "triangles": 273830
   }
  },
  "rocks/agate-amethyst-7": {
@@ -9602,9 +9602,9 @@
    "size": [
     0.1,
     0.08,
-    0.05
+    0.04
    ],
-   "triangles": 272948
+   "triangles": 273908
   }
  },
  "rocks/agate-amethyst-7-d0.6": {
@@ -9615,9 +9615,9 @@
    "size": [
     0.1,
     0.08,
-    0.05
+    0.04
    ],
-   "triangles": 109065
+   "triangles": 109568
   }
  },
  "rocks/agate-botswana-123": {
@@ -9669,7 +9669,7 @@
     0.08,
     0.04
    ],
-   "triangles": 290291
+   "triangles": 291110
   }
  },
  "rocks/agate-brazil-7": {
@@ -9682,7 +9682,7 @@
     0.08,
     0.04
    ],
-   "triangles": 290653
+   "triangles": 291474
   }
  },
  "rocks/agate-brazil-7-d0.6": {
@@ -9695,7 +9695,7 @@
     0.08,
     0.04
    ],
-   "triangles": 114125
+   "triangles": 114574
   }
  },
  "rocks/agate-superior-123": {
@@ -9786,7 +9786,7 @@
     0.08,
     0.04
    ],
-   "triangles": 290931
+   "triangles": 292952
   }
  },
  "rocks/agate-uruguay-7": {
@@ -9799,7 +9799,7 @@
     0.08,
     0.04
    ],
-   "triangles": 290229
+   "triangles": 292272
   }
  },
  "rocks/agate-uruguay-7-d0.6": {
@@ -9812,7 +9812,7 @@
     0.08,
     0.04
    ],
-   "triangles": 109688
+   "triangles": 110840
   }
  },
  "rocks/basalt-block": {

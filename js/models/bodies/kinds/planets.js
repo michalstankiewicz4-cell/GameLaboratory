@@ -5,6 +5,7 @@
    the groups' table names, and builds with BodyKit's shared blocks.
    ======================================================================= */
 import { THREE } from '../../../core/three-global.js';
+import { keepTarget } from '../../../render/target.js';
 import '../bodykit.js';   // BodyKit
 (function () {
 "use strict";
@@ -367,11 +368,8 @@ function buildPlanet(values, detail) {
 
   // Area-weighted coverage (cos(latitude)), read back from the GPU.
   function measure(renderer) {
-    const prev = renderer.getRenderTarget();
-    renderer.setRenderTarget(probeRT);
-    renderer.render(probeScene, probeCam);
-    renderer.readRenderTargetPixels(probeRT, 0, 0, PW, PH, probePx);
-    renderer.setRenderTarget(prev);
+    const toTarget = keepTarget(renderer);
+    try { renderer.setRenderTarget(probeRT); renderer.render(probeScene, probeCam); renderer.readRenderTargetPixels(probeRT, 0, 0, PW, PH, probePx); } finally { toTarget(); }
     let wSum = 0, water = 0, ice = 0, cloud = 0;
     for (let y = 0; y < PH; y++) {
       const w = Math.cos(((y + 0.5) / PH - 0.5) * Math.PI);
@@ -469,11 +467,8 @@ function planetTerrain(groupId, bodyId, values) {
       }
       U.uFaceAxis.value.copy(face.axis); U.uFaceU.value.copy(face.u); U.uFaceV.value.copy(face.v);
       U.uUV0.value.set(uv0x, uv0y); U.uUVStep.value = step; U.uDetailFreq.value = detailFreq;
-      const prev = renderer.getRenderTarget();
-      renderer.setRenderTarget(rt);
-      renderer.render(scene, cam);
-      renderer.readRenderTargetPixels(rt, 0, 0, n, n, px);
-      renderer.setRenderTarget(prev);
+      const toTarget = keepTarget(renderer);
+      try { renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.readRenderTargetPixels(rt, 0, 0, n, n, px); } finally { toTarget(); }
       const N = n * n, h = new Float32Array(N), d = new Float32Array(N), sea = new Uint8Array(N), ice = new Uint8Array(N);
       for (let i = 0; i < N; i++) {
         h[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535 * 4 - 2;

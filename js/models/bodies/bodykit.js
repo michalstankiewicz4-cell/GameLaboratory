@@ -520,7 +520,7 @@ const GROUPS = [
       { key: "gold",       label: "Golden tint",            min: 0,   max: 1,   step: 0.01, value: 0,    fmt: pct },
       { key: "iceTint",    label: "Ice giant (methane blue)", min: 0, max: 1,   step: 0.01, value: 0,    fmt: pct },
       { key: "iceHue",     label: "Ice giant hue",          min: 160, max: 250, step: 1,    value: 200,  fmt: (x) => Math.round(x) + "°" },
-      { key: "ringStyle",  label: "Ring style (broad / narrow)", min: 0, max: 1, step: 1,   value: 0,    fmt: (x) => (x > 0.5 ? "narrow" : "broad") },
+      { key: "ringStyle",  label: "Ring style (broad / narrow / dust)", min: 0, max: 2, step: 1,   value: 0,    fmt: (x) => ["broad", "narrow", "dust"][Math.round(x)] || "broad" },
       { key: "atmosphere", label: "Atmosphere",             min: 0,   max: 1,   step: 0.01, value: 0.3,  fmt: pct },
       { key: "atmoHue",    label: "Atmosphere hue",         min: 0,   max: 360, step: 1,    value: 35,   fmt: (x) => Math.round(x) + "°" },
     ],

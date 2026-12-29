@@ -97,6 +97,7 @@ export function rockGeometry(spec = {}) {
   // flatten the bottom where it is buried (no rock hanging below the ground line) and drop it in
   for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < bury * 0.5) P.setY(i, bury * 0.5 + (y - bury * 0.5) * 0.25); }
   g.translate(0, -bury, 0);
+  g.computeBoundingBox(); const real = g.boundingBox.clone();   // wymiary i zakopanie — z gotowej bryły (spłaszczenie podnosi spód)
   g.computeVertexNormals();
   // moss on the faces that look up (and in the hollows of the top), lichen in pale and orange spots
   const N = g.attributes.normal, col = new Float32Array(P.count * 3), mossC = [0.34, 0.6, 0.14], lichA = [1.25, 1.22, 1.08], lichB = [1.2, 0.85, 0.45];
@@ -111,8 +112,8 @@ export function rockGeometry(spec = {}) {
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.count * 2), 2));   // the maps are triplanar; three wants the attribute
-  g.userData.size = ext.toArray().map((v) => +v.toFixed(3));
-  g.userData.bury = +bury.toFixed(3);
+  g.userData.size = real.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(3));
+  g.userData.bury = +Math.max(0, -real.min.y).toFixed(3);
   return g;
 }
 

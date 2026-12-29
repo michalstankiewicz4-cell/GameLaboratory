@@ -34,7 +34,7 @@ const eyeAim = (S, r, O, t, dt, k) => { S.eye = S.eye || r.eyes.map((e, i) => ({
 const T3 = V(), H3 = V();
 // ---------- jaszczurka i kameleon: chód ----------
 function walk(c, t, dt, st, S, O, r, branch) {
-  S.rock = S.rock || 0; const ease = (k) => 1 - Math.exp(-dt * k), want = st.act === "walk" || st.act === "run" ? st.speed : 0; let v = want;
+  S.rock = S.rock || 0; const ease = (k) => 1 - Math.exp(-dt * k), want = st.act === "walk" || st.act === "run" ? st.speed ?? O.vMin * 2 : 0; let v = want;
   if (branch && want) v = want * (1 + 0.75 * Math.sin(TAU * S.rock)); S.rock = (S.rock + dt * (O.rockHz || 0)) % 1;   // kameleon: krok z kołysaniem przód–tył
   S.v += clamp(v - S.v, -O.acc * dt, O.acc * dt); if (S.v < 1e-5) S.v = 0; S.m += ((want ? 1 : 0) - S.m) * ease(branch ? 3 : 10); S.curv = st.curv || 0;
   const G = O.gait(Math.max(O.vMin, branch ? want || O.vMin : S.v)); G.duty = Math.min(G.duty, O.reach * c.dims.s / G.len); S.G = G; S.phase = (S.phase + dt * S.v / G.len) % 1;
@@ -61,7 +61,7 @@ function walk(c, t, dt, st, S, O, r, branch) {
 function snake(c, t, dt, st, S, O, r) {
   const L = O.wave * c.dims.L, N = 256; if (!S.tab) { S.tab = [[0, 0]]; let x = 0, z = 0; for (let i = 0; i < N; i++) { const th = O.theta * Math.sin(TAU * (i + 0.5) / N); x += Math.sin(th) * L / N; z += Math.cos(th) * L / N; S.tab.push([x, z]); } S.eff = z / L; S.s = 0; }
   const at = (s) => { const n = Math.floor(s / L), f = (s / L - n) * N, i = Math.min(N - 1, Math.floor(f)), u = f - i, a = S.tab[i], b = S.tab[i + 1]; return [lerp(a[0], b[0], u), n * S.tab[N][1] + lerp(a[1], b[1], u)]; }, th = (s) => O.theta * Math.sin(TAU * s / L);
-  const want = st.act === "walk" ? st.speed : 0; S.v += clamp(want - S.v, -0.5 * dt, 0.35 * dt); if (S.v < 1e-5) S.v = 0; S.s += dt * S.v / S.eff; S.curv = (st.curv || 0) * (S.v > 0 ? 1 : 0); S.m = S.v > 0.003 ? 1 : 0;
+  const want = st.act === "walk" ? st.speed ?? 0.08 : 0; S.v += clamp(want - S.v, -0.5 * dt, 0.35 * dt); if (S.v < 1e-5) S.v = 0; S.s += dt * S.v / S.eff; S.curv = (st.curv || 0) * (S.v > 0 ? 1 : 0); S.m = S.v > 0.003 ? 1 : 0;
   // każda kość leży na torze w miejscu odpowiadającym jej odległości wzdłuż ciała; kąt z cięciwy między stawami
   const rest = r.root.userData.rest, z0 = S.s * S.eff, k0 = st.curv || 0, pt = (o) => { const [x, z] = at(S.s + o), dz = z - z0; return [x + k0 * dz * dz / 2, dz]; }, P = pt(rest.z); r.root.position.set(P[0], rest.y, P[1]);
   const lens = c.skeleton.abs; let yaw = 0; const F = r.spine; let prev = rest.z;

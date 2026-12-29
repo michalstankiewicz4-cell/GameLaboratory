@@ -1,5 +1,6 @@
 // Gdzie jest prowadzący: miejsca w studiu i przejścia między nimi jako funkcja czasu akcji. Między miejscami stojącymi idzie
 // (droga po łuku obok stołu, stopy z przebytej drogi); z fotela i na fotel przenosi go cięcie — tak się montuje vlogi.
+// Polecenie wydane w trakcie marszu czeka, aż prowadzący dojdzie; cięcie na fotel działa od razu.
 // createMoves(k, mark, floor) → { set([{ at, to }]), at(t) → { x, z, yaw, sit, walk: { s, k }, place, moving }, jumps — chwile skoków }
 //   k — 'A' (lewa strona) | 'B'; mark — fotel z modelu studia ({ seat, yaw })
 import { makePath } from '../../render/film/path.js';
@@ -16,9 +17,13 @@ export function createMoves(k, mark) {
   function set(moves) {
     list = [{ at: -1e9, to: 'chair', path: null, end: -1e9 }];
     for (const m of moves) {
-      const from = list[list.length - 1].to; if (!Object.hasOwn(SPOT, m.to) || m.to === from) continue;
+      if (!Object.hasOwn(SPOT, m.to)) continue;
+      // cięcie (na fotel) działa od razu i kasuje przejścia, które jeszcze czekają; przejście czeka na koniec poprzedniego
+      if (m.to === 'chair') while (list.length > 1 && list[list.length - 1].at >= m.at) list.pop();
+      const last = list[list.length - 1], from = last.to; if (m.to === from) continue;
       let path = null; if (from !== 'chair' && m.to !== 'chair') { const a = RING.indexOf(from) < RING.indexOf(m.to), pts = LEG[a ? `${from} ${m.to}` : `${m.to} ${from}`]; path = makePath(a ? pts : pts.slice().reverse()); }
-      list.push({ at: m.at, to: m.to, from, path, end: m.at + (path ? path.length / SPEED + RAMP + TURN : 0) });
+      const at = path ? Math.max(m.at, last.end) : m.at;
+      list.push({ at, to: m.to, from, path, end: at + (path ? path.length / SPEED + RAMP + TURN : 0) });
     }
   }
   set([]);

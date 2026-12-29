@@ -29,11 +29,11 @@ const POSE = { stand: 30, walk: 20, peck: -20, peckDrop: 0.010, headStand: [0.02
   footZ: 0.012, lift: 0.022, tuck: [-0.029, -0.010], tarsus: [-0.42, -0.62, 0.30], roll: 0.03, breath: 28, tailUp: 0, fan: 3.5, wf: [6.1, 8.8], top: [46, 72], bot: [-34, -55], slowV: [6, 12], bob: true, float: 0.012, swimHead: [0.024, 0.080] };
 function animate(c, t, dt, st) {
   const r = c.rig, k = c.dims.s, O = c.pose || (c.pose = { ...POSE, ...c.dims.pose }), S = c.q || (c.q = { v: 0, h: 0, air: 0, curv: 0, bank: 0, phase: 0, m: 0, peck: 0, pk: 0, wp: 0, flap: 0, breath: 0, glide: 0, gl: 0, swim: 0, pad: 0, look: 0, lookTo: 0, lookT: 0 });
-  const ease = (q) => 1 - Math.exp(-dt * q), act = st.act || "stand", fly = act === "fly" || act === "glide";
+  const ease = (q) => 1 - Math.exp(-dt * q), act = st.act || "stand", fly = act === "fly" || act === "glide", spd = Number.isFinite(st.speed) ? st.speed : fly ? 11 : 0.3;   // bez podanej prędkości: zwykły lot i chód
   // ---------- prędkość i wysokość: start z uderzeń skrzydeł, lądowanie z wytracaniem prędkości ----------
-  if (fly) { S.air += (1 - S.air) * ease(7); if (S.air > 0.6) S.v += clamp(st.speed - S.v, -5 * dt, 6 * dt); }
+  if (fly) { S.air += (1 - S.air) * ease(7); if (S.air > 0.6) S.v += clamp(spd - S.v, -5 * dt, 6 * dt); }
   else if (S.v > 0.9) S.v = Math.max(0.6, S.v - 6 * dt);
-  else { S.air += (0 - S.air) * ease(8); const w = act === "walk" || act === "swim" ? st.speed : 0; S.v += clamp(w - S.v, -1.5 * dt, 1.2 * dt); }
+  else { S.air += (0 - S.air) * ease(8); const w = act === "walk" || act === "swim" ? spd : 0; S.v += clamp(w - S.v, -1.5 * dt, 1.2 * dt); }
   const air = S.air; S.h += (HEIGHT * air * sm(0.3, 6, S.v) - S.h) * ease(fly ? 2.5 : 6); if (S.h < 1e-4) S.h = 0;
   S.curv += ((st.curv || 0) * (fly || S.v > 0.9 ? 1 : 1 - air) - S.curv) * ease(3);
   S.bank += (Math.atan2(S.v * S.v * S.curv, 9.81) * air - S.bank) * ease(5);

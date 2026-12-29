@@ -139,7 +139,7 @@ export function createPlay(store, world, controls, actions, events) {
       }
     }
   }
-  const signalOf = (id, k) => { const r = runs.find((x) => x.obj.id === id); return !!(r && r.sig && r.sig[k]); };
+  const signalOf = (id, k) => { const r = runs.find((x) => x.obj.id === id), sig = (r && r.sig) || {}; return r && (Object.hasOwn(sig, k) || (BEHAVIORS[r.id].signals || []).includes(k)) ? !!sig[k] : null; };   // null — nie ma takiego obiektu albo sygnału
   function startRules(restore = false) {
     const R = store.scene.rules; if (!R) return;
     rules = createRuleRun(R, { events, objects: () => store.scene.objects, positionOf, signal: signalOf, run: (c) => playApi.run(c),
@@ -154,13 +154,15 @@ export function createPlay(store, world, controls, actions, events) {
       },
       onEnd(e) {
         if (R.end === 'stop') frozen = true;
-        setPhase('ended');
-        // ekran końca ze skórki UI gry sceny (ekran win / lose), a bez niego — ekran silnika
-        if (playUI.showEnd(e, rules.vars)) return;
-        const rows = R.hud.map((k) => [k === 'time' ? t('end.time') : k, k === 'time' ? fmtTime(rules.time) : String(+(rules.vars[k] ?? 0).toFixed(2))]);
-        end.show({ kind: e.kind, text: e.text, rows, live: R.end === 'live' });
+        setPhase('ended'); showEnd(e);
       } });
     rules.start({ restore });
+  }
+  // ekran końca ze skórki UI gry sceny (ekran win / lose), a bez niego — ekran silnika
+  function showEnd(e) {
+    const R = store.scene.rules; if (playUI.showEnd(e, rules.vars)) return;
+    const rows = R.hud.map((k) => [k === 'time' ? t('end.time') : k, k === 'time' ? fmtTime(rules.time) : String(+(rules.vars[k] ?? 0).toFixed(2))]);
+    end.show({ kind: e.kind, text: e.text, rows, live: R.end === 'live' });
   }
 
   /* ---------------- zapis gry ---------------- */
@@ -216,7 +218,8 @@ export function createPlay(store, world, controls, actions, events) {
     input.reset(BEHAVIORS[me.id], me.run.hud().throttle, me.run.switches ? me.run.switches() : null);
     last.copy(me.b.root.position);
     readSignals(true);
-    if (S.phase === 'ended' && rules && rules.ended) setPhase('ended');
+    // gra zapisana po końcu: ta sama decyzja co przy zwykłym końcu — „stop” stoi i pokazuje wynik, „live” żyje dalej
+    if (S.phase === 'ended' && rules && rules.ended) { const stopped = store.scene.rules.end === 'stop' || rules.ended.kind === 'next'; if (stopped) frozen = true; setPhase('ended'); if (stopped && rules.ended.kind !== 'next') showEnd(rules.ended); }
     for (const w of warnings) if (window.LabLog) window.LabLog.add('warn', 'Load: ' + w);
     if (events) events.emit('load', { slot: S.slot, label: S.label, warnings });
     savesToUI();

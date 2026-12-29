@@ -47,11 +47,12 @@ export class Liquids {
         : new THREE.MeshPhongMaterial({ color: c.color, transparent: true, opacity: c.opacity ?? 0.8, shininess: 80, specular: 0x99bbff });
       const geo = new THREE.IcosahedronGeometry(c.size, 1); // (small on screen: 80 faces are enough)
       geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(max), 1).setUsage(THREE.DynamicDrawUsage));
+      const dropInv = { value: c.size > 0 ? 1 / c.size : 0 };   // (a uniform: drops of any size share one program)
       mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uTime = LIQUID_TIME;
+        shader.uniforms.uTime = LIQUID_TIME; shader.uniforms.uDropInv = dropInv;
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nattribute float aSeed;\nvarying float vSeed;\nvarying vec3 vLocal;')
-          .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSeed = aSeed;\nvLocal = position / ${c.size.toFixed(3)};`);
+          .replace('#include <common>', '#include <common>\nattribute float aSeed;\nuniform float uDropInv;\nvarying float vSeed;\nvarying vec3 vLocal;')
+          .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSeed = aSeed;\nvLocal = position * uDropInv;`);
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nvarying float vSeed;\nvarying vec3 vLocal;\n#define LQ_OCTAVES 2\n${LIQUID_GLSL}`);
         shader.fragmentShader = c.glow
           // lava: its own churning crust and veins on every drop
@@ -116,10 +117,11 @@ export class Liquids {
       const m = grid.near(i);
       for (let q = 0; q < m; q++) {
         const j = found[q], j3 = j * 3;
-        const dx = P[j3] - x, dy = P[j3 + 1] - y, dz = P[j3 + 2] - z;
-        const d2 = dx * dx + dy * dy + dz * dz;
+        let dx = P[j3] - x, dy = P[j3 + 1] - y, dz = P[j3 + 2] - z, d2 = dx * dx + dy * dy + dz * dz;
+        // two droplets in one place: apart along a direction of their own (from their numbers — the same every time)
+        if (d2 < 1e-12) { const h = 1 - 2 * ((i * 0.618034 + j * 0.754878) % 1), a = (i + j * 1.7) * 2.399963, r = Math.sqrt(1 - h * h); dx = 1e-6 * r * Math.cos(a); dy = 1e-6 * h; dz = 1e-6 * r * Math.sin(a); d2 = 1e-12; }
         const o = K[j] === K[i] ? c : cfgs[K[j]], rest = o === c ? c.rest : (near[K[i]] + near[K[j]]) / 2;
-        if (d2 > (o === c ? reach2 : rest * rest) || d2 < 1e-12) continue;
+        if (d2 > (o === c ? reach2 : rest * rest)) continue;
         const dd = Math.sqrt(d2), ux = dx / dd, uy = dy / dd, uz = dz / dd;
         if (dd < rest) {
           const f = (c.push + o.push) / 2 * (rest - dd);

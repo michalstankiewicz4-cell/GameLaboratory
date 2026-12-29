@@ -335,16 +335,20 @@ const inTree = (o, root) => { for (; o; o = o.parent) if (o === root) return tru
 
 // A bounding-volume tree over a mesh's triangles in world space (instances included) for fast first hits: hit(ray, far)
 // returns { t, normal (the face's normal in the geometry's own space, as THREE's raycast gives it), mat } or null.
-function triTree(o) {
+export function triTree(o) {
   const g = o.geometry, pos = g.attributes.position, idx = g.index, mats = [];
-  const ranges = g.groups && g.groups.length ? g.groups.map((gr) => [gr.start, gr.start + gr.count, gr.materialIndex || 0]) : [[0, idx ? idx.count : pos.count, 0]];
+  // what is drawn: the draw range; its groups only with a list of materials (one material draws the whole range)
+  const r0 = g.drawRange.start, r1 = Math.min(idx ? idx.count : pos.count, r0 + g.drawRange.count);
+  const ranges = Array.isArray(o.material) && g.groups && g.groups.length ? g.groups.map((gr) => [Math.max(r0, gr.start), Math.min(r1, gr.start + gr.count), gr.materialIndex || 0]) : [[r0, r1, 0]];
+  // a morphed mesh in its present pose
+  const morphed = !!(g.morphAttributes.position && o.morphTargetInfluences && o.morphTargetInfluences.some(Boolean)), at = (v, i) => (morphed ? o.getVertexPosition(i, v) : v.fromBufferAttribute(pos, i));
   const insts = o.isInstancedMesh ? Array.from({ length: o.count }, (_, k) => { const m = new THREE.Matrix4(); o.getMatrixAt(k, m); return m.premultiply(o.matrixWorld); }) : [o.matrixWorld];
   const P = [], N = [], va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
   for (const mw of insts) for (const [s0, s1, mi] of ranges) {
     const end = Math.min(s1, idx ? idx.count : pos.count);
     for (let k = s0; k + 2 < end + 0.5 && k + 2 < (idx ? idx.count : pos.count); k += 3) {
       const ia = idx ? idx.getX(k) : k, ib = idx ? idx.getX(k + 1) : k + 1, ic = idx ? idx.getX(k + 2) : k + 2;
-      va.fromBufferAttribute(pos, ia); vb.fromBufferAttribute(pos, ib); vc.fromBufferAttribute(pos, ic);
+      at(va, ia); at(vb, ib); at(vc, ic);
       e1.subVectors(vc, vb); e2.subVectors(va, vb); const n = e1.cross(e2); const l = n.length(); if (l > 0) n.divideScalar(l);
       N.push(n.x, n.y, n.z); mats.push(mi);
       va.applyMatrix4(mw); vb.applyMatrix4(mw); vc.applyMatrix4(mw);
@@ -388,7 +392,7 @@ function triTree(o) {
           const ax = P[t], ay = P[t + 1], az = P[t + 2];
           const e1x = P[t + 3] - ax, e1y = P[t + 4] - ay, e1z = P[t + 5] - az, e2x = P[t + 6] - ax, e2y = P[t + 7] - ay, e2z = P[t + 8] - az;
           const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz;
-          if (Math.abs(det) < 1e-12) continue;
+          if (det * det <= 1e-20 * (e1x * e1x + e1y * e1y + e1z * e1z) * (e2x * e2x + e2y * e2y + e2z * e2z)) continue;   // along the triangle's plane — by its own size, not in metres
           const inv = 1 / det, sx = ox - ax, sy = oy - ay, sz = oz - az, u = (sx * px + sy * py + sz * pz) * inv;
           if (u < 0 || u > 1) continue;
           const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dy * qy + dz * qz) * inv;
@@ -1025,14 +1029,14 @@ export function examine(root, opts = {}) {
   return { findings, stats: { meshes: meshes.length, triangles: meshes.reduce((s, m) => s + m.tris, 0), size: L, ms: Math.round(performance.now() - t0), time } };
 }
 
-// Splits meshes whose geometry is a merge of boxes (the game's mergeBoxes: 36 non-indexed vertices per box)
+// Splits meshes whose geometry is a merge of boxes (the game's mergeBoxes marks it: geometry.userData.boxes, 36 non-indexed vertices per box)
 // into one mesh per box, flagged closed, so the doctor can name and test each box.
 export function explodeBoxes(root) {
   const list = [];
-  root.traverse((o) => { if (o.isMesh && o.geometry.type === 'BufferGeometry' && !o.geometry.index && o.geometry.attributes.position.count % 36 === 0 && o.geometry.attributes.position.count > 36) list.push(o); });
+  root.traverse((o) => { if (o.isMesh && o.geometry.userData.boxes > 1 && !o.geometry.index && o.geometry.attributes.position.count === 36 * o.geometry.userData.boxes) list.push(o); });
   for (const o of list) {
     const g = o.geometry, k = g.attributes.position.count / 36, grp = new THREE.Group();
-    grp.name = o.name || 'boxes #' + matsOf(o)[0].color.getHexString(); grp.userData.part = true;
+    grp.name = o.name || 'boxes #' + matsOf(o)[0].color.getHexString(); Object.assign(grp.userData, o.userData, { part: true });   // with the piece's own notes for the doctor
     grp.position.copy(o.position); grp.quaternion.copy(o.quaternion); grp.scale.copy(o.scale);
     for (let i = 0; i < k; i++) {
       const b = new THREE.BufferGeometry();
@@ -1044,7 +1048,7 @@ export function explodeBoxes(root) {
       b.computeBoundingBox();
       const c = b.boundingBox.getCenter(new THREE.Vector3());
       const m = new THREE.Mesh(b, o.material); m.name = `box ${i} @ ${c.x.toFixed(2)}, ${c.y.toFixed(2)}, ${c.z.toFixed(2)}`;
-      grp.add(m);
+      Object.assign(m.userData, o.userData); grp.add(m);
     }
     o.parent.add(grp); o.parent.remove(o);
   }

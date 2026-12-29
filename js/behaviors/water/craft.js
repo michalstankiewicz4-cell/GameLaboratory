@@ -61,7 +61,8 @@ export function createCraft(def, { x = 0, z = 0, yaw = 0, y = 0 } = {}) {
     pts.forEach(([px, pz], i) => { const h = hs[i]; sx += px; sz += pz; sy += h; sxx += px * px; szz += pz * pz; sxz += px * pz; sxy += px * h; szy += pz * h; });
     const mx = sx / n, mz = sz / n, my = sy / n, cxx = sxx / n - mx * mx, czz = szz / n - mz * mz, cxz = sxz / n - mx * mz;
     const cxy = sxy / n - mx * my, czy = szy / n - mz * my, det = cxx * czz - cxz * cxz;
-    if (Math.abs(det) < 1e-9) return { a: my, b: 0, c: 0 };
+    const tr = cxx + czz; if (!(tr > 1e-9)) return { a: my, b: 0, c: 0 };   // jeden punkt: samo położenie
+    if (det < 1e-7 * tr * tr) { const wide = cxx > czz, dx = wide ? cxx : cxz, dz = wide ? cxz : czz, l = Math.hypot(dx, dz), sl = (cxy * dx + czy * dz) / l / tr, b = sl * dx / l, c = sl * dz / l; return { a: my - b * mx - c * mz, b, c }; }   // punkty w jednej linii: nachylenie wzdłuż niej, w poprzek — poziomo (nic go nie wyznacza)
     const b = (cxy * czz - czy * cxz) / det, c = (czy * cxx - cxy * cxz) / det; return { a: my - b * mx - c * mz, b, c };
   };
   // punkt jednostki (x w lewo, z naprzód) → świat
@@ -90,7 +91,8 @@ export function createCraft(def, { x = 0, z = 0, yaw = 0, y = 0 } = {}) {
       s.lift = clamp(Math.max(0, lift) / (D.mass * G), 0, 1);
     }
     // nurkowanie: pędniki pionowe do zadanej głębokości (najwyżej 30 % ciężaru)
-    if (D.maxDepth) {
+    if (D.maxDepth && share === 0) s.depth = 0;   // nad suchym gruntem pędniki nie mają w czym pracować
+    else if (D.maxDepth) {
       const want = clamp(c.dive || 0, 0, D.maxDepth), depthNow = water - s.y;
       Fy += clamp((depthNow - want) * D.mass * 0.6 - s.vy * D.mass * 0.9, -0.3 * D.mass * G, 0.3 * D.mass * G);
       s.depth = Math.max(0, depthNow);

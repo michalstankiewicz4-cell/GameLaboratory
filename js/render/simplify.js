@@ -11,7 +11,9 @@
 import * as THREE from '../../vendor/three/three.module.js';
 
 const cache = new WeakMap();
-const versionOf = (g) => Object.values(g.attributes).concat(g.index || []).map((a) => (a.isInterleavedBufferAttribute ? a.data.version : a.version)).join();
+// numer bufora i jego wersja: nowy bufor też zaczyna od wersji 0, więc sama wersja nie wystarczy; do tego zakres rysowania i grupy
+const ids = new WeakMap(); let lastId = 0; const idOf = (b) => { let i = ids.get(b); if (!i) ids.set(b, i = ++lastId); return i; };
+const versionOf = (g) => Object.entries(g.attributes).concat(g.index ? [['index', g.index]] : []).map(([k, a]) => { const b = a.isInterleavedBufferAttribute ? a.data : a; return `${k}:${idOf(b)}.${b.version}`; }).join() + `|${g.drawRange.start},${g.drawRange.count}|${g.groups.map((q) => [q.start, q.count, q.materialIndex]).join(';')}`;
 
 export function simplified(geo, cells = 16) {
   let per = cache.get(geo); if (!per) cache.set(geo, per = new Map());
@@ -25,14 +27,15 @@ export function simplified(geo, cells = 16) {
     let r = map.get(k); if (r === undefined) { r = keep.length; keep.push(i); map.set(k, r); }
     rep[i] = r;
   }
-  const ix = geo.index, tc = (ix ? ix.count : n) / 3, tris = [], groups = [];
+  // tylko to, co rysuje się z bliska: trójkąty w zakresie rysowania (drawRange)
+  const ix = geo.index, all = (ix ? ix.count : n) / 3, t0 = Math.max(0, Math.ceil(geo.drawRange.start / 3)), t1 = Math.min(all, Math.floor((geo.drawRange.start + geo.drawRange.count) / 3)), tc = Math.max(0, t1 - t0), tris = [], groups = [];
   const tri = (t) => {
     const a = rep[ix ? ix.getX(t * 3) : t * 3], b = rep[ix ? ix.getX(t * 3 + 1) : t * 3 + 1], c = rep[ix ? ix.getX(t * 3 + 2) : t * 3 + 2];
     if (a !== b && b !== c && a !== c) tris.push(a, b, c);
   };
   // grupy materiałów (siatka z tablicą materiałów): trójkąty po grupach, grupy odtworzone w wyniku — bez nich nic by się nie rysowało
-  if (geo.groups.length) for (const g of geo.groups) { const s0 = tris.length; for (let t = Math.floor(g.start / 3); t < Math.min(tc, Math.floor((g.start + g.count) / 3)); t++) tri(t); groups.push([s0, tris.length - s0, g.materialIndex]); }
-  else for (let t = 0; t < tc; t++) tri(t);
+  if (geo.groups.length) for (const g of geo.groups) { const s0 = tris.length; for (let t = Math.max(t0, Math.floor(g.start / 3)); t < Math.min(t1, Math.floor((g.start + g.count) / 3)); t++) tri(t); groups.push([s0, tris.length - s0, g.materialIndex]); }
+  else for (let t = t0; t < t1; t++) tri(t);
   if (tris.length / 3 > tc * 0.7) return keepIt(geo);   // mało zysku — zostaje jak była
   const out = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(geo.attributes)) {

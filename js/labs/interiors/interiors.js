@@ -105,6 +105,7 @@ function build() {
   const s = S();
   if (model === 'tiled') {
     room = buildTiledRoom(s); scene.add(room.group);
+    if (room.panels < s.panels) { s.panels = room.panels; save(); const p = document.querySelector('#params input[data-key=panels]'); if (p) { p.value = s.panels; p.dispatchEvent(new Event('fit')); } }   // w małym pokoju mieści się mniej paneli
     const tiles = Math.round((s.w * s.d + 2 * (s.w + s.d) * s.h) / 0.0225);
     $('status').textContent = `${num(s.w, 2)} × ${num(s.d, 2)} × ${num(s.h, 2)} m · ${T('water', 'woda')} ${Math.round(s.water * 100)} cm`;
     if (window.LabPerf) window.LabPerf.modelRows([[T('Floor', 'Podłoga'), `${num(s.w * s.d, 1)} m²`], [T('Tiles', 'Kafle'), num(tiles, 0)], [T('Water', 'Woda'), `${num(s.w * s.d * s.water * 1000, 0)} l`], [T('Light panels', 'Panele świetlne'), String(s.panels * s.panels)]]);
@@ -115,7 +116,7 @@ function build() {
     $('status').textContent = `${T(STUDIO_CATS[m.cat].label, STUDIO_CATS[m.cat].labelPl)} · ${num(v.x, 2)} × ${num(v.y, 2)} × ${num(v.z, 2)} m`;
     if (window.LabPerf) window.LabPerf.modelRows([[T('Model', 'Model'), T(m.name, m.namePl)], [T('Parts', 'Części'), String(parts)], [T('Triangles', 'Trójkąty'), num(Math.round(tris), 0)]]);
   } else if (model === 'film') {
-    room = buildFilmStudio(s); scene.add(room.group); room.setLive(onAir);
+    room = buildFilmStudio(s); scene.add(room.group); room.setLive(onAir); room.hideCameras(onAir >= 0);   // obraz z kamery trwa: jej lampka, bez kamer w kadrze
     $('status').textContent = `${num(s.w, 1)} × ${num(s.d, 1)} × ${num(s.h, 1)} m · ${T('4 cameras', '4 kamery')}`;
     if (window.LabPerf) window.LabPerf.modelRows([[T('Cameras', 'Kamery'), String(room.cameras.length)], [T('Lamps with shadows', 'Lampy z cieniem'), '4']]);
   } else {
@@ -138,6 +139,7 @@ const fmt = (k, v) => (k === 'panels' ? `${v} × ${v}` : k === 'water' ? `${num(
 function paramsUI() {
   $('params').replaceChildren(...cur().params.map(([k, en, pl, min, max, step]) => {
     const inp = el('input', { type: 'range', min, max, step, value: S()[k] }), out = el('output', { textContent: fmt(k, S()[k]) });
+    inp.dataset.key = k; inp.addEventListener('fit', () => { out.textContent = fmt(k, S()[k]); });
     inp.addEventListener('input', () => { S()[k] = +inp.value; out.textContent = fmt(k, S()[k]); save(); rebuild(); });
     return el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), inp, out);
   }));
@@ -187,6 +189,8 @@ function goLive(i) {
   if (room && room.setLive) { room.setLive(onAir); room.hideCameras(onAir >= 0); }
   if (onAir < 0) { look.setDof(null); if (camera.fov !== FREE_FOV) { camera.fov = FREE_FOV; camera.updateProjectionMatrix(); } if (camera.near !== 0.03) { camera.near = 0.03; camera.updateProjectionMatrix(); } }
 }
+// z obrazu kamery do kamery wolnej, z tego samego miejsca
+function leaveLive() { const p = camera.position.clone(); goLive(-1); const d = p.sub(orbit.target); orbit.dist = Math.max(1, d.length()); orbit.yaw = Math.atan2(d.x, d.z); orbit.pitch = Math.asin(Math.max(-1, Math.min(1, d.y / orbit.dist))); }
 function placeLive(time) {
   const c = room.cameras[onAir]; if (c.id === 'dolly') room.dolly(Math.sin(time * 0.35));   // przejazd tam i z powrotem w 18 s
   c.lens.updateWorldMatrix(true, false); camera.matrixWorld.copy(c.lens.matrixWorld).decompose(camera.position, camera.quaternion, camera.scale); camera.scale.set(1, 1, 1);
@@ -200,7 +204,7 @@ function camsUI() { $('cams').replaceChildren(...Object.entries(camList()).map((
 const cv = stage.renderer.domElement;
 let drag = null, moved = 0;
 cv.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); if (onAir >= 0 && moved > 5) { const p = camera.position.clone(); goLive(-1); const d = p.sub(orbit.target); orbit.dist = Math.max(1, d.length()); orbit.yaw = Math.atan2(d.x, d.z); orbit.pitch = Math.asin(d.y / orbit.dist); }
+cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); if (onAir >= 0 && moved > 5) leaveLive();
   if (!focus.active && onAir < 0) orbit.rotate(dx, dy); drag = [e.clientX, e.clientY]; });
 cv.addEventListener('pointerup', (e) => { if (drag && moved < 5) click(e); });
 onGestureEnd(cv, () => { drag = null; });
@@ -223,6 +227,7 @@ function click(e) {
 let last = performance.now(), t = 0;
 function loop(now) {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; t += dt;   // pierwsza klatka: bez ujemnego kroku
+  if (onAir >= 0 && orbit.keysMove()) leaveLive();
   if (onAir >= 0) placeLive(t); else if (!focus.update(dt)) { orbit.moveKeys(dt, 1); orbit.place(camera); }
   if (room) room.tick(t, dt);   // zmarszczki wody, monitory, diody
   if (lampShadows) { camera.updateMatrixWorld(); lampShadows.update(camera); }
@@ -239,11 +244,12 @@ window.InteriorsApi = {
   model(id) { if (id === undefined) return model; if (typeof id !== 'string' || !Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; onAir = -1; $('model').value = id; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
   get: () => ({ model, ...S() }),
   set(o = {}) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('InteriorsApi.set: an object with settings, e.g. { w: 9 }');
     // cała zmiana sprawdzona przed zapisem: własny klucz stanu (nie „constructor”), liczba w zakresie suwaka
     const bad = [], ok = {}, P = cur().params, range = rangeIn(P);
     for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) { if (Object.hasOwn(cur().defaults, k) && HOST_KEYS.includes(k)) { if (HOSTS.includes(v)) ok[k] = v; else bad.push(k); continue; } if (!Object.hasOwn(cur().defaults, k) || typeof v !== 'number' || !range(k)(v)) bad.push(k); else ok[k] = k === 'panels' || k === 'seed' ? Math.round(v) : v; }
-    Object.assign(S(), ok);
-    save(); paramsUI(); build(); return bad.length ? { ok: false, bad, state: { ...S() } } : { ok: true, state: { ...S() } };
+    if (Object.keys(ok).length) { Object.assign(S(), ok); save(); build(); paramsUI(); }
+    return bad.length ? { ok: false, bad, state: { ...S() } } : { ok: true, state: { ...S() } };
   },
   defaults() { Object.assign(S(), cur().defaults); save(); paramsUI(); build(); return { ...S() }; },
   image(o) {

@@ -54,7 +54,7 @@ export function buildHewn({ length = 12, width = 2.4, height = 2.5, seed = 3, ro
   for (let k = 0; k < nz; k++) for (let i = 0; i < around; i++) {
     const a = k * around + i, b = k * around + (i + 1) % around, c = (k + 1) * around + i, d = (k + 1) * around + (i + 1) % around;
     const mx = (pos[a * 3] + pos[d * 3]) / 2, my = (pos[a * 3 + 1] + pos[d * 3 + 1]) / 2, mz = (pos[a * 3 + 2] + pos[d * 3 + 2]) / 2;
-    if (inOpening(mx, my, mz)) continue;
+    if (prof[i][2] !== 'f' && inOpening(mx, my, mz)) continue;   // otwór tylko w ścianie i sklepieniu: spąg zostaje cały
     idx.push(a, b, c, b, d, c);   // ściany patrzą do środka
   }
   // przodki: lita skała na obu końcach (wachlarz z wypukłością)

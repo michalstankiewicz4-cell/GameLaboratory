@@ -6,7 +6,7 @@ export function createSlides() {
   const images = new Map(); let slides = [], title = '', waiting = Promise.resolve();
   function load(list, name) {
     slides = list; title = name; const jobs = [];
-    for (const s of list) if (s.image && !images.has(s.image)) {
+    for (const s of list) if (s.image && (!images.has(s.image) || images.get(s.image).bad)) {   // obrazek, który się nie wczytał — jeszcze raz
       const im = new Image(), job = new Promise((ok) => { im.onload = ok; im.onerror = () => { im.bad = true; if (window.LabLog) window.LabLog.add('error', `Film: ${s.image}`); ok(); }; });
       im.src = new URL('../../../' + s.image, import.meta.url).href; images.set(s.image, im); jobs.push(job);
     }

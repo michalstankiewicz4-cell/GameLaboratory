@@ -23,12 +23,15 @@ const RAMP = 0.06;
 export function mouthAt(plan, t) {
   const ev = plan.ev;
   if (!ev.length || t < -RAMP || t > plan.end + RAMP * 2) return { jawOpen: REST[0], mouthPucker: 0, mouthSmile: 0 };
-  // bieżący kształt i poprzedni (przejście RAMP od początku bieżącego)
+  // przejście rusza z miejsca, do którego usta doszły (krótka głoska nie zdąży dojść do swojego kształtu); początek
+  // liczenia — ostatnia głoska trwająca co najmniej RAMP albo początek wypowiedzi
   let i = -1; for (let k = 0; k < ev.length; k++) { if (ev[k].t <= t) i = k; else break; }
   const after = t > plan.end;
-  const cur = after ? REST : i < 0 ? REST : SHAPE(ev[i]), prev = after ? (ev.length ? SHAPE(ev[ev.length - 1]) : REST) : i <= 0 ? REST : SHAPE(ev[i - 1]);
-  const t0 = after ? plan.end : i < 0 ? 0 : ev[i].t, u = Math.min(1, Math.max(0, (t - t0) / RAMP)), s = u * u * (3 - 2 * u);
-  const m = [0, 1, 2].map((k) => prev[k] + (cur[k] - prev[k]) * s);
+  const go = (from, to, dt) => { const u = Math.min(1, Math.max(0, dt / RAMP)), s = u * u * (3 - 2 * u); return from.map((x, k) => x + (to[k] - x) * s); };
+  let j = i; while (j > 0 && ev[j].t - ev[j - 1].t < RAMP) j--;
+  let m = j > 0 ? SHAPE(ev[j - 1]) : REST;
+  for (; j <= i && j >= 0; j++) m = go(m, SHAPE(ev[j]), (j < i ? ev[j + 1].t : Math.min(t, plan.end)) - ev[j].t);
+  if (after) m = go(m, REST, t - plan.end);
   return { jawOpen: m[0], mouthPucker: m[1], mouthSmile: m[2] };
 }
 const okPlan = (s) => !!s && typeof s === 'object' && s.plan && Array.isArray(s.plan.ev) && Number.isFinite(s.plan.end) && Number.isFinite(s.at);
@@ -44,13 +47,14 @@ export const script = {
     const face = ctx.part(name).userData.face;
     if (!face || typeof face.set !== 'function') throw new Error(`script ${cfg.id || this.id}: part "${name}" is not a LifeKit face (userData.face with set())`);
     let m = { jawOpen: REST[0], mouthPucker: 0, mouthSmile: 0 }, talking = false;
-    const put = () => { face.set('jawOpen', m.jawOpen); face.set('mouthPucker', m.mouthPucker); face.set('mouthSmileLeft', m.mouthSmile); face.set('mouthSmileRight', m.mouthSmile); };
+    // usta mowy leżą na wierzchu miny (face.over) i znikają po wypowiedzi; twarz bez warstw — zapis wprost
+    const put = () => { const v = { jawOpen: m.jawOpen, mouthPucker: m.mouthPucker, mouthSmileLeft: m.mouthSmile, mouthSmileRight: m.mouthSmile }; if (face.over) { face.over(talking ? v : null); return; } face.set('jawOpen', m.jawOpen); face.set('mouthPucker', m.mouthPucker); face.set('mouthSmileLeft', m.mouthSmile); face.set('mouthSmileRight', m.mouthSmile); };
     return {
       targets: [name],
       update(ch) {
         const s = ch[channel];
         if (okPlan(s)) { m = mouthAt(s.plan, s.at); talking = true; put(); }
-        else if (talking) { m = { jawOpen: REST[0], mouthPucker: 0, mouthSmile: 0 }; talking = false; put(); }   // koniec wypowiedzi: usta raz do spoczynku
+        else if (talking) { m = { jawOpen: REST[0], mouthPucker: 0, mouthSmile: 0 }; talking = false; put(); }   // koniec wypowiedzi: wraca mina sprzed niej
       },
       info: () => [['Channel', 'Kanał', channel], ['Speaking', 'Mówi', talking ? 'yes / tak' : 'no / nie'], ['Jaw', 'Szczęka', m.jawOpen.toFixed(2)], ['Rounding', 'Zaokrąglenie', m.mouthPucker.toFixed(2)], ['Spread', 'Rozciągnięcie', m.mouthSmile.toFixed(2)]],
     };

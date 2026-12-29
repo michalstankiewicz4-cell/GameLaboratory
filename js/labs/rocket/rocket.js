@@ -54,8 +54,9 @@ function drop(o) { if (!o) return; o.traverse((q) => { if (q.geometry) q.geometr
 function rebuild() {
   for (const v of views.values()) drop(v.group); views.clear(); if (hang) drop(hang.group); if (pad) drop(pad); if (canopy) { drop(canopy.group); canopy.dispose(); } if (M) M.dispose();
   G = geometry(design()); M = rocketMaterials(G); M.set({ mode: Object.keys(VIEWS).indexOf(S.view) }); pad = makePad(G, SM, G.D.rod * 1e-3, G.D.tilt * Math.PI / 180); scene.add(pad); canopy = buildCanopy(G); scene.add(canopy.group); canopy.group.visible = false; if (mode === 'hangar') hangarModel(); else newFlight();
-  clearTimeout(rebuild.t); rebuild.t = setTimeout(() => { fc = forecast(design(), sun()); showForecast(); }, fc ? 200 : 0);
+  foretell();
 }
+function foretell() { clearTimeout(foretell.t); foretell.t = setTimeout(() => { fc = forecast(design(), sun()); showForecast(); }, fc ? 200 : 0); }
 function hangarModel() {
   const ids = new Set([...G.list.map((q) => q.id), 'motor']), body = buildBody(G, M, { ids, y0: 0, y1: G.L }), g = new THREE.Group(), cr = makeCradle(G, SM), [bx, by, bz] = hangar.bench; body.rotation.z = -Math.PI / 2; const ax = new THREE.Group(); ax.add(body); body.position.x = -G.L / 2; ax.position.y = cr.userData.axisY; ax.rotation.x = Math.PI / 2 + 0.5; const fold = foldedChute(G); body.add(fold);
   g.add(cr, ax); g.position.set(bx, by + 0.003, bz); scene.add(g); const m = massOf(G, ids, 0), cp = pressureCenter(G); hang = { group: g, body, ax, fold, m, cp, y: cr.userData.axisY, parts: body.children.map((o) => ({ o, y: o.position.y })) }; explodeStep(1);
@@ -63,7 +64,7 @@ function hangarModel() {
 // rozłożenie na części: głowica i spadochron w przód, silnik i łoże w tył, stateczniki na boki
 function explodeStep(k) { explode += (exGoal - explode) * k; const e = explode, h = hang; if (!h) return; for (const { o, y } of h.parts) { const n = o.name; if (n === 'nose' || n === 'eyelet') o.position.y = y + e * (0.17 + G.sh); else if (n === 'motor') o.position.y = y - e * (G.Lm + 0.12); else if (['mountTube', 'ring', 'hook', 'hookEnd'].includes(n)) o.position.y = y - e * (0.03 + G.Lm * 0.12); else if (n === 'finPivot') for (const c of o.children) c.position.x = e * 0.035; } h.fold.position.y = G.L - G.sh - 0.06 + e * (G.sh + 0.12); h.fold.visible = e > 0.05; const p = (y, s, dz) => { s.position.set(hangar.bench[0] - G.L / 2 + y, hangar.benchY + h.y + G.R + 0.045 + dz, hangar.bench[2]); s.scale.setScalar(0.03); s.visible = mode === 'hangar' && e < 0.05; }; p(h.m.cg, mCG, 0); p(h.cp.y, mCP, 0); }
 function newFlight() {
-  for (const v of views.values()) drop(v.group); views.clear(); plume.clear(); F = createFlight(design(), sun()); hist = []; evN = 0; $('events').replaceChildren(); canopy.group.visible = false; M.u.uCrush.value.x = 0; camD = 1.5; camR = 0; for (let i = 0; i < 400; i++) F.step(0.001); sync(); drawChart();
+  for (const v of views.values()) drop(v.group); views.clear(); plume.clear(); F = createFlight(design(), sun()); acc = 0; hist = []; evN = 0; $('events').replaceChildren(); canopy.group.visible = false; M.u.uCrush.value.x = 0; camD = 1.5; camR = 0; for (let i = 0; i < 400; i++) F.step(0.001); sync(); drawChart();
 }
 function sync() {
   for (const b of F.bodies) { let v = views.get(b); if (!v || v.rev !== b.rev) { if (v) drop(v.group); const group = new THREE.Group(), inner = buildBody(G, M, b); group.add(inner); scene.add(group); v = { group, inner, rev: b.rev }; views.set(b, v); if (b.crush) M.u.uCrush.value.set(b.crush, b.crushEnd ?? 1, b.y0, b.y1); }
@@ -138,7 +139,12 @@ const F_ = {   // pola suwaków: [etykieta pl, en, jednostka, miejsca]
   noseL: ['Długość', 'Length', 'mm'], ballast: ['Obciążnik', 'Ballast', 'g'], fit: ['Luz kołnierza (20 °C)', 'Shoulder gap (20 °C)', 'mm', 2], tubeD: ['Średnica', 'Diameter', 'mm', 1], wall: ['Grubość ścianki', 'Wall', 'mm', 2], tubeL: ['Długość', 'Length', 'mm'], finN: ['Liczba', 'Count', ''], finRoot: ['Nasada', 'Root chord', 'mm'], finTip: ['Koniec', 'Tip chord', 'mm'], finSpan: ['Wysokość', 'Span', 'mm'], finSweep: ['Skos', 'Sweep', 'mm'], finT: ['Grubość', 'Thickness', 'mm', 1], fillet: ['Spoina (promień)', 'Glue fillet', 'mm', 1], chute: ['Średnica', 'Diameter', 'mm'], cord: ['Guma łącząca', 'Shock cord', 'mm'], rod: ['Prowadnica', 'Launch rod', 'mm'], tilt: ['Pochylenie pod wiatr', 'Tilt into the wind', '°'], wind: ['Wiatr (10 m)', 'Wind (10 m)', 'm/s', 1], turb: ['Porywy', 'Gusts', '', 2], temp: ['Temperatura', 'Temperature', '°C'], press: ['Ciśnienie', 'Pressure', 'hPa'], sunEl: ['Wysokość słońca', 'Sun height', '°'] };
 const TABS = { nose: [['Głowica', 'Nose'], ['noseShape', 'noseMat', 'noseL', 'ballast', 'fit', 'color']], tube: [['Korpus', 'Tube'], ['tubeMat', 'tubeD', 'wall', 'tubeL', 'color2']], fins: [['Stateczniki', 'Fins'], ['finMat', 'finEdge', 'finN', 'finRoot', 'finTip', 'finSpan', 'finSweep', 'finT', 'fillet']], motor: [['Silnik', 'Motor'], ['motor', 'delay']], chute: [['Spadochron', 'Parachute'], ['chuteMat', 'chute', 'cord', 'wadding']], cond: [['Warunki', 'Conditions'], ['wind', 'turb', 'temp', 'press', 'tilt', 'rod', 'weather', 'sunEl']] };
 const NAMES = { noseShape: [['Kształt', 'Shape'], (v) => T(...SHAPES[v])], noseMat: [['Materiał', 'Material'], (v) => T(...MATS[v].name)], tubeMat: [['Materiał', 'Material'], (v) => T(...MATS[v].name)], finMat: [['Materiał', 'Material'], (v) => T(...MATS[v].name)], finEdge: [['Krawędzie', 'Edges'], (v) => T(...PROFILES[v])], motor: [['Silnik', 'Motor'], (v) => `Estes ${v}`], chuteMat: [['Czasza', 'Canopy'], (v) => (v === 'nylon' ? 'Nylon' : T('Folia', 'Plastic'))], weather: [['Pogoda', 'Weather'], (v) => T({ clear: 'Bezchmurnie', fair: 'Ładna, chmury kłębiaste', broken: 'Zachmurzenie duże', overcast: 'Pochmurno', rain: 'Deszcz', fog: 'Mgła', storm: 'Burza' }[v], WEATHER[v].label)] };
-function change(k, v) { S[k] = v; const D = design(); for (const q in DEFAULTS) S[q] = D[q]; save(); if (k === 'weather' || k === 'sunEl') setSky(); if (mode === 'pad' && F.lit) return; rebuild(); }
+const SKY = new Set(['weather', 'sunEl']);
+function change(k, v) {
+  S[k] = v; const D = design(); for (const q in DEFAULTS) S[q] = D[q]; save(); if (SKY.has(k)) setSky();
+  if (mode === 'pad' && F.lit && (SKY.has(k) || !F.landed)) return foretell();   // niebo nie przerywa lotu; projekt w locie jest zablokowany
+  rebuild(); buttons();   // po lądowaniu nowy projekt staje na wyrzutni
+}
 function buildSettings() {
   const tabs = el('div', { className: 'seg wrap' }); for (const [id, [n]] of Object.entries(TABS)) { const b = el('button', { type: 'button', textContent: T(...n), className: id === S.tab ? 'tBtn on' : 'tBtn' }); b.dataset.t = id; b.onclick = () => { S.tab = id; save(); buildSettings(); }; tabs.append(b); }
   const box = el('div', { className: 'fields' }), lock = mode === 'pad' && F && F.lit && !F.landed; for (const k of TABS[S.tab][1]) {
@@ -183,7 +189,12 @@ addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BU
 // forecast(), sim()
 const API = 'RocketApi';
 window.RocketApi = {
-  set(o) { setFields(S, STATE, o, CH, `${API}.set`); const D = design(); for (const q in DEFAULTS) S[q] = D[q]; save(); setSky(); rebuild(); buildSettings(); buttons(); M.set({ mode: Object.keys(VIEWS).indexOf(S.view) }); return { ...S }; },
+  // projekt — rakieta od nowa; sam wygląd i niebo nie przerywają lotu, jak w oknie
+  set(o) {
+    const was = { ...S }; setFields(S, STATE, o, CH, `${API}.set`); const D = design(), diff = (k) => S[k] !== was[k]; for (const q in DEFAULTS) S[q] = D[q]; save(); const look = [...SKY].some(diff); if (look) setSky();
+    if (Object.keys(DEFAULTS).some((k) => diff(k) && !SKY.has(k)) || (look && !(mode === 'pad' && F.lit))) rebuild(); else if (look) foretell();
+    if (diff('cam')) setCam(S.cam); if (S.tempo !== 1 || !S.sound) quiet(); buildSettings(); buttons(); M.set({ mode: Object.keys(VIEWS).indexOf(S.view) }); return { ...S };
+  },
   mode(m) { setMode(oneOf(m, ['hangar', 'pad'], `${API}.mode mode`)); return mode; }, launch: () => fire(),
   advance(sec) { sec = argNum(sec, `${API}.advance seconds`, 0, 120); for (let t = 0; t < sec - 1e-9; t += 1 / 60) advance(Math.min(1 / 60, sec - t)); telemetry(); drawChart(); },
   frame(dt = 0.016) { draw(dt = argNum(dt, `${API}.frame dt`, 0, 1)); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },

@@ -160,13 +160,17 @@ function centerRadius(sys) {
 }
 // the gap the default radius gives (the lab's slider starts there)
 function centerGapOf(sys) { const n = sys.centers.length; return n < 2 ? 0 : centerRadius(sys) / GAP_TO_RADIUS[n]; }
+// how near the centre any orbit comes: an ellipse by its short axis
+const nearestOrbit = (sys) => sys.orbits.reduce((m, o) => Math.min(m, o.distance * (1 - Math.abs(orbitShape(o).stretch))), Infinity);
+// does a gap leave every centre body inside the nearest orbit?
+function centerGapFits(sys, gap) { const n = sys.centers.length; return n < 2 || gap * GAP_TO_RADIUS[n] + Math.max(...sys.centers.map(centerReach)) <= nearestOrbit(sys) * 0.8 + 0.05; }
 // the gaps that make sense: the bodies not touching; the pair inside the first orbit
 function centerGapRange(sys) {
   const n = sys.centers.length;
   if (n < 2) return [0, 0];
   const reach = sys.centers.map(centerReach).sort((a, b) => b - a);
   const min = (reach[0] + reach[1]) * 1.05;
-  const first = sys.orbits.reduce((m, o) => Math.min(m, o.distance), Infinity);
+  const first = nearestOrbit(sys);
   const max = isFinite(first) ? (first * 0.8 - reach[0]) / GAP_TO_RADIUS[n] : min * 4;
   return [min, Math.max(min, max)];
 }
@@ -232,6 +236,14 @@ const PRESETS = [
 const RING_STYLE = { broad: 0, narrow: 1, dust: 2 };
 const RING_BODY = { broad: "halo", narrow: "filament", dust: "gossamer" };
 
+// an orbit's numbers as they are used — the drawn line, the motion and the questions read the same ones: angles finite
+// (0 otherwise), stretch within -0.6..0.6, a belt always round
+const STRETCH = 0.6;
+function orbitShape(o) {
+  const n = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return { incl: n(o.incl), phase: n(o.phase), axis: n(o.axis), stretch: o.ref.startsWith("rings/") ? 0 : Math.max(-STRETCH, Math.min(STRETCH, n(o.stretch))) };
+}
+
 // A point of an orbit in its own plane, at angle t: an ellipse CENTRED on
 // the centre (the user's call: it stretches one way and narrows the other,
 // it doesn't slide aside like a comet's). d the mean radius, stretch -0.6..0.6
@@ -278,7 +290,7 @@ function build(sys, { detail = 0.5 } = {}) {
     const holder = new THREE.Group();
     holder.add(body.group);
     root.add(holder);
-    const e = { name: def(c.ref).name.split(" · ")[0], ref: c.ref, body, role: "center", holder, size: c.size };
+    const e = { name: def(c.ref).name.split(" · ")[0], ref: c.ref, body, role: "center", holder, size: c.size, data: c };
     entries.push(e);
     return e;
   });
@@ -288,11 +300,12 @@ function build(sys, { detail = 0.5 } = {}) {
   // orbits: a plane (tilted by incl), its line (a centred ellipse: stretch, axis) and the body
   const orbits = [];
   sys.orbits.forEach((o, i) => {
+    Object.assign(o, orbitShape(o));
     const plane = new THREE.Group();
-    plane.rotation.x = THREE.MathUtils.degToRad(o.incl || 0);
+    plane.rotation.x = THREE.MathUtils.degToRad(o.incl);
     root.add(plane);
     const isBelt = o.ref.startsWith("rings/");
-    const line = orbitLine(o.distance, isBelt ? 0 : (o.stretch || 0), THREE.MathUtils.degToRad(o.axis || 0), 0x5f77f7, 0.32);
+    const line = orbitLine(o.distance, o.stretch, THREE.MathUtils.degToRad(o.axis), 0x5f77f7, 0.32);
     plane.add(line); lines.push(line);
     const name = def(o.ref).name.split(" · ")[0];
     const orb = { data: o, plane, line, entry: null, belt: isBelt };
@@ -301,7 +314,7 @@ function build(sys, { detail = 0.5 } = {}) {
       // a belt around the centre: the middle of its band (~1.8 ring radii) at `distance` (always round)
       const body = make(o.ref, o.distance / 1.8, o.values, { tilt: 0, spin: 0.02 });
       plane.add(body.group);
-      orb.entry = { name, ref: o.ref, body, role: "belt", holder: body.group, size: o.distance };
+      orb.entry = { name, ref: o.ref, body, role: "belt", holder: body.group, size: o.distance, data: o };
       entries.push(orb.entry);
       return;
     }
@@ -309,10 +322,10 @@ function build(sys, { detail = 0.5 } = {}) {
     plane.add(holder);
     const isGiant = o.ref.startsWith("giants/");
     const extra = {};
-    if (isGiant && o.ring) { extra.rings = 1; extra.ringStyle = RING_STYLE[o.ring] === 1 ? 1 : 0; }
+    if (isGiant && o.ring) { extra.rings = 1; extra.ringStyle = RING_STYLE[o.ring] || 0; }
     const body = make(o.ref, o.size, o.values, extra);
     holder.add(body.group);
-    const e = { name, ref: o.ref, body, role: "planet", holder, size: o.size, distance: o.distance, phase: o.phase || 0, moons: [], orbit: orb };
+    const e = { name, ref: o.ref, body, role: "planet", holder, size: o.size, distance: o.distance, moons: [], orbit: orb, data: o };
     orb.entry = e;
     entries.push(e);
     // a ring around a body that has none of its own: a RINGS body, the same tilt
@@ -329,9 +342,9 @@ function build(sys, { detail = 0.5 } = {}) {
       mPlane.add(mLine); lines.push(mLine);
       const mHolder = new THREE.Group();
       mPlane.add(mHolder);
-      const mBody = make(m.ref, m.size, m.values, { tilt: 5 });
+      const mBody = make(m.ref, m.size, Object.assign({ tilt: 5 }, m.values));   // 5° unless the moon's own values say otherwise
       mHolder.add(mBody.group);
-      const me = { name: name + " " + "abcdefgh"[j], ref: m.ref, body: mBody, role: "moon", holder: mHolder, size: m.size, distance: m.distance, phase: m.phase || 0 };
+      const me = { name: name + " " + ("abcdefghijklmnopqrstuvwxyz"[j] || j + 1), ref: m.ref, body: mBody, role: "moon", holder: mHolder, size: m.size, distance: m.distance, phase: Number.isFinite(m.phase) ? m.phase : 0, data: m };
       entries.push(me); e.moons.push(me);
     });
   });
@@ -347,21 +360,21 @@ function build(sys, { detail = 0.5 } = {}) {
     // where each centre body is now (world)
     centerPositions(out = []) { centers.forEach((c, i) => { out[i] = c.holder.getWorldPosition(out[i] || new THREE.Vector3()); }); out.length = centers.length; return out; },
     // change an orbit live — distance, incl (degrees), stretch (-0.6..0.6),
-    // axis (degrees) — without building anything again; the data follows
+    // axis (degrees), phase (radians) — without building anything again; the data follows
     setOrbit(i, patch) {
       const orb = orbits[i]; if (!orb) return;
-      const o = Object.assign(orb.data, patch);
-      o.stretch = orb.belt ? 0 : Math.max(-0.6, Math.min(0.6, o.stretch || 0));
-      orb.plane.rotation.x = THREE.MathUtils.degToRad(o.incl || 0);
-      shapeLine(orb.line, o.distance, o.stretch, THREE.MathUtils.degToRad(o.axis || 0));
+      const d0 = orb.data.distance, o = Object.assign(orb.data, patch); Object.assign(o, orbitShape(o));
+      if (!(Number.isFinite(o.distance) && o.distance > 0)) o.distance = d0;
+      orb.plane.rotation.x = THREE.MathUtils.degToRad(o.incl);
+      shapeLine(orb.line, o.distance, o.stretch, THREE.MathUtils.degToRad(o.axis));
       if (orb.belt) { orb.entry.body.setRadius(o.distance / 1.8); orb.entry.size = o.distance; }
       else orb.entry.distance = o.distance;
     },
     // a point of orbit i in the world, at angle t (0: the end of its long axis)
     orbitWorldPoint(i, t, out) {
       const orb = orbits[i], o = orb.data;
-      orbitPoint(o.distance, o.stretch || 0, THREE.MathUtils.degToRad(o.axis || 0), t || 0, out);
-      orb.plane.updateMatrixWorld();
+      orbitPoint(o.distance, o.stretch, THREE.MathUtils.degToRad(o.axis), t || 0, out);
+      orb.plane.updateWorldMatrix(true, false);   // the parents too (the system may have just been moved)
       return out.applyMatrix4(orb.plane.matrixWorld);
     },
     // one orbit drawn brighter (the lab's selected one), or none (-1)
@@ -386,7 +399,7 @@ function build(sys, { detail = 0.5 } = {}) {
         if (e.role === "planet") {
           // along its (centred) ellipse; the pace by the mean radius (Kepler-like: ∝ d^-1.5)
           const o = e.orbit.data;
-          orbitPoint(o.distance, o.stretch || 0, THREE.MathUtils.degToRad(o.axis || 0), e.phase + ot * 9 * Math.pow(o.distance, -1.5), e.holder.position);
+          orbitPoint(o.distance, o.stretch, THREE.MathUtils.degToRad(o.axis), o.phase + ot * 9 * Math.pow(o.distance, -1.5), e.holder.position);
         } else if (e.role === "moon") {
           const a = e.phase + ot * 3 * Math.pow(e.distance, -1.5);
           e.holder.position.set(Math.cos(a) * e.distance, 0, -Math.sin(a) * e.distance);
@@ -408,7 +421,7 @@ function build(sys, { detail = 0.5 } = {}) {
   return handle;
 }
 
-return { PRESETS, SKIES, random, options, build, centerExtent, centerGapOf, centerGapRange, defOf, orbitPoint };
+return { PRESETS, SKIES, random, options, build, centerExtent, centerGapOf, centerGapRange, centerGapFits, STRETCH, defOf, orbitPoint };
 })();
 
 // moduł ES: kit do importu (window.SystemKit zostaje dla stron i skryptów, które go czytają)

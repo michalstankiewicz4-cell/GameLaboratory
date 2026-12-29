@@ -116,8 +116,10 @@ function buildPulsar(values, detail) {
   group.add(spin); spin.add(magnet);
   const star = new THREE.Mesh(new THREE.SphereGeometry(1, seg(64, 12), seg(32, 8)), mats.star);
   spin.add(star);
-  let beams = [];
+  let beams = [], beamKey = "";
+  // built again only when their size changes (not when a layer or another value does)
   function makeBeams() {
+    const key = v.beamWidth + "/" + v.beamLength; if (key === beamKey) return; beamKey = key;
     beams.forEach((b) => { magnet.remove(b); b.geometry.dispose(); });
     beams = [1, -1].map((dir) => {
       const g = new THREE.CylinderGeometry(v.beamWidth * v.beamLength, 0.15, v.beamLength, seg(32, 12), 1, true);
@@ -170,7 +172,6 @@ function buildPulsar(values, detail) {
     layers: {
       atmosphere: { objects: [glow, field], when: () => true },          // the lab's layer button: GLOW & FIELD
     },
-    dispose() { beams.forEach((b) => b.geometry.dispose()); },
     describe() {
       return [["Spin period (real)", v.periodMs + " ms"], ["Shown slowed to", v.rate.toFixed(2) + " turns/s"],
         ["Surface", Math.round(v.temperature / 1000) * 1000 + " K"], ["Magnetic tilt", Math.round(v.magTilt) + "°"]];

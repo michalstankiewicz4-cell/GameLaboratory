@@ -5,6 +5,7 @@
 // W środku liczy się w jednostkach 0,3 m (skala wzorów z pokazu); grupa ma skalę 0,3. Rynek ma 60 × 60 m; pas 20–25 m od środka jest pusty,
 // bo tamtędy lata ptak (promień 22 m).
 import * as THREE from '../../../../vendor/three/three.module.js';
+import { keepTarget } from '../../../render/target.js';
 import { NATURE, NOISE, WIND, hook, swap, deform, instanced } from '../../../render/nature/parts.js';
 import { translucent } from '../../../render/translucency.js';
 
@@ -216,7 +217,7 @@ export function createSquare(renderer) {
   function bake(dir) {
     group.updateMatrixWorld(true); const c = new V3().setFromMatrixPosition(group.matrixWorld); cam.position.copy(c).addScaledVector(dir, 85); cam.lookAt(c); cam.updateMatrixWorld(); const keep = [], par = group.parent, sc = new THREE.Scene(); sc.matrixWorldAutoUpdate = false;
     group.traverse((m) => { if (!m.isMesh) return; keep.push([m, m.material, m.visible]); if (m.userData.solid) m.material = m.userData.bake || plain; else m.visible = false; }); sc.add(group); FAR.uFar.value = null;
-    const t = renderer.getRenderTarget(), sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(t); renderer.shadowMap.enabled = sm; for (const [m, a, v] of keep) { m.material = a; m.visible = v; } if (par) par.add(group); else sc.remove(group);
+    const toTarget = keepTarget(renderer), sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); toTarget(); renderer.shadowMap.enabled = sm; for (const [m, a, v] of keep) { m.material = a; m.visible = v; } if (par) par.add(group); else sc.remove(group);
     FAR.uFarM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); FAR.uFar.value = dt; FAR.uFarOn.value = 1; far.shadow.map = { depthTexture: dt };
   }
   const LOOK = { day: { zen: '#3a6fb5', mid: '#9cc0de', hor: '#e6dfd0', glow: '#ffe0b0', cl: '#ffffff', i: 1 }, dusk: { zen: '#26365e', mid: '#8d7f98', hor: '#e79a62', glow: '#ff9a50', cl: '#e8b79a', i: .75 } };

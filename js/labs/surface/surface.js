@@ -225,7 +225,7 @@ BaseKit.MODULES.forEach((d) => {
 function markBuild() { [...$("modBtns").children].forEach((b, i) => b.classList.toggle("on", !!G.building && BaseKit.MODULES[i].id === G.building.id)); }
 function startBuild(id) { G.startBuild(id); markBuild(); }
 function cancelBuild() { G.cancelBuild(); markBuild(); }
-const WHY = { far: "Too far from the base (" + SK.BASE_RADIUS + " m)", unloaded: "Ground not loaded", water: "Not on open water", lava: "Not on lava", steep: "Too steep", storage: "Not saved: the browser did not let me save (storage full or blocked)" };
+const WHY = { far: "Too far from the base (" + SK.BASE_RADIUS + " m)", unloaded: "Ground not loaded", water: "Not on open water", lava: "Not on lava", steep: "Too steep", storage: "Not saved: the browser did not let me save (storage full or blocked)", full: "This base is full (" + SK.MAX_MODULES + " modules)" };
 const whyText = (b) => b.why === "close" ? "Too close to the " + b.name.toLowerCase() : WHY[b.why];
 // while placing: fits or why not, next to the pointer
 let tipAt = null;
@@ -238,7 +238,7 @@ function buildTip() {
   el.style.left = (tipAt[0] + 16) + "px"; el.style.top = (tipAt[1] + 18) + "px";
 }
 function place() {
-  const r = G.place();
+  const r = G.place(mouse);   // the ground under this very click, not under the pointer of the last frame
   if (r && !r.ok) toast(whyText(r));
   markBuild(); refreshBase();
 }
@@ -313,7 +313,7 @@ LabKit.paintSlider($("qSlider")); LabKit.paintSlider($("wxSlider"));
 function pickWorld(sysId, ref) {
   if (state.sysId !== sysId) loadSystem(sysId);
   const i = state.worlds.findIndex((w) => w.ref === ref);
-  if (i > 0) loadWorld(i);
+  if (i >= 0 && state.key !== sysId + ":" + i) loadWorld(i);
 }
 resize(); pickWorld("sol", "earthlike/terra"); frame();
 // what's in the sky now: [{ ref, kind, el (degrees above the horizon), az, ang }] — for scripts

@@ -9,10 +9,11 @@ export const script = {
     if (cfg.axis != null && !['x', 'y', 'z'].includes(cfg.axis)) throw new Error(`script ${cfg.id || this.id}: axis must be 'x', 'y' or 'z' (got "${cfg.axis}")`);
     if (typeof cfg.channel !== 'string' || !cfg.channel) throw new Error(`script ${cfg.id || this.id}: channel — the name of a channel`);
     const part = ctx.part(cfg.part), axis = cfg.axis ?? 'x', sign = cfg.sign ?? 1, lo = cfg.min ?? -Infinity, hi = cfg.max ?? Infinity;
+    if (!Number.isFinite(sign) || sign === 0 || typeof lo !== 'number' || typeof hi !== 'number' || !(lo <= hi)) throw new Error(`script ${cfg.id || this.id}: sign — a number other than 0; min ≤ max — numbers`);
     let v = 0;
     return {
       targets: [cfg.part],
-      update(ch) { v = Math.min(hi, Math.max(lo, +ch[cfg.channel] || 0)); part.rotation[axis] = sign * v; },
+      update(ch) { const x = Math.min(hi, Math.max(lo, +ch[cfg.channel] || 0)); if (Number.isFinite(x)) v = x; part.rotation[axis] = sign * v; },
       info: () => [['Channel', 'Kanał', cfg.channel], ['Axis', 'Oś', axis], ['Angle', 'Kąt', (v * 57.2958).toFixed(1) + '°'], ['Range', 'Zakres', `${(lo * 57.2958).toFixed(0)}…${(hi * 57.2958).toFixed(0)}°`]],
     };
   },

@@ -102,7 +102,10 @@ function proxyScene(W, D, H, spots) {
   return { scene: s, dispose() { s.traverse((o) => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); } };
 }
 
-export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h, water = DEFAULTS.water, panels = DEFAULTS.panels } = {}) {
+// ile paneli w rzędzie mieści się w pokoju (rama ma 1,26 m)
+export const maxPanels = (w, d) => Math.max(1, Math.floor(Math.min(w, d) / (PANEL + 0.06) + 1e-9));
+export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h, water = DEFAULTS.water, panels: wanted = DEFAULTS.panels } = {}) {
+  const panels = Math.min(wanted, maxPanels(w, d));
   // materiały pokoju: kopie wspólnych (te same tekstury) — każdy pokój ma własną mapę odbić (PMREM z jego wnętrza)
   const M0 = materials(), M = { tiles: M0.tiles.clone(), ceiling: M0.ceiling.clone(), frame: M0.frame.clone(), diffuser: M0.diffuser }, group = new THREE.Group(), W = w / 2, D = d / 2, own = [];
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -144,7 +147,7 @@ export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h,
     for (const m of [M.tiles, M.ceiling, M.frame]) { m.envMap = envRT.texture; m.envMapIntensity = 1; m.needsUpdate = true; }
   }
   return {
-    group, info: { ...info, size: [w, h, d], water },
+    group, info: { ...info, size: [w, h, d], water }, panels,
     materials: { tiles: M.tiles, ceiling: M.ceiling },
     tick(t) { if (renderer && !envRT) makeEnv(); if (mirror) mirror.material.uniforms.uTime.value = t; },
     dispose() {

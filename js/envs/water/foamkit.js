@@ -10,6 +10,7 @@
 // The window moves with the ship in whole texels (no blur from re-sampling). Units: metres, seconds.
 // Inspired by the two-stage foam of Open Water (github.com/Leonxlnx/open-water, MIT); written for ships here.
 import * as THREE from '../../../vendor/three/three.module.js';
+import { keepTarget } from '../../render/target.js';
 
 export const MAX_STAMPS = 12;
 
@@ -151,9 +152,9 @@ export class FoamMap {
     this.clear();
   }
   clear() {
-    const r = this.renderer, prev = r.getRenderTarget(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
-    r.setClearColor(0x000000, 0); for (const t of this.rt) { r.setRenderTarget(t); r.clear(); }
-    r.setClearColor(cc, ca); r.setRenderTarget(prev); this.origin = null; this.stamps.length = 0;
+    const r = this.renderer, toTarget = keepTarget(r), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
+    try { r.setClearColor(0x000000, 0); for (const t of this.rt) { r.setRenderTarget(t); r.clear(); } } finally { r.setClearColor(cc, ca); toTarget(); }
+    this.origin = null; this.stamps.length = 0;
   }
   // a splash or a stretch of a torpedo track (water frame): radius (m), active froth, ship-type foam, ring, frames it lasts
   stamp(x, z, radius, { active = 1, foam = 0.9, ring = 0, life = 0.05 } = {}) { this.stamps.push({ x, z, radius, active, foam, ring, life }); }
@@ -177,22 +178,21 @@ export class FoamMap {
     const st = this.stamps.slice(0, 12); m.uStampN.value = st.length;
     st.forEach((s, i) => { m.uStamp.value[i].set(s.x, s.z, s.radius, 0); m.uStampK.value[i].set(s.active, s.foam, s.ring, 0); });
     this.stamps = this.stamps.filter((s) => (s.life -= dt) > 0);
-    const r = this.renderer, prev = r.getRenderTarget(), sc = r.getScissorTest(), ac = r.autoClear;
-    r.setScissorTest(false); r.autoClear = false;
+    const r = this.renderer, toTarget = keepTarget(r), sc = r.getScissorTest(), ac = r.autoClear;
     const next = this.rt[1 - this.cur]; next.scissorTest = false;
-    r.setRenderTarget(next); r.render(this.scene, this.cam);
-    r.setRenderTarget(prev); r.setScissorTest(sc); r.autoClear = ac;
+    try { r.setScissorTest(false); r.autoClear = false; r.setRenderTarget(next); r.render(this.scene, this.cam); } finally { toTarget(); r.setScissorTest(sc); r.autoClear = ac; }   // the map changes only after a pass that worked
     this.cur = 1 - this.cur;
     u.tFoamMap.value = this.rt[this.cur].texture;
     u.uFoamWin.value.set(o[0], o[1], S, 1);
     u.uFoamLook.value.set(windDir[0], windDir[1], windRows, 0);
   }
-  // mean densities in a box (water frame) — for tests
+  // mean densities in a box (water frame), only of its part on the map (none — zeros) — for tests
   sample(x0, z0, x1, z1) {
-    const T = this.texel, o = this.origin; if (!o) return [0, 0, 0];
-    const i0 = Math.max(0, Math.floor((x0 - o[0]) / T)), j0 = Math.max(0, Math.floor((z0 - o[1]) / T));
-    const w = Math.min(this.res - i0, Math.max(1, Math.round((x1 - x0) / T))), h = Math.min(this.res - j0, Math.max(1, Math.round((z1 - z0) / T)));
-    const buf = new Float32Array(w * h * 4); this.renderer.readRenderTargetPixels(this.rt[this.cur], i0, j0, w, h, buf);
+    const T = this.texel, o = this.origin; if (!o) return [0, 0, 0, 0, 0];
+    const cut = (a, b, from) => { const i = Math.floor((a - from) / T), e = i + Math.max(1, Math.round((b - a) / T)); return [Math.max(0, i), Math.min(this.res, e)]; }, [i0, i1] = cut(x0, x1, o[0]), [j0, j1] = cut(z0, z1, o[1]), w = i1 - i0, h = j1 - j0;
+    if (!(w > 0 && h > 0)) return [0, 0, 0, 0, 0];
+    const half = this.rt[this.cur].texture.type === THREE.HalfFloatType, raw = new (half ? Uint16Array : Float32Array)(w * h * 4); this.renderer.readRenderTargetPixels(this.rt[this.cur], i0, j0, w, h, raw);
+    const buf = half ? Float32Array.from(raw, THREE.DataUtils.fromHalfFloat) : raw;
     // means of the three densities, then the whitecap coverage: texels where the drawn foam is over half opaque
     // (active froth past its core threshold, or residual foam dense enough to show more than half the raft pattern)
     const s = [0, 0, 0, 0, 0]; for (let i = 0; i < w * h; i++) { for (let c = 0; c < 3; c++) s[c] += buf[i * 4 + c]; if (buf[i * 4] > 0.31 || buf[i * 4 + 1] > 0.42) s[3]++; if (buf[i * 4] > 0.31) s[4]++; }

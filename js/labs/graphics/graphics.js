@@ -109,7 +109,7 @@ function timeFrames(n = 12) {
   const t0 = performance.now(); for (let i = 0; i < n; i++) one(); return (performance.now() - t0) / n;
 }
 // najtańsza i najdroższa wartość opcji: przełącznik — wył. / wł., suwak — min / max, wybór — wartości presetów MIN / MAX
-// (albo pierwsza / ostatnia); pomiar zmienia obecną wartość na drugi koniec
+// (albo pierwsza / ostatnia); mierzone są oba końce, a koniec równy obecnej wartości — z pomiaru wyjściowego
 const cheapOf = (o) => (o.kind === 'toggle' ? false : o.kind === 'slider' ? o.min : o.tiers ? o.tiers.min : o.options[0].value);
 const dearOf = (o) => (o.kind === 'toggle' ? true : o.kind === 'slider' ? o.max : o.tiers ? o.tiers.max : o.options[o.options.length - 1].value);
 const MEASURABLE = (o) => o.cost !== 'none' && !['texture', 'fx', 'resMode', 'maxRes', 'targetFps', 'fpsCap'].includes(o.id) && (!has || !o.needs || has.has(o.needs));
@@ -125,9 +125,8 @@ async function measureNow() {
     gfx({}); await step(PL() ? 'obecne ustawienia' : 'current settings', 0.02); base = timeFrames();
     let k = 1;
     for (const o of list) {
-      const cheap = keep[o.id] === cheapOf(o);
-      gfx({ [o.id]: cheap ? dearOf(o) : cheapOf(o) }); await step(L(o), k++ / n);
-      const t = timeFrames(); out[o.id] = cheap ? t - base : base - t;   // + ms: o tyle droższy jest drogi koniec od taniego
+      const cur = o.id === 'scale' ? scale0 : keep[o.id], at = async (v) => { if (cur === v) return base; gfx({ [o.id]: v }); await step(L(o), k / n); return timeFrames(); };
+      const low = await at(cheapOf(o)); out[o.id] = await at(dearOf(o)) - low; k++;   // + ms: o tyle droższy jest drogi koniec od taniego
     }
     const presets = {};
     for (const p of ['min', 'normal', 'max']) { const v = { ...GFX_PRESETS[p] }; delete v.label; delete v.labelPl; gfx({ ...v, scale: v.scale ?? 1 }); await step(L(GFX_PRESETS[p]), k++ / n); presets[p] = timeFrames(); }

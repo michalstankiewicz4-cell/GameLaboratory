@@ -105,6 +105,7 @@ function createWeather() {
   return {
     root,
     set(id, s, tint) {
+      if (typeof s !== "number" || !Number.isFinite(s)) throw new Error("weather: the strength is a number from 0 to 1");   // before any change: the wet and snow filters keep their value
       kind = WEATHER.find((w) => w.id === id) || WEATHER[0];
       strength = Math.max(0, Math.min(1, s));
       if (tint) dustCol.copy(tint);
@@ -116,6 +117,8 @@ function createWeather() {
       }
     },
     get id() { return kind.id; },
+    // another world: its ground starts dry, without snow
+    reset() { wet = snow = flash = 0; nextFlash = 5; },
     update(t, dt, opts) {
       const cam = opts.camera;
       // the box rides the camera, turned to the local up; it keeps what the camera travelled

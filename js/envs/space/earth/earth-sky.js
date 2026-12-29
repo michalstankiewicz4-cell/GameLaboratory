@@ -1,10 +1,11 @@
 /* Ziemia i niebo dla dużych rakiet (js/render/launch/earth-sky.js): jeden shader tła od wyrzutni po orbitę.
    Kula ziemska ze zdjęć NASA i linii brzegowych Natural Earth (assets/earth/, tools/earth/build-earth.py), powietrze — rozpraszanie Rayleigha,
    Mie i ozon liczone wzdłuż promienia, chmury w dwóch warstwach, słońce, gwiazdy, światła miast po nocnej stronie.
-     createEarthSky(renderer, base) → { mesh, load(site), set(o), sunAt(h, cosZ), env(renderer), dispose() }
+     createEarthSky(renderer, base) → { mesh, load(site) — wybrzeże ostatnio wybranego miejsca (gdy go nie ma — ogólna mapa Ziemi), set(o), sunAt(h, cosZ), env(renderer), dispose() }
    Jednostki w shaderze: kilometry; układ jak w js/behaviors/launch/earth.js (x wschód, y góra, z południe), kamera podawana osobno, więc
    scena może być liczona względem rakiety. Bez Three.js w fizyce; tu tylko obraz. */
 import * as THREE from '../../../../vendor/three/three.module.js';
+import { keepTarget } from '../../../render/target.js';
 const RE = 6371, E0 = 9;   // promień Ziemi (km), natężenie słońca w jednostkach sceny
 
 /** szum 3D powtarzalny (dwa niezależne kanały po trzy oktawy) */
@@ -79,15 +80,28 @@ export function createEarthSky(renderer, base) {
   const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; }', fragmentShader: frag, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: true, fog: false });
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), m); mesh.frustumCulled = false; mesh.renderOrder = -1000; mesh.name = 'earth-sky';
   const L = new THREE.TextureLoader(), tex = (f, srgb) => new Promise((ok) => L.load(base + f, (t) => { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; void srgb; ok(t); }, undefined, () => ok(null))), coast = new Map();
-  Promise.all([tex('earth.jpg'), tex('earth-data.jpg')]).then(([a, b]) => { if (a) U.uMap.value = a; if (b) U.uData.value = b; api.ready = true; if (api.onload) api.onload(a && a.image, b && b.image); });
+  let closed = false, want = null; const blank = U.uCoast.value;   // zamknięte; ostatnio wybrane miejsce
+  Promise.all([tex('earth.jpg'), tex('earth-data.jpg')]).then(([a, b]) => { if (closed) { for (const t of [a, b]) if (t) t.dispose(); return; } if (a) { U.uMap.value.dispose(); U.uMap.value = a; } if (b) { U.uData.value.dispose(); U.uData.value = b; } api.ready = true; if (api.onload) api.onload(a && a.image, b && b.image); });
   // światło słońca na wysokości h (km) przy kosinusie kąta zenitalnego — te same wzory co w shaderze
   const chap = (r, mu, H) => { const X = r / H, h = (r - RE) / H, c = Math.sqrt(1.5708 * X); if (mu >= 0) return H * Math.exp(-h) * c / ((c - 1) * mu + 1); const s = Math.sqrt(1 - mu * mu), x0 = s * X; return H * (2 * Math.sqrt(1.5708 * x0) * Math.exp(Math.min(30, X - x0 - h)) - Math.exp(-h) * c / ((c - 1) * -mu + 1)); }, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const cube = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: false }), cc = new THREE.CubeCamera(0.1, 10, cube), pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); let envT = null;
   const api = { mesh, U, ready: false, E0,
-    load(site) { if (!coast.has(site)) coast.set(site, tex(`coast-${site}.png`)); return coast.get(site).then((t) => { if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; U.uCoast.value = t; U.uLocal.value = 1; } }); },
+    load(site) {
+      want = site; if (!coast.has(site)) coast.set(site, tex(`coast-${site}.png`));
+      return coast.get(site).then((t) => {
+        if (closed) { if (t) t.dispose(); return; } if (!t) coast.delete(site);   // następny wybór spróbuje jeszcze raz
+        if (want !== site) return; if (t) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; U.uCoast.value = t || blank; U.uLocal.value = t ? 1 : 0;
+      });
+    },
     sunAt(h, mu) { const r = RE + Math.max(0.01, h), b = mu < 0 ? r * Math.sqrt(1 - mu * mu) - RE : 9, a = chap(r, mu, 8), k = chap(r, mu, 1.2) * U.uHaze.value * 3.996e-3 * 1.11, v = ss(-6, 3, b); return [5.802e-3, 13.558e-3, 33.1e-3].map((q, i) => Math.exp(-(q * a + k + [0.65e-3, 1.881e-3, 0.085e-3][i] * 15 / Math.max(0.15, Math.abs(mu)) * ss(40, 10, h))) * v * E0); },
     /** odbicia i światło otoczenia z tego samego nieba */
-    env() { const p = mesh.parent, tm = renderer.toneMapping; es.add(mesh); U.uEnv.value = 1; const k = U.uPx.value; U.uPx.value = 0.03; renderer.toneMapping = THREE.NoToneMapping; cc.update(renderer, es); U.uEnv.value = 0; U.uPx.value = k; renderer.toneMapping = tm; if (p) p.add(mesh); const t = pm.fromCubemap(cube.texture, envT); envT = t; return t.texture; },
-    dispose() { m.dispose(); pm.dispose(); cube.dispose(); } };
+    env() {
+      const p = mesh.parent, tm = renderer.toneMapping, xr = renderer.xr ? renderer.xr.enabled : false, k = U.uPx.value, toTarget = keepTarget(renderer); es.add(mesh); U.uEnv.value = 1; U.uPx.value = 0.03; renderer.toneMapping = THREE.NoToneMapping;
+      try { cc.update(renderer, es); } finally { toTarget(); if (renderer.xr) renderer.xr.enabled = xr; U.uEnv.value = 0; U.uPx.value = k; renderer.toneMapping = tm; if (p) p.add(mesh); else es.remove(mesh); }
+      const t = pm.fromCubemap(cube.texture, envT); envT = t; return t.texture; },
+    dispose() {
+      if (closed) return; closed = true; mesh.removeFromParent(); mesh.geometry.dispose(); m.dispose(); pm.dispose(); cube.dispose(); if (envT) envT.dispose();
+      const all = new Set([U.uMap.value, U.uData.value, U.uCoast.value, U.uN.value, blank]); for (const t of all) t.dispose(); for (const q of coast.values()) q.then((t) => { if (t && !all.has(t)) t.dispose(); }); coast.clear();
+    } };
   return api;
 }
