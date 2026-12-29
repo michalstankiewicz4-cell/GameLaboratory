@@ -114,5 +114,11 @@ export default async function tests(env) {
       const { generate } = await imp('js/render/materials/matkit.js'), res = 64, d = { kind: 'brick', bricks: 8, tile: 1, roughness: 0.8, metalness: 0, bump: 1 }, m = generate(d, res), [px, py] = period(d), dx = Math.round(px * res), dy = Math.round(py * res); let off = 0;
       for (let y = 0; y < res; y++) for (let x = 0; x < res; x++) if ((m.height[y * res + x] < 0.4) !== (m.height[((y + dy) % res) * res + (x + dx) % res] < 0.4)) off++; t.ok(off < res * res * 0.01, `fugi po przesunięciu: ${off} pikseli inaczej`);
     } },
+    { id: 'stack-template', name: 'materiały ze wzorca: różnice wystarczą, a szkło nie płaci za rdzę', async run(t) {
+      const { MATERIALS, material, differences, TEMPLATE } = await imp('js/render/materials/stack/materials.js'), { createStack, normalize } = await imp('js/render/materials/stack/stack.js'), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      t.ok(Object.keys(differences(TEMPLATE).blocks).length === 0, 'wzorzec bez różnic'); for (const id of Object.keys(MATERIALS)) t.ok(same(normalize(differences(material(id))), material(id)), `${id}: z różnic ten sam materiał`);
+      const s = createStack(material('glass')); await s.ready(); t.ok(s.cost().textures === 0 && s.cost().reads === 0, 'szkło bez tekstur'); await s.set({ ...material('glass'), blocks: { ...material('glass').blocks, rust: { on: true, amount: 0.5 } } }); t.ok(s.cost().textures === 3, 'szkło z włączoną rdzą'); s.dispose();
+      for (const bad of ['constructor', '', null, {}]) t.ok(/no such material/.test((caught(() => material(bad)).e || {}).message || ''), 'nieznany materiał');
+    } },
   ];
 }

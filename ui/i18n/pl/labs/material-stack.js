@@ -1,10 +1,13 @@
 /* Polish for labs/material-stack.html (ui/shell/i18n.js; shared words: ui/i18n/pl/common.js) */
 window.LabPL.add({
+  "Material": "Materiał", "A material derived from the template: it stores only what differs": "Materiał wywodzący się ze wzorca: zapisuje tylko to, czym się różni",
+  "Template (plain colour)": "Wzorzec (zwykły kolor)", "Own (changed)": "Własny (zmieniony)", "Glass": "Szkło",
+  "Lacquered wood (mahogany)": "Drewno lakierowane (mahoń)", "Lacquered paint (car body)": "Lakier samochodowy", "Bark (oak, old)": "Kora (stary dąb)", "Bark (birch)": "Kora (brzoza)", "Bark (crape myrtle, peeling)": "Kora (lagerstremia, łuszcząca się)",
   "Sphere": "Kula", "Wall": "Ściana", "Cube": "Sześcian", "Cylinder": "Walec", "Knot": "Węzeł", "Thin sheet": "Cienka kartka",
   "The preview shape": "Kształt podglądu", "The scene's light": "Światło sceny", "Turn the shape slowly": "Powoli obracaj kształt", "Plain colour": "Zwykły kolor",
   "Switch every block off; their sliders keep their values": "Wyłącz wszystkie klocki; ich suwaki zachowują wartości", "Material from blocks": "Materiał z klocków",
-  "A test: one material that starts as a plain colour, and every checkbox adds one thing — a pattern, depth, rust, lacquer, glow. A block that is off costs nothing: its code is not in the shader. The other labs and models do not use it yet.":
-    "Próba: jeden materiał, który zaczyna jako zwykły kolor, a każdy checkbox dokłada jedną rzecz — wzór, głębię, rdzę, lakier, świecenie. Wyłączony klocek nic nie kosztuje: jego kodu nie ma w shaderze. Inne laboratoria i modele jeszcze z tego nie korzystają.",
+  "A test: one material that starts as a plain colour, and every checkbox adds one thing — a pattern, depth, rust, lacquer, glow. A block that is off costs nothing: its code is not in the shader. The template has every block, switched off; a material stores only what differs from it, so glass has no rust until you switch it on. The other labs and models do not use it yet.":
+    "Próba: jeden materiał, który zaczyna jako zwykły kolor, a każdy checkbox dokłada jedną rzecz — wzór, głębię, rdzę, lakier, świecenie. Wyłączony klocek nic nie kosztuje: jego kodu nie ma w shaderze. Wzorzec ma wszystkie klocki, wyłączone; materiał zapisuje tylko to, czym się od niego różni, więc szkło nie ma rdzy, dopóki jej nie włączysz. Inne laboratoria i modele jeszcze z tego nie korzystają.",
   "Drag to turn the camera, wheel to zoom. For AI: StackApi in the console (API tab).": "Przeciągnij, żeby obrócić kamerę, kółko przybliża. Dla AI: StackApi w konsoli (zakładka API).",
   "Base": "Podstawa", "Colour": "Kolor", "Roughness": "Szorstkość", "Metalness": "Metaliczność", "Seed": "Ziarno", "Needs a pattern or ageing.": "Potrzebuje wzoru albo starzenia.",
   "Pattern": "Wzór", "Layout (UV)": "Ułożenie (UV)", "Relief": "Relief", "Ageing": "Starzenie", "Reflections": "Odbicia", "Light through the material": "Światło przez materiał", "Emission": "Emisja", "Shadows": "Cienie",

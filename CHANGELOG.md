@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.221.0 — 2026-12-29 (materiały ze wzorca)
+
+- **Materiał z klocków 0.2.0** (pomysł właściciela): wzorzec ma wszystkie klocki, wyłączone, a materiał zapisuje tylko to, czym się od niego różni. Szkło nie ma
+  rdzy — ani jej map, ani obliczeń — ale można ją w nim włączyć.
+- Lista „Materiał” na pasku: wzorzec, szkło i materiały z biblioteki MatKit przepisane na klocki. Po zmianie suwaka materiał nazywa się „Własny”.
+- `StackApi.materials()` i `StackApi.use(id)`. MatKit i laboratorium materiałów bez zmian.
+
 ## Program 0.220.0 — 2026-12-29 (materiał z klocków — próba)
 
 - **Nowe laboratorium testowe: Materiał z klocków 0.1.0** (`labs/material-stack.html`, pomysł właściciela). Jeden materiał zaczyna jako zwykły kolor, a każdy

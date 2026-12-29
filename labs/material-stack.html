@@ -23,6 +23,7 @@
 <script src="../ui/shell/loader.js"></script>
 <div id="view"></div>
 <div class="bar">
+  <select id="material" aria-label="Material" title="A material derived from the template: it stores only what differs"></select>
   <select id="shape" aria-label="Shape" title="The preview shape">
     <option value="sphere">Sphere</option><option value="wall">Wall</option><option value="box">Cube</option><option value="cylinder">Cylinder</option><option value="knot">Knot</option><option value="sheet">Thin sheet</option>
   </select>
@@ -36,7 +37,7 @@
 <script src="../ui/shell/bars.js"></script>
 <aside class="panel" data-std="info">
   <h2 class="stdName">Material from blocks</h2>
-  <p class="stdText">A test: one material that starts as a plain colour, and every checkbox adds one thing — a pattern, depth, rust, lacquer, glow. A block that is off costs nothing: its code is not in the shader. The other labs and models do not use it yet.</p>
+  <p class="stdText">A test: one material that starts as a plain colour, and every checkbox adds one thing — a pattern, depth, rust, lacquer, glow. A block that is off costs nothing: its code is not in the shader. The template has every block, switched off; a material stores only what differs from it, so glass has no rust until you switch it on. The other labs and models do not use it yet.</p>
   <p class="note">Drag to turn the camera, wheel to zoom. For AI: StackApi in the console (API tab).</p>
 </aside>
 <aside class="panel" data-window="blocks" data-title="Blocks" data-title-pl="Klocki">

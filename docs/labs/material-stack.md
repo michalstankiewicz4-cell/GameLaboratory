@@ -14,6 +14,12 @@ Kod: StackKit `js/render/materials/stack/` — `stack.js` (lista klocków, spraw
   (`MeshStandardMaterial`), a rozszerzony (`MeshPhysicalMaterial`) dopiero, gdy klocek tego wymaga.
 - Wartości wyłączonego klocka zostają zapamiętane. Suwaki klocków działających na karcie zmieniają obraz od razu; wzór i starzenie liczą mapy od nowa.
 
+## Wzorzec i materiały
+
+**Wzorzec** ma wszystkie klocki, wyłączone (cienie włączone). **Materiał** zapisuje tylko różnice (`materials.js`): szkło to przejrzystość i mała
+szorstkość, o rdzy nic nie wie, ale można ją w nim włączyć. Na liście są szkło i materiały biblioteki MatKit przepisane na klocki (bez miodu):
+wzór, nierówności i cień w zagłębieniach, a starzenie i lakier tylko tam, gdzie materiał je ma. Nowy materiał = wpis w `MATERIALS`.
+
 ## Klocki
 
 | Grupa | Klocek | Co robi |
@@ -46,7 +52,7 @@ Kod: StackKit `js/render/materials/stack/` — `stack.js` (lista klocków, spraw
   "blocks": { "pattern": { "on": true, "kind": "brick", "tile": 1.2 }, "bumps": { "on": true }, "depth": { "on": true, "depth": 0.05 } } }
 ```
 
-`StackApi`: `set(opis)` (brak klocka = wyłączony), `on(id, pola?)`, `off(id)`, `plain()`, `get()`, `blocks()` (pola z zakresami), `cost()`.
+`StackApi`: `set(opis)` (brak klocka = wyłączony), `on(id, pola?)`, `off(id)`, `plain()`, `use(id)`, `materials()`, `get()`, `blocks()` (pola z zakresami), `cost()`.
 Zły argument daje błąd z opisem. Obietnice kończą się, gdy zmianę widać.
 
 ## Czego tu nie ma

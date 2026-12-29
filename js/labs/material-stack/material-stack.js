@@ -5,6 +5,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage, LIGHTS } from '../shared/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { BLOCKS, GROUPS, BASE, normalize, active, createStack, fieldsOf } from '../../render/materials/stack/stack.js';
+import { MATERIALS, material, differences } from '../../render/materials/stack/materials.js';
 import { createOrbit } from '../shared/orbit.js';
 import { pick } from '../shared/saved.js';
 import { fitTo } from '../shared/view.js';
@@ -15,8 +16,8 @@ const status = (s) => { $('status').textContent = s || ''; };
 
 /* ---------------- zapis ---------------- */
 const KEY = 'gameLab.materialStack.v1', SHAPES = ['sphere', 'wall', 'box', 'cylinder', 'knot', 'sheet'];
-const L_DEF = { shape: 'sphere', light: 'afternoon', res: 512, sunEl: 40, sunAz: 65, spin: false }, L = { ...L_DEF };
-const CH = { shape: SHAPES, light: Object.keys(LIGHTS), res: [256, 512, 1024, 2048], sunEl: (v) => v >= 2 && v <= 88, sunAz: (v) => v >= 0 && v <= 360 };
+const L_DEF = { material: 'template', shape: 'sphere', light: 'afternoon', res: 512, sunEl: 40, sunAz: 65, spin: false }, L = { ...L_DEF };
+const CH = { material: ['template', ...Object.keys(MATERIALS)], shape: SHAPES, light: Object.keys(LIGHTS), res: [256, 512, 1024, 2048], sunEl: (v) => v >= 2 && v <= 88, sunAz: (v) => v >= 0 && v <= 360 };
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
 if (!saved || typeof saved !== 'object') saved = {};
 pick(L, L_DEF, saved.view, CH);
@@ -58,16 +59,14 @@ function update() {   // → obietnica: ten opis już widać (false — zastąpi
   const t0 = performance.now(); stack.dress(mesh);
   last = stack.set(def).then((ok) => { if (ok) { stack.dress(mesh); side(stack.material); showCost(); status(stack.maps ? `${stack.maps.res} px · ${Math.round(performance.now() - t0)} ms` : ''); } return ok; });
   last.catch((e) => { status('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); });
-  writeJson(); save(); return last;
+  writeJson(); showName(); save(); return last;
 }
 let timer = 0; const soon = () => { clearTimeout(timer); timer = setTimeout(update, 60); };
-/** Krótki opis: podstawa i tylko włączone klocki (z wyłączonym cieniem jako wyjątkiem). */
-function brief(d) {
-  const { blocks, ...base } = d, out = {};
-  for (const [id, v] of Object.entries(blocks)) if (v.on !== !!BLOCKS[id].on) { const names = Object.keys(fieldsOf(BLOCKS[id], v)); out[id] = v.on ? Object.fromEntries([['on', true], ...names.map((k) => [k, v[k]])]) : { on: false }; }
-  return { ...base, blocks: out };
-}
-const writeJson = () => { if (document.activeElement !== $('jsonText')) $('jsonText').value = JSON.stringify(brief(def), null, 1); };
+const writeJson = () => { if (document.activeElement !== $('jsonText')) $('jsonText').value = JSON.stringify(differences(def), null, 1); };
+
+// nazwa materiału na liście: wybrany, dopóki opis się z nim zgadza; po zmianie — „własny”
+const showName = () => { $('material').value = JSON.stringify(differences(def)) === JSON.stringify(differences(material(L.material))) ? L.material : 'custom'; };
+const choose = (id) => { const d = material(id); L.material = id; return use(d); };
 
 /* ---------------- okno klocków ---------------- */
 const shown = (f, v) => (f.type === 'range' ? (f.step < 1 ? v.toFixed(f.step < 0.01 ? 3 : f.step < 0.1 ? 2 : 1) : String(v)) + (f.unit || '') : '');
@@ -107,6 +106,8 @@ function use(d) { clearTimeout(timer); def = normalize(d); buildWindow(); return
 $('plain').onclick = () => { for (const [id, b] of Object.entries(BLOCKS)) def.blocks[id].on = !!b.on; use(def); };
 
 /* ---------------- pozostałe kontrolki ---------------- */
+$('material').append(new Option('Template (plain colour)', 'template'), ...Object.entries(MATERIALS).map(([id, m]) => new Option(m.label, id)), Object.assign(new Option('Own (changed)', 'custom'), { disabled: true }));
+$('material').onchange = () => choose($('material').value);
 Object.entries(LIGHTS).forEach(([id, l]) => $('light').append(new Option(l.label, id)));
 $('shape').onchange = () => { L.shape = $('shape').value; save(); setShape(); };
 $('light').onchange = () => { L.light = $('light').value; save(); stage.setLight(L.light); aim(); };
@@ -127,7 +128,7 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY)
 
 /* ---------------- dla AI ---------------- */
 // set(opis) — cały materiał (brak klocka = wyłączony); on(id, pola?) / off(id) — jeden klocek; get() — obecny opis; blocks() —
-// klocki i ich pola z zakresami; plain() — zwykły kolor; cost(). Obietnice kończą się, gdy zmianę widać.
+// klocki i ich pola z zakresami; materials() — materiały ze wzorca (same różnice); use(id) — wybór materiału; plain() — zwykły kolor; cost(). Obietnice kończą się, gdy zmianę widać.
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 function checkBlock(id, v) {
   if (typeof id !== 'string' || !Object.hasOwn(BLOCKS, id)) throw new Error(`no such block: ${typeof id === 'string' ? id.slice(0, 40) : typeof id} (blocks: ${Object.keys(BLOCKS).join(', ')})`);
@@ -150,11 +151,13 @@ function check(d) {
 }
 const with1 = (id, v) => ({ ...def, blocks: { ...def.blocks, [id]: { ...def.blocks[id], ...v } } });
 window.StackApi = {
-  async set(d) { check(d); await use(d); return brief(def); },
-  async on(id, fields) { checkBlock(id, fields); await use(with1(id, { ...fields, on: true })); return brief(def); },
-  async off(id) { checkBlock(id); await use(with1(id, { on: false })); return brief(def); },
-  async plain() { $('plain').onclick(); await last; return brief(def); },
-  get: () => brief(def),
+  async set(d) { check(d); await use(d); return differences(def); },
+  async on(id, fields) { checkBlock(id, fields); await use(with1(id, { ...fields, on: true })); return differences(def); },
+  async off(id) { checkBlock(id); await use(with1(id, { on: false })); return differences(def); },
+  async plain() { $('plain').onclick(); await last; return differences(def); },
+  async use(id) { await choose(id); return differences(def); },
+  materials: () => structuredClone({ template: { label: 'Template' }, ...MATERIALS }),
+  get: () => differences(def),
   blocks: () => Object.fromEntries(Object.values(BLOCKS).map((b) => [b.id, { label: b.label, note: b.note, needs: b.needs || null, fields: Object.fromEntries(Object.entries(fieldsOf(b)).map(([k, f]) => [k, f.type === 'range' ? { min: f.min, max: f.max, def: f.def } : f.type === 'choice' ? { options: f.options.map(([o]) => o), def: f.def } : { color: f.def }])) }])),
   cost: () => stack.cost(),
 };
