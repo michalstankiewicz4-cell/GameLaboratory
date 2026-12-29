@@ -1860,8 +1860,8 @@ window.GameLabCatalog =
       "name": "Phobias",
       "namePl": "Fobie",
       "doc": "pokazy/README.md",
-      "desc": "Monsters made of fears: the Hollower (trypophobia, clustered holes), the Snuffer, who puts out the light, and the One Outside, whose eye fills the window.",
-      "descPl": "Potwory zrobione z lęków: Dziuplak (trypofobia, skupiska otworów), Gaśnik, który gasi światło, i Zaokienny, którego oko nie mieści się w oknie.",
+      "desc": "Monsters made of fears: the Hollower (trypophobia, clustered holes), the Snuffer, who puts out the light, the One Outside, whose eye fills the window, and the Seamstress, who moves when you blink.",
+      "descPl": "Potwory zrobione z lęków: Dziuplak (trypofobia, skupiska otworów), Gaśnik, który gasi światło, Zaokienny, którego oko nie mieści się w oknie, i Krawcowa, która rusza się, gdy mrugniesz.",
       "kind": "lab",
       "kit": "WebGL 2",
       "phrases": [

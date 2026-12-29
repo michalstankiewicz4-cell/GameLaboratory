@@ -3,6 +3,7 @@ import { pokoj } from './pokoj.js';
 import { dziuplak } from './dziuplak.js';
 import { gasnik } from './gasnik.js';
 import { zaokienny } from './zaokienny.js';
+import { krawcowa, budujKr } from './krawcowa.js';
 import { budujDz } from './dziuplak.js';
 import { budujGa } from './gasnik.js';
 import { t, JEZ, zmien } from './jezyk.js';
@@ -10,16 +11,16 @@ const $ = (i) => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Ma
 const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const KJ = 'gameLab.pokazy.fobie.jakosc'; let jz = 'auto'; try { const q = localStorage.getItem(KJ); if (['auto', 'high', 'low'].includes(q)) jz = q; } catch {}
 /* nowy potwór: plik z tym samym interfejsem co dziuplak.js, wpis tutaj i w ID */
-const SPIS = [dziuplak, gasnik, zaokienny], ID = ['dziuplak', 'gasnik', 'zaokienny'], BUD = { dziuplak: budujDz, gasnik: budujGa }, S = { i: 0, zach: 'sam', pauza: false, cz: 0, ty: 0, pi: 0, zo: 1, cel: { ty: 0, pi: 0, zo: 1 }, tg: null };
+const SPIS = [dziuplak, gasnik, zaokienny, krawcowa], ID = ['dziuplak', 'gasnik', 'zaokienny', 'krawcowa'], BUD = { dziuplak: budujDz, gasnik: budujGa, krawcowa: budujKr }, S = { i: 0, zach: 'sam', pauza: false, cz: 0, ty: 0, pi: 0, zo: 1, cel: { ty: 0, pi: 0, zo: 1 }, tg: null };
 /* bryła potwora z wątku, a gdy przeglądarka go nie da — policzona tutaj */
 const bryly = {}, bryla = (id) => (bryly[id] ||= !BUD[id] ? Promise.resolve(null) : new Promise((ok, zle) => { const sam = () => { try { ok(BUD[id]()); } catch (e) { zle(e); } }; let w; try { w = new Worker(new URL('./watek.js', import.meta.url), { type: 'module' }); } catch { sam(); return; } w.onmessage = (e) => { ok(e.data); w.terminate(); }; w.onerror = () => { w.terminate(); sam(); }; w.postMessage(id); }));
 let G, C, A = null, sk = 1, sr = 16, kl = 0; const gotowe = [];
 
 function kadr() {
-  const k = A.kamera(), pion = innerWidth / innerHeight < .8, dl = k.dl * (pion ? k.pion : 1) / S.zo, ty = k.ty + S.ty, pi = clamp(k.pi + S.pi, -.28, 1.25); S.tg ||= [...k.cel];
-  const e = [S.tg[0] + Math.sin(ty) * Math.cos(pi) * dl, Math.max(.06, S.tg[1] + Math.sin(pi) * dl), S.tg[2] + Math.cos(ty) * Math.cos(pi) * dl], d = norm(S.tg.map((v, i) => v - e[i])), r = norm(cross(d, [0, 1, 0])), u = cross(r, d), h = Math.tan(k.fov * Math.PI / 360), w = h * innerWidth / innerHeight, n = .04, f = 30;
+  const k = A.kamera(), pion = innerWidth / innerHeight < .8, oczy = A.oczy /* kamera w oczach widza: obraca się w miejscu, a przybliża kątem widzenia */, dl = k.dl * (pion ? k.pion : 1) / (oczy ? 1 : S.zo), fov = oczy ? clamp(k.fov * (pion ? 1.25 : 1) / S.zo ** .8, 16, 95) : k.fov, ty = k.ty + S.ty, pi = clamp(k.pi + S.pi, -.28, 1.25); S.tg ||= [...k.cel];
+  const e = [S.tg[0] + Math.sin(ty) * Math.cos(pi) * dl, Math.max(.06, S.tg[1] + Math.sin(pi) * dl), S.tg[2] + Math.cos(ty) * Math.cos(pi) * dl], d = norm(S.tg.map((v, i) => v - e[i])), r = norm(cross(d, [0, 1, 0])), u = cross(r, d), h = Math.tan(fov * Math.PI / 360), w = h * innerWidth / innerHeight, n = .04, f = 30;
   const V = [r[0], u[0], -d[0], 0, r[1], u[1], -d[1], 0, r[2], u[2], -d[2], 0, 0, 0, 0, 1], P = [1 / w, 0, 0, 0, 0, 1 / h, 0, 0, 0, 0, -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0], vp = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let q = 0; q < 4; q++) vp[j * 4 + i] += P[q * 4 + i] * V[j * 4 + q];
-  const L = A.swiatlo(S.cz), mn = L.min || .5, ml = mn + (1 - mn) * L.moc; return { uVP: vp, uC: e, uT: S.cz, uLP: L.lp, uLk: L.pan.map((v) => v * L.moc), uLa: L.odb.map((v) => v * ml), uKc: L.cien, uSh: G.SH, tan: [w, h], k3: [...r, ...u, ...d.map((v) => -v)], ostro: Math.max(.2, A.ostrosc(e)), ap: k.ap, jas: L.jas, px: h * 2 / innerHeight, det: (jz === 'low' ? .5 : 1) * (jz === 'auto' ? Math.max(.55, sk) : 1) };
+  const L = A.swiatlo(S.cz), mn = L.min || .5, ml = mn + (1 - mn) * L.moc; return { uVP: vp, uC: e, uT: S.cz, uLP: L.lp, uLk: L.pan.map((v) => v * L.moc), uLa: L.odb.map((v) => v * ml), uKc: L.cien, uSh: G.SH, tan: [w, h], k3: [...r, ...u, ...d.map((v) => -v)], ostro: Math.max(.2, A.ostrosc(e)), ap: k.ap, jas: L.jas, mg: A.mrug ? A.mrug() : 0, px: h * 2 / innerHeight, det: (jz === 'low' ? .5 : 1) * (jz === 'auto' ? Math.max(.55, sk) : 1) };
 }
 function rysuj(dt) {
   const k = 1 - Math.exp(-dt * 8); for (const a of ['ty', 'pi', 'zo']) S[a] += (S.cel[a] - S[a]) * k; const st = S.pauza ? 0 : dt; S.cz += st; const kc = A.kamera().cel; if (S.tg) S.tg = S.tg.map((v, i) => mix(v, kc[i], 1 - Math.exp(-dt * 1.6)));

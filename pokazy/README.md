@@ -21,7 +21,7 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek; po polsku i angielsku | samo WebGL 2 |
 | [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
 | [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, SCP-999, pomarańczowy śluz, SCP-096 i SCP-131; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
-| [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia), Gaśnik (lęk przed ciemnością) i Zaokienny (lęk przed ogromem); po polsku i angielsku | samo WebGL 2 |
+| [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia), Gaśnik (lęk przed ciemnością), Zaokienny (lęk przed ogromem) i Krawcowa (lęk przed manekinami); po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
@@ -100,7 +100,9 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
   i celowo niesymetryczne (właściciel). Dziuplak (`dziuplak.js`): otwory rozrzucone losowo na skórze bez nachodzenia; w każdym shader liczy jamkę, ziarno albo oko; stopy stoją,
   dopóki ciało nie odjedzie za daleko, i wtedy robią krok. Gaśnik (`gasnik.js`): głowa jest nad kloszem, więc widać tylko oczy; sięga do żarówki, gasi ją i zmienia miejsce
   po ciemku. Światło ściemnia się płynnie, bez migania. Zaokienny (`zaokienny.js`) nie ma bryły: pole `okno: true` wycina otwór w ścianie, a noc, dom sąsiada, głowę,
-  powieki i oko liczą promienie w shaderze na płaszczyźnie szyby, w prawdziwej skali (gałka oczna ma promień 1,35 m). Na wejściu jest ostrzeżenie z wyborem potwora, żeby nikt nie trafił na skupiska otworów przypadkiem; obrazek w katalogu
+  powieki i oko liczą promienie w shaderze na płaszczyźnie szyby, w prawdziwej skali (gałka oczna ma promień 1,35 m).
+  Krawcowa (`krawcowa.js`) to sztywne części na 15 kościach i spis póz `POZY`: następna wchodzi w chwili zamkniętych powiek albo po pół sekundzie poza kadrem. Pole `oczy: true`
+  daje kamerę w miejscu widza, `mrug()` zamyka powieki w `silnik.js`, a taśma na szyi to dwa łańcuszki punktów, jedyna rzecz, która się przy niej rusza na oczach. Na wejściu jest ostrzeżenie z wyborem potwora, żeby nikt nie trafił na skupiska otworów przypadkiem; obrazek w katalogu
   też ich nie pokazuje. Bryły liczą się w wątku `watek.js` (kilka sekund). Zapisuje `gameLab.pokazy.fobie.jezyk` i `.jakosc`.
 - `krew/dane/bialka.bin`: z Protein Data Bank (CC0): 2BXG, 5DK3, 1EI3.
 - Reszta (pszczoła, pelikan, gołąb, dąb, komórki, krew, las, pikselowy bohater, świat z funkcji, siedem sposobów na kształt, Kreska) jest liczona kodem.

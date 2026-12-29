@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.216.0 — 2026-12-29 (Krawcowa w pokazie „Fobie”)
+
+- **Krawcowa** (lęk przed manekinami) w `pokazy/fobie/`: zszyta z części różnych manekinów, z trzema rękami i stojakiem zamiast nogi. Stoi nieruchomo, kiedy widz
+  patrzy; zmienia miejsce i pozę, gdy mrugnie albo odwróci wzrok. Kamera jest w oczach widza, a „Nie mrugaj” wyłącza mruganie.
+
 ## Program 0.215.0 — 2026-12-29 (Zaokienny w pokazie „Fobie”)
 
 - **Zaokienny** (lęk przed ogromem) w `pokazy/fobie/`: za oknem jest noc i ktoś, czyje oko ma 2,7 m średnicy. Podchodzi ciężkimi krokami, patrzy, zagląda do pokoju

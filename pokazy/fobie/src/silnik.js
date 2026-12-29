@@ -54,8 +54,8 @@ void main(){ vec4 c=cz(v); float r0=co(c.a); vec3 s=c.rgb; float w=1.; float f=f
 const F_JA = `#version 300 es
 precision highp float; in vec2 v; uniform sampler2D uA; uniform vec2 uPx; uniform float uPr; out vec4 o; void main(){ vec3 s=vec3(0); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec3 c=min(textureLod(uA,v+vec2(x,y)*uPx,0.).rgb,vec3(6.)); if(uPr>0.) c*=smoothstep(uPr,uPr*2.2,max(c.r,max(c.g,c.b))); s+=c*(x==0?2.:1.)*(y==0?2.:1.); } o=vec4(s/16.,1.); }`;
 const F_KO = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uA,uJ; uniform float uT,uBl; out vec4 o;
-void main(){ vec3 c=textureLod(uA,v,0.).rgb+textureLod(uJ,v,0.).rgb*.13; vec2 q=v*2.-1.; c*=1.-.30*dot(q,q)*.6; c*=uBl; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(c,c*vec3(.95,1.,1.04),(1.-l)*.5); c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/120.; o=vec4(c,1.); }`;
+precision highp float; in vec2 v; uniform sampler2D uA,uJ; uniform float uT,uBl,uMg; out vec4 o;
+void main(){ vec3 c=textureLod(uA,v,0.).rgb+textureLod(uJ,v,0.).rgb*.13; vec2 q=v*2.-1.; c*=1.-.30*dot(q,q)*.6; c*=uBl; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(c,c*vec3(.95,1.,1.04),(1.-l)*.5); /* powieki widza */ if(uMg>0.){ float l2=mix(1.75,-.25,uMg)-.35*q.x*q.x*(1.-uMg); c*=1.-smoothstep(l2-.22,l2+.06,abs(q.y)); } c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/120.; o=vec4(c,1.); }`;
 
 export function silnik(plotno) {
   const gl = plotno.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('webgl2'); gl.getExtension('OES_texture_float_linear');
@@ -86,5 +86,5 @@ export function silnik(plotno) {
     tlo() { kopia(); gl.bindFramebuffer(gl.FRAMEBUFFER, C.ms.fb); gl.viewport(0, 0, W, H); return C; },
     koniec(K) { kopia(); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); const px = [1 / W, 1 / H];
       uzyj(PR.ao); ust({ uD: C.gd, uPx: px, uTan: K.tan, uSk: H / 2 / K.tan[1] * .20 }); pelny(C.ao); uzyj(PR.gl); ust({ uA: C.sc, uD: C.gd, uO: C.ao, uPx: px, uOs: K.ostro, uAp: K.ap * H, uMx: H * .030 }); pelny(C.os);
-      uzyj(PR.ja); ust({ uA: C.os, uPx: [2 / W, 2 / H], uPr: 1.5 }); pelny(C.j1); ust({ uA: C.j1, uPx: [4 / W, 4 / H], uPr: 0 }); pelny(C.j2); ust({ uA: C.j2, uPx: [14 / W, 14 / H], uPr: 0 }); pelny(C.j3); ust({ uA: C.j3, uPx: [20 / W, 20 / H], uPr: 0 }); pelny(C.j2); uzyj(PR.ko); ust({ uA: C.os, uJ: C.j2, uT: K.uT % 7, uBl: K.jas }); pelny(null); } };
+      uzyj(PR.ja); ust({ uA: C.os, uPx: [2 / W, 2 / H], uPr: 1.5 }); pelny(C.j1); ust({ uA: C.j1, uPx: [4 / W, 4 / H], uPr: 0 }); pelny(C.j2); ust({ uA: C.j2, uPx: [14 / W, 14 / H], uPr: 0 }); pelny(C.j3); ust({ uA: C.j3, uPx: [20 / W, 20 / H], uPr: 0 }); pelny(C.j2); uzyj(PR.ko); ust({ uA: C.os, uJ: C.j2, uT: K.uT % 7, uBl: K.jas, uMg: K.mg || 0 }); pelny(null); } };
 }

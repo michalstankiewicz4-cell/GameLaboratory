@@ -7,6 +7,7 @@
 - „SCP w celi”: SCP-131.
 - „Fobie”: nowy pokaz, Dziuplak i Gaśnik.
 - „Fobie”: Zaokienny.
+- „Fobie”: Krawcowa.
 
 ## 2026-12-28
 
