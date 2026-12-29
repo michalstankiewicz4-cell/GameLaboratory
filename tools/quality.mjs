@@ -10,6 +10,7 @@
 // Wynik: tools/out/quality/report.json i report.md, podsumowanie na ekranie. Kod wyjścia: 0 — sprawdzony cały zakres,
 // bez błędów; 1 — błędy; 2 — kontrola niepełna (reguła nie przeszła własnych próbek, brak Playwright, żadnych stron,
 // strona się nie otworzyła albo nie skończyła ładowania). Zielony wynik nigdy nie znaczy „nic nie sprawdzono”.
+//   node tools/quality.mjs --help — ten opis, bez sprawdzania
 //   node tools/quality.mjs [--static] [--browser] [--pages=wzorzec,…] [--modes=clean,values,json,mutate,api,saves,leak,tests,race] [--jobs=4]
 //                          [--settle=2500] [--timeout=60000] [--shard=1/4] [--out=tools/out/quality]
 //                          [--changed[=commit]] [--first=historia] [--merge=folder]
@@ -41,6 +42,11 @@ import { scripts } from './shared/html.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const flag = (k) => process.argv.includes(`--${k}`);
+// pomoc: opis z góry tego pliku, bez żadnego sprawdzania
+if (flag('help') || process.argv.includes('-h')) {
+  const L = readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1);
+  console.log(L.slice(0, L.findIndex((l) => !l.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0);
+}
 const onlyStatic = flag('static'), onlyBrowser = flag('browser');
 const doStatic = !onlyBrowser || onlyStatic, doBrowser = !onlyStatic || onlyBrowser;
 const MERGE = arg('merge', null), changed = process.argv.find((x) => x === '--changed' || x.startsWith('--changed='));

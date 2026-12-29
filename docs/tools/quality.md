@@ -6,6 +6,7 @@ w stronach, kolejność dziennika, strony spoza katalogu i — w przeglądarce �
 każdej strony, także z zepsutym zapisem w pamięci przeglądarki.
 
 ```
+node tools/quality.mjs --help             # opis opcji, niczego nie sprawdza
 node tools/quality.mjs                    # całość: statyczna + przeglądarka
 node tools/quality.mjs --static           # tylko statyczna (kilka sekund, bez Playwright)
 node tools/quality.mjs --browser --pages=labs/water,editor   # przeglądarka, tylko strony z tym fragmentem adresu

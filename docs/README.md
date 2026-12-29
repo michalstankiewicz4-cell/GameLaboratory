@@ -3,7 +3,7 @@
 **Dla AI, które korzysta z GameLaboratory: [guides/ai.md](guides/ai.md)** — jak pracować, co jest, API sceny
 i laboratoriów, przepisy, granice.
 
-Mapa dokumentacji. Zasady pracy: [`../CLAUDE.md`](../CLAUDE.md); zmiany: [`../CHANGELOG.md`](../CHANGELOG.md);
+Mapa dokumentacji. Opis projektu na stronie repozytorium (angielski i polski): [`../README.md`](../README.md). Zasady pracy: [`../CLAUDE.md`](../CLAUDE.md); zmiany: [`../CHANGELOG.md`](../CHANGELOG.md);
 UI (paski, okna, konsola, karta ładowania, style, motywy Dzień i Noc): [`../ui/README.md`](../ui/README.md);
 plany: [`../TODO.md`](../TODO.md); współpraca AI (role, jak zgłaszać błędy, częste błędy AI w modelach):
 [`../AI_COLLABORATION.md`](../AI_COLLABORATION.md).

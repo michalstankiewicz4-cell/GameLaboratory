@@ -45,6 +45,9 @@ export default async function tests(env) {
     { id: 'P-311', name: 'adresy strony liczą się od <base>', async run(t) {
       let r = await paths({ 'labs/a.html': '<base href="../assets/"><script src="good.js"></script>', 'assets/good.js': '' }); t.ok(!loads(r).length, `z base: ${loads(r)}`); r = await paths({ 'labs/a.html': '<base href="../assets/"><script src="good.js"></script>', 'labs/good.js': '' }); t.ok(loads(r).length === 1, 'plik tylko obok strony: zgłoszony');
     } },
+    { id: 'N-help', name: 'quality.mjs --help pokazuje opis i niczego nie sprawdza', async run(t) {
+      for (const a of ['--help', '-h']) { const r = await quality([a]); t.ok(r.code === 0 && !r.report && r.out.includes('--shard=i/n') && !/static:|browser:/.test(r.out), `${a}: kod ${r.code}, raport ${r.report ? 'jest' : 'nie ma'}`); }
+    } },
     { id: 'P-313', name: 'wykluczenie docs/history nie obejmuje docs/historyette.md', async run(t) {
       const bad = 'patrz `js/nie-ma.js`', r = await paths({ 'docs/plain.md': bad, 'docs/historyette.md': bad, 'docs/history/forge.md': bad }), L = r.out.split('\n').filter((l) => /^missing docs/.test(l)); t.ok(L.length === 2 && L.some((l) => /historyette/.test(l)), L.map((l) => l.slice(8, 40)).join('; '));
     } },
