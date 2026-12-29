@@ -84,6 +84,15 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   jedna ramka „Render”, a shadery są w kilkudziesięciu plikach, część w modelach. Propozycja: podział według tego, za co shader odpowiada —
   powierzchnia (materiały), światło (słońce, lampy, cienie, odbicia), efekty, natura (woda, niebo, mgła) — a model ma tylko kształt i nazwę
   materiału. Wyjątki (planety, czarna dziura) z własnym shaderem. Najpierw sam schemat, kod stopniowo.
+
+  ```
+  SCENA ─► WYGLĄD ─────────────────────────────► RENDER ─► WYGLĄD KAMERY ─► ekran
+           ├ Powierzchnia: materiały z klocków
+           ├ Światło: słońce, lampy, cienie, odbicia
+           ├ Efekty: ogień, dym, wybuchy
+           └ Natura: woda, niebo, mgła
+  ```
+
   - Do rozstrzygnięcia (wątpliwość właściciela): czy laboratorium jest tylko podglądem tego, jak rzecz wygląda w grze, czy miejscem, z którego
     gra ją bierze.
   - **Materiał z klocków w silniku** (laboratorium testowe 0.2.0, na razie niepołączone): zapis pod nazwą jako zasób, wybór w scenie obok MatKit,
