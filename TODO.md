@@ -80,6 +80,17 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   ○ lip-sync (wizemy).
 - **HLSL / GLSL**: GameLaboratory pisze shadery w GLSL (WebGL2, three.js r186); HLSL dotyczy DirectX — do omówienia,
   czy i jak (np. przy WebGPU: WGSL).
+- **Wygląd jako osobna część silnika** (właściciel, 2026-12-29: do przemyślenia; propozycja Claude'a, nic nie zaczęte). Dziś na schemacie jest
+  jedna ramka „Render”, a shadery są w kilkudziesięciu plikach, część w modelach. Propozycja: podział według tego, za co shader odpowiada —
+  powierzchnia (materiały), światło (słońce, lampy, cienie, odbicia), efekty, natura (woda, niebo, mgła) — a model ma tylko kształt i nazwę
+  materiału. Wyjątki (planety, czarna dziura) z własnym shaderem. Najpierw sam schemat, kod stopniowo.
+  - Do rozstrzygnięcia (wątpliwość właściciela): czy laboratorium jest tylko podglądem tego, jak rzecz wygląda w grze, czy miejscem, z którego
+    gra ją bierze.
+  - **Materiał z klocków w silniku** (laboratorium testowe 0.2.0, na razie niepołączone): zapis pod nazwą jako zasób, wybór w scenie obok MatKit,
+    potem modele rodzina po rodzinie.
+  - Przeciw powtarzaniu się kafelka: duże, delikatne plamy na wierzchu, niezależne od kafelka (dodatek do klocka „Ukryj powtórzenia”).
+- **Szwy kafelków w MatKit** (znalezione 2026-12-29, czeka na decyzję): stal szczotkowana (najmocniej), aluminium, miedź, tynk i śladowo papier —
+  szum nie wraca do początku na brzegu kafelka; drewno naprawione w 0.221.2.
 
 ## Pomysły (właściciel, czekają na decyzję)
 - [ ] **Trawa 3D na płaskim gruncie** (właściciel, 2026-12-19 — decyzja na potem): z bliska płaski grunt sceny bazowej
