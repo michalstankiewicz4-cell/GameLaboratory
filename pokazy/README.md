@@ -20,7 +20,7 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
 | [`dab/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/dab/) | Dąb od żołędzia, z tempem czasu i porami roku | three.js |
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek; po polsku i angielsku | samo WebGL 2 |
 | [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
-| [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, SCP-999, pomarańczowy śluz, i SCP-096; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
+| [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, SCP-999, pomarańczowy śluz, SCP-096 i SCP-131; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
 | [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia) i Gaśnik (lęk przed ciemnością); po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
@@ -93,7 +93,9 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
   zwykłego lisa. SCP-096 (`wstydliwy.js`, kości i bryła w `bryla.js`,
   liczone w wątku `watek.js`): z opisu są wzrost, długość ramion, brak barwnika, szczęka, stalowa cela bez kamer, chodzenie wzdłuż ściany i reakcja na widok twarzy; cela ma
   nasze 4 × 3 × 3 m zamiast 5 × 5 × 5 m, a minuty krzyku trwają kilka sekund. Twarz jest „widziana”, gdy głowa jest w kadrze i patrzy w stronę kamery przez 0,45 s. Zamiast
-  ataku obraz gaśnie. Pominięte brutalne wątki opisów. Folder jest na licencji CC BY-SA 3.0. Zapisuje `gameLab.pokazy.scp.jezyk` i `.jakosc`.
+  ataku obraz gaśnie. Pominięte brutalne wątki opisów. SCP-131 (`straczki.js`):
+  z opisu są wzrost, barwy, niebieskie oko bez mrugania, koło, brak hamulców, jazda po ścianach i to, że potrzebują tylko czegoś do patrzenia; piłka, karton i telewizor
+  z akwarium są od nas. Podłoga i lewa ściana są rozwinięte na jedną płaszczyznę, więc jazda po obu liczy się tak samo. Folder jest na licencji CC BY-SA 3.0. Zapisuje `gameLab.pokazy.scp.jezyk` i `.jakosc`.
 - `fobie/`: ten sam silnik obrazu (kopia, z lampą na kablu zamiast panelu), stary pokój w `pokoj.js`, wspólne bryły i kości w `bryla.js`. Potwory są wymyślone przez Claude'a
   i celowo niesymetryczne (właściciel). Dziuplak (`dziuplak.js`): otwory rozrzucone losowo na skórze bez nachodzenia; w każdym shader liczy jamkę, ziarno albo oko; stopy stoją,
   dopóki ciało nie odjedzie za daleko, i wtedy robią krok. Gaśnik (`gasnik.js`): głowa jest nad kloszem, więc widać tylko oczy; sięga do żarówki, gasi ją i zmienia miejsce

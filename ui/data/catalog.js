@@ -1831,8 +1831,8 @@ window.GameLabCatalog =
       "name": "SCP in containment",
       "namePl": "SCP w celi",
       "doc": "pokazy/README.md",
-      "desc": "SCP-953, a vixen with nine tails, SCP-999, a friendly orange slime, and SCP-096, whose face you should not see. Based on the SCP Wiki.",
-      "descPl": "SCP-953, lisica z dziewięcioma ogonami, SCP-999, przyjazny pomarańczowy śluz, i SCP-096, którego twarzy lepiej nie oglądać. Na podstawie SCP Wiki.",
+      "desc": "SCP-953, a vixen with nine tails, SCP-999, a friendly orange slime, SCP-096, whose face you should not see, and SCP-131, two teardrops on wheels. Based on the SCP Wiki.",
+      "descPl": "SCP-953, lisica z dziewięcioma ogonami, SCP-999, przyjazny pomarańczowy śluz, SCP-096, którego twarzy lepiej nie oglądać, i SCP-131, dwie krople na kółku. Na podstawie SCP Wiki.",
       "kind": "lab",
       "kit": "WebGL 2",
       "phrases": [

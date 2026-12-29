@@ -3,12 +3,13 @@ import { pokoj } from './pokoj.js';
 import { lis } from './lis.js';
 import { sluz } from './sluz.js';
 import { wstydliwy } from './wstydliwy.js';
+import { straczki } from './straczki.js';
 import { t, JEZ, zmien } from './jezyk.js';
 const $ = (i) => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
 const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const KJ = 'gameLab.pokazy.scp.jakosc'; let jz = 'auto'; try { const q = localStorage.getItem(KJ); if (['auto', 'high', 'low'].includes(q)) jz = q; } catch {}
 /* nowy SCP: plik z tym samym interfejsem co lis.js i wpis tutaj (numer na przycisk, przepis) */
-const SPIS = [['953', lis], ['999', sluz], ['096', wstydliwy]], S = { i: 0, zach: 'sam', pauza: false, cz: 0, ty: 0, pi: 0, zo: 1, cel: { ty: 0, pi: 0, zo: 1 }, tg: null };
+const SPIS = [['953', lis], ['999', sluz], ['096', wstydliwy], ['131', straczki]], S = { i: 0, zach: 'sam', pauza: false, cz: 0, ty: 0, pi: 0, zo: 1, cel: { ty: 0, pi: 0, zo: 1 }, tg: null };
 let G, C, A = null, sk = 1, sr = 16, kl = 0; const gotowe = [];
 
 function kadr() {

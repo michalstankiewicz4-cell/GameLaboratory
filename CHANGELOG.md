@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.214.0 — 2026-12-29 (SCP-131 w pokazie „SCP w celi”)
+
+- **SCP-131** w `pokazy/scp/`: dwie krople wysokości 30 cm, pomarańczowa i musztardowa, każda z niebieskim okiem i kółkiem. Patrzą na widza, ścigają się, wjeżdżają
+  na ścianę i oglądają telewizor. Jazda bez hamulców: przechyły, zderzenia i czubek na sprężynie; piłkę da się popchnąć tylko im.
+
 ## Program 0.213.0 — 2026-12-29 (SCP-096 w pokazie „SCP w celi”)
 
 - **SCP-096** w `pokazy/scp/`: 2,38 m wzrostu, ramiona po 1,5 m, stalowa cela bez kamery. Chodzi wzdłuż ściany z głową odwróconą od widza; kiedy kamera zobaczy

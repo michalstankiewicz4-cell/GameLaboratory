@@ -4,6 +4,7 @@
 
 - „SCP w celi”: nowy pokaz, SCP-953 i SCP-999.
 - „SCP w celi”: SCP-096.
+- „SCP w celi”: SCP-131.
 - „Fobie”: nowy pokaz, Dziuplak i Gaśnik.
 
 ## 2026-12-28
