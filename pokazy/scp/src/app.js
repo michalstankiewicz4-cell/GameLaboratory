@@ -10,7 +10,7 @@ const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l
 const KJ = 'gameLab.pokazy.scp.jakosc'; let jz = 'auto'; try { const q = localStorage.getItem(KJ); if (['auto', 'high', 'low'].includes(q)) jz = q; } catch {}
 /* nowy SCP: plik z tym samym interfejsem co lis.js i wpis tutaj (numer na przycisk, przepis) */
 const SPIS = [['953', lis], ['999', sluz], ['096', wstydliwy], ['131', straczki]], S = { i: 0, zach: 'sam', pauza: false, cz: 0, ty: 0, pi: 0, zo: 1, cel: { ty: 0, pi: 0, zo: 1 }, tg: null };
-let G, C, A = null, sk = 1, sr = 16, kl = 0; const gotowe = [];
+let G, C, A = null, sk = 1, sr = 16, kl = 0, wgore = false, sufit = 1 /* wyżej jakość „auto” już nie próbuje */; const gotowe = [];
 
 function kadr() {
   const k = A.kamera(), pion = innerWidth / innerHeight < .8, dl = k.dl * (pion ? k.pion : 1) / S.zo, ty = k.ty + S.ty, pi = clamp(k.pi + S.pi, .015, 1.25); S.tg ||= [...k.cel];
@@ -27,18 +27,18 @@ function rysuj(dt) {
 }
 let ost = 0; function klatka(tt) {
   if (!window.__reczne) requestAnimationFrame(klatka); const dt = Math.min((tt - ost) / 1000 || .016, .1); ost = tt; if (!A || document.hidden) return; rysuj(Math.min(dt, .05)); sr += (dt * 1000 - sr) * .06; kl++;
-  if (jz === 'auto' && kl > 50 && kl % 25 === 0) { if (sr > 24 && sk > .45) { sk *= .86; kl = 1; } else if (sr < 13 && sk < 1) { sk = Math.min(1, sk * 1.08); kl = 1; } }
+  if (jz === 'auto' && kl > 50 && kl % 25 === 0) { if (sr > 24 && sk > .45) { if (wgore) sufit = Math.min(sufit, sk * .93); wgore = false; sk *= .86; kl = 1; } else if (sr < 13 && sk * 1.08 <= sufit + .001) { sk = Math.min(1, sk * 1.08); wgore = true; kl = 1; } }
 }
 async function wybierz(i) {
   S.i = i; S.zach = 'sam'; oznacz(); $('zas').className = 'on'; await new Promise((r) => setTimeout(r, window.__reczne ? 0 : 260)); if (S.i !== i) return;
-  if (!gotowe[i]) { const a = await SPIS[i][1](G); if (S.i !== i) return; a.me = C.meble(a.meble); a.tx = C.napis(a.napis); gotowe[i] = a; } A = gotowe[i]; S.tg = null; Object.assign(S.cel, { ty: 0, pi: 0, zo: 1 }); Object.assign(S, { ty: 0, pi: 0, zo: 1 }); $('tyt').textContent = 'SCP-' + A.nr; $('kla').textContent = t(A.id + '_k'); $('opis').textContent = t(A.id); $('zro').textContent = t('zrodlo', `„SCP-${A.nr}” (${A.autor})`); $('zro').href = 'https://scp-wiki.wikidot.com/scp-' + A.nr; document.title = 'SCP-' + A.nr;
+  if (!gotowe[i]) { const a = await SPIS[i][1](G); if (S.i !== i) return; a.me = C.meble(a.meble); a.tx = C.napis(a.napis); gotowe[i] = a; } A = gotowe[i]; S.tg = null; sufit = 1; kl = 0; Object.assign(S.cel, { ty: 0, pi: 0, zo: 1 }); Object.assign(S, { ty: 0, pi: 0, zo: 1 }); $('tyt').textContent = 'SCP-' + A.nr; $('kla').textContent = t(A.id + '_k'); $('opis').textContent = t(A.id); $('zro').textContent = t('zrodlo', `„SCP-${A.nr}” (${A.autor})`); $('zro').href = 'https://scp-wiki.wikidot.com/scp-' + A.nr; document.title = 'SCP-' + A.nr;
   $('zac').replaceChildren(...['sam', ...A.zachowania].map((z) => { const b = document.createElement('button'); b.textContent = t(z); b.dataset.z = z; b.onclick = () => { S.zach = z; oznacz(); }; return b; })); oznacz(); $('zas').className = '';
 }
 const oznacz = () => { document.querySelectorAll('#scp button').forEach((b, i) => b.setAttribute('aria-pressed', i === S.i)); document.querySelectorAll('#zac button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.z === S.zach)); };
 function guziki() {
   document.documentElement.lang = JEZ; document.title = t('tyt'); $('scp').setAttribute('aria-label', t('wybor')); $('zac').setAttribute('aria-label', t('zach')); SPIS.forEach(([n], i) => { const b = document.createElement('button'); b.textContent = 'SCP-' + n; b.onclick = () => { if (i !== S.i) wybierz(i); }; $('scp').append(b); });
   const p = $('pau'); p.textContent = t('pauza'); p.setAttribute('aria-pressed', false); p.onclick = () => { S.pauza = !S.pauza; p.setAttribute('aria-pressed', S.pauza); };
-  const ja = $('jak'); ja.setAttribute('aria-label', t('jak')); for (const [v, n] of [['auto', 'auto'], ['high', 'wys'], ['low', 'nis']]) ja.append(new Option(t('jak') + ': ' + t(n), v)); ja.value = jz; ja.onchange = () => { jz = ja.value; sk = 1; kl = 0; try { localStorage.setItem(KJ, jz); } catch {} };
+  const ja = $('jak'); ja.setAttribute('aria-label', t('jak')); for (const [v, n] of [['auto', 'auto'], ['high', 'wys'], ['low', 'nis']]) ja.append(new Option(t('jak') + ': ' + t(n), v)); ja.value = jz; ja.onchange = () => { jz = ja.value; sk = 1; kl = 0; sufit = 1; wgore = false; try { localStorage.setItem(KJ, jz); } catch {} };
   const j = $('jez'); j.textContent = JEZ === 'pl' ? 'EN' : 'PL'; j.setAttribute('aria-label', JEZ === 'pl' ? 'English' : 'Polski'); j.onclick = () => zmien(JEZ === 'pl' ? 'en' : 'pl'); $('hin').textContent = t('przec'); $('kon').textContent = t('sygnal'); setTimeout(() => $('hin')?.classList.add('koniec'), 7000);
   const c = $('c'), P = new Map(); let roz = 0; c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); roz = 0; $('hin').classList.add('koniec'); }; const pu = (e) => { P.delete(e.pointerId); roz = 0; }; c.onpointerup = pu; c.onpointercancel = pu; const zoom = (k) => { S.cel.zo = clamp(S.cel.zo * k, .55, 4); };
   c.onpointermove = (e) => { const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size > 1) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (roz) zoom(d / roz); roz = d; return; } const s = 3 / innerHeight; S.cel.ty -= dx * s; S.cel.pi = clamp(S.cel.pi + dy * s, -.5, 1.1); };

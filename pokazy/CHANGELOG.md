@@ -8,6 +8,7 @@
 - „Fobie”: nowy pokaz, Dziuplak i Gaśnik.
 - „Fobie”: Zaokienny.
 - „Fobie”: Krawcowa.
+- „Fobie”: Krawcowa ostra i płynniejsza; tańsze rozmycie tła, także w „SCP w celi”.
 
 ## 2026-12-28
 

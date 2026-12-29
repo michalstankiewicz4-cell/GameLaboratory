@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.216.1 — 2026-12-29 (Krawcowa: ostrość i płynność)
+
+- **Krawcowa** (`pokazy/fobie/`): kamera obraca się w miejscu, a nie po kole, więc nie wjeżdża już do środka manekina; ostrość jest na tym, co jest na wprost; manekiny
+  w tle mają rzadszą siatkę.
+- „Fobie” i „SCP w celi”: tańsze rozmycie tła, a jakość „auto” nie skacze w górę i w dół.
+
 ## Program 0.216.0 — 2026-12-29 (Krawcowa w pokazie „Fobie”)
 
 - **Krawcowa** (lęk przed manekinami) w `pokazy/fobie/`: zszyta z części różnych manekinów, z trzema rękami i stojakiem zamiast nogi. Stoi nieruchomo, kiedy widz
