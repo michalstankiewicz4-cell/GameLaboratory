@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.213.0 — 2026-12-29 (SCP-096 w pokazie „SCP w celi”)
+
+- **SCP-096** w `pokazy/scp/`: 2,38 m wzrostu, ramiona po 1,5 m, stalowa cela bez kamery. Chodzi wzdłuż ściany z głową odwróconą od widza; kiedy kamera zobaczy
+  jego twarz, zasłania ją, krzyczy i biegnie do patrzącego, a obraz z celi znika. Potem siada plecami do kamery i wszystko zaczyna się od nowa.
+
 ## Program 0.212.0 — 2026-12-29 (pokazy „SCP w celi” i „Fobie”)
 
 - **Pokaz „SCP w celi”** (`pokazy/scp/`): cela 4 × 3 × 3 m i przełącznik SCP. **SCP-953**, lisica z dziewięcioma ogonami (futro z warstw, ogony na sprężynach;

@@ -20,7 +20,7 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
 | [`dab/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/dab/) | Dąb od żołędzia, z tempem czasu i porami roku | three.js |
 | [`mikroskop/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/mikroskop/) | Podział komórek i powstawanie tkanek; po polsku i angielsku | samo WebGL 2 |
 | [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
-| [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, i SCP-999, pomarańczowy śluz; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
+| [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, SCP-999, pomarańczowy śluz, i SCP-096; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
 | [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia) i Gaśnik (lęk przed ciemnością); po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
@@ -85,12 +85,15 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
 - `ziemia/`: główny [`LICENSE`](../LICENSE), część 4.
 - `scp/`: jedna cela (`pokoj.js`) i spis SCP w `app.js` (`SPIS`); nowy SCP to plik z tym samym interfejsem co `lis.js`: `meble`, `napis`, `swiatlo`, `kamera`,
-  `krok`, `cien`, `rysuj`, `zachowania`, a do tego teksty w `jezyk.js`, wpis w `LICENSE` i numer w `guziki()`. `silnik.js`: jeden panel w suficie liczony dokładnym wzorem,
+  `krok`, `cien`, `rysuj`, `zachowania`, a do tego teksty w `jezyk.js`, wpis w `LICENSE` i wiersz w `SPIS`. `silnik.js`: jeden panel w suficie liczony dokładnym wzorem,
   cienie o miękkości z wymiarów panelu, zasłanianie w kątach, głębia ostrości. SCP-953: `lis-cialo.js` buduje siatkę z prostych kształtów na kościach (wymiary lisa rudego,
   8 kg), `lis-ruch.js` liczy pozy, chód (nogi z odwrotnej kinematyki) i ogony na sprężynach, `lis.js` rysuje futro z warstw. SCP-999: kule na sprężynach zlane w jeden
   kształt, liczony promieniami w shaderze; światło wchodzi w głąb i gaśnie według grubości. Z opisów na SCP Wiki wzięte są: cela, futon, koce, woda, wątroba, książka
   i wino śliwkowe jako nagrody, wymiary i masa śluzu, słodycze, dwa ramiona do uścisku i trzecie do głaskania. Od nas: wygląd celi i napisy na ścianie, barwa futra
-  zwykłego lisa. Pominięte brutalne wątki opisu SCP-953. Folder jest na licencji CC BY-SA 3.0. Zapisuje `gameLab.pokazy.scp.jezyk` i `.jakosc`.
+  zwykłego lisa. SCP-096 (`wstydliwy.js`, kości i bryła w `bryla.js`,
+  liczone w wątku `watek.js`): z opisu są wzrost, długość ramion, brak barwnika, szczęka, stalowa cela bez kamer, chodzenie wzdłuż ściany i reakcja na widok twarzy; cela ma
+  nasze 4 × 3 × 3 m zamiast 5 × 5 × 5 m, a minuty krzyku trwają kilka sekund. Twarz jest „widziana”, gdy głowa jest w kadrze i patrzy w stronę kamery przez 0,45 s. Zamiast
+  ataku obraz gaśnie. Pominięte brutalne wątki opisów. Folder jest na licencji CC BY-SA 3.0. Zapisuje `gameLab.pokazy.scp.jezyk` i `.jakosc`.
 - `fobie/`: ten sam silnik obrazu (kopia, z lampą na kablu zamiast panelu), stary pokój w `pokoj.js`, wspólne bryły i kości w `bryla.js`. Potwory są wymyślone przez Claude'a
   i celowo niesymetryczne (właściciel). Dziuplak (`dziuplak.js`): otwory rozrzucone losowo na skórze bez nachodzenia; w każdym shader liczy jamkę, ziarno albo oko; stopy stoją,
   dopóki ciało nie odjedzie za daleko, i wtedy robią krok. Gaśnik (`gasnik.js`): głowa jest nad kloszem, więc widać tylko oczy; sięga do żarówki, gasi ją i zmienia miejsce

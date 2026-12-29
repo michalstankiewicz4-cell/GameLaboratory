@@ -18,10 +18,12 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2)
 void main(){ vP=aP; vN=aN; vB=aB; vU=aU; vM=aM; gl_Position=uCi>.5?wCien(aP):uVP*vec4(aP-uC,1.); }`;
 /* wzory: 1 ściana, 2 podłoga, 3 sufit, 4 stal, 5 lakier, 6 tkanina, 7 koc, 8 woda, 9 napis, 10 panel, 11 dioda, 12 pasy, 13 gładkie szkło, 14 wątroba, 15 papier */
 const F_R = WSP + WYJ + SWI + `
-in vec3 vP,vN,vB; in vec2 vU; flat in vec4 vM; uniform sampler2D uTx; uniform vec3 uDi;
+in vec3 vP,vN,vB; in vec2 vU; flat in vec4 vM; uniform sampler2D uTx; uniform vec3 uDi; uniform float uSt;
 void main(){ vec3 V=uC-vP; float d=length(V); V/=d; vec3 N=normalize(vN),P=vP,a=vB; if(dot(N,V)<0.) N=-N; vec3 N0=N; float r=vM.x,m=vM.y,ao=1.,b=.004,al=1.; int w=int(vM.z+.5);
   if(w==10){ float x=abs(fract(P.x*8.)-.5); oD=vec4(d); o=vec4(uLk*mix(.72,1.,smoothstep(.02,.07,x)),1.); return; }
   if(w==11){ o=vec4(uDi*(.5+1.2*pow(max(dot(N,V),0.),2.)),1.); oD=vec4(d); return; }
+  /* stalowa cela (096): blachy 1 × 1 m, spawy i ślady po przeglądach zamiast betonu */
+  if(uSt>.5&&(w==1||w==3||w==2)){ vec2 q=w!=1?P.xz+vec2(2.,1.5):abs(N.x)>.5?vec2(P.z+1.5,P.y):vec2(P.x+2.,P.y); vec2 g=q,f=abs(fract(g+.5)-.5); float sp=min(f.x,f.y),e=fwidth(q.x)+fwidth(q.y),os=f.x<f.y?q.y:q.x; float h=h31(vec3(floor(g),float(w)+N.x)); float n=fbm(P*1.9+h*7.),n2=fbm(P*9.),sz_=mix(sz(vec3(q.x*1.5,q.y*170.,h*9.)),.5,smoothstep(.2,.9,e*85.)); a=vec3(.40,.42,.43)*(.72+.30*h)*(.70+.5*n)*(.92+.14*sz_); float sw=1.-smoothstep(.005,.011+e*.4,sp),lu=sz(P*70.); a=mix(a,vec3(.30,.31,.32)*(.7+.5*lu),sw*.75); float od=(1.-smoothstep(.008,.085,sp))*smoothstep(.35,.7,n2); a=mix(a,vec3(.20,.155,.125),od*.35); m=.80-.35*od; r=.38+.20*n+.10*sz_; float rd=smoothstep(.70,.80,fbm(P*4.+20.)); a=mix(a,vec3(.16,.13,.11),rd*.35); m*=1.-rd*.7; r=mix(r,.85,rd); if(w==2){ float wy=smoothstep(.35,.75,fbm(vec3(P.x*1.2,3.,P.z*5.)))*(1.-smoothstep(.25,.55,abs(P.z+.78))); a=mix(a*.62,a*.95,wy); r=mix(r+.06,.30,wy); } vec3 gr=vec3(sz(P*5.+vec3(.3,0,0))-sz(P*5.-vec3(.3,0,0)),sz(P*5.+vec3(0,.3,0))-sz(P*5.-vec3(0,.3,0)),sz(P*5.+vec3(0,0,.3))-sz(P*5.-vec3(0,0,.3))); gr-=N*dot(gr,N); N=normalize(N-gr*.035); b=.004; a*=mix(.7,1.,smoothstep(0.,.25,w==1?P.y:1.)); w=20; }
   if(w==1||w==3){ vec2 q=abs(N.x)>.5?vec2(P.z+1.5,P.y):w==3?P.xz+vec2(2.,1.5):vec2(P.x+2.,P.y); vec2 s=w==3?vec2(1.):vec2(1.,1.),g=q/s,f=abs(fract(g+.5)-.5)*s; float sp=min(f.x,f.y),e=fwidth(q.x)+fwidth(q.y); vec3 id=vec3(floor(g),abs(N.x)*3.+N.x);
     float n=fbm(P*2.3+id*3.1),n2=fbm(P*11.),n3=sz(P*95.),po=smoothstep(.80,.86,sz(P*85.+id))*smoothstep(.5,.75,sz(P*5.)); a*=(.80+.20*h31(id+.5))*(.74+.42*n)*(.93+.14*n2)*(.96+.08*n3); a*=1.-.45*po;
     float sm=smoothstep(.35,.75,fbm(vec3(q.x*5.,q.y*.55,id.z)))*(1.-smoothstep(0.,2.6,3.-P.y)*.6); a*=1.-.16*sm; a=mix(a*.86,a,smoothstep(0.,.35,P.y+.10*n)); 
@@ -36,7 +38,7 @@ void main(){ vec3 V=uC-vP; float d=length(V); V/=d; vec3 N=normalize(vN),P=vP,a=
   if(w==9){ float t=texture(uTx,vU).r; t*=smoothstep(.20,.42,fbm(P*9.)*.6+sz(P*60.)*.4+.10); if(t<.02) discard; float n=fbm(P*2.3); a=mix(vec3(.30,.31,.30)*(.74+.42*n),vB,1.); al=t; }
   if(w==14){ a*=.7+.6*fbm(P*22.); vec3 gr=vec3(sz(P*50.+vec3(.3,0,0))-sz(P*50.-vec3(.3,0,0)),0.,sz(P*50.+vec3(0,0,.3))-sz(P*50.-vec3(0,0,.3))); N=normalize(N-gr*.25); }
   if(w==15){ a*=.80+.25*sin(P.y*2600.)*.5+.1; }
-  float c=w==3?1.:cien(P,N0,b); if(w==8){ vec3 gr=vec3(sin(P.x*60.+uT*1.3)+sin(P.z*47.-uT),0.,cos(P.z*52.+uT*1.1)); N=normalize(N+gr*.006); }
+  b=max(b,.012*(1.-abs(N0.y))); float c=int(vM.z+.5)==3?1.:cien(P,N0,b); if(w==8){ vec3 gr=vec3(sin(P.x*60.+uT*1.3)+sin(P.z*47.-uT),0.,cos(P.z*52.+uT*1.1)); N=normalize(N+gr*.006); }
   vec3 k=material(P,N,V,a,r,m,c,ao);
   if(w==6||w==7) k+=a*pow(1.-max(dot(N,V),0.),3.)*odbite(P,N)*.6;
     o=vec4(k,al); oD=vec4(d); }`;
@@ -61,12 +63,13 @@ export function pokoj(S) {
   /* rury z kablami, kratka wentylacji, kamera w rogu */
   tyl.rura([dx - .80, 1.42, -Z + .022], [dx - .80, 2.72, -Z + .022], .011, [.42, .43, .43], [.45, .6, 0, 0]); tyl.rura([-X + .02, 2.72, -Z + .022], [X - .02, 2.72, -Z + .022], .014, [.42, .43, .43], [.45, .6, 0, 0]); for (let x = -1.7; x < 1.9; x += .68) tyl.pud([x, 2.72, -Z + .016], [.012, .026, .016], .004, STAL, [.35, 1, 4, 0]);
   tyl.pud([-1.25, 2.40, -Z + .012], [.27, .15, .012], .006, [.33, .34, .34], [.4, .7, 4, 0]); for (let i = 0; i < 9; i++) tyl.pud([-1.25, 2.29 + i * .0275, -Z + .025], [.235, .0045, .006], .002, [.10, .105, .11], [.45, .6, 4, 0]);
-  tyl.pud([X - .10, 2.79, -Z + .10], [.022, .05, .022], .006, STAL, [.3, 1, 4, 0]); tyl.pud([X - .17, 2.70, -Z + .17], [.055, .035, .055], .012, [.60, .61, .60], [.4, 0, 0, 0]); tyl.rura([X - .215, 2.69, -Z + .215], [X - .245, 2.682, -Z + .245], .024, [.02, .02, .022], [.12, 0, 13, 0], 18); tyl.pud([X - .19, 2.728, -Z + .228], [.004, .004, .004], .002, [1, 1, 1], [.5, 0, 11, 0]);
-  const M = { sc: siatka(sc.v, UKL, sc.I), ty: siatka(tyl.v, UKL, tyl.I) };
+  const kam = budowa(); /* kamera w rogu: 096 jej nie ma, bo nikt nie może na niego patrzeć */
+  kam.pud([X - .10, 2.79, -Z + .10], [.022, .05, .022], .006, STAL, [.3, 1, 4, 0]); kam.pud([X - .17, 2.70, -Z + .17], [.055, .035, .055], .012, [.60, .61, .60], [.4, 0, 0, 0]); kam.rura([X - .215, 2.69, -Z + .215], [X - .245, 2.682, -Z + .245], .024, [.02, .02, .022], [.12, 0, 13, 0], 18); kam.pud([X - .19, 2.728, -Z + .228], [.004, .004, .004], .002, [1, 1, 1], [.5, 0, 11, 0]);
+  const M = { sc: siatka(sc.v, UKL, sc.I), ty: siatka(tyl.v, UKL, tyl.I), ka: siatka(kam.v, UKL, kam.I) };
   const napis = (o) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 512); x.fillStyle = '#fff'; x.textAlign = 'left'; const f = '"Arial Narrow","Liberation Sans Narrow",Arial,"Liberation Sans",sans-serif'; x.font = '700 236px ' + f; x.fillText(o.nr, 20, 270, 984); x.fillRect(20, 304, 984, 10); x.font = '700 92px ' + f; x.fillText(o.klasa, 20, 408, 480); x.font = '700 40px ' + f; x.textAlign = 'right'; o.wiersze.forEach((t, i) => x.fillText(t, 1004, 362 + i * 48, 470)); /* przerwy jak w szablonie */ x.fillStyle = '#000'; for (let i = 0; i < 9; i++) x.fillRect(100 + i * 112, 60, 9, 236); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); const t = S.tex(1024, 512, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c, { mip: true }); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); return t; };
   const pt = budowa(); pt.plat([-.80, 1.32, -Z + .0015], [1.0, 0, 0], [0, .50, 0], [.030, .032, .034], [.7, 0, 9, 0]); M.na = siatka(pt.v, UKL, pt.I);
   const rys = (m) => { gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
   return { meble(f) { const b = budowa(); f(b); return siatka(b.v, UKL, b.I); }, napis,
-    cien(K, me) { S.uzyj(PC); S.ust({ uCi: 1 }); rys(me); },
-    rysuj(K, me, tx, dioda) { S.uzyj(PG); S.ust({ ...K, uCi: 0, uTx: tx, uDi: dioda }); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); rys(M.sc); gl.disable(gl.CULL_FACE); if (K.uC[2] > -Z) { rys(M.ty); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); rys(M.na); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); } rys(me); } };
+    cien(K, me) { if (!me.n) return; S.uzyj(PC); S.ust({ uCi: 1 }); rys(me); },
+    rysuj(K, me, tx, dioda, stal) { S.uzyj(PG); S.ust({ ...K, uCi: 0, uTx: tx, uDi: dioda, uSt: stal ? 1 : 0 }); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); rys(M.sc); gl.disable(gl.CULL_FACE); if (K.uC[2] > -Z) { rys(M.ty); if (!stal) rys(M.ka); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); rys(M.na); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); } if (me.n) rys(me); } };
 }

@@ -6,6 +6,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0d0e;color:var(--in
 #c:focus-visible{outline:2px solid var(--ak);outline-offset:-3px}
 #zas{position:fixed;inset:0;background:#0b0d0e;opacity:0;pointer-events:none;transition:opacity .25s}
 #zas.on{opacity:1}
+#kon{position:fixed;inset:0;display:grid;place-items:center;background:#050606;color:#a9aba6;font-size:17px;opacity:0;pointer-events:none}
 .hud{position:fixed}
 p{margin:0}
 #gora{inset-inline-start:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));width:min(300px,calc(100vw - 40px));pointer-events:none;background:var(--bg);border-radius:6px;padding:13px 16px 13px}
