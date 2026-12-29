@@ -240,6 +240,9 @@ export function growTree(sp, o = {}) {
     const st = [i];
     while (st.length) { const n = nodes[st.pop()]; n.removed = Math.min(n.removed, t); if (n.dead > year) n.dead = year; n.tip = false; n.bud.alive = false; if (n.main >= 0) st.push(n.main); st.push(...n.lats); }
   };
+  // rurki po usuniętej części zostają w drewnie poniżej (teoria rurek, Shinozaki 1964: nieczynne rurki tworzą twardziel),
+  // więc pień przyrasta dalej — tylko u gatunków z prune.pipes (dąb i lagerstremia liczą się jak dotąd)
+  const keepPipes = (i) => { if (!PR.pipes) return; const s = nodes[i].sum || 0; for (let p = nodes[i].parent; p >= 0; p = nodes[p].parent) nodes[p].dis = (nodes[p].dis || 0) + s; };
   const axisStart = (i) => { let a = nodes[i]; while (a.parent >= 0 && nodes[a.parent].main === a.i) a = nodes[a.parent]; return a; };
   function applyCut(c, year) {
     const n = nodes[c.node];
@@ -252,11 +255,11 @@ export function growTree(sp, o = {}) {
       c.junction = a0.parent; c.base = a0.i;
       addDose(a0.i, year); c.diam = 2 * (a0.r ? a0.r[Math.max(0, Math.min(a0.r.length - 1, year - 1 - a0.y))] || sp.r0 : sp.r0);
       boosts.push({ node: a0.parent, v: Math.max(0, a0.v || 0) * PR.collarShare * c.season, y0: year });
-      rmTree(a0.i, c.t, year);
+      keepPipes(a0.i); rmTree(a0.i, c.t, year);
       return;
     }
     // skrócenie: znika wszystko nad cięciem; metamer cięty zostaje kikutem długości pos · len (zamiera do pąka)
-    addDose(n.i, year);
+    addDose(n.i, year); keepPipes(n.i);
     if (n.main >= 0) rmTree(n.main, c.t, year);
     for (const l of n.lats) rmTree(l, c.t, year);
     // pierwszy metamer gałęzi bocznej zaczyna się w osi macierzystej: jego początek jest w drewnie macierzystym.
@@ -312,7 +315,7 @@ export function growTree(sp, o = {}) {
       if (n.main >= 0 && nodes[n.main].dead > year) s += nodes[n.main].sum;
       for (const c of n.lats) if (nodes[c].dead > year) s += nodes[c].sum;
       n.sum = s;
-      n.r[j] = Math.max(prev, Math.pow(s, 1 / D));
+      n.r[j] = Math.max(prev, Math.pow(n.dis ? s + n.dis : s, 1 / D));
     }
   }
   function record(year) {
@@ -435,7 +438,8 @@ export function growTree(sp, o = {}) {
       if (dir2) shoot(n.i, dir2, m2, year, relay ? n.order : n.order + 1, year, false, mark);
     }
     // pąki boczne starsze niż 3 lata (śpiące) zasychają
-    for (const n of nodes) if (n.bud.alive && year - n.y > 3 && !(n.bud.rel >= year - 1)) n.bud.alive = false;
+    // (budLife — u brzozy krótkopęd żyje dłużej, więc jego pąk też)
+    for (const n of nodes) if (n.bud.alive && year - n.y > (sp.budLife ?? 3) && !(n.bud.rel >= year - 1)) n.bud.alive = false;
     radii(year); record(year);
     if (P.onYear) P.onYear(year, YRS, nodes.length);
     // limit metamerów (ochrona pamięci przy skrajnych parametrach): symulacja kończy się na tym roku — jawnie (limit)
@@ -474,10 +478,12 @@ export function cutWound(tree, c, angle = 0) {
   const stubLen = c.kind === 'stub' ? Math.max(0, (n.stub || 0) - (n.stubIn || 0)) : 0, delay = stubLen > 0.02 ? 1 + Math.min(3, stubLen / 0.05) : 0;
   // narastanie od brzegu: adv[j] — na koniec roku (start − 1 + j); pierwszy sezon to rok, w którym cięcie zadziałało
   // (cięcie w spoczynku przed pękaniem pąków — jeszcze ten sam rok)
-  const start = Number.isInteger(c.Y) ? c.Y : Y0 + 1, adv = [0];
+  // gatunek może mieć własne tempo (prune.heal) i termin, do którego cięcie zarasta jeszcze tego lata (prune.healUntil)
+  const PS = tree.sp.prune || {}, heal = PS.heal ?? 2.6, early = PS.healUntil && c.t - Y0 < PS.healUntil;
+  const start = early ? Y0 : Number.isInteger(c.Y) ? c.Y : Y0 + 1, adv = [0];
   let closed = null;
   for (let y = start, a = 0; y < tree.years; y++) {
-    if (y - start + 1 > delay) a += 1.3 * Math.max(0, at(host, y) - at(host, y - 1));   // szerokość −2,6 mm na 1 mm przyrostu (Neely 1970)
+    if (y - start + 1 > delay) a += heal / 2 * Math.max(0, at(host, y) - at(host, y - 1));   // szerokość −2,6 mm na 1 mm przyrostu (Neely 1970) albo prune.heal gatunku
     adv.push(a);
     if (closed === null && 2 * a >= width) closed = y;
   }

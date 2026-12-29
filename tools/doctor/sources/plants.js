@@ -57,6 +57,11 @@ grow.push({ id: 'plants/crape-1-topped-7.6', label: 'Lagerstremia 1 ogłowiona w
 } });
 for (const [t, what] of [[2.6, 'młoda, lato'], [10.6, 'lato'], [25.05, 'zima, kotki'], [25.6, 'lato']])
   grow.push({ id: `plants/birch-1-${t}`, label: `Brzoza 1: ${Math.floor(t)} lat (${what})`, sub, family: 'plants', build: () => treeModel(1, t, [], 'birch') });
+grow.push({ id: 'plants/birch-1-cut-16.6', label: 'Brzoza 1 podkrzesana w marcu 14. roku: 16 lat, lato (rany)', sub, family: 'plants', build: () => {
+  const T = growTree(GROW_SPECIES.birch, { years: 15, seed: 1 });
+  const cuts = T.nodes.filter((n) => n.order === 1 && n.dead > 13 && T.nodes[n.parent].order === 0 && T.nodes[n.parent].main !== n.i && n.y <= 13 && n.p0[1] < 2).map((n) => ({ t: 14.2, node: n.i, pos: 0, kind: 'collar', angle: 0 }));
+  return treeModel(1, 16.6, cuts, 'birch');
+} });
 for (const [t, what] of [[3.47, 'kwitnie'], [9.47, 'kwitnie'], [9.75, 'owoce'], [10.05, 'zima, owoce']])
   grow.push({ id: `plants/rose-1-${t}`, label: `Róża dzika 1: ${Math.floor(t)} lat (${what})`, sub, family: 'plants', build: () => treeModel(1, t, [], 'rose') });
 for (const [code, t, what] of [['D---BDR-D', 12.47, 'dąb, liście brzozy, kwiaty róży'], ['RRR-RRSRR', 6.6, 'róża z koszyczkami słonecznika'], ['S---BDT--', 0.58, 'słonecznik, liście brzozy, kwiat tulipana'], ['W-W-WWTRW', 8.36, 'wierzba z kwiatami tulipana i kolcami']])

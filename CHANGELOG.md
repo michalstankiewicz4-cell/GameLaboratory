@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.217.0 — 2026-12-29 (brzoza z badań)
+
+- **Laboratorium biologiczne 0.14.0: brzoza od nowa** (prośba właściciela). Rosła według liczb dębu; teraz ma własne, z pomiarów: długopędy i krótkopędy,
+  rzadką koronę, zwisające gałązki i liście, wysokość i pień z drzewostanów. Opis i porównanie z pomiarami: `docs/labs/biology.md`.
+- **Przycinanie brzozy**: tempo zarastania ran, pora cięcia, płynięcie soku i wolniejszy przyrost pnia po stracie korony — z badań fińskich i duńskich.
+- „Jesień” pokazuje porę, w której dany gatunek ma jesienne liście (brzoza była już goła).
+- Genetyka roślin: gen „Pędy zwisające” ma allel brzozy, a liście brzozy zwisają. Dąb, lagerstremia, wierzba i róża bez zmian.
+
 ## Program 0.216.2 — 2026-12-29 (sprawdzone i naprawione zgłoszenia P-401–P-609)
 
 Wszystkie zgłoszenia z drugiej części audytu (`AUDYT_POLIGONU_P399_P609.md`) okazały się prawdziwe. Naprawione jest wszystko poza P-527, które czeka na decyzję

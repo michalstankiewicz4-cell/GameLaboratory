@@ -18,7 +18,7 @@ const TREES = Object.keys(SPECIES).filter((k) => !isHerb(k)), HERBS = Object.key
 export const GENES = [
   { key: 'form', name: 'Pokrój i wzrost', what: 'Jak roślina rośnie: drzewo, krzew albo roślina zielna — tempo, rozgałęzianie, wysokość, długość życia, kalendarz roślin zielnych', nameEn: 'Form and growth', whatEn: 'How the plant grows: a tree, a shrub or a herb — pace, branching, height, lifespan, the herb calendar', tree: ALL, herb: ALL },
   { key: 'habit', name: 'Pędy od nasady', what: 'Krzew: nowe pędy od ziemi (lagerstremia, róża — także odnawianie pędów)', nameEn: 'Shoots from the base', whatEn: 'Shrub: new shoots from the ground (crape myrtle, rose — also renewal of shoots)', tree: ['-', 'crape', 'rose'], herb: ['-'] },
-  { key: 'weep', name: 'Pędy zwisające', what: 'Wierzba — gałązki zwisają; róża — pędy łukowate', nameEn: 'Hanging shoots', whatEn: 'Willow — twigs hang down; rose — arching shoots', tree: ['-', 'willow', 'rose'], herb: ['-'] },
+  { key: 'weep', name: 'Pędy zwisające', what: 'Wierzba — gałązki zwisają; brzoza — zwisają tylko cienkie końcówki; róża — pędy łukowate', nameEn: 'Hanging shoots', whatEn: 'Willow — twigs hang down; birch — only the thin tips hang; rose — arching shoots', tree: ['-', 'birch', 'willow', 'rose'], herb: ['-'] },
   { key: 'phyllo', name: 'Ulistnienie', what: 'Skrętoległe (pąk po pąku) albo naprzeciwległe (pary — lagerstremia)', nameEn: 'Leaf arrangement', whatEn: 'Alternate (bud by bud) or opposite (pairs — crape myrtle)', tree: ['-', 'crape'], herb: ['-'] },
   { key: 'leaf', name: 'Liść', what: 'Kształt, wielkość i barwy liścia przez rok (młody, dojrzały, jesienny)', nameEn: 'Leaf', whatEn: 'Shape, size and colours of the leaf through the year (young, mature, autumn)', tree: ALL, herb: ALL },
   { key: 'bark', name: 'Kora i łodyga', what: 'Kora starych pni, młodych pędów i barwa tegorocznego pędu', nameEn: 'Bark and stem', whatEn: 'Bark of old trunks, of young shoots and the colour of this year\'s shoot', tree: ALL, herb: ALL },
@@ -75,7 +75,7 @@ export function randomDNA(rnd = Math.random) {
 
 // krótka angielska nazwa dawcy w nazwie rośliny z DNA (nameEn)
 const SHORT_EN = { oak: 'oak', crape: 'crape myrtle', birch: 'birch', willow: 'willow', rose: 'rose', sunflower: 'sunflower', wheat: 'wheat', tulip: 'tulip', thistle: 'thistle', grass: 'ryegrass' };
-const LEAF_KEYS = ['leafShape', 'leafAspect', 'alphaTest', 'leafBend', 'young', 'lammas', 'mature', 'autumn', 'fallen'];
+const LEAF_KEYS = ['leafShape', 'leafAspect', 'alphaTest', 'leafBend', 'leafHang', 'young', 'lammas', 'mature', 'autumn', 'fallen'];
 const BARK_KEYS = ['bark', 'rough', 'oldR', 'shoot', 'youngTint', 'dryTint'];
 const pickKeys = (o, keys) => Object.fromEntries(keys.filter((k) => o && o[k] !== undefined).map((k) => [k, o[k]]));
 const maxOf = (v) => (Array.isArray(v) ? Math.max(...v) : typeof v === 'number' ? v : 0);

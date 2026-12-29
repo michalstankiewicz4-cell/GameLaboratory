@@ -1,6 +1,6 @@
 // Laboratorium biologiczne: wzrost drzewa (GrowKit js/models/plants/growkit/) — symulacja rok po roku z modelu
 // samoorganizującego się drzewa, wygląd w chwili t (wiek + pora roku), wykres wysokości i pierśnicy z wiekiem
-// na tle krzywej z literatury, przycinanie (dąb, lagerstremia). Dla AI: BiologyApi { grow, at, season, play, state,
+// na tle krzywej z literatury, przycinanie (dąb, lagerstremia, brzoza). Dla AI: BiologyApi { grow, at, season, play, state,
 // view, select, cut, cuts, uncut, zoom, newTree, branches, axis, camera, setCamera, stats, frame }, w labs/oak-beauty.html też beauty.
 // Z Tornado.io (poligon 0.106); u nas: wspólna scena bazowa laboratoriów (js/labs/shared/lab-stage.js — grunt sceny
 // bazowej zamiast trawy poligonu), zapis gameLab.biology.v1, języki PL / EN (lang.js laboratorium materiałów
@@ -146,7 +146,9 @@ function setAge(t, keep) {
 }
 // pory roku: ułamek roku (ten sam rok, inny miesiąc)
 const SEASONS = { spring: [0.4, T('Wiosna', 'Spring')], summer: [0.6, T('Lato', 'Summer')], autumn: [0.86, T('Jesień', 'Autumn')], winter: [0.05, T('Zima', 'Winter')] };
-$('seasons').replaceChildren(...Object.values(SEASONS).map(([f, name]) => { const b = el('button', { type: 'button', textContent: name, title: T(`Ten sam rok, ${monthOf(f)}`, `The same year, ${monthOf(f)}`) }); b.onclick = () => { setAge(Math.floor(S.age) + f); save(); }; return b; }));
+$('seasons').replaceChildren(...Object.values(SEASONS).map(([f, name]) => { const b = el('button', { type: 'button', textContent: name, title: T(`Ten sam rok, ${monthOf(f)}`, `The same year, ${monthOf(f)}`) }); b.onclick = () => { setAge(Math.floor(S.age) + seasonAt(f)); save(); }; return b; }));
+// jesień: wtedy, gdy ten gatunek ma jesienne liście (phen.fall — brzoza gubi je wcześniej niż dąb), najpóźniej 0,86
+function seasonAt(f) { const F = tree && tree.sp.phen && tree.sp.phen.fall; return f === SEASONS.autumn[0] && F ? Math.min(f, F[0] + 0.3 * (F[1] - F[0])) : f; }
 [0.25, 0.5, 1, 2, 4, 8, 16].forEach((v) => $('speed').append(el('option', { value: String(v), textContent: T(`${String(v).replace('.', ',')} ${v === 1 ? 'rok' : v < 1 ? 'roku' : v < 5 ? 'lata' : 'lat'}/s`, `${v} ${v === 1 ? 'year' : 'years'}/s`) })));
 $('speed').value = String(S.speed); $('speed').onchange = () => { S.speed = +$('speed').value; save(); };
 $('age').oninput = () => { setAge(+$('age').value, true); save(); };
@@ -358,10 +360,20 @@ function why() {
   out.push(lowReserve(S.age) ? T('Teraz środek sezonu: zapasy w korzeniach najniższe — odrośnie słabiej (w modelu o połowę, liczba przyjęta) i dopiero od następnej wiosny.', 'Now mid-season: root reserves are at their lowest — it regrows more weakly (by half in the model, an assumed number) and only from next spring.')
     : dormant(S.age) ? T('Teraz spoczynek: zapasy w korzeniach nietknięte — najsilniejsze odrastanie wiosną.', 'Now dormancy: root reserves untouched — the strongest regrowth in spring.')
       : T('Teraz początek albo koniec sezonu: zapasów jeszcze dużo (najmniej ich od końca przyrostu pędów do późnego lata).', 'Now the start or the end of the season: plenty of reserves still (they are lowest from the end of shoot growth to late summer).'));
+  const PS = tree && tree.sp.prune || {}, fy = S.age - Math.floor(S.age);
+  // sok z rany (species.js → prune.bleed) i największa zalecana rana (prune.maxCut)
+  if (PS.bleed) out.push(fy >= PS.bleed[0] && fy < PS.bleed[1]
+    ? T('Teraz drzewo „płacze”: od lutego do rozwinięcia liści z rany płynie sok. Zwykle mu to nie szkodzi, a rany z wiosny zarastają nawet najszybciej, ale ogrodnicy radzą ciąć od późnego lata do środka zimy (RHS).', 'The tree “bleeds” now: from February until the leaves open, sap runs from the wound. It usually does no harm, and spring wounds even close fastest, but gardeners advise cutting from late summer to mid-winter (RHS).')
+    : T('O tej porze sok nie płynie (płynie od lutego do rozwinięcia liści). Rany z lata i jesieni zarastają jednak wolniej niż wiosenne.', 'No sap runs at this time (it runs from February until the leaves open). Summer and autumn wounds do close more slowly than spring ones, though.'));
   if (sel && tree.nodes[sel.node]) {
+    if (PS.maxCut) {
+      const cn = tree.nodes[k === 'collar' || k === 'flush' ? axisStart(sel.node).i : sel.node], dd = 2 * (cn.r ? cn.r[Math.max(0, Math.min(cn.r.length - 1, Math.floor(S.age) - cn.y))] : tree.sp.r0);
+      if (dd > PS.maxCut) out.push(T(`Uwaga: rana ${fmt(dd * 1000, 0)} mm. U tego gatunku zaleca się ciąć gałęzie do ${fmt(PS.maxCut * 1000, 0)} mm — grubsze zarastają latami.`, `Careful: a ${fmt(dd * 1000, 0)} mm wound. For this species cuts up to ${fmt(PS.maxCut * 1000, 0)} mm are advised — thicker ones take years to close.`));
+    }
     const Y = Math.floor(S.age), all = tree.stats[Math.min(tree.stats.length - 1, Y)].leaves || 1;
     const root = k === 'collar' || k === 'flush' ? axisStart(sel.node).i : sel.node, part = leavesUnder(root) / all;
-    if (part > 0.25) out.push(T(`Uwaga: usuwasz ~${fmt(part * 100, 0)} % liści — zalecenie: najwyżej 25 % korony naraz (ANSI A300). Ponad to drzewo przez 2 lata rośnie wolniej, pień przyrasta słabiej, a na poziomych konarach wyrasta więcej wilków.`, `Careful: you remove ~${fmt(part * 100, 0)} % of the leaves — the guideline is at most 25 % of the crown at once (ANSI A300). Beyond that the tree grows slower for 2 years, the trunk thickens less and more water sprouts grow on horizontal limbs.`));
+    if (PS.dose === 0 && PS.doseSlow && part > 0.05) out.push(T(`Usuwasz ~${fmt(part * 100, 0)} % liści. U tego gatunku każda strata korony spowalnia pień: po zabraniu 1/3 korony o ok. 25 %, po 2/3 o połowę.`, `You remove ~${fmt(part * 100, 0)} % of the leaves. In this species any loss of crown slows the trunk: by about 25 % after a third of the crown, by half after two thirds.`));
+    else if (part > 0.25) out.push(T(`Uwaga: usuwasz ~${fmt(part * 100, 0)} % liści — zalecenie: najwyżej 25 % korony naraz (ANSI A300). Ponad to drzewo przez 2 lata rośnie wolniej, pień przyrasta słabiej, a na poziomych konarach wyrasta więcej wilków.`, `Careful: you remove ~${fmt(part * 100, 0)} % of the leaves — the guideline is at most 25 % of the crown at once (ANSI A300). Beyond that the tree grows slower for 2 years, the trunk thickens less and more water sprouts grow on horizontal limbs.`));
     if ((k === 'collar' || k === 'flush') && axisStart(sel.node).parent < 0) out.push(T('Pnia się nie usuwa — wybierz skrócenie.', 'The trunk is not removed — choose a heading cut.'));
   }
   $('cutWhy').textContent = out.join(' ');
@@ -370,7 +382,7 @@ $('cutKind').replaceChildren(...Object.entries(CUT_KINDS).map(([k, v]) => el('op
 $('cutKind').value = S.cutKind; $('cutKind').onchange = () => { S.cutKind = $('cutKind').value; save(); why(); };
 $('cutAngle').value = S.cutAngle; $('cutAngleV').textContent = S.cutAngle + '°';
 $('cutAngle').oninput = () => { S.cutAngle = +$('cutAngle').value; $('cutAngleV').textContent = S.cutAngle + '°'; save(); why(); placeMark(); };
-// przycinanie tylko u gatunków z regułami cięcia z badań (dąb, lagerstremia); pozostałe (brzoza, rośliny zielne —
+// przycinanie tylko u gatunków z regułami cięcia z badań (dąb, lagerstremia, brzoza); pozostałe (wierzba, róża, rośliny zielne —
 // `noPrune` albo `herb` w species.js) bez przycinania: okno nieczynne, bez wskazywania i znacznika
 function canPrune(sp) { return !(sp.herb || sp.noPrune); }
 function prunable() { return !(tree && !canPrune(tree.sp)); }
@@ -378,7 +390,7 @@ function pruneUi() {
   const on = prunable();
   if (!on) { picking = false; $('pick').classList.remove('on'); document.body.classList.remove('picking'); sel = null; showSel(); mark.visible = false; }
   $('pick').disabled = !on; $('cutKind').disabled = !on; $('cutAngle').disabled = !on;
-  $('selInfo').textContent = on ? SEL_HINT : T('Ten gatunek nie ma przycinania — reguły cięcia z badań są na razie tylko dla dębu i lagerstremii.', 'This species has no pruning — pruning rules from research exist so far only for the oak and the crape myrtle.');
+  $('selInfo').textContent = on ? SEL_HINT : T('Ten gatunek nie ma przycinania — reguły cięcia z badań są na razie dla dębu, lagerstremii i brzozy.', 'This species has no pruning — pruning rules from research exist so far for the oak, the crape myrtle and the birch.');
 }
 $('pick').onclick = () => { if (!prunable()) return; picking = !picking; $('pick').classList.toggle('on', picking); document.body.classList.toggle('picking', picking); };
 $('zoomSel').onclick = () => zoomSel();
@@ -543,7 +555,7 @@ const API = {
   },
   // at(lata) — wiek i pora roku (ułamek roku); season('spring' | 'summer' | 'autumn' | 'winter') — ten sam rok
   at(t) { const v = numIn('at', 'age (years)', t, 0, 70); setAge(v); info = upd(); dirty = false; placeWounds(); placeMark(); if (S.autoCam) camFor('whole'); return this.state(); },
-  season(name) { if (typeof name !== 'string' || !Object.hasOwn(SEASONS, name)) fail('season', Object.keys(SEASONS).join(', ')); return this.at(Math.floor(S.age) + SEASONS[name][0]); },
+  season(name) { if (typeof name !== 'string' || !Object.hasOwn(SEASONS, name)) fail('season', Object.keys(SEASONS).join(', ')); return this.at(Math.floor(S.age) + seasonAt(SEASONS[name][0])); },
   play(on = true) { if (typeof on !== 'boolean') fail('play', 'true or false'); setPlay(on); return on; },
   view(name) { if (typeof name !== 'string' || !Object.hasOwn(CAMS, name)) fail('view', Object.keys(CAMS).join(', ')); S.autoCam = name === 'whole'; $('autoCam').checked = S.autoCam; camFor(name); return name; },
   state() { const s = tree.stats[Math.min(tree.stats.length - 1, Math.floor(S.age))]; return { species: S.species, ...(GEN ? { dna: dnaCode(S.dna) } : {}), age: S.age, height: info ? info.height : s.height, dbh: s.dbh, crown: s.crown, leaves: info ? info.leaves : 0, litter: info ? info.litter || 0 : 0, falling: view ? view.falling : 0, nodes: s.nodes, segments: info ? info.segments : 0, simMs: Math.round(simMs) }; },

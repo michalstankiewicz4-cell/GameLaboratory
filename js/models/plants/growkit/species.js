@@ -26,9 +26,11 @@
 //                panicle [długość, szerokość] (m), color, capsule }; kwiatostan kończy oś — rośnie dalej para pąków
 //                pod nim (wzrost sympodialny)
 //   basal        odrosty z szyi korzeniowej: { h (m — strefa przy ziemi), p (szansa na metamer w strefie na rok), lean }
-//   prune        nadpisane liczby reakcji na cięcie (tabela PR w grow.js)
+//   prune        nadpisane liczby reakcji na cięcie (tabela PR w grow.js); dodatkowo heal, healUntil (rana, cutWound), pipes,
+//                bleed [od, do] (sok z rany), maxCut (m) — opis przy brzozie
+//   budLife      ile lat żyje pąk boczny, który nie wyrósł (domyślnie 3)
 //   noPrune      bez przycinania w laboratorium (brak reguł cięcia z badań dla gatunku)
-//   look         wygląd: kora (bark), liść (leafShape), barwy liści { young, lammas, mature, autumn, fallen }
+//   look         wygląd: kora (bark), liść (leafShape), leafHang (składowa liścia w górę, domyślnie 0,35; ujemna — zwisa), barwy liści { young, lammas, mature, autumn, fallen }
 // name, nameEn, latin — nazwa polska, angielska (GameLaboratory: UI po angielsku) i łacińska; nie wpływają na wzrost.
 // Znaczniki: [B] — z badań (źródła w docs/labs/biology.md), [P] — przyjęta, do sprawdzenia.
 export const OAK = {
@@ -75,18 +77,31 @@ export const CRAPE = {
 };
 // Brzoza brodawkowata (silver birch) — drzewo pionierskie, szybko rosnące; źródła w docs/labs/biology.md → „Brzoza”
 export const BIRCH = {
-  id: 'birch', name: 'Brzoza brodawkowata', nameEn: 'Silver birch', latin: 'Betula pendula', years: 50, noPrune: true,   // bez przycinania: reguł cięcia brzozy nie badaliśmy
-  metamer: 0.1, leaves: 3, rosette: 0, shortMin: 0.3, shortLeaves: 2,   // krótkopędy z 2 liśćmi [B]; liczby [P]
-  apical: [0.64, 0.5], apicalAge: 25,                                    // za młodu wąsko stożkowa, potem owalna [B]; λ [P]
-  alpha: 3.0, maxShoot: 10, firstFlush: 3, lammasAge: 40,                // [P]; długie pędy rosną przez lato (wzrost wolny) [B]
-  activeBuds: 5, angle: 48, divergence: 144,                             // [P]
-  tropism: [0.5, 0.45, -0.22], straight: 1.4, wobble: 0.12,              // zwisające końce gałęzi [B]; siła [P]
-  shed: 0.03, shedYears: 2, deadStays: 2,                                // światłolubna, dobrze się oczyszcza [B]; liczby [P]
-  shadow: { a: 1, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 3, up: 0.12 },   // jak dąb [P]
-  leonardo: 2.15, r0: 0.0018,                                            // cienkie gałązki [B]; liczby [P]
+  id: 'birch', name: 'Brzoza brodawkowata', nameEn: 'Silver birch', latin: 'Betula pendula', years: 40,
+  metamer: 0.1, leaves: 3, rosette: 0, shortMin: 0.08, shortLeaves: 2,  // pąk boczny daje długopęd albo krótkopęd z 2–3 liśćmi [B]; ok. 10 krótkopędów na długopęd [B: 715 i 70 na drzewo — Lintunen, Kaitaniemi 2010]; próg [P]
+  budLife: 8,                                                            // krótkopęd rośnie z tego samego pąka przez lata [B]; 8 lat [P]
+  apical: [0.7, 0.5], apicalAge: 32,                                     // jeden prosty przewodnik, z wiekiem korona owalna [B]; λ [P] — dobrane do wysokości (heightRef)
+  alpha: 2.2, maxShoot: 9, firstFlush: 3, lammasAge: 40,                 // przewodnik do ~0,8–0,9 m rocznie, gałęzie średnio 0,5 m [B: Lintunen 2013]; długopędy rosną przez lato [B]; α [P]
+  activeBuds: 10, angle: 52, divergence: 144,                            // gałęzie na całym pędzie, nie tylko przy szczycie [B: ~5 i więcej na 10 % długości korony]; kąt [P]
+  tropism: [0.3, 0.45, -0.02], straight: 1.4, wobble: 0.12,              // gałęzie wznoszące się [B: korona „upward branches”]; siła [P]
+  weep: { order: 2, g: -1.8, k: 5 },                                     // cienkie gałązki zwisają z łukowatych gałęzi [B: BSBI]; siła i długość łuku [P]
+  shed: 0.07, shedYears: 2, deadStays: 2,                                // liście w dole korony potrzebują ~20 % światła, u dębu ~7 % [B: Hagemeier, Leuschner 2019] → próg dębu × 20/7
+  // rzadsza korona niż u dębu: LAI ~4 wobec ~5,45, liście nachylone średnio 49° wobec 25° [B: Hagemeier, Leuschner 2019]
+  // → a = (4 / 5,45) · (cos 49° / cos 25°) = 0,53 cienia dębu; reszta siatki jak u dębu [P]
+  shadow: { a: 0.53, b: 1.6, q: 8, k: 0.4, self: 0.3, cell: 0.25, spread: 0.6, room: 4, up: 0.12 },
+  leonardo: 2.15, r0: 0.002,                                             // cienkie gałązki [B]; r0 dobrane do pierśnicy: najlepsze 40 cm w 30–40 lat [B: Belgia, 2021]
   leaf: [0.075, 0.045],                                                  // blaszka 3–7 cm + ogonek 2–3 cm [B]
   phen: { burst: 0.31, flush: 0.06, lammas: 0.5, autumn: 0.74, fall: [0.78, 0.86], keepDryAge: 0 },   // kotki i liście w kwietniu, jesienią żółte [B]; ułamki [P]
+  // cięcie (Niemistö i in. 2019; Skovsgaard i in. 2021; Tree Physiology 14, 1994) [B] — docs/labs/biology.md → „Przycinanie brzozy”:
+  //   heal       szerokość rany maleje o 0,7 mm na 1 mm przyrostu promienia (20 mm sęk ~70 % po 20 mm, 30 mm — 40–50 %), dąb 2,6
+  //   healUntil  cięcie do początku czerwca zarasta od tego samego lata, późniejsze od następnej wiosny (72 % wobec 35–39 %)
+  //   pipes      drewno po odciętej gałęzi zostaje w pniu (teoria rurek), pień przyrasta z tego, co zostało w koronie
+  //   dose 0, doseSlow — każda strata korony zwalnia pień; 0,3 [P] dobrane do: 1/3 korony −25 %, 2/3 −50 %
+  //   dormantP, dormantLife — odrosty z pąków śpiących: udają się z drzew 5-, 10- i 30-letnich, z wiekiem słabiej; szansa [P]
+  //   bleed      sok płynie z rany od lutego do rozwinięcia liści; maxCut — zalecana największa rana (m)
+  prune: { heal: 0.7, healUntil: 0.42, dose: 0, doseSlow: 0.3, pipes: true, doseFall: 1, dormantP: 0.15, dormantLife: 30, sproutP: 0.005, bleed: [0.09, 0.33], maxCut: 0.02 },
   look: {
+    leafHang: -0.95,                                                     // liście zwisają: nachylenie średnio 49° (dąb 25°) [B: Hagemeier, Leuschner 2019]; liczba [P]
     bark: 'birch', rough: [0.07, 0.14], oldR: [0.004, 0.02],              // biała już na gałęziach ~1–4 cm [B]; promienie [P]                                  // biała z czarnymi przetchlinkami, u nasady czarna, spękana [B]; promienie [P]
     leafShape: { shape: 'rhombic', petiole: 0.3, teeth: { n: 14, depth: 0.07, double: true }, veins: 6, seed: 9 },   // trójkątny do rombowego, podwójnie piłkowany, 5–6 par nerwów [B]
     leafAspect: 0.7,                                                     // 3–6 × 2–4 cm (bez ogonka) [B]
@@ -99,8 +114,9 @@ export const BIRCH = {
     male: { prob: 0.35, n: 2, len: 0.06, dia: 0.007, form: 0.55, shed: 0.05, color: [0.82, 0.72, 0.25], winter: [0.42, 0.28, 0.2] },
     female: { prob: 0.05, len: 0.025, dia: 0.007, hang: 0.5, end: 0.86, color: [0.45, 0.62, 0.25], ripe: [0.46, 0.34, 0.2] },
   },
-  // wysokość: do 25–30 m [B]; krzywa Chapmana–Richardsa ~13 m w 20 lat, ~23 m w 50 [P]; α i λ dobrane do niej
-  heightRef: (t) => 27 * Math.pow(1 - Math.exp(-0.045 * t), 1.4),
+  // wysokość górna sadzonych brzóz w Finlandii: 11,3 m w 13–14 lat i 16,4 m sześć lat później [B: Niemistö i in. 2019],
+  // do 25–30 m [B]; krzywa Chapmana–Richardsa przez te punkty (współczynniki [P]); α i λ dobrane do niej
+  heightRef: (t) => 28 * Math.pow(1 - Math.exp(-0.062 * t), 1.65),
 };
 // Dzika róża (róża psia) — krzew o łukowatych pędach od nasady; źródła w docs/labs/biology.md → „Dzika róża”
 export const ROSE = {

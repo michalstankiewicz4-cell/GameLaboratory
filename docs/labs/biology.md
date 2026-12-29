@@ -27,7 +27,7 @@ z `js/labs/building-materials/lang.js`, gatunki mają `nameEn`), koniec gestu i 
 Gatunki w kolejności opisu: dąb (cały opis do „Laboratorium”), lagerstremia, brzoza, dzika róża, wierzba płacząca,
 rośliny zielne, opadanie liści.
 
-Przycinanie mają tylko dąb i lagerstremia, bo tylko dla nich są reguły cięcia z badań. Pozostałe gatunki mają
+Przycinanie mają dąb, lagerstremia i brzoza, bo dla nich są reguły cięcia z badań. Pozostałe gatunki mają
 `noPrune` albo są roślinami zielnymi; okno Przycinanie jest wtedy nieczynne.
 
 **Liczby w tym opisie** (właściciel, 2026-12-16): każda liczba wejściowa modelu ma znacznik — **[B]** z badań (źródło
@@ -238,7 +238,7 @@ Po 3,5 roku drzewo przycięte ma 5,7 m (bez cięcia 6,3 m) i podobnie liści (3,
   foto- i grawitropizm, kąt odgałęzień — **Wyhoduj od nowa**.
 - Okno Kamera: liście, kamera dopasowana do drzewa, ujęcia (całe drzewo, korona od dołu, pień, liście, z góry).
 - Pasek: **🎲 Nowe drzewo** — inny osobnik (nowe ziarno losowania, cięcia znikają).
-- Okno **Przycinanie** (dąb i lagerstremia; u innych gatunków nieczynne, z wyjaśnieniem): ✂ Wskaż gałąź (kliknięcie w korę), 🔍 Zbliż, rodzaj cięcia, kąt, opis skutków z badań
+- Okno **Przycinanie** (dąb, lagerstremia i brzoza; u innych gatunków nieczynne, z wyjaśnieniem): ✂ Wskaż gałąź (kliknięcie w korę), 🔍 Zbliż, rodzaj cięcia, kąt, opis skutków z badań
   (z ostrzeżeniem przy > 25 % liści), ✂ Tnij (w chwili z suwaka Wiek), lista cięć z raną i czasem zarastania, 🔍 i ✕.
   Kółko myszy przybliża do 12 cm; W A S D przesuwa kamerę, Q / E — w górę / w dół.
   Czerwony pierścień wskazanego miejsca leży w płaszczyźnie cięcia: przechyla się o kąt z suwaka i wydłuża w elipsę
@@ -328,7 +328,7 @@ trójkątne do rombowych, 3–6 (7) cm, podwójnie piłkowane, 5–6 par nerwów
 męskie po 2–4 na końcach pędów (3–6 cm), żeńskie krótsze, wzniesione, kwitnie w kwietniu i maju, owocostany zwisają
 od lipca do września. Źródła: RHS, Woodland Trust, Royal Botanic Gardens Victoria (HortFlora), KPU, UConn.
 
-Model: ten sam co dąb, tylko liczby gatunku (`species.js` → `BIRCH`) i wygląd. Nowe ogólne rzeczy w GrowKit:
+Model: wspólny z dębem (`grow.js`), liczby gatunku w `species.js` → `BIRCH`. Ogólne rzeczy dodane w GrowKit:
 - **Liść z parametrów** (`makeLeaf` w `textures.js`): kształt (elipsa, jajowaty, romb, trójkąt, lanceta, równowąski,
   sercowaty), ogonek, ząbki (podwójne), klapy z kolcami, nerwy pierzaste albo równoległe. Proporcje daje
   `look.leafAspect`. Przyda się kolejnym gatunkom.
@@ -339,13 +339,75 @@ Model: ten sam co dąb, tylko liczby gatunku (`species.js` → `BIRCH`) i wyglą
 - **Próg przezroczystości liścia** (`look.alphaTest` 0,25): małe liście z daleka uśredniały się z tłem i korona
   wyglądała na bezlistną. To kwestia obrazu, nie biologii.
 
-Wzrost: α 3,0 i λ 0,64 → 0,50 w 25 lat dobrane do krzywej wysokości (`heightRef`, ~13 m w 20 lat, ~23 m w 50 [P]):
-model 3,1 / 6,9 / 13,3 / 15,6 / 19,0 m po 5 / 10 / 20 / 30 / 45 latach (krzywa 2,9 / 6,5 / 13,0 / 17,7 / 22,1). Doktor:
-`plants/birch-…`, 4 modele, czyste.
+### Wzrost z pomiarów (biologia 0.14.0)
 
-Przycinanie (biologia 0.7.1): wyłączone (`noPrune`). Reguł cięcia brzozy nie zbadaliśmy, a reguły dębu do niej
-nie pasują: przycięta wiosną brzoza mocno cieknie sokiem, więc tnie się ją latem albo jesienią. Okno Przycinanie
-jest nieczynne, a zapisane cięcia są pomijane.
+Do wersji 0.13 brzoza rosła według liczb dębu z podmienionymi kilkoma parametrami (właściciel, 2026-12-29: „chyba były bez
+researchu, tylko skopiowany dąb”). Wychodziły kępy na końcach konarów, bez zwisających gałązek. Teraz:
+
+- **Długopędy i krótkopędy.** Pąk boczny brzozy daje długopęd (buduje koronę) albo krótkopęd: kilka milimetrów z paroma
+  liśćmi, co roku z tego samego pąka [B: Maillette 1982]. Na drzewo wypadało 70 długopędów, 715 krótkopędów i 52 gałęzie
+  główne [B: Lintunen i Kaitaniemi 2010], a na gałąź 46–54 krótkopędy; gałąź główna miała średnio 0,75–1,1 m, na 10 % długości
+  korony przypadało 4–6,5 gałęzi, drzewo rosło 49–54 cm na rok [B: Lintunen 2013]. Młode brzozy mają więcej długopędów niż
+  stare [B: Maillette 1982]. W modelu: pąki na całym pędzie (`activeBuds` 10), próg krótkopędu `shortMin` 0,08, pąk
+  krótkopędu żyje 8 lat (`budLife`) [P].
+- **Rzadka korona.** Powierzchnia liści na m² gruntu (LAI) ~4 wobec ~5,45 u dębu bezszypułkowego, liście nachylone średnio
+  49° (dąb 25°), liście w dole korony potrzebują ~20 % światła (dąb ~7 %) [B: Hagemeier i Leuschner 2019]. Stąd cień
+  a = (4 / 5,45) · (cos 49° / cos 25°) = 0,53 cienia dębu i próg samooczyszczania 0,025 · 20/7 = 0,07.
+- **Zwisające gałązki.** Cienkie, długie pędy zwisają z łukowatych gałęzi na prostym pniu [B: BSBI]: reguła `weep` od
+  2. rzędu, łagodniejsza niż u wierzby (siła [P]). Zwisają też liście (`look.leafHang`).
+- **Wysokość.** Sadzone brzozy w Finlandii miały wysokość górną 11,3 m w wieku 13–14 lat i 16,4 m sześć lat później
+  [B: Niemistö i in. 2019]; krzywa `heightRef` przechodzi blisko tych punktów. α i λ dobrane do niej.
+- **Pień.** Najlepsze drzewa miały 40 cm pierśnicy w wieku 30–40 lat [B: Belgia i Francja, Forests 2021]; `r0` dobrane do tego.
+
+Wynik (ziarna 1, 2, 7) wobec pomiarów:
+
+| | model | pomiar |
+|---|---|---|
+| wysokość w 14 lat | 10,6–10,7 m | 11,3 m (13–14 lat) |
+| wysokość w 20 lat | 16,0–16,1 m | 16,4 m (19–20 lat) |
+| pierśnica w 40 lat | 41–42 cm | do 40 cm w 30–40 lat |
+| krótkopędy na długopęd | 4 (14 lat), 5–6 (25 lat), 7 (40 lat) | ~10 |
+| gałęzie główne na 10 % korony | 10 (14 lat), 15–16 (25 lat) | 4–6,5 |
+| średnia długość gałęzi głównej | 0,8–0,9 m (14 lat), 1,8–2,0 m (25 lat) | 0,75–1,1 m |
+
+Nie zgadza się (do poprawienia): gałęzi głównych jest 2–3 razy za dużo, bo model liczy też najdrobniejsze, a krótkopędów za
+mało. Drzewa z badań rosły w drzewostanach, nasze stoi samo.
+
+Doktor: `plants/birch-…`, 5 modeli.
+
+### Przycinanie brzozy (biologia 0.14.0)
+
+Co mówią badania:
+- **Zarastanie** (Niemistö i in. 2019; 112 brzóz, 1637 sęków, 5–6 lat po cięciu). Przy przyroście promienia pnia 20 mm sęk
+  20 mm był zarośnięty w ~70 %, a 30 mm w 40–50 %; przy 35 mm przyrostu sęki do 20 mm były zamknięte całkiem. To ~0,7 mm
+  szerokości na 1 mm przyrostu, prawie 4 razy wolniej niż w badaniach, z których korzysta dąb (2,6). Zalecenie: gałęzie do 20 mm, żywe do
+  30 mm u szybko rosnących drzew.
+- **Pora.** Całkiem zarosło 72 % sęków po cięciu wiosną (19 marca – 3 czerwca), 39 % po letnim i 35 % po jesiennym.
+- **Przebarwienia.** 43 % sęków po gałęziach martwych i 21 % po żywych. Najmniejsze ryzyko daje cięcie od połowy czerwca
+  do początku sierpnia i wczesną wiosną (za Verkasalo i Rintala 1998).
+- **Sok.** Brzoza cięta od lutego do rozwinięcia liści „płacze”. RHS radzi ciąć od późnego lata do środka zimy. To rada
+  ogrodnicza; w badaniu fińskim rany z marca i kwietnia zarosły najszybciej. Laboratorium podaje jedno i drugie.
+- **Strata korony.** Zabranie 1/3 korony zmniejsza przyrost pierśnicy o ~25 %, 2/3 o ~50 % (Skovsgaard i in. 2021; to
+  ekstrapolacja autorów). Zostawia się co najmniej połowę wysokości drzewa w koronie.
+- **Odrosty.** Udało się je wywołać na pniakach i odcinkach pni drzew 5-, 10- i 30-letnich [B: Tree Physiology 14, 1994];
+  ogólnie zdolność odrastania maleje z wiekiem.
+
+W modelu (`BIRCH.prune`): `heal` 0,7; `healUntil` 0,42 (cięcie do początku czerwca zarasta od tego samego lata); `pipes` —
+drewno po odciętej gałęzi zostaje w pniu jako nieczynne rurki (teoria rurek, Shinozaki 1964), więc pień przyrasta z tego, co
+zostało w koronie; `doseSlow` 0,3 od każdej dawki [P, dobrane]; `dormantP` 0,15 i `dormantLife` 30 [P]. Sok (`bleed`)
+i zalecana grubość (`maxCut`) są tylko w objaśnieniach.
+
+Wynik (podkrzesanie od dołu, ziarna 1–4):
+
+| zabrane liście | przyrost pierśnicy po 2 latach | po 7 latach | badanie |
+|---|---|---|---|
+| 1/3 | 76 % | 63 % | ~75 % |
+| 2/3 | 63 % | 54 % | ~50 % |
+
+Rany do 10 mm zarastają w modelu całkiem, a rany 20–35 mm po 6 latach nie.
+
+Dąb i lagerstremia liczą się bez `pipes`, jak dotąd. U nich po cięciu pień może przez kilka lat w ogóle nie przyrastać; to samo
+uproszczenie, do decyzji właściciela.
 
 ## Dzika róża (biologia 0.9.0)
 
@@ -532,7 +594,7 @@ Przycinanie:
 - poradnik krok po kroku (formowanie młodego drzewa, podkrzesywanie, redukcja korony) z oceną cięcia;
 - opadanie odciętej gałęzi;
 - próchnica pod złym cięciem (przebarwienie drewna w przekroju);
-- reguły cięcia z badań dla brzozy, wierzby i róży (dziś `noPrune`).
+- reguły cięcia z badań dla wierzby i róży (dziś `noPrune`).
 
 Rośliny:
 - wiatr (kołysanie gałęzi i drganie liści);
@@ -595,6 +657,21 @@ Rośliny zielne:
 - VicFlora, *Lolium perenne*: źdźbła do 60 (90) cm, blaszki do 20 cm × 5 mm, kłos 8–22 cm; Flora of New Zealand:
   blaszki 6–20 cm × 1,5–5 mm; Texas A&M, *Perennial ryegrass*: kłoski ułożone bokiem do osi.
   https://vicflora.rbg.vic.gov.au/flora/taxon/0836e5d4-ac61-4277-8f89-e6b044e9e4da
+
+Brzoza — wzrost i przycinanie:
+- P. Niemistö, H. Kilpeläinen, H. Heräjärvi (2019): *Effect of pruning season and tool on knot occlusion and stem discolouration
+  in Betula pendula – situation five years after pruning*. Silva Fennica 53(1), 10052. https://doi.org/10.14214/sf.10052
+- J. P. Skovsgaard i in. (2021): *Effects of Thinning Practice, High Pruning and Slash Management on Crop Tree and Stand Growth
+  in Young Even-Aged Stands of Planted Silver Birch*. Forests 12(2), 225. https://doi.org/10.3390/f12020225
+- *Towards Silviculture Guidelines to Produce Large-Sized Silver Birch Logs in Western Europe*. Forests 12(5), 599, 2021.
+- M. Hagemeier, C. Leuschner (2019): *Functional Crown Architecture of Five Temperate Broadleaf Tree Species*. Forests 10(3), 265.
+- A. Lintunen, P. Kaitaniemi (2010): *Responses of crown architecture in Betula pendula to competition…*, Trees — 70 długopędów,
+  715 krótkopędów, 52 gałęzie (czytany skrót). A. Lintunen (2013): *Crown architecture and its role in species interactions in
+  mixed boreal forests*, rozprawa — tabela 3.
+- L. Maillette (1982): *Structural dynamics of silver birch. I. The fates of buds* — za: Size Structure of Current-year Shoots in
+  Mature Crowns (PMC4257506).
+- *Growth and branching habit of rooted cuttings collected from epicormic shoots of Betula pendula Roth*. Tree Physiology 14(4), 1994.
+- BSBI, *Betula pendula* (Flora of Fermanagh) — pokrój. RHS, *Bleeding from pruning cuts* — sok i termin cięcia.
 
 Brzoza:
 - RHS, *Betula pendula* — do 25 m, zwisające gałązki, kora biała, u nasady czarna i spękana, liście rombowe, ząbkowane.

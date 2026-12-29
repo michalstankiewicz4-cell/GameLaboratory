@@ -759,7 +759,7 @@ export function createTreeView(tree, { fine = false } = {}) {
         const pj = sp.opposite ? j >> 1 : j, pn = sp.opposite ? Math.max(1, sp.leaves >> 1) : sp.leaves;
         const az = (n.bud.az || 0) + (HN ? j * 180 : sp.opposite ? (j & 1) * 180 + pj * 90 : j * (sp.leafSpread ?? sp.divergence)) * Math.PI / 180, s = HN ? 0.92 : sh ? 0.97 : j < sp.leaves ? (pj + 0.6) / pn : 0.92 + 0.08 * r();
         pa.copy(ax0).applyAxisAngle(d, az);
-        bl.copy(pa).multiplyScalar(0.8).addScaledVector(d, 0.45).addScaledVector(up, (HN && n.leafUp != null ? n.leafUp + r() * 0.1 : 0.35 + r() * 0.3) - 0.9 * dry).normalize();   // leafUp — liście rozety płasko
+        bl.copy(pa).multiplyScalar(0.8).addScaledVector(d, 0.45).addScaledVector(up, (HN && n.leafUp != null ? n.leafUp + r() * 0.1 : (sp.look && sp.look.leafHang != null ? sp.look.leafHang : 0.35) + r() * 0.3) - 0.9 * dry).normalize();   // leafUp — liście rozety płasko
         rt.crossVectors(bl, up); if (rt.lengthSq() < 1e-4) rt.copy(pa); rt.normalize();
         nm.crossVectors(rt, bl).normalize();
         const roll = (r() - 0.5) * 0.7; rt.applyAxisAngle(bl, roll); nm.applyAxisAngle(bl, roll);
