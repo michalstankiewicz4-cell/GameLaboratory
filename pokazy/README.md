@@ -11,6 +11,8 @@ Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu
 
 Wersje (0.221.3): każdy pokaz ma swoją w `ui/data/versions.js` (jak laboratoria: y — nowa funkcja, z — poprawka), a zmiany są w [CHANGELOG.md](CHANGELOG.md).
 
+Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencje w głównym `LICENSE`. Pokazy niczego nie pobierają z internetu.
+
 | Folder | Co to jest | Technika |
 |---|---|---|
 | [`pszczola/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pszczola/) | Lot pszczoły: film i własne sterowanie | three.js |

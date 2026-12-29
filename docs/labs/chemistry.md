@@ -20,7 +20,7 @@ szpatułka, palnik, łuczywko) — w `CHANGELOG.md` (0.119.2), a dla Tornado.io 
 | Szkło (ChemKit) | `js/models/chem/glassware.js` | zlewki 100/250/600 ml z dzióbkiem, kolby stożkowe 250/500 ml, cylinder miarowy 100 ml na stopce, probówka, butelki, wkraplacz, słoik; podziałka z emalii na wysokości z objętości wnętrza, etykiety z piktogramami |
 | Palnik | `js/models/chem/burner.js` | palnik Bunsena (podstawa, rura, pierścień powietrza), płomień z shadera (niebieski ze stożkiem wewnętrznym albo świecący żółty, barwienie w próbie płomieniowej), trójnóg, siatka z ceramicznym środkiem, który się żarzy |
 | Stół | `js/models/chem/bench.js` | blat, szafki, nadstawka z półkami, zawór gazowy, podłoga, ściana |
-| Chemia | `js/behaviors/land/chem/chem.js` | jony w molach, pH z bilansu ładunków, osady z iloczynów rozpuszczalności, reakcje, ciepło, wrzenie, mieszanie stref, barwa z prawa Lamberta–Beera |
+| Chemia | `js/behaviors/land/chem/chem.js` (wejście) i części w tym folderze: dane `species.js`, `solvents.js`, `reagents.js`, `reactions.js`; równowagi `equilibrium.js`, barwy `indicators.js`; krok `zone-step.js` (reguły w strefie) i `vessel-step.js` (warstwy, parowanie, zamarzanie, wrzenie); naczynie `mixture.js` | jony w molach, pH z bilansu ładunków, osady z iloczynów rozpuszczalności, reakcje, ciepło, wrzenie, mieszanie stref, barwa z prawa Lamberta–Beera |
 | Ciecz | `js/render/chem/vessel-liquid.js` | bryła cieczy przecięta poziomą płaszczyzną (przy przechyleniu), menisk, materiał z załamaniem i pochłanianiem, smugi świeżego roztworu, bąble, zawiesina, osad, piana w naczyniu, wstążka Mg, proszek |
 | Efekty | `js/render/chem/effects.js` | piana wypływająca z szyjki (łańcuch kulek z dynamiką), para, krople i proszek |
 | Metale | `js/behaviors/land/chem/metals.js` | lit, sód, potas, gal, rtęć: kawałki z masą, temperaturą i udziałem fazy ciekłej, pływanie i tonięcie, reakcja z wodą i etanolem, ciepło, zapłon, wybuch, spalanie na sucho, tlenki, parowanie rtęci, przechłodzony gal |
@@ -171,7 +171,7 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
   (Cu, Ag, Pb, Zn, Fe — elektroda przybiera jego barwę) albo wydziela wodór, na anodzie roztwarza się metal albo
   wydziela chlor, tlen lub jod. Gazy bąblami przy elektrodach, do gazu nad cieczą (Cl₂ z ostrzeżeniem). Ogniwo
   Daniella: 1,100 V; elektroliza Na₂SO₄: H₂ : O₂ = 2 : 1; NaCl: H₂ i Cl₂, przy katodzie zasadowo.
-- **Kompleksy** (`COMPLEX` w `chem.js`): amoniak z Cu²⁺ (granatowy [Cu(NH₃)₄]²⁺ — najpierw osad Cu(OH)₂, w nadmiarze
+- **Kompleksy** (`COMPLEX` w `equilibrium.js`): amoniak z Cu²⁺ (granatowy [Cu(NH₃)₄]²⁺ — najpierw osad Cu(OH)₂, w nadmiarze
   rozpuszcza się) i Ag⁺ (rozpuszcza AgCl); FeSCN²⁺ w tej samej regule. Stałe trwałości z tablic, amoniak jako słaba
   zasada wiąże protony (pH i kompleksy liczone razem).
 - **Pary redoks w roztworze** (`COUPLES`): utleniacz pary o wyższym potencjale (zależnym od pH: E = E° − 0,0592·m/n·pH)
@@ -202,7 +202,7 @@ Reakcje nie są wpisywane parami: wynikają z klas reakcji i danych.
 
 ## Palność, amalgamat, kolumna, rozdzielacz
 
-- **Palne ciecze** (`FUELS`, `fuelVapour()`, `burn()` w `chem.js`; zapłon i płomień w `chemistry.js`): stężenie par przy
+- **Palne ciecze** (`FUELS`, `fuelVapour()`, `burn()` — `solvents.js`, `mixture.js`; zapłon i płomień w `chemistry.js`): stężenie par przy
   powierzchni z prężności i aktywności (etanol z van Laara, heksan czysty); zapłon, gdy osiąga dolną granicę
   wybuchowości (etanol 3,3 %, heksan 1,1 % obj.) i jest źródło ognia: płonące łuczywko w naczyniu, płonący metal
   w cieczy albo płomień palnika, do którego sięga obłok par (r = √(Q/(π·u·LFL)), u ≈ 0,2 m/s). Szybkość spalania

@@ -38,7 +38,7 @@ przerobione u nas. Opis narzędzia, rodzaje plików i zapis pochodzenia kopii (`
     nowa reguła dopisuje się tam);
   - zapis ustawień: klucze `tornado.<lab>.v1` → `gameLab.<lab>.v1`, przez `loadState` z `js/labs/shared/saved.js`;
   - liczby losowe: tylko z `js/core/rng.js`;
-  - wpis w `ui/data/catalog.js` (kategoria, frazy z `phraseEn`, klucze ustawień), wersja w `ui/data/versions.js`,
+  - wpis w `ui/data/catalog.js` (kategoria, klucze ustawień) i w `ui/data/catalog-details.js` (opis, frazy z `phraseEn`, obrazek), wersja w `ui/data/versions.js`,
     `node tools/sitemap.mjs`;
   - strony poligonu są po polsku: `<html lang="pl" data-own-pl>`, jak chemia i minerały;
   - okna standardowe (`data-std`): tylko te, które mają sens;

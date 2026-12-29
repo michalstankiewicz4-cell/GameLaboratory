@@ -25,7 +25,7 @@ let FAR = HOME.d;   // orbita: cała Ziemia w oknie, liczone z jego wielkości (
 
 /* ---------------- miejsca: katalog + js/start/globe/places.js ---------------- */
 const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
-const labs = CATALOG.labs.filter((l) => !l.page || l.art).map((l) => ({ ...l, scene: false }));
+const labs = CATALOG.labs.map((l) => ({ ...l, scene: false }));
 const scenes = (CATALOG.scenes || []).map((s) => ({ ...s, file: `editor/index.html?scene=${s.id}`, cat: 'scenes', scene: true, phrases: [] }));
 const items = [...labs, ...scenes], where = placesFor(items.map((q) => q.file));
 const places = items.map((c, i) => {

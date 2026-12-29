@@ -56,7 +56,8 @@ const shown = (p) => { const r = relative(ROOT, p); return r.startsWith('..') ? 
 function catalog() {
   const ctx = { window: {} }; vm.createContext(ctx);
   vm.runInContext(readFileSync(join(ROOT, 'ui/data/catalog.js'), 'utf8'), ctx);
-  return ctx.window.GameLabCatalog;
+  const f = join(ROOT, 'ui/data/catalog-details.js'); if (existsSync(f)) vm.runInContext(readFileSync(f, 'utf8'), ctx);
+  return { catalog: ctx.window.GameLabCatalog, details: ctx.window.GameLabCatalogDetails || null };
 }
 // lista wyjątków: zły plik albo wpis — sprawdzenie niepełne, reszta wpisów działa (raport powstaje zawsze)
 function allowList() {
@@ -115,10 +116,10 @@ const say = (s) => process.stdout.write(s + '\n');
 const self = [...selfTest(), ...(doStatic ? syntaxSelfTest() : [])], selfHist = historySelfTest();
 for (const f of [...self, ...selfHist]) incomplete.push({ rule: 'quality/self-test', msg: f });
 
-const CAT = catalog();
+const { catalog: CAT, details: DETAILS } = catalog();
 if (doStatic) {
   const js = jsFiles(ROOT), html = htmlPages(ROOT);
-  const st = [...syntax(js, html), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT), ...jsOnlyFindings(ROOT)];
+  const st = [...syntax(js, html), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT, DETAILS), ...jsOnlyFindings(ROOT)];
   let tests = { n: 0, findings: [] }; try { tests = regressions(); } catch (e) { incomplete.push({ rule: 'tests/no-run', msg: e.message }); }
   st.push(...tests.findings); findings.push(...st);
   report.static = { files: js.length + html.length, js: js.length, html: html.length, rules: ['js/syntax', ...RULES.map((r) => r.id), 'catalog/coverage', 'tests/regression'], tests: tests.n, findings: st.length };

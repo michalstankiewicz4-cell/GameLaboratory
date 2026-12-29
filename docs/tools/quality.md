@@ -81,7 +81,7 @@ wszystkie laboratoria sama — tu są otwierane bezpośrednio). Pominięte bywaj
 | `js/cached-reject` | obietnica zapamiętana dla następnych wywołań (`if (x) return x; x = …`, `x \|\|= import(…)`), której po błędzie nikt nie zapomina: jedno nieudane wczytanie blokuje funkcję do odświeżenia strony (audyt GPT, P-18, P-387; przy wprowadzeniu znalazła 5 miejsc) | `.catch((e) => { x = null; throw e; })` |
 | `html/inline-style` | `style=` albo `<style>` w stronach (CSP `style-src 'self'`) | klasa w arkuszu strony albo CSSOM |
 | `html/log-first` | pierwszy skrypt strony to nie `ui/shell/log.js` (dziennik ma złapać błędy od początku; `ld+json` się nie liczy) | `log.js` przed `versions.js` |
-| `catalog/coverage` | strona `labs/*.html` spoza `ui/data/catalog.js` albo plik katalogu, którego nie ma | wpis w katalogu |
+| `catalog/coverage` | strona `labs/*.html` spoza `ui/data/catalog.js` albo plik katalogu, którego nie ma; opis w `catalog-details.js` bez pary w katalogu i odwrotnie | wpis w katalogu |
 
 **Samosprawdzenie:** każda reguła ma próbki — złą (musi ją zgłosić) i dobrą (nie może); składnia — dwa pliki
 tymczasowe. Reguła, która nie przechodzi własnych próbek, daje kod 2: narzędzie nie udaje, że sprawdziło.

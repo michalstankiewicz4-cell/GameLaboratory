@@ -32,6 +32,7 @@ Code
 
 Fonts
 - fonts/: Space Grotesk, IBM Plex Mono, Antonio, Oswald, Roboto Condensed — SIL Open Font License 1.1, part 2.
+- pokazy/lib/fonts/, kraina-wulkanu/lib/fonts/ — ten families used by the showcases (listed in part 2), SIL Open Font License 1.1, part 2.
 
 Maps and data
 - Warsaw buildings (js/models/city/landmarks/osm-data.js) — © OpenStreetMap contributors, ODbL 1.0
@@ -105,7 +106,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-2. SIL Open Font License 1.1: fonts/
+2. SIL Open Font License 1.1: fonts/, pokazy/lib/fonts/, kraina-wulkanu/lib/fonts/
 ==============================================================================
 
 Space Grotesk: Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
@@ -113,6 +114,15 @@ IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 Antonio: Copyright 2013 The Antonio Project Authors (https://github.com/googlefonts/antonioFont)
 Oswald: Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
 Roboto Condensed: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
+Hanken Grotesk: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+Instrument Sans: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+Alegreya: Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+Alegreya Sans: Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+Fraunces: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+Baloo 2: Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+Barlow, Barlow Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Share Tech Mono: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (post@carrois.com www.carrois.com), with Reserved Font Name 'Share'
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

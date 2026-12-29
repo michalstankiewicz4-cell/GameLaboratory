@@ -204,10 +204,17 @@ export const RULES = [
 
 // zakres: każda strona laboratorium jest w katalogu, a każdy plik katalogu istnieje (kontrola w przeglądarce otwiera
 // strony z katalogu — strona spoza niego byłaby niesprawdzona po cichu)
-export function catalogFindings(root, catalog) {
+export function catalogFindings(root, catalog, details = null) {
   const out = [], listed = new Set([...catalog.labs, ...catalog.tools].map((l) => l.file.split('?')[0]));
   for (const f of listed) if (!existsSync(join(root, f))) out.push({ rule: 'catalog/coverage', level: 'error', file: 'ui/data/catalog.js', line: 0, msg: `catalog lists ${f}, which does not exist` });
   for (const f of walk(root, 'labs', (p) => p.endsWith('.html'))) if (!listed.has(f)) out.push({ rule: 'catalog/coverage', level: 'error', file: f, line: 0, msg: 'lab page missing from ui/data/catalog.js (it would not be opened by the browser check)' });
+  if (details) {   // opisy i obrazki (catalog-details.js): te same strony i sceny co w katalogu
+    for (const [L, D, k, kind] of [[[...catalog.labs, ...catalog.tools], details.pages, 'file', 'page'], [catalog.scenes || [], details.scenes, 'id', 'scene']]) {
+      const keys = new Set(L.map((x) => x[k])), bad = (msg) => out.push({ rule: 'catalog/coverage', level: 'error', file: 'ui/data/catalog-details.js', line: 0, msg });
+      for (const x of keys) if (!Object.hasOwn(D, x)) bad(`no description of the ${kind} ${x}`);
+      for (const x of Object.keys(D)) if (!keys.has(x)) bad(`describes the ${kind} ${x}, which is not in ui/data/catalog.js`);
+    }
+  }
   return out;
 }
 

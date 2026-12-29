@@ -65,9 +65,9 @@ const tagBoth = (t) => `<span data-l="pl">${esc(t)}</span><span data-l="en">${es
 const both = (k, cls = '') => `<span class="${cls}" data-l="pl">${esc(TXT[k].pl)}</span><span class="${cls}" data-l="en">${esc(TXT[k].en)}</span>`;
 
 function catalog() {
-  const s = readFileSync(join(ROOT, 'ui', 'data', 'catalog.js'), 'utf8');
-  const c = JSON.parse(s.slice(s.indexOf('/*JSON*/') + 8, s.indexOf('/*END*/')));
-  return [...c.labs, ...c.tools];
+  const read = (f) => { const s = readFileSync(join(ROOT, 'ui', 'data', f), 'utf8'); return JSON.parse(s.slice(s.indexOf('/*JSON*/') + 8, s.indexOf('/*END*/'))); };
+  const c = read('catalog.js'), d = read('catalog-details.js');   // opisy i obrazki osobno — strony laboratoriów ich nie wczytują
+  return [...c.labs, ...c.tools].map((x) => ({ ...x, ...d.pages[x.file] }));
 }
 const CAT = catalog();
 

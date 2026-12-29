@@ -16,7 +16,8 @@ wersji z Battle (historia obu — w git). Logika to wersja z Battle — ma wszys
 
 | Plik | Co to jest |
 |---|---|
-| `tools/doctor/modeldoctor.js` | logika: `examine(root, opts) → { findings, stats }`, `explodeBoxes(root)`, `CHECKS`, `SEVERITY`, `ABOUT` |
+| `tools/doctor/modeldoctor.js` | logika: `examine(root, opts) → { findings, stats }`, `explodeBoxes(root)`, `CHECKS`, `SEVERITY`, `ABOUT`; kolejność kontroli (`STEPS`) |
+| `tools/doctor/checks/` | kontrole, plik na rodzinę: `surface.js` (odwrócone, dziury), `zfight.js`, `support.js` (wiszące), `ship.js`, `assembly.js` (przenikanie, bryły), `waste.js` (ukryte, drobiny, igły), `texture.js`; lista `list.js`, wspólne `parts.js`. Nowa kontrola = funkcja tam, wpis w `STEPS` i w `list.js` |
 | `tools/doctor/page.js` | strona: lista modeli, filtr testów, opcje, wyniki, podświetlanie części |
 | `tools/doctor/sources/space.js` | modele Space: ShipKit, BaseKit, VehicleKit, MarineKit |
 | `tools/doctor/sources/sea.js` | modele Battle: statki laboratorium (1:1), modele klas gry, poziomy szczegółów transformera |

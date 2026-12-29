@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.221.3",
+  app: "0.221.4",
   labs: {
     "labs/vehicles-space.html": "1.11.10",
     "labs/bodies.html": "1.5.12",
@@ -46,8 +46,8 @@
     "labs/material-stack.html": "0.2.2",
     "labs/interiors.html": "0.7.4",
     "labs/atoms.html": "0.2.5",
-    "labs/chemistry.html": "0.5.10",
-    "labs/chem-play.html": "0.11.7",
+    "labs/chemistry.html": "0.5.11",
+    "labs/chem-play.html": "0.11.8",
     "labs/chem-models.html": "0.4.6",
     "labs/building-materials.html": "0.3.17",
     "labs/blocks.html": "1.2.17",
@@ -55,9 +55,9 @@
     "labs/effects-land.html": "1.0.21",
     "labs/zombies.html": "1.2.9",
     "labs/film-camera.html": "0.6.6",
-    "labs/film-studio.html": "0.8.6",
+    "labs/film-studio.html": "0.8.7",
     "tools/player.html": "0.5.3",
-    "tools/doctor.html": "1.25.1",
+    "tools/doctor.html": "1.25.2",
     "labs/transform.html": "1.4.3",
     "tools/kitcheck.html": "1.0.13",
     "tools/graphics-options.html": "1.0.3",
@@ -92,24 +92,24 @@
     "labs/blackjack.html": "0.1.1",
     "labs/war.html": "0.1.0",
     // pokazy (pokazy/CHANGELOG.md, kraina-wulkanu/CHANGELOG.md)
-    "kraina-wulkanu/index.html": "0.23.0",
-    "pokazy/czlowiek/index.html": "0.1.0",
-    "pokazy/dab/index.html": "0.1.0",
+    "kraina-wulkanu/index.html": "0.23.1",
+    "pokazy/czlowiek/index.html": "0.1.1",
+    "pokazy/dab/index.html": "0.1.1",
     "pokazy/fobie/index.html": "0.3.1",
-    "pokazy/golab/index.html": "0.1.1",
+    "pokazy/golab/index.html": "0.1.2",
     "pokazy/kreska/index.html": "0.1.1",
     "pokazy/krew/index.html": "0.2.0",
     "pokazy/mikroskop/index.html": "0.2.0",
-    "pokazy/miod-i-sruby/index.html": "0.1.0",
-    "pokazy/pelikan/index.html": "0.1.0",
+    "pokazy/miod-i-sruby/index.html": "0.1.1",
+    "pokazy/pelikan/index.html": "0.1.1",
     "pokazy/pikselowy-spacer/index.html": "0.2.0",
-    "pokazy/pszczola/index.html": "0.1.0",
+    "pokazy/pszczola/index.html": "0.1.1",
     "pokazy/scp/index.html": "0.3.2",
     "pokazy/siedem-sposobow/index.html": "0.2.0",
-    "pokazy/skraj-lasu/index.html": "0.1.0",
+    "pokazy/skraj-lasu/index.html": "0.1.1",
     "pokazy/swiat-z-funkcji/index.html": "0.2.0",
-    "pokazy/twarz/index.html": "0.1.0",
-    "pokazy/ziemia/index.html": "0.1.1"
+    "pokazy/twarz/index.html": "0.1.1",
+    "pokazy/ziemia/index.html": "0.1.2"
   },
   };
   window.GameLabVersions = V;

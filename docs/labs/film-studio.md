@@ -15,7 +15,9 @@ w studiu” niżej). Plan drogi (drzewa, Polonez, trąba) wspólny z kamerą: `j
 | `js/labs/film-studio/engine.js` | silnik filmu (świat, klatka, dźwięk, nagranie) — wspólny z playerem |
 | `js/labs/film-studio/tools.js` | samokadrowanie, spojrzenie na trąbę, storyboard, lekarz filmu |
 | `js/render/film/script.js` | ScriptKit: scenariusz słowami filmowymi → projekt |
-| `js/labs/film-studio/film-studio.js` | laboratorium: oś czasu, okna, pętla, nagranie, `FilmStudioApi` |
+| `js/labs/film-studio/film-studio.js` | laboratorium: odtwarzanie, pętla, `FilmStudioApi`, start |
+| w tym samym folderze: `state.js`, `view.js`, `timeline.js`, `project.js`, `controls.js` | wspólny stan `F`; klatka i nakładka; oś czasu; zmiana i wczytanie projektu; suwaki z klatkami kluczowymi |
+| `shot-window.js`, `action-window.js`, `cast-window.js`, `film-window.js`, `script-windows.js`, `record.js` | okna: Ujęcie; Akcja i Klucze; Obsada i Dialog; Napisy, Film i Podgląd; Scenariusz, Lekarz, storyboard i Dziennik; nagranie do MP4 |
 | `js/labs/film-camera/set.js` | plan „droga” (wspólny z kamerą filmową) |
 | `js/labs/film-studio/set-studio.js` | plan „studio”: prowadzący, ekran, cztery kamery — ten sam interfejs co droga |
 | `js/labs/film-studio/host-moves.js`, `pigeon-actor.js`, `screen-slides.js` | chodzenie prowadzącego, gołąb, slajdy |

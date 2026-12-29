@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.221.4 — 2026-12-30 (czcionki pokazów u nas, mniejsze pliki)
+
+W działaniu laboratoriów nic się nie zmienia: wyniki sprawdzone na starej i nowej wersji obok siebie.
+
+- **Pokazy bez internetu**: dziesięć pokazów brało czcionki z Google, teraz są w `pokazy/lib/fonts/` i `kraina-wulkanu/lib/fonts/` (licencja OFL, wpis
+  w `LICENSE`). Z sieci korzysta już tylko radio w Warsztacie, gdy się je włączy.
+- **Katalog w dwóch plikach**: `ui/data/catalog.js` ma tylko to, czego potrzebuje każda strona (35 KB zamiast 178 KB), a opisy, frazy i obrazki kafelków są
+  w `ui/data/catalog-details.js`, który wczytuje strona startowa. Kontrola jakości pilnuje, żeby oba miały te same strony i sceny.
+- **Doktor modeli**: jedna funkcja na 620 wierszy podzielona na kontrole w `tools/doctor/checks/`.
+- **Chemia**: `chem.js` podzielony na dane, równowagi, krok w strefie i krok naczynia; każda reguła jest osobną funkcją.
+- **Studio filmowe**: `film-studio.js` podzielony na stan, klatkę, oś czasu, okna i nagranie.
+- `README.md` na stronę repozytorium, po angielsku i po polsku. `node tools/quality.mjs --help` pokazuje opis zamiast uruchamiać kontrolę.
+
 ## Program 0.221.3 — 2026-12-29 (porządek w plikach i dokumentacji)
 
 W działaniu stron nic się nie zmienia. Laboratorium „Materiał z klocków” bez zmian.

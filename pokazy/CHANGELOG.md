@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2026-12-30
+
+- Czcionki dziewięciu pokazów są w `lib/fonts/`, nie z Google: „Ziemia” i „Gołąb miejski” 0.1.2, „Skraj lasu”, „Dąb”, „Lot pszczoły”, „Pelikan różowy”, „Człowiek”, „Twarz” oraz „Miód i Śruby” 0.1.1.
+
 ## 2026-12-29
 
 - Każdy pokaz ma od dziś wersję (`ui/data/versions.js`), policzoną z wpisów niżej: 0.1.0 — pierwsza wersja, y — kolejne funkcje, z — poprawki.

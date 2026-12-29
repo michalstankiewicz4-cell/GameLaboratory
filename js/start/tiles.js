@@ -5,7 +5,7 @@ let markSection = () => {};   // podświetlenie sekcji w bocznej kolumnie (niże
 // language: chosen by the menu bar (the language button; ui/shell/menubar.js) — English or Polish
 const PL = window.LabMenu.LANG === "pl", tr = window.LabMenu.t;
 // gradient + line art per tile (viewBox 0 0 200 100)
-// the tiles' data (picture, description, kit, phrases): ui/data/catalog.js
+// the tiles' data (picture, description, kit, phrases): ui/data/catalog.js and catalog-details.js
 const CAT = window.LabMenu.CATALOG, BY = {};
 for (const c of CAT.labs.concat(CAT.tools)) BY[c.file] = c;
 const ART = {}, INFO = {}, INFO_PL = {}, PHRASES = {}, PHRASE_EN = CAT.phraseEn || {};
@@ -14,7 +14,7 @@ const phrase = (w) => (PL ? w : PHRASE_EN[w] || w);
 const STATUS = { tool: tr("Tool", "Narzędzie") };
 const catName = (id) => { const c = (CAT.cats || {})[id]; return c ? (PL ? c.namePl : c.name) : ""; };
 const catsOf = (x) => [x.cat, ...(x.also || [])].filter(Boolean);   // the category and the further ones (catalog "also")
-const PAGES = window.LabMenu.ITEMS.LABS.filter((l) => !l.page || l.art), LABS = PAGES.filter((l) => !l.blank), SHOWS = PAGES.filter((l) => l.blank), TOOLS = window.LabMenu.ITEMS.TOOLS.filter((t) => t.kind !== "blog" && t.kind !== "wiki");   // another page of a lab gets a tile when it has its own picture; the wiki and the blog: no tile (Help menu, the blog's round icon)
+const PAGES = window.LabMenu.ITEMS.LABS.slice(), LABS = PAGES.filter((l) => !l.blank), SHOWS = PAGES.filter((l) => l.blank), TOOLS = window.LabMenu.ITEMS.TOOLS.filter((t) => t.kind !== "blog" && t.kind !== "wiki");   // another page of a lab gets a tile when it has its own picture; the wiki and the blog: no tile (Help menu, the blog's round icon)
 // ---------- the tiles' tip: a card beside the tile under the pointer (or in focus) with what the square tile leaves out ----------
 const TIPS = new WeakMap();
 const tipEl = document.createElement("div"); tipEl.className = "tileTip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl);

@@ -27,7 +27,7 @@ Gołąb gra też w studiu filmowym (`js/labs/film-studio/pigeon-actor.js`).
 
 1. Dane w `creatures/<nazwa>.js`, wymiary i masa ze źródeł, tylko dorosły osobnik.
 2. Opis gatunku w `js/labs/<laboratorium>/<nazwa>.js` i wpis w `species` tego laboratorium; dokument ze źródłami w `docs/labs/<laboratorium>/<nazwa>.md`.
-3. Frazy w `ui/data/catalog.js`, wersja laboratorium w `ui/data/versions.js`.
+3. Frazy w `ui/data/catalog-details.js`, wersja laboratorium w `ui/data/versions.js`.
 4. Pozy w `tools/doctor/sources/animals.js`: co najmniej spoczynek i ruch, potem `node tools/doctor.mjs animals/ --update`.
 
 Zmiana zestawu nie może zmienić pozostałych gatunków: porównać zrzuty przed i po.

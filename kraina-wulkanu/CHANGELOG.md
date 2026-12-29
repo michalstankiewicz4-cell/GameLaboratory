@@ -1,5 +1,8 @@
 # Zmiany — Kraina wulkanu
 
+## 0.23.1 — 2026-12-30
+- Czcionka jest w folderze pokazu (`lib/fonts/`), nie z Google. Kraina działa bez internetu.
+
 ## 0.23.0 — 2026-12-28
 - Zaspy: zamieć odkłada śnieg za kamieniami, na stokach zawietrznych, w zagłębieniach i w falach na równinie. Rosną z czasem i topnieją jako ostatnie.
 - Kręgi od kropel deszczu na kałużach.
