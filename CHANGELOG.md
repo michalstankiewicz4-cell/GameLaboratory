@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.221.1 — 2026-12-29 (relief materiałów we właściwą stronę)
+
+- **MatKit: relief nie jest już odwrócony w pionie.** Przy słońcu z góry ciemna była górna krawędź cegły zamiast dolnej; mapa normalnych liczyła spadek
+  wysokości w złą stronę (wypalanie fasad miasta robiło to dobrze). Zmienia się światło na nierównościach wszystkich materiałów MatKit, także na
+  modelach i gruncie; barwy, kształty i pliki PNG map z laboratorium materiałów zostają.
+- **MatKit: cegły bez dwóch odcieni.** Cegła na łączeniu kafelków dostaje jeden numer z obu stron, a w rzędzie jest zawsze całkowita liczba cegieł — przy
+  nieparzystej liczbie rzędów (pustaki, dachówka domów) cegły są przez to trochę innej długości.
+- Poprawki: laboratorium materiałów i wszystkie laboratoria, w których widać materiały MatKit, oraz edytor sceny.
+
 ## Program 0.221.0 — 2026-12-29 (materiały ze wzorca)
 
 - **Materiał z klocków 0.2.0** (pomysł właściciela): wzorzec ma wszystkie klocki, wyłączone, a materiał zapisuje tylko to, czym się od niego różni. Szkło nie ma

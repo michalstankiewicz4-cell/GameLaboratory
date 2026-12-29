@@ -120,5 +120,14 @@ export default async function tests(env) {
       const s = createStack(material('glass')); await s.ready(); t.ok(s.cost().textures === 0 && s.cost().reads === 0, 'szkło bez tekstur'); await s.set({ ...material('glass'), blocks: { ...material('glass').blocks, rust: { on: true, amount: 0.5 } } }); t.ok(s.cost().textures === 3, 'szkło z włączoną rdzą'); s.dispose();
       for (const bad of ['constructor', '', null, {}]) t.ok(/no such material/.test((caught(() => material(bad)).e || {}).message || ''), 'nieznany materiał');
     } },
+    { id: 'matkit-relief', name: 'MatKit: relief oświetlony z dobrej strony i cegły w jednym odcieniu na łączeniu kafelków', async run(t) {
+      const { generate, normalData, PRESETS } = await imp('js/render/materials/matkit.js'), n = 128;
+      for (const id of ['brick', 'plate', 'planks', 'tiles']) {
+        const m = generate({ ...PRESETS[id], wear: 0, dirt: 0 }, n), d = normalData(m); let bad = 0, all = 0;
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (const [c, dx, dy] of [[0, 1, 0], [1, 0, 1]]) { const g = m.height[((y + dy) % n) * n + (x + dx) % n] - m.height[((y - dy + n) % n) * n + (x - dx + n) % n]; if (Math.abs(g) > 0.05) { all++; if ((d[(y * n + x) * 4 + c] - 127.5) * g > 0) bad++; } }
+        t.ok(all > 50 && bad === 0, `${id}: ${bad} z ${all} stoków w złą stronę`);
+      }
+      for (const bricks of [5, 7, 8]) { const m = generate({ ...PRESETS.brick, bricks, wear: 0, dirt: 0 }, n); let off = 0; for (let y = 0; y < n; y++) { const p = y * n + n - 1, q = y * n; if (m.height[p] > 0.4 && m.height[q] > 0.4 && Math.abs(m.albedo[p * 4] - m.albedo[q * 4]) > 14) off++; } t.ok(off === 0, `${bricks} rzędów: ${off} wierszy z dwoma odcieniami`); }
+    } },
   ];
 }

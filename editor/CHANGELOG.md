@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.11 — 2026-12-29
+
+### Naprawione
+- Relief materiałów (cegła, blacha, drewno, grunt…) jest oświetlony z dobrej strony — był odwrócony w pionie. Szczegóły: główny `CHANGELOG.md`,
+  program 0.221.1.
+
 ## 0.89.10 — 2026-12-29
 
 ### Naprawione

@@ -16,7 +16,8 @@ export default {
 // Okres wzoru w ułamkach kafelka (przesunięcie o tyle nie rusza fug); 0 — dowolne przesunięcie.
 export function period(v) {
   switch (v.kind) {
-    case 'brick': return [2 / v.bricks, 2 / v.bricks]; case 'plate': return [1 / v.panels, 1 / v.panels]; case 'tiles': return [1 / v.tiles, 1 / v.tiles];
+    case 'brick': return [1 / Math.round(v.bricks / 2), v.bricks % 2 ? 1 : 2 / v.bricks];   // przy nieparzystej liczbie rzędów wiązanie nie powtarza się w pionie
+    case 'plate': return [1 / v.panels, 1 / v.panels]; case 'tiles': return [1 / v.tiles, 1 / v.tiles];
     case 'wood': return [0, 1 / v.planks]; case 'fabric': return [2 / v.threads, 2 / v.threads]; default: return [0, 0];
   }
 }

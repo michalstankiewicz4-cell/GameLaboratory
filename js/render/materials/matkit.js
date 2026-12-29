@@ -181,9 +181,9 @@ export function generate(def0, res = 512) {
         break;
       }
       case 'brick': {   // cegły w wiązaniu (co drugi rząd przesunięty o pół), zaprawa w fugach
-        const P = d.bricks, row = Math.floor(v * P), bv = (v * P) % 1, bu = (u * P / 2 + (row % 2) * 0.5) % 1;
+        const P = d.bricks, row = Math.floor(v * P), bv = (v * P) % 1, cols = Math.round(P / 2), at = u * cols + (row % 2) * 0.5, bu = at % 1;   // w rzędzie całkowita liczba cegieł
         const mortar = bv < 0.12 || bu < 0.06;
-        const id = Math.floor(u * P / 2 + (row % 2) * 0.5) * 13 + row * 7, t = 0.82 + ((id * 0.618) % 1) * 0.3;
+        const id = (Math.floor(at) % cols) * 13 + row * 7, t = 0.82 + ((id * 0.618) % 1) * 0.3;
         if (mortar) put(i, shade(c2, 0.9 + f * 0.2), 0.25 + f * 0.1, 0.95, 0);
         else put(i, shade(mix(c1, shade(c1, 0.7), n), t), 0.6 + (f - 0.5) * 0.15, d.roughness, d.metalness);
         break;
@@ -281,12 +281,13 @@ export function generate(def0, res = 512) {
   return { res, def: d, albedo, height: H, rough: R, metal: M, ao: AO };
 }
 
-// mapa normalnych z wysokości (zawinięta), siła = bump; RGBA (styczna przestrzeń, OpenGL)
+// mapa normalnych z wysokości (zawinięta), siła = bump; RGBA (styczna przestrzeń, OpenGL). Wiersz y tekstury to v = y / res
+// (DataTexture bez odwracania), więc normalna w y to spadek wysokości w stronę większego v, tak jak w x w stronę większego u
 export function normalData(m) {
   const { res, height: H } = m, s = m.def.bump * res / 64, out = new Uint8Array(res * res * 4);
   for (let y = 0, i = 0; y < res; y++) for (let x = 0; x < res; x++, i++) {
     const hl = H[y * res + (x - 1 + res) % res], hr = H[y * res + (x + 1) % res], hd = H[((y - 1 + res) % res) * res + x], hu = H[((y + 1) % res) * res + x];
-    const nx = (hl - hr) * s, ny = (hu - hd) * s, l = Math.hypot(nx, ny, 1);
+    const nx = (hl - hr) * s, ny = (hd - hu) * s, l = Math.hypot(nx, ny, 1);
     out[i * 4] = (nx / l * 0.5 + 0.5) * 255; out[i * 4 + 1] = (ny / l * 0.5 + 0.5) * 255; out[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; out[i * 4 + 3] = 255;
   }
   return out;
@@ -367,6 +368,6 @@ export function makeMaterial(def, { res: res0 = 512, tile, sync = false } = {}) 
 export function canvases(m) {
   const { res } = m, mk = (fill) => { const c = document.createElement('canvas'); c.width = c.height = res; const g = c.getContext('2d'), img = g.createImageData(res, res); fill(img.data); g.putImageData(img, 0, 0); return c; };
   const gray = (src) => (dst) => { for (let i = 0; i < src.length; i++) { dst[i * 4] = dst[i * 4 + 1] = dst[i * 4 + 2] = clamp(src[i]) * 255; dst[i * 4 + 3] = 255; } };
-  const nd = normalData(m);
+  const nd = normalData(m); for (let i = 1; i < nd.length; i += 4) nd[i] = 255 - nd[i];   // na obrazku pierwszy wiersz jest u góry, więc zielony kanał odwrotnie niż w teksturze
   return { albedo: mk((dst) => dst.set(m.albedo)), normal: mk((dst) => dst.set(nd)), rough: mk(gray(m.rough)), metal: mk(gray(m.metal)), ao: mk(gray(m.ao)), height: mk(gray(m.height)) };
 }
