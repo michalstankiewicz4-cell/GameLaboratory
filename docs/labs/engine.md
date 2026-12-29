@@ -1,5 +1,7 @@
 # Silnik spalinowy
 
+Z Tornado.io (GameLaboratory 0.211.0).
+
 `labs/engine.html` — jednocylindrowy silnik czterosuwowy z zaworami w głowicy, składany z 22 części na stole i uruchamiany linką.
 Prośby właściciela (2026-12-22): „budowa prawdziwego silnika spalinowego z fizyką bryłową i częściami w nowym labo”, „pbr i uv mapping czy
 lepsze nawet i inne technologie”, „jakieś prześwietlenie w pionie i poziomie regulowane, żeby było widoczne wnętrze w trakcie pracy
@@ -11,8 +13,8 @@ są własne, bez znaków firmowych.
 
 | Co | Gdzie |
 |---|---|
-| Dane i zarys krzywek | `js/behaviors/engine/data.js` |
-| Fizyka (bez Three.js, działa w node) | `js/behaviors/engine/engine.js` |
+| Dane i zarys krzywek | `js/models/engine/data.js` |
+| Fizyka (bez Three.js, działa w node) | `js/behaviors/land/engine/engine.js` |
 | Części, pozy | `js/models/engine/engine-mesh.js`, bryły: `solids.js` |
 | Powierzchnie po obróbce, przekrój, prześwietlenie | `js/render/engine/metal.js` |
 | Gaz i płomień w cylindrze | `js/render/engine/gas.js` |
@@ -111,7 +113,7 @@ dostał `setStencil(on)`; inne strony go nie używają.
 - Krzywka odtworzona z kątów w instrukcji jest wypukła: najmniejszy promień 3,5 mm przy promieniu podstawowym 11 mm.
 - Zawory odrywają się od krzywek ok. 5200 obr/min (bez regulatora).
 - Zapłon 40° przed GMP przy rozruchu odbija linkę — silnik nie rusza.
-- Doktor: `python3 tools/doctor.py engine/`, opis w `docs/tools/doctor.md`.
+- Doktor: `node tools/doctor.mjs engine/`, opis w `docs/tools/doctor.md`.
 - **Nie zgadza się:** ciśnienie sprężania na lince wychodzi ok. 15 bar, a instrukcja podaje 4,9–6,9 bar. Prawdziwy odprężnik upuszcza
   więcej, a linka w modelu szybko przekracza obroty, przy których odprężnik przestaje działać. Przy najniższym ustawieniu regulatora silnik
   trzyma ok. 1700 obr/min zamiast 1400 i lekko faluje.

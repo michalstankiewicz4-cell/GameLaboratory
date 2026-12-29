@@ -5,6 +5,7 @@
 //   setSky({ weather, sunEl, sunAz }) → światło (light), follow(target, radius) — cień wokół punktu, render(dt),
 //   prepare(cam) — niebo, mapa otoczenia i słońce na ekranie przed własnym rysowaniem (kamera filmowa rysuje sama,
 //   z podklatek — js/render/film/shoot.js — i woła tylko to; bez kroku czasu: chmury stoją, obraz zależy tylko od chwili),
+//   studio({ env, envK, ambient, background }) — wnętrze bez nieba, słońca i mgły: własna mapa otoczenia i tło, cienie lamp filtrem PCF,
 //   resize(), hold(bool) — rozmiar płótna trzyma nagranie, size() }
 // surface: 'land' (płaski grunt na wysokości groundY) albo 'none' (bez gruntu i wody — wnętrze z własną podłogą).
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -38,6 +39,11 @@ export function createLabStage(viewEl, { far = 6000, near = 0.05, surface = 'lan
     // ze wspólną sceną bazową (stage.sunSeen); wcześniej pełne także przy całkowitym zachmurzeniu
     setSky({ weather, sunEl, sunAz }) { light = base.setLight({ weather, sunEl, sunAz }); look.sunVisible = base.sunSeen; return light; },
     prepare(cam = camera) { base.follow(cam, true); look.sun(cam, base.sunDir); },
+    studio({ env = null, envK = 1, ambient = 0, background = 0x0e1012 } = {}) {
+      base.setSkyMode('space'); base.setShadows({ soft: false }); base.sun.visible = false; base.sun.castShadow = false;
+      base.hemi.intensity = ambient; base.hemi.color.set(0xdfe6ec); base.hemi.groundColor.set(0x2a3a46);
+      scene.fog = null; scene.environment = env; scene.environmentIntensity = envK; scene.background = new THREE.Color(background); look.sunVisible = 0;
+    },
     follow: (target, r = 40) => base.fitShadow(target, r),
     // render(dt) — krok nieba (chmury) i obraz; bez dt — czas od poprzedniej klatki
     render(dt) {

@@ -1,23 +1,26 @@
 // Silnik spalinowy (właściciel, 2026-12-22: „budowa prawdziwego silnika spalinowego z fizyką bryłową i częściami w nowym labo”, „pbr
 // i uv mapping czy lepsze nawet i inne technologie”): jednocylindrowy czterosuw składany z części na stole, a po złożeniu uruchamiany
-// linką. Fizyka js/behaviors/engine/, części js/models/engine/, powierzchnie i gaz js/render/engine/. Liczby, źródła, założenia:
+// linką. Fizyka js/behaviors/land/engine/, części js/models/engine/, powierzchnie i gaz js/render/engine/. Liczby, źródła, założenia:
 // docs/labs/engine.md. Dla AI: EngineApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../../core/stage.js';
-import { E } from '../../behaviors/engine/data.js';
-import { createEngine, newWear } from '../../behaviors/engine/engine.js';
+import { createLabStage } from '../shared/lab-stage.js';
+import { E } from '../../models/engine/data.js';
+import { createEngine, newWear } from '../../behaviors/land/engine/engine.js';
 import { buildEngine } from '../../models/engine/engine-mesh.js';
 import { inertiaZ } from '../../models/engine/solids.js';
 import { buildCaps, setCut, setHeat, CUT } from '../../render/engine/metal.js';
 import { createGas } from '../../render/engine/gas.js';
-import { makeShop, studioEnv, TOP } from './shop.js';
+import { makeShop, TOP } from './shop.js';
+import { studioEnv } from '../shared/studio-env.js';
 import { play, start } from '../../audio/sfx/sfxkit.js';
-import { loadState, pick } from '../shared/saved.js';
-import { T, num, translateDom } from '../building/lang.js';
+import { loadState } from '../shared/saved.js';
+import { num as argNum, oneOf, bool as argBool, vec as argVec, fields as setFields, isObj } from '../shared/args.js';
+import { T, num, translateDom } from '../building-materials/lang.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
-const KEY = 'tornado.engine.v1', TEMPO = [[0.002, '1/500'], [0.01, '1/100'], [0.1, '1/10'], [1, '1×']], CUTS = { off: ['Cały silnik', 'Whole engine'], cut: ['Przekrój', 'Section'], xray: ['Prześwietlenie', 'X-ray'] };
+const KEY = 'gameLab.engine.v1', TEMPO = [[0.002, '1/500'], [0.01, '1/100'], [0.1, '1/10'], [1, '1×']], CUTS = { off: ['Cały silnik', 'Whole engine'], cut: ['Przekrój', 'Section'], xray: ['Prześwietlenie', 'X-ray'] };
 const kit = buildEngine(), IDS = kit.parts.map((p) => p.id), FULL = IDS.slice();
 const RANGE = { rpm: [1400, 3900, 50], load: [0, 12, 0.1], spark: [5, 40, 1], gapIn: [0, 0.6, 0.01], gapEx: [0, 0.6, 0.01], temp: [-20, 40, 1], dia: [66, 67.995, 0.005], cutV: [-150, 120, 1], cutH: [0, 340, 1], ghost: [0.05, 1, 0.05], softP: [0, 100, 1], softB: [0, 100, 1] };
 const STATE = { have: FULL.join(' '), rpm: 3000, load: 0, spark: 20, gapIn: 0.15, gapEx: 0.2, temp: 20, dia: 67.97, ignition: true, tempo: 1, cut: 'off', cutV: 0, cutH: 340, ghost: 0.5, sound: true, wear: false, wearX: 360000, softP: 0, softB: 0 };
@@ -26,9 +29,8 @@ const CH = { have: (v) => typeof v === 'string' && v.split(' ').every((q) => IDS
 const S = loadState(KEY, STATE, CH), have = new Set(S.have.split(' ')), save = () => { S.have = IDS.filter((i) => have.has(i)).join(' '); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 
 /* ---------------- scena ---------------- */
-const stage = createStage($('view'), { far: 60, shadow: 2048 }), { scene, camera, renderer } = stage; renderer.localClippingEnabled = true; stage.look.setStencil(true); camera.near = 0.01; camera.fov = 36; camera.updateProjectionMatrix();
-stage.setSky({ weather: 'overcast', sunEl: 30, sunAz: 200 }); scene.fog = null; stage.sky.visible = false; stage.prepare(); scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.7; scene.background = new THREE.Color(0x0e1012);
-stage.sun.visible = false; stage.hemi.intensity = 0.12; const shop = makeShop(); scene.add(shop.group);
+const stage = createLabStage($('view'), { far: 60, near: 0.01, surface: 'none' }), { scene, camera, renderer } = stage; renderer.localClippingEnabled = true; stage.look.setStencil(true); camera.fov = 36; camera.updateProjectionMatrix();
+stage.studio({ env: studioEnv(renderer), envK: 0.7, ambient: 0.12, background: 0x0e1012 }); const shop = makeShop(); scene.add(shop.group);
 const lamp = (x, y, z, k, c, sh) => { const l = new THREE.SpotLight(c, k, 7, 0.62, 0.75, 1.8); l.position.set(x, y, z); l.target.position.set(0, TOP + 0.12, 0); scene.add(l, l.target); if (sh) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.00012; l.shadow.normalBias = 0.0009; l.shadow.radius = 4; Object.assign(l.shadow.camera, { near: 0.5, far: 4.5 }); } return l; };
 const key = lamp(-1.0, TOP + 1.75, 1.35, 15, 0xfff1df, true); lamp(1.5, TOP + 1.2, 0.9, 7, 0xdce9ff, false); lamp(0.4, TOP + 1.3, -1.2, 4, 0xffe1bd, false);
 const eng = kit.root; eng.position.set(0, TOP, 0); scene.add(eng); const caps = buildCaps(eng); scene.add(caps.group); const gas = createGas(E.bore / 2 - 2e-5, [22e-3, 142.6e-3, 0]); kit.lean.add(gas.mesh, gas.light);
@@ -84,7 +86,7 @@ function cam(dt) { const k = Math.min(1, dt * 12); O.yaw += (goal.yaw - O.yaw) *
 function pickPart(e) { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); for (const h of ray.intersectObjects(kit.parts.map((p) => p.node), true)) { if (!h.object.userData.part) continue; if (S.cut !== 'off' && h.object.material.userData.cut && !keep(h.point)) continue; return h.object.userData.part; } return null; }
 cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, m: 0, pan: e.button === 2 || e.shiftKey }; });
 cv.addEventListener('pointermove', (e) => { if (!drag) { const i = pickPart(e); if (i !== hover) { hover = i; cv.classList.toggle('pick', !!i); status(); } return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (drag.pan) { const k = O.d * 0.0011, r = v1.set(Math.cos(O.yaw), 0, -Math.sin(O.yaw)); goal.at.addScaledVector(r, -dx * k); goal.at.y = Math.max(TOP - 0.1, Math.min(TOP + 0.6, goal.at.y + dy * k)); goal.at.x = Math.max(-1.1, Math.min(1.1, goal.at.x)); goal.at.z = Math.max(-0.5, Math.min(0.5, goal.at.z)); } else { goal.yaw -= dx * 0.006; goal.pitch = Math.max(-0.25, Math.min(1.5, goal.pitch + dy * 0.005)); } });
-cv.addEventListener('pointerup', (e) => { const d = drag; drag = null; if (d && d.m < 5 && e.button === 0) { const i = pickPart(e); if (i) toggle(i); } }); cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.d = Math.max(0.09, Math.min(2.4, goal.d * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
+onGestureEnd(cv, (e, { cancelled }) => { const d = drag; drag = null; if (d && !cancelled && d.m < 5 && e.button === 0) { const i = pickPart(e); if (i) toggle(i); } }); cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.d = Math.max(0.09, Math.min(2.4, goal.d * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
 
 /* ---------------- przekrój ---------------- */
 // pion: płaszczyzna wzdłuż cylindra, przesuwana wzdłuż wału; poziom: wysokość nad stołem; suwak na końcu (prawy skraj) — nic nie odcina
@@ -95,7 +97,7 @@ const keep = (p) => CUT.planes.every((q) => q.distanceToPoint(p) >= -1e-5);
 let last = performance.now(), running = true, tick = 0, slow = 0;
 function advance(dt) { time += dt; if (ready() && !fly.length) { const n = en.advance(dt, 9000); slow = n >= 9000 ? slow + 1 : 0; } }
 function sync() { kit.pose(en); kit.wear(wearW, S.wear, have.has('piston') ? en.pis.y : 0); const inP = have.has('piston') && have.has('head') && ready(), crown = en.pis.y + 30e-3; gas.mesh.visible = inP && S.cut !== 'off'; gas.light.visible = gas.mesh.visible; gas.update(en, camera, crown, S.cut === 'cut' ? CUT.planes : null, time); setHeat(en.T.ex - 273.15); const want = en.ST.on ? Math.min(0.62, en.ST.rope * 0.6) : 0; ropeD += (want - ropeD) * (en.ST.on ? 1 : 0.12); kit.byId.shroud.pull(have.has('shroud') ? ropeD : 0); }
-function draw(dt = 0.016) { stepFly(dt); sync(); cam(dt); key.target.position.copy(O.at); stage.render(); }
+function draw(dt = 0.016) { stepFly(dt); sync(); cam(dt); key.target.position.copy(O.at); stage.render(dt); }
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.max(0, Math.min(0.034, (now - last) / 1000)); last = now; advance(dt * S.tempo); draw(dt); audio(); if (msgT > 0 && (msgT -= dt) <= 0) status(); if (++tick % 8 === 0) telemetry(); if (tick % 12 === 0) chart(); }
 
 /* ---------------- okna ---------------- */
@@ -125,9 +127,23 @@ $('ign').onclick = () => { S.ignition = !S.ignition; save(); settings(); buttons
 addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); startStop(); } });
 
 // API: set({ rpm, load, spark, dia (średnica tłoka, mm), gapIn, gapEx, temp, ignition, tempo, cut: 'off' | 'cut' | 'xray', cutV, cutH, ghost, sound, wear, wearX, softP, softB (0–100: × 1 … × 316) }), part(id) — załóż / zdejmij, next(), all(bool), pull(), stop(),
-// wear() — zużycie, renew() — nowe części, advance(s), frame(), pause(bool), view(yaw, pitch, d, [x, y, z]), state(), sim()
-window.EngineApi = { set(o) { const { have: h, ...r } = o; pick(S, STATE, r, CH); if (typeof h === 'string' && CH.have(h)) { have.clear(); h.split(' ').forEach((i) => have.add(i)); for (const p of kit.parts) if (have.has(p.id)) inEngine(p); else onTable(p); newEngine(); } save(); settings(); fields(); lists(); cutPlane(); return { ...S }; }, part: (id) => toggle(id, false), next: nextPart, all: setAll, pull, stop, advance(sec) { for (let t = 0; t < sec - 1e-9; t += 0.01) { stepFly(0.01); advance(Math.min(0.01, sec - t)); } telemetry(); chart(); }, frame(dt = 0.016) { draw(dt); }, pause(on) { running = !on; last = performance.now(); }, view(yaw, pitch, d, at) { Object.assign(goal, { yaw, pitch, d }); if (at) goal.at.set(...at); Object.assign(O, { yaw, pitch, d }); O.at.copy(goal.at); }, state: () => ({ ...S, have: [...have], ready: ready(), rpm: rpmNow(), stat: { ...en.stat }, deg: en.S.cyc * 180 / Math.PI }), sim: () => en, wear: () => wearW, renew: renewWear, kit };
+// wear() — zużycie, renew() — nowe części, advance(s), frame(), pause(bool), view(yaw, pitch, d, [x, y, z]), state(), sim(), kit()
+// Argumenty sprawdzane przed zmianą stanu (błąd z opisem)
+const API = 'EngineApi';
+window.EngineApi = {
+  set(o) {
+    if (!isObj(o)) throw new Error(`${API}.set: an object with fields to change`);
+    const { have: h, ...r } = o; if (h !== undefined && !CH.have(h)) throw new Error(`${API}.set have: part ids separated by spaces, with "block"`); setFields(S, STATE, r, CH, `${API}.set`);
+    if (h !== undefined) { have.clear(); h.split(' ').forEach((i) => have.add(i)); for (const p of kit.parts) if (have.has(p.id)) inEngine(p); else onTable(p); newEngine(); }
+    save(); settings(); fields(); lists(); cutPlane(); return { ...S };
+  },
+  part: (id) => toggle(oneOf(id, IDS, `${API}.part`), false), next: () => nextPart(), all: (on) => setAll(argBool(on, `${API}.all`)), pull: () => pull(), stop: () => stop(),
+  advance(sec) { sec = argNum(sec, `${API}.advance seconds`, 0, 120); for (let t = 0; t < sec - 1e-9; t += 0.01) { stepFly(0.01); advance(Math.min(0.01, sec - t)); } telemetry(); chart(); },
+  frame(dt = 0.016) { draw(argNum(dt, `${API}.frame dt`, 0, 1)); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
+  view(yaw, pitch, d, at) { yaw = argNum(yaw, `${API}.view yaw`, -10, 10); pitch = argNum(pitch, `${API}.view pitch`, -0.25, 1.5); d = argNum(d, `${API}.view distance`, 0.09, 2.4); if (at !== undefined) goal.at.set(...argVec(at, 3, `${API}.view target`)); Object.assign(goal, { yaw, pitch, d }); Object.assign(O, { yaw, pitch, d }); O.at.copy(goal.at); },
+  state: () => ({ ...S, have: [...have], ready: ready(), rpm: rpmNow(), stat: { ...en.stat }, deg: en.S.cyc * 180 / Math.PI }), sim: () => en, wear: () => wearW, renew: () => renewWear(), kit: () => kit,
+};
 layout(); for (const p of kit.parts) if (have.has(p.id)) inEngine(p); else onTable(p); newEngine(); fields(); lists(); cutPlane(); telemetry(); chart(); sync();
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
-(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'tornado.engine.windows.v1'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (d) return; for (const w of ['info', 'perf']) W.show(w, false); W.show('parts', true); W.show('engine', true); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } })();
+(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'gameLab.engine.windows.v1'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (d) return; for (const w of ['info', 'perf']) W.show(w, false); W.show('parts', true); W.show('engine', true); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } })();
 requestAnimationFrame(loop);

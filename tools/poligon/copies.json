@@ -2384,9 +2384,9 @@
     },
     "js/render/sea/look.js": {
       "from": "js/render/sea/look.js",
-      "repo": "gl",
-      "commit": "1a545c8",
-      "how": "wspólna"
+      "repo": "poligon",
+      "commit": "d729dc9",
+      "how": "kopia"
     },
     "js/render/video/feed.js": {
       "from": "js/render/video/feed.js",

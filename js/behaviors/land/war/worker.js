@@ -1,4 +1,4 @@
-/* Wątek wojny (js/behaviors/war/worker.js): liczy przebieg w tempie wybranym na stronie i odsyła to, co widać.
+/* Wątek wojny (js/behaviors/land/war/worker.js): liczy przebieg w tempie wybranym na stronie i odsyła to, co widać.
    ← { id: 'init', base, seed } | { id: 'run', on, speed } | { id: 'view', x, y, r, side } | { id: 'unit', b } | { id: 'pick', x, y } | { id: 'skip', sec }
    → { id: 'ready' } | { id: 'state', … } | { id: 'unit', … } | { id: 'man', … }.  speed: ile sekund gry na sekundę; Infinity — ile zdąży. */
 import { createMap } from './map.js'; import { createWar } from './sim.js';

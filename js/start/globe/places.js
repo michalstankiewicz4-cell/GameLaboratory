@@ -93,6 +93,13 @@ export const PLACES = {
   'labs/sounding-rocket.html': [69.294, 16.02, 'Andøya, Norway', 'Andøya, Norwegia', 'a sounding-rocket range', 'poligon rakiet sondażowych', { d: 34, up: 3, soil: 'stone', items: [], scatter: [[['rocks/granite'], 26, 4, 50]] }],
   'labs/orbital-rocket.html': [-39.262, 177.864, 'Māhia, New Zealand', 'Māhia, Nowa Zelandia', 'where Electron lifts off', 'stąd startuje Electron', { d: 40, up: 4, soil: 'grass', items: [], scatter: [[['plants/treefern'], 24, 12, 80]] }],
   'labs/fireworks.html': [54.58, 16.86, 'Ustka, Poland', 'Ustka', 'the show over the Baltic', 'pokaz nad Bałtykiem', thing('marine/barge', 34, 3, 'water')],
+  // warsztat, przyroda w szkle, przypadek i mapa z poligonu
+  'labs/forge.html': [39.86, -4.02, 'Toledo, Spain', 'Toledo, Hiszpania', 'famous for its swords', 'słynne z mieczy', house('city/house', WOOD, 'stone')],
+  'labs/terrarium.html': [51.51, -0.06, 'Wellclose Square, London', 'Wellclose Square, Londyn', 'where Ward first sealed a plant under glass', 'tu Ward zamknął pierwszą roślinę w szkle', house('city/tenement')],
+  'labs/engine.html': [50.94, 6.97, 'Cologne, Germany', 'Kolonia, Niemcy', 'the city of the Otto engine', 'miasto silnika Otto', works()],
+  'labs/randomness.html': [47.62, 4.34, 'Montbard, France', 'Montbard, Francja', 'home of Buffon and his needle problem', 'miasto Buffona, autora zadania z igłą', house('city/house')],
+  'labs/blackjack.html': [36.11, -115.17, 'Las Vegas, USA', 'Las Vegas, USA', 'the city of casinos', 'miasto kasyn', downtown(['city/tower', 'city/office', 'city/tower', 'city/office'])],
+  'labs/war.html': [50.08, 14.43, 'Prague, Czechia', 'Praga, Czechy', 'the middle of the theatre, from France to Hungary', 'środek pola gry, od Francji po Węgry', downtown(['city/tenement', 'city/tenement', 'city/tenement', 'city/tenement'])],
   // pokazy (pokazy/, kraina-wulkanu/): osobne projekty, otwierają się w nowym oknie; miejsca z globu Tornado.io
   'kraina-wulkanu/index.html': [63.63, -19.62, 'Eyjafjallajökull, Iceland', 'Eyjafjallajökull, Islandia', 'a volcano under a glacier', 'wulkan pod lodowcem', { d: 26, up: 2.5, soil: 'stone', items: [], scatter: [[['rocks/basalt'], 30, 2, 26]] }],
   'pokazy/ziemia/index.html': [31.20, 29.92, 'Alexandria, Egypt', 'Aleksandria, Egipt', 'where Eratosthenes worked out the Earth’s circumference', 'tu Eratostenes obliczył obwód Ziemi', house('city/tenement', ['plants/palm'], 'sand')],

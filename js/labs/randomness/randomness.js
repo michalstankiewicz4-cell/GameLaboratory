@@ -1,24 +1,26 @@
 // Laboratorium losowości (właściciel, 2026-12-22: „rzuty kostką (…) pod kątem x z siłą x i podkręceniem x w atmosferze na stół (tarcie)
 // i zobaczymy, czy wyniki są powtarzalne w różnych warunkach”, „zrzucanie wykałaczek losowo i zobaczymy, czy wyjdzie PI”, „ścinać boki
 // kostki pod różnymi kątami, widzieć środek ciężkości i potem sprawdzać wyniki”, „pozycja startowa kostki w powietrzu, kierunek rzutu
-// i kąt startowy w osiach”). Fizyka js/behaviors/random/, wątki pool.js, kostka js/models/random/die-mesh.js. Liczby, źródła
+// i kąt startowy w osiach”). Fizyka js/behaviors/land/random/, wątki pool.js, kostka js/models/random/die-mesh.js. Liczby, źródła
 // i założenia: docs/labs/randomness.md. Dla AI: RandomnessApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../../core/stage.js';
-import { THROW, TABLES, AIR, DIE, SKEWED, createDie, advance, topFace, throwDie, hand, dieShape, parseCuts, NOCUT, speedOf, chi2, CHI95 } from '../../behaviors/random/die.js';
-import { dropPick, ends, crossings, estimate } from '../../behaviors/random/buffon.js';
+import { createLabStage } from '../shared/lab-stage.js';
+import { THROW, TABLES, AIR, DIE, SKEWED, createDie, advance, topFace, throwDie, hand, dieShape, parseCuts, NOCUT, speedOf, chi2, CHI95 } from '../../behaviors/land/random/die.js';
+import { dropPick, ends, crossings, estimate } from '../../behaviors/land/random/buffon.js';
 import { buildDie, pickGeometry } from '../../models/random/die-mesh.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
 import { makeSuede } from '../../render/materials/suede.js';
-import { studioEnv } from '../engine/shop.js';
+import { studioEnv } from '../shared/studio-env.js';
 import { mulberry32 } from '../../core/rng.js';
 import { makePool } from './pool.js';
 import { loadState, pick } from '../shared/saved.js';
-import { T, num, translateDom } from '../building/lang.js';
+import { num as argNum, int as argInt, oneOf, bool as argBool, vec as argVec, fields as setFields } from '../shared/args.js';
+import { T, num, translateDom } from '../building-materials/lang.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
-const KEY = 'tornado.randomness.v1', TEMPO = [[1, '1×'], [0.25, '¼×'], [0.1, '⅒×'], [0.02, '1/50×']], COL = ['#e69f00', '#56b4e9', '#009e73', '#f0e442', '#0072b2', '#d55e00', '#9aa3ab'];   // barwy Okabe–Ito: rozróżnialne przy zaburzeniach widzenia barw
+const KEY = 'gameLab.randomness.v1', TEMPO = [[1, '1×'], [0.25, '¼×'], [0.1, '⅒×'], [0.02, '1/50×']], COL = ['#e69f00', '#56b4e9', '#009e73', '#f0e442', '#0072b2', '#d55e00', '#9aa3ab'];   // barwy Okabe–Ito: rozróżnialne przy zaburzeniach widzenia barw
 // pole: [min, max, krok, nazwa, jednostka, miejsca po przecinku, mnożnik napisu]
 const deg = '°', F = {
   x0: [-0.5, 0.5, 0.005, ['Położenie X (wzdłuż)', 'Position X (along)'], 'cm', 1, 100], h: [0.02, 1, 0.005, ['Wysokość Y', 'Height Y'], 'cm', 1, 100], z0: [-0.5, 0.5, 0.005, ['Położenie Z (w poprzek)', 'Position Z (across)'], 'cm', 1, 100],
@@ -34,8 +36,8 @@ const params = () => Object.fromEntries(Object.keys(THROW).map((k) => [k, S[k]])
 const pool = makePool(), busy = { t: '', p: 0 };
 
 /* ---------------- scena: stół bez krawędzi ---------------- */
-const stage = createStage($('view'), { far: 60, shadow: 2048 }), { scene, camera, renderer } = stage; camera.near = 0.004; camera.fov = 34; camera.updateProjectionMatrix();
-stage.setSky({ weather: 'overcast', sunEl: 30, sunAz: 200 }); stage.sky.visible = false; stage.prepare(); scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.75; scene.background = new THREE.Color(0x14171b); scene.fog = new THREE.Fog(0x14171b, 2.2, 6); stage.sun.visible = false; stage.hemi.intensity = 0.25;
+const stage = createLabStage($('view'), { far: 60, near: 0.004, surface: 'none' }), { scene, camera, renderer } = stage; camera.fov = 34; camera.updateProjectionMatrix();
+stage.studio({ env: studioEnv(renderer), envK: 0.75, ambient: 0.25, background: 0x14171b }); scene.fog = new THREE.Fog(0x14171b, 2.2, 6);
 const key = new THREE.DirectionalLight(0xfff1df, 2.6), at0 = new THREE.Vector3(); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0002; key.shadow.radius = 3; scene.add(key, key.target);
 const SKIN = { wood: ['planks', { color: '#8d6a48', color2: '#6a4c32', planks: 1, tile: 2.2, grain: 0.35, wear: 0.02, dirt: 0.1 }], glass: ['ice', { color: '#7f9aa3', color2: '#6d8a94', cracks: 0, roughness: 0.06 }], rubber: ['plaster', { color: '#2c2e31', color2: '#242628', trowel: 0.1, dirt: 0.1 }], ice: ['ice', {}] }, skins = {};
 const skin = (k) => { if (!skins[k] && k === 'felt') skins[k] = makeSuede(); if (!skins[k]) { const [p, o] = SKIN[k], m = makeMaterial({ ...PRESETS[p], ...o }, { res: 512 }).material; for (const q of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'aoMap', 'metalnessMap']) if (m[q]) { m[q].wrapS = m[q].wrapT = THREE.RepeatWrapping; m[q].repeat.set(12, 12); m[q].anisotropy = 8; } skins[k] = m; } return skins[k]; };
@@ -87,7 +89,7 @@ function stepPicks(dt) {
 const O = { yaw: 0.6, pitch: 0.42, d: 0.5, at: new THREE.Vector3() }, goal = { yaw: 0.6, pitch: 0.42, d: 0.5, at: new THREE.Vector3() }, cv = renderer.domElement; let drag = null, follow = false;
 function home(all) { if (all && dots.count) dots.visible = true; if (S.mode === 'picks') Object.assign(goal, { yaw: 0, pitch: 1.12, d: 1.75 }), goal.at.set(0, 0, 0.03); else if (all && dots.count) { Object.assign(goal, { yaw: 0.35, pitch: 0.75, d: 1.9 }); const E = dots.instanceMatrix.array; let a = 0, b = 0, w = 0; for (let i = 0; i < dots.count; i++) { a += E[i * 16 + 12] / dots.count; b += E[i * 16 + 14] / dots.count; } for (let i = 0; i < dots.count; i++) w += Math.hypot(E[i * 16 + 12] - a, E[i * 16 + 14] - b) / dots.count; goal.at.set((a + S.x0) / 2, 0, (b + S.z0) / 2); goal.d = Math.max(0.5, 1.5 * Math.hypot(a - S.x0, b - S.z0) + 3.5 * w, S.h * 2); } else { goal.at.set(S.x0, S.h, S.z0); goal.d = all ? Math.max(0.35, S.h * 2.6) : Math.min(goal.d, 0.3); if (all) goal.at.y = S.h * 0.5; goal.pitch = Math.min(goal.pitch, 0.6); } follow = false; }
 function cam(dt) { const k = Math.min(1, dt * 9); if (follow && S.mode === 'die') { goal.at.set(sim.Y[0], sim.Y[1], sim.Y[2]); O.at.lerp(goal.at, Math.min(1, dt * 20)); } else O.at.lerp(goal.at, k); O.yaw += (goal.yaw - O.yaw) * k; O.pitch += (goal.pitch - O.pitch) * k; O.d += (goal.d - O.d) * k; const d = O.d * Math.max(1, 1.3 / camera.aspect); camera.position.set(O.at.x + d * Math.sin(O.yaw) * Math.cos(O.pitch), Math.max(0.006, O.at.y + d * Math.sin(O.pitch)), O.at.z + d * Math.cos(O.yaw) * Math.cos(O.pitch)); camera.lookAt(O.at); const r = Math.max(0.12, Math.min(1.3, O.d * 0.7)); if (Math.abs((key.r || 0) - r) > 0.02) { key.r = r; Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.1, far: 8 }); key.shadow.camera.updateProjectionMatrix(); key.shadow.normalBias = r * 0.0016; } key.target.position.copy(O.at); key.position.copy(O.at).add(v3.set(-1.4, 2.6, 1.2)); }
-cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; }); cv.addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; }); onGestureEnd(cv, () => { drag = null; });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; if (drag.pan) { follow = false; const k = O.d * 0.0011; goal.at.x += (-dx * Math.cos(O.yaw) - dy * Math.sin(O.yaw)) * k; goal.at.z += (dx * Math.sin(O.yaw) - dy * Math.cos(O.yaw)) * k; } else { goal.yaw -= dx * 0.006; goal.pitch = Math.max(0.03, Math.min(1.54, goal.pitch + dy * 0.005)); } });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.d = Math.max(0.05, Math.min(5, goal.d * Math.exp(e.deltaY * 0.0011))); }, { passive: false });
 
@@ -171,12 +173,21 @@ addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|BU
 /* ---------------- pętla ---------------- */
 let last = performance.now(), running = true, tick = 0;
 function step(dt) { if (S.mode === 'picks') { stepPicks(dt); return; } if (sim && !sim.wait && !sim.done) { const n = Math.max(1, Math.ceil(dt / 0.004)); for (let i = 0; i < n; i++) { advance(sim, dt / n); if (tn < 4000) { TR.set([sim.Y[0], sim.Y[1], sim.Y[2]], tn * 3); tn++; } } trailG.setDrawRange(0, tn); trailG.attributes.position.needsUpdate = true; pose(sim); if (sim.done) landed(); } }
-function draw(dt = 0.016) { cam(dt); stage.render(); }
+function draw(dt = 0.016) { cam(dt); stage.render(dt); }
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.max(0, Math.min(0.034, (now - last) / 1000)); last = now; step(dt * S.tempo); draw(dt); if (++tick % 10 === 0) status(); }
 // API: set({ x0, h, z0, dir, angle, force, rx, ry, rz, sx, sy, sz, mu, e, air, table, cuts: 'mm,°,°;… × 6 (boki 1…6)', handE (log₁₀ niedokładności, −6 — idealna), L, d, ph, mapX, mapY, mapZ }),
 // mode('die' | 'picks'), throw(), series(N), repeat('table' | 'air'), map(), drop(N), clear(), xray(bool), state(), advance(s), frame(), pause(bool), view(yaw, pitch, d, [x, y, z])
-window.RandomnessApi = { set, mode, throw() { throwOne(); }, series, repeat, map: drawMap, drop, clear: clearPicks, xray(on) { if (on !== S.xray) $('xray').click(); }, state: () => ({ ...S, face: shown, die: [...sim.Y], best: best === null ? throwDie(params()).face : best, series: ser, repeat: rep, map: map && { ...map, px: [...map.px] }, picks: { ...tot, ...estimate(tot.n, tot.k, S.L, S.d) }, mass: shape.m, cog: shape.c, busy: { ...busy }, threads: pool.size }), advance(s) { for (let t = 0; t < s; t += 1 / 60) step(1 / 60); status(); }, frame() { draw(1); }, pause(on) { running = !on; last = performance.now(); }, view(yaw, pitch, d, at) { Object.assign(goal, { yaw, pitch, d }); follow = false; if (at) goal.at.set(...at); draw(1); }, scene, camera };
+// Argumenty sprawdzane przed zmianą stanu (błąd z opisem). series(n) — 1…200 000 rzutów, drop(n) — 1…2 000 000 wykałaczek
+const API = 'RandomnessApi', flip = (k, on) => { if (on !== S[k]) $(k).click(); return on; };
+window.RandomnessApi = {
+  set(o) { setFields({ ...S }, STATE, o, CH, `${API}.set`); set(o); return { ...S }; }, mode(m) { mode(oneOf(m, CH.mode, `${API}.mode`)); return m; }, throw() { throwOne(); },
+  series: (n) => series(argInt(n, `${API}.series throws`, 1, 200000)), repeat: (kind = 'table') => repeat(oneOf(kind, ['table', 'air'], `${API}.repeat`)), map: () => drawMap(), drop: (n) => { if (!picks) clearPicks(); return drop(argInt(n, `${API}.drop toothpicks`, 1, 2000000)); }, clear: () => clearPicks(),
+  xray: (on = true) => flip('xray', argBool(on, `${API}.xray`)),
+  state: () => ({ ...S, face: shown, die: [...sim.Y], best: best === null ? throwDie(params()).face : best, series: ser, repeat: rep, map: map && { ...map, px: [...map.px] }, picks: { ...tot, ...estimate(tot.n, tot.k, S.L, S.d) }, mass: shape.m, cog: shape.c, busy: { ...busy }, threads: pool.size }),
+  advance(s) { s = argNum(s, `${API}.advance seconds`, 0, 120); for (let t = 0; t < s; t += 1 / 60) step(1 / 60); status(); }, frame() { draw(1); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
+  view(yaw, pitch, d, at) { yaw = argNum(yaw, `${API}.view yaw`, -10, 10); pitch = argNum(pitch, `${API}.view pitch`, 0.03, 1.54); d = argNum(d, `${API}.view distance`, 0.05, 5); if (at !== undefined) goal.at.set(...argVec(at, 3, `${API}.view target`)); Object.assign(goal, { yaw, pitch, d }); follow = false; draw(1); }, scene, camera,
+};
 $('xray').classList.toggle('on', S.xray); mesh.setXray(S.xray); fields(); histUI(); repUI(); mapUI(); mode(S.mode); Object.assign(O, { yaw: goal.yaw, pitch: goal.pitch, d: goal.d }); O.at.copy(goal.at);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
-(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'tornado.randomness.windows.v1'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (!d) { for (const w of ['info', 'perf']) W.show(w, false); for (const w of ['throw', 'cuts', 'results']) W.show(w, innerWidth > 700); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } } if (S.mode === 'picks') W.show('cuts', false); })();
+(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'gameLab.randomness.windows.v1'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (!d) { for (const w of ['info', 'perf']) W.show(w, false); for (const w of ['throw', 'cuts', 'results']) W.show(w, innerWidth > 700); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } } if (S.mode === 'picks') W.show('cuts', false); })();
 requestAnimationFrame(loop);

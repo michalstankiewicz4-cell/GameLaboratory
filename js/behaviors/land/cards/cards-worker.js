@@ -3,7 +3,7 @@
 // [n, stały, stały², liczący, liczący², postawione przez liczącego]; curve — wynik obu po kolejnych rozdaniach (do wykresu).
 import { SHUFFLES, val, hilo } from './cards.js';
 import { addCard, plan, shoe } from './odds.js';
-import { mulberry32 } from '../../core/rng.js';
+import { mulberry32 } from '../../../core/rng.js';
 /** stawka z prawdziwej liczby: 1 do +1, potem 2 za każdy stopień powyżej 1 */
 export const betFor = (tc, max = 8) => Math.max(1, Math.min(max, 2 * (Math.floor(tc) - 1)));
 const plans = new Map(), planFor = (d, R) => { const k = `${d},${R.s17},${R.pay}`; if (!plans.has(k)) plans.set(k, plan(shoe(d), R)); return plans.get(k); };

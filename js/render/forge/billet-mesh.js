@@ -1,4 +1,4 @@
-// Obraz kęsa (ForgeKit): powierzchnia siatki materiału z js/behaviors/forge/billet.js, wygładzona (Catmull–Rom),
+// Obraz kęsa (ForgeKit): powierzchnia siatki materiału z js/behaviors/land/forge/billet.js, wygładzona (Catmull–Rom),
 // z żarem z prawa Plancka, zgorzeliną, szlifem, wzorem damastu po trawieniu i barwami nalotowymi.
 //   createBilletMesh(billet, { glowK, sub }) → { mesh, update(full), setEtch(minutes), glowAt(T) }
 //     glowK — ile jednostek sceny na 1 cd/m² (te same, w których światła sceny są w luksach × glowK)
@@ -7,7 +7,7 @@
 // ciemne linie (wtrącenia zgorzeliny), ich krycie = 1 − zgrzanie.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { glowLUT, filmLUT } from './optics.js';
-import { scaleThick } from '../../behaviors/forge/steel.js';
+import { scaleThick } from '../../behaviors/land/forge/steel.js';
 
 export const GLOW_T0 = 350, GLOW_T1 = 1650, GLOW_N = 1024;
 const FILM_MAX = 250, MAXOPS = 8;

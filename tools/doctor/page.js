@@ -24,6 +24,10 @@ import { models as interiorModels } from './sources/interiors.js';
 import { models as characterModels } from './sources/characters.js';
 import { models as animalModels } from './sources/animals.js';
 import { models as rocketModels } from './sources/rockets.js';
+import { models as forgeModels } from './sources/forge.js';
+import { models as terrariumModels } from './sources/terrarium.js';
+import { models as engineModels } from './sources/engine.js';
+import { models as tabletopModels } from './sources/tabletop.js';
 import { models as studioModels } from './sources/studio.js';
 import { models as workshopModels } from './sources/workshop.js';
 import { models as watchModels } from './sources/watch.js';
@@ -37,7 +41,7 @@ const params = new URLSearchParams(location.search);
 const ONLY = params.get('only') || '';
 
 /* ---------------- the models ---------------- */
-const MODELS = [...spaceModels(), ...seaModels, ...trainModels, ...roadModels, ...tramModels, ...airModels, ...weaponModels, ...junkModels, ...cityModels, ...plantModels, ...rockModels, ...houseModels, ...streetModels, ...mechModels, ...chemModels, ...buildingModels, ...workshopModels, ...studioModels, ...characterModels, ...animalModels, ...rocketModels, ...interiorModels, ...watchModels, ...testModels];
+const MODELS = [...spaceModels(), ...seaModels, ...trainModels, ...roadModels, ...tramModels, ...airModels, ...weaponModels, ...junkModels, ...cityModels, ...plantModels, ...rockModels, ...houseModels, ...streetModels, ...mechModels, ...chemModels, ...buildingModels, ...workshopModels, ...studioModels, ...characterModels, ...animalModels, ...rocketModels, ...forgeModels, ...terrariumModels, ...engineModels, ...tabletopModels, ...interiorModels, ...watchModels, ...testModels];
 
 /* ---------------- examining ---------------- */
 const report = { done: false, models: {} };

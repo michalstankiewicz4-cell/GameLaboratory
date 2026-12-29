@@ -1,8 +1,8 @@
 // Objaśnienia na stole i zasady dla początkujących (właściciel, 2026-12-22: „więcej informacji na ekranie z wyjaśnieniami, przydałyby się też
 // ogólne zasady gry dla początkujących”). coach(o) → { h — nagłówek, t — zdania } dla bieżącej chwili gry; liczby przychodzą z rachunku.
-import { val, hilo, face } from '../../behaviors/cards/cards.js';
-import { total } from '../../behaviors/cards/odds.js';
-import { T, num } from '../building/lang.js';
+import { val, hilo, face } from '../../behaviors/land/cards/cards.js';
+import { total } from '../../behaviors/land/cards/odds.js';
+import { T, num } from '../building-materials/lang.js';
 const sg = (v, d = 0) => { const q = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v; return `${q > 0 ? '+' : q < 0 ? '−' : ''}${num(Math.abs(q), d)}`; }, pc = (v) => `${num(v * 100)}%`, name = (v) => (v === 1 ? T('as', 'an ace') : String(v)), shows = (v) => (v === 1 ? T('asa', 'an ace') : v === 10 ? T('dziesiątkę', 'a ten') : String(v));
 export const sumText = (cards) => { const v = cards.map(val), [t, s] = total(v); return `${t} (${v.map((x) => (x === 1 ? T('as', 'ace') : x)).join(' + ')})${s && t < 21 ? T(', miękkie', ', soft') : ''}`; };
 /** co robią przyciski — drugi wiersz na przycisku */

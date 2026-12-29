@@ -1,5 +1,7 @@
 # Gra strategiczna
 
+Z Tornado.io (GameLaboratory 0.211.0).
+
 `labs/war.html` — wojna, która toczy się sama na naszej planecie. Właściciel, 2026-12-23: „z naszej ziemi zróbmy grę RTS, w której mamy
 kilka krajów, na początek prawdziwych w Europie, każdy ma 100k żołnierzy […] czas 1:1 z możliwością przyspieszenia […] przeciwnika nie widać,
 widać dopiero wtedy, jak naprawdę będzie można go zobaczyć […] żadnej udawanej skali […] wszystko dzieje się samo, ale można pauzować”.
@@ -7,15 +9,15 @@ Kraje, regiony, drogi, tory i odległości są prawdziwe. **Armie są umowne**: 
 
 | Plik | Co robi |
 |---|---|
-| `js/behaviors/war/rules.js` | liczby: ludzie, plecak, pojazdy, broń, wzrok, koszary, położenie Słońca, nazwiska |
-| `js/behaviors/war/map.js` | mapa: rzut, wysokości, lasy, miasta, regiony, osłony, linia wzroku, trasy |
-| `js/behaviors/war/sim.js` | przebieg wojny (`createWar`); bez Three.js |
-| `js/behaviors/war/worker.js` | ten sam przebieg w wątku, w wybranym tempie |
+| `js/behaviors/land/war/rules.js` | liczby: ludzie, plecak, pojazdy, broń, wzrok, koszary, położenie Słońca, nazwiska |
+| `js/behaviors/land/war/map.js` | mapa: rzut, wysokości, lasy, miasta, regiony, osłony, linia wzroku, trasy |
+| `js/behaviors/land/war/sim.js` | przebieg wojny (`createWar`); bez Three.js |
+| `js/behaviors/land/war/worker.js` | ten sam przebieg w wątku, w wybranym tempie |
 | `js/render/war/ground.js` | teren, pola, lasy, miasta, barwy krajów, drogi, tory, granice |
 | `js/render/war/units.js` | wiele takich samych modeli naraz, punkty z daleka, cień |
 | `js/models/war/pieces.js` | ciężarówki, pociąg, koszary, hala, domy, drzewa, żołnierz |
 | `js/labs/war/war.js` | strona: kamera, znaki oddziałów, okna, `WarApi` |
-| `tools/war/build-europe.py`, `build-height.py` | robią `assets/war/` z danych źródłowych |
+| `assets/war/` | dane mapy: granice, drogi, tory, wysokości (skrypty w Pythonie, które je robią, są na poligonie) |
 
 ## Obsługa
 

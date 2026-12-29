@@ -1,24 +1,26 @@
 // Zamknięte terrarium w słoiku (właściciel, 2026-12-21): „jak labo chemiczne, wybierasz zawartość, generuje się wnętrze,
 // rośliny, ekosystem; słoik stoi na stole, obserwujesz z pierwszej osoby z poziomu zakrętki, lekko patrzysz w dół”.
 // Zakres: budowa warstw, obieg wody, tlen i CO₂, życie w czasie i trochę wody.
-// Symulacja: js/behaviors/terrarium/terrarium.js (liczby i źródła: docs/labs/terrarium.md), obraz:
+// Symulacja: js/behaviors/land/terrarium/terrarium.js (liczby i źródła: docs/labs/terrarium.md), obraz:
 // js/models/terrarium/terrarium-mesh.js. Światło w pokoju i na słoiku z symulacji (godzina, okno albo lampa).
 // Jednostki: metry, kg, s; światła w luksach × LUX. Dla AI: TerrariumApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
 import { worldUV } from '../../models/workshop/stone-saw.js';
-import { JARS, SOILS, PLANTS, createTerrarium, stepTerrarium, terrariumStats, lightAt, waterTerrarium, feedTerrarium } from '../../behaviors/terrarium/terrarium.js';
+import { JARS, SOILS, PLANTS, createTerrarium, stepTerrarium, terrariumStats, lightAt, waterTerrarium, feedTerrarium } from '../../behaviors/land/terrarium/terrarium.js';
 import { createTerrariumMesh } from '../../models/terrarium/terrarium-mesh.js';
-import { loadState, pick } from '../shared/saved.js';
-import { T, translateDom } from '../building/lang.js';
+import { loadState } from '../shared/saved.js';
+import { num as argNum, bool as argBool, fields as setFields, isObj } from '../shared/args.js';
+import { T, translateDom } from '../building-materials/lang.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const num = (v, d = 0) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(d).replace('.', T(',', '.')));
 const big = (v) => (v == null || !Number.isFinite(v) ? '—' : Math.round(v).toLocaleString(T('pl-PL', 'en-GB')));
-const KEY = 'tornado.terrarium.v1';
+const KEY = 'gameLab.terrarium.v1';
 const SHELL = { yellow: ['żółta', 'yellow'], pink: ['różowa', 'pink'], brown: ['brązowa', 'brown'] };
 const SSTATE = { active: ['żeruje (noc)', 'feeding (night)'], rest: ['odpoczywa', 'resting'], dorm: ['w uśpieniu (sucho)', 'dormant (dry)'] };
 const LIDS = { sealed: ['Zakręcona szczelnie', 'Sealed'], closed: ['Zakręcona (nieszczelna)', 'Closed, not airtight'], open: ['Zdjęta', 'Off'] };
@@ -161,12 +163,12 @@ const CAM = { az: 0, dist: 0.36, yaw: 0, pitch: 0, fov: 40 };
 const keys = new Set();
 addEventListener('keydown', (e) => { if (e.target.closest('input,select,textarea')) return; keys.add(e.code); });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
+onFocusLoss(() => keys.clear());
 {
   let drag = null; const cv = renderer.domElement;
   cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: CAM.yaw, pitch: CAM.pitch }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', (e) => { if (!drag) return; CAM.yaw = clamp(drag.yaw - (e.clientX - drag.x) * 0.004, -1.1, 1.1); CAM.pitch = clamp(drag.pitch - (e.clientY - drag.y) * 0.004, -0.7, 0.6); });
-  cv.addEventListener('pointerup', () => { drag = null; });
+  onGestureEnd(cv, () => { drag = null; });
   cv.addEventListener('wheel', (e) => { e.preventDefault(); CAM.fov = clamp(CAM.fov * Math.exp(e.deltaY * 0.001), 14, 60); }, { passive: false });
 }
 function placeCamera(real) {
@@ -337,14 +339,16 @@ function frame(now, fixedDt) {
 function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 
 // TerrariumApi: stan i czynności bez myszy (testy, AI)
+// Argumenty sprawdzane przed zmianą (błąd z opisem). advance(s) — sekundy życia terrarium, najwyżej 10 lat naraz
+const API = 'TerrariumApi', CAM_LIM = { az: [-10, 10], dist: [0.1, 2], yaw: [-1.1, 1.1], pitch: [-0.7, 0.6], fov: [14, 60] };
 window.TerrariumApi = {
   state: () => terrariumStats(sim), settings: () => ({ ...S }), counts: () => view.counts(), history: () => hist.slice(),
-  set(o = {}) { const bad = pick(S, DEF, o, CH); save(); ui.content(); return bad; },
+  set(o) { setFields(S, DEF, o, CH, `${API}.set`); save(); ui.content(); return { ...S }; },
   build() { build(); return terrariumStats(sim); },
-  advance(sec) { advance(sec); view.update(sim, sim.t); ui.measure(); status(); return terrariumStats(sim); },
-  camera(o = {}) { Object.assign(CAM, o); return { ...CAM }; },
-  lid: () => toggleLid(), feed: (mg) => feed(Number.isFinite(mg) && mg > 0 && mg <= 2000 ? mg : S.feed), water: (ml) => pourWater(Number.isFinite(ml) && ml > 0 && ml <= 200 ? ml : S.pour),
-  pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
+  advance(sec) { advance(argNum(sec, `${API}.advance seconds`, 0, 10 * 365.25 * 86400)); view.update(sim, sim.t); ui.measure(); status(); return terrariumStats(sim); },
+  camera(o = {}) { if (!isObj(o)) throw new Error(`${API}.camera: an object { az, dist, yaw, pitch, fov }`); const r = {}; for (const k of Object.keys(o)) { if (!Object.hasOwn(CAM_LIM, k)) throw new Error(`${API}.camera: unknown field ${k}`); r[k] = argNum(o[k], `${API}.camera ${k}`, ...CAM_LIM[k]); } Object.assign(CAM, r); return { ...CAM }; },
+  lid: () => toggleLid(), feed: (mg = S.feed) => feed(argNum(mg, `${API}.feed mg`, 1, 2000)), water: (ml = S.pour) => pourWater(argNum(ml, `${API}.water ml`, 1, 200)),
+  pause(on = true) { running = !argBool(on, `${API}.pause`); return on; }, frame: (d = 1 / 30) => frame(performance.now(), argNum(d, `${API}.frame dt`, 0, 1)),
   objects: () => ({ scene, camera, sim, view, renderOnce: (cam) => look.render(scene, cam || camera) }),
 };
 
@@ -353,7 +357,7 @@ placeCamera(0); lights(1);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
-  const K = 'tornado.terrarium.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  const K = 'gameLab.terrarium.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
   if (done) return;
   for (const w of ['info', 'perf']) W.show(w, false);
   W.show('content', true); W.show('measure', true);

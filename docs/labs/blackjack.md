@@ -1,15 +1,17 @@
 # Blackjack — nauka liczenia kart
 
+Z Tornado.io (GameLaboratory 0.211.0).
+
 `labs/blackjack.html` — gra w blackjacka, która tłumaczy liczenie kart. Prośba właściciela (2026-12-22): „grę w blackjacka do nauki liczenia
 kart, różne przygotowane tasowania kart, aby zrozumieć, przykłady, analogie, wzory, matma, aby jak najłatwiej wyjaśnić”. Gra na punkty,
 bez pieniędzy.
 
 | Co | Gdzie |
 |---|---|
-| Karty, tasowania, wartości Hi-Lo | `js/behaviors/cards/cards.js` |
-| Szanse z dowolnego składu buta, plan gry, wpływ karty | `js/behaviors/cards/odds.js` |
-| Stół: rozdanie, ruchy, wypłaty, liczba | `js/behaviors/cards/game.js` |
-| Symulacja w wątkach | `js/behaviors/cards/cards-worker.js`, `js/core/pool.js` |
+| Karty, tasowania, wartości Hi-Lo | `js/behaviors/land/cards/cards.js` |
+| Szanse z dowolnego składu buta, plan gry, wpływ karty | `js/behaviors/land/cards/odds.js` |
+| Stół: rozdanie, ruchy, wypłaty, liczba | `js/behaviors/land/cards/game.js` |
+| Symulacja w wątkach | `js/behaviors/land/cards/cards-worker.js`, `js/core/pool.js` |
 | Karty (własny rysunek), but, taca, żetony, stół | `js/models/cards/card-mesh.js` |
 | Lekcje jako dane | `js/labs/blackjack/lessons.js` |
 | Strona | `js/labs/blackjack/blackjack.js`, `ui/pages/blackjack.css` |

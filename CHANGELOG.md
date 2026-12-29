@@ -3,6 +3,16 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.211.0 — 2026-12-29 (przeprowadzka z poligonu: reszta laboratoriów)
+
+- **Kuźnia**: stal z pierwiastków, piec, młot i kowadło z widoku pierwszej osoby; damast, hartowanie, szlif.
+- **Terrarium w słoiku**: warstwy, rośliny i zwierzęta, a w środku krążą woda i węgiel.
+- **Silnik spalinowy**: składanie z 22 części, rozruch linką, przekrój i prześwietlenie w trakcie pracy.
+- **Losowość**: rzut kostką jako fizyka i π z wykałaczek. **Blackjack**: nauka liczenia kart, same punkty.
+- **Gra strategiczna**: sześć umownych armii na prawdziwej mapie Europy.
+- Okna `…Api` tych laboratoriów sprawdzają argumenty i odpowiadają błędem z opisem. Doktor modeli 1.25.0 bada też modele z tych laboratoriów.
+- Na poligonie nie zostało już żadne laboratorium do skopiowania.
+
 ## Program 0.210.0 — 2026-12-29 (przeprowadzka z poligonu: rakiety i fajerwerki)
 
 - **Rakieta modelarska**: składanie z części w hangarze i lot — ciąg, opór, wiatr, naprężenia, trzepotanie stateczników, ciepło, zniszczenia,

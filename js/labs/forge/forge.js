@@ -1,5 +1,5 @@
 // Kuźnia — z widoku pierwszej osoby: piec gazowy, kowadło, hartowanie (olej, woda), stół (szlif, piekarnik, trawienie).
-// Stal z pierwiastków (js/behaviors/forge/steel.js), kęs z warstw (js/behaviors/forge/billet.js), obraz kęsa z żarem,
+// Stal z pierwiastków (js/behaviors/land/forge/steel.js), kęs z warstw (js/behaviors/land/forge/billet.js), obraz kęsa z żarem,
 // zgorzeliną, wzorem damastu i barwami nalotowymi (js/render/forge/billet-mesh.js), narzędzia
 // (js/models/workshop/forge-tools.js), ręce z przegubami (js/models/human/fps-hands.js).
 // Sterowanie (właściciel, 2026-12-21): myszka prowadzi młot i pokazuje miejsce uderzenia, A / D — obrót między piecem,
@@ -14,8 +14,8 @@ import { PRESETS, makeMaterial } from '../../render/materials/matkit.js';
 import { worldUV } from '../../models/workshop/stone-saw.js';
 import { makeAnvil, makeHammer, makeTongs, makeGasForge, makeQuench, makeBench, HAMMERS } from '../../models/workshop/forge-tools.js';
 import { makeArm, POSES, lerpPose } from '../../models/human/fps-hands.js';
-import { STEELS, ALLOY, LIMITS, ELEMENT_Z, critical, flowStress, fullComp, iron } from '../../behaviors/forge/steel.js';
-import { createBillet } from '../../behaviors/forge/billet.js';
+import { STEELS, ALLOY, LIMITS, ELEMENT_Z, critical, flowStress, fullComp, iron } from '../../behaviors/land/forge/steel.js';
+import { createBillet } from '../../behaviors/land/forge/billet.js';
 import { createBilletMesh } from '../../render/forge/billet-mesh.js';
 import { glow } from '../../render/forge/optics.js';
 import { drawPeriodicTable } from '../../render/atoms/table.js';
@@ -23,25 +23,28 @@ import { element } from '../../models/atoms/elements.js';
 import { mixer } from '../../audio/mixer.js';
 import { start as sfxStart, play as sfxPlay } from '../../audio/sfx/sfxkit.js';
 import { loadState } from '../shared/saved.js';
-import { T, translateDom } from '../building/lang.js';
+import { num as argNum, int as argInt, oneOf, bool as argBool, fields as setFields, isObj } from '../shared/args.js';
+import { T, translateDom } from '../building-materials/lang.js';
+import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const num = (v, d = 0) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(d).replace('.', T(',', '.')));
-const KEY = 'tornado.forge.v1';
+const KEY = 'gameLab.forge.v1';
 const BEVELS = [10, 12.5, 15, 17.5, 20, 22.5, 25, 30];   // kąty przyrządu do szlifu skosu (na stronę), stopnie
 const compOk = (v) => v && typeof v === 'object' && ALLOY.every((k) => v[k] === undefined || (typeof v[k] === 'number' && v[k] >= LIMITS[k][0] && v[k] <= LIMITS[k][1]));
-const S = loadState(KEY, {
+const DEF = {
   compA: { ...STEELS['1084'].comp }, compB: { ...STEELS['15N20'].comp }, nameA: '1084', nameB: '15N20', layers: 15, tA: 2.5, tB: 1.2, width: 38, length: 100, single: false,
   hammer: 'cross', face: 'flat', valve: 0.85, medium: 'oil', speed: 1, sound: true, grindT: 0, etchMin: 10, ovenT: 200, ovenMin: 60, twist: 3,
   hornD: 30, gSide: 'top', gd: 0.5, bevelSide: 1, bevelAngle: 20, bevelTe: 0.5, bevelFaces: 'both',
-}, { compA: compOk, compB: compOk, layers: (v) => Number.isInteger(v) && v >= 3 && v <= 41, tA: (v) => v >= 0.5 && v <= 6, tB: (v) => v >= 0.3 && v <= 6, width: (v) => v >= 15 && v <= 60, length: (v) => v >= 50 && v <= 200,
+}, CH = { compA: compOk, compB: compOk, layers: (v) => Number.isInteger(v) && v >= 3 && v <= 41, tA: (v) => v >= 0.5 && v <= 6, tB: (v) => v >= 0.3 && v <= 6, width: (v) => v >= 15 && v <= 60, length: (v) => v >= 50 && v <= 200,
   hammer: Object.keys(HAMMERS), face: ['flat', 'peen', 'peenAlong'], valve: (v) => v >= 0 && v <= 1, medium: ['oil', 'water'], speed: [1, 5, 20], sound: (v) => typeof v === 'boolean',
   grindT: (v) => v >= 0 && v <= 30, etchMin: (v) => v >= 1 && v <= 60, ovenT: (v) => v >= 100 && v <= 650, ovenMin: (v) => v >= 5 && v <= 240, twist: (v) => v >= 0.5 && v <= 10,
   hornD: (v) => v >= 16 && v <= 52, gSide: ['top', 'bottom', 'near', 'far', 'tip', 'tang'], gd: (v) => v >= 0.1 && v <= 5, bevelSide: [1, -1],
-  bevelAngle: (v) => BEVELS.includes(v), bevelTe: (v) => v >= 0.1 && v <= 1.5, bevelFaces: ['both', 'top', 'bottom'] });
+  bevelAngle: (v) => BEVELS.includes(v), bevelTe: (v) => v >= 0.1 && v <= 1.5, bevelFaces: ['both', 'top', 'bottom'] };
+const S = loadState(KEY, DEF, CH);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 translateDom();
 
@@ -408,7 +411,7 @@ cv.addEventListener('pointermove', (e) => {
   if (look2) { cam.lx -= (e.clientX - look2.x) * 0.004; cam.ly = clamp(cam.ly - (e.clientY - look2.y) * 0.004, -0.7, 0.7); look2.x = e.clientX; look2.y = e.clientY; }
 });
 cv.addEventListener('pointerdown', (e) => { if (e.button === 2) { look2 = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } else if (e.button === 0) startSwing(); });
-cv.addEventListener('pointerup', () => { look2 = null; });
+onGestureEnd(cv, () => { look2 = null; });
 cv.addEventListener('dblclick', () => { cam.lx = cam.ly = 0; });
 cv.addEventListener('wheel', (e) => {
   e.preventDefault();
@@ -425,7 +428,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyR' && BL.station === 'anvil') { BL.rot = (BL.rot + 1) % 4; }
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
+onFocusLoss(() => keys.clear());
 // przy kowadle W / S — przesuw kęsa w kleszczach (W — od siebie, w stronę dalszego końca), Q / E — zamach (siła);
 // w piecu i przy zbiorniku W / S — góra / dół (głębiej / płycej, wynurz / zanurz)
 function slideBillet(d) {
@@ -718,29 +721,33 @@ function frame(now, fixedDt) {
 function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 
 // ForgeApi: stan i czynności bez myszy (testy, AI)
+// Argumenty sprawdzane przed zmianą (błąd z opisem); grubości i promienie w metrach, kąty w stopniach
+const API = 'ForgeApi', mm = (v, w, lo, hi) => argNum(v, `${API}.${w} [m]`, lo / 1000, hi / 1000);
 window.ForgeApi = {
   state: () => ({ station: BL.station, rot: BL.rot, slide: BL.slide, depth: BL.depth, dip: BL.dip, hammerUp, forgeT: FG.T, t: SIM.t, stats: billet.stats(), ops: billet.ops.map((o) => ({ ...o })) }),
-  go: (st) => { goStation(st); return BL.station; },
-  // advance(s) — symulacja bez rysowania (kroki 1/30 s)
-  advance(sec, d = 1 / 30) { for (let k = 0; k < Math.round(sec / d); k++) { controls(d); placeCamera(d); physics(d * S.speed); SIM.t += d * S.speed; placeBillet(d); } view.update(); return this.state(); },
+  go: (st) => { goStation(oneOf(st, STATIONS, `${API}.go`)); return BL.station; },
+  // advance(s, d) — symulacja bez rysowania (kroki d, domyślnie 1/30 s); s — do 600 s czasu ruchu naraz
+  advance(sec, d = 1 / 30) { sec = argNum(sec, `${API}.advance seconds`, 0, 600); d = argNum(d, `${API}.advance step`, 1 / 120, 0.1); for (let k = 0; k < Math.round(sec / d); k++) { controls(d); placeCamera(d); physics(d * S.speed); SIM.t += d * S.speed; placeBillet(d); } view.update(); return window.ForgeApi.state(); },
   // uderzenie w punkt kęsa (x wzdłuż, l w poprzek, w układzie kęsa) z zamachu h [m]
   blowAt(x = 0, l = 0, h = 0.3) {
+    x = argNum(x, `${API}.blowAt x`, -1, 1); l = argNum(l, `${API}.blowAt l`, -1, 1); h = argNum(h, `${API}.blowAt height`, 0.01, 1);
     if (BL.station !== 'anvil') return null;
     placeBillet(1); view.update(); view.mesh.updateMatrixWorld(true);
     const from = new THREE.Vector3(x, l, billet.stats().Hmed / 2).applyMatrix4(BL.M); from.y = FACE_Y + 0.3;   // środek grubości (kęs na krawędzi też)
     ray.set(from, new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObject(view.mesh, false)[0]; if (!hit) return null;
     swing = { t: 0, dur: 0, from: h, at: hit.point.clone() }; strike(); swing = null; view.update(); return lastBlow;
   },
-  set(o = {}) { for (const k of Object.keys(o)) if (k in S) S[k] = o[k]; save(); ui.steel(); ui.billet(); return { ...S }; },
+  set(o) { setFields(S, DEF, o, CH, `${API}.set`); save(); ui.steel(); ui.billet(); return { ...S }; },
   rotate() { BL.rot = (BL.rot + 1) % 4; return BL.rot; },
-  stack: (k) => billet.stackCut(k), twist: (turns) => twistBillet(turns),
-  grind: (t) => billet.grind(t), etch: (m) => billet.etch(m),
-  place: (id) => { if (id === 'face' || id === 'horn') { setPlace(id); BL.fade = 1; } return BL.place; },
-  hornD: (d) => { if (Number.isFinite(d) && d >= 16 && d <= 52) S.hornD = d; return S.hornD; }, slide: (d) => { if (Number.isFinite(d)) slideBillet(d); return BL.place === 'horn' ? BL.hx : BL.slide; },
-  grindFace: (side, d) => billet.grindFace(side, d), grindSide: (side, d) => billet.grindSide(side, d), grindEnd: (end, d) => billet.grindEnd(end, d),
-  grindBevel: (o) => billet.grindBevel(o), inspect: () => billet.inspect(), flux: () => billet.flux(), temper: (m) => temper(m),
-  dip: (d) => { BL.dip = d; }, depth: (d) => { BL.depth = d; }, newBillet: () => newBillet(),
-  pause(on) { running = !on; }, frame: (d = 1 / 30) => frame(performance.now(), d),
+  stack: (k) => billet.stackCut(argInt(k, `${API}.stack parts`, 2, 4)), twist: (turns) => twistBillet(argNum(turns, `${API}.twist turns`, 0.1, 10)),
+  grind: (t) => billet.grind(mm(t, 'grind thickness', 0.5, 100)), etch: (m) => billet.etch(argNum(m, `${API}.etch minutes`, 0, 240)),
+  place: (id = BL.place) => { oneOf(id, ['face', 'horn'], `${API}.place`); if (id !== BL.place) { setPlace(id); BL.fade = 1; } return BL.place; },
+  hornD: (d = S.hornD) => { S.hornD = argNum(d, `${API}.hornD [mm]`, 16, 52); return S.hornD; }, slide: (d = 0) => { slideBillet(argNum(d, `${API}.slide [m]`, -0.5, 0.5)); return BL.place === 'horn' ? BL.hx : BL.slide; },
+  grindFace: (side, d) => billet.grindFace(oneOf(side, ['top', 'bottom'], `${API}.grindFace side`), mm(d, 'grindFace depth', 0, 20)), grindSide: (side, d) => billet.grindSide(oneOf(side, [1, -1], `${API}.grindSide side`), mm(d, 'grindSide depth', 0, 20)), grindEnd: (end, d) => billet.grindEnd(oneOf(end, [1, -1], `${API}.grindEnd end`), mm(d, 'grindEnd depth', 0, 50)),
+  grindBevel(o = {}) { if (!isObj(o)) throw new Error(`${API}.grindBevel: an object { side, angle, te, faces }`); const q = { side: S.bevelSide, angle: S.bevelAngle, te: S.bevelTe / 1000, faces: S.bevelFaces, ...o }; return billet.grindBevel({ side: oneOf(q.side, [1, -1], `${API}.grindBevel side`), angle: argNum(q.angle, `${API}.grindBevel angle`, 5, 45), te: mm(q.te, 'grindBevel edge', 0.05, 3), faces: oneOf(q.faces, ['both', 'top', 'bottom'], `${API}.grindBevel faces`) }); },
+  inspect: () => billet.inspect(), flux: () => billet.flux(), temper: (m) => temper(argNum(m, `${API}.temper minutes`, 1, 240)),
+  dip: (d) => { BL.dip = argNum(d, `${API}.dip [m]`, 0, 0.3); return BL.dip; }, depth: (d) => { BL.depth = argNum(d, `${API}.depth [m]`, 0, 0.35); return BL.depth; }, newBillet: () => newBillet(),
+  pause(on = true) { running = !argBool(on, `${API}.pause`); return on; }, frame: (d = 1 / 30) => frame(performance.now(), argNum(d, `${API}.frame dt`, 0, 1)),
   objects: () => ({ scene, camera, billet, view, anvil, forge, hammer, tongs, arms, renderOnce: (cam) => look.render(scene, cam || camera) }),
 };
 
@@ -752,7 +759,7 @@ placeBillet(0); view.update(true);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
 (function defaultWindows() {
   const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(defaultWindows, 50); return; }
-  const K = 'tornado.forge.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
+  const K = 'gameLab.forge.windows.v1'; let done = false; try { done = !!localStorage.getItem(K); } catch { /* prywatny tryb */ }
   if (done) return;
   for (const w of ['info', 'perf']) W.show(w, false);
   W.show('steel', true); W.show('billet', true);

@@ -1,7 +1,7 @@
 // Karty, but, taca na karty zgrane, żetony i stół do blackjacka (docs/labs/blackjack.md). Rysunek kart własny, malowany na jednej teksturze.
 // Karta pokerowa 63 × 88 × 0,3 mm; leży w płaszczyźnie XZ, przodem do góry (+Y); obrót o π wokół Z zakrywa ją.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { RANK } from '../../behaviors/cards/cards.js';
+import { RANK } from '../../behaviors/land/cards/cards.js';
 export const CARD = { w: 0.063, h: 0.088, t: 0.0003 };
 const CW = 300, CH = 420, COLS = 13, ROWS = 5, INK = ['#15171c', '#b3121d', '#b3121d', '#15171c'];
 function suit(g, s, x, y, r, flip) {

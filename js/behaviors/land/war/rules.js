@@ -1,4 +1,4 @@
-/* Gra strategiczna — liczby (js/behaviors/war/rules.js). Skąd są i co przyjęte: docs/labs/war.md. Metry, sekundy, kilogramy, litry. */
+/* Gra strategiczna — liczby (js/behaviors/land/war/rules.js). Skąd są i co przyjęte: docs/labs/war.md. Metry, sekundy, kilogramy, litry. */
 export const NB = 200, BS = 500, CS = 100, MEN = NB * BS;   // batalionów w armii, ludzi w batalionie i kompanii
 export const LEVELS = [['armia', 'army', 1], ['dywizja', 'division', 4], ['brygada', 'brigade', 20], ['batalion', 'battalion', 200], ['kompania', 'company', 1000], ['pluton', 'platoon', 3000], ['drużyna', 'squad', 9000]];
 export const RANK = { army: ['generał broni', 'lieutenant general'], division: ['generał dywizji', 'major general'], brigade: ['pułkownik', 'colonel'], battalion: ['podpułkownik', 'lieutenant colonel'], company: ['kapitan', 'captain'], platoon: ['porucznik', 'lieutenant'], squad: ['sierżant', 'sergeant'], man: ['szeregowy', 'private'] };

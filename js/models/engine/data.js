@@ -1,4 +1,4 @@
-/* Silnik spalinowy — dane (js/behaviors/engine/data.js; bez Three.js). Jednocylindrowy czterosuw z zaworami w głowicy, wymiary
+/* Silnik spalinowy — dane (js/models/engine/data.js; bez Three.js). Jednocylindrowy czterosuw z zaworami w głowicy, wymiary
    wzorowane na Hondzie GX160 T2 (średnica 68 × skok 45 mm). Źródła i założenia: docs/labs/engine.md. SI.
    Układ silnika: z wzdłuż wału (+z — wyjście napędu, −z — koło zamachowe), y wzdłuż cylindra, środek wału w (0, 0). */
 export const mm = 1e-3;

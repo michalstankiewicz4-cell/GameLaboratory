@@ -251,6 +251,14 @@ Po skopiowaniu — propozycje ulepszeń z `TODO.md` („SpeechKit — co wziąć
 - Pula wątków `js/core/pool.js`, studio z lamp `js/labs/shared/studio-env.js` (potrzebne też silnikowi spalinowemu), dźwięki `rocketmotor`,
   `bigrocket` i `firework` w SfxKit. Napis na dużych rakietach: GAMELAB zamiast TORNADO.
 
+### 15. Kuźnia, terrarium, silnik, losowość, blackjack i gra strategiczna — ✅ 2026-12-29, GameLaboratory 0.211.0
+
+- Właściciel: „przenieśmy wszystko” — razem z grą strategiczną, wyjątkiem od zasady, że gier nie przenosimy.
+- Silnik, losowość i blackjack stoją na `js/labs/shared/lab-stage.js` w trybie studia (`stage.studio()`: bez nieba, własna mapa otoczenia).
+  Kuźnia i terrarium mają własne wnętrze i nasz potok kamery, gra strategiczna — własny renderer.
+- Dane silnika (`js/models/engine/data.js`) są w modelach. Potok kamery dostał bufor szablonu (`setStencil`) do przekrojów.
+- Przyciski bez klasy w oknach: `ui/pages/window-buttons.css`. Zostały na poligonie skrypty w Pythonie, które robią dane map.
+
 ## Czego nie kopiować
 
 Kod gry Tornado.io (`js/game/`, `index.html`), pliki współpracy (`docs/gamelaboratory-fixes.md`,

@@ -1,37 +1,39 @@
 // Blackjack do nauki liczenia kart (właściciel, 2026-12-22: „grę w blackjacka do nauki liczenia kart, różne przygotowane tasowania kart, aby
-// zrozumieć, przykłady, analogie, wzory, matma, aby jak najłatwiej wyjaśnić”). Zasady, tasowania i szanse: js/behaviors/cards/, obraz
+// zrozumieć, przykłady, analogie, wzory, matma, aby jak najłatwiej wyjaśnić”). Zasady, tasowania i szanse: js/behaviors/land/cards/, obraz
 // js/models/cards/, lekcje lessons.js. Opis, źródła i założenia: docs/labs/blackjack.md. Dla AI: BlackjackApi.
 import * as THREE from '../../../vendor/three/three.module.js';
-import { createStage } from '../../core/stage.js';
-import { createGame } from '../../behaviors/cards/game.js';
-import { SHUFFLES, val, hilo, comp, RANK } from '../../behaviors/cards/cards.js';
-import { moves, edge, plan, shoe, tilted, removal, total } from '../../behaviors/cards/odds.js';
-import { betFor, work } from '../../behaviors/cards/cards-worker.js';
+import { createLabStage } from '../shared/lab-stage.js';
+import { createGame } from '../../behaviors/land/cards/game.js';
+import { SHUFFLES, val, hilo, comp, RANK } from '../../behaviors/land/cards/cards.js';
+import { moves, edge, plan, shoe, tilted, removal, total } from '../../behaviors/land/cards/odds.js';
+import { betFor, work } from '../../behaviors/land/cards/cards-worker.js';
 import { cardMesh, buildShoe, buildTray, buildTable, chips, CARD } from '../../models/cards/card-mesh.js';
 import { makeSuede } from '../../render/materials/suede.js';
-import { studioEnv } from '../engine/shop.js';
+import { studioEnv } from '../shared/studio-env.js';
 import { makePool } from '../../core/pool.js';
 import { loadState, pick } from '../shared/saved.js';
-import { T, num, translateDom } from '../building/lang.js';
+import { num as argNum, int as argInt, oneOf, bool as argBool, fields as setFields } from '../shared/args.js';
+import { T, num, translateDom } from '../building-materials/lang.js';
 import { LESSONS } from './lessons.js';
 import { makeTips, terms } from '../shared/tips.js';
 import { BAR, SET, DICT, WIN } from './tiptext.js';
 import { coach, event, DOES, RULES, COUNTING } from './coach.js';
+import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); const { tip, ...P } = props; Object.assign(e, P); if (tip) e.dataset.tip = tip; kids.forEach((k) => e.append(k)); return e; }, btn = (text, on, props = {}) => Object.assign(el('button', { type: 'button', textContent: text, ...props }), { onclick: on });
 makeTips();
 translateDom();
-const KEY = 'tornado.blackjack.v1', TEMPO = [[1, '1×'], [2, '2×'], [5, '5×']];
+const KEY = 'gameLab.blackjack.v1', TEMPO = [[1, '1×'], [2, '2×'], [5, '5×']];
 const STATE = { view: 'play', shuffle: 'random', decks: 6, pen: 0.75, s17: true, pay: 1.5, bet: 1, badges: true, hide: false, advice: true, explain: true, strip: false, show: 1, tempo: 1, lesson: 'rules' };
 const CH = { view: ['play', 'reveal'], shuffle: Object.keys(SHUFFLES), decks: [1, 2, 4, 6, 8], pen: (v) => v >= 0.4 && v <= 0.9, pay: [1.5, 1.2], bet: (v) => Number.isInteger(v) && v >= 1 && v <= 100, show: [1, 2, 3, 5], tempo: TEMPO.map((q) => q[0]), lesson: LESSONS.map((l) => l.id) };
 const S = loadState(KEY, STATE, CH), save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 const sg = (v, d = 0) => { const q = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v; return `${q > 0 ? '+' : q < 0 ? '−' : ''}${num(Math.abs(q), d)}`; }, pct = (v, d = 1) => `${sg(v * 100, d)}%`, rules = () => ({ s17: S.s17, pay: S.pay }), seed = () => Math.floor(Math.random() * 4294967296);
 const MOVE = { hit: T('Dobierz', 'Hit'), stand: T('Stój', 'Stand'), double: T('Podwój', 'Double'), split: T('Rozdziel', 'Split'), insure: T('Ubezpiecz', 'Insure'), skip: T('Bez ubezpieczenia', 'No insurance') };
-const pool = makePool({ url: new URL('../../behaviors/cards/cards-worker.js', import.meta.url), work });
+const pool = makePool({ url: new URL('../../behaviors/land/cards/cards-worker.js', import.meta.url), work });
 
 /* ---------------- scena ---------------- */
-const stage = createStage($('view'), { far: 30, shadow: 2048 }), { scene, camera, renderer } = stage; camera.near = 0.02; camera.fov = 32; camera.updateProjectionMatrix();
-stage.setSky({ weather: 'overcast', sunEl: 30, sunAz: 200 }); stage.sky.visible = false; stage.prepare(); scene.environment = studioEnv(renderer); scene.environmentIntensity = 0.5; scene.background = new THREE.Color(0x0f1114); stage.sun.visible = false; stage.hemi.intensity = 0.2;
+const stage = createLabStage($('view'), { far: 30, near: 0.02, surface: 'none' }), { scene, camera, renderer } = stage; camera.fov = 32; camera.updateProjectionMatrix();
+stage.studio({ env: studioEnv(renderer), envK: 0.5, ambient: 0.2, background: 0x0f1114 });
 const lamp = new THREE.SpotLight(0xffeedb, 11, 6, 0.62, 0.6, 1.6); lamp.position.set(-0.35, 2.1, 0.35); lamp.target.position.set(0, 0, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.bias = -0.0002; lamp.shadow.normalBias = 0.0008; lamp.shadow.radius = 4; lamp.shadow.camera.near = 0.5; lamp.shadow.camera.far = 4; scene.add(lamp, lamp.target);
 const suede = makeSuede({ size: 1 }); let tableG = null, shoeG = null, trayG = null;
 function furnish() {
@@ -171,7 +173,7 @@ addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(document.a
 
 /* ---------------- kamera ---------------- */
 const O = { yaw: 0, pitch: 1.0, d: 1.36 }, goal = { ...O }, cv = renderer.domElement, at = new THREE.Vector3(0, 0, 0.025); let drag = null, drop = 0;
-cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; goal.yaw = Math.max(-1.1, Math.min(1.1, goal.yaw - (e.clientX - drag[0]) * 0.005)); goal.pitch = Math.max(0.3, Math.min(1.5, goal.pitch + (e.clientY - drag[1]) * 0.004)); drag = [e.clientX, e.clientY]; }); cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.d = Math.max(0.5, Math.min(2.6, goal.d * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; }); onGestureEnd(cv, () => { drag = null; }); cv.addEventListener('pointermove', (e) => { if (!drag) return; goal.yaw = Math.max(-1.1, Math.min(1.1, goal.yaw - (e.clientX - drag[0]) * 0.005)); goal.pitch = Math.max(0.3, Math.min(1.5, goal.pitch + (e.clientY - drag[1]) * 0.004)); drag = [e.clientX, e.clientY]; }); cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.d = Math.max(0.5, Math.min(2.6, goal.d * Math.exp(e.deltaY * 0.001))); }, { passive: false });
 // dymki na stole: karta, but, taca, żetony
 const ray = new THREE.Raycaster(), nd = new THREE.Vector2(); cv.tipAt = (x, y) => { if (drag || busy()) return ''; nd.set(x * 2 - 1, 1 - y * 2); ray.setFromCamera(nd, camera); const hit = (o) => o && ray.intersectObject(o, true).length > 0, L = table.filter((c) => !c.gone), k = ray.intersectObjects(L.map((c) => c.mesh), false)[0]; if (k) { const c = L.find((q) => q.mesh === k.object); return c.up ? (S.hide ? cardTip(c.id).replace(/ · [^·]*$/, '') : cardTip(c.id)) : T('Zakryta karta krupiera. Nie wiesz, co to jest, więc jeszcze jej nie licz.', 'The dealer\'s hidden card. You do not know it, so do not count it yet.'); }
   if (hit(shoeG)) return S.hide ? T('But: karty, które jeszcze przyjdą.', 'The shoe: cards still to come.') : T(`But: zostało ${G.shoe.length - shownN} kart, czyli ${num((G.shoe.length - shownN) / 52, 1)} talii.`, `The shoe: ${G.shoe.length - shownN} cards left, or ${num((G.shoe.length - shownN) / 52, 1)} decks.`); if (hit(trayG)) return T('Zgrane karty. Złota kreska jest co jedną talię: tak na oko oceniasz, ile talii zeszło, a ile zostało.', 'Cards played. A gold mark per deck: this is how you judge by eye how many decks have gone and how many are left.'); if (hit(betG)) return T(`Twoja stawka: ${G.hands.length ? G.hands.map((h) => h.bet).join(' + ') : S.bet}.`, `Your bet: ${G.hands.length ? G.hands.map((h) => h.bet).join(' + ') : S.bet}.`); return ''; };
@@ -188,12 +190,20 @@ function step(dt) {
   for (const f of fly) { f.t = Math.min(1, f.t + dt / f.dur); const k = ease(f.t), m = f.c.mesh; m.position.lerpVectors(f.a, f.b, k); m.position.y += Math.sin(Math.PI * k) * f.arc; m.rotation.y = f.ra + (f.rb - f.ra) * k; m.rotation.z = f.fa + (f.fb - f.fa) * k; if (f.t >= 1 && f.c.gone) { scene.remove(m); table = table.filter((c) => c !== f.c); trayG.userData.set(Math.max(0, shownN - table.length)); } } fly = fly.filter((f) => f.t < 1); if (was) { tagUI(); if (!busy()) all(); }
   if (auto && S.view === 'reveal' && !busy() && !quiz) { wait += dt; if (wait > 0.55) { wait = 0; if (G.pos >= G.shoe.length) auto = false; dealNow(); } }
 }
-function draw(dt = 0.016) { cam(dt); stage.render(); camera.updateMatrixWorld(); tagPos(); }
+function draw(dt = 0.016) { cam(dt); stage.render(dt); camera.updateMatrixWorld(); tagPos(); }
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; step(dt); draw(dt); }
 // API: set({ view: 'play' | 'reveal', shuffle, decks, pen, s17, pay, bet, badges, hide, advice, explain, strip, show, tempo, lesson }), deal(), act('hit' | 'stand' | 'double' | 'split' |
 // 'insure' | 'skip'), advise(), simulate(N), lesson(id), state(), advance(s), frame(), pause(bool), view(yaw, pitch, d)
-window.BlackjackApi = { set, deal: dealNow, act, advise, simulate, lesson(id) { if (CH.lesson.includes(id)) { S.lesson = id; save(); lessonUI(); } }, state: () => ({ ...S, phase: G.phase, busy: busy(), can: G.can(), player: G.hands.map((h) => h.cards.map((c) => RANK[c % 13])), dealer: G.dealer.map((c) => RANK[c % 13]), rc: rcN, decksLeft: leftN(), tc: tcN(), edge: lastEdge, bank: G.bank, net: G.net, msg, coach: $('coach').innerText, sim: simState() }), advance(s) { for (let t = 0; t < s; t += 1 / 60) step(1 / 60); }, frame() { draw(1); }, pause(on) { running = !on; last = performance.now(); }, view(yaw, pitch, d) { Object.assign(goal, { yaw, pitch, d }); draw(1); }, scene, camera, renderer };
+// Argumenty sprawdzane przed zmianą stanu (błąd z opisem). simulate(n) — 20 tys. … 50 mln rozdań
+const API = 'BlackjackApi';
+window.BlackjackApi = {
+  set(o) { setFields({ ...S }, STATE, o, CH, `${API}.set`); set(o); return { ...S }; }, deal: () => dealNow(), act: (a) => act(oneOf(a, Object.keys(MOVE), `${API}.act`)), advise: () => advise(), simulate: (n) => simulate(argInt(n, `${API}.simulate hands`, 20000, 5e7)),
+  lesson(id) { S.lesson = oneOf(id, CH.lesson, `${API}.lesson`); save(); lessonUI(); return id; },
+  state: () => ({ ...S, phase: G.phase, busy: busy(), can: G.can(), player: G.hands.map((h) => h.cards.map((c) => RANK[c % 13])), dealer: G.dealer.map((c) => RANK[c % 13]), rc: rcN, decksLeft: leftN(), tc: tcN(), edge: lastEdge, bank: G.bank, net: G.net, msg, coach: $('coach').innerText, sim: simState() }),
+  advance(s) { s = argNum(s, `${API}.advance seconds`, 0, 120); for (let t = 0; t < s; t += 1 / 60) step(1 / 60); }, frame() { draw(1); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
+  view(yaw, pitch, d) { yaw = argNum(yaw, `${API}.view yaw`, -1.1, 1.1); pitch = argNum(pitch, `${API}.view pitch`, 0.3, 1.5); d = argNum(d, `${API}.view distance`, 0.3, 4); Object.assign(goal, { yaw, pitch, d }); draw(1); }, scene, camera,
+};
 furnish(); reset(); setupUI(); rulesUI(); lessonUI(); simUI(); stripUI(); setBet(S.bet);
 renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { if (window.LabLoad && window.LabLoad.done) window.LabLoad.done(); });
-(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'tornado.blackjack.windows.v2'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (!d) { for (const w of ['info', 'perf']) W.show(w, false); for (const w of ['rules', 'lessons', 'setup', 'count', 'maths']) W.show(w, innerWidth > 700); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } } })();
+(function win() { const W = window.LabWindows; if (!W || !W.list().length) { setTimeout(win, 50); return; } const K = 'gameLab.blackjack.windows.v2'; let d = false; try { d = !!localStorage.getItem(K); } catch { /* prywatny tryb */ } if (!d) { for (const w of ['info', 'perf']) W.show(w, false); for (const w of ['rules', 'lessons', 'setup', 'count', 'maths']) W.show(w, innerWidth > 700); try { localStorage.setItem(K, '1'); } catch { /* prywatny tryb */ } } })();
 requestAnimationFrame(loop);

@@ -3,7 +3,7 @@
 // Zasady: krupier sprawdza blackjacka, podwojenie dowolnych dwóch kart i po rozdzieleniu, do czterech rąk, rozdzielone asy po jednej karcie.
 import { SHUFFLES, val, hilo } from './cards.js';
 import { total } from './odds.js';
-import { mulberry32 } from '../../core/rng.js';
+import { mulberry32 } from '../../../core/rng.js';
 export function createGame(o) {
   const G = { ...o, shoe: [], pos: 0, seen: 0, rc: 0, hist: [], phase: 'bet', hands: [], dealer: [], cur: 0, ins: 0, net: 0, bank: o.bank ?? 100, rounds: 0 }; let r = mulberry32(o.seed >>> 0);
   const count = (id) => { G.rc += hilo(id); G.seen++; G.hist.push(G.rc); }, draw = (to, up, E) => { const id = G.shoe[G.pos++]; (to === 'd' ? G.dealer : G.hands[to].cards).push(id); if (up) count(id); E.push({ t: 'card', to, id, up }); return id; };

@@ -1,4 +1,4 @@
-/* Gra strategiczna — przebieg wojny (js/behaviors/war/sim.js; bez Three.js, w wątku). Każdy żołnierz ma swój zapis (zdrowie, energia, jedzenie,
+/* Gra strategiczna — przebieg wojny (js/behaviors/land/war/sim.js; bez Three.js, w wątku). Każdy żołnierz ma swój zapis (zdrowie, energia, jedzenie,
    woda, naboje, głód, pragnienie, cecha, osłona, miejsce); porusza się z batalionem, ale chowa się, strzela, je i ginie sam.
      createWar(map, { seed, start }) → W: { t, step(dt), bats, comps, owner, C, men, … , detail(vx, vy, r, side), snapshot(side) } */
 import { NB, BS, CS, MEN, KIT, BODY, TRUCK, TRAIN, COLUMN, STOCK, MARCH, GUN, EYE, CAPTURE, roleAt, sun, light, barracks } from './rules.js';

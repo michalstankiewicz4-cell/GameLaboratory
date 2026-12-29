@@ -1,4 +1,4 @@
-/* Gra strategiczna — mapa (js/behaviors/war/map.js; bez Three.js, działa też w wątku). Współrzędne: metry w rzucie LAEA (środek 49,5° N,
+/* Gra strategiczna — mapa (js/behaviors/land/war/map.js; bez Three.js, działa też w wątku). Współrzędne: metry w rzucie LAEA (środek 49,5° N,
    10,5° E), x — wschód, y — północ; skala 1:1, błąd odległości w całym teatrze poniżej 1%. Dane: assets/war/ (tools/war/).
    createMap(json, H, L, meta) → { height(x, y), region(x, y), wood(x, y), urban(x, y), coverAt(…), sight(a, b), roads, rails, route(…) } */
 export const RE = 6371000, F0 = 49.5 * Math.PI / 180, L0 = 10.5 * Math.PI / 180;

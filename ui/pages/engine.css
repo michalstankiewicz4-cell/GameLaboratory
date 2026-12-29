@@ -2,7 +2,7 @@
 #view canvas.pick { cursor: pointer; }
 .bar button.on, .panel .seg button.on { border-color: var(--accent); color: var(--accent); }
 .bar .cutL { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); }
-.bar .cutL input { inline-size: 84px; }
+.bar .cutL input { inline-size: 84px; accent-color: var(--accent); }
 .seg.wrap { flex-wrap: wrap; gap: 4px; margin-block-end: 10px; align-items: center; }
 #progress { white-space: nowrap; font-family: var(--mono); color: var(--accent); margin-inline-start: 6px; font-size: 12px; }
 #parts { display: grid; gap: 3px; }

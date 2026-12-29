@@ -1385,6 +1385,108 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/forge.html",
+      "cat": "poligon",
+      "name": "Forge",
+      "namePl": "Kuźnia",
+      "doc": "docs/labs/forge.md",
+      "desc": "First-person view in a forge: steel made of elements from the periodic table (iron with carbon, manganese, silicon, nickel, chromium, molybdenum, vanadium), a gas forge, an anvil, a hammer and tongs. The glow colour comes from Planck's law, the flow stress under the hammer from Shida's equation, the hardness from the cooling rate. Pattern-welded damascus: forge welding with borax, cut and stack, twisting, grinding and etching; quench in oil or water, temper in the oven with temper colours.",
+      "descPl": "Z widoku pierwszej osoby w kuźni: stal z pierwiastków z tablicy okresowej (żelazo z węglem, manganem, krzemem, niklem, chromem, molibdenem, wanadem), piec gazowy, kowadło, młot i kleszcze. Barwa żaru z prawa Plancka, opór pod młotem ze wzoru Shidy, twardość z szybkości chłodzenia. Damast: zgrzewanie z boraksem, cięcie i składanie, skręcanie, szlif i trawienie; hartowanie w oleju albo wodzie, odpuszczanie w piekarniku z barwami nalotowymi.",
+      "kind": "lab",
+      "kit": "ForgeKit, HandKit",
+      "phrases": ["kuźnia", "młot", "stal", "hartowanie", "pierwiastki"],
+      "saved": ["gameLab.forge."],
+      "art": {
+        "bg": ["#2a1a12", "#0e0a08"],
+        "svg": "<path d=\"M50 86H150V96H50ZM70 74H140V86H70Z\" fill=\"#45494c\"/><path d=\"M40 74Q60 70 70 74\" stroke=\"#45494c\" stroke-width=\"8\" fill=\"none\"/><rect x=\"78\" y=\"66\" width=\"56\" height=\"8\" rx=\"2\" fill=\"#ff8a2a\"/><path d=\"M120 30L150 52\" stroke=\"#b98d5a\" stroke-width=\"5\"/><rect x=\"108\" y=\"36\" width=\"18\" height=\"28\" fill=\"#9da2a6\" transform=\"rotate(-35 117 50)\"/>"
+      }
+    },
+    {
+      "file": "labs/terrarium.html",
+      "cat": "poligon",
+      "name": "Closed jar terrarium",
+      "namePl": "Terrarium w słoiku",
+      "doc": "docs/labs/terrarium.md",
+      "desc": "A closed jar on a table, seen from the height of the lid: choose the jar, the layers (clay pebbles with a little water, charcoal, separator, substrate), the plants (cushion moss, spleenwort, fittonia), springtails and isopods, the lid and the light, and the inside is generated. The water circulates — evaporation, dew on the glass at night, drops that grow and slide down; plants take up CO₂ in the light and the soil breathes at night; plants grow, shed leaves, mould and springtails live on them. Numbers from sources or stated assumptions.",
+      "descPl": "Zamknięty słoik na stole, widziany z wysokości zakrętki: wybierasz słoik, warstwy (keramzyt z odrobiną wody, węgiel, separator, podłoże), rośliny (mech poduszkowy, zanokcica, fitonia), skoczogonki i równonogi, zakrętkę i światło — wnętrze generuje się z wyboru. Krąży woda: parowanie, nocą rosa na szkle, krople, które rosną i spływają; rośliny w świetle pobierają CO₂, nocą oddycha ziemia; rośliny rosną, gubią liście, żyją na nich pleśń i skoczogonki. Liczby ze źródeł albo jawne założenia.",
+      "kind": "lab",
+      "kit": "TerrariumKit",
+      "phrases": ["terrarium", "słoik", "ekosystem", "mech", "paproć", "obieg wody"],
+      "saved": ["gameLab.terrarium."],
+      "art": {
+        "bg": ["#1c2a20", "#0b100c"],
+        "svg": "<rect x=\"62\" y=\"26\" width=\"76\" height=\"14\" rx=\"3\" fill=\"#c9a54a\"/><rect x=\"56\" y=\"40\" width=\"88\" height=\"86\" rx=\"12\" fill=\"#9fb8b0\" fill-opacity=\"0.25\" stroke=\"#cfe0da\" stroke-width=\"2\"/><rect x=\"58\" y=\"108\" width=\"84\" height=\"16\" fill=\"#8a5436\"/><rect x=\"58\" y=\"90\" width=\"84\" height=\"18\" fill=\"#3a2a1c\"/><ellipse cx=\"80\" cy=\"88\" rx=\"14\" ry=\"5\" fill=\"#5f8f3a\"/><path d=\"M110 90Q104 66 96 58M110 90Q116 66 126 60M110 90Q110 70 112 54\" stroke=\"#3f7a2a\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"74\" cy=\"52\" r=\"2\" fill=\"#e8f0ee\"/><circle cx=\"128\" cy=\"64\" r=\"2.5\" fill=\"#e8f0ee\"/><circle cx=\"66\" cy=\"70\" r=\"1.6\" fill=\"#e8f0ee\"/>"
+      }
+    },
+    {
+      "file": "labs/engine.html",
+      "cat": "poligon",
+      "name": "Combustion engine",
+      "namePl": "Silnik spalinowy",
+      "doc": "docs/labs/engine.md",
+      "desc": "Build a single-cylinder four-stroke engine from 22 parts and start it with a rope: rigid-body crank, rod and piston, valves with springs, burning gas, heat and leaks. Adjustable section and X-ray planes show the inside while it runs; change the piston diameter, valve gaps, spark and load.",
+      "descPl": "Złóż jednocylindrowy silnik czterosuwowy z 22 części i uruchom go linką: wał, korbowód i tłok jako osobne bryły, zawory ze sprężynami, spalanie, ciepło i nieszczelności. Regulowany przekrój i prześwietlenie pokazują wnętrze w trakcie pracy; zmieniasz średnicę tłoka, luzy zaworów, zapłon i obciążenie.",
+      "kind": "lab",
+      "kit": "EngineKit",
+      "phrases": ["silnik", "tłok", "przekrój", "mechanizm"],
+      "saved": ["gameLab.engine."],
+      "art": {
+        "bg": ["#3a3f45", "#14171b"],
+        "svg": "<rect x=\"72\" y=\"16\" width=\"56\" height=\"52\" rx=\"4\" fill=\"#a5140f\"/><rect x=\"82\" y=\"16\" width=\"36\" height=\"56\" fill=\"#1b1e22\"/><rect x=\"82\" y=\"30\" width=\"36\" height=\"22\" rx=\"2\" fill=\"#d4d5d4\"/><path d=\"M98 44L88 84H100L104 44Z\" fill=\"#9da2a6\"/><circle cx=\"100\" cy=\"92\" r=\"22\" fill=\"#7c7f82\"/><circle cx=\"94\" cy=\"84\" r=\"6\" fill=\"#c9ccd0\"/><circle cx=\"100\" cy=\"92\" r=\"6\" fill=\"#ffb454\"/>"
+      }
+    },
+    {
+      "file": "labs/randomness.html",
+      "cat": "poligon",
+      "name": "Randomness",
+      "namePl": "Laboratorium losowości",
+      "doc": "docs/labs/randomness.md",
+      "desc": "Is a dice throw random? A rigid-body die flies through air onto a table with friction; set its place, direction, force, attitude and spin, cut its sides and watch the centre of gravity, throw series, compare tables and draw a map of results. Drop toothpicks on ruled lines and get π.",
+      "descPl": "Czy rzut kostką jest losowy? Kostka jako bryła sztywna leci przez powietrze na stół z tarciem: ustawiasz miejsce, kierunek, siłę, ułożenie i podkręcenie, ścinasz boki i widzisz środek ciężkości, rzucasz serie, porównujesz stoły i rysujesz mapę wyników. Z wykałaczek upuszczonych na linie wychodzi π.",
+      "kind": "lab",
+      "kit": "RandomKit",
+      "phrases": ["losowość", "kostka", "prawdopodobieństwo", "liczba pi"],
+      "saved": ["gameLab.randomness."],
+      "art": {
+        "bg": ["#2f7a4b", "#123421"],
+        "svg": "<path d=\"M30 100L70 16M150 104L178 40\" stroke=\"#e9efe6\" stroke-width=\"2\"/><rect x=\"72\" y=\"34\" width=\"52\" height=\"52\" rx=\"8\" fill=\"#f3efe4\" transform=\"rotate(-12 98 60)\"/><g fill=\"#111214\" transform=\"rotate(-12 98 60)\"><circle cx=\"86\" cy=\"48\" r=\"5\"/><circle cx=\"110\" cy=\"48\" r=\"5\"/><circle cx=\"98\" cy=\"60\" r=\"5\"/><circle cx=\"86\" cy=\"72\" r=\"5\"/><circle cx=\"110\" cy=\"72\" r=\"5\"/></g><path d=\"M138 82L186 66\" stroke=\"#d9b56e\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+      }
+    },
+    {
+      "file": "labs/blackjack.html",
+      "cat": "poligon",
+      "name": "Blackjack: learn to count cards",
+      "namePl": "Blackjack: nauka liczenia kart",
+      "doc": "docs/labs/blackjack.md",
+      "desc": "Card counting explained the easy way: ten short lessons with analogies, examples and formulas, prepared shuffles, a 3D table to play or reveal cards, live chances computed from the cards left in the shoe, and a simulation of a counter against a flat bettor. Points only.",
+      "descPl": "Liczenie kart najprościej, jak się da: dziesięć krótkich lekcji z analogiami, przykładami i wzorami, przygotowane tasowania, stół 3D do gry i odkrywania kart, szanse liczone na żywo z kart w bucie oraz symulacja liczącego i gracza ze stałą stawką. Same punkty.",
+      "kind": "lab",
+      "kit": "CardKit",
+      "phrases": ["karty", "liczenie kart", "prawdopodobieństwo"],
+      "saved": ["gameLab.blackjack."],
+      "art": {
+        "bg": ["#2f7a4b", "#123421"],
+        "svg": "<rect x=\"62\" y=\"24\" width=\"46\" height=\"66\" rx=\"5\" fill=\"#f1ede1\" transform=\"rotate(-10 85 57)\"/><path d=\"M84 42C74 54 70 58 76 64C80 67 84 63 84 61C83 68 81 70 79 72H89C87 70 85 68 84 61C84 63 88 67 92 64C98 58 94 54 84 42Z\" fill=\"#15171c\" transform=\"rotate(-10 85 57)\"/><rect x=\"96\" y=\"28\" width=\"46\" height=\"66\" rx=\"5\" fill=\"#f1ede1\" transform=\"rotate(8 119 61)\"/><path d=\"M119 76C105 64 105 50 113 50C117 50 119 54 119 56C119 54 121 50 125 50C133 50 133 64 119 76Z\" fill=\"#b3121d\" transform=\"rotate(8 119 61)\"/>"
+      }
+    },
+    {
+      "file": "labs/war.html",
+      "cat": "poligon",
+      "name": "Strategy game",
+      "namePl": "Gra strategiczna",
+      "doc": "docs/labs/war.md",
+      "desc": "A war that runs by itself on a real map: six countries with 100,000 soldiers each, real distances, roads, railways and time, limited supplies, and enemies you see only when someone actually spots them.",
+      "descPl": "Wojna, która toczy się sama na prawdziwej mapie: sześć krajów po 100 tysięcy żołnierzy, prawdziwe odległości, drogi, tory i czas, ograniczone zapasy, a przeciwnika widać dopiero, gdy ktoś go zobaczy.",
+      "kind": "lab",
+      "kit": "WarKit",
+      "phrases": ["strategia", "armia", "Europa", "mapa"],
+      "saved": ["gameLab.war."],
+      "art": {
+        "bg": ["#071018", "#17324a"],
+        "svg": "<circle cx=\"100\" cy=\"186\" r=\"142\" fill=\"#23567f\"/><path d=\"M34 74Q58 54 84 56L92 84L70 112H30Z\" fill=\"#3f78e0\"/><path d=\"M88 54L116 48L122 72L108 100L94 86Z\" fill=\"#d8a92c\"/><path d=\"M120 48L160 56L166 86L128 82Z\" fill=\"#d9435a\"/><path d=\"M112 82L142 86L134 100L112 100Z\" fill=\"#2fa8a0\"/><path d=\"M42 98L74 82L106 72L140 66\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><g stroke=\"#0b0f13\" stroke-width=\"1.6\"><rect x=\"28\" y=\"24\" width=\"30\" height=\"20\" fill=\"#3f78e0\"/><path d=\"M28 24L58 44M58 24L28 44\"/><rect x=\"142\" y=\"18\" width=\"30\" height=\"20\" fill=\"#d9435a\"/><path d=\"M142 18L172 38M172 18L142 38\"/></g>"
+      }
+    },
+    {
       "file": "kraina-wulkanu/index.html",
       "blank": true,
       "cat": "shows",
@@ -2052,6 +2154,29 @@ window.GameLabCatalog =
     }
   ],
   "phraseEn": {
+    "kuźnia": "forge",
+    "młot": "hammer",
+    "stal": "steel",
+    "hartowanie": "quenching",
+    "terrarium": "terrarium",
+    "słoik": "jar",
+    "ekosystem": "ecosystem",
+    "mech": "moss",
+    "paproć": "fern",
+    "obieg wody": "water cycle",
+    "tłok": "piston",
+    "przekrój": "section",
+    "mechanizm": "mechanism",
+    "losowość": "randomness",
+    "kostka": "dice",
+    "prawdopodobieństwo": "probability",
+    "liczba pi": "pi",
+    "karty": "cards",
+    "liczenie kart": "card counting",
+    "strategia": "strategy",
+    "armia": "army",
+    "Europa": "Europe",
+    "mapa": "map",
     "rakieta": "rocket",
     "spadochron": "parachute",
     "hangar": "hangar",

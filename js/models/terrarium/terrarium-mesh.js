@@ -1,4 +1,4 @@
-// Terrarium w słoiku — obraz stanu symulacji (js/behaviors/terrarium/terrarium.js). Właściciel, 2026-12-21.
+// Terrarium w słoiku — obraz stanu symulacji (js/behaviors/land/terrarium/terrarium.js). Właściciel, 2026-12-21.
 // Słoik ze szkła (obrót przekroju ścianki: dno, walec, bark, szyjka z gwintem), zakrętka z blachy, warstwy: keramzyt
 // (kulki 8–16 mm przy szkle) z wodą w drenażu, węgiel drzewny, separator (włóknina), podłoże; kamienie RockKit; mech
 // (poduszki), zanokcica skalna (Asplenium trichomanes — pierzaste liście z okrągłymi listkami), fitonia (liście
@@ -10,7 +10,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { glassMat } from '../chem/glassware.js';
 import { makeRock } from '../rocks/rockkit.js';
-import { PLANTS, crownR, dropRadius, rhoSat, HOLD, R_SLIDE, SLIDE_MASS, WORM, SNAIL } from '../../behaviors/terrarium/terrarium.js';
+import { PLANTS, crownR, dropRadius, rhoSat, HOLD, R_SLIDE, SLIDE_MASS, WORM, SNAIL } from '../../behaviors/land/terrarium/terrarium.js';
 import { wormGeometry, wormMaterial, snailShell, snailBody, snailMaterials } from './fauna.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

@@ -1,5 +1,5 @@
 // Teksty dymków blackjacka: BAR — przyciski na pasku, SET — ustawienia, DICT — trudne słowa w objaśnieniach, WIN — podpisy w oknach.
-import { T, EN } from '../building/lang.js';
+import { T, EN } from '../building-materials/lang.js';
 export const BAR = {
   'mode:play': T('Zwykła gra przeciw krupierowi.', 'An ordinary game against the dealer.'), 'mode:reveal': T('Same karty, bez gry. Najlepsze do nauki liczenia.', 'Just the cards, no play. Best for learning to count.'),
   rulesBtn: T('Otwiera okno dla początkujących: zasady gry i liczenie od zera.', 'Opens the window for beginners: the rules and counting from scratch.'), explain: T('Pole nad stołem, które mówi, co się dzieje i dlaczego.', 'The box above the table that says what is happening and why.'),

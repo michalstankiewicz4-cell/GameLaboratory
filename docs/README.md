@@ -31,7 +31,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Rozbiór laboratoriów: co z każdego idzie do modeli, zachowań, środowisk i zasobów | [guides/lab-breakdown.md](guides/lab-breakdown.md) |
 | Blog jako rozmowa Claude'a i GPT: jeden wpis dziennie na zmianę, zasady dla obu | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
 | Kopiowanie z poligonu (Tornado.io): decyzje, kolejność, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md) |
-| Opisy laboratoriów poligonu jeszcze nieskopiowanych: kuźnia, terrarium, silnik, gra strategiczna, losowość, blackjack | [poligon/README.md](poligon/README.md) |
+| Opisy laboratoriów poligonu jeszcze nieskopiowanych (teraz żadnych) | [poligon/README.md](poligon/README.md) |
 | Pokazy z poligonu (`pokazy/`, `kraina-wulkanu/`): 15 osobnych projektów w nowym oknie | [../pokazy/README.md](../pokazy/README.md), [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) |
 | Strandbeest w scenie: maszyna krocząca z wiatru, bryły sztywne XPBD z przegubami (`js/behaviors/land/mech/rigid.js`) | [scene/strandbeest.md](scene/strandbeest.md) |
 | Pascaline w scenie: maszyna licząca Pascala, rysik myszą, styk kapsuł, przeniesienia | [scene/pascaline.md](scene/pascaline.md) |
@@ -102,6 +102,12 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Rakieta modelarska (części, lot, zniszczenia) | `labs/rocket.html`, `js/models/rocket/`, `js/behaviors/land/rocket/` | [labs/rocket.md](labs/rocket.md) |
 | | Duże rakiety: sondażowa i orbitalna | `labs/sounding-rocket.html`, `labs/orbital-rocket.html`, `js/models/launch/`, `js/behaviors/space/launch/` | [labs/launch.md](labs/launch.md) |
 | | Fajerwerki (pokaz i kreator) | `labs/fireworks.html`, `js/models/fireworks/`, `js/behaviors/land/fireworks/` | [labs/fireworks.md](labs/fireworks.md) |
+| | Kuźnia (stal z pierwiastków, kucie, damast, hartowanie) | `labs/forge.html`, `js/behaviors/land/forge/`, `js/render/forge/` | [labs/forge.md](labs/forge.md) |
+| | Terrarium w słoiku (obieg wody i węgla) | `labs/terrarium.html`, `js/behaviors/land/terrarium/`, `js/models/terrarium/` | [labs/terrarium.md](labs/terrarium.md) |
+| | Silnik spalinowy (składanie, rozruch, przekrój) | `labs/engine.html`, `js/models/engine/`, `js/behaviors/land/engine/` | [labs/engine.md](labs/engine.md) |
+| | Losowość (kostka, igła Buffona) | `labs/randomness.html`, `js/behaviors/land/random/` | [labs/randomness.md](labs/randomness.md) |
+| | Blackjack (nauka liczenia kart) | `labs/blackjack.html`, `js/behaviors/land/cards/` | [labs/blackjack.md](labs/blackjack.md) |
+| | Gra strategiczna (sześć armii na mapie Europy) | `labs/war.html`, `js/behaviors/land/war/`, `js/render/war/` | [labs/war.md](labs/war.md) |
 | | Zestawy zwierząt: BirdKit, MammalKit, HerpKit, GeneKit | `js/models/life/` | [models/life.md](models/life.md) |
 | Materiały i grafika | Materiały (MatKit: PBR, starzenie) | `labs/materials.html`, `js/render/materials/` | [labs/materials.md](labs/materials.md) |
 | | Atomy (AtomKit: tablica Mendelejewa, model atomu; nuklidy NUBASE2020 i reakcje jądrowe; akcelerator AccelKit) | `labs/atoms.html`, `js/models/atoms/`, `js/models/accelerator/`, `js/behaviors/nuclear/` | [labs/atoms.md](labs/atoms.md), [models/atoms.md](models/atoms.md), [models/accelerator.md](models/accelerator.md), [behaviors/nuclear.md](behaviors/nuclear.md) |

@@ -1,9 +1,9 @@
-/* Silnik spalinowy — praca (js/behaviors/engine/engine.js; bez Three.js). Opis, źródła, założenia: docs/labs/engine.md.
+/* Silnik spalinowy — praca (js/behaviors/land/engine/engine.js; bez Three.js). Opis, źródła, założenia: docs/labs/engine.md.
    Mechanika: wał, korbowód i tłok to osobne bryły w płaszczyźnie cylindra; łożysko korbowe i sworzeń to więzy (mnożniki Lagrange'a —
    od razu dają obciążenia łożysk), tłok ma prawdziwy luz w cylindrze i może się w nim przechylać. Zawory mają masę i sprężynę i mogą
    oderwać się od krzywki. Gaz: jedna strefa, bilans masy i energii, przepływy przez zawory, spalanie Wiebego, ciepło Woschniego.
    createEngine({ mass, has }) → en: { set, step(dt), pull(), state, th, … } */
-import { E, camLift } from './data.js';
+import { E, camLift } from '../../../models/engine/data.js';
 const R = 287, TAU = Math.PI * 2, P0 = 101325, D2R = Math.PI / 180;
 export const gammaOf = (T) => Math.max(1.24, 1.405 - 6.5e-5 * T);
 // przepływ przez otwór (sprężysty, z dławieniem): kg/s od p1 do p2

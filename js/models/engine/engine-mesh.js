@@ -1,10 +1,10 @@
 /* Silnik spalinowy — części (js/models/engine/engine-mesh.js): jednocylindrowy czterosuw OHV wzorowany na Hondzie GX160. Wymiary, które
-   działają (średnica, skok, korbowód, krzywki, zawory, koła rozrządu), są te same co w fizyce (js/behaviors/engine/data.js); kształty
+   działają (średnica, skok, korbowód, krzywki, zawory, koła rozrządu), są te same co w fizyce (js/models/engine/data.js); kształty
    odlewów i osłon są własne. Układ E: z wzdłuż wału (+z — wyjście napędu), y wzdłuż cylindra, środek wału w zerze; układ W: pion w górę
    (cylinder pochylony o 25° od poziomu). buildEngine() → { root, parts, byId, node, pose(en), … } */
 import * as THREE from '../../../vendor/three/three.module.js';
-import { BINS, BORE0, BORE1 } from '../../behaviors/engine/engine.js';
-import { E, lobe, lobeEnd } from '../../behaviors/engine/data.js';
+import { BINS, BORE0, BORE1 } from '../../behaviors/land/engine/engine.js';
+import { E, lobe, lobeEnd } from './data.js';
 import { involuteOutline } from '../mech/mechkit.js';
 import { hexGeometry } from '../mech/fasteners.js';
 import { surface, setWear } from '../../render/engine/metal.js';
@@ -126,7 +126,7 @@ export function buildEngine() {
   byId.rings.host = byId.piston.piston; byId.valves.host = byId.head.node;
   for (const P of parts) { (P.host || lean).add(P.node); P.out = new THREE.Vector3(...P.out).multiplyScalar(1e-3); P.node.traverse((o) => { if (o.isMesh) o.userData.part = P.id; }); }
 
-  /** ustawienie części ruchomych z fizyki (js/behaviors/engine/engine.js; tam wał kręci się w drugą stronę — odbicie x) */
+  /** ustawienie części ruchomych z fizyki (js/behaviors/land/engine/engine.js; tam wał kręci się w drugą stronę — odbicie x) */
   function pose(en) {
     const { S, rod: r, pis, valves } = en; byId.crank.spin.rotation.z = S.th; byId.flywheel.spin.rotation.z = S.th; byId.cam.spin.rotation.z = -S.cyc / 2;
     for (const n of [byId.piston.rod, byId.cap.rod]) { n.position.set(-r.x, r.y, 0); n.rotation.z = -r.p; } byId.piston.piston.position.set(-pis.x, pis.y, 0); byId.piston.piston.rotation.z = -pis.p; { const k = (E.bore - en.C.clear) / (2 * 33.98e-3); byId.piston.skin.scale.set(k, 1, k); if (byId.rings.node.parent === byId.piston.piston && byId.rings.at !== 'fly') byId.rings.node.position.x = pis.x; }   // pierścienie sprężynują do ścianki — zostają w osi cylindra

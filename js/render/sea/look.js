@@ -199,6 +199,7 @@ export class LookPipeline {
   setScale(s) { if (Math.abs(s - this.scale) > 1e-3) { this.scale = s; this.resize(this.w, this.h); } }
   // wygładzanie: tak / nie (4 próbki) albo liczba próbek MSAA 0 | 2 | 4 | 8
   setAA(on) { const n = on === true ? 4 : on === false ? 0 : Math.max(0, Math.min(8, on | 0)); if (n !== this.samples) { this.samples = n; this.aa = n > 0; this.resize(this.w, this.h); } }
+  setStencil(on) { if (!!on !== !!this.stencil) { this.stencil = !!on; this.resize(this.w, this.h); } }   // bufor szablonu (przekroje: js/render/engine/metal.js)
   // setMid(f, on) — przejście obrazu włączone / wyłączone (dostaje głębię)
   setMid(f, on) { const had = this._depth, i = this.mid.indexOf(f); if (on && i < 0) this.mid.push(f); else if (!on && i >= 0) this.mid.splice(i, 1); if (had !== this._depth) this.resize(this.w, this.h); }
   // cień kontaktowy: k — jak mocno przyciemnia przy pełnym słońcu (0 — wyłączony; włączenie dokłada teksturę głębi)
@@ -219,9 +220,9 @@ export class LookPipeline {
   resize(w, h) {
     this.w = w; this.h = h;
     const rw = Math.max(2, Math.round(w * this.scale * this.r.getPixelRatio())), rh = Math.max(2, Math.round(h * this.scale * this.r.getPixelRatio()));
-    if (this.rt && this.rt.width === rw && this.rt.height === rh && this.rt.samples === this.samples && !!this.rt.depthTexture === this._depth) return;   // ten sam bufor
+    if (this.rt && this.rt.width === rw && this.rt.height === rh && this.rt.samples === this.samples && !!this.rt.depthTexture === this._depth && this.rt.stencilBuffer === !!this.stencil) return;   // ten sam bufor
     if (this.rt) this.rt.dispose();
-    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true });
+    this.rt = new THREE.WebGLRenderTarget(rw, rh, { samples: this.samples, type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: !!this.stencil });
     if (this._depth) { this.rt.depthTexture = new THREE.DepthTexture(rw, rh); this.rt.depthTexture.type = THREE.FloatType; }
     this.rt.texture.generateMipmaps = true; this.rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     for (const m of [this.mat, this.matB]) { m.uniforms.tColor.value = this.rt.texture; m.uniforms.tDepth.value = this.rt.depthTexture; m.uniforms.texel.value.set(1 / rw, 1 / rh); m.uniforms.res.value.set(rw, rh); }

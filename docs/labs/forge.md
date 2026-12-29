@@ -1,5 +1,7 @@
 # Kuźnia (`labs/forge.html`)
 
+Z Tornado.io (GameLaboratory 0.211.0).
+
 Z widoku pierwszej osoby w kuźni: piec gazowy, kowadło na pniu, młot i kleszcze, zbiorniki z olejem i wodą, stół ze
 szlifierką, piekarnikiem i kuwetą do trawienia. Stal składa się z pierwiastków z tablicy okresowej; z jej składu
 wynikają temperatury przemian, opór pod młotem, okno zgrzewania i twardość po hartowaniu. Damast powstaje jak
@@ -27,9 +29,9 @@ stole). Pasek: pauza, tempo czasu ×1 / ×5 / ×20 (nagrzewanie i stygnięcie), 
 
 ## Pliki
 
-- `js/behaviors/forge/steel.js` — stal: skład, przemiany, płynięcie na gorąco, ciepło, hartowanie, odpuszczanie,
+- `js/behaviors/land/forge/steel.js` — stal: skład, przemiany, płynięcie na gorąco, ciepło, hartowanie, odpuszczanie,
   zgorzelina, barwy nalotowe (bez Three.js — testy w node).
-- `js/behaviors/forge/billet.js` — kęs: siatka materiału NX × NY × NZ (96 × 9 × 7), ciepło i struktura w kolumnach przez
+- `js/behaviors/land/forge/billet.js` — kęs: siatka materiału NX × NY × NZ (96 × 9 × 7), ciepło i struktura w kolumnach przez
   grubość, uderzenie młotem (na gładzi i na rogu), gięcie na rogu, cięcie i składanie, skręcanie, szlif (płaszczyzny
   w układzie przekroju: strony, boki, końce, skos ostrza), ocena wyrobu, trawienie, topnik.
 - `js/render/forge/optics.js` — barwa żaru (prawo Plancka × funkcje CIE 1931) i barwy cienkiej warstwy (wzory Airy'ego).

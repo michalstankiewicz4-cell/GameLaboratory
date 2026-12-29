@@ -1,5 +1,7 @@
 # Laboratorium losowości
 
+Z Tornado.io (GameLaboratory 0.211.0).
+
 `labs/randomness.html` — dwa doświadczenia: rzut kostką i igła Buffona z wykałaczek. Prośby właściciela (2026-12-22): „kostka jest rzucana
 pod kątem x z siłą x i podkręceniem x w atmosferze (powietrze) na stół (tarcie) i zobaczymy, czy wyniki są powtarzalne w różnych
 warunkach”, „zrzucanie wykałaczek losowo i zobaczymy, czy wyjdzie PI”, „ścinać boki kostki pod różnymi kątami, widzieć środek ciężkości
@@ -8,10 +10,10 @@ zamszowy, wygląd PBR, kostka plastikowa klasyczna”.
 
 | Co | Gdzie |
 |---|---|
-| Bryła ze ścian: objętość, środek ciężkości, tensor bezwładności | `js/behaviors/random/solid.js` |
-| Rzut kostką (bez Three.js, działa w node) | `js/behaviors/random/die.js` |
-| Wykałaczki i π | `js/behaviors/random/buffon.js` |
-| Serie, mapa i garście w wątkach | `js/behaviors/random/random-worker.js`, `js/labs/randomness/pool.js` (pula: `js/core/pool.js`) |
+| Bryła ze ścian: objętość, środek ciężkości, tensor bezwładności | `js/behaviors/land/random/solid.js` |
+| Rzut kostką (bez Three.js, działa w node) | `js/behaviors/land/random/die.js` |
+| Wykałaczki i π | `js/behaviors/land/random/buffon.js` |
+| Serie, mapa i garście w wątkach | `js/behaviors/land/random/random-worker.js`, `js/labs/randomness/pool.js` (pula: `js/core/pool.js`) |
 | Kostka i wykałaczka | `js/models/random/die-mesh.js` |
 | Zamsz | `js/render/materials/suede.js` |
 | Strona | `js/labs/randomness/randomness.js`, `ui/pages/randomness.css` |

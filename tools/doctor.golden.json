@@ -1004,6 +1004,81 @@
    "triangles": 24
   }
  },
+ "cards/card": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.06,
+    0,
+    0.09
+   ],
+   "triangles": 76
+  },
+  "where": {
+   "sliver": "47dea37c"
+  }
+ },
+ "cards/chips": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 18,
+   "materials": 8,
+   "size": [
+    0.05,
+    0.02,
+    0.05
+   ],
+   "triangles": 960
+  }
+ },
+ "cards/shoe": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 3,
+   "size": [
+    0.08,
+    0.1,
+    0.15
+   ],
+   "triangles": 148
+  },
+  "where": {
+   "sliver": "47dea37c"
+  }
+ },
+ "cards/table": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 4,
+   "size": [
+    1.85,
+    0.08,
+    0.97
+   ],
+   "triangles": 5693
+  }
+ },
+ "cards/tray": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 17,
+   "materials": 4,
+   "size": [
+    0.07,
+    0.11,
+    0.1
+   ],
+   "triangles": 204
+  }
+ },
  "characters/robot-watchmaker": {
   "counts": {
    "hidden": 2,
@@ -3234,6 +3309,452 @@
    "triangles": 78000
   }
  },
+ "engine/all-100": {
+  "counts": {
+   "hidden": 1,
+   "sliver": 19
+  },
+  "fingerprint": {
+   "drawCalls": 83,
+   "materials": 39,
+   "size": [
+    0.37,
+    0.44,
+    0.27
+   ],
+   "triangles": 316646
+  },
+  "where": {
+   "hidden": "fcca9663",
+   "sliver": "d44623e8"
+  }
+ },
+ "engine/all-250": {
+  "counts": {
+   "hidden": 1,
+   "sliver": 19
+  },
+  "fingerprint": {
+   "drawCalls": 83,
+   "materials": 39,
+   "size": [
+    0.37,
+    0.44,
+    0.27
+   ],
+   "triangles": 316646
+  },
+  "where": {
+   "hidden": "fcca9663",
+   "sliver": "d44623e8"
+  }
+ },
+ "engine/all-470": {
+  "counts": {
+   "hidden": 1,
+   "sliver": 19
+  },
+  "fingerprint": {
+   "drawCalls": 83,
+   "materials": 39,
+   "size": [
+    0.37,
+    0.44,
+    0.27
+   ],
+   "triangles": 316646
+  },
+  "where": {
+   "hidden": "fcca9663",
+   "sliver": "d44623e8"
+  }
+ },
+ "engine/all-8": {
+  "counts": {
+   "hidden": 1,
+   "sliver": 19
+  },
+  "fingerprint": {
+   "drawCalls": 83,
+   "materials": 39,
+   "size": [
+    0.37,
+    0.44,
+    0.27
+   ],
+   "triangles": 316646
+  },
+  "where": {
+   "hidden": "fcca9663",
+   "sliver": "d44623e8"
+  }
+ },
+ "engine/block": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.22,
+    0.25,
+    0.1
+   ],
+   "triangles": 42724
+  }
+ },
+ "engine/cam": {
+  "counts": {
+   "hidden": 1,
+   "sliver": 2
+  },
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 6,
+   "size": [
+    0.09,
+    0.09,
+    0.1
+   ],
+   "triangles": 11528
+  },
+  "where": {
+   "hidden": "fcca9663",
+   "sliver": "44f843cf"
+  }
+ },
+ "engine/cap": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.07,
+    0.04,
+    0.02
+   ],
+   "triangles": 12704
+  }
+ },
+ "engine/carb": {
+  "counts": {
+   "sliver": 3
+  },
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 6,
+   "size": [
+    0.08,
+    0.09,
+    0.05
+   ],
+   "triangles": 8916
+  },
+  "where": {
+   "sliver": "5f9aadcb"
+  }
+ },
+ "engine/coil": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.09,
+    0.1,
+    0.09
+   ],
+   "triangles": 3348
+  },
+  "where": {
+   "sliver": "81e60e24"
+  }
+ },
+ "engine/cover": {
+  "counts": {
+   "sliver": 3
+  },
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 6,
+   "size": [
+    0.2,
+    0.19,
+    0.05
+   ],
+   "triangles": 58938
+  },
+  "where": {
+   "sliver": "c713d58a"
+  }
+ },
+ "engine/crank": {
+  "counts": {
+   "sliver": 2
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.08,
+    0.09,
+    0.21
+   ],
+   "triangles": 8612
+  },
+  "where": {
+   "sliver": "a6dea161"
+  }
+ },
+ "engine/filter": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.12,
+    0.12,
+    0.08
+   ],
+   "triangles": 4056
+  }
+ },
+ "engine/flywheel": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 5,
+   "size": [
+    0.18,
+    0.18,
+    0.05
+   ],
+   "triangles": 10920
+  }
+ },
+ "engine/gasket": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.11,
+    0,
+    0.1
+   ],
+   "triangles": 2384
+  },
+  "where": {
+   "sliver": "0146ac46"
+  }
+ },
+ "engine/head": {
+  "counts": {
+   "sliver": 2
+  },
+  "fingerprint": {
+   "drawCalls": 10,
+   "materials": 7,
+   "size": [
+    0.12,
+    0.07,
+    0.1
+   ],
+   "triangles": 24656
+  },
+  "where": {
+   "sliver": "7cc9523f"
+  }
+ },
+ "engine/headBolts": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.1,
+    0.07,
+    0.1
+   ],
+   "triangles": 21632
+  }
+ },
+ "engine/muffler": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.11,
+    0.11,
+    0.13
+   ],
+   "triangles": 8312
+  },
+  "where": {
+   "sliver": "337b7f6b"
+  }
+ },
+ "engine/piston": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 7,
+   "size": [
+    0.07,
+    0.1,
+    0.07
+   ],
+   "triangles": 30884
+  }
+ },
+ "engine/plug": {
+  "counts": {
+   "sliver": 2
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.08,
+    0.04,
+    0.02
+   ],
+   "triangles": 4944
+  },
+  "where": {
+   "sliver": "f4fd812c"
+  }
+ },
+ "engine/pushrods": {
+  "counts": {
+   "floating": 1,
+   "sliver": 2
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0.01,
+    0.11,
+    0.03
+   ],
+   "triangles": 1232
+  },
+  "where": {
+   "floating": "f1fd5caf",
+   "sliver": "3bc55ca7"
+  }
+ },
+ "engine/rcover": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 2,
+   "size": [
+    0.09,
+    0.06,
+    0.09
+   ],
+   "triangles": 20408
+  }
+ },
+ "engine/rings": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 3,
+   "materials": 3,
+   "size": [
+    0.07,
+    0.01,
+    0.07
+   ],
+   "triangles": 8860
+  }
+ },
+ "engine/rockers": {
+  "counts": {
+   "floating": 1,
+   "sliver": 4
+  },
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 4,
+   "size": [
+    0.06,
+    0.05,
+    0.04
+   ],
+   "triangles": 7416
+  },
+  "where": {
+   "floating": "ab9e679c",
+   "sliver": "6afa8239"
+  }
+ },
+ "engine/shroud": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 4,
+   "size": [
+    0.2,
+    0.29,
+    0.09
+   ],
+   "triangles": 30920
+  },
+  "where": {
+   "sliver": "f017356b"
+  }
+ },
+ "engine/tappets": {
+  "counts": {
+   "floating": 1,
+   "sliver": 2
+  },
+  "fingerprint": {
+   "drawCalls": 2,
+   "materials": 1,
+   "size": [
+    0.02,
+    0.05,
+    0.05
+   ],
+   "triangles": 2112
+  },
+  "where": {
+   "floating": "7a6bfd3c",
+   "sliver": "ec002857"
+  }
+ },
+ "engine/valves": {
+  "counts": {
+   "floating": 1,
+   "sliver": 2
+  },
+  "fingerprint": {
+   "drawCalls": 6,
+   "materials": 3,
+   "size": [
+    0.03,
+    0.06,
+    0.05
+   ],
+   "triangles": 11132
+  },
+  "where": {
+   "floating": "2e2122d2",
+   "sliver": "7cc9523f"
+  }
+ },
  "fireworks/barge": {
   "counts": {},
   "fingerprint": {
@@ -3265,6 +3786,175 @@
   "where": {
    "sliver": "b26fac7d",
    "speck": "52b0d3ff"
+  }
+ },
+ "forge/billet-edge": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.04,
+    0.06
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-forged": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.1,
+    0.04,
+    0.03
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-fresh": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.1,
+    0.04,
+    0.03
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-ground-sides": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.1,
+    0.04,
+    0.03
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-horn-bent": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.11,
+    0.04,
+    0.03
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-horn-drawn": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.11,
+    0.04,
+    0.04
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-machete": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.11,
+    0.04,
+    0.02
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-stacked": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.04,
+    0.06
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-twist-many": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.11,
+    0.05,
+    0.04
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-twist-stack": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.05,
+    0.08,
+    0.07
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-twisted": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.1,
+    0.05,
+    0.05
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-twisted-forged": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.11,
+    0.05,
+    0.04
+   ],
+   "triangles": 49608
+  }
+ },
+ "forge/billet-twisted-ground": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.1,
+    0.05,
+    0.03
+   ],
+   "triangles": 49608
   }
  },
  "houses/barn": {
@@ -8573,6 +9263,71 @@
    "uvstretch": "b91b7182"
   }
  },
+ "random/die": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 5,
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "triangles": 3484
+  }
+ },
+ "random/die-flat": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 5,
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "triangles": 2620
+  }
+ },
+ "random/die-many": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 5,
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "triangles": 5020
+  }
+ },
+ "random/die-tilt": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 8,
+   "materials": 5,
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "triangles": 3560
+  }
+ },
+ "random/pick": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.06,
+    0,
+    0
+   ],
+   "triangles": 80
+  }
+ },
  "road/abrams": {
   "counts": {
    "sliver": 7,
@@ -10759,6 +11514,97 @@
    "sliver": "3f15aed2"
   }
  },
+ "terrarium/day60": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 43,
+   "materials": 29,
+   "size": [
+    0.11,
+    0.16,
+    0.11
+   ],
+   "triangles": 103746
+  }
+ },
+ "terrarium/fresh": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 45,
+   "materials": 30,
+   "size": [
+    0.11,
+    0.16,
+    0.11
+   ],
+   "triangles": 117882
+  }
+ },
+ "terrarium/jar05-wall": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 37,
+   "materials": 27,
+   "size": [
+    0.09,
+    0.12,
+    0.09
+   ],
+   "triangles": 82156
+  }
+ },
+ "terrarium/jar3-isopods": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 45,
+   "materials": 28,
+   "size": [
+    0.16,
+    1,
+    0.16
+   ],
+   "triangles": 147437
+  }
+ },
+ "terrarium/night-fauna": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 45,
+   "materials": 30,
+   "size": [
+    0.11,
+    0.16,
+    0.11
+   ],
+   "triangles": 117808
+  }
+ },
+ "terrarium/open": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 36,
+   "materials": 27,
+   "size": [
+    0.22,
+    0.15,
+    0.13
+   ],
+   "triangles": 93334
+  }
+ },
+ "terrarium/year": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 43,
+   "materials": 29,
+   "size": [
+    0.11,
+    0.16,
+    0.11
+   ],
+   "triangles": 124640
+  }
+ },
  "test/bench": {
   "counts": {
    "arc": 1,
@@ -10937,6 +11783,214 @@
   "where": {
    "sliver": "2a6e8c8e",
    "uvsmear": "f05f5147"
+  }
+ },
+ "war/barrack": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    91,
+    21.5,
+    19.6
+   ],
+   "triangles": 1504
+  }
+ },
+ "war/block": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    1,
+    1.28,
+    1.01
+   ],
+   "triangles": 144
+  }
+ },
+ "war/broadleaf": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.53,
+    0.96,
+    0.57
+   ],
+   "triangles": 92
+  }
+ },
+ "war/broadleaf-far": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.54,
+    0.8,
+    0.47
+   ],
+   "triangles": 40
+  }
+ },
+ "war/coach": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    24.5,
+    4.05,
+    2.93
+   ],
+   "triangles": 720
+  }
+ },
+ "war/conifer": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.32,
+    1,
+    0.33
+   ],
+   "triangles": 50
+  }
+ },
+ "war/conifer-far": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    0.29,
+    0.9,
+    0.3
+   ],
+   "triangles": 8
+  }
+ },
+ "war/flat": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    24.5,
+    4.61,
+    2.96
+   ],
+   "triangles": 1748
+  }
+ },
+ "war/hall": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    60.14,
+    13,
+    24.14
+   ],
+   "triangles": 200
+  }
+ },
+ "war/house": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    1.06,
+    1.54,
+    1.08
+   ],
+   "triangles": 116
+  }
+ },
+ "war/loco": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    19,
+    4.33,
+    3
+   ],
+   "triangles": 704
+  }
+ },
+ "war/soldier": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    1.06,
+    1.8,
+    0.61
+   ],
+   "triangles": 168
+  }
+ },
+ "war/supply": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    8.65,
+    2.86,
+    2.96
+   ],
+   "triangles": 670
+  }
+ },
+ "war/supply-far": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    8.4,
+    2.35,
+    2.5
+   ],
+   "triangles": 48
+  }
+ },
+ "war/truck": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    8.65,
+    3.29,
+    2.96
+   ],
+   "triangles": 658
+  }
+ },
+ "war/truck-far": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 1,
+   "materials": 1,
+   "size": [
+    8.4,
+    2.7,
+    2.48
+   ],
+   "triangles": 36
   }
  },
  "watch/balance": {
@@ -11490,6 +12544,130 @@
    "triangles": 1272
   }
  },
+ "workshop/anvil": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 10,
+   "materials": 5,
+   "size": [
+    0.54,
+    0.79,
+    0.41
+   ],
+   "triangles": 1704
+  },
+  "where": {
+   "sliver": "1bfd6005"
+  }
+ },
+ "workshop/forge-bench": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 21,
+   "materials": 13,
+   "size": [
+    1.6,
+    1.37,
+    0.7
+   ],
+   "triangles": 598
+  }
+ },
+ "workshop/gas-forge": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 14,
+   "materials": 4,
+   "size": [
+    0.38,
+    1.28,
+    0.35
+   ],
+   "triangles": 648
+  }
+ },
+ "workshop/hammer-cross": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 3,
+   "size": [
+    0.04,
+    0.13,
+    0.38
+   ],
+   "triangles": 836
+  },
+  "where": {
+   "sliver": "e18316ff"
+  }
+ },
+ "workshop/hammer-cross15": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 3,
+   "size": [
+    0.05,
+    0.14,
+    0.4
+   ],
+   "triangles": 836
+  },
+  "where": {
+   "sliver": "e18316ff"
+  }
+ },
+ "workshop/hammer-sledge": {
+  "counts": {
+   "sliver": 1
+  },
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 3,
+   "size": [
+    0.06,
+    0.19,
+    0.83
+   ],
+   "triangles": 836
+  },
+  "where": {
+   "sliver": "e18316ff"
+  }
+ },
+ "workshop/quench-oil": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 7,
+   "materials": 2,
+   "size": [
+    0.62,
+    0.57,
+    0.23
+   ],
+   "triangles": 74
+  }
+ },
+ "workshop/quench-water": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 4,
+   "materials": 2,
+   "size": [
+    0.31,
+    0.35,
+    0.31
+   ],
+   "triangles": 864
+  }
+ },
  "workshop/saw-vise-closed": {
   "counts": {},
   "fingerprint": {
@@ -11527,6 +12705,19 @@
     0.54
    ],
    "triangles": 6536
+  }
+ },
+ "workshop/tongs": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 5,
+   "materials": 1,
+   "size": [
+    0.02,
+    0.03,
+    0.48
+   ],
+   "triangles": 152
   }
  }
 }

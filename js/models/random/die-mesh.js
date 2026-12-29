@@ -2,7 +2,7 @@
 // krawędzie jako wycinki walca, rogi jako wycinki kuli — i oczka tam, gdzie zostało na nie miejsce. Początek układu: środek ciężkości.
 // buildDie(shape) → { group, body, cog, setXray(bool), dispose() }; wykałaczka: pickGeometry(L).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { DIE, FACE } from '../../behaviors/random/die.js';
+import { DIE, FACE } from '../../behaviors/land/random/die.js';
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]), PIP = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]] };
 
 function bodyGeometry(sh, r, side) {   // side: 0 — kostka, 1 — ścięcia (osobny materiał)
