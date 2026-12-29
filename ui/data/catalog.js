@@ -815,6 +815,23 @@ window.GameLabCatalog =
       }
     },
     {
+      "file": "labs/material-stack.html",
+      "cat": "matter",
+      "name": "Material from Blocks (test)",
+      "namePl": "Materiał z klocków (test)",
+      "doc": "docs/labs/material-stack.md",
+      "desc": "A test: one material that starts as a plain colour, and every checkbox adds one block with its own sliders — pattern, UV layout, bumps, real depth, ageing, reflections, lacquer, directional shine, rainbow film, glass, emission, shadows. A block that is off costs nothing; the lab shows what each one costs.",
+      "descPl": "Próba: jeden materiał, który zaczyna jako zwykły kolor, a każdy checkbox dokłada jeden klocek z własnymi suwakami — wzór, ułożenie UV, nierówności, prawdziwa głębia, starzenie, odbicia, lakier, kierunkowy połysk, tęczowy nalot, szkło, emisja, cienie. Wyłączony klocek nic nie kosztuje; laboratorium pokazuje, ile kosztuje każdy.",
+      "kind": "lab",
+      "kit": "StackKit",
+      "phrases": ["materiały", "tekstura"],
+      "saved": ["gameLab.materialStack."],
+      "art": {
+        "bg": ["#2b2a33", "#0e0d12"],
+        "svg": "<circle cx=\"62\" cy=\"48\" r=\"26\" fill=\"#b8643c\"/><path d=\"M62 22 a26 26 0 0 1 0 52 z\" fill=\"#8c9399\"/><path d=\"M62 35 h23 M62 48 h26 M62 61 h23 M74 25 v10 M80 35 v13 M72 48 v13\" stroke=\"#4a4f55\" stroke-width=\"2\"/><circle cx=\"52\" cy=\"38\" r=\"6\" fill=\"#fff\" opacity=\".45\"/><g fill=\"none\" stroke=\"#f47d50\" stroke-width=\"2.5\"><rect x=\"104\" y=\"24\" width=\"12\" height=\"12\" rx=\"3\"/><rect x=\"104\" y=\"42\" width=\"12\" height=\"12\" rx=\"3\"/><rect x=\"104\" y=\"60\" width=\"12\" height=\"12\" rx=\"3\"/><path d=\"M106.500 30 l3 3 l5 -6 M106.500 48 l3 3 l5 -6\"/></g><path d=\"M122 30 h26 M122 48 h20 M122 66 h24\" stroke=\"#d9d2c8\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+      }
+    },
+    {
       "file": "labs/atoms.html",
       "cat": "matter",
       "name": "Atom Lab",

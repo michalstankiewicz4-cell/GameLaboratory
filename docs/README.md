@@ -110,6 +110,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | | Gra strategiczna (sześć armii na mapie Europy) | `labs/war.html`, `js/behaviors/land/war/`, `js/render/war/` | [labs/war.md](labs/war.md) |
 | | Zestawy zwierząt: BirdKit, MammalKit, HerpKit, GeneKit | `js/models/life/` | [models/life.md](models/life.md) |
 | Materiały i grafika | Materiały (MatKit: PBR, starzenie) | `labs/materials.html`, `js/render/materials/` | [labs/materials.md](labs/materials.md) |
+| Materiały i grafika | Materiał z klocków — próba (StackKit: zwykły kolor i dokładane klocki) | `labs/material-stack.html`, `js/render/materials/stack/` | [labs/material-stack.md](labs/material-stack.md) |
 | | Atomy (AtomKit: tablica Mendelejewa, model atomu; nuklidy NUBASE2020 i reakcje jądrowe; akcelerator AccelKit) | `labs/atoms.html`, `js/models/atoms/`, `js/models/accelerator/`, `js/behaviors/nuclear/` | [labs/atoms.md](labs/atoms.md), [models/atoms.md](models/atoms.md), [models/accelerator.md](models/accelerator.md), [behaviors/nuclear.md](behaviors/nuclear.md) |
 | | Chemia (ChemKit: szkło, palnik, statywy, destylacja; chemia roztworów, ciecz z załamaniem) | `labs/chemistry.html`, `js/models/chem/`, `js/render/chem/` | [labs/chemistry.md](labs/chemistry.md) |
 | | Chemia — tryb gry (widżety UI gry) | `labs/chem-play.html`, `js/labs/chemistry/play.js` | [labs/chem-play.md](labs/chem-play.md) |
