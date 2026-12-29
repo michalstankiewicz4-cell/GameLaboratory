@@ -6,6 +6,7 @@
 - „SCP w celi”: SCP-096.
 - „SCP w celi”: SCP-131.
 - „Fobie”: nowy pokaz, Dziuplak i Gaśnik.
+- „Fobie”: Zaokienny.
 
 ## 2026-12-28
 

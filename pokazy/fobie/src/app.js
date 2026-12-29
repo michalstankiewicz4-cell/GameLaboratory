@@ -2,6 +2,7 @@ import { silnik } from './silnik.js';
 import { pokoj } from './pokoj.js';
 import { dziuplak } from './dziuplak.js';
 import { gasnik } from './gasnik.js';
+import { zaokienny } from './zaokienny.js';
 import { budujDz } from './dziuplak.js';
 import { budujGa } from './gasnik.js';
 import { t, JEZ, zmien } from './jezyk.js';
@@ -9,9 +10,9 @@ const $ = (i) => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Ma
 const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const KJ = 'gameLab.pokazy.fobie.jakosc'; let jz = 'auto'; try { const q = localStorage.getItem(KJ); if (['auto', 'high', 'low'].includes(q)) jz = q; } catch {}
 /* nowy potwór: plik z tym samym interfejsem co dziuplak.js, wpis tutaj i w ID */
-const SPIS = [dziuplak, gasnik], ID = ['dziuplak', 'gasnik'], S = { i: 0, zach: 'sam', pauza: false, cz: 0, ty: 0, pi: 0, zo: 1, cel: { ty: 0, pi: 0, zo: 1 }, tg: null };
+const SPIS = [dziuplak, gasnik, zaokienny], ID = ['dziuplak', 'gasnik', 'zaokienny'], BUD = { dziuplak: budujDz, gasnik: budujGa }, S = { i: 0, zach: 'sam', pauza: false, cz: 0, ty: 0, pi: 0, zo: 1, cel: { ty: 0, pi: 0, zo: 1 }, tg: null };
 /* bryła potwora z wątku, a gdy przeglądarka go nie da — policzona tutaj */
-const bryly = {}, bryla = (id) => (bryly[id] ||= new Promise((ok, zle) => { const sam = () => { try { ok(id === 'dziuplak' ? budujDz() : budujGa()); } catch (e) { zle(e); } }; let w; try { w = new Worker(new URL('./watek.js', import.meta.url), { type: 'module' }); } catch { sam(); return; } w.onmessage = (e) => { ok(e.data); w.terminate(); }; w.onerror = () => { w.terminate(); sam(); }; w.postMessage(id); }));
+const bryly = {}, bryla = (id) => (bryly[id] ||= !BUD[id] ? Promise.resolve(null) : new Promise((ok, zle) => { const sam = () => { try { ok(BUD[id]()); } catch (e) { zle(e); } }; let w; try { w = new Worker(new URL('./watek.js', import.meta.url), { type: 'module' }); } catch { sam(); return; } w.onmessage = (e) => { ok(e.data); w.terminate(); }; w.onerror = () => { w.terminate(); sam(); }; w.postMessage(id); }));
 let G, C, A = null, sk = 1, sr = 16, kl = 0; const gotowe = [];
 
 function kadr() {
@@ -23,7 +24,7 @@ function kadr() {
 function rysuj(dt) {
   const k = 1 - Math.exp(-dt * 8); for (const a of ['ty', 'pi', 'zo']) S[a] += (S.cel[a] - S[a]) * k; const st = S.pauza ? 0 : dt; S.cz += st; const kc = A.kamera().cel; if (S.tg) S.tg = S.tg.map((v, i) => mix(v, kc[i], 1 - Math.exp(-dt * 1.6)));
   const dpr = Math.min(devicePixelRatio || 1, jz === 'high' ? 2 : jz === 'low' ? .8 : 1.5) * (jz === 'auto' ? sk : 1); G.rozmiar(Math.max(2, Math.round(innerWidth * dpr)), Math.max(2, Math.round(innerHeight * dpr))); const K = kadr(); A.krok(st, S.cz, K, S.zach);
-  G.cienie(() => { C.cien(K, A.me); A.cien(K); }); G.scena(() => { C.rysuj(K, A.me); A.rysuj(K); }); G.koniec(K);
+  G.cienie(() => { C.cien(K, A.me); A.cien(K); }); G.scena(() => { C.rysuj(K, A.me, A.okno); A.rysuj(K); }); G.koniec(K);
 }
 let ost = 0; function klatka(tt) {
   if (!window.__reczne) requestAnimationFrame(klatka); const dt = Math.min((tt - ost) / 1000 || .016, .1); ost = tt; if (!A || document.hidden) return; rysuj(Math.min(dt, .05)); sr += (dt * 1000 - sr) * .06; kl++;

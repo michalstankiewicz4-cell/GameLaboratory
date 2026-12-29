@@ -1,5 +1,6 @@
 /* Stary pokój 4 × 3 × 3 m: odłażąca tapeta, deski, lampa z kloszem na kablu. Każdy potwór dostaje w nim swoje rzeczy. */
 import { WSP, SWI, CIEN, POK, WYJ } from './silnik.js';
+import { OKNO } from './meble.js';
 /* wierzchołek: miejsce, normalna, uv, barwa, [chropowatość, metal, wzór, dodatek] */
 export const UKL = [3, 3, 2, 3, 4];
 export function budowa() {
@@ -18,9 +19,10 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2)
 void main(){ vQ=aP; vP=aP+uPr; vN=aN; vB=aB; vU=aU; vM=aM; gl_Position=uCi>.5?wCien(vP):uVP*vec4(vP-uC,1.); }`;
 /* wzory: 1 ściana z tapetą, 2 deski, 3 sufit, 4 metal, 5 drewno meblowe, 6 tkanina, 7 koc, 10 żarówka, 11 klosz od środka, 12 czerń, 16 guma */
 const F_R = WSP + WYJ + SWI + `
-in vec3 vP,vN,vB,vQ; in vec2 vU; flat in vec4 vM;
+in vec3 vP,vN,vB,vQ; in vec2 vU; flat in vec4 vM; uniform vec4 uOk;
 float sloj(vec3 q){ return sz(vec3(q.x*2.2,q.y*38.,q.z*38.))*.55+sz(vec3(q.x*5.,q.y*110.,q.z*110.))*.30+sz(q*vec3(1.,9.,9.))*.15; }
 void main(){ vec3 V=uC-vP; float d=length(V); V/=d; vec3 N=normalize(vN),P=vP,a=vB; if(dot(N,V)<0.) N=-N; vec3 N0=N; float r=vM.x,m=vM.y,ao=1.,b=.004; int w=int(vM.z+.5);
+  if(w==1&&N.z>.5&&P.z<0.&&max(abs(P.x-uOk.x)-uOk.z,abs(P.y-uOk.y)-uOk.w)<0.) discard; /* otwór na okno */
   if(w==10){ oD=vec4(d); o=vec4(uLk*.09+uLa*.6,1.); return; }
   if(w==11){ oD=vec4(d); o=vec4(vB*(uLk*.0016*(1.+.6*smoothstep(uLP.y-.02,uLP.y+.10,P.y))+uLa),1.); return; }
   if(w==12){ oD=vec4(d); o=vec4(vec3(.0004),1.); return; }
@@ -50,5 +52,5 @@ export function pokoj(S) {
   const M = { sc: siatka(sc.v, UKL, sc.I), rz: siatka(rz.v, UKL, rz.I), la: siatka(la.v, UKL, la.I), za: siatka(za.v, UKL, za.I) }, ka = budowa(); ka.rura([0, 0, 0], [0, 1, 0], .0045, [.02, .02, .02], [.6, 0, 0, 0], 8); M.ka = siatka(ka.v, UKL, ka.I); const rys = (m) => { gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
   return { meble(f) { const b = budowa(); f(b); return siatka(b.v, UKL, b.I); },
     cien(K, me) { S.uzyj(PC); S.ust({ ...K, uCi: 1, uPr: [0, 0, 0] }); rys(M.rz); rys(me); },
-    rysuj(K, me) { S.uzyj(PG); S.ust({ ...K, uCi: 0, uPr: [0, 0, 0] }); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); rys(M.sc); gl.disable(gl.CULL_FACE); if (K.uC[2] > -Z) rys(M.rz); rys(me); S.ust({ uPr: K.uLP.map((v, i) => i === 1 ? v + .02 : v) }); rys(M.la); rys(M.za); S.ust({ uPr: [K.uLP[0], K.uLP[1] + .2, K.uLP[2]] }); rys(M.ka); } };
+    rysuj(K, me, okno) { S.uzyj(PG); S.ust({ ...K, uCi: 0, uPr: [0, 0, 0], uOk: okno ? OKNO : [0, -9, 0, 0] }); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); rys(M.sc); gl.disable(gl.CULL_FACE); if (K.uC[2] > -Z) rys(M.rz); rys(me); S.ust({ uPr: K.uLP.map((v, i) => i === 1 ? v + .02 : v) }); rys(M.la); rys(M.za); S.ust({ uPr: [K.uLP[0], K.uLP[1] + .2, K.uLP[2]] }); rys(M.ka); } };
 }

@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.215.0 — 2026-12-29 (Zaokienny w pokazie „Fobie”)
+
+- **Zaokienny** (lęk przed ogromem) w `pokazy/fobie/`: za oknem jest noc i ktoś, czyje oko ma 2,7 m średnicy. Podchodzi ciężkimi krokami, patrzy, zagląda do pokoju
+  i odchodzi. W rogówce odbija się okno, przez które zagląda.
+- SCP-131: gładki brzeg dolnej powieki.
+
 ## Program 0.214.0 — 2026-12-29 (SCP-131 w pokazie „SCP w celi”)
 
 - **SCP-131** w `pokazy/scp/`: dwie krople wysokości 30 cm, pomarańczowa i musztardowa, każda z niebieskim okiem i kółkiem. Patrzą na widza, ścigają się, wjeżdżają
