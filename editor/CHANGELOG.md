@@ -3,6 +3,11 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.89.12 — 2026-12-29
+
+### Naprawione
+- Słoje drewna schodzą się na łączeniu kafelków. Szczegóły: główny `CHANGELOG.md`, program 0.221.2.
+
 ## 0.89.11 — 2026-12-29
 
 ### Naprawione

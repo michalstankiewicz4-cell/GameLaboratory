@@ -129,5 +129,16 @@ export default async function tests(env) {
       }
       for (const bricks of [5, 7, 8]) { const m = generate({ ...PRESETS.brick, bricks, wear: 0, dirt: 0 }, n); let off = 0; for (let y = 0; y < n; y++) { const p = y * n + n - 1, q = y * n; if (m.height[p] > 0.4 && m.height[q] > 0.4 && Math.abs(m.albedo[p * 4] - m.albedo[q * 4]) > 14) off++; } t.ok(off === 0, `${bricks} rzędów: ${off} wierszy z dwoma odcieniami`); }
     } },
+    { id: 'wood-seam', name: 'MatKit: słoje drewna schodzą się na brzegach kafelka (deski, deski bez łączeń, lite drewno)', async run(t) {
+      const { generate, PRESETS } = await imp('js/render/materials/matkit.js'), n = 128;
+      for (const [id, more, axes] of [['planks', {}, 'u'], ['planks', { planks: 8, butt: 0 }, 'u'], ['lacquered', { planks: 1, seams: 0, grain: 0.6 }, 'uv']]) {
+        const m = generate({ ...PRESETS[id], ...more, wear: 0, dirt: 0 }, n), H = m.height, A = m.albedo;
+        for (const ax of axes) { let e = 0, en = 0, a = 0, an = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n, p = ax === 'u' ? j * n + i : i * n + j, q = ax === 'u' ? j * n + k : k * n + j; if (H[p] < 0.3 || H[q] < 0.3) continue; const d = Math.abs(A[p * 4] - A[q * 4]); if (i === n - 1) { e += d; en++; } else { a += d; an++; } } t.ok(en > 0 && e / en < 3 * a / an + 1, `${id} ${JSON.stringify(more)} ${ax}: szew ${(e / en).toFixed(1)}, zwykłe miejsce ${(a / an).toFixed(1)}`); }
+      }
+    } },
+    { id: 'skin-relief', name: 'SkinKit: relief skóry i ran oświetlony z dobrej strony', async run(t) {
+      const { readFileSync } = await import('node:fs'), src = readFileSync(new URL('../../../js/render/skin/skinkit.js', import.meta.url), 'utf8');
+      t.ok((src.match(/ny = \(hd - hu\)/g) || []).length === 2 && !/ny = \(hu - hd\)/.test(src), 'normalna w y to spadek wysokości w stronę większego v (skóra i rany)');
+    } },
   ];
 }

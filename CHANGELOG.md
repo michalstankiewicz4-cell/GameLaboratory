@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.221.2 — 2026-12-29 (relief skóry i słoje drewna)
+
+- **SkinKit: relief skóry, łusek, piór i ran nie jest już odwrócony w pionie** — ten sam błąd co w MatKit (0.221.1). Barwy i pliki PNG map bez zmian.
+- **MatKit: słoje drewna schodzą się na łączeniu kafelków.** Rysunek słojów biegnie teraz wzdłuż deski od jej końca, a w deskach bez łączeń i w litym
+  drewnie wraca do początku; układ słojów jest przez to trochę inny.
+- Poprawki: laboratorium skóry, laboratoria, w których widać drewno MatKit, i edytor sceny.
+
 ## Program 0.221.1 — 2026-12-29 (relief materiałów we właściwą stronę)
 
 - **MatKit: relief nie jest już odwrócony w pionie.** Przy słońcu z góry ciemna była górna krawędź cegły zamiast dolnej; mapa normalnych liczyła spadek

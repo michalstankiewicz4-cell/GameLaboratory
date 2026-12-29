@@ -367,7 +367,7 @@ export function injuries(d0, { res = 1024, body = [1.9, 0.95] } = {}) {
     rgh[i * 4] = clamp(rr) * 255; rgh[i * 4 + 1] = clamp(rw) * 255; rgh[i * 4 + 3] = 255;
     // normalne z wysokości ran (zawinięte w u), siła z metrów na piksel
     const hl = Hd[y * res + (x - 1 + res) % res], hr = Hd[y * res + (x + 1) % res], hd = Hd[Math.max(0, y - 1) * res + x], hu = Hd[Math.min(res - 1, y + 1) * res + x];
-    const k = 0.0012 * res / BU, nx = (hl - hr) * k, ny = (hu - hd) * k, l = Math.hypot(nx, ny, 1);
+    const k = 0.0012 * res / BU, nx = (hl - hr) * k, ny = (hd - hu) * k, l = Math.hypot(nx, ny, 1);
     nrm[i * 4] = (nx / l * 0.5 + 0.5) * 255; nrm[i * 4 + 1] = (ny / l * 0.5 + 0.5) * 255; nrm[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; nrm[i * 4 + 3] = hair * 255;
   }
   return { res, col, nrm, rgh };
@@ -393,12 +393,13 @@ function addInjuries(m, U, { uvFrom = 'uv' } = {}) {
 }
 
 /* ---------------- mapy → tekstury ---------------- */
-// mapa normalnych z wysokości (zawinięta), siła = bump; RGBA (przestrzeń styczna, OpenGL)
+// mapa normalnych z wysokości (zawinięta), siła = bump; RGBA (przestrzeń styczna, OpenGL). Wiersz tekstury to v (rośnie w górę
+// ciała), więc normalna w y to spadek wysokości w stronę większego v
 function normalData(m) {
   const { res, height: H } = m, s = m.def.bump * res / 48, out = new Uint8Array(res * res * 4);
   for (let y = 0, i = 0; y < res; y++) for (let x = 0; x < res; x++, i++) {
     const hl = H[y * res + (x - 1 + res) % res], hr = H[y * res + (x + 1) % res], hd = H[((y - 1 + res) % res) * res + x], hu = H[((y + 1) % res) * res + x];
-    const nx = (hl - hr) * s, ny = (hu - hd) * s, l = Math.hypot(nx, ny, 1);
+    const nx = (hl - hr) * s, ny = (hd - hu) * s, l = Math.hypot(nx, ny, 1);
     out[i * 4] = (nx / l * 0.5 + 0.5) * 255; out[i * 4 + 1] = (ny / l * 0.5 + 0.5) * 255; out[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; out[i * 4 + 3] = 255;
   }
   return out;
@@ -700,11 +701,12 @@ export function makeSurface(def0, { res: res0 = 512, body = [1.9, 0.95] } = {}) 
   };
 }
 
-// podglądy map jako canvas 2D (okno Mapy w laboratorium, eksport PNG)
+// podglądy map jako canvas 2D (okno Mapy w laboratorium, eksport PNG); na obrazku pierwszy wiersz jest u góry, więc zielony
+// kanał normalnych odwrotnie niż w teksturze
 export function canvases(m) {
   const mk = (res, fill) => { const c = document.createElement('canvas'); c.width = c.height = res; const g = c.getContext('2d'), img = g.createImageData(res, res); fill(img.data); g.putImageData(img, 0, 0); return c; };
   const gray = (src) => (dst) => { for (let i = 0; i < src.length; i++) { dst[i * 4] = dst[i * 4 + 1] = dst[i * 4 + 2] = clamp(src[i]) * 255; dst[i * 4 + 3] = 255; } };
-  const out = { albedo: mk(m.res, (dst) => { dst.set(m.albedo); for (let i = 3; i < dst.length; i += 4) dst[i] = 255; }), normal: mk(m.res, (dst) => dst.set(normalData(m))), rough: mk(m.res, gray(m.rough)), metal: mk(m.res, gray(m.metal)) };
+  const out = { albedo: mk(m.res, (dst) => { dst.set(m.albedo); for (let i = 3; i < dst.length; i += 4) dst[i] = 255; }), normal: mk(m.res, (dst) => { dst.set(normalData(m)); for (let i = 1; i < dst.length; i += 4) dst[i] = 255 - dst[i]; }), rough: mk(m.res, gray(m.rough)), metal: mk(m.res, gray(m.metal)) };
   if (m.strand) out.strand = mk(m.strand.res, (dst) => { const s = m.strand.data; for (let i = 0; i < s.length; i += 4) { dst[i] = dst[i + 1] = dst[i + 2] = s[i]; dst[i + 3] = 255; } });
   return out;
 }

@@ -164,7 +164,11 @@ export function generate(def0, res = 512) {
       case 'wood': {    // deski: słoje wzdłuż u, przesunięte łączenia
         const P = d.planks, row = Math.floor(v * P), pv = (v * P) % 1, off = ((row * 0.37) % 1), pu = (u + off) % 1;
         const joint = d.seams === 0 ? 0 : Math.min(pv, 1 - pv) < 0.025 || (d.butt !== 0 && Math.min(pu % 0.5, 0.5 - (pu % 0.5)) < 0.004) ? 1 : 0;   // butt: 0 — bez łączeń czołowych (pojedyncze deski); seams: 0 — lite drewno, bez żadnych spoin
-        const ring = 0.5 + 0.5 * Math.sin((v * P * 9 + fbm(u * 0.25 + row * 0.13, v, 3) * 6 + row * 3.1) * Math.PI * 2 * d.grain);
+        // słoje schodzą się na brzegach kafelka: szum biegnie wzdłuż deski od jej łączenia czołowego (tam deska się kończy),
+        // a bez łączeń — po okręgu tej samej długości, więc wraca do początku; w litym drewnie całkowita liczba słojów w kafelku
+        const solid = d.seams === 0, turn = u * Math.PI * 2, rings = solid && d.grain > 0 ? Math.max(1, Math.round(P * 9 * d.grain)) / (P * d.grain) : 9, own = solid ? 0 : row;
+        const bend = solid || d.butt === 0 ? fbm(own * 0.13 + 0.04 * Math.sin(turn), v + 0.04 * Math.cos(turn), 3) : fbm(pu * 0.25 + row * 0.13, v, 3);
+        const ring = 0.5 + 0.5 * Math.sin((v * P * rings + bend * 6 + own * 3.1) * Math.PI * 2 * d.grain);
         const plank = 0.85 + ((row * 0.618) % 1) * 0.3;
         put(i, joint ? shade(c2, 0.6) : shade(mix(c1, c2, ring * 0.45 * d.grain + (1 - plank) * 0.5), plank), joint ? 0.15 : 0.55 + ring * 0.05 + (f - 0.5) * 0.05, d.roughness * (joint ? 1.1 : 0.95 + ring * 0.1), d.metalness);
         break;
