@@ -14,3 +14,12 @@
 #devo{position:fixed;z-index:31;width:max-content;max-width:350px;padding:9px 12px;border-radius:7px;background:rgba(14,16,20,.93);color:#eef0f2;font:500 13px/1.38 ui-monospace,Consolas,monospace;pointer-events:none}
 #devo b{display:block;margin-bottom:4px;font-size:14px;color:#ffb35c}
 #devz{position:fixed;z-index:32;transform:translate(-50%,-100%);padding:3px 9px;border-radius:5px;background:#d9342b;color:#fff;font:700 13px/1.4 ui-monospace,Consolas,monospace;white-space:nowrap;pointer-events:none}
+#devp{position:fixed;inset-inline-start:10px;inset-block-end:10px;z-index:30;width:430px;max-width:calc(100vw - 20px);max-height:56vh;display:flex;flex-direction:column;padding:12px 14px;border-radius:8px;background:rgba(14,16,20,.93);color:#eef0f2;font:500 13px/1.42 ui-monospace,Consolas,monospace}
+#devp[hidden]{display:none}
+#devp h2{margin:0 0 6px;font-size:15px}
+#devp p{margin:0 0 3px;color:#a9b1ba}
+#devp ol{margin:8px 0 0;padding:0;list-style:none;overflow:auto;min-height:0}
+#devp li{padding:5px 0;border-block-start:1px solid #2b3038}
+#devp time{color:#ffb35c}
+#devp q{display:block;quotes:none;margin-block-start:2px;color:#cfe3ff}
+#devp .wezwanie{color:#b9e3b0}#devp .wynik{color:#ff9d8f;font-weight:700}

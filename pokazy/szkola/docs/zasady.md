@@ -100,10 +100,26 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 - Czeka, aż nikt nie patrzy. Gdy jesteś blisko, udaje, że pisze na telefonie, a po chwili rezygnuje.
 - Zostawia ślady: guzik, włos, liścik, kartę biblioteczną i odcisk buta.
 
-## Policja i karetki (`src/sledztwo.js`, `src/karetka.js`)
+## Policja i karetki (`src/sledztwo.js`, `src/przesluchanie.js`, `src/karetka.js`)
 
-- Kto znajdzie ciało, biegnie do portiera. Policja ogląda miejsce, pyta do siedmiu osób, które mogły coś widzieć, i znalazcę, a potem ciebie.
-- Obciążają: wskazanie świadka, pasujący rysopis, odciski na narzędziu (bez rękawiczek), narzędzie w kieszeni kurtki i kłamstwa w twoich zeznaniach. Od sumy 0,95 jest zatrzymanie.
+- Kto znajdzie ciało, biegnie do portiera. Policja ogląda miejsce i zajmuje pokój doktorantów na 1. piętrze.
+- **Przesłuchania** są pojedyncze, a reszta wezwanych czeka na korytarzu. Wezwanie dostaje znalazca, kto sam się zgłosi, i kogo wskażą inni, także w trakcie. Prowadzący przychodzi po zajęciach.
+- Świadek mówi, co widział, kto jeszcze tam był i, gdy go wskazano, gdzie był i kto to potwierdzi. Odpowiada z własnej pamięci. Złoczyńca nie kłamie, tylko odmawia odpowiedzi.
+- **Ty** dostajesz wezwanie dopiero wtedy, gdy ktoś cię wskaże albo gdy zgłosisz się u policjanta [E]. Drugi policjant szuka cię, jeżeli nie przychodzisz. Po czwartym wezwaniu rezygnuje, ale to cię obciąża.
+- Pytania do ciebie: gdzie byłeś, kto to potwierdzi, kogo widziałeś i kto to zrobił. Twoje alibi policjant sprawdza u wskazanej osoby i u tego, kto tam pracuje, na przykład u pani Halinki w bufecie.
+- **Wynik** jest po przesłuchaniu wszystkich. Od sumy 0,95 jest zatrzymanie, a ciebie można zatrzymać tylko wtedy, gdy obciąża cię więcej niż jeden świadek.
+
+| Co obciąża | Ile |
+|---|---|
+| wskazanie przez świadka, który widział czyn | do 1,2 |
+| obecność na miejscu zdarzenia | 0,2 za pierwszego świadka i po 0,1 za dwóch następnych |
+| świadek przeczy alibi; nikt go nie potwierdza | 0,5; 0,25 |
+| odmowa odpowiedzi, niestawienie się | 0,3 |
+| odciski na narzędziu (bez rękawiczek), kłamstwo o nich | 0,55; 0,5 |
+| narzędzie w kieszeni kurtki | 0,75 |
+| potwierdzone alibi | −0,4 |
+
+- Menu deweloperskie pokazuje protokół przesłuchań na żywo w osobnym okienku, razem z listą czekających i bieżącym obciążeniem.
 - Niewinna zatrzymana osoba wraca następnego dnia. Złoczyńca nie.
 - Po każdą ofiarę przyjeżdża osobna karetka z lekarzem i dwojgiem ratowników; naraz stoją najwyżej cztery.
 

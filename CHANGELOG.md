@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.233.0 — 2026-12-30 („Ostatni termin” 0.8.0 — przesłuchania)
+
+- Pokaz „Ostatni termin” 0.8.0: przesłuchania pojedynczo w pokoju, wezwania, sprawdzanie alibi i protokół na żywo w menu deweloperskim; zamknięte narożniki murów.
+
 ## Program 0.232.0 — 2026-12-30 („Ostatni termin” 0.7.0 — reakcje i priorytety)
 
 - Pokaz „Ostatni termin” 0.7.0: reakcje osób z animacjami (śmiech, radość, panika, złość) i jedna skala ważności zachowań.

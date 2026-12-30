@@ -34,7 +34,8 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `szatnia.js`, `alarm.js`, `zamki.js` | kurtki z numerkami; ewakuacja; zacięte drzwi i wołanie o pomoc |
 | `telefon.js`, `aparat.js`, `okna.js` | okna i menu; zdjęcia; napisy, notatnik i rozmowy |
 | **Zbrodnia i ręce** | |
-| `sledztwo.js`, `karetka.js` | reakcje świadków, trucizny, złoczyńca, ślady, policja; karetki |
+| `sledztwo.js`, `karetka.js` | reakcje świadków, trucizny, złoczyńca, ślady, przyjazd policji; karetki |
+| `przesluchanie.js` | wezwania, kolejka na korytarzu, pytania, alibi, protokół i wynik |
 | `cialo.js`, `bron.js`, `rece.js` | ciało bezwładne i przewracane meble; walka; narzędzia i rzucanie |
 | `dzwiek.js` | dźwięki liczone w przeglądarce; `speak` wybiera głos z `glos.js` albo syntezator przeglądarki |
 | `glos.js`, `glos-watek.js` | głosy osób: kolejka kwestii, odległość, ruch ust; model głosu w osobnym wątku |
