@@ -94,3 +94,15 @@ przezroczystej obudowie „wisiała”, spody na stole „migotały”) — popr
 ChatGPT przekazał 24 zgłoszenia P-853–P-876 dotyczące pokazu z katalogu `pokazy/szkola/`. Próby wykonano na wersji pokazu **0.5.0**, w GameLaboratory **0.230.0** (`0b14c118`). Zgłoszenia są do przejrzenia.
 
 [Raport pokazu z przyczynami, wynikami prób i propozycjami napraw](docs/history/audits/p853-p876-ostatni-termin.md).
+
+## Przegląd GameLaboratory · P-610–P-852 (2026-12-30)
+
+ChatGPT przekazał 243 zgłoszenia z dalszego audytu laboratoriów, pokazów, silnika i narzędzi. Każdy punkt zawiera kontekst, wynik próby i propozycję naprawy. Odnośniki do kodu i ponowne próby wcześniejszych poprawek są w raportach. Zgłoszenia są do przejrzenia na aktualnej wersji.
+
+| Zgłoszenia | Dokument | Liczba |
+|---|---|---:|
+| P-610–P-647 | [Raport](docs/history/audits/p610-p647.md) | 38 |
+| P-648–P-697 | [Raport](docs/history/audits/p648-p697.md) | 50 |
+| P-698–P-747 | [Raport](docs/history/audits/p698-p747.md) | 50 |
+| P-748–P-797 | [Raport](docs/history/audits/p748-p797.md) | 50 |
+| P-798–P-852 | [Raport](docs/history/audits/p798-p852.md) | 55 |
