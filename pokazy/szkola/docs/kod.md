@@ -24,6 +24,8 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `ludnosc.js` | cele, potrzeby, nastroje, wzrok, pamięć, zdarzenia, lekcje i krok świata `krok` |
 | `tlum.js`, `ludzie.js` | mijanie się; wspólna siatka z kośćmi w teksturze, pozy i przedmioty w dłoni |
 | `wagi.js` | waga zdarzeń i jej wpływ na relacje i nastrój |
+| `priorytety.js` | jedna skala ważności zachowań: `PRIO`, `prio(k)`, `przerwie(osoba, k)` |
+| `reakcje.js` | śmiech, radość, panika i złość: `reaguj(osoba, rodzaj, { kto })`; animacja w `emocja` (`ludzie.js`) |
 | **Uczelnia** | |
 | `uczelnia.js` | spina zajęcia, szatnię, dziekana, alarm i światło po stronie gracza |
 | `wyklady.js`, `wyklady2.js` | treść wykładów `WYK` i zadania `ZAD` |
@@ -69,6 +71,7 @@ Osoby mówią głosami z vloga: Piper, „gosia” (kobiety) i „darkman” (m�
 | przedmiot | `PRZEDM`, `KTO` i lista przedmiotów w `planNa` (`obsada.js`), treść w `WYK` i zadania w `ZAD` |
 | pomieszczenie | wiersz w `L` (`plan.js`), drzwi i meble według rodzaju (`budynek.js`) |
 | zdarzenie | waga w `WAGI`, nazwa w `CO` (`sledztwo.js`), a jeśli ma kosztować: `TYP` w `kary.js` |
+| nowe zachowanie (cel) | liczba w `PRIO` (`priorytety.js`), a przed `cel(…)` sprawdzenie `przerwie(a, k)` |
 | uwagę | wpis w `U` w `dyscyplina.js` (punkty i trzy wypowiedzi) |
 | punkt użycia | `hot({ x, y, z, r, on, L, E, G, X, hold })` w `gra.js` albo `uczelnia.js` |
 | pozę | przypadek w pozach `ludzie.js` |

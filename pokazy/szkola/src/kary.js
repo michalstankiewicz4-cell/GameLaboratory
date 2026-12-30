@@ -8,7 +8,8 @@ import { levelOf, H } from './plan.js';
 import * as U from './okna.js';
 import * as Y from './dyscyplina.js';
 import * as D from './dzwiek.js';
-const zaj = ['bije', 'ucieka', 'alarm', 'zbrodnia', 'zglasza', 'zamek', 'dom'], wolnyP = (a) => a.role !== 'student' && !(a.role === 'bufet' && kolej.length) && !a.pol && !busy(a) && !a.ster && a.id !== S.zly && !a.cel?.zaj && !zaj.includes(a.cel?.k) && !['donosi', 'kara', 'sprawdza'].includes(a.cel?.k);
+import { przerwie } from './priorytety.js';
+const wolnyP = (a) => a.role !== 'student' && !(a.role === 'bufet' && kolej.length) && !a.pol && a.id !== S.zly && przerwie(a, 'sprawdza');
 let zlBylo = 0, cd = 0, cdH = 0, cdS = 0; 
 /** rachunek czekający w portierni; w stanie gry, więc przechodzi na następny dzień i do zapisu */
 export const dlug = { get zl() { return G.dlug.zl; }, set zl(v) { G.dlug.zl = v; }, set za(v) { G.dlug.za = v; } };
@@ -21,12 +22,12 @@ export function widzial(a, o, zna) {
   if (o.kto !== 'ja' || !TYP[o.typ] || o.co === 'rzuca') { if (o.kto === 'ja' && o.co === 'rzuca' && zna && a.role !== 'student' && Y.widzi(a) > 0) Y.uwaga('rzuca', a); return; } if (a.id === S.zly && a.role !== 'student') return;
   if (a.role !== 'student') { if (cd > S.t) return; if (a.cel?.zaj) { if (a.room === P.room) { cd = S.t + 200; Y.uwaga('niszczy', a); nalicz(o.typ, a); } return; } if (!wolnyP(a)) return; cd = S.t + 240; S.say(a, ['Proszę natychmiast przestać!', 'Stop that at once!'], 2, 1); podejdz(a, o.typ, kwota(o.typ), 0); return; }
   if (cdS > S.t || a.cel?.zaj && a.room !== P.room) return; cdS = S.t + 50; a.p.look = P.eye; setT(3.5, () => { if (a.p.look === P.eye) a.p.look = null; }); if (q() < .6) S.say(a, q.pick([['Zwariowało cię?', 'Have you gone mad?'], ['Ale jazda!', 'No way!'], ['Ej, zaraz ktoś przyjdzie!', 'Hey, someone will come!'], ['Ja nic nie widziałem.'.replace('łem', a.fem ? 'łam' : 'łem'), 'I saw nothing.'], ['Za to się płaci, wiesz?', 'You’ll have to pay for that, you know?']]), 2.2, 1);
-  if (!zna || a.cel?.zaj || a.ster || zaj.includes(a.cel?.k) || a.cel?.k === 'donosi') return; const r = a.rel.ja || 0, sz = a.plot * .55 + (r < -20 ? .35 : r > 35 ? -.6 : 0) + (o.typ === 'ogien' ? .3 : 0); if (q() < sz) donos(a, o);
+  if (!zna || !przerwie(a, 'donosi')) return; const r = a.rel.ja || 0, sz = a.plot * .55 + (r < -20 ? .35 : r > 35 ? -.6 : 0) + (o.typ === 'ogien' ? .3 : 0); if (q() < sz) donos(a, o);
 }
 /* ---------- hałas: najbliżsi się odwracają albo idą zobaczyć, a pracownik przychodzi i wypytuje osobę, która stała najbliżej ---------- */
 const HUK = ['wandal', 'runal', 'psucie', 'ciecie', 'strzal', 'cios', 'pchniecie', 'halas'], nazwa = (id) => id === 'ja' ? P.name : by[id]?.name || '', kobieta = (id) => id === 'ja' ? P.fem : by[id]?.fem;
 export function huk(o) {
-  if (!o.glos || !(o.waga < 0) || !HUK.includes(o.typ) || S.alarm > 0) return; const m = { x: o.x, y: o.y + 1.2, z: o.z }, wolna = (a) => !busy(a) && !a.ster && !a.cel?.zaj && !zaj.includes(a.cel?.k) && !['donosi', 'kara', 'sprawdza'].includes(a.cel?.k), L = o.slych.map((x) => x[1]);
+  if (!o.glos || !(o.waga < 0) || !HUK.includes(o.typ) || S.alarm > 0) return; const m = { x: o.x, y: o.y + 1.2, z: o.z }, wolna = (a) => przerwie(a, 'sprawdza'), L = o.slych.map((x) => x[1]);
   L.filter((a) => !a.path && !a.ster && !a.pol).slice(0, 7).forEach((a, i) => { setT(.15 + i * .12 + q() * .3, () => { if (busy(a) || a.path) return; const f = a.face; a.p.look = m; if (!a.seat) a.face = Math.atan2(o.x - a.p.x, o.z - a.p.z); setT(2.4 + q() * 1.6, () => { if (a.p.look === m) a.p.look = null; if (!a.path && !a.seat && a.step?.jest && f !== undefined) a.face = f; }); }); });
   const u = L.find((a) => a.role === 'student' && wolna(a) && a.ciek > .5 && Math.abs(a.p.y - o.y) < 1.7); if (u && q() < .65 && cdU <= S.t) { cdU = S.t + 90; idzDo(u, o, 45, null); }
   if (cdH > S.t || o.widz.some((id) => by[id]?.cel?.k === 'kara')) return; const a = L.find((x) => wolnyP(x)); if (!a) return; cdH = S.t + 200; idzDo(a, o, 60, () => wypytaj(a, o)); }

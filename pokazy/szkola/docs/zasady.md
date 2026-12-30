@@ -20,6 +20,22 @@ Każde zdarzenie ma wagę od −10 do +10, na przykład: zabójstwo −10, poża
 - Krzywda przyjaciela waży 1,3 raza więcej, a wroga 0,4 raza. Z daleka (ponad 12 m) liczy się 0,7, a ze słuchu 0,35.
 - Zmiana relacji ze sprawcą to 0,8 · waga², ze znakiem wagi.
 
+## Reakcje (`src/reakcje.js`)
+
+| Reakcja | Kiedy | Nastrój | Relacja ze sprawcą |
+|---|---|---|---|
+| śmiech | żart w rozmowie, czyjeś poślizgnięcie, cudzy śmiech obok | radość w górę, stres w dół | w 35% przypadków lepsza |
+| radość | dobre zdarzenie, miłe słowo, kawa, zdane kolokwium | radość w górę | w 45% lepsza |
+| panika | zdarzenie o wadze −6 i gorsze; wielu od razu ucieka | strach i stres w górę | w 40% gorsza |
+| złość | szkoda, obraza, krzywda przyjaciela, oblane kolokwium | złość w górę, radość w dół | w 40% gorsza |
+
+Ta sama osoba reaguje najwyżej raz na parę minut gry. Kto się poślizgnął, ma po wstaniu pretensje do tych, którzy się śmiali.
+
+## Co jest ważniejsze (`src/priorytety.js`)
+
+Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy, gdy stoi wyżej: ucieczka, alarm, choroba, bójka, zacięte drzwi, pomoc, umówione spotkanie,
+wezwanie na przesłuchanie, pilna toaleta, zajęcia, powrót do domu, kara i donos, sprawdzanie hałasu, wyjście na zajęcia, praca, ciekawość, zwykłe potrzeby, czas wolny.
+
 ## Zajęcia (`src/zajecia.js`, `src/wyklady.js`, `src/wyklady2.js`, `src/wf.js`)
 
 - Jedenaście przedmiotów z prawdziwą treścią i WF. Plan układa się na każdy dzień, a ten sam dzień ma zawsze ten sam plan.
