@@ -1,20 +1,22 @@
-// Głosy postaci: te same co we vlogu (Piper, „gosia” i „darkman”), liczone na bieżąco w przeglądarce, więc osoby mówią wszystko, także nazwiska
+// Głosy postaci: te same co we vlogu (Piper, „gosia” i „darkman”) i drugi męski, „mc_speech”, liczone na bieżąco w przeglądarce, więc osoby mówią wszystko, także nazwiska
 // i godziny. Każda osoba ma własną wysokość głosu. Zdania powstają po kolei w osobnym wątku (glos-watek.js); spóźnione są pomijane.
 import { gloski } from './wymowa.js';
-const PLIK = { k: 'gosia', m: 'darkman' }, WOLNO = 1.12, CZEKA = 6, PAUZA = .22, NARAZ = 3; // WOLNO: spokojne tempo; CZEKA: po tylu sekundach nikt już nie zaczyna spóźnionej kwestii
+const PLIK = { k: 'gosia', m: 'darkman', m2: 'mc_speech' }, WOLNO = 1.12, CZEKA = 6, PAUZA = .22, NARAZ = 3; // WOLNO: spokojne tempo; CZEKA: po tylu sekundach nikt już nie zaczyna spóźnionej kwestii
 export const glos = { stan: 'brak', jest: {}, blad: null, ile: 0 }; let W = null, SL = null, nr = 0, zajety = null, C = null, out = null, wet = null, glosno = () => 1;
 const kolej = [], gra = new Set(), pam = new Map();
 /** pobiera i uruchamia głosy; wolno wołać wiele razy */
 export async function wczytaj(ac, o, w, f) { C = ac; out = o; wet = w; glosno = f; if (glos.stan !== 'brak') return; glos.stan = 'pobieram';
   try { const r = await fetch(new URL('../dane/glosy/slownik.json', import.meta.url)); if (!r.ok) throw new Error(`slownik.json: ${r.status}`); SL = await r.json(); W = new Worker(new URL('./glos-watek.js', import.meta.url), { type: 'module' }); W.onmessage = odbierz; W.onerror = (e) => padl(e.message || 'wątek głosów'); for (const g of Object.values(PLIK)) W.postMessage({ k: 'wczytaj', g }); } catch (e) { padl(e.message); } }
 const padl = (e) => { glos.stan = 'blad'; glos.blad = String(e); console.warn('Głosy postaci:', glos.blad); W?.terminate(); W = null; kolej.length = 0; zajety = null; glos.jest = {}; };
+/** który głos ma ta osoba: co drugi mężczyzna mówi drugim, a zanim ten się pobierze, pierwszym */
+export const czyj = (fem, seed) => fem ? PLIK.k : Math.abs(seed) * .754877 % 1 < .5 && glos.jest[PLIK.m2] ? PLIK.m2 : PLIK.m;
 export const gotowy = (fem) => !!glos.jest[PLIK[fem ? 'k' : 'm']];
 const barwa = (fem, seed) => (fem ? .94 : .9) + (Math.abs(seed) * .618034 % 1) * .17;
 function odbierz({ data: d }) { if (d.k === 'jest') { glos.jest[d.g] = true; if (Object.values(PLIK).every((g) => glos.jest[g])) glos.stan = 'gotowe'; return; } if (d.k === 'blad' && d.g) { padl(d.e); return; } const z = zajety; zajety = null; if (z && z.nr === d.nr) { if (d.k === 'mowa') { const b = C.createBuffer(1, d.x.length, d.hz); b.copyToChannel(d.x, 0); pam.set(z.klucz, b); if (pam.size > 60) pam.delete(pam.keys().next().value); glos.ile++; } else z.m && (z.m.koniec = true); } licz(); }
 const klucz = (m, i) => `${m.g}|${m.k.toFixed(3)}|${m.z[i]}`;
 /** wątek liczy naraz jedno zdanie: najpierw to, na które ktoś czeka, potem zapowiedziane */
 function licz() { if (!W || zajety) return; kolej.sort((a, b) => b.w - a.w); for (const m of kolej) { const i = m.z.findIndex((_, i) => i >= m.i && !pam.has(klucz(m, i))); if (i < 0 || m.koniec || !glos.jest[m.g]) continue; zajety = { nr: ++nr, klucz: klucz(m, i), m }; W.postMessage({ k: 'mow', nr, g: m.g, z: m.z[i], wolno: WOLNO * m.k }); return; } }
-const nowa = (txt, fem, seed, w) => ({ g: PLIK[fem ? 'k' : 'm'], k: barwa(fem, seed), z: gloski(txt, SL).slice(0, 14), i: 0, w, od: performance.now() });
+const nowa = (txt, fem, seed, w) => ({ g: czyj(fem, seed), k: barwa(fem, seed), z: gloski(txt, SL).slice(0, 14), i: 0, w, od: performance.now() });
 /** zapowiedź: zdania policzą się wcześniej, a mowa ruszy bez czekania */
 export function przygotuj(txt, fem, seed) { if (!gotowy(fem)) return; for (let i = kolej.length - 1; i >= 0; i--) if (kolej[i].w < 0) kolej.splice(i, 1); kolej.push(nowa(txt, fem, seed, -1)); licz(); }
 /** kto: osoba (jeden głos naraz), gdzie(): [x, y, z], w: ważność (2 — mówi do gracza, 1 — zajęcia, 0 — obok); start(s) i stop() ruszają ustami */

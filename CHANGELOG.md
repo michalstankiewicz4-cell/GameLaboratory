@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.236.0 — 2026-12-30 („Ostatni termin” 0.11.0 — deszcz, muzyka, żałoba, drugi męski głos)
+
+- Pokaz „Ostatni termin” 0.11.0: deszcz ze śladami butów, zajęcia z muzyki przy fortepianie, puste miejsce ze zniczem po śmierci, drugi męski głos i mniejsza gaśnica.
+
 ## Program 0.235.0 — 2026-12-30 („Ostatni termin” 0.10.0 — straż pożarna, zdjęcia jako dowód, fałszywe tropy)
 
 - Pokaz „Ostatni termin” 0.10.0: straż pożarna, zapas gaśnicy, podpisy zdjęć, zdjęcia jako dowód dla policji, fałszywe tropy i mijanie się bokiem.

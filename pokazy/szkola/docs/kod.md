@@ -17,6 +17,8 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `budynek.js`, `bryly.js`, `tekstury.js` | mury, meble i otoczenie; zbieranie brył w siatki; materiały rysowane kodem |
 | `swiatlo.js`, `obraz.js` | słońce, niebo, okna i lampy liczone w shaderze; HDR, odbicia, smugi światła, głębia ostrości |
 | `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze (`kaluze()` — osobne plamy); kształt niecki |
+| `deszcz.js`, `zaloba.js` | deszcz, mokry dziedziniec i ślady butów; znicze i smutek po śmierci |
+| `muzyka.js` | zajęcia przy fortepianie |
 | `dyzur.js` | znaki „Uwaga, ślisko”, sprzątaczka i dozorca |
 | `zniszczenia.js` | szyby, meble, drzwi, mur z półcegieł, ogień, kopanie, cząstki |
 | `szkody.js` | zapis zniszczeń i ciche odtworzenie po wczytaniu; tylko różnice od całego budynku |
@@ -47,7 +49,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 
 ## Głosy
 
-Osoby mówią głosami z vloga: Piper, „gosia” (kobiety) i „darkman” (mężczyźni), każda na swojej wysokości. Mowa powstaje w przeglądarce, więc obejmuje też nazwiska, godziny i imię gracza.
+Osoby mówią głosami z vloga: Piper, „gosia” (kobiety), „darkman” i „mc_speech” (mężczyźni, po połowie), każda na swojej wysokości. Mowa powstaje w przeglądarce, więc obejmuje też nazwiska, godziny i imię gracza.
 
 - **Droga kwestii.** `U.say` albo `U.dialog` → `D.speak` → `czytaj` (napis na słowa) → `gloski` (słownik, a dla nieznanych słów reguły pisowni) → wątek z modelem → odtworzenie zdanie po zdaniu.
 - **Kolejka.** Najpierw mówi ten, kto zwraca się do gracza, potem wykładowca, potem reszta. Kwestia, która nie zdąży w 6 sekund (do gracza: 12), przepada. Następne zdanie wykładu liczy się z wyprzedzeniem (`S.on.dalej`).

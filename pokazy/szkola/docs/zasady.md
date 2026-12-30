@@ -4,7 +4,7 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
 
 ## Ludzie (`src/ludnosc.js`, `src/obsada.js`)
 
-- 128 studentów w ośmiu grupach (A–H) i 24 pracowników. Każdy ma cztery cechy od 0 do 1 (odwaga, ciekawość, agresja, plotkarstwo), sprawę do załatwienia i sekret.
+- 128 studentów w ośmiu grupach (A–H) i 25 pracowników. Każdy ma cztery cechy od 0 do 1 (odwaga, ciekawość, agresja, plotkarstwo), sprawę do załatwienia i sekret.
 - **Cel zawsze ma powód.** Osoba wybiera go z potrzeb (głód, pragnienie, toaleta, sen), sprawy, nastroju i relacji, ale tylko taki, na który starczy czasu przed zajęciami.
   Zmiana planu też ma powód, widoczny na karcie osoby.
 - **Nastrój**: radość od −1 do 1 oraz złość, strach i stres od 0 do 1. Zmieniają go zdarzenia, a potem powoli wraca do równowagi.
@@ -38,12 +38,28 @@ wezwanie na przesłuchanie, pilna toaleta, zajęcia, powrót do domu, kara i don
 
 ## Zajęcia (`src/zajecia.js`, `src/wyklady.js`, `src/wyklady2.js`, `src/wf.js`)
 
-- Jedenaście przedmiotów z prawdziwą treścią i WF. Plan układa się na każdy dzień, a ten sam dzień ma zawsze ten sam plan.
+- Dwanaście przedmiotów z prawdziwą treścią i WF. Plan układa się na każdy dzień, a ten sam dzień ma zawsze ten sam plan.
 - **Lista obecności**: po nazwisku masz 6 s na [H]. Potem pada pytanie, czy jesteś głuchy, i masz jeszcze 6 s. Cisza to nieobecność, a druga taka cisza albo zachowanie poniżej 70 to dziekan.
 - **Spóźnienie**: −2. **Nieobecność**: −6. **Notatki** ponad 85%: +3 i jedno zadanie mniej na kolokwium.
 - **Pytania do sali** po trzecim, szóstym i dziewiątym zdaniu. Dobra odpowiedź to plus, a dwa plusy to piątka.
 - **Kolokwium** bywa w około 30% dni: cztery zadania z losowymi liczbami. [C] to ściąganie; prowadzący może je zobaczyć.
 - **WF**: zbiórka, trzy okrążenia, 20 pajacyków, 15 przysiadów, pięć celnych rzutów, mecz. Bez stroju −3.
+
+## Muzyka (`src/muzyka.js`)
+
+- Zajęcia są w auli przy fortepianie, grupa A ma je we wtorek i czwartek. Mgr Kalina Słowik po zdaniu gra przykład: oktawę, kwintę, półtony, akord durowy i molowy, tryton, rytm mazurka i początek marsza żałobnego Chopina.
+- Na koniec prosi o początek „Ody do radości”. Podejdź do fortepianu [E]: pierwsze osiem dźwięków bez pomyłki to 5,0 i +3. Gdy nie podejdziesz w 13 sekund, zagra ktoś z sali.
+
+## Pogoda (`src/deszcz.js`)
+
+- Deszcz ma stały plan: poniedziałek 9:12–11:36, wtorek 12:36–14:36, czwartek 7:42–10:24, piątek 13:12–16:12. Środa jest sucha.
+- Kto wchodzi z mokrego dziedzińca, zostawia ślady butów, ok. 30 kroków, coraz słabsze. Podłoga jest brudna, ale **nie śliska**. Sprzątaczka najpierw myje najbrudniejsze miejsca.
+- W deszczu nikt nie siada na dziedzińcu ani na dachu, nie gra w piłkę, a WF jest w sali.
+
+## Żałoba (`src/zaloba.js`)
+
+- Gdy umrze ktoś z grupy, na jej zajęciach jedno miejsce w ławce zostaje puste, a na pulpicie pali się znicz. Nie dotyczy WF-u.
+- Nastrój spada od razu i przez kolejne dni wraca wolniej: najmocniej u przyjaciół (stosunek ponad 40), potem w grupie, a najsłabiej u reszty. Wrogów to nie rusza. Co dzień smutek słabnie o 28% początkowej siły.
 
 ## Zachowanie i dziekan (`src/dyscyplina.js`)
 
@@ -139,7 +155,7 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 ## Ogień, woda i alarm (`src/zniszczenia.js`, `src/woda.js`, `src/alarm.js`)
 
 - Palą się drewniane meble, kurtki i rośliny; ogień przechodzi na sąsiednie. Po 11 s sam włącza się alarm. Gaśnica wisi na korytarzu, a za ugaszenie jest +10.
-- **Gaśnica się kończy**: jedna starcza na ok. 90% płonącej sali z ławkami. Ile zostało, widać obok nazwy narzędzia. Rano wszystkie są pełne.
+- **Gaśnica się kończy**: jedna starcza na niecałe 40% płonącej sali z ławkami. Ile zostało, widać obok nazwy narzędzia. Rano wszystkie są pełne.
 - **Straż pożarna** (`src/straz.js`) staje przed bramą, gdy pożar trwa 5 minut gry. Czworo strażaków z gaśnicami gasi po kolei najbliższe ognie i odjeżdża, gdy nic się nie pali.
 - Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
 - Alarm: wszyscy wychodzą na boisko i wracają, gdy dojdzie 88% osób. We wtorek jest próbny.

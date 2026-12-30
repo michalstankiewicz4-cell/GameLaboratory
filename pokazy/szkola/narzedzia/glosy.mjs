@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { createRequire, registerHooks } from 'node:module'; import { pathToFileURL } from 'node:url';
 import { czytaj, liczba, porzadkowy, dopelniacz, regula, gloski } from '../src/wymowa.js';
-const TU = path.dirname(new URL(import.meta.url).pathname), WY = path.join(TU, '../dane/glosy'), SRC = path.join(TU, '../src'), CACHE = path.join(os.homedir(), '.cache/gamelab-voices'), GLOSY = ['gosia', 'darkman']; fs.mkdirSync(WY, { recursive: true });
+const TU = path.dirname(new URL(import.meta.url).pathname), WY = path.join(TU, '../dane/glosy'), SRC = path.join(TU, '../src'), CACHE = path.join(os.homedir(), '.cache/gamelab-voices'), GLOSY = ['gosia', 'darkman', 'mc_speech']; fs.mkdirSync(WY, { recursive: true });
 /* ---------- modele ---------- */
 const run = (c, a) => { const r = spawnSync(c, a); if (r.error || r.status) { console.error(c, r.error?.message || String(r.stderr)); process.exit(1); } };
 /** wagi float32 w pliku ONNX (protobuf: graph 7 → initializer 5 → dims 1, typ 2, dane 9) */

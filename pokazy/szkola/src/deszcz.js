@@ -1,0 +1,46 @@
+// Pogoda (właściciel, 2026-12-30): deszcz moczy dziedziniec, a kto wchodzi z dworu, wnosi wodę i błoto na butach. Ślady butów brudzą podłogę, ale nie są
+// śliskie: to osobna warstwa, niezwiązana z wodą (woda.js). Zostają, aż ktoś je zmyje. Rano podłogi są czyste.
+import { THREE, clamp, hyp, ss } from './rdzen.js';
+import { ROOMS, H, LX, ZE, levelOf, roomAt } from './plan.js';
+import { U, day, lit } from './swiatlo.js';
+import { board } from './tekstury.js';
+import { S, A } from './ludnosc.js';
+import { P } from './stan.js';
+import * as D from './dzwiek.js';
+export const group = new THREE.Group();
+/** deszcz na każdy dzień tygodnia: godziny od–do, siła 0–1 */
+export const PLAN = [[9.2, 11.6, .8], [12.6, 14.6, 1], null, [7.7, 10.4, .6], [13.2, 16.2, .9]];
+export const pog = { ile: 0, mokro: 0 };
+const dwor = (r) => !!r?.out && !r.roof, ILE = 1500, KROK = .66, WSIAK = .03; // KROK: co ile metrów ślad; WSIAK: ile brudu schodzi z buta na jeden krok
+const slady = []; let nr = 0, M = null, krople = null, plusk = null, zm = false; const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), sila = new Float32Array(ILE);
+const dachy = ROOMS.filter((r) => ['gim', 'przeb'].includes(r.kind)).map((r) => [r.x0 - .4, r.z0 - .4, r.x1 + .4, r.z1 + .4, r.y + r.h + .4]); dachy.push([-.45, -.45, LX + .45, ZE + .45, 3 * H], [21, ZE, 27, ZE + 1.4, 4.4]);
+const POD = `uniform vec4 uD[${dachy.length}]; uniform float uDh[${dachy.length}]; bool pod(vec3 p){ for(int i=0;i<${dachy.length};i++) if(p.x>uD[i].x&&p.z>uD[i].y&&p.x<uD[i].z&&p.z<uD[i].w&&p.y<uDh[i]) return true; return false; }`, un = () => ({ uD: { value: dachy.map((d) => new THREE.Vector4(d[0], d[1], d[2], d[3])) }, uDh: { value: dachy.map((d) => d[4]) }, uT: U.uT, uSky: U.uSky, uK: { value: new THREE.Vector3() }, uI: { value: 0 } });
+export function init() {
+  // krople: smugi w pudełku wokół kamery, bez dachów i wnętrz
+  const n = 5200, g = new THREE.InstancedBufferGeometry(), r = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) r[i] = Math.random(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aR', new THREE.InstancedBufferAttribute(r, 4)); g.instanceCount = n;
+  krople = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: un(), vertexShader: /* glsl */`in vec4 aR; uniform vec3 uK; uniform float uT,uI; out float a; out float s; ${POD}
+    void main(){ vec3 B=vec3(26.,14.,26.), w=vec3(.9,-9.5-aR.w*2.5,.35), p=aR.xyz*B+w*uT; p=mod(p-uK,B)-B*.5+uK; float L=.34+.2*aR.w; vec3 d=normalize(w), c=normalize(cross(d,p-uK)); float m=distance(p,uK); vec3 q=p+d*(position.y*L)+c*position.x*(.0028+m*.00042); a=aR.w<uI&&!pod(p)&&p.y>0.?smoothstep(.5,1.6,m)*smoothstep(13.,8.,m):0.; s=position.y; gl_Position=a>0.?projectionMatrix*viewMatrix*vec4(q,1.):vec4(2.,2.,2.,1.); }`, fragmentShader: 'in float a,s; uniform vec3 uSky; out vec4 o; void main(){ o=vec4(uSky*1.5,a*.34*s*(1.-s)*4.); }' })); krople.frustumCulled = false; krople.renderOrder = 6; krople.visible = false; group.add(krople);
+  // kręgi po kroplach na bruku
+  const k = new THREE.InstancedBufferGeometry(), b = new Float32Array(900 * 3); for (let i = 0; i < b.length; i++) b[i] = Math.random(); k.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 1, 1, 0, 1, 1, 0, -1, -1, 0, -1], 3)); k.setIndex([0, 1, 2, 0, 2, 3]); k.setAttribute('aR', new THREE.InstancedBufferAttribute(b, 3)); k.instanceCount = 900;
+  plusk = new THREE.Mesh(k, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, uniforms: un(), vertexShader: /* glsl */`in vec3 aR; uniform vec3 uK; uniform float uT,uI; out vec2 u; out float f; ${POD} float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    void main(){ float t=uT*3.2+aR.z*17., n=floor(t); f=fract(t); vec2 q=vec2(h(aR.xy+n*.37),h(aR.yx*3.1+n*.53))*18.; vec3 p=vec3(0.,.035,0.); p.xz=mod(q-uK.xz,18.)-9.+uK.xz; u=position.xz; bool ok=aR.z<uI&&!pod(p+vec3(0.,.2,0.)); gl_Position=ok?projectionMatrix*viewMatrix*vec4(p+position*(.02+.075*f),1.):vec4(2.,2.,2.,1.); }`, fragmentShader: 'in vec2 u; in float f; uniform vec3 uSky; out vec4 o; void main(){ float r=length(u); o=vec4(uSky*1.6,smoothstep(.22,.0,abs(r-.78))*(1.-f)*.42); }' })); plusk.frustumCulled = false; plusk.renderOrder = 5; plusk.visible = false; group.add(plusk);
+  // ślady butów: wspólny odcisk, siła osobno dla każdego
+  const od = board(64, 128, (c, W, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, W, h); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(32, 40, 19, 34, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(32, 101, 15, 20, 0, 0, 7); c.fill(); c.fillStyle = '#000'; for (let y = 12; y < 122; y += 9) c.fillRect(8, y, 48, 3); c.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(0,0,0,${Math.random() * .7})`; c.fillRect(Math.random() * 64, Math.random() * 128, 3, 3); } });
+  const gg = new THREE.PlaneGeometry(.12, .29).rotateX(-Math.PI / 2); gg.setAttribute('aA', new THREE.InstancedBufferAttribute(sila, 1)); M = new THREE.InstancedMesh(gg, lit(new THREE.MeshStandardMaterial({ color: '#6b4c28', roughness: .6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { key: 'blotko', uniforms: { tO: { value: od.tex } }, vHead: 'in float aA; out float vA; out vec2 vO;', vert: (s) => s.replace('#include <project_vertex>', '#include <project_vertex>\nvA=aA; vO=uv;'), fHead: 'in float vA; in vec2 vO; uniform sampler2D tO;', color: 'diffuseColor.a=texture(tO,vO).r*min(vA*1.25,1.)*.88; if(diffuseColor.a<.01) discard;' }), ILE); M.receiveShadow = true; M.frustumCulled = false; M.renderOrder = 1; for (let i = 0; i < ILE; i++) M.setMatrixAt(i, ZERO); group.add(M);
+}
+/** ile teraz pada: 0–1, z łagodnym początkiem i końcem */
+export const pada = (d = S.dzien, t = S.t) => { const p = PLAN[d], h = t / 3600; return p ? p[2] * ss(p[0], p[0] + .12, h) * (1 - ss(p[1] - .12, p[1], h)) : 0; };
+export const leje = () => pog.ile > .15;
+const slad = (x, y, z, yaw, k, lewa) => { const i = nr++ % ILE, s = lewa ? .085 : -.085; slady[i] = { x: x + Math.cos(yaw) * s, z: z - Math.sin(yaw) * s, l: levelOf(y + .1) }; sila[i] = k; M.setMatrixAt(i, m4.compose(v3.set(slady[i].x, y + .017 + (i % 7) * .0004, slady[i].z), q4.setFromAxisAngle(Y, yaw + (lewa ? -.09 : .09)), s3.set(1, 1, 1))); zm = true; };
+/** jeden krok osoby: na dworze but moknie, w środku zostawia ślad */
+function but(o, p, r, yaw, sp) { if (dwor(r)) { if (pog.mokro > .15) o.bloto = Math.max(o.bloto || 0, Math.min(1, pog.mokro * 1.1)); o.bx = p.x; o.bz = p.z; return; } if (!(o.bloto > .06) || sp < .2) return; if (hyp(p.x - (o.bx ?? p.x), p.z - (o.bz ?? p.z)) < KROK) return; o.bx = p.x; o.bz = p.z; if (r?.kind === 'schody' && p.z < 5.6) { o.bloto -= WSIAK; return; } slad(p.x, p.y, p.z, yaw, o.bloto, o.lewa = !o.lewa); o.bloto -= WSIAK; }
+/** zmywanie: ściera ślady w promieniu 0,9 m */
+export function zmyj(x, z, l) { let n = 0; for (let i = 0; i < slady.length; i++) { const s = slady[i]; if (!s || s.l !== l || hyp(s.x - x, s.z - z) > .9) continue; if ((sila[i] -= .5) < .08) { M.setMatrixAt(i, ZERO); slady[i] = null; sila[i] = 0; } zm = true; n++; } return n; }
+/** najbrudniejsze miejsca: do n środków kwadratów 2 × 2 m */
+export function brudno(n = 4) { const K = new Map(); for (let i = 0; i < slady.length; i++) { const s = slady[i]; if (!s) continue; const k = `${s.l}|${Math.floor(s.x / 2)}|${Math.floor(s.z / 2)}`, o = K.get(k); if (o) { o.n += sila[i]; o.x += s.x; o.z += s.z; o.k++; } else K.set(k, { n: sila[i], x: s.x, z: s.z, l: s.l, k: 1 }); } const L = [...K.values()].filter((o) => o.n > 3).sort((a, b) => b.n - a.n); return L.filter((o) => o.l === L[0].l).slice(0, n).map((o) => ({ x: o.x / o.k, z: o.z / o.k, l: o.l, ile: o.n })); }
+export const ile = () => slady.reduce((n, s) => n + !!s, 0);
+export function rano() { slady.length = 0; nr = 0; sila.fill(0); if (M) for (let i = 0; i < ILE; i++) M.setMatrixAt(i, ZERO); zm = true; for (const a of A) a.bloto = 0; P.bloto = 0; pog.ile = pog.mokro = 0; }
+/** dt — czas symulacji; bruk schnie ok. 40 minut gry po deszczu */
+export function krok(dt) { pog.ile = pada(); const D2 = dt * 6; pog.mokro = pog.ile > .05 ? Math.min(1, pog.mokro + D2 / 420 * (.4 + pog.ile)) : Math.max(0, pog.mokro - D2 / 2400); for (const a of A) if (!a.away && !a.p.rag && !a.poza) but(a, a.p, a.room, a.p.yaw, a.p.sp || 0); but(P, P, P.room, P.rusz ?? P.yaw, P.sp || 1); }
+/** co klatkę: obraz i dźwięk */
+export function obraz(cam) { day.deszcz = pog.ile; U.uMok.value = pog.mokro; const on = pog.ile > .02; krople.visible = plusk.visible = on; for (const m of [krople, plusk]) { m.material.uniforms.uK.value.copy(cam); m.material.uniforms.uI.value = clamp(pog.ile); } if (zm) { zm = false; M.instanceMatrix.needsUpdate = true; M.geometry.attributes.aA.needsUpdate = true; } const r = roomAt(cam.x, cam.z, cam.y - 1); D.level('deszcz', pog.ile * (dwor(r) ? .11 : r?.win?.length ? .028 : .012)); }

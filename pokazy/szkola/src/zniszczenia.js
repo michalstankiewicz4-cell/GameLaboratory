@@ -3,7 +3,7 @@
 import { THREE, PI, TAU, clamp, lerp, ss, rng } from './rdzen.js';
 import { Geo } from './bryly.js';
 import { lit } from './swiatlo.js';
-import { WALLS, ITEMS, PANES, MERGED, SIGNS, M, solids, withGeo, wallFace, group } from './budynek.js';
+import { live as scena, WALLS, ITEMS, PANES, MERGED, SIGNS, M, solids, withGeo, wallFace, group } from './budynek.js';
 import { DOORS, ROOMS, BY, stair, stairY, levelOf, roomAt, H, dirty } from './plan.js';
 const q = rng(77), V = THREE.Vector3; export const on = { event: () => {}, sound: () => {} }, cost = { zl: 0, n: 0, fires: 0 }; export const root = new THREE.Group(); const m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), v = new V(), sc = new V(), c0 = new THREE.Color();
 
@@ -11,7 +11,7 @@ const q = rng(77), V = THREE.Vector3; export const on = { event: () => {}, sound
 const GX = -36, GZ = -12, GS = .4, GW = 245, GH = 135, hgt = new Float32Array(GW * GH + GW + GH + 1).fill(0); let turf; const gi = (i, j) => j * (GW + 1) + i;
 export const digY = (x, z) => { const i = (x - GX) / GS, j = (z - GZ) / GS; if (i < 0 || j < 0 || i >= GW || j >= GH) return 0; const a = Math.floor(i), b = Math.floor(j), u = i - a, w = j - b, P = turf.geometry.attributes.position; return lerp(lerp(P.getY(gi(a, b)), P.getY(gi(a + 1, b)), u), lerp(P.getY(gi(a, b + 1)), P.getY(gi(a + 1, b + 1)), u), w) + .03; };
 const PAVED = [[19, 16.4, 29, 40], [-10, 22, 58, 26], [-.5, -.5, 48.5, 17]]; const paved = (x, z) => PAVED.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
-export const floorAt = (x, z, y) => { const s = stair(x, z); if (s) return stairY(s, x, z, y); const l = levelOf(y); const r = roomAt(x, z, y); if (r.roof) return r.y; if (!r.out) return l * H; return paved(x, z) || x < GX || x > 62 || z > 40 ? 0 : Math.min(0, digY(x, z)); };
+export const floorAt = (x, z, y) => { const s = stair(x, z); if (s) return stairY(s, x, z, y); const l = levelOf(y); const r = roomAt(x, z, y); if (r.roof) return r.y; if (!r.out) { const e = scena.stage; return l * H + (e && r.id === 'aula' && x > e.x0 && x < e.x1 && z > e.z0 && z < e.z1 ? e.h : 0); } return paved(x, z) || x < GX || x > 62 || z > 40 ? 0 : Math.min(0, digY(x, z)); };
 export function dig(x, z) { if (paved(x, z)) return false; const P = turf.geometry.attributes.position, C = turf.geometry.attributes.color; let ok = false; for (let j = Math.floor((z - .8 - GZ) / GS); j <= (z + .8 - GZ) / GS + 1; j++) for (let i = Math.floor((x - .8 - GX) / GS); i <= (x + .8 - GX) / GS + 1; i++) { if (i < 0 || j < 0 || i > GW || j > GH) continue; const a = gi(i, j), d = Math.hypot(P.getX(a) - x, P.getZ(a) - z); if (d > .75) continue; const k = 1 - d / .75; P.setY(a, Math.max(-1.1, P.getY(a) - .26 * k)); const w = .34 + .1 * q(); C.setXYZ(a, .62 * w * 1.5, .36 * w * 1.4, .17 * w * 1.5); ok = true; } P.needsUpdate = C.needsUpdate = true; turf.geometry.computeVertexNormals(); for (let i = 0; i < 9; i++) piece('earth', x + (q() - .5) * .5, .1, z + (q() - .5) * .5, [.05 + q() * .09, .05 + q() * .06, .05 + q() * .08], (q() - .5) * 2.4, 1.8 + q() * 1.6, (q() - .5) * 2.4); puff('dust', x, .15, z, 5, .5, [.35, .25, .16]); return ok; }
 
 /* ---------- odłamki ---------- */
