@@ -5,8 +5,9 @@ import { ground, TOP } from './ground.js';
 const cache = new Map(), CELLS = 60;   // CELLS — siatka wersji dalekiej: z orbity model ma ok. 70 pikseli
 /** wersja daleka: te same wierzchołki, ale z każdej komórki siatki jeden; trójkątów zostaje kilka razy mniej */
 function coarse(g) {
-  g.computeBoundingBox(); const p = g.attributes.position.array, I = g.index.array, b = g.boundingBox, s = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) / CELLS, first = new Map(), to = new Uint32Array(p.length / 3), out = [], seen = new Set();
-  for (let i = 0; i < to.length; i++) { const k = (Math.floor((p[i * 3] - b.min.x) / s) * 64 + Math.floor((p[i * 3 + 1] - b.min.y) / s)) * 64 + Math.floor((p[i * 3 + 2] - b.min.z) / s); if (!first.has(k)) first.set(k, i); to[i] = first.get(k); }
+  g.computeBoundingBox(); const p = g.attributes.position.array, I = g.index.array, N = g.attributes.normal.array, b = g.boundingBox, s = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) / CELLS, first = new Map(), to = new Uint32Array(p.length / 3), out = [], seen = new Set();
+  const side = (i) => { const [x, y, z] = [N[i], N[i + 1], N[i + 2]], a = Math.abs(x), c = Math.abs(y), d = Math.abs(z); return a > c && a > d ? (x > 0 ? 0 : 1) : c > d ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5; };   // góra i spód cienkiej deski to osobne wierzchołki
+  for (let i = 0; i < to.length; i++) { const k = side(i * 3) * 262144 + (Math.floor((p[i * 3] - b.min.x) / s) * 64 + Math.floor((p[i * 3 + 1] - b.min.y) / s)) * 64 + Math.floor((p[i * 3 + 2] - b.min.z) / s); if (!first.has(k)) first.set(k, i); to[i] = first.get(k); }
   for (let i = 0; i < I.length; i += 3) { const a = to[I[i]], c = to[I[i + 1]], d = to[I[i + 2]]; if (a === c || c === d || a === d) continue; const k = [a, c, d].sort((u, v) => u - v).join(); if (seen.has(k)) continue; seen.add(k); out.push(a, c, d); }
   const f = new THREE.BufferGeometry(); for (const n of ['position', 'color', 'normal']) f.setAttribute(n, g.attributes[n]); f.setIndex(out); return f;
 }

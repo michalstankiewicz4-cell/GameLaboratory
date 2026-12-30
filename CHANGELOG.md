@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.223.1 — 2026-12-30 (cienkie płyty na planecie)
+
+- Modele widziane z orbity: blaty i deski nie mają już ciemnych plam (wierzch i spód brały jedną normalną).
+
 ## Program 0.223.0 — 2026-12-30 (niebieska planeta z modelami)
 
 - **Glob jak na poligonie** (właściciel): gładka, niebieska planeta zamiast zdjęć Ziemi, a na niej modele 3D. Każde laboratorium, pokaz i gotowa scena ma swój,
