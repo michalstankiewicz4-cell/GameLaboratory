@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.225.1 — 2026-12-30 (szkoła: najpierw obiad)
+
+- „Szkoła: jeden dzień” 0.1.1: na długiej przerwie cel prowadzi do stołówki, a dopiero po obiedzie do przebieralni.
+
 ## Program 0.225.0 — 2026-12-30 (pokaz „Szkoła: jeden dzień”)
 
 - Nowy pokaz: gra o jednym dniu w liceum (`pokazy/szkola/`), po polsku i angielsku. Lekcje, przerwy, obiad i WF idą w czasie rzeczywistym, a nauczyciele reagują tylko na to, co widzą.
