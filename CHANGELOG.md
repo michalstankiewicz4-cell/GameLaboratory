@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.226.1 — 2026-12-30 (pokazy „Szkoła” i „Ostatni termin”: ściany, światło, odkładanie, menu deweloperskie)
+
+- „Szkoła” 0.1.4: światło zgaszone na lekcji (prośba, potem nauczyciel zapala sam i wysyła do dyrektora z podanym powodem; w drodze do gabinetu nikt już nie upomina za chodzenie po klasie).
+- Obie gry: używanie rzeczy i siadanie nie działa przez ściany ani zamknięte drzwi, wstanie z ławki nie przenosi przez ścianę; klawisz R odkłada trzymaną rzecz na blat, krzesło albo podłogę, a zabrana gaśnica zostawia pusty uchwyt.
+- Wspólne części gier `pokazy/lib/gra/`: rozglądanie się myszą jak w „Billboardzie” (`mysz.js`, bez przeskoków) i menu deweloperskie pod Backspace (`dev.js`: złoczyńca, dane osoby po najechaniu, pola widzenia).
+- „Ostatni termin” 0.1.1: tablice i ogłoszenia mają za sobą ścianę, umywalki stoją na podłodze; naprawiony błąd przy upuszczaniu rzeczy z ręki.
+
 ## Program 0.226.0 — 2026-12-30 (pokaz „Ostatni termin”)
 
 - Pokazy: „Ostatni termin” 0.1.0 (`pokazy/studia/`) — gra 18+, czarna komedia: tydzień na uczelni z ukrytym złoczyńcą. Ludzie mają cele z powodem, nastroje, relacje i pamięć

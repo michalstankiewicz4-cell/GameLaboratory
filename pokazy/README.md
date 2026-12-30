@@ -45,6 +45,8 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
   uderzeniu staje się siatką półcegieł), ogień, kopanie; `woda.js` — przepływ wody po piętrach; `rece.js` — narzędzia i rzucanie; `okna.js` — ekran i okna; `gra.js` — gracz, uwaga
   nauczycieli i zapis. Siatkę ludzi robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”. Nowa lekcja = wpis w `LESSON`, nowe pomieszczenie = wiersz w `plan.js`.
   `tlum.js` — mijanie się ludzi; `wersja.js` — numer wersji i lista zmian na ekranie startowym (ten sam numer w `ui/data/versions.js`).
+- `lib/gra/` — części wspólne „Szkoły” i „Ostatniego terminu”: `mysz.js` (rozglądanie się bez przeskoków, sposób z „Billboardu”) i `dev.js` z `dev.css` (menu deweloperskie pod Backspace:
+  złoczyńca, dane osoby po najechaniu, pola widzenia na podłodze); gra podaje dane, menu niczego w niej nie zmienia.
 - `studia/` to osobna gra tylko dla dorosłych (właściciel, 2026-12-30: „jak Yandere Simulator, tylko w polskim klimacie”, wszyscy na uczelni są dorośli; „Szkoła” zostaje bez
   przemocy wobec ludzi). Część kodu pochodzi ze „Szkoły” (`bryly.js`, `ludzie.js`, `zniszczenia.js`, `woda.js`, `rece.js`, `dzwiek.js`), reszta jest własna. `obsada.js` — ludzie,
   sekrety, plan zajęć; `ludnosc.js` — cele z powodem i planowaniem czasu, nastroje, potrzeby, relacje, wzrok i pamięć; `sledztwo.js` — trucizny (nazwy zmyślone, bez prawdziwych

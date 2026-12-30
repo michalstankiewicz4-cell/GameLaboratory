@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.226.0",
+  app: "0.226.1",
   labs: {
     "labs/vehicles-space.html": "1.11.10",
     "labs/bodies.html": "1.5.12",
@@ -109,8 +109,8 @@
     "pokazy/siedem-sposobow/index.html": "0.2.0",
     "pokazy/skraj-lasu/index.html": "0.1.1",
     "pokazy/swiat-z-funkcji/index.html": "0.2.0",
-    "pokazy/szkola/index.html": "0.1.3",
-    "pokazy/studia/index.html": "0.1.0",
+    "pokazy/szkola/index.html": "0.1.4",
+    "pokazy/studia/index.html": "0.1.1",
     "pokazy/twarz/index.html": "0.1.1",
     "pokazy/ziemia/index.html": "0.1.2"
   },

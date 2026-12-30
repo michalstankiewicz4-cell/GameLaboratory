@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+- „Ostatni termin” 0.1.1: nic nie działa przez ściany, odkładanie rzeczy (R), widoczne narzędzia na swoich miejscach, poprawione tablice i umywalki, menu deweloperskie (Backspace).
+- „Szkoła: jeden dzień” 0.1.4: zgaszone światło na lekcji ma swój ciąg dalszy, nic nie działa przez ściany, odkładanie rzeczy (R), pusty uchwyt gaśnicy, płynna mysz, menu deweloperskie (Backspace).
 - „Ostatni termin” 0.1.0 (`studia/`): pierwsza wersja gry o tygodniu na uczelni z ukrytym złoczyńcą, 18+.
 - „Szkoła: jeden dzień” 0.1.3: numer wersji i „Co nowego” na ekranie startowym.
 - „Szkoła: jeden dzień” 0.1.2: mijanie się ludzi z wyprzedzeniem (`src/tlum.js`), zaczepiona osoba staje, wolniejsza mowa i dłuższe napisy.

@@ -1,0 +1,16 @@
+/* Menu deweloperskie gier w Pokazach (lib/gra/dev.js) */
+#dev{position:fixed;inset-inline-end:150px;inset-block-start:10px;z-index:30;width:318px;max-height:calc(100vh - 20px);overflow:auto;padding:12px 14px;border-radius:8px;background:rgba(14,16,20,.93);color:#eef0f2;font:500 14px/1.4 ui-monospace,Consolas,monospace;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#dev[hidden],#devo[hidden],#devz[hidden]{display:none}
+#dev h2{margin:0 0 8px;font:700 15px/1.3 inherit;font-size:15px}
+#dev h3{margin:12px 0 5px;font-size:14px;color:#ffb35c}
+#dev dl,#devo dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
+#dev dt,#devo dt{color:#a9b1ba}#dev dd,#devo dd{margin:0;overflow-wrap:anywhere}
+#dev label{display:flex;gap:8px;align-items:center;margin:7px 0;cursor:pointer}
+#dev input{width:16px;height:16px;accent-color:#ffb35c}
+#dev .wyb{display:flex;gap:4px}
+#dev .wyb button{flex:1;padding:6px 4px;border:0;border-radius:5px;background:#2b3038;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#dev .wyb button[aria-pressed=true]{background:#ffb35c;color:#17130c}
+#dev p{margin:10px 0 0;color:#a9b1ba;font-size:13px}
+#devo{position:fixed;z-index:31;width:max-content;max-width:350px;padding:9px 12px;border-radius:7px;background:rgba(14,16,20,.93);color:#eef0f2;font:500 13px/1.38 ui-monospace,Consolas,monospace;pointer-events:none}
+#devo b{display:block;margin-bottom:4px;font-size:14px;color:#ffb35c}
+#devz{position:fixed;z-index:32;transform:translate(-50%,-100%);padding:3px 9px;border-radius:5px;background:#d9342b;color:#fff;font:700 13px/1.4 ui-monospace,Consolas,monospace;white-space:nowrap;pointer-events:none}
