@@ -5,6 +5,7 @@ export const G = { play: false, tempo: 1, need: { glod: .3, picie: .25, wc: .1, 
 export const need = (k, d) => { G.need[k] = clamp(G.need[k] + d); };
 const FLD = ['need', 'money', 'fiolki', 'tropy', 'notatki', 'tools', 'kamien', 'srut', 'ach', 'dmg', 'dzien', 'klucz', 'pokoj', 'ofiary', 'zlapany', 'pkt', 'uwagi', 'bag', 'dlug', 'guma'];
 /** zapis na początku dnia: kto żyje, relacje, notatki */
-export const keep = (swiat) => { const o = { v: 1, name: P.name, fem: P.fem, swiat }; for (const k of FLD) o[k] = G[k]; save('gra', o); };
+export const keep = (swiat) => { const o = { v: 1, name: P.name, fem: P.fem, swiat }; for (const k of FLD) o[k] = G[k]; if (save('gra', o) || !swiat.szkody) return; // brak miejsca: najpierw bez gruzu, potem bez zniszczeń, żeby reszta zapisu nie przepadła
+  swiat.szkody.gruz = []; if (!save('gra', o)) { delete swiat.szkody; save('gra', o); } };
 export const saved = () => { const o = load('gra'); return o && o.v === 1 && Number.isInteger(o.dzien) && o.dzien > 0 && o.dzien < 5 && o.need && typeof o.need === 'object' && Array.isArray(o.tools) && o.swiat && typeof o.swiat === 'object' && Array.isArray(o.swiat.martwi) && typeof o.swiat.zly === 'string' ? o : null; };
 export const restore = (o) => { for (const k of FLD) if (k in o && typeof o[k] === typeof G[k] && Array.isArray(o[k]) === Array.isArray(G[k])) G[k] = o[k]; for (const k of ['glod', 'picie', 'wc', 'sen']) G.need[k] = clamp(Number(G.need[k]) || 0); G.money = Number(G.money) || 0; };

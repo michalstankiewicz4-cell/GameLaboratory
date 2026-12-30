@@ -97,8 +97,9 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 - Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
 - Alarm: wszyscy wychodzą na boisko i wracają, gdy dojdzie 88% osób. We wtorek jest próbny.
 
-## Nowy dzień i zapis (`src/gra.js`, `src/stan.js`)
+## Nowy dzień i zapis (`src/gra.js`, `src/stan.js`, `src/szkody.js`)
 
 - Rano wszyscy przychodzą od nowa: bójki, kolejki i rozmowy z wczoraj znikają, krany są zakręcone, podłogi suche, zamki czyste, kieszenie i kurtki świeże.
 - Zapisują się: dzień, kto nie żyje i kto jest zatrzymany, złoczyńca i jego cele, relacje, poznane sekrety, ślady, notatki, oceny, zachowanie, pieniądze, dług, narzędzia, fiolki, guma i plecak.
-- Nie zapisują się zniszczenia budynku: po wczytaniu gry jest cały.
+- Zniszczenia też się zapisują: szyby, drzwi, szyldy, rozbite, przewrócone, przypalone i przestawione meble, dziury w murze, dołki w trawniku i gruz. Budynku nikt nie naprawia aż do nowego tygodnia.
+- Gdy w przeglądarce brakuje miejsca, najpierw nie zapisuje się gruz, a potem zniszczenia; reszta zapisu zostaje.

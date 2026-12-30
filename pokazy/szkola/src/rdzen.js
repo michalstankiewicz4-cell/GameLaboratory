@@ -9,7 +9,8 @@ export const R = rng(20261013);
 
 /* ---------- język: teksty to pary [polski, angielski] ---------- */
 const KEY = 'gameLab.pokazy.studia.';
-export const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* bez pamięci przeglądarki */ } }, load = (k) => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } };
+/** zapis w przeglądarce; false, gdy się nie zmieścił albo pamięci nie ma */
+export const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); return true; } catch { return false; } }, load = (k) => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } };
 const found = () => { for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || 'en']) { const k = l.slice(0, 2).toLowerCase(); if (k === 'pl' || k === 'en') return k; } return 'en'; };
 export const lang = { now: ['pl', 'en'].includes(load('jezyk')) ? load('jezyk') : found(), on: [] };
 export const t = (x) => Array.isArray(x) ? x[lang.now === 'pl' ? 0 : 1] ?? x[0] : x ?? '';

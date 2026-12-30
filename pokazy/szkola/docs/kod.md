@@ -18,6 +18,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `swiatlo.js`, `obraz.js` | słońce, niebo, okna i lampy liczone w shaderze; HDR, odbicia, smugi światła, głębia ostrości |
 | `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze; kształt niecki |
 | `zniszczenia.js` | szyby, meble, drzwi, mur z półcegieł, ogień, kopanie, cząstki |
+| `szkody.js` | zapis zniszczeń i ciche odtworzenie po wczytaniu; tylko różnice od całego budynku |
 | **Ludzie** | |
 | `obsada.js` | osoby, relacje na start, plan zajęć `planNa(dzień)` |
 | `ludnosc.js` | cele, potrzeby, nastroje, wzrok, pamięć, zdarzenia, lekcje i krok świata `krok` |
@@ -60,9 +61,12 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | punkt użycia | `hot({ x, y, z, r, on, L, E, G, X, hold })` w `gra.js` albo `uczelnia.js` |
 | pozę | przypadek w pozach `ludzie.js` |
 | dźwięk | przypadek w `play` (`dzwiek.js`) |
+| nowy rodzaj szkody | zapis w `zapisz()` i odtworzenie w `wczytaj()` w `szkody.js` |
 | pole zapisu | wartość początkowa w `G`, nazwa w `FLD` (`stan.js`), sprawdzenie w `wczytaj` (`gra.js`) |
 
 Każdy tekst jest parą `[polski, angielski]`. Końcówki rodzaju biorą się z `P.fem` i `a.fem`. Zmiana gry to nowa wersja w `src/wersja.js` i `ui/data/versions.js`.
+
+Zapis zniszczeń trzyma numery szyb, mebli i ścian oraz odcisk planu. Po zmianie mebli albo murów odcisk jest inny, więc stare zniszczenia się nie wczytają, a budynek będzie cały.
 
 ## Testowanie
 
