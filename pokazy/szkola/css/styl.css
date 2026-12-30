@@ -50,7 +50,7 @@ body:not(.tekst) #start :is(label,input,select,button){visibility:hidden}
 .klaw8{display:flex;gap:3px}.klaw8 button{flex:1;height:130px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;border-radius:0 0 5px 5px;background:#fbf6ea;color:#1d1512;font-weight:700}.klaw8 button.g{background:var(--mos)}
 #waz{display:block;width:min(100%,320px);border-radius:5px;image-rendering:pixelated}
 .kl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.kl dd{margin:0}
-#lawka{position:absolute;left:250px;right:18px;bottom:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#lawka:empty{display:none}#lawka span{padding:5px 12px 5px 6px;background:var(--szk);border-radius:4px;font-weight:700}#lawka kbd{margin-right:8px}#lawka .on{background:var(--mos);color:#1d1512}
+#lawka{position:absolute;left:236px;right:136px;bottom:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#lawka:empty{display:none}#lawka span{padding:5px 12px 5px 6px;background:var(--szk);border-radius:4px;font-weight:700}#lawka kbd{margin-right:8px}#lawka .on{background:var(--mos);color:#1d1512}
 #oko{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:120px;text-align:center;font-size:14px;font-weight:700}#oko svg{display:block;width:74px;margin:0 auto -2px}#okoT{fill:rgba(23,17,15,.6);stroke-width:4}
 
 .odp button.zerk{box-shadow:inset 0 0 0 2px var(--mos)}#okno .scg{margin-top:10px;font-size:15px;color:var(--przyg)}#okoT{stroke:var(--kosc)}

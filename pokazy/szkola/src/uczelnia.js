@@ -21,6 +21,7 @@ import * as KARY from './kary.js';
 import * as WF from './wf.js';
 import * as K from './sledztwo.js';
 import * as AP from './aparat.js';
+import * as ZE from './zeszyt.js';
 const { S, A, by, JA, rel, zdarzenie, q } = R, info = U.info, ja = () => ({ kto: 'ja', x: P.x, y: P.y, z: P.z, wyglad: P.rys }); let lampyTeraz = () => {}, ogT = 0;
 export { AP, SZ, Y, TEL, ZJ, AL, KARY, WF };
 /* ---------- światło ---------- */
@@ -68,19 +69,19 @@ export function uDziekana(a) { const d = G.doDziekana, x = d.why; a.held = 90; c
 export function podepnij() {
   const w0 = S.on.widzial, s0 = S.on.slyszal, zd0 = S.on.zdanie; S.on.widzial = (a, o, zna, wa) => { w0(a, o, zna, wa); KARY.widzial(a, o, zna); if (o.typ === 'gra' && a.cel?.zaj) Y.uwaga('pianino', a); }; S.on.slyszal = (a, o, d) => { s0(a, o, d); if (['wandal', 'runal', 'psucie', 'ciecie', 'strzal'].includes(o.typ)) {}  if (o.typ === 'gra' && a.cel?.zaj && a.cel.zaj.st === 'trwa' && q() < .4 && a.role === 'wykladowca') Y.uwaga('pianino', null); };
   S.on.zdarzylo = (o) => KARY.huk(o);
-  S.on.zdanie = (z, i) => { zd0?.(z, i); ZJ.zdanie(z, i); }; S.on.lekcja = (z, k) => { if (k === 'start') { const w = WYK[z.subj]; if (w && !z.wf) B.temat(z.r.id, [[`${PRZEDM[z.subj][0]}: ${w.t[0]}`, `${PRZEDM[z.subj][1]}: ${w.t[1]}`], w.tab]); ZJ.lista(z); } if (k === 'koniec') ZJ.koniec(z); };
+  S.on.zdanie = (z, i) => { zd0?.(z, i); ZJ.zdanie(z, i); if (z.r === P.room && WYK[z.subj]) ZE.zdanie(WYK[z.subj].z[i], z.i, PRZEDM[z.subj]); }; S.on.lekcja = (z, k) => { if (k === 'start') { const w = WYK[z.subj]; if (w && !z.wf) B.temat(z.r.id, [[`${PRZEDM[z.subj][0]}: ${w.t[0]}`, `${PRZEDM[z.subj][1]}: ${w.t[1]}`], w.tab]); ZJ.lista(z); } if (k === 'koniec') ZJ.koniec(z); };
   AL.on.start = (jak) => { if (P.seat && G.win !== 'pytania') { if (G.win) U.close(); } for (const k in S.zajecia) { const z = S.zajecia[k]; if (z.st === 'trwa') { z.st = 'czeka'; z.jest = false; z.stop = false; z.lista = false; z.pilka = null; } } G.lista = G.pyt = null; info(jak === 'proba' ? ['Próbny alarm. Wszyscy wychodzą na boisko.', 'Fire drill. Everyone out to the sports court.'] : jak === 'ogien' ? ['Pali się! Wychodź na boisko albo bierz gaśnicę.', 'Fire! Get out to the court, or grab an extinguisher.'] : ['Alarm! Wszyscy wychodzą na boisko.', 'Alarm! Everyone out to the sports court.'], true); };
   AL.on.koniec = () => { const b = P.room?.out && P.x > COURT.x0 - 4 && P.x < COURT.x1 + 4 && P.z > COURT.z0 - 4; if (b) Y.punkty(2, ['Wyjście na zbiórkę', 'Went to the assembly point']); info(['Koniec alarmu. Wracamy na zajęcia.', 'All clear. Back to class.']); };
   H.ui.kreda = () => { const z = ZJ.naMiejscu(), T = z && by[z.w]; if (T && Y.widzi(T) > .05) Y.uwaga('kreda', T); };
 }
-export function nowyDzien() { Y.nowyDzien(); KARY.czysto(); G.notes = {}; G.act = null; AP.wylacz(); G.wfOk = 0; G.razyStroj = 0; G.lista = G.pyt = G.wf = null; G.razyLista = 0; P.stroj = false; ogT = 0; G.ciemno.clear(); G.jasno.clear(); G.bag = Object.fromEntries(Object.entries({ zeszyt: 1, stroj: 1, telefon: 1, legitymacja: 1, kanapka: 0, butelka: 0, jablko: 0, drozdzowka: 0, zelki: 0, ...G.bag }).map(([k, v]) => [k, clamp(Number(v) || 0, 0, 20)])); G.bag.kanapka = Math.max(1, G.bag.kanapka); G.bag.butelka = Math.max(1, G.bag.butelka); if (S.alarm > 0) { S.alarm = 0; D.alarm(false); } }
+export function nowyDzien() { Y.nowyDzien(); KARY.czysto(); G.notes = {}; G.act = null; AP.wylacz(); ZE.wyczysc(); G.wfOk = 0; G.razyStroj = 0; G.lista = G.pyt = G.wf = null; G.razyLista = 0; P.stroj = false; ogT = 0; G.ciemno.clear(); G.jasno.clear(); G.bag = Object.fromEntries(Object.entries({ zeszyt: 1, stroj: 1, telefon: 1, legitymacja: 1, kanapka: 0, butelka: 0, jablko: 0, drozdzowka: 0, zelki: 0, ...G.bag }).map(([k, v]) => [k, clamp(Number(v) || 0, 0, 20)])); G.bag.kanapka = Math.max(1, G.bag.kanapka); G.bag.butelka = Math.max(1, G.bag.butelka); if (S.alarm > 0) { S.alarm = 0; D.alarm(false); } }
 /** krok w trakcie gry; sd — sekundy symulacji */
 export function krok(dt, sd) {
-  if (!sd) return; ZJ.krok(sd, sd * R.RATE); Y.pilnuj(sd, ZJ.moje()); Y.swiatlo(sd, lampOn, (r) => przelacz(r, true)); AL.krok(sd, Z.fires.length > 0);
+  ZE.krok(dt); if (!sd) return; ZJ.krok(sd, sd * R.RATE); Y.pilnuj(sd, ZJ.moje()); Y.swiatlo(sd, lampOn, (r) => przelacz(r, true)); AL.krok(sd, Z.fires.length > 0);
   if (Z.fires.length) { ogT += sd; if (ogT > 11 && !(S.alarm > 0)) AL.start('ogien'); } else { if (ogT > 11 && G.sprayed > 1) { Y.punkty(10, ['Pożar ugaszony', 'Fire put out']); G.ach.gasil = 1; } ogT = 0; G.sprayed = 0; }
   if (S.dzien === 1 && S.t > BLOK[2][0] + 1500 && S.t < BLOK[2][1] && G.ach.proba !== 1 && !K.pol.st && !Z.fires.length) { G.ach.proba = 1; AL.start('proba'); }
   if (G.doDziekana && S.t > G.doDziekana.t) { const d = by.borsuk; if (!R.busy(d) && !d.away && !d.jail) Y.punkty(-10, ['Dziekan się nie doczekał', 'Kept the dean waiting']); G.doDziekana = null; }
-  if (G.act === 'pisze' || G.act === 'spi') P.pit += (((G.act === 'spi' ? -1.25 : -.55)) - P.pit) * Math.min(1, dt * (G.act === 'spi' ? 3 : .6));
+  if (G.act === 'pisze' || G.act === 'spi') P.pit += (((G.act === 'spi' ? -1.25 : -.74)) - P.pit) * Math.min(1, dt * (G.act === 'spi' ? 3 : 1.6));
   U.lawka(G.win ? [] : [...ZJ.pasek(), ...(!P.seat && G.hand && ZJ.JEDZ.includes(G.hand.k) && G.hand.k !== 'taca' ? [['3', ['Zjedz', 'Eat it']]] : [])]); U.oko(G.podejrz, G.podejrz > .6 ? ['Ktoś patrzy!', 'Someone’s watching!'] : ['Ktoś zerka', 'Someone’s glancing']);
 }
 /** dokąd prowadzi znacznik, gdy to nie zajęcia: { x, y, z, n } albo null */

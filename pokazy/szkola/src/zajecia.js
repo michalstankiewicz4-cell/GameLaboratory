@@ -41,7 +41,7 @@ let gdzie = null; export function krok(dt, sd) {
   const z = naMiejscu(), m = moje(); if (G.zerka > 0) G.zerka -= dt; if (G.pyt && (G.pyt.t -= dt) < 0) G.pyt = null; if (z !== gdzie) { gdzie = z; if (z) G.wszedl = S.t; }
   if (G.act === 'je' && G.hand) { const [n, w, T] = SYC[G.hand.k] || ['glod', .1, 4]; G.jeT += dt; if (Math.random() < dt * 1.6) D.play('eating'); if (G.jeT > T) { need(n, -w); if (n === 'glod') need('picie', -.05); if (G.hand.k in G.bag) G.bag[G.hand.k] = Math.max(0, G.bag[G.hand.k] - 1); H.zjedz(); G.act = null; U.info(['Zjedzone.', 'Eaten.']); } } else if (G.act === 'je') G.act = null;
   if (G.act === 'spi') need('sen', -sd / 120); if (['pisze', 'spi', 'gada'].includes(G.act) && !P.seat) G.act = null;
-  if (z && G.act === 'pisze') { const k = z.i; G.notes[k] = Math.min(1, (G.notes[k] || 0) + sd / 300); if (Math.random() < dt * 2) D.play('kreda', P.x, P.y, P.z, .25); }
+  if (z && G.act === 'pisze') { const k = z.i; G.notes[k] = Math.min(1, (G.notes[k] || 0) + sd / 1500); if (Math.random() < dt * 2) D.play('kreda', P.x, P.y, P.z, .25); }
   if (z && !z.obecny && !z.cisza && !z.lista) { if (z.nieob || S.t > z.a + 240) spozn(z, by[z.w]); else z.obecny = true; }
   void m; if (z?.wf) wf(z, dt);
 }

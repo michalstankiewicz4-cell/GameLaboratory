@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.228.0 — 2026-12-30 („Ostatni termin” 0.3.0: karetki, zeszyt na ławce, widoczna woda, wolniejsza mowa)
+
+- Gra „Ostatni termin” 0.3.0: karetki z załogą i noszami (tyle, ile ofiar), zeszyt przy notowaniu, odbicia w wodzie, wolniejsza mowa. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.227.1 — 2026-12-30 („Ostatni termin” 0.2.1: wagi zdarzeń, hałas i wypytywanie, zdjęcia telefonem)
 
 - Gra „Ostatni termin” 0.2.1: aparat w telefonie z galerią, jedna skala wagi zdarzeń (−10…+10), reakcje na hałas i wypytywanie świadków. Szczegóły: `pokazy/CHANGELOG.md`.
