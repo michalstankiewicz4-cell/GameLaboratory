@@ -9,6 +9,7 @@ import { solids, hot, live } from './budynek.js';
 import { floorAt, fires } from './zniszczenia.js';
 import * as W from './woda.js';
 import * as T from './tlum.js';
+import { waga, odczucie } from './wagi.js';
 import * as WF from './wf.js';
 import * as SZ from './szatnia.js';
 import * as D from './dzwiek.js';
@@ -60,12 +61,15 @@ export function widzi(a, x, z, y, all = false) { const p = a.p; if (busy(a) || a
 export const wygladA = (a) => ({ bluza: KOLOR(a.p.now.top), wlosy: WLOSY(a.look.hairC || '#3d2617'), fem: a.fem });
 export const swiadkowie = (x, z, y, bez = []) => A.filter((a) => !bez.includes(a) && widzi(a, x, z, y));
 let evn = 0;
-/** zdarzenie na oczach ludzi: kto patrzył, zapamiętuje; kto słyszał, odwraca się. o: { typ, kto ('ja' | id | null), ofiara, x, y, z, glos (m), waga } */
+/** zdarzenie na oczach ludzi: kto patrzył, zapamiętuje; kto słyszał, odwraca się. o: { typ, co, kto ('ja' | id | null), ofiara, x, y, z, glos (m) }; waga −10…10 z wagi.js */
+const PAM = 260, zapamietaj = (a, m) => { a.mem.push(m); if (a.mem.length > PAM) { const i = a.mem.findIndex((x) => Math.abs(x.waga || 0) < 3); a.mem.splice(i < 0 ? 0 : i, 1); } };
 export function zdarzenie(o) {
-  o.id = ++evn; o.t = S.t; o.dzien = S.dzien; o.room = roomAt(o.x, o.z, o.y + .1); o.widz = []; S.zdarzenia.push(o); if (S.zdarzenia.length > 160) S.zdarzenia.shift(); const w = o.wyglad || (o.kto && by[o.kto] ? wygladA(by[o.kto]) : null);
-  for (const a of A) { if (busy(a) || a.id === o.kto) continue; if (widzi(a, o.x, o.z, o.y)) { const d = hyp(a.p.x - o.x, a.p.z - o.z), zna = d < (o.maska ? 0 : o.kto === 'ja' ? (a.rel.ja !== undefined ? 11 : 6) : 12); a.mem.push({ ev: o.id, typ: o.typ, t: S.t, dzien: S.dzien, kto: zna ? o.kto : null, w: o.kto && !zna ? w : null, ofiara: o.ofiara, room: o.room, d }); if (a.mem.length > 40) a.mem.shift(); o.widz.push(a.id); S.on.widzial?.(a, o, zna); }
-    else if (o.glos) { const d = hyp(a.p.x - o.x, a.p.z - o.z) + Math.abs(a.p.y - o.y) * 3; if (d < o.glos * (a.room === o.room ? 1 : .5)) { a.mem.push({ ev: o.id, typ: 'halas', t: S.t, dzien: S.dzien, room: o.room, d }); if (a.mem.length > 40) a.mem.shift(); S.on.slyszal?.(a, o, d); } } }
-  return o;
+  o.id = ++evn; o.t = S.t; o.dzien = S.dzien; o.room = roomAt(o.x, o.z, o.y + .1); o.widz = []; o.slych = []; o.waga ??= waga(o); S.zdarzenia.push(o); if (S.zdarzenia.length > 600) S.zdarzenia.shift(); const w = o.wyglad || (o.kto && by[o.kto] ? wygladA(by[o.kto]) : null), J = S.player;
+  // kto stał najbliżej: do pytania „kto tu był”
+  o.blisko = A.filter((a) => !busy(a) && Math.abs(a.p.y - o.y) < 1.7).map((a) => [hyp(a.p.x - o.x, a.p.z - o.z), a.id]); if (Math.abs(J.y - o.y) < 1.7) o.blisko.push([hyp(J.x - o.x, J.z - o.z), 'ja']); o.blisko = o.blisko.filter((x) => x[0] < 11).sort((a, b) => a[0] - b[0]).slice(0, 4);
+  for (const a of A) { if (busy(a) || a.id === o.kto) continue; if (widzi(a, o.x, o.z, o.y)) { const d = hyp(a.p.x - o.x, a.p.z - o.z), zna = d < (o.maska ? 0 : o.kto === 'ja' ? (a.rel.ja !== undefined ? 11 : 6) : 12), wa = odczucie(o.waga, { rel: a.rel[o.ofiara], d }); zapamietaj(a, { ev: o.id, typ: o.typ, t: S.t, dzien: S.dzien, kto: zna ? o.kto : null, w: o.kto && !zna ? w : null, ofiara: o.ofiara, room: o.room, d, waga: wa }); o.widz.push(a.id); S.on.widzial?.(a, o, zna, wa); }
+    else if (o.glos) { const d = hyp(a.p.x - o.x, a.p.z - o.z) + Math.abs(a.p.y - o.y) * 3; if (d < o.glos * (a.room === o.room ? 1 : .5)) { zapamietaj(a, { ev: o.id, typ: 'halas', t: S.t, dzien: S.dzien, room: o.room, d, waga: odczucie(o.waga, { slyszy: true }) }); o.slych.push([d, a]); S.on.slyszal?.(a, o, d); } } }
+  o.slych.sort((a, b) => a[0] - b[0]); S.on.zdarzylo?.(o); return o;
 }
 export const rel = (a, b, d) => { const k = b === JA || b === 'ja' ? 'ja' : b.id || b; a.rel[k] = clamp((a.rel[k] || 0) + d, -100, 100); return a.rel[k]; };
 

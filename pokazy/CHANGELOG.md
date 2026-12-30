@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- „Ostatni termin” 0.2.1: `wagi.js` — waga zdarzeń od −10 do +10, wspólna dla świadków, relacji i nastroju (mocniej, gdy ofiarą jest przyjaciel, słabiej z daleka i ze słuchu; ostatnie zdarzenie widać w menu deweloperskim); `kary.js` — hałas: najbliżsi się odwracają albo idą sprawdzić, pracownik wypytuje osobę, która stała najbliżej, a ta może kogoś wskazać; `aparat.js` — zdjęcia telefonem i galeria; pamięć osoby 260 zdarzeń, najpierw znikają drobiazgi.
 - „Ostatni termin” 0.2.0 (`szkola/`, dawniej `studia/`): połączenie z grą „Szkoła”, którą zastępuje. Nowe: `wyklady2.js`, `zajecia.js`, `wf.js`, `dyscyplina.js`, `kary.js`, `alarm.js`, `szatnia.js`, `telefon.js`, `uczelnia.js`, `umywalka.js`. 151 osób w ośmiu grupach, plan na każdy dzień (`planNa`), sala gimnastyczna, przebieralnie, boisko, gabinet pielęgniarki, pianino, włączniki światła i przyciski alarmu. Woda z zatkanego zlewu napełnia misę, przelewa się i rozchodzi po podłodze (wcześniej rysowała się 27 m dalej).
 - `lib/gra/dev.js`: obrys miejsc, po których da się chodzić.
 - „Ostatni termin” 0.1.1: nic nie działa przez ściany, odkładanie rzeczy (R), widoczne narzędzia na swoich miejscach, poprawione tablice i umywalki, menu deweloperskie (Backspace).

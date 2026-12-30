@@ -46,7 +46,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
   - ludzie: `obsada.js` — 151 osób, sekrety i plan zajęć układany na każdy dzień (`planNa`); `ludnosc.js` — cele z powodem i planowaniem czasu, nastroje, potrzeby, relacje, wzrok
     i pamięć; `tlum.js` — mijanie się; `ludzie.js` — jedna siatka na wszystkich, kości w teksturze (siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”);
   - uczelnia: `wyklady.js`, `wyklady2.js` — prawdziwa treść wykładów i zadania (nowy przedmiot = wpis w `WYK` i `ZAD`); `zajecia.js` — lista obecności, notatki, pytania, zadania;
-    `wf.js` — WF w sali i na boisku; `dyscyplina.js` — uwagi, światło, dziekan; `kary.js` — szkody, rachunki, donosy i hałas; `alarm.js` — ewakuacja; `szatnia.js` — kurtki
+    `wf.js` — WF w sali i na boisku; `dyscyplina.js` — uwagi, światło, dziekan; `kary.js` — szkody, rachunki, donosy, hałas i wypytywanie; `wagi.js` — waga zdarzeń od −10 do +10 (nowe zdarzenie = wpis); `aparat.js` — zdjęcia telefonem; `alarm.js` — ewakuacja; `szatnia.js` — kurtki
     z numerkami; `telefon.js` — menu, plecak, telefon i zadania w oknach; `uczelnia.js` — spina to po stronie gracza;
   - zbrodnia: `sledztwo.js` — trucizny (nazwy zmyślone, bez prawdziwych substancji i dawek), plan złoczyńcy, ślady, policja; świadek mówi tylko to, co ma w pamięci, kłamać może
     tylko gracz; `cialo.js` — ciało bezwładne i ciężkie meble przewracane od siły i środka ciężkości; `bron.js` — walka (bez broni palnej); `rece.js` — narzędzia i rzucanie;
