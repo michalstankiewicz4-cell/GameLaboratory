@@ -1145,6 +1145,17 @@ window.GameLabCatalog =
       "saved": ["gameLab.pokazy.fobie."]
     },
     {
+      "file": "pokazy/szkola/index.html",
+      "blank": true,
+      "cat": "shows",
+      "name": "School: one day",
+      "namePl": "Szkoła: jeden dzień",
+      "doc": "pokazy/README.md",
+      "kind": "lab",
+      "kit": "three.js",
+      "saved": ["gameLab.pokazy.szkola."]
+    },
+    {
       "file": "pokazy/billboard/index.html",
       "blank": true,
       "cat": "shows",

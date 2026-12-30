@@ -1,0 +1,22 @@
+// Klocki: zbieranie prostych brył w jedną siatkę na materiał, z UV w metrach i barwą w wierzchołkach.
+import { THREE, TAU } from './rdzen.js';
+const C = new THREE.Color();
+export class Geo {
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.m = null; }
+  col(c) { C.set(c); this.k = [C.r, C.g, C.b]; return this; }
+  at(m) { this.m = m; return this; }
+  quad(a, b, c, d, uv) { const k = this.k || [1, 1, 1], e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = new THREE.Vector3(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]).normalize(); if (!uv) { const ax = Math.abs(n.y) > .7 ? [0, 2] : Math.abs(n.x) > Math.abs(n.z) ? [2, 1] : [0, 1]; uv = [a, b, c, d].map((q) => [q[ax[0]], q[ax[1]]]); } const V = [a, b, c, d].map((q) => new THREE.Vector3(...q)); if (this.m) { V.forEach((v) => v.applyMatrix4(this.m)); n.transformDirection(this.m); } for (const i of [0, 1, 2, 0, 2, 3]) { this.p.push(V[i].x, V[i].y, V[i].z); this.n.push(n.x, n.y, n.z); this.u.push(...uv[i]); this.c.push(...k); } return this; }
+  /** pudełko od (x0,y0,z0) do (x1,y1,z1); skip — ściany do pominięcia, np. 'du' */
+  box(x0, y0, z0, x1, y1, z1, skip = '') { const s = (c) => !skip.includes(c); if (s('s')) this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); if (s('n')) this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]); if (s('e')) this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]); if (s('w')) this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]); if (s('u')) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]); if (s('d')) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]); return this; }
+  /** środek, wymiary, obrót y */
+  cube(x, y, z, w, h, d, ry = 0, skip) { if (!ry) return this.box(x - w / 2, y - h / 2, z - d / 2, x + w / 2, y + h / 2, z + d / 2, skip); const o = this.m, m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); this.m = o ? o.clone().multiply(m) : m; this.box(-w / 2, -h / 2, -d / 2, w / 2, h / 2, d / 2, skip); this.m = o; return this; }
+  add(g, m) { const q = g.index ? g.toNonIndexed() : g, P = q.attributes.position, N = q.attributes.normal, W = q.attributes.uv, k = this.k || [1, 1, 1], M = m ? (this.m ? this.m.clone().multiply(m) : m) : this.m, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (M) v.applyMatrix4(M); this.p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i); if (M) v.transformDirection(M); this.n.push(v.x, v.y, v.z); this.u.push(W ? W.getX(i) : 0, W ? W.getY(i) : 0); this.c.push(...k); } return this; }
+  tube(a, b, r, n = 8, r2 = r) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return this.add(new THREE.CylinderGeometry(r2, r, l, n), new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), q, new THREE.Vector3(1, 1, 1))); }
+  ball(x, y, z, r, n = 14, s = [1, 1, 1]) { return this.add(new THREE.SphereGeometry(r, n, Math.round(n * .7)), new THREE.Matrix4().makeScale(...s).setPosition(x, y, z)); }
+  round(x, y, z, w, h, d, r = .02) { return this.add(rounded(w, h, d, r), new THREE.Matrix4().setPosition(x, y, z)); }
+  get size() { return this.p.length / 3; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g; }
+}
+/** pudełko ze ściętymi krawędziami */
+export function rounded(w, h, d, r) { const g = new THREE.BoxGeometry(w, h, d, 3, 3, 3), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3(), H = [w / 2, h / 2, d / 2]; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = [v.x, v.y, v.z].map((q, k) => Math.abs(Math.abs(q) - H[k]) < 1e-6 ? Math.sign(q) * H[k] : Math.sign(q) * (H[k] - r)); const q = a.map((x, k) => Math.max(-H[k] + r, Math.min(H[k] - r, x))); c.set(a[0] - q[0], a[1] - q[1], a[2] - q[2]); if (c.lengthSq() > 1e-12) c.normalize(); p.setXYZ(i, q[0] + c.x * r, q[1] + c.y * r, q[2] + c.z * r); n.setXYZ(i, c.x, c.y, c.z); } return g; }
+export { TAU };

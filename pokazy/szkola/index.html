@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Szkoła: jeden dzień</title>
+<meta name="description" content="Gra 3D z widokiem z oczu: jeden dzień w liceum w czasie rzeczywistym. Dzwonki, siedem prawdziwych lekcji, przerwy, sklepik, stołówka, szatnia, WF i nauczyciele, którzy patrzą albo nie. Po polsku i angielsku.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../lib/fonts/barlow.css"><link rel="stylesheet" href="../lib/fonts/barlow-condensed.css">
+<link rel="stylesheet" href="css/styl.css">
+<script type="importmap">{"imports":{"three":"../lib/three-0.180/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<section id="start"><div>
+<h1 data-t="Szkoła: jeden dzień|School: one day"></h1>
+<p data-t="Wtorek, 6 października, godzina 7:40. Siedem lekcji, przerwy i obiad, w czasie rzeczywistym. Nauczyciele widzą tylko to, na co patrzą.|Tuesday, 6 October, 7:40 a.m. Seven lessons, breaks and lunch, in real time. Teachers only see what they are looking at."></p>
+<div class="kto"><label for="imie" data-t="Jak się nazywasz?|What’s your name?"></label><input id="imie" maxlength="24" autocomplete="off" spellcheck="false"><div class="seg" id="plec"><button data-v="m" data-t="uczeń|boy"></button><button data-v="f" data-t="uczennica|girl"></button></div></div>
+<div class="rz"><button id="graj" class="gl" disabled data-t="Idę do szkoły|Go to school"></button><button id="dalej" hidden></button></div>
+<div class="rz male"><select id="jak"><option value="auto" data-t="Obraz: automatycznie|Graphics: automatic"></option><option value="1" data-t="Obraz: pełny|Graphics: full"></option><option value=".75" data-t="Obraz: średni|Graphics: medium"></option><option value=".5" data-t="Obraz: szybki|Graphics: fast"></option></select><div class="seg jez"><button data-l="pl">PL</button><button data-l="en">EN</button></div></div>
+<div id="lad" role="status"><span id="ladt"></span><i><b id="ladp"></b></i></div>
+</div><dl id="klaw"></dl></section>
+<div id="hud" hidden>
+<div id="czas"><b id="gz"></b><span id="faza"></span><small id="cel"></small></div>
+<div id="prawo"><div class="seg" id="tempa"><button data-v="1">×1</button><button data-v="5">×5</button><button data-v="20">×20</button></div><button id="skok"></button><div class="seg jez"><button data-l="pl">PL</button><button data-l="en">EN</button></div><div class="seg"><button id="bdz"></button><button id="bgl"></button></div></div>
+<div id="stan"></div><div id="oko" hidden><svg viewBox="0 0 120 64" aria-hidden="true"><path id="okoT" d="M8 32Q60-10 112 32Q60 74 8 32Z"/><circle id="okoZ" cx="60" cy="32" r="13"/></svg><span id="okoN"></span></div>
+<div id="kr"></div><div id="ladunek"><b></b><i hidden></i></div><div id="akcje"></div><div id="lawka"></div><div id="reka"></div><div id="napisy" role="log"></div><div id="kom" role="status"></div><div id="dymki"></div><div id="znak"><b></b><span></span></div>
+</div>
+<div id="okno" role="dialog" hidden></div>
+<section id="kon" hidden></section>
+<div id="blad" role="alert" hidden></div>
+<script type="module" src="src/gra.js"></script>
+</body>
+</html>

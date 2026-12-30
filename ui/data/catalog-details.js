@@ -785,6 +785,15 @@ window.GameLabCatalogDetails =
         "svg": "<path d=\"M100 34L36 104h128Z\" fill=\"#e8c473\" opacity=\".38\"/><path d=\"M84 36q3-12 16-14 13 2 16 14Z\" fill=\"#2c3a34\"/><path d=\"M100 0v22\" stroke=\"#2c3a34\" stroke-width=\"2\"/><path d=\"M84 104l5-34-6-6-10 26-3 12M89 70l4-32h7l5 32 5 34M105 62l8 18-2 12\" fill=\"none\" stroke=\"#0d0b0b\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"74\" cy=\"15\" r=\"3\" fill=\"#eef0d0\"/><circle cx=\"84\" cy=\"13\" r=\"2\" fill=\"#eef0d0\"/>"
       }
     },
+    "pokazy/szkola/index.html": {
+      "desc": "A first-person game about one school day in real time: bells, seven real lessons from Polish to computing, breaks, a shop, a canteen, PE and 160 people with their own timetable and needs. Teachers only react to what they can see. Windows, furniture, plaster and bricks break, wood burns, sinks flood.",
+      "descPl": "Gra z widokiem z oczu o jednym dniu w liceum, w czasie rzeczywistym: dzwonki, siedem prawdziwych lekcji od polskiego po informatykę, przerwy, sklepik, stołówka, WF i 160 osób z własnym planem i potrzebami. Nauczyciele reagują tylko na to, co widzą. Szyby, meble, tynk i cegły się rozbijają, drewno się pali, a zlewy zalewają piętra.",
+      "phrases": ["gra", "szkoła", "lekcje", "uczniowie", "miasto"],
+      "art": {
+        "bg": ["#8fb6d6", "#dfe6d8"],
+        "svg": "<path d=\"M0 92H200V120H0Z\" fill=\"#7f9a4e\"/><path d=\"M84 96H116L134 120H66Z\" fill=\"#b7b1a5\"/><path d=\"M14 26H186V98H14Z\" fill=\"#e6d6b2\"/><path d=\"M10 20H190V28H10Z\" fill=\"#f3ecdb\"/><path d=\"M14 91H186V98H14Z\" fill=\"#9b5a44\"/><g fill=\"#34505e\"><path d=\"M22 34h16v13H22ZM44 34h16v13H44ZM66 34h16v13H66ZM118 34h16v13h-16ZM140 34h16v13h-16ZM162 34h16v13h-16ZM22 53h16v13H22ZM66 53h16v13H66ZM92 53h16v13H92ZM118 53h16v13h-16ZM162 53h16v13h-16ZM22 73h16v13H22ZM44 73h16v13H44ZM140 73h16v13h-16ZM162 73h16v13h-16Z\"/></g><g fill=\"#e9c877\"><path d=\"M92 34h16v13H92ZM44 53h16v13H44ZM140 53h16v13h-16Z\"/></g><path d=\"M74 70H126V76H74Z\" fill=\"#f3ecdb\"/><path d=\"M88 76H112V98H88Z\" fill=\"#2f3f3a\"/><path d=\"M100 77V97\" stroke=\"#7d9a92\" stroke-width=\"1.5\"/><circle cx=\"30\" cy=\"88\" r=\"13\" fill=\"#c98a2e\"/><path d=\"M28 96h4v14h-4Z\" fill=\"#5b4a3a\"/><circle cx=\"172\" cy=\"88\" r=\"13\" fill=\"#b9562a\"/><path d=\"M170 96h4v14h-4Z\" fill=\"#5b4a3a\"/><circle cx=\"92\" cy=\"99\" r=\"3\" fill=\"#d9a37e\"/><path d=\"M88 103h8v11h-8Z\" fill=\"#7a2f36\"/><circle cx=\"108\" cy=\"101\" r=\"3\" fill=\"#d9a37e\"/><path d=\"M104 105h8v11h-8Z\" fill=\"#2c3e57\"/>"
+      }
+    },
     "pokazy/billboard/index.html": {
       "desc": "A first-person survival game: a highway froze over with its cars, and a hidden room waits inside a billboard 24 metres above the road. Search the cars, carry what you find up the ladder, eat, drink and keep warm. A day lasts 15 minutes and the snow builds up for 365 days; buttons skip time.",
       "descPl": "Gra o przetrwaniu z widokiem z oczu: autostrada zamarzła razem z autami, a w billboardzie 24 metry nad drogą jest ukryty pokój. Przeszukujesz auta, wnosisz rzeczy po drabinie, jesz, pijesz i pilnujesz ciepła. Doba trwa 15 minut, śnieg narasta przez 365 dni, a przyciski przeskakują czas.",
@@ -978,6 +987,9 @@ window.GameLabCatalogDetails =
     }
   },
   "phraseEn": {
+    "szkoła": "school",
+    "lekcje": "lessons",
+    "uczniowie": "pupils",
     "zima": "winter",
     "śnieg": "snow",
     "przetrwanie": "survival",

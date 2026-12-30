@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+- „Szkoła: jeden dzień” 0.1.0: nowy pokaz, gra. Liceum z parterem i dwoma piętrami, siedem lekcji w czasie rzeczywistym (polski, matematyka, fizyka, chemia, WF, muzyka,
+  informatyka), dziewięć klas i 160 osób z planem i potrzebami, plecak, telefon, sklepik, stołówka, szatnia, próbny alarm oraz niszczenie, ogień, woda i rzucanie rzeczami.
 - „Billboard: 365 dni zimy” 0.1.0: nowy pokaz, gra skopiowana z artefaktu; czcionka Overpass w `lib/fonts/`.
 - Czcionki dziewięciu pokazów są w `lib/fonts/`, nie z Google: „Ziemia” i „Gołąb miejski” 0.1.2, „Skraj lasu”, „Dąb”, „Lot pszczoły”, „Pelikan różowy”, „Człowiek”, „Twarz” oraz „Miód i Śruby” 0.1.1.
 

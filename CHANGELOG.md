@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.225.0 — 2026-12-30 (pokaz „Szkoła: jeden dzień”)
+
+- Nowy pokaz: gra o jednym dniu w liceum (`pokazy/szkola/`), po polsku i angielsku. Lekcje, przerwy, obiad i WF idą w czasie rzeczywistym, a nauczyciele reagują tylko na to, co widzą.
+  Szyby, meble, tynk i cegły się rozbijają, drewno się pali, zlewy zalewają piętra.
+- Na planecie stoi szkoła z boiskiem i uczniami przed wejściem (`js/start/globe/models/school.js`), w grupie z miastem.
+
 ## Program 0.224.0 — 2026-12-30 (pokaz „Billboard: 365 dni zimy”)
 
 - Nowy pokaz: gra z widokiem z oczu o zamarzniętej autostradzie i pokoju ukrytym w billboardzie (`pokazy/billboard/`), skopiowana z artefaktu. Działa bez internetu:

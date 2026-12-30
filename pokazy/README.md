@@ -1,6 +1,6 @@
 # Pokazy
 
-Osiemnaście osobnych scen w przeglądarce, zrobionych przez Claude'a w grudniu 2026 (większość powstała jako artefakty).
+Dziewiętnaście osobnych scen w przeglądarce, zrobionych przez Claude'a w grudniu 2026 (większość powstała jako artefakty).
 
 **Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
 z plików GameLaboratory, a GameLaboratory z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; GameLaboratory ma r186).
@@ -26,6 +26,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 | [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
 | [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, SCP-999, pomarańczowy śluz, SCP-096 i SCP-131; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
 | [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia), Gaśnik (lęk przed ciemnością), Zaokienny (lęk przed ogromem) i Krawcowa (lęk przed manekinami); po polsku i angielsku | samo WebGL 2 |
+| [`szkola/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/szkola/) | „Szkoła: jeden dzień”: gra z widokiem z oczu — dzień w liceum w czasie rzeczywistym, lekcje, przerwy, nauczyciele, którzy widzą albo nie, i szkoła, którą da się rozbić, podpalić i zalać; po polsku i angielsku | three.js |
 | [`billboard/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/billboard/) | „Billboard: 365 dni zimy”: gra z widokiem z oczu — zamarznięta autostrada, przeszukiwanie aut i pokój ukryty w billboardzie; śnieg narasta przez 365 dni; po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
@@ -37,6 +38,12 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 ## Układ folderu
 
 - `index.html` — strona, `css/styl.css` — wygląd, `src/*.js` — kod w modułach ES (zaczyna plik wskazany na końcu `index.html`).
+- `szkola/` to gra zrobiona od razu tutaj (właściciel, 2026-12-30). Układ kodu w `src/`: `plan.js` — pomieszczenia, drzwi, ławki i trasy; `budynek.js` — geometria i meble;
+  `swiatlo.js` — okna i lampy jako świecące prostokąty liczone w shaderze; `ludzie.js` — jedna siatka na wszystkich, kości w teksturze; `ruch.js` — plan lekcji, potrzeby, przerwy,
+  przebieg lekcji i ewakuacja; `lekcje.js` — treść lekcji i wypowiedzi jako dane, zawsze w parze [polski, angielski]; `zniszczenia.js` — szyby, meble, tynk i cegły (ściana po
+  uderzeniu staje się siatką półcegieł), ogień, kopanie; `woda.js` — przepływ wody po piętrach; `rece.js` — narzędzia i rzucanie; `okna.js` — ekran i okna; `gra.js` — gracz, uwaga
+  nauczycieli i zapis. Siatkę ludzi robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”. Nowa lekcja = wpis w `LESSON`, nowe pomieszczenie = wiersz w `plan.js`.
+  Na później (właściciel, 2026-12-30): większa rozbudowa w stronę symulatora szkoły jak „Yandere Simulator”, ale w polskim klimacie.
 - `billboard/` to artefakt „Billboard: 365 dni zimy” (wersja 1798599434-e0cf), ułożony jak reszta: style z `index.html` są w `css/styl.css`, kod w `src/`. Zmienione tylko: czcionka
   Overpass z `lib/fonts/` zamiast z sieci, nazwy zapisów (`gameLab.pokazy.billboard.…`) i opis strony. Nie działa wprost z dysku, bo kod to moduły ES. Shadery nieba, światła
   i chmur (`billboard/src/kraina-glsl.js`) pochodzą z wersji WebGL 2 „Krainy wulkanu”. Zapis gry jest w przeglądarce, więc postęp z artefaktu na claude.ai tu nie przechodzi.
