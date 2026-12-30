@@ -1156,6 +1156,17 @@ window.GameLabCatalog =
       "saved": ["gameLab.pokazy.szkola."]
     },
     {
+      "file": "pokazy/studia/index.html",
+      "blank": true,
+      "cat": "shows",
+      "name": "Final deadline (18+)",
+      "namePl": "Ostatni termin (18+)",
+      "doc": "pokazy/README.md",
+      "kind": "lab",
+      "kit": "three.js",
+      "saved": ["gameLab.pokazy.studia."]
+    },
+    {
       "file": "pokazy/billboard/index.html",
       "blank": true,
       "cat": "shows",

@@ -66,8 +66,8 @@ People and voices
   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changed.
 - Head and neck (js/models/human/data/bust-head.js) — "Lowpoly face model" by void (https://sketchfab.com/void22),
   CC BY 4.0, changed.
-- Base mesh in pokazy/czlowiek/, pokazy/twarz/ and pokazy/szkola/ — MakeHuman, CC0. The people are invented.
-- Motion in pokazy/czlowiek/ and pokazy/szkola/ — the data used in this project was obtained from mocap.cs.cmu.edu.
+- Base mesh in pokazy/czlowiek/, pokazy/twarz/, pokazy/szkola/ and pokazy/studia/ — MakeHuman, CC0. The people are invented.
+- Motion in pokazy/czlowiek/, pokazy/szkola/ and pokazy/studia/ — the data used in this project was obtained from mocap.cs.cmu.edu.
   The database was created with funding from NSF EIA-0196217. It may be used in products, but the
   motion data itself may not be resold, even in converted form.
 - Recorded voices (assets/voices/, pokazy/miod-i-sruby/dane/audio.mp3, kraina-wulkanu/dane/odglosy.mp3) — made with

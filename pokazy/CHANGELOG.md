@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+- „Ostatni termin” 0.1.0 (`studia/`): pierwsza wersja gry o tygodniu na uczelni z ukrytym złoczyńcą, 18+.
+- „Szkoła: jeden dzień” 0.1.3: numer wersji i „Co nowego” na ekranie startowym.
 - „Szkoła: jeden dzień” 0.1.2: mijanie się ludzi z wyprzedzeniem (`src/tlum.js`), zaczepiona osoba staje, wolniejsza mowa i dłuższe napisy.
 - „Szkoła: jeden dzień” 0.1.1: na długiej przerwie cel prowadzi najpierw do stołówki, potem na WF.
 - „Szkoła: jeden dzień” 0.1.0: nowy pokaz, gra. Liceum z parterem i dwoma piętrami, siedem lekcji w czasie rzeczywistym (polski, matematyka, fizyka, chemia, WF, muzyka,

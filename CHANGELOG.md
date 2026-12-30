@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.226.0 — 2026-12-30 (pokaz „Ostatni termin”)
+
+- Pokazy: „Ostatni termin” 0.1.0 (`pokazy/studia/`) — gra 18+, czarna komedia: tydzień na uczelni z ukrytym złoczyńcą. Ludzie mają cele z powodem, nastroje, relacje i pamięć
+  tego, co widzieli; do tego przewracanie mebli z prawdziwą fizyką, okna i dach, trucizny o zmyślonych nazwach, policja, zamki i wykłady z prawdziwą treścią.
+- Planeta: model wydziału (`js/start/globe/models/university.js`).
+- „Szkoła: jeden dzień” 0.1.3: numer wersji i lista zmian na ekranie startowym; test pilnuje, żeby był ten sam co w `ui/data/versions.js`.
+
 ## Program 0.225.2 — 2026-12-30 (szkoła: ludzie się mijają i mówią wolniej)
 
 - „Szkoła: jeden dzień” 0.1.2: ludzie widzą się z wyprzedzeniem i mijają, zamiast przechodzić przez siebie; zaczepiona osoba staje i czeka;
