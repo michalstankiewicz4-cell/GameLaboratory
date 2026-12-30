@@ -785,6 +785,15 @@ window.GameLabCatalogDetails =
         "svg": "<path d=\"M100 34L36 104h128Z\" fill=\"#e8c473\" opacity=\".38\"/><path d=\"M84 36q3-12 16-14 13 2 16 14Z\" fill=\"#2c3a34\"/><path d=\"M100 0v22\" stroke=\"#2c3a34\" stroke-width=\"2\"/><path d=\"M84 104l5-34-6-6-10 26-3 12M89 70l4-32h7l5 32 5 34M105 62l8 18-2 12\" fill=\"none\" stroke=\"#0d0b0b\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"74\" cy=\"15\" r=\"3\" fill=\"#eef0d0\"/><circle cx=\"84\" cy=\"13\" r=\"2\" fill=\"#eef0d0\"/>"
       }
     },
+    "pokazy/billboard/index.html": {
+      "desc": "A first-person survival game: a highway froze over with its cars, and a hidden room waits inside a billboard 24 metres above the road. Search the cars, carry what you find up the ladder, eat, drink and keep warm. A day lasts 15 minutes and the snow builds up for 365 days; buttons skip time.",
+      "descPl": "Gra o przetrwaniu z widokiem z oczu: autostrada zamarzła razem z autami, a w billboardzie 24 metry nad drogą jest ukryty pokój. Przeszukujesz auta, wnosisz rzeczy po drabinie, jesz, pijesz i pilnujesz ciepła. Doba trwa 15 minut, śnieg narasta przez 365 dni, a przyciski przeskakują czas.",
+      "phrases": ["gra", "zima", "śnieg", "przetrwanie", "pogoda", "noc"],
+      "art": {
+        "bg": ["#9db4c8", "#e6d3bd"],
+        "svg": "<path d=\"M0 84Q60 74 110 80T200 76V120H0Z\" fill=\"#f1f5f8\"/><path d=\"M66 84H92L70 120H0Z\" fill=\"#8b97a1\"/><path d=\"M81 86L78 92M74 98L68 110\" stroke=\"#f1f5f8\" stroke-width=\"2\"/><path d=\"M140 48h9v44h-9Z\" fill=\"#4d5860\"/><path d=\"M152 48V92M157 48V92M152 54h5M152 60h5M152 66h5M152 72h5M152 78h5M152 84h5\" stroke=\"#4d5860\" stroke-width=\"1.4\"/><path d=\"M94 14h100v36H94Z\" fill=\"#39434b\"/><path d=\"M97 18h94v29H97Z\" fill=\"#e9b35a\"/><circle cx=\"168\" cy=\"28\" r=\"6\" fill=\"#fff1cf\"/><path d=\"M97 47V36L124 27L146 38L166 34L191 40V47Z\" fill=\"#f4f7f9\"/><path d=\"M92 15Q144 5 196 15Z\" fill=\"#f1f5f8\"/><path d=\"M90 51h108\" stroke=\"#4d5860\" stroke-width=\"3\"/><path d=\"M20 100V90L26 80H48L56 90V100Z\" fill=\"#e39a1d\"/><path d=\"M28 82H46L51 89H25Z\" fill=\"#26333d\"/><path d=\"M22 81Q37 71 52 81Z\" fill=\"#f1f5f8\"/><circle cx=\"28\" cy=\"101\" r=\"4\" fill=\"#1d2023\"/><circle cx=\"49\" cy=\"101\" r=\"4\" fill=\"#1d2023\"/>"
+      }
+    },
     "pokazy/swiat-z-funkcji/index.html": {
       "desc": "A lizard and a tree in 3D made only of mathematical formulas, step by step: a logarithmic spiral, Gaussian curves, a honeycomb of scales and a cellular automaton for the skin, the golden angle, Leonardo's rule, bark from noise and leaves that change with the season. The tree can topple over and turn into a lizard of bark and leaves. Sliders change the formulas, and the zoom goes down to a single scale.",
       "descPl": "Jaszczurka i drzewo w 3D z samych wzorów matematycznych, krok po kroku: spirala logarytmiczna, krzywe Gaussa, plaster miodu z łusek i automat komórkowy na skórze, złoty kąt, reguła Leonarda, kora z szumu i liście zmieniające się z porą roku. Drzewo potrafi się przewrócić i zamienić w jaszczurkę z kory i liści. Suwaki zmieniają wzory, a zoom sięga pojedynczej łuski.",
@@ -969,6 +978,9 @@ window.GameLabCatalogDetails =
     }
   },
   "phraseEn": {
+    "zima": "winter",
+    "śnieg": "snow",
+    "przetrwanie": "survival",
     "kuźnia": "forge",
     "młot": "hammer",
     "stal": "steel",

@@ -1145,6 +1145,17 @@ window.GameLabCatalog =
       "saved": ["gameLab.pokazy.fobie."]
     },
     {
+      "file": "pokazy/billboard/index.html",
+      "blank": true,
+      "cat": "shows",
+      "name": "Billboard: 365 days of winter",
+      "namePl": "Billboard: 365 dni zimy",
+      "doc": "pokazy/README.md",
+      "kind": "lab",
+      "kit": "WebGL 2",
+      "saved": ["gameLab.pokazy.billboard."]
+    },
+    {
       "file": "pokazy/swiat-z-funkcji/index.html",
       "blank": true,
       "cat": "shows",

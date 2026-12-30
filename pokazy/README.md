@@ -1,6 +1,6 @@
 # Pokazy
 
-Siedemnaście osobnych scen w przeglądarce, zrobionych przez Claude'a w grudniu 2026 (większość powstała jako artefakty).
+Osiemnaście osobnych scen w przeglądarce, zrobionych przez Claude'a w grudniu 2026 (większość powstała jako artefakty).
 
 **Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
 z plików GameLaboratory, a GameLaboratory z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; GameLaboratory ma r186).
@@ -26,6 +26,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 | [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
 | [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, SCP-999, pomarańczowy śluz, SCP-096 i SCP-131; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
 | [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia), Gaśnik (lęk przed ciemnością), Zaokienny (lęk przed ogromem) i Krawcowa (lęk przed manekinami); po polsku i angielsku | samo WebGL 2 |
+| [`billboard/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/billboard/) | „Billboard: 365 dni zimy”: gra z widokiem z oczu — zamarznięta autostrada, przeszukiwanie aut i pokój ukryty w billboardzie; śnieg narasta przez 365 dni; po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
@@ -36,6 +37,9 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 ## Układ folderu
 
 - `index.html` — strona, `css/styl.css` — wygląd, `src/*.js` — kod w modułach ES (zaczyna plik wskazany na końcu `index.html`).
+- `billboard/` to artefakt „Billboard: 365 dni zimy” (wersja 1798599434-e0cf), ułożony jak reszta: style z `index.html` są w `css/styl.css`, kod w `src/`. Zmienione tylko: czcionka
+  Overpass z `lib/fonts/` zamiast z sieci, nazwy zapisów (`gameLab.pokazy.billboard.…`) i opis strony. Nie działa wprost z dysku, bo kod to moduły ES. Shadery nieba, światła
+  i chmur (`billboard/src/kraina-glsl.js`) pochodzą z wersji WebGL 2 „Krainy wulkanu”. Zapis gry jest w przeglądarce, więc postęp z artefaktu na claude.ai tu nie przechodzi.
 - `skraj-lasu/` jest w układzie, w jakim przyszedł: style w `index.html`, kod w `js/`. Zmienione tylko: three.js z `lib/` zamiast z sieci i nazwa zapisu.
 - `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer” (inna jest tylko nazwa zapisu); działa także otwarty wprost z dysku. Bohater jest
   bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. W przeglądarce zapisuje tylko

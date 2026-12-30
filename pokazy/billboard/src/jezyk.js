@@ -1,5 +1,5 @@
 /* JĘZYK: polski i angielski.  Kluczem jest polski tekst.  Pierwszy wybór: zapisany przez gracza, potem język przeglądarki (polska → polski, każda inna → angielski) */
-const KL = 'billboard365.jezyk'; let zap = null; try { zap = localStorage.getItem(KL); } catch { /* bez pamięci przeglądarki */ }
+const KL = 'gameLab.pokazy.billboard.jezyk'; let zap = null; try { zap = localStorage.getItem(KL); } catch { /* bez pamięci przeglądarki */ }
 const wykryj = () => { for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || 'en']) { const k = l.slice(0, 2).toLowerCase(); if (k === 'pl' || k === 'en') return k; } return 'en'; };
 export let jezyk = zap === 'pl' || zap === 'en' ? zap : wykryj();
 const EN = {
