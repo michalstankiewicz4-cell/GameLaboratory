@@ -130,9 +130,9 @@ export function route(A, ya, B, yb, lane = 0) {
     if (!put(la, [u > 0 ? lx : rx, ST.z1 + .5])) return null;
     for (let l = la; l !== lb; l += u) { const y = l * H, a = u > 0 ? lx : rx, b = u > 0 ? rx : lx, h = y + u * H / 2; out.push([a, ST.z1 + .1, y], [a, ST.z0 - .1, h], [a, 1.15 - lane * .3, h], [b, 1.15 - lane * .3, h], [b, ST.z0 - .1, h], [b, ST.z1 + .4, y + u * H]); p = [b, ST.z1 + .4]; }
   }
-  if (!put(lb, B)) return null; out.push([B[0], B[1], null]); return out;
+  if (!put(lb, B)) return null; const k = freeSpot(lb, B[0], B[1]); if (hyp(k[0] - B[0], k[1] - B[1]) < .95) out.push([B[0], B[1], null]); return out; // siedzenia stoją w meblach, więc ostatni krok do nich jest dozwolony; gdy wolne miejsce jest dalej, trasa kończy się na nim
 }
 /** wolne miejsce w pomieszczeniu (najbliżej punktu) */
 export const freeSpot = (l, x, z) => { if (dirty[l]) build(l); const q = near(G[l], ...gi(x, z)); return q ? ctr(...q) : [x, z]; };
-export const isFree = (l, x, z) => { if (dirty[l]) build(l); const [i, j] = gi(x, z); return G[l][j * GW + i] !== 1; };
+export const isFree = (l, x, z) => { if (dirty[l]) build(l); const [i, j] = gi(x, z); return i >= 0 && j >= 0 && i < GW && j < GD && G[l][j * GW + i] !== 1; };
 export const dist2 = (a, b) => hyp(a[0] - b[0], a[1] - b[1]);

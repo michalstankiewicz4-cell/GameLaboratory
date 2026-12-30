@@ -11,7 +11,7 @@ export function przypisz(items) { const L = items.filter((i) => i.kind === 'coat
 /** poranek: haczyki puste, kieszenie świeże */
 export function rano() { for (const k of kurtki) { const o = k.item; Object.assign(o, { x: k.x, y: k.y, z: k.z, ry: k.ry, lv: k.lv, box: [...k.box], held: false, fly: false, dead: false }); k.kieszen = []; k.zab = false; k.stan = 'ok'; k.kasa = 3 + Math.floor(Math.random() * 16); k.jest = false; k.wie = null; rysuj(k); } }
 export const zawies = (id) => { const k = KL[id]; if (k && !k.jest) { k.jest = true; rysuj(k); } };
-export const wisi = (k) => k.jest && !k.item.held && !k.item.fly && !k.item.dead && Math.hypot(k.item.x - k.x, k.item.z - k.z) < .4;
+export const wisi = (k) => k.jest && !k.item.held && !k.item.fly && !k.item.dead && k.item.lv === k.lv && Math.hypot(k.item.x - k.x, k.item.z - k.z) < .4 && Math.abs(k.item.y - k.y) < .5;
 /** miejsce, w którym staje się przed kurtką */
 export const przed = (id) => { const k = KL[id]; return k ? { x: k.x, z: k.z - .52, y: k.y, yaw: 0 } : null; };
 export const zniszcz = (k, jak) => { k.stan = jak; rysuj(k); };

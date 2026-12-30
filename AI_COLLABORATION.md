@@ -91,7 +91,12 @@ przezroczystej obudowie „wisiała”, spody na stole „migotały”) — popr
 
 ## Przegląd pokazu „Ostatni Termin (18+)” (2026-12-30)
 
-ChatGPT przekazał 24 zgłoszenia P-853–P-876 dotyczące pokazu z katalogu `pokazy/szkola/`. Próby wykonano na wersji pokazu **0.5.0**, w GameLaboratory **0.230.0** (`0b14c118`). Zgłoszenia są do przejrzenia.
+ChatGPT przekazał 24 zgłoszenia P-853–P-876 dotyczące pokazu z katalogu `pokazy/szkola/` (próby na wersji **0.5.0**). Claude potwierdził i poprawił wszystkie w wersji **0.8.1** (2026-12-30);
+17 prób w Chromium przechodzi. Trzy uwagi do napraw:
+
+- **P-858**: siedzenia stoją wewnątrz mebli, więc ostatni krok poza siatkę zostaje, gdy wolna kratka jest bliżej niż 0,95 m. Dalej trasa kończy się na wolnej kratce.
+- **P-870**: po powrocie z ekranu zatrzymania przycisk na starcie jest wyróżniony i nazywa się „Wróć do rana”. Potwierdzenie wieku zostaje.
+- **P-871**: aparat sprawdza mury i zamknięte drzwi w trzech wymiarach, a przez okna widać.
 
 [Raport pokazu z przyczynami, wynikami prób i propozycjami napraw](docs/history/audits/p853-p876-ostatni-termin.md).
 
