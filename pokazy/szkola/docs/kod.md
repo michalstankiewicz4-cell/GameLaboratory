@@ -1,0 +1,84 @@
+# Budowa kodu
+
+Moduły ES bez budowania. three.js 0.180 jest w `../lib/three-0.180/`, czcionki w `../lib/fonts/`, a wspólne części gier w `../lib/gra/` (`mysz.js`, `dev.js`). Gra nie używa plików
+silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód, z na południe, y w górę.
+
+## Pliki w `src/`
+
+| Plik | Co robi |
+|---|---|
+| **Podstawa** | |
+| `gra.js` | start, gracz, punkty użycia, rozmowy, kolokwium, pytania policji, dni, zapis i pętla `frame` |
+| `stan.js` | stan gracza `P` i gry `G`; lista pól zapisu `FLD` |
+| `rdzen.js` | język `t([pl, en])`, liczby, losowość z ziarnem, zapis w przeglądarce |
+| `wersja.js` | numer wersji i lista zmian |
+| **Miejsce** | |
+| `plan.js` | pomieszczenia, drzwi, okna, schody i trasy (siatka 25 cm, A*) |
+| `budynek.js`, `bryly.js`, `tekstury.js` | mury, meble i otoczenie; zbieranie brył w siatki; materiały rysowane kodem |
+| `swiatlo.js`, `obraz.js` | słońce, niebo, okna i lampy liczone w shaderze; HDR, odbicia, smugi światła, głębia ostrości |
+| `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze; kształt niecki |
+| `zniszczenia.js` | szyby, meble, drzwi, mur z półcegieł, ogień, kopanie, cząstki |
+| **Ludzie** | |
+| `obsada.js` | osoby, relacje na start, plan zajęć `planNa(dzień)` |
+| `ludnosc.js` | cele, potrzeby, nastroje, wzrok, pamięć, zdarzenia, lekcje i krok świata `krok` |
+| `tlum.js`, `ludzie.js` | mijanie się; wspólna siatka z kośćmi w teksturze, pozy i przedmioty w dłoni |
+| `wagi.js` | waga zdarzeń i jej wpływ na relacje i nastrój |
+| **Uczelnia** | |
+| `uczelnia.js` | spina zajęcia, szatnię, dziekana, alarm i światło po stronie gracza |
+| `wyklady.js`, `wyklady2.js` | treść wykładów `WYK` i zadania `ZAD` |
+| `zajecia.js`, `wf.js`, `zeszyt.js` | lista, pytania i notatki; WF; zeszyt na ławce |
+| `dyscyplina.js`, `kary.js` | uwagi i dziekan; rachunki, donosy, hałas i wypytywanie |
+| `szatnia.js`, `alarm.js`, `zamki.js` | kurtki z numerkami; ewakuacja; zacięte drzwi i wołanie o pomoc |
+| `telefon.js`, `aparat.js`, `okna.js` | okna i menu; zdjęcia; napisy, notatnik i rozmowy |
+| **Zbrodnia i ręce** | |
+| `sledztwo.js`, `karetka.js` | reakcje świadków, trucizny, złoczyńca, ślady, policja; karetki |
+| `cialo.js`, `bron.js`, `rece.js` | ciało bezwładne i przewracane meble; walka; narzędzia i rzucanie |
+| `dzwiek.js` | dźwięki liczone w przeglądarce i mowa z syntezatora przeglądarki |
+
+`dane/` to siatka i tekstury ludzi. Siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”.
+
+## Najważniejsze pojęcia
+
+- **Czas.** `S.t` to sekundy gry od północy, a `R.RATE` = 6 mówi, ile ich mija w sekundzie symulacji. `R.setT(s, f)` woła `f` po `s` sekundach symulacji; rano wszystkie takie zegary znikają.
+  `S.t` co rano wraca do 8:00, więc każdą zapamiętaną godzinę trzeba zerować w `rano()` albo trzymać razem z dniem.
+- **Cel.** `cel(a, rodzaj, [pl, en], kroki, opcje)`. Krok to `{ x, z, y, yaw, pose, prop, dur, seat, v, f }`: osoba idzie do punktu, przyjmuje pozę i zostaje na `dur` sekund gry, a `f` woła się po dojściu.
+- **Sterowanie wprost.** `a.ster(a, dt)` zastępuje cel (bójka, ratownicy), `a.held` zatrzymuje osobę na czas rozmowy.
+- **Zdarzenie.** `zdarzenie({ typ, co, kto, ofiara, x, y, z, glos, wyglad })` zapisuje się w pamięci tych, którzy je widzą albo słyszą, i woła `S.on.widzial`, `S.on.slyszal` i `S.on.zdarzylo`.
+  Świadkowie, policja i plotki korzystają tylko z tej pamięci.
+- **Okno rozmowy.** `U.dialog(kto, tekst, odpowiedzi, id, esc)`. Esc wybiera odpowiedź `esc`, domyślnie ostatnią, więc ostatnia powinna znaczyć odejście.
+- **Zaciemnienie.** `fade(s, f)` robi `f` w połowie. Nowe zaciemnienie najpierw kończy poprzednie.
+
+## Jak dodać
+
+| Co | Gdzie |
+|---|---|
+| osobę | wiersz w `S` albo `P` w `obsada.js` |
+| przedmiot | `PRZEDM`, `KTO` i lista przedmiotów w `planNa` (`obsada.js`), treść w `WYK` i zadania w `ZAD` |
+| pomieszczenie | wiersz w `L` (`plan.js`), drzwi i meble według rodzaju (`budynek.js`) |
+| zdarzenie | waga w `WAGI`, nazwa w `CO` (`sledztwo.js`), a jeśli ma kosztować: `TYP` w `kary.js` |
+| uwagę | wpis w `U` w `dyscyplina.js` (punkty i trzy wypowiedzi) |
+| punkt użycia | `hot({ x, y, z, r, on, L, E, G, X, hold })` w `gra.js` albo `uczelnia.js` |
+| pozę | przypadek w pozach `ludzie.js` |
+| dźwięk | przypadek w `play` (`dzwiek.js`) |
+| pole zapisu | wartość początkowa w `G`, nazwa w `FLD` (`stan.js`), sprawdzenie w `wczytaj` (`gra.js`) |
+
+Każdy tekst jest parą `[polski, angielski]`. Końcówki rodzaju biorą się z `P.fem` i `a.fem`. Zmiana gry to nowa wersja w `src/wersja.js` i `ui/data/versions.js`.
+
+## Testowanie
+
+Z `window.__test = 1` ustawionym przed wczytaniem strony pętla nie rusza sama i nie ma opóźnień okien, a `window.__g` daje dostęp do modułów:
+
+```js
+__g.zacznij(null);               // nowa gra
+__g.skok(11 * 3600);             // policz świat do 11:00 bez rysowania
+__g.O.gfx.off = true;            // klatki bez rysowania (szybkie)
+__g.frame(.05, 1);               // jedna klatka: krok i czas
+__g.keydown({ code: 'KeyE', key: 'e', target: {}, preventDefault() {} });
+```
+
+Po zmianie w ruchu albo celach warto policzyć cały dzień i sprawdzić, czy nikt nie stoi z trasą dłużej niż kilka minut gry, nikt nie trafia do zamkniętych pomieszczeń, a bufet wydaje obiady.
+Kontrola strony: `node tools/quality.mjs --changed`.
+
+## Pamięć przeglądarki
+
+Klucze zaczynają się od `gameLab.pokazy.studia.` (gra miała wcześniej inny adres, a zapisy zostały): `gra`, `ja`, `jezyk`, `obraz`, `dzwiek`, `glosy`, `zdjecia`, `wroc`, `dev`.

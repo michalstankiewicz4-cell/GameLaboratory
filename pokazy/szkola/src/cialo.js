@@ -25,6 +25,7 @@ function sciany(o, r, vx, vz, l, a) { // mury z otworami, szyby, meble, murek da
   for (const s of solids[l]) { if (s.mur || s.wall) continue; if (s.door) { if (s.door.open > .5 || s.door.broken) continue; } if (o.x < s.x0 - r || o.x > s.x1 + r || o.z < s.z0 - r || o.z > s.z1 + r) continue; const top = s.low ? s.h : l * H + 2.1; if (o.y > top + r) continue; const up = top + r - o.y, d = [o.x - s.x0 + r, s.x1 + r - o.x, o.z - s.z0 + r, s.z1 + r - o.z], m = Math.min(...d); if (s.low && (up < m + .12 || s.para && o.y > s.h - .35)) { o.y = top + r; continue; } const i = d.indexOf(m); if (i === 0) o.x = s.x0 - r; else if (i === 1) o.x = s.x1 + r; else if (i === 2) o.z = s.z0 - r; else o.z = s.z1 + r; }
 }
 function krokCiala(a, dt) {
+  if (!a.p.rag) { const i = ciala.indexOf(a); if (i >= 0) ciala.splice(i, 1); return; }
   const R = a.p.rag, p = a.p, n = Math.max(1, Math.min(8, Math.round(dt / .012))), h = .012; R.t += dt; let ruch = 0;
   for (let s = 0; s < n; s++) {
     for (const k of RAG) { const o = R.pt[k], q = R.pr[k], vx = (o.x - q.x) * .992, vy = (o.y - q.y) * .996, vz = (o.z - q.z) * .992; q.copy(o); o.x += vx; o.y += vy - 9.81 * h * h; o.z += vz; ruch = Math.max(ruch, hyp(vx, vy, vz) / h); }

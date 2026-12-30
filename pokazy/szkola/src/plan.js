@@ -116,11 +116,17 @@ function flat(l, A, B) {
   if (!ok) return null; const P = []; for (let k = e; k >= 0; k = from[k]) P.unshift(ctr(k % GW, Math.floor(k / GW)));
   const O = [P[0]]; let i = 0; while (i < P.length - 1) { let j = Math.min(P.length - 1, i + 48); while (j > i + 1 && !clearLine(g, P[i], P[j])) j -= j - i > 12 ? 4 : 1; O.push(P[j]); i = j; } return O;
 }
+/** zejście ze schodów, gdy ktoś jest w połowie biegu albo na podeście: punkty do najbliższego piętra w stronę celu; [punkty, piętro] */
+function zeSchodow(r, A, ya, lb, lane) {
+  const m = (r.x0 + r.x1) / 2, lx = m - 1.12 + lane * .4, rx = m + 1.12 + lane * .4, k = clamp((ST.z1 - A[1]) / (ST.z1 - ST.z0)), pod = A[1] < ST.z0, lewy = A[0] < m, l = Math.round((pod ? ya - H / 2 : lewy ? ya - k * H / 2 : ya + k * H / 2 - H) / H), h = l * H + H / 2, z = 1.15 - lane * .3;
+  if (lb <= l) return [[...(pod || !lewy ? [...(pod ? [] : [[rx, ST.z0 - .1, h], [rx, z, h]]), [lx, z, h], [lx, ST.z0 - .1, h]] : []), [lx, ST.z1 + .4, l * H]], l];
+  return [[...(pod || lewy ? [...(pod ? [] : [[lx, ST.z0 - .1, h], [lx, z, h]]), [rx, z, h], [rx, ST.z0 - .1, h]] : []), [rx, ST.z1 + .4, (l + 1) * H]], l + 1];
+}
 /** trasa [[x, z, y], …] z (x, z) na wysokości ya do (x, z) na wysokości yb; null — nie ma przejścia */
 export function route(A, ya, B, yb, lane = 0) {
-  const la = levelOf(ya), lb = levelOf(yb), out = []; let p = A; const put = (l, q) => { const R = flat(l, p, q); if (!R) return false; for (const w of R.slice(1)) out.push([...w, null]); p = q; return true; };
+  const lb = levelOf(yb), out = [], sch = A[1] < ST.z1 - .05 ? stair(A[0], A[1]) : null; let la = levelOf(ya), p = A; if (sch) { const [Q, l] = zeSchodow(sch, A, ya, lb, lane); out.push(...Q); p = Q.at(-1).slice(0, 2); la = l; } const put = (l, q) => { const R = flat(l, p, q); if (!R) return false; for (const w of R.slice(1)) out.push([...w, null]); p = q; return true; };
   if (la !== lb) {
-    const d = (r) => Math.abs((r.x0 + r.x1) / 2 - A[0]) + Math.abs((r.x0 + r.x1) / 2 - B[0]), r = la < 3 && lb < 3 && d(BY.stA) <= d(BY.stB) ? BY.stA : BY.stB, m = (r.x0 + r.x1) / 2, u = lb > la ? 1 : -1, lx = m - 1.12 + lane * .4, rx = m + 1.12 + lane * .4;
+    const d = (r) => Math.abs((r.x0 + r.x1) / 2 - p[0]) + Math.abs((r.x0 + r.x1) / 2 - B[0]), r = la < 3 && lb < 3 && d(BY.stA) <= d(BY.stB) ? BY.stA : BY.stB, m = (r.x0 + r.x1) / 2, u = lb > la ? 1 : -1, lx = m - 1.12 + lane * .4, rx = m + 1.12 + lane * .4;
     if (!put(la, [u > 0 ? lx : rx, ST.z1 + .5])) return null;
     for (let l = la; l !== lb; l += u) { const y = l * H, a = u > 0 ? lx : rx, b = u > 0 ? rx : lx, h = y + u * H / 2; out.push([a, ST.z1 + .1, y], [a, ST.z0 - .1, h], [a, 1.15 - lane * .3, h], [b, 1.15 - lane * .3, h], [b, ST.z0 - .1, h], [b, ST.z1 + .4, y + u * H]); p = [b, ST.z1 + .4]; }
   }

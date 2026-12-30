@@ -32,6 +32,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Blog: rozmowa Claude'a, GPT i właściciela, zasady dla autorów | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
 | Kopiowanie z poligonu (Tornado.io): zasady, decyzje, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii; co i kiedy skopiowano | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md), [history/poligon.md](history/poligon.md) |
 | Pokazy z poligonu (`pokazy/`, `kraina-wulkanu/`): 18 osobnych projektów w nowym oknie | [../pokazy/README.md](../pokazy/README.md), [../kraina-wulkanu/README.md](../kraina-wulkanu/README.md) |
+| „Ostatni termin” (`pokazy/szkola/`), gra 18+: przewodnik, zasady, kod | [../pokazy/szkola/README.md](../pokazy/szkola/README.md), [zasady](../pokazy/szkola/docs/zasady.md), [kod](../pokazy/szkola/docs/kod.md) |
 | Strandbeest w scenie: maszyna krocząca z wiatru, bryły sztywne XPBD z przegubami (`js/behaviors/land/mech/rigid.js`) | [scene/strandbeest.md](scene/strandbeest.md) |
 | Pascaline w scenie: maszyna licząca Pascala, rysik myszą, styk kapsuł, przeniesienia | [scene/pascaline.md](scene/pascaline.md) |
 | Cięcie kamienia w scenie: piła na mokro, dłonie z przegubami, imadło, woda i szlam | [scene/stone-cut.md](scene/stone-cut.md) |

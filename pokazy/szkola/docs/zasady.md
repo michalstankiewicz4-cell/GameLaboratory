@@ -1,0 +1,104 @@
+# Zasady gry
+
+Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się je zmienia.
+
+## Ludzie (`src/ludnosc.js`, `src/obsada.js`)
+
+- 128 studentów w ośmiu grupach (A–H) i 23 pracowników. Każdy ma cztery cechy od 0 do 1 (odwaga, ciekawość, agresja, plotkarstwo), sprawę do załatwienia i sekret.
+- **Cel zawsze ma powód.** Osoba wybiera go z potrzeb (głód, pragnienie, toaleta, sen), sprawy, nastroju i relacji, ale tylko taki, na który starczy czasu przed zajęciami.
+  Zmiana planu też ma powód, widoczny na karcie osoby.
+- **Nastrój**: radość od −1 do 1 oraz złość, strach i stres od 0 do 1. Zmieniają go zdarzenia, a potem powoli wraca do równowagi.
+- **Relacje** od −100 do 100, w obie strony osobno. Plotka przechodzi z ust do ust w rozmowie i zmienia je.
+- **Wzrok**: 20 m, stożek 110°, ta sama kondygnacja, nic nie zasłania. Znajomą twarz widać z 11–12 m, dalej tylko ubranie i włosy (rysopis).
+- **Pamięć**: do 260 zdarzeń na osobę. Gdy brakuje miejsca, znikają najpierw drobiazgi.
+- **Ruch**: trasa po siatce 25 cm. Ludzie mijają się z wyprzedzeniem i nie przechodzą przez ściany. Kto nie może dojść do zajętego punktu, omija go po chwili.
+
+## Waga zdarzeń (`src/wagi.js`)
+
+Każde zdarzenie ma wagę od −10 do +10, na przykład: zabójstwo −10, pożar −8, dziura w ścianie −7, cios −5, kradzież −4, wołanie o pomoc −2, kawa +3, pomoc +5, gaszenie ognia +7.
+
+- Krzywda przyjaciela waży 1,3 raza więcej, a wroga 0,4 raza. Z daleka (ponad 12 m) liczy się 0,7, a ze słuchu 0,35.
+- Zmiana relacji ze sprawcą to 0,8 · waga², ze znakiem wagi.
+
+## Zajęcia (`src/zajecia.js`, `src/wyklady.js`, `src/wyklady2.js`, `src/wf.js`)
+
+- Jedenaście przedmiotów z prawdziwą treścią i WF. Plan układa się na każdy dzień, a ten sam dzień ma zawsze ten sam plan.
+- **Lista obecności**: po nazwisku masz 6 s na [H]. Potem pada pytanie, czy jesteś głuchy, i masz jeszcze 6 s. Cisza to nieobecność, a druga taka cisza albo zachowanie poniżej 70 to dziekan.
+- **Spóźnienie**: −2. **Nieobecność**: −6. **Notatki** ponad 85%: +3 i jedno zadanie mniej na kolokwium.
+- **Pytania do sali** po trzecim, szóstym i dziewiątym zdaniu. Dobra odpowiedź to plus, a dwa plusy to piątka.
+- **Kolokwium** bywa w około 30% dni: cztery zadania z losowymi liczbami. [C] to ściąganie; prowadzący może je zobaczyć.
+- **WF**: zbiórka, trzy okrążenia, 20 pajacyków, 15 przysiadów, pięć celnych rzutów, mecz. Bez stroju −3.
+
+## Zachowanie i dziekan (`src/dyscyplina.js`)
+
+Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; oko na ekranie rośnie, zanim padnie. Ta sama rzecz trzeci raz jednego dnia kończy się u dziekana.
+
+| Za co | 1., 2. i 3. raz |
+|---|---|
+| telefon na zajęciach, wagary | 2, 4, 8 |
+| jedzenie | 1, 3, 6 |
+| chodzenie po sali | 1, 3, 8 |
+| szeptanie, bieganie po korytarzu | 1, 2, 5 |
+| spanie | 2, 3, 6 |
+| ściąganie | 6, 10, 15 |
+| rzucanie | 3, 8, 14 |
+| niszczenie | 4, 8, 14 |
+| fałszywy alarm | 10, 15, 20 |
+
+- Zgaszone światło na zajęciach: najpierw prośba (−3), a gdy nie zapalisz, prowadzący robi to sam i wysyła cię do dziekana (jeszcze −5).
+- U dziekana masz być w ciągu 45 minut gry, inaczej −10. Możesz przeprosić, zaprzeczyć (świadkowie się liczą), zapłacić 150 zł albo milczeć.
+
+## Szkody, hałas i pieniądze (`src/kary.js`)
+
+- Na start masz 500 zł, a każdego ranka dochodzi 25 zł.
+- Pracownik, który widzi szkodę, przychodzi z rachunkiem: podstawa i połowa kosztu naprawy, razem od 20 do 450 zł. Podstawy: niszczenie 40, grzebanie w kurtce 60,
+  zatkany zlew 80, zniszczona kurtka 120, fałszywy alarm 150, podpalenie 200, żyrandol 300.
+- Kto odmówi (także klawiszem Esc), traci 10 punktów i idzie do dziekana. Gdy pracownik cię nie znajdzie, rachunek czeka w portierni, także następnego dnia.
+- **Hałas**: najbliżsi się odwracają, ciekawski idzie zobaczyć, a pracownik przychodzi i wypytuje osobę, która stała najbliżej. Student może powiedzieć, kto to był albo kto stał obok.
+- Student, który widział szkodę, może iść na ciebie donieść; zależy to od jego plotkarstwa i relacji z tobą.
+
+## Drzwi (`src/zamki.js`)
+
+- Zamek można zapchać gumą, a czyszczenie trwa minutę. Drzwi na klucz (kotłownia, strych) otwiera wytrych.
+- Kto utknął w środku, podchodzi do drzwi. Najwyżej dwie osoby pukają i wołają o pomoc, reszta czeka.
+- Przychodzi ktoś wolny z tej samej kondygnacji: student z odległości do 19 m, pracownik do 26 m. Student odetka gumę, ale klucza nie ma.
+- Gdy przez 7 minut gry nikt nie przyjdzie, osoba, która to umie, dłubie w zamku od środka. Uwolnieni bardziej lubią wybawcę, także ciebie.
+
+## Walka i wypadki (`src/bron.js`, `src/cialo.js`, `src/sledztwo.js`)
+
+- Obrażenia: pięść 12 (w biegu 18), młotek 46, nóż 58; od tyłu 1,5 raza więcej. Proca 13, wiatrówka 17, w głowę 2,1 raza więcej. Każdy ma 100 punktów zdrowia.
+- Pięści i pociski nie zabijają, tylko ogłuszają. Broni palnej nie ma.
+- Upadek boli od 5,5 m/s. Krzaki go łagodzą.
+- Meble przewraca prawdziwa siła i środek ciężkości, a przewrócony regał może pociągnąć następny. Żyrandol wisi na linie, którą da się przeciąć nożem.
+- Gdy stracisz przytomność, budzisz się w holu 25 minut później.
+
+## Trucizny (`src/sledztwo.js`)
+
+Cztery zmyślone fiolki z laboratorium: Sesjonal (sen), Bigosol (toaleta), Zwrotka (wymioty) i Ostatni Termin (śmierć). Można je wsypać do kubka, zupy, dzbanka albo kawy.
+Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
+
+## Złoczyńca (`src/sledztwo.js`)
+
+- Losowa osoba z grona studentów, wykładowców i doktorantów. Ma dwa cele: osoby, których najbardziej nie znosi.
+- Próbuje najwyżej raz dziennie, między 9:12 a 15:36, gdy ona i ofiara mają wolne. Sposoby: spotkanie na dachu, regał w archiwum albo trucizna w kubku.
+- Czeka, aż nikt nie patrzy. Gdy jesteś blisko, udaje, że pisze na telefonie, a po chwili rezygnuje.
+- Zostawia ślady: guzik, włos, liścik, kartę biblioteczną i odcisk buta.
+
+## Policja i karetki (`src/sledztwo.js`, `src/karetka.js`)
+
+- Kto znajdzie ciało, biegnie do portiera. Policja ogląda miejsce, pyta do siedmiu osób, które mogły coś widzieć, i znalazcę, a potem ciebie.
+- Obciążają: wskazanie świadka, pasujący rysopis, odciski na narzędziu (bez rękawiczek), narzędzie w kieszeni kurtki i kłamstwa w twoich zeznaniach. Od sumy 0,95 jest zatrzymanie.
+- Niewinna zatrzymana osoba wraca następnego dnia. Złoczyńca nie.
+- Po każdą ofiarę przyjeżdża osobna karetka z lekarzem i dwojgiem ratowników; naraz stoją najwyżej cztery.
+
+## Ogień, woda i alarm (`src/zniszczenia.js`, `src/woda.js`, `src/alarm.js`)
+
+- Palą się drewniane meble, kurtki i rośliny; ogień przechodzi na sąsiednie. Po 11 s sam włącza się alarm. Gaśnica wisi na korytarzu, a za ugaszenie jest +10.
+- Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
+- Alarm: wszyscy wychodzą na boisko i wracają, gdy dojdzie 88% osób. We wtorek jest próbny.
+
+## Nowy dzień i zapis (`src/gra.js`, `src/stan.js`)
+
+- Rano wszyscy przychodzą od nowa: bójki, kolejki i rozmowy z wczoraj znikają, krany są zakręcone, podłogi suche, zamki czyste, kieszenie i kurtki świeże.
+- Zapisują się: dzień, kto nie żyje i kto jest zatrzymany, złoczyńca i jego cele, relacje, poznane sekrety, ślady, notatki, oceny, zachowanie, pieniądze, dług, narzędzia, fiolki, guma i plecak.
+- Nie zapisują się zniszczenia budynku: po wczytaniu gry jest cały.

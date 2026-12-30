@@ -41,16 +41,8 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 - `szkola/` to „Ostatni termin”, gra tylko dla dorosłych (właściciel, 2026-12-30: „jak Yandere Simulator, tylko w polskim klimacie”, wszyscy na uczelni są dorośli). Pod tym
   adresem była wcześniej gra „Szkoła: jeden dzień”; jej mechaniki przeszły tutaj, a ona została skasowana (właściciel, 2026-12-30; ostatni commit z nią: `35e05a6`). Zapis gry
   zostaje pod `gameLab.pokazy.studia.`. Kod w `src/`:
-  - miejsce: `plan.js` — pomieszczenia, drzwi, okna, włączniki i trasy na siatce (nowe pomieszczenie = wiersz); `budynek.js` — geometria i meble; `swiatlo.js` i `obraz.js` — lampy
-    z cieniami, odbicia, smugi światła, głębia ostrości; `woda.js` i `umywalka.js` — krany, zlewy i woda na podłodze; `zniszczenia.js` — szyby, meble, mur, ogień, kopanie;
-  - ludzie: `obsada.js` — 151 osób, sekrety i plan zajęć układany na każdy dzień (`planNa`); `ludnosc.js` — cele z powodem i planowaniem czasu, nastroje, potrzeby, relacje, wzrok
-    i pamięć; `tlum.js` — mijanie się; `ludzie.js` — jedna siatka na wszystkich, kości w teksturze (siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”);
-  - uczelnia: `wyklady.js`, `wyklady2.js` — prawdziwa treść wykładów i zadania (nowy przedmiot = wpis w `WYK` i `ZAD`); `zajecia.js` — lista obecności, notatki, pytania, zadania;
-    `wf.js` — WF w sali i na boisku; `dyscyplina.js` — uwagi, światło, dziekan; `kary.js` — szkody, rachunki, donosy, hałas i wypytywanie; `wagi.js` — waga zdarzeń od −10 do +10 (nowe zdarzenie = wpis); `aparat.js` — zdjęcia telefonem; `zeszyt.js` — zeszyt przy notowaniu; `alarm.js` — ewakuacja; `szatnia.js` — kurtki
-    z numerkami; `telefon.js` — menu, plecak, telefon i zadania w oknach; `uczelnia.js` — spina to po stronie gracza;
-  - zbrodnia: `sledztwo.js` — trucizny (nazwy zmyślone, bez prawdziwych substancji i dawek), plan złoczyńcy, ślady, policja; świadek mówi tylko to, co ma w pamięci, kłamać może
-    tylko gracz; `karetka.js` — karetki, załogi i nosze; `zamki.js` — zacięte i zamknięte drzwi, pukanie i wołanie o pomoc; `cialo.js` — ciało bezwładne i ciężkie meble przewracane od siły i środka ciężkości; `bron.js` — walka (bez broni palnej); `rece.js` — narzędzia i rzucanie;
-  - `gra.js` — gracz, rozmowy, dni i zapis; `wersja.js` — numer wersji i lista zmian na ekranie startowym (ten sam numer w `ui/data/versions.js`, pilnuje test).
+  - przewodnik i klawisze: [szkola/README.md](szkola/README.md), zasady i liczby: [szkola/docs/zasady.md](szkola/docs/zasady.md), budowa kodu: [szkola/docs/kod.md](szkola/docs/kod.md);
+  - ten sam numer wersji stoi w `szkola/src/wersja.js` i `ui/data/versions.js` (pilnuje test).
 - `lib/gra/` — części wspólne gier: `mysz.js` (rozglądanie się bez przeskoków, sposób z „Billboardu”) i `dev.js` z `dev.css` (menu deweloperskie pod Backspace: złoczyńca, dane
   osoby po najechaniu, pola widzenia i obrys miejsc do chodzenia); gra podaje dane, menu niczego w niej nie zmienia.
 - `billboard/` to artefakt „Billboard: 365 dni zimy” (wersja 1798599434-e0cf), ułożony jak reszta: style z `index.html` są w `css/styl.css`, kod w `src/`. Zmienione tylko: czcionka
