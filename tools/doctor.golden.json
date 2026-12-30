@@ -1119,6 +1119,37 @@
    "speck": "928302cc"
   }
  },
+ "characters/studio-robot": {
+  "counts": {},
+  "fingerprint": {
+   "drawCalls": 51,
+   "materials": 5,
+   "size": [
+    0.42,
+    1.09,
+    0.22
+   ],
+   "triangles": 59200
+  }
+ },
+ "characters/studio-robot-sitting": {
+  "counts": {
+   "zfight": 1
+  },
+  "fingerprint": {
+   "drawCalls": 51,
+   "materials": 5,
+   "size": [
+    0.37,
+    0.78,
+    0.54
+   ],
+   "triangles": 59200
+  },
+  "where": {
+   "zfight": "2cfb7170"
+  }
+ },
  "chem/attach-burette": {
   "counts": {},
   "fingerprint": {

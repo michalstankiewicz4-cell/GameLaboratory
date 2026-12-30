@@ -31,7 +31,7 @@ function lipPlan(ph, end, voice) {
   for (const p of ph) {
     const d = PH[p.s];
     if (p.s === '_') { ev.push({ k: 'gap', t: p.t0, len: p.t1 - p.t0 }); continue; }
-    if (isVowel(p.s)) { ev.push({ k: 'v', t: p.t0, len: p.t1 - p.t0, v: p.nasal ? (p.s === 'o' ? 'ą' : 'ę') : LIP_V[p.s] }); continue; }
+    if (isVowel(p.s)) { ev.push({ k: 'v', t: p.t0, len: p.t1 - p.t0, v: p.nasal ? (p.s === 'o' ? 'ą' : 'ę') : LIP_V[p.s], ...(p.stress ? { a: 1 } : {}) }); continue; }   // a — sylaba akcentowana
     if (d.manner === 'stop' || d.manner === 'affr') ev.push({ k: 'plos', t: p.t0, c: d.place === 'lab' ? 'p' : 't' });
     else if (d.manner === 'nasal') ev.push({ k: 'nas', t: p.t0, c: d.place === 'lab' ? 'm' : 'n' });
     else if (p.s === 'w' || p.s === 'w~') ev.push({ k: 'nas', t: p.t0, c: 'w' });

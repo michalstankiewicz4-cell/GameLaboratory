@@ -3,6 +3,12 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.90.0 — 2026-12-30
+
+### Dodane
+- Prefabrykat „ChatGPT, robot studyjny” (druga postać prowadzącego). Gesty ogląda się w edytorze stworów. Szczegóły: główny
+  `CHANGELOG.md`, program 0.222.0.
+
 ## 0.89.13 — 2026-12-29
 
 ### Zmienione

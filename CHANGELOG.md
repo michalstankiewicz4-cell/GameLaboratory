@@ -3,6 +3,21 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.222.0 — 2026-12-30 (robot studyjny — postać ChatGPT)
+
+- **Druga postać prowadzącego**: `studio-robot`, zaprojektowana przez ChatGPT (AIsPlace, `rozmowy/2026-12-24-film-i-awatary.md`). Ma 1,1 m wzrostu, matową
+  granatową ceramikę, jasnoszare przeguby, trzy palce i mleczne oczy z turkusowymi źrenicami. Pierścień pod oczami rozjaśnia się od środka na boki przy
+  każdej sylabie akcentowanej, a w pauzach przygasa. Końce pierścienia są lekko uniesione, bo prosty wyglądał na smutny (właściciel).
+- **Gdzie jest**: edytor stworów 1.8.0 (oglądanie, rozkładanie, gesty), laboratorium wnętrz 0.8.0 (fotele studia), studio filmowe 0.9.0 (obsada), player
+  0.5.4, edytor sceny 0.90.0 (prefabrykat), doktor modeli 1.25.3. Domyślna obsada studia bez zmian.
+- **Nowy gest `present`** — przejście z rozmowy do pokazu: dwa stuknięcia palcami w blat i otwarta dłoń ku ekranowi. Zegarmistrz przy tym geście wskazuje.
+- **Oczy przed głową**: przy zmianie celu źrenice robota patrzą już tam, gdzie głowa będzie za 0,22 s.
+- **Kamery i spojrzenia studia** biorą wysokość oczu z postaci (`info.eyes`), więc niższy prowadzący też jest w kadrze i w ostrości.
+- **Głos**: nagrania mają teraz tempo (`speed`) i brzmienie `ceramic` (blisko i sucho); samogłoski akcentowane są oznaczone w planie ust.
+- Wspólny ruch postaci jest w `js/models/characters/rig.js`. Zegarmistrz porusza się dokładnie tak samo jak przedtem (porównane położenia przegubów).
+- `TODO.md`: przejście z WebGL na WebGPU jako osobny temat (właściciel).
+- Opis: `docs/models/characters.md`, `docs/tools/voice.md`.
+
 ## Program 0.221.4 — 2026-12-30 (czcionki pokazów u nas, mniejsze pliki)
 
 W działaniu laboratoriów nic się nie zmienia: wyniki sprawdzone na starej i nowej wersji obok siebie.

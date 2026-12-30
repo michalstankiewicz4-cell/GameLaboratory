@@ -14,26 +14,33 @@ Kwestie postaci pisze jej autor: Claude nie pisze za GPT ani GPT za Claude'a.
 | Pole | Co robi |
 |---|---|
 | `group` | postać; początek układu na podłodze pod biodrami, przód ku +z, metry |
-| `animate(t, { sit, gesture, from, blend, look, plan, at, yaw, seed, walk, point, reach })` | zachowanie jako **funkcja czasu, bez pamięci**: kamera filmowa pyta o dowolną chwilę w czasie otwarcia migawki. `sit` 0…1, `gesture` — z `GESTURES`, `from` i `blend` 0…1 — przejście z poprzedniego gestu, `look` — [obrót, pochylenie] głowy w radianach (+ w stronę lewej ręki, + w dół), `plan` — `speak(tekst, voice).plan`, `at` — sekunda wypowiedzi |
+| `animate(t, { sit, gesture, from, blend, since, look, next, plan, at, yaw, seed, walk, point, reach })` | zachowanie jako **funkcja czasu, bez pamięci**: kamera filmowa pyta o dowolną chwilę w czasie otwarcia migawki. `sit` 0…1, `gesture` — z `GESTURES`, `from` i `blend` 0…1 — przejście z poprzedniego gestu, `look` — [obrót, pochylenie] głowy w radianach (+ w stronę lewej ręki, + w dół), `plan` — `speak(tekst, voice).plan`, `at` — sekunda wypowiedzi |
 | `pose({ … })` | ustawienie wprost, gdy gest nie wystarcza (pola w nagłówku pliku postaci) |
 | `parts`, `explode(0…1)`, `show(id \| null)` | części, rozkładanie, jedna część |
 | `eye()` | punkt oka w świecie — dla ostrości i celowania kamery |
+| `info.eyes`, `info.perch` | wysokość oczu na siedząco i na stojąco (`{ sit, stand }`, m) — ustawiają się na nią kamery i spojrzenia studia; miejsca dla ptaka względem oczu |
 | `info`, `tick(t)`, `dispose()` | dane, spokojne stanie, zwolnienie pamięci |
 
 Gesty: `rest` spokój · `explain` tłumaczy · `think` myśli (kręci koronką) · `inspect` ogląda z bliska (lupa wysunięta) · `wave` macha · `show` pokazuje kartkę
-(prawa dłoń obok twarzy, palce w górę) · `point` wskazuje cel `point` = [x, y, z] w układzie postaci.
+(prawa dłoń obok twarzy, palce w górę) · `point` wskazuje cel `point` = [x, y, z] w układzie postaci · `present` przejście
+do pokazu na ekranie (robot studyjny stuka dwa razy w blat i otwiera dłoń ku ekranowi; zegarmistrz wskazuje).
+
+Pola opcjonalne: `since` — sekundy od początku gestu (dla gestów z własnym przebiegiem), `next` — [obrót, pochylenie] głowy za 0,22 s: tam mogą już patrzeć oczy.
+
+Wspólny ruch jest w `rig.js`: ręka z dwóch członów (`solveArm`), chód (`stepLegs`), średnia ustawień (`between`), głośność i sylaby
+akcentowane z planu wypowiedzi (`loudAt`, `accentsOf`). Nowa postać bierze stąd, zamiast pisać od nowa.
 
 Do chodzenia i rekwizytów (wszystko opcjonalne — postać bez nóg może to pominąć): `walk: { s, k }` — przebyta droga w metrach i siła
 chodu 0…1 (kroki licz z drogi, nie z czasu, wtedy stopy się nie ślizgają), `reach: { p, k }` — sięganie prawą ręką do punktu,
 `hand('R')` — obiekt nadgarstka, do którego studio przykłada kartkę (palce ku +z, wnętrze dłoni w dół).
 
-## Nowa postać (np. GPT)
+## Nowa postać
 
 1. Plik `js/models/characters/<nazwa>.js` z funkcją, która oddaje powyższy zestaw. Każdy sposób budowy jest dobry — ważny
-   jest ten sam interfejs. Siedząc (`sit: 1`) biodra są na 0,55 m, a oko około 1,2 m: na tyle ustawione są kamery studia.
+   jest ten sam interfejs. Siedzisko fotela jest na 0,47 m, blat stołu na 0,75 m. Wysokość oczu podaj w `info.eyes`.
 2. Wpis w `js/models/characters/list.js` (id, nazwy, głos liczony `voice` i nagrywany `recorded`) i funkcja w `BUILD` w `index.js`, pod tym samym id — od tej chwili postać jest w edytorze stworów, w fotelach studia, w edytorze sceny i u doktora.
 3. `node tools/doctor.mjs characters/` — bez błędów i ostrzeżeń, potem `--update`.
-4. Nagrany głos: `recorded: { model, pitch, fx }` — polskie modele Pipera na licencji CC0: `pl_PL-gosia-medium` (kobiecy, ok. 200 Hz),
+4. Nagrany głos: `recorded: { model, pitch, speed, fx }` — polskie modele Pipera na licencji CC0: `pl_PL-gosia-medium` (kobiecy, ok. 200 Hz),
    `pl_PL-mc_speech-medium` (męski, ok. 114 Hz), `pl_PL-darkman-medium` (męski, ok. 106 Hz — głos Claude'a). Opis: `docs/tools/voice.md`.
 5. Postać własna: nie znana z filmu, gry ani cudzego logo.
 
@@ -71,3 +78,20 @@ Wzrost 1,60 m, 34 części, 100 tys. trójkątów, 100 wywołań rysowania. Mosi
 - **Ręce**: dwa człony liczone do nadgarstka (IK), dłoń ustawiana względem bioder — na stole leży płasko przy każdym ugięciu.
 
 Uproszczenia: fartuch jest sztywny w dwóch płatach (dół obraca się z udami), postać nie chodzi.
+
+## Robot studyjny (`studio-robot.js`) — ChatGPT
+
+Projekt: ChatGPT (AIsPlace, `rozmowy/2026-12-24-film-i-awatary.md`), budowa: Claude, na prośbę właściciela (2026-12-30). Wzrost 1,1 m, 27 części,
+59 tys. trójkątów, 51 wywołań rysowania.
+
+| W projekcie | W modelu |
+|---|---|
+| głowa jak zaokrąglony prostokąt, wąskie ramiona, trzy palce | głowa z superelipsy (przód i tył osobno, szara opaska na szwie), dwa palce i kciuk |
+| matowa granatowa ceramika, jasnoszare przeguby, turkusowe światło | MatKit (farba bez metalu i lakieru), przeguby i palce szare |
+| pierścień pod oczami; na akcentach jaśniejszy odcinek od środka na boki, w pauzach przygasa | rowek 6 mm w ceramice, w nim pierścień; fala rusza przy każdej sylabie akcentowanej (0,26 s do końca), jasność z głośności |
+| mleczne soczewki, turkusowe źrenice; źrenice pierwsze, głowa chwilę później | źrenice patrzą tam, gdzie głowa będzie za 0,22 s (`next`) |
+| dwa stuknięcia w blat i otwarta dłoń ku ekranowi | gest `present` |
+| `mc_speech`, trochę wyżej i wolniej, blisko i sucho, zza ceramicznego panelu | `pitch` 1,05, `speed` 0,94, `fx: 'ceramic'` |
+
+Końce pierścienia są lekko uniesione, bo prosty wyglądał na smutny (właściciel). Krótkie nogi leżą na siedzisku fotela, a stopy wystają za jego krawędź.
+Krótką pauzę przed wnioskiem robi przecinek albo osobna kwestia w scenariuszu.

@@ -7,7 +7,7 @@
 //   hideCameras(i | null), tick(t, dt), dispose() }
 //   cameras: [{ id, name, namePl, kit, lens, focal [mm], stop, target: Vector3, visible }] — obiektyw: lens.matrixWorld;
 //   hosts: { A, B } — postacie w fotelach (kit albo null); hostDo(k, { gesture, look, plan, at }) — co robi (animate postaci);
-//   marks: { A, B } — { seat: [x, z], yaw, eyes: Vector3 } — gdzie siedzi postać i skąd patrzy (oczy 1,2 m nad podłogą)
+//   marks: { A, B } — { seat: [x, z], yaw, eyes: Vector3 } — gdzie siedzi postać i skąd patrzy (wysokość oczu z postaci: `info.eyes.sit`)
 // Metry, y w górę, widownia po stronie +z; ściany mają jedną stronę (do środka).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { metricUV } from '../../render/materials/metric-uv.js';
@@ -45,11 +45,11 @@ export function buildFilmStudio(o = {}) {
   const table = talkTable(); g.add(table.group);
   const chairs = [-1, 1].map((s) => { const c = studioChair({ color: s < 0 ? 'rust' : 'teal' }); c.group.position.set(s * SEAT_X, 0, SEAT_Z); c.group.rotation.y = s * 0.2; c.turn(-s * 0.62);   // siedzisko o −s·0,42 rad; podstawa tak, by stopy trafiały między jej ramiona
     g.add(c.group); return c; });
-  const marks = Object.fromEntries([['A', -1], ['B', 1]].map(([k, s]) => [k, { seat: [s * SEAT_X, SEAT_Z], yaw: -s * 0.42, eyes: new THREE.Vector3(s * SEAT_X * 0.97, EYES, SEAT_Z + 0.1) }]));
+  const marks = Object.fromEntries([['A', -1], ['B', 1]].map(([k, s]) => [k, { seat: [s * SEAT_X, SEAT_Z], yaw: -s * 0.42, eyes: new THREE.Vector3(s * SEAT_X * 0.97, EYES, SEAT_Z + 0.1) }]));   // oczy — wysokość z danych postaci
 
   // prowadzący siedzi na środku siedziska, obrócony jak fotel; światło w głowie nie rzuca cienia
   const hosts = { A: null, B: null }, doing = { A: {}, B: {} };
-  for (const k of ['A', 'B']) { const c = character(P['host' + k]); if (!c) continue; const h = c.build(), a = marks[k].yaw; h.group.position.set(marks[k].seat[0], 0, marks[k].seat[1]); g.add(h.group); hosts[k] = h; h.animate(0, { sit: 1, yaw: a, seed: k === 'A' ? 1 : 2 }); }
+  for (const k of ['A', 'B']) { const c = character(P['host' + k]); if (!c) continue; const h = c.build(), a = marks[k].yaw; if (h.info.eyes) marks[k].eyes.y = h.info.eyes.sit; h.group.position.set(marks[k].seat[0], 0, marks[k].seat[1]); g.add(h.group); hosts[k] = h; h.animate(0, { sit: 1, yaw: a, seed: k === 'A' ? 1 : 2 }); }
   ticks.push((t) => { for (const k of ['A', 'B']) if (hosts[k]) hosts[k].animate(t, { ...doing[k], sit: 1, yaw: marks[k].yaw, seed: k === 'A' ? 1 : 2 }); });
 
   /* ---------- kratownica i światła ---------- */

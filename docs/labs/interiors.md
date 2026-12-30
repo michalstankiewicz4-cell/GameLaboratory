@@ -58,7 +58,7 @@ właściciel, 2026-12-24: „Gpt i claude przy stole z ekranem”, kamery rozsta
   z cieniem. Ekran i neon świecą bez cieni (`userData.noShadow` — pomija je `js/render/lamp-shadows.js`). Światło odbite od
   ścian zastępuje jedno słabe światło ogólne (uproszczenie).
 - **Prowadzący**: `hostA`, `hostB` — id postaci z `js/models/characters/` albo `''` (pusty fotel); `hostDo('A' | 'B', { gesture,
-  look, plan, at })` — co robi. Opis: [models/characters.md](../models/characters.md). Z prowadzącym mapy cieni liczą się co klatkę.
+  look, plan, at, since, next })` — co robi. Opis: [models/characters.md](../models/characters.md). Z prowadzącym mapy cieni liczą się co klatkę.
 - **Kamery** (Super 35, 16 : 9): 1 — cały stół, 30 mm, f/4; 2 i 3 — zbliżenia prowadzących A i B, 70 mm, f/2,8; 4 — wózek na
   torze 3,2 m, 40 mm, f/2,8. Stoją po jednej stronie osi rozmowy, więc prowadzący nie zamieniają się stronami przy cięciu.
   Widok kamery bierze położenie z obiektywu modelu (`lens`), kąt z ogniskowej, głębię ostrości z przysłony; pozostałych

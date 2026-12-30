@@ -24,9 +24,10 @@ import { createMoves } from './host-moves.js';
 import { createSlides } from './screen-slides.js';
 
 const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const KEY = { hostA: 'A', hostB: 'B' }, EYE = 1.2, STAND_EYE = 1.505, UP = new THREE.Vector3(0, 1, 0);
+const KEY = { hostA: 'A', hostB: 'B' }, EYE = 1.2, STAND_EYE = 1.505, UP = new THREE.Vector3(0, 1, 0), PERCH = { head: [0, 0.103, -0.1], shoulder: [0.195, -0.297, -0.1] };
 const VOICE = { hz: 118, size: 1 };   // pusty fotel nie ma głosu postaci
 // gest zaczyna się tuż przed głosem i trwa chwilę po nim; krótkiej przerwy między kwestiami nie wypełnia powrót do spoczynku
+const GLANCE = 0.22;   // o tyle źrenice wyprzedzają głowę (s)
 const LEAD = 0.35, TAIL = 0.3, GAP = 1.3, MOVE = 0.6, TURN = 0.5, CUT_DELAY = 0.15, PICK = 1.0, GRAB = 0.45;
 // kartka: miejsce na stole (środek dolnej krawędzi) i jak leży — górą od widzów, lekko obrócona
 const DESK = new THREE.Vector3(-0.5, 0.7575, 0.08), FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0.22, 'YXZ'));
@@ -63,8 +64,9 @@ export function createStudioSet(stage) {
     if (i === 3) studio.dolly(P && Number.isFinite(P.track) ? P.track : 0);
     studio.cameras[i].lens.matrixWorld.decompose(poses[i].position, poses[i].quaternion, S); return poses[i];
   }
+  const ofHost = (k, f) => { const h = studio && studio.hosts[k]; return h && h.info[f]; }, eyeY = (k, sit) => { const e = ofHost(k, 'eyes') || { sit: EYE, stand: STAND_EYE }; return sit ? e.sit : e.stand; };   // postacie mają różny wzrost
   // oczy prowadzącego w chwili t: z miejsca, w którym siedzi albo stoi (bez drobnych ruchów głowy — kamera nie drży)
-  function eyesAt(k, t) { const w = walks[k].at(t); return new THREE.Vector3(w.x + 0.1 * Math.sin(w.yaw), w.sit ? EYE : STAND_EYE, w.z + 0.1 * Math.cos(w.yaw)); }
+  function eyesAt(k, t) { const w = walks[k].at(t); return new THREE.Vector3(w.x + 0.1 * Math.sin(w.yaw), eyeY(k, w.sit), w.z + 0.1 * Math.cos(w.yaw)); }
   const headOf = (who, t = now) => (studio && studio.hosts[KEY[who]] ? eyesAt(KEY[who], t) : null);
   const present = (who) => !!(studio && studio.hosts[KEY[who]]);   // z pustego fotela nic nie słychać
   const middle = (t = now) => { const a = headOf('hostA', t), b = headOf('hostB', t); return a && b ? a.add(b).multiplyScalar(0.5) : a || b || new THREE.Vector3(0, 1.2, -0.6); };
@@ -115,8 +117,8 @@ export function createStudioSet(stage) {
 
   /* ---------- gołąb: gdzie może usiąść (miejsca na prowadzącym idą razem z nim) ---------- */
   const fixed = (x, y, z, yaw) => () => ({ p: new THREE.Vector3(x, y, z), yaw });
-  const onHost = (dx, dy, dz) => (t) => { const w = walks.A.at(t), c = Math.cos(w.yaw), s = Math.sin(w.yaw); return { p: new THREE.Vector3(w.x + dx * c + dz * s, (w.sit ? EYE : STAND_EYE) + dy, w.z - dx * s + dz * c), yaw: w.yaw }; };
-  const SPOTS = { table: fixed(0.05, 0.752, 0.16, 0.25), tableLeft: fixed(-0.3, 0.752, 0.2, 0.5), tableRight: fixed(0.72, 0.752, 0.1, -0.7), screen: fixed(0.52, 2.21, -2.47, -0.35), head: onHost(0, 0.103, -0.1), shoulder: onHost(0.195, -0.297, -0.1), away: fixed(2.9, 2.25, -1.5, -1),
+  const onHost = (spot) => (t) => { const [dx, dy, dz] = (ofHost('A', 'perch') || PERCH)[spot], w = walks.A.at(t), c = Math.cos(w.yaw), s = Math.sin(w.yaw); return { p: new THREE.Vector3(w.x + dx * c + dz * s, eyeY('A', w.sit) + dy, w.z - dx * s + dz * c), yaw: w.yaw }; };
+  const SPOTS = { table: fixed(0.05, 0.752, 0.16, 0.25), tableLeft: fixed(-0.3, 0.752, 0.2, 0.5), tableRight: fixed(0.72, 0.752, 0.1, -0.7), screen: fixed(0.52, 2.21, -2.47, -0.35), head: onHost('head'), shoulder: onHost('shoulder'), away: fixed(2.9, 2.25, -1.5, -1),
     chair: () => ({ p: chairTop.clone(), yaw: -0.5 }) };
 
   /* ---------- spojrzenie: kąt głowy względem ustawienia ciała ---------- */
@@ -174,13 +176,14 @@ export function createStudioSet(stage) {
     now = t;
     for (const k of ['A', 'B']) {
       const h = studio.hosts[k]; if (!h) continue;
-      const w = walks[k].at(t), m = moves[k], i = last(m, t), g = looks[k], j = last(g, t), u = smooth((t - g[j].t) / TURN), l = lines.find((x) => KEY[x.who] === k && t >= x.at - 0.2 && t <= x.at + x.plan.end + 0.4);
-      const eye = w.moving && g[j].v === 'camera' ? blend([0, 0], gaze(k, 'camera', t), 0.6) : gaze(k, g[j].v, t), hold = holding(k, t), local = (p) => { const x = p.x - w.x, z = p.z - w.z, c = Math.cos(w.yaw), s = Math.sin(w.yaw); return [x * c - z * s, p.y, x * s + z * c]; };
-      const J = sinceJump(k, t), old = i > 0 && m[i - 1].t < J, slow = m[i].v === 'show' || (i && m[i - 1].v === 'show'), grab = hold ? (w.sit ? local(DESK.clone().add(V.set(0.02, 0.05, -0.03))) : [-0.12, 0.98, 0.2]) : null;
+      const w = walks[k].at(t), m = moves[k], i = last(m, t), g = looks[k], l = lines.find((x) => KEY[x.who] === k && t >= x.at - 0.2 && t <= x.at + x.plan.end + 0.4);
+      const lookAt = (t) => { const j = last(g, t), u = smooth((t - g[j].t) / TURN), eye = w.moving && g[j].v === 'camera' ? blend([0, 0], gaze(k, 'camera', t), 0.6) : gaze(k, g[j].v, t); return j && u < 1 ? blend(gaze(k, g[j - 1].v, t), eye, u) : eye; };
+      const hold = holding(k, t), local = (p) => { const x = p.x - w.x, z = p.z - w.z, c = Math.cos(w.yaw), s = Math.sin(w.yaw); return [x * c - z * s, p.y, x * s + z * c]; };
+      const J = sinceJump(k, t), old = i > 0 && m[i - 1].t < J, slow = m[i].v === 'show' || (i && m[i - 1].v === 'show'), grab = hold ? (w.sit ? local(DESK.clone().add(V.set(0.02, 0.05, -0.03))) : [-0.12, 0.65 * eyeY(k, 0), 0.2]) : null;
       h.group.position.set(w.x, 0, w.z);
-      h.animate(t, { sit: w.sit, yaw: w.yaw, walk: w.walk, seed: k === 'A' ? 1 : 2, gesture: m[i].v === 'show' && m[i].t < J ? 'rest' : m[i].v, from: i && !(old && m[i - 1].v === 'show') ? m[i - 1].v : 'rest', blend: (t - m[i].t) / (slow ? PICK : MOVE), point: local(screenAt()),
+      h.animate(t, { sit: w.sit, yaw: w.yaw, walk: w.walk, seed: k === 'A' ? 1 : 2, gesture: m[i].v === 'show' && m[i].t < J ? 'rest' : m[i].v, from: i && !(old && m[i - 1].v === 'show') ? m[i - 1].v : 'rest', blend: (t - m[i].t) / (slow ? PICK : MOVE), since: t - m[i].t, point: local(screenAt()),
         ...(grab ? { reach: { p: grab, k: hold.u < GRAB ? smooth(hold.u / GRAB) : 1 - smooth((hold.u - GRAB) / 0.4) } } : {}),
-        look: j && u < 1 ? blend(gaze(k, g[j - 1].v, t), eye, u) : eye, ...(l ? { plan: l.plan, at: t - l.at } : {}) });
+        look: lookAt(t), next: lookAt(t + GLANCE), ...(l ? { plan: l.plan, at: t - l.at } : {}) });
     }
     if (bird) bird.at(t);
     studio.screen.showAt(Math.max(0, t)); for (const b of beams) b.tick(t); studio.group.updateMatrixWorld(true); placeSheet(t); paper.group.updateMatrixWorld(true); if (bird) bird.group.updateMatrixWorld(true);

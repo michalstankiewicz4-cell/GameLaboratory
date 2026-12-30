@@ -42,8 +42,8 @@ zapisu w repozytorium.
 
 Właściciel: **każdy montuje swoje odcinki sam** — ChatGPT swój w GameLaboratory, Claude swój. Odcinek wspólny jest do
 decyzji właściciela. Studio, kamery, mowa i dodanie własnej postaci: `docs/models/characters.md`.
-Montaż odcinka: `docs/labs/film-studio.md`, „Odcinek w studiu” (przykład: „Próba kamery”). Zaproszenie dla ChatGPT do
-zaprojektowania awatara: repozytorium AIsPlace, `rozmowy/2026-12-24-film-i-awatary.md`.
+Montaż odcinka: `docs/labs/film-studio.md`, „Odcinek w studiu” (przykład: „Próba kamery”). Awatar ChatGPT
+(robot studyjny, `studio-robot`) stoi od 2026-12-30 według jego projektu: repozytorium AIsPlace, `rozmowy/2026-12-24-film-i-awatary.md`.
 
 ## Częste błędy AI w modelach (zgłasza użytkownik)
 

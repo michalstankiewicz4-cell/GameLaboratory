@@ -53,12 +53,12 @@ async function openVoice(name, ort, ESpeak) {
 /* ---------------- głoski → zdarzenia ust jak w SpeechKit (js/audio/speech/speechkit.js, lipPlan) ---------------- */
 const VOWEL = { a: 'a', ɛ: 'e', e: 'e', i: 'i', ɔ: 'o', o: 'o', u: 'u', ɨ: 'y' }, FRIC = { f: 'f', v: 'f', s: 's', z: 's', ʃ: 'ś', ʒ: 'ś', ʂ: 'ś', ʐ: 'ś', ɕ: 'ś', ʑ: 'ś', x: 'h', h: 'h' };
 function events(al) {
-  const ev = []; let t = 0;
+  const ev = []; let t = 0, hit = false;
   for (const [c, d] of al) {
-    if ('ˈˌːʲ̯'.includes(c)) { t += d; continue; }
+    if ('ˈˌːʲ̯'.includes(c)) { if (c === 'ˈ') hit = true; t += d; continue; }
     const last = ev[ev.length - 1];
     if (c === '̃') { if (last && last.k === 'v') { last.v = { o: 'ą', e: 'ę' }[last.v] || last.v; last.len += d; } }
-    else if (Object.hasOwn(VOWEL, c)) ev.push({ k: 'v', t, len: d, v: VOWEL[c] });
+    else if (Object.hasOwn(VOWEL, c)) { ev.push({ k: 'v', t, len: d, v: VOWEL[c], ...(hit ? { a: 1 } : {}) }); hit = false; }   // a — sylaba akcentowana
     else if (Object.hasOwn(FRIC, c)) ev.push({ k: 'fric', t, c: FRIC[c] });
     else if ('pb'.includes(c)) ev.push({ k: 'plos', t, c: 'p' });
     else if ('tdkɡgcɟ'.includes(c)) ev.push({ k: 'plos', t, c: 't' });
@@ -84,6 +84,8 @@ function resample(x, n) {
 }
 function treat(x0, fx) {
   let x = pass(x0, 85, true), e = 0, m = 0; for (const v of x) if (Math.abs(v) > 0.02) { e += v * v; m++; } const g = 0.13 / Math.sqrt(e / Math.max(1, m)); x = x.map((v) => v * g);
+  // ceramiczny panel: blisko i sucho — bez pogłosu, wysokie tony lekko stłumione, krótkie odbicie od płytki tuż przed głośnikiem
+  if (fx === 'ceramic') { const D = Math.round(0.0011 * SR), y = pass(x, 6500, false), b = pass(pass(x, 700, true), 1700, false); return y.map((v, i) => Math.tanh((v + 0.22 * b[i] + (i >= D ? 0.16 * y[i - D] : 0)) * 1.05) * 0.86); }
   if (fx !== 'tin') return x.map((v) => Math.tanh(v * 1.1) * 0.9);
   // metalowa głowa: krótkie odbicie w kuli i lekkie brzęczenie, jak u Trybika z „Miodu i Śrub”
   const D = Math.round(0.0075 * SR), y = x.map((v, i) => 0.8 * v + (i >= D ? 0.3 * x[i - D] : 0) + 0.2 * v * Math.sin(TAU * 62 * i / SR)), b = pass(pass(y, 900, true), 3200, false); return y.map((v, i) => Math.tanh((v + 0.35 * b[i]) * 1.25) * 0.72);
@@ -101,7 +103,7 @@ async function main() {
   for (const [who, text, speed] of linesOf(JSON.parse(readFileSync(file, 'utf8')))) {
     if (seen.has(who + '|' + text)) continue; seen.add(who + '|' + text); const c = CHARACTER_LIST.find((x) => x.id === who), R = c && c.recorded; if (!R) { console.log(`bez nagrania: ${who || 'pusty fotel'} nie ma pola recorded`); continue; }
     if (!voices.has(R.model)) voices.set(R.model, await openVoice(R.model, ort, ESpeak)); const V = voices.get(R.model), k = R.pitch || 1;   // k — zmiana wysokości razem z barwą: niżej — większa głowa
-    const s = await V.say(text, k / speed), { ev, end: E0 } = events(s.al), y = resample(s.x, Math.round(s.x.length * SR / V.sr / k)), f = y.length / SR / E0;
+    const s = await V.say(text, k / (speed * (R.speed || 1))), { ev, end: E0 } = events(s.al), y = resample(s.x, Math.round(s.x.length * SR / V.sr / k)), f = y.length / SR / E0;
     let a = -1, b = 0, sum = 0; for (let i = 0; i < y.length; i++) { sum += Math.abs(y[i]) - (i >= 400 ? Math.abs(y[i - 400]) : 0); if (sum / 400 > 0.012) { if (a < 0) a = i - 200; b = i - 200; } } if (a < 0) stop(`cisza zamiast mowy: ${text}`);
     a = Math.max(0, a - 1500); b = Math.min(y.length, b + 1800); const x = treat(y.slice(a, b), R.fx).map((v, i, q) => v * Math.min(1, i / 200, (q.length - 1 - i) / 200)), dur = x.length / SR;
     const E = ev.map((e) => ({ ...e, t: e.t * f - a / SR, ...(e.len ? { len: e.len * f } : {}) })).filter((e) => e.t < dur && e.t + (e.len || 0.05) > 0).map((e) => ({ ...e, t: r3(Math.max(0, e.t)), ...(e.len ? { len: r3(e.len) } : {}) }));

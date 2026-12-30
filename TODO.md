@@ -26,13 +26,23 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
     grafiki do włączania i wyłączania, pomiary zapisywane w tabelce ze statystykami do porównywania; specjalne sceny do
     mierzenia konkretnych rzeczy albo mieszane, albo wczytanie własnej sceny.
 - **Wydajność silnika** — podstawa zrobiona (`CHANGELOG.md`), zostaje:
-  - [ ] Później, jeśli będzie warto (właściciel): przejście na WebGPU — łatki shaderów (miękkie cienie, wiatr,
-    przeświecanie) są tylko pod WebGL, więc to duży zwrot (x).
   - [ ] Do rozważenia: fasady miasta (`city/bake.js`, ~2 s) i teren w wątku; dalsza kaskada odświeżana rzadziej
     wymagałaby zmiany w rysowaniu cieni Three.
 - **Cienie** (właściciel, 2026-12-04): kaskady, miękki półcień, cień kontaktowy i przeświecanie są (0.153.0, 0.158.0), zostaje:
   - Laboratoria z własnym słońcem (budowle, przekształcenia, budynki, studio, stwory, jaskinie) — jeszcze jedna mapa
     cienia; przejście na `createSun` przy okazji zmian w nich.
+
+## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)
+Duży zwrot (x): Three.js r186 ma `WebGPURenderer`, ale nasze shadery są w GLSL i wchodzą w materiały przez `onBeforeCompile`, czego on nie obsługuje.
+Kolejność (propozycja Claude'a, nic nie zaczęte):
+- [ ] **Spis shaderów**: własny GLSL ma 114 plików (stan 2026-12-30) — które (materiały z łatkami, efekty, niebo, woda, potok kamery) i który da się zapisać w TSL (węzły Three,
+  działają na WebGPU i na WebGL2), a który wymaga WGSL. Najpierw decyzja „Wygląd jako osobna część silnika” (niżej), bo wyznacza, gdzie shadery mają leżeć.
+- [ ] **Próba na jednym laboratorium** z małą liczbą shaderów: ten sam obraz i pomiar klatek obok siebie. Wzór w repozytorium: „Skraj lasu” i „Kraina
+  wulkanu” działają na WebGPU (osobne projekty z własnym Three.js).
+- [ ] **Przeglądarki bez WebGPU**: `WebGPURenderer` przechodzi wtedy na WebGL2, więc shadery w TSL działają dalej, a obliczenia na karcie (compute) nie.
+- [ ] **Dopiero potem reszta**, rodzina po rodzinie: materiały, światło i cienie, efekty, woda i niebo, potok kamery.
+- [ ] **Kontrola jakości**: przeglądarka testowa bez karty graficznej nie ma dziś WebGPU, więc trzeba znaleźć sposób sprawdzania.
+- Zysk: obliczenia na karcie (cząstki, roślinność, ciecze), więcej obiektów bez obciążania procesora.
 
 ## Do obgadania — tematy od właściciela (2026-11-21…26)
 Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje. ✔ — jest, ◐ — częściowo, ○ — brak.
@@ -273,6 +283,9 @@ Stan po pełnym przeglądzie 2026-12-24 (doktor 1.21.0, 650 modeli); dziury i mi
 - [ ] Migotanie zlicowanych ścian: hauler (ten sam materiał, prawie niewidoczne), `mech/brake-1`, prasa złomu (pasy i tłoczyska na płycie), wieżowce (Chłodna 51, Chmielna 69, Emilii Plater 49, Jerozolimskie 54, Złota 44), kilka styków linii akceleratora.
 - [ ] Wiszące części: scribe (korona), constructor (lampa), scout (antena), skimmer (kabina), amfibia (głowica).
 - [ ] Orzeł: działko 40 mm zasłonięte w części łuku.
+
+- [ ] Doktor: „zfight” porównuje płaszczyzny liczone od początku układu, więc dwie prawie równoległe, zakrzywione warstwy oddalone o ponad milimetr mogą
+  wyjść jako jedna (pierścień robota studyjnego). Poprawka: sprawdzić odległość warstw w miejscu, gdzie się nakładają; potem przejrzeć wzorzec wszystkich modeli.
 
 ## Grafika (do oceny)
 - [ ] Mgławica w tle laboratorium ciał niebieskich ciemniejsza po przejściu na grafikę Battle.

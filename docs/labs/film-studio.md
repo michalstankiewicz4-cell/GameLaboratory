@@ -97,7 +97,8 @@ tylko plan, którego film używa.
   (`params.track` −1…1; klucze to przejazd). Każdą można obrócić (`params.pan`, `params.tilt`) i zmienić jej ogniskową.
   Ostrość „auto” idzie na oczy prowadzącego. Kamery są ustawione pod pełną klatkę (`sensor: "ff"`).
 - **Prowadzący** (`world.studio.hostA`, `hostB`; `""` — pusty fotel): postacie z `docs/models/characters.md`, z własnym głosem.
-- **Kwestie** (`lines`, `who`: `hostA` | `hostB`): `gesture` — gest postaci na czas kwestii; `look` — `camera` (kamera, która
+- **Kwestie** (`lines`, `who`: `hostA` | `hostB`): `gesture` — gest postaci na czas kwestii (lista: `docs/models/characters.md`; `present` — przejście
+  z rozmowy do pokazu na ekranie); `look` — `camera` (kamera, która
   akurat filmuje; po cięciu głowa odwraca się do następnej), `partner`, `screen` albo `table`. Kto słucha, patrzy na
   mówiącego. Głos jest tak samo głośny z każdej kamery, jak z mikrofonu przy ubraniu.
 - **`say`** — zapis do wymowy, gdy różni się od napisu: `"text": "Jestem Claude"`, `"say": "Jestem Klod"`. Działa też na drodze.

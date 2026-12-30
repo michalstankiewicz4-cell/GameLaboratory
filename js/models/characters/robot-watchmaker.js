@@ -24,12 +24,12 @@ import { build as crushedCan } from '../junkyard/items/can-crushed.js';
 import { mouthAt } from '../../scripts/lipsync.js';
 import { blinkAt } from '../../render/video/crt-face.js';
 import { GESTURES, listed } from './list.js';
+import { clamp, fin, mix, sm, between, handOf as hand, solveArm, stepLegs, okPlan, loudAt as loud } from './rig.js';
 
-export const info = { id: 'robot-watchmaker', name: listed('robot-watchmaker').name, namePl: listed('robot-watchmaker').namePl, version: '1.2.0', height: 1.6 };
+export const info = { id: 'robot-watchmaker', name: listed('robot-watchmaker').name, namePl: listed('robot-watchmaker').namePl, version: '1.2.1', height: 1.6, eyes: { sit: 1.2, stand: 1.505 }, perch: { head: [0, 0.103, -0.1], shoulder: [0.195, -0.297, -0.1] } };   // oczy i miejsca dla ptaka — dla studia
 export { GESTURES };
 const D = { ankle: 0.075, shin: 0.4, thigh: 0.38, hipX: 0.085, shX: 0.19, shY: 0.375, arm: 0.26, fore: 0.25, neck: 0.44, head: 0.62, seat: 0.55, R: 0.125 };
 const STAND = D.ankle + D.shin + D.thigh, WARM = 0xffa04a, PI = Math.PI, TAU = PI * 2, rad = (d) => d * PI / 180;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fin = (v, d) => (Number.isFinite(v) ? v : d), mix = (a, b, k) => a + (b - a) * k, sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
 let MATS = null;
 function materials() {
@@ -215,37 +215,15 @@ export function buildRobot({ light = true } = {}) {
   const P0 = parts.map((p) => p.obj.position.clone());
 
   /* ---------------- ustawienie ---------------- */
-  const S = new THREE.Vector3(), W = new THREE.Vector3(), E = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qh = new THREE.Quaternion(), eu = new THREE.Euler(), inv = new THREE.Quaternion();
-  // ręka: dwa człony do nadgarstka (układ bioder), łokieć w dół, na zewnątrz i do tyłu; poza zasięgiem — ręka wyprostowana
-  function arm(k, h) {
-    const H = hands[k], s = H.s; spine.updateMatrix(); m4.copy(spine.matrix).invert(); inv.copy(spine.quaternion).invert();
-    W.fromArray(h.p).applyMatrix4(m4); S.copy(H.sh.userData.base); u.subVectors(W, S); const L = clamp(u.length(), 0.06, D.arm + D.fore - 0.002); u.normalize(); W.copy(S).addScaledVector(u, L);
-    const c = (L * L + D.arm ** 2 - D.fore ** 2) / (2 * L), e = Math.sqrt(Math.max(0, D.arm ** 2 - c * c));
-    v.set(s * 0.55, -0.8, -0.45); v.addScaledVector(u, -v.dot(u)); if (v.lengthSq() < 1e-6) v.set(0, 0, -1).addScaledVector(u, u.z); v.normalize(); E.copy(S).addScaledVector(u, c).addScaledVector(v, e);
-    Y.subVectors(S, E).normalize(); n.subVectors(W, E); X.crossVectors(n, Y).negate(); if (X.lengthSq() < 1e-9) X.set(1, 0, 0); X.normalize(); Z.crossVectors(X, Y); H.sh.quaternion.setFromRotationMatrix(m4.makeBasis(X, Y, Z));
-    n.normalize().applyQuaternion(q.copy(H.sh.quaternion).invert()); H.el.rotation.set(Math.atan2(-n.z, -n.y), 0, 0);
-    // dłoń ustawiana w układzie bioder, nie przedramienia (leży płasko na stole przy każdym ugięciu)
-    qh.setFromEuler(eu.set(h.r[0], h.r[1], h.r[2], 'YXZ')); H.wr.quaternion.copy(H.el.quaternion).invert().multiply(q).multiply(inv).multiply(qh);
-    const cu = clamp(h.curl, 0, 1); for (const [f1, f2, w] of H.F) { f1.rotation.x = cu * 1.15 * w; f2.rotation.x = cu * 1.35 * w + 0.12; }
-  }
-  const hand = (h, d) => { const o = h && typeof h === 'object' ? h : {}, vec = (a, b) => (Array.isArray(a) && a.length === 3 && a.every(Number.isFinite) ? a : b); return { p: vec(o.p, d.p), r: vec(o.r, d.r), curl: fin(o.curl, d.curl) }; };
   const restHand = (s, sit) => ({ p: [mix(s * 0.235, s * 0.12, sit), mix(-0.09, 0.235, sit), mix(0.03, 0.31, sit)], r: [mix(1.35, 0, sit), mix(0, -s * 0.5, sit), 0], curl: mix(0.35, 0.18, sit) });
   const ex = new Map(slide.map(([j]) => [j, new THREE.Vector3()]));   // przesunięcie stawów przy rozkładaniu
-  // średnia dwóch ustawień (liczby i listy liczb; pola tylko w jednym — z drugiej strony spoczynek 0)
-  const between = (a, b, k) => { const r = {}; for (const f of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[f], y = b[f]; r[f] = Array.isArray(x) || Array.isArray(y) ? (x || y).map((_, i) => mix(x ? x[i] : 0, y ? y[i] : 0, k)) : typeof (x ?? y) === 'number' ? mix(x ?? (f === 'pupil' ? 0.3 : 0), y ?? (f === 'pupil' ? 0.3 : 0), k) : x && y && typeof x === 'object' ? between(x, y, k) : y ?? x; } return r; };
   let cur = {}, lift = 0;
   function pose(p = {}) {
     cur = p; const sit = clamp(fin(p.sit, 0), 0, 1), t = fin(p.t, 0), lk = Array.isArray(p.look) ? p.look : [0, 0], fb = clamp(fin(p.feet, 0.2), -0.3, 0.7), drop = Math.asin(clamp((D.seat - D.ankle - D.shin * Math.cos(fb)) / D.thigh, -0.9, 0.9));
     g.rotation.y = fin(p.yaw, g.rotation.y); hips.position.y = mix(STAND, D.seat, sit) + lift;
     // nogi: na siedząco udo opada o drop, goleń cofnięta o fb (stopy bliżej fotela), stopa płasko na podłodze
     const hip = sit * (PI / 2 - drop), wk = p.walk && typeof p.walk === 'object' ? clamp(fin(p.walk.k, 0), 0, 1) * (1 - sit) : 0; let apron = hip;
-    if (wk > 0) {   // chód: krok 0,5 m, podparcie 62 % cyklu; kąty z położenia stopy (dwie kości), biodra niżej i kołyszą się dwa razy na cykl
-      const STEP = 0.5, DUTY = 0.62, ph = fin(p.walk.s, 0) / (2 * STEP), a = DUTY * STEP; hips.position.y = STAND + lift - wk * (0.05 + 0.012 * Math.cos(ph * TAU * 2)); apron = 0;
-      legs.forEach((L, i) => {
-        const c = (((ph + i * 0.5) % 1) + 1) % 1, st = c < DUTY, u = st ? c / DUTY : sm((c - DUTY) / (1 - DUTY)), z = wk * a * (st ? 1 - 2 * u : 2 * u - 1), y = st ? 0 : wk * 0.085 * Math.sin(PI * (c - DUTY) / (1 - DUTY)), dy = hips.position.y - lift - D.ankle - y;
-        const d = clamp(Math.hypot(z, dy), 0.2, D.thigh + D.shin - 0.001), al = Math.acos(clamp((D.thigh ** 2 + d * d - D.shin ** 2) / (2 * D.thigh * d), -1, 1)), kn = PI - Math.acos(clamp((D.thigh ** 2 + D.shin ** 2 - d * d) / (2 * D.thigh * D.shin), -1, 1)), th = Math.atan2(z, dy) + al;
-        L.th.rotation.x = -th; L.kn.rotation.x = kn; L.an.rotation.x = th - kn; apron = Math.max(apron, th);
-      });
+    if (wk > 0) { const r = stepLegs(legs, D, { stand: STAND, s: fin(p.walk.s, 0), k: wk, step: 0.5, lift: 0.085, sink: 0.05, sway: 0.012 }); hips.position.y = r.hips + lift; apron = r.apron;
     } else for (const L of legs) { L.th.rotation.x = -hip; L.kn.rotation.x = hip + fb * sit; L.an.rotation.x = -fb * sit; }
     J.skirt.rotation.x = -apron * 0.97; J.skirt.position.z = J.skirt.userData.base.z + 0.0 * sit;
     spine.rotation.set(clamp(fin(p.lean, 0), -0.4, 0.6), clamp(fin(p.twist, 0), -0.6, 0.6), 0);
@@ -258,13 +236,10 @@ export function buildRobot({ light = true } = {}) {
     // mechanizm: koło napędowe i zębnik z kołem — obroty odwrotnie do liczby zębów; balans 2,5 Hz; koronka i uszy z myślenia
     const wd = fin(p.wind, 0); w1.rotation.z = t * 0.25; g2.rotation.z = -t * 0.25 * 60 / 12 + aw * (1 + 60 / 12) + (12 % 2 ? 0 : PI / 12); bal.rotation.z = 2.4 * Math.sin(t * TAU * 2.5);
     for (const [w, s] of earWheels) w.rotation.z = s * (Math.floor(t * 2) + sm((t * 2 % 1) * 5)) * TAU / 24; crownJ.rotation.y = wd;
-    arm('L', hand(p.handL, restHand(1, sit))); arm('R', hand(p.handR, restHand(-1, sit)));
+    solveArm(hands.L, D, spine, hand(p.handL, restHand(1, sit))); solveArm(hands.R, D, spine, hand(p.handR, restHand(-1, sit)));
   }
 
   /* ---------------- zachowanie jako funkcja czasu ---------------- */
-  // wygładzona głośność z planu ust: średnia otwarcia szczęki w oknie ±w (film pyta o dowolną chwilę — bez pamięci)
-  const loud = (plan, at, w) => { let s = 0; for (let i = -3; i <= 3; i++) s += mouthAt(plan, at + i / 3 * w).jawOpen; return s / 7 / 0.4; };
-  const okPlan = (pl) => !!pl && Array.isArray(pl.ev) && Number.isFinite(pl.end);
   function animate(t, o = {}) {
     t = fin(t, 0); const sit = clamp(fin(o.sit, 0), 0, 1), seed = fin(o.seed, 1), known = (v) => (typeof v === 'string' && Object.hasOwn(GESTURES, v) ? v : 'rest'), says = okPlan(o.plan) && Number.isFinite(o.at) && o.at > -0.1 && o.at < o.plan.end + 0.3;
     const mo = says ? mouthAt(o.plan, o.at) : null, talk = says ? clamp(mo.jawOpen / 0.5, 0, 1) : 0, beat = says ? clamp(loud(o.plan, o.at, 0.14), 0, 1) : 0, on = says ? sm((o.at + 0.1) / 0.4) * sm((o.plan.end + 0.3 - o.at) / 0.4) : 0;
@@ -282,7 +257,7 @@ export function buildRobot({ light = true } = {}) {
     if (ge === 'wave') { to(Rh, [-0.29, 0.54, 0.17], [-1.45, 0, 0.35 * Math.sin(t * 7)], 0.04); p.look[0] -= 0.08; p.tilt += 0.08; p.brow = 0.8; }
     // kartka w prawej dłoni obok twarzy: palce za kartką, wnętrze dłoni do widza
     if (ge === 'show') { to(Rh, [-0.25, 0.34, 0.33], [-1.68, 0.12, 0.08 + sw(0.9, 0.02, 0)], 0.06); p.tilt += 0.1; p.look[0] -= 0.05; p.brow = 0.6; p.lean += 0.04; }
-    if (ge === 'point') {   // otwarta dłoń ku celowi (z tej strony, po której jest cel)
+    if (ge === 'point' || ge === 'present') {   // otwarta dłoń ku celowi (z tej strony, po której jest cel)
       const g0 = Array.isArray(o.point) && o.point.length === 3 && o.point.every(Number.isFinite) ? o.point : [-1, 0.6, 0.4], s = g0[0] > 0 ? 1 : -1, S0 = [s * D.shX, D.shY, 0], hy = g0[1] - hipY, dir = [g0[0] - S0[0], hy - S0[1], g0[2] - S0[2]], n = Math.hypot(...dir) || 1, r = 0.42 + 0.02 * beat;
       to(s > 0 ? L : Rh, dir.map((d, i) => S0[i] + d / n * r), [-Math.asin(clamp(dir[1] / n, -1, 1)), Math.atan2(dir[0], dir[2]), s * 1.1], 0.08); p.twist += s * 0.14; p.brow = 0.5;
     }
