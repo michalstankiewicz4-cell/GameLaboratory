@@ -2,11 +2,10 @@
 // otwarte” i karta wybranego miejsca z wejściem do laboratorium albo sceny.
 //   createSide(places, { visit(i), enter(i), orbit(), changed(), categoryName }) → { update(wybrane), filter(), reset(), list() }
 import { drawer } from '../drawer.js';
-import { el } from './dom.js';
+import { el, short } from './dom.js';
 
 const { t, CATALOG } = window.LabMenu, $ = (id) => document.getElementById(id);
 const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
-const short = (name) => name.replace(/^Laboratorium\s/, 'Lab. ');
 
 export function createSide(places, { visit, enter, orbit, changed, categoryName }) {
   const search = $('fSearch'), active = () => document.body.dataset.view === 'globe';
@@ -29,7 +28,7 @@ export function createSide(places, { visit, enter, orbit, changed, categoryName 
     if (!list.length) return [el('p', '', t('No place matches.', 'Żadne miejsce nie pasuje.'))];
     return list.map((p) => {
       const b = el('button', p.i === at ? 'on' : ''); b.type = 'button'; b.dataset.cat = p.cat;
-      b.append(el('span', '', short(p.name)), el('small', '', p.place));
+      b.append(el('span', '', short(p.name)));
       b.addEventListener('click', () => visit(p.i));
       return b;
     });
@@ -56,13 +55,13 @@ export function createSide(places, { visit, enter, orbit, changed, categoryName 
     go.addEventListener('click', (e) => { if (p.blank || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); enter(p.i); });
     back.href = '#'; back.addEventListener('click', (e) => { e.preventDefault(); orbit(); });
     cta.append(go, back);
-    txt.append(el('h1', '', p.name), el('p', 'where', `${p.place} · ${p.why}`), el('p', 'lead', p.desc), cta);
+    txt.append(el('h1', '', p.name), el('p', 'where', p.cats.map(categoryName).join(' · ')), el('p', 'lead', p.desc), cta);
     c.replaceChildren(art, txt); c.scrollTop = 0;
   }
   const touch = matchMedia('(pointer: coarse)').matches;
   function hint() {
     $('hint').textContent = at < 0
-      ? t(`Drag to turn the globe. ${touch ? 'Pinching' : 'The wheel'} zooms, a marker takes you there.`, `Przeciągnij, żeby obrócić glob. ${touch ? 'Rozsunięcie palców' : 'Kółko'} przybliża, kliknięcie znacznika prowadzi na miejsce.`)
+      ? t(`Drag to turn the planet. ${touch ? 'Pinching' : 'The wheel'} zooms, a model or a name takes you closer.`, `Przeciągnij, żeby obrócić planetę. ${touch ? 'Rozsunięcie palców' : 'Kółko'} przybliża, kliknięcie modelu albo nazwy podlatuje bliżej.`)
       : places[at].blank ? t('Drag to look around.', 'Przeciągnij, żeby się rozejrzeć.') : t('Drag to look around. Zoom in once more to go in.', 'Przeciągnij, żeby się rozejrzeć. Przybliż jeszcze raz, żeby wejść.');
   }
 

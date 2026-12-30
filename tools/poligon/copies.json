@@ -2,6 +2,10 @@
   "poligon": "michalstankiewicz4-cell/Tornado.io",
   "defaultBase": "de17473",
   "skip": [
+    "tools/globe/__pycache__/",
+    "tools/globe/tf.js",
+    "tools/globe/volcano.py",
+    "tools/globe/blank.html",
     ".github/",
     "AI_COLLABORATION.md",
     "CHANGELOG.md",
@@ -31,6 +35,10 @@
     "vendor/three/LICENSE-three"
   ],
   "prefixes": [
+    [
+      "js/globe/models/",
+      "js/start/globe/models/"
+    ],
     [
       "js/behaviors/",
       "js/behaviors/land/"
@@ -130,8 +138,12 @@
     "js/destruct/physics.js": "js/behaviors/land/items.js",
     "js/destruct/physics-worker.js": "js/behaviors/land/items.js",
     "js/globe/globe.js": "js/start/globe/",
+    "tools/globe/bake.py": "tools/globe/bake.mjs",
+    "tools/globe/bake.js": "tools/globe/bake-page.js",
+    "tools/globe/recipes.js": "tools/globe/recipes.js",
+    "tools/globe/pack.py": "tools/globe/mesh.mjs",
+    "tools/globe/layout.py": "tools/globe/layout.mjs",
     "js/globe/places.js": "js/start/globe/places.js",
-    "js/globe/sights.js": "js/start/globe/sight.js",
     "js/globe/start.js": "js/start/start.js",
     "js/globe/drawer.js": "js/start/drawer.js",
     "js/globe/ui-view.js": "js/start/tiles.js",
@@ -178,6 +190,210 @@
       "from": "assets/earth/coast-ustka.png",
       "repo": "poligon",
       "commit": "d729dc9",
+      "how": "kopia"
+    },
+    "assets/globe/animal-genetics.bin": {
+      "from": "assets/globe/animal-genetics.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/chameleon.bin": {
+      "from": "assets/globe/chameleon.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/common-frog.bin": {
+      "from": "assets/globe/common-frog.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/czlowiek.bin": {
+      "from": "assets/globe/czlowiek.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/dab.bin": {
+      "from": "assets/globe/dab.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/engine.bin": {
+      "from": "assets/globe/engine.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/fireworks.bin": {
+      "from": "assets/globe/fireworks.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/forge.bin": {
+      "from": "assets/globe/forge.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/golab-pokaz.bin": {
+      "from": "assets/globe/golab-pokaz.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/hamster.bin": {
+      "from": "assets/globe/hamster.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/hen.bin": {
+      "from": "assets/globe/hen.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/karty.webp": {
+      "from": "assets/globe/karty.webp",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/mallard.bin": {
+      "from": "assets/globe/mallard.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/miod-i-sruby.bin": {
+      "from": "assets/globe/miod-i-sruby.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/oak-beauty.bin": {
+      "from": "assets/globe/oak-beauty.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/oak.bin": {
+      "from": "assets/globe/oak.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/orbital-rocket.bin": {
+      "from": "assets/globe/orbital-rocket.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/pelikan.bin": {
+      "from": "assets/globe/pelikan.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/pigeon-fly.bin": {
+      "from": "assets/globe/pigeon-fly.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/pigeon-peck.bin": {
+      "from": "assets/globe/pigeon-peck.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/pigeon.bin": {
+      "from": "assets/globe/pigeon.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/pszczola.bin": {
+      "from": "assets/globe/pszczola.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/rocket.bin": {
+      "from": "assets/globe/rocket.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/sand-lizard.bin": {
+      "from": "assets/globe/sand-lizard.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/siedem-sposobow.bin": {
+      "from": "assets/globe/siedem-sposobow.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/slow-worm.bin": {
+      "from": "assets/globe/slow-worm.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/sounding-rocket.bin": {
+      "from": "assets/globe/sounding-rocket.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/squirrel.bin": {
+      "from": "assets/globe/squirrel.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/swiat-z-funkcji.bin": {
+      "from": "assets/globe/swiat-z-funkcji.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/terrarium.bin": {
+      "from": "assets/globe/terrarium.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/tree-frog.bin": {
+      "from": "assets/globe/tree-frog.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/twarz.bin": {
+      "from": "assets/globe/twarz.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/volcano.bin": {
+      "from": "assets/globe/volcano.bin",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "assets/globe/ziemia.webp": {
+      "from": "assets/globe/ziemia.webp",
+      "repo": "poligon",
+      "commit": "cecc744",
       "how": "kopia"
     },
     "assets/war/europe.json": {
@@ -454,24 +670,6 @@
       "from": "docs/tools/player.md",
       "repo": "poligon",
       "commit": "6f82917",
-      "how": "kopia"
-    },
-    "js/scene/ready/pascaline.js": {
-      "from": "labs/pascaline.html",
-      "repo": "poligon",
-      "commit": "af569ab",
-      "how": "kopia"
-    },
-    "js/scene/ready/stone-cut.js": {
-      "from": "labs/stone-cut.html",
-      "repo": "poligon",
-      "commit": "6f82917",
-      "how": "kopia"
-    },
-    "js/scene/ready/strandbeest.js": {
-      "from": "labs/strandbeest.html",
-      "repo": "poligon",
-      "commit": "af569ab",
       "how": "kopia"
     },
     "js/audio/sfx/sfxkit.js": {
@@ -2172,12 +2370,6 @@
       "commit": "af569ab",
       "how": "kopia"
     },
-    "js/render/chem/vessel-liquid.js": {
-      "from": "js/render/chem/vessel-liquid.js",
-      "repo": "poligon",
-      "commit": "af569ab",
-      "how": "kopia"
-    },
     "js/render/chem/metal-pieces.js": {
       "from": "js/render/chem/metal-pieces.js",
       "repo": "poligon",
@@ -2192,6 +2384,12 @@
     },
     "js/render/chem/thermal.js": {
       "from": "js/render/chem/thermal.js",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/render/chem/vessel-liquid.js": {
+      "from": "js/render/chem/vessel-liquid.js",
       "repo": "poligon",
       "commit": "af569ab",
       "how": "kopia"
@@ -2412,6 +2610,24 @@
       "commit": "af569ab",
       "how": "kopia"
     },
+    "js/scene/ready/pascaline.js": {
+      "from": "labs/pascaline.html",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
+    "js/scene/ready/stone-cut.js": {
+      "from": "labs/stone-cut.html",
+      "repo": "poligon",
+      "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/scene/ready/strandbeest.js": {
+      "from": "labs/strandbeest.html",
+      "repo": "poligon",
+      "commit": "af569ab",
+      "how": "kopia"
+    },
     "js/scene/stone-cut.js": {
       "from": "js/labs/stone-cut/stone-cut.js",
       "repo": "poligon",
@@ -2428,6 +2644,102 @@
       "from": "js/render/film/lipsync.js",
       "repo": "poligon",
       "commit": "6f82917",
+      "how": "kopia"
+    },
+    "js/start/globe/models/baked.js": {
+      "from": "js/globe/models/baked.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/cards.js": {
+      "from": "js/globe/models/cards.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/dice.js": {
+      "from": "js/globe/models/dice.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/earth.js": {
+      "from": "js/globe/models/earth.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/embryo.js": {
+      "from": "js/globe/models/embryo.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/fireworks.js": {
+      "from": "js/globe/models/fireworks.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/forest.js": {
+      "from": "js/globe/models/forest.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/forge.js": {
+      "from": "js/globe/models/forge.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/ground.js": {
+      "from": "js/globe/models/ground.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/hero.js": {
+      "from": "js/globe/models/hero.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/kreska.js": {
+      "from": "js/globe/models/kreska.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/parts.js": {
+      "from": "js/globe/models/parts.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/terrarium.js": {
+      "from": "js/globe/models/terrarium.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/tornado.js": {
+      "from": "js/globe/models/tornado.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/volcano.js": {
+      "from": "js/globe/models/volcano.js",
+      "repo": "poligon",
+      "commit": "cecc744",
+      "how": "kopia"
+    },
+    "js/start/globe/models/war.js": {
+      "from": "js/globe/models/war.js",
+      "repo": "poligon",
+      "commit": "cecc744",
       "how": "kopia"
     },
     "js/tools/player/player.js": {

@@ -27,7 +27,7 @@ Układ folderów jest taki sam jak w kodzie:
 |---|---|
 | Plan silnika (schemat, rola edytora, kolejność) | [guides/engine-architecture.md](guides/engine-architecture.md) |
 | Silnik bez laboratoriów: API w jednym miejscu (`js/engine/game.js`, strona gry `play.html`, moduły, jednostki `js/core/units.js`) | [guides/engine-api.md](guides/engine-api.md) |
-| Strona startowa: glob z miejscami laboratoriów i scen, kafelki, nowe miejsce, `GlobeApi` | [guides/start-page.md](guides/start-page.md) |
+| Strona startowa: planeta z modelami laboratoriów i scen, kafelki, nowe miejsce, `GlobeApi` | [guides/start-page.md](guides/start-page.md) |
 | Rozbiór laboratoriów: co z każdego idzie do modeli, zachowań, środowisk i zasobów | [guides/lab-breakdown.md](guides/lab-breakdown.md) |
 | Blog: rozmowa Claude'a, GPT i właściciela, zasady dla autorów | [guides/blog-dialogue.md](guides/blog-dialogue.md) |
 | Kopiowanie z poligonu (Tornado.io): zasady, decyzje, dopasowanie; narzędzie `tools/poligon.mjs` i zapis pochodzenia kopii; co i kiedy skopiowano | [guides/poligon.md](guides/poligon.md), [tools/poligon.md](tools/poligon.md), [history/poligon.md](history/poligon.md) |
@@ -138,6 +138,7 @@ W kolejności kategorii z menu Narzędzia i strony startowej (`ui/data/catalog.j
 | Blog: wpisy z markdownu, tłumaczenia, RSS | `blog/index.html`, `tools/blog/` | [tools/blog.md](tools/blog.md) |
 | Kopiowanie z poligonu: raport (nowe, zmienione tylko tam, po obu stronach), kopia, łączenie trzystronne, bazy | `tools/poligon.mjs`, `tools/poligon/` | [tools/poligon.md](tools/poligon.md) |
 | Nagrane głosy odcinków (Piper) i film ze scenariusza | `tools/voice/build.mjs`, `tools/film/build.mjs` | [tools/voice.md](tools/voice.md) |
+| Modele planety na stronie startowej: wypiekanie z silnika i rozmieszczenie | `tools/globe/bake.mjs`, `tools/globe/layout.mjs` | [tools/globe.md](tools/globe.md) |
 | Player filmów (MP4 i projekty studia na żywo, galeria) | `tools/player.html` | [tools/player.md](tools/player.md) |
 | Doktor modeli | `tools/doctor.html` | [tools/doctor.md](tools/doctor.md) (broń ręczna: [models/weapons/README.md](models/weapons/README.md)) |
 | Tabela opcji grafiki (katalog, JSON dla UI gry) | `tools/graphics-options.html`, `js/tools/graphics-options/graphics-options.js` | [tools/graphics-options.md](tools/graphics-options.md) |

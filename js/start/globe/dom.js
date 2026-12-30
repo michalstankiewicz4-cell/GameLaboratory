@@ -5,3 +5,5 @@ export function el(tag, cls, text) {
   if (text != null) e.textContent = text;
   return e;
 }
+/** krótsza nazwa na listę i pod model */
+export const short = (name) => name.replace(/^Laboratorium\s/, 'Lab. ');

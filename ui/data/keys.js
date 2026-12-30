@@ -15,8 +15,9 @@ const FLY = (where = ['Free flight', 'Swobodny lot']) => ({ title: where, keys: 
 
 export const PAGES = {
   'index.html': [{ title: ['Globe', 'Glob'], keys: [
-    [['Drag', 'Przeciągnij'], 'Turn the globe; at a place — look around', 'Obrót globu; na miejscu — rozglądanie się'],
-    [['Wheel, two fingers', 'Kółko, dwa palce'], 'Closer / farther; near a marker flies to the place, at the place goes in', 'Bliżej / dalej; blisko znacznika prowadzi na miejsce, na miejscu — wejście'],
+    [['Drag', 'Przeciągnij'], 'Turn the planet; at a model — look around', 'Obrót planety; przy modelu — rozglądanie się'],
+    [['Wheel, two fingers', 'Kółko, dwa palce'], 'Closer / farther; near a model flies to it, at the model goes in', 'Bliżej / dalej; blisko modelu podlatuje do niego, przy modelu — wejście'],
+    [['Click', 'Kliknięcie'], 'A model or a name: fly closer', 'Model albo nazwa: podlot'],
     ['Enter', 'Go into the chosen lab or scene', 'Wejście do wybranego laboratorium albo sceny'],
     ['Esc', 'Back to orbit', 'Z powrotem na orbitę'],
   ] }],

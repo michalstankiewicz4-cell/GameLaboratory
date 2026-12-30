@@ -1,6 +1,6 @@
 // Glob — kamera (js/start/globe/camera.js): patrzy na miejsce (szerokość, długość) z odległości d, z obrotem yaw
 // i nachyleniem pitch; up — wysokość celu nad ziemią. Przelot idzie po kole wielkim, a odległość zmienia się w skali
-// logarytmicznej (z orbity do kilku metrów), z łukiem w górę na dłuższych trasach.
+// logarytmicznej (z orbity do modelu), z łukiem w górę na dłuższych trasach.
 //   createCamera(camera, { size, uniforms, home, drop — o ile pikseli niżej stoi glob widziany z orbity }) → { V — stan, goal — cel, flyTo(o, sekundy), step(dt) → czy coś się zmieniło,
 //     flying(), stop(), pan(dx, dy), look(dx, dy) }
 import { RE, D2R, site, vec, latLon, angle, dot } from '../../envs/space/earth/site.js';
@@ -33,8 +33,7 @@ export function createCamera(camera, { size, uniforms: U, home, drop = 0 }) {
       [V.lat, V.lon] = latLon(va.map((x, i) => x * p + vb[i] * q));
     }
     V.d = Math.exp(Math.log(a.d) * (1 - s) + Math.log(b.d) * s + fly.arc * Math.sin(Math.PI * s));
-    const turn = b.d < 5000 ? smooth(Math.max(0, (s - 0.45) / 0.55)) : s;   // przechył dopiero przy ziemi
-    V.yaw = a.yaw + (b.yaw - a.yaw) * turn; V.pitch = a.pitch + (b.pitch - a.pitch) * turn; V.up = a.up + (b.up - a.up) * s;
+    V.yaw = a.yaw + (b.yaw - a.yaw) * s; V.pitch = a.pitch + (b.pitch - a.pitch) * s; V.up = a.up + (b.up - a.up) * s;
     if (fly.t >= 1) { fly = null; Object.assign(V, goal); }
   }
 
@@ -57,7 +56,7 @@ export function createCamera(camera, { size, uniforms: U, home, drop = 0 }) {
     camera.lookAt(0, V.up, 0);
     const aside = W > 900 ? (near ? -58 : 126) : 0, was = shift;
     shift += (aside - shift) * (fly ? Math.min(1, dt * 3) : 1);
-    const down = near ? 0 : drop, wasDown = lower;   // na orbicie pod paskiem wyszukiwania, przy miejscu na środku
+    const down = near ? (W > 900 ? 0 : -H * 0.22) : drop, wasDown = lower;   // na orbicie pod paskiem wyszukiwania, przy modelu na środku; na telefonie wyżej, bo dół zajmuje karta
     lower += (down - lower) * (fly ? Math.min(1, dt * 3) : 1);
     if (shift !== was || lower !== wasDown) dirty = true;
     camera.setViewOffset(W, H, -shift, -lower, W, H); camera.updateMatrixWorld();
@@ -75,7 +74,7 @@ export function createCamera(camera, { size, uniforms: U, home, drop = 0 }) {
   return {
     V, goal, flyTo, step, distanceFor,
     flying: () => !!fly,
-    landing: () => !!fly && fly.b.d < 5000,
+    landing: () => !!fly && fly.b.pitch < 1.4,
     stop() { if (fly) { fly = null; Object.assign(goal, V); } },
     /** obrót globu przeciąganiem: punkt pod palcem zostaje pod palcem */
     pan(dx, dy) {

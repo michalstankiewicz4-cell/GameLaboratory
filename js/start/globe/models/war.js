@@ -1,7 +1,7 @@
 /* Planeta — gra strategiczna (js/globe/models/war.js): kolumna ciężarówek, żołnierze, koszary i las z modeli gry (js/models/war/pieces.js). */
 import { THREE, kit, rnd } from './parts.js';
 import { ground, TOP } from './ground.js';
-import { buildTruck, buildSupply, buildBarrack, buildSoldier, buildTree } from '../../models/war/pieces.js';
+import { buildTruck, buildSupply, buildBarrack, buildSoldier, buildTree } from '../../../models/war/pieces.js';
 const paint = (g, c) => { const a = g.attributes.color, C = new THREE.Color(c); for (let i = 0; i < a.count; i++) if (a.getX(i) === 1 && a.getY(i) === 0 && a.getZ(i) === 1) a.setXYZ(i, C.r, C.g, C.b); return g; };
 export async function build({ R }) {
   const G = new THREE.Group(), k = kit(), y = TOP; G.add(ground('meadow', R)); const road = (u) => [-0.86 + 1.72 * u, 0.16 + 0.16 * Math.sin(u * 4.2)], dir = (u) => { const a = road(u - 0.01), b = road(u + 0.01); return Math.atan2(-(b[1] - a[1]), b[0] - a[0]); };

@@ -1,0 +1,15 @@
+// Planeta — „Krew w powiększeniu” (js/start/globe/models/blood.js): przecięta żyłka, w której płyną krwinki czerwone, białe i płytki. Wymyślone na wzór pokazu.
+import { THREE, kit, rnd } from './parts.js';
+import { ground, TOP } from './ground.js';
+
+const N = 40;
+export async function build({ R }) {
+  const G = new THREE.Group(), y = TOP + 0.5, L = 1.5, r = 0.42; G.add(ground('dark', R));
+  const wall = (a, c, o = {}) => { const g = new THREE.CylinderGeometry(a, a, L, 60, 1, true, -0.35, Math.PI + 0.7).rotateZ(Math.PI / 2), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, side: THREE.DoubleSide, ...o })); m.rotation.x = Math.PI * 1.7; m.position.y = y; m.castShadow = m.receiveShadow = true; G.add(m); }; wall(r, '#c4453a'); wall(r + 0.06, '#e59a8c');
+  const p = kit(); for (const s of [-1, 1]) p.cyl(0.03, 0.05, 0.2, '#6b7078', [s * 0.5, TOP + 0.04, -0.05]); G.add(p.mesh());
+  // krwinka czerwona: krążek wklęsły z obu stron
+  const P = []; for (let i = 0; i <= 9; i++) { const u = i / 9, h = 0.5 * Math.sqrt(Math.max(0, 1 - u * u)) * (0.207 + 2.0 * u * u - 1.123 * u ** 4); P.push([u, -h]); } for (let i = 8; i >= 0; i--) P.push([P[i][0], -P[i][1]]); const rbc = new THREE.LatheGeometry(P.map(([a, b]) => new THREE.Vector2(a, b)), 18), red = new THREE.InstancedMesh(rbc, new THREE.MeshPhysicalMaterial({ color: '#d42a22', roughness: 0.35, clearcoat: 0.4 }), N), plate = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: '#f0d9a8', roughness: 0.6 }), 12);
+  const w = kit(); w.ball(0.15, '#f1ecf6', [0, 0, 0], 1, 24); for (let i = 0; i < 60; i++) { const a = i * 2.4, u = 1 - 2 * (i + 0.5) / 60, q = Math.sqrt(1 - u * u); w.ball(0.026, i % 3 ? '#e6dcf2' : '#c9b4e6', [Math.cos(a) * q * 0.146, u * 0.146, Math.sin(a) * q * 0.146], 1, 8); } const white = w.mesh({ roughness: 0.5 }); G.add(red, plate, white); for (const o of [red, plate]) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; }
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(); let t = 2, d = 0;
+  const step = (dt) => { t += dt; d += dt * (0.1 + 0.16 * Math.max(0, Math.sin(t * 6.3)) ** 2); const put = (o, i, s, seed) => { const a = rnd(i, seed) * 6.283, q = 0.3 * Math.sqrt(rnd(i, seed + 1)), f = (rnd(i, seed + 2) + d * (1.15 - 1.6 * q)) % 1, e = Math.min(1, Math.sin(Math.PI * f) * 6); o.setMatrixAt(i, M.compose(V.set((f - 0.5) * L, y + Math.sin(a) * q, Math.cos(a) * q), Q.setFromEuler(E.set(rnd(i, 7) * 6 + t * 0.5, rnd(i, 8) * 6, rnd(i, 9) * 6 + t * 0.7)), S.setScalar(s * e + 1e-4))); }; for (let i = 0; i < N; i++) put(red, i, 0.115, 1); for (let i = 0; i < 12; i++) put(plate, i, 0.028, 11); red.instanceMatrix.needsUpdate = plate.instanceMatrix.needsUpdate = true; white.position.set(((0.3 + d * 0.8) % 1 - 0.5) * L * 0.92, y - 0.08, 0.16); white.rotation.set(t * 0.3, t * 0.2, 0); }; step(0); return { group: G, height: y + 0.5, step };
+}

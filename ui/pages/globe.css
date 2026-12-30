@@ -52,3 +52,7 @@ body[data-view="globe"] .onUi, body[data-view="ui"] .onGlobe { display: none; }
 .gCard .lead { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 body[data-view="globe"]::before { display: none; }   /* the strip under the search hides tiles while scrolling; nothing scrolls here */
 body.sceneOpen :is(#labMenu, .topSearch, .sideTog) { display: none; }
+.gMark.model { translate: -50% 0; margin-inline-start: 0; }   /* under a model: only the name, centred */
+.gMark.model i { display: none; }
+.gMark.model.noName span { display: none; }
+#globe canvas.onModel { cursor: pointer; }

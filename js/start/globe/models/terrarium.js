@@ -1,5 +1,5 @@
 /* Planeta — terrarium (js/globe/models/terrarium.js): wnętrze słoika 3 l wypieczone z laboratorium i szkło o tych samych wymiarach (jarDims). */
-import * as THREE from '../../../vendor/three/three.module.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
 import { build as baked } from './baked.js';
 import { TOP } from './ground.js';
 const K = 7.538, D = { R: 0.0785, Rn: 0.0535, yB: 0.1515, yN: 0.177, yTop: 0.182 };

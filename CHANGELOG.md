@@ -3,6 +3,19 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.223.0 — 2026-12-30 (niebieska planeta z modelami)
+
+- **Glob jak na poligonie** (właściciel): gładka, niebieska planeta zamiast zdjęć Ziemi, a na niej modele 3D. Każde laboratorium, pokaz i gotowa scena ma swój,
+  razem 104 miejsca. Miejsca z jednej grupy stoją obok siebie i łączy je delikatna linia.
+- **Nasz podział**: ptaki, gryzonie, gady i żaby są po jednym miejscu, tak jak są jedną stroną, ze wspólnym modelem kilku gatunków.
+- **Modele**: 35 miejsc ma modele skopiowane z poligonu, reszta jest nowa. Część wypieczona z prawdziwych modeli silnika (Polonez, Błyskawica, mechanizm zegarka, agaty,
+  Strandbeest, linia akceleratora), część złożona na stronie (planetarium, góra, jaskinia, miasto, pokój, atom, szkło laboratoryjne). Wiele się rusza.
+- **Tylko element UI** (właściciel): modele są w `js/start/globe/models/` i `assets/globe/`, bez wpływu na laboratoria, prefabrykaty, edytor i doktora.
+- **Obsługa**: kliknięcie modelu albo nazwy podlatuje bliżej, przeciąganie przy modelu pozwala się rozejrzeć, dalsze przybliżanie otwiera laboratorium.
+- **Szybkość**: modele wczytują się od strony, na którą patrzysz, a z orbity mają kilka razy mniej trójkątów.
+- Kod: `js/start/globe/planet.js`, nowa lista miejsc `places.js`; narzędzia bez Pythona `tools/globe/` (wypiekanie modeli, rozmieszczenie). Usunięte `sight.js`.
+- Opis: `docs/guides/start-page.md`, `docs/tools/globe.md`.
+
 ## Program 0.222.0 — 2026-12-30 (robot studyjny — postać ChatGPT)
 
 - **Druga postać prowadzącego**: `studio-robot`, zaprojektowana przez ChatGPT (AIsPlace, `rozmowy/2026-12-24-film-i-awatary.md`). Ma 1,1 m wzrostu, matową

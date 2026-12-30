@@ -37,7 +37,7 @@ Fonts
 Maps and data
 - Warsaw buildings (js/models/city/landmarks/osm-data.js) — © OpenStreetMap contributors, ODbL 1.0
   (https://opendatacommons.org/licenses/odbl/1-0/).
-- assets/earth/ — NASA Blue Marble and Black Marble images, Natural Earth coastlines (public domain).
+- assets/earth/ — NASA Blue Marble and Black Marble images, Natural Earth coastlines (public domain); assets/globe/ziemia.webp — the same image, reduced.
 - assets/war/ — Natural Earth, NOAA ETOPO1 (public domain); elevation grid taken from
   linad3d/contourlines (MIT).
 - Chemical elements (js/models/atoms/elements-data.js, elements-chem.js) — plain facts about the elements, which

@@ -1,5 +1,5 @@
 /* Planeta — kuźnia (js/globe/models/forge.js): kowadło i młotek wypieczone z laboratorium, rozżarzony kęs dołożony tutaj. */
-import * as THREE from '../../../vendor/three/three.module.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
 import { build as baked } from './baked.js';
 import { TOP } from './ground.js';
 export async function build(o) {

@@ -1,0 +1,15 @@
+// Planeta — scena „Port” (js/start/globe/models/harbour.js): nabrzeże z dźwigiem, kontenerami i latarnią, przy nim okręt z laboratorium (assets/globe/orzel.bin). Wymyślone.
+import { THREE, kit, rnd } from './parts.js';
+import { mesh } from './baked.js';
+
+const BOX = ['#c9492f', '#2f6fb0', '#e0a02e', '#3f8a5a', '#d9d5ca', '#7a4fa0'];
+export async function build() {
+  const G = new THREE.Group(), k = kit(), y = 0.12; k.box(1.7, 0.2, 0.62, '#b3aea2', [0, y - 0.1, -0.34]).box(1.72, 0.03, 0.05, '#f2c12e', [0, y, -0.03]); for (let i = 0; i < 9; i++) k.cyl(0.035, 0.035, 0.05, '#26292d', [-0.76 + i * 0.19, y - 0.06, -0.015], [Math.PI / 2, 0, 0], 14); for (let i = 0; i < 5; i++) k.cyl(0.018, 0.024, 0.05, '#33373c', [-0.72 + i * 0.36, y + 0.025, -0.08], undefined, 12);
+  for (let x = 0; x < 4; x++) for (let z = 0; z < 2; z++) for (let h = 0; h < 3; h++) { if (rnd(x * 7 + z * 3 + h, 2) < h * 0.32) break; const c = BOX[Math.floor(rnd(x + z * 5, h) * 6)], p = [-0.66 + x * 0.215, y + 0.045 + h * 0.082, -0.56 + z * 0.1]; k.box(0.2, 0.078, 0.084, c, p); for (let q = 0; q < 8; q++) k.box(0.006, 0.066, 0.088, new THREE.Color(c).multiplyScalar(0.8), [p[0] - 0.084 + q * 0.024, p[1], p[2]]); }
+  // żuraw
+  const C = new THREE.Group(), q = kit(), o = '#e0672a'; for (const u of [-1, 1]) for (const w of [-1, 1]) k.box(0.025, 0.34, 0.025, o, [0.42 + u * 0.11, y + 0.17, -0.3 + w * 0.13]); k.box(0.25, 0.03, 0.29, o, [0.42, y + 0.34, -0.3]); q.box(0.15, 0.12, 0.13, '#f2efe6', [0, 0.08, -0.03]).box(0.06, 0.07, 0.02, '#3d5063', [0.03, 0.08, 0.045]).box(0.11, 0.1, 0.1, '#5b6067', [0, 0.06, -0.15]); for (const s of [-1, 1]) q.box(0.014, 0.014, 0.92, o, [s * 0.03, 0.42, 0.3], [-0.72, 0, 0]); for (let i = 0; i < 9; i++) q.box(0.07, 0.009, 0.009, o, [0, 0.42 + (i - 4) * 0.066, 0.3 + (i - 4) * 0.0755]); q.cyl(0.004, 0.004, 0.5, '#26292d', [0, 0.47, 0.64], undefined, 6).box(0.14, 0.055, 0.06, BOX[1], [0, 0.2, 0.64]); C.add(q.mesh()); C.position.set(0.42, y + 0.36, -0.3); G.add(C);
+  // latarnia na końcu nabrzeża
+  k.cyl(0.05, 0.075, 0.42, '#f4f2ec', [0.75, y + 0.21, -0.5], undefined, 24); for (const h of [0.1, 0.26]) k.cyl(0.0655 - h * 0.03, 0.07 - h * 0.03, 0.07, '#c9362c', [0.75, y + h, -0.5], undefined, 24); k.cyl(0.068, 0.068, 0.014, '#33373c', [0.75, y + 0.425, -0.5], undefined, 24).cone(0.055, 0.06, '#c9362c', [0.75, y + 0.54, -0.5], undefined, 20); const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.075, 20), new THREE.MeshBasicMaterial({ color: '#ffe79a' })); lamp.position.set(0.75, y + 0.47, -0.5); G.add(lamp); G.add(k.mesh({ roughness: 0.75 }));
+  const ship = await mesh('blyskawica'); ship.scale.setScalar(0.88); ship.rotation.y = Math.PI / 2 - 60 * Math.PI / 180; const S = new THREE.Group(); S.add(ship); S.position.set(-0.02, 0, 0.26); G.add(S); let t = 0;
+  const step = (dt) => { t += dt; C.rotation.y = 0.75 * Math.sin(t * 0.25); S.position.y = -0.045 + 0.008 * Math.sin(t * 0.9); S.rotation.x = 0.015 * Math.sin(t * 0.7); lamp.material.color.setScalar(0.55 + 0.45 * Math.max(0, Math.sin(t * 1.5))).multiply(new THREE.Color('#ffe79a')); }; step(0); return { group: G, height: 1.05, step };
+}

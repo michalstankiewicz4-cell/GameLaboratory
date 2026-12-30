@@ -1,5 +1,5 @@
 // Strona startowa (index.html): język i tytuł strony oraz przełącznik „Glob” / „UI” w bocznej kolumnie (właściciel,
-// 2026-12-23). Glob — ./globe/globe.js: laboratoria i sceny w prawdziwych miejscach na Ziemi; UI — ./tiles.js: kafelki.
+// 2026-12-23). Glob — ./globe/globe.js: laboratoria, pokazy i sceny jako modele na planecie; UI — ./tiles.js: kafelki.
 // Widok wczytuje się dopiero przy pierwszym włączeniu, a ukryty glob nie rysuje. Nowa wizyta zaczyna się od globu; w tej
 // samej karcie po powrocie z laboratorium zostaje wybrany widok. Bez WebGL zostają kafelki. Opis: docs/guides/start-page.md.
 import './drawer.js';
@@ -27,7 +27,7 @@ const keep = (v) => { try { sessionStorage.setItem(KEY, v); } catch { /* pamię�
 export async function setView(v, remember = true) {
   document.body.dataset.view = v;
   for (const b of seg.children) { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
-  search.placeholder = v === 'ui' ? t('Search labs, tools, scenes…', 'Szukaj laboratoriów, narzędzi, scen…') : t('Search labs, scenes and places…', 'Szukaj laboratoriów, scen i miejsc…');
+  search.placeholder = v === 'ui' ? t('Search labs, tools, scenes…', 'Szukaj laboratoriów, narzędzi, scen…') : t('Search labs and scenes…', 'Szukaj laboratoriów i scen…');
   if (remember) {
     keep(v);
     if (v === 'ui' && location.hash) history.replaceState(null, '', location.pathname + location.search);

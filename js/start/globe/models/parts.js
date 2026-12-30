@@ -1,5 +1,5 @@
 /* Planeta — wspólne klocki modeli składanych na stronie (js/globe/models/parts.js): wiele prostych brył w jednej siatce z barwami w wierzchołkach. */
-import * as THREE from '../../../vendor/three/three.module.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
 export { THREE };
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), N = new THREE.Matrix3(), v = new THREE.Vector3();
 export const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };

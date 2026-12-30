@@ -1,8 +1,8 @@
 /* Planeta — fajerwerki (js/globe/models/fireworks.js): barka wypieczona z laboratorium, stoi wprost na morzu; nad nią na zmianę wybuchają kule
    z gwiazdek. Barwy to świecenie pierwiastków z js/behaviors/fireworks/catalog.js. */
-import * as THREE from '../../../vendor/three/three.module.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
 import { build as baked } from './baked.js';
-import { COL } from '../../behaviors/fireworks/catalog.js';
+import { COL } from '../../../behaviors/land/fireworks/catalog.js';
 const N = 130, K = 5, CYC = 5.2, UP = 1.1, rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 export async function build(o) {
   const m = await baked({ ...o, bin: 'fireworks' }), S = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.0105, 0), new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }), N * K), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), V = new THREE.Vector3(), c = new THREE.Color();

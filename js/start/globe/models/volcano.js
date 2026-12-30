@@ -1,7 +1,7 @@
 /* Planeta — wulkan z Krainy wulkanu (js/globe/models/volcano.js). Rzeźba stożka, żleby, krater i obie rzeki lawy są z prawdziwej mapy tej sceny:
    assets/globe/volcano.bin robi tools/globe/volcano.py. Układ pliku: u16 kąty, u16 pierścienie, f32 promienie (m), u16 wysokości, u8 lawa.
    Na potrzeby planety środek jest powiększony (WARP), a wysokość przewyższona, bo prawdziwy stożek ma tylko 2,3 km na 15 km szerokości. */
-import * as THREE from '../../../vendor/three/three.module.js';
+import * as THREE from '../../../../vendor/three/three.module.js';
 const WARP = 0.72, TOP = 0.6, PUFFS = 44;
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -9,7 +9,7 @@ const rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; 
 function round(g) { const p = g.attributes.position, key = new Map(), pos = [], idx = []; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map((q) => Math.round(q * 1e4)).join(); if (!key.has(k)) { key.set(k, pos.length / 3); pos.push(p.getX(i), p.getY(i), p.getZ(i)); } idx.push(key.get(k)); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setIndex(idx); return o; }
 /** R — promień planety w jednostkach modelu (podstawa ma promień 1) */
 export async function build({ R }) {
-  const buf = await (await fetch(new URL('../../../assets/globe/volcano.bin', import.meta.url))).arrayBuffer(), [NA, NR] = new Uint16Array(buf, 0, 2), n = NA * (NR + 1);
+  const buf = await (await fetch(new URL('../../../../assets/globe/volcano.bin', import.meta.url))).arrayBuffer(), [NA, NR] = new Uint16Array(buf, 0, 2), n = NA * (NR + 1);
   const rr = new Float32Array(buf, 4, NR + 1), H = new Uint16Array(buf, 4 + 4 * (NR + 1), n), L = new Uint8Array(buf, 4 + 4 * (NR + 1) + 2 * n, n), RAD = rr[NR]; let top = 0; for (const h of H) top = Math.max(top, h);
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), glow = new Float32Array(n), idx = [], c = new THREE.Color(), C = ['#7d6a50', '#4f443b', '#322d2b', '#5e4438'].map((q) => new THREE.Color(q)), at = (j, i) => H[j * NA + (i + NA) % NA] / top;
   for (let j = 0, k = 0; j <= NR; j++) { const u = (rr[j] / RAD) ** WARP, drop = R - Math.sqrt(R * R - u * u), wd = Math.max(2, Math.round(NA * 0.02));
