@@ -88,3 +88,9 @@ podpora dźwigni poza podstawą i 2 cm nad stołem, bariera — blaszka chorągi
 z tyłem płyty, PID — płyta bez wycięcia 45 × 45 (korpus przez pełną płytę), przekaźniki — puszki przycisków wchodziły
 w przekaźnik i w siebie, enkoder — tarcza kodowa bez wałka w obudowie. Fałszywe zgłoszenia doktora (część na
 przezroczystej obudowie „wisiała”, spody na stole „migotały”) — poprawione w doktorze (`docs/tools/doctor.md`).
+
+## Przegląd pokazu „Ostatni Termin (18+)” (2026-12-30)
+
+ChatGPT przekazał 24 zgłoszenia P-853–P-876 dotyczące pokazu z katalogu `pokazy/szkola/`. Próby wykonano na wersji pokazu **0.5.0**, w GameLaboratory **0.230.0** (`0b14c118`). Zgłoszenia są do przejrzenia.
+
+[Raport pokazu z przyczynami, wynikami prób i propozycjami napraw](docs/history/audits/p853-p876-ostatni-termin.md).
