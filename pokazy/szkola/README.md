@@ -1,6 +1,6 @@
 # Ostatni termin
 
-Gra 3D z widokiem z oczu, tylko dla dorosłych (18+), czarna komedia po polsku i angielsku. Tydzień na Wydziale Nauk Podejrzanych: 151 dorosłych osób ma zajęcia, swoje sprawy
+Gra 3D z widokiem z oczu, tylko dla dorosłych (18+), czarna komedia po polsku i angielsku. Tydzień na Wydziale Nauk Podejrzanych: 152 dorosłe osoby mają zajęcia, swoje sprawy
 i sekrety, a jedna z nich, za każdym razem inna, planuje zbrodnię. Możesz ją znaleźć, zignorować albo sam zostać złoczyńcą. Trucizny mają zmyślone nazwy i działanie.
 
 - Otwórz: `pokazy/szkola/index.html` (przez serwer, nie wprost z dysku: kod to moduły ES). Potrzebny WebGL 2.

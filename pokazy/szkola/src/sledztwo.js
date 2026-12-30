@@ -92,7 +92,7 @@ function zloczynca(dt) {
 
 /* ---------- policja ---------- */
 export const pol = { st: null, L: [], sprawa: null, zez: [], obecni: [], odmowa: [], alibi: [], kol: [], byli: new Set(), prot: [], t: 0 };
-export function wezwij(s) { if (pol.st) return; pol.st = 'jedzie'; pol.t = 16; pol.sprawa = s; pol.zez = []; pol.obecni = []; pol.odmowa = []; pol.alibi = []; pol.kol = []; pol.byli = new Set(); pol.prot = []; pol.cur = pol.pok = null; G.klam = []; on.policja('wezwana'); }
+export function wezwij(s) { if (pol.st) return; pol.st = 'jedzie'; pol.t = (300 + q() * 300) / L.RATE; /* radiowóz jest na miejscu 5–10 minut (czasu gry) po wezwaniu */ pol.sprawa = s; pol.zez = []; pol.obecni = []; pol.odmowa = []; pol.alibi = []; pol.kol = []; pol.byli = new Set(); pol.prot = []; pol.cur = pol.pok = null; G.klam = []; on.policja('wezwana'); }
 export function tworzPol() { for (const [i, [n, f, h, c]] of [['asp. Ryszard Mewa', 0, 'krotkie', '#5b3a20'], ['st. sierż. Kinga Rak', 1, 'kucyk', '#2a1b12']].entries()) { const p = person({ fem: !!f, seed: 9100 + i * 7, tall: f ? 1.7 : 1.84, hair: h, hairC: c, top: '#16233c', pat: 5, bot: '#121a2a', shoe: '#111214', sleeve: 1.02 }), a = { id: 'pol' + i, name: n, first: n, fem: !!f, role: 'policja', p, room: BY.dwor, need: { glod: 0, picie: 0, wc: 0, sen: 0 }, rel: { ja: 0 }, mem: [], hp: 160, ko: 0, stun: 0, dead: false, away: true, dom: true, v: 1.45, lane: i ? .6 : -.6, c: { id: 900 + i }, steps: null, cel: null, wie: new Set(), odw: 1, ciek: 1, agr: .2, plot: 0, look: {}, pol: true }; p.a = a; A.push(a); by[a.id] = a; pol.L.push(a); } }
 /** zeznanie: tylko to, co jest w pamięci świadka; { txt, kto } */
 export function zeznanie(a, s) {

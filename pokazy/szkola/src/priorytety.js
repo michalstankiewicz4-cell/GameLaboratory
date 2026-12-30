@@ -6,7 +6,7 @@ export const PRIO = {
   // plany, od których się nie odchodzi
   zbrodnia: 76, spotkanie: 74, zeznaje: 72,
   // obowiązki
-  wcPilne: 67, zajecia: 66, dom: 64, kara: 62, donosi: 58, sprawdza: 56, naZajecia: 50, praca: 45, obchod: 45, mokro: 45, mycie: 44,
+  wcPilne: 67, zajecia: 66, dom: 64, kara: 62, odetka: 61, zawiadamia: 59, donosi: 58, sprawdza: 56, naZajecia: 50, praca: 45, obchod: 45, mokro: 45, mycie: 44,
   // ciekawość, potrzeby i czas wolny
   gapi: 40, wc: 35, szatnia: 34, przebiera: 34, bufet: 30, klotnia: 25, dziekanat: 22, ksero: 22, rozmowa: 15, czekaj: 10,
 };

@@ -16,7 +16,8 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `plan.js` | pomieszczenia, drzwi, okna, schody i trasy (siatka 25 cm, A*) |
 | `budynek.js`, `bryly.js`, `tekstury.js` | mury, meble i otoczenie; zbieranie brył w siatki; materiały rysowane kodem |
 | `swiatlo.js`, `obraz.js` | słońce, niebo, okna i lampy liczone w shaderze; HDR, odbicia, smugi światła, głębia ostrości |
-| `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze; kształt niecki |
+| `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze (`kaluze()` — osobne plamy); kształt niecki |
+| `dyzur.js` | znaki „Uwaga, ślisko”, sprzątaczka i dozorca |
 | `zniszczenia.js` | szyby, meble, drzwi, mur z półcegieł, ogień, kopanie, cząstki |
 | `szkody.js` | zapis zniszczeń i ciche odtworzenie po wczytaniu; tylko różnice od całego budynku |
 | **Ludzie** | |

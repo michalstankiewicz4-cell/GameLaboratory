@@ -4,7 +4,7 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
 
 ## Ludzie (`src/ludnosc.js`, `src/obsada.js`)
 
-- 128 studentów w ośmiu grupach (A–H) i 23 pracowników. Każdy ma cztery cechy od 0 do 1 (odwaga, ciekawość, agresja, plotkarstwo), sprawę do załatwienia i sekret.
+- 128 studentów w ośmiu grupach (A–H) i 24 pracowników. Każdy ma cztery cechy od 0 do 1 (odwaga, ciekawość, agresja, plotkarstwo), sprawę do załatwienia i sekret.
 - **Cel zawsze ma powód.** Osoba wybiera go z potrzeb (głód, pragnienie, toaleta, sen), sprawy, nastroju i relacji, ale tylko taki, na który starczy czasu przed zajęciami.
   Zmiana planu też ma powód, widoczny na karcie osoby.
 - **Nastrój**: radość od −1 do 1 oraz złość, strach i stres od 0 do 1. Zmieniają go zdarzenia, a potem powoli wraca do równowagi.
@@ -80,6 +80,13 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 - Przychodzi ktoś wolny z tej samej kondygnacji: student z odległości do 19 m, pracownik do 26 m. Student odetka gumę, ale klucza nie ma.
 - Gdy przez 7 minut gry nikt nie przyjdzie, osoba, która to umie, dłubie w zamku od środka. Uwolnieni bardziej lubią wybawcę, także ciebie.
 
+## Woda i porządek (`src/woda.js`, `src/dyzur.js`)
+
+- **Plama wody**: pani Danuta przychodzi z mopem. Na korytarzu, w holu i w toalecie najpierw stawia żółty znak „Uwaga, ślisko”. Znaki są cztery, a toalet sześć, więc czasem któregoś brakuje.
+- Każdy znak należy do swojej plamy i wraca do pani Danuty dopiero, gdy ta plama wyschnie.
+- Kto widzi znak w pobliżu, zwalnia do 0,75 m/s (uciekający do 1,9 m/s), więc się nie ślizga. Poślizgnąć się można od 2,2 m/s.
+- **Zatkana umywalka**: pan Henryk, dozorca, odtyka ją, gdy sam zobaczy, że się przelewa, albo gdy ktoś do niego przyjdzie i mu o tym powie. Zajmuje mu to dwie i pół minuty gry.
+
 ## Walka i wypadki (`src/bron.js`, `src/cialo.js`, `src/sledztwo.js`)
 
 - Obrażenia: pięść 12 (w biegu 18), młotek 46, nóż 58; od tyłu 1,5 raza więcej. Proca 13, wiatrówka 17, w głowę 2,1 raza więcej. Każdy ma 100 punktów zdrowia.
@@ -121,6 +128,7 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 
 - Menu deweloperskie pokazuje protokół przesłuchań na żywo w osobnym okienku, razem z listą czekających i bieżącym obciążeniem.
 - Niewinna zatrzymana osoba wraca następnego dnia. Złoczyńca nie.
+- Radiowóz i karetki są na miejscu 5–10 minut (czasu gry) po wezwaniu, każde losowane osobno.
 - Po każdą ofiarę przyjeżdża osobna karetka z lekarzem i dwojgiem ratowników; naraz stoją najwyżej cztery.
 
 ## Ogień, woda i alarm (`src/zniszczenia.js`, `src/woda.js`, `src/alarm.js`)
