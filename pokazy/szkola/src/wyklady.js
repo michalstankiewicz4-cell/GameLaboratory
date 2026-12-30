@@ -1,4 +1,5 @@
 // Wykłady i kolokwia: prawdziwa treść. Każdy przedmiot to zdania mówione po kolei i to, co trafia na tablicę; zadania mają losowe liczby i liczoną odpowiedź.
+import { WYK2, ZAD2 } from './wyklady2.js';
 export const WYK = {
   log: { t: ['Skąd wiadomo, że ktoś kłamie', 'How we know someone is lying'], tab: ['p → q,  ¬q  ⊢  ¬p', '¬(p ∧ q) ≡ ¬p ∨ ¬q'], z: [
     ['Dzień dobry. Zaczynamy od implikacji: jeżeli p, to q.', 'Good morning. We begin with implication: if p, then q.'],
@@ -72,3 +73,4 @@ export const ZAD = {
     (q) => { const n = ri(q, 2, 6); return { p: [`Ile gramów waży ${n} mole wody? (masa molowa 18 g/mol)`, `What is the mass of ${n} moles of water? (18 g/mol)`], ...mix(q, `${n * 18} g`, [`${n * 16} g`, `${n + 18} g`, `${n * 9} g`, `${n * 20} g`]) }; },
     (q) => { const n = ri(q, 1, 4), v = q.pick([2, 4, 5]); return { p: [`Rozpuszczono ${n} mol soli w ${v} dm³ roztworu. Jakie jest stężenie molowe?`, `${n} mol of salt is dissolved to make ${v} dm³ of solution. What is the molar concentration?`], ...mix(q, String(+(n / v).toFixed(2)).replace('.', ','), [n * v, v / n, n + v, n / v / 2].map((x) => String(+x.toFixed(2)).replace('.', ','))) }; }],
 };
+Object.assign(WYK, WYK2); Object.assign(ZAD, ZAD2);

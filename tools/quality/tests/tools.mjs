@@ -199,7 +199,7 @@ export default async function tests(env) {
       const n = explodeBoxes(G); t.ok(n === 1 && a.parent === G, `rozłożonych siatek: ${n}`); const p = G.children.find((o) => o.userData.part); t.ok(p && p.children.length === 2 && p.children[0].userData.doctorOk === 'floating', 'uwagi zachowane');
     } },
     { id: 'pokazy-wersja', name: 'wersja na ekranie startowym gry jest ta sama co w ui/data/versions.js', async run(t) {
-      const v = readFileSync(join(root, 'ui/data/versions.js'), 'utf8'); for (const g of ['szkola', 'studia']) { const f = `pokazy/${g}/src/wersja.js`; if (!existsSync(join(root, f))) continue; const { WERSJA, ZMIANY } = await imp(f), want = (v.match(new RegExp(`"pokazy/${g}/index.html": "([^"]+)"`)) || [])[1]; t.ok(WERSJA === want && ZMIANY[0][0] === want, `${g}: gra ${WERSJA}, lista zmian ${ZMIANY[0][0]}, versions.js ${want}`); }
+      const v = readFileSync(join(root, 'ui/data/versions.js'), 'utf8'); for (const g of ['szkola']) { const f = `pokazy/${g}/src/wersja.js`; if (!existsSync(join(root, f))) continue; const { WERSJA, ZMIANY } = await imp(f), want = (v.match(new RegExp(`"pokazy/${g}/index.html": "([^"]+)"`)) || [])[1]; t.ok(WERSJA === want && ZMIANY[0][0] === want, `${g}: gra ${WERSJA}, lista zmian ${ZMIANY[0][0]}, versions.js ${want}`); }
     } },
   ];
 }

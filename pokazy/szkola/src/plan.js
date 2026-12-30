@@ -1,73 +1,132 @@
-// Plan szkoły (metry; x na wschód, z na południe, y w górę): pomieszczenia, drzwi, okna, miejsca w ławkach, przejścia i trasy.
-// Trzy kondygnacje po 3,6 m: korytarz przez środek, sale od południa (S) i od północy (N), od zachodu sala gimnastyczna.
+// Plan wydziału (metry; x na wschód, z na południe, y w górę): pomieszczenia, drzwi, okna, miejsca i siatka przejść.
+// Trzy kondygnacje po 4,2 m, korytarz przez środek, sale od południa (S) i od północy (N).
 import { clamp, hyp } from './rdzen.js';
-export const H = 3.6, CLEAR = 3.3, LX = 63, ZN = 6.5, ZS = 10, ZE = 16.5, GYM = { x0: -28, x1: 0, z0: -1, z1: 17, h: 7.6 }, GATE = { x: 31.5, z: 44 }, COURT = { x0: -30, x1: -2, z0: 24, z1: 41 };
+export const H = 4.2, CLEAR = 3.85, LX = 48, ZN = 6.5, ZS = 10, ZE = 16.5, NL = 3, NF = 4, GATE = { x: 24, z: 40 }, YARD = { x0: -34, x1: 62, z0: -12, z1: 42 }, GYM = { x0: -28, x1: 0, z0: -1, z1: 17, h: 7.6 }, COURT = { x0: -30, x1: -4, z0: 22.5, z1: 38.5 };
+
 const L = [ // id, piętro, strona, od, do, rodzaj, nazwa, numer
-  ['ang1', 0, 'S', 0, 9, 'klasa', ['Język angielski', 'English'], 1], ['hist', 0, 'S', 9, 18, 'klasa', ['Historia', 'History'], 2], ['szatnia', 0, 'S', 18, 27, 'szatnia', ['Szatnia', 'Cloakroom']], ['hol', 0, 'S', 27, 36, 'hol', ['Hol', 'Entrance hall']], ['portier', 0, 'S', 36, 39.5, 'portier', ['Portiernia', 'Porter’s lodge']], ['sklepik', 0, 'S', 39.5, 44, 'sklepik', ['Sklepik', 'School shop']], ['stolowka', 0, 'S', 44, 57, 'stolowka', ['Stołówka', 'Canteen']], ['kuchnia', 0, 'S', 57, 63, 'kuchnia', ['Kuchnia', 'Kitchen']],
-  ['przebM', 0, 'N', 0, 4.5, 'przeb', ['Przebieralnia chłopców', 'Boys’ changing room']], ['przebK', 0, 'N', 4.5, 9, 'przeb', ['Przebieralnia dziewcząt', 'Girls’ changing room']], ['schowek', 0, 'N', 9, 12, 'schowek', ['Schowek woźnego', 'Janitor’s closet']], ['piel', 0, 'N', 12, 18, 'piel', ['Pielęgniarka', 'School nurse']], ['stA', 0, 'N', 18, 22.5, 'schody', ['Schody', 'Stairs']], ['wcM0', 0, 'N', 22.5, 27, 'wc', ['Toaleta chłopców', 'Boys’ toilet']], ['wcK0', 0, 'N', 27, 31.5, 'wc', ['Toaleta dziewcząt', 'Girls’ toilet']], ['bibl', 0, 'N', 31.5, 45, 'bibl', ['Biblioteka', 'Library']], ['stB', 0, 'N', 45, 49.5, 'schody', ['Schody', 'Stairs']], ['kotl', 0, 'N', 49.5, 54, 'mag', ['Pomieszczenie techniczne', 'Plant room']], ['plast', 0, 'N', 54, 63, 'klasa', ['Plastyka', 'Art'], 3],
-  ['mat1', 1, 'S', 0, 9, 'klasa', ['Matematyka', 'Maths'], 11], ['pol1', 1, 'S', 9, 18, 'klasa', ['Język polski', 'Polish'], 12], ['ang2', 1, 'S', 18, 27, 'klasa', ['Język angielski', 'English'], 13], ['mat2', 1, 'S', 27, 36, 'klasa', ['Matematyka', 'Maths'], 14], ['naucz', 1, 'S', 36, 45, 'naucz', ['Pokój nauczycielski', 'Staff room']], ['sekr', 1, 'S', 45, 50.5, 'sekr', ['Sekretariat', 'School office']], ['dyr', 1, 'S', 50.5, 57, 'dyr', ['Gabinet dyrektora', 'Head teacher’s office']], ['pedag', 1, 'S', 57, 63, 'mag', ['Archiwum', 'Archive']],
-  ['geo', 1, 'N', 0, 9, 'klasa', ['Geografia', 'Geography'], 15], ['inf', 1, 'N', 9, 18, 'klasa', ['Informatyka', 'Computing'], 16], ['stA1', 1, 'N', 18, 22.5, 'schody', ['Schody', 'Stairs']], ['wcM1', 1, 'N', 22.5, 27, 'wc', ['Toaleta chłopców', 'Boys’ toilet']], ['wcK1', 1, 'N', 27, 31.5, 'wc', ['Toaleta dziewcząt', 'Girls’ toilet']], ['pol2', 1, 'N', 31.5, 40.5, 'klasa', ['Język polski', 'Polish'], 17], ['mag1', 1, 'N', 40.5, 45, 'mag', ['Magazyn', 'Store room']], ['stB1', 1, 'N', 45, 49.5, 'schody', ['Schody', 'Stairs']], ['w18', 1, 'N', 49.5, 58.5, 'klasa', ['Sala wolna', 'Free classroom'], 18], ['mag2', 1, 'N', 58.5, 63, 'mag', ['Radiowęzeł', 'Radio room']],
-  ['fiz', 2, 'S', 0, 9, 'klasa', ['Fizyka', 'Physics'], 21], ['zapl', 2, 'S', 9, 12, 'mag', ['Zaplecze', 'Prep room']], ['chem', 2, 'S', 12, 21, 'klasa', ['Chemia', 'Chemistry'], 22], ['bio', 2, 'S', 21, 30, 'klasa', ['Biologia', 'Biology'], 23], ['muz', 2, 'S', 30, 39, 'klasa', ['Muzyka', 'Music'], 24], ['w25', 2, 'S', 39, 48, 'klasa', ['Sala wolna', 'Free classroom'], 25], ['w26', 2, 'S', 48, 57, 'klasa', ['Sala wolna', 'Free classroom'], 26], ['mag3', 2, 'S', 57, 63, 'mag', ['Magazyn', 'Store room']],
-  ['w27', 2, 'N', 0, 9, 'klasa', ['Sala wolna', 'Free classroom'], 27], ['w28', 2, 'N', 9, 18, 'klasa', ['Sala wolna', 'Free classroom'], 28], ['stA2', 2, 'N', 18, 22.5, 'schody', ['Schody', 'Stairs']], ['wcM2', 2, 'N', 22.5, 27, 'wc', ['Toaleta chłopców', 'Boys’ toilet']], ['wcK2', 2, 'N', 27, 31.5, 'wc', ['Toaleta dziewcząt', 'Girls’ toilet']], ['w29', 2, 'N', 31.5, 40.5, 'klasa', ['Sala wolna', 'Free classroom'], 29], ['mag4', 2, 'N', 40.5, 45, 'mag', ['Magazyn', 'Store room']], ['stB2', 2, 'N', 45, 49.5, 'schody', ['Schody', 'Stairs']], ['w30', 2, 'N', 49.5, 58.5, 'klasa', ['Sala wolna', 'Free classroom'], 30], ['mag5', 2, 'N', 58.5, 63, 'mag', ['Magazyn', 'Store room']],
+  ['aula', 0, 'S', 0, 13.5, 'aula', ['Aula', 'Lecture hall']], ['szatnia', 0, 'S', 13.5, 19.5, 'szatnia', ['Szatnia', 'Cloakroom']], ['hol', 0, 'S', 19.5, 28.5, 'hol', ['Hol', 'Entrance hall']], ['portier', 0, 'S', 28.5, 32, 'portier', ['Portiernia', 'Porter’s lodge']], ['bufet', 0, 'S', 32, 43.5, 'bufet', ['Bufet', 'Canteen']], ['kuchnia', 0, 'S', 43.5, 48, 'kuchnia', ['Kuchnia', 'Kitchen']],
+  ['klub', 0, 'N', 0, 9, 'klub', ['Klub „Zerówka”', '“Resit” student club']], ['warsztat', 0, 'N', 9, 15, 'warsztat', ['Warsztat', 'Workshop']], ['stA', 0, 'N', 15, 19.5, 'schody', ['Schody', 'Stairs']], ['wcM0', 0, 'N', 19.5, 24, 'wc', ['Toaleta męska', 'Men’s toilet']], ['wcK0', 0, 'N', 24, 28.5, 'wc', ['Toaleta damska', 'Women’s toilet']], ['ksero', 0, 'N', 28.5, 36, 'ksero', ['Ksero', 'Copy shop']], ['stB', 0, 'N', 36, 40.5, 'schody', ['Schody', 'Stairs']], ['kotl', 0, 'N', 40.5, 48, 'mag', ['Kotłownia', 'Boiler room']],
+  ['dziek', 1, 'S', 0, 7.5, 'biuro', ['Dziekanat', 'Dean’s office']], ['dziekan', 1, 'S', 7.5, 13.5, 'gab', ['Dziekan', 'The dean']], ['prof', 1, 'S', 13.5, 19.5, 'gab', ['Prof. Żabicki', 'Prof. Żabicki']], ['sem1', 1, 'S', 19.5, 28.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 101], ['sem2', 1, 'S', 28.5, 37.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 102], ['kolo', 1, 'S', 37.5, 48, 'kolo', ['Koło naukowe i AZS', 'Student society']],
+  ['czyt', 1, 'N', 0, 15, 'czyt', ['Czytelnia', 'Reading room']], ['stA1', 1, 'N', 15, 19.5, 'schody', ['Schody', 'Stairs']], ['wcM1', 1, 'N', 19.5, 24, 'wc', ['Toaleta męska', 'Men’s toilet']], ['wcK1', 1, 'N', 24, 28.5, 'wc', ['Toaleta damska', 'Women’s toilet']], ['dokt', 1, 'N', 28.5, 36, 'dokt', ['Pokój doktorantów', 'PhD room']], ['stB1', 1, 'N', 36, 40.5, 'schody', ['Schody', 'Stairs']], ['piel', 1, 'N', 40.5, 48, 'piel', ['Gabinet pielęgniarki', 'Nurse’s office']],
+  ['chem', 2, 'S', 0, 10.5, 'lab', ['Laboratorium chemii', 'Chemistry lab'], 201], ['inf', 2, 'S', 10.5, 19.5, 'klasa', ['Pracownia komputerowa', 'Computer room'], 202], ['sem3', 2, 'S', 19.5, 28.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 203], ['sem4', 2, 'S', 28.5, 37.5, 'klasa', ['Sala seminaryjna', 'Seminar room'], 204], ['arch', 2, 'S', 37.5, 48, 'arch', ['Archiwum prac', 'Thesis archive']],
+  ['taras', 2, 'N', 0, 15, 'palarnia', ['Świetlica', 'Common room']], ['stA2', 2, 'N', 15, 19.5, 'schody', ['Schody', 'Stairs']], ['wcM2', 2, 'N', 19.5, 24, 'wc', ['Toaleta męska', 'Men’s toilet']], ['wcK2', 2, 'N', 24, 28.5, 'wc', ['Toaleta damska', 'Women’s toilet']], ['radio', 2, 'N', 28.5, 36, 'dokt', ['Radio studenckie', 'Student radio']], ['stB2', 2, 'N', 36, 40.5, 'schody', ['Schody', 'Stairs']], ['mag2', 2, 'N', 40.5, 48, 'mag', ['Strych', 'Attic store']],
 ];
-export const ROOMS = L.map(([id, lv, side, x0, x1, kind, name, no]) => ({ id, lv, side, x0, x1, z0: side === 'S' ? ZS : 0, z1: side === 'S' ? ZE : ZN, y: lv * H, h: CLEAR, kind, name, no, doors: [] }));
+export const ROOMS = L.map(([id, lv, side, x0, x1, kind, name, no]) => ({ id, lv, side, x0, x1, z0: side === 'S' ? ZS : 0, z1: side === 'S' ? ZE : ZN, y: lv * H, h: CLEAR, kind, name, no, doors: [], win: [] }));
 export const BY = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
-const extra = (id, o) => { const r = { id, side: '', doors: [], h: CLEAR, ...o, y: o.lv * H }; ROOMS.push(r); BY[id] = r; return r; };
-for (let k = 0; k < 3; k++) extra('kor' + k, { lv: k, x0: 0, x1: LX, z0: ZN, z1: ZS, kind: 'kor', name: [['Korytarz, parter', 'Corridor, ground floor'], ['Korytarz, 1. piętro', 'Corridor, 1st floor'], ['Korytarz, 2. piętro', 'Corridor, 2nd floor']][k] });
+const extra = (id, o) => { const r = { id, side: '', doors: [], win: [], h: CLEAR, ...o, y: o.lv * H }; ROOMS.push(r); BY[id] = r; };
+const KOR = [['Korytarz, parter', 'Corridor, ground floor'], ['Korytarz, 1. piętro', 'Corridor, 1st floor'], ['Korytarz, 2. piętro', 'Corridor, 2nd floor']];
+for (let k = 0; k < NL; k++) extra('kor' + k, { lv: k, x0: 0, x1: LX, z0: ZN, z1: ZS, kind: 'kor', name: KOR[k] });
+extra('dach', { lv: 3, x0: 0, x1: LX, z0: 0, z1: ZE, kind: 'dach', name: ['Dach', 'Roof'], out: true, roof: true }); extra('stB3', { lv: 3, x0: 36, x1: 40.5, z0: 0, z1: ZN, kind: 'schody', name: ['Wyjście na dach', 'Roof exit'], roof: true });
 extra('gim', { lv: 0, x0: GYM.x0, x1: GYM.x1, z0: GYM.z0, z1: GYM.z1, h: GYM.h, kind: 'gim', name: ['Sala gimnastyczna', 'Gym'] });
-extra('dwor', { lv: 0, x0: -60, x1: 90, z0: -60, z1: 60, kind: 'dwor', name: ['Przed szkołą', 'School grounds'], out: true });
+extra('przebM', { lv: 0, x0: -14, x1: -7, z0: -6.5, z1: -1, h: 3, kind: 'przeb', name: ['Przebieralnia męska', 'Men’s changing room'] }); extra('przebK', { lv: 0, x0: -7, x1: 0, z0: -6.5, z1: -1, h: 3, kind: 'przeb', name: ['Przebieralnia damska', 'Women’s changing room'] });
+extra('dwor', { lv: 0, x0: -80, x1: 130, z0: -80, z1: 90, kind: 'dwor', name: ['Dziedziniec', 'Courtyard'], out: true });
 
 /* ---------- drzwi: a, b — strefy; (x, z) środek; w szerokość; ax — kierunek ściany ---------- */
 export const DOORS = [];
-const door = (a, b, x, z, w, ax, o = {}) => { const d = { a: BY[a], b: BY[b], x, z, w, ax, lv: BY[b].lv, y: BY[b].y, h: 2.08, open: 0, want: 0, i: DOORS.length, ...o }; DOORS.push(d); d.a.doors.push(d); d.b.doors.push(d); return d; };
-for (const r of ROOMS) { if (!r.side) continue; const k = 'kor' + r.lv, z = r.side === 'S' ? ZS : ZN; if (r.kind === 'hol') { r.gate = door(k, r.id, 31.5, z, 8.6, 'x', { h: 2.9, free: true }); continue; } if (r.kind === 'schody') { door(k, r.id, (r.x0 + r.x1) / 2, z, 4.1, 'x', { h: 2.9, free: true }); continue; } const x = r.kind === 'klasa' ? (r.side === 'S' ? r.x0 + 1.05 : r.x1 - 1.05) : r.kind === 'stolowka' ? r.x0 + 3 : r.kind === 'szatnia' ? r.x1 - 2 : (r.x0 + r.x1) / 2; door(k, r.id, x, z, r.kind === 'stolowka' || r.kind === 'szatnia' ? 1.7 : .95, 'x', { locked: r.kind === 'mag' && r.id !== 'mag2', free: r.kind === 'szatnia' }); }
-door('kor0', 'gim', 0, 8.25, 1.7, 'z'); door('hol', 'dwor', 31.5, ZE, 2.6, 'x', { h: 2.4, glass: true }); door('gim', 'dwor', -14, GYM.z1, 1.7, 'x'); door('stolowka', 'kuchnia', 57, 15.2, .95, 'z'); door('sekr', 'dyr', 50.5, 15.2, .95, 'z');
-
-/* ---------- okna: { side: 'S'|'N'|'E'|'W', a0, a1 wzdłuż ściany, b0, b1 wysokość nad podłogą } ---------- */
-export const WINDOWS = [];
-for (const r of ROOMS) { r.win = []; const add = (side, a0, a1, b0, b1, frost) => { const w = { r, side, a0, a1, b0, b1, frost }; r.win.push(w); WINDOWS.push(w); };
-  if (r.side) { const w = r.x1 - r.x0, small = ['wc', 'mag', 'schowek', 'przeb'].includes(r.kind); if (r.kind === 'hol') { add('S', 27.6, 29.7, .3, 2.7); add('S', 33.3, 35.4, .3, 2.7); continue; } if (r.kind === 'schody') { add('N', r.x0 + .8, r.x1 - .8, r.lv ? .2 : 1.9, 3); continue; } const n = Math.max(1, Math.round(w / 3)), p = w / n; for (let i = 0; i < n; i++) { const c = r.x0 + (i + .5) * p, h = small ? Math.min(.7, p / 2 - .4) : Math.min(1.15, p / 2 - .3); add(r.side, c - h, c + h, small ? 1.95 : .95, 2.95, small); } }
-  else if (r.kind === 'kor') { add('E', 7.1, 9.4, .5, 2.9); if (r.lv === 2) add('W', 7.1, 9.4, .5, 2.9); }
-  else if (r.kind === 'gim') { for (let i = 0; i < 7; i++) { const c = GYM.x0 + 2.4 + i * 3.87; add('N', c - 1.3, c + 1.3, 4.3, 6.9); add('S', c - 1.3, c + 1.3, 4.3, 6.9); } } }
-
-/* ---------- klasa: u — od tablicy, v — od okien; ławki 3 kolumny × 4 rzędy × 2 miejsca ---------- */
-export const at = (r, u, v) => r.side === 'S' ? [r.x0 + u, r.z1 - v] : [r.x1 - u, r.z0 + v];
-export const faceBoard = (r) => r.side === 'S' ? -Math.PI / 2 : Math.PI / 2; // kierunek patrzenia uczniów
-export const DESK = { v: [1.2, 3.15, 5.1], u: (i) => 2.95 + i * 1.42, w: 1.3, d: .5, h: .76 };
-for (const r of ROOMS) { if (r.kind !== 'klasa') continue; r.seats = []; for (let i = 0; i < 4; i++) for (let c = 0; c < 3; c++) for (let s = 0; s < 2; s++) { const u = DESK.u(i) + .5, v = DESK.v[c] + (s ? .33 : -.33), [x, z] = at(r, u, v); r.seats.push({ r, i, c, s, x, z, u, v, yaw: faceBoard(r), who: null }); } const [tx, tz] = at(r, .75, 1.5); r.chair = { x: tx, z: tz, yaw: faceBoard(r) + Math.PI, u: .75, v: 1.5 }; }
-/* stołówka: stoły na 6 osób */
-{ const r = BY.stolowka; r.tables = []; r.seats = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const x = r.x0 + 1.9 + i * 2.35, z = 12.35 + j * 2.35; if (i === 0 && j === 0) continue; r.tables.push({ x, z }); for (let k = 0; k < 6; k++) { const s = k < 3 ? -1 : 1; r.seats.push({ r, x: x + s * .62, z: z - .55 + (k % 3) * .55, yaw: s < 0 ? Math.PI / 2 : -Math.PI / 2, who: null, food: true }); } } r.queue = (i) => [r.x1 - 1.15, 14.6 - i * .62]; }
-
-/* ---------- schody: bieg w górę od z=5,3 do 2,1 (połowa), spocznik, drugi bieg z powrotem ---------- */
-export const ST = { z0: 2.05, z1: 5.25, n: 11 };
-export function stairY(r, x, z, y) { // wysokość podłogi w klatce schodowej dla osoby na wysokości y
-  const m = (r.x0 + r.x1) / 2, k = clamp((ST.z1 - z) / (ST.z1 - ST.z0)), c = []; for (let l = 0; l < 3; l++) { if (z > ST.z1) c.push(l * H); else if (z < ST.z0) { if (l < 2) c.push(l * H + H / 2); } else if (x < m) { if (l < 2) c.push(l * H + k * H / 2); } else if (l > 0) c.push(l * H - k * H / 2); } if (!c.length) return y;
-  if (x >= m && z <= ST.z1 && z >= ST.z0) c.push(-9); let b = c[0], q = 1e9; for (const v of c) { const d = Math.abs(v - y); if (d < q) { q = d; b = v; } } return b; }
-export const stair = (x, z) => x > 18 && x < 22.5 && z < ZN && z > 0 ? BY.stA : x > 45 && x < 49.5 && z < ZN && z > 0 ? BY.stB : null;
-export const levelOf = (y) => clamp(Math.floor((y + .9) / H), 0, 2);
-export function roomAt(x, z, y) { const l = levelOf(y); if (x >= 0 && x < LX && z >= 0 && z < ZE) { for (const r of ROOMS) if (r.lv === l && !r.out && x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) return r; } if (x >= GYM.x0 && x < GYM.x1 && z >= GYM.z0 && z < GYM.z1) return BY.gim; return BY.dwor; }
-
-/* ---------- trasa: ciąg stref przez drzwi, w strefie prosta albo przejściem między ławkami ---------- */
-const LINK = new Map(); const link = (a, b, via, cost) => { if (!LINK.has(a)) LINK.set(a, []); LINK.get(a).push({ to: b, via, cost }); };
-for (const d of DOORS) { link(d.a, d.b, d, 1); link(d.b, d.a, d, 1); }
-for (const s of ['stA', 'stB']) for (let k = 0; k < 2; k++) { const a = BY[s + (k || '')], b = BY[s + (k + 1)]; link(a, b, { up: 1, a, b }, 9); link(b, a, { up: -1, a: b, b: a }, 9); }
-const memo = new Map();
-export function zones(a, b, x) { // najkrótszy ciąg przejść ze strefy a do b
-  const key = `${a.id}>${b.id}>${Math.round(x / 9)}`; if (memo.has(key)) return memo.get(key); const D = new Map([[a, { c: 0, x, p: null }]]), Q = [a]; while (Q.length) { Q.sort((p, q) => D.get(p).c - D.get(q).c); const n = Q.shift(), d = D.get(n); if (n === b) break; for (const e of LINK.get(n) || []) { if (e.via.locked) continue; if (e.to !== b && e.to.kind !== 'kor' && e.to.kind !== 'schody' && e.to.kind !== 'hol' && e.to.kind !== 'gim' && e.to.kind !== 'dwor') continue; if (e.to.kind === 'gim' && b.kind !== 'gim' && b.kind !== 'dwor') continue; const ex = e.via.x ?? d.x, c = d.c + e.cost + Math.abs(ex - d.x) + (n.out ? 6 : 0); if (!D.has(e.to) || c < D.get(e.to).c - 1e-6) { D.set(e.to, { c, x: ex, p: { n, e } }); if (!Q.includes(e.to)) Q.push(e.to); } } }
-  let o = null; if (D.has(b)) { o = []; let n = b; while (n !== a) { const p = D.get(n).p; o.unshift(p.e); n = p.n; } } memo.set(key, o); return o; }
-/** punkty przejścia w strefie r z (x0,z0) do (x1,z1); lane −1…1 — pas ruchu */
-function inside(r, A, B, lane, out) {
-  if (r.kind === 'klasa') { const uv = (p) => r.side === 'S' ? [p[0] - r.x0, r.z1 - p[1]] : [r.x1 - p[0], p[1] - r.z0], a = uv(A), b = uv(B), aisle = (v) => [2.17, 4.12, 6.02].reduce((q, w) => Math.abs(w - v) < Math.abs(q - v) ? w : q), go = (u, v) => out.push([...at(r, u, v), r.y]), f = 2.02 + lane * .12; const deep = (p) => p[0] > 2.4; if (deep(a) && deep(b) && Math.abs(aisle(a[1]) - aisle(b[1])) < .1) { go(a[0], aisle(a[1])); go(b[0], aisle(b[1])); return; } if (deep(a)) { go(a[0], aisle(a[1])); go(f, aisle(a[1])); } if (deep(b)) { go(f, aisle(b[1])); go(b[0], aisle(b[1])); } else if (b[0] < 1.3 && b[1] < 2.6 && a[1] > 2.6) go(1.35 + .55, 2.75); return; }
-  if (r.kind === 'stolowka') { const lane2 = 11.05 + (lane + 1) * .12; if (A[1] > 11.4) out.push([Math.round((A[0] - r.x0 - 1.9) / 2.35 - .5) * 2.35 + r.x0 + 3.05, A[1], 0], [Math.round((A[0] - r.x0 - 1.9) / 2.35 - .5) * 2.35 + r.x0 + 3.05, lane2, 0]); if (B[1] > 11.4 && B[0] < r.x1 - 1.6) { const x = Math.round((B[0] - r.x0 - 1.9) / 2.35 - .5) * 2.35 + r.x0 + 3.05; out.push([x, lane2, 0], [x, B[1], 0]); } else out.push([r.x1 - 1.15, lane2, 0]); return; }
-  if (r.kind === 'szatnia') { const z = 10.75; if (A[1] > 11.2) out.push([A[0], z, r.y]); if (B[1] > 11.2) out.push([B[0], z, r.y]); return; }
-  if (r.kind === 'dwor') { const wp = (p) => p[0] < 4 ? 'W' : 'S', a = wp(A), b = wp(B); if (a !== b) { const M = [[-1 + lane * .6, 20.5 + lane * .5, 0], [29 + lane, 20.5 + lane * .5, 0]]; out.push(...(a === 'W' ? M : M.reverse())); } return; }
+const door = (a, b, x, z, w, ax, o = {}) => {
+  const d = { a: BY[a], b: BY[b], x, z, w, ax, lv: BY[b].lv, y: BY[b].y, h: 2.25, open: 0, want: 0, i: DOORS.length, ...o };
+  DOORS.push(d); d.a.doors.push(d); d.b.doors.push(d); return d;
+};
+for (const r of ROOMS) {
+  if (!r.side) continue; const k = 'kor' + r.lv, z = r.side === 'S' ? ZS : ZN, cx = (r.x0 + r.x1) / 2;
+  if (r.kind === 'hol') { door(k, r.id, cx, z, 7.4, 'x', { h: 3.3, free: true }); continue; }
+  if (r.kind === 'schody') { door(k, r.id, cx, z, 4.1, 'x', { h: 3.3, free: true }); continue; }
+  if (r.roof) continue; const x = r.kind === 'klasa' || r.kind === 'aula' || r.kind === 'lab' ? r.x0 + 1.25 : r.kind === 'czyt' ? r.x1 - 2 : r.kind === 'bufet' ? r.x0 + 2.4 : cx;
+  const wide = ['bufet', 'szatnia', 'aula', 'czyt', 'klub'].includes(r.kind);
+  door(k, r.id, x, z, wide ? 1.7 : 1, 'x', { locked: r.kind === 'mag', free: r.kind === 'szatnia' });
 }
-/** cała trasa: [[x, z, y], …] z miejsca A na piętrze do miejsca B; via — drzwi do otwarcia */
-export function route(A, ra, B, rb, lane = 0) {
-  const Z = zones(ra, rb, A[0]); if (!Z) return null; const P = []; let p = A, r = ra;
-  for (const e of Z) { if (e.via.up) { const m = (r.x0 + r.x1) / 2, lx = m - 1.12 + lane * .45, rx = m + 1.12 + lane * .45, y = r.y; if (e.via.up > 0) P.push([lx, ST.z1 + .15, y], [lx, ST.z0 - .1, y + H / 2], [lx + .1, 1.15 - lane * .3, y + H / 2], [rx, 1.15 - lane * .3, y + H / 2], [rx, ST.z0 - .1, y + H / 2], [rx, ST.z1 + .15, y + H]); else P.push([rx, ST.z1 + .15, y], [rx, ST.z0 - .1, y - H / 2], [rx, 1.15 - lane * .3, y - H / 2], [lx, 1.15 - lane * .3, y - H / 2], [lx, ST.z0 - .1, y - H / 2], [lx, ST.z1 + .15, y - H]); p = P.at(-1); r = e.to; continue; }
-    const d = e.via, o = clamp(lane * (d.w / 2 - .42), -d.w / 2 + .4, d.w / 2 - .4), dx = d.ax === 'x' ? o : 0, dz = d.ax === 'z' ? o : 0, away = (z) => { const cx = (z.x0 + z.x1) / 2, cz = (z.z0 + z.z1) / 2; return d.ax === 'x' ? [0, z.out ? (d.z > 5 ? 1 : -1) : Math.sign(cz - d.z)] : [Math.sign(cx - d.x), 0]; }, a1 = away(r), a2 = away(e.to), q1 = [d.x + dx + a1[0] * .55, d.z + dz + a1[1] * .55, d.y], q2 = [d.x + dx + a2[0] * .55, d.z + dz + a2[1] * .55, d.y];
-    if (r.kind === 'kor' && Math.abs(p[0] - q1[0]) > 2.5) { const s = Math.sign(q1[0] - p[0]), z = 8.25 + s * (.55 + lane * .5); P.push([p[0] + s * 1.1, z, r.y], [q1[0] - s * .9, z, r.y]); } else inside(r, p, q1, lane, P);
-    q1.door = d; P.push(q1, q2); p = q2; r = e.to; }
-  inside(r, p, B, lane, P); P.push([B[0], B[1], rb.out ? 0 : rb.kind === 'schody' ? rb.y : rb.y]); return P; }
+door('hol', 'dwor', 24, ZE, 2.8, 'x', { h: 2.7, glass: true }); door('kor0', 'gim', 0, 8.25, 1.7, 'z'); door('gim', 'dwor', -14, GYM.z1, 1.7, 'x'); door('gim', 'przebM', -10.5, GYM.z0, 1, 'x'); door('gim', 'przebK', -3.5, GYM.z0, 1, 'x'); door('dach', 'stB3', 39.4, ZN, 1.1, 'x'); door('bufet', 'kuchnia', 43.5, 15.2, 1, 'z'); door('dziek', 'dziekan', 7.5, 15.2, 1, 'z');
+
+/* ---------- okna: strona, a0–a1 wzdłuż ściany, b0–b1 wysokość nad podłogą ---------- */
+export const WINDOWS = [];
+for (const r of ROOMS) {
+  const add = (side, a0, a1, b0, b1, frost) => { const w = { r, side, a0, a1, b0, b1, frost }; r.win.push(w); WINDOWS.push(w); };
+  if (r.side) {
+    const w = r.x1 - r.x0, small = ['wc', 'mag'].includes(r.kind);
+    if (r.kind === 'hol') { add('S', 19.95, 22.1, .35, 3.4); add('S', 25.9, 28.05, .35, 3.4); continue; }
+    if (r.kind === 'schody') { add('N', r.x0 + .8, r.x1 - .8, r.lv ? .5 : 2.3, 3.5); continue; }
+    const n = Math.max(1, Math.round(w / 3)), p = w / n;
+    for (let i = 0; i < n; i++) { const c = r.x0 + (i + .5) * p, h = small ? Math.min(.7, p / 2 - .4) : Math.min(1.0, p / 2 - .45); add(r.side, c - h, c + h, small ? 2.2 : .85, 3.45, small); }
+  } else if (r.kind === 'kor') { add('E', 7.1, 9.4, .5, 3.4); if (r.lv > 1) add('W', 7.1, 9.4, .5, 3.4); } else if (r.kind === 'gim') { for (let i = 0; i < 7; i++) { const c = GYM.x0 + 2.4 + i * 3.87; add('N', c - 1.3, c + 1.3, 4.3, 6.9); add('S', c - 1.3, c + 1.3, 4.3, 6.9); } }
+}
+
+/* ---------- sala: u — od tablicy, v — od okien ---------- */
+export const at = (r, u, v) => r.side === 'S' ? [r.x0 + u, r.z1 - v] : [r.x1 - u, r.z0 + v];
+export const faceBoard = (r) => r.side === 'S' ? -Math.PI / 2 : Math.PI / 2;
+export const DESK = { v: [1.2, 3.15, 5.1], u: (i) => 2.95 + i * 1.42 };
+for (const r of ROOMS) {
+  r.seats = [];
+  if (r.kind === 'klasa') {
+    for (let i = 0; i < 4; i++) for (let c = 0; c < 3; c++) for (let s = 0; s < 2; s++) { const u = DESK.u(i) + .5, v = DESK.v[c] + (s ? .33 : -.33), [x, z] = at(r, u, v); r.seats.push({ r, x, z, yaw: faceBoard(r), who: null, desk: 1 }); }
+    const [x, z] = at(r, .75, 1.5); r.chair = { r, x, z, yaw: faceBoard(r) + Math.PI, who: null }; r.speak = [...at(r, 1.95, 3.4), faceBoard(r) + Math.PI];
+  }
+  if (r.kind === 'aula') {
+    for (let i = 0; i < 6; i++) for (let c = 0; c < 8; c++) { const z = 10.75 + c * .62 + (c > 3 ? .62 : 0); r.seats.push({ r, x: r.x0 + 5.2 + i * 1.35, z, yaw: -Math.PI / 2, who: null, desk: 1 }); }
+    r.speak = [r.x0 + 2.3, 13.4, Math.PI / 2];
+  }
+  if (r.kind === 'bufet') {
+    r.tables = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = r.x0 + 2.1 + i * 2.75, z = 12.7 + j * 2.35; r.tables.push({ x, z }); for (let k = 0; k < 4; k++) { const s = k < 2 ? -1 : 1; r.seats.push({ r, x: x + s * .72, z: z - .32 + (k % 2) * .64, yaw: s < 0 ? Math.PI / 2 : -Math.PI / 2, who: null, food: 1 }); } }
+  }
+}
+
+BY.gim.speak = [-14, 6.2, 0];
+/* włącznik światła przy drzwiach, od środka: miejsce i kierunek do wnętrza */
+for (const r of ROOMS) { if (r.out || r.roof || ['kor', 'schody', 'hol', 'dwor'].includes(r.kind)) continue; if (r.kind === 'gim') { r.wlacznik = { x: -.2, z: 9.75, dx: -1, dz: 0 }; continue; } if (r.kind === 'przeb') { const d = r.doors[0]; r.wlacznik = { x: d.x + .85, z: r.z1 - .2, dx: 0, dz: -1 }; continue; } const d = r.doors.find((q) => q.a.kind === 'kor'); if (!d) continue; const s = r.side === 'S' ? 1 : -1, x = d.x + d.w / 2 + .3 < r.x1 - .2 ? d.x + d.w / 2 + .3 : d.x - d.w / 2 - .3; r.wlacznik = { x, z: d.z + s * .1, dx: 0, dz: s }; }
+
+/* ---------- schody ---------- */
+export const ST = { z0: 2.05, z1: 5.25, n: 13 };
+export const stair = (x, z) => z > 0 && z < ZN ? (x > 15 && x < 19.5 ? BY.stA : x > 36 && x < 40.5 ? BY.stB : null) : null;
+export function stairY(r, x, z, y) {
+  const m = (r.x0 + r.x1) / 2, k = clamp((ST.z1 - z) / (ST.z1 - ST.z0)), c = [], NL = r === BY.stB ? NF : 3;
+  for (let l = 0; l < NL; l++) {
+    if (z > ST.z1) c.push(l * H); else if (z < ST.z0) { if (l < NL - 1) c.push(l * H + H / 2); } else if (x < m) { if (l < NL - 1) c.push(l * H + k * H / 2); } else if (l > 0) c.push(l * H - k * H / 2);
+  }
+  if (!c.length) return y; let b = c[0], q = 1e9; for (const v of c) { const d = Math.abs(v - y); if (d < q) { q = d; b = v; } } return b;
+}
+export const levelOf = (y) => clamp(Math.floor((y + 1.05) / H), 0, NF - 1);
+export function roomAt(x, z, y) {
+  const l = levelOf(y); if (l === 3) return x > -.4 && x < LX + .4 && z > -.4 && z < ZE + .4 ? x > 36 && x < 40.5 && z > 0 && z < ZN ? BY.stB3 : BY.dach : BY.dwor; if (x >= 0 && x < LX && z >= 0 && z < ZE) for (const r of ROOMS) if (r.lv === l && !r.out && x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) return r;
+  if (l < 2 && x >= GYM.x0 && x < 0) { if (z >= GYM.z0 && z < GYM.z1) return BY.gim; if (z >= -6.5 && z < GYM.z0 && x >= -14 && y < 3) return x < -7 ? BY.przebM : BY.przebK; }
+  return BY.dwor;
+}
+
+/* ---------- przejścia: siatka 25 cm na piętro, A*, prostowanie trasy ---------- */
+const S = .25, GX = -36, GZ = -12, GW = 392, GD = 230, N = GW * GD, G = [0, 1, 2, 3].map(() => new Uint8Array(N)); let solids = null;
+export const bindNav = (s) => { solids = s; }; export const dirty = [true, true, true, true];
+const gi = (x, z) => [Math.floor((x - GX) / S), Math.floor((z - GZ) / S)], ctr = (i, j) => [GX + (i + .5) * S, GZ + (j + .5) * S];
+function build(l) {
+  const g = G[l]; dirty[l] = false; g.fill(l ? 1 : 0);
+  if (l) for (let j = Math.floor(-GZ / S); j < (ZE - GZ) / S; j++) for (let i = Math.floor(-GX / S); i < (LX - GX) / S; i++) g[j * GW + i] = 0;
+  const fill = (s, r, v) => { const [a, b] = gi(s.x0 - r + S / 2, s.z0 - r + S / 2), [c, d] = gi(s.x1 + r - S / 2, s.z1 + r - S / 2); for (let j = Math.max(0, b); j <= Math.min(GD - 1, d); j++) for (let i = Math.max(0, a); i <= Math.min(GW - 1, c); i++) { const k = j * GW + i; if (v === 1 || !g[k]) g[k] = v; } };
+  for (const s of solids[l]) if (!s.door) fill(s, .42, 2); for (const s of solids[l]) if (!s.door || s.door.locked && !s.door.opened && !s.door.broken) fill(s, .2, 1);
+  for (const r of ROOMS) if (r.kind === 'schody' && r.lv === l) fill({ x0: r.x0, x1: r.x1, z0: r.z0, z1: ST.z1 - .1 }, 0, 1);
+}
+const cost = new Float32Array(N), from = new Int32Array(N), stamp = new Int32Array(N); let tick = 0;
+const near = (g, i, j) => { i = clamp(i, 0, GW - 1); j = clamp(j, 0, GD - 1); if (g[j * GW + i] !== 1) return [i, j]; for (let r = 1; r < 9; r++) { let b = null, q = 1e9; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const a = i + x, c = j + y; if (a < 0 || c < 0 || a >= GW || c >= GD || g[c * GW + a] === 1) continue; const d = x * x + y * y; if (d < q) { q = d; b = [a, c]; } } if (b) return b; } return null; };
+const clearLine = (g, a, b) => { const d = hyp(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / .12); for (let i = 1; i < n; i++) { const [x, z] = gi(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if (g[z * GW + x] === 1 || g[z * GW + x] === 2 && i % 2) return false; } return true; };
+function flat(l, A, B) {
+  if (dirty[l]) build(l); const g = G[l], a = near(g, ...gi(...A)), b = near(g, ...gi(...B)); if (!a || !b) return null; tick++;
+  const s = a[1] * GW + a[0], e = b[1] * GW + b[0], heap = [[0, s]], h = (k) => hyp(k % GW - b[0], Math.floor(k / GW) - b[1]); cost[s] = 0; from[s] = -1; stamp[s] = tick;
+  const push = (f, k) => { let i = heap.length; heap.push([f, k]); while (i) { const p = i - 1 >> 1; if (heap[p][0] <= f) break; heap[i] = heap[p]; i = p; } heap[i] = [f, k]; };
+  const pop = () => { const t = heap[0], x = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= x[0]) break; heap[i] = heap[c]; i = c; } heap[i] = x; } return t; };
+  let ok = false; for (let n = 0; heap.length && n < 60000; n++) {
+    const [, k] = pop(); if (k === e) { ok = true; break; } const i = k % GW, j = Math.floor(k / GW);
+    for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { if (!x && !y) continue; const c = i + x, d = j + y; if (c < 0 || d < 0 || c >= GW || d >= GD) continue; const m = d * GW + c; if (g[m] === 1 || x && y && (g[j * GW + c] === 1 || g[d * GW + i] === 1)) continue; const w = cost[k] + (x && y ? 1.414 : 1) * (g[m] === 2 ? 2.2 : 1); if (stamp[m] !== tick || w < cost[m] - 1e-4) { stamp[m] = tick; cost[m] = w; from[m] = k; push(w + h(m), m); } }
+  }
+  if (!ok) return null; const P = []; for (let k = e; k >= 0; k = from[k]) P.unshift(ctr(k % GW, Math.floor(k / GW)));
+  const O = [P[0]]; let i = 0; while (i < P.length - 1) { let j = Math.min(P.length - 1, i + 48); while (j > i + 1 && !clearLine(g, P[i], P[j])) j -= j - i > 12 ? 4 : 1; O.push(P[j]); i = j; } return O;
+}
+/** trasa [[x, z, y], …] z (x, z) na wysokości ya do (x, z) na wysokości yb; null — nie ma przejścia */
+export function route(A, ya, B, yb, lane = 0) {
+  const la = levelOf(ya), lb = levelOf(yb), out = []; let p = A; const put = (l, q) => { const R = flat(l, p, q); if (!R) return false; for (const w of R.slice(1)) out.push([...w, null]); p = q; return true; };
+  if (la !== lb) {
+    const d = (r) => Math.abs((r.x0 + r.x1) / 2 - A[0]) + Math.abs((r.x0 + r.x1) / 2 - B[0]), r = la < 3 && lb < 3 && d(BY.stA) <= d(BY.stB) ? BY.stA : BY.stB, m = (r.x0 + r.x1) / 2, u = lb > la ? 1 : -1, lx = m - 1.12 + lane * .4, rx = m + 1.12 + lane * .4;
+    if (!put(la, [u > 0 ? lx : rx, ST.z1 + .5])) return null;
+    for (let l = la; l !== lb; l += u) { const y = l * H, a = u > 0 ? lx : rx, b = u > 0 ? rx : lx, h = y + u * H / 2; out.push([a, ST.z1 + .1, y], [a, ST.z0 - .1, h], [a, 1.15 - lane * .3, h], [b, 1.15 - lane * .3, h], [b, ST.z0 - .1, h], [b, ST.z1 + .4, y + u * H]); p = [b, ST.z1 + .4]; }
+  }
+  if (!put(lb, B)) return null; out.push([B[0], B[1], null]); return out;
+}
+/** wolne miejsce w pomieszczeniu (najbliżej punktu) */
+export const freeSpot = (l, x, z) => { if (dirty[l]) build(l); const q = near(G[l], ...gi(x, z)); return q ? ctr(...q) : [x, z]; };
+export const isFree = (l, x, z) => { if (dirty[l]) build(l); const [i, j] = gi(x, z); return G[l][j * GW + i] !== 1; };
 export const dist2 = (a, b) => hyp(a[0] - b[0], a[1] - b[1]);

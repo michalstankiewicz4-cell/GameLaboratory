@@ -26,8 +26,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 | [`krew/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/krew/) | Krew w powiększeniu: krwinki czerwone, białe i trombocyty w rytmie serca, a w skali tysiąc razy mniejszej białka osocza; po polsku i angielsku | samo WebGL 2 |
 | [`scp/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/scp/) | SCP w celi: SCP-953, lisica z dziewięcioma ogonami, SCP-999, pomarańczowy śluz, SCP-096 i SCP-131; przełącznik na kolejne; po polsku i angielsku | samo WebGL 2 |
 | [`fobie/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/fobie/) | Fobie: potwory z lęków — Dziuplak (trypofobia), Gaśnik (lęk przed ciemnością), Zaokienny (lęk przed ogromem) i Krawcowa (lęk przed manekinami); po polsku i angielsku | samo WebGL 2 |
-| [`szkola/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/szkola/) | „Szkoła: jeden dzień”: gra z widokiem z oczu — dzień w liceum w czasie rzeczywistym, lekcje, przerwy, nauczyciele, którzy widzą albo nie, i szkoła, którą da się rozbić, podpalić i zalać; po polsku i angielsku | three.js |
-| [`studia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/studia/) | „Ostatni termin” (18+): gra z widokiem z oczu, czarna komedia — tydzień na uczelni z ukrytym złoczyńcą; ludzie z celami, nastrojami, relacjami i pamięcią, pułapki, walka, policja i prawdziwe wykłady; po polsku i angielsku | three.js |
+| [`szkola/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/szkola/) | „Ostatni termin” (18+): gra z widokiem z oczu, czarna komedia — tydzień na uczelni z ukrytym złoczyńcą; 150 osób z planem zajęć, celami, nastrojami, relacjami i pamięcią, wykłady z prawdziwą treścią, WF, alarmy, szatnia z numerkami, pułapki, walka i policja; po polsku i angielsku | three.js |
 | [`billboard/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/billboard/) | „Billboard: 365 dni zimy”: gra z widokiem z oczu — zamarznięta autostrada, przeszukiwanie aut i pokój ukryty w billboardzie; śnieg narasta przez 365 dni; po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
 | [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
@@ -39,20 +38,21 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 ## Układ folderu
 
 - `index.html` — strona, `css/styl.css` — wygląd, `src/*.js` — kod w modułach ES (zaczyna plik wskazany na końcu `index.html`).
-- `szkola/` to gra zrobiona od razu tutaj (właściciel, 2026-12-30). Układ kodu w `src/`: `plan.js` — pomieszczenia, drzwi, ławki i trasy; `budynek.js` — geometria i meble;
-  `swiatlo.js` — okna i lampy jako świecące prostokąty liczone w shaderze; `ludzie.js` — jedna siatka na wszystkich, kości w teksturze; `ruch.js` — plan lekcji, potrzeby, przerwy,
-  przebieg lekcji i ewakuacja; `lekcje.js` — treść lekcji i wypowiedzi jako dane, zawsze w parze [polski, angielski]; `zniszczenia.js` — szyby, meble, tynk i cegły (ściana po
-  uderzeniu staje się siatką półcegieł), ogień, kopanie; `woda.js` — przepływ wody po piętrach; `rece.js` — narzędzia i rzucanie; `okna.js` — ekran i okna; `gra.js` — gracz, uwaga
-  nauczycieli i zapis. Siatkę ludzi robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”. Nowa lekcja = wpis w `LESSON`, nowe pomieszczenie = wiersz w `plan.js`.
-  `tlum.js` — mijanie się ludzi; `wersja.js` — numer wersji i lista zmian na ekranie startowym (ten sam numer w `ui/data/versions.js`).
-- `lib/gra/` — części wspólne „Szkoły” i „Ostatniego terminu”: `mysz.js` (rozglądanie się bez przeskoków, sposób z „Billboardu”) i `dev.js` z `dev.css` (menu deweloperskie pod Backspace:
-  złoczyńca, dane osoby po najechaniu, pola widzenia na podłodze); gra podaje dane, menu niczego w niej nie zmienia.
-- `studia/` to osobna gra tylko dla dorosłych (właściciel, 2026-12-30: „jak Yandere Simulator, tylko w polskim klimacie”, wszyscy na uczelni są dorośli; „Szkoła” zostaje bez
-  przemocy wobec ludzi). Część kodu pochodzi ze „Szkoły” (`bryly.js`, `ludzie.js`, `zniszczenia.js`, `woda.js`, `rece.js`, `dzwiek.js`), reszta jest własna. `obsada.js` — ludzie,
-  sekrety, plan zajęć; `ludnosc.js` — cele z powodem i planowaniem czasu, nastroje, potrzeby, relacje, wzrok i pamięć; `sledztwo.js` — trucizny (nazwy zmyślone, bez prawdziwych
-  substancji i dawek), plan złoczyńcy, ślady, policja; świadek mówi tylko to, co ma w pamięci, kłamać może tylko gracz; `cialo.js` — ciało bezwładne i ciężkie meble przewracane
-  od siły i środka ciężkości; `bron.js` — walka (bez broni palnej); `wyklady.js` — prawdziwa treść wykładów i zadania; `plan.js` — pomieszczenia i trasy na siatce; `obraz.js`
-  i `swiatlo.js` — odbicia z ekranu, smugi światła, lampy z cieniami, głębia ostrości. Nowa osoba = wiersz w `obsada.js`, nowy przedmiot = wpis w `WYK` i `ZAD`.
+- `szkola/` to „Ostatni termin”, gra tylko dla dorosłych (właściciel, 2026-12-30: „jak Yandere Simulator, tylko w polskim klimacie”, wszyscy na uczelni są dorośli). Pod tym
+  adresem była wcześniej gra „Szkoła: jeden dzień”; jej mechaniki przeszły tutaj, a ona została skasowana (właściciel, 2026-12-30; ostatni commit z nią: `35e05a6`). Zapis gry
+  zostaje pod `gameLab.pokazy.studia.`. Kod w `src/`:
+  - miejsce: `plan.js` — pomieszczenia, drzwi, okna, włączniki i trasy na siatce (nowe pomieszczenie = wiersz); `budynek.js` — geometria i meble; `swiatlo.js` i `obraz.js` — lampy
+    z cieniami, odbicia, smugi światła, głębia ostrości; `woda.js` i `umywalka.js` — krany, zlewy i woda na podłodze; `zniszczenia.js` — szyby, meble, mur, ogień, kopanie;
+  - ludzie: `obsada.js` — 151 osób, sekrety i plan zajęć układany na każdy dzień (`planNa`); `ludnosc.js` — cele z powodem i planowaniem czasu, nastroje, potrzeby, relacje, wzrok
+    i pamięć; `tlum.js` — mijanie się; `ludzie.js` — jedna siatka na wszystkich, kości w teksturze (siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”);
+  - uczelnia: `wyklady.js`, `wyklady2.js` — prawdziwa treść wykładów i zadania (nowy przedmiot = wpis w `WYK` i `ZAD`); `zajecia.js` — lista obecności, notatki, pytania, zadania;
+    `wf.js` — WF w sali i na boisku; `dyscyplina.js` — uwagi, światło, dziekan; `kary.js` — szkody, rachunki, donosy i hałas; `alarm.js` — ewakuacja; `szatnia.js` — kurtki
+    z numerkami; `telefon.js` — menu, plecak, telefon i zadania w oknach; `uczelnia.js` — spina to po stronie gracza;
+  - zbrodnia: `sledztwo.js` — trucizny (nazwy zmyślone, bez prawdziwych substancji i dawek), plan złoczyńcy, ślady, policja; świadek mówi tylko to, co ma w pamięci, kłamać może
+    tylko gracz; `cialo.js` — ciało bezwładne i ciężkie meble przewracane od siły i środka ciężkości; `bron.js` — walka (bez broni palnej); `rece.js` — narzędzia i rzucanie;
+  - `gra.js` — gracz, rozmowy, dni i zapis; `wersja.js` — numer wersji i lista zmian na ekranie startowym (ten sam numer w `ui/data/versions.js`, pilnuje test).
+- `lib/gra/` — części wspólne gier: `mysz.js` (rozglądanie się bez przeskoków, sposób z „Billboardu”) i `dev.js` z `dev.css` (menu deweloperskie pod Backspace: złoczyńca, dane
+  osoby po najechaniu, pola widzenia i obrys miejsc do chodzenia); gra podaje dane, menu niczego w niej nie zmienia.
 - `billboard/` to artefakt „Billboard: 365 dni zimy” (wersja 1798599434-e0cf), ułożony jak reszta: style z `index.html` są w `css/styl.css`, kod w `src/`. Zmienione tylko: czcionka
   Overpass z `lib/fonts/` zamiast z sieci, nazwy zapisów (`gameLab.pokazy.billboard.…`) i opis strony. Nie działa wprost z dysku, bo kod to moduły ES. Shadery nieba, światła
   i chmur (`billboard/src/kraina-glsl.js`) pochodzą z wersji WebGL 2 „Krainy wulkanu”. Zapis gry jest w przeglądarce, więc postęp z artefaktu na claude.ai tu nie przechodzi.

@@ -3,6 +3,12 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.227.0 — 2026-12-30 („Ostatni termin” pod adresem „Szkoły”: 150 osób, WF, alarmy, kary i szatnia z numerkami; dawna „Szkoła” skasowana)
+
+- Gra na uczelni „Ostatni termin” (18+) jest teraz pod adresem `pokazy/szkola/`. Dawna „Szkoła: jeden dzień” skasowana, jej mechaniki przeszły do nowej gry; adres `pokazy/studia/` już nie istnieje. Zapisy gry zostają.
+- Gra 0.2.0: 151 osób, osiem grup, plan zajęć układany na każdy dzień, sześć nowych przedmiotów, WF, szatnia z numerkami, lista obecności, kary i donosy, alarm i ewakuacja, dziekan, pielęgniarka, telefon i plecak. Szczegóły: `pokazy/CHANGELOG.md`.
+- Menu deweloperskie gier (`pokazy/lib/gra/dev.js`): obrys miejsc, do których da się dojść.
+
 ## Program 0.226.1 — 2026-12-30 (pokazy „Szkoła” i „Ostatni termin”: ściany, światło, odkładanie, menu deweloperskie)
 
 - „Szkoła” 0.1.4: światło zgaszone na lekcji (prośba, potem nauczyciel zapala sam i wysyła do dyrektora z podanym powodem; w drodze do gabinetu nikt już nie upomina za chodzenie po klasie).

@@ -1148,23 +1148,12 @@ window.GameLabCatalog =
       "file": "pokazy/szkola/index.html",
       "blank": true,
       "cat": "shows",
-      "name": "School: one day",
-      "namePl": "Szkoła: jeden dzień",
-      "doc": "pokazy/README.md",
-      "kind": "lab",
-      "kit": "three.js",
-      "saved": ["gameLab.pokazy.szkola."]
-    },
-    {
-      "file": "pokazy/studia/index.html",
-      "blank": true,
-      "cat": "shows",
       "name": "Final deadline (18+)",
       "namePl": "Ostatni termin (18+)",
       "doc": "pokazy/README.md",
       "kind": "lab",
       "kit": "three.js",
-      "saved": ["gameLab.pokazy.studia."]
+      "saved": ["gameLab.pokazy.studia.", "gameLab.pokazy.szkola."]
     },
     {
       "file": "pokazy/billboard/index.html",

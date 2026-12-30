@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+- „Ostatni termin” 0.2.0 (`szkola/`, dawniej `studia/`): połączenie z grą „Szkoła”, którą zastępuje. Nowe: `wyklady2.js`, `zajecia.js`, `wf.js`, `dyscyplina.js`, `kary.js`, `alarm.js`, `szatnia.js`, `telefon.js`, `uczelnia.js`, `umywalka.js`. 151 osób w ośmiu grupach, plan na każdy dzień (`planNa`), sala gimnastyczna, przebieralnie, boisko, gabinet pielęgniarki, pianino, włączniki światła i przyciski alarmu. Woda z zatkanego zlewu napełnia misę, przelewa się i rozchodzi po podłodze (wcześniej rysowała się 27 m dalej).
+- `lib/gra/dev.js`: obrys miejsc, po których da się chodzić.
 - „Ostatni termin” 0.1.1: nic nie działa przez ściany, odkładanie rzeczy (R), widoczne narzędzia na swoich miejscach, poprawione tablice i umywalki, menu deweloperskie (Backspace).
 - „Szkoła: jeden dzień” 0.1.4: zgaszone światło na lekcji ma swój ciąg dalszy, nic nie działa przez ściany, odkładanie rzeczy (R), pusty uchwyt gaśnicy, płynna mysz, menu deweloperskie (Backspace).
 - „Ostatni termin” 0.1.0 (`studia/`): pierwsza wersja gry o tygodniu na uczelni z ukrytym złoczyńcą, 18+.
