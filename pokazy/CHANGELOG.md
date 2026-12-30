@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- „Szkoła: jeden dzień” 0.1.2: mijanie się ludzi z wyprzedzeniem (`src/tlum.js`), zaczepiona osoba staje, wolniejsza mowa i dłuższe napisy.
 - „Szkoła: jeden dzień” 0.1.1: na długiej przerwie cel prowadzi najpierw do stołówki, potem na WF.
 - „Szkoła: jeden dzień” 0.1.0: nowy pokaz, gra. Liceum z parterem i dwoma piętrami, siedem lekcji w czasie rzeczywistym (polski, matematyka, fizyka, chemia, WF, muzyka,
   informatyka), dziewięć klas i 160 osób z planem i potrzebami, plecak, telefon, sklepik, stołówka, szatnia, próbny alarm oraz niszczenie, ogień, woda i rzucanie rzeczami.
