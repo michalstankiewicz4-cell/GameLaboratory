@@ -27,6 +27,8 @@ texts, sources and authors (parts 1–10).
 
 Code
 - Three.js — MIT, part 1: vendor/three/, pokazy/lib/three-0.180/, pokazy/lib/three-0.187/, kraina-wulkanu/lib/.
+- ONNX Runtime Web 1.31.1 (pokazy/lib/ort/) — MIT, part 1; the libraries built into it are listed at
+  https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt.
 - mp4-muxer (vendor/mp4-muxer/) — MIT, part 1.
 - webgl-noise, 3D simplex noise (js/models/bodies/bodykit.js) — MIT, part 1.
 
@@ -70,15 +72,19 @@ People and voices
 - Motion in pokazy/czlowiek/ and pokazy/szkola/ — the data used in this project was obtained from mocap.cs.cmu.edu.
   The database was created with funding from NSF EIA-0196217. It may be used in products, but the
   motion data itself may not be resold, even in converted form.
+- Voices of the characters in pokazy/szkola/ (dane/glosy/gosia.bin, darkman.bin) — the Piper voice models "gosia" and "darkman"
+  (CC0 datasets, https://github.com/rhasspy/piper), weights stored in 8 bits.
 - Recorded voices (assets/voices/, pokazy/miod-i-sruby/dane/audio.mp3, kraina-wulkanu/dane/odglosy.mp3) — made with
   the Piper synthesizer, voices "gosia" and "darkman" (CC0 datasets).
 
 ==============================================================================
-1. MIT License: Three.js, mp4-muxer, webgl-noise
+1. MIT License: Three.js, ONNX Runtime Web, mp4-muxer, webgl-noise
 ==============================================================================
 
 Copyright © 2010-2026 three.js authors
   vendor/three/, pokazy/lib/three-0.187/, kraina-wulkanu/lib/; pokazy/lib/three-0.180/ (© 2010-2025)
+Copyright (c) Microsoft Corporation
+  pokazy/lib/ort/
 Copyright (c) 2023 Vanilagy
   vendor/mp4-muxer/
 Copyright (C) 2011 by Ashima Arts (Simplex noise)

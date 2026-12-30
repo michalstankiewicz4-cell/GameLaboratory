@@ -34,9 +34,21 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | **Zbrodnia i ręce** | |
 | `sledztwo.js`, `karetka.js` | reakcje świadków, trucizny, złoczyńca, ślady, policja; karetki |
 | `cialo.js`, `bron.js`, `rece.js` | ciało bezwładne i przewracane meble; walka; narzędzia i rzucanie |
-| `dzwiek.js` | dźwięki liczone w przeglądarce i mowa z syntezatora przeglądarki |
+| `dzwiek.js` | dźwięki liczone w przeglądarce; `speak` wybiera głos z `glos.js` albo syntezator przeglądarki |
+| `glos.js`, `glos-watek.js` | głosy osób: kolejka kwestii, odległość, ruch ust; model głosu w osobnym wątku |
+| `wymowa.js` | liczby, daty, skróty i obce nazwiska zamienione na słowa, a słowa na głoski |
 
-`dane/` to siatka i tekstury ludzi. Siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”.
+`dane/` to siatka i tekstury ludzi oraz głosy (`glosy/`). Siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”, głosy i słownik `narzedzia/glosy.mjs`.
+
+## Głosy
+
+Osoby mówią głosami z vloga: Piper, „gosia” (kobiety) i „darkman” (mężczyźni), każda na swojej wysokości. Mowa powstaje w przeglądarce, więc obejmuje też nazwiska, godziny i imię gracza.
+
+- **Droga kwestii.** `U.say` albo `U.dialog` → `D.speak` → `czytaj` (napis na słowa) → `gloski` (słownik, a dla nieznanych słów reguły pisowni) → wątek z modelem → odtworzenie zdanie po zdaniu.
+- **Kolejka.** Najpierw mówi ten, kto zwraca się do gracza, potem wykładowca, potem reszta. Kwestia, która nie zdąży w 6 sekund (do gracza: 12), przepada. Następne zdanie wykładu liczy się z wyprzedzeniem (`S.on.dalej`).
+- **Pobieranie.** Po rozpoczęciu gry, tylko po polsku i przy włączonych głosach: dwa pliki po 16,5 MB i biblioteka `../lib/ort/`. Do tego czasu, po angielsku i po błędzie mówi syntezator przeglądarki. Stan: `glos.stan`.
+- **Po zmianie tekstów:** `node pokazy/szkola/narzedzia/glosy.mjs` odświeża słownik. Bez tego nowe słowa też się czytają, ale z reguł (zgodne ze słownikiem w 87% słów). Obce nazwisko dopisz do `OBCE` w `wymowa.js` tak, jak się je mówi.
+- **Tempo i wysokość:** `WOLNO` i `barwa` w `glos.js`.
 
 ## Najważniejsze pojęcia
 
@@ -61,6 +73,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | punkt użycia | `hot({ x, y, z, r, on, L, E, G, X, hold })` w `gra.js` albo `uczelnia.js` |
 | pozę | przypadek w pozach `ludzie.js` |
 | dźwięk | przypadek w `play` (`dzwiek.js`) |
+| wymowę obcego słowa | wpis w `OBCE` albo `ZWROTY` (`wymowa.js`) |
 | nowy rodzaj szkody | zapis w `zapisz()` i odtworzenie w `wczytaj()` w `szkody.js` |
 | pole zapisu | wartość początkowa w `G`, nazwa w `FLD` (`stan.js`), sprawdzenie w `wczytaj` (`gra.js`) |
 

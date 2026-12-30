@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.231.0 — 2026-12-30 („Ostatni termin” 0.6.0 — głosy z vloga)
+
+- Pokaz „Ostatni termin” 0.6.0: osoby mówią głosami z vloga (Piper), liczonymi na bieżąco w przeglądarce.
+
 ## Program 0.230.0 — 2026-12-30 („Ostatni termin” 0.5.0 — zapis zniszczeń budynku)
 
 - Pokaz „Ostatni termin” 0.5.0: zniszczenia budynku zapisują się razem z grą.

@@ -22,7 +22,7 @@ export function changedFiles(root, ref = '') {
 // stronę startową; słownik laboratorium wczytuje tylko ono
 const ONLY = [[/^ui\/data\/versions\.js$/, () => []], [/^ui\/data\/catalog\.js$/, () => ['index.html']], [/^ui\/i18n\/pl\/(labs|tools)\/(.+)\.js$/, (m) => [`${m[1]}/${m[2]}.html`]]];
 // bez wpływu na strony: opisy, próby i narzędzia wiersza poleceń, wpisy bloga w markdownie
-const FREE = /(^|\/)[^/]+\.md$|^(docs|\.github|\.claude|blog\/(posts|en))\/|^tools\/(quality|blog|metrics|poligon|shared|atoms|film|img|lang|voice|wiki)\/|^tools\/[^/]+\.(mjs|json)$|^(robots\.txt|sitemap\.xml|LICENSE|\.gitignore|\.nojekyll)$/;
+const FREE = /(^|\/)[^/]+\.md$|^(docs|\.github|\.claude|blog\/(posts|en))\/|^tools\/(quality|blog|metrics|poligon|shared|atoms|film|img|lang|voice|wiki)\/|^pokazy\/[^/]+\/narzedzia\/|^tools\/[^/]+\.(mjs|json)$|^(robots\.txt|sitemap\.xml|LICENSE|\.gitignore|\.nojekyll)$/;
 const SKIP = new Set(['.git', 'node_modules', 'out', '__pycache__']);
 const EXT = String.raw`\.(?:m?js|css|json|wasm|bin|glb|png|jpe?g|webp|svg|mp3|ogg|wav|mp4|webm|woff2?|txt)`;
 

@@ -99,6 +99,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 - `czlowiek/`, `twarz/`: siatka bazowa MakeHuman (CC0), osoba wymyślona; ruch w `czlowiek/` z bazy CMU Motion Capture
   (kopia [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)).
 - `miod-i-sruby/`: głosy z syntezatora Piper (modele „gosia” i „darkman”, zbiory CC0).
+- `szkola/`: te same głosy liczone na bieżąco w przeglądarce (`lib/ort/`, `szkola/dane/glosy/`).
 - `ziemia/`: główny [`LICENSE`](../LICENSE), część 4.
 - `scp/`: jedna cela (`pokoj.js`) i spis SCP w `app.js` (`SPIS`); nowy SCP to plik z tym samym interfejsem co `lis.js`: `meble`, `napis`, `swiatlo`, `kamera`,
   `krok`, `cien`, `rysuj`, `zachowania`, a do tego teksty w `jezyk.js`, wpis w `LICENSE` i wiersz w `SPIS`. `silnik.js`: jeden panel w suficie liczony dokładnym wzorem,

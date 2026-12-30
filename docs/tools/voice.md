@@ -21,3 +21,5 @@ node tools/voice/build.mjs js/render/film/films/pigeon.script.json pigeon
 - Wymowę obcych słów podaje `say`: „Klod”. Przecinek robi krótką pauzę.
 
 W przeglądarce: `js/audio/voice/voice-pack.js` (`loadPack`, `packNow`, `lineOf`).
+
+Te same głosy mówią na żywo w pokazie „Ostatni termin”: `pokazy/szkola/docs/kod.md`, „Głosy” (własne narzędzie i pliki pokazu).
