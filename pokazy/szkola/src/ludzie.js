@@ -113,6 +113,7 @@ function pose(p, t) { if (p.rag) { ragPose(p); return; } const k = p.pose, s = t
     case 'mop': { clip('stoi', s * .3); const a = Math.sin(s * 1.7); rotAll(UP, X1, .22); rotAll(CH, Y1, a * .3); reach('L', .3 + a * .5, 12.2, 3.0, .9, -.6, 0, [-.9, .1, .3]); reach('R', .5 - a * .8, 9.6, 3.6, .9, -.6, 0, [-.9, -.1, .3]); p.mopA = a; break; }
     case 'myje': clip('stoi', s * .3); rotAll(UP, X1, .2); for (const e of ['L', 'R']) reach(e, .25 + .12 * Math.sin(s * 8 + (e === 'L' ? 0 : 1.6)), 9.9, 3.6, .9, -.8, -.2, [-.4, -.3, .9]); break;
     case 'rzut': { const u = clamp(p.act || 0); clip('stoi', .2); const h = ss(0, .55, u); P.h.y += .5 * Math.sin(clamp(u * 1.4) * PI) - .35 * Math.sin(clamp(u * 2.2) * PI); for (const e of ['L', 'R']) reach(e, .55, lerp(12.8, 19.0, h), lerp(3.0, 2.6, h), 1, -.4, .3, [-.1, .9, .35], [0, .3, -1]); break; }
+    case 'puka': clip('stoi', s); P.h.x *= .3; P.h.z *= .3; reach('R', 1.5, 14.9, 2.5 + 1.15 * (p.act || 0), .9, -.7, -.25, [0, .86, .5], [0, -.5, .86]); break;
     case 'kozluje': clip('stoi', s); rotAll(UP, X1, .3); P.h.y -= .5; reach('R', 2.0, 9.4 + 1.1 * Math.sin(p.act * TAU), 3.2, .9, -.6, -.2, [0, -.3, 1], [0, 1, 0]); break;
     case 'kawa': clip('stoi', s * .3); reach('R', 1.1, 12.0 + .2 * n(.4), 2.7, .9, -.9, -.2, [-.5, .3, .7], [.4, .3, .8]); if (p.talk) reach('L', 1.5 + .4 * n(1.2), 11.5 + .7 * n(1.7), 2.5, .9, -.9, -.3); break;
     case 'macha': case 'pajacyki': case 'przysiady': case 'skacze': case 'tanczy': clip(k, s); P.h.x *= .3; P.h.z *= .3; break;

@@ -49,7 +49,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
     `wf.js` — WF w sali i na boisku; `dyscyplina.js` — uwagi, światło, dziekan; `kary.js` — szkody, rachunki, donosy, hałas i wypytywanie; `wagi.js` — waga zdarzeń od −10 do +10 (nowe zdarzenie = wpis); `aparat.js` — zdjęcia telefonem; `zeszyt.js` — zeszyt przy notowaniu; `alarm.js` — ewakuacja; `szatnia.js` — kurtki
     z numerkami; `telefon.js` — menu, plecak, telefon i zadania w oknach; `uczelnia.js` — spina to po stronie gracza;
   - zbrodnia: `sledztwo.js` — trucizny (nazwy zmyślone, bez prawdziwych substancji i dawek), plan złoczyńcy, ślady, policja; świadek mówi tylko to, co ma w pamięci, kłamać może
-    tylko gracz; `karetka.js` — karetki, załogi i nosze; `cialo.js` — ciało bezwładne i ciężkie meble przewracane od siły i środka ciężkości; `bron.js` — walka (bez broni palnej); `rece.js` — narzędzia i rzucanie;
+    tylko gracz; `karetka.js` — karetki, załogi i nosze; `zamki.js` — zacięte i zamknięte drzwi, pukanie i wołanie o pomoc; `cialo.js` — ciało bezwładne i ciężkie meble przewracane od siły i środka ciężkości; `bron.js` — walka (bez broni palnej); `rece.js` — narzędzia i rzucanie;
   - `gra.js` — gracz, rozmowy, dni i zapis; `wersja.js` — numer wersji i lista zmian na ekranie startowym (ten sam numer w `ui/data/versions.js`, pilnuje test).
 - `lib/gra/` — części wspólne gier: `mysz.js` (rozglądanie się bez przeskoków, sposób z „Billboardu”) i `dev.js` z `dev.css` (menu deweloperskie pod Backspace: złoczyńca, dane
   osoby po najechaniu, pola widzenia i obrys miejsc do chodzenia); gra podaje dane, menu niczego w niej nie zmienia.
