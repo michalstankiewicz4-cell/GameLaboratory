@@ -2,6 +2,8 @@
 import { rng } from './rdzen.js';
 export const hm = (h, m = 0) => h * 3600 + m * 60;
 export const BLOK = [[hm(8, 30), hm(9, 30)], [hm(9, 50), hm(10, 50)], [hm(11, 10), hm(12, 10)], [hm(13), hm(14)], [hm(14, 20), hm(15, 20)]], RANO = hm(8), WIECZOR = hm(17);
+/** kalendarz gry: poniedziałek to 19 października 2026 */
+export const data = (d) => [`${['pon.', 'wt.', 'śr.', 'czw.', 'pt.'][d]} ${19 + d}.10.2026`, `${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][d]} ${19 + d} Oct 2026`];
 export const DNI = [['Poniedziałek', 'Monday'], ['Wtorek', 'Tuesday'], ['Środa', 'Wednesday'], ['Czwartek', 'Thursday'], ['Piątek', 'Friday']];
 export const PRZEDM = { log: ['Logika', 'Logic'], kry: ['Kryminologia', 'Criminology'], soc: ['Socjologia plotki', 'Sociology of gossip'], inf: ['Informatyka', 'Computing'], che: ['Chemia', 'Chemistry'], sta: ['Statystyka', 'Statistics'], his: ['Historia', 'History'], bio: ['Biologia', 'Biology'], eko: ['Ekonomia', 'Economics'], fil: ['Filozofia', 'Philosophy'], ang: ['Język angielski', 'English'], wf: ['WF', 'PE'] };
 /** plan zajęć na dziś: grupa → blok → [sala, wykładowca, przedmiot] albo null (okienko); planNa(dzień) układa go od nowa, zawsze tak samo */

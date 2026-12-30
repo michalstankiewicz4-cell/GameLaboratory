@@ -11,7 +11,7 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
 - **Relacje** od −100 do 100, w obie strony osobno. Plotka przechodzi z ust do ust w rozmowie i zmienia je.
 - **Wzrok**: 20 m, stożek 110°, ta sama kondygnacja, nic nie zasłania. Znajomą twarz widać z 11–12 m, dalej tylko ubranie i włosy (rysopis).
 - **Pamięć**: do 260 zdarzeń na osobę. Gdy brakuje miejsca, znikają najpierw drobiazgi.
-- **Ruch**: trasa po siatce 25 cm. Ludzie mijają się z wyprzedzeniem i nie przechodzą przez ściany. Kto nie może dojść do zajętego punktu, omija go po chwili.
+- **Ruch**: trasa po siatce 25 cm. Ludzie mijają się z wyprzedzeniem i nie przechodzą przez ściany. Gdy ktoś zastawia drogę bliżej niż 1,35 m, obie osoby skręcają tułów i mijają się bokiem; zajmują wtedy 52% zwykłej szerokości. Kto nie może dojść do zajętego punktu, omija go po chwili.
 
 ## Waga zdarzeń (`src/wagi.js`)
 
@@ -124,8 +124,13 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 | odmowa odpowiedzi, niestawienie się | 0,3 |
 | odciski na narzędziu (bez rękawiczek), kłamstwo o nich | 0,55; 0,5 |
 | narzędzie w kieszeni kurtki | 0,75 |
-| potwierdzone alibi | −0,4 |
+| rzecz tej osoby na miejscu: guzik; karta biblioteczna | 0,45; 0,55 |
+| podkładanie śladów, gdy właściciel widział, kto grzebał w jego kurtce | 0,45 |
+| zdjęcie z miejsca zdarzenia; zdjęcie z chwili czynu | 0,4; 1,1 |
+| potwierdzone alibi; alibi ze zdjęcia | −0,4; −0,6 |
 
+- **Zdjęcia jako dowód** (`src/dowody.js`): pokaż je policjantowi [E] albo w trakcie swojego przesłuchania. Liczy się dzień sprawy i godzina: na miejscu zdarzenia od 7 minut przed do minuty po, gdzie indziej do 2,5 minuty w obie strony. Osoby ze zdjęcia z miejsca dostają wezwanie, a zdjęcie z innego miejsca daje im alibi. Policja zapamięta też, że to ty stałeś tam z telefonem.
+- **Fałszywy trop**: z cudzej kurtki w szatni można urwać guzik albo wziąć kartę biblioteczną i podłożyć je z plecaka [Tab]. Policja zbiera to, co leży do 5 m od miejsca zdarzenia, i wzywa właściciela. Gdy właściciel widział, kto grzebał w jego kurtce, podejrzenie przechodzi na tę osobę. Kto widział samo podkładanie, powie o tym na przesłuchaniu.
 - Menu deweloperskie pokazuje protokół przesłuchań na żywo w osobnym okienku, razem z listą czekających i bieżącym obciążeniem.
 - Niewinna zatrzymana osoba wraca następnego dnia. Złoczyńca nie.
 - Radiowóz i karetki są na miejscu 5–10 minut (czasu gry) po wezwaniu, każde losowane osobno.
@@ -134,6 +139,8 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 ## Ogień, woda i alarm (`src/zniszczenia.js`, `src/woda.js`, `src/alarm.js`)
 
 - Palą się drewniane meble, kurtki i rośliny; ogień przechodzi na sąsiednie. Po 11 s sam włącza się alarm. Gaśnica wisi na korytarzu, a za ugaszenie jest +10.
+- **Gaśnica się kończy**: jedna starcza na ok. 90% płonącej sali z ławkami. Ile zostało, widać obok nazwy narzędzia. Rano wszystkie są pełne.
+- **Straż pożarna** (`src/straz.js`) staje przed bramą, gdy pożar trwa 5 minut gry. Czworo strażaków z gaśnicami gasi po kolei najbliższe ognie i odjeżdża, gdy nic się nie pali.
 - Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
 - Alarm: wszyscy wychodzą na boisko i wracają, gdy dojdzie 88% osób. We wtorek jest próbny.
 

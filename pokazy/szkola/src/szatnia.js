@@ -9,7 +9,7 @@ const rysuj = (k) => { const o = k.item, w = k.jest && !o.held && !o.fly && !o.d
 /** numerki: kolejne osoby z listy, ostatni używany dostaje gracz */
 export function przypisz(items) { const L = items.filter((i) => i.kind === 'coat'); const ids = [...A.filter((a) => !a.pol).map((a) => a.id), 'ja']; ids.forEach((id, n) => { const o = L[n]; if (!o) return; const k = { nr: n + 1, id, item: o, x: o.x, z: o.z, y: o.y, ry: o.ry, lv: o.lv, box: [...o.box], jest: false, kieszen: [], kasa: 0, zab: false, stan: 'ok' }; kurtki.push(k); KL[id] = k; }); for (const o of L.slice(ids.length)) { o.dead = true; rysuj({ item: o, jest: false }); } }
 /** poranek: haczyki puste, kieszenie świeże */
-export function rano() { for (const k of kurtki) { const o = k.item; Object.assign(o, { x: k.x, y: k.y, z: k.z, ry: k.ry, lv: k.lv, box: [...k.box], held: false, fly: false, dead: false }); k.kieszen = []; k.zab = false; k.stan = 'ok'; k.kasa = 3 + Math.floor(Math.random() * 16); k.jest = false; k.wie = null; rysuj(k); } }
+export function rano() { for (const k of kurtki) { const o = k.item; Object.assign(o, { x: k.x, y: k.y, z: k.z, ry: k.ry, lv: k.lv, box: [...k.box], held: false, fly: false, dead: false }); k.kieszen = []; k.brak = []; k.zab = false; k.stan = 'ok'; k.kasa = 3 + Math.floor(Math.random() * 16); k.jest = false; k.wie = null; rysuj(k); } }
 export const zawies = (id) => { const k = KL[id]; if (k && !k.jest) { k.jest = true; rysuj(k); } };
 export const wisi = (k) => k.jest && !k.item.held && !k.item.fly && !k.item.dead && k.item.lv === k.lv && Math.hypot(k.item.x - k.x, k.item.z - k.z) < .4 && Math.abs(k.item.y - k.y) < .5;
 /** miejsce, w którym staje się przed kurtką */
@@ -23,6 +23,7 @@ export function odbierz(a) {
   else if (k.stan === 'guma') { S.say(a, ['Guma. W kieszeni. Serio?', 'Gum. In my pocket. Seriously?'], 3, 1); nastroj(a, { z: .35, r: -.3 }); wini(-25); }
   else if (k.kieszen.length) { S.say(a, ['Skąd to się wzięło w mojej kieszeni?', 'How did this get into my pocket?'], 3, 1); nastroj(a, { s: .35, n: .3 }); k.kieszen = []; wini(-20); }
   else if (k.zab) { S.say(a, ['Miałem tu pieniądze!'.replace('Miałem', a.fem ? 'Miałam' : 'Miałem'), 'I had money in here!'], 3, 1); nastroj(a, { z: .4, r: -.3 }); wini(-35); }
+  else if (k.brak?.length) { S.say(a, k.brak.includes('karta') ? ['Gdzie moja karta biblioteczna?', 'Where’s my library card?'] : ['Ktoś mi urwał guzik.', 'Someone tore off a button.'], 3, 1); nastroj(a, { z: .15, n: .1 }); wini(-15); }
   k.jest = false; rysuj(k); D.play('papier', k.x, k.y + 1.2, k.z, .5);
 }
 /** co policja znajdzie w kieszeniach: narzędzie albo fiolka pasująca do sprawy */

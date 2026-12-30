@@ -12,6 +12,7 @@ import * as Z from './zniszczenia.js';
 import * as H from './rece.js';
 import * as U from './okna.js';
 import * as D from './dzwiek.js';
+import * as DW from './dowody.js';
 import * as SZ from './szatnia.js';
 import * as Y from './dyscyplina.js';
 import * as TEL from './telefon.js';
@@ -53,11 +54,12 @@ export function kurtka(e, dir) { if (P.room?.id !== 'szatnia') return null; cons
 function przeszukaj(k) { const a = by[k.id], slad = (typ) => zdarzenie({ typ, ofiara: k.id, ...ja() }), nikt = (e, x) => { if (!e.widz.length) info(x); }, fi = Object.keys(G.fiolki).filter((f) => G.fiolki[f] > 0), NZ = { noz: ['nóż', 'the knife'], mlotek: ['młotek', 'the hammer'], wytrych: ['wytrych', 'the lockpick'], proca: ['procę', 'the slingshot'], zapalki: ['zapałki', 'the matches'] };
   U.dialog(t([`Numerek ${k.nr}`, `Number ${k.nr}`]) + (a ? ` · ${a.name}` : ''), k.kieszen.length ? ['W kieszeni jest coś twardego.', 'There’s something hard in the pocket.'] : ['Kurtka jak kurtka. Pachnie deszczem.', 'A coat like any other. It smells of rain.'], [
     [['Przeszukaj kieszenie', 'Search the pockets'], () => { const e = slad('kradziez'); D.play('papier'); if (k.kieszen.length) { const x = k.kieszen.pop(); if (x.startsWith('fiolka:')) { const f = x.slice(7); G.fiolki[f] = (G.fiolki[f] || 0) + 1; info([`W kieszeni: ${K.FIOLKI[f].n[0]}.`, `In the pocket: ${K.FIOLKI[f].n[1]}.`]); } else { H.give(x); info([`W kieszeni: ${(NZ[x] || H.NAMES[x])[0]}.`, `In the pocket: ${(NZ[x] || H.NAMES[x])[1]}.`]); } return; } if (k.zab) { info(['Kieszenie są już puste.', 'The pockets are already empty.']); return; } k.zab = true; G.money += k.kasa; const n = a?.sek && q() < .3; if (n) { a.znane = a.jawne = true; } info(n ? [`${k.kasa} zł i zmięta kartka: ${a.sek[0]}`, `${k.kasa} zł and a crumpled note: ${a.sek[1]}`] : [`${k.kasa} zł, bilet i chusteczki.`, `${k.kasa} zł, a ticket and some tissues.`]); void e; }],
+    ...(a && k.stan !== 'pocieta' ? ['guzik', 'karta'].filter((c) => !k.brak?.includes(c)).map((c) => [c === 'guzik' ? ['Urwij guzik', 'Tear off a button'] : ['Weź kartę biblioteczną', 'Take the library card'], () => { DW.wez(c, k); D.play('papier'); const e = slad(c === 'guzik' ? 'psucie' : 'kradziez'); info(e.widz.length ? [`${DW.FANT[c].n[0]}: jest w plecaku. Ktoś to widział.`, `${DW.FANT[c].n[1]}: in your backpack. Someone saw.`] : [`${DW.FANT[c].n[0]}: jest w plecaku [Tab]. Można to gdzieś podłożyć.`, `${DW.FANT[c].n[1]}: in your backpack [Tab]. You can plant it somewhere.`]); }]) : []),
     [['Zabierz kurtkę', 'Take the coat'], () => { k.item.held = true; H.take('mebel', k.item); D.play('papier'); nikt(slad('kradziez'), ['Nikt nie patrzył.', 'Nobody was looking.']); }],
     ...Object.keys(NZ).filter((x) => H.has(x)).map((x) => [[`Podrzuć do kieszeni: ${NZ[x][0]}`, `Plant in the pocket: ${NZ[x][1]}`], () => { H.oddaj(x); k.kieszen.push(x); D.play('papier'); nikt(slad('podrzut'), ['Podrzucone. Nikt nie widział.', 'Planted. Nobody saw.']); }]),
     ...fi.map((f) => [[`Podrzuć fiolkę: ${K.FIOLKI[f].n[0]}`, `Plant a vial: ${K.FIOLKI[f].n[1]}`], () => { G.fiolki[f]--; k.kieszen.push('fiolka:' + f); D.play('papier'); nikt(slad('podrzut'), ['Podrzucone. Nikt nie widział.', 'Planted. Nobody saw.']); }]),
     ...(H.has('noz') && k.stan !== 'pocieta' ? [[['Potnij kurtkę nożem', 'Slash the coat with the knife'], () => { SZ.zniszcz(k, 'pocieta'); D.play('papier', undefined, undefined, undefined, 1); slad('psucie'); }]] : []), ...(G.guma > 0 && k.stan === 'ok' ? [[['Wklej gumę do kieszeni', 'Stick gum in the pocket'], () => { G.guma--; SZ.zniszcz(k, 'guma'); D.play('fuj', undefined, undefined, undefined, .3); slad('psucie'); }]] : []),
-    [['Zostaw', 'Leave it'], () => {}]].slice(0, 9), 'rozmowa'); }
+    [['Zostaw', 'Leave it'], () => {}]].reduce((L, o, i, W) => (i < 8 || i === W.length - 1) ? [...L, o] : L, []), 'rozmowa'); }
 /* ---------- dziekan ---------- */
 export function uDziekana(a) { const d = G.doDziekana, x = d.why; a.held = 90; const kon = (m, p) => { G.doDziekana = null; a.held = 2; if (p) Y.punkty(p); U.say(a, m, 3, 1); }, pan = P.fem ? 'pani' : 'pan';
   U.dialog(a.name, [`Podobno: ${x[0].toLowerCase()}. ${P.fem ? 'Co pani ma' : 'Co pan ma'} na swoje usprawiedliwienie?`, `I’m told: ${x[1].toLowerCase()}. What do you have to say for yourself?`], [

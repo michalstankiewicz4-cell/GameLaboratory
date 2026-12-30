@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.235.0 — 2026-12-30 („Ostatni termin” 0.10.0 — straż pożarna, zdjęcia jako dowód, fałszywe tropy)
+
+- Pokaz „Ostatni termin” 0.10.0: straż pożarna, zapas gaśnicy, podpisy zdjęć, zdjęcia jako dowód dla policji, fałszywe tropy i mijanie się bokiem.
+
 ## Program 0.234.0 — 2026-12-30 („Ostatni termin” 0.9.0 — znaki, dozorca, paski przewijania)
 
 - Pokaz „Ostatni termin” 0.9.0: znaki „Uwaga, ślisko” przypisane do plam wody, dozorca odtykający umywalki i paski przewijania w stylu gry.
