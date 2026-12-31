@@ -2,6 +2,7 @@
 // Karta pokerowa 63 × 88 × 0,3 mm; leży w płaszczyźnie XZ, przodem do góry (+Y); obrót o π wokół Z zakrywa ją.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { RANK } from '../../behaviors/land/cards/cards.js';
+import { disposeObject } from '../../render/dispose.js';
 export const CARD = { w: 0.063, h: 0.088, t: 0.0003 };
 const CW = 300, CH = 420, COLS = 13, ROWS = 5, INK = ['#15171c', '#b3121d', '#b3121d', '#15171c'];
 function suit(g, s, x, y, r, flip) {
@@ -33,6 +34,8 @@ function geometry(id) {
 }
 export function cardMesh(id) { if (!mat) mat = new THREE.MeshPhysicalMaterial({ map: atlas(), roughness: 0.42, clearcoat: 0.12, clearcoatRoughness: 0.4, envMapIntensity: 0.5 }); const m = new THREE.Mesh(geometry(id), mat); m.castShadow = m.receiveShadow = true; return m; }
 
+// zwalnia stół, but albo tacę przy wymianie; atlas i siatki kart (pamięć podręczna) oraz materiały z keep zostają
+export function disposeSet(g, ...keep) { const k = new Set(keep); g.traverse((o) => { if (o.material === mat) { k.add(mat); k.add(o.geometry); } }); return disposeObject(g, { textures: true, keep: k }); }
 const edgeTex = () => { const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'); for (let i = 0; i < 256; i++) { const v = 205 + (i * 37 % 40); g.fillStyle = `rgb(${v},${v - 3},${v - 12})`; g.fillRect(0, i, 8, 1); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; return b; };
 const acrylic = (color, opacity) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.12, transparent: true, opacity, clearcoat: 1, depthWrite: false });

@@ -4,7 +4,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createStage, LIGHTS } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
-import { BLOCKS, GROUPS, BASE, normalize, active, createStack, fieldsOf } from '../../render/materials/stack/stack.js';
+import { BLOCKS, GROUPS, BASE, normalize, active, createStack, fieldsOf, needsOf } from '../../render/materials/stack/stack.js';
 import { MATERIALS, material, differences } from '../../render/materials/stack/materials.js';
 import { createOrbit } from '../shared/orbit.js';
 import { pick } from '../shared/saved.js';
@@ -42,7 +42,7 @@ const GEOS = {
   sphere: () => scaleUv(new THREE.SphereGeometry(1, 128, 64), () => [2 * Math.PI, Math.PI]),
   wall: () => box(3.4, 2.2, 0.25), box: () => box(1.6, 1.6, 1.6),
   cylinder: () => scaleUv(new THREE.CylinderGeometry(0.8, 0.8, 2, 96, 1), (nx, ny) => (Math.abs(ny) > 0.5 ? [1.6, 1.6] : [2 * Math.PI * 0.8, 2])),
-  knot: () => scaleUv(new THREE.TorusKnotGeometry(KNOT.R, KNOT.r, 256, 48), () => [knotLength(), 2 * Math.PI * KNOT.r]),
+  knot: () => { const along = knotLength(); return scaleUv(new THREE.TorusKnotGeometry(KNOT.R, KNOT.r, 256, 48), () => [along, 2 * Math.PI * KNOT.r]); },
   sheet: () => scaleUv(new THREE.PlaneGeometry(2.2, 1.6), () => [2.2, 1.6]),
 };
 const mesh = new THREE.Mesh(GEOS[L.shape]()); scene.add(mesh);
@@ -56,10 +56,10 @@ function setShape() {
 /* ---------------- materiał ---------------- */
 let last = Promise.resolve();
 function update() {   // → obietnica: ten opis już widać (false — zastąpił go nowszy)
-  const t0 = performance.now(); stack.dress(mesh);
-  last = stack.set(def).then((ok) => { if (ok) { stack.dress(mesh); side(stack.material); showCost(); status(stack.maps ? `${stack.maps.res} px · ${Math.round(performance.now() - t0)} ms` : ''); } return ok; });
+  const t0 = performance.now();
+  last = stack.set(def).then((ok) => { if (ok) { stack.dress(mesh); side(stack.material); showCost(); save(); status(stack.maps ? `${stack.maps.res} px · ${Math.round(performance.now() - t0)} ms` : ''); } return ok; });
   last.catch((e) => { status('Error: ' + e.message); if (window.LabLog) window.LabLog.add('error', e.stack || e.message); });
-  writeJson(); showName(); save(); return last;
+  writeJson(); showName(); return last;
 }
 let timer = 0; const soon = () => { clearTimeout(timer); timer = setTimeout(update, 60); };
 const writeJson = () => { if (document.activeElement !== $('jsonText')) $('jsonText').value = JSON.stringify(differences(def), null, 1); };
@@ -115,7 +115,7 @@ $('spin').onchange = () => { L.spin = $('spin').checked; save(); };
 $('res').onchange = () => { L.res = +$('res').value; save(); stack.setRes(L.res).then(showCost); };
 for (const f of ['sunEl', 'sunAz']) $(f).oninput = () => { L[f] = +$(f).value; $(f + 'V').textContent = L[f] + '°'; save(); aim(); };
 function aim() { const e = L.sunEl * Math.PI / 180, a = L.sunAz * Math.PI / 180; stage.aimSun(new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a))); }
-$('jsonApply').onclick = () => { try { const d = JSON.parse($('jsonText').value); check(d); $('jsonText').blur(); use(d); $('jsonMsg').textContent = 'Applied.'; } catch (e) { $('jsonMsg').textContent = 'Not applied: ' + e.message; } };
+$('jsonApply').onclick = async () => { try { const d = JSON.parse($('jsonText').value); check(d); $('jsonText').blur(); $('jsonMsg').textContent = 'Working…'; $('jsonMsg').textContent = await use(d) ? 'Applied.' : 'Replaced by a newer change.'; } catch (e) { $('jsonMsg').textContent = 'Not applied: ' + e.message; } };
 $('jsonCopy').onclick = async () => { try { await navigator.clipboard.writeText($('jsonText').value); $('jsonMsg').textContent = 'Copied.'; } catch { $('jsonMsg').textContent = 'Copy it from the box.'; } };
 
 /* ---------------- kamera ---------------- */
@@ -150,15 +150,17 @@ function check(d) {
   for (const [id, v] of Object.entries(d.blocks || {})) { if (v === undefined) throw new Error(`${id}: an object with fields`); checkBlock(id, v); }
 }
 const with1 = (id, v) => ({ ...def, blocks: { ...def.blocks, [id]: { ...def.blocks[id], ...v } } });
+// wynik tego wywołania: opis, który stoi; zastąpione nowszym — błąd, a nie cudzy opis
+const mine = async (job) => { if (!await job) throw new Error('replaced by a newer change before it was ready'); return differences(stack.def); };
 window.StackApi = {
-  async set(d) { check(d); await use(d); return differences(def); },
-  async on(id, fields) { checkBlock(id, fields); await use(with1(id, { ...fields, on: true })); return differences(def); },
-  async off(id) { checkBlock(id); await use(with1(id, { on: false })); return differences(def); },
-  async plain() { $('plain').onclick(); await last; return differences(def); },
-  async use(id) { await choose(id); return differences(def); },
+  async set(d) { check(d); return mine(use(d)); },
+  async on(id, fields) { checkBlock(id, fields); return mine(use(with1(id, { ...fields, on: true }))); },
+  async off(id) { checkBlock(id); return mine(use(with1(id, { on: false }))); },
+  async plain() { $('plain').onclick(); return mine(last); },
+  async use(id) { return mine(choose(id)); },
   materials: () => structuredClone({ template: { label: 'Template' }, ...MATERIALS }),
   get: () => differences(def),
-  blocks: () => Object.fromEntries(Object.values(BLOCKS).map((b) => [b.id, { label: b.label, note: b.note, needs: b.needs || null, fields: Object.fromEntries(Object.entries(fieldsOf(b)).map(([k, f]) => [k, f.type === 'range' ? { min: f.min, max: f.max, def: f.def } : f.type === 'choice' ? { options: f.options.map(([o]) => o), def: f.def } : { color: f.def }])) }])),
+  blocks: () => Object.fromEntries(Object.values(BLOCKS).map((b) => [b.id, { label: b.label, note: b.note, needs: needsOf(b, Object.fromEntries(Object.entries(fieldsOf(b)).map(([k, f]) => [k, f.def]))), fields: Object.fromEntries(Object.entries(fieldsOf(b)).map(([k, f]) => [k, f.type === 'range' ? { min: f.min, max: f.max, def: f.def } : f.type === 'choice' ? { options: f.options.map(([o]) => o), def: f.def } : { color: f.def }])) }])),
   cost: () => stack.cost(),
 };
 function apiTab() {

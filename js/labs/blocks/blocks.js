@@ -9,14 +9,15 @@ import { OrbitControls } from '../../../vendor/three/addons/controls/OrbitContro
 import { createStage } from '../../scene/stage.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { loadSpace } from '../../scene/space.js';
-import { KINDS, WHERE, SHAPES, LIQUIDS, GAS, BODY_DEFAULTS, normalizeBody, buildBody } from '../../models/blocks/blockkit.js';
+import { KINDS, WHERE, SHAPES, LIQUIDS, GAS, BODY_DEFAULTS, MAX_LAYERS, normalizeBody, buildBody } from '../../models/blocks/blockkit.js';
+import { LETTERS } from '../../models/blocks/shapes.js';
 import { Liquids, STEP } from '../../behaviors/space/liquids.js';
 import { Gases } from '../../behaviors/space/gases.js';
 import { PRESETS } from '../../render/materials/matkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { createEffects } from '../../render/effects/effects.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
-import { mergeKnown } from '../shared/saved.js';
+import { mergeKnown, wholeOf } from '../shared/saved.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { disposeObject } from '../../render/dispose.js';
 
@@ -89,7 +90,8 @@ async function rebuild(next = null) {
   const k = stage.sun; k.position.copy(stage.sunDir).multiplyScalar(body.bound * 3); k.target.position.set(0, 0, 0);
   Object.assign(k.shadow.camera, { left: -body.bound, right: body.bound, top: body.bound, bottom: -body.bound, near: 0.5, far: body.bound * 6 }); k.shadow.camera.updateProjectionMatrix();
   liquids.clear(); gases.clear(); if (fx) fx.clear();   // odłamki starej bryły znikają razem z nią
-  status(`${Object.values(body.counts()).reduce((a, b2) => a + b2, 0)} blocks · ${body.drawn()} drawn · ${Math.round(performance.now() - t0)} ms`);
+  const none = L.body.shape === 'text' ? [...new Set(L.body.text.toUpperCase())].filter((c) => c !== ' ' && !LETTERS.includes(c)) : [];   // bez glifu — puste miejsce w napisie
+  status(`${Object.values(body.counts()).reduce((a, b2) => a + b2, 0)} blocks · ${body.drawn()} drawn · ${Math.round(performance.now() - t0)} ms${none.length ? ` · no such letters in the block font: ${none.join(' ')} (it has ${LETTERS})` : ''}`);
   showCounts(); return true;
 }
 const NEWER = 'replaced by a newer body before it was built';
@@ -97,10 +99,11 @@ const NEWER = 'replaced by a newer body before it was built';
 /* ---------------- ugryzienie ---------------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.shiftKey && $('biteOn').checked) down = [e.clientX, e.clientY]; });
-onGestureEnd(renderer.domElement, () => { down = null; }, { up: false });   // gest przerwany: bez gryzienia
+renderer.domElement.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.shiftKey && $('biteOn').checked) down = [e.clientX, e.clientY, e.pointerId]; });
+onGestureEnd(renderer.domElement, (e) => { if (down && e.pointerId === down[2]) down = null; }, { up: false });   // gest przerwany: bez gryzienia
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!down) return; const click = Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5; down = null; if (!click || !body) return;
+  if (!down || e.pointerId !== down[2] || e.button !== 0) return;   // kończy ten sam palec i przycisk, który zaczął
+  const click = Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5; down = null; if (!click || !body) return;
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera);
   const hit = body.raycast(ray.ray.origin, ray.ray.direction, camera.position.length() + body.bound * 2);
@@ -130,6 +133,7 @@ Object.entries(SHAPES).forEach(([id, n]) => $('shape').append(new Option(n, id))
 function showBody() {
   const b = L.body; $('shape').value = b.shape; $('radius').value = b.radius; $('radiusV').textContent = b.radius + ' m';
   $('voxel').value = String(b.voxel); $('seed').value = b.seed; $('text').value = b.text; $('textRow').hidden = b.shape !== 'text';
+  $('addLayer').disabled = b.layers.length >= MAX_LAYERS; $('addLayer').title = b.layers.length >= MAX_LAYERS ? `At most ${MAX_LAYERS} layers` : '';
   const box = $('layers'); box.replaceChildren();
   b.layers.forEach((ly, i) => {
     const row = document.createElement('div'); row.className = 'layer';
@@ -192,9 +196,9 @@ function soon(ms = 300) { save(); clearTimeout(timer); timer = setTimeout(() => 
 $('shape').onchange = () => { L.body.shape = $('shape').value; showBody(); soon(0); };
 $('radius').oninput = () => { L.body.radius = +$('radius').value; $('radiusV').textContent = L.body.radius + ' m'; soon(500); };
 $('voxel').onchange = () => { L.body.voxel = +$('voxel').value; soon(0); };
-$('seed').onchange = () => { L.body.seed = +$('seed').value; soon(0); };
+$('seed').onchange = () => { L.body.seed = wholeOf($('seed'), L.body.seed); soon(0); };
 $('text').onchange = () => { L.body.text = $('text').value || 'GL'; soon(0); };
-$('addLayer').onclick = () => { L.body.layers.push({ kind: 'iron', where: 'veins', amount: 10 }); showBody(); soon(); };
+$('addLayer').onclick = () => { if (L.body.layers.length >= MAX_LAYERS) { status(`At most ${MAX_LAYERS} layers.`); return; } L.body.layers.push({ kind: 'iron', where: 'veins', amount: 10 }); showBody(); soon(); };
 $('resetLayers').onclick = () => { L.body.layers = clone(BODY_DEFAULTS.layers); showBody(); soon(0); };
 $('biteR').oninput = () => { L.biteR = +$('biteR').value; $('biteRV').textContent = L.biteR + ' m'; save(); };
 $('biteOn').onchange = setButtons;

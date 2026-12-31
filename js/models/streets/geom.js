@@ -8,7 +8,8 @@ import { disposeObject } from '../../render/dispose.js';
 // punkty [x, z] albo [x, z, y] — trzecia liczba to wysokość trasy (wiadukty, zjazdy); normalna zawsze pozioma
 export function sample(points, step = 0.5, closed = false) {
   const c = new THREE.CatmullRomCurve3(points.map(([x, z, y = 0]) => new THREE.Vector3(x, y, z)), closed, 'centripetal');
-  const L = c.getLength(), n = Math.max(2, Math.ceil(L / step)), out = [];
+  const L = c.getLength(); if (!(L > 1e-6)) throw new Error('street line: the points give a line of no length');
+  const n = Math.max(2, Math.ceil(L / step)), out = [];
   for (let i = 0; i <= n; i++) {
     const u = i / n, p = c.getPointAt(u), t = c.getTangentAt(u), h = Math.hypot(t.x, t.z) || 1;
     out.push({ p, t, nx: -t.z / h, nz: t.x / h, s: u * L });
@@ -18,7 +19,8 @@ export function sample(points, step = 0.5, closed = false) {
 // miejsce trasy w odległości s [m] od początku (między próbkami — liniowo)
 export function at(S, s) {
   const n = S.pts.length - 1, f = Math.max(0, Math.min(n, s / S.L * n)), i = Math.min(n - 1, Math.floor(f)), k = f - i, a = S.pts[i], b = S.pts[i + 1], mix = (u, v) => u + (v - u) * k;
-  return { p: a.p.clone().lerp(b.p, k), t: a.t.clone().lerp(b.t, k).normalize(), nx: mix(a.nx, b.nx), nz: mix(a.nz, b.nz), s };
+  const nx = mix(a.nx, b.nx), nz = mix(a.nz, b.nz), h = Math.hypot(nx, nz) || 1;   // normalna jednostkowa także na łuku (odsunięcie w metrach)
+  return { p: a.p.clone().lerp(b.p, k), t: a.t.clone().lerp(b.t, k).normalize(), nx: nx / h, nz: nz / h, s };
 }
 // wstęga między odsunięciami a…b (m, w lewo od osi) na wysokości y; tile — metry na kafelek tekstury
 export function ribbon(S, a, b, y, tile, side = 0) {
@@ -73,9 +75,9 @@ export function line(S, o, w, kind, y = 0.004) {
 export const UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
 // stanowiska co `every` m: macierze (lokalne +x wzdłuż trasy, +z w lewo od osi)
 export function stations(S, offset, every, start = every / 2, y = 0) {
-  const out = [], step = S.L / (S.pts.length - 1);
+  const out = [];
   for (let d = start; d <= S.L + 1e-6; d += every) {
-    const q = S.pts[Math.min(S.pts.length - 1, Math.round(d / step))];
+    const q = at(S, d);   // dokładnie na swoim metrze trasy
     out.push(new THREE.Matrix4().compose(new THREE.Vector3(q.p.x + q.nx * offset, q.p.y + y, q.p.z + q.nz * offset), new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(-q.t.z, q.t.x)), ONE));
   }
   return out;

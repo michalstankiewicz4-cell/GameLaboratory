@@ -254,10 +254,10 @@ function createGround(renderer, opts = {}) {
   };
 
   G.setWorld = function ({ ref, values, skyData, key }) {
+    // the new ground first: if it cannot be made, the previous world stays whole
+    const vals = values || {}, [g, b] = ref.split("/"), tt = BodyKit.planetTerrain(g, b, vals), full = tt.values; tt.dispose();
     if ((key || ref) !== W.key) weather.reset();
-    W.ref = ref; W.values = values || {}; W.skyData = skyData; W.key = key || ref;
-    const [g, b] = ref.split("/"), tt = BodyKit.planetTerrain(g, b, W.values);
-    W.full = tt.values; W.R = Math.max(0.15, tt.values.size) * SK.M_PER_SIZE; tt.dispose();
+    Object.assign(W, { ref, values: vals, skyData, key: key || ref, full, R: Math.max(0.15, full.size) * SK.M_PER_SIZE });
   };
   G.groundRadiusM = () => W.R;
   G.setGraphics = function (o) {

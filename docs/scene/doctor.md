@@ -48,6 +48,7 @@ w edytorze, w API dla AI i w grach. Zrobiony w 0.60.0 (dawny punkt 7 planu rozbi
 | `rule-unreadable` | błąd | wyzwalacz albo warunek nie do odczytania (literówka, zła wartość) — reguła wyłączona, dopóki nie zostanie poprawiona i włączona | — |
 | `rule-empty` / `rule-never` | ostrz. | reguła bez skutków; reguła wyłączona na start, której nic nie włącza | — |
 | `rule-object-ambiguous` | ostrz. | kilka obiektów o nazwie, którą wskazuje reguła — reguła bierze pierwszy | — |
+| `rule-time-set` | błąd | reguła próbuje ustawić albo zwiększyć zegar `time` — jest tylko do odczytu | — |
 | `rule-time-range` | ostrz. | warunek czasu `[od, do]` z początkiem po końcu — nigdy nie zachodzi | — |
 | `rule-time-trigger` | ostrz. | wyzwalacz czasu jako przedział `[od, do]` — przedział jest warunkiem, wyzwalacz nigdy nie zajdzie | — |
 

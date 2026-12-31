@@ -13,6 +13,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 export function shellGeometry(d, { inset = 0 } = {}) {
   if (d.type !== 'drum') throw new Error(`JunkKit: nieznana powłoka "${d.type}"`);
   const c = inset, rings = c > 0 ? d.ringsInset || d.rings : d.rings, r = d.r - c, y0 = d.lidY + c, lr = d.lid - c, H = d.h;
+  if (![rings, d.rows, d.segs].every((v) => Number.isInteger(v) && v >= 1) || d.segs < 3) throw new Error('JunkKit: powłoka — rings i rows całkowite ≥ 1, segs ≥ 3');
   const pts = [];
   for (let k = 0; k <= rings; k++) pts.push(new THREE.Vector2(Math.max(1e-4, lr * k / rings), y0));
   pts.push(new THREE.Vector2(r, c));

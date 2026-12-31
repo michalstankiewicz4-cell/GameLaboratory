@@ -1,7 +1,8 @@
 // BuildKit — bryły elementów budowlanych (wymiary rzeczywiste, UV w metrach):
 //   brick(type, fmt, variant) — cegła NF 250 × 120 × 65 mm (albo ¾, ½, ¼ długości) z fazowanymi krawędziami; dziurawka
 //     i kratówka mają prawdziwe otwory przelotowe (widać je z góry i przez nie); środek bryły w (0, 0, 0), długość wzdłuż x
-//   board(species, t, w, L) — deska: długość wzdłuż x, słoje wzdłuż długości; środek w (0, 0, 0)
+//   board(species, t, w, L) — deska: długość wzdłuż x, słoje wzdłuż długości; środek w (0, 0, 0);
+//     releaseBoard(mesh) — deska zdjęta: geometrie nieużywanych wymiarów ponad BOARDS_KEPT są zwalniane
 //   floorTile(type) — płytka / deska podłogowa / panel: długość wzdłuż x, spód w y = 0; z fugą (podsypka zaprawy pod spodem)
 //   boxesGeometry(boxes) — jedna bryła z wielu prostopadłościanów (spoiny zaprawy), UV w metrach
 import * as THREE from '../../../vendor/three/three.module.js';
@@ -61,6 +62,15 @@ export function woodUV(g, L, rnd = Math.random) {
   for (let i = 0; i < p.count; i++) { const nx = Math.abs(nn.getX(i)), ny = Math.abs(nn.getY(i)); uv.setXY(i, nx > 0.7 ? vo + p.getZ(i) : uo + p.getX(i), nx > 0.7 ? 0.5 + p.getY(i) : ny > 0.7 ? vo + p.getZ(i) : vo + p.getY(i) * 0.6); }
   g.setAttribute('uv', uv); uv.needsUpdate = true; return g;
 }
+// geometrie desek na wymiar: ile desek używa każdej; nieużywane zostają w pamięci na następny raz, najwyżej BOARDS_KEPT
+const BOARDS_KEPT = 48, boards = new Map();   // geometria → { key, n }
+export function releaseBoard(m) {
+  const u = boards.get(m.geometry); if (!u) return;
+  u.n = Math.max(0, u.n - 1); if (u.n) return;
+  boards.delete(m.geometry); boards.set(m.geometry, u);   // na koniec kolejki: ostatnio używana
+  const idle = [...boards].filter(([, x]) => !x.n);
+  for (const [g, x] of idle.slice(0, Math.max(0, idle.length - BOARDS_KEPT))) { boards.delete(g); GEO.delete(x.key); g.dispose(); }
+}
 // deska z drewna: krawędzie lekko fazowane (1 mm), słoje wzdłuż x
 export function board(species = 'pine', t = 0.025, w = 0.15, L = 2) {
   const key = `board:${t}:${w}:${L}:${Math.floor(Math.random() * 6)}`;   // 6 odmian słojów na wymiar
@@ -71,8 +81,9 @@ export function board(species = 'pine', t = 0.025, w = 0.15, L = 2) {
     // przekrój (szerokość × grubość) wyciągnięty wzdłuż z → obrót na x; UV boków: (z, x) — słoje wzdłuż długości
     g.translate(0, 0, -(L - 2 * b) / 2).rotateY(Math.PI / 2);   // długość wzdłuż x, szerokość wzdłuż z, grubość — y
     g.computeVertexNormals(); woodUV(g, L);
-    GEO.set(key, g);
+    GEO.set(key, g); boards.set(g, { key, n: 0 });
   }
+  boards.get(g).n++;
   const m = new THREE.Mesh(g, woodMat(species)); m.castShadow = m.receiveShadow = true;
   m.userData.board = { species, t, w, L, mass: WOODS[species].rho * t * w * L };
   return m;

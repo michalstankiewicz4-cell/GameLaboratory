@@ -48,7 +48,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = 'gruz (GPU)';
   const I = new THREE.Matrix4(); for (let i = 0; i < max; i++) mesh.setMatrixAt(i, I);
   mesh.count = 0; scene.add(mesh);
-  let head = 0, used = 0, now = 0;
+  let head = 0, used = 0, now = 0, until = 0;   // until — kiedy zgaśnie ostatni okruch
 
   function burst(at, vel, { n = 12, color = new THREE.Color(0.6, 0.55, 0.5), size = 0.06, spread = 2.5, up = 1.5, radius = 0.3 } = {}) {
     n = Math.min(n | 0, max);
@@ -60,7 +60,8 @@ gl_Position = projectionMatrix * mvPosition;`);
       A.aS.setXYZW(i, Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5 + 1e-3, 4 + Math.random() * 14);
       const s = size * (0.4 + Math.random() * 1.2), sh = 0.85 + Math.random() * 0.3;
       A.aC.setXYZW(i, color.r * sh, color.g * sh, color.b * sh, s);
-      aL.setXY(i, life[0] + Math.random() * (life[1] - life[0]), 0.6 + Math.random() * 1.4);
+      const L = life[0] + Math.random() * (life[1] - life[0]); until = Math.max(until, now + L);
+      aL.setXY(i, L, 0.6 + Math.random() * 1.4);
       for (const a of [A.aP, A.aV, A.aS, A.aC]) touchAttr(a, i * 4, 4);
       touchAttr(aL, i * 2, 2);
     }
@@ -68,9 +69,9 @@ gl_Position = projectionMatrix * mvPosition;`);
   }
   return {
     burst, mesh,
-    update(time) { now = time; U.uTime.value = time; },
+    update(time) { now = time; U.uTime.value = time; if (used && now > until) this.clear(); },   // wszystkie zgasły: karta nie rysuje pustych
     get count() { return used; },
-    clear() { head = used = mesh.count = 0; },
+    clear() { head = used = mesh.count = 0; until = 0; },
     dispose() { scene.remove(mesh); geo.dispose(); mat.dispose(); mesh.dispose(); },   // geometria, materiał i bufor instancji
   };
 }

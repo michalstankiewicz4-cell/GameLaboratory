@@ -28,11 +28,11 @@ export function createScreens(root, { onAction, getState, setState }) {
   const setPath = (path, v) => setPaths([[path, v]]);
   // kilka wartości naraz (preset): stan i słuchacze dostają od razu komplet, jeden raz
   function setPaths(list) {
-    const s = getState(), ok = list.filter(([path]) => safePath(path));   // __proto__ i podobne — nic (ochrona prototypów)
+    const s = { ...getState() }, ok = list.filter(([path]) => safePath(path));   // __proto__ i podobne — nic (ochrona prototypów)
     if (!ok.length) return;
     for (const [path, v] of ok) {
       const keys = path.split('.'), last = keys.pop();
-      const o = keys.reduce((a, k) => (a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}), s);
+      const o = keys.reduce((a, k) => (a[k] = Array.isArray(a[k]) ? a[k].slice() : a[k] && typeof a[k] === 'object' ? { ...a[k] } : {}), s);   // kopie na drodze zmiany: poprzedni stan gry zostaje nietknięty
       o[last] = v;
     }
     setState(s);
@@ -76,7 +76,8 @@ export function createScreens(root, { onAction, getState, setState }) {
       const map = pick(getState(), it.bind) || {}, used = {};
       Object.values(map).forEach((c) => { used[c] = (used[c] || 0) + 1; });
       return h('div', { class: 'gKeys' }, acts.map((a) => {
-        const b = btn(keyName(map[a.id]), () => listen(b, it.bind + '.' + a.id), 'gKey' + (used[map[a.id]] > 1 ? ' dup' : ''));
+        const path = it.bind + '.' + a.id, wait = !!waiting && waiting.path === path;   // nasłuch przeżywa ponowne rysowanie ekranu
+        const b = btn(wait ? (pl() ? 'Wciśnij klawisz…' : 'Press a key…') : keyName(map[a.id]), () => listen(path), 'gKey' + (wait ? ' wait' : '') + (used[map[a.id]] > 1 ? ' dup' : ''));
         return h('div', { class: 'gKeyRow' }, h('span', {}, (pl() && a.labelPl) || a.label), b);
       }));
     }
@@ -94,17 +95,17 @@ export function createScreens(root, { onAction, getState, setState }) {
   }
   // przypisanie klawisza: następne wciśnięcie (w fazie przechwytywania — gra i menu go nie dostają)
   let waiting = null;
-  function listen(b, path) {
-    if (waiting) waiting();
-    b.textContent = pl() ? 'Wciśnij klawisz…' : 'Press a key…'; b.classList.add('wait');
+  function listen(path) {
+    if (waiting) waiting.stop();
     const onKey = (e) => {
       e.preventDefault(); e.stopImmediatePropagation();
       stop(); if (e.code !== 'Escape') setPath(path, e.code);
       if (current) draw(current);
     };
     const stop = () => { removeEventListener('keydown', onKey, true); waiting = null; };
-    waiting = () => { stop(); if (current) draw(current); }; waiting.stop = stop; waiting.on = current;
+    waiting = () => { stop(); if (current) draw(current); }; Object.assign(waiting, { stop, path, on: current });
     addEventListener('keydown', onKey, true);
+    if (current) draw(current);
   }
   const fill = (s) => String(s).replace(/\{([\w.]+)\}/g, (m, path) => { const v = pick(getState(), path); return v == null ? '' : typeof v === 'number' ? String(+v.toFixed(2)) : String(v); });
   function draw(id) {

@@ -20,6 +20,7 @@ import { loadState, pick } from './saved.js';
 import { viewSize as VS } from './view.js';   // widok w wolnym środku
 import { num as argNum, own as argOwn, isObj } from './args.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { substeps } from './steps.js';
 import { T, translateDom } from '../building-materials/lang.js';
 
 const $ = (id) => document.getElementById(id);
@@ -221,7 +222,7 @@ const Api = window[lab.api] = {
   },
   state: () => { const q = bird.q; return { ...P, ...S, gait: q.gait, v: q.v, h: q.h, bank: q.bank, wf: q.wf, wp: q.wp, bpm: q.bpm, step: q.G, dist, info: bird.info }; },
   view(d = 0.85 * Z, yaw = 0.9, pitch = 0.2, up = 0.1 * Z) { d = argNum(d, 'view: dist', 0.01, 60); yaw = argNum(yaw, 'view: yaw', -1000, 1000); pitch = argNum(pitch, 'view: pitch', -1.6, 1.6); up = argNum(up, 'view: up', -10, 20); Object.assign(orbit, { dist: d, yaw, pitch, up }); },
-  advance(sec) { sec = argNum(sec, 'advance: seconds', 0, 60); for (let t = 0; t < sec; t += 1 / 120) step(1 / 120); status(); }, pause(on = true) { running = !bool(on, 'pause'); last = performance.now(); }, frame() { draw(); },
+  advance(sec) { sec = argNum(sec, 'advance: seconds', 0, 60); substeps(sec, 1 / 120, step); status(); }, pause(on = true) { running = !bool(on, 'pause'); last = performance.now(); }, frame() { draw(); },
   cam(c) { setCam(one(P_OK.cam, c, 'cam')); }, bones(on = true) { setBones(bool(on, 'bones')); }, tempo(v) { setTempo(one(P_OK.tempo, v, 'tempo')); }, object: () => bird, walker,
 };
 setSpecies(P.species);

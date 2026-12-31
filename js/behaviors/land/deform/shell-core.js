@@ -18,6 +18,8 @@ export const DEFAULTS = { mass: 18, stretch: 1, bend: 0.6, shape: 0.15, yieldSha
 
 export function buildShell(geoms, opts = {}) {
   const O = { ...DEFAULTS, ...opts };
+  for (const k of ['substeps', 'iterations']) if (!Number.isInteger(O[k]) || O[k] < 1) throw new Error(`DeformKit: ${k} — liczba całkowita ≥ 1`);
+  if (!(O.weld > 0 && O.mass > 0)) throw new Error('DeformKit: weld i mass — liczby > 0');
   // zgrzewanie wierzchołków po położeniu
   const key = (x, y, z) => `${Math.round(x / O.weld)},${Math.round(y / O.weld)},${Math.round(z / O.weld)}`;
   const map = new Map(), P = [], tris = [];
@@ -29,6 +31,8 @@ export function buildShell(geoms, opts = {}) {
       m[i] = id;
     }
     const L = idx ? idx.length : n;
+    if (L % 3) throw new Error('DeformKit: siatka fizyczna — liczba indeksów niepodzielna przez 3');
+    if (idx) for (let i = 0; i < L; i++) if (!(idx[i] < n)) throw new Error(`DeformKit: siatka fizyczna — indeks ${idx[i]} poza siatką (${n} wierzchołków)`);
     for (let i = 0; i < L; i += 3) { const a = m[idx ? idx[i] : i], b = m[idx ? idx[i + 1] : i + 1], c = m[idx ? idx[i + 2] : i + 2]; if (a !== b && b !== c && a !== c) tris.push(a, b, c); }
   }
   const N = P.length / 3, X = new Float32Array(P), T = Int32Array.from(tris);
@@ -260,7 +264,7 @@ export const getState = (S) => ({ V: S.V.slice(), sL: S.sL.slice(), bL: S.bL.sli
 export function setState(S, s) { for (const k of ['V', 'sL', 'bL', 'REST']) S[k].set(s[k]); S.q = s.q.slice(); S.still = s.still; S.relax = s.relax; }
 
 export function stepShell(S, dt, C = {}) {
-  if (!S.awake || dt <= 0) return S.awake;
+  if (!S.awake || !(dt > 0 && dt < Infinity)) return S.awake;
   const { O, N, X, PREV, V } = S, sub = O.substeps, h = dt / sub, g = O.gravity * h;
   const G = C.others && C.others.length ? othersGrid(S, C.others) : null;
   let pressed = !!C.yield;

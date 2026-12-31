@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.242.0 — 2027-01-01 (wspólny plik recenzji: 243 zgłoszenia P-610–P-852 sprawdzone i naprawione)
+
+- Sprawdzone wszystkie otwarte zgłoszenia z `AI_COLLABORATION.md` (243, wszystkie prawdziwe): odpowiedzi pod każdym w `docs/history/audits/` (`p610-p647.md` … `p798-p852.md`).
+- Zapis gry: klucz nie zależy od nazwy sceny, gotowe sceny mają stałe identyfikatory obiektów, zepsuty zapis nie zmienia trwającej gry, a dawne zapisy są przenoszone przy pierwszym wczytaniu.
+- Silnik i niebo: lot kamery liczony z węższego kąta kadru, powtarzalny cykl pogody, wczytanie w trakcie ładowania odrzucane, sceny bez kosmosu nie wczytują jego kitów.
+- Ulice, budynki miasta i materiały budowlane: skrzyżowania bez trójkątów o zerowym polu, tunele z poprawnym przekrojem, układanie desek i cegieł liczone kaskadowo, elewacje dopasowane do obrysu.
+- Deformacja i zniszczenie: spójne zgniecenie powłok i pudeł, poprawne wzory pękania i statyka, pełny obrót budynku przy rozpadzie, odłamki sprzątane do zera.
+- Laboratoria (losowość, blackjack, dąb, gołąb, silnik, kuźnia, terrarium, film, minerały, jaskinie, bloki, powierzchnia, skały, ląd, wnętrza, sztuka, piksele, drzewka i inne): poprawki API, zapisu, wyścigów wczytywania i zwalniania pamięci.
+- Narzędzia: kontrola jakości ma 47 nowych prób (`tools/quality/tests/p610.mjs`), rozumie `<base>`, `srcset` i `nomodule`, a pominięte sprawdzenia nie znikają z historii.
 ## Program 0.241.0 — 2026-12-31 (zjawy daleko i za drzewami, rzeczki, bagna, mostki)
 
 - „Skraj lasu” 0.3.0 (`pokazy/skraj-lasu/`): zjawy stoją daleko i zawsze częściowo za drzewami, są rzeczki, bagna i mostki, a rozgałęzienia zawsze się spotykają. Szczegóły: `pokazy/CHANGELOG.md`.

@@ -90,7 +90,7 @@ const spot = new THREE.SpotLight(0xfff6ee, 0, 0, 0.9, 0.5, 2); spot.castShadow =
 }
 
 /* ---------------- terrarium ---------------- */
-let sim = null, view = null, hist = [], lastHist = -1;
+let sim = null, view = null, hist = [], lastHist = -1, lidKind = 'sealed';
 const SIM = { playing: true };
 function build() {
   if (view) { scene.remove(view.group); view.dispose(); }
@@ -98,7 +98,7 @@ function build() {
   view = createTerrariumMesh(sim);
   view.group.position.set(0, TABLE_Y, 0); scene.add(view.group);
   view.group.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = o.castShadow || o.name === 'lid'; });
-  hist = []; lastHist = -1; record(); bar();
+  hist = []; record(); lastHist = Math.floor(sim.t / 3600); bar(); lidKind = S.lid === 'open' ? 'sealed' : S.lid;
   built = JSON.stringify(simOpts());
   placeLamp(); ui.content(); ui.measure();
 }
@@ -304,8 +304,8 @@ function bar() {
 $('play').onclick = () => { SIM.playing = !SIM.playing; bar(); };
 // zakrętka w trakcie (właściciel, 2026-12-21): zdjęcie i założenie z powrotem — zakręcona tak, jak w zawartości
 // (szczelnie albo nieszczelnie; gdy w zawartości była zdjęta — szczelnie)
-const lidClosedKind = () => (S.lid === 'open' ? 'sealed' : S.lid);
-function toggleLid() { sim.o.lid = sim.o.lid === 'open' ? lidClosedKind() : 'open'; view.update(sim, sim.t); bar(); ui.measure(); status(); return sim.o.lid; }
+// — z zawartości założonego słoika (lidKind z build()), a nie ze zmian, które czekają na założenie od nowa
+function toggleLid() { sim.o.lid = sim.o.lid === 'open' ? lidKind : 'open'; view.update(sim, sim.t); bar(); ui.measure(); status(); return sim.o.lid; }
 // podlewanie (właściciel, 2026-12-21): S.pour ml wody na ziemię
 function pourWater(ml = S.pour) { waterTerrarium(sim, ml / 1000); view.update(sim, sim.t); flash(T(`Podlano ${ml} ml`, `Watered ${ml} ml`)); ui.measure(); status(); return ml; }
 let flashMsg = '', flashT = 0;
@@ -342,7 +342,7 @@ function loop(now) { if (running) frame(now); requestAnimationFrame(loop); }
 // Argumenty sprawdzane przed zmianą (błąd z opisem). advance(s) — sekundy życia terrarium, najwyżej 10 lat naraz
 const API = 'TerrariumApi', CAM_LIM = { az: [-10, 10], dist: [0.1, 2], yaw: [-1.1, 1.1], pitch: [-0.7, 0.6], fov: [14, 60] };
 window.TerrariumApi = {
-  state: () => terrariumStats(sim), settings: () => ({ ...S }), counts: () => view.counts(), history: () => hist.slice(),
+  state: () => terrariumStats(sim), settings: () => ({ ...S }), counts: () => view.counts(), history: () => hist.map((h) => ({ ...h, B: { ...h.B } })),
   set(o) { setFields(S, DEF, o, CH, `${API}.set`); save(); ui.content(); return { ...S }; },
   build() { build(); return terrariumStats(sim); },
   advance(sec) { advance(argNum(sec, `${API}.advance seconds`, 0, 10 * 365.25 * 86400)); view.update(sim, sim.t); ui.measure(); status(); return terrariumStats(sim); },

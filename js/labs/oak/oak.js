@@ -16,19 +16,21 @@ const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 
 /* ---------- wątek symulacji ---------- */
 const worker = new Worker(new URL('./oak-worker.js', import.meta.url), { type: 'module' });
-const wait = { leaves: -1, index: null }; let onTree = null, onProgress = null, onFail = null;
+const wait = { leaves: -1, index: null }; let broken = null, onTree = null, onProgress = null, onFail = null;
 const cache = new Map();                                 // liście: rok → tablice
 worker.onmessage = ({ data: m }) => {
   if (m.type === 'progress') onProgress?.(m);
   else if (m.type === 'tree') onTree(m);
   else if (m.type === 'leaves') { cache.set(m.y, m); wait.leaves = -1; }
   else if (m.type === 'index') { wait.index = null; setIndex(m); }
-  else if (m.type === 'error') onFail ? onFail(new Error(m.error)) : console.error(m.error);
+  else if (m.type === 'error') fail(new Error(m.error));
 };
-worker.onerror = (e) => onFail?.(new Error(e.message || 'wątek symulacji nie ruszył'));
+worker.onerror = (e) => fail(new Error(e.message || 'wątek symulacji nie ruszył'));
+// błąd wątku: budowa drzewa się kończy, a po niej — odczyty przestają czekać (settle rzuca ten błąd; następne wywołanie próbuje od nowa)
+function fail(e) { wait.leaves = -1; wait.index = null; broken = e; if (onFail) onFail(e); else console.error(e); }
 function growOak(progress) {
   onProgress = progress;
-  return new Promise((ok, fail) => { onFail = fail; onTree = (m) => { onFail = null; build(m); ok(); }; worker.postMessage({ type: 'grow', years: YEARS, seed: 1 }); });
+  return new Promise((ok, bad) => { onFail = bad; onTree = (m) => { onFail = null; build(m); ok(); }; worker.postMessage({ type: 'grow', years: YEARS, seed: 1 }); });
 }
 
 /* ---------- stan drzewa w chwili T ---------- */
@@ -132,7 +134,7 @@ function setYear(T, F, v) {
   // na kartę: rok Y i poprzedni; gdy wątek nie nadąża za bardzo szybkim czasem — najnowszy, który już jest
   let last = -1; for (const y of cache.keys()) if (y <= Y && y > last) last = y;
   for (const y of new Set([...need.slice(0, 2), last])) if (y >= 0 && y <= Y && cache.has(y) && !oak.sets.some((s) => s.y === y)) { const s = oak.sets.reduce((q, w) => (w.y > Y || (q.y <= Y && w.y < q.y) ? w : q)); if (s.y > Y || s.y < y) fill(s, cache.get(y)); }
-  if (wait.leaves < 0) { const y = need.find((q) => !cache.has(q)); if (y !== undefined) { wait.leaves = y; worker.postMessage({ type: 'leaves', y }); if (cache.size > 4) { let far = -1; for (const k of cache.keys()) if (far < 0 || Math.abs(k - Y) > Math.abs(far - Y)) far = k; cache.delete(far); } } }
+  if (wait.leaves < 0 && !broken) { const y = need.find((q) => !cache.has(q)); if (y !== undefined) { wait.leaves = y; worker.postMessage({ type: 'leaves', y }); if (cache.size > 4) { let far = -1; for (const k of cache.keys()) if (far < 0 || Math.abs(k - Y) > Math.abs(far - Y)) far = k; cache.delete(far); } } }
   const now = oak.sets.find((s) => s.y === Y); let prev = null; for (const s of oak.sets) if (s !== now && s.y >= 0 && s.y < Y && (!prev || s.y > prev.y)) prev = s;
   const fade = now ? lerp(1, smooth((f - .08) / .7), fast) : 0;
   for (const s of oak.sets) {
@@ -143,13 +145,13 @@ function setYear(T, F, v) {
   }
   for (const s of oak.sets) s.g.instanceCount = Math.round((s.n || 0) * (1 - oak.thin.value));
   // gałęzie: w tempie kalendarza tylko te z lat do Y (pędy z następnego roku jeszcze nie istnieją), przy szybszym czasie okno lat naprzód
-  if (!wait.index) {
+  if (!wait.index && !broken) {
     const b = Math.min(YEARS - 1, fast < .5 ? Y : Y + Math.max(2, Math.ceil(v * .8) + 1)), stale = Y < win[0] || (fast < .5 ? win[1] !== b : win[1] < Math.min(YEARS - 1, Y + 1)) || Y > win[0] + (b - Y) + 1;
     if (stale) { wait.index = [Y, b]; worker.postMessage({ type: 'index', a: Y, b, cap }); }
   }
 }
 /** Czeka, aż wątek odda wszystko, co potrzebne w tej chwili (pierwsza klatka, zrzuty). */
-async function settle(T, F, v) { for (let i = 0; i < 400; i++) { setYear(T, F, v); const Y = Math.min(Math.floor(T), YEARS - 1); if (wait.leaves < 0 && !wait.index && oak.sets.some((s) => s.y === Y) && win[0] <= Y && win[1] >= Y && (oak.fast >= .5 || win[1] === Y)) return; await new Promise((r) => setTimeout(r, 15)); } }
+async function settle(T, F, v) { broken = null; for (let i = 0; i < 2000; i++) { if (broken) throw broken; setYear(T, F, v); const Y = Math.min(Math.floor(T), YEARS - 1); if (wait.leaves < 0 && !wait.index && oak.sets.some((s) => s.y === Y) && win[0] <= Y && win[1] >= Y && (oak.fast >= .5 || win[1] === Y)) return; await new Promise((r) => setTimeout(r, 15)); } throw new Error('wątek symulacji nie oddał drzewa w 30 s'); }
 
 /* --- żołądź, z którego wszystko się zaczyna, i ławka dla skali --- */
 let acorn, bench;

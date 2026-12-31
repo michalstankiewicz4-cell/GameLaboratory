@@ -8,7 +8,7 @@
 // miejscach. Plik: tools/out/quality/history.json (lokalnie; w CI — pamięć podręczna GitHub Actions, osobno dla shardu).
 //   loadHistory(path) → historia (pusta, gdy pliku nie ma albo jest uszkodzony; wpisy złego kształtu pominięte — dropped)
 //   updateHistory(h, { findings, scope, at, code }) → { history, classes: { new, returning, persisting, gone, unchecked } }
-//     findings — błędy i ostrzeżenia przebiegu; scope — { static: bool, pages: Set('strona [tryb]') } — co sprawdzono
+//     findings — błędy i ostrzeżenia przebiegu; scope — { static: bool, pages: Set('strona [tryb]') } — co sprawdzono (notRun — reguły statyczne, które się nie wykonały)
 import { readFileSync, existsSync } from 'node:fs';
 
 export const HISTORY_FORMAT = 'gamelab-quality-history';
@@ -37,7 +37,7 @@ export function loadHistory(path) {
 }
 
 // czy miejsce wpisu było sprawdzone w tym przebiegu
-const checked = (it, scope) => (it.page ? scope.pages.has(it.where) : scope.static);
+const checked = (it, scope) => (it.page ? scope.pages.has(it.where) : scope.static && !(scope.notRun || []).includes(it.rule));
 
 export function updateHistory(h, { findings, scope, at = new Date().toISOString(), code = 0 }) {
   delete h.dropped;   // to o odczycie, nie o zapisie

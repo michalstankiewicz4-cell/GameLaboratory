@@ -1,6 +1,7 @@
 // DeformKit — osadzanie siatek do rysowania w siatce fizycznej powłoki: każdy wierzchołek modelu zna najbliższy trójkąt
 // siatki fizycznej (współrzędne barycentryczne i odsunięcie wzdłuż normalnej) — obręcze, rąbki, korki jadą za blachą.
-// Model nie wie o deformacji: jego siatki są tylko przepisywane do układu świata i przesuwane za powłoką.
+// Model nie wie o deformacji: jego siatki są tylko przepisywane do układu świata i przesuwane za powłoką (rodzic modelu
+// może mieć własne ułożenie z chwili osadzenia — model dostaje jego odwrotność).
 //   createEmbedder(S, weld) → { embed(object3d), draw(), dispose() }   S: stan rdzenia (X — cząstki, T — trójkąty)
 import * as THREE from '../../../../vendor/three/three.module.js';
 
@@ -17,12 +18,14 @@ export function createEmbedder(S, weld) {
     }
   }
   triNormals();
-  // --- najbliższy trójkąt: siatka przestrzenna środków trójkątów
-  const CELL = 0.12, grid = new Map(), gk = (x, y, z) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`;
+  // --- najbliższy trójkąt: siatka przestrzenna obwiedni trójkątów (trójkąt jest w każdej komórce, którą przecina jego
+  // obwiednia; bardzo duży — na osobnej liście, sprawdzanej zawsze)
+  const CELL = 0.12, grid = new Map(), big = [];
   for (let t = 0; t < NT; t++) {
     const a = T[t * 3] * 3, b = T[t * 3 + 1] * 3, c = T[t * 3 + 2] * 3;
-    const k = gk((X[a] + X[b] + X[c]) / 3, (X[a + 1] + X[b + 1] + X[c + 1]) / 3, (X[a + 2] + X[b + 2] + X[c + 2]) / 3);
-    let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(t);
+    const lo = [0, 1, 2].map((k) => Math.floor(Math.min(X[a + k], X[b + k], X[c + k]) / CELL)), hi = [0, 1, 2].map((k) => Math.floor(Math.max(X[a + k], X[b + k], X[c + k]) / CELL));
+    if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > 512) { big.push(t); continue; }
+    for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) { const q = `${i},${j},${k}`; let L = grid.get(q); if (!L) grid.set(q, L = []); L.push(t); }
   }
   const _p = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Vector3(), _bc = new THREE.Vector3(), _n = new THREE.Vector3(), _tri = new THREE.Triangle();
   function nearestTri(p) {
@@ -33,15 +36,19 @@ export function createEmbedder(S, weld) {
       if (d < bd) { bd = d; best = t; }
     };
     const cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL), cz = Math.floor(p.z / CELL);
-    for (let r = 1; r <= 4 && best < 0; r++) for (let i = cx - r; i <= cx + r; i++) for (let j = cy - r; j <= cy + r; j++) for (let k = cz - r; k <= cz + r; k++) {
+    for (const t of big) test(t);
+    // kolejne kostki komórek; koniec, gdy nic spoza kostki nie może być bliżej niż najlepszy dotąd
+    let sure = false;
+    for (let r = 1; r <= 4 && !sure; r++) { for (let i = cx - r; i <= cx + r; i++) for (let j = cy - r; j <= cy + r; j++) for (let k = cz - r; k <= cz + r; k++) {
       const L = grid.get(`${i},${j},${k}`); if (L) for (const t of L) test(t);
-    }
-    if (best < 0) for (let t = 0; t < NT; t++) test(t);   // wierzchołek daleko od siatki fizycznej (ponad 4 komórki): wszystkie trójkąty
+    } sure = bd <= (r * CELL) ** 2; }
+    if (!sure) for (let t = 0; t < NT; t++) test(t);   // wierzchołek daleko od siatki fizycznej (ponad 4 komórki): wszystkie trójkąty
     return best;   // −1 tylko dla siatki fizycznej bez trójkątów (createShell to zgłasza)
   }
   const embeds = [];
   function embed(obj) {
     obj.updateMatrixWorld(true);
+    const back = new THREE.Matrix4(); if (obj.parent) { obj.parent.updateWorldMatrix(true, false); obj.updateMatrixWorld(true); back.copy(obj.parent.matrixWorld).invert(); }
     obj.traverse((m) => {
       if (!m.isMesh) return;
       const g = m.geometry.clone(); g.applyMatrix4(m.matrixWorld);
@@ -61,6 +68,7 @@ export function createEmbedder(S, weld) {
       embeds.push({ m, g, tri, bary, off, twin, hasTwin: twin.some((x) => x >= 0) });
     });
     obj.traverse((o) => { o.matrixAutoUpdate = false; o.matrix.identity(); });   // przesunięcia siedzą już w siatkach
+    obj.matrix.copy(back);
     obj.updateMatrixWorld(true);
     draw();
     return obj;
@@ -80,11 +88,13 @@ export function createEmbedder(S, weld) {
       E.g.computeVertexNormals();
       if (E.hasTwin) {
         const nr = E.g.attributes.normal.array;
-        for (let i = 0; i < n; i++) if (E.twin[i] >= 0) { const j = E.twin[i] * 3, q = i * 3; for (let k = 0; k < 3; k++) { const s = nr[q + k] + nr[j + k]; nr[q + k] = nr[j + k] = s; } }
+        // suma normalnych całej grupy zbiera się w pierwszym wierzchołku, potem dostają ją wszystkie
+        for (let i = 0; i < n; i++) if (E.twin[i] >= 0) for (let k = 0; k < 3; k++) nr[E.twin[i] * 3 + k] += nr[i * 3 + k];
+        for (let i = 0; i < n; i++) if (E.twin[i] >= 0) for (let k = 0; k < 3; k++) nr[i * 3 + k] = nr[E.twin[i] * 3 + k];
         for (let i = 0; i < n; i++) { const l = Math.hypot(nr[i * 3], nr[i * 3 + 1], nr[i * 3 + 2]) || 1; nr[i * 3] /= l; nr[i * 3 + 1] /= l; nr[i * 3 + 2] /= l; }
       }
       E.g.computeBoundingSphere();
     }
   }
-  return { embed, draw, dispose() { for (const E of embeds) E.g.dispose(); } };
+  return { embed, draw, dispose() { for (const E of embeds) E.g.dispose(); embeds.length = 0; } };
 }

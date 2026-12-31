@@ -10,7 +10,7 @@ import { VisionPass } from '../../render/vision.js';
 import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
-import { loadState } from '../shared/saved.js';
+import { loadState, wholeOf } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -93,7 +93,7 @@ for (const k of ['ir', 'reticle']) { $(k).checked = S[k]; $(k).onchange = () => 
 $('rock').replaceChildren(...Object.entries(ROCKS).map(([id, r]) => el('option', { value: id, textContent: r.name })));
 $('rock').value = S.rock; $('rock').onchange = () => { S.rock = $('rock').value; if (cave) setRock(cave, S.rock); save(); };
 const rebuild = () => { $('status').textContent = 'generating…'; window.LabLoad.run('Generating the cave…', async (step) => { await step('Carving the cave', 0.3); buildPlace(); $('status').textContent = ''; }); };
-$('seed').value = S.seed; $('seed').onchange = () => { S.seed = Math.max(1, +$('seed').value | 0); save(); rebuild(); };
+$('seed').value = S.seed; $('seed').onchange = () => { S.seed = wholeOf($('seed'), S.seed); save(); rebuild(); };
 $('another').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 99998); $('seed').value = S.seed; save(); rebuild(); };
 
 /* ---------------- loop ---------------- */

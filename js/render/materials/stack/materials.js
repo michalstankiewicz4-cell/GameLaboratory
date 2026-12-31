@@ -29,7 +29,10 @@ export function differences(d) {
   const { blocks, ...base } = d, out = {};
   for (const [id, v] of Object.entries(blocks)) {
     if (v.on) { if (!BLOCKS[id].on) out[id] = Object.fromEntries([['on', true], ...Object.keys(fieldsOf(BLOCKS[id], v)).map((k) => [k, v[k]])]); }
-    else if (BLOCKS[id].on) out[id] = { on: false };
+    else {   // wyłączony klocek też pamięta swoje suwaki
+      const kept = Object.entries(fieldsOf(BLOCKS[id], v)).filter(([k, f]) => v[k] !== f.def).map(([k]) => [k, v[k]]);
+      if (BLOCKS[id].on || kept.length) out[id] = { on: false, ...Object.fromEntries(kept) };
+    }
   }
   return { ...base, blocks: out };
 }

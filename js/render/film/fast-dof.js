@@ -110,9 +110,10 @@ export function createFastDof(renderer) {
       u.tColor.value = color; u.tDepth.value = depth; u.tAO.value = ao; u.useAO.value = ao ? 1 : 0; u.aoK.value = aoStrength; u.projInv.value.copy(camera.projectionMatrixInverse);
       // promień krążka na płaszczyźnie 1 m przed soczewką: (otwór / 2) · |1/focus − 1/z|; na piksele: · proj[1][1] · wysokość / 2
       u.lens.value = aperture / 2 * camera.projectionMatrix.elements[5] * T.pre.height / 2; u.focus.value = Math.max(0.01, focus);
+      try {
       pass(M.pre, T.pre); u.tPre.value = T.pre.texture; pass(M.tiles, T.tiles); u.tTile.value = T.tiles.texture; pass(M.dilate, T.dil);
       u.tTile.value = T.dil.texture; pass(M.gather, T.gather); u.tPre.value = T.gather.texture; pass(M.join, T.out);
-      u.tPre.value = u.tTile.value = u.tColor.value = null; toTarget();
+      } finally { u.tPre.value = u.tTile.value = u.tColor.value = u.tDepth.value = u.tAO.value = null; toTarget(); }   // także po błędzie: cel renderera wraca
       return T.out.texture;
     },
     dispose() { free(); for (const m of Object.values(M)) m.dispose(); quad.geometry.dispose(); },

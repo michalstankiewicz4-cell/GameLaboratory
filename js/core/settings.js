@@ -116,6 +116,7 @@ function rebase(from, to, onto) {
     if (isObj(to[k]) && isObj(from[k]) && isObj(onto[k])) out[k] = rebase(from[k], to[k], onto[k]);
     else if (JSON.stringify(to[k]) !== JSON.stringify(from[k])) out[k] = to[k];
   }
+  for (const k of Object.keys(from)) if (!Object.hasOwn(to, k)) delete out[k];   // pole, które zmiana usunęła
   return out;
 }
 
@@ -124,12 +125,16 @@ export function createSettings(key = 'gamelab.settings.v1') {
   const st = { key, data: sanitize(read(key)) };
   let written = true;   // ostatni zapis się udał — pamięć przeglądarki nie jest starsza od st.data
   // zmiana idzie na najnowszy zapisany stan: inne okno (drugie laboratorium, karta) mogło w tym czasie zmienić inne pola
-  const put = (draft) => {
-    const now = written ? read(key) : null;
-    st.data = sanitize(now ? rebase(st.data, draft, sanitize(now)) : draft);
-    written = write(key, st.data);
-    for (const f of [...subs]) { try { f(st.data); } catch (e) { console.error('settings: a listener failed (the change is saved)', e); } }   // błąd jednego odbiorcy nie zatrzymuje pozostałych
-  };
+  const latest = () => { const now = written ? read(key) : null; return now ? sanitize(now) : null; };
+  const put = (draft) => { const now = latest(); commit(now ? rebase(st.data, draft, now) : draft); };
+  // każda zmiana dociera do wszystkich odbiorców jako osobna migawka, po kolei: zmiana zrobiona przez odbiorcę czeka, aż bieżąca przejdzie przez pozostałych
+  const news = []; let telling = false;
+  function commit(data) {
+    st.data = sanitize(data); written = write(key, st.data); news.push(st.data);
+    if (telling) return;
+    telling = true;
+    try { while (news.length) { const d = news.shift(); for (const f of [...subs]) { try { f(d); } catch (e) { console.error('settings: a listener failed (the change is saved)', e); } } } } finally { telling = false; }   // błąd jednego odbiorcy nie zatrzymuje pozostałych
+  }
   // ręczna zmiana pola presetu (nie przez sam preset ani stopień AUTO) — preset „własny”
   const custom = (draft) => { const a = st.data.gfx, b = (draft && draft.gfx) || {}; if (b.preset === a.preset && b.autoTier === a.autoTier && b.preset !== 'custom' && PRESET_KEYS.some((k) => k in b && b[k] !== a[k])) b.preset = 'custom'; return draft; };
   st.update = (fn) => { const draft = clone(st.data); fn(draft); put(sanitize(custom(draft))); };
@@ -138,8 +143,9 @@ export function createSettings(key = 'gamelab.settings.v1') {
   // (nieznana część — błąd bez zmiany: literówka nie kasuje wszystkich ustawień)
   st.reset = (part) => {
     if (part != null && !Object.hasOwn(DEFAULTS, part)) throw new Error(`settings.reset: unknown part "${part}" (${Object.keys(DEFAULTS).join(', ')} or nothing for all)`);
-    const d = clone(st.data); if (part != null) d[part] = clone(DEFAULTS[part]); else Object.assign(d, clone(DEFAULTS));
-    put(sanitize(d));   // bez custom(): powrót do domyślnych to nie ręczna zmiana presetu
+    // na najnowszym zapisie i cała część naraz: inna karta mogła ją zmienić, choć ta pamięta wartości domyślne
+    const d = clone(latest() || st.data); if (part != null) d[part] = clone(DEFAULTS[part]); else Object.assign(d, clone(DEFAULTS));
+    commit(d);   // bez custom(): powrót do domyślnych to nie ręczna zmiana presetu
   };
   st.onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };
   return st;

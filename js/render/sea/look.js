@@ -287,6 +287,7 @@ export class LookPipeline {
 export class AutoResolution {
   constructor({ target = 16.7, min = 0.5, max = 1 } = {}) { Object.assign(this, { target, min, max }); this.avg = target; this.slow = 0; this.fast = 0; this.even = 0; this.wait = 1; this.probe = 0; this.wall = Infinity; this.hold = 0; this.scale = max; }
   update(dtMs) {
+    if (!(Number.isFinite(dtMs) && dtMs >= 0)) return this.scale;   // zła próbka czasu nie wchodzi do średniej
     this.avg += (Math.min(dtMs, 200) - this.avg) * 0.08;
     const dt = dtMs / 1000; this.hold = Math.max(0, this.hold - dt);
     if (this.probe && (this.probe -= dt) <= 0) { this.probe = 0; if (this.scale >= this.wall) { this.wall = Infinity; this.wait = 1; } }   // the last probe held (wall — the scale that failed before)

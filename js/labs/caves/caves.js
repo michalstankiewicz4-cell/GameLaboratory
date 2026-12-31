@@ -9,7 +9,7 @@ import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
-import { loadState, rangeChoices, pick } from '../shared/saved.js';
+import { loadState, rangeChoices, pick, wholeOf } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -43,12 +43,12 @@ const sunOver = new THREE.DirectionalLight(0xffffff, 1.1); sunOver.position.set(
 
 let cave = null;
 // keep — the camera stays (a loaded cave), unless it would end up inside the rock
-function build(keep = false) {
-  const next = buildCave(S);   // the new one first: a failed build leaves the previous cave in place
+function build(keep = false, o = S) {
+  const next = buildCave(o);   // the new one first: a failed build leaves the previous cave in place
   if (cave) { scene.remove(cave.group); cave.dispose(); }
   cave = next; scene.add(cave.group);
   const st = cave.stats;
-  $('caveSub').textContent = `seed ${S.seed} · ${ROCKS[S.rock].name}`;
+  $('caveSub').textContent = `seed ${o.seed} · ${ROCKS[o.rock].name}`;
   window.LabPerf.model(cave.group, st.ms);   // the Performance window's Model (ui/shell/labwin.js)
   $('caveStats').replaceChildren(...[['Drip stones and rocks', st.formations], ['Lakes', st.lakes], ['Grid', `${st.grid} · ${st.cell.toFixed(2)} m`]]
     .flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
@@ -62,8 +62,9 @@ function inOpen(p) {
   try { return [[0, 1, 0], [0, -1, 0], [1, 0, 0]].every((d) => { probe.set(p, new THREE.Vector3(...d)); const h = probe.intersectObject(cave.wall, false)[0]; return !!h && h.face.normal.dot(probe.ray.direction) < 0; }); } finally { m.side = side; }
 }
 // a new cave takes a second or two: the loading card meanwhile (ui/shell/loader.js), once the sliders have stopped
-let waitT = 0;
-const buildNow = (keep = false) => { clearTimeout(waitT); return window.LabLoad.run('Generating the cave…', async (step) => { await step('Carving the passages and chambers', 0.3); build(keep); $('status').textContent = ''; }); };   // → a promise: the cave is in place
+let waitT = 0, order = 0;
+// next — the description to build (a loaded cave); it replaces the state only when its cave stands. → a promise: true — the cave is in place, false — a newer request took over
+const buildNow = (keep = false, next = null) => { clearTimeout(waitT); const no = ++order; return window.LabLoad.run('Generating the cave…', async (step) => { await step('Carving the passages and chambers', 0.3); if (no !== order) return false; build(keep, next ? { ...S, ...next } : S); $('status').textContent = ''; return true; }); };
 const rebuild = () => { clearTimeout(waitT); $('status').textContent = 'generating…'; waitT = setTimeout(() => buildNow().catch((e) => { $('status').textContent = e.message; }), 250); };
 
 function applyLight() {
@@ -108,7 +109,7 @@ $('rock').replaceChildren(...Object.entries(ROCKS).map(([id, r]) => el('option',
 $('rock').value = S.rock; $('rockNote').textContent = ROCKS[S.rock].note;
 $('rock').onchange = () => { S.rock = $('rock').value; $('rockNote').textContent = ROCKS[S.rock].note; $('caveSub').textContent = `seed ${S.seed} · ${ROCKS[S.rock].name}`; save(); repaint(); };
 for (const k of ['torch', 'lamp']) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; save(); applyLight(); }; }
-$('seed').value = S.seed; $('seed').onchange = () => { S.seed = Math.max(1, +$('seed').value | 0); save(); rebuild(); };
+$('seed').value = S.seed; $('seed').onchange = () => { S.seed = wholeOf($('seed'), S.seed); save(); rebuild(); };
 $('another').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 99998); $('seed').value = S.seed; save(); rebuild(); };
 
 /* ---------------- save under a name: the "cave" asset (js/scene/assets.js) for the scene editor ---------------- */
@@ -136,8 +137,10 @@ function loadCave(n) {
   const next = { ...CAVE_DEFAULTS }, only = Object.fromEntries(CAVE_KEYS.filter((k) => Object.hasOwn(a, k)).map((k) => [k, a[k]]));
   const bad = pick(next, CAVE_DEFAULTS, only, CHOICES);
   if (bad.length) throw new Error(`saved cave "${n}" has bad fields: ${bad.join(', ')}`);
-  Object.assign(S, next);
-  S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; applyLight(); return buildNow(true);
+  return buildNow(true, next).then((ok) => {
+    if (!ok) throw new Error('load: replaced by a newer cave before it was built');
+    Object.assign(S, next); S.savedAs = n; save(); showControls(); fillSaved(); $('saveName').value = n; applyLight();
+  });
 }
 $('saveName').value = S.savedAs || '';
 $('saveCave').onclick = () => { try { $('status').textContent = `Saved: ${saveCave($('saveName').value)} (asset "cave").`; } catch (e) { $('status').textContent = e.message; } };

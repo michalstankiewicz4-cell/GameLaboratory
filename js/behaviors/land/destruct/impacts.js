@@ -16,10 +16,10 @@ const xr = (p) => { const b = bounds(p.poly); return [b[0], b[2]]; };
 const yr = (p) => { const b = bounds(p.poly); return [b[1], b[3]]; };
 
 export function createImpacts(C, S) {
-  const hitSet = new Set();
   function hit(point, J, { radius = 0.6 } = {}) {
-    const Jl = J.length(); if (Jl < 1e-3) return 0;
-    hitSet.clear(); C.query(point.x, point.z, radius + 0.5, hitSet);
+    if (!(radius > 0 && radius < Infinity)) throw new Error('hit: radius — liczba skończona > 0');
+    const Jl = J.length(); if (!(Jl >= 1e-3 && Jl < Infinity)) return 0;
+    const hitSet = new Set(); C.query(point.x, point.z, radius + 0.5, hitSet);   // własny zbiór: słuchacz pęknięcia może w środku uderzyć jeszcze raz
     let broke = 0;
     for (const part of hitSet) {
       if (part.fixed) continue;
@@ -27,6 +27,7 @@ export function createImpacts(C, S) {
       const dz = Math.max(0, Math.abs(_p.z) - part.t / 2), dp = distTo(part.poly, _p.x, _p.y), d = Math.hypot(dz, dp);
       if (d > radius) continue;
       const fall = 1 - 0.7 * (d / radius), dmg = Jl * fall;
+      const hx = _p.x, hy = _p.y;   // _p zmienia się przy odpadaniu kawałków
       C.reveal(part.bld);
       const hl = [clamp(_p.x, ...xr(part)), clamp(_p.y, ...yr(part))];
       if (part.state === 'intact') {
@@ -38,9 +39,9 @@ export function createImpacts(C, S) {
         let any = false;
         for (const c of part.cells) {
           if (!c.on) continue;
-          const dc = Math.hypot(c.c[0] - hl[0], c.c[1] - hl[1]) - Math.sqrt(c.a) * 0.5;
-          if (dc > radius + 0.3) continue;
-          c.hp -= dmg * (1 - 0.6 * clamp(dc / (radius + 0.3), 0, 1));
+          const dc = Math.hypot(dz, distTo(c.poly, hx, hy));   // do samego kawałka — ta sama miara co dla całej części
+          if (dc > radius) continue;
+          c.hp -= dmg * (1 - 0.6 * dc / radius);
           if (c.hp <= 0) { S.detachCell(part, c, J.clone().multiplyScalar(clamp(1 / (c.a * part.t * MATS[part.mat].density), 0, 3) * 2)); any = true; broke++; }
         }
         if (any) S.settle(part);
@@ -51,14 +52,14 @@ export function createImpacts(C, S) {
   // uszkodzona, jeszcze cała część ciemnieje (barwa — colorOf w world.js)
   function tintDamage(part) { if (part.handle) C.batches.color(part.handle, C.colorOf(part)); }
 
-  const windSet = new Set();
   function windDamage(x, z, R, speedAt, dt) {
-    windSet.clear(); C.query(x, z, R, windSet);
+    if (!(dt > 0)) return;
+    const windSet = new Set(); C.query(x, z, R, windSet);
     for (const part of windSet) {
       if (part.fixed) continue;
       const b = part.aabb, cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, cz = (b[2] + b[5]) / 2;
       const s = speedAt(cx, cy, cz), D = MATS[part.mat];
-      if (s <= D.wind) continue;
+      if (!(s > D.wind && s < Infinity)) continue;   // słabszy niż próg albo brak odczytu wiatru w tym miejscu
       C.reveal(part.bld);
       const over = s - D.wind, dmg = over * over * (0.6 + part.a * 0.15) * dt * 4;
       const dir = _v.set(cx - x, 0, cz - z); const L = dir.length() || 1;

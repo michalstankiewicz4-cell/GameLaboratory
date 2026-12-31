@@ -66,7 +66,7 @@ function updateSky() {
 
 /* ---------------- the item ---------------- */
 const holder = new THREE.Group(); scene.add(holder);
-let mod = null, size = new THREE.Vector3(1, 1, 1), built = {};
+let mod = null, size = new THREE.Vector3(1, 1, 1), built = {}, shown = null;   // shown: { id, mod, variant } of the model in the view (S.id may already be the next one)
 function onGround(obj) { const b = new THREE.Box3().setFromObject(obj); obj.position.y -= b.min.y; return b; }
 function colliderOf(info) {
   const g = new THREE.Group();
@@ -84,27 +84,29 @@ let loadSeq = 0;
 async function load(id) {
   const e = junkEntry(id); if (!e) throw new Error(`no item "${id}"`);
   const my = ++loadSeq; S.id = id; const m = await e.load();
-  if (my !== loadSeq) return;
+  if (my !== loadSeq) return false;
   mod = m;
   const n = mod.info.variants || 1; S.variant = Math.min(S.variant, n - 1);
   const vs = $('variant'); vs.replaceChildren(...Array.from({ length: n }, (_, i) => el('option', { value: String(i), textContent: mod.VARIANTS && mod.VARIANTS[i] ? en(mod.VARIANTS[i].name) : `variant ${i + 1}` })));
   vs.value = String(S.variant); vs.hidden = n < 2; $('item').value = id;
-  rebuild(true);
+  rebuild(true); return true;
 }
 function rebuild(reframe) {
   if (!mod) return;   // moduł jeszcze się ładuje
   // poprzedni model, druga wersja LOD i obrys zderzacza: geometrie (materiały JunkKit — wspólne), obrys — także materiały
-  for (const c of holder.children) disposeObject(c, { materials: !!c.userData.collider });
-  holder.clear();
+  // — zwalniane dopiero, gdy nowe są gotowe: nieudana budowa zostawia poprzedni podgląd
   const t0 = performance.now();
   // the main model (LOD as chosen) and, beside it, the other LOD — what the game draws near and far
   const main = mod.build(S.lod1 ? 1 : 0, S.variant), ms = performance.now() - t0;
   const other = S.pair ? mod.build(S.lod1 ? 0 : 1, S.variant) : null;
+  const shape = S.coll && mod.info.collider ? colliderOf(mod.info) : null;
+  for (const c of holder.children) disposeObject(c, { materials: !!c.userData.collider });
+  holder.clear(); shown = { id: S.id, mod, variant: S.variant };
   applyTextures();
   const b = onGround(main); size = b.getSize(new THREE.Vector3());
   main.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.wireframe = S.wire; } });
   holder.add(main);
-  if (S.coll && mod.info.collider) { const c = colliderOf(mod.info); c.userData.collider = true; c.position.copy(main.position); holder.add(c); }
+  if (shape) { const c = shape; c.userData.collider = true; c.position.copy(main.position); holder.add(c); }
   if (other) {
     onGround(other); other.position.x = Math.max(size.x, size.z) * 1.4 + 0.05;
     other.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.wireframe = S.wire; } });
@@ -117,7 +119,7 @@ function rebuild(reframe) {
   save();
 }
 // masa pokazanego wariantu: model z masą każdego wariantu (info.variantMass — sztabki) albo jedna masa
-const massOf = () => { const I = mod.info, vm = I.variantMass; return Array.isArray(vm) && Number.isFinite(vm[S.variant]) ? vm[S.variant] : I.mass; };
+const massOf = (w = { mod, variant: S.variant }) => { const I = w.mod.info, vm = I.variantMass; return Array.isArray(vm) && Number.isFinite(vm[w.variant]) ? vm[w.variant] : I.mass; };
 function info() {
   if (!mod) return;   // moduł jeszcze się ładuje
   const I = mod.info, e = junkEntry(S.id), mm = (v) => `${Math.round(v * 1000)} mm`, kg = (v) => (v < 1 ? `${+(v * 1000).toFixed(1)} g` : `${+v.toFixed(2)} kg`);
@@ -205,15 +207,16 @@ window.ItemsApi = {
       else if (['wire', 'coll', 'lod1', 'pair'].includes(k)) opt[k] = !!v;
       else throw new Error(`show: unknown option "${k}" (variant, wire, coll, lod1, pair)`);
     }
-    Object.assign(S, opt); if (opt.variant == null) S.variant = 0; await load(id); return window.ItemsApi.info();
+    Object.assign(S, opt); if (opt.variant == null) S.variant = 0; if (!await load(id)) throw new Error('show: replaced by a newer item before this one was shown'); return window.ItemsApi.info();
   },
-  info: () => ({ id: S.id, variant: S.variant, size: size.toArray().map((v) => +v.toFixed(4)), ...JSON.parse(JSON.stringify({ ...mod.info, collider: undefined })), mass: massOf(), lod: built }),
+  // the item in the view; before the first one is built — { id, loading: true }
+  info: () => (!shown ? { id: S.id, loading: true } : { id: shown.id, variant: shown.variant, size: size.toArray().map((v) => +v.toFixed(4)), ...JSON.parse(JSON.stringify({ ...shown.mod.info, collider: undefined })), mass: massOf(shown), lod: JSON.parse(JSON.stringify(built)) }),
 };
 
 /* ---------------- modes: Item | Deformation ---------------- */
 const deform = createDeformMode({ scene, camera, canvas: cv, orbit, ui: { S, $, el, status, save } });
 const MODES = { item: 'Item', deform: 'Deformation' }, NOTE = $('itNote').textContent;
-$('modes').replaceChildren(...Object.entries(MODES).map(([k, v]) => { const b = el('button', { type: 'button', textContent: v, title: k === 'deform' ? 'Steel drums crushed under presses (sheet metal that stays bent)' : 'One item: near and far model, collision shape, data' }); b.dataset.m = k; b.onclick = () => setMode(k); return b; }));
+$('modes').replaceChildren(...Object.entries(MODES).map(([k, v]) => { const b = el('button', { type: 'button', textContent: v, title: k === 'deform' ? 'Steel drums crushed under presses (sheet metal that stays bent)' : 'One item: near and far model, collision shape, data' }); b.dataset.m = k; b.onclick = () => setMode(k).catch(() => {}); return b; }));   // the reason is on the status line
 async function setMode(m) {
   S.mode = MODES[m] ? m : 'item'; save();
   [...$('modes').children].forEach((b) => b.classList.toggle('on', b.dataset.m === S.mode));
@@ -225,7 +228,11 @@ async function setMode(m) {
     $('itName').textContent = 'Barrels under a press';
     camera.near = 0.01; camera.updateProjectionMatrix();
     Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.1, far: 120 }); sun.shadow.camera.updateProjectionMatrix();
-    await deform.enter();
+    try { await deform.enter(); }
+    catch (e) {   // the files or the build failed: back to the item
+      if (S.mode === 'deform') { await setMode('item'); status('The deformation mode could not be opened: ' + e.message); }
+      throw e;
+    }
   } else {
     deform.leave(); $('itNote').textContent = NOTE; itemCams();
     if (mod) { info(); frameCam(); }
@@ -235,5 +242,5 @@ async function setMode(m) {
 orbit.watchKeys();   // W A S D (js/labs/shared/orbit.js)
 
 updateSky(); resize(); itemCams();
-load(S.id).then(() => { status(''); if (S.mode === 'deform') setMode('deform'); }, (e) => status(e.message));
+load(S.id).then(() => { status(''); if (S.mode === 'deform') return setMode('deform').catch(() => {}); }, (e) => status(e.message));
 requestAnimationFrame(frame);

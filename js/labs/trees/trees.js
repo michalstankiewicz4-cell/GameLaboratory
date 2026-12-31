@@ -4,7 +4,7 @@
 // i kąt), okno węzła, kolory gałęzi, notatki, eksport i import JSON. Do tego: tryb Próba (punkty, kupowanie, zsumowane
 // efekty), sprawdzanie drzewka, liczby drzewka, zapis jako zasób z nazwą „tree” (js/scene/assets.js), TreeApi dla AI.
 import { num } from '../shared/args.js';
-import { KINDS, VIEWS, emptyTree, normalizeTree, cloneTree, TreeState, checkTree, treeStats, nodeName } from '../../gameui/tree/tree.js';
+import { KINDS, VIEWS, emptyTree, normalizeTree, cloneTree, TreeState, checkTree, treeStats, nodeName, goodId, limitOf } from '../../gameui/tree/tree.js';
 import { RadialView, ICONS as PIXEL_ICONS } from '../../gameui/tree/radial.js';
 import { PcbView, ICONS as PCB_ICONS } from '../../gameui/tree/pcb.js';
 import { backgroundWatcher } from '../../gameui/tree/background.js';
@@ -24,6 +24,8 @@ try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.tree) L = { 
 if (Array.isArray(L.owned)) { L.levels = Object.fromEntries(L.owned.map((id) => [id, 1])); delete L.owned; }   // zapis z 1.0.0
 // popsuty zapis (albo z nowszej wersji): przykład zamiast strony, która nie wstaje; zapis zostaje, dopóki czegoś się nie zmieni
 let savedBad = ''; try { L.tree = normalizeTree(L.tree || SAMPLES['Hive Hunger']); } catch (e) { savedBad = e.message; L = { ...L, tree: normalizeTree(SAMPLES['Hive Hunger']), source: 'sample:Hive Hunger', levels: {} }; }
+const MODE_IDS = ['edit', 'trial'], TOOL_IDS = ['select', 'add', 'link'];
+if (!MODE_IDS.includes(L.mode)) L.mode = 'edit'; if (!TOOL_IDS.includes(L.tool)) L.tool = 'select'; if (!(Number.isFinite(L.budget) && L.budget >= 0)) L.budget = 500;
 if (!L.levels || typeof L.levels !== 'object' || Array.isArray(L.levels)) L.levels = {};
 let saveT = 0;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(L)); } catch { /* pełno */ } }, 200); };
@@ -63,6 +65,7 @@ function changed({ form = true } = {}) {
 let delArm = null;   // węzeł, którego usunięcie czeka na potwierdzenie
 function setTree(def, source) {
   const t = normalizeTree(def);   // zły zapis — błąd przed zmianą (bieżące drzewko zostaje)
+  drag = null;   // przeciągany węzeł należał do poprzedniego drzewka
   L.tree = t; L.source = source; L.levels = {}; selected = null; linkFrom = null;
   delArm = null; L.nextId = 1; makeView();   // potwierdzenie usunięcia dotyczyło poprzedniego drzewka
   showTreeForm(); changed();
@@ -118,18 +121,19 @@ function attachEdit(v) {
     if (L.tool === 'add') { addNode(v.polar(e)); return; }
     if (L.tool === 'link') { if (id) linkClick(id); return; }
     selected = id; v.selected = id; showNode();
-    if (id && byId(id).kind !== 'core') { drag = { id, moved: false }; c.setPointerCapture(e.pointerId); }
+    if (id && byId(id).kind !== 'core') { drag = { id, p: e.pointerId, moved: false }; c.setPointerCapture(e.pointerId); }
   });
   c.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const n = byId(drag.id), q = v.polar(e);
+    if (!drag || e.pointerId !== drag.p) return;
+    const n = byId(drag.id); if (!n) { drag = null; return; }
+    const q = v.polar(e);
     const depth = Math.max(0.5, Math.min(8, Math.round(q.depth * 10) / 10)), angle = Math.round(q.angle);   // przy przeciąganiu co 0,1 poziomu
     if (n.depth !== depth || n.angle !== angle) {
       n.depth = depth; n.angle = angle; drag.moved = true; v.tip.hidden = true;
       if (v instanceof PcbView) v.layout(); else v.pos[n.id] = v.place(depth, angle);   // płytka rysuje się od nowa, piksele — co klatkę
     }
   });
-  onGestureEnd(c, () => { if (drag && drag.moved) changed(); drag = null; });
+  onGestureEnd(c, (e) => { if (drag && e.pointerId !== drag.p) return; if (drag && drag.moved) changed(); drag = null; });
 }
 
 function addNode({ depth, angle }) {
@@ -217,10 +221,11 @@ function parseEffect(s) {
 function showNode() {
   const f = $('nodeForm'); f.replaceChildren(); const n = selected && byId(selected);
   if (!n) { f.append(el('p', { className: 'note', textContent: 'Click a node in the tree (Edit → Select) to edit it here.' })); return; }
-  const set = (k, redraw = true) => (i) => { n[k] = i.type === 'number' ? +i.value || 0 : i.value; if (redraw) changed({ form: false }); else save(); };
+  const set = (k, redraw = true) => (i) => { n[k] = i.type === 'number' ? limitOf(k, i.value) : i.value; if (redraw) changed({ form: false }); else save(); };
   const id = input('text', n.id, () => {}, { maxLength: 32 });
   id.onchange = () => {
     const v = id.value.trim(); if (!v || v === n.id) { id.value = n.id; return; }
+    if (!goodId(v)) { status(`"${v}" can't be an id: this word is taken by the program.`); id.value = n.id; return; }
     if (byId(v)) { status(`There already is a node "${v}".`); id.value = n.id; return; }
     for (const x of L.tree.nodes) x.parents = x.parents.map((p) => (p === n.id ? v : p));
     if (L.levels[n.id]) { L.levels[v] = L.levels[n.id]; delete L.levels[n.id]; } n.id = v; selected = v; changed();
@@ -237,8 +242,8 @@ function showNode() {
   if (n.kind !== 'core') {
     if (n.kind !== 'hub') {
       f.append(row('Cost', input('number', n.cost, set('cost'), { min: 0, step: 10 })));
-      f.append(row('Levels', input('number', n.levels, (i) => { n.levels = Math.max(1, Math.min(99, Math.round(+i.value || 1))); changed({ form: false }); }, { min: 1, max: 99, step: 1, title: 'How many times it can be bought' })));
-      f.append(row('Cost growth', input('number', n.growth, (i) => { n.growth = Math.max(1, Math.min(10, +i.value || 1)); changed({ form: false }); }, { min: 1, max: 10, step: 0.05, title: 'Level L costs round(cost × growth^L)' })));
+      f.append(row('Levels', input('number', n.levels, (i) => { n.levels = Math.round(limitOf('levels', i.value)); changed({ form: false }); }, { min: 1, max: 99, step: 1, title: 'How many times it can be bought' })));
+      f.append(row('Cost growth', input('number', n.growth, (i) => { n.growth = limitOf('growth', i.value); changed({ form: false }); }, { min: 1, max: 10, step: 0.05, title: 'Level L costs round(cost × growth^L)' })));
     }
     f.append(row('Level', input('number', n.depth, set('depth'), { min: 0.5, max: 8, step: 0.1 })), row('Angle', input('number', n.angle, set('angle'), { min: -110, max: 110, step: 1 })));
     f.append(el('h3', { textContent: 'Grows from' }));
@@ -289,9 +294,10 @@ function showTrial() {
     ...kv('Bought', `${buy.filter((n) => trial.has(n.id)).length} / ${buy.length}${lvAll > buy.length ? ` (levels ${lv} / ${lvAll})` : ''}`));
   const e = trial.effects();
   $('effects').replaceChildren(...(Object.keys(e).length ? Object.entries(e).flatMap(([k, v]) => kv(k, v === true ? 'on' : String(+v.toFixed(3)))) : kv('—', 'nothing yet')));
-  const s = treeStats(L.tree), nm = (r) => (r ? `${byId(r.id).name} (${r.steps} steps, ${r.cost.toLocaleString('en')})` : '—');
+  const s = treeStats(L.tree), nm = (r) => (r ? `${byId(r.id).name} (${r.steps} steps, ${s.approx ? '≤ ' : ''}${r.cost.toLocaleString('en')})` : '—');
   $('treeStats').replaceChildren(...kv('Nodes', `${s.nodes} (for sale ${s.buyable}, soon ${s.soon})`), ...kv('All for sale', `${s.total.toLocaleString('en')} ${pts}${s.levels > s.buyable ? ` (${s.levels} levels)` : ''}`),
     ...kv('Longest way', nm(s.longest)), ...kv('Dearest way', nm(s.dearest)));
+  $('treeStats').title = s.approx ? '≤ — an estimate: some nodes need all their parents, and a cheaper order of buying may exist' : '';
   $('budget').value = L.budget; if (L.mode === 'trial') hint();
 }
 $('budget').oninput = () => { L.budget = Math.max(0, +$('budget').value || 0); save(); showTrial(); };
@@ -322,7 +328,7 @@ window.TreeApi = {
   effects: () => trial.effects(), reset: () => { L.levels = {}; rebuildStates(); save(); showTrial(); },
   view: (v) => { if (v) { if (typeof v !== 'string' || !Object.hasOwn(VIEWS, v)) throw new Error(`view: ${Object.keys(VIEWS).join(' | ')}`); L.tree.view = v; makeView(); changed({ form: false }); showTreeForm(); } return L.tree.view; },
   background: (n) => { if (n !== undefined) { if (n !== null && typeof n !== 'string') throw new Error('background: an image name — a text (or empty)'); L.tree.background = n || ''; save(); showTreeForm(); view.layout(); } return L.tree.background; },
-  mode: (m) => { if (m) setMode(m); return L.mode; },
+  mode: (m) => { if (m !== undefined) { if (!MODE_IDS.includes(m)) throw new Error(`mode: ${MODE_IDS.join(' or ')}`); setMode(m); } return L.mode; },
   save: (name) => ({ saved: saveTree(name) }), saved: () => listAssets('tree'), samples: () => Object.keys(SAMPLES),
 };
 function apiTab() {

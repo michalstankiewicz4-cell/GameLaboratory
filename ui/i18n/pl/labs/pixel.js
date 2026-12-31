@@ -30,3 +30,4 @@ window.LabPL.add({
 });
 window.LabPL.add({ "frames": "klatek", "colours": "kolorów", "of the pixels differ from most neighbours — busy; use bigger clusters of colour.": "pikseli różni się od większości sąsiadów — zbyt gęsto; użyj większych plam koloru." }, { frag: true });
 window.LabPL.add({ "a drawing holds at most": "rysunek mieści najwyżej", "Only faint pixels (": "Same słabe piksele (", "all under half opacity) — the fix makes them opaque.": "wszystkie poniżej połowy krycia) — poprawka robi z nich kryjące." }, { frag: true });
+window.LabPL.add({ "Drawing not saved: the browser did not let me save (storage full or blocked)": "Rysunek niezapisany: przeglądarka nie pozwoliła zapisać (pamięć pełna albo zablokowana)" });

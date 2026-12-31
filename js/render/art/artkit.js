@@ -491,7 +491,8 @@ function normConvert(c) {
 export function normalize(spec = {}) {
   const s = { ...DEFAULTS, ...spec };
   s.size = clamp(Math.round(+s.size || 1024), 128, 4096); s.aspect = clamp(+s.aspect || 1, 0.25, 4);
-  s.seed = Math.max(1, Math.round(+s.seed || 1)); s.stroke = clamp(+s.stroke || 1, 0.3, 4); s.detail = clamp(+s.detail || 1, 0.2, 3);
+  s.seed = Math.round(inRange(s.seed, [1, 2147483647, 1]));   // skończone: nieskończoność nie przechodzi przez JSON
+  s.stroke = clamp(+s.stroke || 1, 0.3, 4); s.detail = clamp(+s.detail || 1, 0.2, 3);
   // powierzchnia i wiek (zakresy suwaków laboratorium); nieliczba — wartość domyślna
   s.relief = inRange(s.relief, [0, 2, DEFAULTS.relief]); s.light = inRange(s.light, [0, 360, DEFAULTS.light]);
   s.varnish = inRange(s.varnish, [0, 1, DEFAULTS.varnish]); s.cracks = inRange(s.cracks, [0, 1, DEFAULTS.cracks]); s.age = inRange(s.age, [0, 1, DEFAULTS.age]);

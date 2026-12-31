@@ -498,15 +498,18 @@ export function biomeAt(T, x, z) {
 /* ---------------- the world ---------------- */
 // map: LandKit terrain options (seed, size, res, relief, depth, shape, land, wrap, barrier…); water: WORLD_DEFAULTS
 // (layout 'planet' with map.heights { h, ice } — the ground of a planet, js/envs/land/planet.js)
+export function checkRes(res) { if (!(Number.isFinite(res) && res >= 2 && res <= 4096)) throw new Error(`terrain: res — 2 to 4096 texels a side (got ${res})`); }
 export function generateWorld(map, water = {}) {
   const o = { ...WORLD_DEFAULTS, ...water }, t0 = performance.now();
   map = { ...TERRAIN_DEFAULTS, ...Object.fromEntries(Object.entries(map || {}).filter(([, v]) => v !== undefined)) };   // brak pola — domyślne, dla każdego układu
   // siatka map.res × map.res: przed pierwszą tablicą
-  if (!(Number.isFinite(map.res) && map.res >= 2 && map.res <= 4096)) throw new Error(`terrain: res — 2 to 4096 texels a side (got ${map.res})`);
+  checkRes(map.res);
   let T, R;
   if (o.layout === 'planet' && map.heights) {
     // ląd z planety (js/envs/land/planet.js): wysokości gotowe; morze otwarte, gdzie zamarznięte — lód; bez rzek
     const N = map.res | 0, S = map.size, { heights, ...rest } = map;
+    if (!heights.h || heights.h.length !== N * N) throw new Error(`terrain: the planet's heights — ${N} × ${N} samples (got ${heights.h ? heights.h.length : 'none'})`);
+    if (heights.ice && heights.ice.length !== N * N) throw new Error(`terrain: the planet's ice — ${N} × ${N} samples (got ${heights.ice.length})`);
     T = { ...rest, wrap: false, barrier: map.barrier === 'mountains' ? 'wall' : map.barrier || 'buoys', shape: 'planet', h: heights.h, res: N, cell: S / N };
     T.biomes = applyBiomes(T, o);
     const w = new Float32Array(N * N * NB), oc = BODY_ORDER.indexOf('ocean'), ic = BODY_ORDER.indexOf('ice');
@@ -541,10 +544,10 @@ export function generateWorld(map, water = {}) {
 
 /* ---------------- GPU ---------------- */
 export function regionTextures(T) {
-  const N = T.res, A = new Uint8Array(N * N * 4), B = new Uint8Array(N * N * 4), { w, flow } = T.regions, q = (x) => Math.round(clamp(x, 0, 1) * 255);
+  const N = T.res, A = new Uint8Array(N * N * 4), B = new Uint8Array(N * N * 4), { w, flow } = T.regions, q = (x) => Math.round(clamp(x, 0, 1) * 255), qs = (x) => 128 + Math.round(clamp(x, -1, 1) * 127);   // ze znakiem: 128 to dokładnie zero (stojąca woda stoi)
   for (let k = 0; k < N * N; k++) {
     A[k * 4] = q(w[k * NB]); A[k * 4 + 1] = q(w[k * NB + 1]); A[k * 4 + 2] = q(w[k * NB + 2]); A[k * 4 + 3] = q(w[k * NB + 3]);
-    B[k * 4] = q(w[k * NB + 4]); B[k * 4 + 1] = q(w[k * NB + 5]); B[k * 4 + 2] = q(0.5 + 0.5 * flow[k * 2] / FLOW_MAX); B[k * 4 + 3] = q(0.5 + 0.5 * flow[k * 2 + 1] / FLOW_MAX);
+    B[k * 4] = q(w[k * NB + 4]); B[k * 4 + 1] = q(w[k * NB + 5]); B[k * 4 + 2] = qs(flow[k * 2] / FLOW_MAX); B[k * 4 + 3] = qs(flow[k * 2 + 1] / FLOW_MAX);
   }
   const mk = (d) => { const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = T.wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
   return { a: mk(A), b: mk(B) };
@@ -574,7 +577,7 @@ Region regionAt(vec2 xz) {
   float s = 1e-4; for (int i = 0; i < ${NB}; i++) s += w[i];
   Region r; r.deep = vec3(0.0); r.scat = vec3(0.0); r.p = vec4(0.0); r.q = vec4(0.0);
   for (int i = 0; i < ${NB}; i++) { float k = w[i] / s; r.deep += uBodyDeep[i] * k; r.scat += uBodyScat[i] * k; r.p += uBodyP[i] * k; r.q += uBodyQ[i] * k; }
-  r.flow = (b.ba * 2.0 - 1.0) * uFlowMax;
+  r.flow = (b.ba * 255.0 - 128.0) / 127.0 * uFlowMax;
   return r;
 }
 `;

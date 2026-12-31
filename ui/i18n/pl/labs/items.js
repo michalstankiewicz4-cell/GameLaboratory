@@ -32,3 +32,4 @@ window.LabPL.add({   // tryb Deformacja (z Tornado.io): opisy układów, beczki,
   "The presses are coming down": "Prasy zjeżdżają", "The presses stand — set the press speed": "Prasy stoją — ustaw prędkość pras",
 });
 window.LabPL.add({ " · press ": " · prasa " }, { frag: true });
+window.LabPL.add({ "The deformation mode could not be opened:": "Nie udało się otworzyć trybu deformacji:" }, { frag: true });

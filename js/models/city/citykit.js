@@ -28,33 +28,35 @@ export const setNight = (k) => { NIGHT.value = Math.max(0, Math.min(1, +k || 0))
 export const setPom = (on) => { POM.value = on ? 1 : 0; };
 
 // wypalone kafelki: ten sam wygląd fasady (facadeKey: bez obrysu, liczby pięter, dachu, ziarna) — te same mapy i tekstury
-const bakes = new Map();   // id → { t: kafelek, refs: budynki, które go używają } — bez użytkowników zwalniany
+const bakes = new Map();   // id → { id, t: kafelek, refs: budynki, które go używają } — bez użytkowników zwalniany
 export const facadeKey = (S) => JSON.stringify([S.wall, S.bay, S.module, S.window, S.ground, S.bands, S.balcony, S.floorH, S.groundH]);
-/** Kafelki budynku (z pamięci albo wypalone teraz); ms — czas wypalania tych, których nie było. */
+/** Kafelki budynku (z pamięci albo wypalone teraz); ids — uchwyty do oddania (releaseTiles); ms — czas wypalania tych, których nie było. */
 export function bakedTiles(L, { ppm = 64 } = {}) {
   // kafelki pięter i gładkiej ściany nie zależą od parteru — wspólne dla części o różnej wysokości parteru
   const S = L.S, upKey = JSON.stringify([S.wall, S.bay, S.module, S.window, S.bands.floors, S.balcony, S.floorH]) + '|' + textureRes(ppm * 4) / 4;
   const px = textureRes(ppm * 4) / 4, base = facadeKey(L.S) + '|' + px, keys = Object.keys(L.cells).filter((k) => !(k === 'upper' && L.S.floors < 2) && !(k === 'plain' && !L.edges.some((e) => e.plain) && !(L.S.attic > 0)));
   const t0 = performance.now(), tiles = {}, ids = []; let fresh = 0;
-  for (const k of keys) {
-    const id = (k === 'upper' || k === 'plain' ? upKey : base) + '|' + k;
-    let e = bakes.get(id); if (!e) { e = { t: bakeTile(L, k, { ppm: px }), refs: 0 }; bakes.set(id, e); fresh++; }
-    e.refs++; ids.push(id); tiles[k] = e.t;
-  }
+  try {
+    for (const k of keys) {
+      const id = (k === 'upper' || k === 'plain' ? upKey : base) + '|' + k;
+      let e = bakes.get(id); if (!e) { e = { id, t: bakeTile(L, k, { ppm: px }), refs: 0 }; bakes.set(id, e); fresh++; }
+      e.refs++; ids.push(e); tiles[k] = e.t;
+    }
+  } catch (err) { releaseTiles(ids); throw err; }   // nieudane wypalenie oddaje kafelki wzięte wcześniej
   return { tiles, ids, ms: fresh ? Math.round(performance.now() - t0) : 0, ppm: px };
 }
 /** Oddaje kafelki budynku (ids z bakedTiles); kafelek, którego nikt już nie używa, jest zwalniany. */
 export function releaseTiles(ids) {
-  for (const id of ids || []) {
-    const e = bakes.get(id); if (!e) continue;
-    if (--e.refs > 0) continue;
+  for (const e of ids || []) {   // uchwyt to sam wpis: kafelek wypalony potem pod tym samym kluczem ma swoich użytkowników
+    if (!(e.refs > 0) || --e.refs > 0) continue;
     if (e.t.tex) disposeLate(...e.t.tex);   // dwa razy: przebieg cieni three.js potrafi wysłać ją jeszcze raz (js/render/dispose.js)
-    bakes.delete(id);
+    if (bakes.get(e.id) === e) bakes.delete(e.id);
   }
 }
-/** Zwalnia pamięć wypalonych kafelków i wspólne materiały (laboratorium: przed przebudową po zmianie wyglądu). */
+/** Pamięć kafelków i wspólnych materiałów od nowa (laboratorium: przed przebudową po zmianie wyglądu); te, których używają
+ *  stojące budynki, zwalniają się z ostatnim z nich. */
 export function clearBakes() {
-  for (const e of bakes.values()) if (e.t.tex) disposeLate(...e.t.tex);
+  for (const e of bakes.values()) if (!e.refs && e.t.tex) disposeLate(...e.t.tex);
   bakes.clear(); clearPartMaterials();
 }
 
@@ -69,8 +71,10 @@ export function buildBuilding(spec0 = {}, { detail = 1, ppm = 64, mats = null } 
   const partKeys = [], t0 = performance.now(), S = normalizeSpec(spec0), L = layout(S), geo = createGeo(), parts = partMaterials(S, partKeys);
   const farMode = detail < 0.75;
   let baked = null;
-  if (farMode) { baked = bakedTiles(L, { ppm }); far(geo, L); } else near(geo, L);
-  top(geo, L);
+  try {
+    if (farMode) { baked = bakedTiles(L, { ppm }); far(geo, L); } else near(geo, L);
+    top(geo, L);
+  } catch (e) { if (baked) releaseTiles(baked.ids); releasePartMaterials(partKeys); throw e; }   // nieudana budowa oddaje, co wzięła
   const tileMats = [];
   const group = new THREE.Group(); group.name = 'building: ' + S.type;
   group.position.y = S.base;   // część zaczynająca się wyżej (budynek z mapy)

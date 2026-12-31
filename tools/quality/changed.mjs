@@ -34,6 +34,7 @@ export function touched(root, pages, files) {
   // cel napisu ze ścieżką: względem pliku, od korzenia, a gdy to tylko koniec ścieżki — każdy plik, który się nim kończy
   const targets = (from, raw) => {
     if (/^(\w+:|\/\/)/.test(raw)) return [];
+    if (raw[0] === '/' && !raw.includes('${')) { const f = posix.normalize(clean(raw).slice(1)); return all.has(f) ? [f] : []; }   // od ukośnika — tylko od korzenia
     if (raw.includes('${')) {
       const re = raw.split(/\$\{[^}]*\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*'), at = (s) => new RegExp('^' + s + '$'), base = posix.dirname(from);
       const rel = /^\.{1,2}\//.test(raw) ? at(posix.join(base, raw.replace(/\$\{[^}]*\}/g, '\u0001')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\u0001/g, '[^/]*')) : new RegExp('(^|/)' + re.replace(/^\//, '') + '$');
@@ -54,6 +55,7 @@ export function touched(root, pages, files) {
     if (f.startsWith('vendor/')) { if (/js$/.test(f)) for (const m of src.matchAll(/\b(?:from|import)\s*\(?\s*(['"])([^'"\n]+)\1/g)) add(m[2]); return out; }
     const paths = (code) => { for (const m of code.matchAll(new RegExp(String.raw`(['"\`])((?:(?!\1)[^\\\n])*?${EXT}(?:[?#](?:(?!\1)[^\\\n])*)?)\1`, 'gi'))) add(m[2]); };
     if (f.endsWith('.html')) for (const t of tags(src)) {
+      for (const u of String((t.attrs && t.attrs.srcset) || '').split(/,\s+|,(?=[^\s,]+\s)/)) { const p = u.trim().split(/\s+/)[0]; if (p) add(p); }   // warianty obrazu
       for (const k of ['src', 'href', 'poster', 'data']) { const u = t.attrs && t.attrs[k]; if (u && new RegExp(EXT + '([?#]|$)', 'i').test(u)) add(u); }
       const frame = t.name === 'iframe' ? t.attrs.src : t.name === 'object' ? t.attrs.data : ''; if (frame && /\.html([?#]|$)/i.test(frame)) add(frame, true);   // strona osadzona to część tej strony
       if (t.name === 'script' && t.text.trim()) paths(bare(t.text));   // skrypt wpisany w stronę
@@ -68,8 +70,9 @@ export function touched(root, pages, files) {
   const near = new Map(), free = [], whole = [], want = new Map();   // want: plik → strony, które bierze tylko on (ONLY)
   const real = files.filter((f) => { const o = ONLY.map(([re, to]) => [re.exec(f), to]).find(([m]) => m); if (o) { for (const p of o[1](o[0])) want.set(p, f); free.push(f); return false; } if (FREE.test(f)) { free.push(f); return false; } return true; });
   const hit = new Set(), goal = new Set(real);
+  const fileOf = (url) => { const u = clean(url); return u === '' || u.endsWith('/') ? u + 'index.html' : all.has(u) || !all.has(u + '/index.html') ? u : u + '/index.html'; };   // adres katalogu — jego index.html
   for (const p of pages) {
-    const page = clean(p.url), dist = new Map([[page, 0]]), queue = [page]; let best = want.has(page) ? 0 : Infinity;
+    const page = fileOf(p.url), dist = new Map([[page, 0]]), queue = [page]; let best = want.has(page) ? 0 : Infinity;
     while (queue.length) { const f = queue.shift(), d = dist.get(f); if (goal.has(f)) { hit.add(f); best = Math.min(best, d); } if (ONLY.some(([re]) => re.test(f))) continue; for (const t of usesOf(f)) if (!dist.has(t)) { dist.set(t, d + 1); queue.push(t); } }
     if (best < Infinity) near.set(p.url, best);
   }

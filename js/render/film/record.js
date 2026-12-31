@@ -30,6 +30,7 @@ export async function pickAudio(sampleRate, channels) {
   return null;
 }
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
+const STALL = 60000;
 
 export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, drawFrame, audio = null, onProgress = null, signal = null }) {
   if (!canRecord()) throw new Error('Ta przeglądarka nie ma WebCodecs (VideoEncoder) — nagrywanie działa w Chrome, Edge, Firefox 130+.');
@@ -48,16 +49,18 @@ export async function recordMovie({ width, height, fps, frames, bitrate = 16e6, 
   const stopped = () => { if (signal && signal.aborted) throw new DOMException('Przerwano nagrywanie', 'AbortError'); };
   let fail = null;
   const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { fail = e; } });
-  enc.configure(v.config);
   const dur = 1e6 / fps, key = Math.max(1, Math.round(fps * 2));   // klatka kluczowa co 2 s (przewijanie w odtwarzaczu)
+  // kolejka kodera: przerwanie i błąd działają też w czasie czekania, a koder, który przez STALL ms nie ruszył z miejsca, kończy nagranie błędem
+  const drain = async () => { let n = enc.encodeQueueSize, t0 = performance.now(); while (enc.encodeQueueSize > 3) { stopped(); if (fail) throw fail; if (enc.encodeQueueSize !== n) { n = enc.encodeQueueSize; t0 = performance.now(); } else if (performance.now() - t0 > STALL) throw new Error('recordMovie: koder obrazu stanął — nagranie przerwane'); await new Promise((ok) => setTimeout(ok, 2)); } };
   try {
+    enc.configure(v.config);
     for (let i = 0; i < frames; i++) {
       stopped();
       if (fail) throw fail;
       const canvas = await drawFrame(i);
       const vf = new VideoFrame(canvas, { timestamp: Math.round(i * dur), duration: Math.round(dur) });
       try { enc.encode(vf, { keyFrame: i % key === 0 }); } finally { vf.close(); }
-      while (enc.encodeQueueSize > 3) await new Promise((ok) => setTimeout(ok, 2));
+      await drain();
       if (onProgress) onProgress(i + 1, frames);
       await tick();
     }

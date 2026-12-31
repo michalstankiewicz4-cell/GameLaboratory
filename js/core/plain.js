@@ -4,7 +4,7 @@
 //     obiektów 3D, map i zbiorów; liczby zaokrąglone do 6 miejsc)
 //   assignInto(cel, dane) — odtworzenie w miejscu: wektory przez fromArray, tablice typowane przez set, obiekty rekurencyjnie
 //   pick(obiekt, [pola]) → plain z wybranych pól; put(obiekt, dane) — assignInto
-const round = (x) => (Number.isFinite(x) ? Math.round(x * 1e6) / 1e6 : null);
+const round = (x) => (!Number.isFinite(x) ? null : Math.abs(x) < 1e9 ? Math.round(x * 1e6) / 1e6 : x);   // większe i tak nie mają szóstego miejsca, a mnożenie największych dałoby nieskończoność
 export function plain(v, seen = new WeakSet()) {
   if (v == null) return v ?? null;
   const t = typeof v;
@@ -38,7 +38,8 @@ export function assignInto(t, d) {
     if (ArrayBuffer.isView(cur) && Array.isArray(v)) { cur.set(v.slice(0, cur.length)); continue; }
     if (Array.isArray(cur) && Array.isArray(v)) {
       if (cur.length === v.length && cur.some((x) => x && typeof x === 'object')) { cur.forEach((x, i) => { if (x && typeof x === 'object' && v[i] && typeof v[i] === 'object') assignInto(x, v[i]); else cur[i] = v[i]; }); }
-      else { cur.length = 0; cur.push(...v); }
+      else { cur.length = 0; for (const x of v) cur.push(x);   // po jednym: bardzo długa lista nie mieści się w argumentach jednego wywołania
+      }
       continue;
     }
     if (cur && typeof cur === 'object' && v && typeof v === 'object' && !Array.isArray(v)) { assignInto(cur, v); continue; }

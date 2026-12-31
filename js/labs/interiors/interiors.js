@@ -96,31 +96,39 @@ function buildSingle(m) {
   return { group, it, tick(t, dt) { if (it.tick) it.tick(t, dt); }, dispose() { disposeStudio(it.group); floor.geometry.dispose(); floor.material.dispose(); } };
 }
 const focus = createFocus(camera);
-let pending = null;   // odłożona przebudowa (rebuild)
+let pending = null, kept = null;   // odłożona przebudowa (rebuild); kept — model i ustawienia wnętrza, które stoi
+// budowa, która po błędzie wraca do ustawień stojącego wnętrza (i rzuca błąd dalej)
+function tryBuild() {
+  try { build(); } catch (e) {
+    if (kept) { if (kept.model === model) Object.assign(S(), kept.state); else model = kept.model; $('model').value = model; paramsUI(); }
+    $('status').textContent = e.message; if (window.LabLog) window.LabLog.add('error', 'Interiors: ' + e.message); throw e;
+  }
+  save();
+}
 function build() {
   pending = null;   // ta budowa zastępuje odłożoną (suwak sprzed zmiany wnętrza)
+  // nowe wnętrze najpierw: gdy się nie zbuduje, zostaje poprzednie z cieniami i ustawieniami (kept)
+  const s = S(), next = model === 'tiled' ? buildTiledRoom(s) : cur().single ? buildSingle(cur().single) : model === 'film' ? buildFilmStudio(s) : buildAcceleratorLab({ ...ACC_DEFAULTS, ...s });
   if (lampShadows) { lampShadows.dispose(); lampShadows = null; }
   if (room) { scene.remove(room.group); room.dispose(); }
   monitors = []; if (focus.active) focus.back();
-  const s = S();
+  room = next; scene.add(room.group); kept = { model, state: { ...s } };
   if (model === 'tiled') {
-    room = buildTiledRoom(s); scene.add(room.group);
     if (room.panels < s.panels) { s.panels = room.panels; save(); const p = document.querySelector('#params input[data-key=panels]'); if (p) { p.value = s.panels; p.dispatchEvent(new Event('fit')); } }   // w małym pokoju mieści się mniej paneli
     const tiles = Math.round((s.w * s.d + 2 * (s.w + s.d) * s.h) / 0.0225);
     $('status').textContent = `${num(s.w, 2)} × ${num(s.d, 2)} × ${num(s.h, 2)} m · ${T('water', 'woda')} ${Math.round(s.water * 100)} cm`;
     if (window.LabPerf) window.LabPerf.modelRows([[T('Floor', 'Podłoga'), `${num(s.w * s.d, 1)} m²`], [T('Tiles', 'Kafle'), num(tiles, 0)], [T('Water', 'Woda'), `${num(s.w * s.d * s.water * 1000, 0)} l`], [T('Light panels', 'Panele świetlne'), String(s.panels * s.panels)]]);
   } else if (cur().single) {
-    const m = cur().single; room = buildSingle(m); scene.add(room.group);
+    const m = cur().single;
     let tris = 0, parts = 0; room.it.group.traverse((q) => { if (q.isMesh) { parts++; tris += (q.geometry.index ? q.geometry.index.count : q.geometry.attributes.position.count) / 3 * (q.isInstancedMesh ? q.count : 1); } });
     const b = new THREE.Box3().setFromObject(room.it.group), v = b.getSize(new THREE.Vector3());
     $('status').textContent = `${T(STUDIO_CATS[m.cat].label, STUDIO_CATS[m.cat].labelPl)} · ${num(v.x, 2)} × ${num(v.y, 2)} × ${num(v.z, 2)} m`;
     if (window.LabPerf) window.LabPerf.modelRows([[T('Model', 'Model'), T(m.name, m.namePl)], [T('Parts', 'Części'), String(parts)], [T('Triangles', 'Trójkąty'), num(Math.round(tris), 0)]]);
   } else if (model === 'film') {
-    room = buildFilmStudio(s); scene.add(room.group); room.setLive(onAir); room.hideCameras(onAir >= 0);   // obraz z kamery trwa: jej lampka, bez kamer w kadrze
+    room.setLive(onAir); room.hideCameras(onAir >= 0);   // obraz z kamery trwa: jej lampka, bez kamer w kadrze
     $('status').textContent = `${num(s.w, 1)} × ${num(s.d, 1)} × ${num(s.h, 1)} m · ${T('4 cameras', '4 kamery')}`;
     if (window.LabPerf) window.LabPerf.modelRows([[T('Cameras', 'Kamery'), String(room.cameras.length)], [T('Lamps with shadows', 'Lampy z cieniem'), '4']]);
   } else {
-    room = buildAcceleratorLab({ ...ACC_DEFAULTS, ...s }); scene.add(room.group);
     for (const c of room.consoles) { const m = c.monitor; monitors.push(m); hearModel(m); m.userData.setOn(false); m.userData.setOn(true); }   // treść ekranów — domyślna z modelu
     $('status').textContent = T(`Tunnel ${s.tunnel} m · beam line ${num(room.beamline.length, 1)} m · rock corridor ${s.corridor} m`, `Tunel ${s.tunnel} m · linia wiązki ${num(room.beamline.length, 1)} m · korytarz w skale ${s.corridor} m`);
     if (window.LabPerf) window.LabPerf.modelRows([[T('Beam line', 'Linia wiązki'), `${num(room.beamline.length, 1)} m`], [T('Monitors', 'Monitory'), String(monitors.length)], [T('Room', 'Sala'), `${room.info.room[0]} × ${room.info.room[1]} m`]]);
@@ -131,7 +139,7 @@ const REBUILD_MS = 150;
 let lastBuild = -Infinity;
 const rebuild = () => {
   if (pending) return; const mine = pending = {};
-  setTimeout(() => requestAnimationFrame(() => { if (pending !== mine) return; lastBuild = performance.now(); build(); }), Math.max(0, REBUILD_MS - (performance.now() - lastBuild)));
+  setTimeout(() => requestAnimationFrame(() => { if (pending !== mine) return; lastBuild = performance.now(); try { tryBuild(); } catch { /* opisany w pasku i dzienniku */ } }), Math.max(0, REBUILD_MS - (performance.now() - lastBuild)));
 };
 
 // okno Ustawienia: suwaki z PARAMS modelu
@@ -140,12 +148,12 @@ function paramsUI() {
   $('params').replaceChildren(...cur().params.map(([k, en, pl, min, max, step]) => {
     const inp = el('input', { type: 'range', min, max, step, value: S()[k] }), out = el('output', { textContent: fmt(k, S()[k]) });
     inp.dataset.key = k; inp.addEventListener('fit', () => { out.textContent = fmt(k, S()[k]); });
-    inp.addEventListener('input', () => { S()[k] = +inp.value; out.textContent = fmt(k, S()[k]); save(); rebuild(); });
+    inp.addEventListener('input', () => { S()[k] = +inp.value; out.textContent = fmt(k, S()[k]); rebuild(); });
     return el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), inp, out);
   }));
   if (model === 'film') for (const [k, en, pl] of [['hostA', 'Left chair', 'Lewy fotel'], ['hostB', 'Right chair', 'Prawy fotel']]) {
     const sel = el('select'); sel.append(...HOSTS.map((id) => el('option', { value: id, textContent: id ? T(character(id).name, character(id).namePl) : T('Empty', 'Pusty') }))); sel.value = S()[k];
-    sel.addEventListener('change', () => { S()[k] = sel.value; save(); rebuild(); }); $('params').append(el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), sel, el('output')));
+    sel.addEventListener('change', () => { S()[k] = sel.value; rebuild(); }); $('params').append(el('div', { className: 'row' }, el('span', { textContent: T(en, pl) }), sel, el('output')));
   }
   $('roomNote').hidden = model !== 'tiled'; $('filmNote').hidden = model !== 'film'; $('singleNote').hidden = !cur().single; $('defaults').hidden = !!cur().single; $('flash').hidden = model !== 'accel';
 }
@@ -190,7 +198,12 @@ function goLive(i) {
   if (onAir < 0) { look.setDof(null); if (camera.fov !== FREE_FOV) { camera.fov = FREE_FOV; camera.updateProjectionMatrix(); } if (camera.near !== 0.03) { camera.near = 0.03; camera.updateProjectionMatrix(); } }
 }
 // z obrazu kamery do kamery wolnej, z tego samego miejsca
-function leaveLive() { const p = camera.position.clone(); goLive(-1); const d = p.sub(orbit.target); orbit.dist = Math.max(1, d.length()); orbit.yaw = Math.atan2(d.x, d.z); orbit.pitch = Math.asin(Math.max(-1, Math.min(1, d.y / orbit.dist))); }
+// i z tym samym kierunkiem: cel orbity staje przed obiektywem, w odległości dotychczasowego celu (w granicach orbity)
+function leaveLive() {
+  const p = camera.position.clone(), f = camera.getWorldDirection(new THREE.Vector3()), L = orbit.limits; goLive(-1);
+  orbit.dist = Math.min(L.distMax, Math.max(L.distMin, p.distanceTo(orbit.target))); orbit.yaw = Math.atan2(-f.x, -f.z); orbit.pitch = Math.asin(Math.max(-1, Math.min(1, -f.y)));
+  orbit.target.copy(p).addScaledVector(f, orbit.dist);
+}
 function placeLive(time) {
   const c = room.cameras[onAir]; if (c.id === 'dolly') room.dolly(Math.sin(time * 0.35));   // przejazd tam i z powrotem w 18 s
   c.lens.updateWorldMatrix(true, false); camera.matrixWorld.copy(c.lens.matrixWorld).decompose(camera.position, camera.quaternion, camera.scale); camera.scale.set(1, 1, 1);
@@ -241,17 +254,17 @@ function loop(now) {
 // (laboratorium akceleratora): monitors() → [{ role, on }], power(i, on), degauss(i), zoom(i | null), flash(siła 0…1) — strzał w tarczę
 window.InteriorsApi = {
   get params() { return cur().params.map(([key, label, labelPl, min, max, step]) => ({ key, label, labelPl, min, max, step })); },
-  model(id) { if (id === undefined) return model; if (typeof id !== 'string' || !Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; onAir = -1; $('model').value = id; save(); applyLook(); paramsUI(); build(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
+  model(id) { if (id === undefined) return model; if (typeof id !== 'string' || !Object.hasOwn(MODELS, id)) return { ok: false, models: Object.keys(MODELS) }; model = id; onAir = -1; $('model').value = id; tryBuild(); applyLook(); paramsUI(); camsUI(); setCam(Object.keys(camList())[0]); return { ok: true }; },
   get: () => ({ model, ...S() }),
   set(o = {}) {
     if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('InteriorsApi.set: an object with settings, e.g. { w: 9 }');
     // cała zmiana sprawdzona przed zapisem: własny klucz stanu (nie „constructor”), liczba w zakresie suwaka
     const bad = [], ok = {}, P = cur().params, range = rangeIn(P);
     for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) { if (Object.hasOwn(cur().defaults, k) && HOST_KEYS.includes(k)) { if (HOSTS.includes(v)) ok[k] = v; else bad.push(k); continue; } if (!Object.hasOwn(cur().defaults, k) || typeof v !== 'number' || !range(k)(v)) bad.push(k); else ok[k] = k === 'panels' || k === 'seed' ? Math.round(v) : v; }
-    if (Object.keys(ok).length) { Object.assign(S(), ok); save(); build(); paramsUI(); }
+    if (Object.keys(ok).length) { Object.assign(S(), ok); tryBuild(); paramsUI(); }
     return bad.length ? { ok: false, bad, state: { ...S() } } : { ok: true, state: { ...S() } };
   },
-  defaults() { Object.assign(S(), cur().defaults); save(); paramsUI(); build(); return { ...S() }; },
+  defaults() { Object.assign(S(), cur().defaults); tryBuild(); paramsUI(); return { ...S() }; },
   image(o) {
     if (o === undefined) return { ...I, lamps: lampShadows ? lampShadows.active.length : 0 };
     if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error("InteriorsApi.image: an object, e.g. { shadows: 'soft', ao: 0.7, aoRadius: 0.5 }");

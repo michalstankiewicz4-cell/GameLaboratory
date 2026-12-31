@@ -58,7 +58,8 @@ Nazwy pól po angielsku, jak reszta formatu sceny (`env`, `objects`, `prefab`); 
 ### Stan gry — `vars` i `hud`
 
 - `vars` — liczby gry z wartością na start (punkty, życia, licznik celów). Na każde ▶ Graj wracają do startu.
-- `time` — czas gry w sekundach, zawsze jest (nie trzeba go zakładać).
+- `time` — czas gry w sekundach, zawsze jest (nie trzeba go zakładać); tylko do odczytu — reguła, która chce go ustawić,
+  dostaje błąd w sprawdzeniu sceny. Warunki i odczyty `time` biorą chwilę wyzwolenia, nie koniec klatki.
 - `hud` — które liczby pokazać graczowi: w UI gry sceny (`env.ui`, laboratorium UI gry), a bez niego — w linii stanu
   silnika (jak dziś obroty maszyny).
 

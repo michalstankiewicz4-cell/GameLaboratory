@@ -38,9 +38,9 @@ export async function setView(v, remember = true) {
     if (document.body.dataset.view === v) view.show();
   } catch (e) {
     if (v !== 'globe') throw e;
-    // bez karty graficznej nie ma globu: kafelki działają zawsze
+    if (document.body.dataset.view !== v) return;   // gracz jest już przy kafelkach: spóźniony błąd niczego nie przełącza
+    // bez karty graficznej nie ma globu: kafelki działają zawsze; przycisk zostaje — po przejściowym błędzie można spróbować znowu
     if (window.LabLog) window.LabLog.add('warn', t(`The globe did not start (${e.message}); showing the tiles`, `Glob nie ruszył (${e.message}); zostają kafelki`));
-    seg.querySelector('[data-v="globe"]').disabled = true;
     setView('ui', false);
   }
 }

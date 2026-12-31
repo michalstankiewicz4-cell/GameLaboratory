@@ -21,3 +21,4 @@ window.LabPL.add({
     "Liczby jak w Hive Hunger: na krok 1/60 s (laboratorium liczy je ze stałym 60 Hz). Spójność przyciąga krople tej samej cieczy w zasięgu, odpychanie trzyma je z dala bliżej niż spoczynek, tłumienie je zwalnia.",
 });
 window.LabPL.add({ "blocks": "bloków", "drawn": "rysowanych", "Loose": "Luźne", "droplets": "kropli", "puffs of gas": "kłębów gazu", "Default": "Domyślny" }, { frag: true });
+window.LabPL.add({ "no such letters in the block font:": "tych liter czcionka z bloków nie ma:", "it has": "ma", "At most": "Najwyżej", "layers": "warstw" }, { frag: true });

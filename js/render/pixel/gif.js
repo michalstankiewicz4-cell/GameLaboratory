@@ -1,7 +1,12 @@
 // GIF89a encoder for pixel art (no dependencies): one global colour table built from the frames' colours (up to 255
 // plus a transparent index), LZW-compressed frames, per-frame delay, transparency with "restore to background"
 // disposal (so a transparent sprite animates cleanly), and an endless loop.
+// every frame of the first one's size; a delay longer than a GIF field holds (655.35 s) is shown as several equal frames
+const MOST = 65535;
 export function encodeGIF(frames, { delay = 100, loop = 0, scale = 1 } = {}) {
+  if (!Array.isArray(frames) || !frames.length) throw new Error('GIF: no frames');
+  if (!(Number.isFinite(delay) && delay >= 0)) throw new Error('GIF: delay — milliseconds, 0 or more');
+  frames.forEach((f, k) => { if (f.w !== frames[0].w || f.h !== frames[0].h || f.data.length < f.w * f.h * 4) throw new Error(`GIF: frame ${k + 1} is ${f.w} × ${f.h}, the first one ${frames[0].w} × ${frames[0].h} — all must be the same size`); });
   const w = frames[0].w * scale, h = frames[0].h * scale;
   // colour table: index 0 is transparent
   const map = new Map(), colors = [[0, 0, 0]];
@@ -27,12 +32,15 @@ export function encodeGIF(frames, { delay = 100, loop = 0, scale = 1 } = {}) {
       const k = (f.data[i] << 16) | (f.data[i + 1] << 8) | f.data[i + 2];
       idx[y * w + x] = map.has(k) ? map.get(k) : nearest(f.data[i], f.data[i + 1], f.data[i + 2]);
     }
-    b(0x21); b(0xf9); b(4); b((2 << 2) | 1); w16(cs(n + 1) - cs(n)); b(0); b(0);   // disposal: restore to background; transparent index 0
+    const minCode = Math.max(2, bits), data = lzw(idx, minCode);
+    for (let left = cs(n + 1) - cs(n), first = true; first || left > 0; first = false) {
+    const part = Math.min(MOST, left); left -= part;
+    b(0x21); b(0xf9); b(4); b((2 << 2) | 1); w16(part); b(0); b(0);   // disposal: restore to background; transparent index 0
     b(0x2c); w16(0); w16(0); w16(w); w16(h); b(0);
-    const minCode = Math.max(2, bits); b(minCode);
-    const data = lzw(idx, minCode);
+    b(minCode);
     for (let p = 0; p < data.length; p += 255) { const n = Math.min(255, data.length - p); b(n); for (let q = 0; q < n; q++) b(data[p + q]); }
     b(0);
+    }
   }
   b(0x3b);
   return new Uint8Array(out);

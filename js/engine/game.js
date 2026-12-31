@@ -40,13 +40,15 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
   // efekty (polecenie „effect” reguł gry i API) — narysowane w świecie, z dźwiękiem, jak w edytorze
   events.on('effect', (e) => { try { world.effect(e); } catch (err) { if (window.LabLog) window.LabLog.add('warn', 'Effect: ' + err.message); } play.sounds.effect(e); });
 
+  // kadr w obu osiach: na wąskim ekranie (telefon w pionie) o odległości decyduje kąt poziomy
+  const halfFov = () => { const v = world.camera.fov * D2R / 2; return Math.min(v, Math.atan(Math.tan(v) * (world.camera.aspect || 1))); };
   // kadr: cała scena (jak „Pokaż wszystko” w edytorze) albo jeden obiekt
   function frame(id = null) {
     const box = world.bounds(id);
     if (box.isEmpty()) box.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(60, 10, 60));
     const c = box.getCenter(new THREE.Vector3()), rad = Math.max(4, box.getSize(new THREE.Vector3()).length() * 0.6);
     const dir = world.camera.position.clone().sub(orbit.target).normalize();
-    orbit.target.copy(c); world.camera.position.copy(c).addScaledVector(dir, rad / Math.tan(world.camera.fov * D2R / 2) * 0.9);
+    orbit.target.copy(c); world.camera.position.copy(c).addScaledVector(dir, rad / Math.tan(halfFov()) * 0.9);
     world.camera.position.y = Math.max(world.camera.position.y, c.y + 2);
   }
   // wczytanie sceny: kity ze Space (statki, ciała niebieskie) ładowane najpierw, gdy scena ich potrzebuje. Wczytania
@@ -60,7 +62,7 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     const s = normalize(typeof data === 'string' ? JSON.parse(data) : data);   // rzuca błąd, gdy to nie scena
     const no = ++loadNo;
     play.stop(); startAfter = false;
-    if (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') && !spaceReady()) { opening = no; try { await loadSpace(); } finally { if (opening === no) opening = 0; } }
+    if (!spaceReady() && (s.objects.some((o) => (prefab(o.prefab) || {}).needs === 'space') || world.needsSpace(s.env))) { opening = no; try { await loadSpace(); } finally { if (opening === no) opening = 0; } }
     alive();
     if (no !== loadNo) throw Object.assign(new Error('superseded by a newer load()'), { superseded: true });
     const was = { scene: store.scene, selectedId: store.selectedId };
@@ -89,7 +91,8 @@ export function createGame(container, { status = () => {}, onPlay = () => {}, on
     },
     get disposed() { return disposed; },
     act: (id, action, on) => play.act(id, action, on),
-    save: (slot, label, data) => play.save(slot, label, data), restore: (src) => play.restore(src), saves: () => play.saves(),
+    save: (slot, label, data) => play.save(slot, label, data), restore: (src) => (waiting() ? { ok: false, error: 'the scene is still loading' } : play.restore(src)),   // w trakcie wczytywania świat ma jeszcze poprzednią scenę
+     saves: () => play.saves(),
     control(id) { store.selectedId = id && store.scene.objects.some((o) => o.id === id) ? id : null; },   // kim gra gracz (przed start)
     takesEscape: () => play.takesEscape(),
     hold: (on) => play.hold(on), get held() { return play.held; },

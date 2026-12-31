@@ -11,14 +11,15 @@ export class FreeCam {
     this.pos = camera.position.clone(); this.yaw = 0; this.pitch = 0; this.keys = new Set(); this.push = 0;
     let drag = null;
     el.addEventListener('contextmenu', (e) => e.preventDefault());
-    el.addEventListener('pointerdown', (e) => { if (!this.enabled) return; drag = { x: e.clientX, y: e.clientY, b: e.button }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', (e) => { if (!this.enabled) return; drag = { x: e.clientX, y: e.clientY, b: e.button, p: e.pointerId }; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!this.enabled) drag = null;   // switched off in the middle of a drag: the gesture ends
+      if (!drag || e.pointerId !== drag.p) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
       if (drag.b === 0) { this.yaw -= dx * 0.004; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - dy * 0.004)); }
       else { const r = this.right(), s = this.speed * 0.01; this.pos.addScaledVector(r, -dx * s); this.pos.y += dy * s; }
     });
-    const up = () => { drag = null; };
+    const up = (e) => { if (drag && e.pointerId === drag.p) drag = null; };
     onGestureEnd(el, up);
     el.addEventListener('wheel', (e) => { if (!this.enabled) return; e.preventDefault(); this.push += -Math.sign(e.deltaY) * this.speed * 0.35; }, { passive: false });
     addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input, select, textarea')) return; this.keys.add(e.code); });

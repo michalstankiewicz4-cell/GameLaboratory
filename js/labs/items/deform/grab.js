@@ -1,6 +1,7 @@
 // Items Lab — deformation: grabbing a barrel with the mouse. A click on a barrel sticks it to the pointer at the hit
 // point (the shell's particles within 8 cm are pulled to the target — DeformKit `pin`); the pointer leads that point
-// over a vertical plane facing the camera (up lifts it); the next click lets go.
+// over a vertical plane facing the camera (up lifts it; looking straight down — over a level plane at the grabbed height);
+// the next click lets go.
 //   createGrab(camera, canvas) → { current, pick(event, rigs) → grab | null, aim(event), release(), pin(rig) }
 import * as THREE from '../../../../vendor/three/three.module.js';
 
@@ -22,7 +23,9 @@ export function createGrab(camera, cv) {
       if (d < 0.08) { ids.push(i); off.push(X[i * 3] - p.x, X[i * 3 + 1] - p.y, X[i * 3 + 2] - p.z); }
     }
     if (!ids.length) { ids.push(best); off.push(X[best * 3] - p.x, X[best * 3 + 1] - p.y, X[best * 3 + 2] - p.z); }
-    plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(camera.position.x - p.x, 0, camera.position.z - p.z).normalize(), p);
+    const n = new THREE.Vector3(camera.position.x - p.x, 0, camera.position.z - p.z);
+    if (n.length() < 0.05 * camera.position.distanceTo(p)) n.set(0, 1, 0);   // straight down: there is no vertical plane facing the camera
+    plane.setFromNormalAndCoplanarPoint(n.normalize(), p);
     grab = { rig, ids, off, target: [p.x, p.y, p.z] };
     rig.shell.wake(); cv.classList.add('grabbing');
     return grab;

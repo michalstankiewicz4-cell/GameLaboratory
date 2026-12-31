@@ -2,7 +2,7 @@
 // (patterns.js) — kawałki w zasięgu uderzenia odlatują, reszta zostaje; kawałki pękniętej części trzymają się, dopóki
 // łączą się (wspólną krawędzią) z podporą; część bez podparcia (need — ułamek podpór, który musi zostać) spada w całości
 // i pęka o ziemię.
-//   createStatics(C) → { breakPart, settle, detachCell, gone, supported, drop, processQueue }
+//   createStatics(C) → { breakPart, settle, detachCell, gone, supported, drop, shatterBody, processQueue }
 //   C: wspólny stan świata (world.js): batches, chips, bodies, queue, listeners, simT, reveal, tintOf, colorOf, geoOf,
 //      cellMatrix, addPartMesh, spawnFragment, removeBody, sizeOf, chipColor, chipSize
 import * as THREE from '../../../../vendor/three/three.module.js';
@@ -82,8 +82,9 @@ export function createStatics(C) {
     if (p.state === 'broken') { let s = 0; for (const c of p.cells) if (c.on) s += c.a; return s / p.a; }
     return 0;
   }
+  // need 0 — część nie potrzebuje podpór (stoi także bez żadnej)
   function supported(p) {
-    if (p.ground) return true;
+    if (p.ground || p.need <= 0) return true;
     let s = 0, w = 0;
     for (const q of p.supports) { w += q.a; s += q.a * integrity(q); }
     return w > 0 && s / w >= p.need;
@@ -128,5 +129,5 @@ export function createStatics(C) {
       else if (p.state === 'broken') settle(p);
     }
   }
-  return { breakPart, settle, detachCell, gone, supported, drop, processQueue };
+  return { breakPart, settle, detachCell, gone, supported, drop, shatterBody, processQueue };
 }

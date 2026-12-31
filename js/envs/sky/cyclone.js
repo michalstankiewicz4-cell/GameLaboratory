@@ -121,7 +121,7 @@ export function createCyclone(opts = {}) {
   let C = opt(soundOpts(opts)), time = C.t || 0, params = cycloneWeather(C, time);
   return {
     get opts() { return { ...C, t: time }; },
-    get time() { return time; }, set time(v) { time = Math.max(0, v); params = cycloneWeather(C, time); },
+    get time() { return time; }, set time(v) { checkCyclone({ t: v }); time = v; params = cycloneWeather(C, time); },
     get params() { return copyOf(params); },
     get at() { return cycloneAt(C, time); },
     step(dt = 0) { dt = +dt; if (Number.isFinite(dt) && dt > 0) time += Math.min(dt, 86400); params = cycloneWeather(C, time); return copyOf(params); },   // krok skończony, najwyżej doba (jak cykl pogody)

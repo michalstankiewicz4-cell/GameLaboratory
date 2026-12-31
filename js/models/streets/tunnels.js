@@ -11,6 +11,7 @@ import { PROFILES, surface } from './surfaces.js';
 // pośrodku na wysepce rząd słupów 0,8 × 0,8 m co 6 m; w portalu dwa otwory rozdzielone filarem.
 //   TUNNEL_PROFILE      przekrój drogi w tunelu łukowym: dwa pasy 3,5 m, opaski 0,5 m, chodniki służbowe 1 m
 //   TUNNEL_BOX_PROFILE  przekrój w tunelu z podporami: 2 × 2 pasy 3,5 m, wysepka 1,2 m pośrodku
+//   tunnelSection(profile, { type, wall }) → { half, top, arch } — sam przekrój, bez brył
 //   buildTunnel(points, profile, { type, ground, wall, lights }) → { group, length, half, top, arch }
 //     half — połowa szerokości w świetle, top — wysokość sklepienia, arch — przekrój [[dn, dy], …] (do wycięcia terenu)
 export const TUNNEL_PROFILE = { label: 'Droga w tunelu', lanes: 2, laneW: 3.5, road: 'asphalt', marks: { center: 'solid', edge: true },
@@ -23,11 +24,15 @@ export function tunnelArch(half, wall = 2.6, seg = 24) {
   A.push([-half, wall], [-half, 0]);
   return A;
 }
+const BOX_H = 5.2;   // wysokość tunelu z podporami w świetle (m)
+export function tunnelSection(profile = TUNNEL_PROFILE, { type = 'arch', wall = 2.6 } = {}) {
+  const pr = typeof profile === 'string' ? PROFILES[profile] : profile, box = type === 'box';
+  const half = pr.lanes * pr.laneW / 2 + (pr.median || 0) / 2 + pr.strips.reduce((a, x) => a + x.w, 0);
+  return { half, top: box ? BOX_H : wall + half, arch: box ? [[half, 0], [half, BOX_H], [-half, BOX_H], [-half, 0]] : tunnelArch(half, wall) };
+}
 export function buildTunnel(points, profile = TUNNEL_PROFILE, { type = 'arch', ground = null, wall = 2.6, lights = true } = {}) {
   const pr = typeof profile === 'string' ? PROFILES[profile] : profile, S = sample(points, 0.5), g = new THREE.Group(); g.name = 'tunel';
-  const box = type === 'box', med = pr.median || 0, BH = 5.2;
-  const half = pr.lanes * pr.laneW / 2 + med / 2 + pr.strips.reduce((a, x) => a + x.w, 0);
-  const arch = box ? [[half, 0], [half, BH], [-half, BH], [-half, 0]] : tunnelArch(half, wall), top = box ? BH : wall + half;
+  const box = type === 'box', med = pr.median || 0, BH = BOX_H, { half, top, arch } = tunnelSection(pr, { type, wall });
   // obudowa (od środka) i okładziny ścian
   const lin = kitMat('lining', () => { const m = surface('concrete').clone(); m.side = THREE.DoubleSide; return m; });
   g.add(mesh(sweep(S, arch, 0, 0, 1, 3), lin));

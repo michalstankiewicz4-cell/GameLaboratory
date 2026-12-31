@@ -70,13 +70,14 @@ export function createTip(root) {
 /* ---------- okienko ilości ---------- */
 export function createAmount(root) {
   const el = h('div', { class: 'gPop', hidden: true }); root.append(el);
-  let onClose = null;
+  let onClose = null, turn = 0;   // turn — numer otwarcia: uchwyt zamyka tylko swoje pytanie
   function close() { el.hidden = true; el.onwheel = null; if (onClose) { const f = onClose; onClose = null; f(); } }
   // o: title, unit, value (na start), max (Infinity — bez górnej granicy), step (pola), wheel(amt, ±1) → nowa ilość,
   // presets (szybkie wartości), all (napis przycisku „wszystko” przy skończonym max), ok / cancel (napisy), note,
   // at: { x, y } (punkt w oknie), onOk(ilość), fmt(liczba) → napis, digits (miejsca po przecinku w polu)
   function ask(o) {
-    const max = Number.isFinite(o.max) ? Math.max(0, o.max) : Infinity, digits = o.digits ?? 1, fmt = o.fmt || ((x) => String(x));
+    if (!el.hidden) close();   // poprzednie pytanie: koniec bez odpowiedzi (jego onClose)
+    const mine = ++turn, max = Number.isFinite(o.max) ? Math.max(0, o.max) : Infinity, digits = o.digits ?? 1, fmt = o.fmt || ((x) => String(x));
     let amt = Math.min(max, Math.max(0, +o.value || 0));
     const inp = h('input', { type: 'number', min: 0, step: o.step ?? 1, value: String(amt) });
     // pole pokazuje dokładnie to, co zostanie zatwierdzone. Kółko zaokrągla ilość do miejsc pola; szybkie wartości
@@ -96,7 +97,7 @@ export function createAmount(root) {
     const p = local(root, o.at ? o.at.x : innerWidth / 2, o.at ? o.at.y : innerHeight / 2), r = el.getBoundingClientRect();
     px(el, Math.min(p.w - r.width - 8, Math.max(8, p.x - r.width / 2)), Math.min(p.h - r.height - 8, Math.max(8, p.y - r.height - 20)));
     inp.focus(); inp.select();
-    return { close };
+    return { close: () => { if (mine === turn && !el.hidden) close(); } };
   }
   return { el, ask, close, get shown() { return !el.hidden; } };
 }

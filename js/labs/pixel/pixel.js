@@ -11,7 +11,7 @@ import { SUBJECTS, SUBJECT_IDS, render3d, innerLines } from '../../render/pixel/
 import { examine } from '../../render/pixel/doctor.js';
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { SPRITES } from '../../render/pixel/sprites.js';
-import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
+import { loadState, pick, rangeChoices, ownKey, wholeOf } from '../shared/saved.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { savePNG } from '../shared/png.js';
 
@@ -68,8 +68,9 @@ function darkKeys(img) {
 let busy = 0;
 function run() {
   if (S.mode === 'draw') { frames = doc.frames; shown = Math.min(shown, frames.length - 1); afterFrames(); return; }
-  clearTimeout(busy); $('status').textContent = 'rendering…';
+  clearTimeout(busy); $('status').textContent = 'rendering…'; const mode = S.mode;
   busy = setTimeout(() => {
+    if (S.mode !== mode) return;   // w międzyczasie inny tryb: ten obraz już niepotrzebny
     const t0 = performance.now();
     try {
       if (S.mode === '3d') {
@@ -175,8 +176,7 @@ function afterEdit() { doc.frames = frames; saveDoc(); drawStatus(); doctor(); d
 // a drawing with more colours than the text format holds is not saved over the last good one (a warning in the console)
 function saveDoc() {
   let t; try { t = toText(); } catch (e) { const m = 'Drawing not saved: ' + e.message + ' (the last saved version stays)'; if (window.LabLog) window.LabLog.add('warn', m); notSaved = m; return; }
-  notSaved = '';
-  try { localStorage.setItem(KEY + '.doc', JSON.stringify(t)); } catch { /* full or private */ }
+  try { localStorage.setItem(KEY + '.doc', JSON.stringify(t)); notSaved = ''; } catch { notSaved = 'Drawing not saved: the browser did not let me save (storage full or blocked)'; if (window.LabLog) window.LabLog.add('warn', notSaved); }
 }
 // text format: { w, h, palette: { char: '#hex' }, frames: [[row strings]] } — '.' is empty
 // one character per colour: at most CHARS.length colours — more is an error, not pixels silently left empty
@@ -232,14 +232,17 @@ function exportGIF() { const sc = +$('exScale').value; download(new Blob([encode
 
 /* ---------------- UI ---------------- */
 function syncRes() { $('w').value = S.w; $('h').value = S.h; }
+let work = null;   // rozmiar obrazu generatora i 3D na czas rysowania: rysunek ma swój
 function setMode(m) {
+  clearTimeout(busy);
+  if (m === 'draw' && S.mode !== 'draw') work = [S.w, S.h]; else if (m !== 'draw' && work) { [S.w, S.h] = work; work = null; syncRes(); }
   S.mode = m; save();
   [...$('modes').children].forEach((b) => b.classList.toggle('on', b.dataset.m === m));
   for (const [id, k] of [['p3d', '3d'], ['pgen', 'gen'], ['pdraw', 'draw']]) $(id).hidden = m !== k;
   for (const id of ['p3dCam', 'p3dLight']) $(id).classList.toggle('hidden-panel', m !== '3d');   // the 3D model's Camera and Light windows
   $('pipe').hidden = m === 'draw';
   view.classList.toggle('drawing', m === 'draw');
-  if (m === 'draw') { setPlay(false); if (doc.frames[0].w !== S.w || doc.frames[0].h !== S.h) doc.frames = doc.frames.map((f) => fit(f, S.w, S.h)); frames = doc.frames; shown = 0; afterFrames(); }
+  if (m === 'draw') { setPlay(false); frames = doc.frames; sizeOfDoc(); shown = 0; afterFrames(); }   // pola rozmiaru biorą wymiary rysunku; zmienia je dopiero gracz (z cofaniem)
   else run();
 }
 $('modes').replaceChildren(...[['3d', '3D model'], ['gen', 'Generate'], ['draw', 'Draw']].map(([m, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => setMode(m) }); b.dataset.m = m; return b; }));
@@ -277,12 +280,12 @@ bind('sub', 'sub', undefined, false, () => { subjectUI(); run(); }); bind('optio
 bind('yaw', 'yaw', (v) => v + '°'); bind('pitch', 'pitch', (v) => v + '°'); bind('zoom3d', 'zoom3d', (v) => v.toFixed(2) + '×'); bind('lightAz', 'lightAz', (v) => v + '°'); bind('lightEl', 'lightEl', (v) => v + '°');
 bind('steps', 'steps', (v) => v); bind('contrast', 'contrast', (v) => v.toFixed(2)); bind('hueShift', 'hueShift', (v) => v.toFixed(2)); bind('ambient', 'ambient', (v) => Math.round(v * 100) + ' %'); bind('ss', 'ss', (v) => v + '×'); bind('inner', 'inner', (v) => (v ? v.toFixed(3) : 'off'));
 bind('gen', 'gen', undefined, false, () => { S.gFrames = GENERATORS[S.gen].frames; $('gFrames').value = S.gFrames; genUI(); run(); }); bind('gSeed', 'gSeed'); bind('gFrames', 'gFrames');
-for (const id of ['w', 'h']) $(id).addEventListener('change', () => { S[id] = Math.max(4, Math.min(256, +$(id).value | 0)); syncRes(); save(); if (S.mode === 'draw') { pushUndo(); doc.frames = doc.frames.map((f) => fit(f, S.w, S.h)); frames = doc.frames; saveDoc(); afterFrames(); } else run(); });
+for (const id of ['w', 'h']) $(id).addEventListener('change', () => { S[id] = wholeOf($(id), S[id]); syncRes(); save(); if (S.mode === 'draw') { pushUndo(); doc.frames = doc.frames.map((f) => fit(f, S.w, S.h)); frames = doc.frames; saveDoc(); afterFrames(); } else run(); });
 $('sizes').replaceChildren(...[16, 24, 32, 48, 64, 96, 128].map((n) => el('button', { type: 'button', textContent: n, onclick: () => { S.w = S.h = n; syncRes(); save(); $('w').dispatchEvent(new Event('change')); } })));
 $('views').replaceChildren(...[['Front', 0, 0], ['¾', 35, 20], ['Side', 90, 0], ['Isometric', 45, 30], ['Top-down ¾', 0, 55], ['Top', 0, 89]].map(([t, y, p]) => el('button', { type: 'button', textContent: t, onclick: () => { S.yaw = y; S.pitch = p; $('yaw').value = y; $('pitch').value = p; $('yawV').textContent = y + '°'; $('pitchV').textContent = p + '°'; save(); run(); } })));
 $('newSeed').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 9999); $('seed').value = S.seed; save(); run(); };
 $('gNew').onclick = () => { S.gSeed = 1 + Math.floor(Math.random() * 9999); $('gSeed').value = S.gSeed; save(); run(); };
-$('toDraw').onclick = () => { doc.frames = frames.map((f) => f.clone()); for (const c of colorsOf(frames).map(toHex)) if (!doc.palette.includes(c)) doc.palette.push(c); swatches(); setMode('draw'); };
+$('toDraw').onclick = () => { pushUndo(); doc.frames = frames.map((f) => f.clone()); for (const c of colorsOf(frames).map(toHex)) if (!doc.palette.includes(c)) doc.palette.push(c); swatches(); setMode('draw'); saveDoc(); drawStatus(); };
 $('png').onclick = () => exportPNG('frame'); $('sheet').onclick = () => exportPNG('sheet'); $('gif').onclick = exportGIF;
 function setPlay(on, check = true) { if (playing === on) return; playing = on; playT = 0; $('play').textContent = playing ? 'Pause' : 'Play'; doctorView = null; if (!on && check) doctor(); }   // zatrzymana klatka dostaje swoją diagnozę
 $('play').onclick = () => { setPlay(!playing); draw(); };
@@ -298,9 +301,11 @@ $('fDup').onclick = () => { if (full()) return; pushUndo(); doc.frames.splice(sh
 $('fDel').onclick = () => { if (doc.frames.length < 2) return; pushUndo(); doc.frames.splice(shown, 1); frames = doc.frames; shown = Math.max(0, shown - 1); afterEdit(); };
 $('clear').onclick = () => { pushUndo(); frames[shown] = new PixelImage(frames[0].w, frames[0].h); doc.frames = frames; afterEdit(); };
 // po cofnięciu zmiany rozmiaru wymiary w oknie są znów wymiarami rysunku
-const sizeOfDoc = () => { if (S.w === frames[0].w && S.h === frames[0].h) return; S.w = frames[0].w; S.h = frames[0].h; syncRes(); save(); };
-$('undo').onclick = () => { if (!undo.length) return; redo.push(doc.frames.map((f) => f.clone())); doc.frames = undo.pop(); frames = doc.frames; sizeOfDoc(); shown = Math.min(shown, frames.length - 1); afterEdit(); };
-$('redo').onclick = () => { if (!redo.length) return; undo.push(doc.frames.map((f) => f.clone())); doc.frames = redo.pop(); frames = doc.frames; sizeOfDoc(); afterEdit(); };
+function sizeOfDoc() { if (S.w === frames[0].w && S.h === frames[0].h) return; S.w = frames[0].w; S.h = frames[0].h; syncRes(); save(); }
+// cofnij i ponów jedną drogą: rysunek, jego wymiary i klatka, która w nim jest
+const swap = (from, to) => { if (!from.length) return; to.push(doc.frames.map((f) => f.clone())); doc.frames = from.pop(); frames = doc.frames; sizeOfDoc(); shown = Math.min(shown, frames.length - 1); afterEdit(); };
+$('undo').onclick = () => swap(undo, redo);
+$('redo').onclick = () => swap(redo, undo);
 $('onion').onchange = draw;
 $('loadSample').onclick = () => { fromText(SPRITES[$('sample').value]); };
 $('textOut').onclick = () => { try { $('text').value = JSON.stringify(toText(), null, 1); $('textMsg').textContent = ''; } catch (e) { $('textMsg').textContent = 'Not exported: ' + e.message; } };

@@ -59,7 +59,7 @@ window.LabPL.add({   // tryb Zniszczenie (z Tornado.io) i opis budynku jako JSON
   "Give the building a name first.": "Najpierw nadaj budynkowi nazwę.", "Copy it from the box.": "Skopiuj go z pola.", "Finish outline": "Zamknij obrys",
   "Click the corners on the ground; Enter, a click on the first point or Finish closes the outline, Esc cancels.":
     "Klikaj narożniki na gruncie; Enter, kliknięcie pierwszego punktu albo Zamknij obrys kończy obrys, Esc anuluje.",
-  "The outline crosses itself — draw it again without crossing lines.": "Obrys przecina sam siebie — narysuj go jeszcze raz bez krzyżujących się linii.",
+  "The outline crosses or touches itself — draw it again without crossing lines.": "Obrys przecina albo dotyka sam siebie — narysuj go jeszcze raz bez krzyżujących się linii.",
   "An outline needs at least 3 corners and some area.": "Obrys potrzebuje co najmniej 3 narożników i jakiejś powierzchni.", "Stop": "Stop",
 });
 window.LabPL.add({ "Not loaded: ": "Nie wczytano: ", "Not applied: ": "Nie zastosowano: ", "Wall (": "Ściana (" }, { frag: true });

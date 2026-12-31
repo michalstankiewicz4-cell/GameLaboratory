@@ -29,15 +29,18 @@ export function createControls(world, store) {
   const attach = () => { if (playing) { gizmo.detach(); return; } const r = world.objectRoot(store.selectedId); if (r) gizmo.attach(r); else gizmo.detach(); };
 
   // wybór kliknięciem (nie przeciągnięciem)
-  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null, playing = false;
-  renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
-  onGestureEnd(renderer.domElement, () => { down = null; }, { up: false });   // gest przerwany: bez wyboru
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null, playing = false;   // down — { id, x, y } wskaźnika, który zaczął kliknięcie
+  renderer.domElement.addEventListener('pointerdown', (e) => { if (e.button === 0) down = down && down.id !== e.pointerId ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });   // drugi palec — to już nie kliknięcie
+  onGestureEnd(renderer.domElement, (e) => { if (!(e && down && e.pointerId != null && e.pointerId !== down.id)) down = null; }, { up: false });   // gest przerwany: bez wyboru
   renderer.domElement.addEventListener('pointerup', (e) => {
-    const click = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 4 && !gizmo.dragging; down = null;
+    if (!down || e.pointerId !== down.id || e.button !== 0) return;
+    const click = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4 && !gizmo.dragging; down = null;
     if (!click || playing) return;
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera);
-    let o = (ray.intersectObjects(world.root.children, true)[0] || {}).object;
+    // pierwsze trafienie, które widać: ukryta siatka (albo jej rodzic) nie zasłania
+    const seen = (q) => { for (; q; q = q.parent) if (!q.visible) return false; return true; };
+    let o = (ray.intersectObjects(world.root.children, true).find((h) => seen(h.object)) || {}).object;
     while (o && !o.userData.sceneId) o = o.parent;
     store.select(o ? o.userData.sceneId : null);
   });

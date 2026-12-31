@@ -24,7 +24,7 @@ export function createSite({ group, slab, builder: B }) {
   const ghostMat = new THREE.MeshStandardMaterial({ color: 0x55dd77, transparent: true, opacity: 0.45, depthWrite: false, emissive: 0x113311 });
   let ghostObj = null;
   function ghost(sel) {
-    if (ghostObj) { group.remove(ghostObj); ghostObj = null; }
+    if (ghostObj) { group.remove(ghostObj); BK.releaseBoard(ghostObj); ghostObj = null; }
     if (!sel) return;
     const g = sel.kind === 'brick' ? new THREE.Mesh(BK.brickGeometry(sel.type, sel.fmt), ghostMat) : sel.kind === 'board' ? new THREE.Mesh(BK.board(sel.species, sel.t, sel.w, sel.L).geometry, ghostMat) : BK.floorTile(sel.type);
     g.traverse((o) => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; o.raycast = () => {}; } });
@@ -86,11 +86,11 @@ export function createSite({ group, slab, builder: B }) {
     group.add(f.mesh);
     const s = { key, sig, f, u0, v0, U, V, N, used: { kg: 0, l: 0 } }; if (old) s.used = old.used; SURF.set(key, s); return s;
   }
-  // element zdjęty z muru razem z tynkiem i farbą na jego licu: lica, na których leżał, dostają nową maskę podłoża,
+  // element (i cegły, które straciły podparcie) zdjęty z muru razem z tynkiem i farbą na jego licu: lica, na których leżał, dostają nową maskę podłoża,
   // a lico bez cegieł znika (tynk nad pozostałymi cegłami zostaje)
   function remove(e) {
-    const hit = e.kind === 'brick' ? [...SURF.values()].filter((s) => Math.abs(faceOf(e, s.N) - (s.N.x ? s.f.origin.x : s.f.origin.z)) < 0.002) : [];
-    B.remove(e);
+    const gone = B.remove(e).filter((q) => q.kind === 'brick');
+    const hit = [...SURF.values()].filter((s) => gone.some((q) => Math.abs(faceOf(q, s.N) - (s.N.x ? s.f.origin.x : s.f.origin.z)) < 0.002));
     for (const s of hit) {
       const c = s.N.x ? s.f.origin.x : s.f.origin.z, q = B.els.find((x) => x.kind === 'brick' && Math.abs(faceOf(x, s.N) - c) < 0.002);
       if (stroke && stroke.s === s) stroke = null;

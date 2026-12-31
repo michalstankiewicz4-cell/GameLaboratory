@@ -21,5 +21,6 @@ export function ends(s, L) { const [x, y, z, w] = s.Y.subarray(6, 10), k = L / 2
 /** ile linii (x = i · d) przecina */
 export const crossings = (e, d) => Math.abs(Math.floor(e[0] / d) - Math.floor(e[2] / d));
 export function settle(s) { while (!s.done) stepDie(s); return s; }
-/** oszacowanie π i jego odchylenie standardowe z n wykałaczek i k przecięć */
-export function estimate(n, k, L, d) { if (!k) return null; const pi = 2 * L * n / (d * k), p = Math.min(0.999, k / n); return { pi, sd: pi * Math.sqrt((1 - p) / (p * n)) }; }
+/** oszacowanie π i jego odchylenie standardowe z n wykałaczek, k przecięć i k2 — sumy kwadratów liczby przecięć jednej wykałaczki
+ *  (wykałaczka dłuższa niż odstęp linii przecina ich kilka, więc rozrzut trzeba zmierzyć; przy L ≤ d k2 = k) */
+export function estimate(n, k, L, d, k2 = k) { if (!k) return null; const pi = 2 * L * n / (d * k), m = k / n, v = Math.max(k2 / n - m * m, 1e-3 * m); return { pi, sd: pi * Math.sqrt(v / n) / m }; }

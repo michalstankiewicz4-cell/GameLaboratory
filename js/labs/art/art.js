@@ -42,7 +42,7 @@ for (const f of FIELDS) {
   const e = ctl(f), ev = e.type === 'range' ? 'input' : 'change';
   e.addEventListener(ev, () => {
     spec[f] = NUM.has(f) ? +e.value : e.value; const o = $(f + 'V'); if (o) o.textContent = (fmt[f] || ((v) => (+v).toFixed(2)))(spec[f]);
-    if (f === 'subject') show();
+    if (f === 'subject') { takeNo++; show(); }   // obraz, który jeszcze się czyta, nie cofnie tego wyboru
     paintSoon(e.type === 'range' ? 350 : 0);
   });
 }
@@ -98,7 +98,8 @@ $('file').onchange = () => { const f = $('file').files[0]; if (f) takeImage(f); 
 addEventListener('paste', (e) => { if (mode !== 'paint' || (e.target.closest && e.target.closest('textarea, input'))) return; const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/')); if (it) { e.preventDefault(); takeImage(it.getAsFile()); } });
 
 /* ---------------- painting ---------------- */
-let timer = 0, painting = null, again = null, paintErr = null;   // paintErr — błąd ostatniego malowania (ArtApi.render go zgłasza)
+let timer = 0, painting = null, again = null, picKey = '', paintErr = null;   // picKey — opis (JSON), z którego namalowano pic
+     // paintErr — błąd ostatniego malowania (ArtApi.render go zgłasza)
 function paintSoon(ms) { clearTimeout(timer); timer = setTimeout(paint, ms); }
 // the status line belongs to the paint mode (in the examination it shows the examination's own)
 const say = (t) => { if (mode === 'paint') $('status').textContent = t; };
@@ -113,7 +114,7 @@ async function paint() {
     say('painting…');
     const t0 = performance.now(), work = async () => render(s, { image });
     const out = window.LabLoad && s.size >= 2048 ? await window.LabLoad.run('Painting the picture…', work) : await work();
-    pic = out.canvas; picSpec = { ...out.spec }; if (JSON.stringify(normalize(spec)) === JSON.stringify(s)) spec = out.spec;   // zmiana w trakcie malowania zostaje i czeka na swoje malowanie
+    pic = out.canvas; picSpec = { ...out.spec }; picKey = JSON.stringify(s); if (JSON.stringify(normalize(spec)) === JSON.stringify(s)) spec = out.spec;   // zmiana w trakcie malowania zostaje i czeka na swoje malowanie
     save(); $('specText').value = JSON.stringify(spec, null, 1);
     if (mode !== 'paint') return;
     showCanvas(pic, `${pic.width} × ${pic.height} px · painted in ${((performance.now() - t0) / 1000).toFixed(2)} s`);
@@ -183,10 +184,10 @@ function saveImage(name) {
   if (spec.subject === 'image') throw new Error('an uploaded picture is not saved: pick a painted subject');
   const s = normalize(spec); if (!saveAsset('image', n, JSON.parse(JSON.stringify(Object.fromEntries(IMAGE_KEYS.map((k) => [k, s[k]])))))) throw new Error('the browser did not let me save'); fillSaved(n); $('saveName').value = n; return n;
 }
-function loadImage(n) { if (typeof n !== 'string') throw new Error('load: the image name is a text'); const d = getAsset('image', n); if (!d) throw new Error(`no image "${n}"`); setMode('paint'); spec = normalize({ ...DEFAULTS, ...d }); show(); paintSoon(0); $('saveName').value = n; return n; }
+function loadImage(n) { if (typeof n !== 'string') throw new Error('load: the image name is a text'); const d = getAsset('image', n); if (!d) throw new Error(`no image "${n}"`); const next = normalize({ ...DEFAULTS, ...d }); takeNo++; setMode('paint'); spec = next; show(); paintSoon(0); $('saveName').value = n; return n; }
 $('saveImg').onclick = () => { try { $('saveMsg').textContent = `Saved: ${saveImage($('saveName').value)}.`; } catch (e) { $('saveMsg').textContent = e.message; } };
 $('delImg').onclick = () => { const n = $('savedSel').value; if (!n) { $('saveMsg').textContent = 'Pick a saved image first.'; return; } if (!removeAsset('image', n)) { $('saveMsg').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillSaved(); $('saveMsg').textContent = `Deleted: ${n}.`; };
-$('savedSel').onchange = () => { if ($('savedSel').value) loadImage($('savedSel').value); };
+$('savedSel').onchange = () => { if ($('savedSel').value) try { loadImage($('savedSel').value); } catch (e) { $('saveMsg').textContent = e.message; } };
 onAssetsChange(() => fillSaved($('savedSel').value)); fillSaved();
 
 /* ---------------- for an AI ---------------- */
@@ -195,7 +196,12 @@ window.ArtApi = {
   lists: { subjects: Object.keys(SUBJECTS), techniques: Object.keys(TECHNIQUES), surfaces: Object.keys(SURFACES), conversions: Object.keys(CONVERSIONS), formats: Object.keys(FORMATS), palettes: Object.keys(PALETTES) },
   defaults: { ...DEFAULTS },
   spec: () => JSON.parse(JSON.stringify(spec)),
-  async render(s = {}) { setMode('paint'); spec = normalize({ ...DEFAULTS, ...s }); show(); await paint(); if (paintErr) throw paintErr; return pic ? pic.toDataURL('image/png') : null; },   // błąd malowania — odrzucona obietnica
+  // opis sprawdzony przed zmianą trybu; wynik — obraz z tego opisu (gdy przed malowaniem zastąpił go nowszy — błąd, a nie cudzy obraz)
+  async render(s = {}) {
+    const want = normalize({ ...DEFAULTS, ...s }), key = JSON.stringify(want); takeNo++; setMode('paint'); spec = want; show();
+    await paint(); if (paintErr) throw paintErr; if (picKey !== key) throw new Error('render: replaced by a newer picture before it was painted');
+    return pic.toDataURL('image/png');
+  },
   // exam({ kind, seed, artist, profile, tells, views, tilt }) → { object, views: { view: PNG data URL } } — all views unless listed
   async exam(s = {}) {
     if (s == null) s = {}; if (!isObj(s)) throw new Error('exam: an object { kind, seed, artist, profile, tells, views, tilt }');

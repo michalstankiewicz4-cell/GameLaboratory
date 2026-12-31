@@ -12,7 +12,7 @@ export function createFrame(places, { opened, closed }) {
   const url = (file) => file + (file.includes('?') ? '&' : '?') + 'lang=' + LANG;
 
   function enter(i, push = true) {
-    if (open >= 0) return;
+    if (open >= 0 && (push || open === i)) return;   // inne miejsce z historii przeglądarki zastępuje otwartą ramkę
     if (places[i].blank) { if (push) window.open(url(places[i].file), '_blank', 'noopener'); return; }   // pokaz: osobny projekt bez domku, w nowym oknie
     const p = places[i], f = el('iframe'); open = i; clearTimeout(timer);
     f.title = p.name; f.allow = 'fullscreen; autoplay'; f.src = url(p.file);

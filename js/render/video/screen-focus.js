@@ -23,9 +23,9 @@ export function screenPose(monitor, camera, margin = 1.12) {
 }
 export function createFocus(camera) {
   let home = null, from = null, goal = null, turned = false,   // home — widok sprzed przybliżenia; from → goal — bieżące przejście
-    k = 0, dir = 0, near0 = null, aspect = 0;
+    k = 0, dir = 0, near0 = null, aspect = 0, fov = 0;
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), fwd = new THREE.Vector3();
-  const pose = () => { camera.getWorldDirection(fwd); return { position: camera.position.clone(), target: camera.position.clone().add(fwd) }; };
+  const pose = () => { camera.getWorldDirection(fwd); const p = camera.getWorldPosition(new THREE.Vector3()); return { position: p, target: p.clone().add(fwd) }; };   // wszystko w świecie; kamera może stać w grupie
   const here = () => ({ position: pos.clone(), target: look.clone() });   // miejsce w trakcie przejścia
   const nearer = (p) => {
     if (near0 === null) near0 = camera.near;
@@ -39,7 +39,7 @@ export function createFocus(camera) {
       const p = screenPose(monitor, camera);
       if (!goal) { home = from = pose(); pos.copy(from.position); look.copy(from.target); k = 0; }
       else if (st.monitor !== monitor || turned) { from = here(); k = 0; }   // z monitora na monitor: przejście od miejsca, w którym jest kamera
-      goal = p; st.monitor = monitor; dir = 1; turned = false; aspect = camera.aspect;
+      goal = p; st.monitor = monitor; dir = 1; turned = false; aspect = camera.aspect; fov = camera.fov;
       nearer(p);
     },
     back() {
@@ -50,12 +50,12 @@ export function createFocus(camera) {
     // → true: kamerę ustawia przybliżenie (pętla nie rusza jej sama)
     update(dt) {
       if (!goal) return false;
-      // zmiana proporcji okna w trakcie oglądania: nowy kadr tego samego ekranu, kamera dojeżdża do niego płynnie
-      if (dir > 0 && camera.aspect !== aspect) { from = here(); k = 0; goal = screenPose(st.monitor, camera); aspect = camera.aspect; nearer(goal); }
+      // zmiana proporcji okna albo kąta widzenia w trakcie oglądania: nowy kadr tego samego ekranu, kamera dojeżdża do niego płynnie
+      if (dir > 0 && (camera.aspect !== aspect || camera.fov !== fov)) { from = here(); k = 0; goal = screenPose(st.monitor, camera); aspect = camera.aspect; fov = camera.fov; nearer(goal); }
       k = Math.min(1, Math.max(0, k + dir * dt / 0.6));
       const e = k * k * (3 - 2 * k);
       pos.lerpVectors(from.position, goal.position, e); look.lerpVectors(from.target, goal.target, e);
-      camera.position.copy(pos); camera.lookAt(look);
+      camera.position.copy(pos); if (camera.parent) { camera.parent.updateWorldMatrix(true, false); camera.parent.worldToLocal(camera.position); } camera.lookAt(look);
       if (dir < 0 && k === 0) {
         goal = null; st.monitor = null; turned = false;
         if (near0 !== null) { camera.near = near0; camera.updateProjectionMatrix(); near0 = null; }

@@ -14,7 +14,8 @@
 //   sceneKey(scene) → klucz sceny w magazynie (~uid, gdy scena ma identyfikator; bez niego — nazwa małymi literami, myślniki)
 //   sceneHash(scene) → skrót danych sceny (FNV-1a, 8 znaków) — zapis z innej wersji sceny wczytuje się z ostrzeżeniem
 //   normalizeSave(d) → zapis albo błąd (to nie zapis GameLaboratory)
-//   createSaveStore(klucz, storage?) → { list(), read(slot), write(slot, zapis), remove(slot), latest() }
+//   createSaveStore(klucz, storage?, dawne = []) → (dawne — wcześniejsze klucze tej samej sceny, oldKeysOf)
+//     { list(), read(slot), write(slot, zapis), remove(slot), latest() }
 //     sloty: 'auto' (zapis automatyczny), 'quick' (F5), '1'…'9' (gracz); localStorage `gameLab.save.<scena>.<slot>`
 //   zbieranie i odtwarzanie danych (plain, pick, assignInto, put): js/core/plain.js
 export const FORMAT = 'gamelab-save', VERSION = 1;
@@ -38,7 +39,24 @@ export const saveSettingsOf = (scene) => (scene && scene.save) || { ...SAVE_DEFA
 export const sceneKey = (scene) => (scene && /^[a-z0-9]{1,16}$/.test(scene.uid || '') ? '~' + scene.uid : String((scene && scene.name) || 'scene').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'scene');
 
-export function sceneHash(scene) {
+// gotowe sceny (js/scene/ready/) do 0.239 nie miały uid: klucz brał się z nazwy, innej w każdym języku. Ich dawne klucze —
+// zapisy spod nich należą teraz do sceny z uid i przechodzą pod jej klucz przy następnym zapisie slotu
+const OLD_READY = {
+  harbour: ['harbour-test', 'port-testowa'], tornadowarsaw: ['tornado-over-warsaw', 'tornado-nad-warszawa'],
+  engine: ['engine-layout', 'uklad-silnika'], workshop: ['workshop', 'warsztat'], strandbeest: ['strandbeest'], pascaline: ['pascaline'],
+  stonecut: ['stone-cutting', 'ciecie-kamienia'], genetics: ['genetics', 'genetyka'], tiledroom: ['tiled-room-with-water', 'pokoj-z-kafelkami-i-woda'],
+  accelerator: ['accelerator-laboratory', 'laboratorium-akceleratora'], junkyard: ['junkyard', 'zlomowisko'], tippingsite: ['tipping-site-on-a-bank', 'wysypisko-na-skarpie'],
+};
+export const oldKeysOf = (scene) => (scene && Object.hasOwn(OLD_READY, scene.uid || '') ? OLD_READY[scene.uid].slice() : []);
+
+// skrót bez nazwy, gdy scena ma uid (nazwa gotowej sceny zależy od języka, a zmiana nazwy nie zmienia rozgrywki)
+export function sceneHash(scene0) {
+  const scene = scene0 && scene0.uid ? { ...scene0, name: '' } : scene0;
+  return hashOf(scene);
+}
+// czy skrót z zapisu pasuje do sceny (też skrót razem z nazwą — zapisy sprzed 0.240)
+export const sameHash = (scene, hash) => !hash || hash === sceneHash(scene) || hash === hashOf(scene);
+function hashOf(scene) {
   const s = JSON.stringify(scene || {}); let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
@@ -52,7 +70,8 @@ export function normalizeSave(d) {
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const v3 = (a) => (Array.isArray(a) && a.length === 3 && Array.from(a).every((x) => typeof x === 'number' && Number.isFinite(x)) ? a.slice() : null);   // trzy skończone liczby albo nic
   const cp = d.camera && v3(d.camera.pos), ct = d.camera && v3(d.camera.target);
-  const cam = cp && ct && Math.hypot(cp[0] - ct[0], cp[1] - ct[1], cp[2] - ct[2]) > 1e-6 ? { pos: cp, target: ct } : null;   // oba punkty dobre i różne (inaczej kamera nie ma kierunku)
+  const far = cp && ct ? Math.hypot(cp[0] - ct[0], cp[1] - ct[1], cp[2] - ct[2]) : 0;
+  const cam = far > 1e-6 && [...cp, ...ct].every((x) => Math.abs(x) <= 1e9) ? { pos: cp, target: ct } : null;   // oba punkty dobre, w zasięgu sceny i różne (inaczej kamera nie ma kierunku)
   return {
     format: FORMAT, version: VERSION,
     scene: { name: String(obj(d.scene).name || ''), key: String(obj(d.scene).key || ''), hash: String(obj(d.scene).hash || '') },
@@ -73,13 +92,17 @@ function worldsOf(w) {
   const out = { ...w };
   if ('items' in w) {
     const d = w.items && typeof w.items === 'object' && !Array.isArray(w.items) ? w.items : {};
+    // obrót: cztery liczby różne od zera, doprowadzone do długości 1 (zerowy kwaternion nie jest obrotem)
+    const turn = (a) => { if (!nums(a, 4)) return null; const l = Math.hypot(...a); return l > 1e-6 && l < 1e6 ? a.map((x) => x / l) : null; };
     const nums = (a, n) => Array.isArray(a) && a.length === n && Array.from(a).every((x) => typeof x === 'number' && Number.isFinite(x));
     const gone = (Array.isArray(d.gone) ? d.gone : []).filter((x) => typeof x === 'string'), used = new Set(gone);
     const once = (s) => { if (typeof s.o !== 'string') return true; if (used.has(s.o)) return false; used.add(s.o); return true; };
+    // stan cieplny: liczby skończone w zakresie pieca (heat 0–1 wygląd żaru, temp °C, burnT s) — brak pola to wartość domyślna
+    const within = (v, a, b) => v == null || (typeof v === 'number' && v >= a && v <= b), heatOk = (s) => within(s.heat, 0, 100) && within(s.temp, -273.15, 1e5) && within(s.burnT, 0, 1e7);
     out.items = {
       list: (Array.isArray(d.list) ? d.list : []).map((s) => (s && typeof s === 'object' && (typeof s.o === 'string' || typeof s.kind === 'string')
-        && nums(s.p, 3) && nums(s.q, 4) && nums(s.v, 3) && nums(s.w, 3) && (s.scale == null || (nums(s.scale, 3) && s.scale.every((x) => x >= 0.01 && x <= 100)))
-        && (s.mass == null || (typeof s.mass === 'number' && s.mass > 0 && s.mass <= 1e7)) && (s.local == null || (nums(s.local, 3) && nums(s.qRel, 4))) && once(s) ? s : null)),
+        && nums(s.p, 3) && turn(s.q) && nums(s.v, 3) && nums(s.w, 3) && (s.scale == null || (nums(s.scale, 3) && s.scale.every((x) => x >= 0.01 && x <= 100)))
+        && (s.mass == null || (typeof s.mass === 'number' && s.mass > 0 && s.mass <= 1e7)) && (s.local == null || (nums(s.local, 3) && turn(s.qRel))) && heatOk(s) && once(s) ? { ...s, q: turn(s.q), ...(s.local == null ? {} : { qRel: turn(s.qRel) }) } : null)),
       gone,
     };
   }
@@ -88,13 +111,14 @@ function worldsOf(w) {
 
 /* ---------------- magazyn slotów ---------------- */
 const PREFIX = 'gameLab.save.';
+export const SLOT = /^([1-9]|auto|quick)$/;   // nazwy slotów — jedna postać („01” ze starszych zapisów czytane jako „1”); inne końcówki klucza to nie zapisy gry
 // pamięć przeglądarki: zablokowana (ciasteczka i dane stron wyłączone) rzuca już przy odczycie localStorage — wtedy
 // gra działa bez zapisów (lista pusta, zapis — błąd z komunikatem)
 function browserStorage() { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } }
-export function createSaveStore(key, storage = browserStorage()) {
+export function createSaveStore(key, storage = browserStorage(), old = []) {
   const k = (slot) => PREFIX + key + '.' + slot;
   // zapis pod tym kluczem należy do tej sceny i tego slotu (starsze zapisy bez tych danych — przyjęte)
-  const mine = (d, slot) => { const s = d.scene.key; return (!s || s === key || (key[0] === '~' && s.endsWith(key))) && (!d.slot || (/^\d+$/.test(d.slot) ? String(+d.slot) : d.slot) === slot); };
+  const mine = (d, slot) => { const s = d.scene.key; return (!s || s === key || old.includes(s) || (key[0] === '~' && s.endsWith(key))) && (!d.slot || (/^\d+$/.test(d.slot) ? String(+d.slot) : d.slot) === slot); };
   const read1 = (n, slot) => { try { const t = storage.getItem(n), d = t ? normalizeSave(t) : null; return d && mine(d, slot) ? { n, d, bytes: t.length, at: whenOf(d.savedAt) } : null; } catch { return null; } };   // uszkodzony, obcy albo niedostępny — pomijany
   // zapisy tej sceny: slot → { n (klucz w pamięci), d, bytes }. Starsze klucze sceny z uid miały też nazwę („nazwa~uid”),
   // a numer slotu bywał z zerem („01”) — należą do tego samego slotu; gdy jest ich kilka, liczy się najnowszy
@@ -105,7 +129,7 @@ export function createSaveStore(key, storage = browserStorage()) {
       let n = null; try { n = storage.key(i); } catch { /* niedostępny */ }
       const dot = n && n.startsWith(PREFIX) ? n.lastIndexOf('.') : -1; if (dot < PREFIX.length) continue;
       const own = n.slice(PREFIX.length, dot), slot = n.slice(dot + 1);
-      if (own === key || (key[0] === '~' && own.endsWith(key))) out.push({ n, slot: /^\d+$/.test(slot) ? String(+slot) : slot });
+      if (own === key || old.includes(own) || (key[0] === '~' && own.endsWith(key))) { const s = /^\d+$/.test(slot) ? String(+slot) : slot; if (SLOT.test(s)) out.push({ n, slot: s }); }
     }
     return out;
   }
@@ -121,7 +145,12 @@ export function createSaveStore(key, storage = browserStorage()) {
     // zapis: true albo błąd (pełna pamięć przeglądarki — QuotaExceededError); starsze klucze tego slotu — dopiero po udanym
     write(slot, data) {
       if (!storage) throw new Error('no storage in this browser');
-      storage.setItem(k(slot), JSON.stringify({ ...data, slot: String(slot) }));
+      if (!SLOT.test(String(slot))) throw new Error('slot: "1"…"9", "quick" or "auto"');
+      // zapis, którego nie dałoby się potem odczytać (zły format, inna scena), nie zastępuje dobrego
+      const rec = { ...data, slot: String(slot) };
+      if (!mine(normalizeSave(rec), String(slot))) throw new Error(`the save belongs to another scene (${rec.scene.key}, not ${key})`);
+      storage.setItem(k(slot), JSON.stringify(rec));
+      if (!read1(k(slot), String(slot))) throw new Error('the browser did not keep the save');
       for (const n of others(slot)) { try { storage.removeItem(n); } catch { /* zablokowana pamięć */ } }
       return true;
     },

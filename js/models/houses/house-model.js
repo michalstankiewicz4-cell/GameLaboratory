@@ -1,10 +1,10 @@
 // Wygląd budynku z części przed zniszczeniem (HouseKit, budynki Warszawy z części): części jednego materiału scalone
 // w jedną siatkę (extrude.js — ta sama bryła co w świecie zniszczeń DestructKit, materiały z materials.js), barwa budynku
-// mnoży kolory (szkło bez barwy). Prefabrykaty sceny (js/scene/prefabs-houses.js).
+// mnoży kolory materiałów z barwą budynku (tynk, płyta — takesTint). Prefabrykaty sceny (js/scene/prefabs-houses.js).
 //   houseModel(house) → THREE.Group
 import * as THREE from '../../../vendor/three/three.module.js';
 import { extrude } from './extrude.js';
-import { MATS, tileOf, renderMaterial } from './materials.js';
+import { MATS, takesTint, tileOf, renderMaterial } from './materials.js';
 
 const ONE = new THREE.Vector3(1, 1, 1);
 
@@ -19,7 +19,7 @@ export function houseModel(house) {
     byMat.get(sp.mat).push(g);
   }
   for (const [mat, gs] of byMat) {
-    const geo = merge(gs, MATS[mat].glass ? null : tint); gs.forEach((g) => g.dispose());
+    const geo = merge(gs, takesTint(mat) ? tint : null); gs.forEach((g) => g.dispose());
     const m = new THREE.Mesh(geo, renderMaterial(mat)); m.name = mat;
     m.castShadow = !MATS[mat].glass; m.receiveShadow = true; root.add(m);
   }

@@ -58,7 +58,7 @@ function hintSlots() {
   });
 }
 function drawHint() {
-  hintG.clear();
+  for (const l of hintG.children) l.geometry.dispose(); hintG.clear();   // materiały podpowiedzi są wspólne
   const L = hintSlots(); if (!L.length) return;
   const open = L.filter((q) => q.st !== 1), k0 = open.length ? Math.min(...open.map((q) => q.k)) : -1;
   const pos = [[], [], []];
@@ -247,6 +247,8 @@ function loadMasonry(n) {
   const a = getAsset('masonry', n); if (!a) throw new Error(T(`nie ma zapisanego muru „${n}”`, `no saved masonry "${n}"`));
   // zły zapis — błąd przed wyczyszczeniem (bieżący mur zostaje)
   if (!Array.isArray(a.els) || a.els.length > 20000 || !a.els.every(elementOk)) throw new Error(T(`zapis muru „${n}” jest uszkodzony`, `saved masonry "${n}" is damaged`));
+  // próba na boku: mur, z którego nic by nie stanęło, nie zastępuje tego na płycie
+  if (a.els.length) { const test = createBuilder({ group: new THREE.Group() }), n1 = placeElements(test, a.els); test.clear(); test.mortarMesh.geometry.dispose(); if (!n1) throw new Error(T(`z zapisu muru „${n}” nic nie da się ułożyć (kolizje albo brak podparcia)`, `nothing in the saved masonry "${n}" can be laid (collisions or no support)`)); }
   B.clear(); site.clearFinish();
   told(placeElements(B, a.els), a.els.length); qty(); persist(); drawHint(); $('saveName').value = n; return B.els.length;
 }
@@ -322,7 +324,7 @@ const api = window.BuildingApi = {
   at(x, y, z, nx = 0, ny = 1, nz = 0) { [x, y, z] = pt(x, y, z, 'at'); [nx, ny, nz] = nrm(nx, ny, nz, 'at'); const o = new THREE.Vector3(x, y, z).addScaledVector(new THREE.Vector3(nx, ny, nz), 0.3); ray.set(o, new THREE.Vector3(-nx, -ny, -nz).normalize()); const h = pick(true); return h; },
   place(x, y, z, nx, ny, nz) { const h = this.at(x, y, z, nx, ny, nz), c = h ? hinted(B.candidate(h, sel())) : null; if (c && c.ok) { B.place(c); qty(); persist(); drawHint(); return { ok: true, hint: !!c.hint, fmt: c.fmt, rot: c.rot }; } return { ok: false, why: c ? c.why : 'brak trafienia' }; },
   // cegła w polu siatki — ta sama kontrola co myszą (wolne pola, podparcie, kolizje): odmowa → { ok: false, why }
-  brick(i, j, k, o = {}) { if (![i, j, k].every(Number.isInteger)) return { ok: false, why: 'i, j, k must be whole numbers' }; const fmt = BK.FORMATS[o.fmt] ? +o.fmt : 1, r = ((o.rot | 0) % 4 + 4) % 4, [nx, nz] = B.footprint(fmt, r), c = B.validate({ kind: 'brick', type: BK.BRICKS[o.type] ? o.type : 'full', fmt, rot: r, i, j, k, nx, nz }); if (!c.ok) return { ok: false, why: c.why }; B.place(c); qty(); persist(); drawHint(); return B.els.length; },
+  brick(i, j, k, o = {}) { if (![i, j, k].every(Number.isInteger)) return { ok: false, why: 'i, j, k must be whole numbers' }; const fmt = BK.FORMATS[o.fmt] ? +o.fmt : 1, r = ((o.rot | 0) % 4 + 4) % 4, [nx, nz] = B.footprint(fmt, r), c = B.validate({ kind: 'brick', type: BK.BRICKS[o.type] ? o.type : 'full', fmt, rot: r, i, j, k, nx, nz }); if (!c.ok) return { ok: false, why: c.why }; if (!elementOk({ k: 'b', type: c.type, fmt, rot: r, i, j, c: k })) return { ok: false, why: 'i, j, k: up to 9999' }; B.place(c); qty(); persist(); drawHint(); return B.els.length; },
   example: () => { example(); return B.els.length; },
   bond(name, o = {}) { o = optsOf(o, 'bond'); if (typeof name !== 'string' || !Object.hasOwn(BONDS, name)) throw new Error(`bond: one of ${Object.keys(BONDS).join(', ')}`); S.bond = name; Object.assign(S, o); save(); catUI(); drawHint(); return hintSlots().length; },
   list: () => B.els.filter((e) => e.kind === 'brick').map((e) => ({ i: e.i, j: e.j, k: e.k, nx: e.nx, nz: e.nz, fmt: e.fmt })),

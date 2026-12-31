@@ -20,6 +20,6 @@ export { VIADUCT_PROFILE, buildViaduct } from './viaduct.js';
 export { BOLLARDS, NOISE, RAILS, buildBollards, buildNoiseWall, buildRail } from './furniture.js';
 export { buildMilepost, buildMileposts } from './mileposts.js';
 export { PARKING, buildParking, wheelchair } from './parking.js';
-export { TUNNEL_BOX_PROFILE, TUNNEL_PROFILE, buildTrough, buildTunnel, tunnelArch } from './tunnels.js';
+export { TUNNEL_BOX_PROFILE, TUNNEL_PROFILE, buildTrough, buildTunnel, tunnelArch, tunnelSection } from './tunnels.js';
 export { buildFootbridge } from './footbridge.js';
 export { buildSubway } from './subway.js';

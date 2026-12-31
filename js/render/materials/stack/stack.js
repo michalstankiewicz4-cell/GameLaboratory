@@ -13,7 +13,7 @@
 //
 // Klocek (plik w blocks/) to obiekt:
 //   id, group, label, note, fields: { pole: { label, type: 'range'|'color'|'choice', …, def } }, more(v) — pola zależne
-//   needs: 'maps'             potrzebuje map (wzoru albo starzenia)
+//   needs: 'maps' | (v) => …  potrzebuje map (wzoru albo starzenia); funkcja — zależnie od wartości
 //   bake(d, v)                dopisuje się do opisu MatKit, z którego powstają mapy → klocek sam daje mapy
 //   physical: true            potrzebuje MeshPhysicalMaterial
 //   variant(v)                część klucza programu zależna od wartości (domyślnie nic)
@@ -78,10 +78,12 @@ export function normalize(def) {
   }
   return d;
 }
+/** Czego klocek potrzebuje przy tych wartościach: 'maps' albo nic. */
+export const needsOf = (b, v = null) => (typeof b.needs === 'function' ? b.needs(v || {}) : b.needs) || null;
 /** Klocki, które naprawdę działają w tym opisie. */
 export function active(d) {
   const on = LIST.filter((b) => d.blocks[b.id].on), maps = on.some((b) => b.bake);
-  return on.filter((b) => b.needs !== 'maps' || maps);
+  return on.filter((b) => maps || needsOf(b, d.blocks[b.id]) !== 'maps');
 }
 export const hasMaps = (d) => LIST.some((b) => b.bake && d.blocks[b.id].on);
 
@@ -101,9 +103,9 @@ function dataTex(res, srgb) {
 export function createStack(def, { res = 512, onMaterial = null } = {}) {
   const U = { skColor: { value: null }, skNormal: { value: null }, skOrm: { value: null }, skTile: { value: 1 } };
   for (const b of LIST) if (b.uniforms) Object.assign(U, b.uniforms());
-  let d = normalize(def), size = textureRes(res), material = null, program = '', maps = null, mapsKey = '', job = null, dead = false, order = 0;
+  let d = normalize(def), size = textureRes(res), material = null, program = '', maps = null, mapsKey = '', job = null, dead = false, order = 0; const me = {};   // me — właściciel zleceń w kolejce wątku
 
-  const programOf = (list) => (hasMaps(d) ? 'maps' : 'flat') + '|' + list.map((b) => b.id + (b.variant ? ':' + b.variant(d.blocks[b.id]) : '')).join(',');
+  const programOf = (d) => (hasMaps(d) ? 'maps' : 'flat') + '|' + active(d).map((b) => b.id + (b.variant ? ':' + b.variant(d.blocks[b.id]) : '')).join(',');
   const dropMaps = () => { if (maps) for (const t of [maps.color, maps.normal, maps.orm]) t.dispose(); maps = null; mapsKey = ''; };
   function useMaps(m, key) {
     if (!maps || maps.res !== m.res) { dropMaps(); maps = { res: m.res, color: dataTex(m.res, true), normal: dataTex(m.res), orm: dataTex(m.res) }; }
@@ -113,35 +115,38 @@ export function createStack(def, { res = 512, onMaterial = null } = {}) {
   }
   // materiał według obecnego opisu: nowy obiekt tylko wtedy, gdy zmienił się zestaw klocków
   function fit() {
-    const list = active(d), key = programOf(list);
+    const list = active(d), key = programOf(d);
     if (key !== program) {
       const M = list.some((b) => b.physical) ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial, m = new M(), old = material;
       surface(m, list, U, hasMaps(d), key, d);
       for (const b of list) if (b.build) b.build(m, d.blocks[b.id]);
-      material = m; program = key; apply(list); if (onMaterial) onMaterial(m); if (old) old.dispose();
-    } else apply(list);
+      material = m; program = key; apply(d); if (onMaterial) onMaterial(m); if (old) old.dispose();
+    } else apply(d);
     if (!hasMaps(d)) dropMaps();
   }
-  function apply(list) {
+  function apply(d) {
     material.color.set(d.color); material.roughness = d.roughness; material.metalness = d.metalness;
     U.skTile.value = recipe(d).tile;
-    for (const b of list) if (b.apply) b.apply(material, d.blocks[b.id], U, d);
+    for (const b of active(d)) if (b.apply) b.apply(material, d.blocks[b.id], U, d);
   }
   // nowy opis: suwaki na karcie od razu, mapy po policzeniu; liczy się ostatnie wywołanie → false, gdy zastąpiło je nowsze
+  // opis (def) zmienia się razem z materiałem i mapami, dopiero po udanym wypaleniu: błąd zostawia poprzedni komplet
   async function set(next) {
-    d = normalize(next); const no = ++order;
-    if (!hasMaps(d)) { fit(); return true; }
-    const r = recipe(d), { tile, ...look } = r, key = JSON.stringify(look) + '|' + size;   // wielkość kafelka nie zmienia map
+    if (dead) return false;
+    const n = normalize(next), no = ++order;
+    if (!hasMaps(n)) { d = n; fit(); return true; }
+    const r = recipe(n), { tile, ...look } = r, key = JSON.stringify(look) + '|' + size;   // wielkość kafelka nie zmienia map
     if (key !== mapsKey) {
-      if (programOf(active(d)) === program) apply(active(d));
-      if (!job || job.key !== key) job = { key, done: bake(r, size) };
-      const m = await job.done; if (dead || no !== order) return false;
+      const live = programOf(n) === program; if (live) apply(n);   // podgląd suwaków, zanim przyjdą mapy
+      if (!job || job.key !== key) { const j = job = { key, done: bake(r, size, me) }; j.done.then((m) => { if (!m && job === j) job = null; }, () => { if (job === j) job = null; }); }   // nieudane i zastąpione zlecenie nie zostaje w pamięci
+      let m; try { m = await job.done; } catch (e) { if (live && !dead && no === order) apply(d); throw e; }
+      if (dead || no !== order || !m) return false;
       if (key !== mapsKey) useMaps(m, key);
     }
-    fit(); return true;
+    d = n; fit(); return true;
   }
-  if (hasMaps(d)) { const full = d; d = { ...d, blocks: Object.fromEntries(Object.entries(d.blocks).map(([k, v]) => [k, BLOCKS[k].bake ? { ...v, on: false } : v])) }; fit(); d = full; } else fit();   // zanim przyjdą mapy — zwykły kolor
-  let first = set(d);
+  let first;
+  if (hasMaps(d)) { const full = d; d = { ...d, blocks: Object.fromEntries(Object.entries(d.blocks).map(([k, v]) => [k, BLOCKS[k].bake ? { ...v, on: false } : v])) }; fit(); first = set(full); } else { fit(); first = Promise.resolve(true); }   // zanim przyjdą mapy — zwykły kolor
   return {
     get material() { return material; }, get def() { return structuredClone(d); }, get maps() { return maps && maps.raw; }, uniforms: U,
     set: (next) => (first = set(next)), ready: () => first,
@@ -153,6 +158,6 @@ export function createStack(def, { res = 512, onMaterial = null } = {}) {
     },
     /** Cechy obiektu (cienie) na siatkę. */
     dress(mesh) { for (const b of LIST) if (b.object) b.object(mesh, d.blocks[b.id]); mesh.material = material; },
-    dispose() { dead = true; dropMaps(); if (material) material.dispose(); },
+    dispose() { if (dead) return; dead = true; dropMaps(); material.dispose(); },
   };
 }

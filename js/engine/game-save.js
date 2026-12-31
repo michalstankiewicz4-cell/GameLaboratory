@@ -7,7 +7,7 @@
 //   Kolejność odtwarzania: świat przedmiotów (indeksy dla trzymanych przedmiotów), świat zniszczeń, zachowania, reguły,
 //   pogoda, drzewka UI gry, kamera.
 import * as THREE from '../../vendor/three/three.module.js';
-import { FORMAT, VERSION, sceneHash, sceneKey } from '../scene/save.js';
+import { FORMAT, VERSION, oldKeysOf, sameHash, sceneHash, sceneKey } from '../scene/save.js';
 import { plain, assignInto } from '../core/plain.js';
 import { pick as pickPath, place } from '../gameui/dom.js';
 
@@ -42,7 +42,7 @@ function itemsLoad(d, items, runs, kit, root, warn) {
       it = kit.spawn(items, s.kind, { at: s.p, q: new THREE.Quaternion().fromArray(s.q), variant: s.variant || 0, mass: s.mass, parent: root, scale: s.scale || [1, 1, 1] });
     } else if (s.scale) items.setScale(it, s.scale);
     it.p.fromArray(s.p); it.q.fromArray(s.q); it.v.fromArray(s.v); it.w.fromArray(s.w);
-    it.heat = +s.heat || 0; it.temp = Number.isFinite(+s.temp) ? +s.temp : 20; it.burnT = Number.isFinite(s.burnT) && s.burnT > 0 ? s.burnT : 0; it.sleep2 = !!s.sleep; it.sleep = 0;   // burnT — postęp spalania w piecu
+    it.heat = Number.isFinite(+s.heat) ? +s.heat : 0; it.temp = Number.isFinite(+s.temp) ? +s.temp : 20; it.burnT = Number.isFinite(s.burnT) && s.burnT > 0 ? s.burnT : 0; it.sleep2 = !!s.sleep; it.sleep = 0;   // burnT — postęp spalania w piecu
     if (s.local) { it.local = new THREE.Vector3().fromArray(s.local); it.qRel = new THREE.Quaternion().fromArray(s.qRel); }
     map[i] = it;
   });
@@ -83,9 +83,22 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
 }
 
 /* ---------------- odtwarzanie ---------------- */
+// zapis gotowej sceny sprzed stałych id (do 0.239 jej obiekty dostawały nowe id przy każdym otwarciu): gdy zachowania w zapisie
+// są po kolei te same co w grze, obiekt nr n z zapisu to obiekt nr n sceny — id zamienione wszędzie w zapisie; inaczej bez zmian
+function adoptIds(S, g) {
+  if (!oldKeysOf(g.scene).includes(S.scene.key)) return S;
+  const was = Object.entries(S.objects), has = new Set(g.scene.objects.map((o) => o.id));
+  if (!was.length || was.some(([id]) => has.has(id))) return S;
+  const runs = g.runs.filter((r) => r.run.save || (r.run.state && Object.keys(r.run.state).length));
+  if (runs.length !== was.length || !was.every(([, o], i) => o && o.behavior === runs[i].id)) return S;
+  const ids = new Map(was.map(([id], i) => [id, runs[i].obj.id]));
+  const swap = (v) => (typeof v === 'string' ? ids.get(v) ?? v : Array.isArray(v) ? v.map(swap) : v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [ids.get(k) ?? k, swap(x)])) : v);
+  return swap(S);
+}
 // zapis już sprawdzony (normalizeSave); gra świeżo uruchomiona. → [ostrzeżenia] (scena zmieniona od zapisu, pominięte części)
 export function applySave(S, g) {
-  const warn = [], sameScene = !S.scene.hash || S.scene.hash === sceneHash(g.scene);
+  S = adoptIds(S, g);
+  const warn = [], sameScene = sameHash(g.scene, S.scene.hash);
   if (!sameScene) warn.push('the scene changed since the save — what no longer matches is skipped');
   let ctx = { item: () => null, sameScene };
   if (S.worlds.items) {

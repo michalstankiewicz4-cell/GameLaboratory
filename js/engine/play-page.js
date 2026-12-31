@@ -33,7 +33,8 @@ const game = createGame($('view'), {
     const s = sc.build(catalogName(sc.id));
     if (s.rules && keep) for (const [k, v] of Object.entries(keep)) if (k in s.rules.vars) s.rules.vars[k] = v;
     if (!await open(s, { editorHref: 'editor/index.html?scene=' + sc.id })) return;   // nie wczytała się albo w tym czasie wybrano inną: adres i gra należą do tamtej
-    history.replaceState(null, '', '?scene=' + sc.id);
+    const u = new URLSearchParams(location.search); u.set('scene', sc.id); u.delete('saved');   // reszta adresu (język) zostaje
+    history.replaceState(null, '', '?' + u);
     game.start();
   },
   onPlay(on) {
@@ -70,6 +71,7 @@ addEventListener('keydown', (e) => {
 async function fromFile(f) {
   if (!f) return;
   const my = ++opening; let text;   // liczy się plik wybrany ostatnio, nie odczytany ostatnio
+  game.stop(); ready = false; go.hidden = true; card.hidden = false; msg.textContent = t('game.loading');   // Start poprzedniej sceny znika od razu
   try { text = await f.text(); } catch (e) { if (my === opening) { card.hidden = false; go.hidden = true; ready = false; msg.textContent = t('game.bad', { error: e.message }); } return; }
   if (my === opening) open(text, { editorHref: null, my });
 }

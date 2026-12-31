@@ -3,7 +3,7 @@
 // noise walls, mileposts, a subway, a footbridge and parking spaces, as the sample and the windows ask.
 //   buildSample({ S, sc, P, holder, ground, parkType }) → { r, lights: [{ tl, phase }], lamps }
 //   S — the lab's settings, sc — the sample (scenes.js), P — the cross-section from the Section window, ground — ground.js
-import { buildStreet, buildCrossing, buildTrafficLight, SIGNAL_TIMES, buildLamp, LAMPS, buildSign, SIGNS, alongStreet, buildViaduct, VIADUCT_PROFILE, buildBollards, buildRail, buildNoiseWall, buildMilepost, buildMileposts, buildParking, buildTunnel, TUNNEL_PROFILE, TUNNEL_BOX_PROFILE, buildFootbridge, buildTrough, buildSubway } from '../../models/streets/streetkit.js';
+import { buildStreet, buildCrossing, buildTrafficLight, SIGNAL_TIMES, buildLamp, LAMPS, buildSign, SIGNS, alongStreet, buildViaduct, VIADUCT_PROFILE, buildBollards, buildRail, buildNoiseWall, buildMilepost, buildMileposts, buildParking, buildTunnel, tunnelSection, TUNNEL_PROFILE, TUNNEL_BOX_PROFILE, buildFootbridge, buildTrough, buildSubway } from '../../models/streets/streetkit.js';
 import { hill, hillTerrain } from './ground.js';
 
 const ALL = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -21,7 +21,7 @@ export function buildSample({ S, sc, P, holder, ground, parkType }) {
   } else if (sc.tunnel) {
     // a hill: a ridge across the road; portals where there are ≥ 2 m of ground above the vault; approaches in a cutting
     const box = sc.tunnel === 'box', TP = { ...(box ? TUNNEL_BOX_PROFILE : TUNNEL_PROFILE), road: S.road, marks: S.marks ? (box ? TUNNEL_BOX_PROFILE : TUNNEL_PROFILE).marks : null };
-    const probe = buildTunnel([[-1, 0], [1, 0]], TP, { type: sc.tunnel, lights: false }); const top = probe.top, th = probe.half;
+    const { top, half: th } = tunnelSection(TP, { type: sc.tunnel });
     let Px = 0; while (hill(Px, 0) > top + 2) Px += 0.5;
     r = buildStreet([[-140, 0], [140, 0]], TP);
     const tn = buildTunnel([[-Px, 0], [Px, 0]], TP, { type: sc.tunnel, ground: hill }); holder.add(tn.group);
@@ -99,7 +99,7 @@ export function buildSample({ S, sc, P, holder, ground, parkType }) {
       const pk = buildParking(sc.line, parkType(), { inner: half, side: sd, disabled: S.parkDisabled ? (parkType() === 'parallel' ? 1 : 2) : 0 });
       holder.add(pk.group);
       const first = pk.stalls.filter((x) => x.disabled);
-      if (first.length) for (const q of alongStreet(sc.line, 1000, sd * (kerb + 0.4), first[0].s)) putSign('D-18', q.x, q.z, q.rot, 'T-29');
+      if (S.signs && first.length) for (const q of alongStreet(sc.line, 1000, sd * (kerb + 0.4), first[0].s)) putSign('D-18', q.x, q.z, q.rot, 'T-29');
     }
   }
   if (S.signs && sc.crossing) {

@@ -15,6 +15,16 @@ import { pascaline, pascalineAssets } from './pascaline.js';
 import { stoneCut, stoneCutAssets } from './stone-cut.js';
 import { genetics } from './genetics.js';
 
+// uid i id obiektów gotowej sceny są stałe: ta sama scena otwarta drugi raz albo w innym języku ma te same zapisy gry
+// (js/scene/save.js), a obiekty z zapisu trafiają na swoje miejsca. Id nadane przy budowie zamienione wszędzie w danych sceny.
+function fixed({ id, build, ...rest }) {
+  const uid = id.toLowerCase();
+  return { id, ...rest, build(name) {
+    const s = build(name), ids = new Map(s.objects.map((o, i) => [o.id, `${uid}-${i + 1}`]));
+    const text = JSON.stringify(s).replace(/\bo[0-9a-z]{8,}\b/g, (x) => ids.get(x) ?? x);
+    return { ...JSON.parse(text), uid };
+  } };
+}
 export const SCENES = [
   { id: 'harbour', build: harbour },
   { id: 'tornadoWarsaw', build: tornadoWarsaw, assets: tornadoWarsawAssets },
@@ -28,4 +38,4 @@ export const SCENES = [
   { id: 'accelerator', build: accelerator, assets: acceleratorAssets },
   { id: 'junkyard', build: junkyard },
   { id: 'tippingSite', build: tippingSite },
-];
+].map(fixed);

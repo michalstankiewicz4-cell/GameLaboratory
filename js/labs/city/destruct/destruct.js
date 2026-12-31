@@ -38,7 +38,8 @@ export function createDestructMode({ scene, camera, canvas, orbit, ui, day, stag
   function recolor() {
     const c = new THREE.Color();
     for (const b of world.buildings) for (const p of b.parts) {
-      const col = L.showMats ? c.set(FALSE_COL[p.mat] || '#fff') : (b.tint && (p.mat === 'plaster' || p.mat === 'panel') ? c.copy(b.tint) : c.set(1, 1, 1));
+      if (!L.showMats) { world.recolor(p); continue; }   // the part's own colour: tint, damage, char
+      const col = c.set(FALSE_COL[p.mat] || '#fff');
       if (p.handle) world.batches.color(p.handle, col);
       if (p.cells) for (const cl of p.cells) if (cl.on) world.batches.color(cl.h, col);
     }

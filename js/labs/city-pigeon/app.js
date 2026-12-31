@@ -7,6 +7,7 @@ import { H, MAXPX, PU, Q, W, draw, histOK, jets, resize, setHistOK } from './fx.
 import { D as DAT, LifeKit } from './data.js';
 import { HOME, MW, NAME, TT, crumbs, flock, hero, rnd, throwCrumbs, update } from './moves.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { substeps } from '../shared/steps.js';
 
 /* ============================================================
    7. KAMERA, DŹWIĘK, STEROWANIE
@@ -80,8 +81,8 @@ const API = {
   pause(on = true) { if (typeof on !== 'boolean') bad('pause', 'true albo false'); pause(on); return on; },
   feed() { feed(); return crumbs.filter((c) => c.on).length; },
   // view({ yaw, pitch, dist }) — kamera względem ptaka (radiany; odległość w metrach); view() — z powrotem filmowa
-  view(o) { if (o === undefined) { cam.free = 0; updateCam(0, true); return null; } if (!o || typeof o !== 'object') bad('view', '{ yaw, pitch, dist }'); const y = num('view', 'yaw', o.yaw ?? 1, -7, 7), e = num('view', 'pitch', o.pitch ?? .1, -.2, 1.35), d = num('view', 'dist', o.dist ?? .6, .12, 3.6) / MW; cam.free = 1e9; cam.taz = cam.az = hero.psi + y; cam.tel = cam.el = e; cam.td = cam.d = d; return { yaw: y, pitch: e, dist: d * MW }; },
-  advance(s) { num('advance', 's', s, 0, 60); for (let t = 0; t < s; t += .0125) update(.0125, t + .0125 >= s); return API.state(); },
+  view(o) { if (o === undefined) { cam.free = 0; updateCam(0, true); dirty = true; return null; } if (!o || typeof o !== 'object') bad('view', '{ yaw, pitch, dist }'); const y = num('view', 'yaw', o.yaw ?? 1, -7, 7), e = num('view', 'pitch', o.pitch ?? .1, -.2, 1.35), d = num('view', 'dist', o.dist ?? .6, .12, 3.6) / MW; cam.free = 1e9; cam.taz = cam.az = hero.psi + y; cam.tel = cam.el = e; cam.td = cam.d = d; dirty = true; return { yaw: y, pitch: e, dist: d * MW }; },
+  advance(s) { num('advance', 's', s, 0, 60); substeps(s, .0125, update); dirty = true; return API.state(); },
   state() { const q = hero.rig.q; return { want: hero.want, doing: hero.act, air: hero.air, msg: hero.msg, v: q.v, height: hero.y * MW, bank: q.bank, wingbeat: q.air > .5 ? q.wf : 0, steps: q.v > .01 && q.air < .5 ? q.G.f : 0, step: q.G.step, headHeld: !!q.hold, paused, tempo: slowT }; },
   sizes: () => ({ ...measure() }),
   frame() { updateCam(0, true); draw(true); draw(true); return canvas.toDataURL('image/png'); },

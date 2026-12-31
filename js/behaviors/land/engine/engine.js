@@ -29,7 +29,7 @@ export function createEngine({ mass = {}, wear = newWear() } = {}) {
   const G = { m: 0, T: 320, fresh: 0, p: P0, burn: null, q: 0, x: 0 }, I = { m: 0, T: 298, p: P0, fresh: 1 }, X = { m: 0, T: 600, p: P0 };
   G.m = P0 * vol() / (R * G.T); I.m = P0 * E.vPlenum / (R * I.T); X.m = P0 * E.vMuffler / (R * X.T); G.fresh = 0;
   const valves = { in: { s: 0, v: 0, lift: 0 }, ex: { s: 0, v: 0, lift: 0 } }, T = { head: 293, cyl: 293, oil: 293, ex: 293, pis: 293 };
-  const F = { side: 0, crank: 0, pin: 0, main: 0, torque: 0, fric: 0, ring: 0, seize: 0, clear: E.clearance }, ST = { rope: 0, on: false }, stat = { rpm: 0, torque: 0, power: 0, imep: 0, pmax: 0, brake: 0, fuel: 0, slap: 0, tilt: 0, thr: 1, cycles: 0, misfire: 0, ve: 0, float: 0 };
+  const F = { side: 0, crank: 0, pin: 0, main: 0, torque: 0, fric: 0, ring: 0, seize: 0, clear: E.clearance }, ST = { rope: 0, on: false, force: 0 }, stat = { rpm: 0, torque: 0, power: 0, imep: 0, pmax: 0, brake: 0, fuel: 0, slap: 0, tilt: 0, thr: 1, cycles: 0, misfire: 0, ve: 0, float: 0 };
   let acc = { wi: 0, wb: 0, pmax: 0, fuel: 0, air: 0, slap: 0, tilt: 0, t: 0 }, gov = 1, rnd = 12345; const rand = () => { rnd = (Math.imul(rnd, 1664525) + 1013904223) >>> 0; return rnd / 4294967296; };
   const trace = { p: new Float32Array(720), v: new Float32Array(720), last: -1 };
 
@@ -71,6 +71,7 @@ export function createEngine({ mass = {}, wear = newWear() } = {}) {
   function solve4() { for (let i = 0; i < 4; i++) { let p = i; for (let k = i + 1; k < 4; k++) if (Math.abs(Mx[k][i]) > Math.abs(Mx[p][i])) p = k; if (p !== i) { const t = Mx[i]; Mx[i] = Mx[p]; Mx[p] = t; } for (let k = i + 1; k < 4; k++) { const f = Mx[k][i] / Mx[i][i]; for (let j = i; j < 5; j++) Mx[k][j] -= f * Mx[i][j]; } } const o = [0, 0, 0, 0]; for (let i = 3; i >= 0; i--) { let s = Mx[i][4]; for (let j = i + 1; j < 4; j++) s -= Mx[i][j] * o[j]; o[i] = s / Mx[i][i]; } return o; }
   const mr = 1 / M.rod, Jr = 1 / M.rodJ, mp = 1 / M.piston;
   function step(dt) {
+    if (!(dt > 0 && dt < Infinity)) { if (dt === 0) return S; throw new RangeError(`engine.step: ${dt} — a step longer than 0 s`); }   // więzy dzielą przez dt
     S.t += dt; S.steps++; const s = Math.sin(S.th), c = Math.cos(S.th), sf = Math.sin(rod.p), cf = Math.cos(rod.p), w = S.w, rpm = w * 60 / TAU, Jc = 1 / M.crankJ;
     // regulator odśrodkowy: ciężarki kontra sprężyna — obroty spadają o ok. 10 % od biegu luzem do pełnego otwarcia
     if (C.governor) { const want = Math.max(0, Math.min(1, (1.07 - rpm / C.rpmSet) / 0.1)); gov += (want - gov) * Math.min(1, dt / 0.03); }
@@ -95,7 +96,7 @@ export function createEngine({ mass = {}, wear = newWear() } = {}) {
     if (Wx) { wear.h += Wx / 3600; if (C.has.rings) { const bn = binOf(pis.y + 24.7e-3) * 3 + 2; wear.bore[bn] = Math.min(WEAR.maxBore, wear.bore[bn] + WEAR.ring * C.softB * ringN * av * dry * Wx * BINS / 14); }
       if (F.seize) { const J = F.seize * av * dt; wear.scuff = Math.min(1, wear.scuff + J * 1.2e-4); for (let e = 0; e < 4; e++) wear.d[e] = Math.min(WEAR.maxSkirt, wear.d[e] + WEAR.scuff * J); } }   // zacieranie: w czasie rzeczywistym, bez przyspieszenia
     const wS = Math.tanh(w / 2), Tf = wS * (0.22 + 0.003 * F.main * E.journal / 2) + 0.0009 * visc * w + (C.has.fan ? 2.6e-6 * w * w * wS : 0);   // uszczelniacze i rozrząd, łożyska, olej, wentylator
-    let Ts = 0; if (ST.on) { const rs = 0.055; if (ST.rope < 1.15) { const vr = w * rs; Ts = Math.max(0, 260 * (1 - vr / 4.6)) * rs; ST.rope += Math.max(0, vr) * dt; ST.force = Ts / rs; } else { ST.on = false; } }
+    let Ts = 0; ST.force = 0; if (ST.on) { const rs = 0.055; if (ST.rope < 1.15) { const vr = w * rs; Ts = Math.max(0, 260 * (1 - vr / 4.6)) * rs; ST.rope += Math.max(0, vr) * dt; ST.force = Ts / rs; } else { ST.on = false; } }
     const cl = Math.max(0, Math.min(1, (rpm - 1000) / 300)), brake = C.load * cl * cl * (3 - 2 * cl);   // obciążenie przez sprzęgło odśrodkowe: 1000–1300 obr/min
     stat.brake = brake; const tc = Ts - Tf - brake;
     F.fric = Tf;
@@ -118,5 +119,5 @@ export function createEngine({ mass = {}, wear = newWear() } = {}) {
   }
   return { S, C, wear, G, I, X, T, F, ST, stat, valves, rod, pis, trace, M, vol, step, place, pull() { ST.on = true; ST.rope = 0; }, gapOf: () => Math.max(Math.abs(rod.x + a * Math.sin(rod.p) - r * Math.sin(S.th)), Math.abs(rod.y + b * Math.cos(rod.p) - pis.y)),
     // przesuwa czas o dt krokami: najwyżej 0,3° wału i 14 µs
-    advance(dt, max = 6000) { let n = 0; while (dt > 1e-9 && n++ < max) { const h = Math.min(dt, 14e-6, 0.3 * D2R / Math.max(1, Math.abs(S.w))); step(h); dt -= h; } return n; } };
+    advance(dt, max = 6000) { let n = 0; while (dt > 1e-9 && n < max) { const h = Math.min(dt, 14e-6, 0.3 * D2R / Math.max(1, Math.abs(S.w))); step(h); dt -= h; n++; } return n; } };
 }

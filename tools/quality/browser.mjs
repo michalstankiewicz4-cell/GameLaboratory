@@ -98,7 +98,7 @@ export async function runBrowser({ root, pages, modes = ['clean', 'values', 'jso
     if (job.mode === 'api') {
       if (!cleanOk.has(job.url) && modes.includes('clean')) { skipped.push({ page: job.url, mode: 'api', why: 'the clean run did not start (reported there)' }); return; }
       const t0 = Date.now(), got = await probePage({ browser, base, url: job.url, root, timeout: limitOf(job.url, timeout), log });
-      const status = got.some((f) => f.rule === 'api/open-failed') ? 'goto-failed' : 'ok';   // nieotwarta strona — nie „ok”
+      const status = got.some((f) => f.rule === 'api/open-failed') ? 'goto-failed' : got.some((f) => f.level === 'incomplete') ? 'incomplete' : 'ok';   // nieotwarta albo niedokończona — nie „ok”: historia nie uzna wtedy dawnych błędów za naprawione
       runs.push({ page: job.url, mode: 'api', status, ms: Date.now() - t0, keys: 0, errors: got.length });
       findings.push(...got);
       const bad = got.filter((f) => f.level !== 'warning').length, warn = got.length - bad;   // ostrzeżenia (api/internal-error) nie są porażką strony

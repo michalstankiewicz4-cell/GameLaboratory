@@ -9,6 +9,7 @@
 // createTerrariumMesh(T) → { group, update(T, tSec), dims, dispose() }; układ: środek dna słoika w (0, 0, 0), metry.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { glassMat } from '../chem/glassware.js';
+import { disposeObject } from '../../render/dispose.js';
 import { makeRock } from '../rocks/rockkit.js';
 import { PLANTS, crownR, dropRadius, rhoSat, HOLD, R_SLIDE, SLIDE_MASS, WORM, SNAIL } from '../../behaviors/land/terrarium/terrarium.js';
 import { wormGeometry, wormMaterial, snailShell, snailBody, snailMaterials } from './fauna.js';
@@ -569,6 +570,9 @@ export function createTerrariumMesh(T) {
       for (const m of [dropBack, dropFront]) { const u = m.material.uniforms.uSlide.value; for (let k = 0; k < 16; k++) { const sd = slides[k]; if (sd) u[k].set(sd.u, sd.y, sd.r, 1); else u[k].set(0, 0, 0, 0); } }
     },
     setLight(dir, bright) { for (const m of [dropBack, dropFront, dropLid]) { m.material.uniforms.uLight.value.copy(dir); m.material.uniforms.uBright.value = bright; } },
-    dispose() { group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && !Array.isArray(o.material) && o.material !== glassMat('clear', THREE.BackSide) && o.material !== glassMat('clear', THREE.FrontSide)) { if (o.material.map && o.material.map !== FIT_TEX) o.material.map.dispose(); o.material.dispose(); } }); },
+    dispose() {   // szkło i tekstura liścia fitonii są wspólne dla kolejnych słoików
+      const maps = new Set([maskTex]); group.traverse((o) => { const m = o.material && o.material.map; if (m && m !== FIT_TEX) maps.add(m); });
+      disposeObject(group, { keep: new Set([glassMat('clear', THREE.BackSide), glassMat('clear', THREE.FrontSide)]) }); for (const t of maps) t.dispose();
+    },
   };
 }

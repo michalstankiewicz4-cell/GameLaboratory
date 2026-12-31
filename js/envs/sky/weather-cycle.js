@@ -40,6 +40,9 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 import { mulberry32 as rng } from '../../core/rng.js';   // generator z ziarnem (js/core/rng.js)
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const between = (r, [a, b]) => a + (b - a) * r();
+// zakresy liczb pogody w zapisie (udziały 0–1, wiatr m/s, skala chmur, widzialność km)
+const PARAM_RANGE = { coverage: [0, 1], density: [0, 1], haze: [0, 1], wind: [0, 100], scale: [0.05, 20], rain: [0, 1], vis: [0.01, 200], lightning: [0, 1] };
+const inRange = (k, v) => typeof v === 'number' && v >= PARAM_RANGE[k][0] && v <= PARAM_RANGE[k][1];
 const only = (w) => { const r = {}; for (const k of PARAMS) r[k] = w[k] ?? 0; return r; };
 
 // postęp każdej liczby w przejściu from → to (fronty: kolejność jak w naturze)
@@ -138,8 +141,8 @@ export function createWeatherCycle(opts = {}) {
     load(d) {
       const fin = Number.isFinite, own = (id) => typeof id === 'string' && Object.hasOwn(WEATHER, id);
       const ok = d && typeof d === 'object' && fin(d.time) && d.time >= 0 && d.time < 1e12 && Array.isArray(d.n) && d.n.length === 2 && d.n.every((x) => Number.isInteger(x) && x >= 0) && Array.isArray(d.segs) && d.segs.length > 0 && d.segs.length <= 2000
-        && d.segs.every((g, i) => g && own(g.weather) && own(g.next) && fin(g.start) && fin(g.holdEnd) && fin(g.end) && g.start <= g.holdEnd && g.holdEnd < g.end && fin(g.tornado) && g.from && PARAMS.every((k) => fin(g.from[k])) && (!i || g.start === d.segs[i - 1].end));
-      if (!ok || !(d.time < d.segs[d.segs.length - 1].end)) return false;
+        && d.segs.every((g, i) => g && own(g.weather) && own(g.next) && fin(g.start) && fin(g.holdEnd) && fin(g.end) && g.start <= g.holdEnd && g.holdEnd < g.end && fin(g.tornado) && g.tornado >= 0 && g.tornado <= 1 && g.from && PARAMS.every((k) => inRange(k, g.from[k])) && (!i || g.start === d.segs[i - 1].end));
+      if (!ok || d.time < d.segs[0].start || !(d.time < d.segs[d.segs.length - 1].end)) return false;   // chwila zapisu leży w jednym z odcinków
       time = d.time; forced = !!d.forced; seedAt(d.n[0], d.n[1]);
       segs = d.segs.map((g) => ({ weather: g.weather, from: only(g.from), start: g.start, holdEnd: g.holdEnd, end: g.end, next: g.next, tornado: g.tornado }));
       evaluate(); return true;

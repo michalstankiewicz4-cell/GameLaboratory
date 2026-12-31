@@ -105,7 +105,9 @@ function proxyScene(W, D, H, spots) {
 // ile paneli w rzędzie mieści się w pokoju (rama ma 1,26 m)
 export const maxPanels = (w, d) => Math.max(1, Math.floor(Math.min(w, d) / (PANEL + 0.06) + 1e-9));
 export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h, water = DEFAULTS.water, panels: wanted = DEFAULTS.panels } = {}) {
-  const panels = Math.min(wanted, maxPanels(w, d));
+  for (const [k, v] of [['w', w], ['d', d], ['h', h]]) if (!(Number.isFinite(v) && v > 0 && v <= 200)) throw new Error(`tiled room: ${k} — metres, more than 0 and at most 200 (got ${v})`);
+  if (!(Number.isFinite(water) && water >= 0) || !(Number.isFinite(wanted) && wanted >= 1)) throw new Error('tiled room: water — 0 m or more, panels — 1 or more');
+  const panels = Math.min(Math.round(wanted), maxPanels(w, d));
   // materiały pokoju: kopie wspólnych (te same tekstury) — każdy pokój ma własną mapę odbić (PMREM z jego wnętrza)
   const M0 = materials(), M = { tiles: M0.tiles.clone(), ceiling: M0.ceiling.clone(), frame: M0.frame.clone(), diffuser: M0.diffuser }, group = new THREE.Group(), W = w / 2, D = d / 2, own = [];
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -138,18 +140,18 @@ export function buildTiledRoom({ w = DEFAULTS.w, d = DEFAULTS.d, h = DEFAULTS.h,
   metricUV(group);   // kafle w metrach (kafelek MatKit), od rogów pokoju
   group.userData.interior = true;
   // mapa otoczenia z uproszczonego pokoju: przy pierwszym rysowaniu (renderer), liczona w następnym tick
-  let renderer = null, envRT = null;
-  floor.onBeforeRender = (r) => { if (!envRT) renderer = r; };
+  let renderer = null, envRT = null, tried = false;   // tried — jedna próba: po błędzie pokój zostaje bez mapy odbić
+  floor.onBeforeRender = (r) => { if (!envRT && !tried) renderer = r; };
   function makeEnv() {
     const proxy = proxyScene(w, d, h, spots), pm = new THREE.PMREMGenerator(renderer);
-    envRT = pm.fromScene(proxy.scene, 0, 0.05, 50, { position: new THREE.Vector3(0, h * 0.45, 0) });
-    pm.dispose(); proxy.dispose();
+    tried = true;
+    try { envRT = pm.fromScene(proxy.scene, 0, 0.05, 50, { position: new THREE.Vector3(0, h * 0.45, 0) }); } catch (e) { console.error('tiled room: no reflections', e); return; } finally { pm.dispose(); proxy.dispose(); }
     for (const m of [M.tiles, M.ceiling, M.frame]) { m.envMap = envRT.texture; m.envMapIntensity = 1; m.needsUpdate = true; }
   }
   return {
     group, info: { ...info, size: [w, h, d], water }, panels,
     materials: { tiles: M.tiles, ceiling: M.ceiling },
-    tick(t) { if (renderer && !envRT) makeEnv(); if (mirror) mirror.material.uniforms.uTime.value = t; },
+    tick(t) { if (renderer && !envRT && !tried) makeEnv(); if (mirror) mirror.material.uniforms.uTime.value = t; },
     dispose() {
       own.forEach((g) => g.dispose()); if (mirror) { mirror.geometry.dispose(); mirror.dispose(); }   // Reflector zwalnia cel i materiał, nie swoją geometrię
       if (envRT) envRT.dispose();

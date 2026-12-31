@@ -25,9 +25,9 @@ export function refresh(scene, gfx, maxAniso = 8) {
   const on = !gfx || gfx.lights !== false, aniso = anisotropy(maxAniso);
   scene.traverse((o) => {
     if (o.isPointLight || o.isSpotLight) {   // światła dynamiczne: widoczne albo nie (słońce i niebo zostają)
-      if (o.userData.gfxVisible === undefined) o.userData.gfxVisible = o.visible;
-      o.visible = on ? o.userData.gfxVisible : false;
-      if (on) delete o.userData.gfxVisible;
+      // warstwą (layers), a nie polem visible: ono należy do modelu, który może w tym czasie zgasić albo zapalić lampę
+      if (!on && o.layers.mask) { o.userData.gfxLayers = o.layers.mask; o.layers.mask = 0; }
+      else if (on && o.userData.gfxLayers !== undefined) { if (!o.layers.mask) o.layers.mask = o.userData.gfxLayers; delete o.userData.gfxLayers; }
       return;
     }
     if (!o.isMesh) return;

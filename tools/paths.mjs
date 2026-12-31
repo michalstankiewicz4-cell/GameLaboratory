@@ -14,7 +14,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, relative, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tags } from './shared/html.mjs';
+import { baseDir, srcset, tags } from './shared/html.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FOLDERS = ['js/', 'labs/', 'tools/', 'docs/', 'ui/', 'vendor/', 'assets/', 'fonts/'];
@@ -47,6 +47,8 @@ function jsCode(src) {
       let j = i + 1, s = ''; while (j < src.length && src[j] !== ch && src[j] !== '\n') { if (src[j] === '\\') { j++; } s += src[j] ?? ''; j++; }
       text += `\u0001${strings.length}\u0001`; strings.push(s); i = j + 1; continue;
     }
+    const flat = ch === '`' ? /^`((?:[^`\\$]|\\.|\$(?!\{))*)`/.exec(src.slice(i, i + 2000)) : null;   // szablon bez wyrażeń to zwykły napis
+    if (flat) { text += `\u0001${strings.length}\u0001`; strings.push(flat[1].replace(/\\(.)/g, '$1')); i += flat[0].length; continue; }
     if (ch === '`') {   // szablon: treść pominięta, wyrażenia ${…} z zagnieżdżeniem przejrzane jak kod
       let j = i + 1, inner = ''; while (j < src.length && src[j] !== '`') {
         if (src[j] === '\\') { j += 2; continue; }
@@ -65,15 +67,15 @@ const cssLoads = (src) => [...src.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/ur
 const HTML_SRC = { script: ['src'], link: ['href'], img: ['src', 'srcset'], source: ['src', 'srcset'], video: ['src', 'poster'], audio: ['src'], track: ['src'], iframe: ['src'], embed: ['src'], object: ['data'], input: ['src'], image: ['href', 'xlink:href'], use: ['href', 'xlink:href'] };
 const NOT_LOADED = /^(canonical|alternate|author|help|license|next|prev|search|me|bookmark)$/i;   // link rel=… — adres, nie plik do wczytania
 function htmlLoads(src) {
-  const T = tags(src), base = (T.find((t) => t.name === 'base' && t.attrs.href) || { attrs: {} }).attrs.href || '', out = [];
+  const T = tags(src), out = [];
   for (const t of T) {
     if (t.name === 'link' && (t.attrs.rel || '').split(/\s+/).every((r) => NOT_LOADED.test(r))) continue;
-    for (const a of HTML_SRC[t.name] || []) if (t.attrs[a]) out.push(...(a === 'srcset' ? t.attrs[a].split(/,\s+/).map((x) => x.trim().split(/\s+/)[0]) : [t.attrs[a]]));
+    for (const a of HTML_SRC[t.name] || []) if (t.attrs[a]) out.push(...(a === 'srcset' ? srcset(t.attrs[a]) : [t.attrs[a]]));
     if (t.attrs.style) out.push(...cssLoads(t.attrs.style));
     if (t.name === 'style') out.push(...cssLoads(t.text));
     if (t.name === 'script' && !t.attrs.src && !/json/i.test(t.attrs.type || '')) out.push(...jsLoads(t.text));
   }
-  return { base, urls: out };
+  return { urls: out };
 }
 const MENTION = new RegExp('(?:`|\\]\\()((?:\\.\\./)*(?:' + FOLDERS.map(esc).join('|') + ')[^`)\\s*?#]*)', 'g');
 
@@ -99,8 +101,8 @@ const errors = new Set(), warnings = new Set();
 for (const f of files(['.html', '.js', '.mjs', '.css'])) {
   if (f.includes(`${sep}vendor${sep}`)) continue;
   const txt = readFileSync(f, 'utf8'), html = f.endsWith('.html') ? htmlLoads(txt) : null;
-  let from = dirname(f); if (html && html.base && !/^(\w+:|\/\/)/.test(html.base)) from = html.base.startsWith('/') ? join(ROOT, html.base) : join(from, html.base.endsWith('/') ? html.base : html.base.replace(/[^/]*$/, ''));
-  if (html && /^(\w+:|\/\/)/.test(html.base)) continue;   // <base> na innym serwerze
+  const from = html ? baseDir(txt, dirname(f), ROOT) : dirname(f);
+  if (!from) continue;   // <base> na innym serwerze
   for (const m of html ? html.urls : f.endsWith('.css') ? cssLoads(txt) : jsLoads(txt)) {
     if (/^(\w+:|\/\/|#|\$)/.test(m) || m.includes('${')) continue;   // inny serwer, data:, blob:, kotwica, szablon
     let u = m.trim().replace(/[?#].*$/, ''); try { u = decodeURIComponent(u); } catch { /* zostaje, jak jest */ }

@@ -9,7 +9,8 @@
 //     przedmioty (zderzają się z nimi, z maszynami, chwytak je łapie), krok liczy właściciel świata przed update();
 //     bez niego świat zniszczeń ma własny (krok 1/60 s), liczony w update(). Bryły świata zniszczeń są w grupie 'debris'
 //     — między sobą się nie zderzają (jak dotąd), z resztą tak.
-//   addHouse(house, { x, y, z, rot, hidden }) → building house z buildHouse (js/models/houses/housekit.js); y — podstawa (brak — grunt)
+//   addHouse(house, { x, y, z, rot, quat, hidden }) → building   quat — pełny obrót [x, y, z, w] (obiekt sceny pochylony) zamiast rot;
+//     house z buildHouse (js/models/houses/housekit.js); y — podstawa (brak — grunt)
 //   addObject(obj3d, { m, pts, r, A, size, kind, sleep }) → body   przedmiot z własną siatką (beczka, opona…)
 //   hit(point, J, { radius })                           uderzenie: punkt [Vector3], impuls [Vector3, N·s]
 //   windDamage(x, z, R, speedAt(x, y, z), dt)           wiatr niszczy części w promieniu R (szyby pierwsze)
@@ -29,7 +30,7 @@
 //   wyglądu — zjadanie przez trąbę) }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { extrude } from '../../../models/houses/extrude.js';
-import { MATS, tileOf } from '../../../models/houses/materials.js';
+import { MATS, takesTint, tileOf } from '../../../models/houses/materials.js';
 import { createBatches } from './batches.js';
 import { createChips } from './chips.js';
 import { createItems } from '../items.js';
@@ -59,7 +60,8 @@ export function createWorld(scene, opts = {}) {
   const batches = createBatches(scene);
   const bodies = new Set(), buildings = [], grid = new Map(), queue = new Set();
   const listeners = { break: [], frag: [], reveal: [] };
-  let maxFrag = opts.maxFragments || 2500, fragCount = 0;
+  const fragLimit = (n) => { if (!(typeof n === 'number' && Number.isFinite(n) && n >= 0)) throw new Error('maxFragments: liczba ≥ 0'); return n; };
+  let maxFrag = fragLimit(opts.maxFragments ?? 2500), fragCount = 0, debSet = false;   // debSet — ten świat ustawiał limit gruzu wspólnego świata brył
   const env = { ground, wind: opts.wind || null };
   // świat brył: wspólny (scena z przedmiotami) albo własny
   const own = !opts.items;
@@ -77,7 +79,7 @@ export function createWorld(scene, opts = {}) {
       next[k] = v;
     }
     Object.assign(deb, next);
-    W.groupLimit('debris', Math.round(deb.all));
+    W.groupLimit('debris', Math.round(deb.all)); debSet = true;
     for (const b of bodies) b.solid = isSolid(b.m, b.r);
   }
   if (opts.debris) setDebris(opts.debris);
@@ -128,10 +130,16 @@ export function createWorld(scene, opts = {}) {
   /* ---------------- budynki ---------------- */
   // hidden: części niewidoczne, dopóki budynek nie dostanie pierwszego uszkodzenia (gra pokazuje do tego czasu model
   // z laboratorium miasta; onReveal mówi, kiedy go schować)
-  function addHouse(house, { x = 0, y = null, z = 0, rot = 0, hidden = false, id = null } = {}) {   // y: podstawa budynku; null — grunt pod x, z; id — obiekt sceny (zapis gry)
-    const bM = new THREE.Matrix4().compose(new THREE.Vector3(x, Number.isFinite(y) ? y : ground(x, z), z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), _s);
+  function addHouse(house, { x = 0, y = null, z = 0, rot = 0, quat = null, hidden = false, id = null } = {}) {   // y: podstawa budynku; null — grunt pod x, z; id — obiekt sceny (zapis gry)
+    // podpory i materiały sprawdzone, zanim cokolwiek trafi do świata
+    house.parts.forEach((sp, i) => {
+      if (!Object.hasOwn(MATS, sp.mat)) throw new Error(`addHouse: część ${i} — nieznany materiał „${sp.mat}”`);
+      if (!sp.supports.every((s) => Number.isInteger(s) && s >= -1 && s < house.parts.length && s !== i)) throw new Error(`addHouse: część ${i} — podpora spoza budynku (${sp.supports.join(', ')})`);
+    });
+    const bM = new THREE.Matrix4().compose(new THREE.Vector3(x, Number.isFinite(y) ? y : ground(x, z), z), quat ? new THREE.Quaternion().fromArray(quat).normalize() : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), _s);
     const bld = { id, house, x, z, rot, M: bM, parts: [], tint: house.tint ? new THREE.Color(house.tint) : null, vol0: 0, volGone: 0, hidden };
-    for (const sp of house.parts) {
+    for (const sp0 of house.parts) {
+      const sp = area(sp0.poly) < 0 ? { ...sp0, poly: sp0.poly.slice().reverse() } : sp0;   // wielokąty świata zawsze przeciwnie do wskazówek (inside)
       const M = new THREE.Matrix4().compose(new THREE.Vector3(...sp.pos), new THREE.Quaternion(...sp.quat), _s).premultiply(bM);
       const a = Math.abs(area(sp.poly)), D = MATS[sp.mat];
       const part = { spec: sp, bld, id: sp.id, mat: sp.mat, poly: sp.poly, t: sp.t, M, Minv: M.clone().invert(), a, vol: a * sp.t,
@@ -175,7 +183,7 @@ export function createWorld(scene, opts = {}) {
   }
   // barwa części: odcień budynku (tynk, płyta) i zwęglenie od ognia (char 0…1 — ciemnieje)
   function tintOf(part, char = part.char) {   // char — kawałek może być zwęglony inaczej niż część, z której jest
-    const base = part.bld.tint && (part.mat === 'plaster' || part.mat === 'panel') ? part.bld.tint : null;
+    const base = part.bld.tint && takesTint(part.mat) ? part.bld.tint : null;
     if (!char) return base;
     return (base ? base.clone() : new THREE.Color(1, 1, 1)).multiplyScalar(1 - 0.88 * char);
   }
@@ -186,11 +194,14 @@ export function createWorld(scene, opts = {}) {
     if (k >= 1) return base;
     return (base ? base.clone() : new THREE.Color(1, 1, 1)).multiplyScalar(0.72 + 0.28 * k);
   }
+  // barwy części i jej kawałków ze stanu (po podglądzie, który je zmienił)
+  function recolor(part) {
+    if (part.handle) batches.color(part.handle, colorOf(part));
+    if (part.cells) { const c = tintOf(part); for (const cl of part.cells) if (cl.on) batches.color(cl.h, c); }
+  }
   function setChar(part, k) {
     part.char = Math.max(part.char || 0, Math.min(1, k));
-    const c = tintOf(part);
-    if (part.handle) batches.color(part.handle, colorOf(part));
-    if (part.cells) for (const cl of part.cells) if (cl.on) batches.color(cl.h, c);
+    recolor(part);
   }
   function sizeOf(poly, t) { const g = bounds(poly); return Math.max(g[2] - g[0], g[3] - g[1], t); }
   function geoOf(part, poly) { return extrude(poly, { t: part.t, orig: part.poly, tile: tileOf(part.mat), frac: MATS[part.mat].frac }); }
@@ -281,9 +292,12 @@ export function createWorld(scene, opts = {}) {
   const proxy = new WeakMap();
   const floor = W.groundAt;   // grunt fizyki (z dnem i nasypami) — ground sceny może być ograniczony od dołu
   function update(dt) {
+    if (!(dt >= 0)) return;   // ujemny albo NaN cofnąłby zegar
     dt = Math.min(dt, 1 / 20); C.simT += dt; C.frame++;
     if (own) W.step(dt);   // wspólny świat liczy jego właściciel
     for (const b of bodies) {
+      // część, która spadła łagodnie i zasnęła, już się nie poruszy — rozpada się na miejscu, jak ta, która uderzyła szybciej
+      if (b.kind === 'part' && b.state === 'sleep' && b.part && b.part.state === 'falling') { S.shatterBody(b, 0); continue; }
       if (b.state !== 'active') continue;
       b.age += dt;
       I.collide(b, dt);
@@ -341,19 +355,28 @@ export function createWorld(scene, opts = {}) {
     I.windDamage(T.x, T.z, R, (x, y, z) => { windAt(x, y, z, W3); return Math.hypot(W3[0], W3[1], W3[2]); }, dt);
     for (const b of bodies) if (b.state === 'sleep' && Math.hypot(b.p.x - T.x, b.p.z - T.z) < R) wake(b);
   }
-  function dispose() { clear(); if (!own) W.groupLimit('debris', 0);   // limit był ustawieniem tego świata
+  function dispose() { clear(); if (!own && debSet) W.groupLimit('debris', 0);   // tylko limit ustawiony przez ten świat
     if (chips) chips.dispose(); }
 
   /* ---------------- zapis gry (js/scene/save.js) ---------------- */
   // stan budynków (części: stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków
   // i spadających części (położenie, obrót, prędkości); drobny gruz (chips) — tylko do oglądania, bez zapisu
   const r4 = (x) => Math.round(x * 1e4) / 1e4, arr = (v) => v.toArray().map(r4), poly4 = (pl) => pl.map((q) => [r4(q[0]), r4(q[1])]);
+  // skrót projektu budynku (materiał, wielokąt i miejsce każdej części po kolei, FNV-1a): zapis trafia do części po numerze
+  // tylko wtedy, gdy numery znaczą to samo
+  const designs = new WeakMap();
+  function designOf(bl) {
+    let k = designs.get(bl.house); if (k) return k;
+    let h = 0x811c9dc5; const put = (s) => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } };
+    for (const sp of bl.house.parts) put(`${sp.mat}|${sp.poly.map((q) => q.map((v) => v.toFixed(3))).join()}|${sp.pos.map((v) => v.toFixed(3)).join()};`);
+    designs.set(bl.house, k = h.toString(16)); return k;
+  }
   // index (Map) — do wypełnienia: bryła → jej numer w zapisie (kto ją trzyma, zapisuje ten numer — game-save.js)
   function save({ maxBodies = 3000, index = null } = {}) {
     const bi = new Map(buildings.map((b, i) => [b, i])), pi = new Map();
     for (const bl of buildings) bl.parts.forEach((p, i) => pi.set(p, i));
     const ref = (part) => (part && bi.has(part.bld) ? [bi.get(part.bld), pi.get(part)] : null);
-    const b = buildings.map((bl) => ({ ...(bl.id != null ? { o: String(bl.id) } : {}), h: !!bl.hidden && !revealing.has(bl), g: r4(bl.volGone), p: bl.parts.map((p) => (p.state === 'intact' && !p.char && p.hp >= p.hpMax ? 0
+    const b = buildings.map((bl) => ({ ...(bl.id != null ? { o: String(bl.id) } : {}), k: designOf(bl), h: !!bl.hidden && !revealing.has(bl), g: r4(bl.volGone), p: bl.parts.map((p) => (p.state === 'intact' && !p.char && p.hp >= p.hpMax ? 0
       : { s: p.state, hp: r4(p.hp), ...(p.char ? { ch: r4(p.char) } : {}), ...(p.state === 'broken' ? { c: p.cells.map((c) => ({ poly: poly4(c.poly), c: c.c.map(r4), a: r4(c.a), hp: r4(c.hp), on: c.on && solidPoly(poly4(c.poly), p.t) })) } : {}) })) }));
     const f = [];
     for (const bd of bodies) {
@@ -384,11 +407,12 @@ export function createWorld(scene, opts = {}) {
   }
   const shapesOk = (d, of) => d.b.every((sb, i) => !of[i] || sb.p.every((sp, j) => !sp || sp.s !== 'broken' || (sp.c || []).every((c) => !c.on || solidPoly(c.poly, of[i].parts[j].t))))
     && (d.f || []).every((sb) => { const bl = of[sb.r[0]], part = bl && bl.parts[sb.r[1]]; return !part || sb.k !== 'frag' || solidPoly(sb.poly, part.t); });
+  const STATES = ['intact', 'broken', 'falling', 'gone'];   // stany części w zapisie
   function validSave(d) {
-    if (!d || !Array.isArray(d.b) || (d.f != null && !Array.isArray(d.f))) return false;
-    const partOk = (sp) => !sp || (typeof sp === 'object' && (sp.hp == null || fin(sp.hp)) && (sp.ch == null || fin(sp.ch))
+    if (!d || !Array.isArray(d.b) || (d.f != null && !Array.isArray(d.f)) || (d.t != null && !(fin(d.t) && d.t >= 0))) return false;
+    const partOk = (sp) => !sp || (typeof sp === 'object' && STATES.includes(sp.s) && (sp.hp == null || fin(sp.hp)) && (sp.ch == null || fin(sp.ch))
       && (sp.s !== 'broken' || sp.c == null || (Array.isArray(sp.c) && sp.c.every((c) => c && poly(c.poly) && vec(c.c, 2) && fin(c.a) && fin(c.hp)))));
-    if (!d.b.every((sb) => !sb || (typeof sb === 'object' && (!Array.isArray(sb.p) || sb.p.every(partOk))))) return false;
+    if (!d.b.every((sb) => !sb || (typeof sb === 'object' && (sb.g == null || fin(sb.g)) && (!Array.isArray(sb.p) || sb.p.every(partOk))))) return false;
     return (d.f || []).every((sb) => sb && Array.isArray(sb.r) && sb.r.length === 2 && sb.r.every(Number.isInteger)
       && vec(sb.p, 3) && vec(sb.q, 4) && vec(sb.v, 3) && vec(sb.w, 3) && (sb.k !== 'frag' || poly(sb.poly)) && (sb.age == null || fin(sb.age))
       && (sb.ch == null || fin(sb.ch)) && (sb.local == null || (vec(sb.local, 3) && vec(sb.qRel, 4))));
@@ -403,6 +427,7 @@ export function createWorld(scene, opts = {}) {
       const bl = byId ? buildings.find((b) => String(b.id) === sb.o) : buildings[i];
       if (!bl) skip(`building ${sb.o}: not in the scene any more`);
       else if (sb.p.length !== bl.parts.length) skip(`building ${sb.o ?? i + 1}: ${bl.parts.length} parts now, ${sb.p.length} in the save — left undamaged`);
+      else if (typeof sb.k === 'string' ? sb.k !== designOf(bl) : !sameScene) skip(`building ${sb.o ?? i + 1}: its parts are not the ones in the save — left undamaged`);   // k — od 0.240; starszy zapis tylko w tej samej scenie
       else out[i] = bl;
     });
     return out;
@@ -432,13 +457,13 @@ export function createWorld(scene, opts = {}) {
       let bd = null;
       if (sb.k === 'frag' && Array.isArray(sb.poly)) bd = spawnFragment(part, sb.poly, new THREE.Vector3(), { char: sb.ch || 0 });
       else if (sb.k === 'part') bd = [...bodies].find((x) => x.part === part && x.kind === 'part') || null;
-      if (!bd) continue;
+      if (!bd) { if (sb.k !== 'frag' && sb.k !== 'part') skip(`debris no. ${n + 1}: unknown kind "${String(sb.k)}"`); continue; }
       bd.p.fromArray(sb.p); bd.q.fromArray(sb.q); bd.v.fromArray(sb.v); bd.w.fromArray(sb.w);
       bd.state = sb.s ? 'sleep' : 'active'; bd.age = sb.age || 0; bd.moved = true;
       if (sb.local) { bd.local = new THREE.Vector3().fromArray(sb.local); bd.qRel = new THREE.Quaternion().fromArray(sb.qRel); }
       if (index) index[n] = bd;
     }
-    d.b.forEach((sb, i) => { const bl = of[i]; if (!bl) return; bl.volGone = +sb.g || 0; if (!sb.h) reveal(bl); });
+    d.b.forEach((sb, i) => { const bl = of[i]; if (!bl) return; bl.volGone = clamp(sb.g || 0, 0, bl.vol0); if (!sb.h) reveal(bl); });
     sync();
     return true;
   }
@@ -446,8 +471,8 @@ export function createWorld(scene, opts = {}) {
   return {
     save, load, setDebris, addHouse, addObject, hit: I.hit, windDamage: I.windDamage, collide: I.collide, tornadoDamage, update, removeBody, stats, clear, dispose, query, breakPart: S.breakPart, drop: S.drop, sync,
     bodies, buildings, env, batches, wake, items: W,
-    set maxFragments(n) { maxFrag = n; },
-    onBreak(f) { listeners.break.push(f); }, onReveal(f) { listeners.reveal.push(f); }, reveal, setChar, onFragment(f) { listeners.frag.push(f); },
+    get maxFragments() { return maxFrag; }, set maxFragments(n) { maxFrag = fragLimit(n); },
+    onBreak(f) { listeners.break.push(f); }, onReveal(f) { listeners.reveal.push(f); }, reveal, setChar, recolor, onFragment(f) { listeners.frag.push(f); },
     get time() { return C.simT; },
     chips,
   };

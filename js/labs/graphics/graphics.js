@@ -45,19 +45,23 @@ const world = game.world, auto = createAutoGraphics({ look: world.look, settings
 const target = () => ({ renderer: world.renderer, look: world.look, scene: world.scene, sun: world.stage.sun, stage: world.stage, camera: world.camera });
 let has = null;
 function apply() { world.gameGfx = settings.data.gfx; applyGraphics(target(), settings.data.gfx); world.syncEnv(); }
-settings.onChange(() => { apply(); drawOptions(); });
+let openNo = 0, setNo = 0;   // ostatnia prośba o scenę; ile razy zmieniły się ustawienia (pomiar)
+settings.onChange(() => { setNo++; apply(); drawOptions(); });
+// → true, gdy ta scena stoi; false — wybrano już inną (starsza prośba nie dotyka świata, nazwy ani zapisu)
 async function openScene(id) {
-  const sc = SCENES.find((s) => s.id === id) || SCENES[0];
-  S.scene = sc.id; save();
+  const sc = SCENES.find((s) => s.id === id) || SCENES[0], no = ++openNo;
   await window.LabLoad.run(PL() ? 'Wczytywanie sceny…' : 'Loading the scene…', async (step) => {
-    await step(sc.id, 0.2);
+    await step(sc.id, 0.2); if (no !== openNo) return;
     installAssets(sc.assets);
-    await game.load(sc.build(sc.id));
+    await game.load(sc.build(sc.id)).catch((e) => { if (!e.superseded) throw e; });
   });
+  if (no !== openNo) return false;
+  S.scene = sc.id; save();
   const st = world.stage, surface = game.scene.env.surface;
   has = sceneHas({ surface, space: !!st.space, sea: !!(st.water && st.water.visible), shadows: surface !== 'underground', cameraChoice: game.scene.env.cameraChoice === true });
-  apply(); drawOptions(); drawCosts();
+  apply(); drawOptions(); drawCosts(); return true;
 }
+const sceneFail = (e) => { $('scene').value = S.scene; if (window.LabLog) window.LabLog.add('error', 'Scene: ' + e.message); };
 
 /* ---------------- okno Opcje: z katalogu, grupami ---------------- */
 function control(o) {
@@ -116,25 +120,27 @@ const MEASURABLE = (o) => o.cost !== 'none' && !['texture', 'fx', 'resMode', 'ma
 // jeden pomiar naraz, okna zamrożone (js/labs/shared/measure.js); wynik pod sceną z chwili startu
 const measure = () => runMeasure({ button: $('measure') }, measureNow);
 async function measureNow() {
-  const keep = JSON.parse(JSON.stringify(settings.data.gfx)), out = {}, sceneId = S.scene;
+  const keep = JSON.parse(JSON.stringify(settings.data.gfx)), out = {}, sceneId = S.scene, at0 = [openNo, setNo];
+  const same = () => at0[0] === openNo && at0[1] === setNo;   // polecenia API działają w trakcie pomiaru: inna scena albo ustawienia — pomiar przerwany
   let base = 0; measuring = true;
   const scale0 = keep.resMode === 'auto' ? world.look.scale : keep.scale;   // rozdzielczość z chwili pomiaru
   try { await window.LabLoad.run(PL() ? 'Pomiar kosztu opcji…' : 'Measuring the options…', async (step) => {
     const list = GRAPHICS_OPTIONS.filter(MEASURABLE), n = list.length + 4;
     const gfx = (o) => { const g = sanitize({ gfx: { ...keep, ...o, resMode: 'manual', scale: o.scale ?? scale0, preset: 'custom' } }).gfx; world.gameGfx = g; applyGraphics(target(), g); world.syncEnv(); };
     gfx({}); await step(PL() ? 'obecne ustawienia' : 'current settings', 0.02); base = timeFrames();
+    const next = async (...a) => { await step(...a); if (!same()) throw new Error('the scene or the settings changed during the measurement — measure again'); };
     let k = 1;
     for (const o of list) {
-      const cur = o.id === 'scale' ? scale0 : keep[o.id], at = async (v) => { if (cur === v) return base; gfx({ [o.id]: v }); await step(L(o), k / n); return timeFrames(); };
+      const cur = o.id === 'scale' ? scale0 : keep[o.id], at = async (v) => { if (cur === v) return base; gfx({ [o.id]: v }); await next(L(o), k / n); return timeFrames(); };
       const low = await at(cheapOf(o)); out[o.id] = await at(dearOf(o)) - low; k++;   // + ms: o tyle droższy jest drogi koniec od taniego
     }
     const presets = {};
-    for (const p of ['min', 'normal', 'max']) { const v = { ...GFX_PRESETS[p] }; delete v.label; delete v.labelPl; gfx({ ...v, scale: v.scale ?? 1 }); await step(L(GFX_PRESETS[p]), k++ / n); presets[p] = timeFrames(); }
+    for (const p of ['min', 'normal', 'max']) { const v = { ...GFX_PRESETS[p] }; delete v.label; delete v.labelPl; gfx({ ...v, scale: v.scale ?? 1 }); await next(L(GFX_PRESETS[p]), k++ / n); presets[p] = timeFrames(); }
     costs[sceneId] = { at: new Date().toISOString(), base, items: out, presets, gpu: gpuName() };
     write(COSTS, costs);
   }); } finally {
-    measuring = false; auto.reset(); world.look.setScale(scale0);
-    settings.set({ ...settings.data, gfx: keep }); apply();
+    measuring = false; auto.reset(); if (same()) world.look.setScale(scale0);
+    apply();   // ustawień gracza pomiar nie zmienia (działał na kopii) — nie ma czego cofać
   }
   drawOptions(); drawCosts();
   return costs[sceneId];
@@ -161,7 +167,7 @@ function saveSet(name, ids = null) {
   drawPick(); return ok;
 }
 $('saveSet').onclick = () => { const n = $('setName').value.trim(); if (!n) return; $('saveNote').textContent = saveSet(n) ? (PL() ? 'Zapisane: ' : 'Saved: ') + n : (PL() ? 'Przeglądarka nie zapisała.' : 'The browser did not save it.'); };
-$('names').onchange = () => { const a = getAsset('graphics', $('names').value); if (!a) return; S.pick = (a.options || []).filter((x) => OPTION[x]); $('setName').value = $('names').value; save(); drawOptions(); };
+$('names').onchange = () => { const a = getAsset('graphics', $('names').value); if (!a) return; if (!Array.isArray(a.options)) { $('saveNote').textContent = PL() ? 'Ten zapis jest uszkodzony (brak listy opcji).' : 'This set is damaged (no list of options).'; return; } S.pick = a.options.filter((x) => typeof x === 'string' && Object.hasOwn(OPTION, x)); $('setName').value = $('names').value; save(); drawOptions(); };
 $('pickAll').onclick = () => { S.pick = null; save(); drawOptions(); };
 $('measure').onclick = () => measure().catch((e) => { if (window.LabLog) window.LabLog.add('error', 'measure: ' + e.message); });
 $('copyPick').onclick = () => { try { navigator.clipboard.writeText($('pickJson').textContent); } catch { /* bez schowka */ } };
@@ -169,7 +175,7 @@ $('copyPick').onclick = () => { try { navigator.clipboard.writeText($('pickJson'
 /* ---------------- pasek: scena ---------------- */
 const names = (id) => { const c = window.GameLabCatalog && window.GameLabCatalog.scenes.find((s) => s.id === id); return c ? (PL() ? c.namePl || c.name : c.name) : id; };
 SCENES.forEach((s) => $('scene').append(el('option', { value: s.id, textContent: names(s.id) })));
-$('scene').value = S.scene; $('scene').onchange = () => openScene($('scene').value);
+$('scene').value = S.scene; $('scene').onchange = () => openScene($('scene').value).catch(sceneFail);
 
 // rozdzielczość automatyczna i AUTO — jak w grze (gra robi to w swojej klatce: js/engine/play.js)
 let measuring = false;   // pomiar ustawia rozdzielczość sam — rozdzielczość automatyczna czeka
@@ -189,7 +195,7 @@ window.GraphicsApi = {
   measure,
   save: (name, ids) => ({ saved: saveSet(name, ids) }),
   saved: () => listAssets('graphics'),
-  scene: async (id) => { if (!SCENES.some((s) => s.id === id)) throw new Error(`scene: no scene "${typeof id === 'string' ? id : typeof id}" (there are: ${SCENES.map((s) => s.id).join(', ')})`); $('scene').value = id; return openScene(id); },
+  scene: async (id) => { if (!SCENES.some((s) => s.id === id)) throw new Error(`scene: no scene "${typeof id === 'string' ? id : typeof id}" (there are: ${SCENES.map((s) => s.id).join(', ')})`); $('scene').value = id; let ok; try { ok = await openScene(id); } catch (e) { sceneFail(e); throw e; } if (!ok) throw new Error('scene: replaced by a newer choice before it was loaded'); },
   defaults: () => ({ ...DEFAULTS.gfx }),
 };
-openScene(S.scene);
+openScene(S.scene).catch(sceneFail);

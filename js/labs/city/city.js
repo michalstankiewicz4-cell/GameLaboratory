@@ -56,20 +56,19 @@ let near = null, far = null, shown = null, lastFacade = '', radius = 20, center 
 // przebudowa w toku: kolejne żądanie czeka (again), a jego obietnica kończy się dopiero po przebudowie najnowszej
 // specyfikacji (CityApi.make czyta wtedy statystyki tego, o co prosił)
 let busy = false, again = false, waiting = [], buildErr = null;   // buildErr — błąd ostatniej przebudowy (CityApi.make go zgłasza)
-function dropBuilds() {
-  for (const b of [near, far]) if (b) { scene.remove(b.group); b.dispose(); }
-  near = far = shown = null;
-}
 async function rebuild() {
   if (busy) { again = true; return new Promise((r) => waiting.push(r)); }
   busy = true; buildErr = null;
   try {
     const fk = facadeKey(spec) + '|' + L.ppm;
     const work = async () => {
-      dropBuilds();
+      // nowa para na boku: nieudana budowa zostawia poprzedni budynek
       if (fk !== lastFacade) { clearBakes(); lastFacade = fk; }
-      if (L.mode !== 'far') near = build(spec, { detail: 1 });
-      if (L.mode !== 'near') far = build(spec, { detail: 0.5, ppm: L.ppm });
+      let n = null, f = null;
+      try { if (L.mode !== 'far') n = build(spec, { detail: 1 }); if (L.mode !== 'near') f = build(spec, { detail: 0.5, ppm: L.ppm }); }
+      catch (e) { if (n) n.dispose(); throw e; }
+      for (const b of [near, far]) if (b) { scene.remove(b.group); b.dispose(); }
+      near = n; far = f; shown = null;
     };
     const heavy = spec.landmark || spec.floors * spec.footprint.w > 1500;
     if (heavy && window.LabLoad) await window.LabLoad.run('Building…', work); else await work();
@@ -323,13 +322,15 @@ function startDraw() {
 function endDraw(ok) {
   drawing = false; drawLine.visible = grid.visible = false; $('draw').textContent = 'Draw outline';
   const poly0 = ok ? cleanPolygon(pts) : null, poly = poly0 && simplePolygon(poly0) ? poly0 : null;
-  if (poly0 && !poly) status('The outline crosses itself — draw it again without crossing lines.');
   if (poly) {
     spec.footprint.shape = 'custom'; spec.footprint.points = poly;
     const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]);
     spec.footprint.w = Math.max(...xs) - Math.min(...xs); spec.footprint.d = Math.max(...zs) - Math.min(...zs);
     spec.front = 0; spec = normalizeSpec(spec); L.lodAt = 0; show(); rebuild().then(() => aimCam('corner'));
-  } else { if (ok) status('An outline needs at least 3 corners and some area.'); pickShown(true); show(); }
+  } else {   // najpierw poprzedni widok (pokazuje swoje liczby), potem powód odmowy
+    pickShown(true); show();
+    if (ok) status(poly0 ? 'The outline crosses or touches itself — draw it again without crossing lines.' : 'An outline needs at least 3 corners and some area.');
+  }
 }
 function addPoint(e) {
   const p = groundPoint(e); if (!p) return;

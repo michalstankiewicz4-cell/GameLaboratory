@@ -139,7 +139,9 @@ function showHour() {
   if (!sliding) { $("tSlider").value = h; LabKit.paintSlider($("tSlider")); }
 }
 $("tSlider").addEventListener("input", () => { sliding = true; G.dayPaused = true; setHour(+$("tSlider").value); LabKit.paintSlider($("tSlider")); });
-$("tSlider").addEventListener("change", () => { sliding = false; G.dayPaused = false; });
+const slideEnd = () => { if (sliding) { sliding = false; G.dayPaused = false; } };
+$("tSlider").addEventListener("change", slideEnd); $("tSlider").addEventListener("blur", slideEnd);
+onGestureEnd($("tSlider"), slideEnd); onFocusLoss(slideEnd);   // przerwane przeciąganie nie zostawia zegara planety w pauzie
 $("daySpeed").addEventListener("change", () => { G.daySecs = +$("daySpeed").value; });
 
 // ---------- the weather: only what this world can have ----------
@@ -180,10 +182,11 @@ function land(dir) {
     orbit.camera.lookAt(globe.surfaceRoot.localToWorld(dir.clone()));
     if (k < 1) return requestAnimationFrame(step);
     $("fade").style.background = "#000"; $("fade").style.opacity = 1;
-    setTimeout(() => { if (my !== landSeq) { fade(false); return; } enterGround(dir, "air"); setTimeout(() => fade(false), 120); }, 480);
+    setTimeout(() => { if (my !== landSeq) { fade(false); return; } enterGround(dir, "air"); setTimeout(() => { if (my === landSeq) fade(false); }, 120); }, 480);
   })();
 }
 function backToOrbit(now) {
+  const my = now ? landSeq : ++landSeq;   // opóźniony powrót na orbitę to też przejście: nowsze (inny świat, lądowanie) go unieważnia
   const go = () => {
     state.mode = "orbit"; oc.enabled = true;
     G.leave(); markBuild();
@@ -198,9 +201,9 @@ function backToOrbit(now) {
     orbit.camera.position.copy(at); oc.target.set(0, 0, 0);
     refreshBase();
   };
-  if (now) { go(); return; }
+  if (now) { go(); fade(false); return; }
   fade(true);
-  setTimeout(() => { go(); setTimeout(() => fade(false), 80); }, 450);
+  setTimeout(() => { if (my !== landSeq) return; go(); setTimeout(() => { if (my === landSeq) fade(false); }, 80); }, 450);
 }
 $("btnLand").addEventListener("click", () => state.pick && land(state.pick));
 $("btnLandBase").addEventListener("click", () => { const b = SK.bases.get(state.ref); if (b) land(SK.offsetDir(SK.latLonToDir(b.lat, b.lon), 0, -30, state.groundR)); });
@@ -249,9 +252,12 @@ view.addEventListener("pointerdown", (e) => { if (state.mode === "ground" && e.b
 onGestureEnd(window, () => { drag = null; });   // koniec gestu także przy anulowaniu
 view.addEventListener("contextmenu", (e) => e.preventDefault());
 view.addEventListener("wheel", (e) => { if (state.mode === "ground") G.zoom(e.deltaY); }, { passive: true });
+// pisanie w polu formularza to nie skróty sceny (suwak i przycisk — tak)
+const typing = (e) => !!(e.target && e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]):not([type=button]), select, textarea, [contenteditable]"));
 window.addEventListener("keydown", (e) => {
+  if (typing(e)) return;
   state.keys[e.code] = true;
-  if (state.mode !== "ground") return;
+  if (state.mode !== "ground" || e.repeat) return;   // polecenia jednorazowe: przytrzymany klawisz nie powtarza
   if (e.code === "Escape") cancelBuild();
   if (e.code === "KeyR" && G.building) G.rotateBuild();
   if (e.code === "KeyB") { if (G.building) cancelBuild(); else startBuild(BaseKit.MODULES[0].id); }

@@ -19,13 +19,14 @@ Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinn
 ## Przeglądy i audyty
 
 Zgłoszenia GPT mają numery, a przy każdym jest odpowiedź **Claude:** (naprawione z numerem wersji, nieprawdziwe albo decyzja właściciela).
-Zamknięte leżą w archiwum; otwarte są P-610–P-852 (na końcu tego pliku):
+Zamknięte leżą w archiwum; otwartych teraz nie ma:
 
 | Zgłoszenia | Gdzie | Stan |
 |---|---|---|
 | punkty 1–449 (przeglądy 2026-11-25 … 12-14, także Gemini i Copilot) | [docs/history/audits/reviews-1-449.md](docs/history/audits/reviews-1-449.md) | zamknięte (0.204.15) |
 | P-01–P-398 (audyt po kopiowaniu z poligonu) | [docs/history/audits/p001-p398.md](docs/history/audits/p001-p398.md) | zamknięte (0.204.14; dwa nieprawdziwe) |
 | P-399–P-609 (dalszy ciąg) | [docs/history/audits/p399-p609.md](docs/history/audits/p399-p609.md) | zamknięte (0.216.2) |
+| P-610–P-852 (laboratoria, silnik, narzędzia; 243 zgłoszenia) | [P-610–P-647](docs/history/audits/p610-p647.md), [P-648–P-697](docs/history/audits/p648-p697.md), [P-698–P-747](docs/history/audits/p698-p747.md), [P-748–P-797](docs/history/audits/p748-p797.md), [P-798–P-852](docs/history/audits/p798-p852.md) | zamknięte (0.242.0; wszystkie prawdziwe) |
 | P-853–P-876 (pokaz „Ostatni termin” 0.5.0) | [docs/history/audits/p853-p876-ostatni-termin.md](docs/history/audits/p853-p876-ostatni-termin.md) | zamknięte (pokaz 0.8.1) |
 | P-877–P-977 (pokaz „Ostatni termin” 0.7.0–0.12.1) | [P-877–P-909](docs/history/audits/p877-p909-ostatni-termin.md), [P-910–P-952](docs/history/audits/p910-p952-ostatni-termin.md), [P-953–P-977](docs/history/audits/p953-p977-ostatni-termin.md) | zamknięte (pokaz 0.12.2; cztery nieprawdziwe) |
 
@@ -99,15 +100,3 @@ ChatGPT przekazał 125 zgłoszeń dotyczących `pokazy/szkola/`. Claude sprawdzi
 - **P-877–P-977**: 97 ze 101 prawdziwych. 88 naprawionych w pokazie 0.12.2, 2 już wcześniej, a 7 w grze nie występuje i zostało tylko zabezpieczone.
 - **Nieprawdziwe**: P-914 (trasy WF są za duże, żeby naliczyć okrążenie w miejscu), P-919 (zeszyt łamie wersy przed pokazaniem), P-934 (lekkie rzeczy nigdy nie miały brył), P-948 (nikt nie wychodzi na chwilę).
 - Przy okazji znalezione i naprawione: podniesienie albo rozbicie komputera zabierało bryłę biurka, czyny z poprzednich dni trafiały na zdjęcia, a na ekranie 60 Hz automatyczna jakość obrazu nigdy nie wracała.
-
-## Przegląd GameLaboratory · P-610–P-852 (2026-12-30)
-
-ChatGPT przekazał 243 zgłoszenia z dalszego audytu laboratoriów, pokazów, silnika i narzędzi. Każdy punkt zawiera kontekst, wynik próby i propozycję naprawy. Odnośniki do kodu i ponowne próby wcześniejszych poprawek są w raportach. Zgłoszenia są do przejrzenia na aktualnej wersji.
-
-| Zgłoszenia | Dokument | Liczba |
-|---|---|---:|
-| P-610–P-647 | [Raport](docs/history/audits/p610-p647.md) | 38 |
-| P-648–P-697 | [Raport](docs/history/audits/p648-p697.md) | 50 |
-| P-698–P-747 | [Raport](docs/history/audits/p698-p747.md) | 50 |
-| P-748–P-797 | [Raport](docs/history/audits/p748-p797.md) | 50 |
-| P-798–P-852 | [Raport](docs/history/audits/p798-p852.md) | 55 |

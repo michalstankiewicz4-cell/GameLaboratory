@@ -108,8 +108,14 @@ document.addEventListener("mouseover", (e) => groupLight(e, true));
 document.addEventListener("mouseout", (e) => groupLight(e, false));
 // ---------- the order: yours, dragged by the six-dot grip, kept in this browser ----------
 const ORDER_KEY = "labsHub.order";
-function loadOrder() { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } }
-function saveOrder(o) { try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked: the order lasts this visit */ } }
+let visitOrder = null;   // storage blocked: the order lasts this visit
+// only lists of file names; a broken section falls back to the catalog's order, the others stay
+function loadOrder() {
+  if (visitOrder) return { ...visitOrder };
+  let o; try { o = JSON.parse(localStorage.getItem(ORDER_KEY) || "{}"); } catch (e) { return {}; }
+  return Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([, ids]) => Array.isArray(ids) && ids.every((x) => typeof x === "string")));
+}
+function saveOrder(o) { try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); visitOrder = null; } catch (e) { visitOrder = o; } }
 // a saved order first, anything new (a lab added later) at the end
 function ordered(items, ids) {
   if (!ids) return items;
@@ -306,7 +312,7 @@ function applyFilter() {
   });
   const sg = document.getElementById("scenes"); sg.style.display = scenesShown ? "" : "none"; sg.previousElementSibling.style.display = scenesShown ? "" : "none";
   const active = chosen.size || words.length || catOn;
-  noMatch.hidden = !active || shown > 0;
+  noMatch.hidden = !active || shown > 0 || (scenesShown > 0 && !catOn && !chosen.size);   // words alone: a scene found is a match too
   noMatch.textContent = tr("No lab matches — clear the filter.", "Żadne laboratorium nie pasuje — wyczyść filtr.");
   // with a filter on, the heading of the showcases or the tools goes when none of them is left
   for (const id of ["shows", "tools"]) {
@@ -361,8 +367,8 @@ document.addEventListener("pointermove", (e) => {
   if (ref === drag.gap || (after ? target.nextSibling === drag.gap : target.previousSibling === drag.gap && !after)) return;
   glide(drag.grid, () => drag.grid.insertBefore(drag.gap, ref));
 });
-function drop() {
-  if (!drag) return;
+function drop(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return;   // only the finger that drags lets go
   const { t, grid, gap } = drag;
   const to = gap.getBoundingClientRect();
   t.style.transition = "left .16s, top .16s"; t.style.left = to.left + "px"; t.style.top = to.top + "px";

@@ -22,3 +22,6 @@ window.LabPL.add({
   "New branch": "Nowa gałąź", "Add a branch": "Dodaj gałąź", "Name (EN)": "Nazwa (EN)", "Name (PL)": "Nazwa (PL)", "Nodes still use it": "Węzły wciąż jej używają",
 });
 window.LabPL.add({ "points": "punktów", "nodes": "węzłów", "for sale": "na sprzedaż", "soon": "wkrótce", "steps": "kroki" }, { frag: true });
+window.LabPL.add({ "How many times it can be bought": "Ile razy można kupić", "Level L costs round(cost × growth^L)": "Poziom L kosztuje round(koszt × wzrost^L)", "Cost growth": "Wzrost ceny" });
+window.LabPL.add({ "was left out: this word is taken by the program — give it another id": "został pominięty: to słowo zajmuje program — nadaj inne id", "A node with the id": "Węzeł o id" }, { frag: true });
+window.LabPL.add({ "can't be an id: this word is taken by the program.": "nie może być id: to słowo zajmuje program." }, { frag: true });

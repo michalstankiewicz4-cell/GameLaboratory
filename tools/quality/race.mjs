@@ -126,8 +126,10 @@ export async function probeRace({ browser, base, url, root = null, calls = root 
       if (!lists.length) return { none: true };
       const pick = (s, i) => { s.selectedIndex = i; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); };
       const stale = [], done = [], late = () => performance.now() - t0 > BUDGET;
-      for (const s of lists) {
-        if (late() || !s.isConnected || s.options.length < 2) break;
+      for (const s0 of lists) {
+        if (late()) break;
+        const s = s0.isConnected ? s0 : s0.id ? document.getElementById(s0.id) : null;   // laboratorium przebudowało panel: ta sama lista po id
+        if (!s || !s.options || s.options.length < 2) continue;
         const first = s.selectedIndex, usable = [...s.options].map((o, i) => i).filter((i) => !s.options[i].disabled), other = usable.find((i) => i !== first && i > first) ?? usable.find((i) => i !== first);
         if (other == null) continue;
         for (const [A, B] of [[first, other], [other, first]]) {   // wolniejszy może być każdy z dwóch

@@ -19,7 +19,7 @@ export function createEvents({ log } = {}) {
       past.push({ name, data: copy(data), t: Date.now() }); if (past.length > 200) past.shift();
       if (log) { try { log(name, data); } catch (e) { console.error(`event "${name}": the log failed`, e); } }   // dziennik jest dodatkiem: zdarzenie idzie dalej
       // błąd jednego słuchacza nie zatrzymuje pozostałych ani klatki, która wysłała zdarzenie (trafia do konsoli)
-      for (const fn of [...(subs.get(name) || []), ...(subs.get('*') || [])]) {
+      for (const fn of new Set([...(subs.get(name) || []), ...(subs.get('*') || [])])) {   // każdy słuchacz raz, też przy zdarzeniu o nazwie '*'
         try { fn(data, name); } catch (e) { console.error(`event "${name}": a listener failed`, e); }
       }
     },

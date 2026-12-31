@@ -52,13 +52,13 @@ export const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 
 // komórki Woronoja ziaren w wielokącie wypukłym — każda wypukła
 export function voronoi(poly, seeds) {
-  const cells = [];
+  const cells = [], same = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 < 1e-10;
+  seeds = seeds.filter((s, i) => !seeds.slice(0, i).some((t) => same(s, t)));   // powtórzone ziarno dałoby drugą taką samą komórkę
   for (let i = 0; i < seeds.length; i++) {
     let c = poly; const s = seeds[i];
     for (let j = 0; j < seeds.length && c.length >= 3; j++) {
       if (j === i) continue;
       const t = seeds[j], nx = t[0] - s[0], ny = t[1] - s[1];
-      if (nx * nx + ny * ny < 1e-10) continue;
       c = clipHalf(c, nx, ny, (nx * (s[0] + t[0]) + ny * (s[1] + t[1])) / 2);
     }
     if (c.length >= 3 && Math.abs(area(c)) > 1e-5) cells.push(c);

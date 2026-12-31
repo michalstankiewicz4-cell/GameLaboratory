@@ -69,8 +69,7 @@ Object.assign(key.shadow.camera, { left: -0.3, right: 0.3, top: 0.3, bottom: -0.
 key.target.position.set(0, TOP, 0); rim.target.position.set(0, TOP + 0.05, 0);
 scene.add(key, key.target, fill, rim, rim.target);
 let envRT = null;
-function setLight(kind) {
-  const next = studioEnv(kind);   // najpierw nowa mapa odbić: gdy się nie uda, zostaje poprzednie światło i zapis
+function setLight(kind, next = studioEnv(kind)) {   // najpierw nowa mapa odbić: gdy się nie uda, zostaje poprzednie światło i zapis
   if (envRT) envRT.dispose(); envRT = next; scene.environment = envRT.texture; S.light = kind; save();
   if (scene.background && scene.background.isTexture) scene.background.dispose();   // poprzednie tło
   if (kind === 'studio') { scene.background = backdrop('#2b2d31', '#0c0d0f'); key.color.set(0xfff3e4); key.intensity = 2.6; key.position.set(-0.6, 1.1, 0.9); rim.intensity = 18; rim.position.set(0.5, 0.6, -0.8); fill.intensity = 0.25; scene.environmentIntensity = 1; }
@@ -169,11 +168,13 @@ function runDoctor() {
   info(); return { findings: res.findings.map((q) => [q.check, q.severity, q.parts.join(', '), q.detail]) };
 }
 // refit — kadr do nowego okazu, chyba że w czasie przebudowy ktoś ustawił widok (viewNo) albo inny okaz
-let viewNo = 0;
+let viewNo = 0, order = 0, pend = {};   // order — ostatnia prośba o okaz (okno i API); pend — zmiany z okna, które jeszcze czekają na budowę
 // zmiana z okna: gdy budowa się nie uda, kontrolki wracają do okazu, który stoi
 const change = (n, refit) => rebuild(refit, n).catch((e) => { setUI(); $('status').textContent = e.message; });
 async function rebuild(refit = false, n = {}) {
-  const L = window.LabLoad, v = viewNo, make = () => { build(n); if (refit && v === viewNo) fit(); };
+  Object.assign(pend, n); const L = window.LabLoad, v = viewNo, no = ++order;
+  // nowsza prośba zastępuje starszą (zmiany z okna się składają; polecenie API je unieważnia)
+  const make = () => { if (no !== order) { setUI(); return; } const m = pend; pend = {}; build(m); if (refit && v === viewNo) fit(); };
   if (L && L.run) await L.run(T('Przecinanie kamienia…', 'Cutting the stone…'), async (step) => { await step(T('Bryła, pasma i kryształy', 'Nodule, bands and crystals'), 0.3); make(); await step(T('Kompilacja shaderów', 'Compiling shaders'), 0.8); await renderer.compileAsync(scene, camera); });
   else make();
 }
@@ -222,7 +223,9 @@ window.MineralsApi = {
     if (o.detail !== undefined) n.detail = num(o.detail, 'detail', 0.5, 1.5);
     if (o.halves !== undefined) n.halves = int(o.halves, 'halves', 1, 2);
     if (o.light !== undefined) own(LIGHTS, o.light, 'light');
-    build(n); if (o.light !== undefined) setLight(o.light); if (o.fit !== false) fit(); else viewNo++;
+    const env = o.light !== undefined ? studioEnv(o.light) : null;   // oba wyniki gotowe przed zmianą: błąd jednego zostawia i okaz, i światło
+    order++; pend = {}; try { build(n); } catch (e) { if (env) env.dispose(); throw e; }
+    if (env) setLight(o.light, env); if (o.fit !== false) fit(); else viewNo++;
     return this.state();
   },
   state: () => ({ rest: cur && cur.halves.map((h) => { h.holder.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h.built.group.getObjectByName('rind'), true); return { minY: +(b.min.y - TOP).toFixed(5), x: [+b.min.x.toFixed(4), +b.max.x.toFixed(4)], z: [+b.min.z.toFixed(4), +b.max.z.toFixed(4)] }; }), pedR: +(VELVET * ped.scale.x).toFixed(3), kind: S.kind, seed: S.seed, size: S.size, detail: S.detail, halves: S.halves, light: S.light, tris: cur && cur.tris, data: cur && cur.data.map(([pl, , v]) => [pl, v]) }),

@@ -229,8 +229,12 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
   root.append(dlg);
   let dlgDone = null, typing = 0, full = '';
   function finishTyping() { if (typing) { clearInterval(typing); typing = 0; dlgText.textContent = full; } }
-  function say({ who = '', text = '', choices = [], side = 'b', speed = 40, voice = null } = {}) {
-    if (dlgDone) dlgDone(-1);
+  // odpowiedzi: sprawdzone i skopiowane przed zmianą okna (te same dla przycisków, klawiszy i zdarzenia)
+  function say({ who = '', text = '', choices: list = [], side = 'b', speed = 40, voice = null } = {}) {
+    if (list != null && !(Array.isArray(list) && list.every((c) => typeof c === 'string' || typeof c === 'number'))) return Promise.reject(new Error('say: choices — a list of texts'));
+    const choices = (list || []).map(String);
+    // poprzednia rozmowa się kończy; gdy jej odbiorca otworzył następną, kończy się i ta — każda obietnica dostaje odpowiedź, a zostaje ta rozmowa
+    for (let i = 0; dlgDone && i < 20; i++) dlgDone(-1);
     const spoken = snd.voice(String(text), voice || (def.voices && def.voices[who]));   // głos postaci — wtedy bez dźwięku pisania
     dlg.hidden = false; dlg.dataset.side = side; dlg.classList.toggle('narrator', !who);
     dlgWho.textContent = who; full = String(text); dlgText.textContent = ''; dlgChoices.replaceChildren(); dlgMore.hidden = choices.length > 0;
@@ -238,7 +242,7 @@ export function createGameUI(parent, def0, { state = {}, keys = true, settings =
     if (speed > 0) typing = setInterval(() => { i += 1; dlgText.textContent = full.slice(0, i); if (!spoken && /\S/.test(full[i - 1] || '')) snd.play('type'); if (i >= full.length) finishTyping(); }, 1000 / speed);
     else dlgText.textContent = full;
     return new Promise((res) => {
-      const end = (k) => { dlg.hidden = true; finishTyping(); dlgDone = null; if (k >= 0) snd.play('choice'); snd.stopVoice(); emit('choice', k, choices[k]); res(k); };
+      const end = (k) => { dlg.hidden = true; finishTyping(); dlgDone = null; if (k >= 0) snd.play('choice'); snd.stopVoice(); res(k); emit('choice', k, choices[k]); };   // obietnica najpierw: błąd odbiorcy jej nie zatrzyma
       dlgDone = end;
       choices.forEach((c, k) => dlgChoices.append(btn(`${k + 1}. ${c}`, () => end(k))));
       dlg.onclick = (e) => { if (e.target.closest('button')) return; if (typing) finishTyping(); else if (!choices.length) end(-1); };

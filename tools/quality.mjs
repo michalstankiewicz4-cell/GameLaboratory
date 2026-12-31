@@ -37,7 +37,7 @@ import { runBrowser, pagesFromCatalog, fits } from './quality/browser.mjs';
 import { changedFiles, touched } from './quality/changed.mjs';
 import { plan, inOrder, badPages, loadTimes } from './quality/plan.mjs';
 import { loadHistory, updateHistory, historySelfTest } from './quality/history.mjs';
-import { scripts } from './shared/html.mjs';
+import { baseDir, scripts } from './shared/html.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -72,9 +72,12 @@ function allowList() {
 // jak strona ładuje plik: <script src> — skrypt klasyczny albo moduł (także oba); import / export w pliku — moduł
 function loadedAs(pages) {
   const out = new Map();
-  for (const p of pages) for (const s of scripts(readFileSync(join(ROOT, p), 'utf8'))) {
+  for (const p of pages) {
+   const text = readFileSync(join(ROOT, p), 'utf8'), base = baseDir(text, join(ROOT, dirname(p)), ROOT);
+   if (base) for (const s of scripts(text)) {
     if (!s.src || /^(\w+:|\/\/)/.test(s.src)) continue;
-    const f = relative(ROOT, resolve(ROOT, dirname(p), s.src.replace(/[?#].*$/, ''))); (out.get(f) || out.set(f, new Set()).get(f)).add(s.type === 'module' ? 'module' : 'script');
+    const u = s.src.replace(/[?#].*$/, ''), f = relative(ROOT, u.startsWith('/') ? join(ROOT, u) : resolve(base, u)); (out.get(f) || out.set(f, new Set()).get(f)).add(s.type === 'module' ? 'module' : 'script');
+   }
   }
   return out;
 }
@@ -116,11 +119,12 @@ const say = (s) => process.stdout.write(s + '\n');
 const self = [...selfTest(), ...(doStatic ? syntaxSelfTest() : [])], selfHist = historySelfTest();
 for (const f of [...self, ...selfHist]) incomplete.push({ rule: 'quality/self-test', msg: f });
 
+let noTests = false;   // próby regresji nie wystartowały: ich dawne wyniki zostają w historii (nie wiadomo, czy naprawione)
 const { catalog: CAT, details: DETAILS } = catalog();
 if (doStatic) {
   const js = jsFiles(ROOT), html = htmlPages(ROOT);
   const st = [...syntax(js, html), ...runRules(ROOT, [...js, ...html]), ...catalogFindings(ROOT, CAT, DETAILS), ...jsOnlyFindings(ROOT)];
-  let tests = { n: 0, findings: [] }; try { tests = regressions(); } catch (e) { incomplete.push({ rule: 'tests/no-run', msg: e.message }); }
+  let tests = { n: 0, findings: [] }; try { tests = regressions(); } catch (e) { noTests = true; incomplete.push({ rule: 'tests/no-run', msg: e.message }); }
   st.push(...tests.findings); findings.push(...st);
   report.static = { files: js.length + html.length, js: js.length, html: html.length, rules: ['js/syntax', ...RULES.map((r) => r.id), 'catalog/coverage', 'tests/regression'], tests: tests.n, findings: st.length };
   say(`static: ${js.length} JS files, ${html.length} pages, ${report.static.rules.length} rules, ${tests.n} regression tests — ${st.length} finding(s)`);
@@ -196,7 +200,7 @@ mkdirSync(OUT, { recursive: true });
 const HIST = flag('no-history') ? null : resolve(ROOT, arg('history', join(OUT, 'history.json')));
 let hist = null;
 if (HIST && !selfHist.length) {
-  const scope = { static: doStatic && !self.length, pages: new Set(((report.browser && report.browser.runs) || []).filter((r) => r.status === 'ok').map((r) => `${r.page} [${r.mode}]`)) };
+  const scope = { static: doStatic && !self.length, notRun: noTests ? ['tests/regression'] : [], pages: new Set(((report.browser && report.browser.runs) || []).filter((r) => r.status === 'ok').map((r) => `${r.page} [${r.mode}]`)) };
   const old = loadHistory(HIST); if (old.dropped) say(`history: ${old.dropped} broken record(s) in ${shown(HIST)} skipped`);
   const r = updateHistory(old, { findings: [...errors, ...warnings], scope, at: report.started, code });
   writeFileSync(HIST, JSON.stringify(r.history, null, 1));
@@ -219,6 +223,13 @@ say(`${['PASS', 'FAIL', 'INCOMPLETE'][code]} — ${errors.length} error(s), ${wa
 process.exit(code);
 
 // raporty części pełnej kontroli w jeden: wyniki, przebiegi i braki razem; brakująca albo popsuta część — sprawdzenie niepełne
+// zły wpis na liście (null, bez wymaganych pól) → jego miejsce, np. „browser.runs[2]”; '' — wszystkie dobre
+function badEntry(r, b) {
+  const at = (name, l, ok) => { const i = (l || []).findIndex((x) => !ok(x)); return i < 0 ? '' : `${name}[${i}]`; };
+  const rec = (...need) => (x) => !!x && typeof x === 'object' && need.every((k) => typeof x[k] === 'string');
+  return ['errors', 'warnings', 'allowed', 'incomplete'].map((k) => at(k, r[k], rec('rule', 'msg'))).find(Boolean)
+    || (b && (at('browser.runs', b.runs, rec('page', 'mode')) || at('browser.skipped', b.skipped, rec('page')) || at('browser.slow', b.slow, rec('page')) || at('browser.modes', b.modes, (x) => typeof x === 'string'))) || '';
+}
 function merge(dir) {
   const got = new Set(), B = { pages: 0, modes: [], runs: [], skipped: [], slow: [], shard: 'merged' }, urls = new Set(); let of = 0, key = '';
   const lost = (msg) => incomplete.push({ rule: 'browser/shard-missing', msg });
@@ -226,7 +237,7 @@ function merge(dir) {
     const f = join(dir, n, 'report.json'); if (!existsSync(f)) continue;
     let r; try { r = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { lost(`${n}: ${e.message}`); continue; }
     // część sprawdzona, zanim cokolwiek z niej wejdzie do wyniku: budowa, numer, ten sam plan, każda część raz
-    const b = r && typeof r === 'object' ? r.browser : null, wrong = !r || typeof r !== 'object' ? 'the report' : ['errors', 'warnings', 'allowed', 'incomplete'].find((k) => r[k] != null && !Array.isArray(r[k])) || (b && ['runs', 'skipped', 'slow', 'modes'].map((k) => (Array.isArray(b[k]) ? '' : 'browser.' + k)).find(Boolean));
+    const b = r && typeof r === 'object' ? r.browser : null, wrong = !r || typeof r !== 'object' ? 'the report' : ['errors', 'warnings', 'allowed', 'incomplete'].find((k) => r[k] != null && !Array.isArray(r[k])) || (b && ['runs', 'skipped', 'slow', 'modes'].map((k) => (Array.isArray(b[k]) ? '' : 'browser.' + k)).find(Boolean)) || badEntry(r, b);
     if (wrong) { lost(`${n}: ${wrong} is not in the form of a report`); continue; }
     if (b && b.shard === 'merged') { lost(`${n}: an already merged report, not a part`); continue; }
     const m = b ? /^(\d+)\/(\d+)$/.exec(b.shard || '') : null; if (b && !(m && +m[1] >= 1 && +m[1] <= +m[2])) { lost(`${n}: shard "${b.shard}" is not i/n`); continue; }

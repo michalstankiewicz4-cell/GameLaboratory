@@ -7,8 +7,9 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { centroid, onBoundary, area } from './geom2d.js';
 
-export function extrude(poly, { t = 0.2, orig = null, tile = 1, uv = [0, 0], frac = [0.8, 0.78, 0.74], z0 = 0 } = {}) {
-  const c = centroid(poly), n = poly.length, h = t / 2;
+// poly w dowolnym kierunku (zgodny ze wskazówkami zegara jest odwracany — lica patrzą zawsze na zewnątrz)
+export function extrude(poly0, { t = 0.2, orig = null, tile = 1, uv = [0, 0], frac = [0.8, 0.78, 0.74], z0 = 0 } = {}) {
+  const poly = area(poly0) < 0 ? poly0.slice().reverse() : poly0, c = centroid(poly), n = poly.length, h = t / 2;
   const P = [], N = [], U = [], C = [], I = [];
   const push = (x, y, z, nx, ny, nz, u, v, col) => { P.push(x - c[0], y - c[1], z + z0); N.push(nx, ny, nz); U.push(u, v); C.push(col[0], col[1], col[2]); return P.length / 3 - 1; };
   const W = [1, 1, 1];

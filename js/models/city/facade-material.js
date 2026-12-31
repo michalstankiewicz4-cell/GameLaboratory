@@ -103,22 +103,19 @@ ${GLSL_HASH}`);
 }
 
 const partCache = new Map(), matkitOf = new WeakMap();   // materiał muru → wynik MatKit (tekstury do zwolnienia)
-// liczenie użytkowników: każdy budynek bierze swoje klucze (partMaterials → used) i oddaje je przy dispose
+// partCache: klucz → { key, m: materiał, n: użytkownicy }. Każdy budynek bierze swoje wpisy (partMaterials → used) i oddaje je przy dispose
 // (releasePartMaterials) — materiał bez użytkowników jest zwalniany (pamięć nie rośnie z każdym nowym wyglądem)
-const users = new Map();
 let using = null;
 function cached(key, make) {
-  let m = partCache.get(key); if (!m) { m = make(); partCache.set(key, m); }
-  if (using && !using.includes(key)) { using.push(key); users.set(key, (users.get(key) || 0) + 1); }
-  return m;
+  let e = partCache.get(key); if (!e) { e = { key, m: make(), n: 0 }; partCache.set(key, e); }
+  if (using && !using.includes(e)) { using.push(e); e.n++; }
+  return e.m;
 }
-export function releasePartMaterials(keys) {
-  for (const k of keys || []) {
-    const n = (users.get(k) || 0) - 1;
-    if (n > 0) { users.set(k, n); continue; }
-    users.delete(k); const m = partCache.get(k); if (!m) continue;
-    freePart(m);
-    partCache.delete(k);
+export function releasePartMaterials(entries) {
+  for (const e of entries || []) {
+    if (!(e.n > 0) || --e.n > 0) continue;
+    freePart(e.m);
+    if (partCache.get(e.key) === e) partCache.delete(e.key);
   }
 }
 // szyba świecąca nocą: emisja × NIGHT
@@ -154,13 +151,13 @@ function partMaterialsNow(S) {
     roof: std(S.roof.color, 0.85),
   };
 }
-/** Zwalnia wspólne materiały wersji bliskiej (laboratorium: po zmianie barw). */
 // materiał części: MatKit z teksturami — te dwa razy (przebieg cieni three.js, js/render/dispose.js disposeLate)
 function freePart(m) {
   if (!matkitOf.has(m)) { m.dispose(); return; }
   const mk = matkitOf.get(m); mk.dispose(); disposeLate(...Object.values(mk.textures || {}));
 }
+/** Wspólne materiały wersji bliskiej od nowa (laboratorium: po zmianie barw); używane zwalnia ostatni budynek. */
 export function clearPartMaterials() {
-  for (const m of partCache.values()) freePart(m);
-  partCache.clear(); users.clear();
+  for (const e of partCache.values()) if (!e.n) freePart(e.m);
+  partCache.clear();
 }

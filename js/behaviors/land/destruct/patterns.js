@@ -63,7 +63,8 @@ function planks(poly, hit, power, r, o) {
       const len = sizeAt(d, R, 0.25, o.far || 3) * (0.6 + 0.8 * r());
       const vb = v + len >= v1 - 0.15 ? v1 : v + len;
       // pęknięcie w poprzek deski ukośne (drzazga): koniec skośny o ±1/2 szerokości deski
-      const k1 = vb >= v1 ? 0 : (r() - 0.5) * bw * 1.6, k0 = v <= v0 ? 0 : out.lastSkew || 0;
+      // — najwyżej tyle, żeby cięcia obu końców się nie minęły (kawałek zostaje wypukły także na szerokiej desce)
+      const k0 = v <= v0 ? 0 : out.lastSkew || 0, k1 = vb >= v1 ? 0 : clamp(clamp((r() - 0.5) * bw * 1.6, -0.28, 0.28), k0 - 1.8 * (vb - v), k0 + 1.8 * (vb - v));
       const q = vertical
         ? [[ua, v + k0 * 0.5], [ub, v - k0 * 0.5], [ub, vb - k1 * 0.5], [ua, vb + k1 * 0.5]]
         : [[v - k0 * 0.5, ua], [vb - k1 * 0.5, ua], [vb + k1 * 0.5, ub], [v + k0 * 0.5, ub]];
@@ -128,9 +129,11 @@ function sheet(poly, hit, power, r, o) {
     const xr = Math.min(x1, x + w), near = Math.abs(clamp(hit[0], x, xr) - hit[0]) < 1.5 * (0.5 + power);
     const cuts = near ? 1 + Math.floor(r() * 2) : 0, ys = [y0];
     for (let i = 0; i < cuts; i++) ys.push(lerp(y0, y1, clamp((i + 1) / (cuts + 1) + (r() - 0.5) * 0.25, 0.1, 0.9)));
-    ys.push(y1); ys.sort((a, b) => a - b);
+    ys.sort((a, b) => a - b);
+    // rozcięcie bliżej niż 5 cm od poprzedniego albo od brzegu odpada: wąski pas zostaje przy sąsiednim kawałku
+    for (let i = ys.length - 1; i > 0; i--) if (ys[i] - ys[i - 1] < 0.05 || y1 - ys[i] < 0.05) ys.splice(i, 1);
+    ys.push(y1);
     for (let i = 0; i + 1 < ys.length; i++) {
-      if (ys[i + 1] - ys[i] < 0.05) continue;
       const c = clipConvex(rect(x, ys[i], xr, ys[i + 1]), poly);
       if (c.length >= 3 && area(c) > 1e-5) out.push(c);
     }
@@ -156,7 +159,9 @@ export const PATTERNS = { masonry, concrete, planks, glass, tiles, sheet, beam }
 // part: { poly, pattern, pat: opcje wzoru, seed }; hit: [x, y]; power 0…1 → [{ poly, c: środek, d: odległość od uderzenia }]
 export function fracture(part, hit, power = 0.5, seed = 1) {
   const r = rng((part.seed || 1) * 9301 + seed * 49297);
-  const f = PATTERNS[part.pattern] || concrete;
-  const cells = f(part.poly, hit, clamp(power, 0, 1), r, part.pat || {});
+  const f = Object.hasOwn(PATTERNS, part.pattern) ? PATTERNS[part.pattern] : concrete;
+  // wymiary wzoru są krokami pętli: tylko skończone, od 1 cm — inne pominięte (wymiar domyślny)
+  const pat = Object.fromEntries(Object.entries(part.pat || {}).filter(([, v]) => typeof v !== 'number' || (Number.isFinite(v) && v >= 0.01)));
+  const cells = f(part.poly, hit, clamp(power, 0, 1), r, pat);
   return cells.map((poly) => { const c = centroid(poly); return { poly, c, d: Math.hypot(c[0] - hit[0], c[1] - hit[1]), a: Math.abs(area(poly)) }; });
 }

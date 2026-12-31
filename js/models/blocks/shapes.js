@@ -250,6 +250,7 @@ function hsl(h, sat, l) {
 // 5 × 7 pixel letters, top row first. Pixels of a letter must touch by a side (not only by a
 // corner) — the smooth surface would otherwise split the letter into pieces.
 const FONT = {
+  G: ['11111', '10000', '10000', '10011', '10001', '10001', '11111'],
   T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
   E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
   S: ['11111', '10000', '10000', '11111', '00001', '00001', '11111'],
@@ -257,6 +258,8 @@ const FONT = {
   V: ['10001', '10001', '10001', '11011', '01010', '01110', '00100'],
   ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
 };
+
+export const LETTERS = Object.keys(FONT).filter((c) => c !== ' ').sort().join('');   // litery, które ma ta czcionka (inne zostają pustym miejscem)
 
 /**
  * Text made of voxel letters, facing the starting camera (+z), read along +x. Every letter
@@ -281,7 +284,7 @@ function text(look, s) {
   const colors = [null];
   for (let n = 0; n < letter; n++) colors.push(palette[n % palette.length]);
   return {
-    N, half: (N * s) / 2, radius: (D * s) / 2, bound: (Math.hypot(W, H, D) * s) / 2, surface: 'none', colors,
+    N, half: (N * s) / 2, radius: (D * s) / 2, bound: (Math.hypot(W + (W & 1), H + (H & 1), D + (D & 1)) * s) / 2, surface: 'none', colors,   // nieparzysty wymiar — bryła o pół bloku od środka siatki
     fill(i, j, k) {
       const x = i - x0, y = j - y0, z = k - z0;
       if (x < 0 || y < 0 || z < 0 || x >= W || y >= H || z >= D) return 0;

@@ -42,3 +42,5 @@ window.LabPL.add({
   "Brick rows per tile": "Rzędów cegieł w kafelku", "Fibres": "Włókna", "Threads per tile": "Nici w kafelku", "Trowel marks": "Ślady pacy", "Tiles per tile": "Płytek w kafelku", "Grout width": "Szerokość fugi",
   "Surface waviness": "Falistość powierzchni", "Blades": "Źdźbła", "Bark": "Kora",
 });
+window.LabPL.add({ "Working…": "Pracuję…", "Replaced by a newer change.": "Zastąpione nowszą zmianą." });
+window.LabPL.add({ "Not applied:": "Nie zastosowano:" }, { frag: true });

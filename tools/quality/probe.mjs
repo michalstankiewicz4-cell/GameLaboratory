@@ -219,13 +219,11 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
   for (const name of [...new Set(methods.map((m) => m.split('.')[0]))]) {
     const has = await page.evaluate((n) => typeof window[n].save === 'function' && typeof window[n].load === 'function', name).catch(() => false);
     if (!has) continue;
-    const kind = await page.evaluate(async (n) => {
-      const KEY = 'gameLab.assets.v1', before = JSON.parse(localStorage.getItem(KEY) || '{}');
-      try { await window[n].save('qualityProbe'); } catch { return null; }
-      const after = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return Object.keys(after).find((k) => after[k] && after[k].qualityProbe && !(before[k] && before[k].qualityProbe)) || null;
-    }, name).catch(() => null);
-    if (!kind) continue;
+    const own = () => page.evaluate(() => { const a = JSON.parse(localStorage.getItem('gameLab.assets.v1') || '{}'); return Object.keys(a).filter((k) => a[k] && a[k].qualityProbe); }).catch(() => []);
+    const had = await own(), sv = await call(name + '.save', "'qualityProbe'");   // z limitem, jak każda metoda
+    if (sv.hang || sv.dead || sv.async === 'timeout') { findings.push({ rule: 'api/no-settle', level: 'incomplete', page: url, mode: 'api', msg: `${name}.save('qualityProbe') ${sv.dead ? 'lost the page context' : 'did not finish in time'} — loading of broken assets not checked` }); await open(); continue; }
+    if (sv.threw != null || sv.async === 'rejected') continue;
+    const kind = (await own()).find((k) => !had.includes(k)); if (!kind) continue;
     const data = await page.evaluate((k) => JSON.parse(localStorage.getItem('gameLab.assets.v1'))[k].qualityProbe, kind);
     for (let v = 0; v < 6; v++) {
       const bad = mutate(data, v), before = errors.length;
@@ -235,6 +233,7 @@ export async function probePage({ browser, base, url, root, timeout = 60000, set
       if (r.hang) { add('api/hang', `${what} did not return in ${(SYNC_MS + ASYNC_MS + EXTRA_MS) / 1000} s`); await open(); break; }
       if (r.dead) { findings.push({ rule: 'api/context-lost', level: 'incomplete', page: url, mode: 'api', msg: `${what}: the page context was lost: ${r.dead.slice(0, 160)}` }); await open(); break; }
       if (r.async === 'timeout') { add('api/no-settle', `${what} promise not settled in ${ASYNC_MS / 1000} s`); await open(); break; }
+      if ((r.threw != null || r.async === 'rejected') && INTERNAL(r)) add('api/internal-error', `${what} → ${r.name}: ${r.threw ?? r.msg} — a damaged asset should be refused with a description`);
       await page.waitForTimeout(400).catch(() => {});
       if (r.slow) slowNote(what, r.slow);
       if (errors.length > before) { add('api/pageerror', `after ${what}: ${errors[before].slice(0, 200)}`); await open(); break; }

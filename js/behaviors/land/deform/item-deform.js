@@ -18,7 +18,7 @@ export const ENVIRONMENTS = ['land'];
 const PLATE = 0.5, WIDE = 3;   // płyta: pół grubości 0,5 m, pół szerokości 3 m (w układzie przedmiotu)
 
 export function createItemDeform({ it, near, info, meshScale = 1 }) {
-  let shell = null, saved = null;
+  let shell = null, saved = null, broken = false;
   const plates = [];   // [oś, znak, prostopadłościan]
   const _m = new THREE.Matrix4();
   // ściany zderzacza w układzie modelu (przedmiot.mesh): środek zderzacza nad początkiem modelu o pół wysokości (anchor [0, −1, 0])
@@ -30,15 +30,18 @@ export function createItemDeform({ it, near, info, meshScale = 1 }) {
     const parent = near.parent; if (parent) parent.remove(near);   // osadzenie w układzie przedmiotu (nie świata)
     near.updateMatrixWorld(true);
     const model = near.children[0] || near;
-    const sim = shellGeometry(info.shell).applyMatrix4(model.matrixWorld);
-    shell = createShell([sim], { mass: info.mass * meshScale ** 3, gravity: 0, worker: true });
-    sim.dispose();
-    shell.embed(near);
-    if (parent) parent.add(near);
+    let sim = null, made = null;
+    try {
+      sim = shellGeometry(info.shell).applyMatrix4(model.matrixWorld);
+      made = createShell([sim], { mass: info.mass * meshScale ** 3, gravity: 0, worker: true });
+      made.embed(near); shell = made;
+    } catch (e) { if (made) made.dispose(); restore(); throw e; } finally { if (sim) sim.dispose(); if (parent) parent.add(near); }
   }
   function scale(s) {
     if (!shell && s.every((v) => v >= 0.999)) return true;   // niezgnieciony (np. wczytanie zapisu): bez powłoki
-    if (!shell) start();
+    // powłoki nie dało się zbudować: przedmiot gniecie się skalą, jak bez deformacji (false)
+    if (broken) return false;
+    if (!shell) { try { start(); } catch (e) { broken = true; console.error('DeformKit: item deformation is off for this item', e); return false; } }
     plates.length = 0;
     for (let k = 0; k < 3; k++) {
       if (s[k] >= 0.999) continue;
@@ -59,7 +62,9 @@ export function createItemDeform({ it, near, info, meshScale = 1 }) {
   }
   function dispose() {
     if (!shell) return;
-    shell.dispose(); shell = null; plates.length = 0;
+    shell.dispose(); shell = null; plates.length = 0; restore();
+  }
+  function restore() {
     for (const r of saved) {
       if (r.g && r.o.geometry !== r.g) { r.o.geometry.dispose(); r.o.geometry = r.g; }
       r.o.matrixAutoUpdate = r.auto; r.o.position.copy(r.p); r.o.quaternion.copy(r.q); r.o.scale.copy(r.s); r.o.matrix.copy(r.m); r.o.frustumCulled = r.cull;

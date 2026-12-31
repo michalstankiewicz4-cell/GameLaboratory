@@ -7,7 +7,7 @@ import { createGame } from '../../behaviors/land/cards/game.js';
 import { SHUFFLES, val, hilo, comp, RANK } from '../../behaviors/land/cards/cards.js';
 import { moves, edge, plan, shoe, tilted, removal, total } from '../../behaviors/land/cards/odds.js';
 import { betFor, work } from '../../behaviors/land/cards/cards-worker.js';
-import { cardMesh, buildShoe, buildTray, buildTable, chips, CARD } from '../../models/cards/card-mesh.js';
+import { cardMesh, buildShoe, buildTray, buildTable, chips, disposeSet, CARD } from '../../models/cards/card-mesh.js';
 import { makeSuede } from '../../render/materials/suede.js';
 import { studioEnv } from '../shared/studio-env.js';
 import { makePool } from '../../core/pool.js';
@@ -19,6 +19,7 @@ import { makeTips, terms } from '../shared/tips.js';
 import { BAR, SET, DICT, WIN } from './tiptext.js';
 import { coach, event, DOES, RULES, COUNTING } from './coach.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { substeps } from '../shared/steps.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); const { tip, ...P } = props; Object.assign(e, P); if (tip) e.dataset.tip = tip; kids.forEach((k) => e.append(k)); return e; }, btn = (text, on, props = {}) => Object.assign(el('button', { type: 'button', textContent: text, ...props }), { onclick: on });
 makeTips();
@@ -37,7 +38,7 @@ stage.studio({ env: studioEnv(renderer), envK: 0.5, ambient: 0.2, background: 0x
 const lamp = new THREE.SpotLight(0xffeedb, 11, 6, 0.62, 0.6, 1.6); lamp.position.set(-0.35, 2.1, 0.35); lamp.target.position.set(0, 0, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.bias = -0.0002; lamp.shadow.normalBias = 0.0008; lamp.shadow.radius = 4; lamp.shadow.camera.near = 0.5; lamp.shadow.camera.far = 4; scene.add(lamp, lamp.target);
 const suede = makeSuede({ size: 1 }); let tableG = null, shoeG = null, trayG = null;
 function furnish() {
-  for (const g of [tableG, shoeG, trayG]) if (g) scene.remove(g); tableG = buildTable(suede, [S.pay === 1.5 ? T('BLACKJACK PŁACI 3 DO 2', 'BLACKJACK PAYS 3 TO 2') : T('BLACKJACK PŁACI 6 DO 5', 'BLACKJACK PAYS 6 TO 5'), S.s17 ? T('KRUPIER DOBIERA DO 16 I STOI NA KAŻDYCH 17', 'DEALER MUST DRAW TO 16 AND STAND ON ALL 17s') : T('KRUPIER DOBIERA DO 16 I DO MIĘKKICH 17', 'DEALER MUST HIT SOFT 17'), T('UBEZPIECZENIE PŁACI 2 DO 1', 'INSURANCE PAYS 2 TO 1')]);
+  for (const g of [tableG, shoeG, trayG]) if (g) { scene.remove(g); disposeSet(g, suede); } tableG = buildTable(suede, [S.pay === 1.5 ? T('BLACKJACK PŁACI 3 DO 2', 'BLACKJACK PAYS 3 TO 2') : T('BLACKJACK PŁACI 6 DO 5', 'BLACKJACK PAYS 6 TO 5'), S.s17 ? T('KRUPIER DOBIERA DO 16 I STOI NA KAŻDYCH 17', 'DEALER MUST DRAW TO 16 AND STAND ON ALL 17s') : T('KRUPIER DOBIERA DO 16 I DO MIĘKKICH 17', 'DEALER MUST HIT SOFT 17'), T('UBEZPIECZENIE PŁACI 2 DO 1', 'INSURANCE PAYS 2 TO 1')]);
   shoeG = buildShoe(S.decks * 52); shoeG.position.set(0.44, 0, -0.17); shoeG.rotation.y = -0.45; trayG = buildTray(S.decks); trayG.position.set(-0.42, 0, -0.2); trayG.rotation.y = 0.3; scene.add(tableG, shoeG, trayG);
 }
 const mouth = new THREE.Vector3(0.425, 0.03, -0.14), bin = new THREE.Vector3(-0.42, 0.05, -0.2), betAt = new THREE.Vector3(0, 0, 0.335);
@@ -131,12 +132,13 @@ function evUI() {
   else if (q) o.push(el('p', { className: 'note', textContent: T('Ubezpieczenie: czy krupier ma dziesiątkę pod asem?', 'Insurance: does the dealer have a ten under the ace?') }), el('div', { className: 'f', textContent: S.hide ? '3p − 1 = ?' : `p = ${num(q.p, 3)}   3p − 1 = ${sg(3 * q.p - 1, 3)}` }));
   else o.push(el('p', { className: 'note', textContent: T('Podczas rozdania zobaczysz tu średni wynik każdego ruchu.', 'During a hand you will see the average result of each move here.') })); $('evs').replaceChildren(...o);
 }
-let sim = null, simP = 0;
+let sim = null, simP = 0, simJob = 0; function simStop() { simJob++; pool.stop(); simP = 0; }
+// wynik tej symulacji; przerwana (zmiana stołu, nowsza symulacja) — { …, cancelled: true }, a wskaźnik zostaje nowszej
 async function simulate(N) {
-  const c = 20000, tasks = []; for (let i = 0; i < N; i += c) tasks.push({ N: c, R: rules(), decks: S.decks, pen: S.pen, shuffle: S.shuffle, seed: seed(), max: 8 }); sim = { o: new Float64Array(69), curve: [[0, 0, 0]], N, s: S.shuffle }; const Z = sim; let A = 0, B = 0, n = 0; simP = 0.001;
-  await pool.run(tasks, (r) => { for (let i = 0; i < 69; i++) Z.o[i] += r.out[i]; const k = r.curve.length / 2; for (let i = 0; i < k; i++) Z.curve.push([n + (i + 1) * c / k, A + r.curve[2 * i], B + r.curve[2 * i + 1]]); A += r.curve[2 * k - 2]; B += r.curve[2 * k - 1]; n += c; simP = n / N; if (Z.curve.length > 1600) Z.curve = Z.curve.filter((_, i) => i % 2 === 0); simUI(); status(); }); simP = 0; simUI(); lessonLive(); status(); return simState();
+  const c = 20000, tasks = []; for (let i = 0; i < N; i += c) tasks.push({ N: Math.min(c, N - i), R: rules(), decks: S.decks, pen: S.pen, shuffle: S.shuffle, seed: seed(), max: 8 }); sim = { o: new Float64Array(69), curve: [[0, 0, 0]], N, s: S.shuffle }; const Z = sim, my = ++simJob; let A = 0, B = 0, n = 0, ok = false; simP = 0.001;
+  try { ok = await pool.run(tasks, (r, t) => { for (let i = 0; i < 69; i++) Z.o[i] += r.out[i]; const k = r.curve.length / 2; for (let i = 0; i < k; i++) Z.curve.push([n + (i + 1) * t.N / k, A + r.curve[2 * i], B + r.curve[2 * i + 1]]); A += r.curve[2 * k - 2]; B += r.curve[2 * k - 1]; n += t.N; simP = n / N; if (Z.curve.length > 1600) Z.curve = Z.curve.filter((_, i) => i % 2 === 0); simUI(); status(); }); } finally { if (my === simJob) { simP = 0; simUI(); lessonLive(); status(); } } return { ...simState(Z), cancelled: !ok };
 }
-const simState = () => { if (!sim) return null; const o = sim.o, n = o[63]; return { n, flat: o[64] / n, flatSd: Math.sqrt(o[65] / n), count: o[66] / n, sd: Math.sqrt(o[67] / n), avgBet: o[68] / n, tc: Array.from({ length: 21 }, (_, i) => ({ tc: i - 10, n: o[i * 3], ev: o[i * 3] ? o[i * 3 + 1] / o[i * 3] : 0, se: o[i * 3] > 1 ? Math.sqrt(o[i * 3 + 2] / o[i * 3] / o[i * 3]) : 0 })) }; };
+const simState = (m = sim) => { if (!m) return null; const o = m.o, n = o[63]; return { n, flat: o[64] / n, flatSd: Math.sqrt(o[65] / n), count: o[66] / n, sd: Math.sqrt(o[67] / n), avgBet: o[68] / n, tc: Array.from({ length: 21 }, (_, i) => ({ tc: i - 10, n: o[i * 3], ev: o[i * 3] ? o[i * 3 + 1] / o[i * 3] : 0, se: o[i * 3] > 1 ? Math.sqrt(o[i * 3 + 2] / o[i * 3] / o[i * 3]) : 0 })) }; };
 function simUI() {
   const q = simState(), [g, W, H] = ctx($('simBars')), [k, W2, H2] = ctx($('simCurve')); if (!q || !q.n) { g.fillStyle = k.fillStyle = INK; g.fillText(T('przewaga gracza przy każdej liczbie', 'player edge at each count'), 20, H / 2); k.fillText(T('punkty po kolejnych rozdaniach', 'points after each hand'), 20, H2 / 2); $('simTxt').textContent = T('Dwóch graczy w tych samych kartach i z tą samą strategią. Jeden stawia zawsze 1, drugi według prawdziwej liczby.', 'Two players with the same cards and the same strategy. One always bets 1, the other bets by the true count.'); return; }
   const L = q.tc.filter((b) => Math.abs(b.tc) <= 6), mx = Math.max(0.03, ...L.filter((b) => b.n > 500).map((b) => Math.abs(b.ev))), y = (v) => H / 2 - 14 - Math.max(-1, Math.min(1, v / mx)) * (H / 2 - 44), w = (W - 90) / 13; g.strokeStyle = GRID; g.fillStyle = INK; g.textAlign = 'end'; for (const v of [mx, 0, -mx]) { g.beginPath(); g.moveTo(84, y(v)); g.lineTo(W - 4, y(v)); g.stroke(); g.fillText(`${sg(v * 100, 0)}%`, 78, y(v) + 8); } g.textAlign = 'center'; L.forEach((b, i) => { const x = 88 + i * w; if (b.n > 500) { g.fillStyle = b.ev > 0 ? '#2fae6d' : '#d5483f'; g.fillRect(x, Math.min(y(0), y(b.ev)), w - 6, Math.abs(y(b.ev) - y(0))); g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x + w / 2 - 3, y(b.ev - 2 * b.se)); g.lineTo(x + w / 2 - 3, y(b.ev + 2 * b.se)); g.stroke(); } g.fillStyle = INK; if (i % 2 === 0) g.fillText(sg(b.tc), x + w / 2 - 3, H - 30); }); g.fillText(T('prawdziwa liczba', 'true count'), W / 2 + 40, H - 4);
@@ -163,7 +165,7 @@ function setupUI() {
   const seg = (L, k, f, tip) => el('div', { className: 'seg' }, ...L.map(([v, n]) => btn(n, () => { if (S[k] === v) return; S[k] = v; save(); f(); setupUI(); }, { className: `tBtn${S[k] === v ? ' on' : ''}`, tip: tip(v) }))), h = (a, b) => el('h3', { textContent: T(a, b) }), re = () => { furnish(); reset(true); }, out = el('output', { textContent: `${num(S.pen * 100)}%` }), i = el('input', { type: 'range', min: 40, max: 90, step: 5, value: S.pen * 100, ariaLabel: T('Ile buta grane', 'Shoe dealt') }); i.style.setProperty('--fill', `${(S.pen * 100 - 40) * 2}%`); i.oninput = () => { S.pen = i.value / 100; G.pen = S.pen; out.textContent = `${i.value}%`; save(); countUI(); };
   $('setup').replaceChildren(h('Tasowanie', 'Shuffle'), seg(Object.entries(SHUFFLES).map(([k, s]) => [k, T(...s.name)]), 'shuffle', () => reset(true), (k) => T(...SHUFFLES[k].note)), el('p', { className: 'note', textContent: T(...SHUFFLES[S.shuffle].note) }), h('Talie w bucie', 'Decks in the shoe'), seg([1, 2, 4, 6, 8].map((d) => [d, String(d)]), 'decks', re, () => SET.decks), el('label', { className: 'row', tip: SET.pen }, el('span', { textContent: T('Ile buta grane', 'Shoe dealt') }), i, out), h('Zasady', 'Rules'), seg([[1.5, T('Blackjack 3 do 2', 'Blackjack 3 to 2')], [1.2, T('6 do 5', '6 to 5')]], 'pay', re, (v) => SET[v]), seg([[true, T('Krupier stoi na miękkich 17', 'Dealer stands on soft 17')], [false, T('dobiera do miękkich 17', 'hits soft 17')]], 's17', re, (v) => SET[v]));
 }
-function set(o) { const bad = pick(S, STATE, o, CH); save(); auto = false; pool.stop(); simP = 0; furnish(); reset(true); setupUI(); return bad; }
+function set(o) { const bad = pick(S, STATE, o, CH); save(); auto = false; simStop(); furnish(); reset(true); setupUI(); return bad; }
 function status() { $('status').textContent = simP ? `${T('Symulacja', 'Simulation')} ${num(simP * 100)}%` : `${num(Math.min(shownN, G.shoe.length))} / ${num(G.shoe.length)}`; }
 function bar() { for (const b of $('mode').children) b.classList.toggle('on', b.dataset.m === S.view); for (const k of ['badges', 'hide', 'advice', 'explain']) $(k).classList.toggle('on', S[k]); $('advice').hidden = S.view !== 'play'; }
 function all() { bar(); countUI(); evUI(); actUI(); tagUI(); lessonLive(); coachUI(); }
@@ -200,7 +202,7 @@ window.BlackjackApi = {
   set(o) { setFields({ ...S }, STATE, o, CH, `${API}.set`); set(o); return { ...S }; }, deal: () => dealNow(), act: (a) => act(oneOf(a, Object.keys(MOVE), `${API}.act`)), advise: () => advise(), simulate: (n) => simulate(argInt(n, `${API}.simulate hands`, 20000, 5e7)),
   lesson(id) { S.lesson = oneOf(id, CH.lesson, `${API}.lesson`); save(); lessonUI(); return id; },
   state: () => ({ ...S, phase: G.phase, busy: busy(), can: G.can(), player: G.hands.map((h) => h.cards.map((c) => RANK[c % 13])), dealer: G.dealer.map((c) => RANK[c % 13]), rc: rcN, decksLeft: leftN(), tc: tcN(), edge: lastEdge, bank: G.bank, net: G.net, msg, coach: $('coach').innerText, sim: simState() }),
-  advance(s) { s = argNum(s, `${API}.advance seconds`, 0, 120); for (let t = 0; t < s; t += 1 / 60) step(1 / 60); }, frame() { draw(1); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
+  advance(s) { s = argNum(s, `${API}.advance seconds`, 0, 120); substeps(s, 1 / 60, step); }, frame() { draw(1); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
   view(yaw, pitch, d) { yaw = argNum(yaw, `${API}.view yaw`, -1.1, 1.1); pitch = argNum(pitch, `${API}.view pitch`, 0.3, 1.5); d = argNum(d, `${API}.view distance`, 0.3, 4); Object.assign(goal, { yaw, pitch, d }); draw(1); }, scene, camera,
 };
 furnish(); reset(); setupUI(); rulesUI(); lessonUI(); simUI(); stripUI(); setBet(S.bet);

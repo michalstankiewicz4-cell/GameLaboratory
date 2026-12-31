@@ -147,8 +147,8 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
     taken = JSON.parse(JSON.stringify(project()));
     const p = P(), fps = p.fps, n = Math.max(1, Math.round(total * fps)), pr = renderer.getPixelRatio();
     const rec = { poses: [], fades: [], worlds: [] };
-    stage.hold(true); renderer.setPixelRatio(1); renderer.setSize(width, height, false); stage.look.resize(width, height);
-    try {
+    try {   // ustawienie wymiarów też tutaj: jego błąd nie może zostawić wstrzymanej sceny i blokady nagrania
+      stage.hold(true); renderer.setPixelRatio(1); renderer.setSize(width, height, false); stage.look.resize(width, height);
       await ready(); set.reset(L[0].world);
       return await recordMovie({ width, height, fps, frames: n, bitrate, signal, onProgress,
         drawFrame(i) {
@@ -160,8 +160,9 @@ export function createFilmEngine(view, { project, inset = () => 0 }) {
         audio: audio ? () => { if (onAudio) onAudio(); return soundtrack(rec); } : null,
       });
     } finally {
-      renderer.setPixelRatio(pr); stage.hold(false);
-      taken = null; const w = later; later = null; if (w === 'load') load(); else if (w) relayout();
+      taken = null;
+      try { renderer.setPixelRatio(pr); } finally { stage.hold(false); }
+      const w = later; later = null; if (w === 'load') load(); else if (w) relayout();
     }
   }
   return {

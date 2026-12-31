@@ -94,13 +94,14 @@ async function boot() {
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ready = false; try { localStorage.setItem('gameLab.oak.quality', 'auto'); } catch (_) {} $('note').textContent = L('Karta graficzna przerwała rysowanie. Odśwież stronę: wrócę do jakości Auto.', 'The graphics card stopped drawing. Reload the page: it will go back to Auto quality.'); });
 
 /* ---------- OakApi — dla AI: argumenty sprawdzane przed zmianą stanu ---------- */
+let queue = Promise.resolve();   // at() po kolei: każde wywołanie dostaje swój wiek
 const VIEWS = ['drzewo', 'korona', 'pien'], bad = (fn, m) => { throw new Error(`OakApi.${fn}: ${m}`); };
 const API = {
   // at(lata, pora?) — wiek 0…70 i zatrzymana pora roku ('wiosna' | 'lato' | 'jesien' | 'zima'), bez niej pora z wieku; czeka na drzewo
   async at(age, season) {
     if (typeof age !== 'number' || !Number.isFinite(age) || age < 0 || age > MAXAGE) bad('at', `age — a number 0…${MAXAGE} (got ${JSON.stringify(age)})`);
     if (season !== undefined && (typeof season !== 'string' || !Object.hasOwn(HOLD, season))) bad('at', `season — ${Object.keys(HOLD).join(', ')}`);
-    Object.assign(st, { age, film: false, paused: true, speed: .08, season: season || 'auto', sd: season ? (((HOLD[season] - 80) / 365) % 1 + 1) % 1 : age % 1 }); oak.fast = season ? 1 : 0; update(0); await settle(age + T0, doyOf(st.sd) / 365, 0); update(0); ui(); return API.state();
+    const run = async () => { Object.assign(st, { age, film: false, paused: true, speed: .08, season: season || 'auto', sd: season ? (((HOLD[season] - 80) / 365) % 1 + 1) % 1 : age % 1 }); oak.fast = season ? 1 : 0; update(0); await settle(age + T0, doyOf(st.sd) / 365, 0); update(0); ui(); return API.state(); }, r = queue.then(run); queue = r.catch(() => {}); return r;
   },
   view(name) { if (!VIEWS.includes(name)) bad('view', VIEWS.join(', ')); st.view = name; cam.free = false; updateCam(0, true); updateCam(0, true); ui(); return name; },
   film(on = true) { if (typeof on !== 'boolean') bad('film', 'true or false'); st.film = on; st.paused = false; ui(); return on; },

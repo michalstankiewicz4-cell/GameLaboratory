@@ -119,7 +119,7 @@ export const RULES = [
       const c = code(src), out = [];
       for (const m of c.matchAll(/\$\(\s*['"]measure['"]\s*\)\.onclick\s*=|\basync\s+function\s+measure\w*\s*\(/g)) {
         // ciało: do pierwszego wiersza zaczynającego się od „};” albo „}” po starcie (styl laboratoriów)
-        const rest = c.slice(m.index), end = rest.search(/\n\}\)?[;.]?/), body = end < 0 ? rest : rest.slice(0, end);
+        const rest = c.slice(m.index), line = rest.slice(0, rest.indexOf('\n') >>> 0), end = /;\s*$/.test(line) ? line.length : rest.search(/\n\}\)?[;.]?/), body = end < 0 ? rest : rest.slice(0, end);   // jednowierszowa obsługa kończy się średnikiem
         if (/\bawait\b/.test(body) && !/\brunMeasure\(|\bfinally\b/.test(body)) out.push({ line: lineOf(c, m.index), msg: 'measurement with await but no runMeasure()/finally — an error leaves the lab half-changed and the button off' });
       }
       return out;
@@ -141,13 +141,13 @@ export const RULES = [
         if (/\b(?:const|let|var)\s+$/.test(pre)) continue;   // świeża zmienna, nie pamięć
         const kept = m[2] !== '=' || new RegExp(`if\\s*\\(\\s*!?${x}\\s*\\)|${x}\\s*(?:\\|\\||\\?\\?)\\s*\\(?\\s*$`).test(pre); if (!kept) continue;
         // po błędzie zapomniana: x = null / undefined albo delete x, w catch, w drugiej funkcji then albo w finally
-        if (new RegExp(`(?:catch|finally|=>)[^;]{0,120}(?:;[^;]{0,120}){0,3}(?:\\b${x}\\s*=\\s*(?:null|undefined)|delete\\s+${x})`).test(c.slice(m.index))) continue;
+        if (new RegExp(`(?:\\bcatch\\b|\\bonerror\\b|\\bfinally\\b|\\.then\\([\\s\\S]{0,200}?\\},\\s*(?:async\\s*)?(?:\\([\\w$\\s,]*\\)|[\\w$]+)\\s*=>)[^;]{0,160}(?:;[^;]{0,160}){0,4}(?:\\b${x}\\s*=\\s*(?:null|undefined)|delete\\s+${x})`).test(c.slice(m.index).replace(/\s+/g, ' '))) continue;
         out.push({ line: lineOf(c, m.index), msg: `${m[1]}: a failed promise is kept for good — forget it on failure (.catch((e) => { ${m[1]} = null; throw e; }))` });
       }
       return out;
     },
     samples: {
-      bad: ["let ready = null;\nexport function load() {\n  if (ready) return ready;\n  ready = (async () => { await one(); })();\n  return ready;\n}", "loaded[v] ||= import(VIEWS[v]);", "(tex || (tex = import(P))).then((t) => t.go());"],
+      bad: ["let ready = null;\nexport function load() {\n  if (ready) return ready;\n  ready = (async () => { await one(); })();\n  return ready;\n}", "loaded[v] ||= import(VIEWS[v]);", "(tex || (tex = import(P))).then((t) => t.go());", "let mod = null; mod ||= import(P);\nconst clear = () => { mod = null; };"],
       good: ["let ready = null;\nexport function load() {\n  if (!ready) ready = (async () => { await one(); })().catch((e) => { ready = null; throw e; });\n  return ready;\n}",
         "loaded[v] ||= import(VIEWS[v]).catch((e) => { delete loaded[v]; throw e; });", "const mod = await import(P);", "if (busy) return; busy = (async () => { await work(); })(); try { await busy; } finally { busy = null; }"],
     },
@@ -159,12 +159,12 @@ export const RULES = [
     applies: (p) => /^(js|editor\/js)\/.*\.m?js$/.test(p),
     check(src) {
       const c = code(src), out = [];
-      for (const m of c.matchAll(/(?<![\w.])smoothstep\(\s*(-?(?:\d+\.\d*|\.\d+))\s*,\s*(-?(?:\d+\.\d*|\.\d+))\s*,/g)) if (+m[1] >= +m[2]) out.push({ line: lineOf(c, m.index), msg: `smoothstep(${m[1]}, ${m[2]}, …) — write 1.0 - smoothstep(${m[2]}, ${m[1]}, …)` });
+      for (const m of c.matchAll(/(?<![\w.])smoothstep\(\s*(-?(?:\d+\.\d*(?:e[-+]?\d+)?|\.\d+(?:e[-+]?\d+)?|\d+e[-+]?\d+)f?)\s*,\s*(-?(?:\d+\.\d*(?:e[-+]?\d+)?|\.\d+(?:e[-+]?\d+)?|\d+e[-+]?\d+)f?)\s*,/gi)) if (parseFloat(m[1]) >= parseFloat(m[2])) out.push({ line: lineOf(c, m.index), msg: `smoothstep(${m[1]}, ${m[2]}, …) — write 1.0 - smoothstep(${m[2]}, ${m[1]}, …)` });
       return out;
     },
     samples: {
-      bad: ['const f = `float a = smoothstep(1.0, 0.25, d);`;', 'x = "c *= smoothstep(0.5, -0.1, r)";', '`smoothstep(0.5, 0.5, x)`'],
-      good: ['const f = `float a = 1.0 - smoothstep(0.25, 1.0, d);`;', '`smoothstep(-0.4, 0.1, depth)`', '// smoothstep(1.0, 0.0, x) in a comment', '`smoothstep(a, b, x)`'],
+      bad: ['const f = `float a = smoothstep(1.0, 0.25, d);`;', 'x = "c *= smoothstep(0.5, -0.1, r)";', '`smoothstep(0.5, 0.5, x)`', '`smoothstep(1e0, 0.0, a)`'],
+      good: ['`smoothstep(1e-3, 2.5e-2, a)`', 'const f = `float a = 1.0 - smoothstep(0.25, 1.0, d);`;', '`smoothstep(-0.4, 0.1, depth)`', '// smoothstep(1.0, 0.0, x) in a comment', '`smoothstep(a, b, x)`'],
     },
   },
   {
@@ -195,9 +195,9 @@ export const RULES = [
       const first = scripts(src)[0]; if (!first) return [];
       const log = /(^|\/)ui\/shell\/log\.js([?#]|$)/.test(first.src || ''), line = lineOf(src, first.index);
       if (!log) return [{ line, msg: `first script is ${first.tag} — ui/shell/log.js must come first` }];
-      return first.type === 'classic' && !first.defer && !first.async ? [] : [{ line, msg: `${first.tag} — ui/shell/log.js must run at once, before the other scripts (no defer, async or type="module")` }];
+      return first.type === 'classic' && !first.defer && !first.async && !first.nomodule ? [] : [{ line, msg: `${first.tag} — ui/shell/log.js must run at once, before the other scripts (no defer, async, nomodule or type="module")` }];
     },
-    samples: { bad: ['<script src="ui/data/' + 'versions.js"></script><script src="ui/shell/' + 'log.js"></script>', '<script defer src="ui/shell/' + 'log.js"></script><script src="ui/data/' + 'versions.js"></script>'],
+    samples: { bad: ['<script src="ui/data/' + 'versions.js"></script><script src="ui/shell/' + 'log.js"></script>', '<script defer src="ui/shell/' + 'log.js"></script><script src="ui/data/' + 'versions.js"></script>', '<script nomodule src="ui/shell/' + 'log.js"></script><script type="module" src="js/' + 'a.js"></script>'],
       good: ['<script src="../ui/shell/' + 'log.js"></script><script src="../ui/data/' + 'catalog.js"></script>', "<script type='application/ld+json'>{}</script><script src='ui/shell/" + "log.js'></script>"] },
   },
 ];

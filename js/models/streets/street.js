@@ -1,6 +1,6 @@
 // StreetKit — ulica po linii (buildStreet), skrzyżowanie (buildCrossing) i miejsca wzdłuż trasy (alongStreet).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { geo, line, mesh, ribbon, sample, wall } from './geom.js';
+import { at, geo, line, mesh, ribbon, sample, wall } from './geom.js';
 import { PROFILES, paint, surface } from './surfaces.js';
 
 /** Ulica po linii: jezdnia, oznakowanie, krawężniki, chodniki, zieleń — po obu stronach. */
@@ -45,7 +45,7 @@ function ringXZ(cx, cz, r0, r1, a0, a1, y, tile, seg = 20) {
   for (let i = 0; i <= seg; i++) {
     const t = a0 + (a1 - a0) * i / seg;
     for (const r of [r0, r1]) { const x = cx + Math.cos(t) * r, z = cz + Math.sin(t) * r; P.push(x, y, z); N.push(0, 1, 0); U.push(x / tile, z / tile); }
-    if (i) { const k = i * 2; if (a1 > a0) I.push(k - 2, k, k - 1, k - 1, k, k + 1); else I.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    if (i) { const k = i * 2, tri = a1 > a0 ? [k - 2, k, k - 1, k - 1, k, k + 1] : [k - 2, k - 1, k, k - 1, k + 1, k]; I.push(...(r0 > 0 ? tri : a1 > a0 ? [k - 1, k, k + 1] : [k - 1, k + 1, k])); }   // pełny wycinek (r0 = 0): jeden trójkąt na krok
   }
   return geo(P, N, U, I);
 }
@@ -85,7 +85,7 @@ export function buildCrossing(profile = PROFILES.city, { arms = 4, arm = 30, cor
   g.add(mesh(sq, road, false));
   for (let i = 0; i < 4; i++) {
     const a = ALL[i], b = ALL[(i + 1) % 4], sx = a[0] + b[0], sz = a[1] + b[1], cx = sx * R0, cz = sz * R0;
-    if (!pr.strips.length) continue;   // przekrój bez poboczy: naroże zostaje jezdnią
+    if (!pr.strips.length || !(corner > 0) && has(i) && has(i + 1)) continue;   // przekrój bez poboczy: naroże zostaje jezdnią; promień 0: krawężniki wlotów stykają się w rogu, łuku nie ma
     if (has(i) && has(i + 1)) {
       // naroże między dwoma wlotami: pasy przekroju po łuku wokół (cx, cz), od krawężnika (r = corner) do środka
       const a0 = Math.atan2(0, -sx), a1 = Math.atan2(-sz, 0);
@@ -124,7 +124,7 @@ export function buildCrossing(profile = PROFILES.city, { arms = 4, arm = 30, cor
 export function alongStreet(points, every = 30, offset = 8, start = every / 2) {
   const S = sample(points, 0.5), out = [];
   for (let d = start; d < S.L; d += every) {
-    const q = S.pts.reduce((b, p) => (Math.abs(p.s - d) < Math.abs(b.s - d) ? p : b), S.pts[0]);
+    const q = at(S, d);
     const x = q.p.x + q.nx * offset, z = q.p.z + q.nz * offset;
     out.push({ x, z, rot: Math.atan2(-q.nx * Math.sign(offset), -q.nz * Math.sign(offset)) });
   }

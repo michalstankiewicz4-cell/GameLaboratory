@@ -277,7 +277,7 @@ function lakes(o, rooms, sample, cell, R) {
     const isLava = R() < o.lava, L = isLava ? out.lava : out.water, pos = L.pos, ind = L.ind;
     const [c, rad] = rooms[r], ry = rad / 1.5, level = c.y - ry * (0.55 + R() * 0.2), ext = rad * 1.3, st = cell;
     const n = Math.ceil(ext * 2 / st) + 1, base = pos.length / 3, air = new Uint8Array(n * n);
-    if (isLava) out.glows.push([c.x, level + ry * 0.45, c.z, rad]);
+    const had = ind.length;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = c.x - ext + i * st, z = c.z - ext + j * st;
       air[i + j * n] = sample(x, level, z) < -0.05 ? 1 : 0;
@@ -287,6 +287,7 @@ function lakes(o, rooms, sample, cell, R) {
       const a = i + j * n;
       if (air[a] && air[a + 1] && air[a + n] && air[a + n + 1]) ind.push(base + a, base + a + n, base + a + 1, base + a + 1, base + a + n, base + a + n + 1);
     }
+    if (isLava && ind.length > had) out.glows.push([c.x, level + ry * 0.45, c.z, rad]);   // światło tylko nad lawą, która jest
   }
   const geo = ({ pos, ind }) => {
     if (!ind.length) return null;
@@ -316,7 +317,9 @@ export function buildCave(opts = {}) {
   // komórka: skończona i dodatnia (zły zapis: 0, ujemna, tekst — domyślna), dobór najwyżej 200 kroków
   let cell = Number.isFinite(o.cell) && o.cell > 0.05 ? o.cell : CAVE_DEFAULTS.cell; const ext = max.clone().sub(min);
   for (let it = 0; it < 200 && (ext.x / cell) * (ext.y / cell) * (ext.z / cell) > 2.4e6; it++) cell *= 1.1;
-  const nx = Math.ceil(ext.x / cell) + 2, ny = Math.ceil(ext.y / cell) + 2, nz = Math.ceil(ext.z / cell) + 2;
+  // prawdziwa liczba próbek (zaokrąglenie i zapas każdego wymiaru) — bardzo wydłużona jaskinia dalej rośnie, a niemożliwa kończy się błędem przed tablicą
+  const side = (v) => Math.ceil(v / cell) + 2; for (let it = 0; it < 400 && side(ext.x) * side(ext.y) * side(ext.z) > 4e6; it++) cell *= 1.1;
+  const nx = side(ext.x), ny = side(ext.y), nz = side(ext.z); if (!(nx * ny * nz <= 4e6)) throw new Error('cave: too big to build — make it shorter or narrower');
   const field = new Float32Array(nx * ny * nz), amp = o.rough * o.width * 0.35, fq = 0.9 / o.width;
   const k = o.width * 0.6;
   for (let kk = 0; kk < nz; kk++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {

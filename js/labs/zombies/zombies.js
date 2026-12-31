@@ -6,7 +6,7 @@ import { OUTFITS, ANIMS, DIRS, randomZombie, renderZombieAsync } from '../../mod
 import { PixelImage, autoPalette, quantize, outline, removeOrphans, modeDownsample, halve, toCanvas, sheet } from '../../render/pixel/core.js';
 import { encodeGIF } from '../../render/pixel/gif.js';
 import { zip } from '../../render/pixel/zip.js';
-import { pick, rangeChoices } from '../shared/saved.js';
+import { pick, rangeChoices, wholeOf } from '../shared/saved.js';
 import { pngBlob, savePNG } from '../shared/png.js';
 
 const $ = (id) => document.getElementById(id);
@@ -236,7 +236,7 @@ bind('pitch', 'pitch', (v) => v + '°'); bind('lightAz', 'lightAz', (v) => v + '
 bind('foot', 'foot', (v) => v + ' px'); bind('ppu', 'ppu', null, true, () => {});
 bind('px', 'px', (v) => v + ' px'); bind('colours', 'colours', (v) => v); bind('outline', 'outline', null, false);
 bind('animFps', 'fps', (v) => v + ' fps', true, () => {});
-$('seed').onchange = () => { Z = randomZombie(Math.max(1, +$('seed').value | 0)); zombieUI(); save(); changed(); };
+$('seed').onchange = () => { Z = randomZombie(wholeOf($('seed'), 1)); zombieUI(); save(); changed(); };
 $('another').onclick = () => { Z = randomZombie(1 + Math.floor(Math.random() * 99999)); zombieUI(); save(); changed(); };
 $('start').onclick = $('startIn').onclick = () => run();
 // back to the defaults: the saved settings and zombie are forgotten and the page starts afresh

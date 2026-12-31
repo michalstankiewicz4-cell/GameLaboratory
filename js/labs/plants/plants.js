@@ -18,7 +18,7 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
-import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
+import { loadState, pick, rangeChoices, ownKey, wholeOf } from '../shared/saved.js';
 import { barkSwitch } from '../shared/bark-switch.js';   // kora: dawna / nowa (porównanie)
 barkSwitch();
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -209,11 +209,11 @@ for (const [k, [fmt, fn]] of Object.entries(RANGES)) {
   r.addEventListener('input', () => { S[k] = +r.value; o.textContent = fmt(+r.value); fn(+r.value); });
 }
 $('species').value = S.species; $('species').onchange = () => { S.species = $('species').value; buildSpecimen(); save(); };
-$('seed').value = S.seed; $('seed').onchange = () => { S.seed = Math.max(1, +$('seed').value | 0); buildSpecimen(); save(); };
+$('seed').value = S.seed; $('seed').onchange = () => { S.seed = wholeOf($('seed'), S.seed); buildSpecimen(); save(); };
 $('another').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 9999); $('seed').value = S.seed; buildSpecimen(); save(); };
 $('compare').checked = S.compare; $('compare').onchange = () => { S.compare = $('compare').checked; buildSpecimen(); save(); };
 $('biome').value = S.biome; $('biome').onchange = () => { S.biome = $('biome').value; buildLand(); save(); };
-$('mapSeed').value = S.mapSeed; $('mapSeed').onchange = () => { S.mapSeed = Math.max(0, +$('mapSeed').value | 0); buildLand(); save(); };
+$('mapSeed').value = S.mapSeed; $('mapSeed').onchange = () => { S.mapSeed = wholeOf($('mapSeed'), S.mapSeed); buildLand(); save(); };
 $('newMap').onclick = () => { S.mapSeed = Math.floor(Math.random() * 1e5); $('mapSeed').value = S.mapSeed; buildLand(); save(); };
 $('impostors').checked = S.impostors; $('impostors').onchange = () => { S.impostors = $('impostors').checked; applyVeg(); save(); };
 $('weather').value = S.weather; $('weather').onchange = () => { wxNow = null; S.weather = $('weather').value; updateSky(); save(); };

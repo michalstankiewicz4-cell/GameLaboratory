@@ -11,7 +11,8 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
-import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
+import { disposeObject } from '../../render/dispose.js';
+import { loadState, pick, rangeChoices, ownKey, wholeOf } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
 const $ = (id) => document.getElementById(id);
@@ -55,15 +56,16 @@ let shown = { tris: 0, size: [1, 1, 1], info: null, ms: 0, count: 0 };
 // geometrie i bufory instancji pola (materiały RockKit — wspólne, zostają)
 function clearHolder() { holder.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); holder.clear(); }
 function wire(m) { m.wireframe = S.wire; return m; }
-function buildSpecimen() {
+// the builders fill a new group `to`; it takes the place of the old one only when it is whole
+function buildSpecimen(to) {
   const t0 = performance.now(), g = rockGeometry(spec()), mesh = new THREE.Mesh(g, wire(rockMaterial(S.kind)));
-  mesh.castShadow = mesh.receiveShadow = true; holder.add(mesh);
-  shown = { tris: g.index.count / 3, size: g.userData.size, info: rockInfo(spec(), g), ms: performance.now() - t0, count: 1 };
+  mesh.castShadow = mesh.receiveShadow = true; to.add(mesh);
+  return { tris: g.index.count / 3, size: g.userData.size, info: rockInfo(spec(), g), ms: performance.now() - t0, count: 1 };
 }
 // a boulder field: sizes from a power law (many small, few large), scree in drifts around the boulders; 8 variants of
 // each shape drawn instanced, and no two stones alike: each is stretched along its own axes, leans a little and gets
 // its own shade (instance colour)
-function buildField() {
+function buildField(to) {
   const t0 = performance.now();
   let s = (S.fSeed | 0) * 7 + 1; const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   const R = 40, shapes = ['boulder', 'block', 'slab'], V = 8;
@@ -96,18 +98,22 @@ function buildField() {
       M.compose(P.set(p[1], -lean * p[3] * 0.15, p[2]), Q, Sc); im.setMatrixAt(i, M);
       const v = 0.88 + r() * 0.24, w = (r() - 0.5) * 0.08; im.setColorAt(i, C.setRGB(v * (1 + w), v, v * (1 - w)));
     });
-    im.castShadow = im.receiveShadow = true; holder.add(im);
+    im.castShadow = im.receiveShadow = true; to.add(im);
     tris += g.index.count / 3 * list.length;
   }
-  shown = { tris, size: [2 * R, S.fMax, 2 * R], info: null, ms: performance.now() - t0, count: place.length };
+  return { tris, size: [2 * R, S.fMax, 2 * R], info: null, ms: performance.now() - t0, count: place.length };
 }
+// → true, or false when the build failed: then the rock on the stage, its numbers and the saved settings stay as they were
+const BUILT = ['mode', 'wire', ...ROCK_KEYS, ...Object.keys(S_DEF).filter((k) => /^f[A-Z]/.test(k))];   // settings the build uses
+let built = null, failed = null;
 function rebuild(reframe) {
-  clearHolder();
-  try { if (S.mode === 'field') buildField(); else buildSpecimen(); status(''); } catch (e) { status(e.message); console.error(e); }
+  const next = new THREE.Group(); let made; failed = null;
+  try { made = S.mode === 'field' ? buildField(next) : buildSpecimen(next); } catch (e) { disposeObject(next, { materials: false }); failed = e; status(e.message); console.error(e); if (built) { Object.assign(S, built); showControls(); } return false; }
+  clearHolder(); holder.add(...next.children); shown = made; built = Object.fromEntries(BUILT.map((k) => [k, S[k]])); status('');
   window.LabPerf.model(holder, shown.ms);
   info();
   if (reframe) frameCam();
-  save();
+  save(); return true;
 }
 function info() {
   const K = ROCK_KINDS[S.kind], SH = ROCK_SHAPES[S.shape];
@@ -141,19 +147,22 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY)
 
 /* ---------------- panels ---------------- */
 const MODES = { specimen: 'Specimen', field: 'Field' };
-function setMode(m) {
-  S.mode = MODES[m] ? m : 'specimen';
-  [...$('modes').children].forEach((b) => b.classList.toggle('on', b.dataset.m === S.mode));
-  $('shape').disabled = S.mode === 'field';
-  rebuild(true);
+const showMode = () => { [...$('modes').children].forEach((b) => b.classList.toggle('on', b.dataset.m === S.mode)); $('shape').disabled = S.mode === 'field'; };
+function setMode(m) { S.mode = Object.hasOwn(MODES, m) ? m : 'specimen'; showMode(); return rebuild(true); }
+// the controls from the state
+function showControls() {
+  showMode(); $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed; $('fSeed').value = S.fSeed; $('wire').checked = S.wire;
+  for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
 }
+// new values in one step: the state and the controls, then the build; a failed build throws and leaves everything as before
+function take(v, mode) { Object.assign(S, v); showControls(); if (!(S.mode !== mode ? setMode(mode) : rebuild(true))) throw failed; }
 $('modes').replaceChildren(...Object.entries(MODES).map(([k, v]) => { const b = el('button', { type: 'button', textContent: v }); b.dataset.m = k; b.onclick = () => setMode(k); return b; }));
 $('kind').replaceChildren(...Object.entries(ROCK_KINDS).map(([k, v]) => el('option', { value: k, textContent: v.name })));
 $('shape').replaceChildren(...Object.entries(ROCK_SHAPES).map(([k, v]) => el('option', { value: k, textContent: v.name })));
 $('kind').value = S.kind; $('shape').value = S.shape;
 $('kind').onchange = () => { S.kind = $('kind').value; rebuild(false); };
 $('shape').onchange = () => { S.shape = $('shape').value; rebuild(true); };
-$('seed').value = S.seed; $('seed').onchange = () => { S.seed = Math.max(1, Math.round(+$('seed').value || 1)); $('seed').value = S.seed; rebuild(false); };
+$('seed').value = S.seed; $('seed').onchange = () => { S.seed = wholeOf($('seed'), S.seed); rebuild(false); };
 $('another').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 99998); $('seed').value = S.seed; rebuild(false); };
 const fmt = { size: (v) => (v < 1 ? `${Math.round(v * 100)} cm` : `${(+v).toFixed(2)} m`), detail: (v) => `× ${(+v).toFixed(2)}`, moss: (v) => `${Math.round(v * 100)} %`, lichen: (v) => `${Math.round(v * 100)} %`,
   fDensity: (v) => `${Math.round(v * 100)} %`, fMax: (v) => `${(+v).toFixed(2)} m`, fScree: (v) => `${Math.round(v * 100)} %` };
@@ -162,7 +171,7 @@ for (const [k, f] of Object.entries(fmt)) {
   $(k).oninput = () => { S[k] = +$(k).value; $(k + 'V').textContent = f(S[k]); };
   $(k).onchange = () => rebuild(k === 'size' || k === 'fMax');
 }
-$('fSeed').value = S.fSeed; $('fSeed').onchange = () => { S.fSeed = Math.max(1, Math.round(+$('fSeed').value || 1)); $('fSeed').value = S.fSeed; rebuild(false); };
+$('fSeed').value = S.fSeed; $('fSeed').onchange = () => { S.fSeed = wholeOf($('fSeed'), S.fSeed); rebuild(false); };
 $('wire').checked = S.wire; $('wire').onchange = () => { S.wire = $('wire').checked; rebuild(false); };
 $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => el('option', { value: k, textContent: w.label || k })));
 $('weather').value = S.weather; $('weather').onchange = () => { wxNow = null; S.weather = $('weather').value; updateSky(); save(); };
@@ -183,10 +192,7 @@ function loadRock(n) {
   // na kopii: brak pola — wartość domyślna (nie z oglądanej próbki), złe pole — zapis odrzucony w całości
   const next = { ...ROCK_DEFAULTS }, bad = pick(next, S_DEF, Object.fromEntries(ROCK_KEYS.filter((k) => a[k] != null).map((k) => [k, a[k]])), CHOICES);
   if (bad.length) throw new Error(`saved rock "${n}" has bad fields: ${bad.join(', ')}`);
-  Object.assign(S, next);
-  $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed;
-  for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
-  if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true);
+  take(next, 'specimen');
   return spec();
 }
 $('saveRock').onclick = () => { try { status(`Saved "${saveRock($('saveName').value)}".`); } catch (e) { status(e.message); } };
@@ -204,15 +210,15 @@ function saveField(n) { if (n != null && typeof n !== 'string') throw new Error(
 function loadField(n) {
   if (typeof n !== 'string') throw new Error('load: the name is a text'); const a = getAsset('rocks', n); if (!a) throw new Error(`no saved rocks "${n}"`);
   const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', moss: 'moss', lichen: 'lichen', seed: 'fSeed' };
-  pick(S, S_DEF, Object.fromEntries(Object.entries(map).filter(([k]) => a[k] != null).map(([k, sk]) => [sk, +a[k]])), CHOICES);
-  for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); }
-  $('fSeed').value = S.fSeed;
-  if (S.mode !== 'field') setMode('field'); else rebuild(true);
+  // jak pojedyncza skała: brak pola — wartość domyślna, złe pole — zapis odrzucony w całości (wynik nie zależy od tego, co było otwarte)
+  const next = Object.fromEntries(Object.values(map).map((k) => [k, S_DEF[k]])), bad = pick(next, S_DEF, Object.fromEntries(Object.entries(map).filter(([k]) => a[k] != null).map(([k, sk]) => [sk, a[k]])), CHOICES);
+  if (bad.length) throw new Error(`saved rocks "${n}" have bad fields: ${bad.join(', ')}`);
+  take(next, 'field');
   return fieldOf();
 }
 $('saveField').onclick = () => { try { status(`Saved "${saveField($('fieldName').value)}".`); } catch (e) { status(e.message); } };
 $('delField').onclick = () => { const n = $('fieldSel').value; if (!n) return; if (!removeAsset('rocks', n)) { status('Not deleted: the browser did not let me save (storage full or blocked).'); return; } fillFields(); status(`Deleted "${n}".`); };
-$('fieldSel').onchange = () => { const n = $('fieldSel').value; if (n) { $('fieldName').value = n; loadField(n); } };
+$('fieldSel').onchange = () => { const n = $('fieldSel').value; if (n) try { loadField(n); $('fieldName').value = n; } catch (e) { status(e.message); } };
 fillFields();
 
 /* ---------------- loop ---------------- */
@@ -249,9 +255,9 @@ function apiValue(k, v, slider = k) {
 window.RocksApi = {
   kinds: Object.fromEntries(Object.entries(ROCK_KINDS).map(([k, v]) => [k, v.name])),
   shapes: Object.fromEntries(Object.entries(ROCK_SHAPES).map(([k, v]) => [k, v.name])),
-  make(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('make: an object of settings'); const v = {}; for (const k of ROCK_KEYS) if (o[k] != null) v[k] = typeof ROCK_DEFAULTS[k] === 'boolean' ? !!o[k] : apiValue(k, o[k]); Object.assign(S, v); $('kind').value = S.kind; $('shape').value = S.shape; $('seed').value = S.seed; for (const [k, f] of Object.entries(fmt)) { $(k).value = S[k]; $(k + 'V').textContent = f(S[k]); } if (S.mode !== 'specimen') setMode('specimen'); else rebuild(true); return window.RocksApi.info(); },
-  field(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('field: an object { density, max, scree, seed }'); const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', seed: 'fSeed' }, v = {}; for (const [a, b] of Object.entries(map)) if (o[a] != null) v[b] = apiValue(b, o[a]); Object.assign(S, v); setMode('field'); return window.RocksApi.info(); },
-  info: () => ({ mode: S.mode, spec: spec(), tris: Math.round(shown.tris), stones: shown.count, ...(shown.info ? { size: shown.info.size, volume: +shown.info.volume.toFixed(4), mass: Math.round(shown.info.mass) } : {}) }),
+  make(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('make: an object of settings'); const v = {}; for (const k of ROCK_KEYS) if (o[k] != null) v[k] = typeof ROCK_DEFAULTS[k] === 'boolean' ? !!o[k] : apiValue(k, o[k]); take(v, 'specimen'); return window.RocksApi.info(); },
+  field(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('field: an object { density, max, scree, seed }'); const map = { density: 'fDensity', max: 'fMax', scree: 'fScree', seed: 'fSeed' }, v = {}; for (const [a, b] of Object.entries(map)) if (o[a] != null) v[b] = apiValue(b, o[a]); take(v, 'field'); return window.RocksApi.info(); },
+  info: () => ({ mode: S.mode, spec: spec(), tris: Math.round(shown.tris), stones: shown.count, ...(shown.info ? { size: [...shown.info.size], volume: +shown.info.volume.toFixed(4), mass: Math.round(shown.info.mass) } : {}) }),
   get: spec,
   save: (n) => ({ saved: saveRock(n) }), load: (n) => loadRock(n), saved: () => listAssets('rock'),
   // rocks for a scene's terrain (the "rocks" asset): saveField(name), loadField(name), fields()

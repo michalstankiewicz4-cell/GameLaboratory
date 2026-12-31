@@ -5,7 +5,8 @@
 //     na płycie — warstwa 0; cegła musi stać choć jednym polem na cegle niżej. Zaprawa: spoina wsporna pod każdą cegłą
 //     (do połowy spoiny w stronę sąsiada, cofnięta 3 mm od lica tam, gdzie lico jest odkryte) i spoiny czołowe między
 //     sąsiadami w warstwie (cofnięte 3 mm) — jedna bryła przeliczana po każdej zmianie;
-//   deski: siatka 10 mm, leżą na tym, w co celuje kursor (płyta, cegła, inna deska), płasko albo na sztorc;
+//   deski: siatka 10 mm, leżą na tym, w co celuje kursor (płyta, cegła, inna deska), płasko albo na sztorc; deska z zapisu
+//     też musi na czymś leżeć, a po usunięciu ostatniej podpory znika tak jak cegła;
 //   posadzki: na płycie, siatka modułu (element + fuga), deski i panele z przesunięciem o 1/3 długości.
 // Kolizje: prostopadłościany obrysów (bez stykających się ścian). createBuilder({ group }) → { candidate, place, remove, … }
 // Zapis jako dane (lista elementów, zasób „masonry” — mur pod nazwą): encodeElements(els) → lista, placeElements(B, lista),
@@ -73,9 +74,12 @@ export function createBuilder({ group }) {
     const c = { kind: 'board', species: sel.species, t, w, L, rot: sel.rot, edge: !!sel.edge, box, pos: new THREE.Vector3(cx, y0 + sy / 2, cz) };
     return checkBoard(c);
   }
+  // czy deska na czymś leży: spód na płycie albo na wierzchu innego elementu (choć częścią)
+  const rests = (box, skip) => box.min.y < 0.005 || els.some((q) => q !== skip && Math.abs(q.box.max.y - box.min.y) < 0.005 && q.box.min.x < box.max.x - 1e-4 && q.box.max.x > box.min.x + 1e-4 && q.box.min.z < box.max.z - 1e-4 && q.box.max.z > box.min.z + 1e-4);
   // deska i posadzka na swoim miejscu: kolizje i wysokość (ręką i z zapisu)
   function checkBoard(c) {
     if (c.box.min.y < -0.001) return { ...c, ok: false, why: 'Deska nie leży pod płytą.' };
+    if (!rests(c.box)) return { ...c, ok: false, unsupported: true, why: 'Deska nie ma na czym leżeć.' };
     if (overlaps(c.box)) return { ...c, ok: false, why: 'Koliduje z innym elementem.' };
     return { ...c, ok: true };
   }
@@ -98,8 +102,10 @@ export function createBuilder({ group }) {
   }
 
   /* ---------------- stawianie i usuwanie ---------------- */
-  function place(c, { variant } = {}) {
+  // kandydat sprawdzony jeszcze raz w chwili stawiania (mógł być użyty albo coś stanęło na jego miejscu); fresh — sprawdzony przed chwilą
+  function place(c, { variant, fresh = false } = {}) {
     if (!c || !c.ok) return null;
+    if (!fresh && !(c.kind === 'brick' ? validate(c) : c.kind === 'board' ? checkBoard(c) : checkFloor(c)).ok) return null;
     let mesh, e;
     if (c.kind === 'brick') {
       mesh = BK.brick(c.type, c.fmt, variant ?? (seq * 7 + c.i * 3 + c.j * 5 + c.k * 11) % 5);
@@ -119,16 +125,17 @@ export function createBuilder({ group }) {
     if (e.kind === 'brick') rebuildMortar();
     return e;
   }
-  // usuwa element; cegły wyżej, które straciły całe podparcie (ta sama zasada co validate), znikają razem z nim
+  // usuwa element; cegły i deski wyżej, które straciły całe podparcie (ta sama zasada co validate i checkBoard), znikają razem z nim
   // → lista usuniętych (pierwszy — e)
   function remove(e) {
     const i = els.indexOf(e); if (i < 0) return [];
     const out = [];
     const drop = (q) => {
       const n = els.indexOf(q); if (n < 0) return;
-      els.splice(n, 1); group.remove(q.mesh); out.push(q);
+      els.splice(n, 1); group.remove(q.mesh); if (q.kind === 'board') BK.releaseBoard(q.mesh); out.push(q);
+      for (const u of els.filter((x) => x.kind === 'board' && Math.abs(x.box.min.y - q.box.max.y) < 0.005 && !rests(x.box, x))) drop(u);   // deski, które leżały tylko na nim
       if (q.kind !== 'brick') return;
-      for (let a = 0; a < q.nx; a++) for (let b = 0; b < q.nz; b++) cells.delete(key(q.i + a, q.j + b, q.k));
+      for (let a = 0; a < q.nx; a++) for (let b = 0; b < q.nz; b++) { const f = key(q.i + a, q.j + b, q.k); if (cells.get(f) === q) cells.delete(f); }
       const above = new Set();
       for (let a = 0; a < q.nx; a++) for (let b = 0; b < q.nz; b++) { const u = cells.get(key(q.i + a, q.j + b, q.k + 1)); if (u) above.add(u); }
       for (const u of above) {
@@ -140,7 +147,7 @@ export function createBuilder({ group }) {
     if (out.some((q) => q.kind === 'brick')) rebuildMortar();
     return out;
   }
-  function clear() { for (const e of [...els]) { group.remove(e.mesh); } els.length = 0; cells.clear(); rebuildMortar(); }
+  function clear() { for (const e of [...els]) { group.remove(e.mesh); if (e.kind === 'board') BK.releaseBoard(e.mesh); } els.length = 0; cells.clear(); rebuildMortar(); }
   // spoiny: wsporna pod każdą cegłą i czołowe między sąsiadami w warstwie
   function rebuildMortar() {
     const boxes = [], R = 0.003, H = JOINT / 2;
@@ -188,7 +195,7 @@ export function encodeElements(els) {
 // element z zapisu jest poprawny: znany rodzaj, typ ze słownika (własny klucz), liczby skończone, obrót 0–3
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), fin = (v) => typeof v === 'number' && Number.isFinite(v);
 const fmtOk = (f) => typeof f === 'number' && Object.hasOwn(BK.FORMATS, String(f));   // format cegły to liczba (1, 0.75, 0.5, 0.25), klucze FORMATS — jej zapis
-const rotOk = (r) => Number.isInteger(r) && r >= 0 && r <= 3, posOk = (p) => Array.isArray(p) && p.length === 3 && p.every((v) => fin(v) && Math.abs(v) < 100);
+const rotOk = (r) => Number.isInteger(r) && r >= 0 && r <= 3, posOk = (p) => Array.isArray(p) && p.length === 3 && Array.from(p).every((v) => fin(v) && Math.abs(v) < 100);
 export function elementOk(q) {
   if (!q || typeof q !== 'object') return false;
   if (q.k === 'b') return own(BK.BRICKS, q.type) && fmtOk(q.fmt) && rotOk(q.rot) && [q.i, q.j, q.c].every((v) => Number.isInteger(v) && Math.abs(v) < 1e4);
@@ -198,26 +205,26 @@ export function elementOk(q) {
 }
 // stawia elementy z listy (niepoprawne pomija — elementOk); zwraca liczbę postawionych
 // te same zasady co przy układaniu ręką: bez kolizji, posadzka na wierzchu płyty (z fugą), deska nie pod płytą; cegła, której
-// podpora stoi na liście dalej, czeka na nią (na końcu, warstwami od dołu)
+// (deska), której podpora stoi na liście dalej, czeka na nią (na końcu, od dołu)
 export function placeElements(B, list) {
   let n = 0; const later = [];
-  const all = Array.isArray(list) ? list : [];
+  const all = Array.isArray(list) ? list : [], low = (q) => (q.k === 'b' ? q.c * COURSE : q.p[1] - (q.edge ? q.w : q.t) / 2);
   for (let i = 0; i < all.length + later.length; i++) {
-    if (i === all.length) later.sort((a, b) => a.c - b.c);
+    if (i === all.length) later.sort((a, b) => low(a) - low(b));
     const q = i < all.length ? all[i] : later[i - all.length];
     if (!elementOk(q)) continue;
     if (q.k === 'b') {
       // ta sama kontrola co przy murowaniu ręką (nad płytą, wolne pole, podparcie, bez kolizji) — zły zapis nie postawi cegły w powietrzu
       const [nx, nz] = B.footprint(q.fmt, q.rot), c = B.validate({ kind: 'brick', type: q.type, fmt: q.fmt, rot: q.rot, i: q.i, j: q.j, k: q.c, nx, nz });
-      if (c.ok) { if (B.place(c)) n++; } else if (c.unsupported && i < all.length) later.push(q);
+      if (c.ok) { if (B.place(c, { fresh: true })) n++; } else if (c.unsupported && i < all.length) later.push(q);
     } else if (q.k === 'd') {
       const dims = q.edge ? [q.L, q.w, q.t] : [q.L, q.t, q.w], sx = q.rot % 2 ? dims[2] : dims[0], sz = q.rot % 2 ? dims[0] : dims[2], p = new THREE.Vector3().fromArray(q.p);
       const c = B.checkBoard({ kind: 'board', species: q.species, t: q.t, w: q.w, L: q.L, rot: q.rot, edge: !!q.edge, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, p.y - dims[1] / 2, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, p.y + dims[1] / 2, p.z + sz / 2)) });
-      if (c.ok && B.place(c)) n++;
+      if (c.ok) { if (B.place(c, { fresh: true })) n++; } else if (c.unsupported && i < all.length) later.push(q);
     } else if (q.k === 'f') {
       const F = BK.FLOORS[q.type], p = new THREE.Vector3().fromArray(q.p), sx = q.rot % 2 ? F.W : F.L, sz = q.rot % 2 ? F.L : F.W;
       const c = B.checkFloor({ kind: 'floor', type: q.type, rot: q.rot, pos: p, box: new THREE.Box3(new THREE.Vector3(p.x - sx / 2, 0, p.z - sz / 2), new THREE.Vector3(p.x + sx / 2, F.t, p.z + sz / 2)) });
-      if (c.ok && B.place(c)) n++;
+      if (c.ok && B.place(c, { fresh: true })) n++;
     }
   }
   return n;

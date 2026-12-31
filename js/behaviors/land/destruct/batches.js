@@ -5,7 +5,9 @@
 // bez pętli po dziesiątkach tysięcy części przy każdym przebiegu obrazu i cieni); szkło zostaje sortowane (przezroczyste).
 // Zmiana macierzy lub barwy kawałka wysyła na kartę tylko jego wiersz tekstury (js/render/partial-upload.js).
 // createBatches(scene) → { add(geometry, matId, matrix, color?) → handle, set(handle, matrix), color(handle, c),
-//   remove(handle), prepare(matId), stats() → { geoms, verts, draws }, clear() }
+//   remove(handle), prepare(matId), stats() → { geoms, verts, draws, reserved }, clear() }
+// Uchwyt usuniętego kawałka jest nieważny (jego miejsce w batchu dostaje następny kawałek): dalsze operacje na nim nic nie robią.
+// verts i draws liczą to, co jest teraz; reserved — wierzchołki zajęte w buforach razem ze zwolnionymi do odzyskania.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { renderMaterial, MATS } from '../../../models/houses/materials.js';
 import { touchTex } from '../../../render/partial-upload.js';
@@ -24,7 +26,7 @@ export function createBatches(scene) {
     mesh.perObjectFrustumCulled = glass; mesh.sortObjects = glass;
     mesh.frustumCulled = false;   // kawałki rozlatują się po całej mapie — granice batcha i tak obejmują świat
     scene.add(mesh);
-    return { mesh, maxI, maxV, maxX, usedV: 0, usedX: 0, n: 0, dead: 0 };
+    return { mesh, maxI, maxV, maxX, usedV: 0, usedX: 0, liveV: 0, n: 0, dead: 0, gone: false };
   }
   function grow(b, matId, needV, needX) {
     // najpierw odzysk zwolnionego miejsca, potem większe bufory
@@ -39,6 +41,7 @@ export function createBatches(scene) {
     for (const g of b.mesh._geometryInfo) if (g.active) { v = Math.max(v, g.vertexStart + g.reservedVertexCount); x = Math.max(x, g.indexStart + g.reservedIndexCount); }
     b.usedV = v; b.usedX = x;
   }
+  const ok = (h) => !!h && !h.dead && !h.b.gone;
   return {
     add(geo, matId, matrix, color) {
       let b = B.get(matId); if (!b) { b = make(matId); B.set(matId, b); }
@@ -46,18 +49,18 @@ export function createBatches(scene) {
       if (b.usedV + nv > b.maxV || b.usedX + nx > b.maxX || b.n >= b.maxI) grow(b, matId, nv, nx);
       if (b.n >= b.maxI) { b.maxI *= 2; b.mesh.setInstanceCount(b.maxI); }
       const gid = b.mesh.addGeometry(geo), iid = b.mesh.addInstance(gid);
-      b.usedV += nv; b.usedX += nx; b.n++;
+      b.usedV += nv; b.usedX += nx; b.liveV += nv; b.n++;
       setM(b.mesh, iid, matrix); setC(b.mesh, iid, color || W);
-      return { b, gid, iid, matId };
+      return { b, gid, iid, matId, nv };
     },
     // batch materiału gotowy zawczasu (tekstury MatKit liczone przy ładowaniu, nie przy pierwszym kawałku)
     prepare(matId) { if (!B.has(matId)) B.set(matId, make(matId)); },
-    set(h, matrix) { setM(h.b.mesh, h.iid, matrix); },
-    color(h, c) { setC(h.b.mesh, h.iid, c || W); },   // bez barwy — biała (jak w add)
-    visible(h, on) { if (h && !h.dead) h.b.mesh.setVisibleAt(h.iid, on); },
-    remove(h) { if (!h || h.dead) return; h.b.mesh.deleteGeometry(h.gid); h.b.n--; h.b.dead++; h.dead = true; },
-    stats() { let geoms = 0, verts = 0; for (const b of B.values()) { geoms += b.n; verts += b.usedV; } return { geoms, verts, draws: B.size }; },
-    clear() { for (const b of B.values()) { scene.remove(b.mesh); b.mesh.dispose(); } B.clear(); },
+    set(h, matrix) { if (ok(h)) setM(h.b.mesh, h.iid, matrix); },
+    color(h, c) { if (ok(h)) setC(h.b.mesh, h.iid, c || W); },   // bez barwy — biała (jak w add)
+    visible(h, on) { if (ok(h)) h.b.mesh.setVisibleAt(h.iid, on); },
+    remove(h) { if (!ok(h)) return; h.b.mesh.deleteGeometry(h.gid); h.b.n--; h.b.liveV -= h.nv; h.b.dead++; h.dead = true; },
+    stats() { let geoms = 0, verts = 0, draws = 0, reserved = 0; for (const b of B.values()) { geoms += b.n; verts += b.liveV; reserved += b.usedV; if (b.n) draws++; } return { geoms, verts, draws, reserved }; },
+    clear() { for (const b of B.values()) { b.gone = true; scene.remove(b.mesh); b.mesh.dispose(); } B.clear(); },
     meshes: () => [...B.values()].map((b) => b.mesh),
   };
 }

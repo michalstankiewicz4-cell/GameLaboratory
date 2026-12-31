@@ -14,7 +14,7 @@ import { openContext } from '../shared/headless.mjs';
 import { mutate } from './probe.mjs';
 
 const KINDS = [0, 1, 2, 5];   // indeksy rodzajów popsucia w mutate(): null, '__proto__', 1e300, zły typ
-const MAX_PARTS = 12;         // najwyżej tyle części zapisu na scenę (czas przebiegu)
+const MAX_PARTS = 40;         // najwyżej tyle części zapisu na scenę (czas przebiegu); więcej — zgłoszenie save/partial
 const MAX_FOUND = 6;          // jedna scena — najwyżej tyle zgłoszeń z popsutych zapisów
 const INTERNAL = /\b(TypeError|ReferenceError)\b|is not a function|Cannot read propert|Cannot set propert|is not iterable|Cannot convert|Maximum call stack|Invalid array length|is not a constructor/;
 
@@ -37,12 +37,14 @@ export async function probeSaves({ browser, base, scene, timeout = 60000, log = 
       window.__qSave = r.data;
       // części do popsucia: stan każdego zachowania (po jednym obiekcie na rodzaj), światy, reszta pól
       const S = r.data, list = [], seen = new Set();
-      for (const [id, o] of Object.entries(S.objects || {})) if (o && !seen.has(o.behavior)) { seen.add(o.behavior); list.push(['objects', id, 'state']); }
-      for (const k of Object.keys(S.worlds || {})) list.push(['worlds', k]);
+      // pola całej gry i światy najpierw: przy limicie odpadają dalsze zachowania, a nie całe grupy
       for (const k of ['rules', 'weather', 'ui', 'camera', 'time', 'phase', 'player']) if (S[k] !== undefined) list.push([k]);
-      return { parts: list.slice(0, MAX) };
+      for (const k of Object.keys(S.worlds || {})) list.push(['worlds', k]);
+      for (const [id, o] of Object.entries(S.objects || {})) if (o && !seen.has(o.behavior)) { seen.add(o.behavior); list.push(['objects', id, 'state']); }
+      return { parts: list.slice(0, MAX), total: list.length };
     }, MAX_PARTS);
     if (parts.error) { add('save/no-save', `the game did not save: ${parts.error}`, 'incomplete'); return out; }
+    if (parts.total > parts.parts.length) add('save/partial', `${parts.parts.length} of ${parts.total} parts of the save chosen for breaking`, 'incomplete');
     if (errs.length) { add('save/pageerror', `before loading: ${errs[0]}`); errs = []; }
     let done = 0; const all = parts.parts.length * KINDS.length;
     broken: for (const path of parts.parts) {
@@ -63,7 +65,7 @@ export async function probeSaves({ browser, base, scene, timeout = 60000, log = 
         if (res.threw) add('save/internal-error', `game.restore threw with a broken ${where}: ${res.threw}`);
         else if (!res.ok && INTERNAL.test(res.error)) add('save/internal-error', `loading a save with a broken ${where} failed inside: ${res.error}`);
         if (errs.length) { add('save/pageerror', `after loading a save with a broken ${where}: ${errs[0]}`); errs = []; }
-        if (out.length >= MAX_FOUND && done < all) { add('save/partial', `stopped after ${out.length} findings: ${done} of ${all} broken saves tried`, 'incomplete'); break broken; }
+        if (out.filter((f) => f.level === 'error').length >= MAX_FOUND && done < all) { add('save/partial', `stopped after ${out.length} findings: ${done} of ${all} broken saves tried`, 'incomplete'); break broken; }
       }
     }
     // na koniec zapis poprawny: musi się wczytać (sprawdzenie, że popsute wczytania nie zostawiły gry w złym stanie)

@@ -17,9 +17,9 @@ const TOGETHER = ['values', 'json', 'mutate'];
 const median = (l) => { const s = [...l].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 20; };
 
 export function plan(pages, modes, { shards = 1, times = {}, fits = () => true } = {}) {
-  const typical = Object.fromEntries(modes.map((m) => [m, median(Object.entries(times).filter(([k]) => k.startsWith(m + ' ')).map(([, v]) => v))]));
-  const cost = (p, m) => times[`${m} ${p.url}`] ?? typical[m];
   const wantClean = modes.includes('clean') || modes.includes('mutate'), jobs = [];
+  const typical = Object.fromEntries((wantClean ? [...new Set([...modes, 'clean'])] : modes).map((m) => [m, median(Object.entries(times).filter(([k]) => k.startsWith(m + ' ')).map(([, v]) => v))]));
+  const cost = (p, m) => times[`${m} ${p.url}`] ?? typical[m];
   pages.forEach((p, i) => {
     const own = modes.filter((m) => m !== 'clean' && fits(p, m)), base = own.filter((m) => TOGETHER.includes(m)), sets = own.filter((m) => !TOGETHER.includes(m)).map((m) => [m]);
     if (base.length || !sets.length) sets.unshift(base);

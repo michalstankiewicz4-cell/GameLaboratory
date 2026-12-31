@@ -11,7 +11,7 @@
 //   świat z planety ma T.atmo { airless, density, hue } — scena bazowa barwi nim niebo (js/scene/stage.js)
 //   planetBiome(ref)                 biom RegionKit, który najlepiej pasuje do grupy planety
 //   worldFor(renderer, map, water)   świat RegionKit: z planety (map.planet = 'grupa/ciało') albo z generatora
-import { generateWorld } from './regionkit.js';
+import { checkRes, generateWorld } from './regionkit.js';
 
 export const PLANET_GROUPS = ['earthlike', 'icy', 'desert', 'clouded', 'lava', 'moons', 'airless'];
 import { G, AIR, SPACE } from '../../core/units.js';   // stałe fizyczne silnika: js/core/units.js
@@ -59,7 +59,7 @@ function planetHeights(renderer, ref, values, size, res) {
 
 export function worldFor(renderer, map = {}, water = {}) {
   if (!map.planet) return generateWorld(map, water);
-  const size = map.size || 4000, res = map.res || 512;
+  const size = map.size || 4000, res = map.res || 512; checkRes(res);   // przed próbkowaniem na karcie
   const p = planetHeights(renderer, map.planet, map.planetValues, size, res);
   if (!p) throw new Error(`"${map.planet}" has no ground (a planet or a moon: ${PLANET_GROUPS.join(', ')})`);
   let hi = 0, lo = 0; for (const y of p.h) { if (y > hi) hi = y; if (y < lo) lo = y; }

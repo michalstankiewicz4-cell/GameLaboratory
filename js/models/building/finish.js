@@ -66,7 +66,7 @@ export function createFinish({ origin, U, V, N, W, H, rects }) {
       each(u, v, 0.06, (q, g) => {
         if (F.t[q] <= 0) return;
         if (F.w[q] > 0.15) { wetHit = true; return; }
-        any = true; const a = Math.min(1, 2 * f * g); F.rh[q] *= 1 - a; F.t[q] = Math.max(0.0005, F.t[q] - a * 0.00003);   // zdziera ok. 0,03 mm na przejście
+        any = true; const a = Math.min(1, 2 * f * g); F.rh[q] *= 1 - a; F.t[q] = Math.min(F.t[q], Math.max(0.0005, F.t[q] - a * 0.00003));   // zdziera ok. 0,03 mm na przejście
       });
       res.done = any; if (!any && wetHit) res.why = 'tynk jeszcze mokry — papier się zatyka';
     } else if (tool === 'paint') {   // wałek 18 cm: jedno przejście ≈ jedna warstwa (krycie ok. 55 %); nie na mokrym tynku

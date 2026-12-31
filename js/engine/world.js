@@ -210,6 +210,9 @@ export function createWorld(container, store, onWarn) {
     caveTerrain = next; lastCave = key;
     if (next) { next.group.name = 'cave terrain'; scene.add(next.group); }
   }
+  // środowisko, które potrzebuje kitów kosmosu (niebo kosmosu, ląd z globu planety) — wejście gry wczytuje je razem z modelami
+  const planetLand = (env) => { const d = env.surface === 'land' && env.land ? getAsset('land', env.land) : null; return !!(d && d.map && d.map.planet); };
+  const needsSpace = (env) => env.surface !== 'underground' && (skyIsSpace(env) || planetLand(env));
   function syncSpace(env) {
     if (env.surface === 'underground') { stage.setSkyMode('space'); if (skyBody) skyBody.group.visible = false; return; }   // w jaskini: bez nieba
     const on = skyIsSpace(env);
@@ -218,14 +221,15 @@ export function createWorld(container, store, onWarn) {
     if (!spaceReady()) { later(); return; }
     if (!spaceEnvSet) { stage.setSpaceEnvironment(window.ShipKit.makeEnvironment(renderer)); spaceEnvSet = true; }
     const v = skyValues(env.sky || ''), key = JSON.stringify(v);
-    if (key !== skyKey) {
-      skyKey = key;
-      if (skyBody) { scene.remove(skyBody.group); window.BodyKit.disposeBody(skyBody); skyBody = null; }
+    if (key !== skyKey) {   // najpierw nowe niebo: nieudana budowa zostawia poprzednie i ponawia się przy następnej zmianie
+      let next = null;
       if (v) {
         const ref = window.BodyKit.GAME_KINDS.sky;
-        skyBody = window.BodyKit.buildBody(ref.groupId, ref.bodyId, { detail: 1, values: v });
-        skyBody.setRadius(4000); skyBody.setOctaves(window.BodyKit.QUALITY_OCTAVES[2]); scene.add(skyBody.group);
+        next = window.BodyKit.buildBody(ref.groupId, ref.bodyId, { detail: 1, values: v });
+        next.setRadius(4000); next.setOctaves(window.BodyKit.QUALITY_OCTAVES[2]);
       }
+      if (skyBody) { scene.remove(skyBody.group); window.BodyKit.disposeBody(skyBody); }
+      skyBody = next; skyKey = key; if (next) scene.add(next.group);
     }
     if (skyBody) skyBody.group.visible = true;
   }
@@ -383,7 +387,7 @@ export function createWorld(container, store, onWarn) {
   }
   let drawOwner = null;   // para (geometria, materiał…) instancji → obiekt, któremu liczy się jej wywołanie; na czas jednego badania
   const world = {
-    renderer, scene, camera, root, built, stage, look, merge, pending, syncObjects, syncPlaces, syncEnv, bounds, effect,
+    renderer, scene, camera, root, built, stage, look, merge, pending, syncObjects, syncPlaces, syncEnv, needsSpace, bounds, effect,
     get weatherNow() { return weatherNow; },
     // kamera sceny w grze: 'perspective' | 'iso' | 'top'; target() — punkt, na który patrzy orbita (wysokość kadru)
     setView(mode, target = null) { viewMode = ['iso', 'top'].includes(mode) ? mode : 'perspective'; viewTarget = target; syncView(); },

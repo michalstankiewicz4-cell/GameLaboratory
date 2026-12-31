@@ -26,6 +26,8 @@ import { loadState } from '../shared/saved.js';
 import { num as argNum, int as argInt, oneOf, bool as argBool, fields as setFields, isObj } from '../shared/args.js';
 import { T, translateDom } from '../building-materials/lang.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { disposeObject } from '../../render/dispose.js';
+import { substeps } from '../shared/steps.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -118,6 +120,8 @@ function forgeLook() {
 
 /* ---------------- kęs ---------------- */
 let billet = null, view = null, lastBlow = null, cutMsg = '', inspection = null;
+// komunikat po szlifie: wykonany, częściowy (liczba ominiętych przekrojów) albo żaden — kęs bez zmian
+const ground = (r, ok) => (r.done === 'none' ? '!' + (r.kept ? T('Nic nie zeszlifowano: szlif zabrałby cały przekrój.', 'Nothing ground: the cut would take the whole cross-section.') : T('Nic nie zeszlifowano: taśma nie sięga stali.', 'Nothing ground: the belt does not reach the steel.')) : r.kept ? `${ok} ${T(`Ominięte przekroje (za cienkie): ${r.kept} z ${r.kept + r.cut}.`, `Skipped sections (too thin): ${r.kept} of ${r.kept + r.cut}.`)}` : ok);
 const BL = { station: 'anvil', place: 'face', hx: 0, from: null, fade: 1, rot: 0, slide: 0.03, depth: 0.12, dip: 0, M: new THREE.Matrix4() };
 function newBillet() {
   const steels = [{ name: S.nameA, comp: fullComp(S.compA) }, { name: S.nameB, comp: fullComp(S.compB) }];
@@ -208,7 +212,7 @@ function envFn() {
 
 /* ---------------- młot, kleszcze, ręce ---------------- */
 let hammer = null, hammerUp = 0.12, aim = { hit: false, p: new THREE.Vector3(), n: new THREE.Vector3(0, 1, 0) }, swing = null;
-function buildHammer() { if (hammer) scene.remove(hammer.group); hammer = makeHammer(MATS, { kind: S.hammer }); scene.add(hammer.group); hammer.group.matrixAutoUpdate = false; }
+function buildHammer() { if (hammer) { scene.remove(hammer.group); disposeObject(hammer.group, { materials: false }); } hammer = makeHammer(MATS, { kind: S.hammer }); scene.add(hammer.group); hammer.group.matrixAutoUpdate = false; }
 const tongs = makeTongs(MATS); scene.add(tongs.group); tongs.group.matrixAutoUpdate = false;
 const skin = new THREE.MeshPhysicalMaterial({ color: 0xc58c63, roughness: 0.5, sheen: 0.5, sheenColor: 0xff9e80, sheenRoughness: 0.55, clearcoat: 0.05 });
 const nail = new THREE.MeshPhysicalMaterial({ color: 0xe6b9a8, roughness: 0.3, clearcoat: 0.6 });
@@ -585,13 +589,13 @@ const ui = {
       const pick = (key, list) => { const d = el('div', { className: 'acts' }); for (const [id, pl1, en] of list) { const b = el('button', { type: 'button', textContent: T(pl1, en), className: S[key] === id ? 'on' : '' }); b.onclick = () => { S[key] = id; save(); ui.billet(); }; d.append(b); } return d; };
       out.push(el('h3', { textContent: T('Szlifierka taśmowa', 'Belt grinder') }));
       out.push(ri(T('Szlif do grubości (0 — 80 %)', 'Grind to (0 — 80 %)'), 'grindT', 0, 30, 0.5, 'mm'));
-      btn(T('Szlifuj obie strony płasko', 'Grind both sides flat'), () => { if (hot()) return; const t = S.grindT > 0 ? S.grindT / 1000 : billet.stats().Hmed * 0.8; /* 0 — 80 % typowej grubości kęsa */ billet.grind(t); cutMsg = T(`Zeszlifowane do ${num(t * 1000, 1)} mm.`, `Ground to ${num(t * 1000, 1)} mm.`); ui.billet(); });
+      btn(T('Szlifuj obie strony płasko', 'Grind both sides flat'), () => { if (hot()) return; const t = S.grindT > 0 ? S.grindT / 1000 : billet.stats().Hmed * 0.8; /* 0 — 80 % typowej grubości kęsa */ cutMsg = ground(billet.grind(t), T(`Zeszlifowane do ${num(t * 1000, 1)} mm.`, `Ground to ${num(t * 1000, 1)} mm.`)); ui.billet(); });
       out.push(acts);
       out.push(el('p', { className: 'note', textContent: T('Jedna strona: bliższy i dalszy bok — tak, jak kęs leży na stole; sztych — koniec dalej od kleszczy.', 'One side: near and far edge as the billet lies on the bench; tip — the end away from the tongs.') }),
         pick('gSide', [['top', 'Wierzch', 'Top'], ['bottom', 'Spód', 'Bottom'], ['near', 'Bok bliższy', 'Near edge'], ['far', 'Bok dalszy', 'Far edge'], ['tip', 'Sztych', 'Tip end'], ['tang', 'Koniec przy kleszczach', 'Tong end']]),
         ri(T('Zdejmij', 'Remove'), 'gd', 0.1, 5, 0.1, 'mm'));
       const a1 = el('div', { className: 'acts' }); const g1 = el('button', { type: 'button', textContent: T('Szlifuj tę stronę', 'Grind this side') });
-      g1.onclick = () => { if (hot()) return; const d = S.gd / 1000, sd = S.gSide; if (sd === 'top' || sd === 'bottom') billet.grindFace(sd, d); else if (sd === 'near' || sd === 'far') billet.grindSide(sd === 'far' ? 1 : -1, d); else billet.grindEnd(sd === 'tip' ? 1 : -1, d); cutMsg = T(`Zeszlifowane ${num(S.gd, 1)} mm.`, `Ground off ${num(S.gd, 1)} mm.`); ui.billet(); };
+      g1.onclick = () => { if (hot()) return; const d = S.gd / 1000, sd = S.gSide, r = sd === 'top' || sd === 'bottom' ? billet.grindFace(sd, d) : sd === 'near' || sd === 'far' ? billet.grindSide(sd === 'far' ? 1 : -1, d) : billet.grindEnd(sd === 'tip' ? 1 : -1, d); cutMsg = ground(r, T(`Zeszlifowane ${num(r.d * 1000, 1)} mm.`, `Ground off ${num(r.d * 1000, 1)} mm.`)); ui.billet(); };
       a1.append(g1); out.push(a1);
       // ostrze w przyrządzie kątowym
       out.push(el('h3', { textContent: T('Ostrze (przyrząd kątowy)', 'Edge bevel (angle jig)') }),
@@ -603,7 +607,7 @@ const ui = {
       { const g = s.Hmed, ta = Math.tan(S.bevelAngle * Math.PI / 180), te = S.bevelTe / 1000, k = S.bevelFaces === 'both' ? 2 : 1, hb = Math.max(0, g - te) / (k * ta);
         out.push(el('p', { className: 'note', textContent: T(`Kąt zawarty ${num(S.bevelAngle * (S.bevelFaces === 'both' ? 2 : 1), 1)}°. Przy grubości ${num(g * 1000, 1)} mm wysokość skosu ≈ ${num(hb * 1000, 1)} mm${hb > s.W ? ' — więcej niż szerokość: szlif płaski na całą szerokość' : ''}.`, `Included angle ${num(S.bevelAngle * (S.bevelFaces === 'both' ? 2 : 1), 1)}°. At ${num(g * 1000, 1)} mm thickness the bevel is ≈ ${num(hb * 1000, 1)} mm high${hb > s.W ? ' — more than the width: a full flat grind' : ''}.`) })); }
       const a4 = el('div', { className: 'acts' }); const gb = el('button', { type: 'button', textContent: T('Szlifuj skos', 'Grind the bevel') });
-      gb.onclick = () => { if (hot()) return; const r = billet.grindBevel({ side: S.bevelSide, angle: S.bevelAngle, te: S.bevelTe / 1000, faces: S.bevelFaces }); cutMsg = T(`Skos ${num(S.bevelAngle, 1)}° na stronę, krawędź ${num(S.bevelTe, 2)} mm, wysokość skosu ok. ${num(r.height * 1000, 1)} mm.`, `Bevel ${num(S.bevelAngle, 1)}° per side, edge ${num(S.bevelTe, 2)} mm, bevel about ${num(r.height * 1000, 1)} mm high.`); ui.billet(); };
+      gb.onclick = () => { if (hot()) return; const r = billet.grindBevel({ side: S.bevelSide, angle: S.bevelAngle, te: S.bevelTe / 1000, faces: S.bevelFaces }); cutMsg = ground(r, T(`Skos ${num(S.bevelAngle, 1)}° na stronę, krawędź ${num(S.bevelTe, 2)} mm, wysokość skosu ok. ${num(r.height * 1000, 1)} mm.`, `Bevel ${num(S.bevelAngle, 1)}° per side, edge ${num(S.bevelTe, 2)} mm, bevel about ${num(r.height * 1000, 1)} mm high.`)); ui.billet(); };
       a4.append(gb); out.push(a4);
       // ocena wyrobu
       out.push(el('h3', { textContent: T('Ocena wyrobu', 'Inspection') }));
@@ -727,7 +731,7 @@ window.ForgeApi = {
   state: () => ({ station: BL.station, rot: BL.rot, slide: BL.slide, depth: BL.depth, dip: BL.dip, hammerUp, forgeT: FG.T, t: SIM.t, stats: billet.stats(), ops: billet.ops.map((o) => ({ ...o })) }),
   go: (st) => { goStation(oneOf(st, STATIONS, `${API}.go`)); return BL.station; },
   // advance(s, d) — symulacja bez rysowania (kroki d, domyślnie 1/30 s); s — do 600 s czasu ruchu naraz
-  advance(sec, d = 1 / 30) { sec = argNum(sec, `${API}.advance seconds`, 0, 600); d = argNum(d, `${API}.advance step`, 1 / 120, 0.1); for (let k = 0; k < Math.round(sec / d); k++) { controls(d); placeCamera(d); physics(d * S.speed); SIM.t += d * S.speed; placeBillet(d); } view.update(); return window.ForgeApi.state(); },
+  advance(sec, d = 1 / 30) { sec = argNum(sec, `${API}.advance seconds`, 0, 600); d = argNum(d, `${API}.advance step`, 1 / 120, 0.1); substeps(sec, d, (h) => { controls(h); placeCamera(h); physics(h * S.speed); SIM.t += h * S.speed; placeBillet(h); }); view.update(); return window.ForgeApi.state(); },
   // uderzenie w punkt kęsa (x wzdłuż, l w poprzek, w układzie kęsa) z zamachu h [m]
   blowAt(x = 0, l = 0, h = 0.3) {
     x = argNum(x, `${API}.blowAt x`, -1, 1); l = argNum(l, `${API}.blowAt l`, -1, 1); h = argNum(h, `${API}.blowAt height`, 0.01, 1);
@@ -737,7 +741,7 @@ window.ForgeApi = {
     ray.set(from, new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObject(view.mesh, false)[0]; if (!hit) return null;
     swing = { t: 0, dur: 0, from: h, at: hit.point.clone() }; strike(); swing = null; view.update(); return lastBlow;
   },
-  set(o) { setFields(S, DEF, o, CH, `${API}.set`); save(); ui.steel(); ui.billet(); return { ...S }; },
+  set(o) { const was = S.hammer; setFields(S, DEF, o, CH, `${API}.set`); if (S.hammer !== was) buildHammer(); save(); ui.steel(); ui.billet(); return { ...S }; },
   rotate() { BL.rot = (BL.rot + 1) % 4; return BL.rot; },
   stack: (k) => billet.stackCut(argInt(k, `${API}.stack parts`, 2, 4)), twist: (turns) => twistBillet(argNum(turns, `${API}.twist turns`, 0.1, 10)),
   grind: (t) => billet.grind(mm(t, 'grind thickness', 0.5, 100)), etch: (m) => billet.etch(argNum(m, `${API}.etch minutes`, 0, 240)),

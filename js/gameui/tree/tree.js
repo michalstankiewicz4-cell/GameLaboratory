@@ -27,6 +27,12 @@ export const KINDS = {
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 export const VIEWS = { radial: { label: 'Radial (pixel art)', labelPl: 'Promienisty (pixel art)' }, pcb: { label: 'Circuit board', labelPl: 'Płytka drukowana' } };
+// granice pól węzła — te same w pliku, w formularzu laboratorium i w zakupie
+const LIMITS = { depth: [0, 8], angle: [-110, 110], cost: [0, 1e9], levels: [1, 99], growth: [1, 10] };
+export function limitOf(k, v, def = LIMITS[k][0]) { const x = v === '' || v === null ? NaN : +v; return Number.isFinite(x) ? Math.max(LIMITS[k][0], Math.min(LIMITS[k][1], x)) : def; }
+// id węzła jest kluczem w tabelach (byId, memo): nie może być nazwą z prototypu obiektu
+const BAD_ID = new Set(['__proto__', 'constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty']);
+export const goodId = (id) => typeof id === 'string' && !!id && !BAD_ID.has(id);
 const FREE = (n) => n.kind === 'core' || n.kind === 'hub';   // nie kupowane
 const priceOf = (n, level) => Math.round(n.cost * Math.pow(n.growth, level));   // cena poziomu — ta sama w zakupie i w statystykach
 
@@ -49,10 +55,9 @@ export function normalizeTree(d) {
   t.branches = {};
   for (const [k, b] of Object.entries(d.branches && typeof d.branches === 'object' ? d.branches : {})) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && b && typeof b === 'object') t.branches[k] = { label: String(b.label || k), labelPl: String(b.labelPl || ''), color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#888888' };
   if (!t.branches.core) t.branches.core = emptyTree().branches.core;
-  const num = (v, def, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def);
-  const seen = new Set(), dup = [];   // powtórzone id: zostaje pierwszy węzeł (TreeState szuka węzłów po id); lekarz je zgłasza (t.dropped)
-  const BAD = new Set(['__proto__', 'constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty']);   // id węzła — klucz w tabelach (byId, memo)
-  let list = d.nodes.filter((n) => n && typeof n.id === 'string' && n.id && !BAD.has(n.id) && (seen.has(n.id) ? (dup.push(n.id), false) : seen.add(n.id)));
+  const lim = limitOf;
+  const seen = new Set(), dup = [], wrong = [];   // powtórzone id: zostaje pierwszy węzeł (TreeState szuka węzłów po id); lekarz je zgłasza (t.dropped)
+  let list = d.nodes.filter((n) => n && typeof n.id === 'string' && n.id && (goodId(n.id) || (wrong.push(n.id), false)) && (seen.has(n.id) ? (dup.push(n.id), false) : seen.add(n.id)));
   // rdzeń: pierwszy z pliku albo dodany (pod wolnym id — zwykły węzeł „core” zostaje sobą); potem limit MAX_NODES węzłów
   // z rdzeniem włącznie (lekarz chodzi po drogach rodziców rekurencją) — pominięte zgłasza lekarz (t.cut)
   const core = list.find((n) => n.kind === 'core');
@@ -61,14 +66,15 @@ export function normalizeTree(d) {
   if (list.length > MAX_NODES) { const kept = list.slice(0, MAX_NODES); if (core && !kept.includes(core)) { cut.unshift(kept.pop().id); kept.push(core); } list = kept; }
   t.nodes = list.map((n) => ({
     id: n.id, name: String(n.name || n.id), namePl: String(n.namePl || ''), kind: own(KINDS, n.kind) ? n.kind : 'trait',
-    branch: own(t.branches, n.branch) ? n.branch : 'core', parents: Array.isArray(n.parents) ? n.parents.filter((p) => typeof p === 'string' && !BAD.has(p)) : [], all: !!n.all,
-    depth: num(n.depth, 1, 0, 8), angle: num(n.angle, 0, -110, 110), cost: num(n.cost, 0, 0, 1e9),
-    levels: Math.round(num(n.levels, 1, 1, 99)), growth: num(n.growth, 1, 1, 10),
+    branch: own(t.branches, n.branch) ? n.branch : 'core', parents: Array.isArray(n.parents) ? n.parents.filter((p) => typeof p === 'string' && goodId(p)) : [], all: !!n.all,
+    depth: lim('depth', n.depth, 1), angle: lim('angle', n.angle, 0), cost: lim('cost', n.cost, 0),
+    levels: Math.round(lim('levels', n.levels, 1)), growth: lim('growth', n.growth, 1),
     effect: Object.fromEntries(Object.entries(n.effect && typeof n.effect === 'object' ? n.effect : {}).filter(([, v]) => (typeof v === 'number' && Number.isFinite(v)) || v === true)),   // NaN, Infinity — odpadają
     text: String(n.text || ''), textPl: String(n.textPl || ''), icon: n.icon ? String(n.icon) : null, soon: !!n.soon,
     color: /^#[0-9a-f]{6}$/i.test(n.color || '') ? n.color : null, note: String(n.note || ''),
   }));
   Object.defineProperty(t, 'dropped', { value: dup, enumerable: false, configurable: true });   // poza zapisem (JSON)
+  Object.defineProperty(t, 'wrong', { value: wrong, enumerable: false, configurable: true });
   Object.defineProperty(t, 'cut', { value: cut, enumerable: false, configurable: true });
   t.notes = String(d.notes || '');
   return t;
@@ -127,7 +133,7 @@ export class TreeState {
   /** Whether `points` are enough to buy the next level of node `id` now. */
   canBuy(id, points) {
     const c = this.costOf(id);
-    return c !== null && this.state(id) === 'available' && points >= c;
+    return c !== null && c >= 0 && this.state(id) === 'available' && points >= c;
   }
 
   buy(id, points) {
@@ -160,7 +166,7 @@ export class TreeState {
     this.levels = {};
     // poziomy: liczby całkowite 1…poziomy węzła; wydane punkty — nie mniej niż koszt tych poziomów (zapis z ujemnym
     // „spent” nie dodaje punktów)
-    if (levels && typeof levels === 'object') for (const [id, l] of Object.entries(levels)) { const n = Math.floor(+l); if (this.node(id) && n > 0) this.levels[id] = Math.min(n, this.node(id).levels || 1); }
+    if (levels && typeof levels === 'object') for (const [id, l] of Object.entries(levels)) { const n = Math.floor(+l); if (this.node(id) && Number.isFinite(n) && n > 0) this.levels[id] = Math.min(n, this.node(id).levels || 1); }
     else for (const id of Array.isArray(owned) ? owned : []) if (this.node(id)) this.levels[id] = 1;
     const cost = this.spentFor();
     this.spent = Number.isFinite(+spent) && +spent >= cost ? +spent : cost;
@@ -208,6 +214,7 @@ export function treeStats(t) {
     if (!longest || r.steps > longest.steps) longest = { id: n.id, cost: r.cost, steps: r.steps };
     if (!dearest || r.cost > dearest.cost) dearest = { id: n.id, cost: r.cost, steps: r.steps }; }
   return { nodes: t.nodes.length, buyable: buyable.length, soon: t.nodes.filter((n) => n.soon).length,
+    approx: t.nodes.some((n) => n.all && n.parents.length > 1),   // przy „wszystkich rodzicach” cena drogi to szacunek z góry (waysOf)
     levels: buyable.reduce((a, n) => a + n.levels, 0), total: buyable.reduce((a, n) => a + all(n), 0), longest, dearest };
 }
 
@@ -216,6 +223,7 @@ export function checkTree(t) {
   const out = [], byId = Object.fromEntries(t.nodes.map((n) => [n.id, n])), seen = new Set();
   const add = (level, code, id, text) => out.push({ level, code, ...(id ? { id } : {}), text });
   for (const id of t.dropped || []) add('error', 'duplicate-id', id, `Two nodes have the id "${id}" — only the first one was kept`);
+  for (const id of t.wrong || []) add('error', 'bad-id', null, `A node with the id "${id}" was left out: this word is taken by the program — give it another id`);
   if (t.cut && t.cut.length) add('error', 'too-many', null, `The tree has more than ${MAX_NODES} nodes: ${t.cut.length} left out (${t.cut.slice(0, 5).join(', ')}${t.cut.length > 5 ? '…' : ''})`);
   // ten sam klucz efektu raz z liczbą, raz jako „włączone”: gra dostanie liczbę
   const kinds = {}; for (const n of t.nodes) if (n.kind !== 'hub') for (const [k, v] of Object.entries(n.effect)) (kinds['$' + k] ||= {})[v === true ? 'on' : 'num'] ||= n;

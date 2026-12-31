@@ -250,7 +250,8 @@ export function buildBody(def0) {
       const next = C.map((c, a) => (step[a] ? ((step[a] > 0 ? c + 1 : c) - O[a]) / V[a] : Infinity)), per = V.map((x) => (x ? Math.abs(1 / x) : Infinity));
       for (let t = t0; t <= t1;) {
         const a = next[0] <= next[1] && next[0] <= next[2] ? 0 : next[1] <= next[2] ? 1 : 2, end = next[a];
-        if (cell[at(C[0], C[1], C[2])]) return origin.clone().addScaledVector(d, t + Math.min(1e-3 * Math.min(...per), Math.max(0, end - t) / 2));
+        const part = Math.min(end, t1) - t;   // odcinek promienia w tej komórce, w granicach zasięgu; zerowy (samo dotknięcie ściany) to nie wejście
+        if (part > 1e-9 && cell[at(C[0], C[1], C[2])]) return origin.clone().addScaledVector(d, t + Math.min(1e-3 * Math.min(...per), part / 2));
         C[a] += step[a]; if (C[a] < 0 || C[a] >= M[a]) return null;
         t = Math.max(t, end); next[a] += per[a];
       }

@@ -100,6 +100,11 @@ export function createStage(renderer, scene, opts = {}) {
   let hullTex = null;   // profil kadłuba z setShip — zwalniany przy następnym
   let space = false, spaceEnv = null, lightId = 'afternoon', surfaceKind = 'sea';
   let land = null;   // teren (setLand / setWorld): { T, tm, tex, btex, rtex, buoys } — mapa, siatki LandKit, tekstury; morze zna teren
+  // tekstury świata: komplet albo nic (gdy któraś się nie uda, zrobione wcześniej są zwalniane)
+  function worldTextures(T) {
+    const done = [], keep = (t) => { done.push(t); return t; };
+    try { const tex = keep(heightTexture(T)), btex = keep(biomeTexture(T)), rtex = regionTextures(T); return { tex, btex, rtex }; } catch (e) { for (const t of done) t.dispose(); throw e; }
+  }
   // boje bariery: InstancedMesh — macierze instancji zwalnia dopiero mesh.dispose() (sama geometria ich nie zwalnia)
   function dropBuoys() { scene.remove(land.buoys); land.buoys.geometry.dispose(); land.buoys.material.dispose(); land.buoys.dispose(); land.buoys = null; }
   let shore = null;   // płycizny z wysokości modelu (setShore): { T, tex } — morze zna dno, terenu się nie rysuje
@@ -225,16 +230,15 @@ export function createStage(renderer, scene, opts = {}) {
           const m = water.material; water.material = seaMaterial(); m.dispose();
         }
       } else if (!land) {
-        const tex = heightTexture(T), btex = biomeTexture(T), rtex = regionTextures(T);
+        const { tex, btex, rtex } = worldTextures(T);
         const tm = terrainMeshes(T, tex, { biome: btex }); scene.add(tm.group);
         Object.assign(WU, tm.uniforms, regionUniforms(rtex));
         const m = water.material; water.material = seaMaterial({ land: GLSL_LAND, regions: GLSL_REGIONS }); m.dispose();
         land = { T, tm, tex, btex, rtex, buoys: null };
       } else {
-        land.tex.dispose(); land.tex = heightTexture(T); land.tm.set(T, land.tex);
-        land.rtex.a.dispose(); land.rtex.b.dispose(); land.rtex = regionTextures(T); setRegions(WU, land.rtex);
-        land.btex.dispose(); land.btex = biomeTexture(T); land.tm.setBiome(land.btex);
-        land.T = T;
+        const next = worldTextures(T), old = [land.tex, land.btex, land.rtex.a, land.rtex.b];   // cały komplet przed wymianą: błąd zostawia poprzedni ląd
+        Object.assign(land, next, { T }); land.tm.set(T, land.tex); setRegions(WU, land.rtex); land.tm.setBiome(land.btex);
+        for (const t of old) t.dispose();
       }
       if (land) {
         const sh = T.regions.share;

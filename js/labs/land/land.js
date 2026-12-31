@@ -19,6 +19,7 @@ import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
 import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { wholeOf } from '../shared/saved.js';
 import { landSave, landMap, landWater, readSave } from '../shared/lab-saves.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
@@ -85,17 +86,24 @@ function clearAt(x, z, hd, minDepth = DRAUGHT + 0.5) {
 
 /* ---------------- map (re)generation ---------------- */
 // the world in three stages, so the loading card can show each (generateShown); generate() runs them at once
-let genT0 = 0;
+let genT0 = 0, genNo = 0;
 const GEN_STAGES = [
   ['Heightmap, rivers and water regions', 0.05, () => { genT0 = performance.now(); T = worldFor(renderer, S.map, S.water); }],   // generator albo grunt planety
   ['Terrain, regions and biomes', 0.7, genTextures],
   ['Chart, sea and the ship', 0.85, genRest],
 ];
 function generate() { for (const [, , f] of GEN_STAGES) f(); }
-const generateShown = () => window.LabLoad.run('Generating the world…', async (step) => {
+// → true: this world stands; false — a newer request took over (its heights never meet the other's textures)
+const generateShown = () => { const no = ++genNo, stale = () => no !== genNo; return window.LabLoad.run('Generating the world…', async (step) => {
   if (S.map.planet && !spaceReady()) { await step('The planet kits (BodyKit)', 0.01); await loadSpace(); }   // grunt planety: najpierw BodyKit
-  for (const [n, p, f] of GEN_STAGES) { await step(n, p); f(); }
-});
+  await step(...GEN_STAGES[0].slice(0, 2)); if (stale()) return false;
+  const t0 = performance.now(), next = worldFor(renderer, S.map, S.water);
+  await step(...GEN_STAGES[1].slice(0, 2)); if (stale()) return false;
+  await step(...GEN_STAGES[2].slice(0, 2)); if (stale()) return false;
+  genT0 = t0; T = next; genTextures(); genRest(); return true;
+}); };
+const genFail = (e) => { $('status').textContent = e.message; if (window.LabLog) window.LabLog.add('error', `Land: ${e.message}`); };
+const generateSaved = () => { save(); return generateShown().catch(genFail); };
 function genTextures() {
   stage.setWorld(T);   // height, region and biome textures; ice, oil, buoys
 }
@@ -225,7 +233,7 @@ const NOTES = {
 };
 const showNote = () => { $('layoutNote').textContent = NOTES[S.water.layout] || ''; };
 let genTimer = 0;
-const regen = () => { clearTimeout(genTimer); genTimer = setTimeout(() => { generateShown(); save(); }, 250); };
+const regen = () => { clearTimeout(genTimer); genTimer = setTimeout(generateSaved, 250); };
 const fmts = { land: (v) => Math.round(v * 100) + ' %', relief: (v) => v + ' m', depth: (v) => v + ' m', rough: (v) => v.toFixed(2), erosion: (v) => v.toFixed(2) };
 for (const [k, f] of Object.entries(fmts)) {
   const r = $(k), o = $(k + 'V'); r.value = S.map[k]; o.textContent = f(+r.value);
@@ -239,9 +247,9 @@ $('labels').onchange = () => drawChart();
 for (const [k, b] of Object.entries(BIOMES)) $('biome').append(el('option', { value: k, textContent: b.label }));
 $('biome').value = S.water.biome; $('biome').onchange = () => { S.water.biome = $('biome').value; regen(); };
 showNote();
-$('seed').value = S.map.seed; $('seed').addEventListener('change', () => { S.map.seed = Math.max(0, Math.min(999999, +$('seed').value | 0)); regen(); });
-$('random').onclick = () => { S.map.seed = Math.floor(Math.random() * 1e6); $('seed').value = S.map.seed; generateShown(); save(); };
-$('gen').onclick = () => { generateShown(); save(); };
+$('seed').value = S.map.seed; $('seed').addEventListener('change', () => { S.map.seed = wholeOf($('seed'), S.map.seed); regen(); });
+$('random').onclick = () => { S.map.seed = Math.floor(Math.random() * 1e6); $('seed').value = S.map.seed; generateSaved(); };
+$('gen').onclick = generateSaved;
 for (const k of ['shape', 'size', 'res', 'barrier']) { $(k).value = String(S.map[k]); $(k).onchange = () => { S.map[k] = k === 'size' || k === 'res' ? +$(k).value : $(k).value; regen(); }; }
 $('wrap').value = S.map.wrap ? '1' : '0'; $('wrap').onchange = () => { S.map.wrap = $('wrap').value === '1'; regen(); };
 $('sail').checked = S.sail; $('sail').onchange = () => { S.sail = $('sail').checked; ship.obj.visible = ship.on && S.sail; if (!S.sail && camMode !== 'Overview') setCam('Free flight'); else if (S.sail) setCam('Chase'); save(); };
@@ -261,16 +269,21 @@ $('landSave').onclick = () => {
   $('landNote').textContent = ok ? `Saved "${n}". The scene editor offers it for the surface Land.` : 'The browser did not let me save.';
   fillLand(n);
 };
-$('landLoad').onclick = () => {
-  const n = $('landList').value, a = n && getAsset('land', n); if (!a || typeof a !== 'object') return;
-  S.map = landMap(a.map); S.water = landWater(a.water);   // złe pola — domyślne (blend 1e16 nie zawiesi generatora)
+// kontrolki ze stanu (po wczytaniu)
+function showLand() {
   for (const [k, f] of Object.entries(fmts)) { $(k).value = S.map[k]; $(k + 'V').textContent = f(S.map[k]); }
   for (const [k, f] of Object.entries(wfmt)) { $(k).value = S.water[k]; $(k + 'V').textContent = f(S.water[k]); }
   for (const k of ['shape', 'size', 'res', 'barrier']) $(k).value = String(S.map[k]);
   $('wrap').value = S.map.wrap ? '1' : '0'; $('seed').value = S.map.seed; $('planet').value = S.map.planet || '';
   $('layout').value = S.water.layout; $('body').value = S.water.body; $('biome').value = S.water.biome; showNote();
-  $('landName').value = n; generateShown(); save();
-  $('landNote').textContent = `Loaded "${n}".`;
+}
+$('landLoad').onclick = async () => {
+  const n = $('landList').value, a = n && getAsset('land', n); if (!a || typeof a !== 'object') return;
+  const was = [S.map, S.water]; clearTimeout(genTimer);
+  S.map = landMap(a.map); S.water = landWater(a.water); showLand();   // złe pola — domyślne (blend 1e16 nie zawiesi generatora)
+  $('landNote').textContent = '';
+  try { if (!await generateShown()) return; save(); $('landName').value = n; $('landNote').textContent = `Loaded "${n}".`; }   // potwierdzenie i zapis dopiero, gdy ląd stoi
+  catch (e) { [S.map, S.water] = was; showLand(); $('landNote').textContent = `Not loaded: ${e.message}`; }
 };
 $('landDel').onclick = () => { const n = $('landList').value; if (!n) return; if (!removeAsset('land', n)) { $('landNote').textContent = 'Not deleted: the browser did not let me save (storage full or blocked).'; return; } fillLand(); $('landNote').textContent = `Deleted "${n}".`; };
 fillLand(); onAssetsChange(() => fillLand($('landList').value));
@@ -411,8 +424,8 @@ function frame(now) {
 // grunt: generator albo planeta (js/envs/land/planet.js)
 $('planet').append(el('option', { value: '', textContent: 'Generator (the settings below)' }), ...PLANETS.map((p) => el('option', { value: p.ref, textContent: 'Planet: ' + p.label })));
 $('planet').value = S.map.planet || '';
-$('planet').onchange = () => { S.map.planet = $('planet').value || undefined; generateShown(); save(); };
-if (S.map.planet && !spaceReady()) { const p = S.map.planet; S.map.planet = undefined; generate(); S.map.planet = p; generateShown(); } else generate();
+$('planet').onchange = () => { S.map.planet = $('planet').value || undefined; generateSaved(); };
+if (S.map.planet && !spaceReady()) { const p = S.map.planet; S.map.planet = undefined; generate(); S.map.planet = p; generateShown().catch(genFail); } else generate();
 updateSky(); setCam(ship.on && S.sail ? (S.cam === 'Free flight' ? 'Chase' : S.cam || 'Chase') : 'Overview'); resize();
 window.__land = { S, stage, get T() { return T; }, regionAt: (x, z) => regionAt(T, x, z), ship, camera, orbit, free, generate, setCam, sampleHeight: (x, z) => sampleHeight(T, x, z), clearAt, wrapC, sailStep };
 requestAnimationFrame(frame);

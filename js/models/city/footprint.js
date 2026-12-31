@@ -41,13 +41,16 @@ export function cleanPolygon(pts0, { center = true, minArea = 1 } = {}) {
   return p;
 }
 
-/** Czy obrys jest prosty: żadne dwie nieprzylegające krawędzie się nie przecinają (triangulacja, fasady i dach to zakładają). */
+/** Czy obrys jest prosty: żadne dwie nieprzylegające krawędzie się nie przecinają ani nie dotykają (triangulacja, fasady i dach to zakładają). */
 export function simplePolygon(p) {
   const n = p.length, cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   const hit = (a, b, c, d) => { const d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d); return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0)) && d1 && d2 && d3 && d4; };
+  // odległość punktu q od odcinka a–b (dotknięcie: poniżej 1 mm, jak powtórzony punkt w cleanPolygon)
+  const on = (q, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dz * t) < 1e-3; };
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     if (j === i + 1 || (i === 0 && j === n - 1)) continue;   // krawędzie sąsiednie dzielą wierzchołek
-    if (hit(p[i], p[(i + 1) % n], p[j], p[(j + 1) % n])) return false;
+    const a = p[i], b = p[(i + 1) % n], c = p[j], d = p[(j + 1) % n];
+    if (hit(a, b, c, d) || on(a, c, d) || on(b, c, d) || on(c, a, b) || on(d, a, b)) return false;
   }
   return true;
 }
@@ -59,7 +62,7 @@ export function footprintPoints(f = {}) {
   let p;
   switch (f.shape) {
     case 'L': p = [[0, 0], [w, 0], [w, arm], [arm, arm], [arm, d], [0, d]]; break;
-    case 'U': p = [[0, 0], [w, 0], [w, d], [w - arm, d], [w - arm, arm], [arm, arm], [arm, d], [0, d]]; break;
+    case 'U': { const s = Math.min(arm, (w - 1) / 2); p = [[0, 0], [w, 0], [w, d], [w - s, d], [w - s, arm], [s, arm], [s, d], [0, d]]; break; }   // między ramionami co najmniej 1 m
     case 'corner': p = [[0, 0], [w, 0], [w, d - cut], [w - cut, d], [0, d]]; break;
     case 'custom':
       if (f.fixed && f.points && f.points.length >= 3) { const q = cleanPolygon(f.points, { center: false, minArea: 0.05 }); if (q) return q; }   // obrys w swoim miejscu

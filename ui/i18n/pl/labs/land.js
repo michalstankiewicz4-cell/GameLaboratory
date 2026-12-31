@@ -26,3 +26,5 @@ window.LabPL.add({
   "engines stop": "maszyny stop", "current": "prąd",
 });
 window.LabPL.add({ "River mouth": "Ujście rzeki", "land": "lądu", "bounded map": "mapa ograniczona", "seed": "ziarno", "Planet": "Planeta", "Open ocean": "Otwarty ocean", "River": "Rzeka", "Lake": "Jezioro", "Fjord": "Fiord", "Harbour": "Port", "Ice": "Lód" }, { frag: true });
+window.LabPL.add({ "Generating the world": "Tworzenie świata" });
+window.LabPL.add({ "Not loaded:": "Nie wczytano:", "Loaded": "Wczytano" }, { frag: true });

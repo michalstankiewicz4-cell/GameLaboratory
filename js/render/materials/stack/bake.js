@@ -1,5 +1,6 @@
 // Mapy StackKit z opisu MatKit: barwa (sRGB), normalna z wysokością w kanale A, ORM (zacienienie, szorstkość,
-// metaliczność) — po 4 bajty na piksel. Liczone w wątku; w kolejce czeka tylko najnowsze zlecenie, starsze odpada.
+// metaliczność) — po 4 bajty na piksel. Liczone w wątku, wspólnym dla wszystkich materiałów; w kolejce czeka najnowsze
+// zlecenie każdego materiału (owner), starsze zlecenie tego samego odpada.
 import { generate, ormData } from '../matkit.js';
 
 const byte = (x) => Math.max(0, Math.min(255, Math.round(x * 255)));
@@ -14,22 +15,23 @@ export function pack(m) {
 }
 export const bakeNow = (def, res) => pack(generate(def, res));
 
-let worker = null, broken = typeof window === 'undefined' || typeof Worker === 'undefined', running = null, waiting = null;
+let worker = null, broken = typeof window === 'undefined' || typeof Worker === 'undefined', running = null; const waiting = new Map();   // właściciel → zlecenie
 function next() {
-  if (running || !waiting) return;
-  running = waiting; waiting = null; worker.postMessage({ def: running.def, res: running.res });
+  if (running || !waiting.size) return;
+  const [owner, j] = waiting.entries().next().value; waiting.delete(owner); running = j; worker.postMessage({ def: running.def, res: running.res });
 }
 function start() {
   worker = new Worker(new URL('./bake-worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = (e) => { const j = running; running = null; if (j) j.ok(e.data); next(); };
   worker.onerror = (e) => {   // wątek się nie wczytał albo padł: dalej liczy strona
     broken = true; worker.terminate(); worker = null; if (window.LabLog) window.LabLog.add('warn', 'StackKit worker: ' + (e.message || 'not loaded'));
-    for (const j of [running, waiting]) if (j) try { j.ok(bakeNow(j.def, j.res)); } catch (x) { j.no(x); } running = waiting = null;
+    const left = [running, ...waiting.values()]; running = null; waiting.clear();
+    for (const j of left) if (j) try { j.ok(bakeNow(j.def, j.res)); } catch (x) { j.no(x); }
   };
 }
-/** Obietnica map. Zlecenie, które wyprzedziło nowsze, zanim ruszyło, dostaje jego mapy (i tak nikt ich już nie użyje). */
-export function bake(def, res) {
+/** Obietnica map; null — zanim ruszyło, zastąpiło je nowsze zlecenie tego samego materiału (owner). */
+export function bake(def, res, owner = {}) {
+  if (!broken && !worker) try { start(); } catch (e) { broken = true; if (window.LabLog) window.LabLog.add('warn', 'StackKit worker: ' + e.message); }   // bez wątku liczy strona
   if (broken) return Promise.resolve().then(() => bakeNow(def, res));
-  if (!worker) start();
-  return new Promise((ok, no) => { const old = waiting; waiting = { def, res, ok: old ? (m) => { old.ok(m); ok(m); } : ok, no: old ? (e) => { old.no(e); no(e); } : no }; next(); });
+  return new Promise((ok, no) => { const old = waiting.get(owner); waiting.set(owner, { def, res, ok, no }); if (old) old.ok(null); next(); });
 }

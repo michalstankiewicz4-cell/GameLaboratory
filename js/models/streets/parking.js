@@ -1,6 +1,6 @@
 // StreetKit — miejsca parkingowe (buildParking) i symbol osoby na wózku (wheelchair).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { canvasTex, geo, mesh, sample } from './geom.js';
+import { at as lineAt, canvasTex, geo, mesh, sample } from './geom.js';
 import { paint } from './surfaces.js';
 
 /* ---------------- miejsca parkingowe ---------------- */
@@ -47,18 +47,16 @@ function disabledTex(wm, dm) {   // wm — szerokość stanowiska (u), dm — g�
 const parkPaint = paint;
 export function buildParking(points, type = 'perpendicular', { inner = 3.25, side = 1, disabled = 0, margin = 3 } = {}) {
   const T = PARKING[type] || PARKING.perpendicular, S = sample(points, 0.5), g = new THREE.Group(); g.name = 'parking: ' + T.label;
-  const step = S.L / (S.pts.length - 1), oIn = side * inner, oOut = side * (inner + T.depth);
+  const oIn = side * inner, oOut = side * (inner + T.depth);
   // punkt trasy w (s, o): s wzdłuż linii (m), o odsunięcie od osi (m, w lewo dodatnie)
-  const at = (s, o, y) => {
-    const f = Math.max(0, Math.min(S.pts.length - 1, s / step)), i = Math.min(S.pts.length - 2, Math.floor(f)), u = f - i, a = S.pts[i], b = S.pts[i + 1];
-    const x = a.p.x + (b.p.x - a.p.x) * u, z = a.p.z + (b.p.z - a.p.z) * u, nx = a.nx + (b.nx - a.nx) * u, nz = a.nz + (b.nz - a.nz) * u;
-    return [x + nx * o, a.p.y + (b.p.y - a.p.y) * u + y, z + nz * o];
-  };
+  const at = (s, o, y) => { const q = lineAt(S, s); return [q.p.x + q.nx * o, q.p.y + y, q.p.z + q.nz * o]; };
   const quads = { P: [], N: [], U: [], I: [] };
   // czworokąt na nawierzchni; kolejność wierzchołków dobrana tak, żeby lico patrzyło w górę (strona i kierunek dowolne)
   const quad = (Q, corners, uv, y) => {
     const k = Q.P.length / 3, p = corners.map(([s, o]) => at(s, o, y));
-    p.forEach((v, j) => { Q.P.push(...v); Q.N.push(0, 1, 0); Q.U.push(...uv[j]); });
+    // normalna z płaszczyzny znaku (przekątne) — na pochyłej ulicy jak jezdnia
+    const d1 = p[2].map((v, j) => v - p[0][j]), d2 = p[3].map((v, j) => v - p[1][j]), N = [d1[1] * d2[2] - d1[2] * d2[1], d1[2] * d2[0] - d1[0] * d2[2], d1[0] * d2[1] - d1[1] * d2[0]], h = (Math.hypot(...N) || 1) * (N[1] < 0 ? -1 : 1);
+    p.forEach((v, j) => { Q.P.push(...v); Q.N.push(N[0] / h, N[1] / h, N[2] / h); Q.U.push(...uv[j]); });
     const up = (p[1][2] - p[0][2]) * (p[2][0] - p[0][0]) - (p[1][0] - p[0][0]) * (p[2][2] - p[0][2]) > 0;
     if (up) Q.I.push(k, k + 1, k + 2, k, k + 2, k + 3); else Q.I.push(k, k + 2, k + 1, k, k + 3, k + 2);
   };
@@ -79,7 +77,7 @@ export function buildParking(points, type = 'perpendicular', { inner = 3.25, sid
     if (n === 0) lineSO(c[0][0], c[0][1], c[3][0], c[3][1]);
     lineSO(c[1][0], c[1][1], c[2][0], c[2][1]);
     if (dis) { lineSO(c[0][0], c[0][1], c[1][0], c[1][1]); lineSO(c[3][0], c[3][1], c[2][0], c[2][1]); blue.push({ c, W, D: T.angle ? T.depth / Math.sin(th) : T.depth }); }
-    const mid = at(s + along / 2 + kOff / 2, (oIn + oOut) / 2, 0), q = S.pts[Math.min(S.pts.length - 1, Math.round((s + along / 2) / step))];
+    const mid = at(s + along / 2 + kOff / 2, (oIn + oOut) / 2, 0), q = lineAt(S, s + along / 2);
     stalls.push({ x: mid[0], y: mid[1], z: mid[2], rot: Math.atan2(-q.t.z, q.t.x) + side * (Math.PI / 2 - (T.angle ? th : 0)) * (T.angle ? 1 : 0), disabled: dis, s: s + along / 2 });
     s += along; n++;
   }

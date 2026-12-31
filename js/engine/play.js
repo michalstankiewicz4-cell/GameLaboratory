@@ -25,7 +25,7 @@ import { listAssets, getAsset } from '../scene/assets.js';
 import { FX_KINDS } from '../render/effects/effects.js';
 import { createEndScreen } from './end-screen.js';
 import { collectSave, applySave } from './game-save.js';
-import { createSaveStore, normalizeSave, saveSettingsOf, sceneKey } from '../scene/save.js';
+import { SLOT, createSaveStore, normalizeSave, oldKeysOf, saveSettingsOf, sceneKey } from '../scene/save.js';
 import { onGestureEnd } from '../core/gesture.js';
 
 // store: { scene, selectedId } — scena (dane, js/scene/scene-data.js) i wybrany obiekt (nim steruje gracz; brak — pierwszy
@@ -99,7 +99,7 @@ export function createPlay(store, world, controls, actions, events) {
   // zapis gry (js/scene/save.js, js/engine/game-save.js): sloty sceny w tej przeglądarce; gameT — czas gry (zachowania
   // w ruchu), autoT — do zapisu „co n s”, restoring — start na potrzeby wczytania (bez reguł „start”), lastT — czas fal
   let gameT = 0, autoT = 0, restoring = false, lastT = 0;
-  const saveStore = () => createSaveStore(sceneKey(store.scene));
+  const saveStore = () => createSaveStore(sceneKey(store.scene), undefined, oldKeysOf(store.scene));
   const slotName = (slot) => (slot === 'auto' ? t('save.auto') : slot === 'quick' ? t('save.quick') : t('save.slot', { n: slot }));
   // stan gry: 'menu' (ekran startowy UI gry — gra jeszcze nie ruszyła), 'playing', 'paused' (menu UI gry otwarte w trakcie:
   // pauza pod Esc, opcje), 'ended' (reguły: wygrana / przegrana); zmiana — zdarzenie „phase” na szynie. Zachowania i zegar
@@ -166,7 +166,6 @@ export function createPlay(store, world, controls, actions, events) {
   }
 
   /* ---------------- zapis gry ---------------- */
-  const SLOT = /^([1-9]|auto|quick)$/;   // nazwy slotów — jedna postać (nie „01”): ekran zapisów i magazyn mówią o tym samym
   // save(slot, napis, dane?) → { ok, slot, label, bytes, data? } | { ok: false, error }
   function save(slot = 'quick', label = '', withData = false) {
     slot = String(slot);

@@ -93,9 +93,10 @@ export function createScreenAO(renderer) {
       if (!a) return null;
       const toTarget = keepTarget(renderer);
       u.tDepth.value = depth; u.proj.value.copy(camera.projectionMatrix); u.projInv.value.copy(camera.projectionMatrixInverse); u.radius.value = radius;
+      try {
       quad.material = mAO; renderer.setRenderTarget(a); renderer.render(scene, cam);
-      u.tAO.value = a.texture; quad.material = mBlur; renderer.setRenderTarget(b); renderer.render(scene, cam); u.tAO.value = null;
-      toTarget();
+      u.tAO.value = a.texture; quad.material = mBlur; renderer.setRenderTarget(b); renderer.render(scene, cam);
+      } finally { u.tAO.value = u.tDepth.value = null; toTarget(); }   // także po błędzie: cel renderera wraca
       return b.texture;
     },
     dispose() { free(); mAO.dispose(); mBlur.dispose(); quad.geometry.dispose(); },

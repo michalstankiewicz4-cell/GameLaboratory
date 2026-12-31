@@ -11,7 +11,8 @@ export function createPreview(scene) {
   const M_AABB = dmat(0xb48cff, { opacity: 0.6 }), M_PIN = new THREE.PointsMaterial({ color: 0x5aff7a, size: 0.05, depthTest: false });
   let items = [];
   function build(set, on) {
-    for (const o of dbg.children) { if (o.geometry) o.geometry.dispose(); if (o.isPoints && o.material !== M_PIN) o.material.dispose(); }
+    for (const g of new Set(dbg.children.map((o) => o.geometry).filter(Boolean))) g.dispose();   // siatka i punkty powłoki mają wspólną geometrię
+    for (const o of dbg.children) { if (o.isPoints && o.material !== M_PIN) o.material.dispose(); }
     dbg.clear(); items = [];
     dbg.visible = on;
     if (!on || !set) return;

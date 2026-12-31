@@ -16,7 +16,8 @@ export const GAP = 3.0;   // between the barrels on the board, m
 export const CR = 0.025;  // contact radius of the barrels in the container (they touch each other with particles)
 
 export function buildRigs(sceneId, ctx) {
-  const out = { rigs: [], presses: [], walls: [] };
+  const out = { rigs: [], presses: [], walls: [] }, shells = [];   // shells: every one made, also of a set-up that fails half-way
+  const newShell = (sim, o) => { const s = createShell([sim], { mass, worker: true, ...o }); shells.push(s); return s; };
   const B = ctx.barrel.info.shell, mass = ctx.barrel.info.mass;
   const HT = B.h, R_MAX = B.rMax;
   const mesh = (geo, mat, m4) => { const m = new THREE.Mesh(geo, mat); if (m4) { m.matrixAutoUpdate = false; m.matrix.copy(m4); } m.castShadow = m.receiveShadow = true; ctx.holder.add(m); return m; };
@@ -58,7 +59,7 @@ export function buildRigs(sceneId, ctx) {
       const M = new THREE.Matrix4().compose(new THREE.Vector3(x, cy, 0), new THREE.Quaternion().setFromAxisAngle(Z, -th), one);
       const model = ctx.barrel.build(0, k % ctx.barrel.VARIANTS.length);
       const sim = shellGeometry(B).applyMatrix4(M);
-      const shell = createShell([sim], { mass, worker: true });   // each barrel in its own thread — they run in parallel
+      const shell = newShell(sim);   // each barrel in its own thread — they run in parallel
       model.matrixAutoUpdate = false; model.matrix.copy(M); ctx.holder.add(model);
       shell.embed(model); sim.dispose();
       // supports: a concrete cradle under a tilted barrel, wedges under the one on its side
@@ -126,13 +127,15 @@ export function buildRigs(sceneId, ctx) {
       M = new THREE.Matrix4().compose(at, q, one);
       placed.push(sim.attributes.position.array);
       const model = ctx.barrel.build(0, k % ctx.barrel.VARIANTS.length);
-      const shell = createShell([sim], { mass, radius: CR, worker: true });
+      const shell = newShell(sim, { radius: CR });
       model.matrixAutoUpdate = false; model.matrix.copy(M); ctx.holder.add(model);
-      shell.embed(model);
+      shell.embed(model); sim.dispose();
       out.rigs.push({ set: { label: b.label }, shell, supports: out.walls, press, ground: FLOOR, h0: shell.bounds()[1], model });
     });
   }
 
-  if (sceneId === 'container') container(); else board();
+  // a failed build takes its threads and geometry with it (the holder is this build's own group)
+  try { if (sceneId === 'container') container(); else board(); }
+  catch (e) { for (const s of shells) s.dispose(); ctx.holder.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); ctx.holder.clear(); throw e; }
   return out;
 }

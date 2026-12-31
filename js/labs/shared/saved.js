@@ -44,6 +44,12 @@ export function domLimit(path, v) {
   if (e.tagName === 'SELECT' && e.options.length) return [...e.options].some((o) => o.value === String(v));
   return true;
 }
+// liczba całkowita z pola strony w jego granicach (min, max); pole pokazuje potem przyjętą wartość — nie wpisaną poza zakresem
+//   wholeOf(pole, dotychczasowa) → liczba
+export function wholeOf(e, was) {
+  const x = e.value.trim() === '' ? NaN : Math.round(+e.value), lo = e.min === '' ? -Number.MAX_SAFE_INTEGER : +e.min, hi = e.max === '' ? 2147483647 : +e.max;
+  const v = Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : was; e.value = v; return v;
+}
 export function rangeChoices(keys, id = (k) => k) {
   const out = {};
   for (const k of keys) {

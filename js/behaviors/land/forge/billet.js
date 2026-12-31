@@ -571,7 +571,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
   }
   function regrid(clip, { rows = false, cols = false } = {}) {
     const P2 = new Float64Array(N * 3), W2 = new Float32Array(N), map = new Int32Array(NC), gnd = new Uint8Array(NC);
-    let kept = 0;
+    let kept = 0, cut = 0;
     for (let i = 0; i < NX; i++) {
       const F = frame(i), L = sectionLocal(i, F), at = (j, k) => k * NY + j;
       // wielokąt brzegu przekroju (u, v)
@@ -585,7 +585,8 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       const hp = clip ? clip({ umin, umax, vmin, vmax }, i) : [];
       let cp = hp.length ? clipPoly(poly, hp) : poly;
       if (cp.length < 3 || polyArea(cp) < 2e-8) { cp = poly; kept++; }   // płaszczyzna zabrałaby cały przekrój — przekrój zostaje (szlif go omija)
-      const usedHp = cp === poly ? [] : hp;
+      const less = cp !== poly && polyArea(poly) - polyArea(cp) > 1e-12; if (less) cut++;   // płaszczyzna nie sięga materiału — ściana zostaje taka, jaka była
+      const usedHp = less ? hp : [];
       let z0 = Infinity, z1 = -Infinity; for (const [, v] of cp) { z0 = Math.min(z0, v); z1 = Math.max(z1, v); }
       const span = (z) => {   // przecięcie poziomej prostej z wielokątem: najmniejsze i największe u
         let a = Infinity, b = -Infinity;
@@ -664,6 +665,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
         }
       }
     }
+    if (clip && !cut) return { kept, cut };   // nic nie ubyło (każdy przekrój ominięty albo szlif nie sięga) — kęs bez zmian
     // stan kolumn z najbliższej starej kolumny
     const remap = (arr) => { const o = arr.slice(); for (let c = 0; c < NC; c++) arr[c] = o[map[c]]; };
     for (const k of Object.keys(col)) remap(col[k]);
@@ -673,7 +675,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
     // bez szlifu (tylko przebudowa siatki) objętość zostaje: wysokości skalowane względem spodu jednym czynnikiem
     if (!clip) { let Va = 0, zb = Infinity; for (let c = 0; c < NC; c++) Va += geo.V[c]; for (let n = 0; n < N; n++) zb = Math.min(zb, P[n * 3 + 2]); if (Va > 0 && Math.abs(Vb / Va - 1) > 1e-6) { const f = Vb / Va; for (let n = 0; n < N; n++) P[n * 3 + 2] = zb + (P[n * 3 + 2] - zb) * f; measure(); } }
     B.rev++;
-    return { kept, ground: gnd };
+    return { kept, cut };
   }
   // odwrócona interpolacja dwuliniowa w przekroju (układ przekroju L): punkt (u, v) → w, przesunięcie t i najbliższe j
   function invSection(L, y, z) {
@@ -816,37 +818,39 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
   // Szlifierka taśmowa: płaska podpora (platen) albo kółko kontaktowe, kęs zimny. Każdy szlif to płaszczyzna (albo kilka)
   // w układzie przekroju: materiał po drugiej stronie znika, siatka przekrojów przebudowana (regrid). Zgorzelina i barwy
   // nalotowe znikają tylko na szlifowanych ścianach.
+  const NONE = { kept: 0, cut: 0 };
   const median = (arr) => { const a = arr.slice().sort((p, q) => p - q); return a[a.length >> 1]; };
   const secV = () => { const top = [], bot = []; for (let i = 0; i < NX; i++) { let a = -Infinity, b = Infinity; for (let j = 0; j < NY; j++) { a = Math.max(a, pt(id(i, j, NZ - 1), 2)); b = Math.min(b, pt(id(i, j, 0), 2)); } top.push(a); bot.push(b); } return { top, bot }; };
-  const after = (r) => { B.twisted = false; B.etchMin = 0; return r; };
+  // wynik szlifu: done — 'full' | 'partial' (kept przekrojów zostało, bo szlif zabrałby je całe) | 'none' (kęs bez zmian), removed — ubytek objętości [m³]
+  const volume = () => { let v = 0; for (let c = 0; c < NC; c++) v += geo.V[c]; return v; };
+  const after = (r, { kept, cut }, v0) => { if (cut) { B.twisted = false; B.etchMin = 0; } return { ...r, kept, cut, done: !cut ? 'none' : kept ? 'partial' : 'full', removed: cut ? Math.max(0, v0 - volume()) : 0 }; };
   // obie strony płasko do grubości t; środek pasa: mediana środków kolumn (grube, nieprzekute końce nie przesuwają go)
   B.grind = function (t) {
     const mids = [], hs = []; for (let c = 0; c < NC; c++) { mids.push((geo.zb[c] + geo.zt[c]) / 2); hs.push(geo.H[c]); }
-    const zc = median(mids), tt = Math.max(5e-4, Math.min(t, Math.max(...hs)));
+    const zc = median(mids), tt = Math.max(5e-4, Math.min(t, Math.max(...hs))), v0 = volume();
     const r = regrid(() => [[0, 1, zc + tt / 2], [0, -1, -(zc - tt / 2)]]);
-    let z0 = Infinity; for (let n = 0; n < N; n++) z0 = Math.min(z0, pt(n, 2)); for (let n = 0; n < N; n++) P[n * 3 + 2] -= z0;
-    measure(); B.rev++;
-    return after({ t: tt, kept: r.kept });
+    if (r.cut) { let z0 = Infinity; for (let n = 0; n < N; n++) z0 = Math.min(z0, pt(n, 2)); for (let n = 0; n < N; n++) P[n * 3 + 2] -= z0; measure(); B.rev++; }
+    return after({ t: tt }, r, v0);
   };
   // jedna strona płasko: zdejmij d z wierzchu albo spodu. Płaszczyzna podpory równoległa do głowni, d od typowego
   // poziomu ściany (mediana przekrojów — szacunek: kęs dociśnięty do podpory całą głownią); wyższe miejsca szlifują się
   // bardziej, wgłębienia mniej albo wcale.
   B.grindFace = function (side, d) {
-    const v = secV(), r = side === 'bottom' ? regrid(() => [[0, -1, -(median(v.bot) + d)]]) : regrid(() => [[0, 1, median(v.top) - d]]);
-    return after({ d, kept: r.kept });
+    const v0 = volume(), v = secV(), r = !(d > 0) ? NONE : side === 'bottom' ? regrid(() => [[0, -1, -(median(v.bot) + d)]]) : regrid(() => [[0, 1, median(v.top) - d]]);
+    return after({ d }, r, v0);
   };
   // bok (krawędź głowni): zdejmij d z boku +u (side > 0, ściana j = NY − 1) albo −u; na kółku kontaktowym — szlif idzie
   // po łuku profilu (płaszczyzna liczona w każdym przekroju od jego krawędzi)
   B.grindSide = function (side, d) {
-    const r = regrid((s) => (side > 0 ? [[1, 0, s.umax - d]] : [[-1, 0, -(s.umin + d)]]));
-    return after({ d, kept: r.kept });
+    const v0 = volume(), r = !(d > 0) ? NONE : regrid((s) => (side > 0 ? [[1, 0, s.umax - d]] : [[-1, 0, -(s.umin + d)]]));
+    return after({ d }, r, v0);
   };
   // ostrze (skos) w przyrządzie kątowym: kąt α na stronę względem płaszczyzny środkowej głowni, grubość krawędzi te.
   // W każdym przekroju: wierzch v − vc ≤ te/2 + (uE − u)·tg α, spód vc − v ≤ te/2 + (uE − u)·tg α (u liczone w stronę
   // krawędzi side), vc — środek grubości przekroju, uE — krawędź przekroju. Wysokość skosu wynika z grubości:
   // (g − te)/(2·tg α); kąt zawarty 2α. faces: 'both' | 'top' | 'bottom' (szlif jednostronny).
   B.grindBevel = function ({ side = 1, angle = 20, te = 5e-4, faces = 'both' } = {}) {
-    const ta = Math.tan(clamp(angle, 3, 45) * Math.PI / 180), sg = side > 0 ? 1 : -1; let hsum = 0, nh = 0;
+    const ta = Math.tan(clamp(angle, 3, 45) * Math.PI / 180), sg = side > 0 ? 1 : -1; let hsum = 0, nh = 0; const v0 = volume();
     const r = regrid((s) => {
       const uE = sg > 0 ? s.umax : -s.umin, vc = (s.vmin + s.vmax) / 2, hp = [];
       if (faces !== 'bottom') hp.push([sg * ta, 1, vc + te / 2 + uE * ta]);
@@ -854,13 +858,14 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
       const g = faces === 'both' ? (s.vmax - s.vmin - te) / 2 : (s.vmax - s.vmin - te); hsum += Math.min(s.umax - s.umin, Math.max(0, g) / ta); nh++;
       return hp;
     });
-    return after({ angle, te, faces, height: nh ? hsum / nh : 0, kept: r.kept });
+    return after({ angle, te, faces, height: nh ? hsum / nh : 0 }, r, v0);
   };
   // koniec: zdejmij d z końca (end > 0 — koniec i = NX − 1, czyli sztych; end < 0 — koniec przy kleszczach) prostopadle
   // do osi; przekroje rozłożone na nowo równo po długości osi (środki przekrojów)
   B.grindEnd = function (end, d) {
     const S = [0]; for (let i = 1; i < NX; i++) S.push(S[i - 1] + Math.hypot(geo.sc[i * 3] - geo.sc[i * 3 - 3], geo.sc[i * 3 + 1] - geo.sc[i * 3 - 2], geo.sc[i * 3 + 2] - geo.sc[i * 3 - 1]));
-    const Lt = S[NX - 1], dd = clamp(d, 0, Lt - 0.02), a = end > 0 ? 0 : dd, b = end > 0 ? Lt - dd : Lt;
+    const Lt = S[NX - 1], dd = clamp(d, 0, Math.max(0, Lt - 0.02)), v0 = volume(); if (!(dd > 0)) return after({ d: 0 }, NONE, v0);   // krótszego niż 20 mm nie ma już z czego szlifować
+    const a = end > 0 ? 0 : dd, b = end > 0 ? Lt - dd : Lt;
     const P2 = new Float64Array(N * 3), W2 = new Float32Array(N), near = new Int32Array(NX);
     for (let i = 0; i < NX; i++) {
       const sx = a + (b - a) * i / (NX - 1); let q = 0; while (q < NX - 2 && S[q + 1] < sx) q++;
@@ -874,7 +879,7 @@ export function createBillet({ steels, stack, L = 0.1, W = 0.038, NX = 96, NY = 
     for (const k of Object.keys(col)) { const o = col[k].slice(); for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) col[k][cid(i, j)] = o[cid(near[i], j)]; }
     const ie = end > 0 ? NX - 1 : 0; for (let j = 0; j < NY; j++) { const c = cid(ie, j); col.ground[c] |= end > 0 ? GB.end1 : GB.end0; col.mO[c] = 1e-5; col.film[c] = 0; }
     P.set(P2); Wm.set(W2); measure(); B.rev++;
-    return after({ d: dd });
+    return after({ d: dd }, { kept: 0, cut: NX }, v0);
   };
   /* ---------------- ocena wyrobu ---------------- */
   // Pomiary z geometrii siatki (głownia leży na płask: grubość w z kęsa). Progi oceny są w forge.js (jawne założenia,

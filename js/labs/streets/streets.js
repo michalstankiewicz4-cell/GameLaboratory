@@ -68,7 +68,7 @@ function rebuild() {
   const t0 = performance.now(), sc = SCENES[S.scene], P = profile();
   const out = buildSample({ S, sc, P, holder, ground, parkType }), r = out.r;
   lights = out.lights; lamps = out.lamps; lampsLit = null;
-  let tris = 0, meshes = 0; holder.traverse((o) => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+  let tris = 0, meshes = 0; holder.traverse((o) => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
   const ms = performance.now() - t0;
   $('sName').textContent = sc.label; $('sNote').textContent = sc.note;
   $('sStats').replaceChildren(...[['Section', en(PROFILES[S.profile].label)], ['Road', `${P.lanes} × ${P.laneW.toFixed(2)} m = ${(P.lanes * P.laneW).toFixed(2)} m`], ...(r.width ? [['Whole width', `${r.width.toFixed(1)} m`]] : []), ...(r.length ? [['Length', `${r.length.toFixed(0)} m`]] : []), ['Triangles', Math.round(tris).toLocaleString('en')]]
@@ -99,7 +99,9 @@ function show() {
   $('lampEvery').value = S.lampEvery; $('lampEveryV').textContent = S.lampEvery + ' m'; $('noiseH').value = S.noiseH; $('noiseHV').textContent = S.noiseH.toFixed(1) + ' m';
   for (const k of ['sunEl', 'sunAz']) { $(k).value = S[k]; $(k + 'V').textContent = S[k] + '°'; }
 }
-$('scene').onchange = () => { S.scene = $('scene').value; S.profile = SCENES[S.scene].profile; fromProfile(); show(); rebuild(); frame0(); };
+// the sample with its own profile (before anything set by hand); the picture — frame0() after the build
+function toScene(id) { S.scene = id; S.profile = SCENES[id].profile; fromProfile(); }
+$('scene').onchange = () => { toScene($('scene').value); show(); rebuild(); frame0(); };
 $('profile').onchange = () => { S.profile = $('profile').value; fromProfile(); show(); rebuild(); };
 $('road').onchange = () => { S.road = $('road').value; rebuild(); };
 $('walk').onchange = () => { S.walk = $('walk').value; rebuild(); };
@@ -121,7 +123,7 @@ for (const k of ['bollards', 'rails', 'noise', 'mileposts', 'parkDisabled']) { $
 $('noiseH').value = S.noiseH; $('noiseHV').textContent = S.noiseH.toFixed(1) + ' m';
 $('noiseH').oninput = () => { S.noiseH = +$('noiseH').value; $('noiseHV').textContent = S.noiseH.toFixed(1) + ' m'; }; $('noiseH').onchange = () => rebuild();
 $('signal').replaceChildren(el('option', { value: 'cycle', textContent: 'Cycle (two phases)' }), ...Object.entries(SIGNAL_STATES).map(([k, v]) => el('option', { value: k, textContent: en(v) })));
-$('signal').value = S.signal; $('signal').onchange = () => { S.signal = $('signal').value; save(); };
+$('signal').value = S.signal; $('signal').onchange = () => { S.signal = $('signal').value; signals(performance.now() / 1000); save(); };
 
 /* ---------------- light: weather and the sun ---------------- */
 let wxNow = null;   // the variable weather's numbers (js/labs/shared/weather-cycle-ui.js); null — the weather from the list
@@ -159,10 +161,11 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY)
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
 let last = performance.now(), lampsLit = null;
+function signals(t) { for (const { tl, phase } of lights) tl.set(S.signal === 'cycle' ? signalAt(t, SIGNAL_TIMES, phase) : S.signal, t); }
 function loop(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   const t = now / 1000;
-  for (const { tl, phase } of lights) tl.set(S.signal === 'cycle' ? signalAt(t, SIGNAL_TIMES, phase) : S.signal, t);
+  signals(t);
   const night = S.lampsOn === 'on' || (S.lampsOn === 'auto' && S.sunEl < 4);
   if (night !== lampsLit) { for (const L of lamps) L.on(night); lampsLit = night; }
   if (lights.length) $('sigNow').textContent = lights.map((x) => en(SIGNAL_STATES[x.tl.state])).filter((v, i, a) => a.indexOf(v) === i).join(' · ');
@@ -182,10 +185,10 @@ window.StreetsApi = {
   scenes: Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.label])), profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, en(v.label)])), surfaces: Object.keys(SURFACES),
   scene(id) { if (typeof id !== 'string' || !Object.hasOwn(SCENES, id)) return { ...S, rejected: ['scene'] }; $('scene').value = id; $('scene').onchange(); return { ...S }; },
   // only known fields with valid values; the rejected ones — in `rejected`
-  set(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of settings'); const { profile: pr, ...rest } = o, bad = []; if (pr !== undefined) { if (CHOICES.profile.includes(pr)) { S.profile = pr; fromProfile(); } else bad.push('profile'); } bad.push(...pick(S, DEFAULTS, rest, CHOICES)); if ('weather' in rest && !bad.includes('weather')) { cycle.setOn(false, true); wxNow = null; } show(); sky(); save(); rebuild(); return { ...S, rejected: bad }; },
+  set(o = {}) { if (o == null) o = {}; if (typeof o !== 'object' || Array.isArray(o)) throw new Error('set: an object of settings'); const { profile: pr, ...rest } = o, bad = [], to = typeof rest.scene === 'string' && Object.hasOwn(SCENES, rest.scene) && rest.scene !== S.scene; if (to) toScene(rest.scene); if (pr !== undefined) { if (CHOICES.profile.includes(pr)) { S.profile = pr; fromProfile(); } else bad.push('profile'); } bad.push(...pick(S, DEFAULTS, rest, CHOICES)); if ('weather' in rest && !bad.includes('weather')) { cycle.setOn(false, true); wxNow = null; } show(); sky(); save(); rebuild(); if (to) frame0(); return { ...S, rejected: bad }; },
   camera(name) { if (typeof name !== 'string' || !Object.hasOwn(CAMS, name)) throw new Error(`camera: one of ${Object.keys(CAMS).join(', ')}`); Object.assign(orbit, CAMS[name]); },
   view(target = [0, 0, 0], dist = 20, yaw = 0.5, pitch = 0.2) { target = vec(target, 3, 'view: target'); dist = argNum(dist, 'view: dist', 0.05, 2000); yaw = argNum(yaw, 'view: yaw'); pitch = argNum(pitch, 'view: pitch', -1.6, 1.6); orbit.target.set(...target); Object.assign(orbit, { dist, yaw, pitch }); },
-  signal(mode) { if (mode != null && !CHOICES.signal.includes(mode)) throw new Error(`signal: one of ${CHOICES.signal.join(', ')}`); if (mode != null) { S.signal = mode; $('signal').value = mode; } return lights.map((x) => x.tl.state); },
+  signal(mode) { if (mode != null && !CHOICES.signal.includes(mode)) throw new Error(`signal: one of ${CHOICES.signal.join(', ')}`); if (mode != null) { $('signal').value = mode; $('signal').onchange(); } return lights.map((x) => x.tl.state); },
 };
 
 sky(); resize(); show(); rebuild(); frame0();

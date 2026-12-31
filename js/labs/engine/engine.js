@@ -17,6 +17,7 @@ import { loadState } from '../shared/saved.js';
 import { num as argNum, oneOf, bool as argBool, vec as argVec, fields as setFields, isObj } from '../shared/args.js';
 import { T, num, translateDom } from '../building-materials/lang.js';
 import { onGestureEnd } from '../../core/gesture.js';
+import { substeps } from '../shared/steps.js';
 
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
 translateDom();
@@ -25,7 +26,9 @@ const kit = buildEngine(), IDS = kit.parts.map((p) => p.id), FULL = IDS.slice();
 const RANGE = { rpm: [1400, 3900, 50], load: [0, 12, 0.1], spark: [5, 40, 1], gapIn: [0, 0.6, 0.01], gapEx: [0, 0.6, 0.01], temp: [-20, 40, 1], dia: [66, 67.995, 0.005], cutV: [-150, 120, 1], cutH: [0, 340, 1], ghost: [0.05, 1, 0.05], softP: [0, 100, 1], softB: [0, 100, 1] };
 const STATE = { have: FULL.join(' '), rpm: 3000, load: 0, spark: 20, gapIn: 0.15, gapEx: 0.2, temp: 20, dia: 67.97, ignition: true, tempo: 1, cut: 'off', cutV: 0, cutH: 340, ghost: 0.5, sound: true, wear: false, wearX: 360000, softP: 0, softB: 0 };
 const WEARX = [[1, ['tak jak w silniku', 'real time']], [3600, ['1 s = 1 godzina', '1 s = 1 hour']], [36000, ['1 s = 10 godzin', '1 s = 10 hours']], [360000, ['1 s = 100 godzin', '1 s = 100 hours']], [3600000, ['1 s = 1000 godzin', '1 s = 1000 hours']]];
-const CH = { have: (v) => typeof v === 'string' && v.split(' ').every((q) => IDS.includes(q)) && v.split(' ').includes('block'), ignition: [true, false], sound: [true, false], wear: [true, false], wearX: WEARX.map((q) => q[0]), tempo: TEMPO.map((q) => q[0]), cut: Object.keys(CUTS) }; for (const k in RANGE) CH[k] = (v) => typeof v === 'number' && v >= RANGE[k][0] && v <= RANGE[k][1];
+// zestaw założonych części: znane, z blokiem i z wszystkim, na czym się trzymają (needs) — kolejność montażu (blocked) nie ma tu znaczenia
+const lacks = (v) => { const h = new Set(v.split(' ')); return kit.parts.filter((p) => h.has(p.id)).flatMap((p) => p.needs.filter((i) => !h.has(i)).map((i) => `${p.id} needs ${i}`)); };
+const CH = { have: (v) => typeof v === 'string' && v.split(' ').every((q) => IDS.includes(q)) && v.split(' ').includes('block') && !lacks(v).length, ignition: [true, false], sound: [true, false], wear: [true, false], wearX: WEARX.map((q) => q[0]), tempo: TEMPO.map((q) => q[0]), cut: Object.keys(CUTS) }; for (const k in RANGE) CH[k] = (v) => typeof v === 'number' && v >= RANGE[k][0] && v <= RANGE[k][1];
 const S = loadState(KEY, STATE, CH), have = new Set(S.have.split(' ')), save = () => { S.have = IDS.filter((i) => have.has(i)).join(' '); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
 
 /* ---------------- scena ---------------- */
@@ -41,7 +44,7 @@ function renewWear() { wearW.d.fill(0); wearW.bore.fill(0); wearW.scuff = wearW.
 function newEngine() { en = createEngine({ mass: { crankJ: J }, wear: wearW }); en.advance(0.03, 1e9); settings(); }
 function settings() { const C = en.C; C.wear = S.wear; C.wearX = S.wearX; C.softP = soft(S.softP); C.softB = soft(S.softB); C.rpmSet = S.rpm; C.load = S.load; C.spark = S.spark; C.gapIn = S.gapIn * 1e-3; C.gapEx = S.gapEx * 1e-3; C.clear = E.bore - S.dia * 1e-3; C.T0 = 273.15 + S.temp; C.ignition = S.ignition && have.has('coil'); Object.assign(C.has, { rings: have.has('rings'), gasket: have.has('gasket'), plug: have.has('plug'), muffler: have.has('muffler'), filter: have.has('filter'), fan: have.has('shroud'), carb: have.has('carb') }); }
 const essential = kit.parts.filter((p) => !p.optional).map((p) => p.id), ready = () => essential.every((i) => have.has(i)), missing = () => kit.parts.filter((p) => !p.optional && !have.has(p.id));
-const rpmNow = () => en.S.w * 30 / Math.PI, turning = () => Math.abs(en.S.w) > 3;
+const rpmNow = () => en.S.w * 30 / Math.PI, turning = () => Math.abs(en.S.w) > 3, busyE = () => turning() || en.ST.on;   // wał się kręci albo linka jeszcze ciągnie
 
 /* ---------------- składanie: części na stole albo w silniku ---------------- */
 const slots = new Map(), fly = [], box3 = new THREE.Box3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4();
@@ -60,7 +63,7 @@ const present = (i) => have.has(i), canIn = (p) => p.needs.every(present) && !p.
 const why = (p) => { if (have.has(p.id)) { const u = [...users(p), ...p.blocked.filter(present).map((i) => kit.byId[i])]; return T('najpierw zdejmij: ', 'first remove: ') + [...new Set(u)].map(name).join(', ').toLowerCase(); } const n = p.needs.filter((i) => !present(i)).map((i) => kit.byId[i]), b = p.blocked.filter(present).map((i) => kit.byId[i]); return [n.length ? T('najpierw załóż: ', 'first fit: ') + n.map(name).join(', ').toLowerCase() : '', b.length ? T('najpierw zdejmij: ', 'first remove: ') + b.map(name).join(', ').toLowerCase() : ''].filter(Boolean).join('; '); };
 // droga części: do silnika wzdłuż kierunku montażu (part.out), dalej łukiem na stół
 function toggle(id, anim = true) {
-  const p = kit.byId[id]; if (!p || p.fixed) return false; if (en.S.w > 3 || en.ST.on) { say(T('Najpierw zatrzymaj silnik.', 'Stop the engine first.')); return false; } const put = !have.has(id); if (put ? !canIn(p) : !canOut(p)) { say(`${name(p)}: ${why(p)}`); return false; }
+  const p = kit.byId[id]; if (!p || p.fixed) return false; if (busyE()) { say(T('Najpierw zatrzymaj silnik.', 'Stop the engine first.')); return false; } const put = !have.has(id); if (put ? !canIn(p) : !canOut(p)) { say(`${name(p)}: ${why(p)}`); return false; }
   if (put) have.add(id); else have.delete(id); save(); parkEngine(); const n = p.node; n.updateWorldMatrix(true, false); const from = { p: n.getWorldPosition(new THREE.Vector3()), q: n.getWorldQuaternion(new THREE.Quaternion()) }; if (!anim) { if (put) inEngine(p); else onTable(p); } else { scene.attach(n); const i = fly.findIndex((f) => f.p === p); if (i >= 0) fly.splice(i, 1); fly.push({ p, from, put, t: 0 }); }
   if (anim && S.sound) play({ sound: 'impact', params: { material: 0, strength: 0.12 } }, { gain: 0.25, when: put ? 0.75 : 0 }); if (anim) say(put ? T(`Założone: ${name(p).toLowerCase()}`, `Fitted: ${name(p).toLowerCase()}`) : T(`Zdjęte: ${name(p).toLowerCase()}`, `Removed: ${name(p).toLowerCase()}`)); settings(); lists(); return true;
 }
@@ -71,11 +74,11 @@ function stepFly(dt) {
 // ustawienie wału przy składaniu: tłok w górze, zawory zamknięte
 function parkEngine() { newEngine(); Object.assign(en.S, { w: 0 }); }
 function nextPart() { const p = kit.parts.find((q) => !have.has(q.id) && canIn(q)); if (p) toggle(p.id); else { const m = kit.parts.filter((q) => !have.has(q.id)); say(m.length ? `${name(m[0])}: ${why(m[0])}` : T('Silnik jest złożony.', 'The engine is assembled.')); } return p ? p.id : null; }
-function setAll(on) { if (turning()) { say(T('Najpierw zatrzymaj silnik.', 'Stop the engine first.')); return; } fly.length = 0; have.clear(); for (const i of on ? FULL : ['block']) have.add(i); for (const p of kit.parts) if (have.has(p.id)) inEngine(p); else onTable(p); save(); newEngine(); lists(); say(on ? T('Silnik złożony.', 'Engine assembled.') : T('Części leżą na stole. Klikaj je albo użyj „Następna część”.', 'The parts lie on the table. Click them or use “Next part”.')); Object.assign(goal, on ? { yaw: 0.62, pitch: 0.3, d: 0.78 } : { yaw: 0, pitch: 0.95, d: 1.75 }); goal.at.set(0, TOP + (on ? 0.13 : 0), on ? 0 : -0.08); }
+function setAll(on) { if (busyE()) { say(T('Najpierw zatrzymaj silnik.', 'Stop the engine first.')); return; } fly.length = 0; have.clear(); for (const i of on ? FULL : ['block']) have.add(i); for (const p of kit.parts) if (have.has(p.id)) inEngine(p); else onTable(p); save(); newEngine(); lists(); say(on ? T('Silnik złożony.', 'Engine assembled.') : T('Części leżą na stole. Klikaj je albo użyj „Następna część”.', 'The parts lie on the table. Click them or use “Next part”.')); Object.assign(goal, on ? { yaw: 0.62, pitch: 0.3, d: 0.78 } : { yaw: 0, pitch: 0.95, d: 1.75 }); goal.at.set(0, TOP + (on ? 0.13 : 0), on ? 0 : -0.08); }
 
 /* ---------------- rozruch, praca, dźwięk ---------------- */
 let snd = null, ropeD = 0, msgT = 0, msg = '', time = 0; function say(t) { msg = t; msgT = 5; status(); }
-function pull() { const m = missing(); if (m.length) { say(T('Nie da się uruchomić — brakuje: ', 'It cannot run — missing: ') + m.map(name).join(', ').toLowerCase()); return false; } if (fly.length || turning()) return false; if (!have.has('shroud')) say(T('Bez rozrusznika: linka nawinięta wprost na kubek koła zamachowego.', 'No recoil starter: the rope is wound on the flywheel cup.')); en.pull(); lists(); return true; }
+function pull() { const m = missing(); if (m.length) { say(T('Nie da się uruchomić — brakuje: ', 'It cannot run — missing: ') + m.map(name).join(', ').toLowerCase()); return false; } if (fly.length || busyE()) return false; if (!have.has('shroud')) say(T('Bez rozrusznika: linka nawinięta wprost na kubek koła zamachowego.', 'No recoil starter: the rope is wound on the flywheel cup.')); en.pull(); lists(); return true; }
 function stop() { S.ignition = false; save(); settings(); lists(); say(T('Zapłon wyłączony.', 'Ignition off.')); }
 function startStop() { if (turning() && S.ignition) stop(); else { S.ignition = true; save(); settings(); pull(); } }
 function audio() { const on = S.sound && S.tempo === 1 && Math.abs(rpmNow()) > 350 && have.has('coil'); if (on && !snd) snd = start({ sound: 'engine', params: { rpm: 1400, load: 0.2, cylinders: 1 } }, { bus: 'sfx' }); if (snd) { if (!on) { snd.stop(0.15); snd = null; } else snd.set({ rpm: Math.max(600, Math.min(7000, rpmNow())), load: Math.min(1, en.stat.imep > 0 ? en.stat.imep / 1e6 : 0) }, (have.has('muffler') ? 0.5 : 1) * Math.min(1, rpmNow() / 900)); } }
@@ -133,12 +136,12 @@ const API = 'EngineApi';
 window.EngineApi = {
   set(o) {
     if (!isObj(o)) throw new Error(`${API}.set: an object with fields to change`);
-    const { have: h, ...r } = o; if (h !== undefined && !CH.have(h)) throw new Error(`${API}.set have: part ids separated by spaces, with "block"`); setFields(S, STATE, r, CH, `${API}.set`);
-    if (h !== undefined) { have.clear(); h.split(' ').forEach((i) => have.add(i)); for (const p of kit.parts) if (have.has(p.id)) inEngine(p); else onTable(p); newEngine(); }
+    const { have: h, ...r } = o; if (h !== undefined && !CH.have(h)) throw new Error(`${API}.set have: part ids separated by spaces, with "block" and everything they rest on${typeof h === 'string' && h.split(' ').every((q) => IDS.includes(q)) && lacks(h).length ? ` — ${lacks(h).join(', ')}` : ''}`); setFields(S, STATE, r, CH, `${API}.set`);
+    if (h !== undefined) { fly.length = 0; have.clear(); h.split(' ').forEach((i) => have.add(i)); for (const p of kit.parts) if (have.has(p.id)) inEngine(p); else onTable(p); newEngine(); }
     save(); settings(); fields(); lists(); cutPlane(); return { ...S };
   },
   part: (id) => toggle(oneOf(id, IDS, `${API}.part`), false), next: () => nextPart(), all: (on) => setAll(argBool(on, `${API}.all`)), pull: () => pull(), stop: () => stop(),
-  advance(sec) { sec = argNum(sec, `${API}.advance seconds`, 0, 120); for (let t = 0; t < sec - 1e-9; t += 0.01) { stepFly(0.01); advance(Math.min(0.01, sec - t)); } telemetry(); chart(); },
+  advance(sec) { sec = argNum(sec, `${API}.advance seconds`, 0, 120); substeps(sec, 0.01, (dt) => { stepFly(dt); advance(dt); }); telemetry(); chart(); },
   frame(dt = 0.016) { draw(argNum(dt, `${API}.frame dt`, 0, 1)); }, pause(on = true) { running = !argBool(on, `${API}.pause`); last = performance.now(); return on; },
   view(yaw, pitch, d, at) { yaw = argNum(yaw, `${API}.view yaw`, -10, 10); pitch = argNum(pitch, `${API}.view pitch`, -0.25, 1.5); d = argNum(d, `${API}.view distance`, 0.09, 2.4); if (at !== undefined) goal.at.set(...argVec(at, 3, `${API}.view target`)); Object.assign(goal, { yaw, pitch, d }); Object.assign(O, { yaw, pitch, d }); O.at.copy(goal.at); },
   state: () => ({ ...S, have: [...have], ready: ready(), rpm: rpmNow(), stat: { ...en.stat }, deg: en.S.cyc * 180 / Math.PI }), sim: () => en, wear: () => wearW, renew: () => renewWear(), kit: () => kit,
