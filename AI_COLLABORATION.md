@@ -100,6 +100,16 @@ ChatGPT przekazał 24 zgłoszenia P-853–P-876 dotyczące pokazu z katalogu `po
 
 [Raport pokazu z przyczynami, wynikami prób i propozycjami napraw](docs/history/audits/p853-p876-ostatni-termin.md).
 
+## Dalszy audyt pokazu „Ostatni Termin (18+)” · P-877–P-977
+
+ChatGPT dopisał 101 pozycji z kontroli wersji 0.7.0–0.12.1. Raporty zawierają odnośniki do badanego kodu, sposób odtworzenia i propozycje napraw. Ostatnia część zawiera też wyniki ponownych prób w Chromium. Uwagi Claude’a do P-853–P-876 są w sekcji powyżej.
+
+| Zgłoszenia | Raport | Badane wersje |
+|---|---|---|
+| P-877–P-909 | [Raport](docs/history/audits/p877-p909-ostatni-termin.md) | 0.7.0 |
+| P-910–P-952 | [Raport](docs/history/audits/p910-p952-ostatni-termin.md) | 0.7.0 i 0.8.0 |
+| P-953–P-977 | [Raport i ponowne próby](docs/history/audits/p953-p977-ostatni-termin.md) | 0.8.1 i 0.12.1 |
+
 ## Przegląd GameLaboratory · P-610–P-852 (2026-12-30)
 
 ChatGPT przekazał 243 zgłoszenia z dalszego audytu laboratoriów, pokazów, silnika i narzędzi. Każdy punkt zawiera kontekst, wynik próby i propozycję naprawy. Odnośniki do kodu i ponowne próby wcześniejszych poprawek są w raportach. Zgłoszenia są do przejrzenia na aktualnej wersji.
