@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.238.0 — 2026-12-31 (Ostatni termin: grupy, stopnie i siedem poziomów ważności)
+
+- „Ostatni termin” 0.13.0 (`pokazy/szkola/`): grupy i stopnie (`grupy.js`), siedem poziomów ważności (`priorytety.js`), służby (`sluzby.js`), ewakuacja grupami z listą obecności (`alarm.js`).
+- Poprawione błędy decyzji: strażacy i policjanci nie uciekają przed ogniem, w alarmie nikt nie idzie do bufetu, pilna toaleta nie przełącza się w kółko z zajęciami ani z przebieraniem, zajęcia czekają na prowadzącego, złoczyńca i ofiara nie zastygają po wezwaniu policji, otruty nie idzie na zbiórkę, pracownicy się nie biją, w ucieczce nikt się nie śmieje, a portier może wyjść zza lady.
+
 ## Program 0.237.2 — 2026-12-31 („Ostatni termin” 0.12.2 — poprawki po audycie P-877–P-977)
 
 - Pokaz „Ostatni termin” 0.12.2: sprawdzone 101 zgłoszeń P-877–P-977 (97 prawdziwych, 4 nie); odpowiedzi są pod każdym w `docs/history/audits/`.

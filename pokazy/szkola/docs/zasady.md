@@ -31,10 +31,40 @@ Każde zdarzenie ma wagę od −10 do +10, na przykład: zabójstwo −10, poża
 
 Ta sama osoba reaguje najwyżej raz na 20–35 sekund. Kto się poślizgnął, ma po wstaniu pretensje do tych, którzy się śmiali.
 
+## Grupy i stopnie (`src/grupy.js`)
+
+Każda osoba należy do grupy i ma w niej stopień. Grupa decyduje, co osoba robi w zagrożeniu, a stopień, kto przejmuje zadanie, gdy ktoś wypadnie. Widać je na karcie osoby (starosta) i w panelu deweloperskim.
+
+| Grupa | Stopnie | Pożar | Bójka | Nieprzytomny |
+|---|---|---|---|---|
+| student | 1 zwykły, 2 starosta | z zajęć wychodzi ze swoją grupą; gdy pali się tuż obok, ucieka | patrzy, ucieka albo broni przyjaciela | woła o pomoc |
+| nauczyciel | 1 doktorant, 2 wykładowca, 3 dziekan | wychodzi z sali ostatni i liczy grupę | rozdziela | pomaga, gdy nie ma pielęgniarki |
+| obsługa | 1 pracownik, 2 portier | do dwóch osób gasi mały ogień, portier dzwoni po straż | portier rozdziela, inni do niego dzwonią | przychodzi pielęgniarka |
+| funkcjonariusz | 1 zwykły, 2 dowódca | straż gasi, policja odsuwa ludzi | policja przerywa | ratownicy zajmują się swoją ofiarą |
+
+- **Starosta** to najodważniejsza osoba w grupie zajęciowej. Gdy zginie albo zostanie zatrzymana, starostą jest następna.
+- Biją się tylko studenci. Zaatakowany pracownik żąda spokoju i odchodzi, a gracz za taki atak albo za obrazę pracownika idzie do dziekana.
+- Kogo rozdzielono, ten przez dwie minuty nie zacznie nowej bójki. Jeśli w bójce był gracz i zadał cios, idzie do dziekana.
+
 ## Co jest ważniejsze (`src/priorytety.js`)
 
-Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy, gdy stoi wyżej: ucieczka, alarm, choroba, bójka, zacięte drzwi, pomoc, umówione spotkanie,
-wezwanie na przesłuchanie, pilna toaleta, zajęcia, powrót do domu, kara i donos, sprawdzanie hałasu, wyjście na zajęcia, praca, ciekawość, zwykłe potrzeby, czas wolny.
+Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy, gdy stoi wyżej. Skala ma siedem poziomów:
+
+| Poziom | Co na nim jest |
+|---|---|
+| 1. ciało | zatrucie, zatrzymanie przez policję (nieprzytomność i upadek działają poza skalą); tego nie przerywa nic |
+| 2. zagrożenie | ucieczka, alarm, uwięzienie, zacięty zamek |
+| 3. ratunek i służba | gaszenie, wyprowadzanie grupy, otwieranie drzwi uwięzionym, pomoc rannym, rozdzielanie bójki |
+| 4. pilne | bójka, zgłoszenie, wezwanie na przesłuchanie, pilna toaleta |
+| 5. obowiązki | zajęcia, umówione spotkanie, powrót do domu, kara, donos, sprawdzanie hałasu, praca, sprzątanie |
+| 6. potrzeby | toaleta, szatnia, przebieranie, bufet |
+| 7. czas wolny | ciekawość, kłótnia, dziekanat, ksero, nauka, odpoczynek, rozmowa |
+
+- **Służba**: obsługa, nauczyciele i funkcjonariusze mają ratunek ponad własną ucieczką, student nie.
+- **Bez wahania**: rzeczy z poziomów 1–4 nie przerywa nic z tego samego poziomu.
+- **Powrót**: przerwana praca, nauka albo odpoczynek czeka 20 minut i osoba do niej wraca.
+- **Pasujące reakcje**: nikt nie śmieje się ani nie cieszy w alarmie, w ucieczce, w bójce, przy ratowaniu ani w silnym strachu.
+- Prowadzący, który musi do toalety, mówi, że zaraz wraca, a zajęcia na niego czekają.
 
 ## Zajęcia (`src/zajecia.js`, `src/wyklady.js`, `src/wyklady2.js`, `src/wf.js`)
 
@@ -127,6 +157,8 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 
 ## Policja i karetki (`src/sledztwo.js`, `src/przesluchanie.js`, `src/karetka.js`)
 
+- **Przemoc na oczach policjanta** (`src/sluzby.js`): przerywa bójkę. Pierwszy raz to pouczenie, a dla gracza mandat 500 zł do zapłaty w portierni; drugi raz tego samego dnia albo zepchnięcie kogoś z wysokości to zatrzymanie. Przesłuchujący zostaje przy stole, dopóki drugi policjant może się tym zająć.
+- Gdy policja jedzie albo trwa alarm, złoczyńca porzuca plan na ten czas.
 - Kto znajdzie ciało, biegnie do portiera. Policja ogląda miejsce i zajmuje pokój doktorantów na 1. piętrze.
 - **Przesłuchania** są pojedyncze, a reszta wezwanych czeka na korytarzu. Wezwanie dostaje znalazca, kto sam się zgłosi, i kogo wskażą inni, także w trakcie. Prowadzący przychodzi po zajęciach.
 - Świadek mówi, co widział, kto jeszcze tam był i, gdy go wskazano, gdzie był i kto to potwierdzi. Odpowiada z własnej pamięci. Złoczyńca nie kłamie, tylko odmawia odpowiedzi.
@@ -163,7 +195,10 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 - **Pożar w czasie rzeczywistym**: mebel rozpala się ok. pół minuty, pali się kilka minut, a ogień pomału przechodzi na sąsiednie. Po 5 minutach płonie cała sala.
 - **Straż pożarna** (`src/straz.js`) staje przed bramą, gdy pożar trwa 5 minut gry. Czworo strażaków z gaśnicami gasi po kolei najbliższe ognie i odjeżdża, gdy nic się nie pali.
 - Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
-- Alarm: wszyscy wychodzą na boisko i wracają, gdy dojdzie 88% osób. We wtorek jest próbny.
+- **Alarm** (`src/alarm.js`): wszyscy wychodzą na boisko, każda grupa zajęciowa w swoje miejsce. Pracownik, który zobaczy ogień, włącza alarm sam. We wtorek jest próbny.
+- **Lista na zbiórce**: grupę liczy prowadzący, a bez niego starosta. Kogo brakuje, tego obsługa szuka w całym budynku i otwiera mu drzwi.
+- Powrót następuje, gdy nic się nie pali, doszło 88% osób i nikogo nie brakuje; na brakujących czeka się najdłużej cztery minuty.
+- **Mały ogień** (`src/sluzby.js`): do czterech płonących rzeczy gaszą pracownicy gaśnicami ze ściany. Wycofują się, gdy ognia jest więcej niż pięć albo skończy się proszek, a po alarmie odnoszą gaśnice.
 
 ## Nowy dzień i zapis (`src/gra.js`, `src/stan.js`, `src/szkody.js`)
 

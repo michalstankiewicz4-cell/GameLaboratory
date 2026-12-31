@@ -3,6 +3,7 @@
 import { S, A, by, busy, rel, nastroj, setT, widzi, q } from './ludnosc.js';
 import { hyp } from './rdzen.js';
 import { play } from './dzwiek.js';
+import { waznosc, PRIO } from './priorytety.js';
 /** rodzaj: animacja, czas, nastrój, jak często i o ile zmienia się stosunek do sprawcy, co osoba mówi */
 const ROD = {
   smiech: { T: [2.4, 1.6], n: { r: .22, n: -.12, z: -.08 }, sz: .35, d: 4, usta: true, s: [['Ha, ha, ha!', 'Ha ha ha!'], ['Hi, hi! Nie mogę!', 'Hee hee! I can’t!'], ['Ha, ha! Widzieliście to?', 'Haha! Did you see that?']] },
@@ -11,11 +12,13 @@ const ROD = {
   zlosc: { T: [2, 1], n: { z: .25, r: -.15 }, sz: .4, d: -6, s: [['No nie, tego już za wiele!', 'That’s it, this is too much!'], ['Co za bezczelność!', 'What a nerve!'], ['Zaraz mnie coś trafi!', 'I’m going to lose it!']] },
 };
 export const NAZWA = { smiech: ['śmieje się', 'laughing'], radosc: ['cieszy się', 'delighted'], panika: ['w panice', 'panicking'], zlosc: ['zły', 'angry'] };
+/* nikt nie śmieje się ani nie cieszy w alarmie, w ucieczce, w bójce, przy ratowaniu ani w silnym strachu */
+const WESOLE = ['smiech', 'radosc'], zle = (a) => S.alarm > 0 || waznosc(a) >= PRIO.zeznaje || nastroj(a).s > .6;
 /** kto przestaje się śmiać, zamyka usta, chyba że akurat mówi */
 const zamknij = (a) => { if (a.p.emo && ROD[a.p.emo.k].usta && !(a.mowi > 0) && !a.cel?.zaj) a.p.mouth = 0; };
 /** reakcja osoby a; kto — sprawca ('ja', id albo osoba), cicho — bez słów, pewna — także wtedy, gdy dopiero co reagowała */
 export function reaguj(a, k, { kto = null, cicho = false, pewna = false } = {}) {
-  const R = Object.hasOwn(ROD, k) ? ROD[k] : null; if (!R || busy(a) || a.med || a.pol || a.p.emo && !pewna || !pewna && a.emoT > S.t) return false; a.emoT = S.t + 20 + q() * 15; zamknij(a);
+  const R = Object.hasOwn(ROD, k) ? ROD[k] : null; if (!R || busy(a) || a.med || a.pol || a.p.emo && !pewna || !pewna && a.emoT > S.t || WESOLE.includes(k) && zle(a)) return false; a.emoT = S.t + 20 + q() * 15; zamknij(a);
   a.p.emo = { k, t: 0, T: R.T[0] + q() * R.T[1] }; nastroj(a, R.n); const id = kto?.id || kto; if (id && id !== a.id && q() < R.sz) rel(a, id, R.d * (.6 + q() * .8));
   if (!cicho && q() < .7) S.say(a, q.pick(R.s), 1.4); else if (k === 'smiech') play(a.fem ? 'smiechK' : 'smiechM', a.p.x, a.p.y + 1.5, a.p.z); return true;
 }

@@ -27,7 +27,9 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `ludnosc.js` | cele, potrzeby, nastroje, wzrok, pamięć, zdarzenia, lekcje i krok świata `krok` |
 | `tlum.js`, `ludzie.js` | mijanie się; wspólna siatka z kośćmi w teksturze, pozy i przedmioty w dłoni |
 | `wagi.js` | waga zdarzeń i jej wpływ na relacje i nastrój |
-| `priorytety.js` | jedna skala ważności zachowań: `PRIO`, `prio(k)`, `przerwie(osoba, k)` |
+| `priorytety.js` | jedna skala ważności zachowań w siedmiu poziomach: `PRIO`, `prio(k, osoba)`, `waznosc(osoba)`, `przerwie(osoba, k)` |
+| `grupy.js` | grupa i stopień osoby, starosta, kto prowadzi grupę i kto ma dyżur |
+| `sluzby.js` | gaszenie przez pracowników, telefon po straż, pomoc nieprzytomnym, rozdzielanie bójek, policjant wobec przemocy |
 | `reakcje.js` | śmiech, radość, panika i złość: `reaguj(osoba, rodzaj, { kto })`; animacja w `emocja` (`ludzie.js`) |
 | **Uczelnia** | |
 | `uczelnia.js` | spina zajęcia, szatnię, dziekana, alarm i światło po stronie gracza |
@@ -62,7 +64,8 @@ Osoby mówią głosami z vloga: Piper, „gosia” (kobiety), „darkman” i �
 - **Czas.** `S.t` to sekundy gry od północy, a `R.RATE` mówi, ile ich mija w sekundzie symulacji: 1 w grze, 6 przy przewijaniu do dzwonka (`liczDo` w `gra.js`), żeby godzina liczyła się w parę sekund. Krótkie odstępy (kto kiedy znowu upomni, zareaguje, zajrzy) są podane w sekundach dla RATE = 1. `R.setT(s, f)` woła `f` po `s` sekundach symulacji; rano wszystkie takie zegary znikają.
   `S.t` co rano wraca do 8:00, więc każdą zapamiętaną godzinę trzeba zerować w `rano()` albo trzymać razem z dniem.
 - **Cel.** `cel(a, rodzaj, [pl, en], kroki, opcje)`. Krok to `{ x, z, y, yaw, pose, prop, dur, seat, v, f }`: osoba idzie do punktu, przyjmuje pozę i zostaje na `dur` sekund gry, a `f` woła się po dojściu.
-- **Sterowanie wprost.** `a.ster(a, dt)` zastępuje cel (bójka, ratownicy), `a.held` zatrzymuje osobę na czas rozmowy.
+- **Sterowanie wprost.** `a.ster(a, dt)` zastępuje cel (bójka, ratownicy), `a.held` zatrzymuje osobę na czas rozmowy. Bójka ma też `a.bij`: nowy cel ją kończy, sterowania ratowników nie.
+- **Ważność.** `cel()` nie pyta o ważność. Kto chce przerwać czyjeś zajęcie, najpierw pyta `przerwie(a, k)`. Cel może mieć własną ważność w polu `pr` (pilna toaleta). Nowe zachowanie dostaje wpis w `PRIO` na swoim poziomie.
 - **Zdarzenie.** `zdarzenie({ typ, co, kto, ofiara, x, y, z, glos, wyglad })` zapisuje się w pamięci tych, którzy je widzą albo słyszą, i woła `S.on.widzial`, `S.on.slyszal` i `S.on.zdarzylo`.
   Świadkowie, policja i plotki korzystają tylko z tej pamięci.
 - **Okno rozmowy.** `U.dialog(kto, tekst, odpowiedzi, id, esc)`. Esc wybiera odpowiedź `esc`, domyślnie ostatnią, więc ostatnia powinna znaczyć odejście.

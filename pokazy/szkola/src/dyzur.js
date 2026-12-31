@@ -4,7 +4,7 @@
 import { THREE, hyp } from './rdzen.js';
 import { S, A, busy, cel, widzi, widno, wolne, setT, q } from './ludnosc.js';
 import { H, levelOf, roomAt } from './plan.js';
-import { przerwie, prio, PRIO } from './priorytety.js';
+import { przerwie, waznosc, PRIO } from './priorytety.js';
 import { board } from './tekstury.js';
 import { lit } from './swiatlo.js';
 import { propGeo } from './ludzie.js';
@@ -22,7 +22,7 @@ export function init() {
 export function rano() { plamy = []; pT = zT = 0; for (const z of znaki) { z.stan = 'wolny'; z.g.visible = false; z.kto = null; } for (const a of A) { a.odetkane = a.wznT = 0; a.wzn = null; } }
 const sucho = (z) => W.glebokosc(z.px, z.pz, z.l, z.pr) < .0014;
 /** najszybciej, jak wypada iść obok znaku, który osoba widzi; bez znaku w pobliżu — bez ograniczenia */
-export function ogranicz(a, v) { for (const z of znaki) { if (z.stan !== 'stoi') continue; const p = a.p; if (levelOf(p.y) !== z.l || Math.abs(p.y - z.l * H) > 1) continue; const d = Math.min(hyp(p.x - z.x, p.z - z.z), hyp(p.x - z.px, p.z - z.pz) - z.pr * .7); if (d > 2.8) continue; if (a.wzn !== z || a.wznT < S.t) { a.wzn = z; a.wznT = S.t + 7; a.wznW = widno(z.l, p.x, p.z, z.x, z.z); } if (a.wznW) return Math.min(v, prio(a.cel?.k) >= PRIO.bije ? 1.9 : .75); } return v; }
+export function ogranicz(a, v) { for (const z of znaki) { if (z.stan !== 'stoi') continue; const p = a.p; if (levelOf(p.y) !== z.l || Math.abs(p.y - z.l * H) > 1) continue; const d = Math.min(hyp(p.x - z.x, p.z - z.z), hyp(p.x - z.px, p.z - z.pz) - z.pr * .7); if (d > 2.8) continue; if (a.wzn !== z || a.wznT < S.t) { a.wzn = z; a.wznT = S.t + 7; a.wznW = widno(z.l, p.x, p.z, z.x, z.z); } if (a.wznW) return Math.min(v, waznosc(a) >= PRIO.zglasza ? 1.9 : .75); } return v; }
 /* ---------- sprzątaczka ---------- */
 const obok = (k) => { const y = k.l * H, r = roomAt(k.x, k.z, y + .1); for (let i = 0; i < 24; i++) { const g = i * 2.4, d = k.r * .7 + .35 + i * .04, x = k.x + Math.sin(g) * d, z = k.z + Math.cos(g) * d; if (wolne(k.l, x, z) && roomAt(x, z, y + .1) === r) return [x, z]; } return [k.x, k.z]; };
 function wyciera(a, k, z) {
