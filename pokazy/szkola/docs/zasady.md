@@ -10,7 +10,12 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
 - **Nastrój**: radość od −1 do 1 oraz złość, strach i stres od 0 do 1. Zmieniają go zdarzenia, a potem powoli wraca do równowagi.
 - **Relacje** od −100 do 100, w obie strony osobno. Plotka przechodzi z ust do ust w rozmowie i zmienia je.
 - **Wzrok**: 20 m, stożek 110°, ta sama kondygnacja, nic nie zasłania. Znajomą twarz widać z 11–12 m, dalej tylko ubranie i włosy (rysopis).
-- **Pamięć**: do 260 zdarzeń na osobę. Gdy brakuje miejsca, znikają najpierw drobiazgi.
+- **Pamięć** (`src/pamiec.js`): do 260 zdarzeń na osobę. Gdy brakuje miejsca, znikają najpierw drobiazgi. Pożar i wołanie o pomoc to jedno wspomnienie, które się odświeża.
+- Oprócz tego, co widać i słychać, każdy pamięta własne przeżycia: kto go wypuścił, kto mu pomógł, kogo rozdzielał, kogo pouczył. Osiem najważniejszych wspomnień każdej osoby zapisuje się z grą.
+- Osoby korzystają z pamięci, gdy jest potrzebna. Kto słyszał wołanie, a był zajęty, wraca otworzyć drzwi albo mówi o nich strażakom. Komu ktoś pomógł, ten pomaga jemu. Portier i nauczyciel wiedzą, kogo rozdzielają drugi raz, a policjant, kogo dziś pouczył. W rozmowie z tobą ktoś może zacząć od tego, co mu zrobiłeś.
+- W zeznaniu liczy się to, co złe: kto ratował albo pomagał, nie staje się przez to podejrzany.
+- **Wzrok**: 20 m, stożek 110° wokół kierunku głowy. Zasłaniają mury i zamknięte drzwi, a meble tylko to, co jest za nimi niżej niż ich wierzch: przez ladę widać osobę, która stoi, ale nie leżącą. Przez dziurę w murze, wybitą szybę i drzwi z szybą widać, przez całe okno nie.
+- **Zaczepiony do rozmowy** czeka około minuty, z wolnym czasem około dwóch, tuż przed zajęciami krótko, każdy trochę inaczej. Każda twoja odpowiedź liczy ten czas od nowa. Kto robi coś pilnego, nie zatrzymuje się.
 - **Ruch**: trasa po siatce 25 cm. Ludzie mijają się z wyprzedzeniem i nie przechodzą przez ściany. Gdy ktoś zastawia drogę bliżej niż 1,35 m, obie osoby skręcają tułów i mijają się bokiem; zajmują wtedy 52% zwykłej szerokości. Kto nie może dojść do zajętego punktu, omija go po chwili.
 
 ## Waga zdarzeń (`src/wagi.js`)
@@ -194,6 +199,7 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 - **Gaśnica się kończy**: jedna starcza na niecałe 40% płonącej sali z ławkami. Ile zostało, widać obok nazwy narzędzia. Rano wszystkie są pełne.
 - **Pożar w czasie rzeczywistym**: mebel rozpala się ok. pół minuty, pali się kilka minut, a ogień pomału przechodzi na sąsiednie. Po 5 minutach płonie cała sala.
 - **Straż pożarna** (`src/straz.js`) staje przed bramą, gdy pożar trwa 5 minut gry. Czworo strażaków z gaśnicami gasi po kolei najbliższe ognie i odjeżdża, gdy nic się nie pali.
+- **Wyważanie drzwi**: o uwięzionych strażacy wiedzą z tego, co sami usłyszeli albo co im ktoś powie. Dwoje z nich wyważa drzwi w około osiem sekund; drzwi zostają zniszczone, ale nie obciąża to twojego rachunku.
 - Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
 - **Alarm** (`src/alarm.js`): wszyscy wychodzą na boisko, każda grupa zajęciowa w swoje miejsce. Pracownik, który zobaczy ogień, włącza alarm sam. We wtorek jest próbny.
 - **Lista na zbiórce**: grupę liczy prowadzący, a bez niego starosta. Kogo brakuje, tego obsługa szuka w całym budynku i otwiera mu drzwi.

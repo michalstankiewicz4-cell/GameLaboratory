@@ -2,7 +2,7 @@
 // Ta sama rzecz waży inaczej dla różnych osób: krzywda przyjaciela więcej, krzywda wroga mniej, a z daleka albo ze słuchu widać i pamięta się słabiej.
 export const WAGI = {
   zabojstwo: -10, smierc: -10, cialo: -9, ogien: -8, pchniecie: -8, strzal: -7, wsyp: -7, ciecie: -6, cios: -5, bojka: -4, wlam: -4, kradziez: -4, psucie: -4, podrzut: -4, falszywy: -4,
-  alarm: -3, runal: -3, zlew: -3, wandal: -3, bron: -2, zdjecie: -1, klotnia: -1, halas: -1, poslizg: -1, wolanie: -2, gra: 1, kawa: 3, zwrot: 4, pomoc: 5, gasi: 7,
+  alarm: -3, runal: -3, zlew: -3, wandal: -3, bron: -2, zdjecie: -1, klotnia: -1, halas: -1, poslizg: -1, wolanie: -2, gra: 1, kawa: 3, zwrot: 4, pomoc: 5, gasi: 7, ratunek: 6, wywaza: 4, rozdziela: 2, uwiezienie: -5, pouczenie: -3, zatrzymanie: -3,
 };
 /** odmiany niszczenia: co zostało uszkodzone */
 export const PSUJE = { sciana: -7, drzwi: -5, szyba: -4, niszczy: -3, mebel: -3, plakat: -2, rzuca: -1 };

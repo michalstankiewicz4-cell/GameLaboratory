@@ -29,6 +29,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `wagi.js` | waga zdarzeń i jej wpływ na relacje i nastrój |
 | `priorytety.js` | jedna skala ważności zachowań w siedmiu poziomach: `PRIO`, `prio(k, osoba)`, `waznosc(osoba)`, `przerwie(osoba, k)` |
 | `grupy.js` | grupa i stopień osoby, starosta, kto prowadzi grupę i kto ma dyżur |
+| `pamiec.js` | własne przeżycia `przezyl(osoba, rodzaj)`, szukanie `wspomnij(osoba, warunek)`, zapis najważniejszych wspomnień |
 | `sluzby.js` | gaszenie przez pracowników, telefon po straż, pomoc nieprzytomnym, rozdzielanie bójek, policjant wobec przemocy |
 | `reakcje.js` | śmiech, radość, panika i złość: `reaguj(osoba, rodzaj, { kto })`; animacja w `emocja` (`ludzie.js`) |
 | **Uczelnia** | |
@@ -66,6 +67,7 @@ Osoby mówią głosami z vloga: Piper, „gosia” (kobiety), „darkman” i �
 - **Cel.** `cel(a, rodzaj, [pl, en], kroki, opcje)`. Krok to `{ x, z, y, yaw, pose, prop, dur, seat, v, f }`: osoba idzie do punktu, przyjmuje pozę i zostaje na `dur` sekund gry, a `f` woła się po dojściu.
 - **Sterowanie wprost.** `a.ster(a, dt)` zastępuje cel (bójka, ratownicy), `a.held` zatrzymuje osobę na czas rozmowy. Bójka ma też `a.bij`: nowy cel ją kończy, sterowania ratowników nie.
 - **Ważność.** `cel()` nie pyta o ważność. Kto chce przerwać czyjeś zajęcie, najpierw pyta `przerwie(a, k)`. Cel może mieć własną ważność w polu `pr` (pilna toaleta). Nowe zachowanie dostaje wpis w `PRIO` na swoim poziomie.
+- **Wzrok.** `widzi(a, x, z, podłoga, bez_stożka, wysokość)`. Kierunek głowy (`p.hy`) liczy `glowa` w kroku świata, także dla osób poza kadrem. Niska przeszkoda, która nie jest meblem z `low`, dostaje w `solid` pole `wz`: wysokość, ponad którą widać.
 - **Zdarzenie.** `zdarzenie({ typ, co, kto, ofiara, x, y, z, glos, wyglad })` zapisuje się w pamięci tych, którzy je widzą albo słyszą, i woła `S.on.widzial`, `S.on.slyszal` i `S.on.zdarzylo`.
   Świadkowie, policja i plotki korzystają tylko z tej pamięci.
 - **Okno rozmowy.** `U.dialog(kto, tekst, odpowiedzi, id, esc)`. Esc wybiera odpowiedź `esc`, domyślnie ostatnią, więc ostatnia powinna znaczyć odejście.

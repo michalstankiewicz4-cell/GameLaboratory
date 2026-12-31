@@ -9,7 +9,7 @@ i sekrety, a jedna z nich, za każdym razem inna, planuje zbrodnię. Możesz ją
 
 ## Dzień na wydziale
 
-Dzień trwa od 8:00 do 17:00, w czasie rzeczywistym. Przyciski ×3 i ×10 przyspieszają, a [N] przewija do dzwonka. Jesteś w grupie A. Zajęć jest najwyżej pięć:
+Dzień trwa od 8:00 do 17:00, w czasie rzeczywistym. Klawisze [+] i [−] albo przyciski ×1, ×3 i ×10 zmieniają szybkość czasu, a [N] przewija do dzwonka. Jesteś w grupie A. Zajęć jest najwyżej pięć:
 8:30, 9:50, 11:10, 13:00 i 14:20, każde po godzinie. Znacznik na ekranie prowadzi na następne. Gra zapisuje się na początku każdego dnia od wtorku.
 
 | Gdzie | Co tam jest |
@@ -32,6 +32,7 @@ Dzień trwa od 8:00 do 17:00, w czasie rzeczywistym. Przyciski ×3 i ×10 przysp
 | H | odpowiedz na liście, zgłoś się, poproś o wyjście |
 | J, P, Tab | notatnik; telefon (plan, oceny, czat, aparat, wąż); plecak |
 | N | przewiń do dzwonka |
+| + i − | szybkość czasu: ×1, ×3, ×10 |
 | Esc | menu i pauza; w rozmowie: odejście |
 | Backspace | menu deweloperskie: złoczyńca, dane osoby, pola widzenia, miejsca do chodzenia |
 

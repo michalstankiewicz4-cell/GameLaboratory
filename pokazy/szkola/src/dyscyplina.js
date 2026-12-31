@@ -2,7 +2,7 @@
 // Powód słychać od razu i wraca w rozmowie u dziekana. Osobno: światło zgaszone na zajęciach.
 import { clamp, hyp, PI, angle } from './rdzen.js';
 import { P, G } from './stan.js';
-import { S, A, by, JA, rel, widno, busy, pl, idz, BRAK } from './ludnosc.js';
+import { S, A, by, JA, rel, widno, busy, pl, idz, BRAK, oczy as oczyA } from './ludnosc.js';
 import { levelOf } from './plan.js';
 import * as WF from './wf.js';
 import * as D from './dzwiek.js';
@@ -36,7 +36,7 @@ export function dziekan(a, x, od = 1.6) { if (G.doDziekana) return; G.doDziekana
 export function uwaga(k, a) { const u = U[k]; if (!u || (cd[k] || 0) > S.t) return; cd[k] = S.t + ({ stoi: 45, wagary: 120, biega: 15 }[k] || 20); const o = G.razy[k] = (G.razy[k] || 0) + 1, n = Math.min(3, o) - 1; if (a) { patrzNa(a); S.say(a, plec(u.s[n]), 2.8, 1); rel(a, JA, -2 - n * 2); } punkty(-u.p[n], u.n); if (k === 'telefon' || k === 'je' || k === 'spi' || k === 'gada') { G.act = null; ui.rece(k); } if (n >= 2) dziekan(a, u.n); }
 const oczy = (a) => a.role === 'wykladowca' || a.role === 'dziekan' || a.role === 'portier' ? 1 : a.role === 'dziekanat' || a.role === 'bibliotekarka' || a.role === 'doktorant' ? .5 : 0;
 /** jak dobrze a widzi gracza, 0…1 */
-export function widzi(a, far = 17) { const p = a.p; if (busy(a) || Math.abs(p.y - P.y) > 1.6 || p.pose === 'tablica' && !a.path) return 0; const dx = P.x - p.x, dz = P.z - p.z, d = hyp(dx, dz); if (d > far) return 0; const an = Math.abs(angle(p.yaw + (p.hy || 0), Math.atan2(dx, dz))), w = p.pose === 'dziennik' ? .45 : .96; if (an > w + (d < 1.6 ? .4 : 0) || !widno(levelOf(p.y), p.x, p.z, P.x, P.z)) return 0; return (1 - an / (w + .7)) * (1 - d / far * .55) * (P.crouch > .5 ? .55 : 1); }
+export function widzi(a, far = 17) { const p = a.p; if (busy(a) || Math.abs(p.y - P.y) > 1.6 || p.pose === 'tablica' && !a.path) return 0; const dx = P.x - p.x, dz = P.z - p.z, d = hyp(dx, dz); if (d > far) return 0; const an = Math.abs(angle(p.yaw + (p.hy || 0), Math.atan2(dx, dz))), w = p.pose === 'dziennik' ? .45 : .96; if (an > w + (d < 1.6 ? .4 : 0) || !widno(levelOf(p.y), p.x, p.z, P.x, P.z, oczyA(a), P.eye.y - .1)) return 0; return (1 - an / (w + .7)) * (1 - d / far * .55) * (P.crouch > .5 ? .55 : 1); }
 /** co gracz właśnie robi nie tak, i czy ktoś to widzi; podejrzliwość rośnie, zanim padnie uwaga */
 export function pilnuj(dt, zaj) {
   if (S.alarm > 0) { G.podejrz = Math.max(0, G.podejrz - dt); return; } const L = [], tu = zaj && (zaj.wf ? WF.naTerenie(zaj, P) : P.room === zaj.r) && zaj.st === 'trwa', wolno = G.wolno > S.t || G.doDziekana;

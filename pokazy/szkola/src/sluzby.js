@@ -1,13 +1,15 @@
 // Służby na co dzień (właściciel, 2026-12-31): kto z obsługi gasi mały ogień i dzwoni po straż, kto pomaga nieprzytomnym, kto rozdziela bijących się i co robi
 // policjant, który coś zobaczył. Zadanie dostaje osoba z właściwej grupy, a gdy jej nie ma, następna według stopnia (grupy.js).
 import { hyp } from './rdzen.js';
-import { S, A, JA, by, busy, cel, setT, widzi, rel, nastroj, wolne } from './ludnosc.js';
-import { P, G } from './stan.js';
-import { H, levelOf } from './plan.js';
-import { fires } from './zniszczenia.js';
+import { S, A, JA, by, busy, cel, setT, widzi, rel, nastroj, wolne, zdarzenie } from './ludnosc.js';
+import { P } from './stan.js';
+import { H, ROOMS, levelOf } from './plan.js';
+import { fires, wywazDrzwi } from './zniszczenia.js';
 import { grupa, dyzurny } from './grupy.js';
 import { przerwie } from './priorytety.js';
-import { gasTu } from './straz.js';
+import { gasTu, straz } from './straz.js';
+import { zaciete, uwieziona, strona, przy } from './zamki.js';
+import { przezyl, wspomnij, slyszalWolanie } from './pamiec.js';
 import { zuzycie } from './rece.js';
 import * as K from './sledztwo.js';
 import * as D from './dzwiek.js';
@@ -24,9 +26,9 @@ function wycofaj(a, x) { a.gasi = a.stan = null; a.bylG = S.alarmT || S.t; S.say
 /** kto trzyma gaśnicę, ten gasi co klatkę; wycofuje się, gdy ogień urośnie albo skończy się proszek */
 function gaszenie(dt) {
   for (const a of A) { const g = a.gasnica; if (!g) continue; if (a.dead || a.away) { odloz(a); continue; } if (a.cel?.k !== 'gasi' || busy(a) || a.cel.odnosi || a.path && !a.gasi) continue;
-    if (!fires.length) { S.say(a, ['Ugaszone!', 'It’s out!'], 2, 1); nastroj(a, { r: .3, s: -.3 }); a.gasi = a.stan = null; skoncz(a); continue; }
+    if (!fires.length) { nastroj(a, { r: .3, s: -.3 }); if (g.byl) { S.say(a, ['Ugaszone!', 'It’s out!'], 2, 1); przezyl(a, 'gasi', { kto: a.id }); zdarzenie({ typ: 'gasi', kto: a.id, x: a.p.x, y: a.p.y, z: a.p.z }); } a.gasi = a.stan = null; skoncz(a); continue; }
     if (g.gaz <= 0) { wycofaj(a, ['Gaśnica pusta! Wychodzę!', 'It’s empty! I’m getting out!']); continue; } if (fires.length > DUZY || fires.some((f) => f !== a.gasi && odl(a, f) < 1.1)) { wycofaj(a, ['Za duży ogień! Wychodzimy!', 'It’s too big! We’re leaving!']); continue; }
-    const n = gasTu(a, dt); if (n !== null) g.gaz = Math.max(0, g.gaz - zuzycie(n, dt)); if (!a.gasi && (a.bezM = (a.bezM || 0) + dt) > 12) { a.bezM = 0; wycofaj(a, ['Nie dojdę do ognia. Wychodzę!', 'I can’t get to it. I’m leaving!']); } else if (a.gasi) a.bezM = 0; }
+    const n = gasTu(a, dt); if (n !== null) { g.gaz = Math.max(0, g.gaz - zuzycie(n, dt)); if (n > 0) g.byl = true; } if (!a.gasi && (a.bezM = (a.bezM || 0) + dt) > 12) { a.bezM = 0; wycofaj(a, ['Nie dojdę do ognia. Wychodzę!', 'I can’t get to it. I’m leaving!']); } else if (a.gasi) a.bezM = 0; }
 }
 function pozar() {
   if (!fires.length) { S.tel998 = false; if (!(S.alarm > 0)) for (const a of A) { const g = a.gasnica; if (!g || a.cel?.odnosi || busy(a) || !przerwie(a, 'praca') && a.cel?.k !== 'gasi') continue; const s = g.s; cel(a, 'gasi', ['odnosi gaśnicę na miejsce', 'is putting the extinguisher back'], [{ x: s.x, z: s.z + .62, y: pietro(s.y - 1), dur: 1, f: (b) => { if (b.gasnica) odloz(b); } }], { odnosi: true }); a.p.prop = 'gasnica'; } return; }
@@ -36,19 +38,34 @@ function pozar() {
   for (const a of A) { if (grupa(a) !== 'obsluga' || a.role === 'pielegniarka' || a.role === 'portier' || a.bylG === S.alarmT || a.gasnica || !wolna(a, 'gasi')) continue; for (const s of L) { const w = odl(a, s) + odl({ p: f }, s); if (w < 110 && (!n || w < n[0])) n = [w, a, s]; } } if (n) { poGasnice(n[1], n[2]); if (n[1].cel) n[1].cel.s = n[2]; }
 }
 
+/* ---------- straż i zamknięte drzwi ---------- */
+/* o uwięzionych strażacy wiedzą tylko to, co sami usłyszeli albo co pamięta i powie im ktoś z zewnątrz; wtedy dwoje z nich wyważa drzwi */
+const PROBY = 3; function wywaza(a, d, r) {
+  const w = A.find((b) => b.cel?.k === 'wola' && b.cel.d === d); if (!w) return; const s = -strona(d, w.p.x, w.p.z), i = A.some((b) => b.straz && b !== a && b.cel?.d === d) ? 1 : -1, [x, z] = przy(d, s, .72, i * .28); a.gasi = a.stan = null; a.jest = false; d.probT = S.t;
+  cel(a, 'ratuje', [`wyważa drzwi: ${r.name[0].toLowerCase()}`, `is breaking down a door: ${r.name[1]}`], [{ x, z, y: d.y, v: 3.2, yaw: Math.atan2(d.ax === 'x' ? 0 : -s, d.ax === 'x' ? -s : 0), pose: 'pcha', dur: 60, f: (b) => { b.p.prop = null; if (i > 0) return; S.say(b, ['Odsunąć się od drzwi! Wyważamy!', 'Stand clear of the door! We’re breaking it down!'], 2.4, 1); for (let n = 1; n < 6; n++) setT(1 + n * 1.5, () => { if (busy(b) || b.cel?.d !== d || !zaciete(d)) return; D.play('uderzenie', d.x, d.y + 1.1, d.z, 1.2); if (n < 5) return; wywazDrzwi(d, d.ax === 'x' ? { x: 0, z: -s } : { x: -s, z: 0 }); d.wybawca = b.id; zdarzenie({ typ: 'wywaza', kto: b.id, x: b.p.x, y: b.p.y, z: b.p.z, glos: 20 }); }); } }], { d });
+}
+function wolajacy() {
+  const L = straz.L.filter((a) => !a.away), T = [...new Set(A.filter((a) => a.cel?.k === 'wola').map((a) => a.cel.d))].filter((d) => zaciete(d) && !(d.prob > PROBY));
+  for (const a of A) if (a.cel?.d && ['ratuje', 'zamek'].includes(a.cel.k) && a.cel.d.broken) skoncz(a, ['drzwi są już wyważone', 'the door has been broken down']);
+  S.doWywazenia = 0; if (!L.length || !['gasi', 'zbiera'].includes(straz.st)) return;
+  for (const d of T) { const r = A.find((a) => a.cel?.k === 'wola' && a.cel.d === d)?.room; if (!r) continue;
+    if (!d.wieStraz) { if (L.some((a) => slyszalWolanie(a, r))) d.wieStraz = S.t; else { const b = A.filter((x) => !x.pol && !busy(x) && !uwieziona(x) && x.room !== r && slyszalWolanie(x, r)).sort((x, y) => odl(x, L[0].p) - odl(y, L[0].p))[0] || (S.brakuje && A.some((a) => a.room === r && S.brakuje.has(a.id)) ? dyzurny((x) => !uwieziona(x)) : null); if (!b) continue; S.say(b, [`Tam są ludzie! ${r.name[0]}, drzwi się nie otwierają!`, `There are people in there! ${r.name[1]}, the door won’t open!`], 3, 1); d.wieStraz = S.t + 3; } }
+    if (S.t < d.wieStraz) continue; S.doWywazenia++; const przyD = L.filter((a) => a.cel?.k === 'ratuje' && a.cel.d === d); if (przyD.length > 1) continue; const wolni = L.filter((a) => !busy(a) && !a.ster && a.cel?.k !== 'ratuje').sort((x, y) => odl(x, d) - odl(y, d)); if (!wolni.length || fires.length && L.length - wolni.length > 1 && !przyD.length) continue; if (!przyD.length && d.probT !== undefined) { d.prob = (d.prob || 0) + 1; if (d.prob > PROBY) continue; } wywaza(wolni[0], d, r); }
+}
+
 /* ---------- nieprzytomni ---------- */
 function nieprzytomni() {
   for (const b of A) if (b.cel?.k === 'pomaga' && b.cel.sl && !b.step?.jest && !(b.cel.o.ko > 0)) skoncz(b, ['już nie trzeba pomagać', 'help is no longer needed']);
   for (const a of A) { if (!(a.ko > 6) || a.dead || a.away || a.spi) { if (a.wezw && !(a.ko > 0)) a.wezw = 0; continue; }
-    if (!a.wezw) { const w = A.find((b) => b !== a && !busy(b) && !b.p.rag && !b.med && odl(b, a.p) < 12 && widzi(b, a.p.x, a.p.z, a.p.y)); if (w) { S.say(w, [`Pomocy! ${a.first} leży i się nie rusza!`, `Help! ${a.first} is on the floor, not moving!`], 2.4, 1); a.wezw = S.t + 5; } else if (S.brakuje?.has(a.id)) a.wezw = S.t + 1; continue; }
+    if (!a.wezw) { const w = A.find((b) => b !== a && !busy(b) && !b.p.rag && !b.med && odl(b, a.p) < 12 && widzi(b, a.p.x, a.p.z, a.p.y, false, .35)); if (w) { S.say(w, [`Pomocy! ${a.first} leży i się nie rusza!`, `Help! ${a.first} is on the floor, not moving!`], 2.4, 1); a.wezw = S.t + 5; } else if (S.brakuje?.has(a.id)) a.wezw = S.t + 1; continue; }
     if (S.t < a.wezw || A.some((b) => b.cel?.k === 'pomaga' && b.cel.o === a && b.cel.sl)) continue; const n = by.lania && wolna(by.lania, 'pomaga') ? by.lania : A.filter((b) => ['obsluga', 'nauczyciel'].includes(grupa(b)) && !b.cel?.zaj && wolna(b, 'pomaga') && odl(b, a.p) < 45).sort((x, y) => odl(x, a.p) - odl(y, a.p))[0]; if (!n) continue;
-    const [x, z] = obok(n, a.p, .7); cel(n, 'pomaga', [`biegnie pomóc: ${a.name}`, `is running to help ${a.name}`], [{ x, z, y: a.p.y, v: 3.1, pose: 'brzuch', dur: 9, f: (b) => { S.say(b, ['Proszę się nie ruszać. Już jestem.', 'Don’t move. I’m here.'], 2.2, 1); setT(6, () => { if (busy(b) || b.cel?.o !== a || a.dead) return; if (a.ko > 1) a.ko = 1; a.hp = Math.max(a.hp, 60); rel(a, b, 20); }); } }], { o: a, sl: true }); if (!n.cel) a.wezw = S.t + 8; }
+    const [x, z] = obok(n, a.p, .7); cel(n, 'pomaga', [`biegnie pomóc: ${a.name}`, `is running to help ${a.name}`], [{ x, z, y: a.p.y, v: 3.1, pose: 'brzuch', dur: 9, f: (b) => { S.say(b, ['Proszę się nie ruszać. Już jestem.', 'Don’t move. I’m here.'], 2.2, 1); setT(6, () => { if (busy(b) || b.cel?.o !== a || a.dead) return; if (a.ko > 1) a.ko = 1; a.hp = Math.max(a.hp, 60); rel(a, b, 20); przezyl(a, 'pomoc', { kto: b.id, ofiara: a.id }); zdarzenie({ typ: 'pomoc', kto: b.id, ofiara: a.id, x: b.p.x, y: b.p.y, z: b.p.z }); }); } }], { o: a, sl: true }); if (!n.cel) a.wezw = S.t + 8; }
 }
 
 /* ---------- bójki ---------- */
 const bijeSie = (a) => a.bij && !busy(a);
-/** przerywa bójkę wokół osoby c; kto brał w niej udział, przez dwie minuty nie zaczyna nowej */
-export function rozdziel(c, r = 5) { let ja = false; for (const g of A) if (bijeSie(g) && Math.abs(g.p.y - c.p.y) < 1.5 && hyp(g.p.x - c.p.x, g.p.z - c.p.z) < r) { if (g.bij.b === JA) ja = true; K.koniecBojki(g, [`bójkę przerwał: ${c.name}`, `${c.name} broke up the fight`]); g.spokojT = S.t + 120; g.opoz = 1.5; g.face = Math.atan2(c.p.x - g.p.x, c.p.z - g.p.z); nastroj(g, { z: -.25, n: .1 }); } return ja; }
+/** przerywa bójkę wokół osoby c; kto brał w niej udział, przez dwie minuty nie zaczyna nowej, a gdy c pamięta, że rozdziela go dziś drugi raz, ma spokój przez dwadzieścia minut */
+export function rozdziel(c, r = 5) { let ja = false, znowu = null; for (const g of A) if (bijeSie(g) && Math.abs(g.p.y - c.p.y) < 1.5 && hyp(g.p.x - c.p.x, g.p.z - c.p.z) < r) { if (g.bij.b === JA) ja = true; K.koniecBojki(g, [`bójkę przerwał: ${c.name}`, `${c.name} broke up the fight`]); const juz = wspomnij(c, (m) => m.wlasne && m.typ === 'bojka' && m.kto === g.id, { dzis: true }); if (juz) znowu = g; przezyl(c, 'bojka', { kto: g.id }); przezyl(g, 'rozdziela', { kto: c.id, ofiara: g.id }); g.spokojT = S.t + (juz ? 1200 : 120); g.opoz = 1.5; g.face = Math.atan2(c.p.x - g.p.x, c.p.z - g.p.z); nastroj(g, { z: -.25, n: .1 }); } if (znowu && !c.pol) setT(2.6, () => { if (!busy(c)) S.say(c, [`${znowu.first}, pamiętam. To już drugi raz dzisiaj!`, `${znowu.first}, I remember. That’s the second time today!`], 2.6, 1); }); return ja; }
 function doBijacych(c, f) { const [x, z] = obok(c, f.p, 1.2); cel(c, 'rozdziela', ['biegnie rozdzielić bijących się', 'is running to break up a fight'], [{ x, z, y: f.p.y, v: 3.2, pose: 'rece', dur: 4 }], { o: f, x: f.p.x, z: f.p.z, od2: S.t }); }
 /** pracownik zobaczył bójkę; true — zajął się nią (sam rozdziela albo dzwoni do portiera) */
 export function widziBojke(a, o) {
@@ -75,11 +92,11 @@ export function funkcjonariusz(a, o, zna) {
 }
 function policjanci() {
   for (const a of K.pol.L) { const I = a.interw; if (!I) continue; const ja = I.kto === 'ja', x = ja ? P : by[I.kto]?.p; if (busy(a) || !x || !ja && (busy(by[I.kto]) || by[I.kto].jail) || S.t - I.t > 45) { a.interw = null; if (!busy(a) && a.cel?.k === 'rozdziela') skoncz(a); continue; }
-    if (hyp(x.x - a.p.x, x.z - a.p.z) < 2.2 && Math.abs(x.y - a.p.y) < 1.4) { a.path = null; a.face = Math.atan2(x.x - a.p.x, x.z - a.p.z); rozdziel(a, 6); a.interw = null; cel(a, 'praca', ['przerwał bójkę', 'has stopped the fight'], [{ dur: 5, pose: 'gada' }]); const dzis = ja ? G.pouczony === S.dzien + 1 : by[I.kto].pouczony === S.dzien + 1, ciezkie = ['pchniecie', 'zabojstwo'].includes(I.typ);
+    if (hyp(x.x - a.p.x, x.z - a.p.z) < 2.2 && Math.abs(x.y - a.p.y) < 1.4) { a.path = null; a.face = Math.atan2(x.x - a.p.x, x.z - a.p.z); rozdziel(a, 6); a.interw = null; cel(a, 'praca', ['przerwał bójkę', 'has stopped the fight'], [{ dur: 5, pose: 'gada' }]); /* policjanci pamiętają, kogo dziś pouczyli, i mówią to sobie nawzajem */ const dzis = !!wspomnij(a, (m) => m.typ === 'pouczenie' && m.ofiara === I.kto, { dzis: true }), ciezkie = ['pchniecie', 'zabojstwo'].includes(I.typ);
       if (ciezkie || dzis) { S.say(a, ['Jest pan zatrzymany. Idziemy.'.replace('pan zatrzymany', (ja ? P.fem : by[I.kto].fem) ? 'pani zatrzymana' : 'pan zatrzymany'), 'You’re under arrest. Let’s go.'], 2.4, 1); if (ja) setT(2.5, () => K.on.koniec('aresztowany', [ciezkie ? ['atak na oczach policjanta', 'an attack in front of a police officer'] : ['druga bójka na oczach policjanta', 'a second fight in front of a police officer']])); else K.aresztuj(by[I.kto]); }
-      else { S.say(a, ja ? ['Bójka przy policji? Mandat, 500 złotych. Następnym razem zatrzymanie.', 'Fighting in front of the police? That’s a 500 zł fine. Next time it’s an arrest.'] : ['To jest pouczenie. Następnym razem zatrzymanie.', 'This is a warning. Next time it’s an arrest.'], 3, 1); if (ja) { G.pouczony = S.dzien + 1; on.mandat(a, 500); } else by[I.kto].pouczony = S.dzien + 1; } continue; }
+      else { S.say(a, ja ? ['Bójka przy policji? Mandat, 500 złotych. Następnym razem zatrzymanie.', 'Fighting in front of the police? That’s a 500 zł fine. Next time it’s an arrest.'] : ['To jest pouczenie. Następnym razem zatrzymanie.', 'This is a warning. Next time it’s an arrest.'], 3, 1); for (const b of K.pol.L) przezyl(b, 'pouczenie', { kto: a.id, ofiara: I.kto }); if (ja) on.mandat(a, 500); else przezyl(by[I.kto], 'pouczenie', { kto: a.id, ofiara: I.kto }); } continue; }
     if (S.t - I.od > 1.2 || !a.path) { I.od = S.t; const [u, v] = obok(a, x, 1.1); cel(a, 'rozdziela', ['biegnie przerwać bójkę', 'is running to stop the fight'], [{ x: u, z: v, y: pietro(x.y), v: 3.4, pose: 'gada', dur: 20 }], { o: ja ? JA : by[I.kto] }); } }
 }
 /** rano nikt nie gasi ani nie interweniuje, a gaśnice wiszą na swoich miejscach */
-export function rano() { S.tel998 = false; S.bojTel = 0; S.brakuje = null; for (const a of A) { if (a.gasnica) odloz(a); a.interw = null; a.wezw = a.krzT = a.napT = a.bezM = a.spokojT = 0; a.bylG = null; } }
-let sT = 0; export function krok(dt) { gaszenie(dt); if ((sT -= dt) > 0) return; sT = .5; pozar(); nieprzytomni(); bojki(); policjanci(); }
+export function rano() { S.tel998 = false; S.bojTel = 0; S.brakuje = null; for (const a of A) { if (a.gasnica) odloz(a); a.interw = null; a.wezw = a.krzT = a.napT = a.bezM = a.spokojT = 0; a.bylG = null; } S.doWywazenia = 0; for (const r of ROOMS) for (const d of r.doors) { d.wieStraz = d.prob = 0; d.probT = undefined; } }
+let sT = 0; export function krok(dt) { gaszenie(dt); if ((sT -= dt) > 0) return; sT = .5; pozar(); wolajacy(); nieprzytomni(); bojki(); policjanci(); }

@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.239.0 — 2026-12-31 (Ostatni termin: pamięć, wzrok, drzwi i sala gimnastyczna)
+
+- „Ostatni termin” 0.14.0 (`pokazy/szkola/`): pamięć własnych przeżyć z zapisem (`pamiec.js`), straż wyważa drzwi uwięzionym, limit ciszy w rozmowie, klawisze + i −.
+- Poprawki: kierunek głowy liczony także poza kadrem, wzrok uwzględnia wysokość mebli i lad, drzwi nie przeskakują na drugą stronę i otwierają się od osoby, parapety, nadproża i klamki nie leżą w jednej płaszczyźnie z murem i drzwiami, dalekie odbicia i lampy w sali gimnastycznej bez migotania i pasów, kaloryfery nie stoją przed drzwiami.
+
 ## Program 0.238.0 — 2026-12-31 (Ostatni termin: grupy, stopnie i siedem poziomów ważności)
 
 - „Ostatni termin” 0.13.0 (`pokazy/szkola/`): grupy i stopnie (`grupy.js`), siedem poziomów ważności (`priorytety.js`), służby (`sluzby.js`), ewakuacja grupami z listą obecności (`alarm.js`).
