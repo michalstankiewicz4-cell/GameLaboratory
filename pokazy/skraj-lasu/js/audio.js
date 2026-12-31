@@ -3,7 +3,7 @@
 // Dzień: ptaki. Wieczór: ptaki milkną po kolei, grają świerszcze, potem i one cichną. Noc: głucha cisza i sowy.
 import { rng, lerp, clamp, smooth } from './util.js';
 export function makeAudio() {
-  let C, out, noiseBuf, hum, rainG, crowns = [], bugs = [], r = rng(Date.now() & 65535), breathT = 0, muted = false, birds = [], owlT = 6, owlBack = null, stirT = 14, sneak = null, dripT = 0, now = null;
+  let C, out, noiseBuf, hum, rainG, crowns = [], bugs = [], brook = null, r = rng(Date.now() & 65535), breathT = 0, muted = false, birds = [], owlT = 6, owlBack = null, stirT = 14, sneak = null, dripT = 0, now = null;
   const src = (loop = true) => { const s = C.createBufferSource(); s.buffer = noiseBuf; s.loop = loop; return s; };
   const filt = (type, f, q = 0.7) => { const b = C.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
   const gain = v => { const g = C.createGain(); g.gain.value = v; return g; };
@@ -18,6 +18,7 @@ export function makeAudio() {
     const rs = src(); rainG = gain(0); rs.connect(filt('highpass', 900)).connect(filt('lowpass', 6000)).connect(rainG).connect(out); rs.start();
     // szum czterech koron wokół gracza
     for (let i = 0; i < 4; i++) { const s = src(), f = filt('bandpass', 700, 0.4), g = gain(0), p = spot(0, 12, 0, 9, 0.7); s.connect(f).connect(g).connect(p); s.start(0, i * 0.7); crowns.push({ f, g, p, ph: r() * 6, x: 1e6, z: 0 }); }
+    { const s = src(), g = gain(0), p = spot(0, 0, 0, 2.2, 1.1), a = filt('bandpass', 900, 0.5), b = filt('bandpass', 2300, 1.2); s.connect(a).connect(g); s.connect(b).connect(g); g.connect(p); s.start(); brook = { g, p, wait: 0 }; } // rzeczka: szmer z najbliższego miejsca nurtu
     // świerszcze: każdy ma swój ton, tempo i godzinę, o której milknie
     for (let i = 0; i < 7; i++) { const o = C.createOscillator(), g = gain(0), p = spot(0, 0, 0, 1.6, 1.05); o.frequency.value = r.range(4150, 5100); o.connect(g).connect(p); o.start(); bugs.push({ o, g, p, x: 1e6, z: 0, next: 0, rate: r.range(0.42, 0.72), n: 2 + (r() * 3 | 0), from: r.range(17.2, 19.6), to: r.range(21.2, 23.3), v: r.range(0.6, 1) }); }
   }
@@ -46,18 +47,19 @@ export function makeAudio() {
 
   return {
     start, toggle() { muted = !muted; if (out) out.gain.value = muted ? 0 : 0.8; return muted; },
-    step(k, forest, wear) {
-      if (!C) return; const wet = now?.wet || 0; burst('lowpass', 150, 1, 0.13, 0.55 * k); // ciężar ciała
+    step(k, forest, wear, kind) {
+      if (!C) return; if (kind === 'deski') { burst('lowpass', 210, 4, 0.16, 1.1 * k); burst('bandpass', r.range(380, 620), 5, 0.09, 0.45 * k); if (r() < 0.3) burst('bandpass', r.range(700, 1000), 14, 0.22, 0.28 * k, 0.05); return; }
+      if (kind === 'woda') { burst('bandpass', r.range(500, 800), 0.8, 0.28, 0.55 * k); burst('highpass', 2200, 0.6, 0.2, 0.16 * k, 0.03); for (let i = 0; i < 4; i++) tone(out, C.currentTime + 0.08 + r() * 0.2, 0.05, r.range(350, 700), r.range(800, 1500), 0.05 * k); return; }
+      const wet = now?.wet || 0; burst('lowpass', 150, 1, 0.13, 0.55 * k); // ciężar ciała
       const dirt = Math.min(1, wear * 1.4);
       if (forest > 0.4) for (let i = 0; i < 5 - dirt * 3; i++) burst('bandpass', r.range(1500, 4200) * (1 - wet * 0.4), 1.2, r.range(0.03, 0.09), r.range(0.06, 0.2) * k * (1 - dirt * 0.6), r() * 0.12); else burst('bandpass', r.range(1900, 2600), 0.6, 0.24, 0.12 * k * (1 - dirt * 0.7));
       if (dirt > 0.3) burst('bandpass', r.range(700, 1100), 0.9, 0.11, 0.22 * k * dirt); if (wet > 0.4) burst('bandpass', 520, 2.5, 0.14, 0.3 * k * wet, 0.03); burst('bandpass', 2600, 0.8, 0.16, 0.022 + 0.03 * k, 0.05); // szelest odzieży
     },
-    bark(kind, x, y, z) { // skrzypienie napinanej kory, stłumione westchnienie
+    bark(kind, x, y, z) { // skrzypienie napinanej kory
       if (!live()) return; const t = C.currentTime, p = spot(x, y, z, 3, 1);
       const crack = (a, f, v) => { const s = src(false), b = filt('bandpass', f, 9), g = C.createGain(); g.gain.setValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(0.0001, a + 0.035); s.connect(b).connect(g).connect(p); s.start(a, r() * 2, 0.05); };
       const creak = (len, f0, f1, v) => { let a = 0; while (a < len) { const u = a / len; crack(t + a, lerp(f0, f1, u) * r.range(0.8, 1.25), v * Math.sin(u * 3) * r.range(0.5, 1.2)); a += r.range(0.011, 0.05) * (1.4 - Math.sin(u * 3)); } };
       if (kind === 'in') creak(3.4, 240, 620, 1.3); else if (kind === 'out') creak(1.8, 600, 220, 1.2); else if (kind === 'creak') creak(0.7, 380, 700, 0.8);
-      else for (const [f, q] of [[480, 5], [900, 6], [2100, 5]]) { const s = src(false), b = filt('bandpass', f, q), g = C.createGain(); b.frequency.exponentialRampToValueAtTime(f * 0.7, t + 1.1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3); s.connect(b).connect(g).connect(p); s.start(t, r() * 2, 1.4); }
     },
     slime(kind, x, y, z) { // mokre plaśnięcie, cmoknięcie przy odbiciu, bulgot przy dotknięciu
       if (!live()) return; const t = C.currentTime, p = spot(x, y, z, 3, 1);
@@ -77,6 +79,7 @@ export function makeAudio() {
         if (Math.hypot(c.x - e.x, c.z - e.z) > 26) { const q = tree(e, 5, 20) || { x: e.x + r.range(-15, 15), y: e.gy, z: e.z + r.range(-15, 15) }; c.x = q.x; c.z = q.z; c.p.positionX.value = q.x; c.p.positionY.value = q.y + 9; c.p.positionZ.value = q.z; }
         const g = 0.5 + 0.5 * Math.sin(e.t * 0.23 + c.ph) * Math.sin(e.t * 0.11 + 2 + c.ph * 2); c.g.gain.value = lerp(0.02, 0.085, g) * lerp(0.6, 1.2, e.forest) * calm * lerp(0.6, 2.2, clamp(e.wind / 1.5)); c.f.frequency.value = lerp(420, 1000, g);
       }
+      brook.g.gain.value += ((e.brook ? 0.16 + 0.05 * Math.sin(e.t * 3.1) * Math.sin(e.t * 1.7) : 0) - brook.g.gain.value) * Math.min(1, dt * 3); if (e.brook) { brook.p.positionX.value = e.brook[0]; brook.p.positionY.value = e.gy - 0.3; brook.p.positionZ.value = e.brook[1]; }
       // świerszcze
       for (const b of bugs) {
         if (Math.hypot(b.x - e.x, b.z - e.z) > 24) { const a = r() * 6.283, d = r.range(5, 20); b.x = e.x + Math.cos(a) * d; b.z = e.z + Math.sin(a) * d; b.p.positionX.value = b.x; b.p.positionY.value = e.gy + 0.1; b.p.positionZ.value = b.z; }

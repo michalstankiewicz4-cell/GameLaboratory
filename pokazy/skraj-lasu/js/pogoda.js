@@ -53,6 +53,8 @@ export function makeWeather(scene, S, envs, seed = Date.now() & 0xffff) {
     U.cloud.value = w.cloud; U.rain.value = w.rain; U.fog.value = w.fog; U.wind.value = w.wind * lerp(0.35, 1, Math.max(D, w.storm)); U.wet.value = w.wet; U.flash.value = f; U.dust.value = D * (1 - heavy) * (1 - w.wet); U.expo.value = 1 - D;
     const k = lerp(0.012, 1, D) * lerp(1, 0.55, heavy) + f * 0.4; envs.forEach((m, i) => { m.envMapIntensity = base[i] * k; });
   };
+  // skok pogody, gdy las zmienia się za zasłoną z liści
+  w.jump = () => { if (w.hold) return; const o = Object.keys(STATES).filter(k => k !== w.name); w.name = r.pick(o); w.left = r.range(60, 120); const t = STATES[w.name]; for (const [k, i] of [['cloud', 0], ['rain', 1], ['fog', 2], ['wind', 3], ['storm', 4]]) w[k] = lerp(w[k], t[i], 0.7); if (w.rain > 0.2) w.wet = Math.max(w.wet, 0.5); };
   w.text = () => { const t = Date.UTC(2026, 7, 14) + Math.round((START * 3600 + w.clock * 86400 / DAY) * 1000); return new Date(t).toISOString().slice(0, 19).replace('T', ' '); };
 
   // --- deszcz: smugi zawijane wokół kamery; pod koronami rzadszy ---

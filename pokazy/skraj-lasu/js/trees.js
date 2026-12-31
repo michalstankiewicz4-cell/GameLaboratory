@@ -3,7 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { Fn, float, vec2, vec3, attribute, texture, uv, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, positionLocal, normalWorld, cross, dFdx, dFdy, abs, dot } from 'three/tsl';
 import { rng, lerp, clamp, smooth, noise, fbm } from './util.js';
-import { forestDist, pathDist, trackDist, houseDist, height, CAR, GATE, firstPath, nearProp } from './world.js';
+import { forestDist, pathDist, trackDist, houseDist, height, waterAt, bogAt, CAR, GATE, firstPath, nearProp } from './world.js';
 import { placeInstance, instMesh, LeafMaterial, flatNormal, canopyAO, noiseAt, mossy } from './shading.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
@@ -174,7 +174,9 @@ const SITES = [
   [['birch', 28], ['aspen', 32], ['pine', 14], ['rowan', 12], ['spruce', 8], ['dead', 6]],
 ];
 
+const BOGSITE = [['dead', 40], ['birch', 34], ['aspen', 12], ['spruce', 14]]; // na bagnie
 export function makeForest(T, scene, opt) {
+  let salt = 0; // rośnie po każdej wielkiej zmianie lasu
   const groups = new Map(), chunks = new Map(), fixed = new Map(); // fixed = las sprzed rozbudowy, zawsze ten sam
   const r = rng(2024), r2 = rng(4048), old = [], nearPath = firstPath;
   const free = (x, z, m) => nearPath(x, z) > m && trackDist(x, z) > m + 0.8 && houseDist(x, z) > 5.5 + m && Math.hypot(x - CAR.x, z - CAR.z) > 5;
@@ -209,21 +211,22 @@ export function makeForest(T, scene, opt) {
   for (const t of old) if (inOld(t.x, t.z) && !nearProp(t.x, t.z)) { const k = ck(t.x, t.z); if (!fixed.has(k)) fixed.set(k, []); fixed.get(k).push(t); if (t.hit) solids.push([t.x, t.z, t.hit]); }
 
   // --- kwadrat lasu: zawsze ten sam dla tych samych współrzędnych ---
-  const wants = t => pathDist(t.x, t.z) > (GAP[t.kind] || 1.45) * (t.low ? 0.75 : 1);
+  const wants = t => t.gate || pathDist(t.x, t.z) > (GAP[t.kind] || 1.45) * (t.low ? 0.75 : 1);
   function plant(cx, cz, full) {
     if (!full) { const all = fixed.get(`${cx},${cz}`); for (const t of all) t.live = true; return { all, dirty: false, full, x: (cx + 0.5) * CH, z: (cz + 0.5) * CH }; } // dalekie ściany lasu wokół łąki
-    const q = rng((cx * 73856093) ^ (cz * 19349663) ^ 77), all = [], X = cx * CH, Z = cz * CH, near = (x, z, m) => { for (const t of all) { const a = t.x - x, b = t.z - z; if (a * a + b * b < m * m) return true; } return false; }, depth = Math.hypot(X - GATE.x, Z - GATE.z), rot = 0.6 + 1.2 * smooth(40, 260, depth);
+    const q = rng((cx * 73856093) ^ (cz * 19349663) ^ (77 + salt * 7919)), all = [], X = cx * CH, Z = cz * CH, near = (x, z, m) => { for (const t of all) { const a = t.x - x, b = t.z - z; if (a * a + b * b < m * m) return true; } return false; }, depth = Math.hypot(X - GATE.x, Z - GATE.z), rot = 0.6 + 1.2 * smooth(40, 260, depth);
     const mid = !inOld(X, Z) || !inOld(X + CH, Z + CH) || !inOld(X, Z + CH) || !inOld(X + CH, Z);
     if (mid) for (let i = 0; i < 190 * opt.trees; i++) {
-      const x = X + q.range(0.7, CH - 0.7), z = Z + q.range(0.7, CH - 0.7); if (inOld(x, z) || near(x, z, 3.05)) continue;
-      const n = fbm(x * 0.021 + 90, z * 0.021 + 31, 2), site = SITES[clamp((n - 0.3) * 10, 0, 3.99) | 0], sum = site.reduce((a, k) => a + k[1] * (k[0] === 'dead' ? rot : 1), 0); let w = q() * sum, kind = site[0][0];
+      const x = X + q.range(0.7, CH - 0.7), z = Z + q.range(0.7, CH - 0.7); if (inOld(x, z) || near(x, z, 3.05) || waterAt(x, z) > -0.10) continue;
+      const bog = bogAt(x, z) > 0.12, n = fbm(x * 0.021 + 90 + salt * 5.7, z * 0.021 + 31, 2), site = bog ? BOGSITE : SITES[clamp((n - 0.3) * 10, 0, 3.99) | 0], sum = site.reduce((a, k) => a + k[1] * (k[0] === 'dead' ? rot : 1), 0); let w = q() * sum, kind = site[0][0];
       for (const k of site) { w -= k[1] * (k[0] === 'dead' ? rot : 1); if (w < 0) { kind = k[0]; break; } }
       all.push(tree(q, kind, x, z, q.range(0.72, 1.16) * (kind === 'spruce' && q() < 0.3 ? q.range(0.18, 0.5) : 1), kind !== 'juniper'));
     }
-    if (mid) for (let i = 0; i < 55; i++) { const x = X + q() * CH, z = Z + q() * CH; if (inOld(x, z) || q() > 0.07 + 0.2 * smooth(0.5, 0.65, fbm(x * 0.06, z * 0.06, 2)) || near(x, z, 1.5)) continue; all.push(tree(q, q() < 0.75 ? 'hazel' : 'rowan', x, z, q.range(0.45, 1.15), false)); }
-    for (const [kind, f] of low) for (const t of f(q, X, Z, CH, (x, z) => x > -80 && x < 70 && Math.abs(z) < 66)) if (!near(t.x, t.z, 0.5)) all.push({ kind, low: true, y: height(t.x, t.z) - 0.02, tint: q(), ph: q(), lean: 0, hit: 0, live: true, rot: q() * 6.283, ...t });
-    const c = { all: [...(fixed.get(`${cx},${cz}`) || []), ...all], dirty: false, full, x: X + CH / 2, z: Z + CH / 2 }; for (const t of c.all) t.live = wants(t); return c;
+    if (mid) for (let i = 0; i < 55; i++) { const x = X + q() * CH, z = Z + q() * CH; if (inOld(x, z) || q() > 0.07 + 0.2 * smooth(0.5, 0.65, fbm(x * 0.06, z * 0.06, 2)) || near(x, z, 1.5) || waterAt(x, z) > -0.05) continue; all.push(tree(q, q() < 0.75 ? 'hazel' : 'rowan', x, z, q.range(0.45, 1.15), false)); }
+    for (const [kind, f] of low) for (const t of f(q, X, Z, CH)) if (!near(t.x, t.z, 0.5)) all.push({ kind, low: true, y: height(t.x, t.z) - 0.02, tint: q(), ph: q(), lean: 0, hit: 0, live: true, rot: q() * 6.283, ...t });
+    const c = { salt, all: [...(fixed.get(`${cx},${cz}`) || []), ...(extra.get(`${cx},${cz}`) || []), ...all], dirty: false, full, x: X + CH / 2, z: Z + CH / 2 }; for (const t of c.all) t.live = wants(t); return c;
   }
+  const extra = new Map(); // dosadzone: gęstwiny na ścieżce i zarośnięty ślad
   const api = { busy: false }, low = new Map(); // paprocie i kamienie dokładane z ground.js
 
   // --- rysowanie: każda odmiana ma listę żywych drzew i trzy poziomy szczegółu ---
@@ -242,6 +245,7 @@ export function makeForest(T, scene, opt) {
     const cx = Math.floor(cam.x / CH), cz = Math.floor(cam.z / CH), n = Math.ceil(SEE / CH), todo = [];
     for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const id = `${cx + a},${cz + b}`, d = Math.hypot((cx + a + 0.5) * CH - cam.x, (cz + b + 0.5) * CH - cam.z); if (d > SEE || (d > RAD && !fixed.has(id))) continue; const c = chunks.get(id); if (!c || (!c.full && d < RAD)) todo.push([d, cx + a, cz + b, id]); }
     if (todo.length) { todo.sort((p, q) => p[0] - q[0]); for (const q of force ? todo : todo.slice(0, 1)) chunks.set(q[3], plant(q[1], q[2], q[0] < RAD)); stale = true; for (const [id, c] of chunks) if (Math.hypot(c.x - cam.x, c.z - cam.z) > (c.full && !fixed.has(id) ? RAD : SEE) + 40) chunks.delete(id); }
+    if (!todo.length) { let n = 0; for (const [id, c] of chunks) if (c.full && c.salt !== salt && n < 2) { const [a, b] = id.split(',').map(Number); chunks.set(id, plant(a, b, true)); stale = true; n++; } }
     api.busy = todo.length > 0; // sadzenie kosztuje: w tej klatce mapa świata czeka
     // zmiana ścieżki: drzewa przybywają i znikają tylko tam, gdzie kamera nie patrzy
     let turn = tickNo++; if (hidden) for (const c of chunks.values()) if (c.dirty && turn++ % 24 === 0) { let left = false; for (const t of c.all) { const w = wants(t); if (w === t.live) continue; if (hidden(t.x, t.z)) { t.live = w; stale = true; } else left = true; } c.dirty = left; }
@@ -267,8 +271,18 @@ export function makeForest(T, scene, opt) {
   }
   const touch = pts => { for (const p of pts) for (const [a, b] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) { const c = at(p[0] + a, p[1] + b); if (c) c.dirty = true; } };
   // krzew na zarośniętej ścieżce: pojawia się, gdy nikt nie patrzy
-  const grow = (kind, x, z, s) => { const c = at(x, z); if (c) { const t = tree(r2, kind, x, z, s, false); t.live = false; c.all.push(t); c.dirty = true; } };
+  const grow = (kind, x, z, s, gate) => { const t = tree(r2, kind, x, z, s, false), k = ck(x, z), c = chunks.get(k); t.gate = gate; t.live = false; if (!extra.has(k)) extra.set(k, []); extra.get(k).push(t); if (c?.full) { t.y = height(x, z); c.all.push(t); c.dirty = true; } };
+  // gęstwina w poprzek ścieżki: kurtyna z leszczyny i jarzębiny, przez którą trzeba przejść
+  const thicket = (x, z, ux, uz) => { for (let i = 0; i < 9; i++) { const v = (i - 4) * 0.62, u = (i % 2 ? 0.45 : -0.45); grow(i % 4 === 3 ? 'rowan' : 'hazel', x + ux * u - uz * v, z + uz * u + ux * v, r2.range(0.8, 1.15), true); } };
+  // las się zmienia: te same miejsca, inne drzewa; bliskie kwadraty od razu, dalsze po dwa na klatkę
+  function reseed(cam) { salt++; for (const [id, c] of chunks) if (c.full && Math.hypot(c.x - cam.x, c.z - cam.z) < 60) { const [a, b] = id.split(',').map(Number); chunks.set(id, plant(a, b, true)); } stale = true; }
   // siatka samego pnia (pierwsza rura w geometrii LOD0), potrzebna twarzom w korze
   const trunk = t => ({ geo: groups.get(t.kind + t.v).lods[0].meshes[0].geometry, seg: 18, rings: 27, bark: T[SPEC[t.kind].bark] });
-  return Object.assign(api, { update, solids, trees: active, crowded, trunk, addLow, touch, grow, around, clear, groups, chunks });
+  // oś i promień pnia na wysokości y nad ziemią, w świecie
+  function axis(t, y) {
+    const { geo, seg, rings } = trunk(t), p = geo.attributes.position, w = seg + 1, h = y / t.s; let i = 0; while (i < rings - 2 && p.getY((i + 1) * w) < h) i++;
+    const c = [0, 0, 0]; for (const q of [i, i + 1]) { let x = 0, z = 0; for (let s = 0; s < seg; s++) { x += p.getX(q * w + s) / seg; z += p.getZ(q * w + s) / seg; } const k = clamp((h - p.getY(i * w)) / (p.getY((i + 1) * w) - p.getY(i * w))), f = q === i ? 1 - k : k; c[0] += x * f; c[1] += z * f; c[2] += Math.hypot(p.getX(q * w) - x, p.getZ(q * w) - z) * f; }
+    const x = c[0] + h * t.lean, a = Math.cos(t.rot), b = Math.sin(t.rot); return [t.x + (x * a + c[1] * b) * t.s, t.z + (c[1] * a - x * b) * t.s, c[2] * t.s];
+  }
+  return Object.assign(api, { update, solids, trees: active, crowded, trunk, addLow, touch, grow, around, clear, axis, thicket, reseed, groups, chunks });
 }

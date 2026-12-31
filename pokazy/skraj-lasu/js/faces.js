@@ -19,7 +19,6 @@ const MINY = [
   [0.05, -0.8, 0, 0, -0.75, -0.75, 1.1, -0.9, 0.7, 0.7, 0.7, 0],       // nienawiść
   [0.55, -0.2, 0.1, 0.8, 0.5, -0.5, 0.8, -1.0, 1.2, 0.18, 0.85, -0.5], // jedno oko zapada się w korze
 ];
-const SCREAM = [2.0, -0.6, 0.2, 0.7, 0.4, 0.4, 0.9, -1.25, 1.45, 1.45, 1, 0];
 
 function makeSlot(T, scene) {
   const u4 = () => uniform(new THREE.Vector4()), A = u4(), B = u4(), C = u4(), D = u4(), out = uniform(new THREE.Vector3(1, 0, 0)), inv = uniform(1), mossK = uniform(0.12), base = uniform(1), lift = uniform(1);
@@ -131,7 +130,7 @@ export function makeFaces(T, scene, forest, audio) {
   const shut = REST.map((v, i) => i === 8 || i === 9 ? 0 : v);
   function choose(pl) { // blisko, przed oczami, niezasłonięte, najlepiej z odrobiną światła na korze
     let best = null, bs = 1e9; const fx = -Math.sin(pl.yaw), fz = -Math.cos(pl.yaw);
-    for (const q of forest.trees) { if (!good(q)) continue; const dx = q.x - pl.x, dz = q.z - pl.z, d = Math.hypot(dx, dz); if (d < 3.6 || d > 11 || slots.some(s => s.tree === q || s.last === q)) continue; const c = (dx * fx + dz * fz) / d; if (c < 0.80) continue; const sc = Math.abs(d - 5.5) + (1 - c) * 9 + (dx * SUN.x + dz * SUN.z) / d * 3.5; if (sc < bs && forest.clear(pl.x, pl.z, q.x, q.z, q)) { bs = sc; best = q; } }
+    for (const q of forest.trees) { if (!good(q)) continue; const dx = q.x - pl.x, dz = q.z - pl.z, d = Math.hypot(dx, dz); if (d < 7.5 || d > 16 || slots.some(s => s.tree === q || s.last === q)) continue; const c = (dx * fx + dz * fz) / d; if (c < 0.80) continue; const sc = Math.abs(d - 10) + (1 - c) * 9 + (dx * SUN.x + dz * SUN.z) / d * 3.5; if (sc < bs && forest.clear(pl.x, pl.z, q.x, q.z, q)) { bs = sc; best = q; } }
     return best;
   }
   const sound = (kind, s) => audio.bark(kind, s.tree.x, s.tree.y + 1.45, s.tree.z);
@@ -145,16 +144,15 @@ export function makeFaces(T, scene, forest, audio) {
       if (s.state === 'off') continue; s.t += dt; const q = s.tree, dx = pl.x - q.x, dz = pl.z - q.z, d = Math.hypot(dx, dz), front = (dx * s.dir.x + dz * s.dir.z) / Math.max(d, 0.1);
       if (s.state === 'in') { s.out += (1 - s.out) * (1 - Math.exp(-dt * 0.55)); if (s.out > 0.8) s.goal = REST; if (s.t > 6) { s.state = 'play'; s.t = 0; s.hold = 2.2; } } // wychodzi powoli, z zamkniętymi oczami
       else if (s.state === 'play') { s.out += (1.02 - s.out) * Math.min(1, dt); if (s.t > s.hold) { if (s.left-- <= 0) { s.state = 'out'; s.t = 0; s.goal = shut; sound('out', s); } else { let g; do g = r.pick(MINY); while (g === s.goal); s.goal = g; s.t = 0; s.hold = r.range(4, 7.5); sound('creak', s); } } }
-      else if (s.state === 'shock') { if (s.t > 0.95) { s.state = 'out'; s.t = 0; s.fast = true; sound('out', s); } }
-      else { if (!s.fast) s.goal = shut; s.out -= dt * (s.fast ? 2.4 : 0.32); if (s.out <= 0) { s.out = 0; s.state = 'off'; s.fast = false; s.last = s.tree; s.tree = null; s.mesh.visible = false; continue; } }
-      // podejdziesz za blisko: niemy krzyk i znika w drewnie; odejdziesz: chowa się spokojnie
-      if ((s.state === 'play' || s.state === 'in') && d < 1.9 && s.out > 0.4) { s.state = 'shock'; s.t = 0; s.goal = SCREAM; sound('gasp', s); } else if (s.state === 'play' && (d > 17 || front < 0.15)) { s.state = 'out'; s.t = 0; }
-      const quick = s.state === 'shock'; for (let i = 0; i < 12; i++) { const k = quick ? 190 : i === 8 || i === 9 ? 16 : 5 + i * 0.35; s.vel[i] += ((s.goal[i] - s.cur[i]) * k - s.vel[i] * Math.sqrt(k) * 2) * dt; s.cur[i] += s.vel[i] * dt; }
+      else { s.goal = shut; s.out -= dt * (s.fast ? 0.9 : 0.32); if (s.out <= 0) { s.out = 0; s.state = 'off'; s.fast = false; s.last = s.tree; s.tree = null; s.mesh.visible = false; continue; } }
+      // nie da się obejrzeć z bliska: gdy podchodzisz, zamyka oczy i wsiąka w korę
+      if ((s.state === 'play' || s.state === 'in') && d < 5.5) { s.state = 'out'; s.t = 0; s.fast = true; sound('out', s); } else if (s.state === 'play' && (d > 22 || front < 0.15)) { s.state = 'out'; s.t = 0; }
+      for (let i = 0; i < 12; i++) { const k = i === 8 || i === 9 ? 16 : 5 + i * 0.35; s.vel[i] += ((s.goal[i] - s.cur[i]) * k - s.vel[i] * Math.sqrt(k) * 2) * dt; s.cur[i] += s.vel[i] * dt; }
       // prawie nie mruga, za to nie spuszcza wzroku
       if ((s.blink -= dt) < -0.28) s.blink = r.range(7, 15); const lid = s.blink < 0 ? Math.abs(s.blink + 0.14) / 0.14 : 1, n = (a, b) => Math.sin(t * a + b) * Math.sin(t * a * 0.63 + b * 2), v = s.cur, sg = (dx * s.dir.z - dz * s.dir.x) / Math.max(d, 0.1);
       s.gx += (clamp(sg * 0.095, -0.065, 0.065) - s.gx) * Math.min(1, dt * 3.5); s.gy += (clamp((pl.y + 1.44 - s.tree.y - 1.42) / Math.max(d, 1) * 0.1, -0.025, 0.025) - s.gy) * Math.min(1, dt * 3.5);
       s.A.value.set(Math.max(0, v[0] + n(0.7, 1) * 0.02), v[1] + n(0.4, 4) * 0.05, Math.max(0, v[2]), clamp(v[3])); s.B.value.set(v[4] + n(0.5, 7) * 0.06, v[5] + n(0.6, 9) * 0.06, v[6], v[7]); s.C.value.set(Math.max(0, v[8]) * lid, Math.max(0, v[9]) * lid, clamp(v[10]), v[11] + n(0.5, 5) * 0.04); s.D.value.set(clamp(s.out, 0, 1), s.gx, s.gy, 0);
     }
   }
-  return { update, slots, summon, choose, MINY, SCREAM, set wait(v) { wait = v; } };
+  return { update, slots, summon, choose, MINY, set wait(v) { wait = v; } };
 }

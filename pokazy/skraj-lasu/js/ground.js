@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import { Fn, uniform, float, vec2, vec3, vec4, attribute, texture, uv, positionLocal, normalLocal, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, transformNormalToView, floor, sin, cos, max, step, select, time, abs, cameraWorldMatrix, fract } from 'three/tsl';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, lerp, clamp, smooth, noise, fbm } from './util.js';
-import { SIZE, height, forestDist, pathDist, trackDist, houseDist, HOUSE, CAR, nearProp } from './world.js';
+import { SIZE, height, forestDist, pathDist, trackDist, houseDist, HOUSE, CAR, nearProp, waterAt, bogAt } from './world.js';
 import { U, worldMap, noiseAt, noiseLod, gust, canopyAO, LeafMaterial, placeInstance, instMesh, flatNormal, mossy } from './shading.js';
 import { Mesher } from './trees.js';
 
@@ -147,16 +147,22 @@ export function makeLitter(T, scene, opt) {
 export function makeUndergrowth(T, scene, forest) {
   const r = rng(808);
   // paprocie w kępach, kamienie, kłody i pniaki: sadzone razem z kwadratem lasu
-  const ferns = (q, X, Z, S) => { const l = []; for (let i = 0; i < 250; i++) { const x = X + q() * S, z = Z + q() * S; if (forestDist(x, z) < 3 || fbm(x * 0.085 + 30, z * 0.085, 3) < 0.53 || nearProp(x, z, -0.4)) continue; l.push({ x, z, s: q.range(0.55, 1.25), v: q() * 2 | 0, gap: 1.1 }); } return l; };
+  const ferns = (q, X, Z, S) => { const l = []; for (let i = 0; i < 250; i++) { const x = X + q() * S, z = Z + q() * S; if (forestDist(x, z) < 3 || waterAt(x, z) > -0.03 || fbm(x * 0.085 + 30, z * 0.085, 3) < 0.53 || nearProp(x, z, -0.4)) continue; l.push({ x, z, s: q.range(0.55, 1.25), v: q() * 2 | 0, gap: 1.1 }); } return l; };
   const stones = (q, X, Z, S) => { const l = []; for (let i = 0; i < 22; i++) { const x = X + q() * S, z = Z + q() * S; if (x > -75 && (houseDist(x, z) < 2 || trackDist(x, z) < 1.4 || nearProp(x, z, -0.4)) || (forestDist(x, z) < 0 && q() < 0.8)) continue; const big = q() < 0.12; l.push({ x, z, s: big ? q.range(0.3, 0.75) : q.range(0.04, 0.15), v: q() * 3 | 0, gap: big ? 1.7 : 0.75 }); } return l; };
-  const fallen = (q, X, Z, S) => { const l = []; if (X > -72) return l; for (let i = 0; i < 2; i++) { if (q() > 0.42) continue; const x = X + q() * S, z = Z + q() * S, a = q() * 6.283, s = q.range(0.75, 1.25), c = Math.cos(a), n = -Math.sin(a), e = 2.6 * s, y0 = height(x - c * e, z - n * e), y1 = height(x + c * e, z + n * e); if (Math.abs(y1 - y0) > 1.6) continue; l.push({ x, z, s, y: (y0 + y1) / 2 - 0.03, rot: a, lean: (y1 - y0) / (2 * e), v: q() * 2 | 0, gap: 3.6, hits: [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map(t => [c * t * 3 * s, n * t * 3 * s, 0.42]) }); } return l; };
-  const stumps = (q, X, Z, S) => { const l = []; if (X > -72 || q() > 0.55) return l; const x = X + q() * S, z = Z + q() * S; l.push({ x, z, s: q.range(0.75, 1.2), v: 0, gap: 1.6, hits: [[0, 0, 0.5]] }); return l; }, low = { fern: [], stone: [], log: [], stump: [] };
+  const fallen = (q, X, Z, S) => { const l = []; if (X > -72) return l; for (let i = 0; i < 2; i++) { if (q() > 0.42) continue; const x = X + q() * S, z = Z + q() * S, a = q() * 6.283, s = q.range(0.75, 1.25), c = Math.cos(a), n = -Math.sin(a), e = 2.6 * s, y0 = height(x - c * e, z - n * e), y1 = height(x + c * e, z + n * e); if (Math.abs(y1 - y0) > 1.6 || waterAt(x, z) > -0.1) continue; l.push({ x, z, s, y: (y0 + y1) / 2 - 0.03, rot: a, lean: (y1 - y0) / (2 * e), v: q() * 2 | 0, gap: 3.6, hits: [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map(t => [c * t * 3 * s, n * t * 3 * s, 0.42]) }); } return l; };
+  const stumps = (q, X, Z, S) => { const l = []; if (X > -72 || q() > 0.55) return l; const x = X + q() * S, z = Z + q() * S; if (waterAt(x, z) > -0.1) return l; l.push({ x, z, s: q.range(0.75, 1.2), v: 0, gap: 1.6, hits: [[0, 0, 0.5]] }); return l; }, reeds = (q, X, Z, S) => { const l = []; if (X > -98) return l; for (let i = 0; i < 130; i++) { const x = X + q() * S, z = Z + q() * S, b = bogAt(x, z), w = waterAt(x, z); if (b > 0.2 ? w < -0.25 || w > 0.3 || fbm(x * 0.2, z * 0.2, 2) < 0.42 : w < -0.2 || w > 0.12 || q() < 0.8) continue; l.push({ x, z, s: q.range(0.7, 1.15), v: q() * 2 | 0, gap: 1.3 }); } return l; }, low = { reed: [], fern: [], stone: [], log: [], stump: [] };
   for (let v = 0; v < 2; v++) {
     const M = new Mesher(), n = v ? 9 : 11; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r.range(-0.25, 0.25), d = V(Math.cos(a), r.range(0.95, 1.7), Math.sin(a)).normalize(), s = V(-Math.sin(a), 0, Math.cos(a)); M.card(V(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03), d, s, r.range(0.62, 0.95), 0.4, 1.35, V(0, 1, 0), 0.4, r.range(0.75, 1), r(), i & 1, 6); }
     const m = new LeafMaterial({ side: THREE.DoubleSide }, 1.0, 0.05); m.positionNode = placeInstance('leaf', 1);
     const t = texture(T.fern, uv()), tint = varying(attribute('iRot', 'vec4').y), d3 = varying(attribute('aData', 'vec3')), dist = positionWorld.sub(cameraPosition).length();
     m.colorNode = Fn(() => { t.a.lessThan(mix(0.45, 0.3, smoothstep(3, 25, dist))).discard(); return t.rgb.mul(mix(vec3(0.72, 0.8, 0.7), vec3(1.25, 0.95, 0.6), tint.mul(tint))).mul(d3.z.mul(0.45).add(0.5)); })();
     m.normalNode = flatNormal(); m.aoNode = canopyAO(0.6).mul(d3.z.mul(0.55).add(0.35)); low.fern.push([M.geo(), m]);
+  }
+  // trzciny i pałki na bagnach i przy brzegach
+  for (let v = 0; v < 2; v++) {
+    const M = new Mesher(), q = rng(640 + v); for (let i = 0; i < 26; i++) { const a = q() * 6.283, d = Math.sqrt(q()) * 0.42, x = Math.cos(a) * d, z = Math.sin(a) * d, H = q.range(0.8, 1.75), l = q.range(0.05, 0.4), b = a + q.range(-1, 1); M.tube([V(x, -0.15, z), V(x + Math.cos(b) * l * 0.2, H * 0.5, z + Math.sin(b) * l * 0.2), V(x + Math.cos(b) * l, H, z + Math.sin(b) * l)], [0.0065, 0.005, 0.001], 3, 1, q.range(0.6, 1)); }
+    for (let i = 0; i < 4 + v * 3; i++) { const a = q() * 6.283, d = q() * 0.3, x = Math.cos(a) * d, z = Math.sin(a) * d, H = q.range(1.3, 1.8); M.tube([V(x, 0, z), V(x + 0.02, H, z)], [0.005, 0.004], 4, 1); const k = M.u.length; M.tube([V(x + 0.018, H * 0.86, z), V(x + 0.018, H * 0.87, z), V(x + 0.02, H * 0.97, z), V(x + 0.02, H * 0.98, z)], [0.004, 0.015, 0.015, 0.004], 7, 1); for (let j = k; j < M.u.length; j += 2) M.u[j] = 3; }
+    for (let i = 0; i < M.d.length; i += 3) { M.d[i + 1] = (i * 0.013) % 1; M.d[i + 2] = Math.max(0, M.p[i + 1]) * 0.7; } const m = new LeafMaterial({ side: THREE.DoubleSide }, 0.8, 0.06); m.positionNode = placeInstance('leaf', 1); const h = varying(positionLocal.y), tint = varying(attribute('iRot', 'vec4').y); m.colorNode = mix(mix(vec3(0.075, 0.105, 0.03), vec3(0.24, 0.20, 0.09), tint.mul(0.7).add(smoothstep(0.6, 1.7, h).mul(0.35))), vec3(0.075, 0.035, 0.015), smoothstep(1.5, 2.5, varying(uv().x))); m.normalNode = flatNormal(); m.aoNode = canopyAO(0.6).mul(smoothstep(-0.1, 0.8, h).mul(0.6).add(0.4)); low.reed.push([M.geo(), m]);
   }
   // kamienie
   for (let v = 0; v < 3; v++) {
@@ -186,7 +192,7 @@ export function makeUndergrowth(T, scene, forest) {
     low.log.push([pack2(A.geo(), B.geo()), [lmi, cmi]]);
   }
   { const A = new Mesher(), B = new Mesher(), s = 0.28; A.tube([V(0, -0.25, 0), V(0, 0.02, 0), V(0, 0.12, 0), V(0.01, 0.3, 0), V(0.01, 0.44, 0)], [s * 1.8, s * 1.5, s * 1.2, s, s * 0.97], 18, 0.9); B.p.push(0.01, 0.44, 0); B.n.push(0, 1, 0); B.u.push(0, 0); B.d.push(1, 0, 0); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283; B.p.push(0.01 + Math.cos(a) * s * 0.97, 0.44, Math.sin(a) * s * 0.97); B.n.push(0, 1, 0); B.u.push(Math.cos(a), Math.sin(a)); B.d.push(1, 0, 0); if (i) B.i.push(0, i + 1, i); } low.stump.push([pack2(A.geo(), B.geo()), [lmi, cmi]]); }
-  forest.addLow('fern', low.fern, ferns, 56); forest.addLow('stone', low.stone, stones, 62); forest.addLow('log', low.log, fallen, 110); forest.addLow('stump', low.stump, stumps, 80);
+  forest.addLow('reed', low.reed, reeds, 70); forest.addLow('fern', low.fern, ferns, 56); forest.addLow('stone', low.stone, stones, 62); forest.addLow('log', low.log, fallen, 110); forest.addLow('stump', low.stump, stumps, 80);
   // pyłki i owady w słońcu
   const N = 420, qg = new THREE.PlaneGeometry(1, 1), [a, b] = ringAttrs(N, 14, 700), pm = new LeafMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }, 2.2, 0);
   const cell = wrapCell(14), rr = attribute('iRot', 'vec4'), ip = attribute('iPos', 'vec4');

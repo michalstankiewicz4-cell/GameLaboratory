@@ -1,5 +1,13 @@
 # Zmiany
 
+## 2026-12-31 — Skraj lasu 0.3.0
+
+- Straszne rzeczy stoją daleko i nigdy nie widać ich wprost: zasłaniają je pnie, a zza drzewa wystaje tylko kawałek głowy z oczami. Czasem widać samą czarną dłoń obejmującą pień.
+- Głowa i dłoń trzymają się za drzewem także wtedy, gdy obchodzisz je bokiem, a gdy podejdziesz, chowają się i wyrasta tam krzew. Twarz w korze wsiąka w pień, zanim da się ją obejrzeć z bliska.
+- Rzeczki z mostkami i brodami (słychać je z daleka) oraz bagna z trzciną i rzęsą.
+- Rozgałęzienia są rzadsze i nie ma ślepych: dwie drogi zawsze się dalej spotykają.
+- W poprzek ścieżki rośnie czasem gęstwina. Gdy przez nią przechodzisz i liście zasłonią ekran, las się zmienia: inne drzewa, inne ścieżki, inna pogoda.
+
 ## 2026-12-31 — Skraj lasu 0.2.0
 
 - Straszny las bez końca: teren, drzewa i ścieżki powstają w miarę marszu, ścieżki się rozgałęziają. Powrót jest zawsze prosty, tylko o ok. 20 m dłuższy.

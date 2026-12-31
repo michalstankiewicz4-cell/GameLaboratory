@@ -1,5 +1,6 @@
 // Zjawy: po każdym odwróceniu się w lesie coś stoi tam, gdzie nic nie stało. Z daleka to postać spleciona z korzeni,
-// z bliska te same pędy płynnie rozplatają się w krzew. Zmiana miejsca dzieje się wyłącznie poza kadrem.
+// a gdy się podchodzi, te same pędy płynnie rozplatają się w krzew. Zmiana miejsca dzieje się wyłącznie poza kadrem.
+// Potwora nigdy nie widać wprost: stoi daleko, częściowo za pniami, albo zza drzewa wystaje mu tylko kawałek głowy z oczami.
 import * as THREE from 'three/webgpu';
 import { Fn, float, vec2, vec3, attribute, texture, uv, positionLocal, normalLocal, positionWorld, cameraPosition, normalMap, mix, smoothstep, varying, sin, cos, time } from 'three/tsl';
 import { U, instMesh, LeafMaterial, flatNormal, canopyAO, gust } from './shading.js';
@@ -41,6 +42,7 @@ class Strands {
   }
 }
 
+const PEEK = 0.32; // jak daleko od osi ciała jest głowa, która wygląda zza pnia
 const POSES = {
   dlon(S) { // dłoń wyrastająca z ziemi
     S.limb([V(0, -0.2, 0), V(0.02, 0.25, 0), V(0, 0.55, 0.04)], 7, 0.12, 0.15, 0.03, 0.1);
@@ -54,18 +56,24 @@ const POSES = {
     for (const s of [-1, 1]) { S.limb([V(s * 0.1, 1.12, 0), V(s * 0.12, 0.6, 0.05), V(s * 0.11, -0.05, 0)], 5, 0.062, 0.034, 0.02, 0.15); S.limb([V(s * 0.21, 1.78, 0), V(s * 0.3, 1.3, -0.03), V(s * 0.27, 0.82, 0.07)], 4, 0.038, 0.02, 0.015, 0.4); S.hand(V(s * 0.27, 0.82, 0.07), V(s * 0.05, -1, 0.12).normalize(), V(0, 0.1, 1).normalize(), 0.42, 0.5); }
     S.limb([V(0, 1.06, 0), V(0, 1.4, -0.04), V(0, 1.74, -0.01)], 11, 0.1, 0.15, 0.026, 0.3); for (const s of [-1, 1]) S.limb([V(s * 0.02, 1.95, 0.02), V(s * 0.12, 1.84, 0), V(s * 0.22, 1.72, 0)], 4, 0.035, 0.05, 0.018, 0.45); S.limb([V(0, 1.68, 0), V(0.01, 1.86, 0.01), V(0.05, 2.04, 0.04)], 5, 0.07, 0.036, 0.015, 0.6); return S.head(V(0.075, 2.13, 0.05), V(0.46, 1, 0.05).normalize(), V(0, -0.12, 1).normalize(), 1.06, 0.7);
   },
-  wyglada(S) { // wychyla się zza pnia; pień jest po stronie −x
-    S.limb([V(-0.32, -0.05, -0.12), V(-0.3, 0.6, -0.1), V(-0.24, 1.14, -0.08)], 5, 0.045, 0.065, 0.02, 0.15); S.limb([V(-0.1, -0.05, -0.2), V(-0.2, 0.55, -0.12), V(-0.2, 1.14, -0.1)], 5, 0.04, 0.06, 0.02, 0.15);
-    S.limb([V(-0.22, 1.1, -0.08), V(-0.1, 1.45, -0.05), V(0.08, 1.76, 0)], 11, 0.1, 0.14, 0.025, 0.3); S.limb([V(0.02, 1.76, 0.04), V(0.16, 1.45, 0.2), V(-0.16, 1.3, 0.3)], 4, 0.036, 0.02, 0.015, 0.45); S.hand(V(-0.16, 1.3, 0.3), V(-1, 0.05, -0.12).normalize(), V(0, 1, 0).normalize(), 0.36, 0.5);
-    S.limb([V(0.2, 1.74, -0.02), V(0.36, 1.3, 0), V(0.32, 0.86, 0.06)], 4, 0.036, 0.02, 0.015, 0.4); S.hand(V(0.32, 0.86, 0.06), V(0.05, -1, 0.1).normalize(), V(0, 0.1, 1).normalize(), 0.4, 0.5);
-    S.limb([V(0.02, 1.7, 0), V(0.14, 1.82, 0.02), V(0.25, 1.94, 0.04)], 5, 0.07, 0.036, 0.015, 0.6); return S.head(V(0.3, 2.0, 0.05), V(0.85, 1, 0.05).normalize(), V(0, -0.05, 1).normalize(), 1.05, 0.7);
+  wyglada(S) { // zza pnia wystaje tylko kawałek głowy: leży bokiem, czubkiem na zewnątrz, więc widać oboje oczu, a broda i reszta są za drzewem
+    S.limb([V(0, -0.1, 0), V(0.01, 0.7, -0.02), V(0, 1.35, 0)], 9, 0.045, 0.05, 0.018, 0.2); S.limb([V(0, 1.3, 0), V(0.05, 1.62, 0), V(PEEK - 0.12, 1.74, 0.02)], 6, 0.05, 0.036, 0.015, 0.5); return S.head(V(PEEK, 1.78, 0.04), V(1, 0.3, 0).normalize(), V(0, -0.02, 1).normalize(), 1.22, 0.7);
+  },
+  chwyt(S) { // czarna dłoń obejmuje pień; pień o promieniu 1 = ułożenie po łuku, promień dopasowuje shader (iRot.w)
+    const arc = (a, y, o = 0) => V(Math.sin(a) * (0.2 + o), y, Math.cos(a) * (0.2 + o));
+    for (let i = 0; i < 5; i++) { // palce: od krawędzi pnia ku środkowi, każdy z zagiętym końcem
+      const y = i === 4 ? -0.10 : 0.085 - i * 0.047, L = i === 4 ? 0.62 : [0.98, 1.16, 1.1, 0.86][i], a0 = 1.3, n = 11, p = Array.from({ length: n }, (_, k) => { const u = k / (n - 1), a = a0 - L * u * (i === 4 ? 0.8 : 1); return arc(a, y * (1 + u * 0.55) + (i === 4 ? -0.05 * u : 0) + Math.sin(u * 3.1) * 0.006, 0.012 + 0.012 * Math.exp(-(((u - 0.38) / 0.1) ** 2)) + 0.009 * Math.exp(-(((u - 0.7) / 0.08) ** 2)) - 0.004 * u); });
+      S.add(p, p.map((_, k) => { const u = k / (n - 1); return (i === 4 ? 0.021 : 0.0185) * (1 - u * 0.6) * (1 + 0.32 * Math.exp(-(((u - 0.38) / 0.07) ** 2)) + 0.26 * Math.exp(-(((u - 0.7) / 0.06) ** 2))); }), 0.3 + i * 0.06, 1);
+    }
+    for (let i = 0; i < 4; i++) { const p = Array.from({ length: N }, (_, k) => { const u = k / (N - 1); return arc(1.18 + 0.75 * u, lerp(0.085 - i * 0.047, -0.02, u), 0.016); }); S.add(p, p.map(() => 0.027), 0.2, 1); } // grzbiet dłoni, już za krawędzią
+    const w = curve([arc(1.9, -0.01, 0.014), V(0.02, -0.12, -0.26), V(-0.02, -0.7, -0.24)], N); S.add(w, w.map((_, k) => 0.03 - k * 0.0006), 0.1, 1); return [];
   },
   pelznie(S) { // na czworakach, łokcie i kolana wyżej niż grzbiet
     for (const s of [-1, 1]) { S.limb([V(s * 0.14, 0.62, 0.3), V(s * 0.46, 0.92, 0.42), V(s * 0.5, 0.45, 0.72), V(s * 0.42, 0.02, 0.78)], 4, 0.036, 0.02, 0.015, 0.2); S.hand(V(s * 0.42, 0.04, 0.78), V(s * 0.15, -0.05, 1).normalize(), V(1, 0, 0), 0.34, 0.25); S.limb([V(s * 0.12, 0.6, -0.42), V(s * 0.48, 0.98, -0.5), V(s * 0.5, 0.45, -0.72), V(s * 0.44, 0.0, -0.66)], 4, 0.05, 0.026, 0.018, 0.15); }
     S.limb([V(0, 0.58, -0.46), V(0, 0.74, -0.05), V(0, 0.62, 0.36)], 11, 0.1, 0.14, 0.024, 0.35); S.limb([V(0, 0.6, 0.3), V(0, 0.66, 0.46), V(0.02, 0.75, 0.58)], 4, 0.07, 0.036, 0.014, 0.6); return S.head(V(0.03, 0.8, 0.62), V(0.75, 0.75, -0.2).normalize(), V(0, 0.05, 1).normalize(), 1.02, 0.7);
   },
 };
-const PLANTS = { dlon: 'hazel', kuca: 'beech', stoi: 'rowan', wyglada: 'hazel', pelznie: 'beech' }; // w co się rozplata
+const PLANTS = { dlon: 'hazel', kuca: 'beech', stoi: 'rowan', wyglada: 'hazel', chwyt: 'hazel', pelznie: 'beech' }; // w co się rozplata
 
 function build(name, seed) {
   const S = new Strands(seed), eyes = POSES[name](S), r = rng(seed + 9), g = new THREE.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
@@ -90,47 +98,71 @@ export function makeApparitions(T, scene, forest, audio) {
     const G = build(name, 40 + q), mk = () => { const a = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; }, pos = mk(), rot = mk(), ip = attribute('iPos', 'vec4'), ir = attribute('iRot', 'vec4');
     const wood = new THREE.MeshStandardNodeMaterial({ metalness: 0 }), late = attribute('posB', 'vec4').w, cw = attribute('norB', 'vec4').w, id = cw.fract().mul(2.5), K = smoothstep(late.mul(0.45), late.mul(0.45).add(0.55), ir.y), kv = varying(K), core = varying(cw.floor()), eyeOn = varying(ir.w), st = uv();
     wood.positionNode = Fn(() => {
-      const k = K.toVar(), m = k.mul(k.oneMinus()).mul(4), a = positionLocal, b = attribute('posB', 'vec4').xyz, h = a.y;
+      const k = K.toVar(), m = k.mul(k.oneMinus()).mul(4), grip = name === 'chwyt', rad = positionLocal.xz.length().max(0.001), a = grip ? vec3(positionLocal.x.mul(rad.add(ir.w).sub(0.2).div(rad)), positionLocal.y, positionLocal.z.mul(rad.add(ir.w).sub(0.2).div(rad))) : positionLocal, b = attribute('posB', 'vec4').xyz.sub(vec3(0, grip ? 1.35 : 0, grip ? 0.5 : 0)), h = grip ? float(0) : a.y;
       // postać ledwo widocznie oddycha i kołysze głową; w trakcie zmiany pędy wiją się
       const live = vec3(sin(time.mul(0.55).add(ir.z.mul(9))).mul(0.018).add(sin(time.mul(1.3)).mul(0.004)), 0, cos(time.mul(0.41).add(ir.z.mul(5))).mul(0.012)).mul(h.mul(h).mul(0.35));
       const writhe = vec3(sin(id.mul(40).add(time.mul(1.7)).add(h.mul(4))), sin(id.mul(23).add(time.mul(1.2))).mul(0.4), cos(id.mul(31).add(time.mul(1.5)).add(h.mul(3)))).mul(m).mul(0.075).mul(smoothstep(0, 0.4, h));
-      const g = gust(ip.xz), wind = b.y.mul(b.y).mul(0.004).mul(g).mul(k), p = mix(a.add(live), b, k).add(writhe).add(vec3(sin(time.mul(1.4).add(ir.z.mul(6))).mul(wind), 0, cos(time.mul(1.1)).mul(wind)));
+      const g = gust(ip.xz), wind = b.y.mul(b.y).mul(0.004).mul(g).mul(k), far = positionLocal.mul(ip.w).add(ip.xyz).sub(cameraPosition).length(), glint = normalLocal.mul(cw.floor().sub(1).max(0)).mul(far.mul(0.00095).sub(0.0105).max(0)), p = mix(a.add(live).add(glint), b, k).add(writhe).add(vec3(sin(time.mul(1.4).add(ir.z.mul(6))).mul(wind), 0, cos(time.mul(1.1)).mul(wind)));
       normalLocal.assign(turn(mix(normalLocal, attribute('norB', 'vec4').xyz, k).normalize(), ir.x)); return turn(p, ir.x).mul(ip.w).add(ip.xyz);
     })();
     const bark = texture(T.oakBark.map, st).rgb, isCore = smoothstep(0.5, 0.9, core).mul(smoothstep(1.6, 1.1, core)), isEye = smoothstep(1.6, 1.9, core);
-    wood.colorNode = mix(mix(bark.mul(vec3(0.34, 0.31, 0.29)), vec3(0.006, 0.005, 0.005), isCore), bark.mul(0.95), kv).mul(isEye.oneMinus());
+    wood.colorNode = mix(mix(bark.mul(vec3(0.34, 0.31, 0.29)), name === 'chwyt' ? vec3(0.004, 0.0035, 0.004) : vec3(0.006, 0.005, 0.005), isCore), bark.mul(0.95), kv).mul(isEye.oneMinus());
     const nt = texture(T.oakBark.nor, st); wood.normalNode = normalMap(nt.mul(vec3(1, 1, 0)).add(vec3(0, 0, 1)).xyz.toVar(), vec2(0.9)); wood.roughnessNode = mix(0.62, 0.92, kv); wood.aoNode = canopyAO(0.6);
     wood.emissiveNode = vec3(1.0, 0.9, 0.66).mul(isEye).mul(eyeOn).mul(kv.oneMinus().pow(2)).mul(U.day.mul(0.8).add(0.045));
     const leaf = new LeafMaterial({ side: THREE.DoubleSide }, 1.0, 0.05), lk = smoothstep(attribute('aData', 'vec3').y.mul(0.3).add(0.42), attribute('aData', 'vec3').y.mul(0.2).add(0.8), ir.y), d3 = varying(attribute('aData', 'vec3')), dist = positionWorld.sub(cameraPosition).length();
-    leaf.positionNode = Fn(() => { const d = attribute('aData', 'vec3'), g = gust(ip.xz).mul(d.z), p = mix(positionLocal, attribute('posB', 'vec3'), lk).toVar(), t = d.y.mul(6.283); p.addAssign(vec3(sin(time.mul(2.1).add(t)).mul(0.05), sin(time.mul(2.7).add(t.mul(2))).mul(0.045), cos(time.mul(2.4).add(t)).mul(0.04)).mul(g).mul(lk)); normalLocal.assign(turn(normalLocal, ir.x)); return turn(p, ir.x).mul(ip.w).add(ip.xyz); })();
+    leaf.positionNode = Fn(() => { const d = attribute('aData', 'vec3'), g = gust(ip.xz).mul(d.z), p = mix(positionLocal, attribute('posB', 'vec3').sub(vec3(0, name === 'chwyt' ? 1.35 : 0, name === 'chwyt' ? 0.5 : 0)), lk).toVar(), t = d.y.mul(6.283); p.addAssign(vec3(sin(time.mul(2.1).add(t)).mul(0.05), sin(time.mul(2.7).add(t.mul(2))).mul(0.045), cos(time.mul(2.4).add(t)).mul(0.04)).mul(g).mul(lk)); normalLocal.assign(turn(normalLocal, ir.x)); return turn(p, ir.x).mul(ip.w).add(ip.xyz); })();
     const map = texture(T[PLANTS[name]], uv()); leaf.colorNode = Fn(() => { map.a.lessThan(mix(0.5, 0.38, smoothstep(5, 40, dist))).discard(); return map.rgb.mul(d3.x.mul(0.45).add(0.6)); })(); leaf.normalNode = flatNormal(); leaf.aoNode = canopyAO(0.8).mul(d3.x);
     const meshes = [[G.wood, wood], [G.leaf, leaf]].map(([g, m]) => { const o = instMesh(g, pos, rot, 1, m); scene.add(o); return o; }); pos.array[1] = -80; pos.array[3] = 1; kinds[name] = { pos, rot, meshes };
   }
-  const S = { level: 0, dread: 0, slots, seen: 0 }, ORDER = ['dlon', 'kuca', 'wyglada', 'stoi', 'pelznie']; let wait = 1, tick = 0, frames = 0;
+  const TREE = { wyglada: 1, chwyt: 1 }, S = { level: 0, dread: 0, slots, seen: 0 }, ORDER = ['wyglada', 'chwyt', 'kuca', 'dlon', 'stoi', 'pelznie']; let wait = 1, tick = 0, frames = 0;
   const angle = (pl, x, z) => { const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz) || 1; return Math.acos(clamp((-Math.sin(pl.yaw) * dx - Math.cos(pl.yaw) * dz) / d, -1, 1)); };
 
-  // miejsce za plecami, blisko drogi powrotnej, odsłonięte od strony gracza
-  function place(pl) {
-    const near = lerp(17, 11.5, S.dread), back = pl.yaw + Math.PI; let best = null;
-    const pool = ORDER.slice(0, Math.min(ORDER.length, 2 + Math.floor(S.level / 1.5))).filter(k => slots.filter(s => s.kind === k).length < CAP && k !== S.last), kind = pool.length ? r.pick(pool) : 'dlon';
-    const test = (x, z, bonus, tree) => { if (angle(pl, x, z) < 1.75 || forestDist(x, z) < 9 || slots.some(s => Math.hypot(s.x - x, s.z - z) < 5)) return; const p = pathDist(x, z); if (p < (tree ? 1.0 : 1.5)) return; const sc = Math.min(p, 9) * 0.5 + Math.abs(Math.hypot(x - pl.x, z - pl.z) - near) * 0.35 + bonus + r() * 1.2; if (best && sc >= best.sc) return; if (!forest.clear(pl.x, pl.z, x, z, tree)) return; let free = true; forest.around(x, z, 2.4, t => { if (t !== tree && !t.low && Math.hypot(t.x - x, t.z - z) < (t.hit || t.kind === 'juniper' ? 0.75 : 1.2) + (t.kind === 'spruce' ? 1.4 : 0)) free = false; }); if (free) best = { sc, x, z, tree }; };
-    if (kind === 'wyglada') { forest.around(pl.x, pl.z, near + 6, t => { if (t.hit < 0.42 || t.kind === 'spruce' || t.kind === 'juniper') return; const dx = pl.x - t.x, dz = pl.z - t.z, d = Math.hypot(dx, dz); if (d < near - 4 || d > near + 6) return; const R = t.hit - 0.22; for (const s of [1, -1]) test(t.x + (dz * s / d) * (R + 0.18) - dx / d * 0.12, t.z - (dx * s / d) * (R + 0.18) - dz / d * 0.12, s > 0 ? 0 : 50, t); }); }
-    else for (let i = 0; i < 46; i++) { const a = back + r.range(-1.25, 1.25), d = near + r.range(-3, 5); test(pl.x - Math.sin(a) * d, pl.z - Math.cos(a) * d, 0, null); }
-    if (!best) return null; S.last = kind; return { kind, x: best.x, z: best.z, y: height(best.x, best.z) - 0.02, rot: Math.atan2(pl.x - best.x, pl.z - best.z), s: r.range(0.94, 1.08) * (kind === 'dlon' ? r.range(0.7, 1) : 1), k: 0, eye: S.level >= 2 || U.day.value < 0.4 ? 1 : 0, ph: r(), state: 'armed' };
+  // jaką część postaci zasłaniają pnie i krzewy, patrząc od gracza: 9 promieni przez jej szerokość
+  function cover(near, ax, az, bx, bz, half) {
+    const vx = bx - ax, vz = bz - az, l = Math.hypot(vx, vz), nx = -vz / l, nz = vx / l; let n = 0;
+    for (let i = -4; i <= 4; i++) { const o = i / 4 * half; for (const t of near) { const u = ((t.x - ax) * vx + (t.z - az) * vz) / (l * l); if (u < 0.015 || u > 0.99) continue; const side = (t.x - ax) * nx + (t.z - az) * nz; if (Math.abs(side - o * u) < t.w) { n++; break; } } }
+    return n / 9;
+  }
+  // miejsce za plecami, daleko, blisko drogi powrotnej
+  function place(pl, any) {
+    const back = pl.yaw + Math.PI, pool = ORDER.slice(0, Math.min(ORDER.length, 3 + Math.floor(S.level / 1.5))).filter(k => slots.filter(s => s.kind === k).length < CAP); if (!pool.length) return null;
+    const kind = r() < 0.55 ? r.pick(pool.filter(k => TREE[k]).length ? pool.filter(k => TREE[k]) : pool) : r.pick(pool), peek = !!TREE[kind], dist = peek ? lerp(20, 15, S.dread) : lerp(36, 27, S.dread); let best = null;
+    const near = []; for (const t of forest.trees) { const dx = t.x - pl.x, dz = t.z - pl.z; if (dx * dx + dz * dz < 50 * 50) near.push({ x: t.x, z: t.z, w: t.kind === 'hazel' ? 0.75 * t.s : t.kind === 'spruce' ? 1.7 * t.s : t.kind === 'juniper' ? 0.4 : Math.max(0.05, (t.hit - 0.22) / 1.25), t }); }
+    const fits = (x, z) => (any || angle(pl, x, z) > 1.75) && forestDist(x, z) > 9 && !slots.some(s => Math.hypot(s.x - x, s.z - z) < 6), score = (x, z, d, extra) => Math.min(pathDist(x, z), 12) * 0.35 + Math.abs(d - dist) * 0.2 + extra + r() * 1.5;
+    if (peek) for (const q of near) { // pień na tyle gruby, żeby schować ciało, i nic przed nim
+      if (q.t.hit < 0.44 || q.t.kind === 'spruce') continue; const d = Math.hypot(q.x - pl.x, q.z - pl.z); if (d < dist - 3 || d > dist + 7 || !fits(q.x, q.z)) continue;
+      const sx = (pl.z - q.z) / d, sz = -(pl.x - q.x) / d, hx = q.x + sx * (q.w + 0.12), hz = q.z + sz * (q.w + 0.12), rest = near.filter(o => o !== q); if (cover(rest, pl.x, pl.z, hx, hz, 0.12) > 0.12) continue;
+      const sc = score(q.x, q.z, d, 0); if (!best || sc < best.sc) best = { sc, x: q.x, z: q.z, tree: q.t };
+    } else for (let i = 0; i < 90; i++) { // postać widać tylko częściowo, między pniami
+      const a = back + r.range(-1.3, 1.3) * (any ? 2.4 : 1), d = dist + r.range(-5, 9), x = pl.x - Math.sin(a) * d, z = pl.z - Math.cos(a) * d; if (!fits(x, z) || pathDist(x, z) < 2 || near.some(t => Math.hypot(t.x - x, t.z - z) < t.w + 0.35)) continue;
+      const c = cover(near, pl.x, pl.z, x, z, kind === 'pelznie' ? 0.5 : 0.3); if (c < 0.4 || c > 0.8) continue; const sc = score(x, z, d, 0); if (!best || sc < best.sc) best = { sc, x, z };
+    }
+    if (!best) return null; const s = { kind, x: best.x, z: best.z, tree: best.tree, y: height(best.x, best.z) - 0.02, rot: Math.atan2(pl.x - best.x, pl.z - best.z), s: peek ? 1 : r.range(0.94, 1.08) * (kind === 'dlon' ? r.range(0.8, 1.05) : 1), k: 0, eye: 1, ph: r(), state: 'armed', hide: 0, low: r.range(-0.4, 0.2), R: 0 }; if (kind === 'chwyt') s.s = r.range(1.15, 1.4);
+    if (kind === 'wyglada') s.y += s.low; if (peek) lurk(s, pl); return s;
+  }
+  // trzyma się za pniem: gdy gracz idzie bokiem, obchodzi drzewo razem z nim, więc wystaje zawsze ten sam kawałek głowy
+  function lurk(s, pl) {
+    if (s.kind === 'chwyt') { const y = 1.35 + s.low, [cx, cz, R] = forest.axis(s.tree, y), d = Math.hypot(pl.x - cx, pl.z - cz) || 1; s.x = cx; s.z = cz; s.y = s.tree.y + y; s.R = R / s.s; s.rot = Math.atan2((pl.x - cx) / d, (pl.z - cz) / d) + lerp(0.05, 1.5, smooth(0, 1, s.hide)); return; } // chowając się, zsuwa się za pień
+    const [cx, cz, R] = forest.axis(s.tree, 1.78 + s.low), d = Math.hypot(pl.x - cx, pl.z - cz) || 1, fx = (pl.x - cx) / d, fz = (pl.z - cz) / d, out = R * (1 + (R + 0.2) / d) - PEEK + lerp(0.05, -0.34, smooth(0, 1, s.hide));
+    s.rot = Math.atan2(fx, fz); s.x = cx - fx * (R + 0.2) + fz * out; s.z = cz - fz * (R + 0.2) - fx * out;
   }
   S.update = (dt, pl, hidden) => {
     frames++; const deep = forestDist(pl.x, pl.z) > 16 && canopyAt(pl.x, pl.z) > 0.9; S.dread += ((deep ? 1 - Math.exp(-S.level / 6) : 0) - S.dread) * Math.min(1, dt * 0.25); if (!deep && forestDist(pl.x, pl.z) < 0) S.level = Math.max(0, S.level - dt * 0.06); U.dread.value = S.dread; wait -= dt;
     for (let i = slots.length - 1; i >= 0; i--) {
       const s = slots[i], d = Math.hypot(s.x - pl.x, s.z - pl.z), an = angle(pl, s.x, s.z), off = hidden(s.x, s.z);
-      if (s.state === 'armed') { if (an < 0.95 && d < 40) { s.state = 'seen'; S.level++; S.seen++; wait = 2.5; audio.bark('creak', s.x, s.y + 1.2, s.z); } else if (d > 24 || d < 7 || !deep) { if (off) slots.splice(i, 1); } }
+      if (s.state === 'armed') { if (s.tree) lurk(s, pl); if (an < 0.95 && d < 60) { s.state = 'seen'; S.level++; S.seen++; wait = 2.5; audio.bark('creak', s.x, s.y + 1.2, s.z); } else if (d > 56 || d < 11 || !deep) { if (off) slots.splice(i, 1); } }
       else {
-        const goal = smooth(9.5, 4.8, d); s.to = Math.max(s.to || 0, goal); const v = d < 5 ? 1.5 : 0.42; if (s.k < s.to) { if (s.k < 0.03 && s.to > 0.03) audio.bark('in', s.x, s.y + 1, s.z); s.k = Math.min(s.to, s.k + dt * v); }
-        if (off && (d > 45 || (s.k < 0.05 && (s.away = (s.away || 0) + dt) > 1.5))) slots.splice(i, 1); else if (!off) s.away = 0; // nie podszedł, odwrócił się: już jej tam nie ma
+        // zza pnia najpierw chowa głowę, dopiero potem rośnie tam krzew
+        if (s.tree) { if (d < 13.5) s.hide = Math.min(1, s.hide + dt * 0.9); if (s.k < 0.05) lurk(s, pl); }
+        const goal = s.tree ? (s.hide < 1 ? 0 : 1) : smooth(23, 14, d); s.to = Math.max(s.to || 0, goal); const v = d < 9 ? 1.5 : 0.36; if (s.k < s.to) { if (s.k < 0.03 && s.to > 0.03) audio.bark('in', s.x, s.y + 1, s.z); s.k = Math.min(s.to, s.k + dt * v); }
+        if (off && (d > 72 || (s.k < 0.05 && (s.away = (s.away || 0) + dt) > 1.5))) slots.splice(i, 1); else if (!off) s.away = 0; // nie podszedł, odwrócił się: już jej tam nie ma
       }
     }
     if (deep && pl.active && wait < 0 && !slots.some(s => s.state === 'armed')) { if (slots.length > 9) { const o = slots.findIndex(s => s.k > 0.9 && hidden(s.x, s.z)); if (o >= 0) slots.splice(o, 1); } const p = place(pl); if (p) slots.push(p); wait = 0.35; }
     if (frames < 4) return; // pierwsze klatki kompilują shadery
-    for (const name in kinds) { const K = kinds[name]; let n = 0; for (const s of slots) if (s.kind === name && n < CAP) { K.pos.array.set([s.x, s.y, s.z, s.s], n * 4); K.rot.array.set([s.rot, s.k, s.ph, s.eye], n * 4); n++; } if (n) K.pos.needsUpdate = K.rot.needsUpdate = true; for (const m of K.meshes) { m.geometry.instanceCount = n; m.visible = n > 0; } }
+    for (const name in kinds) { const K = kinds[name]; let n = 0; for (const s of slots) if (s.kind === name && n < CAP) { K.pos.array.set([s.x, s.y, s.z, s.s], n * 4); K.rot.array.set([s.rot, s.k, s.ph, s.kind === 'chwyt' ? s.R : s.eye], n * 4); n++; } if (n) K.pos.needsUpdate = K.rot.needsUpdate = true; for (const m of K.meshes) { m.geometry.instanceCount = n; m.visible = n > 0; } }
   };
+  // las się zmienił: dawne zjawy znikają, w nowych miejscach stoi ich kilka
+  S.shuffle = pl => { slots.length = 0; S.level++; for (let i = 0; i < 3; i++) { const p = place(pl, true); if (p) slots.push(p); } wait = 1; };
   S.place = place; S.ORDER = ORDER; return S;
 }

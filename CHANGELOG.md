@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.241.0 — 2026-12-31 (zjawy daleko i za drzewami, rzeczki, bagna, mostki)
+
+- „Skraj lasu” 0.3.0 (`pokazy/skraj-lasu/`): zjawy stoją daleko i zawsze częściowo za drzewami, są rzeczki, bagna i mostki, a rozgałęzienia zawsze się spotykają. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.240.0 — 2026-12-31 (Skraj lasu: straszny las bez końca, doba i pogoda)
 
 - „Skraj lasu” 0.2.0 (`pokazy/skraj-lasu/`): drogowskaz na polanę i do strasznego lasu, który rośnie bez końca i się rozgałęzia; prosty powrót, zjawy zmieniające się w krzewy, straszne twarze, sześć nowych gatunków drzew, doba w 10 minut, pogoda i dźwięk przestrzenny. Szczegóły: `pokazy/CHANGELOG.md`, budowa: `pokazy/README.md`.

@@ -1,7 +1,7 @@
 // Układ świata: rzeźba terenu, linia lasu, ścieżka, koleiny, miejsce domku i auta.
 // Mapa świata jest oknem 360 × 360 m zawijanym wokół gracza: teren liczy się kafelkami tam, dokąd idzie, i nie ma końca.
 import * as THREE from 'three/webgpu';
-import { noise, fbm, smooth, clamp, lerp } from './util.js';
+import { noise, fbm, smooth, clamp, lerp, rng } from './util.js';
 
 export const SIZE = 360;           // bok okna mapy w metrach
 export const MAP = 1024;           // rozdzielczość mapy świata
@@ -69,13 +69,38 @@ function rawHeight(x, z) {
   h += 0.09 * (noise(x * 0.7 + 11, z * 0.7) - 0.5);
   return h;
 }
+// --- woda w głębi lasu ---
+// Rzeczka płynie wzdłuż poziomicy szumu: [odległość od środka nurtu, pół szerokości]. Bagno to nieregularna plama w kratce co 95 m.
+const flow = (x, z) => { const a = x + 9 * Math.sin(z * 0.043) + 4 * Math.sin(z * 0.11 + 2), b = z + 8 * Math.sin(x * 0.051 + 1); return noise(a * 0.0085 + 60, b * 0.0085 + 17) + 0.35 * noise(a * 0.021 + 5, b * 0.021 + 90) - 0.70; };
+export function river(x, z) {
+  const near = smooth(-104, -126, x); if (near <= 0) return [1e3, 0]; const e = 0.8, f = flow(x, z), gx = (flow(x + e, z) - f) / e, gz = (flow(x, z + e) - f) / e, g = Math.hypot(gx, gz);
+  return [Math.abs(f) / Math.max(g, 0.0035), (0.6 + 0.55 * noise(x * 0.03 + 7, z * 0.03)) * near];
+}
+const bogs = new Map(), BOG = 95;
+function bogCell(i, j) {
+  const k = `${i},${j}`; let b = bogs.get(k); if (b !== undefined) return b; const q = rng((i * 92821) ^ (j * 689287) ^ 5), x = (i + q.range(0.25, 0.75)) * BOG, z = (j + q.range(0.25, 0.75)) * BOG;
+  b = q() < 0.5 && x < -150 ? { x, z, r: q.range(13, 22), y: rawHeight(x, z) - 0.35, ph: q() * 6.28 } : null; if (b) for (let a = 0; a < 17 && b; a++) { const d = a ? b.r * (a % 2 ? 0.7 : 1.35) : 0, t = river(x + Math.cos(a * 0.785) * d, z + Math.sin(a * 0.785) * d); if (t[0] < t[1] + 5) b = null; } bogs.set(k, b); return b;
+}
+// 0 = sucho, 1 = środek bagna
+export function bogAt(x, z, out) {
+  if (x > -115) return 0; let best = 0; const i = Math.floor(x / BOG), j = Math.floor(z / BOG);
+  for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const c = bogCell(i + a, j + b); if (!c) continue; const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); if (d > c.r * 1.6) continue; const an = Math.atan2(dz, dx), R = c.r * (1 + 0.22 * Math.sin(an * 3 + c.ph) + 0.14 * Math.sin(an * 5 + c.ph * 2)), m = smooth(R * 1.25, R * 0.72, d); if (m > best) { best = m; if (out) out.y = c.y; } }
+  return best;
+}
+// mostki i brody: [x, z, kierunek ścieżki, pół długości, poziom desek albo null dla brodu]
+export const CROSS = [];
+export const bankAt = (x, z) => 5.2 * (fbm(x * 0.011 + 40, z * 0.011 + 9, 3) - 0.5) + 0.8 + 2.4 * smooth(100, 172, Math.hypot(x - 14, z * 1.12)); // wysokość brzegu; woda 0,34 m niżej
+const crossAt = (x, z, f) => { for (const c of CROSS) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) < 6 && Math.abs(dz) < 6) { const u = dx * c.ux + dz * c.uz, v = -dx * c.uz + dz * c.ux; const r = f(c, u, v); if (r != null) return r; } } return null; };
+// po czym się chodzi: ziemia albo deski mostka
+export const floorAt = (x, z) => { const h = height(x, z), b = crossAt(x, z, (c, u, v) => c.y != null && Math.abs(v) < 0.75 && Math.abs(u) < c.half ? c.y + 0.10 * (1 - (u / c.half) ** 2) : null); return b == null ? h : Math.max(h, b); };
+export const onBridge = (x, z) => crossAt(x, z, (c, u, v) => c.y != null && Math.abs(v) < 0.75 && Math.abs(u) < c.half ? 1 : null) === 1;
 HOUSE.y = rawHeight(HOUSE.x, HOUSE.z) + 0.25;
 CAR.y = lerp(rawHeight(CAR.x, CAR.z), HOUSE.y, 0.6);
 
 const N = MAP, TL = 32, TN = N / TL, STEP = SIZE / N; // kafelek = 32 × 32 próbki = 11,25 m
 export const TILE = TL * STEP;
-const H = new Float32Array(N * N), G = new Float32Array(N * N), W = new Float32Array(N * N), A = new Float32Array(N * N);
-const data = new Uint16Array(N * N * 4), hf = THREE.DataUtils.toHalfFloat, out = [0, 0, 0, 0];
+const H = new Float32Array(N * N), G = new Float32Array(N * N), W = new Float32Array(N * N), A = new Float32Array(N * N), L = new Float32Array(N * N); // wysokość, korony, wydeptanie, trawa, lustro wody
+const data = new Uint16Array(N * N * 4), hf = THREE.DataUtils.toHalfFloat, out = [0, 0, 0, 0, 0, 0], data2 = new Uint16Array(N * N * 2), bog = { y: 0 };
 const mod = (a, n) => ((a % n) + n) % n;
 function ground(x, z) {
   const deep = x < -90, fd = forestDist(x, z), pd = pathDist(x, z), td = deep ? 1e3 : trackDist(x, z), hd = deep ? 1e3 : houseDist(x, z);
@@ -86,7 +111,15 @@ function ground(x, z) {
   const pw = smooth(lerp(0.95, 1.25, smooth(-60, -85, x)), 0.25, pd + (n1 - 0.5) * 0.55);
   const rut = Math.abs(td - 0.72), rw = smooth(0.5, 0.1, rut + (n1 - 0.5) * 0.3) * smooth(170, 60, x);
   const yard = smooth(3.4, 0.4, hd + (n1 - 0.5) * 2.2) * 0.8;
-  h -= 0.075 * pw + 0.07 * rw;
+  // koryto rzeczki i bagno; lustro wody leży pod ziemią wszędzie tam, gdzie wody nie ma
+  let water = -1e3, wet = 0, run = 0;
+  if (x < -100) {
+    const [rd, rw2] = river(x, z), b = bogAt(x, z, bog);
+    if (b > 0) { const y = lerp(h, bog.y - 0.16 + 0.42 * (fbm(x * 0.33 + 3, z * 0.33, 2) - 0.42), Math.min(1, b * 1.6)); h = y; if (b > 0.3) water = bog.y; wet = b; }
+    if (rw2 > 0 && rd < rw2 + 10) h = lerp(h, bankAt(x, z), 0.8 * smooth(rw2 + 10, rw2 + 2.5, rd)); // brzeg łagodnieje
+    if (rw2 > 0 && rd < rw2 + 3.2) { const s = bankAt(x, z) - 0.34, bed = s - 0.42 * smooth(rw2, rw2 * 0.25, rd), k = smooth(rw2 + 2.6, rw2 * 0.8, rd); const ford = crossAt(x, z, (c, u, v) => c.y == null && Math.abs(v) < 1.4 ? smooth(1.4, 0.7, Math.abs(v)) : null) || 0; h = lerp(h, lerp(bed, s - 0.05, ford), k); if (rd < rw2 + 1.8) water = Math.max(water, s); wet = Math.max(wet, k); run = k > 0.02 ? 1 : 0; }
+  }
+  h -= 0.075 * pw * (1 - wet) + 0.07 * rw;
   const wear = Math.max(pw, rw, yard);
   const canopy = smooth(-3.5, 7, fd);
   let grass = lerp(1, 0.16 + 0.35 * smooth(0.5, 0.75, n2), smooth(-1, 6, fd));
@@ -96,7 +129,9 @@ function ground(x, z) {
     grass *= lerp(0.0, 1, smooth(0.1, 1.2, hd)) * lerp(0.4, 1, smooth(1, 6, hd));
     grass *= lerp(0.45, 1, smooth(1.2, 3.4, cd));
   }
-  out[0] = h; out[1] = canopy; out[2] = wear; out[3] = clamp(grass);
+  if (water < -900) water = h - 1.5;
+  if (wet > 0) { const dry = smooth(-0.02, 0.14, h - water); grass = lerp(grass, 1.05 * dry * smooth(0.3, 1.5, pd), wet); } // turzyca na brzegach i kępach
+  out[0] = h; out[1] = canopy * (1 - 0.35 * wet); out[2] = wear * (1 - wet * 0.8); out[3] = clamp(grass); out[4] = water; out[5] = run;
 }
 // kafelek o globalnych numerach (tx, tz) trafia w swoje miejsce zawiniętej mapy
 function bakeTile(tx, tz) {
@@ -104,17 +139,18 @@ function bakeTile(tx, tz) {
   for (let j = 0; j < TL; j++) for (let i = 0; i < TL; i++) {
     ground((tx * TL + i + 0.5) * STEP - SIZE / 2, (tz * TL + j + 0.5) * STEP - SIZE / 2);
     const k = (j0 + j) * N + i0 + i, q = k * 4;
-    H[k] = out[0]; G[k] = out[1]; W[k] = out[2]; A[k] = out[3];
+    H[k] = out[0]; G[k] = out[1]; W[k] = out[2]; A[k] = out[3]; L[k] = out[4]; data2[k * 2] = hf(out[4]); data2[k * 2 + 1] = hf(out[5]);
     data[q] = hf(out[0]); data[q + 1] = hf(out[1]); data[q + 2] = hf(out[2]); data[q + 3] = hf(out[3]);
   }
 }
-const have = new Array(TN * TN).fill(null), dirty = new Set(); let tex;
+const have = new Array(TN * TN).fill(null), dirty = new Set(); let tex, tex2;
 export const tileOf = v => Math.floor((v + SIZE / 2) / TILE);
 export function bake() {
   for (let z = 0; z < TN; z++) for (let x = 0; x < TN; x++) { bakeTile(x, z); have[z * TN + x] = [x, z]; }
   tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.HalfFloatType);
   tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.needsUpdate = true;
-  return tex;
+  tex2 = new THREE.DataTexture(data2, N, N, THREE.RGFormat, THREE.HalfFloatType); tex2.minFilter = tex2.magFilter = THREE.LinearFilter; tex2.wrapS = tex2.wrapT = THREE.RepeatWrapping; tex2.needsUpdate = true;
+  return [tex, tex2];
 }
 // ścieżka się zmieniła: kafelki wokół punktu trzeba policzyć od nowa
 export function touchMap(x, z, r = 2.5) { for (let a = tileOf(x - r); a <= tileOf(x + r); a++) for (let b = tileOf(z - r); b <= tileOf(z + r); b++) dirty.add(`${a},${b}`); }
@@ -129,11 +165,11 @@ export function streamMap(renderer, x, z, budget, hidden) {
   }
   if (!todo.length) { if (!hidden) dirty.clear(); else for (const k of dirty) { const [a, b] = k.split(',').map(Number); if (Math.abs(a - cx) > TN / 2 || Math.abs(b - cz) > TN / 2) dirty.delete(k); } return 0; }
   todo.sort((p, q) => p[0] - q[0]);
-  const gpu = renderer?.backend.get(tex)?.texture, dev = renderer?.backend.device;
+  const gpu = renderer?.backend.get(tex)?.texture, gpu2 = renderer?.backend.get(tex2)?.texture, dev = renderer?.backend.device;
   for (const [, tx, tz, s] of todo) {
     if (n && performance.now() - t0 > budget) break;
     bakeTile(tx, tz); have[s] = [tx, tz]; dirty.delete(`${tx},${tz}`); n++;
-    if (gpu) { const i0 = mod(tx, TN) * TL, j0 = mod(tz, TN) * TL; dev.queue.writeTexture({ texture: gpu, origin: [i0, j0] }, data, { offset: (j0 * N + i0) * 8, bytesPerRow: N * 8 }, [TL, TL]); }
+    if (gpu) { const i0 = mod(tx, TN) * TL, j0 = mod(tz, TN) * TL; dev.queue.writeTexture({ texture: gpu, origin: [i0, j0] }, data, { offset: (j0 * N + i0) * 8, bytesPerRow: N * 8 }, [TL, TL]); if (gpu2) dev.queue.writeTexture({ texture: gpu2, origin: [i0, j0] }, data2, { offset: (j0 * N + i0) * 4, bytesPerRow: N * 4 }, [TL, TL]); }
   }
   return todo.length - n;
 }
@@ -144,4 +180,6 @@ function sample(arr, x, z) {
 }
 export const height = (x, z) => sample(H, x, z);
 export const canopyAt = (x, z) => sample(G, x, z);
+// głębokość wody (ujemna na lądzie)
+export const waterAt = (x, z) => x > -100 ? -1 : sample(L, x, z) - sample(H, x, z);
 export const wearAt = (x, z) => sample(W, x, z);

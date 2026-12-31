@@ -1,5 +1,5 @@
 // Ruch ciała i kamery na piersi: krok, bezwładność tułowia, wstrząsy, kolizje, klawiatura, mysz, dotyk.
-import { height, SPAWN, HOUSE, CAR, wearAt, canopyAt } from './world.js';
+import { height, floorAt, onBridge, waterAt, SPAWN, HOUSE, CAR, wearAt, canopyAt } from './world.js';
 import { clamp, lerp, noise } from './util.js';
 
 // near(x, z, promień, f) = wszystko, o co można się oprzeć w lesie bez końca
@@ -30,18 +30,18 @@ export function makePlayer(camera, dom, circles, onStep, near) {
     fx += K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'); fz += K('KeyS', 'ArrowDown') - K('KeyW', 'ArrowUp');
     const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
     const run = K('ShiftLeft', 'ShiftRight') && fz < 0, cr = K('KeyC', 'ControlLeft'); s.crouch += (cr - s.crouch) * Math.min(1, dt * 7);
-    const v = (run ? 4.3 : 1.65) * (1 - s.crouch * 0.5), c = Math.cos(s.yaw), q = Math.sin(s.yaw), a = Math.min(1, dt * (l ? 5.5 : 8));
+    const deep = onBridge(s.x, s.z) ? 0 : clamp(waterAt(s.x, s.z) / 0.3), v = (run ? 4.3 : 1.65) * (1 - s.crouch * 0.5) * (1 - deep * 0.45), c = Math.cos(s.yaw), q = Math.sin(s.yaw), a = Math.min(1, dt * (l ? 5.5 : 8));
     s.vx += ((fx * c + fz * q) * v - s.vx) * a; s.vz += ((-fx * q + fz * c) * v - s.vz) * a;
     const px = s.x, pz = s.z; s.x += s.vx * dt; s.z += s.vz * dt; collide();
     const sp = Math.hypot(s.x - px, s.z - pz) / Math.max(dt, 1e-4); s.speed = sp;
     s.phase += dt * sp * (sp > 2.6 ? 2.35 : 4.0); // połówka cyklu = jeden krok
-    const f = Math.sin(s.phase) >= 0 ? 1 : -1; if (f !== s.foot) { s.foot = f; if (sp > 0.4) { const k = clamp(sp / 4.3, 0.25, 1); s.joltV -= 0.32 * k + 0.05; s.rollV += f * 0.12 * k; onStep(k, canopyAt(s.x, s.z), wearAt(s.x, s.z)); } }
+    const f = Math.sin(s.phase) >= 0 ? 1 : -1; if (f !== s.foot) { s.foot = f; if (sp > 0.4) { const k = clamp(sp / 4.3, 0.25, 1); s.joltV -= 0.32 * k + 0.05; s.rollV += f * 0.12 * k; onStep(k, canopyAt(s.x, s.z), wearAt(s.x, s.z), onBridge(s.x, s.z) ? 'deski' : waterAt(s.x, s.z) > 0.02 ? 'woda' : ''); } }
     s.breath = lerp(s.breath, sp > 2.6 ? 1 : 0, dt * 0.35);
     // sprężyny: uderzenie stopy i przechył tułowia
     s.joltV += (-s.jolt * 190 - s.joltV * 15) * dt; s.jolt += s.joltV * dt; s.rollV += (-s.roll * 110 - s.rollV * 11) * dt; s.roll += s.rollV * dt;
     const oy = s.cy; s.cy += (s.yaw - s.cy) * (1 - Math.exp(-dt * 13)); s.cp += (s.pitch - s.cp) * (1 - Math.exp(-dt * 14)); s.vyaw = lerp(s.vyaw, (s.cy - oy) / Math.max(dt, 1e-3), 0.4);
     const m = clamp(sp / 1.65, 0, 1.9), ph = s.phase, T = s.t, n = (a, b) => noise(T * a + b, b) - 0.5, br = Math.sin(T * (1.5 + s.breath * 2.6)) * (0.0035 + s.breath * 0.011);
-    const gy = height(s.x, s.z); s.y += (gy - s.y) * Math.min(1, dt * 11);
+    const gy = floorAt(s.x, s.z); s.y += (gy - s.y) * Math.min(1, dt * 11);
     const bx = Math.cos(ph) * 0.022 * m, by = -Math.abs(Math.cos(ph)) * 0.03 * m + s.jolt * 1.3 + br, cc = Math.cos(s.cy), sq = Math.sin(s.cy);
     camera.position.set(s.x + bx * cc, s.y + 1.44 - s.crouch * 0.55 + by, s.z - bx * sq);
     camera.rotation.set(s.cp + s.jolt * 0.55 + Math.sin(ph * 2 + 0.6) * 0.0075 * m + n(0.7, 3) * 0.018 + n(5, 8) * 0.004 * (1 + m) + br * 0.8, s.cy + Math.cos(ph + 0.4) * 0.013 * m + n(0.55, 21) * 0.022 + n(6, 31) * 0.004 * (1 + m), s.roll * 0.85 + Math.sin(ph) * 0.011 * m + clamp(s.vyaw * -0.018, -0.07, 0.07) + n(0.45, 41) * 0.018, 'YXZ');

@@ -13,9 +13,11 @@ export const U = {
   sunD: uniform(SUN.clone()), moonD: uniform(new THREE.Vector3(0, -1, 0)), dusk: uniform(0),
   amb: uniform(new THREE.Color(0.62, 0.78, 1)), day: uniform(1), wet: uniform(0), rain: uniform(0), cloud: uniform(0.35), fog: uniform(0), flash: uniform(0), dust: uniform(1), expo: uniform(0), dread: uniform(0),
 };
-let WORLD, NOISE;
-export const setMaps = (w, n) => { WORLD = w; NOISE = n; };
+let WORLD, WATER, NOISE;
+export const setMaps = (w, n) => { [WORLD, WATER] = w; NOISE = n; };
 export const worldMap = xz => texture(WORLD, xz.div(SIZE).add(0.5)).level(0);
+export const waterMap = xz => texture(WATER, xz.div(SIZE).add(0.5)).level(0).r;       // wysokość lustra
+export const waterKind = xz => texture(WATER, xz.div(SIZE).add(0.5)).level(0).g;      // 1 = rzeczka, 0 = bagno
 export const noiseAt = uv => texture(NOISE, uv);
 export const noiseLod = uv => texture(NOISE, uv).level(0);
 export const ign = p => fract(float(52.9829189).mul(fract(dot(p, vec2(0.06711056, 0.00583715)))));

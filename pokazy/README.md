@@ -52,12 +52,16 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
   - **Las bez końca.** Mapa świata (`world.js`: wysokość, cień koron, ścieżka, trawa) to okno 360 × 360 m zawijane wokół gracza; `streamMap` liczy ją kafelkami 11,25 m tam, dokąd
     idzie. Drzewa, paprocie, kamienie, kłody i pniaki sadzi `trees.js` w kwadratach 24 m, zawsze tak samo dla tych samych współrzędnych; siatka terenu idzie za kamerą.
     Na wschód od `GATE` (x ≈ −60) zostaje pierwotny las, łąka i domek.
-  - **Ścieżki** (`sciezki.js`). Przed graczem rosną odcinki z odnogami, a za nim zostaje tylko ślad, którym przyszedł. W śladzie jest jeden objazd, więc powrót jest o ok. 20 m
+  - **Ścieżki** (`sciezki.js`). Przed graczem rosną odcinki, czasem pętla z dwóch dróg, które się spotykają (ślepych nie ma), a za nim zostaje tylko ślad, którym przyszedł. W śladzie jest jeden objazd, więc powrót jest o ok. 20 m
     dłuższy od drogi w głąb; dawny kawałek zarasta.
   - **Zmiany tylko poza kadrem.** `hidden(x, z)` w `main.js` mówi, czego kamera nie widzi; ścieżki, drzewa i kafelki mapy zmieniają się wyłącznie tam.
-  - **Zjawy** (`zjawy.js`). Zawsze jedna czeka za plecami gracza. Postać i krzew to te same pędy w dwóch położeniach (`position` i `posB`), a przejście liczy shader z odległości.
+  - **Zjawy** (`zjawy.js`). Zawsze jedna czeka za plecami gracza, 15–45 m od niego, i nigdy nie widać jej wprost (właściciel): `cover` pilnuje, żeby pnie zasłaniały 40–80% postaci,
+    a `lurk` trzyma głowę (`wyglada`) i dłoń (`chwyt`) za pniem, z której strony by gracz nie patrzył. Postać i krzew to te same pędy w dwóch położeniach (`position` i `posB`).
     Nowa zjawa = wpis w `POSES` i `PLANTS`. Karta przyjmuje najwyżej 8 buforów wierzchołków, dlatego część danych jedzie w czwartych składowych.
-  - **Twarze** (`faces.js`): 12 liczb na wyraz (`MINY`), jedna twarz naraz, co 28–60 s.
+  - **Twarze** (`faces.js`): 12 liczb na wyraz (`MINY`), jedna twarz naraz, co 28–60 s, 7,5–16 m od gracza; bliżej niż 5,5 m wsiąka w korę.
+  - **Woda** (`world.js`: `river`, `bogAt`, `CROSS`; obraz `woda.js`). Rzeczka płynie wzdłuż poziomicy szumu, bagna leżą w kratce co 95 m, a lustro wody jest w drugiej mapie świata.
+    Tam, gdzie ścieżka przecina nurt, stoi mostek albo bród.
+  - **Gęstwina** (`zielen.js`). Gdy gracz przechodzi przez krzew, gałązki zasłaniają obiektyw, a w środku tej zasłony `change()` w `main.js` zmienia las, ścieżki, pogodę i zjawy.
   - **Doba i pogoda** (`pogoda.js`): 600 s na dobę, tor słońca dla 52° szerokości i połowy sierpnia, księżyc w pełni. Stany w `STATES`, przejścia płynne. Kierunek światła to
     `SUN` zmieniany w miejscu, a każda kaskada cienia dogania go osobno.
   - **Dźwięk** (`audio.js`): każdy odgłos ma miejsce w świecie (HRTF, `spot`). Ptaki milkną wieczorem po kolei, grają świerszcze, a nocą są tylko sowy; czasem trzepot albo

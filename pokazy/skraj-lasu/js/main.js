@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
-import { bake, height, CAR, canopyAt, streamMap } from './world.js';
+import { bake, height, CAR, canopyAt, streamMap, river } from './world.js';
+import { makeWater } from './woda.js';
+import { makeThicket } from './zielen.js';
 import { makeTrails } from './sciezki.js';
 import { makeWeather } from './pogoda.js';
 import { makeApparitions } from './zjawy.js';
@@ -52,6 +54,7 @@ async function boot() {
   const before = scene.children.length; makeHouse(T, scene, cube.texture); makeCar(scene, cube.texture); const extras = makeProps(T, scene);
   const audio = makeAudio(), solid = [...forest.solids, ...logs, ...extras], player = makePlayer(camera, renderer.domElement, [...logs, ...extras], audio.step, forest.around);
   const slime = makeSlime(scene, cube.texture, shadows, audio, solid), faces = makeFaces(T, scene, forest, audio), ghosts = makeApparitions(T, scene, forest, audio);
+  const water = makeWater(T, scene), thicket = makeThicket(T, scene, camera, forest, change);
   const envs = new Set(); scene.traverse(o => { for (const m of [o.material].flat()) if (m?.envMap === cube.texture) envs.add(m); }); const weather = makeWeather(scene, S, [...envs]);
 
   // odbicia w lakierze i szybach: jednorazowe zdjęcie otoczenia auta
@@ -69,17 +72,24 @@ async function boot() {
   const look = new THREE.Vector3(); let frame = 0;
   // poza kadrem: za plecami albo bardzo daleko; tylko tam świat wolno zmieniać
   const hidden = (x, z, far = 95) => { const dx = x - player.x, dz = z - player.z, d = Math.hypot(dx, dz); return d > far || (d > 5 && (-Math.sin(player.cy) * dx - Math.cos(player.cy) * dz) / d < 0.2 && (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / d < 0.2); };
+  // przejście przez gęstą zieleń: gdy liście zasłonią kadr, zmienia się prawie wszystko
+  function change() {
+    trails.reroute(player.x, player.z); forest.reseed(camera.position); weather.jump(); ghosts.shuffle(player); trails.changed.length = 0;
+  }
+  // skąd słychać rzeczkę: najbliższe miejsce nurtu w promieniu 20 m
+  let brook = null, brookWait = 0; const listen = dt => { if ((brookWait -= dt) > 0) return; brookWait = 0.4; let best = 21; brook = null; if (player.x > -90) return; for (let i = 0; i < 40; i++) { const a = i * 2.4, d = Math.sqrt(i / 40) * 20, x = player.x + Math.cos(a) * d, z = player.z + Math.sin(a) * d, w = river(x, z); if (w[1] > 0.2 && w[0] < 3 && d < best) { best = d; brook = [x, z]; } } };
   function step(dt) {
     player.update(dt); slime.update(dt, player); faces.update(dt, player); weather.update(dt); weather.show();
     const grown = trails.update(dt, player.x, player.z, hidden); if (trails.changed.length) { forest.touch(trails.changed); trails.changed.length = 0; }
     if (grown) grown.forEach((p, i) => { if (i % 3 === 1) forest.grow(i % 2 ? 'hazel' : 'juniper', p[0] + Math.sin(i * 7) * 0.5, p[1] + Math.cos(i * 5) * 0.5, 0.5 + (i * 0.37 % 0.5)); }); // dawna ścieżka zarasta
-    if (!forest.busy) streamMap(renderer, player.x, player.z, 2, hidden); ghosts.update(dt, player, hidden);
-    camera.updateMatrixWorld(); U.cam.value.copy(camera.position); U.frame.value = frame++ % 64; sky.position.copy(camera.position); floor(camera.position);
+    for (const g of trails.gates.splice(0)) forest.thicket(...g); listen(dt);
+    thicket.update(dt, player); if (thicket.covered) streamMap(renderer, player.x, player.z, 12, () => true); else if (!forest.busy) streamMap(renderer, player.x, player.z, 2, hidden); ghosts.update(dt, player, hidden);
+    camera.updateMatrixWorld(); U.cam.value.copy(camera.position); U.frame.value = frame++ % 64; sky.position.copy(camera.position); floor(camera.position); water(camera.position);
     camera.getWorldDirection(look); look.y = 0; look.normalize(); forest.update(camera.position, false, hidden); shadows.update(camera.position, look, frame < 3, dt);
     post.lens.yawRate.value = Math.max(-0.05, Math.min(0.05, player.vyaw * 0.007)); post.render(dt);
-    audio.update(dt, { x: camera.position.x, y: camera.position.y, z: camera.position.z, gy: player.y, yaw: player.cy, pitch: player.cp, t: player.t, hour: weather.hour, forest: canopyAt(player.x, player.z), breath: player.breath, wind: weather.wind, rain: weather.rain, wet: weather.wet, thunder: weather.thunder, dread: ghosts.dread, trees: forest.trees });
+    audio.update(dt, { x: camera.position.x, y: camera.position.y, z: camera.position.z, gy: player.y, yaw: player.cy, pitch: player.cp, t: player.t, hour: weather.hour, forest: canopyAt(player.x, player.z), breath: player.breath, brook, wind: weather.wind, rain: weather.rain, wet: weather.wet, thunder: weather.thunder, dread: ghosts.dread, trees: forest.trees });
   }
-  window.__app = { THREE, trails, weather, ghosts, hidden, streamMap, renderer, scene, camera, player, slime, faces, forest, shadows, post, step, U, opt };
+  window.__app = { THREE, trails, weather, ghosts, hidden, thicket, change, streamMap, renderer, scene, camera, player, slime, faces, forest, shadows, post, step, U, opt };
   say('Kompiluję shadery', 0.9); await tick(); await tick();
   if (location.hash === '#test') { window.__ready = true; return; }
   step(0.016); await tick(); step(0.016); say('', 1);
