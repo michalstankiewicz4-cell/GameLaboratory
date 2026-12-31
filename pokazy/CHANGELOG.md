@@ -1,5 +1,12 @@
 # Zmiany
 
+## 2027-01-01 — Skraj lasu 0.4.0
+
+- Aparat: lewy przycisk myszy robi zdjęcie, prawy przybliża. Podpis mówi, co niezwykłego jest w kadrze, a w rogu jest licznik sfotografowanych anomalii (9 rodzajów); zapamiętuje go przeglądarka.
+- Prawdziwy lis: chodzi, siada i nasłuchuje, a gdy zobaczy, że idziesz w jego stronę, galopuje za najbliższe drzewo i znika.
+- Dron SCRIBE (klawisz T): wzbija się ok. 70 m nad ziemię, robi zdjęcie okolicy i wraca. Widok z jego kamery jest na żywo na tablecie.
+- Na telefonie są przyciski Zdjęcie, Zoom i Dron.
+
 ## 2026-12-31 — Skraj lasu 0.3.0
 
 - Straszne rzeczy stoją daleko i nigdy nie widać ich wprost: zasłaniają je pnie, a zza drzewa wystaje tylko kawałek głowy z oczami. Czasem widać samą czarną dłoń obejmującą pień.

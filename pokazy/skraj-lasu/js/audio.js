@@ -3,7 +3,7 @@
 // Dzień: ptaki. Wieczór: ptaki milkną po kolei, grają świerszcze, potem i one cichną. Noc: głucha cisza i sowy.
 import { rng, lerp, clamp, smooth } from './util.js';
 export function makeAudio() {
-  let C, out, noiseBuf, hum, rainG, crowns = [], bugs = [], brook = null, r = rng(Date.now() & 65535), breathT = 0, muted = false, birds = [], owlT = 6, owlBack = null, stirT = 14, sneak = null, dripT = 0, now = null;
+  let C, out, noiseBuf, hum, rainG, crowns = [], bugs = [], brook = null, fly = null, r = rng(Date.now() & 65535), breathT = 0, muted = false, birds = [], owlT = 6, owlBack = null, stirT = 14, sneak = null, dripT = 0, now = null;
   const src = (loop = true) => { const s = C.createBufferSource(); s.buffer = noiseBuf; s.loop = loop; return s; };
   const filt = (type, f, q = 0.7) => { const b = C.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
   const gain = v => { const g = C.createGain(); g.gain.value = v; return g; };
@@ -55,6 +55,10 @@ export function makeAudio() {
       if (forest > 0.4) for (let i = 0; i < 5 - dirt * 3; i++) burst('bandpass', r.range(1500, 4200) * (1 - wet * 0.4), 1.2, r.range(0.03, 0.09), r.range(0.06, 0.2) * k * (1 - dirt * 0.6), r() * 0.12); else burst('bandpass', r.range(1900, 2600), 0.6, 0.24, 0.12 * k * (1 - dirt * 0.7));
       if (dirt > 0.3) burst('bandpass', r.range(700, 1100), 0.9, 0.11, 0.22 * k * dirt); if (wet > 0.4) burst('bandpass', 520, 2.5, 0.14, 0.3 * k * wet, 0.03); burst('bandpass', 2600, 0.8, 0.16, 0.022 + 0.03 * k, 0.05); // szelest odzieży
     },
+    shutter() { if (!live()) return; burst('highpass', 3200, 0.8, 0.03, 0.5); burst('bandpass', 1500, 3, 0.05, 0.45, 0.055); }, // migawka
+    // silniki drona: cztery rozstrojone tony i szum
+    drone(x, y, z, p) { if (!C) return; if (x == null) { if (fly) fly.g.gain.value *= 0.8; return; } if (!fly) { const g = gain(0), q = spot(x, y, z, 4, 1), f = filt('lowpass', 1500, 0.8); for (const k of [176, 183, 201, 208]) { const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.value = k; o.connect(f); o.start(); } const n = src(), nf = filt('bandpass', 2100, 0.7), ng = gain(0.35); n.connect(nf).connect(ng).connect(g); n.start(); f.connect(g).connect(q); fly = { g, q }; } fly.q.positionX.value = x; fly.q.positionY.value = y; fly.q.positionZ.value = z; fly.g.gain.value += (0.085 * p - fly.g.gain.value) * 0.1; },
+    rustle(x, y, z, v) { if (live() && now && Math.hypot(x - now.x, z - now.z) < 45) pad(x, y, z, v); }, // łapy lisa w liściach
     bark(kind, x, y, z) { // skrzypienie napinanej kory
       if (!live()) return; const t = C.currentTime, p = spot(x, y, z, 3, 1);
       const crack = (a, f, v) => { const s = src(false), b = filt('bandpass', f, 9), g = C.createGain(); g.gain.setValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(0.0001, a + 0.035); s.connect(b).connect(g).connect(p); s.start(a, r() * 2, 0.05); };

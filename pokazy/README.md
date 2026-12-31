@@ -29,7 +29,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 | [`szkola/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/szkola/) | „Ostatni termin” (18+): gra z widokiem z oczu, czarna komedia — tydzień na uczelni z ukrytym złoczyńcą; 150 osób z planem zajęć, celami, nastrojami, relacjami i pamięcią, wykłady z prawdziwą treścią, WF, alarmy, szatnia z numerkami, pułapki, walka i policja; po polsku i angielsku | three.js |
 | [`billboard/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/billboard/) | „Billboard: 365 dni zimy”: gra z widokiem z oczu — zamarznięta autostrada, przeszukiwanie aut i pokój ukryty w billboardzie; śnieg narasta przez 365 dni; po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
-| [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: polana z domkiem i straszny las bez końca, zjawy zmieniające się w krzewy, twarze w korze, slajm, doba w 10 minut, pogoda, dźwięk przestrzenny | three.js, WebGPU |
+| [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: polana z domkiem i straszny las bez końca, zjawy zmieniające się w krzewy, twarze w korze, slajm, doba w 10 minut, pogoda, dźwięk przestrzenny; aparat z licznikiem anomalii, lis i dron | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
 | [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami, i przemiana drzewa w jaszczurkę; po polsku i angielsku | samo WebGL 2 |
 | [`siedem-sposobow/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/siedem-sposobow/) | „Siedem sposobów na kształt”: bryły bez ręcznego modelowania — z sił, z rosnącego brzegu, z reakcji i dyfuzji, z reguł, z hodowli, z rysunku i ze zdjęć; po polsku i angielsku | samo WebGL 2 |
@@ -62,6 +62,10 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
   - **Woda** (`world.js`: `river`, `bogAt`, `CROSS`; obraz `woda.js`). Rzeczka płynie wzdłuż poziomicy szumu, bagna leżą w kratce co 95 m, a lustro wody jest w drugiej mapie świata.
     Tam, gdzie ścieżka przecina nurt, stoi mostek albo bród.
   - **Gęstwina** (`zielen.js`). Gdy gracz przechodzi przez krzew, gałązki zasłaniają obiektyw, a w środku tej zasłony `change()` w `main.js` zmienia las, ścieżki, pogodę i zjawy.
+  - **Aparat** (`aparat.js`). Co jest na zdjęciu, wynika ze sceny: rzut na obraz, odległość i pnie po drodze. Nowa anomalia = wpis w `ANOMALIE` i warunek w `inFrame`. Licznik zapisuje
+    `gameLab.pokazy.skraj-lasu.anomalie`.
+  - **Lis** (`lis.js`, bryła `lis-cialo.js` z `scp/`, rzadsza siatka): zwykły lis z jednym ogonem; chód i galop z odwrotnej kinematyki. Znika, bo płaszczyzna przez oś pnia obcina to, co wybiegłoby z drugiej strony.
+  - **Dron** (`dron.js`): DR-01 SCRIBE z laboratorium pojazdów, zbudowany od nowa z tych samych brył. Obraz na tablet to osobna mała klatka co ok. 0,12 s.
   - **Doba i pogoda** (`pogoda.js`): 600 s na dobę, tor słońca dla 52° szerokości i połowy sierpnia, księżyc w pełni. Stany w `STATES`, przejścia płynne. Kierunek światła to
     `SUN` zmieniany w miejscu, a każda kaskada cienia dogania go osobno.
   - **Dźwięk** (`audio.js`): każdy odgłos ma miejsce w świecie (HRTF, `spot`). Ptaki milkną wieczorem po kolei, grają świerszcze, a nocą są tylko sowy; czasem trzepot albo
