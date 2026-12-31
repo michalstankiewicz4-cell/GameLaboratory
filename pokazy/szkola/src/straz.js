@@ -7,7 +7,7 @@ import { M } from './budynek.js';
 import { lit } from './swiatlo.js';
 import { board } from './tekstury.js';
 import { person, headPos } from './ludzie.js';
-import { S, A, by, cel, wolne, widno, RATE } from './ludnosc.js';
+import { S, A, by, busy, cel, wolne, widno, RATE } from './ludnosc.js';
 import { fires, spray, floorAt, root } from './zniszczenia.js';
 import * as D from './dzwiek.js';
 export const PO = 300, straz = { st: null, x: 0, v: 0, t: 0, L: [], od: null }; const Z0 = 48.2, STOP = 25; let woz = null; const lam = [], V = new THREE.Vector3(), K = new THREE.Vector3();
@@ -37,7 +37,7 @@ const prosto = (a, x, z, v, f) => { a.path = null; a.cel ||= { k: 'praca', why: 
 /** miejsce, z którego widać ogień i da się go dosięgnąć strumieniem */
 function stanowisko(a, f) { const l = levelOf(f.y + .2), n = straz.L.indexOf(a); for (const d of [2.6, 2.1, 3.2, 1.6]) for (let i = 0; i < 16; i++) { const g = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * TAU / 16 + Math.atan2(a.p.x - f.x, a.p.z - f.z) + n * .5, x = f.x + Math.sin(g) * d, z = f.z + Math.cos(g) * d; if (wolne(l, x, z) && widno(l, x, z, f.x + Math.sin(g) * .6, f.z + Math.cos(g) * .6) && !fires.some((o) => o !== f && hyp(o.x - x, o.z - z) < .9) && !straz.L.some((b) => b !== a && b.stan && hyp(b.stan[0] - x, b.stan[1] - z) < .8)) return [x, z]; } return null; }
 function strazak(a, dt) {
-  if (a.away || a.ster) return; const p = a.p; if (a.gasi && (!fires.includes(a.gasi) || a.gasi.fire <= 0)) { a.gasi = null; a.jest = false; a.stan = null; }
+  if (busy(a) || a.p.rag) { a.gasi = a.stan = null; a.jest = false; return; } if (a.ster) return; const p = a.p; if (a.gasi && (!fires.includes(a.gasi) || a.gasi.fire <= 0)) { a.gasi = null; a.jest = false; a.stan = null; }
   if (!a.gasi) { a.mT = (a.mT || 0) - dt; p.pose = 'stoi'; if (a.mT > 0 || !fires.length) return; a.mT = .7; const L = fires.map((f) => [hyp(f.x - p.x, f.z - p.z) + Math.abs(f.y - p.y) * 5 + straz.L.filter((b) => b !== a && b.gasi && hyp(b.gasi.x - f.x, b.gasi.z - f.z) < 1.5).length * 3, f]).sort((x, y) => x[0] - y[0]); for (const [, f] of L.slice(0, 6)) { const s = stanowisko(a, f); if (!s) continue; a.gasi = f; a.stan = s; a.jest = false; const r = roomAt(f.x, f.z, f.y + .3); cel(a, 'praca', [`gasi pożar: ${r.name[0].toLowerCase()}`, `is fighting the fire: ${r.name[1]}`], [{ x: s[0], z: s[1], y: Math.round(f.y / H) * H, v: 3.1, pose: 'gasi', dur: 1e9, f: () => { a.jest = true; } }]); if (!a.cel || a.cel.why[0].startsWith('czeka')) { a.gasi = a.stan = null; continue; } a.p.prop = 'gasnica'; break; } return; }
   p.prop = 'gasnica'; if (!a.jest) { a.gT = (a.gT || 0) + dt; if (!a.path && a.gT > 4) { a.gasi = a.stan = null; a.gT = 0; } return; } a.gT = 0; const f = a.gasi; p.pose = 'gasi'; a.face = Math.atan2(f.x - p.x, f.z - p.z); V.set(p.x, p.y + 1.25, p.z); K.set(f.x, f.y + .5, f.z).sub(V).normalize(); V.addScaledVector(K, .25); if (Math.abs(Math.atan2(Math.sin(a.face - p.yaw), Math.cos(a.face - p.yaw))) < .25) { spray(V, K, dt); straz.syk = .25; }
 }

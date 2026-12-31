@@ -86,6 +86,7 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 - Na start masz 500 zł, a każdego ranka dochodzi 25 zł.
 - Pracownik, który widzi szkodę, przychodzi z rachunkiem: podstawa i połowa kosztu naprawy, razem od 20 do 450 zł. Podstawy: niszczenie 40, grzebanie w kurtce 60,
   zatkany zlew 80, zniszczona kurtka 120, fałszywy alarm 150, podpalenie 200, żyrandol 300.
+- Pracownik, który widział szkodę z daleka i nie poznał sprawcy, nie wystawia rachunku, tylko przychodzi i pyta.
 - Kto odmówi (także klawiszem Esc), traci 10 punktów i idzie do dziekana. Gdy pracownik cię nie znajdzie, rachunek czeka w portierni, także następnego dnia.
 - **Hałas**: najbliżsi się odwracają, ciekawski idzie zobaczyć, a pracownik przychodzi i wypytuje osobę, która stała najbliżej. Student może powiedzieć, kto to był albo kto stał obok.
 - Student, który widział szkodę, może iść na ciebie donieść; zależy to od jego plotkarstwa i relacji z tobą.
@@ -144,9 +145,11 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 | rzecz tej osoby na miejscu: guzik; karta biblioteczna | 0,45; 0,55 |
 | podkładanie śladów, gdy właściciel widział, kto grzebał w jego kurtce | 0,45 |
 | zdjęcie z miejsca zdarzenia; zdjęcie z chwili czynu | 0,4; 1,1 |
-| potwierdzone alibi; alibi ze zdjęcia | −0,4; −0,6 |
+| potwierdzone alibi; pewne alibi ze zdjęcia; słabe | −0,4; −0,6; najwyżej −0,2 |
 
 - **Zdjęcia jako dowód** (`src/dowody.js`): pokaż je policjantowi [E] albo w trakcie swojego przesłuchania. Liczy się dzień sprawy i godzina: na miejscu zdarzenia od 7 minut przed do minuty po, gdzie indziej do 2,5 minuty w obie strony. Osoby ze zdjęcia z miejsca dostają wezwanie, a zdjęcie z innego miejsca daje im alibi. Policja zapamięta też, że to ty stałeś tam z telefonem.
+- Alibi ze zdjęcia jest pewne tylko wtedy, gdy z tamtego miejsca nie dało się dobiec na czas. Zdjęcie czynu liczy się tylko w sprawie tej samej ofiary.
+- **Zeznania**: obciąża tylko to, co dotyczy sprawy. Inne wspomnienia świadka zostają w protokole.
 - **Fałszywy trop**: z cudzej kurtki w szatni można urwać guzik albo wziąć kartę biblioteczną i podłożyć je z plecaka [Tab]. Policja zbiera to, co leży do 5 m od miejsca zdarzenia, i wzywa właściciela. Gdy właściciel widział, kto grzebał w jego kurtce, podejrzenie przechodzi na tę osobę. Kto widział samo podkładanie, powie o tym na przesłuchaniu.
 - Menu deweloperskie pokazuje protokół przesłuchań na żywo w osobnym okienku, razem z listą czekających i bieżącym obciążeniem.
 - Niewinna zatrzymana osoba wraca następnego dnia. Złoczyńca nie.

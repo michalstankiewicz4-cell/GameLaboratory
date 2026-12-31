@@ -32,11 +32,11 @@ export function init(canvas) {
     c=mix(c,vec3(.55,.03,.02),clamp(rd*v*2.2,0.,.8)); c=mix(c,vec3(.32,.42,.08)*c*2.2,clamp(gn*v*2.5,0.,.7)); c=mix(c,vec3(.02,.02,.025),fa); c+=(h(gl_FragCoord.xy+ti)-.5)*.022*(1.-l*.6); o=vec4(c,1.); }`, { t: tx(), tB: tx(), tC: tx(), px: v2(), ex: f1(1), fa: f1(), rd: f1(), gn: f1(), ti: f1(), wb: f1(), tm: f1() });
 }
 function resize() {
-  const dpr = Math.min(devicePixelRatio || 1, 1.75) * gfx.scale, w = Math.max(320, Math.round(innerWidth * dpr)), h = Math.max(200, Math.round(innerHeight * dpr)); if (w === W && h === Hh) return; W = w; Hh = h;
-  renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const r of [...rt, ...Object.values(R)]) { r.depthTexture?.dispose(); r.dispose(); }
-  const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, T = (a, b, x) => new THREE.WebGLRenderTarget(Math.max(2, Math.round(a)), Math.max(2, Math.round(b)), { ...o, ...x });
-  for (let i = 0; i < 2; i++) { rt[i] = T(w, h, { depthBuffer: true, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt[i].depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); }
-  Object.assign(R, { a: T(w / 2, h / 2), a2: T(w / 2, h / 2), v: T(w / 2, h / 2), v2: T(w / 2, h / 2), c: T(w, h), d: T(w, h), b1: T(w / 8, h / 8), b2: T(w / 32, h / 32) }); U.uSSR.value = 0;
+  const dpr = Math.min(devicePixelRatio || 1, 1.75) * gfx.scale, w = Math.max(320, Math.round(innerWidth * dpr)), h = Math.max(200, Math.round(innerHeight * dpr)); if (w === W && h === Hh) return;
+  // najpierw cały nowy zestaw, dopiero potem znika stary: gdy przydział się nie uda, obraz zostaje przy poprzednim, a następna klatka próbuje znowu
+  const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, nowe = [], T = (a, b, x) => { const r = new THREE.WebGLRenderTarget(Math.max(2, Math.round(a)), Math.max(2, Math.round(b)), { ...o, ...x }); nowe.push(r); return r; }, zwolnij = (L) => { for (const r of L) { r.depthTexture?.dispose(); r.dispose(); } }; let pary, cele;
+  try { pary = [0, 1].map(() => { const r = T(w, h, { depthBuffer: true, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); r.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); return r; }); cele = { a: T(w / 2, h / 2), a2: T(w / 2, h / 2), v: T(w / 2, h / 2), v2: T(w / 2, h / 2), c: T(w, h), d: T(w, h), b1: T(w / 8, h / 8), b2: T(w / 32, h / 32) }; } catch (e) { zwolnij(nowe); throw e; }
+  zwolnij([...rt, ...Object.values(R)]); rt[0] = pary[0]; rt[1] = pary[1]; Object.assign(R, cele); W = w; Hh = h; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); U.uSSR.value = 0;
 }
 const pass = (k, u, t) => { const m = Q[k]; for (const n in u) { const q = m.uniforms[n]; if (q.value?.copy && u[n]?.isMatrix4) q.value.copy(u[n]); else if (Array.isArray(u[n])) q.value.set(...u[n]); else q.value = u[n]; } quad.material = m; renderer.setRenderTarget(t); renderer.render(qs, qc); };
 export function frame(dt, t) {

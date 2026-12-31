@@ -11,14 +11,17 @@ const ROD = {
   zlosc: { T: [2, 1], n: { z: .25, r: -.15 }, sz: .4, d: -6, s: [['No nie, tego już za wiele!', 'That’s it, this is too much!'], ['Co za bezczelność!', 'What a nerve!'], ['Zaraz mnie coś trafi!', 'I’m going to lose it!']] },
 };
 export const NAZWA = { smiech: ['śmieje się', 'laughing'], radosc: ['cieszy się', 'delighted'], panika: ['w panice', 'panicking'], zlosc: ['zły', 'angry'] };
+/** kto przestaje się śmiać, zamyka usta, chyba że akurat mówi */
+const zamknij = (a) => { if (a.p.emo && ROD[a.p.emo.k].usta && !(a.mowi > 0) && !a.cel?.zaj) a.p.mouth = 0; };
 /** reakcja osoby a; kto — sprawca ('ja', id albo osoba), cicho — bez słów, pewna — także wtedy, gdy dopiero co reagowała */
 export function reaguj(a, k, { kto = null, cicho = false, pewna = false } = {}) {
-  const R = ROD[k]; if (!R || busy(a) || a.med || a.pol || a.p.emo && !pewna || !pewna && a.emoT > S.t) return false; a.emoT = S.t + 20 + q() * 15;
+  const R = Object.hasOwn(ROD, k) ? ROD[k] : null; if (!R || busy(a) || a.med || a.pol || a.p.emo && !pewna || !pewna && a.emoT > S.t) return false; a.emoT = S.t + 20 + q() * 15; zamknij(a);
   a.p.emo = { k, t: 0, T: R.T[0] + q() * R.T[1] }; nastroj(a, R.n); const id = kto?.id || kto; if (id && id !== a.id && q() < R.sz) rel(a, id, R.d * (.6 + q() * .8));
   if (!cicho && q() < .7) S.say(a, q.pick(R.s), 1.4); else if (k === 'smiech') play(a.fem ? 'smiechK' : 'smiechM', a.p.x, a.p.y + 1.5, a.p.z); return true;
 }
 /** reakcja na to, co osoba zobaczyła: wa — waga zdarzenia w jej oczach (wagi.js) */
 export function naZdarzenie(a, o, wa, zna) {
+  if (!wa) return;
   if (o.ofiara === a.id && wa > -6) { if (o.typ !== 'klotnia') reaguj(a, wa > 0 ? 'radosc' : 'zlosc', { kto: zna ? o.kto : null, cicho: true }); return; } if (a.cel?.zaj && o.room !== a.room) return; const kto = zna ? o.kto : null;
   if (o.typ === 'poslizg') { const r = a.rel[o.ofiara] || 0; if (r < 45 && q() < .3 + (r < -20 ? .35 : 0) + a.plot * .25 && reaguj(a, 'smiech', { cicho: q() < .5 })) { const w = by[o.ofiara]; if (w) (w.smieli ||= []).push(a.id); } return; }
   if (wa <= -6) { if (q() < .75) reaguj(a, 'panika', { kto, cicho: true }); return; }
@@ -26,7 +29,7 @@ export function naZdarzenie(a, o, wa, zna) {
   if (wa >= 1 && q() < .25 + wa * .09) reaguj(a, 'radosc', { kto, cicho: q() < .5 });
 }
 /** kto wstał po poślizgnięciu, ma pretensje do tych, którzy się śmiali */
-export function wstal(a) { const L = a.smieli; if (!L) return; a.smieli = null; const b = by[q.pick(L)]; if (!b || busy(b)) return; setT(2.6, () => { if (busy(a)) return; for (const id of L) if (q() < .5) rel(a, id, -7); a.p.look = { x: b.p.x, y: b.p.y + 1.6, z: b.p.z }; reaguj(a, 'zlosc', { cicho: true, pewna: true }); S.say(a, ['Bardzo śmieszne.', 'Very funny.'], 2); setT(2.5, () => { a.p.look = null; }); }); }
+export function wstal(a) { const L = a.smieli; if (!L) return; a.smieli = null; const b = by[q.pick(L)]; if (!b || busy(b)) return; setT(2.6, () => { if (busy(a)) return; for (const id of L) if (q() < .5) rel(a, id, -7); const cel = a.p.look = { x: b.p.x, y: b.p.y + 1.6, z: b.p.z }; reaguj(a, 'zlosc', { cicho: true, pewna: true }); S.say(a, ['Bardzo śmieszne.', 'Very funny.'], 2); setT(2.5, () => { if (a.p.look === cel) a.p.look = null; }); }); }
 /** śmiech bywa zaraźliwy: najbliżsi, którzy to widzą, czasem też się śmieją */
-export function zarazliwy(a) { for (const b of A) if (b !== a && !busy(b) && hyp(b.p.x - a.p.x, b.p.z - a.p.z) < 2.6 && Math.abs(b.p.y - a.p.y) < 1 && q() < .4 && widzi(b, a.p.x, a.p.z, a.p.y)) setT(.4 + q(), () => reaguj(b, 'smiech', { kto: a, cicho: true })); }
-export function krok(dt) { for (const a of A) { const e = a.p.emo; if (!e) continue; e.t += dt; if (e.t > e.T || busy(a)) { a.p.emo = null; if (ROD[e.k].usta && !(a.mowi > 0) && !a.cel?.zaj) a.p.mouth = 0; } else if (ROD[e.k].usta) a.p.mouth = 1; } }
+export function zarazliwy(a) { for (const b of A) if (b !== a && !busy(b) && hyp(b.p.x - a.p.x, b.p.z - a.p.z) < 2.6 && Math.abs(b.p.y - a.p.y) < 1 && q() < .4 && widzi(b, a.p.x, a.p.z, a.p.y)) setT(.4 + q(), () => { if (!busy(a) && a.p.emo?.k === 'smiech' && Math.abs(b.p.y - a.p.y) < 1 && hyp(b.p.x - a.p.x, b.p.z - a.p.z) < 3.2 && widzi(b, a.p.x, a.p.z, a.p.y)) reaguj(b, 'smiech', { kto: a, cicho: true }); }); }
+export function krok(dt) { for (const a of A) { const e = a.p.emo; if (!e) continue; e.t += dt; if (e.t > e.T || busy(a)) { zamknij(a); a.p.emo = null; } else if (ROD[e.k].usta) a.p.mouth = 1; } }

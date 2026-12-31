@@ -11,6 +11,6 @@ export const PRIO = {
   gapi: 40, wc: 35, szatnia: 34, przebiera: 34, bufet: 30, klotnia: 25, dziekanat: 22, ksero: 22, rozmowa: 15, czekaj: 10,
 };
 /** ważność zachowania; czego nie ma w tabeli, to zajęcie na wolny czas */
-export const prio = (k) => k ? PRIO[k] ?? 20 : 0;
+export const prio = (k) => k ? Object.hasOwn(PRIO, k) ? PRIO[k] : 20 : 0;
 /** czy zachowanie k może przerwać to, co osoba robi teraz */
 export const przerwie = (a, k) => !a.away && !a.dead && !(a.ko > 0) && !a.p.rag && !a.ster && prio(k) > prio(a.cel?.k);

@@ -17,7 +17,10 @@ export function init() { for (let i = 0; i < 10; i++) pula.push(model()); }
 /** wysokość pulpitu i odległość znicza od osoby na tym miejscu */
 const PULPIT = { klasa: [.78, .44], aula: [.76, .5], lab: [.9, .45] };
 function zapal(z, a) { const r = z.r, [h, d] = PULPIT[r.kind] || [.78, .45], n = [...a.id].reduce((k, c) => k * 31 + c.charCodeAt(0) & 1023, 7), L = r.seats.filter((s) => !s.who && s !== z.moje && !s.mine), s = L[n % L.length], m = pula.find((p) => !p.g.visible); if (!s || !m) return; s.who = MIEJSCE; m.g.visible = true; m.g.position.set(s.x + Math.sin(s.yaw) * d, (r.lv || 0) * 4.2 + h, s.z + Math.cos(s.yaw) * d); znicze.push({ z, a, s, m }); }
-export const zgas = (o) => { o.m.g.visible = false; if (o.s.who === MIEJSCE) o.s.who = null; znicze.splice(znicze.indexOf(o), 1); };
+export const zgas = (o) => { const i = znicze.indexOf(o); if (i < 0) return; znicze.splice(i, 1); o.m.g.visible = false; if (o.s.who === MIEJSCE) o.s.who = null; };
+/** dni, w których wydział dowiedział się o śmierci: do zapisu gry i z powrotem; wczytana wiadomość nie jest już nowa */
+export const zapisz = () => ({ ...kiedy });
+export function wczytaj(o) { if (!o || typeof o !== 'object') return; for (const [id, d] of Object.entries(o)) if (Object.hasOwn(by, id) && by[id].dead && Number.isInteger(d) && d >= 0 && d < 5) { kiedy[id] = d; by[id].wiadomo = true; } }
 /** pierwsza wiadomość o śmierci: nastrój grupy spada od razu */
 function wiadomosc(o) { kiedy[o.id] ??= sprawy.find((s) => s.ofiara === o.id)?.dzien ?? S.dzien - 1; for (const a of A) { if (a.dead || a.pol || a.med || a === o) continue; const w = bliskosc(a, o); if (w > .1) nastroj(a, { r: -w * .7, n: w * .2 }); } }
 const bliskosc = (a, o) => (a.rel[o.id] || 0) > 40 ? .75 : o.gr && a.gr === o.gr ? .5 : (a.rel[o.id] || 0) < -45 ? 0 : .12;

@@ -6,7 +6,8 @@ export const WAGI = {
 };
 /** odmiany niszczenia: co zostało uszkodzone */
 export const PSUJE = { sciana: -7, drzwi: -5, szyba: -4, niszczy: -3, mebel: -3, plakat: -2, rzuca: -1 };
-export const waga = (o) => o.typ === 'wandal' ? PSUJE[o.co] ?? -3 : WAGI[o.typ] ?? 0;
+const z = (T, k, d) => Object.hasOwn(T, k) ? T[k] : d;
+export const waga = (o) => o.typ === 'wandal' ? z(PSUJE, o.co, -3) : z(WAGI, o.typ, 0);
 /** jak mocno odczuwa to osoba a: rel — jej stosunek do ofiary, d — odległość, slyszy — tylko ze słuchu */
 export function odczucie(w, { rel = 0, d = 0, slyszy = false } = {}) { const kto = w < 0 ? rel > 40 ? 1.3 : rel < -45 ? .4 : 1 : rel < -45 ? .5 : 1, pew = slyszy ? .35 : d > 12 ? .7 : 1; return Math.max(-10, Math.min(10, w * kto * pew)); }
 /** zmiana stosunku do sprawcy: mała przy drobiazgach, ogromna przy najcięższych */

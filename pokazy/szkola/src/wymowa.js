@@ -14,7 +14,9 @@ export function liczba(n, zen = false) { n = Math.round(n); if (n < 0) return 'm
 export const dopelniacz = (n) => n < 20 ? JD[n] : n < 100 ? DD[n / 10 | 0] + (n % 10 ? ' ' + JD[n % 10] : '') : liczba(n);
 /** liczebnik porządkowy; k: 'y' (pierwszy), 'ego', 'ym', 'a' (pierwsza), 'ej' */
 export function porzadkowy(n, k) { const w = (r) => { const g = r === 'drug', c = r === 'trzec'; if (k === 'y') return r + (g || c ? 'i' : 'y'); if (k === 'a') return r + (c ? 'ia' : 'a'); return r + (g || c ? 'i' : '') + (k === 'ym' ? (g || c ? 'm' : 'ym') : k); }, r = n % 100; if (!r) { if (n % 1000) return [n >= 1000 ? liczba(n - n % 1000) : '', w(SP[n % 1000 / 100])].filter(Boolean).join(' '); return n === 1000 ? w('tysięczn') : n === 2000 ? w('dwutysięczn') : liczba(n); } const g = n - r ? liczba(n - r) + ' ' : ''; return g + (r < 20 ? w(JP[r]) : w(DP[r / 10 | 0]) + (r % 10 ? ' ' + w(JP[r % 10]) : '')); }
-const przecinek = (a, b) => `${liczba(+a)} przecinek ${b.length > 1 && b[0] === '0' ? 'zero ' : ''}${b.length > 3 ? [...b].map((c) => liczba(+c)).join(' ') : liczba(+b)}`;
+/** część dziesiętna: każde zero z przodu osobno, dalej liczba, a gdy jest długa, cyfra po cyfrze */
+const przecinek = (a, b) => { const z = b.match(/^0*/)[0].length, r = b.slice(z); return `${liczba(+a)} przecinek ${[...Array(z).fill('zero'), ...(r.length > 3 ? [...r].map((c) => liczba(+c)) : r ? [liczba(+r)] : [])].join(' ')}`; };
+const MIES = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'], GORNE = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 /* ---------- obce słowa i skróty, pisane tak, jak się je mówi ---------- */
 const ZWROTY = [['If I had known, I would have come', 'if aj hed noun, aj łud hew kam'], ['If I had known, I ___ come', 'if aj hed noun, aj, tu luka, kam'], ['A red herring', 'e red hering'], ['A wild-goose chase', 'e łajld gus czejs'], ['The window was broken', 'de łyndoł łoz brołken'], ['To let the cat out of the bag', 'tu let de ket ałt ow de beg'], ['would have', 'łud hew'], ['would had', 'łud hed'], ['will have', 'łil hew'], ['had have', 'hed hew'], ['p → q', 'jeżeli p, to q'], ['q → p', 'jeżeli q, to p'], ['¬(p ∧ q)', 'nie p i q'], ['¬p ∨ ¬q', 'nie p lub nie q'], ['¬p ∧ ¬q', 'nie p i nie q'], ['p ∨ q', 'p lub q'], ['¬q → ¬p', 'jeżeli nie q, to nie p'], ['¬p → ¬q', 'jeżeli nie p, to nie q'], ['Mark II', 'mark dwa'], ['3-2-1', 'trzy, dwa, jeden'], ['mol/dm³', 'mola na decymetr sześcienny'], ['g/mol', 'gramów na mol'], ['km/h', 'kilometrów na godzinę'], ['dm³', 'decymetra sześciennego'], ['H⁺', 'ha plus'], ['p.n.e.', 'przed naszą erą'], ['dr hab.', 'doktor'], ['1/3', 'jedna trzecia'], ];
@@ -25,7 +27,9 @@ const ZEN = 'osob|minut|godzin|cyfr|śrucin|sztuk|szans|sekund|kropl|fiol|beczk|
 /** napis tak, jak się go czyta: same słowa i znaki przestankowe */
 export function czytaj(s) {
   s = ` ${String(s)} `.replace(/\[[^\]]{1,3}\]/g, ' ').replace(/[„”“"«»]/g, '').replace(/’/g, "'"); for (const [a, b] of ZWROTY) { const i = s.toLowerCase().indexOf(a.toLowerCase()); if (i >= 0 && (a.length > 8 || s.includes(a))) s = a.length > 8 ? `${s.slice(0, i)} ${b} ${s.slice(i + a.length)}` : s.split(a).join(` ${b} `); } s = s.replace(/_+/g, ' ');
-  s = s.replace(/10⁻(\S)/g, (_, c) => `dziesięć do minus ${porzadkowy(Math.max(0, '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)), 'ej')}`)
+  s = s.replace(/10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, m, c) => `dziesięć do ${m ? 'minus ' : ''}${porzadkowy(+[...c].map((x) => GORNE.indexOf(x)).join(''), 'ej')}`)
+    .replace(/(^|[^\d.,])(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/g, (x, p, d, m, r) => +d > 0 && +d < 32 && MIES[m - 1] ? `${p}${porzadkowy(+d, 'ego')} ${MIES[m - 1]} ${porzadkowy(+r, 'ego')}` : x)
+    .replace(/(^|[\s(,;:=])[-−](?=\d)/g, '$1minus ')
     .replace(/(\d{1,2}):(\d\d)/g, (_, h, m, i, w) => { const k = /(^|\s)(o|około|po|od|do|przed)\s$/i.test(w.slice(0, i)) ? 'ej' : 'a'; return porzadkowy(+h, k) + (+m ? (+m < 10 ? ' zero ' : ' ') + liczba(+m) : ''); })
     .replace(/(\d)[ \u00a0](?=\d{3}(\D|$))/g, '$1')
     .replace(/(\d+)[,.](\d+)/g, (_, a, b) => przecinek(a, b))

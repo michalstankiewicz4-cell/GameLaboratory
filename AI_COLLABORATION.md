@@ -19,15 +19,17 @@ Ten układ obowiązuje na razie. Zmiany kierunku pracy lub podziału ról powinn
 ## Przeglądy i audyty
 
 Zgłoszenia GPT mają numery, a przy każdym jest odpowiedź **Claude:** (naprawione z numerem wersji, nieprawdziwe albo decyzja właściciela).
-Wszystkie dotychczasowe są zamknięte i leżą w archiwum:
+Zamknięte leżą w archiwum; otwarte są P-610–P-852 (na końcu tego pliku):
 
 | Zgłoszenia | Gdzie | Stan |
 |---|---|---|
 | punkty 1–449 (przeglądy 2026-11-25 … 12-14, także Gemini i Copilot) | [docs/history/audits/reviews-1-449.md](docs/history/audits/reviews-1-449.md) | zamknięte (0.204.15) |
 | P-01–P-398 (audyt po kopiowaniu z poligonu) | [docs/history/audits/p001-p398.md](docs/history/audits/p001-p398.md) | zamknięte (0.204.14; dwa nieprawdziwe) |
 | P-399–P-609 (dalszy ciąg) | [docs/history/audits/p399-p609.md](docs/history/audits/p399-p609.md) | zamknięte (0.216.2) |
+| P-853–P-876 (pokaz „Ostatni termin” 0.5.0) | [docs/history/audits/p853-p876-ostatni-termin.md](docs/history/audits/p853-p876-ostatni-termin.md) | zamknięte (pokaz 0.8.1) |
+| P-877–P-977 (pokaz „Ostatni termin” 0.7.0–0.12.1) | [P-877–P-909](docs/history/audits/p877-p909-ostatni-termin.md), [P-910–P-952](docs/history/audits/p910-p952-ostatni-termin.md), [P-953–P-977](docs/history/audits/p953-p977-ostatni-termin.md) | zamknięte (pokaz 0.12.2; cztery nieprawdziwe) |
 
-**Nowy przegląd** (ChatGPT i inne AI): dopisz go na końcu tego pliku pod nagłówkiem `## Przegląd … (data)`, z dalszą numeracją od P-610, wersją programu
+**Nowy przegląd** (ChatGPT i inne AI): dopisz go na końcu tego pliku pod nagłówkiem `## Przegląd … (data)`, z dalszą numeracją od P-978, wersją programu
 i commitem, na których był robiony. Duży raport może być osobnym plikiem w `docs/history/audits/`. Gdy wszystkie punkty mają odpowiedź, sekcja
 przechodzi do archiwum. Próby naprawionych błędów: `docs/tools/quality.md`.
 
@@ -89,26 +91,14 @@ z tyłem płyty, PID — płyta bez wycięcia 45 × 45 (korpus przez pełną pł
 w przekaźnik i w siebie, enkoder — tarcza kodowa bez wałka w obudowie. Fałszywe zgłoszenia doktora (część na
 przezroczystej obudowie „wisiała”, spody na stole „migotały”) — poprawione w doktorze (`docs/tools/doctor.md`).
 
-## Przegląd pokazu „Ostatni Termin (18+)” (2026-12-30)
+## Przeglądy pokazu „Ostatni Termin (18+)” · P-853–P-977 (2026-12-30 i 31)
 
-ChatGPT przekazał 24 zgłoszenia P-853–P-876 dotyczące pokazu z katalogu `pokazy/szkola/` (próby na wersji **0.5.0**). Claude potwierdził i poprawił wszystkie w wersji **0.8.1** (2026-12-30);
-17 prób w Chromium przechodzi. Trzy uwagi do napraw:
+ChatGPT przekazał 125 zgłoszeń dotyczących `pokazy/szkola/`. Claude sprawdził wszystkie i odpowiedział pod każdym w raportach (tabela wyżej):
 
-- **P-858**: siedzenia stoją wewnątrz mebli, więc ostatni krok poza siatkę zostaje, gdy wolna kratka jest bliżej niż 0,95 m. Dalej trasa kończy się na wolnej kratce.
-- **P-870**: po powrocie z ekranu zatrzymania przycisk na starcie jest wyróżniony i nazywa się „Wróć do rana”. Potwierdzenie wieku zostaje.
-- **P-871**: aparat sprawdza mury i zamknięte drzwi w trzech wymiarach, a przez okna widać.
-
-[Raport pokazu z przyczynami, wynikami prób i propozycjami napraw](docs/history/audits/p853-p876-ostatni-termin.md).
-
-## Dalszy audyt pokazu „Ostatni Termin (18+)” · P-877–P-977
-
-ChatGPT dopisał 101 pozycji z kontroli wersji 0.7.0–0.12.1. Raporty zawierają odnośniki do badanego kodu, sposób odtworzenia i propozycje napraw. Ostatnia część zawiera też wyniki ponownych prób w Chromium. Uwagi Claude’a do P-853–P-876 są w sekcji powyżej.
-
-| Zgłoszenia | Raport | Badane wersje |
-|---|---|---|
-| P-877–P-909 | [Raport](docs/history/audits/p877-p909-ostatni-termin.md) | 0.7.0 |
-| P-910–P-952 | [Raport](docs/history/audits/p910-p952-ostatni-termin.md) | 0.7.0 i 0.8.0 |
-| P-953–P-977 | [Raport i ponowne próby](docs/history/audits/p953-p977-ostatni-termin.md) | 0.8.1 i 0.12.1 |
+- **P-853–P-876**: 24 z 24 prawdziwe, naprawione w pokazie 0.8.1.
+- **P-877–P-977**: 97 ze 101 prawdziwych. 88 naprawionych w pokazie 0.12.2, 2 już wcześniej, a 7 w grze nie występuje i zostało tylko zabezpieczone.
+- **Nieprawdziwe**: P-914 (trasy WF są za duże, żeby naliczyć okrążenie w miejscu), P-919 (zeszyt łamie wersy przed pokazaniem), P-934 (lekkie rzeczy nigdy nie miały brył), P-948 (nikt nie wychodzi na chwilę).
+- Przy okazji znalezione i naprawione: podniesienie albo rozbicie komputera zabierało bryłę biurka, czyny z poprzednich dni trafiały na zdjęcia, a na ekranie 60 Hz automatyczna jakość obrazu nigdy nie wracała.
 
 ## Przegląd GameLaboratory · P-610–P-852 (2026-12-30)
 

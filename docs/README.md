@@ -172,6 +172,7 @@ Zapis z chwili pisania; ścieżki i zachowanie mogą być dawne.
 - Silnik ekspertyzy (artchecker): [history/artchecker.md](history/artchecker.md)
 - Kopiowanie z poligonu, pozycja po pozycji: [history/poligon.md](history/poligon.md)
 - Zamknięte przeglądy i audyty GPT z odpowiedziami: [punkty 1–449](history/audits/reviews-1-449.md), [P-01–P-398](history/audits/p001-p398.md),
-  [P-399–P-609](history/audits/p399-p609.md)
+  [P-399–P-609](history/audits/p399-p609.md), pokaz „Ostatni termin”: [P-853–P-876](history/audits/p853-p876-ostatni-termin.md), [P-877–P-909](history/audits/p877-p909-ostatni-termin.md),
+  [P-910–P-952](history/audits/p910-p952-ostatni-termin.md), [P-953–P-977](history/audits/p953-p977-ostatni-termin.md)
 
 Skrypty modeli (animacje, światła, fizyka) i panel Skrypty: [scripts/README.md](scripts/README.md).
