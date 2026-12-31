@@ -13,7 +13,7 @@ const ROD = {
 export const NAZWA = { smiech: ['śmieje się', 'laughing'], radosc: ['cieszy się', 'delighted'], panika: ['w panice', 'panicking'], zlosc: ['zły', 'angry'] };
 /** reakcja osoby a; kto — sprawca ('ja', id albo osoba), cicho — bez słów, pewna — także wtedy, gdy dopiero co reagowała */
 export function reaguj(a, k, { kto = null, cicho = false, pewna = false } = {}) {
-  const R = ROD[k]; if (!R || busy(a) || a.med || a.pol || a.p.emo && !pewna || !pewna && a.emoT > S.t) return false; a.emoT = S.t + 100 + q() * 80;
+  const R = ROD[k]; if (!R || busy(a) || a.med || a.pol || a.p.emo && !pewna || !pewna && a.emoT > S.t) return false; a.emoT = S.t + 20 + q() * 15;
   a.p.emo = { k, t: 0, T: R.T[0] + q() * R.T[1] }; nastroj(a, R.n); const id = kto?.id || kto; if (id && id !== a.id && q() < R.sz) rel(a, id, R.d * (.6 + q() * .8));
   if (!cicho && q() < .7) S.say(a, q.pick(R.s), 1.4); else if (k === 'smiech') play(a.fem ? 'smiechK' : 'smiechM', a.p.x, a.p.y + 1.5, a.p.z); return true;
 }

@@ -9,7 +9,7 @@ i sekrety, a jedna z nich, za każdym razem inna, planuje zbrodnię. Możesz ją
 
 ## Dzień na wydziale
 
-Dzień trwa od 8:00 do 17:00, a zegar gry biegnie 6 razy szybciej niż prawdziwy (przyciski tempa przyspieszają go bardziej). Jesteś w grupie A. Zajęć jest najwyżej pięć:
+Dzień trwa od 8:00 do 17:00, w czasie rzeczywistym. Przyciski ×3 i ×10 przyspieszają, a [N] przewija do dzwonka. Jesteś w grupie A. Zajęć jest najwyżej pięć:
 8:30, 9:50, 11:10, 13:00 i 14:20, każde po godzinie. Znacznik na ekranie prowadzi na następne. Gra zapisuje się na początku każdego dnia od wtorku.
 
 | Gdzie | Co tam jest |

@@ -9,7 +9,7 @@ import * as PR from './przesluchanie.js';
 /* ---------- zdjęcie jako dowód ---------- */
 const PRZED = 420, PO = 60, OBOK = 150, CZYNY = ['zabojstwo', 'pchniecie', 'wsyp', 'cios', 'strzal', 'ciecie'];
 /** co dopisać do zdjęcia w chwili zrobienia: kto na nim jest, gdzie i czy ktoś właśnie coś robi ofierze */
-export const opis = (L) => ({ nr: G.nr, r: P.room?.id || 'dwor', id: L.slice(0, 6).map((a) => a.id), cz: L.filter((a) => S.zdarzenia.some((o) => o.kto === a.id && CZYNY.includes(o.typ) && S.t - o.t < 12)).map((a) => a.id) });
+export const opis = (L) => ({ nr: G.nr, r: P.room?.id || 'dwor', id: L.slice(0, 6).map((a) => a.id), cz: L.filter((a) => S.zdarzenia.some((o) => o.kto === a.id && CZYNY.includes(o.typ) && S.t - o.t < 3)).map((a) => a.id) });
 /** policjant ogląda zdjęcie; zwraca, co mówi */
 export function pokaz(z) {
   const s = pol.sprawa, obce = ['To nie ma związku ze sprawą.', 'That has nothing to do with this case.']; if (!s || z.nr !== G.nr || !Array.isArray(z.id) || z.d !== s.dzien || z.t > S.t) return obce;

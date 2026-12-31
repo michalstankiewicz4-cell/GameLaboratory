@@ -1,5 +1,5 @@
 // Ludzie wydziału: każdy ma cel i powód, liczy, czy zdąży, i dobiera tempo; ma potrzeby, relacje, pamięć tego, co widział,
-// a jedna losowa osoba ma też plan zbrodni. Czas gry biegnie RATE razy szybciej niż zegar gracza.
+// a jedna losowa osoba ma też plan zbrodni. Czas gry to czas rzeczywisty (właściciel, 2026-12-31); tylko przewijanie do dzwonka liczy zegar szybciej.
 import { PRIO, prio } from './priorytety.js';
 import { THREE, PI, TAU, clamp, lerp, rng, turnTo, angle, hyp } from './rdzen.js';
 import { ROOMS, BY, DOORS, GATE, H, LX, ZE, route, freeSpot, stair, stairY, roomAt, levelOf, dirty } from './plan.js';
@@ -14,7 +14,8 @@ import { waga, odczucie } from './wagi.js';
 import * as WF from './wf.js';
 import * as SZ from './szatnia.js';
 import * as D from './dzwiek.js';
-export const RATE = 6; const q = rng((Date.now() & 0xffffff) ^ 9157);
+/** ile sekund zegara gry mija na sekundę symulacji: 1 — czas rzeczywisty, 6 — przy przewijaniu */
+export let RATE = 1; export const zegar = (k) => { RATE = k; }; const q = rng((Date.now() & 0xffffff) ^ 9157);
 export const A = [], by = {}, S = { t: RANO, dzien: 0, zly: '', cele: [], plan: null, player: { x: 0, y: 0, z: 0, eye: null }, say: () => {}, on: {}, zajecia: {}, kubki: [], zdarzenia: [], alarm: 0, kol: null, cisza: 0, graja: 0 };
 export const pl = (r) => r.lv * H, busy = (a) => a.dead || a.ko > 0 || a.away || a.poza;
 const JA = { id: 'ja' }; export { JA };
@@ -151,9 +152,12 @@ export const PLOTKI = []; export function plotka(a, o, txt, w) { const g = { id:
 function przekaz(a, b) { for (const g of PLOTKI) if (a.wie.has(g.id) && !b.wie.has(g.id) && g.o !== b.id && q() < .35 + a.plot * .55) { b.wie.add(g.id); if (g.o === 'ja') rel(b, 'ja', g.w); else if (by[g.o]) rel(b, by[g.o], g.w); S.say(a, g.txt, 3.2); return true; } return false; }
 
 /* ---------- zajęcia: wykładowca naprawdę mówi ---------- */
+/* Zajęcia trwają prawdziwą godzinę: wykład z przerwami na notatki, potem zadania aż do ostatnich 11 minut, a na koniec powtórka */
+const NOTUJ = 14;
+function cwiczenia(z, T) { if (!z.cwicz) { z.cwicz = true; z.nast = 9; S.say(T, ['Teraz zadania. Proszę liczyć, a ja będę pytać.', 'Now some exercises. Work on them, and I’ll ask questions.'], 2.4, z); } else { z.nast = 75 + q() * 60; S.on.zadanie?.(z); } for (const a of z.kto) if (a.seat && !a.path && a.cel?.zaj === z) { const u = q(); a.p.pose = u < .7 ? 'pisze' : u < .92 ? 'slucha' : 'telSiedzi'; a.p.prop = a.p.pose === 'telSiedzi' ? 'telefon' : null; } }
 function lekcja(z, dt) { const T_ = by[z.w], r = z.r, w = WYK[z.subj], t = S.t; if (z.st === 'koniec') return; if (z.st === 'czeka') { if (t > z.b) { z.st = 'koniec'; return; } if (S.alarm > 0) return; if (z.jest && !busy(T_) && (z.pole || T_.room === r) && !T_.path && t > z.a + 20) { z.st = 'trwa'; z.nast = 0; z.t0 ??= t; S.on.lekcja?.(z, z.byla ? 'znowu' : 'start'); z.byla = true; } return; }
   if (t > z.b - 40 || busy(T_)) { z.st = 'koniec'; S.on.lekcja?.(z, 'koniec'); if (!busy(T_)) S.say(T_, ['To wszystko na dziś. Dziękuję.', 'That’s all for today. Thank you.'], 2, z); for (const a of [...z.kto, T_]) if (a.cel?.zaj === z) { a.steps = null; a.cel = null; a.step = null; if (a.seat) { a.seat.who = null; a.seat = null; } a.opoz = q() * 5; a.shoot = null; a.p.prop = null; } return; }
-  if (z.stop || z.lista) return; if (z.wf) { WF.krok(z, dt); return; } z.nast -= dt; if (z.nast < 0 && !z.kolok) { z.seg++; const s = w.z[z.seg % w.z.length]; if (z.seg < w.z.length || !z.praca) { const L = s[0].length; z.nast = 6 + L * .13; S.say(T_, s, 1.6, z); T_.p.talk = true; T_.p.mouth = 1; setT(2 + L * .11, () => { T_.p.talk = false; T_.p.mouth = 0; }); z.zd = z.seg; S.on.zdanie?.(z, z.seg % w.z.length); S.on.dalej?.(z, T_, w.z[(z.seg + 1) % w.z.length]); if (z.seg === 2 && r.kind !== 'lab' && z.subj !== 'muz') { T_.p.pose = 'tablica'; setT(6, () => { if (T_.cel?.zaj === z) T_.p.pose = 'gada'; }); } for (const a of z.kto) if (a.seat && !a.path && a.cel?.zaj === z) { const u = q(); a.p.pose = u < .5 ? 'pisze' : u < .9 ? 'slucha' : 'telSiedzi'; a.p.prop = a.p.pose === 'telSiedzi' ? 'telefon' : null; } } } }
+  if (z.stop || z.lista) return; if (z.wf) { WF.krok(z, dt); return; } z.nast -= dt; if (z.nast < 0 && !z.kolok) { const N1 = w.z.length; if (z.praca && z.seg >= N1 - 1) { z.nast = 5; return; } if (z.seg >= N1 * 2 - 1 || z.seg >= N1 - 1 && t < z.b - 660) { cwiczenia(z, T_); return; } if (z.seg === N1 - 1) S.say(T_, ['Powtórzmy najważniejsze.', 'Let’s go over the main points.'], 1.6, z); z.seg++; const s = w.z[z.seg % w.z.length]; { const L = s[0].length; z.nast = 6 + L * .13 + NOTUJ; S.say(T_, s, 1.6, z); T_.p.talk = true; T_.p.mouth = 1; setT(2 + L * .11, () => { T_.p.talk = false; T_.p.mouth = 0; }); z.zd = z.seg; S.on.zdanie?.(z, z.seg % w.z.length); S.on.dalej?.(z, T_, w.z[(z.seg + 1) % w.z.length]); if (z.seg === 2 && r.kind !== 'lab' && z.subj !== 'muz') { T_.p.pose = 'tablica'; setT(6, () => { if (T_.cel?.zaj === z) T_.p.pose = 'gada'; }); } for (const a of z.kto) if (a.seat && !a.path && a.cel?.zaj === z) { const u = q(); a.p.pose = u < .5 ? 'pisze' : u < .9 ? 'slucha' : 'telSiedzi'; a.p.prop = a.p.pose === 'telSiedzi' ? 'telefon' : null; } } } }
 
 /* ---------- krok świata ---------- */
 export function krok(dt) { const D = dt * RATE; S.t += D; tlum(dt); for (let i = tim.length - 1; i >= 0; i--) if ((tim[i][0] -= dt) < 0) { const f = tim[i][1]; tim.splice(i, 1); f(); } for (const k in S.zajecia) lekcja(S.zajecia[k], dt); kolejka(dt); if ((S.grT = (S.grT || 0) - dt) < 0) { S.grT = 3; S.graja = A.reduce((n, a) => n + (a.cel?.k === 'gra'), 0); } WF.podworko(dt); for (const a of A) osoba(a, dt, D); for (let i = S.kubki.length - 1; i >= 0; i--) if (S.t - (S.kubki[i].t ?? S.t) > 1500) S.kubki.splice(i, 1); }
@@ -168,7 +172,7 @@ function osoba(a, dt, D) {
   if (a.ster) { a.ster(a, dt); return; }
   if (a.path) { chodz(a, dt); if (!a.path && a.step && !a.step.jest) przybyl(a); a.mysl = (a.mysl || 0) - dt; if (a.mysl < 0) { a.mysl = 1.5; if (a.step && a.path) a.v0 = a.bieg || a.step.v || tempo(a, a.step); } }
   else { p.sp = 0; if (a.seat) { p.x = lerp(p.x, a.seat.x, .15); p.z = lerp(p.z, a.seat.z, .15); } if (a.face !== undefined) p.yaw = turnTo(p.yaw, a.face, dt * 6); p.y = floorAt(p.x, p.z, p.y + .05); }
-  p.bag = a.role === 'student' && !a.seat && p.pose !== 'mop' && p.wear !== 'wf'; if (p.prop === 'mop') { p.mopA = Math.sin(S.t * .5); if (!a.path && q() < dt) W.damp(p.x + Math.sin(p.yaw) * .6, p.z + Math.cos(p.yaw) * .6, levelOf(p.y)); if (q() < dt * .8) { const mx = p.x + Math.sin(p.yaw) * .6, mz = p.z + Math.cos(p.yaw) * .6; W.mop(mx, mz, levelOf(p.y)); S.on.zmyj?.(mx, mz, levelOf(p.y)); } }
+  p.bag = a.role === 'student' && !a.seat && p.pose !== 'mop' && p.wear !== 'wf'; if (p.prop === 'mop') { p.mopA = Math.sin(S.t * 3); if (!a.path && q() < dt) W.damp(p.x + Math.sin(p.yaw) * .6, p.z + Math.cos(p.yaw) * .6, levelOf(p.y)); if (q() < dt * .8) { const mx = p.x + Math.sin(p.yaw) * .6, mz = p.z + Math.cos(p.yaw) * .6; W.mop(mx, mz, levelOf(p.y)); S.on.zmyj?.(mx, mz, levelOf(p.y)); } }
   rozglada(a, dt);
   // rozmowa w parach
   if (a.partner && a.cel?.k === 'rozmowa') { const b = a.partner; p.look = headPos(b.p); b.p.look = headPos(p); if ((a.gadT -= dt) < 0) { const m = (a.kolejG = !a.kolejG) ? a : b, o = m === a ? b : a; a.gadT = 4.2 + q() * 2.6; if (!przekaz(m, o)) S.say(m, q.pick(m === a ? GAD.mila : GAD.odp), 2); m.p.talk = true; m.p.mouth = 1; o.p.talk = false; o.p.mouth = 0; if (m !== a && q() < .22) S.on.zart?.(o, m); rel(a, b, .5); rel(b, a, .5); nastroj(a, { r: .03, n: -.02, s: -.03 }); nastroj(b, { r: .03, n: -.02, s: -.03 }); } if (busy(b) || b.partner !== a) { a.partner = null; if (a.step) a.step.koniec = 0; } }

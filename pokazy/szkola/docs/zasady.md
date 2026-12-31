@@ -29,7 +29,7 @@ Każde zdarzenie ma wagę od −10 do +10, na przykład: zabójstwo −10, poża
 | panika | zdarzenie o wadze −6 i gorsze; wielu od razu ucieka | strach i stres w górę | w 40% gorsza |
 | złość | szkoda, obraza, krzywda przyjaciela, oblane kolokwium | złość w górę, radość w dół | w 40% gorsza |
 
-Ta sama osoba reaguje najwyżej raz na parę minut gry. Kto się poślizgnął, ma po wstaniu pretensje do tych, którzy się śmiali.
+Ta sama osoba reaguje najwyżej raz na 20–35 sekund. Kto się poślizgnął, ma po wstaniu pretensje do tych, którzy się śmiali.
 
 ## Co jest ważniejsze (`src/priorytety.js`)
 
@@ -39,6 +39,7 @@ wezwanie na przesłuchanie, pilna toaleta, zajęcia, powrót do domu, kara i don
 ## Zajęcia (`src/zajecia.js`, `src/wyklady.js`, `src/wyklady2.js`, `src/wf.js`)
 
 - Dwanaście przedmiotów z prawdziwą treścią i WF. Plan układa się na każdy dzień, a ten sam dzień ma zawsze ten sam plan.
+- **Godzina zajęć**: wykład z przerwami na notatki (ok. 6 minut), potem zadania, a prowadzący co 1–2 minuty pyta salę. Ostatnie 11 minut to powtórka i jeszcze parę pytań.
 - **Lista obecności**: po nazwisku masz 6 s na [H]. Potem pada pytanie, czy jesteś głuchy, i masz jeszcze 6 s. Cisza to nieobecność, a druga taka cisza albo zachowanie poniżej 70 to dziekan.
 - **Spóźnienie**: −2. **Nieobecność**: −6. **Notatki** ponad 85%: +3 i jedno zadanie mniej na kolokwium.
 - **Pytania do sali** po trzecim, szóstym i dziewiątym zdaniu. Dobra odpowiedź to plus, a dwa plusy to piątka.
@@ -156,6 +157,7 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 
 - Palą się drewniane meble, kurtki i rośliny; ogień przechodzi na sąsiednie. Po 11 s sam włącza się alarm. Gaśnica wisi na korytarzu, a za ugaszenie jest +10.
 - **Gaśnica się kończy**: jedna starcza na niecałe 40% płonącej sali z ławkami. Ile zostało, widać obok nazwy narzędzia. Rano wszystkie są pełne.
+- **Pożar w czasie rzeczywistym**: mebel rozpala się ok. pół minuty, pali się kilka minut, a ogień pomału przechodzi na sąsiednie. Po 5 minutach płonie cała sala.
 - **Straż pożarna** (`src/straz.js`) staje przed bramą, gdy pożar trwa 5 minut gry. Czworo strażaków z gaśnicami gasi po kolei najbliższe ognie i odjeżdża, gdy nic się nie pali.
 - Zatkany zlew napełnia się i przelewa. Woda płynie po podłodze, przez otwarte drzwi i schodami w dół, a biegnący się na niej ślizga.
 - Alarm: wszyscy wychodzą na boisko i wracają, gdy dojdzie 88% osób. We wtorek jest próbny.

@@ -4,7 +4,7 @@ import { THREE, clamp, hyp, ss } from './rdzen.js';
 import { ROOMS, H, LX, ZE, levelOf, roomAt } from './plan.js';
 import { U, day, lit } from './swiatlo.js';
 import { board } from './tekstury.js';
-import { S, A } from './ludnosc.js';
+import { S, A, RATE } from './ludnosc.js';
 import { P } from './stan.js';
 import * as D from './dzwiek.js';
 export const group = new THREE.Group();
@@ -41,6 +41,6 @@ export function brudno(n = 4) { const K = new Map(); for (let i = 0; i < slady.l
 export const ile = () => slady.reduce((n, s) => n + !!s, 0);
 export function rano() { slady.length = 0; nr = 0; sila.fill(0); if (M) for (let i = 0; i < ILE; i++) M.setMatrixAt(i, ZERO); zm = true; for (const a of A) a.bloto = 0; P.bloto = 0; pog.ile = pog.mokro = 0; }
 /** dt — czas symulacji; bruk schnie ok. 40 minut gry po deszczu */
-export function krok(dt) { pog.ile = pada(); const D2 = dt * 6; pog.mokro = pog.ile > .05 ? Math.min(1, pog.mokro + D2 / 420 * (.4 + pog.ile)) : Math.max(0, pog.mokro - D2 / 2400); for (const a of A) if (!a.away && !a.p.rag && !a.poza) but(a, a.p, a.room, a.p.yaw, a.p.sp || 0); but(P, P, P.room, P.rusz ?? P.yaw, P.sp || 1); }
+export function krok(dt) { pog.ile = pada(); const D2 = dt * RATE; pog.mokro = pog.ile > .05 ? Math.min(1, pog.mokro + D2 / 420 * (.4 + pog.ile)) : Math.max(0, pog.mokro - D2 / 2400); for (const a of A) if (!a.away && !a.p.rag && !a.poza) but(a, a.p, a.room, a.p.yaw, a.p.sp || 0); but(P, P, P.room, P.rusz ?? P.yaw, P.sp || 1); }
 /** co klatkę: obraz i dźwięk */
 export function obraz(cam) { day.deszcz = pog.ile; U.uMok.value = pog.mokro; const on = pog.ile > .02; krople.visible = plusk.visible = on; for (const m of [krople, plusk]) { m.material.uniforms.uK.value.copy(cam); m.material.uniforms.uI.value = clamp(pog.ile); } if (zm) { zm = false; M.instanceMatrix.needsUpdate = true; M.geometry.attributes.aA.needsUpdate = true; } const r = roomAt(cam.x, cam.z, cam.y - 1); D.level('deszcz', pog.ile * (dwor(r) ? .11 : r?.win?.length ? .028 : .012)); }

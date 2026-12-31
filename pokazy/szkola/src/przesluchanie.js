@@ -10,7 +10,7 @@ import { zeznanie, pol, on, hhmm } from './sledztwo.js';
 import * as DW from './dowody.js';
 const { S, A, by, q, cel, busy } = L, MAX = 18, OKNO = 420, POKOJ = 'dokt', kto = (id) => id === 'ja' ? { id: 'ja', name: P.name, first: P.name, fem: P.fem } : by[id], pan = (x, m, k) => x.fem ? k : m, Pan = (x) => pan(x, 'pan', 'pani');
 /** gdzie kto był: co 10 s symulacji wpis [czas, pomieszczenie, x, z], tylko gdy coś się zmieniło; to samo dla gracza jest w G.gdzie */
-let logT = 0; export function pamietajMiejsca(dt) { if ((logT -= dt) > 0) return; logT = 10; for (const a of A) { if (a.away || a.dead || a.pol || a.med) continue; const g = a.gdz ||= [], o = g.at(-1), p = a.p; if (!o || o[1] !== a.room?.id || hyp(o[2] - p.x, o[3] - p.z) > 3) { g.push([S.t, a.room?.id || 'dwor', p.x, p.z]); if (g.length > 240) g.shift(); } } }
+let logT = 0; export function pamietajMiejsca(dt) { if ((logT -= dt) > 0) return; logT = 10; for (const a of A) { if (a.away || a.dead || a.pol || a.med) continue; const g = a.gdz ||= [], o = g.at(-1), p = a.p; if (!o || o[1] !== a.room?.id || hyp(o[2] - p.x, o[3] - p.z) > 3) { g.push([S.t, a.room?.id || 'dwor', p.x, p.z]); if (g.length > 900) g.shift(); } } }
 const wtedy = (g, t) => { let o = null; for (const w of g || []) { if (w[0] > t) break; o = w; } return o; };
 export const gdzieByl = (id, t) => id === 'ja' ? wtedy(G.gdzie, t) : wtedy(by[id]?.gdz, t);
 /** czy x pamięta osobę id z okolic chwili t: 'tu' — w miejscu r, id pomieszczenia — gdzie indziej, null — nie widział */

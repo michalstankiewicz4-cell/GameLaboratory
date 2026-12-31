@@ -59,7 +59,7 @@ Osoby mówią głosami z vloga: Piper, „gosia” (kobiety), „darkman” i �
 
 ## Najważniejsze pojęcia
 
-- **Czas.** `S.t` to sekundy gry od północy, a `R.RATE` = 6 mówi, ile ich mija w sekundzie symulacji. `R.setT(s, f)` woła `f` po `s` sekundach symulacji; rano wszystkie takie zegary znikają.
+- **Czas.** `S.t` to sekundy gry od północy, a `R.RATE` mówi, ile ich mija w sekundzie symulacji: 1 w grze, 6 przy przewijaniu do dzwonka (`liczDo` w `gra.js`), żeby godzina liczyła się w parę sekund. Krótkie odstępy (kto kiedy znowu upomni, zareaguje, zajrzy) są podane w sekundach dla RATE = 1. `R.setT(s, f)` woła `f` po `s` sekundach symulacji; rano wszystkie takie zegary znikają.
   `S.t` co rano wraca do 8:00, więc każdą zapamiętaną godzinę trzeba zerować w `rano()` albo trzymać razem z dniem.
 - **Cel.** `cel(a, rodzaj, [pl, en], kroki, opcje)`. Krok to `{ x, z, y, yaw, pose, prop, dur, seat, v, f }`: osoba idzie do punktu, przyjmuje pozę i zostaje na `dur` sekund gry, a `f` woła się po dojściu.
 - **Sterowanie wprost.** `a.ster(a, dt)` zastępuje cel (bójka, ratownicy), `a.held` zatrzymuje osobę na czas rozmowy.

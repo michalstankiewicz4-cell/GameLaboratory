@@ -38,6 +38,10 @@
 - Żałoba (`szkola/src/zaloba.js`): puste miejsce ze zniczem i gorszy nastrój grupy przez kilka dni.
 - Głosy: trzeci model, „mc_speech” (CC0), dla co drugiego mężczyzny.
 - Gaśnica: pojemność mniejsza o 60%. Ludzie stoją na podium auli, a nie w nim.
+- Czas: gra biegnie w czasie rzeczywistym (było 6 razy szybciej), a ×3, ×10 i przewijanie do dzwonka zostały.
+- Zajęcia: wykład, zadania z pytaniami do sali i powtórka wypełniają godzinę.
+- Pożar, krany, schnięcie wody i odstępy między upomnieniami dopasowane do czasu rzeczywistego.
+- Straż: strażacy znajdują miejsce także przed płonącymi meblami przy ścianie.
 - „Ostatni termin” 0.3.0: `karetka.js` — karetka na każdą ofiarę (naraz najwyżej cztery, reszta w kolejce), lekarz i dwoje ratowników, nosze niesione po trasie, też schodami; ciało zabierają po oględzinach policji. `zeszyt.js` — zeszyt na ławce z tym, co powiedział prowadzący. `woda.js` — odbicie w wodzie dodaje się całe, wcześniej ginęło w przezroczystości; drobne krople zamiast baniek. Ogień nie był liczony (nie było go widać i nie przechodził dalej), teraz działa. Wolniejsza mowa i napisy, notatki zapełniają się przez całe zajęcia.
 - „Ostatni termin” 0.2.1: `wagi.js` — waga zdarzeń od −10 do +10, wspólna dla świadków, relacji i nastroju (mocniej, gdy ofiarą jest przyjaciel, słabiej z daleka i ze słuchu; ostatnie zdarzenie widać w menu deweloperskim); `kary.js` — hałas: najbliżsi się odwracają albo idą sprawdzić, pracownik wypytuje osobę, która stała najbliżej, a ta może kogoś wskazać; `aparat.js` — zdjęcia telefonem i galeria; pamięć osoby 260 zdarzeń, najpierw znikają drobiazgi.
 - „Ostatni termin” 0.2.0 (`szkola/`, dawniej `studia/`): połączenie z grą „Szkoła”, którą zastępuje. Nowe: `wyklady2.js`, `zajecia.js`, `wf.js`, `dyscyplina.js`, `kary.js`, `alarm.js`, `szatnia.js`, `telefon.js`, `uczelnia.js`, `umywalka.js`. 151 osób w ośmiu grupach, plan na każdy dzień (`planNa`), sala gimnastyczna, przebieralnie, boisko, gabinet pielęgniarki, pianino, włączniki światła i przyciski alarmu. Woda z zatkanego zlewu napełnia misę, przelewa się i rozchodzi po podłodze (wcześniej rysowała się 27 m dalej).
