@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.237.1 — 2026-12-30 („Ostatni termin” 0.12.1 — krótkie czynności w czasie rzeczywistym)
+
+- Pokaz „Ostatni termin” 0.12.1: krótkie czynności osób dopasowane do czasu rzeczywistego.
+
 ## Program 0.237.0 — 2026-12-30 („Ostatni termin” 0.12.0 — czas rzeczywisty)
 
 - Pokaz „Ostatni termin” 0.12.0: czas rzeczywisty z przyspieszeniem, zajęcia rozłożone na całą godzinę, wolniejszy pożar i prawdziwy wypływ wody z kranu.
