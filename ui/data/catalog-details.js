@@ -687,9 +687,9 @@ window.GameLabCatalogDetails =
       }
     },
     "pokazy/skraj-lasu/index.html": {
-      "desc": "A walk on a summer day, seen through a body camera: a forest path, a meadow, a wooden house and an old red off-road car. A see-through slime hops along the path, and faces push out of the tree bark. WASD and mouse, or thumbs on a phone. Needs a browser with WebGPU.",
-      "descPl": "Spacer letnim dniem w widoku z kamery nasobnej: leśna ścieżka, łąka, drewniany domek i stara czerwona terenówka. Ścieżką skacze przezroczysty slajm, a z kory drzew wyłaniają się twarze. WASD i mysz, a na telefonie kciuki. Potrzebna przeglądarka z WebGPU.",
-      "phrases": ["las", "spacer", "łąka", "domek", "pierwsza osoba", "bodycam", "WebGPU"],
+      "desc": "A walk seen through a body camera. A signpost points two ways: to a meadow with a wooden house and an old red off-road car, or into a scary forest that never ends and keeps forking. Each time you turn around, something is standing there, and up close it turns into a bush. Frightening faces push out of the bark and a see-through slime hops along the path. A day lasts 10 minutes, the weather changes, and every sound comes from its own spot. WASD and mouse, or thumbs on a phone. Needs a browser with WebGPU.",
+      "descPl": "Spacer w widoku z kamery nasobnej. Drogowskaz prowadzi w dwie strony: na polanę z drewnianym domkiem i starą czerwoną terenówką albo do strasznego lasu, który nie ma końca i się rozgałęzia. Po każdym odwróceniu się coś tam stoi, a z bliska zmienia się w krzew. Z kory wyłaniają się straszne twarze, a ścieżką skacze przezroczysty slajm. Doba trwa 10 minut, zmienia się pogoda, a każdy dźwięk dobiega z konkretnego miejsca. WASD i mysz, a na telefonie kciuki. Potrzebna przeglądarka z WebGPU.",
+      "phrases": ["las", "spacer", "łąka", "domek", "pierwsza osoba", "bodycam", "straszny las", "horror", "noc", "pogoda", "WebGPU"],
       "art": {
         "bg": ["#9fb872", "#2c3a1c"],
         "svg": "<path d=\"M0 104H200V88Q120 74 0 90Z\" fill=\"#6f8a3c\"/><path d=\"M22 96V34M44 96V24M66 94V38\" stroke=\"#4a3826\" stroke-width=\"5\"/><circle cx=\"22\" cy=\"30\" r=\"18\" fill=\"#3f5a26\"/><circle cx=\"46\" cy=\"22\" r=\"20\" fill=\"#4c6b2c\"/><circle cx=\"68\" cy=\"34\" r=\"16\" fill=\"#3f5a26\"/><path d=\"M118 88V64L138 50L158 64V88Z\" fill=\"#8a5f3c\"/><path d=\"M112 66L138 46L164 66\" stroke=\"#3a2a20\" stroke-width=\"5\" fill=\"none\"/><rect x=\"134\" y=\"72\" width=\"10\" height=\"16\" fill=\"#3a2a20\"/>"

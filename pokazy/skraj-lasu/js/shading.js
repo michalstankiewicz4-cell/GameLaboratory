@@ -8,7 +8,10 @@ import { SIZE, SUN } from './world.js';
 
 export const U = {
   wind: uniform(0.55), frame: uniform(0), cam: uniform(new THREE.Vector3()), slime: uniform(new THREE.Vector3(1e4, 0, 0)), vp: uniform(new THREE.Matrix4()), vpOld: uniform(new THREE.Matrix4()), sun: uniform(SUN),
-  sunColor: uniform(new THREE.Color(1, 0.9, 0.74).multiplyScalar(14)),
+  sunColor: uniform(new THREE.Color(1, 0.9, 0.74).multiplyScalar(14)), // światło kierunkowe: słońce albo księżyc
+  // pora dnia i pogoda (pogoda.js): barwa powietrza, dzień 0–1, mokro, deszcz, zachmurzenie, mgła, błyskawica, pyłki
+  sunD: uniform(SUN.clone()), moonD: uniform(new THREE.Vector3(0, -1, 0)), dusk: uniform(0),
+  amb: uniform(new THREE.Color(0.62, 0.78, 1)), day: uniform(1), wet: uniform(0), rain: uniform(0), cloud: uniform(0.35), fog: uniform(0), flash: uniform(0), dust: uniform(1), expo: uniform(0), dread: uniform(0),
 };
 let WORLD, NOISE;
 export const setMaps = (w, n) => { WORLD = w; NOISE = n; };
@@ -33,7 +36,7 @@ export const canopyAO = (h = 0) => {
 export const instanced = (geo, pos, rot, count) => {
   const g = new THREE.InstancedBufferGeometry();
   g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
-  g.setAttribute('iPos', pos); g.setAttribute('iRot', rot); g.instanceCount = count;
+  g.setAttribute('iPos', pos); g.setAttribute('iRot', rot); g.instanceCount = count; for (const q of geo.groups) g.addGroup(q.start, q.count, q.materialIndex);
   return g;
 };
 export const instMesh = (geo, pos, rot, count, mat, shadowOn = true) => {
@@ -42,14 +45,14 @@ export const instMesh = (geo, pos, rot, count, mat, shadowOn = true) => {
   return m;
 };
 const rotY = (v, a) => { const s = sin(a), c = cos(a); return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s))); };
-// kind: 'wood' | 'leaf' | 'static'
+// kind: 'wood' | 'leaf' | 'static' | 'log' (leży wzdłuż spadku terenu)
 export const placeInstance = (kind, bend = 1) => Fn(() => {
   const ip = attribute('iPos', 'vec4'), ir = attribute('iRot', 'vec4');
   const p = positionLocal.toVar(), a = ir.x;
-  p.assign(rotY(vec3(p.x.add(p.y.mul(ir.w)), p.y, p.z), a));
+  p.assign(rotY(kind === 'log' ? vec3(p.x, p.y.add(p.x.mul(ir.w)), p.z) : vec3(p.x.add(p.y.mul(ir.w)), p.y, p.z), a));
   normalLocal.assign(rotY(normalLocal, a).normalize());
   const w = p.mul(ip.w).toVar();
-  if (kind !== 'static') {
+  if (kind !== 'static' && kind !== 'log') {
     const g = gust(ip.xz), t = time, h = max(w.y, 0);
     const sway = h.mul(h).mul(0.00085 * bend).mul(g);
     const ph = ir.z.mul(6.283);
@@ -93,9 +96,8 @@ const VOGEL = n => Array.from({ length: n }, (_, i) => { const r = Math.sqrt((i 
 export class SunShadows extends THREE.ShadowBaseNode {
   constructor(light, sizes, gpu) {
     super(light);
-    const f = SUN.clone().negate(), r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f);
-    this.axes = { r, u, f };
-    this.defs = [{ half: 13, move: 0 }, { half: 46, move: 5 }, { half: 165, move: 30 }].map((d, i) => {
+    // each = co ile sekund kaskada dogania słońce (doba trwa 10 minut)
+    this.sinceStart = 0; this.defs = [{ half: 13, move: 0, each: 0.12 }, { half: 46, move: 5, each: 0.45 }, { half: 165, move: 30, each: 1.9 }].map((d, i) => {
       const lw = new LwLight(), s = light.shadow.clone(), c = s.camera;
       c.left = c.bottom = -d.half; c.right = c.top = d.half; c.near = 0; c.far = RANGE; c.updateProjectionMatrix();
       s.mapSize.set(sizes[i], sizes[i]); s.autoUpdate = false; s.needsUpdate = false;
@@ -107,32 +109,33 @@ export class SunShadows extends THREE.ShadowBaseNode {
       const node = shadow(lw, s), rt = new THREE.RenderTarget(sizes[i], sizes[i]);
       const dt = new THREE.DepthTexture(sizes[i], sizes[i]); dt.compareFunction = THREE.LessEqualCompare; dt.minFilter = dt.magFilter = THREE.LinearFilter;
       rt.depthTexture = dt; node.setupRenderTarget = () => ({ shadowMap: rt, depthTexture: dt });
-      return { ...d, lw, shadow: s, node, depth: dt, center: uniform(new THREE.Vector3(1e6, 0, 0)), matrix: uniform(s.matrix), size: sizes[i] };
+      return { ...d, lw, shadow: s, node, depth: dt, center: uniform(new THREE.Vector3(1e6, 0, 0)), dir: SUN.clone(), r: uniform(new THREE.Vector3(1, 0, 0)), u: uniform(new THREE.Vector3(0, 1, 0)), next: 0, matrix: uniform(s.matrix), size: sizes[i] };
     });
   }
   setup(builder) {
     return Fn(() => {
       this.setupShadowPosition(builder);
-      const ret = float(1).toVar(), R = vec3(this.axes.r), Up = vec3(this.axes.u);
-      const dist = c => { const d = positionWorld.sub(c); return max(abs(dot(d, R)), abs(dot(d, Up))); };
+      const ret = float(1).toVar(), dist = k => { const d = positionWorld.sub(k.center); return max(abs(dot(d, k.r)), abs(dot(d, k.u))); };
       const j = ign(screenCoordinate.xy.add(U.frame.mul(3.7))).mul(0.14).add(0.83);
       const [a, b, c] = this.defs;
-      If(dist(a.center).lessThan(j.mul(a.half)), () => { ret.assign(a.node); })
-        .ElseIf(dist(b.center).lessThan(j.mul(b.half)), () => { ret.assign(b.node); })
+      If(dist(a).lessThan(j.mul(a.half)), () => { ret.assign(a.node); })
+        .ElseIf(dist(b).lessThan(j.mul(b.half)), () => { ret.assign(b.node); })
         .Else(() => { ret.assign(c.node); });
       return ret;
     })();
   }
-  update(cam, dir, force) {
-    const { r, u } = this.axes;
+  update(cam, dir, force, dt = 0) {
+    this.sinceStart += dt;
     this.defs.forEach((d, i) => {
       // bliską kaskadę przesuwam w stronę patrzenia
-      const p = cam.clone().addScaledVector(dir, i === 0 ? 8.5 : i === 1 ? 14 : 0);
-      if (!force && d.move && p.distanceTo(d.center.value) < d.move) return;
+      const p = cam.clone().addScaledVector(dir, i === 0 ? 8.5 : i === 1 ? 14 : 0), turn = force || (this.sinceStart >= d.next && d.dir.distanceToSquared(SUN) > 1e-7);
+      if (!turn && d.move && p.distanceTo(d.center.value) < d.move) return;
+      const r = d.r.value, u = d.u.value;
+      if (turn) { d.next = this.sinceStart + d.each; d.dir.copy(SUN); const f = d.dir.clone().negate(); r.crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(); u.crossVectors(r, f); }
       const t = d.half * 2 / d.size, a = Math.round(p.dot(r) / t) * t, b = Math.round(p.dot(u) / t) * t;
       const q = p.clone().addScaledVector(r, a - p.dot(r)).addScaledVector(u, b - p.dot(u));
       d.center.value.copy(q);
-      d.lw.position.copy(q).addScaledVector(SUN, RANGE * 0.5); d.lw.target.position.copy(q);
+      d.lw.position.copy(q).addScaledVector(d.dir, RANGE * 0.5); d.lw.target.position.copy(q);
       d.lw.updateMatrixWorld(); d.lw.target.updateMatrixWorld();
       d.shadow.needsUpdate = true;
     });

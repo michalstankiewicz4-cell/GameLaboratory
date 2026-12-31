@@ -2,7 +2,8 @@
 import { height, SPAWN, HOUSE, CAR, wearAt, canopyAt } from './world.js';
 import { clamp, lerp, noise } from './util.js';
 
-export function makePlayer(camera, dom, circles, onStep) {
+// near(x, z, promień, f) = wszystko, o co można się oprzeć w lesie bez końca
+export function makePlayer(camera, dom, circles, onStep, near) {
   const s = { x: SPAWN.x, z: SPAWN.z, vx: 0, vz: 0, yaw: SPAWN.yaw, pitch: -0.03, cy: SPAWN.yaw, cp: -0.03, vyaw: 0, phase: 0, crouch: 0, y: height(SPAWN.x, SPAWN.z), active: false, breath: 0, jolt: 0, joltV: 0, roll: 0, rollV: 0, speed: 0, foot: 1, t: 0, sens: 1 };
   const keys = new Set(), grid = new Map(), joy = { x: 0, y: 0 };
   for (const c of circles) { const k = `${Math.floor(c[0] / 4)},${Math.floor(c[1] / 4)}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
@@ -19,8 +20,9 @@ export function makePlayer(camera, dom, circles, onStep) {
   const boxes = [[HOUSE.x, HOUSE.z, HOUSE.rot, 4.35, 3.35], [HOUSE.x + Math.sin(HOUSE.rot) * 3.9, HOUSE.z + Math.cos(HOUSE.rot) * 3.9, HOUSE.rot, 1.35, 0.95], [CAR.x, CAR.z, CAR.rot, 2.6, 1.2]];
   function collide() {
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const c of grid.get(`${Math.floor(s.x / 4) + i},${Math.floor(s.z / 4) + j}`) || []) { const dx = s.x - c[0], dz = s.z - c[1], d = Math.hypot(dx, dz); if (d < c[2] && d > 1e-4) { s.x = c[0] + dx / d * c[2]; s.z = c[1] + dz / d * c[2]; } }
+    const push = (cx, cz, r) => { const dx = s.x - cx, dz = s.z - cz, d = Math.hypot(dx, dz); if (d < r && d > 1e-4) { s.x = cx + dx / d * r; s.z = cz + dz / d * r; } };
+    near(s.x, s.z, 5, t => { if (t.hit) push(t.x, t.z, t.hit); if (t.hits) for (const h of t.hits) push(t.x + h[0], t.z + h[1], h[2]); });
     for (const [bx, bz, rot, hw, hd] of boxes) { const c = Math.cos(rot), q = Math.sin(rot), dx = s.x - bx, dz = s.z - bz; let lx = dx * c - dz * q, lz = dx * q + dz * c; if (Math.abs(lx) < hw && Math.abs(lz) < hd) { if (hw - Math.abs(lx) < hd - Math.abs(lz)) lx = Math.sign(lx) * hw; else lz = Math.sign(lz) * hd; s.x = bx + lx * c + lz * q; s.z = bz - lx * q + lz * c; } }
-    s.x = clamp(s.x, -72, 104); s.z = clamp(s.z, -82, 82);
   }
   s.update = dt => {
     s.t += dt;

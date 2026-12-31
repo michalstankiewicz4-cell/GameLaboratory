@@ -1,6 +1,6 @@
 // Podłoże: teren, trawa zawijana wokół gracza, paprocie, ściółka 3D, kłody, kamienie, kwiaty, pyłki.
 import * as THREE from 'three/webgpu';
-import { Fn, float, vec2, vec3, vec4, attribute, texture, uv, positionLocal, normalLocal, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, transformNormalToView, floor, sin, cos, max, step, select, time, abs, cameraWorldMatrix, fract } from 'three/tsl';
+import { Fn, uniform, float, vec2, vec3, vec4, attribute, texture, uv, positionLocal, normalLocal, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, transformNormalToView, floor, sin, cos, max, step, select, time, abs, cameraWorldMatrix, fract } from 'three/tsl';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, lerp, clamp, smooth, noise, fbm } from './util.js';
 import { SIZE, height, forestDist, pathDist, trackDist, houseDist, HOUSE, CAR, nearProp } from './world.js';
@@ -11,17 +11,17 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const MEADOW = vec3(0.112, 0.128, 0.036), STRAW = vec3(0.33, 0.27, 0.13);
 
 export function makeTerrain(T, scene) {
-  const axis = (a, b) => { const o = []; let x = -SIZE / 2; while (x < SIZE / 2) { o.push(x); const d = x < a ? a - x : x > b ? x - b : 0; x += clamp(0.5 + d * 0.07, 0.5, 5); } o.push(SIZE / 2); return o; };
-  const X = axis(-70, 66), Z = axis(-44, 44), nx = X.length, nz = Z.length, p = new Float32Array(nx * nz * 3), n = new Float32Array(nx * nz * 3), idx = [];
-  const t = V();
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const k = (j * nx + i) * 3, x = X[i], z = Z[j], e = 0.4;
-    p[k] = x; p[k + 1] = height(x, z); p[k + 2] = z;
-    t.set(height(x - e, z) - height(x + e, z), 2 * e, height(x, z - e) - height(x, z + e)).normalize(); n[k] = t.x; n[k + 1] = t.y; n[k + 2] = t.z;
-    if (i < nx - 1 && j < nz - 1) { const a = j * nx + i; idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setIndex(idx);
+  // siatka idzie za kamerą skokami co 4 m: 0,5 m blisko, 4 m w dali; wysokość czyta z mapy świata
+  const ax = [0]; for (const [to, d] of [[36, 0.5], [68, 1], [116, 2], [176, 4]]) while (ax[ax.length - 1] < to) ax.push(ax[ax.length - 1] + d);
+  const X = [...ax.slice(1).reverse().map(v => -v), ...ax], nx = X.length, p = new Float32Array(nx * nx * 3), nn0 = new Float32Array(nx * nx * 3), idx = [];
+  for (let j = 0; j < nx; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; p[k * 3] = X[i]; p[k * 3 + 2] = X[j]; nn0[k * 3 + 1] = 1; if (i < nx - 1 && j < nx - 1) idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn0, 3)); g.setIndex(idx); const off = uniform(new THREE.Vector2());
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
+  m.positionNode = Fn(() => {
+    const q = positionLocal.xz.add(off), e = 0.4, h = (x, z) => worldMap(q.add(vec2(x, z))).r;
+    normalLocal.assign(vec3(h(-e, 0).sub(h(e, 0)), 2 * e, h(0, -e).sub(h(0, e))).normalize());
+    return vec3(q.x, worldMap(q).r, q.y);
+  })();
   const xz = positionWorld.xz, dist = positionWorld.sub(cameraPosition).length();
   const M = worldMap(xz), nA = noiseAt(xz.mul(0.043)), nB = noiseAt(xz.mul(0.21)), nC = noiseAt(xz.mul(0.011));
   const u1 = s => xz.div(s), u2 = s => vec2(xz.x.mul(0.81).add(xz.y.mul(0.587)), xz.y.mul(0.81).sub(xz.x.mul(0.587))).div(s * 1.43).add(0.37);
@@ -29,28 +29,32 @@ export function makeTerrain(T, scene) {
   const layer = (t, s) => ({ c: mix(texture(t.map, u1(s)).rgb, texture(t.map, u2(s)).rgb, pick), n: mix(texture(t.nor, u1(s)), texture(t.nor, u2(s)), pick) });
   const L = layer(T.litter, 2.1), D = layer(T.dirt, 1.9), G = layer(T.thatch, 1.5);
   const wF = smoothstep(0.2, 0.62, M.g.add(nB.g.sub(0.5).mul(0.7)).add(L.n.b.sub(0.5).mul(0.3)));
-  const wD = smoothstep(0.22, 0.6, M.b.add(nB.b.sub(0.5).mul(0.55)).add(D.n.b.sub(0.55).mul(0.35))).mul(mix(1, 0.72, M.g));
+  const wD = smoothstep(0.22, 0.6, M.b.add(nB.b.sub(0.5).mul(0.55)).add(D.n.b.sub(0.55).mul(0.35))).mul(mix(1, 0.9, M.g));
   const far = smoothstep(18, 75, dist);
   const damp = nA.r.mul(0.7).add(0.62), moss = smoothstep(0.56, 0.7, nA.g).mul(smoothstep(0.35, 0.6, L.n.b.oneMinus().add(nB.a.sub(0.5)))).mul(M.g).mul(0.8);
   let forest = mix(L.c.mul(damp).mul(0.86), vec3(0.05, 0.075, 0.018).mul(nB.b.add(0.5)), moss);
   const grassAvg = mix(MEADOW, STRAW.mul(0.62), smoothstep(0.42, 0.68, nC.r.mul(0.6).add(nA.r.mul(0.4))));
   const meadow = mix(G.c.mul(0.5), grassAvg, far);
-  m.colorNode = mix(mix(meadow, forest, wF), D.c.mul(mix(0.62, 0.95, nA.b)).mul(mix(1.12, 0.66, M.g)), wD);
-  const nn = mix(mix(G.n, L.n, wF), D.n, wD), s = mix(1.5, 0.35, far);
+  // deszcz: ziemia ciemnieje, a w zagłębieniach ścieżki stoją kałuże z odbiciem nieba
+  const pud = smoothstep(0.60, 0.66, nB.a.mul(0.7).add(nA.g.mul(0.4)).sub(U.wet.oneMinus().mul(0.2))).mul(smoothstep(0.55, 0.95, wD)).mul(smoothstep(0.35, 0.8, U.wet)), eyeV = cameraPosition.sub(positionWorld).normalize(), fres = eyeV.y.clamp().oneMinus().pow(4).mul(0.75).add(0.06);
+  m.colorNode = mix(mix(meadow, forest, wF), D.c.mul(mix(0.62, 0.95, nA.b)).mul(mix(1.12, 1.18, M.g)), wD).mul(U.wet.mul(-0.42).add(1)).mul(pud.mul(-0.55).add(1));
+  m.emissiveNode = U.amb.mul(pud).mul(fres).mul(mix(0.9, 0.4, M.g));
+  const nn = mix(mix(G.n, L.n, wF), D.n, wD), s = mix(1.5, 0.35, far).mul(pud.mul(-0.92).add(1));
   const ng = varying(normalLocal);
   m.normalNode = transformNormalToView(vec3(ng.x.add(nn.r.mul(2).sub(1).mul(s)), ng.y, ng.z.add(nn.g.mul(2).sub(1).mul(s))).normalize());
-  m.roughnessNode = mix(0.95, 0.8, wD.mul(nA.a)); m.aoNode = canopyAO(0).mul(nn.b.mul(0.75).add(0.4)).mul(mix(M.a.mul(-0.45).add(1), 1, far));
+  m.roughnessNode = mix(mix(mix(0.95, 0.8, wD.mul(nA.a)), 0.55, U.wet.mul(0.7)), 0.06, pud); m.aoNode = canopyAO(0).mul(nn.b.mul(0.75).add(0.4)).mul(mix(M.a.mul(-0.45).add(1), 1, far));
   const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
+  return p => off.value.set(Math.round(p.x / 4) * 4, Math.round(p.z / 4) * 4);
 }
 
 // losowe instancje w kwadracie o boku size, zawijane wokół kamery w shaderze
-function ringAttrs(count, size, seed) {
+export function ringAttrs(count, size, seed) {
   const r = rng(seed), a = new Float32Array(count * 4), b = new Float32Array(count * 4), n = Math.ceil(Math.sqrt(count)), order = Array.from({ length: n * n }, (_, i) => i);
   for (let i = order.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
   for (let i = 0; i < count; i++) { const q = order[i]; a.set([((q % n) + r()) / n * size, ((q / n | 0) + r()) / n * size, r(), r()], i * 4); b.set([r() * 6.283, r.range(0.6, 1.25), r(), r()], i * 4); }
   return [new THREE.InstancedBufferAttribute(a, 4), new THREE.InstancedBufferAttribute(b, 4)];
 }
-const wrapCell = size => { const b = attribute('iPos', 'vec4').xy, c = U.cam.xz; return b.add(floor(c.sub(b).div(size).add(0.5)).mul(size)); };
+export const wrapCell = size => { const b = attribute('iPos', 'vec4').xy, c = U.cam.xz; return b.add(floor(c.sub(b).div(size).add(0.5)).mul(size)); };
 const spin = (v, a) => { const s = sin(a), c = cos(a); return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s))); };
 
 function tuft(blades, segs, width, spread, seed, stalks) {
@@ -141,23 +145,25 @@ export function makeLitter(T, scene, opt) {
 }
 
 export function makeUndergrowth(T, scene, forest) {
-  const r = rng(808), pack = (list) => { const a = new Float32Array(list.length * 4), b = new Float32Array(list.length * 4); list.forEach((t, i) => { a.set([t.x, t.y, t.z, nearProp(t.x, t.z, -0.4) ? 0 : t.s], i * 4); b.set([t.rot, r(), r(), t.lean || 0], i * 4); }); return [new THREE.InstancedBufferAttribute(a, 4), new THREE.InstancedBufferAttribute(b, 4)]; };
-  // paprocie w kępach
-  const ferns = []; for (let i = 0; i < 16000; i++) { const x = r.range(-80, 14), z = r.range(-62, 66), d = forestDist(x, z); if (d < 3 || pathDist(x, z) < 1.1 || fbm(x * 0.085 + 30, z * 0.085, 3) < 0.53 || forest.crowded(x, z, 0.5)) continue; ferns.push({ x, z, y: height(x, z) - 0.02, s: r.range(0.55, 1.25), rot: r() * 6.283 }); if (ferns.length > 1900) break; }
+  const r = rng(808);
+  // paprocie w kępach, kamienie, kłody i pniaki: sadzone razem z kwadratem lasu
+  const ferns = (q, X, Z, S) => { const l = []; for (let i = 0; i < 250; i++) { const x = X + q() * S, z = Z + q() * S; if (forestDist(x, z) < 3 || fbm(x * 0.085 + 30, z * 0.085, 3) < 0.53 || nearProp(x, z, -0.4)) continue; l.push({ x, z, s: q.range(0.55, 1.25), v: q() * 2 | 0, gap: 1.1 }); } return l; };
+  const stones = (q, X, Z, S) => { const l = []; for (let i = 0; i < 22; i++) { const x = X + q() * S, z = Z + q() * S; if (x > -75 && (houseDist(x, z) < 2 || trackDist(x, z) < 1.4 || nearProp(x, z, -0.4)) || (forestDist(x, z) < 0 && q() < 0.8)) continue; const big = q() < 0.12; l.push({ x, z, s: big ? q.range(0.3, 0.75) : q.range(0.04, 0.15), v: q() * 3 | 0, gap: big ? 1.7 : 0.75 }); } return l; };
+  const fallen = (q, X, Z, S) => { const l = []; if (X > -72) return l; for (let i = 0; i < 2; i++) { if (q() > 0.42) continue; const x = X + q() * S, z = Z + q() * S, a = q() * 6.283, s = q.range(0.75, 1.25), c = Math.cos(a), n = -Math.sin(a), e = 2.6 * s, y0 = height(x - c * e, z - n * e), y1 = height(x + c * e, z + n * e); if (Math.abs(y1 - y0) > 1.6) continue; l.push({ x, z, s, y: (y0 + y1) / 2 - 0.03, rot: a, lean: (y1 - y0) / (2 * e), v: q() * 2 | 0, gap: 3.6, hits: [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map(t => [c * t * 3 * s, n * t * 3 * s, 0.42]) }); } return l; };
+  const stumps = (q, X, Z, S) => { const l = []; if (X > -72 || q() > 0.55) return l; const x = X + q() * S, z = Z + q() * S; l.push({ x, z, s: q.range(0.75, 1.2), v: 0, gap: 1.6, hits: [[0, 0, 0.5]] }); return l; }, low = { fern: [], stone: [], log: [], stump: [] };
   for (let v = 0; v < 2; v++) {
     const M = new Mesher(), n = v ? 9 : 11; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r.range(-0.25, 0.25), d = V(Math.cos(a), r.range(0.95, 1.7), Math.sin(a)).normalize(), s = V(-Math.sin(a), 0, Math.cos(a)); M.card(V(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03), d, s, r.range(0.62, 0.95), 0.4, 1.35, V(0, 1, 0), 0.4, r.range(0.75, 1), r(), i & 1, 6); }
-    const [a, b] = pack(ferns.filter((_, i) => i % 2 === v)), m = new LeafMaterial({ side: THREE.DoubleSide }, 1.0, 0.05); m.positionNode = placeInstance('leaf', 1);
+    const m = new LeafMaterial({ side: THREE.DoubleSide }, 1.0, 0.05); m.positionNode = placeInstance('leaf', 1);
     const t = texture(T.fern, uv()), tint = varying(attribute('iRot', 'vec4').y), d3 = varying(attribute('aData', 'vec3')), dist = positionWorld.sub(cameraPosition).length();
     m.colorNode = Fn(() => { t.a.lessThan(mix(0.45, 0.3, smoothstep(3, 25, dist))).discard(); return t.rgb.mul(mix(vec3(0.72, 0.8, 0.7), vec3(1.25, 0.95, 0.6), tint.mul(tint))).mul(d3.z.mul(0.45).add(0.5)); })();
-    m.normalNode = flatNormal(); m.aoNode = canopyAO(0.6).mul(d3.z.mul(0.55).add(0.35)); scene.add(instMesh(M.geo(), a, b, a.count, m));
+    m.normalNode = flatNormal(); m.aoNode = canopyAO(0.6).mul(d3.z.mul(0.55).add(0.35)); low.fern.push([M.geo(), m]);
   }
   // kamienie
   for (let v = 0; v < 3; v++) {
     let g = new THREE.IcosahedronGeometry(1, 5); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g, 1e-4); const p = g.attributes.position, q = V();
     for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); const n = 0.62 + 0.75 * fbm(q.x * 1.1 + 5 + v * 9, q.y * 1.1 + q.z * 0.9 + 7, 2) + 0.12 * fbm(q.x * 5 + 20, q.z * 5 + q.y * 4 + 20, 3); q.multiplyScalar(n); q.y = Math.max(-0.35, q.y * 0.68); if (q.x > 0.72) q.x = 0.72 + (q.x - 0.72) * 0.25; p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals();
-    const list = []; for (let i = 0; i < 520; i++) { const x = r.range(-75, 60), z = r.range(-50, 55), pd = pathDist(x, z); if (houseDist(x, z) < 2 || trackDist(x, z) < 1.4 || pd < 0.75 || (forestDist(x, z) < 0 && r() < 0.8)) continue; const big = r() < 0.12 && pd > 1.6; list.push({ x, z, y: height(x, z), s: big ? r.range(0.3, 0.75) : r.range(0.04, 0.15), rot: r() * 6.283 }); }
-    const [a, b] = pack(list), m = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 }); m.positionNode = placeInstance('static'); const w = positionWorld.mul(1.3), tn = varying(normalLocal).abs();
-    const tri = mix(mix(noiseAt(w.xy), noiseAt(w.zy), step(tn.z, tn.x)), noiseAt(w.xz), smoothstep(0.4, 0.8, tn.y)); m.colorNode = mossy(mix(vec3(0.05, 0.046, 0.04), vec3(0.17, 0.148, 0.118), tri.r.mul(1.6).sub(0.3).clamp()).mul(tri.b.mul(0.7).add(0.65)), -0.04); m.aoNode = canopyAO(0.2); scene.add(instMesh(g, a, b, a.count, m));
+    const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.92 }); m.positionNode = placeInstance('static'); const w = positionWorld.mul(1.3), tn = varying(normalLocal).abs();
+    const tri = mix(mix(noiseAt(w.xy), noiseAt(w.zy), step(tn.z, tn.x)), noiseAt(w.xz), smoothstep(0.4, 0.8, tn.y)); m.colorNode = mossy(mix(vec3(0.05, 0.046, 0.04), vec3(0.17, 0.148, 0.118), tri.r.mul(1.6).sub(0.3).clamp()).mul(tri.b.mul(0.7).add(0.65)), -0.04); m.aoNode = canopyAO(0.2); low.stone.push([g, m]);
   }
   // powalone pnie i pniaki
   const L = new Mesher(), caps = new Mesher(), logs = [[-15.2, 1.4, 0.5, 6.5, 0.24], [-33, 20.5, 2.1, 8, 0.27], [-29, 6, 1.2, 5, 0.17], [-8, 13, 2.7, 5.5, 0.2], [-45, 17, 0.2, 7, 0.22], [-5.5, -8, 1.0, 6, 0.21]], cols = [];
@@ -170,11 +176,22 @@ export function makeUndergrowth(T, scene, forest) {
   const lm = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 }), nt = texture(T.oakBark.nor, uv()); lm.colorNode = mossy(texture(T.oakBark.map, uv()).rgb.mul(0.72), 0.3); lm.normalNode = normalMap(nt.mul(vec3(1, 1, 0)).add(vec3(0, 0, 1)).xyz.toVar(), vec2(1.4)); lm.aoNode = canopyAO(0.2);
   const cm = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, side: THREE.DoubleSide }), cr = uv().length(), ring = sin(cr.add(noiseAt(uv().mul(0.2)).r.mul(0.12)).mul(75)).mul(0.5).add(0.5); cm.colorNode = mix(vec3(0.26, 0.17, 0.09), vec3(0.4, 0.29, 0.17), ring).mul(noiseAt(uv().mul(0.3)).b.mul(0.8).add(0.4)); cm.aoNode = canopyAO(0.2);
   for (const [g, m] of [[L.geo(), lm], [caps.geo(), cm]]) { const q = new THREE.Mesh(g, m); q.castShadow = q.receiveShadow = true; scene.add(q); }
+  // te same kłody i pniaki jako odmiany do sadzenia w głębi lasu
+  const lmi = lm.clone(), cmi = cm.clone(); for (const m of [lmi, cmi]) m.positionNode = placeInstance('log');
+  const pack2 = (A, B) => { const g = mergeGeometries([A, B], true); return g; };
+  for (let v = 0; v < 2; v++) {
+    const A = new Mesher(), B = new Mesher(), q = rng(900 + v), R = v ? 0.19 : 0.27, pts = [], rd = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(V((t - 0.5) * 6, R * 0.6 + Math.sin(t * 5 + v) * 0.05, Math.sin(t * 4 + v * 2) * 0.12)); rd.push(R * (1 - t * 0.4) * (0.95 + 0.1 * noise(t * 9, v * 7 + 3))); }
+    A.tube(pts, rd, 14, 0.9); for (let i = 0; i < 7; i++) { const o = pts[2 + i], an = q() * 3.1, d = V(q.range(-0.4, 0.4), Math.sin(an) + 0.2, Math.cos(an)), L = q.range(0.3, 1.1); A.tube([o, o.clone().addScaledVector(d, L * 0.6), o.clone().addScaledVector(d, L).add(V(0.1, -0.06, 0))], [0.035, 0.022, 0.006], 5, 0.9); }
+    for (const [c, n, s] of [[pts[0], -1, rd[0]], [pts[14], 1, rd[14]]]) { const k = B.p.length / 3; B.p.push(c.x, c.y, c.z); B.n.push(n, 0, 0); B.u.push(0, 0); B.d.push(1, 0, 0); for (let i = 0; i <= 14; i++) { const a = i / 14 * 6.283, y = Math.cos(a), z = Math.sin(a); B.p.push(c.x, c.y + y * s, c.z + z * s); B.n.push(n, 0, 0); B.u.push(y, z); B.d.push(1, 0, 0); if (i) B.i.push(k, k + i, k + i + 1); } }
+    low.log.push([pack2(A.geo(), B.geo()), [lmi, cmi]]);
+  }
+  { const A = new Mesher(), B = new Mesher(), s = 0.28; A.tube([V(0, -0.25, 0), V(0, 0.02, 0), V(0, 0.12, 0), V(0.01, 0.3, 0), V(0.01, 0.44, 0)], [s * 1.8, s * 1.5, s * 1.2, s, s * 0.97], 18, 0.9); B.p.push(0.01, 0.44, 0); B.n.push(0, 1, 0); B.u.push(0, 0); B.d.push(1, 0, 0); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283; B.p.push(0.01 + Math.cos(a) * s * 0.97, 0.44, Math.sin(a) * s * 0.97); B.n.push(0, 1, 0); B.u.push(Math.cos(a), Math.sin(a)); B.d.push(1, 0, 0); if (i) B.i.push(0, i + 1, i); } low.stump.push([pack2(A.geo(), B.geo()), [lmi, cmi]]); }
+  forest.addLow('fern', low.fern, ferns, 56); forest.addLow('stone', low.stone, stones, 62); forest.addLow('log', low.log, fallen, 110); forest.addLow('stump', low.stump, stumps, 80);
   // pyłki i owady w słońcu
   const N = 420, qg = new THREE.PlaneGeometry(1, 1), [a, b] = ringAttrs(N, 14, 700), pm = new LeafMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }, 2.2, 0);
   const cell = wrapCell(14), rr = attribute('iRot', 'vec4'), ip = attribute('iPos', 'vec4');
   pm.positionNode = Fn(() => { const tt = time.mul(0.12), y = fract(ip.z.add(tt.mul(rr.w.sub(0.6)).mul(0.25))).mul(4.5), o = vec3(sin(tt.mul(3.1).add(rr.x)).mul(0.5), sin(tt.mul(4).add(rr.x.mul(2))).mul(0.2), cos(tt.mul(2.3).add(rr.x)).mul(0.5)), s = ip.w.mul(ip.w).mul(0.011).add(0.0035); const right = cameraWorldMatrix.mul(vec4(positionLocal.xy, 0, 0)).xyz; normalLocal.assign(vec3(U.sun)); return vec3(cell.x, worldMap(cell).r.add(y), cell.y).add(o).add(right.mul(s)); })();
-  pm.colorNode = vec3(0.9, 0.86, 0.72); pm.opacityNode = smoothstep(0.5, 0.1, uv().sub(0.5).length()).mul(0.55); pm.normalNode = flatNormal();
+  pm.colorNode = vec3(0.9, 0.86, 0.72); pm.opacityNode = smoothstep(0.5, 0.1, uv().sub(0.5).length()).mul(0.55).mul(U.dust); pm.normalNode = flatNormal();
   const pmesh = instMesh(qg, a, b, N, pm, false); scene.add(pmesh);
   return cols;
 }

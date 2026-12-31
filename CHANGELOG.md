@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.240.0 — 2026-12-31 (Skraj lasu: straszny las bez końca, doba i pogoda)
+
+- „Skraj lasu” 0.2.0 (`pokazy/skraj-lasu/`): drogowskaz na polanę i do strasznego lasu, który rośnie bez końca i się rozgałęzia; prosty powrót, zjawy zmieniające się w krzewy, straszne twarze, sześć nowych gatunków drzew, doba w 10 minut, pogoda i dźwięk przestrzenny. Szczegóły: `pokazy/CHANGELOG.md`, budowa: `pokazy/README.md`.
+
 ## Program 0.239.0 — 2026-12-31 (Ostatni termin: pamięć, wzrok, drzwi i sala gimnastyczna)
 
 - „Ostatni termin” 0.14.0 (`pokazy/szkola/`): pamięć własnych przeżyć z zapisem (`pamiec.js`), straż wyważa drzwi uwięzionym, limit ciszy w rozmowie, klawisze + i −.

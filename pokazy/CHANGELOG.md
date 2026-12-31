@@ -1,5 +1,15 @@
 # Zmiany
 
+## 2026-12-31 — Skraj lasu 0.2.0
+
+- Straszny las bez końca: teren, drzewa i ścieżki powstają w miarę marszu, ścieżki się rozgałęziają. Powrót jest zawsze prosty, tylko o ok. 20 m dłuższy.
+- Po każdym odwróceniu się coś się zmienia: stoi postać spleciona z korzeni (pięć rodzajów, coraz śmielsze). Z bliska płynnie rozplata się w krzew.
+- Sześć nowych gatunków: buk, osika, modrzew, jarzębina, jałowiec i suche drzewa; w głębi także kłody i pniaki.
+- Twarze w korze pojawiają się rzadziej i są straszne zamiast śmiesznych: puste oczy, zapadnięte policzki, niemy krzyk z bliska.
+- Drogowskaz na dwie strony: „Straszny las” i „Polana”.
+- Doba w 10 minut (słońce, zmierzch, księżyc, gwiazdy) i pogoda: chmury, mgła, deszcz z kałużami, burza.
+- Dźwięk przestrzenny z konkretnych miejsc: wieczorem ptaki milkną i grają świerszcze, w nocy cisza i sowy, czasem trzepot albo skradanie w liściach.
+
 ## 2026-12-30
 
 - Zacięte i zamknięte drzwi (`szkola/src/zamki.js`): uwięzieni zbierają się przy drzwiach, najwyżej dwie osoby pukają i wołają o pomoc, reszta czeka.

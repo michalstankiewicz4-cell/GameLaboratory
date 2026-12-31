@@ -144,6 +144,16 @@ const birchBark = () => bark(512, 1024, 3.2, (u, v) => {
   const m = 0.8 + n * 0.32 - thin, warm = smooth(0.5, 0.8, fbm(u * 6, v * 5, 3, 6, 5));
   return [lerp(226, 44, dark) * m, lerp(218 - warm * 16, 38, dark) * m, lerp(206 - warm * 34, 34, dark) * m, 0.6 - p * 0.45 * (0.5 + noise(u * 60, v * 60, 60, 60)) - line * 0.18 + n * 0.12, 0.72];
 });
+// buk i jarzębina: gładka, popielata, z poprzecznymi zmarszczkami i porostami
+const beechBark = () => bark(512, 512, 2.4, (u, v) => {
+  const n = fbm(u * 5, v * 9, 5, 5, 9), wr = smooth(0.66, 0.84, noise(u * 4, v * 46, 4, 46)) * smooth(0.4, 0.7, noise(u * 6, v * 12, 6, 12)), l = smooth(0.56, 0.68, fbm(u * 7, v * 7, 5, 7, 7)), g = noise(u * 150, v * 150, 150, 150);
+  const m = (0.74 + n * 0.42 + (g - 0.5) * 0.1) * (1 - wr * 0.34); return [lerp(128, 150, l) * m, lerp(126, 156, l) * m, lerp(116, 134, l) * m, 0.55 + n * 0.22 - wr * 0.4 + l * 0.05, 0.84];
+});
+// martwe drzewo: srebrne drewno bez kory, podłużne pęknięcia
+const deadBark = () => bark(512, 512, 5, (u, v) => {
+  const w = (fbm(u * 5, v * 3, 4, 5, 3) - 0.5) * 1.6, a = Math.abs(noise((((u * 22 + w) % 22) + 22) % 22, v * 2, 22, 2) - 0.5) * 2, c = smooth(0.0, 0.22, a), f = noise(u * 90, v * 7, 90, 7), rot = smooth(0.6, 0.74, fbm(u * 4, v * 5, 5, 4, 5));
+  const m = (0.42 + 0.58 * c) * (0.72 + f * 0.4) * (1 - rot * 0.5); return [122 * m, 114 * m, 104 * m, c * 0.7 + f * 0.2 - rot * 0.2];
+});
 const wood = () => bark(512, 512, 2.6, (u, v) => {
   const w = fbm(u * 3, v * 4, 3, 3, 4) * 1.4, g = noise(u * 5 + w, ((v * 40 + w * 5) % 40), 0, 40), f = noise(u * 10, v * 220, 10, 220), c = smooth(0.8, 0.9, noise(u * 4, v * 64, 4, 64));
   const m = 0.72 + 0.24 * g + 0.2 * (f - 0.5) - c * 0.4;
@@ -197,6 +207,25 @@ function broadleaf(seed, { cols, len, wr, n, oak }) {
     const col = r.pick(cols), m = 0.45 + 0.6 * t; oneLeaf(x, r, px, py, r() * 6.283, len * 0.62 * r.range(0.7, 1.2), wr, [col[0] * m, col[1] * m, col[2] * m], false);
   }
   x.restore();
+  return dilate(c);
+}
+// jarzębina: liście pierzaste (listki parami na wspólnej osi) i kiście czerwonych owoców
+function rowanLeaf() {
+  const S = 1024, c = canvas(S * 2, S), x = ctx2d(c), r = rng(91), cols = [[74, 108, 42], [88, 120, 48], [64, 96, 38], [108, 132, 52]];
+  const pinnate = (px, py, a, L, m) => { x.strokeStyle = rgb([104, 98, 58], m); x.lineWidth = Math.max(1.5, L * 0.018); x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * L, py + Math.sin(a) * L); x.stroke(); for (let i = 2; i < 9; i++) { const t = i / 8.6, bx = px + Math.cos(a) * L * t, by = py + Math.sin(a) * L * t, l = L * 0.3 * (1 - Math.abs(t - 0.55) * 0.7), k = r.pick(cols); for (const s of [-1, 1]) oneLeaf(x, r, bx, by, a + s * r.range(0.95, 1.2), l, 0.17, [k[0] * m, k[1] * m, k[2] * m], false); } const k = r.pick(cols); oneLeaf(x, r, px + Math.cos(a) * L, py + Math.sin(a) * L, a, L * 0.26, 0.17, [k[0] * m, k[1] * m, k[2] * m], false); };
+  const berries = (px, py, R, n) => { for (let i = 0; i < n; i++) { const a = r() * 6.283, q = Math.sqrt(r()) * R, bx = px + Math.cos(a) * q, by = py + Math.sin(a) * q * 0.6, m = r.range(0.7, 1.15), l = R * 0.17; x.fillStyle = rgb([176, 44, 20], m); x.beginPath(); x.arc(bx, by, l, 0, 7); x.fill(); x.fillStyle = 'rgba(255,190,150,.5)'; x.beginPath(); x.arc(bx - l * 0.3, by - l * 0.3, l * 0.28, 0, 7); x.fill(); } };
+  x.save(); x.beginPath(); x.rect(6, 0, S - 12, S); x.clip(); x.strokeStyle = 'rgb(96,84,66)'; x.lineWidth = 11; x.beginPath(); x.moveTo(S / 2, S); x.quadraticCurveTo(S * 0.47, S * 0.5, S / 2, S * 0.3); x.stroke();
+  for (let i = 0; i < 9; i++) { const t = i / 9, s = i & 1 ? 1 : -1; pinnate(S / 2 - 6, S * (0.9 - t * 0.6), -Math.PI / 2 + s * (1.15 - t * 0.85), S * r.range(0.36, 0.45), 1); } pinnate(S / 2, S * 0.32, -Math.PI / 2, S * 0.3, 1.05); berries(S * 0.5, S * 0.4, 70, 34); x.restore();
+  x.save(); x.beginPath(); x.rect(S + 8, 8, S - 16, S - 16); x.clip(); for (let i = 0; i < 210; i++) { const t = i / 210, a = r() * 6.283, q = Math.sqrt(r()) * S * 0.34 * (0.8 + 0.25 * Math.sin(a * 5)); pinnate(S * 1.5 + Math.cos(a) * q, S * 0.5 + Math.sin(a) * q, a + r.range(-0.9, 0.9), S * 0.16, 0.5 + 0.55 * t); } for (let i = 0; i < 7; i++) berries(S * (1.5 + r.range(-0.28, 0.28)), S * r.range(0.3, 0.75), 30, 16); x.restore();
+  return dilate(c);
+}
+// modrzew: miękkie pęczki krótkich igieł na cienkich gałązkach
+function larchLeaf() {
+  const S = 1024, c = canvas(S * 2, S), x = ctx2d(c), r = rng(73), cols = [[112, 140, 62], [128, 154, 70], [94, 124, 54], [146, 160, 80]];
+  const tuft = (px, py, R, m) => { for (let i = 0; i < 24; i++) { const a = r() * 6.283, l = R * r.range(0.6, 1.1); x.strokeStyle = rgb(r.pick(cols), m * r.range(0.75, 1.15)); x.lineWidth = 2.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } x.fillStyle = 'rgb(86,62,44)'; x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.fill(); };
+  const twig = (px, py, a, L, w, m, d) => { const k = Math.max(4, L / 34 | 0); for (let i = 0; i < k; i++) { a += r.range(-0.09, 0.09); const nx = px + Math.cos(a) * L / k, ny = py + Math.sin(a) * L / k; x.strokeStyle = 'rgb(104,80,58)'; x.lineWidth = w * (1 - i / k * 0.6); x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke(); px = nx; py = ny; if (d && i > 0 && r() < 0.9) twig(px, py, a + (i & 1 ? 1 : -1) * r.range(0.5, 0.95), L * r.range(0.3, 0.5) * (1 - i / k * 0.6), 3.4, m, d - 1); if (i) tuft(px, py, 34, m); } };
+  x.save(); x.beginPath(); x.rect(6, 6, S - 12, S - 6); x.clip(); twig(S / 2, S, -Math.PI / 2, S * 0.92, 8, 1, 1); x.restore();
+  x.save(); x.beginPath(); x.rect(S + 6, 6, S - 12, S - 6); x.clip(); twig(S * 1.5, S, -Math.PI / 2, S * 0.9, 9, 0.9, 2); for (let i = 0; i < 300; i++) { const t = r(), h = (1 - t) * S * 0.34; tuft(S * 1.5 + r.range(-h, h), S * (0.94 - t * 0.86), 36, r.range(0.55, 1)); } x.restore();
   return dilate(c);
 }
 function needles(seed, spruce) {
@@ -253,6 +282,10 @@ export async function makeTextures(step) {
     ['birch', () => broadleaf(21, { cols: [[92, 122, 44], [106, 136, 50], [80, 110, 42], [128, 146, 58]], len: 46, wr: 0.38, n: 3600 })],
     ['oak', () => broadleaf(34, { cols: [[70, 100, 38], [82, 112, 42], [60, 88, 36], [94, 120, 48]], len: 74, wr: 0.34, n: 2700, oak: true })],
     ['hazel', () => broadleaf(48, { cols: [[86, 118, 46], [98, 130, 52], [74, 104, 42], [116, 138, 60]], len: 78, wr: 0.42, n: 2200 })],
+    ['beechBark', beechBark], ['deadBark', deadBark],
+    ['beech', () => broadleaf(61, { cols: [[78, 112, 40], [92, 128, 46], [68, 98, 36], [118, 142, 58]], len: 64, wr: 0.36, n: 2800 })],
+    ['aspen', () => broadleaf(83, { cols: [[104, 130, 68], [120, 144, 80], [92, 118, 60], [138, 152, 92]], len: 44, wr: 0.5, n: 3600 })],
+    ['larch', larchLeaf], ['rowan', rowanLeaf],
     ['pine', () => needles(55, false)], ['spruce', () => needles(66, true)], ['fern', fern], ['flowers', flowers]];
   for (let i = 0; i < jobs.length; i++) { T[jobs[i][0]] = jobs[i][1](); step(i / jobs.length); await tick(); }
   return T;

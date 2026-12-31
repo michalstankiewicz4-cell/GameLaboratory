@@ -1,5 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { bake, height, CAR, canopyAt, SPAWN } from './world.js';
+import { bake, height, CAR, canopyAt, streamMap } from './world.js';
+import { makeTrails } from './sciezki.js';
+import { makeWeather } from './pogoda.js';
+import { makeApparitions } from './zjawy.js';
 import { makeTextures } from './textures.js';
 import { setMaps, U, SunShadows } from './shading.js';
 import { makeForest } from './trees.js';
@@ -37,39 +40,46 @@ async function boot() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(74, 1, 0.06, 900); camera.layers.enable(1);
 
   say('Rzeźbię teren i ścieżkę', 0.03); await tick();
-  const world = bake(); say('Maluję korę, liście i ściółkę', 0.12); await tick();
+  const trails = makeTrails(Date.now() & 0xffff), world = bake(); say('Maluję korę, liście i ściółkę', 0.12); await tick();
   const T = await makeTextures(f => say('Maluję korę, liście i ściółkę', 0.12 + f * 0.4)); setMaps(world, T.noise);
   say('Sadzę las', 0.54); await tick();
   const cube = new THREE.CubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  const { sky, sun } = makeSky(scene); sun.shadow.shadowNode = null;
+  const S = makeSky(scene), { sky, sun } = S; sun.shadow.shadowNode = null;
   const shadows = new SunShadows(sun, opt.sh, true); sun.shadow.shadowNode = shadows;
-  makeTerrain(T, scene); const forest = makeForest(T, scene, opt); say('Sieję trawę i paprocie', 0.68); await tick();
+  const floor = makeTerrain(T, scene), forest = makeForest(T, scene, opt); say('Sieję trawę i paprocie', 0.68); await tick();
   makeGrass(T, scene, opt); makeLitter(T, scene, opt); const logs = makeUndergrowth(T, scene, forest);
   say('Stawiam domek i auto', 0.76); await tick();
   const before = scene.children.length; makeHouse(T, scene, cube.texture); makeCar(scene, cube.texture); const extras = makeProps(T, scene);
-  const audio = makeAudio(), solid = [...forest.colliders, ...logs, ...extras], player = makePlayer(camera, renderer.domElement, solid, audio.step);
-  const slime = makeSlime(scene, cube.texture, shadows, audio, solid), faces = makeFaces(T, scene, forest, audio);
+  const audio = makeAudio(), solid = [...forest.solids, ...logs, ...extras], player = makePlayer(camera, renderer.domElement, [...logs, ...extras], audio.step, forest.around);
+  const slime = makeSlime(scene, cube.texture, shadows, audio, solid), faces = makeFaces(T, scene, forest, audio), ghosts = makeApparitions(T, scene, forest, audio);
+  const envs = new Set(); scene.traverse(o => { for (const m of [o.material].flat()) if (m?.envMap === cube.texture) envs.add(m); }); const weather = makeWeather(scene, S, [...envs]);
 
   // odbicia w lakierze i szybach: jednorazowe zdjęcie otoczenia auta
   say('Fotografuję odbicia do lakieru i szyb', 0.82); await tick();
   const cp = new THREE.Vector3(CAR.x, height(CAR.x, CAR.z) + 1.5, CAR.z), dir = new THREE.Vector3(0, 0, -1);
-  U.cam.value.copy(cp); sky.position.copy(cp); forest.update(cp, true); shadows.update(cp, dir, true);
+  U.cam.value.copy(cp); floor(cp); sky.position.copy(cp); forest.update(cp, true); shadows.update(cp, dir, true);
   const cc = new THREE.CubeCamera(0.3, 900, cube); cc.position.copy(cp); scene.add(cc);
   const late = scene.children.slice(before); late.forEach(o => { o.userData.v = o.visible; o.visible = false; });
   cc.update(renderer, scene); late.forEach(o => { o.visible = o.userData.v; }); scene.remove(cc); cube.texture.needsPMREMUpdate = true;
 
   const post = makePost(renderer, scene, camera, shadows, opt);
   let k = 1; const resize = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, opt.max) * opt.scale * k); renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w > h ? 74 : 88; camera.updateProjectionMatrix(); };
-  addEventListener('resize', resize); resize();
+  addEventListener('resize', resize); resize(); forest.update(new THREE.Vector3(player.x, player.y, player.z), true);
 
   const look = new THREE.Vector3(); let frame = 0;
+  // poza kadrem: za plecami albo bardzo daleko; tylko tam świat wolno zmieniać
+  const hidden = (x, z, far = 95) => { const dx = x - player.x, dz = z - player.z, d = Math.hypot(dx, dz); return d > far || (d > 5 && (-Math.sin(player.cy) * dx - Math.cos(player.cy) * dz) / d < 0.2 && (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / d < 0.2); };
   function step(dt) {
-    player.update(dt); slime.update(dt, player); faces.update(dt, player); camera.updateMatrixWorld(); U.cam.value.copy(camera.position); U.frame.value = frame++ % 64; sky.position.copy(camera.position);
-    camera.getWorldDirection(look); look.y = 0; look.normalize(); forest.update(camera.position); shadows.update(camera.position, look, frame < 3);
+    player.update(dt); slime.update(dt, player); faces.update(dt, player); weather.update(dt); weather.show();
+    const grown = trails.update(dt, player.x, player.z, hidden); if (trails.changed.length) { forest.touch(trails.changed); trails.changed.length = 0; }
+    if (grown) grown.forEach((p, i) => { if (i % 3 === 1) forest.grow(i % 2 ? 'hazel' : 'juniper', p[0] + Math.sin(i * 7) * 0.5, p[1] + Math.cos(i * 5) * 0.5, 0.5 + (i * 0.37 % 0.5)); }); // dawna ścieżka zarasta
+    if (!forest.busy) streamMap(renderer, player.x, player.z, 2, hidden); ghosts.update(dt, player, hidden);
+    camera.updateMatrixWorld(); U.cam.value.copy(camera.position); U.frame.value = frame++ % 64; sky.position.copy(camera.position); floor(camera.position);
+    camera.getWorldDirection(look); look.y = 0; look.normalize(); forest.update(camera.position, false, hidden); shadows.update(camera.position, look, frame < 3, dt);
     post.lens.yawRate.value = Math.max(-0.05, Math.min(0.05, player.vyaw * 0.007)); post.render(dt);
-    audio.update(dt, player.t, canopyAt(player.x, player.z), player.breath);
+    audio.update(dt, { x: camera.position.x, y: camera.position.y, z: camera.position.z, gy: player.y, yaw: player.cy, pitch: player.cp, t: player.t, hour: weather.hour, forest: canopyAt(player.x, player.z), breath: player.breath, wind: weather.wind, rain: weather.rain, wet: weather.wet, thunder: weather.thunder, dread: ghosts.dread, trees: forest.trees });
   }
-  window.__app = { THREE, renderer, scene, camera, player, slime, faces, forest, shadows, post, step, U, opt };
+  window.__app = { THREE, trails, weather, ghosts, hidden, streamMap, renderer, scene, camera, player, slime, faces, forest, shadows, post, step, U, opt };
   say('Kompiluję shadery', 0.9); await tick(); await tick();
   if (location.hash === '#test') { window.__ready = true; return; }
   step(0.016); await tick(); step(0.016); say('', 1);
@@ -83,12 +93,12 @@ async function boot() {
   addEventListener('keydown', e => { if (e.code === 'KeyM') audio.toggle(); if (e.code === 'KeyH') $('hud').hidden = !$('hud').hidden; if (e.code === 'KeyF') { const f = post.lens.fx; f.value = f.value ? 0 : 1; post.lens.k.value = f.value ? 0.42 : 0.05; } });
 
   // zegar kamery i pilnowanie płynności: obraz schodzi z rozdzielczości, zanim zacznie rwać
-  const t0 = Date.UTC(2026, 7, 14, 14, 32, 7), begin = performance.now(); let last = begin, acc = 0, n = 0, hold = 0;
+  let last = performance.now(), acc = 0, n = 0, hold = 0;
   renderer.setAnimationLoop(now => {
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw)); step(dt);
     if (raw < 0.5) { acc += raw; n++; }
     if (acc > 1.5) { const ms = acc / n * 1000; $('fps').textContent = `${Math.round(1000 / ms)} kl./s`; if (hold > 0) hold--; else if (ms > 25 && k > 0.55) { k *= 0.87; resize(); hold = 2; } acc = n = 0; }
-    $('clock').textContent = new Date(t0 + now - begin).toISOString().slice(0, 19).replace('T', ' ');
+    $('clock').textContent = weather.text();
   });
 }
 boot().catch(e => { console.error(e); $('load').hidden = true; $('err').hidden = false; $('err').textContent = e.message; });

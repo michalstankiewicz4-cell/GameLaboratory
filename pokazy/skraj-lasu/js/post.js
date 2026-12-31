@@ -7,7 +7,6 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { U, ign, hash, worldMap, noiseLod } from './shading.js';
-import { SUN } from './world.js';
 
 const LUM = vec3(0.2126, 0.7152, 0.0722);
 
@@ -27,13 +26,13 @@ export function makePost(renderer, scene, camera, shadows, opt) {
     const vp = getViewPosition(p, z.min(0.99999), pInv), wp = cWorld.mul(vec4(vp, 1)).xyz, ray = wp.sub(U.cam).toVar(), d = select(sky, float(420), length(ray)).toVar(); ray.assign(ray.normalize());
     if (aoTex) c.mulAssign(select(sky, float(1), mix(1, aoTex.sample(p).r.pow(1.15), smoothstep(70, 30, d).mul(0.88))));
     // rozproszenie w powietrzu: bliskie smugi próbkują mapę cieni, dal jest zamglona równo
-    const mu = dot(ray, vec3(SUN)), g = 0.76, ph = float((1 - g * g) * 0.0796).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5)).add(0.035);
+    const mu = dot(ray, U.sun), g = 0.76, ph = float((1 - g * g) * 0.0796).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5)).add(0.035);
     const S = shadows.defs[1], n = opt.rays, reach = min(d, 48), lit = float(0).toVar(), j = ign(screenCoordinate.xy.add(U.frame.mul(5.31)));
     if (n) { Loop({ start: int(0), end: int(n), type: 'int', condition: '<' }, ({ i }) => { const q = U.cam.add(ray.mul(reach.mul(float(i).add(j).div(n)))), s = S.matrix.mul(vec4(q, 1)).xyz; lit.addAssign(texture(S.depth, vec2(s.x, s.y.oneMinus())).compare(s.z.sub(0.001)).mul(exp(max(q.y.sub(U.cam.y).sub(1), 0).mul(-0.06)))); }); lit.divAssign(n); } else lit.assign(0.35);
-    const beta = hazeK.mul(0.0013), tr = exp(d.mul(beta).negate()), inside = worldMap(U.cam.xz).g;
-    const amb = vec3(0.62, 0.78, 1.0).mul(mix(1.35, 0.75, inside)), sunC = U.sunColor;
-    const near = sunC.mul(ph).mul(lit).mul(reach).mul(beta).mul(mix(1.0, 3.2, inside)), farS = sunC.mul(ph).mul(max(d.sub(48), 0)).mul(beta).mul(0.3);
-    const hz = select(sky, float(0.12), tr.oneMinus());
+    const beta = hazeK.mul(U.fog.mul(U.fog).mul(0.075).add(U.rain.mul(0.006)).add(0.0013)), tr = exp(d.mul(beta).negate()), inside = worldMap(U.cam.xz).g;
+    const amb = U.amb.mul(mix(1.35, 0.75, inside)), sunC = U.sunColor;
+    const near = sunC.mul(ph).mul(lit).mul(exp(reach.mul(beta).negate()).oneMinus()).mul(mix(1.0, 3.2, inside)), farS = sunC.mul(ph).mul(exp(max(d.sub(48), 0).mul(beta).negate()).oneMinus()).mul(0.3);
+    const hz = select(sky, U.fog.mul(1.5).add(U.rain.mul(0.45)).add(0.12).clamp(0, 0.97), tr.oneMinus());
     c.assign(mix(c, amb, hz).add(near).add(select(sky, vec3(0), farS)));
     return vec4(c, 1);
   })();
@@ -50,7 +49,7 @@ export function makePost(renderer, scene, camera, shadows, opt) {
   exMat.fragmentNode = Fn(() => {
     const s = float(0).toVar(), w = float(0).toVar();
     Loop({ start: int(0), end: int(24), type: 'int', condition: '<' }, ({ i }) => { Loop({ start: int(0), end: int(14), type: 'int', condition: '<', name: 'j' }, ({ j }) => { const p = vec2(float(i).add(0.5).div(24), float(j).add(0.5).div(14)), k = exp(length(p.sub(vec2(0.5, 0.54)).mul(vec2(1.5, 1.7))).pow(2).mul(-2.4)); s.addAssign(lumT.sample(p).level(0).r.mul(k)); w.addAssign(k); }); });
-    const target = s.div(w).negate().add(log2(float(0.135))).clamp(-5, 2.6), old = hist.sample(vec2(0.5)).level(0).r;
+    const target = s.div(w).negate().add(log2(float(0.135))).sub(U.expo.mul(1.35)).clamp(-5, mix(2.6, 4.3, U.expo)), old = hist.sample(vec2(0.5)).level(0).r;
     return vec4(mix(old, target, rate), 0, 0, 1);
   })();
   copyMat.fragmentNode = texture(exB.texture).sample(vec2(0.5)).level(0);
@@ -81,6 +80,10 @@ export function makePost(renderer, scene, camera, shadows, opt) {
     const c = mix(vec3(l0), mix(c0, blur.sub(dot(blur, LUM)).add(l0), 0.6), 0.86).add(sharp).toVar();
     // tania matryca: zimno-zielone cienie, żółtawe światła, podniesiona czerń
     const l = dot(c, LUM); c.mulAssign(mix(vec3(0.95, 1.03, 1.0), vec3(1.025, 1.005, 0.955), smoothstep(0.1, 0.75, l))); c.assign(c.mul(0.985).add(vec3(0.007, 0.01, 0.011)));
+    // nocą oko i matryca prawie nie widzą barw
+    c.assign(mix(c, vec3(dot(c, LUM)).mul(vec3(0.80, 0.93, 1.12)), U.expo.mul(0.72)));
+    // głąb strasznego lasu odbiera barwy i domyka kadr
+    c.assign(mix(c, vec3(dot(c, LUM)).mul(vec3(0.93, 0.99, 1.0)), U.dread.mul(0.34))); c.mulAssign(U.dread.mul(-0.10).add(1));
     const rr = length(p.sub(0.5).mul(vec2(mix(asp, 1.35, 0.5), 1.12))); c.mulAssign(smoothstep(1.12, 0.45, rr).mul(0.62).add(0.38));
     // szum: drobny + kolorowe plamy, silniejszy w cieniach i przy podbitej czułości
     const fr = U.frame, g1 = hash(screenCoordinate.xy.add(fr.mul(vec2(17.3, 9.1)))), g2 = hash(screenCoordinate.xy.add(fr.mul(vec2(5.7, 23.9))).add(91)), cell = floor(screenCoordinate.xy.div(2)).add(fr.mul(vec2(3.1, 7.7)));

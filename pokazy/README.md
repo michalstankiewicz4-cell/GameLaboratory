@@ -29,7 +29,7 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 | [`szkola/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/szkola/) | „Ostatni termin” (18+): gra z widokiem z oczu, czarna komedia — tydzień na uczelni z ukrytym złoczyńcą; 150 osób z planem zajęć, celami, nastrojami, relacjami i pamięcią, wykłady z prawdziwą treścią, WF, alarmy, szatnia z numerkami, pułapki, walka i policja; po polsku i angielsku | three.js |
 | [`billboard/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/billboard/) | „Billboard: 365 dni zimy”: gra z widokiem z oczu — zamarznięta autostrada, przeszukiwanie aut i pokój ukryty w billboardzie; śnieg narasta przez 365 dni; po polsku i angielsku | samo WebGL 2 |
 | [`ziemia/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/ziemia/) | Ziemia w skali 1:1 | samo WebGL 2 |
-| [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: las, łąka, domek, terenówka, skaczący slajm, twarze w korze | three.js, WebGPU |
+| [`skraj-lasu/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/skraj-lasu/) | Spacer z kamerą nasobną: polana z domkiem i straszny las bez końca, zjawy zmieniające się w krzewy, twarze w korze, slajm, doba w 10 minut, pogoda, dźwięk przestrzenny | three.js, WebGPU |
 | [`pikselowy-spacer/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/pikselowy-spacer/) | Pikselowy bohater na łące: chód, zamach mieczem, kamera za bohaterem, widok postaci głębia / izo, generator arkusza PNG z testem animacji, podpisami i zapisem wybranych klatek | samo WebGL 2 |
 | [`swiat-z-funkcji/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/swiat-z-funkcji/) | „Świat z funkcji, kątów i powierzchni”: jaszczurka i drzewo z samych wzorów, krok po kroku, z suwakami, i przemiana drzewa w jaszczurkę; po polsku i angielsku | samo WebGL 2 |
 | [`siedem-sposobow/`](https://michalstankiewicz4-cell.github.io/GameLaboratory/pokazy/siedem-sposobow/) | „Siedem sposobów na kształt”: bryły bez ręcznego modelowania — z sił, z rosnącego brzegu, z reakcji i dyfuzji, z reguł, z hodowli, z rysunku i ze zdjęć; po polsku i angielsku | samo WebGL 2 |
@@ -48,7 +48,20 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
 - `billboard/` to artefakt „Billboard: 365 dni zimy” (wersja 1798599434-e0cf), ułożony jak reszta: style z `index.html` są w `css/styl.css`, kod w `src/`. Zmienione tylko: czcionka
   Overpass z `lib/fonts/` zamiast z sieci, nazwy zapisów (`gameLab.pokazy.billboard.…`) i opis strony. Nie działa wprost z dysku, bo kod to moduły ES. Shadery nieba, światła
   i chmur (`billboard/src/kraina-glsl.js`) pochodzą z wersji WebGL 2 „Krainy wulkanu”. Zapis gry jest w przeglądarce, więc postęp z artefaktu na claude.ai tu nie przechodzi.
-- `skraj-lasu/` jest w układzie, w jakim przyszedł: style w `index.html`, kod w `js/`. Zmienione tylko: three.js z `lib/` zamiast z sieci i nazwa zapisu.
+- `skraj-lasu/` jest w układzie, w jakim przyszedł: style w `index.html`, kod w `js/`. Od 0.2.0 (właściciel, 2026-12-31) rozwijany tutaj:
+  - **Las bez końca.** Mapa świata (`world.js`: wysokość, cień koron, ścieżka, trawa) to okno 360 × 360 m zawijane wokół gracza; `streamMap` liczy ją kafelkami 11,25 m tam, dokąd
+    idzie. Drzewa, paprocie, kamienie, kłody i pniaki sadzi `trees.js` w kwadratach 24 m, zawsze tak samo dla tych samych współrzędnych; siatka terenu idzie za kamerą.
+    Na wschód od `GATE` (x ≈ −60) zostaje pierwotny las, łąka i domek.
+  - **Ścieżki** (`sciezki.js`). Przed graczem rosną odcinki z odnogami, a za nim zostaje tylko ślad, którym przyszedł. W śladzie jest jeden objazd, więc powrót jest o ok. 20 m
+    dłuższy od drogi w głąb; dawny kawałek zarasta.
+  - **Zmiany tylko poza kadrem.** `hidden(x, z)` w `main.js` mówi, czego kamera nie widzi; ścieżki, drzewa i kafelki mapy zmieniają się wyłącznie tam.
+  - **Zjawy** (`zjawy.js`). Zawsze jedna czeka za plecami gracza. Postać i krzew to te same pędy w dwóch położeniach (`position` i `posB`), a przejście liczy shader z odległości.
+    Nowa zjawa = wpis w `POSES` i `PLANTS`. Karta przyjmuje najwyżej 8 buforów wierzchołków, dlatego część danych jedzie w czwartych składowych.
+  - **Twarze** (`faces.js`): 12 liczb na wyraz (`MINY`), jedna twarz naraz, co 28–60 s.
+  - **Doba i pogoda** (`pogoda.js`): 600 s na dobę, tor słońca dla 52° szerokości i połowy sierpnia, księżyc w pełni. Stany w `STATES`, przejścia płynne. Kierunek światła to
+    `SUN` zmieniany w miejscu, a każda kaskada cienia dogania go osobno.
+  - **Dźwięk** (`audio.js`): każdy odgłos ma miejsce w świecie (HRTF, `spot`). Ptaki milkną wieczorem po kolei, grają świerszcze, a nocą są tylko sowy; czasem trzepot albo
+    kroki w liściach, które zamierają, gdy się na nie spojrzy.
 - `pikselowy-spacer/` to jeden plik `index.html`, taki sam jak artefakt „Pikselowy spacer” (inna jest tylko nazwa zapisu); działa także otwarty wprost z dysku. Bohater jest
   bryłą SDF liczoną w shaderze i pikselizowaną, więc arkusz PNG powstaje dla dowolnego kierunku. W przeglądarce zapisuje tylko
   nazwę postaci i styl kierunków (`gameLab.pokazy.pikselowy-spacer.podpisy`).

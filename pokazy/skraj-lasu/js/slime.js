@@ -66,7 +66,7 @@ export function makeSlime(scene, env, shadows, audio, colliders) {
   // światło rozproszone w galarecie: mocne pod słońce, przy brzegach i u dołu
   const view = positionWorld.sub(cameraPosition).normalize(), fwd = dot(view, vec3(U.sun)).clamp().pow(3), low = smoothstep(1.1, 0, positionWorld.y.sub(now.pose.y)).mul(0.5).add(0.5);
   const glow = U.sunColor.mul(vec3(0.011, 0.038, 0.005)).mul(lit).mul(fwd.mul(1.7).add(0.42)).mul(low).mul(film.g.mul(0.5).add(0.75));
-  gel.emissiveNode = glow.add(vec3(0.012, 0.046, 0.009).mul(canopyAO(1)).mul(low)).add(vec3(0.04, 0.11, 0.025).mul(nv.oneMinus().pow(3)).mul(canopyAO(1)));
+  gel.emissiveNode = glow.add(vec3(0.012, 0.046, 0.009).mul(canopyAO(1)).mul(low).add(vec3(0.04, 0.11, 0.025).mul(nv.oneMinus().pow(3)).mul(canopyAO(1))).mul(U.day.mul(0.96).add(0.04)));
   gel.maskShadowNode = ign(screenCoordinate.xy).greaterThan(0.42); // galareta przepuszcza część światła
   const body = new THREE.Mesh(sph, gel); body.castShadow = true;
 
@@ -108,7 +108,7 @@ export function makeSlime(scene, env, shadows, audio, colliders) {
     st.s = ahead; st.from = [st.x, height(st.x, st.z), st.z]; st.to = [x, height(x, z), z]; st.yaw0 = st.yaw; let y1 = Math.atan2(-(z - st.z), x - st.x); while (y1 - st.yaw > Math.PI) y1 -= 2 * Math.PI; while (y1 - st.yaw < -Math.PI) y1 += 2 * Math.PI; st.yaw1 = y1;
     st.air = true; st.t = 0; st.sv += 6.4; st.dv += 3.4; st.T = AIR * lerp(0.94, 1.06, Math.random()); sound('jump', player);
   }
-  function sound(kind, pl) { const dx = st.x - pl.x, dz = st.z - pl.z, d = Math.hypot(dx, dz), c = Math.cos(pl.yaw), q = Math.sin(pl.yaw); if (d < 34) audio.slime(kind, 1 / (1 + d * d * 0.045), clamp((dx * c - dz * q) / Math.max(d, 1), -1, 1) * 0.8); }
+  function sound(kind, pl) { if (Math.hypot(st.x - pl.x, st.z - pl.z) < 34) audio.slime(kind, st.x, st.y + 0.5, st.z); }
 
   function sim(dt, player) {
     if (player.active) st.go = true;
@@ -133,7 +133,7 @@ export function makeSlime(scene, env, shadows, audio, colliders) {
     // nie wejdziesz w niego: odpycha i trzęsie się
     const dx = player.x - st.x, dz = player.z - st.z, d = Math.hypot(dx, dz), R = RAD + 0.4; if (d < R && d > 1e-3 && st.y - height(st.x, st.z) < 0.9) { player.x = st.x + dx / d * R; player.z = st.z + dz / d * R; if (st.wob < 0.35) { st.wob = 0.7; st.sv -= 1.4; sound('poke', player); } }
     const up = st.y - height(st.x, st.z), k = (up + 0.55) / U.sun.value.y; at.value.set(st.x - U.sun.value.x * k, 0, st.z - U.sun.value.z * k); strength.value = 1 / (1 + up * 0.9);
-    U.slime.value.set(st.x, up, st.z); gel.envMapIntensity = lerp(1, 0.45, canopyAt(st.x, st.z));
+    U.slime.value.set(st.x, up, st.z); gel.envMapIntensity = lerp(1, 0.45, canopyAt(st.x, st.z)) * lerp(0.015, 1, U.day.value);
   }
   push(); return { update, st, total, A, B, pt };
 }

@@ -1,4 +1,4 @@
-// Dodatki przy ścieżce: ruina ceglanego murku, ławka w lesie i strzałka „kierunek zwiedzania”.
+// Dodatki przy ścieżce: ruina ceglanego murku, ławka w lesie i drogowskaz na dwie strony: straszny las i polana.
 import * as THREE from 'three/webgpu';
 import { vec2, vec3, texture, uv, attribute, positionWorld, normalMap, mix, smoothstep, varying } from 'three/tsl';
 import { Parts } from './house.js';
@@ -6,18 +6,17 @@ import { height, PROPS } from './world.js';
 import { rng, noise, smooth, clamp, lerp } from './util.js';
 import { noiseAt, canopyAO, mossy } from './shading.js';
 
-// strzałka: tekstura z napisem, górna połowa = przód, dolna = tył
-const BW = 1.5, BH = 0.44, TIP = 0.3;
+// dwie deski: w teksturze kolejno przód i tył pierwszej, przód i tył drugiej
+const BW = 1.5, BH = 0.36, TIP = 0.27, NAPISY = ['POLANA', 'STRASZNY LAS'];
 function signTexture() {
-  const W = 1536, H = 450, c = document.createElement('canvas'); c.width = W; c.height = H * 2;
+  const W = 1536, H = 368, c = document.createElement('canvas'); c.width = W; c.height = H * 4;
   const x = c.getContext('2d'), r = rng(17);
-  for (let s = 0; s < 2; s++) {
-    const y0 = s * H, mid = W * (0.5 + (s ? 1 : -1) * TIP / BW * 0.36);
+  for (let k = 0; k < 4; k++) {
+    const s = k & 1, y0 = k * H, mid = W * (0.5 + (s ? 1 : -1) * TIP / BW * 0.36);
     x.fillStyle = 'rgb(38,66,46)'; x.fillRect(0, y0, W, H);
     for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '18,34,24' : '70,98,72'},${r.range(0.04, 0.16)})`; x.fillRect(r() * W, y0 + r() * H, r.range(80, 700), r.range(1, 5)); }
     x.fillStyle = 'rgb(236,228,200)'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '700 158px "Barlow Condensed","Arial Narrow",Arial,sans-serif';
-    x.fillText('KIERUNEK', mid, y0 + H * 0.31, W * 0.7); x.fillText('ZWIEDZANIA', mid, y0 + H * 0.71, W * 0.7);
+    x.font = '700 216px "Barlow Condensed","Arial Narrow",Arial,sans-serif'; x.fillText(NAPISY[k >> 1], mid, y0 + H * 0.53, W * 0.72);
     // łuszcząca się farba odsłania drewno
     for (let i = 0; i < 420; i++) { const e = r() < 0.6, px = r() * W, py = e ? (r() < 0.5 ? r() * r() * 46 : H - r() * r() * 46) : r() * H, q = r.range(1, e ? 9 : 3.5); x.fillStyle = `rgba(${r.pick(['126,108,86', '98,82,64', '146,130,106'])},.85)`; x.beginPath(); x.ellipse(px, y0 + py, q * r.range(1, 4), q * 0.6, 0, 0, 7); x.fill(); }
   }
@@ -86,10 +85,12 @@ export function makeProps(T, scene) {
   P.add('wood', new THREE.CylinderGeometry(0.05, 0.062, 2.35, 12), M4().makeTranslation(-0.22, 0.85, 0), [0.25, 0.205, 0.155]);
   P.add('wood', new THREE.ConeGeometry(0.056, 0.07, 12), M4().makeTranslation(-0.22, 2.06, 0), [0.23, 0.19, 0.14]);
   const sh = new THREE.Shape(); sh.moveTo(-BW / 2, -BH / 2); sh.lineTo(BW / 2 - TIP, -BH / 2); sh.lineTo(BW / 2, 0); sh.lineTo(BW / 2 - TIP, BH / 2); sh.lineTo(-BW / 2, BH / 2); sh.closePath();
-  const ar = new THREE.ExtrudeGeometry(sh, { depth: 0.028, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1 }), ap = ar.attributes.position, an = ar.attributes.normal, au = ar.attributes.uv;
-  for (let i = 0; i < ap.count; i++) { const u = clamp(ap.getX(i) / BW + 0.5, 0.004, 0.996), v = clamp(ap.getY(i) / BH + 0.5, 0.01, 0.99), back = an.getZ(i) < -0.5; au.setXY(i, back ? 1 - u : u, (back ? v : v + 1) / 2); }
-  P.add('sign', ar, M4().makeTranslation(0.12, 1.66, 0.056));
-  for (const y of [1.55, 1.77]) P.add('metal', new THREE.CylinderGeometry(0.013, 0.013, 0.008, 10).rotateX(Math.PI / 2), M4().makeTranslation(-0.22, y, 0.092), [0.32, 0.3, 0.27]);
+  [[1.78, 0], [1.36, 1]].forEach(([y, k]) => { // druga deska to ta sama strzałka obrócona o 180°
+    const ar = new THREE.ExtrudeGeometry(sh, { depth: 0.028, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1 }), ap = ar.attributes.position, an = ar.attributes.normal, au = ar.attributes.uv;
+    for (let i = 0; i < ap.count; i++) { const u = clamp(ap.getX(i) / BW + 0.5, 0.004, 0.996), v = clamp(ap.getY(i) / BH + 0.5, 0.01, 0.99), back = an.getZ(i) < -0.5; au.setXY(i, back ? 1 - u : u, 1 - (k * 2 + (back ? 1 : 0) + 1 - v) / 4); }
+    const m = M4().makeRotationZ(k ? -0.035 : 0.02); if (k) m.multiply(M4().makeRotationY(Math.PI)).multiply(M4().makeTranslation(0, 0, -0.028)); m.setPosition(k ? -0.5 : 0.12, y, k ? 0.084 : 0.056);
+    P.add('sign', ar, m); for (const q of [-0.09, 0.09]) P.add('metal', new THREE.CylinderGeometry(0.013, 0.013, 0.008, 10).rotateX(Math.PI / 2), M4().makeTranslation(-0.22, y + q, 0.092), [0.32, 0.3, 0.27]);
+  });
   cols.push([S.x, S.z, 0.32]);
 
   // --- materiały ---
