@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.247.1 — 2027-01-01 (Bez nieużywanych dodatków Three.js)
+
+- Usunięte pięć dodatków Three.js, których nic nie wczytywało: `UnrealBloomPass`, `Pass`, `FXAAShader`, `CopyShader`, `LuminosityHighPassShader` (`vendor/three/addons/`).
+
 ## Program 0.247.0 — 2027-01-01 (Oddech jaszczurek, podział kuźni, przedmiotów, Warsztatu i API)
 
 - **Zwinka i kameleon oddychają**: boki rozchylają się przy wdechu o tyle, ile wynika z objętości jednego oddechu (pomiary jaszczurek) i kształtu tułowia: 2,3% i 1,7% szerokości. Zwinka w biegu prawie nie oddycha. Wcześniej oddech był liczony, ale niczego nie poruszał. Źródła: `docs/labs/reptiles/`.
