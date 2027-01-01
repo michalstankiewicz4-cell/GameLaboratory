@@ -59,3 +59,7 @@ Telefon ma wyglądać jak prawdziwy smartfon.
 ## Spray (właściciel, 2027-01-01)
 
 Farba w sprayu i malowanie po ścianach, oknach i innych rzeczach.
+
+## Upadek przy ścianie (właściciel, 2027-01-02)
+
+Kto upada albo leży przy ścianie, układa się wzdłuż niej, a ręce i nogi nie wchodzą w mur, meble ani drzwi. Ręce i barki osób, które stoją i chodzą, są już gotowe (`src/styk.js`).
