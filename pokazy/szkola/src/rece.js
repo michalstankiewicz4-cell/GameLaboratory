@@ -20,7 +20,7 @@ export function init() { const mk = MK =  (k, f) => { const g = new Geo(); f(g);
   camera.add(view); view.position.set(.26, -.24, -.5); }
 const KOL = { sen: '#5b7fd3', bieg: '#a8762c', wym: '#6fae45', smierc: '#7a1f4a' };
 export const eye = () => camera.getWorldDirection(dir) && camera.getWorldPosition(new V());
-export const has = (k) => G.tools.includes(k); export function give(k) { if (!has(k)) G.tools.push(k); equip(k); D.play('klik'); }
+export const has = (k) => G.tools.includes(k); export function give(k) { if (!has(k)) { G.tools.push(k); ui.wzial?.(k); } equip(k); D.play('klik'); }
 export function equip(k) { if (G.hand) drop(); G.tool = k; show(); } export function cycle() { if (G.hand) { drop(); return; } const T = [null, ...G.tools], i = T.indexOf(G.tool); equip(T[(i + 1) % T.length]); }
 /* piłka, kanapka, butelka, samolot i taca mają wspólny model z rzeczami ludzi: w ręku gracza ustawia się go tu */
 const TRZYMA = { pilka: [0, -.06, -.06, 0, 0, 0], kanapka: [0, .02, 0, .35, 0, 0], butelka: [0, .02, 0, 0, 0, 0], samolot: [-.02, .07, -.04, .1, PI, .12], taca: [-.22, .02, -.08, 0, 0, 0] };

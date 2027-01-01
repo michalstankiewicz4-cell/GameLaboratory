@@ -179,6 +179,17 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 - Kto widzi znak w pobliżu, zwalnia do 0,75 m/s (uciekający do 1,9 m/s), więc się nie ślizga. Poślizgnąć się można od 2,2 m/s.
 - **Zatkana umywalka**: pan Henryk, dozorca, odtyka ją, gdy sam zobaczy, że się przelewa, albo gdy ktoś mu o tym powie lub, z pracowników, zadzwoni. Zajmuje mu to dwie i pół minuty gry.
 
+## Rzeczy w rękach i drobne wspomnienia (`src/rzeczy.js`)
+
+- Każda rzecz ma tagi: ostre, broń, ciężkie, ogień, włamanie, trucizna i inne. Reakcja zależy od tagu i osoby, więc młotek u dozorcy jest zwykły, a u studenta nie.
+- Kto to zobaczy z bliska, ten zapamiętuje, kto co podniósł, trzymał albo odłożył, a także kto biegł po budynku. Każdy ma do 40 takich wspomnień z jednego dnia.
+- Student pyta, po co Ci to, a przy nożu albo innej broni może się odsunąć. Pracownik każe rzecz oddać. Kto po 14 sekundach dalej trzyma ją na widoku, idzie do dziekana.
+- Pracownik, który widział, jak coś zabierasz, a potem spotyka Cię z pustymi rękami, prosi o pokazanie plecaka. Odmowa to dziekan.
+- **Na przesłuchaniu** świadek mówi też o drobnych wspomnieniach, które pasują do sprawy: „O 9:36 podniósł młotek”. Takiej osobie policjant każe pokazać kieszenie
+  albo plecak. Pasująca rzecz obciąża o 0,7, odmowa o 0,3.
+- **Sama obecność** waży tym mniej, im więcej osób było na miejscu. Tak samo bieg, bo po zbrodni ucieka wiele osób.
+- **Do wskazania** policjant podaje tylko tych, którzy naprawdę byli wtedy w pobliżu. Potem pyta świadków, czy to prawda. Gdy ktoś widział tę osobę gdzie indziej, obciąża to Ciebie.
+
 ## Gdy ktoś kogoś bije (`src/przemoc.js`)
 
 - Ciosy bez przerwy dłuższej niż półtorej minuty to jedno zajście. Każdy świadek decyduje raz, według odwagi, strachu, stosunku do ofiary, broni i tego, co już dziś widział:

@@ -41,6 +41,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `lacznosc.js` | kto do kogo może zadzwonić (`moze`), telefon (`zadzwon`), wiadomości i to, kto je zna (`wiesc`, `zna`, `dowiedz`, `slysza`) |
 | `wydzial.js` | zastępstwa, odwołane zajęcia i kartki na drzwiach, zamknięty budynek, rozmowy studentów z dziekanem, minuta ciszy |
 | `sluzby.js` | gaszenie przez pracowników, telefon po straż, pomoc nieprzytomnym, rozdzielanie bójek, policjant wobec przemocy |
+| `rzeczy.js` | tagi przedmiotów, drobne wspomnienia (`zauwaz`, `doSprawy`, `zdanie`), reakcje na trzymanie i prośba o pokazanie plecaka |
 | `przemoc.js` | zajścia (kto kogo bije), decyzja świadka `swiadek`, kadra, telefon na policję i jej interwencja, chwyt od tyłu, ofiara u pielęgniarki |
 | `reakcje.js` | śmiech, radość, panika i złość: `reaguj(osoba, rodzaj, { kto })`; animacja w `emocja` (`ludzie.js`) |
 | **Uczelnia** | |

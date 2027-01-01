@@ -1,5 +1,14 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.23.0
+
+- **Tagi przedmiotów** (właściciel): reakcja zależy od cechy rzeczy, osoby i miejsca.
+- **Drobne wspomnienia** (właściciel): podniesienie, trzymanie, odłożenie i bieg, z godziną i miejscem.
+- **Rewizja** (właściciel) u policji, a u pracowników prośba o pokazanie plecaka.
+- **Sama obecność** obciąża tym mniej, im więcej osób było na miejscu.
+- **Wskazanie winnego** (właściciel): na liście są tylko osoby, które naprawdę były w pobliżu, a policjant pyta potem świadków, czy to prawda.
+- Telefon na 112 nie przepada, gdy przewijasz czas.
+
 ## 2027-01-01 — Ostatni termin 0.22.0
 
 - **Świadkowie** (właściciel): każdy decyduje według odwagi, strachu, stosunku do ofiary i tego, co już dziś widział.
