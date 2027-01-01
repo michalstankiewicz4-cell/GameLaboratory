@@ -19,10 +19,7 @@ Silnik (`vendor/three/`) i pokazy (`pokazy/lib/three-0.188/`, także „Skraj la
 - `PCFSoftShadowMap` nie istnieje (zwykły `PCFShadowMap` jest miękki), a grubość warstwy iryzacji to `iridescenceThicknessMinimum` i `…Maximum`.
 - Skok z r180 (pokazy): mapa cienia to teraz tekstura głębi, czytana przez `sampler2DShadow` z `shadow.map.depthTexture` (dawniej liczba upakowana w barwie
   `shadow.map.texture`), `vColor` ma zawsze cztery składowe, a barwy materiału to `diffuseContribution` i `specularColorBlended`.
-- **„Ostatni termin” (`pokazy/szkola/`) zostaje na r180** — pracuje nad nim inna sesja. Przejście na r188, sprawdzone w grze: w `index.html`
-  i `narzedzia/glosy.mjs` folder `three-0.188`; `budynek.js`: `vColor` → `vColor.rgb` (bez tego ściany znikają); `swiatlo.js`: `material.diffuseColor`
-  → `diffuseContribution`, `material.specularColor` → `specularColorBlended`, a mapy cieni lamp `uKS0`, `uKS1` i mapa słońca `tS` w `obraz.js` jako
-  `sampler2DShadow` z `shadow.map.depthTexture` (porównanie robi karta, rozpakowanie liczby odpada). Potem folder `pokazy/lib/three-0.180/` jest zbędny.
+- „Ostatni termin” (`pokazy/szkola/`) jest na r188 od wersji 0.16.0 (nowy potok światła, opis w jego `docs/kod.md`).
 - **WebGPU („Skraj lasu”)**: przebieg cieni liczy `colorNode` tylko dla materiału z przezroczystością, więc `discard()` w `colorNode` nie wycina już dziur
   w cieniu (pod drzewami znikły plamy słońca). Wycięcia liści, sierści i trawy są w `maskNode`. Światło półkuli bez odbić: `SkyLightNode` w `js/sky.js`
   tego pokazu (`HemisphereLight.registerNode`). WebGPU da się sprawdzić bez karty graficznej: Chromium z `--use-webgpu-adapter=swiftshader`.

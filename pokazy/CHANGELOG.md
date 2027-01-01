@@ -1,5 +1,13 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.16.0
+
+- **Nowe światło**: słońce i lampy odbijają się od podłóg, ścian i mebli, 16 najbliższych lamp rzuca miękki cień, w kątach jest ciemniej. Obraz mniej migocze w ruchu. Wygląd sprawdzony i przyjęty przez właściciela na osobnym spacerze próbnym.
+- Parkiet, drewno, drzwi, płytki i tynk liczone na karcie graficznej, w wyższej rozdzielczości.
+- W pogodny dzień lampy w salach z dużymi oknami są zgaszone; świecą rano, po 16:00 i w deszczu.
+- Dziura w murze i zniszczony mebel przepuszczają też światło odbite.
+- Automat jakości wraca w górę, gdy jest zapas, i ma nowe stopnie. three.js r188 zamiast r180; folder `lib/three-0.180/` skasowany.
+
 ## 2027-01-01 — Ostatni termin 0.15.0
 
 - **Informacja**: karetka, policja i straż przyjeżdżają tylko po telefonie. Każdy wie to, co sam zobaczył, usłyszał, przeczytał albo usłyszał od kogoś. Studenci piszą do siebie, gdy się lubią (co najmniej 20), kadra między sobą, a student do pracownika musi pójść. Możesz zadzwonić pod 112.

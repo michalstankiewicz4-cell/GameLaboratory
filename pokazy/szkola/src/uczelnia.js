@@ -29,8 +29,9 @@ import { przerwie } from './priorytety.js';
 const { S, A, by, JA, rel, zdarzenie, q } = R, info = U.info, ja = () => ({ kto: 'ja', x: P.x, y: P.y, z: P.z, wyglad: P.rys }); let lampyTeraz = () => {}, ogT = 0;
 export { AP, SZ, Y, TEL, ZJ, AL, KARY, WF };
 /* ---------- światło ---------- */
-const zawsze = ['kor', 'schody', 'hol', 'portier', 'szatnia', 'aula', 'czyt', 'arch', 'gab', 'klub', 'bufet', 'wc', 'warsztat', 'schowek'], uzywane = new Set();
-export const lampOn = (r) => r.kind !== 'mag' && !G.ciemno.has(r.id) && (G.jasno.has(r.id) || zawsze.includes(r.kind) || S.t < 8.6 * 3600 || r.lv === 0 && r.side === 'N' || uzywane.has(r.id));
+/* sale z dużymi oknami w dzień nie potrzebują lamp; w deszczu, rano i wieczorem świecą wszędzie, gdzie ktoś jest albo są zajęcia */
+const zawsze = ['kor', 'schody', 'portier', 'szatnia', 'arch', 'klub', 'wc', 'warsztat', 'schowek', 'ksero'], uzywane = new Set();
+export const lampOn = (r) => r.kind !== 'mag' && !G.ciemno.has(r.id) && (G.jasno.has(r.id) || zawsze.includes(r.kind) || S.t < 8.6 * 3600 || r.kind === 'gim' && uzywane.has(r.id) || (S.leje || S.t > 16 * 3600) && (['hol', 'aula', 'bufet', 'czyt'].includes(r.kind) || uzywane.has(r.id)));
 export function swieci() { uzywane.clear(); for (const k in S.zajecia) { const z = S.zajecia[k]; if (z.st !== 'koniec' && S.t > z.a - 900 && !z.pole) uzywane.add(z.r.id); } for (const a of A) if (!a.away && a.room && ['gim', 'przeb', 'piel', 'dokt', 'biuro', 'palarnia', 'kolo'].includes(a.room.kind)) uzywane.add(a.room.id); if (P.room) uzywane.add(P.room.id); }
 const przelacz = (r, on) => { (on ? G.jasno : G.ciemno).add(r.id); (on ? G.ciemno : G.jasno).delete(r.id); lampyTeraz(); };
 /* ---------- punkty użycia ---------- */

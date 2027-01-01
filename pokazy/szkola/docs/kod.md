@@ -1,6 +1,6 @@
 # Budowa kodu
 
-Moduły ES bez budowania. three.js 0.180 jest w `../lib/three-0.180/`, czcionki w `../lib/fonts/`, a wspólne części gier w `../lib/gra/` (`mysz.js`, `dev.js`). Gra nie używa plików
+Moduły ES bez budowania. three.js r188 jest w `../lib/three-0.188/`, czcionki w `../lib/fonts/`, a wspólne części gier w `../lib/gra/` (`mysz.js`, `dev.js`). Gra nie używa plików
 silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód, z na południe, y w górę.
 
 ## Pliki w `src/`
@@ -14,8 +14,12 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `wersja.js` | numer wersji i lista zmian |
 | **Miejsce** | |
 | `plan.js` | pomieszczenia, drzwi, okna, schody i trasy (siatka 25 cm, A*) |
-| `budynek.js`, `bryly.js`, `tekstury.js` | mury, meble i otoczenie; zbieranie brył w siatki; materiały rysowane kodem |
-| `swiatlo.js`, `obraz.js` | słońce, niebo, okna i lampy liczone w shaderze; HDR, odbicia, smugi światła, głębia ostrości |
+| `budynek.js`, `bryly.js` | mury, meble i otoczenie; zbieranie brył w siatki i zaokrąglone krawędzie |
+| `powierzchnie.js`, `tekstury.js` | parkiet, deska, ciemne drewno, drzwi, płytki i tynk liczone na karcie; pozostałe wzory rysowane na płótnie |
+| `swiatlo.js` | światło w materiałach: słońce, niebo, okna, lampy; `lit(materiał, …)` dla każdej rzeczy w scenie |
+| `woksele.js`, `promienie.js`, `odbite.js` | światło odbite: siatka budynku, promienie i sondy, kod wspólny shaderów |
+| `cienie.js` | cienie lamp (16 naraz) i słońca |
+| `obraz.js` | kolejność rysowania: głębia, światło odbite, scena, TAA, odbicia, smugi, ekspozycja, obraz końcowy |
 | `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze (`kaluze()` — osobne plamy); kształt niecki |
 | `deszcz.js`, `zaloba.js` | deszcz, mokry dziedziniec i ślady butów; znicze i smutek po śmierci |
 | `muzyka.js` | zajęcia przy fortepianie |
@@ -51,6 +55,16 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `wymowa.js` | liczby, daty, skróty i obce nazwiska zamienione na słowa, a słowa na głoski |
 
 `dane/` to siatka i tekstury ludzi oraz głosy (`glosy/`). Siatkę robi `narzedzia/ludzie.mjs` z danych pokazu „Człowiek”, głosy i słownik `narzedzia/glosy.mjs`.
+
+## Światło i obraz
+
+- **Skąd światło.** Lampy i słońce liczy materiał (`swiatlo.js`), a światło odbite promienie: najpierw po głębi ekranu, dalej po siatce budynku (`woksele.js`: 12,5 cm wewnątrz, 37,5 cm na dziedzińcu), a w sali gimnastycznej i szatniach proste światło pokoju.
+- **Siatka a zniszczenia.** `Z.on.wolne` i `C.on.wolne` robią w siatce miejsce po dziurze w murze, zniszczonym albo przewróconym meblu. Nowy rodzaj zniszczenia też ma to wołać. Nowych brył siatka nie dostaje (gruz i leżący regał nie zasłaniają światła odbitego, cień rzucają zwykły).
+- **Cienie lamp.** 16 najbliższych lamp ma cień. Odświeża się jedna na dwie klatki, tylko tam, gdzie ktoś idzie, ruszają się drzwi albo się pali (`ruchLampy` w `gra.js`).
+- **Osoby** mają kształt liczony w shaderze. Rysują się poza wstępną głębią, w cieniach swoim `customDepthMaterial`, a przezroczystość .5 mówi TAA, że punkt się rusza. Tak samo trzeba zrobić z każdą nową rzeczą z `vert` albo `vHead`.
+- **Nowa rzecz w scenie** po chwili sama trafia do warstw cienia i głębi (`O.warstwy`, `CI.zbierz`, co 40 klatek).
+- **Lampy w dzień.** Sale z dużymi oknami mają je zgaszone, chyba że pada, jest przed 8:36 albo po 16:00 (`uczelnia.js`, `zawsze`).
+- **Jakość.** `jakosc` w `gra.js`: przy długich klatkach jeden promień zamiast dwóch, potem niższa rozdzielczość, potem bez odbić, smug i światła odbitego. Wraca w odwrotnej kolejności.
 
 ## Głosy
 
@@ -114,6 +128,7 @@ __g.keydown({ code: 'KeyE', key: 'e', target: {}, preventDefault() {} });
 
 Po zmianie w ruchu albo celach warto policzyć cały dzień i sprawdzić, czy nikt nie stoi z trasą dłużej niż kilka minut gry, nikt nie trafia do zamkniętych pomieszczeń, a bufet wydaje obiady.
 Kontrola strony: `node tools/quality.mjs --changed`.
+Rysowanie bez karty graficznej (SwiftShader) potrzebuje ok. 5 GB pamięci i czekania na każdą klatkę (`readPixels`), inaczej karta przeglądarki się zamknie.
 
 ## Pamięć przeglądarki
 

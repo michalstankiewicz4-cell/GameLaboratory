@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.251.0 — 2027-01-01 (Ostatni termin: nowe światło)
+
+- Pokaz „Ostatni termin” 0.16.0: światło odbite, miękkie cienie 16 lamp, nowe powierzchnie, three.js r188. Szczegóły: `pokazy/CHANGELOG.md`.
+- `pokazy/lib/three-0.180/` skasowane, bo nic go już nie używa.
+
 ## Program 0.250.0 — 2027-01-01 (Bieg potoków)
 
 - **Silnik wie, którędy po lądzie płyną potoki** (`js/envs/land/streams.js`): źródła, bieg, dopływy i ujścia, średni przepływ, szerokość, głębokość i prędkość. Na każdym lądzie z generatora; liczby ze źródeł, założenia w `docs/labs/land.md`, „Streams”.
