@@ -1,5 +1,11 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.24.0
+
+- **Skok** (właściciel): [Spacja].
+- **Przechodzenie przez okna** (właściciel): otwarte albo wybite, z niskim parapetem.
+- Zamkniętego okna nie da się już otworzyć z dworu.
+
 ## 2027-01-01 — Ostatni termin 0.23.0
 
 - **Tagi przedmiotów** (właściciel): reakcja zależy od cechy rzeczy, osoby i miejsca.

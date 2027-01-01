@@ -26,6 +26,7 @@ Na korytarzu każdego piętra wiszą dwie mapy z zaznaczonym miejscem „Jesteś
 | Klawisz | Działanie |
 |---|---|
 | W A S D, Shift, C | ruch, bieg, kucanie |
+| Spacja | skok; przejście przez otwarte okno |
 | E, G, X, F | użyj albo porozmawiaj; popchnij; druga czynność (wsyp, wytrych, guma w zamek); pchaj ciężki mebel (przytrzymaj) |
 | Lewy przycisk | uderz, strzel, użyj; przytrzymany z rzeczą w ręce: rzut |
 | Prawy przycisk | blok w bójce, celowanie, podnoszenie rzeczy |

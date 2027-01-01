@@ -164,6 +164,13 @@ Zaczynasz ze 100 punktami. Uwagę daje tylko ktoś, kto naprawdę cię widzi; ok
 - **Hałas**: najbliżsi się odwracają, ciekawski idzie zobaczyć, a pracownik przychodzi i wypytuje osobę, która stała najbliżej. Student może powiedzieć, kto to był albo kto stał obok.
 - Student, który widział szkodę, może iść na ciebie donieść; zależy to od jego plotkarstwa i relacji z tobą.
 
+## Skakanie i okna (`src/gra.js`)
+
+- [Spacja] to skok na około 60 cm. Można wskoczyć na ławkę albo stół.
+- Przez otwarte albo wybite okno przechodzi się [Spacją], jeśli parapet jest najwyżej 1,35 m nad stopami i po drugiej stronie jest wolne miejsce. Na parterze działa to w obie strony.
+- Z pierwszego i drugiego piętra można wyskoczyć, ale upadek boli.
+- Zamkniętego okna nie otworzysz z dworu. Trzeba je wcześniej zostawić otwarte albo wybić szybę.
+
 ## Drzwi (`src/zamki.js`)
 
 - Zamek można zapchać gumą, a czyszczenie trwa minutę. Drzwi na klucz (kotłownia, strych) otwiera wytrych.
