@@ -20,7 +20,7 @@ import { attachScripts } from '../../../scripts/runtime.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
 
 // dane techniczne (wymiary, układ, masy, skrypty, bryły zderzeń, punkty oparcia): ./garbage/data.js
-import { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS, LIGHTS, WR, AX, HW, PIV, BL, BH, BW, T, GATE, GATE_PROF, RAM_BASE, RAM_TOP, EJL, RAM_CLOSED, FL, TH } from './garbage/data.js';
+import { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS, LIGHTS, WR, AX, HW, PIV, BL, BH, BW, T, GATE, GATE_PROF, RAM_TOP } from './garbage/data.js';
 import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 export { info, LAYOUT, SCRIPTS, COLLIDERS, GROUND_POINTS };
 
@@ -175,7 +175,7 @@ export function build({ paint = info.paints[0][1] } = {}) {
   tube(inner, 0.02, BL - T, liner, 'body lining');
   // ściana czołowa (zewnątrz i wewnątrz) i obramowanie tyłu (pierścień między poszyciem a wyłożeniem)
   add(body, capFan(outer.map(([x, y]) => new THREE.Vector3(x, y, BL)), new THREE.Vector3(0, 0, 1)), bodyPaint, 'front wall');
-  const fi = add(body, capFan(inner.map(([x, y]) => new THREE.Vector3(x, y, BL - T)), new THREE.Vector3(0, 0, -1)), linerFront, 'front wall lining');
+  add(body, capFan(inner.map(([x, y]) => new THREE.Vector3(x, y, BL - T)), new THREE.Vector3(0, 0, -1)), linerFront, 'front wall lining');
   const rim = new THREE.Shape(outer.map(([x, y]) => new THREE.Vector2(x, y))); rim.holes.push(new THREE.Path(inner.slice().reverse().map(([x, y]) => new THREE.Vector2(x, y))));
   const rimG = new THREE.ShapeGeometry(rim); rimG.rotateY(Math.PI); add(body, rimG, M.satin, 'rear frame');
   // podłoga z blachy trudnościeralnej, żebra boczne, listwa dolna, pas ostrzegawczy na tyle, pręty górne

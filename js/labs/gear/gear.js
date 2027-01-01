@@ -9,7 +9,7 @@ import { ITEMS, makeItem, cleanTune } from '../../models/gear/gearkit.js';
 import { VisionPass } from '../../render/vision.js';
 import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { loadState, wholeOf } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 
@@ -99,7 +99,7 @@ $('another').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 99998); $
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, look, vision); }
 addEventListener('resize', resize);
-let last = performance.now(), frames = 0, fpsT = last;
+let last = performance.now(), statT = last;
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   free.update(dt); item.update(dt);
@@ -107,9 +107,8 @@ function frame(now) {
   look.render(scene, camera, vision.input);
   vision.render({ mode: S.mode, grain: S.grain, phosphor: S.phosphor, reticle: S.reticle });
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     const t = item.state;
     if (S.drain) { $('charge').value = t.charge; $('chargeV').textContent = FMT.charge(t.charge); }
     $('itemStats').replaceChildren(...[['Light', ITEMS[S.item].kind === 'spot' ? 'a beam' : 'all around'], ['Range', `${ITEMS[S.item].range} m`], ['Lasts', `${Math.round(ITEMS[S.item].drainMin / 60 * 10) / 10} h`]]

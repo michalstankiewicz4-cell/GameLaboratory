@@ -227,17 +227,3 @@ function addSubDetail(body, cls) {
   for (const z of [L * 0.3, -L * 0.25]) dark.push([0.3, 0.03, 0.3, 0, H + 0.015, z]);
   body.add(new THREE.Mesh(mergeBoxes(list), mat(0x40444a, 'metal')), new THREE.Mesh(mergeBoxes(dark), mat(0x1e2126, 'dark')));
 }
-
-// Underwater "ghost": while a submarine is below the surface its hull is drawn as a dark translucent silhouette
-// over the water (periscopes stay solid). Materials are swapped per mesh and restored when it surfaces.
-const GHOST = new THREE.MeshBasicMaterial({ color: 0x0a2638, transparent: true, opacity: 0.5, depthTest: false, depthWrite: false });
-export function setGhost(model, on, opacity = 0.5) {
-  GHOST.opacity = opacity;
-  model.group.traverse((o) => {
-    if (!o.isMesh || o.name === 'scope') return;
-    if (on) { if (!o.userData.mat0) { o.userData.mat0 = o.material; o.material = GHOST; o.renderOrder = 5; o.castShadow = false; } }
-    else if (o.userData.mat0) { o.material = o.userData.mat0; o.userData.mat0 = null; o.renderOrder = 0; o.castShadow = true; }
-  });
-}
-
-export const torpGeo = () => new THREE.BoxGeometry(0.22, 0.18, 1.1);

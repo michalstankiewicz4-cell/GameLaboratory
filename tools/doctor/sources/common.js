@@ -1,5 +1,4 @@
 // Model doctor — shared helpers for the model sources.
-import * as THREE from '../../../vendor/three/three.module.js';
 
 // what the model costs to draw as built: triangles, draw calls, materials
 export function countDraw(root) {

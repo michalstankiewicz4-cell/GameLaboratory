@@ -85,7 +85,7 @@ ze wszystkimi, dobra pogoda. Nie ma lotnictwa, artylerii, czołgów, rzek i most
 
 - Warszawa → Berlin 582 km drogą, 560 km koleją; Wiedeń → Budapeszt 233 km; stolice leżą we właściwych regionach.
 - 1 min/s: 4 s na stronie = 238 s wojny; 1 h/s utrzymane do pierwszych walk; później ok. 2000× (procesor bez karty graficznej).
-- Lekarz modeli `python3 tools/doctor.py war/`: 16 modeli, 0 błędów.
+- Lekarz modeli `node tools/doctor.mjs war/`: 16 modeli, 0 błędów.
 - Siedem dni wojny w node: regiony zmieniają właściciela, padają stolice, kraj bez stolicy traci zaopatrzenie i słabnie, setki batalionów
   są stale w ruchu. Z głodu i pragnienia nikt nie zginął, bo zapasy starczają na dłużej niż tydzień.
 - Płynność na prawdziwej karcie graficznej nie była mierzona.

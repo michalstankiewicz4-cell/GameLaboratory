@@ -7,7 +7,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
 import { LOOKS } from '../../envs/water/waterkit.js';
 import { sampleHeight, SHAPES } from '../../envs/land/landkit.js';
-import { generateWorld, regionAt, LAYOUTS, BODY_ORDER, CHART, BIOMES, BIOME_ORDER, BIOME_CHART, biomeTexture, biomeAt } from '../../envs/land/regionkit.js';
+import { generateWorld, regionAt, LAYOUTS, BODY_ORDER, CHART, BIOMES, BIOME_ORDER, BIOME_CHART, biomeAt } from '../../envs/land/regionkit.js';
 import { WATER_BODIES } from '../../envs/water/waterkit.js';
 import { transformShip } from '../../models/ships-sea/transform.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
@@ -17,7 +17,7 @@ import { worldFor, PLANETS } from '../../envs/land/planet.js';
 import { loadSpace, spaceReady } from '../../scene/space.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { wholeOf } from '../shared/saved.js';
 import { landSave, landMap, landWater, readSave } from '../shared/lab-saves.js';
@@ -51,7 +51,6 @@ stage.setWorld(T); stage.setSurface('land');   // terrain, water regions, biomes
 
 /* ---------------- sea (knows the terrain: shallows, surf, waves dying on the shore) ---------------- */
 WU.uWetOn.value = 0;
-const waves = () => stage.waves;
 function seaFor(wind) {   // the sea from the wind; the stage makes the waves repeat across the map
   const U = Math.max(2, wind), Hs = Math.min(5, 0.0246 * U * U), Lp = Math.min(160, Math.max(12, 0.83 * U * U)), lk = LOOKS.atlantic;
   stage.setSea({ Hs, Lp, chop: 0.45, spread: 35, n: 12, dir: 50, ...lk, crest: Math.min(1, lk.crest + U * 0.012) });
@@ -327,7 +326,7 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY)
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
-let last = performance.now(), simT = 0, frames = 0, fpsT = last;
+let last = performance.now(), simT = 0, statT = last;
 const tmpV = new THREE.Vector3();
 function say(m) { if (ship.msg !== m) { ship.msg = m; $('shipStatus').textContent = m; } ship.msgT = 2.5; }
 function sailStep(dt) {
@@ -411,9 +410,8 @@ function frame(now) {
   window.LabPerf.begin(renderer);
   look.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     $('stats').replaceChildren(...[['Terrain grid', stage.terrain.triangles.toLocaleString('en')], ['Camera', `${Math.round(camera.position.y)} m up`]]
       .flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));
     drawChart();

@@ -11,7 +11,7 @@ Z Tornado.io (GameLaboratory 0.209.0). Kod: `js/labs/city-pigeon/` (kopia `pokaz
 | `bird.js` | budowa ptaka: pióra, skrzydła, ogon, głowa, nogi |
 | `moves.js` | stado: co robi, dokąd idzie, lot i lądowanie, okruszki |
 | `app.js` | kamera, dźwięk, okna, `CityPigeonApi` |
-| `core.js`, `env.js`, `city.js`, `fx.js` | renderer, światło, drzewa, miasto, fontanna, obraz (z pokazu; three.js r186) |
+| `core.js`, `env.js`, `city.js`, `fx.js` | renderer, światło, drzewa, miasto, fontanna, obraz (z pokazu); `core.js` to ustawienia wspólnego rdzenia `js/labs/shared/nature-core.js` |
 
 ## Co jest z danych, a co z pokazu
 

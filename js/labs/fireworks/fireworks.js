@@ -60,7 +60,7 @@ function setSite() { const q = SITES[S.site], Z = makeSite(q.lat, q.lon), a = SE
 const v3 = new THREE.Vector3(), port = (i, kind) => { v3.set(...barge.port(i, kind)); root.localToWorld(v3); return [v3.x, v3.y, v3.z]; }, wind = () => [A[0] * S.wind, 0, A[2] * S.wind];
 
 /* ---------------- pokaz ---------------- */
-let realT = 0, holdT = 0, glow = { t: -99, p: [0, 0, 0], c: [1, 1, 1], I: 0 }; const eye = [0, 2, 0], distTo = (p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
+let holdT = 0, glow = { t: -99, p: [0, 0, 0], c: [1, 1, 1], I: 0 }; const eye = [0, 2, 0], distTo = (p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
 function flash(p, c, I, life, big = null) { const m = Math.max(...c); if (big) { const f = far[0].v <= far[1].v ? far[0] : far[1]; f.t = show.t; f.life = big.life; f.I = I; f.p = p; f.c = c; f.c2 = big.c2; f.seed = Math.random() * 99; WU.uFo.value.set(...p); } else { near.l.position.set(p[0], p[1] + 0.25, p[2]); near.l.color.setRGB(c[0] / m, c[1] / m, c[2] / m); near.t = show.t; near.life = life; near.I = I; } if (I >= glow.I * Math.exp(-(show.t - glow.t))) glow = { t: show.t, p, c: c.map((v) => v / m), I }; }
 const snd = (kind, size, p, g = 1) => { if (!S.sound) return; const d = distTo(p); play({ sound: 'firework', params: { kind, size, distance: Math.min(1, d / 1100) } }, { gain: g * Math.min(1, 260 / (120 + d)), when: d / 340 / (S.tempo < 1 ? S.tempo : 1) }); };
 const puff = (p, v, n, sz, dens, life) => { if (S.smoke) for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, z = Math.random() * 2 - 1, r = Math.sqrt(1 - z * z), k = v * (0.3 + 0.7 * Math.random()); trail.emit(p, [Math.cos(a) * r * k, z * k, Math.sin(a) * r * k], sz * (0.6 + 0.8 * Math.random()), dens, life * (0.6 + 0.8 * Math.random()), 0.9, 0, show.t); } };
@@ -95,7 +95,7 @@ function paint() {
   renderer.shadowMap.needsUpdate = lit || !draw.once; draw.once = true;   // cienie liczone tylko wtedy, gdy coś świeci
   renderer.setRenderTarget(post.target); renderer.render(scene, camera); post.render({ exposure: 1.35, bloom: 0.15 });
 }
-let last = performance.now(), running = true, tick = 0; function update(dt) { realT += dt; show.advance(dt * S.tempo); if (mode === 'show' && S.repeat && !show.busy) { holdT += dt; if (holdT > 1.2) fire(); } if (mode === 'build') creator.update(dt, camera.aspect); else cam(); }
+let last = performance.now(), running = true, tick = 0; function update(dt) { show.advance(dt * S.tempo); if (mode === 'show' && S.repeat && !show.busy) { holdT += dt; if (holdT > 1.2) fire(); } if (mode === 'build') creator.update(dt, camera.aspect); else cam(); }
 function loop(now) { requestAnimationFrame(loop); if (!running) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); if (++tick % 12 === 0) telemetry(); }
 
 /* ---------------- okna ---------------- */

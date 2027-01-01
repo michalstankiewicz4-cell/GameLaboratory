@@ -8,7 +8,7 @@ import { buildCave, setRock, ROCKS, CAVE_DEFAULTS } from '../../models/caves/cav
 import { FreeCam } from '../../labkit/freecam.js';
 import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { loadState, rangeChoices, pick, wholeOf } from '../shared/saved.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
 

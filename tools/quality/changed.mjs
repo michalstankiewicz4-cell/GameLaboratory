@@ -8,7 +8,7 @@
 // Ścieżka złożona w kodzie (`./kinds/${id}.js`) znaczy każdy pasujący plik. Lepiej zbadać stronę za dużo niż za mało.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, posix } from 'node:path';
+import { join, posix } from 'node:path';
 import { tags } from '../shared/html.mjs';
 
 export function changedFiles(root, ref = '') {

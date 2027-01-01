@@ -5,7 +5,7 @@
 //              (widmo luminoforu, raytrace.WHITE_LED); kolorowa — jedna długość fali.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { DOMAIN } from '../mechkit.js';
-import { EN, mesh, port, canvasTex, decal } from '../common.js';
+import { EN, mesh, port, canvasTex } from '../common.js';
 import { waveColor } from '../../../behaviors/land/mech/optics.js';
 import { opticMaterials, postMount, toWorld, dirWorld, AXIS_Y } from './mount.js';
 

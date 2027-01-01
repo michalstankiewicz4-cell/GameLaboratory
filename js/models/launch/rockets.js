@@ -64,7 +64,7 @@ const span = (geo, a, b) => { const uv = geo.attributes.uv; for (let i = 0; i < 
 /** ciecz w zbiorniku: siatka o pełnej wysokości, poziom ustawiany skalą */
 function liquid(inner, r, a, b, m, name) { const o = mesh(inner, revolve(disc(r, 0, 1), 36), m, name); o.position.y = a; o.castShadow = false; o.userData.set = (f) => { o.visible = f > 0.002; o.scale.y = Math.max(0.001, (b - a) * f); }; o.userData.set(1); return o; }
 export function buildUnit(u, V, M) {
-  const g = new THREE.Group(), inner = new THREE.Group(), L = [], r = u.r, h = u.y1 - u.y0; g.name = u.id; inner.name = 'inner'; g.add(inner); const D = V.D, ud = g.userData; ud.inner = inner; ud.liquids = L; ud.level = (k) => { for (const q of L) q.userData.set(k); };
+  const g = new THREE.Group(), inner = new THREE.Group(), L = [], r = u.r, h = u.y1 - u.y0; g.name = u.id; inner.name = 'inner'; g.add(inner); const ud = g.userData; ud.inner = inner; ud.liquids = L; ud.level = (k) => { for (const q of L) q.userData.set(k); };
   if (u.id === 'core') {
     const t = 0.0035; mesh(g, span(revolve(tube(r, r - t, u.y0, u.y1), 64), u.y0, u.y1), M.core, 'tube'); mesh(inner, revolve(disc(r - t - 0.0005, u.y0 + 0.004, u.y0 + 0.022), 40), M.alu, 'basePlate'); mesh(inner, revolve(disc(r - t - 0.0005, u.y1 - 0.02, u.y1 - 0.006), 40), M.alu, 'topPlate');
     const nz = mesh(g, nozzle(0.046, 0.019, 0.13, 0.006, 0.045, 0.05), M.graphite, 'nozzle'); nz.position.y = -0.115; const F = u.fins; ud.fins = []; for (let i = 0; i < F.n; i++) { const o = new THREE.Group(); o.rotation.y = -i / F.n * TAU; o.name = 'fin' + i; mesh(o, finGeo(F, r), M.fin, 'fin'); const pl = boxM(o, 0.012, F.cr * 1.04, 0.05, M.alu, r + 0.004, F.y + F.cr * 0.52, 0, 'finFoot'); pl.scale.x = 1; g.add(o); ud.fins.push(o); }

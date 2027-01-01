@@ -28,7 +28,6 @@ function crucible(lod) {
   const lining = lathe([[0, y0], [RO - 0.08, y0], [RO - 0.08, y1 - 0.02], [RO - 0.04, y1 + 0.04], [RI + 0.03, y1 + 0.05], [RI, y1 - 0.02], [RI, y0 + 0.3], [RI - 0.05, y0 + 0.25], [0, y0 + 0.25]], s);
   place(lining, [0, 0, z0]);
   // płaszcz stalowy u dołu i u góry (pierścienie) + dno
-  const ring = (ya, yb, r) => place(lathe([[r - 0.025, ya], [r, ya], [r, yb], [r - 0.025, yb]].reverse().reverse(), s), [0, 0, z0]);
   const shell = merge([
     place(lathe([[0, y0 - 0.06], [RO + 0.02, y0 - 0.06], [RO + 0.02, y0 + 0.12], [RO - 0.075, y0 + 0.12], [0, y0 + 0.12]], s), [0, 0, z0]),
     place(lathe([[RO - 0.075, y1 - 0.16], [RO + 0.02, y1 - 0.16], [RO + 0.02, y1 + 0.02], [RO - 0.075, y1 + 0.02]], s), [0, 0, z0]),

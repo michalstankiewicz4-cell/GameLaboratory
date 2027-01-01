@@ -17,7 +17,7 @@ import * as box from '../../models/junkyard/items/box.js';
 import { applyTextures } from '../../models/junkyard/textures.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { loadState, pick, rangeChoices, ownKey } from '../shared/saved.js';
 import { onGestureEnd } from '../../core/gesture.js';
 
@@ -165,7 +165,6 @@ addEventListener('resize', resize);
 let last = performance.now(), statT = 0;
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.position.y = Math.max(0.1, camera.position.y); camera.lookAt(orbit.target);
   const a = S.windDir * Math.PI / 180;   // wiatr „z” kierunku: wieje w przeciwną stronę

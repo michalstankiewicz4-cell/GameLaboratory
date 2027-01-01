@@ -124,7 +124,7 @@ function wingBones(ARM, at, parent, sides = [1, -1]) {
 // natarcia; q — przedział pozy dla kości (w: złożenie, th: kąty ramienia, qa: machnięcie, qh: dłoń). S: jednostki danych → metry
 function wingSolver({ D, S, s }) {
   const ARM = Object.fromEntries(Object.entries(D.arm).map(([k, v]) => [k, S(v)])), SH = D.SH;
-  const Q = () => new THREE.Quaternion(), W3 = () => new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), eu = new THREE.Euler(), qa = Q(), qh = Q(), qf = Q(), qt = Q(), p1 = W3(), ax = W3(), pw = W3(), nrm = W3(), org = W3().set(S(SH[0]), S(SH[1]), S(SH[2]));
+  const Q = () => new THREE.Quaternion(), W3 = () => new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), eu = new THREE.Euler(), qa = Q(), qh = Q(), qf = Q(), qt = Q(), p1 = W3(), ax = W3(), pw = W3(), nrm = W3(), org = W3().set(S(SH[0]), S(SH[1]), S(SH[2]));
   // punkt płaski skrzydła (x na zewnątrz, z w przód, n nad płaszczyzną) → w układzie tułowia; złożone skrzydło opływa bok ciała
   const WR = D.wing.wrap, wrap = (x, z, w) => { if (w < 1e-3) return 0; const zb = z / s + SH[2], yb = SH[1] - x / s, hw = zb > -0.066 ? WR.hw * Math.sqrt(Math.max(0.04, 1 - Math.pow((zb - WR.zc) / WR.zr, 2))) : WR.back, d = clamp((yb - WR.yc) / WR.yr, -1, 1); return w * S(hw * Math.sqrt(Math.max(0.05, 1 - d * d * 0.85)) - SH[0] + 0.0045); };
   const pose = { ARM, org, qa, qh, wrap, w: 0, th: null, el: null, wr: null };
@@ -173,7 +173,7 @@ function wingFeathers(D, r, dens = 1) {
 // skrzydła: kości i pióra ustawiane z pozy. s — metry na jednostkę danych, parent — kość tułowia, D.SH — bark względem
 // niej, D.wing.wrap — bryła boku, który opływa złożone skrzydło; feaI — materiał piór. Zwraca { wing(poza), inst }
 function buildWings({ D, S, s, B, r, mats, add, phys, feaI, parent }) {
-  const ARM = Object.fromEntries(Object.entries(D.arm).map(([k, v]) => [k, S(v)])), SH = D.SH;
+  const ARM = Object.fromEntries(Object.entries(D.arm).map(([k, v]) => [k, S(v)]));
   const armM = phys("arm", { color: hex(D.wing.cov), roughness: 0.85 });
   for (const sg of [1, -1]) { const n = sg > 0 ? "L" : "R"; [["hum", ARM.h, 0.0052, 0.0040, 0], ["uln", ARM.u, 0.0044, 0.0032, 1], ["man", ARM.m, 0.0030, 0.0012, 2]].forEach(([b, l, ra, rb, i]) => { const d = dir2(spread[i]); add(B[b + n], U.merge(cap(new THREE.Vector3(), new THREE.Vector3(sg * d[0] * l, 0, d[1] * l), S(ra), S(rb))), armM, "arm-" + b); }); }
   const F = wingFeathers(D, r);

@@ -9,7 +9,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { materials } from './materials.js';
 import { mesh, box, cylX, cylY, merge, at } from './geo.js';
-import { pipe, bellows, boltRing, stand, flangeT, cf } from './parts.js';
+import { pipe, bellows, boltRing, stand, cf } from './parts.js';
 import { quadrupole, dipole, steerer } from './magnets.js';
 import { rfCavity, ionSource, gateValve, ionPump, gauge, targetChamber, detector, faradayCup } from './equipment.js';
 

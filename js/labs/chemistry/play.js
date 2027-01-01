@@ -114,7 +114,7 @@ export function mountPlay(C) {
   }
 
   /* ---------- przenoszenie ---------- */
-  let press = null, carry = null, orbitDrag = null;
+  let press = null, carry = null;
   const canCarry = (o) => o && ((o.kind === 'vessel' && !o.ref.anim && !o.ref.burette) || o.kind === 'stirrer' || o.kind === 'rack' || o.kind === 'stand');
   const pourable = (v) => v.reagent || v.metalJar || v.mix.Vtot > 1e-7 || Object.keys(v.mix.main.s || {}).length;
   function startCarry(o) {

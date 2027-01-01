@@ -26,7 +26,7 @@ Third-party parts keep their own licences. This one file holds all of them: the 
 texts, sources and authors (parts 1–10).
 
 Code
-- Three.js — MIT, part 1: vendor/three/, pokazy/lib/three-0.180/, pokazy/lib/three-0.187/, kraina-wulkanu/lib/.
+- Three.js — MIT, part 1: vendor/three/, pokazy/lib/three-0.188/, pokazy/lib/three-0.180/, kraina-wulkanu/lib/.
 - ONNX Runtime Web 1.31.1 (pokazy/lib/ort/) — MIT, part 1; the libraries built into it are listed at
   https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt.
 - mp4-muxer (vendor/mp4-muxer/) — MIT, part 1.
@@ -82,7 +82,7 @@ People and voices
 ==============================================================================
 
 Copyright © 2010-2026 three.js authors
-  vendor/three/, pokazy/lib/three-0.187/, kraina-wulkanu/lib/; pokazy/lib/three-0.180/ (© 2010-2025)
+  vendor/three/, pokazy/lib/three-0.188/ (zmniejszone terserem), kraina-wulkanu/lib/; pokazy/lib/three-0.180/ (© 2010-2025)
 Copyright (c) Microsoft Corporation
   pokazy/lib/ort/
 Copyright (c) 2023 Vanilagy

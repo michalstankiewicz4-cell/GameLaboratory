@@ -24,6 +24,8 @@ Scena bazowa (niebo, światło, morze, ląd) nie jest tutaj, tylko w silniku: `j
 | `bone-view.js` | szkielet zwierzęcia na wierzchu | laboratoria zwierząt |
 | `beauty-switches.js` | okno Upiększenia | nasz dąb, nasz gołąb |
 | `bark-switch.js` | przełącznik starej i nowej kory (`?bark=new`) | biologia, genetyka, rośliny |
+| `steps.js` | długi czas w API dzielony na kroki stałej długości: `substeps` | gołąb miejski, laboratoria z `advance` |
+| `nature-core.js` | rdzeń stron z wyglądem z pokazów: renderer, słońce z dwiema kaskadami cieni, mgła i niebo, mapa terenu, łatanie materiałów, geometria pomocnicza (`createNatureCore`) | dąb z symulacji, gołąb miejski |
 | `tips.js` | dymki z objaśnieniami (`data-tip`, trudne słowa) | blackjack |
 
 Inne wspólne pomocniki: gesty i utrata fokusu `js/core/gesture.js`, liczby losowe `js/core/rng.js`, szum `js/core/noise.js`, pula wątków `js/core/pool.js`,

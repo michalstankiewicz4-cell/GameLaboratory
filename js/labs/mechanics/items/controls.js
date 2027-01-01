@@ -3,7 +3,7 @@
 import * as MK from '../../../models/mech/mechkit.js';
 import * as CK from '../../../models/mech/controls.js';
 import { LOC } from '../lang.js';
-import { mm, kg, P } from './util.js';
+import { kg, P } from './util.js';
 
 export const CONTROLS = [
   {

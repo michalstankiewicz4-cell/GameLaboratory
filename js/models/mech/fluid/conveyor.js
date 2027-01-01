@@ -14,7 +14,7 @@ import { fluidMaterials } from './util.js';
 const cylZ = (r, len, seg = 32) => new THREE.CylinderGeometry(r, r, len, seg).rotateX(Math.PI / 2);
 
 export function beltConveyor({ L = 0.7, w = 0.1, top = 0.16, name } = {}) {
-  const F = fluidMaterials(), g = new THREE.Group(), r = 0.02, yb = top - r - 0.0015, pr = 0.02;
+  const F = fluidMaterials(), g = new THREE.Group(), r = 0.02, yb = top - r - 0.0015;
   g.name = name || `${EN ? 'Belt conveyor' : 'Przenośnik taśmowy'} ${Math.round(L * 1000)} × ${Math.round(w * 1000)}`;
   // tekstura taśmy (poprzeczne prążki) — przesuwana
   const bt = canvasTex(64, 256, (c, ww, h) => { c.fillStyle = '#26332c'; c.fillRect(0, 0, ww, h); c.fillStyle = '#1b2520'; for (let i = 0; i < 16; i++) c.fillRect(0, i * 16, ww, 6); });
@@ -51,7 +51,7 @@ export function beltConveyor({ L = 0.7, w = 0.1, top = 0.16, name } = {}) {
 }
 
 export function carton({ s = 0.06, name } = {}) {
-  const F = fluidMaterials(), g = new THREE.Group(); g.name = name || `${EN ? 'Carton' : 'Karton'} ${Math.round(s * 1000)} mm`;
+  const g = new THREE.Group(); g.name = name || `${EN ? 'Carton' : 'Karton'} ${Math.round(s * 1000)} mm`;
   const tt = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#b08a58'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(80,55,25,0.25)'; for (let i = 0; i < 40; i++) c.fillRect(0, Math.random() * h, w, 1); c.fillStyle = '#d9c9a0'; c.fillRect(w * 0.4, 0, w * 0.2, h); c.strokeStyle = '#3a2a14'; c.lineWidth = 3; c.beginPath(); c.moveTo(20, 96); c.lineTo(20, 70); c.lineTo(14, 76); c.moveTo(20, 70); c.lineTo(26, 76); c.stroke(); });
   const m = new THREE.MeshStandardMaterial({ map: tt.t, roughness: 0.92, metalness: 0 });
   const b = mesh(new THREE.BoxGeometry(s, s, s), m); b.position.y = s / 2; g.add(b);

@@ -34,4 +34,3 @@ export const MODELS = [
   { id: 'grapple-truck', name: 'Grapple loader', namePl: 'Pojazd z chwytakiem', group: 'vehicle', load: () => import('./vehicle/grapple-truck.js') },
 ];
 export const junkEntry = (id) => MODELS.find((m) => m.id === id) || null;
-export const junkName = (m, pl) => (pl ? m.namePl : m.name);

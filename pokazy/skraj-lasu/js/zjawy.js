@@ -111,10 +111,10 @@ export function makeApparitions(T, scene, forest, audio) {
     wood.emissiveNode = vec3(1.0, 0.9, 0.66).mul(isEye).mul(eyeOn).mul(kv.oneMinus().pow(2)).mul(U.day.mul(0.8).add(0.045));
     const leaf = new LeafMaterial({ side: THREE.DoubleSide }, 1.0, 0.05), lk = smoothstep(attribute('aData', 'vec3').y.mul(0.3).add(0.42), attribute('aData', 'vec3').y.mul(0.2).add(0.8), ir.y), d3 = varying(attribute('aData', 'vec3')), dist = positionWorld.sub(cameraPosition).length();
     leaf.positionNode = Fn(() => { const d = attribute('aData', 'vec3'), g = gust(ip.xz).mul(d.z), p = mix(positionLocal, attribute('posB', 'vec3').sub(vec3(0, name === 'chwyt' ? 1.35 : 0, name === 'chwyt' ? 0.5 : 0)), lk).toVar(), t = d.y.mul(6.283); p.addAssign(vec3(sin(time.mul(2.1).add(t)).mul(0.05), sin(time.mul(2.7).add(t.mul(2))).mul(0.045), cos(time.mul(2.4).add(t)).mul(0.04)).mul(g).mul(lk)); normalLocal.assign(turn(normalLocal, ir.x)); return turn(p, ir.x).mul(ip.w).add(ip.xyz); })();
-    const map = texture(T[PLANTS[name]], uv()); leaf.colorNode = Fn(() => { map.a.lessThan(mix(0.5, 0.38, smoothstep(5, 40, dist))).discard(); return map.rgb.mul(d3.x.mul(0.45).add(0.6)); })(); leaf.normalNode = flatNormal(); leaf.aoNode = canopyAO(0.8).mul(d3.x);
+    const map = texture(T[PLANTS[name]], uv()); leaf.maskNode = map.a.greaterThanEqual(mix(0.5, 0.38, smoothstep(5, 40, dist))); leaf.colorNode = Fn(() => { return map.rgb.mul(d3.x.mul(0.45).add(0.6)); })(); leaf.normalNode = flatNormal(); leaf.aoNode = canopyAO(0.8).mul(d3.x);
     const meshes = [[G.wood, wood], [G.leaf, leaf]].map(([g, m]) => { const o = instMesh(g, pos, rot, 1, m); scene.add(o); return o; }); pos.array[1] = -80; pos.array[3] = 1; kinds[name] = { pos, rot, meshes };
   }
-  const TREE = { wyglada: 1, chwyt: 1 }, S = { level: 0, dread: 0, slots, seen: 0 }, ORDER = ['wyglada', 'chwyt', 'kuca', 'dlon', 'stoi', 'pelznie']; let wait = 1, tick = 0, frames = 0;
+  const TREE = { wyglada: 1, chwyt: 1 }, S = { level: 0, dread: 0, slots, seen: 0 }, ORDER = ['wyglada', 'chwyt', 'kuca', 'dlon', 'stoi', 'pelznie']; let wait = 1, frames = 0;
   const angle = (pl, x, z) => { const dx = x - pl.x, dz = z - pl.z, d = Math.hypot(dx, dz) || 1; return Math.acos(clamp((-Math.sin(pl.yaw) * dx - Math.cos(pl.yaw) * dz) / d, -1, 1)); };
 
   // jaką część postaci zasłaniają pnie i krzewy, patrząc od gracza: 9 promieni przez jej szerokość

@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.90.2 — 2027-01-01
+
+- Three.js r188; bez nieużywanego kodu. Wygląd i działanie bez zmian.
+
 ## 0.90.1 — 2027-01-01
 
 ### Naprawione

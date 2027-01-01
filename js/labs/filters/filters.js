@@ -10,7 +10,7 @@ import { shipScene } from './scenes/ship.js';
 import { rigScene } from './scenes/rig.js';
 import { trainScene } from './scenes/train.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { mergeKnown } from '../shared/saved.js';
 import { disposeObject } from '../../render/dispose.js';
 import { onGestureEnd } from '../../core/gesture.js';
@@ -50,13 +50,13 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(S.fov, 1, 0.3, 9000);
 const look = new LookPipeline(renderer);
 const stage = createStage(renderer, scene);
-let current = null, model = null;
+let model = null;
 
 function loadScene(id) {
   const sc = SCENES.find((s) => s.id === id) || SCENES[0];
   if (model) { scene.remove(model.root); if (model.dispose) model.dispose(); disposeObject(model.root, { textures: true }); }   // geometrie, materiały i tekstury modelu sceny (część tekstur budują modele przy każdej budowie; wspólna po zwolnieniu wraca na kartę przy następnym rysowaniu)
   stage.setSurface(sc.surface);
-  model = sc.build(stage); current = sc; S.scene = sc.id;
+  model = sc.build(stage); S.scene = sc.id;
   scene.add(model.root);
   orbit.target.copy(model.target); orbit.dist = model.size * 0.9;
   camera.near = Math.max(0.1, model.size / 400); camera.updateProjectionMatrix();
@@ -166,12 +166,11 @@ $('measure').onclick = () => runMeasure({ button: $('measure'), undo: () => appl
 const autoRes = new AutoResolution();
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
-let last = performance.now(), frames = 0, fpsT = last;
+let last = performance.now();
 function frame(now) {
   const dtMs = Math.max(0, now - last), dt = Math.min(0.05, dtMs / 1000); last = now; frameLog.push(dtMs); if (frameLog.length > 2000) frameLog.splice(0, 1000);
   stage.update(dt, camera);
   if (model && model.update) model.update(dt);
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   const minY = stage.heightAt(camera.position.x, camera.position.z) + 1.2; if (camera.position.y < minY) camera.position.y = minY;
   camera.lookAt(orbit.target);

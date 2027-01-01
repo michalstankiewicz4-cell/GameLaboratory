@@ -113,7 +113,7 @@ scanned head would clash with bodies built from blocks) — its ideas were:
   normals too. The jaw turns the face under the mouth line about a hinge in
   front of the ears, fading out past the corners and toward the ears.
   Written when r128 blended only the 4 strongest at a time (with normals) —
-  enough for a face (blink both + jaw + smile); r186 keeps every target in a
+  enough for a face (blink both + jaw + smile); Three.js keeps every target in a
   texture and blends them all.
 - **The controller** (`face.set`, `update`): the lab's slider values plus
   the lively motion — a blink every 2–6 s, a glance every 1–3 s (the

@@ -3,7 +3,7 @@
 const THREE = window.THREE;
 
 export function buildLoco(S, veh, g, y) {
-  const { mat, SM, TX, part, put, BX, CX, CY, CZ, tube, strip, handrail, decal, steps, brakeHose, brakeShoe, fitUV, roundedBox, TK } = S;
+  const { mat, SM, part, put, BX, CX, CY, CZ, tube, handrail, decal, steps, brakeHose, brakeShoe, TK } = S;
   const d = veh.def, Lb = d.Lb, H = Lb / 2;
   const fr = part(g, 'ostoja'), hood = part(g, 'maska'), cab = part(g, 'kabina'), rails = part(g, 'poręcze'), under = part(g, 'podwozie'), lights = part(g, 'światła');
   // ostoja: podłużnice, pomost z blachy ryflowanej, czołownice w pasy ostrzegawcze

@@ -21,4 +21,3 @@ export const STUDIO_MODELS = [
   { id: 'camera-tripod', cat: 'cameras', name: 'Studio camera on a tripod', namePl: 'Kamera na statywie', dist: 3.6, y: 0.85, build: () => studioCamera() },
   { id: 'camera-dolly', cat: 'cameras', name: 'Studio camera on a dolly', namePl: 'Kamera na wózku', dist: 4.6, y: 0.75, build: () => dollyCamera() },
 ];
-export const studioModel = (id) => STUDIO_MODELS.find((m) => m.id === id) || null;

@@ -13,7 +13,7 @@
 //     info, materials }
 import * as THREE from '../../../vendor/three/three.module.js';
 import { metricUV } from '../../render/materials/metric-uv.js';
-import { materials, mesh, wall, reveal, fluorescent, bulkhead, cableTray, pipeRun, desk, keyboard, chair, rack, cabinet, radiationSign, COOL } from './industrial.js';
+import { materials, mesh, wall, reveal, fluorescent, bulkhead, cableTray, pipeRun, desk, keyboard, chair, rack, cabinet, radiationSign } from './industrial.js';
 import { buildHewn } from '../caves/hewn.js';
 import { buildBeamline } from '../accelerator/beamline.js';
 import { disposeObject } from '../../render/dispose.js';

@@ -1,7 +1,6 @@
 // StreetKit — latarnie uliczne (buildLamp).
 import { disposeObject } from '../../render/dispose.js';
 import * as THREE from '../../../vendor/three/three.module.js';
-import { geo } from './geom.js';
 import { steel } from './signals.js';
 
 /* ---------------- latarnie ---------------- */

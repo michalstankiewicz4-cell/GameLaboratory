@@ -61,11 +61,6 @@ export const BALANCE = {
   ro: 14.05 / 2 * MM, ri: 13.0 / 2 * MM, h: 0.5 * MM, rho: 8300, arms: 3, armW: 0.6 * MM, armH: 0.35 * MM,
   Q: 300,
 };
-export function balanceInertia(B = BALANCE) {
-  const rim = Math.PI * (B.ro ** 2 - B.ri ** 2) * B.h * B.rho, Jr = rim * (B.ro ** 2 + B.ri ** 2) / 2;
-  const arm = B.ri * B.armW * B.armH * B.rho, Ja = B.arms * arm * B.ri ** 2 / 3;
-  return { mass: rim + B.arms * arm, J: Jr + Ja };
-}
 
 // części mechanizmu wg [ETA] (numer pozycji, nazwy) i kolejność składania z karty: mechanizm naciągu i nastawiania,
 // mechanizm podstawowy (przekładnia, bęben, naciąg), wychwyt i balans, potem tarcza, wskazówki i koperta

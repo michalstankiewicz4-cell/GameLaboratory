@@ -32,11 +32,6 @@ export function depthOfField(f, N, c, s) {
   const near = s * (H - fm) / (H + s - 2 * fm), far = s >= H ? Infinity : s * (H - fm) / (H - s);
   return { near: Math.max(0, near), far, H };
 }
-// średnica krążka rozproszenia na sensorze (mm) dla punktu w odległości d (m) przy ostrości na s (m)
-export function blurCircle(f, N, s, d) {
-  const fm = f / 1000, A = fm / N;   // średnica otworu przysłony (m)
-  return Math.abs(A * fm * (d - s) / (d * (s - fm))) * 1000;
-}
 // średnica otworu przysłony w metrach (krążek, z którego podklatki biorą punkty)
 export const apertureDiameter = (f, N) => f / 1000 / N;
 // czas otwarcia (s) z kąta migawki: 180° przy 24 kl./s → 1/48 s

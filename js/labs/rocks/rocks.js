@@ -9,7 +9,7 @@ import { ROCK_KINDS, ROCK_SHAPES, ROCK_DEFAULTS, rockGeometry, rockMaterial, roc
 import { listAssets, getAsset, saveAsset, removeAsset } from '../../scene/assets.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 import { disposeObject } from '../../render/dispose.js';
 import { loadState, pick, rangeChoices, ownKey, wholeOf } from '../shared/saved.js';
@@ -227,7 +227,6 @@ addEventListener('resize', resize);
 let lastT = performance.now();
 function frame(now = performance.now()) {
   const dt = Math.min(0.1, Math.max(0, now - lastT) / 1000); lastT = now;
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.position.y = Math.max(0.03, camera.position.y); camera.lookAt(orbit.target);
   const d = sun.userData.dir || new THREE.Vector3(0.4, 0.8, 0.3), r = Math.max(4, orbit.dist * 2);

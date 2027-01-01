@@ -108,7 +108,7 @@ export function createTornado(scene) {
   const dm = new THREE.PointsMaterial({ size: 3, sizeAttenuation: true, color: 0x7a6650, transparent: true, opacity: 0.55, depthWrite: false, map: new THREE.CanvasTexture(dc) });
   const debris = new THREE.Points(dg, dm); debris.frustumCulled = false; group.add(debris);
 
-  let T = null, def = null, kind = null, time = 0, heading = Math.random() * 6.283, want = 0, life = 0;
+  let T = null, def = null, kind = null, time = 0, heading = Math.random() * 6.283, want = 0;
   const api = {
     get state() { return T; }, get kind() { return kind; }, group,
     // { strength, kind } — wir (siła: z niej wszystko); null — znika (gaśnie w kilka sekund)

@@ -118,7 +118,6 @@ function reactions(sym) {
   RS.set(sym, o); return o;
 }
 for (const s of SHELF) reactions(s);
-export const metalReactions = reactions;
 
 let NID = 1;
 export function piece(sym, kg, T = 20) {

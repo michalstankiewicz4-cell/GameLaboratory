@@ -23,7 +23,6 @@ function particles(n, vs, fs, blend = THREE.NormalBlending, extra = {}) {
   const m = new THREE.Mesh(instGeo(quad, { iA: A, iB: B }, n), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: blend, uniforms: { ...U, uAmt: { value: 1 }, ...extra }, vertexShader: PVS + vs, fragmentShader: `varying vec2 vQ; varying float vA; varying vec3 vP; uniform sampler2D uDep; uniform vec2 uRes; ${SKY} ${SUNVIS} float vSun;\n${fs.replace('void main(){', 'void main(){ vSun=sunVis(vP); if(texture2D(uDep,gl_FragCoord.xy/uRes).r<gl_FragCoord.z-1e-6) discard;')}` }));
   m.frustumCulled = false; m.layers.set(2); m.renderOrder = 9; m.userData.max = n; scene.add(m); return m;
 }
-const DROP_FS = '';
 const DUST_FS = `uniform float uAmt; void main(){ float r=length(vQ); if(r>1.) discard; vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.); float e=(1.-smoothstep(.82,1.,r))*(.62+.38*smoothstep(.4,.95,r)); vec3 c=vec3(1.,.74,.40)*vSun*(.35+1.1*pow(g,3.)+5.*pow(g,14.))+vec3(.12,.13,.13); gl_FragColor=vec4(c*vA*e*uAmt,0.); }`;
 const wrapVS = (S, sz, sp) => `void main(){ vec3 b=vec3(${S[0]},${S[1]},${S[2]}); vec2 w=wind(uCam.xz)*.9+vec2(.12,.05); vec3 dr=vec3(w.x*0.+.42,0.,.18)*uTime*${sp}+vec3(sin(uTime*.7+iB.x*30.),sin(uTime*.53+iB.y*30.),cos(uTime*.61+iB.z*30.))*${sp}*.35;
   vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=(1.-smoothstep(.36,.5,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z)))); vA*=smoothstep(0.,.3,q.y-wmap(q.xz).r); vA*=.55+.45*sin(uTime*2.+iB.w*40.); spr(q,vec3(0.),${sz}*(.45+iB.w*iB.w),0.); }`;
@@ -81,7 +80,7 @@ const P_fin = pass(`${NOISE}
   col*=uTint*uExp*(1.-1.05*r2*r2*1.9-.28*r2); col=aces(col*1.32); 
   float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,1.13); col=mix(col,col*vec3(1.035,1.0,.94),smoothstep(.25,.9,l)); col+=vec3(-.004,.002,.010)*(1.-smoothstep(0.,.35,l));
   col=pow(max(col,0.),vec3(1./2.2)); col+=(h21(gl_FragCoord.xy*.731+uSeed)-.5)*.022*(1.-l*.6); col=mix(col,vec3(1.,.955,.87),uFade); if(abs(vUv.y-.5)>.5-uBar) col=vec3(0.); gl_FragColor=vec4(col,1.); }`);
-const vcam = new THREE.PerspectiveCamera(), _pl = new THREE.Plane(), _pv = new THREE.Vector4(), _qv = new THREE.Vector4();
+const _pl = new THREE.Plane(), _pv = new THREE.Vector4(), _qv = new THREE.Vector4();
 camera.layers.enable(1); let frameN = 0, histOK = false;
 const prevVP = new THREE.Matrix4(), curVP = new THREE.Matrix4();
 function draw(refl = true) {

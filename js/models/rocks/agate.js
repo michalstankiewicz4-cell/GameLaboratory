@@ -238,7 +238,7 @@ export function makeAgate(spec0 = {}, T = (pl) => pl) {
     const want = Math.round(Math.min(3200, (C.purple ? 2600 : 2200) * det));
     const cm = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transmission: 0.8, thickness: 0.004, ior: 1.544, attenuationColor: C.att, attenuationDistance: C.dist, vertexColors: true, side: THREE.DoubleSide });
     const im = new THREE.InstancedMesh(cgeo, cm, want), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), cpt = new THREE.Vector3(), icol = new THREE.Color(), sc = new THREE.Vector3(), jit = new THREE.Vector3();
-    const center = new THREE.Vector3(0, K.level ? (level + cymax) / 2 : (cymin + cymax) / 2, -wall * 0.4), deep = new THREE.Color(0x8a70a8);
+    const deep = new THREE.Color(0x8a70a8);
     const foot = new THREE.Vector3(), seated = (at, dir, q, len, fat, sink) => { for (let a = 0; a < 12; a++) { foot.set(Math.sin(a * Math.PI / 3) * fat * len, a < 6 ? 0 : 0.6 * len, Math.cos(a * Math.PI / 3) * fat * len).applyQuaternion(q).add(at).addScaledVector(dir, -len * sink); if (!S.inside(foot, -0.0003)) return false; } return true; };
     for (let i = 0; i < want; i++) {
       d.set(R() * 2 - 1, R() * 2 - 1, -R()).normalize(); cavPoint(d, cpt);

@@ -3,9 +3,8 @@
 // Nadruk zostaje na pogniecionej ściance (te same UV). Warianty jak w puszce.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { buildCan, VARIANTS } from './can.js';
-import { rng } from '../geom.js';
 
-const H0 = 0.1155, W0 = 0.0158, W1 = 0.1085;      // wysokość puszki, początek i koniec ścianki
+const W0 = 0.0158, W1 = 0.1085;      // wysokość puszki, początek i koniec ścianki
 const KEEP = 0.15;                                  // ścianka po zgnieceniu: 17% wysokości
 const FOLDS = 3.5;                                  // liczba fałd harmonijki
 
@@ -13,7 +12,7 @@ function crush(v, seed) {
   // v w układzie puszki przed wyśrodkowaniem (dno y = 0)
   const r = Math.hypot(v.x, v.z), ph = Math.atan2(v.x, v.z);
   const top = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0.35).normalize(), 0.16);
-  const wallH = (W1 - W0) * KEEP, drop = (W1 - W0) - wallH;
+  const wallH = (W1 - W0) * KEEP;
   let y = v.y, k = 1, ny = 0;
   if (y > W0 && y < W1) {
     const t = (y - W0) / (W1 - W0);

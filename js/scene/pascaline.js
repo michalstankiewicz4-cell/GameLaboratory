@@ -56,7 +56,7 @@ export const pascalineBehavior = {
   keysPl: 'lewy przycisk na kole przy cyfrze z tarczy, przeciągnij zgodnie ze wskazówkami do ogranicznika — dodaje; 1 — zeruj, 2 — pasek odejmowania',
   create(obj, built) {
     const k = built.kit || {}; if (!k.model || !k.meshes) return null;
-    const root = built.root, meshes = k.meshes, groups = meshes.groups;
+    const meshes = k.meshes, groups = meshes.groups;
     const start = new Map(Object.entries(groups).map(([key, g]) => [key, { p: g.position.clone(), q: g.quaternion.clone() }]));
     let P = null, acc = 0, mode = 'add', writing = false;
     const pairs = [];

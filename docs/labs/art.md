@@ -62,7 +62,7 @@ Obraz: pigmenty mają daty (`js/render/art/exam/pigments.js`; np. biel tytanowa 
 najjaśniejsza), podczerwień pokazuje rysunek pod farbą (u kopii z siatki — siatkę), światło boczne — fakturę pociągnięć
 w kierunku regionu (u kopii płaską albo pod złym kątem), spękania — naturalne nieregularne albo sztuczną siatkę.
 
-Rzeźby 3D: popiersie na postumencie w scenie Three.js (r186, globalne `THREE` z `js/core/three-global.js`; w grze
+Rzeźby 3D: popiersie na postumencie w scenie Three.js (globalne `THREE` z `js/core/three-global.js`; w grze
 r128 z sieci); przeciąganie obraca kamerę wokół popiersia, kółko przybliża (`ArtExam.cam`, `ArtExam.orbit`). Ślady
 obróbki, patyna i sygnatura z tyłu cokołu widać po podejściu i obejściu rzeźby. Banknot: suwak **Tilt** (0–90°,
 `ArtExam.tilt`, w API `tilt`).

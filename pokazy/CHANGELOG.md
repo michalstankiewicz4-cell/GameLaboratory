@@ -1,5 +1,15 @@
 # Zmiany
 
+## 2027-01-01 — Skraj lasu 0.4.2
+
+- Three.js r188 (WebGPU). Wygląd bez zmian: plamy słońca pod drzewami i barwa ściółki poprawione pod nową wersję.
+- Bez nieużywanych importów i zmiennych.
+
+## 2027-01-01 — Three.js r188
+
+- Człowiek 0.1.2, Dąb 0.1.2, Gołąb 0.1.3, Miód i śruby 0.1.2, Pelikan 0.1.2, Pszczoła 0.1.2, Twarz 0.1.2: biblioteka z r180 na r188, wygląd bez zmian.
+- Mikroskop 0.2.1, Siedem sposobów 0.2.1: usunięty nieużywany kod.
+
 ## 2027-01-01 — Skraj lasu 0.4.1
 
 - Dron leci trzy razy wyżej, na ok. 216 m, i szybciej się wznosi. Na czas lotu las i woda wokół sięgają dalej, a brzegi kadru giną we mgle.

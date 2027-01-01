@@ -18,7 +18,7 @@ const LN = Object.fromEntries(TR.lines.map((l) => [l.id, l])), S = (i, k = 0) =>
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .08, 260);
 const BALL = v(0, 6.1, .2);
 const U = { uTime: { value: 0 }, uDisco: { value: 0 }, uBall: { value: BALL }, uRes: { value: new THREE.Vector2(1, 1) }, uBeat: { value: 0 } };
@@ -29,16 +29,16 @@ float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2
 float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+7.1; a*=.5; } return s; }
 `;
 const SC = THREE.ShaderChunk;
-{ // miękkie cienie, które rozmywają się z odległością od obiektu (PCSS)
-  const s = SC.shadowmap_pars_fragment, a = s.indexOf('\tfloat getShadow('), b = s.indexOf('return mix( 1.0, shadow, shadowIntensity );', a), e = s.indexOf('}', b) + 1;
+{ // miękkie cienie, które rozmywają się z odległością od obiektu (PCSS); BasicShadowMap — mapa głębi czytana wprost
+  const s = SC.shadowmap_pars_fragment, a = s.lastIndexOf('\tfloat getShadow( sampler2D shadowMap'), b = s.indexOf('return mix( 1.0, shadow, shadowIntensity );', a), e = s.indexOf('}', b) + 1;
   SC.shadowmap_pars_fragment = `uniform float uDisco,uTime,uBeat; uniform vec3 uBall;\n` + s.slice(0, a) + /* glsl */`
   float linS(float d){ return 240./(60.-d*56.); }
   float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ){
     vec3 p=shadowCoord.xyz/shadowCoord.w; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.||shadowCoord.w<0.) return 1.; float z=p.z+shadowBias;
     float an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283; vec2 tx=1./shadowMapSize; float bs=0.,bn=0.;
-    for(int i=0;i<10;i++){ float r=sqrt((float(i)+.5)/10.)*shadowRadius*9.; an+=2.39996; float d=unpackRGBAToDepth(texture2D(shadowMap,p.xy+vec2(cos(an),sin(an))*r*tx)); if(d<z){ bs+=d; bn+=1.; } }
+    for(int i=0;i<10;i++){ float r=sqrt((float(i)+.5)/10.)*shadowRadius*9.; an+=2.39996; float d=textureLod(shadowMap,p.xy+vec2(cos(an),sin(an))*r*tx,0.).r; if(d<z){ bs+=d; bn+=1.; } }
     if(bn<.5) return 1.; float zl=linS(z), bl=linS(bs/bn); float pen=clamp((zl-bl)/bl*shadowRadius*95.,1.4,shadowRadius*9.); float s=0.;
-    for(int i=0;i<22;i++){ float r=sqrt((float(i)+.5)/22.)*pen; an+=2.39996; s+=step(z,unpackRGBAToDepth(texture2D(shadowMap,p.xy+vec2(cos(an),sin(an))*r*tx))); } return mix(1.,s/22.,shadowIntensity); }
+    for(int i=0;i<22;i++){ float r=sqrt((float(i)+.5)/22.)*pen; an+=2.39996; s+=step(z,textureLod(shadowMap,p.xy+vec2(cos(an),sin(an))*r*tx,0.).r); } return mix(1.,s/22.,shadowIntensity); }
   ` + s.slice(e);
   // plamki z kuli dyskotekowej liczone wprost w świetle każdego materiału
   SC.lights_fragment_begin += /* glsl */`

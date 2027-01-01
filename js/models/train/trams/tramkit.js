@@ -1,4 +1,4 @@
-// TramKit — tramwaje (moduły ES z three r186 z vendor, także window.TramKit dla laboratoriów). Ten sam interfejs co RoadKit:
+// TramKit — tramwaje (moduły ES z three z vendor, także window.TramKit dla laboratoriów). Ten sam interfejs co RoadKit:
 // buildTram(id) → { def, group, sections, update(t, dt, opts), setPaint, dispose }; opts: speed, poses (człony na łuku),
 // work (drzwi), pantograph, lights, brake. Opis: docs/models/train/swing.md.
 import * as swing from './swing.js';

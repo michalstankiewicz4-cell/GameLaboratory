@@ -167,7 +167,6 @@ export function createLeverEscapement(G, { Je, Jp, Jb, k, Q = 300, mu = 0.15, cE
     st.theta = a + 0.004 - Math.PI / 2;                        // ząb 0 tuż za narożnikiem spoczynkowym (od strony nadchodzących zębów)
   }
   st.beta = beta0 != null ? beta0 : -Math.asin(Math.max(-1, Math.min(1, G.R * Math.sin(G.bank) / G.r)));
-  const ang = { E: () => st.theta, P: () => st.phi, B: () => st.beta, F: () => 0 };
   const W = { E: 'w', P: 'wp', B: 'wb' }, A_ = { E: 'theta', P: 'phi', B: 'beta' };
   // kontakty jednego podkroku: zebrane raz z położeń, potem kilka przebiegów impulsów prędkości (kotwica jest bardzo lekka
   // między ciężkim kołem a ciężkim balansem — jeden przebieg gubiłby pęd w ciągu zderzeń), na końcu rzut położeń

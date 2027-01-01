@@ -60,11 +60,11 @@ function walk(c, t, dt, st, S, O, r, branch) {
 // ---------- padalec: tor x(s), z(s) z kąta θ(s) = θm · sin(2πs / Λ) ----------
 function snake(c, t, dt, st, S, O, r) {
   const L = O.wave * c.dims.L, N = 256; if (!S.tab) { S.tab = [[0, 0]]; let x = 0, z = 0; for (let i = 0; i < N; i++) { const th = O.theta * Math.sin(TAU * (i + 0.5) / N); x += Math.sin(th) * L / N; z += Math.cos(th) * L / N; S.tab.push([x, z]); } S.eff = z / L; S.s = 0; }
-  const at = (s) => { const n = Math.floor(s / L), f = (s / L - n) * N, i = Math.min(N - 1, Math.floor(f)), u = f - i, a = S.tab[i], b = S.tab[i + 1]; return [lerp(a[0], b[0], u), n * S.tab[N][1] + lerp(a[1], b[1], u)]; }, th = (s) => O.theta * Math.sin(TAU * s / L);
+  const at = (s) => { const n = Math.floor(s / L), f = (s / L - n) * N, i = Math.min(N - 1, Math.floor(f)), u = f - i, a = S.tab[i], b = S.tab[i + 1]; return [lerp(a[0], b[0], u), n * S.tab[N][1] + lerp(a[1], b[1], u)]; };
   const want = st.act === "walk" ? st.speed ?? 0.08 : 0; S.v += clamp(want - S.v, -0.5 * dt, 0.35 * dt); if (S.v < 1e-5) S.v = 0; S.s += dt * S.v / S.eff; S.curv = (st.curv || 0) * (S.v > 0 ? 1 : 0); S.m = S.v > 0.003 ? 1 : 0;
   // każda kość leży na torze w miejscu odpowiadającym jej odległości wzdłuż ciała; kąt z cięciwy między stawami
   const rest = r.root.userData.rest, z0 = S.s * S.eff, k0 = st.curv || 0, pt = (o) => { const [x, z] = at(S.s + o), dz = z - z0; return [x + k0 * dz * dz / 2, dz]; }, P = pt(rest.z); r.root.position.set(P[0], rest.y, P[1]);
-  const lens = c.skeleton.abs; let yaw = 0; const F = r.spine; let prev = rest.z;
+  const lens = c.skeleton.abs; let yaw = 0; const F = r.spine; 
   F.forEach((b, i) => { const zA = lens[b.name].z, zB = i < F.length - 1 ? lens[F[i + 1].name].z : zA + (zA - lens[F[i - 1].name].z), a = pt(zA), e = pt(zB), y = Math.atan2(e[0] - a[0], e[1] - a[1]); b.rotation.set(i === F.length - 1 ? -0.10 - 0.05 * Math.sin(t * 0.9) : 0, y - yaw, 0); if (i === 0) S.y0 = y; yaw = y; });
   yaw = S.y0; r.tail.forEach((b, i) => { const zA = lens[b.name].z, zB = i < r.tail.length - 1 ? lens[r.tail[i + 1].name].z : zA - (lens[r.tail[i - 1].name].z - zA), a = pt(zA), e = pt(zB), y = Math.atan2(a[0] - e[0], a[1] - e[1]); b.rotation.set(0, y - yaw, 0); yaw = y; });
   S.G = { len: L * S.eff, f: S.v / (L * S.eff) }; S.gait = S.m ? "crawl" : "stand"; eyeAim(S, r, O, t, dt, 20);

@@ -51,7 +51,7 @@ export function redox(M, z, St) {
 // kataliza heterogeniczna i enzymatyczna (CATALYSTS): substrat rozkłada się na powierzchni ciała stałego
 // (r = k·[S]·m, zawieszone ziarna działają mocniej) albo w enzymie (Michaelis–Menten, optimum, denaturacja)
 export function catalysis(M, z, St) {
-  const { h, T, TK, ev, react, c, C } = St;
+  const { h, T, TK, ev, react, c } = St;
   for (const [ck, C] of Object.entries(CATALYSTS)) {
     const s0 = z.n[C.sub]; if (!s0) continue; const m = (z.s[ck] || 0) + (z.sed[ck] || 0); if (m <= 0) continue;
     let r = 0;

@@ -12,7 +12,7 @@ import { num, int, found, isObj } from '../../shared/args.js';
 import * as THREE from '../../../../vendor/three/three.module.js';
 import * as MK from '../../../models/mech/mechkit.js';
 import { WS_PARTS, partDef } from '../../../models/mech/workshop/catalog.js';
-import { WS, buildTable, makePart, axisDir, axisLocal, axisPt, setAxisPt, sliderPin, linkVisual, cleanMachine } from '../../../models/mech/workshop/parts.js';   // części i maszyna bez interfejsu (też w scenie)
+import { WS, buildTable, makePart, axisDir, axisPt, setAxisPt, linkVisual, cleanMachine } from '../../../models/mech/workshop/parts.js';   // części i maszyna bez interfejsu (też w scenie)
 import { cableKind, ELEC_KINDS } from '../../../behaviors/land/mech/workshop/electric.js';   // rodzaje kabli
 import { FLUID_KINDS } from '../../../behaviors/land/mech/workshop/fluid.js';   // rodzaje połączeń płynu
 import { createWorkshopSim } from '../../../behaviors/land/mech/workshop/machine.js';   // maszyna w ruchu: napęd, prąd, płyn, światło (też w scenie)
@@ -28,7 +28,7 @@ const snap = (v) => Math.round(v / GRID) * GRID;
 export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   // stół warsztatowy: blat z rowkami teowymi, nogi (parts.js), lampa nad stołem
-  const { C0, BW, BD, TOP } = WS;
+  const { C0, TOP } = WS;
   group.add(buildTable(M));
   { const L = new THREE.SpotLight(0xffe2b8, 16, 8, 0.8, 0.6, 1.6); L.position.set(C0.x, 3.2, C0.z + 1.2); L.target.position.set(C0.x, TOP, C0.z); group.add(L, L.target); }
   const parts = [], links = [];
@@ -46,7 +46,6 @@ export function createWorkshop({ scene, camera, dom, M, fmt, el, view }) {
   const setRot = (pt, r) => { const P = axisPt(pt); pt.rot = ((r % 4) + 4) % 4; pt.pivot.rotation.y = pt.rot * Math.PI / 2; setAxisPt(pt, P); };
   // zasięg wzdłuż osi (od punktu osi) w świecie: [s0, s1] po kierunku axisDir
   const span = (pt) => (pt.b.ext ? pt.b.ext : role(pt) === 'motor' ? [-0.3, pt.b.shaftEnd] : [-0.02, 0.02]);
-  const motorEnd = (pt) => axisPt(pt).addScaledVector(axisDir(pt), pt.b.shaftEnd);
   const dist = (pt) => role(pt) === 'motor' || role(pt) === 'support' || role(pt) === 'lin' || role(pt) === 'elec' || role(pt) === 'fluid' || role(pt) === 'optic';   // stoją na blacie
   const isElec = (l) => ELEC_KINDS.includes(l.kind);
   const isSoft = (l) => isElec(l) || l.kind === 'hose';   // kable i węże idą za częściami

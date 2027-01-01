@@ -4,7 +4,7 @@
    (cylinder pochylony o 25° od poziomu). buildEngine() → { root, parts, byId, node, pose(en), … } */
 import * as THREE from '../../../vendor/three/three.module.js';
 import { BINS, BORE0, BORE1 } from '../../behaviors/land/engine/engine.js';
-import { E, lobe, lobeEnd } from './data.js';
+import { E, lobe } from './data.js';
 import { involuteOutline } from '../mech/mechkit.js';
 import { hexGeometry } from '../mech/fasteners.js';
 import { surface, setWear } from '../../render/engine/metal.js';
@@ -12,7 +12,7 @@ import { TAU, poly, hole, holePoly, round, rect, inset, hull, arc, clip, exX, ex
 export const LEAN = 65 * Math.PI / 180, BASE = 112;   // odchylenie cylindra od pionu; oś wału nad stołem [mm]
 const cL = Math.cos(LEAN), sL = Math.sin(LEAN);
 export const w2e = ([X, Y]) => [X * cL - Y * sL, X * sL + Y * cL], e2w = ([x, y]) => [x * cL + y * sL, -x * sL + y * cL];
-const mm = 1e3, CX = E.cam.x * mm, CY = E.cam.y * mm, VZ = 14.5, PIV = [24.6, 206], VX = -2, TIP = 207.5, SEAT = 145.5;
+const mm = 1e3, CX = E.cam.x * mm, CY = E.cam.y * mm, VZ = 14.5, PIV = [24.6, 206], VX = -2, SEAT = 145.5;
 
 /* ---- materiały ---- */
 function materials() {

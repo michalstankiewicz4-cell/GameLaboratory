@@ -1,12 +1,12 @@
 // Drzewa: proceduralne pnie, gałęzie i gałązki; trzy poziomy szczegółu dla każdego wariantu.
 // Las rośnie kwadratami wokół gracza i nie ma końca; to, co ma się zmienić, zmienia się tylko poza kadrem.
 import * as THREE from 'three/webgpu';
-import { Fn, float, vec2, vec3, attribute, texture, uv, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, positionLocal, normalWorld, cross, dFdx, dFdy, abs, dot } from 'three/tsl';
+import { Fn, float, vec2, vec3, attribute, texture, uv, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, positionLocal } from 'three/tsl';
 import { rng, lerp, clamp, smooth, noise, fbm } from './util.js';
 import { forestDist, pathDist, trackDist, houseDist, height, waterAt, bogAt, CAR, GATE, firstPath, nearProp } from './world.js';
 import { placeInstance, instMesh, LeafMaterial, flatNormal, canopyAO, noiseAt, mossy } from './shading.js';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 class Mesher {
   constructor() { this.p = []; this.n = []; this.u = []; this.d = []; this.i = []; }
@@ -154,9 +154,12 @@ function materials(T, kind) {
   const needle = kind === 'pine' || kind === 'spruce' || kind === 'juniper', leaf = new LeafMaterial({ side: THREE.DoubleSide }, needle ? 0.45 : 1.05, needle ? 0.03 : 0.06);
   leaf.positionNode = placeInstance('leaf', S.bend ?? 1);
   const m = texture(T[LEAF[kind] || kind], uv()), d = varying(attribute('aData', 'vec3')), dist = positionWorld.sub(cameraPosition).length();
-  leaf.colorNode = Fn(() => {
+  // wycięcie liścia w maskNode, nie w kolorze: od three.js r188 cień nie liczy koloru materiału bez przezroczystości
+  leaf.maskNode = Fn(() => {
     const rag = noiseAt(uv().mul(vec2(7, 3.5)).add(d.y.mul(7))).b.sub(0.5).mul(smoothstep(8, 30, dist)).mul(1.5); // poszarpane brzegi z daleka
-    m.a.lessThan(mix(0.5, 0.36, smoothstep(5, 60, dist)).add(rag)).discard();
+    return m.a.greaterThanEqual(mix(0.5, 0.36, smoothstep(5, 60, dist)).add(rag));
+  })();
+  leaf.colorNode = Fn(() => {
     const v = d.y.sub(0.5).mul(0.3).add(1), warm = mix(vec3(0.96, 1.0, 0.95), vec3(1.16, 1.02, 0.72), tint);
     return m.rgb.mul(v).mul(kind === 'juniper' ? warm.mul(vec3(0.82, 0.95, 1.05)) : warm).mul(d.x.mul(0.45).add(0.6));
   })();

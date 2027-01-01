@@ -31,7 +31,6 @@ stage.setSurface('land', 0); stage.setLight('afternoon');
 const holder = new THREE.Group(); scene.add(holder);
 const out = document.createElement('canvas'); out.width = OW; out.height = OH;
 let RAW = false;   // diagnostyka: bez potoku kamery
-export const setRaw = (v) => { RAW = !!v; };
 const tick = () => new Promise((ok) => requestAnimationFrame(ok));
 
 // klatki: scena bazowa nadąża (mapa nieba, cienie, chmury), potem obraz przez potok kamery

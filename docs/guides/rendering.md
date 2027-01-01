@@ -1,8 +1,38 @@
 # Renderowanie — jakość, cienie, opcje grafiki, wydajność
 
-Jak silnik rysuje: Three.js r186, potok kamery `js/render/sea/look.js` ([look.md](../labs/look.md)), zasady w `CLAUDE.md`, „Grafika”. Kity z gry
+Jak silnik rysuje: Three.js r188, potok kamery `js/render/sea/look.js` ([look.md](../labs/look.md)), zasady w `CLAUDE.md`, „Grafika”. Kity z gry
 Space (ShipKit, BodyKit) rysują się w tym samym potoku; ich API: [vehicles-space.md](../labs/vehicles-space.md), [bodies.md](../labs/bodies.md).
 Jak rysowała je sama gra: [`../history/space-rendering.md`](../history/space-rendering.md).
+
+## Aktualizacja Three.js (r186 → r188, 2027-01-01)
+
+Silnik (`vendor/three/`) i pokazy (`pokazy/lib/three-0.188/`, także „Skraj lasu” na WebGPU) mają r188; „Kraina wulkanu” miała je już wcześniej.
+
+- **Odbicia**: od r188 powierzchnie odbijają też światło nieba i rozproszone (`HemisphereLight`, `AmbientLight`). Gdy jest mapa otoczenia, to drugie
+  odbicie tego samego światła i ciemne rzeczy oraz szkło bledną. Dlatego scena bazowa, terrarium, zwierzęta, kuźnia i minerały wołają
+  `envOnlyReflections()` (`js/render/env-reflections.js`): odbija się tylko mapa otoczenia. Bez mapy otoczenia metal odbija niebo.
+- **Mapy otoczenia** (PMREM) to teraz tekstury sześcienne. Własny shader nie może czytać `scene.environment` jako obrazka 2D.
+- **Łatki fragmentów Three.js** (`ShaderChunk`): cienie `js/render/shadows.js`, przeświecanie `js/render/translucency.js`, miasto
+  `js/models/city/facade-material.js`, ciecz `js/render/chem/vessel-liquid.js`, relief skóry `js/render/skin/skinkit/maps.js`, dąb i gołąb
+  `js/labs/shared/nature-core.js`. `String.replace` bez trafienia nic nie zgłasza: po aktualizacji sprawdza to próba R-05 (`tools/quality/tests/review-2027-01.mjs`).
+- **Łatka na łatce**: gdy ktoś rozwinął `#include <…>`, następny już go nie znajdzie. W SkinKit służy do tego `afterChunk` (znacznik po fragmencie).
+- `PCFSoftShadowMap` nie istnieje (zwykły `PCFShadowMap` jest miękki), a grubość warstwy iryzacji to `iridescenceThicknessMinimum` i `…Maximum`.
+- Skok z r180 (pokazy): mapa cienia to teraz tekstura głębi, czytana przez `sampler2DShadow` z `shadow.map.depthTexture` (dawniej liczba upakowana w barwie
+  `shadow.map.texture`), `vColor` ma zawsze cztery składowe, a barwy materiału to `diffuseContribution` i `specularColorBlended`.
+- **„Ostatni termin” (`pokazy/szkola/`) zostaje na r180** — pracuje nad nim inna sesja. Przejście na r188, sprawdzone w grze: w `index.html`
+  i `narzedzia/glosy.mjs` folder `three-0.188`; `budynek.js`: `vColor` → `vColor.rgb` (bez tego ściany znikają); `swiatlo.js`: `material.diffuseColor`
+  → `diffuseContribution`, `material.specularColor` → `specularColorBlended`, a mapy cieni lamp `uKS0`, `uKS1` i mapa słońca `tS` w `obraz.js` jako
+  `sampler2DShadow` z `shadow.map.depthTexture` (porównanie robi karta, rozpakowanie liczby odpada). Potem folder `pokazy/lib/three-0.180/` jest zbędny.
+- **WebGPU („Skraj lasu”)**: przebieg cieni liczy `colorNode` tylko dla materiału z przezroczystością, więc `discard()` w `colorNode` nie wycina już dziur
+  w cieniu (pod drzewami znikły plamy słońca). Wycięcia liści, sierści i trawy są w `maskNode`. Światło półkuli bez odbić: `SkyLightNode` w `js/sky.js`
+  tego pokazu (`HemisphereLight.registerNode`). WebGPU da się sprawdzić bez karty graficznej: Chromium z `--use-webgpu-adapter=swiftshader`.
+- Przejrzany cały [przewodnik migracji](https://github.com/mrdoob/three.js/wiki/Migration-Guide) od r180 do r188. Nie używamy niczego z usuniętych dodatków
+  (`SSRPass`, `SSAOPass`, `TAARenderPass`, `Water2`, `LightProbe`…). Bez mapy otoczenia woda i metal są trochę jaśniejsze (np. Transformator, ok. 3%).
+  Zaciemnienie z map AO jest słabsze na jasnych materiałach; tego nie wyrównujemy.
+- **Otwarty błąd r188** ([#36144](https://github.com/mrdoob/three.js/pull/36144)): w TSL zapis `tablica.element( o ).assign( … )` trafia zawsze w element 0, gdy
+  `o` to zmienna ustawiana osobno przez `o.assign( … )`. Sprawdzone próbą: zmienna z wartością od razu (`wyrażenie.toVar()`), jak w falach „Krainy wulkanu”
+  (`src/fale.js`), i wbudowany `instanceIndex` liczą dobrze. W nowych obliczeniach WebGPU nie pisać indeksu przez `assign`, dopóki błąd jest otwarty.
+- Sprawdzenie: zrzut każdej strony przed i po, z zatrzymanym zegarem i stałym losem, przy gęstości pikseli 1 i 2.
 
 ## Niebo kosmosu (BodyKit)
 
@@ -66,7 +96,7 @@ NORMAL / MAX), koszt (`none` · `low` · `medium` · `high`), `needs` (`space` �
 `js/render/shadows.js` — wspólne dla sceny bazowej (`js/scene/stage.js`: edytor, gra, laboratoria na scenie
 bazowej) i laboratorium roślin.
 
-- **Kaskady**: słońce to `SunLight` z Three r186 (`vendor/three/addons/lights/`) — dwie mapy cienia dopasowane do
+- **Kaskady**: słońce to `SunLight` z Three.js (`vendor/three/addons/lights/`) — dwie mapy cienia dopasowane do
   widoku kamery: bliska (ostra, kilka cm na teksel przy kamerze) i daleka. `createSun()` daje słońce zgodne
   z `DirectionalLight` w tym, czego używa kod (`position`, `target`, `shadow.mapSize`, `normalBias`): kierunek =
   `position − target.position`; `shadow.camera.far` to **zasięg cieni od kamery** [m] (`left/right/top/bottom` nie
@@ -118,8 +148,7 @@ Przy ostrych cieniach (`gfx.shadowSoft` wyłączone) ta sama lampa daje cień os
 
 Światło punktowe rysuje mapę sześć razy, a materiał mieści 16 tekstur — `js/render/lamp-shadows.js`
 (`createLampShadows(root)`) wybiera najwyżej 4 lampy najbliżej kamery i liczy ich mapy tylko raz (nieruchome wnętrze).
-Rozmiar lampy podaje model: `light.userData.lampSize`. Mapę zwalniać przez `dropShadowMap(light, renderer)`: samo
-`shadow.map.dispose()` zostawia na karcie sześcienną teksturę głębi światła punktowego (Three r186).
+Rozmiar lampy podaje model: `light.userData.lampSize`. Mapę zwalnia `dropShadowMap(light)`.
 
 Sprawdzenie (stół z przedmiotami, 960 × 600, średnia różnica od wzorca — 96 ostrych cieni z lampy przesuwanej po jej tarczy,
 w stopniach 0–255): światło punktowe 0,19 (cień ostry 0,43), reflektor 0,24 (0,46).

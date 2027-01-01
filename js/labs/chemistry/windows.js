@@ -96,7 +96,6 @@ export function createWindows(C) {
   }
   const fmtC = (c) => (c >= 0.1 ? `${num(c, 2)} M` : c >= 1e-3 ? `${num(c * 1000, 1)} mM` : `${num(c * 1e6, 0)} µM`);
   const swatch = (rgb) => { const s = el('span', { className: 'chemSwatch' }); s.style.background = `rgb(${rgb.map((v) => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(',')})`; return s; };
-  let uiT = 0;
   // okno odświeżane co 0,4 s nie przebudowuje się, gdy użytkownik obsługuje w nim listę albo suwak (inaczej rozwinięta
   // lista zamyka się przy przebudowie); po wyborze z listy fokus wraca do strony i odświeżanie rusza
   let uiPress = null;

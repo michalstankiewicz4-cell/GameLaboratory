@@ -474,7 +474,7 @@ $('measure').onclick = () => runMeasure({ button: $('measure'), undo: () => { if
 function resize() { fitTo(renderer, camera, post); }
 addEventListener('resize', resize);
 const clock = { t: 0, last: performance.now() };
-let frames = 0, fpsT = performance.now();
+let statT = performance.now();
 function prepare(v, dt) {
   const p = V[v.id];
   v.shift += p.kn * KN * dt;
@@ -489,7 +489,6 @@ function prepare(v, dt) {
   v.foam.update(dt, { centre: [0, v.shift], residualLife: 1 + 3.2 * p.Hs, shipLife: 150, brk: v.brk,
     windDir: [Math.sin(a), Math.cos(a)], windRows: Math.min(1, Math.max(0, (p.Hs - 3) / 4)), on: !!p.foamMap });
 }
-let sceneCalls = 0;
 function drawPass(v, x0, w, H, others) {
   poseShip(v); hullFrom(v);
   v.mesh.visible = true; v.spray.points.visible = V[v.id].spray; v.splash.points.visible = true; for (const o of others) { o.mesh.visible = false; o.spray.points.visible = false; o.splash.points.visible = false; if (o.terrain) o.terrain.group.visible = false; }
@@ -505,7 +504,6 @@ function drawPass(v, x0, w, H, others) {
   rt.scissor.set(px, 0, Math.round((x0 + w) * rt.width) - px, rt.height); rt.scissorTest = renderer.getScissorTest();
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
-  sceneCalls += renderer.info.render.calls;
 }
 function frame(now) {
   const dtR = Math.min(0.05, Math.max(0, now - clock.last) / 1000); clock.last = now;
@@ -520,7 +518,7 @@ function frame(now) {
   const u = post.mat.uniforms, pp = post.params;
   u.bright.value = pp.bright / 1.2; u.bloom.value = pp.bloom ? 1 : 0; u.time.value = now / 1000;
   renderer.setRenderTarget(post.rt); renderer.setScissorTest(false); post.rt.scissorTest = false; renderer.clear();
-  renderer.autoClear = false; sceneCalls = 0;
+  renderer.autoClear = false;
   if (split) {
     const x = +$('splitX').value;
     drawPass(vars.A, 0, x, 1, [vars.B]); drawPass(vars.B, x, 1 - x, 1, [vars.A]);
@@ -530,9 +528,8 @@ function frame(now) {
   renderer.setRenderTarget(null);
   renderer.render(post.postScene, post.postCam);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     const m = cur.m;
     $('motionTxt').textContent = `heave ${m.heave.toFixed(2)} m · pitch ${(m.pitch * 57.3).toFixed(1)}° · roll ${(m.roll * 57.3).toFixed(1)}°`;
     $('stats').replaceChildren(el('span', { textContent: 'Water triangles' }), el('b', { textContent: (geo.current.index.count / 3).toLocaleString('en') }),

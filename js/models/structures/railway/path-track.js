@@ -1,6 +1,6 @@
 // Tor wzdłuż dowolnej ścieżki (np. z OpenStreetMap): szyny z przekroju profile.js (ten sam co w kontakcie koło–szyna
 // z aTrain), opcjonalnie podkłady i podsypka. Oś toru i jej łuki z zachowania „koło na szynie” (js/behaviors/rail/path.js:
-// pathTrack) — fizyka i grafika mają ten sam tor. Moduł ES z three r186 (vendor).
+// pathTrack) — fizyka i grafika mają ten sam tor. Moduł ES z three (vendor).
 // buildPathTrack(track, { lift, sleepers, ballast }) → Group; lift — główka szyny nad osią toru z track.height(s) [m].
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { MAX_SAMPLES, RAIL_HALF, SL } from '../../train/data.js';
@@ -32,7 +32,7 @@ function stations(track, step) {
 }
 // przekrój wyciągnięty wzdłuż stacji (u0 — odsunięcie od osi), główka z jednym materiałem, reszta z drugim
 function sweepProfile(st, prof, u0, lift, headFrom) {
-  const pos = [], idx = [], groups = [[], []], n = prof.length;
+  const pos = [], groups = [[], []], n = prof.length;
   st.forEach((s) => prof.forEach(([u, v]) => pos.push(s.x + s.nx * (u0 + u), s.y + lift + v, s.z + s.nz * (u0 + u))));
   for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < n; j++) {
     const j1 = (j + 1) % n, a = i * n + j, b = i * n + j1, c = (i + 1) * n + j1, d = (i + 1) * n + j;

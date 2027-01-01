@@ -26,7 +26,7 @@ export function monitor({ stand = 'floor', Hc = 1.25, name } = {}) {
   if (stand === 'floor') {
     const base = mesh(new THREE.CylinderGeometry(0.22, 0.23, 0.02, 48), new THREE.MeshPhysicalMaterial({ color: 0x1c1d20, roughness: 0.35, metalness: 0.7 })); base.position.y = 0.01; g.add(base);
     const pole = mesh(new THREE.CylinderGeometry(0.025, 0.025, yc - 0.02, 32), M.alu); pole.position.set(0, 0.02 + (yc - 0.02) / 2 - 0.0, -D - 0.06); g.add(pole);
-    const arm = mesh(new THREE.BoxGeometry(0.08, 0.06, 0.03), black); arm.position.set(0, yc, -D - 0.051);   // za płytą VESA (bez wspólnej płaszczyzny) g.add(arm);
+    const arm = mesh(new THREE.BoxGeometry(0.08, 0.06, 0.03), black); arm.position.set(0, yc, -D - 0.051); g.add(arm);   // za płytą VESA (bez wspólnej płaszczyzny)
   } else {
     const foot = mesh(new THREE.BoxGeometry(0.24, 0.012, 0.18), black); foot.position.set(0, 0.006, -0.05); g.add(foot);
     const neck = mesh(new THREE.BoxGeometry(0.06, yc - 0.012, 0.025), black); neck.position.set(0, 0.012 + (yc - 0.012) / 2, -D - 0.045); g.add(neck);

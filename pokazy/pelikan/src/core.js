@@ -21,7 +21,7 @@ const SUN = new V3(0.80, 0.50, -0.42).normalize();
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.autoClear = true;
 renderer.info.autoReset = false;
@@ -74,9 +74,9 @@ vec2 wind(vec2 p){
 mat2 r2(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }
 `;
 const SUNVIS = /* glsl */`
-uniform sampler2D uSM; uniform mat4 uSMat;
+uniform highp sampler2DShadow uSM; uniform mat4 uSMat;
 float sunVis(vec3 p){ vec4 s=uSMat*vec4(p,1.); if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.) return 1.;
-  return step(s.z-.0012, dot(texture2D(uSM,s.xy), vec4(1.,1./256.,1./65536.,1./16777216.)*(255./256.))); }
+  return texture(uSM,vec3(s.xy,s.z-.0012)); }
 `;
 
 /* --- własne chunki: 2 kaskady cieni, prześwitywanie liści, mgła w kolorze nieba --- */

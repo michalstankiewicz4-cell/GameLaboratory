@@ -34,7 +34,7 @@ const DESK = new THREE.Vector3(-0.5, 0.7575, 0.08), FLAT = new THREE.Quaternion(
 
 export function createStudioSet(stage) {
   const root = new THREE.Group(); root.name = 'studio set'; stage.scene.add(root);
-  let studio = null, built = '', lamps = null, on = false, lines = [], slides = [], title = '', L = [], moves = { A: [], B: [] }, looks = { A: [], B: [] }, last0 = null, packing = null;
+  let studio = null, built = '', lamps = null, on = false, lines = [], title = '', L = [], moves = { A: [], B: [] }, looks = { A: [], B: [] }, last0 = null, packing = null;
   const slidesKit = createSlides(), walks = { A: null, B: null }; let bird = null, paper = null, beams = [], motes = null, env = null, chairTop = null, props = {}, now = 0;
   const poses = [0, 1, 2, 3].map(() => ({ position: new THREE.Vector3(), quaternion: new THREE.Quaternion() })), S = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3();
 
@@ -47,7 +47,7 @@ export function createStudioSet(stage) {
     const L = studio.lights.back.map((f) => f.light); beams = L.map((l) => lightBeam(l, { length: 3.4, strength: 0.16 })); for (const b of beams) root.add(b.group); motes = dustMotes({ strength: 0.6, lamps: [...L, ...studio.lights.boxes.map((b) => b.light)] }); root.add(motes.points);
     chairTop = topOf(studio.chairs[1].group);
     studio.screen.draw(slidesKit.draw, 15); studio.screen.setBright(2.2); for (let i = 0; i < 4; i++) camera(i, { track: 0 });
-    lamps = createLampShadows(studio.group, { max: 4, map: 1024, still: false, renderer: stage.renderer });
+    lamps = createLampShadows(studio.group, { max: 4, map: 1024, still: false });
   }
   // odbicia: studio widziane znad stołu (bez prowadzących) — mosiądz i szkło mają co odbijać, a światło odbite od ścian i podłogi
   // liczy się z obrazu zamiast ze stałego światła ogólnego

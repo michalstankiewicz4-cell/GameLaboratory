@@ -132,7 +132,6 @@ export function build({ detail = 1 } = {}) {
     // punkt profilu: x wzdłuż rozpiętości, (u, v) w cięciwie; ćwiartka cięciwy na z = 0
     const P = (x, u, v) => { const c = chordAt(x), y = YW + (x - X0) * Math.tan(DIH) + v * c, z = c * 0.25 - u * c; return new THREE.Vector3(sx * x, y, z); };
     const af = (x) => AF(tAt(x));
-    const ring = (x, u0, u1, mode) => af(x).filter(([u]) => u >= u0 - 1e-6 && u <= u1 + 1e-6).map(([u, v]) => P(x, u, v));
     // główna część skrzydła: bez lotki i klap (wycięcie tylnej części cięciwy na ich rozpiętości)
     const rings = wingStations.map((x) => {
       const cut = (x > AIL[0] && x < AIL[1]) ? 1 - AIL_C : (x > FLAP[0] && x < FLAP[1]) ? 1 : 1;

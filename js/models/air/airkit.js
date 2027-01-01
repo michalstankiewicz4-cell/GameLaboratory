@@ -1,4 +1,4 @@
-// AirKit — statki powietrzne (moduły ES z three r186 z vendor, także window.AirKit dla laboratoriów). Ten sam interfejs co
+// AirKit — statki powietrzne (moduły ES z three z vendor, także window.AirKit dla laboratoriów). Ten sam interfejs co
 // RoadKit: buildAircraft(id) → { def, group, body, update(t, dt, opts), dispose }; opts: throttle, aileron, elevator, rudder
 // (−1..1), flaps, gear, work (owiewka), lights, speed. Liczby lotu w def.flight (zachowanie js/behaviors/air/flight.js).
 // Opis: docs/models/air/spitfire.md.

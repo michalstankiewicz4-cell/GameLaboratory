@@ -11,7 +11,7 @@ Z Tornado.io (GameLaboratory 0.209.0). Kod: `js/labs/oak/` (kopia `pokazy/dab/sr
 | `oak-worker.js` | wątek: symulacja GrowKit (`js/models/plants/growkit/grow.js`, gatunek `OAK`), siatka gałęzi, liście każdego roku |
 | `oak.js` | kora, liście, opadanie, ściółka, żołądź, ławka; który rok jest na karcie |
 | `app.js` | czas, pory roku, kamera, sterowanie, `OakApi` |
-| `core.js`, `env.js`, `fx.js`, `terrain.js` | renderer, światło, niebo, łąka, las w tle, pył i śnieg, obraz (z pokazu) |
+| `core.js`, `env.js`, `fx.js`, `terrain.js` | renderer, światło, niebo, łąka, las w tle, pył i śnieg, obraz (z pokazu); `core.js` to ustawienia wspólnego rdzenia `js/labs/shared/nature-core.js` |
 
 ## Co jest z danych, a co z pokazu
 
@@ -34,7 +34,7 @@ biologicznym przy ziarnie 1 i domyślnych parametrach.
   i kilka GB pamięci. Pokaz dochodził do 400 lat, bo kształt miał z gotowych wzorów.
 - Jesień jest żółtobrązowa i brązowa, bez czerwieni.
 - Bruzdy kory z bliska nie mają schodków z pikseli: nachylenie liczy się osobno dla każdego piksela.
-- three.js r186 (nasze) zamiast r180.
+- three.js nasze (`vendor/three/`) zamiast r180 z pokazu.
 
 ## Jak to działa
 

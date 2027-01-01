@@ -50,7 +50,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 |---|---|---|
 | **Engine** | pętla i kolejność: wejście → skrypty → fizyka (stały krok, np. 120 Hz) → animacje → render → audio i UI → debug; czas (pauza, zwolnione tempo); cykl życia (ładuj, start, pauza, koniec) | jedna pętla dla wszystkich modułów; jest: `js/engine/` — `createGame` → `load`, `start`, pauza (menu UI gry), `stop`, `dispose` (pętla, słuchacze, dźwięk i zasoby karty graficznej zwolnione); błąd w klatce gry nie zatrzymuje rysowania; zwolnione tempo — w planie |
 | **Scene** | drzewo obiektów; obiekt = położenie + składniki (siatka, światło, kamera, kolizja, zachowanie, źródło dźwięku, cząsteczki, sprite); środowisko (niebo, woda, ląd, pogoda, prawa fizyki) | scena jako dane (JSON): z niej zapis, edytor, sieć i API dla AI |
-| **Graphics** | rysuje scenę: 3D (Three.js r186, WebGL; później renderer WebGPU z Three), 2D (Canvas), post-FX (wygląd kamery, filtry) | efekty, cząsteczki i sprite'y są obiektami sceny, nie wyjściem grafiki |
+| **Graphics** | rysuje scenę: 3D (Three.js r188, WebGL; później renderer WebGPU z Three), 2D (Canvas), post-FX (wygląd kamery, filtry) | efekty, cząsteczki i sprite'y są obiektami sceny, nie wyjściem grafiki |
 | **Physics** | stały krok, prawa środowiska: próżnia, woda, ląd | osobno od skryptów |
 | **Rules** | reguły gry: stan rozgrywki (lobby, misja, wygrana, przegrana), cele, punkty, role graczy (np. patogen i lekarz), warunki końca rundy | dotyczą całej gry, nie jednego obiektu; słuchają zdarzeń i zmieniają scenę; jest (0.136.0): reguły w scenie — gdy / jeśli / wtedy, liczby gry, wygrana i przegrana, sygnały zachowań (`js/scene/rules.js`, [opis](../scene/rules.md)); role graczy i sieć — w planie |
 | **Scripts** | zachowania podpinane do obiektów (strzelanie, sterowanie, AI przeciwników) | korzystają z fizyki i zdarzeń |
@@ -89,7 +89,7 @@ Ten schemat narysowany ramkami: menu **Pomoc → Schemat silnika** na każdej st
 | Materiały w scenie | `js/scene/materials.js` (0.120.0): pole `materials` obiektu — podmiana materiału gniazda modelu (gotowy MatKit albo zasób z laboratorium materiałów); rodziny: budowle, moduły bazy. Materiał z klocków (StackKit, `js/render/materials/stack/`) to na razie osobna próba, niepołączona ze sceną |
 
 Brakuje: jednego silnika brył sztywnych na lądzie (dziś przedmioty i odłamki razem, przeguby XPBD osobno — `TODO.md`), wspólnej sceny bazowej
-we wszystkich laboratoriach (`js/scene/stage.js` ma 38 z 75 stron; reszta buduje własną scenę Three.js), pada i dotyku w warstwie Input, sieci,
+we wszystkich laboratoriach (`js/scene/stage.js` ma około połowa stron; reszta buduje własną scenę Three.js), pada i dotyku w warstwie Input, sieci,
 wspólnego modułu animacji.
 
 ## Kierunek zależności

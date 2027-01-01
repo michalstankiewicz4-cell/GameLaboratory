@@ -1,6 +1,6 @@
 // StreetKit — tunele (buildTunnel) i otwarta rampa w korycie (buildTrough).
 import * as THREE from '../../../vendor/three/three.module.js';
-import { canvasTex, capEnd, geo, inst, kitMat, mesh, sample, stations, sweep, wall } from './geom.js';
+import { canvasTex, capEnd, geo, inst, kitMat, mesh, sample, stations, sweep } from './geom.js';
 import { PROFILES, surface } from './surfaces.js';
 
 /* ---------------- tunele ---------------- */

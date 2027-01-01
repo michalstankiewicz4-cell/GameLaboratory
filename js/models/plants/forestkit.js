@@ -138,7 +138,7 @@ export class Forest {
     this.list = list;
     const by = {};
     for (const p of list) (by[p.id] ||= []).push(p);
-    for (const [id, K] of Object.entries(this.kinds)) { K.far.count = 0; K.near.forEach((parts) => parts.forEach((m) => { m.count = 0; })); }
+    for (const K of Object.values(this.kinds)) { K.far.count = 0; K.near.forEach((parts) => parts.forEach((m) => { m.count = 0; })); }
     for (const [id, ps] of Object.entries(by)) {
       const K = this.kind(id);
       if (K.cap < ps.length) {                                         // grow the impostor buffer

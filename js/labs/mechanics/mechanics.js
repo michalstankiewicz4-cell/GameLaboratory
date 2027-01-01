@@ -34,7 +34,7 @@ import { buildMachine } from '../../models/mech/assemblies/engine-layout/machine
 import { createPhysicsMode } from './physics-mode.js';
 import { createItemsMode } from './items-mode.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,7 +47,7 @@ const KEY = 'gameLab.mechanics.v1';
 const S = loadState(KEY, { mode: 'items', item: 'gear', items: {}, spin: 20, rpm: 600, brake: 20, alpha: 0.25, hit: false, weather: 'fair', sunEl: 40, sunAz: 205 },
   { mode: ['items', 'machine', 'physics', 'workshop'], item: ITEMS.map((i) => i.id), items: (v) => !Array.isArray(v), spin: (v) => v >= 0 && v <= 120, rpm: (v) => v >= 0 && v <= 1500, brake: (v) => v >= 0 && v <= 300, alpha: (v) => v >= 0 && v <= 1, weather: Object.keys(WEATHER) });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* prywatny tryb */ } };
-const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+const TAU = Math.PI * 2;
 
 // wspólna scena bazowa laboratoriów (js/scene/stage.js): niebo, światło z pogodą, mgła, płaski grunt; hala
 // (posadzka i lampy) — z modelu układu silnika
@@ -102,7 +102,6 @@ function loop(now) {
   if ((statT += dt) > 0.2) { statT = 0; stats(); }
   if (sel) selBox.update();
   if (S.hit && hitG.visible) syncHit();
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.lookAt(orbit.target);
   stage.follow(orbit.target, 7);

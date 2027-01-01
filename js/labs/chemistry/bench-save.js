@@ -13,7 +13,7 @@ import { share } from './context.js';
 export function createBenchSave(C) {
   const { $, CAMS, DEMOS, HOOD, KEY, S, addRack, addStirrer, air, burnerUI, busy, byId, el, falling, foam, glassOf,
     hoodUI, makeVessel, opt, putInRack, racks, refill, removeRack, removeStirrer, rigs, ring, save, scene, setCam,
-    shelfV, standUI, status, steam, stirUI, stirrers, vesselUI, vessels, world } = C;
+    shelfV, standUI, status, steam, stirUI, stirrers, vesselUI } = C;
   share(C, { P_MAX: () => P_MAX, P_MIN: () => P_MIN, SAVE: () => SAVE, clearAll: () => clearAll,
     clearBench: () => clearBench, demoUI: () => demoUI, loadSetup: () => loadSetup, persist: () => persist,
     prepDemo: () => prepDemo, restore: () => restore, saveSetup: () => saveSetup, saveT: () => saveT,

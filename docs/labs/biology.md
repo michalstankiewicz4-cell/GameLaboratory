@@ -130,7 +130,7 @@ gałęzi) wychodzi cała poza korę, s = (R_mac + r · |cos θ|) / sin θ (`stub
 przy nasadzie wypadało w pniu, więc rany nie było widać, a krótki kikut przecinał korę i krążek rany miał wycięcie.
 Opóźnienie zarastania liczy się z części kikuta ponad korą.
 
-Doktor modeli (biologia 0.3.2, `python3 tools/doctor.py plants/`): 13 etapów i wariantów drzewa. Znalazł prześwity
+Doktor modeli (biologia 0.3.2, `node tools/doctor.mjs plants/`): 13 etapów i wariantów drzewa. Znalazł prześwity
 w starych drzewach. Rura gałęzi bocznej zaczynała się otwarta w osi gałęzi macierzystej, a gruba gałąź (prawie jak
 macierzysta) wystawała brzegiem poza jej korę, więc od boku widać było wnętrze. Końce pędów (pierścień 0,55 r) też były
 otwarte. Teraz gałąź boczna ma denko na początku, płaski koniec po cięciu ma denko, a wierzchołek pędu kończy się szpicem.

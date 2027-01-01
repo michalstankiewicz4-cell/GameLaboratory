@@ -7,6 +7,7 @@
 // glassware(id) → { group, id, def, inner (przekrój wnętrza [[y, r]…] od dna wnętrza), H (wysokość wnętrza), rim (r, y),
 //   spout (punkt wylewu, lokalnie), y0 (dno wnętrza nad podstawą), glassKg, volAt(y), yAt(V), cap (ml) }
 import * as THREE from '../../../vendor/three/three.module.js';
+import { ENV_ONLY } from '../../render/env-reflections.js';
 
 export const GLASS = {
   beaker100: { kind: 'beaker', cap: 100, name: 'Zlewka 100 ml', nameEn: 'Beaker 100 ml', D: 0.050, H: 0.070, t: 0.0012, grad: [20, 100, 20] },
@@ -44,6 +45,7 @@ function fresnelGlass(m, base = 0.05, edge = 0.6, back = false) {
       diffuseColor.a = clamp((${base.toFixed(3)} + glFr * ${edge.toFixed(3)}) * ${k.toFixed(2)}, 0.0, 0.97);
       outgoingLight *= (0.55 + glFr * 1.2) * mix(1.0, 0.35, glFlat) * ${k.toFixed(2)};
       #include <opaque_fragment>`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>', ENV_ONLY + '#include <lights_fragment_maps>');   // szkło odbija tylko mapę otoczenia
   };
   m.customProgramCacheKey = () => `glass${base}${edge}${back}`;
   return m;
@@ -58,8 +60,6 @@ export function glassMat(kind = 'clear', side = THREE.FrontSide) {
   return (MAT[key] = m);
 }
 const std = (o) => new THREE.MeshStandardMaterial(o);
-const ENAMEL = () => MAT.enamel || (MAT.enamel = null);
-void ENAMEL;
 
 /* ---------------- przekroje ---------------- */
 // łamana z zaokrągleniami: pts [[r, y, promień zaokrąglenia]…]

@@ -12,7 +12,7 @@ export function buildInstallation({ scene, mc, M, hooks = {} }) {
   // hooks.auto() — automatyka laboratorium (przekaźnik czasowy KT1, regulator PID; js/labs/mechanics/automation.js);
   // bez niej (scena) styk KT1 15–18 zmostkowany, wejście analogowe falownika — z potencjometru
   const AU = () => (hooks.auto ? hooks.auto() : null), ktClosed = () => (AU() ? AU().kt.state.closed : !hooks.auto);
-  const { BED_TOP, P, motorG } = mc;
+  const { BED_TOP, motorG } = mc;
 /* ---------------- tryb „Fizyka”: regulator przy silniku, napęd fizyczny, hitboksy ---------------- */
 // regulator prędkości: falownik z pokrętłem, RUN / STOP i FWD / REV na łożu przed silnikiem (obsługa na modelu)
 const reg = (() => { const g = CK.inverter({ kW: 1.1, fmax: 50, ramp: 4 }); g.position.set(-6.3, BED_TOP, 0.4); scene.add(g); g.visible = false; return { group: g, api: g.userData.api }; })();

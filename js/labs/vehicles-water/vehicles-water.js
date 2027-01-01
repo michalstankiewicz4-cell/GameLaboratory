@@ -135,7 +135,7 @@ function setCams() {
 }
 
 /* ---------------- ship ---------------- */
-const MK = window.MarineKit, VK = window.VehicleKit;
+const MK = window.MarineKit;
 const ROBOTS = MK.VESSELS.filter((v) => v.id !== 'amphibian');            // the amphibian drives on the land page
 const asked = new URLSearchParams(location.search).get('ship');            // ?ship=orzel (or ?ship=skimmer) opens that one
 let model = null, shipId = SHIP_IDS.includes(asked) ? asked : SHIP_IDS[0], buildMs = 0, signal = null;
@@ -422,7 +422,7 @@ function scaleBar() {
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, post); }
 addEventListener('resize', resize);
-let last = performance.now(), frames = 0, fpsT = last;
+let last = performance.now(), statT = last;
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   stage.tick(dt);   // waves and clouds
@@ -447,9 +447,8 @@ function frame(now) {
   window.LabPerf.begin(renderer);
   post.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     if (robot) robotNow();
   }
   requestAnimationFrame(frame);

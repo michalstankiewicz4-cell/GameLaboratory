@@ -110,7 +110,7 @@ export function buildCrossing(profile = PROFILES.city, { arms = 4, arm = 30, cor
       }
     } else if (has(i) !== has(i + 1)) {
       // bok bez wlotu (skrzyżowanie T): prosty chodnik wzdłuż brzegu skrzyżowania
-      const e = has(i) ? b : a, n = [-e[0], -e[1]], t = [e[1], -e[0]];
+      const e = has(i) ? b : a, t = [e[1], -e[0]];
       const p0 = [e[0] * half + t[0] * R0, e[1] * half + t[1] * R0], p1 = [e[0] * half - t[0] * R0, e[1] * half - t[1] * R0];
       if (has(i)) g.add(buildStreet([p1, p0], { ...pr, lanes: 0, laneW: 0, marks: null, noRoad: true, side: 1 }).group);
     }

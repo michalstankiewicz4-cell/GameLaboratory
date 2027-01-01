@@ -1,7 +1,7 @@
 // Doba w 10 minut i pogoda. Tor słońca liczony jak na 52° szerokości w połowie sierpnia, noc oświetla księżyc w pełni.
 // Pogoda przechodzi płynnie między stanami; ziemia moknie w deszczu i powoli schnie.
 import * as THREE from 'three/webgpu';
-import { Fn, float, vec2, vec3, vec4, attribute, uv, positionLocal, normalLocal, mix, smoothstep, step, time, sin, floor, fract, cameraWorldMatrix } from 'three/tsl';
+import { Fn, vec2, vec3, vec4, attribute, uv, positionLocal, mix, smoothstep, step, time, floor, fract, cameraWorldMatrix } from 'three/tsl';
 import { SUN } from './world.js';
 import { U, worldMap, instMesh, hash } from './shading.js';
 import { ringAttrs, wrapCell } from './ground.js';

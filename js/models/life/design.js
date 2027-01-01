@@ -166,7 +166,7 @@ function build(design, opts) {
   });
   const { meshes } = U.skinned(group, skel, parts);
   // ---------- the eyes, on the head's sides ----------
-  const head = B["s" + (n - 1)], hp = P[n - 1], prev = P[n - 2], dir = hp.clone().sub(prev).normalize();
+  const head = B["s" + (n - 1)], hp = P[n - 1];
   const ht = 1 - D.eyes.at * 0.9, ep = curve.getPoint(Math.min(0.999, ht)); ep.y -= shift;
   const er = radiusAt(S, ht);
   const eyes = [];

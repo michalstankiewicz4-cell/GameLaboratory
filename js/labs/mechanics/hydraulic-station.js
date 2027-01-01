@@ -23,7 +23,7 @@ export function createHydraulicStation({ root, S, fmt, BED_TOP }) {
   const XU = -4.42, ZU = 0.555, res = add(FK.reservoir({ L: 0.56, W: 0.26, H: 0.16 }), XU, top, ZU), yT = top + res.userData.top;
   const zM = 0.5, xm = XU - 0.28 + 0.012 + 0.292;
   const mot = add(MK.motor({ kW: 0.37, paint: 'paintBlue', name: 'Silnik M2 0,37 kW (zasilacz)' }), xm, yT, zM), axY = yT + mot.userData.spin.position.y;
-  const bell = add(FK.bellHousing({ d1: 0.105, d2: 0.07, len: 0.075 }), xm, axY, zM);
+  add(FK.bellHousing({ d1: 0.105, d2: 0.07, len: 0.075 }), xm, axY, zM);
   const pump = add(FK.gearPump({ m: 0.002, z: 10, b: 0.008 }), xm + 0.075, axY, zM);
   const xMan = -4.175, zMan = 0.6, man = add(FK.manifold({ W: 0.11 }), xMan, yT, zMan), at = (k) => man.userData.at[k].clone().add(man.position);
   const valve = add(FK.directionalValve({}), at('valve').x, at('valve').y, at('valve').z);
@@ -48,10 +48,10 @@ export function createHydraulicStation({ root, S, fmt, BED_TOP }) {
   add(cylG, xc0, base, ZL);
   const stand = new THREE.Mesh(new THREE.BoxGeometry(cu.L0, base - top, 0.08), F.steel); stand.castShadow = stand.receiveShadow = true; add(stand, xc0 + cu.L0 / 2, (base + top) / 2, ZL);
   const xFeed = xc0 + cu.front + 0.002 + s / 2, xB0 = xFeed + s / 2 + 0.02, tableX0 = xc0 + cu.L0 + 0.015;
-  const table = add(FK.feedTable({ L: xB0 - 0.015 - tableX0, w: 0.1, top: convTop - top }), tableX0, top, ZL);
+  add(FK.feedTable({ L: xB0 - 0.015 - tableX0, w: 0.1, top: convTop - top }), tableX0, top, ZL);
   const mag = add(FK.magazine({ s, n: 4 }), xFeed, convTop, ZL);
   const conv = add(FK.beltConveyor({ L: 0.7, w: 0.1, top: convTop - top }), xB0, top, ZL), xB1 = xB0 + 0.7;
-  const binM = add(FK.bin({ L: 0.15, W: 0.14, H: 0.05 }), xB1 + 0.045, top, ZL);
+  add(FK.bin({ L: 0.15, W: 0.14, H: 0.05 }), xB1 + 0.045, top, ZL);
   const rc = FK.revCounter({ max: 120 }); add(rc, xB1, convTop - 0.0215, ZL + 0.077);   // licznik obrotów bębna zwrotnego przenośnika (koniec osi)
   const cartons = []; for (let i = 0; i < 4; i++) cartons.push(add(FK.carton({ s }), xFeed, convTop + i * s, ZL));
   // węże A, B do siłownika

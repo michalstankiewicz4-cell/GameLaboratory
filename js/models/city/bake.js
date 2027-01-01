@@ -89,11 +89,3 @@ export function bakeTile(L, key, { ppm: ppm0 = 64 } = {}) {
   for (let i = 0; i < N; i++) orm[i * 4] = orm[i * 4] * clamp(1 - Math.max(0, avg[i] - Z[i]) * 2.2, 0.35, 1);
   return { key, w, h, wm, hm, zlo, zhi, albedo, nh, orm };
 }
-
-/** Wszystkie kafelki budynku (rodzaje komórek z układu). */
-export function bakeAll(L, opts) {
-  const t0 = performance.now(), keys = Object.keys(L.cells).filter((k) => k !== 'plain' || L.edges.some((e) => e.plain) );
-  if (L.S.floors < 2) { const i = keys.indexOf('upper'); if (i >= 0) keys.splice(i, 1); }
-  const tiles = Object.fromEntries(keys.map((k) => [k, bakeTile(L, k, opts)]));
-  return { tiles, ms: Math.round(performance.now() - t0), bytes: Object.values(tiles).reduce((s, t) => s + t.w * t.h * 12, 0) };
-}

@@ -81,7 +81,7 @@ function build(P, opts, variant) {
   const armA = (9 + 6 * P.build) * D;            // the arms' angle from the body at rest
   const shX = 0.165 * shW * s, shY = 0.79 * H;
   const hipX = 0.086 * hipW * s * Math.sqrt(bw), hipY = 0.53 * H, kneeY = 0.285 * H, ankleY = 0.046 * H;
-  const Lu = 0.186 * H, Lf = 0.146 * H, Lh = 0.108 * H;
+  const Lu = 0.186 * H, Lf = 0.146 * H;
   const spec = [
     { name: "pelvis", at: [0, 0.55 * H, 0] },
     { name: "spine", parent: "pelvis", at: [0, 0.62 * H, -0.005 * s] },

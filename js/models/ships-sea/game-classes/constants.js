@@ -1,19 +1,11 @@
-// World constants and ship class definitions.
+// Ship class definitions (from the game Battle; the rest of its constants stay in the game).
 // Units: 1 u ≈ 10 m. Heading `th`: forward = (sin th, cos th); turning left = th increasing.
-
-export const EDGE = 330;              // playable half-size of the sea (ships are pushed back beyond it)
-export const SAFE_R = 70;             // radius around the start kept free of islands
-export const KNOTS = 4;               // display factor: u/s -> "knots"
 
 const DEG = Math.PI / 180;
 const FWD = { c: 0, w: 150 * DEG };           // forward turret arc (centre, half-width)
 const AFT = { c: Math.PI, w: 150 * DEG };     // aft turret arc
 // narrower arcs where the model doctor found the barrels would hit the own superstructure at the arc's end
 const fwd = (deg) => ({ c: 0, w: deg * DEG }), aft = (deg) => ({ c: Math.PI, w: deg * DEG });
-
-// Throttle telegraph: index 0 = astern, 1 = stop, 2..5 = 1/4 .. full.
-export const THROTTLE = [-0.25, 0, 0.25, 0.5, 0.75, 1];
-export const THROTTLE_STOP = 1;
 
 // Ship classes. turrets: local mount z, height y, arc, barrels. guns: shared battery stats.
 export const CLASSES = {
@@ -58,18 +50,3 @@ export const CLASSES = {
     repair: { charges: 2, heal: 0.18, cd: 50 },
   },
 };
-export const CLASS_KEYS = ['dd', 'ca', 'bb', 'ss'];
-
-// Submarine depth levels: target keel offset (u), max speed factor, battery drain per second (negative = charge),
-// and how close an enemy must be to detect the boat.
-export const DEPTHS = [
-  { name: 'surface', y: 0, speed: 1, drain: -1 / 60, detect: Infinity },
-  { name: 'periscope', y: -1.3, speed: 0.75, drain: 1 / 150, detect: 55 },
-  { name: 'deep', y: -4.2, speed: 0.6, drain: 1 / 100, detect: 26 },
-];
-export const DIVE_RATE = 0.7;                  // u/s vertical speed when changing depth
-// Depth charges dropped by destroyers on a detected submerged submarine.
-export const CHARGE = { fuse: 1.6, radius: 8, dmg: 520, cd: 2.6, dropR: 6 };
-
-// Fire (burning) parameters.
-export const FIRE = { max: 2, time: 18, dps: 0.0028 };

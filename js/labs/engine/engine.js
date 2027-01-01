@@ -47,7 +47,7 @@ const essential = kit.parts.filter((p) => !p.optional).map((p) => p.id), ready =
 const rpmNow = () => en.S.w * 30 / Math.PI, turning = () => Math.abs(en.S.w) > 3, busyE = () => turning() || en.ST.on;   // wał się kręci albo linka jeszcze ciągnie
 
 /* ---------------- składanie: części na stole albo w silniku ---------------- */
-const slots = new Map(), fly = [], box3 = new THREE.Box3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4();
+const slots = new Map(), fly = [], box3 = new THREE.Box3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), m1 = new THREE.Matrix4();
 const host = (p) => p.host || kit.lean, name = (p) => T(p.pl, p.en);
 // ułożenie na stole: część leży na największej płaszczyźnie; rzędy po obu stronach silnika
 const LAY = { cover: [-Math.PI / 2, 0, 0], shroud: [-Math.PI / 2, 0, 0], flywheel: [Math.PI / 2, 0, 0], gasket: [0, 0, 0], head: [0, 0, 0], crank: [0, Math.PI / 2, 0], cam: [0, Math.PI / 2, 0], piston: [0, 0, Math.PI / 2], cap: [0, 0, 0], pushrods: [0, 0, Math.PI / 2], tappets: [Math.PI, 0, 0], coil: [-Math.PI / 2, 0, 0], carb: [0, 0, -1.134], filter: [0, 0, -1.134], muffler: [0, 0, -1.134], plug: [0, 0, Math.PI / 2 - 0.262], headBolts: [Math.PI, 0, 0] };

@@ -14,6 +14,9 @@ import { loadState } from '../shared/saved.js';
 import { num as argNum, bool as argBool, fields as setFields, isObj } from '../shared/args.js';
 import { T, translateDom } from '../building-materials/lang.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
+import { envOnlyReflections } from '../../render/env-reflections.js';
+
+envOnlyReflections();   // przed pierwszym rysowaniem: wnętrze słoja nie odbija nieba przez ściankę
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -52,7 +55,7 @@ const simOpts = () => ({
 const LUX = 0.01;
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight });
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.01, 20);
 const look = new LookPipeline(renderer); look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1, bloom: 0.2, vignette: 0.35, grain: 0.04 });

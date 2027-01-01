@@ -63,7 +63,6 @@ if (window.LabLoad) window.LabLoad.step(T('Plan zdjęciowy', 'Film set'), 0.3);
 const set = createSet(stage, { speed: () => now().speed, lights: () => now().lights, paint: S.paint });
 const { car, subject, setWorld } = set;
 let t = 0, playing = true, dirty = true;
-const subj = subject(0);
 
 const ctx = set.ctx;
 function pose(tt) {

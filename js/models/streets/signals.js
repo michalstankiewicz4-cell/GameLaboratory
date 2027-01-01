@@ -1,7 +1,6 @@
 // StreetKit — sygnalizator świetlny (buildTrafficLight) i cykl świateł (signalAt).
 import { disposeObject } from '../../render/dispose.js';
 import * as THREE from '../../../vendor/three/three.module.js';
-import { geo } from './geom.js';
 
 /* ---------------- sygnalizator świetlny ---------------- */
 // Sygnalizator dla pojazdów: słup ocynkowany (opcjonalnie z wysięgnikiem nad jezdnię), komora z trzema komorami

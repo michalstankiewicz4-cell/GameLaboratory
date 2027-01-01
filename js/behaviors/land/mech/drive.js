@@ -47,7 +47,7 @@ export function createDrive() {
     if (type === 'planetary') { const k = o.zs / (o.zs + o.zr); return (ta) => ta * k; }   // koło koronowe nieruchome (Willis)
     if (type === 'ujoint') {
       // przegub Cardana z geometrii: sworzeń b ⟂ sworzeń a i ⟂ osi b (krzyżak sztywny, czopy prostopadłe)
-      const pa = new THREE.Vector3(), pb = new THREE.Vector3(), t = new THREE.Vector3(), zb = new THREE.Vector3().crossVectors(B.frame.axis, B.frame.ref);
+      const pa = new THREE.Vector3(), pb = new THREE.Vector3(), t = new THREE.Vector3();
       return (ta, prev) => {
         pa.copy(o.pinA).applyAxisAngle(A.frame.axis, ta);                // sworzeń a w świecie
         pb.crossVectors(B.frame.axis, pa).normalize();                    // kierunek sworznia b

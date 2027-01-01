@@ -1,4 +1,4 @@
-// WeaponKit — broń ręczna bohatera (moduły ES z three r186 z vendor, także window.WeaponKit). Ten sam interfejs co inne
+// WeaponKit — broń ręczna bohatera (moduły ES z three z vendor, także window.WeaponKit). Ten sam interfejs co inne
 // kity: buildWeapon(id) → { group, parts, info, update(t, dt, { fire }), dispose }. Początek w chwycie (prawa dłoń),
 // +z — wylot lufy. Opis: docs/models/weapons/README.md.
 import * as beryl from './beryl.js';

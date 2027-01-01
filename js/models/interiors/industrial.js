@@ -141,7 +141,7 @@ export function desk({ w = 1.6, d = 0.8, h = 0.74 } = {}) {
   return g;
 }
 export function keyboard() {
-  const M = materials(), g = new THREE.Group(); g.name = 'keyboard';
+  const g = new THREE.Group(); g.name = 'keyboard';
   const b = mesh(new THREE.BoxGeometry(0.46, 0.03, 0.17), new THREE.MeshStandardMaterial({ color: 0xcfc4ab, roughness: 0.6 })); b.position.y = 0.015; b.rotation.x = 0.06; g.add(b);
   const keys = new THREE.InstancedMesh(new THREE.BoxGeometry(0.016, 0.01, 0.016), new THREE.MeshStandardMaterial({ color: 0xe2dac6, roughness: 0.55 }), 5 * 21);
   let k = 0; for (let r = 0; r < 5; r++) for (let c = 0; c < 21; c++) keys.setMatrixAt(k++, new THREE.Matrix4().makeTranslation(-0.2 + c * 0.0195, 0.033 + r * 0.0012, -0.05 + r * 0.02));

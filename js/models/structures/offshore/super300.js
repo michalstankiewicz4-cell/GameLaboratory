@@ -179,7 +179,7 @@ export function build({ detail = 1 } = {}) {
   /* ---------------- legs with spud cans and jack houses ---------------- */
   const legs = [];
   const jh = new Part('jack houses', mats);
-  for (const [x, z] of DIM.legs) P.jackHouse(jh, d, { w: DIM.legW, h: 14, y0: D });
+  for (const at of DIM.legs) P.jackHouse(jh, d, { w: DIM.legW, h: 14, y0: D, at });
   add('jack houses', jh.finish());
   const legLen = DIM.legLen - DIM.spudH;
   for (const [x, z] of DIM.legs) {

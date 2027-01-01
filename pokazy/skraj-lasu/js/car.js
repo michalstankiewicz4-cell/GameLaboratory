@@ -1,6 +1,6 @@
 // Stara terenówka własnego projektu: karoseria z profilu, wnętrze, koła z bieżnikiem, kurz i błoto.
 import * as THREE from 'three/webgpu';
-import { float, vec3, uv, positionWorld, positionLocal, mix, smoothstep, varying, attribute, sin, abs, normalWorld, step, fract } from 'three/tsl';
+import { vec3, uv, positionLocal, mix, smoothstep, varying, attribute, sin, normalWorld, step } from 'three/tsl';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Parts } from './house.js';
 import { CAR, height } from './world.js';
@@ -10,7 +10,7 @@ export function makeCar(scene, env) {
   const P = new Parts(4), T = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
   const rb = (mat, w, h, d, x, y, z, rad = 0.02, col, rx = 0, ry = 0, rz = 0) => P.add(mat, new RoundedBoxGeometry(w, h, d, 3, Math.min(rad, w / 2.01, h / 2.01, d / 2.01)), T(x, y, z, rx, ry, rz), col);
   const cyl = (mat, r0, r1, h, x, y, z, rx, col, seg = 24, ry = 0, rz = 0) => P.add(mat, new THREE.CylinderGeometry(r0, r1, h, seg), T(x, y, z, rx, ry, rz), col);
-  const K = [0.018, 0.018, 0.019], G = [0.3, 0.3, 0.3];
+  const K = [0.018, 0.018, 0.019];
   const W2 = 0.80, AX = 1.28, AR = 0.47, WY = 0.37;
   // dolna część nadwozia z wycięciami na koła
   const s = new THREE.Shape(); s.moveTo(-2.0, 0.5); s.lineTo(-2.06, 0.72); s.lineTo(-2.06, 1.06); s.lineTo(0.82, 1.07); s.quadraticCurveTo(1.5, 1.05, 1.93, 0.99); s.quadraticCurveTo(2.03, 0.97, 2.04, 0.88); s.lineTo(2.04, 0.55); s.lineTo(1.98, 0.48);
@@ -41,7 +41,6 @@ export function makeCar(scene, env) {
   const tw = W2 - 0.03 - Math.tan(lean) * (TOP - 1.05); rb('paint', 2.3, 0.075, tw * 2 + 0.07, -0.87, TOP + 0.008, 0, 0.036); for (const z of [-0.45, -0.15, 0.15, 0.45]) rb('paint', 1.9, 0.02, 0.05, -0.87, TOP + 0.048, z, 0.009);
   for (const z of [-1, 1]) { rb('trim', 1.9, 0.025, 0.03, -0.87, TOP + 0.13, z * 0.6, 0.01, K); for (const x of [-1.7, -0.87, -0.05]) P.box('trim', 0.03, 0.1, 0.03, x, TOP + 0.08, z * 0.6, K); } for (const x of [-1.6, -0.87, -0.15]) rb('trim', 0.05, 0.02, 1.22, x, TOP + 0.14, 0, 0.009, K);
   // przednia szyba i tył
-  const wsA = Math.atan2(0.49, TOP - 0.05 - 1.05), wsL = Math.hypot(0.49, TOP - 0.1);
   const quad = (a, b, c, d) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals(); return g; };
   P.add('glass', quad([0.79, 1.07, 0.72], [0.79, 1.07, -0.72], [0.32, 1.7, -tw + 0.02], [0.32, 1.7, tw - 0.02]));
   const bar = (a, b, r, mat = 'paint', c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 8); P.add(mat, g, new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()), new THREE.Vector3(1, 1, 1)), c); };

@@ -29,7 +29,6 @@ export const MATS = {
   steel:    { name: 'Kratownica stalowa', density: 7850, hp: 700, wind: 120, pattern: 'beam', pat: { piece: 4 }, solidFactor: 0.12, frac: [1.1, 1.1, 1.1], tex: { ...PRESETS.hull, color: '#c9c3b0', color2: '#8a8575', tile: 2 } },
   felt:     { burn: { fuel: 'rubber', time: 18 }, name: 'Papa', density: 1200, solidFactor: 0.15, hp: 220, wind: 45, pattern: 'sheet', pat: { sheetW: 1.0 }, frac: [0.8, 0.8, 0.8], tex: { ...PRESETS.concrete, color: '#3b3a3a', color2: '#252424', pores: 0.8, tile: 2 } },
 };
-export const MAT_IDS = Object.keys(MATS);
 // materiały malowane barwą budynku (house.tint) — ta sama lista dla modelu przed zniszczeniem i części świata zniszczeń
 export const takesTint = (id) => id === 'plaster' || id === 'panel';
 // materiał spoza listy (np. budynki z laboratorium miasta: barwa i tekstura z ich opisu); ten sam id — bez zmian

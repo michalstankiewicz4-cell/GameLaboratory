@@ -6,7 +6,7 @@
 // Notatki: docs/models/train/swing.md.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { roundBox, sideExtrude } from '../../road/geom.js';
-import { roadMaterials, fabricMap, textMap, noiseMap, decal } from '../../road/materials.js';
+import { roadMaterials, fabricMap, textMap, noiseMap } from '../../road/materials.js';
 import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
 
 export const info = {

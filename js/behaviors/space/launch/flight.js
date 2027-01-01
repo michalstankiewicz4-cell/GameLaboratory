@@ -8,7 +8,7 @@ const D2R = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), NS 
 const beta = (M) => Math.sqrt(Math.max(0.12, Math.abs(M * M - 1)));
 
 export function createLaunch(kind, design) {
-  const V = vehicle(kind, design), D = V.D, Si = site(V.site.lat, V.site.lon), wind = windProfile(D), Aref = Math.PI * V.r * V.r;
+  const V = vehicle(kind, design), D = V.D, Si = site(V.site.lat, V.site.lon), wind = windProfile(D);
   // azymut: sondażowa — z wyrzutni, orbitalna — z nachylenia orbity i obrotu Ziemi
   let az = V.site.az * D2R; if (kind === 'orbital') { const ci = Math.cos(D.inc * D2R), cf = Math.cos(V.site.lat * D2R), vi = Math.sqrt(MU / (RE + 185e3)), s = clamp(ci / cf, -1, 1), a = Math.asin(s), south = V.site.lat < 0 || D.site === 'canaveral' ? D.site === 'mahia' : false, vE = vi * s - OMEGA * RE * cf, vN = vi * Math.cos(a) * (south ? -1 : 1); az = Math.atan2(vE, vN); }
   const dir = [Math.sin(az), 0, -Math.cos(az)], el = (V.guided ? 90 : D.elev) * D2R, rail = add(mul(dir, Math.cos(el)), [0, 1, 0], Math.sin(el));
@@ -83,7 +83,7 @@ export function createLaunch(kind, design) {
   const planeN = () => { const b = S.main, u = up(b.x), k = Si.axis, p = add(k, u, -dot(k, u)), cf = len(p), e = mul(p, 1 / cf), f = cross(u, e), al = clamp(Math.cos(D.inc * D2R) / cf, -1, 1), be = Math.sqrt(1 - al * al), n1 = add(mul(e, al), f, be), n2 = add(mul(e, al), f, -be); S.nPlane = dot(n1, S.nPlane) > dot(n2, S.nPlane) ? n1 : n2; return S.nPlane; };
   if (V.guided) { const r = [0, RE, 0], vi = Math.sqrt(MU / (RE + 185e3)), tgt = add(mul(dir, 1), [0, 0, 0]), vrot = cross(Si.W, r), vrel = Math.sqrt(vi * vi - 0); let k = vrel; for (let i = 0; i < 20; i++) k += vi - len(add(mul(tgt, k), vrot)); S.nPlane = unit(cross(r, add(mul(tgt, k), vrot))); }
   function want() {   // żądany kierunek osi
-    const b = S.main, u = up(b.x), h = S.h, vA = add(b.v, wind(h), -1), n = planeN(), fwd = unit(cross(n, u)); const e = eng();
+    const b = S.main, u = up(b.x), h = S.h, n = planeN(), fwd = unit(cross(n, u)); const e = eng();
     if (S.phase === 'ascent1') { if (h < 90 || b.v[1] < 25) return u; if (!G.k0) { G.k0 = S.tm; say('kick'); } const k = D.kick * D2R * Math.min(1, (S.tm - G.k0) / 7), g = Math.acos(clamp(dot(unit(b.v), u), -1, 1)); if (!G.turn && (g > D.kick * D2R * 0.92 || S.tm - G.k0 > 26)) G.turn = true; if (!G.turn) return unit(add(mul(u, Math.cos(k)), unit(add(dir, u, -dot(dir, u))), Math.sin(k))); const vd = unit(b.v), side = unit(cross(dir, u)); return unit(add(vd, side, -dot(vd, side))); }
     if (e && (e.id === 's2')) { const O = orbit(b.x, b.v, Si), r = len(O.r), ap = RE + D.alt * 1000, pe = RE + Math.min(185, D.alt) * 1000, vt = Math.sqrt(2 * MU * (1 / pe - 1 / (pe + ap))), ve = e.eng.isp * G0, a = S.T / b.m, vh = dot(O.V, fwd), dv = Math.max(1, vt - vh), tgo = Math.max(2, b.m * ve / S.T * (1 - Math.exp(-dv / ve))); G.tgo = tgo; if (vh >= vt || (O.ap >= D.alt * 1000 && O.pe >= pe - RE - 12000 && vh > vt - 30)) { cut(e, 'seco'); return G.last || fwd; } let ar; if (tgo > 12) { ar = clamp(6 * (pe - r) / tgo ** 2 - 4 * O.vr / tgo, -8, 12); G.ar = ar; } else ar = -O.vr / Math.max(3, tgo); const s = clamp((ar + MU / r / r - vh * vh / r) / a, -0.35, 0.8), out = clamp(-dot(O.V, n) / Math.max(20, tgo) / a * 2.5, -0.3, 0.3); G.last = unit(add(add(mul(fwd, Math.sqrt(1 - s * s)), u, s), n, out)); return G.last; }
     if (S.phase === 'coast' || S.phase === 'kickburn' || S.phase === 'orbit' || S.phase === 'fall') { const O = orbit(b.x, b.v, Si); return unit(add(b.v, cross(Si.W, O.r))); }

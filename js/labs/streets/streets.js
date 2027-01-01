@@ -17,7 +17,7 @@ import { buildSample } from './build.js';
 import { createGround } from './ground.js';
 import { en } from './en.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 
 const $ = (id) => document.getElementById(id);
@@ -169,7 +169,6 @@ function loop(now) {
   const night = S.lampsOn === 'on' || (S.lampsOn === 'auto' && S.sunEl < 4);
   if (night !== lampsLit) { for (const L of lamps) L.on(night); lampsLit = night; }
   if (lights.length) $('sigNow').textContent = lights.map((x) => en(SIGNAL_STATES[x.tl.state])).filter((v, i, a) => a.indexOf(v) === i).join(' · ');
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera, 1.6);
   camera.lookAt(orbit.target.x, orbit.target.y + 1, orbit.target.z);
   stage.update(dt, camera);

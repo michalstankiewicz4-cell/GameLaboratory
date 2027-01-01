@@ -4,9 +4,9 @@
 // gąsienica T158 szer. 635 mm, długość styku z gruntem 4,62. Armata M256 kal. 120 mm (L/44).
 // Notatki rekonstrukcji: docs/models/road/abrams.md.
 import * as THREE from '../../../../vendor/three/three.module.js';
-import { roundBox, sideExtrude, prism, capFan } from '../geom.js';
+import { roundBox, sideExtrude, prism } from '../geom.js';
 import { roadLight } from '../lights.js';
-import { roadMaterials, mattePaint, noiseMap, decal } from '../materials.js';
+import { mattePaint, noiseMap, decal } from '../materials.js';
 import { makeTrack } from '../tracks.js';
 import { soundChannel, withSound } from '../../shared/sound-events.js';
 import { disposeObject } from '../../../render/dispose.js';   // geometrie i materiały modelu (tekstury z pamięci podręcznej — wspólne)
@@ -36,7 +36,6 @@ const DECK = 1.53, SPON = 1.27, BELLY = 0.48, HWL = 1.08, HWU = 1.75;
 const RING = 0.35, ROOF = 2.42;
 
 export function build({ paint = info.paints[0][1], detail = 1, searchlight = false } = {}) {
-  const M = roadMaterials(0x444444);
   const A = mattePaint(paint, { dirt: 0.16, rough: 0.86, seed: 5 });                  // pancerz
   const Ad = mattePaint(new THREE.Color(paint).multiplyScalar(0.84).getHex(), { dirt: 0.22, rough: 0.9, seed: 9 });   // ciemniejsze (osłony, kosze)
   const nonskid = mattePaint(new THREE.Color(paint).multiplyScalar(0.8).getHex(), { dirt: 0.25, rough: 0.98, seed: 13 }); nonskid.bumpMap = noiseMap(21, 512, 120); nonskid.bumpScale = 0.7; nonskid.metalness = 0;

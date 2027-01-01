@@ -40,7 +40,6 @@ LK.register({
 
 // the hide: LifeKit.util.hide (lifekit.js), shared with the creature editor
 const hideCanvases = (P, hex) => U.hide(P, hex);
-const TAU = Math.PI * 2;
 
 // horn: rings in the bump, a darker tip
 function hornCanvases(seed) {

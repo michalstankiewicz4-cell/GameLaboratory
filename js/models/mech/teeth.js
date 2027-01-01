@@ -103,7 +103,7 @@ export function sprocketOutline(z, p, d1) {
   const R = p / (2 * Math.sin(Math.PI / z)), rs = 0.505 * d1 + 0.000069, re = 0.008 * d1 * (z * z + 180);   // wzór ISO liniowy w d₁ — jednostki dowolne
   const da = 2 * R + 0.5 * ((1.25 * p - d1) + (p * (1 - 1.6 / z) - d1)), ra = da / 2, pz = TAU / z, alpha = (140 - 90 / z) * Math.PI / 180;
   // połowa zęba k od strony gniazda k (kąt rośnie): gniazdo od dna, bok do koła głów (albo do osi zęba)
-  const ux = 1, uy = 0, C = [R, 0], seat = (b) => [C[0] - rs * Math.cos(b), C[1] + rs * Math.sin(b)];
+  const C = [R, 0], seat = (b) => [C[0] - rs * Math.cos(b), C[1] + rs * Math.sin(b)];
   const E = seat(alpha / 2), F = [E[0] + (C[0] - E[0]) * re / rs, E[1] + (C[1] - E[1]) * re / rs];
   const rot = (g) => { const c = Math.cos(g), s_ = Math.sin(g), x = E[0] - F[0], y = E[1] - F[1]; return [F[0] + x * c - y * s_, F[1] + x * s_ + y * c]; };
   const sg = Math.hypot(...rot(1e-4).map((v, i) => v - seat(alpha / 2 + 1e-4 * re / rs)[i])) < Math.hypot(...rot(-1e-4).map((v, i) => v - seat(alpha / 2 + 1e-4 * re / rs)[i])) ? 1 : -1;

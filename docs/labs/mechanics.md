@@ -550,7 +550,7 @@ ten sam kod co w Warsztacie; [`../scene/README.md`](../scene/README.md)). Budowa
   kategoria „Elektronika i sprzęt” → Wideo.
 - Lustro stojące obrotowe (OptiKit `standing-mirror.js`): tafla 500 × 1500 mm w ramie aluminiowej, kolumna na osi obrotu
   w łożysku żeliwnej podstawy (tafla 50 mm przed osią). Odbicie na żywo: Reflector (`vendor/three/addons/objects/Reflector.js`,
-  three.js r186) — działa dla każdej kamery, także kamery wideo. Maszyna i Fizyka: obok zegara; Fizyka — przeciągnięcie
+  three.js) — działa dla każdej kamery, także kamery wideo. Maszyna i Fizyka: obok zegara; Fizyka — przeciągnięcie
   lustra w bok obraca je w poziomie (sterowanie dostaje teraz też ruch poziomy myszy). Przedmioty: grupa Optyka.
 
 ## Śruba z nakrętką (Przedmioty, kategoria Połączenia)

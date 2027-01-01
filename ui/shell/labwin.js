@@ -17,15 +17,12 @@
    ui/shell/labwin.css: the look of what is inside these windows. */
 (function () {
 "use strict";
-const PL = window.LabMenu && window.LabMenu.LANG === "pl";
-const t = (en, pl) => (PL ? pl : en);
 const STD = {
   info: { side: "left", en: "Description", pl: "Opis" },
   camera: { side: "right", en: "Camera", pl: "Kamera" },
   light: { side: "right", en: "Light and weather", pl: "Światło i pogoda" },
   perf: { side: "right", en: "Performance", pl: "Wydajność" },
 };
-const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
 // the standard windows: titles, sides, order (Description first on the left; Camera, Light, Performance on the right)
 const found = {};

@@ -7,8 +7,6 @@ import { snap } from './timeline.js';
 import { changedProject } from './project.js';
 
 export const opt = (sel0, entries) => sel0.replaceChildren(...entries.map(([k, l]) => el('option', { value: k, textContent: tk(l) })));   // nazwy z kitów — po angielsku przez tk
-const LOGF = [8, 600];
-const fToS = (f) => Math.log(f / LOGF[0]) / Math.log(LOGF[1] / LOGF[0]) * 1000, sToF = (x) => Math.round(LOGF[0] * Math.pow(LOGF[1] / LOGF[0], x / 1000));
 export function row(label, input, out) { return el('div', { className: 'row' }, el('span', { textContent: tk(label) }), input, out || el('output')); }
 export function slider(lo, hi, step, val, fmt, on) { const o = el('output', { textContent: fmt(val) }), r = el('input', { type: 'range', min: lo, max: hi, step, value: val }); r.oninput = () => { o.textContent = fmt(+r.value); on(+r.value); }; return [r, o]; }
 // czas lokalny zaznaczonego ujęcia w chwili głowicy (klucze ◆ trafiają w tę chwilę)

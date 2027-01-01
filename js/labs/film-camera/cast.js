@@ -39,7 +39,7 @@ function blinkAt(t, seed) {
 export function createCast(car, info) {
   const body = car.body, wheelG = body.getObjectByName('steering wheel'), door = car.door;
   const actors = {};
-  const Q = new THREE.Quaternion(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
+  const Q = new THREE.Quaternion(), V1 = new THREE.Vector3();
   function build(role, d) {
     if (actors[role]) { actors[role].c.dispose(); delete actors[role]; }
     if (!d.on) return;

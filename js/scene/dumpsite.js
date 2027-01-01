@@ -147,7 +147,7 @@ export const dumpsiteBehavior = {
       const t = q.t; q.timer += dt;
       switch (q.phase) {
         case 'wait': q.d.go(entry(q), false, 3.5); q.phase = 'enter'; return { brake: 1 };
-        case 'enter': if (q.d.done) { q.d.go([W(0, local(t.drive.state).z - REF), W(0, stopZ - REF)], true, 2.2); q.phase = 'reverse'; }   // tor dla środka tandemu (punkt odniesienia na wstecznym) return q.d.control();
+        case 'enter': if (q.d.done) { q.d.go([W(0, local(t.drive.state).z - REF), W(0, stopZ - REF)], true, 2.2); q.phase = 'reverse'; } return q.d.control();   // tor dla środka tandemu (punkt odniesienia na wstecznym)
         case 'reverse': if (q.d.done) { q.phase = 'gate'; q.timer = 0; } return q.d.control();
         case 'gate': if (t.gate >= GATE_OPEN) { q.phase = 'tip'; q.timer = 0; } return { brake: 1, gate: 1 };
         case 'tip': if (t.tip >= TIP_FULL || (t.ram.stall && q.timer > 4)) { q.phase = 'settle'; q.timer = 0; } return { brake: 1, gate: 1, tip: 1 };
@@ -159,7 +159,6 @@ export const dumpsiteBehavior = {
         case 'leave': if (q.d.done) { q.phase = 'done'; if (cur < Q.length - 1) cur++; else finished = true; } return q.d.control();
         default: return { brake: 1 };
       }
-      return { brake: 1 };
     }
     return {
       state: Q[0].t.drive.state,

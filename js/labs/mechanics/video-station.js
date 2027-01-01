@@ -2,7 +2,6 @@
 // przed zegarem, wycelowana w środek tarczy, obraz na żywo (render/video/feed.js, 25 kl./s) na monitorze 24" na stojaku
 // obok. Fizyka: przycisk zasilania monitora (klik w ramkę albo przycisk), wyłączony — ekran czarny.
 // createVideoStation({ root, renderer, scene, S, fmt, dial }) → { parts, devices, step(dt), rows(R), state }
-import * as THREE from '../../../vendor/three/three.module.js';
 import * as VK from '../../models/mech/video/index.js';
 import * as OK from '../../models/mech/optics/index.js';
 import { createFeed } from '../../render/video/feed.js';

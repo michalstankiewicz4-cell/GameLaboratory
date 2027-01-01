@@ -49,7 +49,7 @@ the creature files. The lab also loads ShipKit's core (`makeEnvironment`,
   metal, hair (strands), eyes (the iris and pupil around the front pole);
   colours converted to linear like everywhere else. The cache keeps skinned
   and rigid copies apart (written for r128, which needed `skinning: true`
-  on a skinned mesh's material; r186 sets it up by itself).
+  on a skinned mesh's material; Three.js sets it up by itself).
 
 Gotcha (cost an hour): THREE's Catmull-Rom curve through **two** points
 gives a tangent pointing *backwards* at the start, so a two-section ring

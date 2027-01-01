@@ -81,7 +81,7 @@
      MusicKit.LAYERS, SCALES, NOTES
    ======================================================================= */
 import '../voice/voicekit.js';   // głos robota i szepty (window.VoiceKit)
-import { NOTES, SCALES, LAYERS, VOICES, INSTRUMENTS, DEFAULTS, PRESETS, ARRANGE, FORM, SONGS, RHYTHMS, REVERB_SEND, MOTIFS, rng, hz, clone, sane } from './data.js';
+import { NOTES, SCALES, LAYERS, VOICES, DEFAULTS, PRESETS, ARRANGE, SONGS, REVERB_SEND, MOTIFS, rng, hz, clone, sane } from './data.js';
 import { composeMelody, songRng, songMidi } from './compose.js';
 // klucze pomijane przy scalaniu zmian (zakresy liczb po scaleniu — sane w data.js)
 const BAD_KEY = new Set(["__proto__", "constructor", "prototype"]);

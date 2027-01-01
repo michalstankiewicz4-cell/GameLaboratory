@@ -11,7 +11,7 @@ import { loadSpace } from '../../scene/space.js';
 import { createEffects, FX_DEFAULTS, FX_KINDS, FX_BADGES, STEP } from '../../render/effects/effects.js';
 import { buildBody } from '../../models/blocks/blockkit.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 
 const $ = (id) => document.getElementById(id);
 

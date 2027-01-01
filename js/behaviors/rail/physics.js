@@ -622,7 +622,7 @@ function splitRails(P, gap) {
 // siatka przestrzenna: komórki 2 m
 const CELL = 2;
 function buildGrid(pieces) {
-  const grid = new Map(), o = [0, 0, 0, 0];
+  const grid = new Map();
   for (const pc of pieces) {
     const n = Math.ceil(pc.len / 0.5) + 1;
     for (let i = 0; i <= n; i++) {

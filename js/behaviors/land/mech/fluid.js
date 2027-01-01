@@ -35,14 +35,6 @@ export function pipe(Q, { d, L, eps = 0.015e-3, zeta = 0, fluid = FLUIDS.oil, T 
   const dp = (f * L / d + zeta) * fluid.rho * v * Math.abs(v) / 2;
   return { dp, v, Re, f, A, regime: Re <= 2300 ? 'laminar' : Re >= 4000 ? 'turbulent' : 'transition', nu: n };
 }
-// przepływ przez rurę przy danym spadku (odwrotność pipe — bisekcja, monotoniczna)
-export function pipeQ(dp, o) {
-  const s = Math.sign(dp), t = Math.abs(dp); if (t < 1e-9) return 0;
-  let lo = 0, hi = 1; while (pipe(hi, o).dp < t && hi < 1e3) hi *= 4;
-  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (pipe(m, o).dp < t) lo = m; else hi = m; }
-  return s * (lo + hi) / 2;
-}
-
 // otwór (dysza, szczelina zaworu): Cd ≈ 0,61 ostra krawędź, 0,7–0,8 szczelina suwaka
 export function orifice(dp, A, Cd = 0.65, rho = 870, dpLam = 0.3 * BAR) {
   if (A <= 0) return 0;

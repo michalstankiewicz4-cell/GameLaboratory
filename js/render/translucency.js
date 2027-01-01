@@ -13,7 +13,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 
 export const TRANSLUCENCY = { value: 1 };
 
-const ANCHOR = 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );';
+const ANCHOR = 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );';
 const ADD = `
 	#if defined( USE_SHADOWMAP )
 	if ( receiveShadow && uTranslOn > 0.0 ) {

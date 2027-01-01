@@ -2,7 +2,6 @@
 // podąża za podłożem (opts.contact), nadwozie siada na płaszczyźnie dopasowanej do kół na sprężynach,
 // przechyla się w zakrętach i „kuca” przy przyspieszaniu, światła (mijania, stop, cofania, kierunkowskazy),
 // drzwi (opts.work 0..1: drzwi kierowcy).
-import * as THREE from '../../../vendor/three/three.module.js';
 
 // koła: [{ group, spin, R, x, z, steer: bool }], body: Group nadwozia (jego y = 0 to wysokość spoczynkowa)
 export function makeRig({ wheels, body, wheelbase, track, lamps, door, steerMax = 0.62 }) {

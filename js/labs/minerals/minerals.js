@@ -14,6 +14,9 @@ import { num, int, own, vec, isObj } from '../shared/args.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { examine } from '../../../tools/doctor/modeldoctor.js';
 import { T, translateDom } from './lang.js';
+import { envOnlyReflections } from '../../render/env-reflections.js';
+
+envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -30,7 +33,7 @@ translateDom();
 /* ---------------- scena: studio ---------------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.005, 50);
 const look = new LookPipeline(renderer); look.set({ ...LOOK_PRESETS.clean, tone: 1, exposure: 1.0, bloom: 0.25, vignette: 0.35, grain: 0.05 });

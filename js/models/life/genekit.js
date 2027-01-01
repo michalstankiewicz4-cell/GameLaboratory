@@ -88,7 +88,7 @@ export function buildGene(P, opts = {}) {
     const A = (name, arr, z) => g.setAttribute(name, new THREE.BufferAttribute(arr, z)); A('uv', uv, 2); A('aC', uv.slice(), 2); A('color', col, 3); A('aHair', hair, 1); A('aTick', tick, 1); A('aFlow', flow, 3); return g;
   }
   // pióra pokrywowe na bryle: długość i szerokość od dawcy pokrycia, barwa, wzór i połysk od dawcy barw
-  const cards = [], kC = 1, bc = CD.kit === 'bird', oc = { c: new THREE.Color() };
+  const cards = [], kC = 1, bc = CD.kit === 'bird';
   function plumes(g, rows, cols, meta, dir) {
     const src = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'skinIndex', 'skinWeight']) src.setAttribute(n, g.attributes[n]);
     const row = (R, arr) => { const i = Math.min(rows - 2, Math.floor(R)); return lerp(arr[i], arr[i + 1], R - i); };

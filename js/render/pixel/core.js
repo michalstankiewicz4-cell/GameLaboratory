@@ -171,7 +171,6 @@ export function toCanvas(img, scale = 1, canvas) {
   g.drawImage(t, 0, 0, c.width, c.height);
   return c;
 }
-export function fromCanvas(c) { const g = c.getContext('2d'); const d = g.getImageData(0, 0, c.width, c.height); return new PixelImage(c.width, c.height, d.data); }
 // All frames side by side (a sprite sheet)
 export function sheet(frames, cols = frames.length) {
   if (!(Number.isInteger(cols) && cols >= 1)) throw new Error(`sheet: columns — a whole number from 1 (got ${cols})`);

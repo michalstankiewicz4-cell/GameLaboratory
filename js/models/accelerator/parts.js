@@ -103,9 +103,5 @@ export function stand({ h = 1.2, w = 0.32, clampR = 0.04, kind = 'post' } = {}) 
   return g;
 }
 // pierścień kotwiący na podłodze: żółto-czarne oznaczenie? — nie; podkład pod podporę (blacha)
-export function cableTie(r, M = materials()) { return mesh(new THREE.TorusGeometry(r + 0.002, 0.0016, 4, 18).rotateY(Math.PI / 2), M.black); }
-export { CF as CF_SIZES };
-export const pipeRadius = (dn) => cf(dn).pipe / 2;
-export const flangeRadius = (dn) => cf(dn).od / 2;
 export const flangeT = (dn) => cf(dn).t + 0.012;
 export { cylZ };

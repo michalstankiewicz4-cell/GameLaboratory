@@ -15,7 +15,7 @@
                                            tells, views, artist?, title?, W, H }
    ArtExam.view(v)                         canvas widoku v ostatniego egzemplarza (2× rozmiar planszy)
    ArtExam.micro(x, y)                     obraz: próbka pod mikroskopem w punkcie (x, y planszy) → canvas 256 px
-   rzeźby 3D (Three.js: globalne THREE r186, js/core/three-global.js, ładuje strona): view(v) rysuje popiersie na
+   rzeźby 3D (Three.js: globalne THREE, js/core/three-global.js, ładuje strona): view(v) rysuje popiersie na
    postumencie z kamery ArtExam.cam { az, el, dist } (radiany, metry) do canvasu 900 × 900;
    ArtExam.orbit(dAz, dEl, zoom) obraca i przybliża kamerę
    ===================================================================== */
@@ -38,7 +38,7 @@ const AREA={};   // opisy obszarów do bramek narzędzi (js/core/tools.js gry) �
  const PAINT_VIEWS=['normal','raking','uv','ir','xray','crackview','back'],SCULPT_VIEWS=['normal','uv','xray'],FRAG_TELLS=['pigment','back','uv','crack','texture','sig','style','ir','xray','micro'];
  let cur=null,stage=null;
  // scena 3D dla rzeźb (jak init3D w grze, bez planszy i bramek): jedno popiersie na postumencie, kamera po orbicie;
- // światła z gry (r128) razy THREE.LIGHT_SCALE, bo r186 liczy światła fizycznie
+ // światła z gry (r128) razy THREE.LIGHT_SCALE, bo Three.js liczy światła fizycznie
  function makeStage(){
   const T=window.THREE;if(!T)throw new Error('THREE is not loaded (js/core/three-global.js)');
   const L=T.LIGHT_SCALE||Math.PI,canvas=document.createElement('canvas');canvas.width=canvas.height=900;

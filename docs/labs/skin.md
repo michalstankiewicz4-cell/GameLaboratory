@@ -1,6 +1,6 @@
 # Body Surface Lab — skin, fur, feathers, scales
 
-`labs/skin.html` (`js/labs/skin/skin.js`), kit **SkinKit** `js/render/skin/skinkit.js`. What a living thing is covered
+`labs/skin.html` (`js/labs/skin/skin.js`), kit **SkinKit** `js/render/skin/skinkit.js` (parts in `skinkit/`: kinds and presets, map generator, wounds, hair, texture maps). What a living thing is covered
 with, generated from code — no image files. Like MatKit for models: a surface is a short description (kind, colours,
 pattern, sizes in metres, seed) and the maps are generated from it, seamless, the same every time. Shown on preview
 shapes the size of body parts (a sphere like a head, a capsule like a limb, a knot, a plate) on the labs' shared base

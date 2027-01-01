@@ -43,14 +43,6 @@ const SPN = 1500, splash = particles(SPN, `void main(){ float t=uTime-iA.w; vec3
 { const a = splash.geometry.attributes; for (let i = 0; i < SPN; i++) { a.iA.setW(i, -99); a.iB.setW(i, 0); } }
 let spI = 0, ripI = 0;
 function ripple(x, z, t, amp) { U.uRip.value[ripI++ % 12].set(x, z, t, amp); }
-function splashAt(p, vel, t, pow = 1, n = 150) {
-  const { iA, iB } = splash.geometry.attributes; ripple(p.x, p.z, t, .9 * pow); ripple(p.x + vel.x * .06, p.z + vel.z * .06, t + .12, .5 * pow);
-  for (let i = 0; i < n; i++) {
-    const k = spI++ % SPN, cr = i < n * .6, a = R(6.283), sp = cr ? R(.75, 1.35) : R(.1, 1.1), up = cr ? R(1.9, 2.8) : R(1.2, 4.3);
-    iA.setXYZW(k, p.x + Math.cos(a) * .05, .01, p.z + Math.sin(a) * .05, t + R(.05)); iB.setXYZW(k, (Math.cos(a) * sp + vel.x * R(.05, .32)) * pow, up * pow * (1 - .25 * R()), (Math.sin(a) * sp + vel.z * R(.05, .32)) * pow, Math.pow(R(), 3.2) * .017 + .0030);
-  }
-  iA.needsUpdate = iB.needsUpdate = true;
-}
 const DUST_FS = `uniform float uAmt; void main(){ float r=length(vQ); if(r>1.) discard; vec3 V=normalize(vP-cameraPosition); float g=max(dot(V,SUN),0.); float e=(1.-smoothstep(.82,1.,r))*(.62+.38*smoothstep(.4,.95,r)); vec3 c=vec3(1.,.74,.40)*vSun*(.35+1.1*pow(g,3.)+5.*pow(g,14.))+vec3(.12,.13,.13); gl_FragColor=vec4(c*vA*e*uAmt,0.); }`;
 const wrapVS = (S, sz, sp) => `void main(){ vec3 b=vec3(${S[0]},${S[1]},${S[2]}); vec2 w=wind(uCam.xz)*.9+vec2(.12,.05); vec3 dr=vec3(w.x*0.+.42,0.,.18)*uTime*${sp}+vec3(sin(uTime*.7+iB.x*30.),sin(uTime*.53+iB.y*30.),cos(uTime*.61+iB.z*30.))*${sp}*.35;
   vec3 q=uCam+mod(iA.xyz*b+dr-uCam,b)-.5*b; vA=(1.-smoothstep(.36,.5,max(abs(q.x-uCam.x)/b.x,max(abs(q.y-uCam.y)/b.y,abs(q.z-uCam.z)/b.z)))); vA*=smoothstep(0.,.3,q.y-(q.z>30.?wmap(q.xz).r:0.)); vA*=.55+.45*sin(uTime*2.+iB.w*40.); spr(q,vec3(0.),${sz}*(.45+iB.w*iB.w),0.); }`;

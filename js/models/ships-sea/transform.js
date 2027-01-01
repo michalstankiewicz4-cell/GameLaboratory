@@ -11,7 +11,7 @@
 import * as THREE from '../../../vendor/three/three.module.js';
 import { KIT } from './geom.js';
 import { SHIPS } from './index.js';
-import { loftHull, sideAt } from './hull.js';
+import { sideAt } from './hull.js';
 // część ogólna (kratka hitboxów, sklejanie, uszkodzenia w shaderze) — wspólna z innymi rodzinami: js/models/shared/transform.js
 import { inTree, thinPiece, gridHitboxes, finishHitboxes, hitFinder as finder, raycastBoxes, mergeByMaterial, boxGeo, damageSystem, patchMaterial } from '../shared/transform.js';
 

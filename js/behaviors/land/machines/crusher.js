@@ -89,7 +89,6 @@ export class Crusher {
   }
 
   step(dt) {
-    const L = this.layout;
     this.t += dt;
     if (this.door) {
       const want = (this.state === 'open' || this.state === 'eject' || (!this.eject && (this.state === 'idle' && this.opened))) ? this.doorOpen : this.doorClosed;

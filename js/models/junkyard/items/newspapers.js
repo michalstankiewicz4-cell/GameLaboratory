@@ -46,7 +46,7 @@ function knot(lod) {
   place(k, [-0.015, y + 0.0035, 0.012], [Math.PI / 2, 0, 0.3], [1, 1, 0.7]);
   parts.push(k);
   // dwa luźne końce z rozczochranymi końcówkami (zakończone kulką — zamknięta bryła)
-  for (const [dx, dz, ang] of [[0.05, 0.03, 0.5], [-0.035, 0.055, 2.2]]) {
+  for (const [dx, dz] of [[0.05, 0.03], [-0.035, 0.055]]) {
     const p = [new THREE.Vector3(-0.015, y + 0.004, 0.012), new THREE.Vector3(-0.015 + dx * 0.5, y + 0.006, 0.012 + dz * 0.4), new THREE.Vector3(-0.015 + dx, y + 0.0025, 0.012 + dz)];
     const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), lod ? 6 : 20, 0.0024, lod ? 5 : 8, false);
     const end = new THREE.SphereGeometry(0.0027, 8, 6); end.translate(p[2].x, p[2].y, p[2].z);

@@ -4,7 +4,7 @@
 // Jarzma z blach ściągniętych śrubami. Oś wiązki x, środek w (0, 0, 0), długość wzdłuż x.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { materials } from './materials.js';
-import { TAU, mesh, box, cylX, cylY, coilGeometry, merge, at, tubeAlong } from './geo.js';
+import { TAU, mesh, box, cylX, coilGeometry, merge, at, tubeAlong } from './geo.js';
 
 // geometria cewki w bazie (oś wiązki x, styczna v, kierunek promieniowy −u — baza prawoskrętna, inaczej cewka wychodzi na
 // lewą stronę): obrys w płaszczyźnie (x, v), grubość wzdłuż u

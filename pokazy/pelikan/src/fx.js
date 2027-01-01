@@ -108,7 +108,7 @@ function draw(refl = true) {
   if (frameN % 2 || !histOK) aimShadow(sun, camera.position.clone().addScaledVector(fw, 62).setY(Math.max(8, camera.position.y * .7)), 8);
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   renderer.setRenderTarget(RT.main); renderer.render(scene, camera);
-  if (sun.shadow.map) { U.uSM.value = sun.shadow.map.texture; U.uSMat.value.copy(sun.shadow.matrix); }
+  if (sun.shadow.map) { U.uSM.value = sun.shadow.map.depthTexture; U.uSMat.value.copy(sun.shadow.matrix); }
   if (refl) renderReflection();
   PU.uPI.value.copy(camera.projectionMatrixInverse); PU.uCW.value.copy(camera.matrixWorld); PU.uNF.value.set(camera.near, camera.far); curVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (!histOK) prevVP.copy(curVP); PU.uPrev.value.copy(prevVP); prevVP.copy(curVP); histOK = true; PU.uSeed.value = frameN % 64;
   const s = SUN.clone().multiplyScalar(500).add(camera.position).project(camera), on = s.z < 1 && Math.abs(s.x) < 1.1 && Math.abs(s.y) < 1.1; PU.uSunS.value.set(s.x * .5 + .5, s.y * .5 + .5, 0); if (on) sunOcc(); PU.uSunS.value.z = on ? sunK : 0;

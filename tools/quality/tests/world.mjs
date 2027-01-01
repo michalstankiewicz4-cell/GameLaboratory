@@ -14,7 +14,7 @@ export function fakeAudio() {
 export const withNodes = (C) => { const make = (type) => function () { const n = new C().destination; n.type = type; if (type === 'Gain') this.gains.push(n); return n; }; for (const k of ['Gain', 'Oscillator', 'BufferSource', 'BiquadFilter', 'Panner', 'StereoPanner', 'DynamicsCompressor', 'Analyser', 'WaveShaper', 'Delay', 'Convolver', 'ConstantSource', 'ChannelMerger', 'ChannelSplitter', 'IIRFilter']) C.prototype['create' + k] = make(k); return C; };
 
 export default async function tests(env) {
-  const { imp, THREE, V3, root } = env;
+  const { imp, THREE, V3 } = env;
   const { createMerging } = await imp('js/engine/merging.js'), { createInstancing } = await imp('js/engine/instancing.js');
   const box = () => new THREE.BoxGeometry(1, 1, 1), std = (o = {}) => new THREE.MeshStandardMaterial({ color: 0x808080, ...o });
   // dwie siatki w jednym modelu, po sklejeniu; proxy() — widoczna siatka zastępcza

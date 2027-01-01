@@ -16,7 +16,7 @@ import { VOICE_PRESETS } from '../../audio/voice/voicekit.js';
 import { HUD_TYPES, ANCHORS } from '../../gameui/hud.js';
 import { SAMPLES, sampleState } from './samples.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 
 const $ = (id) => document.getElementById(id);
 

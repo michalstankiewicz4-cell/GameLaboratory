@@ -89,8 +89,6 @@ export function flowStress(C, T, eps = 0.2, rate = 10) {
   const n = 0.41 - 0.07 * C, e = Math.max(0.02, eps) / 0.2, f = 1.3 * e ** n - 0.3 * e;
   return 9.81 * sf * Math.max(0.3, f) * Math.max(1e-3, rate / 10) ** m;
 }
-// średnie naprężenie w czasie jednego uderzenia (odkształcenie od ε0 do ε0 + dε): całka f(ε) liczona kilkoma punktami
-export function meanFlow(C, T, eps0, deps, rate) { let s = 0; for (let i = 0; i < 4; i++) s += flowStress(C, T, eps0 + deps * (i + 0.5) / 4, rate); return s / 4; }
 
 // ---------------- ciepło (EN 1993-1-2, 3.4.1.2 i 3.4.1.3 — stal węglowa) ----------------
 export function cpSteel(T) {

@@ -4,7 +4,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { WEATHER, skyUniforms, GLSL_SKY, skyDome, applySky, skyEnvironment, sunAt } from '../envs/sky/skykit.js';
 import { heightTexture, terrainMeshes, sampleHeight, barrierBuoys, landUniforms, setLand as setLandTex, GLSL_LAND } from '../envs/land/landkit.js';
 import { worldFor } from '../envs/land/planet.js';
-import { generateWorld, biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../envs/land/regionkit.js';
+import { biomeTexture, regionTextures, regionUniforms, setRegions, calmAt, GLSL_REGIONS } from '../envs/land/regionkit.js';
 import { waveSet, heightAt, waterUniforms, setWaves, polarGrid, waterMaterial, hullTexture, LOOKS, SEAS } from '../envs/water/waterkit.js';
 import { createVegetation } from '../models/plants/vegetation.js';
 import { createRockField } from '../models/rocks/rockfield.js';
@@ -14,6 +14,9 @@ import { createCycloneSky } from '../envs/sky/cyclone-sky.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 import { createSun, applyShadows, SHADOW_DEFAULT } from '../render/shadows.js';   // kaskady i miękki półcień
 import { makeMaterial, PRESETS as MAT_PRESETS } from '../render/materials/matkit.js';   // trawa gruntu (MatKit)
+import { envOnlyReflections } from '../render/env-reflections.js';
+
+envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
 
 // oświetlenie do sprawdzania filtrów: pogoda z SkyKit + pora dnia (55° N, koniec października, jak w laboratorium wyglądu)
 export const LIGHTS = {

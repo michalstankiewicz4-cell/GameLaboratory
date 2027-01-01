@@ -46,7 +46,7 @@ function setSky() { stage.setSky({ weather: S.weather, sunEl: S.sunEl, sunAz: 20
   const h = stage.hemi, sun = stage.sun, e = scene.environmentIntensity; treeLight.uSunDir.value.copy(stage.sunDir); treeLight.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI); treeLight.uSkyCol.value.copy(h.color).multiplyScalar(h.intensity / Math.PI + e * 0.9); treeLight.uGroundCol.value.copy(h.groundColor).multiplyScalar(h.intensity / Math.PI + e * 0.45); treeLight.uFogCol.value.copy(scene.fog.color); treeLight.uFogDen.value = scene.fog.density; }
 
 /* ---------------- rakieta: projekt w hangarze i lot ---------------- */
-let G, M, F = null, mode = 'hangar', hang = null, pad = null, canopy = null, fc = null, explode = 0, exGoal = 0, time = 0, hist = [], evN = 0, sel = '';
+let G, M, F = null, mode = 'hangar', hang = null, pad = null, canopy = null, fc = null, explode = 0, exGoal = 0, time = 0, hist = [], evN = 0;
 const views = new Map();
 function label(text, col) { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d'); g.fillStyle = col; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.font = '700 52px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 68); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, toneMapped: false })); s.renderOrder = 20; return s; }
 const mCG = label('CG', '#1f6fb5'), mCP = label('CP', '#c0392b'); scene.add(mCG, mCP);
@@ -76,7 +76,7 @@ function sync() {
 /* ---------------- dym, dźwięk ---------------- */
 const smokeAcc = { d: 0, last: null }; let hiss = null, windS = null;
 function effects(dt) {
-  const b = F.main, tail = F.point(b, 0), up = F.point(b, 1), ax = [up[0] - tail[0], up[1] - tail[1], up[2] - tail[2]], burn = F.thrust > 0, tm = F.lit ? F.t - F.tIgn : 0, k = F.thrust / 10;
+  const b = F.main, tail = F.point(b, 0), up = F.point(b, 1), ax = [up[0] - tail[0], up[1] - tail[1], up[2] - tail[2]], burn = F.thrust > 0, k = F.thrust / 10;
   plume.flame(tail, [-ax[0], -ax[1], -ax[2]], 0.05 + 0.075 * Math.sqrt(k), G.rm * (0.9 + 0.5 * k), burn ? Math.min(1.4, 0.35 + 0.6 * k) : 0);
   if (F.lit && dt > 0) { const p0 = smokeAcc.last || tail, d = Math.hypot(tail[0] - p0[0], tail[1] - p0[1], tail[2] - p0[2]), delay = !burn && !F.ejected; let n = burn ? Math.min(64, Math.ceil(d / 0.05) + (F.V < 25 ? 2 : 0)) : delay ? Math.min(20, Math.ceil(d / 0.09)) : 0; for (let i = 0; i < n; i++) { const u = (i + Math.random()) / n, p = p0.map((q, j) => q + (tail[j] - q) * u), v = burn ? 7 + 9 * Math.random() : 0.6, r = () => (Math.random() - 0.5) * (burn ? 2.2 : 0.3), low = p[1] < 0.35 && burn; plume.emit([p[0], Math.max(0.04, p[1]), p[2]], low ? [r() * 3.2, 0.5 + Math.random(), r() * 3.2] : [b.v[0] * 0.12 - ax[0] * v + r(), b.v[1] * 0.12 - ax[1] * v + r(), b.v[2] * 0.12 - ax[2] * v + r()], burn ? 0.024 + 0.018 * Math.random() : 0.012, burn ? (F.V < 25 ? 0.85 : 0.6) : 0.28, burn ? 9 + 7 * Math.random() : 4, plumeT - dt * (1 - u)); } if (burn) for (let i = 0; i < 3; i++) if (Math.random() < dt * 90) plume.spark(tail, [b.v[0] - ax[0] * 14 + (Math.random() - 0.5) * 5, b.v[1] - ax[1] * 14 + (Math.random() - 0.5) * 5, b.v[2] - ax[2] * 14 + (Math.random() - 0.5) * 5]); }
   smokeAcc.last = tail; const near = camera.position.distanceTo(views.get(b).group.position);

@@ -6540,14 +6540,14 @@
    "uvsmear": 2
   },
   "fingerprint": {
-   "drawCalls": 9,
+   "drawCalls": 10,
    "materials": 6,
    "size": [
     0.55,
     1.36,
     0.46
    ],
-   "triangles": 514
+   "triangles": 526
   },
   "where": {
    "uvsmear": "bb3b2051"

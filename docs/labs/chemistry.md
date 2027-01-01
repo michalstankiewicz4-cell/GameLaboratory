@@ -551,6 +551,5 @@ Dodane 2026-12-09: `uv(365 | 254 | 0, x, y)` (lampa UV, kursor −1…1), `fluo(
 - Wskaźnik z czerwonej kapusty.
 - Palność etanolu (pary nad gorącym albo płonącym metalem, przy palniku), amalgamaty (sód w rtęci), metal na rtęci
   pływający, osad rtęci na chłodnych ściankach probówki, pokaz „litowce w wodzie z fenoloftaleiną”.
-- Aktualizacja Three.js r186 → r187 (najpierw w GameLaboratory).
 - Krzepnięcie cieczy organicznych (kwas oleinowy ok. 13 °C, olej, nafta, olej parafinowy).
 - Wymiana ciepła przez ściankę zależna od mieszania; piana i zawiesina liczone na karcie (stan w teksturze).

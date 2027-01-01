@@ -2,7 +2,6 @@
    Właściciel, 2026-12-22: „dodajmy też kameleona, bo ciekawi mnie algorytm na animację zmiany kolorów do otoczenia”.
    Barwa skóry: js/behaviors/land/life/chameleon-skin.js. Liczby, źródła i założenia: docs/labs/reptiles/chameleon.md. W metrach.
    Zero wysokości to wierzch gałęzi, po której idzie. */
-import { THREE } from '../../../core/three-global.js';
 import { HerpKit } from '../herpkit.js';
 import { grid, NA, NM, createSkin, stepSkin } from '../../../behaviors/land/life/chameleon-skin.js';
 
@@ -38,7 +37,7 @@ export const CHAMELEON = {
   },
   // oko: stożkowa powieka z tej samej skóry (obraca się razem z gałką), mały otwór ze źrenicą
   turret({ THREE, V, S, e, add, mats, uni, D, skinMaterial, em, pm }) {
-    const R = D.eye.r, SK = new HerpKit.Skin(), X = V(1, 0, 0), Y = V(0, 1, 0), pr = [[-0.0050, 0.0050], [-0.0020, 0.0070], [0.0010, 0.0072], [0.0034, 0.0062], [0.0052, 0.0044], [0.0062, 0.0027], [0.0064, 0.0019], [0.0056, 0.0016]];
+    const SK = new HerpKit.Skin(), X = V(1, 0, 0), Y = V(0, 1, 0), pr = [[-0.0050, 0.0050], [-0.0020, 0.0070], [0.0010, 0.0072], [0.0034, 0.0062], [0.0052, 0.0044], [0.0062, 0.0027], [0.0064, 0.0019], [0.0056, 0.0016]];
     SK.loft(pr.map(([z, r]) => ({ c: V(0, 0, S(z)), u: X, v: Y, ru: S(r), vt: S(r), vb: S(r), w: [[0, 1]] })), 40, 1, 44); const g = SK.geometry(); g.deleteAttribute("skinIndex"); g.deleteAttribute("skinWeight"); g.setAttribute("aC", new THREE.BufferAttribute(new Float32Array(SK.count * 2), 2)); g.computeVertexNormals();
     const m = add(e, g, mats.own("turret", false, () => skinMaterial(D, uni)), "turret"); m.userData.doctorOk = ["openend", "seethrough", "floating"]; e.userData.skin = m;
     add(e, new THREE.SphereGeometry(S(0.0024), 18, 12).translate(0, 0, S(0.0038)), em, "iris"); const p = new THREE.SphereGeometry(S(0.0012), 14, 10); p.scale(1, 1, 0.5); p.translate(0, 0, S(0.0060)); add(e, p, pm, "pupil");

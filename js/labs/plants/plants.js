@@ -16,7 +16,7 @@ import { LookPipeline, LOOK_PRESETS } from '../../render/sea/look.js';
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { loadState, pick, rangeChoices, ownKey, wholeOf } from '../shared/saved.js';
 import { barkSwitch } from '../shared/bark-switch.js';   // kora: dawna / nowa (porównanie)
@@ -143,10 +143,8 @@ function setWind() {
 /* ---------------- cameras ---------------- */
 const orbit = createOrbit({ target: new THREE.Vector3(0, 8, 0), dist: 40, yaw: 0.7, pitch: 0.12 , pitchMin: -0.05, pitchMax: 1.5, distMin: 0.6, distMax: 400, rot: 0.005, tilt: 0.004, zoom: 0.0011 });
 const free = { pos: new THREE.Vector3(1200, 60, 1200), yaw: 0.6, pitch: -0.1, walk: false };
-let cam = 'Orbit';
 const CAMS = { specimen: ['Orbit', 'Under the crown', 'From above'], landscape: ['Walk', 'Treetops', 'Low flight', 'Overview'] };
 function setCam(name) {
-  cam = name;
   if (S.mode === 'landscape') {
     const c = T ? T.size / 2 : 1200;
     if (name === 'Walk') { free.walk = true; free.pitch = -0.05; }
@@ -174,7 +172,6 @@ cv.addEventListener('pointermove', (e) => {
 cv.addEventListener('wheel', (e) => { e.preventDefault(); orbit.zoomBy(e.deltaY); }, { passive: false });
 function placeCamera(dt) {
   if (S.mode === 'specimen') {
-    const c = Math.cos(orbit.pitch);
     orbit.position(camera);
     camera.position.y = Math.max(0.15, camera.position.y); camera.lookAt(orbit.target);
     return;
@@ -291,7 +288,7 @@ $('modes').replaceChildren(...[['specimen', 'Specimen'], ['landscape', 'Landscap
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
-let last = performance.now(), simT = 0, frames = 0, fpsT = last;
+let last = performance.now(), simT = 0, statT = last;
 const tmpV = new THREE.Vector3();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; simT += dt;
@@ -307,9 +304,8 @@ function frame(now) {
   window.LabPerf.begin(renderer);
   look.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     const rows = [], c = stage.vegetation;
     if (S.mode === 'landscape' && c) { rows.push(['Full models', c.near.toLocaleString('en')], ['Impostors', c.far.toLocaleString('en')]); landStats(); }
     $('stats').replaceChildren(...rows.flatMap(([a, b]) => [el('span', { textContent: a }), el('b', { textContent: String(b) })]));

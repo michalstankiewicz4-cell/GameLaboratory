@@ -5,7 +5,7 @@
 //   nozzle         — dysza mosiężna (sześciokąt, stożek, otwór Ø d). Początek: koniec gwintu, wylot w +y.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { DOMAIN } from '../mechkit.js';
-import { EN, TAU, mesh, port, canvasTex, decal, plastic } from '../common.js';
+import { EN, mesh, port, canvasTex, plastic } from '../common.js';
 import { latheY, hexY, fluidMaterials } from './util.js';
 
 export function gauge({ range = 100, d = 0.063, name } = {}) {

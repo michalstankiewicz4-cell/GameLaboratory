@@ -160,7 +160,7 @@ function build(D, P, opts) {
     ring(a + b + c, R[5], [[I("toe"), 1]]); ring(a + b + c + R[5] * 0.7, R[5] * 0.7, [[I("toe"), 1]]); ring(a + b + c + R[5], 1e-5, [[I("toe"), 1]]);
     legVol += skin.loft(rg, Math.max(14, Math.round(seg * 0.45)), g.front ? 1 : 2, G.around || Math.round(D.skin.around * 0.45));
     // palce: w układzie stawu palców (u nasady), ułożone przez ruch tak, że +Z stopy to przód, a +X lewa strona
-    const o = q(a + b + c), tw = [[I("toe"), 1]], F = G.foot;
+    const o = q(a + b + c), tw = [[I("toe"), 1]];
     // stopa w spoczynku leży w osi nogi: przód stopy (Z) → na zewnątrz (±X), lewa (X) → …; obrót osi w bok o ±90°
     const map = (vx, vy, vz) => V(o.x + g.sg * S(vz), o.y + S(vy), o.z - g.sg * S(vx));
     toes({ skin, S, r, claws }, G, { map, o, tw, sg: g.sg, part: g.front ? 1 : 2, bone: I("toe") });

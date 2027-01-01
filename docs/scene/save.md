@@ -73,8 +73,9 @@ Urządzenia ControlKit (`js/models/mech/controls.js`, lustro, monitor) mają `ap
 - W tej przeglądarce: `localStorage`, klucz `gameLab.save.<scena>.<slot>` (scena — `~<uid>`, gdy ma identyfikator `uid`, więc
   zmiana nazwy nie gubi zapisów; bez `uid` — nazwa małymi literami z myślnikami; edytor i strona gry dzielą sloty tej samej sceny). `uid` dostaje
   scena z „Nowa scena” (edytor, polecenie API `new`) i zostaje w pliku sceny — dwie różne sceny o tej samej nazwie nie
-  dzielą zapisów. Sceny bez `uid` (gotowe sceny, starsze pliki) — klucz z samej nazwy, jak dotąd.
-  Zapisy pod starszym kluczem `<nazwa>~<uid>` nadal się wczytują; nowy zapis w tym slocie je zastępuje.
+  dzielą zapisów. Gotowe sceny mają stały `uid` i stałe identyfikatory obiektów, więc ich zapisy nie zależą
+  od nazwy ani języka. Sceny bez `uid` (starsze pliki) — klucz z samej nazwy.
+  Zapisy pod starszymi kluczami (`<nazwa>~<uid>`, sama nazwa gotowej sceny) nadal się wczytują; nowy zapis w tym slocie je zastępuje.
 - Slot ma jedną postać: `"1"`…`"9"`, `"quick"`, `"auto"` (nie `"01"`).
 - Gdy stan któregoś obiektu nie da się zebrać, zapis zwraca błąd z jego nazwą, a slot zostaje, jaki był.
 - Po wczytaniu sygnał, który trwał w chwili zapisu, nie wyzwala reguł drugi raz. Reguła dodana po zapisie zostaje taka, jak w scenie;

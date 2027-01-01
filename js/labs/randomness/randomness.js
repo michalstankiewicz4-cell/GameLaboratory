@@ -5,7 +5,7 @@
 // i założenia: docs/labs/randomness.md. Dla AI: RandomnessApi.
 import * as THREE from '../../../vendor/three/three.module.js';
 import { createLabStage } from '../shared/lab-stage.js';
-import { THROW, TABLES, AIR, DIE, SKEWED, createDie, advance, topFace, throwDie, hand, dieShape, parseCuts, NOCUT, speedOf, chi2, CHI95 } from '../../behaviors/land/random/die.js';
+import { THROW, TABLES, AIR, SKEWED, createDie, advance, topFace, throwDie, hand, dieShape, parseCuts, NOCUT, speedOf, chi2, CHI95 } from '../../behaviors/land/random/die.js';
 import { dropPick, ends, crossings, estimate } from '../../behaviors/land/random/buffon.js';
 import { buildDie, pickGeometry } from '../../models/random/die-mesh.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
@@ -50,7 +50,7 @@ const top = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), skin('felt')); top.r
 function dress() { top.material = skin(S.mode === 'picks' || S.table === 'own' ? 'felt' : S.table); }
 
 /* ---------------- kostka ---------------- */
-let shape = dieShape(S.cuts), mesh = buildDie(shape), sim = null, best = null, aim = [], shown = 0; const dice = new THREE.Group(), trailG = new THREE.BufferGeometry(), trail = new THREE.Line(trailG, new THREE.LineBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.75 })), TR = new Float32Array(3 * 4000); trailG.setAttribute('position', new THREE.BufferAttribute(TR, 3)); trail.frustumCulled = false; let tn = 0;
+let shape = dieShape(S.cuts), mesh = buildDie(shape), sim = null, best = null, shown = 0; const dice = new THREE.Group(), trailG = new THREE.BufferGeometry(), trail = new THREE.Line(trailG, new THREE.LineBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.75 })), TR = new Float32Array(3 * 4000); trailG.setAttribute('position', new THREE.BufferAttribute(TR, 3)); trail.frustumCulled = false; let tn = 0;
 scene.add(dice); dice.add(mesh.group, trail);
 const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.05, 0xffc83d, 0.008, 0.005), axisA = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.03, 0x6fc3ff, 0.006, 0.004); dice.add(arrow, axisA);
 const DOTS = 3000, dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0035, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false }), DOTS); dots.count = 0; dots.frustumCulled = false; dots.position.y = 0.0004; dice.add(dots);

@@ -275,7 +275,7 @@ export function createItems({ ground = null, wind = null, step = STEP } = {}) {
   function candAdd(p, d, f) { let k = cand[candN]; if (!k) cand[candN] = k = { p: V(), d: 0, f: 0 }; k.p.copy(p); k.d = d; k.f = f; candN++; }
   function prevOf(b, key) { const m = b._mf; if (!m) return null; const e = m.get(key); return e && e.tick === b._last ? e : null; }
   function recOf(e, f) { if (e) for (let i = 0; i < e.n; i++) if (e.recs[i].f === f) return e.recs[i]; return null; }
-  const sel = [0, 0, 0, 0], eA = V(), eB = V(), eC = V();
+  const sel = [0, 0, 0, 0], eA = V(), eB = V();
   function areaN(p, q, r, n) { return eA.subVectors(q, p).cross(eB.subVectors(r, p)).dot(n); }
   function flush(a, b, n, vA, obb, key) {
     let m = 0;

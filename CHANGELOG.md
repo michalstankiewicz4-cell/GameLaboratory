@@ -3,6 +3,15 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.245.0 — 2027-01-01 (Three.js r188 wszędzie, przegląd kodu i dokumentacji)
+
+- **Three.js r186 → r188** w silniku, laboratoriach i edytorze; pokazy z r180, „Skraj lasu” z r187 (WebGPU). Wygląd porównany zrzutami 97 stron i 12 gotowych scen, zmiany sprawdzone z przewodnikiem migracji punkt po punkcie. Co się zmieniło i na co uważać: `docs/guides/rendering.md`, „Aktualizacja Three.js”. „Ostatni termin” zostaje na r180.
+- Od r188 światło nieba też się odbija, więc szkło i ciemne rzeczy bladły. Przy mapie otoczenia odbija się tylko ona (`js/render/env-reflections.js`).
+- Naprawione: rany i blizny znikały przy włączonym reliefie skóry; trzy maszynownie nóg platformy Super 300 stały w jednym miejscu; monitor nie miał ramienia; dolna warstwa cieczy w naczyniu brała przejrzystość i zabarwienie z górnej; wysypisko w scenie nie oddawało swoich obiektów.
+- Duże pliki podzielone na części: PlantKit (`js/models/plants/plantkit/`), SfxKit (`js/audio/sfx/sfxkit/`), SkinKit (`js/render/skin/skinkit/`). Dąb i gołąb miejski mają wspólny rdzeń `js/labs/shared/nature-core.js`.
+- Usunięte: nieużywane importy, zmienne i funkcje w około 150 plikach, martwe eksporty i wczytywanie bibliotek z internetu w ekspertyzie rzeźb.
+- Dokumentacja sprawdzona z kodem: nazwy, ścieżki i odnośniki. Nowe próby regresji R-01–R-05.
+
 ## Program 0.244.0 — 2027-01-01 (dron trzy razy wyżej, gęstwina bez animacji)
 
 - „Skraj lasu” 0.4.1 (`pokazy/skraj-lasu/`): dron leci trzy razy wyżej, a przejście przez gęstwinę jest bez animacji. Szczegóły: `pokazy/CHANGELOG.md`.

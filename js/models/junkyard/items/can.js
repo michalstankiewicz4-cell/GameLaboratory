@@ -3,7 +3,7 @@
 // wieczko z wgłębieniem, nit, języczek (stay-on tab) z otworem i otwór wlewu (ciemny, kształt łezki).
 // Warianty nadruku: 0 — piwo jasne (złoto-zielona), 1 — napój cola (czerwona), 2 — woda gazowana (niebieska).
 import * as THREE from '../../../../vendor/three/three.module.js';
-import { lathe, merge, part, place, smooth2 } from '../geom.js';
+import { lathe, part, place } from '../geom.js';
 import { mat, defineMat, DEFS } from '../materials.js';
 
 // profil zewnętrzny [r, y] od środka dna do środka wieczka (bryła pełna, ściany na zewnątrz)

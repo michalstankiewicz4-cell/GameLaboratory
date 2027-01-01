@@ -32,7 +32,6 @@ export const IPA = {
 
 export const isVowel = (s) => PH[s] && PH[s].manner === 'vowel';
 export const isObstruent = (s) => PH[s] && ['stop', 'fric', 'affr'].includes(PH[s].manner);
-export const isSonorant = (s) => PH[s] && !isObstruent(s);
 
 // pary dźwięczna ↔ bezdźwięczna (upodobnienia)
 const PAIRS = [['p', 'b'], ['t', 'd'], ['k', 'g'], ["k'", "g'"], ["p'", "b'"], ['f', 'v'], ["f'", "v'"], ['s', 'z'], ['S', 'Z'], ["s'", "z'"], ['x', 'G'], ['ts', 'dz'], ['tS', 'dZ'], ["ts'", "dz'"]];

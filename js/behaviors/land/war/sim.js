@@ -2,7 +2,7 @@
    woda, naboje, głód, pragnienie, cecha, osłona, miejsce); porusza się z batalionem, ale chowa się, strzela, je i ginie sam.
      createWar(map, { seed, start }) → W: { t, step(dt), bats, comps, owner, C, men, … , detail(vx, vy, r, side), snapshot(side) } */
 import { NB, BS, CS, MEN, KIT, BODY, TRUCK, TRAIN, COLUMN, STOCK, MARCH, GUN, EYE, CAPTURE, roleAt, sun, light, barracks } from './rules.js';
-import { makePath, onPath, unproject } from './map.js';
+import { makePath, onPath } from './map.js';
 export const ST = { quarter: 0, mount: 1, road: 2, entrain: 3, rail: 4, detrain: 5, march: 6, fight: 7, hold: 8, lost: 9 }, STN = [['w koszarach', 'in barracks'], ['wsiada do samochodów', 'boarding trucks'], ['w drodze samochodami', 'on the road'], ['ładuje się do pociągu', 'boarding a train'], ['w pociągu', 'on a train'], ['wyładunek z pociągu', 'leaving the train'], ['marsz pieszo', 'marching on foot'], ['walczy', 'fighting'], ['na pozycjach', 'in position'], ['rozbity', 'broken']];
 const H = 3600, HALF = 1800;
 export function createWar(map, { seed = 7, start = Date.UTC(2026, 5, 1, 5) / 1000 } = {}) {

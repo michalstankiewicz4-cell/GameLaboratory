@@ -5,7 +5,7 @@
 
    createFlight(design) → sim: { t, phase, bodies, chute, links, events, load, heat, max, step(dt), run(sek) }
    Bryła: { x środek masy, v, q [x,y,z,w] (oś rakiety = lokalne +y), L moment pędu, ids zbiór części, y0…y1 odcinek korpusu, rev } */
-import { geometry, massOf, thrust, warm, T0, MATS } from '../../../models/rocket/parts.js';
+import { geometry, massOf, thrust, warm, T0 } from '../../../models/rocket/parts.js';
 import { atmosphere, finCNa, dragParts, flutterSpeed } from './aero.js';
 
 export const GRAV = 9.80665;
@@ -60,7 +60,7 @@ export function createFlight(design, opts = {}) {
   function aero(b, at, burning, log) {
     const ax = rot(b.q, [0, 1, 0]), u0 = add(b.v, S.wind, -1), V = len(u0); if (V < 0.05) return; const dp = dragParts(G, V, at, burning), q = 0.5 * at.rho * G.A, ua = dot(u0, ax), whole = b.y1 > b.y0;
     const axial = (cd, p) => push(b, p, mul(ax, -q * cd * ua * Math.abs(ua)));
-    const normal = (y, cna, id) => { const p = point(b, y), u = add(velAt(b, p), S.wind, -1), a = dot(u, ax), n = add(u, ax, -a), v = len(u); const f = mul(n, -0.5 * at.rho * G.A * cna * Math.abs(a) / Math.max(1, 1)); push(b, p, f); if (log) log.push([y, f]); };
+    const normal = (y, cna, id) => { const p = point(b, y), u = add(velAt(b, p), S.wind, -1), a = dot(u, ax), n = add(u, ax, -a), f = mul(n, -0.5 * at.rho * G.A * cna * Math.abs(a)); push(b, p, f); if (log) log.push([y, f]); };
     const frac = whole ? (b.y1 - b.y0) / G.L : 0;
     if (b.ids.has('nose')) { normal(G.yN, 2); axial((ua > 0 ? dp.nose : 0.6) + dp.body * G.wetN / (G.wetN + 2 * Math.PI * G.R * G.L), point(b, G.yN)); if (!whole) axial(0.35, point(b, G.yN)); }
     if (whole) {
@@ -169,7 +169,7 @@ export function createFlight(design, opts = {}) {
     }
     const log = [], A = aero(m, at, Th > 0, log); if (Th) push(m, point(m, 0), mul(ax, Th)); for (const b of S.bodies) if (b !== m) aero(b, at, false);
     for (const l of S.links) linkStep(l); chuteStep(dt, at); for (const b of S.bodies.slice()) ground(b, dt);
-    const vOld = S.V; S.V = len(m.v); const acc = mul(m.F, 1 / m.m);
+    S.V = len(m.v); const acc = mul(m.F, 1 / m.m);
     if (++sub % 2 === 0) { if (!S.landed && !m.down) structure(m, log, acc, mul(m.Tq, 1 / m.It), at, dt * 2, A ? A.V : 0); if (sub % 8 === 0) heat(dt * 8, S.V, at); }
     // głowica: po wypaleniu silnika korpus hamuje mocniej niż ciężka głowica — zsuwa ją bezwładność
     if (!S.noseOff && m.ids.has('nose') && !m.down && A) { const mn = m.it.filter((q) => q.id === 'nose' || q.id === 'ballast').reduce((s, q) => s + q.m, 0), pull = -mn * (dot(acc, ax) + GRAV * ax[1]) - 0.5 * at.rho * G.A * A.ua * Math.abs(A.ua) * A.dp.nose; if (pull > S.fitForce()) loseNose('drag'); }

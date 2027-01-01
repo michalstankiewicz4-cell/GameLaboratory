@@ -1,6 +1,6 @@
 # Laboratorium dźwięku · efekty i otoczenie (`labs/sound-effects.html`)
 
-Efekty dźwiękowe i dźwięk miejsc tworzone na żywo z kodu, bez plików. Kit: **SfxKit** (`js/audio/sfx/sfxkit.js`);
+Efekty dźwiękowe i dźwięk miejsc tworzone na żywo z kodu, bez plików. Kit: **SfxKit** (`js/audio/sfx/sfxkit.js`, części w `sfxkit/`);
 strona: `js/labs/sound-effects/sound-effects.js`, arkusz `ui/pages/audio.css` (wspólny dla grupy dźwięku). Gra przez
 mikser silnika (`js/audio/mixer.js`, [`../audio/README.md`](../audio/README.md)): efekty na szynie efektów, dźwięki
 ciągłe i tła na szynie otoczenia. Grupa dźwięku: muzyka ([`sound.md`](sound.md)) · efekty · mowa

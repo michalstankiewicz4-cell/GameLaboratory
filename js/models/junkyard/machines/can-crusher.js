@@ -3,7 +3,7 @@
 // z siatki, agregat hydrauliczny z silnikiem i zbiornikiem, przewody, szafka sterownicza z przyciskami,
 // podest ze schodkami i barierką do zasypywania ręcznego. Układ: środek podstawy w (0,0,0), oś tłoka = +x.
 import * as THREE from '../../../../vendor/three/three.module.js';
-import { merge, part, place, uvMeters, roundedBox, lathe } from '../geom.js';
+import { merge, part, place, uvMeters, roundedBox } from '../geom.js';
 import { mat } from '../materials.js';
 
 const CX = 1.6, CY = 1.0, CZ = 1.0, Y0 = 0.9, T = 0.012;   // komora wewnątrz; dno komory na wysokości Y0

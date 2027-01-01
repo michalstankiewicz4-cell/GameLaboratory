@@ -20,7 +20,7 @@ export function buildSubway({ span = 18, depth = 3.4, width = 4 } = {}) {
   const floorM = surface('slabsBig');
   // płaszczyzna z UV w metrach (kafelek 1,2 m)
   const plane = (w, h, m, x, y, z, ry) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.2, uv.getY(i) * h / 1.2); const o = new THREE.Mesh(pg, m); o.position.set(x, y, z); o.rotation.y = ry; o.receiveShadow = true; g.add(o); return o; };
-  const rise = 0.15, run = 0.3, steps = Math.round(D / rise), n1 = Math.ceil(steps / 2), n2 = steps - n1, LL = 1.5, Ls = steps * run + LL, Ltot = 2 * (hs + Ls);
+  const rise = 0.15, run = 0.3, steps = Math.round(D / rise), n1 = Math.ceil(steps / 2), LL = 1.5, Ls = steps * run + LL, Ltot = 2 * (hs + Ls);
   // posadzka, strop, ściany korytarza
   box(W, 0.29, Ltot - 0.02, con, 0, -D - 0.145, 0); box(W - 0.02, 0.02, 2 * hs, floorM, 0, -D + 0.01, 0, false);
   box(W + 2 * T - 0.02, 0.4, 2 * hs - 0.02, con, 0, -D + CH + 0.2, 0);

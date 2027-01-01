@@ -12,7 +12,7 @@ import { SPECIES } from './species.js';
 export const CODE = { oak: 'D', crape: 'L', birch: 'B', willow: 'W', rose: 'R', sunflower: 'S', wheat: 'P', tulip: 'T', thistle: 'O', grass: 'G' };
 const BY_CODE = Object.fromEntries(Object.entries(CODE).map(([k, c]) => [c, k]));
 const isHerb = (k) => !!(SPECIES[k] && SPECIES[k].herb);
-const TREES = Object.keys(SPECIES).filter((k) => !isHerb(k)), HERBS = Object.keys(SPECIES).filter(isHerb), ALL = Object.keys(SPECIES);
+const TREES = Object.keys(SPECIES).filter((k) => !isHerb(k)), ALL = Object.keys(SPECIES);
 
 // geny: klucz, nazwa, opis (nameEn, whatEn — po angielsku), allele przy pokroju drzewa/krzewu (tree) i rośliny zielnej (herb); '-' — brak
 export const GENES = [

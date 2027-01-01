@@ -9,7 +9,7 @@ trzy kity robią dźwięki. Laboratoria — grupa dźwięku (przełącznik na pa
 |---|---|
 | `mixer.js` | mikser silnika: jeden kontekst, szyny, głośności gracza, dźwięk przestrzenny, nagrywanie |
 | `musickit/musickit.js` | MusicKit — muzyka (nastroje, muzyka ambientowa, piosenki) |
-| `sfx/sfxkit.js` | SfxKit — efekty (wybuchy, strzały, woda, uderzenia, ptaki…), dźwięki ciągłe, tła miejsc |
+| `sfx/sfxkit.js` | SfxKit — efekty (wybuchy, strzały, woda, uderzenia, ptaki…), dźwięki ciągłe, tła miejsc: odtwarzanie i tła; w `sfx/sfxkit/`: spis dźwięków `sounds.js`, składniki syntezy `synth.js`, jednorazowe `one-shots.js`, ciągłe `loops.js` |
 | `voice/voicekit.js` | VoiceKit — mowa: synteza przeglądarki, głos z formantów, szept, efekty głosu |
 | `rail-sounds.js` | dźwięk szyn: zdarzenia akustyczne fizyki „koło na szynie” (styk, podkład, sprzęg, łańcuch, zderzak), toczenie, pisk obrzeży |
 | `model-sounds.js` | słuchanie modeli: zdarzenia dźwięku modelu (`onSound`) grane przez SfxKit w miejscu części |

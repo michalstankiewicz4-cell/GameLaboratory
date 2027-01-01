@@ -98,7 +98,7 @@ export function createApparatus(C) {
     c.acc = (c.acc || 0) + kg / 5e-5; while (c.acc > 1) { c.acc -= 1; falling.add(E.clone(), 0.0019, [0.85, 0.92, 1], hit ? (dst.surfW ?? dst.pos.y + dst.g.y0) : TOP); }
   }
   // ustawia odbieralnik pod wylotem chłodnicy
-  function receiverUnder(v) { const c = v.cond, dst = c && c.to && byId(c.to); if (!dst || dst.anim || dst.heldBy) return; const f = condFrame(v); c.key = ''; stepCondenser(v, 0, 0); const E = c.obj.end; flight(dst, new THREE.Vector3(E.x, TOP, E.z), null, 1.0); }
+  function receiverUnder(v) { const c = v.cond, dst = c && c.to && byId(c.to); if (!dst || dst.anim || dst.heldBy) return; c.key = ''; stepCondenser(v, 0, 0); const E = c.obj.end; flight(dst, new THREE.Vector3(E.x, TOP, E.z), null, 1.0); }
 
   /* ---------------- gaz nad cieczą i łuczywko ---------------- */
   // skład gazu w naczyniu (ułamki objętości): wydzielany gaz wypiera powietrze, otwarte naczynie wymienia się z powietrzem
@@ -142,7 +142,7 @@ export function createApparatus(C) {
     let i = 0, t = 0, from = splint.group.position.clone(), fq = splint.group.quaternion.clone();
     splAnim = (dt) => { const [to, q, dur] = points[i]; t += dt; const f = Math.min(1, t / dur), e = ease(f); splint.group.position.lerpVectors(from, to, e); splint.group.quaternion.slerpQuaternions(fq, q, e); if (f >= 1) { from = to.clone(); fq = q.clone(); i++; t = 0; if (i >= points.length) { splAnim = null; if (then) then(); } } };
   }
-  const qHold = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 2.6)), qRest = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.3, Math.PI / 2));
+  const qHold = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 2.6));
   function splintLight(then) {
     if (splAnim) return; if (!C.burnerOn) return status(T('Zapal najpierw palnik.', 'Light the burner first.'));
     const f = BURNER_POS.clone().add(new THREE.Vector3(-0.005, 0.19, 0));

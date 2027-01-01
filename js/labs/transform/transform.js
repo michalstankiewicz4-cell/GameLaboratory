@@ -237,16 +237,15 @@ addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.target.closest(
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, post); }
 addEventListener('resize', resize); resize();
-let last = performance.now(), frames = 0, fpsT = last, frameMs = [];
+let last = performance.now(), statT = last;
 function frame(now) {
-  const dms = Math.max(0, now - last), dt = Math.min(0.05, dms / 1000); frameMs.push(dms); last = now;
+  const dms = Math.max(0, now - last), dt = Math.min(0.05, dms / 1000); last = now;
   if (orbit.want) {
     const k = 1 - Math.exp(-dt * 4), w = orbit.want;
     orbit.target.lerp(w.target, k); orbit.dist += (w.dist - orbit.dist) * k;
     orbit.yaw += Math.atan2(Math.sin(w.yaw - orbit.yaw), Math.cos(w.yaw - orbit.yaw)) * k; orbit.pitch += (w.pitch - orbit.pitch) * k;
     if (orbit.target.distanceTo(w.target) < 0.05 && Math.abs(w.dist - orbit.dist) < 0.05) orbit.want = null;
   }
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.lookAt(orbit.target); camera.far = Math.max(9000, orbit.dist * 4); camera.updateProjectionMatrix();
   sky.position.copy(camera.position);
@@ -254,14 +253,11 @@ function frame(now) {
   window.LabPerf.begin(renderer);
   post.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     const lv = ship.getCurrentLevel(), d = camera.position.distanceTo(ship.position);
     $('lodNow').textContent = mode === 'auto' ? `Camera ${Math.round(d)} m from the ${ROAD ? 'vehicle' : 'ship'} → ${T.levels[lv].name}` : `Showing ${mode}`;
-    const ms = frameMs.slice(-30), avg = ms.reduce((s, x) => s + x, 0) / Math.max(1, ms.length);
     $('perf').replaceChildren(el('span', { textContent: ROAD ? 'Vehicles' : 'Ships' }), el('b', { textContent: fleet.children.length + 1 }));
-    if (frameMs.length > 600) frameMs = frameMs.slice(-60);
     const h = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * orbit.dist, mpp = h / VS().h, steps = [1, 2, 5, 10, 20, 50, 100, 200, 500];
     const sm = steps.find((s) => s / mpp > 60) || 500; $('scaleBar').style.width = `${Math.round(sm / mpp)}px`; $('scaleTxt').textContent = `${sm} m`;
   }

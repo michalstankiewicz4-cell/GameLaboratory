@@ -95,7 +95,7 @@ Silnik (wspólny, poza folderem edytora — będą z niego korzystać też labor
 | `js/scene/doctor.js` | lekarz sceny: problemy w układzie sceny i proponowane poprawki (bez Three.js) |
 | `js/scene/behaviors.js` | zachowania w scenie: okręt na wodzie (`js/behaviors/water/ship.js`), lot (`js/behaviors/air/flight.js`); które pasują do modelu, domyślne |
 | `js/scene/stage.js` | scena bazowa: niebo SkyKit, morze WaterKit albo płaski grunt, słońce z cieniem (wspólna z laboratorium filtrów) |
-| `vendor/three/addons/controls/TransformControls.js` | uchwyt z Three.js r186 (import przepisany na `../../three.module.js`) |
+| `vendor/three/addons/controls/TransformControls.js` | uchwyt z Three.js (import przepisany na `../../three.module.js`) |
 
 Zasada: **dane są jedynym źródłem prawdy**. Okna, uchwyt i pliki zmieniają tylko dane (`store`); świat 3D je odbija
 (`syncObjects` — buduje i usuwa modele, `syncPlaces` — położenie, `syncEnv` — środowisko i obraz).

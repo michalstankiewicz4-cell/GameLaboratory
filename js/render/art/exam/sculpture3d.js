@@ -44,8 +44,7 @@ function why3(q,id){return({xrf:()=>({si:'Brąz krzemowy – stop wprowadzony ok
  tool:()=>q.tool==='soft'?'Zmiękczony detal – typowy dla odlewu z formy zdjętej z gotowej rzeźby.':'Gładka powierzchnia z pęcherzykami – odlew żywiczny.',seam:()=>'Niezacyzelowany szew – seryjny odlew współczesny.',
  xray:()=>q.xray==='lost'?'Cienkie, równe ścianki – współczesny wosk tracony ze skorupą ceramiczną.':'Brak metalu wewnątrz – odlew żywiczny.',
  prov:()=>q.m.prov==='attic'?'„Znaleziony na strychu” – brak historii.':'Historia od 1998 r., brak w katalogu i księgach odlewni.',cert:()=>q.m.cert==='dims'?'Wysokość w certyfikacie niezgodna z rzeźbą.':'Certyfikat od podmiotu bez uprawnień.'}[id]||(()=>''))()}
-let T3=null,THREE_P=null;
-function loadThree(){if(window.THREE)return Promise.resolve();if(THREE_P)return THREE_P;THREE_P=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=res;s.onerror=e=>{THREE_P=null;rej(e)};document.head.appendChild(s)});return THREE_P}
+let T3=null;
 function newSculpt(r){const PR=SV.profiles;let list=[{orig:true,profile:null,t:{}}];
  if(typeof FORCE!=='undefined'&&FORCE){/* laboratorium sztuki (GameLaboratory): jeden egzemplarz zamówiony specem */const f=FORCE;list=[{orig:!f.profile,profile:f.profile||null,t:f.profile?(f.tells?Object.fromEntries(f.tells.map(a=>[a,true])):rollTells(PR[f.profile],r)):{}}]}
  else{shuffle(Object.keys(PR),r).slice(0,4).forEach(k=>list.push({orig:false,profile:k,t:rollTells(PR[k],r)}));shuffle(list,r)}

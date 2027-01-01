@@ -1,9 +1,9 @@
 // Ludzkie twarze wypychające korę od środka pnia. Powierzchnia startuje dokładnie z geometrii drzewa,
 // więc słoje, mech i światło przechodzą na twarz bez szwu. Mimika to kilkanaście parametrów liczonych w shaderze.
 import * as THREE from 'three/webgpu';
-import { Fn, float, vec2, vec3, vec4, uniform, attribute, texture, uv, positionLocal, normalLocal, positionWorld, mix, smoothstep, varying, normalMap, exp, max, min, sin, cos, abs, sqrt, clamp as tclamp } from 'three/tsl';
+import { Fn, float, vec2, vec3, uniform, attribute, texture, uv, positionLocal, normalLocal, mix, smoothstep, varying, normalMap, exp, max, min, sin, abs, sqrt, clamp as tclamp } from 'three/tsl';
 import { U, placeInstance, canopyAO, mossy, noiseAt } from './shading.js';
-import { SUN, height } from './world.js';
+import { SUN } from './world.js';
 import { rng, clamp, lerp } from './util.js';
 
 const UNIT = 0.178, NX = 150, NY = 190, HX = 1.06, HY = 1.36; // jednostka twarzy w metrach, siatka i zasięg płata

@@ -15,7 +15,7 @@ import { shapeParts } from '../../models/junkyard/shapes.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createDeformMode } from './deform/deform.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { disposeObject } from '../../render/dispose.js';
 import { onGestureEnd } from '../../core/gesture.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -177,7 +177,6 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, Math.max(0, (now || performance.now()) - last) / 1000); last = now || performance.now();
   if (S.mode === 'deform') { deform.frame(dt); orbit.moveKeys(dt, 1); }
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.position.y = Math.max(0.01, camera.position.y); camera.lookAt(orbit.target);
   const d = sun.userData.dir || new THREE.Vector3(0.4, 0.8, 0.3), r = Math.max(2, orbit.dist * 3);

@@ -28,6 +28,9 @@ import { T, translateDom } from '../building-materials/lang.js';
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { disposeObject } from '../../render/dispose.js';
 import { substeps } from '../shared/steps.js';
+import { envOnlyReflections } from '../../render/env-reflections.js';
+
+envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -54,7 +57,7 @@ translateDom();
 const LUX = 0.01;   // jednostka sceny na 1 lx (światła) i na 1 cd/m² (żar, wnętrze pieca)
 const VS = () => (window.LabView && window.LabView.size ? window.LabView.size() : { w: innerWidth, h: innerHeight });
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.02, 30);
 const look = new LookPipeline(renderer);   // ACES (tone 0): jasny żar zostaje pomarańczowo-żółty (AgX przesuwa nasycone czerwienie w róż)
@@ -237,7 +240,7 @@ function placeTools(dt) {
   const M = BL.M;
   // koniec kęsa w kleszczach: środek przekroju i = 0 (koniec −x układu kęsa)
   const n0 = billet.id(0, (billet.NY / 2) | 0, (billet.NZ / 2) | 0), tip = new THREE.Vector3(billet.P[n0 * 3] - 0.012, billet.P[n0 * 3 + 1], billet.P[n0 * 3 + 2]).applyMatrix4(M);
-  const xAxis = new THREE.Vector3().setFromMatrixColumn(M, 0).normalize(), zAxis = new THREE.Vector3().setFromMatrixColumn(M, 2).normalize();
+  const zAxis = new THREE.Vector3().setFromMatrixColumn(M, 2).normalize();
   // kleszcze: od szczęk w stronę lewej dłoni (lewa przed kowalem, nisko)
   const handL = bodyPt(-0.22, -0.62, -0.32);
   const dirT = handL.clone().sub(tip).normalize();
@@ -546,7 +549,7 @@ const ui = {
   },
   billet() {
     const box = $('billetInfo'); if (!box || !billet) return;
-    const s = billet._stats || billet.stats(), cr = billet.cr;
+    const s = billet._stats || billet.stats();
     const out = [el('div', { id: 'bLive' })];
     // stanowisko
     const st = BL.station, acts = el('div', { className: 'acts' }), btn = (label, fn, on) => { const b = el('button', { type: 'button', textContent: label, className: on ? 'on' : '' }); b.onclick = fn; acts.append(b); return b; };

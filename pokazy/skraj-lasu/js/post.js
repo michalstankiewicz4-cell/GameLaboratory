@@ -1,7 +1,7 @@
 // Obraz z kamery nasobnej: AO, smugi światła, TAA, rozmycie ruchu, automatyczna ekspozycja, rybie oko, matryca i kompresja.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, Loop, float, int, vec2, vec3, vec4, mat4, uniform, texture, uv, pass, mrt, output, positionWorld, mix, smoothstep, dot, max, min, exp, log2, exp2, pow, abs, sin, floor, fract, screenCoordinate, screenSize, rtt, getViewPosition, length, select, time
+  Fn, Loop, float, int, vec2, vec3, vec4, uniform, texture, uv, pass, mrt, output, positionWorld, mix, smoothstep, dot, max, min, exp, log2, exp2, pow, abs, floor, screenCoordinate, screenSize, rtt, getViewPosition, length, select
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';

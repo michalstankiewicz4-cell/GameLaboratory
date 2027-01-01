@@ -17,12 +17,12 @@ export function createPigeon(spots) {
   // polecenia → odcinki: od kiedy do kiedy, skąd dokąd
   function script(list = []) {
     const moves = [...list].sort((a, b) => a.at - b.at);   // odcinki szukane są po kolei czasów
-    let here = null, t = -1e9, yaw = null; segs = []; log = [];
+    let here = null, t = -1e9; segs = []; log = [];
     for (const m of moves) {
       const to = Object.hasOwn(spots, m.to) ? m.to : here, at = Math.max(m.at, t);
       if (m.do === 'gone') { segs.push({ t0: at, t1: at, kind: 'gone', from: to || 'table', to: to || 'table' }); here = to; continue; }
       if ((m.do === 'walk' || m.do === 'fly') && here && to && to !== here) {
-        const a = spots[here](at).p, b = spots[to](at).p, d = a.distanceTo(b), dur = m.do === 'fly' ? 0.5 + d / FLY : 0.5 + d / WALK + 0.4; segs.push({ t0: at, t1: at + dur, kind: m.do, from: here, to }); t = at + dur; here = to; yaw = null;
+        const a = spots[here](at).p, b = spots[to](at).p, d = a.distanceTo(b), dur = m.do === 'fly' ? 0.5 + d / FLY : 0.5 + d / WALK + 0.4; segs.push({ t0: at, t1: at + dur, kind: m.do, from: here, to }); t = at + dur; here = to;
       } else { here = to || here || 'table'; segs.push({ t0: at, t1: at, kind: m.do === 'peck' ? 'peck' : 'stand', from: here, to: here }); }
     }
     if (!segs.length) segs.push({ t0: -1e9, t1: -1e9, kind: 'gone', from: 'table', to: 'table' });

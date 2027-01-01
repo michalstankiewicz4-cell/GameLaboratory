@@ -84,7 +84,6 @@ class Pigeon {
     if (this.air === 'przysiad') {
       this.msg = 'Startuje'; this.drive(dt, 'stand'); D = this.read(); const k = sst(0, .16, this.t); D.drop = .20 * k; D.pitch += .22 * k; if (this.t > .18) { this.air = 'gora'; this.t = 0; this.vy = 1.0; if (this.hero) for (const b of flock) if (b !== this && !b.air) { b.follow = Math.random() < .75; if (b.follow) b.startUp(rnd(.05, .5)); } } return D;
     }
-    const sc = this.k / MW;
     if (this.air === 'gora') { this.msg = 'Startuje'; q = this.drive(dt, 'fly', CRUISE, this.t < .5 ? 0 : this.toRing()); this.vy += (2.1 - this.vy) * Math.min(1, dt * 4); if (this.y > 3.2 / MW) { this.air = 'lot'; this.t = 0; } }
     else if (this.air === 'lot') {
       this.msg = NAME.lot; q = this.drive(dt, 'fly', CRUISE + .4 * Math.sin(this.t * .3 + this.i), this.toRing()); alt = 4.4 + 1.1 * Math.sin(this.t * .35 + this.i) + this.i * .22; this.vy += (clamp((alt - this.y * MW) * .8, -1.6, 1.8) - this.vy) * Math.min(1, dt * 1.6);

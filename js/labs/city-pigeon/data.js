@@ -8,7 +8,7 @@ import { PIGEON as D } from '../../models/life/creatures/pigeon.js';
 
 export { BirdKit, D, LifeKit };
 export const UNIT = 0.128, m = (x) => x / UNIT;   // metry → jednostki ptaka
-const lerp = (a, b, t) => a + (b - a) * t, V = (y, z) => new THREE.Vector3(0, m(y), m(z));
+const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------- oś ciała i przekroje: tułów (s 0 … ½, ogon → nasada szyi) i szyja (s ½ … 1) ---------- */
 const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);

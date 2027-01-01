@@ -1,7 +1,7 @@
 // Prawdziwy lis: chodzi, siada, nasłuchuje. Gdy zobaczy, że ktoś idzie w jego stronę, biegnie za najbliższe drzewo i znika.
 // Bryła i nogi z odwrotnej kinematyki pochodzą z lisa z pokazu „SCP w celi”; tu ma jeden ogon i dochodzi galop.
 import * as THREE from 'three/webgpu';
-import { Fn, uniform, uniformArray, float, vec3, vec4, attribute, texture3D, positionLocal, normalLocal, positionWorld, mix, smoothstep, varying, instanceIndex, transformNormalToView, dot, mrt, int } from 'three/tsl';
+import { Fn, uniform, uniformArray, float, vec3, vec4, attribute, texture3D, normalLocal, positionWorld, mix, smoothstep, varying, instanceIndex, transformNormalToView, dot, mrt, int } from 'three/tsl';
 import { cialo, ST, KOSCI, OKO } from './lis-cialo.js';
 import { U, LeafMaterial, canopyAO } from './shading.js';
 import { height, waterAt, forestDist } from './world.js';
@@ -11,7 +11,7 @@ const { sin, cos, PI, hypot, max, min, atan2, abs, sqrt, exp } = Math, st = PI /
 /* macierze 3×4 kolumnami */
 const mul = (A, B) => { const o = new Array(12); for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = A[r] * B[c * 3] + A[3 + r] * B[c * 3 + 1] + A[6 + r] * B[c * 3 + 2] + (c === 3 ? A[9 + r] : 0); return o; };
 const pkt = (M, p) => [0, 1, 2].map(r => M[r] * p[0] + M[3 + r] * p[1] + M[6 + r] * p[2] + M[9 + r]), kie = (M, p) => [0, 1, 2].map(r => M[r] * p[0] + M[3 + r] * p[1] + M[6 + r] * p[2]);
-const Rz = a => [cos(a), sin(a), 0, -sin(a), cos(a), 0, 0, 0, 1, 0, 0, 0], Ry = a => [cos(a), 0, -sin(a), 0, 1, 0, sin(a), 0, cos(a), 0, 0, 0], Rx = a => [1, 0, 0, 0, cos(a), sin(a), 0, -sin(a), cos(a), 0, 0, 0];
+const Rz = a => [cos(a), sin(a), 0, -sin(a), cos(a), 0, 0, 0, 1, 0, 0, 0], Ry = a => [cos(a), 0, -sin(a), 0, 1, 0, sin(a), 0, cos(a), 0, 0, 0];
 const wok = (p, q, R) => { const o = R.slice(); for (let r = 0; r < 3; r++) o[9 + r] = q[r] - (R[r] * p[0] + R[3 + r] * p[1] + R[6 + r] * p[2]); return o; };
 const n3 = a => { const l = hypot(...a) || 1; return a.map(x => x / l); }, kr3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], od = (a, b) => a.map((x, i) => x - b[i]), dl = (a, b) => hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), lus = (p, z) => [p[0], p[1], p[2] * z];
 const uklad = d => { const x = n3(d), y = n3(kr3([0, 0, 1], x)), z = kr3(x, y); return [...x, ...y, ...z]; };
@@ -64,9 +64,11 @@ export function makeFox(scene, forest, audio) {
     normalLocal.assign(Nn.add(S.mul(0.25).mul(t)).normalize()); return P.add(Nn.mul(l).mul(t).mul(float(1).sub(t.mul(0.32)))).add(S.mul(0.92).add(vec3(0, -0.18, 0)).mul(l).mul(t).mul(t).mul(0.85));
   })();
   const W3 = wzor(), hair = texture3D(W3, rest.div(0.0215)), tuft = texture3D(W3, rest.div(0.093).add(0.37));
+  m.maskNode = Fn(() => {
+    const widac = dot(positionWorld, clip.xyz).lessThanEqual(clip.w); // zniknięcie: za pniem ciało już nie wychodzi z drugiej strony
+    const L = hair.g.mul(0.42).add(0.58).mul(smoothstep(0.25, 0.9, tuft.r).mul(-0.3).add(1)), q = tv.div(L), r = mix(0.72, 0.18, q); return widac.and(tv.lessThanEqual(0.04).or(hair.r.lessThanEqual(r).and(q.lessThanEqual(1))));
+  })();
   m.colorNode = Fn(() => {
-    dot(positionWorld, clip.xyz).greaterThan(clip.w).discard(); // zniknięcie: za pniem ciało już nie wychodzi z drugiej strony
-    const L = hair.g.mul(0.42).add(0.58).mul(smoothstep(0.25, 0.9, tuft.r).mul(-0.3).add(1)), q = tv.div(L), r = mix(0.72, 0.18, q); tv.greaterThan(0.04).and(hair.r.greaterThan(r).or(q.greaterThan(1))).discard();
     return col.mul(hair.g.mul(0.4).add(0.8)).mul(mix(0.42, 1.12, tv.max(smoothstep(0.004, 0.001, len))));
   })();
   m.normalNode = transformNormalToView(varying(normalLocal)).normalize(); m.aoNode = canopyAO(0.4).mul(mix(0.35, 1, tv));

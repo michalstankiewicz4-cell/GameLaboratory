@@ -5,7 +5,7 @@
 // buildPascalineMeshes(model) → { root, groups, box (ścianki i płyta — przezroczystość), bar (pasek), setBar(mode), hitboxes }
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { makeMaterial, PRESETS } from '../../../render/materials/matkit.js';
-import { DIM, STEP, N_COL } from './pascaline.js';
+import { DIM, N_COL } from './pascaline.js';
 
 let MATS = null;
 function mats() {
@@ -80,7 +80,6 @@ function bar(a, b, y, w, t, mat) {
 export function buildPascalineMeshes(model) {
   const M = mats(), D = DIM, root = new THREE.Group(), groups = {}, hitboxes = new THREE.Group();
   root.name = 'Pascaline'; hitboxes.name = 'Hitboksy'; hitboxes.visible = false;
-  const byKey = Object.fromEntries(model.parts.map((p) => [p.key, p]));
   for (const p of model.parts) {
     const g = new THREE.Group(); g.name = p.key; g.position.set(...p.x); groups[p.key] = g; root.add(g);
     const L = (w) => [w[0] - p.x[0], w[1] - p.x[1], w[2] - p.x[2]];

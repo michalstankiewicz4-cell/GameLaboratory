@@ -78,7 +78,6 @@ export function createMetalVisual(glass) {
   const group = new THREE.Group(); group.position.y = glass.y0;
   const meshes = new Map();
   const ashMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }), ash = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 32), ashMat); ash.visible = false; ash.userData.doctorOk = 'clash'; group.add(ash);
-  const flames = [];
   const flameMat = (add = 1) => new THREE.SpriteMaterial({ map: flameTex(), color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: add });
   let t = 0;
   function make(p) {

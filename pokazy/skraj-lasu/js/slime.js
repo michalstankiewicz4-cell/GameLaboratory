@@ -1,6 +1,6 @@
 // Zielony, przezroczysty slajm: skacze ścieżką do domku i z powrotem. Fizyka sprężysta, załamanie tła, własny wektor ruchu.
 import * as THREE from 'three/webgpu';
-import { Fn, float, vec2, vec3, vec4, uniform, attribute, texture, uv, positionLocal, normalLocal, positionWorld, mix, smoothstep, varying, cameraPosition, transformNormalToView, dot, exp, max, sin, cos, mrt, screenCoordinate, normalWorld, positionViewDirection, normalView } from 'three/tsl';
+import { Fn, float, vec2, vec3, vec4, uniform, attribute, texture, uv, positionLocal, normalLocal, positionWorld, mix, smoothstep, varying, cameraPosition, transformNormalToView, dot, exp, sin, cos, mrt, screenCoordinate, positionViewDirection, normalView } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PATH, height, canopyAt } from './world.js';
 import { U, ign, canopyAO, worldMap, noiseAt } from './shading.js';

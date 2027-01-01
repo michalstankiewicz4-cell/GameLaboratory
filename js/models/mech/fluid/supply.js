@@ -7,7 +7,6 @@ import { DOMAIN } from '../mechkit.js';
 import { EN, mesh, port, canvasTex, plastic } from '../common.js';
 import { latheY, hexY, tubeSolid, bentPath, fluidMaterials } from './util.js';
 
-const cylX = (r, len, seg = 28) => new THREE.CylinderGeometry(r, r, len, seg).rotateZ(-Math.PI / 2);
 
 export function waterSupply({ H = 0.4, arm = 0.12, kind = 'mains', pReg = 3, name } = {}) {
   const F = fluidMaterials(), g = new THREE.Group(), r = 0.011, cu = new THREE.MeshPhysicalMaterial({ color: 0xc87a4e, metalness: 1, roughness: 0.28, clearcoat: 0.2 });
@@ -18,7 +17,7 @@ export function waterSupply({ H = 0.4, arm = 0.12, kind = 'mains', pReg = 3, nam
   g.add(tubeSolid(bentPath(kind === 'gravity' ? [[0, Hb, 0], [0, H, 0], [-arm, H, 0]] : [[0, 0.004, 0], [0, H, 0], [-arm, H, 0]], 0.03), r, cu));
   let headY = 0;
   if (kind === 'gravity') {   // zbiornik na wieży z kątowników, pion z dna; woda spływa grawitacyjnie (ciśnienie ρ·g·h)
-    const tw = 0.22, th = 0.16, t = 0.004;
+    const tw = 0.22, th = 0.16;
     const shell = mesh(new THREE.BoxGeometry(tw, th, tw), F.tankPaint); shell.position.y = Hb + th / 2; g.add(shell);
     const lid = mesh(new THREE.BoxGeometry(tw + 0.01, 0.006, tw + 0.01), F.tankPaint); lid.position.y = Hb + th + 0.003; g.add(lid);
     const sight = mesh(new THREE.BoxGeometry(0.012, th * 0.8, 0.002), F.glass); sight.position.set(0.05, Hb + th / 2, tw / 2 + 0.001); g.add(sight);

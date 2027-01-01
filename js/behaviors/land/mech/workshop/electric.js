@@ -9,7 +9,6 @@
 // (ControlKit.ELEC), falownik pracuje od 85 % napięcia wejścia. Silnik dostaje: z falownika — prędkość synchroniczną 30·f
 // (2 pary biegunów), z rozruchu bezpośredniego — 1500 obr/min; bez napięcia — moment zero (wybieg na oporach i hamulcu).
 // createElectrics({ group, TOP, name }) → { build(parts, links), tick(dt, { running, rpm }), trip(), cableKind, stats, warn }
-import * as CK from '../../../../models/mech/controls.js';
 import { T } from '../../../../models/mech/common.js';
 import { ELEC_KINDS, elOf, specOf, layCable, dropVisual } from '../../../../models/mech/workshop/links.js';
 import { createCircuit } from '../circuit.js';
@@ -33,7 +32,7 @@ export function cableKind(s, t, links) {
   return { kind };
 }
 export function createElectrics({ group, TOP, name }) {
-  const cables = new Map(), E = CK.ELEC;
+  const cables = new Map();
   let c = null, devs = [], ks = [], vfds = [], srcs = [], motor = null, feed = null, warn = [], last = { on: false, rpm: 0 }, stopMsg = '';
   const pw = { Pm: 0 };
   const feeds = new Map(), sup = new Map();   // odbiornik (silnik, pompa) → zasilanie { mode, vfd | via }; stan zasilania w klatce { on, f, U }

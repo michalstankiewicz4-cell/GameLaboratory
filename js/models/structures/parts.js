@@ -43,17 +43,17 @@ export function spudCan(p, d, dia, h) {
 
 // Jack house around a leg: a tall open frame with panels low down and the rack-and-pinion units on each chord
 // (motor + gearbox boxes); centred on the leg at deck level y0, height h, leg width w.
-export function jackHouse(p, d, { w, h, y0 }) {
+export function jackHouse(p, d, { w, h, y0, at: [cx, cz] = [0, 0] }) {   // at — środek nogi (x, z)
   const o = w / 2 + 1.4;
-  for (const [x, z] of [[-o, -o], [o, -o], [o, o], [-o, o]]) p.box('yellow', 0.6, h, 0.6, [x, y0 + h / 2, z]);
-  for (const y of [y0 + h * 0.45, y0 + h]) for (const [a, b] of [[[-o, -o], [o, -o]], [[o, -o], [o, o]], [[o, o], [-o, o]], [[-o, o], [-o, -o]]]) p.rod('yellow', [a[0], y, a[1]], [b[0], y, b[1]], 0.25, 6);
-  for (const s of [-1, 1]) { p.box('yellow', 2 * o, h * 0.4, 0.15, [0, y0 + h * 0.2, s * o]); p.box('yellow', 0.15, h * 0.4, 2 * o, [s * o, y0 + h * 0.2, 0]); }
+  for (const [x, z] of [[-o, -o], [o, -o], [o, o], [-o, o]]) p.box('yellow', 0.6, h, 0.6, [cx + x, y0 + h / 2, cz + z]);
+  for (const y of [y0 + h * 0.45, y0 + h]) for (const [a, b] of [[[-o, -o], [o, -o]], [[o, -o], [o, o]], [[o, o], [-o, o]], [[-o, o], [-o, -o]]]) p.rod('yellow', [cx + a[0], y, cz + a[1]], [cx + b[0], y, cz + b[1]], 0.25, 6);
+  for (const s of [-1, 1]) { p.box('yellow', 2 * o, h * 0.4, 0.15, [cx, y0 + h * 0.2, cz + s * o]); p.box('yellow', 0.15, h * 0.4, 2 * o, [cx + s * o, y0 + h * 0.2, cz]); }
   // pinion units: three stacked motor/gearbox boxes per chord face, like the LeTourneau electric jacking units
   const hw = w / 2;
   for (const [x, z] of [[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]]) for (let k = 0; k < 3; k++) {
     const y = y0 + 1.5 + k * (h * 0.27);
-    p.box('dark', 0.9, 1.6, 0.9, [x + Math.sign(x) * 1.1, y, z]);
-    p.cyl('metal', 0.35, 0.35, 0.7, seg(10, d), [x + Math.sign(x) * 1.1, y + 1.15, z]);
+    p.box('dark', 0.9, 1.6, 0.9, [cx + x + Math.sign(x) * 1.1, y, cz + z]);
+    p.cyl('metal', 0.35, 0.35, 0.7, seg(10, d), [cx + x + Math.sign(x) * 1.1, y + 1.15, cz + z]);
   }
 }
 

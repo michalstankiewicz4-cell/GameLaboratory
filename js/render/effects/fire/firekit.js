@@ -24,7 +24,6 @@ export const FUELS = {
   rubber: { label: 'Rubber, tar', labelPl: 'Guma, papa', flame: [1, 0.72, 0.5], rate: 0.85, smoke: [0.07, 0.065, 0.06], smokeAmt: 1.2, embers: 0.3, life: 1.15 },
   paper: { label: 'Paper, cardboard', labelPl: 'Papier, karton', flame: [1, 1, 0.95], rate: 1.3, smoke: [0.5, 0.49, 0.47], smokeAmt: 0.3, embers: 2.2, life: 0.75 },
 };
-export const FUEL_IDS = Object.keys(FUELS);
 export const FIRE_DEFAULTS = { flames: 7000, smoke: 3500, embers: 2500, lights: 4, smokeScale: 1, emberScale: 1, glow: 1 };
 
 /* ---------------- shadery ---------------- */

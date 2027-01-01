@@ -22,6 +22,9 @@ import { num as argNum, own as argOwn, isObj } from './args.js';
 import { onGestureEnd } from '../../core/gesture.js';
 import { substeps } from './steps.js';
 import { T, translateDom } from '../building-materials/lang.js';
+import { envOnlyReflections } from '../../render/env-reflections.js';
+
+envOnlyReflections();   // światło nieba odbija się raz — w mapie otoczenia
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; };
@@ -45,7 +48,7 @@ translateDom();
 /* ---------------- scena ---------------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('view').append(renderer.domElement);
 const scene = new THREE.Scene(), persp = new THREE.PerspectiveCamera(30, 1, 0.02, 80), iso = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 12);
 let camera = persp;

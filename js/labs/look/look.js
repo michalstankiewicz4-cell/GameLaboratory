@@ -17,7 +17,7 @@ import { cycloneWindow } from './cyclone-window.js';
 import { CATEGORIES } from '../../envs/sky/cyclone.js';
 import { LookPipeline, AutoResolution, LOOK_PRESETS, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 import { runMeasure } from '../shared/measure.js';
 import { mergeKnown, domLimit } from '../shared/saved.js';
@@ -54,7 +54,7 @@ const camera = new THREE.PerspectiveCamera(S.cam.fov, 1, 0.3, 9000);
 const look = new LookPipeline(renderer);
 // the shared base stage (js/scene/stage.js): the same sky, light, fog and sea as the scene editor
 const stage = createStage(renderer, scene, { envEvery: 0.4 });
-const { skyU, WU, sun, hemi } = stage;
+const { skyU, WU, sun } = stage;
 Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 35, bottom: -35, near: 1, far: 420 });
 
 /* ---------------- ship with ageing ---------------- */
@@ -336,7 +336,7 @@ $('measure').onclick = () => { const keep = JSON.parse(JSON.stringify(S)); retur
 const autoRes = new AutoResolution();
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
-let last = performance.now(), simT = 0, shift = 0, frames = 0, fpsT = last;
+let last = performance.now(), simT = 0, shift = 0, statT = last;
 const motion = { h: 0, p: 0, r: 0, vh: 0, vp: 0, vr: 0 };
 function frame(now) {
   const dtMs = Math.max(0, now - last), dt = Math.min(0.05, dtMs / 1000); last = now; frameLog.push(dtMs); if (frameLog.length > 2000) frameLog.splice(0, 1000);
@@ -362,7 +362,6 @@ function frame(now) {
     orbit.yaw += Math.atan2(Math.sin(w.yaw - orbit.yaw), Math.cos(w.yaw - orbit.yaw)) * k; orbit.pitch += (w.pitch - orbit.pitch) * k;
     if (orbit.target.distanceTo(w.target) < 0.05 && Math.abs(w.dist - orbit.dist) < 0.05) orbit.want = null;
   }
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   const minY = heightAt(stage.waves, camera.position.x, camera.position.z, simT, shift) + 1.2; if (camera.position.y < minY) camera.position.y = minY;
   camera.lookAt(orbit.target);
@@ -380,9 +379,8 @@ function frame(now) {
   window.LabPerf.begin(renderer);
   look.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     $('lookNow').replaceChildren(el('span', { textContent: 'Render scale' }), el('b', { textContent: Math.round(look.scale * 100) + '%' }), el('span', { textContent: 'Visibility' }), el('b', { textContent: visKm < 1 ? Math.round(visKm * 1000) + ' m' : visKm.toFixed(1) + ' km' }), el('span', { textContent: 'Wave height' }), el('b', { textContent: (S.sky.windSea ? Math.min(6.5, 0.0246 * Math.max(1.5, S.sky.seaWind ?? S.sky.wind) ** 2) : 1.2).toFixed(1) + ' m' }));
   }
   requestAnimationFrame(frame);

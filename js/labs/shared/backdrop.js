@@ -13,7 +13,7 @@
 //     i człowieka): Noc — granat z niebieską kratą, Dzień — beż z pomarańczową; speckle — drobny pył na podłodze
 const isDay = () => document.documentElement.dataset.theme === 'day';
 const token = (name, fb) => (getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb);
-// ACES jak w three.js r186 (tonemapping_pars_fragment): macierze kolumnami, ekspozycja / 0,6
+// ACES jak w three.js (tonemapping_pars_fragment): macierze kolumnami, ekspozycja / 0,6
 const IN = [[0.59719, 0.35458, 0.04823], [0.07600, 0.90834, 0.01566], [0.02840, 0.13383, 0.83777]];
 const OUT = [[1.60475, -0.53108, -0.07367], [-0.10208, 1.10813, -0.00605], [-0.00327, -0.07276, 1.07602]];
 const mul = (M, v) => M.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);

@@ -2,7 +2,6 @@
 // To, co jest w kadrze, wynika ze sceny: rzut na obraz, odległość i pnie po drodze, a nie losowanie.
 import * as THREE from 'three/webgpu';
 import { CROSS } from './world.js';
-import { clamp } from './util.js';
 
 const KEY = 'gameLab.pokazy.skraj-lasu.anomalie', $ = id => document.getElementById(id);
 const DRZEWO = { pine: 'sosny', birch: 'brzozy', oak: 'dębu', spruce: 'świerka', beech: 'buka', aspen: 'osiki', larch: 'modrzewia', rowan: 'jarzębiny', dead: 'martwego drzewa' };

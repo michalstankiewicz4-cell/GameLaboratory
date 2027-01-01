@@ -234,7 +234,7 @@ export function buildRobot({ light = true } = {}) {
     UE.uLid.value = clamp(fin(p.lid, 0), 0, 1); UE.uPupil.value = clamp(fin(p.pupil, 0.3), 0.12, 0.55); const gz = Array.isArray(p.gaze) ? p.gaze : [0, 0]; UE.uGaze.value.set(clamp(fin(gz[0], 0), -0.3, 0.3), clamp(fin(gz[1], 0), -0.3, 0.3));
     const talk = clamp(fin(p.talk, 0), 0, 1); UV.uTalk.value = talk; UV.uTime.value = t; UV.uRound.value = clamp(fin(p.round, 0), 0, 1); if (glow) glow.intensity = 0.07 + 0.16 * talk;
     // mechanizm: koło napędowe i zębnik z kołem — obroty odwrotnie do liczby zębów; balans 2,5 Hz; koronka i uszy z myślenia
-    const wd = fin(p.wind, 0); w1.rotation.z = t * 0.25; g2.rotation.z = -t * 0.25 * 60 / 12 + aw * (1 + 60 / 12) + (12 % 2 ? 0 : PI / 12); bal.rotation.z = 2.4 * Math.sin(t * TAU * 2.5);
+    const wd = fin(p.wind, 0); w1.rotation.z = t * 0.25; g2.rotation.z = -t * 0.25 * 60 / 12 + aw * (1 + 60 / 12) + PI / 12; bal.rotation.z = 2.4 * Math.sin(t * TAU * 2.5);
     for (const [w, s] of earWheels) w.rotation.z = s * (Math.floor(t * 2) + sm((t * 2 % 1) * 5)) * TAU / 24; crownJ.rotation.y = wd;
     solveArm(hands.L, D, spine, hand(p.handL, restHand(1, sit))); solveArm(hands.R, D, spine, hand(p.handR, restHand(-1, sit)));
   }

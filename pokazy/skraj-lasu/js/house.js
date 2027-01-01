@@ -1,9 +1,9 @@
 // Drewniany domek: każda deska, dachówka i sztacheta to osobna bryła.
 import * as THREE from 'three/webgpu';
-import { float, vec2, vec3, texture, uv, attribute, positionWorld, normalWorld, normalMap, mix, smoothstep, varying, positionLocal } from 'three/tsl';
+import { float, vec2, vec3, texture, uv, attribute, positionWorld, normalMap, mix, smoothstep, varying } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rng, lerp, clamp } from './util.js';
-import { HOUSE, height, PATH } from './world.js';
+import { rng, lerp } from './util.js';
+import { HOUSE, height } from './world.js';
 import { noiseAt, canopyAO } from './shading.js';
 import { Mesher } from './trees.js';
 

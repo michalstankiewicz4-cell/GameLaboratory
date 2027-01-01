@@ -6,7 +6,7 @@
 // nadkola z nadkolami wewnętrznymi, drzwi kierowcy osobno (na zawiasie), linie podziału blach, zderzaki
 // owinięte na narożnikach, reflektory i lampy ze światłem, tablice z PRL, wnętrze (deska, kierownica, fotele).
 import * as THREE from '../../../../vendor/three/three.module.js';
-import { curve, lin, smooth, loftParts, offsetAlongNormals, ribbon, roundBox, sweepFlat, capFan, fixOutward, wheel } from '../geom.js';
+import { curve, lin, smooth, loftParts, offsetAlongNormals, ribbon, roundBox, sweepFlat, capFan, wheel } from '../geom.js';
 import { roadLight } from '../lights.js';
 import { roadMaterials, plateMaterial, decal } from '../materials.js';
 import { makeRig } from '../chassis.js';
@@ -187,7 +187,7 @@ export function build({ paint = info.paints[0][1], plate = 'WAP 1978', detail = 
   add(door, toDoor(doorIn.card), M.trim, 'door card');
   const dseal = reveal((z, b, s) => isDoor(z, b, s), M.black, 'door edge', door); if (dseal) { toDoor(dseal.geometry); dseal.geometry.computeVertexNormals(); }
   const dwin = reveal((z, b, s) => isDoor(z, b, s) && holeOf(z, b, s), M.rubber, 'door window seal', door); if (dwin) toDoor(dwin.geometry);
-  const jamb = reveal((z, b, s) => isDoor(z, b, s), M.black, 'door jamb');
+  reveal((z, b, s) => isDoor(z, b, s), M.black, 'door jamb');
   const handleD = add(door, roundBox(0.12, 0.022, 0.012, 0.008, 0.003), M.chrome, 'door handle'); handleD.position.set(0.018, 0.80, Z.doorB + 0.12 - hingeZ); handleD.rotation.y = Math.PI / 2;
   const dLock = add(door, new THREE.CylinderGeometry(0.009, 0.009, 0.01, 12), M.chrome, 'door lock'); dLock.rotation.z = Math.PI / 2; dLock.position.set(0.02, 0.80, Z.doorB + 0.2 - hingeZ);
   // lusterko boczne na drzwiach kierowcy

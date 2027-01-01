@@ -1,9 +1,9 @@
 // Podłoże: teren, trawa zawijana wokół gracza, paprocie, ściółka 3D, kłody, kamienie, kwiaty, pyłki.
 import * as THREE from 'three/webgpu';
-import { Fn, uniform, float, vec2, vec3, vec4, attribute, texture, uv, positionLocal, normalLocal, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, transformNormalToView, floor, sin, cos, max, step, select, time, abs, cameraWorldMatrix, fract } from 'three/tsl';
+import { Fn, uniform, float, vec2, vec3, vec4, attribute, texture, uv, positionLocal, normalLocal, positionWorld, normalMap, mix, smoothstep, varying, cameraPosition, transformNormalToView, floor, sin, cos, max, step, time, abs, cameraWorldMatrix, fract } from 'three/tsl';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rng, lerp, clamp, smooth, noise, fbm } from './util.js';
-import { SIZE, height, forestDist, pathDist, trackDist, houseDist, HOUSE, CAR, nearProp, waterAt, bogAt } from './world.js';
+import { rng, noise, fbm } from './util.js';
+import { height, forestDist, trackDist, houseDist, nearProp, waterAt, bogAt } from './world.js';
 import { U, worldMap, noiseAt, noiseLod, gust, canopyAO, LeafMaterial, placeInstance, instMesh, flatNormal, mossy } from './shading.js';
 import { Mesher } from './trees.js';
 
@@ -115,7 +115,8 @@ export function makeGrass(T, scene, opt) {
     return mix(vec3(cell.x, -60, cell.y), vec3(cell.x.add(p.x), M.r.add(p.y), cell.y.add(p.z)), k);
   })();
   const fu = uv(), ft = texture(T.flowers, vec2(fu.x.mul(0.94).add(0.03).add(type).mul(0.25), fu.y.mul(0.48).add(0.51)));
-  m.colorNode = Fn(() => { isHead.greaterThan(0.5).and(ft.a.lessThan(0.4)).discard(); return mix(vec3(0.08, 0.12, 0.03), ft.rgb.mul(0.9), step(0.5, isHead)); })();
+  m.maskNode = isHead.lessThanEqual(0.5).or(ft.a.greaterThanEqual(0.4));
+  m.colorNode = Fn(() => { return mix(vec3(0.08, 0.12, 0.03), ft.rgb.mul(0.9), step(0.5, isHead)); })();
   m.normalNode = flatNormal(); const fm = instMesh(fg, a, b, n, m, false); scene.add(fm);
 }
 
@@ -155,7 +156,8 @@ export function makeUndergrowth(T, scene, forest) {
     const M = new Mesher(), n = v ? 9 : 11; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r.range(-0.25, 0.25), d = V(Math.cos(a), r.range(0.95, 1.7), Math.sin(a)).normalize(), s = V(-Math.sin(a), 0, Math.cos(a)); M.card(V(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03), d, s, r.range(0.62, 0.95), 0.4, 1.35, V(0, 1, 0), 0.4, r.range(0.75, 1), r(), i & 1, 6); }
     const m = new LeafMaterial({ side: THREE.DoubleSide }, 1.0, 0.05); m.positionNode = placeInstance('leaf', 1);
     const t = texture(T.fern, uv()), tint = varying(attribute('iRot', 'vec4').y), d3 = varying(attribute('aData', 'vec3')), dist = positionWorld.sub(cameraPosition).length();
-    m.colorNode = Fn(() => { t.a.lessThan(mix(0.45, 0.3, smoothstep(3, 25, dist))).discard(); return t.rgb.mul(mix(vec3(0.72, 0.8, 0.7), vec3(1.25, 0.95, 0.6), tint.mul(tint))).mul(d3.z.mul(0.45).add(0.5)); })();
+    m.maskNode = t.a.greaterThanEqual(mix(0.45, 0.3, smoothstep(3, 25, dist)));
+    m.colorNode = Fn(() => { return t.rgb.mul(mix(vec3(0.72, 0.8, 0.7), vec3(1.25, 0.95, 0.6), tint.mul(tint))).mul(d3.z.mul(0.45).add(0.5)); })();
     m.normalNode = flatNormal(); m.aoNode = canopyAO(0.6).mul(d3.z.mul(0.55).add(0.35)); low.fern.push([M.geo(), m]);
   }
   // trzciny i pałki na bagnach i przy brzegach

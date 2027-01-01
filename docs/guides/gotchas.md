@@ -76,7 +76,7 @@ eclipse lighting):
 
 ## Lab-building lessons (2026-10: surface, vehicles, sea, ship shaping)
 
-**Three.js API traps** (met under r128, still true in r186)
+**Three.js API traps** (met under r128, still true in r188)
 - **`THREE.Color` has no `addScaledVector`.** That's a Vector3 method; on
   a colour it throws (it broke the ship lab once). Blend colours with
   `lerp`, `add` or `multiplyScalar`.
@@ -178,7 +178,7 @@ eclipse lighting):
   geometry is disposed — write into the existing attribute and set `needsUpdate` (CaveKit's repaint).
 - A texture built for one model (lettering, a dial, a band table) is marked `texture.userData.owned = true`: the shared
   `disposeObject` then frees it even when it keeps the materials.
-- **three.js r186, shadows:** the shadow pass's shared depth material takes every caster's `material.map` without
+- **three.js (r186, still in r188), shadows:** the shadow pass's shared depth material takes every caster's `material.map` without
   changing its program, so its `map` uniform can still hold a texture that was just disposed; the next caster without
   a map uploads it once more — a GPU texture nobody frees. Textures of parts that go away with their shadow (a rebuilt
   building) are freed with `disposeLate(...)` from `js/render/dispose.js`: now and once more two frames later.

@@ -82,7 +82,6 @@ const FL = {
 };
 const vegOpt = { key: 'veg', vs: vegVS, deform: 1, fs: 'varying vec3 vTint;', color: 'diffuseColor.rgb*=vTint;', translucent: 1.15 };
 const vegMat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .58, side: THREE.DoubleSide }), vegOpt), vegDepth = depthMat(vegOpt);
-const flowerMeshes = [];
 function scatter(geo, list) { // list: [x,z,scale,y?], dzielone na komórki, żeby kamera mogła je odrzucać
   const cells = {}; for (const q of list) (cells[Math.floor(q[0] / 34) + '_' + Math.floor(q[1] / 34)] ??= []).push(q);
   if (Object.keys(cells).length > 1) return Object.values(cells).map((l) => scatter(geo, l));

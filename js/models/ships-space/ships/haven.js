@@ -8,7 +8,7 @@ import { THREE } from '../../../core/three-global.js';
 import '../shipkit.js';   // ShipKit
 (function () {
 "use strict";
-const { GOLD, buildShipModel, detailHelpers, labelKey, makeGameHolder, makeNavLights, makeOnlineFader, makePlating, makeScanEmitter, makeSolarCells, partsOf, rng, shadowed, sharedMaterials, strut, trackTextures } = ShipKit._;
+const { GOLD, detailHelpers, labelKey, makeNavLights, makeOnlineFader, makePlating, makeScanEmitter, makeSolarCells, partsOf, rng, shadowed, sharedMaterials, strut, trackTextures } = ShipKit._;
 const SHIP_DEFS = ShipKit.SHIP_DEFS;
 
 // ---------------------------------------------------------------------

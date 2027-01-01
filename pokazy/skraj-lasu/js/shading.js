@@ -1,8 +1,8 @@
 // Wspólne klocki TSL: mapa świata, wiatr, instancje, model światła dla liści, kaskady cieni.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, float, vec2, vec3, vec4, ivec2, uniform, attribute, texture, positionLocal, normalLocal, normalView, positionWorld, positionViewDirection,
-  diffuseColor, BRDF_Lambert, sin, cos, mix, smoothstep, dot, max, abs, fract, time, varying, screenCoordinate, shadow, transformNormalToView, select, cameraPosition, normalWorld
+  Fn, If, float, vec2, vec3, ivec2, uniform, attribute, texture, positionLocal, normalLocal, normalView, positionWorld, positionViewDirection,
+  diffuseColor, BRDF_Lambert, sin, cos, mix, smoothstep, dot, max, abs, fract, time, varying, screenCoordinate, shadow, transformNormalToView, select, normalWorld
 } from 'three/tsl';
 import { SIZE, SUN } from './world.js';
 

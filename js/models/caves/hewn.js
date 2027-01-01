@@ -40,7 +40,7 @@ export function buildHewn({ length = 12, width = 2.4, height = 2.5, seed = 3, ro
     d += 0.05 * Math.max(0, Math.sin(z * Math.PI * 1.0 + N(y, x, 1) * 2)) ** 6;   // bruzdy po otworach strzałowych (co ok. 1 m)
     return Math.abs(d) * 0.6 + d * 0.4 + 0.06;   // skała odpryskuje na zewnątrz — korytarz trochę szerszy niż przekrój
   };
-  const pos = [], idx = [], keep = [];
+  const pos = [], idx = [];
   for (let k = 0; k <= nz; k++) {
     const z = -length / 2 + length * k / nz;
     for (let i = 0; i < around; i++) {

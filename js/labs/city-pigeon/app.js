@@ -3,7 +3,7 @@ import { U, bakeClouds, bakeEnv, camera, canvas, clamp, renderer, scene, sun, su
 import './env.js';
 import { FOUNT, cityMeshes } from './city.js';
 import { HEROP, PI, v } from './bird.js';
-import { H, MAXPX, PU, Q, W, draw, histOK, jets, resize, setHistOK } from './fx.js';
+import { MAXPX, PU, Q, draw, jets, resize, setHistOK } from './fx.js';
 import { D as DAT, LifeKit } from './data.js';
 import { HOME, MW, NAME, TT, crumbs, flock, hero, rnd, throwCrumbs, update } from './moves.js';
 import { onGestureEnd } from '../../core/gesture.js';

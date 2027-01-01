@@ -9,7 +9,7 @@ import { KINDS, FIELDS, CHOICE_FIELDS, PRESETS, normalize, makeMaterial, canvase
 import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '../../scene/assets.js';
 import { createOrbit } from '../shared/orbit.js';
 import { pick } from '../shared/saved.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 import { savePNG } from '../shared/png.js';
 
@@ -238,7 +238,6 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
   if (L.spin) holder.rotation.y += dt * 0.25;
-  const c = Math.cos(orbit.pitch);
   orbit.position(camera);
   camera.lookAt(orbit.target);
   stage.update(dt, camera);

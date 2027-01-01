@@ -7,7 +7,6 @@
 //   perfRows(rows), auto() } z głównego skryptu.
 import * as THREE from '../../../vendor/three/three.module.js';
 import * as MK from '../../models/mech/mechkit.js';
-import * as CK from '../../models/mech/controls.js';
 import { planeMap, contactPair, meshClash } from '../../behaviors/land/mech/contact.js';
 import { ujointEta } from '../../behaviors/land/mech/drive.js';
 import { cardanMax } from './items.js';
@@ -18,11 +17,11 @@ import { createEngineLayoutPhysics } from '../../behaviors/land/mech/engine-layo
 const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 
 export function createPhysicsMode({ scene, root, M, S, save, $, el, mc, ui }) {
-  const { BED_TOP, CH, P, Y0, YS5, ZPL, ZR, ZS, belt, chain, chainPath, cross1, cross2, crossPose, drive, eC1, eDisc, eSun, motorG, parts, planets, ring, rod, boltG, FIXT, YK, eS7, eS8, eS9, eSl, eScr, eNut, BETA, DIR, Q8, applyAngles, ZB, RK, ZM, CR, scrG, slG, pinion } = mc;
+  const { ZPL, ZR, ZS, belt, chain, chainPath, cross1, cross2, crossPose, drive, eC1, eDisc, eSun, motorG, parts, planets, ring, rod, boltG, FIXT, YK, eS7, eS8, eS9, eSl, eScr, eNut, BETA, DIR, Q8, applyAngles, ZB, RK } = mc;
   const { fmt, rpmOf, dirOf, select, showSel, speedTxt, loadTxt, T } = ui;
 /* ---------------- instalacja (model) i fizyka układu (zachowanie) ---------------- */
 const { reg, elecG, ELEC } = buildInstallation({ scene, mc, M, hooks: { auto: ui.auto } });   // automatyka laboratorium: przekaźnik KT1, PID
-const layout = createEngineLayoutPhysics({ mc }), { phys, ZONES, isGear, BELT_F0, BELT_WRAP, SUP, G, step } = layout;
+const layout = createEngineLayoutPhysics({ mc }), { phys, ZONES, isGear, BELT_F0, SUP, G, step } = layout;
 const stepPhysics = (dt) => step(dt, { reg, ELEC, brake: S.brake });   // klatka trybu Fizyka (to samo co w scenie): napęd, śruby, luźne części, łożyska
 function physStats() {
   const st = phys.state, f1 = (v) => fmt(v, 1), a = reg.api;

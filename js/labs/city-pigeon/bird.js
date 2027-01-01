@@ -1,5 +1,5 @@
 import * as THREE from '../../../vendor/three/three.module.js';
-import { mergeGeometries, C, R, V3, clamp, clean, cyl, depthMat, instGeo, lerp, merge, paint, patch, scene, seed, sst, surf } from './core.js';
+import { mergeGeometries, C, R, V3, clamp, clean, cyl, depthMat, instGeo, lerp, paint, patch, scene, seed, sst, surf } from './core.js';
 import { BirdKit, D as DAT, LifeKit, NECK, TORSO, UNIT, m, prof, restAt, torso } from './data.js';
 
 /* ============================================================
@@ -8,7 +8,7 @@ import { BirdKit, D as DAT, LifeKit, NECK, TORSO, UNIT, m, prof, restAt, torso }
    Z danych (data.js → js/models/life/creatures/pigeon.js): przekroje ciała i głowy, kości, liczba, długość i miejsce lotek,
    pokryw i sterówek (ten sam układ skrzydła co w laboratorium), barwy stref, połysk z cienkiej warstwy keratyny.
    ============================================================ */
-const SCL = .427, HEROP = new V3(), v = (x, y, z) => new V3(x, y, z), PI = Math.PI, rad = PI / 180, NS = 28, ST = .5, LEG = DAT.leg, LNK0 = Math.max(NECK, m(Math.hypot(DAT.nk[0] - DAT.nb[0], DAT.nk[1] - DAT.nb[1]) + Math.hypot(DAT.nh[0] - DAT.nk[0], DAT.nh[1] - DAT.nk[1])) * 1.035);
+const SCL = .427, HEROP = new V3(), v = (x, y, z) => new V3(x, y, z), PI = Math.PI, NS = 28, ST = .5, LEG = DAT.leg, LNK0 = Math.max(NECK, m(Math.hypot(DAT.nk[0] - DAT.nb[0], DAT.nk[1] - DAT.nb[1]) + Math.hypot(DAT.nh[0] - DAT.nk[0], DAT.nh[1] - DAT.nk[1])) * 1.035);
 const SPINE = /* glsl */`
 uniform vec3 uP[${NS}],uX[${NS}],uV[${NS}],uR[${NS}]; uniform vec2 uGulp; uniform float uRuf,uSeed;
 vec3 skin(float s,float a){ float f=clamp(s,0.,1.)*${(NS - 1).toFixed(1)}; int i=int(min(floor(f),${(NS - 2).toFixed(1)})); float k=f-float(i); int i0=max(i-1,0),i2=i+1,i3=min(i+2,${NS - 1}); float k2=k*k,k3=k2*k; vec4 w=vec4(-.5*k3+k2-.5*k,1.5*k3-2.5*k2+1.,-1.5*k3+2.*k2+.5*k,.5*k3-.5*k2);
@@ -58,7 +58,7 @@ const wingOf = BirdKit.wingSolver({ D: DAT, S: m, s: 1 / UNIT }), HT = DAT.tail.
 const _eu = new THREE.Euler();
 function makeBird(vi) {
   const V = VAR[vi], pel = new THREE.Group(); pel.scale.setScalar(SCL); scene.add(pel); const SP = { uP: { value: Array.from({ length: NS }, () => v(0, 0, 0)) }, uX: { value: Array.from({ length: NS }, () => v(1, 0, 0)) }, uV: { value: Array.from({ length: NS }, () => v(0, 1, 0)) }, uR: { value: Array.from({ length: NS }, () => v(.1, .1, 0)) }, uGulp: { value: new THREE.Vector2(0, 0) }, uRuf: { value: 0 }, uSeed: { value: vi } };
-  const cHead = C(V.head), cNeck = C(V.neck), cBack = C(V.back), cWing = C(V.wing), cBel = C(V.belly), cPr = C(V.prim), cTl = C(V.tail), cRump = C(V.rump), WH = C('#f1f2f4'), DK = C('#1b1c21'); seed(900 + vi * 37);
+  const cHead = C(V.head), cNeck = C(V.neck), cBack = C(V.back), cWing = C(V.wing), cBel = C(V.belly), cPr = C(V.prim), cTl = C(V.tail), cRump = C(V.rump), WH = C('#f1f2f4'); seed(900 + vi * 37);
   { const o = { key: 'gskin', uniforms: { ...SP, uBe: { value: cBel }, uNe: { value: cNeck }, uHe: { value: cHead } }, vs: SPINE + 'varying float vS; void deform(inout vec3 P,inout vec3 N){ float s=P.x,a=P.y; vS=s; P=skin(s,a); N=skinN(s,a); P-=N*.012; }', deform: 1 }, k = new THREE.Mesh(GEO.skin, patch(new THREE.MeshStandardMaterial({ color: '#fff', roughness: .9, side: THREE.DoubleSide }), { ...o, fs: 'varying float vS; uniform vec3 uBe,uNe,uHe;', color: 'diffuseColor.rgb=mix(mix(uBe,uNe,smoothstep(.40,.54,vS)),uHe,smoothstep(.80,.90,vS))*.6;' })); k.customDepthMaterial = depthMat(o); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; pel.add(k); }
   { // pióra konturowe
     const A = [], B = [], Cc = [], put = (s, a, len, w, col, lift, ir) => { A.push(s, a, len, w); B.push(R(), lift, R(), ir); Cc.push(col.r, col.g, col.b); };
@@ -79,7 +79,7 @@ function makeBird(vi) {
     const k = new THREE.Mesh(g, patch(new THREE.MeshStandardMaterial({ roughness: .62, side: THREE.DoubleSide }), o)); k.customDepthMaterial = depthMat(o); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; pel.add(k);
   }
   // lotki, sterówki, pokrywy: spis z danych (BirdKit.wingFeathers), gęstsze pokrywy i spód skrzydła z pokazu; b — ciemny pas [od, do, siła, jasny brzeg]
-  const FL = [], CV = [], W1 = BirdKit.wingFeathers(DAT, () => R(), 1.5), DARK = C('#16171a'), under = [];
+  const FL = [], CV = [], W1 = BirdKit.wingFeathers(DAT, () => R(), 1.5), under = [];
   for (const [q, len, w, n] of [[0, .054, .0175, 22], [.30, .041, .0145, 22], [.58, .031, .0122, 24], [.86, .022, .0102, 26]]) for (let i = 0; i < n; i++) { const t = i / (n - 1), hand = t < .36, u = t / .36, t2 = (t - .36) / .64; under.push({ g: 'under', len, w, lift: -4 - q * 7, lead: lerp(.001, .016, q), fx: 0, fz: 0, ...(hand ? { a: [lerp(-26, -68, u), -90], hu: lerp(.92, .02, u), hw: 1 - .8 * u } : { a: [lerp(-73, -90, t2), -90], span: lerp(1, -.6, t2) }) }); }
   for (const s of [-1, 1]) for (const f of [...W1, ...under]) {
     const e = { s, f, len: m(f.len), w: m(f.w), as: 0, c: C('#000').copy(f.c || WH).multiplyScalar(R(.95, 1.05)), b: [2, 3, 0, 0] };
@@ -105,7 +105,7 @@ function makeBird(vi) {
 
   // opierzenie uda i podudzia: pióra wyrastają z siatki nogi (miejsce: pierścień i bok rury), długość i szerokość ze strefy nóg w danych
   const TH = [], THN = 16, THM = 20; { const o = { c: C('#000'), len: .01, w: .006 }; for (let i = 0; i < 2; i++) for (let a = 5; a < THN - 1; a += .5) for (let k = 0; k < 13; k++) { const y = -lerp(LEG.a * .5, LEG.a + LEG.b * .85, a / THN); DAT.legZone(o, { x: 0, y, z: 0, up: 0, side: 1, r: () => R() }); TH.push({ i, a: Math.min(THN - 1, Math.round(a + R(-.4, .4))), k: Math.round((k + (a % 1) + R(-.3, .3)) / 13 * THM) % THM, len: m(o.len) * R(.95, 1.25), w: m(o.w) * R(1, 1.25), c: (V.data ? o.c.clone() : cBel.clone().multiplyScalar(.92)).multiplyScalar(R(.76, .90)), b: [2, 3, 0, 0], as: 0 }); } }
-  const [tfM, tfE] = wingMesh(TH, GEO.cont, 'gtf', '46', '.74', .25, .7);
+  const [tfM] = wingMesh(TH, GEO.cont, 'gtf', '46', '.74', .25, .7);
   const bM = new THREE.Matrix4(), bQ = new THREE.Quaternion(), hQ = new THREE.Quaternion(), _m = new THREE.Matrix4(), T_ = (p) => p.applyMatrix4(bM), D_ = (p) => p.applyQuaternion(bQ), neckBase = v(0, 0, 0), headPos = v(0, 0, 0);
   function apply(D) {
     bQ.setFromEuler(_eu.set(-D.pitch, D.yaw, D.roll, 'YXZ')); bM.compose(v(D.x, D.y - D.drop, 0), bQ, v(1, 1, 1)); const n0 = Math.round(ST * (NS - 1)), P = SP.uP.value, X = SP.uX.value, U_ = SP.uV.value, Rr = SP.uR.value; for (let i = 0; i <= n0; i++) { torF(i / n0, P[i]); T_(P[i]); }

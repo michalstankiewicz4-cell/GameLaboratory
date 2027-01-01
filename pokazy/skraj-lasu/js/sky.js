@@ -1,6 +1,6 @@
 // Niebo: dzień, zmierzch i noc, chmury zależne od pogody, gwiazdy i księżyc; światło słońca, księżyca i nieba.
 import * as THREE from 'three/webgpu';
-import { Fn, float, vec2, vec3, positionLocal, mix, smoothstep, dot, floor, fract, time, sin } from 'three/tsl';
+import { Fn, normalWorld, float, vec3, positionLocal, mix, smoothstep, dot, floor, fract, time, sin } from 'three/tsl';
 import { SUN } from './world.js';
 import { U, noiseLod, hash } from './shading.js';
 
@@ -28,6 +28,16 @@ export const skyColor = d => Fn(() => {
   c.addAssign(mix(vec3(1, 0.45, 0.16), vec3(1, 0.92, 0.78), U.day).mul(smoothstep(0.99965, 0.9999, s)).mul(900).mul(k.oneMinus()).mul(up));
   return c;
 })();
+
+// Od three r188 światło półkuli daje też odbicia (jednakowe w cieniu drzew i na polu) — ściółka i kora robiły się od nich
+// szare. Tu niebo tylko oświetla; odbicia daje słońce, księżyc i latarka.
+class SkyLightNode extends THREE.HemisphereLightNode {
+  setup(builder) {
+    const up = normalWorld.dot(this.lightDirectionNode).mul(0.5).add(0.5);
+    builder.context.irradiance.addAssign(mix(this.groundColorNode, this.colorNode, up));
+  }
+}
+THREE.HemisphereLight.registerNode(SkyLightNode);
 
 export function makeSky(scene) {
   const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });

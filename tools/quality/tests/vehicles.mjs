@@ -6,7 +6,7 @@ const caught = (fn) => { try { return { v: fn() }; } catch (e) { return { e }; }
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
 export default async function tests(env) {
-  const { imp, THREE, quiet } = env;
+  const { imp, THREE } = env;
   const { createItems, newObb } = await imp('js/behaviors/land/items.js'), { pathTrack } = await imp('js/behaviors/rail/path.js');
   const { createDrive } = await imp('js/behaviors/land/drive.js'), { createLander } = await imp('js/behaviors/land/lander.js'), { createWalk } = await imp('js/behaviors/land/walk.js');
   const { createFlight } = await imp('js/behaviors/air/flight.js'), plane = await imp('js/models/air/spitfire.js');

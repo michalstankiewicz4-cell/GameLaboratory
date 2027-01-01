@@ -1,7 +1,7 @@
 import { U, V3, bakeClouds, bakeEnv, camera, canvas, clamp, height, lerp, renderer, scene, sst, sun, sunNear } from './core.js';
 import { grassFar, grassNear } from './env.js';
-import { MAXAGE, PH, T0, UM, WMAX, YEARS, acorn, ageW, bench, growOak, oak, props, rowOf, setYear, settle, stat, trunkR, wAge } from './oak.js';
-import { H, MAXPX, PU, Q, W, draw, dustAmt, histOK, resize, setHistOK, snowA } from './fx.js';
+import { MAXAGE, PH, T0, UM, WMAX, acorn, ageW, bench, growOak, oak, props, rowOf, setYear, settle, stat, trunkR, wAge } from './oak.js';
+import { MAXPX, PU, Q, draw, dustAmt, resize, setHistOK, snowA } from './fx.js';
 import { onGestureEnd } from '../../core/gesture.js';
 
 /* ============================================================

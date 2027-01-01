@@ -17,7 +17,7 @@
 // SETTINGS_SCREENS — gotowe ekrany menu „graphics”, „controls” i „audio” (definicja UI: screens: { graphics: 'standard' })
 // createSettings(klucz?) → store { data, update(fn), set(dane), reset(część?), onChange(fn) → odpięcie }
 // GFX_PRESETS: auto, min, normal, max (z katalogu opcji); keyName(kod) — nazwa klawisza do menu
-import { GRAPHICS_OPTIONS, GFX_PRESETS, PRESET_KEYS, graphicsScreen } from './graphics-options.js';
+import { GRAPHICS_OPTIONS, PRESET_KEYS, graphicsScreen } from './graphics-options.js';
 export { GFX_PRESETS, GFX_TIERS, AUTO_KEEP } from './graphics-options.js';
 
 export const KEY_ACTIONS = [

@@ -51,7 +51,7 @@ let _leaf = null;
 /** Liść dębu szypułkowego: { map (jasny, przezroczysty poza blaszką), normal }; nasada na dole (v = 0), wierzchołek u góry. */
 export function oakLeaf() {
   if (_leaf) return _leaf;
-  const S = 512, [c, g] = cnv(S, S), [hc, hg] = cnv(S, S);
+  const S = 512, [c, g] = cnv(S, S), [, hg] = cnv(S, S);
   const cx = S / 2, y0 = S * 0.97, L = S * 0.93, Wm = S * 0.27;
   // połowa szerokości blaszki w miejscu s (0 nasada, 1 wierzchołek): odwrotnie jajowata, płaty (zatoki do ~45 %)
   const NL = 5;
@@ -104,7 +104,7 @@ let _crapeLeaf = null;
 /** Liść lagerstremii: eliptyczny, całobrzegi, krótki ogonek, nerwacja pierzasta; jak oakLeaf() — jasny, barwa z instancji. */
 export function crapeLeaf() {
   if (_crapeLeaf) return _crapeLeaf;
-  const S = 512, [c, g] = cnv(S, S), [hc, hg] = cnv(S, S);
+  const S = 512, [c, g] = cnv(S, S), [, hg] = cnv(S, S);
   const cx = S / 2, y0 = S * 0.97, L = S * 0.93, Wm = S * 0.24;
   const half = (s) => (s < 0.04 ? Wm * 0.04 : Wm * Math.pow(Math.sin(Math.PI * Math.pow((s - 0.04) / 0.96, 0.9)), 0.85));
   const N = 160, pts = []; for (let i = 0; i <= N; i++) { const s = i / N; pts.push([half(s), y0 - s * L]); }
@@ -155,7 +155,7 @@ const _leaves = new Map();
 export function makeLeaf(o) {
   const key = JSON.stringify(o);
   if (_leaves.has(key)) return _leaves.get(key);
-  const S = 512, [c, g] = cnv(S, S), [hc, hg] = cnv(S, S), r = lcg(o.seed || 5);
+  const S = 512, [c, g] = cnv(S, S), [, hg] = cnv(S, S), r = lcg(o.seed || 5);
   const cx = S / 2, pet = o.petiole || 0, y0 = S * 0.985, L = S * 0.97, W = S * 0.47;
   const base = (s) => {
     switch (o.shape) {
@@ -210,7 +210,7 @@ export function makeLeaf(o) {
 // liść złożony nieparzystopierzasty (róża): osadka z pairs parami listków i listkiem szczytowym; listki z kształtu shape
 // i ząbków teeth jak liść pojedynczy; o.pinnate: { pairs, size (długość listka / długość liścia), angle (stopnie) }
 function pinnateLeaf(o, key, base, T) {
-  const S = 512, [c, g] = cnv(S, S), [hc, hg] = cnv(S, S), r = lcg(o.seed || 5), P = o.pinnate;
+  const S = 512, [c, g] = cnv(S, S), [, hg] = cnv(S, S), r = lcg(o.seed || 5), P = o.pinnate;
   const cx = S / 2, y0 = S * 0.985, L = S * 0.96, ll = L * (P.size || 0.34), lw = ll * (P.width || 0.32), pet = o.petiole || 0.15;
   const half = (b) => { let w = lw * base(b); if (T) { const fr = (b * T.n) % 1; w -= lw * T.depth * 2 * fr * Math.min(1, b * 8) * Math.min(1, (1 - b) * 6); } return Math.max(lw * 0.01, w); };
   const leaflet = (ctx, x, y, ang, sc) => {
@@ -223,7 +223,7 @@ function pinnateLeaf(o, key, base, T) {
   const top = y0 - L + ll, n = P.pairs, ang = (P.angle || 55) * Math.PI / 180, items = [];
   for (let k = 0; k < n; k++) { const y = y0 - L * pet - (y0 - L * pet - top) * (k + 0.5) / (n + 0.2), sc = 0.8 + 0.2 * (k + 1) / n; items.push([cx, y, -ang, sc], [cx, y, ang, sc]); }
   items.push([cx, top, 0, 1]);
-  for (const [ctx, col, w] of [[g, 'rgba(226,230,210,1)', 0], [hg, '#606060', 0]]) {
+  for (const [ctx, col] of [[g, 'rgba(226,230,210,1)'], [hg, '#606060']]) {
     ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, top); ctx.stroke();   // osadka
     for (const [x, y, a, sc] of items) { leaflet(ctx, x, y, a, sc); ctx.fillStyle = col; ctx.fill(); }
   }

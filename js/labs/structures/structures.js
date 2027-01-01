@@ -19,7 +19,7 @@ import { applyTextures as junkTextures, setAnisotropy as junkAniso } from '../..
 import { createJunkWork } from './junk-work.js';
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { createOrbit } from '../shared/orbit.js';
-import { viewSize as VS, fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
+import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd } from '../../core/gesture.js';
 import { disposeObject } from '../../render/dispose.js';
 // the 3D view's box (ui/shell/windows.js, LabView): the free middle between the panels, or the whole window
@@ -266,7 +266,7 @@ addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.target.closest(
 /* ---------------- loop ---------------- */
 function resize() { fitTo(renderer, camera, look); }
 addEventListener('resize', resize);
-let last = performance.now(), simT = 0, frames = 0, fpsT = last;
+let last = performance.now(), simT = 0, statT = last;
 const shadowAt = new THREE.Vector3();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; simT += dt;
@@ -299,9 +299,8 @@ function frame(now) {
   window.LabPerf.begin(renderer);
   look.render(scene, camera);
   window.LabPerf.end(renderer);   // the Performance window and the bottom bar (ui/shell/labwin.js)
-  frames++;
-  if (now - fpsT > 500) {
-    frames = 0; fpsT = now;
+  if (now - statT > 500) {
+    statT = now;
     work.hud();
     const legTop = st && st.legs ? st.legs[0].group.position.y + st.legs[0].len : 0;
     if (st && st.pose) $('jackStatus').textContent = jack.phase ? `Jacking: ${jack.phase}…` : jack.air < 0 ? `Afloat, draught ${(-jack.air).toFixed(1)} m — legs raised for tow` : `Elevated: air gap ${jack.air.toFixed(1)} m, legs ${Math.max(0, legTop - jack.air - st.dim.D).toFixed(0)} m above the deck`;

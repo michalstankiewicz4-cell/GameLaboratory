@@ -4,7 +4,7 @@ import { wagonFrame } from "./wagon-frame.js";
 const THREE = window.THREE;
 
 export function buildWoodVan(S, veh, g, y, i) {
-  const { mat, SM, TX, part, put, BX, CX, CY, CZ, tube, strip, handrail, decal, steps, brakeHose, brakeShoe, fitUV, roundedBox, TK } = S;
+  const { SM, part, put, BX, CX, tube, strip, decal, TK } = S;
   wagonFrame(S, veh, g, y, i);
   const Lb = veh.def.Lb, H = Lb / 2, bx = H - 0.25, body = part(g, 'pudło'), iron = part(g, 'okucia'), roof = part(g, 'dach');
   const by0 = 1.35, by1 = 3.62, bym = (by0 + by1) / 2, bh = by1 - by0, Z = 1.40;

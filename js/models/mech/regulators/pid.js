@@ -3,10 +3,10 @@
 // show(pv, sv, out, auto) — wyświetlacz.
 import * as THREE from '../../../../vendor/three/three.module.js';
 import { DOMAIN } from '../mechkit.js';
-import { EN, mesh, port, materials, plastic, glow, canvasTex, decal } from '../common.js';
+import { EN, mesh, port, plastic, glow, canvasTex, decal } from '../common.js';
 
 export function pidController({ name } = {}) {
-  const M = materials(), g = new THREE.Group(); g.name = name || (EN ? 'PID controller 48 × 48' : 'Regulator PID 48 × 48');
+  const g = new THREE.Group(); g.name = name || (EN ? 'PID controller 48 × 48' : 'Regulator PID 48 × 48');
   const S = 0.048, body = mesh(new THREE.BoxGeometry(0.045, 0.045, 0.08), plastic(0x24262a, 0.6)); body.position.z = -0.04; g.add(body);
   const bezel = mesh(new THREE.BoxGeometry(S, S, 0.006), plastic(0x141516, 0.4)); bezel.position.z = 0.003; g.add(bezel);
   const disp = canvasTex(256, 160, () => {});

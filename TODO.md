@@ -33,7 +33,7 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
     cienia; przejście na `createSun` przy okazji zmian w nich.
 
 ## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)
-Duży zwrot (x): Three.js r186 ma `WebGPURenderer`, ale nasze shadery są w GLSL i wchodzą w materiały przez `onBeforeCompile`, czego on nie obsługuje.
+Duży zwrot (x): Three.js ma `WebGPURenderer`, ale nasze shadery są w GLSL i wchodzą w materiały przez `onBeforeCompile`, czego on nie obsługuje.
 Kolejność (propozycja Claude'a, nic nie zaczęte):
 - [ ] **Spis shaderów**: własny GLSL ma 114 plików (stan 2026-12-30) — które (materiały z łatkami, efekty, niebo, woda, potok kamery) i który da się zapisać w TSL (węzły Three,
   działają na WebGPU i na WebGL2), a który wymaga WGSL. Najpierw decyzja „Wygląd jako osobna część silnika” (niżej), bo wyznacza, gdzie shadery mają leżeć.
@@ -66,7 +66,7 @@ Listy pojęć do omówienia: co warto, gdzie (które laboratorium), ile kosztuje
   (struna Karplus-Strong w MusicKit; brak falowodów), ◐ pogłos (splotowy w muzyce; brak akustyki przestrzeni z geometrii), ○ warstwowanie i przejścia
   muzyki adaptacyjnej, ○ łańcuchy Markowa i gramatyki muzyczne, ✔ synteza formantowa: głosy „gibberish” (VoiceKit) i polska mowa (SpeechKit),
   ✔ ruch ust z mowy (`js/scripts/lipsync.js`), ○ synteza dyfonowa, ○ modulacja głosu stanem postaci.
-- **HLSL / GLSL**: GameLaboratory pisze shadery w GLSL (WebGL2, three.js r186); HLSL dotyczy DirectX — do omówienia,
+- **HLSL / GLSL**: GameLaboratory pisze shadery w GLSL (WebGL2); HLSL dotyczy DirectX — do omówienia,
   czy i jak (np. przy WebGPU: WGSL).
 - **Wygląd jako osobna część silnika** (właściciel, 2026-12-29: do przemyślenia; propozycja Claude'a, nic nie zaczęte). Dziś na schemacie jest
   jedna ramka „Render”, a shadery są w kilkudziesięciu plikach, część w modelach. Propozycja: podział według tego, za co shader odpowiada —

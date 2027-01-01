@@ -10,7 +10,7 @@
 import * as THREE from '../../../../vendor/three/three.module.js';
 import * as MK from '../mechkit.js';
 import { DOMAIN } from '../mechkit.js';
-import { EN, TAU, mesh, port, slab, cylZ, canvasTex, decal } from '../common.js';
+import { EN, TAU, mesh, port, slab, canvasTex, decal } from '../common.js';
 import { latheY, hexY, fluidMaterials } from './util.js';
 import { endFitting, fitLen } from './pipes.js';
 

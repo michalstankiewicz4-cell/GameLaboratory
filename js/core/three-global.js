@@ -1,12 +1,12 @@
 /* =======================================================================
-   three-global.js — Three.js r186 (vendor/three) as the global `THREE`
+   three-global.js — Three.js (vendor/three) as the global `THREE`
    for the kits and labs that came from Space (written for r128) and
    their tools (model doctor, kitcheck). Their kits are written against a
    global THREE and talk to each other through window (window.ShipKit,
    window.BodyKit…); they load as modules after this one
    (<script type="module">, in document order).
 
-   One look everywhere — the graphics of the labs from Battle: plain r186
+   One look everywhere — the graphics of the labs from Battle: plain Three.js
    (colour management, physical lights, plain render targets). For values
    written under r128 the kits use two helpers:
    - THREE.LIGHT_SCALE (π): physical lights shine π times weaker than the

@@ -147,7 +147,6 @@ const norm3 = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 export const F = { id: 0, hx: 0, hy: 0, hz: 0 };
-export { surface as _surface };
 function makeField(z, P) {
   const O = OUTFITS[z.outfit] || OUTFITS.casual, s = z.height / 1.75, b = z.build, J = P.pts.map((v) => [v.x, v.y, v.z]);
   const loc = (m, o) => { const e = m.elements; return (x, y, zz, out) => { const vx = x - o[0], vy = y - o[1], vz = zz - o[2]; out[0] = e[0] * vx + e[1] * vy + e[2] * vz; out[1] = e[3] * vx + e[4] * vy + e[5] * vz; out[2] = e[6] * vx + e[7] * vy + e[8] * vz; }; };
@@ -312,7 +311,7 @@ function shadeVertex(z, x, y, zz, id, hx, hy, hz, s, cols) {
   const seed = (z.seed % 97) * 0.37, fine = noise(x * 60 + seed, y * 60, zz * 60), big = fbm(x * 6 + seed, y * 6, zz * 6);
   const blood = ss01(0.68 - z.blood * 0.14, 0.72 - z.blood * 0.14, fbm(x * 4.5 + seed + 3, y * 4.5 + 3, zz * 4.5 + 3) + 0.1 * fbm(x * 30, y * 30, zz * 30));
   const dirt = z.dirt * (0.5 * ss01(0.7 * s, 0, y) + 0.25 * ss01(0.6, 0.8, fbm(x * 3 + seed + 9, y * 3 + 9, zz * 3 + 9)));
-  let c, rough = 0.75;
+  let c;
   if (id === 0) {
     c = cols.skin.slice();
     c = mixc(c, [c[0] * 0.75, c[1] * 0.82, c[2] * 0.68], ss01(0.35, 0.75, fbm(x * 9 + seed * 1.3, y * 9, zz * 9)) * z.decay);
@@ -324,7 +323,6 @@ function shadeVertex(z, x, y, zz, id, hx, hy, hz, s, cols) {
     c = mixc(c, [0.035, 0.005, 0.004], Math.min(1, mouth * (0.4 + z.blood)));
     const eye = Math.abs(Math.hypot(hx, (hy - 0.115 * s) * 1.6, hz - 0.07 * s) - 0.04 * s); c = mixc(c, c.map((v) => v * 0.6), ss01(0.03 * s, 0, eye) * 0.6);
     if (Math.hypot(hx / 0.032, (hy - 0.045 * s) / (0.012 + z.jaw * 0.03), (hz - 0.085 * s) / 0.03) / s < 1) c = [0.12, 0.02, 0.02];
-    rough = 0.6;
   } else if (id === 1) c = cols.cloth.slice();
   else if (id === 2) c = cols.pants.slice();
   else if (id === 3) c = [0.09, 0.075, 0.065];

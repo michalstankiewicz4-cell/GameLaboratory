@@ -143,4 +143,3 @@ export function describe() {
     options: GRAPHICS_OPTIONS.map(({ id, group, kind, label, def, min, max, options, cost, needs, tiers, auto }) => ({ id, group, kind, label, def,
       ...(min != null ? { min, max } : {}), ...(options ? { options: options.map((x) => x.value) } : {}), cost, ...(needs ? { needs } : {}), ...(tiers ? { tiers } : {}), ...(auto === false ? { autoKeeps: true } : {}) })) };
 }
-export const labelOf = (x) => (pl() && x.labelPl) || x.label;

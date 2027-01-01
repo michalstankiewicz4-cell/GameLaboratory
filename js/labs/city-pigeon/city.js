@@ -76,7 +76,6 @@ for (let i = 0; i < 26; i++) { const a = R(-2.6, -.5), r = R(420, 620), h = R(70
 }
 
 /* --- materiały i instancje modułów --- */
-const ENV2 = { envMapIntensity: 1 };
 const plaster = patch(new THREE.MeshStandardMaterial({ roughness: .92 }), {
   key: 'plaster', color: `vec3 w=wPos(); vec2 q=vec2(w.x+w.z,w.y); float a=fbm(q*.35), b=vn(q*vec2(1.6,.12)+3.), c=fbm(q*5.);
   diffuseColor.rgb*=.80+.28*a; diffuseColor.rgb*=1.-.22*smoothstep(.55,.95,b)*smoothstep(0.,.5,a); diffuseColor.rgb*=.92+.14*c; diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.62,.58,.52),diffuseColor.rgb,smoothstep(-.5,3.8,w.y+a*2.));`,
@@ -151,7 +150,7 @@ const groundMat = patch(new THREE.MeshStandardMaterial({ roughness: .95 }), {
 seed(515);
 const lampPos = []; for (const s of [-1, 1]) for (const z of [18, 2, -17, -57, -73, -92]) lampPos.push([s * 11.9, .3, z, s]); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .39; lampPos.push([Math.cos(a) * 27, 0, -155 + Math.sin(a) * 27, 1]); }
 {
-  const iron = C('#1c211f'), l = []; const g = [new THREE.LatheGeometry([[.55, 0], [.5, .5], [.28, .8], [.2, 1.4], [.24, 1.6], [.13, 2], [.1, 8.2], [.2, 8.4], [.1, 8.6]].map(([a, b]) => new THREE.Vector2(a, b)), 10), box(0, 8.0, 0, 1.6, .1, .1), new THREE.CylinderGeometry(.62, .3, .25, 8).translate(0, 10.35, 0), new THREE.ConeGeometry(.6, .6, 8).translate(0, 10.75, 0), new THREE.CylinderGeometry(.24, .2, .2, 8).translate(0, 8.75, 0)];
+  const iron = C('#1c211f'); const g = [new THREE.LatheGeometry([[.55, 0], [.5, .5], [.28, .8], [.2, 1.4], [.24, 1.6], [.13, 2], [.1, 8.2], [.2, 8.4], [.1, 8.6]].map(([a, b]) => new THREE.Vector2(a, b)), 10), box(0, 8.0, 0, 1.6, .1, .1), new THREE.CylinderGeometry(.62, .3, .25, 8).translate(0, 10.35, 0), new THREE.ConeGeometry(.6, .6, 8).translate(0, 10.75, 0), new THREE.CylinderGeometry(.24, .2, .2, 8).translate(0, 8.75, 0)];
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785; g.push(cyl(new V3(Math.cos(a) * .25, 8.8, Math.sin(a) * .25), new V3(Math.cos(a) * .5, 10.3, Math.sin(a) * .5), .035, .035, 4)); }
   const gl = lampPos.map(([x, y, z]) => [new V3(x, y, z), 0, 1, 1, 1, C('#ffffff')]); inst(merge(g), new THREE.MeshStandardMaterial({ color: iron, roughness: .45, metalness: .6 }), gl);
   inst(new THREE.CylinderGeometry(.42, .2, 1.4, 8).translate(0, 9.5, 0), new THREE.MeshStandardMaterial({ color: '#4a3a22', emissive: '#ffb865', emissiveIntensity: 2.2, roughness: .2 }), gl, false, false);

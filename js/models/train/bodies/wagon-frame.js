@@ -1,9 +1,8 @@
 // Tabor — ostoja wagonu (wspólna dla wagonów). Z aTrain (js/stock.js).
 // ---- ostoja wagonu (wspólna): podłużnice, czołownice, podłoga, ściągi, klocki, stopnie ----
-const THREE = window.THREE;
 
 export function wagonFrame(S, veh, g, y, i) {
-  const { mat, SM, TX, part, put, BX, CX, CY, CZ, tube, strip, handrail, decal, steps, brakeHose, brakeShoe, fitUV, roundedBox, TK } = S;
+  const { SM, part, BX, CY, tube, steps, brakeHose, brakeShoe } = S;
   const d = veh.def, Lb = d.Lb, H = Lb / 2, fr = part(g, 'ostoja'), under = part(g, 'podwozie');
   for (const sz of [1, -1]) BX(fr, SM.iron, Lb - 0.36, 0.3, 0.14, 0, y(1.12), sz * 1.05, 0.012, 3);
   for (const sx of [1, -1]) BX(fr, SM.iron, 0.18, 0.44, 2.92, sx * (H - 0.09), y(1.08), 0, 0.02, 0.8);

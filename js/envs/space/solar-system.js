@@ -59,17 +59,6 @@ export function orbitPoint(a, b, inc, node, angle, out){
   return out;
 }
 
-// Where a fixed body sits right now — a pure function of wall-clock time,
-// independent of any per-client state (no spawn epoch to track).
-export function bodyPosAt(slot, tSeconds, out){
-  const b = SOLAR_BODY_BY_SLOT[slot];
-  return orbitPoint(b.a, b.b, b.inc, b.node, b.phase + b.speed * tSeconds, out);
-}
-
-export function nowSimTime(){
-  return Date.now() / 1000;
-}
-
 // The player-station ring (orbit 4) — a fixed plane, not a body. Each
 // player's station sits at one static point on it (see
 // station/station.js#angleFromClientId) rather than continuously orbiting

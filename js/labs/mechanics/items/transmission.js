@@ -41,7 +41,7 @@ export const TRANSMISSION = [
       const sl = MK.slider({ len: 0.06, w: 0.04, h: 0.03, travel: 2 * r + 0.02 });
       sl.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)));
       sl.position.set(xr + sl.userData.pin.x, 0, l); g.add(sl);
-      const d = createDrive(), ec = d.add({ id: 'c', J: 0, frame: { o: new THREE.Vector3(), axis: X, ref: Y } }), es = d.add({ id: 's', J: 0, dof: 'lin', frame: { o: new THREE.Vector3(xr, 0, l), axis: new THREE.Vector3(0, 0, 1), ref: Y } });
+      const d = createDrive(); d.add({ id: 'c', J: 0, frame: { o: new THREE.Vector3(), axis: X, ref: Y } }); const es = d.add({ id: 's', J: 0, dof: 'lin', frame: { o: new THREE.Vector3(xr, 0, l), axis: new THREE.Vector3(0, 0, 1), ref: Y } });
       d.connect('c', 'b', 's', 'pin', 'crank', { r, l }); d.solve('c');
       const lam = r / l, A = new THREE.Vector3(), B = new THREE.Vector3();
       return { group: g, update: (t) => { d.pose(t); disc.userData.spin.rotation.x = t; sl.userData.slide.position.y = es.theta; pin.getWorldPosition(A); g.worldToLocal(A).setX(xr); rod.userData.pose(A, B.set(xr, 0, l + es.theta)); },

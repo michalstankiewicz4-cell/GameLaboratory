@@ -1,5 +1,5 @@
 // RoadKit — pojazdy drogowe z prawdziwego świata (1 jednostka = 1 m; początek: ziemia pod środkiem, +Y w górę, +Z przód,
-// +X lewa strona — strona kierowcy). Moduł ES z three r186 (vendor), także jako window.RoadKit dla laboratoriów.
+// +X lewa strona — strona kierowcy). Moduł ES z three (vendor), także jako window.RoadKit dla laboratoriów.
 // buildVehicle(id, { paint, plate }) → { def, group, body, wheels, door, parts, materials, update(t, dt, opts), setPaint, dispose }
 //   update: opts.speed (m/s), steer (-1..1, dodatni w lewo), contact(x, z) — wysokość podłoża pod punktem pojazdu
 //   względem jego początku, lights, brake, indicator ('left' | 'right' | 'hazard'), work (0..1 — drzwi kierowcy).

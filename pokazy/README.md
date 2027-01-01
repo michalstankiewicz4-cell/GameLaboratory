@@ -3,7 +3,7 @@
 Dwadzieścia osobnych scen w przeglądarce, zrobionych przez Claude'a w grudniu 2026 (większość powstała jako artefakty).
 
 **Osobne projekty w osobnym folderze** (właściciel, 2026-12-24), tak jak [`kraina-wulkanu/`](../kraina-wulkanu/README.md): nic tu nie korzysta
-z plików GameLaboratory, a GameLaboratory z niczego stąd. Pokazy mają własny wygląd i własne three.js (r180 w `lib/three-0.180/`, „Skraj lasu” r187 w `lib/three-0.187/`; GameLaboratory ma r186).
+z plików GameLaboratory, a GameLaboratory z niczego stąd. Pokazy mają własny wygląd i własne three.js (r188 w `lib/three-0.188/`, „Ostatni termin” jeszcze r180 w `lib/three-0.180/`; GameLaboratory ma r188).
 Glob i widok „UI” na stronie startowej tylko do nich prowadzą (wpisy w `js/start/globe/places.js` i `ui/data/catalog.js`, kategoria „Pokazy”), w nowym oknie.
 
 Skopiowane z poligonu (Tornado.io `9857342`) 2026-12-28 („Krew w powiększeniu” osobno, tego samego dnia; dalej rozwijana już tylko tutaj). Różnice wobec kopii: nazwy zapisów w przeglądarce (`gameLab.pokazy.…`), adresy w opisie,

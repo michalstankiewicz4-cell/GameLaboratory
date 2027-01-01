@@ -1,6 +1,5 @@
 // ShipKit · util — małe narzędzia proceduralne: losowanie z ziarnem, szum wartości i fBm, płótno, piksele.
 // Część ShipKit (js/models/ships-space/shipkit.js — API i definicje statków); moduł ES, wspólne THREE z three-global.js.
-import { THREE } from '../../../core/three-global.js';
 import { valueNoise } from '../../../core/noise.js';   // szum wartości (js/core/noise.js)
 
 // =====================================================================

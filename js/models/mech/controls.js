@@ -131,7 +131,7 @@ export function potentiometer({ ohms = 10000, taper = 'lin', knob = 'black' } = 
 /* ---------------- przycisk 22 mm ---------------- */
 // chwilowy albo z podtrzymaniem, styk NO (zwierny) albo NC (rozwierny), podświetlenie; obudowa jednootworowa
 export function pushButton({ color = 'green', mode = 'momentary', contact = 'NO', lit = false, mushroom = false } = {}) {
-  const Pm = plastics(), M = materials(), g = new THREE.Group();
+  const Pm = plastics(), g = new THREE.Group();
   const box = enclosure({ w: 0.07, h: 0.07, d: 0.065, mat: 'grey' }); g.add(box);
   const f = box.userData.front, pivot = new THREE.Group(); pivot.position.copy(f); g.add(pivot);
   const bezel = mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.006, 40).rotateX(Math.PI / 2), Pm.chrome); bezel.position.z = 0.003; pivot.add(bezel);
@@ -301,13 +301,13 @@ export function selector({ positions = 'I-0-II', spring = false, handle = 'short
   const mk = mesh(new THREE.BoxGeometry(0.0015, 0.006, 0.0006), Pm.white); mk.position.set(0, hl / 2 - 0.004, 0.0148); kn.add(mk);
   for (const o of [disc, hnd, mk]) o.userData.control = 'selector';
   const P = three ? [['I', Math.PI / 4], ['0', 0], ['II', -Math.PI / 4]] : [['0', Math.PI / 4], ['I', -Math.PI / 4]];
-  let idx = three ? 1 : 0, ang = P[idx][1], down = false, side = 2;
+  let idx = three ? 1 : 0, ang = P[idx][1], side = 2;
   // klik: trójpołożeniowy przechodzi zawsze przez 0 (0 → I → 0 → II → 0 …), nie przeskakuje z I na II
   const api = {
     get pos() { return P[idx][0]; },
     set pos(v) { const i = P.findIndex((p) => p[0] === v); if (i >= 0) idx = i; },
-    press(c) { if (c !== 'selector') return; down = true; if (!three) idx = 1 - idx; else if (idx !== 1) { side = idx; idx = 1; } else idx = side === 0 ? 2 : 0; },
-    release() { down = false; if (spring) idx = three ? 1 : 0; }, drag() {},
+    press(c) { if (c !== 'selector') return; if (!three) idx = 1 - idx; else if (idx !== 1) { side = idx; idx = 1; } else idx = side === 0 ? 2 : 0; },
+    release() { if (spring) idx = three ? 1 : 0; }, drag() {},
     tick(dt) { ang += (P[idx][1] - ang) * Math.min(1, dt * 18); kn.rotation.z = ang; },
     save: () => ({ idx, side }), load(d) { if (P[d.idx]) idx = d.idx; if (d.side != null) side = d.side; },
   };

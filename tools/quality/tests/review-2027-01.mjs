@@ -1,0 +1,32 @@
+// Próby błędów znalezionych w przeglądzie całego kodu (2027-01-01): kod połknięty przez komentarz, łatki shaderów,
+// które nic nie zmieniały, bo fragment był już rozwinięty albo dopiero miał być wczytany. Każda na kodzie sprzed
+// naprawy (0.242.0) wykazuje błąd; R-05 pilnuje, że łatki pasują po każdej aktualizacji Three.js.
+export default async function tests(env) {
+  const { imp, THREE } = env;
+  const has = (g, x, z, r = 3) => { let n = 0; g.updateMatrixWorld(true); const v = new THREE.Vector3(); g.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (Math.hypot(v.x - x, v.z - z) < r) n++; } }); return n; };
+  const compile = (m) => { const S = THREE.ShaderLib.physical, sh = { uniforms: {}, vertexShader: S.vertexShader, fragmentShader: S.fragmentShader }; m.onBeforeCompile(sh, null); return sh.fragmentShader; };
+  return [
+    { id: 'R-01', name: 'platforma SUPER 300: każda noga ma swoją maszynownię podnoszenia', async run(t) {
+      const { build, DIM } = await imp('js/models/structures/offshore/super300.js'), k = build({ detail: 0.3 }); let jh = null;
+      (k.group || k).traverse((o) => { if (o.name === 'jack houses') jh = o; }); t.ok(jh, 'jest część „jack houses”');
+      for (const [x, z] of DIM.legs) { const n = has(jh, x, z, DIM.legW); t.ok(n > 0, `noga (${x.toFixed(0)}; ${z.toFixed(0)}): ${n} punktów maszynowni`); }
+    } },
+    { id: 'R-02', name: 'monitor na stojaku ma ramię między słupkiem a ekranem', async run(t) {
+      const { monitor } = await imp('js/models/mech/video/monitor.js'), g = monitor({ stand: 'floor', Hc: 1.2 }); let ok = false;
+      g.traverse((o) => { const p = o.geometry && o.geometry.parameters; if (p && p.width === 0.08 && p.height === 0.06) ok = true; }); t.ok(ok, `ramię ${ok ? 'jest' : 'brak'}`);
+    } },
+    { id: 'R-03', name: 'rany na skórze i łuskach z reliefem zmieniają szorstkość, metaliczność i normalne', async run(t) {
+      const { makeSurface } = await imp('js/render/skin/skinkit.js');
+      for (const kind of ['skin', 'scales', 'feathers']) { const s = makeSurface({ kind, relief: 'relief', wounds: 0.8, blood: 0.5 }, { res: 32 }), d = s.dress(new THREE.SphereGeometry(0.1, 8, 6)); let m = null; d.object.traverse((o) => { if (o.material) m = m || o.material; });
+        const f = compile(m); t.ok(/roughnessFactor = mix\(roughnessFactor, injR/.test(f) && /metalnessFactor \*= 1\.0 - texture2D\(tInj/.test(f) && /injN = texture2D\(tInjN/.test(f), `${kind}: szorstkość, metaliczność i normalne ran w shaderze`); d.dispose(); s.dispose(); }
+    } },
+    { id: 'R-04', name: 'ciecz dwuwarstwowa: przepuszczalność i barwa dolnej warstwy trafiają do shadera', async run(t) {
+      const { liquidMaterials } = await imp('js/render/chem/vessel-liquid.js'), f = compile(liquidMaterials().side);
+      t.ok(f.includes('mix(transmission, lqTrB, lqM)') && f.includes('mix(attenuationColor, lqAttB, lqM)'), 'transmisja i pochłanianie mieszane z dolną warstwą');
+    } },
+    { id: 'R-05', name: 'łatki oświetlenia pasują do fragmentów Three.js: przeświecanie, miękkie cienie słońca i lamp', async run(t) {
+      const { translucent } = await imp('js/render/translucency.js'), S = await imp('js/render/shadows.js'); const f = compile(translucent(new THREE.MeshPhysicalMaterial()));
+      t.ok(f.includes('uTranslOn > 0.0'), 'przeświecanie dołożone do światła bezpośredniego'); t.ok(S.SOFT_SHADOWS_READY, 'miękki cień słońca'); t.ok(S.LAMP_SHADOWS_READY, 'miękki cień lamp');
+    } },
+  ];
+}

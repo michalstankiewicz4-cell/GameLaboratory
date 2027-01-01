@@ -35,7 +35,7 @@ export function normalizeSaveSettings(d) {
 export const saveSettingsOf = (scene) => (scene && scene.save) || { ...SAVE_DEFAULTS, auto: SAVE_DEFAULTS.auto.slice() };
 
 // klucz: identyfikator uid sceny (scena z „Nowa scena”) — zmiana nazwy nie gubi zapisów, a dwie sceny o tej samej nazwie
-// nie dzielą slotów; scena bez uid (gotowe sceny, starsze pliki) — nazwa (małe litery, myślniki)
+// nie dzielą slotów; scena bez uid (starsze pliki) — nazwa (małe litery, myślniki)
 export const sceneKey = (scene) => (scene && /^[a-z0-9]{1,16}$/.test(scene.uid || '') ? '~' + scene.uid : String((scene && scene.name) || 'scene').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'scene');
 

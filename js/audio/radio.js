@@ -17,7 +17,6 @@ export const STATIONS = [
   { id: 'paradise', name: 'Radio Paradise', genre: 'eclectic', url: 'https://stream.radioparadise.com/mp3-128' },
   { id: 'radio357', name: 'Radio 357', genre: 'PL, rock, pop', url: 'https://stream.rcs.revma.com/ye5kghkgcm0uv' },
 ];
-export const STATION_HOSTS = 'https://*.somafm.com https://*.radioparadise.com https://*.rcs.revma.com';
 
 export function createRadio({ out = null } = {}) {
   const mx = mixer();

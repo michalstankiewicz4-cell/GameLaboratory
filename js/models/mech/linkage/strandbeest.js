@@ -72,7 +72,7 @@ export function buildStrandbeest({ scale = 1.5, ground = () => 0, x0 = 0, z0 = 0
   const foot = -legPose(0).H[1] * k, axisY = ground(x0, z0) + foot + FOOT.r + 0.01;
   const N = 6, pitch = 0.42 * scale / 1.5, zs = Array.from({ length: N }, (_, i) => z0 + (i - (N - 1) / 2) * pitch);
   const phases = [0, 120, 240, 60, 180, 300].map((d) => d * Math.PI / 180);
-  const parts = [], pins = [], Z = (z) => z;
+  const parts = [], pins = [];
   const W = (pt2, side, z) => { const p = P(pt2, side); return [p[0], p[1] + axisY, z]; };
 
   // --- wał korbowy z wirnikami (jedna bryła) ---

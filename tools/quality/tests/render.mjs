@@ -137,7 +137,7 @@ export default async function tests(env) {
       }
     } },
     { id: 'skin-relief', name: 'SkinKit: relief skóry i ran oświetlony z dobrej strony', async run(t) {
-      const { readFileSync } = await import('node:fs'), src = readFileSync(new URL('../../../js/render/skin/skinkit.js', import.meta.url), 'utf8');
+      const { readFileSync } = await import('node:fs'), src = ['maps', 'injuries'].map((f) => readFileSync(new URL(`../../../js/render/skin/skinkit/${f}.js`, import.meta.url), 'utf8')).join('');
       t.ok((src.match(/ny = \(hd - hu\)/g) || []).length === 2 && !/ny = \(hu - hd\)/.test(src), 'normalna w y to spadek wysokości w stronę większego v (skóra i rany)');
     } },
   ];

@@ -15,7 +15,7 @@ import { buildAtom } from '../../models/atoms/atom.js';
 import { buildAccelerator, buildPart, PARTS, disposeModel } from '../../models/accelerator/index.js';
 import { loadNuclides, DECAY } from '../../behaviors/nuclear/nuclides.js';
 import { bombard, collide, mainChain } from '../../behaviors/nuclear/reaction.js';
-import { drawNuclideChart, DECAY_COLORS, decayClass } from '../../render/atoms/table.js';
+import { drawNuclideChart, DECAY_COLORS } from '../../render/atoms/table.js';
 import { makeMaterial, PRESETS } from '../../render/materials/matkit.js';
 import { metricUV } from '../../render/materials/metric-uv.js';
 

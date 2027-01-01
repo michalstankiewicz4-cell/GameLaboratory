@@ -15,7 +15,7 @@ const BUSY = ['pLoad', 'pSampleGo', 'scriptBuild', 'docRun', 'boardBtn'];   // p
 export async function record() {
   if (F.rec) return null;
   if (!canRecord()) { $('recMsg').textContent = tx('Ta przeglądarka nie ma WebCodecs — nagrywanie działa w Chrome, Edge i Firefox 130+.', 'This browser has no WebCodecs — recording works in Chrome, Edge and Firefox 130+.'); return null; }
-  const { w, h } = frameSize(+S.recW, ASPECTS[F.P.aspect].a), fps = F.P.fps, n = Math.max(1, Math.round(F.total * fps));
+  const { w, h } = frameSize(+S.recW, ASPECTS[F.P.aspect].a), fps = F.P.fps;
   const ac = new AbortController(); F.rec = { abort: () => ac.abort() };
   const was = { T: F.T, playing: F.playing };
   F.playing = false; $('recGo').disabled = true; $('recBar').disabled = true; $('recStop').disabled = false; for (const b of BUSY) $(b).disabled = true; $('recLink').hidden = true; prog.hidden = false;

@@ -2,7 +2,6 @@
 // latarnie, znaki, słupki, barierki, ekrany, pikietaż, parkingi, wiadukty, tunele, rampa, kładki, przejście podziemne.
 // Modele stojące na ziemi (y = 0) mają opts.ground 0 — nikt ich nie ogląda spod gruntu; pod ziemią (rampa, przejście
 // podziemne) — bez tego. planeEps 1 cm.
-import * as THREE from '../../../vendor/three/three.module.js';
 import { countDraw } from './common.js';
 import * as K from '../../../js/models/streets/streetkit.js';
 

@@ -3,7 +3,7 @@
 import { val, hilo, face } from '../../behaviors/land/cards/cards.js';
 import { total } from '../../behaviors/land/cards/odds.js';
 import { T, num } from '../building-materials/lang.js';
-const sg = (v, d = 0) => { const q = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v; return `${q > 0 ? '+' : q < 0 ? '−' : ''}${num(Math.abs(q), d)}`; }, pc = (v) => `${num(v * 100)}%`, name = (v) => (v === 1 ? T('as', 'an ace') : String(v)), shows = (v) => (v === 1 ? T('asa', 'an ace') : v === 10 ? T('dziesiątkę', 'a ten') : String(v));
+const sg = (v, d = 0) => { const q = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v; return `${q > 0 ? '+' : q < 0 ? '−' : ''}${num(Math.abs(q), d)}`; }, pc = (v) => `${num(v * 100)}%`, shows = (v) => (v === 1 ? T('asa', 'an ace') : v === 10 ? T('dziesiątkę', 'a ten') : String(v));
 export const sumText = (cards) => { const v = cards.map(val), [t, s] = total(v); return `${t} (${v.map((x) => (x === 1 ? T('as', 'ace') : x)).join(' + ')})${s && t < 21 ? T(', miękkie', ', soft') : ''}`; };
 /** co robią przyciski — drugi wiersz na przycisku */
 export const DOES = { hit: T('jeszcze jedna karta', 'one more card'), stand: T('dość, gra krupier', 'enough, dealer plays'), double: T('stawka ×2 i jedna karta', 'bet ×2, one card'), split: T('dwie osobne ręce', 'two separate hands'), insure: T('pół stawki na dziesiątkę', 'half a bet on a ten'), skip: T('gram dalej', 'play on') };

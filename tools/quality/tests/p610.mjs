@@ -1,4 +1,4 @@
-// Próby naprawionych błędów: przegląd P-610–P-852 (docs/history/audits/p610-p647.md … p798-p852.md, naprawione w 0.240.0).
+// Próby naprawionych błędów: przegląd P-610–P-852 (docs/history/audits/p610-p647.md … p798-p852.md, naprawione w 0.242.0).
 // Każda próba na kodzie sprzed naprawy (0.239.0) wykazuje błąd. Błędy samych stron (kolejność żądań, okna) — pages.mjs.
 import { square, part, copy } from './env.mjs';
 
