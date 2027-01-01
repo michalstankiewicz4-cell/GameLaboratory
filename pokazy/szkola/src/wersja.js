@@ -1,6 +1,7 @@
 // Wersja gry i lista zmian widoczna na ekranie startowym. Ten sam numer stoi w ui/data/versions.js (pilnuje tego test).
-export const WERSJA = '0.17.1';
+export const WERSJA = '0.17.2';
 export const ZMIANY = [
+  ['0.17.2', '2027-01-01', ["Z rogu sali gimnastycznej zniknęła czarna dziura.", "The black hole in the corner of the gym is gone."]],
   ['0.17.1', '2027-01-01', ["Smugi światła są też w sali gimnastycznej i nie znikają na słabszej karcie. Daleka ściana nie świeci już, gdy słońce na nią nie pada.", "Light shafts now show in the gym too, and no longer disappear on a weaker card. A distant wall no longer glows when the sun is not on it."]],
   ['0.17.0', '2027-01-01', ["Obraz jak z kamery nasobnej. W menu pod Esc jest pięć osobnych przełączników: ruch kamery, rozmycie w ruchu, obiektyw, matryca i barwy.", "A picture like the one from a body camera. The Esc menu has five separate switches: camera movement, motion blur, lens, sensor and colours."]],
   ['0.16.0', '2027-01-01', ["Nowe światło. Słońce i lampy odbijają się od podłóg, ścian i mebli, każda bliska lampa rzuca miękki cień, a w kątach jest ciemniej. Podłogi, drewno, płytki i tynk mają nowy, ostrzejszy wygląd. W pogodny dzień lampy w salach z oknami są zgaszone. Obraz mniej migocze w ruchu, a na słabszej karcie gra sama upraszcza światło.", "New lighting. Sunlight and lamps bounce off floors, walls and furniture, every nearby lamp casts a soft shadow, and corners are darker. Floors, wood, tiles and plaster have a new, sharper look. On a clear day the lamps in rooms with windows are off. The picture flickers less in motion, and on a weaker card the game simplifies the lighting by itself."]],

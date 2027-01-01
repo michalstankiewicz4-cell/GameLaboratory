@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.17.2
+
+- Czarna dziura w rogu sali gimnastycznej: wstępna głębia rysowała wspólną siatkę osób w punkcie 0,0,0. Rzeczy z kształtem liczonym w shaderze już do niej nie trafiają.
+
 ## 2027-01-01 — Ostatni termin 0.17.1
 
 - Smugi światła w sali gimnastycznej (liczyły się tam z siłą 10%); automat jakości już ich nie wyłącza.
