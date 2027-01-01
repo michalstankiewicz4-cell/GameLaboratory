@@ -1,5 +1,13 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.19.0
+
+- **Naprawy** (właściciel): pan Henryk podnosi przewrócone szafy, wstawia nowe meble, szyby i drzwi, muruje dziury, kładzie nowe dywany i wiesza tablice.
+- **Sprzątanie** (właściciel): pani Danuta zamiata gruz i połamane stoły, odstawia krzesła, a po pożarze otwiera okna i zamyka je, gdy dym zejdzie.
+- O szkodzie trzeba wiedzieć: widzą ją sami, dzwoni nauczyciel albo ktoś z obsługi, student mówi komuś z kadry, a po pożarze strażacy.
+- Kto miał iść w miejsce, na którym już stoi, nie zatrzymuje gry błędem.
+- Pomysły na później, na początek przedmioty w rękach i dokładniejsze zeznania: `szkola/docs/do-zrobienia.md`.
+
 ## 2027-01-01 — Ostatni termin 0.18.0
 
 - **Dym zostaje w sali** (właściciel): warstwa pod sufitem schodzi coraz niżej, przez zamknięte drzwi sączą się tylko smużki ze szpar, a całkiem znika dopiero po wywietrzeniu. Przechodzi otwartymi drzwiami i klatką schodową.

@@ -79,7 +79,7 @@ Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy
 | 2. zagrożenie | ucieczka, alarm, uwięzienie, zacięty zamek |
 | 3. ratunek i służba | gaszenie, wyprowadzanie grupy, otwieranie drzwi uwięzionym, pomoc rannym, rozdzielanie bójki |
 | 4. pilne | bójka, zgłoszenie, przesłuchanie, pilna toaleta |
-| 5. obowiązki | zajęcia, umówione spotkanie, powrót do domu, czekanie na przesłuchanie, kara, donos, sprawdzanie hałasu, rozmowa u dziekana, mokra podłoga, praca, sprzątanie |
+| 5. obowiązki | naprawy, zajęcia, umówione spotkanie, powrót do domu, czekanie na przesłuchanie, kara, donos, sprawdzanie hałasu, rozmowa u dziekana, mokra podłoga, praca, sprzątanie |
 | 6. potrzeby | toaleta, szatnia, przebieranie, bufet, kanapka |
 | 7. czas wolny | ciekawość, kłótnia, dziekanat, ksero, nauka, odpoczynek, rozmowa |
 
@@ -231,6 +231,14 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 - Radiowóz i karetki są na miejscu 5–10 minut (czasu gry) po wezwaniu, każde losowane osobno.
 - Po każdą ofiarę przyjeżdża osobna karetka z lekarzem i dwojgiem ratowników; naraz stoją najwyżej cztery.
 
+## Naprawy i sprzątanie (`src/naprawy.js`)
+
+- **Pan Henryk** podnosi przewrócone meble, wstawia nowe w miejsce rozbitych i nadpalonych, szyby i drzwi, muruje dziury, kładzie tynk i nowe dywany, wiesza tablice i zasypuje dołki. Po nowe rzeczy najpierw idzie do warsztatu.
+- **Pani Danuta** zamiata gruz, odstawia krzesła i wietrzy po pożarze; gdy dym zejdzie, zamyka okna. Gdy jednego z nich nie ma, drugie robi wszystko.
+- **Skąd wiedzą**: sami to zobaczyli (wyłamane drzwi widać z korytarza), zadzwonił nauczyciel albo ktoś z obsługi, albo strażacy powiedzieli, gdzie się paliło. Student mówi o szkodzie temu z kadry, kogo spotka.
+- **Kiedy nie wchodzą**: w sali trwają albo za cztery minuty zaczynają się zajęcia, pali się, leży tam ktoś ranny albo zmarły, albo pracuje policja.
+- **Czas**: od 8 sekund za krzesło, 40 za regał, 90 za szybę, 2 minuty za drzwi, do 4 minut za dużą dziurę w murze. Zwykła sala jest cała po około pół godzinie.
+
 ## Ogień, woda i alarm (`src/zniszczenia.js`, `src/woda.js`, `src/alarm.js`)
 
 - **Dym** (`src/dym.js`) zbiera się pod sufitem i schodzi coraz niżej. Przez zamknięte drzwi sączy się tylko szparami, więc w zamkniętej sali zostaje zawsze co najmniej piąta część. Znika całkiem dopiero po wywietrzeniu: otwartym oknem, wybitą szybą, dziurą w murze albo drzwiami na dwór. Otwarte drzwi przepuszczają go dopiero, gdy zejdzie poniżej nadproża, a klatka schodowa ciągnie go w górę.
@@ -251,5 +259,5 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 
 - Rano wszyscy przychodzą od nowa: bójki, kolejki i rozmowy z wczoraj znikają, krany są zakręcone, podłogi suche, zamki czyste, kieszenie i kurtki świeże.
 - Zapisują się: dzień, kto nie żyje i kto jest zatrzymany, złoczyńca i jego cele, relacje, poznane sekrety, ślady, notatki, oceny, zachowanie, pieniądze, dług, narzędzia, fiolki, guma i plecak.
-- Zniszczenia też się zapisują: dym, dywany, otwarte okna, szyby, drzwi, szyldy, rozbite, przewrócone, przypalone i przestawione meble, dziury w murze, dołki w trawniku i gruz. Budynku nikt nie naprawia aż do nowego tygodnia.
+- Zniszczenia też się zapisują: dym, dywany, otwarte okna, szyby, drzwi, szyldy, rozbite, przewrócone, przypalone i przestawione meble, dziury w murze, dołki w trawniku i gruz. Czego nie zdążono naprawić jednego dnia, to czeka na następny.
 - Gdy w przeglądarce brakuje miejsca, najpierw nie zapisuje się gruz, a potem zniszczenia; reszta zapisu zostaje.

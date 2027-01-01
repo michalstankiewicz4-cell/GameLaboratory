@@ -19,7 +19,7 @@ export const on = { mandat: () => {}, bojkaJa: () => {} };
 const DUZY = 5, odl = (a, o) => hyp(a.p.x - o.x, a.p.z - o.z) + Math.abs(a.p.y - o.y) * 4, wolna = (a, k) => !a.pol && !a.jail && !maPlan(a) && !(a.held > 0) && przerwie(a, k), pietro = (y) => Math.round(y / H) * H;
 const skoncz = (a, zm = null) => { a.cel = a.steps = a.step = a.path = null; a.p.pose = 'stoi'; a.p.prop = null; a.zm = zm; };
 /** miejsce o krok od punktu, od strony osoby, która tam idzie */
-function obok(a, o, d = 1.1) { const l = levelOf(o.y + .1), g0 = Math.atan2(a.p.x - o.x, a.p.z - o.z); for (let i = 0; i < 12; i++) { const g = g0 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * .52, x = o.x + Math.sin(g) * d, z = o.z + Math.cos(g) * d; if (wolne(l, x, z)) return [x, z]; } return [o.x, o.z]; }
+export function obok(a, o, d = 1.1) { const l = levelOf(o.y + .1), g0 = Math.atan2(a.p.x - o.x, a.p.z - o.z); for (let i = 0; i < 12; i++) { const g = g0 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * .52, x = o.x + Math.sin(g) * d, z = o.z + Math.cos(g) * d; if (wolne(l, x, z)) return [x, z]; } return [o.x, o.z]; }
 
 /* ---------- pożar ---------- */
 const odloz = (a) => { const s = a.gasnica.s; s.gaz = a.gasnica.gaz; s.jest = true; s.m.visible = true; a.gasnica = null; if (a.p.prop === 'gasnica') a.p.prop = null; };

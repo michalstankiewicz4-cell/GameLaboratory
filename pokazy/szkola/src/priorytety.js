@@ -12,7 +12,7 @@ export const PRIO = {
   // 4. pilne
   bije: 69, zglasza: 68, zeznaje: 66, wcPilne: 64,
   // 5. obowiązki i umówione sprawy
-  zajecia: 59, zbrodnia: 58, spotkanie: 58, dom: 57, kara: 56, czekaZeznania: 57, odetka: 55, zawiadamia: 54, donosi: 53, sprawdza: 52, dywanik: 51, naZajecia: 50, mokro: 46, praca: 45, obchod: 45, mycie: 44,
+  zajecia: 59, zbrodnia: 58, spotkanie: 58, dom: 57, kara: 56, czekaZeznania: 57, odetka: 55, zawiadamia: 54, donosi: 53, sprawdza: 52, dywanik: 51, naZajecia: 50, naprawa: 47, mokro: 46, praca: 45, obchod: 45, mycie: 44,
   // 6. potrzeby
   wc: 37, szatnia: 36, przebiera: 36, bufet: 34, kanapka: 33,
   // 7. czas wolny

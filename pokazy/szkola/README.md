@@ -4,7 +4,7 @@ Gra 3D z widokiem z oczu, tylko dla dorosłych (18+), czarna komedia po polsku i
 i sekrety, a jedna z nich, za każdym razem inna, planuje zbrodnię. Możesz ją znaleźć, zignorować albo sam zostać złoczyńcą. Trucizny mają zmyślone nazwy i działanie.
 
 - Otwórz: `pokazy/szkola/index.html` (przez serwer, nie wprost z dysku: kod to moduły ES). Potrzebny WebGL 2.
-- Zasady i liczby: [docs/zasady.md](docs/zasady.md). Budowa kodu, dodawanie rzeczy i testowanie: [docs/kod.md](docs/kod.md).
+- Zasady i liczby: [docs/zasady.md](docs/zasady.md). Budowa kodu, dodawanie rzeczy i testowanie: [docs/kod.md](docs/kod.md). Pomysły na później: [docs/do-zrobienia.md](docs/do-zrobienia.md).
 - Historia wersji: „Co nowego” na ekranie startowym (`src/wersja.js`) i [../CHANGELOG.md](../CHANGELOG.md).
 
 ## Dzień na wydziale

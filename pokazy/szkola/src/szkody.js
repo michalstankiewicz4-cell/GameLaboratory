@@ -12,10 +12,17 @@ const cm = (x) => Math.round(x * 100) / 100, ty = (x) => Math.round(x * 1000) / 
 /** woła się raz, gdy budynek stoi cały: zapamiętuje miejsca mebli i odcisk planu. Zapis z innego planu się nie przyda, bo numery znaczyłyby co innego */
 export function start() {
   let h = 7; const d = (x) => { h = Math.imul(h ^ Math.round(x * 100), 16777619) >>> 0; };
-  for (const o of ITEMS) { START.set(o, { x: o.x, y: o.y, z: o.z, hp: o.hp }); d(o.x); d(o.y); d(o.z); for (const c of o.kind) d(c.charCodeAt(0)); }
+  for (const o of ITEMS) { const m = new THREE.Matrix4(); o.parts[0].getMatrixAt(o.i, m); const bryly = o.solid ? [o.solid] : solids[o.lv].filter((s) => !s.door && !s.wall && !s.mur && s.x1 - s.x0 < 2.4 && s.z1 - s.z0 < 2.4 && Math.abs((s.x0 + s.x1) / 2 - o.x) < .3 && Math.abs((s.z0 + s.z1) / 2 - o.z) < .3 && !Z.cudza(o, s)); START.set(o, { x: o.x, y: o.y, z: o.z, hp: o.hp, lv: o.lv, box: [...o.box], m, solid: o.solid, bryly }); d(o.x); d(o.y); d(o.z); for (const c of o.kind) d(c.charCodeAt(0)); }
   for (const L of [PANES, DOORS, SIGNS]) { d(L.length); for (const o of L) { d(o.x); d(o.y); d(o.z); } } for (const w of WALLS) for (const x of [w.c, w.a0, w.a1, w.y0, w.y1, w.holes.length]) d(x); odcisk = h;
 }
 const mebel = (o) => o.kind !== 'coat' && !o.held;
+export const poczatek = (o) => START.get(o), ruszony = (o) => { const s = START.get(o); return !!s && !o.fly && Math.hypot(o.x - s.x, o.y - s.y, o.z - s.z) > .15; }, przypalony = (o) => o.left < o.fuel * .96 && !o.fire; export { mebel };
+/** mebel wraca cały na swoje miejsce */
+export function postaw(o) {
+  const s = START.get(o); if (!s) return; const L = solids[o.lv]; if (o.solid) { const i = L.indexOf(o.solid); if (i >= 0) L.splice(i, 1); }
+  Object.assign(o, { x: s.x, y: s.y, z: s.z, lv: s.lv, hp: s.hp, box: [...s.box], dead: false, lezy: false, lot: null, heat: 0, fire: 0, left: o.fuel, solid: s.solid }); c0.set(o.col || '#ffffff'); for (const I of o.parts) { I.setMatrixAt(o.i, s.m); I.instanceMatrix.needsUpdate = true; I.setColorAt(o.i, c0); I.instanceColor.needsUpdate = true; }
+  for (const b of s.bryly) if (!solids[s.lv].includes(b)) solids[s.lv].push(b); dirty[s.lv] = dirty[o.lv] = true; Z.on.zajete(...s.box);
+}
 /** macierz mebla jako położenie i obrót */
 const poza = (o) => { o.parts[0].getMatrixAt(o.i, m4); m4.decompose(v, Q, s1); return [...v.toArray().map(ty), ...Q.toArray().map(ty)]; };
 export function zapisz() {

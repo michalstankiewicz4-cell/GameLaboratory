@@ -18,6 +18,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `powierzchnie.js`, `tekstury.js` | parkiet, deska, ciemne drewno, drzwi, płytki i tynk liczone na karcie; pozostałe wzory rysowane na płótnie |
 | `swiatlo.js` | światło w materiałach: słońce, niebo, okna, lampy; `lit(materiał, …)` dla każdej rzeczy w scenie |
 | `woksele.js`, `promienie.js`, `odbite.js` | światło odbite: siatka budynku, promienie i sondy, kod wspólny shaderów |
+| `naprawy.js` | co jest zepsute i kto to naprawia; skąd o tym wiadomo |
 | `dym.js`, `dywany.js` | dym w strefach i jego przepływ; pola dywanów, ich spalenie i materiał |
 | `nasobna.js` | kamera nasobna: ruch ciała, przełączniki i ich zapis |
 | `cienie.js` | cienie lamp (16 naraz) i słońca |
@@ -61,7 +62,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 ## Światło i obraz
 
 - **Skąd światło.** Lampy i słońce liczy materiał (`swiatlo.js`), a światło odbite promienie: najpierw po głębi ekranu, dalej po siatce budynku (`woksele.js`: 12,5 cm wewnątrz, 37,5 cm na dziedzińcu), a w sali gimnastycznej i szatniach proste światło pokoju.
-- **Siatka a zniszczenia.** `Z.on.wolne` i `C.on.wolne` robią w siatce miejsce po dziurze w murze, zniszczonym albo przewróconym meblu. Nowy rodzaj zniszczenia też ma to wołać. Nowych brył siatka nie dostaje (gruz i leżący regał nie zasłaniają światła odbitego, cień rzucają zwykły).
+- **Siatka a zniszczenia.** `Z.on.wolne` i `C.on.wolne` robią w siatce miejsce po dziurze w murze, zniszczonym albo przewróconym meblu. Nowy rodzaj zniszczenia też ma to wołać, a naprawa woła `Z.on.zajete`. Każde zniszczenie potrzebuje też wpisu w `lista()` w `naprawy.js`. Nowych brył siatka nie dostaje (gruz i leżący regał nie zasłaniają światła odbitego, cień rzucają zwykły).
 - **Cień słońca.** Mapa obejmuje 52 × 52 m. Środek (`srodek` w `swiatlo.js`) zależy od miejsca gracza: cały budynek, sala gimnastyczna albo okolica gracza na dworze. Wnętrze poza mapą jest bez słońca. Nowa bryła obok budynku potrzebuje wpisu w `srodek` i w smugach (`in_` w `obraz.js`).
 - **Cienie lamp.** 16 najbliższych lamp ma cień. Odświeża się jedna na dwie klatki, tylko tam, gdzie ktoś idzie, ruszają się drzwi albo się pali (`ruchLampy` w `gra.js`).
 - **Osoby** mają kształt liczony w shaderze. Rysują się poza wstępną głębią, w cieniach swoim `customDepthMaterial`, a przezroczystość .5 mówi TAA, że punkt się rusza. Tak samo trzeba zrobić z każdą nową rzeczą z `vert` albo `vHead`.

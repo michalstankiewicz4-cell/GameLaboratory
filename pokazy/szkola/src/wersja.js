@@ -1,6 +1,7 @@
 // Wersja gry i lista zmian widoczna na ekranie startowym. Ten sam numer stoi w ui/data/versions.js (pilnuje tego test).
-export const WERSJA = '0.18.0';
+export const WERSJA = '0.19.0';
 export const ZMIANY = [
+  ['0.19.0', '2027-01-01', ["Ktoś wreszcie naprawia to, co zniszczone. Pan Henryk podnosi szafy, wstawia nowe meble, szyby i drzwi i muruje dziury, a pani Danuta zamiata gruz i wietrzy po pożarze. Wiedzą tylko o tym, co sami zobaczyli albo co ktoś im powiedział.", "Someone finally repairs the damage. Henryk lifts bookcases, puts in new furniture, windows and doors and bricks up holes, while Danuta sweeps up debris and airs rooms after a fire. They only know what they have seen themselves or been told."]],
   ['0.18.0', '2027-01-01', ["Dym z pożaru zbiera się pod sufitem i w zamkniętej sali zostaje, dopóki ktoś jej nie wywietrzy. Przez zamknięte drzwi sączy się tylko szparami. Okna otwierają się razem z ramą. Dywany też się palą i zostaje po nich zwęglona plama.", "Smoke from a fire gathers under the ceiling and stays in a closed room until someone airs it. It only seeps through the gaps of a closed door. Windows open together with their frames. Carpets burn too and leave a charred patch."]],
   ['0.17.2', '2027-01-01', ["Z rogu sali gimnastycznej zniknęła czarna dziura.", "The black hole in the corner of the gym is gone."]],
   ['0.17.1', '2027-01-01', ["Smugi światła są też w sali gimnastycznej i nie znikają na słabszej karcie. Daleka ściana nie świeci już, gdy słońce na nią nie pada.", "Light shafts now show in the gym too, and no longer disappear on a weaker card. A distant wall no longer glows when the sun is not on it."]],
