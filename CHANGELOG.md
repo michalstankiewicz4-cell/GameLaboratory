@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.255.2 — 2027-01-01 (przeskoki obrazu przy rozglądaniu się)
+
+- Rozglądanie się myszą w grze (▶ Graj, `play.html`) nie przeskakuje już o kilkadziesiąt stopni: silnik bierze surowy ruch myszy, gdy przeglądarka go daje, i odrzuca pojedyncze fałszywe skoki, które zgłasza ona przy złapanym kursorze. Szybki obrót ręką działa jak dotąd (`js/core/mouse-look.js`, sposób z „Billboardu”). Próba R-07.
+- Edytor sceny 0.90.6, strona gry 0.5.9.
+
 ## Program 0.255.1 — 2027-01-01 (czarne krawędzie kafelków)
 
 - Wyostrzanie obrazu kamery nie robi już czarnych punktów i kresek obok bardzo jasnych odblasków (brzegi szkliwionych kafelków pod lampą w scenie „Pokój z kafelkami”): liczone jest teraz w ściśniętej jasności, zwykłe szczegóły wyostrza jak dotąd (`js/render/sea/look.js`).

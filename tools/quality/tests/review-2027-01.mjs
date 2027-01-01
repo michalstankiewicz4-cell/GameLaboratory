@@ -37,5 +37,10 @@ export default async function tests(env) {
         if (id === 'sand-lizard') t.ok(go('run', 0.6) < rest * 0.05, 'zwinka w biegu nie oddycha');
       }
     } },
+    { id: 'R-07', name: 'mysz przy złapanym kursorze: fałszywy skok przeglądarki odpada, prawdziwy szybki ruch przechodzi', async run(t) {
+      const { jumpFilter } = await imp('js/core/mouse-look.js'), play = (list) => { const f = jumpFilter(); let ms = 1000, x = 0; for (const d of list) { ms += 8; if (f.real(d, 0, ms)) x += d; } return x; };
+      const slow = Array(20).fill(3); t.ok(play([...slow, 240, ...slow]) === 120, 'skok o 240 px w spokojnym ruchu nie obraca'); t.ok(play([...slow, 400, -400, ...slow]) === 120, 'skok i powrót też nie');
+      const flick = [5, 15, 40, 80, 120, 120, 80, 30, 8]; t.ok(play(flick) === 498, 'szybki obrót przechodzi w całości'); t.ok(play(Array(12).fill(90)) >= 900, 'nagły, długi ruch gubi najwyżej dwie próbki');
+    } },
   ];
 }

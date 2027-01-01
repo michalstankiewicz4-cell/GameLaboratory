@@ -26,6 +26,7 @@ import { FX_KINDS } from '../render/effects/effects.js';
 import { createEndScreen } from './end-screen.js';
 import { collectSave, applySave } from './game-save.js';
 import { SLOT, createSaveStore, normalizeSave, oldKeysOf, saveSettingsOf, sceneKey } from '../scene/save.js';
+import { grabPointer, jumpFilter, samples } from '../core/mouse-look.js';
 import { onGestureEnd } from '../core/gesture.js';
 
 // store: { scene, selectedId } — scena (dane, js/scene/scene-data.js) i wybrany obiekt (nim steruje gracz; brak — pierwszy
@@ -266,11 +267,15 @@ export function createPlay(store, world, controls, actions, events) {
   // pierwsza osoba (zachowanie z firstPerson, np. chodzenie): kliknięcie widoku łapie wskaźnik (Esc go zwalnia), ruch myszy
   // obraca głowę; bez złapanego wskaźnika — przeciąganie
   let look = null, lookX = 0, lookY = 0;
-  cv.addEventListener('pointerdown', (e) => { if (look && e.button === 0 && !grabbed && document.pointerLockElement !== cv && cv.requestPointerLock) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* bez blokady: przeciąganie */ } } }, L);
+  cv.addEventListener('pointerdown', (e) => { if (look && e.button === 0 && !grabbed && document.pointerLockElement !== cv) grabPointer(cv); }, L);
+  const jumps = jumpFilter(), dropJumps = () => jumps.reset(); document.addEventListener('pointerlockchange', dropJumps, L);
   cv.addEventListener('pointermove', (e) => {
     if (!look || grabbed || (document.pointerLockElement !== cv && !(e.buttons & 1))) return;
-    if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;   // skok wskaźnika przy łapaniu (przeglądarka) — nie ruch ręki
-    const k = 0.0022 * settings.data.mouse.rotSens; lookX += e.movementX * k; lookY += e.movementY * k;
+    const k = 0.0022 * settings.data.mouse.rotSens, held = document.pointerLockElement === cv;
+    for (const q of held ? samples(e) : [e]) {   // fałszywe skoki przeglądarki przy złapanym wskaźniku — nie ruch ręki (js/core/mouse-look.js)
+      if (held ? !jumps.real(q.movementX, q.movementY, q.timeStamp) : Math.abs(q.movementX) > 250 || Math.abs(q.movementY) > 250) continue;
+      lookX += q.movementX * k; lookY += q.movementY * k;
+    }
   }, L);
   const letGo = (e) => { if (!grabbed || (e && e.pointerId !== finger)) return; grabbed.run.pointer('up'); grabbed = finger = null; controls.orbit.enabled = true; if (e) e.stopImmediatePropagation(); };
   const offGesture = onGestureEnd(cv, letGo, { capture: true });

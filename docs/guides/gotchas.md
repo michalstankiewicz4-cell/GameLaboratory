@@ -147,6 +147,10 @@ eclipse lighting):
   `onFocusLoss(fn)` — the window's `blur` or the tab hidden (`visibilitychange`).
 - Classic (non-module) scripts — `ui/shell/*.js`, the image lab, SDF Walkers' HUD, the sculpture exam — cannot import
   the helper; they listen to `pointerup` and `pointercancel` themselves.
+- **With the pointer locked, browsers sometimes report one false move of hundreds of pixels** (mostly Chrome and Edge on
+  Windows): the view jumps by tens of degrees. A plain limit (250 px) let most of them through. First-person looking goes
+  through `js/core/mouse-look.js`: `grabPointer(el)` asks for raw movement (`unadjustedMovement`, with a fallback),
+  `samples(e)` gives every coalesced sample and `jumpFilter().real(dx, dy, ms)` drops a sample that stands out from the last ones.
 - `tools/quality.mjs` flags a module that starts a gesture (`pointerdown` with `pointermove` or capture) without
   `onGestureEnd` or `pointercancel` (rule `input/gesture-cancel`).
 
