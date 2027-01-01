@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.256.0 — 2027-01-01 (Ostatni termin: basen)
+
+- Pokaz „Ostatni termin” 0.20.0. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.255.2 — 2027-01-01 (przeskoki obrazu przy rozglądaniu się)
 
 - Rozglądanie się myszą w grze (▶ Graj, `play.html`) nie przeskakuje już o kilkadziesiąt stopni: silnik bierze surowy ruch myszy, gdy przeglądarka go daje, i odrzuca pojedyncze fałszywe skoki, które zgłasza ona przy złapanym kursorze. Szybki obrót ręką działa jak dotąd (`js/core/mouse-look.js`, sposób z „Billboardu”). Próba R-07.

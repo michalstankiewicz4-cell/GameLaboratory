@@ -4,6 +4,7 @@ import { rng, hyp } from './rdzen.js';
 import { S, A, by, busy, cel, setT, fires } from './ludnosc.js';
 import { COURT } from './plan.js';
 import { GRUPY } from './obsada.js';
+import { sala } from './wf.js';
 import { prowadzi, dyzurny } from './grupy.js';
 import { przerwie, waznosc, PRIO } from './priorytety.js';
 import { uwieziona } from './zamki.js';
@@ -25,7 +26,7 @@ function prowadzacy(T, z) { T.held = 0; cel(T, 'wyprowadza', ['wyprowadza grupę
 export function start(jak) {
   if (S.alarm > 0) return; S.alarm = 1; S.zbiorka = undefined; S.brakuje = new Set(); S.liczone = {}; S.alarmJak = jak; S.alarmT = S.t; D.alarm(true);
   const Z = Object.values(S.zajecia).filter((z) => z.st === 'trwa');
-  for (const z of Z) { const T = by[z.w]; if (!busy(T) && (z.pole || T.room === z.r) && przerwie(T, 'wyprowadza')) prowadzacy(T, z); }
+  for (const z of Z) { const T = by[z.w]; if (!busy(T) && (z.pole || T.room === sala(z)) && przerwie(T, 'wyprowadza')) prowadzacy(T, z); }
   for (const a of A) { if (busy(a) || a.pol || a.cel?.k === 'wyprowadza') continue; setT(1 + q() * (a.role === 'student' ? 6 : 3), () => { if (S.alarm > 0) wyprowadz(a); }); }
   on.start(jak);
 }
@@ -47,7 +48,7 @@ let lT = 0;
 /** kończy się, gdy nic się nie pali i minęło dość czasu */
 export function krok(dt, pali) {
   if (!(S.alarm > 0)) return; S.alarm += dt;
-  if ((lT -= dt) < 0) { lT = 1; for (const a of A) { if (busy(a) || a.pol) continue; const c = a.cel; if (c?.k === 'wyprowadza' && !c.liczy) { const z = c.zbiorka, r = z.r, blisko = fires.some((f) => Math.abs(f.y - a.p.y) < 2 && hyp(f.x - a.p.x, f.z - a.p.z) < 5), sa = !z.pole && [...z.kto].some((b) => !busy(b) && b.room === r && b.cel?.k !== 'wola'); if (!sa && S.alarm - c.od2 > 3 || S.alarm - c.od2 > (blisko ? 6 : 45)) przedGrupe(a, c.grupy); }
+  if ((lT -= dt) < 0) { lT = 1; for (const a of A) { if (busy(a) || a.pol) continue; const c = a.cel; if (c?.k === 'wyprowadza' && !c.liczy) { const z = c.zbiorka, r = sala(z), blisko = fires.some((f) => Math.abs(f.y - a.p.y) < 2 && hyp(f.x - a.p.x, f.z - a.p.z) < 5), sa = !z.pole && [...z.kto].some((b) => !busy(b) && b.room === r && b.cel?.k !== 'wola'); if (!sa && S.alarm - c.od2 > 3 || S.alarm - c.od2 > (blisko ? 6 : 45)) przedGrupe(a, c.grupy); }
       /* kto dobiegł w bezpieczne miejsce, idzie na zbiórkę; kto dostał zajęcie mniej ważne niż alarm, też */
       else if (c?.k === 'ucieka' ? a.step?.jest : waznosc(a) < PRIO.alarm && c?.k !== 'alarm' && S.alarm > 8 && c?.why[0] !== 'szuka wyjścia') { if (c?.k === 'ucieka') idzie(a); else wyprowadz(a); } }
     if (S.alarm > 15) licz(); }

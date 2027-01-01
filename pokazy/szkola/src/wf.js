@@ -2,6 +2,7 @@
 import { PI, TAU, clamp, rng, hyp } from './rdzen.js';
 import { BY, GYM, COURT } from './plan.js';
 import { live } from './budynek.js';
+import * as PL from './plywanie.js';
 import { propAt } from './ludzie.js';
 import { S, A, by, idz, busy, cel } from './ludnosc.js';
 import * as D from './dzwiek.js';
@@ -10,9 +11,11 @@ const q = rng(Date.now() & 0xffffff);
 const SALA = { x0: GYM.x0 + 1.4, x1: GYM.x1 - 1.4, z0: 1, z1: 15, lap: [[-26, 3], [-3, 3], [-3, 13.6], [-26, 13.6]], sr: [-14, 8] };
 export const POLE = { x0: COURT.x0 + .6, x1: COURT.x1 - .6, z0: COURT.z0 + .6, z1: COURT.z1 - .6, lap: [[COURT.x0 + 1.5, COURT.z0 + 1], [COURT.x1 - 1.5, COURT.z0 + 1], [COURT.x1 - 1.5, COURT.z1 - 1], [COURT.x0 + 1.5, COURT.z1 - 1]], sr: [(COURT.x0 + COURT.x1) / 2, (COURT.z0 + COURT.z1) / 2], speak: [(COURT.x0 + COURT.x1) / 2, COURT.z0 + 4.2, 0] };
 export const teren = (z) => z.pole ? POLE : SALA, przeb = (a) => a.fem ? BY.przebK : BY.przebM;
-export const szereg = (z, i) => { const T = teren(z); return [T.sr[0] - 7.6 + (i % 16) * 1.0, T.sr[1] + (z.pole ? -.2 : 1.4) + (i >> 4) * 1.1]; };
+export const szereg = (z, i) => { if (z.bas) return PL.szereg(i); const T = teren(z); return [T.sr[0] - 7.6 + (i % 16) * 1.0, T.sr[1] + (z.pole ? -.2 : 1.4) + (i >> 4) * 1.1]; };
 /** czy gracz jest tam, gdzie trwa WF */
-export const naTerenie = (z, P) => z.pole ? P.room?.out && P.y < 1 && P.x > COURT.x0 - 3 && P.x < COURT.x1 + 3 && P.z > COURT.z0 - 3 && P.z < COURT.z1 + 1.4 : P.room === z.r;
+/** pomieszczenie, w którym naprawdę są te zajęcia: WF w planie jest „w sali”, a bywa na basenie */
+export const sala = (z) => z.bas ? BY.basen : z.r, strojNa = (z) => z.bas ? 'basen' : 'wf', wStroju = (a) => a.p.wear === 'wf' || a.p.wear === 'basen';
+export const naTerenie = (z, P) => z.pole ? P.room?.out && P.y < 1 && P.x > COURT.x0 - 3 && P.x < COURT.x1 + 3 && P.z > COURT.z0 - 3 && P.z < COURT.z1 + 1.4 : P.room === sala(z);
 export const wolneBoisko = () => !Object.values(S.zajecia).some((z) => z.pole && z.st !== 'koniec') && S.alarm <= 0, naBoisku = () => [POLE.x0 + 3 + q() * (POLE.x1 - POLE.x0 - 6), POLE.z0 + 2 + q() * (POLE.z1 - POLE.z0 - 4)];
 /** [od startu w sekundach gry, ćwiczenie, polecenie] */
 export const PLAN = [[0, 'linia', ['W szeregu zbiórka! Kto bez stroju, ten sędziuje.', 'Line up! No kit, you’re the referee.']], [240, 'bieg', ['Trzy okrążenia, spokojnym tempem. Ruszamy!', 'Three laps at an easy pace. Off you go!']], [900, 'pajace', ['Pajacyki, dwadzieścia. Ręce wysoko!', 'Twenty star jumps. Arms up!']], [1200, 'przysiady', ['Przysiady, piętnaście. Plecy prosto.', 'Fifteen squats. Backs straight.']], [1500, 'rzuty', ['Piłki w ręce. Rzuty do kosza, po pięć celnych.', 'Grab a ball. Shoot until you’ve scored five.']], [2250, 'mecz', ['Dwie drużyny, gramy do gwizdka!', 'Two teams, play to the whistle!']], [3080, 'linia', ['Koniec! Zbiórka. Dobra robota, do szatni.', 'Time! Line up. Good work, off to change.']]];
@@ -21,7 +24,7 @@ const gwizd = (T) => D.note(2350, 0, .28, T.p.x, 1.7, T.p.z, .5), jest = (z, a) 
 function ruszaj(a, x, zz, v) { a.p.pose = 'stoi'; a.p.prop = null; a.bieg = v; if (!idz(a, x, zz, 0, { v })) a.bieg = 0; }
 /** ustawia wszystkich do ćwiczenia */
 function start(z, c) { const T = teren(z); let i = 0; for (const a of z.kto) { if (!jest(z, a)) continue; const n = i++; a.wn = n; a.wnz = z; z.ile = i; a.stal = false; a.okr = 0; a.shoot = null; a.face = undefined; if (c === 'linia') { const [x, y] = szereg(z, n); ruszaj(a, x, y, 1.7); a.face = PI; } else if (c === 'bieg') { a.okr = n % 4; } else if (c === 'pajace' || c === 'przysiady') { ruszaj(a, T.sr[0] - 7.5 + (n % 8) * 2.1, T.sr[1] - 1 + (n >> 3) * 2.2, 1.8); a.face = PI; } } }
-export function krok(z, dt) {
+export function krok(z, dt) { if (z.bas) { PL.krok(z, dt); return; }
   const T = by[z.w], t = S.t - z.t0, U = teren(z); let j = -1; PLAN.forEach((s, k) => { if (t >= s[0]) j = k; }); if (z.wj !== j && j >= 0) { z.wj = j; z.cw = PLAN[j][1]; gwizd(T); S.say(T, PLAN[j][2], 2.5, z); start(z, z.cw); }
   const c = z.cw; if (!c) return; if (!T.path && T.step?.jest && (T.wft = (T.wft || 0) - dt) < 0 && c !== 'linia') { T.wft = 7 + q() * 6; T.bieg = 1.2; idz(T, U.sr[0] + (q() - .5) * 12, U.sr[1] - 5.2 + q() * 2, 0, { v: 1.2 }); } if (!T.path) T.face = 0;
   for (const a of z.kto) { if (!jest(z, a)) continue; if (a.wnz !== z) { a.wnz = z; a.wn = (z.ile = (z.ile || 0) + 1) - 1; a.okr = a.wn % 4; a.stal = false; } const p = a.p; if (a.path) { if (c === 'bieg' || c === 'mecz') { p.prop = null; } continue; }

@@ -1,5 +1,14 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.20.0
+
+- **Basen** (właściciel): hala z niecką 12,5 × 6 m, torami, drabinkami i lampami pod wodą, a obok natryski wspólne dla obu przebieralni.
+- **Lekcje pływania**: studenci przebierają się w stroje i czepki, biorą prysznic, skaczą do wody na nogi, pływają i wychodzą. Ty masz do przepłynięcia cztery długości.
+- Podczas alarmu wszyscy wychodzą z wody i idą na zbiórkę.
+- Rzucony samolot, piłka, kanapka, butelka i taca były niewidoczne, w locie i w ręku. Teraz je widać, a samolot ma nowy model.
+- Szybko poruszające się rzeczy i osoby nie zostawiają za sobą smugi.
+- Następne pomysły właściciela, między innymi ochrona, elektryka, droga do domu i siłownia: `szkola/docs/do-zrobienia.md`.
+
 ## 2027-01-01 — Ostatni termin 0.19.0
 
 - **Naprawy** (właściciel): pan Henryk podnosi przewrócone szafy, wstawia nowe meble, szyby i drzwi, muruje dziury, kładzie nowe dywany i wiesza tablice.

@@ -99,6 +99,11 @@ Każde zachowanie ma miejsce na jednej skali, a nowe przerywa obecne tylko wtedy
 - **Kolokwium** bywa w około 30% dni: cztery zadania z losowymi liczbami. [C] to ściąganie; prowadzący może je zobaczyć.
 - **WF**: zbiórka, trzy okrążenia, 20 pajacyków, 15 przysiadów, pięć celnych rzutów, mecz. Bez stroju −3.
 
+- **WF na basenie** jest na drugiej i piątej godzinie. Hala basenu stoi za salą gimnastyczną, a wchodzi się do niej z przebieralni przez natryski.
+  - Studenci przebierają się, biorą prysznic i stają w szeregu na brzegu. Potem skaczą do wody na nogi, pływają kraulem i na plecach w trzech torach, prawą stroną, a na koniec wychodzą.
+  - Twoje zadanie to cztery długości basenu w każdym stylu. Woda sięga do piersi, więc idzie się w niej wolniej. Wychodzi się klawiszem [E] przy brzegu.
+  - Gdy włączy się alarm albo ktoś ma ważniejszy powód, najpierw wychodzi z wody, a potem idzie dalej.
+
 ## Zastępstwa i odwołane zajęcia (`src/wydzial.js`)
 
 - **Prowadzący zasłabł albo ktoś go ogłuszył**: grupa czeka i zajęcia wracają, gdy on wróci. Po 10 minutach bez niego zajęcia przepadają.

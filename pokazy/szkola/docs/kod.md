@@ -24,6 +24,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `cienie.js` | cienie lamp (16 naraz) i słońca |
 | `obraz.js` | kolejność rysowania: głębia, światło odbite, scena, TAA, odbicia, smugi, ekspozycja, obraz końcowy |
 | `woda.js`, `umywalka.js` | krany, zlewy i woda na podłodze (`kaluze()` — osobne plamy); kształt niecki |
+| `basen.js` | niecka i lustro wody, kręgi i pluski (`krag`, `plusk`), natryski |
 | `deszcz.js`, `zaloba.js` | deszcz, mokry dziedziniec i ślady butów; znicze i smutek po śmierci |
 | `muzyka.js` | zajęcia przy fortepianie |
 | `dyzur.js` | znaki „Uwaga, ślisko”, sprzątaczka i dozorca |
@@ -45,6 +46,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `uczelnia.js` | spina zajęcia, szatnię, dziekana, alarm i światło po stronie gracza |
 | `wyklady.js`, `wyklady2.js` | treść wykładów `WYK` i zadania `ZAD` |
 | `zajecia.js`, `wf.js`, `zeszyt.js` | lista, pytania i notatki; WF; zeszyt na ławce |
+| `plywanie.js` | WF na basenie: plan lekcji i ruch osób w wodzie (`a.plynie`) |
 | `dyscyplina.js`, `kary.js` | uwagi i dziekan; rachunki, donosy, hałas i wypytywanie |
 | `szatnia.js`, `alarm.js`, `zamki.js` | kurtki z numerkami; ewakuacja; zacięte drzwi i wołanie o pomoc |
 | `telefon.js`, `aparat.js`, `okna.js` | okna i menu; zdjęcia; napisy, notatnik i rozmowy |
@@ -68,6 +70,8 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 - **Osoby** mają kształt liczony w shaderze. Rysują się poza wstępną głębią, w cieniach swoim `customDepthMaterial`, a przezroczystość .5 mówi TAA, że punkt się rusza. Tak samo trzeba zrobić z każdą nową rzeczą z `vert` albo `vHead`.
 - **Nowa rzecz w scenie** po chwili sama trafia do warstw cienia i głębi (`O.warstwy`, `CI.zbierz`, co 40 klatek).
 - **Lampy w dzień.** Sale z dużymi oknami mają je zgaszone, chyba że pada, jest przed 8:36 albo po 16:00 (`uczelnia.js`, `zawsze`).
+- **Woda w basenie.** Niecka i lustro mają własne materiały (`basen.js`). Wszystko, co zanurzone, dostaje kolor wody w `lit` (`WODA` w `swiatlo.js`), chyba że materiał ma `bezWody`. Materiał pod poziomem podłogi musi mieć `czyste: 1`, bo zużycie liczy się od podłogi.
+- **Rzeczy w ruchu.** `znak` mówi TAA, że punkt się rusza: .5 to osoby, .2 to rzeczy w ręku i rzucone. Rzeczy wspólne z ludźmi (`L.prop`) rysuje się po `F.draw`, bo rysowanie ludzi zaczyna ich spis od nowa.
 - **Dym na obrazie.** Przebiegi `dym` (pół rozdzielczości, marsz przez warstwy) i `zad` (nałożenie) w `obraz.js` liczą się tylko, gdy `dymi.jest`. Gęstość i dolna granica warstwy są w kolumnie 10 tekstury pokoi (`zadym`).
 - **Kamera nasobna.** Pięć przełączników w `kam` (`obraz.js`), domyślnie włączone; gdy system prosi o mniej ruchu, ruch kamery i rozmycie są wyłączone. Ruch liczy `nasobna.js`, resztę końcowe przebiegi w `obraz.js`. Obiektyw wygina obraz, więc punkt z `.project(camera)` trzeba przepuścić przez `obiektyw(v)`, zanim stanie się miejscem na ekranie. Przy celowaniu kołysanie słabnie, a zdjęcia z telefonu robi się bez obiektywu.
 - **Jakość.** `jakosc` w `gra.js`: przy długich klatkach jeden promień zamiast dwóch, potem niższa rozdzielczość, potem bez odbić i światła odbitego. Smug nie wyłącza. Wraca w odwrotnej kolejności.
