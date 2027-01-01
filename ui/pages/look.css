@@ -21,5 +21,3 @@
 .cyMap { display: block; width: 100%; max-width: 240px; aspect-ratio: 1; margin: 4px auto 6px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--bg); }
 #cySpeed button.on { color: var(--accent); border-color: var(--accent); }
 
-/* okno „Grunt i pora roku”: sam odczyt, bez suwaka — wartość na całą resztę wiersza */
-#cnNow .row output { grid-column: 2 / -1; }

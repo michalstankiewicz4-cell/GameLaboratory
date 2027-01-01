@@ -42,5 +42,11 @@ export default async function tests(env) {
       const slow = Array(20).fill(3); t.ok(play([...slow, 240, ...slow]) === 120, 'skok o 240 px w spokojnym ruchu nie obraca'); t.ok(play([...slow, 400, -400, ...slow]) === 120, 'skok i powrót też nie');
       const flick = [5, 15, 40, 80, 120, 120, 80, 30, 8]; t.ok(play(flick) === 498, 'szybki obrót przechodzi w całości'); t.ok(play(Array(12).fill(90)) >= 900, 'nagły, długi ruch gubi najwyżej dwie próbki');
     } },
+    { id: 'R-08', name: 'jesienią każdy gatunek ma swoją barwę: liście brzozy i borówki to osobne shadery', async run(t) {
+      globalThis.ImageData ??= class { constructor(w, h) { Object.assign(this, { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }); } };   // node nie ma ImageData
+      const { plantMaterials, windUniforms, SPECIES } = await imp('js/models/plants/plantkit.js'), wu = windUniforms(), seen = new Map();
+      for (const id of Object.keys(SPECIES).filter((k) => SPECIES[k].deciduous)) { const m = plantMaterials(id, wu).leaf, sh = compile(m), key = m.customProgramCacheKey(), was = seen.get(key); if (was && was.sh !== sh) t.ok(false, `${id} i ${was.id}: różne barwy, ten sam shader`); seen.set(key, { id, sh }); }
+      t.ok(seen.size > 5, `${seen.size} shaderów liści`);
+    } },
   ];
 }

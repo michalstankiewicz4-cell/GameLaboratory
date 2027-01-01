@@ -2,7 +2,7 @@
 // właściciela zapisu, nazwanych zasobów i czytających. Złe pole — wartość domyślna; granice jak suwaki obu laboratoriów
 // (nie z kontrolek strony, bo inne laboratoria ich nie mają, a listy bywają wypełniane dopiero po wczytaniu zapisu).
 //   seaVariant(zapis, DOMYŚLNE) → pełny wariant morza (gameLab.water.v1 → A / B, zasób „sea”)
-//   landSave(zapis) → { map, water, sky, sail, cam } (gameLab.land.v1); landMap(map), landWater(water) — części (zasób „land”)
+//   landSave(zapis) → { map, water, sky, ground (stan środowiska), sail, cam } (gameLab.land.v1); landMap(map), landWater(water) — części (zasób „land”)
 //   readSave(klucz) → obiekt z localStorage albo null
 import { mergeKnown, ownKey } from './saved.js';
 import { SEAS, LOOKS, WATER_BODIES } from '../../envs/water/waterkit.js';
@@ -10,6 +10,7 @@ import { TERRAIN_DEFAULTS, SHAPES } from '../../envs/land/landkit.js';
 import { WORLD_DEFAULTS, LAYOUTS, BODY_ORDER, BIOMES } from '../../envs/land/regionkit.js';
 import { PLANETS } from '../../envs/land/planet.js';
 import { WEATHER } from '../../envs/sky/skykit.js';
+import { cleanConditions } from '../../envs/conditions.js';
 
 export function readSave(key) { try { const o = JSON.parse(localStorage.getItem(key) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch { return null; } }
 const col = (v) => /^#[0-9a-f]{6}$/i.test(v), orCustom = (T) => { const own = ownKey(T); return (v) => v === 'custom' || own(v); };
@@ -28,5 +29,5 @@ export const landMap = (m) => mergeKnown({ ...TERRAIN_DEFAULTS, planet: '' }, m,
 export const landWater = (w) => mergeKnown(WORLD_DEFAULTS, w, WATER);
 export function landSave(o) {
   const s = o && typeof o === 'object' ? o : {};
-  return { map: landMap(s.map), water: landWater(s.water), sky: mergeKnown({ weather: 'fair', sunEl: 24, sunAz: 210 }, s.sky, SKY), ...mergeKnown({ sail: true, cam: 'Chase' }, s) };
+  return { map: landMap(s.map), water: landWater(s.water), sky: mergeKnown({ weather: 'fair', sunEl: 24, sunAz: 210 }, s.sky, SKY), ground: cleanConditions(s.ground), ...mergeKnown({ sail: true, cam: 'Chase' }, s) };
 }

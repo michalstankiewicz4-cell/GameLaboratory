@@ -15,6 +15,7 @@ import { createCycloneSky } from '../envs/sky/cyclone-sky.js';
 import { G, AIR } from '../core/units.js';   // stałe fizyczne i skala silnika
 import { createSun, applyShadows, SHADOW_DEFAULT } from '../render/shadows.js';   // kaskady i miękki półcień
 import { makeMaterial, PRESETS as MAT_PRESETS } from '../render/materials/matkit.js';   // trawa gruntu (MatKit)
+import { createCover, coverMaterial } from '../envs/land/cover.js';
 import { envOnlyReflections } from '../render/env-reflections.js';
 import { HASH_GLSL } from '../core/hash.js';
 
@@ -96,6 +97,8 @@ ${HASH_GLSL}
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.08, 0.78), smoothstep(0.55, 0.85, b) * 0.6); }`);
   };
   grass.material.customProgramCacheKey = () => 'baseGrass';
+  const cover = createCover(); coverMaterial(grass.material, cover.uniforms);   // mokra ziemia, kałuże, śnieg i zaspy ze stanu środowiska
+  const surf = (x, z) => { const y = sampleHeight(land.T, x, z); return y > 0 && cond ? y + cover.lift(land.T, x, z, y) : y; };   // grunt terenu razem z zaspą
   const ground = new THREE.Mesh(groundGeo, grass.material);
   ground.receiveShadow = true; ground.visible = false; scene.add(ground);
 
@@ -238,7 +241,7 @@ ${HASH_GLSL}
         }
       } else if (!land) {
         const { tex, btex, rtex } = worldTextures(T);
-        const tm = terrainMeshes(T, tex, { biome: btex }); scene.add(tm.group);
+        const tm = terrainMeshes(T, tex, { biome: btex, cover: cover.uniforms }); scene.add(tm.group);
         Object.assign(WU, tm.uniforms, regionUniforms(rtex));
         const m = water.material; water.material = seaMaterial({ land: GLSL_LAND, regions: GLSL_REGIONS }); m.dispose();
         land = { T, tm, tex, btex, rtex, buoys: null };
@@ -278,6 +281,7 @@ ${HASH_GLSL}
     // albo laboratorium. Odczytują: roślinność (liście z pory roku), pojazdy (gripAt), zachowania (world.conditions)
     setConditions(c) { cond = c || null; if (veg) applyVeg(); if (cond) stage.setLight(lightId); },
     get conditions() { return cond; },
+    get coverUniforms() { return cover.uniforms; },   // dla własnego gruntu strony: coverMaterial(materiał, stage.coverUniforms) — js/envs/land/cover.js
     // mnożnik przyczepności kół w miejscu: 1 — suchy grunt albo scena bez stanu środowiska
     gripAt(x, z) { return cond && surfaceKind === 'land' ? cond.grip(stage.terrainAt(x, z) ?? 0) : 1; },
     // bieg potoków na terenie lądu (same dane, js/envs/land/streams.js) albo null bez terenu; najbliższy potok: streamAt(x, z, max m)
@@ -330,10 +334,10 @@ ${HASH_GLSL}
     get airDensity() { return land && land.T.air != null ? land.T.air : AIR; },
     get airless() { return !!(land && land.T.atmo && land.T.atmo.airless); },   // ląd z planety bez atmosfery: strona daje niebo kosmosu   // siatki terenu LandKit (trójkąty, update)
     // wysokość gruntu albo poziomu morza (samolot: koła, zderzenie z ziemią)
-    groundAt: (x, z) => (land && surfaceKind === 'land' ? Math.max(0, sampleHeight(land.T, x, z)) : ground.visible ? ground.position.y : 0),
+    groundAt: (x, z) => (land && surfaceKind === 'land' ? Math.max(0, surf(x, z)) : ground.visible ? ground.position.y : 0),
     // grunt bez wody (pojazdy lądowe): teren, dno pod wodą ujemne; płaski grunt; morze — dno głęboko (30 m);
     // kosmos — null (brak gruntu); waterLevel — poziom wody (0) albo null, gdzie wody nie ma
-    terrainAt: (x, z) => (surfaceKind === 'land' ? (land ? sampleHeight(land.T, x, z) : ground.position.y) : surfaceKind === 'ground' ? ground.position.y : surfaceKind === 'sea' ? -30 : null),
+    terrainAt: (x, z) => (surfaceKind === 'land' ? (land ? surf(x, z) : ground.position.y) : surfaceKind === 'ground' ? ground.position.y : surfaceKind === 'sea' ? -30 : null),
     // powierzchnia wody z falami — takimi, jakie widać (słabsze na płyciźnie i w osłoniętych wodach) — albo null
     waterAt: (x, z) => (water.visible ? seaAt(x, z) : null),
     waterLevel: (x, z) => (surfaceKind === 'sea' || (surfaceKind === 'land' && land) ? 0 : null),
@@ -398,7 +402,7 @@ ${HASH_GLSL}
     setShadows(o) { shadowSet = { ...shadowSet, ...o }; applyShadows({ renderer, scene, sun }, shadowSet); },
     get shadows() { return { ...shadowSet }; },
     heightAt: (x, z) => {
-      if (land && surfaceKind === 'land') { const g = sampleHeight(land.T, x, z); return g > 0 ? g : seaAt(x, z); }
+      if (land && surfaceKind === 'land') { const g = surf(x, z); return g > 0 ? g : seaAt(x, z); }
       return water.visible ? seaAt(x, z) : ground.position.y;
     },
     // krok czasu: fale, przesunięcie, dryf chmur (laboratorium z własną kamerą woła tick, potem follow)
@@ -416,6 +420,7 @@ ${HASH_GLSL}
     follow(camera, now = false) {
       sky.position.copy(camera.position);
       water.position.set(Math.round(camera.position.x / 2) * 2, 0, Math.round(camera.position.z / 2) * 2);
+      if (cond || cover.uniforms.uCvOn.value) cover.set(space ? null : cond, land && surfaceKind === 'land' ? land.T : null, windDir || [-clouds[0], -clouds[1]]);
       if (land && land.tm.group.visible) land.tm.update(camera);
       if (veg && surfaceKind === 'land') veg.update(camera, lastDt);
       if (rocks && surfaceKind === 'land') rocks.update(camera, lastDt);

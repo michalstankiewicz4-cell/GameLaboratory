@@ -163,6 +163,12 @@ The terrain's surface besides the biomes' colours (LandKit):
 - **Forest litter** under the forests of the scene's vegetation — needles, leaves, moss (the plants lab: forest cover,
   `terrain.setForest(tex, season)`); without vegetation, none.
 
+## Wet ground, puddles and snow (1.16.0)
+
+The window **Ground and season** (the look lab's, `js/labs/shared/conditions-window.js`) counts moisture and snow from this lab's
+weather, and the terrain shows them: darker wet ground, puddles on flat ground, snow with drifts behind the hills
+(`js/envs/land/cover.js`; numbers and assumptions in [`../scene/conditions.md`](../scene/conditions.md)). Off on the ground of a planet.
+
 ## Map edge
 
 | Topology | What happens at the edge |

@@ -19,6 +19,7 @@
 //                         (setForest — the forest cover from js/models/plants/vegetation.js).
 import * as THREE from '../../../vendor/three/three.module.js';
 import { carveRivers } from './fluvial.js';
+import { GLSL_COVER, coverUniforms } from './cover.js';
 
 /* ---------------- noise (periodic: every octave repeats across the map) ---------------- */
 function hash2(ix, iy, seed) {
@@ -288,6 +289,7 @@ export function setLand(u, T, tex) {
 
 const TERRAIN_VERT_HEAD = /* glsl */`
 ${GLSL_LAND}
+${GLSL_COVER}
 uniform float uDrop;                               // the far grid sits a little lower, so the fine grid wins where they overlap
 varying vec3 vLandP; varying vec3 vLandN; varying vec2 vLandQ;
 `;
@@ -300,6 +302,7 @@ const TERRAIN_VERT_NORMAL = /* glsl */`
 `;
 const TERRAIN_FRAG_HEAD = /* glsl */`
 ${GLSL_LAND}
+${GLSL_COVER}
 uniform vec3 uHole; uniform float uRelief, uTime;
 uniform sampler2D tSky; uniform float uSkyOcc;     // sky visibility (skyTexture) and how strongly it darkens the sky's light
 uniform sampler2D tForest; uniform float uForestOn, uSeason;   // forest cover (r) and its conifer share (g) — litter under the trees
@@ -498,11 +501,19 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
   }
   // grunt innej planety (T.ground): barwa jej skały (regolit, rdza, bazalt) w miejsce ziemskiej, ta sama jasność i wzór
   if (uGround.w > 0.0) c = mix(c, uGround.rgb * dot(c, vec3(0.3, 0.59, 0.11)) / 0.42, uGround.w);
+  vec4 cvS = vec4(0.0);                                  // mokra ziemia, kałuże, śnieg (js/envs/land/cover.js)
+  if (uCvOn > 0.5 && hh > 0.05) cvS = cvGround(c, q, hh, up, fd, rk);
+  rough = cvRough(rough, cvS);
   diffuseColor.rgb = c;
   // the normal per pixel from the heightmap (the vertex grid is 4 texels wide far away) and, close up, a fine relief of
   // the ground — tufts and stones, stronger and sharper on rock — so the shape of the ground reads under any light
   float le = uLand.x / uLand.y;
   vec3 lnN = normalize(vec3(landH(vLandP.xz - vec2(le, 0.0)) - landH(vLandP.xz + vec2(le, 0.0)), 2.0 * le, landH(vLandP.xz - vec2(0.0, le)) - landH(vLandP.xz + vec2(0.0, le))));
+  vec3 lnB = lnN;
+  if (cvS.x > 0.0) {   // the drifts' own slopes
+    vec4 dh = vec4(cvLift(q - vec2(le, 0.0), hh), cvLift(q + vec2(le, 0.0), hh), cvLift(q - vec2(0.0, le), hh), cvLift(q + vec2(0.0, le), hh));
+    lnB = normalize(lnN + vec3(dh.x - dh.y, 0.0, dh.z - dh.w) / (2.0 * le) * lnN.y); lnN = lnB;
+  }
   float mk = (1.0 - smoothstep(30.0, 260.0, fd));
   if (mk > 0.0) {
     float amp = mix(0.35, 1.2, rk) * mk * (1.0 - 0.5 * soft) * (1.0 - 0.6 * sd);
@@ -519,6 +530,7 @@ const TERRAIN_FRAG_COLOR = /* glsl */`
       lnN = normalize(lnN + vec3(rd.x, 0.0, rd.y) * (ra * cos(ph) * rs) + vec3(lnNoise(q * 31.0) - 0.5, 0.0, lnNoise(q * 31.0 + 7.0) - 0.5) * 0.25 * rs);
     }
   }
+  if (uCvOn > 0.5) lnN = cvNormal(lnN, lnB, q, fd, cvS);
   float lnSky = mix(1.0, pow(texture2D(tSky, q / uLand.x).r, 2.0), uSkyOcc);
 `;
 
@@ -529,7 +541,7 @@ function terrainMaterial(lu, extra) {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = TERRAIN_VERT_HEAD + sh.vertexShader
       .replace('#include <beginnormal_vertex>', TERRAIN_VERT_NORMAL)
-      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, lh - uDrop, position.z);');
+      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, lh + cvLift(vLandQ, lh) - uDrop, position.z);');
     sh.fragmentShader = TERRAIN_FRAG_HEAD + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + TERRAIN_FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
@@ -551,8 +563,8 @@ function terrainDepthMaterial(lu, extra) {
   const u = { ...lu, ...extra };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = GLSL_LAND + 'uniform float uDrop;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      'vec2 lxz = (modelMatrix * vec4(position, 1.0)).xz; vec3 transformed = vec3(position.x, landH(lxz) - uDrop, position.z);');
+    sh.vertexShader = GLSL_LAND + GLSL_COVER + 'uniform float uDrop;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      'vec2 lxz = (modelMatrix * vec4(position, 1.0)).xz; float lh = landH(lxz); vec3 transformed = vec3(position.x, lh + cvLift(lxz + uLandOff, lh) - uDrop, position.z);');
   };
   m.customProgramCacheKey = () => 'landkit-depth';
   return m;
@@ -570,6 +582,7 @@ export function terrainMeshes(T, tex, opt = {}) {
   const n = opt.n || 256, nf = opt.nFar || 192;
   const lu = opt.uniforms || landUniforms(T, tex);      // pass the sea's land uniforms to share them
   if (opt.uniforms) setLand(lu, T, tex);
+  Object.assign(lu, opt.cover || coverUniforms());      // pokrycie pogodą: od sceny bazowej albo wyłączone
   const groundV = (T2) => (T2.ground ? new THREE.Vector4(...T2.ground) : new THREE.Vector4(0, 0, 0, 0));   // T.ground [r, g, b, ile] — grunt innej planety
   const common = { tSky: { value: skyTexture(T) }, uSkyOcc: { value: opt.skyOcc ?? 1 }, tForest: { value: NO_BIOME() }, uForestOn: { value: 0 }, uSeason: { value: 0 }, uRelief: { value: T.relief }, uTime: { value: 0 }, tBiome: { value: biomeLayers(opt.biome)[0] }, tBiome2: { value: biomeLayers(opt.biome)[1] }, tBiome3: { value: biomeLayers(opt.biome)[2] }, uBiomeOn: { value: opt.biome ? 1 : 0 }, uGround: { value: groundV(T) } };
   const mk = (cells, cell, drop, hole) => {

@@ -4,7 +4,8 @@
 // wheels; where there is water it floats) and RoadKit's real-world road vehicles (js/models/road, the FSO Polonez…).
 // The train is another family (js/labs/vehicles-land/train.js).
 import { createDrive, driveDef } from "../../behaviors/land/drive.js";
-import { gripOf } from "../../envs/conditions.js";
+import { createConditions, gripOf } from "../../envs/conditions.js";
+import { coverMaterial } from "../../envs/land/cover.js";
 import { onFocusLoss } from "../../core/gesture.js";
 import { createCraft, craftDef } from "../../behaviors/water/craft.js";
 import { createTramSim, tramPoses, H as RAIL_H } from "../../behaviors/rail/tram.js";
@@ -81,7 +82,7 @@ function heightAt(x, z) {
 // the ground can come from the land lab instead (OPTIONS: Ground → Land lab): its map and weather as saved in this
 // browser, built by the base stage (terrain, sea, regions); the amphibian floats where there is water, the rovers stop at it
 let world = null;   // { T, sky } while the land lab's world is on
-const groundAt = (x, z) => (world ? sampleHeight(world.T, x, z) : heightAt(x, z));
+const groundAt = (x, z) => (world ? (stage.surface === "land" ? stage.terrainAt(x, z) : sampleHeight(world.T, x, z)) : heightAt(x, z));   // with the snow drifts
 const home = { x: 0, z: 0 };             // where AUTO turns back to
 const groundTex = (() => {
   const S = 512, [c, ctx] = ShipKit.util.canvas(S, S), r = ShipKit.util.rng(5);
@@ -96,11 +97,11 @@ const groundTex = (() => {
 const groundGeo = new THREE.PlaneGeometry(400, 400, 320, 320);
 groundGeo.rotateX(-Math.PI / 2);
 const ground = new THREE.Group(); scene.add(ground);
-const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 });
+const groundMat = coverMaterial(new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }), stage.coverUniforms);   // wet, puddles and snow on the plain ground too
 const nearGround = new THREE.Mesh(groundGeo, groundMat); nearGround.receiveShadow = true; ground.add(nearGround);
 const farGeo = new THREE.PlaneGeometry(4000, 4000, 200, 200); farGeo.rotateX(-Math.PI / 2);
 const farTex = groundTex.clone(); farTex.repeat.set(400, 400); farTex.needsUpdate = true;
-const farGround = new THREE.Mesh(farGeo, new THREE.MeshStandardMaterial({ map: farTex, roughness: 0.95 })); ground.add(farGround);
+const farGround = new THREE.Mesh(farGeo, coverMaterial(new THREE.MeshStandardMaterial({ map: farTex, roughness: 0.95 }), stage.coverUniforms)); ground.add(farGround);
 const hillsAt = (x, z) => (vnoise(x / 60, z / 60) * 6 + vnoise(x / 25 + 7, z / 25) * 2.5) * G.hills;
 const groundCentre = { x: 0, z: 0 };
 function rebuildGround() {
@@ -242,8 +243,11 @@ const slider = (id, valId, set) => { const el = $(id); el.addEventListener("inpu
 slider("sSlider", "sVal", (v) => { state.autoSpeed = v; });
 slider("hSlider", "hVal", (v) => { G.hills = v; rebuildGround(); relayTramRails(); });
 slider("bSlider", "bVal", (v) => { G.bumps = v; rebuildGround(); relayTramRails(); });
-// wet ground and snow (js/envs/conditions.js): only the grip of the wheels — the picture follows after the move to WebGPU
-const soil = { wet: 0, snow: 0 }, soilGrip = () => gripOf(soil), showGrip = () => { $("gripVal").textContent = Math.round(soilGrip() * 100) + "%"; };
+// wet ground and snow (js/envs/conditions.js): the grip of the wheels and the look of the ground; standing still (pace 0)
+const soil = { wet: 0, snow: 0 }, soilGrip = () => gripOf(soil), soilState = createConditions({ on: true, pace: 0, ...soil }), showGrip = () => {
+  $("gripVal").textContent = Math.round(soilGrip() * 100) + "%"; soilState.set(soil);
+  const on = soil.wet > 0 || soil.snow > 0; if (on !== !!stage.conditions) stage.setConditions(on ? soilState : null);
+};
 slider("mSlider", "mVal", (v) => { soil.wet = v; showGrip(); });
 $("snSlider").addEventListener("input", () => { soil.snow = +$("snSlider").value; $("snVal").textContent = soil.snow + " cm"; showGrip(); LabKit.paintSlider($("snSlider")); });
 LabKit.paintSlider($("snSlider"));
@@ -368,7 +372,8 @@ function frame() {
   } else veh.update(t, dt, {
     speed: drv.speed, steer: input.steer, turn: Math.atan2(Math.sin(drv.yaw - yaw0), Math.cos(drv.yaw - yaw0)) / Math.max(1e-4, dt),
     contact: (x, z) => groundAt(drv.x + x * cy + z * sy, drv.z - x * sy + z * cy) - gy,
-    lights: state.night ? 1 : 0, work: state.work ? 1 : 0, dust: state.dust ? dust : null,
+    lights: state.night ? 1 : 0, work: state.work ? 1 : 0, dust: state.dust && soil.wet < 0.5 && soil.snow < 1 ? dust : null,   // damp ground and snow raise no dust
+   
   });
   dust.update(dt);
   // the camera rides along (the amphibian afloat: at its hull, not at the sea floor)

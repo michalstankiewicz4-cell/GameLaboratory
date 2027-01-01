@@ -39,7 +39,10 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   `js/envs/conditions.js`, `docs/scene/conditions.md`). Odczytują go na razie rośliny i pojazdy; teren i woda — gdy pokażą śnieg i mokry grunt (punkt 5).
 - [x] **3. Bieg potoków**, same dane, na każdym lądzie (0.250.0; `js/envs/land/streams.js`, `docs/labs/land.md` „Streams”).
 - [ ] **4. Przejście na WebGPU** (niżej). Zrobione: spis i próba na minerałach (0.252.0), losowość w shaderach bez `sin()` (0.252.1), tłumacz GLSL, obraz kamery, scena bazowa (niebo, woda, ląd, cienie), edytor, gra i prawie wszystkie laboratoria (0.257.0). Zostało: strony z listy „Jeszcze przez WebGL”, pomiar na karcie i decyzja o przełączeniu (`docs/tools/webgpu.md`).
-- [ ] **5. Na WebGPU**: mokra ziemia, kałuże, śnieg i zaspy; woda w potokach i wodospady; lawa i dym; kafle i duży teren; gejzery, lawiny, osuwiska.
+- [x] **5a. Mokra ziemia, kałuże, śnieg i zaspy** (0.262.0; `js/envs/land/cover.js`, `docs/scene/conditions.md` „Obraz”).
+- [ ] **5. Na WebGPU**: woda w potokach i wodospady; lawa i dym; kafle i duży teren; gejzery, lawiny, osuwiska.
+  Kafle — propozycja Claude'a do decyzji (2027-01-01): kafel liczony ze swojego miejsca i ziarna (bez powtórzeń), nad nim zgrubna mapa krainy z rzekami;
+  obszar jak w Krainie (ok. 50 × 100 km, 1:1), punkt co 0,5–1 m przy graczu, dalej rzadziej.
 
 ## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)
 Duży zwrot (x): Three.js ma `WebGPURenderer`, ale nasze shadery są w GLSL i wchodzą w materiały przez `onBeforeCompile`, czego on nie obsługuje.

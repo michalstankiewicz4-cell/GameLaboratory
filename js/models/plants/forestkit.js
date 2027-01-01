@@ -13,6 +13,7 @@ import * as THREE from '../../../vendor/three/three.module.js';
 import { keepTarget } from '../../render/target.js';
 import { SPECIES, growPlant, plantMaterials, leafTexture, barkTexture, windUniforms } from './plantkit.js';
 import { GLSL_LAND, biomeLayers } from '../../envs/land/landkit.js';
+import { GLSL_COVER } from '../../envs/land/cover.js';
 import { HASH_GLSL } from '../../core/hash.js';
 
 export function plantLight() {
@@ -213,7 +214,7 @@ export function grassField(landU, biome, wind, light, { R = 45, spacing = 0.6, r
     tForest: { value: forest || biome }, uForestOn: { value: forest ? 1 : 0 } };
   const m = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.DoubleSide,
-    vertexShader: GLSL_LAND + /* glsl */`
+    vertexShader: GLSL_LAND + GLSL_COVER + /* glsl */`
       attribute vec4 aOff; attribute float aT;
       uniform sampler2D tBiome, tBiome2, tBiome3; uniform vec4 uGrass;   // biome weights (RegionKit); radius, density 0..1, relief, -
       uniform sampler2D tForest; uniform float uForestOn;     // forest cover: little grass on the litter under the trees
@@ -244,6 +245,7 @@ ${HASH_GLSL}
         float gust = 0.5 + 0.5 * sin(dot(base, uWindDir) * 0.22 - uTime * 2.3) * (0.6 + 0.4 * sin(dot(base, vec2(-uWindDir.y, uWindDir.x)) * 0.07 + uTime * 0.5));
         float bend = aT * aT * H * uWind * (0.35 + 0.65 * gust) * 0.8 + aT * 0.03 * sin(uTime * 5.0 + hash12(base) * 30.0) * uWind;
         p.xz += uWindDir * bend * sc; p.y -= bend * bend * 0.4 * sc;
+        if (uCvOn > 0.5) p.y -= min(H, cvAt(h).z * min(1.0, cvDrift(base + uLandOff)));   // blades sink in the snow (a drift raises the ground itself)
         vec3 wp = vec3(base.x + p.x, h + p.y - 0.03, base.y + p.z);
         vec3 nn = normal; nn = vec3(nn.x * c - nn.z * s, nn.y, nn.x * s + nn.z * c);
         vN = normalize(mix(vec3(0.0, 1.0, 0.0), nn, 0.5)); vT = aT; vDist = d;

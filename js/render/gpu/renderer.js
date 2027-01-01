@@ -4,7 +4,7 @@
 // Obraz wychodzi z potoku kamery (look.js) już w sRGB i po mapowaniu tonów, więc renderer niczego nie dokłada.
 import { WebGPURenderer, HemisphereLight, HemisphereLightNode, LinearSRGBColorSpace, NoToneMapping, PMREMGenerator, Vector2, ShadowNode, FrontSide, BackSide, DoubleSide } from '../../../vendor/three/three.webgpu.js';
 import { mix, normalWorld } from '../../../vendor/three/three.tsl.js';
-import { toNode, textureKinds, setPointScale } from './glsl/materials.js';
+import { toNode, textureKinds, isOurs, setPointScale } from './glsl/materials.js';
 import { useSun } from './sun.js';
 import { useLamps } from './lamps.js';
 import { standIn } from './points.js';
@@ -45,7 +45,7 @@ function translateMaterials(renderer) {
   // uniform dostał teksturę innego rodzaju (głębię, żadną) → shader trzeba zbudować od nowa
   renderer.renderObject = (object, scene, camera, geometry, material, group, lights, clip, ...rest) => {
     clip = clipped(renderer, material, clip);
-    if (material.isShaderMaterial) {
+    if (isOurs(material)) {
       const k = textureKinds(material), was = kinds.get(material); if (was === undefined) { const key = material.customProgramCacheKey; material.customProgramCacheKey = function () { return key.call(this) + textureKinds(this); }; } else if (was !== k) material.version++;
       if (was !== k) kinds.set(material, k);
     }

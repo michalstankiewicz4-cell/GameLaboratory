@@ -20,6 +20,7 @@ import { createOrbit } from '../shared/orbit.js';
 import { fitTo } from '../shared/view.js';   // widok w wolnym środku (js/labs/shared/view.js)
 import { onGestureEnd, onFocusLoss } from '../../core/gesture.js';
 import { wholeOf } from '../shared/saved.js';
+import { conditionsWindow } from '../shared/conditions-window.js';
 import { createStreamsView } from './streams-view.js';
 import { landSave, landMap, landWater, readSave } from '../shared/lab-saves.js';
 import { createRenderer } from '../../render/renderer.js';
@@ -405,7 +406,7 @@ function placeCamera(dt) {
 }
 function frame(now) {
   const dtMs = Math.max(0, now - last), dt = Math.min(0.05, dtMs / 1000); last = now; simT += dt;
-  stage.tick(dt);
+  stage.tick(dt); ground.frame(dt);
   sailStep(dt); placeCamera(dt);
   if (spaceSky && spaceSky.group.visible) spaceSky.update(simT, dt, { center: camera.position, renderer });
   streamsView.follow(camera);
@@ -430,8 +431,11 @@ function frame(now) {
 // grunt: generator albo planeta (js/envs/land/planet.js)
 $('planet').append(el('option', { value: '', textContent: 'Generator (the settings below)' }), ...PLANETS.map((p) => el('option', { value: p.ref, textContent: 'Planet: ' + p.label })));
 $('planet').value = S.map.planet || '';
-$('planet').onchange = () => { S.map.planet = $('planet').value || undefined; generateSaved(); };
+$('planet').onchange = () => { S.map.planet = $('planet').value || undefined; ground.fill(); generateSaved(); };
+// mokra ziemia, kałuże i śnieg z pogody tego laboratorium (js/envs/conditions.js, cover.js) — liczby ziemskie, więc nie na planetach
+const ground = conditionsWindow({ stage, get: () => (S.map.planet ? { ...S.ground, on: false } : S.ground), set: (o) => { S.ground = o; save(); }, hour: () => 12, light: () => updateSky(),
+  note: 'Wet ground darkens, puddles stand on flat ground from 90 % moisture, snow lies thicker behind the hills, away from the wind. It falls and melts with the weather above.' });
 if (S.map.planet && !spaceReady()) { const p = S.map.planet; S.map.planet = undefined; generate(); S.map.planet = p; generateShown().catch(genFail); } else generate();
 updateSky(); setCam(ship.on && S.sail ? (S.cam === 'Free flight' ? 'Chase' : S.cam || 'Chase') : 'Overview'); resize();
-window.__land = { S, stage, get T() { return T; }, regionAt: (x, z) => regionAt(T, x, z), ship, camera, orbit, free, generate, setCam, sampleHeight: (x, z) => sampleHeight(T, x, z), clearAt, wrapC, sailStep };
+window.__land = { S, stage, ground, get T() { return T; }, regionAt: (x, z) => regionAt(T, x, z), ship, camera, orbit, free, generate, setCam, sampleHeight: (x, z) => sampleHeight(T, x, z), clearAt, wrapC, sailStep };
 requestAnimationFrame(frame);

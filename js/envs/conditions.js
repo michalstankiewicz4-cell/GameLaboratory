@@ -10,8 +10,9 @@
 //   wet i snow — stan na początku; pace — ile razy szybciej niż zegar sceny biegnie stan (240: minuta to 4 godziny)
 // cleanConditions(o) → ustawienia sprawdzone (zła wartość — domyślna)
 // createConditions(opts, { hour }) → {
-//   step(dt, pogoda) — dt w sekundach sceny; now → { day, season, leaf, hour, temp, humidity, wet, snow, wind, rain, snowing }
-//     (na poziomie morza), at(y) → { temp, wet, snow } na wysokości y [m], grip(y) → mnożnik przyczepności kół 0…1,
+//   step(dt, pogoda) — dt w sekundach sceny; now → { day, season, leaf, hour, temp, humidity, wet, pool, snow, wind, rain, snowing }
+//     (na poziomie morza), at(y) → { temp, wet, pool (woda w zagłębieniach, mm), snow } na wysokości y [m], grip(y) → mnożnik przyczepności kół 0…1,
+//   bands → na każdej wysokości BANDS { wet, pool, snow [cm], albedo (jasność śniegu) } — dla obrazu (js/envs/land/cover.js),
 //   set(opts), setHour(h), weather(liczby pogody), reset(), save() / load(zapis) → true | false, opts }
 // airTemp(day, hour, cloud, y, dT) °C · seasonOf(day) · leafOf(day) 0 lato … 1 jesień · gripOf({ wet, snow })
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
@@ -31,6 +32,11 @@ export const CLIMATE = {
   rain: 20,                               // mm/h przy rain = 1; rośnie z kwadratem: „Rain” 6 mm/h, „Storm” 16 mm/h (założenie)
   soil: 15,                               // mm wody w wierzchniej warstwie gruntu: wet 0 → 1 (założenie)
 };
+// woda, która zostaje w zagłębieniach gruntu, zanim reszta odpłynie [mm]: łąka, 0,2 cala (ASCE 1992) — z niej są kałuże
+export const POND = 5.1;
+const POOLS = 0.9;   // od tej wilgotności na początku stoją już kałuże (założenie)
+// jasność śniegu (Verseghy 1991, model CLASS): świeży, przeleżany suchy, topniejący
+export const SNOW_ALBEDO = { fresh: 0.84, old: 0.7, melting: 0.5 };
 // szczytowa przyczepność opony: grunt suchy, mokry, ubity śnieg (Wong, Theory of Ground Vehicles)
 export const GRIP = { dry: 0.68, wet: 0.55, snow: 0.2, cover: 3 };   // cover — od tylu cm śniegu koło nie sięga gruntu (założenie)
 
@@ -58,7 +64,8 @@ const SUB = 0.25, SPAN = 24 * 90;   // h — krok liczenia; najdłuższe przejś
 export function createConditions(opts = {}, { hour = 15.2 } = {}) {
   let O = cleanConditions(opts), B, W = { coverage: 0, rain: 0, wind: 0, vis: 20 };
   let H = 15.2; const setHour = (h) => { if (Number.isFinite(h)) H = ((h % 24) + 24) % 24; }; setHour(hour);
-  const reset = () => { B = BANDS.map(() => ({ wet: O.wet, swe: O.snow * CLIMATE.fresh * 2 / 100, rho: CLIMATE.fresh * 2 })); };   // śnieg na start: przeleżany, 200 kg/m³
+  const poolOf = (wet) => POND * clamp((wet - POOLS) / (1 - POOLS));
+  const reset = () => { B = BANDS.map(() => ({ wet: O.wet, pool: poolOf(O.wet), swe: O.snow * CLIMATE.fresh * 2 / 100, rho: CLIMATE.fresh * 2 })); };   // śnieg na start: przeleżany, 200 kg/m³
   const tempAt = (y) => airTemp(O.day, H, W.coverage, y, O.dT);
   const humidity = () => (W.vis < 1 ? 1 : clamp(0.55 + 0.3 * W.coverage + 0.2 * W.rain));   // założenie: chmury i deszcz — wilgotniej, mgła — para nasycona
   const iced = (T) => 1 - clamp((T - CLIMATE.snowBelow) / (CLIMATE.rainAbove - CLIMATE.snowBelow));   // jaka część opadu to śnieg
@@ -69,17 +76,21 @@ export function createConditions(opts = {}, { hour = 15.2 } = {}) {
       if (fall > 0) { b.rho = (b.rho * b.swe + CLIMATE.fresh * fall) / (b.swe + fall); b.swe += fall; }
       const melt = Math.min(b.swe, Math.max(0, T) * CLIMATE.melt * h / 24); b.swe -= melt;
       b.rho = CLIMATE.settled + (b.rho - CLIMATE.settled) * Math.exp(-CLIMATE.settle * h);
-      let water = b.wet * CLIMATE.soil + P - fall + melt;
+      let water = b.wet * CLIMATE.soil + b.pool + P - fall + melt;
       // wysychanie odkrytego gruntu: wzór Penmana na parowanie z wiatru i niedosytu pary, tym wolniej, im mniej wody
-      if (b.swe < 1) water *= Math.exp(-0.26 * (1 + 0.54 * W.wind) * satur(T) * dry / 24 * h / CLIMATE.soil);
-      b.wet = clamp(water / CLIMATE.soil);   // nadmiar odpływa (potoki — osobny punkt planu)
+      // (najpierw znikają kałuże, a dopiero potem schnie ziemia)
+      if (b.swe < 1) {
+        const E = 0.26 * (1 + 0.54 * W.wind) * satur(T) * dry / 24 * h, e = Math.min(E, Math.max(0, water - CLIMATE.soil));
+        water = (water - e) * Math.exp(-(E - e) / CLIMATE.soil);
+      }
+      b.wet = clamp(water / CLIMATE.soil); b.pool = clamp(water - CLIMATE.soil, 0, POND);   // reszta odpływa (potoki — osobny punkt planu)
     }
   }
   const cm = (b) => b.swe * 100 / b.rho;
   function at(y = 0) {
     const h = Number.isFinite(y) ? y : 0; let i = 0; while (i < BANDS.length - 2 && h > BANDS[i + 1]) i++;
     const t = clamp((h - BANDS[i]) / (BANDS[i + 1] - BANDS[i]));
-    return { temp: tempAt(h), wet: lerp(B[i].wet, B[i + 1].wet, t), snow: lerp(cm(B[i]), cm(B[i + 1]), t) };
+    return { temp: tempAt(h), wet: lerp(B[i].wet, B[i + 1].wet, t), pool: lerp(B[i].pool, B[i + 1].pool, t), snow: lerp(cm(B[i]), cm(B[i + 1]), t) };
   }
   reset();
   const num = (v, d, a, b) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d);
@@ -92,19 +103,24 @@ export function createConditions(opts = {}, { hour = 15.2 } = {}) {
       while (left > 1e-9) { const h = Math.min(SUB, left); hours(h); left -= h; }
       return this.now;
     },
-    at, grip: (y) => gripOf(at(y)),
+    at,
+    get bands() {   // śnieg ciemnieje, gdy osiada (gęstość mówi, ile leży), i jeszcze bardziej, gdy topnieje
+      const A = SNOW_ALBEDO;
+      return B.map((b, i) => ({ wet: b.wet, pool: b.pool, snow: cm(b), albedo: lerp(lerp(A.old, A.fresh, clamp((CLIMATE.settled - b.rho) / (CLIMATE.settled - CLIMATE.fresh))), A.melting, clamp(tempAt(BANDS[i]) / 4)) }));
+    },
+    grip: (y) => gripOf(at(y)),
     get now() {
       const a = at(0);
       return { day: O.day, season: seasonOf(O.day), leaf: leafOf(O.day), hour: H, ...a, humidity: humidity(), wind: W.wind, rain: W.rain * (1 - iced(a.temp)), snowing: W.rain * iced(a.temp) };
     },
     // nowe ustawienia: początkowa wilgotność i śnieg działają od razu, gdy je podano; reszta stanu zostaje
-    set(o) { const src = o && typeof o === 'object' ? o : {}; O = cleanConditions({ ...O, ...src }); if ('wet' in src) for (const b of B) b.wet = O.wet; if ('snow' in src) for (const b of B) { b.rho = CLIMATE.fresh * 2; b.swe = O.snow * b.rho / 100; } return this.opts; },
+    set(o) { const src = o && typeof o === 'object' ? o : {}; O = cleanConditions({ ...O, ...src }); if ('wet' in src) for (const b of B) { b.wet = O.wet; b.pool = poolOf(O.wet); } if ('snow' in src) for (const b of B) { b.rho = CLIMATE.fresh * 2; b.swe = O.snow * b.rho / 100; } return this.opts; },
     reset, setHour,
-    save: () => ({ day: O.day, bands: B.map((b) => [+b.wet.toFixed(4), +b.swe.toFixed(3), +b.rho.toFixed(1)]) }),
+    save: () => ({ day: O.day, bands: B.map((b) => [+b.wet.toFixed(4), +b.swe.toFixed(3), +b.rho.toFixed(1), +b.pool.toFixed(3)]) }),
     load(s) {
-      const ok = s && Array.isArray(s.bands) && s.bands.length === B.length && s.bands.every((b) => Array.isArray(b) && b.length === 3 && b.every((v) => typeof v === 'number' && Number.isFinite(v)) && b[0] >= 0 && b[0] <= 1 && b[1] >= 0 && b[1] <= 1e5 && b[2] >= 50 && b[2] <= 900);
+      const ok = s && Array.isArray(s.bands) && s.bands.length === B.length && s.bands.every((b) => Array.isArray(b) && (b.length === 3 || b.length === 4) && b.every((v) => typeof v === 'number' && Number.isFinite(v)) && b[0] >= 0 && b[0] <= 1 && b[1] >= 0 && b[1] <= 1e5 && b[2] >= 50 && b[2] <= 900 && (b[3] === undefined || (b[3] >= 0 && b[3] <= POND + 0.001)));
       if (!ok) return false;
-      B = s.bands.map(([wet, swe, rho]) => ({ wet, swe, rho })); return true;
+      B = s.bands.map(([wet, swe, rho, pool = 0]) => ({ wet, pool, swe, rho })); return true;   // starszy zapis nie miał kałuż
     },
   };
 }

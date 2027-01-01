@@ -34,5 +34,19 @@ export default async function tests(env) {
       W.stop(); t.ok(K.now.snow === 0, 'po zatrzymaniu od początku'); W.start({ light: 'x' }); W.restore(s); t.ok(Math.abs(K.now.snow - snow) < 0.05, `z zapisu ${K.now.snow.toFixed(1)} cm`);
       const N = createSceneWeather(() => {}, { get: () => null }); N.start({}); N.frame(1); N.restore({ elapsed: 5 }); t.ok(N.conditions === null && !('conditions' in N.save()), 'scena bez stanu środowiska');
     } },
+    { id: 'SR-06', name: 'kałuże: stają, gdy ziemia więcej nie wchłonie, schną przed ziemią, a zapis sprzed kałuż się wczytuje', run(t) {
+      const a = go({ wet: 0.1 }, [['rain', 60]]); t.ok(a.now.wet === 1 && Math.abs(a.now.pool - C.POND) < 1e-6, `po ulewie ${a.now.pool.toFixed(1)} mm w zagłębieniach`);
+      a.step(60, WEATHER.clear); const n = a.now; t.ok(n.wet === 1 && n.pool < C.POND && n.pool > 0, `po 4 h słońca ziemia mokra, w kałużach ${n.pool.toFixed(1)} mm`); a.step(600, WEATHER.clear); t.ok(a.now.pool === 0 && a.now.wet < 0.5, 'potem sucho');
+      const s = JSON.parse(JSON.stringify(a.save())); s.bands = s.bands.map((b) => b.slice(0, 3)); t.ok(a.load(s) && a.now.pool === 0, 'stary zapis'); t.ok(a.load({ bands: s.bands.map((b) => [...b, 99]) }) === false, 'za dużo wody w kałużach — zły zapis');
+      const w = go({ day: 15, dT: -5, snow: 0 }, [['rain', 60]]), fresh = w.bands[0].albedo; w.step(1200, WEATHER.fair); t.ok(fresh > 0.8 && w.bands[0].albedo < fresh - 0.02 && w.bands[0].albedo >= C.SNOW_ALBEDO.melting, `śnieg ciemnieje: ${fresh.toFixed(2)} → ${w.bands[0].albedo.toFixed(2)}`);
+    } },
+    { id: 'SR-07', name: 'zaspy: średnia warstwa zostaje ta sama, za wzniesieniem od wiatru grubiej, na ścianie nic; podniesiony grunt jak w shaderze', async run(t) {
+      const V = await imp('js/envs/land/cover.js'), N = 64, cell = 15, h = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) h[j * N + i] = 20 + 60 * Math.exp(-(((i - 32) / 5) ** 2));   // grzbiet w poprzek wiatru
+      h[10 * N + 10] = 400; const T = { res: N, cell, size: N * cell, h, wrap: true }, d = V.driftMap(T, 1, 0), mean = d.reduce((a, b) => a + b, 0) / d.length, col = (i) => { let s = 0; for (let j = 20; j < N; j++) s += d[j * N + i]; return s / (N - 20); };
+      const sd = Math.sqrt(d.reduce((a, b) => a + (b - mean) ** 2, 0) / d.length) / mean; t.ok(Math.abs(mean - 1) < 0.08 && sd > 0.3 && sd < 0.6, `średnio ${mean.toFixed(2)}, zmienność ${sd.toFixed(2)}`);
+      t.ok(col(38) > col(26) * 1.3, `za grzbietem ${col(38).toFixed(2)}, przed nim ${col(26).toFixed(2)}`); t.ok(d[10 * N + 11] === 0, 'na ścianie śniegu nie ma');
+      const cover = V.createCover(), K = C.createConditions({ on: true, snow: 40, pace: 0 }); cover.set(K, T, [1, 0]); let hi = 0, lo = 9; for (let k = 0; k < N * N; k += 7) { const x = (k % N + 0.5) * cell, z = (Math.floor(k / N) + 0.5) * cell, y = cover.lift(T, x, z, h[k]), want = 0.4 * Math.max(0, d[k] - 1); if (Math.abs(y - want) > 1e-6) t.ok(false, `zaspa ${y} zamiast ${want}`); hi = Math.max(hi, y); lo = Math.min(lo, y); }
+      t.ok(hi > 0.2 && hi < 1 && lo === 0, `przy 40 cm zaspy do ${(hi * 100).toFixed(0)} cm`); cover.set(null, T); t.ok(cover.lift(T, 5, 5, 20) === 0 && cover.uniforms.uCvOn.value === 0, 'bez stanu środowiska — nic');
+    } },
   ];
 }

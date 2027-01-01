@@ -174,9 +174,9 @@ cost of each effect" in the lab does it on the user's machine).
 
 ## Ground and season (1.9.0)
 
-Window **Ground and season** (`js/labs/look/conditions-window.js`): the state of the environment counted from the
-lab's weather — temperature, ground moisture, snow, wind and the season (`js/envs/conditions.js`). Numbers only: wet
-ground and snow in the picture wait for WebGPU. Saved with the weather for the scene editor (`conditions` in the
+Window **Ground and season** (`js/labs/shared/conditions-window.js`, shared with the land lab): the state of the environment counted from the
+lab's weather — temperature, ground moisture, snow, wind and the season (`js/envs/conditions.js`). This lab has only
+the sea; wet ground, puddles and snow are seen in the land lab and in scenes with land. Saved with the weather for the scene editor (`conditions` in the
 "weather" asset). Where the numbers come from and who reads them: [`../scene/conditions.md`](../scene/conditions.md).
 
 - Settings: on / off, day of the year, warmer than usual, the ground moisture and snow to start with, the pace.

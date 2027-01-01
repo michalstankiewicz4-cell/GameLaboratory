@@ -14,7 +14,7 @@ import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '..
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { weatherWindow } from './weather-window.js';
 import { cycloneWindow } from './cyclone-window.js';
-import { conditionsWindow } from './conditions-window.js';
+import { conditionsWindow } from '../shared/conditions-window.js';
 import { CONDITIONS_RANGE } from '../../envs/conditions.js';
 import { CATEGORIES } from '../../envs/sky/cyclone.js';
 import { LookPipeline, AutoResolution, LOOK_PRESETS, LOOK_DEFAULTS } from '../../render/sea/look.js';
@@ -201,7 +201,7 @@ window.LookApi.cyclone = {
   categories: CATEGORIES,
 };
 // stan środowiska (js/envs/conditions.js, okno Ground and season): temperatura, wilgotność, śnieg i pora roku z pogody
-const cnWin = conditionsWindow({ stage, get: () => S.sky.conditions, set: (c) => { S.sky.conditions = c; save(); }, hour: () => S.sky.time, light: () => updateSky() });
+const cnWin = conditionsWindow({ stage, get: () => S.sky.conditions, set: (c) => { S.sky.conditions = c; save(); }, hour: () => S.sky.time, light: () => updateSky(), note: 'This lab has only the sea: wet ground, puddles and snow are seen in the land lab and in scenes with land. Saved with the weather for the scene editor.' });
 // dla AI: LookApi.conditions — włącz / wyłącz, ustawienia, stan teraz i na wysokości y [m], od nowa
 window.LookApi.conditions = {
   on: (b = true) => cnWin.change({ on: !!b }).on,

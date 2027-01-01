@@ -100,29 +100,7 @@
   <div class="btns"><button type="button" id="wcReset">Default settings</button></div>
   <p class="note">Saved with the weather for the scene editor (Weather for the scene editor).</p>
 </aside>
-<aside class="panel" data-window="conditions" data-title="Ground and season" data-title-pl="Grunt i pora roku">
-  <label class="chk"><input type="checkbox" id="cnOn"> Count the temperature, moisture and snow from the weather</label>
-  <h3>Now</h3>
-  <p class="note" id="cnOff">Switched off: the scene has dry ground and the season of its plants.</p>
-  <div id="cnNow" hidden>
-    <div class="row"><span>Season</span><output id="cnSeason"></output></div>
-    <div class="row"><span>Falling</span><output id="cnFall"></output></div>
-    <div class="row"><span>By the sea</span><output id="cnSea"></output></div>
-    <div class="row"><span>1500 m higher</span><output id="cnHigh"></output></div>
-    <div class="row"><span>Air humidity</span><output id="cnAir"></output></div>
-    <div class="row"><span>Wind</span><output id="cnWind"></output></div>
-    <div class="row"><span>Wheel grip</span><output id="cnGrip"></output></div>
-    <p class="note">Temperature · ground moisture · snow depth. Wheel grip: 100 % on dry ground.</p>
-  </div>
-  <h3>Settings</h3>
-  <div class="row"><span>Day of the year</span><input type="range" id="cn_day" min="1" max="365" step="1"><output id="cn_dayV"></output></div>
-  <div class="row"><span>Warmer than usual</span><input type="range" id="cn_dT" min="-25" max="25" step="1"><output id="cn_dTV"></output></div>
-  <div class="row"><span>Ground moisture</span><input type="range" id="cn_wet" min="0" max="1" step="0.01"><output id="cn_wetV"></output></div>
-  <div class="row"><span>Snow</span><input type="range" id="cn_snow" min="0" max="200" step="1"><output id="cn_snowV"></output></div>
-  <div class="row"><span>Pace</span><select id="cnPace"><option value="1">real time</option><option value="60">1 minute = 1 hour</option><option value="240">1 minute = 4 hours</option><option value="1440">1 minute = 1 day</option></select><output></output></div>
-  <div class="btns"><button type="button" id="cnAgain">Start over</button><button type="button" id="cnDefault">Default settings</button></div>
-  <p class="note">Numbers only for now: vehicles grip less on wet ground and snow, and the leaves follow the day. Wet ground, puddles and snow in the picture come after the move to WebGPU. Saved with the weather for the scene editor.</p>
-</aside>
+<aside class="panel" data-window="conditions" data-title="Ground and season" data-title-pl="Grunt i pora roku"></aside>
 <aside class="panel" data-std="camera">
   <div class="btns" id="cams"></div>
   <div class="row"><span>Field of view</span><input type="range" id="fov" min="20" max="95" value="40"><output id="fovV"></output></div>

@@ -46,3 +46,5 @@
 :is(.labWin, .labUi) :is(#hint, .note){color:var(--dim);font-size:12px;line-height:1.45}
 :is(.labWin, .labUi) :is(output, .mono, code){font-family:var(--mono)}
 :is(.labWin, .labUi) .chk input{margin:0}
+/* okno „Grunt i pora roku” (js/labs/shared/conditions-window.js): sam odczyt, bez suwaka — wartość na całą resztę wiersza */
+#cnNow .row output{grid-column:2 / -1}

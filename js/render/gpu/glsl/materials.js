@@ -215,9 +215,11 @@ export function toNode(m) {
 }
 // rodzaje tekstur w uniformach: inny rodzaj (głębia, brak) to inny shader — dochodzi do klucza materiału
 export function textureKinds(m) {
-  let s = ''; if (!m.isShaderMaterial || !m.uniforms) return s;
-  for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) s += (v.isDepthTexture ? 'd' : v.isCubeTexture ? 'c' : v.isData3DTexture ? '3' : v.type === 1014 || v.type === 1013 ? 'i' : 't') + v.minFilter + v.magFilter + v.wrapS + v.wrapT; else if (v === null) s += '0'; }
+  const p = m.isShaderMaterial ? null : patched.get(m), U = p ? p.shader.uniforms : m.uniforms; let s = ''; if (!U) return s;   // materiał z łatką: jej uniformy
+  for (const k in U) { const v = U[k] && U[k].value; if (v && v.isTexture) s += (v.isDepthTexture ? 'd' : v.isCubeTexture ? 'c' : v.isData3DTexture ? '3' : v.type === 1014 || v.type === 1013 ? 'i' : 't') + v.minFilter + v.magFilter + v.wrapS + v.wrapT; else if (v === null) s += '0'; }
   return s;
 }
+// czy materiał ma nasz shader; łatkę czyta od razu — rodzaje tekstur wchodzą do klucza, zanim powstanie pierwszy shader
+export const isOurs = (m) => m.isShaderMaterial || (!m.isNodeMaterial && !plain(m) && !!LIB[m.type] && !!patchOf(m));
 export const setPointScale = (height, pixelRatio) => { fieldOf.height = height; fieldOf.pixelRatio = pixelRatio; };
 export { isSampler, fromCard };

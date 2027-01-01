@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.91.0 — 2027-01-01
+
+- Scena z pogodą, która liczy stan środowiska (laboratorium wyglądu, okno „Grunt i pora roku”), pokazuje mokrą ziemię, kałuże, śnieg i zaspy (`docs/scene/conditions.md`).
+
 ## 0.90.7 — 2027-01-01
 
 - Edytor i ▶ Graj mogą rysować przez WebGPU: `editor/index.html?renderer=webgpu`. Bez tego dopisku działają jak dotąd (`docs/tools/webgpu.md`).

@@ -3,6 +3,18 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.262.0 — 2027-01-01 (mokra ziemia, kałuże, śnieg i zaspy)
+
+- **Pogodę widać na ziemi**: mokra ziemia ciemnieje i błyszczy, na płaskim gruncie stają kałuże, śnieg pada, przykrywa trawę i topnieje, a za
+  wzniesieniami wiatr usypuje zaspy. Działa na terenie i na płaskiej trawie sceny, na WebGL i WebGPU (`js/envs/land/cover.js`, liczby i założenia:
+  `docs/scene/conditions.md`). Zaspa podnosi grunt także dla kół i stóp. Sceny bez włączonego stanu środowiska wyglądają jak dotąd.
+- Stan środowiska liczy kałuże i jasność śniegu (starsze zapisy gry się wczytują).
+- Laboratorium lądu 1.16.0: okno **Grunt i pora roku**, to samo co w laboratorium wyglądu (1.9.2). Laboratorium pojazdów 1.31.0: suwaki wilgotności
+  i śniegu zmieniają też wygląd gruntu, a mokra ziemia i śnieg nie pylą.
+- Naprawione: jesienią liście brzozy miały barwę borówki (na WebGPU odwrotnie), bo oba gatunki dzieliły jeden shader. Laboratorium roślin 1.12.13.
+- WebGPU: tekstura podmieniona w materiale z łatką (np. mapa zasp) jest wygładzana jak na WebGL.
+- Próby SR-06, SR-07, R-08. Edytor sceny 0.91.0, gra 0.6.0.
+
 ## Program 0.261.1 — 2027-01-01 (Ostatni termin: przegląd modeli i budynku)
 
 - Pokaz „Ostatni termin” 0.24.1. Szczegóły: `pokazy/CHANGELOG.md`.

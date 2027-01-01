@@ -84,7 +84,7 @@ function addWind(m, wu, leafy, extraFrag = '') {
       .replace('#include <alphatest_fragment>', '  { vec2 tsz = vMapUv * 512.0; float lod = 0.5 * log2(max(dot(dFdx(tsz), dFdx(tsz)), dot(dFdy(tsz), dFdy(tsz)))); diffuseColor.a *= 1.0 + max(0.0, lod) * 0.28; }   // mipmaps thin the cut-out: keep its coverage\n#include <alphatest_fragment>')
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + extraFrag);
   };
-  m.customProgramCacheKey = () => 'plant-' + (leafy ? 'leaf' : 'bark') + extraFrag.length;
+  m.customProgramCacheKey = () => 'plant-' + (leafy ? 'leaf' : 'bark') + extraFrag;   // the whole text: birch and bilberry have autumn colours of the same length
 }
 // autumn: deciduous foliage turns yellow (birch) or russet (oak), each leaf cluster at its own pace
 const autumn = (r, g, b) => `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${r}, ${g}, ${b}) * (0.7 + 0.5 * dot(diffuseColor.rgb, vec3(1.0))), smoothstep(vPhase * 0.6, vPhase * 0.6 + 0.4, uSeason));`;
