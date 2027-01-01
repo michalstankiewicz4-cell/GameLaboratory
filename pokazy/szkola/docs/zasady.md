@@ -19,6 +19,9 @@ Liczby są takie jak w kodzie; przy każdym rozdziale stoi plik, w którym się 
 - **Obchód**: portier i dozorca zaczynają od sal, w których najdawniej byli, więc w ciągu dnia zaglądają prawie wszędzie. Znajdą też kogoś, kto leży za regałem.
 - **Zaczepiony do rozmowy** czeka około minuty, z wolnym czasem około dwóch, tuż przed zajęciami krótko, każdy trochę inaczej. Każda twoja odpowiedź liczy ten czas od nowa. Kto robi coś pilnego, nie zatrzymuje się.
 - **Ruch**: trasa po siatce 25 cm. Ludzie mijają się z wyprzedzeniem i nie przechodzą przez ściany. Gdy ktoś zastawia drogę bliżej niż 1,35 m, obie osoby skręcają tułów i mijają się bokiem; zajmują wtedy 52% zwykłej szerokości. Kto nie może dojść do zajętego punktu, omija go po chwili.
+- **Styk z otoczeniem** (`src/styk.js`): blisko kamery ruch z nagrania jest na końcu poprawiany. Ręka zgina się przed ścianą, szafą i drzwiami, bark się cofa, a gdy to nie wystarcza, odsuwa się całe ciało, razem z plecakiem. Kto zatrzyma się twarzą do ściany, odwraca się tam, gdzie jest miejsce.
+- **Klamki**: kto podchodzi do zamkniętych drzwi, chwyta klamkę i dopiero wtedy je otwiera. Biegnący wpada w drzwi od razu. Skrzydło zatrzymuje się na osobie, która stoi mu na drodze, a stojącego obok odsuwa. Okno otwiera się tak samo: pani Danuta staje przy klamce, w razie potrzeby się nachyla i ciągnie skrzydło.
+- **Miejsce odcięte** (na przykład zastawione meblami): kto nie znajdzie do niego drogi, przez pięć minut o nim nie myśli i wybiera coś innego.
 
 ## Telefony i wiadomości (`src/lacznosc.js`)
 

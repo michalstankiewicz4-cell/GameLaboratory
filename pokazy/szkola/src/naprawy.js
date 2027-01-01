@@ -2,7 +2,8 @@
 // szyby i drzwi, muruje dziury, wiesza plakaty, wymienia spalone dywany i zasypuje dołki. Pani Danuta zamiata gruz, odstawia krzesła i wietrzy po pożarze.
 // Wiedzą tylko o salach, w których sami byli albo o których ktoś im powiedział: nauczyciel i obsługa dzwonią, a student mówi komuś z kadry. Gdy jednego z nich nie ma, drugie robi wszystko.
 import { hyp } from './rdzen.js';
-import { S, A, by, busy, zajeta, cel } from './ludnosc.js';
+import { S, A, by, busy, zajeta, cel, wolnoStac } from './ludnosc.js';
+import * as STY from './styk.js';
 import { P } from './stan.js';
 import { BY, H, DOORS, roomAt, levelOf, freeSpot } from './plan.js';
 import { ITEMS, PANES, WALLS, SIGNS, DYWANY, otworzOkno } from './budynek.js';
@@ -37,8 +38,8 @@ function lista() {
   for (const w of WALLS) { if (!w.cells) continue; const G = w.cells.filter((c) => c.s === 2 || c.f[0] || c.f[1]); if (!G.length) continue; const a = G.reduce((s, c) => s + (w.A[c.i] + w.A[c.i + 1]) / 2, 0) / G.length, X = w.ax === 'x', r = wnetrze(w.ra, w.rb), s = r === w.ra ? -1 : 1; dodaj(r, { h: 'H', w: 7, x: X ? a : w.c + s * .5, y: r?.y, z: X ? w.c + s * .5 : a, pose: 'tablica', nowe: true, dur: CZAS.mur * Math.min(4, 1 + Math.floor(G.length / 40)), ile: 4, dz: ['gruz', .4], f: (k) => Z.zamuruj(w, k), why: w.dziura > .01 ? ['zamurowuje dziurę w ścianie', 'is bricking up a hole in the wall'] : ['kładzie nowy tynk', 'is replastering the wall'] }); }
   for (const d of DYWANY) if (DV.spalony(d) > .02 && !d.pola.some((p) => p.fire)) { const x = (d.x0 + d.x1) / 2, z = (d.z0 + d.z1) / 2; dodaj(roomAt(x, z, d.y + .3), { h: 'H', w: 8, x: d.x0 - .2, y: d.y, z, pose: 'brzuch', nowe: true, dur: CZAS.dywan, dz: ['papier', .6], f: () => DV.nowy(d), why: ['kładzie nowy dywan', 'is laying a new carpet'] }); }
   { const T = Z.dolki(); if (T.length) { const [x, z] = Z.dolek(T[0][0]); dodaj(BY.dwor, { h: 'H', w: 9, x, y: 0, z, pose: 'mop', prop: 'mop', dur: CZAS.dolek, dz: ['gruz', .6], f: () => Z.zasyp(x, z, 1.1), why: ['zasypuje dołek w trawniku', 'is filling in a hole in the lawn'] }); } }
-  for (const r of new Set(PANES.map((p) => p.r))) { const okna = PANES.filter((p) => p.r === r && p.low && p.hp > 0), m = wietrzone.get(r); if (DM.ile(r) > .3 && !okna.some((p) => p.otw) && !DM.wietrzy(r)) for (const p of okna.slice(0, 3)) dodaj(r, { h: 'D', w: 1, x: p.x, y: r.y, z: p.z, pose: 'rece', dur: CZAS.okno, dz: ['drzwi', .5], f: () => { if (!p.otw) otworzOkno(p, true); if (!wietrzone.has(r)) wietrzone.set(r, new Set()); wietrzone.get(r).add(p); }, why: ['otwiera okna, bo jest pełno dymu', 'is opening the windows to let the smoke out'] });
-    else if (m && DM.ile(r) < .03) for (const p of m) { if (!p.otw) { m.delete(p); continue; } dodaj(r, { h: 'D', w: 8, x: p.x, y: r.y, z: p.z, pose: 'rece', dur: CZAS.okno, dz: ['drzwi', .5], f: () => { if (p.otw) otworzOkno(p, false); m.delete(p); }, why: ['zamyka okna po wietrzeniu', 'is closing the windows after airing the room'] }); } }
+  for (const r of new Set(PANES.map((p) => p.r))) { const okna = PANES.filter((p) => p.r === r && p.low && p.hp > 0), m = wietrzone.get(r); if (DM.ile(r) > .3 && !okna.some((p) => p.otw) && !DM.wietrzy(r)) for (const p of okna.slice(0, 3)) dodaj(r, { h: 'D', w: 1, x: p.x, y: r.y, z: p.z, okno: p, pose: 'stoi', dur: CZAS.okno, dz: ['drzwi', .5], f: () => { if (!p.otw) otworzOkno(p, true); if (!wietrzone.has(r)) wietrzone.set(r, new Set()); wietrzone.get(r).add(p); }, why: ['otwiera okna, bo jest pełno dymu', 'is opening the windows to let the smoke out'] });
+    else if (m && DM.ile(r) < .03) for (const p of m) { if (!p.otw) { m.delete(p); continue; } dodaj(r, { h: 'D', w: 8, x: p.x, y: r.y, z: p.z, okno: p, pose: 'stoi', dur: CZAS.okno, dz: ['drzwi', .5], f: () => { if (p.otw) otworzOkno(p, false); m.delete(p); }, why: ['zamyka okna po wietrzeniu', 'is closing the windows after airing the room'] }); } }
   return L;
 }
 /** w tej sali na razie nic się nie rusza: pali się, leży ktoś, pracuje policja albo za chwilę są zajęcia */
@@ -53,6 +54,7 @@ S.on.naprawa = (a) => {
     if (j.nowe && !po) { po = true; const [x, z] = freeSpot(0, a === H_() ? 12 : 42, 3); steps.push({ x, z, y: 0, pose: 'rece', dur: CZAS.poNowe, f: (b) => D.play('deska', b.p.x, b.p.y, b.p.z, .4) }); }
     const [x, z] = obok(a, j, j.box ? Math.max(.75, hyp(j.box[3] - j.box[0], j.box[5] - j.box[2]) / 2 + .35) : .8), yaw = Math.atan2(j.x - x, j.z - z); let prob = 0;
     const rob = (k) => (b) => { if (k === 1 && j.box && stoiKtos(j.box, j.lv) && prob++ < 12) { b.steps.unshift({ dur: 5, pose: 'stoi' }, { f: rob(k) }); return; } j.f(k); D.play(j.dz[0], j.x, j.y + .8, j.z, j.dz[1]); };
+    if (j.okno) { /* staje przy klamce, chwyta ją i dopiero wtedy rusza skrzydło */ const o = STY.przyOknie(j.okno), ok = wolnoStac(o.x, o.z, r.lv); steps.push({ ...(ok ? { x: o.x, z: o.z, yaw: o.yaw } : { x, z, yaw }), y: Math.round(j.y / H) * H, pose: 'stoi', dur: 1.1, f: (b) => STY.chwycOkno(b.p, j.okno, 3) }, { f: rob(1) }, { dur: CZAS.okno - 1.1, pose: 'stoi' }); continue; }
     for (let i = 1; i <= j.ile; i++) steps.push({ ...(i === 1 ? { x, z, y: Math.round(j.y / H) * H } : {}), yaw, pose: j.pose, prop: j.prop, keep: !!j.prop, dur: j.dur / j.ile }, { f: rob(i / j.ile) });
   }
   return { r, why: R[0].why, steps };

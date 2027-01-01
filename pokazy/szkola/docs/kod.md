@@ -31,6 +31,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `zniszczenia.js` | szyby, meble, drzwi, mur z półcegieł, ogień, kopanie, cząstki |
 | `szkody.js` | zapis zniszczeń i ciche odtworzenie po wczytaniu; tylko różnice od całego budynku |
 | **Ludzie** | |
+| `styk.js` | ściany, wysokie meble i skrzydła drzwi blisko osoby, klamki drzwi i okien; kości poprawia `dopasuj` w `ludzie.js` |
 | `obsada.js` | osoby, relacje na start, plan zajęć `planNa(dzień)` |
 | `ludnosc.js` | cele, potrzeby, nastroje, wzrok, pamięć, zdarzenia, lekcje i krok świata `krok` |
 | `tlum.js`, `ludzie.js` | mijanie się; wspólna siatka z kośćmi w teksturze, pozy i przedmioty w dłoni |

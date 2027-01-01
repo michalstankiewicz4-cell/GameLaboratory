@@ -1,5 +1,12 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.25.0
+
+- **Styk z otoczeniem** (właściciel): ręce, barki i plecak ustępują ścianom, szafom i drzwiom. Pomiar w ruchu: z 148 przypadków zostało 10, najwyżej na 9 cm.
+- **Klamki drzwi i okien** (właściciel).
+- **Drzwi zatrzymują się na człowieku** (właściciel).
+- Naprawiony błąd z 0.24.1: dwa miejsca w klubie były odcięte i gra mogła się zacinać. Szukanie drogi do odciętego miejsca kończy się teraz od razu.
+
 ## 2027-01-01 — Ostatni termin 0.24.1
 
 - **Doktor modeli dla gry** (właściciel): `pokazy/szkola/narzedzia/doktor.mjs` bada meble, rzeczy, pojazdy, pomieszczenia i cały budynek.
