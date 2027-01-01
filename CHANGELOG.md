@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.254.0 — 2027-01-01 (Ostatni termin: dym, okna z ramą, palące się dywany)
+
+- Pokaz „Ostatni termin” 0.18.0. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.253.2 — 2027-01-01 (Ostatni termin: czarna dziura w sali gimnastycznej)
 
 - Pokaz „Ostatni termin” 0.17.2. Szczegóły: `pokazy/CHANGELOG.md`.

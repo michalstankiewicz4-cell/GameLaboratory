@@ -1,10 +1,12 @@
 // Zapis zniszczeń: szyby, drzwi, szyldy, meble, mur, dołki w trawniku i gruz. Zapisuje tylko to, co różni się od całego budynku,
 // a po wczytaniu gry odtwarza to po cichu: bez huku, rachunków i świadków.
 import { THREE, clamp } from './rdzen.js';
-import { ITEMS, PANES, WALLS, SIGNS, solids } from './budynek.js';
+import { ITEMS, PANES, WALLS, SIGNS, solids, ustawOkno } from './budynek.js';
 import { DOORS, dirty } from './plan.js';
 import * as Z from './zniszczenia.js';
 import { dropSolid } from './rece.js';
+import * as DM from './dym.js';
+import * as DV from './dywany.js';
 const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), Q = new THREE.Quaternion(), s1 = new THREE.Vector3(), c0 = new THREE.Color(), CZARNY = new THREE.Color('#0d0b0a');
 const cm = (x) => Math.round(x * 100) / 100, ty = (x) => Math.round(x * 1000) / 1000, START = new Map(); let odcisk = 0;
 /** woła się raz, gdy budynek stoi cały: zapamiętuje miejsca mebli i odcisk planu. Zapis z innego planu się nie przyda, bo numery znaczyłyby co innego */
@@ -17,7 +19,7 @@ const mebel = (o) => o.kind !== 'coat' && !o.held;
 /** macierz mebla jako położenie i obrót */
 const poza = (o) => { o.parts[0].getMatrixAt(o.i, m4); m4.decompose(v, Q, s1); return [...v.toArray().map(ty), ...Q.toArray().map(ty)]; };
 export function zapisz() {
-  const numery = (L, f) => L.reduce((a, o, i) => { if (f(o)) a.push(i); return a; }, []), o = { v: 1, plan: odcisk, szyby: numery(PANES, (p) => p.hp <= 0), szyldy: numery(SIGNS, (s) => s.dead), drzwi: numery(DOORS, (d) => d.broken), drzwiHp: DOORS.flatMap((d, i) => !d.broken && d.hp < 5 ? [[i, d.hp]] : []), rozbite: numery(ITEMS, (i) => i.dead && mebel(i)), meble: [], mur: [], ziemia: [], gruz: [] };
+  const numery = (L, f) => L.reduce((a, o, i) => { if (f(o)) a.push(i); return a; }, []), o = { v: 1, plan: odcisk, szyby: numery(PANES, (p) => p.hp <= 0), okna: numery(PANES, (p) => p.otw), dym: DM.zapisz(), dywany: DV.zapisz(), szyldy: numery(SIGNS, (s) => s.dead), drzwi: numery(DOORS, (d) => d.broken), drzwiHp: DOORS.flatMap((d, i) => !d.broken && d.hp < 5 ? [[i, d.hp]] : []), rozbite: numery(ITEMS, (i) => i.dead && mebel(i)), meble: [], mur: [], ziemia: [], gruz: [] };
   ITEMS.forEach((i, n) => { const s = START.get(i); if (i.dead || !mebel(i) || !s) return; const ruszony = Math.hypot(i.x - s.x, i.y - s.y, i.z - s.z) > .02, zar = i.left < i.fuel ? ty(1 - clamp(i.left / i.fuel)) : 0; if (!ruszony && !i.lezy && !zar && i.hp === s.hp) return; o.meble.push({ n, hp: cm(i.hp), ...(zar && { zar }), ...((ruszony || i.lezy) && { poza: poza(i), box: i.box.map(cm), lv: i.lv, w: [i.x, i.y, i.z].map(ty) }), ...(i.lezy && { lezy: [i.solid.x0, i.solid.x1, i.solid.z0, i.solid.z1, i.solid.h].map(cm) }) }); });
   WALLS.forEach((w, n) => { if (!w.cells) return; const L = [], pelne = w.th > .3 ? 4 : 2; let p = 0; w.cells.forEach((c, i) => { if (c.s === 3) return; const k = (c.s === 2 ? 4 : 0) + (c.f[0] ? 1 : 0) + (c.f[1] ? 2 : 0) + 8 * Math.max(0, pelne - c.hp); if (k) { L.push(i - p, k); p = i; } }); if (L.length) o.mur.push([n, w.cells.length, L]); });
   o.ziemia = Z.dolki(); o.gruz = Z.gruz(); return o;
@@ -27,6 +29,8 @@ const calk = (n, L) => Number.isInteger(n) && n >= 0 && n < L.length, liczby = (
 export function wczytaj(o) {
   if (!o || o.v !== 1 || o.plan !== odcisk) return false;
   for (const n of lista(o.szyby)) if (calk(n, PANES)) Z.bezSzyby(PANES[n]);
+  for (const n of lista(o.okna)) if (calk(n, PANES)) { const p = PANES[n]; p.otw = true; p.o = 1; ustawOkno(p); }
+  DM.wczytaj(o.dym); DV.wczytaj(o.dywany);
   for (const n of lista(o.szyldy)) if (calk(n, SIGNS)) { SIGNS[n].dead = true; SIGNS[n].m.visible = false; }
   for (const n of lista(o.drzwi)) if (calk(n, DOORS) && DOORS[n].leaves) Z.bezDrzwi(DOORS[n]);
   for (const p of lista(o.drzwiHp)) if (liczby(p, 2) && calk(p[0], DOORS)) DOORS[p[0]].hp = clamp(p[1], .1, 5);

@@ -6,7 +6,7 @@ import { zadzwon } from './lacznosc.js';
 import { doDziekana } from './wydzial.js';
 import { P } from './stan.js';
 import { H, ROOMS, BY, levelOf } from './plan.js';
-import { fires, wywazDrzwi } from './zniszczenia.js';
+import { fires, ogien, wywazDrzwi } from './zniszczenia.js';
 import { grupa, dyzurny } from './grupy.js';
 import { przerwie } from './priorytety.js';
 import { gasTu, straz, wezwijStraz } from './straz.js';
@@ -29,14 +29,14 @@ function wycofaj(a, x) { a.gasi = a.stan = null; a.bylG = S.alarmT || S.t; S.say
 function gaszenie(dt) {
   for (const a of A) { const g = a.gasnica; if (!g) continue; if (a.dead || a.away) { odloz(a); continue; } if (a.cel?.k !== 'gasi' || busy(a) || a.cel.odnosi || a.path && !a.gasi) continue;
     if (!fires.length) { nastroj(a, { r: .3, s: -.3 }); if (g.byl) { S.say(a, ['Ugaszone!', 'It’s out!'], 2, 1); przezyl(a, 'gasi', { kto: a.id }); zdarzenie({ typ: 'gasi', kto: a.id, x: a.p.x, y: a.p.y, z: a.p.z }); } a.gasi = a.stan = null; skoncz(a); continue; }
-    if (g.gaz <= 0) { wycofaj(a, ['Gaśnica pusta! Wychodzę!', 'It’s empty! I’m getting out!']); continue; } if (fires.length > DUZY || fires.some((f) => f !== a.gasi && odl(a, f) < 1.1)) { wycofaj(a, ['Za duży ogień! Wychodzimy!', 'It’s too big! We’re leaving!']); continue; }
+    if (g.gaz <= 0) { wycofaj(a, ['Gaśnica pusta! Wychodzę!', 'It’s empty! I’m getting out!']); continue; } if (ogien() > DUZY || fires.some((f) => f !== a.gasi && odl(a, f) < 1.1)) { wycofaj(a, ['Za duży ogień! Wychodzimy!', 'It’s too big! We’re leaving!']); continue; }
     const n = gasTu(a, dt); if (n !== null) { g.gaz = Math.max(0, g.gaz - zuzycie(n, dt)); if (n > 0) g.byl = true; } if (!a.gasi && (a.bezM = (a.bezM || 0) + dt) > 12) { a.bezM = 0; wycofaj(a, ['Nie dojdę do ognia. Wychodzę!', 'I can’t get to it. I’m leaving!']); } else if (a.gasi) a.bezM = 0; }
 }
 function pozar() {
   if (!fires.length) { S.tel998 = false; if (!(S.alarm > 0)) for (const a of A) { const g = a.gasnica; if (!g || a.cel?.odnosi || busy(a) || !przerwie(a, 'praca') && a.cel?.k !== 'gasi') continue; const s = g.s; cel(a, 'gasi', ['odnosi gaśnicę na miejsce', 'is putting the extinguisher back'], [{ x: s.x, z: s.z + .62, y: pietro(s.y - 1), dur: 1, f: (b) => { if (b.gasnica) odloz(b); } }], { odnosi: true }); a.p.prop = 'gasnica'; } return; }
   if (!(S.alarm > 0)) return;
   if (!S.tel998) { /* dzwoni dyżurny, a gdy nie ma nikogo z kadry, ktoś ze studentów */ const d = dyzurny((a) => a.cel?.k !== 'gasi' && wolna(a, 'gasi')) || A.filter((a) => a.gr && a.cel?.k === 'alarm' && a.room?.out && !busy(a)).sort((x, y) => y.odw - x.odw)[0]; if (d) { S.tel998 = true; setT(10, () => { if (busy(d)) S.tel998 = false; else wezwijStraz(); }); cel(d, 'zglasza', ['dzwoni po straż pożarną', 'is calling the fire brigade'], [{ dur: 14, pose: 'telStoi', prop: 'telefon' }], { pr: 90 }); S.say(d, ['Straż pożarna? Pali się na wydziale. Tak, ewakuujemy.', 'Fire brigade? There’s a fire in the faculty. Yes, we’re evacuating.'], 3, 1); } }
-  if (fires.length > DUZY - 1) return; const G0 = A.filter((a) => a.cel?.k === 'gasi' && !a.straz); if (G0.length > 1) return; const L = (S.miejsca || []).filter((s) => s.k === 'gasnica' && s.jest && s.gaz > .15 && !A.some((b) => b.cel?.k === 'gasi' && b.cel.s === s)); if (!L.length) return; const f = fires[0]; let n = null;
+  if (ogien() > DUZY - 1) return; const G0 = A.filter((a) => a.cel?.k === 'gasi' && !a.straz); if (G0.length > 1) return; const L = (S.miejsca || []).filter((s) => s.k === 'gasnica' && s.jest && s.gaz > .15 && !A.some((b) => b.cel?.k === 'gasi' && b.cel.s === s)); if (!L.length) return; const f = fires[0]; let n = null;
   for (const a of A) { if (grupa(a) !== 'obsluga' || a.role === 'pielegniarka' || a.role === 'portier' || a.bylG === S.alarmT || a.gasnica || !wolna(a, 'gasi')) continue; for (const s of L) { const w = odl(a, s) + odl({ p: f }, s); if (w < 110 && (!n || w < n[0])) n = [w, a, s]; } } if (n) { poGasnice(n[1], n[2]); if (n[1].cel) n[1].cel.s = n[2]; }
 }
 

@@ -18,6 +18,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 | `powierzchnie.js`, `tekstury.js` | parkiet, deska, ciemne drewno, drzwi, płytki i tynk liczone na karcie; pozostałe wzory rysowane na płótnie |
 | `swiatlo.js` | światło w materiałach: słońce, niebo, okna, lampy; `lit(materiał, …)` dla każdej rzeczy w scenie |
 | `woksele.js`, `promienie.js`, `odbite.js` | światło odbite: siatka budynku, promienie i sondy, kod wspólny shaderów |
+| `dym.js`, `dywany.js` | dym w strefach i jego przepływ; pola dywanów, ich spalenie i materiał |
 | `nasobna.js` | kamera nasobna: ruch ciała, przełączniki i ich zapis |
 | `cienie.js` | cienie lamp (16 naraz) i słońca |
 | `obraz.js` | kolejność rysowania: głębia, światło odbite, scena, TAA, odbicia, smugi, ekspozycja, obraz końcowy |
@@ -66,6 +67,7 @@ silnika GameLaboratory ani silnik jej plików. Jednostki to metry, x na wschód,
 - **Osoby** mają kształt liczony w shaderze. Rysują się poza wstępną głębią, w cieniach swoim `customDepthMaterial`, a przezroczystość .5 mówi TAA, że punkt się rusza. Tak samo trzeba zrobić z każdą nową rzeczą z `vert` albo `vHead`.
 - **Nowa rzecz w scenie** po chwili sama trafia do warstw cienia i głębi (`O.warstwy`, `CI.zbierz`, co 40 klatek).
 - **Lampy w dzień.** Sale z dużymi oknami mają je zgaszone, chyba że pada, jest przed 8:36 albo po 16:00 (`uczelnia.js`, `zawsze`).
+- **Dym na obrazie.** Przebiegi `dym` (pół rozdzielczości, marsz przez warstwy) i `zad` (nałożenie) w `obraz.js` liczą się tylko, gdy `dymi.jest`. Gęstość i dolna granica warstwy są w kolumnie 10 tekstury pokoi (`zadym`).
 - **Kamera nasobna.** Pięć przełączników w `kam` (`obraz.js`), domyślnie włączone; gdy system prosi o mniej ruchu, ruch kamery i rozmycie są wyłączone. Ruch liczy `nasobna.js`, resztę końcowe przebiegi w `obraz.js`. Obiektyw wygina obraz, więc punkt z `.project(camera)` trzeba przepuścić przez `obiektyw(v)`, zanim stanie się miejscem na ekranie. Przy celowaniu kołysanie słabnie, a zdjęcia z telefonu robi się bez obiektywu.
 - **Jakość.** `jakosc` w `gra.js`: przy długich klatkach jeden promień zamiast dwóch, potem niższa rozdzielczość, potem bez odbić i światła odbitego. Smug nie wyłącza. Wraca w odwrotnej kolejności.
 

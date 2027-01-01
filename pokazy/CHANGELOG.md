@@ -1,5 +1,12 @@
 # Zmiany
 
+## 2027-01-01 — Ostatni termin 0.18.0
+
+- **Dym zostaje w sali** (właściciel): warstwa pod sufitem schodzi coraz niżej, przez zamknięte drzwi sączą się tylko smużki ze szpar, a całkiem znika dopiero po wywietrzeniu. Przechodzi otwartymi drzwiami i klatką schodową.
+- **Okna otwierają się razem z ramą** (właściciel), na zawiasie, do środka sali; wybita szyba zostawia resztki szkła w ruchomym skrzydle.
+- **Dywany się palą** (właściciel): ogień idzie polami po dywanie i przechodzi na meble.
+- Zapis gry pamięta dym, dywany i otwarte okna.
+
 ## 2027-01-01 — Ostatni termin 0.17.2
 
 - Czarna dziura w rogu sali gimnastycznej: wstępna głębia rysowała wspólną siatkę osób w punkcie 0,0,0. Rzeczy z kształtem liczonym w shaderze już do niej nie trafiają.

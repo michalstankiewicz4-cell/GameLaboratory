@@ -1,6 +1,7 @@
 // Wersja gry i lista zmian widoczna na ekranie startowym. Ten sam numer stoi w ui/data/versions.js (pilnuje tego test).
-export const WERSJA = '0.17.2';
+export const WERSJA = '0.18.0';
 export const ZMIANY = [
+  ['0.18.0', '2027-01-01', ["Dym z pożaru zbiera się pod sufitem i w zamkniętej sali zostaje, dopóki ktoś jej nie wywietrzy. Przez zamknięte drzwi sączy się tylko szparami. Okna otwierają się razem z ramą. Dywany też się palą i zostaje po nich zwęglona plama.", "Smoke from a fire gathers under the ceiling and stays in a closed room until someone airs it. It only seeps through the gaps of a closed door. Windows open together with their frames. Carpets burn too and leave a charred patch."]],
   ['0.17.2', '2027-01-01', ["Z rogu sali gimnastycznej zniknęła czarna dziura.", "The black hole in the corner of the gym is gone."]],
   ['0.17.1', '2027-01-01', ["Smugi światła są też w sali gimnastycznej i nie znikają na słabszej karcie. Daleka ściana nie świeci już, gdy słońce na nią nie pada.", "Light shafts now show in the gym too, and no longer disappear on a weaker card. A distant wall no longer glows when the sun is not on it."]],
   ['0.17.0', '2027-01-01', ["Obraz jak z kamery nasobnej. W menu pod Esc jest pięć osobnych przełączników: ruch kamery, rozmycie w ruchu, obiektyw, matryca i barwy.", "A picture like the one from a body camera. The Esc menu has five separate switches: camera movement, motion blur, lens, sensor and colours."]],

@@ -233,6 +233,9 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 
 ## Ogień, woda i alarm (`src/zniszczenia.js`, `src/woda.js`, `src/alarm.js`)
 
+- **Dym** (`src/dym.js`) zbiera się pod sufitem i schodzi coraz niżej. Przez zamknięte drzwi sączy się tylko szparami, więc w zamkniętej sali zostaje zawsze co najmniej piąta część. Znika całkiem dopiero po wywietrzeniu: otwartym oknem, wybitą szybą, dziurą w murze albo drzwiami na dwór. Otwarte drzwi przepuszczają go dopiero, gdy zejdzie poniżej nadproża, a klatka schodowa ciągnie go w górę.
+- **Dywany** (`src/dywany.js`) palą się polami po ok. 75 cm, nisko i powoli, i przenoszą ogień na meble. Dla służb pole liczy się za jedną trzecią mebla.
+- **Okna** otwierają się do środka razem z ramą. Przez otwarte przelatują rzucone rzeczy.
 - Palą się drewniane meble, kurtki i rośliny; ogień przechodzi na sąsiednie. Po 11 s sam włącza się alarm. Gaśnica wisi na korytarzu, a za ugaszenie jest +10.
 - **Gaśnica się kończy**: jedna starcza na niecałe 40% płonącej sali z ławkami. Ile zostało, widać obok nazwy narzędzia. Rano wszystkie są pełne.
 - **Pożar w czasie rzeczywistym**: mebel rozpala się ok. pół minuty, pali się kilka minut, a ogień pomału przechodzi na sąsiednie. Po 5 minutach płonie cała sala.
@@ -248,5 +251,5 @@ Działają też na ciebie. Kto zobaczy wsypywanie, wylewa kubek.
 
 - Rano wszyscy przychodzą od nowa: bójki, kolejki i rozmowy z wczoraj znikają, krany są zakręcone, podłogi suche, zamki czyste, kieszenie i kurtki świeże.
 - Zapisują się: dzień, kto nie żyje i kto jest zatrzymany, złoczyńca i jego cele, relacje, poznane sekrety, ślady, notatki, oceny, zachowanie, pieniądze, dług, narzędzia, fiolki, guma i plecak.
-- Zniszczenia też się zapisują: szyby, drzwi, szyldy, rozbite, przewrócone, przypalone i przestawione meble, dziury w murze, dołki w trawniku i gruz. Budynku nikt nie naprawia aż do nowego tygodnia.
+- Zniszczenia też się zapisują: dym, dywany, otwarte okna, szyby, drzwi, szyldy, rozbite, przewrócone, przypalone i przestawione meble, dziury w murze, dołki w trawniku i gruz. Budynku nikt nie naprawia aż do nowego tygodnia.
 - Gdy w przeglądarce brakuje miejsca, najpierw nie zapisuje się gruz, a potem zniszczenia; reszta zapisu zostaje.
