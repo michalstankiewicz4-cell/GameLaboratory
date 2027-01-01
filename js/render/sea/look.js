@@ -97,6 +97,7 @@ float contactShadow(vec2 s, vec3 P, vec3 N){
   }
   return 0.0;
 }
+vec3 low(vec3 c){ c = max(c, 0.0); return c / (1.0 + c); }
 // occlusion from the four nearest half-resolution samples, those at this pixel's depth (no light rims along edges)
 float occlusion(vec2 s, float z){
   vec2 g = s * aoSize - 0.5, f = fract(g), b = (floor(g) + 0.5) / aoSize; float sum = 0.0, w = 0.0;
@@ -128,8 +129,10 @@ void main(){
   }
   if (ao > 0.0) { float d = textureLod(tDepth, uv, 0.0).r; if (d < 1.0) col *= mix(1.0, occlusion(uv, viewPos(uv, d).z), ao); }
   if (sharpen > 0.0) {
-    vec3 n4 = tex(uv + vec2(texel.x, 0.0)) + tex(uv - vec2(texel.x, 0.0)) + tex(uv + vec2(0.0, texel.y)) + tex(uv - vec2(0.0, texel.y));
-    col = max(col + (col - n4 * 0.25) * sharpen * 1.2, 0.0);
+    // in compressed brightness (x / (1 + x)): a glint hundreds of times brighter than its surroundings would otherwise turn
+    // the pixels next to it black (edges of glazed tiles under a lamp); ordinary detail sharpens as before
+    vec3 n4 = low(tex(uv + vec2(texel.x, 0.0))) + low(tex(uv - vec2(texel.x, 0.0))) + low(tex(uv + vec2(0.0, texel.y))) + low(tex(uv - vec2(0.0, texel.y))), s = low(col);
+    s = clamp(s + (s - n4 * 0.25) * sharpen * 1.2, vec3(0.0), (1.0 + s) * 0.5); col = s / (1.0 - s);
   }
   float ex = exposure;
   if (autoExposure > 0.5) {                                 // from the scene's average brightness (smallest mip)

@@ -3,6 +3,11 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.255.1 — 2027-01-01 (czarne krawędzie kafelków)
+
+- Wyostrzanie obrazu kamery nie robi już czarnych punktów i kresek obok bardzo jasnych odblasków (brzegi szkliwionych kafelków pod lampą w scenie „Pokój z kafelkami”): liczone jest teraz w ściśniętej jasności, zwykłe szczegóły wyostrza jak dotąd (`js/render/sea/look.js`).
+- Laboratorium wnętrz 0.8.3, laboratorium filtrów 0.6.17, edytor sceny 0.90.5.
+
 ## Program 0.255.0 — 2027-01-01 (Ostatni termin: naprawy i sprzątanie)
 
 - Pokaz „Ostatni termin” 0.19.0. Szczegóły: `pokazy/CHANGELOG.md`.
