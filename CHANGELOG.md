@@ -3,6 +3,13 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.248.0 — 2027-01-01 (Ląd rzeźbiony przez rzeki)
+
+- **Dwa nowe kształty w laboratorium lądu**: „Góry rzeźbione przez rzeki” i „Pagórki rzeźbione przez rzeki” (`js/envs/land/fluvial.js`). Grunt się podnosi, a potoki wcinają w niego doliny aż do morza; kształt zależy od ziarna, mapa dalej zawija się bez szwu. Sposób z programów „Krainy wulkanu”, napisany od nowa; sama Kraina bez zmian.
+- Erozja to w nich czas pracy rzek, a szorstkość — jak strome mogą być stoki. Zapisany ląd działa w edytorze i w grze jak dotąd.
+- Dawne kształty dają z tych samych ziaren te same wysokości (próba RZ-01), a z nowego lądu woda ma wszędzie drogę do morza (RZ-02).
+- Opis mapy w laboratorium lądu jest w całości po polsku. Plan „Świat jak w Krainie wulkanu” w `TODO.md`.
+
 ## Program 0.247.1 — 2027-01-01 (Bez nieużywanych dodatków Three.js)
 
 - Usunięte pięć dodatków Three.js, których nic nie wczytywało: `UnrealBloomPass`, `Pass`, `FXAAShader`, `CopyShader`, `LuminosityHighPassShader` (`vendor/three/addons/`).

@@ -17,7 +17,7 @@ the two (a cave entrance cut into the land) and the scene doctor's seam rules ar
    the top into the bottom — no seam, no mirroring. The same noise serves bounded maps.
 2. **Shape**: Islands (4 cells), Archipelago (9 cells, many small islands), Coast (a periodic continent term: land on
    one side, open sea on the other), Fjords (ridged noise: sharp crests and deep, narrow inlets), Highlands (ridged,
-   high relief).
+   high relief). Two more shapes are **carved by rivers** (`js/envs/land/fluvial.js`, next section): mountains and rolling hills.
 3. **Erosion**: water droplets (0.35 × erosion × res² of them) run downhill, pick up material where they speed up and
    drop it where they slow down — valleys, gullies and fans at the foot of slopes. Wrap-aware on a torus.
 4. **Sea level at the quantile**: the land share is exact (the requested fraction of texels ends above 0). 100 % land
@@ -26,7 +26,23 @@ the two (a cave entrance cut into the land) and the scene doctor's seam rules ar
    near the coast, then drops to the sea depth.
 6. **Bounded map with a mountain barrier**: a range raised along the edge.
 
-Map size 4–32 km, heightmap 256²–1024² (512² over 8 km: 15.6 m texels, about 0.9 s to generate).
+Map size 4–32 km, heightmap 256²–1024² (512² over 8 km: 15.6 m texels, about 0.9 s to generate; river-carved shapes about twice as long).
+
+### Land carved by rivers (`js/envs/land/fluvial.js`, 2027-01-01)
+
+Shapes `rivers` (mountains) and `hills`. The method comes from the programs that computed Volcano Land (`teren.c`, `pagorki.c`, git
+commit `75565ae`), rewritten here for a map from a seed that can wrap around; Volcano Land itself is not used or changed.
+
+- The noise only says where the land is, how fast it rises (ranges inland, plains at the coast) and how hard its rock is. The valleys come from water.
+- Every step: each point drains to its steepest neighbour, hollows overflow at their lowest rim (priority flood), the drainage area A is summed
+  downstream, and the streams cut: dz/dt = uplift − K·A^m·slope (stream power), solved implicitly from the mouths up (Braun and Willett 2013).
+- Mountains: m = 0.5 and slopes no steeper than a limit (rockfall). Hills: m = 0.8 and soil creep, which rounds the crests (Perron et al. 2009).
+- Four grids, from 1/8 of the detail to full: main valleys first, then tributaries. Between grids the map is bent a little, so valleys don't follow
+  the eight directions of the grid.
+- The same settings mean something else here: **Erosion** is how long the rivers worked (0 — the raised land untouched), **Roughness** the steepest
+  slope allowed. From every point water can reach the sea (test RZ-02), which the streams to come will use.
+- Assumptions: uplift, rock hardness and time steps are chosen for relief, not dated; the peak height is the one you set. No water in the valleys yet.
+- The older shapes give exactly the same heights as before (test RZ-01), so ready scenes and saved lands don't change.
 
 ## Water bodies by region (`js/envs/land/regionkit.js`)
 

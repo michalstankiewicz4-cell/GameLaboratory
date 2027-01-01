@@ -10,6 +10,18 @@ export default async function tests(env) {
   const spans = (g) => { const p = g.attributes.position, x = Array.from({ length: p.count }, (_, i) => p.getX(i)); return [Math.min(...x), Math.max(...x)]; };
 
   return [
+    { id: 'RZ-01', name: 'dawne kształty lądu dają z tego samego ziarna te same wysokości (gotowe sceny i zapisane lądy)', run(t) {
+      const was = {'islands': [-14.74, -70.3, -31.74, 21.1], 'archipelago': [-69.68, -60.3, -48.24, 46.03], 'coast': [-47.2, -70.3, -23.08, 0.61], 'fjords': [271.36, -68.67, -20.91, 41.49], 'highlands': [228.34, -70.3, 327.82, -7.42]};
+      for (const [shape, v] of Object.entries(was)) { const T = L.generateTerrain({ shape, seed: 7, res: 64 }), now = [0, 1000, 2080, 3333].map((i) => T.h[i]); t.ok(now.every((h, i) => Math.abs(h - v[i]) < 0.05), `${shape}: ${now.map((h) => h.toFixed(2)).join(', ')}`); }
+    } },
+    { id: 'RZ-02', name: 'ląd rzeźbiony przez rzeki: z każdego miejsca woda spływa do morza, mapa bez szwu i powtarzalna z ziarna', run(t) {
+      for (const shape of ['rivers', 'hills']) for (const q of [{}, { land: 1 }, { land: 0 }, { relief: 1500, size: 4000 }, { wrap: false }, { res: 100 }]) {
+        const o = { shape, seed: 5, res: 128, erosion: 1, ...q }, T = L.generateTerrain(o), N = T.res, at = (x, y) => T.h[((y + N) % N) * N + (x + N) % N], name = `${shape} ${JSON.stringify(q)}`; let pits = 0, seam = 0, step = 0;
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const z = at(x, y); step = Math.max(step, Math.abs(z - at(x + 1, y))); if (x === N - 1) seam = Math.max(seam, Math.abs(z - at(0, y))); else if (x && y && y < N - 1 && z > 0) { let low = true; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if ((a || b) && at(x + a, y + b) <= z) low = false; if (low) pits++; } }
+        t.ok(T.h.every(Number.isFinite) && T.maxH <= T.relief + 7, `${name}: najwyżej ${T.maxH.toFixed(0)} m`); t.ok(!pits, `${name}: ${pits} dołków bez odpływu`); if (T.wrap) t.ok(seam <= step, `${name}: na szwie ${seam.toFixed(1)} m`);
+        if (!Object.keys(q).length) { const B = L.generateTerrain(o), C = L.generateTerrain({ ...o, seed: 6 }); t.ok(B.h.every((v, i) => v === T.h[i]), 'to samo ziarno — ten sam ląd'); t.ok(C.h.some((v, i) => Math.abs(v - T.h[i]) > 20), 'inne ziarno — inny ląd'); }
+      }
+    } },
     { id: 'P-149', name: 'biom za krawędzią powtarzalnej mapy jest ten sam co po drugiej stronie', run(t) {
       const N = 4, n = R.BIOME_ORDER.length, w = new Float32Array(N * N * n); for (let k = 0; k < N * N; k++) w[k * n + (k % N < 2 ? 0 : 1)] = 1;
       const at = (wrap, x, z = 5) => Object.entries(R.biomeAt({ res: N, cell: 5, wrap, biomes: { w } }, x, z)).find((e) => e[1] === 1)[0];

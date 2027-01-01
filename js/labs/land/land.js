@@ -129,6 +129,7 @@ function genRest() {
   $('biomeBlend').disabled = S.water.biome !== 'zones' && S.water.biome !== 'climate';
   $('biomeShare').replaceChildren(...BIOME_ORDER.filter((b) => T.biomes.share[b] > 0.005).flatMap((b) => [el('span', { textContent: BIOMES[b].label.replace(/ \(.*/, '') }), el('b', { textContent: `${(T.biomes.share[b] * 100).toFixed(0)} %` })]));
   const sh = T.regions.share;
+  $('riverNote').hidden = !(SHAPES[S.map.shape] || {}).fluvial || !['single', 'mixed'].includes(S.water.layout) || !!S.map.planet;
   for (const k of ['shape', 'land', 'wrap']) $(k).disabled = !['single', 'mixed'].includes(S.water.layout);
   $('body').disabled = S.water.layout !== 'single'; $('rivers').disabled = $('ice').disabled = S.water.layout !== 'mixed';
   // grunt planety: ustawienia generatora nie działają (wysokości, wody i biom daje planeta)

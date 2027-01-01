@@ -1,7 +1,8 @@
 // LandKit: procedural land and sea for the labs and, later, the game. Units: metres; y = 0 is sea level.
 //  generateTerrain(opt)   heightmap (Float32Array res×res, metres) from periodic noise, so the map can wrap around
 //                         (a torus: sail out of one side, in at the other) without a seam; or a bounded map with a
-//                         barrier. Shapes: islands, archipelago, coast (a continent on one side), fjords, highlands.
+//                         barrier. Shapes: islands, archipelago, coast (a continent on one side), fjords, highlands, and
+//                         land carved by rivers (rivers — mountains, hills — rolling hills; fluvial.js).
 //                         The land share is exact (the sea level is set at the quantile), from 0 % to 100 % land.
 //                         Droplet erosion carves valleys and fans; the sea floor gets a shelf near the coast.
 //  heightTexture(t)       half-float texture of the heights (repeat for a torus, clamp for a bounded map).
@@ -17,6 +18,7 @@
 //                         wind ripples close up, forest litter (needles, leaves, moss) under the vegetation's forests
 //                         (setForest — the forest cover from js/models/plants/vegetation.js).
 import * as THREE from '../../../vendor/three/three.module.js';
+import { carveRivers } from './fluvial.js';
 
 /* ---------------- noise (periodic: every octave repeats across the map) ---------------- */
 function hash2(ix, iy, seed) {
@@ -52,6 +54,8 @@ export const SHAPES = {
   coast: { label: 'Coast (land on one side)', F: 3, ridge: 0.15, warp: 0.08, continent: 1 },
   fjords: { label: 'Fjords', F: 3, ridge: 0.85, warp: 0.05 },
   highlands: { label: 'Highlands', F: 2, ridge: 0.6, warp: 0.07 },
+  rivers: { label: 'Mountains carved by rivers', F: 3, ridge: 0, warp: 0.07, fluvial: 'mountains' },
+  hills: { label: 'Rolling hills carved by rivers', F: 3, ridge: 0, warp: 0.07, fluvial: 'hills' },
 };
 export const TERRAIN_DEFAULTS = { seed: 1939, res: 512, size: 8000, land: 0.35, shape: 'islands', relief: 380, depth: 70, rough: 0.5, erosion: 0.5, wrap: true, barrier: 'buoys' };
 
@@ -98,6 +102,20 @@ export function mountainEdge(h, N, { relief, depth, seed = 0 }) {
     h[k] = Math.max(h[k], -depth + (ridge + depth) * sm(0.05, 0.0, e));
   }
 }
+// the land of a river-carved shape (js/envs/land/fluvial.js): the noise only says where the land is, how fast it rises (ranges
+// inland, plains at the coast) and how hard its rock is; the valleys come from the water. The sea floor stays as it was.
+function riverRelief(h, raw, thr, hi, o, kind) {
+  const N = o.res, seed = o.seed | 0, up = new Float32Array(N * N), z0 = new Float32Array(N * N), hard = new Float32Array(N * N), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i; if (raw[k] < thr) continue;
+    const u = (i + 0.5) / N, v = (j + 0.5) / N, t = (raw[k] - thr) / Math.max(1e-6, hi - thr), range = sm(-0.2, 0.5, fbm(u, v, 2, 4, 0.5, seed + 41));
+    up[k] = 0.01 + 0.99 * (kind === 'hills' ? sm(0, 0.4, t) * (0.4 + 0.6 * range) : sm(0.02, 0.7, t) ** 1.3 * (0.05 + 0.95 * range));
+    z0[k] = up[k] * 0.6 * (0.75 + 0.5 * fbm(u, v, 12, 4, 0.55, seed + 43)); hard[k] = Math.max(-1, Math.min(1, 1.6 * fbm(u, v, 5, 4, 0.5, seed + 47)));
+  }
+  if (o.land >= 1) { const s = Float32Array.from(raw).sort(), low = s[Math.floor(s.length * 0.004)]; for (let k = 0; k < raw.length; k++) if (raw[k] <= low) up[k] = 0; }   // no sea: the lowest hollow takes the water
+  const z = carveRivers({ N, size: o.size, up, z0, hard, relief: o.relief, age: o.erosion, steep: 0.45 + 0.6 * o.rough, hills: kind === 'hills', wrap: o.wrap, seed });
+  for (let k = 0; k < h.length; k++) if (raw[k] >= thr) h[k] = 0.4 + z[k];
+}
 export function generateTerrain(opt = {}) {
   const o = { ...TERRAIN_DEFAULTS, ...opt }, t0 = performance.now();
   const N = o.res | 0, S = SHAPES[o.shape] || SHAPES.islands, seed = o.seed | 0;
@@ -116,7 +134,7 @@ export function generateTerrain(opt = {}) {
   // normalise to 0..1, erode, normalise again
   let mn = Infinity, mx = -Infinity; for (const v of raw) { if (v < mn) mn = v; if (v > mx) mx = v; }
   for (let k = 0; k < raw.length; k++) raw[k] = (raw[k] - mn) / (mx - mn || 1);
-  const drops = Math.round(o.erosion * N * N * 0.35);
+  const drops = S.fluvial ? 0 : Math.round(o.erosion * N * N * 0.35);
   if (drops > 0) erode(raw, N, drops, o.wrap, seed + 99);
   // sea level at the quantile that gives the requested land share
   const sorted = Float32Array.from(raw).sort();
@@ -135,6 +153,7 @@ export function generateTerrain(opt = {}) {
       h[k] = -(o.depth * (0.18 * sm(0, 0.08, s) + 0.82 * sm(0.08, 0.6, s)) + 0.3); // shelf near the coast, then the deep
     }
   }
+  if (S.fluvial) riverRelief(h, raw, thr, hi, o, S.fluvial);
   // bounded map with a mountain barrier: a range along the edge
   if (!o.wrap && o.barrier === 'mountains') mountainEdge(h, N, o);
   let nLand = 0, maxH = -Infinity, minH = Infinity; for (const v of h) { if (v > 0) nLand++; if (v > maxH) maxH = v; if (v < minH) minH = v; }

@@ -32,6 +32,15 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
   - Laboratoria z własnym słońcem (budowle, przekształcenia, budynki, studio, stwory, jaskinie) — jeszcze jedna mapa
     cienia; przejście na `createSun` przy okazji zmian w nich.
 
+## Świat jak w „Krainie wulkanu” — kolejność (właściciel, 2027-01-01)
+„Kraina wulkanu” zostaje nieruszona (właściciel, 2027-01-01): bierzemy z niej sposoby, nie pliki. Laboratoria zostają osobne, a łączy je silnik.
+- [x] **1. Kształt terenu**: ląd rzeźbiony przez rzeki, góry i pagórki (0.248.0; `js/envs/land/fluvial.js`, laboratorium lądu).
+- [ ] **2. Wspólny stan środowiska** w silniku, same dane: temperatura, wilgotność gruntu, grubość śniegu, wiatr, pora roku. Pogoda go zmienia, a teren,
+  woda, rośliny i pojazdy odczytują; w laboratoriach suwaki.
+- [ ] **3. Bieg potoków** w nowych dolinach, same dane (zlewnie liczy już `fluvial.js`).
+- [ ] **4. Przejście na WebGPU** (niżej).
+- [ ] **5. Na WebGPU**: mokra ziemia, kałuże, śnieg i zaspy; woda w potokach i wodospady; lawa i dym; kafle i duży teren; gejzery, lawiny, osuwiska.
+
 ## Przejście z WebGL na WebGPU (właściciel, 2026-12-30: do zrobienia, termin do ustalenia)
 Duży zwrot (x): Three.js ma `WebGPURenderer`, ale nasze shadery są w GLSL i wchodzą w materiały przez `onBeforeCompile`, czego on nie obsługuje.
 Kolejność (propozycja Claude'a, nic nie zaczęte):
@@ -41,7 +50,8 @@ Kolejność (propozycja Claude'a, nic nie zaczęte):
   wulkanu” działają na WebGPU (osobne projekty z własnym Three.js).
 - [ ] **Przeglądarki bez WebGPU**: `WebGPURenderer` przechodzi wtedy na WebGL2, więc shadery w TSL działają dalej, a obliczenia na karcie (compute) nie.
 - [ ] **Dopiero potem reszta**, rodzina po rodzinie: materiały, światło i cienie, efekty, woda i niebo, potok kamery.
-- [ ] **Kontrola jakości**: przeglądarka testowa bez karty graficznej nie ma dziś WebGPU, więc trzeba znaleźć sposób sprawdzania.
+- [ ] **Kontrola jakości**: WebGPU da się sprawdzać bez karty graficznej (Chromium z `--use-webgpu-adapter=swiftshader`, 2027-01-01; `docs/guides/rendering.md`),
+  ale wolno — zostaje dołożyć to do `tools/quality.mjs`.
 - Zysk: obliczenia na karcie (cząstki, roślinność, ciecze), więcej obiektów bez obciążania procesora.
 
 ## Do obgadania — tematy od właściciela (2026-11-21…26)

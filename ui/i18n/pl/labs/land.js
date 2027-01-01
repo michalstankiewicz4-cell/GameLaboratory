@@ -4,7 +4,9 @@ window.LabPL.add({
   "The ground of a planet (BodyKit): its own heights, seas and ice, as on its globe and in the surface lab — a 1:1 cut at the equator. Size, detail and the edge apply; the generator's settings don't.":
     "Grunt planety (BodyKit): jej własne wysokości, morza i lód, jak na jej globie i w laboratorium powierzchni — wycinek 1:1 na równiku. Działają rozmiar, szczegóły i krawędź; ustawienia generatora nie.",
   "New random map": "Nowa losowa mapa", "Islands": "Wyspy", "Archipelago": "Archipelag", "Coast (land on one side)": "Wybrzeże (ląd z jednej strony)", "Fjords": "Fiordy",
-  "Highlands": "Wyżyny", "Map size": "Wielkość mapy", "Highest peaks": "Najwyższe szczyty", "Sea depth": "Głębokość morza", "Erosion": "Erozja", "Zone transition": "Przejście stref",
+  "Highlands": "Wyżyny", "Mountains carved by rivers": "Góry rzeźbione przez rzeki", "Rolling hills carved by rivers": "Pagórki rzeźbione przez rzeki",
+  "Rivers carve this land: the ground rises and streams cut valleys into it, down to the sea. Erosion is how long they have worked; roughness is how steep the slopes may be.": "Ten ląd rzeźbią rzeki: grunt się podnosi, a potoki wcinają w niego doliny aż do morza. Erozja to czas ich pracy, a szorstkość — jak strome mogą być stoki.",
+  "Map size": "Wielkość mapy", "Highest peaks": "Najwyższe szczyty", "Sea depth": "Głębokość morza", "Erosion": "Erozja", "Zone transition": "Przejście stref",
   "Northern": "Północny", "Ground only: shape and colour of the land. Plants and rocks as objects come in their own labs.": "Sam grunt: kształt i barwa lądu. Rośliny i skały jako obiekty — w swoich laboratoriach.",
   "Water bodies": "Akweny", "Layout": "Układ", "One water body everywhere (terrain from the generator)": "Jeden akwen wszędzie (teren z generatora)",
   "River mouth: river, estuary, brackish plume, sea": "Ujście rzeki: rzeka, estuarium, smuga słonawej wody, morze", "Lake with a canal to the sea": "Jezioro z kanałem do morza",
@@ -25,6 +27,6 @@ window.LabPL.add({
   "Drag to orbit, wheel to zoom. Free flight: W/A/S/D, Q/E down/up, Shift faster. H hides the windows.": "Przeciąganie — obrót, kółko — przybliżenie. Swobodny lot: W/A/S/D, Q/E w dół/w górę, Shift szybciej. H chowa okna.",
   "engines stop": "maszyny stop", "current": "prąd",
 });
-window.LabPL.add({ "River mouth": "Ujście rzeki", "land": "lądu", "bounded map": "mapa ograniczona", "seed": "ziarno", "Planet": "Planeta", "Open ocean": "Otwarty ocean", "River": "Rzeka", "Lake": "Jezioro", "Fjord": "Fiord", "Harbour": "Port", "Ice": "Lód" }, { frag: true });
+window.LabPL.add({ "River mouth": "Ujście rzeki", "land": "lądu", "bounded map": "mapa ograniczona", "wrap-around map": "mapa zawijana", "Mixed": "Mieszany", "Islands": "Wyspy", "Archipelago": "Archipelag", "Coast": "Wybrzeże", "Fjords": "Fiordy", "Highlands": "Wyżyny", "Mountains carved by rivers": "Góry rzeźbione przez rzeki", "Rolling hills carved by rivers": "Pagórki rzeźbione przez rzeki", "seed": "ziarno", "Planet": "Planeta", "Open ocean": "Otwarty ocean", "River": "Rzeka", "Lake": "Jezioro", "Fjord": "Fiord", "Harbour": "Port", "Ice": "Lód" }, { frag: true });
 window.LabPL.add({ "Generating the world": "Tworzenie świata" });
 window.LabPL.add({ "Not loaded:": "Nie wczytano:", "Loaded": "Wczytano" }, { frag: true });
