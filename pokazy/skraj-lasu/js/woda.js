@@ -8,7 +8,7 @@ import { CROSS, bankAt } from './world.js';
 import { rng } from './util.js';
 
 export function makeWater(T, scene) {
-  const n = 120, st = 1, g = new THREE.PlaneGeometry(n * st, n * st, n, n).rotateX(-Math.PI / 2), off = uniform(new THREE.Vector2()), m = new THREE.MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false });
+  const n = 120, st = 1, g = new THREE.PlaneGeometry(n * st, n * st, n, n).rotateX(-Math.PI / 2), off = uniform(new THREE.Vector2()), reach = uniform(58), m = new THREE.MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false });
   m.positionNode = Fn(() => { const q = positionLocal.xz.add(off); normalLocal.assign(vec3(0, 1, 0)); return vec3(q.x, waterMap(q), q.y); })();
   const xz = positionWorld.xz, depth = positionWorld.y.sub(worldMap(xz).r), run = waterKind(xz), t = time, v = cameraPosition.sub(positionWorld).normalize();
   // drobne fale: w rzeczce płyną, na bagnie prawie stoją; deszcz marszczy jedno i drugie
@@ -21,8 +21,8 @@ export function makeWater(T, scene) {
   const inside = worldMap(xz).g, sky = skyColor(up).min(vec3(4)).mul(mix(1, gaps.mul(gaps).mul(0.26).add(0.03), inside));
   m.colorNode = mix(mix(mix(vec3(0.030, 0.034, 0.020), vec3(0.055, 0.045, 0.026), run), vec3(0.085, 0.125, 0.028).mul(noiseAt(xz.mul(3)).b.add(0.45)), weed), vec3(0.17, 0.10, 0.04), leaf);
   m.emissiveNode = sky.mul(fres).mul(weed.max(leaf).oneMinus()); m.roughnessNode = mix(float(0.06), 0.85, weed.max(leaf)); m.aoNode = canopyAO(0);
-  m.opacityNode = smoothstep(0.0, 0.10, depth).mul(mix(mix(0.80, 0.62, run), 1, weed.max(leaf).max(fres))).mul(smoothstep(58, 50, xz.sub(U.cam.xz).abs().x.max(xz.sub(U.cam.xz).abs().y)));
-  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 1; scene.add(mesh);
+  m.opacityNode = smoothstep(0.0, 0.10, depth).mul(mix(mix(0.80, 0.62, run), 1, weed.max(leaf).max(fres))).mul(smoothstep(reach, reach.sub(8), xz.sub(U.cam.xz).abs().x.max(xz.sub(U.cam.xz).abs().y)));
+  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 1; scene.add(mesh); const near = g; let far = null; // szersza siatka tylko wtedy, gdy patrzy dron
 
   // --- mostki: dwie belki, deski, słupki i poręcz z żerdzi; brody: płaskie kamienie ---
   const vc = varying(attribute('color', 'vec3')), nz = noiseAt(positionWorld.xz.mul(0.43).add(positionWorld.y.mul(0.37))), wood = new THREE.MeshStandardNodeMaterial({ roughness: 0.9 });
@@ -39,8 +39,9 @@ export function makeWater(T, scene) {
     const geo = mergeGeometries(P.map(p => p.index ? p.toNonIndexed() : p)); if (c.y == null) geo.computeVertexNormals(); const q = new THREE.Mesh(geo, c.y != null ? wood : stone); q.position.set(c.x, c.y ?? bankAt(c.x, c.z), c.z); q.rotation.y = Math.atan2(-c.uz, c.ux); q.castShadow = q.receiveShadow = true; scene.add(q); return q;
   }
   const made = new Map();
-  return cam => {
+  const follow = cam => {
     off.value.set(Math.round(cam.x), Math.round(cam.z));
     for (const c of CROSS) if (!made.has(c)) made.set(c, build(c)); for (const [c, q] of made) if (!CROSS.includes(c)) { scene.remove(q); q.geometry.dispose(); made.delete(c); }
   };
+  follow.wide = on => { if (on && !far) far = new THREE.PlaneGeometry(330, 330, 264, 264).rotateX(-Math.PI / 2); mesh.geometry = on ? far : near; reach.value = on ? 164 : 58; }; return follow;
 }

@@ -61,11 +61,11 @@ Czcionki są w repozytorium: `lib/fonts/` (0.221.4), arkusz na rodzinę; licencj
   - **Twarze** (`faces.js`): 12 liczb na wyraz (`MINY`), jedna twarz naraz, co 28–60 s, 7,5–16 m od gracza; bliżej niż 5,5 m wsiąka w korę.
   - **Woda** (`world.js`: `river`, `bogAt`, `CROSS`; obraz `woda.js`). Rzeczka płynie wzdłuż poziomicy szumu, bagna leżą w kratce co 95 m, a lustro wody jest w drugiej mapie świata.
     Tam, gdzie ścieżka przecina nurt, stoi mostek albo bród.
-  - **Gęstwina** (`zielen.js`). Gdy gracz przechodzi przez krzew, gałązki zasłaniają obiektyw, a w środku tej zasłony `change()` w `main.js` zmienia las, ścieżki, pogodę i zjawy.
+  - **Gęstwina** (`zielen.js`). Gdy gracz jest w środku krzewu i liście zasłaniają mu kadr, `change()` w `main.js` zmienia las, ścieżki, pogodę i zjawy. Bez animacji (właściciel, 2027-01-01).
   - **Aparat** (`aparat.js`). Co jest na zdjęciu, wynika ze sceny: rzut na obraz, odległość i pnie po drodze. Nowa anomalia = wpis w `ANOMALIE` i warunek w `inFrame`. Licznik zapisuje
     `gameLab.pokazy.skraj-lasu.anomalie`.
   - **Lis** (`lis.js`, bryła `lis-cialo.js` z `scp/`, rzadsza siatka): zwykły lis z jednym ogonem; chód i galop z odwrotnej kinematyki. Znika, bo płaszczyzna przez oś pnia obcina to, co wybiegłoby z drugiej strony.
-  - **Dron** (`dron.js`): DR-01 SCRIBE z laboratorium pojazdów, zbudowany od nowa z tych samych brył. Obraz na tablet to osobna mała klatka co ok. 0,12 s.
+  - **Dron** (`dron.js`): DR-01 SCRIBE z laboratorium pojazdów, zbudowany od nowa z tych samych brył. Obraz na tablet to osobna mała klatka co ok. 0,12 s. Leci na 216 m (`TOP`); na czas lotu las sięga 160 m zamiast 126 (`forest.wide`), a dalej brzegi kadru zakrywa mgła.
   - **Doba i pogoda** (`pogoda.js`): 600 s na dobę, tor słońca dla 52° szerokości i połowy sierpnia, księżyc w pełni. Stany w `STATES`, przejścia płynne. Kierunek światła to
     `SUN` zmieniany w miejscu, a każda kaskada cienia dogania go osobno.
   - **Dźwięk** (`audio.js`): każdy odgłos ma miejsce w świecie (HRTF, `spot`). Ptaki milkną wieczorem po kolei, grają świerszcze, a nocą są tylko sowy; czasem trzepot albo

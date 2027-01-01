@@ -164,7 +164,7 @@ function materials(T, kind) {
   return { wood, leaf };
 }
 
-const CH = 24, RAD = 126, SEE = 240; // bok kwadratu lasu, zasięg sadzenia i zasięg ścian lasu wokół łąki
+const CH = 24, NEAR = 126, HIGH = 160, SEE = 240; // bok kwadratu lasu, zasięg sadzenia i zasięg ścian lasu wokół łąki
 export const KINDS = { pine: 3, birch: 3, oak: 3, spruce: 3, hazel: 3, beech: 2, aspen: 2, larch: 2, rowan: 2, juniper: 2, dead: 3 };
 // siedliska: [gatunek, waga]
 const SITES = [
@@ -176,6 +176,7 @@ const SITES = [
 
 const BOGSITE = [['dead', 40], ['birch', 34], ['aspen', 12], ['spruce', 14]]; // na bagnie
 export function makeForest(T, scene, opt) {
+  let RAD = NEAR; // gdy dron jest w górze, las sięga dalej
   let salt = 0; // rośnie po każdej wielkiej zmianie lasu
   const groups = new Map(), chunks = new Map(), fixed = new Map(); // fixed = las sprzed rozbudowy, zawsze ten sam
   const r = rng(2024), r2 = rng(4048), old = [], nearPath = firstPath;
@@ -284,5 +285,5 @@ export function makeForest(T, scene, opt) {
     const c = [0, 0, 0]; for (const q of [i, i + 1]) { let x = 0, z = 0; for (let s = 0; s < seg; s++) { x += p.getX(q * w + s) / seg; z += p.getZ(q * w + s) / seg; } const k = clamp((h - p.getY(i * w)) / (p.getY((i + 1) * w) - p.getY(i * w))), f = q === i ? 1 - k : k; c[0] += x * f; c[1] += z * f; c[2] += Math.hypot(p.getX(q * w) - x, p.getZ(q * w) - z) * f; }
     const x = c[0] + h * t.lean, a = Math.cos(t.rot), b = Math.sin(t.rot); return [t.x + (x * a + c[1] * b) * t.s, t.z + (c[1] * a - x * b) * t.s, c[2] * t.s];
   }
-  return Object.assign(api, { update, solids, trees: active, crowded, trunk, addLow, touch, grow, around, clear, axis, thicket, reseed, groups, chunks });
+  return Object.assign(api, { update, solids, trees: active, crowded, trunk, addLow, touch, grow, around, clear, axis, wide: on => { RAD = on ? HIGH : NEAR; }, thicket, reseed, groups, chunks });
 }

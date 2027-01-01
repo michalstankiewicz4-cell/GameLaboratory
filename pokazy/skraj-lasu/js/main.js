@@ -57,7 +57,7 @@ async function boot() {
   const before = scene.children.length; makeHouse(T, scene, cube.texture); makeCar(scene, cube.texture); const extras = makeProps(T, scene);
   const audio = makeAudio(), solid = [...forest.solids, ...logs, ...extras], player = makePlayer(camera, renderer.domElement, [...logs, ...extras], audio.step, forest.around);
   const slime = makeSlime(scene, cube.texture, shadows, audio, solid), faces = makeFaces(T, scene, forest, audio), ghosts = makeApparitions(T, scene, forest, audio);
-  const water = makeWater(T, scene), thicket = makeThicket(T, scene, camera, forest, change), fox = makeFox(scene, forest, audio);
+  const water = makeWater(T, scene), thicket = makeThicket(forest, change), fox = makeFox(scene, forest, audio);
   const envs = new Set(); scene.traverse(o => { for (const m of [o.material].flat()) if (m?.envMap === cube.texture) envs.add(m); }); const weather = makeWeather(scene, S, [...envs]);
 
   // odbicia w lakierze i szybach: jednorazowe zdjęcie otoczenia auta
@@ -69,7 +69,7 @@ async function boot() {
   cc.update(renderer, scene); late.forEach(o => { o.visible = o.userData.v; }); scene.remove(cc); cube.texture.needsPMREMUpdate = true;
 
   const post = makePost(renderer, scene, camera, shadows, opt);
-  const app = { forest, ghosts, faces, slime, fox, weather, audio }, photo = app.photo = makeCamera(renderer, post, camera, renderer.domElement, player, app), drone = makeDrone(renderer, scene, player, app);
+  const app = { forest, water, ghosts, faces, slime, fox, weather, audio }, photo = app.photo = makeCamera(renderer, post, camera, renderer.domElement, player, app), drone = makeDrone(renderer, scene, player, app);
   let k = 1; const resize = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, opt.max) * opt.scale * k); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize(); forest.update(new THREE.Vector3(player.x, player.y, player.z), true);
 

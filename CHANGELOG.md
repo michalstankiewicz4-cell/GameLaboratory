@@ -3,6 +3,10 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.244.0 — 2027-01-01 (dron trzy razy wyżej, gęstwina bez animacji)
+
+- „Skraj lasu” 0.4.1 (`pokazy/skraj-lasu/`): dron leci trzy razy wyżej, a przejście przez gęstwinę jest bez animacji. Szczegóły: `pokazy/CHANGELOG.md`.
+
 ## Program 0.243.0 — 2027-01-01 (aparat z licznikiem anomalii, lis i dron)
 
 - „Skraj lasu” 0.4.0 (`pokazy/skraj-lasu/`): aparat z podpisami i licznikiem anomalii, prawdziwy lis i dron z podglądem na tablecie. Szczegóły: `pokazy/CHANGELOG.md`.

@@ -1,5 +1,10 @@
 # Zmiany
 
+## 2027-01-01 — Skraj lasu 0.4.1
+
+- Dron leci trzy razy wyżej, na ok. 216 m, i szybciej się wznosi. Na czas lotu las i woda wokół sięgają dalej, a brzegi kadru giną we mgle.
+- Przechodzenie przez gęstwinę bez animacji gałązek na obiektywie: las zmienia się, gdy liście samego krzewu zasłaniają ekran.
+
 ## 2027-01-01 — Skraj lasu 0.4.0
 
 - Aparat: lewy przycisk myszy robi zdjęcie, prawy przybliża. Podpis mówi, co niezwykłego jest w kadrze, a w rogu jest licznik sfotografowanych anomalii (9 rodzajów); zapamiętuje go przeglądarka.
