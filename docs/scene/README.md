@@ -306,7 +306,7 @@ scena trzyma tylko nazwę. Inna karta widzi zmianę od razu (`onAssetsChange`).
 |---|---|---|
 | `sea` | woda ([`../labs/water.md`](../labs/water.md)) | `Hs`, `Lp`, `chop`, `spread`, `n`, `dir`, `deep`, `scatter`, `shine`, `ripples`, `crest`, `reflect` |
 | `land` | ląd ([`../labs/land.md`](../labs/land.md)) | `map` (ustawienia terenu LandKit; `map.planet` — grunt planety BodyKit, `js/envs/land/planet.js`), `water` (wody i biomy RegionKit) |
-| `weather` | wygląd ([`../labs/look.md`](../labs/look.md)) | `weather`, `coverage`, `density`, `scale`, `haze`, `wind`, `rain`, `vis`, `lightning`, `time`, `sunEl`, `sunAz`, `moon` |
+| `weather` | wygląd ([`../labs/look.md`](../labs/look.md)) | `weather`, `coverage`, `density`, `scale`, `haze`, `wind`, `rain`, `vis`, `lightning`, `time`, `sunEl`, `sunAz`, `moon`, `conditions` |
 | `look` | filtry ([`../labs/filters.md`](../labs/filters.md)) | profil potoku kamery (`LOOK_DEFAULTS` w `js/render/sea/look.js`); dawny klucz `gameLab.lookProfiles.v1` przenosi się sam |
 | `sky` | ciała niebieskie ([`../labs/bodies.md`](../labs/bodies.md)), Niebo | wszystkie liczby nieba BodyKit (mgławice, pas, pył, gwiazdy, barwy, ziarno) |
 | `ui`, `uiskin` | UI gry ([`../labs/gameui.md`](../labs/gameui.md)) | definicja `gamelab-ui`; skórka: `base`, `tokens`, `sounds` |
@@ -367,6 +367,9 @@ i ciemniejsze, bujniejsze i suchsze łany) — powtarzania kafelka nie widać z 
   (`world.windAt`, [`../behaviors/README.md`](../behaviors/README.md)); wiatr pogody przy gruncie `stage.weatherWind(out)`
   (siła z pola `wind`, kierunek jak dryf chmur i roślinność; przy cyklonie zero — ten jest w `windAt`) — w zachowaniach
   `world.weatherWind(out)` (Strandbeest).
+- **Stan środowiska** ([`conditions.md`](conditions.md)): `stage.setConditions(stan | null)`, `stage.conditions`,
+  przyczepność kół w miejscu `stage.gripAt(x, z)`; w zachowaniach `world.conditions` i `world.gripAt`. Włącza go pole
+  `conditions` zasobu „weather”.
 - Cyklon z pogody (pole `cyclone` światła, `js/envs/sky/cyclone.js`): pogoda z położenia sceny względem środka (pasma,
   ściana oka, oko), niebo cyklonu (pasma nad głową, ściana oka z oka — `js/envs/sky/cyclone-sky.js`), wiatr cyklonu
   w `stage.windAt` (z porywami), chmury z wiatrem (`windDir`); `stage.cyclone` → `cycloneAt` (strefa, wiatr, odległość).

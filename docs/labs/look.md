@@ -172,6 +172,17 @@ cost of each effect" in the lab does it on the user's machine).
 - For AI: `LookApi.weatherCycle` — `on(b)`, `set(settings)`, `force(id, s)`, `speed(k)`, `now`, `params`,
   `upcoming(n)`, `weathers`.
 
+## Ground and season (1.9.0)
+
+Window **Ground and season** (`js/labs/look/conditions-window.js`): the state of the environment counted from the
+lab's weather — temperature, ground moisture, snow, wind and the season (`js/envs/conditions.js`). Numbers only: wet
+ground and snow in the picture wait for WebGPU. Saved with the weather for the scene editor (`conditions` in the
+"weather" asset). Where the numbers come from and who reads them: [`../scene/conditions.md`](../scene/conditions.md).
+
+- Settings: on / off, day of the year, warmer than usual, the ground moisture and snow to start with, the pace.
+- **Now**: by the sea and 1500 m higher; **Start over** goes back to the start.
+- For AI: `LookApi.conditions` — `on(b)`, `set({ day, dT, wet, snow, pace })`, `reset()`, `now`, `at(y)`, `opts`.
+
 ## Weather for the scene editor (1.4.0)
 
 The Light and weather window's **Weather for the scene editor** saves the weather and the time of day (clouds, wind,

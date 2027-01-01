@@ -117,6 +117,7 @@ export function createStage(renderer, scene, opts = {}) {
   let tornadoDriven = false;   // trąbą steruje laboratorium (stage.tornadoControl): pogoda jej nie stawia, tick jej nie liczy
   let cyc = null, cycA = null, cycG = 0, cycSky = null, windDir = null;   // cyklon z pogody (pole cyclone; js/envs/sky/cyclone.js): pasma i ściana oka na niebie, wiatr
   const CW = [0, 0, 0];
+  let cond = null;   // stan środowiska (setConditions, js/envs/conditions.js): temperatura, wilgotność, śnieg, pora roku — same dane
   // drzewa i trawa (PlantKit) z wiatrem pogody: siła z w.wind, kierunek — wiatr cyklonu (windDir) albo dryf chmur (chmury
   // idą w stronę −clouds, bo przesunięcie wzoru rośnie o clouds — patrz tick)
   // wiatr roślin ustawiony przez laboratorium (setVegetationWind) ma pierwszeństwo przed pogodą
@@ -146,7 +147,7 @@ export function createStage(renderer, scene, opts = {}) {
   function applyVeg() {
     if (!vegDef || !land) { if (veg) { veg.dispose(); veg = null; } if (land) land.tm.setForest(null); return; }
     if (!veg) veg = createVegetation(renderer, scene);
-    veg.set({ T: land.T, uniforms: land.tm.uniforms, btex: land.btex }, vegDef);
+    veg.set({ T: land.T, uniforms: land.tm.uniforms, btex: land.btex }, cond ? { ...vegDef, season: cond.now.leaf } : vegDef);   // liście z pory roku sceny
     veg.visible = surfaceKind === 'land';
     land.tm.setForest(veg.forestTex, veg.def ? veg.def.season : 0);   // ściółka pod lasami
     veg.light(sun, hemi, scene.fog, scene.environmentIntensity); vegWind();
@@ -270,6 +271,12 @@ export function createStage(renderer, scene, opts = {}) {
       }
       if (veg) vegWind();
     },
+    // stan środowiska sceny (createConditions, js/envs/conditions.js) albo null; pogodę dostaje z setLight, krok liczy gra
+    // albo laboratorium. Odczytują: roślinność (liście z pory roku), pojazdy (gripAt), zachowania (world.conditions)
+    setConditions(c) { cond = c || null; if (veg) applyVeg(); if (cond) stage.setLight(lightId); },
+    get conditions() { return cond; },
+    // mnożnik przyczepności kół w miejscu: 1 — suchy grunt albo scena bez stanu środowiska
+    gripAt(x, z) { return cond && surfaceKind === 'land' ? cond.grip(stage.terrainAt(x, z) ?? 0) : 1; },
     get vegetationWind() { return vegWindOwn ? { speed: vegWindOwn[0], dir: vegWindOwn[1] } : null; },
     // skały na terenie (zasób „rocks” z laboratorium skał) albo null
     setRocks(def) { rocksDef = def || null; applyRocks(); },
@@ -353,6 +360,7 @@ export function createStage(renderer, scene, opts = {}) {
       envDirty = true;
       if (atmo && !space && surfaceKind === 'land') tintAtmosphere(atmo);   // niebo planety: barwa i gęstość jej atmosfery
       windNow = w.wind ?? 6;
+      if (cond) cond.weather(w);
       // trąba powietrzna / tornado: z pogody (siła > 0, nie w kosmosie); bez — gaśnie
       const tw = !space && w.tornado && w.tornado.on !== false && w.tornado.strength > 0 ? w.tornado : null;
       if (!tornadoDriven) { if (tw && !tornado) tornado = createTornado(scene); if (tornado) tornado.set(tw); }

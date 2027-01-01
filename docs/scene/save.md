@@ -41,7 +41,7 @@ na scenie**, nie scena — dane sceny się nie zmieniają.
 | `scene` | nazwa, klucz w magazynie, skrót danych sceny (FNV-1a) | `js/scene/save.js` (`sceneKey`, `sceneHash`) |
 | `time`, `phase`, `player`, `camera` | czas gry, stan gry, kim gra gracz, kamera | `js/engine/play.js` |
 | `rules` | liczby gry, czas, koniec, reguły wykonane i wyłączone (po nazwach), zbocza, zegary `every`, skutki czekające po `wait` | `js/scene/rules.js` (`save()` / `load()`) |
-| `weather` | czas zmiennej pogody (cykl i cyklon są deterministyczne — wczytanie przewija je naprzód) i wymuszenia `force()` (chwila, pogoda, czas przejścia — wczytanie przewija do każdego i wymusza je znowu) | `js/scene/weather.js` (`save`, `restore`) |
+| `weather` | czas zmiennej pogody (cykl i cyklon są deterministyczne — wczytanie przewija je naprzód) i wymuszenia `force()` (chwila, pogoda, czas przejścia — wczytanie przewija do każdego i wymusza je znowu); `conditions` — wilgotność i śnieg na wysokościach ([`conditions.md`](conditions.md)) | `js/scene/weather.js` (`save`, `restore`) |
 | `objects` | stan zachowania każdego obiektu | zachowania — `save()` / `load(stan)` |
 | `worlds.items` | przedmioty złomowiska: ze sceny (po id obiektu) i powstałe w grze (sztabki, zgniecione puszki — rodzaj, wariant, masa): położenie, obrót, prędkości, zgniecenie, ciepło, sen, trzymanie w chwytaku; przedmioty zabrane | `js/engine/game-save.js` |
 | `worlds.destruct` | budynki z części: stan każdej części (stoi / pęknięta z kawałkami / spada / nie ma, wytrzymałość, zwęglenie) i bryły odłamków (do 3000); budynek po id obiektu sceny (`o`), zapis bez id — tylko do niezmienionej sceny; budynek o innej liczbie części jest pomijany z ostrzeżeniem | `js/behaviors/land/destruct/world.js` (`save()` / `load()`) |

@@ -20,7 +20,8 @@
 //          wheelbase [m] (gąsienice: długość styku), gauge / track (rozstaw gąsienic), length, width, height,
 //          mu (przyczepność, 0.9 asfalt / 0.6 grunt), crr, accel (stare dane: gdy brak mocy — moc z przyspieszenia) }
 //   c: { throttle −1…1, steer −1…1 (dodatni — w lewo), brake 0…1 }
-//   ground: { height(x, z) → wysokość gruntu [m], water(x, z) → poziom wody albo null } (nieobowiązkowe: płasko, sucho)
+//   ground: { height(x, z) → wysokość gruntu [m], water(x, z) → poziom wody albo null, grip(x, z) → mnożnik
+//     przyczepności kół: 1 suchy grunt, mniej na mokrym i na śniegu (js/envs/conditions.js) } (nieobowiązkowe: płasko, sucho)
 //   state: x, z, yaw (kurs; przód = (sin yaw, cos yaw)), u (prędkość naprzód), v (w bok, w lewo), r (prędkość obrotu),
 //          speed (= u), steer (kąt kół, rad), slip (poślizg 0…1), depth (woda pod pojazdem, m)
 // Układ pojazdu: +z przód, +x lewa strona, +y góra (jak modele w laboratoriach).
@@ -72,7 +73,7 @@ export function createDrive(def, { x = 0, z = 0, yaw = 0 } = {}) {
     s.depth = depth;
     const sunk = Math.min(depth, D.H), buoy = RHO_W * G * D.L * D.W * sunk * 0.5;   // kadłub do połowy szczelny
     const N = Math.max(0, D.mass * G * Math.cos(slope) - buoy);                      // docisk do gruntu
-    const grip = D.mu * N;
+    const grip = D.mu * N * (gr && gr.grip && !D.tracked ? gr.grip(s.x, s.z) : 1);   // mokro, śnieg — koła trzymają słabiej
     // napęd i hamulce wzdłuż pojazdu
     const thr = clamp(c.throttle || 0, -1, 1), u = s.u;
     let Fx, Fbrake = 0;

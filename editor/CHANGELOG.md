@@ -3,6 +3,10 @@
 Wersja: `ui/data/versions.js` (`editor/index.html`). `x.y.z` — y: nowa funkcja, z: poprawka. Krótki wpis także w głównym
 `CHANGELOG.md`.
 
+## 0.90.4 — 2027-01-01
+
+- Pogoda sceny z laboratorium wyglądu może liczyć stan środowiska (temperatura, wilgotność, śnieg, pora roku): w ▶ Graj zmienia przyczepność kół, a na terenie kolor liści (`docs/scene/conditions.md`).
+
 ## 0.90.3 — 2027-01-01
 
 - API sceny podzielone na części (`js/scene/api/`). Działanie bez zmian.

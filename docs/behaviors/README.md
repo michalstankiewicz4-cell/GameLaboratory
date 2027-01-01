@@ -104,7 +104,8 @@ długość styku), `gauge`, wymiary; brakujące wyprowadzone (moc z `accel` i `m
   `brake` ma pierwszeństwo przed napędem: siła do przyczepności na każdej gąsienicy.
 - Woda: gdy grunt jest pod wodą — opór ½·ρw·Cd·A·v² i wyporność (mniejszy docisk, mniej przyczepności): pojazd lądowy
   staje sam.
-- Sterowanie `c`: `throttle` −1…1, `steer` −1…1 (dodatni — w lewo), `brake`; `ground`: `height(x, z)`, `water(x, z)`.
+- Sterowanie `c`: `throttle` −1…1, `steer` −1…1 (dodatni — w lewo), `brake`; `ground`: `height(x, z)`, `water(x, z)`, `grip(x, z)` — mnożnik
+  przyczepności kół (mokro, śnieg; [`../scene/conditions.md`](../scene/conditions.md)).
 - Stan: `x`, `z`, `yaw`, `u` (naprzód), `v` (w bok), `r`, `speed`, `steer`, `slip`, `depth`.
 - Na postoju tarcie spoczynkowe zeruje resztki prędkości (poniżej 2 cm/s).
 

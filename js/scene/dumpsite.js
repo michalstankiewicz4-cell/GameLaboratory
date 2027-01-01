@@ -17,7 +17,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 // w grze model siedzi w uchwycie ustawionym na pozycji obiektu (js/engine/world.js); zachowanie ustawia sam model we
 // współrzędnych świata — uchwyt na zero (jak przeładowarka w behaviors.js)
 function freeKit(built) { const r = built.root; r.position.set(0, 0, 0); r.quaternion.identity(); r.scale.set(1, 1, 1); r.updateMatrixWorld(true); return built.kit; }
-const groundOf = (world) => ({ height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; } });
+const groundOf = (world) => ({ height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; }, grip: world.gripAt || null });
 
 export const tipperBehavior = {
   label: 'Refuse truck', labelPl: 'Śmieciarka', env: 'land', throttle: [-1, 1], lever: false, signals: ['moving', 'tipping', 'empty'],

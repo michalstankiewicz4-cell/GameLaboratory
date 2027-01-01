@@ -111,6 +111,9 @@ amphibian floats on the stage's waves. The plain ground (hills and bumps, the sa
 wheels) stays: a fine 400 m grid and a coarse 4 km grid of the hills around it reach the horizon, both following the
 vehicle on a 40 m step. NIGHT: the sun below the horizon (the night sky), the lamps on.
 
+**Ground moisture** and **Snow** (Drive and ground) change the grip of the wheels, by the same numbers as in a scene
+([`../scene/conditions.md`](../scene/conditions.md)): wet ground 81 %, from 3 cm of snow 29 % of the dry grip. Tracks keep the dry grip.
+
 ## Spacecraft landing (1.17.0)
 
 The ShipKit spacecraft with motion numbers (Codewing, Scribe, Swarmer) are on the list with the landing behaviour

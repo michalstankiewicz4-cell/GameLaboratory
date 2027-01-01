@@ -14,6 +14,8 @@ import { listAssets, getAsset, saveAsset, removeAsset, onAssetsChange } from '..
 import { attachWeatherCycle } from '../shared/weather-cycle-ui.js';
 import { weatherWindow } from './weather-window.js';
 import { cycloneWindow } from './cyclone-window.js';
+import { conditionsWindow } from './conditions-window.js';
+import { CONDITIONS_RANGE } from '../../envs/conditions.js';
 import { CATEGORIES } from '../../envs/sky/cyclone.js';
 import { LookPipeline, AutoResolution, LOOK_PRESETS, LOOK_DEFAULTS } from '../../render/sea/look.js';
 import { createOrbit } from '../shared/orbit.js';
@@ -89,6 +91,7 @@ let rainNow = 0;                                                      // current
 
 /* ---------------- weather → light ---------------- */
 function updateSky() {
+  if (stage.conditions) stage.conditions.setHour(S.sky.time);
   const L = stage.setLight(S.sky);   // sky, sun, ambient, fog, sea light, glitter and the sky environment
   RU.uRainCol.value.copy(L.fog).lerp(new THREE.Color(1, 1, 1), 0.25);
   visKm = L.visKm; dayNow = L.day;
@@ -196,6 +199,24 @@ window.LookApi.cyclone = {
   get params() { return cyWin.cyclone.params; }, get opts() { return { ...cyWin.cyclone.opts, on: cyWin.on }; },
   categories: CATEGORIES,
 };
+// stan środowiska (js/envs/conditions.js, okno Ground and season): temperatura, wilgotność, śnieg i pora roku z pogody
+const cnWin = conditionsWindow({ stage, get: () => S.sky.conditions, set: (c) => { S.sky.conditions = c; save(); }, hour: () => S.sky.time, light: () => updateSky() });
+// dla AI: LookApi.conditions — włącz / wyłącz, ustawienia, stan teraz i na wysokości y [m], od nowa
+window.LookApi.conditions = {
+  on: (b = true) => cnWin.change({ on: !!b }).on,
+  set: (o) => {
+    if (!isObj(o)) throw new Error('conditions.set: an object of settings');
+    const r = {};
+    for (const k of Object.keys(o)) {
+      if (k === 'on') r.on = !!o.on;
+      else if (Object.hasOwn(CONDITIONS_RANGE, k)) r[k] = num(o[k], `conditions.set: ${k}`, ...CONDITIONS_RANGE[k]);
+      else throw new Error(`conditions.set: on, ${Object.keys(CONDITIONS_RANGE).join(', ')}`);
+    }
+    return cnWin.change(r);
+  },
+  at: (y = 0) => { const h = num(y, 'conditions.at: height', -500, 9000); return cnWin.state ? cnWin.state.at(h) : null; },
+  reset: () => cnWin.reset(), get now() { return cnWin.state ? cnWin.state.now : null; }, get opts() { return cnWin.opts; },
+};
 // pogoda i światło jako zasób dla edytora sceny (js/scene/assets.js, rodzaj „weather”)
 const WX_KEYS = ['weather', 'coverage', 'density', 'scale', 'haze', 'wind', 'rain', 'vis', 'lightning', 'time', 'sunEl', 'sunAz', 'moon'];
 function fillWx(sel) {
@@ -220,6 +241,7 @@ $('wxLoad').onclick = () => {
   if (a.cycle) { const { on, ...o } = a.cycle; wc.cycle.set(o); wc.setOn(!!on); wcWin.fill(); } else if (wc.on) { wc.setOn(false); wcWin.fill(); }
   if (a.cyclone) { cyWin.cyclone.set(a.cyclone); cyWin.setOn(!!a.cyclone.on); cyWin.fill(); }
   else { if (S.sky.cyclone) S.sky.cyclone = { ...S.sky.cyclone, on: false }; if (cyWin.on) cyWin.setOn(false); cyWin.fill(); }
+  S.sky.conditions = a.conditions || { ...(S.sky.conditions || {}), on: false }; cnWin.fill();
   if ('windSea' in a) seaFromWind(); applyLook();
   bolts.S.rate = S.sky.lightning; $('wxName').value = n; showTw(); updateSky(); save();
   $('wxNote').textContent = `Loaded "${n}".`;
@@ -340,6 +362,7 @@ let last = performance.now(), simT = 0, shift = 0, statT = last;
 const motion = { h: 0, p: 0, r: 0, vh: 0, vp: 0, vr: 0 };
 function frame(now) {
   const dtMs = Math.max(0, now - last), dt = Math.min(0.05, dtMs / 1000); last = now; frameLog.push(dtMs); if (frameLog.length > 2000) frameLog.splice(0, 1000);
+  cnWin.frame(dt);
   stage.wind = S.sky.wind; simT = stage.tick(dt); shift = stage.shift;   // waves, clouds drifting with the wind
   rainFrame(simT);
   // lightning and gun flashes: light the sky, the sea and the ship for a moment

@@ -2,6 +2,7 @@
 // wodnych (js/render/sea/look.js) i modele sceny zbudowane z prefabrykatów. Odbija dane ze store: buduje brakujące
 // i zmienione modele, usuwa nieobecne, ustawia położenie, środowisko i wygląd kamery.
 // store: { scene } (dane sceny); onWarn(id) — brak zasobu albo prefabrykatu ('sea:<nazwa>', 'land:…', 'light:…', prefabrykat).
+import { createConditions } from '../envs/conditions.js';
 import { worldBox } from '../scene/doctor.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import { LookPipeline, LOOK_DEFAULTS } from '../render/sea/look.js';
@@ -234,7 +235,7 @@ export function createWorld(container, store, onWarn) {
     if (skyBody) skyBody.group.visible = true;
   }
   // światło i pogoda; weatherNow — liczby zmiennej pogody w grze (▶ Graj, js/scene/weather.js) na zasobie „weather”
-  let weatherNow = null;
+  let weatherNow = null, lastCond = '';
   function applyLight(light) {
     if (weatherNow && light && typeof light === 'object') light = { ...light, ...weatherNow };
     const Lt = stage.setLight(light);
@@ -264,6 +265,9 @@ export function createWorld(container, store, onWarn) {
     // światło: gotowe (LIGHTS) albo zasób „weather” z laboratorium wyglądu; brak zasobu — popołudnie i ostrzeżenie
     let light = LIGHTS[env.light] ? env.light : env.light ? getAsset('weather', env.light) : null;
     if (!light) { if (env.light && onWarn) onWarn('light:' + env.light); light = 'afternoon'; }
+    // stan środowiska (pole conditions zasobu „weather”, js/envs/conditions.js): nowy tylko po zmianie ustawień
+    const condDef = light && typeof light === 'object' && light.conditions && light.conditions.on === true ? light.conditions : null, condKey = condDef ? JSON.stringify([condDef, light.time]) : '';
+    if (condKey !== lastCond) { lastCond = condKey; stage.setConditions(condDef ? createConditions(condDef, { hour: light.time }) : null); }
     applyLight(light);
     if (env.surface === 'underground') { stage.sun.intensity = 0; stage.hemi.intensity = env.caveGlow === false ? 0 : 0.35;   // poświata (env.caveGlow) albo ciemność
       stage.hemi.color.setRGB(0.75, 0.78, 0.85); stage.hemi.groundColor.setRGB(0.12, 0.1, 0.09); }

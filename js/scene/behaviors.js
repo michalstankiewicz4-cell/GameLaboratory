@@ -183,7 +183,7 @@ export const BEHAVIORS = {
       const k = built.kit || {}, sim = createDrive(driveDef(k.def || {}), { x: obj.pos[0], z: obj.pos[2], yaw: obj.rot[1] * D2R });
       const s = sim.state, root = built.root;
       // grunt i woda ze sceny bazowej: teren z laboratorium lądu, płaski grunt; na morzu dno głęboko — auto tonie i staje
-      const ground = { height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; }, water: (x, z) => (world.waterLevel ? world.waterLevel(x, z) : null), wind: world.windAt || null };
+      const ground = { height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; }, water: (x, z) => (world.waterLevel ? world.waterLevel(x, z) : null), wind: world.windAt || null, grip: world.gripAt || null };
       let tAcc = 0, pedal = 0; const work = workPart(k);
       return {
         state: s,
@@ -361,7 +361,7 @@ export const BEHAVIORS = {
     create(obj, built, world) {
       const k = built.kit || {}; if (!k.model || !world.items) return null;
       const yaw = obj.rot[1] * D2R, place = { x: obj.pos[0], z: obj.pos[2], yaw };
-      const model = junkModel(built), ground = { height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; } };
+      const model = junkModel(built), ground = { height: (x, z) => { const h = world.terrainAt ? world.terrainAt(x, z) : 0; return h == null ? 0 : h; }, grip: world.gripAt || null };
       const g = createGrapple(model, { ...place, ground, scene: world.scene || built.root.parent, items: world.items });
       let space = false, pedal = 0, hyd = 0, jaws = null, load = 0;
       return {

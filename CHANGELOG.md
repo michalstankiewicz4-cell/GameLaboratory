@@ -3,6 +3,14 @@
 Wersja programu i każdego laboratorium: `ui/data/versions.js`. `x.y.z` — y: nowa funkcja, z: poprawka.
 Historia laboratoriów Space sprzed przeniesienia: `docs/history/space-labs.md` (i reszta historii w `docs/history/`); Battle i aTrain — w historii git.
 
+## Program 0.249.0 — 2027-01-01 (Wspólny stan środowiska)
+
+- **Temperatura, wilgotność gruntu, śnieg, wiatr i pora roku w jednym miejscu** (`js/envs/conditions.js`, opis i źródła `docs/scene/conditions.md`): pogoda je zmienia, a rośliny i pojazdy odczytują. Na kilku wysokościach osobno, więc w górach pada śnieg, gdy w dolinie deszcz, i leży dłużej.
+- Laboratorium wyglądu 1.9.0: okno „Grunt i pora roku” (dzień roku, o ile cieplej niż zwykle, wilgotność, śnieg, tempo; stan nad morzem i 1500 m wyżej), zapis z pogodą dla edytora sceny, `LookApi.conditions`.
+- Laboratorium pojazdów (ląd) 1.30.0: suwaki wilgotności gruntu i śniegu. Mokry grunt i śnieg zmniejszają przyczepność kół (wartości z podręcznika Wonga), także w scenie; gąsienic nie zmieniają.
+- W ▶ Graj stan liczy się z pogody sceny, a zapis gry go pamięta; liście na terenie idą za dniem roku. Sceny bez tego ustawienia działają jak dotąd.
+- To na razie same liczby: mokra ziemia i śnieg na obrazie będą po przejściu na WebGPU. Próby SR-01–SR-05.
+
 ## Program 0.248.0 — 2027-01-01 (Ląd rzeźbiony przez rzeki)
 
 - **Dwa nowe kształty w laboratorium lądu**: „Góry rzeźbione przez rzeki” i „Pagórki rzeźbione przez rzeki” (`js/envs/land/fluvial.js`). Grunt się podnosi, a potoki wcinają w niego doliny aż do morza; kształt zależy od ziarna, mapa dalej zawija się bez szwu. Sposób z programów „Krainy wulkanu”, napisany od nowa; sama Kraina bez zmian.

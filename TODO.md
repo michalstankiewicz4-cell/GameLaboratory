@@ -35,8 +35,8 @@ mokradła, strefy (trzy pierwsze) i strefy klimatu (wszystkie).
 ## Świat jak w „Krainie wulkanu” — kolejność (właściciel, 2027-01-01)
 „Kraina wulkanu” zostaje nieruszona (właściciel, 2027-01-01): bierzemy z niej sposoby, nie pliki. Laboratoria zostają osobne, a łączy je silnik.
 - [x] **1. Kształt terenu**: ląd rzeźbiony przez rzeki, góry i pagórki (0.248.0; `js/envs/land/fluvial.js`, laboratorium lądu).
-- [ ] **2. Wspólny stan środowiska** w silniku, same dane: temperatura, wilgotność gruntu, grubość śniegu, wiatr, pora roku. Pogoda go zmienia, a teren,
-  woda, rośliny i pojazdy odczytują; w laboratoriach suwaki.
+- [x] **2. Wspólny stan środowiska** w silniku, same dane: temperatura, wilgotność gruntu, grubość śniegu, wiatr, pora roku (0.249.0;
+  `js/envs/conditions.js`, `docs/scene/conditions.md`). Odczytują go na razie rośliny i pojazdy; teren i woda — gdy pokażą śnieg i mokry grunt (punkt 5).
 - [ ] **3. Bieg potoków** w nowych dolinach, same dane (zlewnie liczy już `fluvial.js`).
 - [ ] **4. Przejście na WebGPU** (niżej).
 - [ ] **5. Na WebGPU**: mokra ziemia, kałuże, śnieg i zaspy; woda w potokach i wodospady; lawa i dym; kafle i duży teren; gejzery, lawiny, osuwiska.

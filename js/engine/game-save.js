@@ -69,7 +69,7 @@ export function collectSave(g, { slot = '', label = '' } = {}) {
     if (st != null) S.objects[r.obj.id] = { behavior: r.id, state: st };
   }
   if (g.rules) S.rules = g.rules.save();
-  if (g.weather && g.weather.on) S.weather = g.weather.save();
+  if (g.weather && (g.weather.on || g.weather.conditions)) S.weather = g.weather.save();
   if (g.ui) {
     const trees = {}, points = {};
     for (const b of g.ui.def.windows.flatMap((w) => w.body || [])) {

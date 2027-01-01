@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const V = {
-  app: "0.248.0",
+  app: "0.249.0",
   labs: {
     "labs/vehicles-space.html": "1.11.11",
     "labs/bodies.html": "1.5.13",
@@ -13,7 +13,7 @@
     "labs/scale.html": "1.1.15",
     "labs/surface.html": "1.4.13",
     "labs/buildings.html": "1.5.6",
-    "labs/vehicles-land.html": "1.29.10",
+    "labs/vehicles-land.html": "1.30.0",
     "labs/sound.html": "1.4.7",
     "labs/sound-effects.html": "1.6.1",
     "labs/sound-speech.html": "1.1.6",
@@ -35,7 +35,7 @@
     "labs/minerals.html": "0.1.7",
     "labs/biology.html": "0.16.1",
     "labs/genetics.html": "0.2.12",
-    "labs/look.html": "1.8.20",
+    "labs/look.html": "1.9.0",
     "labs/pixel.html": "1.2.12",
     "labs/art.html": "1.3.17",
     "labs/gameui.html": "1.11.5",
@@ -62,8 +62,8 @@
     "tools/kitcheck.html": "1.0.13",
     "tools/graphics-options.html": "1.0.3",
     "labs/filters.html": "0.6.16",
-    "editor/index.html": "0.90.3",
-    "play.html": "0.5.7",
+    "editor/index.html": "0.90.4",
+    "play.html": "0.5.8",
     "editor/index.html?doctor": "0.33.3",
     "labs/vehicles-water.html": "1.6.21",
     "labs/morgue.html": "1.1.5",

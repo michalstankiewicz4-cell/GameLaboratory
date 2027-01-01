@@ -44,6 +44,7 @@ Układ folderów jest taki sam jak w kodzie:
 | Wspólne części laboratoriów `js/labs/shared/` (kamera, widok, zapis, argumenty API, PNG, nagrywanie…) i pomocniki `js/core/` | [labs/shared.md](labs/shared.md) |
 | Lekarz sceny (`js/scene/doctor.js`) | [scene/doctor.md](scene/doctor.md) |
 | Reguły gry jako dane (moduł Rules: `js/scene/rules.js`, okno Reguły w edytorze) | [scene/rules.md](scene/rules.md) |
+| Stan środowiska sceny: temperatura, wilgotność gruntu, śnieg, wiatr, pora roku — co go zmienia i kto odczytuje, źródła liczb | [scene/conditions.md](scene/conditions.md) |
 | Zapis stanu gry (Save/Load): format, sloty, zapis automatyczny, F5 / F9, co zapisuje każde zachowanie | [scene/save.md](scene/save.md) |
 | Trąba gracza (z Tornado.io): rośnie od zjadania, nosi i rzuca, kruszy budynki; plac budowy: budowanie w ▶ Graj | [scene/README.md](scene/README.md) („Trąba gracza”, „Plac budowy”) |
 | Zgniecenia przedmiotów jak blacha w scenie (beczka w zgniatarce) | [behaviors/deform.md](behaviors/deform.md) („W scenie”) |

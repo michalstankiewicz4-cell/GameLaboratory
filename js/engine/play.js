@@ -54,7 +54,7 @@ export function createPlay(store, world, controls, actions, events) {
   const tmpV = world.camera.position.clone();
   const positionOf = (id) => { const b = world.built.get(id); if (!b) return null; const k = b.kit, m = k && k.model && k.model.isObject3D && k.model.parent ? k.model : b.root; return m.getWorldPosition(tmpV).toArray(); };
   const music = createSceneMusic();   // muzyka sceny (env.music) i muzyka akcji po głośnych zdarzeniach (env.musicAction)
-  const weather = createSceneWeather((p) => world.setWeather(p));   // zmienna pogoda z zasobu „weather” (cycle.on)
+  const weather = createSceneWeather((p) => world.setWeather(p), { conditions: () => world.stage.conditions });   // zmienna pogoda z zasobu „weather” (cycle.on)
   const sounds = createSceneSounds({ positionOf, onLoud: () => { if (runs.length) music.action(); } });
   world.onShot = (o, s) => sounds.shot(s, o.shot || 'shot');   // strzał statku (ShipKit onShot) — także poza grą
   world.onDamage = (o, e) => sounds.damage(e);   // wybuch statku (ShipKit onDamage { type: 'blast' })
@@ -304,6 +304,7 @@ export function createPlay(store, world, controls, actions, events) {
       get gravity() { return world.stage.gravity; }, get airDensity() { return world.stage.airDensity; },   // lądowanie: prawa planety
       get sunDir() { return world.stage.sunDir; }, get cameraPos() { return world.camera.position; },
       windAt: (x, y, z, out) => world.stage.windAt(x, y, z, out),   // wiatr trąby powietrznej / tornada (pogoda sceny)
+      get conditions() { return world.stage.conditions; }, gripAt: (x, z) => world.stage.gripAt(x, z),   // stan środowiska (temperatura, śnieg, wilgotność…) albo null; przyczepność kół w miejscu
       weatherWind: (out) => world.stage.weatherWind(out),   // wiatr pogody przy gruncie (siła i kierunek), bez trąby i cyklonu
       // trąba gracza (js/scene/tornado.js): trąba sceny bazowej sterowana przez zachowanie; kamera; modele obiektów (drzewa)
       get tornadoControl() { return world.stage.tornadoControl; }, get camera() { return world.camera; }, builtOf: (id) => world.built.get(id),

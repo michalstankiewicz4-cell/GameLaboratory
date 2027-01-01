@@ -36,3 +36,17 @@ window.LabPL.add({
 });
 window.LabPL.add({ "Clear": "Bezchmurnie", "Fair weather cumulus": "Cumulusy pięknej pogody", "Broken clouds": "Rozerwane chmury", "Overcast": "Pochmurno", "Rain": "Deszcz", "Sea fog": "Mgła morska", "Storm": "Burza", "stays": "zostaje", "change": "zmiana",
   "Baked occlusion and edges for": "Wypalone zacienienie i krawędzie dla", "vertices in": "wierzchołków w", "voxel grid": "siatka wokseli", "cells": "komórek" }, { frag: true });
+// okno „Grunt i pora roku” (js/labs/look/conditions-window.js)
+window.LabPL.add({
+  "Count the temperature, moisture and snow from the weather": "Licz temperaturę, wilgotność i śnieg z pogody",
+  "Switched off: the scene has dry ground and the season of its plants.": "Wyłączone: scena ma suchy grunt, a pora roku jest z ustawień roślin.",
+  "Season": "Pora roku", "winter": "zima", "spring": "wiosna", "summer": "lato", "autumn": "jesień",
+  "Falling": "Opad", "rain": "deszcz", "snow": "śnieg", "rain and snow": "deszcz ze śniegiem", "none": "brak",
+  "By the sea": "Nad morzem", "1500 m higher": "1500 m wyżej", "Air humidity": "Wilgotność powietrza", "Wheel grip": "Przyczepność kół",
+  "Temperature · ground moisture · snow depth. Wheel grip: 100 % on dry ground.": "Temperatura · wilgotność gruntu · grubość śniegu. Przyczepność kół: 100 % na suchym gruncie.",
+  "Day of the year": "Dzień roku", "Warmer than usual": "Cieplej niż zwykle", "Ground moisture": "Wilgotność gruntu", "Snow": "Śnieg", "Pace": "Tempo",
+  "real time": "czas rzeczywisty", "1 minute = 1 hour": "1 minuta = 1 godzina", "1 minute = 4 hours": "1 minuta = 4 godziny", "1 minute = 1 day": "1 minuta = 1 doba",
+  "Start over": "Od początku",
+  "Numbers only for now: vehicles grip less on wet ground and snow, and the leaves follow the day. Wet ground, puddles and snow in the picture come after the move to WebGPU. Saved with the weather for the scene editor.":
+    "Na razie same liczby: pojazdy słabiej trzymają się mokrego gruntu i śniegu, a liście idą za dniem roku. Mokra ziemia, kałuże i śnieg na obrazie pojawią się po przejściu na WebGPU. Zapisywane z pogodą dla edytora sceny."
+});

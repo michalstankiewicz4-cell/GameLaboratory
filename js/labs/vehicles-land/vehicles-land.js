@@ -4,6 +4,7 @@
 // wheels; where there is water it floats) and RoadKit's real-world road vehicles (js/models/road, the FSO Polonez…).
 // The train is another family (js/labs/vehicles-land/train.js).
 import { createDrive, driveDef } from "../../behaviors/land/drive.js";
+import { gripOf } from "../../envs/conditions.js";
 import { onFocusLoss } from "../../core/gesture.js";
 import { createCraft, craftDef } from "../../behaviors/water/craft.js";
 import { createTramSim, tramPoses, H as RAIL_H } from "../../behaviors/rail/tram.js";
@@ -240,6 +241,11 @@ const slider = (id, valId, set) => { const el = $(id); el.addEventListener("inpu
 slider("sSlider", "sVal", (v) => { state.autoSpeed = v; });
 slider("hSlider", "hVal", (v) => { G.hills = v; rebuildGround(); relayTramRails(); });
 slider("bSlider", "bVal", (v) => { G.bumps = v; rebuildGround(); relayTramRails(); });
+// wet ground and snow (js/envs/conditions.js): only the grip of the wheels — the picture follows after the move to WebGPU
+const soil = { wet: 0, snow: 0 }, soilGrip = () => gripOf(soil), showGrip = () => { $("gripVal").textContent = Math.round(soilGrip() * 100) + "%"; };
+slider("mSlider", "mVal", (v) => { soil.wet = v; showGrip(); });
+$("snSlider").addEventListener("input", () => { soil.snow = +$("snSlider").value; $("snVal").textContent = soil.snow + " cm"; showGrip(); LabKit.paintSlider($("snSlider")); });
+LabKit.paintSlider($("snSlider"));
 toggle("btnNight", "night", applyLight);
 toggle("btnDust", "dust");
 toggle("btnWork", "work");
@@ -337,7 +343,7 @@ function frame() {
   } else if (sim) {
     // forces: engine, brakes, tyres or tracks, slopes, and the land lab's water (drag and buoyancy stop a rover in it)
     if (sim.kind === "mk") sim.step(dt, input, { surface: world ? (x, z) => (stage.waterAt(x, z) ?? NO_WATER()) : NO_WATER, floor: groundAt });   // the amphibian
-    else sim.step(dt, input, { height: groundAt, water: world ? (x, z) => (stage.waterAt(x, z) ?? NO_WATER()) : null });
+    else sim.step(dt, input, { height: groundAt, water: world ? (x, z) => (stage.waterAt(x, z) ?? NO_WATER()) : null, grip: soilGrip });
     const S = sim.state; drv.x = S.x; drv.z = S.z; drv.yaw = S.yaw; drv.speed = S.speed;
   } else VK.drive(drv, input, def, dt);
   const gy = groundAt(drv.x, drv.z);
